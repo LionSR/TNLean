@@ -359,9 +359,6 @@ private theorem sameMPV₂Pos_verticalTensor_blockOp_two_productSectorDecomp
 private theorem exists_bnt_sector_equiv_and_phase
     {M : MPOTensor d D} (H : BNTAlgebraTensorClause M)
     (D₂ : CPSVVerticalDecomposition (M.blockOp 2))
-    (P Q : MPSTensor.SectorDecomposition (Fin D × Fin D))
-    (hPbasis : P.basisCount = H.labelCount)
-    (hQbasis : Q.basisCount = D₂.labelCount)
     (hForwardMatch : ∀ γ : Fin H.labelCount,
       ∃ δ : Fin D₂.labelCount,
         MPSTensor.MPVBlockPhaseEquiv (H.tensor γ) (D₂.tensor δ))
@@ -371,11 +368,9 @@ private theorem exists_bnt_sector_equiv_and_phase
     ∃ sigma : Fin H.labelCount ≃ Fin D₂.labelCount,
       ∀ γ : Fin H.labelCount,
         MPSTensor.MPVBlockPhaseEquiv (H.tensor γ) (D₂.tensor (sigma γ)) := by
-  let _ := hPbasis
-  let _ := hQbasis
-  letI : ∀ γ, NeZero (H.bondDim γ) := fun γ ↦
+  have : ∀ γ, NeZero (H.bondDim γ) := fun γ ↦
     ⟨(H.isBasisOfNormalTensors.blocks_dim_pos γ).ne'⟩
-  letI : ∀ δ, NeZero (D₂.bondDim δ) := fun δ ↦
+  have : ∀ δ, NeZero (D₂.bondDim δ) := fun δ ↦
     ⟨(D₂.isBasisOfNormalTensors.blocks_dim_pos δ).ne'⟩
   choose f hfPhase using hForwardMatch
   choose q hqPhase using hReverseMatch
@@ -413,13 +408,12 @@ private theorem exists_bnt_sector_equiv_and_phase
 private theorem eventually_mpvState_sum_eq_of_phase
     {M : MPOTensor d D} (H : BNTAlgebraTensorClause M)
     (D₂ : CPSVVerticalDecomposition (M.blockOp 2))
-    (P Q : MPSTensor.SectorDecomposition (Fin D × Fin D))
-    (hP : P = productSectorDecomp H)
-    (hQ : Q.basisCount = D₂.labelCount ∧
-      ∀ (L : ℕ) (σ : Fin L → Fin D × Fin D),
-        Q.toTensor.mpv σ = ∑ δ : Fin D₂.labelCount,
-          Q.coeff L (Fin.cast hQ.1.symm δ) * (D₂.tensor δ).mpv σ)
-    (hPQ : MPTensor.SameMPV₂Pos P.toTensor Q.toTensor)
+    (Q : MPSTensor.SectorDecomposition (Fin D × Fin D))
+    (hQCount : Q.basisCount = D₂.labelCount)
+    (hQDecomp : ∀ (L : ℕ) (σ : Fin L → Fin D × Fin D),
+      Q.toTensor.mpv σ = ∑ δ : Fin D₂.labelCount,
+        Q.coeff L (Fin.cast hQCount.symm δ) * (D₂.tensor δ).mpv σ)
+    (hPQ : MPTensor.SameMPV₂Pos (productSectorDecomp H).toTensor Q.toTensor)
     (sigma : Fin H.labelCount ≃ Fin D₂.labelCount)
     (zeta : Fin H.labelCount → ℂ)
     (hzetaMPV : ∀ (γ : Fin H.labelCount) (N : ℕ), 0 < N →
@@ -431,9 +425,8 @@ private theorem eventually_mpvState_sum_eq_of_phase
           (productSectorDecomp H).coeff L γ •
             MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L =
         ∑ γ : Fin H.labelCount,
-          (zeta γ ^ L * Q.coeff L (Fin.cast hQ.1.symm (sigma γ))) •
+          (zeta γ ^ L * Q.coeff L (Fin.cast hQCount.symm (sigma γ))) •
             MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L := by
-  subst hP
   refine Filter.eventually_atTop.mpr ⟨1, ?_⟩
   intro L hL
   have hLPos : 0 < L := Nat.zero_lt_of_lt hL
@@ -444,30 +437,30 @@ private theorem eventually_mpvState_sum_eq_of_phase
       (productSectorDecomp H).toTensor H.tensor (N := L)
       ((productSectorDecomp H).coeff L) ?_
     intro σ
-    simpa [smul_eq_mul] using (productSectorDecomp H).mpv_toTensor_eq_sum_coeff σ
+    exact (productSectorDecomp H).mpv_toTensor_eq_sum_coeff σ
   have hQState : MPSTensor.mpvState (α := Fin D × Fin D) Q.toTensor L =
-      ∑ δ : Fin D₂.labelCount, Q.coeff L (Fin.cast hQ.1.symm δ) •
+      ∑ δ : Fin D₂.labelCount, Q.coeff L (Fin.cast hQCount.symm δ) •
         MPSTensor.mpvState (α := Fin D × Fin D) (D₂.tensor δ) L := by
     refine MPSTensor.mpvState_eq_sum_of_decomp (α := Fin D × Fin D)
-      Q.toTensor D₂.tensor (N := L) (fun δ ↦ Q.coeff L (Fin.cast hQ.1.symm δ)) ?_
+      Q.toTensor D₂.tensor (N := L) (fun δ ↦ Q.coeff L (Fin.cast hQCount.symm δ)) ?_
     intro σ
-    simpa [smul_eq_mul] using hQ.2 L σ
+    exact hQDecomp L σ
   have hPQState : MPSTensor.mpvState (α := Fin D × Fin D) (productSectorDecomp H).toTensor L =
       MPSTensor.mpvState (α := Fin D × Fin D) Q.toTensor L := by
     apply PiLp.ext
     intro σ
     simpa [MPSTensor.mpvState_apply] using hPQ L hLPos σ
   have hQSubst :
-      (∑ δ : Fin D₂.labelCount, Q.coeff L (Fin.cast hQ.1.symm δ) •
+      (∑ δ : Fin D₂.labelCount, Q.coeff L (Fin.cast hQCount.symm δ) •
           MPSTensor.mpvState (α := Fin D × Fin D) (D₂.tensor δ) L) =
         ∑ γ : Fin H.labelCount,
-          (zeta γ ^ L * Q.coeff L (Fin.cast hQ.1.symm (sigma γ))) •
+          (zeta γ ^ L * Q.coeff L (Fin.cast hQCount.symm (sigma γ))) •
             MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L := by
     calc
-      (∑ δ : Fin D₂.labelCount, Q.coeff L (Fin.cast hQ.1.symm δ) •
+      (∑ δ : Fin D₂.labelCount, Q.coeff L (Fin.cast hQCount.symm δ) •
           MPSTensor.mpvState (α := Fin D × Fin D) (D₂.tensor δ) L) =
         ∑ δ : Fin D₂.labelCount,
-          (zeta (sigma.symm δ) ^ L * Q.coeff L (Fin.cast hQ.1.symm δ)) •
+          (zeta (sigma.symm δ) ^ L * Q.coeff L (Fin.cast hQCount.symm δ)) •
             MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor (sigma.symm δ)) L := by
           apply Finset.sum_congr rfl
           intro δ _
@@ -483,12 +476,12 @@ private theorem eventually_mpvState_sum_eq_of_phase
           congr 1
           ring
       _ = ∑ γ : Fin H.labelCount,
-          (zeta γ ^ L * Q.coeff L (Fin.cast hQ.1.symm (sigma γ))) •
+          (zeta γ ^ L * Q.coeff L (Fin.cast hQCount.symm (sigma γ))) •
             MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L := by
           simpa only [Equiv.apply_symm_apply] using
             (Equiv.sum_comp sigma.symm
               (fun γ : Fin H.labelCount ↦
-                (zeta γ ^ L * Q.coeff L (Fin.cast hQ.1.symm (sigma γ))) •
+                (zeta γ ^ L * Q.coeff L (Fin.cast hQCount.symm (sigma γ))) •
                   MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L))
   calc
     ∑ γ, (productSectorDecomp H).coeff L γ •
@@ -496,9 +489,9 @@ private theorem eventually_mpvState_sum_eq_of_phase
         MPSTensor.mpvState (α := Fin D × Fin D) (productSectorDecomp H).toTensor L :=
       hPState.symm
     _ = MPSTensor.mpvState (α := Fin D × Fin D) Q.toTensor L := hPQState
-    _ = ∑ δ, Q.coeff L (Fin.cast hQ.1.symm δ) •
+    _ = ∑ δ, Q.coeff L (Fin.cast hQCount.symm δ) •
         MPSTensor.mpvState (α := Fin D × Fin D) (D₂.tensor δ) L := hQState
-    _ = ∑ γ, (zeta γ ^ L * Q.coeff L (Fin.cast hQ.1.symm (sigma γ))) •
+    _ = ∑ γ, (zeta γ ^ L * Q.coeff L (Fin.cast hQCount.symm (sigma γ))) •
         MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L := hQSubst
 
 private theorem complex_eq_one_of_norm_eq_one_of_pos_pow_ratio
@@ -597,11 +590,15 @@ noncomputable def toTwoSiteExactSectorGauge
   have hHBNTOnQ : MPSTensor.IsBasisOfNormalTensors Q.toTensor
       (fun γ ↦ ⟨H.bondDim γ, H.tensor γ⟩) :=
     hPBNT.of_sameMPV₂Pos (hPBlocked.symm.trans hQBlocked)
-  letI : ∀ γ, NeZero (H.bondDim γ) := fun γ ↦
+  have : ∀ γ : Fin P.basisCount, NeZero (P.basisDim γ) := fun γ ↦
     ⟨(H.isBasisOfNormalTensors.blocks_dim_pos γ).ne'⟩
-  letI : ∀ δ, NeZero (D₂.bondDim δ) := fun δ ↦
+  have : ∀ δ : Fin Q.basisCount, NeZero (Q.basisDim δ) := fun δ ↦
     ⟨(D₂.isBasisOfNormalTensors.blocks_dim_pos δ).ne'⟩
-  have hSigmaEx := exists_bnt_sector_equiv_and_phase H D₂ P Q rfl rfl
+  have : ∀ γ, NeZero (H.bondDim γ) := fun γ ↦
+    ⟨(H.isBasisOfNormalTensors.blocks_dim_pos γ).ne'⟩
+  have : ∀ δ, NeZero (D₂.bondDim δ) := fun δ ↦
+    ⟨(D₂.isBasisOfNormalTensors.blocks_dim_pos δ).ne'⟩
+  have hSigmaEx := exists_bnt_sector_equiv_and_phase H D₂
     (fun γ ↦ P.exists_phase_match_of_isBasisOfNormalTensors
       D₂.tensor H.isBasisOfNormalTensors.blocks_normal
       H.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv
@@ -660,8 +657,8 @@ noncomputable def toTwoSiteExactSectorGauge
           a L γ • MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L =
         ∑ γ : Fin H.labelCount,
           b L γ • MPSTensor.mpvState (α := Fin D × Fin D) (H.tensor γ) L :=
-    eventually_mpvState_sum_eq_of_phase H D₂ P Q rfl
-      ⟨rfl, fun L σ ↦ Q.mpv_toTensor_eq_sum_coeff σ⟩
+    eventually_mpvState_sum_eq_of_phase H D₂ Q rfl
+      (fun L σ ↦ Q.mpv_toTensor_eq_sum_coeff σ)
       (hPBlocked.symm.trans hQBlocked) sigma zeta hzetaMPV
   have hCoeff : ∀ᶠ L in atTop, ∀ γ : Fin H.labelCount, a L γ = b L γ :=
     MPSTensor.coefficient_eventually_eq_of_eventually_linearIndependent
