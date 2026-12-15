@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Kraus.NormalCommutant
+import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
 import TNLean.MPS.Operator.Product.ActionTensor
 
 /-!
@@ -113,7 +114,7 @@ theorem eq_zero_or_isGaugeRelated_of_intertwines {D₁ D₂ : ℕ} {A : MPTensor
   right
   have hword := Kraus.evalWord_intertwine A A' X hX
   -- The kernel of `X` is trivial.
-  have hinj : Function.Injective (Matrix.toLin' X) := by
+  have hinj : Function.Injective X.mulVecLin := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro v hv
     by_contra hv0
@@ -126,12 +127,12 @@ theorem eq_zero_or_isGaugeRelated_of_intertwines {D₁ D₂ : ℕ} {A : MPTensor
       refine Submodule.span_le.2 (Set.range_subset_iff.2 fun σ => ?_)
       change X *ᵥ (Kraus.evalWord A' (List.ofFn σ) *ᵥ v) = 0
       rw [Matrix.mulVec_mulVec, ← hword, ← Matrix.mulVec_mulVec]
-      simp only [Matrix.toLin'_apply] at hv
+      simp only [Matrix.mulVecLin_apply] at hv
       rw [hv, Matrix.mulVec_zero]
     rw [hN] at hle
     exact hX0 (eq_zero_of_forall_mulVec_mulVec hv0 fun M => hle Submodule.mem_top)
   -- The left kernel of `X` is trivial.
-  have hinjT : Function.Injective (Matrix.toLin' Xᵀ) := by
+  have hinjT : Function.Injective Xᵀ.mulVecLin := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro v hv
     by_contra hv0
@@ -147,7 +148,7 @@ theorem eq_zero_or_isGaugeRelated_of_intertwines {D₁ D₂ : ℕ} {A : MPTensor
       change Xᵀ *ᵥ ((Kraus.evalWord A (List.ofFn σ))ᵀ *ᵥ v) = 0
       rw [Matrix.mulVec_mulVec, ← Matrix.transpose_mul, hword, Matrix.transpose_mul,
         ← Matrix.mulVec_mulVec]
-      simp only [Matrix.toLin'_apply] at hv
+      simp only [Matrix.mulVecLin_apply] at hv
       rw [hv, Matrix.mulVec_zero]
     rw [hN] at hle
     have hXT : Xᵀ = 0 := eq_zero_of_forall_mulVec_mulVec hv0 fun M => by
@@ -161,16 +162,16 @@ theorem eq_zero_or_isGaugeRelated_of_intertwines {D₁ D₂ : ℕ} {A : MPTensor
   have hdim : Module.finrank ℂ (Fin D₂ → ℂ) = Module.finrank ℂ (Fin D₁ → ℂ) := by
     simp only [Module.finrank_fin_fun] at hle₁ hle₂ ⊢
     omega
-  let e : (Fin D₂ → ℂ) ≃ₗ[ℂ] (Fin D₁ → ℂ) := LinearEquiv.ofBijective (Matrix.toLin' X)
+  let e : (Fin D₂ → ℂ) ≃ₗ[ℂ] (Fin D₁ → ℂ) := LinearEquiv.ofBijective X.mulVecLin
     ⟨hinj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim).1 hinj⟩
   refine ⟨X, LinearMap.toMatrix' (e.symm : (Fin D₁ → ℂ) →ₗ[ℂ] (Fin D₂ → ℂ)), ?_, ?_, hX⟩
   · refine Matrix.toLin'.injective (LinearMap.ext fun u => ?_)
-    simp only [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', Matrix.toLin'_one, LinearMap.comp_apply,
-      LinearMap.id_apply, LinearEquiv.coe_coe]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix',
+      Matrix.mulVecLin_one, LinearMap.comp_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
     exact e.apply_symm_apply u
   · refine Matrix.toLin'.injective (LinearMap.ext fun u => ?_)
-    simp only [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', Matrix.toLin'_one, LinearMap.comp_apply,
-      LinearMap.id_apply, LinearEquiv.coe_coe]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix',
+      Matrix.mulVecLin_one, LinearMap.comp_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
     exact e.symm_apply_apply u
 
 /-- A normal tensor of positive bond dimension has a nonzero letter. -/
@@ -208,69 +209,15 @@ structure ZipperDecomposition (B : MPTensor α (Fin DB)) (C : ∀ c, MPTensor α
   V : ∀ c, Fin (N c) → Matrix (Fin (D c)) (Fin DB) ℂ
   /-- The embeddings `W c μ`. -/
   W : ∀ c, Fin (N c) → Matrix (Fin DB) (Fin (D c)) ℂ
-  /-- Each compression is a left inverse of its embedding. -/
-  V_mul_W_self : ∀ c μ, V c μ * W c μ = 1
-  /-- Compressions and embeddings of different slots are orthogonal. -/
-  V_mul_W_of_ne : ∀ c μ c' ν,
-    (⟨c, μ⟩ : (c : ι) × Fin (N c)) ≠ ⟨c', ν⟩ → V c μ * W c' ν = 0
-  /-- The zipper decomposition of every letter, with vanishing remainder. -/
-  decomp : ∀ i, B i = ∑ c, ∑ μ, W c μ * C c i * V c μ
+  /-- Exact biorthogonal decomposition over the multiplicity-indexed slots `(c, μ)`. -/
+  isBiorthogonal :
+    IsBiorthogonalDecomposition B
+      (fun q : (c : ι) × Fin (N c) ↦ C q.1)
+      (fun q ↦ V q.1 q.2) (fun q ↦ W q.1 q.2)
 
 namespace ZipperDecomposition
 
 variable {B : MPTensor α (Fin DB)} {C : ∀ c, MPTensor α (Fin (D c))}
-
-/-- Sandwiching a sum over the slots of a decomposition between a matrix `L` on the left
-whose products with the embeddings vanish off one slot picks out that slot. -/
-private theorem V_mul_sum (P : ZipperDecomposition B C N) {m : ℕ}
-    (F : ∀ c, Fin (N c) → Matrix (Fin (D c)) (Fin m) ℂ) (c : ι) (μ : Fin (N c)) :
-    P.V c μ * ∑ c', ∑ ν, P.W c' ν * F c' ν = F c μ := by
-  rw [Matrix.mul_sum, Fintype.sum_eq_single c, Matrix.mul_sum, Fintype.sum_eq_single μ]
-  · rw [← Matrix.mul_assoc, P.V_mul_W_self, Matrix.one_mul]
-  · intro ν hν
-    rw [← Matrix.mul_assoc, P.V_mul_W_of_ne c μ c ν (by simpa using hν.symm), Matrix.zero_mul]
-  · intro c' hc'
-    rw [Matrix.mul_sum]
-    refine Finset.sum_eq_zero fun ν _ => ?_
-    rw [← Matrix.mul_assoc, P.V_mul_W_of_ne c μ c' ν (fun h => hc' (congrArg Sigma.fst h).symm),
-      Matrix.zero_mul]
-
-/-- The mirror image of `V_mul_sum`. -/
-private theorem sum_mul_W (P : ZipperDecomposition B C N) {m : ℕ}
-    (F : ∀ c, Fin (N c) → Matrix (Fin m) (Fin (D c)) ℂ) (c : ι) (μ : Fin (N c)) :
-    (∑ c', ∑ ν, F c' ν * P.V c' ν) * P.W c μ = F c μ := by
-  rw [Matrix.sum_mul, Fintype.sum_eq_single c, Matrix.sum_mul, Fintype.sum_eq_single μ]
-  · rw [Matrix.mul_assoc, P.V_mul_W_self, Matrix.mul_one]
-  · intro ν hν
-    rw [Matrix.mul_assoc, P.V_mul_W_of_ne c ν c μ (by simpa using hν), Matrix.mul_zero]
-  · intro c' hc'
-    rw [Matrix.sum_mul]
-    refine Finset.sum_eq_zero fun ν _ => ?_
-    rw [Matrix.mul_assoc, P.V_mul_W_of_ne c' ν c μ (fun h => hc' (congrArg Sigma.fst h)),
-      Matrix.mul_zero]
-
-/-- **The zipper condition, compression side**: `V c μ * B i = C c i * V c μ`.
-
-Source: arXiv:1511.08090, equation `zippercondition2`, lines 194--200. -/
-theorem V_mul (P : ZipperDecomposition B C N) (c : ι) (μ : Fin (N c)) (i : α) :
-    P.V c μ * B i = C c i * P.V c μ := by
-  rw [P.decomp i]
-  simpa only [Matrix.mul_assoc] using P.V_mul_sum (fun c' ν => C c' i * P.V c' ν) c μ
-
-/-- **The zipper condition, embedding side**: `B i * W c μ = W c μ * C c i`.
-
-Source: arXiv:1511.08090, equation `zippercondition2`, lines 194--200. -/
-theorem mul_W (P : ZipperDecomposition B C N) (c : ι) (μ : Fin (N c)) (i : α) :
-    B i * P.W c μ = P.W c μ * C c i := by
-  rw [P.decomp i]
-  exact P.sum_mul_W (fun c' ν => P.W c' ν * C c' i) c μ
-
-/-- The cross product `Q.V c μ * P.W e ν` of two zipper decompositions intertwines the letters
-of the blocks `C c` and `C e`. -/
-theorem intertwines (P Q : ZipperDecomposition B C N) (c e : ι) (μ : Fin (N c))
-    (ν : Fin (N e)) (i : α) :
-    C c i * (Q.V c μ * P.W e ν) = (Q.V c μ * P.W e ν) * C e i := by
-  rw [← Matrix.mul_assoc, ← Q.V_mul, Matrix.mul_assoc, P.mul_W, Matrix.mul_assoc]
 
 /-- Across blocks that are not gauge related, the cross products of two zipper
 decompositions vanish.
@@ -280,7 +227,8 @@ theorem V_mul_W_eq_zero_of_not_isGaugeRelated (P Q : ZipperDecomposition B C N) 
     (hc : Kraus.IsNormal (C c)) (he : Kraus.IsNormal (C e))
     (hce : ¬ IsGaugeRelated (C c) (C e)) (μ : Fin (N c)) (ν : Fin (N e)) :
     Q.V c μ * P.W e ν = 0 :=
-  (eq_zero_or_isGaugeRelated_of_intertwines hc he (P.intertwines Q c e μ ν)).resolve_right hce
+  (eq_zero_or_isGaugeRelated_of_intertwines hc he
+    (Q.isBiorthogonal.cross_intertwines P.isBiorthogonal ⟨c, μ⟩ ⟨e, ν⟩)).resolve_right hce
 
 /-- The **multiplicity gauge** of two zipper decompositions: the scalar
 $(Y_c)_{\mu\nu} = \operatorname{tr}(\widetilde V_{c,\mu} W_{c,\nu}) / D_c$, where
@@ -296,10 +244,11 @@ Source: arXiv:1511.08090, lines 191--193 (the commutant of an injective block is
 theorem V_mul_W_eq_multiplicityGauge_smul (P Q : ZipperDecomposition B C N) {c : ι}
     (hc : Kraus.IsNormal (C c)) (μ ν : Fin (N c)) :
     Q.V c μ * P.W c ν = P.multiplicityGauge Q c μ ν • 1 := by
-  obtain ⟨y, hy⟩ := hc.eq_smul_one_of_commute fun i => (P.intertwines Q c c μ ν i).symm
+  obtain ⟨y, hy⟩ := hc.eq_smul_one_of_commute fun i =>
+    (Q.isBiorthogonal.cross_intertwines P.isBiorthogonal ⟨c, μ⟩ ⟨c, ν⟩ i).symm
   rcases Nat.eq_zero_or_pos (D c) with hD | hD
   · ext a
-    exact absurd a.2 (by omega)
+    exact absurd a.isLt (by omega)
   rw [hy, multiplicityGauge, hy, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin,
     smul_eq_mul, ← mul_assoc, mul_comm _ y, mul_assoc, inv_mul_cancel₀ (by exact_mod_cast hD.ne'),
     mul_one]
@@ -321,7 +270,8 @@ theorem multiplicityGauge_mul_multiplicityGauge (P Q : ZipperDecomposition B C N
   apply smul_left_injective ℂ hi
   have key : Q.V c μ * B i * Q.W c κ =
       (P.multiplicityGauge Q c * Q.multiplicityGauge P c) μ κ • C c i := by
-    rw [P.decomp i, Matrix.mul_sum, Matrix.sum_mul, Fintype.sum_eq_single c]
+    rw [P.isBiorthogonal.letter i, Fintype.sum_sigma, Matrix.mul_sum, Matrix.sum_mul,
+      Fintype.sum_eq_single c]
     · rw [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_apply, Finset.sum_smul]
       refine Finset.sum_congr rfl fun ν _ => ?_
       rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, P.V_mul_W_eq_multiplicityGauge_smul Q (hC c),
@@ -334,12 +284,12 @@ theorem multiplicityGauge_mul_multiplicityGauge (P Q : ZipperDecomposition B C N
         P.V_mul_W_eq_zero_of_not_isGaugeRelated Q (hC c) (hC e) (hsep c e (Ne.symm he)),
         Matrix.zero_mul, Matrix.zero_mul, Matrix.zero_mul]
   have key' : Q.V c μ * B i * Q.W c κ = (1 : Matrix (Fin (N c)) (Fin (N c)) ℂ) μ κ • C c i := by
-    rw [Q.V_mul, Matrix.mul_assoc]
+    rw [Q.isBiorthogonal.analysis_mul_letter ⟨c, μ⟩ i, Matrix.mul_assoc]
     by_cases hμκ : μ = κ
     · subst hμκ
-      rw [Q.V_mul_W_self, Matrix.mul_one, Matrix.one_apply_eq, one_smul]
-    · rw [Q.V_mul_W_of_ne c μ c κ (by simpa using hμκ), Matrix.mul_zero,
-        Matrix.one_apply_ne hμκ, zero_smul]
+      rw [Q.isBiorthogonal.retract ⟨c, μ⟩, Matrix.mul_one, Matrix.one_apply_eq, one_smul]
+    · rw [Q.isBiorthogonal.orthogonal ⟨c, μ⟩ ⟨c, κ⟩ (by simpa using hμκ),
+        Matrix.mul_zero, Matrix.one_apply_ne hμκ, zero_smul]
   exact key.symm.trans key'
 
 /-- The multiplicity gauge as an invertible matrix on each multiplicity space. -/
@@ -357,11 +307,13 @@ those of the first, on the support of `B`: `Q.V c μ * B i = ∑ ν, Y μ ν •
 theorem V_mul_eq_sum (P Q : ZipperDecomposition B C N) (hC : ∀ c, Kraus.IsNormal (C c))
     (hsep : ∀ c e, c ≠ e → ¬ IsGaugeRelated (C c) (C e)) (c : ι) (μ : Fin (N c)) (i : α) :
     Q.V c μ * B i = ∑ ν, P.multiplicityGauge Q c μ ν • (P.V c ν * B i) := by
-  rw [P.decomp i, Matrix.mul_sum, Fintype.sum_eq_single c]
+  conv_lhs => rw [P.isBiorthogonal.letter i, Fintype.sum_sigma]
+  rw [Matrix.mul_sum, Fintype.sum_eq_single c]
   · rw [Matrix.mul_sum]
     refine Finset.sum_congr rfl fun ν _ => ?_
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, P.V_mul_W_eq_multiplicityGauge_smul Q (hC c),
-      ← P.decomp i, P.V_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.smul_mul]
+      Matrix.smul_mul, Matrix.one_mul, Matrix.smul_mul,
+      ← P.isBiorthogonal.analysis_mul_letter ⟨c, ν⟩ i]
   · intro e he
     rw [Matrix.mul_sum]
     refine Finset.sum_eq_zero fun ν _ => ?_
@@ -374,11 +326,12 @@ the first, on the support of `B`: `B i * Q.W c κ = ∑ ν, Y' ν κ • (B i * 
 theorem mul_W_eq_sum (P Q : ZipperDecomposition B C N) (hC : ∀ c, Kraus.IsNormal (C c))
     (hsep : ∀ c e, c ≠ e → ¬ IsGaugeRelated (C c) (C e)) (c : ι) (κ : Fin (N c)) (i : α) :
     B i * Q.W c κ = ∑ ν, Q.multiplicityGauge P c ν κ • (B i * P.W c ν) := by
-  rw [P.decomp i, Matrix.sum_mul, Fintype.sum_eq_single c]
+  conv_lhs => rw [P.isBiorthogonal.letter i, Fintype.sum_sigma]
+  rw [Matrix.sum_mul, Fintype.sum_eq_single c]
   · rw [Matrix.sum_mul]
     refine Finset.sum_congr rfl fun ν _ => ?_
-    rw [Matrix.mul_assoc, Q.V_mul_W_eq_multiplicityGauge_smul P (hC c), ← P.decomp i, P.mul_W,
-      Matrix.mul_smul, Matrix.mul_one]
+    rw [Matrix.mul_assoc, Q.V_mul_W_eq_multiplicityGauge_smul P (hC c), Matrix.mul_smul,
+      Matrix.mul_one, ← P.isBiorthogonal.letter_mul_synthesis ⟨c, ν⟩ i]
   · intro e he
     rw [Matrix.sum_mul]
     refine Finset.sum_eq_zero fun ν _ => ?_
@@ -398,17 +351,20 @@ theorem eq_multiplicityGauge_of_V_mul_eq_sum (P Q : ZipperDecomposition B C N)
       (∑ ν, Z' μ ν • (P.V c ν * B i)) * P.W c κ = Z' μ κ • C c i := by
     intro Z' μ κ
     rw [Matrix.sum_mul, Finset.sum_eq_single κ]
-    · rw [Matrix.smul_mul, Matrix.mul_assoc, P.mul_W, ← Matrix.mul_assoc, P.V_mul_W_self,
-        Matrix.one_mul]
+    · rw [Matrix.smul_mul, Matrix.mul_assoc, P.isBiorthogonal.letter_mul_synthesis ⟨c, κ⟩ i,
+        ← Matrix.mul_assoc, P.isBiorthogonal.retract ⟨c, κ⟩, Matrix.one_mul]
     · intro ν _ hν
-      rw [Matrix.smul_mul, Matrix.mul_assoc, P.mul_W, ← Matrix.mul_assoc,
-        P.V_mul_W_of_ne c ν c κ (by simpa using hν), Matrix.zero_mul, smul_zero]
+      rw [Matrix.smul_mul, Matrix.mul_assoc, P.isBiorthogonal.letter_mul_synthesis ⟨c, κ⟩ i,
+        ← Matrix.mul_assoc,
+        P.isBiorthogonal.orthogonal ⟨c, ν⟩ ⟨c, κ⟩ (by simpa using hν),
+        Matrix.zero_mul, smul_zero]
     · simp
   ext μ κ
   apply smul_left_injective ℂ hi
   change Z μ κ • C c i = P.multiplicityGauge Q c μ κ • C c i
-  rw [← hsum Z, ← hZ, Matrix.mul_assoc, P.mul_W, ← Matrix.mul_assoc,
-    P.V_mul_W_eq_multiplicityGauge_smul Q (hC c), Matrix.smul_mul, Matrix.one_mul]
+  rw [← hsum Z, ← hZ, Matrix.mul_assoc, P.isBiorthogonal.letter_mul_synthesis ⟨c, κ⟩ i,
+    ← Matrix.mul_assoc, P.V_mul_W_eq_multiplicityGauge_smul Q (hC c), Matrix.smul_mul,
+    Matrix.one_mul]
 
 /-- **Uniqueness of zipper decompositions up to the multiplicity gauge.** Let the blocks be
 normal, of positive bond dimension, and pairwise not gauge related.  Two zipper decompositions

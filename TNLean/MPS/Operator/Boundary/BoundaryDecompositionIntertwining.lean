@@ -23,15 +23,15 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor.IsBiorthogonalDecomposition
 
-variable {ι : Type*} [Fintype ι] {d DB : ℕ} {D : ι → ℕ}
-  {B : MPSTensor d DB} {A : ∀ i, MPSTensor d (D i)}
+variable {ι : Type*} [Fintype ι] {α : Type*} {DB : ℕ} {D : ι → ℕ}
+  {B : MPTensor α (Fin DB)} {A : ∀ i, MPTensor α (Fin (D i))}
   {V : ∀ i, Matrix (Fin (D i)) (Fin DB) ℂ}
   {W : ∀ i, Matrix (Fin DB) (Fin (D i)) ℂ}
 
 /-- Each analysis matrix intertwines the incoming tensor with its target
 block. Source: GLM23 `fusiontensors2` and `eq:orthoV`. -/
 theorem analysis_mul_letter (h : IsBiorthogonalDecomposition B A V W)
-    (i : ι) (a : Fin d) : V i * B a = A i a * V i := by
+    (i : ι) (a : α) : V i * B a = A i a * V i := by
   classical
   rw [h.letter, Matrix.mul_sum, Finset.sum_eq_single i]
   · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, h.retract, Matrix.one_mul]
@@ -43,7 +43,7 @@ theorem analysis_mul_letter (h : IsBiorthogonalDecomposition B A V W)
 /-- Each synthesis matrix intertwines its target block with the incoming
 tensor. Source: GLM23 `fusiontensors2` and `eq:orthoV`. -/
 theorem letter_mul_synthesis (h : IsBiorthogonalDecomposition B A V W)
-    (i : ι) (a : Fin d) : B a * W i = W i * A i a := by
+    (i : ι) (a : α) : B a * W i = W i * A i a := by
   classical
   rw [h.letter, Matrix.sum_mul, Finset.sum_eq_single i]
   · rw [Matrix.mul_assoc, h.retract, Matrix.mul_one]
@@ -54,12 +54,12 @@ theorem letter_mul_synthesis (h : IsBiorthogonalDecomposition B A V W)
 /-- A cross product of analysis and synthesis from two exact decompositions
 intertwines the corresponding target blocks. Source: GLM23 `1Fsymbol`. -/
 theorem cross_intertwines
-    {κ : Type*} [Fintype κ] {E : κ → ℕ} {C : ∀ j, MPSTensor d (E j)}
+    {κ : Type*} [Fintype κ] {E : κ → ℕ} {C : ∀ j, MPTensor α (Fin (E j))}
     {V' : ∀ j, Matrix (Fin (E j)) (Fin DB) ℂ}
     {W' : ∀ j, Matrix (Fin DB) (Fin (E j)) ℂ}
     (h : IsBiorthogonalDecomposition B A V W)
     (h' : IsBiorthogonalDecomposition B C V' W')
-    (i : ι) (j : κ) (a : Fin d) :
+    (i : ι) (j : κ) (a : α) :
     A i a * (V i * W' j) = (V i * W' j) * C j a := by
   calc
     _ = (A i a * V i) * W' j := (Matrix.mul_assoc _ _ _).symm

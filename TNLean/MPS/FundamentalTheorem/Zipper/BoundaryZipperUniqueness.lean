@@ -44,9 +44,7 @@ def toZipperDecomposition
     ZipperDecomposition B A N where
   V := V
   W := W
-  V_mul_W_self c μ := h.retract ⟨c, μ⟩
-  V_mul_W_of_ne c μ e ν hne := h.orthogonal ⟨c, μ⟩ ⟨e, ν⟩ hne
-  decomp i := by simpa only [Fintype.sum_sigma] using h.letter i
+  isBiorthogonal := h
 
 omit [Fintype α] in
 /-- The trace of a nonempty word counts each target block with its
