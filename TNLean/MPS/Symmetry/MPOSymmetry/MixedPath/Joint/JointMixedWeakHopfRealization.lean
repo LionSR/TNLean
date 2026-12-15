@@ -463,6 +463,47 @@ structure JointMixedFusionData (r s d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ)
     (VA₀ a) (VA₀ (dual a)) (VA₁ a) (VA₁ (dual a)) (WA₀ a) (WA₀ (dual a)) (WA₁ a) (WA₁ (dual a))
 namespace JointMixedFusionData
 variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
+/-- Construct `JointMixedFusionData` from `JointMixedFusionBase` and shared left-invertible
+multiplicity Gram matrices `R a y x`, weakening `JointMixedFusionData.ofBlockActionLMatrix`
+beyond scalar proportional-to-adjoint action maps. Source: GLM23, Section 5. -/
+def ofBlockActionLMatrixGram (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {lam₀ lam₁ : ℂ}
+    {ρ₀ κ₀ ρ₁ κ₁ : Fin r → ℂ} {G₀ : ∀ a, Matrix (Fin (B.χ₀ a)) (Fin (B.χ₀ (B.dual a))) ℂ}
+    {H₀ : ∀ a, Matrix (Fin (B.χ₀ (B.dual a))) (Fin (B.χ₀ a)) ℂ}
+    {G₁ : ∀ a, Matrix (Fin (B.χ₁ a)) (Fin (B.χ₁ (B.dual a))) ℂ}
+    {H₁ : ∀ a, Matrix (Fin (B.χ₁ (B.dual a))) (Fin (B.χ₁ a)) ℂ} (hlam₀ : lam₀ ≠ 0)
+    (hlam₁ : lam₁ ≠ 0) (hGram₀ : (jointPhysicalMatrix B.A₀)ᴴ * jointPhysicalMatrix B.A₀ = lam₀ • 1)
+    (hGram₁ : (jointPhysicalMatrix B.A₁)ᴴ * jointPhysicalMatrix B.A₁ = lam₁ • 1)
+    (k_e : ∀ a, Fin (B.N a (B.dual a) B.unit)) (hGH₀ : ∀ a, G₀ a * H₀ a = 1)
+    (hHG₀ : ∀ a, H₀ a * G₀ a = 1) (hGH₁ : ∀ a, G₁ a * H₁ a = 1) (hHG₁ : ∀ a, H₁ a * G₁ a = 1)
+    (hT₀ : ∀ a i j, physicalAdjointTensor (B.O₀ a) (i, j) = G₀ a * B.O₀ (B.dual a) (i, j) * H₀ a)
+    (hT₁ : ∀ a i j, physicalAdjointTensor (B.O₁ a) (i, j) = G₁ a * B.O₁ (B.dual a) (i, j) * H₁ a)
+    (hDimEq₀ : ∀ a y x, 0 < B.M a x y → D₀ y = D₀ x)
+    (hDimEq₁ : ∀ a y x, 0 < B.M a x y → D₁ y = D₁ x) (hρ₀ : ∀ a, ρ₀ a ≠ 0) (hκ₀ : ∀ a, κ₀ a ≠ 0)
+    (hρ₁ : ∀ a, ρ₁ a ≠ 0) (hκ₁ : ∀ a, κ₁ a ≠ 0)
+    (R RL : ∀ a y x, Matrix (Fin (B.M a y x)) (Fin (B.M a y x)) ℂ)
+    (hRL : ∀ a y x, RL a y x * R a y x = 1)
+    (hGramRel₀ : ∀ a y x μ r' β l,
+      B.VA₀ a y x μ r' (finProdFinEquiv (β, l)) =
+        ∑ μ', (ρ₀ a • R a y x) μ μ' * star (B.WA₀ a y x μ' (finProdFinEquiv (β, l)) r'))
+    (hGramRel₁ : ∀ a y x μ r' β l,
+      B.VA₁ a y x μ r' (finProdFinEquiv (β, l)) =
+        ∑ μ', (ρ₁ a • R a y x) μ μ' * star (B.WA₁ a y x μ' (finProdFinEquiv (β, l)) r'))
+    (hCap₀ : ∀ a β β' w,
+      B.WF₀ a (B.dual a) B.unit (k_e a) (finProdFinEquiv (β, β')) w = κ₀ a * H₀ a β' β)
+    (hCap₁ : ∀ a β β' w,
+      B.WF₁ a (B.dual a) B.unit (k_e a) (finProdFinEquiv (β, β')) w = κ₁ a * H₁ a β' β) :
+    JointMixedFusionData r s d₀ d₁ D₀ D₁ :=
+  let m_e (x : Fin s) : Fin (B.M B.unit x x) := ⟨0, by simp [B.hM_unit x x]⟩
+  { toJointMixedFusionBase := B
+    dualGauge := fun a ↦ dualBlockEndpointGaugeData_of_blockActionLMatrix_gram B.hD₀ B.hD₁ hlam₀
+      hlam₁ hGram₀ hGram₁ B.WF₀ B.WF₁ B.VA₀ B.WA₀ B.VA₁ B.WA₁ a (B.dual a) B.unit B.hχ₀_unit
+      B.hχ₁_unit m_e (k_e a) (B.hA₀ a) (B.hA₀ (B.dual a)) (B.hA₁ a) (B.hA₁ (B.dual a))
+      (hGH₀ a) (hHG₀ a) (hGH₁ a) (hHG₁ a) (hT₀ a) (hT₁ a) (hDimEq₀ (B.dual a))
+      (hDimEq₁ (B.dual a)) (hρ₀ a) (hκ₀ a) (hρ₁ a) (hκ₁ a) one_ne_zero (R a) (RL a) (hRL a)
+      (hGramRel₀ a) (hGramRel₁ a) (fun x ↦ B.hWA₀_unit x (m_e x)) (fun x ↦ B.hWA₁_unit x (m_e x))
+      (hCap₀ a) (hCap₁ a) (fun y x μ ν ↦ by simpa only [one_mul]
+        using (congrFun (congrFun (B.hL a (B.dual a) x x) ⟨y, μ, ν⟩) ⟨B.unit, m_e x, k_e a⟩).symm) }
+
 /-- Construct `JointMixedFusionData` from unit-channel `actionLMatrix` alignment. Source: GLM23. -/
 def ofBlockActionLMatrix (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {lam₀ lam₁ : ℂ}
     {ρ₀ κ₀ ρ₁ κ₁ : Fin r → ℂ} {G₀ : ∀ a, Matrix (Fin (B.χ₀ a)) (Fin (B.χ₀ (B.dual a))) ℂ}
@@ -487,15 +528,11 @@ def ofBlockActionLMatrix (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {lam
     (hCap₁ : ∀ a β β' w,
       B.WF₁ a (B.dual a) B.unit (k_e a) (finProdFinEquiv (β, β')) w = κ₁ a * H₁ a β' β) :
     JointMixedFusionData r s d₀ d₁ D₀ D₁ :=
-  let m_e (x : Fin s) : Fin (B.M B.unit x x) := ⟨0, by simp [B.hM_unit x x]⟩
-  { toJointMixedFusionBase := B
-    dualGauge := fun a ↦ dualBlockEndpointGaugeData_of_blockActionLMatrix B.hD₀ B.hD₁ hlam₀ hlam₁
-      hGram₀ hGram₁ B.WF₀ B.WF₁ B.VA₀ B.WA₀ B.VA₁ B.WA₁ a (B.dual a) B.unit B.hχ₀_unit B.hχ₁_unit
-      m_e (k_e a) (B.hA₀ a) (B.hA₀ (B.dual a)) (B.hA₁ a) (B.hA₁ (B.dual a)) (hGH₀ a) (hHG₀ a)
-      (hGH₁ a) (hHG₁ a) (hT₀ a) (hT₁ a) (hDimEq₀ (B.dual a)) (hDimEq₁ (B.dual a)) (hρ₀ a) (hκ₀ a)
-      (hρ₁ a) (hκ₁ a) one_ne_zero (hIso₀ a) (hIso₁ a) (fun x ↦ B.hWA₀_unit x (m_e x))
-      (fun x ↦ B.hWA₁_unit x (m_e x)) (hCap₀ a) (hCap₁ a) (fun y x μ ν ↦ by simpa only [one_mul]
-        using (congrFun (congrFun (B.hL a (B.dual a) x x) ⟨y, μ, ν⟩) ⟨B.unit, m_e x, k_e a⟩).symm) }
+  ofBlockActionLMatrixGram B hlam₀ hlam₁ hGram₀ hGram₁ k_e hGH₀ hHG₀ hGH₁ hHG₁ hT₀ hT₁ hDimEq₀
+    hDimEq₁ hρ₀ hκ₀ hρ₁ hκ₁ (fun _ _ _ ↦ 1) (fun _ _ _ ↦ 1) (fun _ _ _ ↦ Matrix.one_mul 1)
+    (fun a y x μ r' β l ↦ by simp [Matrix.smul_apply, Matrix.one_apply, hIso₀ a y x μ r' β l])
+    (fun a y x μ r' β l ↦ by simp [Matrix.smul_apply, Matrix.one_apply, hIso₁ a y x μ r' β l])
+    hCap₀ hCap₁
 variable (D : JointMixedFusionData r s d₀ d₁ D₀ D₁)
 /-- Common operator tensor for label `a : Fin r` on `JointMixedPhysical d₀ d₁ D₀ D₁`. -/
 def jointMPO (a : Fin r) : MPOTensor (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (D.χ₀ a + D.χ₁ a) :=

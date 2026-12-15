@@ -44,7 +44,7 @@ paralleling `NonunitalEnlargedWeakHopf` for multi-block `jointMixedMPO` (`s ≥ 
 
 **Scope restriction (inherited dual-block gauge, normality, and left separation):** constructing
 the active `JointMixedFusionData` uses `DualBlockEndpointGaugeData` (or shared left-invertible
-multiplicity Gram matrices and matching unit-channel `actionLMatrix` from `JointBlockGramAdjoint`),
+multiplicity Gram matrices and matching unit-channel `actionLMatrix` from `JointBlockSliceAdjoint`),
 endpoint normality, pairwise left-endpoint gauge-phase separation, and nonvanishing per-label
 multiplicities (`docs/paper-gaps/glm23_block_injective_mixed_path.tex`).
 
