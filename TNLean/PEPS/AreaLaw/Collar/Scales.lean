@@ -17,13 +17,9 @@ import TNLean.PEPS.AreaLaw.Collar.Scales.FinalSharpErrorPower
 import TNLean.PEPS.AreaLaw.Collar.Scales.FinalSharpScalarBounds
 import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
 import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
-import TNLean.PEPS.AreaLaw.Collar.Scales.RoundedScalePower
 import TNLean.PEPS.AreaLaw.Collar.Scales.ScannerRoundedAdmissibility
-import TNLean.PEPS.AreaLaw.Collar.Scales.SelectedEnergyDelta
-import TNLean.PEPS.AreaLaw.Collar.Scales.SharpComparisonSubtraction
 import TNLean.PEPS.AreaLaw.Collar.Scales.SharpInformationScalar
 import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
-import TNLean.PEPS.AreaLaw.Collar.Scales.SharpSmallness
 import TNLean.PEPS.AreaLaw.Collar.Scales.SourceDensityScale
 import TNLean.PEPS.AreaLaw.Collar.Scales.SourceSelectedEnergyPower
 import TNLean.PEPS.AreaLaw.Collar.Scales.StatusScaleSeparation

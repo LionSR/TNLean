@@ -13,9 +13,5 @@ import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevect
 import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpComparison
 import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLowerPrevector
 import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpUpper
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualTerminalCollarGeometry
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualTerminalPrefixEntropy
 import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
 import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceTargetSharpMoments
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceTargetSharpUpper
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SuppliedTargetNormAttachment

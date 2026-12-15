@@ -2480,12 +2480,13 @@ The finite-leaf estimates below follow the charge-energy argument in
     \label{thm:al_scan_uniform_bad_old}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_historyWeight_bad_old_le_bad_through,
         TNLean.PEPS.AreaLaw.Scan.eventually_split_counting_scale_separation,
-        TNLean.PEPS.AreaLaw.Scan.exists_badOldHistory_threshold}
+        TNLean.PEPS.AreaLaw.Scan.ScannerExponents.badOldHistory_of_badOldHistoryThreshold_le}
     \leanok
     For $s\le H$ and $M>0$, the bad old-history weight $b_s$ after $s$ pairs is
     at most the weight of length-$H$ histories with a bad completed prefix. Fix
     $C_r,C_1>0$, $C_T\ge0$, anchor multiplicity $\mathfrak m\in\mathbb N$,
-    $P\in\mathbb R$, $\ell=10^{-5}$, $\kappa=10^{-6}$, $\mu=1/4$, and
+    $P\in\mathbb R$, and an admissible scanner exponent tuple
+    $(\ell,\kappa,\mu)$ with $0<\ell<1$ and $0<\kappa<\mu<1-\ell$, and set
     \begin{align}
         L   & =\lfloor n^{1-\ell}\rfloor,             & m & =\lfloor n^\mu\rfloor, &
         D   & =\lceil n^\kappa\rceil,                 &
@@ -2511,41 +2512,22 @@ The finite-leaf estimates below follow the charge-energy argument in
     for large $n$).
 \end{proof}
 
-\begin{lemma}[Uniform charge energy at the rounded scales]
-    \label{thm:al_scan_actual_charge_energy_decay}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_actualCharge_energy_threshold}
-    \leanok
-    \uses{thm:al_scan_uniform_bad_old,thm:al_scan_actual_charge_energy}
-    Under the scales~(\ref{eq:al_scan_uniform_tail_scales}) and hypotheses of
-    Lemma~\ref{thm:al_scan_uniform_bad_old}, for all sufficiently large $n$,
-    $s+1\le nm$, $a\ge0$, nonzero symmetric $\psi_k$, and $0<p<1$, with
-    $A=10KnD\mathfrak m$ and $\ell_q=1+(2r_0+1)^2\log q$,
-    \begin{align}
-        \mathcal E_{s,k}(p)\le\frac{10D}{m}
-        \left((1-p)A^{7/8}\mathcal Q_{s,k}(p)^{1/8}
-        +\frac{A(2\ell_q)^{1/8}}2\bigl((1-p)n^{-P}+p\bigr)\right).
-        \label{eq:al_scan_actual_charge_energy_decay}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    Substitute $b_s\le n^{-P}$ from~(\ref{eq:al_scan_uniform_bad_old}) into
-    (\ref{eq:al_scan_actual_charge_energy}).
-\end{proof}
-
 % Source: 08-scanner.tex, lines 492--520 and final parameters.
 \begin{lemma}[Uniform coefficients for the charge energy]
     \label{thm:al_scan_actual_charge_energy_coefficients}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualChargeEntropyDefect_nonneg,
-        TNLean.PEPS.AreaLaw.Scan.exists_actualCharge_energy_coefficients}
+        TNLean.PEPS.AreaLaw.Scan.actualChargeEnergyCoefficient,
+        TNLean.PEPS.AreaLaw.Scan.ScannerExponents.actualCharge_energy_coefficients_of_threshold_le}
     \leanok
-    \uses{thm:al_scan_actual_charge_energy_decay}
-    Fix $q\ge1$, $C_r,C_1>0$, $C_T\ge0$, $\mathfrak m\in\mathbb N$, and
-    $P,C_{\mathrm{en}},e_{\mathrm{en}}\in\mathbb R$. There exist $C\ge1$,
-    $C_l\ge0$, and $N\in\mathbb N$ such that for all $n\ge N$, under the
-    scales~(\ref{eq:al_scan_uniform_tail_scales}) and hypotheses of
-    Lemma~\ref{thm:al_scan_uniform_bad_old}, for $s+1\le nm$, $W\ge0$,
-    $a=W/K$, nonzero symmetric $\psi_k$, and $0<p<1$, one has
-    $\mathcal Q_{s,k}(p)\ge0$ and
+    \uses{thm:al_scan_uniform_bad_old,thm:al_scan_actual_charge_energy}
+    Fix $q\ge1$, $C_r,C_1>0$, $C_T\ge0$, $\mathfrak m\in\mathbb N$,
+    $P,C_{\mathrm{en}},e_{\mathrm{en}}\in\mathbb R$, and an admissible scanner
+    exponent tuple $(\ell,\kappa,\mu)$. With the explicit coefficient
+    $C = 32 C_d\ge1$, logarithmic exponent $C_l\ge0$, and threshold $N\in\mathbb N$,
+    for all $n\ge N$, under the scales~(\ref{eq:al_scan_uniform_tail_scales})
+    and hypotheses of Lemma~\ref{thm:al_scan_uniform_bad_old}, for
+    $s+1\le nm$, $W\ge0$, $a=W/K$, nonzero symmetric $\psi_k$, and $0<p<1$,
+    one has $\mathcal Q_{s,k}(p)\ge0$ and
     \begin{align}
         |C_{\mathrm{en}}|a^2\ell_q^{e_{\mathrm{en}}}\mathcal E_{s,k}(p)
          & \le C W^2 n^{\ell}D^2(\log n)^{C_l}
@@ -2555,8 +2537,9 @@ The finite-leaf estimates below follow the charge-energy argument in
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:al_scan_actual_charge_energy_decay,lem:al_scanner_scale_facts,thm:al_scan_transport_coefficients_log}
-    Substitute $a=W/K$ into~(\ref{eq:al_scan_actual_charge_energy_decay}), use
+    \uses{thm:al_scan_uniform_bad_old,thm:al_scan_actual_charge_energy,lem:al_scanner_scale_facts,thm:al_scan_transport_coefficients_log}
+    Substitute $b_s\le n^{-P}$ from~(\ref{eq:al_scan_uniform_bad_old}) into
+    (\ref{eq:al_scan_actual_charge_energy}) with $a=W/K$, use
     $nD^2/(mK)\le C_sn^\ell D^2$ from Lemma~\ref{lem:al_scanner_scale_facts},
     and bound the $\ell_q$-powers via
     Lemma~\ref{thm:al_scan_transport_coefficients_log}.

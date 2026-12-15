@@ -15,10 +15,8 @@ import TNLean.PEPS.AreaLaw.AreaLawExplicitConstant
 import TNLean.PEPS.AreaLaw.AreaLawTheorem
 import TNLean.PEPS.AreaLaw.BirthRegions
 import TNLean.PEPS.AreaLaw.BoundaryTheorem
-import TNLean.PEPS.AreaLaw.BoundaryTheoremFromTwoFamilies
 import TNLean.PEPS.AreaLaw.Collar
 import TNLean.PEPS.AreaLaw.CollarEntropy
-import TNLean.PEPS.AreaLaw.FrustrationFreeAmplification
 import TNLean.PEPS.AreaLaw.FrustrationFreeAreaLaw
 import TNLean.PEPS.AreaLaw.Operators
 import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy

@@ -9,7 +9,6 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.PEPS.AreaLaw.Polygons.SafeRectangles
 
 import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
-import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBufferReal
 import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.RoundedClearance
 import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.SafeRectangleDilation
 import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter

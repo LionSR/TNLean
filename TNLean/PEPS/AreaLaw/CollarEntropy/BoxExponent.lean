@@ -14,9 +14,7 @@ import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
 import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapPrincipalEnergyBounds
 import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapReplicaAbsorption
 import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapRoundBound
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapRoundedClearance
 import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapTypicalBudget
-import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BoxEntropySupremum
 import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.ExponentBootstrap
 import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.PhysicalBoxBootstrap
 import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.PhysicalBoxStepBound

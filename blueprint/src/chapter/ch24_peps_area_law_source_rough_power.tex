@@ -114,30 +114,3 @@
     \leanok
     Continuity of $x\mapsto|x|^{1/8}$ at $0$ and linearity give $A|\rho_k|^{1/8}+r_k\to0$, which is preserved upon dividing by $g$.
 \end{proof}
-
-\begin{lemma}[Ordered-limit closure at the selected point]
-    \label{thm:arealaw-selected-density-power}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_final_selectedDensity_le}
-    \leanok
-    For $q\ge1$, $C_e,C_t\ge0$, $C_1>0$, and $C_l\in\mathbb R$, there exists $N\ge2$ such that for all $n\ge N$ with rounded scales
-    \begin{align}
-        L & =\lfloor n^{1-\ell}\rfloor,   &
-        m & =\lfloor n^\mu\rfloor,        &
-        K & =L\mathbin{\mathrm{div}}(8m), &
-        D & =\lceil n^\kappa\rceil,\notag                                                            \\
-        a & =W/K,                         & \varepsilon & =n^{-\nu}, & 1 & \le W\le n^\omega, \notag
-    \end{align}
-    if (\ref{eq:rough_budget_hyp}) holds at the source box-error exponent $e$, $G\le C_t(\log n)^{C_l}$, $R_k\to0$, and for $k\gg1$ there exists $(x,p)$ with $p\in[p_0,p_1]$ satisfying $\mathcal P_k(x,p)$ and
-    \begin{align}
-        d_k(x,p) & \le\frac{2(C_1+1)}{Wnm\varepsilon}
-        \bigl(B_{\rm rough}+2nm\,GW a^{1/4}+R_k\bigr), \notag
-    \end{align}
-    then eventually $d_k(x,p)\le\varepsilon$ and $\mathcal P_k(x,p)$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:arealaw-source-rough-budget-power,thm:arealaw-selected-density-principal,thm:arealaw-source-density-final}
-    Combining (\ref{eq:arealaw-source-rough-budget-power}) and (\ref{eq:arealaw-selected-density-principal}) with Lemma~\ref{thm:arealaw-source-density-final} at coefficient $2C$ bounds the principal part by $\varepsilon/2$ for $n\ge N$, while $R_k\to0$ ensures $\frac{2(C_1+1)}{Wnm\varepsilon}R_k\le\varepsilon/2$ for $k\gg1$.
-\end{proof}
-
-In the physical application, fixing the target window and label sequence yields (\ref{eq:rough_budget_hyp}), and Lemma~\ref{thm:al_scanner_source} discharges the selection premise while preserving the energy and sharp-comparison bounds at $(x,p)$ (prior to final energy absorption, the entropy telescope, and the area law).

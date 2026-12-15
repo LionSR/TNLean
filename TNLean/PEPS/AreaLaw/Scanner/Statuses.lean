@@ -10,7 +10,6 @@ Authors: TNLean contributors
 
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualMarginalTails
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.PositivePrefixEntropyTransfer
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison

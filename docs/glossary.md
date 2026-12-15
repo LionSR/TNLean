@@ -4786,29 +4786,6 @@ recorded in [the finite-domain and PEPS statement audit](formalization/openai-ar
   the local dimension and the rectangle layer count enter the bound; no safety,
   template separation or Hamiltonian assumption is needed.
 
-## Rounded bootstrap collar clearance
-
-- **Declarations:** `TNLean.PEPS.AreaLaw.Scan.exists_two_mul_floor_rpow_ceil_mul_le`,
-  `TNLean.PEPS.AreaLaw.Scan.mul_collar_add_collar_le_of_two_mul_le`, and
-  `TNLean.PEPS.AreaLaw.Scan.exists_bootstrap_collar_clearance`.
-- **Defined in:** `TNLean/PEPS/AreaLaw/CollarEntropy/BoxExponent/BootstrapRoundedClearance.lean`.
-- **Meaning:** for `C₂ > 0` and `0 < η < 1`, one threshold `N(C₂, η)` gives
-  `2⌊⌈C₂s⌉^η⌋ ≤ s` for every natural `s ≥ N`. For natural `D₀ ≥ 1`,
-  the scalar implication `2L ≤ s → D₀L + L ≤ D₀s` transfers this bound
-  to the covering-square clearance budget.
-- **Fixed bootstrap parameters:** for `C₂ > 0` and `0 < e₀ < 1`, put
-  `ℓ = (1 − e₀)/200000` and `L_s = ⌊⌈C₂s⌉^(1 − ℓ)⌋`.
-  There is one threshold `N(C₂, e₀) ≥ 1`, chosen before every natural
-  side length `s` and every natural safety parameter `D₀ ≥ 1`, such that
-  `1 ≤ L_s`, `2L_s ≤ s`, and `D₀L_s + L_s ≤ D₀s` whenever `s ≥ N`. The initial exponent fixes `ℓ`
-  throughout the entropy-exponent iteration; the threshold is independent
-  of the current entropy exponent and all physical data.
-- **Source:** OpenAI's September 24, 2026 area-law manuscript,
-  [the collar scales, `08-scanner.tex`, lines 32–41](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-two-dimensional-area-law-from-a-global-spectral-gap-September-24-2026/build/sections/08-scanner.tex#L32-L41),
-  and [the fixed bootstrap parameters and rectangle covering clearance, lines 693–729](https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/A-two-dimensional-area-law-from-a-global-spectral-gap-September-24-2026/build/sections/08-scanner.tex#L693-L729).
-- **Scope:** these are numerical auxiliary estimates for the rectangle
-  covering argument in the proof of Proposition 9.5.
-
 ## Binary-entropy cost of the rounded bootstrap bands
 
 - **Declaration:** `TNLean.PEPS.AreaLaw.Scan.exists_bootstrap_binEntropy_cost_bound`.
@@ -4917,38 +4894,6 @@ source's Proposition 4.1.
   those same witnesses. This is the initial existential-exponent consequence;
   the arbitrary-exponent estimate and physical exponent improvement remain
   separate results.
-
-## Initial entropy of the rounded collar
-
-- **Declarations:** `TNLean.PEPS.AreaLaw.floor_rpow_ceil_mul_rpow_le` and
-  `TNLean.PEPS.AreaLaw.exists_regionEntropy_initial_rounded_collar_le_rpow`.
-- **Defined in:** `TNLean/PEPS/AreaLaw/Collar/Scales/RoundedScalePower.lean` and
-  `TNLean/PEPS/AreaLaw/CollarEntropy/BoxExponent/BootstrapRoundedClearance.lean`.
-- **Meaning:** for fixed `q,R,J,Δ`, one initial constant `C` and exponent
-  `e₀` precede `C₂` and all physical instance data. For each positive `C₂`,
-  one threshold precedes every safety parameter and ground vector. The
-  actual shell bound is
-  `C*(24+64/(2^e₀-1))*(C₂+1)^((1-ell(e₀))*e₀)*s^(1+(1-ell(e₀))*e₀)`.
-- **Scope:** the initial-exponent shell input to the proof of Proposition 9.5,
-  not its safe-box exponent improvement. Clearance and the dyadic cap are
-  derived; both estimates concern the original ground vector.
-
-## Uniform conditional entropy of rounded shells
-
-- **Declarations:** `TNLean.PEPS.AreaLaw.Scan.rounded_shell_coefficient_uniform_le` and
-  `exists_regionEntropy_rounded_shell_le_uniform_rpow`, in the
-  `TNLean.PEPS.AreaLaw` namespace.
-- **Defined in:** `Scan/RoundedScalePower.lean` and `RoundedShellEntropy.lean`.
-- **Meaning:** fix the enlargement constant and initial exponent. One
-  threshold precedes the positive lower exponent, current exponent, pointwise
-  coefficient and every physical instance. The same unit vector's rounded
-  shell obeys the coefficient formed from the two exponent endpoints.
-- **Hypothesis:** the pointwise safe-rectangle entropy estimate at the current
-  exponent is supplied explicitly. Its coefficient is allowed to be any real
-  number; nonnegativity follows from the positive-size parent estimate.
-- **Scope:** a conditional covering estimate, not the physical exponent
-  improvement in Proposition 9.5. The rounded-power theorem is shared without
-  changing its public name, statement or proof.
 
 ## Fixed-scale replica limit in the entropy bootstrap
 
