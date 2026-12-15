@@ -3,7 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalScanner
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
 import QICLean.Representation.Bell.ReplicaPrevector
 import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SuppliedTargetNormAttachment
@@ -305,6 +306,71 @@ def ScannerStatement (X : ScannerExponents) (R : ℕ) (J Δ CT : ℝ) : Prop :=
                               sharpLowerRemainder a cSL CfSL ell Sent k)) ≤
                                 -(round r).logNormSq k p / (k : ℝ))
 
+private lemma scanner_sharp_branch {P : Prop} {d K : ℕ} {a Sent : ℝ}
+    {ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k))}
+    (htend : Tendsto (sharpLowerRemainder a 0 0 ell Sent) atTop (𝓝 0))
+    {R : ℝ → ℝ → ℝ → ℕ → Prop}
+    (h : P → ∃ cSU cSL CfSL : ℝ, 0 ≤ cSU ∧ 0 ≤ cSL ∧ 0 ≤ CfSL ∧
+      Tendsto (Real.bellOverlapRemainder d cSU K) atTop (𝓝 0) ∧
+      Tendsto (sharpLowerRemainder a cSL CfSL ell Sent) atTop (𝓝 0) ∧
+      ∀ᶠ k : ℕ in atTop, R cSU cSL CfSL k) :
+    ∃ cSU cSL CfSL : ℝ, 0 ≤ cSU ∧ 0 ≤ cSL ∧ 0 ≤ CfSL ∧
+      Tendsto (Real.bellOverlapRemainder d cSU K) atTop (𝓝 0) ∧
+      Tendsto (sharpLowerRemainder a cSL CfSL ell Sent) atTop (𝓝 0) ∧
+      ∀ᶠ k : ℕ in atTop, P → R cSU cSL CfSL k := by
+  classical
+  by_cases hP : P
+  · obtain ⟨cSU, cSL, CfSL, h1, h2, h3, h4, h5, h6⟩ := h hP
+    exact ⟨cSU, cSL, CfSL, h1, h2, h3, h4, h5, h6.mono fun _ hk _ ↦ hk⟩
+  · exact ⟨0, 0, 0, le_rfl, le_rfl, le_rfl, Real.tendsto_bellOverlapRemainder d 0 K, htend,
+      Eventually.of_forall fun _ h' ↦ (hP h').elim⟩
+
+private lemma scanner_shell_exc_bounds (n D q : ℕ) (Ce Le Cb : ℝ)
+    (hn : 1 ≤ n) (hD : 1 ≤ D) (hq : 1 ≤ q) (hLe : 0 ≤ Le) (hCe1 : max Ce 1 + 1 ≤ Cb)
+    (hlog : 1 + 3 * Real.log (q : ℝ) ≤ Cb) :
+    max Ce 1 * ((n : ℝ) * Le + n) + (n : ℝ) ^ (-247 : ℝ) ≤ Cb * ((n : ℝ) * Le + n) ∧
+    1 + 3 * (n : ℝ) * (D : ℝ) * Real.log (q : ℝ) ≤ Cb * (n : ℝ) * (D : ℝ) := by
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hq' : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
+  have h1 : max Ce 1 * ((n : ℝ) * Le + n) + (n : ℝ) ^ (-247 : ℝ) ≤ Cb * ((n : ℝ) * Le + n) := calc
+    _ ≤ max Ce 1 * ((n : ℝ) * Le + n) + ((n : ℝ) * Le + n) :=
+      add_le_add_right ((Real.rpow_le_one_of_one_le_of_nonpos hn1 (by norm_num)).trans
+        (hn1.trans (le_add_of_nonneg_left (by positivity)))) _
+    _ = (max Ce 1 + 1) * ((n : ℝ) * Le + n) := by ring
+    _ ≤ Cb * ((n : ℝ) * Le + n) := mul_le_mul_of_nonneg_right hCe1 (by positivity)
+  have h2 : 1 + 3 * (n : ℝ) * (D : ℝ) * Real.log (q : ℝ) ≤ Cb * (n : ℝ) * (D : ℝ) := calc
+    _ = 1 + (3 * Real.log q) * ((n : ℝ) * D) := by ring
+    _ ≤ (n : ℝ) * D + (3 * Real.log q) * ((n : ℝ) * D) :=
+      add_le_add_left (one_le_mul_of_one_le_of_one_le hn1 (by exact_mod_cast hD)) _
+    _ = (1 + 3 * Real.log q) * ((n : ℝ) * D) := by ring
+    _ ≤ Cb * ((n : ℝ) * D) := mul_le_mul_of_nonneg_right hlog (by positivity)
+    _ = Cb * (n : ℝ) * (D : ℝ) := by ring
+  exact ⟨h1, h2⟩
+
+private lemma scanner_endpoint_rough_upper
+    {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [LinearOrder I]
+    {X : ScannerExponents} (S : CollarScan V I) (hm : 0 < S.m) (hM : 0 < S.M)
+    (hmEq : S.m = X.m S.n) (dims : V ⊕ Bool → ℕ) [∀ v, NeZero (dims v)]
+    (energy : EnergyTerms (V ⊕ Bool) dims I) (a W z Bsh Bexc cEnd : ℝ) (d : ℕ)
+    (pre : (k : ℕ) → Config k (fun v ↦ Fin (dims v)) → ℂ)
+    (hlimEnd : Tendsto (Real.bellOverlapRemainder d cEnd S.K) atTop (𝓝 0))
+    (hupperEnd : ∀ᶠ k : ℕ in atTop, ∀ (s : ℕ), s + 1 ≤ S.n * S.m → ∀ p : ℝ,
+      -Real.log (Matrix.Transport.filteredNormSq
+          ((S.actualChargeData hm hM s).rootPath dims (a / 2) k p) (pre k)) / (k : ℝ) ≤
+        2 * Real.log (d : ℝ) - Real.log z + W * (Bsh / z + Bexc) +
+          Real.bellOverlapRemainder d cEnd S.K k) :
+    ∃ ρ : ℕ → ℝ, Tendsto ρ atTop (𝓝 0) ∧
+      ∀ᶠ k : ℕ in atTop, ∀ r : Fin (X.rounds S.n), r.val + 1 = X.rounds S.n →
+        -(S.actualScanRound hm hM dims energy a pre r.val).logNormSq k 1 / (k : ℝ) ≤
+          2 * Real.log (d : ℝ) - Real.log z +
+            2 * (1 / 4) * W * (2 * Bsh / z + 2 * Bexc) + ρ k := by
+  refine ⟨Real.bellOverlapRemainder d cEnd S.K, hlimEnd, hupperEnd.mono fun k hk r hlast ↦ ?_⟩
+  have hlast' : r.val + 1 = 2 * (S.n * S.m) := by
+    simpa only [ScannerExponents.rounds, ← hmEq, Nat.mul_assoc] using hlast
+  have hcharge : IsChargeRound r.val := by change r.val % 2 = 1; omega
+  rw [S.actualScanRound_of_charge hm hM dims energy a pre hcharge]
+  exact (hk (r.val / 2) (by omega) 1).trans_eq (by ring)
+
 /-- The scanner estimate with all four norm comparisons at one selected charge and parameter.
 The truncation coefficient precedes the local dimension. The original entropy hypotheses are
 retained, with the enlarged output coefficients specified in the module's local-fix note.
@@ -423,138 +489,39 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
   let Bsh := max Ce 1 * ((S.n : ℝ) * (X.L S.n : ℝ) ^ X.e + S.n) +
     (S.n : ℝ) ^ (-247 : ℝ)
   let Bexc := 1 + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log (q : ℝ)
-  have hn1 : (1 : ℝ) ≤ S.n := by exact_mod_cast (show 1 ≤ S.n by omega)
-  have hBsh : Bsh ≤ Cb * ((S.n : ℝ) * (X.L S.n : ℝ) ^ X.e + S.n) := calc
-    Bsh ≤ max Ce 1 * ((S.n : ℝ) * (X.L S.n : ℝ) ^ X.e + S.n) +
-        ((S.n : ℝ) * (X.L S.n : ℝ) ^ X.e + S.n) :=
-      add_le_add_right
-        ((Real.rpow_le_one_of_one_le_of_nonpos hn1 (by norm_num : (-247 : ℝ) ≤ 0)).trans
-          (show 1 ≤ (S.n : ℝ) * (X.L S.n : ℝ) ^ X.e + S.n from
-            hn1.trans (le_add_of_nonneg_left (by positivity)))) _
-    _ = (max Ce 1 + 1) * ((S.n : ℝ) * (X.L S.n : ℝ) ^ X.e + S.n) := by ring
-    _ ≤ Cb * ((S.n : ℝ) * (X.L S.n : ℝ) ^ X.e + S.n) :=
-      mul_le_mul_of_nonneg_right
-        ((le_max_left _ _).trans (le_max_right _ _)) (by positivity)
-  have hBexc : Bexc ≤ Cb * (S.n : ℝ) * (X.D S.n : ℝ) := calc
-    Bexc = 1 + (3 * Real.log q) * ((S.n : ℝ) * S.D) := by dsimp only [Bexc]; ring
-    _ ≤ (S.n : ℝ) * S.D + (3 * Real.log q) * ((S.n : ℝ) * S.D) :=
-      add_le_add_left
-        (one_le_mul_of_one_le_of_one_le hn1 (by exact_mod_cast hDpos)) _
-    _ = (1 + 3 * Real.log q) * ((S.n : ℝ) * S.D) := by ring
-    _ ≤ Cb * ((S.n : ℝ) * S.D) :=
-      mul_le_mul_of_nonneg_right
-        ((le_max_right _ _).trans (le_max_right _ _)) (by positivity)
-    _ = Cb * (S.n : ℝ) * (X.D S.n : ℝ) := by rw [hyp.D_eq, _root_.mul_assoc]
+  obtain ⟨hBsh, hBexc'⟩ := scanner_shell_exc_bounds S.n S.D q Ce ((X.L S.n : ℝ) ^ X.e) Cb
+    (by omega) hDpos (by omega) (by positivity)
+    ((le_max_left _ _).trans (le_max_right _ _))
+    ((le_max_right _ _).trans (le_max_right _ _))
+  have hBexc : Bexc ≤ Cb * (S.n : ℝ) * (X.D S.n : ℝ) := by rw [← hyp.D_eq]; exact hBexc'
   have ha : 0 < a := ha_eq.symm ▸
     div_pos (zero_lt_one.trans_le hW) (Nat.cast_pos.mpr (by omega))
   have hWa : a * (S.K : ℝ) = W := by
     rw [ha_eq, div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr (show S.K ≠ 0 by omega))]
   have hsh : ∀ j : Fin (X.L S.n + 1),
-      ManyBody.regionEntropy Ωt
-        (positiveDepthPrefix S.A S.depth (j.val : ℤ)) ≤ Bsh := fun j ↦ by
-    simpa only using
-      hprefix S.n ((le_max_right N Ne).trans hn) Λ Ω Ωt hyp.norm_eq_one htrgs.1
-        S.A S.depth (X.L S.n) hcard htrace
-        (max Ce 1) X.e hsource j.val (Nat.le_of_lt_succ j.isLt)
+      ManyBody.regionEntropy Ωt (positiveDepthPrefix S.A S.depth (j.val : ℤ)) ≤ Bsh := fun j ↦ by
+    simpa only using hprefix S.n ((le_max_right N Ne).trans hn) Λ Ω Ωt hyp.norm_eq_one htrgs.1
+      S.A S.depth (X.L S.n) hcard htrace (max Ce 1) X.e hsource j.val (Nat.le_of_lt_succ j.isLt)
   obtain ⟨cEnd, hcEnd, hlimEnd, hupperEnd⟩ :=
-    eventually_actualScan_suppliedPrevector_rough_upper hT S
-      hyp.graph_eq hyp.depth_eq hm hM a ha
-      (show 0 < S.n by omega) (show S.r₀ ≤ S.D by omega)
-      hDpos hDm (X.L S.n) hKL hyp.rows_le Ωt htrgs.1 E ell Bsh hsh hz hmass
+    eventually_actualScan_suppliedPrevector_rough_upper hT S hyp.graph_eq hyp.depth_eq hm hM a ha
+      (show 0 < S.n by omega) (show S.r₀ ≤ S.D by omega) hDpos hDm (X.L S.n) hKL hyp.rows_le
+      Ωt htrgs.1 E ell Bsh hsh hz hmass
   simp only [hWa] at hupperEnd
   let Bnorm : ℝ := CBnorm * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
-  classical
-  have hsharpChoice :
-      ∃ cSU cSL CfSL : ℝ, 0 ≤ cSU ∧ 0 ≤ cSL ∧ 0 ≤ CfSL ∧
-        Tendsto (Real.bellOverlapRemainder d cSU S.K) atTop (𝓝 0) ∧
-        Tendsto (sharpLowerRemainder a cSL CfSL ell Sent) atTop (𝓝 0) ∧
-        ∀ᶠ k : ℕ in atTop, ∀ (s : Fin (S.n * S.m)) (p : ℝ),
-          a * Real.sqrt Bnorm ≤ min c₀ 1 / 10 →
-          let D := S.actualChargeData hm hM s.val
-          let tree := (D.tree (Set.projIcc (0 : ℝ) 1 zero_le_one p)).map
-            (chargeTerminalIndex S.K S.m S.M (S.n * S.m) s)
-          let Nsq := Matrix.Transport.filteredNormSq
-            (D.rootPath dims (a / 2) k p) (pre k)
-          let defect :=
-            ((S.actualChargeScanRound hm hM s.val dims energy a pre).meanEnergy k p - e) /
-              (g / 2)
-          0 < Nsq ∧
-            -Real.log Nsq / (k : ℝ) ≤
-              2 * Real.log (d : ℝ) - Real.log z +
-                (a / 2) * (∑ band, ∑ j, tree.weight j * gpost j band) +
-                  6 * (S.K : ℝ) * (C₀ * Bnorm) * a ^ 2 -
-                    (S.K : ℝ) / 2 * Real.log z +
-                      Real.bellOverlapRemainder d cSU S.K k ∧
-            ∀ τ : ℝ, 0 < τ → τ ≤ 1 / 2 →
-              let sharpRate := fun band ↦ 2 * Sent +
-                (1 - τ) * (∑ j, tree.weight j * gpre j band) -
-                  τ * (2 * Real.log (d : ℝ)) - (3 + 1 / a) * Real.binEntropy τ -
-                    25 * (C₀ * Bnorm) * a
-              (a / 2) * (∑ band,
-                (sharpRate band - defect / τ * max 0 (2 * Sent + gmax) -
-                  sharpLowerRemainder a cSL CfSL ell Sent k)) ≤
-                    -Real.log Nsq / (k : ℝ) := by
-    by_cases hsmall : a * Real.sqrt Bnorm ≤ min c₀ 1 / 10
-    case neg =>
-      exact ⟨0, 0, 0, le_rfl, le_rfl, le_rfl,
-        Real.tendsto_bellOverlapRemainder d 0 S.K,
-        tendsto_sharpLowerRemainder_of_label_dimension ell Sent hdim a 0 0,
-        Filter.Eventually.of_forall fun _ _ _ hs ↦ (hsmall hs).elim⟩
-    obtain ⟨cSU, cSL, CfSL, hcSU, hcSL, hCfSL, hSULimit, hSLLimit, hSharpAll⟩ :=
-      hsharp hsmall
-    refine ⟨cSU, cSL, CfSL, hcSU, hcSL, hCfSL, hSULimit, hSLLimit, ?_⟩
-    filter_upwards [hSharpAll] with k hk
-    intro s p _
-    refine ⟨(hk s p).1, ?_, (hk s p).2.2⟩
-    rw [← hzEq]
-    exact (hk s p).2.1
-  obtain ⟨cSU, cSL, CfSL, hcSU, hcSL, hCfSL, hSULimit, hSLLimit, hSharpAll⟩ := hsharpChoice
+  obtain ⟨cSU, cSL, CfSL, hcSU, hcSL, hCfSL, hSULimit, hSLLimit, hSharpAll⟩ :=
+    scanner_sharp_branch (P := a * Real.sqrt Bnorm ≤ min c₀ 1 / 10) (d := d) (K := S.K)
+      (tendsto_sharpLowerRemainder_of_label_dimension ell Sent hdim a 0 0) hsharp
   obtain ⟨cRL, CfRL, hcRL, hCfRL, hRLLimit, hRLall⟩ := hroughLower
   have hρSumLimit : Tendsto (fun k ↦ ρD k + ρE k) atTop (𝓝 0) := by
     simpa only [add_zero] using hρDLimit.add hρELimit
   have hC0 : 0 ≤ C₀ :=
-    mul_nonneg (mul_nonneg (by norm_num) (Real.exp_pos 1).le)
-      (div_nonneg (by norm_num) hg.le)
+    mul_nonneg (mul_nonneg (by norm_num) (Real.exp_pos 1).le) (div_nonneg (by norm_num) hg.le)
   have hBudgetErrors :
-      (6 * (S.K : ℝ) * (C₀ * Bnorm) * a ^ 2 ≤
-        6 * (S.K : ℝ) * (C₀ * Bmarg) * a ^ 2) ∧
+      (6 * (S.K : ℝ) * (C₀ * Bnorm) * a ^ 2 ≤ 6 * (S.K : ℝ) * (C₀ * Bmarg) * a ^ 2) ∧
       (25 * (C₀ * Bnorm) * a ≤ 25 * (C₀ * Bmarg) * a) :=
-    ⟨mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left hBnorm_le hC0) (by positivity)) (sq_nonneg a),
-      mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left hBnorm_le hC0) (by norm_num)) ha.le⟩
-  have hendpoint : ∃ ρ : ℕ → ℝ, Tendsto ρ atTop (𝓝 0) ∧
-      ∀ᶠ k : ℕ in atTop, ∀ r : Fin (X.rounds S.n),
-        r.val + 1 = X.rounds S.n →
-          -(round r).logNormSq k 1 / (k : ℝ) ≤
-            2 * Real.log d - Real.log z +
-              2 * (1 / 4) * W * (2 * Bsh / z + 2 * Bexc) + ρ k := by
-    refine ⟨Real.bellOverlapRemainder d cEnd S.K, hlimEnd, ?_⟩
-    filter_upwards [hupperEnd] with k hk
-    intro r hlast
-    have hlast' : r.val + 1 = 2 * (S.n * S.m) := by
-      simpa only [ScannerExponents.rounds, ← hyp.m_eq, Nat.mul_assoc] using hlast
-    have hcharge : IsChargeRound r.val := by
-      change r.val % 2 = 1
-      omega
-    have hstage : r.val / 2 + 1 ≤ S.n * S.m := by omega
-    have hc := (hk (r.val / 2) hstage (1 : ℝ)).2.2
-    change -(S.actualScanRound hm hM dims energy a pre r.val).logNormSq k 1 /
-      (k : ℝ) ≤ _
-    rw [S.actualScanRound_of_charge hm hM dims energy a pre hcharge]
-    change -Real.log (Matrix.Transport.filteredNormSq
-      ((S.actualChargeData hm hM (r.val / 2)).rootPath dims (a / 2) k 1) (pre k)) /
-      (k : ℝ) ≤ _
-    calc
-      _ ≤ 2 * Real.log d - Real.log z + W * (Bsh / z + Bexc) +
-          Real.bellOverlapRemainder d cEnd S.K k := by
-        rw [← hzEq]
-        exact hc
-      _ = 2 * Real.log d - Real.log z +
-          2 * (1 / 4) * W * (2 * Bsh / z + 2 * Bexc) +
-          Real.bellOverlapRemainder d cEnd S.K k := by ring
+    ⟨by gcongr, by gcongr⟩
+  have hendpoint := scanner_endpoint_rough_upper (X := X) S hm hM hyp.m_eq dims energy a W z Bsh
+    Bexc cEnd d pre hlimEnd (hupperEnd.mono fun k hk s hs p ↦ by rw [← hzEq]; exact (hk s hs p).2.2)
   refine ⟨Bsh, Bexc, Bmarg, hBsh, hBexc, hBnorm.trans hBnorm_le, hBmarg_upper,
     (fun Y u hu ↦ S.log_surprisalMoment_truncated_regionState_le h hh hhJ Ω
       hyp.graph_eq hyp.anchor_mem hΔ hyp.norm_eq_one (X.L S.n) htrgs.1 htrgs.2.1 htrgs.2.2 Y hu),
@@ -589,10 +556,12 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
     · rfl
     · ring
   intro hsmallMarg
-  obtain ⟨_, hSU, hSL⟩ := hkSharp s p
-    ((mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hBnorm_le) ha.le).trans hsmallMarg)
-  refine ⟨hSU.trans (_root_.add_le_add
-    (sub_le_sub (_root_.add_le_add le_rfl hBudgetErrors.1) le_rfl) le_rfl), ?_⟩
+  obtain ⟨_, hSU, hSL⟩ :=
+    hkSharp ((mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hBnorm_le) ha.le).trans hsmallMarg) s p
+  refine ⟨?_, ?_⟩
+  · rw [← hzEq]
+    exact hSU.trans (_root_.add_le_add
+      (sub_le_sub (_root_.add_le_add le_rfl hBudgetErrors.1) le_rfl) le_rfl)
   intro τ hτ hτhalf
   refine le_trans ?_ (hSL τ hτ hτhalf)
   refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum ?_)

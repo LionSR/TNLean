@@ -1759,19 +1759,18 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 \end{proof}
 
 % Revision 7224037.
-\begin{lemma}[Entropy and energy estimates in a scan round]
+\begin{lemma}[Entropy and energy estimates in the scan rounds]
     \label{thm:al_scan_actual_transport_estimates}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualFill_transport_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharge_transport_planeDomainGraph}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_planeDomainGraph}
     \leanok
     \uses{def:al_scan_actual_fill_transport,def:al_scan_actual_charge_data,def:al_scan_actual_energy_terms,def:al_scan_physical_dimension_cap}
     There exist universal constants
     $c_0>0$ and $C_{\mathrm{ent}},e_{\mathrm{ent}},C_{\mathrm{en}},e_{\mathrm{en}}\in\mathbb R$
-    such that the following holds for both a fill round and a charge round at
-    stage $s$. Suppose
+    such that the following holds uniformly across all $2nm$ interleaved fill
+    and charge rounds. Suppose
     \begin{align}
-        0  & <n,    & s+1 & \le nm, & r_0 & \le D, & 1 & \le D, &
-        4D & \le m, & 8Km & \le L,  & 0   & <C_1,
+        0  & <n,    & r_0 & \le D, & 1 & \le D, &
+        4D & \le m, & 8Km & \le L, & 0 & <C_1,
         \label{eq:al_scan_transport_scales}
     \end{align}
     $|T_j\setminus T_{j-1}|\le n$ ($1\le j\le L$), and
@@ -1847,36 +1846,12 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     $\ell$.
 \end{proof}
 
-\begin{lemma}[Integrated charge defect in one round]
-    \label{thm:al_scan_actual_charge_integral_bound}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharge_integral_bound_planeDomainGraph}
-    \leanok
-    \uses{thm:al_scan_actual_old_entropy_sampling,thm:al_scan_actual_transport_estimates}
-    Under the joint hypotheses of
-    Lemmas~\ref{thm:al_scan_actual_old_entropy_sampling}
-    and~\ref{thm:al_scan_actual_transport_estimates} for a charge round with
-    $\alpha=[2(C_1+1)nD]^{-1}$ and $a\ell\le c_0$, every $r\ge0$, nonzero
-    $\xi\in\operatorname{Sym}^r(\mathcal V)$, and $0\le p_0\le p_1\le1$ satisfy
-    \begin{align}
-        ra\alpha\int_{p_0}^{p_1}\mathcal Q(p)\,dp
-         & \le \log N_{r,\xi}(p_0)^2-\log N_{r,\xi}(p_1)^2
-        +(p_1-p_0)\bigl(C_{\mathrm{ent}}raKa^{1/4}\ell^{e_{\mathrm{ent}}}+\beta_r\bigr).
-        \label{eq:al_scan_actual_charge_integral_bound}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:al_scan_actual_old_entropy_sampling,thm:al_scan_actual_transport_estimates,thm:al_scan_old_parameter_integral}
-    Integrate $\alpha\mathcal Q(p)\le\mathcal G_{r,\xi}(p)$ from
-    (\ref{eq:al_scan_actual_old_entropy_sampling}) over $[p_0,p_1]$ using
-    Lemma~\ref{thm:al_scan_old_parameter_integral} and combine with
-    (\ref{eq:al_scan_transport_int_bound}).
-\end{proof}
-
 \begin{definition}[Leaf measures of a scan round]
     \label{def:al_scan_literal_measures}
     \lean{TNLean.PEPS.AreaLaw.Scan.transportScanRound,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.actualFillScanRound,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualChargeScanRound}
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualChargeScanRound,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualScanRound}
     \leanok
     \uses{def:al_scan_actual_fill_transport,def:al_scan_actual_charge_data}
     For a fill or charge round, replica vectors $\psi_k$, unit sphere $\Theta$,
@@ -2058,37 +2033,6 @@ The finite-leaf estimates below follow the charge-energy argument in
     (\ref{eq:al_scan_finite_charge_energy}) via
     Lemmas~\ref{thm:al_scan_literal_integrals}
     and~\ref{thm:al_scan_literal_scalars}.
-\end{proof}
-
-\begin{lemma}[Parameter integrability of round defects]
-    \label{thm:al_scan_literal_parameter_integral}
-    \lean{TNLean.PEPS.AreaLaw.Scan.aestronglyMeasurable_transportScanRound_chargeDefect,
-        TNLean.PEPS.AreaLaw.Scan.intervalIntegrable_transportScanRound_chargeDefect,
-        TNLean.PEPS.AreaLaw.Scan.integrableOn_Icc_transportScanRound_chargeDefect,
-        TNLean.PEPS.AreaLaw.Scan.aestronglyMeasurable_Icc_transportScanRound_chargeDefect,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.aestronglyMeasurable_actualFillScanRound_chargeDefect,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.intervalIntegrable_actualFillScanRound_chargeDefect,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.integrableOn_Icc_actualFillScanRound_chargeDefect,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.aestronglyMeasurable_Icc_actualFillScanRound_chargeDefect,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.aestronglyMeasurable_actualChargeScanRound_chargeDefect,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.intervalIntegrable_actualChargeScanRound_chargeDefect,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.integrableOn_Icc_actualChargeScanRound_chargeDefect,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.aestronglyMeasurable_Icc_actualChargeScanRound_chargeDefect}
-    \leanok
-    \uses{def:al_scan_literal_measures,thm:al_scan_literal_scalars,thm:al_scan_old_parameter_integral}
-    For admissible finite transition data with $t\ge0$ and cross-band
-    commutation (in particular, fill and charge rounds with $t=a/2\ge0$), the
-    round defect $\mathcal Q_k(p)$ is a.e.\ measurable on $(0,1)$ and $[0,1]$
-    and integrable on $[0,1]$.
-\end{lemma}
-\begin{proof}\leanok
-    By Lemma~\ref{thm:al_scan_literal_scalars},
-    \begin{align}
-        \mathcal Q_k(p) & =\sum_{h\text{ good}}w_hJ_{h,k,p}(F_h),   &
-        F_h(\theta)     & =\sum_i\eta_{i,(h,\mathrm{old})}(\theta),
-        \label{eq:al_scan_literal_defect_integral}
-    \end{align}
-    so Lemma~\ref{thm:al_scan_old_parameter_integral} applies.
 \end{proof}
 
 % Source: 08-scanner.tex, lines 32--58 and 400--414; 07-comparators.tex,
@@ -2408,8 +2352,7 @@ The finite-leaf estimates below follow the charge-energy argument in
 
 \begin{lemma}[Common step errors for all scan rounds]
     \label{thm:al_scan_actual_round_transport}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_planeDomainGraph,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_planeDomainGraph_of_finiteFamilyTransportBound,
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_planeDomainGraph_of_finiteFamilyTransportBound,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundHistory_length_add_one_le,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundData_isAdmissible,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundData_logDim_move_le,
@@ -2566,159 +2509,6 @@ The finite-leaf estimates below follow the charge-energy argument in
     (\cite[Lemma~9.1]{OpenAI2026AreaLaw}) and
     Lemma~\ref{thm:al_scan_status_scale_separation} ($4(D+2r_0)\le12D\le m$
     for large $n$).
-\end{proof}
-
-% Source: 08-scanner.tex, Lemma 9.1 (lines 195--221) and lines 431--444.
-\begin{lemma}[The history estimates of Lemma 9.1 for the physical rounds]
-    \label{thm:al_scan_actual_history_facts}
-    \lean{TNLean.PEPS.AreaLaw.Scan.HistoryFacts,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualScanRound,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualChargeScanRound_card_splitOld_le,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualFillScanRound_card_splitOld_le,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualChargeScanRound_splitWeight_le,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualFillScanRound_splitWeight_le,
-        TensorPower.ReplicaTransport.moveEta_le_two_mul_logDim,
-        TensorPower.ReplicaTransport.TransportData.choiceEntropySymbol_le_of_logDim_move_le,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.historyFacts_actualScanRound,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_historyFacts_actualScanRound}
-    \leanok
-    \uses{def:al_scan_actual_round_family,thm:al_scan_designated_dilution,thm:al_scan_split_count,thm:al_scan_uniform_bad_old,thm:al_scan_designated_sampling}
-    Fix scanner exponents, range $R$, local dimension $q$, $C_r>0$, and
-    $C_T\ge0$. There exist $C,c,C_1>0$ and $C_l=4$ such that for all
-    sufficiently large $n$, at the scales~(\ref{eq:al_scan_uniform_tail_scales})
-    and under the geometric hypotheses of Lemma~\ref{thm:al_scan_uniform_bad_old},
-    every round $0\le j<2nm$ of Definition~\ref{def:al_scan_actual_round_family}
-    satisfies (\cite[Lemma~9.1 and Proposition~9.2]{OpenAI2026AreaLaw}):
-    \begin{enumerate}
-        \item $w_h$ and $q_{c\mid h}$ are probability distributions;
-        \item for every $0<p<1$ and label $i$, $W_{j,i}(p)\le CD/m$;
-        \item at most $CKnD$ terms split at each old or new leaf;
-        \item the bad old-history weight satisfies $b_{s_j}\le n^{-200}$;
-        \item at a charge round ($j$ odd), on a good old history $h$,
-              $G_h(\theta)\ge(c/(nD))\sum_i\eta_{i,h}(\theta)$;
-        \item every $\eta_{i,\cdot}$ and $G_h$ is nonnegative and measurable,
-              with $\eta_{i,\cdot}\le C(\log n)^{C_l}$ and
-              $G_h\le CK(\log n)^{C_l}$.
-    \end{enumerate}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:al_scan_actual_round_family,thm:al_scan_designated_dilution,thm:al_scan_split_count,thm:al_scan_uniform_bad_old,thm:al_scan_designated_sampling}
-    With anchor multiplicity $\mathfrak m=2^{2R(R+1)}$, combine
-    Lemma~\ref{thm:al_scan_history_weights} (item~1),
-    Lemma~\ref{thm:al_scan_designated_dilution} (item~2),
-    Lemma~\ref{thm:al_scan_split_count} (item~3),
-    Lemma~\ref{thm:al_scan_uniform_bad_old} at $P=200$ (item~4),
-    Lemma~\ref{thm:al_scan_actual_old_entropy_sampling} (item~5), and
-    Lemmas~\ref{thm:al_scan_dimension_cap_log_four}
-    and~\ref{thm:al_scan_split_entropy_cap} (item~6).
-\end{proof}
-
-% Source: 06-transport.tex, lines 377--433; 08-scanner.tex, lines 32--59, 83--154 and 416--461.
-\begin{lemma}[The differential and energy estimates of Proposition 7.4 for the physical rounds]
-    \label{thm:al_scan_actual_transport_inputs}
-    \lean{TNLean.PEPS.AreaLaw.Scan.ScanTransportInputs,
-        TNLean.PEPS.AreaLaw.Scan.ScanTransportInputs.toScanInputs,
-        TNLean.PEPS.AreaLaw.Scan.mul_rpow_le_of_le_mul_rpow_four,
-        TNLean.PEPS.AreaLaw.Scan.withZeroCopyUnit,
-        TNLean.PEPS.AreaLaw.Scan.withZeroCopyUnit_of_pos,
-        TNLean.PEPS.AreaLaw.Scan.withZeroCopyUnit_mem_symmetricSubspace,
-        TNLean.PEPS.AreaLaw.Scan.withZeroCopyUnit_ne_zero,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualScanRound_eq_transportScanRound,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRoundData_energyError_nonneg,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.continuous_log_filteredNormSq_actualRoundData,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_scanTransportInputs_actualScan}
-    \leanok
-    \uses{def:al_scan_actual_round_family,def:al_scan_actual_energy_terms,def:al_scan_physical_dimension_cap}
-    Fix scanner exponents, $q\ge1$, and $C_r\ge0$. There exist $c_0>0$ and
-    thresholds $C_0,C_{l,0}$ such that for all $C\ge C_0$, $C_l\ge C_{l,0}$, and
-    sufficiently large $n$, at the scales~(\ref{eq:al_scan_uniform_tail_scales})
-    and under the hypotheses of Lemma~\ref{thm:al_scan_actual_round_transport}
-    with $W\ge1$, $a=W/K$, $a\ell\le c_0$, $\widetilde E_0\ge0$, and nonzero
-    symmetric $\xi_k$ ($k\ge1$, extended to $k=0$ by the unit vector) satisfying
-    $\overline H_k\xi_k=\widetilde E_0\xi_k$, the $2nm$ rounds of
-    Definition~\ref{def:al_scan_actual_round_family} satisfy for every $k\ge0$,
-    with $0\le\beta_k\le C_\beta\log(k+2)$ and $0\le\varepsilon_k\to0$:
-    \begin{enumerate}
-        \item every old and new leaf measure is finite and has mass $1/2$ for
-              $0<p<1$;
-        \item the charge defect is a.e.\ strongly measurable on $(0,1)$;
-        \item $p\mapsto\log N(p)^2$ is continuous on $[0,1]$ and differentiable
-              on $(0,1)$;
-        \item for $0<p<1$,
-              $-\partial_p\log N(p)^2\ge ka\,\mathcal G(p)
-                  -CkaKa^{1/4}(\log n)^{C_l}-\beta_k$,
-              where $\mathcal G$ is the choice-averaged entropy gain;
-        \item for $0<p<1$,
-              $\langle v,\overline H_kv\rangle\le2\widetilde E_0
-                  +Ca^2(\log n)^{C_l}\mathcal E(p)+\varepsilon_k$,
-              where $\mathcal E$ is the energy sum of
-              \cite[Proposition~7.4]{OpenAI2026AreaLaw};
-        \item the end root of each round equals the start root of the next.
-    \end{enumerate}
-    Together with the comparator bounds, the initial floor and the terminal
-    rough upper comparison of \cite[Proposition~8.1]{OpenAI2026AreaLaw},
-    these properties provide the differential, energy, and comparator hypotheses for the
-    conditional scanner estimate of
-    Theorem~\ref{thm:al_scanner_actual_scan} after summing the two remainders and
-    the two logarithmic errors. Because that conditional scanner estimate
-    quantifies over every replica family, it applies to the extended family, and its
-    conclusions at $k\ge1$ depend only on the given vectors.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:al_scan_actual_round_family,thm:al_scan_actual_round_transport,thm:al_scan_actual_round_telescope,thm:al_scan_literal_integrals,thm:al_scan_literal_scalars,thm:al_scan_literal_parameter_integral,thm:al_scan_actual_history_facts}
-    Combine Lemmas~\ref{thm:al_scan_literal_integrals},
-    \ref{thm:al_scan_literal_scalars},
-    \ref{thm:al_scan_literal_parameter_integral},
-    \ref{thm:al_scan_transport_coefficients_log},
-    \ref{thm:al_scan_actual_round_transport}, and
-    \ref{thm:al_scan_actual_round_telescope}.
-\end{proof}
-
-% Source: 08-scanner.tex, lines 21--59 and 399--414; Lemmas 2.1 and 3.1.
-\begin{lemma}[The truncation inputs of the scanner for one physical system]
-    \label{thm:al_scan_truncation_inputs}
-    \lean{TNLean.PEPS.AreaLaw.Scan.ScanTruncation,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.target,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.shell,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.shell_subset_truncationSet,
-        TNLean.PEPS.AreaLaw.Scan.abs_log_card_sub_le_of_window,
-        TNLean.PEPS.AreaLaw.Scan.sqrt_truncationError_le,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_scanTruncation}
-    \leanok
-    \uses{thm:al_scan_exists_marginal_tails,thm:al_scan_target_typical_window,thm:al_lattice_crossing_budget,thm:al_scan_common_status_budget,thm:al_scan_status_scale_separation,thm:area_law_regional_entropy_continuity}
-    Fix scanner exponents, range $R$, $J\ge0$, $\Delta>0$, $C_T\ge0$, and
-    $g=\Delta/\max\{1,J(\|f_{1,\Delta/2}\|_1+1)\}$. There exist $C_r>0$ and (for
-    each $q\ge1$) $C_0$ such that for all $C\ge C_0$ and sufficiently large $n$,
-    under the test geometry of Lemma~\ref{thm:al_scan_target_typical_window}
-    and the entropy bounds ($0\le j\le L$, $X=A\cap T$,
-    $Q_j=A\cap(T_j\setminus T)$)
-    \begin{align}
-        S_\Omega(X)   & \le C_en^{1+e},  &
-        S_\Omega(Q_j) & \le C_e(nL^e+n),
-        \label{eq:al_scan_truncation_entropy_inputs}
-    \end{align}
-    there exists a unit ground vector $\widetilde\Omega$ of $\widetilde H$ with
-    energy $0\le e\le n^{-1000}$ and gap $g/2$ satisfying
-    (\cite[Proposition~4.5, Lemmas~2.1 and~3.1, and Proposition~9.2]{OpenAI2026AreaLaw}):
-    \begin{enumerate}
-        \item trace distance $t\le Cn^{-500}$ from $\Omega$;
-        \item $|S_{\widetilde\Omega}(Y)-S_\Omega(Y)|\le C\sqrt t\,(1+Cn^2\log q)$
-              for $Y=X$ and all $Y=Q_j$ ($j\le L$);
-        \item at width $w=n^{3/5}$, the target typical set $E\ne\varnothing$ has
-              mass $1-n^{-100}\le z\le1$ and
-              $|\log|E|-S_{\widetilde\Omega}(X)|\le w+|\log z|$;
-        \item the moment bound~(\ref{eq:al_scan_actual_marginal_moment}) holds
-              at every region, with status cut parameters bounded by
-              $\mathcal B\le CnD(\log n)^{12}$.
-    \end{enumerate}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:al_scan_exists_marginal_tails,thm:al_scan_target_typical_window,thm:al_lattice_crossing_budget,thm:al_scan_common_status_budget,thm:al_scan_status_scale_separation,thm:area_law_regional_entropy_continuity}
-    Combine Lemmas~\ref{thm:al_scan_exists_marginal_tails},
-    \ref{thm:al_scan_target_typical_window},
-    \ref{thm:area_law_regional_entropy_continuity}, and
-    \ref{thm:al_scan_common_status_budget}, using
-    $|E|\mathrm e^{-S-w}\le z\le|E|\mathrm e^{-S+w}$ on $E$.
 \end{proof}
 
 \begin{lemma}[Uniform charge energy at the rounded scales]

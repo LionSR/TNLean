@@ -8,20 +8,14 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints
 
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualChargeEnergyBound
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualChargeEnergyCoefficients
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualChargeEntropySum
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualChargeParameterBound
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualChargeSelectionBound
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualSelectedChargeDensityEnergy
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualSelectedChargeEnergy
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.EnergyBalance
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.EntropyBalance
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.GenericChargeEnergy
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectedDensity
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectionBudget
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.Scanner
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.Selection
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceEndpointRoughBudget
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughSelection

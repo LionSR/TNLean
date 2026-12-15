@@ -144,4 +144,18 @@ theorem card_edgeBoundary_positiveDepthPrefix_le (Λ T : Finset (ℤ × ℤ))
     (B := depthPrefix A (fun x ↦ ambientDepth T hT x.val) 0)
   omega
 
+namespace CollarScan
+
+variable {Λ : Finset (ℤ × ℤ)} {I : Type*} (S : CollarScan ↥Λ I)
+
+/-- The target `X = A ∩ T` (`08-scanner.tex`, line 23). -/
+def target (T : Finset (ℤ × ℤ)) : Finset ↥Λ := S.A.filter fun x ↦ x.val ∈ T
+
+/-- The shell `Q_j = A ∩ (T_j \ T)` with `T_j = T + [-j, j]²` (`08-scanner.tex`,
+line 22). -/
+def shell (T : Finset (ℤ × ℤ)) (j : ℕ) : Finset ↥Λ :=
+  S.A.filter fun x ↦ x.val ∈ ambientDilation T j ∧ x.val ∉ T
+
+end CollarScan
+
 end TNLean.PEPS.AreaLaw.Scan

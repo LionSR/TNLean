@@ -79,9 +79,9 @@ all status cuts. The final-round rough upper estimate has its own
 vanishing replica remainder.
 
 The conclusion does not assume a record of transport or norm-comparison
-estimates. Those estimates are derived for the same physical data. The
-abstract scanner deduction remains a separate result, while the direct
-physical theorem uses the actual charge selection, the supplied-state
+estimates. Those estimates are derived for the same physical data; the older
+abstract conditional scanner stub has been retired in favor of the direct
+physical theorem, which uses the actual charge selection, the supplied-state
 norm comparisons and the common status-cut bounds. The mathematical
 adjustment recorded in this note concerns the output coefficients.
 
@@ -238,10 +238,8 @@ combined family of $2nm$ rounds for any nonzero symmetric replica vector
 $\mathrm{pre}$ and $a\ell\le c_0$, with an entropy remainder
 $0\le\beta_k\le C_\beta\log(k+2)$ and an energy remainder tending to zero as
 $k\to\infty$ when $\overline H_k\mathrm{pre}=E_0\mathrm{pre}$, and telescopes
-over the $2nm$ rounds.\footnote{Single-round, all-round, and telescoped
+over the $2nm$ rounds.\footnote{All-round and telescoped
     transport bounds:
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualFill_transport_planeDomainGraph},
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharge_transport_planeDomainGraph},
     \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_planeDomainGraph},
     \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_actualRoundData_logNormSq_sub}, and
     \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_entropy_integral_le_planeDomainGraph}.}
@@ -265,12 +263,7 @@ $\eta_{i,(h,\mathrm{old})}(\theta)$, the charge defect at replica count $k$ is
 \end{align}
 Hence $\mathcal Q_k(p)$ is almost-everywhere measurable on $(0,1)$ and interval
 integrable on $[0,1]$.\footnote{Charge-defect regularity:
-    \leanid{TNLean.PEPS.AreaLaw.Scan.aestronglyMeasurable_transportScanRound_chargeDefect},
-    \leanid{TNLean.PEPS.AreaLaw.Scan.intervalIntegrable_transportScanRound_chargeDefect},
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.aestronglyMeasurable_actualFillScanRound_chargeDefect},
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.intervalIntegrable_actualFillScanRound_chargeDefect},
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.aestronglyMeasurable_actualChargeScanRound_chargeDefect}, and
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.intervalIntegrable_actualChargeScanRound_chargeDefect}.}
+    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.intervalIntegrable_actualChargeEntropyDefect}.}
 
 Setting $\alpha=[2(C_1+1)nD]^{-1}$ and $\ell=1+(2r_0+1)^2\log q$, the
 pointwise bound $\alpha\mathcal Q(p)\le\mathcal G(p)$ combines with
@@ -297,11 +290,10 @@ $N^{\mathrm{fill}}_{s,k,\mathrm{pre}}$ for the filtered norm after $s$ charges,
     +\beta_k\bigr).
     \label{eq:arealaw2d_scanner_inputs_charge_sum}
 \end{align}
-Both (\ref{eq:arealaw2d_scanner_inputs_charge_sum}) and the single-round bound
-require only interval integrability of the scalar defect.\footnote{One-round
-    and all-round charge integral bounds:
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharge_integral_bound_planeDomainGraph}
-    and \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_integral_bound_planeDomainGraph}.}
+The bound (\ref{eq:arealaw2d_scanner_inputs_charge_sum})
+requires only interval integrability of the scalar defect.\footnote{All-round
+    charge integral bound:
+    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_integral_bound_planeDomainGraph}.}
 
 \section{Step 3: Leaf masses and parameter regularity}
 

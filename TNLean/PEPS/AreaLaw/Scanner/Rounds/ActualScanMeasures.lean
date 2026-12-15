@@ -20,7 +20,7 @@ derived from the existing actual geometry. No integrability, mass or scalar
 transport identity is supplied as a certificate.
 
 These constructions give the measures for individual fill and charge rounds,
-without constructing `ScanData`, a physical prevector, comparator or ground state.
+without constructing a physical prevector, comparator or ground state.
 Fixed-parameter finiteness gives no continuity in the interpolation parameter.
 
 Source: *A two-dimensional area law from a global spectral gap*,
@@ -66,11 +66,23 @@ The supplied family is shared by its old and new states. -/
 def actualChargeScanRound : ScanRound I (CoherentSphere (∀ v, Fin (n v))) :=
   transportScanRound (S.actualChargeData hm hM s) n E S.IsGoodOldHistory (a / 2) pre
 
+/-- The rounds of the actual scan: `nm` fills and `nm` charges, interleaved with a fill
+first (`08-scanner.tex`, lines 106–107), so round `j` is the fill or charge after `⌊j/2⌋`
+completed fill/charge pairs. Every round uses the same supplied replica vectors. -/
+def actualScanRound (j : ℕ) : ScanRound I (CoherentSphere (∀ v, Fin (n v))) :=
+  if IsChargeRound j then S.actualChargeScanRound hm hM (j / 2) n E a pre
+  else S.actualFillScanRound hm hM (j / 2) n E a pre
+
+/-- An odd round of the actual scan is its charge round. -/
+theorem actualScanRound_of_charge {j : ℕ} (hj : IsChargeRound j) :
+    S.actualScanRound hm hM n E a pre j = S.actualChargeScanRound hm hM (j / 2) n E a pre := by
+  simp only [actualScanRound, hj, ↓reduceIte]
+
 /-- The actual fill old sphere integral equals the existing literal state integral. -/
 theorem integral_actualFillScanRound_old (ha : 0 ≤ a) (k : ℕ) (p : ℝ)
     (h : History S.K S.m S.M s)
     {f : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf : Continuous f) :
-    (∫ θ, f (fun x => θ.1 x) ∂(S.actualFillScanRound hm hM s n E a pre).μOld k p h) =
+    (∫ θ, f (fun x => θ.val x) ∂(S.actualFillScanRound hm hM s n E a pre).μOld k p h) =
       (S.actualFillData hm hM s).oldFourierCoherentIntegral n (a / 2) k (pre k) p h f :=
   integral_transportScanRound_old (S.actualFillData hm hM s) n E S.IsGoodOldHistory (a / 2) pre
     (S.actualFillData_isAdmissible hm hM s) (div_nonneg ha (by norm_num)) k
@@ -80,7 +92,7 @@ theorem integral_actualFillScanRound_old (ha : 0 ≤ a) (k : ℕ) (p : ℝ)
 theorem integral_actualFillScanRound_new (ha : 0 ≤ a) (k : ℕ) (p : ℝ)
     (h : History S.K S.m S.M s) (c : Unit)
     {f : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf : Continuous f) :
-    (∫ θ, f (fun x => θ.1 x) ∂(S.actualFillScanRound hm hM s n E a pre).μNew k p h c) =
+    (∫ θ, f (fun x => θ.val x) ∂(S.actualFillScanRound hm hM s n E a pre).μNew k p h c) =
       ∫ u, Transport.fourierWeight u * realCoherentIntegral k (TransportData.base n)
         ((S.actualFillData hm hM s).state n (a / 2) k (pre k) p ⟨h, some c⟩ u) f :=
   integral_transportScanRound_new (S.actualFillData hm hM s) n E S.IsGoodOldHistory (a / 2) pre
@@ -120,7 +132,7 @@ theorem actualFillScanRound_energySum (ha : 0 ≤ a) (k : ℕ)
 theorem integral_actualChargeScanRound_old (ha : 0 ≤ a) (k : ℕ) (p : ℝ)
     (h : History S.K S.m S.M s)
     {f : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf : Continuous f) :
-    (∫ θ, f (fun x => θ.1 x) ∂(S.actualChargeScanRound hm hM s n E a pre).μOld k p h) =
+    (∫ θ, f (fun x => θ.val x) ∂(S.actualChargeScanRound hm hM s n E a pre).μOld k p h) =
       (S.actualChargeData hm hM s).oldFourierCoherentIntegral n (a / 2) k (pre k) p h f :=
   integral_transportScanRound_old (S.actualChargeData hm hM s) n E S.IsGoodOldHistory (a / 2) pre
     (S.actualChargeData_isAdmissible hm hM s) (div_nonneg ha (by norm_num)) k
@@ -130,7 +142,7 @@ theorem integral_actualChargeScanRound_old (ha : 0 ≤ a) (k : ℕ) (p : ℝ)
 theorem integral_actualChargeScanRound_new (ha : 0 ≤ a) (k : ℕ) (p : ℝ)
     (h : History S.K S.m S.M s) (c : ChargeChoices S.K S.M)
     {f : ((∀ v, Fin (n v)) → ℂ) → ℝ} (hf : Continuous f) :
-    (∫ θ, f (fun x => θ.1 x) ∂(S.actualChargeScanRound hm hM s n E a pre).μNew k p h c) =
+    (∫ θ, f (fun x => θ.val x) ∂(S.actualChargeScanRound hm hM s n E a pre).μNew k p h c) =
       ∫ u, Transport.fourierWeight u * realCoherentIntegral k (TransportData.base n)
         ((S.actualChargeData hm hM s).state n (a / 2) k (pre k) p ⟨h, some c⟩ u) f :=
   integral_transportScanRound_new (S.actualChargeData hm hM s) n E S.IsGoodOldHistory (a / 2) pre
