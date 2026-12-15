@@ -3,22 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseInvariance
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseCapstone
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockFusionEndpointEmbedding
 
 /-!
 # General fusion-category pointwise exact-MPS phase classification and embeddings
 
 Packages varying-bond, non-differentiable, non-continuous-tensor pointwise-normal exact-MPS
 phase invariance (`FusionPointwisePhaseInvariance`) together with fusion-compatible isometric
-endpoint embeddings (`FusionEndpointEmbedding`) and the arbitrary-alphabet three-stage canonical
-parent path (`arbitraryPhysicalMixedCanonicalParentPath`) for general finite fusion-category MPO
-symmetries with arbitrary fusion multiplicities `Nf a b c : ℕ` and arbitrary single-block action
-multiplicities `m a : ℕ`:
+endpoint embeddings (`MultiBlockFusionEndpointEmbedding` at `s = 1`) and the arbitrary-alphabet
+three-stage canonical parent path (`arbitraryPhysicalMixedCanonicalParentPath`) for general finite
+fusion-category MPO symmetries with arbitrary fusion multiplicities `Nf a b c : ℕ` and arbitrary
+single-block action multiplicities `m a : ℕ`:
 
-1. **General fusion endpoint embeddings:** `FusionEndpointEmbedding` formalizes isometric physical
-   embeddings `(A₀, O₀, WF₀) ↪ (O, WF)` compatible with exact action restriction and fusion
-   synthesis restriction. `FusionEndpointEmbedding.exists_exact_action_lMatrix_eq` transports exact
+1. **General fusion endpoint embeddings:** single-block embeddings are instances of
+   `MultiBlockFusionEndpointEmbedding` at `s = 1`.
+   `MultiBlockFusionEndpointEmbedding.exists_exact_singleBlock_action_lMatrix_eq` transports exact
    biorthogonal action decompositions and preserves `singleBlockActionLMatrix` verbatim (with no
    injectivity needed). `fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_left` and
    `fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_right` construct the left and right
@@ -30,7 +29,8 @@ multiplicities `m a : ℕ`:
    `D₀ + D₁`.
 3. **Unified pointwise exact-MPS phase equivalence:** `IsSameFusionMPOPointwiseExactMPSPhase`
    defines phase equivalence between two general fusion-symmetric endpoints via common ambient
-   fusing MPOs, `FusionEndpointEmbedding`s, and a `FusionPointwiseNormalMPSGroundPath` between the
+   fusing MPOs, single-block `MultiBlockFusionEndpointEmbedding`s, and a
+   `FusionPointwiseNormalMPSGroundPath` between the
    embedded canonical two-site parents.
    - **Unconditional necessity:** `IsSameFusionMPOPointwiseExactMPSPhase.actionMultiplicity_eq`
      proves automatic equality of action multiplicities `m₀ = m₁`, and
@@ -75,60 +75,20 @@ namespace MPSTensor.MPOSymmetry
 
 /-! ### Fusion-compatible isometric embeddings for general fusion symmetries -/
 
-/-- A fusion-compatible isometric physical embedding `E : Matrix (Fin d) (Fin d₀) ℂ` of a
-general fusion-category MPO-symmetric endpoint `(A₀, O₀, WF₀)` into a common ambient
-fusing MPO representation `(O, WF)`.
-Source: GLM23, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1255–1264 and 1582–1689). -/
-structure FusionEndpointEmbedding {r d₀ D₀ d : ℕ} {χ₀ χ : Fin r → ℕ}
-    {Nf : Fin r → Fin r → Fin r → ℕ} (A₀ : MPSTensor d₀ D₀)
-    (O₀ : ∀ a : Fin r, MPOTensor d₀ (χ₀ a))
-    (WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ)
-    (O : ∀ a : Fin r, MPOTensor d (χ a))
-    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
-    (E : Matrix (Fin d) (Fin d₀) ℂ) where
-  isometry : Eᴴ * E = 1
-  proj : ∀ a : Fin r, Matrix (Fin (χ₀ a)) (Fin (χ a)) ℂ
-  incl : ∀ a : Fin r, Matrix (Fin (χ a)) (Fin (χ₀ a)) ℂ
-  retract : ∀ a : Fin r, proj a * incl a = 1
-  act_restrict : ∀ (a : Fin r) (i : Fin d),
-    actTensor (O a) (rotatePhysical E A₀) i =
-      kronId (incl a) D₀ * rotatePhysical E (actTensor (O₀ a) A₀) i * kronId (proj a) D₀
-  fusion_restrict : ∀ a b c μ,
-    stackedBondMap (proj a) (proj b) * WF a b c μ * incl c = WF₀ a b c μ
-
-/-- Identity `FusionEndpointEmbedding` on a common physical space. -/
-def FusionEndpointEmbedding.refl {r d D : ℕ} {χ : Fin r → ℕ}
-    {Nf : Fin r → Fin r → Fin r → ℕ} (A : MPSTensor d D)
-    (O : ∀ a : Fin r, MPOTensor d (χ a))
-    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ) :
-    FusionEndpointEmbedding A O WF O WF 1 where
-  isometry := by simp
-  proj _ := 1
-  incl _ := 1
-  retract _ := by simp
-  act_restrict _ _ := by
-    rw [rotatePhysical_one, rotatePhysical_one, kronId_one, Matrix.one_mul, Matrix.mul_one]
-  fusion_restrict a b c μ := by
-    have h1 : stackedBondMap (1 : Matrix (Fin (χ a)) (Fin (χ a)) ℂ)
-        (1 : Matrix (Fin (χ b)) (Fin (χ b)) ℂ) = 1 := by
-      ext x y; obtain ⟨⟨x₁, x₂⟩, rfl⟩ := finProdFinEquiv.surjective x
-      obtain ⟨⟨y₁, y₂⟩, rfl⟩ := finProdFinEquiv.surjective y
-      by_cases h1 : x₁ = y₁ <;> by_cases h2 : x₂ = y₂ <;>
-        simp [stackedBondMap, Matrix.one_apply, h1, h2]
-    rw [h1, Matrix.one_mul, Matrix.mul_one]
-
-/-- **Transport of exact action decompositions and `singleBlockActionLMatrix` along a
-`FusionEndpointEmbedding`:** any exact biorthogonal action decomposition of `O₀` on `A₀` induces
-one of `O` on `rotatePhysical E A₀` with the exact same `singleBlockActionLMatrix` verbatim.
+/-- **Single-block transport of exact action decompositions and `singleBlockActionLMatrix` along a
+`MultiBlockFusionEndpointEmbedding`:** any exact biorthogonal single-block action decomposition of
+`O₀` on `A₀` induces one of `O` on `rotatePhysical E A₀` with the exact same
+`singleBlockActionLMatrix` verbatim.
 Source: GLM23, `arXiv:2203.12563v3`, §5 (`defphase` and lines 1632–1685). -/
-theorem FusionEndpointEmbedding.exists_exact_action_lMatrix_eq
+theorem MultiBlockFusionEndpointEmbedding.exists_exact_singleBlock_action_lMatrix_eq
     {r d₀ D₀ d : ℕ} {χ₀ χ : Fin r → ℕ}
     {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
     {A₀ : MPSTensor d₀ D₀} {O₀ : ∀ a : Fin r, MPOTensor d₀ (χ₀ a)}
     {WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ}
     {O : ∀ a : Fin r, MPOTensor d (χ a)}
     {WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ}
-    {E : Matrix (Fin d) (Fin d₀) ℂ} (emb : FusionEndpointEmbedding A₀ O₀ WF₀ O WF E)
+    {E : Matrix (Fin d) (Fin d₀) ℂ}
+    (emb : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E)
     {VA₀ : ∀ a, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ}
     {WA₀ : ∀ a, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ}
     (hAct₀ : ∀ a,
@@ -139,67 +99,26 @@ theorem FusionEndpointEmbedding.exists_exact_action_lMatrix_eq
       (∀ a, IsBiorthogonalDecomposition (actTensor (O a) (rotatePhysical E A₀))
         (fun _ : Fin (m a) ↦ rotatePhysical E A₀) (VA' a) (WA' a)) ∧
       singleBlockActionLMatrix WF VA' WA' = singleBlockActionLMatrix WF₀ VA₀ WA₀ := by
-  let VA' : ∀ a, Fin (m a) → Matrix (Fin D₀) (Fin (χ a * D₀)) ℂ :=
-    fun a μ ↦ VA₀ a μ * kronId (emb.proj a) D₀
-  let WA' : ∀ a, Fin (m a) → Matrix (Fin (χ a * D₀)) (Fin D₀) ℂ :=
-    fun a μ ↦ kronId (emb.incl a) D₀ * WA₀ a μ
-  have hPI : ∀ a, kronId (emb.proj a) D₀ * kronId (emb.incl a) D₀ = 1 := fun a ↦ by
-    rw [kronId_mul, emb.retract a, kronId_one]
-  refine ⟨VA', WA', fun a ↦ ⟨fun μ ↦ ?_, fun μ ν hne ↦ ?_, fun p ↦ ?_⟩, ?_⟩
-  · simp only [VA', WA', Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (kronId (emb.proj a) D₀), hPI a, Matrix.one_mul,
-      (hAct₀ a).retract μ]
-  · simp only [VA', WA', Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (kronId (emb.proj a) D₀), hPI a, Matrix.one_mul,
-      (hAct₀ a).orthogonal μ ν hne]
-  · rw [emb.act_restrict a p]
-    simp only [rotatePhysical_apply, (hAct₀ a).letter, Finset.smul_sum, Matrix.mul_sum,
-      Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul, VA', WA', Matrix.mul_assoc]
-    rw [Finset.sum_comm]
-  · funext a b ⟨_, i, j⟩ ⟨c, k, μ⟩
-    change (D₀ : ℂ)⁻¹ * Matrix.trace
-        (VA' a i * idKron (χ a) (VA' b j) * mulTensorAssocInvMatrix (χ a) (χ b) D₀ *
-          (kronId (WF a b c μ) D₀ * WA' c k)) =
-      (D₀ : ℂ)⁻¹ * Matrix.trace
-        (VA₀ a i * idKron (χ₀ a) (VA₀ b j) *
-          mulTensorAssocInvMatrix (χ₀ a) (χ₀ b) D₀ *
-          (kronId (WF₀ a b c μ) D₀ * WA₀ c k))
-    have hstack : idKron (χ₀ a) (emb.proj b) * kronId (emb.proj a) (χ b) =
-        stackedBondMap (emb.proj a) (emb.proj b) := by
-      ext x y; obtain ⟨⟨x₁, x₂⟩, rfl⟩ := finProdFinEquiv.surjective x
-      obtain ⟨⟨y₁, y₂⟩, rfl⟩ := finProdFinEquiv.surjective y
-      rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-      simp [stackedBondMap, kronId, idKron, Matrix.one_apply, mul_comm]
-    have hassoc : mulTensorAssocInvMatrix (χ₀ a) (χ₀ b) D₀ *
-          kronId (stackedBondMap (emb.proj a) (emb.proj b)) D₀ =
-        idKron (χ₀ a) (kronId (emb.proj b) D₀) * kronId (emb.proj a) (χ b * D₀) *
-          mulTensorAssocInvMatrix (χ a) (χ b) D₀ := by
-      rw [← hstack, ← kronId_mul, ← Matrix.mul_assoc, assocInv_mul_kronId_idKron,
-        Matrix.mul_assoc, assocInv_mul_kronId_kronId, Matrix.mul_assoc]
-    have hseq : VA' a i * idKron (χ a) (VA' b j) * mulTensorAssocInvMatrix (χ a) (χ b) D₀ =
-        VA₀ a i * idKron (χ₀ a) (VA₀ b j) *
-          mulTensorAssocInvMatrix (χ₀ a) (χ₀ b) D₀ *
-          kronId (stackedBondMap (emb.proj a) (emb.proj b)) D₀ := by
-      calc VA' a i * idKron (χ a) (VA' b j) * mulTensorAssocInvMatrix (χ a) (χ b) D₀
-          = VA₀ a i * (kronId (emb.proj a) D₀ * idKron (χ a) (VA₀ b j)) *
-              idKron (χ a) (kronId (emb.proj b) D₀) *
-              mulTensorAssocInvMatrix (χ a) (χ b) D₀ := by
-            simp only [VA', ← idKron_mul, Matrix.mul_assoc]
-        _ = VA₀ a i * idKron (χ₀ a) (VA₀ b j) *
-              (kronId (emb.proj a) (χ₀ b * D₀) * idKron (χ a) (kronId (emb.proj b) D₀)) *
-              mulTensorAssocInvMatrix (χ a) (χ b) D₀ := by
-            rw [kronId_mul_idKron]; simp only [Matrix.mul_assoc]
-        _ = VA₀ a i * idKron (χ₀ a) (VA₀ b j) *
-              (idKron (χ₀ a) (kronId (emb.proj b) D₀) * kronId (emb.proj a) (χ b * D₀) *
-                mulTensorAssocInvMatrix (χ a) (χ b) D₀) := by
-            rw [kronId_mul_idKron]; simp only [Matrix.mul_assoc]
-        _ = _ := by rw [← hassoc]; simp only [Matrix.mul_assoc]
-    rw [hseq]
-    have hW : kronId (stackedBondMap (emb.proj a) (emb.proj b)) D₀ *
-          (kronId (WF a b c μ) D₀ * WA' c k) =
-        kronId (WF₀ a b c μ) D₀ * WA₀ c k := by
-      simp only [WA', ← Matrix.mul_assoc, kronId_mul, emb.fusion_restrict a b c μ]
-    rw [Matrix.mul_assoc _ (kronId (stackedBondMap _ _) D₀), hW]
+  have hAct0 : ∀ a (_ : Fin 1), IsBiorthogonalDecomposition (actTensor (O₀ a) A₀)
+      (fun _ : (y : Fin 1) × Fin (m a) ↦ A₀)
+      (fun q ↦ VA₀ a q.snd) (fun q ↦ WA₀ a q.snd) := fun a _ ↦
+    ⟨fun q ↦ (hAct₀ a).retract q.snd,
+     fun q₁ q₂ hq ↦ (hAct₀ a).orthogonal q₁.snd q₂.snd fun h2 ↦ hq (by
+       cases q₁; cases q₂; exact Sigma.ext (Subsingleton.elim _ _) (heq_of_eq h2)),
+     fun p ↦ by rw [(hAct₀ a).letter p, Fintype.sum_sigma, Fin.sum_univ_one]⟩
+  obtain ⟨VA', WA', hAct', hL'⟩ := emb.exists_exact_action_lMatrix_eq
+    (M := fun a _ _ ↦ m a) (VA₀ := fun a _ _ ↦ VA₀ a) (WA₀ := fun a _ _ ↦ WA₀ a) hAct0
+  refine ⟨fun a ↦ VA' a 0 0, fun a ↦ WA' a 0 0, fun a ↦
+    ⟨fun i ↦ (hAct' a 0).retract ⟨0, i⟩,
+     fun i j hij ↦ (hAct' a 0).orthogonal ⟨0, i⟩ ⟨0, j⟩ fun h ↦ hij (by simpa using h),
+     fun p ↦ by rw [(hAct' a 0).letter p, Fintype.sum_sigma, Fin.sum_univ_one]⟩, ?_⟩
+  funext a b
+  have hVA : (fun c (_ _ : Fin 1) ↦ VA' c 0 0) = VA' :=
+    funext fun _ ↦ funext fun x ↦ funext fun y ↦ by rw [Fin.eq_zero x, Fin.eq_zero y]
+  have hWA : (fun c (_ _ : Fin 1) ↦ WA' c 0 0) = WA' :=
+    funext fun _ ↦ funext fun x ↦ funext fun y ↦ by rw [Fin.eq_zero x, Fin.eq_zero y]
+  simp only [singleBlockActionLMatrix, hVA, hWA]
+  exact congrFun (congrFun (congrFun (congrFun hL' a) b) 0) 0
 
 /-! ### Left and right fusion embeddings into `arbitraryPhysicalMixedMPO` -/
 
@@ -394,14 +313,14 @@ variable {r d₀ d₁ D₀ D₁ : ℕ} {χ₀ χ₁ : Fin r → ℕ}
   (WA₀ : ∀ a, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
   (WA₁ : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
 
-/-- Left `FusionEndpointEmbedding` of `(A₀, O₀, WF₀)` into `arbitraryPhysicalMixedMPO` for
-arbitrary fusion multiplicities `Nf` and action multiplicities `m`.
+/-- Left single-block `MultiBlockFusionEndpointEmbedding` of `(A₀, O₀, WF₀)` into
+`arbitraryPhysicalMixedMPO` for arbitrary fusion multiplicities `Nf` and action multiplicities `m`.
 Source: GLM23, `arXiv:2203.12563v3`, §5, lines 1600–1685. -/
 def fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_left (hInj₀ : Kraus.IsInjective A₀)
     (hA₀ : ∀ a,
       IsBiorthogonalDecomposition (actTensor (O₀ a) A₀) (fun _ : Fin (m a) ↦ A₀)
         (VA₀ a) (WA₀ a)) :
-    FusionEndpointEmbedding A₀ O₀ WF₀
+    MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀
       (fun a ↦ arbitraryPhysicalMixedMPO A₀ A₁ (O₀ a) (O₁ a)
         (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a))
       (fun a b c μ ↦ mixedEndpointMPOFusionSynthesis (WF₀ a b c μ) (WF₁ a b c μ))
@@ -410,21 +329,21 @@ def fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_left (hInj₀ : Kraus.IsIn
   proj a := (Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀ a) (χ₁ a)))ᴴ
   incl a := Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀ a) (χ₁ a))
   retract _ := Matrix.coordinateInclusion_isometry _
-  act_restrict a i := changeBasis_act_restrict'
+  act_restrict a _ i := changeBasis_act_restrict'
     (commonFixedPointInclusion_isometry ((D₀ + D₁) * (D₀ + D₁)) d₀ d₁)
     (rotatePhysical_mixedEndpointLeftTensor_polarPosTensor d₁ D₁ hInj₀)
     (mixedEndpointMPO_act_left' (isBiorthogonalDecomposition_polarSupportMPO (hA₀ a)))
     (hA₀ a).letter i
   fusion_restrict _ _ _ _ := mixedFusionSynthesis_restrict_left _ _
 
-/-- Right `FusionEndpointEmbedding` of `(A₁, O₁, WF₁)` into `arbitraryPhysicalMixedMPO` for
-arbitrary fusion multiplicities `Nf` and action multiplicities `m`.
+/-- Right single-block `MultiBlockFusionEndpointEmbedding` of `(A₁, O₁, WF₁)` into
+`arbitraryPhysicalMixedMPO` for arbitrary fusion multiplicities `Nf` and action multiplicities `m`.
 Source: GLM23, `arXiv:2203.12563v3`, §5, lines 1600–1685. -/
 def fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_right (hInj₁ : Kraus.IsInjective A₁)
     (hA₁ : ∀ a,
       IsBiorthogonalDecomposition (actTensor (O₁ a) A₁) (fun _ : Fin (m a) ↦ A₁)
         (VA₁ a) (WA₁ a)) :
-    FusionEndpointEmbedding A₁ O₁ WF₁
+    MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁
       (fun a ↦ arbitraryPhysicalMixedMPO A₀ A₁ (O₀ a) (O₁ a)
         (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a))
       (fun a b c μ ↦ mixedEndpointMPOFusionSynthesis (WF₀ a b c μ) (WF₁ a b c μ))
@@ -433,7 +352,7 @@ def fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_right (hInj₁ : Kraus.IsI
   proj a := (Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁ a) (χ₀ a)))ᴴ
   incl a := Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁ a) (χ₀ a))
   retract _ := Matrix.coordinateInclusion_isometry _
-  act_restrict a i := changeBasis_act_restrict'
+  act_restrict a _ i := changeBasis_act_restrict'
     (commonFixedPointInclusion_isometry ((D₀ + D₁) * (D₀ + D₁)) d₀ d₁)
     (rotatePhysical_mixedEndpointRightTensor_polarPosTensor d₀ D₀ hInj₁)
     (mixedEndpointMPO_act_right' (isBiorthogonalDecomposition_polarSupportMPO (hA₁ a)))
@@ -513,10 +432,10 @@ def arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise
       fun _ _ _ μ ↦ μ.elim0
     obtain ⟨VL, WL, hActL, -⟩ :=
       (fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_left A₀ A₁ T₀ T₁ WFz₀ WFz₁
-        V₀ V₁ W₀ W₁ hInj₀ h₀).exists_exact_action_lMatrix_eq h₀
+        V₀ V₁ W₀ W₁ hInj₀ h₀).exists_exact_singleBlock_action_lMatrix_eq h₀
     obtain ⟨VR, WR, hActR, -⟩ :=
       (fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_right A₀ A₁ T₀ T₁ WFz₀ WFz₁
-        V₀ V₁ W₀ W₁ hInj₁ h₁).exists_exact_action_lMatrix_eq h₁
+        V₀ V₁ W₀ W₁ hInj₁ h₁).exists_exact_singleBlock_action_lMatrix_eq h₁
     have hmem : ∀ {d' : ℕ} {O' : ∀ a : Fin r, MPOTensor d' (χ₀ a + χ₁ a)}
         {a b c : MPOTensor.ChainOperator d' 2}
         (P : MPOSymmetricGappedInteractionPath O' a b)
@@ -594,7 +513,8 @@ def arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise
 /-- **Pointwise exact-MPS phase equivalence for general fusion-category MPO symmetries:**
 `(A₀, O₀, WF₀)` and `(A₁, O₁, WF₁)` lie in the same pointwise exact-MPS phase when there exist
 a common physical space `d`, positive bond dimensions `χ : Fin r → ℕ`, a common fusing MPO
-family `(O, VF, WF)`, isometric `FusionEndpointEmbedding`s realizing both endpoints, a continuous
+family `(O, VF, WF)`, isometric single-block `MultiBlockFusionEndpointEmbedding`s realizing both
+endpoints, a continuous
 uniformly gapped `O`-symmetric nearest-neighbour interaction path `P` between the embedded
 canonical two-site parents, and a `FusionPointwiseNormalMPSGroundPath P`.
 Source: GLM23, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1240–1331); SPC11, §II.F.2. -/
@@ -613,8 +533,8 @@ def IsSameFusionMPOPointwiseExactMPSPhase {r d₀ d₁ D₀ D₁ : ℕ}
       (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
       (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2)) ∧
     ∃ (E₀ : Matrix (Fin d) (Fin d₀) ℂ) (E₁ : Matrix (Fin d) (Fin d₁) ℂ),
-      Nonempty (FusionEndpointEmbedding A₀ O₀ WF₀ O WF E₀) ∧
-      Nonempty (FusionEndpointEmbedding A₁ O₁ WF₁ O WF E₁) ∧
+      Nonempty (MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀) ∧
+      Nonempty (MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁) ∧
       ∃ P : FusionMPOSymmetricGappedPath O
           (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₀ A₀) 2))
           (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₁ A₁) 2)),
@@ -636,8 +556,9 @@ theorem IsSameFusionMPOPointwiseExactMPSPhase.of_commonSpace
       (LinearMap.toMatrix' (parentInteraction A₁ 2)))
     (Q : FusionPointwiseNormalMPSGroundPath P) :
     IsSameFusionMPOPointwiseExactMPSPhase A₀ A₁ O O WF WF := by
-  refine ⟨d, χ, hχ, O, VF, WF, hF, 1, 1, ⟨FusionEndpointEmbedding.refl A₀ O WF⟩,
-    ⟨FusionEndpointEmbedding.refl A₁ O WF⟩, ?_⟩
+  refine ⟨d, χ, hχ, O, VF, WF, hF, 1, 1,
+    ⟨MultiBlockFusionEndpointEmbedding.refl (fun _ : Fin 1 ↦ A₀) O WF⟩,
+    ⟨MultiBlockFusionEndpointEmbedding.refl (fun _ : Fin 1 ↦ A₁) O WF⟩, ?_⟩
   rw [rotatePhysical_one, rotatePhysical_one]
   exact ⟨P, ⟨Q⟩⟩
 
@@ -724,8 +645,8 @@ theorem IsSameFusionMPOPointwiseExactMPSPhase.actionMultiplicity_eq {m₀ m₁ :
   rcases hPhase with ⟨d, χ, -, O, -, WF, -, E₀, E₁, ⟨emb₀⟩, ⟨emb₁⟩, P, ⟨Q⟩⟩
   have hInj₀' := isInjective_kraus_isometry A₀ E₀ emb₀.isometry hInj₀
   have hInj₁' := isInjective_kraus_isometry A₁ E₁ emb₁.isometry hInj₁
-  obtain ⟨VA₀', WA₀', hAct₀', -⟩ := emb₀.exists_exact_action_lMatrix_eq hAct₀
-  obtain ⟨VA₁', WA₁', hAct₁', -⟩ := emb₁.exists_exact_action_lMatrix_eq hAct₁
+  obtain ⟨VA₀', WA₀', hAct₀', -⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
+  obtain ⟨VA₁', WA₁', hAct₁', -⟩ := emb₁.exists_exact_singleBlock_action_lMatrix_eq hAct₁
   have hEnd₁' : IsUniqueGroundLine (P.interaction (1 : unitInterval))
       (rotatePhysical E₁ A₁) := by
     change IsUniqueGroundLine (P.interaction 1) (rotatePhysical E₁ A₁)
@@ -759,8 +680,8 @@ theorem IsSameFusionMPOPointwiseExactMPSPhase.exists_continuous_orbit_path {m : 
     ⟨d, χ, hχ, O, VF, WF, hF, E₀, E₁, ⟨emb₀⟩, ⟨emb₁⟩, P, ⟨Q⟩⟩
   have hInj₀' := isInjective_kraus_isometry A₀ E₀ emb₀.isometry hInj₀
   have hInj₁' := isInjective_kraus_isometry A₁ E₁ emb₁.isometry hInj₁
-  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_action_lMatrix_eq hAct₀
-  obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_action_lMatrix_eq hAct₁
+  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
+  obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_singleBlock_action_lMatrix_eq hAct₁
   obtain ⟨Lpath, h0, h1, -, hCont⟩ := Q.exists_continuous_orbit_path hχ VF WF hF
     hInj₀'.isNormal hInj₁'.isNormal (isUniqueGroundLine_parent_of_isInjective _ hInj₀')
     (isUniqueGroundLine_parent_of_isInjective _ hInj₁') hAct₀' hAct₁'
@@ -770,11 +691,11 @@ end FusionEndpointNecessity
 
 namespace FusionPointwiseNormalMPSGroundPath
 
-/-- **Embedded varying-bond local-rigidity invariance:** given two `FusionEndpointEmbedding`s into
-a common ambient `(O, VF, WF)` carrying a `FusionPointwiseNormalMPSGroundPath` between the embedded
-ground lines, if a `LocallyRigidSingleBlockLSymbols` set `S` contains
-`RealizedSingleBlockLSymbols O WF m`, then the original endpoint `actionLMatrix`s satisfy
-`MPOTensor.ActionLMatrixGaugeEquiv`.
+/-- **Embedded varying-bond local-rigidity invariance:** given two single-block
+`MultiBlockFusionEndpointEmbedding`s into a common ambient `(O, VF, WF)` carrying a
+`FusionPointwiseNormalMPSGroundPath` between the embedded ground lines, if a
+`LocallyRigidSingleBlockLSymbols` set `S` contains `RealizedSingleBlockLSymbols O WF m`, then the
+original endpoint `actionLMatrix`s satisfy `MPOTensor.ActionLMatrixGaugeEquiv`.
 Source: GLM23, `arXiv:2203.12563v3`, §5 (line 1551); SPC11, §II.F.2. -/
 theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_locallyRigid
     {r d₀ d₁ D₀ D₁ d : ℕ} [NeZero D₀] [NeZero D₁] {χ₀ χ₁ χ : Fin r → ℕ}
@@ -791,8 +712,8 @@ theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_locallyRigid
       (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
       (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
     {E₀ : Matrix (Fin d) (Fin d₀) ℂ} {E₁ : Matrix (Fin d) (Fin d₁) ℂ}
-    (emb₀ : FusionEndpointEmbedding A₀ O₀ WF₀ O WF E₀)
-    (emb₁ : FusionEndpointEmbedding A₁ O₁ WF₁ O WF E₁)
+    (emb₀ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀)
+    (emb₁ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁)
     {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
     (Q : FusionPointwiseNormalMPSGroundPath P)
     (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁)
@@ -813,8 +734,8 @@ theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_locallyRigid
     ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁)
       (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
       WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) := by
-  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_action_lMatrix_eq hAct₀
-  obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_action_lMatrix_eq hAct₁
+  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
+  obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_singleBlock_action_lMatrix_eq hAct₁
   have hGauge := Q.singleBlockLSymbolGaugeEquiv_endpoints_of_locallyRigid hχ VF WF hF
     (isNormal_rotatePhysical_isometry' emb₀.isometry hA₀)
     (isNormal_rotatePhysical_isometry' emb₁.isometry hA₁)

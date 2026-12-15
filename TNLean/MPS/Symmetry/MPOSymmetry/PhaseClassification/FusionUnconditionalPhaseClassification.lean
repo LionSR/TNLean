@@ -394,8 +394,8 @@ variable {r d₀ d₁ D₀ D₁ d : ℕ} [NeZero D₀] [NeZero D₁] {χ₀ χ�
     (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
     (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
   {E₀ : Matrix (Fin d) (Fin d₀) ℂ} {E₁ : Matrix (Fin d) (Fin d₁) ℂ}
-  (emb₀ : FusionEndpointEmbedding A₀ O₀ WF₀ O WF E₀)
-  (emb₁ : FusionEndpointEmbedding A₁ O₁ WF₁ O WF E₁)
+  (emb₀ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀)
+  (emb₁ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁)
   {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
   (Q : FusionPointwiseNormalMPSGroundPath P)
   (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁)
@@ -417,8 +417,8 @@ theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_hasHaarCointegral
     ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁)
       (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
       WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) := by
-  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_action_lMatrix_eq hAct₀
-  obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_action_lMatrix_eq hAct₁
+  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
+  obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_singleBlock_action_lMatrix_eq hAct₁
   have hEq' := Q.singleBlockLSymbolGaugeEquiv_endpoints_of_hasHaarCointegral hχ VF WF hF
     (isNormal_rotatePhysical_isometry'' emb₀.isometry hA₀)
     (isNormal_rotatePhysical_isometry'' emb₁.isometry hA₁)
@@ -449,7 +449,7 @@ theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_isFusionRing_pos_unitariza
     ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁)
       (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
       WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) := by
-  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_action_lMatrix_eq hAct₀
+  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
   have hPent₀ : SingleBlockCoupledPentagon F (singleBlockActionLMatrix WF₀ VA₀ WA₀) := by
     rw [← hL₀']
     exact singleBlockCoupledPentagon_of_exact_action VF WF hF hFmove
@@ -563,7 +563,7 @@ theorem unitaryActionLMatrixGaugeEquiv_of_isFusionRing_pos_isUnitary
       (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
       WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) := by
   rcases hPhase with ⟨d, χ, hχ, O, VF, WF, hF, hFmove, E₀, E₁, ⟨emb₀⟩, ⟨emb₁⟩, P, ⟨Q⟩⟩
-  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_action_lMatrix_eq hAct₀
+  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
   have hPent₀ : SingleBlockCoupledPentagon F (singleBlockActionLMatrix WF₀ VA₀ WA₀) := by
     rw [← hL₀']
     exact singleBlockCoupledPentagon_of_exact_action VF WF hF hFmove
@@ -580,31 +580,6 @@ theorem unitaryActionLMatrixGaugeEquiv_of_isFusionRing_pos_isUnitary
 end FixedFNecessity
 
 end IsSameFusionMPOPointwiseExactMPSPhaseWithF
-
-private theorem satisfiesFusionSynthesisFMove_mixed' {r : ℕ} {χ₀ χ₁ : Fin r → ℕ}
-    {Nf : Fin r → Fin r → Fin r → ℕ}
-    {WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ}
-    {WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ}
-    {F : FusionFSymbols Nf}
-    (hF₀ : SatisfiesFusionSynthesisFMove WF₀ F) (hF₁ : SatisfiesFusionSynthesisFMove WF₁ F) :
-    SatisfiesFusionSynthesisFMove
-      (fun a b c μ ↦ mixedEndpointMPOFusionSynthesis (WF₀ a b c μ) (WF₁ a b c μ)) F := by
-  intro a b c e f μ ν xa xb xc z
-  obtain ⟨sa, rfl⟩ := finSumFinEquiv.surjective xa; obtain ⟨sb, rfl⟩ := finSumFinEquiv.surjective xb
-  obtain ⟨sc, rfl⟩ := finSumFinEquiv.surjective xc; obtain ⟨sz, rfl⟩ := finSumFinEquiv.surjective z
-  have hEntry : ∀ {x y w : Fin r} (α : Fin (Nf x y w))
-      (sx : Fin (χ₀ x) ⊕ Fin (χ₁ x)) (sy : Fin (χ₀ y) ⊕ Fin (χ₁ y))
-      (sw : Fin (χ₀ w) ⊕ Fin (χ₁ w)),
-      mixedEndpointMPOFusionSynthesis (WF₀ x y w α) (WF₁ x y w α)
-          (finProdFinEquiv (finSumFinEquiv sx, finSumFinEquiv sy)) (finSumFinEquiv sw) =
-        mixedEndpointFusionSynthesis (WF₀ x y w α) (WF₁ x y w α) (sx, sy) sw :=
-    fun _ _ _ _ ↦ by simp [mixedEndpointMPOFusionSynthesis, mixedEndpointActedEquiv]
-  simp_rw [← finSumFinEquiv.sum_comp, hEntry, Fintype.sum_sum_type]
-  cases sa <;> cases sb <;> cases sc <;> cases sz <;>
-    simp only [mixedEndpointFusionSynthesis, zero_mul, mul_zero, Finset.sum_const_zero, add_zero,
-      zero_add]
-  · exact hF₀ a b c e f μ ν _ _ _ _
-  · exact hF₁ a b c e f μ ν _ _ _ _
 
 private theorem mult_eq_one_of_chi_eq_one' {d D χ m : ℕ} [NeZero D]
     {O : MPOTensor d χ} {A : MPSTensor d D}
@@ -815,7 +790,7 @@ theorem isSameFusionMPOPointwiseExactMPSPhaseWithF_of_fusion_lMatrix
     fun a b ↦ isBiorthogonalDecomposition_arbitraryPhysicalMixedMPO O₀ O₁ A₀ A₁
       VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁' WA₁' hF₀ hA₀ hF₁ hA₁' hInj₀ hInj₁
       (NeZero.pos D₀) (NeZero.pos D₁) a b (hL' a b),
-    satisfiesFusionSynthesisFMove_mixed' hFmove₀ hFmove₁,
+    satisfiesFusionSynthesisFMove_mixedEndpointMPOFusionSynthesis hFmove₀ hFmove₁,
     commonPhysicalEmbeddingLeft d₁ D₁ A₀, commonPhysicalEmbeddingRight d₀ D₀ A₁,
     ⟨fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_left A₀ A₁ O₀ O₁
       WF₀ WF₁ VA₀ VA₁' WA₀ WA₁' hInj₀ hA₀⟩,

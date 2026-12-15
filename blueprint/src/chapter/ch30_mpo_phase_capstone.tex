@@ -1710,40 +1710,19 @@ $N^c_{ab}$.
     connected interval $[0,1]$, proving~(3).
 \end{proof}
 
-\begin{definition}[Fusion-compatible endpoint embeddings for general fusion symmetries]
-    \label{def:mpo_cap_fusion_endpoint_embedding}
-    \lean{MPSTensor.MPOSymmetry.FusionEndpointEmbedding,
-        MPSTensor.MPOSymmetry.FusionEndpointEmbedding.refl}
-    \leanok
-    \uses{def:mpo_cap_single_block_l_symbols}
-    A \emph{fusion-compatible endpoint embedding} of $(A_0,O_0,W^{F_0})$ on
-    $\C^{d_0}$ into an ambient fusing family $(O,W^F)$ on $\C^d$ consists of a
-    physical isometry $E:\C^{d_0}\to\C^d$ ($E^\dagger E=\Id_{d_0}$) and
-    virtual retractions $P_a:\C^{\chi_a}\to\C^{\chi_{0,a}}$,
-    $I_a:\C^{\chi_{0,a}}\to\C^{\chi_a}$ ($P_a I_a=\Id_{\chi_{0,a}}$) such that
-    \begin{align}
-        \label{eq:mpo_cap_fusion_embed_laws}
-        (O_a\cdot E A_0)^i
-         & =(I_a\otimes\Id_{D_0})(E(O_{0,a}\cdot A_0))^i(P_a\otimes\Id_{D_0}),
-         & (P_a\otimes P_b)W^F_{ab,c,\mu}I_c
-         & =W^{F_0}_{ab,c,\mu}.
-    \end{align}
-    On a common physical space, $E=\Id_d$ and $P_a=I_a=\Id_{\chi_a}$ define the
-    identity embedding~\cite[Section~5]{GarreRubio2023MPOSym}.
-\end{definition}
-
-\begin{lemma}[$L$-symbol transport and mixed-operator endpoint embeddings]
+\begin{lemma}[Single-block $L$-symbol transport and mixed-operator endpoint embeddings]
     \label{lem:mpo_cap_fusion_endpoint_embedding_props}
-    \lean{MPSTensor.MPOSymmetry.FusionEndpointEmbedding.exists_exact_action_lMatrix_eq,
+    \lean{MPSTensor.MPOSymmetry.MultiBlockFusionEndpointEmbedding.exists_exact_singleBlock_action_lMatrix_eq,
         MPSTensor.MPOSymmetry.fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_left,
         MPSTensor.MPOSymmetry.fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_right}
     \leanok
-    \uses{def:mpo_cap_fusion_endpoint_embedding,def:mpo_arbitrary_mixed_operator}
+    \uses{def:mpo_mb_fusion_endpoint_embedding,lem:mpo_mb_fusion_endpoint_embedding_props,def:mpo_arbitrary_mixed_operator}
     \begin{enumerate}
-        \item Along any fusion-compatible endpoint embedding
-              $(E,P,I)$ of $(A_0,O_0,W^{F_0})$ into $(O,W^F)$, every exact
-              biorthogonal action decomposition $(V^A_0,W^A_0)$ of $O_0$ on
-              $A_0$ transports via
+        \item Along any single-block ($s=1$) fusion-compatible endpoint
+              embedding $(E,P,I)$ of $(A_0,O_0,W^{F_0})$ into $(O,W^F)$
+              (Definition~\ref{def:mpo_mb_fusion_endpoint_embedding}), every
+              exact biorthogonal action decomposition $(V^A_0,W^A_0)$ of $O_0$
+              on $A_0$ transports via
               $V'_{a,i}=V^A_{0,a,i}(P_a\otimes\Id_{D_0})$ and
               $W'_{a,i}=(I_a\otimes\Id_{D_0})W^A_{0,a,i}$ to an exact
               biorthogonal action decomposition of $O$ on $E A_0$ with
@@ -1754,27 +1733,25 @@ $N^c_{ab}$.
               arbitrary-alphabet mixed operator family $\widetilde O_a$
               (Definition~\ref{def:mpo_arbitrary_mixed_operator}) with block
               coordinate inclusions and mixed fusion synthesis maps form
-              fusion-compatible endpoint embeddings.
+              single-block fusion-compatible endpoint embeddings.
     \end{enumerate}
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:mpo_cap_fusion_endpoint_embedding,def:mpo_arbitrary_mixed_operator}
-    For~(1), substituting $P_a I_a=\Id_{\chi_{0,a}}$ and
-    (\ref{eq:mpo_cap_fusion_embed_laws}) into $V'_{a,i}W'_{a,j}$,
-    $W'_{a,i}(EA_0)^p V'_{a,i}$, and the trace formula for $L(W^F,V',W')$
-    reduces every contraction directly to $(V^A_0,W^A_0)$ and $W^{F_0}$.
-    For~(2), orthogonality of the left and right physical summands projects
+    \uses{def:mpo_mb_fusion_endpoint_embedding,lem:mpo_mb_fusion_endpoint_embedding_props,def:mpo_arbitrary_mixed_operator}
+    Item~(1) is the $s=1$ specialization of
+    Lemma~\ref{lem:mpo_mb_fusion_endpoint_embedding_props}(2). For~(2),
+    orthogonality of the left and right physical summands projects
     $\widetilde O_a\cdot(E_\alpha A_\alpha)$ onto block $\alpha$, yielding the
-    retraction identities (\ref{eq:mpo_cap_fusion_embed_laws}) with coordinate
-    projections and inclusions.
+    retraction identities~(\ref{eq:mpo_mb_emb_act}) with coordinate projections
+    and inclusions.
 \end{proof}
 
 \begin{lemma}[Pointwise-normal exact-MPS ground path for the general fusion three-stage parent path]
     \label{lem:mpo_cap_fusion_three_stage_pointwise_path}
     \lean{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise}
     \leanok
-    \uses{lem:mpo_cap_concatenated_path,def:mpo_cap_fusion_pointwise_ground_path,def:mpo_cap_fusion_endpoint_embedding}
+    \uses{lem:mpo_cap_concatenated_path,def:mpo_cap_fusion_pointwise_ground_path,def:mpo_mb_fusion_endpoint_embedding}
     Let $A_0,A_1$ be one-site injective tensors of positive bond dimensions
     $D_0,D_1$ carrying exact biorthogonal action decompositions under
     $T_0,T_1$ of arbitrary multiplicities $m_a$, and assume union adjoint
@@ -1805,16 +1782,16 @@ $N^c_{ab}$.
     \lean{MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhase,
         MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhase.of_commonSpace}
     \leanok
-    \uses{def:mpo_cap_fusion_endpoint_embedding,def:mpo_cap_fusion_pointwise_ground_path}
+    \uses{def:mpo_mb_fusion_endpoint_embedding,def:mpo_cap_fusion_pointwise_ground_path}
     Two endpoints $(A_0,O_0,W^{F_0})$ and $(A_1,O_1,W^{F_1})$ with fusion
     multiplicities $N^c_{ab}$ are \emph{general fusion pointwise exact-MPS
         phase equivalent} if there exist a common physical dimension $d$, positive
     bond dimensions $\chi_a>0$, a common fusing operator family $(O,V^F,W^F)$
-    with multiplicities $N^c_{ab}$, fusion-compatible endpoint embeddings
-    (Definition~\ref{def:mpo_cap_fusion_endpoint_embedding}) along isometries
-    $E_0,E_1$, and a general fusion MPO-symmetric gapped path $P$ from the
-    canonical two-site parent of $E_0 A_0$ to that of $E_1 A_1$ admitting a
-    general fusion pointwise normal MPS ground path
+    with multiplicities $N^c_{ab}$, single-block ($s=1$) fusion-compatible
+    endpoint embeddings (Definition~\ref{def:mpo_mb_fusion_endpoint_embedding})
+    along isometries $E_0,E_1$, and a general fusion MPO-symmetric gapped path
+    $P$ from the canonical two-site parent of $E_0 A_0$ to that of $E_1 A_1$
+    admitting a general fusion pointwise normal MPS ground path
     (Definition~\ref{def:mpo_cap_fusion_pointwise_ground_path}). Any direct
     path on a common physical space between the canonical two-site parents of
     $A_0$ and $A_1$ witnesses this equivalence via the identity embeddings
@@ -1847,7 +1824,7 @@ $N^c_{ab}$.
         \item (\emph{Embedded varying-bond local-rigidity invariance}) If
               $A_0,A_1$ are normal with exact action decompositions of
               multiplicity $m$, embedded via
-              Definition~\ref{def:mpo_cap_fusion_endpoint_embedding} into a
+              Definition~\ref{def:mpo_mb_fusion_endpoint_embedding} ($s=1$) into a
               common fusing family $(O,V^F,W^F)$ ($\chi_a>0$) carrying a
               general fusion pointwise normal MPS ground path between their
               embedded ground lines, and a $\GL$-invariant subset

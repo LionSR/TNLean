@@ -910,8 +910,8 @@ theorem actionLMatrixGaugeEquiv_endpoints_repS3
       (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
     (hFmove : SatisfiesFusionSynthesisFMove WF repS3FSymbols)
     {E₀ : Matrix (Fin d) (Fin d₀) ℂ} {E₁ : Matrix (Fin d) (Fin d₁) ℂ}
-    (emb₀ : FusionEndpointEmbedding A₀ O₀ WF₀ O WF E₀)
-    (emb₁ : FusionEndpointEmbedding A₁ O₁ WF₁ O WF E₁)
+    (emb₀ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀)
+    (emb₁ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁)
     {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
     (Q : FusionPointwiseNormalMPSGroundPath P) (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁)
     (hEnd₀ : IsUniqueGroundLine h₀ (rotatePhysical E₀ A₀))

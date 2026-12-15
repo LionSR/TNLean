@@ -3886,7 +3886,7 @@ involve no boundary.
     Ocneanu rigidity) of a `GL`-invariant subset `S ⊆ SingleBlockLSymbols Nf m`.
   - `IsSameFusionMPOPointwiseExactMPSPhase` defines general fusion-category
     pointwise exact-MPS phase equivalence via a common fusing operator family,
-    fusion-compatible isometric `FusionEndpointEmbedding`s, and a
+    single-block fusion-compatible isometric `MultiBlockFusionEndpointEmbedding`s, and a
     `FusionPointwiseNormalMPSGroundPath` between the embedded canonical two-site
     parent Hamiltonians.
 - **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#8050`); blueprint
