@@ -114,21 +114,21 @@ gives the target tensor $C(\eta;(s,\tau))=A(u;s)\prod_j\delta_{\tau_j,r_j}$:
             ports={90:virtual:$r_l$,270:physical:$\tau_l$}]{1}
     \end{tenkz}
 \end{tenkzequation}
-By Lemma~\ref{thm:peps_regular_graph_surplus_isometry}, the local
+By Lemma~\ref{lem:peps_regular_multigraph_surplus_transport}, the local
 physical map $F_v$ preserves inner products on $\operatorname{ran}B_v$
 and satisfies $F_vB_v=\sqrt{c_{B,v}/c_{A,v}}\,C_v$ with unchanged
 isometry factor $c_{A,v}$, while each surplus virtual edge contracts two
 identity tensors into $\sqrt d\,\omega$.
 
 \paragraph{The normalized fixed-point state.}
-On a coarse torus of periods $w,h\geq3$ (fine periods
+On a coarse torus of any positive periods $w,h\geq 1$ (fine periods
 $2w,2h$) where every bond is untwisted, let $S_f=W^{-1}\operatorname{ran}(\bigotimes_v B_v)$ and let
 $Q$ regroup the original and surplus output registers. Then
 $I=Q(\bigotimes_vF_v)W|_{S_f}$ is an isometry on $S_f$, and for
-$\Omega=\bigotimes_{e\in E(\Gamma)}\omega_e$ and
-$R=(\prod_v\sqrt{c_{B,v}/c_{A,v}})d^{|E(\Gamma)|/2}>0$, one has
+$\Omega=\bigotimes_{e\in E(\mathcal T_{w,h})}\omega_e$ and
+$R=(\prod_v\sqrt{c_{B,v}/c_{A,v}})d^{2wh/2}>0$, one has
 $I\Psi_f=R\Psi_c\otimes\Omega$. Normalizing via
-Lemma~\ref{thm:peps_two_by_two_original_normalized} gives
+Theorem~\ref{thm:peps_two_by_two_multigraph_original_normalized} gives
 % Source: renorm-fixedpoint, global untwisted periodic specialization.
 % A state box has no virtual boundary; its entire physical alphabet is bundled.
 % Left: the one fine physical port is contracted into the support map I.

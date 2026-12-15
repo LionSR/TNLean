@@ -122,13 +122,33 @@ theorem IsGIsometric.exists_regularSiteGram {a : (ι → G) → κ → ℂ}
     (averageMap_dotProduct_of_unitary _ (regularLegRepresentation_unitary ι))
   refine ⟨c, hc, fun η θ => ?_⟩
   have hmat := congrArg LinearMap.toMatrix' h
-  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint,
-    LinearMap.toMatrix'_toLin', map_smul] at hmat
+  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, map_smul] at hmat
+  change LinearMap.toMatrix' (LinearMap.toMatrix' (regularSiteMap a))ᴴ.mulVecLin *
+      LinearMap.toMatrix' (regularSiteMap a) = _ at hmat
+  rw [Matrix.toMatrix'_mulVecLin] at hmat
   have hij := congrFun (congrFun hmat η) θ
   rw [toMatrix_regularSiteMap] at hij
   change (∑ s : κ, star (a η s) * a θ s) =
     (c : ℂ) * regularLegProjector ι η θ at hij
   rw [regularLegProjector_apply] at hij
   simpa only [div_eq_mul_inv, mul_assoc] using hij
+
+omit [Fintype κ] in
+/-- The regular invariant subspace is nonzero, even for an empty incident-leg set. -/
+theorem regularLegProjector_ne_zero :
+    regularLegProjector (G := G) ι ≠ 0 := by
+  intro hzero
+  let ρ := regularLegRepresentation (G := G) ι
+  have hinv : (fun _ : ι → G => (1 : ℂ)) ∈ ρ.invariants := by
+    intro g
+    funext η
+    simp only [ρ, regularLegRepresentation_apply]
+  have hfix : regularLegProjector (G := G) ι *ᵥ (fun _ => 1) = fun _ => 1 := by
+    change Matrix.mulVecLin (LinearMap.toMatrix' ρ.averageMap) _ = _
+    rw [LinearMap.mulVecLin_toMatrix']
+    exact ρ.averageMap_id _ hinv
+  rw [hzero, Matrix.zero_mulVec] at hfix
+  have h := congrFun hfix (fun _ => 1)
+  exact zero_ne_one h
 
 end TNLean.PEPS

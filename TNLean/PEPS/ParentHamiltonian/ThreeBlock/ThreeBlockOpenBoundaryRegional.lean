@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockOpenBoundaryContraction
+import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockOpenBoundaryLocalization
 
 /-!
 # Minimally indexed regional open contractions
@@ -36,15 +36,15 @@ abbrev RegionBoundaryEndpoint (R : Finset Vertex) (C : Finset Bond) :=
 
 /-- Virtual labels on the regional tensor incidences. -/
 abbrev RegionEndpointConfig (D : Bond → Type*) (R : Finset Vertex) :=
-  (p : RegionEndpoint R) → D p.1.1
+  (p : RegionEndpoint R) → D p.val.1
 
 /-- Virtual labels on the complementary graph endpoints. -/
 abbrev OutsideRegionEndpointConfig (D : Bond → Type*) (R : Finset Vertex) :=
-  (p : OutsideRegionEndpoint R) → D p.1.1
+  (p : OutsideRegionEndpoint R) → D p.val.1
 
 /-- A minimally indexed, arbitrarily correlated regional virtual boundary. -/
 abbrev RegionBoundaryConfig (D : Bond → Type*) (R : Finset Vertex) (C : Finset Bond) :=
-  (p : RegionBoundaryEndpoint R C) → D p.1.1
+  (p : RegionBoundaryEndpoint R C) → D p.val.1
 
 /-- The left two-core range has exactly six exposed virtual incidences. -/
 theorem left_regionBoundary_card :
@@ -65,33 +65,33 @@ def assembleRegionEndpointConfig (R : Finset Vertex)
 /-- Restrict regional tensor coordinates to the cut incidences only. -/
 def regionBoundaryRestriction (R : Finset Vertex) (C : Finset Bond)
     (η : RegionEndpointConfig D R) : RegionBoundaryConfig D R C :=
-  fun p ↦ η ⟨p.1, p.2.1⟩
+  fun p ↦ η ⟨p.val, p.property.1⟩
 
 /-- Read the four local virtual labels at a regional tensor. -/
 def regionEndpointLocalConfig (R : Finset Vertex) (η : RegionEndpointConfig D R)
-    (v : {v : Vertex // v ∈ R}) : LocalConfig D v.1 :=
-  fun p ↦ η ⟨p.1, by rw [p.2]; exact v.2⟩
+    (v : {v : Vertex // v ∈ R}) : LocalConfig D v.val :=
+  fun p ↦ η ⟨p.val, by rw [p.property]; exact v.property⟩
 
 /-- Assemble the doubled graph cut from its actual regional boundary and
 independent complementary graph endpoint labels. -/
 def assembleRegionalCutConfig (R : Finset Vertex) (C : Finset Bond)
     (θ : RegionBoundaryConfig D R C) (ξ : OutsideRegionEndpointConfig D R) :
     CutConfig C D :=
-  fun p ↦ if hp : endpointVertex tail head (p.1.1, p.2) ∈ R then
-    θ ⟨(p.1.1, p.2), hp, p.1.2⟩ else ξ ⟨(p.1.1, p.2), hp⟩
+  fun p ↦ if hp : endpointVertex tail head (p.1.val, p.2) ∈ R then
+    θ ⟨(p.1.val, p.2), hp, p.1.property⟩ else ξ ⟨(p.1.val, p.2), hp⟩
 
 /-- Restrict a doubled graph cut to its actual regional boundary. -/
 def regionalCutBoundaryRestriction (R : Finset Vertex) (C : Finset Bond)
     (θ : CutConfig C D) : RegionBoundaryConfig D R C :=
-  fun p ↦ θ (⟨p.1.1, p.2.2⟩, p.1.2)
+  fun p ↦ θ (⟨p.val.1, p.property.2⟩, p.val.2)
 
 /-- Every complementary graph endpoint is cut when all uncut edges lie internally. -/
 def outsideRegionalCutRestriction (R : Finset Vertex) (C : Finset Bond)
     (hC : ∀ p : Endpoint Bond, p.1 ∉ C → endpointVertex tail head p ∈ R)
     (θ : CutConfig C D) : OutsideRegionEndpointConfig D R :=
-  fun p ↦ θ (⟨p.1.1, by
+  fun p ↦ θ (⟨p.val.1, by
     by_contra hp
-    exact p.2 (hC p.1 hp)⟩, p.1.2)
+    exact p.property (hC p.val hp)⟩, p.val.2)
 
 /-- The graph cut of assembled endpoint labels is the assembled regional cut. -/
 theorem cutRestriction_assembleRegionEndpointConfig (R : Finset Vertex) (C : Finset Bond)
@@ -107,7 +107,7 @@ theorem regionalCutBoundaryRestriction_assemble (R : Finset Vertex) (C : Finset 
     (θ : RegionBoundaryConfig D R C) (ξ : OutsideRegionEndpointConfig D R) :
     regionalCutBoundaryRestriction D R C (assembleRegionalCutConfig D R C θ ξ) = θ := by
   funext p
-  simp [regionalCutBoundaryRestriction, assembleRegionalCutConfig, p.2.1]
+  simp [regionalCutBoundaryRestriction, assembleRegionalCutConfig, p.property.1]
 
 /-- Reading the complementary labels after assembly recovers them. -/
 @[simp]
@@ -116,17 +116,17 @@ theorem outsideRegionalCutRestriction_assemble (R : Finset Vertex) (C : Finset B
     (θ : RegionBoundaryConfig D R C) (ξ : OutsideRegionEndpointConfig D R) :
     outsideRegionalCutRestriction D R C hC (assembleRegionalCutConfig D R C θ ξ) = ξ := by
   funext p
-  simp [outsideRegionalCutRestriction, assembleRegionalCutConfig, p.2]
+  simp [outsideRegionalCutRestriction, assembleRegionalCutConfig, p.property]
 
 /-- Regional tensor coordinates are independent of all complementary endpoint labels. -/
 @[simp]
 theorem endpointSiteEquiv_assembleRegionEndpointConfig (R : Finset Vertex)
     (η : RegionEndpointConfig D R) (ξ : OutsideRegionEndpointConfig D R)
     (v : {v : Vertex // v ∈ R}) :
-    endpointSiteEquiv tail head D (assembleRegionEndpointConfig D R η ξ) v.1 =
+    endpointSiteEquiv tail head D (assembleRegionEndpointConfig D R η ξ) v.val =
       regionEndpointLocalConfig D R η v := by
   funext p
-  have hp : endpointVertex tail head p.1 ∈ R := by rw [p.2]; exact v.2
+  have hp : endpointVertex tail head p.val ∈ R := by rw [p.property]; exact v.property
   simp [assembleRegionEndpointConfig, regionEndpointLocalConfig, hp]
 
 variable [∀ e, DecidableEq (D e)]
@@ -171,10 +171,10 @@ def regionalBoundaryCoeff
     (M : RegionBoundaryConfig D R C × OutsideCorePhysicalConfig R Phys → ℂ)
     (σ : CorePhysicalConfig Phys) : ℂ :=
   ∑ η : RegionEndpointConfig D R,
-    (M (regionBoundaryRestriction D R C η, fun v ↦ σ ⟨v.1, v.2.1⟩) *
+    (M (regionBoundaryRestriction D R C η, fun v ↦ σ ⟨v.val, v.property.1⟩) *
       regionInteriorWeight D R C hC η) *
       ∏ v : {v : Vertex // v ∈ R},
-        A v.1 (regionEndpointLocalConfig D R η v) (σ ⟨v.1, hR v.2⟩)
+        A v.val (regionEndpointLocalConfig D R η v) (σ ⟨v.val, hR v.property⟩)
 
 /-- The linear minimal regional open-boundary contraction map. -/
 def regionalBoundaryMap
@@ -270,5 +270,46 @@ theorem coreLiftedCutSpace_eq_regionalBoundarySpace
     refine ⟨fixedOutsideRegionalBoundary D R C hC ξ₀ M, ?_⟩
     rw [coreLiftedCutMap_eq_regionalBoundaryMap D A R hR C hC,
       regionalBoundaryMarginal_fixedOutsideRegionalBoundary]
+
+/-- Each independently sized exterior virtual leg appears exactly once. -/
+abbrev OpenBoundaryConfig (D : Bond → Type*) := (e : {e // e ∈ exteriorBonds}) → D e.val
+
+/-- Every tail belongs to one of the three physical tensors. -/
+theorem tail_mem_core (e : Bond) : tail e ∈ coreVertices := by
+  revert e
+  decide
+
+/-- Precisely the two internal edges have heads in the core. -/
+theorem head_mem_core_iff (e : Bond) : head e ∈ coreVertices ↔ e ∉ exteriorBonds := by
+  revert e
+  decide
+
+/-- Three four-legged tensors have twelve core incidences. -/
+theorem coreEndpoint_card : Fintype.card (RegionEndpoint coreVertices) = 12 := by decide
+
+/-- The auxiliary graph contains exactly eight exterior endpoints. -/
+theorem exteriorEndpoint_card : Fintype.card (OutsideRegionEndpoint coreVertices) = 8 := by decide
+
+/-- The whole three-block open-boundary range has exactly eight exposed exterior virtual
+incidences. -/
+theorem core_regionBoundary_card :
+    Fintype.card (RegionBoundaryEndpoint coreVertices exteriorBonds) = 8 := by decide
+
+/-- The whole three-block open-boundary range (specialization of `regionalBoundarySpace`
+to `coreVertices` and `exteriorBonds`). -/
+def openBoundarySpace (A : (v : Vertex) → LocalConfig D v → Phys v → ℂ) :
+    Submodule ℂ (CorePhysicalConfig Phys → ℂ) :=
+  regionalBoundarySpace D A coreVertices (Finset.Subset.refl _) exteriorBonds
+    (fun p hp ↦ by revert p hp; decide)
+
+/-- The full three-core contraction range has exactly eight arbitrary exterior virtual legs
+and exactly three physical factors. -/
+theorem coreLiftedCutSpace_eq_openBoundarySpace
+    (A : (v : Vertex) → LocalConfig D v → Phys v → ℂ)
+    (ξ₀ : OutsideRegionEndpointConfig D coreVertices) :
+    coreLiftedCutSpace D A coreVertices (Finset.Subset.refl _) exteriorBonds =
+      openBoundarySpace D A :=
+  coreLiftedCutSpace_eq_regionalBoundarySpace D A coreVertices (Finset.Subset.refl _)
+    exteriorBonds (fun p hp ↦ by revert p hp; decide) ξ₀
 
 end TNLean.PEPS.ThreeBlockDependent

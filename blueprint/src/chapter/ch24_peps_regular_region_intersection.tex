@@ -1,71 +1,83 @@
-\subsection{Regular intersection at one shared vertex}
+\subsection{Regular multigraph intersection at one shared vertex}
 
-Let $\Gamma=(V,E)$ be a finite simple graph and $G$ a finite group.
-For $R\subseteq V$, let $\widehat{\mathcal S}_R^0$ be the regular
-regional range on the ambient half-edge space (where every complementary
-slice belongs to the open-region range $\mathcal S_R^0$, retaining all
-half-edges crossing $\partial R$). This gives the regular-coordinate
-intersection step in \cite[Theorem~5.4]{Schuch2010PEPS}.
-% This regular-coordinate result does not complete Theorem 5.4 for arbitrary
-% semi-regular representations or arbitrary G-injective physical site maps.
+Let $(V,E,s,t)$ be a finite directed multigraph (allowing parallel edges and
+self-loops) and $G$ a finite group. For $R\subseteq V$, let
+$\widehat{P_R^0}=\operatorname{place}_R(P_R^0)$ be the placed canonical regular
+open-region range projector on the global half-edge space, and let
+$\widehat{\mathcal S}_R^0=\operatorname{ran}\widehat{P_R^0}$ be the
+corresponding lifted regular regional range (retaining all half-edges crossing
+$\partial R$). This gives the regular-coordinate multigraph intersection step
+of \cite[Theorem~5.4]{Schuch2010PEPS}; the full dependent-bond semi-regular
+$G$-injective three-block intersection is established in the following
+subsection.
 
-\begin{lemma}[Restriction and gluing of flat configurations]%
+\begin{lemma}[Restriction and gluing of flat multigraph configurations]%
     \label{thm:peps_regular_flat_union}
-    \lean{TNLean.PEPS.IsRegularRegionHalfEdgeFlat.of_subset,
-        TNLean.PEPS.internalEdge_union_of_no_cross,
-        TNLean.PEPS.isRegularRegionHalfEdgeFlat_union_iff}
+    \lean{TNLean.PEPS.IsMultigraphGlobalRegionFlat.of_subset,
+        TNLean.PEPS.multigraphInternalEdge_union_of_no_cross,
+        TNLean.PEPS.isMultigraphGlobalRegionFlat_union_iff}
     \leanok
-    \uses{def:peps_regional_half_edge_flat}
-    Flatness restricts to subregions. If $R\cap S=\{b\}$ and no edge
-    joins $R\setminus S$ to $S\setminus R$, then every internal edge of
-    $R\cup S$ is internal to $R$ or $S$, and a half-edge configuration is
-    flat on $R\cup S$ if and only if it is flat on both $R$ and $S$.
+    \uses{def:peps_multigraph_virtual_constraints}
+    Multigraph flatness restricts to subregions. If $R\cap S=\{b\}$ and no
+    directed edge joins $R\setminus S$ to $S\setminus R$ in either direction,
+    then every internal edge of $R\cup S$ is internal to $R$ or $S$, and a
+    global half-edge configuration is flat on $R\cup S$ if and only if it is
+    flat on both $R$ and $S$.
 \end{lemma}
 \begin{proof}\leanok
-    Restriction is immediate from Definition~\ref{def:peps_regional_half_edge_flat}.
-    Conversely, for flatness potentials $k_R,k_S$ on $R,S$, setting
-    $t=k_S(b)^{-1}k_R(b)$ and replacing $k_S(v)$ by $k_S(v)t$ makes
-    the potentials agree at $b$, and every internal edge $e=(v,w)$ of $S$
-    satisfies
+    Restriction is immediate from
+    Definition~\ref{def:peps_multigraph_virtual_constraints}. Conversely, for
+    flatness potentials $k_R,k_S$ on $R,S$, setting
+    $t=k_S(b)^{-1}k_R(b)$ and replacing $k_S(v)$ by $k_S(v)t$ makes the
+    potentials agree at $b$, and every internal edge $e$ of $S$ satisfies
     \begin{align}
-        (k_S(v)t)^{-1}\alpha_{v,e}
-         & =t^{-1}k_S(v)^{-1}\alpha_{v,e}
-        =t^{-1}k_S(w)^{-1}\alpha_{w,e}
-        =(k_S(w)t)^{-1}\alpha_{w,e}.
+        (k_S(s(e))t)^{-1}\alpha(e,0)
+         & =t^{-1}k_S(s(e))^{-1}\alpha(e,0)
+        =t^{-1}k_S(t(e))^{-1}\alpha(e,1)
+        =(k_S(t(e))t)^{-1}\alpha(e,1).
         \label{eq:peps_flat_potential_gluing}
     \end{align}
-    Since no edge joins $R\setminus S$ to $S\setminus R$, every internal
-    edge of $R\cup S$ lies in $R$ or $S$, so the glued potential is flat
-    on $R\cup S$.
+    Since no edge joins $R\setminus S$ to $S\setminus R$, every internal edge
+    of $R\cup S$ lies in $R$ or $S$, so the glued potential is flat on
+    $R\cup S$.
 \end{proof}
 
-\begin{lemma}[Atomic characterization and nesting of regular ranges]%
+\begin{lemma}[Product of virtual constraint and placed regional range projectors]%
     \label{thm:peps_regular_range_nested}
-    \lean{TNLean.PEPS.mem_regularGlobalRegionRange_iff_fixed_flat,
-        TNLean.PEPS.regularGlobalRegionRange_antitone}
+    \lean{TNLean.PEPS.multigraphRegionConstraint_mul_eq_union,
+        TNLean.PEPS.place_multigraphCanonicalRegionRangeProjector_mul_eq_union}
     \leanok
-    \uses{def:peps_ambient_regular_range,def:peps_ambient_regional_constraints}
-    A vector $x$ lies in $\widehat{\mathcal S}_R^0$ if and only if
-    $A_vx=x$ for all $v\in R$, $B_ex=x$ for all internal edges $e$ of $R$,
-    and $x(\alpha)=0$ whenever $\alpha|_R$ is not flat; hence
-    $R\subseteq S$ implies
-    $\widehat{\mathcal S}_S^0\subseteq\widehat{\mathcal S}_R^0$.
+    \uses{def:peps_multigraph_virtual_constraints,lem:peps_multigraph_virtual_constraints_commute,lem:peps_multigraph_canonical_range,thm:peps_regular_flat_union}
+    If $R\cap S=\{b\}$ and no directed edge joins $R\setminus S$ to
+    $S\setminus R$ in either direction, then the commuting virtual constraint
+    projectors satisfy $Q_R Q_S = Q_{R\cup S}$, and consequently the placed
+    canonical regional range projectors satisfy
+    \begin{align}
+        \widehat{P_R^0}\widehat{P_S^0} & =\widehat{P_{R\cup S}^0}.
+        \label{eq:peps_regular_projector_mul_union}
+    \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_regular_actual_projector,thm:peps_regular_constraint_fixed_spaces,thm:peps_regular_flat_union}
-    Lemmas~\ref{thm:peps_regular_actual_projector}
-    and~\ref{thm:peps_regular_constraint_fixed_spaces} replace simultaneous
-    vertex and edge invariance by individual fixedness $A_vx=x$ and
-    $B_ex=x$. Monotonicity follows from Lemma~\ref{thm:peps_regular_flat_union}.
+    \uses{lem:peps_multigraph_virtual_constraints_commute,thm:peps_regular_flat_union,lem:peps_multigraph_canonical_range,thm:peps_projection_range_unique}
+    By Lemma~\ref{lem:peps_multigraph_virtual_constraints_commute}, $Q_R$,
+    $Q_S$, and $Q_RQ_S$ are orthogonal projectors, and $Q_RQ_Sx=x$ holds if
+    and only if $Q_Rx=x$ and $Q_Sx=x$. Combining the vertex-invariance,
+    internal-edge-invariance, and flatness characterizations with
+    Lemma~\ref{thm:peps_regular_flat_union} identifies this joint fixed space
+    with the fixed space of $Q_{R\cup S}$, giving $Q_RQ_S=Q_{R\cup S}$ by
+    Lemma~\ref{thm:peps_projection_range_unique}. Reindexing along the global
+    endpoint-to-site bijection via Lemma~\ref{lem:peps_multigraph_canonical_range}
+    yields (\ref{eq:peps_regular_projector_mul_union}).
 \end{proof}
 
-\begin{lemma}[Intersection of regular regional ranges]%
+\begin{lemma}[Intersection of regular multigraph regional ranges]%
     \label{thm:peps_regular_region_intersection}
-    \lean{TNLean.PEPS.regularGlobalRegionRange_inf_eq_union}
+    \lean{TNLean.PEPS.multigraphCanonicalRegionRange_inf_eq_union}
     \leanok
-    \uses{def:peps_ambient_regular_range}
-    For any finite group $G$, if $R\cap S=\{b\}$ and no edge joins
-    $R\setminus S$ to $S\setminus R$, then
+    \uses{thm:peps_regular_range_nested}
+    For any finite group $G$ and finite directed multigraph $(V,E,s,t)$, if
+    $R\cap S=\{b\}$ and no directed edge joins $R\setminus S$ to
+    $S\setminus R$ in either direction, then
     \begin{align}
         \widehat{\mathcal S}_R^0\cap\widehat{\mathcal S}_S^0
          & =\widehat{\mathcal S}_{R\cup S}^0.
@@ -73,116 +85,11 @@ intersection step in \cite[Theorem~5.4]{Schuch2010PEPS}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_regular_range_nested,thm:peps_regular_flat_union}
-    By Lemmas~\ref{thm:peps_regular_flat_union}
-    and~\ref{thm:peps_regular_range_nested}, any
-    $x\in\widehat{\mathcal S}_R^0\cap\widehat{\mathcal S}_S^0$ is fixed by
-    all $A_v$ ($v\in R\cup S$) and $B_e$ ($e$ internal to $R\cup S$) and
-    vanishes when $\alpha|_{R\cup S}$ is not flat, giving
-    $\widehat{\mathcal S}_R^0\cap\widehat{\mathcal S}_S^0\subseteq\widehat{\mathcal S}_{R\cup S}^0$;
-    Lemma~\ref{thm:peps_regular_range_nested} gives the reverse inclusion.
-\end{proof}
-
-\begin{definition}[Regional conditions on the core physical space]%
-    \label{def:peps_regular_core_slice_range}
-    \lean{TNLean.PEPS.regularSubregionSlice,
-        TNLean.PEPS.regularRegionRangeWithin,
-        TNLean.PEPS.regularRegionConstantExtension}
-    \leanok
-    \uses{def:peps_ambient_regular_range}
-    For $R\subseteq T$, let $\mathcal S_{R;T}^0$ be the space of vectors
-    $x$ on the physical half-edge factors of $T$ whose slices at fixed
-    coordinates on $T\setminus R$ lie in $\mathcal S_R^0$, and define
-    $J_Tx$ on $\Gamma$ by $(J_Tx)(\alpha)=x(\alpha|_T)$.
-\end{definition}
-
-\begin{lemma}[Intersection on only the core physical factors]%
-    \label{thm:peps_regular_core_intersection}
-    \lean{TNLean.PEPS.regularRegionRangeWithin_eq_comap,
-        TNLean.PEPS.regularRegionRangeWithin_self,
-        TNLean.PEPS.regularRegionRangeWithin_inf_eq_range}
-    \leanok
-    \uses{def:peps_regular_core_slice_range}
-    One has $\mathcal S_{R;T}^0=J_T^{-1}(\widehat{\mathcal S}_R^0)$ and
-    $\mathcal S_{T;T}^0=\mathcal S_T^0=\operatorname{range}\Gamma_T$.
-    If $R\cap S=\{b\}$, no edge joins $R\setminus S$ to $S\setminus R$,
-    and $T=R\cup S$, then on the physical factors of $T$ alone (with
-    arbitrary correlated boundary tensors on $\partial T$),
-    \begin{align}
-        \mathcal S_{R;T}^0\cap\mathcal S_{S;T}^0
-         & =\operatorname{range}\Gamma_T.
-        \label{eq:peps_regular_core_intersection}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_regular_region_intersection}
-    Complementary slices of $J_Tx$ depend only on coordinates in
-    $T\setminus R$ (extending to $V\setminus R$ by $1$ outside $T$),
-    giving $\mathcal S_{R;T}^0=J_T^{-1}(\widehat{\mathcal S}_R^0)$ and
-    $\mathcal S_{T;T}^0=\mathcal S_T^0=\operatorname{range}\Gamma_T$.
-    Pulling (\ref{eq:peps_regular_region_intersection}) back along $J_T$
-    gives (\ref{eq:peps_regular_core_intersection}).
-\end{proof}
-
-\begin{definition}[Three four-legged blocks]%
-    \label{def:peps_regular_three_block_geometry}
-    \lean{TNLean.PEPS.threeBlockFourLegGraph,
-        TNLean.PEPS.threeBlockLeftRegion,TNLean.PEPS.threeBlockRightRegion,
-        TNLean.PEPS.threeBlockRegion}
-    \leanok
-    On vertices $0,\ldots,10$, set $R=\{0,1\}$, $S=\{1,2\}$,
-    $T=\{0,1,2\}$, and
-    \begin{align}
-        E & =\{\{0,j\}:j\in\{1,3,4,5\}\}\cup
-        \{\{1,j\}:j\in\{2,6,7\}\}\cup
-        \{\{2,j\}:j\in\{8,9,10\}\},
-        \label{eq:peps_three_block_edges}
-    \end{align}
-    so the core path $0$--$1$--$2$ has eight distinct exterior boundary
-    vertices $3,\ldots,10$.
-\end{definition}
-
-The regular open-region map on the three core factors is the following
-contraction. Each physical leg carries the four-label coordinate space at
-one core vertex; the eight virtual legs carry arbitrary, jointly correlated
-boundary data. The two horizontal internal labels are summed.
-% Source: SCP10 Theorem 5.4, paper_v3.tex:1373--1403, figs3/grow-intersect.
-% This panel is the regular-coordinate specialization, not arbitrary A,B.
-% Exact open boundary signature: (virtual,physical)=(8,3).
-\begin{tenkzequation}
-    \tenkzkernel
-    $\Gamma_T^0=$
-    % Tenkz lattice dimensions are literal DSL tokens, not printed products.
-    \begin{tenkz}[lattice={1x3}, frame=plane, physical=up] % chktex 29
-        \tn[at=(1,1), name=intersectionCore0, skin=box,
-            ports={180:virtual:$\ell$,0:virtual,90:virtual:$t_0$,270:virtual:$b_0$}, label pos=se]{$\Pi_G$}
-        \tn[at=(1,2), name=intersectionCore1, skin=box,
-            ports={180:virtual,0:virtual,90:virtual:$t_1$,270:virtual:$b_1$}, label pos=se]{$\Pi_G$}
-        \tn[at=(1,3), name=intersectionCore2, skin=box,
-            ports={180:virtual,0:virtual:$r$,90:virtual:$t_2$,270:virtual:$b_2$}, label pos=se]{$\Pi_G$}
-    \end{tenkz}
-\end{tenkzequation}
-
-\begin{lemma}[Four-legged regular intersection]%
-    \label{thm:peps_regular_three_block_intersection}
-    \lean{TNLean.PEPS.threeBlockFourLegGraph_core_degree,
-        TNLean.PEPS.threeBlockFourLegGraph_boundary_card,
-        TNLean.PEPS.threeBlock_regularGlobalRegionRange_intersection,
-        TNLean.PEPS.threeBlock_regularRegionRange_intersection}
-    \leanok
-    \uses{def:peps_regular_three_block_geometry,def:peps_regular_core_slice_range}
-    In Definition~\ref{def:peps_regular_three_block_geometry}, each core
-    vertex has degree four, $T$ has eight boundary edges, and for every
-    finite group $G$,
-    $\widehat{\mathcal S}_R^0\cap\widehat{\mathcal S}_S^0
-        =\widehat{\mathcal S}_T^0$ and
-    $\mathcal S_{R;T}^0\cap\mathcal S_{S;T}^0
-        =\operatorname{range}\Gamma_T$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_regular_region_intersection,thm:peps_regular_core_intersection}
-    Inspection of (\ref{eq:peps_three_block_edges}) gives the degree and
-    boundary counts, $R\cap S=\{1\}$, $R\cup S=T$, and $\{0,2\}\notin E$;
-    Lemmas~\ref{thm:peps_regular_region_intersection}
-    and~\ref{thm:peps_regular_core_intersection} then yield both equalities.
+    \uses{thm:peps_regular_range_nested,thm:peps_ambient_regional_constraint_projection}
+    Since $\widehat{P_R^0}$ and $\widehat{P_S^0}$ are commuting orthogonal
+    projectors whose product is $\widehat{P_{R\cup S}^0}$ by
+    Lemma~\ref{thm:peps_regular_range_nested}, a vector lies in both
+    $\operatorname{ran}\widehat{P_R^0}$ and $\operatorname{ran}\widehat{P_S^0}$
+    if and only if it is fixed by $\widehat{P_R^0}\widehat{P_S^0}=\widehat{P_{R\cup S}^0}$,
+    giving (\ref{eq:peps_regular_region_intersection}).
 \end{proof}

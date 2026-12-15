@@ -5,8 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
 import TNLean.PEPS.ParentHamiltonian.Placement.ProductSiteProjectorCommutation
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularConstraintProjectors
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularIsometricSiteImages
+import TNLean.PEPS.Injectivity.Regular.RegularProjectorOpenRegion
 import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import TNLean.PEPS.ParentHamiltonian.GInjective.GIsometricParentHamiltonian
 import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage

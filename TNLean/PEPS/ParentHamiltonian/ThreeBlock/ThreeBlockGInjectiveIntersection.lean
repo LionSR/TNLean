@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension
-import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockOpenBoundaryContraction
 import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockOpenBoundaryRegional
 import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
 
@@ -43,8 +42,8 @@ Source: SCP10, Theorem 5.4; the two endpoint tensors may also differ. -/
 theorem coreLiftedCutSpace_inf_eq_openBoundarySpace
     (U : (e : Bond) → G →* Matrix (D e) (D e) ℂ)
     (hU : ∀ e, Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp (U e)))
-    (A : (v : Core) → LocalConfig D v.1 → Phys v → ℂ)
-    (hA : ∀ v, IsGInjective (incidentRepresentation tail head D U v.1)
+    (A : (v : Core) → LocalConfig D v.val → Phys v → ℂ)
+    (hA : ∀ v, IsGInjective (incidentRepresentation tail head D U v.val)
       (Matrix.mulVecLin (fun s η ↦ A v η s))) :
     coreLiftedCutSpace D (extendedTensor D A) leftVertices (by decide) leftCut ⊓
         coreLiftedCutSpace D (extendedTensor D A) rightVertices (by decide) rightCut =
@@ -53,8 +52,8 @@ theorem coreLiftedCutSpace_inf_eq_openBoundarySpace
   let (v : Core) := Fintype.ofFinite (Phys v)
   have hD := nonempty_bonds_of_isSemiRegular D U hU
   let τ : OutsidePhysicalConfig coreVertices (ExtendedPhys D Phys) := fun v ↦
-    (exteriorOutputEquiv D Phys v.1 v.2).symm (fun p ↦ Classical.choice (hD p.1.1))
-  let ξ₀ : ExteriorEndpointConfig D := fun p ↦ Classical.choice (hD p.1.1)
+    (exteriorOutputEquiv D Phys v.val v.property).symm (fun p ↦ Classical.choice (hD p.val.1))
+  let ξ₀ : OutsideRegionEndpointConfig D coreVertices := fun p ↦ Classical.choice (hD p.val.1)
   have hleft : ∀ p : Endpoint Bond,
       endpointVertex tail head p ∉ leftVertices → p.1 ∈ leftCut := by decide
   have hright : ∀ p : Endpoint Bond,
@@ -97,8 +96,8 @@ factor. Source: SCP10, Theorem 5.4, without a common dimension assumption. -/
 theorem regionalBoundarySpace_inf_eq_openBoundarySpace
     (U : (e : Bond) → G →* Matrix (D e) (D e) ℂ)
     (hU : ∀ e, Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp (U e)))
-    (A : (v : Core) → LocalConfig D v.1 → Phys v → ℂ)
-    (hA : ∀ v, IsGInjective (incidentRepresentation tail head D U v.1)
+    (A : (v : Core) → LocalConfig D v.val → Phys v → ℂ)
+    (hA : ∀ v, IsGInjective (incidentRepresentation tail head D U v.val)
       (Matrix.mulVecLin (fun s η ↦ A v η s))) :
     regionalBoundarySpace D (extendedTensor D A) leftVertices (by decide) leftCut (by decide) ⊓
         regionalBoundarySpace D (extendedTensor D A)
@@ -106,8 +105,8 @@ theorem regionalBoundarySpace_inf_eq_openBoundarySpace
       openBoundarySpace D (extendedTensor D A) := by
   classical
   have hD := nonempty_bonds_of_isSemiRegular D U hU
-  let ξL : OutsideRegionEndpointConfig D leftVertices := fun p ↦ Classical.choice (hD p.1.1)
-  let ξR : OutsideRegionEndpointConfig D rightVertices := fun p ↦ Classical.choice (hD p.1.1)
+  let ξL : OutsideRegionEndpointConfig D leftVertices := fun p ↦ Classical.choice (hD p.val.1)
+  let ξR : OutsideRegionEndpointConfig D rightVertices := fun p ↦ Classical.choice (hD p.val.1)
   rw [← coreLiftedCutSpace_eq_regionalBoundarySpace D (extendedTensor D A)
       leftVertices (by decide) leftCut (by decide) ξL,
     ← coreLiftedCutSpace_eq_regionalBoundarySpace D (extendedTensor D A)

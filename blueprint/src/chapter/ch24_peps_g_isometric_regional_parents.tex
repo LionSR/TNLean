@@ -1,16 +1,11 @@
-\subsection{Physical parent interactions of regular \texorpdfstring{$G$}{G}-isometric tensors}
+\subsection{Coordinate projectors, regional extensions, and product-site transport}
 \label{sec:peps_isometric_regional_parents}
 
-Continue with a finite simple graph $\Gamma=(V,E)$ and a finite group $G$.
-At $v$, let $\mathcal V_v=\C^{G^{\operatorname{Inc}(v)}}$ and let $E_v$
-be the regular invariant projector. A regular $G$-isometric site map
-$T_v:\mathcal V_v\to\C^d$ vanishes on $\ker E_v$ and is a scaled isometry
-on $\operatorname{ran}E_v$: for some $c_v>0$,
-$T_v^*T_v=c_vE_v$. This is the regular-representation condition of
-\cite[Definition~6.1]{Schuch2010PEPS}, allowing a positive normalization.
-Write $T_R=\bigotimes_{v\in R}T_v$ and
-$\mathcal S_R$ for the open-boundary PEPS range on $R$.
-The physical local interaction is $h_R=I-\Pi_{\mathcal S_R}$.
+This subsection collects the finite-dimensional linear-algebra and tensor-product
+lemmas used to lift local orthogonal projectors and transport commutation relations
+through rectangular product site maps onto a finite site set $V$ with local
+coordinate spaces $\C^{X_v}$ and regular invariant projectors $E_v$ on
+$\C^{G^{\operatorname{Inc}(v)}}$.
 
 \begin{definition}[Coordinate orthogonal projectors]%
     \label{def:peps_coordinate_projector}
@@ -303,87 +298,22 @@ notation below.
     multiplying one nonzero entry from each $F_v$ gives $F_R\ne0$.
 \end{proof}
 
-\begin{lemma}[Single-coordinate generation and fixed spaces]%
-    \label{thm:peps_regular_constraint_fixed_spaces}
-    \lean{Pi.mulSingle_induction_noncomm,
-        TNLean.PEPS.regularRegionEdgePermutation,
-        TNLean.PEPS.regularGlobalVertexAverage_mulVec_eq_self_iff,
-        TNLean.PEPS.regularRegionEdgeAverage_mulVec_eq_self_iff,
-        TNLean.PEPS.regularGlobalRegionFlatProjector_mulVec_eq_self_iff,
-        TNLean.PEPS.regularRegionalVertexAverages_fixed_iff,
-        TNLean.PEPS.regularRegionalEdgeAverages_fixed_iff}
+\begin{lemma}[Products of commuting orthogonal projectors]%
+    \label{thm:peps_ambient_regional_constraint_projection}
+    \lean{TNLean.PEPS.mulVec_mul_eq_self_iff_of_commute,
+        TNLean.PEPS.list_prod_isStarProjection_of_commute,
+        TNLean.PEPS.list_prod_mulVec_eq_self_iff_of_commute}
     \leanok
-    \uses{def:peps_ambient_regional_constraints}
-    Any submonoid of a finite product $\prod_{i\in I}M_i$ containing all
-    single-coordinate elements equals $\prod_{i\in I}M_i$.
-    For the half-edge actions of Definition~\ref{def:peps_ambient_regional_constraints},
-    $g\mapsto T_{r^{e,g^{-1}}}$ is a permutation representation, and
-    \begin{align}
-        A_vx=x     & \iff \forall g\in G,\ L_{k^{v,g}}x=x,                   &
-        B_{R,e}x=x & \iff \forall g\in G,\ T_{r^{e,g}}x=x, \notag                         \\
-        D_Rx=x     & \iff \supp(x)\subseteq\{\alpha:\alpha|_R\text{ flat}\}. &   & \notag
-    \end{align}
-    Consequently, $(\forall v\in R,\ A_vx=x)\iff(\forall k\text{ supported on }R,\ L_kx=x)$,
-    and $(\forall e\in E(R),\ B_{R,e}x=x)\iff(\forall r\text{ supported on }E(R),\ T_rx=x)$.
+    For any commuting idempotents $P,Q$, $(PQ)x=x$ holds if and only if
+    $Px=x$ and $Qx=x$, and any finite product of pairwise-commuting orthogonal
+    projectors $C_1,\dots,C_n$ is an orthogonal projector fixing precisely
+    $\bigcap_{j=1}^n\ker(C_j-I)$.
 \end{lemma}
 \begin{proof}\leanok
-    Induction on $|I|$ proves single-coordinate generation.
-    For any finite-group representation $\rho$, $|G|^{-1}\sum_{g\in G}\rho(g)x=x
-        \iff\forall g,\ \rho(g)x=x$; applying this to $g\mapsto L_{k^{v,g}}$ and
-    $g\mapsto T_{r^{e,g^{-1}}}$ (with $(gh)^{-1}=h^{-1}g^{-1}$) and invoking
-    single-coordinate generation gives the $A_v$ and $B_{R,e}$ characterizations,
-    while $D_Rx=x\iff\mathbf1_{\mathrm{flat}}(\alpha|_R)x(\alpha)=x(\alpha)$.
-\end{proof}
-
-\begin{definition}[Ambient regional range]%
-    \label{def:peps_ambient_regular_range}
-    \lean{TNLean.PEPS.regularRegionExtendVertexGauge,
-        TNLean.PEPS.regularRegionInternalMultiplier,
-        TNLean.PEPS.regularGlobalRegionRange,
-        TNLean.PEPS.mem_regularGlobalRegionRange_iff,
-        TNLean.PEPS.regularRegionGauge_assemble,
-        TNLean.PEPS.regularRegionRight_assemble,
-        TNLean.PEPS.regularRegionRight_eq_internalMultiplier,
-        TNLean.PEPS.restrictRegularRegionHalfEdges_assemble}
-    \leanok
-    Let $\mathcal S_R^0$ be the range of the canonical regular open-region
-    matrix, and set
-    $\widehat{\mathcal S}_R^0=\{x:\forall\tau,\ x_\tau\in\mathcal S_R^0\}$.
-    Extending a regional gauge $k$ by $1$ outside $R$ and restricting an edge
-    multiplier $r$ to $E(R)$ gives $L_k(\alpha,\tau)=(L_k\alpha,\tau)$ and
-    $T_r(\alpha,\tau)=(T_r\alpha,\tau)$, with $(\alpha,\tau)|_R=\alpha$.
-\end{definition}
-
-\begin{lemma}[The commuting product is the regional range projector]%
-    \label{thm:peps_regular_actual_projector}
-    \lean{TNLean.PEPS.mem_regularGlobalRegionRange_iff_invariant_flat,
-        TNLean.PEPS.regularGlobalRegionConstraint_mulVec_eq_self_iff_mem_range,
-        TNLean.PEPS.range_regularGlobalRegionConstraint,
-        TNLean.PEPS.regularCanonicalRegionRangeProjector,
-        TNLean.PEPS.place_regularCanonicalRegionRangeProjector,
-        TNLean.PEPS.regularCanonicalRegionRangeProjector_lifts_commute}
-    \leanok
-    \uses{def:peps_ambient_regular_range,def:peps_coordinate_projector,def:peps_ambient_regional_constraints}
-    A vector $x$ lies in $\widehat{\mathcal S}_R^0$ if and only if it is fixed by
-    all regional vertex gauges $L_k$, all internal right translations $T_r$, and
-    $D_R$. Writing $P_R^0=\Pi_{\mathcal S_R^0}$, one has
-    \begin{align}
-        Q_Rx=x          & \ \Longleftrightarrow\ x\in\widehat{\mathcal S}_R^0,
-                        & \operatorname{ran}Q_R                                & =\widehat{\mathcal S}_R^0,\notag \\
-        \widehat{P_R^0} & =Q_R,
-                        & [\widehat{P_R^0},\widehat{P_S^0}]                    & =0.
-        \label{eq:peps_actual_virtual_projection}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_regional_range_invariant_flat,thm:peps_regular_constraint_fixed_spaces,thm:peps_ambient_regional_constraint_projection,thm:peps_regional_extension_algebra,thm:peps_projection_range_unique,thm:peps_ambient_regional_constraint_commute}
-    Applying Lemma~\ref{thm:peps_regional_range_invariant_flat} to each slice
-    $x_\tau$ and combining with Lemma~\ref{thm:peps_regular_constraint_fixed_spaces}
-    and Lemma~\ref{thm:peps_ambient_regional_constraint_projection} gives
-    $\operatorname{ran}Q_R=\widehat{\mathcal S}_R^0=\operatorname{ran}\widehat{P_R^0}$.
-    Lemma~\ref{thm:peps_projection_range_unique} then yields $\widehat{P_R^0}=Q_R$,
-    and Lemma~\ref{thm:peps_ambient_regional_constraint_commute} gives
-    $[\widehat{P_R^0},\widehat{P_S^0}]=[Q_R,Q_S]=0$.
+    For commuting idempotents $P,Q$, if $(PQ)x=x$ then
+    $Px=P(PQ)x=P^2Qx=PQx=x$ and $Qx=Q(PQ)x=PQ^2x=PQx=x$; induction on the list
+    length yields both self-adjoint idempotence of $C_1\cdots C_n$ and the
+    fixed-space characterization.
 \end{proof}
 
 \begin{lemma}[Projectors conjugated by scaled partial isometries]%
@@ -403,52 +333,17 @@ notation below.
     and $(c^{-1}B)AQx=AQ^2x=AQx$ gives the reverse inclusion.
 \end{proof}
 
-\begin{lemma}[Physical regional range and its projector]%
-    \label{thm:peps_physical_regional_projector}
-    \lean{TNLean.PEPS.regularProjectorOpenRegionRange_map_physical,
-        TNLean.PEPS.regularLocalProjector_mul_regularCanonicalRegionRangeProjector,
-        TNLean.PEPS.regularIsometric_regionRangeProjector_intertwine}
-    \leanok
-    \uses{thm:peps_regular_actual_projector}
-    For regular $G$-injective site maps, $\mathcal S_R=T_R(\mathcal S_R^0)$ and
-    $E_RP_R^0=P_R^0$, where $E_R=\bigotimes_{v\in R}E_v$.
-    For regular $G$-isometric site maps with $c_R=\prod_{v\in R}c_v>0$, the
-    orthogonal projector $P_R=\Pi_{\mathcal S_R}$ satisfies
-    \begin{align}
-        T_R^*T_R & =c_RE_R,                &
-        P_R      & =c_R^{-1}T_RP_R^0T_R^*, &
-        P_RT_R   & =T_RP_R^0.
-        \label{eq:peps_physical_projector_transport}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_scaled_partial_isometry_projector_transport,thm:peps_projection_range_unique,thm:peps_regional_range_invariant_flat}
-    Factoring the open-region map through $T_R$ gives $\mathcal S_R=T_R(\mathcal S_R^0)$,
-    and local gauge invariance (Lemma~\ref{thm:peps_regional_range_invariant_flat})
-    gives $E_RP_R^0=P_R^0=(P_R^0E_R)^*$. Tensoring $T_v^*T_v=c_vE_v$ gives
-    $T_R^*T_R=c_RE_R$, and Lemmas~\ref{thm:peps_scaled_partial_isometry_projector_transport}
-    and~\ref{thm:peps_projection_range_unique} yield (\ref{eq:peps_physical_projector_transport}).
-\end{proof}
-
-\begin{lemma}[Nonzero physical site images]%
+\begin{lemma}[Nonzero regular invariant projector]%
     \label{thm:peps_nonzero_site_images}
-    \lean{TNLean.PEPS.regularLegProjector_ne_zero,
-        TNLean.PEPS.exists_regularIsometric_siteImageProjectors,
-        TNLean.PEPS.product_siteImages_mul_regionRangeProjector}
+    \lean{TNLean.PEPS.regularLegProjector_ne_zero}
     \leanok
-    For regular $G$-isometric site maps, $L_v=c_v^{-1}T_v^*$ and $J_v=T_vL_v$
-    satisfy $J_v^2=J_v=J_v^*\ne0$, $L_vT_v=E_v$, and $J_vT_v=T_v$.
-    More generally, for regular $G$-injective site maps and any matrices $J_v$
-    with $J_vT_v=T_v$, the product $J_R=\bigotimes_{v\in R}J_v$ satisfies
-    $J_RP_R=P_R$.
+    For any finite group $G$ and finite incidence index set $\operatorname{Inc}(v)$,
+    the regular invariant projector $E_v$ on $\C^{G^{\operatorname{Inc}(v)}}$ is
+    nonzero.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_physical_regional_projector,thm:peps_projection_range_unique}
-    Since $E_v1=1\ne0$, we have $E_v\ne0$. From $T_v^*T_v=c_vE_v$ and
-    $T_vE_v=T_v$ we get $L_vT_v=E_v$, $J_vT_v=T_v$, $J_v^2=J_v=J_v^*$, and
-    $J_v\ne0$ (else $E_v=L_vJ_vT_v=0$). Finally, $J_RT_R=T_R$ fixes
-    $\mathcal S_R=T_R(\mathcal S_R^0)$, so Lemma~\ref{thm:peps_projection_range_unique}
-    gives $J_RP_R=P_R$.
+    The constant vector $1\in\C^{G^{\operatorname{Inc}(v)}}$ is invariant under
+    the left regular action, so $E_v1=1\ne0$ and therefore $E_v\ne0$.
 \end{proof}
 
 \begin{definition}[Products of site-image projections]%
@@ -513,53 +408,4 @@ notation below.
     \end{align}
     Since $J_{V\setminus U}\ne0$, Lemma~\ref{thm:peps_regional_product_cancellation}
     gives $FJ_U=0$, hence $D=0$ by (\ref{eq:peps_spectator_cancellation}).
-\end{proof}
-
-\begin{lemma}[Canonical interactions are complementary projections]%
-    \label{thm:peps_canonical_complement_projection}
-    \lean{TNLean.PEPS.canonicalRegionParentInteraction_isStarProjection,
-        TNLean.PEPS.canonicalRegionParentInteraction_eq_one_sub_rangeProjector}
-    \leanok
-    \uses{def:peps_coordinate_projector,def:peps_regional_operator_extension}
-    For any graph PEPS tensor, the canonical regional interaction
-    $h_R=\Pi_{\mathcal S_R^\perp}$ is an orthogonal projector satisfying
-    $h_R=I-\Pi_{\mathcal S_R}$ and $\widehat h_R=I-\widehat{\Pi_{\mathcal S_R}}$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_projection_range_unique,thm:peps_regional_extension_algebra}
-    Since $h_R=\Pi_{\mathcal S_R^\perp}$, $I-h_R$ is an orthogonal projector
-    with range $\ker h_R=\mathcal S_R$, so
-    Lemma~\ref{thm:peps_projection_range_unique} gives $I-h_R=\Pi_{\mathcal S_R}$,
-    and Lemma~\ref{thm:peps_regional_extension_algebra} gives
-    $\widehat h_R=I-\widehat{\Pi_{\mathcal S_R}}$.
-\end{proof}
-
-\begin{lemma}[Commuting physical parent interactions]%
-    \label{thm:peps_isometric_regional_parents_commute}
-    \lean{TNLean.PEPS.regularIsometric_regionRangeProjector_lifts_commute,
-        TNLean.PEPS.regularIsometric_canonicalRegionParentInteractions_commute}
-    \leanok
-    \uses{thm:peps_canonical_complement_projection}
-    In the finite-simple-graph form of the commuting-parent conclusion
-    of \cite[Theorem~6.12]{Schuch2010PEPS}, locally regular $G$-isometric tensors have
-    commuting canonical regional range projectors and parent interactions
-    for arbitrary (possibly overlapping) regions $R,S\subseteq V$:
-    \begin{align}
-        [\widehat P_R,\widehat P_S] & =0, &
-        [\widehat h_R,\widehat h_S] & =0.
-        \label{eq:peps_physical_parent_commutation}
-    \end{align}
-    Periodic presentations with self-loops or parallel bonds require their
-    own contraction conventions.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_nonzero_site_images,thm:peps_physical_regional_projector,thm:peps_regular_actual_projector,thm:peps_product_transport_commutation,thm:peps_canonical_complement_projection}
-    Combining $T_vL_v=J_v\ne0$ and $J_RP_R=P_R$
-    (Lemma~\ref{thm:peps_nonzero_site_images}), $P_RT_R=T_RP_R^0$ from
-    (\ref{eq:peps_physical_projector_transport}), and
-    $[\widehat{P_R^0},\widehat{P_S^0}]=0$ from
-    (\ref{eq:peps_actual_virtual_projection}),
-    Lemma~\ref{thm:peps_product_transport_commutation} gives
-    $[\widehat P_R,\widehat P_S]=0$, and Lemma~\ref{thm:peps_canonical_complement_projection}
-    yields $[\widehat h_R,\widehat h_S]=[I-\widehat P_R,I-\widehat P_S]=0$.
 \end{proof}

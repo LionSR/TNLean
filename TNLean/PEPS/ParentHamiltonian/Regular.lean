@@ -9,26 +9,12 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.PEPS.ParentHamiltonian.Regular
 
 import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularCanonicalRegionProjector
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularConstraintFixedSpaces
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularConstraintProjectors
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularGlobalParentCoordinates
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularInvariantStateSpan
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularIsometricParentCommutation
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularIsometricRegionProjector
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularIsometricSiteImages
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularLiftedRegionRange
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularLocalRegionIntersection
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularMultigraphParentCommutation
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularOverlappingConstraints
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionBondRightInvariance
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionCommutingConstraints
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionEntropyBound
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionFlatness
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionIntersection
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionInvariantSpan
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionOrbitCoordinates
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
-import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionalProjectorRange
 import TNLean.PEPS.ParentHamiltonian.Regular.RegularStateParentRigidity
-import TNLean.PEPS.ParentHamiltonian.Regular.ThreeBlockRegularIntersection
