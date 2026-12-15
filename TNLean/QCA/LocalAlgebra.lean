@@ -14,4 +14,5 @@ import TNLean.QCA.LocalAlgebra.IntervalCoordinates
 import TNLean.QCA.LocalAlgebra.IntervalSupport
 import TNLean.QCA.LocalAlgebra.LocalAlgebra
 import TNLean.QCA.LocalAlgebra.RegionSumset
+import TNLean.QCA.LocalAlgebra.SiteLocalAlgebra
 import TNLean.QCA.LocalAlgebra.Translation

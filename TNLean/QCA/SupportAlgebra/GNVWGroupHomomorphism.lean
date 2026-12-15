@@ -26,14 +26,12 @@ open CStarMatrix (ofMatrixStarAlgEquiv)
 
 namespace SiteDependentChain
 
+open SpinSystem hiding LocalAlgebra AlgebraicLocalAlgebra QuasiLocalAlgebra
+  localObservable quasiLocalObservable matrixToQuasiLocalObservable
+
 section RangeAux
 variable {R S T : Type*} [Semiring R] [Semiring S] [Semiring T] [Algebra ℂ R] [Algebra ℂ S]
   [Algebra ℂ T] [StarRing R] [StarRing S] [StarRing T]
-private lemma mem_starRange_iff [StarModule ℂ S] {f : R →⋆ₐ[ℂ] S} {x : S} :
-    x ∈ f.range ↔ ∃ a, f a = x := Iff.rfl
-private lemma starRange_comp [StarModule ℂ R] [StarModule ℂ S] [StarModule ℂ T]
-    (g : S →⋆ₐ[ℂ] T) (f : R →⋆ₐ[ℂ] S) : (g.comp f).range = f.range.map g := by
-  rw [range_eq_map_top, ← map_map, ← range_eq_map_top]
 private lemma range_comp_equiv [StarModule ℂ T] (f : S →⋆ₐ[ℂ] T) (e : R ≃⋆ₐ[ℂ] S) :
     (f.comp e.toStarAlgHom).range = f.range :=
   le_antisymm (fun _ ⟨a, h⟩ ↦ ⟨e a, h⟩) fun _ ⟨b, h⟩ ↦
@@ -41,137 +39,12 @@ private lemma range_comp_equiv [StarModule ℂ T] (f : S →⋆ₐ[ℂ] T) (e : 
 private lemma starAlgEquiv_continuous {A B : Type*} [CStarAlgebra A] [CStarAlgebra B]
     (e : A ≃⋆ₐ[ℂ] B) : Continuous e :=
   (NonUnitalStarAlgHom.isometry e.toStarAlgHom e.injective).continuous
-variable {A B C : Type*} [NormedRing A] [NormedRing B] [NormedRing C] [NormedAlgebra ℂ A]
-  [NormedAlgebra ℂ B] [NormedAlgebra ℂ C] [StarRing A] [StarRing B] [StarRing C]
-  [NormedStarGroup A] [NormedStarGroup B] [NormedStarGroup C]
-private noncomputable def complHom (e : Completion A ≃⋆ₐ[ℂ] Completion B) :
-    Completion A →⋆ₐ[ℂ] Completion B := e.toStarAlgHom
-private lemma map_complHom_symm_map [StarModule ℂ A] [StarModule ℂ B]
-    (e : Completion A ≃⋆ₐ[ℂ] Completion B) (U : StarSubalgebra ℂ (Completion A)) :
-    (U.map (complHom e)).map (complHom e.symm) = U := by
-  rw [map_map, show (complHom e.symm).comp (complHom e) = StarAlgHom.id ℂ _ from
-    StarAlgHom.ext e.symm_apply_apply, map_id]
-private noncomputable def complEquivMap [StarModule ℂ A] [StarModule ℂ B]
-    (e : Completion A ≃⋆ₐ[ℂ] Completion B) (U : StarSubalgebra ℂ (Completion A)) :
-    ↥U ≃⋆ₐ[ℂ] ↥(U.map (complHom e)) := U.equivMapOfInjective (complHom e) (EquivLike.injective e)
-private lemma starRange_trans [StarModule ℂ A] [StarModule ℂ B] [StarModule ℂ C] [StarModule ℂ R]
-    (e₁ : Completion A ≃⋆ₐ[ℂ] Completion B) (e₂ : Completion B ≃⋆ₐ[ℂ] Completion C)
-    (f : R →⋆ₐ[ℂ] Completion A) : ((complHom (e₁.trans e₂)).comp f).range =
-      (((complHom e₁).comp f).range).map (complHom e₂) := by
-  rw [show complHom (e₁.trans e₂) = (complHom e₂).comp (complHom e₁) from rfl,
-    starRange_comp, ← map_map, ← starRange_comp]
 end RangeAux
 
 section SiteDependentLaws
 open PropagatesWithin
 variable {d : ℤ → ℕ} [∀ y, NeZero (d y)]
   {ω ω₁ ω₂ : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
-private lemma range_mono {Λ Γ : Finset ℤ} (hΛΓ : Λ ⊆ Γ) :
-    (quasiLocalObservable d Λ).range ≤ (quasiLocalObservable d Γ).range := fun _ ⟨A, h⟩ ↦
-  ⟨localInclusion hΛΓ A, (quasiLocalObservable_localInclusion d hΛΓ A).trans h⟩
-private lemma range_union {Λ Γ : Finset ℤ} (hdisj : Disjoint Λ Γ) :
-    (quasiLocalObservable d (Λ ∪ Γ)).range =
-      (quasiLocalObservable d Λ).range ⊔ (quasiLocalObservable d Γ).range := by
-  simp only [quasiLocalObservable, starRange_comp, ← StarSubalgebra.map_sup,
-    ← range_localObservable_union d hdisj]
-private lemma regroupQuasiLocalEquiv_map {f : ℤ → ℤ} (hf : StrictMono f) (Λ : Finset ℤ) :
-    (quasiLocalObservable (regroupDim d f) Λ).range.map (complHom (regroupQuasiLocalEquiv d hf)) =
-      (quasiLocalObservable d (regroupExpand f Λ)).range :=
-  (starRange_comp _ _).symm.trans (regroupQuasiLocalEquiv_range d hf Λ)
-private lemma regroup_range_image {f : ℤ → ℤ} (hf : StrictMono f)
-    (ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d) (Λ : Finset ℤ) :
-    (((complHom (regroupAut hf ω)).comp (quasiLocalObservable (regroupDim d f) Λ)).range).map
-        (complHom (regroupQuasiLocalEquiv d hf)) =
-      ((complHom ω).comp (quasiLocalObservable d (regroupExpand f Λ))).range := by
-  rw [← starRange_comp, show (complHom (regroupQuasiLocalEquiv d hf)).comp
-      ((complHom (regroupAut hf ω)).comp (quasiLocalObservable (regroupDim d f) Λ)) =
-      (complHom ω).comp ((complHom (regroupQuasiLocalEquiv d hf)).comp _) from
-        StarAlgHom.ext fun _ ↦ (regroupQuasiLocalEquiv d hf).apply_symm_apply _,
-    starRange_comp, starRange_comp, regroupQuasiLocalEquiv_map hf Λ, ← starRange_comp]
-private lemma evenSupport_le_leftPair (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
-    embeddedEvenSupportAlgebra hω x ≤ (quasiLocalObservable d (SpinChain.leftPair x)).range :=
-  fun _ ⟨M, _, h⟩ ↦ ⟨CStarMatrix.ofMatrix M, h⟩
-private lemma oddSupport_le_rightPair (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
-    embeddedOddSupportAlgebra hω x ≤ (quasiLocalObservable d (SpinChain.rightPair x)).range :=
-  fun _ ⟨M, _, h⟩ ↦ ⟨CStarMatrix.ofMatrix M, h⟩
-private noncomputable def suppEmbEquiv (Λ : Finset ℤ)
-    (S : StarSubalgebra ℂ (Matrix (Config d Λ) (Config d Λ) ℂ)) :
-    ↥S ≃⋆ₐ[ℂ] ↥(S.map (matrixToQuasiLocalObservable d Λ)) := S.equivMapOfInjective _
-  ((quasiLocalObservable_injective d Λ).comp ofMatrixStarAlgEquiv.injective)
-private lemma embeddedEvenSupportAlgebra_eq_of_split
-    (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ)
-    {FL FR : StarSubalgebra ℂ (QuasiLocalAlgebra d)}
-    (hFL : FL ≤ (quasiLocalObservable d (SpinChain.leftPair x)).range)
-    (hFR : FR ≤ (quasiLocalObservable d (SpinChain.rightPair x)).range)
-    (hEq : ((complHom ω).comp (quasiLocalObservable d (SpinChain.evenPair x))).range = FL ⊔ FR) :
-    embeddedEvenSupportAlgebra hω x = FL := by
-  let m := matrixToQuasiLocalObservable d; let hLP := SpinChain.disjoint_leftPair_rightPair x
-  have hcm Λ {F : StarSubalgebra ℂ _} (hF : F ≤ (quasiLocalObservable d Λ).range) :
-      (F.comap (m Λ)).map (m Λ) = F := by
-    ext z; simp only [mem_map, mem_comap]
-    refine ⟨by rintro ⟨_, ha, rfl⟩; exact ha, fun hz ↦ ?_⟩
-    obtain ⟨A, rfl⟩ := mem_starRange_iff.mp (hF hz)
-    have hA : m Λ (ofMatrixStarAlgEquiv.symm A) = _ :=
-      congrArg (quasiLocalObservable d Λ) (ofMatrixStarAlgEquiv.apply_symm_apply A)
-    exact ⟨_, hA.symm ▸ hz, hA⟩
-  let φ := bipartiteMatrixToQuasiLocalObservable (d := d) hLP
-  let fL := m (SpinChain.leftPair x); let fR := m (SpinChain.rightPair x)
-  let rhs := (FL.comap fL).map (Matrix.leftKroneckerEmbed (n := Config d _)) ⊔
-    (FR.comap fR).map (Matrix.rightKroneckerEmbed (m := Config d _))
-  have hMapEq : (evenPairLocalImage hω x).map φ = rhs.map φ := by
-    rw [StarSubalgebra.map_sup, map_map, map_map,
-      show φ.comp (Matrix.leftKroneckerEmbed (n := Config d _)) = fL from
-        StarAlgHom.ext (bipartiteMatrixToQuasiLocalObservable_leftKroneckerEmbed hLP),
-      show φ.comp (Matrix.rightKroneckerEmbed (m := Config d _)) = fR from
-        StarAlgHom.ext (bipartiteMatrixToQuasiLocalObservable_rightKroneckerEmbed hLP),
-      hcm _ hFL, hcm _ hFR, evenPairLocalImage, map_map, ← starRange_comp, ← hEq]
-    congr 1; ext A
-    change quasiLocalObservable d _ ((bipartiteLocalAlgebraEquiv hLP).symm
-      (bipartiteLocalAlgebraEquiv hLP
-        (hω.localRestrictionTo (SpinChain.regionSumset_evenPair x) A))) = _
-    rw [symm_apply_apply]; exact hω.quasiLocalObservable_localRestrictionTo _ A
-  have hmem {U V : StarSubalgebra ℂ _} (h : U.map φ = V.map φ) : U ≤ V := fun X hX ↦ by
-    obtain ⟨Y, hY, hYX⟩ := mem_map.mp (show φ X ∈ V.map φ by rw [← h]; exact ⟨X, hX, rfl⟩)
-    exact ((quasiLocalObservable_injective d _).comp
-      (bipartiteLocalAlgebraEquiv hLP).symm.injective) hYX ▸ hY
-  have hL : evenSupportAlgebra hω x = FL.comap fL := by
-    rw [evenSupportAlgebra, le_antisymm (hmem hMapEq) (hmem hMapEq.symm)]
-    refine le_antisymm ?_ fun a ha ↦ ?_
-    · rw [Matrix.left_support_algebra_le_iff_le_kronecker_submodule,
-        Matrix.leftKroneckerEmbed_sup_rightKroneckerEmbed_toSubmodule]
-      exact Submodule.map₂_le_map₂ le_rfl le_top
-    · let j0 : Config d (SpinChain.rightPair x) := Classical.choice inferInstance
-      exact (show Matrix.bipartiteSlice (Matrix.leftKroneckerEmbed a) j0 j0 = a by
-        ext i k; simp [Matrix.bipartiteSlice_apply, Matrix.leftKroneckerEmbed_apply,
-          Matrix.kroneckerMap_apply]) ▸ Matrix.bipartite_slice_mem_left_support_algebra _
-        ((le_sup_left : StarSubalgebra.map _ _ ≤ _) ⟨a, ha, rfl⟩) j0 j0
-  rw [embeddedEvenSupportAlgebra, hL, hcm _ hFL]
-private lemma gnvwIndex_eq_of_regionPreservingEquiv {d₁ d₂ : ℤ → ℕ}
-    [∀ y, NeZero (d₁ y)] [∀ y, NeZero (d₂ y)]
-    {ω₁ : QuasiLocalAlgebra d₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra d₁}
-    {ω₂ : QuasiLocalAlgebra d₂ ≃⋆ₐ[ℂ] QuasiLocalAlgebra d₂}
-    (hω₁ : PropagatesWithin ω₁ (Finset.Icc (-1) 1)) (hω₂ : PropagatesWithin ω₂ (Finset.Icc (-1) 1))
-    (Ψ : QuasiLocalAlgebra d₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra d₂) (hd0 : d₁ 0 = d₂ 0)
-    (hΨ : ∀ Λ, ((complHom Ψ).comp (quasiLocalObservable d₁ Λ)).range =
-      (quasiLocalObservable d₂ Λ).range) (hconj : ∀ x, Ψ (ω₁ x) = ω₂ (Ψ x)) :
-    gnvwIndex hω₁ = gnvwIndex hω₂ := by
-  have hmap Λ : ((quasiLocalObservable d₁ Λ).range).map (complHom Ψ) = _ :=
-    (starRange_comp _ _).symm.trans (hΨ Λ)
-  have hEvenEq := embeddedEvenSupportAlgebra_eq_of_split hω₂ 0
-    ((map_mono (evenSupport_le_leftPair hω₁ 0)).trans_eq (hmap _))
-    ((map_mono (oddSupport_le_rightPair hω₁ 0)).trans_eq (hmap _)) (by
-      rw [← StarSubalgebra.map_sup, ← hω₁.range_image_evenPair_eq_adjacentSupportJoin 0,
-        show ω₁.toStarAlgHom = complHom ω₁ from rfl, ← starRange_comp,
-        show (complHom Ψ).comp ((complHom ω₁).comp (quasiLocalObservable d₁ _)) =
-          (complHom ω₂).comp ((complHom Ψ).comp (quasiLocalObservable d₁ _)) from
-          StarAlgHom.ext fun _ ↦ hconj _, starRange_comp, starRange_comp, hΨ _])
-  obtain ⟨e1⟩ := (supportAlgebraMatrixSize_spec hω₁).2.1 0
-  let eS : ↥(embeddedEvenSupportAlgebra hω₂ 0) ≃⋆ₐ[ℂ]
-      ↥(embeddedEvenSupportAlgebra hω₁ 0) := by rw [hEvenEq]; exact (complEquivMap Ψ _).symm
-  apply Subtype.ext; change (gnvwIndex hω₁ : ℚ) = _
-  rw [coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv hω₂ 0
-      ((suppEmbEquiv _ _).trans (eS.trans ((suppEmbEquiv _ _).symm.trans e1))),
-    coe_gnvwIndex_eq_even hω₁ 0, mul_zero, hd0]
 private lemma gnvwIndex_tensor_of_intertwined {d₁ d₂ d₁₂ : ℤ → ℕ}
     [∀ y, NeZero (d₁ y)] [∀ y, NeZero (d₂ y)] [∀ y, NeZero (d₁₂ y)]
     {η₁ : QuasiLocalAlgebra d₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra d₁}
@@ -187,7 +60,8 @@ private lemma gnvwIndex_tensor_of_intertwined {d₁ d₂ d₁₂ : ℤ → ℕ}
     (hJL : (complHom η₁₂).comp jL = jL.comp (complHom η₁))
     (hJR : (complHom η₁₂).comp jR = jR.comp (complHom η₂)) (hd0 : d₁₂ 0 = d₁ 0 * d₂ 0) :
     gnvwIndex h₁₂ = gnvwIndex h₁ * gnvwIndex h₂ := by
-  let _ : Nontrivial (QuasiLocalAlgebra d₁₂) := (quasiLocalObservable_injective d₁₂ ∅).nontrivial
+  let _ : Nontrivial (QuasiLocalAlgebra d₁₂) :=
+    (quasiLocalObservable_injective (fun y : ℤ ↦ Fin (d₁₂ y)) ∅).nontrivial
   have hL' {U Λ} (h : U ≤ (quasiLocalObservable d₁ Λ).range) :=
     (map_mono h).trans (le_sup_left.trans_eq (hjRng Λ).symm)
   have hR' {U Λ} (h : U ≤ (quasiLocalObservable d₂ Λ).range) :=
@@ -211,11 +85,12 @@ private lemma gnvwIndex_tensor_of_intertwined {d₁ d₂ d₁₂ : ℤ → ℕ}
     rw [hEven]; exact StarSubalgebra.commutingSupEquivMatrix _ _
       (fun ⟨_, ⟨x, _, rfl⟩⟩ ⟨_, ⟨y, _, rfl⟩⟩ ↦ hjC x y)
       (((embeddedEvenSupportAlgebra h₁ 0).equivMapOfInjective jL hjL).symm.trans
-        ((suppEmbEquiv _ _).symm.trans e₁))
+        ((supportEmbeddingEquiv (d := d₁) _ _).symm.trans e₁))
       (((embeddedEvenSupportAlgebra h₂ 0).equivMapOfInjective jR hjR).symm.trans
-        ((suppEmbEquiv _ _).symm.trans e₂))
+        ((supportEmbeddingEquiv (d := d₂) _ _).symm.trans e₂))
   apply Subtype.ext; change (gnvwIndex h₁₂ : ℚ) = (gnvwIndex h₁ : ℚ) * (gnvwIndex h₂ : ℚ)
-  rw [coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv h₁₂ 0 ((suppEmbEquiv _ _).trans eF),
+  rw [coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv h₁₂ 0
+      ((supportEmbeddingEquiv (d := d₁₂) _ _).trans eF),
     coe_gnvwIndex_eq_even h₁ 0, coe_gnvwIndex_eq_even h₂ 0, mul_zero, hd0]
   simp only [s, mul_zero]; push_cast; rw [mul_div_mul_comm]
 /-- Two-site pairing map \(n \mapsto 2n\) (GNVW, arXiv:0910.3675v2, Section 7.2). -/
@@ -244,10 +119,10 @@ theorem PropagatesWithin.trans_regroupDouble (hω₁ : PropagatesWithin ω₁ (F
     rw [← map_complHom_symm_map Φ ((complHom _).comp _).range,
       regroup_range_image strictMono_doubleSite (ω₁.trans ω₂) Λ,
       ← map_complHom_symm_map Φ (quasiLocalObservable _ _).range,
-      regroupQuasiLocalEquiv_map strictMono_doubleSite _]
+      regroupQuasiLocalEquiv_map d strictMono_doubleSite _]
     exact map_mono fun _ hz ↦ by
       obtain ⟨B, rfl⟩ := mem_starRange_iff.mp hz
-      exact range_mono (hsub Λ) (hω₂ _ _ (hω₁ _ _ ⟨B, rfl⟩))) ⟨A, rfl⟩
+      exact range_quasiLocalObservable_mono _ (hsub Λ) (hω₂ _ _ (hω₁ _ _ ⟨B, rfl⟩))) ⟨A, rfl⟩
 
 /-- Multiplicativity of the site-dependent GNVW index under composition of two nearest-neighbour
 automorphisms after two-site pairing (GNVW, arXiv:0910.3675v2, Theorem 6 and Section 7.2). -/
@@ -255,7 +130,8 @@ theorem PropagatesWithin.gnvwIndex_trans_regroupDouble
     (hω₁ : PropagatesWithin ω₁ (Finset.Icc (-1) 1))
     (hω₂ : PropagatesWithin ω₂ (Finset.Icc (-1) 1)) :
     gnvwIndex (hω₁.trans_regroupDouble hω₂) = gnvwIndex hω₁ * gnvwIndex hω₂ := by
-  let _ : Nontrivial (QuasiLocalAlgebra d) := (quasiLocalObservable_injective d ∅).nontrivial
+  let _ : Nontrivial (QuasiLocalAlgebra d) :=
+    (quasiLocalObservable_injective (fun y : ℤ ↦ Fin (d y)) ∅).nontrivial
   let q := quasiLocalObservable d; let h12 := hω₁.trans_regroupDouble hω₂
   let hω₂' := hω₂.regroup strictMono_shiftOne
   let Φ := regroupQuasiLocalEquiv d strictMono_doubleSite
@@ -279,7 +155,8 @@ theorem PropagatesWithin.gnvwIndex_trans_regroupDouble
       rw [show regroupExpand doubleSite (SpinChain.evenPair 0) =
             SpinChain.evenPair 0 ∪ SpinChain.evenPair 1 by
               ext y; simp [SpinChain.evenPair, regroupExpand, regroupCell, doubleSite]; omega,
-        starRange_comp, range_union (Finset.disjoint_left.mpr fun y h1 h2 ↦ by
+        starRange_comp,
+        range_quasiLocalObservable_union _ (Finset.disjoint_left.mpr fun y h1 h2 ↦ by
           simp [SpinChain.evenPair] at h1 h2; omega), StarSubalgebra.map_sup, ← starRange_comp,
         ← starRange_comp, show complHom ω₁ = ω₁.toStarAlgHom from rfl,
         hω₁.range_image_evenPair_eq_adjacentSupportJoin 0,
@@ -289,13 +166,15 @@ theorem PropagatesWithin.gnvwIndex_trans_regroupDouble
     simp only [FL, FR, sup_assoc]
   have hmapSymm Λ : ((q (regroupExpand doubleSite Λ)).range).map (complHom Φ.symm) =
       (quasiLocalObservable (regroupDim d doubleSite) Λ).range := by
-    rw [← regroupQuasiLocalEquiv_map strictMono_doubleSite Λ, map_complHom_symm_map Φ]
+    rw [← regroupQuasiLocalEquiv_map d strictMono_doubleSite Λ, map_complHom_symm_map Φ]
   have hω₂B {U Λ Γ} (hU : U ≤ (q Λ).range) (h : SpinChain.regionSumset Λ (Finset.Icc (-1) 1) ⊆ Γ) :
       U.map (complHom ω₂) ≤ (q Γ).range := fun _ hz ↦ by
-    obtain ⟨_, hx, rfl⟩ := (mem_map (f := complHom ω₂)).mp hz; exact range_mono h (hω₂ _ _ (hU hx))
+    obtain ⟨_, hx, rfl⟩ := (mem_map (f := complHom ω₂)).mp hz
+    exact range_quasiLocalObservable_mono _ h (hω₂ _ _ (hU hx))
   have hSh {U Λ Γ} (hU : U ≤ (quasiLocalObservable (regroupDim d shiftOne) Λ).range)
       (h : regroupExpand shiftOne Λ ⊆ Γ) : U.map (complHom Φ₁) ≤ (q Γ).range :=
-    ((map_mono hU).trans_eq (regroupQuasiLocalEquiv_map strictMono_shiftOne _)).trans (range_mono h)
+    ((map_mono hU).trans_eq (regroupQuasiLocalEquiv_map d strictMono_shiftOne _)).trans
+      (range_quasiLocalObservable_mono _ h)
   have hEven12 : embeddedEvenSupportAlgebra h12 0 = FL.map (complHom Φ.symm) :=
     embeddedEvenSupportAlgebra_eq_of_split h12 0
       ((map_mono (sup_le (hω₂B (evenSupport_le_leftPair hω₁ 0) fun z hz ↦ by
@@ -328,11 +207,11 @@ theorem PropagatesWithin.gnvwIndex_trans_regroupDouble
   let e12 : ↥(embeddedEvenSupportAlgebra h12 0) ≃⋆ₐ[ℂ] Matrix (Fin s) (Fin s) ℂ := by
     rw [hEven12]; exact (complEquivMap Φ.symm FL).symm.trans
       (StarSubalgebra.commutingSupEquivMatrix _ _ hComm
-        ((complEquivMap ω₂ R0).symm.trans ((suppEmbEquiv _ _).symm.trans eR0))
-        ((complEquivMap Φ₁ _).symm.trans ((suppEmbEquiv _ _).symm.trans eS0)))
+        ((complEquivMap ω₂ R0).symm.trans ((supportEmbeddingEquiv _ _).symm.trans eR0))
+        ((complEquivMap Φ₁ _).symm.trans ((supportEmbeddingEquiv _ _).symm.trans eS0)))
   apply Subtype.ext; change (gnvwIndex h12 : ℚ) = (gnvwIndex hω₁ : ℚ) * (gnvwIndex hω₂ : ℚ)
   rw [← hω₂.gnvwIndex_shiftOne,
-    coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv h12 0 ((suppEmbEquiv _ _).trans e12),
+    coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv h12 0 ((supportEmbeddingEquiv _ _).trans e12),
     coe_gnvwIndex_eq_even hω₁ 0, coe_gnvwIndex_eq_even hω₂' 0, mul_zero,
     show regroupDim d doubleSite 0 = d 0 * d 1 by rw [regroupDim, show regroupCell doubleSite 0 =
       {0, 1} by ext y; simp [regroupCell, doubleSite]; omega, Finset.prod_pair (by omega)],
@@ -340,55 +219,24 @@ theorem PropagatesWithin.gnvwIndex_trans_regroupDouble
       ext y; simp [regroupCell, shiftOne]; omega, Finset.prod_singleton]]
   simp only [s, mul_zero]; push_cast; rw [mul_div_mul_comm]
 end SiteDependentLaws
-
-private lemma homogQuasiLocalEquiv_range (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
-    (Λ : Finset ℤ) :
-    ((complHom (homogQuasiLocalEquiv α)).comp (SpinChain.quasiLocalObservable α Λ)).range =
-      (quasiLocalObservable (fun _ ↦ Fintype.card α) Λ).range := by
-  let d0 : ℤ → ℕ := fun _ ↦ Fintype.card α
-  let g := (complHom (homogQuasiLocalEquiv α)).comp (SpinChain.quasiLocalObservable α Λ)
-  have hle : g.range ≤ (quasiLocalObservable d0 Λ).range := fun _ ⟨A, h⟩ ↦
-    ⟨_, (homogQuasiLocalEquiv_quasiLocalObservable α Λ A).symm.trans h⟩
-  let eOut := StarAlgEquiv.ofInjective _ (quasiLocalObservable_injective d0 Λ)
-  let e1 : Matrix _ _ ℂ ≃⋆ₐ[ℂ] SpinChain.LocalAlgebra α Λ := ofMatrixStarAlgEquiv
-  let e2 : Matrix _ _ ℂ ≃⋆ₐ[ℂ] LocalAlgebra d0 Λ := ofMatrixStarAlgEquiv
-  let f := e2.symm.toStarAlgHom.comp (eOut.symm.toStarAlgHom.comp
-    ((g.codRestrict _ fun A ↦ hle ⟨A, rfl⟩).comp e1.toStarAlgHom))
-  have hsurj := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (f := f.toLinearMap) (by
-    rw [Module.finrank_matrix, Module.finrank_matrix, SpinChain.card_config, card_config,
-      Finset.prod_const])).mp (e2.symm.injective.comp <| eOut.symm.injective.comp fun _ _ h ↦
-        e1.injective <| SpinChain.quasiLocalObservable_injective α Λ <|
-          EquivLike.injective (homogQuasiLocalEquiv α) (congrArg Subtype.val h))
-  refine le_antisymm hle fun _ ⟨B, hB⟩ ↦ ?_; obtain ⟨M, hM⟩ := hsurj (e2.symm B)
-  have h := congrArg (fun x ↦ (eOut x).1)
-    (e2.symm.injective hM : eOut.symm (g.codRestrict _ (fun A ↦ hle ⟨A, rfl⟩) (e1 M)) = B)
-  rw [apply_symm_apply] at h; exact mem_starRange_iff.mpr ⟨e1 M, h.trans hB⟩
 end SiteDependentChain
 
 /-! ### Canonical finite-propagation GNVW index and group homomorphism laws -/
 
 namespace SpinChain
 
-open SiteDependentChain (complHom mem_starRange_iff starRange_comp starRange_trans
+open SiteDependentChain (complHom complHom_eq mem_starRange_iff starRange_comp starRange_trans
   map_complHom_symm_map range_comp_equiv starAlgEquiv_continuous homogQuasiLocalEquiv
   homogQuasiLocalEquiv_range regroupQuasiLocalEquiv regroupQuasiLocalEquiv_map regroupAut
   propagatesWithin_homogConjugate gnvwIndex_homogConjugate_eq gnvwIndex_eq_of_regionPreservingEquiv
   gnvwIndex_tensor_of_intertwined doubleSite strictMono_doubleSite)
 
-private lemma quasiLocalBlocking_range (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
-    (L : ℕ) [NeZero L] (Λ : Finset ℤ) :
-    ((complHom (quasiLocalBlocking α L)).comp (quasiLocalObservable (Fin L → α) Λ)).range =
-      (quasiLocalObservable α (expandedRegion L Λ)).range := by
-  ext x; simp only [mem_starRange_iff, comp_apply, complHom, toStarAlgHom_apply]
-  exact ⟨fun ⟨A, h⟩ ↦ ⟨localBlocking α L Λ A,
-      (quasiLocalBlocking_quasiLocalObservable ..).symm.trans h⟩,
-    fun ⟨B, h⟩ ↦ ⟨(localBlocking α L Λ).symm B, by
-      rw [quasiLocalBlocking_quasiLocalObservable, apply_symm_apply, h]⟩⟩
 private lemma homogQuasiLocalEquiv_symm_map (γ : Type*) [Fintype γ] [DecidableEq γ] [Nonempty γ]
     (Δ : Finset ℤ) :
     ((SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ) Δ).range).map
         (complHom (homogQuasiLocalEquiv γ).symm) = (quasiLocalObservable γ Δ).range := by
-  rw [← homogQuasiLocalEquiv_range γ Δ, starRange_comp, map_complHom_symm_map]
+  rw [← homogQuasiLocalEquiv_range γ Δ, ← complHom_eq (homogQuasiLocalEquiv γ),
+    map_complHom_symm_map]
 
 section GroupHomomorphism
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
@@ -414,10 +262,10 @@ theorem HasFinitePropagation.gnvwIndex_eq_of_propagatesWithin (hω : HasFinitePr
   (hω.gnvwIndex_eq_blocked 1 (hnn.blockedNearestNeighbor 1)).trans (hnn.gnvwIndex_blocked 1)
 /-- Strict positivity of `HasFinitePropagation.gnvwIndex`. -/
 theorem HasFinitePropagation.gnvwIndex_pos (hω : HasFinitePropagation ω) :
-    (0 : ℚ) < hω.gnvwIndex := hω.gnvwIndex.2
+    (0 : ℚ) < hω.gnvwIndex := hω.gnvwIndex.property
 /-- Nonvanishing of `HasFinitePropagation.gnvwIndex`. -/
 theorem HasFinitePropagation.gnvwIndex_ne_zero (hω : HasFinitePropagation ω) :
-    (hω.gnvwIndex : ℚ) ≠ 0 := ne_of_gt hω.gnvwIndex.2
+    (hω.gnvwIndex : ℚ) ≠ 0 := ne_of_gt hω.gnvwIndex.property
 private lemma gnvwIndex_congr {η₁ η₂ : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
     (h : η₁ = η₂) (h₁ : HasFinitePropagation η₁) (h₂ : HasFinitePropagation η₂) :
     h₁.gnvwIndex = h₂.gnvwIndex := by subst h; rfl
@@ -468,10 +316,11 @@ theorem HasFinitePropagation.gnvwIndex_trans (hω₁ : HasFinitePropagation ω�
             ext y; simp [SiteDependentChain.regroupCell, doubleSite]; omega,
           Finset.prod_pair (by omega)]; simp [← pow_add, two_mul])
     (fun Λ ↦ by rw [starRange_trans _ H2B, starRange_trans _ K2B.symm, starRange_trans _ KB,
-      starRange_trans Φ HB.symm, starRange_comp, regroupQuasiLocalEquiv_map strictMono_doubleSite Λ,
-      homogQuasiLocalEquiv_symm_map (Fin B → α) _, ← starRange_comp (complHom KB),
+      starRange_trans Φ HB.symm, starRange_comp (complHom Φ),
+      regroupQuasiLocalEquiv_map _ strictMono_doubleSite Λ,
+      homogQuasiLocalEquiv_symm_map (Fin B → α) _, complHom_eq KB,
       quasiLocalBlocking_range α B _, hexp Λ, ← quasiLocalBlocking_range α (2 * B) Λ,
-      starRange_comp, map_complHom_symm_map K2B, ← starRange_comp,
+      ← complHom_eq K2B, map_complHom_symm_map K2B, complHom_eq H2B,
       homogQuasiLocalEquiv_range (Fin (2 * B) → α) Λ])
     fun x ↦ by simp only [Φ, HB, H2B, KB, K2B, regroupAut, blockedAutomorphism, trans_apply,
       apply_symm_apply, symm_apply_apply]
@@ -509,18 +358,19 @@ def qcaSubgroup (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
 /-- Group homomorphism on finite-propagation automorphisms into \(\mathbb Q_{>0}\) (GNVW, Thm 6). -/
 noncomputable def gnvwIndexHom (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
     finitePropagationSubgroup α →* {q : ℚ // 0 < q} where
-  toFun ω := ω.2.gnvwIndex; map_one' := HasFinitePropagation.gnvwIndex_refl α
-  map_mul' ω₁ ω₂ := (HasFinitePropagation.gnvwIndex_trans ω₂.2 ω₁.2).trans (mul_comm _ _)
+  toFun ω := ω.property.gnvwIndex; map_one' := HasFinitePropagation.gnvwIndex_refl α
+  map_mul' ω₁ ω₂ :=
+    (HasFinitePropagation.gnvwIndex_trans ω₂.property ω₁.property).trans (mul_comm _ _)
 /-- Evaluation of `gnvwIndexHom`. -/
 @[simp] theorem gnvwIndexHom_apply (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
-    (ω : finitePropagationSubgroup α) : gnvwIndexHom α ω = ω.2.gnvwIndex := rfl
+    (ω : finitePropagationSubgroup α) : gnvwIndexHom α ω = ω.property.gnvwIndex := rfl
 /-- Group homomorphism from one-dimensional QCAs into \(\mathbb Q_{>0}\) (GNVW, Thm 6). -/
 noncomputable def qcaGnvwIndexHom (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
     qcaSubgroup α →* {q : ℚ // 0 < q} :=
   (gnvwIndexHom α).comp (Subgroup.inclusion fun _ h ↦ h.hasFinitePropagation)
 /-- Evaluation of `qcaGnvwIndexHom`. -/
 @[simp] theorem qcaGnvwIndexHom_apply (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
-    (ω : qcaSubgroup α) : qcaGnvwIndexHom α ω = ω.2.hasFinitePropagation.gnvwIndex := rfl
+    (ω : qcaSubgroup α) : qcaGnvwIndexHom α ω = ω.property.hasFinitePropagation.gnvwIndex := rfl
 end GroupHomomorphism
 
 /-! ### Stacked chains and tensor-product multiplicativity -/
@@ -581,7 +431,7 @@ variable {γ δ : Type*} [Fintype γ] [DecidableEq γ] [Nonempty γ] [Fintype δ
 private noncomputable def liftLocalAlgHom :
     AlgebraicLocalAlgebra γ →⋆ₐ[ℂ] AlgebraicLocalAlgebra δ :=
   algebraicLocalAlgebraLift (fun Λ ↦ (localObservable δ Λ).comp (f Λ))
-    fun _ _ h A ↦ by simp [hf h A, localObservable_localInclusion]
+    fun _ _ h A ↦ by simp [hf h A]
 private lemma liftLocalAlgHom_isometry : Isometry (liftLocalAlgHom f hf) :=
   AddMonoidHomClass.isometry_of_norm _ fun x ↦ x.induction _ fun Λ A ↦ by
     change ‖localObservable δ Λ (f Λ A)‖ = ‖localObservable γ Λ A‖
@@ -642,8 +492,8 @@ private lemma stackLocalEquiv_localInclusion {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ
       ManyBody.subregionPlace (X := fun _ ↦ β) h (CStarMatrix.ofMatrix.symm B)
         (fun i ↦ (x i).2) (fun i ↦ (y i).2)
   simp only [ManyBody.subregionPlace_apply]
-  by_cases h1 : ∀ w : Γ, w.1 ∉ Λ → (x w).1 = (y w).1
-  · by_cases h2 : ∀ w : Γ, w.1 ∉ Λ → (x w).2 = (y w).2
+  by_cases h1 : ∀ w : Γ, w.val ∉ Λ → (x w).1 = (y w).1
+  · by_cases h2 : ∀ w : Γ, w.val ∉ Λ → (x w).2 = (y w).2
     · rw [ite_eq_left h1, ite_eq_left h2,
         ite_eq_left fun w hw ↦ Prod.ext (h1 w hw) (h2 w hw)]; rfl
     · rw [ite_eq_right h2, mul_zero,
@@ -922,7 +772,7 @@ private lemma gnvwIndex_tensor_of_blocking {γ₁ γ₂ γ₁₂ : Type*}
       rw [← hK₂ Λ, starRange_comp, ← homogQuasiLocalEquiv_symm_map γ₂ Λ, map_map]
     have h12 : (SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₁₂) Λ).range =
         ((quasiLocalObservable (α × β) (exp Λ)).range).map g12 := by
-      rw [← homogQuasiLocalEquiv_range γ₁₂ Λ, starRange_comp,
+      rw [← homogQuasiLocalEquiv_range γ₁₂ Λ, ← complHom_eq H₁₂,
         ← map_complHom_symm_map K₁₂ (quasiLocalObservable γ₁₂ Λ).range,
         ← starRange_comp (complHom K₁₂), hK₁₂ Λ, map_map]
     have hLm : (((quasiLocalObservable α (exp Λ)).range).map (stackLeftHom α β)).map g12 =
@@ -942,10 +792,18 @@ private lemma gnvwIndex_tensor_of_blocking {γ₁ γ₂ γ₁₂ : Type*}
       (K₂.injective.comp H₂.symm.injective))
     (fun x y ↦ ((commute_stackLeftHom_stackRightHom α β (K₁ (H₁.symm x))
       (K₂ (H₂.symm y))).map K₁₂.symm).map H₁₂) hRng
-    (StarAlgHom.ext fun x ↦ by simp only [jL, g12, complHom, H₁, H₁₂, comp_apply,
-      toStarAlgHom_apply, trans_apply, apply_symm_apply, symm_apply_apply, hL])
-    (StarAlgHom.ext fun y ↦ by simp only [jR, g12, complHom, H₂, H₁₂, comp_apply,
-      toStarAlgHom_apply, trans_apply, apply_symm_apply, symm_apply_apply, hR]) hcard
+    (StarAlgHom.ext fun x ↦ by
+      change H₁₂ (K₁₂.symm (Ω (K₁₂ (H₁₂.symm (H₁₂ (K₁₂.symm
+        (stackLeftHom α β (K₁ (H₁.symm x))))))))) =
+        H₁₂ (K₁₂.symm (stackLeftHom α β (K₁ (H₁.symm (H₁ (K₁.symm (ω₁ (K₁ (H₁.symm x)))))))))
+      rw [H₁₂.symm_apply_apply, K₁₂.apply_symm_apply, hL, H₁.symm_apply_apply,
+        K₁.apply_symm_apply])
+    (StarAlgHom.ext fun y ↦ by
+      change H₁₂ (K₁₂.symm (Ω (K₁₂ (H₁₂.symm (H₁₂ (K₁₂.symm
+        (stackRightHom α β (K₂ (H₂.symm y))))))))) =
+        H₁₂ (K₁₂.symm (stackRightHom α β (K₂ (H₂.symm (H₂ (K₂.symm (ω₂ (K₂ (H₂.symm y)))))))))
+      rw [H₁₂.symm_apply_apply, K₁₂.apply_symm_apply, hR, H₂.symm_apply_apply,
+        K₂.apply_symm_apply]) hcard
 /-- Stacked-chain (tensor-product) multiplicativity of the GNVW index:
 \(\operatorname{ind}(\omega_1 \otimes \omega_2) =
 \operatorname{ind}(\omega_1)\operatorname{ind}(\omega_2)\) (GNVW, arXiv:0910.3675v2, Thm 6). -/
@@ -967,8 +825,10 @@ theorem HasFinitePropagation.gnvwIndex_tensor (hω₁ : HasFinitePropagation ω�
   rw [(hω₁.tensor hω₂).gnvwIndex_eq_blocked B hb₁₂, hω₁.gnvwIndex_eq_blocked B hb₁,
     hω₂.gnvwIndex_eq_blocked B hb₂]
   exact gnvwIndex_tensor_of_blocking (quasiLocalBlocking α B) (quasiLocalBlocking β B)
-    (quasiLocalBlocking (α × β) B) (expandedRegion B) (quasiLocalBlocking_range α B)
-    (quasiLocalBlocking_range β B) (quasiLocalBlocking_range (α × β) B)
+    (quasiLocalBlocking (α × β) B) (expandedRegion B)
+    (fun Λ ↦ (starRange_comp _ _).trans (quasiLocalBlocking_range α B Λ))
+    (fun Λ ↦ (starRange_comp _ _).trans (quasiLocalBlocking_range β B Λ))
+    (fun Λ ↦ (starRange_comp _ _).trans (quasiLocalBlocking_range (α × β) B Λ))
     (tensorAutomorphism_stackLeftHom hω₁ hω₂) (tensorAutomorphism_stackRightHom hω₁ hω₂)
     hb₁ hb₂ hb₁₂ (by simp [Fintype.card_prod, mul_pow])
 end StackedAutomorphism

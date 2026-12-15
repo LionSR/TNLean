@@ -36,6 +36,8 @@ without assuming constant cell dimensions or translation covariance:
 -/
 
 open scoped Kronecker
+open SpinSystem hiding LocalAlgebra AlgebraicLocalAlgebra QuasiLocalAlgebra
+  localObservable quasiLocalObservable matrixToQuasiLocalObservable
 
 namespace SiteDependentChain
 
@@ -59,7 +61,7 @@ variable {d : ℤ → ℕ} [∀ y, NeZero (d y)]
 noncomputable def localRestriction (hω : PropagatesWithin ω 𝓝) (Λ : Finset ℤ) :
     LocalAlgebra d Λ →⋆ₐ[ℂ] LocalAlgebra d (SpinChain.regionSumset Λ 𝓝) :=
   (StarAlgEquiv.ofInjective (quasiLocalObservable d (SpinChain.regionSumset Λ 𝓝))
-    (quasiLocalObservable_injective d _)).symm.toStarAlgHom.comp
+    (quasiLocalObservable_injective _ _)).symm.toStarAlgHom.comp
     ((ω.toStarAlgHom.comp (quasiLocalObservable d Λ)).codRestrict
       (quasiLocalObservable d (SpinChain.regionSumset Λ 𝓝)).range
       fun A ↦ hω Λ _ ⟨A, rfl⟩)
@@ -71,14 +73,14 @@ theorem quasiLocalObservable_localRestriction (hω : PropagatesWithin ω 𝓝)
       ω (quasiLocalObservable d Λ A) :=
   congrArg Subtype.val <|
     (StarAlgEquiv.ofInjective (quasiLocalObservable d (SpinChain.regionSumset Λ 𝓝))
-      (quasiLocalObservable_injective d _)).apply_symm_apply
+      (quasiLocalObservable_injective _ _)).apply_symm_apply
       ⟨ω (quasiLocalObservable d Λ A), hω Λ _ ⟨A, rfl⟩⟩
 
 /-- Finite-region restriction into an explicitly rewritten target region. -/
 noncomputable def localRestrictionTo (hω : PropagatesWithin ω 𝓝) {Λ T : Finset ℤ}
     (hT : SpinChain.regionSumset Λ 𝓝 = T) : LocalAlgebra d Λ →⋆ₐ[ℂ] LocalAlgebra d T :=
   (StarAlgEquiv.ofInjective (quasiLocalObservable d T)
-    (quasiLocalObservable_injective d T)).symm.toStarAlgHom.comp
+    (quasiLocalObservable_injective _ T)).symm.toStarAlgHom.comp
     ((ω.toStarAlgHom.comp (quasiLocalObservable d Λ)).codRestrict
       (quasiLocalObservable d T).range fun A ↦ hT ▸ hω Λ _ ⟨A, rfl⟩)
 
@@ -87,7 +89,7 @@ theorem quasiLocalObservable_localRestrictionTo (hω : PropagatesWithin ω 𝓝)
     quasiLocalObservable d T (hω.localRestrictionTo hT A) = ω (quasiLocalObservable d Λ A) :=
   congrArg Subtype.val <|
     (StarAlgEquiv.ofInjective (quasiLocalObservable d T)
-      (quasiLocalObservable_injective d T)).apply_symm_apply
+      (quasiLocalObservable_injective _ T)).apply_symm_apply
       ⟨ω (quasiLocalObservable d Λ A), hT ▸ hω Λ _ ⟨A, rfl⟩⟩
 
 /-- The finite image \(S_x = \omega(\mathcal A_{E_x})\) in ordered \(L_x \times P_x\) matrix
@@ -234,9 +236,10 @@ private theorem embeddedOddSupport_commute_embeddedEvenSupport_add_one
       Matrix.leftOverlappingLift
         (bipartiteLocalAlgebraEquiv hLP
           (hω.localRestrictionTo (SpinChain.regionSumset_evenPair x) A₀))
-    rw [← tripartiteLocalAlgebraEquiv_localInclusion_left hLP hT,
-      ← tripartiteLocalAlgebraEquiv_localInclusion_right hLP hT, ← map_mul, ← map_mul]
-    refine congrArg _ (quasiLocalObservable_injective d _ ?_)
+    rw [← tripartiteLocalAlgebraEquiv_localInclusion_left (X := fun y : ℤ ↦ Fin (d y)) hLP hT,
+      ← tripartiteLocalAlgebraEquiv_localInclusion_right (X := fun y : ℤ ↦ Fin (d y)) hLP hT,
+      ← map_mul, ← map_mul]
+    refine congrArg _ (quasiLocalObservable_injective (fun y : ℤ ↦ Fin (d y)) _ ?_)
     rw [map_mul, map_mul, quasiLocalObservable_localInclusion, quasiLocalObservable_localInclusion,
       hω.quasiLocalObservable_localRestrictionTo, hω.quasiLocalObservable_localRestrictionTo,
       ← map_mul, ← map_mul]
@@ -304,7 +307,7 @@ theorem quasiLocalObservable_evenPair_mem_adjacentSupportJoin
     have hcontain := evenPairLocalImage_le_support_kroneckerSubmodule hω x ⟨b, ⟨A, rfl⟩, rfl⟩
     rwa [← Matrix.leftKroneckerEmbed_sup_rightKroneckerEmbed_toSubmodule] at hcontain
   let J := embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x
-  let φ := bipartiteMatrixToQuasiLocalObservable (d := d) hLP
+  let φ := bipartiteMatrixToQuasiLocalObservable (X := fun y : ℤ ↦ Fin (d y)) hLP
   have hleft : (evenSupportAlgebra hω x).map
       (Matrix.leftKroneckerEmbed (n := Config d (SpinChain.rightPair x))) ≤ J.comap φ := by
     rw [StarSubalgebra.map_le_iff_le_comap]; intro a ha
@@ -331,9 +334,10 @@ theorem supportAlgebraJoin_topologicalClosure_eq_top
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) :
     (supportAlgebraJoin hω).topologicalClosure = ⊤ := by
   have hlocal (A : AlgebraicLocalAlgebra d) :
-      ω (algebraicToQuasiLocal d A) ∈ supportAlgebraJoin hω := by
+      ω (algebraicToQuasiLocal (fun y : ℤ ↦ Fin (d y)) A) ∈ supportAlgebraJoin hω := by
     have hle : (⨆ x : ℤ, (localObservable d (SpinChain.evenPair x)).range) ≤
-        (supportAlgebraJoin hω).comap (ω.toStarAlgHom.comp (algebraicToQuasiLocal d)) := by
+        (supportAlgebraJoin hω).comap
+          (ω.toStarAlgHom.comp (algebraicToQuasiLocal (fun y : ℤ ↦ Fin (d y)))) := by
       refine iSup_le fun x _ ⟨a, ha⟩ ↦ ?_
       rw [← ha]
       have hE : embeddedEvenSupportAlgebra hω x ≤ supportAlgebraJoin hω := by
@@ -434,7 +438,8 @@ private theorem finiteSupportAlgebra_isCentral
     Algebra.IsCentral ℂ ↥S := by
   let f := matrixToQuasiLocalObservable d Λ
   have hf : Function.Injective f :=
-    (quasiLocalObservable_injective d Λ).comp CStarMatrix.ofMatrixStarAlgEquiv.injective
+    (quasiLocalObservable_injective (fun y : ℤ ↦ Fin (d y)) Λ).comp
+      CStarMatrix.ofMatrixStarAlgEquiv.injective
   let e := S.toSubalgebra.equivMapOfInjective f.toAlgHom hf
   let : Algebra.IsCentral ℂ ↥(S.toSubalgebra.map f.toAlgHom) := by
     change Algebra.IsCentral ℂ ↥(S.map f); rw [hS]; exact embeddedSupportAlgebra_isCentral hω y
@@ -482,11 +487,14 @@ private noncomputable def localAlgebraMatrixEquiv (d : ℤ → ℕ) (Λ : Finset
   CStarMatrix.ofMatrixStarAlgEquiv.symm.trans
     (Matrix.matrixReindexStarAlgEquiv (Fintype.equivFin (Config d Λ)))
 
-private noncomputable def supportEmbeddingEquiv (Λ : Finset ℤ)
+/-- Star-algebra equivalence identifying a finite-region matrix star-subalgebra with its embedded
+image in `QuasiLocalAlgebra d`. -/
+noncomputable def supportEmbeddingEquiv (Λ : Finset ℤ)
     (S : StarSubalgebra ℂ (Matrix (Config d Λ) (Config d Λ) ℂ)) :
     ↥S ≃⋆ₐ[ℂ] ↥(S.map (matrixToQuasiLocalObservable d Λ)) :=
   S.equivMapOfInjective (matrixToQuasiLocalObservable d Λ)
-    ((quasiLocalObservable_injective d Λ).comp CStarMatrix.ofMatrixStarAlgEquiv.injective)
+    ((quasiLocalObservable_injective (fun y : ℤ ↦ Fin (d y)) Λ).comp
+      CStarMatrix.ofMatrixStarAlgEquiv.injective)
 
 /-- Full-matrix presentation of \(\mathcal R_{2x} \vee \mathcal R_{2x+1}\) of size \(r s\)
 (GNVW, arXiv:0910.3675v2, equation `AARReven`, lines 1276--1287). -/
@@ -496,7 +504,8 @@ noncomputable def adjacentSupportJoinMatrixEquiv
     (eS : ↥(oddSupportAlgebra hω x) ≃⋆ₐ[ℂ] Matrix (Fin s) (Fin s) ℂ) :
     ↥(embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x) ≃⋆ₐ[ℂ]
       Matrix (Fin (r * s)) (Fin (r * s)) ℂ := by
-  let : Nontrivial (QuasiLocalAlgebra d) := (quasiLocalObservable_injective d ∅).nontrivial
+  let : Nontrivial (QuasiLocalAlgebra d) :=
+    (quasiLocalObservable_injective (fun y : ℤ ↦ Fin (d y)) ∅).nontrivial
   let eE := (supportEmbeddingEquiv (SpinChain.leftPair x) (evenSupportAlgebra hω x)).symm.trans eR
   let eO := (supportEmbeddingEquiv (SpinChain.rightPair x) (oddSupportAlgebra hω x)).symm.trans eS
   exact StarSubalgebra.commutingSupEquivMatrix _ _ (fun a b ↦
@@ -512,7 +521,8 @@ noncomputable def physicalPairSupportJoinMatrixEquiv
     (eS : ↥(evenSupportAlgebra hω (x + 1)) ≃⋆ₐ[ℂ] Matrix (Fin s) (Fin s) ℂ) :
     ↥(embeddedOddSupportAlgebra hω x ⊔ embeddedEvenSupportAlgebra hω (x + 1)) ≃⋆ₐ[ℂ]
       Matrix (Fin (r * s)) (Fin (r * s)) ℂ := by
-  let : Nontrivial (QuasiLocalAlgebra d) := (quasiLocalObservable_injective d ∅).nontrivial
+  let : Nontrivial (QuasiLocalAlgebra d) :=
+    (quasiLocalObservable_injective (fun y : ℤ ↦ Fin (d y)) ∅).nontrivial
   let eO := (supportEmbeddingEquiv (SpinChain.rightPair x) (oddSupportAlgebra hω x)).symm.trans eR
   let eE := (supportEmbeddingEquiv (SpinChain.leftPair (x + 1))
     (evenSupportAlgebra hω (x + 1))).symm.trans eS
@@ -599,7 +609,7 @@ theorem adjacentSupportJoin_eq_range_rightPair
   let : NeZero r := hr; let : NeZero s := hs
   let eJ := physicalPairSupportJoinMatrixEquiv hω x eR eS
   let eP := StarAlgEquiv.ofInjective (quasiLocalObservable d (SpinChain.rightPair x))
-    (quasiLocalObservable_injective d (SpinChain.rightPair x))
+    (quasiLocalObservable_injective (fun y : ℤ ↦ Fin (d y)) (SpinChain.rightPair x))
   let p := Fintype.card (Config d (SpinChain.rightPair x))
   have : NeZero p := ⟨Fintype.card_ne_zero⟩
   let eAmbient : ↥P ≃⋆ₐ[ℂ] Matrix (Fin p) (Fin p) ℂ :=
@@ -676,7 +686,8 @@ theorem evenSupportAlgebra_matrixSize_mul_odd
       ↥(embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x) := by
     rw [← range_image_evenPair_eq_adjacentSupportJoin hω x]
     exact StarAlgEquiv.ofInjective f
-      (ω.injective.comp (quasiLocalObservable_injective d (SpinChain.evenPair x)))
+      (ω.injective.comp
+        (quasiLocalObservable_injective (fun y : ℤ ↦ Fin (d y)) (SpinChain.evenPair x)))
   have hsize := Matrix.matrixAlgEquiv_fin_eq
     ((localAlgebraMatrixEquiv d (SpinChain.evenPair x)).symm.trans (eImage.trans eJ)).toAlgEquiv
   exact hsize.symm.trans (card_config_pair d (by omega : 2 * x ≠ 2 * x + 1))
@@ -695,7 +706,7 @@ theorem oddSupportAlgebra_matrixSize_mul_even_add_one
       ↥(embeddedOddSupportAlgebra hω x ⊔ embeddedEvenSupportAlgebra hω (x + 1)) := by
     rw [adjacentSupportJoin_eq_range_rightPair hω x]
     exact StarAlgEquiv.ofInjective (quasiLocalObservable d (SpinChain.rightPair x))
-      (quasiLocalObservable_injective d (SpinChain.rightPair x))
+      (quasiLocalObservable_injective (fun y : ℤ ↦ Fin (d y)) (SpinChain.rightPair x))
   have hsize := Matrix.matrixAlgEquiv_fin_eq
     ((localAlgebraMatrixEquiv d (SpinChain.rightPair x)).symm.trans (eImage.trans eJ)).toAlgEquiv
   exact hsize.symm.trans (card_config_pair d (by omega : 2 * x + 1 ≠ 2 * x + 2))

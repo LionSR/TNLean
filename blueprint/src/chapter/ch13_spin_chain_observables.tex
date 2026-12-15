@@ -332,7 +332,7 @@
 
 \begin{definition}[Algebraic local algebra]
     \label{def:qca_algebraic_local_algebra}
-    \lean{SpinChain.instDirectedSystemLocalAlgebra,
+    \lean{SpinSystem.instDirectedSystemLocalAlgebra,
         SpinChain.AlgebraicLocalAlgebra,SpinChain.localObservable,
         SpinChain.localObservable_localInclusion}
     \leanok
@@ -360,7 +360,7 @@
     \label{def:qca_algebraic_local_operator_norm}
     \lean{SpinChain.algebraicLocalOperatorNorm,
         SpinChain.algebraicLocalOperatorNorm_localObservable,
-        SpinChain.instNormAlgebraicLocalAlgebra,
+        SpinSystem.instNormAlgebraicLocalAlgebra,
         SpinChain.norm_localObservable}
     \leanok
     \uses{def:qca_algebraic_local_algebra,lem:qca_local_inclusion_norm}
@@ -389,9 +389,9 @@
 
 \begin{definition}[Normed star algebra of local observables]
     \label{def:qca_algebraic_local_normed_star_algebra}
-    \lean{SpinChain.instNormedAddCommGroupAlgebraicLocalAlgebra,
-        SpinChain.instNormedRingAlgebraicLocalAlgebra,
-        SpinChain.instNormedAlgebraAlgebraicLocalAlgebra}
+    \lean{SpinSystem.instNormedAddCommGroupAlgebraicLocalAlgebra,
+        SpinSystem.instNormedRingAlgebraicLocalAlgebra,
+        SpinSystem.instNormedAlgebraAlgebraicLocalAlgebra}
     \leanok
     \uses{def:qca_algebraic_local_operator_norm}
     For $d>0$, the local algebra with the operator norm is a normed complex
@@ -430,7 +430,7 @@
 
 \begin{definition}[C-star axiom structure on local observables]
     \label{def:qca_algebraic_local_cstar_ring}
-    \lean{SpinChain.instCStarRingAlgebraicLocalAlgebra}
+    \lean{SpinSystem.instCStarRingAlgebraicLocalAlgebra}
     \leanok
     \uses{lem:qca_algebraic_local_norm_star_mul_self}
     The normed star algebra of local observables satisfies the $C^*$-norm identity.

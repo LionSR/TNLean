@@ -142,8 +142,9 @@ theorem existsUnique_margolus_local_extension
         F (matrixToQuasiLocalObservable α (evenPair (y + 1)) B) =
           ω (matrixToQuasiLocalObservable α (evenPair (y + 1)) B) :=
       (hF.2 y B).trans (margolusAlternatingPairRule_input hω y B).symm
-    simpa only [matrixToQuasiLocalObservable, StarAlgHom.comp_apply,
-      StarAlgEquiv.toStarAlgHom_apply, StarAlgEquiv.apply_symm_apply] using
+    simpa only [matrixToQuasiLocalObservable, SpinSystem.matrixToQuasiLocalObservable,
+      StarAlgHom.comp_apply, StarAlgEquiv.toStarAlgHom_apply,
+      StarAlgEquiv.apply_symm_apply] using
       hpair x (CStarMatrix.ofMatrixStarAlgEquiv.symm A)
 
 /-- Translation compatibility is agreement with the original QCA at

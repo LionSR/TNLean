@@ -3,11 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import Mathlib.Algebra.Colimit.DirectLimit
-import Mathlib.Data.Fintype.Pi
 import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-import QICLean.Analysis.Norm.CStarCompletion
-import QICLean.ManyBody.Sites.Subregion
+import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
 import TNLean.QCA.SupportAlgebra.SiteIndexedSupportAlgebra
 
 /-!
@@ -35,316 +32,30 @@ and instantiating on `SpinChain.QuasiLocalAlgebra` recovers non-invertible two-s
 -/
 
 open scoped BigOperators ComplexOrder Kronecker Pointwise
+open SpinSystem
 
 namespace SpinLattice
 
 attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGroup
   CStarMatrix.instNormedRing CStarMatrix.instCStarRing
 
-/-! ### Finite-region local algebras and translations on an additive lattice -/
+private lemma bipartiteEquiv_symm_left {V α : Type*} [DecidableEq V] [Fintype α] [DecidableEq α]
+    {Δ Γ : Finset V} (hΔΓ : Disjoint Δ Γ) (A : Matrix (Δ → α) (Δ → α) ℂ) :
+    (bipartiteLocalAlgebraEquiv (X := fun _ : V ↦ α) hΔΓ).symm
+        (Matrix.leftKroneckerEmbed (n := Γ → α) A) =
+      localInclusion (X := fun _ : V ↦ α) Finset.subset_union_left
+        (CStarMatrix.ofMatrixStarAlgEquiv A) :=
+  EquivLike.injective (bipartiteLocalAlgebraEquiv (X := fun _ : V ↦ α) hΔΓ) <| by
+    rw [StarAlgEquiv.apply_symm_apply, bipartiteLocalAlgebraEquiv_localInclusion_left]; rfl
 
-/-- Spin configurations on `Λ ⊂ V` (`ManyBody.RegionConfig`; SW lines 262--278). -/
-abbrev Config (V α : Type*) (Λ : Finset V) := Λ → α
-
-/-- Finite-region local observable C⋆-algebra \(\mathcal A(\Lambda)\) (SW lines 269--278). -/
-abbrev LocalAlgebra (V α : Type*) (Λ : Finset V) :=
-  CStarMatrix (Config V α Λ) (Config V α Λ) ℂ
-
-instance instFintypeConfig (V α : Type*) [DecidableEq V] [Fintype α] (Λ : Finset V) :
-    Fintype (Config V α Λ) := inferInstanceAs (Fintype (Λ → α))
-instance instDecidableEqConfig (V α : Type*) [DecidableEq V] [DecidableEq α] (Λ : Finset V) :
-    DecidableEq (Config V α Λ) := inferInstanceAs (DecidableEq (Λ → α))
-
-/-- Translated finite region \(\Lambda+a=\{y+a\mid y\in\Lambda\}\) (SW lines 287--293). -/
-abbrev translateRegion {V : Type*} [AddCommGroup V] (a : V) (Λ : Finset V) : Finset V :=
-  Λ.map (Equiv.addRight a).toEmbedding
-
-section RegionGeometry
-variable {V : Type*} [AddCommGroup V]
-private lemma mem_translateRegion (a : V) (Λ : Finset V) (x : V) :
-    x ∈ translateRegion a Λ ↔ x - a ∈ Λ := by
-  simp only [translateRegion, Finset.mem_map, Equiv.coe_toEmbedding, Equiv.coe_addRight]
-  exact ⟨by rintro ⟨y, hy, rfl⟩; simpa using hy,
-    fun hx ↦ ⟨x - a, hx, sub_add_cancel x a⟩⟩
-private lemma translateRegion_zero (Λ : Finset V) : translateRegion (0 : V) Λ = Λ := by
-  ext x; simp only [mem_translateRegion, sub_zero]
-private lemma translateRegion_add (a b : V) (Λ : Finset V) :
-    translateRegion b (translateRegion a Λ) = translateRegion (a + b) Λ := by
-  ext x; simp only [mem_translateRegion, sub_sub, add_comm a b]
-private lemma translateRegion_mono (a : V) {Λ Γ : Finset V} (h : Λ ⊆ Γ) :
-    translateRegion a Λ ⊆ translateRegion a Γ :=
-  fun x hx ↦ (mem_translateRegion a Γ x).mpr (h ((mem_translateRegion a Λ x).mp hx))
-private lemma translateRegion_sdiff [DecidableEq V] (a : V) (Λ Γ : Finset V) :
-    translateRegion a (Λ \ Γ) = translateRegion a Λ \ translateRegion a Γ := by
-  ext x; simp only [Finset.mem_sdiff, mem_translateRegion]
-private lemma translateRegion_add_finset [DecidableEq V] (a : V) (Λ 𝓝 : Finset V) :
-    translateRegion a (Λ + 𝓝) = translateRegion a Λ + 𝓝 := by
-  ext x; simp only [mem_translateRegion, Finset.mem_add]
-  exact ⟨fun ⟨y, hy, n, hn, hyn⟩ ↦
-      ⟨y + a, by simpa using hy, n, hn, by rw [add_right_comm, hyn, sub_add_cancel]⟩,
-    by rintro ⟨y, hy, n, hn, rfl⟩; exact ⟨y - a, hy, n, hn, by abel⟩⟩
-private noncomputable def configTranslation (α : Type*) (a : V) (Λ : Finset V) :
-    Config V α Λ ≃ Config V α (translateRegion a Λ) :=
-  (Finset.equivMap (Equiv.addRight a).toEmbedding Λ).arrowCongr (Equiv.refl α)
-end RegionGeometry
-
-section LocalMaps
-variable {V α : Type*} [DecidableEq V] [Fintype α] [DecidableEq α]
-
-/-- Canonical identity-tensor inclusion \(\mathcal A(\Lambda)\hookrightarrow\mathcal A(\Gamma)\)
-(SW lines 273--278). -/
-noncomputable def localInclusion {Λ Γ : Finset V} (h : Λ ⊆ Γ) :
-    LocalAlgebra V α Λ →⋆ₐ[ℂ] LocalAlgebra V α Γ :=
-  (CStarMatrix.ofMatrixStarAlgEquiv : Matrix (Config V α Γ) (Config V α Γ) ℂ ≃⋆ₐ[ℂ]
-      LocalAlgebra V α Γ).toStarAlgHom.comp
-    ((ManyBody.subregionPlaceHom (X := fun _ : V ↦ α) Λ Γ h : Matrix (Config V α Λ)
-        (Config V α Λ) ℂ →⋆ₐ[ℂ] Matrix (Config V α Γ) (Config V α Γ) ℂ).comp
-      (CStarMatrix.ofMatrixStarAlgEquiv :
-        Matrix (Config V α Λ) (Config V α Λ) ℂ ≃⋆ₐ[ℂ]
-          LocalAlgebra V α Λ).symm.toStarAlgHom)
-
-private lemma localInclusion_apply {Λ Γ : Finset V} (h : Λ ⊆ Γ) (A : LocalAlgebra V α Λ)
-    (x y : Config V α Γ) :
-    localInclusion h A x y = if ∀ w : {v // v ∈ Γ}, w.val ∉ Λ → x w = y w then
-      A (fun w ↦ x ⟨w.val, h w.property⟩) (fun w ↦ y ⟨w.val, h w.property⟩) else 0 :=
-  ManyBody.subregionPlace_apply (X := fun _ : V ↦ α) h A x y
-private lemma localInclusion_injective [Nonempty α] {Λ Γ : Finset V} (h : Λ ⊆ Γ) :
-    Function.Injective (localInclusion (V := V) (α := α) h) :=
-  fun _ _ hAB ↦ ManyBody.subregionPlace_injective (X := fun _ : V ↦ α) h hAB
-
-/-- Finite-region translation star-equivalence \(\mathcal A(\Lambda)\simeq\mathcal A(\Lambda+a)\)
-(SW lines 287--293). -/
-noncomputable def localTranslation [AddCommGroup V] (α : Type*) [Fintype α] [DecidableEq α]
-    (a : V) (Λ : Finset V) :
-    LocalAlgebra V α Λ ≃⋆ₐ[ℂ] LocalAlgebra V α (translateRegion a Λ) :=
-  CStarMatrix.reindexₐ ℂ ℂ (configTranslation α a Λ)
-
-private lemma localTranslation_localInclusion [AddCommGroup V] (a : V) {Λ Γ : Finset V}
-    (h : Λ ⊆ Γ) (A : LocalAlgebra V α Λ) :
-    localTranslation α a Γ (localInclusion h A) =
-      localInclusion (translateRegion_mono a h) (localTranslation α a Λ A) := by
-  ext x y
-  change localInclusion h A ((configTranslation α a Γ).symm x)
-    ((configTranslation α a Γ).symm y) = _
-  rw [localInclusion_apply, localInclusion_apply]
-  let e := Finset.equivMap (Equiv.addRight a).toEmbedding Γ
-  refine if_congr ⟨fun hxy w hw ↦ ?_, fun hxy w hw ↦ ?_⟩ (congrArg₂ A ?_ ?_) rfl
-  · have h1 : x (e (e.symm w)) = y (e (e.symm w)) := hxy (e.symm w) fun hm ↦ hw <| by
-      have hew : (e.symm w).val + a = w.val := congrArg Subtype.val (e.apply_symm_apply w)
-      rw [mem_translateRegion, ← eq_sub_of_add_eq hew]; exact hm
-    rwa [e.apply_symm_apply] at h1
-  · exact hxy (e w) fun hm ↦ hw <| by
-      rw [mem_translateRegion, Finset.equivMap_apply_coe] at hm; simpa using hm
-  · funext i; dsimp [configTranslation]; congr 1
-  · funext i; dsimp [configTranslation]; congr 1
-private def disjointUnionConfigEquiv {Δ Γ : Finset V} (hΔΓ : Disjoint Δ Γ) :
-    Config V α (Δ ∪ Γ) ≃ Config V α Δ × Config V α Γ where
-  toFun x := (fun i ↦ x ⟨i.val, Finset.mem_union_left Γ i.property⟩,
-    fun j ↦ x ⟨j.val, Finset.mem_union_right Δ j.property⟩)
-  invFun p k := if hk : k.val ∈ Δ then p.1 ⟨k.val, hk⟩
-    else p.2 ⟨k.val, (Finset.mem_union.mp k.property).resolve_left hk⟩
-  left_inv x := by funext k; dsimp; split_ifs <;> rfl
-  right_inv p := Prod.ext (by funext i; simp [i.property])
-    (by funext j; simp [hΔΓ.notMem_of_mem_right_finset j.property])
-
-/-- Bipartite matrix coordinates for \(\mathcal A(\Delta\cup\Gamma)\) on disjoint regions
-(SW lines 270--278 and 1137--1169). -/
-noncomputable def bipartiteLocalAlgebraEquiv {Δ Γ : Finset V} (hΔΓ : Disjoint Δ Γ) :
-    LocalAlgebra V α (Δ ∪ Γ) ≃⋆ₐ[ℂ]
-      Matrix (Config V α Δ × Config V α Γ) (Config V α Δ × Config V α Γ) ℂ :=
-  (CStarMatrix.reindexₐ ℂ ℂ (disjointUnionConfigEquiv hΔΓ)).trans
-    CStarMatrix.ofMatrixStarAlgEquiv.symm
-
-private lemma bipartiteEquiv_symm_left {Δ Γ : Finset V} (hΔΓ : Disjoint Δ Γ)
-    (M : Matrix (Config V α Δ) (Config V α Δ) ℂ) :
-    (bipartiteLocalAlgebraEquiv hΔΓ).symm (Matrix.leftKroneckerEmbed M) =
-      localInclusion (V := V) (α := α) Finset.subset_union_left
-        (CStarMatrix.ofMatrixStarAlgEquiv M) := by
-  rw [StarAlgEquiv.symm_apply_eq]; symm; ext x y
-  change localInclusion (V := V) (α := α) Finset.subset_union_left _
-    ((disjointUnionConfigEquiv hΔΓ).symm x) ((disjointUnionConfigEquiv hΔΓ).symm y) = _
-  rw [localInclusion_apply, Matrix.leftKroneckerEmbed_apply, Matrix.kroneckerMap_apply,
-    Matrix.one_apply, mul_ite, mul_one, mul_zero]
-  refine if_congr ⟨fun h ↦ funext fun j ↦ ?_,
-      fun h w hw ↦ by simp [disjointUnionConfigEquiv, hw, h]⟩
-    (congrArg₂ M (funext fun i ↦ by simp [disjointUnionConfigEquiv, i.property])
-      (funext fun i ↦ by simp [disjointUnionConfigEquiv, i.property])) rfl
-  have hj := hΔΓ.notMem_of_mem_right_finset j.property
-  simpa [disjointUnionConfigEquiv, hj] using h ⟨j.val, Finset.mem_union_right Δ j.property⟩ hj
-private lemma bipartiteEquiv_symm_right {Δ Γ : Finset V} (hΔΓ : Disjoint Δ Γ)
-    (M : Matrix (Config V α Γ) (Config V α Γ) ℂ) :
-    (bipartiteLocalAlgebraEquiv hΔΓ).symm (Matrix.rightKroneckerEmbed M) =
-      localInclusion (V := V) (α := α) Finset.subset_union_right
-        (CStarMatrix.ofMatrixStarAlgEquiv M) := by
-  rw [StarAlgEquiv.symm_apply_eq]; symm; ext x y
-  change localInclusion (V := V) (α := α) Finset.subset_union_right _
-    ((disjointUnionConfigEquiv hΔΓ).symm x) ((disjointUnionConfigEquiv hΔΓ).symm y) = _
-  rw [localInclusion_apply, Matrix.rightKroneckerEmbed_apply, Matrix.kroneckerMap_apply,
-    Matrix.one_apply, ite_mul, one_mul, zero_mul]
-  refine if_congr ⟨fun h ↦ funext fun i ↦ ?_, fun h w hw ↦ by
-      simp [disjointUnionConfigEquiv, (Finset.mem_union.mp w.property).resolve_right hw, h]⟩
-    (congrArg₂ M (funext fun j ↦ by
-        simp [disjointUnionConfigEquiv, hΔΓ.notMem_of_mem_right_finset j.property])
-      (funext fun j ↦ by
-        simp [disjointUnionConfigEquiv, hΔΓ.notMem_of_mem_right_finset j.property])) rfl
-  simpa [disjointUnionConfigEquiv, i.property] using
-    h ⟨i.val, Finset.mem_union_left Γ i.property⟩ (hΔΓ.notMem_of_mem_left_finset i.property)
-end LocalMaps
-
-/-! ### Algebraic local algebra and quasi-local C⋆-algebra on an additive lattice -/
-
-private noncomputable abbrev localAlgebraMap (V α : Type*) [DecidableEq V] [Fintype α]
-    [DecidableEq α] (Λ Γ : Finset V) (h : Λ ⊆ Γ) :
-    LocalAlgebra V α Λ →⋆ₐ[ℂ] LocalAlgebra V α Γ := localInclusion h
-instance instDirectedSystemLocalAlgebra (V α : Type*) [DecidableEq V] [Fintype α]
-    [DecidableEq α] : DirectedSystem (LocalAlgebra V α) (localAlgebraMap V α · · ·) where
-  map_self {Λ} A := ManyBody.subregionPlace_self (X := fun _ : V ↦ α) (R := Λ) A
-  map_map {_} {_} {_} hΛΓ hΓΔ A :=
-    ManyBody.subregionPlace_subregionPlace (X := fun _ : V ↦ α) hΛΓ hΓΔ A
-
-/-- The algebraic local observable algebra \(\mathcal A_{\mathrm{loc}}(V)\) (SW lines 273--282).
--/
-abbrev AlgebraicLocalAlgebra (V α : Type*) [DecidableEq V] [Fintype α] [DecidableEq α] :=
-  DirectLimit (LocalAlgebra V α) (localAlgebraMap V α)
-
-/-- Canonical inclusion \(\mathcal A(\Lambda)\hookrightarrow\mathcal A_{\mathrm{loc}}(V)\)
-(SW lines 273--282). -/
-noncomputable def localObservable (V α : Type*) [DecidableEq V] [Fintype α] [DecidableEq α]
-    (Λ : Finset V) : LocalAlgebra V α Λ →⋆ₐ[ℂ] AlgebraicLocalAlgebra V α where
-  __ := DirectLimit.Algebra.of (LocalAlgebra V α) (localAlgebraMap V α) Λ
-  map_star' A := (DirectLimit.star_def Λ A).symm
-
-section AlgebraicAndQuasiLocal
-variable {V α : Type*} [DecidableEq V] [Fintype α] [DecidableEq α]
-
-private lemma localObservable_localInclusion {Λ Γ : Finset V} (h : Λ ⊆ Γ)
-    (A : LocalAlgebra V α Λ) :
-    localObservable V α Γ (localInclusion h A) = localObservable V α Λ A :=
-  DirectLimit.Algebra.of_f h A
-private noncomputable def algebraicLocalAlgebraLift {B : Type*} [Semiring B] [Star B]
-    [Algebra ℂ B] (g : (Λ : Finset V) → LocalAlgebra V α Λ →⋆ₐ[ℂ] B)
-    (hg : ∀ (Λ Γ : Finset V) (h : Λ ⊆ Γ) (A : LocalAlgebra V α Λ),
-      g Γ (localInclusion h A) = g Λ A) : AlgebraicLocalAlgebra V α →⋆ₐ[ℂ] B where
-  __ := DirectLimit.Algebra.lift (LocalAlgebra V α) (localAlgebraMap V α) B
-    (fun Λ ↦ (g Λ).toAlgHom) hg
-  map_star' := DirectLimit.lift_star g fun _ _ h A ↦ (hg _ _ h A).symm
-private lemma algebraicLocalAlgebra_starAlgHom_ext {B : Type*} [Semiring B] [Star B] [Algebra ℂ B]
-    {f g : AlgebraicLocalAlgebra V α →⋆ₐ[ℂ] B}
-    (h : ∀ Λ, f.comp (localObservable V α Λ) = g.comp (localObservable V α Λ)) : f = g := by
-  ext x; induction x using DirectLimit.induction with | _ Λ A => exact DFunLike.congr_fun (h Λ) A
-
-noncomputable instance instNormAlgebraicLocalAlgebra (V α : Type*) [DecidableEq V] [Fintype α]
-    [DecidableEq α] [Nonempty α] : Norm (AlgebraicLocalAlgebra V α) where
-  norm := DirectLimit.lift (localAlgebraMap V α) (fun _ A ↦ ‖A‖) (fun _ _ h A ↦
-    (NonUnitalStarAlgHom.norm_map (localInclusion h) (localInclusion_injective h) A).symm)
-noncomputable instance instNormedAddCommGroupAlgebraicLocalAlgebra (V α : Type*) [DecidableEq V]
-    [Fintype α] [DecidableEq α] [Nonempty α] : NormedAddCommGroup (AlgebraicLocalAlgebra V α) :=
-  NormedAddCommGroup.ofCore (𝕜 := ℂ)
-    { norm_nonneg A := A.induction _ fun _ A ↦ norm_nonneg (E := LocalAlgebra V α _) A
-      norm_smul c A := A.induction _ fun _ A ↦
-        norm_smul (α := ℂ) (β := LocalAlgebra V α _) c A
-      norm_triangle A B := by
-        induction A, B using DirectLimit.induction₂ with
-        | _ _ A B => rw [DirectLimit.add_def]; exact norm_add_le (E := LocalAlgebra V α _) A B
-      norm_eq_zero_iff A := A.induction _ fun Λ A ↦ by
-        change ‖A‖ = 0 ↔ localObservable V α Λ A = 0
-        refine ⟨fun h ↦ by rw [norm_eq_zero.mp h, map_zero], fun h ↦ ?_⟩
-        rw [show ‖A‖ = ‖localObservable V α Λ A‖ from rfl, h,
-          ← map_zero (localObservable V α Λ)]
-        exact norm_zero (E := LocalAlgebra V α Λ) }
-noncomputable instance instNormedRingAlgebraicLocalAlgebra (V α : Type*) [DecidableEq V]
-    [Fintype α] [DecidableEq α] [Nonempty α] : NormedRing (AlgebraicLocalAlgebra V α) where
-  dist_eq _ _ := rfl
-  norm_mul_le A B := by
-    induction A, B using DirectLimit.induction₂ with
-    | _ _ A B => rw [DirectLimit.mul_def]; exact norm_mul_le (α := LocalAlgebra V α _) A B
-noncomputable instance instNormedAlgebraAlgebraicLocalAlgebra (V α : Type*) [DecidableEq V]
-    [Fintype α] [DecidableEq α] [Nonempty α] :
-    NormedAlgebra ℂ (AlgebraicLocalAlgebra V α) where
-  norm_smul_le c A := A.induction _ fun _ A ↦ by
-    rw [DirectLimit.smul_def]; exact (norm_smul (α := ℂ) (β := LocalAlgebra V α _) c A).le
-instance instCStarRingAlgebraicLocalAlgebra (V α : Type*) [DecidableEq V] [Fintype α]
-    [DecidableEq α] [Nonempty α] : CStarRing (AlgebraicLocalAlgebra V α) where
-  norm_mul_self_le A := A.induction _ fun _ A ↦ by
-    rw [DirectLimit.star_def, DirectLimit.mul_def]
-    exact (CStarRing.norm_star_mul_self (x := A)).ge
-
-private lemma localObservable_reindex_eq {Λ U W : Finset V} (h : U = W)
-    (e₁ : Config V α Λ ≃ Config V α U) (e₂ : Config V α Λ ≃ Config V α W)
-    (he : ∀ (x : Config V α W) (i : Λ),
-      e₁.symm (fun w ↦ x ⟨w.val, h.le w.property⟩) i = e₂.symm x i) (A : LocalAlgebra V α Λ) :
-    localObservable V α U (CStarMatrix.reindexₐ ℂ ℂ e₁ A) =
-      localObservable V α W (CStarMatrix.reindexₐ ℂ ℂ e₂ A) := by
-  rw [← localObservable_localInclusion h.le]; congr 1; ext x y
-  rw [localInclusion_apply, ite_eq_left fun w hw ↦ absurd (h.ge w.property) hw]
-  exact congrArg₂ A (funext (he x)) (funext (he y))
-private noncomputable def algebraicLocalTranslationHom [AddCommGroup V] (a : V) :
-    AlgebraicLocalAlgebra V α →⋆ₐ[ℂ] AlgebraicLocalAlgebra V α :=
-  algebraicLocalAlgebraLift
-    (fun Λ ↦ (localObservable V α (translateRegion a Λ)).comp
-      (localTranslation α a Λ).toStarAlgHom)
-    (fun _ _ h A ↦ by
-      change localObservable V α _ (localTranslation α a _ (localInclusion h A)) = _
-      rw [localTranslation_localInclusion, localObservable_localInclusion]; rfl)
-private lemma algebraicLocalTranslationHom_zero [AddCommGroup V] :
-    algebraicLocalTranslationHom (V := V) (α := α) 0 =
-      StarAlgHom.id ℂ (AlgebraicLocalAlgebra V α) := by
-  apply algebraicLocalAlgebra_starAlgHom_ext; intro Λ; ext A
-  exact localObservable_reindex_eq (translateRegion_zero Λ) (configTranslation α 0 Λ)
-    (Equiv.refl _) (fun x i ↦ by change x _ = x i; congr 1; apply Subtype.ext; simp) A
-private lemma algebraicLocalTranslationHom_add [AddCommGroup V] (a b : V) :
-    (algebraicLocalTranslationHom (V := V) (α := α) b).comp
-        (algebraicLocalTranslationHom (V := V) (α := α) a) =
-      algebraicLocalTranslationHom (V := V) (α := α) (a + b) := by
-  apply algebraicLocalAlgebra_starAlgHom_ext; intro Λ; ext A
-  exact localObservable_reindex_eq (translateRegion_add a b Λ)
-    ((configTranslation α a Λ).trans (configTranslation α b (translateRegion a Λ)))
-    (configTranslation α (a + b) Λ)
-    (fun x i ↦ by change x _ = x _; congr 1; apply Subtype.ext; simp [add_assoc]) A
-private lemma algebraicLocalTranslationHom_cancel [AddCommGroup V] (a : V) (C) :
-    algebraicLocalTranslationHom (V := V) (α := α) (-a)
-      (algebraicLocalTranslationHom (V := V) (α := α) a C) = C := by
-  rw [← StarAlgHom.comp_apply, algebraicLocalTranslationHom_add, add_neg_cancel,
-    algebraicLocalTranslationHom_zero]; rfl
-
-/-- Lattice translation \(\tau_a\) on \(\mathcal A_{\mathrm{loc}}(V)\) (SW lines 287--293). -/
-noncomputable def algebraicLocalTranslation (V α : Type*) [AddCommGroup V] [DecidableEq V]
-    [Fintype α] [DecidableEq α] (a : V) :
-    AlgebraicLocalAlgebra V α ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra V α where
-  __ := algebraicLocalTranslationHom (V := V) (α := α) a
-  invFun := algebraicLocalTranslationHom (V := V) (α := α) (-a)
-  left_inv := algebraicLocalTranslationHom_cancel a
-  right_inv A := by
-    change algebraicLocalTranslationHom (V := V) (α := α) a
-      (algebraicLocalTranslationHom (V := V) (α := α) (-a) A) = A
-    simpa only [neg_neg] using algebraicLocalTranslationHom_cancel (-a) A
-  map_smul' := map_smul (algebraicLocalTranslationHom (V := V) (α := α) a)
-
-private lemma algebraicLocalTranslation_isometry [AddCommGroup V] [Nonempty α] (a : V) :
-    Isometry (algebraicLocalTranslation V α a) :=
-  AddMonoidHomClass.isometry_of_norm (algebraicLocalTranslation V α a) fun A ↦
-    A.induction _ fun Λ A ↦ StarAlgEquiv.norm_map (localTranslation α a Λ) A
-
-/-- Quasi-local C⋆-algebra \(\mathcal A(V)\), the norm completion of
-\(\mathcal A_{\mathrm{loc}}(V)\) (SW lines 278--285). -/
-abbrev QuasiLocalAlgebra (V α : Type*) [DecidableEq V] [Fintype α] [DecidableEq α]
-    [Nonempty α] := UniformSpace.Completion (AlgebraicLocalAlgebra V α)
-
-/-- Canonical inclusion \(\mathcal A(\Lambda)\hookrightarrow\mathcal A(V)\) (SW lines 273--285). -/
-noncomputable def quasiLocalObservable (V α : Type*) [DecidableEq V] [Fintype α] [DecidableEq α]
-    [Nonempty α] (Λ : Finset V) : LocalAlgebra V α Λ →⋆ₐ[ℂ] QuasiLocalAlgebra V α :=
-  UniformSpace.Completion.toComplStarAlgHom.comp (localObservable V α Λ)
-
-/-- Lattice translation \(\tau_a\colon\mathcal A(V)\simeq\mathcal A(V)\) (SW lines 287--293). -/
-noncomputable def quasiLocalTranslation (V α : Type*) [AddCommGroup V] [DecidableEq V] [Fintype α]
-    [DecidableEq α] [Nonempty α] (a : V) :
-    QuasiLocalAlgebra V α ≃⋆ₐ[ℂ] QuasiLocalAlgebra V α :=
-  UniformSpace.Completion.mapStarAlgEquiv (algebraicLocalTranslation V α a)
-    (algebraicLocalTranslation_isometry (V := V) (α := α) a).continuous (by
-      rw [show ⇑(algebraicLocalTranslation V α a).symm = algebraicLocalTranslation V α (-a) from
-        rfl]
-      exact (algebraicLocalTranslation_isometry (V := V) (α := α) (-a)).continuous)
-end AlgebraicAndQuasiLocal
+private lemma bipartiteEquiv_symm_right {V α : Type*} [DecidableEq V] [Fintype α] [DecidableEq α]
+    {Δ Γ : Finset V} (hΔΓ : Disjoint Δ Γ) (B : Matrix (Γ → α) (Γ → α) ℂ) :
+    (bipartiteLocalAlgebraEquiv (X := fun _ : V ↦ α) hΔΓ).symm
+        (Matrix.rightKroneckerEmbed (m := Δ → α) B) =
+      localInclusion (X := fun _ : V ↦ α) Finset.subset_union_right
+        (CStarMatrix.ofMatrixStarAlgEquiv B) :=
+  EquivLike.injective (bipartiteLocalAlgebraEquiv (X := fun _ : V ↦ α) hΔΓ) <| by
+    rw [StarAlgEquiv.apply_symm_apply, bipartiteLocalAlgebraEquiv_localInclusion_right]; rfl
 
 /-! ### Translation-covariant nets of local observable algebras -/
 
@@ -353,40 +64,33 @@ a unital complex star-algebra `𝒜` (SW lines 262--293). -/
 structure LocalObservableNet (V α 𝒜 : Type*) [AddCommGroup V] [DecidableEq V]
     [Fintype α] [DecidableEq α] [Nonempty α]
     [Ring 𝒜] [StarRing 𝒜] [Algebra ℂ 𝒜] [StarModule ℂ 𝒜] where
-  embed (Λ : Finset V) : LocalAlgebra V α Λ →⋆ₐ[ℂ] 𝒜
+  embed (Λ : Finset V) : LocalAlgebra (fun _ : V ↦ α) Λ →⋆ₐ[ℂ] 𝒜
   embed_injective (Λ : Finset V) : Function.Injective (embed Λ)
-  embed_localInclusion {Λ Γ : Finset V} (h : Λ ⊆ Γ) (A : LocalAlgebra V α Λ) :
+  embed_localInclusion {Λ Γ : Finset V} (h : Λ ⊆ Γ) (A : LocalAlgebra (fun _ : V ↦ α) Λ) :
     embed Γ (localInclusion h A) = embed Λ A
   translate (a : V) : 𝒜 ≃⋆ₐ[ℂ] 𝒜
-  translate_embed (a : V) (Λ : Finset V) (A : LocalAlgebra V α Λ) :
+  translate_embed (a : V) (Λ : Finset V) (A : LocalAlgebra (fun _ : V ↦ α) Λ) :
     translate a (embed Λ A) = embed (translateRegion a Λ) (localTranslation α a Λ A)
 
 /-- The canonical net in \(\mathcal A_{\mathrm{loc}}(V)\) (SW lines 273--293). -/
 noncomputable def algebraicLocalNet (V α : Type*) [AddCommGroup V] [DecidableEq V]
     [Fintype α] [DecidableEq α] [Nonempty α] :
-    LocalObservableNet V α (AlgebraicLocalAlgebra V α) where
-  embed := localObservable V α
-  embed_injective Λ := DirectLimit.mk_injective (f := localAlgebraMap V α)
-    (fun _ _ h ↦ localInclusion_injective h) Λ
-  embed_localInclusion := localObservable_localInclusion
+    LocalObservableNet V α (AlgebraicLocalAlgebra (fun _ : V ↦ α)) where
+  embed := localObservable (fun _ : V ↦ α)
+  embed_injective := localObservable_injective (fun _ : V ↦ α)
+  embed_localInclusion := localObservable_localInclusion (fun _ : V ↦ α)
   translate := algebraicLocalTranslation V α
-  translate_embed _ _ _ := rfl
+  translate_embed := algebraicLocalTranslation_localObservable V α
 
 /-- The canonical net in the quasi-local C⋆-algebra \(\mathcal A(V)\) (SW lines 273--293). -/
 noncomputable def quasiLocalNet (V α : Type*) [AddCommGroup V] [DecidableEq V]
     [Fintype α] [DecidableEq α] [Nonempty α] :
-    LocalObservableNet V α (QuasiLocalAlgebra V α) where
-  embed := quasiLocalObservable V α
-  embed_injective Λ := (AddMonoidHomClass.isometry_of_norm (quasiLocalObservable V α Λ)
-    fun A ↦ by rw [quasiLocalObservable, StarAlgHom.comp_apply]
-               exact UniformSpace.Completion.norm_coe _).injective
-  embed_localInclusion h A := by
-    simp only [quasiLocalObservable, StarAlgHom.comp_apply, localObservable_localInclusion]
+    LocalObservableNet V α (QuasiLocalAlgebra (fun _ : V ↦ α)) where
+  embed := quasiLocalObservable (fun _ : V ↦ α)
+  embed_injective := quasiLocalObservable_injective (fun _ : V ↦ α)
+  embed_localInclusion := quasiLocalObservable_localInclusion (fun _ : V ↦ α)
   translate := quasiLocalTranslation V α
-  translate_embed a Λ A := by
-    rw [quasiLocalObservable, quasiLocalObservable, StarAlgHom.comp_apply, StarAlgHom.comp_apply,
-      quasiLocalTranslation, UniformSpace.Completion.coe_toComplStarAlgHom,
-      UniformSpace.Completion.mapStarAlgEquiv_coe]; rfl
+  translate_embed := quasiLocalTranslation_quasiLocalObservable V α
 
 /-! ### Non-invertible QCA homomorphisms and embedded support algebras -/
 
@@ -397,7 +101,8 @@ variable {V α 𝒜 : Type*} [AddCommGroup V] [DecidableEq V]
 
 /-- Canonical embedding of plain finite-region matrices into `𝒜` (SW lines 270--285). -/
 noncomputable def matrixEmbed (N : LocalObservableNet V α 𝒜) (Λ : Finset V) :
-    Matrix (Config V α Λ) (Config V α Λ) ℂ →⋆ₐ[ℂ] 𝒜 :=
+    Matrix (ManyBody.RegionConfig (fun _ : V ↦ α) Λ)
+      (ManyBody.RegionConfig (fun _ : V ↦ α) Λ) ℂ →⋆ₐ[ℂ] 𝒜 :=
   (N.embed Λ).comp CStarMatrix.ofMatrixStarAlgEquiv.toStarAlgHom
 
 /-- Finite propagation \(\gamma(\mathcal A(\Lambda))\subseteq\mathcal A(\Lambda+\mathcal N)\)
@@ -405,7 +110,7 @@ for an arbitrary unital star-algebra homomorphism \(\gamma\) (no invertibility; 
 -/
 def PropagatesWithin (N : LocalObservableNet V α 𝒜)
     (γ : 𝒜 →⋆ₐ[ℂ] 𝒜) (𝓝 : Finset V) : Prop :=
-  ∀ (Λ : Finset V) (A : LocalAlgebra V α Λ),
+  ∀ (Λ : Finset V) (A : LocalAlgebra (fun _ : V ↦ α) Λ),
     γ (N.embed Λ A) ∈ Set.range (N.embed (Λ + 𝓝))
 
 /-- Translation covariance \(\gamma\circ\tau_a=\tau_a\circ\gamma\) for an arbitrary unital
@@ -419,11 +124,12 @@ def TranslationCovariant (N : LocalObservableNet V α 𝒜)
 \(\iota_\Delta(A^{\mathrm L}_{ij})=\sum_k \iota_\Gamma(e^\Gamma_{ki})\,\iota_{\Delta\cup\Gamma}(A)\,
 \iota_\Gamma(e^\Gamma_{jk})\) (SW lines 1137--1169). -/
 theorem matrixEmbed_bipartiteSlice_eq_sum (N : LocalObservableNet V α 𝒜)
-    {Δ Γ : Finset V} (hΔΓ : Disjoint Δ Γ) (A : LocalAlgebra V α (Δ ∪ Γ))
-    (i j : Config V α Γ) :
+    {Δ Γ : Finset V} (hΔΓ : Disjoint Δ Γ) (A : LocalAlgebra (fun _ : V ↦ α) (Δ ∪ Γ))
+    (i j : ManyBody.RegionConfig (fun _ : V ↦ α) Γ) :
     N.matrixEmbed Δ (Matrix.bipartiteSlice (bipartiteLocalAlgebraEquiv hΔΓ A) i j) =
-      ∑ k : Config V α Γ, N.matrixEmbed Γ (Matrix.single k i (1 : ℂ)) *
-        N.embed (Δ ∪ Γ) A * N.matrixEmbed Γ (Matrix.single j k (1 : ℂ)) := by
+      ∑ k : ManyBody.RegionConfig (fun _ : V ↦ α) Γ,
+        N.matrixEmbed Γ (Matrix.single k i (1 : ℂ)) *
+          N.embed (Δ ∪ Γ) A * N.matrixEmbed Γ (Matrix.single j k (1 : ℂ)) := by
   rw [matrixEmbed, StarAlgHom.comp_apply, StarAlgEquiv.toStarAlgHom_apply,
     ← N.embed_localInclusion (show Δ ⊆ Δ ∪ Γ from Finset.subset_union_left),
     ← bipartiteEquiv_symm_left hΔΓ, Matrix.leftKroneckerEmbed_bipartiteSlice_eq_sum,
@@ -433,7 +139,7 @@ theorem matrixEmbed_bipartiteSlice_eq_sum (N : LocalObservableNet V α 𝒜)
       StarAlgEquiv.symm_apply_apply, N.embed_localInclusion, N.embed_localInclusion]; rfl
 
 private lemma translate_matrixEmbed_single (N : LocalObservableNet V α 𝒜) (a : V)
-    (Θ : Finset V) (p q : Config V α Θ) :
+    (Θ : Finset V) (p q : ManyBody.RegionConfig (fun _ : V ↦ α) Θ) :
     N.translate a (N.matrixEmbed Θ (Matrix.single p q (1 : ℂ))) =
       N.matrixEmbed (translateRegion a Θ)
         (Matrix.single (configTranslation α a Θ p) (configTranslation α a Θ q) (1 : ℂ)) := by
@@ -444,16 +150,19 @@ private lemma translate_matrixEmbed_single (N : LocalObservableNet V α 𝒜) (a
   rw [Matrix.reindex_apply, Matrix.submatrix_single_equiv, Equiv.symm_symm]; rfl
 private def compressionGenerators (N : LocalObservableNet V α 𝒜) (γ : 𝒜 →⋆ₐ[ℂ] 𝒜)
     (Λ Θ : Finset V) : Set 𝒜 :=
-  {g | ∃ (B : LocalAlgebra V α Λ) (i j : Config V α Θ),
-    g = ∑ k : Config V α Θ, N.matrixEmbed Θ (Matrix.single k i (1 : ℂ)) *
-      γ (N.embed Λ B) * N.matrixEmbed Θ (Matrix.single j k (1 : ℂ))}
+  {g | ∃ (B : LocalAlgebra (fun _ : V ↦ α) Λ) (i j : ManyBody.RegionConfig (fun _ : V ↦ α) Θ),
+    g = ∑ k : ManyBody.RegionConfig (fun _ : V ↦ α) Θ,
+      N.matrixEmbed Θ (Matrix.single k i (1 : ℂ)) *
+        γ (N.embed Λ B) * N.matrixEmbed Θ (Matrix.single j k (1 : ℂ))}
 private theorem image_compressionGenerators (N : LocalObservableNet V α 𝒜)
     {γ : 𝒜 →⋆ₐ[ℂ] 𝒜} (hcov : N.TranslationCovariant γ) (a : V) (Λ Θ : Finset V) :
     N.translate a '' N.compressionGenerators γ Λ Θ =
       N.compressionGenerators γ (translateRegion a Λ) (translateRegion a Θ) := by
-  have htr (B : LocalAlgebra V α Λ) (i j : Config V α Θ) :
-      N.translate a (∑ k : Config V α Θ, N.matrixEmbed Θ (Matrix.single k i (1 : ℂ)) *
-          γ (N.embed Λ B) * N.matrixEmbed Θ (Matrix.single j k (1 : ℂ))) =
+  have htr (B : LocalAlgebra (fun _ : V ↦ α) Λ)
+      (i j : ManyBody.RegionConfig (fun _ : V ↦ α) Θ) :
+      N.translate a (∑ k : ManyBody.RegionConfig (fun _ : V ↦ α) Θ,
+          N.matrixEmbed Θ (Matrix.single k i (1 : ℂ)) *
+            γ (N.embed Λ B) * N.matrixEmbed Θ (Matrix.single j k (1 : ℂ))) =
         ∑ k, N.matrixEmbed (translateRegion a Θ)
             (Matrix.single k (configTranslation α a Θ i) (1 : ℂ)) *
           γ (N.embed (translateRegion a Λ) (localTranslation α a Λ B)) *
@@ -476,14 +185,14 @@ variable {N : LocalObservableNet V α 𝒜} {γ : 𝒜 →⋆ₐ[ℂ] 𝒜} {�
 /-- Finite-region restriction into any \(\Omega\supseteq\Lambda+\mathcal N\) (SW lines 309--318).
 -/
 noncomputable def localRestrictionTo (hγ : N.PropagatesWithin γ 𝓝) {Λ Ω : Finset V}
-    (hΩ : Λ + 𝓝 ⊆ Ω) : LocalAlgebra V α Λ →⋆ₐ[ℂ] LocalAlgebra V α Ω :=
-  (localInclusion hΩ).comp <|
+    (hΩ : Λ + 𝓝 ⊆ Ω) : LocalAlgebra (fun _ : V ↦ α) Λ →⋆ₐ[ℂ] LocalAlgebra (fun _ : V ↦ α) Ω :=
+  (localInclusion (X := fun _ : V ↦ α) hΩ).comp <|
     (StarAlgEquiv.ofInjective (N.embed (Λ + 𝓝))
       (N.embed_injective (Λ + 𝓝))).symm.toStarAlgHom.comp
       ((γ.comp (N.embed Λ)).codRestrict (N.embed (Λ + 𝓝)).range fun A ↦ hγ Λ A)
 
 private lemma embed_localRestrictionTo (hγ : N.PropagatesWithin γ 𝓝) {Λ Ω : Finset V}
-    (hΩ : Λ + 𝓝 ⊆ Ω) (A : LocalAlgebra V α Λ) :
+    (hΩ : Λ + 𝓝 ⊆ Ω) (A : LocalAlgebra (fun _ : V ↦ α) Λ) :
     N.embed Ω (hγ.localRestrictionTo hΩ A) = γ (N.embed Λ A) := by
   rw [localRestrictionTo, StarAlgHom.comp_apply, N.embed_localInclusion]
   exact congrArg Subtype.val ((StarAlgEquiv.ofInjective (N.embed (Λ + 𝓝))
@@ -502,7 +211,8 @@ private lemma embeddedSupportAlgebraOn_eq_adjoin (hγ : N.PropagatesWithin γ �
     (Λ Δ Γ : Finset V) (hΔΓ : Disjoint Δ Γ) (hΩ : Λ + 𝓝 ⊆ Δ ∪ Γ) :
     hγ.embeddedSupportAlgebraOn Λ Δ Γ hΔΓ hΩ =
       StarAlgebra.adjoin ℂ (N.compressionGenerators γ Λ Γ) := by
-  have hslice (B : LocalAlgebra V α Λ) (i j : Config V α Γ) :=
+  have hslice (B : LocalAlgebra (fun _ : V ↦ α) Λ)
+      (i j : ManyBody.RegionConfig (fun _ : V ↦ α) Γ) :=
     N.matrixEmbed_bipartiteSlice_eq_sum hΔΓ (hγ.localRestrictionTo hΩ B) i j
   simp_rw [hγ.embed_localRestrictionTo] at hslice
   rw [embeddedSupportAlgebraOn, Matrix.leftSupportAlgebra, StarAlgHom.map_adjoin]; congr 1; ext g
@@ -528,23 +238,25 @@ noncomputable def embeddedSupportAlgebra (hγ : N.PropagatesWithin γ 𝓝)
 omit [AddCommGroup V] [Nonempty α] in
 private lemma bipartiteSlice_localInclusion_union_right {Δ Γ₀ Γ : Finset V}
     (hΔΓ₀ : Disjoint Δ Γ₀) (hΔΓ : Disjoint Δ Γ) (hsub : Γ₀ ⊆ Γ)
-    (A₀ : LocalAlgebra V α (Δ ∪ Γ₀)) (i j : Config V α Γ) :
+    (A₀ : LocalAlgebra (fun _ : V ↦ α) (Δ ∪ Γ₀))
+    (i j : ManyBody.RegionConfig (fun _ : V ↦ α) Γ) :
     Matrix.bipartiteSlice (bipartiteLocalAlgebraEquiv hΔΓ
         (localInclusion (Finset.union_subset_union_right hsub) A₀)) i j =
       if ∀ w : Γ, w.val ∉ Γ₀ → i w = j w then
         Matrix.bipartiteSlice (bipartiteLocalAlgebraEquiv hΔΓ₀ A₀)
           (fun k ↦ i ⟨k.val, hsub k.property⟩) (fun k ↦ j ⟨k.val, hsub k.property⟩) else 0 := by
   ext p q
-  change localInclusion (Finset.union_subset_union_right hsub) A₀
-      ((disjointUnionConfigEquiv hΔΓ).symm (p, i))
-      ((disjointUnionConfigEquiv hΔΓ).symm (q, j)) = _
+  change CStarMatrix.ofMatrix.symm
+      (localInclusion (Finset.union_subset_union_right hsub) A₀)
+      ((ManyBody.regionUnionEquiv hΔΓ).symm (p, i))
+      ((ManyBody.regionUnionEquiv hΔΓ).symm (q, j)) = _
   rw [localInclusion_apply, Matrix.ite_apply, Matrix.zero_apply]
   refine if_congr ⟨fun h w hw ↦ ?_, fun h w hw ↦ ?_⟩ rfl rfl
   · have hwΔ := hΔΓ.notMem_of_mem_right_finset w.property
-    simpa [disjointUnionConfigEquiv, hwΔ] using
+    simpa [ManyBody.regionUnionEquiv, hwΔ] using
       h ⟨w.val, Finset.mem_union_right Δ w.property⟩ (by simp [hwΔ, hw])
   · have hwΔ : w.val ∉ Δ := fun hm ↦ hw (Finset.mem_union_left Γ₀ hm)
-    simpa [disjointUnionConfigEquiv, hwΔ] using
+    simpa [ManyBody.regionUnionEquiv, hwΔ] using
       h ⟨w.val, (Finset.mem_union.mp w.property).resolve_left hwΔ⟩
         (fun hm ↦ hw (Finset.mem_union_right Δ hm))
 
@@ -556,7 +268,7 @@ theorem embeddedSupportAlgebraOn_eq_embeddedSupportAlgebra (hγ : N.PropagatesWi
     hγ.embeddedSupportAlgebraOn Λ Δ Γ hΔΓ hΩ = hγ.embeddedSupportAlgebra Λ Δ := by
   have hsub : (Λ + 𝓝) \ Δ ⊆ Γ := fun x hx ↦
     (Finset.mem_union.mp (hΩ (Finset.mem_sdiff.mp hx).1)).resolve_left (Finset.mem_sdiff.mp hx).2
-  have hloc (B : LocalAlgebra V α Λ) :
+  have hloc (B : LocalAlgebra (fun _ : V ↦ α) Λ) :
       hγ.localRestrictionTo hΩ B = localInclusion (Finset.union_subset_union_right hsub)
         (hγ.localRestrictionTo (subset_union_sdiff_target Λ Δ 𝓝) B) :=
     N.embed_injective (Δ ∪ Γ) <| by
@@ -573,7 +285,8 @@ theorem embeddedSupportAlgebraOn_eq_embeddedSupportAlgebra (hγ : N.PropagatesWi
         ⟨hγ.localRestrictionTo _ B, ⟨B, rfl⟩, rfl⟩ _ _
     · exact zero_mem _
   · rw [Matrix.left_support_algebra_le_iff]; rintro _ ⟨_, ⟨B, rfl⟩, rfl⟩ i₀ j₀
-    let extCfg (c : Config V α ((Λ + 𝓝) \ Δ)) : Config V α Γ := fun k ↦
+    let extCfg (c : ManyBody.RegionConfig (fun _ : V ↦ α) ((Λ + 𝓝) \ Δ)) :
+        ManyBody.RegionConfig (fun _ : V ↦ α) Γ := fun k ↦
       if hk : k.val ∈ (Λ + 𝓝) \ Δ then c ⟨k.val, hk⟩ else Classical.choice ‹Nonempty α›
     have hext (c) : (fun k : ↥((Λ + 𝓝) \ Δ) ↦ extCfg c ⟨k.val, hsub k.property⟩) = c :=
       funext fun k ↦ by simp only [extCfg, dite_eq_left k.property]
@@ -711,7 +424,8 @@ end LocalObservableNet.PropagatesWithin
 arbitrary non-invertible QCA homomorphism \(\gamma\) (SW lines 309--318, 920--941, 1199--1226). -/
 theorem quasiLocal_embeddedSupportAlgebra_unitCube_sub_eq_map_quadrantSupportAlgebra
     (s : ℕ) (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
-    {γ : QuasiLocalAlgebra (Fin s → ℤ) α →⋆ₐ[ℂ] QuasiLocalAlgebra (Fin s → ℤ) α}
+    {γ : QuasiLocalAlgebra (fun _ : Fin s → ℤ ↦ α) →⋆ₐ[ℂ]
+      QuasiLocalAlgebra (fun _ : Fin s → ℤ ↦ α)}
     (hγ : (quasiLocalNet (Fin s → ℤ) α).PropagatesWithin γ (cubicNeighborhood s))
     (hcov : (quasiLocalNet (Fin s → ℤ) α).TranslationCovariant γ) (q q₁ : Fin s → ℤ) :
     hγ.embeddedSupportAlgebra
@@ -729,13 +443,9 @@ variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
 
 /-- `SpinChain.QuasiLocalAlgebra` as a translation-covariant net over \(\mathbb Z\)
 (Cirac et al., arXiv:1703.09188, Appendix, lines 2285--2298). -/
-noncomputable def quasiLocalNet (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
-    SpinLattice.LocalObservableNet ℤ α (QuasiLocalAlgebra α) where
-  embed := quasiLocalObservable α
-  embed_injective := quasiLocalObservable_injective α
-  embed_localInclusion := quasiLocalObservable_localInclusion α
-  translate := quasiLocalTranslation α
-  translate_embed := quasiLocalTranslation_quasiLocalObservable α
+noncomputable abbrev quasiLocalNet (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
+    SpinLattice.LocalObservableNet ℤ α (QuasiLocalAlgebra α) :=
+  SpinLattice.quasiLocalNet ℤ α
 
 /-- Finite propagation of a `SpinChain` automorphism yields homomorphism-level propagation. -/
 lemma propagatesWithin_toNet {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}

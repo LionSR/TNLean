@@ -223,11 +223,9 @@ No uniformity or translation covariance is assumed.
 \begin{definition}[Site-dependent finite-region observable algebras]
     \label{def:qca_site_dependent_local_algebras}
     \lean{SiteDependentChain.Config,
-        SiteDependentChain.LocalAlgebra,
-        SiteDependentChain.localInclusion,
-        SiteDependentChain.bipartiteLocalAlgebraEquiv,
-        SiteDependentChain.tripartiteLocalAlgebraEquiv}
+        SiteDependentChain.LocalAlgebra}
     \leanok
+    \uses{def:qca_lattice_local_algebras}
     For each finite region $\Lambda\subset\mathbb Z$, let
     \begin{align}
         \mathcal C_d(\Lambda)
@@ -249,15 +247,15 @@ No uniformity or translation covariance is assumed.
     \label{lem:qca_site_dependent_local_inclusions}
     \lean{SiteDependentChain.card_config,
         SiteDependentChain.card_config_pair,
-        SiteDependentChain.localInclusion_injective,
-        SiteDependentChain.localInclusion_norm,
-        SiteDependentChain.localInclusion_refl,
-        SiteDependentChain.localInclusion_trans,
-        SiteDependentChain.localInclusion_commute_of_disjoint,
-        SiteDependentChain.bipartiteLocalAlgebraEquiv_localInclusion_left,
-        SiteDependentChain.bipartiteLocalAlgebraEquiv_localInclusion_right,
-        SiteDependentChain.tripartiteLocalAlgebraEquiv_localInclusion_left,
-        SiteDependentChain.tripartiteLocalAlgebraEquiv_localInclusion_right}
+        SpinSystem.localInclusion_injective,
+        SpinSystem.localInclusion_norm,
+        SpinSystem.localInclusion_refl,
+        SpinSystem.localInclusion_trans,
+        SpinSystem.localInclusion_commute_of_disjoint,
+        SpinSystem.bipartiteLocalAlgebraEquiv_localInclusion_left,
+        SpinSystem.bipartiteLocalAlgebraEquiv_localInclusion_right,
+        SpinSystem.tripartiteLocalAlgebraEquiv_localInclusion_left,
+        SpinSystem.tripartiteLocalAlgebraEquiv_localInclusion_right}
     \leanok
     \uses{def:qca_site_dependent_local_algebras}
     Every finite region $\Lambda\subset\mathbb Z$ has configuration count
@@ -285,15 +283,11 @@ No uniformity or translation covariance is assumed.
     \label{def:qca_site_dependent_quasi_local}
     \lean{SiteDependentChain.AlgebraicLocalAlgebra,
         SiteDependentChain.localObservable,
-        SiteDependentChain.algebraicLocalAlgebraLift,
         SiteDependentChain.QuasiLocalAlgebra,
-        SiteDependentChain.algebraicToQuasiLocal,
         SiteDependentChain.quasiLocalObservable,
-        SiteDependentChain.matrixToQuasiLocalObservable,
-        SiteDependentChain.bipartiteMatrixToQuasiLocalObservable,
-        SiteDependentChain.QuasiLocalSupportedIn}
+        SiteDependentChain.matrixToQuasiLocalObservable}
     \leanok
-    \uses{def:qca_site_dependent_local_algebras,lem:qca_site_dependent_local_inclusions}
+    \uses{def:qca_site_dependent_local_algebras,lem:qca_site_dependent_local_inclusions,def:qca_lattice_quasi_local_algebra}
     The algebraic local algebra $\mathcal A_{\mathrm{loc}}(d)$ is the directed
     limit of $\{\mathcal A_\Lambda(d)\}_{\Lambda\Subset\mathbb Z}$ along the
     canonical inclusions, equipped with the unique well-defined $C^*$-norm
@@ -305,19 +299,19 @@ No uniformity or translation covariance is assumed.
 
 \begin{lemma}[Isometric embeddings, density, and disjoint commutation]
     \label{lem:qca_site_dependent_quasi_local_properties}
-    \lean{SiteDependentChain.localObservable_localInclusion,
-        SiteDependentChain.localObservable_injective,
-        SiteDependentChain.algebraicLocalAlgebraLift_localObservable,
-        SiteDependentChain.algebraicLocalAlgebra_starAlgHom_ext,
-        SiteDependentChain.norm_quasiLocalObservable,
-        SiteDependentChain.quasiLocalObservable_isometry,
-        SiteDependentChain.quasiLocalObservable_injective,
-        SiteDependentChain.quasiLocalObservable_localInclusion,
-        SiteDependentChain.dense_iUnion_range_quasiLocalObservable,
-        SiteDependentChain.quasiLocalObservable_commute_of_disjoint,
-        SiteDependentChain.QuasiLocalSupportedIn.commute_of_disjoint,
-        SiteDependentChain.bipartiteMatrixToQuasiLocalObservable_leftKroneckerEmbed,
-        SiteDependentChain.bipartiteMatrixToQuasiLocalObservable_rightKroneckerEmbed}
+    \lean{SpinSystem.localObservable_localInclusion,
+        SpinSystem.localObservable_injective,
+        SpinSystem.algebraicLocalAlgebraLift_localObservable,
+        SpinSystem.algebraicLocalAlgebra_starAlgHom_ext,
+        SpinSystem.norm_quasiLocalObservable,
+        SpinSystem.quasiLocalObservable_isometry,
+        SpinSystem.quasiLocalObservable_injective,
+        SpinSystem.quasiLocalObservable_localInclusion,
+        SpinSystem.dense_iUnion_range_quasiLocalObservable,
+        SpinSystem.quasiLocalObservable_commute_of_disjoint,
+        SpinSystem.QuasiLocalSupportedIn.commute_of_disjoint,
+        SpinSystem.bipartiteMatrixToQuasiLocalObservable_leftKroneckerEmbed,
+        SpinSystem.bipartiteMatrixToQuasiLocalObservable_rightKroneckerEmbed}
     \leanok
     \uses{def:qca_site_dependent_quasi_local}
     The finite-region embeddings $\iota_\Lambda\colon\mathcal A_\Lambda(d)\to\mathcal A(d)$
@@ -338,10 +332,10 @@ No uniformity or translation covariance is assumed.
 
 \begin{theorem}[Even-pair generation and scalar center of $\mathcal A(d)$]
     \label{thm:qca_site_dependent_generation_and_center}
-    \lean{SiteDependentChain.range_localObservable_union,
+    \lean{SpinSystem.range_localObservable_union,
         SiteDependentChain.iSup_range_localObservable_evenPair,
-        SiteDependentChain.existsUnique_eq_smul_one_of_commute,
-        SiteDependentChain.quasiLocalAlgebra_center_eq_bot,
+        SpinSystem.existsUnique_eq_smul_one_of_commute,
+        SpinSystem.quasiLocalAlgebra_center_eq_bot,
         SiteDependentChain.commute_of_forall_commute_image_evenPair}
     \leanok
     \uses{lem:qca_site_dependent_quasi_local_properties}

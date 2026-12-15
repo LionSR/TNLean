@@ -22,6 +22,8 @@ across all nearest-neighbour blocking lengths.
 -/
 
 open scoped BigOperators ComplexOrder Kronecker
+open SpinSystem hiding LocalAlgebra AlgebraicLocalAlgebra QuasiLocalAlgebra
+  localObservable quasiLocalObservable matrixToQuasiLocalObservable
 
 namespace SiteDependentChain
 
@@ -34,22 +36,23 @@ variable {A B C : Type*} [NormedRing A] [NormedRing B] [NormedRing C] [NormedAlg
   [Algebra ℂ S] [Algebra ℂ T] [StarRing R] [StarRing S] [StarRing T] [StarModule ℂ S]
   [StarModule ℂ T]
 
-private noncomputable def complHom
+/-- Underlying star-algebra homomorphism of a completion equivalence. -/
+noncomputable def complHom
     (e : UniformSpace.Completion A ≃⋆ₐ[ℂ] UniformSpace.Completion B) :
     UniformSpace.Completion A →⋆ₐ[ℂ] UniformSpace.Completion B := e.toStarAlgHom
 
 omit [StarModule ℂ A] [StarModule ℂ B] in
-private lemma complHom_eq (e : UniformSpace.Completion A ≃⋆ₐ[ℂ] UniformSpace.Completion B) :
+lemma complHom_eq (e : UniformSpace.Completion A ≃⋆ₐ[ℂ] UniformSpace.Completion B) :
     complHom e = e.toStarAlgHom := rfl
 
-private lemma mem_starRange_iff {f : R →⋆ₐ[ℂ] S} {x : S} :
+lemma mem_starRange_iff {f : R →⋆ₐ[ℂ] S} {x : S} :
     x ∈ f.range ↔ ∃ a, f a = x := Iff.rfl
 
-private lemma starRange_comp [StarModule ℂ R] (g : S →⋆ₐ[ℂ] T) (f : R →⋆ₐ[ℂ] S) :
+lemma starRange_comp [StarModule ℂ R] (g : S →⋆ₐ[ℂ] T) (f : R →⋆ₐ[ℂ] S) :
     (g.comp f).range = f.range.map g := by
   rw [StarAlgHom.range_eq_map_top, ← StarSubalgebra.map_map, ← StarAlgHom.range_eq_map_top]
 
-private lemma map_complHom_symm_map
+lemma map_complHom_symm_map
     (e : UniformSpace.Completion A ≃⋆ₐ[ℂ] UniformSpace.Completion B)
     (U : StarSubalgebra ℂ (UniformSpace.Completion A)) :
     (U.map (complHom e)).map (complHom e.symm) = U := by
@@ -58,7 +61,7 @@ private lemma map_complHom_symm_map
       StarAlgHom.ext e.symm_apply_apply,
     StarSubalgebra.map_id]
 
-private lemma starRange_trans [StarModule ℂ R]
+lemma starRange_trans [StarModule ℂ R]
     (e₁ : UniformSpace.Completion A ≃⋆ₐ[ℂ] UniformSpace.Completion B)
     (e₂ : UniformSpace.Completion B ≃⋆ₐ[ℂ] UniformSpace.Completion C)
     (f : R →⋆ₐ[ℂ] UniformSpace.Completion A) :
@@ -67,7 +70,8 @@ private lemma starRange_trans [StarModule ℂ R]
   rw [show complHom (e₁.trans e₂) = (complHom e₂).comp (complHom e₁) from rfl,
     starRange_comp, ← StarSubalgebra.map_map, ← starRange_comp]
 
-private noncomputable def complEquivMap
+/-- Equivalence between a star-subalgebra and its image under a completion equivalence. -/
+noncomputable def complEquivMap
     (e : UniformSpace.Completion A ≃⋆ₐ[ℂ] UniformSpace.Completion B)
     (U : StarSubalgebra ℂ (UniformSpace.Completion A)) :
     ↥U ≃⋆ₐ[ℂ] ↥(U.map (complHom e)) :=
@@ -171,16 +175,16 @@ private noncomputable def cellConfigEquiv (d : ℤ → ℕ) (f : ℤ → ℤ) (n
 
 private noncomputable def regroupConfigEquiv (d : ℤ → ℕ) {f : ℤ → ℤ} (hf : StrictMono f)
     (Λ : Finset ℤ) : Config (regroupDim d f) Λ ≃ Config d (regroupExpand f Λ) where
-  toFun cfg y := cellConfigEquiv d f (regroupCellOf hf y.1)
-    (cfg ⟨regroupCellOf hf y.1, (mem_regroupExpand_iff hf).mp y.2⟩)
-    ⟨y.1, (regroupCellOf_eq_iff hf).mp rfl⟩
-  invFun cfg n := (cellConfigEquiv d f n.1).symm fun y ↦
-    cfg ⟨y.1, Finset.mem_biUnion.mpr ⟨n.1, n.2, y.2⟩⟩
+  toFun cfg y := cellConfigEquiv d f (regroupCellOf hf y.val)
+    (cfg ⟨regroupCellOf hf y.val, (mem_regroupExpand_iff hf).mp y.property⟩)
+    ⟨y.val, (regroupCellOf_eq_iff hf).mp rfl⟩
+  invFun cfg n := (cellConfigEquiv d f n.val).symm fun y ↦
+    cfg ⟨y.val, Finset.mem_biUnion.mpr ⟨n.val, n.property, y.property⟩⟩
   left_inv cfg := by
-    funext n; apply (cellConfigEquiv d f n.1).injective; rw [Equiv.apply_symm_apply]; funext y
-    exact (show ∀ (m : ℤ) (hm : m ∈ Λ) (hy : y.1 ∈ regroupCell f m), m = n.1 →
-      cellConfigEquiv d f m (cfg ⟨m, hm⟩) ⟨y.1, hy⟩ = cellConfigEquiv d f n.1 (cfg n) y
-      from by rintro m _ _ rfl; rfl) _ _ _ ((regroupCellOf_eq_iff hf).mpr y.2)
+    funext n; apply (cellConfigEquiv d f n.val).injective; rw [Equiv.apply_symm_apply]; funext y
+    exact (show ∀ (m : ℤ) (hm : m ∈ Λ) (hy : y.val ∈ regroupCell f m), m = n.val →
+      cellConfigEquiv d f m (cfg ⟨m, hm⟩) ⟨y.val, hy⟩ = cellConfigEquiv d f n.val (cfg n) y
+      from by rintro m _ _ rfl; rfl) _ _ _ ((regroupCellOf_eq_iff hf).mpr y.property)
   right_inv cfg := by funext y; simp only [Equiv.apply_symm_apply]
 
 private noncomputable def regroupLocalEquiv (d : ℤ → ℕ) {f : ℤ → ℤ} (hf : StrictMono f)
@@ -201,20 +205,20 @@ private lemma regroupLocalEquiv_localInclusion (d : ℤ → ℕ) {f : ℤ → �
   rw [ManyBody.subregionPlace_apply, ManyBody.subregionPlace_apply]
   refine if_congr ⟨fun hxy w hw ↦ ?_, fun hxy n hn ↦ ?_⟩
     (congrArg₂ (CStarMatrix.ofMatrix.symm A) (funext fun _ ↦ rfl) (funext fun _ ↦ rfl)) rfl
-  · have hEq := hxy ⟨regroupCellOf hf w.1, (mem_regroupExpand_iff hf).mp w.2⟩
+  · have hEq := hxy ⟨regroupCellOf hf w.val, (mem_regroupExpand_iff hf).mp w.property⟩
       fun hm ↦ hw ((mem_regroupExpand_iff hf).mpr hm)
     simpa only [e, regroupConfigEquiv, Equiv.coe_fn_symm_mk, Equiv.apply_symm_apply] using
-      congrFun (congrArg (cellConfigEquiv d f (regroupCellOf hf w.1)) hEq)
-        ⟨w.1, (regroupCellOf_eq_iff hf).mp rfl⟩
-  · apply (cellConfigEquiv d f n.1).injective
+      congrFun (congrArg (cellConfigEquiv d f (regroupCellOf hf w.val)) hEq)
+        ⟨w.val, (regroupCellOf_eq_iff hf).mp rfl⟩
+  · apply (cellConfigEquiv d f n.val).injective
     simp only [e, regroupConfigEquiv, Equiv.coe_fn_symm_mk, Equiv.apply_symm_apply]; funext w
-    exact hxy ⟨w.1, Finset.mem_biUnion.mpr ⟨n.1, n.2, w.2⟩⟩ fun hm ↦
-      hn (((regroupCellOf_eq_iff hf).mpr w.2) ▸ (mem_regroupExpand_iff hf).mp hm)
+    exact hxy ⟨w.val, Finset.mem_biUnion.mpr ⟨n.val, n.property, w.property⟩⟩ fun hm ↦
+      hn (((regroupCellOf_eq_iff hf).mpr w.property) ▸ (mem_regroupExpand_iff hf).mp hm)
 
 private noncomputable def regroupAlgebraicEquiv (d : ℤ → ℕ) [∀ y, NeZero (d y)]
     {f : ℤ → ℤ} (hf : StrictMono f) :
     AlgebraicLocalAlgebra (regroupDim d f) ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra d :=
-  let fwd := algebraicLocalAlgebraLift
+  let fwd := algebraicLocalAlgebraLift (X := fun y : ℤ ↦ Fin (regroupDim d f y))
     (fun Λ ↦ (localObservable d (regroupExpand f Λ)).comp
       (regroupLocalEquiv d hf Λ).toStarAlgHom)
     fun _ _ hΛΓ A ↦ by
@@ -236,14 +240,8 @@ private noncomputable def regroupAlgebraicEquiv (d : ℤ → ℕ) [∀ y, NeZero
 (GNVW, arXiv:0910.3675v2, Section 7.2). -/
 noncomputable def regroupQuasiLocalEquiv (d : ℤ → ℕ) [∀ y, NeZero (d y)] {f : ℤ → ℤ}
     (hf : StrictMono f) : QuasiLocalAlgebra (regroupDim d f) ≃⋆ₐ[ℂ] QuasiLocalAlgebra d :=
-  have hnorm (x : AlgebraicLocalAlgebra (regroupDim d f)) :
-      ‖regroupAlgebraicEquiv d hf x‖ = ‖x‖ :=
+  completionEquivOfNormPreserving (regroupAlgebraicEquiv d hf) fun x ↦
     x.induction _ fun Λ A ↦ StarAlgEquiv.norm_map (regroupLocalEquiv d hf Λ) A
-  UniformSpace.Completion.mapStarAlgEquiv (regroupAlgebraicEquiv d hf)
-    (AddMonoidHomClass.isometry_of_norm (regroupAlgebraicEquiv d hf) hnorm).continuous
-    (AddMonoidHomClass.isometry_of_norm (regroupAlgebraicEquiv d hf).symm fun x ↦ by
-      simpa only [StarAlgEquiv.apply_symm_apply] using
-        (hnorm ((regroupAlgebraicEquiv d hf).symm x)).symm).continuous
 
 /-- `regroupQuasiLocalEquiv` maps the finite-region algebra on \(\Lambda\) onto the algebra on
 `regroupExpand f Λ`. -/
@@ -256,12 +254,12 @@ theorem regroupQuasiLocalEquiv_range (d : ℤ → ℕ) [∀ y, NeZero (d y)] {f 
       quasiLocalObservable d (regroupExpand f Λ) (regroupLocalEquiv d hf Λ A) := by
     unfold regroupQuasiLocalEquiv
     exact UniformSpace.Completion.mapStarAlgEquiv_coe (regroupAlgebraicEquiv d hf) _ _ _
-  ext x; simp only [mem_starRange_iff, StarAlgHom.comp_apply, StarAlgEquiv.toStarAlgHom_apply]
+  ext x
   exact ⟨fun ⟨A, h⟩ ↦ ⟨regroupLocalEquiv d hf Λ A, (hobs A).symm.trans h⟩,
     fun ⟨B, h⟩ ↦ ⟨(regroupLocalEquiv d hf Λ).symm B,
-      by rw [hobs, StarAlgEquiv.apply_symm_apply, h]⟩⟩
+      (hobs _).trans (by rw [StarAlgEquiv.apply_symm_apply]; exact h)⟩⟩
 
-private lemma regroupQuasiLocalEquiv_map (d : ℤ → ℕ) [∀ y, NeZero (d y)] {f : ℤ → ℤ}
+lemma regroupQuasiLocalEquiv_map (d : ℤ → ℕ) [∀ y, NeZero (d y)] {f : ℤ → ℤ}
     (hf : StrictMono f) (Λ : Finset ℤ) :
     (quasiLocalObservable (regroupDim d f) Λ).range.map (complHom (regroupQuasiLocalEquiv d hf)) =
       (quasiLocalObservable d (regroupExpand f Λ)).range := by
@@ -291,11 +289,7 @@ open PropagatesWithin
 variable {d : ℤ → ℕ} [∀ y, NeZero (d y)]
   {ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d}
 
-private lemma range_mono {Λ Γ : Finset ℤ} (hΛΓ : Λ ⊆ Γ) :
-    (quasiLocalObservable d Λ).range ≤ (quasiLocalObservable d Γ).range := fun _ ⟨A, h⟩ ↦
-  ⟨localInclusion hΛΓ A, (quasiLocalObservable_localInclusion d hΛΓ A).trans h⟩
-
-private lemma regroup_range_image {f : ℤ → ℤ} (hf : StrictMono f)
+lemma regroup_range_image {f : ℤ → ℤ} (hf : StrictMono f)
     (ω : QuasiLocalAlgebra d ≃⋆ₐ[ℂ] QuasiLocalAlgebra d) (Λ : Finset ℤ) :
     (((complHom (regroupAut hf ω)).comp (quasiLocalObservable (regroupDim d f) Λ)).range).map
         (complHom (regroupQuasiLocalEquiv d hf)) =
@@ -321,7 +315,8 @@ theorem PropagatesWithin.regroup {f : ℤ → ℤ} (hf : StrictMono f)
       regroupQuasiLocalEquiv_map d hf _]
     refine StarSubalgebra.map_mono fun _ hz ↦ ?_
     obtain ⟨B, rfl⟩ := mem_starRange_iff.mp hz
-    exact range_mono (regionSumset_regroupExpand_subset hf Λ) (hω _ _ ⟨B, rfl⟩)) ⟨A, rfl⟩
+    exact range_quasiLocalObservable_mono _ (regionSumset_regroupExpand_subset hf Λ)
+      (hω _ _ ⟨B, rfl⟩)) ⟨A, rfl⟩
 
 private lemma range_Ico_union {a b c : ℤ} (hab : a ≤ b) (hbc : b ≤ c) :
     (quasiLocalObservable d (Finset.Ico a c)).range =
@@ -331,10 +326,9 @@ private lemma range_Ico_union {a b c : ℤ} (hab : a ≤ b) (hbc : b ≤ c) :
     Finset.disjoint_left.mpr fun _ h1 h2 ↦ by simp only [Finset.mem_Ico] at h1 h2; omega
   rw [show Finset.Ico a c = Finset.Ico a b ∪ Finset.Ico b c by
     ext y; simp only [Finset.mem_Ico, Finset.mem_union]; omega]
-  simp only [quasiLocalObservable, starRange_comp, ← StarSubalgebra.map_sup,
-    ← range_localObservable_union d hd]
+  exact range_quasiLocalObservable_union _ hd
 
-private lemma embeddedEvenSupportAlgebra_eq_of_split
+lemma embeddedEvenSupportAlgebra_eq_of_split
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ)
     {FL FR : StarSubalgebra ℂ (QuasiLocalAlgebra d)}
     (hFL : FL ≤ (quasiLocalObservable d (SpinChain.leftPair x)).range)
@@ -352,7 +346,7 @@ private lemma embeddedEvenSupportAlgebra_eq_of_split
       congrArg (quasiLocalObservable d Λ) (CStarMatrix.ofMatrixStarAlgEquiv.apply_symm_apply A)
     exact ⟨CStarMatrix.ofMatrixStarAlgEquiv.symm A, hA.symm ▸ hz, hA⟩
   let hLP := SpinChain.disjoint_leftPair_rightPair x
-  let φ := bipartiteMatrixToQuasiLocalObservable (d := d) hLP
+  let φ := bipartiteMatrixToQuasiLocalObservable (X := fun y : ℤ ↦ Fin (d y)) hLP
   let fL := matrixToQuasiLocalObservable d (SpinChain.leftPair x)
   let fR := matrixToQuasiLocalObservable d (SpinChain.rightPair x)
   let rhs := (FL.comap fL).map (Matrix.leftKroneckerEmbed (n := Config d _)) ⊔
@@ -373,7 +367,7 @@ private lemma embeddedEvenSupportAlgebra_eq_of_split
   have hmem {U V : StarSubalgebra ℂ _} (h : U.map φ = V.map φ) : U ≤ V := fun X hX ↦ by
     obtain ⟨Y, hY, hYX⟩ := StarSubalgebra.mem_map.mp
       (show φ X ∈ V.map φ by rw [← h]; exact ⟨X, hX, rfl⟩)
-    exact ((quasiLocalObservable_injective d _).comp
+    exact ((quasiLocalObservable_injective (fun y : ℤ ↦ Fin (d y)) _).comp
       (bipartiteLocalAlgebraEquiv hLP).symm.injective) hYX ▸ hY
   have hL : evenSupportAlgebra hω x = FL.comap fL := by
     rw [evenSupportAlgebra, le_antisymm (hmem hMapEq) (hmem hMapEq.symm)]
@@ -392,23 +386,48 @@ private noncomputable def rangeLocalMatrixEquiv
     (d : ℤ → ℕ) [∀ y, NeZero (d y)] (Λ : Finset ℤ) :
     ↥((quasiLocalObservable d Λ).range) ≃⋆ₐ[ℂ]
       Matrix (Fin (∏ y ∈ Λ, d y)) (Fin (∏ y ∈ Λ, d y)) ℂ :=
-  ((StarAlgEquiv.ofInjective _ (quasiLocalObservable_injective d Λ)).symm.trans
+  ((StarAlgEquiv.ofInjective _
+      (quasiLocalObservable_injective (fun y : ℤ ↦ Fin (d y)) Λ)).symm.trans
     CStarMatrix.ofMatrixStarAlgEquiv.symm).trans (Matrix.matrixReindexStarAlgEquiv
       ((Fintype.equivFin (Config d Λ)).trans (finCongr (card_config d Λ))))
 
-private lemma evenSupport_le_leftPair (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
+lemma evenSupport_le_leftPair (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
     embeddedEvenSupportAlgebra hω x ≤ (quasiLocalObservable d (SpinChain.leftPair x)).range :=
   fun _ ⟨M, _, h⟩ ↦ ⟨CStarMatrix.ofMatrix M, h⟩
 
-private lemma oddSupport_le_rightPair (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
+lemma oddSupport_le_rightPair (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :
     embeddedOddSupportAlgebra hω x ≤ (quasiLocalObservable d (SpinChain.rightPair x)).range :=
   fun _ ⟨M, _, h⟩ ↦ ⟨CStarMatrix.ofMatrix M, h⟩
 
-private noncomputable def suppEmbEquiv (Λ : Finset ℤ)
-    (S : StarSubalgebra ℂ (Matrix (Config d Λ) (Config d Λ) ℂ)) :
-    ↥S ≃⋆ₐ[ℂ] ↥(S.map (matrixToQuasiLocalObservable d Λ)) :=
-  S.equivMapOfInjective _
-    ((quasiLocalObservable_injective d Λ).comp CStarMatrix.ofMatrixStarAlgEquiv.injective)
+lemma gnvwIndex_eq_of_regionPreservingEquiv
+    {d₁ d₂ : ℤ → ℕ} [∀ y, NeZero (d₁ y)] [∀ y, NeZero (d₂ y)]
+    {ω₁ : QuasiLocalAlgebra d₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra d₁}
+    {ω₂ : QuasiLocalAlgebra d₂ ≃⋆ₐ[ℂ] QuasiLocalAlgebra d₂}
+    (hω₁ : PropagatesWithin ω₁ (Finset.Icc (-1) 1))
+    (hω₂ : PropagatesWithin ω₂ (Finset.Icc (-1) 1))
+    (Ψ : QuasiLocalAlgebra d₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra d₂) (hd0 : d₁ 0 = d₂ 0)
+    (hΨ : ∀ Λ : Finset ℤ, ((complHom Ψ).comp (quasiLocalObservable d₁ Λ)).range =
+      (quasiLocalObservable d₂ Λ).range) (hconj : ∀ x, Ψ (ω₁ x) = ω₂ (Ψ x)) :
+    gnvwIndex hω₁ = gnvwIndex hω₂ := by
+  have hmap Λ : ((quasiLocalObservable d₁ Λ).range).map (complHom Ψ) =
+      (quasiLocalObservable d₂ Λ).range := by rw [← starRange_comp, hΨ Λ]
+  have hEvenEq := embeddedEvenSupportAlgebra_eq_of_split hω₂ 0
+    ((StarSubalgebra.map_mono (evenSupport_le_leftPair hω₁ 0)).trans_eq (hmap _))
+    ((StarSubalgebra.map_mono (oddSupport_le_rightPair hω₁ 0)).trans_eq (hmap _)) (by
+      rw [← StarSubalgebra.map_sup, ← hω₁.range_image_evenPair_eq_adjacentSupportJoin 0,
+        ← complHom_eq ω₁, ← starRange_comp,
+        show (complHom Ψ).comp ((complHom ω₁).comp (quasiLocalObservable d₁ _)) =
+          (complHom ω₂).comp ((complHom Ψ).comp (quasiLocalObservable d₁ _)) from
+          StarAlgHom.ext fun _ ↦ hconj _, starRange_comp (complHom ω₂),
+        starRange_comp (complHom ω₂), hΨ _])
+  obtain ⟨e1⟩ := (supportAlgebraMatrixSize_spec hω₁).2.1 0
+  let eSwap : ↥(embeddedEvenSupportAlgebra hω₂ 0) ≃⋆ₐ[ℂ]
+      ↥(embeddedEvenSupportAlgebra hω₁ 0) := by
+    rw [hEvenEq]; exact (complEquivMap Ψ _).symm
+  apply Subtype.ext; change (gnvwIndex hω₁ : ℚ) = _
+  rw [coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv hω₂ 0
+      ((supportEmbeddingEquiv _ _).trans (eSwap.trans ((supportEmbeddingEquiv _ _).symm.trans e1))),
+    coe_gnvwIndex_eq_even hω₁ 0, mul_zero, hd0]
 
 private lemma propagatesWithin_and_gnvwIndex_of_regionPreservingEquiv
     {d₁ d₂ : ℤ → ℕ} [∀ y, NeZero (d₁ y)] [∀ y, NeZero (d₂ y)]
@@ -428,29 +447,13 @@ private lemma propagatesWithin_and_gnvwIndex_of_regionPreservingEquiv
     obtain ⟨C, hC⟩ := hω₁ Λ _ ⟨B, rfl⟩
     exact mem_starRange_iff.mp <| show ω₂ _ ∈ _ by
       rw [← hA, ← hB, ← hconj, ← hC, ← hΨ _]; exact ⟨C, rfl⟩
-  refine ⟨hω₂, ?_⟩
   have hd0 : d₁ 0 = d₂ 0 := by
     let e0 : ↥((quasiLocalObservable d₁ {0}).range.map (complHom Ψ)) ≃⋆ₐ[ℂ]
         Matrix (Fin (∏ y ∈ ({0} : Finset ℤ), d₂ y)) _ ℂ := by
       rw [hmap {0}]; exact rangeLocalMatrixEquiv d₂ {0}
     simpa only [Finset.prod_singleton] using Matrix.matrixAlgEquiv_fin_eq
       (((rangeLocalMatrixEquiv d₁ {0}).symm.trans ((complEquivMap Ψ _).trans e0)).toAlgEquiv)
-  have hEvenEq := embeddedEvenSupportAlgebra_eq_of_split hω₂ 0
-    ((StarSubalgebra.map_mono (evenSupport_le_leftPair hω₁ 0)).trans_eq (hmap _))
-    ((StarSubalgebra.map_mono (oddSupport_le_rightPair hω₁ 0)).trans_eq (hmap _)) (by
-      rw [← StarSubalgebra.map_sup, ← hω₁.range_image_evenPair_eq_adjacentSupportJoin 0,
-        ← complHom_eq ω₁, ← starRange_comp,
-        show (complHom Ψ).comp ((complHom ω₁).comp (quasiLocalObservable d₁ _)) =
-          (complHom ω₂).comp ((complHom Ψ).comp (quasiLocalObservable d₁ _)) from
-          StarAlgHom.ext fun _ ↦ hconj _, starRange_comp, starRange_comp, hΨ _])
-  obtain ⟨e1⟩ := (supportAlgebraMatrixSize_spec hω₁).2.1 0
-  let eSwap : ↥(embeddedEvenSupportAlgebra hω₂ 0) ≃⋆ₐ[ℂ]
-      ↥(embeddedEvenSupportAlgebra hω₁ 0) := by
-    rw [hEvenEq]; exact (complEquivMap Ψ _).symm
-  apply Subtype.ext; change (gnvwIndex hω₁ : ℚ) = _
-  rw [coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv hω₂ 0
-      ((suppEmbEquiv _ _).trans (eSwap.trans ((suppEmbEquiv _ _).symm.trans e1))),
-    coe_gnvwIndex_eq_even hω₁ 0, mul_zero, hd0]
+  exact ⟨hω₂, gnvwIndex_eq_of_regionPreservingEquiv hω₁ hω₂ Ψ hd0 hΨ hconj⟩
 
 private lemma gnvwIndex_regroup_comp {f p g : ℤ → ℤ} (hf : StrictMono f) (hp : StrictMono p)
     (hg : StrictMono g) (hfg : ∀ n, f (p n) = g n)
@@ -516,7 +519,7 @@ private lemma commute_of_range_disjoint {S T : StarSubalgebra ℂ (QuasiLocalAlg
     {Λ Γ : Finset ℤ} (hS : S ≤ (quasiLocalObservable d Λ).range)
     (hT : T ≤ (quasiLocalObservable d Γ).range) (hdisj : Disjoint Λ Γ) (a : S) (b : T) :
     Commute (a : QuasiLocalAlgebra d) b :=
-  QuasiLocalSupportedIn.commute_of_disjoint (hS a.2) (hT b.2) hdisj
+  QuasiLocalSupportedIn.commute_of_disjoint (hS a.property) (hT b.property) hdisj
 
 /-- One-site shift invariance of the site-dependent GNVW index
 (GNVW, arXiv:0910.3675v2, Section 7.2). -/
@@ -527,7 +530,8 @@ theorem PropagatesWithin.gnvwIndex_shiftOne (hω : PropagatesWithin ω (Finset.I
   let Q Λ := (quasiLocalObservable d Λ).range; let R0 := embeddedEvenSupportAlgebra hω 0
   let W Λ := ((complHom ω).comp (quasiLocalObservable d Λ)).range
   let S3 := (embeddedOddSupportAlgebra hω1 1).map (complHom Φ₁)
-  let : Nontrivial (QuasiLocalAlgebra d) := (quasiLocalObservable_injective d ∅).nontrivial
+  let : Nontrivial (QuasiLocalAlgebra d) :=
+    (quasiLocalObservable_injective (fun y : ℤ ↦ Fin (d y)) ∅).nontrivial
   have hΦ Λ := regroupQuasiLocalEquiv_map d strictMono_shiftOne Λ
   have hShift (j : ℤ) : W (Finset.Ico (2 * j + 1) (2 * j + 3)) =
       (embeddedEvenSupportAlgebra hω1 j).map (complHom Φ₁) ⊔
@@ -540,8 +544,9 @@ theorem PropagatesWithin.gnvwIndex_shiftOne (hω : PropagatesWithin ω (Finset.I
       hω1.range_image_evenPair_eq_adjacentSupportJoin j, StarSubalgebra.map_sup]
   have hsub {p q : ℤ} (h1 : 0 ≤ p) (h2 : q ≤ 5) :
       W (Finset.Ico p q) ≤ W (Finset.Ico 0 5) := by
-    dsimp only [W]; rw [starRange_comp, starRange_comp]
-    exact StarSubalgebra.map_mono (range_mono (Finset.Ico_subset_Ico h1 h2))
+    dsimp only [W]; rw [starRange_comp (complHom ω), starRange_comp (complHom ω)]
+    exact StarSubalgebra.map_mono
+      (range_quasiLocalObservable_mono _ (Finset.Ico_subset_Ico h1 h2))
   have h5 : (Q (Finset.Ico 0 5)).map (complHom ω) = R0 ⊔ Q (Finset.Ico 1 4) ⊔ S3 := by
     rw [← starRange_comp]; apply le_antisymm
     · have hmid : Q (Finset.Ico 1 4) ≤ R0 ⊔ Q (Finset.Ico 1 4) ⊔ S3 :=
@@ -551,14 +556,16 @@ theorem PropagatesWithin.gnvwIndex_shiftOne (hω : PropagatesWithin ω (Finset.I
         StarSubalgebra.map_sup, ← starRange_comp, ← starRange_comp, ← starRange_comp]
       refine sup_le (sup_le ?_ (le_trans (fun _ hx ↦ by
         obtain ⟨A, rfl⟩ := mem_starRange_iff.mp hx
-        exact range_mono (by decide) (hω _ _ ⟨A, rfl⟩)) hmid)) ?_
+        exact range_quasiLocalObservable_mono _ (by decide) (hω _ _ ⟨A, rfl⟩)) hmid)) ?_
       · rw [show Finset.Ico (0 : ℤ) 2 = SpinChain.evenPair 0 by decide, complHom_eq ω,
           hω.range_image_evenPair_eq_adjacentSupportJoin 0]
         exact sup_le (le_sup_left.trans le_sup_left)
-          ((oddSupport_le_rightPair hω 0).trans ((range_mono (by decide)).trans hmid))
+          ((oddSupport_le_rightPair hω 0).trans
+            ((range_quasiLocalObservable_mono _ (by decide)).trans hmid))
       · rw [show Finset.Ico (3 : ℤ) 5 = Finset.Ico (2 * 1 + 1) (2 * 1 + 3) by decide]
         exact (hShift 1).trans_le <| sup_le (((StarSubalgebra.map_mono (evenSupport_le_leftPair
-          hω1 1)).trans_eq (hΦ _)).trans ((range_mono (by decide)).trans hmid)) le_sup_right
+          hω1 1)).trans_eq (hΦ _)).trans
+            ((range_quasiLocalObservable_mono _ (by decide)).trans hmid)) le_sup_right
     · have hE := (range_image_Ico_even hω (k := 0) (m := 2) (by omega)).symm.trans_le
         (hsub le_rfl (by omega))
       have hS2 : Q (Finset.Ico 2 4) ≤ W (Finset.Ico 0 5) := by
@@ -572,7 +579,8 @@ theorem PropagatesWithin.gnvwIndex_shiftOne (hω : PropagatesWithin ω (Finset.I
         ((le_sup_right.trans_eq (hShift 1).symm).trans (hsub (by decide) (by decide)))
       rw [show Q (Finset.Ico 1 4) = Q (Finset.Ico 1 3) ⊔ Q (Finset.Ico 3 4) from
         range_Ico_union (by omega) (by omega)]
-      exact sup_le ((le_sup_right.trans le_sup_left).trans hE) ((range_mono (by decide)).trans hS2)
+      exact sup_le ((le_sup_right.trans le_sup_left).trans hE)
+        ((range_quasiLocalObservable_mono _ (by decide)).trans hS2)
   let r0 := supportAlgebraMatrixSize hω 0; let s3 := supportAlgebraMatrixSize hω1 3
   let M := ∏ y ∈ Finset.Ico (1 : ℤ) 4, d y
   have : NeZero M := ⟨Finset.prod_ne_zero_iff.mpr fun y _ ↦ NeZero.ne (d y)⟩
@@ -583,11 +591,12 @@ theorem PropagatesWithin.gnvwIndex_shiftOne (hω : PropagatesWithin ω (Finset.I
   have hUsup : S3 ≤ Q (Finset.Ico 4 6) := (StarSubalgebra.map_mono
     (oddSupport_le_rightPair hω1 1)).trans_eq <| (hΦ _).trans (congrArg Q (by decide))
   have hTotal := StarSubalgebra.commutingSupEquivMatrix _ _
-    (commute_of_range_disjoint (sup_le (hLsup.trans (range_mono (by decide)))
-      (range_mono (by decide)) : _ ≤ Q (Finset.Ico (-1) 4)) hUsup (by decide))
+    (commute_of_range_disjoint (sup_le (hLsup.trans (range_quasiLocalObservable_mono _ (by decide)))
+      (range_quasiLocalObservable_mono _ (by decide)) : _ ≤ Q (Finset.Ico (-1) 4))
+      hUsup (by decide))
     (StarSubalgebra.commutingSupEquivMatrix _ _ (commute_of_range_disjoint hLsup le_rfl (by decide))
-      ((suppEmbEquiv _ _).symm.trans eR0) (rangeLocalMatrixEquiv d (Finset.Ico 1 4)))
-    ((complEquivMap Φ₁ _).symm.trans ((suppEmbEquiv _ _).symm.trans eS3))
+      ((supportEmbeddingEquiv _ _).symm.trans eR0) (rangeLocalMatrixEquiv d (Finset.Ico 1 4)))
+    ((complEquivMap Φ₁ _).symm.trans ((supportEmbeddingEquiv _ _).symm.trans eS3))
   let e5 : ↥(R0 ⊔ Q (Finset.Ico 1 4) ⊔ S3) ≃⋆ₐ[ℂ]
       Matrix (Fin (∏ y ∈ Finset.Ico (0 : ℤ) 5, d y)) _ ℂ := by
     rw [← h5]; exact (complEquivMap ω _).symm.trans (rangeLocalMatrixEquiv d (Finset.Ico 0 5))
@@ -613,7 +622,8 @@ theorem PropagatesWithin.gnvwIndex_regroup_of_gap_four_even_ends
     (hg4 : ∀ n : ℤ, g n + 4 ≤ g (n + 1)) (hg : StrictMono g)
     (hg0 : g 0 % 2 = 0) (hg2 : g 2 % 2 = 0) :
     gnvwIndex (hω.regroup hg) = gnvwIndex hω := by
-  let : Nontrivial (QuasiLocalAlgebra d) := (quasiLocalObservable_injective d ∅).nontrivial
+  let : Nontrivial (QuasiLocalAlgebra d) :=
+    (quasiLocalObservable_injective (fun y : ℤ ↦ Fin (d y)) ∅).nontrivial
   let k := g 0 / 2; let b := g 1; let m := g 2 / 2; let Φ := regroupQuasiLocalEquiv d hg
   let Q Λ := (quasiLocalObservable d Λ).range
   have ha : g 0 = 2 * k := by omega
@@ -629,13 +639,14 @@ theorem PropagatesWithin.gnvwIndex_regroup_of_gap_four_even_ends
     (FL := FL.map (complHom Φ.symm)) (FR := FR.map (complHom Φ.symm))
     ((StarSubalgebra.map_mono <| by
       rw [show SpinChain.leftPair 0 = Finset.Ico (-1) 1 by decide, regroupExpand_Ico hg]
-      exact sup_le ((evenSupport_le_leftPair hω k).trans (range_mono <| by
+      exact sup_le ((evenSupport_le_leftPair hω k).trans (range_quasiLocalObservable_mono _ <| by
         rw [(pair_eq_Ico k).2.1]; exact Finset.Ico_subset_Ico (by omega) (by omega)))
-        (range_mono (Finset.Ico_subset_Ico (by omega) le_rfl))).trans_eq (hmapSymm _))
+        (range_quasiLocalObservable_mono _
+          (Finset.Ico_subset_Ico (by omega) le_rfl))).trans_eq (hmapSymm _))
     ((StarSubalgebra.map_mono <| by
       rw [show SpinChain.rightPair 0 = Finset.Ico 1 3 by decide, regroupExpand_Ico hg]
-      exact sup_le (range_mono (Finset.Ico_subset_Ico le_rfl (by omega)))
-        ((oddSupport_le_rightPair hω _).trans (range_mono <| by
+      exact sup_le (range_quasiLocalObservable_mono _ (Finset.Ico_subset_Ico le_rfl (by omega)))
+        ((oddSupport_le_rightPair hω _).trans (range_quasiLocalObservable_mono _ <| by
           rw [(pair_eq_Ico _).2.2]; exact Finset.Ico_subset_Ico (by omega) (by omega)))).trans_eq
       (hmapSymm _)) (by
       rw [← StarSubalgebra.map_sup, ← show ((complHom ω).comp
@@ -653,7 +664,8 @@ theorem PropagatesWithin.gnvwIndex_regroup_of_gap_four_even_ends
     (commute_of_range_disjoint (evenSupport_le_leftPair hω k) le_rfl
       (Finset.disjoint_left.mpr fun _ h1 h2 ↦ by
         rw [(pair_eq_Ico k).2.1] at h1; simp only [Finset.mem_Ico] at h1 h2; omega))
-    ((suppEmbEquiv _ _).symm.trans eLk) (rangeLocalMatrixEquiv d (Finset.Ico (2 * k + 1) b))
+    ((supportEmbeddingEquiv _ _).symm.trans eLk)
+      (rangeLocalMatrixEquiv d (Finset.Ico (2 * k + 1) b))
   let eSwap : ↥(embeddedEvenSupportAlgebra (hω.regroup hg) 0) ≃⋆ₐ[ℂ] ↥FL := by
     rw [hEvenG]; exact (complEquivMap Φ.symm FL).symm
   have hDg0 : regroupDim d g 0 = d (2 * k) * M0 := by
@@ -662,7 +674,8 @@ theorem PropagatesWithin.gnvwIndex_regroup_of_gap_four_even_ends
       Finset.prod_insert (by simp)]
   apply Subtype.ext
   rw [coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv (hω.regroup hg) 0
-      ((suppEmbEquiv _ _).trans (eSwap.trans eFL)), mul_zero, hDg0, coe_gnvwIndex_eq_even hω k]
+      ((supportEmbeddingEquiv _ _).trans (eSwap.trans eFL)),
+    mul_zero, hDg0, coe_gnvwIndex_eq_even hω k]
   change ((supportAlgebraMatrixSize hω (2 * k) * M0 : ℕ) : ℚ) /
       ((d (2 * k) * M0 : ℕ) : ℚ) = _
   push_cast; exact mul_div_mul_right _ _ (by exact_mod_cast NeZero.ne M0)
@@ -701,30 +714,6 @@ theorem PropagatesWithin.gnvwIndex_regroup (hω : PropagatesWithin ω (Finset.Ic
 
 end RegroupingIndex
 
-private lemma homogQuasiLocalEquiv_range (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
-    (Λ : Finset ℤ) :
-    ((complHom (homogQuasiLocalEquiv α)).comp (SpinChain.quasiLocalObservable α Λ)).range =
-      (quasiLocalObservable (fun _ ↦ Fintype.card α) Λ).range := by
-  let d0 : ℤ → ℕ := fun _ ↦ Fintype.card α
-  let g := (complHom (homogQuasiLocalEquiv α)).comp (SpinChain.quasiLocalObservable α Λ)
-  have hle : g.range ≤ (quasiLocalObservable d0 Λ).range := fun _ ⟨A, h⟩ ↦
-    ⟨_, (homogQuasiLocalEquiv_quasiLocalObservable α Λ A).symm.trans h⟩
-  let eOut := StarAlgEquiv.ofInjective _ (quasiLocalObservable_injective d0 Λ)
-  let e1 : Matrix (SpinChain.Config α Λ) _ ℂ ≃⋆ₐ[ℂ] _ := CStarMatrix.ofMatrixStarAlgEquiv
-  let e2 : Matrix (Config d0 Λ) _ ℂ ≃⋆ₐ[ℂ] _ := CStarMatrix.ofMatrixStarAlgEquiv
-  let f := e2.symm.toStarAlgHom.comp (eOut.symm.toStarAlgHom.comp
-    ((g.codRestrict _ fun A ↦ hle ⟨A, rfl⟩).comp e1.toStarAlgHom))
-  have hsurj := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (f := f.toLinearMap) (by
-    rw [Module.finrank_matrix, Module.finrank_matrix, SpinChain.card_config, card_config,
-      Finset.prod_const])).mp (e2.symm.injective.comp <| eOut.symm.injective.comp fun _ _ h ↦
-        e1.injective <| SpinChain.quasiLocalObservable_injective α Λ <|
-          EquivLike.injective (homogQuasiLocalEquiv α) (congrArg Subtype.val h))
-  refine le_antisymm hle fun _ ⟨B, hB⟩ ↦ ?_
-  obtain ⟨M, hM⟩ := hsurj (e2.symm B)
-  have h := congrArg (fun x ↦ (eOut x).1)
-    (e2.symm.injective hM : eOut.symm (g.codRestrict _ (fun A ↦ hle ⟨A, rfl⟩) (e1 M)) = B)
-  rw [StarAlgEquiv.apply_symm_apply] at h; exact mem_starRange_iff.mpr ⟨e1 M, h.trans hB⟩
-
 private lemma strictMono_mul_nat (L : ℕ) [NeZero L] :
     StrictMono (fun n : ℤ ↦ (L : ℤ) * n) :=
   fun _ _ h ↦ mul_lt_mul_of_pos_left h (by exact_mod_cast NeZero.pos L)
@@ -744,7 +733,7 @@ end SiteDependentChain
 
 namespace SpinChain
 
-open SiteDependentChain (complHom starRange_comp starRange_trans map_complHom_symm_map
+open SiteDependentChain (complHom complHom_eq starRange_comp starRange_trans map_complHom_symm_map
   mem_starRange_iff homogQuasiLocalEquiv homogQuasiLocalEquiv_range strictMono_mul_nat
   expandedRegion_eq_regroupExpand regroupQuasiLocalEquiv regroupQuasiLocalEquiv_map regroupAut
   propagatesWithin_homogConjugate gnvwIndex_homogConjugate_eq
@@ -779,19 +768,11 @@ private lemma gnvwIndex_blocked_eq_regroup {L : ℕ} [NeZero L]
   obtain ⟨hR, hEq⟩ := propagatesWithin_and_gnvwIndex_of_regionPreservingEquiv
     (regroupAut (strictMono_mul_nat L) (Hα.symm.trans (ω.trans Hα)))
     (propagatesWithin_homogConjugate hL) Ψ (fun Λ ↦ by
-      have hblk : ((complHom (quasiLocalBlocking α L)).comp
-          (quasiLocalObservable (Fin L → α) Λ)).range =
-          (quasiLocalObservable α (expandedRegion L Λ)).range := by
-        ext x; simp only [mem_starRange_iff, StarAlgHom.comp_apply, complHom,
-          StarAlgEquiv.toStarAlgHom_apply]
-        exact ⟨fun ⟨A, h⟩ ↦ ⟨localBlocking α L Λ A,
-            (quasiLocalBlocking_quasiLocalObservable α L Λ A).symm.trans h⟩,
-          fun ⟨B, h⟩ ↦ ⟨(localBlocking α L Λ).symm B, by
-            rw [quasiLocalBlocking_quasiLocalObservable, StarAlgEquiv.apply_symm_apply, h]⟩⟩
       rw [starRange_trans _ Φ.symm, starRange_trans _ Hα, starRange_trans Hβ.symm _,
-        starRange_comp, ← homogQuasiLocalEquiv_range (Fin L → α) Λ, starRange_comp,
-        map_complHom_symm_map Hβ, ← starRange_comp, hblk, ← starRange_comp,
-        homogQuasiLocalEquiv_range, expandedRegion_eq_regroupExpand L Λ,
+        starRange_comp (complHom Hβ.symm), ← homogQuasiLocalEquiv_range (Fin L → α) Λ,
+        ← complHom_eq Hβ, map_complHom_symm_map Hβ, complHom_eq (quasiLocalBlocking α L),
+        quasiLocalBlocking_range α L Λ, complHom_eq Hα,
+        homogQuasiLocalEquiv_range α _, expandedRegion_eq_regroupExpand L Λ,
         ← regroupQuasiLocalEquiv_map _ (strictMono_mul_nat L) Λ, map_complHom_symm_map Φ])
     fun x ↦ by
       simp only [Ψ, Hα, Hβ, Φ, regroupAut, blockedAutomorphism, StarAlgEquiv.trans_apply,

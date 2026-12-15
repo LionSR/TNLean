@@ -192,88 +192,26 @@ attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGro
 
 variable (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
 
-private noncomputable def homogConfigEquiv (Λ : Finset ℤ) :
-    SpinChain.Config α Λ ≃ Config (fun _ ↦ Fintype.card α) Λ :=
-  (Equiv.refl ↥Λ).arrowCongr (Fintype.equivFin α)
-
-private noncomputable def homogLocalEquiv (Λ : Finset ℤ) :
-    SpinChain.LocalAlgebra α Λ ≃⋆ₐ[ℂ] LocalAlgebra (fun _ ↦ Fintype.card α) Λ :=
-  CStarMatrix.reindexₐ ℂ ℂ (homogConfigEquiv α Λ)
-
-omit [Nonempty α] in
-private lemma homogLocalEquiv_localInclusion {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ)
-    (A : SpinChain.LocalAlgebra α Λ) :
-    homogLocalEquiv α Γ (SpinChain.localInclusion h A) =
-      localInclusion h (homogLocalEquiv α Λ A) := by
-  apply CStarMatrix.ext; intro x y
-  change ManyBody.subregionPlace (X := fun _ : ℤ ↦ α) h (CStarMatrix.ofMatrix.symm A)
-      ((homogConfigEquiv α Γ).symm x) ((homogConfigEquiv α Γ).symm y) =
-    ManyBody.subregionPlace (X := fun _ : ℤ ↦ Fin (Fintype.card α)) h
-      (CStarMatrix.ofMatrix.symm (homogLocalEquiv α Λ A)) x y
-  rw [ManyBody.subregionPlace_apply, ManyBody.subregionPlace_apply]
-  refine if_congr ⟨fun hxy w hw ↦ ?_, fun hxy w hw ↦ ?_⟩ rfl rfl
-  · exact (Fintype.equivFin α).symm.injective (hxy w hw)
-  · exact congrArg (Fintype.equivFin α).symm (hxy w hw)
-
-private noncomputable def homogAlgebraicEquiv :
-    SpinChain.AlgebraicLocalAlgebra α ≃⋆ₐ[ℂ] AlgebraicLocalAlgebra (fun _ ↦ Fintype.card α) := by
-  let fwd : SpinChain.AlgebraicLocalAlgebra α →⋆ₐ[ℂ]
-      AlgebraicLocalAlgebra (fun _ ↦ Fintype.card α) :=
-    SpinChain.algebraicLocalAlgebraLift
-      (fun Λ ↦ (localObservable (fun _ ↦ Fintype.card α) Λ).comp
-        (homogLocalEquiv α Λ).toStarAlgHom)
-      (fun _ _ h A ↦ by
-        change localObservable _ _ (homogLocalEquiv α _ (SpinChain.localInclusion h A)) = _
-        rw [homogLocalEquiv_localInclusion, localObservable_localInclusion]; rfl)
-  let bwd : AlgebraicLocalAlgebra (fun _ ↦ Fintype.card α) →⋆ₐ[ℂ]
-      SpinChain.AlgebraicLocalAlgebra α :=
-    algebraicLocalAlgebraLift
-      (fun Λ ↦ (SpinChain.localObservable α Λ).comp (homogLocalEquiv α Λ).symm.toStarAlgHom)
-      (fun _ _ h A ↦ by
-        change SpinChain.localObservable α _ ((homogLocalEquiv α _).symm (localInclusion h A)) = _
-        have hcomm : (homogLocalEquiv α _).symm (localInclusion h A) =
-            SpinChain.localInclusion h ((homogLocalEquiv α _).symm A) :=
-          (homogLocalEquiv α _).injective <| by
-            change homogLocalEquiv α _ ((homogLocalEquiv α _).symm (localInclusion h A)) =
-              homogLocalEquiv α _ (SpinChain.localInclusion h ((homogLocalEquiv α _).symm A))
-            rw [StarAlgEquiv.apply_symm_apply, homogLocalEquiv_localInclusion,
-              StarAlgEquiv.apply_symm_apply]
-        rw [hcomm, SpinChain.localObservable_localInclusion]; rfl)
-  refine
-    { __ := fwd
-      invFun := bwd
-      left_inv := fun x ↦ by
-        induction x using DirectLimit.induction with
-        | _ Λ A =>
-          change SpinChain.localObservable α Λ ((homogLocalEquiv α Λ).symm (homogLocalEquiv α Λ A))
-            = SpinChain.localObservable α Λ A
-          rw [StarAlgEquiv.symm_apply_apply]
-      right_inv := fun x ↦ by
-        induction x using DirectLimit.induction with
-        | _ Λ A =>
-          change localObservable _ Λ (homogLocalEquiv α Λ ((homogLocalEquiv α Λ).symm A)) =
-            localObservable _ Λ A
-          rw [StarAlgEquiv.apply_symm_apply]
-      map_smul' := map_smul fwd }
-
 /-- Canonical star-algebra isomorphism identifying the homogeneous quasi-local algebra
 `SpinChain.QuasiLocalAlgebra α` with the constant-dimension specialization
 `SiteDependentChain.QuasiLocalAlgebra (fun _ ↦ Fintype.card α)`. -/
 noncomputable def homogQuasiLocalEquiv :
     SpinChain.QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra (fun _ ↦ Fintype.card α) :=
-  UniformSpace.Completion.mapStarAlgEquiv (homogAlgebraicEquiv α)
-    (AddMonoidHomClass.isometry_of_norm (homogAlgebraicEquiv α) fun x ↦
-      x.induction _ fun Λ A ↦ StarAlgEquiv.norm_map (homogLocalEquiv α Λ) A).continuous
-    (AddMonoidHomClass.isometry_of_norm (homogAlgebraicEquiv α).symm fun x ↦
-      x.induction _ fun Λ A ↦ StarAlgEquiv.norm_map (homogLocalEquiv α Λ).symm A).continuous
+  SpinSystem.relabelQuasiLocalEquiv (fun _ : ℤ ↦ Fintype.equivFin α)
 
 /-- `homogQuasiLocalEquiv` intertwines finite-region embeddings. -/
 theorem homogQuasiLocalEquiv_quasiLocalObservable (Λ : Finset ℤ) (A : SpinChain.LocalAlgebra α Λ) :
     homogQuasiLocalEquiv α (SpinChain.quasiLocalObservable α Λ A) =
-      quasiLocalObservable (fun _ ↦ Fintype.card α) Λ (homogLocalEquiv α Λ A) := by
-  change UniformSpace.Completion.mapStarAlgEquiv (homogAlgebraicEquiv α) _ _
-      (SpinChain.localObservable α Λ A : SpinChain.QuasiLocalAlgebra α) = _
-  rw [UniformSpace.Completion.mapStarAlgEquiv_coe]; rfl
+      quasiLocalObservable (fun _ ↦ Fintype.card α) Λ
+        (SpinSystem.relabelLocalEquiv (fun _ : ℤ ↦ Fintype.equivFin α) Λ A) :=
+  SpinSystem.relabelQuasiLocalEquiv_quasiLocalObservable (fun _ : ℤ ↦ Fintype.equivFin α) Λ A
+
+/-- `homogQuasiLocalEquiv` maps each finite-region subalgebra onto the corresponding
+constant-dimension finite-region subalgebra. -/
+theorem homogQuasiLocalEquiv_range (Λ : Finset ℤ) :
+    ((SpinChain.quasiLocalObservable α Λ).range).map (homogQuasiLocalEquiv α).toStarAlgHom =
+      (quasiLocalObservable (fun _ ↦ Fintype.card α) Λ).range :=
+  SpinSystem.relabelQuasiLocalEquiv_range (fun _ : ℤ ↦ Fintype.equivFin α) Λ
 
 variable {α}
 
@@ -285,18 +223,19 @@ theorem propagatesWithin_homogConjugate
     PropagatesWithin
       ((homogQuasiLocalEquiv α).symm.trans (ω.trans (homogQuasiLocalEquiv α))) 𝓝 := by
   rintro Λ _ ⟨A, rfl⟩
+  let eL := SpinSystem.relabelLocalEquiv (fun _ : ℤ ↦ Fintype.equivFin α)
   have h1 : (homogQuasiLocalEquiv α).symm
       (quasiLocalObservable (fun _ ↦ Fintype.card α) Λ A) =
-      SpinChain.quasiLocalObservable α Λ ((homogLocalEquiv α Λ).symm A) :=
+      SpinChain.quasiLocalObservable α Λ ((eL Λ).symm A) :=
     (homogQuasiLocalEquiv α).injective <| by
       change homogQuasiLocalEquiv α ((homogQuasiLocalEquiv α).symm
           (quasiLocalObservable (fun _ ↦ Fintype.card α) Λ A)) =
-        homogQuasiLocalEquiv α (SpinChain.quasiLocalObservable α Λ ((homogLocalEquiv α Λ).symm A))
+        homogQuasiLocalEquiv α (SpinChain.quasiLocalObservable α Λ ((eL Λ).symm A))
       rw [StarAlgEquiv.apply_symm_apply, homogQuasiLocalEquiv_quasiLocalObservable,
         StarAlgEquiv.apply_symm_apply]
-  obtain ⟨B, hB⟩ := hω Λ _ ⟨(homogLocalEquiv α Λ).symm A, rfl⟩
-  refine ⟨homogLocalEquiv α _ B, ?_⟩
-  change quasiLocalObservable _ _ (homogLocalEquiv α _ B) =
+  obtain ⟨B, hB⟩ := hω Λ _ ⟨(eL Λ).symm A, rfl⟩
+  refine ⟨eL _ B, ?_⟩
+  change quasiLocalObservable _ _ (eL _ B) =
     homogQuasiLocalEquiv α (ω ((homogQuasiLocalEquiv α).symm (quasiLocalObservable _ Λ A)))
   rw [h1, ← hB, homogQuasiLocalEquiv_quasiLocalObservable]
 
@@ -309,42 +248,39 @@ theorem gnvwIndex_homogConjugate_eq
     PropagatesWithin.gnvwIndex (propagatesWithin_homogConjugate hω) =
       SpinChain.PropagatesWithin.gnvwIndex hω := by
   let hω' := propagatesWithin_homogConjugate hω
-  let eL := homogConfigEquiv α (SpinChain.leftPair 0)
-  let eR := homogConfigEquiv α (SpinChain.rightPair 0)
+  let e := fun _ : ℤ ↦ Fintype.equivFin α
+  let eL := SpinSystem.relabelConfigEquiv e (SpinChain.leftPair 0)
+  let eR := SpinSystem.relabelConfigEquiv e (SpinChain.rightPair 0)
   have hImg : PropagatesWithin.evenPairLocalImage hω' 0 =
       (SpinChain.PropagatesWithin.evenPairLocalImage hω 0).map
         (Matrix.matrixReindexStarAlgEquiv (eL.prodCongr eR)).toStarAlgHom := by
     let hLP := SpinChain.disjoint_leftPair_rightPair 0
     have hcomp (B : SpinChain.LocalAlgebra α (SpinChain.leftPair 0 ∪ SpinChain.rightPair 0)) :
-        bipartiteLocalAlgebraEquiv hLP (homogLocalEquiv α _ B) =
+        SpinSystem.bipartiteLocalAlgebraEquiv hLP (SpinSystem.relabelLocalEquiv e _ B) =
           Matrix.matrixReindexStarAlgEquiv (eL.prodCongr eR)
             (SpinChain.bipartiteLocalAlgebraEquiv hLP B) := by
       ext ⟨p, q⟩ ⟨p', q'⟩
-      change B ((homogConfigEquiv α _).symm ((ManyBody.regionUnionEquiv hLP).symm (p, q)))
-          ((homogConfigEquiv α _).symm ((ManyBody.regionUnionEquiv hLP).symm (p', q'))) =
-        B ((SpinChain.Config.disjointUnionEquiv hLP).symm (eL.symm p, eR.symm q))
-          ((SpinChain.Config.disjointUnionEquiv hLP).symm (eL.symm p', eR.symm q'))
       have hcfg (u : Config (fun _ ↦ Fintype.card α) (SpinChain.leftPair 0))
           (v : Config (fun _ ↦ Fintype.card α) (SpinChain.rightPair 0)) :
-          (homogConfigEquiv α _).symm ((ManyBody.regionUnionEquiv hLP).symm (u, v)) =
-            (SpinChain.Config.disjointUnionEquiv hLP).symm (eL.symm u, eR.symm v) := by
-        apply (SpinChain.Config.disjointUnionEquiv hLP).injective
-        rw [Equiv.apply_symm_apply]
-        apply Prod.ext
-        · simp only [SpinChain.Config.disjointUnionEquiv_apply_fst]
-          funext i
-          simp [SpinChain.Config.restrict, homogConfigEquiv, ManyBody.regionUnionEquiv, eL, i.2]
-        · simp only [SpinChain.Config.disjointUnionEquiv_apply_snd]
-          funext i
-          simp [SpinChain.Config.restrict, homogConfigEquiv, ManyBody.regionUnionEquiv, eR,
-            hLP.notMem_of_mem_right_finset i.2]
+          (SpinSystem.relabelConfigEquiv e _).symm ((ManyBody.regionUnionEquiv hLP).symm (u, v)) =
+            (ManyBody.regionUnionEquiv hLP).symm (eL.symm u, eR.symm v) := by
+        funext i
+        by_cases hi : i.val ∈ SpinChain.leftPair 0 <;>
+          simp [SpinSystem.relabelConfigEquiv, ManyBody.regionUnionEquiv, eL, eR, hi]
+      change CStarMatrix.ofMatrix.symm B
+          ((SpinSystem.relabelConfigEquiv e _).symm ((ManyBody.regionUnionEquiv hLP).symm (p, q)))
+          ((SpinSystem.relabelConfigEquiv e _).symm
+            ((ManyBody.regionUnionEquiv hLP).symm (p', q'))) =
+        CStarMatrix.ofMatrix.symm B
+          ((ManyBody.regionUnionEquiv hLP).symm (eL.symm p, eR.symm q))
+          ((ManyBody.regionUnionEquiv hLP).symm (eL.symm p', eR.symm q'))
       rw [hcfg p q, hcfg p' q']
     have hloc (A : SpinChain.LocalAlgebra α (SpinChain.evenPair 0)) :
         hω'.localRestrictionTo (SpinChain.regionSumset_evenPair 0)
-            (homogLocalEquiv α (SpinChain.evenPair 0) A) =
-          homogLocalEquiv α _ (SpinChain.regionSumset_evenPair 0 ▸
+            (SpinSystem.relabelLocalEquiv e (SpinChain.evenPair 0) A) =
+          SpinSystem.relabelLocalEquiv e _ (SpinChain.regionSumset_evenPair 0 ▸
             hω.localRestriction (SpinChain.evenPair 0) A) := by
-      apply quasiLocalObservable_injective (fun _ ↦ Fintype.card α)
+      apply SpinSystem.quasiLocalObservable_injective (fun _ : ℤ ↦ Fin (Fintype.card α))
       rw [hω'.quasiLocalObservable_localRestrictionTo,
         ← homogQuasiLocalEquiv_quasiLocalObservable,
         ← homogQuasiLocalEquiv_quasiLocalObservable]
@@ -359,19 +295,20 @@ theorem gnvwIndex_homogConjugate_eq
     constructor
     · rintro ⟨_, ⟨A, rfl⟩, rfl⟩
       refine ⟨_, ⟨SpinChain.regionSumset_evenPair 0 ▸
-          hω.localRestriction (SpinChain.evenPair 0) ((homogLocalEquiv α _).symm A),
+          hω.localRestriction (SpinChain.evenPair 0) ((SpinSystem.relabelLocalEquiv e _).symm A),
         (SpinChain.PropagatesWithin.mem_transport_localRestrictionRange_iff hω
           (SpinChain.regionSumset_evenPair 0) _).mpr ⟨_, rfl⟩, rfl⟩, ?_⟩
       change Matrix.matrixReindexStarAlgEquiv (eL.prodCongr eR)
           (SpinChain.bipartiteLocalAlgebraEquiv hLP _) =
-        bipartiteLocalAlgebraEquiv hLP (hω'.localRestrictionTo _ A)
+        SpinSystem.bipartiteLocalAlgebraEquiv hLP (hω'.localRestrictionTo _ A)
       rw [← hcomp, ← hloc, StarAlgEquiv.apply_symm_apply]
     · rintro ⟨_, ⟨B, hB, rfl⟩, rfl⟩
       obtain ⟨A₀, rfl⟩ := (SpinChain.PropagatesWithin.mem_transport_localRestrictionRange_iff hω
         (SpinChain.regionSumset_evenPair 0) B).mp hB
       refine ⟨hω'.localRestrictionTo (SpinChain.regionSumset_evenPair 0)
-          (homogLocalEquiv α _ A₀), ⟨_, rfl⟩, ?_⟩
-      change bipartiteLocalAlgebraEquiv hLP (hω'.localRestrictionTo _ (homogLocalEquiv α _ A₀)) = _
+          (SpinSystem.relabelLocalEquiv e _ A₀), ⟨_, rfl⟩, ?_⟩
+      change SpinSystem.bipartiteLocalAlgebraEquiv hLP
+          (hω'.localRestrictionTo _ (SpinSystem.relabelLocalEquiv e _ A₀)) = _
       rw [hloc, hcomp]; rfl
   have hSupp : PropagatesWithin.evenSupportAlgebra hω' 0 =
       (SpinChain.PropagatesWithin.evenSupportAlgebra hω 0).map

@@ -1368,7 +1368,7 @@ identity.
     \label{thm:qca_quasi_local_center_scalar}
     \lean{SpinChain.existsUnique_eq_smul_one_of_commute_quasiLocalObservable,
         SpinChain.existsUnique_eq_smul_one_of_commute,
-        SpinChain.instIsCentralQuasiLocalAlgebra,
+        SpinSystem.instIsCentralQuasiLocalAlgebra,
         SpinChain.quasiLocalAlgebra_center_eq_bot}
     \leanok
     \uses{def:qca_quasi_local_algebra,def:qca_quasi_local_observable}
@@ -3026,13 +3026,14 @@ covariance without invertibility.
 
 \begin{definition}[Lattice local observable algebras and translations]
     \label{def:qca_lattice_local_algebras}
-    \lean{SpinLattice.Config,
-        SpinLattice.LocalAlgebra,
-        SpinLattice.translateRegion,
-        SpinLattice.localInclusion,
-        SpinLattice.localTranslation,
-        SpinLattice.bipartiteLocalAlgebraEquiv}
+    \lean{SpinSystem.LocalAlgebra,
+        SpinSystem.translateRegion,
+        SpinSystem.localInclusion,
+        SpinSystem.localTranslation,
+        SpinSystem.bipartiteLocalAlgebraEquiv,
+        SpinSystem.tripartiteLocalAlgebraEquiv}
     \leanok
+    \uses{def:peps_basis_region_coordinates}
     Let $V$ be an additive abelian group and let $\alpha$ be a finite nonempty
     set. For every finite region $\Lambda\subset V$, let
     $\mathcal C_\Lambda=\alpha^\Lambda$ be the finite set of spin
@@ -3069,12 +3070,17 @@ covariance without invertibility.
 
 \begin{definition}[Lattice algebraic local and quasi-local observable algebras]
     \label{def:qca_lattice_quasi_local_algebra}
-    \lean{SpinLattice.AlgebraicLocalAlgebra,
-        SpinLattice.localObservable,
-        SpinLattice.algebraicLocalTranslation,
-        SpinLattice.QuasiLocalAlgebra,
-        SpinLattice.quasiLocalObservable,
-        SpinLattice.quasiLocalTranslation}
+    \lean{SpinSystem.AlgebraicLocalAlgebra,
+        SpinSystem.localObservable,
+        SpinSystem.algebraicLocalAlgebraLift,
+        SpinSystem.algebraicLocalTranslation,
+        SpinSystem.QuasiLocalAlgebra,
+        SpinSystem.algebraicToQuasiLocal,
+        SpinSystem.quasiLocalObservable,
+        SpinSystem.matrixToQuasiLocalObservable,
+        SpinSystem.bipartiteMatrixToQuasiLocalObservable,
+        SpinSystem.QuasiLocalSupportedIn,
+        SpinSystem.quasiLocalTranslation}
     \leanok
     \uses{def:qca_lattice_local_algebras,def:completion_star_alg_equiv}
     The finite-region inclusions
