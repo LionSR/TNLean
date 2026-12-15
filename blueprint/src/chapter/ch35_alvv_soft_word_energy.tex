@@ -94,8 +94,11 @@ It supports the separate energy-estimation image in
 \end{proof}
 
 The properties of the target and family above hold for the same objects
-in the calibrated hard-truncation construction. The following results apply the conditional lemma to those actual tree
-families and construct one simultaneous recursive assignment of estimates. The downward bias by three is a
+in the calibrated hard-truncation construction. The following results apply the
+conditional lemma to construct one simultaneous recursive assignment of estimates,
+instantiated on the canonical sample-once tree in
+Lemma~\ref{lem:alvv_sample_once_root_energy} and
+Theorem~\ref{thm:alvv_sample_once_unified_output}. The downward bias by three is a
 correction for the one-sided center interface; the source's printed
 energy update uses the raw compressed minimum. No literal soft-Generate,
 MPO implementation of this energy routine, or running-time conclusion
@@ -125,8 +128,7 @@ is asserted; see \cite{gap:alvv16_soft_regional_energy_centering}.
 
 \begin{lemma}[A one-sided node energy update]
     \label{lem:soft_word_node_energy_update}
-    \lean{TNLean.MPS.AreaLaw.ALVV.exists_soft_word_node_energy_update_of_precision,
-        TNLean.MPS.AreaLaw.ALVV.exists_soft_word_node_energy_update}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_soft_word_node_energy_update_of_precision}
     \leanok
     Retain the physical hypotheses, parameters, specified target and its
     own family from Lemma~\ref{lem:soft_same_word_compressed_energy}.
@@ -167,40 +169,6 @@ is asserted; see \cite{gap:alvv16_soft_regional_energy_centering}.
     spectral shifts and normalized eigenvectors; no common minimizing
     vector for the different decompositions is needed.
 \end{proof}
-
-\begin{lemma}[Energy updates for the actual interleaved tree]
-    \label{thm:physical_interleaved_tree_energy_updates}
-    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_interleaved_tree_with_energy_updates}
-    \leanok
-    The calibrated interleaved interval-tree construction may retain
-    exactly its same targets, operator families, retained spaces, dimension
-    bounds and generator rank bounds, while also satisfying the following
-    assertion. For every long parent $[l,r)$, take collars $[l,l+\ell)$
-    and $[r-\ell,r)$. For every split and the actual two child spaces
-    of that tree, all one-sided child estimates of width $49/16$ have
-    the same-family node update of Lemma~\ref{lem:soft_word_node_energy_update}.
-    The constants remain uniform in the chain length, local dimension,
-    ground-space dimension and trimming accuracy. The explicit parameter
-    formulas and their dependence on these data are unchanged.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:physical_interleaved_same_word_family,lem:soft_word_node_energy_update}
-    Choose the interleaved tree once, including its targets and word
-    families. Its actual child spaces are $3/200$-viable for the full
-    original ground space. The spectral-gap assumption identifies the
-    specified lowest spectral value with the canonical minimum. The
-    actual count satisfies $D\ge50\ell^2$, and the retained word estimate
-    at power one is exactly the hypothesis of the node lemma. Since a
-    long parent has length greater than $4\ell$, the displayed collars
-    are disjoint and satisfy the required width bounds. Apply the node
-    lemma to these same targets, families and child spaces.
-\end{proof}
-
-The node update now supplies a simultaneous recursive scalar assignment
-on that same tree, as proved below. The distinction between the calibrated
-hard-clipped family and literal soft Generate, and the absence of a
-running-time conclusion, remain.
-
 
 \begin{definition}[A realized recursive energy assignment]
     \label{def:balanced_regional_energy_assignment}
@@ -255,28 +223,6 @@ running-time conclusion, remain.
     intervals of length zero.
 \end{proof}
 
-\begin{lemma}[Recursive energy estimates for the actual interleaved tree]
-    \label{lem:physical_interleaved_tree_recursive_energy}
-    \lean{TNLean.MPS.AreaLaw.exists_physical_dg_interleaved_tree_with_recursive_energy}
-    \leanok
-    The calibrated physical interleaved tree can retain its same targets,
-    operator families, retained spaces and literal merge identities while
-    carrying one balanced regional energy assignment. All the original
-    parameter formulas, dimension bounds, generator rank bounds and
-    ordered-word conclusions remain valid for those same objects.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:physical_interleaved_tree_energy_updates,lem:balanced_regional_energy_assignment}
-    Construct the physical tree once. Its actual node updates hold for
-    every split and hence for each balanced split. Apply the preceding
-    recursion to these same families and retained spaces.
-\end{proof}
-
-This construction proves the corrected simultaneous one-sided energy
-invariant on the existing hard-clipped interval tree. It does not identify
-its family with literal soft Generate, establish the source's printed
-energy-power count, or prove a running-time bound.
-
 
 \begin{lemma}[Scalar estimates restricted to one actual root]
     \label{lem:balanced_root_regional_energy_assignment}
@@ -303,49 +249,8 @@ energy-power count, or prove a running-time bound.
     its listed nodes. The original minima at short leaves are unchanged.
 \end{proof}
 
-\begin{lemma}[Energy estimates on the actual jointly viable sampled root]
-    \label{lem:canonical_interval_root_energy_assignment}
-    \lean{TNLean.MPS.AreaLaw.ALVV.exists_canonical_interval_root_energy_assignment}
-    \leanok
-    Retain the physical interactions and count bounds of
-    Lemma~\ref{lem:soft_same_word_compressed_energy}, and its fixed
-    calibrated targets and one-word families on each long interval.
-    The target and family bounds are fixed before the threshold and
-    all sampling choices. For a choice $\omega$, let $S_\omega$ be
-    the existing balanced tree of
-    Definition~\ref{def:canonical_interval_sampling_operation}.
-    Suppose its actual root and all listed internal intervals are
-    $3/200$-viable for the same full original ground space.
-
-    There is one scalar function $E$ with
-    \begin{align}
-        e_J-\frac{49}{16}\le E(J)\le e_J
-    \end{align}
-    at the root and each of its listed internal intervals. At an
-    actual short root or a short child of a listed interval, $E$
-    is the attained original regional minimum. At every listed long
-    node, take the actual balanced children and their already-assigned
-    scalar values. The parent value is the actual raw compressed
-    minimum on the \emph{same} family's one-word child image, minus
-    three. Its middle center is obtained from those child values and
-    the two attained collar minima, and lies in $[e_M-10,e_M]$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:balanced_interval_merge_closure,lem:soft_word_node_energy_update,lem:balanced_root_regional_energy_assignment,def:canonical_interval_sampling_operation}
-    A short child is the full local space and hence viable. A long
-    child is in its parent's merge list and therefore in the original
-    root list by closure. Its actual viability is among the stated
-    joint-success conditions. Thus both children of every used long
-    node satisfy exactly the viability hypotheses of the proved
-    physical energy update. Apply that result to its fixed target and
-    own family. The preceding scalar recursion now applies to these
-    used node updates, without selecting a second family or retained
-    space.
-\end{proof}
-
-The last conclusion is restricted to the actual root subtree. It does
-not infer viability or raw energy updates at all overlapping intervals
-from a joint-success event on one root. Values on other valid intervals are
-only a mathematical minimum extension. Literal soft Generate, its
+The last conclusion is restricted to the actual root subtree; its instantiation
+on the canonical sample-once tree is proved in
+Lemma~\ref{lem:alvv_sample_once_root_energy}. Literal soft Generate, its
 printed energy-power count and the source running time remain separate;
 see \cite{gap:alvv16_soft_regional_energy_centering}.

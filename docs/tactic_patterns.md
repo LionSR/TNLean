@@ -293,12 +293,11 @@ candidates are listed.
 
 ### Retaining the same calibrated physical parameters — existing construction (2026-11-03)
 
-- **Seen:** `PhysicalDGInterleavedFamily.lean`, `PhysicalDGInterleavedIteration.lean`,
-  `PhysicalDGInterleavedNode.lean` and `PhysicalDGInterleavedTree.lean`.
+- **Seen:** `PhysicalDGSampleOnceTree.lean` and `PhysicalDGSampleOnceOutput.lean`
+  (formerly also the retired `PhysicalDGInterleaved*` stack).
 - **Pattern:** Unpack the shared scalar and reference data, retain their bounds,
-  and introduce the local names for the reference estimate. The scanner matches
-  the type exposure and tuple introduction in the earlier three consumers.
-- **Reuse:** `exists_physical_dg_interleaved_filter_family` constructs the analytic
+  and introduce the local names for the reference estimate.
+- **Reuse:** `exists_physical_dg_sampleOnce_filter_family_with_word_powers` constructs the analytic
   parameters once. The iteration, sampled node and tree retain those same data;
   none repeats the tail, suppression or reference proof.
 - **Decision:** This is forwarding through different mathematical conclusions,
@@ -314,7 +313,7 @@ candidates are listed.
 - **Helper:** `Real.one_le_interleaved_log_scale` in
   `MPS/AreaLaw/LowEnergyAlgorithm/DegenerateGround/InterleavedFilterParameters.lean`, previously private.
 - **Occurrences:** the count and width estimates in that module and the
-  actual cutoff estimate in `InterleavedFilterSuppression.lean`.
+  single-base calibration in `DGSampleOnceParameters.lean`.
 - **Decision:** Expose the existing mathematical lemma with its unchanged
   statement and proof; the new consumer reuses it directly.
 
@@ -3700,9 +3699,9 @@ three-plaquette output measurement, and the routed reunion measurement.
 
 ### Destructuring large existentials in let-heavy goals — candidate (2026-11-18)
 
-- **Seen:** Seven slow `MPS/AreaLaw` proofs: `PhysicalLDTree`,
+- **Seen:** Slow `MPS/AreaLaw` proofs: `PhysicalLDTree`,
   `DyadicRegionalLowDensityFamily`, `CanonicalLowDensityFamily`,
-  `PhysicalDGCanonicalApproximation`, `PhysicalLowEnergyFamily`,
+  `PhysicalDGSampleOnceOutput`, `PhysicalLowEnergyFamily`,
   `SharpRegionalScalarBudgets` and `SharpRegionalLowDensityFamily`.
 - **Pattern:** `obtain ⟨...⟩ := f args` on a family whose statement has many `let`
   binders type-checks the instantiated statement, and inside a large dependent goal

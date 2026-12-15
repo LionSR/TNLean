@@ -499,7 +499,7 @@ source are recorded in~\cite{gap:alvv16_unique_ground_state_tree}.
         TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_canonical_printed_node_tree_ritz_approximation,
         TNLean.MPS.AreaLaw.ALVV.exists_unique_ground_state_canonical_printed_node_tree_ritz_approximation_inv_length}
     \leanok
-    \uses{thm:alvv_unique_ground_state_tree,lem:alvv_unique_ground_state_tree_probability,thm:physical_dg_printed_node_tree}
+    \uses{thm:alvv_unique_ground_state_tree,lem:alvv_unique_ground_state_tree_probability,lem:merge_single_base_rounds}
     There is a universal constant $A\ge1$ with the following property. Let
     $q\ge2$ and $L\ge1$, and let $H=\sum_ih_i$ be a nearest-neighbour chain of
     $L$ sites of local dimension $q$ with $0\le h_i\le\Id$, frustration free
@@ -548,7 +548,7 @@ source are recorded in~\cite{gap:alvv16_unique_ground_state_tree}.
     time~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_ff_truncated_norm}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:chain_polynomial_filter_parameters,lem:alvv_ff_improving_family_words,lem:unique_ground_state_spectral_span,thm:physical_dg_interval_trimming,thm:sampled_interval_witness_tree,lem:canonical_sampled_parent,lem:canonical_word_trim_tree_failure,lem:physical_dg_automatic_refinement,thm:physical_dg_printed_node_tree}
+    \uses{thm:chain_polynomial_filter_parameters,lem:alvv_ff_improving_family_words,lem:unique_ground_state_spectral_span,thm:physical_dg_interval_trimming,thm:sampled_interval_witness_tree,lem:canonical_sampled_parent,lem:canonical_word_trim_tree_failure,lem:physical_dg_automatic_refinement,lem:merge_single_base_rounds}
     Choose $A_0\ge21$ from
     Lemma~\ref{thm:chain_polynomial_filter_parameters} at cut-width factor
     $C_H=720$ and set $A=2A_0+2$, $\ell'=\lceil A_0u^2/g\rceil$, and
@@ -577,7 +577,7 @@ source are recorded in~\cite{gap:alvv16_unique_ground_state_tree}.
     $\Delta'$.
 
     For $c=\lceil\log_{\mathcal D}s\rceil$, the single-base round bounds of
-    Theorem~\ref{thm:physical_dg_printed_node_tree} give $1\le c$ and
+    Lemma~\ref{lem:merge_single_base_rounds} give $1\le c$ and
     $s\le\mathcal D^c\le\mathcal Ds$, yielding~(\ref{eq:alvv_ff_printed_node_bound}),
     $M^2\le\mathcal D^{12}s^6$, and $q^{4\ell}\le\mathcal D\le M$. At each long
     parent the merged space has dimension $Q\le M^2$, so the sample overlap is
