@@ -451,7 +451,7 @@ is the zero map. -/
 private lemma mixedMapLM_eq_zero_of_isIdempotentElem
     (A : MPSTensor d D₁) (B : MPSTensor d D₂)
     (hidem : IsIdempotentElem (Kraus.mixedMapLM A B))
-    (hsr : Kraus.mixedTransferSpectralRadius₂ A B < 1) :
+    (hsr : Kraus.mixedMapSpectralRadius A B < 1) :
     Kraus.mixedMapLM A B = 0 := by
   classical
   let Φ : (V →ₗ[ℂ] V) ≃ₐ[ℂ] (V →L[ℂ] V) := Module.End.toContinuousLinearMap V
@@ -461,12 +461,7 @@ private lemma mixedMapLM_eq_zero_of_isIdempotentElem
   let : NormedRing (V →L[ℂ] V) := ContinuousLinearMap.toNormedRing
   let : NormedSpace ℂ (V →L[ℂ] V) := ContinuousLinearMap.toNormedSpace
   let : NormedAlgebra ℂ (V →L[ℂ] V) := ContinuousLinearMap.toNormedAlgebra
-  have hSpectF : spectralRadius ℂ F' < 1 := by
-    change spectralRadius ℂ
-      (((Module.End.toContinuousLinearMap V)
-        (Kraus.mixedMapLM (ι := Fin d) (D₁ := D₁) (D₂ := D₂) A B)) : V →L[ℂ] V) < 1
-    rw [Kraus.mixedTransferSpectralRadius₂_eq] at hsr
-    exact hsr
+  have hSpectF : spectralRadius ℂ F' < 1 := hsr
   have hidem' : IsIdempotentElem F' := hidem.map Φ
   have hF'0 : F' = 0 :=
     @_root_.IsIdempotentElem.eq_zero_of_spectralRadius_lt_one (V →L[ℂ] V)
@@ -486,10 +481,9 @@ private lemma mixedTransferSpectralRadius₂_lt_one_of_dim_eq
     (hB_left : ∑ i : Fin d, (B i)ᴴ * B i = 1)
     (hD : D₁ = D₂)
     (hgpe : ¬ GaugePhaseEquiv (cast (congrArg (MPSTensor d) hD) A) B) :
-    Kraus.mixedTransferSpectralRadius₂ A B < 1 := by
+    Kraus.mixedMapSpectralRadius A B < 1 := by
   subst hD
   simp only [cast_eq] at hgpe
-  rw [Kraus.mixedTransferSpectralRadius₂_eq, ← Kraus.mixedTransferSpectralRadius_eq]
   exact spectralRadius_mixedTransfer_lt_one_of_irreducible_TP A B hA_irr hB_irr
     hA_left hB_left hgpe
 
@@ -527,7 +521,7 @@ theorem isBNTLocallyOrthogonal_of_isTransferIdempotent_directSum
     IsBNTLocallyOrthogonal B := by
   intro j j' hjj'
   have hidem := mixedMapLM_isIdempotentElem_of_isTransferIdempotent_directSum B hRFP j j'
-  have hsr : Kraus.mixedTransferSpectralRadius₂ (B j) (B j') < 1 := by
+  have hsr : Kraus.mixedMapSpectralRadius (B j) (B j') < 1 := by
     by_cases hdim : dim j = dim j'
     · exact mixedTransferSpectralRadius₂_lt_one_of_dim_eq (B j) (B j')
         (hirr j) (hirr j') (hleft j) (hleft j') hdim (hdist j j' hjj' hdim)

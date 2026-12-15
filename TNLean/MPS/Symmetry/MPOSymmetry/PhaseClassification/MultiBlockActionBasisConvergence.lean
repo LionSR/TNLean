@@ -644,9 +644,7 @@ theorem exists_regauged_multiBlockActionBasis_tendsto
     have hNormB : ∀ z, Tendsto (fun N ↦ ‖mpvState (b z) N‖) atTop (𝓝 1) := fun z ↦
       norm_mpvState_tendsto_one_of_transfer_spectrum (b z) (hbU z) (hbDim z) q hq0 hq1 (hbSpec z)
     exact ab_mpvOverlap_tendsto_zero_of_close (hSplit w) (hSplit y) (hNormB w) (hNormB y)
-      (mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one (C w) (C y)
-        (by simpa only [Kraus.mixedTransferSpectralRadius, Kraus.mixedMapSpectralRadius]
-            using hCrad))
+      (mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one (C w) (C y) hCrad)
   have hMb_mult : ∀ a x y,
       (Kraus.mixedMapLM (actTensor (O a) (b x)) (b y)).charpoly.rootMultiplicity 1 =
         permuteMultiplicity σ M₀ a x y := fun a x y ↦ by

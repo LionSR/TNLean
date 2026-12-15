@@ -126,7 +126,7 @@ theorem exists_unitary_irreducible_blockDecomp_of_leftCanonical_of_pow_posDef_fi
       U * Uᴴ = 1 ∧ Uᴴ * U = 1 ∧ (∀ k, U * blockInclusion dim k = V k) ∧
       (∀ i, A i = U * toTensorFromBlocks (fun _ => 1) blocks i * Uᴴ) :=
   let ⟨_, hσ, hσFix⟩ := Channel.exists_posDef_fixedPoint_of_pow
-    (Kraus.transferMap_isCPMap A).isPositiveMap hp hρ hFix
+    (Kraus.isCPMap_mapLM A).isPositiveMap hp hρ hFix
   exists_unitary_irreducible_blockDecomp_of_leftCanonical_of_posDef_fixedPoint A hA hσ hσFix
 
 end MPSTensor

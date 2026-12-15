@@ -202,9 +202,9 @@ theorem normalizedVerticalSectorEmbedding_isKrausDirectSumMap
     intro α
     exact Matrix.preparationKraus_resolution (ρ α) (hρ α) (hρTrace α)
   change IsKrausCP
-    (Matrix.directSumMapExtension
+    (Matrix.directSumExtension
       (normalizedVerticalSectorEmbedding dim mult weight))
-  rw [show Matrix.directSumMapExtension
+  rw [show Matrix.directSumExtension
       (normalizedVerticalSectorEmbedding dim mult weight) =
         Matrix.equivReindexMap (verticalSectorSwapEquiv dim mult).symm ∘ₗ P by
     apply LinearMap.ext
@@ -212,7 +212,7 @@ theorem normalizedVerticalSectorEmbedding_isKrausDirectSumMap
     ext ⟨α, ⟨q, i⟩⟩ ⟨β, ⟨s, j⟩⟩
     by_cases hαβ : α = β
     · subst β
-      simp only [Matrix.directSumMapExtension_apply,
+      simp only [Matrix.directSumExtension_apply,
         Matrix.directSumDiagonalEmbedding_apply,
         Matrix.blockDiagonal'_apply_eq,
         normalizedVerticalSectorEmbedding_apply,
@@ -237,7 +237,7 @@ theorem normalizedVerticalSectorEmbedding_isKrausDirectSumMap
       simp only [Matrix.kroneckerMap_apply, Matrix.submatrix_apply, ρ,
         Matrix.smul_apply, smul_eq_mul]
       ring
-    · rw [Matrix.directSumMapExtension_apply,
+    · rw [Matrix.directSumExtension_apply,
         Matrix.directSumDiagonalEmbedding_apply,
         Matrix.blockDiagonal'_apply_ne _ _ _ hαβ]
       simp only [LinearMap.comp_apply, Matrix.equivReindexMap,
@@ -259,8 +259,8 @@ theorem verticalSectorPartialTrace_isKrausDirectSumMap
     Matrix.IsKrausDirectSumMap
       (verticalSectorPartialTrace dim mult) := by
   change IsKrausCP
-    (Matrix.directSumMapExtension (verticalSectorPartialTrace dim mult))
-  rw [show Matrix.directSumMapExtension (verticalSectorPartialTrace dim mult) =
+    (Matrix.directSumExtension (verticalSectorPartialTrace dim mult))
+  rw [show Matrix.directSumExtension (verticalSectorPartialTrace dim mult) =
       Matrix.controlledPartialTraceRightLM
           (α := fun α : Fin g ↦ Fin (dim α))
           (β := fun α : Fin g ↦ Fin (mult α)) ∘ₗ
@@ -270,7 +270,7 @@ theorem verticalSectorPartialTrace_isKrausDirectSumMap
     ext ⟨α, i⟩ ⟨β, j⟩
     by_cases hαβ : α = β
     · subst β
-      simp only [Matrix.directSumMapExtension_apply,
+      simp only [Matrix.directSumExtension_apply,
         Matrix.directSumDiagonalEmbedding_apply,
         Matrix.blockDiagonal'_apply_eq,
         verticalSectorPartialTrace_apply,
@@ -286,7 +286,7 @@ theorem verticalSectorPartialTrace_isKrausDirectSumMap
         Matrix.reindex_apply,
         verticalSectorSwapEquiv]
       rfl
-    · rw [Matrix.directSumMapExtension_apply,
+    · rw [Matrix.directSumExtension_apply,
         Matrix.directSumDiagonalEmbedding_apply,
         Matrix.blockDiagonal'_apply_ne _ _ _ hαβ,
         LinearMap.comp_apply,

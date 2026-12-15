@@ -47,7 +47,7 @@ boundary-state invariance `V† Λ V = Λ`.
 
 open MPTensor
 
-open scoped Matrix BigOperators ComplexOrder MatrixOrder
+open scoped Matrix BigOperators ComplexOrder MatrixOrder TNOperatorSpace
 
 namespace MPSTensor
 
@@ -428,7 +428,7 @@ theorem virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible
            _ = 0 := hQXin
     simp [X, Xin, hX_zero] at hX_mul_inv
   have hCPA : IsCPMap (Kraus.transferMap (ι := Fin d) (n := Fin D) A) :=
-    Kraus.transferMap_isCPMap A
+    Kraus.isCPMap_mapLM A
   have hone_psd : (1 : Matrix (Fin D) (Fin D) ℂ).PosSemidef := Matrix.PosSemidef.one
   have hζ_sq_eq_one : Complex.normSq ζ = 1 := by
     have hone_eig : Kraus.transferMap A 1 = ((1 : ℝ) : ℂ) • (1 : Matrix (Fin D) (Fin D) ℂ) := by
@@ -754,7 +754,7 @@ theorem twistedTransfer_eigenvalue_norm_le_one_of_irreducible
       (Kraus.mixedMapLM setup.A' setup.B') ev :=
     twistedTPGaugeSetup_hasEigenvalue
       (A := A) (u := u) (setup := setup) ev V hV hEig
-  exact Kraus.eigenvalue_norm_le_one
+  exact Kraus.eigenvalue_norm_le_one_mixedMapLM_of_isTP
     (A := setup.A') (B := setup.B') setup.hA'TP setup.hB'TP ev hHas
 
 open scoped Kraus in
@@ -791,13 +791,13 @@ theorem twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible
   have hspec : ev ∈ spectrum ℂ (Φ (Kraus.mixedMapLM setup.A' setup.B')) := by
     rw [AlgEquiv.spectrum_eq Φ]
     exact hHas.mem_spectrum
-  have hRadGe : Kraus.mixedTransferSpectralRadius setup.A' setup.B' ≥ 1 := by
-    rw [Kraus.mixedTransferSpectralRadius_eq]
+  have hRadGe : Kraus.mixedMapSpectralRadius setup.A' setup.B' ≥ 1 := by
     have hnorm_ev_nn : (1 : NNReal) = ‖ev‖₊ := by
       apply Subtype.ext
       simpa using hev.symm
     have hnorm_ev : (1 : ENNReal) = ‖ev‖₊ := by
       exact congrArg (fun r : NNReal => (r : ENNReal)) hnorm_ev_nn
+    dsimp only [Kraus.mixedMapSpectralRadius]
     rw [ge_iff_le, hnorm_ev, spectralRadius_eq_of_unital]
     exact @le_iSup₂ ENNReal ℂ (· ∈ spectrum ℂ (Φ (Kraus.mixedMapLM setup.A' setup.B'))) _
       (fun k _ => (‖k‖₊ : ENNReal)) ev hspec

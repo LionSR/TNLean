@@ -106,7 +106,7 @@ theorem verticalSectorAmbientRetractionExtension_factorization
       (Fin (∑ q : Fin (∑ α : Fin g, mult α), verticalCopyDim dim mult q))
       ι ℂ) :
     verticalSectorAmbientRetractionExtension dim mult U =
-      (Matrix.directSumMapExtension (verticalSectorPartialTrace dim mult)).comp
+      (Matrix.directSumExtension (verticalSectorPartialTrace dim mult)).comp
         ((Matrix.equivReindexMap (verticalSectorFinEquiv dim mult).symm).comp
           (singleKrausMap U)) := by
   apply LinearMap.ext
@@ -190,7 +190,7 @@ theorem normalizedVerticalSectorAmbientRestorationExtension_factorization
     normalizedVerticalSectorAmbientRestorationExtension dim mult weight U =
       (singleKrausMap Uᴴ).comp
         ((Matrix.equivReindexMap (verticalSectorFinEquiv dim mult)).comp
-          (Matrix.directSumMapExtension
+          (Matrix.directSumExtension
             (normalizedVerticalSectorEmbedding dim mult weight))) := by
   apply LinearMap.ext
   intro X

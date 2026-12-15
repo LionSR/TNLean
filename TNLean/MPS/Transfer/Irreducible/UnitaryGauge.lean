@@ -105,7 +105,7 @@ theorem gaugePhase_scalar_norm_eq_one_of_leftCanonical_irreducible
     Kraus.exists_posSemidef_fixedPoint B hB_left (NeZero.pos D)
   have hB_irrMap : IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) B) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hB_irr
-  have hB_cp : IsCPMap (Kraus.transferMap B) := Kraus.transferMap_isCPMap B
+  have hB_cp : IsCPMap (Kraus.transferMap B) := Kraus.isCPMap_mapLM B
   have hEB_eq : ∀ Y, Kraus.transferMap (ι := α) (n := Fin D) B Y =
       (ζ * starRingEnd ℂ ζ) •
         (X.val * Kraus.transferMap (ι := α) (n := Fin D) A
@@ -231,7 +231,7 @@ theorem exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
   -- Uniqueness of the PSD fixed point: `W = c • 1`.
   obtain ⟨c, hc⟩ :=
     posSemidef_fixedPoint_unique_of_irreducible_cp _
-      (Kraus.transferMap_isCPMap (fun i => (A i)ᴴ)) hIrrAdj 1 W h1_psd h1_ne hW_psd h1_fix
+      (Kraus.isCPMap_mapLM (fun i => (A i)ᴴ)) hIrrAdj 1 W h1_psd h1_ne hW_psd h1_fix
       hWfix
   -- `X` is nonzero, hence so is `W`, hence `c ≠ 0`.
   have hXval_ne : (↑X : Matrix (Fin D) (Fin D) ℂ) ≠ 0 := by

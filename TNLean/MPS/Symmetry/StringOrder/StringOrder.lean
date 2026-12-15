@@ -53,7 +53,7 @@ string-order universality theorems that use them.
 
 open MPTensor
 
-open scoped Matrix BigOperators ComplexOrder MatrixOrder Kraus ScalarCohomology
+open scoped Matrix BigOperators ComplexOrder MatrixOrder Kraus ScalarCohomology TNOperatorSpace
 
 namespace MPSTensor
 

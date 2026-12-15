@@ -76,7 +76,7 @@ section NormalTensorGauge
 
 section
 
-open scoped Matrix BigOperators ComplexOrder Kraus
+open scoped Matrix BigOperators ComplexOrder Kraus TNOperatorSpace
 open Filter
 
 namespace MPSTensor

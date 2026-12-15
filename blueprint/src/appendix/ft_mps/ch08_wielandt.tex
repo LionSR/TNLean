@@ -709,17 +709,18 @@ grow monotonically and coincide with cumulative spans.
     $\Id\notin S_1(A)=\spn_{\C}\{E_{12},E_{21}\}$.
 \end{remark}
 
-\begin{lemma}[Word-span monotonicity from one-step padding]%
+\begin{lemma}[Word-span monotonicity from identity padding]%
     \label{thm:wordspan_mono_aperiodic}
-    \lean{Kraus.wordSpan_mono_succ_of_one_mem_wordSpan_one}
+    \lean{Kraus.wordSpan_mono_of_one_mem_wordSpan}
     \leanok
     \uses{def:word_span}
-    If $\Id\in S_1(A)$, then $S_n(A)\le S_{n+1}(A)$ for every~$n$.
+    If $\Id\in S_L(A)$, then $S_n(A)\le S_{n+L}(A)$ for every~$n$.
+    In particular, if $\Id\in S_1(A)$, then $S_n(A)\le S_{n+1}(A)$.
 \end{lemma}
 
 \begin{proof}\leanok\uses{lem:word_span_mul}
     For any $M\in S_n(A)$, one has
-    $M=M\Id\in S_n(A)S_1(A)\subseteq S_{n+1}(A)$ by
+    $M=M\Id\in S_n(A)S_L(A)\subseteq S_{n+L}(A)$ by
     Lemma~\ref{lem:word_span_mul}.
 \end{proof}
 

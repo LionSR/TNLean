@@ -118,8 +118,7 @@ theorem exists_unital_normal_exact_action_of_periodicAdjoint {d r s : ℕ} {χ :
     · rw [Matrix.one_apply_ne hyz]
       have hRad := mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital
         (hBN y) (hBU y) (hBN z) (hBU z) fun hdim ↦ hBSep y z hyz hdim
-      have hOv := mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one (B z) (B y)
-        (by simpa only [Kraus.mixedTransferSpectralRadius, Kraus.mixedMapSpectralRadius] using hRad)
+      have hOv := mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one (B z) (B y) hRad
       exact hOv.congr fun N ↦ by
         simp only [G, Matrix.of_apply, mpvOverlap, PiLp.inner_apply, mpvState_apply,
           RCLike.inner_apply]

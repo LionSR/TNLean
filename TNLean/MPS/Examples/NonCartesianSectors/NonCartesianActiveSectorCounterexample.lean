@@ -295,7 +295,7 @@ private theorem exists_scalar_and_leftCanonical_normalTensor_representations :
             (Kraus.transferMap A)) = 1 := by
     simpa using
       (spectralRadius_eq_of_posDef_eigenvector_of_irreducible_cp
-        (Kraus.transferMap A) (Kraus.transferMap_isCPMap A)
+        (Kraus.transferMap A) (Kraus.isCPMap_mapLM A)
         (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hAIrr)
         rho 1 hrho (by norm_num) (by simpa using hfix))
   obtain ⟨sigma, _, _, hLeft, hGauge, _⟩ :=

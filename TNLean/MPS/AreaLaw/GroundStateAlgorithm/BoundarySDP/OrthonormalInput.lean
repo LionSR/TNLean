@@ -53,7 +53,9 @@ theorem exists_orthonormalBoundarySupport_isLeftOpenMPS
     exists_orthonormal_isLeftOpenMPS_span_finset S hS
   have hproj : spanProjection (T : Set (LeftBlockVector L q k)) =
       spanProjection (S : Set (LeftBlockVector L q k)) := by
-    simp only [spanProjection, hspan]
+    change (Submodule.span ℂ (T : Set (LeftBlockVector L q k))).starProjectionMatrix =
+      (Submodule.span ℂ (S : Set (LeftBlockVector L q k))).starProjectionMatrix
+    exact congrArg (fun W : Submodule ℂ (LeftBlockVector L q k) ↦ W.starProjectionMatrix) hspan
   exact ⟨T, hcard, horth, hspan, hmps, by simpa only [hproj] using hZZ⟩
 
 /-- The auxiliary dimension of a support isometry is at most the dimension of the

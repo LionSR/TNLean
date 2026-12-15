@@ -109,7 +109,11 @@ theorem canonicalRegionParentInteraction_eq_of_regionGroundSpace_eq
     {A B : Tensor Γ d} {R : Finset V}
     (hR : regionGroundSpace A R = regionGroundSpace B R) :
     canonicalRegionParentInteraction A R = canonicalRegionParentInteraction B R := by
-  simp only [canonicalRegionParentInteraction, regionGroundSpaceES, hR]
+  have hES : (regionGroundSpaceES A R)ᗮ = (regionGroundSpaceES B R)ᗮ := by
+    simp only [regionGroundSpaceES, hR]
+  exact congrArg
+    (fun W : Submodule ℂ (EuclideanSpace ℂ (RegionPhysicalConfig (d := d) R)) ↦
+      W.starProjectionMatrix) hES
 
 variable {ι : Type*}
 

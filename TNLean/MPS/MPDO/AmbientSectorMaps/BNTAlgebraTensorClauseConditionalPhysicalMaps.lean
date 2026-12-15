@@ -164,7 +164,7 @@ def UnitarySectorConjugacy.rawPhysicalT (C : UnitarySectorConjugacy S) :
     Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
   S.toTwoSiteMultiplicitySpectrum.twoSiteNormalizedAmbientSectorRestorationExtension.comp
-    ((Matrix.directSumMapExtension C.directSumUnitaryT).comp
+    ((Matrix.directSumExtension C.directSumUnitaryT).comp
       H.oneSiteAmbientSectorRetractionExtension)
 
 /-- The raw coarse-graining map
@@ -176,7 +176,7 @@ def UnitarySectorConjugacy.rawPhysicalS (C : UnitarySectorConjugacy S) :
     Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ :=
   H.oneSiteNormalizedAmbientSectorRestorationExtension.comp
-    ((Matrix.directSumMapExtension C.directSumUnitaryS).comp
+    ((Matrix.directSumExtension C.directSumUnitaryS).comp
       S.toTwoSiteMultiplicitySpectrum.twoSiteAmbientSectorRetractionExtension)
 
 /-- The raw refinement map is completely positive.
@@ -213,12 +213,11 @@ Source: arXiv:1606.00608, Appendix C.4, lines 2069 and 2080. -/
 private theorem trace_directSumMapExtension_of_tracePreserving
     {g₁ g₂ : ℕ} {dim₁ : Fin g₁ → ℕ} {dim₂ : Fin g₂ → ℕ}
     (F : VerticalSectorAlgebra dim₁ →ₗ[ℂ] VerticalSectorAlgebra dim₂)
-    (hF : Matrix.IsTracePreservingBetweenDirectSums F)
+    (hF : Matrix.IsTracePreservingDirectSumMap F)
     (X : Matrix (Σ α, Fin (dim₁ α)) (Σ α, Fin (dim₁ α)) ℂ) :
-    Matrix.trace (Matrix.directSumMapExtension F X) = Matrix.trace X := by
-  rw [Matrix.directSumMapExtension_apply,
-    Matrix.trace_directSumDiagonalEmbedding, hF,
-    Matrix.sum_trace_directSumDiagonalCompression]
+    Matrix.trace (Matrix.directSumExtension F X) = Matrix.trace X := by
+  rw [Matrix.directSumExtension_apply, Matrix.directSumDiagonalEmbedding_apply,
+    Matrix.trace_blockDiagonal', hF, Matrix.sum_trace_directSumDiagonalCompression]
 
 /-- The trace of the raw refinement map is the trace retained by the one-site
 vertical support projection.
@@ -235,7 +234,7 @@ theorem UnitarySectorConjugacy.trace_rawPhysicalT
     C.directSumUnitaryT_isTracePreservingBetweenDirectSums]
   change Matrix.trace
       (Matrix.directSumDiagonalEmbedding (H.oneSiteAmbientSectorRetraction X)) = _
-  rw [Matrix.trace_directSumDiagonalEmbedding]
+  rw [Matrix.directSumDiagonalEmbedding_apply, Matrix.trace_blockDiagonal']
   change verticalSectorTrace (H.oneSiteAmbientSectorRetraction X) = _
   rw [H.verticalSectorTrace_oneSiteAmbientSectorRetraction,
     Matrix.trace_mul_cycle]
@@ -257,7 +256,7 @@ theorem UnitarySectorConjugacy.trace_rawPhysicalS
     C.directSumUnitaryS_isTracePreservingBetweenDirectSums]
   change Matrix.trace (Matrix.directSumDiagonalEmbedding
       (S.toTwoSiteMultiplicitySpectrum.twoSiteAmbientSectorRetraction X)) = _
-  rw [Matrix.trace_directSumDiagonalEmbedding]
+  rw [Matrix.directSumDiagonalEmbedding_apply, Matrix.trace_blockDiagonal']
   change verticalSectorTrace
       (S.toTwoSiteMultiplicitySpectrum.twoSiteAmbientSectorRetraction X) = _
   rw [S.toTwoSiteMultiplicitySpectrum
@@ -344,7 +343,7 @@ theorem UnitarySectorConjugacy.rawPhysicalT_verticalTensor
   simp only [rawPhysicalT, LinearMap.comp_apply,
     oneSiteAmbientSectorRetractionExtension,
     verticalSectorAmbientRetractionExtension,
-    Matrix.directSumMapExtension_apply,
+    Matrix.directSumExtension_apply,
     Matrix.directSumDiagonalCompression_embedding,
     TwoSiteMultiplicitySpectrum.twoSiteNormalizedAmbientSectorRestorationExtension,
     normalizedVerticalSectorAmbientRestorationExtension]
@@ -372,7 +371,7 @@ theorem UnitarySectorConjugacy.rawPhysicalS_verticalTensor
   simp only [rawPhysicalS, LinearMap.comp_apply,
     TwoSiteMultiplicitySpectrum.twoSiteAmbientSectorRetractionExtension,
     verticalSectorAmbientRetractionExtension,
-    Matrix.directSumMapExtension_apply,
+    Matrix.directSumExtension_apply,
     Matrix.directSumDiagonalCompression_embedding,
     oneSiteNormalizedAmbientSectorRestorationExtension,
     normalizedVerticalSectorAmbientRestorationExtension]

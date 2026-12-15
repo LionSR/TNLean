@@ -45,7 +45,7 @@ theorem trace_cutPureState_mul_cutOperator (c : ℕ) (Ω : EuclideanSpace ℂ (F
     (A : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) :
     (cutPureState L q c Ω * ManyBody.cutOperator (interval L 0 c) A).trace =
       ⟪Ω, toEuclideanLin A Ω⟫_ℂ := by
-  rw [← Entropy.inner_cutOperator (interval L 0 c), Entropy.inner_toEuclideanLin_eq_trace]
+  rw [← Entropy.inner_cutOperator (interval L 0 c), Matrix.inner_toEuclideanLin_eq_trace]
 
 /-- **Expectation of a product of one-sided operators.** If `O_L` is supported on the sites
 to the left of the cut after `c` sites and `O_R` on the remaining sites, then the
@@ -91,7 +91,7 @@ theorem trace_cutProductState_mul_of_isSupportedOn_left (c : ℕ)
   have h := trace_cutProductState_mul_mul c Ω hL
       (one_mem (ManyBody.supportedOperators (fun _ : Fin L ↦ Fin q) _))
   rw [Matrix.mul_one] at h
-  rw [h, Entropy.inner_toEuclideanLin_eq_trace 1 Ω, Matrix.mul_one, trace_vecMulVec_self_star,
+  rw [h, Matrix.inner_toEuclideanLin_eq_trace 1 Ω, Matrix.mul_one, trace_vecMulVec_self_star,
     hΩ, Complex.ofReal_one, one_pow, mul_one]
 
 /-- **Expectation of a right operator.** For a unit vector `Ω` and an operator `O_R`
@@ -105,7 +105,7 @@ theorem trace_cutProductState_mul_of_isSupportedOn_right (c : ℕ)
   have h := trace_cutProductState_mul_mul c Ω
       (one_mem (ManyBody.supportedOperators (fun _ : Fin L ↦ Fin q) _)) hR
   rw [Matrix.one_mul] at h
-  rw [h, Entropy.inner_toEuclideanLin_eq_trace 1 Ω, Matrix.mul_one, trace_vecMulVec_self_star,
+  rw [h, Matrix.inner_toEuclideanLin_eq_trace 1 Ω, Matrix.mul_one, trace_vecMulVec_self_star,
     hΩ, Complex.ofReal_one, one_pow, one_mul]
 
 /-- **The expectation in the product of the marginals.** Let `O_L` and `O_R` be

@@ -163,7 +163,7 @@ theorem exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleFamily
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr
   -- Step 4: Upgrade PSD to PD via quantum Perron–Frobenius.
   have hρ_pd : ρ.PosDef :=
-    posDef_of_posSemidef_fixedPoint_irreducible_cp _ (Kraus.transferMap_isCPMap A)
+    posDef_of_posSemidef_fixedPoint_irreducible_cp _ (Kraus.isCPMap_mapLM A)
       hIrrCP ρ hρ_psd hρ_ne hρ_fix
   -- Step 5: Diagonalize ρ via the spectral theorem for Hermitian matrices.
   have hH : ρ.IsHermitian := hρ_pd.isHermitian

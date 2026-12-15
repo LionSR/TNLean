@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 import QICLean.Kraus.MixedMap.Gap
 import QICLean.Channel.Irreducible.InvariantProjection
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Kraus.MixedMap.GaugeConstruction
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-import QICLean.Kraus.MixedMap.TransferOperatorGapNormalized
 import TNLean.MPS.Tensor.BondReindex
 import TNLean.MPS.Tensor.Defs
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
@@ -71,7 +71,7 @@ theorem gaugePhaseEquiv_of_gauged_intertwining
     (hSA_det : SA.det ≠ 0) (hSB_det : SB.det ≠ 0)
     (hX'_u : IsUnit X'.det) (hμ : ‖μ‖ = 1)
     (hInter :
-      ∀ i : α, Kraus.gaugeTensor SA A i * X' = μ • X' * Kraus.gaugeTensor SB B i) :
+      ∀ i : α, Kraus.gaugeFamily SA A i * X' = μ • X' * Kraus.gaugeFamily SB B i) :
     GaugePhaseEquiv A B := by
   rcases eq_or_ne D 0 with rfl | hD
   · exact ⟨1, 1, one_ne_zero, fun i => by ext a; exact a.elim0⟩
@@ -87,15 +87,13 @@ theorem modulus_one_eigenvalue_implies_gauge_of_irreducible_TP
     (hA_irr : Kraus.IsIrreducibleFamily A) (hB_irr : Kraus.IsIrreducibleFamily B)
     (hA_left : ∑ i : α, (A i)ᴴ * A i = 1)
     (hB_left : ∑ i : α, (B i)ᴴ * B i = 1)
-    (hsr : Kraus.mixedTransferSpectralRadius A B ≥ 1) :
+    (hsr : Kraus.mixedMapSpectralRadius A B ≥ 1) :
     GaugePhaseEquiv A B :=
   gaugePhaseEquiv_of_krausGaugePhaseEquiv <|
     Kraus.modulus_one_mixedMapSpectralRadius_implies_gauge A B
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hA_irr)
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hB_irr)
-      hA_left hB_left (by
-        simpa [Kraus.mixedTransferSpectralRadius, Kraus.mixedMapLM,
-          Kraus.mixedMapSpectralRadius] using hsr)
+      hA_left hB_left hsr
 
 /-- Strict mixed-transfer-operator gap for distinct irreducible left-canonical blocks of the
 same bond dimension. -/
@@ -105,12 +103,10 @@ theorem spectralRadius_mixedTransfer_lt_one_of_irreducible_TP
     (hA_left : ∑ i : α, (A i)ᴴ * A i = 1)
     (hB_left : ∑ i : α, (B i)ᴴ * B i = 1)
     (hAB : ¬ GaugePhaseEquiv A B) :
-    Kraus.mixedTransferSpectralRadius A B < 1 := by
+    Kraus.mixedMapSpectralRadius A B < 1 := by
   have hK : ¬ Kraus.GaugePhaseEquiv A B :=
     fun h => hAB (gaugePhaseEquiv_of_krausGaugePhaseEquiv h)
-  simpa [Kraus.mixedTransferSpectralRadius, Kraus.mixedMapLM,
-    Kraus.mixedMapSpectralRadius] using
-    Kraus.mixedMapSpectralRadius_lt_one_of_irreducible_TP A B
+  exact Kraus.mixedMapSpectralRadius_lt_one_of_irreducible_TP A B
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hA_irr)
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hB_irr)
       hA_left hB_left hK
@@ -142,9 +138,8 @@ theorem mpvOverlap_tendsto_zero_of_irreducible_TP [NeZero D]
     (hAB : ¬ GaugePhaseEquiv A B) :
     Filter.Tendsto (fun N => mpvOverlap A B N) Filter.atTop (nhds 0) :=
   mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one (A := A) (B := B) <|
-    by simpa [Kraus.mixedTransferSpectralRadius] using
-      spectralRadius_mixedTransfer_lt_one_of_irreducible_TP
-        A B hA_irr hB_irr hA_left hB_left hAB
+    spectralRadius_mixedTransfer_lt_one_of_irreducible_TP
+      A B hA_irr hB_irr hA_left hB_left hAB
 
 /-- Rectangular strict transfer-operator gap for irreducible left-canonical blocks of different
 bond sizes. -/
@@ -155,13 +150,11 @@ theorem mixedTransferSpectralRadius₂_lt_one_of_dim_ne_of_irreducible_TP
     (hA_left : ∑ i : α, (A i)ᴴ * A i = 1)
     (hB_left : ∑ i : α, (B i)ᴴ * B i = 1)
     (hD : D₁ ≠ D₂) :
-    Kraus.mixedTransferSpectralRadius₂ A B < 1 := by
-  simpa [Kraus.mixedTransferSpectralRadius₂, Kraus.mixedMapLM,
-    Kraus.mixedMapSpectralRadius] using
-    Kraus.mixedMapSpectralRadius_lt_one_of_dim_ne_of_irreducible_TP A B
-      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hA_irr)
-      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hB_irr)
-      hA_left hB_left hD
+    Kraus.mixedMapSpectralRadius A B < 1 :=
+  Kraus.mixedMapSpectralRadius_lt_one_of_dim_ne_of_irreducible_TP A B
+    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hA_irr)
+    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hB_irr)
+    hA_left hB_left hD
 
 /-- Overlap decay for irreducible left-canonical blocks of different bond dimensions. -/
 theorem mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP
@@ -171,9 +164,8 @@ theorem mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP
     (hA_left : ∑ i : α, (A i)ᴴ * A i = 1)
     (hB_left : ∑ i : α, (B i)ᴴ * B i = 1)
     (hD : D₁ ≠ D₂) :
-    Filter.Tendsto (fun N => mpvOverlap A B N) Filter.atTop (nhds 0) := by
-  apply mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one (A := A) (B := B)
-  simpa only [Kraus.mixedTransferSpectralRadius₂] using
+    Filter.Tendsto (fun N => mpvOverlap A B N) Filter.atTop (nhds 0) :=
+  mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one (A := A) (B := B) <|
     mixedTransferSpectralRadius₂_lt_one_of_dim_ne_of_irreducible_TP
       A B hA_irr hB_irr hA_left hB_left hD
 
