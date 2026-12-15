@@ -83,8 +83,14 @@ chain is recorded in
 
 \section{Resolution}
 
-Both restrictions in this note are now eliminated.\footnote{All new declarations
-    live in \doclink{TNLean/QCA/SupportAlgebra/CubicLatticeSupportCovariance}.}
+Both restrictions in this note are now eliminated.\footnote{The unified
+    arbitrary-lattice local, quasi-local, and translation algebra layer lives
+    in \doclink{TNLean/QCA/LocalAlgebra/SiteLocalAlgebra},
+    \doclink{TNLean/QCA/QuasiLocal/SiteQuasiLocal}, and
+    \doclink{TNLean/QCA/QuasiLocal/QuasiLocalTranslation}; the
+    translation-covariant net, non-invertible support algebras, and cubic
+    lattice covariance theorems live in
+    \doclink{TNLean/QCA/SupportAlgebra/CubicLatticeSupportCovariance}.}
 
 \paragraph{Arbitrary-lattice local nets and quasi-local $C^*$-algebras.}
 For any additive abelian group $V$ and finite nonempty on-site alphabet
@@ -92,10 +98,10 @@ $\alpha$, the finite-region observable $C^*$-algebras, their directed limit,
 its metric completion, and the lattice translation star-automorphisms are
 constructed and packaged into a translation-covariant local observable net
 with canonical algebraic and quasi-local instances.\footnote{Formal
-    declarations: \leanid{SpinLattice.LocalAlgebra},
-    \leanid{SpinLattice.AlgebraicLocalAlgebra},
-    \leanid{SpinLattice.QuasiLocalAlgebra},
-    \leanid{SpinLattice.quasiLocalTranslation},
+    declarations: \leanid{SpinSystem.LocalAlgebra},
+    \leanid{SpinSystem.AlgebraicLocalAlgebra},
+    \leanid{SpinSystem.QuasiLocalAlgebra},
+    \leanid{SpinSystem.quasiLocalTranslation},
     \leanid{SpinLattice.LocalObservableNet},
     \leanid{SpinLattice.algebraicLocalNet}, and
     \leanid{SpinLattice.quasiLocalNet}.}

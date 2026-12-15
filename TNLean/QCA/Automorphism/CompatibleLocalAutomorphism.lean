@@ -205,7 +205,7 @@ lemma quasiLocalEquiv_quasiLocalObservable
     (hF : F.ForwardNormPreserving) (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
     F.quasiLocalEquiv hF (quasiLocalObservable α Λ A) =
       algebraicToQuasiLocal α (F.forward Λ A) := by
-  rw [quasiLocalObservable, StarAlgHom.comp_apply,
+  rw [show quasiLocalObservable α Λ A = algebraicToQuasiLocal α (localObservable α Λ A) from rfl,
     quasiLocalEquiv_algebraicToQuasiLocal, algebraicEquiv_apply,
     forwardHom_localObservable]
 
@@ -215,7 +215,7 @@ lemma quasiLocalEquiv_symm_quasiLocalObservable
     (hF : F.ForwardNormPreserving) (Λ : Finset ℤ) (A : LocalAlgebra α Λ) :
     (F.quasiLocalEquiv hF).symm (quasiLocalObservable α Λ A) =
       algebraicToQuasiLocal α (F.inverse Λ A) := by
-  rw [quasiLocalObservable, StarAlgHom.comp_apply,
+  rw [show quasiLocalObservable α Λ A = algebraicToQuasiLocal α (localObservable α Λ A) from rfl,
     quasiLocalEquiv_symm_algebraicToQuasiLocal, algebraicEquiv_symm_apply,
     inverseHom_localObservable]
 
@@ -240,7 +240,8 @@ theorem propagatesWithin_quasiLocalEquiv
   obtain ⟨A, rfl⟩ := hx
   rw [quasiLocalEquiv_quasiLocalObservable]
   obtain ⟨B, hB⟩ := hsupp Λ A
-  exact ⟨B, by rw [quasiLocalObservable, StarAlgHom.comp_apply, hB]⟩
+  exact ⟨B, by rw [show quasiLocalObservable α (regionSumset Λ 𝓝) B =
+    algebraicToQuasiLocal α (localObservable α (regionSumset Λ 𝓝) B) from rfl, hB]⟩
 
 omit [Nonempty α] in
 /-- The finite-local unit-translation formula implies commutation of the induced algebraic-local

@@ -3,189 +3,280 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 import Mathlib.Data.Finset.Image
 import TNLean.QCA.LocalAlgebra.LocalAlgebra
 
 /-!
-# Finite-region translations for one-dimensional spin chains
+# Finite-region translations for additive spin lattices and spin chains
 
-For a finite region \(\Lambda \subset \mathbb Z\) and a lattice displacement \(a\), this file
-defines the translated region \(\Lambda+a\), the induced equivalences of sites and configurations,
-and the corresponding star-algebra equivalence from \(\mathcal A_\Lambda\) to
-\(\mathcal A_{\Lambda+a}\). The finite-region translation commutes with the canonical inclusions
-of local observable algebras.
-
-This file concerns only finite regions. It does not define translations of algebraic-local or
-quasi-local observables, finite propagation, or quantum cellular automata.
+For an additive abelian lattice `V` (`[AddCommGroup V]`) with homogeneous on-site alphabet `α`,
+this file defines the translated finite region `Λ + a`, configuration translation, and finite-region
+star-algebra equivalence `SpinSystem.localTranslation`, together with their compatibility with
+canonical local inclusions. It then specializes the entire interface to the one-dimensional chain
+`V = ℤ` in `namespace SpinChain`.
 
 ## Main definitions
 
-* `SpinChain.translateRegion` — translation of a finite region of \(\mathbb Z\).
-* `SpinChain.Config.translation` — the induced equivalence of spin configurations.
-* `SpinChain.localTranslation` — translation of a finite-region local observable algebra.
-
-## Main results
-
-* `SpinChain.translateRegion_zero` — translation by zero fixes a region.
-* `SpinChain.translateRegion_add` — successive region translations add their displacements.
-* `SpinChain.localTranslation_norm` — finite-region translations preserve the operator norm.
-* `SpinChain.localTranslation_isometry` — finite-region translations are operator-norm isometries.
-* `SpinChain.localTranslation_localInclusion` — finite-region translations commute with canonical
-  local inclusions.
+* `SpinSystem.translateRegion`, `SpinSystem.configTranslation`, `SpinSystem.localTranslation` —
+  finite-region translations on an arbitrary additive lattice `V`.
+* `SpinChain.translateRegion`, `SpinChain.Config.translation`, `SpinChain.localTranslation` —
+  the `V = ℤ` specializations.
 
 ## References
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, lines 2292--2298.
-* Schumacher--Werner, quant-ph/0405174, Definition 1.
+* Schumacher--Werner, quant-ph/0405174, Definition 1, lines 287--293.
 -/
+
+open scoped Pointwise
+
+namespace SpinSystem
+
+section RegionGeometry
+
+variable {V : Type*} [AddCommGroup V]
+
+/-- The translated finite region `Λ + a = {y + a | y ∈ Λ}` on an additive lattice `V`.
+Sources: arXiv:1703.09188, Appendix, lines 2292--2298; SW lines 287--293. -/
+abbrev translateRegion (a : V) (Λ : Finset V) : Finset V :=
+  Λ.map (Equiv.addRight a).toEmbedding
+
+@[simp]
+lemma mem_translateRegion (a : V) (Λ : Finset V) (x : V) :
+    x ∈ translateRegion a Λ ↔ x - a ∈ Λ := by
+  simp only [translateRegion, Finset.mem_map, Equiv.coe_toEmbedding, Equiv.coe_addRight]
+  exact ⟨by rintro ⟨y, hy, rfl⟩; simpa using hy, fun hx ↦ ⟨x - a, hx, sub_add_cancel x a⟩⟩
+
+@[simp]
+lemma mem_translateRegion_add (a : V) (Λ : Finset V) (x : V) :
+    x + a ∈ translateRegion a Λ ↔ x ∈ Λ := by
+  simp
+
+@[simp]
+lemma translateRegion_zero (Λ : Finset V) : translateRegion (0 : V) Λ = Λ := by
+  ext x
+  simp only [mem_translateRegion, sub_zero]
+
+lemma translateRegion_add (a b : V) (Λ : Finset V) :
+    translateRegion b (translateRegion a Λ) = translateRegion (a + b) Λ := by
+  ext x
+  simp only [mem_translateRegion, sub_sub, add_comm a b]
+
+lemma translateRegion_mono (a : V) {Λ Γ : Finset V} (h : Λ ⊆ Γ) :
+    translateRegion a Λ ⊆ translateRegion a Γ :=
+  fun x hx ↦ (mem_translateRegion a Γ x).mpr (h ((mem_translateRegion a Λ x).mp hx))
+
+lemma translateRegion_sdiff [DecidableEq V] (a : V) (Λ Γ : Finset V) :
+    translateRegion a (Λ \ Γ) = translateRegion a Λ \ translateRegion a Γ := by
+  ext x
+  simp only [Finset.mem_sdiff, mem_translateRegion]
+
+lemma translateRegion_add_finset [DecidableEq V] (a : V) (Λ 𝓝 : Finset V) :
+    translateRegion a (Λ + 𝓝) = translateRegion a Λ + 𝓝 := by
+  ext x
+  simp only [mem_translateRegion, Finset.mem_add]
+  exact ⟨fun ⟨y, hy, n, hn, hyn⟩ ↦
+      ⟨y + a, by simpa using hy, n, hn, by rw [add_right_comm, hyn, sub_add_cancel]⟩,
+    by rintro ⟨y, hy, n, hn, rfl⟩; exact ⟨y - a, hy, n, hn, by abel⟩⟩
+
+@[simp]
+lemma siteTranslation_apply_val (a : V) (Λ : Finset V) (i : Λ) :
+    (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i : V) = i + a :=
+  Finset.equivMap_apply_coe (Equiv.addRight a).toEmbedding Λ i
+
+@[simp]
+lemma siteTranslation_symm_apply_val (a : V) (Λ : Finset V) (i : translateRegion a Λ) :
+    ((Finset.equivMap (Equiv.addRight a).toEmbedding Λ).symm i : V) = i - a := by
+  have h := congrArg Subtype.val
+    ((Finset.equivMap (Equiv.addRight a).toEmbedding Λ).apply_symm_apply i)
+  change ((Finset.equivMap (Equiv.addRight a).toEmbedding Λ).symm i : V) + a = i at h
+  exact eq_sub_of_add_eq h
+
+@[simp]
+lemma siteTranslation_zero (Λ : Finset V) (i : Λ) :
+    (Finset.equivMap (Equiv.addRight (0 : V)).toEmbedding Λ i : V) = i := by
+  simp
+
+lemma siteTranslation_add (a b : V) (Λ : Finset V) (i : Λ) :
+    (Finset.equivMap (Equiv.addRight b).toEmbedding (translateRegion a Λ)
+        (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i) : V) =
+      (Finset.equivMap (Equiv.addRight (a + b)).toEmbedding Λ i : V) := by
+  change (i : V) + a + b = (i : V) + (a + b)
+  exact add_assoc (i : V) a b
+
+/-- Relabelling configurations by the lattice translation `i ↦ i + a`. -/
+noncomputable def configTranslation (α : Type*) (a : V) (Λ : Finset V) :
+    ManyBody.RegionConfig (fun _ : V ↦ α) Λ ≃
+      ManyBody.RegionConfig (fun _ : V ↦ α) (translateRegion a Λ) :=
+  (Finset.equivMap (Equiv.addRight a).toEmbedding Λ).arrowCongr (Equiv.refl α)
+
+@[simp]
+lemma configTranslation_apply (α : Type*) (a : V) (Λ : Finset V)
+    (x : ManyBody.RegionConfig (fun _ : V ↦ α) Λ) (i : translateRegion a Λ) :
+    configTranslation α a Λ x i =
+      x ((Finset.equivMap (Equiv.addRight a).toEmbedding Λ).symm i) :=
+  rfl
+
+@[simp]
+lemma configTranslation_symm_apply (α : Type*) (a : V) (Λ : Finset V)
+    (x : ManyBody.RegionConfig (fun _ : V ↦ α) (translateRegion a Λ)) (i : Λ) :
+    (configTranslation α a Λ).symm x i =
+      x (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i) :=
+  rfl
+
+@[simp]
+lemma configTranslation_apply_siteTranslation (α : Type*) (a : V) (Λ : Finset V)
+    (x : ManyBody.RegionConfig (fun _ : V ↦ α) Λ) (i : Λ) :
+    configTranslation α a Λ x (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i) = x i := by
+  rw [configTranslation_apply, Equiv.symm_apply_apply]
+
+/-- Finite-region translation star-equivalence `LocalAlgebra (fun _ ↦ α) Λ ≃⋆ₐ[ℂ]
+LocalAlgebra (fun _ ↦ α) (translateRegion a Λ)`. Sources: arXiv:1703.09188, lines 2292--2298;
+SW lines 287--293. -/
+noncomputable def localTranslation [DecidableEq V] (α : Type*) [Fintype α] [DecidableEq α]
+    (a : V) (Λ : Finset V) :
+    LocalAlgebra (fun _ : V ↦ α) Λ ≃⋆ₐ[ℂ] LocalAlgebra (fun _ : V ↦ α) (translateRegion a Λ) :=
+  CStarMatrix.reindexₐ ℂ ℂ (configTranslation α a Λ)
+
+@[simp]
+lemma localTranslation_apply [DecidableEq V] (α : Type*) [Fintype α] [DecidableEq α]
+    (a : V) (Λ : Finset V) (A : LocalAlgebra (fun _ : V ↦ α) Λ)
+    (x y : ManyBody.RegionConfig (fun _ : V ↦ α) (translateRegion a Λ)) :
+    localTranslation α a Λ A x y =
+      A ((configTranslation α a Λ).symm x) ((configTranslation α a Λ).symm y) :=
+  rfl
+
+open scoped ComplexOrder in
+lemma localTranslation_norm [DecidableEq V] (α : Type*) [Fintype α] [DecidableEq α]
+    (a : V) (Λ : Finset V) (A : LocalAlgebra (fun _ : V ↦ α) Λ) :
+    ‖localTranslation α a Λ A‖ = ‖A‖ :=
+  StarAlgEquiv.norm_map (localTranslation α a Λ) A
+
+open scoped ComplexOrder in
+lemma localTranslation_isometry [DecidableEq V] (α : Type*) [Fintype α] [DecidableEq α]
+    (a : V) (Λ : Finset V) :
+    Isometry (localTranslation α a Λ) :=
+  StarAlgEquiv.isometry (localTranslation α a Λ)
+
+/-- Finite-region translation commutes with canonical local inclusions. -/
+lemma localTranslation_localInclusion [DecidableEq V] {α : Type*} [Fintype α] [DecidableEq α]
+    (a : V) {Λ Γ : Finset V} (h : Λ ⊆ Γ) (A : LocalAlgebra (fun _ : V ↦ α) Λ) :
+    localTranslation α a Γ (localInclusion (X := fun _ : V ↦ α) h A) =
+      localInclusion (X := fun _ : V ↦ α) (translateRegion_mono a h)
+        (localTranslation α a Λ A) := by
+  ext x y
+  change CStarMatrix.ofMatrix.symm (localInclusion (X := fun _ : V ↦ α) h A)
+      ((configTranslation α a Γ).symm x) ((configTranslation α a Γ).symm y) =
+    CStarMatrix.ofMatrix.symm
+      (localInclusion (X := fun _ : V ↦ α) (translateRegion_mono a h)
+        (localTranslation α a Λ A)) x y
+  rw [localInclusion_apply, localInclusion_apply]
+  let e := Finset.equivMap (Equiv.addRight a).toEmbedding Γ
+  refine if_congr ⟨fun hxy w hw ↦ ?_, fun hxy w hw ↦ ?_⟩
+    (congrArg₂ (CStarMatrix.ofMatrix.symm A) ?_ ?_) rfl
+  · have h1 : x (e (e.symm w)) = y (e (e.symm w)) := hxy (e.symm w) fun hm ↦ hw <| by
+      have hew : (e.symm w).val + a = w.val := congrArg Subtype.val (e.apply_symm_apply w)
+      rw [mem_translateRegion, ← eq_sub_of_add_eq hew]
+      exact hm
+    rwa [e.apply_symm_apply] at h1
+  · exact hxy (e w) fun hm ↦ hw <| by
+      rw [mem_translateRegion, Finset.equivMap_apply_coe] at hm
+      simpa using hm
+  · funext i
+    change x _ = x _
+    congr 1
+  · funext i
+    change y _ = y _
+    congr 1
+
+end RegionGeometry
+
+end SpinSystem
 
 namespace SpinChain
 
-/-- The translated region \(\Lambda+a\) for a finite lattice region \(\Lambda\subset\mathbb Z\).
-
+/-- The translated region \(\Lambda + a\) for a finite lattice region \(\Lambda \subset \mathbb Z\).
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 abbrev translateRegion (a : ℤ) (Λ : Finset ℤ) : Finset ℤ :=
-  Λ.map (Equiv.addRight a).toEmbedding
+  SpinSystem.translateRegion (V := ℤ) a Λ
 
-/-- Membership in \(\Lambda+a\) is membership in \(\Lambda\) after subtracting \(a\).
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
 lemma mem_translateRegion (a : ℤ) (Λ : Finset ℤ) (i : ℤ) :
-    i ∈ translateRegion a Λ ↔ i - a ∈ Λ := by
-  simp only [translateRegion, Finset.mem_map, Equiv.coe_toEmbedding]
-  constructor
-  · rintro ⟨j, hj, rfl⟩
-    simpa using hj
-  · intro hi
-    exact ⟨i - a, hi, by simp⟩
+    i ∈ translateRegion a Λ ↔ i - a ∈ Λ :=
+  SpinSystem.mem_translateRegion (V := ℤ) a Λ i
 
-/-- A site \(i+a\) lies in \(\Lambda+a\) exactly when \(i\) lies in \(\Lambda\).
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
 lemma mem_translateRegion_add (a : ℤ) (Λ : Finset ℤ) (i : ℤ) :
-    i + a ∈ translateRegion a Λ ↔ i ∈ Λ := by
-  simp
+    i + a ∈ translateRegion a Λ ↔ i ∈ Λ :=
+  SpinSystem.mem_translateRegion_add (V := ℤ) a Λ i
 
-/-- Translation by zero fixes every finite lattice region.
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
-lemma translateRegion_zero (Λ : Finset ℤ) : translateRegion 0 Λ = Λ := by
-  change Λ.map (Equiv.addRight 0).toEmbedding = Λ
-  rw [show (Equiv.addRight 0).toEmbedding = Function.Embedding.refl ℤ by
-    ext i
-    simp]
-  exact Finset.map_refl
+lemma translateRegion_zero (Λ : Finset ℤ) : translateRegion 0 Λ = Λ :=
+  SpinSystem.translateRegion_zero (V := ℤ) Λ
 
-/-- Successive finite-region translations add their lattice displacements.
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 lemma translateRegion_add (a b : ℤ) (Λ : Finset ℤ) :
-    translateRegion b (translateRegion a Λ) = translateRegion (a + b) Λ := by
-  ext i
-  simp only [mem_translateRegion]
-  ring_nf
+    translateRegion b (translateRegion a Λ) = translateRegion (a + b) Λ :=
+  SpinSystem.translateRegion_add (V := ℤ) a b Λ
 
-/-- Translation preserves inclusion of finite lattice regions.
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 lemma translateRegion_mono (a : ℤ) {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) :
-    translateRegion a Λ ⊆ translateRegion a Γ := by
-  intro i hi
-  simpa only [mem_translateRegion] using h (by simpa only [mem_translateRegion] using hi)
+    translateRegion a Λ ⊆ translateRegion a Γ :=
+  SpinSystem.translateRegion_mono (V := ℤ) a h
 
-/-- The site equivalence sends \(i\) to \(i+a\).
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
 lemma siteTranslation_apply_val (a : ℤ) (Λ : Finset ℤ) (i : Λ) :
     (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i : ℤ) = i + a :=
-  Finset.equivMap_apply_coe (Equiv.addRight a).toEmbedding Λ i
+  SpinSystem.siteTranslation_apply_val (V := ℤ) a Λ i
 
-/-- The inverse site equivalence sends \(i\) to \(i-a\).
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
-lemma siteTranslation_symm_apply_val (a : ℤ) (Λ : Finset ℤ)
-    (i : translateRegion a Λ) :
-    ((Finset.equivMap (Equiv.addRight a).toEmbedding Λ).symm i : ℤ) = i - a := by
-  have h := congrArg Subtype.val
-    ((Finset.equivMap (Equiv.addRight a).toEmbedding Λ).apply_symm_apply i)
-  change ((Finset.equivMap (Equiv.addRight a).toEmbedding Λ).symm i : ℤ) + a = i at h
-  omega
+lemma siteTranslation_symm_apply_val (a : ℤ) (Λ : Finset ℤ) (i : translateRegion a Λ) :
+    ((Finset.equivMap (Equiv.addRight a).toEmbedding Λ).symm i : ℤ) = i - a :=
+  SpinSystem.siteTranslation_symm_apply_val (V := ℤ) a Λ i
 
-/-- Translation by zero fixes the underlying value of every site.
-
-This value-level formulation avoids transporting between propositionally equal subtype indices.
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
 lemma siteTranslation_zero (Λ : Finset ℤ) (i : Λ) :
-    (Finset.equivMap (Equiv.addRight 0).toEmbedding Λ i : ℤ) = i := by
-  simp
+    (Finset.equivMap (Equiv.addRight 0).toEmbedding Λ i : ℤ) = i :=
+  SpinSystem.siteTranslation_zero (V := ℤ) Λ i
 
-/-- Successive site translations agree with translation by the sum after coercion to \(\mathbb Z\).
-
-This value-level formulation avoids transporting between propositionally equal subtype indices.
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 lemma siteTranslation_add (a b : ℤ) (Λ : Finset ℤ) (i : Λ) :
     (Finset.equivMap (Equiv.addRight b).toEmbedding (translateRegion a Λ)
         (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i) : ℤ) =
-      (Finset.equivMap (Equiv.addRight (a + b)).toEmbedding Λ i : ℤ) := by
-  change (i : ℤ) + a + b = (i : ℤ) + (a + b)
-  exact add_assoc (i : ℤ) a b
+      (Finset.equivMap (Equiv.addRight (a + b)).toEmbedding Λ i : ℤ) :=
+  SpinSystem.siteTranslation_add (V := ℤ) a b Λ i
 
 namespace Config
 
-/-- Relabelling configurations by the lattice translation \(i\mapsto i+a\).
-
+/-- Relabelling configurations by the lattice translation `i ↦ i + a`.
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
-noncomputable def translation (α : Type*) (a : ℤ) (Λ : Finset ℤ) :
+noncomputable abbrev translation (α : Type*) (a : ℤ) (Λ : Finset ℤ) :
     Config α Λ ≃ Config α (translateRegion a Λ) :=
-  (Finset.equivMap (Equiv.addRight a).toEmbedding Λ).arrowCongr (Equiv.refl α)
+  SpinSystem.configTranslation (V := ℤ) α a Λ
 
-/-- Evaluation of a translated configuration at a site of \(\Lambda+a\).
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
 lemma translation_apply (α : Type*) (a : ℤ) (Λ : Finset ℤ)
     (x : Config α Λ) (i : translateRegion a Λ) :
     translation α a Λ x i =
-      x ((Finset.equivMap (Equiv.addRight a).toEmbedding Λ).symm i) := rfl
+      x ((Finset.equivMap (Equiv.addRight a).toEmbedding Λ).symm i) :=
+  rfl
 
-/-- Evaluation of the inverse-translated configuration at a site of \(\Lambda\).
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
 lemma translation_symm_apply (α : Type*) (a : ℤ) (Λ : Finset ℤ)
     (x : Config α (translateRegion a Λ)) (i : Λ) :
     (translation α a Λ).symm x i =
-      x (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i) := rfl
+      x (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i) :=
+  rfl
 
-/-- A translated configuration evaluated at the corresponding translated site has its original
-value.
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
 lemma translation_apply_siteTranslation (α : Type*) (a : ℤ) (Λ : Finset ℤ)
     (x : Config α Λ) (i : Λ) :
-    translation α a Λ x (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i) = x i := by
-  rw [translation_apply, Equiv.symm_apply_apply]
+    translation α a Λ x (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i) = x i :=
+  SpinSystem.configTranslation_apply_siteTranslation (V := ℤ) α a Λ x i
 
-/-- Translation by zero fixes every configuration when evaluated at corresponding sites.
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
 lemma translation_zero (α : Type*) (Λ : Finset ℤ) (x : Config α Λ) (i : Λ) :
     translation α 0 Λ x (Finset.equivMap (Equiv.addRight 0).toEmbedding Λ i) = x i := by
   simp
 
-/-- Successive configuration translations agree pointwise with translation by the sum.
-
-The two sides are evaluated at the sites obtained by their respective site translations, avoiding
-transport between propositionally equal configuration types.
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 lemma translation_add (α : Type*) (a b : ℤ) (Λ : Finset ℤ) (x : Config α Λ) (i : Λ) :
     translation α b (translateRegion a Λ) (translation α a Λ x)
         (Finset.equivMap (Equiv.addRight b).toEmbedding (translateRegion a Λ)
@@ -196,70 +287,43 @@ lemma translation_add (α : Type*) (a b : ℤ) (Λ : Finset ℤ) (x : Config α 
 
 end Config
 
-/-- The finite-region translation
-\(\mathcal A_\Lambda\simeq\mathcal A_{\Lambda+a}\), obtained by reindexing configurations.
-
+/-- The finite-region translation `LocalAlgebra α Λ ≃⋆ₐ[ℂ] LocalAlgebra α (translateRegion a Λ)`.
 Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
-noncomputable def localTranslation (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
+noncomputable abbrev localTranslation (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
     (Λ : Finset ℤ) :
     LocalAlgebra α Λ ≃⋆ₐ[ℂ] LocalAlgebra α (translateRegion a Λ) :=
-  CStarMatrix.reindexₐ ℂ ℂ (Config.translation α a Λ)
+  SpinSystem.localTranslation (V := ℤ) α a Λ
 
-/-- Entrywise evaluation of the finite-region translation of a local observable.
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
 lemma localTranslation_apply (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ) (Λ : Finset ℤ)
     (A : LocalAlgebra α Λ) (x y : Config α (translateRegion a Λ)) :
     localTranslation α a Λ A x y =
-      A ((Config.translation α a Λ).symm x) ((Config.translation α a Λ).symm y) := rfl
+      A ((Config.translation α a Λ).symm x) ((Config.translation α a Λ).symm y) :=
+  rfl
 
 open scoped ComplexOrder in
-/-- Finite-region translation preserves the C⋆ operator norm.
-
-Context: arXiv:1703.09188, Appendix, lines 2292--2298, which introduce the quasi-local algebra
-and its lattice translation. -/
 lemma localTranslation_norm (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ) (Λ : Finset ℤ)
     (A : LocalAlgebra α Λ) :
     ‖localTranslation α a Λ A‖ = ‖A‖ :=
-  StarAlgEquiv.norm_map (localTranslation α a Λ) A
+  SpinSystem.localTranslation_norm (V := ℤ) α a Λ A
 
 open scoped ComplexOrder in
-/-- Finite-region translation is an operator-norm isometry.
-
-Context: arXiv:1703.09188, Appendix, lines 2292--2298, which introduce the quasi-local algebra
-and its lattice translation. -/
-lemma localTranslation_isometry (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
-    (Λ : Finset ℤ) :
+lemma localTranslation_isometry (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ) (Λ : Finset ℤ) :
     Isometry (localTranslation α a Λ) :=
-  StarAlgEquiv.isometry (localTranslation α a Λ)
+  SpinSystem.localTranslation_isometry (V := ℤ) α a Λ
 
-/-- A translated local observable evaluated on translated configurations has its original matrix
-entry.
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
 lemma localTranslation_apply_translation (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
     (Λ : Finset ℤ) (A : LocalAlgebra α Λ) (x y : Config α Λ) :
-    localTranslation α a Λ A (Config.translation α a Λ x) (Config.translation α a Λ y) =
-      A x y := by
+    localTranslation α a Λ A (Config.translation α a Λ x) (Config.translation α a Λ y) = A x y := by
   simp
 
-/-- Translation by zero fixes every local observable entry on corresponding configurations.
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 @[simp]
 lemma localTranslation_zero (α : Type*) [Fintype α] [DecidableEq α] (Λ : Finset ℤ)
     (A : LocalAlgebra α Λ) (x y : Config α Λ) :
-    localTranslation α 0 Λ A (Config.translation α 0 Λ x) (Config.translation α 0 Λ y) =
-      A x y := by
+    localTranslation α 0 Λ A (Config.translation α 0 Λ x) (Config.translation α 0 Λ y) = A x y := by
   simp
 
-/-- Successive finite-region local translations agree entrywise with translation by the sum.
-
-The two sides are evaluated on configurations obtained by their respective configuration
-translations, avoiding transport between propositionally equal matrix types.
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 lemma localTranslation_add (α : Type*) [Fintype α] [DecidableEq α] (a b : ℤ) (Λ : Finset ℤ)
     (A : LocalAlgebra α Λ) (x y : Config α Λ) :
     localTranslation α b (translateRegion a Λ) (localTranslation α a Λ A)
@@ -269,51 +333,10 @@ lemma localTranslation_add (α : Type*) [Fintype α] [DecidableEq α] (a b : ℤ
         (Config.translation α (a + b) Λ x) (Config.translation α (a + b) Λ y) := by
   simp
 
-/-- Finite-region translation commutes with the canonical inclusions
-\(\mathcal A_\Lambda\to\mathcal A_\Gamma\) for \(\Lambda\subseteq\Gamma\).
-
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
 lemma localTranslation_localInclusion {α : Type*} [Fintype α] [DecidableEq α] (a : ℤ)
     {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) (A : LocalAlgebra α Λ) :
     localTranslation α a Γ (localInclusion h A) =
-      localInclusion (translateRegion_mono a h) (localTranslation α a Λ A) := by
-  ext x y
-  rw [localTranslation_apply, localInclusion_apply, localInclusion_apply,
-    localTranslation_apply]
-  congr 1
-  apply if_congr
-  · constructor <;> intro hxy
-    · funext i
-      let js : Γ :=
-        ⟨i - a, (mem_translateRegion a Γ i).mp (Finset.mem_sdiff.mp i.2).1⟩
-      let it : translateRegion a Γ := ⟨i, (Finset.mem_sdiff.mp i.2).1⟩
-      have hsite : Finset.equivMap (Equiv.addRight a).toEmbedding Γ js = it := by
-        apply Subtype.ext
-        simp [js, it]
-      have eq := congrFun hxy
-        ⟨i - a, Finset.mem_sdiff.mpr ⟨js.2, by
-          intro hi
-          exact (Finset.mem_sdiff.mp i.2).2 ((mem_translateRegion a Λ i).mpr hi)⟩⟩
-      change (Config.translation α a Γ).symm x js =
-        (Config.translation α a Γ).symm y js at eq
-      change x it = y it
-      simpa only [Config.translation_symm_apply, hsite] using eq
-    · funext i
-      let js : Γ := ⟨i, (Finset.mem_sdiff.mp i.2).1⟩
-      let it : translateRegion a Γ :=
-        ⟨i + a, by simpa using (Finset.mem_sdiff.mp i.2).1⟩
-      have hsite : Finset.equivMap (Equiv.addRight a).toEmbedding Γ js = it := by
-        apply Subtype.ext
-        simp [js, it]
-      have eq := congrFun hxy
-        ⟨i + a, Finset.mem_sdiff.mpr ⟨it.2, by
-          intro hi
-          exact (Finset.mem_sdiff.mp i.2).2 (by simpa using hi)⟩⟩
-      change x it = y it at eq
-      change (Config.translation α a Γ).symm x js =
-        (Config.translation α a Γ).symm y js
-      simpa only [Config.translation_symm_apply, hsite] using eq
-  · rfl
-  · rfl
+      localInclusion (translateRegion_mono a h) (localTranslation α a Λ A) :=
+  SpinSystem.localTranslation_localInclusion (V := ℤ) a h A
 
 end SpinChain

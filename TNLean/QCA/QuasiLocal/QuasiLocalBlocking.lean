@@ -82,7 +82,7 @@ lemma quasiLocalBlocking_quasiLocalObservable (α : Type*) [Fintype α] [Decidab
     [Nonempty α] (L : ℕ) [NeZero L] (Λ : Finset ℤ) (A : LocalAlgebra (Fin L → α) Λ) :
     quasiLocalBlocking α L (quasiLocalObservable _ Λ A) =
       quasiLocalObservable α (expandedRegion L Λ) (localBlocking α L Λ A) := by
-  simp only [quasiLocalObservable, StarAlgHom.comp_apply,
+  simp only [SpinSystem.quasiLocalObservable, StarAlgHom.comp_apply,
     quasiLocalBlocking_algebraicToQuasiLocal, algebraicLocalBlocking_localObservable]
 
 /-- Inverse quasi-local blocking enlarges an arbitrary finite original region to its block hull and
@@ -93,7 +93,7 @@ lemma quasiLocalBlocking_symm_quasiLocalObservable (α : Type*) [Fintype α] [De
       quasiLocalObservable _ (blockHull L Δ)
         ((localBlocking α L (blockHull L Δ)).symm
           (localInclusion (subset_expandedRegion_blockHull L Δ) A)) := by
-  simp only [quasiLocalObservable, StarAlgHom.comp_apply,
+  simp only [SpinSystem.quasiLocalObservable, StarAlgHom.comp_apply,
     quasiLocalBlocking_symm_algebraicToQuasiLocal,
     algebraicLocalBlocking_symm_localObservable]
 
@@ -104,7 +104,7 @@ lemma quasiLocalBlocking_symm_quasiLocalObservable_expandedRegion
     (quasiLocalBlocking α L).symm
         (quasiLocalObservable α (expandedRegion L Λ) A) =
       quasiLocalObservable _ Λ ((localBlocking α L Λ).symm A) := by
-  simp only [quasiLocalObservable, StarAlgHom.comp_apply,
+  simp only [SpinSystem.quasiLocalObservable, StarAlgHom.comp_apply,
     quasiLocalBlocking_symm_algebraicToQuasiLocal,
     algebraicLocalBlocking_symm_localObservable_expandedRegion]
 
@@ -152,5 +152,20 @@ lemma quasiLocalBlocking_supportedIn_expandedRegion_iff
     have h := quasiLocalBlocking_symm_supportedIn α L hA
     simpa only [StarAlgEquiv.symm_apply_apply, blockHull_expandedRegion] using h
   · exact quasiLocalBlocking_supportedIn α L
+
+/-- Forward quasi-local blocking maps the finite-region observable algebra on `Λ` onto the
+finite-region observable algebra on the expanded region `expandedRegion L Λ`. -/
+lemma quasiLocalBlocking_range
+    (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (L : ℕ) [NeZero L] (Λ : Finset ℤ) :
+    ((quasiLocalObservable (Fin L → α) Λ).range).map (quasiLocalBlocking α L).toStarAlgHom =
+      (quasiLocalObservable α (expandedRegion L Λ)).range := by
+  ext x
+  simp only [StarSubalgebra.mem_map, StarAlgEquiv.toStarAlgHom_apply]
+  constructor
+  · rintro ⟨_, ⟨A, rfl⟩, rfl⟩
+    exact ⟨localBlocking α L Λ A, (quasiLocalBlocking_quasiLocalObservable α L Λ A).symm⟩
+  · rintro ⟨B, rfl⟩
+    exact ⟨quasiLocalObservable _ Λ ((localBlocking α L Λ).symm B), ⟨_, rfl⟩, by
+      rw [quasiLocalBlocking_quasiLocalObservable, StarAlgEquiv.apply_symm_apply]; rfl⟩
 
 end SpinChain

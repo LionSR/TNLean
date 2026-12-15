@@ -23,3 +23,5 @@ import TNLean.QCA.QuasiLocal.QuasiLocalCommutant
 import TNLean.QCA.QuasiLocal.QuasiLocalInterval
 import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
 import TNLean.QCA.QuasiLocal.SingletonGeneration
+import TNLean.QCA.QuasiLocal.SiteQuasiLocal
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant

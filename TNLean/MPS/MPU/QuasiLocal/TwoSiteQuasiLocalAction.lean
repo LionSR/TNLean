@@ -105,7 +105,8 @@ theorem bufferedMPUQuasiLocalAction_quasiLocalObservable (Λ : Finset ℤ)
     (A : LocalAlgebra (Fin d) Λ) :
     bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable (Fin d) Λ A) =
       algebraicToQuasiLocal (Fin d) (bufferedMPULocalAction hU k Λ A) := by
-  rw [quasiLocalObservable, StarAlgHom.comp_apply,
+  rw [show quasiLocalObservable (Fin d) Λ A =
+    algebraicToQuasiLocal (Fin d) (localObservable (Fin d) Λ A) from rfl,
     bufferedMPUQuasiLocalAction_algebraicToQuasiLocal]
   rfl
 
