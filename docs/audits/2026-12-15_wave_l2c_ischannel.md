@@ -1,7 +1,7 @@
 # Wave PR-L2c Audit Note: Companion Migration for Rectangular `IsChannel` Unification
 
 **Date:** 2026-12-15
-**Companion QICLean PR:** `LionSR/QICLean#1540` (temporary pin `4f3f7b5817939f17425f8ae28d667b2a41d750e4`; re-pinned to `QICLean/main` squash-merge SHA once `#1540` merges)
+**Companion QICLean PR:** `LionSR/QICLean#1540` (temporary pin `e3424ccaac8698df94ec33d4ec6df26ddc4f30a9`; re-pinned to `QICLean/main` squash-merge SHA once `#1540` merges)
 **Policy reference:** `docs/project_conventions.md` (no-deprecation-alias rule)
 
 ## Summary
