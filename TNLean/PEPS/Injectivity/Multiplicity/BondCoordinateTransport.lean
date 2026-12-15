@@ -60,4 +60,23 @@ theorem bondCoordinateMatrix_mulVec (Q : Matrix Out In ℂ) (X : Matrix In In �
   refine Finset.sum_congr₂ fun j _ i _ ↦ ?_
   ring
 
+/-- Composition of physical bond coordinate maps is composition of virtual maps. -/
+theorem bondCoordinateMatrix_mul {X Y Z : Type*} [Fintype Y]
+    (A : Matrix Z Y ℂ) (B : Matrix Y X ℂ) :
+    bondCoordinateMatrix A * bondCoordinateMatrix B = bondCoordinateMatrix (A * B) := by
+  rw [bondCoordinateMatrix, bondCoordinateMatrix, bondCoordinateMatrix,
+    ← Matrix.mul_kronecker_mul]
+  congr 1
+  ext i j
+  simp [Matrix.mul_apply]
+
+/-- The identity virtual coordinate change fixes both physical endpoints. -/
+theorem bondCoordinateMatrix_one {Y : Type*} [DecidableEq Y] :
+    bondCoordinateMatrix (1 : Matrix Y Y ℂ) = 1 := by
+  ext i j
+  change (1 : Matrix Y Y ℂ) i.1 j.1 * star ((1 : Matrix Y Y ℂ) i.2 j.2) =
+    (1 : Matrix (Y × Y) (Y × Y) ℂ) i j
+  simp only [Matrix.one_apply, apply_ite, star_one, star_zero, Prod.ext_iff]
+  split_ifs <;> simp_all
+
 end TNLean.PEPS

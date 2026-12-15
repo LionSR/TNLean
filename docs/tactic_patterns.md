@@ -1184,7 +1184,7 @@ candidates are listed.
   transports (`CopyCanonicalParentTransport.lean`,
   `OrientedCopyParentTransport.lean`).
 - **Abstraction:** `TNLean.PEPS.regionOperatorBlock_fullMultiplicityBondMap_eq_smul`
-  in `TNLean/PEPS/ParentHamiltonian/SemiRegular/CopyCanonicalLocalTransport.lean`.
+  in `TNLean/PEPS/ParentHamiltonian/SemiRegular/OrientedCopyParentTransport.lean`.
 
 ### Twisted sites, cyclic coordinates, centralizers, virtual equivalences and unitary inversion — promoted (2026-10-11)
 

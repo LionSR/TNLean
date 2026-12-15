@@ -499,48 +499,34 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
 
 \begin{definition}[Numbered canonical tensors and open bond spaces]%
     \label{def:peps_parent_support_canonical_tensor}
-    \lean{TNLean.PEPS.numberedGraphDressedAveragingTensor,
-        TNLean.PEPS.graphOpenBondSpace,
-        TNLean.PEPS.graphDressedAveragingSite_one}
+    \lean{TNLean.PEPS.graphDressedAveragingSite_one}
     \leanok
     \uses{def:peps_parent_support_bond_coordinates,def:peps_parent_support_open_factors}
-    Let $a_v^{U,W}(\eta,\xi)$ be the dressed averaging site. In a
-    chosen incident enumeration $e$, the numbered tensor is
-    $A(U,W,e)_v(\eta,s)=a_v^{U,W}(\eta,e_v^{-1}(s))$, with virtual
-    labels numbered by a bijection $X\cong\{0,\ldots,|X|-1\}$ ($W=I$ gives
-    the unweighted averaging site). Define the open bond space by
-    $\mathcal H_R(U,W)=\spn_{\C}\{H_R^{U,W}(\theta):\theta\in X^{\partial E_R}\}$.
+    Let $a_v^{U,W}(\eta,\xi)$ be the dressed averaging site; $W=I$ gives the
+    unweighted averaging site. For arbitrary edge orientations $o$, the
+    numbered tensor $A(U,W,o,e)$ and open bond space $\mathcal S_R(U,W,o)$ are
+    defined in Definitions~\ref{def:peps_oriented_averaging_tensor}
+    and~\ref{def:peps_oriented_open_coefficients}, specializing at $o=0$ to the
+    ordered orientation.
 \end{definition}
 
 \begin{lemma}[Numbered regional ranges in open bond coordinates]%
     \label{thm:peps_parent_support_open_coordinates}
-    \lean{TNLean.PEPS.regionBondPhysicalEquiv_openRegionWeight,
-        TNLean.PEPS.map_regionGroundSpace_eq_graphOpenBondSpace,
-        TNLean.PEPS.regionBondPhysicalEquiv_mem_graphOpenBondSpace_iff,
-        TNLean.PEPS.regionInternalBondSlice_openRegionWeight}
+    \lean{TNLean.PEPS.regionInternalBondSlice_openRegionWeight}
     \leanok
     \uses{def:peps_parent_support_canonical_tensor,def:peps_region_ground_space,def:peps_open_sector_slice}
-    Suppose $WU(g)=U(g)W$ for every $g\in G$. Then
-    \begin{align}
-        J_{e,R}\mathcal C_R(A(U,W,e))\ket{\theta}
-                                      & =H_R^{U,W}(\theta), \\
-        J_{e,R}\mathcal G_R(A(U,W,e)) & =\mathcal H_R(U,W),
-        \label{eq:peps_parent_support_open_coordinates}
-    \end{align}
-    so $J_{e,R}\phi\in\mathcal H_R(U,W)\iff\phi\in\mathcal G_R(A(U,W,e))$.
-    More generally, for any site family $a_v(\eta,\xi)$, numbering virtual and
-    physical labels preserves every internal slice
+    For any site family $a_v(\eta,\xi)$, numbering virtual and physical labels
+    preserves every internal slice
     $\mathcal S_{R,\sigma}(\mathcal C_R\ket{\theta})$
-    (Definition~\ref{def:peps_open_sector_slice}).
+    (Definition~\ref{def:peps_open_sector_slice}). When $WU(g)=U(g)W$,
+    Lemma~\ref{thm:peps_oriented_open_range} identifies the numbered regional
+    range with the open bond space for arbitrary edge orientations.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_graph_open_averaging_bond_state}
-    Decoding the numbered labels via $j_{e,R}^{-1}$ in~(\ref{eq:peps_parent_support_bond_coordinates})
-    and applying Lemma~\ref{thm:peps_graph_open_averaging_bond_state} yields
-    the first equality in~(\ref{eq:peps_parent_support_open_coordinates});
-    spanning over $\theta$ gives the second, and bijectivity of $J_{e,R}$ gives
-    the membership equivalence. The general slice invariance follows directly
-    by reindexing the virtual boundary sum and fixing $\sigma$.
+    Reindexing the virtual boundary sum and fixing $\sigma$ preserves every
+    internal slice; the regional range identity is proved in full orientation
+    generality in Lemma~\ref{thm:peps_oriented_open_range}.
 \end{proof}
 
 \begin{lemma}[Edge coverage promotes internal support to global support]%

@@ -118,7 +118,7 @@ theorem twoByTwoIncidentBoundaryEquiv_smul (v : TV) (g : G)
 these coordinates. Source: SCP10, blocked symmetry in lines 1888–1896. -/
 theorem twoByTwoIncidentBoundaryEquiv_rep (v : TV) (g : G)
     (x : (IncidentEdge TG v → G × (Unit → G)) → ℂ) :
-    (graphIncidentRepresentation (regularBundleMatrix Unit) v g x) ∘
+    (graphOrientedIncidentRepresentation (regularBundleMatrix Unit) (fun _ => false) v g x) ∘
         (twoByTwoIncidentBoundaryEquiv v).symm =
       regularLegRepresentation (Fin 4 × Fin 2) g
         (x ∘ (twoByTwoIncidentBoundaryEquiv v).symm) := by
@@ -132,23 +132,24 @@ left translation. Source: SCP10, regular symmetry in lines 1830–1848. -/
 theorem graphIncidentRepresentation_leftRegularMatrix
     {V : Type*} [Fintype V] [LinearOrder V] {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
     (v : V) :
-    graphIncidentRepresentation (leftRegularMatrix G) v =
+    graphOrientedIncidentRepresentation (leftRegularMatrix G) (fun _ => false) v =
       regularLegRepresentation (IncidentEdge Γ v) := by
   ext g x σ
   have h (η : IncidentEdge Γ v → G) :
-      graphIncidentMatrix (leftRegularMatrix G) v g σ η =
+      graphOrientedIncidentMatrix (leftRegularMatrix G) (fun _ => false) v g σ η =
         if σ = g • η then 1 else 0 := by
     have hf (f : IncidentEdge Γ v) :
-        (if f.1.1.1 = v then leftRegularMatrix G g⁻¹ (η f) (σ f)
+        (if f.val.val.1 = v then leftRegularMatrix G g⁻¹ (η f) (σ f)
           else leftRegularMatrix G g (σ f) (η f)) =
           if σ f = g * η f then 1 else 0 := by
       rw [leftRegularMatrix_apply, leftRegularMatrix_apply]
       simp only [eq_inv_mul_iff_mul_eq, eq_comm (a := g * η f), ite_self]
-    simp only [graphIncidentMatrix, hf, Fintype.prod_boole, ← funext_iff]
+    simp only [graphOrientedIncidentMatrix, graphNativeTail_false, hf, Fintype.prod_boole,
+      ← funext_iff]
     rfl
   have he (η : IncidentEdge Γ v → G) : σ = g • η ↔ η = g⁻¹ • σ := by
     rw [eq_inv_smul_iff, eq_comm]
-  simp [graphIncidentRepresentation_apply, regularLegRepresentation_apply,
+  simp [graphOrientedIncidentRepresentation_apply, regularLegRepresentation_apply,
     Matrix.mulVec, dotProduct, h, he]
 
 /-- An original four-leg regular tensor remains G-isometric in the actual
@@ -156,7 +157,7 @@ coarse graph's four incident coordinates. Source: SCP10, lines 1896–1906. -/
 theorem IsGIsometric.isGIsometric_torusIncidentFamily [Fintype P]
     {a : (Fin 4 → G) → P → ℂ}
     (ha : IsGIsometric (regularLegRepresentation (Fin 4)) (regularSiteMap a)) (v : TV) :
-    IsGIsometric (graphIncidentRepresentation (leftRegularMatrix G) v)
+    IsGIsometric (graphOrientedIncidentRepresentation (leftRegularMatrix G) (fun _ => false) v)
       (regularSiteMap (torusIncidentFamily (fun _ : TV => a) v)) := by
   let E := (torusIncidentLegEquiv v).symm.arrowCongr (Equiv.refl G)
   refine ha.of_coordinateEquiv E (Equiv.refl P) ?_ ?_
@@ -193,7 +194,7 @@ theorem IsGIsometric.exists_torusCanonicalSupportEquiv [Fintype P] [DecidableEq 
             regularSiteMap (torusIncidentFamily (fun _ : TV => a) v) =
           (Real.sqrt c : ℂ) •
             regularSiteMap (graphAveragingSite (Γ := TG) (leftRegularMatrix G) v) := by
-  rw [regularSiteMap_graphAveragingSite]
+  rw [← graphOrientedAveragingSite_one_false, regularSiteMap_graphOrientedAveragingSite]
   exact (ha.isGIsometric_torusIncidentFamily v).exists_canonicalSupportEquiv (by
     rw [graphIncidentRepresentation_leftRegularMatrix]
     exact regularLegRepresentation_unitary _)

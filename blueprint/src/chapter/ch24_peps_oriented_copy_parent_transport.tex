@@ -122,7 +122,8 @@ Let $D=\bigoplus_iD_i$ and $D^{(m)}=\bigoplus_i(D_i\otimes1_{m_i})$ for represen
 
 \begin{lemma}[Positive copy weights as physical filters]%
     \label{thm:peps_oriented_copy_filter}
-    \lean{TNLean.PEPS.graphOrientedAveragingSite_copy_weight,
+    \lean{TNLean.PEPS.graphCopyWeight_ne_zero,
+        TNLean.PEPS.graphOrientedAveragingSite_copy_weight,
         TNLean.PEPS.numberedGraphOrientedAveragingTensor_copy_weight,
         TNLean.PEPS.map_regionParentGroundSpace_orientedCopy_weight}
     \leanok
@@ -142,12 +143,29 @@ Let $D=\bigoplus_iD_i$ and $D^{(m)}=\bigoplus_i(D_i\otimes1_{m_i})$ for represen
 
 \begin{definition}[Changing positive multiplicities]%
     \label{def:peps_oriented_positive_multiplicity_equivalence}
-    \lean{TNLean.PEPS.canonicalOrientedCopyWeightParentEquiv,
+    \lean{TNLean.PEPS.positiveMultiplicityParentMap,
+        TNLean.PEPS.canonicalOrientedCopyWeightParentEquiv,
         TNLean.PEPS.canonicalOrientedPositiveMultiplicityParentEquiv,
-        TNLean.PEPS.canonicalOrientedMultiplicityChangeParentEquiv}
+        TNLean.PEPS.canonicalOrientedMultiplicityChangeParentEquiv,
+        TNLean.PEPS.map_regionParentGroundSpace_oriented_positiveMultiplicity_eq,
+        TNLean.PEPS.finrank_regionParentGroundSpace_oriented_positiveMultiplicity_eq,
+        TNLean.PEPS.map_ker_hamiltonian_ofPlace_oriented_positiveMultiplicity_eq}
     \leanok
     \uses{thm:peps_oriented_copy_filter,def:peps_oriented_copy_parent_equivalence}
-    For $m_i>0$, let $S_m^o=(\bigotimes_vS_v)|_{\mathcal P_{\mathcal R}(A^{D,1,o})}:\mathcal P_{\mathcal R}(A^{D,1,o})\simeq\mathcal P_{\mathcal R}(A_m)$. Under edge coverage by $\mathcal R$, set $L_m^o=E_m^oS_m^o:\mathcal P_{\mathcal R}(A^{D,1,o})\simeq\mathcal P_{\mathcal R}(A^{D^{(m)},1,o})$, and for positive families $m,n$ define $L_n^o(L_m^o)^{-1}:\mathcal P_{\mathcal R}(A^{D^{(m)},1,o})\simeq\mathcal P_{\mathcal R}(A^{D^{(n)},1,o})$.
+    For $m_i>0$, let $S_m^o=(\bigotimes_vS_v)|_{\mathcal P_{\mathcal R}(A^{D,1,o})}:\mathcal P_{\mathcal R}(A^{D,1,o})\simeq\mathcal P_{\mathcal R}(A_m)$ and set $T_m=M_m(\bigotimes_v S_v)$. Under edge coverage by $\mathcal R$, $T_m$ maps $\mathcal P_{\mathcal R}(A^{D,1,o})$ onto $\mathcal P_{\mathcal R}(A^{D^{(m)},1,o})$, preserves parent-space dimensions and positive Hamiltonian kernels, and restricts to $L_m^o=E_m^oS_m^o:\mathcal P_{\mathcal R}(A^{D,1,o})\simeq\mathcal P_{\mathcal R}(A^{D^{(m)},1,o})$; for positive families $m,n$, define $L_n^o(L_m^o)^{-1}:\mathcal P_{\mathcal R}(A^{D^{(m)},1,o})\simeq\mathcal P_{\mathcal R}(A^{D^{(n)},1,o})$.
+\end{definition}
+
+\begin{definition}[Common incident enumerations and explicit Fourier parent map]%
+    \label{def:peps_semiregular_incident_enumeration}
+    \lean{TNLean.PEPS.countedIncidentEnumeration,
+        TNLean.PEPS.orientedSemiRegularFourierParentMap,
+        TNLean.PEPS.canonicalOrientedSemiRegularFourierParentEquiv,
+        TNLean.PEPS.map_regionParentGroundSpace_orientedSemiRegular_fourier_eq,
+        TNLean.PEPS.finrank_regionParentGroundSpace_orientedSemiRegular_fourier_eq,
+        TNLean.PEPS.map_ker_hamiltonian_ofPlace_orientedSemiRegular_fourier_eq}
+    \leanok
+    \uses{def:peps_oriented_copy_parent_equivalence,def:peps_oriented_coordinate_parent_equivalence}
+    If $|\operatorname{Inc}(v)|=k$ at every vertex and $X$ is finite, choose the finite-set enumeration $e^X_v:X^{\operatorname{Inc}(v)}\cong\{0,\ldots,|X|^k-1\}$. For $d_i>0$ and an isometry $Q$ satisfying $L(g)=QD^{[d]}(g)Q^\dagger$, the explicit map $M_o(Q)M_d$ identifies $\mathcal P_{\mathcal R}(A^{D,W_d,o})$ with $\mathcal P_{\mathcal R}(A^{L,1,o})$ under edge coverage, preserving dimensions and positive parent Hamiltonian kernels.
 \end{definition}
 
 \begin{lemma}[Arbitrary semi-regular oriented canonical parents]%

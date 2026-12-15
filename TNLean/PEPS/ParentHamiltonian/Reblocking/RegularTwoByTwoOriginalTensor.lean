@@ -120,7 +120,7 @@ theorem exists_regularTwoByTwoOriginalTensorIsometry
     exact ha.isGIsometric_torusIncidentFamily v
   obtain ⟨ca, cb, hca, hcb, F, J, hJ, hstate⟩ :=
     exists_graphGIsometricPhysicalSupportTransport
-      (graphIncidentRepresentation (regularBundleMatrix Unit)) B C
+      (graphOrientedIncidentRepresentation (regularBundleMatrix Unit) (fun _ => false)) B C
       (isGIsometric_twoByTwoBundledGraphSite (fun _ => a) (fun _ => ha))
       (isGIsometric_regularGraphSurplusSite Unit A hA)
       (graphIncidentRepresentation_regularBundle_unitary Unit)
@@ -219,7 +219,8 @@ theorem exists_regularGraphInsertedOriginalTensorIsometry
     (b : (v : V) → (IncidentEdge Γ v → G × (K → G)) → Q v → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (hb : ∀ v, IsGIsometric (graphIncidentRepresentation (regularBundleMatrix K) v)
+    (hb : ∀ v, IsGIsometric
+      (graphOrientedIncidentRepresentation (regularBundleMatrix K) (fun _ => false) v)
       (regularSiteMap (b v))) :
     ∃ ca cb : V → ℝ, (∀ v, 0 < ca v) ∧ (∀ v, 0 < cb v) ∧
       ∃ F : (v : V) → Matrix (P v × (IncidentEdge Γ v → K → G)) (Q v) ℂ,
@@ -240,7 +241,7 @@ theorem exists_regularGraphInsertedOriginalTensorIsometry
   let c := regularGraphSurplusSite K a
   obtain ⟨ca, cb, hca, hcb, F, J, hJ, hstate⟩ :=
     exists_graphGIsometricInsertedPhysicalSupportTransport
-      (graphIncidentRepresentation (regularBundleMatrix K)) b c hb
+      (graphOrientedIncidentRepresentation (regularBundleMatrix K) (fun _ => false)) b c hb
       (isGIsometric_regularGraphSurplusSite K a ha)
       (graphIncidentRepresentation_regularBundle_unitary K)
   let I := (regularGraphOriginalOutputRegrouping K).toLinearIsometry.comp J
