@@ -517,8 +517,8 @@ theorem actionLMatrixGaugeEquiv_endpoints_of_le_one
       (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
     {F : FusionFSymbols Nf} (hFmove : SatisfiesFusionSynthesisFMove WF F)
     {E₀ : Matrix (Fin d) (Fin d₀) ℂ} {E₁ : Matrix (Fin d) (Fin d₁) ℂ}
-    (emb₀ : FusionEndpointEmbedding A₀ O₀ WF₀ O WF E₀)
-    (emb₁ : FusionEndpointEmbedding A₁ O₁ WF₁ O WF E₁)
+    (emb₀ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀)
+    (emb₁ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁)
     {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
     (Q : FusionPointwiseNormalMPSGroundPath P)
     (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁)
@@ -562,8 +562,8 @@ theorem actionLMatrixGaugeEquiv_endpoints_of_le_one_of_isNormal
       (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
       (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
     {E₀ : Matrix (Fin d) (Fin d₀) ℂ} {E₁ : Matrix (Fin d) (Fin d₁) ℂ}
-    (emb₀ : FusionEndpointEmbedding A₀ O₀ WF₀ O WF E₀)
-    (emb₁ : FusionEndpointEmbedding A₁ O₁ WF₁ O WF E₁)
+    (emb₀ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀)
+    (emb₁ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁)
     {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
     (Q : FusionPointwiseNormalMPSGroundPath P)
     (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁)
@@ -607,8 +607,8 @@ theorem actionLMatrixGaugeEquiv_endpoints_of_groupFusion
       (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
     {F : FusionFSymbols Nf} (hFmove : SatisfiesFusionSynthesisFMove WF F)
     {E₀ : Matrix (Fin d) (Fin d₀) ℂ} {E₁ : Matrix (Fin d) (Fin d₁) ℂ}
-    (emb₀ : FusionEndpointEmbedding A₀ O₀ WF₀ O WF E₀)
-    (emb₁ : FusionEndpointEmbedding A₁ O₁ WF₁ O WF E₁)
+    (emb₀ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀)
+    (emb₁ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁)
     {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
     (Q : FusionPointwiseNormalMPSGroundPath P)
     (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁)
@@ -658,8 +658,8 @@ def IsSameFusionMPOPointwiseExactMPSPhaseWithF {r d₀ d₁ D₀ D₁ : ℕ}
       (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2)) ∧
     SatisfiesFusionSynthesisFMove WF F ∧
     ∃ (E₀ : Matrix (Fin d) (Fin d₀) ℂ) (E₁ : Matrix (Fin d) (Fin d₁) ℂ),
-      Nonempty (FusionEndpointEmbedding A₀ O₀ WF₀ O WF E₀) ∧
-      Nonempty (FusionEndpointEmbedding A₁ O₁ WF₁ O WF E₁) ∧
+      Nonempty (MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀) ∧
+      Nonempty (MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁) ∧
       ∃ P : FusionMPOSymmetricGappedPath O
           (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₀ A₀) 2))
           (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₁ A₁) 2)),
@@ -768,34 +768,6 @@ theorem IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_le
       WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) :=
   hPhase.actionLMatrixGaugeEquiv_of_locallyRigid hInj₀ hInj₁ hAct₀ hAct₁
     (locallyRigidSingleBlockLSymbols_of_le_one hm hCanc F)
-
-private theorem satisfiesFusionSynthesisFMove_mixedEndpointMPOFusionSynthesis
-    {r : ℕ} {χ₀ χ₁ : Fin r → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
-    {WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ}
-    {WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ}
-    {F : FusionFSymbols Nf}
-    (hF₀ : SatisfiesFusionSynthesisFMove WF₀ F)
-    (hF₁ : SatisfiesFusionSynthesisFMove WF₁ F) :
-    SatisfiesFusionSynthesisFMove
-      (fun a b c μ ↦ mixedEndpointMPOFusionSynthesis (WF₀ a b c μ) (WF₁ a b c μ)) F := by
-  intro a b c e f μ ν xa xb xc z
-  obtain ⟨sa, rfl⟩ := finSumFinEquiv.surjective xa
-  obtain ⟨sb, rfl⟩ := finSumFinEquiv.surjective xb
-  obtain ⟨sc, rfl⟩ := finSumFinEquiv.surjective xc
-  obtain ⟨sz, rfl⟩ := finSumFinEquiv.surjective z
-  have hEntry : ∀ {x y w : Fin r} (α : Fin (Nf x y w))
-      (sx : Fin (χ₀ x) ⊕ Fin (χ₁ x)) (sy : Fin (χ₀ y) ⊕ Fin (χ₁ y))
-      (sw : Fin (χ₀ w) ⊕ Fin (χ₁ w)),
-      mixedEndpointMPOFusionSynthesis (WF₀ x y w α) (WF₁ x y w α)
-          (finProdFinEquiv (finSumFinEquiv sx, finSumFinEquiv sy)) (finSumFinEquiv sw) =
-        mixedEndpointFusionSynthesis (WF₀ x y w α) (WF₁ x y w α) (sx, sy) sw :=
-    fun α sx sy sw ↦ by simp [mixedEndpointMPOFusionSynthesis, mixedEndpointActedEquiv]
-  simp_rw [← finSumFinEquiv.sum_comp, hEntry, Fintype.sum_sum_type]
-  cases sa <;> cases sb <;> cases sc <;> cases sz <;>
-    simp only [mixedEndpointFusionSynthesis, zero_mul, mul_zero, Finset.sum_const_zero, add_zero,
-      zero_add]
-  · exact hF₀ a b c e f μ ν _ _ _ _
-  · exact hF₁ a b c e f μ ν _ _ _ _
 
 /-- **Fixed-`F` general fusion-category sufficiency from `ActionLMatrixGaugeEquiv` (multiplicity
 one, scalar physical Gram):** upgrades `isSameFusionMPOPointwiseExactMPSPhase_of_scalarGram` to

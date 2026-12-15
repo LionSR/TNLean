@@ -630,8 +630,8 @@ theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_isFusionRing
       (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
       (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
     {E₀ : Matrix (Fin d) (Fin d₀) ℂ} {E₁ : Matrix (Fin d) (Fin d₁) ℂ}
-    (emb₀ : FusionEndpointEmbedding A₀ O₀ WF₀ O WF E₀)
-    (emb₁ : FusionEndpointEmbedding A₁ O₁ WF₁ O WF E₁)
+    (emb₀ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀)
+    (emb₁ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁)
     {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
     (Q : FusionPointwiseNormalMPSGroundPath P)
     (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁)
@@ -673,8 +673,8 @@ theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_isNormal_isFusionRing
       (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O q.1)
       (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
     {E₀ : Matrix (Fin d) (Fin d₀) ℂ} {E₁ : Matrix (Fin d) (Fin d₁) ℂ}
-    (emb₀ : FusionEndpointEmbedding A₀ O₀ WF₀ O WF E₀)
-    (emb₁ : FusionEndpointEmbedding A₁ O₁ WF₁ O WF E₁)
+    (emb₀ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₀) O₀ WF₀ O WF E₀)
+    (emb₁ : MultiBlockFusionEndpointEmbedding (fun _ : Fin 1 ↦ A₁) O₁ WF₁ O WF E₁)
     {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
     (Q : FusionPointwiseNormalMPSGroundPath P)
     (hA₀ : Kraus.IsNormal A₀) (hA₁ : Kraus.IsNormal A₁)
@@ -724,7 +724,7 @@ theorem IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_is
       WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) := by
   rcases hPhase with
     ⟨d, χ, hχ, O, VF, WF, hF, hFmove, E₀, E₁, ⟨emb₀⟩, ⟨emb₁⟩, P, ⟨Q⟩⟩
-  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_action_lMatrix_eq hAct₀
+  obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
   have hmem₀ :
       singleBlockActionLMatrix WF₀ VA₀ WA₀ ∈ SingleBlockCoupledPentagonLocus F := by
     rw [← hL₀']
