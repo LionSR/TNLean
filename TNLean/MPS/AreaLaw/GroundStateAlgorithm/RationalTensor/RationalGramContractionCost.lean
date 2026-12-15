@@ -23,9 +23,13 @@ namespace TNLean.MPS.AreaLaw.RationalGramContractionCost
 open RationalContractionCost
 
 /-- Conjugate a Gaussian rational by one counted subtraction from zero. -/
-def complexConj (z : ℚ × ℚ) : Arithmetic (ℚ × ℚ) := do
-  let imag ← rationalSub 0 z.2
-  pure (z.1, imag)
+def complexConj (z : ℚ × ℚ) : Arithmetic (ℚ × ℚ) :=
+  RationalArithmeticTrace.erase (RationalArithmeticTrace.complexConj z)
+
+/-- Erasing recorded conjugation gives the counted weighted-transfer primitive. -/
+@[simp]
+theorem _root_.TNLean.MPS.AreaLaw.RationalArithmeticTrace.erase_complexConj (z : ℚ × ℚ) :
+    RationalArithmeticTrace.erase (RationalArithmeticTrace.complexConj z) = complexConj z := rfl
 
 /-- Conjugation returns the rational conjugate with exactly one charged operation. -/
 @[simp] theorem run_complexConj (z : ℚ × ℚ) :

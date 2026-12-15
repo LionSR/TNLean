@@ -25,28 +25,6 @@ open BoundarySDP
 
 namespace TNLean.MPS.AreaLaw
 
-namespace RationalArithmeticTrace
-
-/-- Erasure commutes with storing a row, without requiring equal arithmetic
-counts for its entries. The entries retain their original evaluation order. -/
-theorem erase_vectorOfFnM {α : Type} {D : ℕ} (f : Fin D → Arithmetic α) :
-    erase (Vector.ofFnM f) = Vector.ofFnM (fun i ↦ erase (f i)) := by
-  induction D with
-  | zero => simp only [Vector.ofFnM_zero, erase_pure]
-  | succ D ih =>
-    rw [Vector.ofFnM_succ, Vector.ofFnM_succ]
-    simp only [erase_bind, ih, erase_pure]
-
-/-- A counted evaluation obtained by erasure determines both the traced
-value and the length of its actual operation list. -/
-theorem value_length_of_run_erase {α : Type} {x : Arithmetic α} {v : α} {c : ℕ}
-    (h : (erase x).run = (v, Multiplicative.ofAdd c)) :
-    x.run.1 = v ∧ x.run.2.length = c := by
-  rw [run_erase] at h
-  exact ⟨congrArg Prod.fst h, congrArg Multiplicative.toAdd (congrArg Prod.snd h)⟩
-
-end RationalArithmeticTrace
-
 namespace RationalContractionTrace
 
 open RationalArithmeticTrace
@@ -60,14 +38,24 @@ def dot : (D : ℕ) → (Fin D → ℚ × ℚ) → (Fin D → ℚ × ℚ) → Ar
     let term ← complexMul (v (Fin.last D)) (w (Fin.last D))
     complexAdd previous term
 
-/-- Erasing the scalar-product record gives the existing counted evaluator. -/
-@[simp] theorem erase_dot (D : ℕ) (v w : Fin D → ℚ × ℚ) :
-    erase (dot D v w) = RationalContractionCost.dot D v w := by
+/-- Evaluating every entry of a finite vector adds the recorded operation counts
+of its entries. -/
+theorem vectorOfFnM_value_length {α : Type} {D c : ℕ}
+    (f : Fin D → Arithmetic α) (v : Fin D → α)
+    (h : ∀ i, (f i).run.1 = v i ∧ (f i).run.2.length = c) :
+    (Vector.ofFnM f).run.1 = Vector.ofFn v ∧ (Vector.ofFnM f).run.2.length = D * c := by
   induction D with
-  | zero => rfl
+  | zero =>
+    rw [Vector.ofFnM_zero, run_pure]
+    exact ⟨by ext i hi; omega, by simp⟩
   | succ D ih =>
-    simp only [dot, erase_bind, ih, erase_complexMul, erase_complexAdd]
-    rfl
+    obtain ⟨hv, hlen⟩ :=
+      ih (fun i ↦ f i.castSucc) (fun i ↦ v i.castSucc) (fun i ↦ h i.castSucc)
+    obtain ⟨hlastv, hlastl⟩ := h (Fin.last D)
+    rw [Vector.ofFnM_succ, Vector.ofFn_succ]
+    simp only [run_bind, run_pure, hv, hlastv, List.length_append, hlen, hlastl,
+      List.length_nil, add_zero]
+    exact ⟨rfl, by simp [Nat.add_mul]⟩
 
 /-- Evaluate and store every entry of the next row before returning its
 coordinate function. All scalar-product operation lists are retained. -/
@@ -75,13 +63,6 @@ def rowMul {D : ℕ} (v : Fin D → ℚ × ℚ)
     (A : RationalRectMatrixCode (Fin D) (Fin D)) : Arithmetic (Fin D → ℚ × ℚ) := do
   let row ← Vector.ofFnM fun j ↦ dot D v (fun i ↦ A i j)
   pure fun j ↦ row[j.val]
-
-/-- The row is stored in exactly the same order as in the counted evaluator. -/
-@[simp] theorem erase_rowMul {D : ℕ} (v : Fin D → ℚ × ℚ)
-    (A : RationalRectMatrixCode (Fin D) (Fin D)) :
-    erase (rowMul v A) = RationalContractionCost.rowMul v A := by
-  simp only [rowMul, erase_bind, erase_vectorOfFnM, erase_dot, erase_pure]
-  rfl
 
 /-- Propagate the stored row sequentially, recording the operations at each
 site before proceeding to the remaining suffix. -/
@@ -94,16 +75,6 @@ def rowProduct {D : ℕ} (v : Fin D → ℚ × ℚ)
     let next ← rowMul v A
     rowProduct next As
 
-/-- Erasure preserves the sequential propagation through every site. -/
-@[simp] theorem erase_rowProduct {D : ℕ} (v : Fin D → ℚ × ℚ)
-    (As : List (RationalRectMatrixCode (Fin D) (Fin D))) :
-    erase (rowProduct v As) = RationalContractionCost.rowProduct v As := by
-  induction As generalizing v with
-  | nil => rfl
-  | cons A As ih =>
-    simp only [rowProduct, erase_bind, erase_rowMul, ih]
-    rfl
-
 /-- Contract the sequentially propagated row at a specified boundary
 coordinate and multiply by the rational scalar cap. -/
 def contract {D : ℕ} (cap : ℚ × ℚ) (v : Fin D → ℚ × ℚ)
@@ -111,13 +82,6 @@ def contract {D : ℕ} (cap : ℚ × ℚ) (v : Fin D → ℚ × ℚ)
     Arithmetic (ℚ × ℚ) := do
   let row ← rowProduct v As
   complexMul cap (row j)
-
-/-- Erasure includes the final scalar-cap multiplication. -/
-@[simp] theorem erase_contract {D : ℕ} (cap : ℚ × ℚ) (v : Fin D → ℚ × ℚ)
-    (As : List (RationalRectMatrixCode (Fin D) (Fin D))) (j : Fin D) :
-    erase (contract cap v As j) = RationalContractionCost.contract cap v As j := by
-  simp only [contract, erase_bind, erase_rowProduct, erase_complexMul]
-  rfl
 
 /-- Evaluate one coefficient of rational open-chain data with its full
 operation record. The varying bond spaces are padded in the same way as in
@@ -129,52 +93,66 @@ def coefficientOfRationalParameters {q D n : ℕ} (A : OBCChainTensor q D n)
     (List.ofFn fun p : Fin n ↦ OBCChainTensor.zeroPadRationalParameters A P p (σ p))
     ⟨0, A.bondBound_pos⟩
 
-/-- Erasing the coefficient record gives exactly the existing counted
-coefficient evaluator, including for the empty chain. -/
-@[simp] theorem erase_coefficientOfRationalParameters {q D n : ℕ}
-    (A : OBCChainTensor q D n) (cap : ℚ × ℚ)
-    (P : OBCChainTensor.ParameterIndex A → ℚ × ℚ) (σ : Fin n → Fin q) :
-    erase (coefficientOfRationalParameters A cap P σ) =
-      RationalContractionCost.coefficientOfRationalParameters A cap P σ := by
-  exact erase_contract _ _ _ _
-
-/-- The recorded scalar product has the existing rational value and exactly
-eight operations per coordinate, as follows from its erasure. -/
+/-- The recorded scalar product has the usual rational value and performs
+exactly eight operations per coordinate. -/
 theorem dot_value_length (D : ℕ) (v w : Fin D → ℚ × ℚ) :
     (dot D v w).run.1 = ∑ i, RationalComplexCode.mul (v i) (w i) ∧
       (dot D v w).run.2.length = 8 * D := by
-  apply value_length_of_run_erase
-  simpa only [erase_dot] using RationalContractionCost.run_dot D v w
+  induction D with
+  | zero =>
+    rw [dot, run_pure]
+    exact ⟨by simp, by simp⟩
+  | succ D ih =>
+    obtain ⟨hv, hlen⟩ := ih (fun i ↦ v i.castSucc) (fun i ↦ w i.castSucc)
+    simp only [dot, run_bind, hv, run_complexMul, run_complexAdd, List.length_append, hlen,
+      List.length_cons, List.length_nil]
+    refine ⟨?_, by omega⟩
+    rw [Fin.sum_univ_castSucc]
+    rfl
 
-/-- The traced materialized row has the counted row's value and operation
-count; no independent enumeration of its operations is needed. -/
+/-- The traced materialized row has the ordinary rational value and performs
+exactly `8D²` recorded rational operations. -/
 theorem rowMul_value_length {D : ℕ} (v : Fin D → ℚ × ℚ)
     (A : RationalRectMatrixCode (Fin D) (Fin D)) :
     (rowMul v A).run.1 = RationalRectMatrixCode.rowMul v A ∧
       (rowMul v A).run.2.length = 8 * D ^ 2 := by
-  apply value_length_of_run_erase
-  simpa only [erase_rowMul] using RationalContractionCost.run_rowMul v A
+  obtain ⟨hv, hlen⟩ := vectorOfFnM_value_length
+    (fun j : Fin D ↦ dot D v (fun i ↦ A i j))
+    (fun j ↦ ∑ i, RationalComplexCode.mul (v i) (A i j))
+    (fun j ↦ dot_value_length D v (fun i ↦ A i j))
+  simp only [rowMul, run_bind, run_pure, hv, Vector.getElem_ofFn, List.length_append, hlen,
+    List.length_nil, add_zero]
+  exact ⟨rfl, by simp [pow_two, Nat.mul_assoc, Nat.mul_comm]⟩
 
-/-- The traced propagation has the existing sequential value and exactly
-eight times the number of sites times the squared row dimension operations. -/
+/-- The traced propagation has the sequential rational value and performs
+exactly `8nD²` recorded rational operations for a list of length `n`. -/
 theorem rowProduct_value_length {D : ℕ} (v : Fin D → ℚ × ℚ)
     (As : List (RationalRectMatrixCode (Fin D) (Fin D))) :
     (rowProduct v As).run.1 = RationalRectMatrixCode.rowProduct v As ∧
       (rowProduct v As).run.2.length = 8 * As.length * D ^ 2 := by
-  apply value_length_of_run_erase
-  simpa only [erase_rowProduct] using RationalContractionCost.run_rowProduct v As
+  induction As generalizing v with
+  | nil =>
+    rw [rowProduct, run_pure, RationalRectMatrixCode.rowProduct_nil]
+    exact ⟨rfl, by simp⟩
+  | cons A As ih =>
+    obtain ⟨hmv, hml⟩ := rowMul_value_length v A
+    obtain ⟨hpv, hpl⟩ := ih (RationalRectMatrixCode.rowMul v A)
+    simp only [rowProduct, run_bind, hmv, hpv, List.length_append, hml, hpl,
+      RationalRectMatrixCode.rowProduct_cons, List.length_cons, true_and]
+    ring
 
-/-- The boundary contraction has the existing rational value and its final
+/-- The boundary contraction has the sequential rational value and its final
 cap contributes exactly six recorded rational operations. -/
 theorem contract_value_length {D : ℕ} (cap : ℚ × ℚ) (v : Fin D → ℚ × ℚ)
     (As : List (RationalRectMatrixCode (Fin D) (Fin D))) (j : Fin D) :
     (contract cap v As j).run.1 =
         RationalComplexCode.mul cap (RationalRectMatrixCode.rowProduct v As j) ∧
       (contract cap v As j).run.2.length = 8 * As.length * D ^ 2 + 6 := by
-  apply value_length_of_run_erase
-  simpa only [erase_contract] using RationalContractionCost.run_contract cap v As j
+  obtain ⟨hpv, hpl⟩ := rowProduct_value_length v As
+  simp only [contract, run_bind, hpv, run_complexMul, List.length_append, hpl, List.length_cons,
+    List.length_nil, true_and]
 
-/-- The actual traced open-chain coefficient has the existing rational value
+/-- The actual traced open-chain coefficient has the sequential rational value
 and exactly `8nD²+6` recorded operations, including at length zero. -/
 theorem coefficientOfRationalParameters_value_length {q D n : ℕ}
     (A : OBCChainTensor q D n) (cap : ℚ × ℚ)
@@ -182,9 +160,11 @@ theorem coefficientOfRationalParameters_value_length {q D n : ℕ}
     (coefficientOfRationalParameters A cap P σ).run.1 =
         OBCChainTensor.coefficientOfRationalParameters A cap P σ ∧
       (coefficientOfRationalParameters A cap P σ).run.2.length = 8 * n * D ^ 2 + 6 := by
-  apply value_length_of_run_erase
-  simpa only [erase_coefficientOfRationalParameters] using
-    RationalContractionCost.run_coefficientOfRationalParameters A cap P σ
+  simpa only [coefficientOfRationalParameters, OBCChainTensor.coefficientOfRationalParameters,
+    List.length_ofFn] using contract_value_length cap
+    (fun a : Fin D ↦ if a.val = 0 then (1, 0) else 0)
+    (List.ofFn fun p : Fin n ↦ OBCChainTensor.zeroPadRationalParameters A P p (σ p))
+    ⟨0, A.bondBound_pos⟩
 
 /-- Decoding the returned value gives the actual open-chain physical
 coefficient, multiplied by the decoded scalar cap. -/
