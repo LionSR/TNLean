@@ -147,7 +147,7 @@ theorem projectorPetzRecovery_isKrausCPTP {C D : Type*} [Fintype C] [DecidableEq
     [Fintype D] [DecidableEq D] (F : Matrix (C × D) (C × D) ℂ) (hF : F.PosSemidef)
     {σ₀ : Matrix (C × D) (C × D) ℂ} (hσ₀ : σ₀.PosSemidef)
     (hσ₀tr : σ₀.trace = 1) : IsKrausCPTP (projectorPetzRecovery F hF σ₀) :=
-  supportCompletion_isKrausCPTP _ _ σ₀ (partialTraceRightPetzMap_isKrausCP F hF)
+  supportCompletion_isKrausCPTP _ _ σ₀ (partialTraceRightPetzMap_isCPMap F hF)
     (PosSemidef.partialTraceRight hF).isHermitian.supportProj_isHermitian
     (PosSemidef.partialTraceRight hF).isHermitian.supportProj_idem
     (partialTraceRightPetzMap_trace F hF) hσ₀ hσ₀tr

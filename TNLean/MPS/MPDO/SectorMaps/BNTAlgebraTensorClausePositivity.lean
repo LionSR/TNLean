@@ -84,7 +84,7 @@ theorem physTraceTransfer_tensor_posSemidef
   have hRetained :
       (mpo (changePhysicalBasis H.verticalCoisometry M) 1).PosSemidef := by
     rw [← singleKrausMap_piKronecker_mpo]
-    exact (singleKrausMap_isKrausCP _).map_posSemidef (hM 1 zero_lt_one)
+    exact (singleKrausMap_isCPMap _).map_posSemidef (hM 1 zero_lt_one)
   have hPrincipalEq :
       (mpo (changePhysicalBasis H.verticalCoisometry M) 1).submatrix e e =
         H.weight γ q • physTraceTransfer (H.tensor γ) := by

@@ -163,7 +163,7 @@ private theorem doubledTensor_isRFPViaTS_of_kraus_isometry
     have hS : IsKrausCPTP S :=
       Matrix.supportCompletion_isKrausCPTP
         (singleKrausMap Vᴴ) P (Matrix.faithfulDensity (Fin d))
-        (singleKrausMap_isKrausCP Vᴴ) hPherm hPidem hEtrace
+        (singleKrausMap_isCPMap Vᴴ) hPherm hPidem hEtrace
         (Matrix.faithfulDensity_posDef (Fin d)).posSemidef
         (Matrix.faithfulDensity_trace (Fin d))
     have hT : IsKrausCPTP T := singleKrausMap_isKrausCPTP V hV

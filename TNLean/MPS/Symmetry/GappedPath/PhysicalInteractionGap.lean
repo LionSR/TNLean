@@ -335,7 +335,7 @@ theorem isometricInteractionExtension_mono {d m : ℕ}
   apply sub_le_sub_left
   rw [← sub_nonneg, ← map_sub, sub_sub_sub_cancel_left]
   exact Matrix.nonneg_iff_posSemidef.mpr
-    ((singleKrausMap_isKrausCP _).map_posSemidef
+    ((singleKrausMap_isCPMap _).map_posSemidef
       (Matrix.nonneg_iff_posSemidef.mp (sub_nonneg.mpr hAB)))
 
 /-- The canonical two-site parent of an isometrically embedded tensor is

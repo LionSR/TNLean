@@ -241,7 +241,7 @@ proof of Lemma lowenergystates, bound their pure transfer powers this way. -/
 theorem norm_mapLM_pow_apply_le_of_mapLM_one (A : MPTensor α (Fin a))
     (hA : Kraus.mapLM A 1 = 1) (n : ℕ) (X : Matrix (Fin a) (Fin a) ℂ) :
     ‖((Kraus.mapLM A) ^ n) X‖ ≤ ‖X‖ := by
-  have hCP : IsKrausCP (Kraus.mapLM A) := Kraus.isCPMap_mapLM A
+  have hCP : IsCPMap (Kraus.mapLM A) := Kraus.isCPMap_mapLM A
   induction n with
   | zero => simp
   | succ n ih =>

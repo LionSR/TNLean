@@ -264,44 +264,38 @@ namespace MPOTensor
 vertical coordinates preserves complete positivity.
 
 Source: arXiv:1606.00608, Definition 4.1 and Appendix C.4, lines 1955--1979. -/
-theorem transportTToVerticalCoordinates_isKrausCP
+theorem transportTToVerticalCoordinates_isCPMap
     {d R₁ R₂ : ℕ}
     (U₁ : Matrix (Fin R₁) (Fin d) ℂ)
     (U₂ : Matrix (Fin R₂) (Fin 2 → Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hT : IsKrausCP T) :
-    IsKrausCP (transportTToVerticalCoordinates U₁ U₂ T) := by
+    (hT : IsCPMap T) :
+    IsCPMap (transportTToVerticalCoordinates U₁ U₂ T) := by
   unfold transportTToVerticalCoordinates
-  apply isKrausCP_comp
-  · apply isKrausCP_comp
-    · apply isKrausCP_comp
-      · exact singleKrausMap_isKrausCP U₁ᴴ
-      · exact hT
-    · exact (Matrix.equivReindexMap_isKrausCPTP
-        (finTwoArrowEquiv (Fin d)).symm).isKrausCP
-  · exact singleKrausMap_isKrausCP U₂
+  exact (singleKrausMap_isCPMap U₂).comp
+    ((Matrix.equivReindexMap_isKrausCPTP
+        (finTwoArrowEquiv (Fin d)).symm).isKrausCP.comp
+      (hT.comp (singleKrausMap_isCPMap U₁ᴴ)))
 
 /-- Transporting a completely positive coarse-graining map through the
 retained vertical coordinates preserves complete positivity.
 
 Source: arXiv:1606.00608, Definition 4.1 and Appendix C.4, lines 1955--1979. -/
-theorem transportSToVerticalCoordinates_isKrausCP
+theorem transportSToVerticalCoordinates_isCPMap
     {d R₁ R₂ : ℕ}
     (U₁ : Matrix (Fin R₁) (Fin d) ℂ)
     (U₂ : Matrix (Fin R₂) (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
-    (hS : IsKrausCP S) :
-    IsKrausCP (transportSToVerticalCoordinates U₁ U₂ S) := by
+    (hS : IsCPMap S) :
+    IsCPMap (transportSToVerticalCoordinates U₁ U₂ S) := by
   unfold transportSToVerticalCoordinates
-  apply isKrausCP_comp
-  · apply isKrausCP_comp
-    · exact isKrausCP_comp (singleKrausMap_isKrausCP U₂ᴴ)
-        (Matrix.equivReindexMap_isKrausCPTP
-          (finTwoArrowEquiv (Fin d))).isKrausCP
-    · exact hS
-  · exact singleKrausMap_isKrausCP U₁
+  exact (singleKrausMap_isCPMap U₁).comp
+    (hS.comp
+      ((Matrix.equivReindexMap_isKrausCPTP
+          (finTwoArrowEquiv (Fin d))).isKrausCP.comp
+        (singleKrausMap_isCPMap U₂ᴴ)))
 
 /-- In retained coordinates, putting a vertical-sector family on the block
 diagonal is block-diagonal embedding followed by the canonical reindexing.
@@ -414,7 +408,7 @@ theorem transportedVerticalSectorT_isKrausDirectSumMap
       (Fin 2 → Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hT : IsKrausCP T) :
+    (hT : IsCPMap T) :
     Matrix.IsKrausDirectSumMap
       (transportedVerticalSectorT
         dim₁ mult₁ weight₁ dim₂ mult₂ U₁ U₂ T) := by
@@ -424,15 +418,12 @@ theorem transportedVerticalSectorT_isKrausDirectSumMap
     dim₁ mult₁ weight₁ hMult₁ hWeight₁
   have hReindex₁ := (Matrix.equivReindexMap_isKrausCPTP
     (verticalSectorFinEquiv dim₁ mult₁)).isKrausCP
-  have hTransport := transportTToVerticalCoordinates_isKrausCP U₁ U₂ T hT
+  have hTransport := transportTToVerticalCoordinates_isCPMap U₁ U₂ T hT
   have hReindex₂ := (Matrix.equivReindexMap_isKrausCPTP
     (verticalSectorFinEquiv dim₂ mult₂).symm).isKrausCP
   have hTrace := verticalSectorPartialTrace_isKrausDirectSumMap dim₂ mult₂
-  exact isKrausCP_comp
-    (isKrausCP_comp
-      (isKrausCP_comp (isKrausCP_comp hPrep hReindex₁) hTransport)
-      hReindex₂)
-    hTrace
+  exact IsCPMap.comp hTrace
+    (hReindex₂.comp (hTransport.comp (hReindex₁.comp hPrep)))
 
 /-- The transported coarse-graining map is completely positive between the
 finite sums of vertical simple-sector matrix algebras.
@@ -453,7 +444,7 @@ theorem transportedVerticalSectorS_isKrausDirectSumMap
       (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ)
-    (hS : IsKrausCP S) :
+    (hS : IsCPMap S) :
     Matrix.IsKrausDirectSumMap
       (transportedVerticalSectorS
         dim₁ mult₁ dim₂ mult₂ weight₂ U₁ U₂ S) := by
@@ -463,15 +454,12 @@ theorem transportedVerticalSectorS_isKrausDirectSumMap
     dim₂ mult₂ weight₂ hMult₂ hWeight₂
   have hReindex₂ := (Matrix.equivReindexMap_isKrausCPTP
     (verticalSectorFinEquiv dim₂ mult₂)).isKrausCP
-  have hTransport := transportSToVerticalCoordinates_isKrausCP U₁ U₂ S hS
+  have hTransport := transportSToVerticalCoordinates_isCPMap U₁ U₂ S hS
   have hReindex₁ := (Matrix.equivReindexMap_isKrausCPTP
     (verticalSectorFinEquiv dim₁ mult₁).symm).isKrausCP
   have hTrace := verticalSectorPartialTrace_isKrausDirectSumMap dim₁ mult₁
-  exact isKrausCP_comp
-    (isKrausCP_comp
-      (isKrausCP_comp (isKrausCP_comp hPrep hReindex₂) hTransport)
-      hReindex₁)
-    hTrace
+  exact IsCPMap.comp hTrace
+    (hReindex₁.comp (hTransport.comp (hReindex₂.comp hPrep)))
 
 /-- The trace adjoints of the two transported square composites satisfy the
 Schwarz inequality under the tensor hypotheses of Appendix C.4.

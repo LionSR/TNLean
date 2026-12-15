@@ -724,13 +724,12 @@ private noncomputable def ambientRefineActive :
 /-- The active binary refinement is completely positive.
 Source: arXiv:1606.00608, complete positivity in Definition 4.1, lines
 638--660. -/
-private lemma ambientRefineActive_isKrausCP :
-    IsKrausCP ambientRefineActive := by
+private lemma ambientRefineActive_isCPMap :
+    IsCPMap ambientRefineActive := by
   rw [ambientRefineActive]
-  exact isKrausCP_comp
-    (singleKrausMap_isKrausCP binaryProjection)
-    (Matrix.tracePrepareMap_isKrausCP
-      binaryPairState binaryPairState_posSemidef)
+  exact (Matrix.tracePrepareMap_isCPMap
+      binaryPairState binaryPairState_posSemidef).comp
+    (singleKrausMap_isCPMap binaryProjection)
 
 /-- The active refinement preserves exactly the trace selected by the binary projection.
 This is the trace identity needed to complete the refinement to a
@@ -764,7 +763,7 @@ private lemma ambientRefineMap_isKrausCPTP :
     IsKrausCPTP ambientRefineMap := by
   exact Matrix.supportCompletion_isKrausCPTP
     ambientRefineActive binaryProjection terminalPairState
-    ambientRefineActive_isKrausCP
+    ambientRefineActive_isCPMap
     binaryProjection_posSemidef.isHermitian
     binaryProjection_mul_self trace_ambientRefineActive
     terminalPairState_posSemidef trace_terminalPairState

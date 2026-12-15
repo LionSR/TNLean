@@ -251,7 +251,7 @@ theorem norm_gram_block_sub_transport_le_of_choi_domination
   let Q := (List.ofFn fun i => R (E i) (ε i) (τ i)).prod
   have hRcp : ∀ i, IsCPMap (R (E i) (ε i) (τ i)) := by
     intro i
-    exact Matrix.isKrausCP_sub_smul_tracePrepareMap_of_choi_domination
+    exact Matrix.isCPMap_sub_smul_tracePrepareMap_of_choi_domination
       (E i) (τ i) (ε i) (hchoi i)
   have hprodcp : ∀ Ts : List (Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)),
       (∀ T ∈ Ts, IsCPMap T) → IsCPMap Ts.prod := by
@@ -294,7 +294,7 @@ theorem norm_gram_block_sub_transport_le_of_choi_domination
     rw [Matrix.choiMatrix_tracePrepareMap]
     exact ((hQcp.isPositiveMap ρ hρ).kronecker Matrix.PosSemidef.one).smul (by positivity)
   have hQcpos : (ChoiRectangular.choiMatrix Q).PosSemidef :=
-    (ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef Q).1 hQcp
+    (ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef Q).1 hQcp
   have hQnorm : ‖(ChoiRectangular.choiMatrix Q).transpose‖ ≤ t := by
     simpa only [Matrix.trace_transpose, hQctr, Complex.ofReal_re] using
       hQcpos.transpose.l2_opNorm_le_trace_re

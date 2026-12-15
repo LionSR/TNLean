@@ -354,7 +354,7 @@ theorem uncleBoundaryLetter_mixedMapSpectralRadius_lt_one
   classical
   rcases subsingleton_or_nontrivial (Matrix (Fin a) (Fin b) ℂ) with hV | hV
   · unfold Kraus.mixedMapSpectralRadius
-    rw [spectrum.SpectralRadius.of_subsingleton]
+    rw [spectralRadius_of_subsingleton]
     exact zero_lt_one
   let K : α → Matrix (Fin a ⊕ Fin b) (Fin a ⊕ Fin b) ℂ :=
     fun i ↦ Matrix.fromBlocks (A i) 0 0 (B i)
@@ -380,7 +380,7 @@ theorem uncleBoundaryLetter_mixedMapSpectralRadius_lt_one
         simp [Kraus.adjointMap, K, ρ, Matrix.sum_apply, Matrix.fromBlocks_multiply,
           Matrix.fromBlocks_conjTranspose]
     rw [hsum, hFA, hFB]
-  have hCP := Matrix.rectangularKrausMap_isKrausCP K
+  have hCP := Matrix.rectangularKrausMap_isCPMap K
   have hOne : Matrix.rectangularKrausMap K 1 = 1 := by
     change (∑ i, K i * 1 * (K i)ᴴ) = 1
     simpa only [Kraus.IsUnital, Matrix.mul_one] using hKU
@@ -454,7 +454,7 @@ theorem uncleBoundaryLetter_mixedMapSpectralRadius_reverse_lt_one
     A B R L hPert hUA hUB ρA hρA ρB hρB hFA hFB
   rcases subsingleton_or_nontrivial (Matrix (Fin b) (Fin a) ℂ) with hV | hV
   · unfold Kraus.mixedMapSpectralRadius
-    rw [spectrum.SpectralRadius.of_subsingleton]
+    rw [spectralRadius_of_subsingleton]
     exact zero_lt_one
   unfold Kraus.mixedMapSpectralRadius
   apply spectralRadius_lt_one_of_eigenvalues_lt_one

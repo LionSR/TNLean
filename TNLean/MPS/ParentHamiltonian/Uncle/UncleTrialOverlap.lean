@@ -311,7 +311,7 @@ omit [DecidableEq α] in
 private theorem unital_transfer_norm_le (A : MPTensor α (Fin a))
     (hA : Kraus.mapLM A 1 = 1) (X : Matrix (Fin a) (Fin a) ℂ) :
     ‖Kraus.mapLM A X‖ ≤ ‖X‖ := by
-  have hCP : IsKrausCP (Kraus.mapLM A) := Kraus.isCPMap_mapLM A
+  have hCP : IsCPMap (Kraus.mapLM A) := Kraus.isCPMap_mapLM A
   exact hCP.norm_apply_le_of_map_one_eq_one hA X
 
 omit [DecidableEq α] in
@@ -453,7 +453,7 @@ theorem norm_inner_mpvState_left_uncleTwoWallTrialSource_le_geometric_mul
         (((Kraus.mixedMapLM B A) ^ (2 * N - 1))
           (uncleWallMixedMap B A L A (N + 1)
             (((Kraus.mixedMapLM A A) ^ 0) X))))‖ ≤ _
-    simp only [Kraus.mixedMapLM_self, pow_zero, Module.End.one_apply]
+    simp only [Kraus.mixedMapLM_self, pow_zero, one_apply_eq_self]
     calc
       _ ≤ ‖uncleWallMixedMap A B R A (N + 1)
           (((Kraus.mixedMapLM B A) ^ (2 * N - 1))
@@ -510,7 +510,7 @@ theorem norm_inner_mpvState_right_uncleTwoWallTrialSource_le_geometric_mul
         (((Kraus.mixedMapLM B B) ^ (2 * N - 1))
           (uncleWallMixedMap B A L B (N + 1)
             (((Kraus.mixedMapLM A B) ^ 0) X))))‖ ≤ _
-    simp only [Kraus.mixedMapLM_self, pow_zero, Module.End.one_apply]
+    simp only [Kraus.mixedMapLM_self, pow_zero, one_apply_eq_self]
     calc
       _ ≤ K * r ^ (2 * N) * ‖uncleWallMixedMap A B R B (N + 1)
           (((Kraus.mapLM B) ^ (2 * N - 1))

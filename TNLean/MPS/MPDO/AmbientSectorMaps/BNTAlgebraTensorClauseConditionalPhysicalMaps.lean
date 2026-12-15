@@ -182,29 +182,24 @@ def UnitarySectorConjugacy.rawPhysicalS (C : UnitarySectorConjugacy S) :
 /-- The raw refinement map is completely positive.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2065--2071. -/
-theorem UnitarySectorConjugacy.rawPhysicalT_isKrausCP
+theorem UnitarySectorConjugacy.rawPhysicalT_isCPMap
     (C : UnitarySectorConjugacy S) :
-    IsKrausCP C.rawPhysicalT := by
-  apply isKrausCP_comp
-  · apply isKrausCP_comp
-    · exact H.oneSiteAmbientSectorRetractionExtension_isKrausCP
-    · exact C.directSumUnitaryT_isKrausDirectSumMap
-  · exact S.toTwoSiteMultiplicitySpectrum
+    IsCPMap C.rawPhysicalT := by
+  exact S.toTwoSiteMultiplicitySpectrum
       |>.twoSiteNormalizedAmbientSectorRestorationExtension_isKrausCPTP
-      |>.isKrausCP
+      |>.isKrausCP.comp
+    (IsCPMap.comp C.directSumUnitaryT_isKrausDirectSumMap
+      H.oneSiteAmbientSectorRetractionExtension_isCPMap)
 
 /-- The raw coarse-graining map is completely positive.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2078--2083. -/
-theorem UnitarySectorConjugacy.rawPhysicalS_isKrausCP
+theorem UnitarySectorConjugacy.rawPhysicalS_isCPMap
     (C : UnitarySectorConjugacy S) :
-    IsKrausCP C.rawPhysicalS := by
-  apply isKrausCP_comp
-  · apply isKrausCP_comp
-    · exact S.toTwoSiteMultiplicitySpectrum
-        |>.twoSiteAmbientSectorRetractionExtension_isKrausCP
-    · exact C.directSumUnitaryS_isKrausDirectSumMap
-  · exact H.oneSiteNormalizedAmbientSectorRestorationExtension_isKrausCPTP.isKrausCP
+    IsCPMap C.rawPhysicalS := by
+  exact H.oneSiteNormalizedAmbientSectorRestorationExtension_isKrausCPTP.isKrausCP.comp
+    (IsCPMap.comp C.directSumUnitaryS_isKrausDirectSumMap
+      S.toTwoSiteMultiplicitySpectrum.twoSiteAmbientSectorRetractionExtension_isCPMap)
 
 /-- The canonical full-matrix extension of a trace-preserving map between two
 finite direct sums preserves the ordinary matrix trace.
@@ -573,7 +568,7 @@ theorem UnitarySectorConjugacy.physicalT_isKrausCPTP
     exact Matrix.supportCompletion_isKrausCPTP
       C.rawPhysicalT H.oneSiteRetainedProjection
       (Matrix.faithfulDensity (Fin d × Fin d))
-      C.rawPhysicalT_isKrausCP
+      C.rawPhysicalT_isCPMap
       H.oneSiteRetainedProjection_isHermitian
       H.oneSiteRetainedProjection_mul_self
       C.trace_rawPhysicalT
@@ -598,7 +593,7 @@ theorem UnitarySectorConjugacy.physicalS_isKrausCPTP
     exact Matrix.supportCompletion_isKrausCPTP
       C.rawPhysicalS S.toTwoSiteMultiplicitySpectrum.twoSiteRetainedProjection
       (Matrix.faithfulDensity (Fin d))
-      C.rawPhysicalS_isKrausCP
+      C.rawPhysicalS_isCPMap
       S.toTwoSiteMultiplicitySpectrum.twoSiteRetainedProjection_isHermitian
       S.toTwoSiteMultiplicitySpectrum.twoSiteRetainedProjection_mul_self
       C.trace_rawPhysicalS

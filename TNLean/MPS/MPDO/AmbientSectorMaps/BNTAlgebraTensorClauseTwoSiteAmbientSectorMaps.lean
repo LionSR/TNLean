@@ -99,15 +99,14 @@ def twoSiteAmbientSectorRetractionExtension
 is completely positive.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2078--2079. -/
-theorem twoSiteAmbientSectorRetractionExtension_isKrausCP
+theorem twoSiteAmbientSectorRetractionExtension_isCPMap
     (S : TwoSiteMultiplicitySpectrum H) :
-    IsKrausCP S.twoSiteAmbientSectorRetractionExtension := by
-  apply isKrausCP_comp
-  · exact (Matrix.equivReindexMap_isKrausCPTP
-      (finTwoArrowEquiv (Fin d)).symm).isKrausCP
-  · exact verticalSectorAmbientRetractionExtension_isKrausCP
+    IsCPMap S.twoSiteAmbientSectorRetractionExtension := by
+  exact (verticalSectorAmbientRetractionExtension_isCPMap
       S.relabeledTwoSiteBondDim S.relabeledTwoSiteMultiplicity
-        S.relabeledTwoSiteCoisometry
+        S.relabeledTwoSiteCoisometry).comp
+    (Matrix.equivReindexMap_isKrausCPTP
+      (finTwoArrowEquiv (Fin d)).symm).isKrausCP
 
 /-- The total sector trace after the two-site raw retraction equals the trace
 of the corresponding coisometric compression in the blocked physical
@@ -258,18 +257,17 @@ def twoSiteNormalizedAmbientSectorRestorationExtension
 restoration is completely positive.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2058--2071. -/
-theorem twoSiteNormalizedAmbientSectorRestorationExtension_isKrausCP
+theorem twoSiteNormalizedAmbientSectorRestorationExtension_isCPMap
     (S : TwoSiteMultiplicitySpectrum H) :
-    IsKrausCP S.twoSiteNormalizedAmbientSectorRestorationExtension := by
-  apply isKrausCP_comp
-  · exact normalizedVerticalSectorAmbientRestorationExtension_isKrausCP
+    IsCPMap S.twoSiteNormalizedAmbientSectorRestorationExtension := by
+  exact (Matrix.equivReindexMap_isKrausCPTP
+      (finTwoArrowEquiv (Fin d))).isKrausCP.comp
+    (normalizedVerticalSectorAmbientRestorationExtension_isCPMap
       S.relabeledTwoSiteBondDim S.relabeledTwoSiteMultiplicity
         S.relabeledTwoSiteWeight
         (fun γ ↦ S.decomposition.multiplicity_pos (S.relabel γ))
         (fun γ q ↦ S.decomposition.weight_pos (S.relabel γ) q)
-        S.relabeledTwoSiteCoisometry
-  · exact (Matrix.equivReindexMap_isKrausCPTP
-      (finTwoArrowEquiv (Fin d))).isKrausCP
+        S.relabeledTwoSiteCoisometry)
 
 /-- Normalized two-site restoration preserves the total sector trace.
 
@@ -324,7 +322,7 @@ theorem twoSiteAmbientSectorRetraction_comp_normalizedRestoration
         (Matrix.equivReindexMap (finTwoArrowEquiv (Fin d)) A) = A := by
     intro A
     ext i j
-    simp only [Matrix.equivReindexMap, LinearEquiv.coe_coe, Matrix.coe_reindexLinearEquiv,
+    simp only [Matrix.equivReindexMap, LinearEquiv.coe_toLinearMap, Matrix.coe_reindexLinearEquiv,
       Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm, Equiv.symm_apply_apply]
   rw [hcancel]
   exact LinearMap.congr_fun
@@ -417,7 +415,7 @@ theorem twoSiteAmbientSectorRetraction_verticalTensor
             (verticalTensor (M.blockOp 2) v)) =
         verticalTensor (M.blockOp 2) v := by
     ext i j
-    simp only [Matrix.equivReindexMap, LinearEquiv.coe_coe, Matrix.coe_reindexLinearEquiv,
+    simp only [Matrix.equivReindexMap, LinearEquiv.coe_toLinearMap, Matrix.coe_reindexLinearEquiv,
       Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm, Equiv.symm_apply_apply]
   rw [hReindex, verticalSectorAmbientRetraction_apply,
     S.relabeledTwoSiteCoisometry_forward_verticalTensor v,

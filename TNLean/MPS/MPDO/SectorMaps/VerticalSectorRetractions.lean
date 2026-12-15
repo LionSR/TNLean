@@ -201,7 +201,7 @@ theorem normalizedVerticalSectorEmbedding_isKrausDirectSumMap
     apply Matrix.controlledKrausMap_isKrausCPTP
     intro α
     exact Matrix.preparationKraus_resolution (ρ α) (hρ α) (hρTrace α)
-  change IsKrausCP
+  change IsCPMap
     (Matrix.directSumExtension
       (normalizedVerticalSectorEmbedding dim mult weight))
   rw [show Matrix.directSumExtension
@@ -246,9 +246,8 @@ theorem normalizedVerticalSectorEmbedding_isKrausDirectSumMap
       change 0 = P Z ⟨α, (i, q)⟩ ⟨β, (j, s)⟩
       dsimp only [P]
       rw [Matrix.controlledKrausMap_apply_of_ne _ _ _ hαβ]]
-  exact isKrausCP_comp hP.isKrausCP
-    (Matrix.equivReindexMap_isKrausCPTP
-      (verticalSectorSwapEquiv dim mult).symm).isKrausCP
+  exact (Matrix.equivReindexMap_isKrausCPTP
+      (verticalSectorSwapEquiv dim mult).symm).isKrausCP.comp hP.isKrausCP
 
 /-- Partial trace over the multiplicity coordinate is completely positive as
 a map between the finite sums of vertical-sector matrix algebras.
@@ -258,7 +257,7 @@ theorem verticalSectorPartialTrace_isKrausDirectSumMap
     {g : ℕ} (dim mult : Fin g → ℕ) :
     Matrix.IsKrausDirectSumMap
       (verticalSectorPartialTrace dim mult) := by
-  change IsKrausCP
+  change IsCPMap
     (Matrix.directSumExtension (verticalSectorPartialTrace dim mult))
   rw [show Matrix.directSumExtension (verticalSectorPartialTrace dim mult) =
       Matrix.controlledPartialTraceRightLM
@@ -292,12 +291,11 @@ theorem verticalSectorPartialTrace_isKrausDirectSumMap
         LinearMap.comp_apply,
         Matrix.controlledPartialTraceRightLM,
         Matrix.controlledKrausMap_apply_of_ne _ _ _ hαβ]]
-  exact isKrausCP_comp
+  exact (Matrix.controlledPartialTraceRightLM_isKrausCPTP
+      (α := fun α : Fin g ↦ Fin (dim α))
+      (β := fun α : Fin g ↦ Fin (mult α))).isKrausCP.comp
     (Matrix.equivReindexMap_isKrausCPTP
       (verticalSectorSwapEquiv dim mult)).isKrausCP
-    (Matrix.controlledPartialTraceRightLM_isKrausCPTP
-      (α := fun α : Fin g ↦ Fin (dim α))
-      (β := fun α : Fin g ↦ Fin (mult α))).isKrausCP
 
 /-- Partial trace is a left inverse of the normalized vertical-sector
 embedding.

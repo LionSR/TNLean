@@ -171,7 +171,7 @@ theorem norm_gram_block_sub_transport_le_of_window_domination
     intro j
     by_cases hj : j = Fin.last m
     · simp only [e, hj, ite_true, Complex.ofReal_zero, zero_div, zero_smul]
-      exact ((ChoiRectangular.isKrausCP_iff_choiMatrix_posSemidef _).1
+      exact ((ChoiRectangular.isCPMap_iff_choiMatrix_posSemidef _).1
         (isCPMap_of_krausMapLM _)).nonneg
     · have hv : j.val < m := by
         have := j.isLt
