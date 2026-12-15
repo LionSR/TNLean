@@ -11,8 +11,11 @@ Authors: TNLean contributors
 import TNLean.QCA.SupportAlgebra.ChainPairGeometry
 import TNLean.QCA.SupportAlgebra.CubicLatticeSupportCovariance
 import TNLean.QCA.SupportAlgebra.GNVWGroupHomomorphism
+import TNLean.QCA.SupportAlgebra.GNVWRegroupingEquiv
 import TNLean.QCA.SupportAlgebra.GNVWRegroupingInvariance
 import TNLean.QCA.SupportAlgebra.GNVWShift
+import TNLean.QCA.SupportAlgebra.GNVWStackEmbeddings
+import TNLean.QCA.SupportAlgebra.GNVWTensorMultiplicativity
 import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
 import TNLean.QCA.SupportAlgebra.SiteChainSupportAlgebra
 import TNLean.QCA.SupportAlgebra.SiteDependentSplitRegister
