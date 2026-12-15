@@ -40,17 +40,39 @@ open scoped Matrix BigOperators Pointwise ComplexOrder
 
 namespace MPSTensor
 
+private theorem single_mul_single_conjTranspose_apply {n : ℕ} (r₁ c₁ r₂ c₂ a b : Fin n)
+    (z₁ z₂ : ℂ) (X : Matrix (Fin n) (Fin n) ℂ) :
+    ((Matrix.single r₁ c₁ z₁ : Matrix (Fin n) (Fin n) ℂ) * X *
+      (Matrix.single r₂ c₂ z₂ : Matrix (Fin n) (Fin n) ℂ)ᴴ) a b =
+      if a = r₁ ∧ b = r₂ then z₁ * star z₂ * X c₁ c₂ else 0 := by
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.single_apply]
+  by_cases ha : a = r₁
+  · subst ha; by_cases hb : b = r₂
+    · subst hb; simp [apply_ite]; ring
+    · simp [hb, Ne.symm hb]
+  · simp [ha, Ne.symm ha]
+
 private theorem single_val_sandwich_apply {n : ℕ} (r c a b : Fin n) (z : ℂ)
     (X : Matrix (Fin n) (Fin n) ℂ) :
     ((Matrix.single r c z : Matrix (Fin n) (Fin n) ℂ) * X *
       (Matrix.single r c z : Matrix (Fin n) (Fin n) ℂ)ᴴ) a b =
-      if a = r ∧ b = r then z * star z * X c c else 0 := by
+      if a = r ∧ b = r then z * star z * X c c else 0 :=
+  single_mul_single_conjTranspose_apply r c r c a b z z X
+
+private theorem single_conjTranspose_mul_single {n : ℕ} (r₁ c₁ r₂ c₂ : Fin n) (z₁ z₂ : ℂ) :
+    (Matrix.single r₁ c₁ z₁ : Matrix (Fin n) (Fin n) ℂ)ᴴ * Matrix.single r₂ c₂ z₂ =
+      if r₁ = r₂ then Matrix.single c₁ c₂ (star z₁ * z₂) else 0 := by
+  ext a b
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.single_apply]
-  by_cases ha : a = r
-  · subst ha; by_cases hb : b = a
-    · subst hb; simp [apply_ite]; ring
-    · simp [hb, Ne.symm hb]
-  · simp [ha, Ne.symm ha]
+  by_cases hr : r₁ = r₂
+  · subst hr; by_cases ha : a = c₁
+    · subst ha; by_cases hb : b = c₂
+      · subst hb; simp
+      · simp [Ne.symm hb]
+    · simp [Ne.symm ha]
+  · simp only [hr, ↓reduceIte, Matrix.zero_apply]
+    refine Finset.sum_eq_zero fun x _ => ?_
+    split_ifs <;> simp_all
 
 private theorem single_mulVec {n : ℕ} (r c : Fin n) (z : ℂ) (u : Fin n → ℂ) :
     (Matrix.single r c z : Matrix (Fin n) (Fin n) ℂ) *ᵥ u = (z * u c) • Pi.single r 1 := by
@@ -321,11 +343,21 @@ private theorem altRoot_apply (X : Matrix (Fin 6) (Fin 6) ℂ) (a b : Fin 6) :
       (Matrix.single 3 0 1 + Matrix.single 4 1 1 : Matrix (Fin 6) (Fin 6) ℂ)ᴴ)) a b =
       (if a = 3 ∧ b = 3 then X 0 0 else 0) + (if a = 3 ∧ b = 4 then X 0 1 else 0) +
       (if a = 4 ∧ b = 3 then X 1 0 else 0) + (if a = 4 ∧ b = 4 then X 1 1 else 0) := by
-    simp only [Matrix.mul_apply, Matrix.add_apply, Matrix.conjTranspose_apply, Matrix.single_apply]
-    fin_cases a <;> fin_cases b <;> simp
+    simp only [Matrix.conjTranspose_add, Matrix.add_mul, Matrix.mul_add, Matrix.add_apply,
+      single_mul_single_conjTranspose_apply, star_one, mul_one, one_mul]
+    ring
   simp only [Kraus.transferMap_apply, Fin.sum_univ_six, Matrix.sum_apply, altRoot, hU,
     single_val_sandwich_apply, star_one, mul_one, one_mul, invSqrtTwo_mul_star]
-  fin_cases a <;> fin_cases b <;> simp
+  by_cases hab : a = b
+  · subst hab; fin_cases a <;> simp
+  · simp only [hab, ↓reduceIte]
+    have hdiag : ∀ k : Fin 6, ¬(a = k ∧ b = k) := fun _ ⟨ha, hb⟩ => hab (ha.trans hb.symm)
+    simp only [hdiag, ↓reduceIte, add_zero, zero_add]
+    by_cases h34 : a = 3 ∧ b = 4
+    · rcases h34 with ⟨rfl, rfl⟩; simp
+    · by_cases h43 : a = 4 ∧ b = 3
+      · rcases h43 with ⟨rfl, rfl⟩; simp
+      · simp [h34, h43]
 
 private theorem rootMat_ne_zero_iff (i j : Fin 6) : rootMat i j ≠ 0 ↔ rootSupp (i, j) = true := by
   dsimp only [rootMat, rootSupp, Matrix.of_apply]; generalize sec6 i = si; generalize sec6 j = sj
@@ -390,9 +422,17 @@ private theorem transferMap_targetTensor_eq :
     exact hBlkOff _ _ (e.symm.injective.ne hab)
 
 private theorem altRoot_isTP : Kraus.IsTP altRoot := by
-  unfold Kraus.IsTP; ext a b; fin_cases a <;> fin_cases b <;>
-    norm_num [altRoot, Fin.sum_univ_six, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Matrix.single_apply, Complex.invSqrtTwo_mul_self]
+  unfold Kraus.IsTP
+  have hstar : star Complex.invSqrtTwo * Complex.invSqrtTwo = (2 : ℂ)⁻¹ := by
+    rw [mul_comm]; exact invSqrtTwo_mul_star
+  simp only [Fin.sum_univ_six, altRoot, Matrix.conjTranspose_add, Matrix.add_mul, Matrix.mul_add,
+    single_conjTranspose_mul_single, star_one, mul_one, hstar, ↓reduceIte]
+  ext a b
+  by_cases hab : a = b
+  · subst hab
+    fin_cases a <;> norm_num [Matrix.single_apply]
+  · have hdiag : ∀ k : Fin 6, ¬(k = a ∧ k = b) := fun _ ⟨ha, hb⟩ => hab (ha.symm.trans hb)
+    simp [Matrix.one_apply_ne hab, hdiag]
 
 private theorem transferMap_targetTensor_eq_altRoot_sq :
     Kraus.mapLM targetTensor = (Kraus.mapLM altRoot) ^ 2 := by
@@ -443,7 +483,7 @@ theorem multiBlock_dim_six_supplied_root_obstruction :
   open MultiBlockDimSixObstruction in
   have hBirr : Kraus.IsIrreducibleFamily blockB :=
     Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM blockB (by
-      change IsIrreducibleMap (Kraus.mapLM blockB); rw [transferMap_blockB_eq]
+      rw [transferMap_blockB_eq]
       exact Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily blockA blockA_isIrreducible)
   have hBformII : IsIrreducibleFormIIBlock blockB := by
     obtain ⟨_, _, ρ, hρpd, hρdiag, hρtr, hρfix⟩ := blockA_isIrreducibleFormIIBlock
