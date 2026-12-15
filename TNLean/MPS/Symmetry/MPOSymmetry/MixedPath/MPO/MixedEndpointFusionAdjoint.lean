@@ -279,13 +279,164 @@ end MultiplicityOneDerivation
 
 section FusionLMatrixDerivation
 
+/-- **Matrix-Gram unit-channel `actionLMatrix` factorization.**
+If the action analysis maps of label `a` satisfy the multiplicity-matrix relation
+`VA a y x μ = ∑ μ', R μ μ' • (WA a y x μ')ᴴ` for any matrix `R`, then under unit-channel identity
+action and fusion-cap alignment `WF a b e k_e (β, β') u = κ * H β' β`, the raw unit-channel
+`actionLMatrix` equals `κ * (R * blockSliceAdjointM H (WA a) (VA b) y x)`.
+Source: GLM23, `arXiv:2203.12563v3`, lines 517--552 and 1600--1631. -/
+theorem blockActionLMatrix_eq_mul_blockSliceAdjointM
+    {r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
+    {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
+    (WF : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
+    (VA : ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ)
+    (WA : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ a * D x)) (Fin (D y)) ℂ)
+    (a b e : Fin r) (he : χ e = 1) (x y : Fin s)
+    (m_e : Fin (M e x x)) (k_e : Fin (N a b e))
+    {H : Matrix (Fin (χ b)) (Fin (χ a)) ℂ} {κ : ℂ}
+    (R : Matrix (Fin (M a y x)) (Fin (M a y x)) ℂ)
+    (hGramRel : ∀ μ r' β l,
+      VA a y x μ r' (finProdFinEquiv (β, l)) =
+        ∑ μ' : Fin (M a y x), R μ μ' * star (WA a y x μ' (finProdFinEquiv (β, l)) r'))
+    (hUnit : ∀ (u : Fin (χ e)) (k r' : Fin (D x)),
+      WA e x x m_e (finProdFinEquiv (u, k)) r' = if k = r' then 1 else 0)
+    (hCap : ∀ (β : Fin (χ a)) (β' : Fin (χ b)) (u : Fin (χ e)),
+      WF a b e k_e (finProdFinEquiv (β, β')) u = κ * H β' β)
+    (μ : Fin (M a y x)) (ν : Fin (M b x y)) :
+    MPOTensor.actionLMatrix WF VA WA a b x x ⟨y, μ, ν⟩ ⟨e, m_e, k_e⟩ =
+      κ * (R * blockSliceAdjointM H (WA a) (VA b) y x) μ ν := by
+  have huniq : ∀ u : Fin (χ e), u = ⟨0, by omega⟩ := fun u ↦ Fin.ext (by omega)
+  rw [MPOTensor.actionLMatrix, Matrix.mul_apply]
+  change (D x : ℂ)⁻¹ * ∑ r' : Fin (D x), ∑ p : Fin (χ a * χ b * D x),
+      MPOTensor.sequentialActionAnalysis VA a b x ⟨⟨y, ν⟩, x, μ⟩ r' p *
+      MPOTensor.fusionThenActionSynthesis WF WA a b x ⟨⟨e, k_e⟩, x, m_e⟩ p r' = _
+  have hreindex (r' : Fin (D x)) :
+      ∑ p : Fin (χ a * χ b * D x),
+          MPOTensor.sequentialActionAnalysis VA a b x ⟨⟨y, ν⟩, x, μ⟩ r' p *
+          MPOTensor.fusionThenActionSynthesis WF WA a b x ⟨⟨e, k_e⟩, x, m_e⟩ p r' =
+        ∑ β : Fin (χ a), ∑ β' : Fin (χ b), ∑ k : Fin (D x),
+          (∑ l : Fin (D y),
+            VA a y x μ r' (finProdFinEquiv (β, l)) *
+              VA b x y ν l (finProdFinEquiv (β', k))) *
+          (∑ u : Fin (χ e),
+            WF a b e k_e (finProdFinEquiv (β, β')) u *
+              WA e x x m_e (finProdFinEquiv (u, k)) r') := by
+    rw [← Equiv.sum_comp (finProdFinEquiv : Fin (χ a * χ b) × Fin (D x) ≃ Fin (χ a * χ b * D x)),
+      Fintype.sum_prod_type,
+      ← Equiv.sum_comp (finProdFinEquiv : Fin (χ a) × Fin (χ b) ≃ Fin (χ a * χ b)),
+      Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun β _ ↦ Finset.sum_congr rfl fun β' _ ↦
+      Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [MPOTensor.sequentialActionAnalysis_apply, MPOTensor.fusionThenActionSynthesis_apply]
+  simp_rw [hreindex]
+  have hcollapse (r' : Fin (D x)) (β : Fin (χ a)) (β' : Fin (χ b)) :
+      ∑ k : Fin (D x),
+          (∑ l : Fin (D y),
+            VA a y x μ r' (finProdFinEquiv (β, l)) *
+              VA b x y ν l (finProdFinEquiv (β', k))) *
+          (∑ u : Fin (χ e),
+            WF a b e k_e (finProdFinEquiv (β, β')) u *
+              WA e x x m_e (finProdFinEquiv (u, k)) r') =
+        ∑ μ' : Fin (M a y x), ∑ l : Fin (D y),
+          κ * R μ μ' *
+            (VA b x y ν l (finProdFinEquiv (β', r')) * H β' β *
+              star (WA a y x μ' (finProdFinEquiv (β, l)) r')) := by
+    have hu (k : Fin (D x)) :
+        ∑ u : Fin (χ e),
+            WF a b e k_e (finProdFinEquiv (β, β')) u *
+              WA e x x m_e (finProdFinEquiv (u, k)) r' =
+          if k = r' then κ * H β' β else 0 := by
+      rw [Finset.sum_eq_single ⟨0, by omega⟩]
+      · rw [hCap, hUnit]; split_ifs <;> simp
+      · intro u _ hu; exact (hu (huniq u)).elim
+      · intro hm; exact (hm (Finset.mem_univ _)).elim
+    simp_rw [hu, mul_ite, mul_zero]
+    rw [Finset.sum_eq_single r']
+    · simp only [↓reduceIte, Finset.sum_mul]
+      simp_rw [hGramRel, Finset.sum_mul]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun μ' _ ↦ Finset.sum_congr rfl fun l _ ↦ by ring
+    · intro k _ hkr; simp [hkr]
+    · intro hm; exact (hm (Finset.mem_univ _)).elim
+  simp_rw [hcollapse]
+  have hpull :
+      ∑ r' : Fin (D x), ∑ β : Fin (χ a), ∑ β' : Fin (χ b), ∑ μ' : Fin (M a y x), ∑ l : Fin (D y),
+          κ * R μ μ' *
+            (VA b x y ν l (finProdFinEquiv (β', r')) * H β' β *
+              star (WA a y x μ' (finProdFinEquiv (β, l)) r')) =
+        ∑ μ' : Fin (M a y x), (κ * R μ μ') *
+          ∑ β : Fin (χ a), ∑ β' : Fin (χ b), ∑ l : Fin (D y), ∑ r' : Fin (D x),
+            VA b x y ν l (finProdFinEquiv (β', r')) * H β' β *
+              star (WA a y x μ' (finProdFinEquiv (β, l)) r') := by
+    have h1 (r' : Fin (D x)) :
+        ∑ β : Fin (χ a), ∑ β' : Fin (χ b), ∑ μ' : Fin (M a y x), ∑ l : Fin (D y),
+            κ * R μ μ' *
+              (VA b x y ν l (finProdFinEquiv (β', r')) * H β' β *
+                star (WA a y x μ' (finProdFinEquiv (β, l)) r')) =
+          ∑ μ' : Fin (M a y x), ∑ β : Fin (χ a), ∑ β' : Fin (χ b), ∑ l : Fin (D y),
+            κ * R μ μ' *
+              (VA b x y ν l (finProdFinEquiv (β', r')) * H β' β *
+                star (WA a y x μ' (finProdFinEquiv (β, l)) r')) := by
+      have h2 (β : Fin (χ a)) :
+          ∑ β' : Fin (χ b), ∑ μ' : Fin (M a y x), ∑ l : Fin (D y),
+              κ * R μ μ' *
+                (VA b x y ν l (finProdFinEquiv (β', r')) * H β' β *
+                  star (WA a y x μ' (finProdFinEquiv (β, l)) r')) =
+            ∑ μ' : Fin (M a y x), ∑ β' : Fin (χ b), ∑ l : Fin (D y),
+              κ * R μ μ' *
+                (VA b x y ν l (finProdFinEquiv (β', r')) * H β' β *
+                  star (WA a y x μ' (finProdFinEquiv (β, l)) r')) := Finset.sum_comm
+      simp_rw [h2]; exact Finset.sum_comm
+    simp_rw [h1]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun μ' _ ↦ ?_
+    rw [Finset.mul_sum, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun β _ ↦ ?_
+    rw [Finset.mul_sum, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun β' _ ↦ ?_
+    rw [Finset.mul_sum, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun l _ ↦ (Finset.mul_sum ..).symm
+  rw [hpull, Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun μ' _ ↦ ?_
+  rw [blockSliceAdjointM]; ring
+
+/-- **Multi-block unit-channel `actionLMatrix` equals a scalar multiple of `blockSliceAdjointM`.**
+Specializes `blockActionLMatrix_eq_mul_blockSliceAdjointM` to a scalar multiplicity-Gram matrix
+`R = ρ • 1`.
+Source: GLM23, `arXiv:2203.12563v3`, lines 517--552 and 1600--1631. -/
+theorem blockActionLMatrix_eq_smul_blockSliceAdjointM
+    {r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
+    {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
+    (WF : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
+    (VA : ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ)
+    (WA : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ a * D x)) (Fin (D y)) ℂ)
+    (a b e : Fin r) (he : χ e = 1) (x y : Fin s)
+    (m_e : Fin (M e x x)) (k_e : Fin (N a b e))
+    {H : Matrix (Fin (χ b)) (Fin (χ a)) ℂ} {ρ κ : ℂ}
+    (hIso : ∀ μ r' β l,
+      VA a y x μ r' (finProdFinEquiv (β, l)) =
+        ρ * star (WA a y x μ (finProdFinEquiv (β, l)) r'))
+    (hUnit : ∀ (u : Fin (χ e)) (k r' : Fin (D x)),
+      WA e x x m_e (finProdFinEquiv (u, k)) r' = if k = r' then 1 else 0)
+    (hCap : ∀ (β : Fin (χ a)) (β' : Fin (χ b)) (u : Fin (χ e)),
+      WF a b e k_e (finProdFinEquiv (β, β')) u = κ * H β' β)
+    (μ : Fin (M a y x)) (ν : Fin (M b x y)) :
+    MPOTensor.actionLMatrix WF VA WA a b x x ⟨y, μ, ν⟩ ⟨e, m_e, k_e⟩ =
+      (ρ * κ) * blockSliceAdjointM H (WA a) (VA b) y x μ ν := by
+  have h := blockActionLMatrix_eq_mul_blockSliceAdjointM WF VA WA a b e he x y m_e k_e
+    (R := ρ • (1 : Matrix (Fin (M a y x)) (Fin (M a y x)) ℂ))
+    (fun μ' r' β l ↦ by
+      rw [hIso μ' r' β l, Finset.sum_eq_single μ']
+      · simp
+      · intro k _ hk; simp [Ne.symm hk]
+      · intro hm; exact (hm (Finset.mem_univ _)).elim)
+    hUnit hCap μ ν
+  rw [h, Matrix.smul_mul, Matrix.one_mul, Matrix.smul_apply, smul_eq_mul]
+  ring
+
 /-- **Unit-channel `actionLMatrix` equals a scalar multiple of `sliceAdjointM`.**
-On a single MPS block (`s = 1`, bond dimension `D`), when the action analysis map for
-label `a` is proportional to the conjugate transpose of the synthesis map
-(`VA a = ρ • (WA a)ᴴ`), the unit channel `e` has bond dimension `1` and acts as the
-identity (`WA e = 1`), and the fusion cap `WF a b e k_e` equals `κ * Hᵀ`, the raw
-unit-channel `MPOTensor.actionLMatrix` entry at `(⟨0, μ, ν⟩, ⟨e, m_e, k_e⟩)` is
-`(ρ * κ) * sliceAdjointM H (WA a) (VA b) μ ν`.
+On a single MPS block (`s = 1`, bond dimension `D`), specializes
+`blockActionLMatrix_eq_smul_blockSliceAdjointM` to `s = 1`, `x = y = 0`.
 Source: GLM23, arXiv:2203.12563v3, `eq:F_symbol2`, `1Fsymbol` (lines 517–552), and
 Section 5 (lines 1600–1631). -/
 theorem actionLMatrix_eq_smul_sliceAdjointM
@@ -307,83 +458,10 @@ theorem actionLMatrix_eq_smul_sliceAdjointM
     MPOTensor.actionLMatrix (D := fun _ : Fin 1 => D) (M := fun c _ _ => m c)
         WF (fun c _ _ => VA c) (fun c _ _ => WA c) a b 0 0 ⟨0, μ, ν⟩ ⟨e, m_e, k_e⟩ =
       (ρ * κ) * sliceAdjointM H (WA a) (VA b) μ ν := by
-  have huniq : ∀ u : Fin (χ e), u = ⟨0, by omega⟩ := fun u => Fin.ext (by omega)
-  rw [MPOTensor.actionLMatrix, sliceAdjointM]
-  simp only [MPOTensor.sequentialActionPathEquiv, MPOTensor.fusionActionPathEquiv,
-    Equiv.coe_fn_mk, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply]
-  have htrace :
-      ∑ r' : Fin D, ∑ x : Fin (χ a * χ b * D),
-          MPOTensor.sequentialActionAnalysis (D := fun _ : Fin 1 => D)
-            (M := fun c _ _ => m c) (fun c _ _ => VA c) a b 0 ⟨⟨0, ν⟩, 0, μ⟩ r' x *
-          MPOTensor.fusionThenActionSynthesis (D := fun _ : Fin 1 => D)
-            (M := fun c _ _ => m c) WF (fun c _ _ => WA c) a b 0 ⟨⟨e, k_e⟩, 0, m_e⟩ x r' =
-        (ρ * κ) *
-          ∑ β : Fin (χ a), ∑ β' : Fin (χ b), ∑ l : Fin D, ∑ v : Fin D,
-            VA b ν l (finProdFinEquiv (β', v)) * H β' β *
-              star (WA a μ (finProdFinEquiv (β, l)) v) := by
-    have hreindex : ∀ r' : Fin D,
-        ∑ x : Fin (χ a * χ b * D),
-            MPOTensor.sequentialActionAnalysis (D := fun _ : Fin 1 => D)
-              (M := fun c _ _ => m c) (fun c _ _ => VA c) a b 0 ⟨⟨0, ν⟩, 0, μ⟩ r' x *
-            MPOTensor.fusionThenActionSynthesis (D := fun _ : Fin 1 => D)
-              (M := fun c _ _ => m c) WF (fun c _ _ => WA c) a b 0 ⟨⟨e, k_e⟩, 0, m_e⟩ x r' =
-          ∑ β : Fin (χ a), ∑ β' : Fin (χ b), ∑ k : Fin D,
-            (∑ l : Fin D,
-              VA a μ r' (finProdFinEquiv (β, l)) *
-                VA b ν l (finProdFinEquiv (β', k))) *
-            (∑ u : Fin (χ e),
-              WF a b e k_e (finProdFinEquiv (β, β')) u *
-                WA e m_e (finProdFinEquiv (u, k)) r') := by
-      intro r'
-      rw [← Equiv.sum_comp
-        (finProdFinEquiv : Fin (χ a * χ b) × Fin D ≃ Fin (χ a * χ b * D)),
-        Fintype.sum_prod_type]
-      rw [← Equiv.sum_comp
-        (finProdFinEquiv : Fin (χ a) × Fin (χ b) ≃ Fin (χ a * χ b)),
-        Fintype.sum_prod_type]
-      refine Finset.sum_congr rfl fun β _ =>
-        Finset.sum_congr rfl fun β' _ =>
-          Finset.sum_congr rfl fun k _ => ?_
-      rw [MPOTensor.sequentialActionAnalysis_apply, MPOTensor.fusionThenActionSynthesis_apply]
-    simp_rw [hreindex]
-    have hcollapse : ∀ (r' : Fin D) (β : Fin (χ a)) (β' : Fin (χ b)),
-        ∑ k : Fin D,
-            (∑ l : Fin D,
-              VA a μ r' (finProdFinEquiv (β, l)) *
-                VA b ν l (finProdFinEquiv (β', k))) *
-            (∑ u : Fin (χ e),
-              WF a b e k_e (finProdFinEquiv (β, β')) u *
-                WA e m_e (finProdFinEquiv (u, k)) r') =
-          (ρ * κ) *
-            ∑ l : Fin D,
-              VA b ν l (finProdFinEquiv (β', r')) * H β' β *
-                star (WA a μ (finProdFinEquiv (β, l)) r') := by
-      intro r' β β'
-      have hu : ∀ k : Fin D,
-          ∑ u : Fin (χ e),
-              WF a b e k_e (finProdFinEquiv (β, β')) u *
-                WA e m_e (finProdFinEquiv (u, k)) r' =
-            if k = r' then κ * H β' β else 0 := by
-        intro k
-        rw [Finset.sum_eq_single ⟨0, by omega⟩]
-        · rw [hCap, hUnit]; split_ifs <;> simp
-        · intro u _ hu; exact (hu (huniq u)).elim
-        · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-      simp_rw [hu, mul_ite, mul_zero]
-      rw [Finset.sum_eq_single r']
-      · simp only [↓reduceIte, Finset.sum_mul, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun l _ => ?_
-        rw [hIso μ r' β l]; ring
-      · intro k _ hkr; simp [hkr]
-      · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-    simp_rw [hcollapse, ← Finset.mul_sum]
-    congr 1
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun β _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun β' _ => Finset.sum_comm
-  rw [htrace]
-  ring
+  simpa [sliceAdjointM] using
+    blockActionLMatrix_eq_smul_blockSliceAdjointM
+      (D := fun _ : Fin 1 ↦ D) (M := fun c _ _ ↦ m c)
+      WF (fun c _ _ ↦ VA c) (fun c _ _ ↦ WA c) a b e he 0 0 m_e k_e hIso hUnit hCap μ ν
 
 /-- **Constructive `DualEndpointGaugeData` for arbitrary multiplicities from matching
 unit-channel `actionLMatrix`.**

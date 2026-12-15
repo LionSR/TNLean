@@ -10,7 +10,6 @@ Authors: TNLean contributors
 
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointAutomaticPeriodicAdjoint
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockActionGram
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockGramAdjoint
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockSliceAdjoint
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointEndpointUnitaryGaugeTransport
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointFusionGramWhitening
