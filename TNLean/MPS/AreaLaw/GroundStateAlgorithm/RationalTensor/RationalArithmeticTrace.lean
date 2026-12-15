@@ -128,24 +128,6 @@ def erase {α : Type} (x : Arithmetic α) : WriterT (Multiplicative ℕ) Id α :
   simp only [List.length_append]
   rfl
 
-/-- Erasure commutes with storing a row, without requiring equal arithmetic
-counts for its entries. The entries retain their original evaluation order. -/
-theorem erase_vectorOfFnM {α : Type} {D : ℕ} (f : Fin D → Arithmetic α) :
-    erase (Vector.ofFnM f) = Vector.ofFnM (fun i ↦ erase (f i)) := by
-  induction D with
-  | zero => simp only [Vector.ofFnM_zero, erase_pure]
-  | succ D ih =>
-    rw [Vector.ofFnM_succ, Vector.ofFnM_succ]
-    simp only [erase_bind, ih, erase_pure]
-
-/-- A counted evaluation obtained by erasure determines both the traced
-value and the length of its actual operation list. -/
-theorem value_length_of_run_erase {α : Type} {x : Arithmetic α} {v : α} {c : ℕ}
-    (h : (erase x).run = (v, Multiplicative.ofAdd c)) :
-    x.run.1 = v ∧ x.run.2.length = c := by
-  rw [run_erase] at h
-  exact ⟨congrArg Prod.fst h, congrArg Multiplicative.toAdd (congrArg Prod.snd h)⟩
-
 /-- One rational addition with its actual operation recorded. -/
 def rationalAdd (x y : ℚ) : Arithmetic ℚ := WriterT.mk (x + y, [.add x y])
 

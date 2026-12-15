@@ -26,11 +26,6 @@ open RationalContractionCost
 def complexConj (z : ℚ × ℚ) : Arithmetic (ℚ × ℚ) :=
   RationalArithmeticTrace.erase (RationalArithmeticTrace.complexConj z)
 
-/-- Erasing recorded conjugation gives the counted weighted-transfer primitive. -/
-@[simp]
-theorem _root_.TNLean.MPS.AreaLaw.RationalArithmeticTrace.erase_complexConj (z : ℚ × ℚ) :
-    RationalArithmeticTrace.erase (RationalArithmeticTrace.complexConj z) = complexConj z := rfl
-
 /-- Conjugation returns the rational conjugate with exactly one charged operation. -/
 @[simp] theorem run_complexConj (z : ℚ × ℚ) :
     (complexConj z).run = (RationalComplexCode.conj z, Multiplicative.ofAdd 1) := by
@@ -233,3 +228,11 @@ overlap and performs exactly `n(15q²+8)(Da Db)²+13` rational operations. -/
       ((⟨0, A.bondBound_pos⟩ : Fin Da), (⟨0, B.bondBound_pos⟩ : Fin Db)))
 
 end TNLean.MPS.AreaLaw.RationalGramContractionCost
+
+namespace TNLean.MPS.AreaLaw.RationalArithmeticTrace
+
+/-- Erasing recorded conjugation gives the counted weighted-transfer primitive. -/
+@[simp] theorem erase_complexConj (z : ℚ × ℚ) :
+    erase (complexConj z) = RationalGramContractionCost.complexConj z := rfl
+
+end TNLean.MPS.AreaLaw.RationalArithmeticTrace
