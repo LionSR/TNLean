@@ -323,20 +323,14 @@ theorem mixedTransferSpectralRadius_ge_one_of_mpvOverlap_norm_tendsto_one
     (hOverlap :
       Filter.Tendsto (fun N => ‖mpvOverlap A B N‖) Filter.atTop
         (nhds (1 : ℝ))) :
-    1 ≤ Kraus.mixedTransferSpectralRadius A B := by
+    1 ≤ Kraus.mixedMapSpectralRadius A B := by
   by_contra hlt
   push Not at hlt
-  -- Unpack `Kraus.mixedTransferSpectralRadius` in the equal-dimension rectangular form.
-  have hlt' :
-      spectralRadius ℂ
-          ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-            (Kraus.mixedMapLM (D₁ := D) (D₂ := D) A B)) < 1 := by
-    simpa [Kraus.mixedTransferSpectralRadius] using hlt
   have hzero :
       Filter.Tendsto (fun N => mpvOverlap A B N) Filter.atTop
         (nhds (0 : ℂ)) :=
     mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one
-      (A := A) (B := B) hlt'
+      (A := A) (B := B) hlt
   have hnorm_zero :
       Filter.Tendsto (fun N => ‖mpvOverlap A B N‖) Filter.atTop
         (nhds (0 : ℝ)) := by

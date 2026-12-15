@@ -583,6 +583,8 @@ private theorem lgLift_commute_placedGaussProjector_two_phaseRegauge :
         (· ∘ swapTwoSiteEquiv) (· ∘ swapTwoSiteEquiv)).map (Int.castRingHom ℂ) := by
       simp only [W₀, lgUnitary, show lgToBool s = true from by decide, map_intCast_mul]
       congr 1
+      ext i j
+      simp [swapTwoSiteMatter, Matrix.submatrix_apply, Matrix.map_apply]
     refine ⟨?_, ?_⟩
     · rw [hss, Matrix.star_eq_conjTranspose, ← map_intCast_transpose, lgSwapSS_symm_inv.1]
     · rw [hss, ← map_intCast_mul, lgSwapSS_symm_inv.2]; ext i j; simp [Matrix.one_apply]

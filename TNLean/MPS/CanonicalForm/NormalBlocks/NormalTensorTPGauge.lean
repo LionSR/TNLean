@@ -219,7 +219,7 @@ theorem exists_tpGauge_of_irreducible_spectralRadius_one
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
           (Kraus.transferMap (ι := α) (n := Fin D) A))).toReal = r :=
     spectralRadius_toReal_eq_of_posDef_eigenvector_of_irreducible_cp
-      (Kraus.transferMap (ι := α) (n := Fin D) A) (Kraus.transferMap_isCPMap A) hIrrMap
+      (Kraus.transferMap (ι := α) (n := Fin D) A) (Kraus.isCPMap_mapLM A) hIrrMap
       ρ r hρ hr hρeig
   have hradius_one :
       (spectralRadius ℂ

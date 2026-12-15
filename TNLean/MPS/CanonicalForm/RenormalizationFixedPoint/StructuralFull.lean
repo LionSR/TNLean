@@ -276,9 +276,9 @@ theorem rfp_nt_structural_full_sqSum (A : MPSTensor d D) [NeZero D]
   have hX_inv : X⁻¹ = Xᴴ :=
     Matrix.right_inv_eq_left_inv
       (Matrix.mul_nonsing_inv X (Ne.isUnit hX_det)) hXhX
-  have hB_eq_gauge : B = Kraus.gaugeTensor X A := by
+  have hB_eq_gauge : B = Kraus.gaugeFamily X A := by
     ext i
-    simp [B, Kraus.gaugeTensor, hX_inv]
+    simp [B, Kraus.gaugeFamily, hX_inv]
   have hB_inj : Kraus.IsInjective B := by
     rw [hB_eq_gauge]
     exact Kraus.isInjective_conjugate (ι := Fin d) A hInjA X hX_det
@@ -794,6 +794,8 @@ theorem isTransferIdempotent_of_isIsometryCanonicalForm (A : MPSTensor d D)
   have hDr_herm : Drᴴ = Dr := by
     rw [hDr, Matrix.diagonal_conjTranspose]
     congr 1
+    funext k
+    exact Complex.conj_ofReal _
   have hDr_sq : Dr * Dr = Matrix.diagonal (fun k => (Λ k : ℂ)) := by
     rw [hDr, Matrix.diagonal_mul_diagonal]
     congr 1

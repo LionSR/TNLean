@@ -240,7 +240,7 @@ strong subadditivity. -/
 abbrev EtaStructure
     (ρ_ABC : Matrix (Fin dA × Fin dB × Fin dC)
       (Fin dA × Fin dB × Fin dC) ℂ) : Type :=
-  Entropy.QuantumMarkovDecomposition ρ_ABC
+  HayashiMarkovDecomposition ρ_ABC
 
 /-- **Lemma C.2, local entropy form**: saturation of the area law implies the local
 `η`-structure.

@@ -179,7 +179,7 @@ theorem isSAL_of_quantumMarkovDecomposition_tripartite_m
         (M.reducedBlockState N ((m - 1) + 1 + (N - m - 1)) h3).submatrix
           (tripartiteSplitEquiv d (m - 1) 1 (N - m - 1)).symm
           (tripartiteSplitEquiv d (m - 1) 1 (N - m - 1)).symm
-      Nonempty (Entropy.QuantumMarkovDecomposition ρ_ABC)) :
+      Nonempty (HayashiMarkovDecomposition ρ_ABC)) :
     IsSAL M := by
   apply isSAL_of_isSSAEquality_tripartite_m M hMpdo htrace
   intro N m hm1 hmN

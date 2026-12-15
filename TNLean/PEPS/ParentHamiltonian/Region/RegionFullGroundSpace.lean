@@ -148,13 +148,8 @@ Source: CPGSV21, arXiv:2011.12127, projector parent interactions, line 2170. -/
 theorem canonicalRegionParentInteraction_isIdempotentElem (A : Tensor Γ d) (R : Finset V) :
     IsIdempotentElem (canonicalRegionParentInteraction A R) := by
   classical
-  change canonicalRegionParentInteraction A R * canonicalRegionParentInteraction A R =
-    canonicalRegionParentInteraction A R
-  apply Matrix.toEuclideanLin.injective
-  rw [Matrix.toLpLin_mul 2 2 2]
-  simp only [canonicalRegionParentInteraction, LinearEquiv.apply_symm_apply]
-  have hP := Submodule.isSymmetricProjection_starProjection (regionGroundSpaceES A R)ᗮ
-  exact hP.isIdempotentElem.eq
+  exact (Submodule.isStarProjection_starProjectionMatrix
+    (regionGroundSpaceES A R)ᗮ).isIdempotentElem
 
 /-- The canonical projector acts as the identity on the orthogonal complement
 of its regional ground space. Source: CPGSV21, arXiv:2011.12127,
@@ -164,7 +159,7 @@ theorem canonicalRegionParentInteraction_apply_eq_self (A : Tensor Γ d) (R : Fi
     (hψ : ψ ∈ (regionGroundSpaceES A R)ᗮ) :
     Matrix.toEuclideanLin (canonicalRegionParentInteraction A R) ψ = ψ := by
   classical
-  rw [canonicalRegionParentInteraction, LinearEquiv.apply_symm_apply]
+  rw [canonicalRegionParentInteraction, Submodule.toEuclideanLin_starProjectionMatrix]
   exact Submodule.starProjection_eq_self_iff.mpr hψ
 
 /-- The canonical regional interaction has unit gap above its kernel: every

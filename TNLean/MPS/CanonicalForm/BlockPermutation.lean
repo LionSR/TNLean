@@ -37,7 +37,7 @@ Technical note on the two-level algebraic structure:
 
 open scoped Matrix
 open TwoSidedIdeal (blockIdeal blockComponentMap blockComponentMap_bijective
-  ringEquiv_maps_single_support_between ringEquiv_pi_simple_permutes_blockIdeals)
+  ringEquiv_maps_single_support_between exists_blockEquiv_of_ringEquiv_pi_simple)
 open Matrix (skolemNoether_matrix)
 
 namespace MPSTensor
@@ -209,7 +209,7 @@ theorem algEquiv_pi_matrix_decomposition
         (componentMap T.toRingEquiv σ i M) =
         (X i : Matrix (Fin (D i)) (Fin (D i)) ℂ) * M *
           ((X i)⁻¹ : GL (Fin (D i)) ℂ) := by
-  obtain ⟨σ, hσ⟩ := ringEquiv_pi_simple_permutes_blockIdeals T.toRingEquiv
+  obtain ⟨σ, hσ⟩ := exists_blockEquiv_of_ringEquiv_pi_simple T.toRingEquiv
   exact ⟨σ, algEquiv_pi_matrix_decomposition_of_permutes T σ hσ⟩
 
 omit [DecidableEq ι] in
@@ -227,7 +227,7 @@ theorem algEquiv_pi_matrix_decomposition_apply
           ((X i)⁻¹ : GL (Fin (D i)) ℂ) := by
   classical
   cases nonempty_fintype ι
-  obtain ⟨σ, hσ⟩ := ringEquiv_pi_simple_permutes_blockIdeals T.toRingEquiv
+  obtain ⟨σ, hσ⟩ := exists_blockEquiv_of_ringEquiv_pi_simple T.toRingEquiv
   obtain ⟨hDeq, X, hX⟩ := algEquiv_pi_matrix_decomposition_of_permutes T σ hσ
   refine ⟨σ, hDeq, X, fun M i => ?_⟩
   have hM : T M (σ i) = componentMap T.toRingEquiv σ i (M i) := by

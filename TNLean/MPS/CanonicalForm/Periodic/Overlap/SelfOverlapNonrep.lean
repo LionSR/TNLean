@@ -296,7 +296,7 @@ non-repetition lemmas developed in `SelfOverlapSetup`.
   arXiv:1708.00029, Appendix A.
 -/
 
-open scoped Matrix BigOperators ComplexOrder InnerProductSpace Kraus
+open scoped Matrix BigOperators ComplexOrder InnerProductSpace Kraus TNOperatorSpace
 open Filter Matrix
 
 namespace MPSTensor

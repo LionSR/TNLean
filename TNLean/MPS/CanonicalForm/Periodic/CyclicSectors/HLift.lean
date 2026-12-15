@@ -77,7 +77,7 @@ theorem hFixUpgrade_of_peripheral
     Kraus.posSemidef_fixedPoint_isPosDef_of_irreducible A hIrr ρ hρ_psd hρ_ne hρ_fix
   have hT_cp : IsCPMap T := by
     simpa [T, Kraus.transferMap_apply, Kraus.map] using
-      Kraus.transferMap_isCPMap (A := fun i => (A i)ᴴ)
+      Kraus.isCPMap_mapLM (K := fun i => (A i)ᴴ)
   have hF_cp : IsCPMap F := by
     simpa [F] using (IsCPMap.pow (E := T) hT_cp period)
   have hpow_one : ∀ n : ℕ, (T ^ n) (1 : MatrixAlg D) = 1 := by
@@ -151,7 +151,7 @@ theorem hFixUpgrade_of_peripheral
             rw [htr_FQ]
             simp
   have hGap_zero : Q - F Q = 0 :=
-    Kraus.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hGap_psd hρ_pd htr_gap
+    Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero hGap_psd hρ_pd htr_gap
   exact (sub_eq_zero.mp hGap_zero).symm
 
 /-- Recover a sector-supported operator from its orbit sum by compressing the orbit sum back to

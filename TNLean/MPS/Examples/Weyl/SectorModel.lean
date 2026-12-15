@@ -39,21 +39,21 @@ local kernel equal to the actual Weyl boundary sector plus the actual pure
 particle sector. Source context: SPWC10, Theorem 5, lines 850--880, with the
 permitted-volume and translation-phase distinctions explicit in this module. -/
 noncomputable def sevenSectorInteraction (ζ q : ℂ) : Matrix (Cfg 5 7) (Cfg 5 7) ℂ :=
-  Matrix.toEuclideanLin.symm <| ((((groundSpace (threeLetterTensor ζ) 7).map (WithLp.linearEquiv 2 ℂ
+  ((((groundSpace (threeLetterTensor ζ) 7).map (WithLp.linearEquiv 2 ℂ
       _).symm.toLinearMap)).map
       (Function.Embedding.euclideanExtendByZero (Function.Embedding.piCongrRight
         (fun _ : Fin 7 ↦ (Fin.castAddEmb 2 : Fin 3 ↪ Fin 5)))).toLinearMap ⊔
     (Submodule.span ℂ {WithLp.toLp 2 (pvbsEdge q 7)}).map
       (Function.Embedding.euclideanExtendByZero (Function.Embedding.piCongrRight
         (fun _ : Fin 7 ↦ (Fin.natAddEmb 3 : Fin 2 ↪ Fin 5)))).toLinearMap)ᗮ
-    |>.starProjection.toLinearMap
+    |>.starProjectionMatrix
 
 /-- The fixed seven-site interaction is positive semidefinite, independently of the chosen
 complex parameters. Source: its actual complementary orthogonal projection. -/
 theorem posSemidef_sevenSectorInteraction (ζ q : ℂ) :
     (sevenSectorInteraction ζ q).PosSemidef := by
   rw [← Matrix.isPositive_toEuclideanLin_iff, sevenSectorInteraction,
-    LinearEquiv.apply_symm_apply]
+    Submodule.toEuclideanLin_starProjectionMatrix]
   exact (Submodule.isSymmetricProjection_starProjection _).isPositive
 
 /-- At every permitted volume greater than seven, the actual periodic kernel
@@ -69,15 +69,15 @@ theorem ker_sevenSectorHamiltonian_of_eight_le {ζ q : ℂ}
           (mpvState (threeLetterTensor ζ) M))} := by
   have : NeZero M := ⟨by omega⟩
   have hmain : LinearMap.ker (Matrix.toEuclideanLin (translationInvariant M
-      (Matrix.toEuclideanLin.symm
-        (((groundSpace (threeLetterTensor ζ) 7).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap))ᗮ.starProjection.toLinearMap)).hamiltonian) =
+      (((groundSpace (threeLetterTensor ζ) 7).map (WithLp.linearEquiv 2 ℂ
+          _).symm.toLinearMap))ᗮ.starProjectionMatrix).hamiltonian) =
       Submodule.span ℂ {mpvState (threeLetterTensor ζ) M} := by
-    rw [← toEuclideanLin_toMatrix'_parentInteraction, LinearEquiv.symm_apply_apply]
+    rw [Submodule.starProjectionMatrix, ← toEuclideanLin_toMatrix'_parentInteraction,
+      LinearEquiv.symm_apply_apply]
     exact ker_hamiltonian_parentRingInteraction_threeLetterTensor_eq_span hζ M hM
   have hparticle : LinearMap.ker (Matrix.toEuclideanLin (translationInvariant M
-      (Matrix.toEuclideanLin.symm (Submodule.span ℂ
-        {WithLp.toLp 2 (pvbsEdge q 7)})ᗮ.starProjection.toLinearMap)).hamiltonian) = ⊥ :=
+      (Submodule.span ℂ
+        {WithLp.toLp 2 (pvbsEdge q 7)})ᗮ.starProjectionMatrix).hamiltonian) = ⊥ :=
     ker_pvbsPureWindowHamiltonian_eq_bot q hq 5 hM
   rw [sevenSectorInteraction,
     ker_physical_sum_translationInvariant_projector (a := 3) (b := 2) _ _ (by decide) (by omega),
@@ -119,15 +119,14 @@ theorem ker_sevenSectorHamiltonian_seven {ζ q : ℂ}
         (Function.Embedding.piCongrRight (fun _ : Fin 7 ↦ (Fin.natAddEmb 3 : Fin 2 ↪ Fin 5)))
           (WithLp.toLp 2 (pvbsEdge q 7)))} := by
   have hmain : LinearMap.ker (Matrix.toEuclideanLin (translationInvariant 7
-      (Matrix.toEuclideanLin.symm
-        (((groundSpace (threeLetterTensor ζ) 7).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap))ᗮ.starProjection.toLinearMap)).hamiltonian) =
+      (((groundSpace (threeLetterTensor ζ) 7).map (WithLp.linearEquiv 2 ℂ
+          _).symm.toLinearMap))ᗮ.starProjectionMatrix).hamiltonian) =
       ⊥ := by
-    rw [← toEuclideanLin_toMatrix'_parentInteraction, LinearEquiv.symm_apply_apply]
+    rw [Submodule.starProjectionMatrix, ← toEuclideanLin_toMatrix'_parentInteraction,
+      LinearEquiv.symm_apply_apply]
     exact ker_hamiltonian_parentRingInteraction_threeLetterTensor_seven_eq_bot hζ
   have hparticle : LinearMap.ker (Matrix.toEuclideanLin (translationInvariant 7
-      (Matrix.toEuclideanLin.symm (Submodule.span ℂ
-        {WithLp.toLp 2 (pvbsEdge q 7)})ᗮ.starProjection.toLinearMap)).hamiltonian) =
+      (Submodule.span ℂ {WithLp.toLp 2 (pvbsEdge q 7)})ᗮ.starProjectionMatrix).hamiltonian) =
       Submodule.span ℂ {WithLp.toLp 2 (pvbsEdge q 7)} :=
     ker_pvbsPureWindowHamiltonian_matching_volume q (by decide) hq
   rw [sevenSectorInteraction,

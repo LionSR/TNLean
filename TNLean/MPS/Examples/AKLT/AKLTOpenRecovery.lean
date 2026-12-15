@@ -651,14 +651,18 @@ theorem akltParallelRows_cap_rootFidelity_sq_eq (b N : ℕ) :
     posSemidef_conjTranspose_mul_self S
   have hσ₀ : σ₀.PosSemidef := PosSemidef.one.smul (by positivity)
   have hM : (reindex e e (c • S)).PosSemidef := (hSpos.smul (by positivity)).submatrix e.symm
+  have hAbsM : (CFC.abs (reindex e e (c • S))).trace.re = (reindex e e (c • S)).trace.re := by
+    rw [CFC.abs_of_nonneg (reindex e e (c • S)) hM.nonneg]
+  have hTrM : traceNorm (reindex e e (c • S)) = (reindex e e (c • S)).trace.re := by
+    rw [traceNorm_eq_re_trace_abs, hAbsM]
   rw [show ρA = σ₀ from hmargA, rootFidelity,
     (CFC.sqrt_eq_iff ρ₁ S hρ₁.nonneg hSpos.nonneg).mpr hSS,
     (CFC.sqrt_eq_iff (σ₀ ⊗ₖ σ₀) (c • 1) (hσ₀.kronecker hσ₀).nonneg
       (PosSemidef.one.smul (by positivity)).nonneg).mpr (by
         simp [σ₀, c, ← Complex.coe_smul, smul_kronecker, kronecker_smul, smul_smul]),
-    Matrix.mul_smul, Matrix.mul_one, traceNorm_eq_re_trace_sqrt,
-    (CFC.sqrt_eq_iff _ _ (posSemidef_conjTranspose_mul_self _).nonneg hM.nonneg).mpr
-      (by rw [hM.isHermitian.eq]), trace_reindex, ← Complex.coe_smul, trace_smul, hS_tr,
+    Matrix.mul_smul, Matrix.mul_one]
+  change (traceNorm (reindex e e (c • S))) ^ 2 = _
+  rw [hTrM, trace_reindex, ← Complex.coe_smul, trace_smul, hS_tr,
     smul_eq_mul, show (c : ℂ) * (((2 : ℝ) ^ b * Real.sqrt g ^ b : ℝ) : ℂ) =
       ((Real.sqrt g ^ b : ℝ) : ℂ) by
       simp only [c]; push_cast; field_simp [show (2 : ℂ) ^ b ≠ 0 by positivity],

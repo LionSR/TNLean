@@ -123,7 +123,7 @@ private theorem _root_.MPTensor.IsNormalTensor.exists_pgvwc07_unital_dualFixedPo
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
           (Kraus.transferMap (ι := α) (n := Fin D) A))).toReal = r :=
     spectralRadius_toReal_eq_of_posDef_eigenvector_of_irreducible_cp
-      (Kraus.transferMap (ι := α) (n := Fin D) A) (Kraus.transferMap_isCPMap A)
+      (Kraus.transferMap (ι := α) (n := Fin D) A) (Kraus.isCPMap_mapLM A)
       hIrrMap ρ r hρ hr hρeig
   have hradius_one :
       (spectralRadius ℂ

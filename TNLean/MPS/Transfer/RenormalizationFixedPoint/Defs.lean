@@ -67,7 +67,7 @@ theorem isTransferIdempotent_of_kraus_isometry {α : Type*} [Fintype α] [Decida
       (A i₁ * A i₂) * X * (A i₁ * A i₂)ᴴ := by
     intro i₁ i₂; rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
   -- Step 2: Substitute hprod and show both Kraus families give the same sum.
-  -- This follows the pattern of `kraus_same_map_of_unitary_combination`.
+  -- This follows the pattern of `kraus_same_map_of_isometry_combination`.
   suffices h : ∑ i₁ : α, ∑ i₂ : α,
       (A i₁ * A i₂) * X * (A i₁ * A i₂)ᴴ =
       ∑ j : α, A j * X * (A j)ᴴ by

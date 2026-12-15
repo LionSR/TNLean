@@ -458,6 +458,8 @@ private theorem diagonalCosineDifference_defect_sqrt (q : ℕ) (h : ℝ) :
   have hE : (diagonalCosineDifference q h)ᴴ = diagonalCosineDifference q h := by
     rw [diagonalCosineDifference, Matrix.diagonal_conjTranspose]
     congr 1
+    funext p
+    exact Complex.conj_ofReal _
   have hbase : 1 - (diagonalCosineDifference q h)ᴴ * diagonalCosineDifference q h =
       Matrix.diagonal (fun p ↦ (f p : ℂ)) := by
     rw [hE, diagonalCosineDifference, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one,

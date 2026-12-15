@@ -70,14 +70,7 @@ theorem regularIsometric_regionRangeProjector_lifts_commute
 theorem canonicalRegionParentInteraction_isStarProjection (A : Tensor Γ d) (R : Finset V) :
     IsStarProjection (canonicalRegionParentInteraction A R) := by
   classical
-  apply (isStarProjection_iff').mpr
-  constructor
-  · apply Matrix.toEuclideanLin.injective
-    rw [Matrix.toLpLin_mul 2 2 2]
-    simp only [canonicalRegionParentInteraction, LinearEquiv.apply_symm_apply]
-    exact (Submodule.isSymmetricProjection_starProjection
-      (regionGroundSpaceES A R)ᗮ).isIdempotentElem.eq
-  · exact (canonicalRegionParentInteraction_posSemidef A R).isHermitian
+  exact Submodule.isStarProjection_starProjectionMatrix (regionGroundSpaceES A R)ᗮ
 
 /-- The canonical parent interaction is the complement of the coordinate
 orthogonal projector onto the actual regional ground space. -/

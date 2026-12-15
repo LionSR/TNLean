@@ -464,11 +464,9 @@ private theorem mixedMapSpectralRadius_lt_one_of_blocksNotGaugePhaseEquiv_TP
         ¬ GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) Cz) Cy →
         Kraus.mixedMapSpectralRadius Cz Cy < 1 := by
       rintro Dz _ Cz Cy rfl hCz hCy hTPz hTPy hne
-      simpa only [Kraus.mixedTransferSpectralRadius, Kraus.mixedMapLM,
-        Kraus.mixedMapSpectralRadius] using
-        spectralRadius_mixedTransfer_lt_one_of_irreducible_TP Cz Cy
-          (isIrreducibleFamily_of_isNormal Cz hCz) (isIrreducibleFamily_of_isNormal Cy hCy)
-          hTPz hTPy (by simpa only [cast_eq] using hne)
+      exact spectralRadius_mixedTransfer_lt_one_of_irreducible_TP Cz Cy
+        (isIrreducibleFamily_of_isNormal Cz hCz) (isIrreducibleFamily_of_isNormal Cy hCy)
+        hTPz hTPy (by simpa only [cast_eq] using hne)
     exact haux (C z) (C y) hdim (hNorm z) (hNorm y) (hTP z) (hTP y) (hSep z y hyz.symm hdim)
   · exact Kraus.mixedMapSpectralRadius_lt_one_of_dim_ne_of_irreducible_TP (C z) (C y)
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _

@@ -111,7 +111,7 @@ lemma transferMap_twistedMixedCompanion_eq (A : MPSTensor d D)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     Kraus.transferMap (twistedMixedCompanion A u) X = Kraus.transferMap A X := by
   simpa only [Kraus.transferMap_apply] using
-    kraus_same_map_of_unitary_combination (twistedMixedCompanion A u) A uᴴ
+    kraus_same_map_of_isometry_combination (twistedMixedCompanion A u) A uᴴ
       (by simpa only [Matrix.conjTranspose_conjTranspose] using hu)
       (fun j => by
         simp only [twistedMixedCompanion, Matrix.conjTranspose_apply, starRingEnd_apply])
@@ -415,7 +415,7 @@ theorem condC2_iff_condC3 :
 /-- Unitary mixing of Kraus operators preserves the channel:
 if `u` is unitary then `∑_i (∑_j u_{ij} A_j) X (∑_j u_{ij} A_j)† = ∑_i A_i X A_i†`.
 
-This is a thin adapter over `kraus_same_map_of_unitary_combination` from
+This is a thin adapter over `kraus_same_map_of_isometry_combination` from
 `TNLean.Channel.KrausRepresentation` (Theorem 2.1(4) in Wolf's "Quantum
 Channels & Operations"). -/
 lemma unitary_kraus_mixing
@@ -426,7 +426,7 @@ lemma unitary_kraus_mixing
       (∑ j : Fin d, u i j • A j) * Y *
         (∑ j : Fin d, u i j • A j)ᴴ =
     ∑ i : Fin d, A i * Y * (A i)ᴴ :=
-  kraus_same_map_of_unitary_combination _ A u (mul_eq_one_comm.mp hu) (fun _ => rfl) Y
+  kraus_same_map_of_isometry_combination _ A u (mul_eq_one_comm.mp hu) (fun _ => rfl) Y
 
 /-- C1 → C2: The intertwining condition implies transfer-map
 covariance.

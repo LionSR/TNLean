@@ -142,6 +142,8 @@ lemma mpo_fibOne_isStarProjection : IsStarProjection (MPOTensor.mpo fibOne N) :=
     rcases fibAdmissibility_eq_zero_or_one x with h | h <;> simp [h]
   · rw [Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
+    funext x
+    simp
 
 /-- Project result: blueprint `lem:asymex_fib_vacuum`, equation
 `eq:asymex_fib_vacuum_range`. **The range of the vacuum operator** is the span of the admissible

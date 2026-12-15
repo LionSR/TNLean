@@ -62,7 +62,7 @@ theorem modulus_one_eigenvalue_implies_gauge
     (hA : Kraus.IsInjective A) (hB : Kraus.IsInjective B)
     (hA_norm : ∑ i : Fin d, (A i)ᴴ * A i = 1)
     (hB_norm : ∑ i : Fin d, (B i)ᴴ * B i = 1)
-    (hsr : Kraus.mixedTransferSpectralRadius A B ≥ 1) :
+    (hsr : Kraus.mixedMapSpectralRadius A B ≥ 1) :
     GaugePhaseEquiv A B :=
   modulus_one_eigenvalue_implies_gauge_of_irreducible_TP A B
     (irreducibleTensor_of_injective A hA)
@@ -75,7 +75,7 @@ theorem spectralRadius_mixedTransfer_lt_one
     (hA_norm : ∑ i : Fin d, (A i)ᴴ * A i = 1)
     (hB_norm : ∑ i : Fin d, (B i)ᴴ * B i = 1)
     (hAB : ¬ GaugePhaseEquiv A B) :
-    Kraus.mixedTransferSpectralRadius A B < 1 :=
+    Kraus.mixedMapSpectralRadius A B < 1 :=
   spectralRadius_mixedTransfer_lt_one_of_irreducible_TP A B
     (irreducibleTensor_of_injective A hA)
     (irreducibleTensor_of_injective B hB) hA_norm hB_norm hAB
@@ -114,7 +114,7 @@ theorem mixedTransferSpectralRadius₂_lt_one_of_dim_ne
     (hA_norm : ∑ i : Fin d, (A i)ᴴ * A i = 1)
     (hB_norm : ∑ i : Fin d, (B i)ᴴ * B i = 1)
     (hD : D₁ ≠ D₂) :
-    Kraus.mixedTransferSpectralRadius₂ A B < 1 :=
+    Kraus.mixedMapSpectralRadius A B < 1 :=
   mixedTransferSpectralRadius₂_lt_one_of_dim_ne_of_irreducible_TP A B
     (irreducibleTensor_of_injective A hA)
     (irreducibleTensor_of_injective B hB) hA_norm hB_norm hD

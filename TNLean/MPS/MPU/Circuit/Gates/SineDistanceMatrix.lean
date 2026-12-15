@@ -69,7 +69,7 @@ private theorem sineDistanceMatrix_row_difference {n : ℕ} (h : ℝ) (i j : Fin
       rw [abs_of_nonneg (by linarith)]
       linarith
   have hsub : ((i.val - 1 : ℕ) : ℝ) = (i.val : ℝ) - 1 := by
-    exact Nat.cast_sub hi
+    simpa using Nat.cast_sub (R := ℝ) hi
   have hzero : (i.val : ℝ) - j.val = 0 ↔ i = j := by
     constructor
     · intro heq
@@ -243,11 +243,13 @@ theorem operatorSchmidtRank_diagonal_cosineDifference (n : ℕ) {h : ℝ} (hs : 
   let B := C.submatrix e e
   have hdet : B.det = (Real.sin h : ℂ) ^ 2 := by
     rw [Matrix.det_fin_two]
-    change (↑(Real.cos (h * ((0 : ℝ) - 0))) : ℂ) * ↑(Real.cos (h * ((1 : ℝ) - 1))) -
-      (↑(Real.cos (h * ((0 : ℝ) - 1))) : ℂ) * ↑(Real.cos (h * ((1 : ℝ) - 0))) = _
-    simp only [sub_self, mul_zero, Real.cos_zero, Complex.ofReal_one, mul_one, zero_sub,
-      mul_neg, Real.cos_neg, sub_zero, ← pow_two]
-    exact_mod_cast (Real.sin_sq h).symm
+    simp only [B, C, e, Matrix.submatrix_apply, Matrix.of_apply, Fin.val_castLE, Fin.val_zero,
+      Fin.val_one, Nat.cast_zero, Nat.cast_one, sub_self, mul_zero, Real.cos_zero,
+      Complex.ofReal_one, mul_one, zero_sub, mul_neg, Real.cos_neg, sub_zero, ← pow_two]
+    have h1 : ((1 : ℂ) - (Real.cos h : ℂ) ^ 2) = ((1 - Real.cos h ^ 2 : ℝ) : ℂ) := by
+      push_cast; rfl
+    rw [one_pow, h1, ← Real.sin_sq h]
+    push_cast; rfl
   have hB : IsUnit B := (Matrix.isUnit_iff_isUnit_det B).mpr
     (isUnit_iff_ne_zero.mpr (hdet ▸ pow_ne_zero 2 (Complex.ofReal_ne_zero.mpr hs)))
   have hB_le := Matrix.rank_submatrix_le C e e
@@ -267,10 +269,14 @@ theorem fromBlocks_diagonal_cos_sin_mem_unitaryGroup {ι : Type*} [Fintype ι] [
     dsimp only [E]
     rw [Matrix.diagonal_conjTranspose]
     congr 1
+    funext i
+    exact Complex.conj_ofReal _
   have hF : Fᴴ = F := by
     dsimp only [F]
     rw [Matrix.diagonal_conjTranspose]
     congr 1
+    funext i
+    exact Complex.conj_ofReal _
   have hcomm : E * F = F * E := by
     simp only [E, F, Matrix.diagonal_mul_diagonal]
     congr 1

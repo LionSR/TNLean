@@ -50,7 +50,7 @@ theorem transferMap_rotatePhysical [DecidableEq α] (A : MPTensor α (Fin D)) (u
     Kraus.transferMap (rotatePhysical u A) = Kraus.transferMap A := by
   ext X : 1
   simp only [Kraus.transferMap_apply, rotatePhysical_apply]
-  exact kraus_same_map_of_unitary_combination _ A u (mul_eq_one_comm.mp hu) (fun _ => rfl) X
+  exact kraus_same_map_of_isometry_combination _ A u (mul_eq_one_comm.mp hu) (fun _ => rfl) X
 
 /-- A common unitary rotation of the physical index leaves the rectangular
 mixed transfer map unchanged. -/
@@ -97,7 +97,7 @@ theorem mixedMapLM_rotatePhysical [DecidableEq α] {D₁ D₂ : ℕ}
 /-! ### Left-canonical preservation under rotation -/
 
 /-- Left-canonical normalization is preserved by unitary rotation of the physical
-index. The proof mirrors `kraus_same_map_of_unitary_combination` for the adjoint
+index. The proof mirrors `kraus_same_map_of_isometry_combination` for the adjoint
 channel: expand, swap sums, apply orthogonality, collapse. -/
 theorem isLeftCanonical_rotatePhysical [DecidableEq α]
     (A : MPTensor α (Fin D)) (u : Matrix α α ℂ)

@@ -154,8 +154,8 @@ theorem transportedVerticalSector_composites_tracePreserving
       (g₁ := g₁) (g₂ := g₂) (d := d) (D := D)) :
     Matrix.IsTracePreservingDirectSumMap h.SbarTbar ∧
       Matrix.IsTracePreservingDirectSumMap h.TbarSbar ∧
-      Matrix.IsTracePreservingBetweenDirectSums h.Tbar ∧
-      Matrix.IsTracePreservingBetweenDirectSums h.Sbar := by
+      Matrix.IsTracePreservingDirectSumMap h.Tbar ∧
+      Matrix.IsTracePreservingDirectSumMap h.Sbar := by
   classical
   have hTbarpos (X : VerticalSectorAlgebra h.dim₁)
       (hX : IsVerticalSectorPosSemidef X) :
@@ -239,16 +239,12 @@ theorem transportedVerticalSector_composites_tracePreserving
   have hF₂trace :=
     hF₂pos.tracePreserving_of_traceNonincreasing_of_fixed_product_span
       hF₂TNI V₂ L₂ hL₂ hV₂fixed hOne₂
-  have hTbarTrace : Matrix.IsTracePreservingBetweenDirectSums h.Tbar :=
+  have hTbarTrace : Matrix.IsTracePreservingDirectSumMap h.Tbar :=
     Matrix.isTracePreservingBetweenDirectSums_of_comp_of_traceNonincreasing
-      hTbarpos hTbarTNI hSbarTNI
-        (Matrix.isTracePreservingBetweenDirectSums_iff_isTracePreservingDirectSumMap.mpr
-          hF₁trace)
-  have hSbarTrace : Matrix.IsTracePreservingBetweenDirectSums h.Sbar :=
+      hTbarpos hTbarTNI hSbarTNI hF₁trace
+  have hSbarTrace : Matrix.IsTracePreservingDirectSumMap h.Sbar :=
     Matrix.isTracePreservingBetweenDirectSums_of_comp_of_traceNonincreasing
-      hSbarpos hSbarTNI hTbarTNI
-        (Matrix.isTracePreservingBetweenDirectSums_iff_isTracePreservingDirectSumMap.mpr
-          hF₂trace)
+      hSbarpos hSbarTNI hTbarTNI hF₂trace
   exact ⟨hF₁trace, hF₂trace, hTbarTrace, hSbarTrace⟩
 
 end MPOTensor
@@ -347,17 +343,17 @@ theorem directSumMapExtension_transportedVerticalSectorT
       (Fin 2 → Fin d) ℂ)
     (T : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
-    Matrix.directSumMapExtension
+    Matrix.directSumExtension
         (transportedVerticalSectorT
           dim₁ mult₁ weight₁ dim₂ mult₂ U₁ U₂ T) =
-      (Matrix.directSumMapExtension
+      (Matrix.directSumExtension
         (verticalSectorPartialTrace dim₂ mult₂)).comp
         ((Matrix.equivReindexMap
           (verticalSectorFinEquiv dim₂ mult₂).symm).comp
           ((transportTToVerticalCoordinates U₁ U₂ T).comp
             ((Matrix.equivReindexMap
               (verticalSectorFinEquiv dim₁ mult₁)).comp
-              (Matrix.directSumMapExtension
+              (Matrix.directSumExtension
                 (normalizedVerticalSectorEmbedding
                   dim₁ mult₁ weight₁))))) := by
   apply LinearMap.ext
@@ -382,17 +378,17 @@ theorem directSumMapExtension_transportedVerticalSectorS
       (Fin 2 → Fin d) ℂ)
     (S : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ →ₗ[ℂ]
       Matrix (Fin d) (Fin d) ℂ) :
-    Matrix.directSumMapExtension
+    Matrix.directSumExtension
         (transportedVerticalSectorS
           dim₁ mult₁ dim₂ mult₂ weight₂ U₁ U₂ S) =
-      (Matrix.directSumMapExtension
+      (Matrix.directSumExtension
         (verticalSectorPartialTrace dim₁ mult₁)).comp
         ((Matrix.equivReindexMap
           (verticalSectorFinEquiv dim₁ mult₁).symm).comp
           ((transportSToVerticalCoordinates U₁ U₂ S).comp
             ((Matrix.equivReindexMap
               (verticalSectorFinEquiv dim₂ mult₂)).comp
-              (Matrix.directSumMapExtension
+              (Matrix.directSumExtension
                 (normalizedVerticalSectorEmbedding
                   dim₂ mult₂ weight₂))))) := by
   apply LinearMap.ext

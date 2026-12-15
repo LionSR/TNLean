@@ -311,8 +311,7 @@ private theorem mpvOverlap_tendsto_zero_of_not_gaugePhase_unital {d D₁ D₂ : 
     (hne : ∀ h : D₁ = D₂, ¬ GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) A) B) :
     Tendsto (fun N ↦ ⟪mpvState A N, mpvState B N⟫_ℂ) atTop (𝓝 0) := by
   have hRad := mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital hNA hUA hNB hUB hne
-  have hOv := mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one B A
-    (by simpa only [Kraus.mixedTransferSpectralRadius, Kraus.mixedMapSpectralRadius] using hRad)
+  have hOv := mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one B A hRad
   refine hOv.congr fun N ↦ ?_
   simp only [mpvOverlap, PiLp.inner_apply, mpvState_apply, RCLike.inner_apply]
   exact Finset.sum_congr rfl fun σ _ ↦ by rw [Complex.star_def, mul_comm]

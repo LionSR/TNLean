@@ -74,23 +74,6 @@ statement, so it needs no separate expansion.
 \section{Auxiliary trace positivity}
 
 
-\section{Rectangular spectral-radius formulation}
-
-\begin{lemma}[Rectangular spectral radius bound]\label{thm:spectral_radius_le_one_rect}
-    \lean{Kraus.spectralRadius_mixedTransfer₂_le_one}
-    \leanok
-    \uses{def:mixed_transfer_rect}
-    For normalized tensors of bond dimensions $D_1$ and $D_2$,
-    $\rho_{\spec}(F_{AB}^{\mathrm{rect}})\leq1$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Since the rectangular mixed transfer is the mixed Kraus map and the two
-    tensor normalization identities are its trace-preserving hypotheses, the
-    bound follows from the companion quantum-channel
-    result~\cite[``Spectral-radius bound for a trace-preserving mixed Kraus map'']{QICLean2026Blueprint}.
-\end{proof}
-
 \section{Peripheral intertwiners and gauge rigidity}
 \label{sec:app_spectral_rigidity}
 

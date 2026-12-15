@@ -77,7 +77,7 @@ end
 
 section
 
-open scoped Matrix BigOperators ENNReal Kraus
+open scoped Matrix BigOperators ENNReal Kraus TNOperatorSpace
 
 namespace MPSTensor
 

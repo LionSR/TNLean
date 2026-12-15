@@ -674,22 +674,14 @@ boundary ports, independently of local ancilla dimensions.
     $\|\eta_0\|_2^2=0$, contradicting $\|\eta_0\|_2^2=\|\psi_1\|_2^2=1$.
 \end{proof}
 
-\begin{definition}[Cut Schmidt rank]
-    \label{def:qc_cut_schmidt_rank}
-    \uses{def:qc_local_circuit}
-    \lean{QuantumCircuit.cutSchmidtRank}
-    \leanok
-    For a finite site set $S$ with local bases $X_s$, a region $A\subseteq S$,
-    and a vector $\psi\in\mathcal H_X$, the \emph{cut Schmidt rank}
-    $\mathrm{SR}_A(\psi)$ is the matrix rank of the bipartition matrix
-    $M_A(\psi)$ whose rows are indexed by configurations on $A$, whose columns
-    are indexed by configurations on $S\setminus A$, and whose entry at
-    $(x_A,x_{A^c})$ is $\psi(x_A\sqcup x_{A^c})$.
-\end{definition}
+For a finite site set $S$ with local bases $X_s$, a region $A\subseteq S$, and
+a vector $\psi\in\mathcal H_X$, we write $\mathrm{SR}_A(\psi)$ for its
+bipartition cut rank (Definition~\ref{def:seqanc_cut_matrix}), i.e.\ the matrix
+rank of the bipartition matrix $M_A(\psi)$.
 
 \begin{lemma}[Basic properties of cut Schmidt rank]
     \label{lem:qc_cut_schmidt_rank_basic}
-    \uses{def:qc_cut_schmidt_rank,lem:qc_register_code_completion}
+    \uses{def:seqanc_cut_matrix,lem:qc_register_code_completion}
     \lean{QuantumCircuit.cutSchmidtRank_factor_le_one,
         QuantumCircuit.cutSchmidtRank_piProduct_le_one,
         QuantumCircuit.cutSchmidtRank_le_tensor,
@@ -710,7 +702,7 @@ boundary ports, independently of local ancilla dimensions.
     \end{enumerate}
 \end{lemma}
 \begin{proof}
-    \uses{def:qc_cut_schmidt_rank,lem:qc_register_code_completion}
+    \uses{def:seqanc_cut_matrix,lem:qc_register_code_completion}
     \leanok
     A factorized vector yields a rank-one outer product across $(A,S\setminus A)$.
     For $\psi\otimes\eta$, the bipartition matrix is $M_A(\psi)\otimes M_A(\eta)$:
@@ -723,7 +715,7 @@ boundary ports, independently of local ancilla dimensions.
 
 \begin{lemma}[Layer crossing cells and Schmidt-rank growth]
     \label{lem:qc_layer_schmidt_rank}
-    \uses{def:qc_cut_schmidt_rank,def:qc_local_channel_circuit}
+    \uses{def:seqanc_cut_matrix,def:qc_local_channel_circuit}
     \lean{QuantumCircuit.layerCrossingCells,
         QuantumCircuit.layerCrossingLeft,
         QuantumCircuit.Layer.cutSchmidtRank_mulVec_le,
@@ -746,7 +738,7 @@ boundary ports, independently of local ancilla dimensions.
     \end{align}
 \end{lemma}
 \begin{proof}
-    \uses{def:qc_cut_schmidt_rank,def:qc_local_channel_circuit}
+    \uses{def:seqanc_cut_matrix,def:qc_local_channel_circuit}
     \leanok
     Partition the cells and free sites of $L$ into those contained in $A$,
     those contained in $S\setminus A$, and $\mathcal C_{\mathrm{cross}}(L,A)$.

@@ -376,7 +376,7 @@ theorem exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
           (Kraus.transferMap (ι := α) (n := Fin D) B))).toReal = r :=
     spectralRadius_toReal_eq_of_posDef_eigenvector_of_irreducible_cp
-      (Kraus.transferMap (ι := α) (n := Fin D) B) (Kraus.transferMap_isCPMap B) hIrrMapB
+      (Kraus.transferMap (ι := α) (n := Fin D) B) (Kraus.isCPMap_mapLM B) hIrrMapB
       ρ r hρ hr hρeig
   have hr_one : r = 1 := by
     rw [hRadB, ENNReal.toReal_one] at hrRad
@@ -552,7 +552,7 @@ theorem exists_leftCanonical_periodic_scale_of_irreducible
             (Kraus.transferMap (ι := α) (n := Fin D) A)) =
         ENNReal.ofReal r :=
     spectralRadius_eq_of_posDef_eigenvector_of_irreducible_cp
-      (Kraus.transferMap A) (Kraus.transferMap_isCPMap A) hIrrMap ρ r hρ hr hEig
+      (Kraus.transferMap A) (Kraus.isCPMap_mapLM A) hIrrMap ρ r hρ hr hEig
   set ζ : ℂ := (↑((Real.sqrt r)⁻¹) : ℂ) with hζ_def
   have hsqrt_pos : 0 < Real.sqrt r := Real.sqrt_pos.2 hr
   have hζ : ζ ≠ 0 := by

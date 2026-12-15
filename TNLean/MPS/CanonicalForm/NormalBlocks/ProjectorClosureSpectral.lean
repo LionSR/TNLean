@@ -301,7 +301,7 @@ theorem exists_posDef_transferMap_eigenvector_of_irreducible {n : ℕ}
       Kraus.mapLM_ne_zero_of_exists_ne_zero B hB
   obtain ⟨ρ, r, hρ, hr, hEig⟩ :=
     exists_posDef_eigenvector_of_irreducible_cp (Kraus.transferMap (ι := α) (n := Fin n) B)
-      (Kraus.transferMap_isCPMap B)
+      (Kraus.isCPMap_mapLM B)
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hIrr) hne
   exact ⟨ρ, r, hρ, hr, hEig⟩
 
@@ -351,7 +351,7 @@ theorem isNormalTensor_invSqrt_smul_of_unique_peripheral {n : ℕ} [NeZero n]
       (spectralRadius_eq_of_posDef_eigenvector_of_irreducible_cp
         (Kraus.transferMap (ι := α) (n := Fin n)
           (fun i => (((Real.sqrt r : ℝ) : ℂ))⁻¹ • B i))
-        (Kraus.transferMap_isCPMap _)
+        (Kraus.isCPMap_mapLM _)
         (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _ hIrrScaled)
         ρ 1 hρ (by norm_num) (by simpa using hfix))
   · refine isPrimitive_of_unique_norm_one _ ρ hfix hρ_ne ?_

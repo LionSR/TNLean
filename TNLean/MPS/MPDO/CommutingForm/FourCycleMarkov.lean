@@ -706,7 +706,7 @@ structure theorem. CPSV16 does not state this four-cycle consequence as a
 separate lemma. -/
 theorem nonempty_quantumMarkovDecomposition_fourCycle_of_isGSNNCHAt
     {rho : ChainOperator d 4} (hrho : IsGSNNCHAt rho) :
-    Nonempty (Entropy.QuantumMarkovDecomposition
+    Nonempty (HayashiMarkovDecomposition
       (fourCycleTripartiteState rho)) := by
   rcases hrho with ⟨hrhoPos, hrhoTrace, data, c, hc, hreal⟩
   have hLpos := data.globalABOperator_posSemidef hc.le

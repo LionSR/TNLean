@@ -87,30 +87,12 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 (or irreducible trace-preserving) tensors.
 
 \begin{lemma}[Eigenvalue bound]\label{thm:eigenvalue_bound}
-    \lean{Kraus.eigenvalue_norm_le_one}
-    \leanok
-    \uses{def:mixed_transfer_rect}
-    Let $A$ and $B$ be normalized MPS tensors. Every eigenvalue $\mu$ of
-    $F_{AB}$ satisfies $|\mu|\leq1$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:eigenvalue_bound_rect}
-    The equal-bond-dimension case $D_1=D_2=D$ of
-    Lemma~\ref{thm:eigenvalue_bound_rect} yields $|\mu|\leq1$ using only the
-    trace-preserving normalization (\ref{eq:spec_tp_normalization}) and the
-    general eigenvalue bound for trace-preserving Kraus maps, without appealing
-    to Perron--Frobenius theory.
-\end{proof}
-
-\begin{lemma}[Rectangular eigenvalue bound]\label{thm:eigenvalue_bound_rect}
-    \lean{Kraus.eigenvalue_norm_le_one₂}
+    \lean{Kraus.eigenvalue_norm_le_one_mixedMapLM_of_isTP}
     \leanok
     \uses{def:mixed_transfer_rect}
     Let $A$ and $B$ be normalized MPS tensors of bond dimensions
-    $D_1\geq1$ and $D_2\geq1$. Every eigenvalue $\mu$ of
-    $F_{AB}^{\mathrm{rect}}$ satisfies $|\mu|\leq1$.
+    $D_1\geq1$ and $D_2\geq1$ (in particular $D_1=D_2=D$). Every eigenvalue
+    $\mu$ of $F_{AB}^{\mathrm{rect}}$ satisfies $|\mu|\leq1$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -121,10 +103,11 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 \end{proof}
 
 \begin{lemma}[Spectral radius bound]\label{thm:spectral_radius_le_one}
-    \lean{Kraus.spectralRadius_mixedTransfer_le_one}
+    \lean{Kraus.mixedMapSpectralRadius_le_one_of_isTP}
     \leanok
     \uses{def:mixed_transfer_rect}
-    For normalized tensors, $\rho_{\spec}(F_{AB})\leq1$.
+    For normalized tensors of bond dimensions $D_1$ and $D_2$ (in particular
+    $D_1=D_2=D$), $\rho_{\spec}(F_{AB}^{\mathrm{rect}})\leq1$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -294,8 +277,8 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 
 \begin{proof}
     \leanok
-    \uses{thm:eigenvalue_bound_rect,thm:gauged_intertwining_core,thm:rectangular_intertwining_dim_eq}
-    Lemma~\ref{thm:eigenvalue_bound_rect} gives $|\mu|\leq1$ for every
+    \uses{thm:eigenvalue_bound,thm:gauged_intertwining_core,thm:rectangular_intertwining_dim_eq}
+    Lemma~\ref{thm:eigenvalue_bound} gives $|\mu|\leq1$ for every
     eigenvalue of $F_{AB}^{\mathrm{rect}}$. If its spectral radius were
     $1$, there would be a modulus-one eigenvector
     $X\in M_{D_1\times D_2}(\C)\setminus\{0\}$.

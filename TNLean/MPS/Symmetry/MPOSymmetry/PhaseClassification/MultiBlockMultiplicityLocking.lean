@@ -445,8 +445,7 @@ theorem multiplicity_eq_and_phase_locked_of_groundSpace_limit {d r s : ℕ} {χ 
       Tendsto (fun N ↦ ⟪mpvState (A₀ y) N, mpvState (A₀ z) N⟫_ℂ) atTop (𝓝 0) := fun y z hyz ↦ by
     have hRad := mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital (hA₀Norm y) (hA₀U y)
       (hA₀Norm z) (hA₀U z) fun hd ↦ hA₀Sep y z hyz hd
-    have hOv := mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one (A₀ z) (A₀ y)
-      (by simpa only [Kraus.mixedTransferSpectralRadius, Kraus.mixedMapSpectralRadius] using hRad)
+    have hOv := mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one (A₀ z) (A₀ y) hRad
     exact hOv.congr fun N ↦ by
       simp only [mpvOverlap, PiLp.inner_apply, mpvState_apply, RCLike.inner_apply]
       exact Finset.sum_congr rfl fun _ _ ↦ by rw [Complex.star_def, mul_comm]

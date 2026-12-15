@@ -15,7 +15,7 @@ tripartite split of a configuration on `a + b + c` contiguous spins, as the core
 analytic step toward the mutual-information monotonicity of arXiv:1606.00608,
 Proposition (`PropILILp1`, line 801).
 
-The proved SSA theorem (`Entropy.strongSubadditivity`) is stated on a flat product
+The proved SSA theorem (`strong_subadditivity_general`) is stated on a flat product
 index `Fin dA × Fin dB × Fin dC`. The `tripartiteSplitEquiv` cast carries a
 configuration `Fin (a + b + c) → Fin d` onto `Fin (d^a) × Fin (d^b) × Fin (d^c)`,
 and `ssa_cast_ineq` transports SSA through that cast (the entropy of the cast
@@ -72,8 +72,7 @@ theorem ssa_cast_ineq {d a b c : ℕ}
   set E := tripartiteSplitEquiv d a b c with hE
   have hcast : (σ.submatrix E.symm E.symm).PosSemidef ∧ (σ.submatrix E.symm E.symm).trace = 1 :=
     ⟨hσ.submatrix E.symm, by rw [Matrix.trace_submatrix_equiv]; exact htr⟩
-  have ssa := Entropy.strongSubadditivity (σ.submatrix E.symm E.symm) hcast
-  simp only [Entropy.vonNeumannEntropy] at ssa
+  have ssa := strong_subadditivity_general (σ.submatrix E.symm E.symm) hcast
   rwa [vonNeumannEntropy_submatrix_equiv E.symm σ hσ.1] at ssa
 
 /-- The tripartite trace over the last factor of the cast state is the

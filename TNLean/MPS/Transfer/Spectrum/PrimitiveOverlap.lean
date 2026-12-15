@@ -63,7 +63,7 @@ open MPTensor
 
 section
 
-open scoped Matrix ComplexOrder BigOperators NNReal ENNReal Kraus
+open scoped Matrix ComplexOrder BigOperators NNReal ENNReal Kraus TNOperatorSpace
 open Matrix Filter
 
 namespace MPSTensor

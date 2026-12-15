@@ -387,7 +387,7 @@ private theorem nonempty_markovDecomposition_tripartite
       (tensor.reducedBlockState N ((m - 1) + 1 + (N - m - 1)) h3).submatrix
         (tripartiteSplitEquiv 4 (m - 1) 1 (N - m - 1)).symm
         (tripartiteSplitEquiv 4 (m - 1) 1 (N - m - 1)).symm
-    Nonempty (Entropy.QuantumMarkovDecomposition rho) := by
+    Nonempty (HayashiMarkovDecomposition rho) := by
   dsimp only
   have hN : 2 ≤ N := by omega
   refine ⟨{

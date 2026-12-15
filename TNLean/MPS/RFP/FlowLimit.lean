@@ -76,7 +76,7 @@ canonical forms is separate and is not claimed here.
 
 section
 
-open scoped Matrix ComplexOrder Kraus
+open scoped Matrix ComplexOrder Kraus TNOperatorSpace
 
 namespace MPSTensor
 

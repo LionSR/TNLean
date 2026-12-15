@@ -63,11 +63,11 @@ theorem IsRegionParentInteraction.exists_pos_comparison
   refine ⟨κ, C, hκ, hC, ?_, ?_⟩
   · rw [Matrix.le_iff, ← Matrix.isPositive_toEuclideanLin_iff]
     simpa only [map_sub, map_smul, canonicalRegionParentInteraction,
-      LinearEquiv.apply_symm_apply, hh.ker_toEuclideanLin] using
+      Submodule.toEuclideanLin_starProjectionMatrix, hh.ker_toEuclideanLin] using
       LinearMap.le_def.mp hLower
   · rw [Matrix.le_iff, ← Matrix.isPositive_toEuclideanLin_iff]
     simpa only [map_sub, map_smul, canonicalRegionParentInteraction,
-      LinearEquiv.apply_symm_apply, hh.ker_toEuclideanLin] using
+      Submodule.toEuclideanLin_starProjectionMatrix, hh.ker_toEuclideanLin] using
       LinearMap.le_def.mp hUpper
 
 variable {ι : Type*} [Fintype ι]

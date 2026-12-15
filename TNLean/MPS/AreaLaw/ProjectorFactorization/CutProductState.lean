@@ -108,7 +108,7 @@ theorem exists_cutProductState_decomposition (c : ℕ) {Ω : EuclideanSpace ℂ 
     intro A
     rw [hρ, Matrix.sum_mul, trace_sum, ← Equiv.sum_comp f.symm]
     refine Finset.sum_congr rfl fun ab _ ↦ ?_
-    rw [Complex.ofReal_one, one_mul, Entropy.inner_toEuclideanLin_eq_trace]
+    rw [Complex.ofReal_one, one_mul, Matrix.inner_toEuclideanLin_eq_trace]
   refine ⟨m * m', fun _ ↦ 1, fun i ↦ φ (f.symm i), fun _ ↦ zero_le_one, fun i ↦ ?_, ?_, htr⟩
   · have hcut : cutMatrix (interval L 0 c) (φ (f.symm i)) =
         vecMulVec (u (f.symm i).1) (v (f.symm i).2) := by
@@ -122,7 +122,7 @@ theorem exists_cutProductState_decomposition (c : ℕ) {Ω : EuclideanSpace ℂ 
       rw [h1]
       push_cast
       refine Finset.sum_congr rfl fun i _ ↦ ?_
-      rw [← trace_vecMulVec_self_star, Entropy.inner_toEuclideanLin_eq_trace, Matrix.mul_one]
+      rw [← trace_vecMulVec_self_star, Matrix.inner_toEuclideanLin_eq_trace, Matrix.mul_one]
     exact_mod_cast h2
 
 /-- **Expectation in the decomposition.** If the product of the two marginals is

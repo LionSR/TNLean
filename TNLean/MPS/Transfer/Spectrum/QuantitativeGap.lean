@@ -23,7 +23,8 @@ a lower bound on `1 - ρ`).
   bound when spectral radius < 1
 * `compl_eigenvalue_norm_lt_one_of_primitive` in `Peripheral/Spectrum.lean` —
   primitive channels have a complementary transfer-map gap
-* `Kraus.cumulativeSpan_eq_top` in `Wielandt/SpanGrowth/NonzeroTraceProduct.lean` —
+* `Kraus.cumulativeSpan_eq_top_of_wordSpan_eq_top_bound` in
+  `Wielandt/SpanGrowth/NonzeroTraceProduct.lean` —
   the D² Wielandt bound
 
 ## Main results
@@ -44,7 +45,7 @@ but gives no explicit bound. This file provides constructive bounds.
 * [M. Wolf, *Quantum Channels & Operations*, Section 6.3]
 -/
 
-open scoped Matrix ComplexOrder MatrixOrder BigOperators NNReal ENNReal Kraus
+open scoped Matrix ComplexOrder MatrixOrder BigOperators NNReal ENNReal Kraus TNOperatorSpace
 open Matrix Finset
 
 attribute [local instance 1001]
@@ -276,7 +277,7 @@ theorem transfer_map_gap_of_injective [NeZero D]
   have hE_eq : E = Kraus.mixedMapLM A A := (Kraus.mixedMapLM_self A).symm
   have hbound : ∀ μ : ℂ, Module.End.HasEigenvalue E μ → ‖μ‖ ≤ 1 := by
     intro μ hμ
-    exact Kraus.eigenvalue_norm_le_one A A hNorm hNorm μ (hE_eq ▸ hμ)
+    exact Kraus.eigenvalue_norm_le_one_mixedMapLM_of_isTP A A hNorm hNorm μ (hE_eq ▸ hμ)
   -- Step 3: non-1 eigenvalues have ‖μ‖ < 1, then extract uniform gap
   exact uniform_eigenvalue_gap_of_finite_lt_one (Module.End.finite_hasEigenvalue E)
     fun μ hμ hne => lt_of_le_of_ne (hbound μ hμ)

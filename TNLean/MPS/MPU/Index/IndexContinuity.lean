@@ -76,7 +76,7 @@ theorem sourceRanks_const_of_fixed_product
     (c : ℕ) (hc : 0 < c) (hprod : ∀ x, r[V x] * ℓ[V x] = c)
     (x y : unitInterval) :
     r[V x] = r[V y] ∧ ℓ[V x] = ℓ[V y] :=
-  unitInterval_eq_of_lowerSemicontinuous_nat_mul_eq
+  eq_of_lowerSemicontinuous_nat_mul_eq
     (lowerSemicontinuous_rightRank hV) (lowerSemicontinuous_leftRank hV) hc hprod x y
 
 /-- A continuous path of blocked tensors has constant source ranks when their

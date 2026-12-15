@@ -215,7 +215,7 @@ matrix summands.
 Source: arXiv:1606.00608, Appendix C.4, line 2069. -/
 theorem UnitarySectorConjugacy.directSumUnitaryT_isTracePreservingBetweenDirectSums
     {S : TwoSiteExactSectorGauge H} (C : UnitarySectorConjugacy S) :
-    Matrix.IsTracePreservingBetweenDirectSums C.directSumUnitaryT := by
+    Matrix.IsTracePreservingDirectSumMap C.directSumUnitaryT := by
   intro X
   apply Finset.sum_congr rfl
   intro γ _
@@ -228,7 +228,7 @@ matrix summands.
 Source: arXiv:1606.00608, Appendix C.4, line 2080. -/
 theorem UnitarySectorConjugacy.directSumUnitaryS_isTracePreservingBetweenDirectSums
     {S : TwoSiteExactSectorGauge H} (C : UnitarySectorConjugacy S) :
-    Matrix.IsTracePreservingBetweenDirectSums C.directSumUnitaryS := by
+    Matrix.IsTracePreservingDirectSumMap C.directSumUnitaryS := by
   intro Y
   apply Finset.sum_congr rfl
   intro γ _
