@@ -22,17 +22,22 @@ space is the whole space and is its own exact reference.
 This is an auxiliary to ALVV, arXiv:1602.08828v2, proof of `t:alg1`, lines 1801–1805.
 No reference is taken from a sampled tree or its output.
 
-**Scope restriction (gap dependence):** The quantitative physical reference
-bounds use the clipped gap `min gamma 1`; comparison with the printed
-inverse-gap rate is established for `0 < gamma ≤ 1`. No physical cutoff
-calibration or adaptive probability is asserted here. See
+**Scope restriction (gap dependence and interval rank):** The quantitative
+physical reference bounds use the clipped gap `min gamma 1`; comparison with the
+printed inverse-gap rate is established for `0 < gamma ≤ 1`. No physical cutoff
+calibration or adaptive probability is asserted here. For
+`exists_physical_dg_interval_collective_trimming_bound`, the squared interval
+reference rank `(rG ^ 2 * B) ^ 2` and its larger trimming cost are also retained
+explicitly rather than establishing the printed tree parameters or a recursively
+selected viable family. See
 `docs/paper-gaps/alvv16_approximation_parameters.tex`. Applies to
 `exists_physical_dg_isOpenMPS_reference_subspace`,
 `exists_physical_ground_isOpenMPS_reference_subspace`,
 `exists_physical_dg_common_reference_for_clipped_targets`,
 `exists_physical_dg_collective_trimming_bound`,
 `exists_physical_ground_reference_polynomial`,
-`exists_physical_ground_reference_trimming_profile`.
+`exists_physical_ground_reference_trimming_profile`,
+`exists_physical_dg_interval_collective_trimming_bound`.
 
 **Local fix (trimming constant):** The collective trimming estimates use the
 proved trimming loss `2 * xi * sqrt (m * b)` (and the corrected weighted
@@ -40,7 +45,8 @@ reference loss) rather than the printed constant in Lemma `lem:trimming`. See
 <https://sirui-lu.com/QICLean/paper-gaps/alvv16_trimming_constant.pdf>.
 Applies to `isCloseTo_leftSupportSubmodule_chainTrimSubspace_of_reference`,
 `exists_physical_dg_collective_trimming_bound`,
-`exists_physical_ground_reference_trimming_profile`.
+`exists_physical_ground_reference_trimming_profile`,
+`exists_physical_dg_interval_collective_trimming_bound`.
 
 It also contains the following results.
 
@@ -55,6 +61,8 @@ It also contains the following results.
   for the original ground space.
 * `TNLean.MPS.AreaLaw.exists_physical_ground_reference_trimming_profile`: a common original-ground
   reference and trimming radius.
+* `TNLean.MPS.AreaLaw.exists_physical_dg_interval_collective_trimming_bound`: collective trimming
+  on any prescribed interval using the original full degenerate ground-space reference.
 -/
 
 open ManyBody (interval)
