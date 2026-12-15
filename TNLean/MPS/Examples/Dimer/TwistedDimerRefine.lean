@@ -212,7 +212,7 @@ def refineKraus (f₁ f₂ ε : Fin 2) : Matrix (Fin 8 × Fin 8) (Fin 8) ℂ :=
 /-- The refinement map, from one-site to two-site physical operators. -/
 def refineMap :
     Matrix (Fin 8) (Fin 8) ℂ →ₗ[ℂ] Matrix (Fin 8 × Fin 8) (Fin 8 × Fin 8) ℂ :=
-  Matrix.rectangularKrausMap fun t : Fin 2 × Fin 2 × Fin 2 => refineKraus t.1 t.2.1 t.2.2
+  Kraus.mapLM fun t : Fin 2 × Fin 2 × Fin 2 => refineKraus t.1 t.2.1 t.2.2
 
 /-- The refinement Kraus entries are real. -/
 lemma refineKraus_star (f₁ f₂ ε : Fin 2) (i : Fin 8 × Fin 8) (j : Fin 8) :
@@ -331,7 +331,7 @@ theorem refineKraus_resolution :
 
 /-- **The refinement map is trace-preserving completely positive.** -/
 theorem refineMap_isChannel : IsChannel refineMap :=
-  Matrix.rectangularKrausMap_isChannel _ refineKraus_resolution
+  Kraus.isChannel_mapLM _ refineKraus_resolution
 
 /-! ### The refinement map on the physical closures -/
 

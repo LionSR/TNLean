@@ -183,7 +183,7 @@ Source: CPSV16, arXiv:1606.00608, Definition 4.1, equations `eq:Smap` and
 def coarseMap :
     Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ →ₗ[ℂ]
       Matrix (Fin 2) (Fin 2) ℂ :=
-  Matrix.rectangularKrausMap coarseKraus
+  Kraus.mapLM coarseKraus
 
 /-- The trace-preserving parity refinement channel from one site to two.
 
@@ -192,19 +192,19 @@ Source: CPSV16, arXiv:1606.00608, Definition 4.1, equations `eq:Tmap` and
 def refineMap :
     Matrix (Fin 2) (Fin 2) ℂ →ₗ[ℂ]
       Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
-  Matrix.rectangularKrausMap refineKraus
+  Kraus.mapLM refineKraus
 
 /-- The parity coarse-graining map is trace-preserving and completely positive.
 
 Source: CPSV16, arXiv:1606.00608, Definition 4.1, lines 638--660. -/
 theorem coarseMap_isChannel : IsChannel coarseMap := by
-  exact Matrix.rectangularKrausMap_isChannel coarseKraus coarseKraus_resolution
+  exact Kraus.isChannel_mapLM coarseKraus coarseKraus_resolution
 
 /-- The parity refinement map is trace-preserving and completely positive.
 
 Source: CPSV16, arXiv:1606.00608, Definition 4.1, lines 638--660. -/
 theorem refineMap_isChannel : IsChannel refineMap := by
-  exact Matrix.rectangularKrausMap_isChannel refineKraus refineKraus_resolution
+  exact Kraus.isChannel_mapLM refineKraus refineKraus_resolution
 
 private lemma Mhat_diagonal_mul (p : Fin 2 × Fin 2) :
     Mhat (p.1, p.1) * Mhat (p.2, p.2) =
@@ -249,8 +249,8 @@ Source comparison: CPSV16, arXiv:1606.00608, equations `eq:Smap` and
 theorem coarseMap_physClose2 (X : Matrix (Fin 2) (Fin 2) ℂ) :
     coarseMap (physClose2 Mhat X) = physClose1 Mhat X := by
   ext k l
-  simp only [coarseMap, Matrix.rectangularKrausMap, LinearMap.coe_mk,
-    AddHom.coe_mk, coarseKraus, Matrix.conjTranspose_single,
+  simp only [coarseMap, Kraus.mapLM_apply, Kraus.map_apply,
+    coarseKraus, Matrix.conjTranspose_single,
     Matrix.single_mul_mul_single, star_one, one_mul, mul_one, Matrix.sum_apply]
   by_cases hkl : k = l
   · subst l
@@ -285,8 +285,8 @@ Source comparison: CPSV16, arXiv:1606.00608, equations `eq:Tmap` and
 theorem refineMap_physClose1 (X : Matrix (Fin 2) (Fin 2) ℂ) :
     refineMap (physClose1 Mhat X) = physClose2 Mhat X := by
   ext p q
-  simp only [refineMap, Matrix.rectangularKrausMap, LinearMap.coe_mk,
-    AddHom.coe_mk, refineKraus, Matrix.conjTranspose_single,
+  simp only [refineMap, Kraus.mapLM_apply, Kraus.map_apply,
+    refineKraus, Matrix.conjTranspose_single,
     Matrix.single_mul_mul_single, Matrix.sum_apply]
   by_cases hpq : p = q
   · subst q

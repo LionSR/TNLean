@@ -163,18 +163,18 @@ private lemma refinementKraus_resolution :
 /-- The two-to-one classical coarse-graining channel. -/
 private noncomputable def coarseningMap :
     Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ :=
-  Matrix.rectangularKrausMap coarseningKraus
+  Kraus.mapLM coarseningKraus
 
 /-- The one-to-two classical refinement channel. -/
 private noncomputable def refinementMap :
     Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ :=
-  Matrix.rectangularKrausMap refinementKraus
+  Kraus.mapLM refinementKraus
 
 private lemma coarseningMap_isChannel : IsChannel coarseningMap :=
-  Matrix.rectangularKrausMap_isChannel coarseningKraus coarseningKraus_resolution
+  Kraus.isChannel_mapLM coarseningKraus coarseningKraus_resolution
 
 private lemma refinementMap_isChannel : IsChannel refinementMap :=
-  Matrix.rectangularKrausMap_isChannel refinementKraus refinementKraus_resolution
+  Kraus.isChannel_mapLM refinementKraus refinementKraus_resolution
 
 private lemma physClose2_tensor_diagonal (X : Matrix (Fin 2) (Fin 2) ℂ)
     (p : Fin 4 × Fin 4) :
@@ -190,8 +190,8 @@ private lemma physClose2_tensor_diagonal (X : Matrix (Fin 2) (Fin 2) ℂ)
 private lemma coarseningMap_physClose2 (X : Matrix (Fin 2) (Fin 2) ℂ) :
     coarseningMap (physClose2 tensor X) = physClose1 tensor X := by
   ext k l
-  simp only [coarseningMap, Matrix.rectangularKrausMap, LinearMap.coe_mk,
-    AddHom.coe_mk, coarseningKraus, Matrix.conjTranspose_single,
+  simp only [coarseningMap, Kraus.mapLM_apply, Kraus.map_apply,
+    coarseningKraus, Matrix.conjTranspose_single,
     Matrix.single_mul_mul_single, star_one, one_mul, mul_one, Matrix.sum_apply]
   by_cases hkl : k = l
   · subst l
@@ -237,8 +237,8 @@ private lemma physClose2_tensor_of_ne (X : Matrix (Fin 2) (Fin 2) ℂ)
 private lemma refinementMap_physClose1 (X : Matrix (Fin 2) (Fin 2) ℂ) :
     refinementMap (physClose1 tensor X) = physClose2 tensor X := by
   ext p q
-  simp only [refinementMap, Matrix.rectangularKrausMap, LinearMap.coe_mk,
-    AddHom.coe_mk, refinementKraus, Matrix.conjTranspose_single,
+  simp only [refinementMap, Kraus.mapLM_apply, Kraus.map_apply,
+    refinementKraus, Matrix.conjTranspose_single,
     Matrix.single_mul_mul_single, Matrix.sum_apply]
   by_cases hpq : p = q
   · subst q

@@ -206,7 +206,7 @@ def faithfulFixedPointSupportAlgebra
     (M : MPOTensor d D) (h_tp : Kraus.IsTP M)
     {ρ : Mat} (hρ : ρ.PosDef) (hρ_fix : Kraus.mapLM M ρ = ρ) :
     StarSubalgebra ℂ Mat :=
-  Kraus.fixedPoints_starSubalgebra (K := M) h_tp hρ (show Kraus.map M ρ = ρ from hρ_fix)
+  Kraus.adjointFixedPointsStarSubalgebra (K := M) h_tp hρ (show Kraus.map M ρ = ρ from hρ_fix)
 
 /-- Membership in `faithfulFixedPointSupportAlgebra` is fixed-point membership
 for the adjoint MPO transfer map. -/
@@ -217,7 +217,7 @@ theorem mem_faithfulFixedPointSupportAlgebra_iff
     X ∈ faithfulFixedPointSupportAlgebra M h_tp hρ hρ_fix ↔
       (Kraus.mapLM M).adjoint X = X := by
   unfold faithfulFixedPointSupportAlgebra
-  rw [Kraus.mem_fixedPoints_starSubalgebra, Kraus.mem_adjointFixedPoints]
+  rw [Kraus.mem_adjointFixedPointsStarSubalgebra, Kraus.mem_adjointFixedPoints]
   have hAdj : Kraus.adjointMap M X = (Kraus.mapLM M).adjoint X := by
     rw [← Kraus.mapLM_conjTranspose_eq_adjoint]
     simp [Kraus.mapLM_apply, Kraus.adjointMap]

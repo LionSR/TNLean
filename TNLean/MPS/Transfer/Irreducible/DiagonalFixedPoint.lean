@@ -321,7 +321,7 @@ theorem conjTranspose_kraus_setup
     Kraus.isIrreducibleMap_mapLM_conjTranspose A
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
   have hCh : IsChannel (Kraus.mapLM (ι := α) (n := Fin D) A) :=
-    Kraus.isChannel_mapLM (D := D) A (by unfold Kraus.IsTP; convert hTP)
+    Kraus.isChannel_mapLM A (by unfold Kraus.IsTP; convert hTP)
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
     hCh.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := α) (n := Fin D) A) hDpos
   have hIrrAmap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=

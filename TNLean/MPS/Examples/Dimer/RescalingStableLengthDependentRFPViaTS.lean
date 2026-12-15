@@ -177,7 +177,7 @@ noncomputable def refineKraus (s : Fin 2) : Matrix (Fin 4 × Fin 4) (Fin 4) ℂ 
 /-- The refinement map `T` from one-site to two-site physical operators. -/
 noncomputable def refineMap :
     Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ :=
-  Matrix.rectangularKrausMap refineKraus
+  Kraus.mapLM refineKraus
 
 lemma refineAmp_star (s : Fin 2) : star ((refineAmp s : ℝ) : ℂ) = (refineAmp s : ℂ) :=
   Complex.conj_ofReal _
@@ -241,7 +241,7 @@ lemma refineKraus_resolution :
 
 /-- **`refineMap` is trace-preserving completely positive.** -/
 theorem refineMap_isChannel : IsChannel refineMap :=
-  Matrix.rectangularKrausMap_isChannel refineKraus refineKraus_resolution
+  Kraus.isChannel_mapLM refineKraus refineKraus_resolution
 
 lemma wMat_eigen_reconstruction (b b' : Fin 2) :
     ∑ s : Fin 2, (eigVals s : ℂ) * eigVecs s b * eigVecs s b' = 2 * wMat b b' := by
@@ -347,7 +347,7 @@ deterministic assignment filling out the trace-preserving resolution on
 pairs that fail the bond-matching condition). -/
 noncomputable def coarseMap :
     Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ →ₗ[ℂ] Matrix (Fin 4) (Fin 4) ℂ :=
-  Matrix.rectangularKrausMap
+  Kraus.mapLM
     (Sum.elim coarseKrausGated coarseKrausUngated :
       Fin 2 ⊕ Fin 2 → Matrix (Fin 4) (Fin 4 × Fin 4) ℂ)
 
@@ -654,7 +654,7 @@ lemma coarseKraus_resolution :
 
 /-- **`coarseMap` is trace-preserving completely positive.** -/
 theorem coarseMap_isChannel : IsChannel coarseMap :=
-  Matrix.rectangularKrausMap_isChannel _ coarseKraus_resolution
+  Kraus.isChannel_mapLM _ coarseKraus_resolution
 
 /-- **`coarseMap` sends the two-site physical operator of `R` back to the
 one-site physical operator.** Together with `coarseMap_isChannel`, this

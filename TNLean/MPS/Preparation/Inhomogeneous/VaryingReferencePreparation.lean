@@ -337,7 +337,7 @@ theorem exists_isPreparedInDepth_le_log_eventually_of_rectangular_mixing
     (K r : ℝ) (hK : 0 < K) (hr : 0 < r)
     (hmix : ∀ (N : ℕ) [NeZero N] {M : ℕ} (ℓ : Fin M → ℕ)
       (hN : ∑ j, ℓ j = N) (j : Fin M) (_hj : 0 < ℓ j),
-      ‖Matrix.linearMapMatrix (Matrix.rectangularKrausMap (rectangularBlockTensor (A N) hN j) -
+      ‖Matrix.linearMapMatrix (Kraus.mapLM (rectangularBlockTensor (A N) hN j) -
         Matrix.tracePrepareMap (α := Fin (rightBond (A N) ℓ j))
           (β := Fin (blockBondDim (A N) ℓ j 0))
           (σ N ⟨blockOffset ℓ j.val % N,
@@ -381,7 +381,7 @@ theorem exists_isPreparedInDepth_le_log_eventually_of_rectangular_mixing
       exact funext (zeroPad_rectangularBlockTensor (A N) hN j hj)
     erw [ht] at hp
     calc _ ≤ Cpad * ‖Matrix.linearMapMatrix
-          (Matrix.rectangularKrausMap (rectangularBlockTensor (A N) hN j) -
+          (Kraus.mapLM (rectangularBlockTensor (A N) hN j) -
             Matrix.tracePrepareMap (α := Fin (rightBond (A N) ℓ j))
               (β := Fin (blockBondDim (A N) ℓ j 0))
               (σ N ⟨blockOffset ℓ j.val % N,
@@ -506,7 +506,7 @@ theorem exists_isPreparedInDepth_le_log_eventually_of_rectangular_window_dominat
     (s : ℕ) (hs : 0 < s) {η : ℝ} (hη : 0 < η)
     (hD : ∀ (N : ℕ) [NeZero N] (i : Fin N), 0 < (A N).bondDim i)
     (hA : ∀ (N : ℕ) [NeZero N] (i : Fin N),
-      IsChannel (Matrix.rectangularKrausMap ((A N).tensor i)))
+      IsChannel (Kraus.mapLM ((A N).tensor i)))
     (hwindow : ∀ (N : ℕ) [NeZero N] (a : ℕ) (_ha : a + s ≤ N),
       ∃ τ : Matrix (Fin (bondDimAt (A N) a)) (Fin (bondDimAt (A N) a)) ℂ,
         τ.PosSemidef ∧ τ.trace = 1 ∧

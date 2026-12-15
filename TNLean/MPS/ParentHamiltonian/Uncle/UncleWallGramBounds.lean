@@ -147,7 +147,7 @@ theorem uncleWallGramMap_apply_l2_opNorm_le_trace
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ) (n : ℕ)
     (X : Matrix (Fin b) (Fin b) ℂ) :
-    ‖Matrix.rectangularKrausMap
+    ‖Kraus.mapLM
         (fun σ : Fin n → α ↦ uncleDomainWallWord A B R (List.ofFn σ)) X‖ ≤
       (Matrix.trace (uncleWallGram A B R n)).re * ‖X‖ := by
   let W := fun σ : Fin n → α ↦ uncleDomainWallWord A B R (List.ofFn σ)
@@ -184,7 +184,7 @@ theorem uncleWallGramMap_apply_l2_opNorm_le_mul
     (hA : Kraus.adjointMap A ρ = ρ) (hB : Kraus.mapLM B 1 = 1)
     (hSpect : Kraus.mixedMapSpectralRadius A B < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, ∀ X : Matrix (Fin b) (Fin b) ℂ,
-      ‖Matrix.rectangularKrausMap
+      ‖Kraus.mapLM
           (fun σ : Fin n → α ↦ uncleDomainWallWord A B R (List.ofFn σ)) X‖ ≤
         C * n * ‖X‖ := by
   classical

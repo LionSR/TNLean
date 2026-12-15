@@ -328,17 +328,17 @@ theorem mutualInfoChain_le_of_bipartitioned_channel_image
     mutualInfoChain M N L hL hM ≤ 4 * Real.log D' := by
   rw [mutualInfoChain]
   calc
-    Entropy.mutualInformation
+    mutualInformation
           (bipartitionedNormalizedMPO M N L (N - L) (by omega)) _
-        = Entropy.mutualInformation
+        = mutualInformation
             (Matrix.tensorMapBoth S T
               (bipartitionedNormalizedMPO
                 (doubledTensor A) N L (N - L) (by omega))) _ := by
           apply Entropy.mutualInformation_congr himage
-    Entropy.mutualInformation
+    mutualInformation
           (Matrix.tensorMapBoth S T
             (bipartitionedNormalizedMPO (doubledTensor A) N L (N - L) (by omega))) _
-        ≤ Entropy.mutualInformation
+        ≤ mutualInformation
             (bipartitionedNormalizedMPO (doubledTensor A) N L (N - L) (by omega)) _ := by
           apply hS.mutualInformation_tensorMapBoth_le hT
           · exact bipartitionedNormalizedMPO_posSemidef

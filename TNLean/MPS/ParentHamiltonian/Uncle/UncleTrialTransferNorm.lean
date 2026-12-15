@@ -53,7 +53,7 @@ calculation; arXiv:1210.6613, proof of Lemma lowenergystates. -/
 def uncleWallGramMap (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ) (n : ℕ) :
     Matrix (Fin b) (Fin b) ℂ →ₗ[ℂ] Matrix (Fin a) (Fin a) ℂ :=
-  Matrix.rectangularKrausMap
+  Kraus.mapLM
     (fun σ : (Fin n → α) ↦ uncleDomainWallWord A B R (List.ofFn σ))
 
 omit [DecidableEq α] in
@@ -62,7 +62,7 @@ Source: arXiv:1210.6613, proof of Lemma lowenergystates. -/
 @[simp] theorem uncleWallGramMap_one (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ) (n : ℕ) :
     uncleWallGramMap A B R n 1 = uncleWallGram A B R n := by
-  simp [uncleWallGramMap, Matrix.rectangularKrausMap, uncleWallGram]
+  simp [uncleWallGramMap, Kraus.mapLM_apply, Kraus.map_apply, uncleWallGram]
 
 /-- The finite contraction of the five actual transfer maps. The two wall
 maps are rectangular and act on the actual A/B bond spaces. Source:
@@ -90,11 +90,11 @@ theorem trace_uncleTwoWallTransfer_eq_sum (A : MPTensor α (Fin a)) (B : MPTenso
             star (uncleTwoWallCoefficient A B R L (List.ofFn u) (List.ofFn v)
               (List.ofFn w) (List.ofFn x) (List.ofFn y)) := by
   unfold uncleTwoWallTransfer uncleWallGramMap
-  rw [← Matrix.rectangularKrausMap_evalWord_ofFn A p,
-    ← Matrix.rectangularKrausMap_evalWord_ofFn B q,
-    ← Matrix.rectangularKrausMap_evalWord_ofFn A t]
-  simp only [Matrix.rectangularKrausMap_comp]
-  rw [Matrix.linearMap_trace_rectangularKrausMap]
+  rw [← Kraus.mapLM_evalWord_ofFn A p,
+    ← Kraus.mapLM_evalWord_ofFn B q,
+    ← Kraus.mapLM_evalWord_ofFn A t]
+  simp only [Kraus.mapLM_comp]
+  rw [Kraus.linearMap_trace_mapLM]
   simp only [Fintype.sum_prod_type, uncleTwoWallCoefficient, Matrix.mul_assoc]
 
 omit [DecidableEq α] in
@@ -553,7 +553,7 @@ theorem norm_uncleTwoWallTrial_one_wall_sq_le_mul
   have hK : 0 < K := by dsimp [K]; linarith
   have hR (X : Matrix (Fin b) (Fin b) ℂ) :
       ‖uncleWallGramMap A B R 1 X‖ ≤ K * ‖X‖ := by
-    change ‖Matrix.rectangularKrausMap
+    change ‖Kraus.mapLM
       (fun σ : (Fin 1 → α) ↦ uncleDomainWallWord A B R (List.ofFn σ)) X‖ ≤ _
     exact (uncleWallGramMap_apply_l2_opNorm_le_trace A B R 1 X).trans
       (mul_le_mul_of_nonneg_right (by dsimp [K]; linarith) (norm_nonneg X))

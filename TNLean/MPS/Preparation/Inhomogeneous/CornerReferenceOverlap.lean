@@ -326,7 +326,7 @@ theorem exists_norm_transferMatrix_zeroPad_sub_cornerReferenceMap_le (D : ℕ) :
       (A : α → Matrix (Fin a) (Fin b) ℂ) (σ : Matrix (Fin a) (Fin a) ℂ),
       ‖transferMatrix (Kraus.mapLM (fun i => Matrix.zeroPad D (A i))) -
         transferMatrix (cornerReferenceMap (Matrix.zeroPad D σ) b)‖ ≤
-      K * ‖Matrix.linearMapMatrix (Matrix.rectangularKrausMap A -
+      K * ‖Matrix.linearMapMatrix (Kraus.mapLM A -
         Matrix.tracePrepareMap (α := Fin b) σ)‖ := by
   classical
   let R (a b : Fin (D + 1)) :
@@ -354,7 +354,7 @@ theorem exists_norm_transferMatrix_zeroPad_sub_cornerReferenceMap_le (D : ℕ) :
     dsimp [K]
     linarith
   have hentry (p : Fin a × Fin a) (q : Fin b × Fin b) :
-      Matrix.linearMapMatrix (Matrix.rectangularKrausMap A -
+      Matrix.linearMapMatrix (Kraus.mapLM A -
         Matrix.tracePrepareMap (α := Fin b) σ) p q =
       (∑ i, A i p.1 q.1 * star (A i p.2 q.2)) -
         (if q.1 = q.2 then σ p.1 p.2 else 0) := by
@@ -364,14 +364,14 @@ theorem exists_norm_transferMatrix_zeroPad_sub_cornerReferenceMap_le (D : ℕ) :
       Matrix.tracePrepareMap_apply]
     by_cases hq : q₁ = q₂
     · subst q₂
-      simp [Matrix.rectangularKrausMap, Matrix.mul_apply, Matrix.single_apply,
+      simp [Kraus.mapLM_apply, Kraus.map_apply, Matrix.mul_apply, Matrix.single_apply,
         Matrix.conjTranspose_apply, Matrix.sum_apply, ite_and]
-    · simp [Matrix.rectangularKrausMap, Matrix.mul_apply, Matrix.single_apply,
+    · simp [Kraus.mapLM_apply, Kraus.map_apply, Matrix.mul_apply, Matrix.single_apply,
         Matrix.conjTranspose_apply, Matrix.sum_apply,
         Matrix.trace_single_eq_of_ne _ _ _ hq, hq, ite_and]
   have heq : transferMatrix (Kraus.mapLM (fun i => Matrix.zeroPad D (A i))) -
         transferMatrix (cornerReferenceMap (Matrix.zeroPad D σ) b) =
-      Rc ai bi (Matrix.linearMapMatrix (Matrix.rectangularKrausMap A -
+      Rc ai bi (Matrix.linearMapMatrix (Kraus.mapLM A -
         Matrix.tracePrepareMap (α := Fin b) σ)) := by
     ext p q
     rw [Matrix.sub_apply]

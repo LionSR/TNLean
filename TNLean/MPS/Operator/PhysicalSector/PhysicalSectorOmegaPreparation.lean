@@ -311,9 +311,9 @@ theorem NeighboringTraceFactorization.completedThreeSiteControlledMap_sameBlock_
   classical
   rw [NeighboringTraceFactorization.completedThreeSiteControlledMap,
     Matrix.controlledKrausMap_sameBlock_apply,
-    Matrix.rectangularKrausMap_equiv
+    Kraus.mapLM_equiv
       (Fintype.equivFin (ThreeSiteMiddleIndex F p.1 p.2)),
-    Matrix.rectangularKrausMap_preparationKraus_eq]
+    Matrix.mapLM_preparationKraus_eq]
   rfl
 
 /-- The orthogonally controlled three-site neighboring preparation is

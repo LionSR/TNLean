@@ -73,9 +73,9 @@ theorem rectangularTransfer_block_eq_channelInterval (A : VaryingBondChain d D N
 
 /-- Relabeling the final actual bond of the blocked tensor by its natural-number cut
 identifies its Kraus map with the actual ordered interval. -/
-theorem rectangularKrausMap_block_cast_eq_channelInterval (A : VaryingBondChain d D N)
+theorem mapLM_block_cast_eq_channelInterval (A : VaryingBondChain d D N)
     {ℓ : Fin M → ℕ} (hN : ∑ j, ℓ j = N) (k : Fin M) :
-    Matrix.rectangularKrausMap (fun s =>
+    Kraus.mapLM (fun s =>
       (rectangularBlockTensor A hN k s).submatrix id
         (Fin.cast (blockBondDim_length A hN k))) =
       Matrix.channelInterval (siteTransferAt A) (blockOffset ℓ k.val)
@@ -89,7 +89,7 @@ theorem rectangularKrausMap_block_cast_eq_channelInterval (A : VaryingBondChain 
     ext x y
     rfl
   simp_rw [ht]
-  exact Kraus.Chain.rectangularKrausMap_eval (fun _ => Fin d)
+  exact Kraus.Chain.mapLM_eval (fun _ => Fin d)
     (fun i => Fin (blockBondDim A ℓ k i)) (rectangularBlockSites A hN k)
 
 end VaryingBondChain
@@ -110,7 +110,7 @@ block estimate. The Choi denominator is the actual input dimension of each windo
 No interval mixing rate or compatible reference family is supplied as an assumption. -/
 theorem exists_rectangular_block_mixing_of_window_domination (A : VaryingBondChain d D N)
     (hD : ∀ i, 0 < A.bondDim i)
-    (hA : ∀ i, IsChannel (Matrix.rectangularKrausMap (A.tensor i)))
+    (hA : ∀ i, IsChannel (Kraus.mapLM (A.tensor i)))
     (s : ℕ) (hs : 0 < s) (η : ℝ) (hη : η ≤ 1)
     (hwindow : ∀ a (_ha : a + s ≤ N),
       ∃ τ : Matrix (Fin (bondDimAt A a)) (Fin (bondDimAt A a)) ℂ,
@@ -123,7 +123,7 @@ theorem exists_rectangular_block_mixing_of_window_domination (A : VaryingBondCha
     ∃ σ : ∀ i : Fin N, Matrix (Fin (A.bondDim i)) (Fin (A.bondDim i)) ℂ,
       (∀ i, (σ i).PosSemidef ∧ (σ i).trace = 1) ∧
       ∀ {M : ℕ} (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N) (j : Fin M) (_hj : 0 < ℓ j),
-        ‖Matrix.linearMapMatrix (Matrix.rectangularKrausMap (rectangularBlockTensor A hN j) -
+        ‖Matrix.linearMapMatrix (Kraus.mapLM (rectangularBlockTensor A hN j) -
           Matrix.tracePrepareMap (α := Fin (rightBond A ℓ j))
             (β := Fin (blockBondDim A ℓ j 0))
             (σ (blockOffset ℓ j.val : Fin N)))‖ ≤
@@ -165,12 +165,12 @@ theorem exists_rectangular_block_mixing_of_window_domination (A : VaryingBondCha
         Matrix.tracePrepareMap (α := Fin (bondDimAt A (blockOffset ℓ j.val + ℓ j)))
           (β := Fin (bondDimAt A (blockOffset ℓ j.val)))
           (σ (blockOffset ℓ j.val : Fin N)))‖ =
-      ‖Matrix.linearMapMatrix (Matrix.rectangularKrausMap (rectangularBlockTensor A hN j) -
+      ‖Matrix.linearMapMatrix (Kraus.mapLM (rectangularBlockTensor A hN j) -
         Matrix.tracePrepareMap (α := Fin (rightBond A ℓ j))
             (β := Fin (blockBondDim A ℓ j 0))
           (σ (blockOffset ℓ j.val : Fin N)))‖ := by
     simp only [Fin.cast_refl] at hcast
-    rw [rectangularKrausMap_block_cast_eq_channelInterval] at hcast
+    rw [mapLM_block_cast_eq_channelInterval] at hcast
     exact hcast
   rw [← hnorm]
   refine hm.trans ?_

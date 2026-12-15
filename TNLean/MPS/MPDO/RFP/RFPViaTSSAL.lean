@@ -282,10 +282,10 @@ theorem mutualInformation_bipartition_eq_of_local_transfers
     (hS : IsChannel S) (hT : IsChannel T)
     (hSclose : ∀ X, S (physClose2 M X) = physClose1 M X)
     (hTclose : ∀ X, T (physClose1 M X) = physClose2 M X) :
-    Entropy.mutualInformation
+    mutualInformation
         (bipartitionedNormalizedMPO M N (a + 1) (b + 2) hIn)
         (bipartitionedNormalizedMPO_posSemidef M N (a + 1) (b + 2) hIn hM).isHermitian =
-      Entropy.mutualInformation
+      mutualInformation
         (bipartitionedNormalizedMPO M N (a + 2) (b + 1) hOut)
         (bipartitionedNormalizedMPO_posSemidef M N (a + 2) (b + 1) hOut hM).isHermitian := by
   have hρ := bipartitionedNormalizedMPO_posSemidef M N (a + 1) (b + 2) hIn hM
@@ -304,12 +304,12 @@ theorem mutualInformation_bipartition_eq_of_local_transfers
       (refineFirstBlock_isChannel hT b)
       (bipartitionedNormalizedMPO M N (a + 2) (b + 1) hOut) hσ hσtr
   have hσρ :
-      Entropy.mutualInformation
+      mutualInformation
           (bipartitionedNormalizedMPO M N (a + 2) (b + 1) hOut) hσ.isHermitian ≤
-        Entropy.mutualInformation
+        mutualInformation
           (bipartitionedNormalizedMPO M N (a + 1) (b + 2) hIn) hρ.isHermitian := by
     calc
-      _ = Entropy.mutualInformation
+      _ = mutualInformation
           (Matrix.tensorMapBoth (refineFirstBlock T a) (coarsenFirstBlock S b)
             (bipartitionedNormalizedMPO M N (a + 1) (b + 2) hIn))
           ((refineFirstBlock_isChannel hT a).tensorMapBoth_posSemidef
@@ -317,12 +317,12 @@ theorem mutualInformation_bipartition_eq_of_local_transfers
         (Entropy.mutualInformation_congr hforward _ _).symm
       _ ≤ _ := hforward_le
   have hρσ :
-      Entropy.mutualInformation
+      mutualInformation
           (bipartitionedNormalizedMPO M N (a + 1) (b + 2) hIn) hρ.isHermitian ≤
-        Entropy.mutualInformation
+        mutualInformation
           (bipartitionedNormalizedMPO M N (a + 2) (b + 1) hOut) hσ.isHermitian := by
     calc
-      _ = Entropy.mutualInformation
+      _ = mutualInformation
           (Matrix.tensorMapBoth (coarsenFirstBlock S a) (refineFirstBlock T b)
             (bipartitionedNormalizedMPO M N (a + 2) (b + 1) hOut))
           ((coarsenFirstBlock_isChannel hS a).tensorMapBoth_posSemidef
@@ -347,10 +347,10 @@ theorem mutualInformation_bipartition_eq_of_isRFPViaTS
     (M : MPOTensor d D) (hRFP : IsRFPViaTS M) (N a b : ℕ)
     (hIn : N = (a + 1) + (b + 2)) (hOut : N = (a + 2) + (b + 1))
     (hM : (mpo M N).PosSemidef) (htr : (mpo M N).trace ≠ 0) :
-    Entropy.mutualInformation
+    mutualInformation
         (bipartitionedNormalizedMPO M N (a + 1) (b + 2) hIn)
         (bipartitionedNormalizedMPO_posSemidef M N (a + 1) (b + 2) hIn hM).isHermitian =
-      Entropy.mutualInformation
+      mutualInformation
         (bipartitionedNormalizedMPO M N (a + 2) (b + 1) hOut)
         (bipartitionedNormalizedMPO_posSemidef M N (a + 2) (b + 1) hOut hM).isHermitian := by
   obtain ⟨S, T, hS, hT, hSclose, hTclose⟩ := hRFP
@@ -362,10 +362,10 @@ private theorem mutualInformation_bipartition_eq_of_isRFPViaTS_of_right_eq
     (N a b KIn KOut : ℕ) (hKIn : KIn = b + 2) (hKOut : KOut = b + 1)
     (hIn : N = (a + 1) + KIn) (hOut : N = (a + 2) + KOut)
     (hM : (mpo M N).PosSemidef) (htr : (mpo M N).trace ≠ 0) :
-    Entropy.mutualInformation
+    mutualInformation
         (bipartitionedNormalizedMPO M N (a + 1) KIn hIn)
         (bipartitionedNormalizedMPO_posSemidef M N (a + 1) KIn hIn hM).isHermitian =
-      Entropy.mutualInformation
+      mutualInformation
         (bipartitionedNormalizedMPO M N (a + 2) KOut hOut)
         (bipartitionedNormalizedMPO_posSemidef M N (a + 2) KOut hOut hM).isHermitian := by
   subst KIn

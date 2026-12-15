@@ -489,9 +489,9 @@ theorem completedEtaControlledMap_sameBlock_apply
         (X.submatrix (Sigma.mk p) (Sigma.mk p)) (a, u) (b, v) := by
   classical
   rw [completedEtaControlledMap, Matrix.controlledKrausMap_sameBlock_apply,
-    Matrix.rectangularKrausMap_equiv
+    Kraus.mapLM_equiv
       (Fintype.equivFin (EtaIndex (hη := hη) p.1 p.2)),
-    Matrix.rectangularKrausMap_preparationKraus_eq]
+    Matrix.mapLM_preparationKraus_eq]
   rfl
 
 /-- The global orthogonally controlled neighboring-state preparation is
@@ -540,9 +540,9 @@ theorem completedOmegaControlledMap_sameBlock_apply
         (X.submatrix (Sigma.mk p) (Sigma.mk p)) (a, u) (b, v) := by
   classical
   rw [completedOmegaControlledMap, Matrix.controlledKrausMap_sameBlock_apply,
-    Matrix.rectangularKrausMap_equiv
+    Kraus.mapLM_equiv
       (Fintype.equivFin (OmegaIndex (hη := hη) p.1 p.2)),
-    Matrix.rectangularKrausMap_preparationKraus_eq]
+    Matrix.mapLM_preparationKraus_eq]
   rfl
 
 /-- The global orthogonally controlled direct-sum preparation is
