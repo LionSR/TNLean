@@ -19,17 +19,7 @@ import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutReconstruction
 import TNLean.PEPS.Injectivity.CutSpace.DependentOpenBondSupport
 import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
 import TNLean.PEPS.Injectivity.CutSpace.DependentPartialAverageSupport
-import TNLean.PEPS.Injectivity.CutSpace.DependentTorusCanonicalClosure
-import TNLean.PEPS.Injectivity.CutSpace.DependentTorusClosureDimension
-import TNLean.PEPS.Injectivity.CutSpace.DependentTorusClosureExtraction
-import TNLean.PEPS.Injectivity.CutSpace.DependentTorusClosureIndependence
-import TNLean.PEPS.Injectivity.CutSpace.DependentTorusClosureTheorem
-import TNLean.PEPS.Injectivity.CutSpace.DependentTorusCutSpaces
 import TNLean.PEPS.Injectivity.CutSpace.GraphPhysicalPadding
 import TNLean.PEPS.Injectivity.CutSpace.NativeTorusClosureDimension
 import TNLean.PEPS.Injectivity.CutSpace.NativeTorusClosureIndependence
 import TNLean.PEPS.Injectivity.CutSpace.NativeTorusClosures
-import TNLean.PEPS.Injectivity.CutSpace.TorusCutBondSupport
-import TNLean.PEPS.Injectivity.CutSpace.TorusCutCanonicalBondSpan
-import TNLean.PEPS.Injectivity.CutSpace.TorusCutClosureReconstruction
-import TNLean.PEPS.Injectivity.CutSpace.TorusCutFlatCoefficients

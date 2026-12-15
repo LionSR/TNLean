@@ -3,7 +3,6 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.TorusSector.TorusCutCoefficientExtraction
 import TNLean.PEPS.Injectivity.TorusSector.TorusFlatConnectionGauge
 
 /-!
@@ -23,6 +22,11 @@ lower bound of three on the periods is used in these statements.
 open scoped BigOperators
 
 namespace TNLean.PEPS
+
+/-- Independent group labels on every horizontal and vertical bond, including
+parallel bonds in a two-by-two torus. -/
+abbrev TorusBondLabels (width height : ℕ) (G : Type*) :=
+  (TorusVertex width height → G) × (TorusVertex width height → G)
 
 variable {G : Type*} [Group G] {width height : ℕ}
 

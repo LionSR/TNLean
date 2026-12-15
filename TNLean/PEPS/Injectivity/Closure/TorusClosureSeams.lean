@@ -55,12 +55,14 @@ theorem torusVerticalClosureAt_zero (U : G →* Matrix V V ℂ) (g : G) :
     torusVerticalClosureAt (width := width) U g (0 : ZMod height) =
       torusVerticalClosure U g := rfl
 
-private def seamGauge {n : ℕ} [NeZero n] (k : G) (c x : ZMod n) : G :=
+/-- Group-valued gauge moving a cyclic seam to the column or row `c`. -/
+def torusSeamGauge {n : ℕ} [NeZero n] (k : G) (c x : ZMod n) : G :=
   if x.val < c.val then k⁻¹ else 1
 
-private theorem seamGauge_horizontal {n : ℕ} [NeZero n] (k : G) (c x : ZMod n) :
+/-- Moving a positively oriented seam is a vertex gauge transformation. -/
+theorem torusSeamGauge_horizontal {n : ℕ} [NeZero n] (k : G) (c x : ZMod n) :
     (if x + 1 = c then k else 1) =
-      seamGauge k c (x + 1) * (if x + 1 = 0 then k else 1) * (seamGauge k c x)⁻¹ := by
+      torusSeamGauge k c (x + 1) * (if x + 1 = 0 then k else 1) * (torusSeamGauge k c x)⁻¹ := by
   have hx := ZMod.val_lt x
   have hc := ZMod.val_lt c
   have hcast : x + 1 = ((x.val + 1 : ℕ) : ZMod n) := by
@@ -72,26 +74,28 @@ private theorem seamGauge_horizontal {n : ℕ} [NeZero n] (k : G) (c x : ZMod n)
       have := Nat.le_of_dvd (Nat.succ_pos _) hdiv
       omega
     have hnx : ¬x.val < c.val := by omega
-    simp [seamGauge, h0, hnx, eq_comm]
+    simp [torusSeamGauge, h0, hnx, eq_comm]
   · have hn : x.val + 1 < n := by
       have hne : x.val + 1 ≠ n := fun h => h0 (by rw [hcast, h, ZMod.natCast_self])
       omega
     have hv : (x + 1).val = x.val + 1 := by rw [hcast, ZMod.val_natCast_of_lt hn]
     have he : x + 1 = c ↔ x.val + 1 = c.val := by
       rw [← ZMod.val_injective n |>.eq_iff, hv]
-    simp only [seamGauge, h0, ite_false, mul_one, hv, he]
+    simp only [torusSeamGauge, h0, ite_false, mul_one, hv, he]
     split_ifs <;> simp_all <;> omega
 
-private theorem seamGauge_vertical {n : ℕ} [NeZero n] (k : G) (c x : ZMod n) :
+/-- Moving a negatively oriented seam uses the inverse gauge. -/
+theorem torusSeamGauge_vertical {n : ℕ} [NeZero n] (k : G) (c x : ZMod n) :
     (if x + 1 = c then k else 1) =
-      seamGauge k⁻¹ c x * (if x + 1 = 0 then k else 1) *
-        (seamGauge k⁻¹ c (x + 1))⁻¹ := by
-  have h := congrArg Inv.inv (seamGauge_horizontal k⁻¹ c x)
+      torusSeamGauge k⁻¹ c x * (if x + 1 = 0 then k else 1) *
+        (torusSeamGauge k⁻¹ c (x + 1))⁻¹ := by
+  have h := congrArg Inv.inv (torusSeamGauge_horizontal k⁻¹ c x)
   simpa only [apply_ite Inv.inv, inv_inv, inv_one, mul_inv_rev, mul_assoc] using h
 
-private theorem seamGauge_commute {n : ℕ} [NeZero n] {k l : G} (hkl : Commute k l)
-    (c x : ZMod n) : Commute (seamGauge k c x) l := by
-  unfold seamGauge
+/-- A seam gauge commutes with any group element commuting with its seam label. -/
+theorem torusSeamGauge_commute {n : ℕ} [NeZero n] {k l : G} (hkl : Commute k l)
+    (c x : ZMod n) : Commute (torusSeamGauge k c x) l := by
+  unfold torusSeamGauge
   split_ifs
   · exact hkl.inv_left
   · exact Commute.one_left l
@@ -122,18 +126,18 @@ theorem torusBondNetwork_closureAt_eq_torusGClosure (U : G →* Matrix V V ℂ)
     torusBondNetwork (fun v b ↦ a b.1 b.2.1 b.2.2.1 b.2.2.2 (σ v))
         (torusHorizontalClosureAt U h c) (torusVerticalClosureAt U g r) =
       torusGClosure U a g h σ := by
-  let Φh : TorusVertex width height → G := fun v ↦ seamGauge h c v.1
+  let Φh : TorusVertex width height → G := fun v ↦ torusSeamGauge h c v.1
   have hh : torusHorizontalClosureAt (height := height) U h c =
       fun v ↦ U (Φh (v.1 + 1, v.2)) * torusHorizontalClosure U h v * U (Φh v)⁻¹ := by
     funext v
     simpa only [torusHorizontalClosureAt, torusHorizontalClosure, Φh,
-      map_mul, map_one, apply_ite U] using congrArg U (seamGauge_horizontal h c v.1)
+      map_mul, map_one, apply_ite U] using congrArg U (torusSeamGauge_horizontal h c v.1)
   have hv : torusVerticalClosureAt (width := width) U g r =
       fun v ↦ U (Φh v) * torusVerticalClosureAt U g r v *
         U (Φh (v.1, v.2 + 1))⁻¹ := by
     funext v
     have hc : Φh v * g * (Φh v)⁻¹ = g := by
-      rw [(seamGauge_commute hgh.symm c v.1).eq, mul_inv_cancel_right]
+      rw [(torusSeamGauge_commute hgh.symm c v.1).eq, mul_inv_cancel_right]
     simp only [torusVerticalClosureAt, Φh]
     split_ifs <;> simp [← map_mul, hc, Φh]
   have horizontal :
@@ -148,12 +152,12 @@ theorem torusBondNetwork_closureAt_eq_torusGClosure (U : G →* Matrix V V ℂ)
             U (Φh (v.1, v.2 + 1))⁻¹) := congrArg₂ _ hh hv
       _ = _ := torusBondNetwork_vertexGauge U a ha σ Φh _ _
   rw [horizontal]
-  let Φv : TorusVertex width height → G := fun v ↦ seamGauge g⁻¹ r v.2
+  let Φv : TorusVertex width height → G := fun v ↦ torusSeamGauge g⁻¹ r v.2
   have hh' : torusHorizontalClosure (height := height) U h =
       fun v ↦ U (Φv (v.1 + 1, v.2)) * torusHorizontalClosure U h v * U (Φv v)⁻¹ := by
     funext v
     have hc : Φv v * h * (Φv v)⁻¹ = h := by
-      rw [(seamGauge_commute hgh.inv_left r v.2).eq, mul_inv_cancel_right]
+      rw [(torusSeamGauge_commute hgh.inv_left r v.2).eq, mul_inv_cancel_right]
     simp only [torusHorizontalClosure, Φv]
     split_ifs <;> simp [← map_mul, hc, Φv]
   have hv' : torusVerticalClosureAt (width := width) U g r =
@@ -161,7 +165,7 @@ theorem torusBondNetwork_closureAt_eq_torusGClosure (U : G →* Matrix V V ℂ)
         U (Φv (v.1, v.2 + 1))⁻¹ := by
     funext v
     simpa only [torusVerticalClosureAt, torusVerticalClosure, Φv,
-      map_mul, map_one, apply_ite U] using congrArg U (seamGauge_vertical g r v.2)
+      map_mul, map_one, apply_ite U] using congrArg U (torusSeamGauge_vertical g r v.2)
   calc
     _ = torusBondNetwork (fun v b ↦ a b.1 b.2.1 b.2.2.1 b.2.2.2 (σ v))
         (fun v ↦ U (Φv (v.1 + 1, v.2)) * torusHorizontalClosure U h v * U (Φv v)⁻¹)

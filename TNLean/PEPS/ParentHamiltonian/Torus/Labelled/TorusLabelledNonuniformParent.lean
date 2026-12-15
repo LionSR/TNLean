@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
 import TNLean.PEPS.ParentHamiltonian.Torus.NativeTorusClosureMembership
 import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
+import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
 import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
 import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
 import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension
@@ -550,6 +551,94 @@ private theorem plaquetteBonds_not_mem_own_seamCut (q : TV) {e : TB}
   simp only [torusLabelledPlaquetteBonds, Finset.mem_insert, Finset.mem_singleton] at he
   rcases he with rfl | rfl | rfl | rfl <;> simp
 
+omit [Fact (1 < width)] [Fact (1 < height)] [Finite G] in
+private theorem mem_commutingClosureSpan_of_mem_iInf_plaquetteCutSpace [Fintype G]
+    {Phys' : TorusVertex width height → Type*}
+    (A' : (v : TorusVertex width height) → LocalConfig tTail tHead D v → Phys' v → ℂ)
+    (hU : ∀ e, Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp (U e)))
+    (hA : ∀ v g, localSiteMap tTail tHead D A' v ∘ₗ
+      incidentRepresentation tTail tHead D U v g = localSiteMap tTail tHead D A' v)
+    {χ : ManyBody.Config (fun v ↦ LocalConfig tTail tHead D v) → ℂ}
+    (hχ : χ ∈ ⨅ q : TV, cutSpace tTail tHead D
+      (DependentBondNetwork.averagingSite tTail tHead D U) (PC q)) :
+    (Matrix.piKronecker
+        (fun v ↦ LinearMap.toMatrix' (localSiteMap tTail tHead D A' v))).mulVecLin χ ∈
+      torusLabelledDependentCommutingClosureSpan D U A' := by
+  have hcuts : ∀ q : TV, χ ∈ cutSpace tTail tHead D
+      (DependentBondNetwork.averagingSite tTail tHead D U) (PC q) := (Submodule.mem_iInf _).mp hχ
+  have hfixed :
+      averagingProjector tTail tHead D (incidentRepresentation tTail tHead D U) χ = χ := by
+    obtain ⟨M, hM⟩ := hcuts 0; rw [← hM]; exact averagingProjector_cutMap tTail tHead D _ (PC 0) M
+  have hproj : χ = ∑ p : TB → G, bondCoefficientExtraction tTail tHead D U p χ •
+      averagingProjector tTail tHead D (incidentRepresentation tTail tHead D U)
+        (representationBondProduct tTail tHead D U p) := by
+    conv_lhs => rw [← hfixed, eq_sum_extracted_bondProducts_of_mem_cutSpaces tTail tHead D U hU PC
+      exists_not_mem_torusLabelledPlaquetteCutBonds hcuts]
+    rw [map_sum]; simp_rw [map_smul]
+  rw [hproj, map_sum]; refine Submodule.sum_mem _ fun p _ ↦ ?_; rw [map_smul]
+  rcases Classical.em
+      (IsTorusFlat (torusLabelledBondPair p).1 (fun v ↦ ((torusLabelledBondPair p).2 v)⁻¹)) with
+    hp | hp
+  · obtain ⟨r, g, h, hgh, hr⟩ := exists_torusLabelledBondGauge_eq_closure p hp
+    have hnet : averagingProjector tTail tHead D (incidentRepresentation tTail tHead D U)
+          (representationBondProduct tTail tHead D U p) =
+        torusLabelledDependentClosure D U
+          (DependentBondNetwork.averagingSite tTail tHead D U) g h := by
+      rw [show representationBondProduct tTail tHead D U p =
+          network tTail tHead D (identitySite tTail tHead D) (fun e ↦ U e (p e)) from
+        funext fun σ ↦ (network_identitySite tTail tHead D _ σ).symm,
+        averagingProjector_network_identitySite]
+      funext σ; have hg := network_averagingSite_vertexGauge tTail tHead D U p r σ
+      simp_rw [hr] at hg; exact hg.symm
+    rw [hnet, torusLabelledDependentClosure, physicalMap_network]
+    unfold DependentBondNetwork.averagingSite
+    rw [physicalMap_recover_representationAveragingSite tTail tHead D _ A' hA]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨(g, h), hgh⟩, rfl⟩)
+  · have hzero : bondCoefficientExtraction tTail tHead D U p χ = 0 := by
+      rw [isTorusFlat_iff_bond] at hp; obtain ⟨q, hq⟩ := not_forall.mp hp; by_contra hne
+      obtain ⟨r, hr⟩ := exists_vertexLabels_of_bondCoefficientExtraction_ne_zero
+        tTail tHead D U hU (PC q) p (hcuts q) hne
+      exact hq (torusLabelledPlaquette_flat_of_relative p r q hr)
+    rw [hzero, zero_smul]; exact Submodule.zero_mem _
+
+/-- **SCP10 Theorem 5.5 on all labelled-bond tori `width, height ≥ 2`:** the intersection of all
+plaquette cut spaces equals the span of commuting closures, for independent finite virtual/physical
+alphabets, link-dependent semi-regular `U_e`, and site-dependent `G`-injective `A_v`.
+Source: SCP10, Theorem 5.5, `Papers/1001.3807/paper_v3.tex`, lines 1424–1513. -/
+theorem iInf_torusLabelledPlaquetteCutSpace_eq_commutingClosureSpan
+    {Phys' : TorusVertex width height → Type*} [∀ v, Finite (Phys' v)]
+    (A' : (v : TorusVertex width height) →
+      LocalConfig tTail tHead D v → Phys' v → ℂ)
+    (hU : ∀ e, Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp (U e)))
+    (hA : ∀ v, IsGInjective (incidentRepresentation tTail tHead D U v)
+      (localSiteMap tTail tHead D A' v)) :
+    (⨅ q : TV, cutSpace tTail tHead D A' (PC q)) =
+      torusLabelledDependentCommutingClosureSpan D U A' := by
+  refine le_antisymm ?_ (Submodule.span_le.mpr ?_)
+  · classical
+    let _ := Fintype.ofFinite G
+    let (v : TV) := Fintype.ofFinite (Phys' v)
+    rw [iInf_cutSpace_eq_map_representationAveragingSite tTail tHead D (0 : TV)
+      (incidentRepresentation tTail tHead D U) A' hA PC]
+    rintro _ ⟨χ, hχ, rfl⟩
+    exact mem_commutingClosureSpan_of_mem_iInf_plaquetteCutSpace D U A' hU
+      (fun v ↦ (hA v).invariant) hχ
+  · rintro _ ⟨⟨⟨g, h⟩, hgh⟩, rfl⟩
+    refine (Submodule.mem_iInf _).mpr fun q ↦ ?_
+    obtain ⟨r, hr⟩ := exists_torusLabelledClosureGauge g h hgh q.1 q.2
+    have hnet : torusLabelledDependentClosure D U A' g h =
+        network tTail tHead D A' (fun e ↦ U e (torusLabelledClosureAt g h q.1 q.2 e)) := by
+      unfold torusLabelledDependentClosure
+      rw [← network_vertexGauge_of_invariant tTail tHead D U A' (fun v ↦ (hA v).invariant)
+        (torusLabelledClosure g h) r]
+      simp_rw [hr]
+    dsimp only
+    rw [hnet]
+    refine network_mem_cutSpace_of_eq_one tTail tHead D A' (PC q) _ fun e he ↦ ?_
+    rw [mem_torusLabelledPlaquetteCutBonds_iff, not_not] at he
+    rw [torusLabelledClosureAt_eq_one_of_not_mem g h q.1 q.2 e
+      (plaquetteBonds_not_mem_own_seamCut q he), map_one]
+
 section ArbitraryParent
 
 variable (P : (q : TorusVertex width height) →
@@ -609,43 +698,9 @@ theorem ker_torusLabelledDependentPlaquetteParent_eq_commutingClosureSpan
     endpoint_mem_plaquetteCutBonds_of_not_mem_region
     (fun v ↦ Or.inl ⟨v, by simp [torusLabelledPlaquetteRegion]⟩)] at hlifted
   obtain ⟨χ, hχ, hrec⟩ := hlifted
-  have hcuts : ∀ q : TV, χ ∈ cutSpace tTail tHead D
-      (DependentBondNetwork.averagingSite tTail tHead D U) (PC q) := (Submodule.mem_iInf _).mp hχ
-  have hfixed :
-      averagingProjector tTail tHead D (incidentRepresentation tTail tHead D U) χ = χ := by
-    obtain ⟨M, hM⟩ := hcuts 0; rw [← hM]; exact averagingProjector_cutMap tTail tHead D _ (PC 0) M
-  have hproj : χ = ∑ p : TB → G, bondCoefficientExtraction tTail tHead D U p χ •
-      averagingProjector tTail tHead D (incidentRepresentation tTail tHead D U)
-        (representationBondProduct tTail tHead D U p) := by
-    conv_lhs => rw [← hfixed, eq_sum_extracted_bondProducts_of_mem_cutSpaces tTail tHead D U hU PC
-      exists_not_mem_torusLabelledPlaquetteCutBonds hcuts]
-    rw [map_sum]; simp_rw [map_smul]
-  rw [← hrec, hproj, map_sum]; refine Submodule.sum_mem _ fun p _ ↦ ?_; rw [map_smul]
-  rcases Classical.em
-      (IsTorusFlat (torusLabelledBondPair p).1 (fun v ↦ ((torusLabelledBondPair p).2 v)⁻¹)) with
-    hp | hp
-  · obtain ⟨r, g, h, hgh, hr⟩ := exists_torusLabelledBondGauge_eq_closure p hp
-    have hnet : averagingProjector tTail tHead D (incidentRepresentation tTail tHead D U)
-          (representationBondProduct tTail tHead D U p) =
-        torusLabelledDependentClosure D U
-          (DependentBondNetwork.averagingSite tTail tHead D U) g h := by
-      rw [show representationBondProduct tTail tHead D U p =
-          network tTail tHead D (identitySite tTail tHead D) (fun e ↦ U e (p e)) from
-        funext fun σ ↦ (network_identitySite tTail tHead D _ σ).symm,
-        averagingProjector_network_identitySite]
-      funext σ; have hg := network_averagingSite_vertexGauge tTail tHead D U p r σ
-      simp_rw [hr] at hg; exact hg.symm
-    rw [hnet, torusLabelledDependentClosure, physicalMap_network]
-    unfold DependentBondNetwork.averagingSite
-    rw [physicalMap_recover_representationAveragingSite tTail tHead D _ A
-      (fun v ↦ (hA v).invariant)]
-    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨(g, h), hgh⟩, rfl⟩)
-  · have hzero : bondCoefficientExtraction tTail tHead D U p χ = 0 := by
-      rw [isTorusFlat_iff_bond] at hp; obtain ⟨q, hq⟩ := not_forall.mp hp; by_contra hne
-      obtain ⟨r, hr⟩ := exists_vertexLabels_of_bondCoefficientExtraction_ne_zero
-        tTail tHead D U hU (PC q) p (hcuts q) hne
-      exact hq (torusLabelledPlaquette_flat_of_relative p r q hr)
-    rw [hzero, zero_smul]; exact Submodule.zero_mem _
+  rw [← hrec]
+  exact mem_commutingClosureSpan_of_mem_iInf_plaquetteCutSpace D U A hU
+    (fun v ↦ (hA v).invariant) hχ
 
 /-- **SCP10 Theorem 5.9 on all labelled-bond tori `width, height ≥ 2` (fully nonuniform):**
 ground-space dimension equals the simultaneous-conjugacy class count of commuting pairs. -/
@@ -727,6 +782,72 @@ theorem ker_and_finrank_torusLabelledDependentPlaquetteProjector
       (isTorusLabelledDependentPlaquetteParent_projector D A)⟩
 
 end LabelledNonuniformClassification
+
+/-! ### Four-block (`2 × 2`) four-cut closure theorem (SCP10, Theorem 5.5) -/
+
+section FourCutClosure
+
+variable {G : Type*} [Group G] [Finite G]
+variable (D : TorusLabelledBond 2 2 → Type*) [∀ e, Fintype (D e)] [∀ e, DecidableEq (D e)]
+variable {Phys : TorusVertex 2 2 → Type*}
+
+/-- Intersection of the four seam-cut spaces on the `2 × 2` labelled-bond torus.
+Source: SCP10, Theorem 5.5 and equation `eq:2d:closure-intersection`, lines 1424–1513. -/
+def torusLabelledFourCutSpace
+    (A : (v : TorusVertex 2 2) →
+      LocalConfig (torusLabelledBondTail (width := 2) (height := 2))
+        torusLabelledBondHead D v → Phys v → ℂ) :
+    Submodule ℂ (ManyBody.Config Phys → ℂ) :=
+  ⨅ q : TorusVertex 2 2,
+    cutSpace (torusLabelledBondTail (width := 2) (height := 2)) torusLabelledBondHead D A
+      (torusSeamCutBonds q.1 q.2)
+
+private theorem torusSeamCutBonds_two_eq_plaquetteCutBonds (q : TorusVertex 2 2) :
+    torusSeamCutBonds (width := 2) (height := 2) q.1 q.2 =
+      torusLabelledPlaquetteCutBonds (width := 2) (height := 2) q := by
+  rcases q with ⟨x, y⟩
+  fin_cases x <;> fin_cases y <;> decide
+
+/-- **SCP10 Theorem 5.5 (four-block closure for independently sized `G`-injective tensors):**
+the intersection of the four `2 × 2` seam-cut spaces equals the commuting closure span,
+with no common virtual/physical dimension, unitarity, or `G`-isometry assumptions.
+Source: SCP10, Theorem 5.5, `Papers/1001.3807/paper_v3.tex`, lines 1424–1513. -/
+theorem torusLabelledFourCutSpace_eq_commutingClosureSpan [∀ v, Finite (Phys v)]
+    (U : (e : TorusLabelledBond 2 2) → G →* Matrix (D e) (D e) ℂ)
+    (A : (v : TorusVertex 2 2) →
+      LocalConfig (torusLabelledBondTail (width := 2) (height := 2))
+        torusLabelledBondHead D v → Phys v → ℂ)
+    (hU : ∀ e, Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp (U e)))
+    (hA : ∀ v, IsGInjective
+      (incidentRepresentation (torusLabelledBondTail (width := 2) (height := 2))
+        torusLabelledBondHead D U v)
+      (localSiteMap (torusLabelledBondTail (width := 2) (height := 2))
+        torusLabelledBondHead D A v)) :
+    torusLabelledFourCutSpace D A = torusLabelledDependentCommutingClosureSpan D U A := by
+  have : Fact (1 < 2) := ⟨by decide⟩
+  rw [torusLabelledFourCutSpace]
+  simp_rw [torusSeamCutBonds_two_eq_plaquetteCutBonds]
+  exact iInf_torusLabelledPlaquetteCutSpace_eq_commutingClosureSpan D U A hU hA
+
+/-- Exact dimension of the `2 × 2` four-cut space: number of commuting pair conjugacy classes.
+Source: SCP10, Theorems 5.5 and 5.9, lines 1424–1621. -/
+theorem finrank_torusLabelledFourCutSpace [∀ v, Finite (Phys v)]
+    (U : (e : TorusLabelledBond 2 2) → G →* Matrix (D e) (D e) ℂ)
+    (A : (v : TorusVertex 2 2) →
+      LocalConfig (torusLabelledBondTail (width := 2) (height := 2))
+        torusLabelledBondHead D v → Phys v → ℂ)
+    (hU : ∀ e, Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp (U e)))
+    (hA : ∀ v, IsGInjective
+      (incidentRepresentation (torusLabelledBondTail (width := 2) (height := 2))
+        torusLabelledBondHead D U v)
+      (localSiteMap (torusLabelledBondTail (width := 2) (height := 2))
+        torusLabelledBondHead D A v)) :
+    Module.finrank ℂ (torusLabelledFourCutSpace D A) =
+      Nat.card (CommutingPairConjugacyClass G) := by
+  rw [torusLabelledFourCutSpace_eq_commutingClosureSpan D U A hU hA]
+  exact finrank_torusLabelledDependentCommutingClosureSpan D U A hU hA
+
+end FourCutClosure
 
 /-! ### Exact odd-period Kitaev checkerboard bipartiteness no-go -/
 

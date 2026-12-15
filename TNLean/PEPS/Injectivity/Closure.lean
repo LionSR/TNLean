@@ -13,8 +13,5 @@ import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
 import TNLean.PEPS.Injectivity.Closure.PairConjugacyOperators
 import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
 import TNLean.PEPS.Injectivity.Closure.TorusClosureSeams
-import TNLean.PEPS.Injectivity.Closure.TorusCutBoundary
-import TNLean.PEPS.Injectivity.Closure.TorusCutBoundaryBasis
-import TNLean.PEPS.Injectivity.Closure.TorusCutClosureMembership
 import TNLean.PEPS.Injectivity.Closure.TorusGClosure
 import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
