@@ -92,7 +92,7 @@ omit [DecidableEq α] in
 /-- With no physical letters, the normalized transfer matrix vanishes. -/
 private theorem normalizedTransferMatrix_phys_zero [IsEmpty α]
     (U : MPTensor (α × α) (Fin D)) :
-    transferMatrix (Kraus.transferMap (normalizedFlattening U)) = 0 := by
+    transferMatrix (Kraus.mapLM (normalizedFlattening U)) = 0 := by
   ext ⟨i, j⟩ ⟨k, l⟩
   rw [transferMatrix_apply, Kraus.transferMap_apply]
   simp
@@ -120,7 +120,7 @@ private noncomputable def IsMPU.canonicalFormIIOfTransferPowerWithRho
     (hU : IsMPU U) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag)
     (hρtrace : Matrix.trace ρ = 1) (J : ℕ) (hJ : 0 < J)
-    (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J =
+    (hpower : transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ J =
       Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec) :
     { hcfii : IsMPUCanonicalFormII U // hcfii.ρ = ρ } := by
   classical
@@ -144,7 +144,7 @@ private noncomputable def IsMPU.canonicalFormIIOfTransferPowerWithRho
     rw [hPzero, Matrix.trace_zero] at htrP
     exact one_ne_zero htrP.symm
   let A := normalizedFlattening U
-  let T := Kraus.transferMap A
+  let T := Kraus.mapLM A
   let E := transferMatrix T
   let v := ρ.vec
   let w := (1 : Matrix (Fin D) (Fin D) ℂ).vec
@@ -236,7 +236,7 @@ noncomputable def IsMPU.canonicalFormIIOfTransferPower
     (hU : IsMPU U) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag)
     (hρtrace : Matrix.trace ρ = 1) (J : ℕ) (hJ : 0 < J)
-    (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J =
+    (hpower : transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ J =
       Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec) :
     IsMPUCanonicalFormII U :=
   (hU.canonicalFormIIOfTransferPowerWithRho ρ hρpd hρdiag hρtrace J hJ hpower).1
@@ -249,12 +249,12 @@ and equations `Erightleft`, lines 269–281. -/
 theorem IsMPU.trace_eq_one_of_normalized_transfer_power [Nonempty α]
     (hU : IsMPU U) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (K : ℕ)
-    (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ K =
+    (hpower : transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ K =
       Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec) :
     Matrix.trace ρ = 1 := by
   classical
   have : NeZero D := hU.neZero_bond
-  let E := transferMatrix (Kraus.transferMap (normalizedFlattening U))
+  let E := transferMatrix (Kraus.mapLM (normalizedFlattening U))
   let v := ρ.vec
   let w := (1 : Matrix (Fin D) (Fin D) ℂ).vec
   let P := Matrix.vecMulVec v w
@@ -317,7 +317,7 @@ and equations `Erightleft`, lines 269–281. -/
 private noncomputable def IsMPU.canonicalFormIIOfSuppliedTransferPowerWithRho [Nonempty α]
     (hU : IsMPU U) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag) (K : ℕ)
-    (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ K =
+    (hpower : transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ K =
       Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec) :
     { hcfii : IsMPUCanonicalFormII U // hcfii.ρ = ρ } := by
   classical
@@ -356,7 +356,7 @@ Source: arXiv:1703.09188, Proposition `prop:normal-tensor`, lines 344–355. -/
 noncomputable def IsMPU.canonicalFormIIOfSuppliedTransferPower [Nonempty α]
     (hU : IsMPU U) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag) (K : ℕ)
-    (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ K =
+    (hpower : transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ K =
       Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec) :
     IsMPUCanonicalFormII U :=
   (hU.canonicalFormIIOfSuppliedTransferPowerWithRho ρ hρpd hρdiag K hpower).1
@@ -370,7 +370,7 @@ and equation `Erightleft`, lines 269–281. -/
 theorem IsMPU.exists_canonicalFormII_of_supplied_transfer_power [Nonempty α]
     (hU : IsMPU U) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag) (K : ℕ)
-    (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ K =
+    (hpower : transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ K =
       Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec) :
     ∃ hcfii : IsMPUCanonicalFormII U, hcfii.ρ = ρ := by
   let h := hU.canonicalFormIIOfSuppliedTransferPowerWithRho ρ hρpd hρdiag K hpower

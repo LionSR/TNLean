@@ -104,14 +104,14 @@ theorem stringPhaseTensor_isInjective : Kraus.IsInjective stringPhaseTensor := b
   simp [Module.finrank_matrix]
 
 private lemma stringPhaseTensor_transfer_apply (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    Kraus.transferMap stringPhaseTensor X =
+    Kraus.mapLM stringPhaseTensor X =
       ∑ j : Fin 4, (phaseExampleWeight j : ℂ) •
         (phaseExampleRaw j * X * (phaseExampleRaw j)ᴴ) := by
   simp only [Kraus.transferMap_apply, stringPhaseTensor, Matrix.conjTranspose_smul,
     Matrix.smul_mul, Matrix.mul_smul, smul_smul, phaseExampleCoeff_star_mul]
 
 /-- The example transfer map is unital. -/
-theorem stringPhaseTensor_unital : Kraus.transferMap stringPhaseTensor 1 = 1 := by
+theorem stringPhaseTensor_unital : Kraus.mapLM stringPhaseTensor 1 = 1 := by
   rw [stringPhaseTensor_transfer_apply]
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -137,7 +137,7 @@ theorem stringPhaseTensor_isTP : Kraus.IsTP stringPhaseTensor := by
 theorem stringPhaseTensor_canonical :
     Matrix.PosDef ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ∧
       Matrix.trace ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) = 1 ∧
-      Kraus.transferMap (fun i => (stringPhaseTensor i)ᴴ) ((1 / 2 : ℂ) • 1) =
+      Kraus.mapLM (fun i => (stringPhaseTensor i)ᴴ) ((1 / 2 : ℂ) • 1) =
         (1 / 2 : ℂ) • 1 := by
   refine ⟨Matrix.PosDef.one.smul (by norm_num), by norm_num, ?_⟩
   rw [map_smul]
@@ -149,11 +149,11 @@ are scalar. These are the canonical spectral-purity assumptions of
 arXiv:0802.0447, lines 147–160. -/
 theorem stringPhaseTensor_pure (ev : ℂ) (X : Matrix (Fin 2) (Fin 2) ℂ)
     (hX : X ≠ 0) (hev : ‖ev‖ = 1)
-    (hEig : Kraus.transferMap stringPhaseTensor X = ev • X) :
+    (hEig : Kraus.mapLM stringPhaseTensor X = ev • X) :
     ev = 1 ∧ ∃ c : ℂ, X = c • 1 := by
   have hIrr := Kraus.injective_implies_irreducibleCP
     stringPhaseTensor stringPhaseTensor_isInjective
-  have hPrim : IsPrimitive (Kraus.transferMap stringPhaseTensor) :=
+  have hPrim : IsPrimitive (Kraus.mapLM stringPhaseTensor) :=
     Kraus.isPrimitive_mapLM_of_isTP_of_vectorSpreadSpan_eq_top
       stringPhaseTensor stringPhaseTensor_isTP
       (Kraus.vectorSpreadSpan_eq_top_of_wordSpan_eq_top stringPhaseTensor
@@ -163,14 +163,14 @@ theorem stringPhaseTensor_pure (ev : ℂ) (X : Matrix (Fin 2) (Fin 2) ℂ)
       ⟨Module.End.mem_eigenspace_iff.mpr hEig, hX⟩) hev
   refine ⟨hev1, ?_⟩
   apply Kraus.fixed_eq_scalar_of_irreducible_unital stringPhaseTensor
-    (by simpa [KadisonSchwarz.IsUnitalKraus] using stringPhaseTensor_unital) hIrr X
+    (by simpa [Kraus.IsUnital] using stringPhaseTensor_unital) hIrr X
   simpa [hev1] using hEig
 
 private def stringPhaseBloch : Matrix (Fin 3) (Fin 3) ℂ :=
   !![3 / 4, -1 / 12, 1 / 6; 1 / 12, 2 / 3, -1 / 4; -1 / 6, 1 / 4, 7 / 12]
 
 private lemma stringPhaseTensor_transfer_pauli (j : Fin 3) :
-    Kraus.transferMap stringPhaseTensor (SpinCover.pauli j) =
+    Kraus.mapLM stringPhaseTensor (SpinCover.pauli j) =
       ∑ i : Fin 3, stringPhaseBloch i j • SpinCover.pauli i := by
   rw [stringPhaseTensor_transfer_apply]
   fin_cases j <;> ext a b <;> fin_cases a <;> fin_cases b <;>
@@ -212,9 +212,9 @@ private lemma stringPhaseBloch_joint_centralizer
 
 private lemma stringPhaseTensor_rotation_commutes (W : GL (Fin 2) ℂ)
     (hCov : ∀ X : Matrix (Fin 2) (Fin 2) ℂ,
-      Kraus.transferMap stringPhaseTensor
+      Kraus.mapLM stringPhaseTensor
           ((W : Matrix (Fin 2) (Fin 2) ℂ) * X * (↑W⁻¹ : Matrix (Fin 2) (Fin 2) ℂ)) =
-        (W : Matrix (Fin 2) (Fin 2) ℂ) * Kraus.transferMap stringPhaseTensor X *
+        (W : Matrix (Fin 2) (Fin 2) ℂ) * Kraus.mapLM stringPhaseTensor X *
           (↑W⁻¹ : Matrix (Fin 2) (Fin 2) ℂ)) :
     SpinCover.pauliConjAd W * stringPhaseBloch =
       stringPhaseBloch * SpinCover.pauliConjAd W := by
@@ -222,7 +222,7 @@ private lemma stringPhaseTensor_rotation_commutes (W : GL (Fin 2) ℂ)
       Matrix.trace (SpinCover.pauli i * (∑ k, c k • SpinCover.pauli k)) / 2 = c i := by
     simp [Matrix.mul_sum, Matrix.trace_sum, Matrix.trace_smul,
       SpinCover.pauli_mul_pauli_trace, mul_ite]
-  have hleft (j : Fin 3) : Kraus.transferMap stringPhaseTensor
+  have hleft (j : Fin 3) : Kraus.mapLM stringPhaseTensor
       ((W : Matrix (Fin 2) (Fin 2) ℂ) * SpinCover.pauli j *
         (↑W⁻¹ : Matrix (Fin 2) (Fin 2) ℂ)) =
       ∑ i : Fin 3, (stringPhaseBloch * SpinCover.pauliConjAd W) i j •
@@ -234,7 +234,7 @@ private lemma stringPhaseTensor_rotation_commutes (W : GL (Fin 2) ℂ)
     simp [Matrix.mul_apply, Finset.sum_smul, mul_comm]
   have hright (j : Fin 3) :
       (W : Matrix (Fin 2) (Fin 2) ℂ) *
-          Kraus.transferMap stringPhaseTensor (SpinCover.pauli j) *
+          Kraus.mapLM stringPhaseTensor (SpinCover.pauli j) *
             (↑W⁻¹ : Matrix (Fin 2) (Fin 2) ℂ) =
       ∑ i : Fin 3, (SpinCover.pauliConjAd W * stringPhaseBloch) i j •
         SpinCover.pauli i := by
@@ -316,7 +316,7 @@ theorem stringPhaseTensor_twist_eq_one_of_nonzero_fixed
     (hFix : twistedTransferMap stringPhaseTensor u Q = Q) : u = 1 := by
   have hIrr := Kraus.injective_implies_irreducibleCP
     stringPhaseTensor stringPhaseTensor_isInjective
-  have hPrim : IsPrimitive (Kraus.transferMap stringPhaseTensor) :=
+  have hPrim : IsPrimitive (Kraus.mapLM stringPhaseTensor) :=
     Kraus.isPrimitive_mapLM_of_isTP_of_vectorSpreadSpan_eq_top
       stringPhaseTensor stringPhaseTensor_isTP
       (Kraus.vectorSpreadSpan_eq_top_of_wordSpan_eq_top stringPhaseTensor

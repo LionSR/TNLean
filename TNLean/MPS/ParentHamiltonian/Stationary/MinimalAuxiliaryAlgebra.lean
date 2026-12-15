@@ -634,7 +634,7 @@ generated quasi-local state. -/
 theorem exists_minimal_faithful_stationary_generators_of_leftCanonical [NeZero d] [NeZero D]
     (A : MPSTensor d D) (hTP : ∑ s, (A s)ᴴ * A s = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
-    (hFix : Kraus.transferMap A ρ = ρ) (hTr : Matrix.trace ρ ≠ 0) :
+    (hFix : Kraus.mapLM A ρ = ρ) (hTr : Matrix.trace ρ ≠ 0) :
     ∃ (g : ℕ) (_ : 0 < g) (edim : Fin g → ℕ),
       (∀ j, 0 < edim j) ∧ (∑ j, edim j) ≤ D ∧
       ∃ (E : ∀ j, MPSTensor d (edim j)) (per : Fin g → ℕ),
@@ -645,7 +645,7 @@ theorem exists_minimal_faithful_stationary_generators_of_leftCanonical [NeZero d
         IsMinimalAuxiliaryDim A' ∧
         ∃ (ρ' : Matrix (Fin D') (Fin D') ℂ)
           (hTP' : ∑ s, (A' s)ᴴ * A' s = 1) (hρ' : ρ'.PosDef) (hTr' : Matrix.trace ρ' = 1)
-          (hFix' : Kraus.transferMap A' ρ' = ρ'),
+          (hFix' : Kraus.mapLM A' ρ' = ρ'),
           quasiLocalExpectation A' hTP' hρ'.posSemidef hFix'
             (by rw [hTr']; exact one_ne_zero) =
           quasiLocalExpectation A hTP hρ hFix hTr := by

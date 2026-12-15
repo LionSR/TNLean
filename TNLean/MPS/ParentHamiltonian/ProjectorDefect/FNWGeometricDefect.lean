@@ -70,7 +70,7 @@ mixing quantity, the FNW Lemma 6.2 coefficient \(a(m)(1+a(m))/a_-(m)\) is at mos
 theorem wholeIncrement_groundProjection_defect_le_fnw_geometric [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    (hρfix : Kraus.transferMap A ρ = ρ) {L m : ℕ}
+    (hρfix : Kraus.mapLM A ρ = ρ) {L m : ℕ}
     (hInj : Kraus.IsNBlkInjective A L) (hL : 0 < L) (hLm : L ≤ m)
     {c lam : ℝ}
     (hmix : fnwMixingQuantity ρ hρ A htr m ≤ c * lam ^ m)

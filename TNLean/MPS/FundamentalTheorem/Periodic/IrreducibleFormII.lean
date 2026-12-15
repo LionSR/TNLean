@@ -77,7 +77,7 @@ structure IsIrreducibleFormIIBlock {D : ℕ} (A : MPTensor α (Fin D)) : Prop wh
   exists_diag_fixedPoint :
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ,
       ρ.PosDef ∧ ρ.IsDiag ∧ ρ.trace = 1 ∧
-      Kraus.transferMap (ι := α) (n := Fin D) A ρ = ρ
+      Kraus.mapLM (ι := α) (n := Fin D) A ρ = ρ
 
 /-- An irreducible-form-II block has positive bond dimension, since a trace-one matrix cannot
 live on a zero-dimensional bond space.
@@ -108,12 +108,12 @@ theorem IsIrreducibleFormIIBlock.exists_unique_diagonal_fixedPoint {D : ℕ}
     ∃ d : Fin D → ℝ,
       (∀ i, 0 < d i) ∧
       (∑ i : Fin D, d i = 1) ∧
-      Kraus.transferMap (ι := α) (n := Fin D) A
+      Kraus.mapLM (ι := α) (n := Fin D) A
         (Matrix.diagonal fun i => (d i : ℂ)) =
         Matrix.diagonal (fun i => (d i : ℂ)) ∧
       ∀ σ : Matrix (Fin D) (Fin D) ℂ,
         σ.PosSemidef → σ.trace = 1 →
-        Kraus.transferMap (ι := α) (n := Fin D) A σ = σ →
+        Kraus.mapLM (ι := α) (n := Fin D) A σ = σ →
         σ = Matrix.diagonal (fun i => (d i : ℂ)) := by
   obtain ⟨ρ, hρ_pd, hρ_diag, hρ_tr, hρ_fix⟩ := hA.exists_diag_fixedPoint
   have hρ_eq_diag : Matrix.diagonal (Matrix.diag ρ) = ρ := hρ_diag.diagonal_diag
@@ -139,7 +139,7 @@ theorem IsIrreducibleFormIIBlock.exists_unique_diagonal_fixedPoint {D : ℕ}
   have hρ_ne : ρ ≠ 0 := by
     intro h0
     simp [h0] at hρ_tr
-  have hIrrMap : IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) A) :=
+  have hIrrMap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hA.irreducible
   refine ⟨d, hd_pos, hd_sum, by rwa [← hρ_mat], ?_⟩
   intro σ hσ_psd hσ_tr hσ_fix
@@ -185,8 +185,8 @@ theorem exists_unitary_isIrreducibleFormIIBlock {D : ℕ} [NeZero D]
       IsIrreducibleFormIIBlock B ∧
       GaugeEquiv A B ∧
       SameMPV A B ∧
-      peripheralEigenvalues (Kraus.transferMap (ι := α) (n := Fin D) B) =
-        peripheralEigenvalues (Kraus.transferMap (ι := α) (n := Fin D) A) := by
+      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) B) =
+        peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) := by
   classical
   obtain ⟨U, Λ₀, hΛ₀_pd, hΛ₀_diag, hLeftB, hΛ₀_fix⟩ :=
     exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleFamily
@@ -197,15 +197,15 @@ theorem exists_unitary_isIrreducibleFormIIBlock {D : ℕ} [NeZero D]
     refine ⟨(unitaryGL U)⁻¹, fun i => ?_⟩
     simp [B, unitaryGL]
   obtain ⟨C, hC, hSim⟩ := hGauge.transferMap_eq_similarityMap
-  have hIrrMapB : IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) B) := by
+  have hIrrMapB : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) B) := by
     rw [hSim]
     exact isIrreducibleMap_similarity (D := D) hC
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
   have hIrrB : Kraus.IsIrreducibleFamily B :=
     Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM B hIrrMapB
   have hPerEq :
-      peripheralEigenvalues (Kraus.transferMap (ι := α) (n := Fin D) B) =
-        peripheralEigenvalues (Kraus.transferMap (ι := α) (n := Fin D) A) := by
+      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) B) =
+        peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) := by
     rw [hSim]
     exact peripheralEigenvalues_similarityMap_eq (D := D) C hC _
   have htrPos : (0 : ℂ) < Λ₀.trace := hΛ₀_pd.trace_pos
@@ -215,7 +215,7 @@ theorem exists_unitary_isIrreducibleFormIIBlock {D : ℕ} [NeZero D]
   have hΛ_diag : Λ.IsDiag := fun i j hij => by simp [Λ, hΛ₀_diag hij]
   have hΛ_tr : Λ.trace = 1 := by
     simp [Λ, Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ htrNe]
-  have hΛ_fix : Kraus.transferMap (ι := α) (n := Fin D) B Λ = Λ := by
+  have hΛ_fix : Kraus.mapLM (ι := α) (n := Fin D) B Λ = Λ := by
     simp [Λ, B, map_smul, hΛ₀_fix]
   have hSame : SameMPV A B := fun N σ => sameMPV_conj_unitary (D := D) A U N σ
   exact ⟨U, ⟨hIrrB, hLeftB, Λ, hΛ_pd, hΛ_diag, hΛ_tr, hΛ_fix⟩, hGauge, hSame, hPerEq⟩
@@ -344,7 +344,7 @@ theorem SectorDecomposition.exists_gaugeEquiv_isIrreducibleFormII_replaceBasis
       spectralRadius ℂ
         ((Module.End.toContinuousLinearMap
             (Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ))
-          (Kraus.transferMap (ι := α) (n := Fin (P.basisDim j)) (P.basis j))) = 1)
+          (Kraus.mapLM (ι := α) (n := Fin (P.basisDim j)) (P.basis j))) = 1)
     (hNonRep : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (P.basis i) (P.basis j)) :
     ∃ (B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
       (X : (j : Fin P.basisCount) → GL (Fin (P.basisDim j)) ℂ),

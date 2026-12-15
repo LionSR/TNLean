@@ -139,9 +139,8 @@ theorem trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap
 /-- The matrix trace of a power of an MPS transfer matrix is its self-overlap. -/
 theorem trace_transferMatrix_transferMap_pow_eq_mpvOverlap
     {α : Type*} [Fintype α] {D : ℕ} [NeZero D] (A : MPTensor α (Fin D)) (N : ℕ) :
-    Matrix.trace (transferMatrix (Kraus.transferMap A) ^ N) =
+    Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) =
       mpvOverlap (α := α) A A N := by
-  change Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) = mpvOverlap (α := α) A A N
   rw [← Kraus.mixedMapLM_self]
   exact trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap A A N
 

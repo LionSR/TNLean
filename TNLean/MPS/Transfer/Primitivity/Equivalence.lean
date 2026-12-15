@@ -25,7 +25,7 @@ Sanz, Pérez-García, Wolf and Cirac, *A quantum version of Wielandt's inequalit
 `MPSTensor.primitivity_tfae` is this proposition, with the source's
 hypotheses and each clause written out. The library has no predicate for any of
 the three: clause (b) is `Kraus.IsNormal A` by definition, and the peripheral
-part of clause (c) is `IsPrimitive (Kraus.transferMap A)`.
+part of clause (c) is `IsPrimitive (Kraus.mapLM A)`.
 
 The three implications closing the cycle are **(b) → (a)**
 (`exists_vectorSpreadSpan_eq_top_of_isNormal`), **(a) → (c)** (the finite-Kraus
@@ -99,16 +99,16 @@ theorem primitivity_tfae [Fintype α] [NeZero D]
       ∃ q : ℕ, 0 < q ∧ ∀ φ : Fin D → ℂ, φ ≠ 0 → Kraus.vectorSpreadSpan A φ q = ⊤,
       ∃ n : ℕ, 0 < n ∧ Kraus.wordSpan A n = ⊤,
       ∃ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosDef ∧
-        Kraus.transferMap A ρ = ρ ∧
+        Kraus.mapLM A ρ = ρ ∧
         (∀ σ : Matrix (Fin D) (Fin D) ℂ,
-          Kraus.transferMap A σ = σ → ∃ c : ℂ, σ = c • ρ) ∧
-        IsPrimitive (Kraus.transferMap A)] := by
+          Kraus.mapLM A σ = σ → ∃ c : ℂ, σ = c • ρ) ∧
+        IsPrimitive (Kraus.mapLM A)] := by
   tfae_have 2 → 1 := exists_vectorSpreadSpan_eq_top_of_isNormal A
   tfae_have 1 → 3 := by
     rintro ⟨q, -, hq⟩
-    have hIrr : IsIrreducibleMap (Kraus.transferMap A) := by
+    have hIrr : IsIrreducibleMap (Kraus.mapLM A) := by
       simpa only using Kraus.isIrreducibleMap_mapLM_of_vectorSpreadSpan_eq_top A hq
-    have hPrim : IsPrimitive (Kraus.transferMap A) := by
+    have hPrim : IsPrimitive (Kraus.mapLM A) := by
       simpa only using
         Kraus.isPrimitive_mapLM_of_isTP_of_vectorSpreadSpan_eq_top A hNorm hq
     obtain ⟨ρ, hP, hρ⟩ :=
@@ -120,7 +120,7 @@ theorem primitivity_tfae [Fintype α] [NeZero D]
     rintro ⟨ρ, hρ, hfix, hunique, hPrim⟩
     exact Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive A hNorm
       (isIrreducibleMap_of_channel_posDef_fixedPoint_unique
-        (Kraus.transferMap A) (Kraus.isChannel_mapLM A hNorm) ρ hρ hfix
+        (Kraus.mapLM A) (Kraus.isChannel_mapLM A hNorm) ρ hρ hfix
         (fun σ _ hσ ↦ hunique σ hσ)) hPrim
   tfae_finish
 
@@ -175,9 +175,9 @@ theorem wolf_theorem_6_15 [Fintype α] [NeZero D] (A : MPTensor α (Fin D))
     (hSpan : Kraus.IsNormal A) :
     ∃! ρ : Matrix (Fin D) (Fin D) ℂ,
       ρ ∈ densityMatrices D ∧ ρ.PosDef ∧
-      Kraus.transferMap A ρ = ρ ∧
+      Kraus.mapLM A ρ = ρ ∧
       ∀ σ : Matrix (Fin D) (Fin D) ℂ,
-        Kraus.transferMap A σ = σ → ∃ c : ℂ, σ = c • ρ := by
+        Kraus.mapLM A σ = σ → ∃ c : ℂ, σ = c • ρ := by
   obtain ⟨ρ₀, hPrim, hρ₀pd⟩ :=
     exists_hasComplementaryFixedPointGap_posDef_of_isNormal A hNorm hSpan
   have htr_pos : 0 < Matrix.trace ρ₀ := hρ₀pd.trace_pos
@@ -186,10 +186,10 @@ theorem wolf_theorem_6_15 [Fintype α] [NeZero D] (A : MPTensor α (Fin D))
   have hρpd : ρ.PosDef := hρ₀pd.smul (inv_pos.mpr htr_pos)
   have hρ_trace : Matrix.trace ρ = 1 := by
     rw [hρ_def, Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ htr_ne]
-  have hρ_fix : Kraus.transferMap A ρ = ρ := by
+  have hρ_fix : Kraus.mapLM A ρ = ρ := by
     rw [hρ_def, LinearMap.map_smul, hPrim.fixedPoint_is_fixed]
   have hunique : ∀ σ : Matrix (Fin D) (Fin D) ℂ,
-      Kraus.transferMap A σ = σ → ∃ c : ℂ, σ = c • ρ := by
+      Kraus.mapLM A σ = σ → ∃ c : ℂ, σ = c • ρ := by
     intro σ hσ
     refine ⟨Matrix.trace σ, ?_⟩
     calc σ = (Matrix.trace σ / Matrix.trace ρ₀) • ρ₀ := hPrim.fixedPoint_unique σ hσ

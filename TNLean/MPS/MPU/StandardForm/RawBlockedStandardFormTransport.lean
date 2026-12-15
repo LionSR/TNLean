@@ -204,7 +204,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 theorem IsMPU.twoSided_sourceGates_blockOp_isUnitary_of_three_sq_le [Nonempty α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) {k : ℕ} (hk : 3 * D * D ≤ k)
     {L R : Matrix (Fin D) (Fin D) ℂ} (hL : L.PosSemidef) (hR : R.PosSemidef)
-    (hT : ∀ X, Kraus.transferMap (normalizedFlattening (U.blockOp k)) X =
+    (hT : ∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp k)) X =
       Matrix.trace (L * X) • R)
     (S₁ : SourceCutSVD (sourceCutM₁ (U.blockOp k)) r[U.blockOp k])
     (S₂ : SourceCutSVD (sourceCutM₂ (U.blockOp k)) ℓ[U.blockOp k])
@@ -234,7 +234,7 @@ theorem IsMPU.twoSided_sourceGates_blockOp_isUnitary_of_three_sq_le [Nonempty α
 theorem IsMPU.twoSided_sourceGates_blockOp_isUnitary_pow_four [Nonempty α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     {L R : Matrix (Fin D) (Fin D) ℂ} (hL : L.PosSemidef) (hR : R.PosSemidef)
-    (hT : ∀ X, Kraus.transferMap (normalizedFlattening (U.blockOp (D ^ 4))) X =
+    (hT : ∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp (D ^ 4))) X =
       Matrix.trace (L * X) • R)
     (S₁ : SourceCutSVD (sourceCutM₁ (U.blockOp (D ^ 4))) r[U.blockOp (D ^ 4)])
     (S₂ : SourceCutSVD (sourceCutM₂ (U.blockOp (D ^ 4))) ℓ[U.blockOp (D ^ 4)])
@@ -274,7 +274,7 @@ theorem IsMPU.exists_raw_twoSided_twoSiteStandardFormData_of_three_sq_le [Nonemp
     ∃ (L R : Matrix (Fin D) (Fin D) ℂ) (_ : L.PosSemidef) (_ : R.PosSemidef)
       (hG₁ : (twoSidedSourceGram₁Of (sourceSVD₁ (U.blockOp k)) R).PosDef)
       (hG₂ : (twoSidedSourceGram₂Of (sourceSVD₂ (U.blockOp k)) L).PosDef),
-      (∀ X, Kraus.transferMap (normalizedFlattening (U.blockOp k)) X =
+      (∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp k)) X =
         Matrix.trace (L * X) • R) ∧
       Nonempty (TwoSiteStandardFormData ((U.blockOp k).blockOp 2)
         (twoSidedSourceFactors (U.blockOp k) L R hG₁ hG₂).sourceU
@@ -296,7 +296,7 @@ theorem IsMPU.exists_raw_twoSided_twoSiteStandardFormData_pow_four [Nonempty α]
     ∃ (L R : Matrix (Fin D) (Fin D) ℂ) (_ : L.PosSemidef) (_ : R.PosSemidef)
       (hG₁ : (twoSidedSourceGram₁Of (sourceSVD₁ (U.blockOp (D ^ 4))) R).PosDef)
       (hG₂ : (twoSidedSourceGram₂Of (sourceSVD₂ (U.blockOp (D ^ 4))) L).PosDef),
-      (∀ X, Kraus.transferMap (normalizedFlattening (U.blockOp (D ^ 4))) X =
+      (∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp (D ^ 4))) X =
         Matrix.trace (L * X) • R) ∧
       Nonempty (TwoSiteStandardFormData ((U.blockOp (D ^ 4)).blockOp 2)
         (twoSidedSourceFactors (U.blockOp (D ^ 4)) L R hG₁ hG₂).sourceU
@@ -333,10 +333,10 @@ theorem IsMPU.exists_twoSided_sourceGate_unitary_gauges_of_mpo_eq_of_three_sq_le
     (hmpo : ∀ N, 0 < N → mpo U₁ N = mpo U₂ N)
     {k : ℕ} (hk : max (3 * D₁ * D₁) (3 * D₂ * D₂) ≤ k)
     {L₁ R₁ : Matrix (Fin D₁) (Fin D₁) ℂ} (hL₁ : L₁.PosSemidef) (hR₁ : R₁.PosSemidef)
-    (hT₁ : ∀ X, Kraus.transferMap (normalizedFlattening (U₁.blockOp k)) X =
+    (hT₁ : ∀ X, Kraus.mapLM (normalizedFlattening (U₁.blockOp k)) X =
       Matrix.trace (L₁ * X) • R₁)
     {L₂ R₂ : Matrix (Fin D₂) (Fin D₂) ℂ} (hL₂ : L₂.PosSemidef) (hR₂ : R₂.PosSemidef)
-    (hT₂ : ∀ X, Kraus.transferMap (normalizedFlattening (U₂.blockOp k)) X =
+    (hT₂ : ∀ X, Kraus.mapLM (normalizedFlattening (U₂.blockOp k)) X =
       Matrix.trace (L₂ * X) • R₂)
     (S₁₁ : SourceCutSVD (sourceCutM₁ (U₁.blockOp k)) r[U₁.blockOp k])
     (S₁₂ : SourceCutSVD (sourceCutM₂ (U₁.blockOp k)) ℓ[U₁.blockOp k])
@@ -379,10 +379,10 @@ theorem IsMPU.exists_twoSided_sourceGate_unitary_gauges_of_mpo_eq_pow_four [None
     (hU₁ : IsMPU U₁) (hU₂ : IsMPU U₂)
     (hmpo : ∀ N, 0 < N → mpo U₁ N = mpo U₂ N)
     {L₁ R₁ : Matrix (Fin D₁) (Fin D₁) ℂ} (hL₁ : L₁.PosSemidef) (hR₁ : R₁.PosSemidef)
-    (hT₁ : ∀ X, Kraus.transferMap (normalizedFlattening (U₁.blockOp ((max D₁ D₂) ^ 4))) X =
+    (hT₁ : ∀ X, Kraus.mapLM (normalizedFlattening (U₁.blockOp ((max D₁ D₂) ^ 4))) X =
       Matrix.trace (L₁ * X) • R₁)
     {L₂ R₂ : Matrix (Fin D₂) (Fin D₂) ℂ} (hL₂ : L₂.PosSemidef) (hR₂ : R₂.PosSemidef)
-    (hT₂ : ∀ X, Kraus.transferMap (normalizedFlattening (U₂.blockOp ((max D₁ D₂) ^ 4))) X =
+    (hT₂ : ∀ X, Kraus.mapLM (normalizedFlattening (U₂.blockOp ((max D₁ D₂) ^ 4))) X =
       Matrix.trace (L₂ * X) • R₂)
     (S₁₁ : SourceCutSVD (sourceCutM₁ (U₁.blockOp ((max D₁ D₂) ^ 4)))
       r[U₁.blockOp ((max D₁ D₂) ^ 4)])
@@ -459,7 +459,7 @@ theorem IsMPU.exists_twoSided_mulTensor_sourceFactor_transport_of_three_sq_le [N
       (_ : L.PosSemidef) (hR : R.PosSemidef)
       (hG₁ : (twoSidedSourceGram₁Of (sourceSVD₁ W) R).PosDef)
       (hG₂ : (twoSidedSourceGram₂Of (sourceSVD₂ W) L).PosDef),
-      (∀ X, Kraus.transferMap (normalizedFlattening W) X = Matrix.trace (L * X) • R) ∧
+      (∀ X, Kraus.mapLM (normalizedFlattening W) X = Matrix.trace (L * X) • R) ∧
       Nonempty (TwoSiteStandardFormData (W.blockOp 2)
         (twoSidedSourceFactors W L R hG₁ hG₂).sourceU
         (twoSidedSourceFactors W L R hG₁ hG₂).sourceV) ∧
@@ -487,7 +487,7 @@ theorem IsMPU.exists_twoSided_mulTensor_sourceFactor_transport_pow_four [Nonempt
       (_ : L.PosSemidef) (hR : R.PosSemidef)
       (hG₁ : (twoSidedSourceGram₁Of (sourceSVD₁ W) R).PosDef)
       (hG₂ : (twoSidedSourceGram₂Of (sourceSVD₂ W) L).PosDef),
-      (∀ X, Kraus.transferMap (normalizedFlattening W) X = Matrix.trace (L * X) • R) ∧
+      (∀ X, Kraus.mapLM (normalizedFlattening W) X = Matrix.trace (L * X) • R) ∧
       Nonempty (TwoSiteStandardFormData (W.blockOp 2)
         (twoSidedSourceFactors W L R hG₁ hG₂).sourceU
         (twoSidedSourceFactors W L R hG₁ hG₂).sourceV) ∧

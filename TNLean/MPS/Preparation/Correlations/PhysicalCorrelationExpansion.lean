@@ -36,8 +36,8 @@ private theorem transfer_eigenvalue_of_complement_ne_zero {d D : ℕ}
     (A : MPSTensor d D) (hTP : ∑ i, (A i)ᴴ * A i = 1)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (htr : Matrix.trace ρ ≠ 0)
     {μ : ℂ} (hμ : μ ≠ 0)
-    (hEig : Module.End.HasEigenvalue (Kraus.transferMap A - fixedPointProj ρ htr) μ) :
-    Module.End.HasEigenvalue (Kraus.transferMap A) μ := by
+    (hEig : Module.End.HasEigenvalue (Kraus.mapLM A - fixedPointProj ρ htr) μ) :
+    Module.End.HasEigenvalue (Kraus.mapLM A) μ := by
   obtain ⟨v, hv⟩ := hEig.exists_hasEigenvector
   have hEv := Module.End.mem_eigenspace_iff.mp hv.1
   have hPtr : Matrix.trace (fixedPointProj ρ htr v) = Matrix.trace v := by
@@ -48,8 +48,8 @@ private theorem transfer_eigenvalue_of_complement_ne_zero {d D : ℕ}
     Kraus.isTracePreservingMap_mapLM_of_isTP A hTP v, hPtr, sub_self,
     Matrix.trace_smul, smul_eq_mul] at ht
   have hvtr : Matrix.trace v = 0 := (mul_eq_zero.mp ht.symm).resolve_left hμ
-  have hAev : Kraus.transferMap A v = μ • v := by
-    change Kraus.transferMap A v - (Matrix.trace v / Matrix.trace ρ) • ρ = μ • v at hEv
+  have hAev : Kraus.mapLM A v = μ • v := by
+    change Kraus.mapLM A v - (Matrix.trace v / Matrix.trace ρ) • ρ = μ • v at hEv
     simpa only [hvtr, zero_div, zero_smul, sub_zero] using hEv
   exact hasEigenvalue_of_eigenvector_eq _ μ v hAev hv.2
 
@@ -65,13 +65,13 @@ theorem physicalConnectedCorrelator_exists_normal_jordan_expansion {d D : ℕ}
     {A : MPSTensor d D} (hNormal : IsNormalTensor A)
     (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hTr : Matrix.trace ρ = 1) (hFix : Kraus.transferMap A ρ = ρ)
+    (hTr : Matrix.trace ρ = 1) (hFix : Kraus.mapLM A ρ = ρ)
     (L₁ L₂ : ℕ) (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ)
     (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ) :
     let htr : Matrix.trace ρ ≠ 0 := by simp [hTr]
-    let T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) := Kraus.transferMap A - fixedPointProj ρ htr
+    let T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) := Kraus.mapLM A - fixedPointProj ρ htr
     ∃ s : Finset ℂ, ∃ p : ℂ → Polynomial ℂ, ∃ t : ℕ → ℂ,
-      0 ∉ s ∧ (∀ μ ∈ s, Module.End.HasEigenvalue (Kraus.transferMap A) μ ∧ ‖μ‖ < 1) ∧
+      0 ∉ s ∧ (∀ μ ∈ s, Module.End.HasEigenvalue (Kraus.mapLM A) μ ∧ ‖μ‖ < 1) ∧
       (∀ μ ∈ s, (p μ).degree < (T.maxGenEigenspaceIndex μ : WithBot ℕ)) ∧
       (∀ n, D ^ 2 ≤ n → t n = 0) ∧
       ∀ n, physicalConnectedCorrelator A ρ htr L₁ L₂ X Y n =
@@ -80,7 +80,7 @@ theorem physicalConnectedCorrelator_exists_normal_jordan_expansion {d D : ℕ}
   let : NeZero D := ⟨hNormal.bondDim_ne_zero⟩
   dsimp only
   let htr : Matrix.trace ρ ≠ 0 := by simp [hTr]
-  let T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) := Kraus.transferMap A - fixedPointProj ρ htr
+  let T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) := Kraus.mapLM A - fixedPointProj ρ htr
   obtain ⟨s, p, t, hs0, hs, hp, ht, hsum⟩ :=
     physicalConnectedCorrelator_exists_jordan_expansion A ρ htr L₁ L₂ X Y
   refine ⟨s, p, t, hs0, ?_, hp, ?_, hsum⟩
@@ -111,18 +111,18 @@ The Jordan correction is documented in
 theorem _root_.MPTensor.IsNormalTensor.exists_physicalLeftRightCorrelation_jordan_expansion
     {d D : ℕ} {A : MPSTensor d D} (hNormal : IsNormalTensor A) :
     ∃ ℓ ρ : Matrix (Fin D) (Fin D) ℂ,
-      ℓ.PosDef ∧ ρ.PosDef ∧ Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ ∧
-      Kraus.transferMap A ρ = ρ ∧ Matrix.trace (ℓ * ρ) = 1 ∧
+      ℓ.PosDef ∧ ρ.PosDef ∧ Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ ∧
+      Kraus.mapLM A ρ = ρ ∧ Matrix.trace (ℓ * ρ) = 1 ∧
       ∃ B : MPSTensor d D, ∃ ρB : Matrix (Fin D) (Fin D) ℂ,
         ∃ htrB : Matrix.trace ρB ≠ 0, GaugeEquiv A B ∧ IsNormalTensor B ∧ (∑ i, (B i)ᴴ * B i = 1) ∧
-        ρB.PosDef ∧ Kraus.transferMap B ρB = ρB ∧ Matrix.trace ρB = 1 ∧
+        ρB.PosDef ∧ Kraus.mapLM B ρB = ρB ∧ Matrix.trace ρB = 1 ∧
         ∀ (L₁ L₂ : ℕ) (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ)
           (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ),
           let T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-            Kraus.transferMap B - fixedPointProj ρB htrB
+            Kraus.mapLM B - fixedPointProj ρB htrB
           ∃ s : Finset ℂ, ∃ p : ℂ → Polynomial ℂ, ∃ t : ℕ → ℂ,
             0 ∉ s ∧
-            (∀ μ ∈ s, Module.End.HasEigenvalue (Kraus.transferMap A) μ ∧ ‖μ‖ < 1) ∧
+            (∀ μ ∈ s, Module.End.HasEigenvalue (Kraus.mapLM A) μ ∧ ‖μ‖ < 1) ∧
             (∀ μ ∈ s, (p μ).degree < (T.maxGenEigenspaceIndex μ : WithBot ℕ)) ∧
             (∀ n, D ^ 2 ≤ n → t n = 0) ∧
             ∀ n, physicalLeftRightConnectedCorrelator A ℓ ρ L₁ L₂ X Y n =

@@ -110,7 +110,7 @@ absorbs the FNW transfer map on the left:
 (5.1)--(5.3), this is exactly stationarity of \(\rho\). -/
 theorem fnwLimitMap_mul_fnwTransferMap (A : MPTensor α (Fin D)) (ρ : Mat)
     (htr : Matrix.trace ρ ≠ 0)
-    (hρ : Kraus.transferMap A ρ = ρ) :
+    (hρ : Kraus.mapLM A ρ = ρ) :
     fnwLimitMap ρ htr * fnwTransferMap A = fnwLimitMap ρ htr := by
   classical
   ext B
@@ -124,7 +124,7 @@ and the rank-one projection identities, before the weighted norm of FNW
 equation (5.6) enters. -/
 theorem fnwTransferMap_sub_fnwLimitMap_pow (A : MPTensor α (Fin D)) (ρ : Mat)
     (htr : Matrix.trace ρ ≠ 0) (hA : IsLeftCanonical A)
-    (hρ : Kraus.transferMap A ρ = ρ) {n : ℕ} (hn : 1 ≤ n) :
+    (hρ : Kraus.mapLM A ρ = ρ) {n : ℕ} (hn : 1 ≤ n) :
     (fnwTransferMap A - fnwLimitMap ρ htr) ^ n =
       fnwTransferMap A ^ n - fnwLimitMap ρ htr := by
   classical

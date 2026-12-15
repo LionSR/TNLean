@@ -46,7 +46,7 @@ local notation "Mat₂" => Matrix (Fin 2) (Fin 2) ℂ
 /-- The source's physical rephasing leaves the ordinary AKLT transfer map
 unchanged. Source: arXiv:0802.0447, Example 1, lines 392–399. -/
 private lemma akltPGWSVC08_transferMap_eq :
-    Kraus.transferMap akltPGWSVC08Tensor = Kraus.transferMap akltTensor := by
+    Kraus.mapLM akltPGWSVC08Tensor = Kraus.mapLM akltTensor := by
   ext X : 1
   rw [← twistedTransferMap_one, ← twistedTransferMap_one]
   simpa using congrArg (fun E : Module.End ℂ Mat₂ => E X)
@@ -56,10 +56,10 @@ private lemma akltPGWSVC08_transferMap_eq :
 with eigenvalues one and `(-1/3)^L`. Source: arXiv:0802.0447, Example 1,
 lines 392–399; supporting finite-size calculation for `RL`. -/
 theorem akltPGWSVC08_transferMap_pow (L : ℕ) (X : Mat₂) :
-    (Kraus.transferMap akltPGWSVC08Tensor ^ L) X =
+    (Kraus.mapLM akltPGWSVC08Tensor ^ L) X =
       (-1 / 3 : ℂ) ^ L • X +
         (1 - (-1 / 3 : ℂ) ^ L) • ((Matrix.trace X / 2) • (1 : Mat₂)) := by
-  have hstep (Y : Mat₂) : Kraus.transferMap akltPGWSVC08Tensor Y =
+  have hstep (Y : Mat₂) : Kraus.mapLM akltPGWSVC08Tensor Y =
       (-1 / 3 : ℂ) • Y + (2 / 3 : ℂ) • ((Matrix.trace Y) • (1 : Mat₂)) := by
     rw [akltPGWSVC08_transferMap_eq, ← twistedTransferMap_one]
     rw [show (1 : Matrix (Fin 3) (Fin 3) ℂ) = Matrix.diagonal (fun _ => 1) by simp]
@@ -82,7 +82,7 @@ theorem akltPGWSVC08_mpvState_inner_self (L : ℕ) :
     ⟪mpvState akltPGWSVC08Tensor L, mpvState akltPGWSVC08Tensor L⟫_ℂ =
       1 + 3 * (-1 / 3 : ℂ) ^ L := by
   rw [inner_mpvState_self_eq_trace]
-  have hp : Kraus.transferMap akltPGWSVC08Tensor ^ L =
+  have hp : Kraus.mapLM akltPGWSVC08Tensor ^ L =
       (-1 / 3 : ℂ) ^ L • (1 : Module.End ℂ Mat₂) +
         (1 - (-1 / 3 : ℂ) ^ L) •
           (Matrix.traceLinearMap (Fin 2) ℂ ℂ).smulRight ((1 / 2 : ℂ) • (1 : Mat₂)) := by

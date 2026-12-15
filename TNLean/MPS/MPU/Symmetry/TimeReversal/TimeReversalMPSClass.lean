@@ -83,7 +83,7 @@ theorem IsMPUCanonicalFormII.normalizedDiagonal_sq_eq_fixedPairProjector
   -- `E |ρ) = |ρ)`.
   have hEρ : E *ᵥ (fun x : Fin (D * D) ↦ hU.ρ.vec (finProdFinEquiv.symm x)) =
       fun x ↦ hU.ρ.vec (finProdFinEquiv.symm x) := by
-    have h := transferMatrix_mulVec_eq (Kraus.transferMap (normalizedFlattening U)) hU.ρ
+    have h := transferMatrix_mulVec_eq (Kraus.mapLM (normalizedFlattening U)) hU.ρ
     rw [hU.ρ_fixed] at h
     simp only [E, normalizedDiagonal_doubleLayerTensor]
     ext x

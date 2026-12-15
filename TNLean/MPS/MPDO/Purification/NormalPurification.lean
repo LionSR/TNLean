@@ -90,8 +90,8 @@ private theorem sum_purificationTensor {β : Type*} [AddCommMonoid β]
 /-- A unitary spin twist leaves the transfer map of the purifying tensor unchanged. -/
 theorem transferMap_purificationTensor_spinTwist {u : Matrix (Fin d) (Fin d) ℂ}
     (hu : uᴴ * u = 1) (A : Fin d → Fin dK → Matrix (Fin D') (Fin D') ℂ) :
-    Kraus.transferMap (purificationTensor (spinTwist u A)) =
-      Kraus.transferMap (purificationTensor A) := by
+    Kraus.mapLM (purificationTensor (spinTwist u A)) =
+      Kraus.mapLM (purificationTensor A) := by
   refine LinearMap.ext fun X => ?_
   rw [Kraus.transferMap_apply, Kraus.transferMap_apply,
     sum_purificationTensor (f := fun B => B * X * Bᴴ),

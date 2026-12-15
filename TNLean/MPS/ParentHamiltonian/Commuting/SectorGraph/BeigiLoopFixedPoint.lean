@@ -263,7 +263,7 @@ theorem transferMap_minimalLoopCoordinateTensor
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight)
     (Z : Matrix (Fin (F.loopSchmidtRank l))
       (Fin (F.loopSchmidtRank l)) ℂ) :
-    Kraus.transferMap (F.minimalLoopCoordinateTensor l) Z =
+    Kraus.mapLM (F.minimalLoopCoordinateTensor l) Z =
       Matrix.trace
           ((F.loopSchmidtFactorization l).rightFactorᴴ *
             (F.loopSchmidtFactorization l).rightFactor * Z) •
@@ -337,10 +337,10 @@ identity itself is the local rank-factorization calculation recorded in
 `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
 theorem transferMap_minimalLoopCoordinateTensor_comp_self
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight) :
-    Kraus.transferMap (F.minimalLoopCoordinateTensor l) ∘ₗ
-        Kraus.transferMap (F.minimalLoopCoordinateTensor l) =
+    Kraus.mapLM (F.minimalLoopCoordinateTensor l) ∘ₗ
+        Kraus.mapLM (F.minimalLoopCoordinateTensor l) =
       (((F.loopBondNorm l) ^ 2 : ℝ) : ℂ) •
-        Kraus.transferMap (F.minimalLoopCoordinateTensor l) := by
+        Kraus.mapLM (F.minimalLoopCoordinateTensor l) := by
   apply LinearMap.ext
   intro Z
   simp only [LinearMap.comp_apply, LinearMap.smul_apply]
@@ -350,7 +350,7 @@ theorem transferMap_minimalLoopCoordinateTensor_comp_self
     (F.loopSchmidtFactorization l).leftFactorᴴ
   have hformula (W : Matrix (Fin (F.loopSchmidtRank l))
       (Fin (F.loopSchmidtRank l)) ℂ) :
-      Kraus.transferMap (F.minimalLoopCoordinateTensor l) W =
+      Kraus.mapLM (F.minimalLoopCoordinateTensor l) W =
         Matrix.trace (Q * W) • P := by
     simpa only [Q, P, Matrix.mul_assoc] using
       F.transferMap_minimalLoopCoordinateTensor l W
@@ -371,7 +371,7 @@ theorem transferMap_normalizedMinimalLoopCoordinateTensor
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight)
     (Z : Matrix (Fin (F.loopSchmidtRank l))
       (Fin (F.loopSchmidtRank l)) ℂ) :
-    Kraus.transferMap (F.normalizedMinimalLoopCoordinateTensor l) Z =
+    Kraus.mapLM (F.normalizedMinimalLoopCoordinateTensor l) Z =
       (((F.loopBondNorm l : ℂ) ^ 2)⁻¹ *
         Matrix.trace
           ((F.loopSchmidtFactorization l).rightFactorᴴ *
@@ -407,7 +407,7 @@ theorem normalizedMinimalLoopCoordinateTensor_isTransferIdempotent
   let c : ℂ := ((F.loopBondNorm l : ℂ) ^ 2)⁻¹
   have hformula (W : Matrix (Fin (F.loopSchmidtRank l))
       (Fin (F.loopSchmidtRank l)) ℂ) :
-      Kraus.transferMap (F.normalizedMinimalLoopCoordinateTensor l) W =
+      Kraus.mapLM (F.normalizedMinimalLoopCoordinateTensor l) W =
         (c * Matrix.trace (Q * W)) • P := by
     simpa only [Q, P, c, Matrix.mul_assoc] using
       F.transferMap_normalizedMinimalLoopCoordinateTensor l W
@@ -435,8 +435,8 @@ theorem normalizedMinimalLoopTensor_isTransferIdempotent
     simpa only [Matrix.star_eq_conjTranspose] using
       Unitary.mul_star_self_of_mem F.unitary_mem
   have htransfer :
-      Kraus.transferMap (F.normalizedMinimalLoopTensor l) =
-        Kraus.transferMap (F.normalizedMinimalLoopCoordinateTensor l) := by
+      Kraus.mapLM (F.normalizedMinimalLoopTensor l) =
+        Kraus.mapLM (F.normalizedMinimalLoopCoordinateTensor l) := by
     rw [F.normalizedMinimalLoopTensor_eq_rotatePhysical l,
       transferMap_rotatePhysical _ F.unitary hunitary]
   rw [IsTransferIdempotent, htransfer]

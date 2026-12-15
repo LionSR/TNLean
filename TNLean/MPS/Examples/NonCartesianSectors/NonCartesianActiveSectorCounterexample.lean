@@ -154,7 +154,7 @@ that one of all its sector coefficients has modulus one. -/
 lemma transferMap_posDef_eigenvalue_lt_one
     {rho : Matrix (Fin 2) (Fin 2) ℂ} {r : ℝ}
     (hrho : rho.PosDef)
-    (hEig : Kraus.transferMap tensor rho = (r : ℂ) • rho) :
+    (hEig : Kraus.mapLM tensor rho = (r : ℂ) • rho) :
     r < 1 := by
   have hrho_ne : rho ≠ 0 := (Matrix.PosDef.isUnit hrho).ne_zero
   have htracePos :
@@ -222,7 +222,7 @@ as an immediate consequence of the candidate's strict estimate. -/
 lemma transferMap_posDef_eigenvalue_le_one
     {rho : Matrix (Fin 2) (Fin 2) ℂ} {r : ℝ}
     (hrho : rho.PosDef)
-    (hEig : Kraus.transferMap tensor rho = (r : ℂ) • rho) :
+    (hEig : Kraus.mapLM tensor rho = (r : ℂ) • rho) :
     r ≤ 1 :=
   (transferMap_posDef_eigenvalue_lt_one hrho hEig).le
 
@@ -279,23 +279,23 @@ private theorem exists_scalar_and_leftCanonical_normalTensor_representations :
         starRingEnd ℂ (((Real.sqrt r : ℝ) : ℂ))⁻¹ = (r : ℂ)⁻¹
     rw [map_inv₀, Complex.conj_ofReal, ← mul_inv, ← Complex.ofReal_mul,
       Real.mul_self_sqrt hr.le]
-  have hmap : Kraus.transferMap A = (r : ℂ)⁻¹ • Kraus.transferMap tensor := by
+  have hmap : Kraus.mapLM A = (r : ℂ)⁻¹ • Kraus.mapLM tensor := by
     apply LinearMap.ext
     intro X
-    change Kraus.transferMap (fun i ↦ mu⁻¹ • tensor i) X =
-      (r : ℂ)⁻¹ • Kraus.transferMap tensor X
+    change Kraus.mapLM (fun i ↦ mu⁻¹ • tensor i) X =
+      (r : ℂ)⁻¹ • Kraus.mapLM tensor X
     rw [MPSTensor.transferMap_smul, hmumu]
   have hr_ne : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
-  have hfix : Kraus.transferMap A rho = rho := by
+  have hfix : Kraus.mapLM A rho = rho := by
     rw [hmap, LinearMap.smul_apply, hEig, smul_smul,
       inv_mul_cancel₀ hr_ne, one_smul]
   have hRadius :
       spectralRadius ℂ
           ((Module.End.toContinuousLinearMap (Matrix (Fin 2) (Fin 2) ℂ))
-            (Kraus.transferMap A)) = 1 := by
+            (Kraus.mapLM A)) = 1 := by
     simpa using
       (spectralRadius_eq_of_posDef_eigenvector_of_irreducible_cp
-        (Kraus.transferMap A) (Kraus.isCPMap_mapLM A)
+        (Kraus.mapLM A) (Kraus.isCPMap_mapLM A)
         (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hAIrr)
         rho 1 hrho (by norm_num) (by simpa using hfix))
   obtain ⟨sigma, _, _, hLeft, hGauge, _⟩ :=

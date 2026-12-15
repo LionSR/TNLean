@@ -113,8 +113,8 @@ theorem exists_norm_polarPos_sub_le_transferMatrix
     ∃ K : ℝ, 0 ≤ K ∧ ∀ {α : Type} [Fintype α] (A : MPTensor α (Fin D)),
       ‖Matrix.polarPos (physicalMatrix A) -
           (CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)‖ ≤
-        K * ‖transferMatrix (Kraus.transferMap A) -
-          transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ := by
+        K * ‖transferMatrix (Kraus.mapLM A) -
+          transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ := by
   classical
   obtain ⟨K, hK, hgram⟩ := exists_norm_gram_transferMatrix_sub_le D
   have hpd : (σᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)).PosDef :=
@@ -137,8 +137,8 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le
     {D : ℕ} {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ {M : ℕ} [NeZero M] (α : Fin M → Type) [∀ j, Fintype (α j)]
       (A : ∀ j, MPTensor (α j) (Fin D)) {δ : ℝ}, 0 ≤ δ →
-      (∀ j, ‖transferMatrix (Kraus.transferMap (A j)) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ ≤ δ) →
+      (∀ j, ‖transferMatrix (Kraus.mapLM (A j)) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤ δ) →
       ‖Matrix.trace (List.ofFn fun j => transferMatrix
           (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor σ))).prod - 1‖ ≤
         C * (M * δ) * Real.exp (C * (M * δ)) := by
@@ -227,7 +227,7 @@ namespace MPSPreparation
 whole blocked tensor. This identifies the normalization with an ordered transfer product. -/
 theorem ofReal_norm_chainState_sq {d D N : ℕ} [NeZero D] (A : MPSChainTensor (Fin d) (Fin D) N) :
     ((‖chainState A‖ ^ 2 : ℝ) : ℂ) =
-      Matrix.trace (transferMatrix (Kraus.transferMap (MPSChainTensor.eval A))) := by
+      Matrix.trace (transferMatrix (Kraus.mapLM (MPSChainTensor.eval A))) := by
   classical
   rw [← pow_one (transferMatrix _), trace_transferMatrix_transferMap_pow_eq_mpvOverlap]
   rw [EuclideanSpace.norm_sq_eq, mpvOverlap]
@@ -260,23 +260,23 @@ theorem exists_abs_norm_chainState_sq_sub_one_le {D : ℕ}
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosSemidef) (htr : σ.trace = 1) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ {d N : ℕ} (A : MPSChainTensor (Fin d) (Fin D) N),
       |‖chainState A‖ ^ 2 - 1| ≤ K *
-        ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval A)) -
-          transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ := by
+        ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval A)) -
+          transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ := by
   have := Matrix.neZero_of_trace_eq_one htr
   let trL := LinearMap.toContinuousLinearMap (Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ)
   refine ⟨‖trL‖, norm_nonneg _, fun {d N} A => ?_⟩
-  have htrace : Matrix.trace (transferMatrix (Kraus.transferMap (fixedPointTensor σ))) = 1 := by
+  have htrace : Matrix.trace (transferMatrix (Kraus.mapLM (fixedPointTensor σ))) = 1 := by
     simpa only [pow_one] using
       (trace_transferMatrix_transferMap_pow_eq_mpvOverlap (fixedPointTensor σ) 1).trans
         (mpvOverlap_fixedPointTensor_self hσ htr 1)
   have heq : ((‖chainState A‖ ^ 2 - 1 : ℝ) : ℂ) =
-      trL (transferMatrix (Kraus.transferMap (MPSChainTensor.eval A)) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor σ))) := by
+      trL (transferMatrix (Kraus.mapLM (MPSChainTensor.eval A)) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor σ))) := by
     change _ = Matrix.trace _
     rw [Matrix.trace_sub, htrace, Complex.ofReal_sub, Complex.ofReal_one,
       ofReal_norm_chainState_sq]
-  have h := trL.le_opNorm (transferMatrix (Kraus.transferMap (MPSChainTensor.eval A)) -
-    transferMatrix (Kraus.transferMap (fixedPointTensor σ)))
+  have h := trL.le_opNorm (transferMatrix (Kraus.mapLM (MPSChainTensor.eval A)) -
+    transferMatrix (Kraus.mapLM (fixedPointTensor σ)))
   rw [← heq, Complex.norm_real, Real.norm_eq_abs] at h
   exact h
 
@@ -294,10 +294,10 @@ theorem exists_one_sub_norm_inner_chainPosState_le
     ∃ C : ℝ, 0 < C ∧ ∀ {d N M : ℕ} [NeZero M]
       (A : MPSChainTensor (Fin d) (Fin D) N) (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N) {δ : ℝ},
       0 ≤ δ →
-      (∀ j, ‖transferMatrix (Kraus.transferMap (chainBlockTensor A hN j)) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ ≤ δ) →
-      ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval A)) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ ≤ δ →
+      (∀ j, ‖transferMatrix (Kraus.mapLM (chainBlockTensor A hN j)) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤ δ) →
+      ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval A)) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤ δ →
       1 - ‖⟪pairFamilyVector (fun _ : Fin M => fixedPointPair σ),
         (‖chainPosState A hN‖ : ℂ)⁻¹ • chainPosState A hN⟫_ℂ‖ ≤ C * (M * δ) := by
   obtain ⟨Co, hCo, hover⟩ := exists_norm_trace_prod_polarPos_sub_one_le hσ htr
@@ -359,8 +359,8 @@ theorem exists_isPairApproximable_of_ordered_mixing {D : ℕ}
       (K r : ℝ), 0 < K → 0 < r → chainState A ≠ 0 →
       (∀ {M : ℕ} (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N) (j : Fin M), 0 < ℓ j →
         ‖transferMatrix ((List.ofFn fun i : Fin (ℓ j) =>
-            Kraus.transferMap (A (blockSite hN j i))).prod) -
-          transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ ≤
+            Kraus.mapLM (A (blockSite hN j i))).prod) -
+          transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤
             K * Real.exp (-(r * ℓ j))) →
       ∀ q : ℕ, 0 < q → q ≤ N →
         ∃ (M : ℕ) (_ : 0 < M) (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N),
@@ -393,16 +393,16 @@ theorem exists_isPairApproximable_of_ordered_mixing {D : ℕ}
     rw [fixedPointPair_norm_sq hσ.posSemidef, htr]
   rw [hpair, zeroPad_ofChain]
   let δ := K * Real.exp (-(r * q))
-  have hblock : ∀ j, ‖transferMatrix (Kraus.transferMap (chainBlockTensor A hsum j)) -
-      transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ ≤ δ := by
+  have hblock : ∀ j, ‖transferMatrix (Kraus.mapLM (chainBlockTensor A hsum j)) -
+      transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤ δ := by
     intro j
     rw [chainBlockTensor, MPSChainTensor.transferMap_eval]
     refine (hmix ℓ hsum j (hq.trans_le (hℓq j))).trans ?_
     dsimp [δ]
     gcongr
     exact hℓq j
-  have hwhole : ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval A)) -
-      transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ ≤ δ := by
+  have hwhole : ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval A)) -
+      transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤ δ := by
     have hsingle : ∑ _ : Fin 1, N = N := by simp
     have hi := blockSite_singleton hsingle
     have h := hmix (fun _ : Fin 1 => N) hsingle 0
@@ -557,8 +557,8 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_min_of_ordered_mixing
         ∀ (N : ℕ) [NeZero N] (A : MPSChainTensor (Fin d) (Fin D) N), chainState A ≠ 0 →
           (∀ {M : ℕ} (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N) (j : Fin M), 0 < ℓ j →
             ‖transferMatrix ((List.ofFn fun i : Fin (ℓ j) =>
-                Kraus.transferMap (A (blockSite hN j i))).prod) -
-              transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ ≤
+                Kraus.mapLM (A (blockSite hN j i))).prod) -
+              transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤
                 K * Real.exp (-(r * ℓ j))) →
           ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
             let q := ⌈(1 / r) * Real.log (N / ε) + b⌉₊
@@ -631,8 +631,8 @@ private theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing_
     (hmix : ∀ (N : ℕ) [NeZero N] {M : ℕ} (ℓ : Fin M → ℕ)
       (hN : ∑ j, ℓ j = N) (j : Fin M), 0 < ℓ j →
       ‖transferMatrix ((List.ofFn fun i : Fin (ℓ j) =>
-          Kraus.transferMap (A N (blockSite hN j i))).prod) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ ≤
+          Kraus.mapLM (A N (blockSite hN j i))).prod) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤
           K * Real.exp (-(r * ℓ j))) :
     ∃ C : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
       ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ C * Real.log (N / ε) ∧
@@ -671,8 +671,8 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_ordered_mixing
     (hmix : ∀ (N : ℕ) [NeZero N] {M : ℕ} (ℓ : Fin M → ℕ)
       (hN : ∑ j, ℓ j = N) (j : Fin M), 0 < ℓ j →
       ‖transferMatrix ((List.ofFn fun i : Fin (ℓ j) =>
-          Kraus.transferMap (A N (blockSite hN j i))).prod) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ ≤
+          Kraus.mapLM (A N (blockSite hN j i))).prod) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤
           K * Real.exp (-(r * ℓ j))) :
     ∃ C : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (N : ℕ) [NeZero N],
       ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ C * Real.log (N / ε) ∧
@@ -698,8 +698,8 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_ordered_mixi
     (hmix : ∀ (N : ℕ) [NeZero N] {M : ℕ} (ℓ : Fin M → ℕ)
       (hN : ∑ j, ℓ j = N) (j : Fin M), 0 < ℓ j →
       ‖transferMatrix ((List.ofFn fun i : Fin (ℓ j) =>
-          Kraus.transferMap (A N (blockSite hN j i))).prod) -
-        transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ ≤
+          Kraus.mapLM (A N (blockSite hN j i))).prod) -
+        transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤
           K * Real.exp (-(r * ℓ j))) :
     ∃ N₀ : ℕ, ∃ C : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
       ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ C * Real.log (N / ε) ∧
@@ -721,8 +721,8 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_ordered_mixi
     rw [← MPSChainTensor.transferMap_eval] at ht
     have hb : |‖chainState (A N)‖ ^ 2 - 1| ≤ 1 / 2 := by
       calc |‖chainState (A N)‖ ^ 2 - 1|
-          ≤ Kn * ‖transferMatrix (Kraus.transferMap (MPSChainTensor.eval (A N))) -
-            transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ := hnorm _
+          ≤ Kn * ‖transferMatrix (Kraus.mapLM (MPSChainTensor.eval (A N))) -
+            transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ := hnorm _
         _ ≤ Kn * (K * Real.exp (-(r * N))) := mul_le_mul_of_nonneg_left ht hKn
         _ ≤ L * Real.exp (-(r * N)) := by
             dsimp only [L]

@@ -36,7 +36,7 @@ symmetries”, and Section II.F.2, projective virtual symmetry. -/
 theorem exists_unitary_virtualRep_polarDeformation
     {G : Type} [Group G] {d D : ℕ} [NeZero D]
     (A : MPSTensor d D) (hA : Kraus.IsInjective A)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (U : G →* Matrix.unitaryGroup (Fin d) ℂ)
     (hSym : IsOnSiteSymmetric A ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U)) :
     ∃ ω : ScalarCocycle G, ∃ ρ : ProjectiveRepresentation (D := D) ω,
@@ -67,7 +67,7 @@ isometric form. -/
 theorem cohomologousTo_polarIsometricTensor_of_isInjective_unital
     {G : Type} [Group G] {d D : ℕ} [NeZero D]
     (A : MPSTensor d D) (hA : Kraus.IsInjective A)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (U : G →* Matrix.unitaryGroup (Fin d) ℂ)
     (hSym : IsOnSiteSymmetric A ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U))
     {ω₀ ω₁ : ScalarCocycle G}
@@ -111,7 +111,7 @@ theorem exists_prepared_polarGappedInteractionPath_with_virtual_class
     ∃ (B : MPSTensor d D) (c : ℂ) (ω : ScalarCocycle G)
       (ρ : ProjectiveRepresentation (D := D) ω),
       c ≠ 0 ∧ GaugeEquiv (c • A) B ∧ Kraus.IsInjective B ∧
-      Kraus.transferMap B 1 = 1 ∧
+      Kraus.mapLM B 1 = 1 ∧
       (∀ L, parentInteraction A L = parentInteraction B L) ∧
       groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
         (ScalarCocycle.isMulCocycle₂_of_projRep ρ (NeZero.pos D))) =

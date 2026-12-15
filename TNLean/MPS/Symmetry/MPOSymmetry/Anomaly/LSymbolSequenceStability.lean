@@ -274,8 +274,8 @@ via an isometry `K` yields a unital tensor `C` with strictly positive fixed poin
 intertwining `Kᴴ * b i = C i * Kᴴ`, and the same simple eigenvalue `1` with spectral gap. -/
 theorem support_compression_properties {d k D : ℕ} [NeZero D]
     (b : MPSTensor d k) (hbU : Kraus.IsUnital b)
-    (hbDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b) 1) = 1)
-    (hbSpec : ∀ z ∈ spectrum ℂ (Kraus.transferMap b), z ≠ 1 → ‖z‖ < 1)
+    (hbDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b) 1) = 1)
+    (hbSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM b), z ≠ 1 → ‖z‖ < 1)
     (τ : Matrix (Fin k) (Fin k) ℂ) (hτ : τ.PosSemidef) (hτTr : τ.trace = 1)
     (hτFix : Kraus.adjointMap b τ = τ)
     (K : Matrix (Fin k) (Fin D) ℂ) (hK : K.IsIsometry) (hSupport : K * Kᴴ = hτ.supportProj)
@@ -287,8 +287,8 @@ theorem support_compression_properties {d k D : ℕ} [NeZero D]
     (Kᴴ * τ * K).trace = 1 ∧
     Kraus.adjointMap C (Kᴴ * τ * K) = Kᴴ * τ * K ∧
     Kᴴ * τ = (Kᴴ * τ * K) * Kᴴ ∧
-    (Kraus.transferMap C).charpoly.rootMultiplicity 1 = 1 ∧
-    (∀ z ∈ spectrum ℂ (Kraus.transferMap C), z ≠ 1 → ‖z‖ < 1) := by
+    (Kraus.mapLM C).charpoly.rootMultiplicity 1 = 1 ∧
+    (∀ z ∈ spectrum ℂ (Kraus.mapLM C), z ≠ 1 → ‖z‖ < 1) := by
   have hτFix' : Kraus.map (fun i ↦ (b i)ᴴ) τ = τ := by
     simpa only [Kraus.map_apply, Matrix.conjTranspose_conjTranspose, Kraus.adjointMap_apply]
       using hτFix
@@ -357,8 +357,8 @@ theorem support_compression_properties {d k D : ℕ} [NeZero D]
       _ = τC := by rw [show ∑ i, (b i)ᴴ * τ * b i = τ from hτFix]
   have hKτ : Kᴴ * τ = τC * Kᴴ := by
     rw [← hτ_eq]; simp only [← Matrix.mul_assoc, hKK, Matrix.one_mul]
-  have hspecC_sub : ∀ z ∈ spectrum ℂ (Kraus.transferMap C),
-      z ∈ spectrum ℂ (Kraus.transferMap b) := by
+  have hspecC_sub : ∀ z ∈ spectrum ℂ (Kraus.mapLM C),
+      z ∈ spectrum ℂ (Kraus.mapLM b) := by
     intro z hz
     have hevC : Module.End.HasEigenvalue (mixedAdjMapLM C C) z := by
       rw [Module.End.hasEigenvalue_iff_isRoot_charpoly, mixedAdjMapLM_charpoly_eq,
@@ -389,7 +389,7 @@ theorem support_compression_properties {d k D : ℕ} [NeZero D]
     rw [Module.End.hasEigenvalue_iff_isRoot_charpoly, mixedAdjMapLM_charpoly_eq,
       Kraus.mixedMapLM_self, ← Module.End.hasEigenvalue_iff_isRoot_charpoly] at hevb
     exact Module.End.hasEigenvalue_iff_mem_spectrum.mp hevb
-  have hCdim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap C) 1) = 1 := by
+  have hCdim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM C) 1) = 1 := by
     have hker_eq : ∀ {m : ℕ} (X : MPSTensor d m),
         LinearMap.ker (LinearMap.id - Kraus.adjointMapLM X) =
           Module.End.eigenspace (mixedAdjMapLM X X) 1 := fun X ↦ by
@@ -400,7 +400,7 @@ theorem support_compression_properties {d k D : ℕ} [NeZero D]
       exact eq_comm
     have hdim_adj_b : Module.finrank ℂ (Module.End.eigenspace (mixedAdjMapLM b b) 1) = 1 := by
       rw [← hker_eq b, MPSTensor.finrank_adjointFixedSpace_eq_transferFixedSpace b, hbDim]
-    have hdim_adj_C : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap C) 1) =
+    have hdim_adj_C : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM C) 1) =
         Module.finrank ℂ (Module.End.eigenspace (mixedAdjMapLM C C) 1) := by
       rw [← hker_eq C, MPSTensor.finrank_adjointFixedSpace_eq_transferFixedSpace C]
     rw [hdim_adj_C]
@@ -443,8 +443,8 @@ theorem support_compression_properties {d k D : ℕ} [NeZero D]
       simpa only [finrank_span_singleton hτC_pd.isUnit.ne_zero] using
         Submodule.finrank_mono hspan
     omega
-  have hCsimple : (Kraus.transferMap C).charpoly.rootMultiplicity 1 = 1 :=
-    simple_fixedEigenvalue_of_unital_positive (Kraus.transferMap C)
+  have hCsimple : (Kraus.mapLM C).charpoly.rootMultiplicity 1 = 1 :=
+    simple_fixedEigenvalue_of_unital_positive (Kraus.mapLM C)
       (Kraus.isPositiveMap_mapLM C) (Kraus.map_one_of_isUnital C hCU) hCdim
   exact ⟨hinter, hinterAdj, hCU, hτC_pd, hτC_tr, hτC_fix, hKτ, hCsimple,
     fun z hz h1 ↦ hbSpec z (hspecC_sub z hz) h1⟩
@@ -469,12 +469,12 @@ theorem eventually_relative_lSymbol_isMulCoboundary₂_of_tendsto_unital
     (B : ℕ → MPSTensor d k) (b : MPSTensor d k)
     (hB : Tendsto B atTop (𝓝 b))
     (hBnorm : ∀ n, Kraus.IsNormal (B n)) (hBU : ∀ n, Kraus.IsUnital (B n))
-    (hBsimple : ∀ n, (Kraus.transferMap (B n)).charpoly.rootMultiplicity 1 = 1)
-    (hBspec : ∀ n, ∀ z ∈ spectrum ℂ (Kraus.transferMap (B n)), z ≠ 1 → ‖z‖ < 1)
+    (hBsimple : ∀ n, (Kraus.mapLM (B n)).charpoly.rootMultiplicity 1 = 1)
+    (hBspec : ∀ n, ∀ z ∈ spectrum ℂ (Kraus.mapLM (B n)), z ≠ 1 → ‖z‖ < 1)
     (hinvB : ∀ n g, FixesMPV (F.tensor g) (B n)) (ad : ∀ n, ActionData F (B n))
     (hbU : Kraus.IsUnital b)
-    (hbDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b) 1) = 1)
-    (hbSpec : ∀ z ∈ spectrum ℂ (Kraus.transferMap b), z ≠ 1 → ‖z‖ < 1)
+    (hbDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b) 1) = 1)
+    (hbSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM b), z ≠ 1 → ‖z‖ < 1)
     (σ : ℕ → Matrix (Fin k) (Fin k) ℂ) (hσ : ∀ n, (σ n).PosDef)
     (hσTr : ∀ n, (σ n).trace = 1) (hσFix : ∀ n, Kraus.adjointMap (B n) (σ n) = σ n)
     (τ : Matrix (Fin k) (Fin k) ℂ) (hτ : τ.PosSemidef) (hτTr : τ.trace = 1)
@@ -517,8 +517,8 @@ theorem eventually_relative_lSymbol_isMulCoboundary₂_of_tendsto_unital
         simp only [Matrix.mulVec, dotProduct]
         exact tendsto_finsetSum _ fun t _ ↦ tendsto_const_nhds.mul (tendsto_pi_nhds.mp hmpv t)
     exact tendsto_nhds_unique hmul (hmpv.congr fun n ↦ (hinvB n g N hN).symm)
-  have hbsimple : (Kraus.transferMap b).charpoly.rootMultiplicity 1 = 1 :=
-    simple_fixedEigenvalue_of_unital_positive (Kraus.transferMap b)
+  have hbsimple : (Kraus.mapLM b).charpoly.rootMultiplicity 1 = 1 :=
+    simple_fixedEigenvalue_of_unital_positive (Kraus.mapLM b)
       (Kraus.isPositiveMap_mapLM b) (Kraus.map_one_of_isUnital b hbU) hbDim
   let Lsupp : ∀ g : G, Matrix (Fin k) (Fin (F.bondDim g * k)) ℂ := fun g ↦
     K * (τC * cdTilde.V g) * idKron (F.bondDim g) Kᴴ

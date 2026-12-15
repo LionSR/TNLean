@@ -94,7 +94,7 @@ theorem MultiBlockFusionPointwiseNormalMPSGroundPath.exists_uniform_unital_trans
         ∀ (B : ∀ x : Fin s, MPSTensor d (D x)),
           (∀ x, Kraus.IsNormal (B x)) → (∀ x, Kraus.IsUnital (B x)) →
           BlocksNotGaugePhaseEquiv B → IsMultiBlockGroundSpace (P.interaction γ) B →
-          ∀ (x : Fin s), ∀ z ∈ spectrum ℂ (Kraus.transferMap (B x)), z ≠ 1 → ‖z‖ ≤ q := by
+          ∀ (x : Fin s), ∀ z ∈ spectrum ℂ (Kraus.mapLM (B x)), z ≠ 1 → ‖z‖ ≤ q := by
   obtain ⟨q, hq0, hq1, hBnd⟩ := exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path
     P.interaction P.hermitian P.norm_le_one P.gap
   exact ⟨q, hq0, hq1, fun γ hγ D hD B hN hU hSep hGS x z hz hne ↦

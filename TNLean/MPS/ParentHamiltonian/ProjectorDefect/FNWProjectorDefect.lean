@@ -64,7 +64,7 @@ Lemma 6.2. -/
 private theorem norm_fnwOverlapRange_projector_defect_le [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    (hρfix : Kraus.transferMap A ρ = ρ) (ℓ m r : ℕ)
+    (hρfix : Kraus.mapLM A ρ = ρ) (ℓ m r : ℕ)
     (hminus : 0 < fnwLowerBoundaryConstant ρ hρ A m) :
     weighted_matrix_instances (Fin D) ρ hρ in
     ‖(LinearMap.range (fnwLeftOverlapMap ρ hρ A ℓ m r)).starProjection ∘L
@@ -472,7 +472,7 @@ right-hand side displays the separate linear and quadratic source terms. -/
 theorem wholeIncrement_groundProjection_defect_le_fnw [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    (hρfix : Kraus.transferMap A ρ = ρ) {L m : ℕ}
+    (hρfix : Kraus.mapLM A ρ = ρ) {L m : ℕ}
     (hInj : Kraus.IsNBlkInjective A L) (_hL : 0 < L) (hLm : L ≤ m)
     (r ℓ : ℕ) (_hℓ : 0 < ℓ) :
     ‖(reassocTailBoundaryMapES A r m ℓ).range.starProjection ∘L
@@ -496,7 +496,7 @@ omit [DecidableEq α] in
 theorem wholeIncrement_groundProjection_defect_le_fnw_factored [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (htr : Matrix.trace ρ = 1)
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    (hρfix : Kraus.transferMap A ρ = ρ) {L m : ℕ}
+    (hρfix : Kraus.mapLM A ρ = ρ) {L m : ℕ}
     (hInj : Kraus.IsNBlkInjective A L) (hL : 0 < L) (hLm : L ≤ m)
     (r ℓ : ℕ) (hℓ : 0 < ℓ) :
     ‖(reassocTailBoundaryMapES A r m ℓ).range.starProjection ∘L

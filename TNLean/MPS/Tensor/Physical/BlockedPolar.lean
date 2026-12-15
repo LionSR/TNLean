@@ -93,7 +93,7 @@ theorem injective_physicalMatrix_mulVec_of_isInjective {A : MPTensor α (Fin D)}
 /-- The transfer operator of `W · A` in terms of the Gram matrix `Wᴴ W`. -/
 theorem transferMap_rotatePhysical_apply (W : Matrix β α ℂ) (A : MPTensor α (Fin D))
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.transferMap (rotatePhysical W A) X =
+    Kraus.mapLM (rotatePhysical W A) X =
       ∑ l, (rotatePhysical (Wᴴ * W) A l) * X * (A l)ᴴ := by
   simp only [Kraus.transferMap_apply, rotatePhysical, Matrix.conjTranspose_sum,
     Matrix.conjTranspose_smul, Finset.sum_mul, Finset.mul_sum, Matrix.mul_apply,
@@ -113,7 +113,7 @@ arXiv:2307.01696, eq. `eq:B_TM` (first equality) and Supplemental Material, "Pro
 and extension to non-normal tensors": `V†V = Π` and `Π P = P` give `E_{VP} = E_P`. -/
 theorem transferMap_rotatePhysical_eq (W : Matrix β α ℂ) (A : MPTensor α (Fin D))
     (hW : rotatePhysical (Wᴴ * W) A = A) :
-    Kraus.transferMap (rotatePhysical W A) = Kraus.transferMap A := by
+    Kraus.mapLM (rotatePhysical W A) = Kraus.mapLM A := by
   ext1 X
   rw [transferMap_rotatePhysical_apply, hW, Kraus.transferMap_apply]
 
@@ -289,7 +289,7 @@ arXiv:2307.01696, eq. `eq:B_TM`, first equality (stated there for injective `B`;
 every tensor since `V†V = Π` and `Π P = P`, as in the Supplemental Material, "Proof of
 Lemma 1 and extension to non-normal tensors"). -/
 theorem transferMap_polarPosTensor (B : MPTensor α (Fin D)) :
-    Kraus.transferMap (polarPosTensor B) = Kraus.transferMap B := by
+    Kraus.mapLM (polarPosTensor B) = Kraus.mapLM B := by
   conv_rhs => rw [← rotatePhysical_polarIsoMatrix_polarPosTensor B]
   rw [transferMap_rotatePhysical_eq]
   rw [conjTranspose_polarIsoMatrix_mul_polarIsoMatrix, rotatePhysical_polarSupportMatrix]
@@ -319,7 +319,7 @@ theorem posDef_polarPosMatrix_of_isInjective {B : MPTensor α (Fin D)}
 
 arXiv:2307.01696, text after eq. `eq:B` (`E_B = E_A^q`) and eq. `eq:B_TM` (first equality). -/
 theorem transferMap_polarPosTensor_block (A : MPTensor α (Fin D)) (q : ℕ) :
-    Kraus.transferMap (polarPosTensor (Kraus.block A q)) = Kraus.transferMap A ^ q := by
+    Kraus.mapLM (polarPosTensor (Kraus.block A q)) = Kraus.mapLM A ^ q := by
   rw [transferMap_polarPosTensor, Kraus.transferMap_block]
 
 /-- **Polar form of the blocked periodic state**: for `N = qM` sites, the periodic state of

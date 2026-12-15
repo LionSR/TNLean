@@ -250,7 +250,7 @@ theorem exists_diagonal_unitary_of_irreducibleForm_physical_symmetry
     (hIrr : ∀ j, Kraus.IsIrreducibleFamily (A j))
     (hRad : ∀ j, spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin (dim j)) (Fin (dim j)) ℂ))
-        (Kraus.transferMap (A j))) = 1)
+        (Kraus.mapLM (A j))) = 1)
     (hTP : ∀ j, IsLeftCanonical (A j))
     (u : Matrix α α ℂ) (hu : u ∈ Matrix.unitaryGroup α ℂ)
     (hSym : SameMPV₂Pos (toTensorFromBlocks μ A)

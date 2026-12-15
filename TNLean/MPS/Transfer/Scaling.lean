@@ -27,7 +27,7 @@ variable {α : Type*} [Fintype α] {D : ℕ}
 /-- Scaling an MPS tensor by `c` scales the transfer map by `c * star c`. -/
 theorem transferMap_smul (c : ℂ) {α : Type*} [Fintype α] (A : MPTensor α (Fin D))
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.transferMap (fun i => c • A i) X = (c * starRingEnd ℂ c) • Kraus.transferMap A X := by
+    Kraus.mapLM (fun i => c • A i) X = (c * starRingEnd ℂ c) • Kraus.mapLM A X := by
   simp only [Kraus.transferMap_apply, Matrix.conjTranspose_smul]
   simp_rw [smul_mul_assoc, mul_smul_comm, smul_smul, ← Finset.smul_sum]
   rfl
@@ -36,7 +36,7 @@ theorem transferMap_smul (c : ℂ) {α : Type*} [Fintype α] (A : MPTensor α (F
 map unchanged. -/
 theorem transferMap_smul_eq_of_norm_eq_one
     (A : MPTensor α (Fin D)) (c : ℂ) (hc : ‖c‖ = 1) :
-    Kraus.transferMap (fun i => c • A i) = Kraus.transferMap A := by
+    Kraus.mapLM (fun i => c • A i) = Kraus.mapLM A := by
   apply LinearMap.ext
   intro X
   rw [transferMap_smul]
@@ -49,21 +49,21 @@ theorem spectralRadius_transferMap_smul [Nonempty (Fin D)]
     (c : ℂ) (hc : c ≠ 0) (A : MPTensor α (Fin D)) :
     spectralRadius ℂ
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.transferMap (fun i => c • A i))) =
+          (Kraus.mapLM (fun i => c • A i))) =
       (ENNReal.ofNNReal ‖c‖₊) ^ 2 *
         spectralRadius ℂ
           ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-            (Kraus.transferMap A)) := by
+            (Kraus.mapLM A)) := by
   let E := (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-    (Kraus.transferMap A)
+    (Kraus.mapLM A)
   have hmap :
       (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.transferMap (fun i => c • A i)) =
+          (Kraus.mapLM (fun i => c • A i)) =
         (c * starRingEnd ℂ c) • E := by
     apply ContinuousLinearMap.ext
     intro X
-    change Kraus.transferMap (fun i => c • A i) X =
-      (c * starRingEnd ℂ c) • Kraus.transferMap A X
+    change Kraus.mapLM (fun i => c • A i) X =
+      (c * starRingEnd ℂ c) • Kraus.mapLM A X
     exact transferMap_smul c A X
   rw [hmap]
   change spectralRadius ℂ ((c * starRingEnd ℂ c) • E) =
@@ -142,7 +142,7 @@ theorem isPeriodic_smul_of_norm_one
     (A : MPTensor α (Fin D)) (hA : IsPeriodic m A) :
     IsPeriodic m (fun i => c • A i) := by
   have hc_ne : c ≠ 0 := Complex.ne_zero_of_norm_eq_one hc
-  have hTransfer : Kraus.transferMap (fun i => c • A i) = Kraus.transferMap A :=
+  have hTransfer : Kraus.mapLM (fun i => c • A i) = Kraus.mapLM A :=
     transferMap_smul_eq_of_norm_eq_one A c hc
   refine ⟨isIrreducibleFamily_smul hc_ne A hA.irreducible,
     leftCanonical_smul_of_norm_one c hc A hA.leftCanonical,

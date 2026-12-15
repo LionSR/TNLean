@@ -492,7 +492,7 @@ theorem exists_isOneRoundConversion_le_log_repeatedBlockSum [NeZero b]
     (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' → ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
     (μ : CopyWeights b m) (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
     {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
-    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.transferMap (Aj j) (σ j) = σ j) :
+    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.mapLM (Aj j) (σ j) = σ j) :
     ∃ a b' c : ℝ, 0 < a ∧ 1 ≤ b' ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 →
       ∀ (N q : ℕ) [NeZero N], 2 ≤ N → q ∣ N → a * Real.log (N / ε) + b' ≤ q →
         (q : ℝ) ≤ 2 * (a * Real.log (N / ε) + b') →

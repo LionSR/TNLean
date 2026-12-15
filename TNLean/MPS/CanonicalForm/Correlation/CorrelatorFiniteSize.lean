@@ -85,23 +85,23 @@ expansion `E_1^{N-s-1} = |R_1⟩⟨L_1| + …` of arXiv:2307.01696, Supplemental
 proof of Lemma 2. -/
 theorem exists_compl_pow_bound [NeZero D] {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L)
     (hL : Kraus.IsNBlkInjective A L) (hA : ∑ i, (A i)ᴴ * A i = 1)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.transferMap A ρ = ρ)
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.mapLM A ρ = ρ)
     (hρtr : Matrix.trace ρ = 1) (htr : Matrix.trace ρ ≠ 0) {lam₂ : ℂ}
-    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {r : ℝ} (hr : ‖lam₂‖ < r) :
     ∃ C : ℝ, 0 < C ∧ ∀ k : ℕ,
       ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
-        ((Kraus.transferMap A - fixedPointProj ρ htr) ^ k)‖ ≤ C * r ^ k := by
+        ((Kraus.mapLM A - fixedPointProj ρ htr) ^ k)‖ ≤ C * r ^ k := by
   classical
-  set E := Kraus.transferMap A with hE_def
+  set E := Kraus.mapLM A with hE_def
   set P := fixedPointProj ρ htr with hP_def
   set T := E - P with hT_def
   have hTP : IsTracePreservingMap E := Kraus.isTracePreservingMap_mapLM_of_isTP A hA
   have hr0 : 0 < r := (norm_nonneg _).trans_lt hr
   have hNormal : Kraus.IsNormal A := ⟨L, hL1, hL⟩
-  have hPer : IsPrimitive (Kraus.transferMap A) :=
+  have hPer : IsPrimitive (Kraus.mapLM A) :=
     isPrimitive_transferMap_of_isNormal A hA hNormal
-  have hIrr : IsIrreducibleMap (Kraus.transferMap A) :=
+  have hIrr : IsIrreducibleMap (Kraus.mapLM A) :=
     isIrreducibleMap_transferMap_of_isNormal A hNormal
   have hCh : IsChannel E := Kraus.isChannel_mapLM A hA
   obtain ⟨htr', hgap⟩ := spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel
@@ -165,30 +165,30 @@ Supplemental Material, proof of Lemma 2, after substituting
 `E_1^m = |R_1⟩⟨L_1| + (E_1 - |R_1⟩⟨L_1|)^m`. -/
 theorem mpvConnectedCorrelator_eq_of_compl {A : MPSTensor d D} {L : ℕ}
     (hA : ∑ i, (A i)ᴴ * A i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hρfix : Kraus.transferMap A ρ = ρ) (hρtr : Matrix.trace ρ = 1)
+    (hρfix : Kraus.mapLM A ρ = ρ) (hρtr : Matrix.trace ρ = 1)
     (htr : Matrix.trace ρ ≠ 0) (X Y : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ)
     {t n : ℕ} (ht : 1 ≤ t) (hn : 1 ≤ n) :
     mpvConnectedCorrelator A (L + t + L + n) 0 (L + t) X Y =
       (Matrix.trace (physicalObservableTransfer A L X ρ) *
           Matrix.trace (physicalObservableTransfer A L Y ρ) +
           limitCorrelator A ρ htr L X Y t +
-          LinearMap.trace ℂ _ (physicalObservableTransfer A L X * Kraus.transferMap A ^ t *
+          LinearMap.trace ℂ _ (physicalObservableTransfer A L X * Kraus.mapLM A ^ t *
             physicalObservableTransfer A L Y *
-            (Kraus.transferMap A - fixedPointProj ρ htr) ^ n)) /
-        (1 + LinearMap.trace ℂ _ ((Kraus.transferMap A - fixedPointProj ρ htr) ^
+            (Kraus.mapLM A - fixedPointProj ρ htr) ^ n)) /
+        (1 + LinearMap.trace ℂ _ ((Kraus.mapLM A - fixedPointProj ρ htr) ^
           (L + t + L + n))) -
       (Matrix.trace (physicalObservableTransfer A L X ρ) +
           LinearMap.trace ℂ _ (physicalObservableTransfer A L X *
-            (Kraus.transferMap A - fixedPointProj ρ htr) ^ (t + (L + n)))) /
-        (1 + LinearMap.trace ℂ _ ((Kraus.transferMap A - fixedPointProj ρ htr) ^
+            (Kraus.mapLM A - fixedPointProj ρ htr) ^ (t + (L + n)))) /
+        (1 + LinearMap.trace ℂ _ ((Kraus.mapLM A - fixedPointProj ρ htr) ^
           (L + t + L + n))) *
       ((Matrix.trace (physicalObservableTransfer A L Y ρ) +
           LinearMap.trace ℂ _ (physicalObservableTransfer A L Y *
-            (Kraus.transferMap A - fixedPointProj ρ htr) ^ (n + (L + t)))) /
-        (1 + LinearMap.trace ℂ _ ((Kraus.transferMap A - fixedPointProj ρ htr) ^
+            (Kraus.mapLM A - fixedPointProj ρ htr) ^ (n + (L + t)))) /
+        (1 + LinearMap.trace ℂ _ ((Kraus.mapLM A - fixedPointProj ρ htr) ^
           (L + t + L + n)))) := by
   classical
-  set E := Kraus.transferMap A with hE_def
+  set E := Kraus.mapLM A with hE_def
   set P := fixedPointProj ρ htr with hP_def
   set T := E - P with hT_def
   have hTP : IsTracePreservingMap E := Kraus.isTracePreservingMap_mapLM_of_isTP A hA

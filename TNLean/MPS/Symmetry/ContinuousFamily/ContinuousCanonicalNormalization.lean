@@ -141,8 +141,8 @@ theorem MPSTensor.continuous_rightPerronDensity_of_isInjective
     (hInj : ∀ t, Kraus.IsInjective (A t))
     (ρ : S → Matrix (Fin D) (Fin D) ℂ)
     (hρ : ∀ t, ρ t ∈ densityMatrices D)
-    (heig : ∀ t, Kraus.transferMap (A t) (ρ t) =
-      trace (Kraus.transferMap (A t) (ρ t)) • ρ t) : Continuous ρ := by
+    (heig : ∀ t, Kraus.mapLM (A t) (ρ t) =
+      trace (Kraus.mapLM (A t) (ρ t)) • ρ t) : Continuous ρ := by
   apply continuous_densityEigenvectorChoice (fun t => Kraus.mapLM (A t)) ?_
     (hT := fun t => Kraus.isPositiveMap_mapLM (A t))
     (hIrr := fun t => Kraus.injective_implies_irreducibleCP (A t) (hInj t))
@@ -162,7 +162,7 @@ theorem MPSTensor.exists_continuous_rightPerronPair_of_isInjective
     ∃ (ρ : S → Matrix (Fin D) (Fin D) ℂ) (r : S → ℝ),
       Continuous ρ ∧ Continuous r ∧ ∀ t,
         (ρ t).PosDef ∧ trace (ρ t) = 1 ∧ 0 < r t ∧
-          Kraus.transferMap (A t) (ρ t) = (r t : ℂ) • ρ t := by
+          Kraus.mapLM (A t) (ρ t) = (r t : ℂ) • ρ t := by
   choose ρ r hρ hr hρpd heig hmax using fun t =>
     exists_posDef_eigenvector_of_irreducible_positive_of_ne_zero
       (Kraus.mapLM (A t)) (Kraus.isPositiveMap_mapLM (A t))
@@ -209,7 +209,7 @@ private theorem exists_continuous_unitalNormalization
     ∃ (B : S → MPSTensor d D) (ρ : S → Matrix (Fin D) (Fin D) ℂ) (r : S → ℝ),
       Continuous B ∧ Continuous ρ ∧ Continuous r ∧ ∀ t,
         (ρ t).PosDef ∧ trace (ρ t) = 1 ∧ 0 < r t ∧
-        Kraus.transferMap (A t) (ρ t) = (r t : ℂ) • ρ t ∧
+        Kraus.mapLM (A t) (ρ t) = (r t : ℂ) • ρ t ∧
         B t = Kraus.spectralUnitalGauge (A t) (r t) (ρ t) ∧
         Kraus.IsUnital (B t) ∧
         MPTensor.GaugeEquiv ((↑((Real.sqrt (r t))⁻¹) : ℂ) • A t) (B t) := by
@@ -240,7 +240,7 @@ theorem MPSTensor.exists_local_continuous_unitalNormalization_of_isInjective
       ∃ (B : s → MPSTensor d D) (ρ : s → Matrix (Fin D) (Fin D) ℂ) (r : s → ℝ),
         Continuous B ∧ Continuous ρ ∧ Continuous r ∧ ∀ t,
           (ρ t).PosDef ∧ trace (ρ t) = 1 ∧ 0 < r t ∧
-          Kraus.transferMap (A t) (ρ t) = (r t : ℂ) • ρ t ∧
+          Kraus.mapLM (A t) (ρ t) = (r t : ℂ) • ρ t ∧
           B t = Kraus.spectralUnitalGauge (A t) (r t) (ρ t) ∧
           Kraus.IsUnital (B t) ∧
           GaugeEquiv ((↑((Real.sqrt (r t))⁻¹) : ℂ) • A t) (B t) := by
@@ -292,7 +292,7 @@ theorem MPSTensor.exists_local_continuous_canonicalNormalization_of_isInjective
         (r : s → ℝ) (σ : s → Matrix (Fin D) (Fin D) ℂ),
         Continuous B ∧ Continuous ρ ∧ Continuous r ∧ Continuous σ ∧ ∀ t,
           ((ρ t).PosDef ∧ trace (ρ t) = 1 ∧ 0 < r t ∧
-            Kraus.transferMap (A t) (ρ t) = (r t : ℂ) • ρ t ∧
+            Kraus.mapLM (A t) (ρ t) = (r t : ℂ) • ρ t ∧
             B t = Kraus.spectralUnitalGauge (A t) (r t) (ρ t) ∧
             Kraus.IsUnital (B t) ∧
             GaugeEquiv ((↑((Real.sqrt (r t))⁻¹) : ℂ) • A t) (B t)) ∧

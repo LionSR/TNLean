@@ -141,8 +141,8 @@ private theorem _root_.MPTensor.CanonicalFormData.linearIndependent_ambientBlock
 private theorem
     _root_.MPTensor.CanonicalFormData.exists_nonzero_transferMap_fixedVector_of_normal
     {n : ℕ} {B : MPTensor α (Fin n)} (hB : IsNormalTensor B) :
-    ∃ X : Matrix (Fin n) (Fin n) ℂ, X ≠ 0 ∧ Kraus.transferMap B X = X := by
-  have hone : (1 : ℂ) ∈ peripheralEigenvalues (Kraus.transferMap B) := by
+    ∃ X : Matrix (Fin n) (Fin n) ℂ, X ≠ 0 ∧ Kraus.mapLM B X = X := by
+  have hone : (1 : ℂ) ∈ peripheralEigenvalues (Kraus.mapLM B) := by
     rw [hB.primitive_transfer]
     simp
   obtain ⟨X, hX⟩ := hone.1.exists_hasEigenvector
@@ -164,7 +164,7 @@ private theorem _root_.MPTensor.CanonicalFormData.blockFixedVector_ne
 /-- The chosen normal-block vector is fixed by the unweighted block transfer map. -/
 private theorem _root_.MPTensor.CanonicalFormData.transferMap_blockFixedVector
     (data : CanonicalFormData A) (k : Fin data.r) :
-    Kraus.transferMap (data.blocks k) (data.blockFixedVector k) = data.blockFixedVector k :=
+    Kraus.mapLM (data.blocks k) (data.blockFixedVector k) = data.blockFixedVector k :=
   (Classical.choose_spec
     (exists_nonzero_transferMap_fixedVector_of_normal (data.blocks_normal k))).2
 
@@ -177,7 +177,7 @@ noncomputable def _root_.MPTensor.CanonicalFormData.transferEigenvalue
 `weight * star weight`. -/
 private theorem _root_.MPTensor.CanonicalFormData.transferMap_weightedBlock_blockFixedVector
     (data : CanonicalFormData A) (k : Fin data.r) :
-    Kraus.transferMap (fun i => data.weights k • data.blocks k i)
+    Kraus.mapLM (fun i => data.weights k • data.blocks k i)
         (data.blockFixedVector k) =
       data.transferEigenvalue k • data.blockFixedVector k := by
   rw [transferMap_smul, data.transferMap_blockFixedVector]
@@ -206,7 +206,7 @@ private theorem _root_.MPTensor.CanonicalFormData.ambientFixedVector_ne
 block eigenvalue `weight * star weight`. -/
 private theorem _root_.MPTensor.CanonicalFormData.transferMap_ambientFixedVector
     (data : CanonicalFormData A) (k : Fin data.r) :
-    Kraus.transferMap A (data.ambientFixedVector k) =
+    Kraus.mapLM A (data.ambientFixedVector k) =
       data.transferEigenvalue k • data.ambientFixedVector k := by
   rw [ambientFixedVector, transferMap_conj_of_intertwine A
     (fun i => data.weights k • data.blocks k i)
@@ -225,32 +225,32 @@ private theorem _root_.MPTensor.CanonicalFormData.transferEigenvalue_ne
 theorem _root_.MPTensor.CanonicalFormData.transferEigenvalue_eq_one
     (data : CanonicalFormData A)
     (htrace : ∀ N, 1 < N →
-      Matrix.trace (transferMatrix (Kraus.transferMap A) ^ N) = 1)
+      Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) = 1)
     (k : Fin data.r) :
     data.transferEigenvalue k = 1 := by
-  have hEig : Module.End.HasEigenvalue (Kraus.transferMap A) (data.transferEigenvalue k) :=
+  have hEig : Module.End.HasEigenvalue (Kraus.mapLM A) (data.transferEigenvalue k) :=
     hasEigenvalue_of_eigenvector_eq _ _ (data.ambientFixedVector k)
       (data.transferMap_ambientFixedVector k) (data.ambientFixedVector_ne k)
   have hEigMatrix : Module.End.HasEigenvalue
-      (transferMatrix (Kraus.transferMap A)).toLin' (data.transferEigenvalue k) :=
-    (transferMatrix_hasEigenvalue_iff (Kraus.transferMap A) _).mp hEig
+      (transferMatrix (Kraus.mapLM A)).toLin' (data.transferEigenvalue k) :=
+    (transferMatrix_hasEigenvalue_iff (Kraus.mapLM A) _).mp hEig
   have hspecLin : data.transferEigenvalue k ∈
-      spectrum ℂ (transferMatrix (Kraus.transferMap A)).toLin' :=
+      spectrum ℂ (transferMatrix (Kraus.mapLM A)).toLin' :=
     Module.End.hasEigenvalue_iff_mem_spectrum.mp hEigMatrix
   have hspec : data.transferEigenvalue k ∈
-      spectrum ℂ (transferMatrix (Kraus.transferMap A)) := by
+      spectrum ℂ (transferMatrix (Kraus.mapLM A)) := by
     simpa using hspecLin
   exact Matrix.eq_one_of_mem_spectrum_of_forall_trace_pow_eq_one_of_one_lt
-    (transferMatrix (Kraus.transferMap A)) htrace hspec (data.transferEigenvalue_ne k)
+    (transferMatrix (Kraus.mapLM A)) htrace hspec (data.transferEigenvalue_ne k)
 
 /-- Under shifted ambient transfer traces, each transported block vector
 is fixed by the ambient transfer map. -/
 private theorem _root_.MPTensor.CanonicalFormData.transferMap_ambientFixedVector_eq_self
     (data : CanonicalFormData A)
     (htrace : ∀ N, 1 < N →
-      Matrix.trace (transferMatrix (Kraus.transferMap A) ^ N) = 1)
+      Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) = 1)
     (k : Fin data.r) :
-    Kraus.transferMap A (data.ambientFixedVector k) = data.ambientFixedVector k := by
+    Kraus.mapLM A (data.ambientFixedVector k) = data.ambientFixedVector k := by
   rw [data.transferMap_ambientFixedVector k, data.transferEigenvalue_eq_one htrace k,
     one_smul]
 
@@ -259,10 +259,10 @@ transfer matrix by one dimension. -/
 private theorem
     _root_.MPTensor.CanonicalFormData.finrank_eigenspace_one_transferMatrix_sq_le_one
     (htrace : ∀ N, 1 < N →
-      Matrix.trace (transferMatrix (Kraus.transferMap A) ^ N) = 1) :
+      Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) = 1) :
     Module.finrank ℂ
-      (Module.End.eigenspace ((transferMatrix (Kraus.transferMap A) ^ 2).toLin') (1 : ℂ)) ≤ 1 := by
-  let M := transferMatrix (Kraus.transferMap A)
+      (Module.End.eigenspace ((transferMatrix (Kraus.mapLM A) ^ 2).toLin') (1 : ℂ)) ≤ 1 := by
+  let M := transferMatrix (Kraus.mapLM A)
   have hpow2 :=
     Matrix.forall_trace_pow_pow_eq_one_of_forall_trace_pow_eq_one_of_one_lt
       M htrace 2 (by omega)
@@ -304,7 +304,7 @@ ambient tensor. -/
 theorem _root_.MPTensor.CanonicalFormData.r_eq_one_of_shifted_transfer_trace
     (data : CanonicalFormData A)
     (htrace : ∀ N, 1 < N →
-      Matrix.trace (transferMatrix (Kraus.transferMap A) ^ N) = 1) :
+      Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) = 1) :
     data.r = 1 := by
   classical
   have hr_pos : 0 < data.r := by
@@ -322,12 +322,12 @@ theorem _root_.MPTensor.CanonicalFormData.r_eq_one_of_shifted_transfer_trace
     have htwo := htrace 2 (by omega)
     rw [hAzero] at htwo
     have htransferZero :
-        transferMatrix (Kraus.transferMap (0 : MPTensor α (Fin D))) = 0 := by
+        transferMatrix (Kraus.mapLM (0 : MPTensor α (Fin D))) = 0 := by
       ext ⟨a, b⟩ ⟨c, e⟩
       simp [transferMatrix]
     rw [htransferZero] at htwo
     simp at htwo
-  let M := transferMatrix (Kraus.transferMap A)
+  let M := transferMatrix (Kraus.mapLM A)
   let f : Module.End ℂ (Fin D × Fin D → ℂ) := (M ^ 2).toLin'
   let v : Fin data.r → f.eigenspace (1 : ℂ) := fun k =>
     ⟨(data.ambientFixedVector k).vec, by
@@ -335,12 +335,12 @@ theorem _root_.MPTensor.CanonicalFormData.r_eq_one_of_shifted_transfer_trace
       change (M ^ 2).toLin' (data.ambientFixedVector k).vec =
         (1 : ℂ) • (data.ambientFixedVector k).vec
       rw [Matrix.toLin'_apply]
-      change transferMatrix (Kraus.transferMap A) ^ 2 *ᵥ (data.ambientFixedVector k).vec = _
+      change transferMatrix (Kraus.mapLM A) ^ 2 *ᵥ (data.ambientFixedVector k).vec = _
       rw [← transferMatrix_pow, transferMatrix_mulVec_eq]
       have hfix := data.transferMap_ambientFixedVector_eq_self htrace k
-      have hpow : ((Kraus.transferMap A) ^ 2) (data.ambientFixedVector k) =
+      have hpow : ((Kraus.mapLM A) ^ 2) (data.ambientFixedVector k) =
           data.ambientFixedVector k := by
-        change Kraus.transferMap A (Kraus.transferMap A (data.ambientFixedVector k)) =
+        change Kraus.mapLM A (Kraus.mapLM A (data.ambientFixedVector k)) =
           data.ambientFixedVector k
         rw [hfix, hfix]
       rw [hpow, one_smul]⟩

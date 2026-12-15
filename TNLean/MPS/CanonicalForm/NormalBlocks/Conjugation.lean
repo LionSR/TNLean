@@ -171,8 +171,8 @@ original transfer map: as operators on the matrix space, conjugating the tensor 
 the transfer map of arXiv:1606.00608, lines 219--225, by the entrywise-conjugation
 involution on both sides. -/
 theorem transferMap_mapStar_eq_entrywiseConjTransport (A : MPTensor α (Fin D)) :
-    Kraus.transferMap (mapStar A) =
-      entrywiseConjTransport (Kraus.transferMap (ι := α) (n := Fin D) A) := by
+    Kraus.mapLM (mapStar A) =
+      entrywiseConjTransport (Kraus.mapLM (ι := α) (n := Fin D) A) := by
   classical
   apply LinearMap.ext
   intro X
@@ -192,8 +192,8 @@ transfer map on conjugated inputs: the pointwise form of the operator identity
 `transferMap_mapStar_eq_entrywiseConjTransport` (arXiv:1606.00608, lines 219--225). -/
 theorem transferMap_mapStar (A : MPTensor α (Fin D))
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.transferMap (mapStar A) (X.map (starRingEnd ℂ)) =
-      (Kraus.transferMap A X).map (starRingEnd ℂ) := by
+    Kraus.mapLM (mapStar A) (X.map (starRingEnd ℂ)) =
+      (Kraus.mapLM A X).map (starRingEnd ℂ) := by
   rw [transferMap_mapStar_eq_entrywiseConjTransport, entrywiseConjTransport_apply,
     Matrix.map_starRingEnd_map_starRingEnd]
 

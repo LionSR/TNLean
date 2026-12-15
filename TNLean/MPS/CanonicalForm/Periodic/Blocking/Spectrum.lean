@@ -53,15 +53,15 @@ original peripheral eigenvalues. Source: arXiv:1708.00029, proof of
 Lemma `lem:blocking-arbitrary`. -/
 theorem peripheralEigenvalues_block {α : Type*} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D))
     {p : ℕ} (hp : 0 < p) :
-    peripheralEigenvalues (Kraus.transferMap (Kraus.block A p)) =
-      (fun z : ℂ => z ^ p) '' peripheralEigenvalues (Kraus.transferMap A) := by
+    peripheralEigenvalues (Kraus.mapLM (Kraus.block A p)) =
+      (fun z : ℂ => z ^ p) '' peripheralEigenvalues (Kraus.mapLM A) := by
   rw [Kraus.transferMap_block]
   ext z
   simp only [peripheralEigenvalues, Set.mem_ofPred_eq, Set.mem_image]
   constructor
   · rintro ⟨hz, hnorm⟩
     have hs := (Module.End.hasEigenvalue_iff_mem_spectrum).1 hz
-    rw [spectrum.map_pow_of_pos (𝕜 := ℂ) (a := Kraus.transferMap A) hp] at hs
+    rw [spectrum.map_pow_of_pos (𝕜 := ℂ) (a := Kraus.mapLM A) hp] at hs
     obtain ⟨w, hw, rfl⟩ := hs
     refine ⟨w, ⟨(Module.End.hasEigenvalue_iff_mem_spectrum).2 hw, ?_⟩, rfl⟩
     exact (pow_eq_one_iff_of_nonneg (norm_nonneg w) (Nat.ne_of_gt hp)).1
@@ -73,7 +73,7 @@ theorem peripheralEigenvalues_block {α : Type*} [Fintype α] {D : ℕ} (A : MPT
 Source: arXiv:1708.00029, Lemma `lem:blocking-arbitrary`, peripheral-spectrum argument. -/
 theorem IsPeriodic.peripheral_block {α : Type*} [Fintype α] {D m : ℕ} {A : MPTensor α (Fin D)}
     (hA : IsPeriodic m A) {p : ℕ} (hp : 0 < p) :
-    peripheralEigenvalues (Kraus.transferMap (Kraus.block A p)) =
+    peripheralEigenvalues (Kraus.mapLM (Kraus.block A p)) =
       {z : ℂ | z ^ (m / m.gcd p) = 1} := by
   rw [peripheralEigenvalues_block A hp, hA.peripheral_eq]
   ext z
@@ -98,7 +98,7 @@ theorem IsPeriodic.peripheral_compressed_block {α : Type*} [Fintype α] {D m n 
     (C : MPTensor (Fin p → α) (Fin n)) (V : Matrix (Fin D) (Fin n) ℂ)
     (hV : Vᴴ * V = 1) (hC : ∀ i, C i = Vᴴ * Kraus.block A p i * V)
     (hcomm : ∀ i, (V * Vᴴ) * Kraus.block A p i = Kraus.block A p i * (V * Vᴴ))
-    {z : ℂ} (hz : z ∈ peripheralEigenvalues (Kraus.transferMap C)) :
+    {z : ℂ} (hz : z ∈ peripheralEigenvalues (Kraus.mapLM C)) :
     z ^ (m / m.gcd p) = 1 := by
   have hint : ∀ i, Kraus.block A p i * V = V * C i := by
     intro i
@@ -107,7 +107,7 @@ theorem IsPeriodic.peripheral_compressed_block {α : Type*} [Fintype α] {D m n 
         simp [Matrix.mul_assoc, hV]
       _ = ((V * Vᴴ) * Kraus.block A p i) * V := by rw [hcomm i]
       _ = V * C i := by rw [hC i]; simp only [Matrix.mul_assoc]
-  have hzA : z ∈ peripheralEigenvalues (Kraus.transferMap (Kraus.block A p)) :=
+  have hzA : z ∈ peripheralEigenvalues (Kraus.mapLM (Kraus.block A p)) :=
     ⟨hasEigenvalue_transferMap_of_intertwine (Kraus.block A p) C V hV hint hz.1, hz.2⟩
   rwa [hA.peripheral_block hp] at hzA
 
@@ -123,7 +123,7 @@ theorem adjoint_compressed_block_projection {α : Type*} [Fintype α] {D m n : �
     (hC : ∀ i, C i = Vᴴ * Kraus.block A p i * V)
     (hV : V * Vᴴ = stepOrbitProjection P p a)
     (k : Fin (m / m.gcd p)) :
-    Kraus.transferMap (fun i => (C i)ᴴ)
+    Kraus.mapLM (fun i => (C i)ᴴ)
         (Vᴴ * P (Fin.stepOrbitEquiv m p (Nat.pos_of_ne_zero (NeZero.ne m)) (a, k)) * V) =
       Vᴴ * P (Fin.stepOrbitEquiv m p (Nat.pos_of_ne_zero (NeZero.ne m)) (a, k) +
         (p : Fin m)) * V := by
@@ -145,7 +145,7 @@ theorem adjoint_compressed_block_projection {α : Type*} [Fintype α] {D m n : �
     simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
   change Kraus.map (fun i => (C i)ᴴ) (Vᴴ * P u * V) = _
   rw [Kraus.map_compressed_eq_conj _ _ V hCstar, hexpand]
-  change Vᴴ * Kraus.transferMap (fun i => (Kraus.block A p i)ᴴ) (P u) * V = _
+  change Vᴴ * Kraus.mapLM (fun i => (Kraus.block A p i)ᴴ) (P u) * V = _
   rw [adjoint_block_projection P A hA hshift]
 
 end Spectrum
@@ -205,13 +205,13 @@ private theorem hasEigenvalue_adjoint_compressed_stepOrbit
     (hC : ∀ i, C i = Vᴴ * Kraus.block A p i * V)
     (hV : V * Vᴴ = stepOrbitProjection P p a)
     (z : ℂ) (hz : z ^ (m / m.gcd p) = 1) :
-    Module.End.HasEigenvalue (Kraus.transferMap (fun i => (C i)ᴴ)) z⁻¹ := by
+    Module.End.HasEigenvalue (Kraus.mapLM (fun i => (C i)ᴴ)) z⁻¹ := by
   let : NeZero (m / m.gcd p) :=
     ⟨Nat.ne_of_gt (Nat.div_gcd_pos_of_pos_left p (Nat.pos_of_ne_zero (NeZero.ne m)))⟩
   let e := Fin.stepOrbitEquiv m p (Nat.pos_of_ne_zero (NeZero.ne m))
   let v := fun k : Fin (m / m.gcd p) => Vᴴ * P (e (a, k)) * V
   have hcycle (k : Fin (m / m.gcd p)) :
-      Kraus.transferMap (fun i => (C i)ᴴ) (v k) = v (k + 1) := by
+      Kraus.mapLM (fun i => (C i)ᴴ) (v k) = v (k + 1) := by
     rw [show v k = Vᴴ * P (e (a, k)) * V from rfl,
       adjoint_compressed_block_projection P hproj hsum A hA hshift p a C V hC hV k]
     rw [← Fin.stepOrbitEquiv_add_one m p (Nat.pos_of_ne_zero (NeZero.ne m)) a k]
@@ -258,7 +258,7 @@ theorem IsPeriodic.peripheral_compressed_stepOrbit_eq {α : Type*} [Fintype α] 
     (C : MPTensor (Fin p → α) (Fin n)) (V : Matrix (Fin D) (Fin n) ℂ)
     (hiso : Vᴴ * V = 1) (hV : V * Vᴴ = stepOrbitProjection P p a)
     (hC : ∀ i, C i = Vᴴ * Kraus.block A p i * V) :
-    peripheralEigenvalues (Kraus.transferMap C) = {z : ℂ | z ^ (m / m.gcd p) = 1} := by
+    peripheralEigenvalues (Kraus.mapLM C) = {z : ℂ | z ^ (m / m.gcd p) = 1} := by
   ext z
   constructor
   · intro hz

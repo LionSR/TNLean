@@ -92,9 +92,9 @@ unital tensor `b` with simple unit transfer eigenvalue, non-unit spectrum bounde
 stationary support compression `C i = Kᴴ * b i * K`. -/
 theorem tendsto_norm_mpvState_sub_compression_zero {d k E : ℕ} [NeZero k]
     {b : MPSTensor d k} (hbU : Kraus.IsUnital b)
-    (hbDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b) 1) = 1)
+    (hbDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b) 1) = 1)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
-    (hbSpec : ∀ z ∈ spectrum ℂ (Kraus.transferMap b), z ≠ 1 → ‖z‖ ≤ q)
+    (hbSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM b), z ≠ 1 → ‖z‖ ≤ q)
     {τ : Matrix (Fin k) (Fin k) ℂ} (hτPSD : τ.PosSemidef) (hτTr : τ.trace = 1)
     (hτFix : Kraus.adjointMap b τ = τ)
     {K : Matrix (Fin k) (Fin E) ℂ} (hK : K.IsIsometry) (hSupport : K * Kᴴ = hτPSD.supportProj)
@@ -553,9 +553,9 @@ theorem exists_regauged_multiBlockActionBasis_tendsto
       (fun q : (y : Fin s) × Fin (permuteMultiplicity σ M₀ a x y) ↦ B n q.1)
       (fun q ↦ VA n a x q.1 q.2) (fun q ↦ WA n a x q.1 q.2))
     (hbU : ∀ x, Kraus.IsUnital (b x))
-    (hbDim : ∀ x, Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap (b x)) 1) = 1)
+    (hbDim : ∀ x, Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM (b x)) 1) = 1)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
-    (hbSpec : ∀ x, ∀ z ∈ spectrum ℂ (Kraus.transferMap (b x)), z ≠ 1 → ‖z‖ ≤ q)
+    (hbSpec : ∀ x, ∀ z ∈ spectrum ℂ (Kraus.mapLM (b x)), z ≠ 1 → ‖z‖ ≤ q)
     {σs : ℕ → ∀ x : Fin s, Matrix (Fin (k x)) (Fin (k x)) ℂ}
     (hσTr : ∀ n x, (σs n x).trace = 1)
     (hσFix : ∀ n x, Kraus.adjointMap (B n x) (σs n x) = σs n x)

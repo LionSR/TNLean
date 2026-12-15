@@ -28,7 +28,7 @@ variable {α : Type*} [Fintype α] {D : ℕ}
 
 private theorem physicalGram_eq_fixedPoint (B : MPTensor α (Fin D))
     (σ : Matrix (Fin D) (Fin D) ℂ)
-    (hB : ∀ X : Matrix (Fin D) (Fin D) ℂ, Kraus.transferMap B X = X.trace • σ) :
+    (hB : ∀ X : Matrix (Fin D) (Fin D) ℂ, Kraus.mapLM B X = X.trace • σ) :
     (physicalMatrix B)ᴴ * physicalMatrix B =
       σᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ) := by
   exact Matrix.ext fun a b => by
@@ -39,7 +39,7 @@ map is `X ↦ Tr(X) σ` and `σ` is positive semidefinite. This is the exact end
 of the polar-factor comparison in arXiv:2307.01696, equation `eq:B_TM`. -/
 theorem polarPosTensor_eq_fixedPointTensor_of_transferMap_eq_trace_smul
     (B : MPTensor α (Fin D)) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosSemidef)
-    (hB : ∀ X : Matrix (Fin D) (Fin D) ℂ, Kraus.transferMap B X = X.trace • σ) :
+    (hB : ∀ X : Matrix (Fin D) (Fin D) ℂ, Kraus.mapLM B X = X.trace • σ) :
     polarPosTensor B = fixedPointTensor σ := by
   have hP : Matrix.polarPos (physicalMatrix B) =
       (CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ) := by
@@ -55,7 +55,7 @@ definite: its physical Gram matrix `σᵀ ⊗ 1` is invertible. This is the exac
 fixed-point case of arXiv:2307.01696, equation `eq:B_TM`. -/
 theorem isInjective_of_transferMap_eq_trace_smul
     (B : MPTensor α (Fin D)) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
-    (hB : ∀ X : Matrix (Fin D) (Fin D) ℂ, Kraus.transferMap B X = X.trace • σ) :
+    (hB : ∀ X : Matrix (Fin D) (Fin D) ℂ, Kraus.mapLM B X = X.trace • σ) :
     Kraus.IsInjective B := by
   classical
   have hG : ((physicalMatrix B)ᴴ * physicalMatrix B).PosDef := by

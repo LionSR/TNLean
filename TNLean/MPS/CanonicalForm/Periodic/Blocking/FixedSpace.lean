@@ -96,12 +96,12 @@ theorem IsPeriodic.adjoint_pow_fixed_of_pow_fixed {α : Type*} [Fintype α] {D m
     {A : MPTensor α (Fin D)}
     (hA : IsPeriodic m A) {p : ℕ} (hp : 0 < p)
     {X : Matrix (Fin D) (Fin D) ℂ}
-    (hX : (Kraus.transferMap (fun i => (A i)ᴴ) ^ p) X = X) :
-    (Kraus.transferMap (fun i => (A i)ᴴ) ^ m) X = X := by
+    (hX : (Kraus.mapLM (fun i => (A i)ᴴ) ^ p) X = X) :
+    (Kraus.mapLM (fun i => (A i)ᴴ) ^ m) X = X := by
   refine pow_fixed_of_peripheral_roots _ hp ?_ hX
   intro z hz hnorm
   have he := (Kraus.hasEigenvalue_mapLM_conjTranspose_iff A z).mp hz
-  have hper : star z ∈ peripheralEigenvalues (Kraus.transferMap A) :=
+  have hper : star z ∈ peripheralEigenvalues (Kraus.mapLM A) :=
     ⟨he, by simpa only [norm_star] using hnorm⟩
   rw [hA.peripheral_eq] at hper
   change (star z) ^ m = 1 at hper
@@ -114,9 +114,9 @@ theorem IsPeriodic.adjoint_pow_fixed_iff_gcd {α : Type*} [Fintype α] {D m : �
     {A : MPTensor α (Fin D)}
     (hA : IsPeriodic m A) {p : ℕ} (hp : 0 < p)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    (Kraus.transferMap (fun i => (A i)ᴴ) ^ p) X = X ↔
-      (Kraus.transferMap (fun i => (A i)ᴴ) ^ m.gcd p) X = X := by
-  let f := Kraus.transferMap (fun i => (A i)ᴴ)
+    (Kraus.mapLM (fun i => (A i)ᴴ) ^ p) X = X ↔
+      (Kraus.mapLM (fun i => (A i)ᴴ) ^ m.gcd p) X = X := by
+  let f := Kraus.mapLM (fun i => (A i)ᴴ)
   constructor
   · intro hX
     have hm : Function.IsPeriodicPt f m X := by
@@ -139,9 +139,9 @@ theorem sum_adjoint_pow_stepOrbitProjection {α : Type*} [Fintype α] {D m : ℕ
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hshift : ∀ u i, P u * A i = A i * P (u + 1))
     (p : ℕ) (a : Fin (m.gcd p)) :
-    ∑ j : Fin (m.gcd p), (Kraus.transferMap (fun i => (A i)ᴴ) ^ j.val)
+    ∑ j : Fin (m.gcd p), (Kraus.mapLM (fun i => (A i)ᴴ) ^ j.val)
       (stepOrbitProjection P p a) = 1 := by
-  let f := Kraus.transferMap (fun i => (A i)ᴴ)
+  let f := Kraus.mapLM (fun i => (A i)ᴴ)
   let e := Fin.stepOrbitEquiv m p (Nat.pos_of_ne_zero (NeZero.ne m))
   have hstep (u : Fin m) : f (P u) = P (u + 1) := by
     simp only [f, Kraus.transferMap_apply, Matrix.conjTranspose_conjTranspose,
@@ -182,11 +182,11 @@ theorem IsPeriodic.adjoint_pow_fixed_eq_smul_stepOrbitProjection
     (hshift : ∀ u i, P u * A i = A i * P (u + 1))
     {p : ℕ} (hp : 0 < p) (a : Fin (m.gcd p))
     (X : Matrix (Fin D) (Fin D) ℂ) (hXQ : stepOrbitProjection P p a * X = X)
-    (hX : (Kraus.transferMap (fun i => (A i)ᴴ) ^ p) X = X) :
+    (hX : (Kraus.mapLM (fun i => (A i)ᴴ) ^ p) X = X) :
     ∃ c : ℂ, X = c • stepOrbitProjection P p a := by
   let : NeZero D := ⟨hA.bondDim_ne_zero⟩
   let : NeZero (m.gcd p) := ⟨Nat.ne_of_gt (Nat.gcd_pos_of_pos_left p hA.period_pos)⟩
-  let f := Kraus.transferMap (fun i => (A i)ᴴ)
+  let f := Kraus.mapLM (fun i => (A i)ᴴ)
   let e := Fin.stepOrbitEquiv m p hA.period_pos
   let Q := stepOrbitProjection P p a
   let R := fun j : Fin (m.gcd p) =>
@@ -237,8 +237,8 @@ theorem IsPeriodic.adjoint_pow_fixed_eq_smul_stepOrbitProjection
   have hfix : f (orbitSumProjection (m := m.gcd p) f X) =
       orbitSumProjection (m := m.gcd p) f X :=
     orbitSumProjection_fixed_of_pow_fix ((hA.adjoint_pow_fixed_iff_gcd hp X).mp hX)
-  have hUnital : KadisonSchwarz.IsUnitalKraus (fun i => (A i)ᴴ) := by
-    simpa only [KadisonSchwarz.IsUnitalKraus, Matrix.conjTranspose_conjTranspose]
+  have hUnital : Kraus.IsUnital (fun i => (A i)ᴴ) := by
+    simpa only [Kraus.IsUnital, Matrix.conjTranspose_conjTranspose]
       using (show (∑ i, (A i)ᴴ * A i) = 1 from hA.leftCanonical)
   have hIrr : IsIrreducibleMap f := Kraus.isIrreducibleMap_mapLM_conjTranspose A
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hA.irreducible)
@@ -272,11 +272,11 @@ theorem IsPeriodic.isIrreducibleFamily_compressed_stepOrbit
     (hC : ∀ i, C i = Vᴴ * Kraus.block A p i * V) :
     Kraus.IsIrreducibleFamily C := by
   let : NeZero D := ⟨hA.bondDim_ne_zero⟩
-  let f := Kraus.transferMap (fun i => (A i)ᴴ)
-  let g := Kraus.transferMap (fun i => (C i)ᴴ)
-  have hpow : Kraus.transferMap (fun i => (Kraus.block A p i)ᴴ) = f ^ p := by
+  let f := Kraus.mapLM (fun i => (A i)ᴴ)
+  let g := Kraus.mapLM (fun i => (C i)ᴴ)
+  have hpow : Kraus.mapLM (fun i => (Kraus.block A p i)ᴴ) = f ^ p := by
     have h := congrArg Matrix.traceAdjointMap (Kraus.transferMap_block A p)
-    simpa only [Kraus.transferMap, Matrix.traceAdjointMap_pow,
+    simpa only [Matrix.traceAdjointMap_pow,
       Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose] using h
   have hint (i) : (Kraus.block A p i)ᴴ * V = V * (C i)ᴴ := by
     have hcomm : (V * Vᴴ) * Kraus.block A p i = Kraus.block A p i * (V * Vᴴ) := by

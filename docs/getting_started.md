@@ -130,7 +130,7 @@ the `Kraus` namespace. TNLean retains the matrix-product-state vocabulary in
 | `Kraus.evalWord` | The matrix product `A_{i_1} A_{i_2} \cdots A_{i_n}` along a word of physical indices. | `QICLean/Kraus/Word.lean` |
 | `Kraus.IsInjective` | The matrices of a tensor span the full matrix algebra. | `QICLean/Kraus/Injectivity.lean` |
 | `Kraus.IsNormal` | The tensor becomes injective after blocking sites (eventual full Kraus rank). | `QICLean/Kraus/Injectivity.lean` |
-| `Kraus.transferMap` | The completely positive map $E_A(X) = \sum_i A_i X A_i^\dagger$. | `QICLean/Kraus/Transfer.lean` |
+| `Kraus.mapLM` | The transfer completely positive map $E_A(X) = \sum_i A_i X A_i^\dagger$. | `QICLean/Channel/KrausMap/KrausAction.lean` |
 | `MPTensor.SameMPV` / `MPTensor.GaugeEquiv` | Two tensors generate the same states at every system size / are related by conjugation `B i = X * A i * X⁻¹`. | `TNLean/MPS/Tensor/Defs.lean` |
 | `fundamentalTheorem_singleBlock` | The single-block fundamental theorem: injective + same states implies gauge equivalent. | `TNLean/MPS/Tensor/Gauge/FiniteLength.lean` |
 

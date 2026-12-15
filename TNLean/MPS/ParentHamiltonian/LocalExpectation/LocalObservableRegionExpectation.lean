@@ -109,7 +109,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 private theorem intervalExpectation_expanded (A : MPTensor α (Fin D))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hTP : ∑ i, (A i)ᴴ * A i = 1)
-    (hfix : Kraus.transferMap A ρ = ρ) (a : ℤ) (N b c : ℕ)
+    (hfix : Kraus.mapLM A ρ = ρ) (a : ℤ) (N b c : ℕ)
     (X : LocalAlgebra α (finiteChainRegion a N)) :
     observableInsertionExpectation A ρ
       (intervalCoordinates α (a - b) ((b + N) + c)
@@ -128,7 +128,7 @@ private theorem finiteChainRegion_subset_of_bounds {a a' : ℤ} {N M : ℕ}
 
 private theorem intervalExpectation_of_bounds (A : MPTensor α (Fin D))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hTP : ∑ i, (A i)ᴴ * A i = 1)
-    (hfix : Kraus.transferMap A ρ = ρ) {a a' : ℤ} {N M : ℕ}
+    (hfix : Kraus.mapLM A ρ = ρ) {a a' : ℤ} {N M : ℕ}
     (hleft : a' ≤ a) (hright : a + N ≤ a' + M)
     (X : LocalAlgebra α (finiteChainRegion a N)) :
     observableInsertionExpectation A ρ
@@ -143,7 +143,7 @@ private theorem intervalExpectation_of_bounds (A : MPTensor α (Fin D))
 
 private theorem intervalExpectation_region_independent (A : MPTensor α (Fin D))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hTP : ∑ i, (A i)ᴴ * A i = 1)
-    (hfix : Kraus.transferMap A ρ = ρ) {Λ : Finset ℤ}
+    (hfix : Kraus.mapLM A ρ = ρ) {Λ : Finset ℤ}
     (a : ℤ) (N : ℕ) (hΛ : Λ ⊆ finiteChainRegion a N)
     (a' : ℤ) (M : ℕ) (hΛ' : Λ ⊆ finiteChainRegion a' M) (X : LocalAlgebra α Λ) :
     observableInsertionExpectation A ρ
@@ -188,7 +188,7 @@ same local expectation. Source: Nachtergaele, arXiv:cond-mat/9410110,
 equations (3.1)--(3.2b), compatibility of local GVBS expectations. -/
 theorem localObservableExpectation_eq_of_subset_interval (A : MPTensor α (Fin D))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hTP : ∑ i, (A i)ᴴ * A i = 1)
-    (hfix : Kraus.transferMap A ρ = ρ) {Λ : Finset ℤ}
+    (hfix : Kraus.mapLM A ρ = ρ) {Λ : Finset ℤ}
     (a : ℤ) (N : ℕ) (hΛ : Λ ⊆ finiteChainRegion a N) (X : LocalAlgebra α Λ) :
     localObservableExpectation A ρ Λ X = observableInsertionExpectation A ρ
       (intervalCoordinates α a N (localInclusion hΛ X)) := by
@@ -201,7 +201,7 @@ finite region. Source: Nachtergaele, arXiv:cond-mat/9410110,
 equations (3.1)--(3.2b), compatibility of local GVBS expectations. -/
 theorem localObservableExpectation_localInclusion (A : MPTensor α (Fin D))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hTP : ∑ i, (A i)ᴴ * A i = 1)
-    (hfix : Kraus.transferMap A ρ = ρ) {Λ Γ : Finset ℤ} (hΛΓ : Λ ⊆ Γ)
+    (hfix : Kraus.mapLM A ρ = ρ) {Λ Γ : Finset ℤ} (hΛΓ : Λ ⊆ Γ)
     (X : LocalAlgebra α Λ) :
     localObservableExpectation A ρ Γ (localInclusion hΛΓ X) =
       localObservableExpectation A ρ Λ X := by

@@ -68,7 +68,7 @@ theorem exists_divisor_normal_sectors_fixedPoints {d D : ℕ} [NeZero d]
         (σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) (β : ℕ → Fin b → ℂ),
         (∀ j, Kraus.IsNormal (Aj j)) ∧ (∀ j, IsLeftCanonical (Aj j)) ∧
         (∀ j, (σ j).PosDef) ∧ (∀ j, (σ j).trace = 1) ∧
-        (∀ j, Kraus.transferMap (Aj j) (σ j) = σ j) ∧
+        (∀ j, Kraus.mapLM (Aj j) (σ j) = σ j) ∧
         (∀ j j', j ≠ j' → ∀ z,
           Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) z → ‖z‖ < 1) ∧
         ∀ (M : ℕ) [NeZero M], (M * g).gcd D.factorial = g →
@@ -120,10 +120,10 @@ theorem exists_divisor_normal_sectors_fixedPoints {d D : ℕ} [NeZero d]
   have hPleft : ∀ j, IsLeftCanonical (P.basis j) := fun j ↦ hLeftC _
   have hPdim : ∀ j, 0 < P.basisDim j := fun j ↦ Nat.pos_of_ne_zero (hPnorm j).bondDim_ne_zero
   have hfixed : ∀ j, ∃ σ : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ,
-      σ.PosDef ∧ σ.trace = 1 ∧ Kraus.transferMap (P.basis j) σ = σ := fun j ↦ by
+      σ.PosDef ∧ σ.trace = 1 ∧ Kraus.mapLM (P.basis j) σ = σ := fun j ↦ by
     let : NeZero (P.basisDim j) := ⟨(hPdim j).ne'⟩
     obtain ⟨σ, hmem, hpos, hfix, _⟩ := IsChannel.exists_unique_density_fixedPoint_of_irreducible
-      (Kraus.transferMap (P.basis j)) (Kraus.isChannel_mapLM (P.basis j) (hPleft j))
+      (Kraus.mapLM (P.basis j)) (Kraus.isChannel_mapLM (P.basis j) (hPleft j))
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily (P.basis j)
         (hPnorm j).no_invariant_proj) (hPdim j)
     exact ⟨σ, hpos, hmem.2, hfix⟩

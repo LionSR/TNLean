@@ -257,7 +257,7 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_multiBlock
       MPOTensor.mpo O N *ᵥ (fun σ : Fin N → Fin d ↦ MPTensor.mpv (b x) σ) =
         ∑ w : Fin s, (M w : ℂ) • fun σ : Fin N → Fin d ↦ MPTensor.mpv (b w) σ)
     (hbU : Kraus.IsUnital (b y))
-    (hbDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap (b y)) 1) = 1)
+    (hbDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM (b y)) 1) = 1)
     (hCross : ∀ w : Fin s, w ≠ y →
       Tendsto (fun N : ℕ ↦ mpvOverlap (b w) (b y) N) atTop (𝓝 0)) :
     (Kraus.mixedMapLM (MPOTensor.actTensor O (b x)) (b y)).charpoly.rootMultiplicity 1 = M y := by
@@ -301,7 +301,7 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_multiBlock
       have hcharY : (Bw y).charpoly = (Kraus.mixedMapLM (b y) (b y)).charpoly :=
         LinearMap.charpoly_toMatrix _ (bW y)
       rw [hcharY, Kraus.mixedMapLM_self]
-      exact simple_fixedEigenvalue_of_unital_positive (Kraus.transferMap (b y))
+      exact simple_fixedEigenvalue_of_unital_positive (Kraus.mapLM (b y))
         (Kraus.isPositiveMap_mapLM (b y)) (Kraus.map_one_of_isUnital (b y) hbU) hbDim
     simp [hsimp]
   · intro w _ hwy

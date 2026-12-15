@@ -143,8 +143,8 @@ theorem twistedTransferMap_aklt_diagonal (w : Fin 3 → ℂ)
 `fixed`, rather than the unnormalized identity printed in the example.
 Supporting calculation for arXiv:0802.0447, Example 1, lines 392–399. -/
 theorem akltPGWSVC08_canonical :
-    Kraus.transferMap akltPGWSVC08Tensor 1 = 1 ∧
-      Kraus.transferMap (fun i => (akltPGWSVC08Tensor i)ᴴ) ((1 / 2 : ℂ) • 1) =
+    Kraus.mapLM akltPGWSVC08Tensor 1 = 1 ∧
+      Kraus.mapLM (fun i => (akltPGWSVC08Tensor i)ᴴ) ((1 / 2 : ℂ) • 1) =
         (1 / 2 : ℂ) • 1 ∧
       Matrix.PosDef ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) ∧
       Matrix.trace ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)) = 1 := by
@@ -152,7 +152,7 @@ theorem akltPGWSVC08_canonical :
       akltPGWSVC08Tensor (Equiv.swap 1 2 i) := by
     fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
       simp [akltPGWSVC08Tensor_apply, Matrix.conjTranspose_apply, Equiv.swap_apply_def]
-  have hone : Kraus.transferMap akltPGWSVC08Tensor 1 = 1 := by
+  have hone : Kraus.mapLM akltPGWSVC08Tensor 1 = 1 := by
     rw [← twistedTransferMap_one]
     rw [show (1 : Matrix (Fin 3) (Fin 3) ℂ) = Matrix.diagonal (fun _ => 1) by
       ext i j; simp [Matrix.diagonal, Matrix.one_apply]]
@@ -160,8 +160,8 @@ theorem akltPGWSVC08_canonical :
     ext i j
     fin_cases i <;> fin_cases j <;> norm_num
   refine ⟨hone, ?_, Matrix.PosDef.one.smul (by norm_num), ?_⟩
-  · have hreindex : Kraus.transferMap (fun i => (akltPGWSVC08Tensor i)ᴴ) =
-        Kraus.transferMap akltPGWSVC08Tensor := by
+  · have hreindex : Kraus.mapLM (fun i => (akltPGWSVC08Tensor i)ᴴ) =
+        Kraus.mapLM akltPGWSVC08Tensor := by
       have hf : (fun i => (akltPGWSVC08Tensor i)ᴴ) =
           fun i => akltPGWSVC08Tensor (Equiv.swap 1 2 i) := funext hstar
       rw [hf]

@@ -93,7 +93,7 @@ Source: arXiv:1703.09188, Proposition IV.5, lines 756--804. -/
 theorem exists_isMPUCanonicalFormII_of_transferMap_eq_trace_smul [Nonempty α]
     {V : MPTensor (α × α) (Fin D)} (hV : IsMPU V) {L R : Matrix (Fin D) (Fin D) ℂ}
     (hL : L.PosSemidef) (hR : R.PosSemidef)
-    (hT : ∀ X, Kraus.transferMap (normalizedFlattening V) X = Matrix.trace (L * X) • R) :
+    (hT : ∀ X, Kraus.mapLM (normalizedFlattening V) X = Matrix.trace (L * X) • R) :
     ∃ (m : ℕ) (B : MPTensor (α × α) (Fin m)), Nonempty (IsMPUCanonicalFormII B) ∧
       (∀ N, 0 < N → mpo B N = mpo V N) ∧
       r[B] = r[virtualSandwich L V R] ∧ ℓ[B] = ℓ[virtualSandwich L V R] := by
@@ -197,10 +197,10 @@ theorem exists_isMPUCanonicalFormII_of_transferMap_eq_trace_smul [Nonempty α]
       ← hSS, show (S⁻¹)ᴴ * (Sᴴ * S) * S⁻¹ = (S * S⁻¹)ᴴ * (S * S⁻¹) by
         rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc],
       Matrix.mul_nonsing_inv _ hSdet, Matrix.conjTranspose_one, Matrix.one_mul]
-  have hTB : ∀ X, Kraus.transferMap (normalizedFlattening B) X = Matrix.trace X • Λ := by
+  have hTB : ∀ X, Kraus.mapLM (normalizedFlattening B) X = Matrix.trace X • Λ := by
     intro X
-    have hconj : Kraus.transferMap (normalizedFlattening B) X =
-        Lf * Kraus.transferMap (normalizedFlattening V) (Rt * X * Rtᴴ) * Lfᴴ := by
+    have hconj : Kraus.mapLM (normalizedFlattening B) X =
+        Lf * Kraus.mapLM (normalizedFlattening V) (Rt * X * Rtᴴ) * Lfᴴ := by
       rw [hBflat]
       simp only [Kraus.transferMap_apply, Matrix.conjTranspose_mul, Matrix.mul_sum,
         Matrix.sum_mul, Matrix.mul_assoc]
@@ -211,7 +211,7 @@ theorem exists_isMPUCanonicalFormII_of_transferMap_eq_trace_smul [Nonempty α]
         Matrix.one_mul]
     · rw [hΛdef, hLfdef, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
       simp only [Matrix.mul_assoc]
-  have hE : transferMatrix (Kraus.transferMap (normalizedFlattening B)) ^ 1 =
+  have hE : transferMatrix (Kraus.mapLM (normalizedFlattening B)) ^ 1 =
       Matrix.vecMulVec Λ.vec (1 : Matrix (Fin m) (Fin m) ℂ).vec := by
     rw [pow_one]
     ext ⟨j, i⟩ ⟨l, k⟩
@@ -233,8 +233,8 @@ omit [DecidableEq α] in
 Source: arXiv:1703.09188, lines 397--405. -/
 theorem transferMatrix_normalizedFlattening_blockOp [Nonempty α]
     (W : MPTensor (α × α) (Fin D)) (k : ℕ) :
-    transferMatrix (Kraus.transferMap (normalizedFlattening (W.blockOp k))) =
-      transferMatrix (Kraus.transferMap (normalizedFlattening W)) ^ k := by
+    transferMatrix (Kraus.mapLM (normalizedFlattening (W.blockOp k))) =
+      transferMatrix (Kraus.mapLM (normalizedFlattening W)) ^ k := by
   classical
   have h := (normalizedDiagonal_doubleLayerTensor (W.blockOp k)).symm.trans
     (normalizedDiagonal_doubleLayerTensor_blockOp W k)
@@ -249,7 +249,7 @@ lines 747--752. -/
 theorem IsMPU.exists_transferMatrix_blockOp_eq_vecMulVec [Nonempty α]
     {W : MPTensor (α × α) (Fin D)} (hW : IsMPU W) {k : ℕ} (hk : D * D ≤ k) :
     ∃ ρ Φ : Fin D × Fin D → ℂ, Φ ⬝ᵥ ρ = 1 ∧
-      transferMatrix (Kraus.transferMap (normalizedFlattening (W.blockOp k))) =
+      transferMatrix (Kraus.mapLM (normalizedFlattening (W.blockOp k))) =
         Matrix.vecMulVec ρ Φ := by
   have : NeZero D := hW.neZero_bond
   rw [transferMatrix_normalizedFlattening_blockOp]

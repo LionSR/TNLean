@@ -63,7 +63,7 @@ theorem mpvExpectation_piKronecker_const_eq_trace_div
     (A : MPSTensor d D) (u : Matrix (Fin d) (Fin d) ℂ) (L : ℕ) :
     mpvExpectation A L (Matrix.piKronecker fun _ : Fin L => u) =
       LinearMap.trace ℂ Mat (twistedTransferIter A u L) /
-        LinearMap.trace ℂ Mat (Kraus.transferMap A ^ L) := by
+        LinearMap.trace ℂ Mat (Kraus.mapLM A ^ L) := by
   rw [mpvExpectation_eq_div, inner_mpvState_toEuclideanLin,
     physicalObservableTransfer_piKronecker_const, inner_mpvState_self_eq_trace]
 
@@ -75,7 +75,7 @@ theorem trace_twistedTransferIter_eq_phase_mul_trace_transfer_pow
     (V : Mat) (μ : ℂ) (hV : V * Vᴴ = 1)
     (hInter : ∀ i, ∑ j, u i j • A j = μ • (V * A i * Vᴴ)) (L : ℕ) :
     LinearMap.trace ℂ Mat (twistedTransferIter A u L) =
-      μ ^ L * LinearMap.trace ℂ Mat (Kraus.transferMap A ^ L) := by
+      μ ^ L * LinearMap.trace ℂ Mat (Kraus.mapLM A ^ L) := by
   let F : Module.End ℂ Mat := LinearMap.mulLeft ℂ V
   let G : Module.End ℂ Mat := LinearMap.mulLeft ℂ Vᴴ
   have hGF : G * F = 1 := by
@@ -85,7 +85,7 @@ theorem trace_twistedTransferIter_eq_phase_mul_trace_transfer_pow
       ← Matrix.mul_assoc, mul_eq_one_comm.mp hV, Matrix.one_mul,
       Module.End.one_apply]
   have hpow : twistedTransferIter A u L =
-      μ ^ L • (F * Kraus.transferMap A ^ L * G) := by
+      μ ^ L • (F * Kraus.mapLM A ^ L * G) := by
     apply LinearMap.ext
     intro X
     exact twistedTransferIter_eq_phase_mul_transfer_pow A u V μ hV hInter X L
@@ -100,7 +100,7 @@ theorem mpvExpectation_piKronecker_const_eq_phase_pow
     (hInter : ∀ i, ∑ j, u i j • A j = μ • (V * A i * Vᴴ))
     (L : ℕ) (hL : mpvState A L ≠ 0) :
     mpvExpectation A L (Matrix.piKronecker fun _ : Fin L => u) = μ ^ L := by
-  have hden : LinearMap.trace ℂ Mat (Kraus.transferMap A ^ L) ≠ 0 := by
+  have hden : LinearMap.trace ℂ Mat (Kraus.mapLM A ^ L) ≠ 0 := by
     rw [← inner_mpvState_self_eq_trace A L]
     exact inner_self_ne_zero.mpr hL
   rw [mpvExpectation_piKronecker_const_eq_trace_div,
@@ -111,10 +111,10 @@ section PureCanonical
 
 variable [NeZero D] (A : MPSTensor d D)
   (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-  (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-  (hNorm : Kraus.transferMap A 1 = 1)
+  (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+  (hNorm : Kraus.mapLM A 1 = 1)
   (hPure : ∀ (ev : ℂ) (X : Matrix (Fin D) (Fin D) ℂ),
-    X ≠ 0 → ‖ev‖ = 1 → Kraus.transferMap A X = ev • X →
+    X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
     ev = 1 ∧ ∃ c : ℂ, X = c • 1)
 
 include Λ hΛpos hΛtr hΛfix hNorm hPure
@@ -265,10 +265,10 @@ lines 241–255. No simultaneous support-length limit is asserted. -/
 theorem pureCanonical_periodic_expectations_le_geometric
     [NeZero D] (A : MPSTensor d D)
     (Λ : Mat) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hPure : ∀ (ev : ℂ) (X : Mat),
-      X ≠ 0 → ‖ev‖ = 1 → Kraus.transferMap A X = ev • X →
+      X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
       ev = 1 ∧ ∃ c : ℂ, X = c • 1) :
     ∃ C₀ r : ℝ, 0 < C₀ ∧ 0 < r ∧ r < 1 ∧ ∃ N₀ : ℕ, 1 ≤ N₀ ∧
       (∀ L : ℕ, N₀ ≤ L → mpvState A L ≠ 0 ∧
@@ -308,7 +308,7 @@ theorem pureCanonical_periodic_expectations_le_geometric
   let s := Matrix.trace (Λ * physicalObservableTransfer A k O 1)
   refine ⟨2 * (C₁ + ‖s‖ * C₀), by positivity, fun n hn => ?_⟩
   let a := LinearMap.trace ℂ Mat
-    (physicalObservableTransfer A k O * Kraus.transferMap A ^ n)
+    (physicalObservableTransfer A k O * Kraus.mapLM A ^ n)
   let b := ⟪mpvState A (k + n), mpvState A (k + n)⟫_ℂ
   have hkn : N₀ ≤ k + n := by omega
   have hb : (1 / 2 : ℝ) ≤ ‖b‖ := (hN₀ (k + n) hkn).1
@@ -351,10 +351,10 @@ Source: arXiv:0802.0447, lines 241–243 and display `RL`, lines 381–388. -/
 theorem pureCanonical_mpvExpectation_fullRing_le_geometric
     [NeZero D] (A : MPSTensor d D)
     (Λ : Mat) (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hPure : ∀ (ev : ℂ) (X : Mat),
-      X ≠ 0 → ‖ev‖ = 1 → Kraus.transferMap A X = ev • X →
+      X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
       ev = 1 ∧ ∃ c : ℂ, X = c • 1)
     (u : Matrix (Fin d) (Fin d) ℂ) (rate : ℝ≥0)
     (hRate : spectralRadius ℂ
@@ -383,9 +383,9 @@ theorem pureCanonical_mpvExpectation_fullRing_le_geometric
     exact h.trans (by simpa only [← map_pow, mul_assoc] using
       mul_le_mul_of_nonneg_left (hpow L) hM.le)
   rw [mpvExpectation_piKronecker_const_eq_trace_div, norm_div]
-  have hden : (1 / 2 : ℝ) < ‖LinearMap.trace ℂ Mat (Kraus.transferMap A ^ L)‖ := by
+  have hden : (1 / 2 : ℝ) < ‖LinearMap.trace ℂ Mat (Kraus.mapLM A ^ L)‖ := by
     simpa only [inner_mpvState_self_eq_trace] using hN₀ L hL
-  have hdenpos : 0 < ‖LinearMap.trace ℂ Mat (Kraus.transferMap A ^ L)‖ := by linarith
+  have hdenpos : 0 < ‖LinearMap.trace ℂ Mat (Kraus.mapLM A ^ L)‖ := by linarith
   apply (div_le_iff₀ hdenpos).mpr
   refine hnum.trans ?_
   have hnonneg : 0 ≤ M * C * (rate : ℝ) ^ L := by positivity

@@ -43,13 +43,13 @@ variable {α : Type*} {D : ℕ}
 
 /-! ## Part 1: Transfer map fixed-point iteration -/
 
-/-- If `Kraus.transferMap A ρ = ρ`, then `(Kraus.transferMap A)^n ρ = ρ` for all `n`.
+/-- If `Kraus.mapLM A ρ = ρ`, then `(Kraus.mapLM A)^n ρ = ρ` for all `n`.
 
 This is the iteration of the fixed-point equation. -/
 theorem transferMap_pow_fixed [Fintype α] {A : MPTensor α (Fin D)}
     {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hfix : Kraus.transferMap A ρ = ρ) (n : ℕ) :
-    ((Kraus.transferMap A) ^ n) ρ = ρ := by
+    (hfix : Kraus.mapLM A ρ = ρ) (n : ℕ) :
+    ((Kraus.mapLM A) ^ n) ρ = ρ := by
   induction n with
   | zero => simp
   | succ n ih =>
@@ -74,7 +74,7 @@ theorem exists_nonzero_evalWord_of_hasComplementaryFixedPointGap [Fintype α] [N
   by_contra hall
   push Not at hall
   have hzero : ∀ σ : Fin n → α, Kraus.evalWord A (List.ofFn σ) = 0 := hall
-  have hsum : ((Kraus.transferMap A) ^ n) ρ = 0 := by
+  have hsum : ((Kraus.mapLM A) ^ n) ρ = 0 := by
     rw [Kraus.mapLM_pow_apply]
     refine Finset.sum_eq_zero ?_
     intro σ _
@@ -90,9 +90,9 @@ since `E^n(ρ) = ρ ≠ 0`. -/
 theorem transferMap_pow_ne_zero_of_hasComplementaryFixedPointGap [Fintype α] [NeZero D]
     {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) (n : ℕ) :
-    (Kraus.transferMap A) ^ n ≠ 0 := by
+    (Kraus.mapLM A) ^ n ≠ 0 := by
   intro h
-  have : ((Kraus.transferMap A) ^ n) ρ = 0 := by
+  have : ((Kraus.mapLM A) ^ n) ρ = 0 := by
     rw [h]; simp [LinearMap.zero_apply]
   rw [transferMap_pow_fixed hP.fixedPoint_is_fixed n] at this
   exact hP.fixedPoint_ne_zero this

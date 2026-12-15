@@ -39,7 +39,7 @@ private structure CFIIBlockGaugeData {m : ℕ} (A : MPSTensor d m) where
   normal : IsNormalTensor block
   leftCanonical : IsLeftCanonical block
   fixedPoint : ∃ Λ : Matrix (Fin m) (Fin m) ℂ,
-    Λ.PosDef ∧ Λ.IsDiag ∧ Kraus.transferMap block Λ = Λ
+    Λ.PosDef ∧ Λ.IsDiag ∧ Kraus.mapLM block Λ = Λ
 
 private theorem _root_.MPTensor.IsNormalTensor.exists_cfiiBlockGaugeData {m : ℕ}
     {A : MPSTensor d m} (hA : IsNormalTensor A) :

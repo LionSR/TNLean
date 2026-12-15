@@ -71,7 +71,7 @@ private theorem isNormalTensor_flat {α : Type*} [Fintype α] [DecidableEq α] {
 private theorem trace_transferMatrix_flat_pow_eq_one {α : Type*} [Fintype α] [DecidableEq α]
     {D : ℕ} {U : MPTensor (α × α) (Fin D)}
     (hU : IsMPUCanonicalFormII U) {N : ℕ} (hN : 1 < N) :
-    Matrix.trace (transferMatrix (Kraus.transferMap (flat U)) ^ N) = 1 := by
+    Matrix.trace (transferMatrix (Kraus.mapLM (flat U)) ^ N) = 1 := by
   let : Nonempty α := hU.nonempty_phys
   let : NeZero D := hU.neZero_bond
   rw [Kraus.transferMap_reindexPhysical_equiv]
@@ -240,7 +240,7 @@ theorem IsMPUCanonicalFormII.isLeftCanonical_normalizedFlattening
   let : NeZero D := hU.neZero_bond
   let data := hU.cfii.toCanonicalFormData
   have htrace : ∀ N : ℕ, 1 < N →
-      Matrix.trace (transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ N) = 1 :=
+      Matrix.trace (transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ N) = 1 :=
     fun _ hN => hU.isMPU.trace_transferMatrix_normalizedFlattening_pow_eq_one hN
   have hr : data.r = 1 := data.r_eq_one_of_shifted_transfer_trace htrace
   let k : Fin data.r := ⟨0, by omega⟩

@@ -71,7 +71,7 @@ private lemma inv_sqrt2_mul_self :
 `E(X)ᵢⱼ = c²(Xᵢⱼ + X₍₁₋ᵢ₎₍₁₋ⱼ₎)` where `c = 1/√2`. -/
 private lemma evenParity_transferMap_entry (X : Matrix (Fin 2) (Fin 2) ℂ) (i j : Fin 2) :
     let c := 1 / (↑(Real.sqrt 2) : ℂ)
-    (Kraus.transferMap evenParityTensor X) i j =
+    (Kraus.mapLM evenParityTensor X) i j =
       c * c * (X i j + X (Fin.rev i) (Fin.rev j)) := by
   simp only [Kraus.transferMap_apply, Fin.sum_univ_two, evenParityTensor_zero, evenParityTensor_one]
   fin_cases i <;> fin_cases j <;>
@@ -81,8 +81,8 @@ private lemma evenParity_transferMap_entry (X : Matrix (Fin 2) (Fin 2) ℂ) (i j
 
 /-- The transfer map of the even-parity tensor is idempotent: `E² = E`. -/
 theorem evenParity_transferMap_idempotent :
-    Kraus.transferMap evenParityTensor ∘ₗ Kraus.transferMap evenParityTensor =
-      Kraus.transferMap evenParityTensor := by
+    Kraus.mapLM evenParityTensor ∘ₗ Kraus.mapLM evenParityTensor =
+      Kraus.mapLM evenParityTensor := by
   ext X i j : 3
   simp only [LinearMap.comp_apply]
   rw [evenParity_transferMap_entry, evenParity_transferMap_entry,

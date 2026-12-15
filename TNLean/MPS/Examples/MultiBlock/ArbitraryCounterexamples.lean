@@ -160,7 +160,7 @@ theorem mpv_letterTensor (i₀ : Fin d) (M : Matrix (Fin D) (Fin D) ℂ) {N : �
 /-- The `1 × 1` block with letter `i₀` equal to `1` and the other letters zero has period one. -/
 theorem isPeriodic_one_letterTensor_one (i₀ : Fin d) :
     IsPeriodic 1 (letterTensor i₀ (1 : Matrix (Fin 1) (Fin 1) ℂ)) := by
-  have hMap : Kraus.transferMap (letterTensor i₀ (1 : Matrix (Fin 1) (Fin 1) ℂ)) =
+  have hMap : Kraus.mapLM (letterTensor i₀ (1 : Matrix (Fin 1) (Fin 1) ℂ)) =
       LinearMap.id := by
     refine LinearMap.ext fun X => ?_
     rw [Kraus.transferMap_apply, Finset.sum_eq_single i₀

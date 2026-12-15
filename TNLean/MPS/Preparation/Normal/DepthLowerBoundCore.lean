@@ -203,9 +203,9 @@ factorization its variance there is at most `4/n`"; the chapter's version of
 arXiv:2307.01696, Theorem 1). -/
 theorem exists_norm_sub_inner_smul_add_le_div_sqrt [NeZero D] {A : MPSTensor d D} {L₀ : ℕ}
     (hL1 : 1 ≤ L₀) (hL : Kraus.IsNBlkInjective A L₀) (hA : ∑ i, (A i)ᴴ * A i = 1)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.transferMap A ρ = ρ)
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.mapLM A ρ = ρ)
     (hρtr : Matrix.trace ρ = 1) {lam₂ : ℂ}
-    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hlt1 : ‖lam₂‖ < 1) :
     ∃ S : ℝ, 0 ≤ S ∧ ∀ (T w Δ n N : ℕ) [NeZero N] (ψ : Cfg d N → ℂ),
       QuantumCircuit.IsPreparedInDepth (QuantumCircuit.Geometry.ring N) T ψ →

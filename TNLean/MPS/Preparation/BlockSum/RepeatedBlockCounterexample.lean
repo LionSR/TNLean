@@ -92,7 +92,7 @@ theorem repeatedBlockBasis_norm (j : Fin 2) :
 subleading eigenvalue that defines the correlation length `ξ_diag` of arXiv:2307.01696,
 Lemma 1'(ii), holds for every `λ₂`. -/
 theorem norm_le_of_hasEigenvalue_transferMap_repeatedBlockBasis (j : Fin 2) (lam₂ μ : ℂ)
-    (h : Module.End.HasEigenvalue (Kraus.transferMap (repeatedBlockBasis j)) μ)
+    (h : Module.End.HasEigenvalue (Kraus.mapLM (repeatedBlockBasis j)) μ)
     (hμ : μ ≠ 1) : ‖μ‖ ≤ ‖lam₂‖ :=
   norm_le_of_hasEigenvalue_transferMap_of_dim_one _ (repeatedBlockBasis_norm j) lam₂ μ h hμ
 
@@ -480,11 +480,11 @@ theorem isLeftCanonicalBNTPresentation_and_not_approximationError_le_repeatedBlo
         mpvOverlap (repeatedBlockSector.basis j) (repeatedBlockSector.basis k) N) atTop (𝓝 0)) ∧
       (∀ j, IsNormalTensor (repeatedBlockSector.basis j)) ∧
       (∀ j, (1 : Matrix (Fin 1) (Fin 1) ℂ).PosDef ∧ (1 : Matrix (Fin 1) (Fin 1) ℂ).IsDiag ∧
-        Kraus.transferMap (repeatedBlockSector.basis j) 1 = 1) ∧
+        Kraus.mapLM (repeatedBlockSector.basis j) 1 = 1) ∧
       (∀ i, Matrix.reindex repeatedBlockEquiv repeatedBlockEquiv (repeatedBlockSector.toTensor i) =
         repeatedBlockTensor i) ∧
       (∀ j (lam₂ μ : ℂ),
-        Module.End.HasEigenvalue (Kraus.transferMap (repeatedBlockSector.basis j)) μ →
+        Module.End.HasEigenvalue (Kraus.mapLM (repeatedBlockSector.basis j)) μ →
           μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖) ∧
       ∀ {lam₂ : ℂ}, 0 < ‖lam₂‖ → ‖lam₂‖ < 1 → ∀ {γ : ℝ}, 0 < γ → ∀ C : ℝ,
         ∃ M : ℕ, 1 ≤ M ∧

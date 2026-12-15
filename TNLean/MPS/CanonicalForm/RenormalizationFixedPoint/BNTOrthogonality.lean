@@ -166,7 +166,7 @@ sum conjugated by the `Σ ≃ Fin` reindexing. -/
 theorem transferMap_directSumTensor_reindex
     (B : (k : Fin r) → MPSTensor d (dim k))
     (Y : Matrix ((k : Fin r) × Fin (dim k)) ((k : Fin r) × Fin (dim k)) ℂ) :
-    Kraus.transferMap (directSumTensor B)
+    Kraus.mapLM (directSumTensor B)
         (Matrix.reindex (finSigmaFinEquiv (n := dim)) (finSigmaFinEquiv (n := dim)) Y) =
       Matrix.reindex (finSigmaFinEquiv (n := dim)) (finSigmaFinEquiv (n := dim))
         (blockTransferSum B Y) := by
@@ -184,8 +184,8 @@ theorem transferMap_directSumTensor_reindex
 the same relation for the block-diagonal transfer sum. -/
 theorem blockTransferSum_blockTransferSum_eq_smul
     (B : (k : Fin r) → MPSTensor d (dim k)) (c : ℂ)
-    (h : Kraus.transferMap (directSumTensor B) ∘ₗ Kraus.transferMap (directSumTensor B) =
-      c • Kraus.transferMap (directSumTensor B))
+    (h : Kraus.mapLM (directSumTensor B) ∘ₗ Kraus.mapLM (directSumTensor B) =
+      c • Kraus.mapLM (directSumTensor B))
     (Y : Matrix ((k : Fin r) × Fin (dim k)) ((k : Fin r) × Fin (dim k)) ℂ) :
     blockTransferSum B (blockTransferSum B Y) = c • blockTransferSum B Y := by
   classical
@@ -193,12 +193,12 @@ theorem blockTransferSum_blockTransferSum_eq_smul
   apply (Matrix.reindex e e).injective
   calc
     Matrix.reindex e e (blockTransferSum B (blockTransferSum B Y))
-        = Kraus.transferMap (directSumTensor B) (Matrix.reindex e e (blockTransferSum B Y)) :=
+        = Kraus.mapLM (directSumTensor B) (Matrix.reindex e e (blockTransferSum B Y)) :=
           (transferMap_directSumTensor_reindex B (blockTransferSum B Y)).symm
-    _ = Kraus.transferMap (directSumTensor B)
-          (Kraus.transferMap (directSumTensor B) (Matrix.reindex e e Y)) := by
+    _ = Kraus.mapLM (directSumTensor B)
+          (Kraus.mapLM (directSumTensor B) (Matrix.reindex e e Y)) := by
             rw [transferMap_directSumTensor_reindex B Y]
-    _ = c • Kraus.transferMap (directSumTensor B) (Matrix.reindex e e Y) := by
+    _ = c • Kraus.mapLM (directSumTensor B) (Matrix.reindex e e Y) := by
           have hY := LinearMap.congr_fun h (Matrix.reindex e e Y)
           simpa only [LinearMap.comp_apply, LinearMap.smul_apply] using hY
     _ = Matrix.reindex e e (c • blockTransferSum B Y) := by
@@ -214,8 +214,8 @@ theorem blockTransferSum_blockTransferSum
     (hRFP : IsTransferIdempotent (directSumTensor B))
     (Y : Matrix ((k : Fin r) × Fin (dim k)) ((k : Fin r) × Fin (dim k)) ℂ) :
     blockTransferSum B (blockTransferSum B Y) = blockTransferSum B Y := by
-  change Kraus.transferMap (directSumTensor B) ∘ₗ Kraus.transferMap (directSumTensor B) =
-    Kraus.transferMap (directSumTensor B) at hRFP
+  change Kraus.mapLM (directSumTensor B) ∘ₗ Kraus.mapLM (directSumTensor B) =
+    Kraus.mapLM (directSumTensor B) at hRFP
   simpa only [one_smul] using
     blockTransferSum_blockTransferSum_eq_smul B 1 (by simpa only [one_smul] using hRFP) Y
 
@@ -242,8 +242,8 @@ private lemma exists_toBlock_eq (j j' : Fin r) [NeZero (dim j)] [NeZero (dim j')
 block pair. In particular, the diagonal corner is the transfer map of that block. -/
 theorem mixedMapLM_comp_self_eq_smul_of_transferMap_comp_self_eq_smul
     (B : (k : Fin r) → MPSTensor d (dim k)) (c : ℂ)
-    (h : Kraus.transferMap (directSumTensor B) ∘ₗ Kraus.transferMap (directSumTensor B) =
-      c • Kraus.transferMap (directSumTensor B))
+    (h : Kraus.mapLM (directSumTensor B) ∘ₗ Kraus.mapLM (directSumTensor B) =
+      c • Kraus.mapLM (directSumTensor B))
     (j j' : Fin r) [NeZero (dim j)] [NeZero (dim j')] :
     Kraus.mixedMapLM (B j) (B j') * Kraus.mixedMapLM (B j) (B j') =
       c • Kraus.mixedMapLM (B j) (B j') := by
@@ -277,8 +277,8 @@ theorem mixedMapLM_isIdempotentElem_of_isTransferIdempotent_directSum
     (hRFP : IsTransferIdempotent (directSumTensor B)) (j j' : Fin r)
     [NeZero (dim j)] [NeZero (dim j')] :
     IsIdempotentElem (Kraus.mixedMapLM (B j) (B j')) := by
-  change Kraus.transferMap (directSumTensor B) ∘ₗ Kraus.transferMap (directSumTensor B) =
-    Kraus.transferMap (directSumTensor B) at hRFP
+  change Kraus.mapLM (directSumTensor B) ∘ₗ Kraus.mapLM (directSumTensor B) =
+    Kraus.mapLM (directSumTensor B) at hRFP
   change Kraus.mixedMapLM (B j) (B j') * Kraus.mixedMapLM (B j) (B j') =
     Kraus.mixedMapLM (B j) (B j')
   simpa only [one_smul] using
@@ -338,23 +338,23 @@ theorem isTransferIdempotent_directSumTensor_iff_pairwise_mixedMapLM_isIdempoten
   · intro hidem
     classical
     set e := finSigmaFinEquiv (m := r) (n := dim)
-    change Kraus.transferMap (directSumTensor B) ∘ₗ Kraus.transferMap (directSumTensor B) =
-      Kraus.transferMap (directSumTensor B)
+    change Kraus.mapLM (directSumTensor B) ∘ₗ Kraus.mapLM (directSumTensor B) =
+      Kraus.mapLM (directSumTensor B)
     refine LinearMap.ext fun Z => ?_
     rw [LinearMap.comp_apply]
     obtain ⟨Y, rfl⟩ : ∃ Y, Matrix.reindex e e Y = Z :=
       ⟨(Matrix.reindex e e).symm Z, (Matrix.reindex e e).apply_symm_apply Z⟩
     calc
-      Kraus.transferMap (directSumTensor B)
-            (Kraus.transferMap (directSumTensor B) (Matrix.reindex e e Y)) =
-          Kraus.transferMap (directSumTensor B)
+      Kraus.mapLM (directSumTensor B)
+            (Kraus.mapLM (directSumTensor B) (Matrix.reindex e e Y)) =
+          Kraus.mapLM (directSumTensor B)
             (Matrix.reindex e e (blockTransferSum B Y)) := by
               rw [transferMap_directSumTensor_reindex B Y]
       _ = Matrix.reindex e e (blockTransferSum B (blockTransferSum B Y)) :=
             transferMap_directSumTensor_reindex B (blockTransferSum B Y)
       _ = Matrix.reindex e e (blockTransferSum B Y) := by
             rw [blockTransferSum_idempotent_of_pairwise_mixedMapLM B hidem Y]
-      _ = Kraus.transferMap (directSumTensor B) (Matrix.reindex e e Y) :=
+      _ = Kraus.mapLM (directSumTensor B) (Matrix.reindex e e Y) :=
             (transferMap_directSumTensor_reindex B Y).symm
 
 /-- A nonzero idempotent linear map cannot remain idempotent after multiplication
@@ -385,11 +385,11 @@ private lemma scalar_eq_one_of_smul_idempotent
 /-- Multiplication by a nonzero scalar preserves idempotence of a nonzero
 transfer-idempotent map exactly when the scalar is one. -/
 theorem isIdempotentElem_smul_transferMap_iff {D : ℕ} (A : MPSTensor d D)
-    (hA : IsTransferIdempotent A) (hA_ne : Kraus.transferMap A ≠ 0)
+    (hA : IsTransferIdempotent A) (hA_ne : Kraus.mapLM A ≠ 0)
     {c : ℂ} (hc : c ≠ 0) :
-    IsIdempotentElem (c • Kraus.transferMap A) ↔ c = 1 := by
+    IsIdempotentElem (c • Kraus.mapLM A) ↔ c = 1 := by
   constructor
-  · exact scalar_eq_one_of_smul_idempotent (Kraus.transferMap A) hA hA_ne c hc
+  · exact scalar_eq_one_of_smul_idempotent (Kraus.mapLM A) hA hA_ne c hc
   · rintro rfl
     rw [one_smul]
     exact hA
@@ -404,7 +404,7 @@ corrected literal-block consequence of CPSV16, Theorem charact-MPS, lines
 physical-space construction needed to avoid these mixed copy equations. -/
 theorem phases_eq_of_isTransferIdempotent_directSum_scaled_self
     {D : ℕ} [NeZero D] (A : MPSTensor d D) (hA : IsTransferIdempotent A)
-    (hA_ne : Kraus.transferMap A ≠ 0) (μ : Fin r → ℂ) (hμ : ∀ q, ‖μ q‖ = 1)
+    (hA_ne : Kraus.mapLM A ≠ 0) (μ : Fin r → ℂ) (hμ : ∀ q, ‖μ q‖ = 1)
     (hRFP : IsTransferIdempotent
       (directSumTensor (fun q : Fin r ↦ (fun i ↦ μ q • A i : MPSTensor d D))))
     (q q' : Fin r) : μ q = μ q' := by

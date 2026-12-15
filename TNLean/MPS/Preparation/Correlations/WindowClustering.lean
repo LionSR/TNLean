@@ -49,8 +49,8 @@ theorem physicalObservableTransfer_placeAlong_chainWindow_mul (A : MPSTensor d D
             (ManyBody.chainWindow 0 (by omega : 0 + L ≤ L + m + L + n)) X *
           ManyBody.placeAlong (X := fun _ ↦ Fin d)
             (ManyBody.chainWindow (L + m) (by omega : L + m + L ≤ L + m + L + n)) Y) =
-      physicalObservableTransfer A L X * Kraus.transferMap A ^ m *
-        physicalObservableTransfer A L Y * Kraus.transferMap A ^ n := by
+      physicalObservableTransfer A L X * Kraus.mapLM A ^ m *
+        physicalObservableTransfer A L Y * Kraus.mapLM A ^ n := by
   rw [placeAlong_chainWindow_zero_eq_appendObservable,
     placeAlong_chainWindow_add_eq_appendObservable, appendObservable_mul, appendObservable_mul,
     appendObservable_mul, mul_one, mul_one, one_mul, mul_one,
@@ -69,7 +69,7 @@ theorem inner_mpvState_placeAlong_chainWindow_offset (A : MPSTensor d D) {L : �
             (ManyBody.chainWindow a (by omega : a + L ≤ a + (L + n))) X)
           (mpvState A (a + (L + n)))⟫_ℂ =
       LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
-        (physicalObservableTransfer A L X * Kraus.transferMap A ^ (n + a)) := by
+        (physicalObservableTransfer A L X * Kraus.mapLM A ^ (n + a)) := by
   rw [placeAlong_chainWindow_add_right (p := a) (q := L + n) le_rfl]
   simp only [Nat.sub_self]
   rw [placeAlong_chainWindow_add_left (p := L) (q := n) (a := 0) (by omega),
@@ -92,8 +92,8 @@ theorem inner_mpvState_placeAlong_chainWindow_mul_offset (A : MPSTensor d D) {L 
             (by omega : a + (L + m) + L ≤ a + (L + m + L + n))) Y)
           (mpvState A (a + (L + m + L + n)))⟫_ℂ =
       LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
-        (physicalObservableTransfer A L X * Kraus.transferMap A ^ m *
-          physicalObservableTransfer A L Y * Kraus.transferMap A ^ (n + a)) := by
+        (physicalObservableTransfer A L X * Kraus.mapLM A ^ m *
+          physicalObservableTransfer A L Y * Kraus.mapLM A ^ (n + a)) := by
   rw [placeAlong_chainWindow_add_right (p := a) (q := L + m + L + n) (a := a) le_rfl,
     placeAlong_chainWindow_add_right (p := a) (q := L + m + L + n) (a := a + (L + m))
       (by omega)]
@@ -139,7 +139,7 @@ theorem inner_mpvState_placeAlong_chainWindow_eq_trace (A : MPSTensor d D) {L N 
         (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow a haL) X)
         (mpvState A N)⟫_ℂ =
       LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
-        (physicalObservableTransfer A L X * Kraus.transferMap A ^ (N - L)) := by
+        (physicalObservableTransfer A L X * Kraus.mapLM A ^ (N - L)) := by
   obtain ⟨n, rfl⟩ : ∃ n, N = a + (L + n) := ⟨N - a - L, by omega⟩
   rw [inner_mpvState_placeAlong_chainWindow_offset A a n X]
   congr 3
@@ -155,8 +155,8 @@ theorem inner_mpvState_placeAlong_chainWindow_mul_eq_trace (A : MPSTensor d D) {
           ManyBody.placeAlong (X := fun _ ↦ Fin d)
             (ManyBody.chainWindow (a + (L + m)) (by omega)) Y) (mpvState A N)⟫_ℂ =
       LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
-        (physicalObservableTransfer A L X * Kraus.transferMap A ^ m *
-          physicalObservableTransfer A L Y * Kraus.transferMap A ^ (N - (L + m + L))) := by
+        (physicalObservableTransfer A L X * Kraus.mapLM A ^ m *
+          physicalObservableTransfer A L Y * Kraus.mapLM A ^ (N - (L + m + L))) := by
   obtain ⟨n, rfl⟩ : ∃ n, N = a + (L + m + L + n) := ⟨N - a - (L + m + L), by omega⟩
   rw [inner_mpvState_placeAlong_chainWindow_mul_offset A a m n X Y]
   congr 3
@@ -250,9 +250,9 @@ This is the estimate "the connected correlation in `φ_N` of two operators of no
 version of arXiv:2307.01696, Theorem 1). -/
 theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D} {L₀ : ℕ}
     (hL1 : 1 ≤ L₀) (hL : Kraus.IsNBlkInjective A L₀) (hA : ∑ i, (A i)ᴴ * A i = 1)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.transferMap A ρ = ρ)
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.mapLM A ρ = ρ)
     (hρtr : Matrix.trace ρ = 1) {lam₂ : ℂ}
-    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {r : ℝ} (hr : ‖lam₂‖ < r) (hr1 : r ≤ 1) {M : ℝ} (hM : 0 ≤ M) :
     ∃ C : ℝ, 0 < C ∧ ∀ w : ℕ, 0 < w →
       ∀ X Y : Matrix (Fin w → Fin d) (Fin w → Fin d) ℂ,
@@ -272,7 +272,7 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
   have htr : Matrix.trace ρ ≠ 0 := by rw [hρtr]; exact one_ne_zero
   obtain ⟨CQ, hCQ, hQ⟩ := exists_compl_pow_bound hL1 hL hA hρ hρfix hρtr htr hmax hr
   have hr0 : 0 ≤ r := (norm_nonneg _).trans hr.le
-  set E := Kraus.transferMap A with hE_def
+  set E := Kraus.mapLM A with hE_def
   set P := fixedPointProj ρ htr with hP_def
   set Q := E - P with hQ_def
   set Φ : (Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) ≃ₐ[ℂ]

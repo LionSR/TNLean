@@ -62,8 +62,8 @@ constant independent of the physical ring length. -/
 theorem exists_norm_gram_sectorColumnMatrix_sub_one_le
     (hnormal : ∀ j, Kraus.IsNormal (A j)) (hA : ∀ j, IsLeftCanonical (A j))
     (hσ : ∀ j, (σ j).PosDef) (htr : ∀ j, (σ j).trace = 1)
-    (hfix : ∀ j, Kraus.transferMap (A j) (σ j) = σ j) {lam₂ : ℂ} (hl : ‖lam₂‖ < 1)
-    (hlam : ∀ j μ, Module.End.HasEigenvalue (Kraus.transferMap (A j)) μ →
+    (hfix : ∀ j, Kraus.mapLM (A j) (σ j) = σ j) {lam₂ : ℂ} (hl : ‖lam₂‖ < 1)
+    (hlam : ∀ j μ, Module.End.HasEigenvalue (Kraus.mapLM (A j)) μ →
       μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hmix : ∀ j k, j ≠ k → ∀ μ, Module.End.HasEigenvalue (Kraus.mixedMapLM (A j) (A k)) μ →
       ‖μ‖ ≤ ‖lam₂‖)
@@ -115,8 +115,8 @@ theorem exists_norm_cross_blockIsometryEncoder_sectorColumnMatrix_sub_one_le
     (hdisj : ∀ j k, j ≠ k → ∀ a c, ι j a ≠ ι k c)
     (hnormal : ∀ j, Kraus.IsNormal (A j)) (hA : ∀ j, IsLeftCanonical (A j))
     (hσ : ∀ j, (σ j).PosDef) (htr : ∀ j, (σ j).trace = 1)
-    (hfix : ∀ j, Kraus.transferMap (A j) (σ j) = σ j) {lam₂ : ℂ} (hl : ‖lam₂‖ < 1)
-    (hlam : ∀ j μ, Module.End.HasEigenvalue (Kraus.transferMap (A j)) μ →
+    (hfix : ∀ j, Kraus.mapLM (A j) (σ j) = σ j) {lam₂ : ℂ} (hl : ‖lam₂‖ < 1)
+    (hlam : ∀ j μ, Module.End.HasEigenvalue (Kraus.mapLM (A j)) μ →
       μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hmix : ∀ j k, j ≠ k → ∀ μ, Module.End.HasEigenvalue (Kraus.mixedMapLM (A j) (A k)) μ →
       ‖μ‖ ≤ ‖lam₂‖)
@@ -256,9 +256,9 @@ theorem exists_sectorEncoder_preparation_bounds
     (hnormal : ∀ j, Kraus.IsNormal (A j)) (hA : ∀ j, IsLeftCanonical (A j))
     {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ}
     (hσ : ∀ j, (σ j).PosDef) (htr : ∀ j, (σ j).trace = 1)
-    (hfix : ∀ j, Kraus.transferMap (A j) (σ j) = σ j)
+    (hfix : ∀ j, Kraus.mapLM (A j) (σ j) = σ j)
     {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
-    (hlam : ∀ j μ, Module.End.HasEigenvalue (Kraus.transferMap (A j)) μ →
+    (hlam : ∀ j μ, Module.End.HasEigenvalue (Kraus.mapLM (A j)) μ →
       μ ≠ 1 → ‖μ‖ ≤ ‖(t : ℂ)‖)
     (hmix : ∀ i j, i ≠ j → ∀ μ, Module.End.HasEigenvalue (Kraus.mixedMapLM (A i) (A j)) μ →
       ‖μ‖ ≤ ‖(t : ℂ)‖)
@@ -386,8 +386,8 @@ theorem exists_log_depth_coherent_sectorEncoder_conversion
     {σB : (j : Fin b) → Matrix (Fin (DB j)) (Fin (DB j)) ℂ}
     (hσA : ∀ j, (σA j).PosDef) (hσB : ∀ j, (σB j).PosDef)
     (htrA : ∀ j, (σA j).trace = 1) (htrB : ∀ j, (σB j).trace = 1)
-    (hfixA : ∀ j, Kraus.transferMap (A j) (σA j) = σA j)
-    (hfixB : ∀ j, Kraus.transferMap (B j) (σB j) = σB j)
+    (hfixA : ∀ j, Kraus.mapLM (A j) (σA j) = σA j)
+    (hfixB : ∀ j, Kraus.mapLM (B j) (σB j) = σB j)
     (hmixA : ∀ i j, i ≠ j → Kraus.mixedMapSpectralRadius (A i) (A j) < 1)
     (hmixB : ∀ i j, i ≠ j → Kraus.mixedMapSpectralRadius (B i) (B j) < 1) :
     ∃ (N₀ : ℕ) (c : ℝ), 2 ≤ N₀ ∧ 0 < c ∧ ∀ (N : ℕ) [NeZero N], N₀ ≤ N →

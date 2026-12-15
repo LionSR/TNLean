@@ -106,7 +106,7 @@ theorem quasiLocalExpectation_interval_eq_zero_of_open_map_groundSpace_le_ker
     (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (dim j))) (hμ : ∀ j, μ j ≠ 0)
     (j : Fin b) (hTP : ∑ i, (A j i)ᴴ * A j i = 1)
     {ρ : Matrix (Fin (dim j)) (Fin (dim j)) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap (A j) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    (hfix : Kraus.mapLM (A j) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
     {R N : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hRN : R ≤ N)
     (hker : ((groundSpace (toTensorFromBlocks (μ := μ) A) N).map (WithLp.linearEquiv 2
         ℂ _).symm.toLinearMap) ≤
@@ -133,7 +133,7 @@ theorem quasiLocalExpectation_interval_eq_zero_of_eventually_ker_hamiltonian_cha
     (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (dim j))) (hμ : ∀ j, μ j ≠ 0)
     (j : Fin b) (hTP : ∑ i, (A j i)ᴴ * A j i = 1)
     {ρ : Matrix (Fin (dim j)) (Fin (dim j)) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap (A j) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    (hfix : Kraus.mapLM (A j) ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
     {R : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hker : ∀ᶠ N in Filter.atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =

@@ -119,15 +119,15 @@ lines 1414--1446. -/
 theorem IsPeriodic.exists_unique_posDef_trace_one_fixedPoint {m : ℕ}
     {A : MPSTensor d D} (hA : IsPeriodic m A) :
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ,
-      ρ.PosDef ∧ Matrix.trace ρ = 1 ∧ Kraus.transferMap A ρ = ρ ∧
+      ρ.PosDef ∧ Matrix.trace ρ = 1 ∧ Kraus.mapLM A ρ = ρ ∧
       ∀ τ : Matrix (Fin D) (Fin D) ℂ,
-        τ.PosSemidef → Matrix.trace τ = 1 → Kraus.transferMap A τ = τ → τ = ρ := by
+        τ.PosSemidef → Matrix.trace τ = 1 → Kraus.mapLM A τ = τ → τ = ρ := by
   have hDpos : 0 < D := Nat.pos_of_ne_zero hA.bondDim_ne_zero
-  have hChan : IsChannel (Kraus.transferMap A) := Kraus.isChannel_mapLM A hA.leftCanonical
-  have hIrrMap : IsIrreducibleMap (Kraus.transferMap A) :=
+  have hChan : IsChannel (Kraus.mapLM A) := Kraus.isChannel_mapLM A hA.leftCanonical
+  have hIrrMap : IsIrreducibleMap (Kraus.mapLM A) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hA.irreducible
   obtain ⟨ρ, hmem, hpd, hfix, huniq⟩ :=
-    IsChannel.exists_unique_density_fixedPoint_of_irreducible (E := Kraus.transferMap A)
+    IsChannel.exists_unique_density_fixedPoint_of_irreducible (E := Kraus.mapLM A)
       hChan hIrrMap hDpos
   exact ⟨ρ, hpd, hmem.2, hfix, fun τ hτpsd hτtr hτfix => huniq τ ⟨hτpsd, hτtr⟩ hτfix⟩
 
@@ -166,19 +166,19 @@ theorem physicalObservableTransfer_block_reindex {L N : ℕ} (A : MPSTensor d D)
 
 private theorem trace_transferMap_pow_eq_of_isLeftCanonical (A : MPSTensor d D)
     (hA : IsLeftCanonical A) (n : ℕ) (X : Matrix (Fin D) (Fin D) ℂ) :
-    Matrix.trace (((Kraus.transferMap A) ^ n) X) = Matrix.trace X := by
+    Matrix.trace (((Kraus.mapLM A) ^ n) X) = Matrix.trace X := by
   induction n with
   | zero => rfl
   | succ n ih =>
     rw [pow_succ', mul_apply_eq_comp]
-    have htp : Matrix.trace (Kraus.transferMap A (((Kraus.transferMap A) ^ n) X)) =
-        Matrix.trace (((Kraus.transferMap A) ^ n) X) :=
+    have htp : Matrix.trace (Kraus.mapLM A (((Kraus.mapLM A) ^ n) X)) =
+        Matrix.trace (((Kraus.mapLM A) ^ n) X) :=
       (Kraus.isChannel_mapLM A hA).tp _
     exact htp.trans ih
 
 private theorem map_block_eq_transferMap_pow (A : MPSTensor d D) (L : ℕ)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.map (Kraus.block A L) X = ((Kraus.transferMap A) ^ L) X := by
+    Kraus.map (Kraus.block A L) X = ((Kraus.mapLM A) ^ L) X := by
   have h1 := physicalObservableTransfer_one (Kraus.block A L) 1
   have h2 := physicalObservableTransfer_one A L
   have hre : Matrix.reindex (Kraus.blockConfigEquiv (Fin d) 1 L)
@@ -190,7 +190,7 @@ private theorem map_block_eq_transferMap_pow (A : MPSTensor d D) (L : ℕ)
   rw [hre] at hEq
   have hL : physicalObservableTransfer (Kraus.block A L) 1 1 X = Kraus.map (Kraus.block A L) X := by
     rw [h1, pow_one]; rfl
-  have hR : physicalObservableTransfer A (1 * L) 1 X = ((Kraus.transferMap A) ^ L) X := by
+  have hR : physicalObservableTransfer A (1 * L) 1 X = ((Kraus.mapLM A) ^ L) X := by
     rw [one_mul, h2]
   exact hL.symm.trans (hEq.trans hR)
 
@@ -223,10 +223,10 @@ private theorem posSemidef_sum_fin {ι : Type*} [Fintype ι] {n : Type*}
 /-- One application of the transfer map moves the compressed fixed point from the cyclic
 sector `j` to the sector `j + 1`. -/
 private theorem transferMap_corner_succ {m : ℕ} [NeZero m] {A : MPSTensor d D}
-    {ρ₀ : Matrix (Fin D) (Fin D) ℂ} (hFix₀ : Kraus.transferMap A ρ₀ = ρ₀)
+    {ρ₀ : Matrix (Fin D) (Fin D) ℂ} (hFix₀ : Kraus.mapLM A ρ₀ = ρ₀)
     {P : Fin m → Matrix (Fin D) (Fin D) ℂ} (hProj : ∀ j, IsOrthogonalProjection (P j))
     (hShift : ∀ j s, P (j + 1) * A s = A s * P j) (j : Fin m) :
-    Kraus.transferMap A (P j * ρ₀ * P j) = P (j + 1) * ρ₀ * P (j + 1) := by
+    Kraus.mapLM A (P j * ρ₀ * P j) = P (j + 1) * ρ₀ * P (j + 1) := by
   change Kraus.map A (P j * ρ₀ * P j) = _
   rw [Kraus.map_apply]
   have hterm (s : Fin d) :
@@ -241,17 +241,17 @@ private theorem transferMap_corner_succ {m : ℕ} [NeZero m] {A : MPSTensor d D}
       _ = P (j + 1) * (A s * ρ₀ * (A s)ᴴ) * P (j + 1) := by simp only [Matrix.mul_assoc]
   simp_rw [hterm]
   rw [← Matrix.sum_mul, ← Matrix.mul_sum]
-  change P (j + 1) * Kraus.transferMap A ρ₀ * P (j + 1) = _
+  change P (j + 1) * Kraus.mapLM A ρ₀ * P (j + 1) = _
   rw [hFix₀]
 
 /-- The sum of the compressions of the unique faithful stationary density to the cyclic
 sectors is that density again. -/
 private theorem sum_corner_eq_of_periodic [NeZero d] {m : ℕ} [NeZero m] {A : MPSTensor d D}
     (hA : IsPeriodic m A) {ρ₀ : Matrix (Fin D) (Fin D) ℂ} (hρ₀ : ρ₀.PosDef)
-    (hTr₀ : Matrix.trace ρ₀ = 1) (hFix₀ : Kraus.transferMap A ρ₀ = ρ₀)
+    (hTr₀ : Matrix.trace ρ₀ = 1) (hFix₀ : Kraus.mapLM A ρ₀ = ρ₀)
     {P : Fin m → Matrix (Fin D) (Fin D) ℂ} (hProj : ∀ j, IsOrthogonalProjection (P j))
     (hSum : (∑ j, P j) = 1)
-    (hMapCorner : ∀ j, Kraus.transferMap A (P j * ρ₀ * P j) = P (j + 1) * ρ₀ * P (j + 1)) :
+    (hMapCorner : ∀ j, Kraus.mapLM A (P j * ρ₀ * P j) = P (j + 1) * ρ₀ * P (j + 1)) :
     (∑ j : Fin m, P j * ρ₀ * P j) = ρ₀ := by
   obtain ⟨ρ₁, _, _, _, hUniq⟩ := hA.exists_unique_posDef_trace_one_fixedPoint
   have hρ₀_eq : ρ₀ = ρ₁ := hUniq ρ₀ hρ₀.posSemidef hTr₀ hFix₀
@@ -265,7 +265,7 @@ private theorem sum_corner_eq_of_periodic [NeZero d] {m : ℕ} [NeZero m] {A : M
       rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, (hProj j).2]
     simp_rw [hterm]
     rw [← Matrix.trace_sum, ← Finset.sum_mul, hSum, Matrix.one_mul, hTr₀]
-  have hfix : Kraus.transferMap A (∑ j : Fin m, P j * ρ₀ * P j) =
+  have hfix : Kraus.mapLM A (∑ j : Fin m, P j * ρ₀ * P j) =
       ∑ j : Fin m, P j * ρ₀ * P j := by
     rw [map_sum]
     simp_rw [hMapCorner]
@@ -286,7 +286,7 @@ private theorem transferMap_compressed_corner {m L : ℕ} {A : MPSTensor d D}
     (hInt : ∀ j i, Kraus.block A L i * V j = V j * B j i)
     (hCoInt : ∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ) (j : Fin m)
     (hFixL : Kraus.map (Kraus.block A L) (P j * ρ₀ * P j) = P j * ρ₀ * P j) :
-    Kraus.transferMap (B j) ((V j)ᴴ * ρ₀ * V j) = (V j)ᴴ * ρ₀ * V j := by
+    Kraus.mapLM (B j) ((V j)ᴴ * ρ₀ * V j) = (V j)ᴴ * ρ₀ * V j := by
   let σ : (j : Fin m) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ :=
     fun j => (V j)ᴴ * ρ₀ * V j
   have hVσV : V j * σ j * (V j)ᴴ = P j * ρ₀ * P j := by
@@ -295,7 +295,7 @@ private theorem transferMap_compressed_corner {m L : ℕ} {A : MPSTensor d D}
       V j * ((V j)ᴴ * ρ₀ * V j) * (V j)ᴴ
           = (V j * (V j)ᴴ) * ρ₀ * (V j * (V j)ᴴ) := by simp only [Matrix.mul_assoc]
       _ = P j * ρ₀ * P j := by rw [hV j]
-  change Kraus.transferMap (B j) (σ j) = σ j
+  change Kraus.mapLM (B j) (σ j) = σ j
   change Kraus.map (B j) (σ j) = σ j
   rw [Kraus.map_apply]
   have hterm (i : Fin L → Fin d) :
@@ -426,7 +426,7 @@ Section 6, lines 2649--2675; DCCSP17, arXiv:1708.00029, Lemma bdcf. -/
 theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
     {A : MPSTensor d D} (hA : IsPeriodic m A) (hL : 0 < L) (hdiv : m ∣ L)
     {ρ₀ : Matrix (Fin D) (Fin D) ℂ} (hρ₀ : ρ₀.PosDef) (hTr₀ : Matrix.trace ρ₀ = 1)
-    (hFix₀ : Kraus.transferMap A ρ₀ = ρ₀)
+    (hFix₀ : Kraus.mapLM A ρ₀ = ρ₀)
     [NeZero m] [NeZero L]
     {dim : Fin m → ℕ} [∀ j, NeZero (dim j)]
     {B : (j : Fin m) → MPTensor (Fin L → Fin d) (Fin (dim j))}
@@ -453,10 +453,10 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
           hρ₀.posSemidef hFix₀ (by rw [hTr₀]; exact one_ne_zero) Z) := by
   intro ω
   have hMapCorner (j : Fin m) :
-      Kraus.transferMap A (P j * ρ₀ * P j) = P (j + 1) * ρ₀ * P (j + 1) :=
+      Kraus.mapLM A (P j * ρ₀ * P j) = P (j + 1) * ρ₀ * P (j + 1) :=
     transferMap_corner_succ hFix₀ hProj hShift j
   have hMapCornerPow (j : Fin m) (r : ℕ) :
-      ((Kraus.transferMap A) ^ r) (P j * ρ₀ * P j) =
+      ((Kraus.mapLM A) ^ r) (P j * ρ₀ * P j) =
         P (j + r • (1 : Fin m)) * ρ₀ * P (j + r • (1 : Fin m)) := by
     induction r with
     | zero => simp
@@ -495,7 +495,7 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
       rw [← hVσV j, Matrix.trace_mul_comm (V j * σ j), ← Matrix.mul_assoc, hIso j, Matrix.one_mul]
     rw [hσj, hconst j]
     exact eq_inv_of_mul_eq_one_right hsum1
-  have hσFix (j : Fin m) : Kraus.transferMap (B j) (σ j) = σ j :=
+  have hσFix (j : Fin m) : Kraus.mapLM (B j) (σ j) = σ j :=
     transferMap_compressed_corner hProj hIso hV hInt hCoInt j (by
       rw [map_block_eq_transferMap_pow, hMapCornerPow, nsmul_one_eq_zero_of_dvd hdiv, add_zero])
   have hσEqSmul (j : Fin m) : ∃ c : ℂ, c ≠ 0 ∧ σ j = c • ρ j := by
@@ -571,9 +571,9 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
       rw [hBulkObs', hAligned j a (N + 1), hAligned (j - 1) a N]
       congr 1
       rw [physicalObservableTransfer_finCongr A hlen, physicalObservableTransfer_bulkObservable]
-      change Matrix.trace (((Kraus.transferMap A) ^ 1)
+      change Matrix.trace (((Kraus.mapLM A) ^ 1)
         (physicalObservableTransfer A (N * L) Y
-          (((Kraus.transferMap A) ^ (L - 1)) (P j * ρ₀ * P j)))) = _
+          (((Kraus.mapLM A) ^ (L - 1)) (P j * ρ₀ * P j)))) = _
       rw [trace_transferMap_pow_eq_of_isLeftCanonical A hA.leftCanonical 1, hMapCornerPow]
       have hLm1 : (L - 1) • (1 : Fin m) = -1 := by
         have hadd : (L - 1) • (1 : Fin m) + 1 = 0 := by
@@ -703,16 +703,16 @@ theorem directSum_faithful_stationary_of_periodic_weights [NeZero d]
     (hPer : ∀ j, IsPeriodic (per j) (E j))
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hρ : ∀ j, (ρ j).PosDef) (hTr : ∀ j, Matrix.trace (ρ j) = 1)
-    (hFix : ∀ j, Kraus.transferMap (E j) (ρ j) = ρ j)
+    (hFix : ∀ j, Kraus.mapLM (E j) (ρ j) = ρ j)
     (w : Fin g → ℝ) (hwPos : ∀ j, 0 < w j) (hwSum : (∑ j, w j) = 1) :
     let D' := ∑ j, dim j
     let A' : MPSTensor d D' := toTensorFromBlocks (μ := fun _ => 1) E
     let ρ' : Matrix (Fin D') (Fin D') ℂ :=
       ∑ j, blockInclusion dim j * ((w j : ℂ) • ρ j) * (blockInclusion dim j)ᴴ
     0 < D' ∧ (∑ s, (A' s)ᴴ * A' s = 1) ∧ ρ'.PosDef ∧ Matrix.trace ρ' = 1 ∧
-    Kraus.transferMap A' ρ' = ρ' ∧
+    Kraus.mapLM A' ρ' = ρ' ∧
     ∀ (hTP' : ∑ s, (A' s)ᴴ * A' s = 1) (hρ'psd : ρ'.PosSemidef)
-      (hFix' : Kraus.transferMap A' ρ' = ρ') (hTr' : Matrix.trace ρ' ≠ 0),
+      (hFix' : Kraus.mapLM A' ρ' = ρ') (hTr' : Matrix.trace ρ' ≠ 0),
       quasiLocalExpectation A' hTP' hρ'psd hFix' hTr' =
         ∑ j, w j • quasiLocalExpectation (E j)
           (show ∑ s, (E j s)ᴴ * E j s = 1 from (hPer j).leftCanonical) (hρ j).posSemidef
@@ -768,7 +768,7 @@ theorem directSum_faithful_stationary_of_periodic_weights [NeZero d]
         Matrix.one_mul, Matrix.trace_smul, hTr j, smul_eq_mul, mul_one]
     simp_rw [hterm]
     exact_mod_cast hwSum
-  have hFix' : Kraus.transferMap A' ρ' = ρ' := by
+  have hFix' : Kraus.mapLM A' ρ' = ρ' := by
     dsimp only [ρ']
     rw [map_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
@@ -794,7 +794,7 @@ theorem directSum_faithful_stationary_of_periodic_weights [NeZero d]
               simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
     simp_rw [hterm]
     rw [← Matrix.sum_mul, ← Matrix.mul_sum, ← Finset.smul_sum]
-    change blockInclusion dim j * ((w j : ℂ) • Kraus.transferMap (E j) (ρ j)) *
+    change blockInclusion dim j * ((w j : ℂ) • Kraus.mapLM (E j) (ρ j)) *
       (blockInclusion dim j)ᴴ = _
     rw [hFix j]
   refine ⟨hD'pos, hTP', hρ'pd, hTr', hFix', fun hTP'' hρ'psd hFix'' hTr'' => ?_⟩

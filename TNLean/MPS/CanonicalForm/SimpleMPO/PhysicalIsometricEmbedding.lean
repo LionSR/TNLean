@@ -115,7 +115,7 @@ arXiv:1606.00608, lines 217--246 and 1628--1665; the paper does not state it. -/
 theorem transferMap_changePhysicalBasis
     (V : Matrix (Fin e) (Fin d) ℂ) (hV : Vᴴ * V = 1)
     (K : MPOTensor d D) :
-    Kraus.transferMap (changePhysicalBasis V K) = Kraus.transferMap K := by
+    Kraus.mapLM (changePhysicalBasis V K) = Kraus.mapLM K := by
   rw [changePhysicalBasis_eq_rotatePhysical]
   exact MPSTensor.transferMap_kraus_isometry K (doubledPhysicalMatrix V)
     (doubledPhysicalMatrix_isometry V hV)
@@ -168,7 +168,7 @@ theorem isNormalTensor_changePhysicalBasis_iff
       have hIrr := Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily
         (changePhysicalBasis V K) hC.no_invariant_proj
       change IsIrreducibleMap
-        (Kraus.transferMap (changePhysicalBasis V K)) at hIrr
+        (Kraus.mapLM (changePhysicalBasis V K)) at hIrr
       rw [hTransfer] at hIrr
       exact hIrr
     · rw [← hTransfer]
@@ -180,9 +180,9 @@ theorem isNormalTensor_changePhysicalBasis_iff
     · apply Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM
       have hIrr := Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily
         K hB.no_invariant_proj
-      change IsIrreducibleMap (Kraus.transferMap K) at hIrr
+      change IsIrreducibleMap (Kraus.mapLM K) at hIrr
       change IsIrreducibleMap
-        (Kraus.transferMap (changePhysicalBasis V K))
+        (Kraus.mapLM (changePhysicalBasis V K))
       rw [hTransfer]
       exact hIrr
     · rw [hTransfer]

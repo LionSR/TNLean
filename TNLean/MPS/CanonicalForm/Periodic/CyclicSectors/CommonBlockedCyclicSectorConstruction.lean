@@ -52,7 +52,7 @@ def HasPrimitiveIrreducibleCyclicSectors {α : Type*} [Fintype α] {D : ℕ}
     SameMPV (Kraus.block A m)
       (toTensorFromBlocks (α := (Fin m → α)) (μ := fun _ : Fin m => (1 : ℂ)) blocks) ∧
     (∀ k, _root_.IsPrimitive
-      (Kraus.transferMap (ι := (Fin m → α)) (n := Fin (dim k)) (blocks k))) ∧
+      (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k)) (blocks k))) ∧
     (∀ k, Kraus.IsIrreducibleFamily (blocks k)) ∧
     (∀ k, 0 < dim k)
 
@@ -85,7 +85,7 @@ theorem exists_commonBlockedCyclicSectorFamily_of_commonMultiple
         (toTensorFromBlocks (α := (Fin (period k) → α))
           (μ := fun _ : Fin (period k) => (1 : ℂ)) (sectorBlocks k)) ∧
       (∀ s, _root_.IsPrimitive
-        (Kraus.transferMap (ι := (Fin (period k) → α)) (n := Fin (sectorDim k s))
+        (Kraus.mapLM (ι := (Fin (period k) → α)) (n := Fin (sectorDim k s))
           (sectorBlocks k s))) ∧
       (∀ s, Kraus.IsIrreducibleFamily (sectorBlocks k s)) ∧
       (∀ s, 0 < sectorDim k s) := by
@@ -101,7 +101,7 @@ theorem exists_commonBlockedCyclicSectorFamily_of_commonMultiple
     fun k => (hSector k).2.1
   have sector_primitive : ∀ k s,
       _root_.IsPrimitive
-        (Kraus.transferMap (ι := (Fin (period k) → α)) (n := Fin (sectorDim k s))
+        (Kraus.mapLM (ι := (Fin (period k) → α)) (n := Fin (sectorDim k s))
           (sectorBlocks k s)) := fun k => (hSector k).2.2.1
   have sector_irreducible : ∀ k s, Kraus.IsIrreducibleFamily (sectorBlocks k s) :=
     fun k => (hSector k).2.2.2.1
@@ -307,11 +307,11 @@ theorem afterBlocking_commonLengthCommonSectorData_of_sameMPV₂Pos
       (∀ x, ∑ i : (Fin familyB.p → α),
         (familyB.commonFlatBlocks x i)ᴴ * familyB.commonFlatBlocks x i = 1) ∧
       (∀ x, _root_.IsPrimitive
-        (Kraus.transferMap (ι := (Fin familyA.p → α))
+        (Kraus.mapLM (ι := (Fin familyA.p → α))
           (n := Fin (familyA.commonFlatDim x))
           (familyA.commonFlatBlocks x))) ∧
       (∀ x, _root_.IsPrimitive
-        (Kraus.transferMap (ι := (Fin familyB.p → α))
+        (Kraus.mapLM (ι := (Fin familyB.p → α))
           (n := Fin (familyB.commonFlatDim x))
           (familyB.commonFlatBlocks x))) ∧
       (∀ x, Kraus.IsIrreducibleFamily (familyA.commonFlatBlocks x)) ∧
@@ -381,14 +381,14 @@ theorem afterBlocking_commonLengthCommonSectorData_of_sameMPV₂Pos
   · intro x
     let y := familyA.flatKey x
     change _root_.IsPrimitive
-      (Kraus.transferMap (ι := (Fin familyA.p → α))
+      (Kraus.mapLM (ι := (Fin familyA.p → α))
         (n := Fin (familyA.sectorDim y.1 y.2))
         (familyA.commonSectorBlock y.1 y.2))
     exact (familyA.derived_properties y.1 y.2).2.1
   · intro x
     let y := familyB.flatKey x
     change _root_.IsPrimitive
-      (Kraus.transferMap (ι := (Fin familyB.p → α))
+      (Kraus.mapLM (ι := (Fin familyB.p → α))
         (n := Fin (familyB.sectorDim y.1 y.2))
         (familyB.commonSectorBlock y.1 y.2))
     exact (familyB.derived_properties y.1 y.2).2.1
@@ -506,9 +506,9 @@ theorem unconditional_commonPrimitiveIrreducibleBlocks
       (∀ x, ∑ i : (Fin p → α), (blocksA x i)ᴴ * blocksA x i = 1) ∧
       (∀ x, ∑ i : (Fin p → α), (blocksB x i)ᴴ * blocksB x i = 1) ∧
       (∀ x, _root_.IsPrimitive
-        (Kraus.transferMap (ι := (Fin p → α)) (n := Fin (dimA x)) (blocksA x))) ∧
+        (Kraus.mapLM (ι := (Fin p → α)) (n := Fin (dimA x)) (blocksA x))) ∧
       (∀ x, _root_.IsPrimitive
-        (Kraus.transferMap (ι := (Fin p → α)) (n := Fin (dimB x)) (blocksB x))) ∧
+        (Kraus.mapLM (ι := (Fin p → α)) (n := Fin (dimB x)) (blocksB x))) ∧
       (∀ x, Kraus.IsIrreducibleFamily (blocksA x)) ∧
       (∀ x, Kraus.IsIrreducibleFamily (blocksB x)) ∧
       (∀ x, 0 < dimA x) ∧
@@ -576,13 +576,13 @@ theorem unconditional_commonPrimitiveIrreducibleBlocks
     cases hFamilyB
     simpa [flatBlocksB] using hTPB x
   have hPrimA' : ∀ x, _root_.IsPrimitive
-      (Kraus.transferMap (ι := (Fin p → α)) (n := Fin (familyA.commonFlatDim x))
+      (Kraus.mapLM (ι := (Fin p → α)) (n := Fin (familyA.commonFlatDim x))
         (flatBlocksA x)) := by
     intro x
     cases hFamilyA
     simpa [flatBlocksA] using hPrimA x
   have hPrimB' : ∀ x, _root_.IsPrimitive
-      (Kraus.transferMap (ι := (Fin p → α)) (n := Fin (familyB.commonFlatDim x))
+      (Kraus.mapLM (ι := (Fin p → α)) (n := Fin (familyB.commonFlatDim x))
         (flatBlocksB x)) := by
     intro x
     cases hFamilyB

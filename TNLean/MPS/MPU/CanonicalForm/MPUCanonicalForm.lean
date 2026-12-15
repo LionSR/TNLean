@@ -78,7 +78,7 @@ structure IsMPUCanonicalBlock {α : Type u} {β : Type v} [Fintype α] [Fintype 
   /-- The block transfer map has spectral radius one. -/
   spectral_radius_one :
     spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix β β ℂ)) (Kraus.transferMap A)) = 1
+      ((Module.End.toContinuousLinearMap (Matrix β β ℂ)) (Kraus.mapLM A)) = 1
 
 /-- Witness data for the MPU canonical form, using irreducible
 spectral-radius-one blocks and an exact coisometric retained-block
@@ -191,7 +191,7 @@ Source: arXiv:1703.09188, Proposition `prop:normal-tensor`, lines 344--354. -/
 private theorem _root_.MPTensor.MPUCanonicalFormData.weightedBlock_normal
     (data : MPUCanonicalFormData A)
     (htrace : ∀ N : ℕ, 1 < N →
-      Matrix.trace (transferMatrix (Kraus.transferMap A) ^ N) = 1)
+      Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) = 1)
     (k : Fin data.r) :
     IsNormalTensor (fun i => data.weights k • data.blocks k i) := by
   let B : MPSTensor d (data.dim k) := fun i => data.weights k • data.blocks k i
@@ -204,7 +204,7 @@ private theorem _root_.MPTensor.MPUCanonicalFormData.weightedBlock_normal
       exact h i
     have hrad := (data.blocks_canonical k).spectral_radius_one
     rw [hzero] at hrad
-    have hmap : Kraus.transferMap (0 : MPSTensor d (data.dim k)) = 0 := by
+    have hmap : Kraus.mapLM (0 : MPSTensor d (data.dim k)) = 0 := by
       ext X a b
       simp
     rw [hmap, map_zero, spectralRadius_zero] at hrad
@@ -218,22 +218,22 @@ private theorem _root_.MPTensor.MPUCanonicalFormData.weightedBlock_normal
   obtain ⟨ρ, radius, hρ, hRadius, hEigenvector⟩ :=
     exists_posDef_transferMap_eigenvector_of_irreducible B hIrr hBnonzero
   have hEigenvalue_eq_one : ∀ {μ : ℂ},
-      Module.End.HasEigenvalue (Kraus.transferMap B) μ → μ ≠ 0 → μ = 1 := by
+      Module.End.HasEigenvalue (Kraus.mapLM B) μ → μ ≠ 0 → μ = 1 := by
     intro μ hμ hμ0
-    have hAmbient : Module.End.HasEigenvalue (Kraus.transferMap A) μ :=
+    have hAmbient : Module.End.HasEigenvalue (Kraus.mapLM A) μ :=
       hasEigenvalue_transferMap_of_intertwine A B
         (data.toRetainedBlockReconstructionData.ambientBlockInclusion k)
         (data.toRetainedBlockReconstructionData.ambientBlockInclusion_conjTranspose_mul_self k)
         (data.toRetainedBlockReconstructionData.mul_ambientBlockInclusion k) hμ
     have hMatrix : Module.End.HasEigenvalue
-        (transferMatrix (Kraus.transferMap A)).toLin' μ :=
-      (transferMatrix_hasEigenvalue_iff (Kraus.transferMap A) μ).mp hAmbient
-    have hSpectrum : μ ∈ spectrum ℂ (transferMatrix (Kraus.transferMap A)) := by
+        (transferMatrix (Kraus.mapLM A)).toLin' μ :=
+      (transferMatrix_hasEigenvalue_iff (Kraus.mapLM A) μ).mp hAmbient
+    have hSpectrum : μ ∈ spectrum ℂ (transferMatrix (Kraus.mapLM A)) := by
       simpa using Module.End.hasEigenvalue_iff_mem_spectrum.mp hMatrix
     exact Matrix.eq_one_of_mem_spectrum_of_forall_trace_pow_eq_one_of_one_lt
-      (transferMatrix (Kraus.transferMap A)) htrace hSpectrum hμ0
+      (transferMatrix (Kraus.mapLM A)) htrace hSpectrum hμ0
   have hρne : ρ ≠ 0 := (Matrix.PosDef.isUnit hρ).ne_zero
-  have hRadiusEigenvalue : Module.End.HasEigenvalue (Kraus.transferMap B) (radius : ℂ) :=
+  have hRadiusEigenvalue : Module.End.HasEigenvalue (Kraus.mapLM B) (radius : ℂ) :=
     hasEigenvalue_of_eigenvector_eq _ _ ρ hEigenvector hρne
   have hRadiusComplex : (radius : ℂ) = 1 :=
     hEigenvalue_eq_one hRadiusEigenvalue (by exact_mod_cast hRadius.ne')
@@ -257,7 +257,7 @@ private noncomputable def
     _root_.MPTensor.MPUCanonicalFormData.toCanonicalFormData_of_shifted_trace
     (data : MPUCanonicalFormData A)
     (htrace : ∀ N : ℕ, 1 < N →
-      Matrix.trace (transferMatrix (Kraus.transferMap A) ^ N) = 1) :
+      Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) = 1) :
     CanonicalFormData A where
   r := data.r
   dim := data.dim
@@ -283,7 +283,7 @@ Source: arXiv:1703.09188, Proposition `prop:normal-tensor`, lines 344--354. -/
 theorem _root_.MPTensor.MPUCanonicalFormData.isNormalTensor_of_shifted_transfer_trace
     (data : MPUCanonicalFormData A)
     (htrace : ∀ N : ℕ, 1 < N →
-      Matrix.trace (transferMatrix (Kraus.transferMap A) ^ N) = 1) :
+      Matrix.trace (transferMatrix (Kraus.mapLM A) ^ N) = 1) :
     IsNormalTensor A := by
   let cpsv := data.toCanonicalFormData_of_shifted_trace htrace
   have hr : cpsv.r = 1 := cpsv.r_eq_one_of_shifted_transfer_trace htrace
@@ -296,7 +296,7 @@ theorem _root_.MPTensor.MPUCanonicalFormData.isNormalTensor_of_shifted_transfer_
   let _ : NeZero D := NeZero.of_pos hD
   obtain ⟨hrad, hprim⟩ :=
     spectralRadius_eq_one_and_isPrimitive_of_transferMatrix_shifted_trace
-      (Kraus.transferMap A) htrace
+      (Kraus.mapLM A) htrace
   exact cpsv.isNormalTensor_of_r_eq_one_of_fullSupport hr data.total_dim_eq hrad hprim
 
 end MPUCanonicalFormData
@@ -490,7 +490,7 @@ private noncomputable def canonicalFormII_of_normal_leftCanonical
     (hLeft : MPTensor.IsLeftCanonical (normalizedFlattening U))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag)
     (hρtrace : Matrix.trace ρ = 1)
-    (hρfix : Kraus.transferMap (normalizedFlattening U) ρ = ρ) :
+    (hρfix : Kraus.mapLM (normalizedFlattening U) ρ = ρ) :
     MPOTensor.IsMPUCanonicalFormII U := by
   let : NeZero D := ⟨hNormal.bondDim_ne_zero⟩
   refine {
@@ -531,7 +531,7 @@ private theorem positive_gauge_exists_diagonal_fixedPoint {n : ℕ}
       let B : MPSTensor n D := fun i ↦
         (V : Matrix (Fin D) (Fin D) ℂ)ᴴ * A i * (V : Matrix (Fin D) (Fin D) ℂ)
       MPTensor.SameMPV A B ∧ ρ.PosDef ∧ ρ.IsDiag ∧ Matrix.trace ρ = 1 ∧
-        MPTensor.IsLeftCanonical B ∧ Kraus.transferMap B ρ = ρ := by
+        MPTensor.IsLeftCanonical B ∧ Kraus.mapLM B ρ = ρ := by
   have hNormalTP : MPTensor.IsNormalTensor (Kraus.tpGauge A₀ L) :=
     hNormal.of_gaugeEquiv (MPSTensor.gaugeEquiv_tpGauge A₀ L hL).symm
   obtain ⟨V, Λ, hSame, hΛ, hdiag, hTP, hΛfix⟩ :=
@@ -629,11 +629,11 @@ theorem exists_canonicalFormII_positiveGauge
         (CFC.sqrt L * U ij * (CFC.sqrt L)⁻¹) * (V : Matrix (Fin D) (Fin D) ℂ) :
           MPTensor (α × α) (Fin D))) :=
     (Kraus.isTP_reindexPhysical_iff e _).1 (by rw [hBe]; exact hLeft)
-  have hfixB : Kraus.transferMap (MPOTensor.normalizedFlattening
+  have hfixB : Kraus.mapLM (MPOTensor.normalizedFlattening
       (fun ij ↦ (V : Matrix (Fin D) (Fin D) ℂ)ᴴ *
         (CFC.sqrt L * U ij * (CFC.sqrt L)⁻¹) * (V : Matrix (Fin D) (Fin D) ℂ) :
           MPTensor (α × α) (Fin D))) ρ = ρ := by
-    have h : Kraus.transferMap (Kraus.reindexPhysical e (MPOTensor.normalizedFlattening
+    have h : Kraus.mapLM (Kraus.reindexPhysical e (MPOTensor.normalizedFlattening
       (fun ij ↦ (V : Matrix (Fin D) (Fin D) ℂ)ᴴ *
         (CFC.sqrt L * U ij * (CFC.sqrt L)⁻¹) * (V : Matrix (Fin D) (Fin D) ℂ) :
           MPTensor (α × α) (Fin D)))) ρ = ρ := by

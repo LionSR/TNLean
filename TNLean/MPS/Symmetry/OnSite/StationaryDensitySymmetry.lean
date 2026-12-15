@@ -42,7 +42,7 @@ theorem adjointMap_rotatePhysical_eq_of_unitary
     Kraus.adjointMap (rotatePhysical u A) Z = Kraus.adjointMap A Z := by
   apply kraus_dual_eq_of_map_eq (rotatePhysical u A) A
   intro Y
-  have hRot : Kraus.transferMap (rotatePhysical u A) = Kraus.transferMap A :=
+  have hRot : Kraus.mapLM (rotatePhysical u A) = Kraus.mapLM A :=
     transferMap_rotatePhysical_eq u A (by rw [hu, rotatePhysical_one])
   simpa only [Kraus.transferMap_apply] using congrArg (fun E => E Y) hRot
 

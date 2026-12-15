@@ -286,7 +286,7 @@ and lines 1724--1738. -/
 theorem exists_quasiLocalExpectation_density_range_eq_map_groundSpace [NeZero D]
     (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
-    (hFix : Kraus.transferMap A ρ = ρ) (k : ℕ) :
+    (hFix : Kraus.mapLM A ρ = ρ) (k : ℕ) :
     ∃ σ : Matrix (Fin k → α) (Fin k → α) ℂ, σ.PosSemidef ∧ Matrix.trace σ = 1 ∧
       (∀ (a : ℤ) (X : Matrix (Fin k → α) (Fin k → α) ℂ),
         quasiLocalExpectation A hA hρ.posSemidef hFix (ne_of_gt hρ.trace_pos)

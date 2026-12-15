@@ -161,9 +161,9 @@ theorem exists_blockDecomp_of_commuting_projections_with_letter_and_isometry
       (∀ k (N : ℕ) (σ : Fin N → α),
         mpv (blocks k) σ = (P k * Kraus.evalWord A (List.ofFn σ)).trace) ∧
       (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (Kraus.transferMap (ι := α) (n := Fin (dim k))
+        (φ k (Kraus.mapLM (ι := α) (n := Fin (dim k))
             (fun i => (blocks k i)ᴴ) X)).val =
-          Kraus.transferMap (ι := α) (n := Fin D)
+          Kraus.mapLM (ι := α) (n := Fin D)
             (fun i => (P k * A i)ᴴ) ((φ k X).val)) ∧
       (∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
         (φ k (X * Y)).val = (φ k X).val * (φ k Y).val) ∧
@@ -246,9 +246,9 @@ theorem exists_blockDecomp_of_commuting_projections_with_letter
       (∀ k (N : ℕ) (σ : Fin N → α),
         mpv (blocks k) σ = (P k * Kraus.evalWord A (List.ofFn σ)).trace) ∧
       (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (Kraus.transferMap (ι := α) (n := Fin (dim k))
+        (φ k (Kraus.mapLM (ι := α) (n := Fin (dim k))
             (fun i => (blocks k i)ᴴ) X)).val =
-          Kraus.transferMap (ι := α) (n := Fin D)
+          Kraus.mapLM (ι := α) (n := Fin D)
             (fun i => (P k * A i)ᴴ) ((φ k X).val)) ∧
       (∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
         (φ k (X * Y)).val = (φ k X).val * (φ k Y).val) ∧
@@ -284,26 +284,27 @@ theorem commutes_letters_of_adjoint_fixed_projection
     (A : MPTensor α (Fin D))
     (hLeft : ∑ i : α, (A i)ᴴ * A i = 1)
     {P : MatrixAlg D} (hP : IsOrthogonalProjection P)
-    (hFix : Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) P = P) :
+    (hFix : Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) P = P) :
     ∀ i : α, P * A i = A i * P := by
   let K : α → MatrixAlg D := fun i => (A i)ᴴ
   have hTPK : Kraus.IsTP A := hLeft
-  have hUnitalK : IsUnitalKraus (ι := α) (D := D) K :=
-    KadisonSchwarz.isUnitalKraus_conjTranspose (ι := α) (D := D) (K := A) hTPK
-  have hKFix : krausMap K P = P := by
-    simpa [K, KadisonSchwarz.krausMap, Kraus.transferMap_apply] using hFix
-  have hEq : krausMap K (Pᴴ * P) = (krausMap K P)ᴴ * krausMap K P := by
+  have hUnitalK : Kraus.IsUnital (ι := α) (n := Fin D) K :=
+    Kraus.isUnital_conjTranspose (ι := α) (n := Fin D) (K := A) hTPK
+  have hKFix : Kraus.map K P = P := by
+    simpa [K, Kraus.map, Kraus.transferMap_apply] using hFix
+  have hEq : Kraus.map K (Pᴴ * P) = (Kraus.map K P)ᴴ * Kraus.map K P := by
     calc
-      krausMap K (Pᴴ * P) = krausMap K P := by
+      Kraus.map K (Pᴴ * P) = Kraus.map K P := by
         simp only [hP.1.eq, hP.2]
       _ = P := hKFix
       _ = Pᴴ * P := by
         simp only [hP.1.eq, hP.2]
-      _ = (krausMap K P)ᴴ * krausMap K P := by
-        simp only [hKFix]
+      _ = (Kraus.map K P)ᴴ * Kraus.map K P := by
+        rw [hKFix]
   intro i
   have hComm := KadisonSchwarz.kraus_commute_of_ks_equality (K := K) hUnitalK P hEq i
-  simpa [K, hKFix] using hComm
+  rw [hKFix] at hComm
+  simpa [K] using hComm
 
 /-- Adjoint-fixed projections give compressed blocks, corner-letter identities, and support
 isometries realizing the compression maps. -/
@@ -315,7 +316,7 @@ theorem exists_blockDecomp_of_adjoint_fixed_projections_with_letter_and_isometry
     (hPsum : ∑ k : Fin m, P k = 1)
     (hLeft : ∑ i : α, (A i)ᴴ * A i = 1)
     (hFix : ∀ k : Fin m,
-      Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) = P k) :
+      Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) = P k) :
     ∃ (dim : Fin m → ℕ) (blocks : (k : Fin m) → MPTensor α (Fin (dim k)))
       (φ : (k : Fin m) →
         Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k))
@@ -325,9 +326,9 @@ theorem exists_blockDecomp_of_adjoint_fixed_projections_with_letter_and_isometry
       (∀ k (N : ℕ) (σ : Fin N → α),
         mpv (blocks k) σ = (P k * Kraus.evalWord A (List.ofFn σ)).trace) ∧
       (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (Kraus.transferMap (ι := α) (n := Fin (dim k))
+        (φ k (Kraus.mapLM (ι := α) (n := Fin (dim k))
             (fun i => (blocks k i)ᴴ) X)).val =
-          Kraus.transferMap (ι := α) (n := Fin D)
+          Kraus.mapLM (ι := α) (n := Fin D)
             (fun i => (P k * A i)ᴴ) ((φ k X).val)) ∧
       (∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
         (φ k (X * Y)).val = (φ k X).val * (φ k Y).val) ∧
@@ -382,32 +383,33 @@ theorem offDiag_shift_of_adjoint_cyclic_shift [NeZero m]
     (hLeft : ∑ i : α, (A i)ᴴ * A i = 1)
     {P : Fin m → MatrixAlg D}
     (hPproj : ∀ k, IsOrthogonalProjection (P k))
-    (hShift : ∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+    (hShift : ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     (k : Fin m) (i : α) :
     P (k + 1) * A i = A i * P k := by
   let K : α → MatrixAlg D := fun i => (A i)ᴴ
   have hTPK : Kraus.IsTP A := hLeft
-  have hUnitalK : IsUnitalKraus (ι := α) (D := D) K :=
-    KadisonSchwarz.isUnitalKraus_conjTranspose (ι := α) (D := D) (K := A) hTPK
+  have hUnitalK : Kraus.IsUnital (ι := α) (n := Fin D) K :=
+    Kraus.isUnital_conjTranspose (ι := α) (n := Fin D) (K := A) hTPK
   -- The adjoint transfer map agrees with the Kraus map of `K = Aᴴ`.
-  have hKshift : krausMap K (P (k + 1)) = P k := by
-    simpa [K, KadisonSchwarz.krausMap, Kraus.transferMap_apply] using hShift k
+  have hKshift : Kraus.map K (P (k + 1)) = P k := by
+    simpa [K, Kraus.map, Kraus.transferMap_apply] using hShift k
   -- `P (k + 1)` is fixed by `Xᴴ * X = X`, and `𝓔^*(P (k + 1)) = P k` is itself a
   -- projection, so the Kadison–Schwarz gap vanishes at `P (k + 1)`.
-  have hEq : krausMap K ((P (k + 1))ᴴ * P (k + 1)) =
-      (krausMap K (P (k + 1)))ᴴ * krausMap K (P (k + 1)) := by
+  have hEq : Kraus.map K ((P (k + 1))ᴴ * P (k + 1)) =
+      (Kraus.map K (P (k + 1)))ᴴ * Kraus.map K (P (k + 1)) := by
     calc
-      krausMap K ((P (k + 1))ᴴ * P (k + 1)) = krausMap K (P (k + 1)) := by
+      Kraus.map K ((P (k + 1))ᴴ * P (k + 1)) = Kraus.map K (P (k + 1)) := by
         simp only [(hPproj (k + 1)).1.eq, (hPproj (k + 1)).2]
       _ = P k := hKshift
       _ = (P k)ᴴ * P k := by
         simp only [(hPproj k).1.eq, (hPproj k).2]
-      _ = (krausMap K (P (k + 1)))ᴴ * krausMap K (P (k + 1)) := by
-        simp only [hKshift]
+      _ = (Kraus.map K (P (k + 1)))ᴴ * Kraus.map K (P (k + 1)) := by
+        rw [hKshift]
   have hComm :=
     KadisonSchwarz.kraus_commute_of_ks_equality (K := K) hUnitalK (P (k + 1)) hEq i
   -- `kraus_commute_of_ks_equality` yields `P (k+1) * (Aᵢ)ᴴ ᴴ = (Aᵢ)ᴴ ᴴ * 𝓔^*(P (k+1))`.
-  simpa [K, hKshift] using hComm
+  rw [hKshift] at hComm
+  simpa [K] using hComm
 
 /-- **Off-diagonal reconstruction** `A_i = ∑_u P_{u+1} · A_i · P_u`.
 
@@ -420,7 +422,7 @@ theorem eq_sum_offDiag_of_adjoint_cyclic_shift [NeZero m]
     {P : Fin m → MatrixAlg D}
     (hPproj : ∀ k, IsOrthogonalProjection (P k))
     (hPsum : ∑ k : Fin m, P k = 1)
-    (hShift : ∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+    (hShift : ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     (i : α) :
     A i = ∑ u : Fin m, P (u + 1) * A i * P u := by
   have hShiftLetter := offDiag_shift_of_adjoint_cyclic_shift A hLeft hPproj hShift
@@ -446,7 +448,7 @@ theorem offDiag_shift_evalWord_of_adjoint_cyclic_shift [NeZero m]
     (hLeft : ∑ i : α, (A i)ᴴ * A i = 1)
     {P : Fin m → MatrixAlg D}
     (hPproj : ∀ k, IsOrthogonalProjection (P k))
-    (hShift : ∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+    (hShift : ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     (k : Fin m) (w : List α) :
     P (k + w.length • (1 : Fin m)) * Kraus.evalWord A w = Kraus.evalWord A w * P k := by
   induction w generalizing k with
@@ -509,8 +511,8 @@ theorem TNLean.MPS.CanonicalForm.preservesCorner_of_adjoint_fixed_projection
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     {P : MatrixAlg D}
     (hP : IsOrthogonalProjection P)
-    (hFix : Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) P = P) :
-    PreservesCorner P (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) := by
+    (hFix : Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) P = P) :
+    PreservesCorner P (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) := by
   have hComm : ∀ i : α, P * A i = A i * P :=
     MPSTensor.commutes_letters_of_adjoint_fixed_projection (A := A) hTP (hP := hP) hFix
   have hCommAdj : ∀ i : α, P * (A i)ᴴ = (A i)ᴴ * P := by

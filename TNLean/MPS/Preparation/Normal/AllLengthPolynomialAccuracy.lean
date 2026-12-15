@@ -106,8 +106,8 @@ proof of Theorem 1. Positive correlation length is assumed. -/
 theorem exists_isPreparedInDepth_allLengthPolynomialState {d D : ℕ} (A : MPSTensor d D)
     (hNormal : Kraus.IsNormal A) (hA : IsLeftCanonical A)
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef) (htr : σ.trace = 1)
-    (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hξ : 0 < correlationLength lam₂) :
     ∃ (C c : ℝ) (N₀ : ℕ), 0 < C ∧ 0 < c ∧ 2 ≤ N₀ ∧
       ∀ η : ℝ, 0 < η → ∀ (N : ℕ) [NeZero N], N₀ ≤ N →

@@ -33,23 +33,23 @@ bounds the root's Choi rank by the Choi rank of the target transfer map.
 Source context: arXiv:1708.00029, Theorem 4.1, converse, lines 812--818. -/
 theorem choiRank_transferMap_le_of_isUnit_mem_root_wordSpan_pred
     (B : MPSTensor d D) (A : MPSTensor r D) {p : ℕ} (hp : 0 < p)
-    (hpow : Kraus.transferMap B = (Kraus.transferMap A) ^ p)
+    (hpow : Kraus.mapLM B = (Kraus.mapLM A) ^ p)
     {X : Matrix (Fin D) (Fin D) ℂ}
     (hX : X ∈ Kraus.wordSpan A (p - 1)) (hUnit : IsUnit X) :
-    Channel.choiRank (Kraus.transferMap A) ≤
-      Channel.choiRank (Kraus.transferMap B) := by
-  have hBblock : Kraus.transferMap B = Kraus.transferMap (Kraus.block A p) := by
+    Channel.choiRank (Kraus.mapLM A) ≤
+      Channel.choiRank (Kraus.mapLM B) := by
+  have hBblock : Kraus.mapLM B = Kraus.mapLM (Kraus.block A p) := by
     rw [Kraus.transferMap_block]
     exact hpow
   calc
-    Channel.choiRank (Kraus.transferMap A) =
+    Channel.choiRank (Kraus.mapLM A) =
         Module.finrank ℂ (Kraus.wordSpan A 1) :=
       Channel.choiRank_mapLM_eq_finrank_wordSpan_one A
     _ ≤ Module.finrank ℂ (Kraus.wordSpan A p) :=
       Kraus.wordSpan_one_finrank_le_of_isUnit_mem_wordSpan_pred A hp hX hUnit
-    _ = Channel.choiRank (Kraus.transferMap (Kraus.block A p)) := by
+    _ = Channel.choiRank (Kraus.mapLM (Kraus.block A p)) := by
       rw [Channel.choiRank_mapLM_eq_finrank_wordSpan_one, Kraus.wordSpan_block_one]
-    _ = Channel.choiRank (Kraus.transferMap B) := by
+    _ = Channel.choiRank (Kraus.mapLM B) := by
       rw [hBblock]
 
 /-- A tensor root on any finite alphabet gives a \(p\)-refinement when its
@@ -59,21 +59,21 @@ the additional root condition is recorded in
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem isPRefinable_of_root_isUnit_mem_wordSpan_pred
     (B : MPSTensor d D) (A : MPSTensor r D) {p : ℕ} (hp : 0 < p)
-    (hpow : Kraus.transferMap B = (Kraus.transferMap A) ^ p)
+    (hpow : Kraus.mapLM B = (Kraus.mapLM A) ^ p)
     {X : Matrix (Fin D) (Fin D) ℂ}
     (hX : X ∈ Kraus.wordSpan A (p - 1)) (hUnit : IsUnit X) :
     IsPRefinable B p := by
-  have hRankA : Channel.choiRank (Kraus.transferMap A) ≤ d :=
+  have hRankA : Channel.choiRank (Kraus.mapLM A) ≤ d :=
     (choiRank_transferMap_le_of_isUnit_mem_root_wordSpan_pred B A hp hpow hX hUnit).trans
       (Channel.choiRank_le_of_hasKrausCard
-        (T := Kraus.transferMap B) (r := d)
+        (T := Kraus.mapLM B) (r := d)
         ⟨B, by intro Y; simp⟩)
-  have hCP : IsCPMap (Kraus.transferMap A) :=
+  have hCP : IsCPMap (Kraus.mapLM A) :=
     ⟨r, A, by intro Y; simp⟩
-  have hBound : Channel.HasKrausRankLE (Kraus.transferMap A) d :=
-    ⟨Channel.choiRank (Kraus.transferMap A), hRankA,
+  have hBound : Channel.HasKrausRankLE (Kraus.mapLM A) d :=
+    ⟨Channel.choiRank (Kraus.mapLM A), hRankA,
       Channel.hasKrausCard_choiRank_of_cp hCP⟩
   exact isPRefinable_of_channel_root_hasKrausRankLE
-    B hp (Kraus.transferMap A) hpow hBound
+    B hp (Kraus.mapLM A) hpow hBound
 
 end MPSTensor

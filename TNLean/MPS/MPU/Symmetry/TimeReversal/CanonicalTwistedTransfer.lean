@@ -64,7 +64,7 @@ theorem IsMPUCanonicalFormII.exists_twistedTransfer_signed_unitary_comparison
       (η = 1 ∨ η = -1) ∧
       timeReversalTwistedTransfer U = η •
         (((z : Matrix (Fin D) (Fin D) ℂ)ᴴ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) *
-          transferMatrix (Kraus.transferMap (normalizedFlattening U)) *
+          transferMatrix (Kraus.mapLM (normalizedFlattening U)) *
           ((z : Matrix (Fin D) (Fin D) ℂ) ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ))) := by
   classical
   have : Nonempty α := hU.nonempty_phys
@@ -93,7 +93,7 @@ theorem IsMPUCanonicalFormII.exists_twistedTransfer_signed_unitary_comparison
     have hh := congrArg (fun M ↦ η • M) h
     rw [smul_smul, hηsq, one_smul] at hh
     simpa only [Matrix.mul_assoc] using hh.symm
-  let E := transferMatrix (Kraus.transferMap (normalizedFlattening U))
+  let E := transferMatrix (Kraus.mapLM (normalizedFlattening U))
   let G := Z ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)
   have hE : E = (Fintype.card α : ℂ)⁻¹ • ∑ i : α, ∑ j : α,
       MPOTensor.physicalAdjointTensor U (i, j) ⊗ₖ U (j, i) := by
@@ -186,7 +186,7 @@ theorem IsMPUCanonicalFormII.exists_intrinsic_blocking_phase_formula
   have : Nonempty α := hU.nonempty_phys
   let : NeZero D := hU.neZero_bond
   obtain ⟨η, z, hη, hcomp⟩ := hU.exists_twistedTransfer_signed_unitary_comparison hTR
-  let E := transferMatrix (Kraus.transferMap (normalizedFlattening U))
+  let E := transferMatrix (Kraus.mapLM (normalizedFlattening U))
   have hz : (z : Matrix (Fin D) (Fin D) ℂ).IsUnitaryBetween :=
     (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr z.property
   have hI : (1 : Matrix (Fin D) (Fin D) ℂ).IsUnitaryBetween := by

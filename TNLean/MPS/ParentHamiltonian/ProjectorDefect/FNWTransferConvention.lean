@@ -39,7 +39,7 @@ local notation "Mat" => Matrix (Fin D) (Fin D) ℂ
 /-- The FNW 1992 transfer map from equations (5.1)--(5.3), in TNLean coordinates
 \(A^\mu=v(\mu)^\dagger\). -/
 def fnwTransferMap (A : MPTensor α (Fin D)) : Mat →ₗ[ℂ] Mat :=
-  Kraus.transferMap fun μ => (A μ)ᴴ
+  Kraus.mapLM fun μ => (A μ)ᴴ
 
 omit [DecidableEq α] in
 /-- Under \(A^\mu=v(\mu)^\dagger\), the FNW map in equations (5.1)--(5.3) is the
@@ -47,7 +47,7 @@ bilinear trace-pairing adjoint of TNLean's transfer map. It also agrees with
 the Hilbert-space adjoint for the unweighted Frobenius inner product, but is
 generally different from the rho-weighted adjoint of equation (5.6). -/
 theorem fnwTransferMap_eq_traceAdjointMap (A : MPTensor α (Fin D)) :
-    fnwTransferMap A = Matrix.traceAdjointMap (Kraus.transferMap A) := by
+    fnwTransferMap A = Matrix.traceAdjointMap (Kraus.mapLM A) := by
   simpa only [fnwTransferMap] using
     (Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose A).symm
 
@@ -68,14 +68,14 @@ of \(\rho\) against the observable \(X\). The displayed identity uses the
 bilinear matrix trace rather than the rho-weighted Hilbert pairing. -/
 theorem trace_mul_fnwTransferMap (A : MPTensor α (Fin D)) (ρ X : Mat) :
     Matrix.trace (ρ * fnwTransferMap A X) =
-      Matrix.trace (Kraus.transferMap A ρ * X) := by
+      Matrix.trace (Kraus.mapLM A ρ * X) := by
   classical
   rw [fnwTransferMap_eq_traceAdjointMap, Matrix.trace_mul_comm]
   calc
-    Matrix.trace (Matrix.traceAdjointMap (Kraus.transferMap A) X * ρ) =
-        Matrix.trace (X * Kraus.transferMap A ρ) :=
-      Matrix.trace_traceAdjointMap_mul (Kraus.transferMap A) X ρ
-    _ = Matrix.trace (Kraus.transferMap A ρ * X) := Matrix.trace_mul_comm _ _
+    Matrix.trace (Matrix.traceAdjointMap (Kraus.mapLM A) X * ρ) =
+        Matrix.trace (X * Kraus.mapLM A ρ) :=
+      Matrix.trace_traceAdjointMap_mul (Kraus.mapLM A) X ρ
+    _ = Matrix.trace (Kraus.mapLM A ρ * X) := Matrix.trace_mul_comm _ _
 
 end
 

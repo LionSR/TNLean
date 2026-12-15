@@ -368,14 +368,14 @@ omit [DecidableEq α] in
 \(\sum_\mu\lVert BA^\mu\rVert_ρ^2=\lVert B\rVert_ρ^2\). -/
 theorem sum_rhoWeighted_norm_sq_mul_eq
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
-    (hρfix : Kraus.transferMap A ρ = ρ) (B : Mat) :
+    (hρfix : Kraus.mapLM A ρ = ρ) (B : Mat) :
     letI : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
     ∑ μ : α, ‖B * A μ‖ ^ 2 = ‖B‖ ^ 2 := by
   let : NormedAddCommGroup Mat := Matrix.toMatrixNormedAddCommGroup (Fin D) ρ hρ
   simp_rw [Matrix.rhoWeighted_norm_sq ρ hρ]
   have htrace :
       ∑ μ : α, Matrix.trace (ρ * (B * A μ)ᴴ * (B * A μ)) =
-        Matrix.trace (Kraus.transferMap A ρ * Bᴴ * B) := by
+        Matrix.trace (Kraus.mapLM A ρ * Bᴴ * B) := by
     rw [Kraus.transferMap_apply, Matrix.sum_mul, Finset.sum_mul,
       Matrix.trace_sum]
     apply Finset.sum_congr rfl
@@ -389,7 +389,7 @@ theorem sum_rhoWeighted_norm_sq_mul_eq
       (map_sum Complex.reCLM
         (fun μ : α ↦ Matrix.trace (ρ * (B * A μ)ᴴ * (B * A μ)))
         Finset.univ).symm
-    _ = (Matrix.trace (Kraus.transferMap A ρ * Bᴴ * B)).re :=
+    _ = (Matrix.trace (Kraus.mapLM A ρ * Bᴴ * B)).re :=
       congrArg Complex.re htrace
     _ = (Matrix.trace (ρ * Bᴴ * B)).re := by rw [hρfix]
 
@@ -398,7 +398,7 @@ omit [DecidableEq α] in
 constant nondecreasing in one step. -/
 theorem fnwLowerBoundaryConstant_le_succ [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
-    (hρfix : Kraus.transferMap A ρ = ρ) (N : ℕ) :
+    (hρfix : Kraus.mapLM A ρ = ρ) (N : ℕ) :
     fnwLowerBoundaryConstant ρ hρ A N ≤
       fnwLowerBoundaryConstant ρ hρ A (N + 1) := by
   classical
@@ -419,7 +419,7 @@ omit [DecidableEq α] in
 /-- The lower boundary constants are nondecreasing with the boundary length. -/
 theorem fnwLowerBoundaryConstant_mono [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
-    (hρfix : Kraus.transferMap A ρ = ρ) :
+    (hρfix : Kraus.mapLM A ρ = ρ) :
     Monotone (fnwLowerBoundaryConstant ρ hρ A) := by
   classical
   intro N M hNM
@@ -433,7 +433,7 @@ omit [DecidableEq α] in
 boundary length, as used in FNW 1992, Lemma 6.2. -/
 theorem fnwLowerBoundaryConstant_pos_of_isNBlkInjective_of_le [NeZero D]
     (ρ : Mat) (hρ : ρ.PosDef) (A : MPTensor α (Fin D))
-    (hρfix : Kraus.transferMap A ρ = ρ) {L m : ℕ}
+    (hρfix : Kraus.mapLM A ρ = ρ) {L m : ℕ}
     (hInj : Kraus.IsNBlkInjective A L) (hLm : L ≤ m) :
     0 < fnwLowerBoundaryConstant ρ hρ A m := by
   classical

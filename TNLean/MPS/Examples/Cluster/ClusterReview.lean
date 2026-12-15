@@ -429,7 +429,7 @@ private lemma hadamard_inv_conjTranspose :
 `H E(H⁻¹ H⁻¹ᴴ) Hᴴ = H E(1/2) Hᴴ = (1/2) H Hᴴ = 1`, where `E` is the unital
 transfer map of `clusterBlocked`. -/
 private theorem clusterBlockedRMP_transferMap_one :
-    Kraus.transferMap clusterBlockedRMP 1 = 1 := by
+    Kraus.mapLM clusterBlockedRMP 1 = 1 := by
   have hB : clusterBlockedRMP = fun i => (hadamardGauge : Matrix (Fin 2) (Fin 2) ℂ) *
       clusterBlocked i * ((hadamardGauge⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) :=
     funext clusterBlockedRMP_eq_gauge
@@ -447,7 +447,7 @@ review transfer map: since `H` is real symmetric, the adjoint letters are the
 `H⁻¹`-conjugates of those of `clusterBlocked`, and gauge covariance gives
 `H⁻¹ E†(H Λ H) H⁻¹ = H⁻¹ E†(1) H⁻¹ = H⁻¹ H⁻¹ = Λ`. -/
 private theorem clusterBlockedRMP_adjoint_fixes_maximallyMixed :
-    Kraus.transferMap (fun i => (clusterBlockedRMP i)ᴴ) ((1 / 2 : ℂ) • 1) =
+    Kraus.mapLM (fun i => (clusterBlockedRMP i)ᴴ) ((1 / 2 : ℂ) • 1) =
       (1 / 2 : ℂ) • 1 := by
   have hB : (fun i => (clusterBlockedRMP i)ᴴ) = fun i =>
       ((hadamardGauge⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) * (clusterBlocked i)ᴴ *

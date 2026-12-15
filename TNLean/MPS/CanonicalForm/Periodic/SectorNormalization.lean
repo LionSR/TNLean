@@ -102,7 +102,7 @@ theorem IsSpectrallyPeriodic.exists_isPeriodic_tpGauge
     {A : MPTensor α (Fin D)} (hA : IsSpectrallyPeriodic m A) :
     ∃ σ : Matrix (Fin D) (Fin D) ℂ,
       σ.PosDef ∧
-      Kraus.transferMap (ι := α) (n := Fin D) (fun i ↦ (A i)ᴴ) σ = σ ∧
+      Kraus.mapLM (ι := α) (n := Fin D) (fun i ↦ (A i)ᴴ) σ = σ ∧
       GaugeEquiv A (Kraus.tpGauge (ι := α) (D := D) A σ) ∧
       IsPeriodic m (Kraus.tpGauge (ι := α) (D := D) A σ) := by
   obtain ⟨σ, hσ, hσfix, hLeft, hGauge, hIrr⟩ :=
@@ -114,13 +114,11 @@ theorem IsSpectrallyPeriodic.exists_isPeriodic_tpGauge
     simpa [Matrix.det_nonsing_inv] using inv_ne_zero hSdet
   have hPeripheral :
       peripheralEigenvalues
-          (Kraus.transferMap (ι := α) (n := Fin D) (Kraus.tpGauge (ι := α) (D := D) A σ)) =
-        peripheralEigenvalues (Kraus.transferMap (ι := α) (n := Fin D) A) := by
-    change peripheralEigenvalues (Kraus.mapLM (Kraus.tpGauge A σ)) =
-      peripheralEigenvalues (Kraus.mapLM A)
+          (Kraus.mapLM (ι := α) (n := Fin D) (Kraus.tpGauge (ι := α) (D := D) A σ)) =
+        peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) := by
     rw [Kraus.mapLM_tpGauge_eq_similarityMap A σ hσ]
     exact peripheralEigenvalues_similarityMap_eq
-      (CFC.sqrt σ)⁻¹ hSinvDet (Kraus.transferMap (ι := α) (n := Fin D) A)
+      (CFC.sqrt σ)⁻¹ hSinvDet (Kraus.mapLM (ι := α) (n := Fin D) A)
   refine ⟨σ, hσ, hσfix, hGauge, ?_⟩
   exact ⟨hIrr, hLeft, hA.period_pos, hPeripheral.trans hA.peripheral_eq⟩
 
@@ -322,13 +320,13 @@ theorem exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one
     (hRadius :
       spectralRadius ℂ
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.transferMap (ι := α) (n := Fin D) A)) = 1) :
+          (Kraus.mapLM (ι := α) (n := Fin D) A)) = 1) :
     ∃ m : ℕ, IsSpectrallyPeriodic m A := by
   classical
   have hD : D ≠ 0 :=
     matrix_dim_ne_zero_of_spectralRadius_eq_one
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap (ι := α) (n := Fin D) A))
+        (Kraus.mapLM (ι := α) (n := Fin D) A))
       hRadius
   have : NeZero D := ⟨hD⟩
   obtain ⟨σ, hσ, -, hLeft, -, hIrrB⟩ :=
@@ -343,20 +341,16 @@ theorem exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one
   have hRadB :
       spectralRadius ℂ
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.transferMap (ι := α) (n := Fin D) B)) = 1 := by
-    change spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.mapLM B)) = 1
+          (Kraus.mapLM (ι := α) (n := Fin D) B)) = 1 := by
     rw [hBdef, Kraus.mapLM_tpGauge_eq_similarityMap A σ hσ,
       spectralRadius_similarityMap_eq (D := D) (CFC.sqrt σ)⁻¹ hSinvDet]
     exact hRadius
   have hPerB :
-      peripheralEigenvalues (Kraus.transferMap (ι := α) (n := Fin D) B) =
-        peripheralEigenvalues (Kraus.transferMap (ι := α) (n := Fin D) A) := by
-    change peripheralEigenvalues (Kraus.mapLM B) = peripheralEigenvalues (Kraus.mapLM A)
+      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) B) =
+        peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) := by
     rw [hBdef, Kraus.mapLM_tpGauge_eq_similarityMap A σ hσ]
     exact peripheralEigenvalues_similarityMap_eq
-      (CFC.sqrt σ)⁻¹ hSinvDet (Kraus.transferMap (ι := α) (n := Fin D) A)
+      (CFC.sqrt σ)⁻¹ hSinvDet (Kraus.mapLM (ι := α) (n := Fin D) A)
   -- The normalized block is nonzero, being trace preserving.
   have hLeft' : ∑ i : α, (B i)ᴴ * B i = 1 := hLeft
   have hBne : ∃ i, B i ≠ 0 := by
@@ -366,7 +360,7 @@ theorem exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one
       rw [← hLeft']
       exact Finset.sum_eq_zero fun i _ => by rw [hzero i]; simp
     exact one_ne_zero hone
-  have hIrrMapB : IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) B) :=
+  have hIrrMapB : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) B) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hIrrB
   -- Its forward Perron eigenvector is a fixed point, since the spectral radius is one.
   obtain ⟨ρ, r, hρ, hr, hρeig⟩ :=
@@ -374,19 +368,19 @@ theorem exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one
   have hrRad :
       (spectralRadius ℂ
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.transferMap (ι := α) (n := Fin D) B))).toReal = r :=
+          (Kraus.mapLM (ι := α) (n := Fin D) B))).toReal = r :=
     spectralRadius_toReal_eq_of_posDef_eigenvector_of_irreducible_cp
-      (Kraus.transferMap (ι := α) (n := Fin D) B) (Kraus.isCPMap_mapLM B) hIrrMapB
+      (Kraus.mapLM (ι := α) (n := Fin D) B) (Kraus.isCPMap_mapLM B) hIrrMapB
       ρ r hρ hr hρeig
   have hr_one : r = 1 := by
     rw [hRadB, ENNReal.toReal_one] at hrRad
     exact hrRad.symm
-  have hρfix : Kraus.transferMap (ι := α) (n := Fin D) B ρ = ρ := by
+  have hρfix : Kraus.mapLM (ι := α) (n := Fin D) B ρ = ρ := by
     rw [hρeig, hr_one]
     simp
   -- The conjugate-transposed family of the normalized block is unital, and its
   -- map is the trace adjoint of the transfer map.
-  have hUnital : KadisonSchwarz.IsUnitalKraus (ι := α) (D := D) (fun i => (B i)ᴴ) := by
+  have hUnital : Kraus.IsUnital (ι := α) (n := Fin D) (fun i => (B i)ᴴ) := by
     change ∑ i : α, (B i)ᴴ * ((B i)ᴴ)ᴴ = 1
     simpa using hLeft'
   have hIrrAdj : IsIrreducibleMap (Kraus.mapLM (fun i => (B i)ᴴ)) :=
@@ -544,15 +538,15 @@ theorem exists_leftCanonical_periodic_scale_of_irreducible
       IsPeriodic m B := by
   classical
   obtain ⟨ρ, r, hρ, hr, hEig⟩ := exists_posDef_transferMap_eigenvector_of_irreducible A hIrr hA
-  have hIrrMap : IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) A) :=
+  have hIrrMap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr
   have hRad :
       spectralRadius ℂ
           ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-            (Kraus.transferMap (ι := α) (n := Fin D) A)) =
+            (Kraus.mapLM (ι := α) (n := Fin D) A)) =
         ENNReal.ofReal r :=
     spectralRadius_eq_of_posDef_eigenvector_of_irreducible_cp
-      (Kraus.transferMap A) (Kraus.isCPMap_mapLM A) hIrrMap ρ r hρ hr hEig
+      (Kraus.mapLM A) (Kraus.isCPMap_mapLM A) hIrrMap ρ r hρ hr hEig
   set ζ : ℂ := (↑((Real.sqrt r)⁻¹) : ℂ) with hζ_def
   have hsqrt_pos : 0 < Real.sqrt r := Real.sqrt_pos.2 hr
   have hζ : ζ ≠ 0 := by
@@ -565,7 +559,7 @@ theorem exists_leftCanonical_periodic_scale_of_irreducible
   have hRadScaled :
       spectralRadius ℂ
           ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-            (Kraus.transferMap (ι := α) (n := Fin D) (fun i => ζ • A i))) = 1 := by
+            (Kraus.mapLM (ι := α) (n := Fin D) (fun i => ζ • A i))) = 1 := by
     rw [spectralRadius_transferMap_smul ζ hζ A, hRad]
     have hval : ‖ζ‖ ^ 2 * r = 1 := by
       rw [hnormζ, inv_pow, Real.sq_sqrt hr.le]

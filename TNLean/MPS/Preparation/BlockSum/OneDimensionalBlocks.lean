@@ -89,7 +89,7 @@ invoked in arXiv:2307.01696, eq. (S2). -/
 theorem posDef_isDiag_transferMap_one_of_dim_one (A : MPSTensor d 1)
     (hA : ∑ i, star (A i 0 0) * A i 0 0 = 1) :
     (1 : Matrix (Fin 1) (Fin 1) ℂ).PosDef ∧ (1 : Matrix (Fin 1) (Fin 1) ℂ).IsDiag ∧
-      Kraus.transferMap A 1 = 1 :=
+      Kraus.mapLM A 1 = 1 :=
   ⟨PosDef.one, isDiag_one, by rw [transferMap_eq_id_of_dim_one A hA, LinearMap.id_apply]⟩
 
 /-- The normalized self-overlap of a one-dimensional tensor in the gauge `∑ᵢ |aᵢ|² = 1` tends to

@@ -32,11 +32,11 @@ private theorem exists_basisFixedPoint (h : IsLeftCanonicalBNTPresentation P)
     (j : Fin P.basisCount) :
     ∃ σ : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ,
       σ ∈ densityMatrices (P.basisDim j) ∧ σ.PosDef ∧
-      Kraus.transferMap (P.basis j) σ = σ ∧
+      Kraus.mapLM (P.basis j) σ = σ ∧
       ∀ τ, τ ∈ densityMatrices (P.basisDim j) →
-        Kraus.transferMap (P.basis j) τ = τ → τ = σ :=
+        Kraus.mapLM (P.basis j) τ = τ → τ = σ :=
   IsChannel.exists_unique_density_fixedPoint_of_irreducible
-    (Kraus.transferMap (P.basis j))
+    (Kraus.mapLM (P.basis j))
     (Kraus.isChannel_mapLM (P.basis j) (h.basis_left_canonical j))
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily (P.basis j)
       (h.basis_irreducible j)) (h.basis_dim_pos j)
@@ -52,9 +52,9 @@ noncomputable def basisFixedPoint (h : IsLeftCanonicalBNTPresentation P) (j : Fi
 density matrix of its transfer map (arXiv:2307.01696, eqs. (8) and (S7)). -/
 theorem basisFixedPoint_spec (h : IsLeftCanonicalBNTPresentation P) (j : Fin P.basisCount) :
     (h.basisFixedPoint j).PosDef ∧ (h.basisFixedPoint j).trace = 1 ∧
-      Kraus.transferMap (P.basis j) (h.basisFixedPoint j) = h.basisFixedPoint j ∧
+      Kraus.mapLM (P.basis j) (h.basisFixedPoint j) = h.basisFixedPoint j ∧
       ∀ τ, τ ∈ densityMatrices (P.basisDim j) →
-        Kraus.transferMap (P.basis j) τ = τ → τ = h.basisFixedPoint j := by
+        Kraus.mapLM (P.basis j) τ = τ → τ = h.basisFixedPoint j := by
   obtain ⟨hmem, hpos, hfix, huniq⟩ := (h.exists_basisFixedPoint j).choose_spec
   exact ⟨hpos, hmem.2, hfix, huniq⟩
 

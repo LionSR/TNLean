@@ -92,7 +92,7 @@ private theorem endpointSpan_eq_range (A : MPSTensor d D) (Ω : Mat) (n : ℕ) :
       Submodule.smul_mem _ _ (Submodule.subset_span ⟨(σ, τ), rfl⟩)
 
 private theorem endpointSpan_mono_step (A : MPSTensor d D) (Ω : Mat)
-    (hΩ : Kraus.transferMap A Ω = Ω) (n : ℕ) :
+    (hΩ : Kraus.mapLM A Ω = Ω) (n : ℕ) :
     endpointSpan A Ω n ≤ endpointSpan A Ω (n + 1) := by
   classical
   apply Submodule.span_le.mpr
@@ -161,7 +161,7 @@ private theorem endpointSpan_stable (A : MPSTensor d D) (Ω : Mat) {n : ℕ}
         _ = endpointSpan A Ω n := h.symm
 
 private theorem endpointSpan_eq_top_of_stable (A : MPSTensor d D) (Ω : Mat)
-    (hΩ : Kraus.transferMap A Ω = Ω) {n N : ℕ}
+    (hΩ : Kraus.mapLM A Ω = Ω) {n N : ℕ}
     (h : endpointSpan A Ω n = endpointSpan A Ω (n + 1))
     (hN : endpointSpan A Ω N = ⊤) : endpointSpan A Ω n = ⊤ := by
   have hmono : Monotone (endpointSpan A Ω) :=
@@ -173,7 +173,7 @@ private theorem endpointSpan_eq_top_of_stable (A : MPSTensor d D) (Ω : Mat)
     _ = endpointSpan A Ω n := endpointSpan_stable A Ω h N
 
 private theorem endpointSpan_eq_top_bound (A : MPSTensor d D) (Ω : Mat)
-    (hΩ : Kraus.transferMap A Ω = Ω) {N : ℕ}
+    (hΩ : Kraus.mapLM A Ω = Ω) {N : ℕ}
     (hN : endpointSpan A Ω N = ⊤) : endpointSpan A Ω (D ^ 2) = ⊤ := by
   have hmono : Monotone (endpointSpan A Ω) :=
     monotone_nat_of_le_succ (endpointSpan_mono_step A Ω hΩ)
@@ -214,7 +214,7 @@ Source: arXiv:0802.0447, lines 278–291, with an arbitrary stationary invertibl
 matrix in place of the identity. -/
 theorem exists_physicalObservableTransfer_eq_at_stationary
     (A : MPSTensor d D) (hA : Kraus.IsNormal A) (Ω : Mat)
-    (hΩunit : IsUnit Ω) (hΩfix : Kraus.transferMap A Ω = Ω) (X : Mat) :
+    (hΩunit : IsUnit Ω) (hΩfix : Kraus.mapLM A Ω = Ω) (X : Mat) :
     ∃ O : Matrix (Fin (D ^ 2) → Fin d) (Fin (D ^ 2) → Fin d) ℂ,
       physicalObservableTransfer A (D ^ 2) O Ω = X := by
   obtain ⟨U, rfl⟩ := hΩunit
@@ -241,7 +241,7 @@ observable supported on D² sites.
 Source: arXiv:0802.0447, lines 278–291. -/
 theorem exists_physicalObservableTransfer_one_eq
     (A : MPSTensor d D) (hA : Kraus.IsNormal A)
-    (hNorm : Kraus.transferMap A 1 = 1) (X : Mat) :
+    (hNorm : Kraus.mapLM A 1 = 1) (X : Mat) :
     ∃ O : Matrix (Fin (D ^ 2) → Fin d) (Fin (D ^ 2) → Fin d) ℂ,
       physicalObservableTransfer A (D ^ 2) O 1 = X :=
   exists_physicalObservableTransfer_eq_at_stationary A hA 1 isUnit_one hNorm X
@@ -295,7 +295,7 @@ Source: arXiv:0802.0447, lines 278–291. -/
 theorem exists_physicalObservableTransfer_trace_eq
     (A : MPSTensor d D) (hA : Kraus.IsNormal A)
     (Λ : Mat) (hΛunit : IsUnit Λ)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ) (X : Mat) :
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ) (X : Mat) :
     ∃ O : Matrix (Fin (D ^ 2) → Fin d) (Fin (D ^ 2) → Fin d) ℂ,
       ∀ Z : Mat, Matrix.trace (Λ * physicalObservableTransfer A (D ^ 2) O Z) =
         Matrix.trace (Λ * X * Z) := by
@@ -317,8 +317,8 @@ Source: arXiv:0802.0447, lines 278–291. -/
 theorem exists_physicalStringBlockEndpoints
     (A : MPSTensor d D) (hA : Kraus.IsNormal A)
     (Λ : Mat) (hΛunit : IsUnit Λ)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1) (X Y : Mat) :
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1) (X Y : Mat) :
     ∃ x y : Matrix (Fin (D ^ 2) → Fin d) (Fin (D ^ 2) → Fin d) ℂ,
       ∀ (u : Matrix (Fin d) (Fin d) ℂ) (N : ℕ),
         Matrix.trace (Λ * physicalObservableTransfer A (D ^ 2) x
@@ -336,8 +336,8 @@ Source: arXiv:0802.0447, lines 112–122, 253–255 and 278–291. -/
 theorem exists_isHermitian_physicalStringProductEndpoints
     (A : MPSTensor d D) (hA : Kraus.IsNormal A)
     (Λ : Mat) (hΛunit : IsUnit Λ) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1) (V : Mat) (hV : V * Vᴴ = 1) :
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1) (V : Mat) (hV : V * Vᴴ = 1) :
     ∃ x y : Fin (D ^ 2) → Matrix (Fin d) (Fin d) ℂ,
       (∀ i, (x i).IsHermitian) ∧ (∀ i, (y i).IsHermitian) ∧
         Matrix.trace (Λ * physicalObservableTransfer A (D ^ 2) (Matrix.piKronecker x) V) ≠ 0 ∧

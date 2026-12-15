@@ -70,7 +70,7 @@ positive dimensions summing to `D`. Source context: Wolf Proposition 6.11 and Th
 arXiv:1708.00029, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem exists_unitary_irreducible_blockDecomp_of_leftCanonical_of_posDef_fixedPoint
     {α : Type*} [Fintype α] {D : ℕ} (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : Kraus.transferMap A ρ = ρ) :
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : Kraus.mapLM A ρ = ρ) :
     ∃ (r : ℕ) (dim : Fin r → ℕ) (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
       (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ)
       (U : Matrix (Fin D) (Fin (∑ k, dim k)) ℂ),
@@ -110,12 +110,12 @@ theorem exists_unitary_irreducible_blockDecomp_of_leftCanonical_of_posDef_fixedP
     hUU, hU'U, hinc, hconj⟩
 
 /-- Faithful complete reducibility from a positive-definite fixed point of
-`(Kraus.transferMap A) ^ p`. Source context: arXiv:1708.00029, Theorem 4.1;
+`(Kraus.mapLM A) ^ p`. Source context: arXiv:1708.00029, Theorem 4.1;
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem exists_unitary_irreducible_blockDecomp_of_leftCanonical_of_pow_posDef_fixedPoint
     {α : Type*} [Fintype α] {D p : ℕ} (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
     (hp : 0 < p) {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
-    (hFix : ((Kraus.transferMap A) ^ p) ρ = ρ) :
+    (hFix : ((Kraus.mapLM A) ^ p) ρ = ρ) :
     ∃ (r : ℕ) (dim : Fin r → ℕ) (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
       (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ)
       (U : Matrix (Fin D) (Fin (∑ k, dim k)) ℂ),
@@ -327,7 +327,7 @@ namespace MPSTensor
 Source context: arXiv:1708.00029, Section 2.1 and Theorem 4.1. -/
 theorem exists_posDef_fixedPoint_of_isPeriodic {d D m : ℕ} (B : MPSTensor d D)
     (hPer : IsPeriodic m B) :
-    ∃ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosDef ∧ Kraus.transferMap B ρ = ρ := by
+    ∃ ρ : Matrix (Fin D) (Fin D) ℂ, ρ.PosDef ∧ Kraus.mapLM B ρ = ρ := by
   obtain ⟨U, hFormII, _, _, _⟩ := hPer.exists_unitary_isIrreducibleFormIIBlock
   obtain ⟨Λ, hΛpd, _, _, hΛfix⟩ := hFormII.exists_diag_fixedPoint
   let Um : Matrix (Fin D) (Fin D) ℂ := U
@@ -338,8 +338,8 @@ theorem exists_posDef_fixedPoint_of_isPeriodic {d D m : ℕ} (B : MPSTensor d D)
       rwa [Matrix.vecMul_vecMul, Matrix.vecMul_vecMul, hUUh, Matrix.vecMul_one,
         Matrix.vecMul_one] at h
   refine ⟨Um * Λ * Umᴴ, hPD, ?_⟩
-  have hconj : Kraus.transferMap (fun i => Umᴴ * B i * Um) Λ =
-      Umᴴ * Kraus.transferMap B (Um * Λ * Umᴴ) * Um := transferMap_unitaryConj B U Λ
+  have hconj : Kraus.mapLM (fun i => Umᴴ * B i * Um) Λ =
+      Umᴴ * Kraus.mapLM B (Um * Λ * Umᴴ) * Um := transferMap_unitaryConj B U Λ
   simpa only [Matrix.mul_assoc, ← Matrix.mul_assoc Um Umᴴ, hUUh, Matrix.one_mul,
     Matrix.mul_one] using congrArg (fun M => Um * M * Umᴴ) (hconj.symm.trans hΛfix)
 
@@ -351,7 +351,7 @@ theorem exists_posDef_fixedPoint_toTensorFromBlocks_of_isPeriodic
     (μ : Fin r → ℂ) (hμ : ∀ k, ‖μ k‖ = 1) (period : Fin r → ℕ)
     (hPer : ∀ k, IsPeriodic (period k) (B k)) :
     ∃ ρ : Matrix (Fin (∑ k, dim k)) (Fin (∑ k, dim k)) ℂ,
-      ρ.PosDef ∧ Kraus.transferMap (toTensorFromBlocks μ B) ρ = ρ := by
+      ρ.PosDef ∧ Kraus.mapLM (toTensorFromBlocks μ B) ρ = ρ := by
   classical
   choose ρk hρkPD hρkFix using fun k => exists_posDef_fixedPoint_of_isPeriodic (B k) (hPer k)
   let J (k : Fin r) := blockInclusion dim k
@@ -397,7 +397,7 @@ theorem exists_posDef_fixedPoint_toTensorFromBlocks_of_isPeriodic
         _ = J k * ((star (μ k) * μ k) • (B k i * ρk k * (B k i)ᴴ)) * (J k)ᴴ := by
               simp only [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul]
     simp_rw [hmul, hnorm, one_smul]; rw [← Matrix.sum_mul, ← Matrix.mul_sum]
-    change J k * Kraus.transferMap (B k) (ρk k) * (J k)ᴴ = J k * ρk k * (J k)ᴴ; rw [hρkFix k]
+    change J k * Kraus.mapLM (B k) (ρk k) * (J k)ᴴ = J k * ρk k * (J k)ᴴ; rw [hρkFix k]
 
 
 end MPSTensor

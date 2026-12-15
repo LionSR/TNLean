@@ -2935,14 +2935,13 @@ three-plaquette output measurement, and the routed reunion measurement.
 - **Abstraction:** `Matrix.submatrix_sum` in `QICLean/Algebra/Combinatorics/FinSum.lean` (QICLean dependency).
 
 ### transfer-map irreducibility in Kraus-map notation — promoted
-- **Pattern:** use the definitional equality of `Kraus.transferMap` and `Kraus.mapLM` to view
-  `IsIrreducibleMap (MPSTensor.transferMap F)` as
-  `IsIrreducibleMap (Kraus.mapLM F)` before applying generic peripheral
-  theorems.
+- **Pattern:** use `Kraus.mapLM` directly for transfer-map irreducibility
+  (`IsIrreducibleMap (Kraus.mapLM F)`) before applying generic peripheral
+  theorems (`Kraus.transferMap` has been retired onto `Kraus.mapLM`).
 - **Seen:** the five transfer-map compatibility declarations in
   `TNLean/Channel/Peripheral/{ClosureFixedPoint,CyclicGroup}.lean` (2026-08-09).
-- **Abstraction:** no conversion theorem is needed: `Kraus.transferMap` and
-  `Kraus.mapLM` are definitionally equal.
+- **Abstraction:** no conversion theorem or separate alias is needed: use
+  `Kraus.mapLM` directly.
 
 ### Transfer-map spectral arguments in Kraus-map notation — promoted
 - **Pattern:** prove eigenvector, fixed-point, and channel-power statements for
@@ -3080,8 +3079,8 @@ three-plaquette output measurement, and the routed reunion measurement.
   stay in step.
 
 ### transfer_simp — promoted
-- **Pattern:** unfolding `transferMap A X` to `∑ i, A i * X * (A i)ᴴ`.
-- **Abstraction:** `@[mps_transfer]` simp set + `transfer_simp` macro
+- **Pattern:** unfolding `Kraus.mapLM A X` to `∑ i, A i * X * (A i)ᴴ`.
+- **Abstraction:** `@[kraus_transfer]` simp set + `transfer_simp` macro
   (`TNLean/MPS/Tensor/Tactic.lean`).
 
 ### generalize_decide — promoted

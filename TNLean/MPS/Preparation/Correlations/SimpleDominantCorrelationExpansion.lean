@@ -12,7 +12,7 @@ import TNLean.MPS.Preparation.Correlations.PhysicalObservableGauge
 # Correlations for a unique algebraically simple dominant transfer eigenvalue
 
 Treats the spectral class of arXiv:2011.12127, Section II.B.3, lines 433–440: a transfer
-map `E := Kraus.transferMap A` with `Module.finrank ℂ (Module.End.maxGenEigenspace E 1) = 1`
+map `E := Kraus.mapLM A` with `Module.finrank ℂ (Module.End.maxGenEigenspace E 1) = 1`
 and all other eigenvalues strictly inside the unit disk (no normality, irreducibility,
 positivity, or invertibility assumptions), and formalizes the explicit 3×3 Hermitian,
 one-site-injective, positivity-improving counterexample with correlator `n * (4 : ℂ)⁻¹ ^ n`.
@@ -48,8 +48,8 @@ private abbrev subdominantGenSpace (E : EndMat D) : Submodule ℂ (CMat D) :=
   ⨆ μ : {μ : ℂ // μ ≠ 1}, E.maxGenEigenspace μ.1
 
 private lemma traceAdjointMap_eq_self {A : MPSTensor d D} {ℓ : CMat D}
-    (hLeft : Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ) :
-    Matrix.traceAdjointMap (Kraus.transferMap A) ℓ = ℓ := by
+    (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ) :
+    Matrix.traceAdjointMap (Kraus.mapLM A) ℓ = ℓ := by
   rw [Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose]; exact hLeft
 
 private theorem isCompl_maxGenEigenspace_one_subdominant (E : EndMat D) :
@@ -95,14 +95,14 @@ private theorem trace_mul_subdominant_eq_zero (E : EndMat D) {ℓ : CMat D}
       subdominantGenSpace E ≤ LinearMap.ker φ) hw)
 
 private theorem leftRightFixedPointProj_eq_spectralProj (A : MPSTensor d D)
-    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.transferMap A) 1) = 1)
-    {ℓ ρ : CMat D} (hLeft : Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ)
-    (hRight : Kraus.transferMap A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1) :
+    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) 1) = 1)
+    {ℓ ρ : CMat D} (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ)
+    (hRight : Kraus.mapLM A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1) :
     leftRightFixedPointProj ℓ ρ =
-      (Module.End.maxGenEigenspace (Kraus.transferMap A) 1).projection
-        (subdominantGenSpace (Kraus.transferMap A))
-        (isCompl_maxGenEigenspace_one_subdominant (Kraus.transferMap A)) := by
-  let E : EndMat D := Kraus.transferMap A; let U₁ := E.maxGenEigenspace 1
+      (Module.End.maxGenEigenspace (Kraus.mapLM A) 1).projection
+        (subdominantGenSpace (Kraus.mapLM A))
+        (isCompl_maxGenEigenspace_one_subdominant (Kraus.mapLM A)) := by
+  let E : EndMat D := Kraus.mapLM A; let U₁ := E.maxGenEigenspace 1
   have hCompl := isCompl_maxGenEigenspace_one_subdominant E
   have hUspan := maxGenEigenspace_one_eq_span E hSimple (fun h => by simp [h] at hPair) hRight
   ext Z i j
@@ -116,20 +116,20 @@ private theorem leftRightFixedPointProj_eq_spectralProj (A : MPSTensor d D)
       U₁.projection_apply_right hCompl ⟨w, hw⟩, add_zero]
   exact congrFun (congrFun (hL.trans hR.symm) i) j
 
-/-- If eigenvalue `1` of `Kraus.transferMap A` is algebraically simple, then there exists a
+/-- If eigenvalue `1` of `Kraus.mapLM A` is algebraically simple, then there exists a
 normalized left–right fixed pair `(ℓ, ρ)` with `tr(ℓ * ρ) = 1`, unique up to rescaling
 `(c⁻¹ • ℓ, c • ρ)` by a nonzero scalar `c`.
 Source: arXiv:2011.12127, Section II.B.3, lines 433–440. -/
 theorem exists_unique_leftRightFixedPair_of_simple_dominant (A : MPSTensor d D)
-    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.transferMap A) 1) = 1) :
+    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) 1) = 1) :
     ∃ ℓ ρ : Matrix (Fin D) (Fin D) ℂ,
-      Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ ∧ Kraus.transferMap A ρ = ρ ∧
+      Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ ∧ Kraus.mapLM A ρ = ρ ∧
       Matrix.trace (ℓ * ρ) = 1 ∧
       ∀ ℓ' ρ' : Matrix (Fin D) (Fin D) ℂ,
-        Kraus.transferMap (fun i => (A i)ᴴ) ℓ' = ℓ' → Kraus.transferMap A ρ' = ρ' →
+        Kraus.mapLM (fun i => (A i)ᴴ) ℓ' = ℓ' → Kraus.mapLM A ρ' = ρ' →
         Matrix.trace (ℓ' * ρ') = 1 → ∃ c : ℂ, c ≠ 0 ∧ ℓ' = c⁻¹ • ℓ ∧ ρ' = c • ρ := by
   classical
-  let E : EndMat D := Kraus.transferMap A; let U₁ := E.maxGenEigenspace 1
+  let E : EndMat D := Kraus.mapLM A; let U₁ := E.maxGenEigenspace 1
   have hCompl := isCompl_maxGenEigenspace_one_subdominant E
   obtain ⟨ρ, hρmem, hρ0⟩ := (E.hasEigenvalue_of_hasGenEigenvalue (k := E.maxGenEigenspaceIndex 1)
     (by rw [Module.End.hasGenEigenvalue_iff, ← E.maxGenEigenspace_eq]
@@ -160,7 +160,7 @@ theorem exists_unique_leftRightFixedPair_of_simple_dominant (A : MPSTensor d D)
   have hPair : Matrix.trace (ℓ * ρ) = 1 := by
     rw [hℓtr]; change ψ (P ρ) = 1
     rw [U₁.projection_apply_left hCompl ⟨ρ, E.eigenspace_le_maxGenEigenspace hρmem⟩]; simp [ψ, hρij]
-  have hLeft : Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ := by
+  have hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ := by
     change Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ
     rw [← Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose A]
     refine Matrix.ext_iff_trace_mul_right.mpr fun Z => ?_
@@ -188,15 +188,15 @@ correlator at every separation `n : ℕ` equals the centered contraction through
 Source: arXiv:2011.12127, Section II.B.3, lines 433–440. -/
 theorem physicalLeftRightConnectedCorrelator_eq_sub_leftRightFixedPointProj_pow
     (A : MPSTensor d D) (ℓ ρ : Matrix (Fin D) (Fin D) ℂ)
-    (hLeft : Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ) (hRight : Kraus.transferMap A ρ = ρ)
+    (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ) (hRight : Kraus.mapLM A ρ = ρ)
     (hPair : Matrix.trace (ℓ * ρ) = 1) (L₁ L₂ : ℕ)
     (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ) (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ) (n : ℕ) :
     physicalLeftRightConnectedCorrelator A ℓ ρ L₁ L₂ X Y n =
       Matrix.trace (ℓ * physicalObservableTransfer A L₁ X
-        (((Kraus.transferMap A - leftRightFixedPointProj ℓ ρ) ^ n)
+        (((Kraus.mapLM A - leftRightFixedPointProj ℓ ρ) ^ n)
           (physicalObservableTransfer A L₂ Y ρ -
             leftRightFixedPointProj ℓ ρ (physicalObservableTransfer A L₂ Y ρ)))) := by
-  let E : EndMat D := Kraus.transferMap A; let P := leftRightFixedPointProj ℓ ρ
+  let E : EndMat D := Kraus.mapLM A; let P := leftRightFixedPointProj ℓ ρ
   have hEP (Z : CMat D) : E (P Z) = P Z := by
     change E (Matrix.trace (ℓ * Z) • ρ) = Matrix.trace (ℓ * Z) • ρ; rw [map_smul, hRight]
   have hPE (Z : CMat D) : P (E Z) = P Z := by
@@ -219,14 +219,14 @@ theorem physicalLeftRightConnectedCorrelator_eq_sub_leftRightFixedPointProj_pow
 
 private theorem sub_leftRightFixedPointProj_pow_eq_of_mem_subdominant
     (A : MPSTensor d D)
-    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.transferMap A) 1) = 1)
-    {ℓ ρ : CMat D} (hLeft : Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ)
-    (hRight : Kraus.transferMap A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1)
-    (μ : ℂ) (m : ℕ) {w : CMat D} (hw : w ∈ subdominantGenSpace (Kraus.transferMap A)) :
-    (((Kraus.transferMap A - leftRightFixedPointProj ℓ ρ) - μ • 1) ^ m) w =
-      ((Kraus.transferMap A - μ • 1) ^ m) w ∧
-      ((Kraus.transferMap A - μ • 1) ^ m) w ∈ subdominantGenSpace (Kraus.transferMap A) := by
-  let E : EndMat D := Kraus.transferMap A; let P := leftRightFixedPointProj ℓ ρ
+    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) 1) = 1)
+    {ℓ ρ : CMat D} (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ)
+    (hRight : Kraus.mapLM A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1)
+    (μ : ℂ) (m : ℕ) {w : CMat D} (hw : w ∈ subdominantGenSpace (Kraus.mapLM A)) :
+    (((Kraus.mapLM A - leftRightFixedPointProj ℓ ρ) - μ • 1) ^ m) w =
+      ((Kraus.mapLM A - μ • 1) ^ m) w ∧
+      ((Kraus.mapLM A - μ • 1) ^ m) w ∈ subdominantGenSpace (Kraus.mapLM A) := by
+  let E : EndMat D := Kraus.mapLM A; let P := leftRightFixedPointProj ℓ ρ
   let W := subdominantGenSpace E; let U₁ := E.maxGenEigenspace 1
   have hCompl := isCompl_maxGenEigenspace_one_subdominant E
   have hPeq : P = U₁.projection W hCompl :=
@@ -242,14 +242,14 @@ private theorem sub_leftRightFixedPointProj_pow_eq_of_mem_subdominant
          exact W.sub_mem (subdominantGenSpace_invariant E _ hmem) (W.smul_mem μ hmem)⟩
 
 private theorem sub_leftRightFixedPointProj_genEigenspace_eq (A : MPSTensor d D)
-    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.transferMap A) 1) = 1)
-    {ℓ ρ : CMat D} (hLeft : Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ)
-    (hRight : Kraus.transferMap A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1)
+    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) 1) = 1)
+    {ℓ ρ : CMat D} (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ)
+    (hRight : Kraus.mapLM A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1)
     {μ : ℂ} (hμ0 : μ ≠ 0) (k : ℕ) :
-    Module.End.genEigenspace (Kraus.transferMap A - leftRightFixedPointProj ℓ ρ) μ k =
-      subdominantGenSpace (Kraus.transferMap A) ⊓
-        Module.End.genEigenspace (Kraus.transferMap A) μ k := by
-  let E : EndMat D := Kraus.transferMap A; let P := leftRightFixedPointProj ℓ ρ
+    Module.End.genEigenspace (Kraus.mapLM A - leftRightFixedPointProj ℓ ρ) μ k =
+      subdominantGenSpace (Kraus.mapLM A) ⊓
+        Module.End.genEigenspace (Kraus.mapLM A) μ k := by
+  let E : EndMat D := Kraus.mapLM A; let P := leftRightFixedPointProj ℓ ρ
   let T : EndMat D := E - P; let U₁ := E.maxGenEigenspace 1; let W := subdominantGenSpace E
   have hCompl := isCompl_maxGenEigenspace_one_subdominant E
   have hPeq : P = U₁.projection W hCompl :=
@@ -284,15 +284,15 @@ private theorem sub_leftRightFixedPointProj_genEigenspace_eq (A : MPSTensor d D)
 and its generalized-eigenspace stabilization index on `E - P` equals that directly on `E`.
 Source: arXiv:2011.12127, Section II.B.3, lines 433–440. -/
 theorem hasEigenvalue_and_maxGenEigenspaceIndex_sub_leftRightFixedPointProj (A : MPSTensor d D)
-    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.transferMap A) 1) = 1)
-    (hDom : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ = 1 ∨ ‖μ‖ < 1)
-    {ℓ ρ : Matrix (Fin D) (Fin D) ℂ} (hLeft : Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ)
-    (hRight : Kraus.transferMap A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1) {μ : ℂ} (hμ0 : μ ≠ 0)
-    (hEig : Module.End.HasEigenvalue (Kraus.transferMap A - leftRightFixedPointProj ℓ ρ) μ) :
-    Module.End.HasEigenvalue (Kraus.transferMap A) μ ∧ ‖μ‖ < 1 ∧
-      Module.End.maxGenEigenspaceIndex (Kraus.transferMap A - leftRightFixedPointProj ℓ ρ) μ =
-        Module.End.maxGenEigenspaceIndex (Kraus.transferMap A) μ := by
-  let E : EndMat D := Kraus.transferMap A; let T : EndMat D := E - leftRightFixedPointProj ℓ ρ
+    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) 1) = 1)
+    (hDom : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ = 1 ∨ ‖μ‖ < 1)
+    {ℓ ρ : Matrix (Fin D) (Fin D) ℂ} (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ)
+    (hRight : Kraus.mapLM A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1) {μ : ℂ} (hμ0 : μ ≠ 0)
+    (hEig : Module.End.HasEigenvalue (Kraus.mapLM A - leftRightFixedPointProj ℓ ρ) μ) :
+    Module.End.HasEigenvalue (Kraus.mapLM A) μ ∧ ‖μ‖ < 1 ∧
+      Module.End.maxGenEigenspaceIndex (Kraus.mapLM A - leftRightFixedPointProj ℓ ρ) μ =
+        Module.End.maxGenEigenspaceIndex (Kraus.mapLM A) μ := by
+  let E : EndMat D := Kraus.mapLM A; let T : EndMat D := E - leftRightFixedPointProj ℓ ρ
   have hT1 := sub_leftRightFixedPointProj_genEigenspace_eq A hSimple hLeft hRight hPair hμ0 1
   have hμ_ne_one : μ ≠ 1 := fun h1 => hEig <| by
     subst h1; change T.genEigenspace 1 (1 : ℕ) = ⊥; rw [hT1, eq_bot_iff]
@@ -313,15 +313,15 @@ theorem hasEigenvalue_and_maxGenEigenspaceIndex_sub_leftRightFixedPointProj (A :
     congrArg monotonicSequenceLimitIndex (OrderHom.ext _ _ (funext hEq))⟩
 
 /-- Under a unique algebraically simple dominant eigenvalue `1`, the complementary transfer
-map `Kraus.transferMap A - leftRightFixedPointProj ℓ ρ` has spectral radius strictly below `1`.
+map `Kraus.mapLM A - leftRightFixedPointProj ℓ ρ` has spectral radius strictly below `1`.
 Source: arXiv:2011.12127, Section II.B.3, lines 433–440. -/
 theorem spectralRadius_sub_leftRightFixedPointProj_lt_one (A : MPSTensor d D)
-    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.transferMap A) 1) = 1)
-    (hDom : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ = 1 ∨ ‖μ‖ < 1)
-    {ℓ ρ : Matrix (Fin D) (Fin D) ℂ} (hLeft : Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ)
-    (hRight : Kraus.transferMap A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1) :
+    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) 1) = 1)
+    (hDom : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ = 1 ∨ ‖μ‖ < 1)
+    {ℓ ρ : Matrix (Fin D) (Fin D) ℂ} (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ)
+    (hRight : Kraus.mapLM A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1) :
     spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-      (Kraus.transferMap A - leftRightFixedPointProj ℓ ρ)) < 1 := by
+      (Kraus.mapLM A - leftRightFixedPointProj ℓ ρ)) < 1 := by
   have : Nontrivial (CMat D) := ⟨⟨ρ, 0, fun h => by simp [h] at hPair⟩⟩
   refine spectralRadius_lt_one_of_eigenvalues_lt_one _ fun μ hμ =>
     if hμ0 : μ = 0 then by simp [hμ0] else
@@ -330,22 +330,22 @@ theorem spectralRadius_sub_leftRightFixedPointProj_lt_one (A : MPSTensor d D)
 
 /-- Under a unique algebraically simple dominant eigenvalue `1`, every finite-support
 physical connected correlator admits an exact all-separation binomial expansion directly
-over subleading eigenvalues of `Kraus.transferMap A`, with cutoffs `maxGenEigenspaceIndex E μ`.
+over subleading eigenvalues of `Kraus.mapLM A`, with cutoffs `maxGenEigenspaceIndex E μ`.
 Source: arXiv:2011.12127, Section II.B.3, lines 433–440. -/
 theorem physicalLeftRightConnectedCorrelator_exists_binomial_expansion_of_simple_dominant
     (A : MPSTensor d D)
-    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.transferMap A) 1) = 1)
-    (hDom : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ = 1 ∨ ‖μ‖ < 1)
-    {ℓ ρ : Matrix (Fin D) (Fin D) ℂ} (hLeft : Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ)
-    (hRight : Kraus.transferMap A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1) (L₁ L₂ : ℕ)
+    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) 1) = 1)
+    (hDom : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ = 1 ∨ ‖μ‖ < 1)
+    {ℓ ρ : Matrix (Fin D) (Fin D) ℂ} (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ)
+    (hRight : Kraus.mapLM A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1) (L₁ L₂ : ℕ)
     (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ) (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ) :
     ∃ s : Finset ℂ, ∃ c : ℂ → ℕ → ℂ,
-      (∀ μ ∈ s, Module.End.HasEigenvalue (Kraus.transferMap A) μ ∧ ‖μ‖ < 1) ∧
+      (∀ μ ∈ s, Module.End.HasEigenvalue (Kraus.mapLM A) μ ∧ ‖μ‖ < 1) ∧
       ∀ n : ℕ, physicalLeftRightConnectedCorrelator A ℓ ρ L₁ L₂ X Y n =
-        ∑ μ ∈ s, ∑ j ∈ Finset.range (Module.End.maxGenEigenspaceIndex (Kraus.transferMap A) μ),
+        ∑ μ ∈ s, ∑ j ∈ Finset.range (Module.End.maxGenEigenspaceIndex (Kraus.mapLM A) μ),
           (n.choose j : ℂ) * μ ^ (n - j) * c μ j := by
   classical
-  let E : EndMat D := Kraus.transferMap A; let P := leftRightFixedPointProj ℓ ρ
+  let E : EndMat D := Kraus.mapLM A; let P := leftRightFixedPointProj ℓ ρ
   let T : EndMat D := E - P; let W := subdominantGenSpace E
   let F : CMat D →ₗ[ℂ] ℂ := (Matrix.traceLinearMap (Fin D) ℂ ℂ).comp
     ((LinearMap.mulLeft ℂ ℓ).comp (physicalObservableTransfer A L₁ X))
@@ -385,21 +385,21 @@ subleading exponentials plus a finite zero-eigenvalue transient vanishing for
 Source: arXiv:2011.12127, Section II.B.3, lines 433–440. -/
 theorem physicalLeftRightConnectedCorrelator_exists_jordan_expansion_of_simple_dominant
     (A : MPSTensor d D)
-    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.transferMap A) 1) = 1)
-    (hDom : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ = 1 ∨ ‖μ‖ < 1)
-    {ℓ ρ : Matrix (Fin D) (Fin D) ℂ} (hLeft : Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ)
-    (hRight : Kraus.transferMap A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1) (L₁ L₂ : ℕ)
+    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) 1) = 1)
+    (hDom : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ = 1 ∨ ‖μ‖ < 1)
+    {ℓ ρ : Matrix (Fin D) (Fin D) ℂ} (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ)
+    (hRight : Kraus.mapLM A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1) (L₁ L₂ : ℕ)
     (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ) (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ) :
     ∃ s : Finset ℂ, ∃ p : ℂ → Polynomial ℂ, ∃ t : ℕ → ℂ,
-      0 ∉ s ∧ (∀ μ ∈ s, Module.End.HasEigenvalue (Kraus.transferMap A) μ ∧ ‖μ‖ < 1) ∧
+      0 ∉ s ∧ (∀ μ ∈ s, Module.End.HasEigenvalue (Kraus.mapLM A) μ ∧ ‖μ‖ < 1) ∧
       (∀ μ ∈ s, (p μ).degree <
-        (Module.End.maxGenEigenspaceIndex (Kraus.transferMap A) μ : WithBot ℕ)) ∧
-      (∀ n : ℕ, Module.End.maxGenEigenspaceIndex (Kraus.transferMap A) 0 ≤ n → t n = 0) ∧
+        (Module.End.maxGenEigenspaceIndex (Kraus.mapLM A) μ : WithBot ℕ)) ∧
+      (∀ n : ℕ, Module.End.maxGenEigenspaceIndex (Kraus.mapLM A) 0 ≤ n → t n = 0) ∧
       (∀ n : ℕ, D ^ 2 ≤ n → t n = 0) ∧
       ∀ n : ℕ, physicalLeftRightConnectedCorrelator A ℓ ρ L₁ L₂ X Y n =
         t n + ∑ μ ∈ s, (p μ).eval (n : ℂ) * μ ^ n := by
   classical
-  let E : EndMat D := Kraus.transferMap A
+  let E : EndMat D := Kraus.mapLM A
   obtain ⟨s, c, hs, hsum⟩ :=
     physicalLeftRightConnectedCorrelator_exists_binomial_expansion_of_simple_dominant
       A hSimple hDom hLeft hRight hPair L₁ L₂ X Y
@@ -416,14 +416,14 @@ theorem physicalLeftRightConnectedCorrelator_exists_jordan_expansion_of_simple_d
 geometrically at all separations `n : ℕ`.
 Source: arXiv:2011.12127, Section II.B.3, lines 433–440. -/
 theorem exists_physicalLeftRightConnectedCorrelator_le_geometric (A : MPSTensor d D)
-    {ℓ ρ : Matrix (Fin D) (Fin D) ℂ} (hLeft : Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ)
-    (hRight : Kraus.transferMap A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1) (L₁ L₂ : ℕ)
+    {ℓ ρ : Matrix (Fin D) (Fin D) ℂ} (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ)
+    (hRight : Kraus.mapLM A ρ = ρ) (hPair : Matrix.trace (ℓ * ρ) = 1) (L₁ L₂ : ℕ)
     (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ) (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ) (rate : ℝ≥0)
     (hRate : spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-      (Kraus.transferMap A - leftRightFixedPointProj ℓ ρ)) < (rate : ℝ≥0∞)) :
+      (Kraus.mapLM A - leftRightFixedPointProj ℓ ρ)) < (rate : ℝ≥0∞)) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
       ‖physicalLeftRightConnectedCorrelator A ℓ ρ L₁ L₂ X Y n‖ ≤ C * (rate : ℝ) ^ n := by
-  let T : EndMat D := Kraus.transferMap A - leftRightFixedPointProj ℓ ρ
+  let T : EndMat D := Kraus.mapLM A - leftRightFixedPointProj ℓ ρ
   obtain ⟨C, hC, hpow⟩ := geometric_apply_bound_of_spectralRadius_lt
     ((Module.End.toContinuousLinearMap (CMat D)) T) rate hRate
   let φ : CMat D →L[ℂ] ℂ := ((Matrix.traceLinearMap (Fin D) ℂ ℂ).comp
@@ -444,12 +444,12 @@ and every rate strictly above that spectral radius bounds all finite-support phy
 connected correlators exponentially at all separations.
 Source: arXiv:2011.12127, Section II.B.3, lines 433–440. -/
 theorem exists_physicalLeftRightCorrelation_decay_of_simple_dominant (A : MPSTensor d D)
-    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.transferMap A) 1) = 1)
-    (hDom : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ = 1 ∨ ‖μ‖ < 1) :
+    (hSimple : Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) 1) = 1)
+    (hDom : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ = 1 ∨ ‖μ‖ < 1) :
     ∃ ℓ ρ : Matrix (Fin D) (Fin D) ℂ,
       let r₀ := spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A - leftRightFixedPointProj ℓ ρ))
-      Kraus.transferMap (fun i => (A i)ᴴ) ℓ = ℓ ∧ Kraus.transferMap A ρ = ρ ∧
+        (Kraus.mapLM A - leftRightFixedPointProj ℓ ρ))
+      Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ ∧ Kraus.mapLM A ρ = ρ ∧
       Matrix.trace (ℓ * ρ) = 1 ∧ r₀ < 1 ∧
       (∃ rate : ℝ≥0, 0 < rate ∧ rate < 1 ∧ r₀ < (rate : ℝ≥0∞)) ∧
       ∀ rate : ℝ≥0, r₀ < (rate : ℝ≥0∞) →
@@ -539,7 +539,7 @@ private lemma jordanCounterexample_obsTransfer_diagonal (d : Fin 3 × Fin 3 → 
   fin_cases i <;> fin_cases j <;> simp [Matrix.sum_apply, Matrix.single, Fin.sum_univ_three]
 
 private lemma jordanCounterexample_transferMap_apply (Z : CMat 3) :
-    Kraus.transferMap jordanCounterexampleTensor Z = Matrix.diagonal (jordanMatC *ᵥ Z.diag) := by
+    Kraus.mapLM jordanCounterexampleTensor Z = Matrix.diagonal (jordanMatC *ᵥ Z.diag) := by
   have h := jordanCounterexample_obsTransfer_diagonal (fun _ => (1 : ℂ)) Z
   rw [show (Matrix.diagonal fun _ : Cfg 9 1 => (1 : ℂ)) = 1 from Matrix.diagonal_one,
     physicalObservableTransfer_one, pow_one] at h
@@ -550,10 +550,10 @@ and positivity improving in one step, and both observables are Hermitian.
 Source: `docs/paper-gaps/cpgsv21_correlator_diagonalizable_expansion.tex`, Section 2. -/
 theorem jordanCounterexampleTensor_isInjective_and_isNormalTensor :
     Kraus.IsInjective jordanCounterexampleTensor ∧ IsLeftCanonical jordanCounterexampleTensor ∧
-      Kraus.transferMap jordanCounterexampleTensor 1 = 1 ∧
+      Kraus.mapLM jordanCounterexampleTensor 1 = 1 ∧
       IsNormalTensor jordanCounterexampleTensor ∧
       (∀ Z : Matrix (Fin 3) (Fin 3) ℂ, Z.PosSemidef → Z ≠ 0 →
-        (Kraus.transferMap jordanCounterexampleTensor Z).PosDef) ∧
+        (Kraus.mapLM jordanCounterexampleTensor Z).PosDef) ∧
       jordanCounterexampleObsX.IsHermitian ∧ jordanCounterexampleObsY.IsHermitian := by
   have hInj : Kraus.IsInjective jordanCounterexampleTensor := by
     rw [Kraus.IsInjective, Submodule.eq_top_iff_forall_basis_mem (Matrix.stdBasis ℂ _ _)]
@@ -573,7 +573,7 @@ theorem jordanCounterexampleTensor_isInjective_and_isNormalTensor :
       smul_smul, jordanSqrt_sq]
     fin_cases i <;> fin_cases j <;>
       simp [jordanMatC, jordanCounterexampleMatrix, Matrix.single, Fin.sum_univ_three] <;> norm_num
-  have hUnital : Kraus.transferMap jordanCounterexampleTensor 1 = 1 := by
+  have hUnital : Kraus.mapLM jordanCounterexampleTensor 1 = 1 := by
     rw [jordanCounterexample_transferMap_apply]; ext i j
     fin_cases i <;> fin_cases j <;> simp [jordanMatC, jordanCounterexampleMatrix, Matrix.mulVec,
       dotProduct, Fin.sum_univ_three] <;> norm_num
@@ -605,11 +605,11 @@ theorem jordanCounterexampleTensor_isInjective_and_isNormalTensor :
 eigenvalue `1`, exact eigenvalue set `{1, 1/4, 0}`, and a size-two Jordan block at `1/4`.
 Source: `docs/paper-gaps/cpgsv21_correlator_diagonalizable_expansion.tex`, Section 2. -/
 theorem jordanCounterexampleTensor_spectrum :
-    let E : Module.End ℂ (Matrix (Fin 3) (Fin 3) ℂ) := Kraus.transferMap jordanCounterexampleTensor
+    let E : Module.End ℂ (Matrix (Fin 3) (Fin 3) ℂ) := Kraus.mapLM jordanCounterexampleTensor
     Module.finrank ℂ (E.maxGenEigenspace 1) = 1 ∧
       (∀ μ : ℂ, E.HasEigenvalue μ ↔ μ = 1 ∨ μ = (4 : ℂ)⁻¹ ∨ μ = 0) ∧
       E.maxGenEigenspaceIndex (4 : ℂ)⁻¹ = 2 := by
-  dsimp only; let E : EndMat 3 := Kraus.transferMap jordanCounterexampleTensor
+  dsimp only; let E : EndMat 3 := Kraus.mapLM jordanCounterexampleTensor
   have hE1 : E 1 = 1 := jordanCounterexampleTensor_isInjective_and_isNormalTensor.2.2.1
   have hEu : E (Matrix.diagonal jordanVecU) = (4 : ℂ)⁻¹ • Matrix.diagonal jordanVecU := by
     rw [jordanCounterexample_transferMap_apply, Matrix.diag_diagonal, jordanMatC_mulVec_u,
@@ -700,7 +700,7 @@ theorem jordanCounterexample_correlator_eq (n : ℕ) :
     physicalLeftRightConnectedCorrelator jordanCounterexampleTensor
         1 ((3 : ℂ)⁻¹ • 1) 1 1 jordanCounterexampleObsX jordanCounterexampleObsY n =
       (n : ℂ) * (4 : ℂ)⁻¹ ^ n := by
-  have hpowV (k : ℕ) : ((Kraus.transferMap jordanCounterexampleTensor) ^ k)
+  have hpowV (k : ℕ) : ((Kraus.mapLM jordanCounterexampleTensor) ^ k)
       (Matrix.diagonal jordanVecV) =
       Matrix.diagonal (((4 : ℂ)⁻¹ ^ k) • (jordanVecV + ((3 / 2 : ℂ) * (k : ℂ)) • jordanVecU)) := by
     induction k with

@@ -19,7 +19,7 @@ multiplicities `N_{ab}^c ∈ ℕ` and arbitrary action multiplicities `m_a ∈ �
    `singleBlockActionLMatrix`.
 2. `eventually_exists_regauged_actionLMatrix_tendsto_of_tendsto_unital`: along any convergent
    sequence `B n → b` of unital normal tensors of constant bond dimension `k` carrying exact action
-   maps `(VA n, WA n)` and stationary densities `σ n → τ`, if `Kraus.transferMap b` has simple
+   maps `(VA n, WA n)` and stationary densities `σ n → τ`, if `Kraus.mapLM b` has simple
    eigenvalue `1` with non-unit spectrum inside the open unit disk and the stationary-support
    compression `C = Kᴴ b K` is gauge-phase equivalent to a normal tensor `A` (of bond dimension `D`)
    with exact action maps `(VA₀, WA₀)`, then there exist invertible action gauges
@@ -450,7 +450,7 @@ private theorem li_of_tr_pair {p q m : ℕ} {U : Fin m → Matrix (Fin p) (Fin q
 /-- **Core varying-bond sequence convergence of action `L`-matrices for general fusion categories:**
 along any convergent sequence `B n → b` of unital normal MPS tensors of constant bond dimension `k`
 carrying exact biorthogonal action decompositions `(VA n, WA n)` of multiplicities `m_a` and
-stationary densities `σ n → τ`, if `Kraus.transferMap b` has simple eigenvalue `1` with non-unit
+stationary densities `σ n → τ`, if `Kraus.mapLM b` has simple eigenvalue `1` with non-unit
 spectrum inside the open unit disk and the stationary-support compression `C = Kᴴ b K` is
 gauge-phase equivalent to a normal tensor `A` (of bond dimension `D = E`) carrying exact action
 maps `(VA₀, WA₀)`, then there exist invertible action-multiplicity gauges
@@ -479,8 +479,8 @@ theorem eventually_exists_regauged_actionLMatrix_tendsto_of_tendsto_unital
     (hActB : ∀ n a, IsBiorthogonalDecomposition (actTensor (O a) (B n)) (fun _ : Fin (m a) ↦ B n)
       (VA n a) (WA n a))
     (hbU : Kraus.IsUnital b)
-    (hbDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b) 1) = 1)
-    (hbSpec : ∀ z ∈ spectrum ℂ (Kraus.transferMap b), z ≠ 1 → ‖z‖ < 1)
+    (hbDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b) 1) = 1)
+    (hbSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM b), z ≠ 1 → ‖z‖ < 1)
     (σ : ℕ → Matrix (Fin k) (Fin k) ℂ)
     (hσTr : ∀ n, (σ n).trace = 1) (hσFix : ∀ n, Kraus.adjointMap (B n) (σ n) = σ n)
     (τ : Matrix (Fin k) (Fin k) ℂ) (hτ : τ.PosSemidef) (hτTr : τ.trace = 1)
@@ -526,8 +526,8 @@ theorem eventually_exists_regauged_actionLMatrix_tendsto_of_tendsto_unital
         tendsto_const_nhds.mul (tendsto_tr' (tendsto_word' hB (List.ofFn t)))
     exact tendsto_nhds_unique (hL.congr fun n ↦ congrFun (hBsym n a N hN) s)
       (tendsto_const_nhds.mul (tendsto_tr' (tendsto_word' hB (List.ofFn s))))
-  have hbsimple : (Kraus.transferMap b).charpoly.rootMultiplicity 1 = 1 :=
-    simple_fixedEigenvalue_of_unital_positive (Kraus.transferMap b)
+  have hbsimple : (Kraus.mapLM b).charpoly.rootMultiplicity 1 = 1 :=
+    simple_fixedEigenvalue_of_unital_positive (Kraus.mapLM b)
       (Kraus.isPositiveMap_mapLM b) (Kraus.map_one_of_isUnital b hbU) hbDim
   have hMb_mult : ∀ a, (Kraus.mixedMapLM (actTensor (O a) b) b).charpoly.rootMultiplicity 1 =
       m a := fun a ↦ by

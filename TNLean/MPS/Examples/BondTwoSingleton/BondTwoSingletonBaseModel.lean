@@ -161,7 +161,7 @@ def baseSymbolTensor (a : Fin 4) : MPSTensor 4 1 :=
   fun i ↦ if i = a then 1 else 0
 
 private theorem baseSymbolTensor_transferMap (a : Fin 4) :
-    Kraus.transferMap (baseSymbolTensor a) = LinearMap.id := by
+    Kraus.mapLM (baseSymbolTensor a) = LinearMap.id := by
   apply LinearMap.ext
   intro X
   ext x y

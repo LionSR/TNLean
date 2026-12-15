@@ -161,7 +161,7 @@ theorem isInjective_blockOp_iff (M : MPTensor (α × α') β) (L : ℕ) :
 /-- The Kraus transfer map of a blocked operator tensor is the `L`-th power of the transfer map. -/
 theorem transferMap_blockOp [Fintype α] [Fintype α']
     (M : MPTensor (α × α') β) (L : ℕ) :
-    Kraus.transferMap (M.blockOp L) = Kraus.transferMap M ^ L := by
+    Kraus.mapLM (M.blockOp L) = Kraus.mapLM M ^ L := by
   rw [← Kraus.transferMap_block]
   refine LinearMap.ext fun X ↦ ?_
   simp only [Kraus.transferMap_apply, blockOp_eq_reindexPhysical_block, Kraus.reindexPhysical]

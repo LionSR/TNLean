@@ -41,20 +41,20 @@ theorem tendsto_mpvConnectedCorrelator_limitCorrelator [NeZero D]
     {A : MPSTensor d D} (hL0 : 0 < L) (hL : Kraus.IsNBlkInjective A L)
     (hA : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
-    (hρfix : Kraus.transferMap A ρ = ρ) (hρtr : Matrix.trace ρ = 1)
+    (hρfix : Kraus.mapLM A ρ = ρ) (hρtr : Matrix.trace ρ = 1)
     (X Y : Matrix (Cfg d L) (Cfg d L) ℂ) {t : ℕ} (ht : 1 ≤ t) :
     Tendsto (fun n : ℕ ↦ mpvConnectedCorrelator A (L + t + L + n) 0 (L + t) X Y)
       atTop (nhds (limitCorrelator A ρ (by rw [hρtr]; exact one_ne_zero) L X Y t)) := by
   classical
   have htr : Matrix.trace ρ ≠ 0 := by rw [hρtr]; exact one_ne_zero
-  let E := Kraus.transferMap A
+  let E := Kraus.mapLM A
   let T := E - fixedPointProj ρ htr
   let V := Matrix (Fin D) (Fin D) ℂ
   let Φ : Module.End ℂ V ≃ₐ[ℂ] (V →L[ℂ] V) := Module.End.toContinuousLinearMap V
   have hNormal : Kraus.IsNormal A := ⟨L, hL0, hL⟩
-  have hPer : IsPrimitive (Kraus.transferMap A) :=
+  have hPer : IsPrimitive (Kraus.mapLM A) :=
     isPrimitive_transferMap_of_isNormal A hA hNormal
-  have hIrr : IsIrreducibleMap (Kraus.transferMap A) :=
+  have hIrr : IsIrreducibleMap (Kraus.mapLM A) :=
     isIrreducibleMap_transferMap_of_isNormal A hNormal
   have hChannel : IsChannel E := Kraus.isChannel_mapLM A hA
   obtain ⟨_, hgap⟩ := spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel
@@ -128,7 +128,7 @@ theorem norm_limitCorrelator_le_of_eventually_mpvConnectedCorrelator_le [NeZero 
     {A : MPSTensor d D} (hL0 : 0 < L) (hL : Kraus.IsNBlkInjective A L)
     (hA : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
-    (hρfix : Kraus.transferMap A ρ = ρ) (hρtr : Matrix.trace ρ = 1)
+    (hρfix : Kraus.mapLM A ρ = ρ) (hρtr : Matrix.trace ρ = 1)
     (X Y : Matrix (Cfg d L) (Cfg d L) ℂ) {t : ℕ} (ht : 1 ≤ t) {B : ℝ}
     (hFinite : ∀ᶠ n : ℕ in atTop,
       ‖mpvConnectedCorrelator A (L + t + L + n) 0 (L + t) X Y‖ ≤ B) :
@@ -147,13 +147,13 @@ theorem norm_transfer_spectrum_le_of_finite_mpvConnectedCorrelator_bound [NeZero
     {A : MPSTensor d D} (hL0 : 0 < L) (hL : Kraus.IsNBlkInjective A L)
     (hA : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
-    (hρfix : Kraus.transferMap A ρ = ρ) (hρtr : Matrix.trace ρ = 1)
+    (hρfix : Kraus.mapLM A ρ = ρ) (hρtr : Matrix.trace ρ = 1)
     {r : ℝ} (hr : 0 < r)
     (hFinite : ∀ X Y : Matrix (Cfg d L) (Cfg d L) ℂ,
       ∃ C : ℝ, ∃ t₀ : ℕ, ∀ t : ℕ, t₀ ≤ t →
         ∀ᶠ n : ℕ in atTop,
           ‖mpvConnectedCorrelator A (L + t + L + n) 0 (L + t) X Y‖ ≤ C * r ^ t)
-    {lam : ℂ} (hlam : lam ∈ spectrum ℂ (Kraus.transferMap A)) (hlamOne : lam ≠ 1) :
+    {lam : ℂ} (hlam : lam ∈ spectrum ℂ (Kraus.mapLM A)) (hlamOne : lam ≠ 1) :
     ‖lam‖ ≤ r := by
   apply norm_transfer_spectrum_le_of_limitCorrelator_bound hL hA hρtr hr ?_ hlam hlamOne
   intro X Y

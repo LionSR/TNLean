@@ -38,8 +38,8 @@ theorem interval_interval {α β : Type*} {N a n b m : ℕ} (A : MPSChainTensor 
 /-- The interval transfer map is the ordered product selected by list drop and take. -/
 theorem transferMap_interval {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
     {N : ℕ} (A : MPSChainTensor α β N) (a n : ℕ) (h : a + n ≤ N) :
-    Kraus.transferMap (eval (interval A a n h)) =
-      (((List.ofFn fun i => Kraus.transferMap (A i)).drop a).take n).prod := by
+    Kraus.mapLM (eval (interval A a n h)) =
+      (((List.ofFn fun i => Kraus.mapLM (A i)).drop a).take n).prod := by
   rw [transferMap_eval]
   congr 1
   apply List.ext_getElem

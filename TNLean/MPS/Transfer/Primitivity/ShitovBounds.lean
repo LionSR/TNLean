@@ -243,8 +243,8 @@ arXiv:0909.5347, Propositions 1 and 3. -/
 theorem qIndex_le_shitov_of_isPrimitive [Fintype α] [NeZero D]
     (A : MPTensor α (Fin D))
     (hNorm : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap A))
-    (hPrim : IsPrimitive (Kraus.transferMap A)) :
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
+    (hPrim : IsPrimitive (Kraus.mapLM A)) :
     qIndex A ≤ max 1 (D ^ 2 + 2 * D - 3) :=
   qIndex_le_shitov_of_isNormal A
     (Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive A hNorm hIrr hPrim)
@@ -258,8 +258,8 @@ arXiv:0909.5347, Propositions 1 and 3. -/
 theorem qIndex_le_shitov_of_isPrimitive_of_two_le [Fintype α]
     (A : MPTensor α (Fin D)) (hD : 2 ≤ D)
     (hNorm : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap A))
-    (hPrim : IsPrimitive (Kraus.transferMap A)) :
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
+    (hPrim : IsPrimitive (Kraus.mapLM A)) :
     qIndex A ≤ D ^ 2 + 2 * D - 3 := by
   have : NeZero D := ⟨by omega⟩
   rw [← max_one_shitov_eq_of_two_le hD]

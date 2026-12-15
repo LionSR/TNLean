@@ -35,7 +35,7 @@ Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 6 ("Interpretation of
 calculation at lines 970--985.  The gauge convention here places the
 trace-preserving direction on the transfer map itself, so the source's
 positive diagonal dual fixed point `Λ` appears as the fixed point of
-`Kraus.transferMap A`; the source's unit fixed point corresponds to the dual
+`Kraus.mapLM A`; the source's unit fixed point corresponds to the dual
 (trace-adjoint) direction.
 
 ## Main results
@@ -172,7 +172,7 @@ Source: arXiv:quant-ph/0608197, the display at lines 977--979. -/
 theorem halfChainGram_apply_eq_transferMap_pow (A : MPSTensor d D) (L : ℕ)
     (p q : Fin D × Fin D) :
     halfChainGram A L p q =
-      (((Kraus.transferMap (ι := Fin d) (n := Fin D) A) ^ L)
+      (((Kraus.mapLM (ι := Fin d) (n := Fin D) A) ^ L)
         (Matrix.single q.2 p.2 1)) q.1 p.1 := by
   classical
   have hmul (W : Matrix (Fin D) (Fin D) ℂ) (a b c e : Fin D) :
@@ -242,21 +242,21 @@ Source: arXiv:quant-ph/0608197, lines 977--981. -/
 theorem exists_geometric_bound_halfChainGram_sub_fixedPointProj
     (A : MPSTensor d D) (Λ : Matrix (Fin D) (Fin D) ℂ)
     (htr : Matrix.trace Λ ≠ 0)
-    (hTP : IsTracePreservingMap (Kraus.transferMap A))
-    (hΛ : Kraus.transferMap A Λ = Λ)
+    (hTP : IsTracePreservingMap (Kraus.mapLM A))
+    (hΛ : Kraus.mapLM A Λ = Λ)
     (hgap : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A - fixedPointProj Λ htr)) < 1) :
+        (Kraus.mapLM A - fixedPointProj Λ htr)) < 1) :
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧ ∀ L, 1 ≤ L → ∀ p q : Fin D × Fin D,
       ‖halfChainGram A L p q -
         fixedPointProj Λ htr (Matrix.single q.2 p.2 1) q.1 p.1‖ ≤ C * r ^ L := by
-  set N := Kraus.transferMap (ι := Fin d) (n := Fin D) A - fixedPointProj Λ htr with hN
+  set N := Kraus.mapLM (ι := Fin d) (n := Fin D) A - fixedPointProj Λ htr with hN
   set T := (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) N with hT
   obtain ⟨C, r, hC, hr0, hr1, hbound⟩ :=
     geometric_bound_of_spectralRadius_lt_one T (by simpa [hT, hN] using hgap)
   refine ⟨C, r, hC, hr0, hr1, fun L hL p q => ?_⟩
-  have hpow : (Kraus.transferMap (ι := Fin d) (n := Fin D) A) ^ L = fixedPointProj Λ htr + N ^ L :=
-    pow_eq_fixedPointProj_add_compl_pow (E := Kraus.transferMap A) (ρ := Λ) htr hTP hΛ hL
+  have hpow : (Kraus.mapLM (ι := Fin d) (n := Fin D) A) ^ L = fixedPointProj Λ htr + N ^ L :=
+    pow_eq_fixedPointProj_add_compl_pow (E := Kraus.mapLM A) (ρ := Λ) htr hTP hΛ hL
   have hentry : halfChainGram A L p q -
       fixedPointProj Λ htr (Matrix.single q.2 p.2 1) q.1 p.1 =
       ((N ^ L) (Matrix.single q.2 p.2 1)) q.1 p.1 := by
@@ -371,11 +371,11 @@ Source: arXiv:quant-ph/0608197, Theorem 6 ("Interpretation of \(\Lambda\)"),
 theorem exists_geometric_bound_halfChainComparison_sub_diagonal
     (A : MPSTensor d D) (lam : Fin D → ℂ)
     (htr : Matrix.trace (Matrix.diagonal lam) ≠ 0)
-    (hTP : IsTracePreservingMap (Kraus.transferMap A))
-    (hΛ : Kraus.transferMap A (Matrix.diagonal lam) = Matrix.diagonal lam)
+    (hTP : IsTracePreservingMap (Kraus.mapLM A))
+    (hΛ : Kraus.mapLM A (Matrix.diagonal lam) = Matrix.diagonal lam)
     (hgap : spectralRadius ℂ
       ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap A - fixedPointProj (Matrix.diagonal lam) htr)) < 1) :
+        (Kraus.mapLM A - fixedPointProj (Matrix.diagonal lam) htr)) < 1) :
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧ ∀ L, 1 ≤ L → ∀ p q : Fin D × Fin D,
       ‖(((halfChainGram A L).submatrix Prod.swap Prod.swap)ᵀ * halfChainGram A L) p q -
         Matrix.diagonal (fun x : Fin D × Fin D =>

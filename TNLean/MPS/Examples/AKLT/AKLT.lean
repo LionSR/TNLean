@@ -102,7 +102,7 @@ lemma akltTensor_conjTranspose (k : Fin 3) :
 
 /-- The identity is a fixed point of the AKLT transfer map: `E(I) = I`. -/
 theorem aklt_transferMap_one :
-    Kraus.transferMap akltTensor 1 = 1 := by
+    Kraus.mapLM akltTensor 1 = 1 := by
   ext i j
   simp only [Kraus.transferMap_apply, Fin.sum_univ_three, Matrix.add_apply,
     akltTensor_conjTranspose]

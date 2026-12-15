@@ -117,7 +117,7 @@ theorem gInjTensor_apply (e : G ≃ Fin n) (i j : G) (a b : Fin n) :
 translations, $\mathbb E(X)_{\alpha\beta}=|G|^{-1}\sum_k X_{\alpha k,\beta k}$. -/
 theorem gInjTensor_transferMap_apply (e : G ≃ Fin n) (X : Matrix (Fin n) (Fin n) ℂ)
     (α β : G) :
-    Kraus.transferMap (gInjTensor e) X (e α) (e β) =
+    Kraus.mapLM (gInjTensor e) X (e α) (e β) =
       (Fintype.card G : ℂ)⁻¹ * ∑ k : G, X (e (α * k)) (e (β * k)) := by
   rw [Kraus.transferMap_apply, Matrix.sum_apply, ← (gInjPhysEquiv e).sum_comp,
     Fintype.sum_prod_type]
@@ -155,7 +155,7 @@ theorem gInjTensor_isTransferIdempotent (e : G ≃ Fin n) :
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 1196–1197: every
 nonzero eigenvalue of the transfer map of the `G`-injective tensor equals `1`. -/
 theorem gInjTensor_eq_one_of_hasEigenvalue (e : G ≃ Fin n) {μ : ℂ}
-    (hμ : Module.End.HasEigenvalue (Kraus.transferMap (gInjTensor e)) μ) (h0 : μ ≠ 0) :
+    (hμ : Module.End.HasEigenvalue (Kraus.mapLM (gInjTensor e)) μ) (h0 : μ ≠ 0) :
     μ = 1 :=
   eq_one_of_hasEigenvalue_of_isTransferIdempotent (gInjTensor_isTransferIdempotent e) hμ h0
 

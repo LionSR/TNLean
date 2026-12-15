@@ -151,7 +151,7 @@ private theorem aklt_sum_conjTranspose_mul :
 
 /-- The blocked AKLT transfer map is unital: `∑ Bᵢ Bᵢ† = 1`.  Right-canonicity of
 the single-site letters propagates to length-`2` words. -/
-theorem akltBlocked_transferMap_one : Kraus.transferMap akltBlocked 1 = 1 := by
+theorem akltBlocked_transferMap_one : Kraus.mapLM akltBlocked 1 = 1 := by
   classical
   rw [akltBlocked, Kraus.transferMap_reindexPhysical_equiv, Kraus.transferMap_apply]
   simp only [Matrix.mul_one, Kraus.block_apply]
@@ -161,7 +161,7 @@ theorem akltBlocked_transferMap_one : Kraus.transferMap akltBlocked 1 = 1 := by
 blocked adjoint transfer map: `∑ Bᵢ† Λ Bᵢ = Λ`.  Left-canonicity of the
 single-site letters propagates to length-`2` words. -/
 private theorem akltBlocked_adjoint_fixes_maximallyMixed :
-    Kraus.transferMap (fun i => (akltBlocked i)ᴴ) ((1 / 2 : ℂ) • 1) = (1 / 2 : ℂ) • 1 := by
+    Kraus.mapLM (fun i => (akltBlocked i)ᴴ) ((1 / 2 : ℂ) • 1) = (1 / 2 : ℂ) • 1 := by
   classical
   have hleft : ∑ i, (akltBlocked i)ᴴ * akltBlocked i = 1 := by
     change Kraus.IsTP akltBlocked
@@ -258,7 +258,7 @@ Source: arXiv:2011.12127, §III.A (`Papers/2011.12127/TN-Review-main.tex`
 line 1171).  Every eigenspace of every positive definite fixed point of the
 adjoint transfer map of the blocked AKLT tensor has even dimension. -/
 theorem akltBlocked_even_finrank_eigenspace {Λ : Matrix (Fin 2) (Fin 2) ℂ}
-    (hΛpos : Λ.PosDef) (hΛfix : Kraus.transferMap (fun i => (akltBlocked i)ᴴ) Λ = Λ)
+    (hΛpos : Λ.PosDef) (hΛfix : Kraus.mapLM (fun i => (akltBlocked i)ᴴ) Λ = Λ)
     (μ : ℂ) : Even (Module.finrank ℂ (Module.End.eigenspace (Matrix.toLin' Λ) μ)) := by
   have hgauge (g : Multiplicative (ZMod 2 × ZMod 2)) (I : Fin 9) :
       ∑ j, akltBlockedZ2Z2Action g I j • akltBlocked j =
@@ -279,7 +279,7 @@ Source: arXiv:2011.12127, §III.A (`Papers/2011.12127/TN-Review-main.tex`
 line 1171).  Every eigenspace of every positive definite fixed point of the
 adjoint transfer map of the blocked cluster tensor has even dimension. -/
 theorem clusterBlocked_even_finrank_eigenspace {Λ : Matrix (Fin 2) (Fin 2) ℂ}
-    (hΛpos : Λ.PosDef) (hΛfix : Kraus.transferMap (fun i => (clusterBlocked i)ᴴ) Λ = Λ)
+    (hΛpos : Λ.PosDef) (hΛfix : Kraus.mapLM (fun i => (clusterBlocked i)ᴴ) Λ = Λ)
     (μ : ℂ) : Even (Module.finrank ℂ (Module.End.eigenspace (Matrix.toLin' Λ) μ)) := by
   have hgauge (g : Multiplicative (ZMod 2 × ZMod 2)) (I : Fin 4) :
       ∑ j, clusterZ2Z2Action g I j • clusterBlocked j =

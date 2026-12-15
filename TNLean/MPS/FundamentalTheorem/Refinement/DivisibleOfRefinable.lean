@@ -589,7 +589,7 @@ theorem exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable
     (period : Fin r → ℕ) (hPer : ∀ k, IsPeriodic (period k) (B k))
     (hp : 0 < p) (hRefine : IsPRefinable (toTensorFromBlocks μ B) p) :
     ∃ R : MPSTensor d (∑ k, dim k), IsLeftCanonical R ∧
-      Kraus.transferMap (toTensorFromBlocks μ B) = Kraus.transferMap R ^ p := by
+      Kraus.mapLM (toTensorFromBlocks μ B) = Kraus.mapLM R ^ p := by
   classical
   obtain ⟨A, W, hW, hTransfer, hSame⟩ :=
     pRefinementCanonicalization_pullback (toTensorFromBlocks μ B) p hRefine
@@ -615,10 +615,10 @@ theorem isPDivisibleChannel_of_isPRefinable_toTensorFromBlocks
     (B : (k : Fin r) → MPSTensor d (dim k)) (μ : Fin r → ℂ) (hμ : ∀ k, ‖μ k‖ = 1)
     (period : Fin r → ℕ) (hPer : ∀ k, IsPeriodic (period k) (B k))
     (hp : 0 < p) (hRefine : IsPRefinable (toTensorFromBlocks μ B) p) :
-    IsPDivisibleChannel (Kraus.transferMap (toTensorFromBlocks μ B)) p := by
+    IsPDivisibleChannel (Kraus.mapLM (toTensorFromBlocks μ B)) p := by
   obtain ⟨R, hR, hRoot⟩ :=
     exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable B μ hμ period hPer hp hRefine
-  exact ⟨Kraus.transferMap R, Kraus.isChannel_mapLM R hR, hRoot⟩
+  exact ⟨Kraus.mapLM R, Kraus.isChannel_mapLM R hR, hRoot⟩
 
 end MPSTensor
 
@@ -652,7 +652,7 @@ def refinementScalarCounterexample : MPSTensor 1 1 :=
 
 /-- The normalized one-dimensional block has period one. -/
 private theorem unitTensor_periodic : IsPeriodic 1 unitTensor := by
-  have hMap : Kraus.transferMap unitTensor = LinearMap.id := by
+  have hMap : Kraus.mapLM unitTensor = LinearMap.id := by
     ext X i j
     fin_cases i
     fin_cases j
@@ -706,9 +706,9 @@ private theorem refinementScalarCounterexample_refinable :
 
 /-- The target transfer map has no channel square root. -/
 private theorem refinementScalarCounterexample_not_divisible :
-    ¬ IsPDivisibleChannel (Kraus.transferMap refinementScalarCounterexample) 2 := by
+    ¬ IsPDivisibleChannel (Kraus.mapLM refinementScalarCounterexample) 2 := by
   rintro ⟨E, hE, hpow⟩
-  have hChannel : IsChannel (Kraus.transferMap refinementScalarCounterexample) := by
+  have hChannel : IsChannel (Kraus.mapLM refinementScalarCounterexample) := by
     rw [hpow]
     exact Kraus.isChannel_pow E hE 2
   have hTrace := hChannel.tp (1 : Matrix (Fin 1) (Fin 1) ℂ)
@@ -723,7 +723,7 @@ theorem refinement_normalization_counterexample :
       (∃ A₀ : MPSTensor 1 1, IsPeriodic 1 A₀ ∧
         ∀ i, refinementScalarCounterexample i = (4 : ℂ) • A₀ i) ∧
       IsPRefinable refinementScalarCounterexample 2 ∧
-      ¬ IsPDivisibleChannel (Kraus.transferMap refinementScalarCounterexample) 2 := by
+      ¬ IsPDivisibleChannel (Kraus.mapLM refinementScalarCounterexample) 2 := by
   refine ⟨⟨refinementScalarCounterexample_irreducibleForm⟩,
     ⟨unitTensor, unitTensor_periodic, ?_⟩,
     refinementScalarCounterexample_refinable,

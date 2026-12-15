@@ -177,9 +177,9 @@ private lemma sectorOverlap_succ_eq {m : ℕ} [NeZero m]
     (PA PB : Fin m → Matrix (Fin D) (Fin D) ℂ)
     (hPAproj : ∀ k, IsOrthogonalProjection (PA k))
     (hPBproj : ∀ k, IsOrthogonalProjection (PB k))
-    (hShiftA : ∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (PA (k + 1)) =
+    (hShiftA : ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (PA (k + 1)) =
       PA k)
-    (hShiftB : ∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (B i)ᴴ) (PB (k + 1)) =
+    (hShiftB : ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (B i)ᴴ) (PB (k + 1)) =
       PB k)
     (hTraceA : ∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
       mpv (blocksA k) σ = (PA k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace)
@@ -245,8 +245,8 @@ private lemma overlap_norm_tendsto_one_of_gaugePhase_cast
     (hCA_irr : Kraus.IsIrreducibleFamily CA) (hCB_irr : Kraus.IsIrreducibleFamily CB)
     (hCA_norm : ∑ i : α, (CA i)ᴴ * CA i = 1)
     (hCB_norm : ∑ i : α, (CB i)ᴴ * CB i = 1)
-    (hCA_prim : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin DA) CA))
-    (hCB_prim : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin DB) CB))
+    (hCA_prim : _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin DA) CA))
+    (hCB_prim : _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin DB) CB))
     (hMatch : GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) CA) CB) :
     Tendsto (fun N => ‖mpvOverlap (α := α) CA CB N‖) atTop (nhds (1 : ℝ)) := by
   classical

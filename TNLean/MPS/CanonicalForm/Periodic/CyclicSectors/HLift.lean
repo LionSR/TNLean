@@ -52,23 +52,23 @@ variable {α : Type*} [Fintype α] {D m : ℕ}
 
 /-- Fixed-point upgrade for the adjoint transfer map of an irreducible trace-preserving tensor.
 
-If an orthogonal projection `Q` satisfies `PreservesCorner Q ((Kraus.transferMap A†)^m)`, then
-`((Kraus.transferMap A†)^m) Q = Q`. The proof uses a positive definite fixed point `ρ` of
-`Kraus.transferMap A`, the weighted trace identity `tr(ρ E†(X)) = tr(ρ X)`, and the PSD gap
+If an orthogonal projection `Q` satisfies `PreservesCorner Q ((Kraus.mapLM A†)^m)`, then
+`((Kraus.mapLM A†)^m) Q = Q`. The proof uses a positive definite fixed point `ρ` of
+`Kraus.mapLM A`, the weighted trace identity `tr(ρ E†(X)) = tr(ρ X)`, and the PSD gap
 `Q - E†^[m](Q) = Q * E†^[m](1 - Q) * Q`. -/
 theorem hFixUpgrade_of_peripheral
     [NeZero D]
     {A : MPTensor α (Fin D)} {period : ℕ}
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) A))
+    (hIrr : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A))
     {Q : MatrixAlg D}
     (hQproj : IsOrthogonalProjection Q)
     (hQinv : PreservesCorner Q
-      ((Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ period)) :
-    ((Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ period) Q = Q := by
+      ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ period)) :
+    ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ period) Q = Q := by
   classical
-  let E : MatrixEnd D := Kraus.transferMap (ι := α) (n := Fin D) A
-  let T : MatrixEnd D := Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
+  let E : MatrixEnd D := Kraus.mapLM (ι := α) (n := Fin D) A
+  let T : MatrixEnd D := Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
   let F : MatrixEnd D := T ^ period
   have hDpos : 0 < D := Nat.pos_of_ne_zero (NeZero.ne D)
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
@@ -252,34 +252,34 @@ private theorem sector_supported_pow_fixed_eq_smul_projection
     [NeZero D] [NeZero m]
     {A : MPTensor α (Fin D)}
     (hIrrAdj :
-      IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)))
+      IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)))
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     (P : Fin m → MatrixAlg D)
     (hPproj : ∀ k : Fin m, IsOrthogonalProjection (P k))
     (hPsum : ∑ k : Fin m, P k = 1)
     (hcyclic :
       ∀ k : Fin m,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     (hMulLeft :
       ∀ k : Fin m, ∀ X : MatrixAlg D,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k * X) =
-          Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) *
-            Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X)
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k * X) =
+          Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) *
+            Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X)
     (hMulRight :
       ∀ k : Fin m, ∀ X : MatrixAlg D,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (X * P k) =
-          Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X *
-            Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k))
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (X * P k) =
+          Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X *
+            Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k))
     {k : Fin m} {X : MatrixAlg D}
     (hXP : X * P k = X)
     (hPX : P k * X = X)
     (hXfix :
-      ((Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) X = X) :
+      ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) X = X) :
     ∃ c : ℂ, X = c • P k := by
-  let T : MatrixEnd D := Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
+  let T : MatrixEnd D := Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
   let K : α → MatrixAlg D := fun i => (A i)ᴴ
-  have hUnital : KadisonSchwarz.IsUnitalKraus (ι := α) (D := D) K := by
-    simpa [KadisonSchwarz.IsUnitalKraus, K] using hTP
+  have hUnital : Kraus.IsUnital (ι := α) (n := Fin D) K := by
+    simpa [Kraus.IsUnital, K] using hTP
   have hIrrAdjLM : IsIrreducibleMap (Kraus.mapLM K) := hIrrAdj
   have hOrbitFix :
       T (orbitSumProjection (D := D) (m := m) T X) =
@@ -314,28 +314,28 @@ theorem sectorFixedPointAlgebraRigidity_of_irreducible_cyclicDecomp
     [NeZero D] [NeZero m]
     {A : MPTensor α (Fin D)}
     (hIrrAdj :
-      IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)))
+      IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)))
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     (P : Fin m → MatrixAlg D)
     (hPproj : ∀ k : Fin m, IsOrthogonalProjection (P k))
     (hPsum : ∑ k : Fin m, P k = 1)
     (hcyclic :
       ∀ k : Fin m,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     (hMulLeft :
       ∀ k : Fin m, ∀ X : MatrixAlg D,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k * X) =
-          Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) *
-            Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X)
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k * X) =
+          Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) *
+            Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X)
     (hMulRight :
       ∀ k : Fin m, ∀ X : MatrixAlg D,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (X * P k) =
-          Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X *
-            Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k)) :
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (X * P k) =
+          Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X *
+            Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k)) :
     SectorFixedPointAlgebraRigidity
       (D := D) (m := m)
-      (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) P := by
-  let T : MatrixEnd D := Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
+      (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) P := by
+  let T : MatrixEnd D := Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
   change SectorFixedPointAlgebraRigidity (D := D) (m := m) T P
   intro k X Y hXP hPX hYP hPY hXfix hYfix
   obtain ⟨c, hcX⟩ :=
@@ -382,41 +382,41 @@ theorem hLift_cyclicDecomp_mps_of_sectorFixedPointAlgebraRigidity
     [NeZero D] [NeZero m]
     {A : MPTensor α (Fin D)}
     (hIrrAdj :
-      IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)))
+      IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)))
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     (P : Fin m → MatrixAlg D)
     (hPproj : ∀ k : Fin m, IsOrthogonalProjection (P k))
     (hPsum : ∑ k : Fin m, P k = 1)
     (hcyclic :
       ∀ k : Fin m,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     (hMulLeft :
       ∀ k : Fin m, ∀ X : MatrixAlg D,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k * X) =
-          Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) *
-            Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X)
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k * X) =
+          Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) *
+            Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X)
     (hMulRight :
       ∀ k : Fin m, ∀ X : MatrixAlg D,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (X * P k) =
-          Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X *
-            Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k))
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (X * P k) =
+          Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X *
+            Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k))
     (hRigidity :
       SectorFixedPointAlgebraRigidity
         (D := D) (m := m)
-        (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) P) :
+        (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) P) :
     ∀ k : Fin m, ∀ Q : MatrixAlg D,
       IsOrthogonalProjection Q →
       Q * P k = Q → P k * Q = Q →
       PreservesCorner Q
-        ((Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) →
+        ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) →
       ∃ R : MatrixAlg D,
         IsOrthogonalProjection R ∧
         PreservesCorner R
-          (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ∧
+          (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ∧
         (Q = 0 ↔ R = 0) ∧
         (Q = P k ↔ R = 1) := by
   classical
-  let T : MatrixEnd D := Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
+  let T : MatrixEnd D := Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
   have hStarT : ∀ X : MatrixAlg D, T Xᴴ = (T X)ᴴ := by
     intro X
     simpa [T, Kraus.transferMap_apply, Kraus.map] using
@@ -424,7 +424,7 @@ theorem hLift_cyclicDecomp_mps_of_sectorFixedPointAlgebraRigidity
   have hIrrTensor : Kraus.IsIrreducibleFamily (ι := α) (n := Fin D) A :=
     Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A
       ((Kraus.isIrreducibleMap_mapLM_conjTranspose_iff A).mp hIrrAdj)
-  have hIrr : IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) A) :=
+  have hIrr : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrrTensor
   intro k Q hQproj hQP hPQ hQcorner
   have hQfix : (T ^ m) Q = Q := by
@@ -538,33 +538,33 @@ theorem hLift_cyclicDecomp_mps
     [NeZero D] [NeZero m]
     {A : MPTensor α (Fin D)}
     (hIrrAdj :
-      IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)))
+      IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)))
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     (P : Fin m → MatrixAlg D)
     (hPproj : ∀ k : Fin m, IsOrthogonalProjection (P k))
     (hPsum : ∑ k : Fin m, P k = 1)
     (hcyclic :
       ∀ k : Fin m,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     (hMulLeft :
       ∀ k : Fin m, ∀ X : MatrixAlg D,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k * X) =
-          Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) *
-            Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X)
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k * X) =
+          Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) *
+            Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X)
     (hMulRight :
       ∀ k : Fin m, ∀ X : MatrixAlg D,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (X * P k) =
-          Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X *
-            Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k)) :
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (X * P k) =
+          Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X *
+            Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k)) :
     ∀ k : Fin m, ∀ Q : MatrixAlg D,
       IsOrthogonalProjection Q →
       Q * P k = Q → P k * Q = Q →
       PreservesCorner Q
-        ((Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) →
+        ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) →
       ∃ R : MatrixAlg D,
         IsOrthogonalProjection R ∧
         PreservesCorner R
-          (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ∧
+          (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ∧
         (Q = 0 ↔ R = 0) ∧
         (Q = P k ↔ R = 1) := by
   exact
@@ -578,30 +578,30 @@ theorem isIrreducibleOnCorner_of_cyclic_decomp_mps
     [NeZero D] {A : MPTensor α (Fin D)}
     [NeZero m]
     (hIrr :
-      IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)))
+      IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)))
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
     (P : Fin m → MatrixAlg D)
     (hPproj : ∀ k : Fin m, IsOrthogonalProjection (P k))
     (hPsum : ∑ k : Fin m, P k = 1)
     (hcyclic :
       ∀ k : Fin m,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     (hMulLeft :
       ∀ k : Fin m, ∀ X : MatrixAlg D,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k * X) =
-          Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) *
-            Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X)
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k * X) =
+          Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) *
+            Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X)
     (hMulRight :
       ∀ k : Fin m, ∀ X : MatrixAlg D,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (X * P k) =
-          Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X *
-            Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k)) :
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (X * P k) =
+          Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X *
+            Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k)) :
     ∀ k : Fin m,
       IsIrreducibleOnCorner
-        (P k) ((Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) := by
+        (P k) ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) := by
   exact
     isIrreducible_restriction_of_cyclic_decomp
-      (T := Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ))
+      (T := Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ))
       hIrr P hPproj hPsum hcyclic
       (hLift_cyclicDecomp_mps
         (A := A) (m := m) hIrr hTP P hPproj hPsum hcyclic hMulLeft hMulRight)
@@ -616,23 +616,23 @@ theorem cyclic_projection_mem_multiplicativeDomain
     (hPproj : ∀ k : Fin m, IsOrthogonalProjection (P k))
     (hcyclic :
       ∀ k : Fin m,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) :
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) :
     ∀ k : Fin m,
       P k ∈ SchwarzMap.multiplicativeDomain
-        (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) := by
-  have hUnital : KadisonSchwarz.IsUnitalKraus (ι := α) (D := D) (fun i => (A i)ᴴ) := by
-    simpa [KadisonSchwarz.IsUnitalKraus] using hTP
+        (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) := by
+  have hUnital : Kraus.IsUnital (ι := α) (n := Fin D) (fun i => (A i)ᴴ) := by
+    simpa [Kraus.IsUnital] using hTP
   have hSchwarz :
-      IsSchwarzMap (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) :=
-    KadisonSchwarz.krausMap_isSchwarzMap (fun i => (A i)ᴴ) hUnital
+      IsSchwarzMap (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) :=
+    KadisonSchwarz.mapLM_isSchwarzMap (fun i => (A i)ᴴ) hUnital
   intro k
   have hPk_star : (P k)ᴴ = P k := (hPproj k).1.eq
   have hTPk_eq :
-      Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) = P (k - 1) := by
+      Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) = P (k - 1) := by
     simpa [show k - 1 + 1 = k by abel] using hcyclic (k - 1)
   have hTPk_proj :
       IsOrthogonalProjection
-        (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k)) := by
+        (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k)) := by
     simpa [hTPk_eq] using hPproj (k - 1)
   rw [SchwarzMap.mem_multiplicativeDomain_iff _ hSchwarz]
   refine ⟨?_, ?_⟩ <;> rw [hPk_star, (hPproj k).2, hTPk_proj.2]
@@ -647,11 +647,11 @@ theorem cyclic_projection_mul_left
     (hPproj : ∀ k : Fin m, IsOrthogonalProjection (P k))
     (hcyclic :
       ∀ k : Fin m,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) :
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) :
     ∀ k : Fin m, ∀ X : MatrixAlg D,
-      Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k * X) =
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) *
-          Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X := by
+      Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k * X) =
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) *
+          Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X := by
   intro k X
   exact (cyclic_projection_mem_multiplicativeDomain (A := A) hTP P hPproj hcyclic k).2 X
 
@@ -665,11 +665,11 @@ theorem cyclic_projection_mul_right
     (hPproj : ∀ k : Fin m, IsOrthogonalProjection (P k))
     (hcyclic :
       ∀ k : Fin m,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) :
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) :
     ∀ k : Fin m, ∀ X : MatrixAlg D,
-      Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (X * P k) =
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X *
-          Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) := by
+      Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (X * P k) =
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) X *
+          Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P k) := by
   intro k X
   exact (cyclic_projection_mem_multiplicativeDomain (A := A) hTP P hPproj hcyclic k).1 X
 
@@ -694,10 +694,10 @@ theorem sectorFixedPointAlgebraRigidity_of_irreducible_tp
     (hPproj : ∀ k, IsOrthogonalProjection (P k))
     (hPsum : ∑ k : Fin m, P k = 1)
     (hcyclic : ∀ k,
-      Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) :
+      Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) :
     SectorFixedPointAlgebraRigidity
-      (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) P := by
-  let T : MatrixEnd D := Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
+      (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) P := by
+  let T : MatrixEnd D := Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
   -- 1. Irreducibility of the adjoint transfer map
   have hIrrAdj : IsIrreducibleMap T :=
     Kraus.isIrreducibleMap_mapLM_conjTranspose A

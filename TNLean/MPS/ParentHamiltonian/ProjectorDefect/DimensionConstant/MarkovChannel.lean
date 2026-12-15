@@ -34,7 +34,7 @@ noncomputable def markovTensor : MPSTensor 16 4 := matrixUnitTensor markovAmplit
 /-- The transfer map of a weighted matrix-unit tensor acts only on diagonal entries. -/
 theorem transferMap_matrixUnitTensor {k : ℕ} (t : Matrix (Fin k) (Fin k) ℝ)
     (X : Matrix (Fin k) (Fin k) ℂ) :
-    Kraus.transferMap (matrixUnitTensor t) X =
+    Kraus.mapLM (matrixUnitTensor t) X =
       Matrix.diagonal (fun i ↦ ∑ j, (t i j : ℂ) ^ 2 * X j j) := by
   rw [Kraus.transferMap_apply, ← Equiv.sum_comp finProdFinEquiv]
   simp only [Fintype.sum_prod_type, matrixUnitTensor_apply, Matrix.conjTranspose_single,
@@ -60,7 +60,7 @@ private theorem markovAmplitude_complex_sq (i j : Fin 4) :
   exact_mod_cast markovAmplitude_sq i j
 
 private theorem markovTensor_transferMap_eq_diagonal (X : Matrix (Fin 4) (Fin 4) ℂ) :
-    Kraus.transferMap markovTensor X = Matrix.diagonal (complexMarkovMatrix *ᵥ X.diag) := by
+    Kraus.mapLM markovTensor X = Matrix.diagonal (complexMarkovMatrix *ᵥ X.diag) := by
   refine (transferMap_matrixUnitTensor markovAmplitude X).trans ?_
   simp [Matrix.mulVec, dotProduct, markovAmplitude_complex_sq,
     complexMarkovMatrix, realMarkovMatrix]
@@ -68,8 +68,8 @@ private theorem markovTensor_transferMap_eq_diagonal (X : Matrix (Fin 4) (Fin 4)
 /-- Three transfer steps erase all information except the trace. This exact identity
 underlies the prescribed-rate test of Nachtergaele, Section 6, equation `boundAm`. -/
 theorem markovTensor_transferMap_cube (X : Matrix (Fin 4) (Fin 4) ℂ) :
-    Kraus.transferMap markovTensor (Kraus.transferMap markovTensor
-      (Kraus.transferMap markovTensor X)) =
+    Kraus.mapLM markovTensor (Kraus.mapLM markovTensor
+      (Kraus.mapLM markovTensor X)) =
       (Matrix.trace X / 4) • (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
   simp only [markovTensor_transferMap_eq_diagonal, Matrix.diag_diagonal,
     Matrix.mulVec_mulVec]
@@ -90,7 +90,7 @@ theorem markovTensor_isTP : Kraus.IsTP markovTensor :=
 
 /-- Row stochasticity makes the transfer map unital. -/
 theorem markovTensor_transferMap_one :
-    Kraus.transferMap markovTensor (1 : Matrix (Fin 4) (Fin 4) ℂ) = 1 := by
+    Kraus.mapLM markovTensor (1 : Matrix (Fin 4) (Fin 4) ℂ) = 1 := by
   refine (transferMap_matrixUnitTensor markovAmplitude 1).trans ?_
   simp [markovAmplitude_complex_sq, ← Complex.ofReal_sum, realMarkovMatrix_sum_row]
 
@@ -125,7 +125,7 @@ Nachtergaele, Section 6, equation `boundAm`. -/
 theorem markovTensor_fnwTransfer_eigenvalue_eq_zero {ν : ℂ}
     (hν : Module.End.HasEigenvalue (fnwTransferMap markovTensor) ν)
     (hν1 : ν ≠ 1) : ν = 0 := by
-  apply eigenvalue_eq_zero_of_depolarizing_cube (Kraus.transferMap markovTensor)
+  apply eigenvalue_eq_zero_of_depolarizing_cube (Kraus.mapLM markovTensor)
     (Kraus.isTracePreservingMap_mapLM_of_isTP markovTensor markovTensor_isTP)
     markovTensor_transferMap_cube ?_ hν1
   simpa only [fnwTransferMap_eq_traceAdjointMap,

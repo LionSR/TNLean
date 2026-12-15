@@ -240,7 +240,7 @@ lemma traceMatrix_not_isPrimitive : ¬ Matrix.IsPrimitive traceMatrix := by
 /-- The transfer map of the product tensor on the pair alphabet is the identity on its
 one-dimensional bond algebra. -/
 lemma kraus_transferMap_tensor :
-    Kraus.transferMap tensor = LinearMap.id := by
+    Kraus.mapLM tensor = LinearMap.id := by
   apply LinearMap.ext
   intro X
   rw [Kraus.transferMap_apply, Fintype.sum_prod_type]

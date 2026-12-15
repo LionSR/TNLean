@@ -72,7 +72,7 @@ theorem trace_stationaryBlockDensity_mul_observable
 transfer map. Source: arXiv:0802.0447, stationary reduced density family. -/
 theorem stationaryBlockDensity_right_marginal
     (A : MPSTensor d D) (Λ : Matrix (Fin D) (Fin D) ℂ)
-    (hNorm : Kraus.transferMap A 1 = 1) (N : ℕ) (s t : Fin N → Fin d) :
+    (hNorm : Kraus.mapLM A 1 = 1) (N : ℕ) (s t : Fin N → Fin d) :
     (∑ i : Fin d, stationaryBlockDensity A Λ (N + 1) (Fin.snoc s i) (Fin.snoc t i)) =
       stationaryBlockDensity A Λ N s t := by
   simp only [stationaryBlockDensity_apply, List.ofFn_succ', Fin.snoc_castSucc,
@@ -92,7 +92,7 @@ theorem stationaryBlockDensity_right_marginal
 boundary. Source: arXiv:0802.0447, stationary reduced density family. -/
 theorem stationaryBlockDensity_left_marginal
     (A : MPSTensor d D) (Λ : Matrix (Fin D) (Fin D) ℂ)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
     (N : ℕ) (s t : Fin N → Fin d) :
     (∑ i : Fin d, stationaryBlockDensity A Λ (N + 1) (Fin.cons i s) (Fin.cons i t)) =
       stationaryBlockDensity A Λ N s t := by
@@ -136,7 +136,7 @@ ordinary transfer map. Source: arXiv:0802.0447, canonical normalization. -/
 theorem trace_stationaryBlockDensity (A : MPSTensor d D)
     (Λ : Matrix (Fin D) (Fin D) ℂ) (N : ℕ) :
     Matrix.trace (stationaryBlockDensity A Λ N) =
-      Matrix.trace (Λ * (Kraus.transferMap A ^ N) 1) := by
+      Matrix.trace (Λ * (Kraus.mapLM A ^ N) 1) := by
   rw [← Kraus.transferMap_block]
   change (∑ s, stationaryBlockDensity A Λ N s s) = _
   simp only [stationaryBlockDensity_apply, Kraus.transferMap_apply, Kraus.block_apply,
@@ -146,7 +146,7 @@ theorem trace_stationaryBlockDensity (A : MPSTensor d D)
 Source: arXiv:0802.0447, canonical normalization and Theorem 2. -/
 theorem trace_stationaryBlockDensity_eq_one (A : MPSTensor d D)
     (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛtr : Matrix.trace Λ = 1)
-    (hNorm : Kraus.transferMap A 1 = 1) (N : ℕ) :
+    (hNorm : Kraus.mapLM A 1 = 1) (N : ℕ) :
     Matrix.trace (stationaryBlockDensity A Λ N) = 1 := by
   rw [trace_stationaryBlockDensity, Module.End.pow_apply, Function.iterate_fixed hNorm,
     Matrix.mul_one, hΛtr]

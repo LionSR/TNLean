@@ -118,14 +118,14 @@ Given a `∗`-algebra compression equivalence `φ : M_n(ℂ) ≃ₗ[ℂ] cornerS
 intertwining the compressed adjoint transfer map (of `C`) with the
 `P·B`-adjoint transfer map on the corner (`hIntertwine`), and preserving both
 multiplication (`hMul`) and the adjoint (`hStar`), primitivity and
-irreducibility of the corner restriction of the ambient `T = Kraus.transferMap Bᴴ`
-transport to primitivity and irreducibility of `Kraus.transferMap Cᴴ`.
+irreducibility of the corner restriction of the ambient `T = Kraus.mapLM Bᴴ`
+transport to primitivity and irreducibility of `Kraus.mapLM Cᴴ`.
 
 The proof uses `hMul` / `hStar` to lift orthogonal projections on
 `M_n(ℂ)` to corner projections `Q = (φ Q').1 ≤ P`, transports
 `PreservesCorner` across `φ` via the intertwining identity, and applies
 `IsPrimitive.conj_iff_cross` to move primitivity across the cross-space
-conjugation `cornerRestriction P T = φ.conj (Kraus.transferMap Cᴴ)`.
+conjugation `cornerRestriction P T = φ.conj (Kraus.mapLM Cᴴ)`.
 -/
 theorem compressedTensor_adjointTransferMap_cornerBridge
     {β : Type*} [Fintype β] {D n : ℕ} [NeZero n]
@@ -133,11 +133,11 @@ theorem compressedTensor_adjointTransferMap_cornerBridge
     (T : MatrixEnd D)
     (φ : Matrix (Fin n) (Fin n) ℂ ≃ₗ[ℂ] cornerSubmodule P)
     (hT :
-      Kraus.transferMap (ι := β) (n := Fin D) (fun i => (B i)ᴴ) = T)
+      Kraus.mapLM (ι := β) (n := Fin D) (fun i => (B i)ᴴ) = T)
     (hPproj : IsOrthogonalProjection P)
     (hIntertwine : ∀ X : Matrix (Fin n) (Fin n) ℂ,
-      (φ (Kraus.transferMap (ι := β) (n := Fin n) (fun i => (C i)ᴴ) X)).val =
-        Kraus.transferMap (ι := β) (n := Fin D) (fun i => (P * B i)ᴴ) ((φ X).val))
+      (φ (Kraus.mapLM (ι := β) (n := Fin n) (fun i => (C i)ᴴ) X)).val =
+        Kraus.mapLM (ι := β) (n := Fin D) (fun i => (P * B i)ᴴ) ((φ X).val))
     (hMul : ∀ X Y : Matrix (Fin n) (Fin n) ℂ,
       (φ (X * Y)).val = (φ X).val * (φ Y).val)
     (hStar : ∀ X : Matrix (Fin n) (Fin n) ℂ,
@@ -147,21 +147,21 @@ theorem compressedTensor_adjointTransferMap_cornerBridge
       _root_.IsPrimitive (cornerRestriction P T hInv))
     (hCornerIrr : IsIrreducibleOnCorner P T) :
     _root_.IsPrimitive
-      (Kraus.transferMap (ι := β) (n := Fin n) (fun i => (C i)ᴴ)) ∧
+      (Kraus.mapLM (ι := β) (n := Fin n) (fun i => (C i)ᴴ)) ∧
       IsIrreducibleMap
-        (Kraus.transferMap (ι := β) (n := Fin n) (fun i => (C i)ᴴ)) := by
+        (Kraus.mapLM (ι := β) (n := Fin n) (fun i => (C i)ᴴ)) := by
   classical
   set F_C : Matrix (Fin n) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin n) (Fin n) ℂ :=
-    Kraus.transferMap (ι := β) (n := Fin n) (fun i => (C i)ᴴ) with hF_C_def
+    Kraus.mapLM (ι := β) (n := Fin n) (fun i => (C i)ᴴ) with hF_C_def
   have hPherm : Pᴴ = P := hPproj.1.eq
   -- On the corner, the ambient `T` and the `P*B`-adjoint transfer map agree.
   have hTeq :
       ∀ Y : MatrixAlg D, P * Y * P = Y →
-        Kraus.transferMap (ι := β) (n := Fin D) (fun i => (P * B i)ᴴ) Y = T Y := by
+        Kraus.mapLM (ι := β) (n := Fin D) (fun i => (P * B i)ᴴ) Y = T Y := by
     intro Y hY
     have hstep :
-        Kraus.transferMap (ι := β) (n := Fin D) (fun i => (P * B i)ᴴ) Y =
-          Kraus.transferMap (ι := β) (n := Fin D) (fun i => (B i)ᴴ) Y := by
+        Kraus.mapLM (ι := β) (n := Fin D) (fun i => (P * B i)ᴴ) Y =
+          Kraus.mapLM (ι := β) (n := Fin D) (fun i => (B i)ᴴ) Y := by
       simp only [Kraus.transferMap_apply]
       refine Finset.sum_congr rfl ?_
       intro i _
@@ -332,7 +332,7 @@ are consumed by the downstream canonical-form proof chain.
 transfer map to the compressed cyclic-sector tensors.
 
 The only remaining hypothesis beyond the cyclic-sector decomposition data is the
-corner irreducibility theorem for `((Kraus.transferMap A†)^m)` on each projection
+corner irreducibility theorem for `((Kraus.mapLM A†)^m)` on each projection
 `P k`. In particular, this theorem isolates the orbit-sum / `hProjStep` part of
 the non-periodic proof chain from the subsequent compression-transport
 step. -/
@@ -344,7 +344,7 @@ private theorem
     {γ : ℂ}
     (hγprim : IsPrimitiveRoot γ m)
     (hperiph :
-      peripheralEigenvalues (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
+      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
         Set.range (fun j : Fin m => γ ^ (j : ℕ)))
     {dim : Fin m → ℕ}
     (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
@@ -355,12 +355,12 @@ private theorem
     (hPsum : ∑ k : Fin m, P k = 1)
     (hcyclic :
       ∀ k : Fin m,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     (hIntertwine :
       ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (Kraus.transferMap (ι := (Fin m → α)) (n := Fin (dim k))
+        (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
             (fun i => (blocks k i)ᴴ) X)).val =
-          Kraus.transferMap (ι := (Fin m → α)) (n := Fin D)
+          Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
             (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val))
     (hMul :
       ∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
@@ -373,11 +373,11 @@ private theorem
       ∀ k : Fin m,
         IsIrreducibleOnCorner
           (P k)
-          ((Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m)) :
+          ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m)) :
     ∀ u : Fin m,
-      _root_.IsPrimitive (Kraus.transferMap (blocks u)) ∧
+      _root_.IsPrimitive (Kraus.mapLM (blocks u)) ∧
         Kraus.IsIrreducibleFamily (blocks u) := by
-  let T : MatrixEnd D := Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
+  let T : MatrixEnd D := Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
   have hMulLeft := cyclic_projection_mul_left (A := A) (m := m) hTP P hPproj hcyclic
   have hMulRight := cyclic_projection_mul_right (A := A) (m := m) hTP P hPproj hcyclic
   have hPne : ∀ k : Fin m, P k ≠ 0 :=
@@ -390,7 +390,7 @@ private theorem
     isPrimitive_restriction_of_cyclic_decomp (T := T)
       hγprim hperiph P hPproj hPsum hcyclic hMulLeft hMulRight hPne u
   have hTpow :
-      Kraus.transferMap (ι := (Fin m → α)) (n := Fin D)
+      Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
         (fun i => (Kraus.block A m i)ᴴ) = T ^ m := by
     ext X : 1
     exact transferMap_adjoint_blocked_eq_pow A m X
@@ -410,16 +410,16 @@ private theorem
     Matrix.toMatrixInnerProductSpace (Fin (dim u)) (n := Fin (dim u)) (𝕜 := ℂ) 1
       hM.posSemidef
   have hAdj :
-      Kraus.transferMap (ι := (Fin m → α)) (n := Fin (dim u)) (fun i => (blocks u i)ᴴ) =
-        (Kraus.transferMap (blocks u)).adjoint := by
+      Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim u)) (fun i => (blocks u i)ᴴ) =
+        (Kraus.mapLM (blocks u)).adjoint := by
     simpa only using
       (Kraus.mapLM_conjTranspose_eq_adjoint (K := blocks u))
   have hPrimAdj' :
       _root_.IsPrimitive
-        ((Kraus.transferMap (blocks u)).adjoint) := by
+        ((Kraus.mapLM (blocks u)).adjoint) := by
     simpa only [hAdj] using hPrimAdj
   refine ⟨(IsPrimitive.adjoint_iff
-    (E := Kraus.transferMap (blocks u))).1 hPrimAdj', ?_⟩
+    (E := Kraus.mapLM (blocks u))).1 hPrimAdj', ?_⟩
   exact Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM (blocks u)
     ((Kraus.isIrreducibleMap_mapLM_conjTranspose_iff (blocks u)).mp hIrrAdj)
 
@@ -438,7 +438,7 @@ theorem primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking
     {γ : ℂ}
     (hγprim : IsPrimitiveRoot γ m)
     (hperiph :
-      peripheralEigenvalues (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
+      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
         Set.range (fun j : Fin m => γ ^ (j : ℕ)))
     {dim : Fin m → ℕ}
     (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
@@ -449,12 +449,12 @@ theorem primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking
     (hPsum : ∑ k : Fin m, P k = 1)
     (hcyclic :
       ∀ k : Fin m,
-        Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
+        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
     (hIntertwine :
       ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (Kraus.transferMap (ι := (Fin m → α)) (n := Fin (dim k))
+        (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
             (fun i => (blocks k i)ᴴ) X)).val =
-          Kraus.transferMap (ι := (Fin m → α)) (n := Fin D)
+          Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
             (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val))
     (hMul :
       ∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
@@ -464,9 +464,9 @@ theorem primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking
         (φ k Xᴴ).val = ((φ k X).val)ᴴ)
     (hNondeg : ∀ k, dim k ≠ 0) :
     ∀ u : Fin m,
-      _root_.IsPrimitive (Kraus.transferMap (blocks u)) ∧
+      _root_.IsPrimitive (Kraus.mapLM (blocks u)) ∧
         Kraus.IsIrreducibleFamily (blocks u) := by
-  let T : MatrixEnd D := Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
+  let T : MatrixEnd D := Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
   have hIrrAdj : IsIrreducibleMap T := by
     simpa [T] using
       Kraus.isIrreducibleMap_mapLM_conjTranspose A
@@ -496,7 +496,7 @@ private theorem exists_cyclic_sector_decomp_with_peripheral_data_of_TP_of_irredu
     (hIrr : Kraus.IsIrreducibleFamily A) :
     ∃ (m : ℕ) (_ : NeZero m) (_ : 0 < m) (γ : ℂ),
       IsPrimitiveRoot γ m ∧
-      peripheralEigenvalues (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
+      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
         Set.range (fun j : Fin m => γ ^ (j : ℕ)) ∧
       ∃ (dim : Fin m → ℕ)
         (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
@@ -509,15 +509,15 @@ private theorem exists_cyclic_sector_decomp_with_peripheral_data_of_TP_of_irredu
             blocks) ∧
         (∀ k, IsOrthogonalProjection (P k)) ∧
         (∑ k : Fin m, P k = 1) ∧
-        (∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) ∧
+        (∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) ∧
         (∀ k (i : Fin m → α),
           P k * (Kraus.block A m) i = (Kraus.block A m) i * P k) ∧
         (∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
           mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace) ∧
         (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-          (φ k (Kraus.transferMap (ι := (Fin m → α)) (n := Fin (dim k))
+          (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
               (fun i => (blocks k i)ᴴ) X)).val =
-            Kraus.transferMap (ι := (Fin m → α)) (n := Fin D)
+            Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
               (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val)) ∧
         (∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
           (φ k (X * Y)).val = (φ k X).val * (φ k Y).val) ∧
@@ -532,7 +532,7 @@ private theorem exists_cyclic_sector_decomp_with_peripheral_data_of_TP_of_irredu
     PeripheralSpectrum.peripheral_eigenvalues_cyclic_structure _ h_unitalK ρ hρ_pd h_adjfix
       hIrrKLM
   have hperiph_range :
-      peripheralEigenvalues (Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
+      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
         Set.range (fun j : Fin m => γ ^ (j : ℕ)) := by
     rw [hperiph_set]
     ext x
@@ -573,15 +573,15 @@ theorem exists_cyclic_sector_decomp_after_blocking_of_TP_of_isIrreducibleFamily
           blocks) ∧
       (∀ k, IsOrthogonalProjection (P k)) ∧
       (∑ k : Fin m, P k = 1) ∧
-      (∀ k, Kraus.transferMap (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) ∧
+      (∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) ∧
       (∀ k (i : Fin m → α),
         P k * (Kraus.block A m) i = (Kraus.block A m) i * P k) ∧
       (∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
         mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace) ∧
       (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (Kraus.transferMap (ι := (Fin m → α)) (n := Fin (dim k))
+        (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
             (fun i => (blocks k i)ᴴ) X)).val =
-          Kraus.transferMap (ι := (Fin m → α)) (n := Fin D)
+          Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
             (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val)) ∧
       (∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
         (φ k (X * Y)).val = (φ k X).val * (φ k Y).val) ∧
@@ -619,7 +619,7 @@ theorem exists_primitive_irreducible_cyclic_sector_decomp_of_TP_of_isIrreducible
       SameMPV (Kraus.block A m)
         (toTensorFromBlocks (α := (Fin m → α)) (μ := fun _ : Fin m => (1 : ℂ)) blocks) ∧
       (∀ k, _root_.IsPrimitive
-        (Kraus.transferMap (ι := (Fin m → α)) (n := Fin (dim k)) (blocks k))) ∧
+        (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k)) (blocks k))) ∧
       (∀ k, Kraus.IsIrreducibleFamily (blocks k)) ∧
       (∀ k, 0 < dim k) := by
   obtain ⟨m, hne, hm_pos, _γ, hγ_prim, hperiph_range, hdecomp⟩ :=
@@ -630,7 +630,7 @@ theorem exists_primitive_irreducible_cyclic_sector_decomp_of_TP_of_isIrreducible
       _hTrace, hIntertwine, hMul, hStar, hNondeg⟩ :=
     hdecomp
   have hPrimIrr : ∀ u : Fin m,
-      _root_.IsPrimitive (Kraus.transferMap (blocks u)) ∧
+      _root_.IsPrimitive (Kraus.mapLM (blocks u)) ∧
         Kraus.IsIrreducibleFamily (blocks u) :=
     primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking
       A hTP hIrr hγ_prim hperiph_range blocks P φ hPproj hPsum hcyclic hIntertwine hMul hStar

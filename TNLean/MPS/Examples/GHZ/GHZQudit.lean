@@ -115,7 +115,7 @@ theorem mpv_ghzTensorD {N : ℕ} (σ : Cfg d N) : mpv (ghzTensorD d) σ = ghzSta
 
 /-- Project result: the transfer map of the GHZ tensor extracts the diagonal. -/
 theorem ghzTensorD_transferMap (X : Matrix (Fin d) (Fin d) ℂ) :
-    Kraus.transferMap (ghzTensorD d) X = Matrix.diagonal (fun i => X i i) := by
+    Kraus.mapLM (ghzTensorD d) X = Matrix.diagonal (fun i => X i i) := by
   rw [Kraus.transferMap_apply]
   ext α β
   simp only [ghzTensorD_eq_diagonal, Matrix.sum_apply, Matrix.diagonal_mul,

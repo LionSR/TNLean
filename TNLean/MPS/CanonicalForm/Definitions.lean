@@ -103,7 +103,7 @@ arXiv:1606.00608, Definition before eq. `II_CF1` (`Papers/1606.00608/MPDO-22-12-
   eigenvalue of magnitude equal to its spectral radius which is equal to one.
 
 Clause (ii) is encoded by an explicit spectral-radius-one field together with
-`_root_.IsPrimitive (Kraus.transferMap A)`, which states that the eigenvalues of norm
+`_root_.IsPrimitive (Kraus.mapLM A)`, which states that the eigenvalues of norm
 one form exactly `{1}`.  The explicit field is essential: unit-circle
 uniqueness alone does not exclude eigenvalues of norm greater than one.
 
@@ -117,9 +117,9 @@ structure IsNormalTensor {α : Type u} {β : Type v} [Fintype α] [Fintype β] [
   rescaling of arXiv:1606.00608, lines 224--225 and 233--235. -/
   spectral_radius_one :
     spectralRadius ℂ
-      ((Module.End.toContinuousLinearMap (Matrix β β ℂ)) (Kraus.transferMap A)) = 1
+      ((Module.End.toContinuousLinearMap (Matrix β β ℂ)) (Kraus.mapLM A)) = 1
   /-- (ii-b) the associated CPM has no unit-modulus eigenvalue other than one. -/
-  primitive_transfer : _root_.IsPrimitive (Kraus.transferMap A)
+  primitive_transfer : _root_.IsPrimitive (Kraus.mapLM A)
 
 /-- A normal tensor has nonzero bond dimension.
 
@@ -130,7 +130,7 @@ arXiv:1606.00608, lines 233--235. -/
 theorem IsNormalTensor.bondDim_ne_zero {α : Type u} [Fintype α] {D : ℕ}
     {A : MPTensor α (Fin D)} (h : IsNormalTensor A) : D ≠ 0 :=
   matrix_dim_ne_zero_of_spectralRadius_eq_one
-    ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) (Kraus.transferMap A))
+    ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)) (Kraus.mapLM A))
     h.spectral_radius_one
 
 /-! ## Retained-block reconstruction and CPSV canonical form (CF) -/
@@ -236,7 +236,7 @@ theorem isIrreducibleFamily_of_bondDim_one {α : Type*} (A : MPTensor α (Fin 1)
 /-- A bond-dimension-one tensor whose transfer map is the identity is a normal
 tensor. -/
 theorem isNormalTensor_of_bondDim_one_of_transferMap_eq_id {α : Type*} [Fintype α]
-    (A : MPTensor α (Fin 1)) (hA : Kraus.transferMap A = LinearMap.id) :
+    (A : MPTensor α (Fin 1)) (hA : Kraus.mapLM A = LinearMap.id) :
     IsNormalTensor A := by
   refine ⟨isIrreducibleFamily_of_bondDim_one A, ?_, ?_⟩
   · rw [hA]
@@ -342,7 +342,7 @@ structure CanonicalFormIIData {α : Type*} [Fintype α] (A : MPTensor α (Fin D)
   Appendix A, eq. `Lambda`). -/
   blocks_fixed_point :
     ∀ k, ∃ Λ : Matrix (Fin (dim k)) (Fin (dim k)) ℂ,
-      Λ.PosDef ∧ Λ.IsDiag ∧ Kraus.transferMap (blocks k) Λ = Λ
+      Λ.PosDef ∧ Λ.IsDiag ∧ Kraus.mapLM (blocks k) Λ = Λ
 
 /-- A tensor is in literal CPSV canonical form II when it admits exactly
 reconstructed, blockwise normalized retained-block data.
@@ -429,7 +429,7 @@ noncomputable def CanonicalFormIIData.ofNormalLeftCanonical {α : Type*} [Fintyp
     (hNormal : MPTensor.IsNormalTensor A)
     (hLeft : MPTensor.IsLeftCanonical A)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρpd : ρ.PosDef) (hρdiag : ρ.IsDiag)
-    (hρfix : Kraus.transferMap A ρ = ρ) :
+    (hρfix : Kraus.mapLM A ρ = ρ) :
     MPSTensor.CanonicalFormIIData A := by
   have : NeZero D := ⟨hNormal.bondDim_ne_zero⟩
   classical

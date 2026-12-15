@@ -178,7 +178,7 @@ theorem exists_block_normal_sectors_fixedPoints (A : MPTensor α (Fin D)) :
         (∀ j, Kraus.IsNormal (P.basis j)) ∧
         (∀ j, IsLeftCanonical (P.basis j)) ∧
         (∀ j, (σ j).PosDef) ∧ (∀ j, (σ j).trace = 1) ∧
-        (∀ j, Kraus.transferMap (P.basis j) (σ j) = σ j) ∧
+        (∀ j, Kraus.mapLM (P.basis j) (σ j) = σ j) ∧
         (∀ j k, j ≠ k → ∀ z,
           Module.End.HasEigenvalue (Kraus.mixedMapLM (P.basis j) (P.basis k)) z → ‖z‖ < 1) := by
   classical
@@ -187,11 +187,11 @@ theorem exists_block_normal_sectors_fixedPoints (A : MPTensor α (Fin D)) :
     Nat.pos_of_ne_zero (hnormal j).bondDim_ne_zero
   let : ∀ j, NeZero (P.basisDim j) := fun j => ⟨(hdim j).ne'⟩
   have hfixed : ∀ j, ∃ σ : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ,
-      σ.PosDef ∧ σ.trace = 1 ∧ Kraus.transferMap (P.basis j) σ = σ := by
+      σ.PosDef ∧ σ.trace = 1 ∧ Kraus.mapLM (P.basis j) σ = σ := by
     intro j
     obtain ⟨σ, hmem, hpos, hfix, _⟩ :=
       IsChannel.exists_unique_density_fixedPoint_of_irreducible
-        (Kraus.transferMap (P.basis j))
+        (Kraus.mapLM (P.basis j))
         (Kraus.isChannel_mapLM (P.basis j) (hleft j))
         (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily (P.basis j)
           (hnormal j).no_invariant_proj) (hdim j)

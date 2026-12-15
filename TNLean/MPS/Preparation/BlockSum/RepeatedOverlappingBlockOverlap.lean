@@ -185,9 +185,9 @@ theorem exists_norm_polarPos_block_repeatedBlockSum_sub_le
     (hdisj : ∀ p p' : (j : Fin b) × Fin (m j), p ≠ p' → ∀ a a', ι p.1 p.2 a ≠ ι p'.1 p'.2 a')
     (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
     {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
-    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.transferMap (Aj j) (σ j) = σ j)
+    (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.mapLM (Aj j) (σ j) = σ j)
     {lam₂ : ℂ} (hl : ‖lam₂‖ < 1)
-    (hlam : ∀ j μ', Module.End.HasEigenvalue (Kraus.transferMap (Aj j)) μ' →
+    (hlam : ∀ j μ', Module.End.HasEigenvalue (Kraus.mapLM (Aj j)) μ' →
       μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
     (hmix : ∀ j j', j ≠ j' → ∀ μ', Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' →
       ‖μ'‖ ≤ ‖lam₂‖)
@@ -255,7 +255,7 @@ private theorem mixedMapLM_ofPhysicalMatrixLM_pairEmbedding_apply {D' : ℕ} (ι
   simp_rw [ofPhysicalMatrixLM_transpose_kronecker_mul_pairEmbedding]
   calc ∑ i, coordEmbedding ι' * fixedPointTensor σ i * (coordEmbedding ι')ᴴ * ρ *
         (fixedPointTensor σ i)ᴴ
-      = coordEmbedding ι' * Kraus.transferMap (fixedPointTensor σ)
+      = coordEmbedding ι' * Kraus.mapLM (fixedPointTensor σ)
           ((coordEmbedding ι')ᴴ * ρ) := by
         rw [Kraus.transferMap_apply, Matrix.mul_sum]
         refine Finset.sum_congr rfl fun i _ => ?_

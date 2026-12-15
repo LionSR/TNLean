@@ -70,6 +70,6 @@ elab "mpv_ext" : tactic => do
 Unfold transfer maps using `@[kraus_transfer]`.
 
 Currently the `kraus_transfer` set contains `transferMap_apply`, so `transfer_simp`
-unfolds `transferMap A X` to `∑ i, A i * X * (A i)ᴴ`.
+unfolds `Kraus.mapLM A X` to `∑ i, A i * X * (A i)ᴴ`.
 -/
 macro "transfer_simp" : tactic => `(tactic| simp only [kraus_transfer])

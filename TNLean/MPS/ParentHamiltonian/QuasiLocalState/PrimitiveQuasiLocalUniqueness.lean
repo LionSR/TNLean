@@ -223,7 +223,7 @@ arXiv:cond-mat/9410110, Theorem 1.1 and equations (3.1)--(3.2b). -/
 theorem quasiLocalExpectation_groundSpaceProjection_eq_one
     (A : MPTensor α (Fin D)) (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    (hfix : Kraus.mapLM A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
     (a : ℤ) (N : ℕ) :
     quasiLocalExpectation A hTP hρ hfix htr
       (quasiLocalIntervalObservable α a N (groundSpaceProjectionMatrix A N)) = 1 := by

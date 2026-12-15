@@ -19,7 +19,7 @@ under general finite fusion-category MPO symmetries with arbitrary fusion multip
    `exists_nat_eq_of_mpo_mulVec_mpv_eq_smul_ge_two` extracts integrality directly from `N ≥ 2`;
    `mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_mul` shows that the rectangular mixed
    transfer operator `Kraus.mixedMapLM (actTensor T A) A` multiplies every nonzero
-   characteristic-polynomial root multiplicity of `Kraus.transferMap A` by `m`.
+   characteristic-polynomial root multiplicity of `Kraus.mapLM A` by `m`.
 2. **Semisimple multiplicity-`m` fixed-point basis continuity:**
    `tendsto_regauged_fixedBasis_of_semisimpleEigenvalue_one` and
    `tendsto_regauged_fixedBasis_matrix_entrywise` generalize the rank-one perturbation continuity
@@ -128,7 +128,7 @@ theorem mpo_mulVec_mpv_eq_nat_smul_of_forall_ge_two {α : Type*} [Fintype α] {D
 
 /-- When `T` scales the periodic matrix product vectors of `A` by a natural number `m` at all
 ring lengths `N ≥ 2`, the rectangular mixed transfer operator `Kraus.mixedMapLM (actTensor T A) A`
-has `m` times the characteristic-polynomial multiplicity of `Kraus.transferMap A` at every nonzero
+has `m` times the characteristic-polynomial multiplicity of `Kraus.mapLM A` at every nonzero
 eigenvalue `z ≠ 0`. -/
 theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_mul
     {α : Type*} [Fintype α] {D₁ D : ℕ} [NeZero D₁] [NeZero D]
@@ -137,17 +137,17 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_mul
       mpo T N *ᵥ (fun τ : Fin N → α ↦ mpv A τ) = (m : ℂ) • fun σ ↦ mpv A σ)
     {z : ℂ} (hz : z ≠ 0) :
     (Kraus.mixedMapLM (actTensor T A) A).charpoly.rootMultiplicity z =
-      m * (Kraus.transferMap A).charpoly.rootMultiplicity z := by
+      m * (Kraus.mapLM A).charpoly.rootMultiplicity z := by
   classical
   let b₁ := Matrix.stdBasis ℂ (Fin (D₁ * D)) (Fin D)
   let b₂ := Matrix.stdBasis ℂ (Fin D) (Fin D)
   let M₁ := LinearMap.toMatrixAlgEquiv b₁ (Kraus.mixedMapLM (actTensor T A) A)
-  let M₂ := LinearMap.toMatrixAlgEquiv b₂ (Kraus.transferMap A)
+  let M₂ := LinearMap.toMatrixAlgEquiv b₂ (Kraus.mapLM A)
   let e₂ : (Fin D × Fin D) ≃ Fin (D * D) := finProdFinEquiv
   let M₂' : Matrix (Fin (D * D)) (Fin (D * D)) ℂ := M₂.submatrix e₂.symm e₂.symm
   have hchar₁ : (Kraus.mixedMapLM (actTensor T A) A).charpoly = M₁.charpoly :=
     (LinearMap.charpoly_toMatrix _ b₁).symm
-  have hchar₂ : (Kraus.transferMap A).charpoly = M₂'.charpoly := by
+  have hchar₂ : (Kraus.mapLM A).charpoly = M₂'.charpoly := by
     rw [← LinearMap.charpoly_toMatrix _ b₂]
     exact (Matrix.charpoly_reindex e₂ M₂).symm
   have hpow' : ∀ k : ℕ, M₂' ^ k = (M₂ ^ k).submatrix e₂.symm e₂.symm := fun k ↦ by
@@ -167,9 +167,9 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_mul
           ((Kraus.mixedMapLM (actTensor T A) A) ^ k) := by
       rw [← map_pow (LinearMap.toMatrixAlgEquiv b₁), LinearMap.trace_eq_matrix_trace ℂ b₁]; rfl
     have htr₂ : Matrix.trace (M₂ ^ k) =
-        LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.transferMap A) ^ k) := by
+        LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.mapLM A) ^ k) := by
       rw [← map_pow (LinearMap.toMatrixAlgEquiv b₂), LinearMap.trace_eq_matrix_trace ℂ b₂]; rfl
-    have htrA : LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.transferMap A) ^ k) =
+    have htrA : LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.mapLM A) ^ k) =
         mpvOverlap A A k := by
       simpa only [Kraus.mixedMapLM_self] using trace_mixedMapLM_rect_pow_eq_mpvOverlap A A k
     rw [htrM₂', htr₁, htr₂, trace_mixedMapLM_rect_pow_eq_mpvOverlap, htrA]
@@ -230,13 +230,13 @@ private theorem trace_pow_eq_sum_finset_rootMultiplicity {p : Type*} [Fintype p]
       (fun hr ↦ absurd ((Polynomial.mem_roots N.charpoly_monic.ne_zero).mpr hr) hnot)
   simp [hmult0]
 
-/-- If `Kraus.transferMap A` has simple eigenvalue `1` and `mpo T N *ᵥ mpv A = c • mpv A` for all
+/-- If `Kraus.mapLM A` has simple eigenvalue `1` and `mpo T N *ᵥ mpv A = c • mpv A` for all
 ring lengths `N ≥ 2` with `c : ℂ`, then `c` is a nonnegative integer equal to the algebraic
 multiplicity of eigenvalue `1` in `Kraus.mixedMapLM (actTensor T A) A`. -/
 theorem exists_nat_eq_of_mpo_mulVec_mpv_eq_smul_ge_two
     {α : Type*} [Fintype α] {D₁ D : ℕ} [NeZero D₁] [NeZero D]
     (T : MPTensor (α × α) (Fin D₁)) (A : MPTensor α (Fin D))
-    (hSimple : (Kraus.transferMap A).charpoly.rootMultiplicity 1 = 1)
+    (hSimple : (Kraus.mapLM A).charpoly.rootMultiplicity 1 = 1)
     (c : ℂ)
     (hge : ∀ N : ℕ, 2 ≤ N →
       mpo T N *ᵥ (fun τ : Fin N → α ↦ mpv A τ) = c • fun σ ↦ mpv A σ) :
@@ -245,8 +245,8 @@ theorem exists_nat_eq_of_mpo_mulVec_mpv_eq_smul_ge_two
   let b₁ := Matrix.stdBasis ℂ (Fin (D₁ * D)) (Fin D)
   let b₂ := Matrix.stdBasis ℂ (Fin D) (Fin D)
   let M₁ := LinearMap.toMatrixAlgEquiv b₁ (Kraus.mixedMapLM (actTensor T A) A)
-  let M₂ := LinearMap.toMatrixAlgEquiv b₂ (Kraus.transferMap A)
-  have hchar₂ : M₂.charpoly = (Kraus.transferMap A).charpoly :=
+  let M₂ := LinearMap.toMatrixAlgEquiv b₂ (Kraus.mapLM A)
+  have hchar₂ : M₂.charpoly = (Kraus.mapLM A).charpoly :=
     LinearMap.charpoly_toMatrix _ b₂
   have htr : ∀ k : ℕ, 2 ≤ k → Matrix.trace (M₁ ^ k) = c * Matrix.trace (M₂ ^ k) := fun k hk ↦ by
     have htr₁ : Matrix.trace (M₁ ^ k) =
@@ -254,9 +254,9 @@ theorem exists_nat_eq_of_mpo_mulVec_mpv_eq_smul_ge_two
           ((Kraus.mixedMapLM (actTensor T A) A) ^ k) := by
       rw [← map_pow (LinearMap.toMatrixAlgEquiv b₁), LinearMap.trace_eq_matrix_trace ℂ b₁]; rfl
     have htr₂ : Matrix.trace (M₂ ^ k) =
-        LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.transferMap A) ^ k) := by
+        LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.mapLM A) ^ k) := by
       rw [← map_pow (LinearMap.toMatrixAlgEquiv b₂), LinearMap.trace_eq_matrix_trace ℂ b₂]; rfl
-    have htrA : LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.transferMap A) ^ k) =
+    have htrA : LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.mapLM A) ^ k) =
         mpvOverlap A A k := by
       simpa only [Kraus.mixedMapLM_self] using trace_mixedMapLM_rect_pow_eq_mpvOverlap A A k
     rw [htr₁, htr₂, trace_mixedMapLM_rect_pow_eq_mpvOverlap, htrA]

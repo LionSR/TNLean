@@ -554,7 +554,7 @@ open scoped ComplexOrder MatrixOrder
 
 /-- The blocked cluster transfer map is unital: `∑ Aᵢ Aᵢ† = 1`.  The four blocked
 matrices form a normalised Kraus family, so the cluster channel is unital. -/
-theorem clusterBlocked_transferMap_one : Kraus.transferMap clusterBlocked 1 = 1 := by
+theorem clusterBlocked_transferMap_one : Kraus.mapLM clusterBlocked 1 = 1 := by
   rw [Kraus.transferMap_apply]
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -570,7 +570,7 @@ adjoint transfer map: `∑ Aᵢ† Λ Aᵢ = Λ`.  The four blocked matrices sat
 `∑ Aᵢ† Aᵢ = 1`, so the adjoint channel is unital, and scaling by `1/2`
 propagates through the linear map. -/
 theorem clusterBlocked_adjoint_fixes_maximallyMixed :
-    Kraus.transferMap (fun i => (clusterBlocked i)ᴴ) ((1 / 2 : ℂ) • 1) = (1 / 2 : ℂ) • 1 := by
+    Kraus.mapLM (fun i => (clusterBlocked i)ᴴ) ((1 / 2 : ℂ) • 1) = (1 / 2 : ℂ) • 1 := by
   rw [Kraus.transferMap_apply]
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -636,7 +636,7 @@ scalar `(X₀₀ + X₁₁)/2` times the identity.  In particular its image is t
 one-dimensional space of scalars, the transfer-matrix signature of a
 renormalization fixed point. -/
 theorem clusterBlocked_transferMap_apply (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    Kraus.transferMap clusterBlocked X = ((X 0 0 + X 1 1) / 2 : ℂ) • 1 := by
+    Kraus.mapLM clusterBlocked X = ((X 0 0 + X 1 1) / 2 : ℂ) • 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp only [Kraus.transferMap_apply, Fin.sum_univ_four, clusterBlocked_zero, clusterBlocked_one,

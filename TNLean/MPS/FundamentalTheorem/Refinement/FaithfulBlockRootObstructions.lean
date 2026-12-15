@@ -101,18 +101,18 @@ arXiv:1708.00029, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.te
 theorem nonFaithful_qutrit_supplied_root_obstruction :
     let F := NonFaithfulQutritObstruction.rootChannel
     let B := NonFaithfulQutritObstruction.targetTensor
-    IsChannel F ∧ Kraus.transferMap B = F ^ 2 ∧
-      Channel.choiRank F = 4 ∧ Channel.choiRank (Kraus.transferMap B) = 3 ∧
+    IsChannel F ∧ Kraus.mapLM B = F ^ 2 ∧
+      Channel.choiRank F = 4 ∧ Channel.choiRank (Kraus.mapLM B) = 3 ∧
       ¬ Channel.HasKrausRankLE F 3 ∧
       (¬ ∃ ρ : Matrix (Fin 3) (Fin 3) ℂ, ρ.PosDef ∧ F ρ = ρ) ∧
-      (¬ ∃ ρ : Matrix (Fin 3) (Fin 3) ℂ, ρ.PosDef ∧ Kraus.transferMap B ρ = ρ) ∧
-      (Kraus.transferMap B) ^ 2 = Kraus.transferMap B ∧ IsPRefinable B 2 := by
+      (¬ ∃ ρ : Matrix (Fin 3) (Fin 3) ℂ, ρ.PosDef ∧ Kraus.mapLM B ρ = ρ) ∧
+      (Kraus.mapLM B) ^ 2 = Kraus.mapLM B ∧ IsPRefinable B 2 := by
   open NonFaithfulQutritObstruction in
   have hPnn : ∀ i j : Fin 3, 0 ≤ matP i j := fun i j => by
     fin_cases i <;> fin_cases j <;> norm_num [matP]
   have hFchan : IsChannel rootChannel := diagChannelMap_isChannel matP hPnn fun j => by
     rw [Fin.sum_univ_three]; fin_cases j <;> norm_num [matP]
-  have hSqEq : Kraus.transferMap targetTensor = rootChannel ^ 2 := by
+  have hSqEq : Kraus.mapLM targetTensor = rootChannel ^ 2 := by
     rw [rootChannel, ← diagChannelMap_pow matP (by norm_num), matP_sq]
     ext X i j
     simp only [Kraus.transferMap_apply, Fin.sum_univ_three, Matrix.sum_apply, targetTensor,
@@ -125,7 +125,7 @@ theorem nonFaithful_qutrit_supplied_root_obstruction :
         {(1, 0), (2, 0), (2, 1), (2, 2)} by ext ⟨i, j⟩; fin_cases i <;> fin_cases j <;>
           norm_num [matP]]
     decide
-  have hRankSq : Channel.choiRank (Kraus.transferMap targetTensor) = 3 := by
+  have hRankSq : Channel.choiRank (Kraus.mapLM targetTensor) = 3 := by
     rw [hSqEq, rootChannel, ← diagChannelMap_pow matP (by norm_num), matP_sq,
       choiRank_diagChannelMap _ (fun i j => by fin_cases i <;> fin_cases j <;> norm_num [matPSq]),
       show (Finset.univ.filter fun q : Fin 3 × Fin 3 => matPSq q.1 q.2 ≠ 0) =
@@ -139,10 +139,10 @@ theorem nonFaithful_qutrit_supplied_root_obstruction :
         (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h1 0)
       simpa [Matrix.mulVec_single_one, dotProduct, Pi.single_apply] using h
     rw [← hfix, h0 ρ] at hpos; exact lt_irrefl 0 hpos
-  have hIdem : (Kraus.transferMap targetTensor) ^ 2 = Kraus.transferMap targetTensor := by
+  have hIdem : (Kraus.mapLM targetTensor) ^ 2 = Kraus.mapLM targetTensor := by
     rw [hSqEq, rootChannel, ← diagChannelMap_pow matP (by norm_num), matP_sq, pow_two,
       ← diagChannelMap_mul, matPSq_idempotent]
-  have hBchan : IsChannel (Kraus.transferMap targetTensor) :=
+  have hBchan : IsChannel (Kraus.mapLM targetTensor) :=
     hSqEq ▸ ⟨hFchan.cp.pow 2, hFchan.tp.pow 2⟩
   refine ⟨hFchan, hSqEq, hRankF, hRankSq,
     fun hle => by have := Channel.choiRank_le_of_hasKrausRankLE hle; omega,
@@ -216,7 +216,7 @@ private theorem card_sqSupp :
     (Finset.univ.filter fun q : Fin 6 × Fin 6 => sqSupp q = true).card = 8 := by decide
 
 private theorem transferMap_blockA (X : Matrix (Fin 3) (Fin 3) ℂ) :
-    Kraus.transferMap blockA X =
+    Kraus.mapLM blockA X =
       Matrix.diagonal ![(2 : ℂ)⁻¹ * X 2 2, (2 : ℂ)⁻¹ * X 2 2, X 0 0 + X 1 1] := by
   ext a b
   simp only [Kraus.transferMap_apply, Fin.sum_univ_eight, Matrix.sum_apply, blockA,
@@ -224,7 +224,7 @@ private theorem transferMap_blockA (X : Matrix (Fin 3) (Fin 3) ℂ) :
     invSqrtTwo_mul_star]
   fin_cases a <;> fin_cases b <;> simp
 
-private theorem transferMap_blockB_eq : Kraus.transferMap blockB = Kraus.transferMap blockA := by
+private theorem transferMap_blockB_eq : Kraus.mapLM blockB = Kraus.mapLM blockA := by
   ext X a b
   simp only [Kraus.transferMap_apply, Fin.sum_univ_eight, Matrix.sum_apply, blockA, blockB,
     Matrix.zero_mul, Matrix.zero_apply]
@@ -312,7 +312,7 @@ private theorem rootMat_sq : rootMat ^ 2 = rootMatSq := by
   generalize sec6 i = si; generalize sec6 j = sj; fin_cases si <;> fin_cases sj <;> norm_num [sec6]
 
 private theorem altRoot_apply (X : Matrix (Fin 6) (Fin 6) ℂ) (a b : Fin 6) :
-    (Kraus.transferMap altRoot X) a b =
+    (Kraus.mapLM altRoot X) a b =
       if a = b then
         ![(2 : ℂ)⁻¹ * X 5 5, (2 : ℂ)⁻¹ * X 5 5, X 3 3 + X 4 4, X 0 0, X 1 1, X 2 2] a
       else if a = 3 ∧ b = 4 then X 0 1
@@ -341,7 +341,7 @@ private theorem rootMatSq_ne_zero_iff (i j : Fin 6) :
   fin_cases si <;> fin_cases sj <;> norm_num
 
 private theorem transferMap_targetTensor_eq :
-    Kraus.transferMap targetTensor = rootChannel ^ 2 := by
+    Kraus.mapLM targetTensor = rootChannel ^ 2 := by
   let e : Fin 3 ⊕ Fin 3 ≃ Fin 6 := finSumFinEquiv
   let re : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) ℂ ≃ₐ[ℂ] Matrix (Fin 6) (Fin 6) ℂ :=
     Matrix.reindexAlgEquiv ℂ ℂ e
@@ -360,8 +360,8 @@ private theorem transferMap_targetTensor_eq :
       simp [re, Matrix.coe_reindexAlgEquiv, Matrix.fromBlocks_conjTranspose]
     rw [hAdj, ← map_mul, ← map_mul, Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
     congr 1; rcases hDisj i with h0 | h0 <;> simp [h0]
-  have hSum : Kraus.transferMap targetTensor X = re (Matrix.fromBlocks
-      (Kraus.transferMap blockA Y.toBlocks₁₁) 0 0 (Kraus.transferMap blockB Y.toBlocks₂₂)) := by
+  have hSum : Kraus.mapLM targetTensor X = re (Matrix.fromBlocks
+      (Kraus.mapLM blockA Y.toBlocks₁₁) 0 0 (Kraus.mapLM blockB Y.toBlocks₂₂)) := by
     simp only [Kraus.transferMap_apply, hTerm, ← map_sum]; congr 1
     ext (a | a) (b | b) <;> simp [Matrix.sum_apply, Matrix.fromBlocks]
   have hInv : ∀ i : Fin 6, e.symm i =
@@ -395,18 +395,18 @@ private theorem altRoot_isTP : Kraus.IsTP altRoot := by
       Matrix.single_apply, Complex.invSqrtTwo_mul_self]
 
 private theorem transferMap_targetTensor_eq_altRoot_sq :
-    Kraus.transferMap targetTensor = (Kraus.transferMap altRoot) ^ 2 := by
+    Kraus.mapLM targetTensor = (Kraus.mapLM altRoot) ^ 2 := by
   rw [transferMap_targetTensor_eq, rootChannel, ← diagChannelMap_pow rootMat (by norm_num),
     rootMat_sq]
   apply LinearMap.ext; intro X; rw [pow_two]; ext a b
-  change (diagChannelMap _ X) a b = (Kraus.transferMap altRoot (Kraus.transferMap altRoot X)) a b
+  change (diagChannelMap _ X) a b = (Kraus.mapLM altRoot (Kraus.mapLM altRoot X)) a b
   rw [altRoot_apply]
   by_cases hab : a = b
   · subst hab; simp only [↓reduceIte]; simp_rw [altRoot_apply X]
     fin_cases a <;> norm_num [diagChannelMap, rootMatSq, sec6, Fin.sum_univ_six]
   · simp [hab, altRoot_apply, diagChannelMap]
 
-private theorem choiRank_altRoot : Channel.choiRank (Kraus.transferMap altRoot) = 6 := by
+private theorem choiRank_altRoot : Channel.choiRank (Kraus.mapLM altRoot) = 6 := by
   rw [Channel.choiRank_mapLM_eq_finrank_span]
   have hli : LinearIndependent ℂ altRoot := by
     rw [Fintype.linearIndependent_iff]; intro g hg i
@@ -429,21 +429,21 @@ arXiv:1708.00029, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.te
 theorem multiBlock_dim_six_supplied_root_obstruction :
     let F := MultiBlockDimSixObstruction.rootChannel
     let B := MultiBlockDimSixObstruction.targetTensor
-    let G := Kraus.transferMap MultiBlockDimSixObstruction.altRoot
+    let G := Kraus.mapLM MultiBlockDimSixObstruction.altRoot
     IsIrreducibleFormIIBlock MultiBlockDimSixObstruction.blockA ∧
       IsIrreducibleFormIIBlock MultiBlockDimSixObstruction.blockB ∧
       IsPeriodic 2 MultiBlockDimSixObstruction.blockA ∧
       IsPeriodic 2 MultiBlockDimSixObstruction.blockB ∧
       Nonempty (IsIrreducibleForm B) ∧
-      IsChannel F ∧ Kraus.transferMap B = F ^ 2 ∧
-      (∃ ρ : Matrix (Fin 6) (Fin 6) ℂ, ρ.PosDef ∧ F ρ = ρ ∧ Kraus.transferMap B ρ = ρ) ∧
-      Channel.choiRank F = 9 ∧ Channel.choiRank (Kraus.transferMap B) = 8 ∧
+      IsChannel F ∧ Kraus.mapLM B = F ^ 2 ∧
+      (∃ ρ : Matrix (Fin 6) (Fin 6) ℂ, ρ.PosDef ∧ F ρ = ρ ∧ Kraus.mapLM B ρ = ρ) ∧
+      Channel.choiRank F = 9 ∧ Channel.choiRank (Kraus.mapLM B) = 8 ∧
       ¬ Channel.HasKrausRankLE F 8 ∧
-      IsChannel G ∧ Kraus.transferMap B = G ^ 2 ∧ Channel.choiRank G = 6 ∧ IsPRefinable B 2 := by
+      IsChannel G ∧ Kraus.mapLM B = G ^ 2 ∧ Channel.choiRank G = 6 ∧ IsPRefinable B 2 := by
   open MultiBlockDimSixObstruction in
   have hBirr : Kraus.IsIrreducibleFamily blockB :=
     Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM blockB (by
-      change IsIrreducibleMap (Kraus.transferMap blockB); rw [transferMap_blockB_eq]
+      change IsIrreducibleMap (Kraus.mapLM blockB); rw [transferMap_blockB_eq]
       exact Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily blockA blockA_isIrreducible)
   have hBformII : IsIrreducibleFormIIBlock blockB := by
     obtain ⟨_, _, ρ, hρpd, hρdiag, hρtr, hρfix⟩ := blockA_isIrreducibleFormIIBlock
@@ -479,7 +479,7 @@ theorem multiBlock_dim_six_supplied_root_obstruction :
     fin_cases sj <;> norm_num [sec6]
   have hSqEq := transferMap_targetTensor_eq
   have hFaith : ∃ ρ : Matrix (Fin 6) (Fin 6) ℂ,
-      ρ.PosDef ∧ rootChannel ρ = ρ ∧ Kraus.transferMap targetTensor ρ = ρ := by
+      ρ.PosDef ∧ rootChannel ρ = ρ ∧ Kraus.mapLM targetTensor ρ = ρ := by
     let ρ : Matrix (Fin 6) (Fin 6) ℂ :=
       Matrix.diagonal ![(8 : ℂ)⁻¹, (8 : ℂ)⁻¹, (4 : ℂ)⁻¹, (8 : ℂ)⁻¹, (8 : ℂ)⁻¹, (4 : ℂ)⁻¹]
     have hρfix : rootChannel ρ = ρ := by
@@ -495,7 +495,7 @@ theorem multiBlock_dim_six_supplied_root_obstruction :
   have hRankF : Channel.choiRank rootChannel = 9 := by
     rw [rootChannel, choiRank_diagChannelMap rootMat hRnn, ← card_rootSupp]
     exact congrArg Finset.card (Finset.filter_congr fun ⟨i, j⟩ _ => rootMat_ne_zero_iff i j)
-  have hRankSq : Channel.choiRank (Kraus.transferMap targetTensor) = 8 := by
+  have hRankSq : Channel.choiRank (Kraus.mapLM targetTensor) = 8 := by
     rw [hSqEq, rootChannel, ← diagChannelMap_pow rootMat (by norm_num), rootMat_sq,
       choiRank_diagChannelMap _ rootMatSq_nonneg, ← card_sqSupp]
     exact congrArg Finset.card (Finset.filter_congr fun ⟨i, j⟩ _ => rootMatSq_ne_zero_iff i j)
@@ -505,7 +505,7 @@ theorem multiBlock_dim_six_supplied_root_obstruction :
     Kraus.isChannel_mapLM altRoot altRoot_isTP, transferMap_targetTensor_eq_altRoot_sq,
     choiRank_altRoot,
     isPRefinable_of_channel_root_hasKrausRankLE targetTensor (by norm_num)
-      (Kraus.transferMap altRoot) transferMap_targetTensor_eq_altRoot_sq
+      (Kraus.mapLM altRoot) transferMap_targetTensor_eq_altRoot_sq
       ⟨6, by norm_num, altRoot, fun _ => by simp⟩⟩
 
 end MPSTensor

@@ -55,16 +55,16 @@ lines 812--818. See `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem supplied_root_rank_counterexample :
     Nonempty (IsIrreducibleForm square) ∧
       (∃ m, IsPeriodic m square) ∧
-      IsPDivisibleChannel (Kraus.transferMap square) 2 ∧
-      IsChannel (Kraus.transferMap root) ∧
-      Channel.choiRank (Kraus.transferMap square) = 9 ∧
-      Channel.choiRank (Kraus.transferMap root) = 10 ∧
-      Kraus.transferMap square = (Kraus.transferMap root) ^ 2 ∧
-      ¬ Channel.HasKrausRankLE (Kraus.transferMap root) 9 := by
+      IsPDivisibleChannel (Kraus.mapLM square) 2 ∧
+      IsChannel (Kraus.mapLM root) ∧
+      Channel.choiRank (Kraus.mapLM square) = 9 ∧
+      Channel.choiRank (Kraus.mapLM root) = 10 ∧
+      Kraus.mapLM square = (Kraus.mapLM root) ^ 2 ∧
+      ¬ Channel.HasKrausRankLE (Kraus.mapLM root) 9 := by
   obtain ⟨m, hm⟩ := exists_isPeriodic_of_irreducible_of_isLeftCanonical square
     square_isIrreducibleFamily square_isTP
   refine ⟨⟨oneBlockForm square hm⟩, ⟨m, hm⟩,
-    ⟨Kraus.transferMap root, root_isChannel, transferMap_square_eq_pow⟩,
+    ⟨Kraus.mapLM root, root_isChannel, transferMap_square_eq_pow⟩,
     root_isChannel, choiRank_square, choiRank_root, transferMap_square_eq_pow, ?_⟩
   intro hRank
   have hle := Channel.choiRank_le_of_hasKrausRankLE hRank

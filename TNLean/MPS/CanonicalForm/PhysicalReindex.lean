@@ -104,7 +104,7 @@ noncomputable def reindexPhysical {A : MPTensor α₂ (Fin D)}
     intro k
     obtain ⟨Λ, hΛpos, hΛdiag, hΛfix⟩ := data.blocks_fixed_point k
     exact ⟨Λ, hΛpos, hΛdiag, by
-      change Kraus.transferMap (Kraus.reindexPhysical e (data.blocks k)) Λ = Λ
+      change Kraus.mapLM (Kraus.reindexPhysical e (data.blocks k)) Λ = Λ
       rw [Kraus.transferMap_reindexPhysical_equiv]
       exact hΛfix⟩
 

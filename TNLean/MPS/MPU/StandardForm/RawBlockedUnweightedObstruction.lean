@@ -212,7 +212,7 @@ private theorem witnessRightFixed_posDef : witnessRightFixed.PosDef := by
 
 private theorem transferMap_leftSingularBorderedIdentity_blockOp (n : ℕ)
     (X : Matrix (Fin 2) (Fin 2) ℂ) :
-    Kraus.transferMap (normalizedFlattening (leftSingularBorderedIdentity.blockOp (n + 1))) X =
+    Kraus.mapLM (normalizedFlattening (leftSingularBorderedIdentity.blockOp (n + 1))) X =
       Matrix.trace (witnessLeftFixed * X) • witnessRightFixed := by
   have hflat : normalizedFlattening (leftSingularBorderedIdentity.blockOp (n + 1)) =
       fun p => ((Real.sqrt (Fintype.card (Fin (n + 1) → Fin 2)) : ℂ)⁻¹) •
@@ -228,7 +228,7 @@ private theorem transferMap_leftSingularBorderedIdentity_blockOp (n : ℕ)
     have hsq := Complex.ofReal_sqrt_inv_mul_self (2 ^ (n + 1) : ℝ) (by positivity)
     simpa [Nat.cast_pow] using hsq
   rw [hinv]
-  have hraw : Kraus.transferMap (leftSingularBorderedIdentity.blockOp (n + 1)) X =
+  have hraw : Kraus.mapLM (leftSingularBorderedIdentity.blockOp (n + 1)) X =
       ((2 ^ (n + 1) : ℂ) * X 0 0) • witnessRightFixed := by
     rw [Kraus.transferMap_apply, Fintype.sum_prod_type]
     have hdiag : ∀ σ : Fin (n + 1) → Fin 2,
@@ -775,7 +775,7 @@ theorem exists_isMPU_posDef_rightFixed_unweighted_sourceGates_not_proportional_u
       (_hL : L.PosSemidef) (_hLnot : ¬ L.PosDef) (hR : R.PosDef),
       (∀ N, 0 < N → mpo A N = mpo (identityMPUTensor 2) N) ∧
       ∀ k, 1 ≤ k →
-        (∀ X, Kraus.transferMap (normalizedFlattening (A.blockOp k)) X =
+        (∀ X, Kraus.mapLM (normalizedFlattening (A.blockOp k)) X =
             Matrix.trace (L * X) • R) ∧
         r[A.blockOp k] = 2 ^ k ∧ ℓ[A.blockOp k] = 2 ^ k ∧
         ∀ (S₁ : SourceCutSVD (sourceCutM₁ (A.blockOp k)) r[A.blockOp k])
@@ -808,7 +808,7 @@ theorem exists_isMPU_posDef_rightFixed_selected_unweighted_gates_not_unitary_of_
     ∃ (A : MPOTensor 2 2) (_hA : IsMPU A) (L R : Matrix (Fin 2) (Fin 2) ℂ)
       (_hL : L.PosSemidef) (_hLnot : ¬ L.PosDef) (hR : R.PosDef),
       ∀ k, 3 * 2 * 2 ≤ k →
-        (∀ X, Kraus.transferMap (normalizedFlattening (A.blockOp k)) X =
+        (∀ X, Kraus.mapLM (normalizedFlattening (A.blockOp k)) X =
             Matrix.trace (L * X) • R) ∧
         ∀ c : ℂ,
           ¬ (c • sourceU (A.blockOp k) R hR).IsUnitaryBetween ∧
@@ -828,7 +828,7 @@ proportional to unitaries. -/
 theorem exists_isMPU_posDef_rightFixed_selected_unweighted_gates_not_unitary_pow_four :
     ∃ (A : MPOTensor 2 2) (_hA : IsMPU A) (L R : Matrix (Fin 2) (Fin 2) ℂ)
       (_hL : L.PosSemidef) (_hLnot : ¬ L.PosDef) (hR : R.PosDef),
-      (∀ X, Kraus.transferMap (normalizedFlattening (A.blockOp (2 ^ 4))) X =
+      (∀ X, Kraus.mapLM (normalizedFlattening (A.blockOp (2 ^ 4))) X =
           Matrix.trace (L * X) • R) ∧
       ∀ c : ℂ,
         ¬ (c • sourceU (A.blockOp (2 ^ 4)) R hR).IsUnitaryBetween ∧

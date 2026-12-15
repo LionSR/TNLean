@@ -38,8 +38,8 @@ variable {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
 
 open scoped Matrix.Norms.L2Operator in
 private theorem unital_spectralSup_eq_one (A : MPTensor α (Fin D))
-    (hOne : Kraus.transferMap A 1 = 1) :
-    (⨆ μ ∈ spectrum ℂ (Kraus.transferMap A), ‖μ‖ₑ) = 1 := by
+    (hOne : Kraus.mapLM A 1 = 1) :
+    (⨆ μ ∈ spectrum ℂ (Kraus.mapLM A), ‖μ‖ₑ) = 1 := by
   simpa only [spectralRadius_eq_of_unital, AlgEquiv.spectrum_eq] using
     (Kraus.isPositiveMap_mapLM A).spectralRadius_eq_one_of_map_one_eq_one hOne
 
@@ -51,10 +51,10 @@ Theorem 5, source lines 740–766 and 860–868. -/
 theorem isIrreducible_transferMap_of_unital_canonical
     (A : MPTensor α (Fin D)) (hU : ∑ i, A i * (A i)ᴴ = 1)
     (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛ : Λ.PosDef)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hUnique : ∀ X, Kraus.transferMap A X = X → ∃ c : ℂ, X = c • 1) :
-    IsIrreducibleMap (Kraus.transferMap A) := by
-  have hOne : Kraus.transferMap A 1 = 1 := by
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hUnique : ∀ X, Kraus.mapLM A X = X → ∃ c : ℂ, X = c • 1) :
+    IsIrreducibleMap (Kraus.mapLM A) := by
+  have hOne : Kraus.mapLM A 1 = 1 := by
     simpa only [Kraus.transferMap_apply, Matrix.mul_one] using hU
   -- The Kraus witness of the spectral criterion is numbered by `Fintype.equivFin`.
   let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
@@ -74,7 +74,7 @@ theorem isIrreducible_transferMap_of_unital_canonical
     unique_psd_eigenvector := ?_
     spectralRadius_eq := ?_ }⟩
   · simpa only [Complex.ofReal_one, one_smul] using hOne
-  · have h : Kraus.transferMap (Kraus.reindexPhysical e fun i => (A i)ᴴ) Λ = Λ := by
+  · have h : Kraus.mapLM (Kraus.reindexPhysical e fun i => (A i)ᴴ) Λ = Λ := by
       rw [Kraus.transferMap_reindexPhysical_equiv]
       exact hΛfix
     rw [Complex.ofReal_one, one_smul]
@@ -91,18 +91,18 @@ Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 5, lines 849–868. -/
 theorem exists_peripheral_generator_of_unital_canonical
     (A : MPTensor α (Fin D)) (hU : ∑ i, A i * (A i)ᴴ = 1)
     (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛ : Λ.PosDef)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hUnique : ∀ X, Kraus.transferMap A X = X → ∃ c : ℂ, X = c • 1)
-    (p : ℕ) (hp : (peripheralEigenvalues (Kraus.transferMap A)).ncard = p) :
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hUnique : ∀ X, Kraus.mapLM A X = X → ∃ c : ℂ, X = c • 1)
+    (p : ℕ) (hp : (peripheralEigenvalues (Kraus.mapLM A)).ncard = p) :
     0 < p ∧ ∃ γ : ℂ, IsPrimitiveRoot γ p ∧
-      peripheralEigenvalues (Kraus.transferMap A) =
+      peripheralEigenvalues (Kraus.mapLM A) =
         Set.range (fun k : Fin p => γ ^ k.val) := by
   have hIrr := isIrreducible_transferMap_of_unital_canonical A hU Λ hΛ hΛfix hUnique
   obtain ⟨m, γ, hm, hγ, hper⟩ :=
     PeripheralSpectrum.peripheral_eigenvalues_cyclic_structure A hU Λ hΛ
       (by simpa only [Kraus.adjointMap_apply, Kraus.transferMap_apply,
         Matrix.conjTranspose_conjTranspose] using hΛfix) hIrr
-  have hper' : peripheralEigenvalues (Kraus.transferMap A) =
+  have hper' : peripheralEigenvalues (Kraus.mapLM A) =
       Set.range (fun k : Fin m => γ ^ k.val) := by
     rw [hper]
     ext z
@@ -124,14 +124,14 @@ arXiv:quant-ph/0608197, proof of Theorem 5, lines 860–868. -/
 theorem peripheral_genEigenspace_finrank_eq_one_of_unital_canonical
     (A : MPTensor α (Fin D)) (hU : ∑ i, A i * (A i)ᴴ = 1)
     (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛ : Λ.PosDef)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hUnique : ∀ X, Kraus.transferMap A X = X → ∃ c : ℂ, X = c • 1)
-    {μ : ℂ} (hμ : μ ∈ peripheralEigenvalues (Kraus.transferMap A)) :
-    Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.transferMap A) μ) = 1 := by
-  have hOne : Kraus.transferMap A 1 = 1 := by
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hUnique : ∀ X, Kraus.mapLM A X = X → ∃ c : ℂ, X = c • 1)
+    {μ : ℂ} (hμ : μ ∈ peripheralEigenvalues (Kraus.mapLM A)) :
+    Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) μ) = 1 := by
+  have hOne : Kraus.mapLM A 1 = 1 := by
     simpa only [Kraus.transferMap_apply, Matrix.mul_one] using hU
-  have hSpace : Module.End.maxGenEigenspace (Kraus.transferMap A) μ =
-      Module.End.eigenspace (Kraus.transferMap A) μ := by
+  have hSpace : Module.End.maxGenEigenspace (Kraus.mapLM A) μ =
+      Module.End.eigenspace (Kraus.mapLM A) μ := by
     apply le_antisymm
     · intro X hX
       obtain ⟨k, hk⟩ := (Module.End.mem_maxGenEigenspace _ _ _).mp hX

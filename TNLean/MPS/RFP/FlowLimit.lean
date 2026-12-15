@@ -104,7 +104,7 @@ theorem rg_flow_converges_of_isInjective [NeZero D] (A : MPSTensor d D)
       E_infty ∘ₗ E_infty = E_infty ∧
       ∀ ρ : Matrix (Fin D) (Fin D) ℂ,
         Filter.Tendsto
-          (fun n : ℕ => ((Kraus.transferMap A ^ (2 ^ n : ℕ) : _) ρ))
+          (fun n : ℕ => ((Kraus.mapLM A ^ (2 ^ n : ℕ) : _) ρ))
           Filter.atTop
           (nhds (E_infty ρ)) := by
   -- Obtain the unique positive-definite fixed point (quantum Perron-Frobenius).
@@ -117,10 +117,10 @@ theorem rg_flow_converges_of_isInjective [NeZero D] (A : MPSTensor d D)
   obtain ⟨C, δ, hC, hδ, hδ1, hbound⟩ :=
     exponential_convergence_of_primitive A hNorm hInj ρ₀ hufp.pos_def hufp.fixed
   -- Step 1: E^n X → P X for all n (not just 2^n).
-  have h_allN : Filter.Tendsto (fun n => (Kraus.transferMap A ^ n) X)
+  have h_allN : Filter.Tendsto (fun n => (Kraus.mapLM A ^ n) X)
       Filter.atTop (nhds (fixedPointProj ρ₀ htr X)) := by
     -- Norm bound: ‖(E^n) X - P X‖ ≤ C · (1-δ)^n · ‖X‖.
-    have h_norm_bound : ∀ n, ‖(Kraus.transferMap A ^ n) X - fixedPointProj ρ₀ htr X‖ ≤
+    have h_norm_bound : ∀ n, ‖(Kraus.mapLM A ^ n) X - fixedPointProj ρ₀ htr X‖ ≤
         C * (1 - δ) ^ n * ‖X‖ := fun n => by
       simpa [Module.End.pow_apply] using hbound n X
     -- The bounding sequence C · (1-δ)^n · ‖X‖ → 0.
@@ -168,8 +168,8 @@ Source: arXiv:1606.00608, Theorem 3.1, lines 382--405, and its proof at
 lines 1205--1209. -/
 def AppearsAsRenormalizationFlowLimit (A : MPSTensor d D) : Prop :=
   ∃ d₀ : ℕ, ∃ B : MPSTensor d₀ D,
-    Tendsto (fun n : ℕ ↦ (transferMatrix (Kraus.transferMap B)) ^ (2 ^ n : ℕ))
-      atTop (𝓝 (transferMatrix (Kraus.transferMap A)))
+    Tendsto (fun n : ℕ ↦ (transferMatrix (Kraus.mapLM B)) ^ (2 ^ n : ℕ))
+      atTop (𝓝 (transferMatrix (Kraus.mapLM A)))
 
 /-- A tensor which appears as a renormalization-flow limit has an idempotent
 transfer map.
@@ -179,11 +179,11 @@ theorem IsTransferIdempotent.of_appearsAsRenormalizationFlowLimit
     {A : MPSTensor d D} (hA : AppearsAsRenormalizationFlowLimit A) :
     IsTransferIdempotent A := by
   obtain ⟨d₀, B, hlim⟩ := hA
-  have hIdem : IsIdempotentElem (transferMatrix (Kraus.transferMap A)) :=
+  have hIdem : IsIdempotentElem (transferMatrix (Kraus.mapLM A)) :=
     isIdempotentElem_of_tendsto_pow_two_pow
-      (transferMatrix (Kraus.transferMap B)) (transferMatrix (Kraus.transferMap A)) hlim
-  change transferMatrix (Kraus.transferMap A) * transferMatrix (Kraus.transferMap A) =
-    transferMatrix (Kraus.transferMap A) at hIdem
+      (transferMatrix (Kraus.mapLM B)) (transferMatrix (Kraus.mapLM A)) hlim
+  change transferMatrix (Kraus.mapLM A) * transferMatrix (Kraus.mapLM A) =
+    transferMatrix (Kraus.mapLM A) at hIdem
   apply transferMatrix_injective
   simpa only [Module.End.mul_eq_comp, transferMatrix_comp] using hIdem
 
@@ -194,9 +194,9 @@ theorem IsTransferIdempotent.appearsAsRenormalizationFlowLimit
     {A : MPSTensor d D} (hA : IsTransferIdempotent A) :
     AppearsAsRenormalizationFlowLimit A := by
   refine ⟨d, A, ?_⟩
-  have hIdem : IsIdempotentElem (transferMatrix (Kraus.transferMap A)) := by
-    change transferMatrix (Kraus.transferMap A) * transferMatrix (Kraus.transferMap A) =
-      transferMatrix (Kraus.transferMap A)
+  have hIdem : IsIdempotentElem (transferMatrix (Kraus.mapLM A)) := by
+    change transferMatrix (Kraus.mapLM A) * transferMatrix (Kraus.mapLM A) =
+      transferMatrix (Kraus.mapLM A)
     rw [← transferMatrix_comp]
     exact congrArg transferMatrix hA
   apply tendsto_const_nhds.congr'

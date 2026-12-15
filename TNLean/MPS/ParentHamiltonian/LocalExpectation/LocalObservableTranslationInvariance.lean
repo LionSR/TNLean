@@ -83,7 +83,7 @@ finite regions. Source: Nachtergaele, arXiv:cond-mat/9410110,
 Section 3, equations (3.1)--(3.2b), translation-invariant local expectations. -/
 theorem localObservableExpectation_localTranslation (A : MPTensor α (Fin D))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hTP : ∑ i, (A i)ᴴ * A i = 1)
-    (hfix : Kraus.transferMap A ρ = ρ) (b : ℤ) (Λ : Finset ℤ)
+    (hfix : Kraus.mapLM A ρ = ρ) (b : ℤ) (Λ : Finset ℤ)
     (X : LocalAlgebra α Λ) :
     localObservableExpectation A ρ (translateRegion b Λ) (localTranslation α b Λ X) =
       localObservableExpectation A ρ Λ X := by
@@ -102,7 +102,7 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3,
 equations (3.1)--(3.2b), the translation-invariant GVBS state. -/
 theorem quasiLocalExpectation_quasiLocalTranslation [Nonempty α] (A : MPTensor α (Fin D))
     (hTP : ∑ i, (A i)ᴴ * A i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hρ : ρ.PosSemidef) (hfix : Kraus.transferMap A ρ = ρ)
+    (hρ : ρ.PosSemidef) (hfix : Kraus.mapLM A ρ = ρ)
     (htr : Matrix.trace ρ ≠ 0) (b : ℤ) (X : QuasiLocalAlgebra α) :
     quasiLocalExpectation A hTP hρ hfix htr (quasiLocalTranslation α b X) =
       quasiLocalExpectation A hTP hρ hfix htr X := by

@@ -446,7 +446,7 @@ private noncomputable def qubitShiftCanonicalFormII : IsMPUCanonicalFormII qubit
     simpa [ρ, Complex.real_smul] using Matrix.PosDef.one.smul hpos
   have hρdiag : ρ.IsDiag := Matrix.isDiag_smul_one _ _
   have hTraw : ∀ X : Matrix (Fin 2) (Fin 2) ℂ,
-      Kraus.transferMap qubitShift X = X.trace • 1 := by
+      Kraus.mapLM qubitShift X = X.trace • 1 := by
     intro X
     rw [Kraus.transferMap_apply]
     simp only [Fintype.sum_prod_type, qubitShift, Matrix.conjTranspose_single, star_one,
@@ -455,7 +455,7 @@ private noncomputable def qubitShiftCanonicalFormII : IsMPUCanonicalFormII qubit
     fin_cases a <;> fin_cases b <;>
       simp [Matrix.sum_apply, Matrix.single, Matrix.trace, Matrix.smul_apply]
   have hTnorm : ∀ X : Matrix (Fin 2) (Fin 2) ℂ,
-      Kraus.transferMap (normalizedFlattening qubitShift) X = X.trace • ρ := by
+      Kraus.mapLM (normalizedFlattening qubitShift) X = X.trace • ρ := by
     intro X
     have hflat : normalizedFlattening qubitShift =
         fun p => ((Real.sqrt 2 : ℂ)⁻¹) • qubitShift p := by
@@ -466,7 +466,7 @@ private noncomputable def qubitShiftCanonicalFormII : IsMPUCanonicalFormII qubit
     have hinv : (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = ((1 / 2 : ℝ) : ℂ) := by
       simpa [one_div] using Complex.ofReal_sqrt_inv_mul_self 2 zero_le_two
     rw [hinv, mul_comm]
-  have hE : transferMatrix (Kraus.transferMap (normalizedFlattening qubitShift)) ^ 1 =
+  have hE : transferMatrix (Kraus.mapLM (normalizedFlattening qubitShift)) ^ 1 =
       Matrix.vecMulVec ρ.vec (1 : Matrix (Fin 2) (Fin 2) ℂ).vec := by
     rw [pow_one]
     ext ⟨j, i⟩ ⟨l, k⟩

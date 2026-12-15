@@ -283,10 +283,10 @@ Channel `p`-divisibility yields `p`-refinability for an irreducible `D = 5` tens
 channel roots have operator spans of matrix rank at most `3`. Source context: arXiv:1708.00029,
 Theorem 4.1, lines 812--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_irreducible_rank_le_three_fin_five
-    {d p : ℕ} (B : MPSTensor d 5) (hp : 0 < p) (hIrr : IsIrreducibleMap (Kraus.transferMap B))
-    (hDiv : IsPDivisibleChannel (Kraus.transferMap B) p)
+    {d p : ℕ} (B : MPSTensor d 5) (hp : 0 < p) (hIrr : IsIrreducibleMap (Kraus.mapLM B))
+    (hDiv : IsPDivisibleChannel (Kraus.mapLM B) p)
     (hRoot : ∀ F : Module.End ℂ (Matrix (Fin 5) (Fin 5) ℂ),
-      IsChannel F → Kraus.transferMap B = F ^ p →
+      IsChannel F → Kraus.mapLM B = F ^ p →
       ∃ K : Fin (Channel.choiRank F) → Matrix (Fin 5) (Fin 5) ℂ,
         (∀ X, F X = Kraus.mapLM K X) ∧
         ∀ M ∈ Kraus.wordSpan K 1, finrank ℂ (range M.mulVecLin) ≤ 3) :
@@ -304,11 +304,11 @@ Source context: arXiv:1708.00029, Theorem 4.1, lines 715--818;
 theorem isPDivisibleChannel_iff_isPRefinable_of_irreducible_rank_le_three_fin_five
     {d m p : ℕ} (B : MPSTensor d 5) (hPer : IsPeriodic m B) (hp : 0 < p)
     (hRoot : ∀ F : Module.End ℂ (Matrix (Fin 5) (Fin 5) ℂ),
-      IsChannel F → Kraus.transferMap B = F ^ p →
+      IsChannel F → Kraus.mapLM B = F ^ p →
       ∃ K : Fin (Channel.choiRank F) → Matrix (Fin 5) (Fin 5) ℂ,
         (∀ X, F X = Kraus.mapLM K X) ∧
         ∀ M ∈ Kraus.wordSpan K 1, finrank ℂ (range M.mulVecLin) ≤ 3) :
-    IsPDivisibleChannel (Kraus.transferMap B) p ↔ IsPRefinable B p :=
+    IsPDivisibleChannel (Kraus.mapLM B) p ↔ IsPRefinable B p :=
   ⟨fun hDiv => isPRefinable_of_isPDivisibleChannel_of_irreducible_rank_le_three_fin_five B hp
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hPer.irreducible) hDiv hRoot,
     isPDivisibleChannel_of_isPRefinable_of_isPeriodic B hPer hp⟩
@@ -317,10 +317,10 @@ theorem isPDivisibleChannel_iff_isPRefinable_of_irreducible_rank_le_three_fin_fi
 roots.** Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818;
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_irreducible_compressed_three_one
-    {d p : ℕ} (B : MPSTensor d 5) (hp : 0 < p) (hIrr : IsIrreducibleMap (Kraus.transferMap B))
-    (hDiv : IsPDivisibleChannel (Kraus.transferMap B) p)
+    {d p : ℕ} (B : MPSTensor d 5) (hp : 0 < p) (hIrr : IsIrreducibleMap (Kraus.mapLM B))
+    (hDiv : IsPDivisibleChannel (Kraus.mapLM B) p)
     (hRoot : ∀ F : Module.End ℂ (Matrix (Fin 5) (Fin 5) ℂ),
-      IsChannel F → Kraus.transferMap B = F ^ p →
+      IsChannel F → Kraus.mapLM B = F ^ p →
       ∃ (K : Fin (Channel.choiRank F) → Matrix (Fin 5) (Fin 5) ℂ)
         (V W : Submodule ℂ (Fin 5 → ℂ)),
         (∀ X, F X = Kraus.mapLM K X) ∧ finrank ℂ V = 3 ∧ finrank ℂ W = 1 ∧
@@ -340,12 +340,12 @@ roots.** Source context: arXiv:1708.00029, Theorem 4.1, lines 715--818;
 theorem isPDivisibleChannel_iff_isPRefinable_of_irreducible_compressed_three_one
     {d m p : ℕ} (B : MPSTensor d 5) (hPer : IsPeriodic m B) (hp : 0 < p)
     (hRoot : ∀ F : Module.End ℂ (Matrix (Fin 5) (Fin 5) ℂ),
-      IsChannel F → Kraus.transferMap B = F ^ p →
+      IsChannel F → Kraus.mapLM B = F ^ p →
       ∃ (K : Fin (Channel.choiRank F) → Matrix (Fin 5) (Fin 5) ℂ)
         (V W : Submodule ℂ (Fin 5 → ℂ)),
         (∀ X, F X = Kraus.mapLM K X) ∧ finrank ℂ V = 3 ∧ finrank ℂ W = 1 ∧
         ∀ M ∈ Kraus.wordSpan K 1, ∀ v ∈ V, M *ᵥ v ∈ W) :
-    IsPDivisibleChannel (Kraus.transferMap B) p ↔ IsPRefinable B p :=
+    IsPDivisibleChannel (Kraus.mapLM B) p ↔ IsPRefinable B p :=
   ⟨fun hDiv => isPRefinable_of_isPDivisibleChannel_of_irreducible_compressed_three_one B hp
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hPer.irreducible) hDiv hRoot,
     isPDivisibleChannel_of_isPRefinable_of_isPeriodic B hPer hp⟩
@@ -354,10 +354,10 @@ theorem isPDivisibleChannel_iff_isPRefinable_of_irreducible_compressed_three_one
 roots.** Source context: arXiv:1708.00029, Theorem 4.1, lines 812--818;
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem isPRefinable_of_isPDivisibleChannel_of_irreducible_compressed_four_two
-    {d p : ℕ} (B : MPSTensor d 5) (hp : 0 < p) (hIrr : IsIrreducibleMap (Kraus.transferMap B))
-    (hDiv : IsPDivisibleChannel (Kraus.transferMap B) p)
+    {d p : ℕ} (B : MPSTensor d 5) (hp : 0 < p) (hIrr : IsIrreducibleMap (Kraus.mapLM B))
+    (hDiv : IsPDivisibleChannel (Kraus.mapLM B) p)
     (hRoot : ∀ F : Module.End ℂ (Matrix (Fin 5) (Fin 5) ℂ),
-      IsChannel F → Kraus.transferMap B = F ^ p →
+      IsChannel F → Kraus.mapLM B = F ^ p →
       ∃ (K : Fin (Channel.choiRank F) → Matrix (Fin 5) (Fin 5) ℂ)
         (V W : Submodule ℂ (Fin 5 → ℂ)),
         (∀ X, F X = Kraus.mapLM K X) ∧ finrank ℂ V = 4 ∧ finrank ℂ W = 2 ∧
@@ -377,12 +377,12 @@ roots.** Source context: arXiv:1708.00029, Theorem 4.1, lines 715--818;
 theorem isPDivisibleChannel_iff_isPRefinable_of_irreducible_compressed_four_two
     {d m p : ℕ} (B : MPSTensor d 5) (hPer : IsPeriodic m B) (hp : 0 < p)
     (hRoot : ∀ F : Module.End ℂ (Matrix (Fin 5) (Fin 5) ℂ),
-      IsChannel F → Kraus.transferMap B = F ^ p →
+      IsChannel F → Kraus.mapLM B = F ^ p →
       ∃ (K : Fin (Channel.choiRank F) → Matrix (Fin 5) (Fin 5) ℂ)
         (V W : Submodule ℂ (Fin 5 → ℂ)),
         (∀ X, F X = Kraus.mapLM K X) ∧ finrank ℂ V = 4 ∧ finrank ℂ W = 2 ∧
         ∀ M ∈ Kraus.wordSpan K 1, ∀ v ∈ V, M *ᵥ v ∈ W) :
-    IsPDivisibleChannel (Kraus.transferMap B) p ↔ IsPRefinable B p :=
+    IsPDivisibleChannel (Kraus.mapLM B) p ↔ IsPRefinable B p :=
   ⟨fun hDiv => isPRefinable_of_isPDivisibleChannel_of_irreducible_compressed_four_two B hp
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hPer.irreducible) hDiv hRoot,
     isPDivisibleChannel_of_isPRefinable_of_isPeriodic B hPer hp⟩

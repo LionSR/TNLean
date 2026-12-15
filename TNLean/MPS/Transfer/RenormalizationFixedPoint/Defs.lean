@@ -28,13 +28,13 @@ variable {d D : ℕ}
 
 /-- The transfer-map criterion for a pure-state renormalization fixed point:
 the completely positive transfer map associated to `A` is idempotent,
-`E_A ∘ E_A = E_A` (`IsIdempotentElem (Kraus.transferMap A)`).
+`E_A ∘ E_A = E_A` (`IsIdempotentElem (Kraus.mapLM A)`).
 
 Theorem `isTransferIdempotent_iff_kraus_isometry` identifies this with the
 physical blocking-isometry relation `AA=A` of arXiv:1606.00608,
 Definition `defRFP`, lines 398--424. -/
 def IsTransferIdempotent {α : Type*} [Fintype α] (A : MPTensor α (Fin D)) : Prop :=
-  IsIdempotentElem (Kraus.transferMap A)
+  IsIdempotentElem (Kraus.mapLM A)
 
 /-- If the product letters of an MPS tensor are obtained from its letters by a
 rectangular isometry `V`, with `V†V = 1`, then the transfer map is idempotent.
@@ -57,7 +57,7 @@ theorem isTransferIdempotent_of_kraus_isometry {α : Type*} [Fintype α] [Decida
     intro j k
     simpa only [Fintype.sum_prod_type, eq_comm] using
       Matrix.sum_mul_star_eq_ite_of_conjTranspose_mul_eq_one V hV j k
-  change Kraus.transferMap A ∘ₗ Kraus.transferMap A = Kraus.transferMap A
+  change Kraus.mapLM A ∘ₗ Kraus.mapLM A = Kraus.mapLM A
   apply LinearMap.ext; intro X
   simp only [LinearMap.comp_apply, Kraus.transferMap_apply]
   -- Step 1: Distribute the outer sum and rewrite products using conjTranspose_mul.
@@ -182,8 +182,8 @@ matrix are equal to 1"). It is the transfer-map case of Mathlib's
 `IsIdempotentElem.spectrum_subset`: an idempotent has spectrum in `{0, 1}`. -/
 theorem eq_one_of_hasEigenvalue_of_isTransferIdempotent {A : MPSTensor d D}
     (hA : IsTransferIdempotent A) {μ : ℂ}
-    (hμ : Module.End.HasEigenvalue (Kraus.transferMap A) μ) (h0 : μ ≠ 0) : μ = 1 := by
-  have hE : IsIdempotentElem (Kraus.transferMap A) := hA
+    (hμ : Module.End.HasEigenvalue (Kraus.mapLM A) μ) (h0 : μ ≠ 0) : μ = 1 := by
+  have hE : IsIdempotentElem (Kraus.mapLM A) := hA
   simpa [h0] using hE.spectrum_subset ℂ hμ.mem_spectrum
 
 end MPSTensor

@@ -58,9 +58,9 @@ most `C₁/n` in `φ_N`" in the chapter's proof of `thm:ldp_depth_lower_bound` (
 version of arXiv:2307.01696, Theorem 1). -/
 theorem exists_norm_sub_inner_smul_sq_le_mpv [NeZero D] {A : MPSTensor d D} {L₀ : ℕ}
     (hL1 : 1 ≤ L₀) (hL : Kraus.IsNBlkInjective A L₀) (hA : ∑ i, (A i)ᴴ * A i = 1)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.transferMap A ρ = ρ)
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.mapLM A ρ = ρ)
     (hρtr : Matrix.trace ρ = 1) {lam₂ : ℂ}
-    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {r : ℝ} (hr : ‖lam₂‖ < r) (hr1 : r < 1) {M : ℝ} (hM : 0 ≤ M) :
     ∃ C' : ℝ, 0 ≤ C' ∧ ∀ (w Δ n N : ℕ) (hw : 0 < w) (hwΔ : w < Δ) (hn : n * Δ ≤ N),
       mpvState A N ≠ 0 →

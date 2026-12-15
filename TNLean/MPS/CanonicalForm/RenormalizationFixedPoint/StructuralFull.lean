@@ -286,7 +286,7 @@ theorem rfp_nt_structural_full_sqSum (A : MPSTensor d D) [NeZero D]
     ⟨⟨Xᴴ, X, hXhX, hXXh⟩, fun _ => rfl⟩
   have hB_rfp : IsTransferIdempotent B := hGauge.isTransferIdempotent_iff.mp hRFP
   have htr : Matrix.trace ρ ≠ 0 := ne_of_gt hρ_pd.trace_pos
-  have hB_proj : Kraus.transferMap B = fixedPointProj ρ htr := by
+  have hB_proj : Kraus.mapLM B = fixedPointProj ρ htr := by
     simpa [htr] using
       transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective
         B hB_inj hB_rfp hB_left ρ hρ_pd hB_fix
@@ -348,7 +348,7 @@ theorem rfp_nt_structural_full_sqSum (A : MPSTensor d D) [NeZero D]
       ∑ i : Fin d, B i * Y * (B i)ᴴ = ∑ p : Fin D × Fin D, K p * Y * (K p)ᴴ := by
     intro Y
     calc
-      ∑ i : Fin d, B i * Y * (B i)ᴴ = Kraus.transferMap B Y := by
+      ∑ i : Fin d, B i * Y * (B i)ᴴ = Kraus.mapLM B Y := by
         simp
       _ = fixedPointProj ρ htr Y := by
         rw [hB_proj]
@@ -776,7 +776,7 @@ line 543; single-block Lemma charact-NT-pure-RFP, lines 1271--1301).
 
 A tensor in isometry canonical form is a renormalization fixed point: if
 $A^i = X\sqrt\Lambda\,U^i X^{-1}$ with $\Lambda$ diagonal, positive,
-trace-normalized, and $U$ a unit pair-index isometry, then `Kraus.transferMap A` is
+trace-normalized, and $U$ a unit pair-index isometry, then `Kraus.mapLM A` is
 idempotent, so `IsTransferIdempotent A` holds. The source calls this implication trivial
 (line 1297).
 
@@ -807,7 +807,7 @@ theorem isTransferIdempotent_of_isIsometryCanonicalForm (A : MPSTensor d D)
   have hXDrDrX : (X * Dr) * (Dr * Xᴴ) = R := by
     rw [hR, Matrix.mul_assoc X Dr (Dr * Xᴴ), ← Matrix.mul_assoc Dr Dr Xᴴ,
       ← Matrix.mul_assoc X (Dr * Dr) Xᴴ, hDr_sq]
-  have hclosed : ∀ Y : Mat, Kraus.transferMap A Y =
+  have hclosed : ∀ Y : Mat, Kraus.mapLM A Y =
       Matrix.trace (X⁻¹ * Y * (X⁻¹)ᴴ) • R := by
     intro Y
     have hsumm : ∀ i, A i * Y * (A i)ᴴ
@@ -829,7 +829,7 @@ theorem isTransferIdempotent_of_isIsometryCanonicalForm (A : MPSTensor d D)
       show Xᴴ * (X⁻¹)ᴴ = (X⁻¹ * X)ᴴ from (Matrix.conjTranspose_mul X⁻¹ X).symm,
       hXinvX, Matrix.conjTranspose_one, Matrix.mul_one, Matrix.trace_diagonal,
       ← Complex.ofReal_sum, hΛ_sum, Complex.ofReal_one]
-  change Kraus.transferMap A ∘ₗ Kraus.transferMap A = Kraus.transferMap A
+  change Kraus.mapLM A ∘ₗ Kraus.mapLM A = Kraus.mapLM A
   apply LinearMap.ext
   intro Y
   simp only [LinearMap.comp_apply]

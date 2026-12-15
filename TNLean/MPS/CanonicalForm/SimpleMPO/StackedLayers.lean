@@ -327,9 +327,9 @@ def PeriodicVectorYieldsCyclicProjector (M : MPOTensor d D) : Prop :=
     (ρ : Matrix (Fin n) (Fin n) ℂ) (r : ℝ),
     Vᴴ * V = 1 → (∀ v : Fin D × Fin D, verticalTensor M v * V = V * B v) →
     Kraus.IsIrreducibleFamily B → ρ.PosDef → 0 < r →
-    Kraus.transferMap (ι := Fin D × Fin D) (n := Fin n) B ρ = (r : ℂ) • ρ →
+    Kraus.mapLM (ι := Fin D × Fin D) (n := Fin n) B ρ = (r : ℂ) • ρ →
     ∀ μ : ℂ,
-      Module.End.HasEigenvalue (Kraus.transferMap (ι := Fin D × Fin D) (n := Fin n) B) μ →
+      Module.End.HasEigenvalue (Kraus.mapLM (ι := Fin D × Fin D) (n := Fin n) B) μ →
       ‖μ‖ = r → μ ≠ (r : ℂ) →
       ∃ (p : ℕ) (Q : Matrix (Fin d) (Fin d) ℂ),
         p ≠ 0 ∧ Q.IsHermitian ∧ IsIdempotentElem Q ∧

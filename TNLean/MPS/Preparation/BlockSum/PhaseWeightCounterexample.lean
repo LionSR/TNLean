@@ -375,12 +375,12 @@ theorem isLeftCanonicalBNTPresentation_and_not_approximationError_le_phaseBlock 
           ((phaseBlockSector (neg_ne_zero.2 one_ne_zero)).basis k) N) atTop (𝓝 0)) ∧
       (∀ j, IsNormalTensor ((phaseBlockSector (neg_ne_zero.2 one_ne_zero)).basis j)) ∧
       (∀ j, (1 : Matrix (Fin 1) (Fin 1) ℂ).PosDef ∧ (1 : Matrix (Fin 1) (Fin 1) ℂ).IsDiag ∧
-        Kraus.transferMap ((phaseBlockSector (neg_ne_zero.2 one_ne_zero)).basis j) 1 = 1) ∧
+        Kraus.mapLM ((phaseBlockSector (neg_ne_zero.2 one_ne_zero)).basis j) 1 = 1) ∧
       (∀ i, Matrix.reindex (phaseBlockEquiv (neg_ne_zero.2 one_ne_zero))
         (phaseBlockEquiv (neg_ne_zero.2 one_ne_zero))
         ((phaseBlockSector (neg_ne_zero.2 one_ne_zero)).toTensor i) = phaseBlockTensor (-1) i) ∧
       (∀ j (lam₂ μ : ℂ), Module.End.HasEigenvalue
-          (Kraus.transferMap ((phaseBlockSector (neg_ne_zero.2 one_ne_zero)).basis j)) μ →
+          (Kraus.mapLM ((phaseBlockSector (neg_ne_zero.2 one_ne_zero)).basis j)) μ →
           μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖) ∧
       ∀ {lam₂ : ℂ}, 0 < ‖lam₂‖ → ‖lam₂‖ < 1 → ∀ {γ : ℝ}, 0 < γ → ∀ C : ℝ,
         ∃ M : ℕ, Odd M ∧

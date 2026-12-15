@@ -46,7 +46,7 @@ Theorem `Th:TIcanonical`, proof lines 765--770. -/
 theorem exists_unital_parent_representative_of_isInjective
     {d D : ℕ} [NeZero D] (A : MPSTensor d D) (hA : Kraus.IsInjective A) :
     ∃ (B : MPSTensor d D) (c : ℂ), c ≠ 0 ∧ GaugeEquiv (c • A) B ∧
-      Kraus.IsInjective B ∧ Kraus.transferMap B 1 = 1 ∧
+      Kraus.IsInjective B ∧ Kraus.mapLM B 1 = 1 ∧
       ∀ L, parentInteraction A L = parentInteraction B L := by
   have hIrr := Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A
     (Kraus.injective_implies_irreducibleCP A hA)
@@ -69,7 +69,7 @@ Source: arXiv:1010.3732, Section II.C, “Isometric form and symmetries”. -/
 theorem exists_unitary_virtual_covariance_of_isOnSiteSymmetric_unital
     {G : Type} [Group G] {d D : ℕ} [NeZero D]
     (A : MPSTensor d D) (hA : Kraus.IsInjective A)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (U : G →* Matrix.unitaryGroup (Fin d) ℂ)
     (hSym : IsOnSiteSymmetric A ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U)) :
     ∃ X : G → Matrix.unitaryGroup (Fin D) ℂ, ∀ g,
@@ -90,7 +90,7 @@ theorem exists_prepared_polarGappedInteractionPath_of_isOnSiteSymmetric
     (U : G →* Matrix.unitaryGroup (Fin d) ℂ)
     (hSym : IsOnSiteSymmetric A ((Matrix.unitaryGroup (Fin d) ℂ).subtype.comp U)) :
     ∃ (B : MPSTensor d D) (c : ℂ), c ≠ 0 ∧ GaugeEquiv (c • A) B ∧
-      Kraus.IsInjective B ∧ Kraus.transferMap B 1 = 1 ∧
+      Kraus.IsInjective B ∧ Kraus.mapLM B 1 = 1 ∧
       (∀ L, parentInteraction A L = parentInteraction B L) ∧
       Nonempty (SymmetricGappedInteractionPath U
         (LinearMap.toMatrix' (parentInteraction (polarIsometricTensor B) 2))

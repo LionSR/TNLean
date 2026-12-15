@@ -106,7 +106,7 @@ private theorem _root_.MPTensor.IsNormalTensor.exists_pgvwc07_unital_dualFixedPo
       GaugeEquiv A B ∧
       Λ.PosDef ∧
       (∑ i : α, B i * (B i)ᴴ = 1) ∧
-      Kraus.transferMap (ι := α) (n := Fin D) (fun i => (B i)ᴴ) Λ = Λ := by
+      Kraus.mapLM (ι := α) (n := Fin D) (fun i => (B i)ᴴ) Λ = Λ := by
   let : NeZero D := ⟨hA.bondDim_ne_zero⟩
   let : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
     Matrix.linftyOpNormedAddCommGroup
@@ -116,23 +116,23 @@ private theorem _root_.MPTensor.IsNormalTensor.exists_pgvwc07_unital_dualFixedPo
   obtain ⟨ρ, r, hρ, hr, hρeig⟩ :=
     exists_posDef_transferMap_eigenvector_of_irreducible
       A hIrr hA.exists_apply_ne_zero
-  have hIrrMap : IsIrreducibleMap (Kraus.transferMap (ι := α) (n := Fin D) A) :=
+  have hIrrMap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr
   have hradius :
       (spectralRadius ℂ
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.transferMap (ι := α) (n := Fin D) A))).toReal = r :=
+          (Kraus.mapLM (ι := α) (n := Fin D) A))).toReal = r :=
     spectralRadius_toReal_eq_of_posDef_eigenvector_of_irreducible_cp
-      (Kraus.transferMap (ι := α) (n := Fin D) A) (Kraus.isCPMap_mapLM A)
+      (Kraus.mapLM (ι := α) (n := Fin D) A) (Kraus.isCPMap_mapLM A)
       hIrrMap ρ r hρ hr hρeig
   have hradius_one :
       (spectralRadius ℂ
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.transferMap (ι := α) (n := Fin D) A))).toReal = 1 := by
+          (Kraus.mapLM (ι := α) (n := Fin D) A))).toReal = 1 := by
     rw [hA.spectral_radius_one]
     simp
   have hr_one : r = 1 := hradius.symm.trans hradius_one
-  have hρfix : Kraus.transferMap (ι := α) (n := Fin D) A ρ = ρ := by
+  have hρfix : Kraus.mapLM (ι := α) (n := Fin D) A ρ = ρ := by
     simpa [hr_one] using hρeig
   let C : MPTensor α (Fin D) := Kraus.unitalGauge A ρ
   have hCUnital : ∑ i : α, C i * (C i)ᴴ = 1 := by

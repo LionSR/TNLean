@@ -26,7 +26,7 @@ degenerate multi-block MPS ground spaces `groundSpace H_N E_0 = range (blockPeri
 3. `tendsto_degenerate_ground_projector_commutator_zero`: asymptotic Gram diagonalization and
    projector-commutator cancellation yielding `limitCorrelator`.
 4. `exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path`: one uniform `q ∈ (0, 1)`
-   bounding `spectrum ℂ (Kraus.transferMap (B x)) \ {1}` across all `γ ∈ [0, 1]` and blocks.
+   bounding `spectrum ℂ (Kraus.mapLM (B x)) \ {1}` across all `γ ∈ [0, 1]` and blocks.
 
 Source: Hastings–Koma, `arXiv:math-ph/0507008`, §3 (Lemma 3.1, eqs. (3.7)–(3.14));
 Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F (lines 929–953);
@@ -419,9 +419,9 @@ private theorem exists_tpGauge_of_isNormal_unital' {d D : ℕ} [NeZero D] {A : M
     (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A) :
     ∃ (B : MPSTensor d D) (ρ : Matrix (Fin D) (Fin D) ℂ) (L : ℕ),
       0 < L ∧ Kraus.IsNBlkInjective B L ∧ (∑ i, (B i)ᴴ * B i = 1) ∧
-      ρ.PosDef ∧ Kraus.transferMap B ρ = ρ ∧ Matrix.trace ρ = 1 ∧
+      ρ.PosDef ∧ Kraus.mapLM B ρ = ρ ∧ Matrix.trace ρ = 1 ∧
       GaugeEquiv A B ∧ (∀ N σ, mpv A (N := N) σ = mpv B σ) ∧
-      spectrum ℂ (Kraus.transferMap A) = spectrum ℂ (Kraus.transferMap B) := by
+      spectrum ℂ (Kraus.mapLM A) = spectrum ℂ (Kraus.mapLM B) := by
   have hLetter : ∃ i, A i ≠ 0 := by
     by_contra! hZero
     have h1 := Kraus.map_one_of_isUnital A hAU
@@ -497,16 +497,16 @@ private theorem tendsto_trace_mul_pow_zero {D₁ D₂ : ℕ}
 
 private theorem tendsto_trace_compl_pow_zero {d D : ℕ} [NeZero D]
     {C : MPSTensor d D} (hNorm : Kraus.IsNormal C) (hTP : ∑ i, (C i)ᴴ * C i = 1)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hfix : Kraus.transferMap C ρ = ρ)
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hfix : Kraus.mapLM C ρ = ρ)
     (htr : Matrix.trace ρ = 1)
     (F : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) (k : ℕ) :
     let hne : Matrix.trace ρ ≠ 0 := by rw [htr]; exact one_ne_zero
     Tendsto (fun n : ℕ ↦ LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
-        (F * (Kraus.transferMap C - fixedPointProj ρ hne) ^ (k + n)))
+        (F * (Kraus.mapLM C - fixedPointProj ρ hne) ^ (k + n)))
       atTop (𝓝 0) := by
   intro hne
   obtain ⟨_, hgap⟩ := spectralRadius_compl_lt_one_of_primitive_fixedPoint_of_irreducible_channel
-    (Kraus.transferMap C) (Kraus.isChannel_mapLM C hTP)
+    (Kraus.mapLM C) (Kraus.isChannel_mapLM C hTP)
     (isIrreducibleMap_transferMap_of_isNormal C hNorm)
     (isPrimitive_transferMap_of_isNormal C hTP hNorm) ρ hρ.posSemidef
     (fun h0 ↦ hne (by rw [h0, Matrix.trace_zero])) hfix
@@ -561,7 +561,7 @@ theorem tendsto_degenerate_ground_projector_commutator_zero
     (hNorm : ∀ x, Kraus.IsNormal (C x))
     (hTP : ∀ x, ∑ i, (C x i)ᴴ * C x i = 1)
     {ρ : ∀ x : Fin s, Matrix (Fin (D x)) (Fin (D x)) ℂ}
-    (hρ : ∀ x, (ρ x).PosDef) (hρFix : ∀ x, Kraus.transferMap (C x) (ρ x) = ρ x)
+    (hρ : ∀ x, (ρ x).PosDef) (hρFix : ∀ x, Kraus.mapLM (C x) (ρ x) = ρ x)
     (hρTr : ∀ x, Matrix.trace (ρ x) = 1)
     (hSep : BlocksNotGaugePhaseEquiv C)
     (x : Fin s) {L : ℕ} (hL : 0 < L)
@@ -611,7 +611,7 @@ theorem tendsto_degenerate_ground_projector_commutator_zero
     by_cases hyz : y = z
     · subst hyz
       have hlim : Tendsto (fun n : ℕ ↦ (1 : ℂ) + LinearMap.trace ℂ _
-          ((Kraus.transferMap (C y) - fixedPointProj (ρ y) (htrAll y)) ^ (L + t + L + n)))
+          ((Kraus.mapLM (C y) - fixedPointProj (ρ y) (htrAll y)) ^ (L + t + L + n)))
           atTop (𝓝 1) := by
         simpa only [one_mul, add_zero] using (tendsto_const_nhds (x := (1 : ℂ))).add
           (tendsto_trace_compl_pow_zero (hNorm y) (hTP y) (hρ y) (hρFix y) (hρTr y) 1
@@ -728,7 +728,7 @@ theorem tendsto_degenerate_ground_projector_commutator_zero
     have hlim := (tendsto_const_nhds
       (x := α x * β x + limitCorrelator (C x) (ρ x) htr L X Y t)).add
       (tendsto_trace_compl_pow_zero (hNorm x) (hTP x) (hρ x) (hρFix x) (hρTr x)
-        (physicalObservableTransfer (C x) L X * Kraus.transferMap (C x) ^ t *
+        (physicalObservableTransfer (C x) L X * Kraus.mapLM (C x) ^ t *
           physicalObservableTransfer (C x) L Y) 0)
     rw [add_zero] at hlim
     refine hlim.congr' ((eventually_ge_atTop 1).mono fun n hn ↦ ?_)
@@ -756,11 +756,11 @@ theorem tendsto_degenerate_ground_projector_commutator_zero
 
 private theorem eventually_mpvState_ne_zero_of_isNormal_TP {d D : ℕ} [NeZero D]
     {C : MPSTensor d D} (hNorm : Kraus.IsNormal C) (hTP : ∑ i, (C i)ᴴ * C i = 1)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hfix : Kraus.transferMap C ρ = ρ)
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hfix : Kraus.mapLM C ρ = ρ)
     (htr : Matrix.trace ρ = 1) (k : ℕ) (hk : 1 ≤ k) :
     ∀ᶠ n : ℕ in atTop, mpvState C (k + n) ≠ 0 := by
   have h1' : Tendsto (fun n : ℕ ↦ (1 : ℂ) + LinearMap.trace ℂ _
-      ((Kraus.transferMap C - fixedPointProj ρ (by rw [htr]; exact one_ne_zero)) ^ (k + n)))
+      ((Kraus.mapLM C - fixedPointProj ρ (by rw [htr]; exact one_ne_zero)) ^ (k + n)))
       atTop (𝓝 1) := by
     simpa only [one_mul, add_zero] using (tendsto_const_nhds (x := (1 : ℂ))).add
       (tendsto_trace_compl_pow_zero hNorm hTP hρ hfix htr 1 k)
@@ -789,7 +789,7 @@ along any uniformly gapped Hermitian nearest-neighbour interaction path `h` (`�
 uniform gap `Δ > 0`), there exists ONE constant `q ∈ (0, 1)` (depending only on `Δ`) such that
 every block `B x` of any unital normal `BlocksNotGaugePhaseEquiv` family spanning the periodic
 ground space of `h γ` satisfies `‖z‖ ≤ q` for every
-`z ∈ spectrum ℂ (Kraus.transferMap (B x))` with `z ≠ 1`.
+`z ∈ spectrum ℂ (Kraus.mapLM (B x))` with `z ≠ 1`.
 Source: Hastings–Koma, `arXiv:math-ph/0507008`, §3;
 SPC11, `arXiv:1010.3732`, §II.F (lines 929–953). -/
 theorem exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path {d : ℕ}
@@ -804,7 +804,7 @@ theorem exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path {d : ℕ}
         ∀ (B : ∀ x : Fin s, MPSTensor d (D x)),
           (∀ x, Kraus.IsNormal (B x)) → (∀ x, Kraus.IsUnital (B x)) →
           BlocksNotGaugePhaseEquiv B → IsMultiBlockGroundSpace (h γ) B →
-          ∀ (x : Fin s), ∀ z ∈ spectrum ℂ (Kraus.transferMap (B x)),
+          ∀ (x : Fin s), ∀ z ∈ spectrum ℂ (Kraus.mapLM (B x)),
             z ≠ 1 → ‖z‖ ≤ q := by
   classical
   obtain ⟨Δ, hΔ, hGap'⟩ := hGap

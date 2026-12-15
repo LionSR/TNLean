@@ -264,7 +264,7 @@ theorem exists_paper_cyclic_projectors_of_isPeriodic {α : Type*} [Fintype α]
     _hV_iso, _hV_range, _hEmbed⟩ :=
     exists_cyclic_sector_decomp_with_letter_and_isometry_after_blocking_of_isPeriodic A hA
   have hCyclic' :
-      ∀ k, Kraus.transferMap (fun i => (A i)ᴴ) (P (k + 1)) = P k := by
+      ∀ k, Kraus.mapLM (fun i => (A i)ᴴ) (P (k + 1)) = P k := by
     intro k
     simpa [cyclicNextOfPos, Fin.add_def] using hCyclic k
   let Q : Fin p → MatrixAlg D := fun k => P (-k)
@@ -468,9 +468,9 @@ lines 849–880, with the canonical conditions of Theorem 4. -/
 theorem pgvwc07_unital_stateVector_decomposition {d D : ℕ} [NeZero D]
     (A : MPSTensor d D) (hU : ∑ i, A i * (A i)ᴴ = 1)
     (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛ : Λ.PosDef)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hUnique : ∀ X, Kraus.transferMap A X = X → ∃ c : ℂ, X = c • 1)
-    (p : ℕ) (hp : (peripheralEigenvalues (Kraus.transferMap A)).ncard = p) :
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hUnique : ∀ X, Kraus.mapLM A X = X → ∃ c : ℂ, X = c • 1)
+    (p : ℕ) (hp : (peripheralEigenvalues (Kraus.mapLM A)).ncard = p) :
     ∃ hpPos : 0 < p,
       let _ : NeZero p := ⟨hpPos.ne'⟩
       ∃ Q : Fin p → MatrixAlg D,

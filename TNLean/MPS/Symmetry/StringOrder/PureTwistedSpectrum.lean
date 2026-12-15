@@ -43,12 +43,12 @@ theorem isIrreducibleMap_of_canonical_fixedSpace
     [NeZero D] (A : MPSTensor d D)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
     (hΛpos : Λ.PosDef)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hFix : ∀ X : Matrix (Fin D) (Fin D) ℂ,
-      Kraus.transferMap A X = X → ∃ c : ℂ, X = c • 1) :
-    IsIrreducibleMap (Kraus.transferMap A) := by
-  have hpos : IsPositiveMap (Kraus.transferMap A) := Kraus.isPositiveMap_mapLM A
+      Kraus.mapLM A X = X → ∃ c : ℂ, X = c • 1) :
+    IsIrreducibleMap (Kraus.mapLM A) := by
+  have hpos : IsPositiveMap (Kraus.mapLM A) := Kraus.isPositiveMap_mapLM A
   apply isIrreducibleMap_of_hasSpectralProperties
   refine ⟨{
     n := d
@@ -69,17 +69,17 @@ theorem isIrreducibleMap_of_canonical_fixedSpace
   · simp only [ENNReal.ofReal_one]
     apply le_antisymm
     · exact spectralRadius_le_one_of_forall_eigenvalue_norm_le_one
-        (Kraus.transferMap A)
+        (Kraus.mapLM A)
         (hpos.eigenvalue_norm_le_one_of_map_one_eq_one hNorm)
     · have hOne : (1 : ℂ) ∈ spectrum ℂ
           (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
-            (Kraus.transferMap A)) := by
+            (Kraus.mapLM A)) := by
         rw [AlgEquiv.spectrum_eq]
         exact (eigenvalue_one_of_map_one_eq_one hNorm).mem_spectrum
       rw [spectralRadius_eq_of_unital]
       simpa using (@le_iSup₂ ENNReal ℂ
         (· ∈ spectrum ℂ (Module.End.toContinuousLinearMap
-          (Matrix (Fin D) (Fin D) ℂ) (Kraus.transferMap A))) _
+          (Matrix (Fin D) (Fin D) ℂ) (Kraus.mapLM A))) _
         (fun z _ => ‖z‖ₑ) 1 hOne)
 
 
@@ -87,9 +87,9 @@ theorem isIrreducibleMap_of_canonical_fixedSpace
 most one for an irreducible canonical tensor. One-site injectivity is unnecessary.
 Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
 theorem twistedTransfer_spectralRadius_le_one_of_irreducible
-    (A : MPSTensor d D) (hIrr : IsIrreducibleMap (Kraus.transferMap A))
+    (A : MPSTensor d D) (hIrr : IsIrreducibleMap (Kraus.mapLM A))
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1)
-    (hNorm : Kraus.transferMap A 1 = 1) :
+    (hNorm : Kraus.mapLM A 1 = 1) :
     spectralRadius ℂ
       (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) ≤
       1 := by
@@ -105,9 +105,9 @@ form of PGWSVC08 Lemma 1, valid without one-site injectivity.
 Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
 theorem twistedTransfer_spectralRadius_eq_one_iff_intertwiner
     [NeZero D] (A : MPSTensor d D)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap A))
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1)
-    (hNorm : Kraus.transferMap A 1 = 1) :
+    (hNorm : Kraus.mapLM A 1 = 1) :
     spectralRadius ℂ
       (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 ↔
       ∃ (V : Matrix (Fin D) (Fin D) ℂ) (μ : ℂ),
@@ -158,7 +158,7 @@ theorem twistedTransfer_eq_phase_mul_transfer
     (V : Matrix (Fin D) (Fin D) ℂ) (μ : ℂ)
     (hInter : ∀ i, ∑ j, u i j • A j = μ • (V * A i * Vᴴ))
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    twistedTransferMap A u X = μ • (V * Kraus.transferMap A (Vᴴ * X)) := by
+    twistedTransferMap A u X = μ • (V * Kraus.mapLM A (Vᴴ * X)) := by
   calc
     twistedTransferMap A u X =
         ∑ i, (∑ j, u i j • A j) * X * (A i)ᴴ := by
@@ -166,7 +166,7 @@ theorem twistedTransfer_eq_phase_mul_transfer
       simp only [Finset.sum_mul, smul_mul_assoc]
     _ = ∑ i, (μ • (V * A i * Vᴴ)) * X * (A i)ᴴ := by
       simp_rw [hInter]
-    _ = μ • (V * Kraus.transferMap A (Vᴴ * X)) := by
+    _ = μ • (V * Kraus.mapLM A (Vᴴ * X)) := by
       simp [Matrix.mul_assoc, Matrix.mul_sum, Finset.smul_sum]
 
 /-- Purity forces every peripheral twisted eigenmatrix into the single virtual
@@ -174,9 +174,9 @@ intertwiner direction. In particular its eigenvalue equals the intertwiner phase
 Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
 theorem twistedTransfer_peripheral_eq_of_primitive
     [NeZero D] (A : MPSTensor d D)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap A))
-    (hPrim : IsPrimitive (Kraus.transferMap A))
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
+    (hPrim : IsPrimitive (Kraus.mapLM A))
+    (hNorm : Kraus.mapLM A 1 = 1)
     (u : Matrix (Fin d) (Fin d) ℂ)
     (V : Matrix (Fin D) (Fin D) ℂ) (μ : ℂ)
     (hV : V * Vᴴ = 1) (hμ : ‖μ‖ = 1)
@@ -193,7 +193,7 @@ theorem twistedTransfer_peripheral_eq_of_primitive
     calc
       X = V * (Vᴴ * X) := by rw [← Matrix.mul_assoc, hV, Matrix.one_mul]
       _ = 0 := by rw [hY, Matrix.mul_zero]
-  have hY : Kraus.transferMap A (Vᴴ * X) = (μ⁻¹ * ev) • (Vᴴ * X) := by
+  have hY : Kraus.mapLM A (Vᴴ * X) = (μ⁻¹ * ev) • (Vᴴ * X) := by
     have h := congrArg (fun Z => μ⁻¹ • (Vᴴ * Z)) hEig
     rw [twistedTransfer_eq_phase_mul_transfer A u V μ hInter] at h
     simpa [← Matrix.mul_assoc, hV', smul_smul, hμne] using h
@@ -204,10 +204,10 @@ theorem twistedTransfer_peripheral_eq_of_primitive
   have hevμ : ev = μ := by
     have h := congrArg (μ * ·) hPhase
     simpa [← mul_assoc, hμne] using h
-  have hFix : Kraus.transferMap A (Vᴴ * X) = Vᴴ * X := by
+  have hFix : Kraus.mapLM A (Vᴴ * X) = Vᴴ * X := by
     simpa [hPhase] using hY
   obtain ⟨c, hc⟩ := Kraus.fixed_eq_scalar_of_irreducible_unital A
-    (by simpa [KadisonSchwarz.IsUnitalKraus] using hNorm) hIrr (Vᴴ * X) hFix
+    (by simpa [Kraus.IsUnital] using hNorm) hIrr (Vᴴ * X) hFix
   have hcne : c ≠ 0 := by
     intro hc0
     exact hYne (by simpa [hc0] using hc)
@@ -222,9 +222,9 @@ unique up to a nonzero scalar, rather than literally equal.
 Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
 theorem twistedTransfer_peripheral_unique
     [NeZero D] (A : MPSTensor d D)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap A))
-    (hPrim : IsPrimitive (Kraus.transferMap A))
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
+    (hPrim : IsPrimitive (Kraus.mapLM A))
+    (hNorm : Kraus.mapLM A 1 = 1)
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1)
     (ev ν : ℂ) (X Y : Matrix (Fin D) (Fin D) ℂ)
     (hX : X ≠ 0) (hY : Y ≠ 0) (hev : ‖ev‖ = 1) (hν : ‖ν‖ = 1)
@@ -248,12 +248,12 @@ the existing virtual local-covariance predicate with its original meaning.
 Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
 theorem pureCanonical_spectralRadius_eq_one_iff_localSymmetry
     [NeZero D] (A : MPSTensor d D)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap A))
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
     (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1) :
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1) :
     spectralRadius ℂ
       (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) (twistedTransferMap A u)) = 1 ↔
       IsLocalSymmetry A u Λ := by
@@ -276,19 +276,19 @@ Source: arXiv:0802.0447, lines 147–162. -/
 theorem pureCanonical_isIrreducibleMap_and_isPrimitive
     [NeZero D] (A : MPSTensor d D)
     (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛpos : Λ.PosDef)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hPure : ∀ (ev : ℂ) (X : Matrix (Fin D) (Fin D) ℂ),
-      X ≠ 0 → ‖ev‖ = 1 → Kraus.transferMap A X = ev • X →
+      X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
       ev = 1 ∧ ∃ c : ℂ, X = c • 1) :
-    IsIrreducibleMap (Kraus.transferMap A) ∧ IsPrimitive (Kraus.transferMap A) := by
-  have hIrr : IsIrreducibleMap (Kraus.transferMap A) :=
+    IsIrreducibleMap (Kraus.mapLM A) ∧ IsPrimitive (Kraus.mapLM A) := by
+  have hIrr : IsIrreducibleMap (Kraus.mapLM A) :=
     isIrreducibleMap_of_canonical_fixedSpace A Λ hΛpos hΛfix hNorm fun X hX => by
       rcases eq_or_ne X 0 with rfl | hXne
       · exact ⟨0, by simp⟩
       · exact (hPure 1 X hXne (by simp) (by simpa using hX)).2
-  have hPrim : IsPrimitive (Kraus.transferMap A) := by
-    apply isPrimitive_of_unique_norm_one (Kraus.transferMap A) 1 hNorm one_ne_zero
+  have hPrim : IsPrimitive (Kraus.mapLM A) := by
+    apply isPrimitive_of_unique_norm_one (Kraus.mapLM A) 1 hNorm one_ne_zero
     intro ev hEig hev
     obtain ⟨X, hX⟩ := hEig.exists_hasEigenvector
     exact (hPure ev X hX.2 hev hX.apply_eq_smul).1
@@ -304,10 +304,10 @@ theorem pureCanonical_twistedTransfer_spectral_lemma
     [NeZero D] (A : MPSTensor d D)
     (Λ : Matrix (Fin D) (Fin D) ℂ)
     (hΛpos : Λ.PosDef) (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hPure : ∀ (ev : ℂ) (X : Matrix (Fin D) (Fin D) ℂ),
-      X ≠ 0 → ‖ev‖ = 1 → Kraus.transferMap A X = ev • X →
+      X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
       ev = 1 ∧ ∃ c : ℂ, X = c • 1)
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1) :
     spectralRadius ℂ
@@ -420,8 +420,8 @@ including the principal phase representative `0 ≤ θ < 2π`.
 Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
 theorem twistedTransfer_spectralRadius_eq_one_iff_eigenbasis
     [NeZero D] (A : MPSTensor d D)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap A))
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
+    (hNorm : Kraus.mapLM A 1 = 1)
     (u W : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1) (hW : W * Wᴴ = 1)
     (θj : Fin d → ℝ)
     (hDiag : W * u = Matrix.diagonal (fun j => Complex.exp (θj j * Complex.I)) * W) :
@@ -497,9 +497,9 @@ private theorem stationaryBlockDensity_invariant_iff_spectralRadius_eq_one_of_ir
     (A : MPSTensor d D)
     (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛpos : Λ.PosDef)
     (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
-    (hIrr : IsIrreducibleMap (Kraus.transferMap A))
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1) :
     (∀ N, blockKron N u * stationaryBlockDensity A Λ N * (blockKron N u)ᴴ =
       stationaryBlockDensity A Λ N) ↔
@@ -547,10 +547,10 @@ theorem stationaryBlockDensity_invariant_iff_spectralRadius_eq_one
     (A : MPSTensor d D)
     (Λ : Matrix (Fin D) (Fin D) ℂ) (hΛpos : Λ.PosDef)
     (hΛtr : Matrix.trace Λ = 1)
-    (hΛfix : Kraus.transferMap (fun i => (A i)ᴴ) Λ = Λ)
-    (hNorm : Kraus.transferMap A 1 = 1)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (hNorm : Kraus.mapLM A 1 = 1)
     (hPure : ∀ (ev : ℂ) (X : Matrix (Fin D) (Fin D) ℂ),
-      X ≠ 0 → ‖ev‖ = 1 → Kraus.transferMap A X = ev • X →
+      X ≠ 0 → ‖ev‖ = 1 → Kraus.mapLM A X = ev • X →
         ev = 1 ∧ ∃ c : ℂ, X = c • 1)
     (u : Matrix (Fin d) (Fin d) ℂ) (hu : u * uᴴ = 1) :
     (∀ N, blockKron N u * stationaryBlockDensity A Λ N * (blockKron N u)ᴴ =

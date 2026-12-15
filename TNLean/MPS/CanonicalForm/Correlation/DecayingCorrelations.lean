@@ -127,7 +127,7 @@ noncomputable def physicalConnectedCorrelator (A : MPSTensor d D)
     (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ)
     (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ) (n : ℕ) : ℂ :=
   Matrix.trace (physicalObservableTransfer A L₁ X
-    (((Kraus.transferMap A - fixedPointProj ρ hρ) ^ n)
+    (((Kraus.mapLM A - fixedPointProj ρ hρ) ^ n)
       (physicalObservableTransfer A L₂ Y ρ -
         fixedPointProj ρ hρ (physicalObservableTransfer A L₂ Y ρ))))
 
@@ -172,12 +172,12 @@ Reference: arXiv:2011.12127, Section II.B.3, lines 433–441. -/
 theorem physicalConnectedCorrelator_eq_twoPoint_sub
     (A : MPSTensor d D) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (htr : Matrix.trace ρ ≠ 0) (hTr : Matrix.trace ρ = 1)
-    (hTP : ∑ i, (A i)ᴴ * A i = 1) (hFix : Kraus.transferMap A ρ = ρ)
+    (hTP : ∑ i, (A i)ᴴ * A i = 1) (hFix : Kraus.mapLM A ρ = ρ)
     (L₁ L₂ : ℕ) (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ)
     (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ) (n : ℕ) :
     physicalConnectedCorrelator A ρ htr L₁ L₂ X Y n =
       Matrix.trace (physicalObservableTransfer A L₁ X
-        (((Kraus.transferMap A) ^ n) (physicalObservableTransfer A L₂ Y ρ))) -
+        (((Kraus.mapLM A) ^ n) (physicalObservableTransfer A L₂ Y ρ))) -
       Matrix.trace (physicalObservableTransfer A L₁ X ρ) *
         Matrix.trace (physicalObservableTransfer A L₂ Y ρ) := by
   rw [physicalConnectedCorrelator, compl_pow_apply_centered _ _ htr
@@ -190,12 +190,12 @@ proof of Lemma 2. -/
 theorem physicalConnectedCorrelator_eq_compl_pow_of_pos
     (A : MPSTensor d D) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (htr : Matrix.trace ρ ≠ 0) (hTP : ∑ i, (A i)ᴴ * A i = 1)
-    (hFix : Kraus.transferMap A ρ = ρ)
+    (hFix : Kraus.mapLM A ρ = ρ)
     (L₁ L₂ : ℕ) (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ)
     (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ) {n : ℕ} (hn : 1 ≤ n) :
     physicalConnectedCorrelator A ρ htr L₁ L₂ X Y n =
       Matrix.trace (physicalObservableTransfer A L₁ X
-        (((Kraus.transferMap A - fixedPointProj ρ htr) ^ n)
+        (((Kraus.mapLM A - fixedPointProj ρ htr) ^ n)
           (physicalObservableTransfer A L₂ Y ρ))) := by
   rw [physicalConnectedCorrelator, compl_pow_apply_centered _ _ htr
     (Kraus.isTracePreservingMap_mapLM_of_isTP A hTP) hFix,
@@ -209,11 +209,11 @@ proof of Lemma 2. -/
 theorem limitCorrelator_eq_compl_pow_of_pos
     (A : MPSTensor d D) (ρ : Matrix (Fin D) (Fin D) ℂ)
     (htr : Matrix.trace ρ ≠ 0) (hTP : ∑ i, (A i)ᴴ * A i = 1)
-    (hFix : Kraus.transferMap A ρ = ρ) (L : ℕ)
+    (hFix : Kraus.mapLM A ρ = ρ) (L : ℕ)
     (X Y : Matrix (Cfg d L) (Cfg d L) ℂ) {n : ℕ} (hn : 1 ≤ n) :
     limitCorrelator A ρ htr L X Y n =
       Matrix.trace (physicalObservableTransfer A L X
-        (((Kraus.transferMap A - fixedPointProj ρ htr) ^ n)
+        (((Kraus.mapLM A - fixedPointProj ρ htr) ^ n)
           (physicalObservableTransfer A L Y ρ))) :=
   physicalConnectedCorrelator_eq_compl_pow_of_pos A ρ htr hTP hFix L L X Y hn
 
@@ -231,7 +231,7 @@ lemma exists_limitCorrelator_eq_pow {A : MPSTensor d D} {L : ℕ}
     (hL : Kraus.IsNBlkInjective A L) (hA : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : Matrix.trace ρ = 1)
     {R : Matrix (Fin D) (Fin D) ℂ} {lam : ℂ} (hR : R ≠ 0)
-    (hRlam : Kraus.transferMap A R = lam • R) (hlam : lam ≠ 1) :
+    (hRlam : Kraus.mapLM A R = lam • R) (hlam : lam ≠ 1) :
     ∃ X Y : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ,
       ∀ (htr : Matrix.trace ρ ≠ 0) (t : ℕ), limitCorrelator A ρ htr L X Y t = lam ^ t := by
   classical
@@ -239,12 +239,12 @@ lemma exists_limitCorrelator_eq_pow {A : MPSTensor d D} {L : ℕ}
   have hP : ∀ Z, fixedPointProj ρ htr Z = Matrix.trace Z • ρ := fun Z ↦ by
     simp [fixedPointProj, hρ]
   have htrR : Matrix.trace R = 0 := by
-    have h : Matrix.trace (Kraus.transferMap A R) = Matrix.trace R :=
+    have h : Matrix.trace (Kraus.mapLM A R) = Matrix.trace R :=
       Kraus.isTracePreservingMap_mapLM_of_isTP A hA R
     rw [hRlam, Matrix.trace_smul, smul_eq_mul] at h
     have : (lam - 1) * Matrix.trace R = 0 := by rw [sub_mul, h, one_mul, sub_self]
     exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hlam)
-  have hpow : ∀ t : ℕ, ((Kraus.transferMap A - fixedPointProj ρ htr) ^ t) R = lam ^ t • R := by
+  have hpow : ∀ t : ℕ, ((Kraus.mapLM A - fixedPointProj ρ htr) ^ t) R = lam ^ t • R := by
     intro t
     induction t with
     | zero => simp
@@ -293,7 +293,7 @@ theorem norm_transfer_spectrum_le_of_limitCorrelator_bound
     (hCorr : ∀ X Y : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ,
       ∃ C : ℝ, ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n →
         ‖limitCorrelator A ρ (by rw [hρ]; exact one_ne_zero) L X Y n‖ ≤ C * r ^ n)
-    {lam : ℂ} (hlam : lam ∈ spectrum ℂ (Kraus.transferMap A)) (hlamOne : lam ≠ 1) :
+    {lam : ℂ} (hlam : lam ∈ spectrum ℂ (Kraus.mapLM A)) (hlamOne : lam ≠ 1) :
     ‖lam‖ ≤ r := by
   classical
   have hEigen := Module.End.hasEigenvalue_iff_mem_spectrum.mpr hlam

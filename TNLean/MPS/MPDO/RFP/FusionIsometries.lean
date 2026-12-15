@@ -66,17 +66,17 @@ abbrev FusionBondSpace (D : ℕ) : Type :=
 alphabet blocked over `n` physical sites. -/
 noncomputable def blockedTransferMap (M : MPOTensor d D) (n : ℕ) :
     FusionBondSpace D →ₗ[ℂ] FusionBondSpace D :=
-  Kraus.transferMap (Kraus.block M n)
+  Kraus.mapLM (Kraus.block M n)
 
 /-- Blocking an MPO tensor on the pair alphabet raises the transfer map to the corresponding
 power. -/
 @[simp] theorem blockedTransferMap_eq_pow (M : MPOTensor d D) (n : ℕ) :
-    blockedTransferMap M n = (Kraus.transferMap M) ^ n := by
+    blockedTransferMap M n = (Kraus.mapLM M) ^ n := by
   rw [blockedTransferMap, Kraus.transferMap_block]
 
 /-- At blocked size `1`, the blocked transfer map is the original transfer map. -/
 @[simp] theorem blockedTransferMap_one (M : MPOTensor d D) :
-    blockedTransferMap M 1 = Kraus.transferMap M := by
+    blockedTransferMap M 1 = Kraus.mapLM M := by
   rw [blockedTransferMap_eq_pow (M := M), pow_one]
 
 /-- Transfer-retract datum at blocked size `n`.
@@ -170,8 +170,8 @@ theorem transferRetractData_one_iff_isTransferIdempotent (M : MPOTensor d D) :
 transfer map coincides with the original transfer map. -/
 theorem blockedTransferMap_eq_transferMap_of_isTransferIdempotent {M : MPOTensor d D}
     (hM : MPSTensor.IsTransferIdempotent M) {n : ℕ} (hn : 0 < n) :
-    blockedTransferMap M n = Kraus.transferMap M := by
-  have hIdem : IsIdempotentElem (Kraus.transferMap M) := hM
+    blockedTransferMap M n = Kraus.mapLM M := by
+  have hIdem : IsIdempotentElem (Kraus.mapLM M) := hM
   simpa only [blockedTransferMap_eq_pow] using hIdem.pow_eq (Nat.ne_of_gt hn)
 
 /-- Under doubled-index transfer-map idempotence, every positive blocked

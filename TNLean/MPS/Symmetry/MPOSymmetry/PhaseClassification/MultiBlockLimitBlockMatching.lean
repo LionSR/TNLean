@@ -66,7 +66,7 @@ private theorem exists_faithful_adjoint_fixed_of_isNormal_unital {d D : ℕ} [Ne
 
 private theorem finrank_transferFixed_eq_one_of_isNormal_unital {d D : ℕ} [NeZero D]
     {A : MPSTensor d D} (hN : Kraus.IsNormal A) (hU : Kraus.IsUnital A) :
-    Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap A) 1) = 1 := by
+    Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1 := by
   have h1 : Kraus.mapLM A 1 = ((1 : ℝ) : ℂ) • (1 : Matrix (Fin D) (Fin D) ℂ) := by
     simpa only [Kraus.mapLM_apply, Complex.ofReal_one, one_smul] using
       Kraus.map_one_of_isUnital A hU
@@ -126,8 +126,8 @@ theorem exists_unitary_unitPhase_of_gaugePhaseEquiv_isNormal_unital {d D : ℕ} 
         rw [Matrix.one_mulVec, hstar] at hpos
         simpa only [M, Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul]
           using hpos⟩
-  have hUnitalEq : Kraus.transferMap C₂ M = (((‖c‖ ^ 2 : ℝ) : ℂ)⁻¹) • M := by
-    have h1 : ((‖c‖ ^ 2 : ℝ) : ℂ) • (Xm * Kraus.transferMap C₂ M * Xmᴴ) = 1 := by
+  have hUnitalEq : Kraus.mapLM C₂ M = (((‖c‖ ^ 2 : ℝ) : ℂ)⁻¹) • M := by
+    have h1 : ((‖c‖ ^ 2 : ℝ) : ℂ) • (Xm * Kraus.mapLM C₂ M * Xmᴴ) = 1 := by
       have hcc : c * star c = ((‖c‖ ^ 2 : ℝ) : ℂ) := by
         rw [Complex.star_def, Complex.mul_conj', Complex.ofReal_pow]
       rw [← hU₁]; simp only [hC, Matrix.conjTranspose_smul, Matrix.conjTranspose_mul,
@@ -147,7 +147,7 @@ theorem exists_unitary_unitPhase_of_gaugePhaseEquiv_isNormal_unital {d D : ℕ} 
   have htrPos : 0 < (τ₂ * M).trace :=
     hτ₂pd.trace_mul_pos_of_posSemidef_of_ne_zero hMpd.posSemidef hMpd.isUnit.ne_zero
   have hcNorm : ‖c‖ = 1 := by
-    have hpair : (τ₂ * Kraus.transferMap C₂ M).trace = (τ₂ * M).trace := by
+    have hpair : (τ₂ * Kraus.mapLM C₂ M).trace = (τ₂ * M).trace := by
       have h := Kraus.trace_mul_mapLM_adjoint C₂ rfl τ₂ M
       simp only [Kraus.mapLM_apply, Kraus.map_apply, Matrix.conjTranspose_conjTranspose] at h
       rwa [show (∑ i, (C₂ i)ᴴ * τ₂ * C₂ i) = τ₂ from hτ₂fix] at h
@@ -157,9 +157,9 @@ theorem exists_unitary_unitPhase_of_gaugePhaseEquiv_isNormal_unital {d D : ℕ} 
         inv_eq_one.mp (mul_right_cancel₀ htrPos.ne' (by simpa only [one_mul] using hpair))
       exact_mod_cast h1
     nlinarith [norm_nonneg c]
-  have hMfix : Kraus.transferMap C₂ M = M := by
+  have hMfix : Kraus.mapLM C₂ M = M := by
     simpa only [hcNorm, one_pow, Complex.ofReal_one, inv_one, one_smul] using hUnitalEq
-  have h1C₂ : Kraus.transferMap C₂ 1 = 1 := Kraus.map_one_of_isUnital C₂ hU₂
+  have h1C₂ : Kraus.mapLM C₂ 1 = 1 := Kraus.map_one_of_isUnital C₂ hU₂
   have hspan := eq_span_singleton_of_mem_of_finrank_eq_one
     (finrank_transferFixed_eq_one_of_isNormal_unital hN₂ hU₂)
     (Module.End.mem_eigenspace_iff.mpr (by rw [one_smul]; exact h1C₂)) one_ne_zero
@@ -371,11 +371,11 @@ private theorem limit_block_compression_props {d k E : ℕ} [NeZero k]
     {K : Matrix (Fin k) (Fin E) ℂ} (hK : K.IsIsometry) (hSupport : K * Kᴴ = hτPSD.supportProj)
     {C : MPSTensor d E} (hC : ∀ i, C i = Kᴴ * b i * K)
     {q : ℝ} (hq1 : q < 1)
-    (hSpecB : ∀ n, ∀ z ∈ spectrum ℂ (Kraus.transferMap (B n)), z ≠ 1 → ‖z‖ ≤ q) :
+    (hSpecB : ∀ n, ∀ z ∈ spectrum ℂ (Kraus.mapLM (B n)), z ≠ 1 → ‖z‖ ≤ q) :
     0 < E ∧ Kraus.IsNormal C ∧ Kraus.IsUnital C ∧ Kraus.IsUnital b ∧
       Kraus.adjointMap b τ = τ ∧ τ.trace = 1 ∧
-      Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b) 1) = 1 ∧
-      (∀ z ∈ spectrum ℂ (Kraus.transferMap b), z ≠ 1 → ‖z‖ ≤ q) := by
+      Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b) 1) = 1 ∧
+      (∀ z ∈ spectrum ℂ (Kraus.mapLM b), z ≠ 1 → ‖z‖ ≤ q) := by
   have hbU : Kraus.IsUnital b := tendsto_nhds_unique
     (tendsto_finsetSum _ fun i _ ↦ (tendsto_pi_nhds.mp hbLim i).mul
       (continuous_id.matrix_conjTranspose.continuousAt.tendsto.comp (tendsto_pi_nhds.mp hbLim i)))
@@ -389,10 +389,10 @@ private theorem limit_block_compression_props {d k E : ℕ} [NeZero k]
     (continuous_id.matrix_trace.continuousAt.tendsto.comp hτLim)
     (tendsto_const_nhds.congr fun n ↦ (hσTr n).symm)
   let f : ℕ → Matrix (Fin k) (Fin k) ℂ →L[ℂ] Matrix (Fin k) (Fin k) ℂ :=
-    fun n ↦ (Kraus.transferMap (B n)).toContinuousLinearMap
+    fun n ↦ (Kraus.mapLM (B n)).toContinuousLinearMap
   let f₀ : Matrix (Fin k) (Fin k) ℂ →L[ℂ] Matrix (Fin k) (Fin k) ℂ :=
-    (Kraus.transferMap b).toContinuousLinearMap
-  have hcont : Continuous (fun A : MPSTensor d k ↦ (Kraus.transferMap A).toContinuousLinearMap) :=
+    (Kraus.mapLM b).toContinuousLinearMap
+  have hcont : Continuous (fun A : MPSTensor d k ↦ (Kraus.mapLM A).toContinuousLinearMap) :=
     continuous_clm_apply.mpr fun Z ↦ by
       change Continuous (fun A : MPSTensor d k ↦ ∑ i : Fin d, A i * Z * (A i)ᴴ)
       exact continuous_finsetSum Finset.univ fun i _ ↦
@@ -404,10 +404,10 @@ private theorem limit_block_compression_props {d k E : ℕ} [NeZero k]
     (Kraus.isPositiveMap_mapLM _) (Kraus.map_one_of_isUnital _ (hBU n))
     (finrank_transferFixed_eq_one_of_isNormal_unital (hBNorm n) (hBU n))
   have hFix1 : ∀ n, f n 1 = 1 := fun n ↦ Kraus.map_one_of_isUnital _ (hBU n)
-  have hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap b) 1) = 1 := by
+  have hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b) 1) = 1 := by
     have hEq := ContinuousLinearMap.eigenspace_one_limit_eq_span_of_uniform_spectrum_bound
       f f₀ hf (1 : Matrix (Fin k) (Fin k) ℂ) one_ne_zero hFix1 hSimple q hq1 hSpecB
-    change Module.End.eigenspace (Kraus.transferMap b) 1 =
+    change Module.End.eigenspace (Kraus.mapLM b) 1 =
       Submodule.span ℂ {(1 : Matrix (Fin k) (Fin k) ℂ)} at hEq
     rw [hEq]; exact finrank_span_singleton one_ne_zero
   have hSpecb := ContinuousLinearMap.spectrum_limit_norm_le_of_uniform_nontrivial_bound
@@ -451,11 +451,11 @@ theorem exists_limit_block_match_of_groundSpace {d s : ℕ} {D₀ k E : Fin s �
     {C : ∀ x : Fin s, MPSTensor d (E x)}
     (hC : ∀ x i, C x i = (K x)ᴴ * b x i * K x)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
-    (hSpecB : ∀ n x, ∀ z ∈ spectrum ℂ (Kraus.transferMap (B n x)), z ≠ 1 → ‖z‖ ≤ q) :
+    (hSpecB : ∀ n x, ∀ z ∈ spectrum ℂ (Kraus.mapLM (B n x)), z ≠ 1 → ‖z‖ ≤ q) :
     (∀ x, 0 < E x ∧ Kraus.IsNormal (C x) ∧ Kraus.IsUnital (C x) ∧ Kraus.IsUnital (b x) ∧
       Kraus.adjointMap (b x) (τ x) = τ x ∧ (τ x).trace = 1 ∧
-      Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap (b x)) 1) = 1 ∧
-      (∀ z ∈ spectrum ℂ (Kraus.transferMap (b x)), z ≠ 1 → ‖z‖ ≤ q)) ∧
+      Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM (b x)) 1) = 1 ∧
+      (∀ z ∈ spectrum ℂ (Kraus.mapLM (b x)), z ≠ 1 → ‖z‖ ≤ q)) ∧
     ∃ (σ : Fin s → Fin s) (hdim : ∀ x, E x = D₀ (σ x))
       (ω : Fin s → ℂ) (U : ∀ x, Matrix.unitaryGroup (Fin (D₀ (σ x))) ℂ),
       (∀ x, ‖ω x‖ = 1) ∧
@@ -466,8 +466,8 @@ theorem exists_limit_block_match_of_groundSpace {d s : ℕ} {D₀ k E : Fin s �
   have : ∀ x, NeZero (k x) := fun x ↦ ⟨(hk x).ne'⟩
   have hbProps : ∀ x, 0 < E x ∧ Kraus.IsNormal (C x) ∧ Kraus.IsUnital (C x) ∧
       Kraus.IsUnital (b x) ∧ Kraus.adjointMap (b x) (τ x) = τ x ∧ (τ x).trace = 1 ∧
-      Module.finrank ℂ (Module.End.eigenspace (Kraus.transferMap (b x)) 1) = 1 ∧
-      (∀ z ∈ spectrum ℂ (Kraus.transferMap (b x)), z ≠ 1 → ‖z‖ ≤ q) := fun x ↦
+      Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM (b x)) 1) = 1 ∧
+      (∀ z ∈ spectrum ℂ (Kraus.mapLM (b x)), z ≠ 1 → ‖z‖ ≤ q) := fun x ↦
     limit_block_compression_props (fun n ↦ hBNorm n x) (fun n ↦ hBU n x)
       (fun n ↦ hσFix n x) (fun n ↦ hσTr n x) (hbLim x) (hτLim x) (hτPSD x)
       (hK x) (hSupport x) (hC x) hq1 (fun n ↦ hSpecB n x)

@@ -34,7 +34,7 @@ noncomputable def alternativeRoot : MPSTensor 7 7 :=
     Matrix.single 6 5 1, Matrix.single 0 6 1]
 
 private theorem alternativeRoot_map_eq (X : Matrix (Fin 7) (Fin 7) ℂ) :
-    Kraus.transferMap alternativeRoot X =
+    Kraus.mapLM alternativeRoot X =
       Matrix.single 1 1 ((2 : ℂ)⁻¹ * X 0 0) + Matrix.single 2 2 ((2 : ℂ)⁻¹ * X 0 0) +
         (Matrix.single 3 3 (X 1 1) + Matrix.single 3 4 (X 1 2) + Matrix.single 4 3 (X 2 1) +
           Matrix.single 4 4 (X 2 2)) + Matrix.single 5 5 (X 3 3) + Matrix.single 5 5 (X 4 4) +
@@ -47,7 +47,7 @@ private theorem alternativeRoot_map_eq (X : Matrix (Fin 7) (Fin 7) ℂ) :
 
 private theorem alternativeRoot_map_apply (X : Matrix (Fin 7) (Fin 7) ℂ)
     (a b : Fin 7) :
-    (Kraus.transferMap alternativeRoot X) a b =
+    (Kraus.mapLM alternativeRoot X) a b =
       if a = b then
         ![X 6 6, (2 : ℂ)⁻¹ * X 0 0, (2 : ℂ)⁻¹ * X 0 0,
           X 1 1, X 2 2, X 3 3 + X 4 4, X 5 5] a
@@ -68,11 +68,11 @@ theorem alternativeRoot_isTP : Kraus.IsTP alternativeRoot := by
     Matrix.mul_add, Matrix.smul_single, Complex.invSqrtTwo_mul_self]
 
 /-- The alternative seven-letter tensor defines a quantum channel. -/
-theorem alternativeRoot_isChannel : IsChannel (Kraus.transferMap alternativeRoot) :=
+theorem alternativeRoot_isChannel : IsChannel (Kraus.mapLM alternativeRoot) :=
   Kraus.isChannel_mapLM alternativeRoot alternativeRoot_isTP
 
 /-- The alternative root has exactly seven independent Kraus operators. -/
-theorem choiRank_alternativeRoot : Channel.choiRank (Kraus.transferMap alternativeRoot) = 7 := by
+theorem choiRank_alternativeRoot : Channel.choiRank (Kraus.mapLM alternativeRoot) = 7 := by
   rw [Channel.choiRank_mapLM_eq_finrank_span]
   have hli : LinearIndependent ℂ alternativeRoot := by
     rw [Fintype.linearIndependent_iff]
@@ -89,12 +89,12 @@ theorem choiRank_alternativeRoot : Channel.choiRank (Kraus.transferMap alternati
 The preceding reset prepares the normalized identity, and the following
 reset takes the trace. Source context: arXiv:1708.00029, Theorem 4.1 converse. -/
 theorem transferMap_square_eq_alternativeRoot_pow :
-    Kraus.transferMap square = (Kraus.transferMap alternativeRoot) ^ 2 := by
+    Kraus.mapLM square = (Kraus.mapLM alternativeRoot) ^ 2 := by
   apply LinearMap.ext
   intro X
   rw [pow_two]
-  change Kraus.transferMap square X =
-    Kraus.transferMap alternativeRoot (Kraus.transferMap alternativeRoot X)
+  change Kraus.mapLM square X =
+    Kraus.mapLM alternativeRoot (Kraus.mapLM alternativeRoot X)
   ext a b
   rw [square_map_apply, alternativeRoot_map_apply]
   by_cases hab : a = b
@@ -113,7 +113,7 @@ Theorem 4.1 converse; this is a singular-target example, not the general
 root-selection assertion. -/
 theorem square_isPRefinable : IsPRefinable square 2 := by
   apply isPRefinable_of_channel_root_hasKrausRankLE square (by norm_num)
-    (Kraus.transferMap alternativeRoot) transferMap_square_eq_alternativeRoot_pow
+    (Kraus.mapLM alternativeRoot) transferMap_square_eq_alternativeRoot_pow
   exact ⟨7, by norm_num, alternativeRoot, by intro X; simp⟩
 
 end MPSTensor.CyclicResetCounterexample

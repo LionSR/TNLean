@@ -40,7 +40,7 @@ of the operator-Schmidt left factor collects the same length-L word sum as the
 L-fold transfer map evaluated on the matrix unit e_{b₂,a₂}. -/
 theorem schmidtLeft_gram_apply (A : MPSTensor d D) (L : ℕ) (a b : Fin D × Fin D) :
     ((schmidtLeft A L)ᴴ * schmidtLeft A L) a b
-      = ((Kraus.transferMap A ^ L) (Matrix.single b.2 a.2 1)) b.1 a.1 := by
+      = ((Kraus.mapLM A ^ L) (Matrix.single b.2 a.2 1)) b.1 a.1 := by
   rw [Matrix.mul_apply, Kraus.mapLM_pow_apply, Matrix.sum_apply]
   refine Finset.sum_congr rfl (fun σ _ => ?_)
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, schmidtLeft, Matrix.of_apply,
@@ -56,7 +56,7 @@ theorem schmidtLeft_gram_eq_of_isTransferIdempotent
     (A : MPSTensor d D) (hRFP : IsTransferIdempotent A)
     {L : ℕ} (hL : 1 ≤ L) :
     (schmidtLeft A L)ᴴ * schmidtLeft A L = (schmidtLeft A 1)ᴴ * schmidtLeft A 1 := by
-  have hIdem : IsIdempotentElem (Kraus.transferMap A) := hRFP
+  have hIdem : IsIdempotentElem (Kraus.mapLM A) := hRFP
   ext a b
   rw [schmidtLeft_gram_apply, schmidtLeft_gram_apply,
     hIdem.pow_eq (by omega : L ≠ 0), pow_one]
@@ -72,7 +72,7 @@ noncomputable def schmidtRight (A : MPSTensor d D) (M : ℕ) :
 `schmidtLeft_gram_apply`). -/
 theorem schmidtRight_gram_apply (A : MPSTensor d D) (M : ℕ) (p q : Fin D × Fin D) :
     (schmidtRight A M * (schmidtRight A M)ᴴ) p q
-      = ((Kraus.transferMap A ^ M) (Matrix.single p.1 q.1 1)) p.2 q.2 := by
+      = ((Kraus.mapLM A ^ M) (Matrix.single p.1 q.1 1)) p.2 q.2 := by
   rw [Matrix.mul_apply, Kraus.mapLM_pow_apply, Matrix.sum_apply]
   refine Finset.sum_congr rfl (fun σ _ => ?_)
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, schmidtRight, Matrix.of_apply,
@@ -85,7 +85,7 @@ theorem schmidtRight_gram_eq_of_isTransferIdempotent
     (A : MPSTensor d D) (hRFP : IsTransferIdempotent A)
     {M : ℕ} (hM : 1 ≤ M) :
     schmidtRight A M * (schmidtRight A M)ᴴ = schmidtRight A 1 * (schmidtRight A 1)ᴴ := by
-  have hIdem : IsIdempotentElem (Kraus.transferMap A) := hRFP
+  have hIdem : IsIdempotentElem (Kraus.mapLM A) := hRFP
   ext p q
   rw [schmidtRight_gram_apply, schmidtRight_gram_apply,
     hIdem.pow_eq (by omega : M ≠ 0), pow_one]

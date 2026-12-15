@@ -80,7 +80,7 @@ lemma twistedTransferMap_apply (A : MPSTensor d D)
 map with `u = 1`. -/
 lemma twistedTransferMap_one (A : MPSTensor d D)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    twistedTransferMap A 1 X = Kraus.transferMap A X := by
+    twistedTransferMap A 1 X = Kraus.mapLM A X := by
   simp only [twistedTransferMap_apply, Kraus.transferMap_apply,
     Matrix.one_apply]
   refine Finset.sum_congr rfl fun n _ => ?_
@@ -109,7 +109,7 @@ lemma transferMap_twistedMixedCompanion_eq (A : MPSTensor d D)
     (u : Matrix (Fin d) (Fin d) ℂ)
     (hu : u * uᴴ = 1)
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    Kraus.transferMap (twistedMixedCompanion A u) X = Kraus.transferMap A X := by
+    Kraus.mapLM (twistedMixedCompanion A u) X = Kraus.mapLM A X := by
   simpa only [Kraus.transferMap_apply] using
     kraus_same_map_of_isometry_combination (twistedMixedCompanion A u) A uᴴ
       (by simpa only [Matrix.conjTranspose_conjTranspose] using hu)
@@ -376,8 +376,8 @@ $$\mathcal{E}(V X V^\dagger) = V \, \mathcal{E}(X) \, V^\dagger$$
 The transfer map commutes with virtual conjugation by `V`. -/
 def CondC2 : Prop :=
   ∀ X : Matrix (Fin D) (Fin D) ℂ,
-    Kraus.transferMap A (V * X * Vᴴ) =
-      V * Kraus.transferMap A X * Vᴴ
+    Kraus.mapLM A (V * X * Vᴴ) =
+      V * Kraus.mapLM A X * Vᴴ
 
 /-- **Condition C3** (doubled transfer-matrix commutation):
 The doubled transfer matrix `E = ∑_j A_j ⊗ Ā_j` commutes with
@@ -477,21 +477,21 @@ theorem condC2_imp_condC1_of_injective
     ∃ u : Matrix (Fin d) (Fin d) ℂ, u * uᴴ = 1 ∧ CondC1 A u V := by
   let B : MPSTensor d D := fun i => V * A i * Vᴴ
   have hB_eq : ∀ X : Matrix (Fin D) (Fin D) ℂ,
-      Kraus.transferMap B X = Kraus.transferMap A X := by
+      Kraus.mapLM B X = Kraus.mapLM A X := by
     intro X
     calc
-      Kraus.transferMap B X
-          = V * Kraus.transferMap A (Vᴴ * X * V) * Vᴴ := by
+      Kraus.mapLM B X
+          = V * Kraus.mapLM A (Vᴴ * X * V) * Vᴴ := by
               simp [B, Matrix.mul_assoc, Finset.mul_sum, Finset.sum_mul]
-      _ = Kraus.transferMap A X := by
+      _ = Kraus.mapLM A X := by
             have hVV : V * (Vᴴ * X * V) * Vᴴ = X := by
               calc
                 V * (Vᴴ * X * V) * Vᴴ = (V * Vᴴ) * X * (V * Vᴴ) := by
                   simp only [Matrix.mul_assoc]
                 _ = X := by
                   simp only [hV, Matrix.one_mul, Matrix.mul_one]
-            have hC2' : Kraus.transferMap A X =
-                V * Kraus.transferMap A (Vᴴ * X * V) * Vᴴ := by
+            have hC2' : Kraus.mapLM A X =
+                V * Kraus.mapLM A (Vᴴ * X * V) * Vᴴ := by
               simpa only [hVV] using hC2 (Vᴴ * X * V)
             exact hC2'.symm
   rcases kraus_rectangular_freedom B A

@@ -27,7 +27,7 @@ local notation "Mat" => Matrix (Fin 2) (Fin 2) ℂ
 
 /-- The Néel transfer map interchanges the diagonal entries. -/
 private theorem neelTensor_transfer (X : Mat) :
-    Kraus.transferMap neelTensor X = !![X 1 1, 0; 0, X 0 0] := by
+    Kraus.mapLM neelTensor X = !![X 1 1, 0; 0, X 0 0] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [Kraus.transferMap_apply, neelTensor, Fin.sum_univ_two, Matrix.mul_apply,
@@ -36,13 +36,13 @@ private theorem neelTensor_transfer (X : Mat) :
 private def neelDifference : Mat := !![1, 0; 0, -1]
 
 private theorem neelTensor_transfer_difference :
-    Kraus.transferMap neelTensor neelDifference = -neelDifference := by
+    Kraus.mapLM neelTensor neelDifference = -neelDifference := by
   rw [neelTensor_transfer]
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [neelDifference]
 
 private theorem eq_smul_neelDifference_of_transfer_eq_neg (X : Mat)
-    (h : Kraus.transferMap neelTensor X = -X) : X = X 0 0 • neelDifference := by
+    (h : Kraus.mapLM neelTensor X = -X) : X = X 0 0 • neelDifference := by
   rw [neelTensor_transfer] at h
   ext i j
   fin_cases i <;> fin_cases j <;> simp [neelDifference]
@@ -54,12 +54,12 @@ private theorem eq_smul_neelDifference_of_transfer_eq_neg (X : Mat)
 Its Hermitian eigenspace at (-1) is a real line. -/
 theorem neelTensor_transfer_no_positive_squareRoot
     (F : Mat →ₗ[ℂ] Mat) (hF : IsPositiveMap F) :
-    F ^ 2 ≠ Kraus.transferMap neelTensor := by
+    F ^ 2 ≠ Kraus.mapLM neelTensor := by
   intro hroot
-  have hComm : Kraus.transferMap neelTensor * F = F * Kraus.transferMap neelTensor := by
+  have hComm : Kraus.mapLM neelTensor * F = F * Kraus.mapLM neelTensor := by
     rw [← hroot, pow_two, mul_assoc]
-  have hEigen : Kraus.transferMap neelTensor (F neelDifference) = -(F neelDifference) := calc
-    _ = F (Kraus.transferMap neelTensor neelDifference) := LinearMap.congr_fun hComm _
+  have hEigen : Kraus.mapLM neelTensor (F neelDifference) = -(F neelDifference) := calc
+    _ = F (Kraus.mapLM neelTensor neelDifference) := LinearMap.congr_fun hComm _
     _ = _ := by rw [neelTensor_transfer_difference, map_neg]
   let c := F neelDifference 0 0
   have hc : F neelDifference = c • neelDifference :=
@@ -79,7 +79,7 @@ theorem neelTensor_transfer_no_positive_squareRoot
   nlinarith [sq_nonneg c.re]
 
 private theorem neelTensor_transfer_cube :
-    Kraus.transferMap neelTensor ^ 3 = Kraus.transferMap neelTensor := by
+    Kraus.mapLM neelTensor ^ 3 = Kraus.mapLM neelTensor := by
   rw [show (3 : ℕ) = 2 + 1 from rfl, pow_succ, pow_two]
   ext X i j
   simp only [mul_apply_eq_comp, neelTensor_transfer]
@@ -87,7 +87,7 @@ private theorem neelTensor_transfer_cube :
 
 /-- Every positive odd power of the Néel transfer map is the map itself. -/
 theorem neelTensor_transfer_odd_pow (k : ℕ) :
-    Kraus.transferMap neelTensor ^ (2 * k + 1) = Kraus.transferMap neelTensor := by
+    Kraus.mapLM neelTensor ^ (2 * k + 1) = Kraus.mapLM neelTensor := by
   induction k with
   | zero => simp
   | succ k ih =>
@@ -102,10 +102,10 @@ private theorem neelTensor_isTP : Kraus.IsTP neelTensor := by
       Matrix.single_apply, Fin.rev, Matrix.one_apply] <;> decide
 
 /-- The two Néel letters give a trace-preserving completely positive map. -/
-theorem neelTensor_transfer_isChannel : IsChannel (Kraus.transferMap neelTensor) :=
+theorem neelTensor_transfer_isChannel : IsChannel (Kraus.mapLM neelTensor) :=
   Kraus.isChannel_mapLM _ neelTensor_isTP
 
-private theorem neelTensor_transfer_one : Kraus.transferMap neelTensor 1 = 1 := by
+private theorem neelTensor_transfer_one : Kraus.mapLM neelTensor 1 = 1 := by
   rw [neelTensor_transfer]
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [Matrix.one_apply]
@@ -113,7 +113,7 @@ private theorem neelTensor_transfer_one : Kraus.transferMap neelTensor 1 = 1 := 
 private theorem neelTensor_irreducible : Kraus.IsIrreducibleFamily neelTensor := by
   apply Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM
   refine isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique
-    (Kraus.transferMap neelTensor) neelTensor_transfer_isChannel.pos
+    (Kraus.mapLM neelTensor) neelTensor_transfer_isChannel.pos
     neelTensor_transfer_isChannel.tp 1 Matrix.PosDef.one neelTensor_transfer_one ?_
   intro X _ hX
   refine ⟨X 0 0, ?_⟩
@@ -132,7 +132,7 @@ theorem neelTensor_isPeriodic : IsPeriodic 2 neelTensor where
   period_pos := by decide
   peripheral_eq := by
     ext μ
-    change (Module.End.HasEigenvalue (Kraus.transferMap neelTensor) μ ∧ ‖μ‖ = 1) ↔ μ ^ 2 = 1
+    change (Module.End.HasEigenvalue (Kraus.mapLM neelTensor) μ ∧ ‖μ‖ = 1) ↔ μ ^ 2 = 1
     constructor
     · rintro ⟨hμ, hnorm⟩
       obtain ⟨X, hX⟩ := hμ.exists_hasEigenvector

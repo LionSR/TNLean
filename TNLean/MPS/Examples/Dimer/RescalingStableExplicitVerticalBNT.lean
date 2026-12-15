@@ -417,14 +417,14 @@ private theorem pureState_mul_self {d D : ℕ} (B : MPSTensor d D) (L : ℕ) :
   ring
 
 private theorem transferMap_A_diagonal (x : Fin 2 → ℂ) :
-    Kraus.transferMap A (Matrix.diagonal x) =
+    Kraus.mapLM A (Matrix.diagonal x) =
       Matrix.diagonal (wMat.mulVec x) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [A, wMat, dotProduct, Fin.sum_univ_four, Fin.sum_univ_two] <;> ring
 
 private theorem transferMap_A_pow_single_diag (N : ℕ) (i : Fin 2) :
-    (Kraus.transferMap A ^ N) (Matrix.single i i 1) =
+    (Kraus.mapLM A ^ N) (Matrix.single i i 1) =
       Matrix.diagonal (fun j ↦ (wMat ^ N) j i) := by
   induction N with
   | zero =>
@@ -443,7 +443,7 @@ private theorem transferMap_A_pow_single_diag (N : ℕ) (i : Fin 2) :
       · simp [Matrix.diagonal_apply_ne _ hjk]
 
 private theorem transferMap_A_single_offdiag (i j : Fin 2) (hij : i ≠ j) :
-    Kraus.transferMap A (Matrix.single i j 1) = 0 := by
+    Kraus.mapLM A (Matrix.single i j 1) = 0 := by
   fin_cases i <;> fin_cases j
   · exact (hij rfl).elim
   · exact transferMap_A_single01
@@ -452,7 +452,7 @@ private theorem transferMap_A_single_offdiag (i j : Fin 2) (hij : i ≠ j) :
 
 private theorem transferMap_A_pow_single_offdiag
     (L : ℕ) (hL : 0 < L) (i j : Fin 2) (hij : i ≠ j) :
-    (Kraus.transferMap A ^ L) (Matrix.single i j 1) = 0 := by
+    (Kraus.mapLM A ^ L) (Matrix.single i j 1) = 0 := by
   obtain ⟨N, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'
   rw [pow_succ, Module.End.mul_apply, transferMap_A_single_offdiag i j hij, map_zero]
 
@@ -467,8 +467,8 @@ theorem mpvOverlap_A_eq_wMat_pow_trace (L : ℕ) (hL : 0 < L) :
   intro i _
   calc
     (∑ j : Fin 2,
-        ((Kraus.transferMap A ^ L) (Matrix.single i j 1)) i j) =
-        ((Kraus.transferMap A ^ L) (Matrix.single i i 1)) i i := by
+        ((Kraus.mapLM A ^ L) (Matrix.single i j 1)) i j) =
+        ((Kraus.mapLM A ^ L) (Matrix.single i i 1)) i i := by
       apply Finset.sum_eq_single i
       · intro j _ hji
         rw [transferMap_A_pow_single_offdiag L hL i j hji.symm]

@@ -139,7 +139,7 @@ Source: arXiv:1703.09188, equations `eq:transfer-op` and `WIsom`, lines
 theorem normalizedDiagonal_doubleLayerTensor [Fintype α] [DecidableEq α] [Nonempty α]
     (U : MPTensor (α × α) (Fin D)) :
     normalizedDiagonal (doubleLayerTensor U) =
-      (transferMatrix (Kraus.transferMap (normalizedFlattening U))).submatrix
+      (transferMatrix (Kraus.mapLM (normalizedFlattening U))).submatrix
         finProdFinEquiv.symm finProdFinEquiv.symm := by
   classical
   have hd : (0 : ℝ) < Fintype.card α := by
@@ -185,11 +185,11 @@ Source: arXiv:1703.09188, lines 397--405. -/
 theorem normalizedDiagonal_doubleLayerTensor_blockOp [Fintype α] [DecidableEq α] [Nonempty α]
     (U : MPTensor (α × α) (Fin D)) (L : ℕ) :
     normalizedDiagonal (doubleLayerTensor (U.blockOp L)) =
-      (transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ L).submatrix
+      (transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ L).submatrix
         finProdFinEquiv.symm finProdFinEquiv.symm := by
   rw [doubleLayerTensor_blockOp, normalizedDiagonal_blockOp L,
     normalizedDiagonal_doubleLayerTensor]
-  let E := transferMatrix (Kraus.transferMap (normalizedFlattening U))
+  let E := transferMatrix (Kraus.mapLM (normalizedFlattening U))
   change (E.submatrix finProdFinEquiv.symm finProdFinEquiv.symm) ^ L =
     (E ^ L).submatrix finProdFinEquiv.symm finProdFinEquiv.symm
   induction L with
@@ -228,7 +228,7 @@ theorem normalizedDiagonal_blockOp_mul_sq_eq_vecMulVec_of_transfer_power
     (U : MPTensor (α × α) (Fin D))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (hρtrace : Matrix.trace ρ = 1)
     (J : ℕ)
-    (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J =
+    (hpower : transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ J =
       Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec) :
     normalizedDiagonal (doubleLayerTensor (U.blockOp (J * (D * D)))) =
       Matrix.vecMulVec
@@ -250,7 +250,7 @@ theorem normalizedDiagonal_blockOp_mul_sq_eq_vecMulVec_of_transfer_power
     | succ m ih => rw [pow_succ, ih, hRidem]
   have hRpow : R ^ (D * D) = R := hpowpos _ hDsq
   have hpowerR :
-      transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J = R := hpower
+      transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ J = R := hpower
   rw [normalizedDiagonal_doubleLayerTensor_blockOp, pow_mul, hpowerR, hRpow]
   rfl
 
@@ -596,7 +596,7 @@ Source: arXiv:1703.09188, equation `ESE=0`, lines 405--409. -/
 theorem IsMPU.blockOp_normalizedDiagonal_sandwich_residual_prod_eq_zero
     [Fintype α] [DecidableEq α] [Nonempty α] {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (J : ℕ) (hJ : 0 < J) (ρ Φ : Fin D × Fin D → ℂ)
-    (hpower : transferMatrix (Kraus.transferMap (normalizedFlattening U)) ^ J =
+    (hpower : transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ J =
       Matrix.vecMulVec ρ Φ)
     {m : ℕ} (hm : 0 < m)
     (X : Fin m → Matrix (Fin J → α) (Fin J → α) ℂ) :

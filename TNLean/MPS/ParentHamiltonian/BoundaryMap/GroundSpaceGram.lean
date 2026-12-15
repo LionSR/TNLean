@@ -134,7 +134,7 @@ theorem inner_single_groundSpaceGram_single_eq_rectangularChoi
     (A : MPTensor α (Fin D)) (L : ℕ) (a b c e : Fin D) :
     inner ℂ (EuclideanSpace.single (b, a) 1)
       (groundSpaceGram A L (EuclideanSpace.single (e, c) 1)) =
-      Matrix.rectangularChoi ((Kraus.transferMap (ι := α) (n := Fin D) A) ^ L)
+      Matrix.rectangularChoi ((Kraus.mapLM (ι := α) (n := Fin D) A) ^ L)
         (c, e) (a, b) := by
   classical
   rw [groundSpaceGram, ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_right]
@@ -162,14 +162,14 @@ omit [DecidableEq α] in
 /-- The Gram operator of \(\Gamma_L\) equals the reshuffling of the Choi matrix
 of the \(L\)-fold transfer map. -/
 theorem groundSpaceGram_eq_gramReshuffle (A : MPTensor α (Fin D)) (L : ℕ) :
-    groundSpaceGram A L = Matrix.gramReshuffle ((Kraus.transferMap A) ^ L) := by
+    groundSpaceGram A L = Matrix.gramReshuffle ((Kraus.mapLM A) ^ L) := by
   classical
   apply ContinuousLinearMap.coe_injective
   refine (EuclideanSpace.basisFun (Fin D × Fin D) ℂ).toBasis.ext fun ⟨e, c⟩ => ?_
   apply PiLp.ext
   rintro ⟨b, a⟩
   have h := (inner_single_groundSpaceGram_single_eq_rectangularChoi A L a b c e).trans
-    (Matrix.inner_single_gramReshuffle_single ((Kraus.transferMap A) ^ L) a b c e).symm
+    (Matrix.inner_single_gramReshuffle_single ((Kraus.mapLM A) ^ L) a b c e).symm
   simpa [PiLp.inner_apply] using h
 
 end MPSTensor

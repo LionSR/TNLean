@@ -80,7 +80,7 @@ theorem exists_posDef_adjoint_eigenvector {α : Type*} [Fintype α]
     (hA : ∃ i, A i ≠ 0) :
     ∃ (σ : Matrix (Fin D) (Fin D) ℂ) (r : ℝ),
       σ.PosDef ∧ 0 < r ∧
-      Kraus.transferMap (fun i => (A i)ᴴ) σ = (r : ℂ) • σ := by
+      Kraus.mapLM (fun i => (A i)ᴴ) σ = (r : ℂ) • σ := by
   obtain ⟨σ, r, hσ_pd, hr_pos, hσ_eig⟩ :=
     Kraus.exists_posDef_adjoint_eigenvector (K := A)
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr) hA
@@ -147,7 +147,7 @@ theorem exists_unital_data_of_irreducible
   classical
   let Aadj : MPSTensor d D := fun i => (A i)ᴴ
   have hIrrAdjMap :
-      IsIrreducibleMap (Kraus.transferMap (ι := Fin d) (n := Fin D) Aadj) := by
+      IsIrreducibleMap (Kraus.mapLM (ι := Fin d) (n := Fin D) Aadj) := by
     simpa [Aadj] using
       Kraus.isIrreducibleMap_mapLM_conjTranspose A
         (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
@@ -160,7 +160,7 @@ theorem exists_unital_data_of_irreducible
     exact hi (Matrix.conjTranspose_eq_zero.mp (by simpa [Aadj] using h))
   obtain ⟨ρ, r, hρ, hr, hρ_eig_adj⟩ :=
     exists_posDef_adjoint_eigenvector (D := D) Aadj hIrrAdj hAadj
-  have hρ_eig : Kraus.transferMap (ι := Fin d) (n := Fin D) A ρ = (r : ℂ) • ρ := by
+  have hρ_eig : Kraus.mapLM (ι := Fin d) (n := Fin D) A ρ = (r : ℂ) • ρ := by
     simpa [Aadj, Matrix.conjTranspose_conjTranspose] using hρ_eig_adj
   let B : MPSTensor d D := Kraus.spectralUnitalGauge (ι := Fin d) (D := D) A r ρ
   have hB_unital : ∑ i : Fin d, B i * (B i)ᴴ = 1 := by
@@ -201,16 +201,16 @@ theorem fixed_eq_scalar_of_isIrreducibleFamily_unital
     {d D : ℕ}
     (A : MPSTensor d D)
     (hIrr : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) A)
-    (hUnital : Kraus.transferMap (ι := Fin d) (n := Fin D) A 1 = 1)
+    (hUnital : Kraus.mapLM (ι := Fin d) (n := Fin D) A 1 = 1)
     (X : Matrix (Fin D) (Fin D) ℂ)
-    (hfix : Kraus.transferMap (ι := Fin d) (n := Fin D) A X = X) :
+    (hfix : Kraus.mapLM (ι := Fin d) (n := Fin D) A X = X) :
     ∃ c : ℂ, X = c • (1 : Matrix (Fin D) (Fin D) ℂ) := by
   classical
   rcases Nat.eq_zero_or_pos D with rfl | hD
   · exact ⟨0, Subsingleton.elim _ _⟩
   have : NeZero D := ⟨hD.ne'⟩
-  have hUnitalKraus : KadisonSchwarz.IsUnitalKraus (ι := Fin d) (D := D) A := by
-    simpa [Kraus.transferMap_apply, Matrix.mul_one, KadisonSchwarz.IsUnitalKraus]
+  have hUnitalKraus : Kraus.IsUnital (ι := Fin d) (n := Fin D) A := by
+    simpa [Kraus.transferMap_apply, Matrix.mul_one, Kraus.IsUnital]
       using hUnital
   have hIrrMap : IsIrreducibleMap (Kraus.mapLM A) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr

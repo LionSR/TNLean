@@ -77,7 +77,7 @@ theorem posSemidef_cornerProjection (D b : ℕ) : (cornerProjection D b).PosSemi
 /-- A full outgoing corner gives the ordinary density reset. -/
 theorem cornerReferenceMap_full {D : ℕ} {σ : Matrix (Fin D) (Fin D) ℂ}
     (hσ : σ.PosSemidef) :
-    cornerReferenceMap σ D = Kraus.transferMap (fixedPointTensor σ) := by
+    cornerReferenceMap σ D = Kraus.mapLM (fixedPointTensor σ) := by
   ext X : 1
   simp [transferMap_fixedPointTensor_apply hσ]
 
@@ -96,7 +96,7 @@ theorem exists_norm_polarPos_sub_le_sqrt_cornerReferenceMap (D : ℕ) :
       (σ : Matrix (Fin D) (Fin D) ℂ) (b : ℕ), σ.PosSemidef →
       ‖Matrix.polarPos (physicalMatrix A) -
           (CFC.sqrt σ)ᵀ ⊗ₖ cornerProjection D b‖ ≤
-        K * Real.sqrt ‖transferMatrix (Kraus.transferMap A) -
+        K * Real.sqrt ‖transferMatrix (Kraus.mapLM A) -
           transferMatrix (cornerReferenceMap σ b)‖ := by
   obtain ⟨K, hK, h⟩ := exists_norm_polarPos_sub_le_sqrt_transferMatrix_of_square D
   refine ⟨K, hK, fun {α} _ A σ b hσ => h A _ _ ?_ ?_⟩
@@ -134,7 +134,7 @@ theorem mixedMapLM_sqrt_transpose_kronecker_corner {D : ℕ}
   rw [Kraus.mixedMapLM_apply]
   have heq : (∑ i, (fixedPointTensor σ i * cornerProjection D b) * X *
       (fixedPointTensor σ i)ᴴ) =
-      Kraus.transferMap (fixedPointTensor σ) (cornerProjection D b * X) := by
+      Kraus.mapLM (fixedPointTensor σ) (cornerProjection D b * X) := by
     simp only [Kraus.transferMap_apply, Matrix.mul_assoc]
   rw [heq, transferMap_fixedPointTensor_apply hσ, cornerReferenceMap_apply]
 
@@ -143,7 +143,7 @@ coordinate contraction. -/
 theorem transferMatrix_cornerReferenceMap_eq_mul_diagonal {D : ℕ}
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosSemidef) (b : ℕ) :
     transferMatrix (cornerReferenceMap σ b) =
-      transferMatrix (Kraus.transferMap (fixedPointTensor σ)) *
+      transferMatrix (Kraus.mapLM (fixedPointTensor σ)) *
         Matrix.diagonal (fun p : Fin D × Fin D => if p.1.val < b then 1 else 0) := by
   ext p ⟨k, l⟩
   by_cases h : k = l
@@ -159,16 +159,16 @@ theorem transferMatrix_cornerReferenceMap_eq_mul_diagonal {D : ℕ}
 theorem norm_transferMatrix_cornerReferenceMap_le {D : ℕ}
     {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosSemidef) (b : ℕ) :
     ‖transferMatrix (cornerReferenceMap σ b)‖ ≤
-      ‖transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ := by
+      ‖transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ := by
   rw [transferMatrix_cornerReferenceMap_eq_mul_diagonal hσ]
   have hn : ‖(Matrix.diagonal (fun p : Fin D × Fin D =>
       if p.1.val < b then (1 : ℂ) else 0))‖ ≤ 1 := by
     rw [Matrix.l2_opNorm_diagonal]
     refine (pi_norm_le_iff_of_nonneg zero_le_one).mpr fun p => ?_
     split_ifs <;> simp
-  calc ‖transferMatrix (Kraus.transferMap (fixedPointTensor σ)) * _‖
-      ≤ ‖transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ * ‖_‖ := norm_mul_le _ _
-    _ ≤ ‖transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ * 1 :=
+  calc ‖transferMatrix (Kraus.mapLM (fixedPointTensor σ)) * _‖
+      ≤ ‖transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ * ‖_‖ := norm_mul_le _ _
+    _ ≤ ‖transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ * 1 :=
       mul_le_mul_of_nonneg_left hn (norm_nonneg _)
     _ = _ := mul_one _
 
@@ -218,7 +218,7 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le_corner_reference (D : ℕ) :
       (b : Fin M → ℕ),
       (∀ j, (σ j).PosSemidef) → (∀ j, (σ j).trace = 1) →
       (∀ j, cornerProjection D (b j) * σ j = σ j) → ∀ {δ : ℝ}, 0 ≤ δ →
-      (∀ j, ‖transferMatrix (Kraus.transferMap (A j)) -
+      (∀ j, ‖transferMatrix (Kraus.mapLM (A j)) -
         transferMatrix (cornerReferenceMap (σ j) (b (finRotate M j)))‖ ≤ δ) →
       ‖Matrix.trace (List.ofFn fun j => transferMatrix
           (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor (σ j)))).prod - 1‖ ≤
@@ -324,7 +324,7 @@ uses matrix-unit bases, and hence the Hilbert--Schmidt norm on both matrix space
 theorem exists_norm_transferMatrix_zeroPad_sub_cornerReferenceMap_le (D : ℕ) :
     ∃ K : ℝ, 0 < K ∧ ∀ {α : Type} [Fintype α] {a b : ℕ} (_ha : a ≤ D) (_hb : b ≤ D)
       (A : α → Matrix (Fin a) (Fin b) ℂ) (σ : Matrix (Fin a) (Fin a) ℂ),
-      ‖transferMatrix (Kraus.transferMap (fun i => Matrix.zeroPad D (A i))) -
+      ‖transferMatrix (Kraus.mapLM (fun i => Matrix.zeroPad D (A i))) -
         transferMatrix (cornerReferenceMap (Matrix.zeroPad D σ) b)‖ ≤
       K * ‖Matrix.linearMapMatrix (Matrix.rectangularKrausMap A -
         Matrix.tracePrepareMap (α := Fin b) σ)‖ := by
@@ -369,7 +369,7 @@ theorem exists_norm_transferMatrix_zeroPad_sub_cornerReferenceMap_le (D : ℕ) :
     · simp [Matrix.rectangularKrausMap, Matrix.mul_apply, Matrix.single_apply,
         Matrix.conjTranspose_apply, Matrix.sum_apply,
         Matrix.trace_single_eq_of_ne _ _ _ hq, hq, ite_and]
-  have heq : transferMatrix (Kraus.transferMap (fun i => Matrix.zeroPad D (A i))) -
+  have heq : transferMatrix (Kraus.mapLM (fun i => Matrix.zeroPad D (A i))) -
         transferMatrix (cornerReferenceMap (Matrix.zeroPad D σ) b) =
       Rc ai bi (Matrix.linearMapMatrix (Matrix.rectangularKrausMap A -
         Matrix.tracePrepareMap (α := Fin b) σ)) := by

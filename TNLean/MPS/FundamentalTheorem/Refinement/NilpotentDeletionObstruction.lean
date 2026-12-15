@@ -204,13 +204,13 @@ namespace TraceRigidityCounterexample
 noncomputable def rootKraus : Matrix (Fin 2) (Fin 2) ℂ := ![![0, 2], ![(2 : ℂ)⁻¹, 0]]
 /-- The single-Kraus completely positive map `X ↦ K X K†` on `M_2(ℂ)`. -/
 noncomputable def rootMap : Module.End ℂ (Matrix (Fin 2) (Fin 2) ℂ) :=
-  Kraus.transferMap (![rootKraus] : MPSTensor 1 2)
+  Kraus.mapLM (![rootKraus] : MPSTensor 1 2)
 /-- The one-letter identity tensor on `M_2(ℂ)` (a two-block irreducible form). -/
 def identityTarget : MPSTensor 1 2 := ![1]
 private def unitOneBlock : MPSTensor 1 1 := ![1]
 
 private theorem unitOneBlock_periodic : IsPeriodic 1 unitOneBlock := by
-  have hMap : Kraus.transferMap unitOneBlock = LinearMap.id := by
+  have hMap : Kraus.mapLM unitOneBlock = LinearMap.id := by
     ext X i j; fin_cases i; fin_cases j; simp [unitOneBlock]
   have hN := isNormalTensor_of_bondDim_one_of_transferMap_eq_id unitOneBlock hMap
   exact (IsPeriodic.one_iff_primitive unitOneBlock).2
@@ -263,13 +263,13 @@ admits the non-trace-preserving CP square root `X ↦ K X K†` with `K = [[0, 2
 Source: `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
 theorem multiBlock_root_trace_rigidity_counterexample :
     Nonempty (IsIrreducibleForm TraceRigidityCounterexample.identityTarget) ∧
-      IsChannel (Kraus.transferMap TraceRigidityCounterexample.identityTarget) ∧
+      IsChannel (Kraus.mapLM TraceRigidityCounterexample.identityTarget) ∧
       IsCPMap TraceRigidityCounterexample.rootMap ∧
-      Kraus.transferMap TraceRigidityCounterexample.identityTarget =
+      Kraus.mapLM TraceRigidityCounterexample.identityTarget =
         TraceRigidityCounterexample.rootMap ^ 2 ∧
       (TraceRigidityCounterexample.rootMap (Matrix.single 0 0 (1 : ℂ))).trace = (4 : ℂ)⁻¹ ∧
       ¬ IsTracePreservingMap TraceRigidityCounterexample.rootMap := by
-  have hIdMap : Kraus.transferMap TraceRigidityCounterexample.identityTarget = 1 := by
+  have hIdMap : Kraus.mapLM TraceRigidityCounterexample.identityTarget = 1 := by
     ext X i j; simp [TraceRigidityCounterexample.identityTarget]
   have hIdTP : Kraus.IsTP TraceRigidityCounterexample.identityTarget := by
     unfold Kraus.IsTP; simp [TraceRigidityCounterexample.identityTarget]
@@ -748,10 +748,10 @@ theorem primitive_selfLoop_rank_reduction {a b : Fin 3 → ℝ} {p : ℝ}
     (hp0 : 0 < p) (hp1 : p < 1) :
     ∃ (B : MPSTensor 16 9) (G : Module.End ℂ (Matrix (Fin 9) (Fin 9) ℂ)),
       let F := diagChannelMap (PrimitiveSelfLoopFamily.rootMatrix a b p)
-      IsPeriodic 1 B ∧ Nonempty (IsIrreducibleForm B) ∧ Kraus.transferMap B = F ^ 2 ∧
-        IsChannel F ∧ IsPrimitive F ∧ IsPrimitive (Kraus.transferMap B) ∧
-        Channel.choiRank F = 18 ∧ Channel.choiRank (Kraus.transferMap B) = 16 ∧
-        ¬ Channel.HasKrausRankLE F 16 ∧ IsChannel G ∧ Kraus.transferMap B = G ^ 2 ∧
+      IsPeriodic 1 B ∧ Nonempty (IsIrreducibleForm B) ∧ Kraus.mapLM B = F ^ 2 ∧
+        IsChannel F ∧ IsPrimitive F ∧ IsPrimitive (Kraus.mapLM B) ∧
+        Channel.choiRank F = 18 ∧ Channel.choiRank (Kraus.mapLM B) = 16 ∧
+        ¬ Channel.HasKrausRankLE F 16 ∧ IsChannel G ∧ Kraus.mapLM B = G ^ 2 ∧
         Channel.choiRank G ≤ 14 ∧ IsPRefinable B 2 := by
   open PrimitiveSelfLoopFamily in
   -- stated before `set`, and `h8` passed at reducible transparency, so that elaboration does
@@ -780,8 +780,8 @@ theorem primitive_selfLoop_rank_reduction {a b : Fin 3 → ℝ} {p : ℝ}
     ⟨16, le_rfl, hRankSq ▸ Channel.hasKrausCard_choiRank_of_cp hSqChan.cp⟩
   have hBper : IsPeriodic 1 B := (IsPeriodic.one_iff_primitive B).2
     ⟨Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM B
-      (by change IsIrreducibleMap (Kraus.transferMap B); rw [hB]; exact hSqPrimIrr.2),
-     kraus_sum_conjTranspose_mul_of_tp B (Kraus.transferMap B) (fun _ => rfl) (hB ▸ hSqChan.tp),
+      (by change IsIrreducibleMap (Kraus.mapLM B); rw [hB]; exact hSqPrimIrr.2),
+     kraus_sum_conjTranspose_mul_of_tp B (Kraus.mapLM B) (fun _ => rfl) (hB ▸ hSqChan.tp),
      hB ▸ hSqPrimIrr.1⟩
   have hBform : Nonempty (IsIrreducibleForm B) := ⟨{
     r := 1, dim := fun _ => 9, blocks := fun _ => B, μ := fun _ => 1, period := fun _ => 1,
@@ -792,7 +792,7 @@ theorem primitive_selfLoop_rank_reduction {a b : Fin 3 → ℝ} {p : ℝ}
   have hGchan : IsChannel G := diagChannelMap_isChannel R'
     (coupledRootMatrix_nonneg (fun u => (ha u).le) hp0.le hp1.le hMnn)
     (coupledRootMatrix_col_sum haSum hMcol)
-  have hGsq : Kraus.transferMap B = G ^ 2 := by
+  have hGsq : Kraus.mapLM B = G ^ 2 := by
     have hRsq : R ^ 2 = squareMatrix a b p :=
       coupledRootMatrix_sq (fun _ => hbSum) (fun u => by simp [← Finset.mul_sum, haSum])
     rw [hB, hSqEq, hRsq, ← coupledRootMatrix_sq hMcol hMa, diagChannelMap_pow R' (by norm_num)]

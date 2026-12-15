@@ -41,7 +41,7 @@ theorem exists_posDef_fixedPoint_trace_one_of_isInjective_isTP
     {B : MPSTensor d D} (hB : Kraus.IsInjective B)
     (hTP : ∑ i, (B i)ᴴ * B i = 1) :
     ∃ ρ : Matrix (Fin D) (Fin D) ℂ,
-      ρ.PosDef ∧ Kraus.transferMap B ρ = ρ ∧ Matrix.trace ρ = 1 := by
+      ρ.PosDef ∧ Kraus.mapLM B ρ = ρ ∧ Matrix.trace ρ = 1 := by
   obtain ⟨ρ, hρ, hfix⟩ := exists_posDef_fixedPoint_of_isNormal B hTP hB.isNormal
   have htr : 0 < Matrix.trace ρ := hρ.trace_pos
   refine ⟨(Matrix.trace ρ)⁻¹ • ρ, hρ.smul (inv_pos.mpr htr), ?_, ?_⟩
@@ -60,10 +60,10 @@ theorem exists_tpGauge_of_isInjective_unital
     ∃ (B : MPSTensor d D) (ρ : Matrix (Fin D) (Fin D) ℂ),
       GaugeEquiv A B ∧ Kraus.IsInjective B ∧
         (∑ i, (B i)ᴴ * B i = 1) ∧
-        ρ.PosDef ∧ Kraus.transferMap B ρ = ρ ∧ Matrix.trace ρ = 1 ∧
+        ρ.PosDef ∧ Kraus.mapLM B ρ = ρ ∧ Matrix.trace ρ = 1 ∧
         SamePositiveMpvRay A B ∧
-        spectrum ℂ (Kraus.transferMap A) = spectrum ℂ (Kraus.transferMap B) := by
-  have hNorm : Kraus.transferMap A 1 = 1 := by
+        spectrum ℂ (Kraus.mapLM A) = spectrum ℂ (Kraus.mapLM B) := by
+  have hNorm : Kraus.mapLM A 1 = 1 := by
     simpa only [Kraus.transferMap_apply, Matrix.mul_one] using
       (show ∑ i, A i * (A i)ᴴ = 1 from hUnital)
   obtain ⟨Λ, hΛ, hΛfix⟩ := exists_posDef_adjoint_fixedPoint_of_isInjective_unital hA hNorm

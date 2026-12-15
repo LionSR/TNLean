@@ -76,7 +76,7 @@ structure CommonBlockedCyclicSectorFamily {r : ℕ} {dim : Fin r → ℕ}
     SameMPV (Kraus.block (blocks k) (period k))
       (toTensorFromBlocks (μ := fun _ : Fin (period k) => (1 : ℂ)) (sectorBlocks k))
   /-- The sector transfer maps are primitive before later reblocking. -/
-  sector_primitive : ∀ k s, _root_.IsPrimitive (Kraus.transferMap (sectorBlocks k s))
+  sector_primitive : ∀ k s, _root_.IsPrimitive (Kraus.mapLM (sectorBlocks k s))
   /-- The sector blocks are tensor-irreducible before later reblocking. -/
   sector_irreducible : ∀ k s, Kraus.IsIrreducibleFamily (sectorBlocks k s)
   /-- The sector bond dimensions are positive before later reblocking. -/
@@ -131,7 +131,7 @@ has primitive transfer map, is tensor-irreducible, and has positive bond dimensi
 theorem derived_properties (F : CommonBlockedCyclicSectorFamily blocks)
     (k : Fin r) (s : Fin (F.period k)) :
     (∑ i : Fin F.p → α, (F.commonSectorBlock k s i)ᴴ * F.commonSectorBlock k s i = 1) ∧
-    _root_.IsPrimitive (Kraus.transferMap (F.commonSectorBlock k s)) ∧
+    _root_.IsPrimitive (Kraus.mapLM (F.commonSectorBlock k s)) ∧
     Kraus.IsIrreducibleFamily (F.commonSectorBlock k s) ∧
     0 < F.sectorDim k s := by
   have : NeZero (F.sectorDim k s) := ⟨Nat.ne_of_gt (F.sector_dim_pos k s)⟩

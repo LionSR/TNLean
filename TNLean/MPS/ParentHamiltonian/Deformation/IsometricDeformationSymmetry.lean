@@ -344,7 +344,7 @@ positive interaction along its constructed polar deformation.
 Source: arXiv:1010.3732, lines 645--676, in the already-blocked
 single injective case in the unital canonical orientation. -/
 theorem isometricDeformationInteraction_commute_of_isOnSiteSymmetric
-    (A : MPSTensor d D) (hA : Kraus.IsInjective A) (hNorm : Kraus.transferMap A 1 = 1)
+    (A : MPSTensor d D) (hA : Kraus.IsInjective A) (hNorm : Kraus.mapLM A 1 = 1)
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hSymm : IsOnSiteSymmetric A U) (g : G) (γ : unitInterval) :
@@ -358,7 +358,7 @@ inverse-conjugated positive interactions along its constructed polar deformation
 Source: arXiv:1010.3732, lines 645--676, in the already-blocked
 single injective case in the unital canonical orientation. -/
 theorem isometricDeformation_hamiltonian_translationInvariant_commute_of_isOnSiteSymmetric
-    (A : MPSTensor d D) (hA : Kraus.IsInjective A) (hNorm : Kraus.transferMap A 1 = 1)
+    (A : MPSTensor d D) (hA : Kraus.IsInjective A) (hNorm : Kraus.mapLM A 1 = 1)
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hSymm : IsOnSiteSymmetric A U) (g : G) (γ : unitInterval)
@@ -376,7 +376,7 @@ inverse-conjugated positive interactions along its constructed polar deformation
 Source: arXiv:1010.3732, lines 645--676, in the already-blocked
 single injective case in the unital canonical orientation. -/
 theorem isometricDeformation_hamiltonian_chainTranslates_commute_of_isOnSiteSymmetric
-    (A : MPSTensor d D) (hA : Kraus.IsInjective A) (hNorm : Kraus.transferMap A 1 = 1)
+    (A : MPSTensor d D) (hA : Kraus.IsInjective A) (hNorm : Kraus.mapLM A 1 = 1)
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hSymm : IsOnSiteSymmetric A U) (g : G) (γ : unitInterval)
@@ -523,7 +523,7 @@ canonical two-site parent projection along its constructed polar deformation.
 Source: arXiv:1010.3732, lines 645--676, in the already-blocked
 single injective case in the unital canonical orientation. -/
 theorem toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymmetric
-    (A : MPSTensor d D) (hA : Kraus.IsInjective A) (hNorm : Kraus.transferMap A 1 = 1)
+    (A : MPSTensor d D) (hA : Kraus.IsInjective A) (hNorm : Kraus.mapLM A 1 = 1)
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hSymm : IsOnSiteSymmetric A U) (g : G) (γ : unitInterval) :
@@ -540,7 +540,7 @@ parent Hamiltonian along its constructed polar deformation.
 Source: arXiv:1010.3732, lines 645--676, in the already-blocked
 single injective case in the unital canonical orientation. -/
 theorem hamiltonian_parentRingInteraction_isometricDeformation_commute_of_isOnSiteSymmetric
-    (A : MPSTensor d D) (hA : Kraus.IsInjective A) (hNorm : Kraus.transferMap A 1 = 1)
+    (A : MPSTensor d D) (hA : Kraus.IsInjective A) (hNorm : Kraus.mapLM A 1 = 1)
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hSymm : IsOnSiteSymmetric A U) (g : G) (γ : unitInterval)
@@ -562,7 +562,7 @@ parent Hamiltonian along its constructed polar deformation.
 Source: arXiv:1010.3732, lines 645--676, in the already-blocked
 single injective case in the unital canonical orientation. -/
 theorem hamiltonian_parentChainInteraction_isometricDeformation_commute_of_isOnSiteSymmetric
-    (A : MPSTensor d D) (hA : Kraus.IsInjective A) (hNorm : Kraus.transferMap A 1 = 1)
+    (A : MPSTensor d D) (hA : Kraus.IsInjective A) (hNorm : Kraus.mapLM A 1 = 1)
     (U : G →* Matrix (Fin d) (Fin d) ℂ)
     (hU : ∀ g, U g ∈ Matrix.unitaryGroup (Fin d) ℂ)
     (hSymm : IsOnSiteSymmetric A U) (g : G) (γ : unitInterval) (N : ℕ) :

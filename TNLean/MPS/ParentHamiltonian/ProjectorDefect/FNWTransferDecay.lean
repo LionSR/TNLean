@@ -52,7 +52,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.fnwRemainder_eigenvalue_norm_
   have hremainder :
       fnwTransferMap A - fnwLimitMap ρ hP.trace_ne_zero =
         Matrix.traceAdjointMap
-          (Kraus.transferMap A - fixedPointProj ρ hP.trace_ne_zero) := by
+          (Kraus.mapLM A - fixedPointProj ρ hP.trace_ne_zero) := by
     rw [Matrix.traceAdjointMap_sub, ← fnwTransferMap_eq_traceAdjointMap,
       ← fnwLimitMap_eq_traceAdjointMap_fixedPointProj]
   rw [hremainder, Matrix.traceAdjointMap_hasEigenvalue_iff] at hν

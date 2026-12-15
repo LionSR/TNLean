@@ -29,7 +29,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 private theorem localObservableExpectation_norm_le (A : MPTensor α (Fin D))
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    (hfix : Kraus.mapLM A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
     (Λ : Finset ℤ) (X : LocalAlgebra α Λ) :
     ‖localObservableExpectation A ρ Λ X‖ ≤ ‖X‖ := by
   let a := -((Λ.sup Int.natAbs : ℕ) : ℤ)
@@ -52,7 +52,7 @@ private theorem localObservableExpectation_norm_le (A : MPTensor α (Fin D))
     (NonUnitalStarAlgHom.norm_apply_le (localInclusion hΛ) X)
 
 private theorem localObservableExpectation_one (A : MPTensor α (Fin D))
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (hfix : Kraus.transferMap A ρ = ρ)
+    (ρ : Matrix (Fin D) (Fin D) ℂ) (hfix : Kraus.mapLM A ρ = ρ)
     (htr : Matrix.trace ρ ≠ 0) (Λ : Finset ℤ) :
     localObservableExpectation A ρ Λ 1 = 1 := by
   change observableInsertionExpectation A ρ
@@ -76,7 +76,7 @@ trace. Source: Nachtergaele, arXiv:cond-mat/9410110,
 equations (3.1)--(3.2b). -/
 noncomputable def localMPSState (A : MPTensor α (Fin D))
     (hTP : ∑ i, (A i)ᴴ * A i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hρ : ρ.PosSemidef) (hfix : Kraus.transferMap A ρ = ρ)
+    (hρ : ρ.PosSemidef) (hfix : Kraus.mapLM A ρ = ρ)
     (htr : Matrix.trace ρ ≠ 0) : CompatibleLocalState α where
   functional := localObservableExpectation A ρ
   compatible := fun _ _ h X => localObservableExpectation_localInclusion A ρ hTP hfix h X
@@ -89,7 +89,7 @@ expectation in numbered coordinates. Source: Nachtergaele,
 arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
 theorem localMPSState_functional_interval (A : MPTensor α (Fin D))
     (hTP : ∑ i, (A i)ᴴ * A i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hρ : ρ.PosSemidef) (hfix : Kraus.transferMap A ρ = ρ)
+    (hρ : ρ.PosSemidef) (hfix : Kraus.mapLM A ρ = ρ)
     (htr : Matrix.trace ρ ≠ 0) (a : ℤ) (N : ℕ)
     (X : LocalAlgebra α (finiteChainRegion a N)) :
     (localMPSState A hTP hρ hfix htr).functional (finiteChainRegion a N) X =
@@ -103,7 +103,7 @@ state. Source: Nachtergaele, arXiv:cond-mat/9410110,
 equations (3.1)--(3.2b), extension of compatible local expectations. -/
 noncomputable def quasiLocalExpectation [Nonempty α] (A : MPTensor α (Fin D))
     (hTP : ∑ i, (A i)ᴴ * A i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hρ : ρ.PosSemidef) (hfix : Kraus.transferMap A ρ = ρ)
+    (hρ : ρ.PosSemidef) (hfix : Kraus.mapLM A ρ = ρ)
     (htr : Matrix.trace ρ ≠ 0) : QuasiLocalAlgebra α →L[ℂ] ℂ :=
   (localMPSState A hTP hρ hfix htr).quasiLocalFunctional
 
@@ -112,7 +112,7 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
 @[simp] theorem quasiLocalExpectation_quasiLocalObservable [Nonempty α]
     (A : MPTensor α (Fin D)) (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    (hfix : Kraus.mapLM A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
     (Λ : Finset ℤ) (X : LocalAlgebra α Λ) :
     quasiLocalExpectation A hTP hρ hfix htr (quasiLocalObservable α Λ X) =
       localObservableExpectation A ρ Λ X :=
@@ -123,7 +123,7 @@ trace insertion formula. Source: Nachtergaele, arXiv:cond-mat/9410110,
 equations (3.1)--(3.2b). -/
 theorem quasiLocalExpectation_interval [Nonempty α] (A : MPTensor α (Fin D))
     (hTP : ∑ i, (A i)ᴴ * A i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hρ : ρ.PosSemidef) (hfix : Kraus.transferMap A ρ = ρ)
+    (hρ : ρ.PosSemidef) (hfix : Kraus.mapLM A ρ = ρ)
     (htr : Matrix.trace ρ ≠ 0) (a : ℤ) (N : ℕ)
     (X : LocalAlgebra α (finiteChainRegion a N)) :
     quasiLocalExpectation A hTP hρ hfix htr
@@ -138,7 +138,7 @@ arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/
 theorem quasiLocalExpectation_quasiLocalIntervalObservable [Nonempty α]
     (A : MPTensor α (Fin D)) (hTP : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
-    (hfix : Kraus.transferMap A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
+    (hfix : Kraus.mapLM A ρ = ρ) (htr : Matrix.trace ρ ≠ 0)
     (a : ℤ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ) :
     quasiLocalExpectation A hTP hρ hfix htr (quasiLocalIntervalObservable α a k X) =
       observableInsertionExpectation A ρ X := by
@@ -150,7 +150,7 @@ and has norm one. Source: Nachtergaele, arXiv:cond-mat/9410110,
 equations (3.1)--(3.2b), the local GVBS state. -/
 theorem quasiLocalExpectation_isState [Nonempty α] (A : MPTensor α (Fin D))
     (hTP : ∑ i, (A i)ᴴ * A i = 1) {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hρ : ρ.PosSemidef) (hfix : Kraus.transferMap A ρ = ρ)
+    (hρ : ρ.PosSemidef) (hfix : Kraus.mapLM A ρ = ρ)
     (htr : Matrix.trace ρ ≠ 0) :
     ‖quasiLocalExpectation A hTP hρ hfix htr‖ = 1 ∧
       quasiLocalExpectation A hTP hρ hfix htr 1 = 1 ∧

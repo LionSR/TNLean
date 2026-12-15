@@ -26,7 +26,7 @@ variable {d D : ℕ}
 This relates Wolf's Section 2.2 transfer matrix for quantum channels to the MPS
 transfer operator. -/
 theorem transferMatrix_eq (A : MPSTensor d D) :
-    transferMatrix (Kraus.transferMap A) =
+    transferMatrix (Kraus.mapLM A) =
       ∑ n : Fin d,
         (A n).map (starRingEnd ℂ) ⊗ₖ A n :=
   transferMatrix_kraus A _ (fun X => by simp)

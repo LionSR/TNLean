@@ -327,7 +327,7 @@ theorem square_map_apply (X : Matrix (Fin 7) (Fin 7) ℂ)
 /-- Two successive cyclic resets equal the direct two-step reset channel.
 Source context: arXiv:1708.00029, Theorem 4.1 converse. -/
 theorem transferMap_square_eq_pow :
-    Kraus.transferMap square = (Kraus.transferMap root) ^ 2 := by
+    Kraus.mapLM square = (Kraus.mapLM root) ^ 2 := by
   apply LinearMap.ext
   intro X
   ext a b

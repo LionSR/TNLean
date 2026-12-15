@@ -133,8 +133,8 @@ arXiv:2103.13367, Supplemental Material, "Proof of Theorem MPS_classification", 
 bounds the distance of the product from `τ_∞^M`. -/
 theorem exists_norm_trace_prod_range_transferMatrix_sub_one_le (A : MPSTensor d D)
     (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ}
-    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ K C : ℝ, 0 ≤ K ∧ 0 < C ∧
       (∀ L : ℕ, ‖transferMatrix (Kraus.mixedMapLM (polarPosTensor (Kraus.block A L))
@@ -219,8 +219,8 @@ this difference (`exists_norm_trace_prod_range_transferMatrix_sub_one_le` with a
 equal). -/
 theorem exists_norm_mpvOverlap_polarPosTensor_sub_one_le (A : MPSTensor d D)
     (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ}
-    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (q M : ℕ) [NeZero M],
       ‖mpvOverlap (polarPosTensor (Kraus.block A q)) (fixedPointTensor σ) M - 1‖ ≤
@@ -251,8 +251,8 @@ regime where `ε_q` stays bounded. The source states the estimate for `0 < γ < 
 the square root at the positive definite limit (`exists_norm_polarPos_block_sub_le`). -/
 theorem exists_abs_one_sub_norm_mpvOverlap_polarPosTensor_le (A : MPSTensor d D)
     (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ}
-    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (q M : ℕ) [NeZero M],
       |1 - ‖mpvOverlap (polarPosTensor (Kraus.block A q)) (fixedPointTensor σ) M‖| ≤
@@ -275,15 +275,15 @@ open scoped Matrix.Norms.L2Operator in
 setting of `exists_norm_transferMap_pow_sub_le`. -/
 theorem exists_norm_transferMatrix_pow_sub_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
     (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
-    (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ n : ℕ,
-      ‖transferMatrix (Kraus.transferMap A) ^ n -
-          transferMatrix (Kraus.transferMap (fixedPointTensor σ))‖ ≤
+      ‖transferMatrix (Kraus.mapLM A) ^ n -
+          transferMatrix (Kraus.mapLM (fixedPointTensor σ))‖ ≤
         K * Real.exp (-γ / correlationLength lam₂) ^ n := by
   obtain ⟨C, hC, hgap⟩ := exists_norm_transferMap_pow_sub_le A hN hA hσ htr hfix hlam hγ0 hγ
-  obtain ⟨K, hK, h⟩ := exists_norm_le_of_entry_eq_pow_sub (Kraus.transferMap A) σ hC.le hgap
+  obtain ⟨K, hK, h⟩ := exists_norm_le_of_entry_eq_pow_sub (Kraus.mapLM A) σ hC.le hgap
     (fun (_ b : Fin D × Fin D) => Matrix.single b.2 b.1 (1 : ℂ))
     (fun a _ => a.2) (fun a _ => a.1)
   refine ⟨K, hK, fun n => ?_⟩
@@ -301,8 +301,8 @@ arXiv:2307.01696, Supplemental Material, proof of Lemma 1'(i): `c_N = √(Tr E_A
 `|c_N - 1| = O(e^{-N/ξ})`. -/
 theorem exists_abs_norm_mpvState_sq_sub_one_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
     (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
-    (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ N : ℕ,
       |‖mpvState A N‖ ^ 2 - 1| ≤ K * Real.exp (-γ / correlationLength lam₂) ^ N := by
@@ -312,12 +312,12 @@ theorem exists_abs_norm_mpvState_sq_sub_one_le (A : MPSTensor d D) (hN : Kraus.I
   have htrace : ∀ G, ‖Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ G‖ ≤ ‖trL‖ * ‖G‖ := trL.le_opNorm
   have hK₄ : 0 ≤ ‖trL‖ := norm_nonneg _
   refine ⟨‖trL‖ * K₀, by positivity, fun N => ?_⟩
-  have hone : Matrix.trace (transferMatrix (Kraus.transferMap (fixedPointTensor σ))) = 1 := by
+  have hone : Matrix.trace (transferMatrix (Kraus.mapLM (fixedPointTensor σ))) = 1 := by
     have h := trace_transferMatrix_transferMap_pow_eq_mpvOverlap (fixedPointTensor σ) 1
     rwa [pow_one, mpvOverlap_fixedPointTensor_self hσ.posSemidef htr] at h
   have hc : (((‖mpvState A N‖ ^ 2 - 1 : ℝ)) : ℂ) =
-      Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ (transferMatrix (Kraus.transferMap A) ^ N -
-        transferMatrix (Kraus.transferMap (fixedPointTensor σ))) := by
+      Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ (transferMatrix (Kraus.mapLM A) ^ N -
+        transferMatrix (Kraus.mapLM (fixedPointTensor σ))) := by
     rw [map_sub, Matrix.traceLinearMap_apply, Matrix.traceLinearMap_apply, hone,
       trace_transferMatrix_transferMap_pow_eq_mpvOverlap, ← ofReal_norm_mpvState_sq]
     push_cast
@@ -331,12 +331,12 @@ theorem exists_abs_norm_mpvState_sq_sub_one_le (A : MPSTensor d D) (hN : Kraus.I
 gauge has `1` as its only eigenvalue of modulus `1`). -/
 theorem exists_eigenvalue_norm_le_of_isNormal [NeZero D] (A : MPSTensor d D)
     (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A) :
-    ∃ t : ℝ, 0 < t ∧ t < 1 ∧ ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 →
+    ∃ t : ℝ, 0 < t ∧ t < 1 ∧ ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 →
       ‖μ‖ ≤ t := by
   have hNT := isNormalTensor_of_isNormal_leftCanonical A hN hA
   have hCh := Kraus.isChannel_mapLM A hA
   obtain ⟨δ, hδ, hgap⟩ := uniform_eigenvalue_gap_of_finite_lt_one
-    (Module.End.finite_hasEigenvalue (Kraus.transferMap A)) fun μ hμ hne =>
+    (Module.End.finite_hasEigenvalue (Kraus.mapLM A)) fun μ hμ hne =>
       lt_of_le_of_ne (hCh.eigenvalue_norm_le_one μ hμ)
         fun h => hne (hNT.primitive_transfer.unique_peripheral μ hμ h)
   exact ⟨max (1 - δ) (1 / 2), lt_max_of_lt_right (by norm_num),
@@ -346,7 +346,7 @@ theorem exists_eigenvalue_norm_le_of_isNormal [NeZero D] (A : MPSTensor d D)
 have bounded norms: `c_N² = Tr E_A^N ≤ B` for all `N`. -/
 theorem exists_norm_mpvState_sq_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
     (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
-    (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) :
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) :
     ∃ B : ℝ, ∀ N : ℕ, ‖mpvState A N‖ ^ 2 ≤ B := by
   have := Matrix.neZero_of_trace_eq_one htr
   obtain ⟨t, ht0, ht1, hgap⟩ := exists_eigenvalue_norm_le_of_isNormal A hN hA
@@ -392,8 +392,8 @@ For `(N/q) e^{-γ q/ξ} ≤ 1` this is the explicit bound; otherwise both overla
 since `‖φ_M(P_q)‖ = ‖φ_N(A)‖` and the norms `‖φ_N(A)‖` are bounded. -/
 theorem exists_abs_one_sub_norm_mpvOverlap_polarPosTensor_le_mul (A : MPSTensor d D)
     (hN : Kraus.IsNormal A) (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ}
-    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (hσ : σ.PosDef) (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (q M : ℕ) [NeZero M],
       |1 - ‖mpvOverlap (polarPosTensor (Kraus.block A q)) (fixedPointTensor σ) M‖| ≤
@@ -587,8 +587,8 @@ many `q` below the injectivity length of `A`, and for `C y ≥ 1`, the bound hol
 `ε ≤ 1`. -/
 theorem exists_approximationError_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
     (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
-    (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (q M : ℕ) [NeZero M],
       1 - ‖⟪approximatingMPVState A σ q M, normalizedMPVState A (M * q)⟫_ℂ‖ ≤
@@ -705,8 +705,8 @@ Project result. It improves the rate `e^{-γ q/ξ}`, `γ < 1/2`, of the source t
 is the explicit bound; otherwise it holds because `ε ≤ 1`. -/
 theorem exists_approximationError_le_mul (A : MPSTensor d D) (hN : Kraus.IsNormal A)
     (hA : IsLeftCanonical A) {σ : Matrix (Fin D) (Fin D) ℂ} (hσ : σ.PosDef)
-    (htr : σ.trace = 1) (hfix : Kraus.transferMap A σ = σ) {lam₂ : ℂ}
-    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.transferMap A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    (htr : σ.trace = 1) (hfix : Kraus.mapLM A σ = σ) {lam₂ : ℂ}
+    (hlam : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (q M : ℕ) [NeZero M],
       1 - ‖⟪approximatingMPVState A σ q M, normalizedMPVState A (M * q)⟫_ℂ‖ ≤

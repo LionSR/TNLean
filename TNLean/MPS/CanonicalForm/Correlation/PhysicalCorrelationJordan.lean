@@ -133,14 +133,14 @@ theorem physicalConnectedCorrelator_exists_binomial_expansion {d D : ℕ}
     (A : MPSTensor d D) (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : Matrix.trace ρ ≠ 0)
     (L₁ L₂ : ℕ) (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ)
     (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ) :
-    let T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) := Kraus.transferMap A - fixedPointProj ρ hρ
+    let T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) := Kraus.mapLM A - fixedPointProj ρ hρ
     ∃ s : Finset ℂ, ∃ c : ℂ → ℕ → ℂ,
       (∀ μ ∈ s, T.HasEigenvalue μ) ∧
       ∀ n : ℕ, physicalConnectedCorrelator A ρ hρ L₁ L₂ X Y n =
         ∑ μ ∈ s, ∑ j ∈ Finset.range (T.maxGenEigenspaceIndex μ),
           (n.choose j : ℂ) * μ ^ (n - j) * c μ j := by
   exact transfer_pairing_exists_binomial
-    (Kraus.transferMap A - fixedPointProj ρ hρ)
+    (Kraus.mapLM A - fixedPointProj ρ hρ)
     ((Matrix.traceLinearMap (Fin D) ℂ ℂ).comp (physicalObservableTransfer A L₁ X))
     (physicalObservableTransfer A L₂ Y ρ -
       fixedPointProj ρ hρ (physicalObservableTransfer A L₂ Y ρ))
@@ -235,7 +235,7 @@ theorem physicalConnectedCorrelator_exists_jordan_expansion {d D : ℕ}
     (A : MPSTensor d D) (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : Matrix.trace ρ ≠ 0)
     (L₁ L₂ : ℕ) (X : Matrix (Cfg d L₁) (Cfg d L₁) ℂ)
     (Y : Matrix (Cfg d L₂) (Cfg d L₂) ℂ) :
-    let T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) := Kraus.transferMap A - fixedPointProj ρ hρ
+    let T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) := Kraus.mapLM A - fixedPointProj ρ hρ
     ∃ s : Finset ℂ, ∃ p : ℂ → Polynomial ℂ, ∃ t : ℕ → ℂ,
       0 ∉ s ∧ (∀ μ ∈ s, T.HasEigenvalue μ) ∧
       (∀ μ ∈ s, (p μ).degree < (T.maxGenEigenspaceIndex μ : WithBot ℕ)) ∧
@@ -244,7 +244,7 @@ theorem physicalConnectedCorrelator_exists_jordan_expansion {d D : ℕ}
         t n + ∑ μ ∈ s, (p μ).eval (n : ℂ) * μ ^ n := by
   classical
   dsimp only
-  let T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) := Kraus.transferMap A - fixedPointProj ρ hρ
+  let T : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) := Kraus.mapLM A - fixedPointProj ρ hρ
   obtain ⟨s, c, hs, hsum⟩ :=
     physicalConnectedCorrelator_exists_binomial_expansion A ρ hρ L₁ L₂ X Y
   obtain ⟨p, t, hp, ht, hpt⟩ := correlation_binomial_to_polynomial s c T.maxGenEigenspaceIndex

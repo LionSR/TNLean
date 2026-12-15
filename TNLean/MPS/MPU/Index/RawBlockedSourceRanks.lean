@@ -279,12 +279,12 @@ private theorem exists_common_trace_pair_of_sq_le [Nonempty α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) :
     ∃ L R : Matrix (Fin D) (Fin D) ℂ, L.PosSemidef ∧ R.PosSemidef ∧
       ∀ n, D * D ≤ n → ∀ X,
-        Kraus.transferMap (normalizedFlattening (U.blockOp n)) X =
+        Kraus.mapLM (normalizedFlattening (U.blockOp n)) X =
           Matrix.trace (L * X) • R := by
   have : NeZero D := hU.neZero_bond
   let data := hU.normalizedTransferStabilization
   have hE : ∀ n, D * D ≤ n →
-      transferMatrix (Kraus.transferMap (normalizedFlattening (U.blockOp n))) =
+      transferMatrix (Kraus.mapLM (normalizedFlattening (U.blockOp n))) =
         Matrix.vecMulVec data.right data.left := by
     intro n hn
     rw [transferMatrix_normalizedFlattening_blockOp]
@@ -301,12 +301,12 @@ private theorem exists_common_trace_pair_of_sq_le [Nonempty α]
   rw [Kraus.transferMap_reindexPhysical_equiv] at hTm
   refine ⟨L, R, hL, hR, fun n hn X => ?_⟩
   have hEq :
-      transferMatrix (Kraus.transferMap (normalizedFlattening (U.blockOp n))) =
-        transferMatrix (Kraus.transferMap (normalizedFlattening (U.blockOp (D * D)))) :=
+      transferMatrix (Kraus.mapLM (normalizedFlattening (U.blockOp n))) =
+        transferMatrix (Kraus.mapLM (normalizedFlattening (U.blockOp (D * D)))) :=
     (hE n hn).trans (hE (D * D) le_rfl).symm
   have hMapEq :
-      Kraus.transferMap (normalizedFlattening (U.blockOp n)) X =
-        Kraus.transferMap (normalizedFlattening (U.blockOp (D * D))) X := by
+      Kraus.mapLM (normalizedFlattening (U.blockOp n)) X =
+        Kraus.mapLM (normalizedFlattening (U.blockOp (D * D))) X := by
     ext i j
     exact congrFun
       ((transferMatrix_mulVec_eq _ X).symm.trans (by rw [hEq, transferMatrix_mulVec_eq])) (j, i)
@@ -318,7 +318,7 @@ absorbs the support projections of `L` on the right and `R` on the left. -/
 private theorem blockOp_supportProj_absorb [Nonempty α]
     (U : MPTensor (α × α) (Fin D)) {L R : Matrix (Fin D) (Fin D) ℂ}
     (hL : L.PosSemidef) (hR : R.PosSemidef) {n : ℕ}
-    (hTn : ∀ X, Kraus.transferMap (normalizedFlattening (U.blockOp n)) X =
+    (hTn : ∀ X, Kraus.mapLM (normalizedFlattening (U.blockOp n)) X =
       Matrix.trace (L * X) • R) :
     (∀ i j, U.blockOp n (i, j) * hL.supportProj = U.blockOp n (i, j)) ∧
       (∀ i j, hR.supportProj * U.blockOp n (i, j) = U.blockOp n (i, j)) := by

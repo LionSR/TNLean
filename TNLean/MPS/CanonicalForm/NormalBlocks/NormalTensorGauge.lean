@@ -121,13 +121,13 @@ theorem isNormalTensor_of_isNormal_leftCanonical [NeZero D] {α : Type*} [Fintyp
   clear hNormal hLeft
   generalize Kraus.reindexPhysical e A = A at hNormal' hLeft' ⊢
   obtain ⟨ρ, hρ, hρfix⟩ := exists_posDef_fixedPoint_of_isNormal A hLeft' hNormal'
-  have hPrim : IsPrimitive (Kraus.transferMap A) :=
+  have hPrim : IsPrimitive (Kraus.mapLM A) :=
     isPrimitive_transferMap_of_isNormal A hLeft' hNormal'
   have hIrr : Kraus.IsIrreducibleFamily A := isIrreducibleFamily_of_isNormal A hNormal'
-  have huniq : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.transferMap A) μ →
+  have huniq : ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.mapLM A) μ →
       ‖μ‖ = (1 : ℝ) → μ = (1 : ℂ) := by
     intro μ hμ hμnorm
-    have hmem : μ ∈ peripheralEigenvalues (Kraus.transferMap A) := ⟨hμ, hμnorm⟩
+    have hmem : μ ∈ peripheralEigenvalues (Kraus.mapLM A) := ⟨hμ, hμnorm⟩
     rw [hPrim] at hmem
     simpa using hmem
   have hScaled : IsNormalTensor (fun i =>
@@ -145,7 +145,7 @@ the transfer map of a left-canonical tensor is a channel, so its spectral radius
 (Wolf Proposition 6.1). -/
 theorem isNormalTensor_of_isIrreducibleFamily_leftCanonical {α : Type*} [Fintype α] [NeZero D]
     (A : MPTensor α (Fin D)) (hIrr : Kraus.IsIrreducibleFamily A)
-    (hPrim : _root_.IsPrimitive (Kraus.transferMap (ι := α) (n := Fin D) A))
+    (hPrim : _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin D) A))
     (hLeft : IsLeftCanonical A) : IsNormalTensor A where
   no_invariant_proj := hIrr
   spectral_radius_one :=
@@ -163,7 +163,7 @@ trace-preserving gauge. -/
 theorem isNormalTensor_iff_isNormal_and_spectralRadius_eq_one (A : MPSTensor d D) :
     IsNormalTensor A ↔ Kraus.IsNormal A ∧
       spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-        (Kraus.transferMap (ι := Fin d) (n := Fin D) A)) = 1 := by
+        (Kraus.mapLM (ι := Fin d) (n := Fin D) A)) = 1 := by
   refine ⟨fun h => ⟨h.isNormal, h.spectral_radius_one⟩, fun ⟨hN, hr⟩ => ?_⟩
   have : NeZero D := ⟨matrix_dim_ne_zero_of_spectralRadius_eq_one _ hr⟩
   obtain ⟨σ, _, _, hLeft, hGauge, _⟩ :=
