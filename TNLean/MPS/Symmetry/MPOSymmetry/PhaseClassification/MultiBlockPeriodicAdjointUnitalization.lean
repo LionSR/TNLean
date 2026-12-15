@@ -7,9 +7,9 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwisePh
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockWordSpanNormalization
 
 /-!
-# Periodic-adjoint unitalization and reversal and concatenation of symmetric gapped paths
+# Periodic-adjoint unitalization and block separation
 
-Provides three building blocks for constructive multi-block phase classification:
+Provides two building blocks for constructive multi-block phase classification:
 
 1. **Periodic-adjoint unitalization (`exists_unital_normal_exact_action_of_periodicAdjoint`):**
    if a finite MPO family `O` satisfies `(mpo (O a) N)ᴴ = mpo (O (dual a)) N` (`N ≥ 2`) with
@@ -19,10 +19,6 @@ Provides three building blocks for constructive multi-block phase classification
    `B` preserves `SamePositiveMpvRay`, `BlocksNotGaugePhaseEquiv`, and exact biorthogonal action.
 2. **Block separation from one-site spanning (`blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one`):**
    simultaneous one-site spanning with positive bond dimensions implies `BlocksNotGaugePhaseEquiv`.
-3. **Reversal and concatenation of symmetric gapped paths**
-   (`FusionMPOSymmetricGappedPath.reverse`, `FusionMPOSymmetricGappedPath.trans`,
-   `FusionMPOSymmetricGappedPath.trans_mem`): reverses and concatenates
-   `FusionMPOSymmetricGappedPath`s.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1240–1331,
 1690–1777).
@@ -59,6 +55,121 @@ private theorem mb_exists_unital_normal_pos {d D : ℕ} [NeZero D] {A : MPSTenso
     fun i ↦ by simpa only [ρ, Matrix.mul_smul, Matrix.smul_mul] using hX i
   exact ⟨B, X, ρ, isNormal_of_gaugeEquiv ((isNormal_smul_iff hc A).2 hA) ⟨X, hX⟩, hBU, hρ, hEq,
     samePositiveMpvRay_of_smul_gaugeEquiv _ hc ⟨X, hX⟩⟩
+
+/-- If a Gram-matrix sequence `G N → 1` intertwines rescaled nonnegative multiplicity matrices
+`T a N z x = M a x z * (ρ z / ρ x)^N` via `G N * T a N = (T (dual a) N)ᴴ * G N`, then
+every positive multiplicity entry satisfies `ρ z ≤ ρ x`. -/
+private theorem rho_le_of_gram_intertwine {r s : ℕ} (M : Fin r → Fin s → Fin s → ℕ)
+    (dual : Fin r → Fin r) {ρ : Fin s → ℝ} (hρ : ∀ x, 0 < ρ x)
+    (G : ℕ → Matrix (Fin s) (Fin s) ℂ)
+    (hG : ∀ y z, Tendsto (fun N ↦ G N y z) atTop (𝓝 ((1 : Matrix (Fin s) (Fin s) ℂ) y z)))
+    (hAdjGT : ∀ a (N : ℕ), 2 ≤ N →
+      G N * (Matrix.of fun z x ↦ (M a x z : ℂ) * (((ρ z / ρ x : ℝ) : ℂ) ^ N)) =
+      (Matrix.of fun z x ↦ (M (dual a) x z : ℂ) * (((ρ z / ρ x : ℝ) : ℂ) ^ N))ᴴ * G N) :
+    ∀ a x z, 0 < M a x z → ρ z ≤ ρ x := by
+  let T : Fin r → ℕ → Matrix (Fin s) (Fin s) ℂ :=
+    fun a N ↦ Matrix.of fun z x ↦ (M a x z : ℂ) * (((ρ z / ρ x : ℝ) : ℂ) ^ N)
+  by_contra! hex
+  let S : Finset (Fin r × Fin s × Fin s) := Finset.univ.filter fun p ↦ 0 < M p.1 p.2.1 p.2.2
+  have hSne : S.Nonempty := by
+    rcases hex with ⟨a, x, z, hm, _⟩
+    exact ⟨(a, x, z), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hm⟩⟩
+  obtain ⟨⟨a₀, x₀, z₀⟩, hmem₀, hmax₀⟩ := S.exists_max_image (fun p ↦ ρ p.2.2 / ρ p.2.1) hSne
+  have hm₀ : 0 < M a₀ x₀ z₀ := (Finset.mem_filter.mp hmem₀).2
+  let lam : ℝ := ρ z₀ / ρ x₀
+  have hlam_gt : 1 < lam := by
+    rcases hex with ⟨a, x, z, hm, hgt⟩
+    have h1 : 1 < ρ z / ρ x := (one_lt_div (hρ x)).mpr hgt
+    exact h1.trans_le (hmax₀ (a, x, z) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hm⟩))
+  have hlam_pos : 0 < lam := zero_lt_one.trans hlam_gt
+  have hbound : ∀ a u v, 0 < M a u v → ρ v / (ρ u * lam) ≤ 1 := fun a u v hm ↦ by
+    have h1 : ρ v / ρ u ≤ lam := hmax₀ (a, u, v) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hm⟩)
+    rw [div_le_one (mul_pos (hρ u) hlam_pos)]
+    exact (div_le_iff₀ (hρ u)).mp h1 |>.trans_eq (mul_comm _ _)
+  have hLlim : Tendsto (fun N ↦ ((lam⁻¹ : ℝ) : ℂ) ^ N * (G N * T a₀ N) z₀ x₀) atTop
+      (𝓝 (M a₀ x₀ z₀ : ℂ)) := by
+    have hsum : Tendsto (fun N ↦ ∑ w : Fin s,
+          G N z₀ w * ((M a₀ x₀ w : ℂ) * (((ρ w / (ρ x₀ * lam) : ℝ) : ℂ) ^ N))) atTop
+        (𝓝 (∑ w : Fin s, if w = z₀ then (M a₀ x₀ z₀ : ℂ) else 0)) := by
+      refine tendsto_finsetSum Finset.univ fun w _ ↦ ?_
+      by_cases hw : w = z₀
+      · rw [hw]
+        have h1 : ρ z₀ / (ρ x₀ * lam) = 1 := by
+          dsimp only [lam]; field_simp [(hρ x₀).ne', (hρ z₀).ne']
+        simp only [↓reduceIte, h1, Complex.ofReal_one, one_pow, mul_one]
+        simpa only [Matrix.one_apply_eq, one_mul] using (hG z₀ z₀).mul_const (M a₀ x₀ z₀ : ℂ)
+      · simp only [hw, ↓reduceIte]
+        by_cases hmw : M a₀ x₀ w = 0
+        · simpa only [hmw, Nat.cast_zero, zero_mul, mul_zero] using tendsto_const_nhds
+        · have hle1 : ρ w / (ρ x₀ * lam) ≤ 1 := hbound a₀ x₀ w (Nat.pos_of_ne_zero hmw)
+          have hnn : 0 ≤ ρ w / (ρ x₀ * lam) :=
+            div_nonneg (hρ w).le (mul_pos (hρ x₀) hlam_pos).le
+          refine squeeze_zero_norm (fun N ↦ ?_) (by
+            simpa only [Matrix.one_apply_ne (Ne.symm hw), norm_zero, zero_mul] using
+              (hG z₀ w).norm.mul_const (M a₀ x₀ w : ℝ))
+          rw [norm_mul, norm_mul, norm_pow, Complex.norm_natCast, Complex.norm_real,
+            Real.norm_of_nonneg hnn]
+          calc ‖G N z₀ w‖ * ((M a₀ x₀ w : ℝ) * (ρ w / (ρ x₀ * lam)) ^ N)
+              ≤ ‖G N z₀ w‖ * ((M a₀ x₀ w : ℝ) * 1) := by
+                gcongr; exact pow_le_one₀ hnn hle1
+            _ = ‖G N z₀ w‖ * (M a₀ x₀ w : ℝ) := by rw [mul_one]
+    have heq_sum : (∑ w : Fin s, if w = z₀ then (M a₀ x₀ z₀ : ℂ) else 0) = (M a₀ x₀ z₀ : ℂ) := by
+      simp
+    rw [heq_sum] at hsum
+    refine hsum.congr fun N ↦ ?_
+    simp only [Matrix.mul_apply, T, Matrix.of_apply, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun w _ ↦ ?_
+    rw [show (ρ w / (ρ x₀ * lam) : ℝ) = lam⁻¹ * (ρ w / ρ x₀) by ring, Complex.ofReal_mul,
+      mul_pow]
+    ring
+  have hRlim : Tendsto (fun N ↦ ((lam⁻¹ : ℝ) : ℂ) ^ N * ((T (dual a₀) N)ᴴ * G N) z₀ x₀) atTop
+      (𝓝 0) := by
+    have hsum : Tendsto (fun N ↦ ∑ w : Fin s,
+          ((M (dual a₀) z₀ w : ℂ) * (((ρ w / (ρ z₀ * lam) : ℝ) : ℂ) ^ N)) * G N w x₀) atTop
+        (𝓝 (∑ _w : Fin s, (0 : ℂ))) := by
+      refine tendsto_finsetSum Finset.univ fun w _ ↦ ?_
+      by_cases hmw : M (dual a₀) z₀ w = 0
+      · simpa only [hmw, Nat.cast_zero, zero_mul] using tendsto_const_nhds
+      · by_cases hw : w = x₀
+        · rw [hw]
+          have hlt1 : ρ x₀ / (ρ z₀ * lam) < 1 := by
+            rw [div_lt_one (mul_pos (hρ z₀) hlam_pos)]
+            have h1 : ρ x₀ < ρ z₀ := (one_lt_div (hρ x₀)).mp hlam_gt
+            have h2 : ρ z₀ < ρ z₀ * lam := lt_mul_of_one_lt_right (hρ z₀) hlam_gt
+            linarith
+          have hnn : 0 ≤ ρ x₀ / (ρ z₀ * lam) :=
+            div_nonneg (hρ x₀).le (mul_pos (hρ z₀) hlam_pos).le
+          have hpow : Tendsto (fun N ↦ (((ρ x₀ / (ρ z₀ * lam) : ℝ) : ℂ) ^ N)) atTop (𝓝 0) := by
+            have hR := tendsto_pow_atTop_nhds_zero_of_lt_one hnn hlt1
+            simpa only [Function.comp_def, Complex.ofReal_pow, Complex.ofReal_zero] using
+              (Complex.continuous_ofReal.tendsto 0).comp hR
+          simpa only [mul_zero, zero_mul] using
+            (tendsto_const_nhds.mul hpow).mul (hG x₀ x₀)
+        · have hle1 : ρ w / (ρ z₀ * lam) ≤ 1 := hbound (dual a₀) z₀ w (Nat.pos_of_ne_zero hmw)
+          have hnn : 0 ≤ ρ w / (ρ z₀ * lam) :=
+            div_nonneg (hρ w).le (mul_pos (hρ z₀) hlam_pos).le
+          refine squeeze_zero_norm (fun N ↦ ?_) (by
+            simpa only [Matrix.one_apply_ne hw, norm_zero, mul_zero] using
+              tendsto_const_nhds.mul (hG w x₀).norm :
+              Tendsto (fun N ↦ (M (dual a₀) z₀ w : ℝ) * ‖G N w x₀‖) atTop (𝓝 0))
+          rw [norm_mul, norm_mul, norm_pow, Complex.norm_natCast, Complex.norm_real,
+            Real.norm_of_nonneg hnn]
+          calc (M (dual a₀) z₀ w : ℝ) * (ρ w / (ρ z₀ * lam)) ^ N * ‖G N w x₀‖
+              ≤ (M (dual a₀) z₀ w : ℝ) * 1 * ‖G N w x₀‖ := by
+                gcongr; exact pow_le_one₀ hnn hle1
+            _ = (M (dual a₀) z₀ w : ℝ) * ‖G N w x₀‖ := by rw [mul_one]
+    simp only [Finset.sum_const_zero] at hsum
+    refine hsum.congr fun N ↦ ?_
+    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, T, Matrix.of_apply, Finset.mul_sum,
+      star_mul', star_pow, Complex.star_def, Complex.conj_ofReal, Complex.conj_natCast]
+    refine Finset.sum_congr rfl fun w _ ↦ ?_
+    rw [show (ρ w / (ρ z₀ * lam) : ℝ) = lam⁻¹ * (ρ w / ρ z₀) by ring, Complex.ofReal_mul,
+      mul_pow]
+    ring
+  have hEq0 : (M a₀ x₀ z₀ : ℂ) = 0 := tendsto_nhds_unique hLlim
+    (hRlim.congr' ((eventually_ge_atTop 2).mono fun N hN ↦ by
+      dsimp only; rw [hAdjGT a₀ N hN]))
+  exact Nat.cast_ne_zero.mpr hm₀.ne' hEq0
 
 /-- **Periodic-adjoint unitalization preserving exact multi-block action:** if a finite MPO family
 `O` satisfies `(mpo (O a) N)ᴴ = mpo (O (dual a)) N` (`N ≥ 2`) with
@@ -164,108 +275,8 @@ theorem exists_unital_normal_exact_action_of_periodicAdjoint {d r s : ℕ} {χ :
       simp only [inner_smul_left, Matrix.mul_apply, Matrix.conjTranspose_apply, G, Matrix.of_apply,
         RCLike.star_def]
     exact h1.symm.trans h2
-  have hLe : ∀ a x z, 0 < M a x z → ρ z ≤ ρ x := by
-    by_contra! hex
-    let S : Finset (Fin r × Fin s × Fin s) := Finset.univ.filter fun p ↦ 0 < M p.1 p.2.1 p.2.2
-    have hSne : S.Nonempty := by
-      rcases hex with ⟨a, x, z, hm, _⟩
-      exact ⟨(a, x, z), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hm⟩⟩
-    obtain ⟨⟨a₀, x₀, z₀⟩, hmem₀, hmax₀⟩ := S.exists_max_image (fun p ↦ ρ p.2.2 / ρ p.2.1) hSne
-    have hm₀ : 0 < M a₀ x₀ z₀ := (Finset.mem_filter.mp hmem₀).2
-    let lam : ℝ := ρ z₀ / ρ x₀
-    have hlam_gt : 1 < lam := by
-      rcases hex with ⟨a, x, z, hm, hgt⟩
-      have h1 : 1 < ρ z / ρ x := (one_lt_div (hρ x)).mpr hgt
-      exact h1.trans_le (hmax₀ (a, x, z) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hm⟩))
-    have hlam_pos : 0 < lam := zero_lt_one.trans hlam_gt
-    have hbound : ∀ a u v, 0 < M a u v → ρ v / (ρ u * lam) ≤ 1 := fun a u v hm ↦ by
-      have h1 : ρ v / ρ u ≤ lam := hmax₀ (a, u, v) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hm⟩)
-      rw [div_le_one (mul_pos (hρ u) hlam_pos)]
-      exact (div_le_iff₀ (hρ u)).mp h1 |>.trans_eq (mul_comm _ _)
-    have hLlim : Tendsto (fun N ↦ ((lam⁻¹ : ℝ) : ℂ) ^ N * (G N * T a₀ N) z₀ x₀) atTop
-        (𝓝 (M a₀ x₀ z₀ : ℂ)) := by
-      have hsum : Tendsto (fun N ↦ ∑ w : Fin s,
-            G N z₀ w * ((M a₀ x₀ w : ℂ) * (((ρ w / (ρ x₀ * lam) : ℝ) : ℂ) ^ N))) atTop
-          (𝓝 (∑ w : Fin s, if w = z₀ then (M a₀ x₀ z₀ : ℂ) else 0)) := by
-        refine tendsto_finsetSum Finset.univ fun w _ ↦ ?_
-        by_cases hw : w = z₀
-        · rw [hw]
-          have h1 : ρ z₀ / (ρ x₀ * lam) = 1 := by
-            dsimp only [lam]; field_simp [(hρ x₀).ne', (hρ z₀).ne']
-          simp only [↓reduceIte, h1, Complex.ofReal_one, one_pow, mul_one]
-          simpa only [Matrix.one_apply_eq, one_mul] using (hG z₀ z₀).mul_const (M a₀ x₀ z₀ : ℂ)
-        · simp only [hw, ↓reduceIte]
-          by_cases hmw : M a₀ x₀ w = 0
-          · simpa only [hmw, Nat.cast_zero, zero_mul, mul_zero] using tendsto_const_nhds
-          · have hle1 : ρ w / (ρ x₀ * lam) ≤ 1 := hbound a₀ x₀ w (Nat.pos_of_ne_zero hmw)
-            have hnn : 0 ≤ ρ w / (ρ x₀ * lam) :=
-              div_nonneg (hρ w).le (mul_pos (hρ x₀) hlam_pos).le
-            refine squeeze_zero_norm (fun N ↦ ?_) (by
-              simpa only [Matrix.one_apply_ne (Ne.symm hw), norm_zero, zero_mul] using
-                (hG z₀ w).norm.mul_const (M a₀ x₀ w : ℝ))
-            rw [norm_mul, norm_mul, norm_pow, Complex.norm_natCast, Complex.norm_real,
-              Real.norm_of_nonneg hnn]
-            calc ‖G N z₀ w‖ * ((M a₀ x₀ w : ℝ) * (ρ w / (ρ x₀ * lam)) ^ N)
-                ≤ ‖G N z₀ w‖ * ((M a₀ x₀ w : ℝ) * 1) := by
-                  gcongr; exact pow_le_one₀ hnn hle1
-              _ = ‖G N z₀ w‖ * (M a₀ x₀ w : ℝ) := by rw [mul_one]
-      have heq_sum : (∑ w : Fin s, if w = z₀ then (M a₀ x₀ z₀ : ℂ) else 0) = (M a₀ x₀ z₀ : ℂ) := by
-        simp
-      rw [heq_sum] at hsum
-      refine hsum.congr fun N ↦ ?_
-      simp only [Matrix.mul_apply, T, Matrix.of_apply, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun w _ ↦ ?_
-      rw [show (ρ w / (ρ x₀ * lam) : ℝ) = lam⁻¹ * (ρ w / ρ x₀) by ring, Complex.ofReal_mul,
-        mul_pow]
-      ring
-    have hRlim : Tendsto (fun N ↦ ((lam⁻¹ : ℝ) : ℂ) ^ N * ((T (dual a₀) N)ᴴ * G N) z₀ x₀) atTop
-        (𝓝 0) := by
-      have hsum : Tendsto (fun N ↦ ∑ w : Fin s,
-            ((M (dual a₀) z₀ w : ℂ) * (((ρ w / (ρ z₀ * lam) : ℝ) : ℂ) ^ N)) * G N w x₀) atTop
-          (𝓝 (∑ _w : Fin s, (0 : ℂ))) := by
-        refine tendsto_finsetSum Finset.univ fun w _ ↦ ?_
-        by_cases hmw : M (dual a₀) z₀ w = 0
-        · simpa only [hmw, Nat.cast_zero, zero_mul] using tendsto_const_nhds
-        · by_cases hw : w = x₀
-          · rw [hw]
-            have hlt1 : ρ x₀ / (ρ z₀ * lam) < 1 := by
-              rw [div_lt_one (mul_pos (hρ z₀) hlam_pos)]
-              have h1 : ρ x₀ < ρ z₀ := (one_lt_div (hρ x₀)).mp hlam_gt
-              have h2 : ρ z₀ < ρ z₀ * lam := lt_mul_of_one_lt_right (hρ z₀) hlam_gt
-              linarith
-            have hnn : 0 ≤ ρ x₀ / (ρ z₀ * lam) :=
-              div_nonneg (hρ x₀).le (mul_pos (hρ z₀) hlam_pos).le
-            have hpow : Tendsto (fun N ↦ (((ρ x₀ / (ρ z₀ * lam) : ℝ) : ℂ) ^ N)) atTop (𝓝 0) := by
-              have hR := tendsto_pow_atTop_nhds_zero_of_lt_one hnn hlt1
-              simpa only [Function.comp_def, Complex.ofReal_pow, Complex.ofReal_zero] using
-                (Complex.continuous_ofReal.tendsto 0).comp hR
-            simpa only [mul_zero, zero_mul] using
-              (tendsto_const_nhds.mul hpow).mul (hG x₀ x₀)
-          · have hle1 : ρ w / (ρ z₀ * lam) ≤ 1 := hbound (dual a₀) z₀ w (Nat.pos_of_ne_zero hmw)
-            have hnn : 0 ≤ ρ w / (ρ z₀ * lam) :=
-              div_nonneg (hρ w).le (mul_pos (hρ z₀) hlam_pos).le
-            refine squeeze_zero_norm (fun N ↦ ?_) (by
-              simpa only [Matrix.one_apply_ne hw, norm_zero, mul_zero] using
-                tendsto_const_nhds.mul (hG w x₀).norm :
-                Tendsto (fun N ↦ (M (dual a₀) z₀ w : ℝ) * ‖G N w x₀‖) atTop (𝓝 0))
-            rw [norm_mul, norm_mul, norm_pow, Complex.norm_natCast, Complex.norm_real,
-              Real.norm_of_nonneg hnn]
-            calc (M (dual a₀) z₀ w : ℝ) * (ρ w / (ρ z₀ * lam)) ^ N * ‖G N w x₀‖
-                ≤ (M (dual a₀) z₀ w : ℝ) * 1 * ‖G N w x₀‖ := by
-                  gcongr; exact pow_le_one₀ hnn hle1
-              _ = (M (dual a₀) z₀ w : ℝ) * ‖G N w x₀‖ := by rw [mul_one]
-      simp only [Finset.sum_const_zero] at hsum
-      refine hsum.congr fun N ↦ ?_
-      simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, T, Matrix.of_apply, Finset.mul_sum,
-        star_mul', star_pow, Complex.star_def, Complex.conj_ofReal, Complex.conj_natCast]
-      refine Finset.sum_congr rfl fun w _ ↦ ?_
-      rw [show (ρ w / (ρ z₀ * lam) : ℝ) = lam⁻¹ * (ρ w / ρ z₀) by ring, Complex.ofReal_mul,
-        mul_pow]
-      ring
-    have hEq0 : (M a₀ x₀ z₀ : ℂ) = 0 := tendsto_nhds_unique hLlim
-      (hRlim.congr' ((eventually_ge_atTop 2).mono fun N hN ↦ by
-        dsimp only; rw [hAdjGT a₀ N hN]))
-    exact Nat.cast_ne_zero.mpr hm₀.ne' hEq0
+  have hLe : ∀ a x z, 0 < M a x z → ρ z ≤ ρ x :=
+    rho_le_of_gram_intertwine M dual hρ G hG hAdjGT
   have hLock : ∀ a x y, 0 < M a x y → ρ x = ρ y := fun a x y hm ↦
     le_antisymm (hLe (dual a) y x (hDualM a x y hm)) (hLe a x y hm)
   let VB : ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ :=
@@ -310,71 +321,5 @@ theorem blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one {d s : ℕ} {D : Fin s 
     MPSTensor.not_gaugePhaseEquiv_of_wordTupleSpanTop A hSpan y x (Ne.symm hxy) hdim
 
 end PeriodicAdjointUnitalization
-
-/-! ### Reversal and concatenation of `FusionMPOSymmetricGappedPath` -/
-
-section PathReversalAndConcatenation
-
-/-- Reversing a `FusionMPOSymmetricGappedPath` exchanges its endpoints while preserving the uniform
-gap, norm bound, continuity, and periodic MPO symmetry. -/
-def FusionMPOSymmetricGappedPath.reverse {r d : ℕ} {χ : Fin r → ℕ}
-    {O : ∀ a : Fin r, MPOTensor d (χ a)} {h₀ h₁ : MPOTensor.ChainOperator d 2}
-    (P : FusionMPOSymmetricGappedPath O h₀ h₁) :
-    FusionMPOSymmetricGappedPath O h₁ h₀ where
-  interaction γ := P.interaction (1 - γ)
-  interaction_zero := by simpa using P.interaction_one
-  interaction_one := by simpa using P.interaction_zero
-  hermitian γ hγ := P.hermitian _ (Set.Icc.one_sub_mem hγ)
-  norm_le_one γ hγ := P.norm_le_one _ (Set.Icc.one_sub_mem hγ)
-  continuous := P.continuous.comp (continuous_const.sub continuous_id).continuousOn
-    (fun _ hγ ↦ Set.Icc.one_sub_mem hγ)
-  gap := let ⟨δ, hδ, hgap⟩ := P.gap; ⟨δ, hδ, fun γ hγ ↦ hgap _ (Set.Icc.one_sub_mem hγ)⟩
-  symmetric γ hγ := P.symmetric _ (Set.Icc.one_sub_mem hγ)
-
-/-- Concatenation of two `FusionMPOSymmetricGappedPath`s with matching middle endpoint. -/
-def FusionMPOSymmetricGappedPath.trans {r d : ℕ} {χ : Fin r → ℕ}
-    {O : ∀ a : Fin r, MPOTensor d (χ a)} {h₀ h₁ h₂ : MPOTensor.ChainOperator d 2}
-    (P : FusionMPOSymmetricGappedPath O h₀ h₁) (Q : FusionMPOSymmetricGappedPath O h₁ h₂) :
-    FusionMPOSymmetricGappedPath O h₀ h₂ := by
-  let pP : Path h₀ h₁ := Path.ofLine P.continuous P.interaction_zero P.interaction_one
-  let pQ : Path h₁ h₂ := Path.ofLine Q.continuous Q.interaction_zero Q.interaction_one
-  have hmem : ∀ γ : ℝ,
-      (∃ t ∈ Set.Icc (0 : ℝ) 1, (pP.trans pQ).extend γ = P.interaction t) ∨
-      (∃ t ∈ Set.Icc (0 : ℝ) 1, (pP.trans pQ).extend γ = Q.interaction t) := fun γ ↦ by
-    have h : (pP.trans pQ).extend γ ∈ Set.range pP ∪ Set.range pQ := by
-      rw [← Path.trans_range, ← Path.extend_range]; exact Set.mem_range_self γ
-    exact h.imp (fun ⟨t, ht⟩ ↦ ⟨t, t.property, ht.symm⟩) (fun ⟨t, ht⟩ ↦ ⟨t, t.property, ht.symm⟩)
-  exact
-    { interaction := (pP.trans pQ).extend
-      interaction_zero := Path.extend_zero _
-      interaction_one := Path.extend_one _
-      hermitian := fun γ _ ↦ (hmem γ).elim (fun ⟨t, ht, h⟩ ↦ h ▸ P.hermitian t ht)
-        (fun ⟨t, ht, h⟩ ↦ h ▸ Q.hermitian t ht)
-      norm_le_one := fun γ _ ↦ (hmem γ).elim (fun ⟨t, ht, h⟩ ↦ h ▸ P.norm_le_one t ht)
-        (fun ⟨t, ht, h⟩ ↦ h ▸ Q.norm_le_one t ht)
-      continuous := (pP.trans pQ).continuous_extend.continuousOn
-      gap := by
-        obtain ⟨δ₀, hδ₀, hgap₀⟩ := P.gap; obtain ⟨δ₁, hδ₁, hgap₁⟩ := Q.gap
-        refine ⟨min δ₀ δ₁, lt_min hδ₀ hδ₁, fun γ _ N hN ↦ ?_⟩
-        rcases hmem γ with ⟨t, ht, h⟩ | ⟨t, ht, h⟩
-        · rw [h]; obtain ⟨E, hE⟩ := hgap₀ t ht N hN; exact ⟨E, hE.mono (min_le_left _ _)⟩
-        · rw [h]; obtain ⟨E, hE⟩ := hgap₁ t ht N hN; exact ⟨E, hE.mono (min_le_right _ _)⟩
-      symmetric := fun γ _ a N hN ↦ (hmem γ).elim
-        (fun ⟨t, ht, h⟩ ↦ h ▸ P.symmetric t ht a N hN)
-        (fun ⟨t, ht, h⟩ ↦ h ▸ Q.symmetric t ht a N hN) }
-
-/-- Every point of `P.trans Q` coincides with a point of `P` or `Q` on `[0, 1]`. -/
-theorem FusionMPOSymmetricGappedPath.trans_mem {r d : ℕ} {χ : Fin r → ℕ}
-    {O : ∀ a : Fin r, MPOTensor d (χ a)} {h₀ h₁ h₂ : MPOTensor.ChainOperator d 2}
-    (P : FusionMPOSymmetricGappedPath O h₀ h₁) (Q : FusionMPOSymmetricGappedPath O h₁ h₂) (γ : ℝ) :
-    (∃ t ∈ Set.Icc (0 : ℝ) 1, (P.trans Q).interaction γ = P.interaction t) ∨
-    (∃ t ∈ Set.Icc (0 : ℝ) 1, (P.trans Q).interaction γ = Q.interaction t) := by
-  let pP : Path h₀ h₁ := Path.ofLine P.continuous P.interaction_zero P.interaction_one
-  let pQ : Path h₁ h₂ := Path.ofLine Q.continuous Q.interaction_zero Q.interaction_one
-  have h : (pP.trans pQ).extend γ ∈ Set.range pP ∪ Set.range pQ := by
-    rw [← Path.trans_range, ← Path.extend_range]; exact Set.mem_range_self γ
-  exact h.imp (fun ⟨t, ht⟩ ↦ ⟨t, t.property, ht.symm⟩) (fun ⟨t, ht⟩ ↦ ⟨t, t.property, ht.symm⟩)
-
-end PathReversalAndConcatenation
 
 end MPSTensor.MPOSymmetry

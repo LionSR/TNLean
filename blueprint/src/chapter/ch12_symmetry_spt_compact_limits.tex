@@ -1469,7 +1469,9 @@ argument below.
 \begin{lemma}[An actual trace-preserving gauge with faithful fixed density]
     \label{lem:spt_injective_tp_gauge}
     \lean{MPSTensor.exists_posDef_fixedPoint_trace_one_of_isInjective_isTP,
-        MPSTensor.exists_tpGauge_of_isInjective_unital}
+        MPSTensor.exists_tpGauge_of_isInjective_unital,
+        MPSTensor.exists_faithful_adjoint_density_of_isNormal_unital,
+        MPSTensor.exists_tpGauge_of_isNormal_unital}
     \leanok
     \discussion{9879}
     A trace-preserving one-site injective tensor of positive bond dimension
@@ -1492,7 +1494,8 @@ argument below.
 
 \begin{lemma}[A common unital transfer bound from the physical gap]
     \label{thm:spt_physical_gap_unital_transfer_bound}
-    \lean{MPSTensor.ExactMPSGroundPath.exists_uniform_unital_transfer_bound}
+    \lean{MPSTensor.GappedInteractionPath.exists_uniform_unital_normal_transfer_bound,
+        MPSTensor.ExactMPSGroundPath.exists_uniform_unital_transfer_bound}
     \leanok
     \discussion{9879}
     \uses{thm:spt_physical_gap_tp_transfer_bound,lem:spt_injective_tp_gauge}

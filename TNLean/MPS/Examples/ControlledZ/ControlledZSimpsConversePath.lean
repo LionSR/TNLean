@@ -55,7 +55,7 @@ set_option linter.mathlibStandardSet true
 noncomputable section
 
 open ManyBody MPOTensor MPOTensor.GroupFamily MPSTensor MPTensor ScalarCohomology
-open TNLean.MPS.LSymbolBlocking TNLean.MPS.MPOExactGroundPathClass
+open TNLean.MPS.LSymbolBlocking
 open TNLean.MPS.MPOPointwiseGroundPathClass
 open scoped BigOperators Matrix MatrixOrder ComplexOrder Kronecker ScalarCohomology
 
@@ -268,7 +268,7 @@ def IsSameCombinedSymmetryPointwiseMPSPhase {D₁ D₂ : ℕ}
         IsMPOIntertwiningEmbedding (groupFamilyBlockFin combinedFamily L)
           (fusionDataBlockFin combinedFusionData L) F fd E₂ ∧
         ∃ (h₀ h₁ : MPOTensor.ChainOperator d 2)
-          (P : MPOSymmetricGappedInteractionPath F h₀ h₁),
+          (P : MPOSymmetricGappedPath F.tensor h₀ h₁),
           Nonempty (MPOPointwiseNormalMPSGroundPath P) ∧
           IsUniqueGroundLine h₀ (rotatePhysical E₁ (tensorBlockFin A₁ L)) ∧
           IsUniqueGroundLine h₁ (rotatePhysical E₂ (tensorBlockFin A₂ L))
@@ -278,7 +278,7 @@ def IsSameCombinedSymmetryPointwiseMPSPhase {D₁ D₂ : ℕ}
 theorem isSameCombinedSymmetryPointwiseMPSPhase_of_direct_blockFin_path
     {D₁ D₂ L : ℕ} (hL : 0 < L) {A₁ : MPSTensor 2 D₁} {A₂ : MPSTensor 2 D₂}
     {h₀ h₁ : MPOTensor.ChainOperator (2 ^ L) 2}
-    (P : MPOSymmetricGappedInteractionPath (groupFamilyBlockFin combinedFamily L) h₀ h₁)
+    (P : MPOSymmetricGappedPath (groupFamilyBlockFin combinedFamily L).tensor h₀ h₁)
     (Q : MPOPointwiseNormalMPSGroundPath P)
     (hEnd₀ : IsUniqueGroundLine h₀ (tensorBlockFin A₁ L))
     (hEnd₁ : IsUniqueGroundLine h₁ (tensorBlockFin A₂ L)) :
@@ -532,7 +532,7 @@ private def buildEdgeConj3Path {L₀ m : ℕ} (hL₀ : 0 < L₀)
     (hCov₂ : ∀ g, (U g).val * E₂ = E₂ * (onsiteZ2SqBlock L₀ g).val)
     {h₀ h₁ : MPOTensor.ChainOperator m 2}
     (P : SymmetricGappedInteractionPath U h₀ h₁) :
-    MPOSymmetricGappedInteractionPath (groupFamilyBlockFin (extFamily hL₀ E₁ E₂ U) 3)
+    MPOSymmetricGappedPath (groupFamilyBlockFin (extFamily hL₀ E₁ E₂ U) 3).tensor
       (edgeConj3 (extEdgeData hL₀ hE₁ hE₂ horth).Q₀ (extEdgeData hL₀ hE₁ hE₂ horth).Q₁
         (extEdgeData hL₀ hE₁ hE₂ horth).Φ h₀)
       (edgeConj3 (extEdgeData hL₀ hE₁ hE₂ horth).Q₀ (extEdgeData hL₀ hE₁ hE₂ horth).Q₁

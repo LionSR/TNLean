@@ -381,6 +381,76 @@ theorem ExactMPSGroundPath.cohomologousTo_endpoints
     ρ₁ (ρ 1) hρ₁ (hInvCov 1)
   exact hEnd₁.symm.trans ((hClass 0 1).trans hEnd₀)
 
+open scoped Matrix.Norms.L2Operator in
+/-- Along any uniformly gapped nearest-neighbor interaction path admitting pointwise
+unique-ground-line MPS representatives of bounded bond dimension `≤ M`, Hastings–Koma
+exponential clustering gives a single bound `r < 1` on the nonunit transfer spectrum of
+every unital normal tensor spanning its ground lines for `N ≥ 2`.
+Source context: arXiv:1010.3732, Section II.F.2. -/
+theorem GappedInteractionPath.exists_uniform_unital_normal_transfer_bound
+    {d : ℕ} {h₀ h₁ : MPOTensor.ChainOperator d 2}
+    (P : GappedInteractionPath h₀ h₁) (M : ℕ)
+    (hGL : ∀ γ ∈ Set.Icc (0 : ℝ) 1,
+      ∃ D : ℕ, D ≤ M ∧ ∃ A : MPSTensor d D, IsUniqueGroundLine (P.interaction γ) A) :
+    ∃ r : ℝ, 0 < r ∧ r < 1 ∧
+      ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ D : ℕ, 0 < D →
+      ∀ A : MPSTensor d D, Kraus.IsNormal A → Kraus.IsUnital A →
+      IsUniqueGroundLine (P.interaction γ) A →
+      ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ r := by
+  classical
+  choose Dγ hBoundγ Aγ hAγGL using fun t : unitInterval ↦ hGL t t.property
+  let Qgapped : GappedMPSGroundLinePath d :=
+    { interaction := P.interaction
+      hermitian := P.hermitian
+      norm_le_one := P.norm_le_one
+      gap := P.gap
+      bondDimension := M
+      tensor := fun γ ↦ if hγ : γ ∈ Set.Icc (0 : ℝ) 1 then
+        padZeroTensor (M := M) (Aγ ⟨γ, hγ⟩) else 0
+      nonzero := fun γ hγ N hN ↦ by
+        simp only [dite_eq_left hγ]
+        rw [mpv_padZeroTensor (hBoundγ ⟨γ, hγ⟩) (Aγ ⟨γ, hγ⟩) (by omega)]
+        exact (hAγGL ⟨γ, hγ⟩).mpv_ne_zero hN
+      ground_line := fun γ hγ N hN ↦ by
+        simp only [dite_eq_left hγ]
+        rw [mpv_padZeroTensor (hBoundγ ⟨γ, hγ⟩) (Aγ ⟨γ, hγ⟩) (by omega)]
+        exact hAγGL ⟨γ, hγ⟩ N hN }
+  obtain ⟨K, κ, _, hκ, hEst⟩ := Qgapped.exists_uniform_window_correlation_bound
+  refine ⟨Real.exp (-κ), Real.exp_pos _, Real.exp_lt_one_iff.mpr (neg_neg_of_pos hκ), ?_⟩
+  intro γ hγ D hD A hA hAU hAGL z hz hzne
+  let : NeZero D := ⟨hD.ne'⟩
+  obtain ⟨B, ρ, L, hL, hBInj, hTP, hρ, hfix, htr, hAB, hSpec⟩ :=
+    exists_tpGauge_of_isNormal_unital hA hAU
+  rw [hSpec] at hz
+  apply norm_transfer_spectrum_le_of_finite_mpvConnectedCorrelator_bound
+    hL hBInj hTP hρ hfix htr (Real.exp_pos _) ?_ hz hzne
+  intro X Y
+  refine ⟨K * ((L : ℝ) + 1) * ‖X‖ * ‖Y‖, 1, fun s hs ↦ ?_⟩
+  filter_upwards [Filter.eventually_ge_atTop s] with n hn
+  let N := L + s + L + n
+  have hN2 : 2 ≤ N := by dsimp only [N]; omega
+  have hQeq : Qgapped.tensor γ = padZeroTensor (M := M) (Aγ ⟨γ, hγ⟩) := by
+    dsimp only [Qgapped]; exact dite_eq_left hγ
+  have hSpanN : Submodule.span ℂ {(mpv (Qgapped.tensor γ) : (Fin N → Fin d) → ℂ)} =
+      Submodule.span ℂ {(mpv B : (Fin N → Fin d) → ℂ)} := by
+    rw [hQeq, mpv_padZeroTensor (hBoundγ ⟨γ, hγ⟩) (Aγ ⟨γ, hγ⟩) (by omega)]
+    exact ((hAγGL ⟨γ, hγ⟩).span_mpv_eq hN2 hAGL).trans (hAB N (by omega))
+  obtain ⟨c, hc⟩ := Submodule.span_singleton_eq_span_singleton.mp hSpanN
+  have hstate : mpvState B N = (c : ℂ) • mpvState (Qgapped.tensor γ) N := by
+    unfold mpvState
+    rw [← map_smul]
+    exact congrArg (EuclideanSpace.equiv (ι := Cfg d N) (𝕜 := ℂ)).symm hc.symm
+  have hExpEq : ∀ O : MPOTensor.ChainOperator d N,
+      mpvExpectation B N O = mpvExpectation (Qgapped.tensor γ) N O := fun O ↦ by
+    rw [mpvExpectation_eq_inner_div_norm_sq, mpvExpectation_eq_inner_div_norm_sq, hstate,
+      Matrix.inner_toEuclideanCLM_div_norm_sq_smul _ _ c.ne_zero]
+  have hCorrEq : mpvConnectedCorrelator B N 0 (L + s) X Y =
+      mpvConnectedCorrelator (Qgapped.tensor γ) N 0 (L + s) X Y := by
+    simp only [mpvConnectedCorrelator, hExpEq]
+  rw [hCorrEq]
+  have h := hEst γ hγ L hL X Y s hs n hn
+  simpa only [← Real.exp_natCast_mul, mul_comm (s : ℝ) (-κ)] using h
+
 end MPSTensor
 
 end

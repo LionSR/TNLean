@@ -541,7 +541,12 @@
 
 \begin{theorem}[Arbitrary-SIMPS blocking-invariant pointwise-normal Hamiltonian-path obstruction]
     \label{thm:mpug_simps_pointwise_phase_obstruction}
-    \lean{TNLean.MPS.MPOPointwiseGroundPathClass.IsUniqueGroundLine,
+    \lean{MPSTensor.IsUniqueGroundLine,
+        MPSTensor.IsUniqueGroundLine.mpv_ne_zero,
+        MPSTensor.IsUniqueGroundLine.span_mpv_eq,
+        MPSTensor.IsUniqueGroundLine.of_span_eq,
+        MPSTensor.IsUniqueGroundLine.of_posSemidef,
+        MPSTensor.IsUniqueGroundLine.of_samePositiveMpvRay,
         ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_of_simps_H2π_ne,
         ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_of_simps_H2π_ne,
         ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_simps_zeroState_of_H2π_ne_zero}

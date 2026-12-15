@@ -67,7 +67,7 @@ section PhaseEquivalenceAndTransport
 two `s`-block MPS families `A₀, A₁` with endpoint MPO fusion families `(O₀, WF₀)` and `(O₁, WF₁)`
 lie in the same fixed-`F` phase if there exists a common physical dimension `d`, a common fusing
 MPO family `(O, VF, WF)` satisfying `SatisfiesFusionSynthesisFMove WF F`, isometric multi-block
-endpoint embeddings `E₀, E₁`, and a `FusionMPOSymmetricGappedPath O` joining the literal canonical
+endpoint embeddings `E₀, E₁`, and a `MPOSymmetricGappedPath O` joining the literal canonical
 two-site parent interactions of `toTensorFromBlocks 1 (rotatePhysical E₀ (A₀ ·))` and
 `toTensorFromBlocks 1 (rotatePhysical E₁ (A₁ ·))` that admits a
 `MultiBlockFusionPointwiseNormalMPSGroundPath s`.
@@ -92,7 +92,7 @@ def IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF {r s d₀ d₁ : ℕ} {
     ∃ (E₀ : Matrix (Fin d) (Fin d₀) ℂ) (E₁ : Matrix (Fin d) (Fin d₁) ℂ),
       Nonempty (MultiBlockFusionEndpointEmbedding A₀ O₀ WF₀ O WF E₀) ∧
       Nonempty (MultiBlockFusionEndpointEmbedding A₁ O₁ WF₁ O WF E₁) ∧
-      ∃ P : FusionMPOSymmetricGappedPath O
+      ∃ P : MPOSymmetricGappedPath O
           (LinearMap.toMatrix' (parentInteraction (toTensorFromBlocks (μ := fun _ ↦ 1)
             (fun x ↦ rotatePhysical E₀ (A₀ x))) 2))
           (LinearMap.toMatrix' (parentInteraction (toTensorFromBlocks (μ := fun _ ↦ 1)
@@ -120,7 +120,7 @@ theorem IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF.of_reindex_right
     congrArg LinearMap.toMatrix'
       (parentInteraction_toTensorFromBlocks_reindexBlocks (fun x ↦ rotatePhysical E₁ (A₁ x)) σ)
   have hTrans : ∀ {h₀ h₁ h₁' : MPOTensor.ChainOperator d 2} (hh : h₁ = h₁')
-      (P₀ : FusionMPOSymmetricGappedPath O h₀ h₁),
+      (P₀ : MPOSymmetricGappedPath O h₀ h₁),
       Nonempty (MultiBlockFusionPointwiseNormalMPSGroundPath s P₀) →
       Nonempty (MultiBlockFusionPointwiseNormalMPSGroundPath s (hh ▸ P₀)) := by
     rintro _ _ _ rfl _ h'; exact h'
@@ -206,7 +206,7 @@ variable {r s d₀ d₁ d : ℕ} {D₀ D₁ : Fin s → ℕ} {χ₀ χ₁ χ : F
   {E₀ : Matrix (Fin d) (Fin d₀) ℂ} {E₁ : Matrix (Fin d) (Fin d₁) ℂ}
   (emb₀ : MultiBlockFusionEndpointEmbedding A₀ O₀ WF₀ O WF E₀)
   (emb₁ : MultiBlockFusionEndpointEmbedding A₁ O₁ WF₁ O WF E₁)
-  {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
+  {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : MPOSymmetricGappedPath O h₀ h₁}
   (Q : MultiBlockFusionPointwiseNormalMPSGroundPath s P)
   (hA₀Norm : ∀ x, Kraus.IsNormal (A₀ x)) (hA₁Norm : ∀ x, Kraus.IsNormal (A₁ x))
   (hA₀Sep : BlocksNotGaugePhaseEquiv A₀) (hA₁Sep : BlocksNotGaugePhaseEquiv A₁)

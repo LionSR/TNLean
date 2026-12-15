@@ -148,6 +148,31 @@ noncomputable def trans (P : MPOSymmetricGappedInteractionPath O h₀ h₁)
       · rw [heq]; exact Q.symmetric t ht a N hN
   }
 
+/-- Each interaction along a concatenated unique-ground-state MPO-symmetric gapped
+path occurs on one of the two original paths. -/
+theorem trans_mem (P : MPOSymmetricGappedInteractionPath O h₀ h₁)
+    (Q : MPOSymmetricGappedInteractionPath O h₁ h₂) (γ : ℝ) :
+    (∃ t ∈ Set.Icc (0 : ℝ) 1, (P.trans Q).interaction γ = P.interaction t) ∨
+    (∃ t ∈ Set.Icc (0 : ℝ) 1, (P.trans Q).interaction γ = Q.interaction t) := by
+  have h : (P.toPath.trans Q.toPath).extend γ ∈
+      Set.range P.toPath ∪ Set.range Q.toPath := by
+    rw [← Path.trans_range, ← Path.extend_range]
+    exact Set.mem_range_self γ
+  exact h.imp (fun ⟨t, ht⟩ => ⟨t, t.property, ht.symm⟩) (fun ⟨t, ht⟩ => ⟨t, t.property, ht.symm⟩)
+
+/-- Forget the zero-energy normalization and unique-ground-state requirement to
+obtain an `MPOSymmetricGappedPath`. -/
+def toMPOSymmetricGappedPath (P : MPOSymmetricGappedInteractionPath O h₀ h₁) :
+    MPOSymmetricGappedPath O h₀ h₁ where
+  interaction := P.interaction
+  interaction_zero := P.interaction_zero
+  interaction_one := P.interaction_one
+  hermitian := P.hermitian
+  norm_le_one := P.norm_le_one
+  continuous := P.continuous
+  gap := let ⟨δ, hδ, h⟩ := P.gap; ⟨δ, hδ, fun γ hγ N hN => ⟨0, h γ hγ N hN⟩⟩
+  symmetric := P.symmetric
+
 end MPOSymmetricGappedInteractionPath
 
 /-- The enlarged mixed local interaction has operator norm at most one at every real parameter.

@@ -1151,7 +1151,8 @@ and the regrouping of physical registers into bonds.
 
 \begin{definition}[Symmetric gapped paths on a common physical space]
     \label{def:spt_common_space_gapped_path}
-    \lean{MPSTensor.SymmetricGappedInteractionPath}
+    \lean{MPSTensor.GappedInteractionPath,
+        MPSTensor.SymmetricGappedInteractionPath}
     \leanok
     Fix a unitary representation $U:G\to\mathrm U(d)$ and two
     two-site interactions $h_0,h_1$.  A symmetric gapped path between them
@@ -1255,7 +1256,8 @@ and the regrouping of physical registers into bonds.
 
 \begin{lemma}[Reversal of a symmetric gapped path]
     \label{thm:spt_common_space_path_reversal}
-    \lean{MPSTensor.SymmetricGappedInteractionPath.reverse}
+    \lean{MPSTensor.GappedInteractionPath.reverse,
+        MPSTensor.SymmetricGappedInteractionPath.reverse}
     \leanok
     \uses{def:spt_common_space_gapped_path}
     If $h_\gamma$ is a symmetric gapped path from $h_0$ to $h_1$, then
@@ -1269,7 +1271,11 @@ and the regrouping of physical registers into bonds.
 
 \begin{lemma}[Concatenation of symmetric gapped paths]
     \label{thm:spt_common_space_path_concatenation}
-    \lean{MPSTensor.SymmetricGappedInteractionPath.toPath,
+    \lean{MPSTensor.GappedInteractionPath.toPath,
+        MPSTensor.GappedInteractionPath.concatenatedInteraction,
+        MPSTensor.GappedInteractionPath.concatenatedInteraction_mem,
+        MPSTensor.GappedInteractionPath.trans,
+        MPSTensor.SymmetricGappedInteractionPath.toPath,
         MPSTensor.SymmetricGappedInteractionPath.concatenatedInteraction,
         MPSTensor.SymmetricGappedInteractionPath.concatenatedInteraction_mem,
         MPSTensor.SymmetricGappedInteractionPath.trans}

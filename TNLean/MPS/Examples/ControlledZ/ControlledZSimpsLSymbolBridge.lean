@@ -51,7 +51,7 @@ set_option linter.mathlibStandardSet true
 noncomputable section
 
 open ManyBody MPOTensor MPOTensor.GroupFamily MPSTensor MPTensor ScalarCohomology
-open TNLean.MPS.LSymbolBlocking TNLean.MPS.MPOExactGroundPathClass
+open TNLean.MPS.LSymbolBlocking
 open TNLean.MPS.MPOPointwiseGroundPathClass
 
 namespace ControlledZGauging
@@ -631,7 +631,7 @@ theorem not_exists_mpoPointwiseNormalMPSGroundPath_of_simps_H2π_ne
     (hEq₁ : ∀ (N : ℕ) [NeZero N], (mpv A₁ : (Fin N → Fin 2) → ℂ) = simpsState S₁ N)
     (hEq₂ : ∀ (N : ℕ) [NeZero N], (mpv A₂ : (Fin N → Fin 2) → ℂ) = simpsState S₂ N) :
     ¬ ∃ (h₀ h₁ : MPOTensor.ChainOperator 2 2)
-        (P : MPOSymmetricGappedInteractionPath combinedFamily h₀ h₁),
+        (P : MPOSymmetricGappedPath combinedFamily.tensor h₀ h₁),
       Nonempty (MPOPointwiseNormalMPSGroundPath P) ∧
       IsUniqueGroundLine h₀ A₁ ∧ IsUniqueGroundLine h₁ A₂ := by
   rintro ⟨h₀, h₁, P, ⟨Q⟩, hEnd₀, hEnd₁⟩
@@ -669,7 +669,7 @@ theorem not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_of_simps_H2π_ne
     (hEq₁ : ∀ (N : ℕ) [NeZero N], (mpv A₁ : (Fin N → Fin 2) → ℂ) = simpsState S₁ N)
     (hEq₂ : ∀ (N : ℕ) [NeZero N], (mpv A₂ : (Fin N → Fin 2) → ℂ) = simpsState S₂ N) :
     ¬ ∃ (h₀ h₁ : MPOTensor.ChainOperator (2 ^ L) 2)
-        (P : MPOSymmetricGappedInteractionPath (groupFamilyBlockFin combinedFamily L) h₀ h₁),
+        (P : MPOSymmetricGappedPath (groupFamilyBlockFin combinedFamily L).tensor h₀ h₁),
       Nonempty (MPOPointwiseNormalMPSGroundPath P) ∧
       IsUniqueGroundLine h₀ (tensorBlockFin A₁ L) ∧
       IsUniqueGroundLine h₁ (tensorBlockFin A₂ L) := by
@@ -743,12 +743,12 @@ theorem not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_simps_zeroState_of_H
     {A : MPSTensor 2 D_A} (hA : Kraus.IsNormal A)
     (hEq : ∀ (N : ℕ) [NeZero N], (mpv A : (Fin N → Fin 2) → ℂ) = simpsState S N) :
     (¬ ∃ (h₀ h₁ : MPOTensor.ChainOperator (2 ^ L) 2)
-        (P : MPOSymmetricGappedInteractionPath (groupFamilyBlockFin combinedFamily L) h₀ h₁),
+        (P : MPOSymmetricGappedPath (groupFamilyBlockFin combinedFamily L).tensor h₀ h₁),
       Nonempty (MPOPointwiseNormalMPSGroundPath P) ∧
       IsUniqueGroundLine h₀ (tensorBlockFin A L) ∧
       IsUniqueGroundLine h₁ (tensorBlockFin zeroState L)) ∧
     (¬ ∃ (h₀ h₁ : MPOTensor.ChainOperator (2 ^ L) 2)
-        (P : MPOSymmetricGappedInteractionPath (groupFamilyBlockFin combinedFamily L) h₀ h₁),
+        (P : MPOSymmetricGappedPath (groupFamilyBlockFin combinedFamily L).tensor h₀ h₁),
       Nonempty (MPOPointwiseNormalMPSGroundPath P) ∧
       IsUniqueGroundLine h₀ (tensorBlockFin zeroState L) ∧
       IsUniqueGroundLine h₁ (tensorBlockFin A L)) :=

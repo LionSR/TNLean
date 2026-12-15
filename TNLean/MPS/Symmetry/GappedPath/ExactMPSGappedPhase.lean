@@ -101,18 +101,14 @@ structure ExactMPSGroundPath {G : Type} [Group G] {d : ℕ}
   /-- At every ring length at least two, the least-energy eigenspace is
   exactly the MPS line. No exact symmetry of the tensor is assumed.
   Source: Section II.F.2, lines 930–954. -/
-  ground_line : ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (N : ℕ) (hN : 2 ≤ N),
-    haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-      (E : ℂ) ∈
-          spectrum ℂ (ManyBody.Interaction.translationInvariant N (P.interaction γ)).hamiltonian ∧
-      (∀ z ∈ spectrum ℂ
-          (ManyBody.Interaction.translationInvariant N (P.interaction γ)).hamiltonian,
-        E ≤ z.re) ∧
-      LinearMap.ker (Matrix.toEuclideanLin
-        ((ManyBody.Interaction.translationInvariant N (P.interaction γ)).hamiltonian -
-          (E : ℂ) • 1)) =
-        Submodule.span ℂ
-          {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv (tensor γ))}
+  ground_line : ∀ γ ∈ Set.Icc (0 : ℝ) 1, IsUniqueGroundLine (P.interaction γ) (tensor γ)
+
+/-- A unique ground line spanned by `A` is spanned by any tensor `B` with the same positive-length
+periodic ray family. -/
+theorem IsUniqueGroundLine.of_samePositiveMpvRay {d D₀ D₁ : ℕ} {h : MPOTensor.ChainOperator d 2}
+    {A : MPSTensor d D₀} {B : MPSTensor d D₁} (hA : IsUniqueGroundLine h A)
+    (hAB : SamePositiveMpvRay A B) : IsUniqueGroundLine h B :=
+  hA.of_span_eq fun N hN ↦ hAB N (by omega)
 
 /-- Parameter reversal preserves an exact MPS ground-state realization.
 Source context: arXiv:1010.3732, Sections II.C and II.F.2. -/

@@ -58,48 +58,13 @@ namespace MPSTensor.MPOSymmetry
 /-! ### Constructive pointwise-normal exact-MPS ground path -/
 
 /-- Convert a finite-indexed `MPOSymmetricGappedInteractionPath` to a `GroupFamily`-indexed
-`MPOExactGroundPathClass.MPOSymmetricGappedInteractionPath`. -/
+`MPOSymmetricGappedPath`. -/
 def MPOSymmetricGappedInteractionPath.toGroupPath
     {r d : ℕ} {G : Type} [Group G] (eG : G ≃ Fin r) {χ : Fin r → ℕ} (hχ : ∀ a, 0 < χ a)
     {O : ∀ a : Fin r, MPOTensor d (χ a)} {h₀ h₁ : MPOTensor.ChainOperator d 2}
     (P : MPOSymmetricGappedInteractionPath O h₀ h₁) :
-    TNLean.MPS.MPOExactGroundPathClass.MPOSymmetricGappedInteractionPath
-      (groupFamilyOfEquiv eG hχ O) h₀ h₁ :=
-  ⟨P.interaction, P.interaction_zero, P.interaction_one, P.hermitian, P.norm_le_one, P.continuous,
-    let ⟨δ, hδ, h⟩ := P.gap; ⟨δ, hδ, fun γ hγ N hN => ⟨0, h γ hγ N hN⟩⟩,
-    fun γ hγ g N hN => P.symmetric γ hγ (eG g) N hN⟩
-
-private abbrev IsGroundLine {d D : ℕ} (h : MPOTensor.ChainOperator d 2) (A : MPSTensor d D) :
-    Prop :=
-  ∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-    (E : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N h).hamiltonian ∧
-    (∀ z ∈ spectrum ℂ (Interaction.translationInvariant N h).hamiltonian, E ≤ z.re) ∧
-    LinearMap.ker (Matrix.toEuclideanLin
-      ((Interaction.translationInvariant N h).hamiltonian - (E : ℂ) • 1)) =
-      Submodule.span ℂ {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv A)}
-
-private theorem posSemidef_ground_line {d D : ℕ} {h : MPOTensor.ChainOperator d 2}
-    (hpos : h.PosSemidef) (A : MPSTensor d D)
-    (hker : ∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      LinearMap.ker (Matrix.toEuclideanLin (Interaction.translationInvariant N h).hamiltonian) =
-        Submodule.span ℂ {(WithLp.toLp 2 (mpv (N := N) A))})
-    (hfin : ∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin
-        (Interaction.translationInvariant N h).hamiltonian)) = 1) : IsGroundLine h A := by
-  intro N hN; have : NeZero N := ⟨by omega⟩
-  have hHpos : (Interaction.translationInvariant N h).hamiltonian.PosSemidef :=
-    Interaction.posSemidef_hamiltonian fun _ =>
-      Matrix.LE.le.posSemidef (Interaction.translationInvariant_term_nonneg hpos.nonneg _)
-  have h0mem : (0 : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N h).hamiltonian := by
-    rw [← Matrix.hasEigenvalue_toEuclideanLin_iff_mem_spectrum]
-    obtain ⟨v, hvmem, hvne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (show LinearMap.ker
-      (Matrix.toEuclideanLin (Interaction.translationInvariant N h).hamiltonian) ≠ ⊥ from
-      fun hb => zero_ne_one (by have hf := hfin N hN; rwa [hb, finrank_bot] at hf))
-    exact Module.End.hasEigenvalue_of_hasEigenvector
-      ⟨by rw [Module.End.mem_eigenspace_iff, zero_smul]; exact LinearMap.mem_ker.mp hvmem, hvne⟩
-  refine ⟨0, h0mem, fun z hz => (RCLike.nonneg_iff.mp (show (0 : ℂ) ≤ z from
-      (Matrix.posSemidef_iff_isHermitian_and_spectrum_nonneg.mp hHpos).2 hz)).1, ?_⟩
-  rw [Complex.ofReal_zero, zero_smul, sub_zero]; exact hker N hN
+    MPOSymmetricGappedPath (groupFamilyOfEquiv eG hχ O).tensor h₀ h₁ :=
+  P.toMPOSymmetricGappedPath.reindex eG
 
 /-- **The three-stage canonical parent path furnishes an `MPOPointwiseNormalMPSGroundPath`**
 with uniform bond-dimension bound `D₀ + D₁`.
@@ -131,41 +96,36 @@ def arbitraryPhysicalMixedCanonicalParentPath_toPointwise
       isInjective_kraus_isometry A₀ _ (commonPhysicalEmbeddingLeft_isometry d₁ D₁ hInj₀) hInj₀
     have hInjR : Kraus.IsInjective (rotatePhysical (commonPhysicalEmbeddingRight d₀ D₀ A₁) A₁) :=
       isInjective_kraus_isometry A₁ _ (commonPhysicalEmbeddingRight_isometry d₀ D₀ hInj₁) hInj₁
-    have hmem : ∀ {d' : ℕ} {O' : ∀ a : Fin r, MPOTensor d' (χ₀ a + χ₁ a)}
-        {a b c : MPOTensor.ChainOperator d' 2} (P : MPOSymmetricGappedInteractionPath O' a b)
-        (Q : MPOSymmetricGappedInteractionPath O' b c) (x : ℝ),
-        (∃ t ∈ Set.Icc (0 : ℝ) 1, (P.trans Q).interaction x = P.interaction t) ∨
-        (∃ t ∈ Set.Icc (0 : ℝ) 1, (P.trans Q).interaction x = Q.interaction t) := fun P Q x => by
-      have h : (P.toPath.trans Q.toPath).extend x ∈ Set.range P.toPath ∪ Set.range Q.toPath := by
-        rw [← Path.trans_range, ← Path.extend_range]; exact Set.mem_range_self x
-      exact h.imp (fun ⟨t, ht⟩ => ⟨t, t.property, ht.symm⟩)
-        (fun ⟨t, ht⟩ => ⟨t, t.property, ht.symm⟩)
     have hAttach : ∀ (right : Bool) {t : ℝ}, t ∈ Set.Icc (0 : ℝ) 1 →
         ∃ D, 0 < D ∧ D ≤ D₀ + D₁ ∧
           ∃ A : MPSTensor ((((D₀ + D₁) * (D₀ + D₁)) + d₀) + d₁) D, Kraus.IsNormal A ∧
-            IsGroundLine (arbitraryPhysicalEndpointAttachment A₀ A₁ right t) A := fun r t ht => by
+            IsUniqueGroundLine (arbitraryPhysicalEndpointAttachment A₀ A₁ right t) A :=
+      fun r t ht => by
       cases r
-      · exact ⟨D₀, NeZero.pos D₀, Nat.le_add_right D₀ D₁, _, hInjL.isNormal, posSemidef_ground_line
-          (arbitraryPhysicalEndpointAttachment_posSemidef A₀ A₁ hInj₀ hInj₁ false ht.1) _
-          (fun N hN => by
-            simpa only [Bool.false_eq_true, ↓reduceIte] using
-              arbitraryPhysicalEndpointAttachment_groundSpace_eq_span_mpv
-                A₀ A₁ hInj₀ hInj₁ false ht.1 hN)
-          (fun N hN => arbitraryPhysicalEndpointAttachment_groundSpace_finrank
-            A₀ A₁ hInj₀ hInj₁ false ht.1 hN)⟩
-      · exact ⟨D₁, NeZero.pos D₁, Nat.le_add_left D₁ D₀, _, hInjR.isNormal, posSemidef_ground_line
-          (arbitraryPhysicalEndpointAttachment_posSemidef A₀ A₁ hInj₀ hInj₁ true ht.1) _
-          (fun N hN => by
-            simpa only [↓reduceIte] using
-              arbitraryPhysicalEndpointAttachment_groundSpace_eq_span_mpv
-                A₀ A₁ hInj₀ hInj₁ true ht.1 hN)
-          (fun N hN => arbitraryPhysicalEndpointAttachment_groundSpace_finrank
-            A₀ A₁ hInj₀ hInj₁ true ht.1 hN)⟩
-    change ∃ D, 0 < D ∧ D ≤ D₀ + D₁ ∧ ∃ A, Kraus.IsNormal A ∧ IsGroundLine _ A
+      · exact ⟨D₀, NeZero.pos D₀, Nat.le_add_right D₀ D₁, _, hInjL.isNormal,
+          IsUniqueGroundLine.of_posSemidef
+            (arbitraryPhysicalEndpointAttachment_posSemidef A₀ A₁ hInj₀ hInj₁ false ht.1) _
+            (fun N hN => by
+              simpa only [Bool.false_eq_true, ↓reduceIte] using
+                arbitraryPhysicalEndpointAttachment_groundSpace_eq_span_mpv
+                  A₀ A₁ hInj₀ hInj₁ false ht.1 hN)
+            (fun N hN => arbitraryPhysicalEndpointAttachment_groundSpace_finrank
+              A₀ A₁ hInj₀ hInj₁ false ht.1 hN)⟩
+      · exact ⟨D₁, NeZero.pos D₁, Nat.le_add_left D₁ D₀, _, hInjR.isNormal,
+          IsUniqueGroundLine.of_posSemidef
+            (arbitraryPhysicalEndpointAttachment_posSemidef A₀ A₁ hInj₀ hInj₁ true ht.1) _
+            (fun N hN => by
+              simpa only [↓reduceIte] using
+                arbitraryPhysicalEndpointAttachment_groundSpace_eq_span_mpv
+                  A₀ A₁ hInj₀ hInj₁ true ht.1 hN)
+            (fun N hN => arbitraryPhysicalEndpointAttachment_groundSpace_finrank
+              A₀ A₁ hInj₀ hInj₁ true ht.1 hN)⟩
     dsimp only [MPOSymmetricGappedInteractionPath.toGroupPath,
-      arbitraryPhysicalMixedCanonicalParentPath]
-    rcases hmem _ _ γ with ⟨u, _, heq⟩ | ⟨t, ht, heq⟩
-    · rw [heq]; rcases hmem _ _ u with ⟨t, ht, heq'⟩ | ⟨t, ht, heq'⟩
+      MPOSymmetricGappedInteractionPath.toMPOSymmetricGappedPath,
+      MPOSymmetricGappedPath.reindex, arbitraryPhysicalMixedCanonicalParentPath]
+    rcases MPOSymmetricGappedInteractionPath.trans_mem _ _ γ with ⟨u, _, heq⟩ | ⟨t, ht, heq⟩
+    · rw [heq]; rcases MPOSymmetricGappedInteractionPath.trans_mem _ _ u with
+        ⟨t, ht, heq'⟩ | ⟨t, ht, heq'⟩
       · rw [heq']; exact hAttach false (Set.Icc.one_sub_mem ht)
       · rw [heq']
         by_cases ht0 : t = 0
@@ -178,7 +138,8 @@ def arbitraryPhysicalMixedCanonicalParentPath_toPointwise
               arbitraryPhysicalMixedInterpolation A₀ A₁ t,
               (isInjective_arbitraryPhysicalMixedInterpolation A₀ A₁ hInj₀ hInj₁
                 ⟨lt_of_le_of_ne ht.1 (Ne.symm ht0), lt_of_le_of_ne ht.2 ht1⟩).isNormal,
-              posSemidef_ground_line (arbitraryPhysicalMixedInteraction_posSemidef A₀ A₁ t) _
+              IsUniqueGroundLine.of_posSemidef
+                (arbitraryPhysicalMixedInteraction_posSemidef A₀ A₁ t) _
                 (fun N hN => arbitraryPhysicalMixedInteraction_groundSpace_eq_span_mpv
                   A₀ A₁ hInj₀ hInj₁ ⟨t, ht⟩ hN)
                 (fun N hN => arbitraryPhysicalMixedInteraction_groundSpace_finrank
@@ -199,7 +160,7 @@ def IsSameGroupMPOPointwiseExactMPSPhase {G : Type} [Group G] {d₀ d₁ D₀ D�
     ∃ (fd : F.FusionData) (E₀ : Matrix (Fin d) (Fin d₀) ℂ) (E₁ : Matrix (Fin d) (Fin d₁) ℂ),
       Nonempty (EndpointFusionEmbedding A₀ F₀ fd₀ F fd E₀) ∧
       Nonempty (EndpointFusionEmbedding A₁ F₁ fd₁ F fd E₁) ∧
-      ∃ P : TNLean.MPS.MPOExactGroundPathClass.MPOSymmetricGappedInteractionPath F
+      ∃ P : MPOSymmetricGappedPath F.tensor
           (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₀ A₀) 2))
           (LinearMap.toMatrix' (parentInteraction (rotatePhysical E₁ A₁) 2)),
         Nonempty (MPOPointwiseNormalMPSGroundPath P)
@@ -232,8 +193,8 @@ theorem IsSameGroupMPOPointwiseExactMPSPhase.relative_lSymbol_isMulCoboundary₂
   obtain ⟨_, ad₁', hl₁⟩ :=
     emb₁.exists_actionData_lSymbol_eq hInj₁ (NeZero.pos D₁) hinv₁ ad₁ hClosed₁
   have hEnd : ∀ {D : ℕ} [NeZero D] (B : MPSTensor d D), Kraus.IsInjective B →
-      IsGroundLine (LinearMap.toMatrix' (parentInteraction B 2)) B := fun B hB =>
-    posSemidef_ground_line (posSemidef_toMatrix'_parentInteraction B 2) B
+      IsUniqueGroundLine (LinearMap.toMatrix' (parentInteraction B 2)) B := fun B hB =>
+    IsUniqueGroundLine.of_posSemidef (posSemidef_toMatrix'_parentInteraction B 2) B
       (fun _ hN => hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv B hB hN)
       (fun N hN => by
         have : NeZero N := ⟨by omega⟩
@@ -484,7 +445,7 @@ theorem group_injective_mpo_commonSpace_pointwiseExactMPS_phase_classification_i
           hAdm₀.isInjective.isNormal hAdm₁.isInjective.isNormal rfl)) = 0 ↔
       IsSameGroupMPOPointwiseExactMPSPhase E₀.A A₁ E₀.groupFamily (E₀.fusionData hN)
         E₀.groupFamily (E₀.fusionData hN)) ∧
-    (∀ P : TNLean.MPS.MPOExactGroundPathClass.MPOSymmetricGappedInteractionPath E₀.groupFamily
+    (∀ P : MPOSymmetricGappedPath E₀.groupFamily.tensor
         (LinearMap.toMatrix' (parentInteraction E₀.A 2))
         (LinearMap.toMatrix' (parentInteraction A₁ 2)),
       Nonempty (MPOPointwiseNormalMPSGroundPath P) →

@@ -163,7 +163,7 @@ theorem actionLMatrixPermGaugeEquiv_endpoints_yangLeeLSymbols
     (hF : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O a) (O b))
       (fun q : (c : Fin 2) × Fin (fibonacciFusionTable a b c) ↦ O q.1)
       (fun q ↦ VF a b q.1 q.2) (fun q ↦ WF a b q.1 q.2))
-    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : FusionMPOSymmetricGappedPath O h₀ h₁}
+    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : MPOSymmetricGappedPath O h₀ h₁}
     (Q : MultiBlockFusionPointwiseNormalMPSGroundPath 2 P)
     {A₀ : ∀ x : Fin 2, MPSTensor d (D₀ x)} {A₁ : ∀ x : Fin 2, MPSTensor d (D₁ x)}
     (hA₀Norm : ∀ x, Kraus.IsNormal (A₀ x)) (hA₁Norm : ∀ x, Kraus.IsNormal (A₁ x))
