@@ -256,4 +256,59 @@ theorem interleaved_filter_scale_dominates_width
         (pow_le_pow_right₀ hv (by decide : 2 ≤ 6)) (by positivity)
       _ ≤ _ := hsecondSq
 
+/-- A numerical logarithmic margin reserves a factor two in the count
+tradeoff. Scalar auxiliary for ALVV, arXiv:1602.08828v2, lines 1010–1024. -/
+theorem log_filter_margin_le : log (800000 : ℝ) ≤ 20 := by
+  have hlog2 : log 2 ≤ 1 := by
+    have h := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
+    linarith
+  calc
+    log (800000 : ℝ) ≤ log ((2 : ℝ) ^ 20) := log_le_log (by norm_num) (by norm_num)
+    _ = 20 * log 2 := log_pow 2 20
+    _ ≤ _ := by linarith only [hlog2]
+
+/-- The two derived scale inequalities give the actual fourth-power
+Chebyshev budget. This is scalar algebra supporting ALVV,
+arXiv:1602.08828v2, lines 1010–1024 and 1797–1805. -/
+theorem interleaved_fourth_power_bound (T0 g e B w t P : ℝ)
+    (hT0 : 0 ≤ T0) (hg : 0 ≤ g) (he : 0 ≤ e) (hB : 0 ≤ B) (hw : 0 ≤ w)
+    (hP : 0 ≤ P) (hwidth : t ≤ T0 * (e * B + w)) (hdegree : P ≤ 72 * e * B)
+    (hfirst : 100000 * T0 * B ^ 3 ≤ g * e)
+    (hsecond : 100000 * T0 * w * B ^ 2 ≤ g * e ^ 2) :
+    7 * t * P ^ 2 ≤ (4 * g / 5) * e ^ 4 := by
+  have hPsq := pow_le_pow_left₀ hP hdegree 2
+  have hproduct := mul_le_mul hwidth hPsq (sq_nonneg P) (by positivity)
+  have hbound : 7 * t * P ^ 2 ≤ 36288 * T0 * (e ^ 3 * B ^ 3 + w * e ^ 2 * B ^ 2) := by
+    calc
+      _ = 7 * (t * P ^ 2) := by ring
+      _ ≤ 7 * (T0 * (e * B + w) * (72 * e * B) ^ 2) :=
+        mul_le_mul_of_nonneg_left hproduct (by norm_num)
+      _ = _ := by ring
+  have hfirstMul := mul_le_mul_of_nonneg_right hfirst (pow_nonneg he 3)
+  have hsecondMul := mul_le_mul_of_nonneg_right hsecond (sq_nonneg e)
+  have hsum : 100000 * T0 * (e ^ 3 * B ^ 3 + w * e ^ 2 * B ^ 2) ≤ 2 * g * e ^ 4 := by
+    nlinarith only [hfirstMul, hsecondMul]
+  nlinarith only [hbound, hsum, mul_nonneg hg (pow_nonneg he 4)]
+
+/-- Logarithmic suppression of the squared Chebyshev envelope controls
+its product with the actual natural count. Scalar auxiliary to ALVV,
+arXiv:1602.08828v2, Theorem `t:ais`, lines 1010–1024. -/
+theorem chebyshev_squared_count_tradeoff (D : ℕ) (x : ℝ)
+    (hD : 0 < (D : ℝ)) (hx : 3 * log (D : ℝ) + log 800000 / 4 ≤ x) :
+    (D : ℝ) ^ 12 * (2 * exp (-2 * x)) ^ 2 ≤ 1 / 200000 := by
+  have hproduct : 0 < (D : ℝ) ^ 12 * (2 * exp (-2 * x)) ^ 2 := by positivity
+  apply (log_le_log_iff hproduct (by norm_num : (0 : ℝ) < 1 / 200000)).mp
+  rw [log_mul (pow_ne_zero 12 hD.ne')
+      (pow_ne_zero 2 (mul_ne_zero (by norm_num) (exp_ne_zero _))),
+    log_pow, log_pow,
+    log_mul (by norm_num : (2 : ℝ) ≠ 0) (exp_ne_zero _), log_exp,
+    log_div (by norm_num : (1 : ℝ) ≠ 0) (by norm_num : (200000 : ℝ) ≠ 0), log_one]
+  have hconstant : log (800000 : ℝ) = 2 * log 2 + log 200000 := by
+    calc
+      log (800000 : ℝ) = log ((2 : ℝ) ^ 2 * 200000) := by norm_num
+      _ = log ((2 : ℝ) ^ 2) + log 200000 := log_mul (by norm_num) (by norm_num)
+      _ = _ := by rw [log_pow]; norm_num
+  norm_num only [Nat.cast_ofNat]
+  nlinarith only [hx, hconstant]
+
 end Real

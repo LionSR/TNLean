@@ -9,7 +9,6 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate
 
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.BalancedRegionalEnergy
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.PhysicalDGTreeEnergyAssignment
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.PhysicalSoftSamplingData
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.PhysicalSoftTreeRefinement
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.RegionalEnergyEstimate

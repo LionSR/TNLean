@@ -191,9 +191,11 @@ minimum on the same family's one-word child image, minus three, again
 has width $49/16$ since $\rho<1/16$.
 
 The theorem
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_interleaved_tree_with_energy_updates}
-selects the original calibrated tree once, retaining its literal targets,
-operator families, child spaces and interleaved merge identities. The
+\leanid{TNLean.MPS.AreaLaw.exists_sampleOnce_root_energy_of_calibrated_words}
+and the unified output theorem
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy}
+select the calibrated single-base sample-once tree once, retaining its literal
+targets, operator families, child spaces and interleaved merge identities. The
 energy update is attached to those objects without selecting a second
 family. This node assertion holds for all admissible child scalar estimates
 and supplies the simultaneous recursion below. The hard-clipped family
@@ -203,9 +205,13 @@ running-time claim follows.
 
 \section{Simultaneous recursive scalar estimates}
 
-The theorem
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_interleaved_tree_with_recursive_energy}
-now assigns one scalar $p_{l,r}$ to every valid interval of that same
+The abstract recursion
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_balanced_regional_energy_assignment}
+(and its root-subtree restriction
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_balanced_root_regional_energy_assignment},
+instantiated on the physical single-base canonical tree by
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy})
+assigns one scalar $p_{l,r}$ to every used interval of that same
 physical tree. At a short leaf it is an actual attained minimum of the
 original regional Hamiltonian. At a long node, the interval is divided at
 its balanced midpoint. The already-assigned child estimates determine the
@@ -237,8 +243,8 @@ conclusion is not inferred from joint success on only one random root.
 For that random realization the actual root subtree is the relevant domain.
 
 The theorem
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_canonical_interval_root_energy_assignment}
-uses the literal canonical sampled operation with the same fixed targets
+\leanid{TNLean.MPS.AreaLaw.exists_sampleOnce_root_energy_of_calibrated_words}
+uses the literal canonical sample-once operation with the same fixed targets
 and families. Its hypothesis is original-ground viability at error $3/200$
 for the actual root and the intervals in its actual root merge list.
 There is no viability assumption for other overlapping intervals and no

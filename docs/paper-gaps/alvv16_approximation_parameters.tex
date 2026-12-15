@@ -561,9 +561,11 @@ and the original gap and the variational principle give the Ritz bounds.
 Every vector in $R$ has native MPS bond at most
 $10^6(b_*N)^2(n+1)M^2$. The factor $M^2$ is retained for the whole span.
 
-The formal statement is
+The consolidated formal statement (with canonical product-Haar probability,
+interleaved $D s^2$ rounds, regional energy estimates, and polynomial Ritz
+bond) is
 
-\noindent\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_tree_ritz_approximation}.\par
+\noindent\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy}.\par
 It has no supplied initial viable space, reference, improving family or
 trial-energy bound. The tree and final iteration use one common threshold;
 an unrelated MPS approximant is not substituted for the root.
@@ -589,8 +591,9 @@ a constant times $Z^6$. The final natural bond is therefore bounded
 by a constant times $Z^{10p_0+23}$, for an integer $p_0$ depending only
 on the fixed physical parameters and universal reference constants.
 
-The formal statement is
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_tree_ritz_polynomial_approximation}.
+The consolidated formal statement (with explicit universal constants on both
+the polynomial degree and logarithmic prefactor) is
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_ritz_polynomial_bound_with_constants}.
 Its proof extracts the actual operation, balanced root, final literal
 iterates and compressed Ritz space from the explicit parent theorem.
 It does not replace that output by an independent MPS approximation.
@@ -652,9 +655,11 @@ this is not a uniform bound in $L$. The root, after the
 final filter-and-trim iterates and the Ritz extraction, gives an
 $r$-dimensional space of matrix product states mutually $\eta/2$-close to the
 ground
-space.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_sampled_interval_node_event_of_power},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_constant_node_tree} and
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_constant_node_tree_ritz_approximation}.}
+space.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_sampled_interval_node_event_of_power};
+the full tree and Ritz conclusions are now carried by the strictly stronger
+single-base interleaved and factor-$D$ hierarchies below:
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy}
+and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_factorD_tree_ritz_output}.}
 When $c=\lceil\log_Ds\rceil$ is even, $k=c/2$ is the source's number of rounds
 and $M\le Ds^2$, the printed bound.
 
@@ -688,10 +693,11 @@ the source's number of rounds $\tfrac12\lceil\log_Ds\rceil$ is $\tfrac12$ in
 this case.
 
 The printed node bound $Ds^2$ is now attained for \emph{every} $c=\lceil\log_D s\rceil\ge1$
-(both even and odd, including $c=1$) by a second, half-scale improving
-family.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_printed_node_tree},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_printed_node_tree_ritz_approximation}, and
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_canonical_printed_node_tree_failure_le}.}
+(both even and odd, including $c=1$) by the single-base interleaved
+sample-once hierarchy below (and sharpened to $D s$ by the factor-$D$
+hierarchy).\footnote{\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_tree_joint_probability},
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy}, and
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_factorD_tree_ritz_output}.}
 Choosing the half-scale constant $A_0\ge21$ from the scalar parameter theorem at cut-width
 factor $C_H=36$ and setting $C=2A_0+2$, $\ell=\lceil Cv^2/g\rceil$, $D=(m\ell^2)^{22\ell}$,
 $\ell'=\lceil A_0v^2/g\rceil$, and $D'=(m\ell'^2)^{22\ell'}$ yields $2\ell'\le\ell\le3\ell'$,
@@ -746,7 +752,7 @@ $L-1$ internal nodes gives
     \mu(E^{\mathrm c})&\le(L-1)\beta,
     \label{eq:alvv16_approximation_parameters_tree_failure}
 \end{align}
-and $E$ is Borel.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_dg_canonical_constant_node_tree_failure_le}.}
+and $E$ is Borel.\footnote{\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_tree_joint_probability}.}
 The sampled parent is a Borel function of the merged space and of its own
 coordinate, so the shorter children do not depend on the coordinate of
 their parent, which is what the union bound uses.
@@ -865,12 +871,13 @@ before every radius and recursive operation. For a $\delta$-viable
 input $S$ and every power $n$, the literal ordered-word image has
 viability error at most $\Delta^n/(1-\delta)^2$ and dimension at most
 $(D^2)^n\dim S$. No second filter is chosen to obtain that conclusion.
-The four strengthened statements are
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_interleaved_filter_family_with_word_powers},
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_interleaved_interval_iterates_with_word_powers},
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_interleaved_interval_node_event_with_word_powers}
+The unified single-base canonical statements carrying both the interleaved
+trimming rounds and the ordered-word bounds are
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_filter_family_with_word_powers},
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_interval_iterates_with_word_powers},
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_tree_joint_probability}
 and
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_interleaved_interval_tree_with_word_powers}.
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy}.
 
 The operators in these statements are polynomials in a hard-clipped
 Hamiltonian. Their construction is not identified with the soft-truncated
