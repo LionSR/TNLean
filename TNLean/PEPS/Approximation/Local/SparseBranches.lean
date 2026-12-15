@@ -156,8 +156,8 @@ theorem regionState_marked_tile_pieces (hL : 3 * m ≤ L) (hk : k < m) (hq : 2 �
           (fun h ↦ hn (h ▸ hU))) hj (Finset.mem_image_of_mem _ hv)
       rw [covariance_eq_zero_of_block_product owner φ hφ f hprod hd hA hB, sub_self, norm_zero])
   simp only [Finset.sum_const_zero, mul_zero] at bound
-  exact sub_eq_zero.mp ((rectangularTraceNorm_eq_zero_iff _).mp
-    (le_antisymm bound (rectangularTraceNorm_nonneg _)))
+  exact sub_eq_zero.mp ((traceNorm_eq_zero_iff _).mp
+    (le_antisymm bound (traceNorm_nonneg _)))
 
 /-- Choose a normalized purification in the original tile for every sparse measurement. -/
 noncomputable def sparsePurifiedTile (hk : k < m) (hm : 8 ≤ m) (hq : 2 ≤ q) (t : ZMod m)
@@ -221,8 +221,8 @@ theorem regionState_good_shift_product (hL : 3 * m ≤ L) (hk : k < m) (hm : 8 �
   rw [regionState_sparse_branch_data hL hk hm hq t i j Ω hΩ S hc hd]
 
 private theorem traceNorm_swap {I : Type} [Fintype I] [DecidableEq I] (A B : Matrix I I ℂ) :
-    rectangularTraceNorm (A - B) = rectangularTraceNorm (B - A) := by
-  rw [show A - B = (-1 : ℂ) • (B - A) by simp, rectangularTraceNorm_smul]
+    traceNorm (A - B) = traceNorm (B - A) := by
+  rw [show A - B = (-1 : ℂ) • (B - A) by simp, traceNorm_smul]
   simp
 
 /-- For one physical sparse branch, transport the target clustering estimate on
@@ -232,13 +232,13 @@ theorem sparseBranch_error_of_tile_clustering (hL : 3 * m ≤ L) (hk : k < m) (h
     (R : Finset (SquareLatticeVertex L L)) (hR : R.card ≤ k) (t : ZMod m) {n : ℕ}
     (hn : 0 < n) (ht : t ∉ sparseExclusions m k n R) {δ : ℝ}
     (hcluster : let P := sparseTilePieces hL t R
-      rectangularTraceNorm (regionState Ω (P.biUnion id) - productOfMarginals (by omega) Ω P) ≤ δ) :
-    rectangularTraceNorm (regionState (markedState hq t (tileProduct hL hk t
+      traceNorm (regionState Ω (P.biUnion id) - productOfMarginals (by omega) Ω P) ≤ δ) :
+    traceNorm (regionState (markedState hq t (tileProduct hL hk t
       (fun i ↦ sparsePurifiedTile hk hm hq t i Ω hΩ))) R - regionState Ω R) ≤ δ := by
   let P := sparseTilePieces hL t R
   let φ := markedState hq t (tileProduct hL hk t (fun i ↦ sparsePurifiedTile hk hm hq t i Ω hΩ))
   have he := regionState_good_shift_product hL hk hm hq t Ω hΩ R hR hn ht
-  have h : rectangularTraceNorm (regionState φ (P.biUnion id) -
+  have h : traceNorm (regionState φ (P.biUnion id) -
       regionState Ω (P.biUnion id)) ≤ δ := by
     rw [traceNorm_swap, he]
     exact hcluster

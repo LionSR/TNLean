@@ -119,40 +119,40 @@ theorem exists_uniform_message_sampled_network
           ((B : ℝ) ^ (4 * b) * (D : ℝ) ^ (4 : ℕ)) ε
         ∃ T : (j : P L) → DistributedOperatorContraction.GateLabelsAt
             (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.1)
-            (fun g ↦ R.branchLabels g.1 × R.branchLabels g.1) j →
+            (fun g ↦ R.participants g.val)
+            (fun g ↦ R.branchLabels g.val × R.branchLabels g.val) j →
             (DistributedOperatorContraction.SampleAt
               (Finset.univ : Finset R.nonemptyGateLocations)
-              (fun g ↦ R.participants g.1) j → Fin k) →
+              (fun g ↦ R.participants g.val) j → Fin k) →
             Matrix (Fin (physicalDim L j)) (Fin (physicalDim L j)) ℂ,
-          Matrix.rectangularTraceNorm
+          Matrix.traceNorm
             (DistributedOperatorContraction.contractedOperator
                 (Finset.univ : Finset R.nonemptyGateLocations)
-                (fun g ↦ R.participants g.1) (SourceCircuit.sourceGateRoot R)
+                (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R)
                 (fun g _ ↦ SourceCircuit.sourceGateRoot_mem R g)
-                (fun g ↦ R.branchLabels g.1 × R.branchLabels g.1) k
+                (fun g ↦ R.branchLabels g.val × R.branchLabels g.val) k
                 (DistributedOperatorContraction.densityPairCoefficient
                   (Gate := R.nonemptyGateLocations)
-                  (fun g ↦ R.branchLabels g.1) (fun g ↦ R.branchLabels g.1)
-                  (fun g ↦ R.branchCoefficient g.1) (fun g ↦ R.branchCoefficient g.1)
-                  (fun g ↦ (k : ℂ)⁻¹ ^ (pairSampleLabels (R.participants g.1)).card)) T -
+                  (fun g ↦ R.branchLabels g.val) (fun g ↦ R.branchLabels g.val)
+                  (fun g ↦ R.branchCoefficient g.val) (fun g ↦ R.branchCoefficient g.val)
+                  (fun g ↦ (k : ℂ)⁻¹ ^ (pairSampleLabels (R.participants g.val)).card)) T -
               C.physicalDensity) ≤ (size L) ^ (-p) ∧
           (∀ e : DistributedOperatorContraction.Link
             (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.1) (SourceCircuit.sourceGateRoot R),
+            (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R),
             (Fintype.card (DistributedOperatorContraction.alphabet
               (Finset.univ : Finset R.nonemptyGateLocations)
-              (fun g ↦ R.participants g.1) (SourceCircuit.sourceGateRoot R)
-              (fun g ↦ R.branchLabels g.1 × R.branchLabels g.1) k e) : ℝ) ≤
+              (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R)
+              (fun g ↦ R.branchLabels g.val × R.branchLabels g.val) k e) : ℝ) ≤
                 C_p * (size L) ^ α) ∧
           (∀ j, (incidentDistributedLinks (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.1) (SourceCircuit.sourceGateRoot R) j).card ≤
+            (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R) j).card ≤
               2 * b * (b - 1)) ∧
           (∀ e : DistributedOperatorContraction.Link
             (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.1) (SourceCircuit.sourceGateRoot R),
-            ∀ j l, j ∈ distributedLinkParties (SourceCircuit.sourceGateRoot R) e.1 →
-              l ∈ distributedLinkParties (SourceCircuit.sourceGateRoot R) e.1 →
+            (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R),
+            ∀ j l, j ∈ distributedLinkParties (SourceCircuit.sourceGateRoot R) e.val →
+              l ∈ distributedLinkParties (SourceCircuit.sourceGateRoot R) e.val →
               ∃ g : ref.gateLocations, j ∈ ref.participants g ∧ l ∈ ref.participants g) := by
   classical
   have hExpandedAvailability : ∀ q : ℕ, ∃ (r : ℕ) (C_K C_C : ℝ) (u v : ℕ), ∀ L,
@@ -278,40 +278,40 @@ theorem exists_uniform_exact_message_sampled_network
           ((B : ℝ) ^ (4 * b) * (D : ℝ) ^ (4 : ℕ)) ε
         ∃ T : (j : P L) → DistributedOperatorContraction.GateLabelsAt
             (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.1)
-            (fun g ↦ R.branchLabels g.1 × R.branchLabels g.1) j →
+            (fun g ↦ R.participants g.val)
+            (fun g ↦ R.branchLabels g.val × R.branchLabels g.val) j →
             (DistributedOperatorContraction.SampleAt
               (Finset.univ : Finset R.nonemptyGateLocations)
-              (fun g ↦ R.participants g.1) j → Fin k) →
+              (fun g ↦ R.participants g.val) j → Fin k) →
             Matrix (Fin (physicalDim L j)) (Fin (physicalDim L j)) ℂ,
-          Matrix.rectangularTraceNorm
+          Matrix.traceNorm
             (DistributedOperatorContraction.contractedOperator
                 (Finset.univ : Finset R.nonemptyGateLocations)
-                (fun g ↦ R.participants g.1) (SourceCircuit.sourceGateRoot R)
+                (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R)
                 (fun g _ ↦ SourceCircuit.sourceGateRoot_mem R g)
-                (fun g ↦ R.branchLabels g.1 × R.branchLabels g.1) k
+                (fun g ↦ R.branchLabels g.val × R.branchLabels g.val) k
                 (DistributedOperatorContraction.densityPairCoefficient
                   (Gate := R.nonemptyGateLocations)
-                  (fun g ↦ R.branchLabels g.1) (fun g ↦ R.branchLabels g.1)
-                  (fun g ↦ R.branchCoefficient g.1) (fun g ↦ R.branchCoefficient g.1)
-                  (fun g ↦ (k : ℂ)⁻¹ ^ (pairSampleLabels (R.participants g.1)).card)) T -
+                  (fun g ↦ R.branchLabels g.val) (fun g ↦ R.branchLabels g.val)
+                  (fun g ↦ R.branchCoefficient g.val) (fun g ↦ R.branchCoefficient g.val)
+                  (fun g ↦ (k : ℂ)⁻¹ ^ (pairSampleLabels (R.participants g.val)).card)) T -
               C.physicalDensity) ≤ (size L) ^ (-p) ∧
           (∀ e : DistributedOperatorContraction.Link
             (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.1) (SourceCircuit.sourceGateRoot R),
+            (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R),
             (Fintype.card (DistributedOperatorContraction.alphabet
               (Finset.univ : Finset R.nonemptyGateLocations)
-              (fun g ↦ R.participants g.1) (SourceCircuit.sourceGateRoot R)
-              (fun g ↦ R.branchLabels g.1 × R.branchLabels g.1) k e) : ℝ) ≤
+              (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R)
+              (fun g ↦ R.branchLabels g.val × R.branchLabels g.val) k e) : ℝ) ≤
                 C_p * (size L) ^ α) ∧
           (∀ j, (incidentDistributedLinks (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.1) (SourceCircuit.sourceGateRoot R) j).card ≤
+            (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R) j).card ≤
               2 * b * (b - 1)) ∧
           (∀ e : DistributedOperatorContraction.Link
             (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.1) (SourceCircuit.sourceGateRoot R),
-            ∀ j l, j ∈ distributedLinkParties (SourceCircuit.sourceGateRoot R) e.1 →
-              l ∈ distributedLinkParties (SourceCircuit.sourceGateRoot R) e.1 →
+            (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R),
+            ∀ j l, j ∈ distributedLinkParties (SourceCircuit.sourceGateRoot R) e.val →
+              l ∈ distributedLinkParties (SourceCircuit.sourceGateRoot R) e.val →
               ∃ g : ref.gateLocations, j ∈ ref.participants g ∧ l ∈ ref.participants g) := by
   classical
   have hAvailability : ∀ q : ℕ,

@@ -65,7 +65,7 @@ approximates every tested marginal in full trace norm. -/
 theorem windowState_marginals (hL : 3 * m ≤ L) (hw : 1 ≤ w) (hm : 8 * w ≤ m) (hq : 2 ≤ q)
     (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))) (hΩ : ‖Ω‖ = 1) :
     ‖windowState hL hw hm hq Ω hΩ‖ = 1 ∧ ∀ x y R, R ⊆ window L w x y →
-      rectangularTraceNorm (regionState (windowState hL hw hm hq Ω hΩ) R - regionState Ω R)
+      traceNorm (regionState (windowState hL hw hm hq Ω hΩ) R - regionState Ω R)
         ≤ 6 * w / m := by
   apply markedSum_window_error hq hL (by omega : w < m)
   · intro t

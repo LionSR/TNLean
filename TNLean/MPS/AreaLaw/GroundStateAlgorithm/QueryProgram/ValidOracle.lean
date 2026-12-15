@@ -94,8 +94,8 @@ structure LinearAlgebraQuery.IsValidOracle (o : {ι : Type} → LinearAlgebraQue
     o (LinearAlgebraQuery.extendSite L i b k v) = AreaLaw.extendSite i k v
   boundaryNet_cover : ∀ (L k m : ℕ) (η : ℝ), 0 < η →
     ∀ Y : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ,
-      rectangularTraceNorm Y ≤ 1 →
-      ∃ X ∈ o (LinearAlgebraQuery.boundaryNet L k m η), rectangularTraceNorm (Y - X) ≤ η
+      traceNorm Y ≤ 1 →
+      ∃ X ∈ o (LinearAlgebraQuery.boundaryNet L k m η), traceNorm (Y - X) ≤ η
   boundaryNet_card : 1 ≤ q → ∀ (L k m : ℕ) (η : ℝ), 0 < η →
     (o (LinearAlgebraQuery.boundaryNet L k m η)).card ≤ netPointBound q m η
   feasible : ∀ (L k b : ℕ) (S : Finset (LeftBlockVector L q k)) (m : ℕ) (η : ℝ)
@@ -154,8 +154,8 @@ structure LinearAlgebraQuery.IsValidOracle (o : {ι : Type} → LinearAlgebraQue
 theorem LinearAlgebraQuery.isValidOracle_honestOracle :
     IsValidOracle (honestOracle (q := q)) where
   extendSite _ _ _ _ _ := rfl
-  boundaryNet_cover _ _ _ _ hη Y hY := exists_mem_rectangularTraceNormNet hη Y hY
-  boundaryNet_card hq _ _ _ _ hη := card_boundary_rectangularTraceNormNet_le hq hη le_rfl
+  boundaryNet_cover _ _ _ _ hη Y hY := exists_mem_traceNormNet hη Y hY
+  boundaryNet_card hq _ _ _ _ hη := card_boundary_traceNormNet_le hq hη le_rfl
   feasible _ _ _ _ _ _ _ := rfl
   leadingVector _ _ _ _ HL m η := isAdmissibleLeadingVector_boundaryLeadingVector _ HL m η
   schmidtTrim _ _ _ _ _ _ := rfl
@@ -231,7 +231,7 @@ theorem eval_sizeTrimmingProgram_of_valid (hv : IsValidOracle o) (L k b : ℕ)
       haveI : NeZero q := ⟨by omega⟩
       h.sizeTrimmingSelectionWith hq Δ S (oracleNets o L k ((Δ / 169) ^ 2 / (2 * L)))
         (oracleSolver o L k b S (leftCutOperator k (h.partialHamiltonian
-            (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.1 ⊆ interval L 0 k)))
+            (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ interval L 0 k)))
           ((Δ / 169) ^ 2 / (2 * L))) := by
   classical
   let : NeZero q := ⟨by omega⟩
@@ -297,7 +297,7 @@ theorem eval_sweepStepProgram_of_valid (hv : IsValidOracle o) {L : ℕ} (hq : 2 
           (oracleSolver o L (i + 1) (lvvSuccessiveBondBound q Delta L) (AreaLaw.extend (i + 1) S)
             (leftCutOperator (i + 1)
               ((ManyBody.BondInteraction.toChainInteraction Φ).partialHamiltonian
-                (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.1 ⊆ interval L 0 (i + 1))))
+                (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ interval L 0 (i + 1))))
             ((Delta / 169) ^ 2 / (2 * L)))) := by
   simp only [sweepStepProgram, FreeM.eval_bind, FreeM.eval_lift, eval_extensionProgram_of_valid hv,
     eval_sizeTrimmingProgram_of_valid hv, eval_bondTrimmingProgram_of_valid hv,
@@ -320,7 +320,7 @@ theorem isAdmissibleSolver_oracleSolver (hv : IsValidOracle o) {L k : ℕ}
     (S : Finset (LeftBlockVector L q k)) :
     haveI : NeZero q := ⟨by omega⟩
     h.IsAdmissibleSolver hq Δ S (oracleSolver o L k b S (leftCutOperator k (h.partialHamiltonian
-        (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.1 ⊆ interval L 0 k)))
+        (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ interval L 0 k)))
       ((Δ / 169) ^ 2 / (2 * L))) :=
   fun m ↦ hv.leadingVector L k b S _ m _
 
@@ -364,7 +364,7 @@ theorem sweepStepProgram_spec_of_valid (hv : IsValidOracle o) {L : ℕ} (hq : 2 
         (oracleNets o L (i + 1) ((Delta / 169) ^ 2 / (2 * L)))
         (oracleSolver o L (i + 1) (lvvSuccessiveBondBound q Delta L) (AreaLaw.extend (i + 1) S)
           (leftCutOperator (i + 1) (chain.partialHamiltonian
-            (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.1 ⊆ interval L 0 (i + 1))))
+            (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ interval L 0 (i + 1))))
           ((Delta / 169) ^ 2 / (2 * L)))) :=
     eval_sweepStepProgram_of_valid hv hq Φ h0 Delta hi S
   have hnet := isAdmissibleNet_oracleNets hv (k := i + 1) hL chain hDelta

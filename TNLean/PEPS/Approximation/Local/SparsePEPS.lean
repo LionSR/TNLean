@@ -27,12 +27,12 @@ theorem exists_sparse_peps_at_scale {L m k q c : ℕ} [NeZero m] (hl : 3 * m ≤
     (Ω : EuclideanSpace ℂ (SquareLatticeVertex L L → Fin q)) (hΩ : ‖Ω‖ = 1)
     (cluster : ∀ (R : Finset (SquareLatticeVertex L L)) (n : ℕ) (t : ZMod m), 1 ≤ n →
       t ∉ sparseExclusions m k n R → let P := sparseTilePieces hl t R
-      rectangularTraceNorm (regionState Ω (P.biUnion id) - productOfMarginals (by omega) Ω P) ≤
+      traceNorm (regionState Ω (P.biUnion id) - productOfMarginals (by omega) Ω P) ≤
         (q : ℝ) ^ (2 * R.card) * (2 * C * R.card * Real.exp (-κ * n))) :
     ∃ A : Tensor (squareLatticeGraph L L) q,
       (∀ e, 0 < A.bondDim e ∧ A.bondDim e ≤ m * q ^ (9 * m ^ 2 / 2)) ∧ ‖pepsVector A‖ = 1 ∧
       ∀ R : Finset (SquareLatticeVertex L L), R.card ≤ k →
-        rectangularTraceNorm (regionState (pepsVector A) R - regionState Ω R) ≤
+        traceNorm (regionState (pepsVector A) R - regionState Ω R) ≤
           (8 * C * (1 - Real.exp (-κ))⁻¹ + 8 * c + 4) * k ^ 2 / m := by
   let u (t : ZMod m) := tileProduct hl hkm t (fun i ↦ sparsePurifiedTile hkm hm hq t i Ω hΩ)
   obtain ⟨A,hb,he⟩ := exists_markedSum_tensor hl hkm hq
@@ -59,7 +59,7 @@ theorem exists_open_square_sparse_peps (r q : ℕ) (hq : 2 ≤ q) (J Δ : ℝ)
       ∃ (D : ℕ) (A : Tensor (squareLatticeGraph L L) q), 1 ≤ D ∧
         Real.logb q D ≤ K * (k : ℝ) ^ 4 / ε ^ 2 ∧ (∀ e, 0 < A.bondDim e ∧ A.bondDim e ≤ D) ∧
         ‖pepsVector A‖ = 1 ∧ ∀ R : Finset (SquareLatticeVertex L L), R.card ≤ k →
-          rectangularTraceNorm (regionState (pepsVector A) R - regionState Ω R) ≤ ε := by
+          traceNorm (regionState (pepsVector A) R - regionState Ω R) ≤ ε := by
   obtain ⟨C, κ, hC, hκ, cluster⟩ := exists_good_shift_tile_product r J Δ hJ hΔ
   obtain ⟨c, hc⟩ := exists_nat_gt (max 1 (Real.log ((q : ℝ) ^ 2) / κ))
   have hc1 : 1 ≤ c := by exact_mod_cast (le_max_left ..).trans hc.le
@@ -130,7 +130,7 @@ theorem exists_open_square_sparse_peps_sup (r q : ℕ) (hq : 2 ≤ q) (J Δ : �
       ∃ (D : ℕ) (A : Tensor (squareLatticeGraph L L) q), 1 ≤ D ∧
         Real.logb q D ≤ K * (k : ℝ) ^ 4 / ε ^ 2 ∧ (∀ e, 0 < A.bondDim e ∧ A.bondDim e ≤ D) ∧
         ‖pepsVector A‖ = 1 ∧ sSup {d : ℝ | ∃ R : Finset (SquareLatticeVertex L L), R.card ≤ k ∧
-          d = rectangularTraceNorm (regionState (pepsVector A) R - regionState Ω R)} ≤ ε := by
+          d = traceNorm (regionState (pepsVector A) R - regionState Ω R)} ≤ ε := by
   obtain ⟨K,hK,h⟩ := exists_open_square_sparse_peps r q hq J Δ hJ hΔ
   refine ⟨K, hK, ?_⟩
   intro L hL I _ T Φ hHerm hdiam hstrength E hgap Ω hΩ hline k hk ε hε hε₁
@@ -156,7 +156,7 @@ theorem exists_open_square_sparse_peps_sup_of_distinct_supports (r q : ℕ) (hq 
       ∃ (D : ℕ) (A : Tensor (squareLatticeGraph L L) q), 1 ≤ D ∧
         Real.logb q D ≤ K * (k : ℝ) ^ 4 / ε ^ 2 ∧ (∀ e, 0 < A.bondDim e ∧ A.bondDim e ≤ D) ∧
         ‖pepsVector A‖ = 1 ∧ sSup {d : ℝ | ∃ R : Finset (SquareLatticeVertex L L), R.card ≤ k ∧
-          d = rectangularTraceNorm (regionState (pepsVector A) R - regionState Ω R)} ≤ ε := by
+          d = traceNorm (regionState (pepsVector A) R - regionState Ω R)} ≤ ε := by
   let J' := (5 : ℝ) ^ r * (2 ^ (5 ^ r : ℕ) * J)
   have hJ' : 0 < J' := by dsimp only [J']; positivity
   obtain ⟨K, hK, h⟩ := exists_open_square_sparse_peps_sup r q hq J' Δ hJ' hΔ

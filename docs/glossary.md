@@ -2425,7 +2425,7 @@ in `MPS/Preparation/` uses it.
 - **Sanctioned bridges:**
   `QuantumCircuit.isAsymptoticallyPreparedWithMeasurementsInDepth_of_one_sub_norm_inner_le`
   (overlap errors `1 - |⟨ψ_N|φ_N⟩|` tending to zero give trace-norm
-  convergence, via `Matrix.rectangularTraceNorm_vecMulVec_sub_le`) and
+  convergence, via `Matrix.traceNorm_vecMulVec_sub_le`) and
   `MPSPreparation.isAsymptoticallyPreparedWithMeasurementsInDepth_normalizedMPVState`
   (the normalized periodic states of a translation-invariant MPS in depth
   `C log N`).
@@ -2628,7 +2628,7 @@ Approximate conversion in trace norm, asymptotic conversion in polylogarithmic d
 equivalence of local channel protocols are QICLean's `QuantumCircuit.IsApproxConversion`,
 `QuantumCircuit.IsAsymptoticConversion` and `QuantumCircuit.IsPhaseEquivalent`, defined in
 `QICLean/Circuit/Model/Approximate.lean` (QICLean dependency) for a circuit geometry and used
-here at the ring `QuantumCircuit.Geometry.ring N`, with the trace norm `Matrix.rectangularTraceNorm` of
+here at the ring `QuantumCircuit.Geometry.ring N`, with the trace norm `Matrix.traceNorm` of
 operators on the configurations. The scope of the local channel model relative to the source
 `QCcc` relation is recorded in `docs/paper-gaps/psc21_local_channel_phase_scope.tex`.
 

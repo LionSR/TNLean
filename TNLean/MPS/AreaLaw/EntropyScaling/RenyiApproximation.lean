@@ -63,7 +63,7 @@ theorem norm_sequentialTruncation_leadingEigenprojection_sub_sq_le_of_smoothing
       ∃ (σ : Matrix (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k))
           (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k)) ℂ)
         (hσ : σ.PosSemidef), σ.trace = 1 ∧
-        rectangularTraceNorm (ManyBody.regionState ψ (interval L 0 k) - σ) ≤ η k ∧
+        traceNorm (ManyBody.regionState ψ (interval L 0 k) - σ) ≤ η k ∧
         1 - hσ.isHermitian.kyFanNorm D ≤ T k) :
     let P : ∀ k : ℕ, LeftBlockMatrix L q k := fun k ↦
       (ManyBody.regionState_isHermitian (interval L 0 k) ψ).leadingEigenprojection D
@@ -76,8 +76,7 @@ theorem norm_sequentialTruncation_leadingEigenprojection_sub_sq_le_of_smoothing
         (ManyBody.regionState_isHermitian (interval L 0 k) ψ) hσ.isHermitian
           ((ManyBody.trace_regionState_eq_one hψ).trans htr.symm) D
       rw [ManyBody.trace_regionState_eq_one hψ, htr, Complex.one_re,
-        traceDistance_eq_rectangularTraceNorm
-          (ManyBody.regionState_isHermitian (interval L 0 k) ψ) hσ.isHermitian] at h
+        traceDistance_eq_traceNorm] at h
       linarith))
 
 end TNLean.MPS.AreaLaw
@@ -97,7 +96,7 @@ private theorem exists_normalized_isOpenMPS_of_sq_error {L q D : ℕ}
     (herr : ‖Φ - ψ‖ ^ 2 ≤ (δ / 4) ^ 2) :
     ∃ χ : EuclideanSpace ℂ (Fin L → Fin q), ‖χ‖ = 1 ∧
       IsOpenMPS L q D (fun x ↦ χ x) ∧
-      rectangularTraceNorm (euclideanOuterProduct ψ ψ - euclideanOuterProduct χ χ) ≤ δ := by
+      traceNorm (euclideanOuterProduct ψ ψ - euclideanOuterProduct χ χ) ≤ δ := by
   have he : ‖Φ - ψ‖ ≤ δ / 4 := (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp herr
   have hpos : 0 < ‖Φ‖ := by
     have hn := norm_sub_norm_le ψ Φ
@@ -108,7 +107,7 @@ private theorem exists_normalized_isOpenMPS_of_sq_error {L q D : ℕ}
   have hdist : ‖χ - ψ‖ ≤ δ / 2 :=
     (norm_inv_norm_smul_sub_le_two_mul hψ (norm_pos_iff.mp hpos)).trans (by linarith)
   refine ⟨χ, hχ, hΦ.smul (‖Φ‖ : ℂ)⁻¹,
-    (rectangularTraceNorm_pure_density_sub_le_two ψ χ hψ.le hχ.le).trans ?_⟩
+    (traceNorm_pure_density_sub_le_two ψ χ hψ.le hχ.le).trans ?_⟩
   nlinarith [norm_sub_rev ψ χ]
 
 /-- Finite-chain consequence of Verstraete–Cirac Lemmas 1 and 2, with normalized
@@ -124,7 +123,7 @@ theorem exists_normalized_isOpenMPS_of_renyiEntropy_le {L q D : ℕ}
         Real.log (δ ^ 2 / (16 * ((L : ℝ) + 1)))) :
     ∃ χ : EuclideanSpace ℂ (Fin L → Fin q), ‖χ‖ = 1 ∧
       IsOpenMPS L q D (fun x ↦ χ x) ∧
-      rectangularTraceNorm (euclideanOuterProduct ψ ψ - euclideanOuterProduct χ χ) ≤ δ := by
+      traceNorm (euclideanOuterProduct ψ ψ - euclideanOuterProduct χ χ) ≤ δ := by
   have hmps := (isOpenMPS_sequentialTruncation_leadingEigenprojection ψ hψ D).1
   apply exists_normalized_isOpenMPS_of_sq_error hψ hmps hδ hδ1
   refine (norm_sequentialTruncation_leadingEigenprojection_sub_sq_le ψ hψ D).trans ?_
@@ -269,7 +268,7 @@ private theorem isEfficientlyApproximableByMPS_of_eventually
       ∃ D : ℕ, ∃ φ : EuclideanSpace ℂ (Fin N.val → Fin q),
         (D : ℝ) ≤ C * ((N.val : ℝ) + 1) ^ m ∧
         IsOpenMPS N.val q D (fun x ↦ φ x) ∧
-        rectangularTraceNorm (euclideanOuterProduct (ψ N) (ψ N) -
+        traceNorm (euclideanOuterProduct (ψ N) (ψ N) -
           euclideanOuterProduct φ φ) ≤ δ) :
     IsEfficientlyApproximableByMPS ψ := by
   intro δ hδ
@@ -306,7 +305,7 @@ theorem exists_normalized_isOpenMPS_of_smoothRenyiEntropy_lt {L q D : ℕ}
         Real.log ((D : ℝ) / (1 - a)) + a / (1 - a) * Real.log (T k)) :
     ∃ χ : EuclideanSpace ℂ (Fin L → Fin q), ‖χ‖ = 1 ∧
       IsOpenMPS L q D (fun x ↦ χ x) ∧
-      rectangularTraceNorm (euclideanOuterProduct ψ ψ - euclideanOuterProduct χ χ) ≤ δ := by
+      traceNorm (euclideanOuterProduct ψ ψ - euclideanOuterProduct χ χ) ≤ δ := by
   apply exists_normalized_isOpenMPS_of_sq_error hψ
     (isOpenMPS_sequentialTruncation_leadingEigenprojection ψ hψ D).1 hδ hδ1
   refine (norm_sequentialTruncation_leadingEigenprojection_sub_sq_le_of_smoothing

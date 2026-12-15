@@ -298,7 +298,7 @@ theorem exists_sampled_contractedOperator_approximate_error_le
           fun p η θ j ↦ SourceCircuit.incidentSampledPhysicalFactor
             (blockReadout fun _ ↦ Equiv.prodLeftComm _ _ _) R φ k lam E F p η θ ω
             (j ∘ SourceCircuit.partialSlotSampleEquiv R p)
-        rectangularTraceNorm
+        traceNorm
           ((R.emptyGateScalar * conj R.emptyGateScalar) •
               DistributedOperatorContraction.contractedOperator
                 (Finset.univ : Finset R.nonemptyGateLocations) (fun g ↦ R.participants g.val)

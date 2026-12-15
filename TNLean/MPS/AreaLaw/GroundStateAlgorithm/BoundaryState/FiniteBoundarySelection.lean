@@ -119,7 +119,7 @@ theorem exists_boundarySupportCoordinateCoefficients
       (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) :
     ∃ c : Fin n → Fin m → S → ℂ, ∀ j a,
-      ∑ s : S, c j a s • s.1 =
+      ∑ s : S, c j a s • s.val =
         WithLp.toLp 2 (fun x ↦
           gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) := by
   classical
@@ -390,7 +390,7 @@ def feasibleBoundaryDensities (S : Set (LeftBlockVector L q k)) (m : ℕ) (η : 
       (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
           (interval_mono (le_refl 0) (Nat.sub_le k 1)))
       (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ ∧
-    rectangularTraceNorm (partialTraceFirst ρ - X) ≤ η}
+    traceNorm (partialTraceFirst ρ - X) ≤ η}
 
 /-- The feasible points of a finite boundary set: those with a feasible density.
 LVV13, `algo53.tex`, lines 476–478. -/
@@ -461,11 +461,11 @@ theorem boundaryMinimizer_spec (S : Set (LeftBlockVector L q k))
     let u := boundaryLeadingVector S HL m η X
     let μ := boundaryLeadingValue S HL m η X
     σ.PosSemidef ∧ σ.trace = 1 ∧ (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * σ = σ ∧
-      rectangularTraceNorm (partialTraceFirst σ - X) ≤ η ∧
+      traceNorm (partialTraceFirst σ - X) ≤ η ∧
       (∀ ρ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
           ((CutLeft L q k × CutSite L q k) × Fin m) ℂ,
         ρ.PosSemidef → ρ.trace = 1 → (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ →
-        rectangularTraceNorm (partialTraceFirst ρ - X) ≤ η →
+        traceNorm (partialTraceFirst ρ - X) ≤ η →
         (σ * (HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re ≤
           (ρ * (HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re) ∧
       ‖u‖ = 1 ∧ 0 < μ ∧ σ *ᵥ WithLp.ofLp u = (μ : ℂ) • WithLp.ofLp u ∧
@@ -495,11 +495,11 @@ def IsBoundaryProgramSolution (S : Set (LeftBlockVector L q k))
     (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
     (spanProjection S)
   σ.PosSemidef ∧ σ.trace = 1 ∧ (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * σ = σ ∧
-    rectangularTraceNorm (partialTraceFirst σ - X) ≤ η ∧
+    traceNorm (partialTraceFirst σ - X) ≤ η ∧
     (∀ ρ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
         ((CutLeft L q k × CutSite L q k) × Fin m) ℂ,
       ρ.PosSemidef → ρ.trace = 1 → (P ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ →
-      rectangularTraceNorm (partialTraceFirst ρ - X) ≤ η →
+      traceNorm (partialTraceFirst ρ - X) ≤ η →
       (σ * (HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re ≤
         (ρ * (HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re) ∧
     ‖u‖ = 1 ∧ 0 < μ ∧ σ *ᵥ WithLp.ofLp u = (μ : ℂ) • WithLp.ofLp u ∧

@@ -135,7 +135,7 @@ theorem cost_sizeTrimmingProgram_le (L k b : ℕ) (h : ChainInteraction L q 1) (
         (Nat.mul_le_mul_left 2 (convexProgramCost_mono L q b le_rfl (Nat.le_of_lt_succ m.isLt)))
     · rw [List.length_map, Finset.length_toList, smul_eq_mul]
       exact Nat.mul_le_mul_right _
-        (card_boundary_rectangularTraceNormNet_le (by omega) hη (Nat.le_of_lt_succ m.isLt))
+        (card_boundary_traceNormNet_le (by omega) hη (Nat.le_of_lt_succ m.isLt))
   · rw [List.length_map, List.length_finRange, smul_eq_mul]
 
 /-- Step 3 issues one trimming query per member of the family. -/

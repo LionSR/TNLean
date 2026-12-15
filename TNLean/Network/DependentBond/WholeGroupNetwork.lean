@@ -27,7 +27,7 @@ edge-dependent networks with identity edge matrices.
 
 * `WholeGroup.network_one_eq_contraction`: the network with identity edge matrices is the
   coordinate contraction.
-* `WholeGroup.network_norm_le_one`, `WholeGroup.rectangularTraceNorm_flattening_network_le_one`,
+* `WholeGroup.network_norm_le_one`, `WholeGroup.traceNorm_flattening_network_le_one`,
   `WholeGroup.exists_simultaneous_network_truncation`: Lemma 6.2 of the polynomial-PEPS
   manuscript for edge-dependent networks.
 
@@ -49,7 +49,7 @@ variable {V E : Type*} {tail head : E → V} {D : E → Type*} {P : V → Type*}
 
 /-- The edge of an endpoint incidence at `v` is incident to `v`. -/
 theorem isIncident_of_incidentEndpoint {v : V} (q : IncidentEndpoint tail head v) :
-    IsIncident tail head v q.1.1 := by
+    IsIncident tail head v q.val.1 := by
   obtain ⟨⟨e, b⟩, hq⟩ := q
   cases b
   · exact Or.inl (by simpa [endpointVertex] using hq)
@@ -59,7 +59,7 @@ variable (D) in
 /-- The local endpoint configuration at `v` that reads each endpoint label from its edge. -/
 def localConfigOfIncident (v : V) (x : (e : {e // IsIncident tail head v e}) → D e) :
     LocalConfig tail head D v :=
-  fun q ↦ x ⟨q.1.1, isIncident_of_incidentEndpoint q⟩
+  fun q ↦ x ⟨q.val.1, isIncident_of_incidentEndpoint q⟩
 
 /-- The vertex tensors of an edge-dependent network tensor: each endpoint leg reads the label of
 its edge. -/
@@ -75,8 +75,8 @@ incident to `v`, so local endpoint configurations are configurations of the inci
 def localConfigEquiv (hloop : ∀ e, tail e ≠ head e) (v : V) :
     ((e : {e // IsIncident tail head v e}) → D e) ≃ LocalConfig tail head D v where
   toFun := localConfigOfIncident D v
-  invFun η e := η ⟨(e.1, decide (head e.1 = v)), by
-    rcases e.2 with h | h <;> by_cases hh : head e.1 = v <;> simp [endpointVertex, hh, h]⟩
+  invFun η e := η ⟨(e.val, decide (head e.val = v)), by
+    rcases e.property with h | h <;> by_cases hh : head e.val = v <;> simp [endpointVertex, hh, h]⟩
   left_inv _ := rfl
   right_inv η := by
     funext ⟨⟨e, b⟩, hq⟩
@@ -146,12 +146,12 @@ vertex to itself, and vertex tensors of norm at most one has nuclear norm at mos
 
 Polynomial-PEPS manuscript (Sept 24 2026), Lemma 6.2 `lem:group-tensor`, 05-frames.tex:125–131.
 -/
-theorem rectangularTraceNorm_flattening_network_le_one [∀ v, DecidableEq (P v)]
+theorem traceNorm_flattening_network_le_one [∀ v, DecidableEq (P v)]
     (hloop : ∀ e, tail e ≠ head e) (hA : ∀ v, ∑ η, ∑ p, ‖A v η p‖ ^ 2 ≤ 1) (T : Finset V) :
-    Matrix.rectangularTraceNorm (flattening (network tail head D A (fun _ ↦ 1)) T) ≤ 1 := by
+    Matrix.traceNorm (flattening (network tail head D A (fun _ ↦ 1)) T) ≤ 1 := by
   rw [show network tail head D A (fun _ ↦ 1) = contraction (ofLocalTensors A) from
     funext (network_one_eq_contraction A)]
-  exact rectangularTraceNorm_flattening_le_one _ hloop
+  exact traceNorm_flattening_le_one _ hloop
     (fun v ↦ (vertexNormSq_ofLocalTensors hloop A v).trans_le (hA v)) T
 
 /-- **Whole-group tensor bound, truncation part, for edge-dependent networks.** For a network

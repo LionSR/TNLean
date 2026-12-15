@@ -29,7 +29,7 @@ functions on `P v`. A vertex without open legs has a one-point configuration typ
 * `WholeGroup.partialNormSq_le_prod`: every partially contracted subgraph has squared norm at
   most the product of the squared vertex norms.
 * `WholeGroup.contraction_norm_le_one`: the contracted tensor has norm at most one.
-* `WholeGroup.rectangularTraceNorm_flattening_le_one`: across every bipartition into whole
+* `WholeGroup.traceNorm_flattening_le_one`: across every bipartition into whole
   open-leg groups, the flattening has trace norm at most one.
 
 ## References
@@ -55,15 +55,16 @@ union is `p`. -/
 def piSubtypeSplit (p q r : ι → Prop) [DecidablePred q] (hp : ∀ i, p i ↔ q i ∨ r i)
     (hqr : ∀ i, q i → ¬r i) :
     ((i : {i // p i}) → F i) ≃ ((i : {i // q i}) → F i) × ((i : {i // r i}) → F i) where
-  toFun x := (fun i ↦ x ⟨i, (hp i).2 (Or.inl i.2)⟩, fun i ↦ x ⟨i, (hp i).2 (Or.inr i.2)⟩)
-  invFun y i := if h : q i then y.1 ⟨i, h⟩ else y.2 ⟨i, ((hp i).1 i.2).resolve_left h⟩
+  toFun x :=
+    (fun i ↦ x ⟨i, (hp i).2 (Or.inl i.property)⟩, fun i ↦ x ⟨i, (hp i).2 (Or.inr i.property)⟩)
+  invFun y i := if h : q i then y.1 ⟨i, h⟩ else y.2 ⟨i, ((hp i).1 i.property).resolve_left h⟩
   left_inv x := by
     funext i
     by_cases h : q i <;> simp [h]
   right_inv y := by
     refine Prod.ext (funext fun i ↦ ?_) (funext fun i ↦ ?_)
-    · simp [i.2]
-    · have : ¬q i := fun h ↦ hqr i h i.2
+    · simp [i.property]
+    · have : ¬q i := fun h ↦ hqr i h i.property
       simp [this]
 
 variable {F} {p q r : ι → Prop} [DecidablePred q] {hp : ∀ i, p i ↔ q i ∨ r i}
@@ -79,8 +80,8 @@ variable (F)
 /-- Configurations on two predicates with the same extension are the same. -/
 def piSubtypeCongr (p q : ι → Prop) (h : ∀ i, p i ↔ q i) :
     ((i : {i // p i}) → F i) ≃ ((i : {i // q i}) → F i) where
-  toFun x i := x ⟨i, (h i).2 i.2⟩
-  invFun y i := y ⟨i, (h i).1 i.2⟩
+  toFun x i := x ⟨i, (h i).2 i.property⟩
+  invFun y i := y ⟨i, (h i).1 i.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -88,16 +89,16 @@ def piSubtypeCongr (p q : ι → Prop) (h : ∀ i, p i ↔ q i) :
 @[instance_reducible]
 def piSubtypeUniqueOfForallNot (p : ι → Prop) (h : ∀ i, ¬p i) :
     Unique ((i : {i // p i}) → F i) where
-  default i := absurd i.2 (h i)
-  uniq _ := funext fun i ↦ absurd i.2 (h i)
+  default i := absurd i.property (h i)
+  uniq _ := funext fun i ↦ absurd i.property (h i)
 
 /-- Products over a subtype split along a disjoint union of predicates. -/
 theorem prod_subtype_split {M : Type*} [CommMonoid M] (p q r : ι → Prop)
     [Fintype {i // p i}] [Fintype {i // q i}] [Fintype {i // r i}]
     (hp : ∀ i, p i ↔ q i ∨ r i)
     (hqr : ∀ i, q i → ¬r i) (g : {i // p i} → M) :
-    ∏ i, g i = (∏ i : {i // q i}, g ⟨i, (hp i).2 (Or.inl i.2)⟩) *
-      ∏ i : {i // r i}, g ⟨i, (hp i).2 (Or.inr i.2)⟩ := by
+    ∏ i, g i = (∏ i : {i // q i}, g ⟨i, (hp i).2 (Or.inl i.property)⟩) *
+      ∏ i : {i // r i}, g ⟨i, (hp i).2 (Or.inr i.property)⟩ := by
   classical
   let e : {i // p i} ≃ {i // q i} ⊕ {i // r i} :=
     (Equiv.subtypeEquivRight hp).trans
@@ -190,7 +191,7 @@ abbrev touchingSplit (S : Finset V) :=
 def localConfig (S : Finset V) (γ : (e : {e // IsInternal tail head S e}) → D e)
     (b : (e : {e // IsCut tail head S e}) → D e) (v : V) (hv : v ∈ S) :
     (e : {e // IsIncident tail head v e}) → D e :=
-  fun e ↦ (touchingSplit S).symm (γ, b) ⟨e, isTouching_of_isIncident hv _ e.2⟩
+  fun e ↦ (touchingSplit S).symm (γ, b) ⟨e, isTouching_of_isIncident hv _ e.property⟩
 
 variable (A : VertexTensors tail head D P)
 
@@ -202,7 +203,7 @@ Polynomial-PEPS manuscript (Sept 24 2026), proof of Lemma 6.2 `lem:group-tensor`
 def partialContraction (S : Finset V) (σ : (v : {v // v ∈ S}) → P v)
     (b : (e : {e // IsCut tail head S e}) → D e) : ℂ :=
   ∑ γ : (e : {e // IsInternal tail head S e}) → D e,
-    ∏ v : {v // v ∈ S}, A v (localConfig S γ b v v.2) (σ v)
+    ∏ v : {v // v ∈ S}, A v (localConfig S γ b v v.property) (σ v)
 
 /-- The squared Hilbert-space norm of a partial contraction, summing over its open legs and its
 boundary edges. -/
@@ -322,7 +323,7 @@ theorem partialContraction_merge (hS : ∀ v, v ∈ S ↔ v ∈ S₁ ∨ v ∈ S
   rw [prod_subtype_split (· ∈ S) (· ∈ S₁) (· ∈ S₂) hS hd]
   congr 1
   · refine Finset.prod_congr rfl fun v _ ↦ ?_
-    have hv₁ := v.2
+    have hv₁ := v.property
     congr 1
     · funext ⟨e, he⟩
       rcases isIncident_classify_left hS hd hv₁ he with
@@ -330,7 +331,7 @@ theorem partialContraction_merge (hS : ∀ v, v ∈ S ↔ v ∈ S₁ ∨ v ∈ S
         simp [localConfig, cutSplit, cutSplitLeft, eInt, e12, int12, piSubtypeSplit, *]
     · simp [vertexSplit, piSubtypeSplit, hv₁]
   · refine Finset.prod_congr rfl fun v _ ↦ ?_
-    have hv₂ := v.2
+    have hv₂ := v.property
     have hv₁ : (v : V) ∉ S₁ := fun h ↦ hd v h hv₂
     congr 1
     · funext ⟨e, he⟩
@@ -438,7 +439,7 @@ theorem partialNormSq_singleton (hloop : ∀ e, tail e ≠ head e) (w : V) :
     by_cases a : tail e = w <;> by_cases b : head e = w <;> simp_all
   let _ := piSubtypeUniqueOfForallNot D _ hint
   let U : Unique {v // v ∈ ({w} : Finset V)} :=
-    ⟨⟨⟨w, Finset.mem_singleton_self w⟩⟩, fun v ↦ Subtype.ext (Finset.mem_singleton.mp v.2)⟩
+    ⟨⟨⟨w, Finset.mem_singleton_self w⟩⟩, fun v ↦ Subtype.ext (Finset.mem_singleton.mp v.property)⟩
   have hZ : ∀ σ b, partialContraction A {w} σ b =
       A w (piSubtypeCongr D _ _ hcut b) (σ ⟨w, Finset.mem_singleton_self w⟩) := by
     intro σ b
@@ -568,15 +569,15 @@ def bipartitionLeft (T : Finset V) :
     Matrix ((v : {v // v ∈ T}) → P v) ((e : {e // IsLink tail head T Tᶜ e}) → D e) ℂ :=
   fun x c ↦ partialContraction A T x
     ((cutSplitLeft D (mem_compl_disjoint T)).symm
-      (c, fun e ↦ absurd e.2 (not_isExit_compl_left (tail := tail) (head := head) T e)))
+      (c, fun e ↦ absurd e.property (not_isExit_compl_left (tail := tail) (head := head) T e)))
 
 /-- The partial contraction of the complement of `T`, as a matrix from its open legs to the labels
 of the edges crossing the bipartition. -/
 def bipartitionRight (T : Finset V) :
     Matrix ((v : {v // v ∉ T}) → P v) ((e : {e // IsLink tail head T Tᶜ e}) → D e) ℂ :=
-  fun y c ↦ partialContraction A Tᶜ (fun v ↦ y ⟨v, Finset.mem_compl.mp v.2⟩)
+  fun y c ↦ partialContraction A Tᶜ (fun v ↦ y ⟨v, Finset.mem_compl.mp v.property⟩)
     ((cutSplitRight D (mem_compl_disjoint T)).symm
-      (c, fun e ↦ absurd e.2 (not_isExit_compl_right (tail := tail) (head := head) T e)))
+      (c, fun e ↦ absurd e.property (not_isExit_compl_right (tail := tail) (head := head) T e)))
 
 omit [∀ v, Fintype (P v)] in
 /-- Grouping all crossing edges into one index, the flattening of the contraction across a
@@ -593,12 +594,12 @@ theorem flattening_contraction (T : Finset V) :
   ext x y
   rw [flattening, contraction_eq_partialContraction_univ A _
       ((cutSplit D hS (mem_compl_disjoint T)).symm
-        (fun e ↦ absurd e.2 (not_isExit_compl_left (tail := tail) (head := head) T e),
-          fun e ↦ absurd e.2 (not_isExit_compl_right (tail := tail) (head := head) T e)))]
+        (fun e ↦ absurd e.property (not_isExit_compl_left (tail := tail) (head := head) T e),
+          fun e ↦ absurd e.property (not_isExit_compl_right (tail := tail) (head := head) T e)))]
   have hσ : (fun v : {v // v ∈ (Finset.univ : Finset V)} ↦
       (Equiv.piEquivPiSubtypeProd (· ∈ T) P).symm (x, y) v) =
       (vertexSplit P hS (mem_compl_disjoint T)).symm
-        (x, fun v ↦ y ⟨v, Finset.mem_compl.mp v.2⟩) := by
+        (x, fun v ↦ y ⟨v, Finset.mem_compl.mp v.property⟩) := by
     funext v
     by_cases hv : (v : V) ∈ T <;> simp [vertexSplit, piSubtypeSplit, hv]
   rw [hσ, partialContraction_merge A hS (mem_compl_disjoint T), Matrix.mul_apply]
@@ -635,11 +636,11 @@ across every bipartition into whole open-leg groups. No dimension enters.
 
 Polynomial-PEPS manuscript (Sept 24 2026), Lemma 6.2 `lem:group-tensor`, 05-frames.tex:125–141;
 proof and equation `eq:group-nuclear`, 05-frames.tex:157–164. -/
-theorem rectangularTraceNorm_flattening_le_one [∀ v, DecidableEq (P v)]
+theorem traceNorm_flattening_le_one [∀ v, DecidableEq (P v)]
     (hloop : ∀ e, tail e ≠ head e) (hA : ∀ v, vertexNormSq A v ≤ 1) (T : Finset V) :
-    Matrix.rectangularTraceNorm (flattening (contraction A) T) ≤ 1 := by
+    Matrix.traceNorm (flattening (contraction A) T) ≤ 1 := by
   rw [flattening_contraction]
-  refine (Matrix.rectangularTraceNorm_mul_transpose_le _ _).trans ?_
+  refine (Matrix.traceNorm_mul_transpose_le _ _).trans ?_
   have h₁ : ‖bipartitionLeft A T‖ ≤ 1 := (sq_le_one_iff₀ (norm_nonneg _)).mp
     ((norm_sq_bipartitionLeft A T).trans_le (partialNormSq_le_one A hloop hA T))
   have h₂ : ‖bipartitionRight A T‖ ≤ 1 := (sq_le_one_iff₀ (norm_nonneg _)).mp

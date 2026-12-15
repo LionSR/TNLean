@@ -73,9 +73,9 @@ theorem markedSum_sparse_error (hq : 2 ≤ q) (hL : 2 * m ≤ L) (k : ℕ)
     (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))) (hΩ : ‖Ω‖ = 1)
     (herr : ∀ R : Finset (SquareLatticeVertex L L), R.card ≤ k →
       ∀ t ∉ sparseBadShifts R X Y,
-        rectangularTraceNorm (regionState (markedState hq t (u t)) R - regionState Ω R) ≤ δ) :
+        traceNorm (regionState (markedState hq t (u t)) R - regionState Ω R) ≤ δ) :
     ∀ R : Finset (SquareLatticeVertex L L), R.card ≤ k →
-      rectangularTraceNorm (regionState (∑ t, (Real.sqrt m : ℂ)⁻¹ • markedState hq t (u t)) R -
+      traceNorm (regionState (∑ t, (Real.sqrt m : ℂ)⁻¹ • markedState hq t (u t)) R -
         regionState Ω R) ≤ δ + 2 * k * (X.card + Y.card) / m := by
   classical
   intro R hR

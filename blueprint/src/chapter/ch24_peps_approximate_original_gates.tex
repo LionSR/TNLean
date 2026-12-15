@@ -151,8 +151,8 @@ trace-norm estimates do not involve private dimensions.
 
 \begin{lemma}[Physical error of approximate original gates]
     \label{thm:peps_approximate_physical_error}
-    \lean{QuantumCircuit.Party.EffectCircuit.rectangularTraceNorm_rescaledOriginal_density_sub_le}
-    \lean{QuantumCircuit.Party.EffectCircuit.rectangularTraceNorm_rescaledOriginal_density_sub_le_budget}
+    \lean{QuantumCircuit.Party.EffectCircuit.traceNorm_rescaledOriginal_density_sub_le}
+    \lean{QuantumCircuit.Party.EffectCircuit.traceNorm_rescaledOriginal_density_sub_le_budget}
     \leanok
     \uses{def:peps_original_gate_density}
     If $\|x\|\le1$, then
@@ -184,7 +184,7 @@ trace-norm estimates do not involve private dimensions.
 \begin{lemma}[Natural inverse-power accuracy]
     \label{thm:peps_approximate_natural_accuracy}
     \lean{QuantumCircuit.Party.gateApproximation_error_inv_pow_le}
-    \lean{QuantumCircuit.Party.EffectCircuit.rectangularTraceNorm_rescaledOriginal_density_sub_le_inv_pow}
+    \lean{QuantumCircuit.Party.EffectCircuit.traceNorm_rescaledOriginal_density_sub_le_inv_pow}
     \uses{def:peps_original_gate_density}
     \leanok
     Let $N\le CL^n$ with $n,p\in\N$ and $L\ge\max\{1,16C\}$. Local accuracy
@@ -216,7 +216,7 @@ trace-norm estimates do not involve private dimensions.
 
 \begin{lemma}[Approximate original gates at real inverse-power accuracy]
     \label{thm:peps_approximate_original_real_accuracy}
-    \lean{QuantumCircuit.Party.EffectCircuit.rectangularTraceNorm_rescaledOriginal_density_sub_le_real_pow}
+    \lean{QuantumCircuit.Party.EffectCircuit.traceNorm_rescaledOriginal_density_sub_le_real_pow}
     \leanok
     Suppose a chronological contraction circuit has $N\le C L^n$ nonprivate
     gate occurrences, where $L\ge2$. Fix $p\in\R$, choose $q$ as in

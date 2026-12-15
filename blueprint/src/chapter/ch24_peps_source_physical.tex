@@ -74,7 +74,7 @@ traces are used.
     \label{thm:peps_exterior_contraction}
     \lean{QuantumCircuit.Party.Word.partialTraceRight_mul_op_mul_conjTranspose_apply}
     \lean{QuantumCircuit.Party.Word.norm_mul_op_mul_le_one}
-    \lean{QuantumCircuit.Party.Word.rectangularTraceNorm_partialTraceRight_mul_op_le}
+    \lean{QuantumCircuit.Party.Word.traceNorm_partialTraceRight_mul_op_le}
     \leanok
     \uses{def:peps_physical_component,def:peps_physical_gram}
     In a finite orthonormal basis of $D$, let $K_V$ be the matrix of $JV$ in
@@ -119,7 +119,7 @@ traces are used.
 \begin{lemma}[Contraction in proper frames]
     \label{thm:peps_physical_frame_contraction}
     \lean{QuantumCircuit.Party.Word.norm_physicalFrameGramMatrix_le_one}
-    \lean{QuantumCircuit.Party.Word.rectangularTraceNorm_partialTraceRight_mul_op_mul_le}
+    \lean{QuantumCircuit.Party.Word.traceNorm_partialTraceRight_mul_op_mul_le}
     \leanok
     \uses{def:peps_physical_frames,thm:peps_physical_component_contraction,thm:peps_exterior_contraction}
     For allowed $V,W$, the matrices in (\ref{eq:peps_physical_frames}) satisfy
@@ -217,7 +217,7 @@ traces are used.
 
 \begin{lemma}[Expected exterior trace norm under diagonal covariance]
     \label{thm:peps_weighted_physical_source_bound}
-    \lean{QuantumCircuit.Party.Word.integral_rectangularTraceNorm_weightedPhysicalSource_le}
+    \lean{QuantumCircuit.Party.Word.integral_traceNorm_weightedPhysicalSource_le}
     \leanok
     \uses{thm:peps_physical_frame_contraction,def:peps_separated_physical_density}
     If $V,W,V',W'$ are allowed, $p_i,p'_l,\tau_t,\tau'_u\ge 0$ sum to $1$,
@@ -254,7 +254,7 @@ traces are used.
 
 \begin{lemma}[Gaussian estimates for separated words]
     \label{thm:peps_gaussian_separated_physical_bound}
-    \lean{QuantumCircuit.Party.SourceCircuit.integral_rectangularTraceNorm_gaussianPhysicalSource_le}
+    \lean{QuantumCircuit.Party.SourceCircuit.integral_traceNorm_gaussianPhysicalSource_le}
     \lean{QuantumCircuit.Party.SourceCircuit.integrable_gaussianSeparatedPhysicalDensity_and_integral_le}
     \leanok
     \uses{def:peps_original_schmidt_coordinates,thm:peps_actual_gaussian_covariance,thm:peps_weighted_physical_source_bound}
@@ -302,8 +302,8 @@ traces are used.
 
 \begin{lemma}[Independence of physical output coordinates]
     \label{thm:peps_physical_corrected_basis_invariance}
-    \lean{QuantumCircuit.Party.SourceCircuit.rectangularTraceNorm_physicalCorrectedSourceTerm_reindex,
-        QuantumCircuit.Party.SourceCircuit.rectangularTraceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul}
+    \lean{QuantumCircuit.Party.SourceCircuit.traceNorm_physicalCorrectedSourceTerm_reindex,
+        QuantumCircuit.Party.SourceCircuit.traceNorm_physicalCorrectedSourceTerm_kronecker_isometry_mul}
     \leanok
     \uses{thm:peps_prepared_vector_density}
     For any mixed pure input $|\psi\rangle\langle\phi|$, the trace norm
@@ -357,7 +357,7 @@ traces are used.
     \label{thm:peps_gaussian_products_integrable}
     \lean{QuantumCircuit.Party.SourceCircuit.sourceCorrection_product_memLp_two}
     \lean{QuantumCircuit.Party.SourceCircuit.partialSourceCorrection_product_memLp_two}
-    \lean{QuantumCircuit.Party.SourceCircuit.integrable_rectangularTraceNorm_sourceCorrectionSum}
+    \lean{QuantumCircuit.Party.SourceCircuit.integrable_traceNorm_sourceCorrectionSum}
     \leanok
     \uses{thm:peps_actual_gaussian_covariance}
     For $k>0$ and nonnegative local weights, every Gaussian coefficient product
@@ -375,8 +375,8 @@ traces are used.
 
 \begin{lemma}[Integrability of corrected physical operators]
     \label{thm:peps_actual_physical_integrability}
-    \lean{QuantumCircuit.Party.SourceCircuit.integrable_rectangularTraceNorm_map_correctedSourceTerm_gaussian}
-    \lean{QuantumCircuit.Party.SourceCircuit.integrable_rectangularTraceNorm_physicalCorrectedSourceTerm_gaussian}
+    \lean{QuantumCircuit.Party.SourceCircuit.integrable_traceNorm_map_correctedSourceTerm_gaussian}
+    \lean{QuantumCircuit.Party.SourceCircuit.integrable_traceNorm_physicalCorrectedSourceTerm_gaussian}
     \leanok
     \uses{thm:peps_gaussian_products_integrable,thm:peps_corrected_gaussian_sum}
     For $k>0$, nonnegative representing source weights and frames, any linear map
@@ -415,8 +415,8 @@ traces are used.
 \begin{lemma}[Original-position expression and branch expectation bound]
     \label{thm:peps_gaussian_branch_density_bound}
     \lean{QuantumCircuit.Party.SourceCircuit.gaussianSchmidtBranchDensity_eq_sum_original}
-    \lean{QuantumCircuit.Party.SourceCircuit.integrable_rectangularTraceNorm_map_gaussianSchmidtBranchDensity}
-    \lean{QuantumCircuit.Party.SourceCircuit.integral_rectangularTraceNorm_map_correctedSourceTerm_gaussian_le_sum}
+    \lean{QuantumCircuit.Party.SourceCircuit.integrable_traceNorm_map_gaussianSchmidtBranchDensity}
+    \lean{QuantumCircuit.Party.SourceCircuit.integral_traceNorm_map_correctedSourceTerm_gaussian_le_sum}
     \leanok
     \uses{def:peps_gaussian_branch_density,thm:peps_gaussian_products_integrable,thm:peps_gaussian_vector_density,thm:peps_actual_physical_integrability}
     If $\mathcal A$ meets $S$, reindexing (\ref{eq:peps_gaussian_branch_density})

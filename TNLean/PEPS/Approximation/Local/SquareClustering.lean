@@ -237,11 +237,11 @@ theorem traceNorm_two_region_product_le_of_covariance {L q : ℕ} {S U : Finset 
       B ∈ supportedOperators (Qudits (Sites[L]) q) U → ‖A‖ ≤ 1 → ‖B‖ ≤ 1 →
       ‖⟪Ω, toEuclideanCLM (𝕜 := ℂ) (A * B) Ω⟫_ℂ -
         ⟪Ω, toEuclideanCLM (𝕜 := ℂ) A Ω⟫_ℂ * ⟪Ω, toEuclideanCLM (𝕜 := ℂ) B Ω⟫_ℂ‖ ≤ δ) :
-    rectangularTraceNorm ((regionState Ω (S ∪ U)).submatrix (regionUnionEquiv hSU).symm
+    traceNorm ((regionState Ω (S ∪ U)).submatrix (regionUnionEquiv hSU).symm
       (regionUnionEquiv hSU).symm - regionState Ω S ⊗ₖ regionState Ω U) ≤
       (q : ℝ) ^ (2 * (S.card + U.card)) * δ := by
   classical
-  apply (BoundarySDP.rectangularTraceNorm_le_card_sq_mul_of_entry_norm_le (ε := δ) _ ?_).trans_eq
+  apply (BoundarySDP.traceNorm_le_card_sq_mul_of_entry_norm_le (ε := δ) _ ?_).trans_eq
   · simp [RegionConfig, Fintype.card_pi, ← pow_add, ← pow_mul, Nat.mul_comm]
   · intro i j
     let a := single j.1 i.1 (1 : ℂ)
@@ -268,7 +268,7 @@ theorem exists_open_square_marginal_clustering (r : ℕ) (J Δ : ℝ) (hJ : 0 < 
       groundSpace Φ.hamiltonian E = Submodule.span ℂ {Ω} →
       ∀ (S U : Finset (Sites[L])) (hSU : Disjoint S U), ∀ n : ℕ, 1 ≤ n →
       (∀ x ∈ S, ∀ y ∈ U, (n : ℕ∞) ≤ (squareLatticeGraph L L).edist x y) →
-      rectangularTraceNorm ((regionState Ω (S ∪ U)).submatrix (regionUnionEquiv hSU).symm
+      traceNorm ((regionState Ω (S ∪ U)).submatrix (regionUnionEquiv hSU).symm
         (regionUnionEquiv hSU).symm - regionState Ω S ⊗ₖ regionState Ω U) ≤
         (q : ℝ) ^ (2 * (S.card + U.card)) * (C * (S.card + 1) * Real.exp (-κ * n)) := by
   obtain ⟨C, κ, hC, hκ, hcluster⟩ := exists_open_square_connected_clustering r J Δ hJ hΔ

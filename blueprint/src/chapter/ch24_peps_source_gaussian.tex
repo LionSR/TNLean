@@ -210,7 +210,7 @@ With the notation of Definition~\ref{def:peps_source_substitution}, write $\math
 \begin{lemma}[Pointwise physical error of the sampled operators]
     \label{thm:peps_sampled_physical_error}
     \lean{QuantumCircuit.Party.SourceCircuit.physical_sampledSourceMatrix_sub_eq_sum}
-    \lean{QuantumCircuit.Party.SourceCircuit.rectangularTraceNorm_physical_sampledSourceMatrix_sub_le}
+    \lean{QuantumCircuit.Party.SourceCircuit.traceNorm_physical_sampledSourceMatrix_sub_le}
     \leanok
     \uses{def:peps_sampled_source_matrix,thm:peps_physical_corrected_subsets}
     Suppose the final memory is the ordered tensor product of physical and discarded registers with finite orthonormal bases on the input and both output factors. Let $\widehat\rho_{\rm phys}(\omega)$ be the physical operator obtained by substituting $\widehat X_{e,\alpha\beta}(\omega)$ for $X_{e,\alpha\beta}$ and tracing out the discarded registers. For every sample $\omega$ and input matrix $\rho$,

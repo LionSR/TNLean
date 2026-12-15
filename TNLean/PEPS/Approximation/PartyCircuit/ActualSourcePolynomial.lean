@@ -69,7 +69,7 @@ theorem exists_sourceSample_polynomial_error_le (e : ∀ p, Y p ≃ Fin (d p) ×
       ∃ ω : SourceGaussianSamples w k,
         let ψ : EuclideanSpace ℂ (Config X) :=
           Matrix.toEuclideanLin p₀.op (WithLp.toLp 2 fun _ ↦ 1)
-        rectangularTraceNorm
+        traceNorm
           (physicalSourceReplacedDensity w
               (fun s ξ ζ ↦ sampledSourceMatrix w k lam E F s ξ ζ ω) (partyReadout e)
               (euclideanOuterProduct ψ ψ) -

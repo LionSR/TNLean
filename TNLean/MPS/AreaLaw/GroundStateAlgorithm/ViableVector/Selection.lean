@@ -67,10 +67,10 @@ noncomputable def _root_.ManyBody.ChainInteraction.sizeTrimmingSelection {L q k 
     Finset (LeftBlockVector L q k) :=
   haveI : NeZero q := ⟨by omega⟩
   h.sizeTrimmingSelectionWith hq Δ S
-    (fun m ↦ rectangularTraceNormNet (CutSite L q k × Fin m) ((Δ / 169) ^ 2 / (2 * L)))
+    (fun m ↦ traceNormNet (CutSite L q k × Fin m) ((Δ / 169) ^ 2 / (2 * L)))
     (fun m ↦ boundaryLeadingVector (S : Set (LeftBlockVector L q k))
       (leftCutOperator k (h.partialHamiltonian
-        (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.1 ⊆ interval L 0 k)))
+        (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ interval L 0 k)))
       m ((Δ / 169) ^ 2 / (2 * L)))
 
 /-- The nets are admissible when each covers the boundary densities within `c / (2L)`
@@ -82,7 +82,7 @@ def _root_.ManyBody.ChainInteraction.IsAdmissibleNet {L q k : ℕ}
   let c : ℝ := (Δ / 169) ^ 2
   let D := constantCutBond q 1 1 Δ c
   ∀ m ≤ D, ∀ Y : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ,
-    rectangularTraceNorm Y ≤ 1 → ∃ X ∈ net m, rectangularTraceNorm (Y - X) ≤ c / (2 * L)
+    traceNorm Y ≤ 1 → ∃ X ∈ net m, traceNorm (Y - X) ≤ c / (2 * L)
 
 /-- The solver is admissible when at every bond dimension it returns admissible leading
 vectors for the left part of the Hamiltonian at tolerance `c / (2L)`. -/
@@ -94,7 +94,7 @@ def _root_.ManyBody.ChainInteraction.IsAdmissibleSolver {L q k : ℕ}
   haveI : NeZero q := ⟨Nat.ne_of_gt (lt_of_lt_of_le two_pos hq)⟩
   ∀ m, IsAdmissibleLeadingVector (S : Set (LeftBlockVector L q k))
     (leftCutOperator k (h.partialHamiltonian
-      (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.1 ⊆ interval L 0 k)))
+      (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ interval L 0 k)))
     m ((Δ / 169) ^ 2 / (2 * L)) (sol m)
 
 /-- The selection of an admissible solver lies in the span of the input family.
@@ -140,7 +140,7 @@ theorem _root_.ManyBody.ChainInteraction.norm_le_one_of_mem_sizeTrimmingSelectio
   exact norm_le_one_of_mem_boundaryMinimizerFamily
     (S : Set (LeftBlockVector L q k))
     (leftCutOperator k (h.partialHamiltonian
-      (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.1 ⊆ interval L 0 k))) _ _ _ hm
+      (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ interval L 0 k))) _ _ _ hm
 
 /-- The selection of nets with at most `K` points each has at most `(D + 1) D K` members.
 LVV13, `algo53.tex`, Claim `c:2`, lines 520–527. -/
@@ -179,7 +179,7 @@ theorem _root_.ManyBody.ChainInteraction.card_sizeTrimmingSelection_le {L q k : 
   have hη : 0 < c / (2 * L) :=
     div_pos hc (mul_pos (by norm_num) (by exact_mod_cast hL))
   exact h.card_sizeTrimmingSelectionWith_le hq Δ S _ fun m hm ↦
-    card_boundary_rectangularTraceNormNet_le (by omega) hη hm
+    card_boundary_traceNormNet_le (by omega) hη hm
 
 /-- The selection of nets with the standard point bound has explicit polynomial cardinality
 in the chain length, with coefficient and degree independent of that length. LVV13,
@@ -224,7 +224,7 @@ theorem _root_.ManyBody.ChainInteraction.card_sizeTrimmingSelection_le_polynomia
   have hη : 0 < c / (2 * L) :=
     div_pos hc (mul_pos (by norm_num) (by exact_mod_cast hL))
   exact h.card_sizeTrimmingSelectionWith_le_polynomial hL hq hΔ S _ fun m hm ↦
-    card_boundary_rectangularTraceNormNet_le (by omega) hη hm
+    card_boundary_traceNormNet_le (by omega) hη hm
 
 /-- **Size trimming with any admissible nets and solver is chosen before the ground state.**
 Whenever the input family is `c / L`-viable for a ground pair with gap at least `Δ`, the
@@ -269,7 +269,7 @@ theorem _root_.ManyBody.ChainInteraction.isViable_sizeTrimmingSelectionWith {L q
   have hη : 0 < c / (2 * L) :=
     div_pos hc (mul_pos (by norm_num) (by exact_mod_cast hL))
   let HL := leftCutOperator k (h.partialHamiltonian
-    (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.1 ⊆ interval L 0 k))
+    (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ interval L 0 k))
   let N := net
   let T := fun m : ℕ ↦ boundaryFamily (S : Set (LeftBlockVector L q k)) m (c / (2 * L)) (N m)
     (sol m)
@@ -278,11 +278,11 @@ theorem _root_.ManyBody.ChainInteraction.isViable_sizeTrimmingSelectionWith {L q
       T m.val := rfl
   obtain ⟨_, m, W, x, -, -, -, -, hW, hmD, -, hxnorm, hxP, huniform⟩ :=
     h.exists_uniform_leading_bounds_of_isViable hh hhJ hpos hL hq hΔ
-      (h.partialHamiltonian (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.1 ⊆ interval L 0 k))
+      (h.partialHamiltonian (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ interval L 0 k))
       (h.partialHamiltonian (Finset.univ.filter fun X : ChainSupport L 1 ↦
-        ¬ X.1 ⊆ interval L 0 k))
+        ¬ X.val ⊆ interval L 0 k))
       (h.partialHamiltonian_filter_add_filter_not fun X : ChainSupport L 1 ↦
-        X.1 ⊆ interval L 0 k).symm
+        X.val ⊆ interval L 0 k).symm
       (h.partialHamiltonian_mem_supportedOperators (D := interval L 0 k) fun X hX ↦
         (Finset.mem_filter.mp hX).2)
       (h.isSupportedOn_partialHamiltonian_not_subset k)
@@ -304,8 +304,8 @@ theorem _root_.ManyBody.ChainInteraction.isViable_sizeTrimmingSelectionWith {L q
   have hYt : (partialTraceFirst ρx).trace = 1 := by
     rw [partialTraceFirst, trace_partialTraceLeft]
     exact (e.symm.sum_comp (fun i ↦ ρx i i)).trans hρxt
-  have hYnorm : rectangularTraceNorm (partialTraceFirst ρx) = 1 := by
-    rw [rectangularTraceNorm_eq_re_trace_abs, CFC.abs_of_nonneg _ hYp.nonneg, hYt]
+  have hYnorm : traceNorm (partialTraceFirst ρx) = 1 := by
+    rw [traceNorm_eq_re_trace_abs, CFC.abs_of_nonneg _ hYp.nonneg, hYt]
     norm_num
   let i : Fin (D + 1) := ⟨m, Nat.lt_succ_of_le hmD⟩
   obtain ⟨X, hXN, hX⟩ := hnet m hmD (partialTraceFirst ρx) hYnorm.le
@@ -371,7 +371,7 @@ theorem _root_.ManyBody.ChainInteraction.isViable_sizeTrimmingSelection {L q k :
   have hη : 0 < (Δ / 169) ^ 2 / (2 * L) :=
     div_pos hc (mul_pos (by norm_num) (by exact_mod_cast hL))
   exact h.isViable_sizeTrimmingSelectionWith hh hhJ hpos hL hq hΔ S
-    (fun _ _ Y hY ↦ exists_mem_rectangularTraceNormNet hη Y hY)
+    (fun _ _ Y hY ↦ exists_mem_traceNormNet hη Y hY)
     (fun m ↦ isAdmissibleLeadingVector_boundaryLeadingVector _ _ m _) E₀ Γ hΩ hgap hspan hviable
 
 end TNLean.MPS.AreaLaw

@@ -34,14 +34,14 @@ theorem IsOpenMPS.rank_regionState_interval_le {L q D : ℕ}
 /-- Taking a reduced state at a chain cut cannot increase the full trace-norm
 error of two pure states, without normalization assumptions.
 Source: SWVC08, arXiv:0705.0292v2, Eq. (eps-lower), lines 247–264. -/
-theorem rectangularTraceNorm_regionState_interval_sub_le {L q : ℕ}
+theorem traceNorm_regionState_interval_sub_le {L q : ℕ}
     (ψ φ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ) :
-    Matrix.rectangularTraceNorm
+    Matrix.traceNorm
       (ManyBody.regionState (X := fun _ ↦ Fin q) ψ (interval L 0 k) -
         ManyBody.regionState (X := fun _ ↦ Fin q) φ (interval L 0 k)) ≤
-      Matrix.rectangularTraceNorm
+      Matrix.traceNorm
         (Matrix.euclideanOuterProduct ψ ψ - Matrix.euclideanOuterProduct φ φ) := by
-  exact Entropy.rectangularTraceNorm_regionState_sub_le ψ φ (interval L 0 k)
+  exact Entropy.traceNorm_regionState_sub_le ψ φ (interval L 0 k)
 
 /-- A block strictly between two chain cuts has reduced-state rank at most the
 square of the bond dimension. No normalization is required. This is an elementary

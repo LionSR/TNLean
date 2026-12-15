@@ -60,17 +60,17 @@ theorem IsOpenMPS.renyiEntropy_interval_add_log_error_le_log
     (hφ : IsOpenMPS L q D (fun x ↦ φ x)) (hψ : ‖ψ‖ = 1)
     {k : ℕ} (hk0 : 0 < k) (hkL : k < L)
     {α δ : ℝ} (hα : 1 < α) (hδ : δ < 1)
-    (herror : Matrix.rectangularTraceNorm
+    (herror : Matrix.traceNorm
       (Matrix.euclideanOuterProduct ψ ψ - Matrix.euclideanOuterProduct φ φ) ≤ δ) :
     renyiEntropy (ManyBody.regionState (X := fun _ ↦ Fin q) ψ (interval L 0 k))
       (ManyBody.regionState_posSemidef _ _).isHermitian α +
       α / (α - 1) * Real.log (1 - δ) ≤ Real.log D := by
   have hρ := ManyBody.regionState_posSemidef (X := fun _ ↦ Fin q) (interval L 0 k) ψ
-  exact hρ.renyiEntropy_add_log_error_le_log_rank_of_rectangularTraceNorm
+  exact hρ.renyiEntropy_add_log_error_le_log_rank_of_traceNorm
     (by simp [ManyBody.trace_regionState, hψ])
     (ManyBody.regionState_posSemidef _ φ).isHermitian
     (hφ.rank_regionState_interval_le hk0 hkL) hα hδ
-    ((rectangularTraceNorm_regionState_interval_sub_le ψ φ k).trans herror)
+    ((traceNorm_regionState_interval_sub_le ψ φ k).trans herror)
 
 /-- The corrected Rényi lower bound for any contiguous block, including empty
 blocks, the whole chain, and chains of length zero or one. The approximating
@@ -85,7 +85,7 @@ theorem IsOpenMPS.renyiEntropy_sdiff_interval_add_log_error_le_two_log
     (hφ : IsOpenMPS L q D (fun x ↦ φ x)) (hψ : ‖ψ‖ = 1)
     {a b : ℕ} (hab : a ≤ b)
     {α δ : ℝ} (hα : 1 < α) (hδ : δ < 1)
-    (herror : Matrix.rectangularTraceNorm
+    (herror : Matrix.traceNorm
       (Matrix.euclideanOuterProduct ψ ψ - Matrix.euclideanOuterProduct φ φ) ≤ δ) :
     renyiEntropy (ManyBody.regionState (X := fun _ ↦ Fin q)
       ψ (interval L 0 b \ interval L 0 a))
@@ -93,11 +93,11 @@ theorem IsOpenMPS.renyiEntropy_sdiff_interval_add_log_error_le_two_log
       α / (α - 1) * Real.log (1 - δ) ≤ 2 * Real.log D := by
   have hρ := ManyBody.regionState_posSemidef (X := fun _ ↦ Fin q)
     (interval L 0 b \ interval L 0 a) ψ
-  have hbound := hρ.renyiEntropy_add_log_error_le_log_rank_of_rectangularTraceNorm
+  have hbound := hρ.renyiEntropy_add_log_error_le_log_rank_of_traceNorm
     (by simp [ManyBody.trace_regionState, hψ])
     (ManyBody.regionState_posSemidef _ φ).isHermitian
     (hφ.rank_regionState_sdiff_interval_le_max_sq hab) hα hδ
-    ((Entropy.rectangularTraceNorm_regionState_sub_le ψ φ _).trans herror)
+    ((Entropy.traceNorm_regionState_sub_le ψ φ _).trans herror)
   have hlog : Real.log (max 1 D : ℕ) = Real.log D := by
     rcases Nat.eq_zero_or_pos D with rfl | hD
     · simp

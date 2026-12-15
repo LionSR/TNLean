@@ -40,7 +40,7 @@ No canonical-form, normality, injectivity, or period assumption is imposed on `A
    absorbing onsite state-preparation unitaries into the pre-measurement circuit. Combining
    `exists_isOneRoundConversion_le_log_arbitrary` at accuracy `ε_N = 1 / N` with
    `QuantumCircuit.IsOneRoundConversion.exists_isQCccProtocol` and
-   `Matrix.rectangularTraceNorm_vecMulVec_sub_le` yields an asymptotic `QCcc` conversion with fixed
+   `Matrix.traceNorm_vecMulVec_sub_le` yields an asymptotic `QCcc` conversion with fixed
    block count `k = 2`, per-block depth `O(log N)` (`p = 1`), and trace-norm error
    `2 √(2 / N) → 0` (`isQCccAsymptoticConversion_trivialProduct_to_normalizedMPVState`).
 3. **Full two-sided `MPS_classification` and mutual equivalence:**
@@ -406,7 +406,7 @@ theorem isQCccAsymptoticConversion_to_trivialProduct {d : ℕ} [NeZero d]
     (X := Qudits (Fin N) d)
     (fun s _ ↦ ⟨by simpa using NeZero.pos d, by simp⟩) (0 : Config (Qudits (Fin N) d))
   refine ⟨0, by simp, Φ, hΦ.isQCccProtocol, ?_⟩
-  rw [hmap (ρ N), htrN, one_smul, sub_self, rectangularTraceNorm_zero]
+  rw [hmap (ρ N), htrN, one_smul, sub_self, traceNorm_zero]
 
 end ResetBlock
 
@@ -479,12 +479,12 @@ theorem isQCccAsymptoticConversion_trivialProduct_to_normalizedMPVState
           (star (Pi.single (0 : Config (Qudits (Fin N) d)) 1))) =
         vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) from hmap]
     calc
-      rectangularTraceNorm
+      traceNorm
           (vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ)) -
             vecMulVec (WithLp.ofLp (normalizedMPVState A N))
               (star (WithLp.ofLp (normalizedMPVState A N))))
         ≤ 2 * Real.sqrt (2 * (1 - ‖⟪ψ, normalizedMPVState A N⟫_ℂ‖)) :=
-          rectangularTraceNorm_vecMulVec_sub_le hψ1 (norm_normalizedMPVState hN0)
+          traceNorm_vecMulVec_sub_le hψ1 (norm_normalizedMPVState hN0)
       _ ≤ 2 * Real.sqrt (2 * (1 / (N : ℝ))) := by gcongr
 
 /-- **Theorem `MPS_classification`: every translation-invariant MPS is in the trivial `QCcc`

@@ -66,7 +66,7 @@ theorem finiteWindowState_marginals {L q w : ℕ} (hq : 2 ≤ q) (hw : 1 ≤ w)
     (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))) (hΩ : ‖Ω‖ = 1) :
     let ψ := finiteWindowState hq hw hε hε₁ Ω hΩ
     ‖ψ‖ = 1 ∧ ∀ x y R, R ⊆ window L w x y →
-      rectangularTraceNorm (regionState ψ R - regionState Ω R) ≤ ε := by
+      traceNorm (regionState ψ R - regionState Ω R) ≤ ε := by
   dsimp only
   unfold finiteWindowState
   dsimp only
@@ -76,7 +76,7 @@ theorem finiteWindowState_marginals {L q w : ℕ} (hq : 2 ≤ q) (hw : 1 ≤ w)
     have : NeZero (windowScale w ε) := ⟨by omega⟩
     obtain ⟨hn, hall⟩ := windowState_marginals hL hw hm hq Ω hΩ
     exact ⟨hn, fun x y R hR ↦ (hall x y R hR).trans herr⟩
-  · exact ⟨hΩ, fun _ _ _ _ ↦ by rw [sub_self, rectangularTraceNorm_zero]; exact hε.le⟩
+  · exact ⟨hΩ, fun _ _ _ _ ↦ by rw [sub_self, traceNorm_zero]; exact hε.le⟩
 
 /-- The logarithm of the explicit coherent-sum bond budget is at most
 `320 * w^2 / ε^2`, with `320 = 5 * 8^2` from the scale estimate. -/

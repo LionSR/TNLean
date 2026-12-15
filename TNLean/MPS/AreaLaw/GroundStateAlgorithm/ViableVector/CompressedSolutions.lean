@@ -116,7 +116,7 @@ theorem exists_viable_vector_of_compressed_boundary_solution_with_slack
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -132,7 +132,7 @@ theorem exists_viable_vector_of_compressed_boundary_solution_with_slack
       (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z)).trace.re ≤
         (vecMulVec x (star x) *
           (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re + ξ)
-    (hσboundary : rectangularTraceNorm (compressedBoundaryLM Z σ - X) ≤
+    (hσboundary : traceNorm (compressedBoundaryLM Z σ - X) ≤
       ((Δ / 169) ^ 2) / (2 * L) + δ)
     (herr : 2 * (ξ + ‖B‖ * δ) ≤ Δ / 2028) :
     ∃ v : EuclideanSpace ℂ (Fin L → Fin q),
@@ -155,7 +155,7 @@ theorem exists_viable_vector_of_compressed_boundary_solution_with_slack
     change (Z * Zᴴ) * (Z * σ * Zᴴ) = Z * σ * Zᴴ
     rw [← Matrix.mul_assoc, Matrix.mul_assoc Z Zᴴ (Z * σ),
       ← Matrix.mul_assoc Zᴴ Z σ, hZ, Matrix.one_mul]
-  have hρboundary : rectangularTraceNorm (partialTraceFirst ρ - X) ≤
+  have hρboundary : traceNorm (partialTraceFirst ρ - X) ≤
       ((Δ / 169) ^ 2) / (2 * L) + δ := by
     rw [isometricDensityExpansion_boundary_distance Z ρ σ rfl X]
     exact hσboundary
@@ -201,7 +201,7 @@ theorem exists_rationalViableMPSData_of_compressed_boundary_solution_with_slack
     (hΩ : ‖Γ‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Γ})
     (S : Finset (LeftBlockVector L q k)) {b Hv : ℕ}
-    (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.1)
+    (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.val)
     {m n : ℕ} (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
     (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
     {w : EuclideanSpace ℂ (Fin L → Fin q)}
@@ -210,7 +210,7 @@ theorem exists_rationalViableMPSData_of_compressed_boundary_solution_with_slack
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -227,7 +227,7 @@ theorem exists_rationalViableMPSData_of_compressed_boundary_solution_with_slack
       (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z)).trace.re ≤
         (vecMulVec x (star x) *
           (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re + ξ)
-    (hσboundary : rectangularTraceNorm (compressedBoundaryLM Z σ - X) ≤
+    (hσboundary : traceNorm (compressedBoundaryLM Z σ - X) ≤
       ((Δ / 169) ^ 2) / (2 * L) + δ)
     (herr : 2 * (ξ + ‖B‖ * δ) ≤ Δ / 2028)
     (hξrat : 0 < ξrat) (hξrat1 : ξrat < 1)
@@ -259,7 +259,7 @@ theorem exists_rationalViableMPSData_of_compressed_boundary_solution_with_slack
     change (Z * Zᴴ) * (Z * σ * Zᴴ) = Z * σ * Zᴴ
     rw [← Matrix.mul_assoc, Matrix.mul_assoc Z Zᴴ (Z * σ),
       ← Matrix.mul_assoc Zᴴ Z σ, hZ, Matrix.one_mul]
-  have hρboundary : rectangularTraceNorm (partialTraceFirst ρ - X) ≤
+  have hρboundary : traceNorm (partialTraceFirst ρ - X) ≤
       ((Δ / 169) ^ 2) / (2 * L) + δ := by
     rw [isometricDensityExpansion_boundary_distance Z ρ σ rfl X]
     exact hσboundary
@@ -321,7 +321,7 @@ theorem exists_rationalCoordinateData_of_compressed_boundary_solution_with_slack
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -338,7 +338,7 @@ theorem exists_rationalCoordinateData_of_compressed_boundary_solution_with_slack
       (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z)).trace.re ≤
         (vecMulVec x (star x) *
           (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re + ξ)
-    (hσboundary : rectangularTraceNorm (compressedBoundaryLM Z σ - X) ≤
+    (hσboundary : traceNorm (compressedBoundaryLM Z σ - X) ≤
       ((Δ / 169) ^ 2) / (2 * L) + δ)
     (herr : 2 * (ξ + ‖B‖ * δ) ≤ Δ / 2028)
     (hξrat : 0 < ξrat) (hξrat1 : ξrat < 1)
@@ -371,7 +371,7 @@ theorem exists_rationalCoordinateData_of_compressed_boundary_solution_with_slack
     change (Z * Zᴴ) * (Z * σ * Zᴴ) = Z * σ * Zᴴ
     rw [← Matrix.mul_assoc, Matrix.mul_assoc Z Zᴴ (Z * σ),
       ← Matrix.mul_assoc Zᴴ Z σ, hZ, Matrix.one_mul]
-  have hρboundary : rectangularTraceNorm (partialTraceFirst ρ - X) ≤
+  have hρboundary : traceNorm (partialTraceFirst ρ - X) ≤
       ((Δ / 169) ^ 2) / (2 * L) + δ := by
     rw [isometricDensityExpansion_boundary_distance Z ρ σ rfl X]
     exact hσboundary
@@ -435,7 +435,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_finite_density_search_viable_vec
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
     (hXHermitian : X.IsHermitian)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -446,7 +446,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_finite_density_search_viable_vec
           (interval_mono (le_refl 0) (Nat.sub_le k 1)))
       (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
     (τ₀ : Matrix (Fin n) (Fin n) ℂ) (hτ₀ : τ₀.PosSemidef) (hτ₀trace : τ₀.trace = 1)
-    (hτ₀boundary : rectangularTraceNorm (compressedBoundaryLM Z τ₀ - X) ≤
+    (hτ₀boundary : traceNorm (compressedBoundaryLM Z τ₀ - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (hτ₀energy : (τ₀ * (Zᴴ *
       (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z)).trace.re ≤
@@ -458,7 +458,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_finite_density_search_viable_vec
       (∀ ρ ∈ N, ρ.PosSemidef ∧ ρ.trace = 1) ∧
       ∃ σ ∈ N,
         (∀ ρ ∈ N,
-          rectangularTraceNorm (compressedBoundaryLM Z ρ - X) ≤
+          traceNorm (compressedBoundaryLM Z ρ - X) ≤
               ((Δ / 169) ^ 2) / (2 * L) + 2 * δ →
           (σ * (Zᴴ * (leftCutOperator k HL ⊗ₖ
             (1 : Matrix (Fin m) (Fin m) ℂ)) * Z)).trace.re ≤
@@ -536,7 +536,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_coordinate_finite_density_search
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
     (hXHermitian : X.IsHermitian)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     {δ : ℝ} (hδ : 0 < δ) (hprecision : 24 * L * δ ≤ Δ / 2028) :
     ∃ (n : ℕ) (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
@@ -553,7 +553,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_coordinate_finite_density_search
       (∀ ρ ∈ N, ρ.PosSemidef ∧ ρ.trace = 1) ∧
       ∃ σ ∈ N,
         (∀ ρ ∈ N,
-          rectangularTraceNorm (compressedBoundaryLM Z ρ - X) ≤
+          traceNorm (compressedBoundaryLM Z ρ - X) ≤
               ((Δ / 169) ^ 2) / (2 * L) + 2 * δ →
           (σ * (Zᴴ * (leftCutOperator k HL ⊗ₖ
             (1 : Matrix (Fin m) (Fin m) ℂ)) * Z)).trace.re ≤
@@ -570,7 +570,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_coordinate_finite_density_search
   have hρxexpand' : ρx = Z * τ₀ * Zᴴ := by simpa only [ρx] using hρxexpand
   let Hleft := leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)
   have htransport := isometricDensityExpansion_trace_and_energy Z hZ ρx τ₀ hρxexpand' Hleft
-  have hτ₀boundary : rectangularTraceNorm (compressedBoundaryLM Z τ₀ - X) ≤
+  have hτ₀boundary : traceNorm (compressedBoundaryLM Z τ₀ - X) ≤
       ((Δ / 169) ^ 2) / (2 * L) := by
     rw [← isometricDensityExpansion_boundary_distance Z ρx τ₀ hρxexpand' X]
     simpa only [ρx] using hX
@@ -625,7 +625,7 @@ theorem exists_canonical_coordinate_finite_density_search_viable_vector
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
     (hXHermitian : X.IsHermitian)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L)) :
     ∃ (n : ℕ) (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
       (N : Finset (Matrix (Fin n) (Fin n) ℂ)),
@@ -641,7 +641,7 @@ theorem exists_canonical_coordinate_finite_density_search_viable_vector
       (∀ ρ ∈ N, ρ.PosSemidef ∧ ρ.trace = 1) ∧
       ∃ σ ∈ N,
         (∀ ρ ∈ N,
-          rectangularTraceNorm (compressedBoundaryLM Z ρ - X) ≤
+          traceNorm (compressedBoundaryLM Z ρ - X) ≤
               ((Δ / 169) ^ 2) / (2 * L) + 2 * lvvFiniteDensityMesh L Δ →
           (σ * (Zᴴ * (leftCutOperator k HL ⊗ₖ
             (1 : Matrix (Fin m) (Fin m) ℂ)) * Z)).trace.re ≤

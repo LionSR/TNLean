@@ -78,7 +78,7 @@ theorem exists_leading_vector_of_approximate_compressed_boundary_solution
         (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
     (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
     (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : rectangularTraceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)
@@ -90,12 +90,12 @@ theorem exists_leading_vector_of_approximate_compressed_boundary_solution
       (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
     (x₀ : Fin n) (τ σ : Matrix (Fin n) (Fin n) ℂ) {ε : ℝ}
     (hτtrace : τ.trace = 1) (hσpsd : σ.PosSemidef)
-    (hclose : rectangularTraceNorm (σ - τ) ≤ ε)
+    (hclose : traceNorm (σ - τ) ≤ ε)
     (hτenergy : (τ * (Zᴴ *
       (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z)).trace.re ≤
         (vecMulVec x (star x) *
           (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re)
-    (hτboundary : rectangularTraceNorm (compressedBoundaryLM Z τ - X) ≤
+    (hτboundary : traceNorm (compressedBoundaryLM Z τ - X) ≤
       ((Δ / 169) ^ 2) / (2 * L))
     (hprecision : 24 * L * ε ≤ Δ / 2028) :
     ∃ (ρ : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
@@ -108,7 +108,7 @@ theorem exists_leading_vector_of_approximate_compressed_boundary_solution
         (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
             (interval_mono (le_refl 0) (Nat.sub_le k 1)))
         (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ ∧
-      rectangularTraceNorm (partialTraceFirst ρ - X) ≤
+      traceNorm (partialTraceFirst ρ - X) ≤
         ((Δ / 169) ^ 2) / (2 * L) + 2 * ε ∧
       ‖u‖ = 1 ∧ ρ *ᵥ WithLp.ofLp u = (μ : ℂ) • WithLp.ofLp u ∧
       (∀ (ν : ℝ) (z : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)),
@@ -153,7 +153,7 @@ theorem exists_leading_vector_of_approximate_compressed_boundary_solution
     change (Z * Zᴴ) * (Z * σ₀ * Zᴴ) = Z * σ₀ * Zᴴ
     rw [← Matrix.mul_assoc, Matrix.mul_assoc Z Zᴴ (Z * σ₀),
       ← Matrix.mul_assoc Zᴴ Z σ₀, hZ, Matrix.one_mul]
-  have hρboundary : rectangularTraceNorm (partialTraceFirst ρ - X) ≤ η + 2 * ε := by
+  have hρboundary : traceNorm (partialTraceFirst ρ - X) ≤ η + 2 * ε := by
     rw [isometricDensityExpansion_boundary_distance Z ρ σ₀ rfl X]
     exact hσ₀boundary
   have hρenergy : (ρ * Hleft).trace.re ≤ E + 2 * ‖K‖ * ε := by
@@ -162,7 +162,7 @@ theorem exists_leading_vector_of_approximate_compressed_boundary_solution
   obtain ⟨u, μ, hu, huρ, -, hmax⟩ := hρpsd.exists_unit_eigenvector_max_eigenvalue hρtrace
   have hnum : 2 * (2 * ‖K‖ * ε + ‖B‖ * (2 * ε)) ≤ 24 * L * ε := by
     have hKn : ‖K‖ ≤ ‖Hleft‖ := l2_opNorm_isometricCompression_le Z hZ Hleft
-    have hε0 : 0 ≤ ε := (rectangularTraceNorm_nonneg _).trans hclose
+    have hε0 : 0 ≤ ε := (traceNorm_nonneg _).trans hclose
     have hHleft : ‖Hleft‖ ≤ 4 * L :=
       (h.leftObjective_norm_bounds hhJ HL B hsplit hHL hBn).2
     have hsum : ‖Hleft‖ + ‖B‖ ≤ 6 * L := by linarith only [hHleft, hBn]
@@ -490,7 +490,7 @@ theorem exists_rationalSpanViableMPSData_of_leadingCoordinates
     {L q k : ℕ} [NeZero q] (hL : 0 < L) {Δ ε : ℝ} (hΔ : 0 < Δ)
     (hε : ε ≤ Δ / (97344 * L))
     (S : Finset (LeftBlockVector L q k)) {m n b Hv : ℕ}
-    (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.1)
+    (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.val)
     {Γ : EuclideanSpace ℂ (Fin L → Fin q)} (hΓ : ‖Γ‖ = 1)
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
     (hZ : Zᴴ * Z = 1)

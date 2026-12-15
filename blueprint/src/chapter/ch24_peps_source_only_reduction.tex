@@ -102,8 +102,8 @@ All registers are retained until the final partial trace, on arbitrary finite-di
 
 \begin{lemma}[Physical density error]
     \label{thm:peps_source_only_density_error}
-    \lean{QuantumCircuit.Party.OriginalCircuit.rectangularTraceNorm_sourceOnly_density_sub_le}
-    \lean{QuantumCircuit.Party.OriginalCircuit.rectangularTraceNorm_sourceOnly_wholeParty_density_sub_le_half}
+    \lean{QuantumCircuit.Party.OriginalCircuit.traceNorm_sourceOnly_density_sub_le}
+    \lean{QuantumCircuit.Party.OriginalCircuit.traceNorm_sourceOnly_wholeParty_density_sub_le_half}
     \lean{QuantumCircuit.Party.sourceGateBudget_eq_of_pos}
     \leanok
     \uses{thm:peps_circuit_effect_error}
@@ -119,12 +119,12 @@ All registers are retained until the final partial trace, on arbitrary finite-di
     \lean{Matrix.appendAuxiliaryVector}
     \lean{Matrix.norm_appendAuxiliaryVector}
     \lean{Matrix.partialTraceRight_appendAuxiliaryVector}
-    \lean{Matrix.rectangularTraceNorm_appendAuxiliaryVector_error_le_two}
+    \lean{Matrix.traceNorm_appendAuxiliaryVector_error_le_two}
     \lean{QuantumCircuit.Party.EffectCircuit.originalPhysicalDensity}
-    \lean{QuantumCircuit.Party.EffectCircuit.rectangularTraceNorm_replacement_density_sub_le}
+    \lean{QuantumCircuit.Party.EffectCircuit.traceNorm_replacement_density_sub_le}
     \lean{QuantumCircuit.Party.toEuclideanLin_extendedReadout_prepMatrix}
     \lean{QuantumCircuit.Party.norm_extendedReadout_le_one}
-    \lean{QuantumCircuit.Party.OriginalCircuit.rectangularTraceNorm_sourceOnly_density_sub_le_half}
+    \lean{QuantumCircuit.Party.OriginalCircuit.traceNorm_sourceOnly_density_sub_le_half}
     \lean{QuantumCircuit.Party.sourceGateBudget}
     \lean{QuantumCircuit.Party.sourceGateBudget_pos}
     \lean{QuantumCircuit.Party.sourceGateBudget_spec}
@@ -141,7 +141,7 @@ All registers are retained until the final partial trace, on arbitrary finite-di
 
 \begin{lemma}[Regional dimensions without padding]
     \label{thm:peps_family_regional_dimensions}
-    \lean{QuantumCircuit.Party.OriginalCircuit.rectangularTraceNorm_sourceOnly_regional_density_sub_le_half}
+    \lean{QuantumCircuit.Party.OriginalCircuit.traceNorm_sourceOnly_regional_density_sub_le_half}
     \leanok
     \uses{def:peps_family_physical_output,thm:peps_source_only_density_error,thm:peps_basis_physical_dimensions,thm:peps_basis_regional_readouts}
     If $d_p\le D$ for all $p\in A$, the physical memory $\mathcal H_A$ of $A$ satisfies

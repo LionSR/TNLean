@@ -216,7 +216,7 @@ theorem exists_leading_eigenvector_chain_with_objective_slack [NeZero q] {k : �
     (hopt : (σ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re ≤
       (vecMulVec x (star x) *
         (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re + ξ)
-    (hτ : rectangularTraceNorm
+    (hτ : traceNorm
       (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) ≤ τ)
     (h4 : 4 * (e + ξ + ‖K‖ * τ) < Δ) :
     ∃ (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) (μ : ℝ), ‖u‖ = 1 ∧
@@ -263,7 +263,7 @@ theorem exists_leading_eigenvector_chain_with_objective_slack [NeZero q] {k : �
     have hn : ‖reindex E E K‖ = ‖K‖ := l2_opNorm_reindex_equiv E K
     rw [show reindex E E K = _ from hr, l2_opNorm_reindex_equiv] at hn
     exact (l2_opNorm_one_kronecker (X := CutLeft L q k) K').symm.le.trans hn.le
-  have hτ0 : 0 ≤ τ := (rectangularTraceNorm_nonneg _).trans hτ
+  have hτ0 : 0 ≤ τ := (traceNorm_nonneg _).trans hτ
   have he' : 4 * (e + ξ + ‖K'‖ * τ) < Δ := by
     nlinarith [mul_le_mul_of_nonneg_right hKK hτ0]
   obtain ⟨u, μ, hu1, hueig, hμ, huE, huov⟩ :=
@@ -323,7 +323,7 @@ theorem exists_leading_eigenvector_chain [NeZero q] {k : ℕ}
       ((CutLeft L q k × CutSite L q k) × Fin m) ℂ} (hσ : σ.PosSemidef) (htr : σ.trace = 1)
     (hopt : (σ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re ≤
       (vecMulVec x (star x) * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re)
-    (hτ : rectangularTraceNorm
+    (hτ : traceNorm
       (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) ≤ τ)
     (h4 : 4 * (e + ‖K‖ * τ) < Δ) :
     ∃ (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) (μ : ℝ), ‖u‖ = 1 ∧
@@ -373,7 +373,7 @@ theorem exists_leading_eigenvector_chain [NeZero q] {k : ℕ}
     have hn : ‖reindex E E K‖ = ‖K‖ := l2_opNorm_reindex_equiv E K
     rw [show reindex E E K = _ from hr, l2_opNorm_reindex_equiv] at hn
     exact (l2_opNorm_one_kronecker (X := CutLeft L q k) K').symm.le.trans hn.le
-  have hτ0 : 0 ≤ τ := (rectangularTraceNorm_nonneg _).trans hτ
+  have hτ0 : 0 ≤ τ := (traceNorm_nonneg _).trans hτ
   have he' : 4 * (e + ‖K'‖ * τ) < Δ := by nlinarith [mul_le_mul_of_nonneg_right hKK hτ0]
   obtain ⟨u, μ, hu1, hueig, hμ, huE, huov⟩ :=
     exists_leading_eigenvector_of_gluing W hW (leftCutOperator k HL) K' hgap' hΓ' hΔ hσ htr x
@@ -441,7 +441,7 @@ theorem leading_eigenvector_bounds_chain_with_objective_slack [NeZero q] {k : �
     (hopt : (σ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re ≤
       (vecMulVec x (star x) *
         (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re + ξ)
-    (hτ : rectangularTraceNorm
+    (hτ : traceNorm
       (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) ≤ τ)
     (h4 : 4 * (e + ξ + ‖K‖ * τ) < Δ)
     (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m))
@@ -500,7 +500,7 @@ theorem leading_eigenvector_bounds_chain [NeZero q] {k : ℕ}
       ((CutLeft L q k × CutSite L q k) × Fin m) ℂ} (hσ : σ.PosSemidef) (htr : σ.trace = 1)
     (hopt : (σ * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re ≤
       (vecMulVec x (star x) * (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re)
-    (hτ : rectangularTraceNorm
+    (hτ : traceNorm
       (partialTraceFirst σ - partialTraceFirst (vecMulVec x (star x))) ≤ τ)
     (h4 : 4 * (e + ‖K‖ * τ) < Δ)
     (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m))

@@ -113,10 +113,10 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
 
 \begin{definition}[The chosen trace-norm net]
     \label{def:chain_boundary_trace_norm_net}
-    \lean{Matrix.rectangularTraceNormNet,
-        Matrix.card_rectangularTraceNormNet_le,
-        Matrix.exists_mem_rectangularTraceNormNet,
-        TNLean.MPS.AreaLaw.card_boundary_rectangularTraceNormNet_le}
+    \lean{Matrix.traceNormNet,
+        Matrix.card_traceNormNet_le,
+        Matrix.exists_mem_traceNormNet,
+        TNLean.MPS.AreaLaw.card_boundary_traceNormNet_le}
     \leanok
     \uses{def:chain_gluing_left_coordinates}
     For a finite index set $K$ of size $c$ and a radius $\eta>0$, fix once a
@@ -133,8 +133,8 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
 
 \begin{lemma}[A trace-norm net on a chain boundary]
     \label{thm:chain_boundary_trace_norm_net}
-    \lean{TNLean.MPS.AreaLaw.exists_finset_boundary_rectangularTraceNorm_net,
-        TNLean.MPS.AreaLaw.exists_finset_hermitian_boundary_rectangularTraceNorm_net}
+    \lean{TNLean.MPS.AreaLaw.exists_finset_boundary_traceNorm_net,
+        TNLean.MPS.AreaLaw.exists_finset_hermitian_boundary_traceNorm_net}
     \leanok
     \uses{def:chain_gluing_left_coordinates}
     Let $L,q,k,m,D$ be natural numbers with $q\ge1$ and $m\le D$, and let
@@ -202,8 +202,8 @@ volume~\cite[``Gluing'', ``The leading eigenvector of a near-optimal left state'
 
 \begin{theorem}[A boundary net of polynomial size]
     \label{thm:chain_boundary_net_polynomial}
-    \lean{TNLean.MPS.AreaLaw.exists_finset_boundary_rectangularTraceNorm_net_polynomial,
-        TNLean.MPS.AreaLaw.exists_finset_hermitian_boundary_rectangularTraceNorm_net_polynomial}
+    \lean{TNLean.MPS.AreaLaw.exists_finset_boundary_traceNorm_net_polynomial,
+        TNLean.MPS.AreaLaw.exists_finset_hermitian_boundary_traceNorm_net_polynomial}
     \leanok
     \uses{def:chain_gluing_left_coordinates}
     Let $L,q,k,m,D$ be natural numbers with $L\ge1$, $q\ge1$ and $m\le D$,

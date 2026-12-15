@@ -38,7 +38,7 @@ theorem exists_orthonormalBoundarySupport_isLeftOpenMPS
       (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) :
     ∃ T : Finset (LeftBlockVector L q k),
-      T.card ≤ S.card ∧ Orthonormal ℂ (fun t : T ↦ t.1) ∧
+      T.card ≤ S.card ∧ Orthonormal ℂ (fun t : T ↦ t.val) ∧
       Submodule.span ℂ (T : Set (LeftBlockVector L q k)) =
         Submodule.span ℂ (S : Set (LeftBlockVector L q k)) ∧
       (∀ v ∈ T, IsLeftOpenMPS (S.card * max 1 b) v) ∧
@@ -93,7 +93,7 @@ theorem bounded_compressedObjective_and_boundaryCenter
     {a b : Type*} [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
     {n L : ℕ} (hL : 1 ≤ L) (Z : Matrix a (Fin n) ℂ) (hZ : Zᴴ * Z = 1)
     (H : Matrix a a ℂ) (hH : ‖H‖ ≤ 4 * L) (X : Matrix b b ℂ)
-    (hX : rectangularTraceNorm X ≤ 1) :
+    (hX : traceNorm X ≤ 1) :
     0 ≤ (4 * L : ℝ) ∧
       (4 * L : ℝ) ≤ ((2 ^ (L + 2) : ℕ) : ℝ) ∧
       (∀ i j, ‖(Zᴴ * H * Z) i j‖ ≤ (4 * L : ℝ)) ∧
@@ -115,7 +115,7 @@ theorem bounded_compressedObjective_and_boundaryCenter
   · intro i j
     exact (norm_isometricCompression_apply_le Z hZ H i j).trans hH
   · intro i j
-    exact (Matrix.norm_apply_le_rectangularTraceNorm X i j).trans <|
+    exact (Matrix.norm_apply_le_traceNorm X i j).trans <|
       hX.trans (by exact_mod_cast (show 1 ≤ 4 * L by omega))
 
 /-- If the retained support family is orthonormal, the support-isometry coefficients
@@ -124,7 +124,7 @@ vectors with the corresponding bond slice. -/
 theorem exists_boundarySupportOrthonormalCoordinateCoefficients
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n : ℕ}
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hS : Orthonormal ℂ (fun s : S ↦ s.1))
+    (hS : Orthonormal ℂ (fun s : S ↦ s.val))
     (hZ : Zᴴ * Z = 1)
     (hZZ : Z * Zᴴ = (reindex
       (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
@@ -134,7 +134,7 @@ theorem exists_boundarySupportOrthonormalCoordinateCoefficients
       (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) :
     ∃ c : Fin n → Fin m → S → ℂ,
-      (∀ j a, ∑ s : S, c j a s • s.1 =
+      (∀ j a, ∑ s : S, c j a s • s.val =
         WithLp.toLp 2 (fun x ↦
           gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a))) ∧
       ∀ j a s, ‖c j a s‖ ≤ 1 := by
@@ -154,13 +154,13 @@ theorem exists_boundarySupportOrthonormalCoordinateCoefficients
           EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m))‖ = 1
         rw [Matrix.norm_column_eq_sqrt_gram, hZ, Matrix.one_apply, ite_eq_left rfl]
         norm_num
-  have hcoeff : ⟪s.1, v⟫_ℂ = c j a s := by
-    change ⟪s.1, WithLp.toLp 2 (fun x ↦
+  have hcoeff : ⟪s.val, v⟫_ℂ = c j a s := by
+    change ⟪s.val, WithLp.toLp 2 (fun x ↦
       gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a))⟫_ℂ = c j a s
     rw [← hc j a]
     exact hS.inner_right_fintype (c j a) s
   rw [← hcoeff]
-  exact (norm_inner_le_norm s.1 v).trans <| by
+  exact (norm_inner_le_norm s.val v).trans <| by
     rw [hS.norm_eq_one s, one_mul]
     exact hv
 
@@ -171,7 +171,7 @@ needed. -/
 theorem exists_rational_boundarySupportOrthonormalCoordinates
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n : ℕ}
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hS : Orthonormal ℂ (fun s : S ↦ s.1))
+    (hS : Orthonormal ℂ (fun s : S ↦ s.val))
     (hZ : Zᴴ * Z = 1)
     (hZZ : Z * Zᴴ = (reindex
       (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
@@ -187,10 +187,10 @@ theorem exists_rational_boundarySupportOrthonormalCoordinates
       ∀ j a,
         ‖WithLp.toLp 2 (fun x ↦
             gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) -
-          ∑ s : S, qc j a s • s.1‖ ≤ S.card * δ := by
+          ∑ s : S, qc j a s • s.val‖ ≤ S.card * δ := by
   obtain ⟨c, hc, hcbound⟩ :=
     exists_boundarySupportOrthonormalCoordinateCoefficients S m Z hS hZ hZZ
-  have hSbound : ∀ s : S, ‖s.1‖ ≤ 1 := fun s ↦ (hS.norm_eq_one s).le
+  have hSbound : ∀ s : S, ‖s.val‖ ≤ 1 := fun s ↦ (hS.norm_eq_one s).le
   obtain ⟨qc, hqc, hclose⟩ :=
     exists_rational_boundarySupportCoordinateApproximation S c zero_le_one hδ
       hcbound hSbound
@@ -283,7 +283,7 @@ bit-size bound. -/
 theorem exists_rationalStructuredCompressedSDPInputEncoding_of_orthonormal
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n r : ℕ}
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hS : Orthonormal ℂ (fun s : S ↦ s.1))
+    (hS : Orthonormal ℂ (fun s : S ↦ s.val))
     (hZ : Zᴴ * Z = 1)
     (hZZ : Z * Zᴴ = (reindex
       (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
@@ -306,7 +306,7 @@ theorem exists_rationalStructuredCompressedSDPInputEncoding_of_orthonormal
       (∀ j a,
         ‖WithLp.toLp 2 (fun x ↦
             gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) -
-          ∑ s : S, qc j a s • s.1‖ ≤ S.card * δ) ∧
+          ∑ s : S, qc j a s • s.val‖ ≤ S.card * δ) ∧
       ∃ h : RationalStructuredCompressedSDPInputEncoding S m n r qc K X ε εb,
         structuredCompressedSDPInputBitSizeBound S m n r h.height ≤
           2 * (3 * (max (S.card * m) r) ^ 2 + 2) * (p + 1) := by
@@ -326,7 +326,7 @@ linear in `2t+6` per rational scalar coordinate. -/
 theorem exists_dyadicRationalStructuredCompressedSDPInputEncoding_of_orthonormal
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n r : ℕ}
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hS : Orthonormal ℂ (fun s : S ↦ s.1))
+    (hS : Orthonormal ℂ (fun s : S ↦ s.val))
     (hZ : Zᴴ * Z = 1)
     (hZZ : Z * Zᴴ = (reindex
       (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
@@ -349,7 +349,7 @@ theorem exists_dyadicRationalStructuredCompressedSDPInputEncoding_of_orthonormal
       (∀ j a,
         ‖WithLp.toLp 2 (fun x ↦
             gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) -
-          ∑ s : S, qc j a s • s.1‖ ≤ S.card * (2 ^ t : ℝ)⁻¹) ∧
+          ∑ s : S, qc j a s • s.val‖ ≤ S.card * (2 ^ t : ℝ)⁻¹) ∧
       ∃ h : RationalStructuredCompressedSDPInputEncoding S m n r qc K X ε εb,
         structuredCompressedSDPInputBitSizeBound S m n r h.height ≤
           2 * (3 * (max (S.card * m) r) ^ 2 + 2) * (2 * t + 6) := by
@@ -366,7 +366,7 @@ displayed quadratic structured-input bit bound. -/
 theorem exists_dyadicRationalStructuredCompressedSDPInputEncoding_of_bounded_orthonormal
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n r : ℕ}
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hS : Orthonormal ℂ (fun s : S ↦ s.1))
+    (hS : Orthonormal ℂ (fun s : S ↦ s.val))
     (hZ : Zᴴ * Z = 1)
     (hZZ : Z * Zᴴ = (reindex
       (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
@@ -392,7 +392,7 @@ theorem exists_dyadicRationalStructuredCompressedSDPInputEncoding_of_bounded_ort
           (∀ j a,
             ‖WithLp.toLp 2 (fun x ↦
                 gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) -
-              ∑ s : S, qc j a s • s.1‖ ≤ S.card * (2 ^ t : ℝ)⁻¹) ∧
+              ∑ s : S, qc j a s • s.val‖ ≤ S.card * (2 ^ t : ℝ)⁻¹) ∧
           ∃ h : RationalStructuredCompressedSDPInputEncoding S m n r qc QK QX ε εb,
             structuredCompressedSDPInputBitSizeBound S m n r h.height ≤
               2 * (3 * (max (S.card * m) r) ^ 2 + 2) *
@@ -417,7 +417,7 @@ external rational-height assumptions remain. -/
 theorem exists_dyadicStructuredInput_of_bounded_orthonormal_withCanonicalShifts
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n r : ℕ}
     (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hS : Orthonormal ℂ (fun s : S ↦ s.1))
+    (hS : Orthonormal ℂ (fun s : S ↦ s.val))
     (hZ : Zᴴ * Z = 1)
     (hZZ : Z * Zᴴ = (reindex
       (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
@@ -439,7 +439,7 @@ theorem exists_dyadicStructuredInput_of_bounded_orthonormal_withCanonicalShifts
           (∀ j a,
             ‖WithLp.toLp 2 (fun x ↦
                 gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) -
-              ∑ s : S, qc j a s • s.1‖ ≤ S.card * (2 ^ t : ℝ)⁻¹) ∧
+              ∑ s : S, qc j a s • s.val‖ ≤ S.card * (2 ^ t : ℝ)⁻¹) ∧
           ∃ h : RationalStructuredCompressedSDPInputEncoding S m n r qc QK QX ε ε,
             structuredCompressedSDPInputBitSizeBound S m n r h.height ≤
               2 * (3 * (max (S.card * m) r) ^ 2 + 2) *
@@ -474,7 +474,7 @@ theorem exists_dyadicStructuredInput_of_bounded_isLeftOpenMPS_withCanonicalShift
     let ε := rationalPositiveTolerance ((2 ^ t : ℝ)⁻¹)
     ∃ T : Finset (LeftBlockVector L q k),
       T.card ≤ S.card ∧
-      Orthonormal ℂ (fun v : T ↦ v.1) ∧
+      Orthonormal ℂ (fun v : T ↦ v.val) ∧
       Submodule.span ℂ (T : Set (LeftBlockVector L q k)) =
         Submodule.span ℂ (S : Set (LeftBlockVector L q k)) ∧
       (∀ v ∈ T, IsLeftOpenMPS (S.card * max 1 b) v) ∧
@@ -486,7 +486,7 @@ theorem exists_dyadicStructuredInput_of_bounded_isLeftOpenMPS_withCanonicalShift
             (∀ j a,
               ‖WithLp.toLp 2 (fun x ↦
                   gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) -
-                ∑ v : T, qc j a v • v.1‖ ≤ S.card * (2 ^ t : ℝ)⁻¹) ∧
+                ∑ v : T, qc j a v • v.val‖ ≤ S.card * (2 ^ t : ℝ)⁻¹) ∧
             (∀ p j, ‖(Z - boundarySupportMatrixOfCoordinates T m qc) p j‖ ≤
               S.card * (2 ^ t : ℝ)⁻¹) ∧
             ∃ h : RationalStructuredCompressedSDPInputEncoding T m n r qc QK QX ε ε,
@@ -504,7 +504,7 @@ theorem exists_dyadicStructuredInput_of_bounded_isLeftOpenMPS_withCanonicalShift
   have hqcS : ∀ j a,
       ‖WithLp.toLp 2 (fun x ↦
           gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) -
-        ∑ v : T, qc j a v • v.1‖ ≤ S.card * (2 ^ t : ℝ)⁻¹ := by
+        ∑ v : T, qc j a v • v.val‖ ≤ S.card * (2 ^ t : ℝ)⁻¹ := by
     intro j a
     exact (hqc j a).trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity))
   have hencS : structuredCompressedSDPInputBitSizeBound T m n r h.height ≤
@@ -534,11 +534,11 @@ theorem exists_dyadicStructuredInput_of_physical_isLeftOpenMPS_withCanonicalShif
     (H : Matrix ((CutLeft L q k × CutSite L q k) × Fin m)
       ((CutLeft L q k × CutSite L q k) × Fin m) ℂ)
     (hH : ‖H‖ ≤ 4 * L) (X : Matrix (Fin r) (Fin r) ℂ)
-    (hX : rectangularTraceNorm X ≤ 1) (t : ℕ) :
+    (hX : traceNorm X ≤ 1) (t : ℕ) :
     let ε := rationalPositiveTolerance ((2 ^ t : ℝ)⁻¹)
     ∃ T : Finset (LeftBlockVector L q k),
       T.card ≤ S.card ∧
-      Orthonormal ℂ (fun v : T ↦ v.1) ∧
+      Orthonormal ℂ (fun v : T ↦ v.val) ∧
       Submodule.span ℂ (T : Set (LeftBlockVector L q k)) =
         Submodule.span ℂ (S : Set (LeftBlockVector L q k)) ∧
       (∀ v ∈ T, IsLeftOpenMPS (S.card * max 1 b) v) ∧
@@ -550,7 +550,7 @@ theorem exists_dyadicStructuredInput_of_physical_isLeftOpenMPS_withCanonicalShif
             (∀ j a,
               ‖WithLp.toLp 2 (fun x ↦
                   gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) -
-                ∑ v : T, qc j a v • v.1‖ ≤ S.card * (2 ^ t : ℝ)⁻¹) ∧
+                ∑ v : T, qc j a v • v.val‖ ≤ S.card * (2 ^ t : ℝ)⁻¹) ∧
             (∀ p j, ‖(Z - boundarySupportMatrixOfCoordinates T m qc) p j‖ ≤
               S.card * (2 ^ t : ℝ)⁻¹) ∧
             ∃ h : RationalStructuredCompressedSDPInputEncoding T m n r qc QK QX ε ε,
@@ -580,7 +580,7 @@ theorem exists_boundarySupportCoordinateCoefficients_with_bitSizeBound
       (spanProjection (S : Set (LeftBlockVector L q k)))) ⊗ₖ
         (1 : Matrix (Fin m) (Fin m) ℂ)) :
     ∃ c : Fin n → Fin m → S → ℂ,
-      (∀ j a, ∑ s : S, c j a s • s.1 =
+      (∀ j a, ∑ s : S, c j a s • s.val =
         WithLp.toLp 2 (fun x ↦
           gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a))) ∧
       structuredCompressedSDPInputBitSizeBound S m n r H ≤
