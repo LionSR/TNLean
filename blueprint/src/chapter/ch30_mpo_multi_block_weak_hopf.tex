@@ -524,7 +524,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_word_span_weak_hopf_realization,lem:mpo_word_counit_prebialgebra,lem:mpo_mixed_multi_block_span,lem:mpo_mixed_chain_compatibility,lem:mpo_mixed_block_sum_multiplicity,thm:mpo_mixed_fusion_exact,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
+    \uses{thm:mpo_word_span_weak_hopf_realization,lem:mpo_word_counit_prebialgebra,lem:mpo_mixed_multi_block_span,lem:mpo_mixed_chain_compatibility,lem:mpo_mixed_block_sum_multiplicity,thm:mpo_mixed_fusion_exact,lem:mpo_mixed_endpoint_fusion_adjoint_commutation,lem:mpo_mixed_endpoint_slice_adjoint_derivation}
     By Lemma~\ref{lem:mpo_mixed_multi_block_span} for dependent positive
     multiplicities $m(a)>0$, the active mixed family $\{M_a\}$ spans
     $B=\bigoplus_a M_{\chi_0(a)+\chi_1(a)}(\C)$ simultaneously at a finite
@@ -537,11 +537,14 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     Lemma~\ref{lem:mpo_mixed_chain_compatibility}, giving both the generalized
     word counit and word-level row-orthonormality on $e_0$. Dual-endpoint
     gauge data induce the boundary star involution $\sigma$ via
-    Lemma~\ref{lem:mpo_word_counit_prebialgebra}(3), and when endpoints have
+    Lemma~\ref{lem:mpo_word_counit_prebialgebra}(3): when endpoints have
     scalar physical Gram with proportional-to-adjoint action maps and
     unit-channel fusion caps,
     Lemma~\ref{lem:mpo_mixed_endpoint_fusion_adjoint_commutation} constructs
-    these gauge data directly from the aligned unit-channel $L$-matrices.
+    these gauge data directly from the aligned unit-channel $L$-matrices,
+    whereas in the multiplicity-one case $m\equiv 1$, periodic adjoint duality
+    with scalar physical Gram matrices yields the dual-endpoint gauge data
+    directly via Lemma~\ref{lem:mpo_mixed_endpoint_slice_adjoint_derivation}.
     Applying Theorem~\ref{thm:mpo_word_span_weak_hopf_realization} and
     identifying the reindexed block sum via
     Lemma~\ref{lem:mpo_mixed_block_sum_multiplicity}(2)--(3) completes the
