@@ -229,9 +229,9 @@ theorem normalizedVerticalSectorEmbedding_isKrausDirectSumMap
       change _ = P Z ⟨α, (i, q)⟩ ⟨α, (j, s)⟩
       dsimp only [P]
       rw [Matrix.controlledKrausMap_sameBlock_apply,
-        Matrix.rectangularKrausMap_equiv
+        Kraus.mapLM_equiv
           (Fintype.equivFin (Fin (mult α))),
-        Matrix.rectangularKrausMap_preparationKraus_eq]
+        Matrix.mapLM_preparationKraus_eq]
       change _ = Matrix.kroneckerMap (fun x y : ℂ ↦ x * y)
         (Z.submatrix (Sigma.mk α) (Sigma.mk α)) (ρ α) (i, q) (j, s)
       simp only [Matrix.kroneckerMap_apply, Matrix.submatrix_apply, ρ,

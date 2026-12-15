@@ -90,7 +90,7 @@ theorem exists_block_isPrimitive_of_TP_of_isIrreducibleFamily
     exact hIrrAdj
   -- A positive definite fixed point for `Kraus.mapLM A`, hence for `Kraus.adjointMap K`.
   have hCh : IsChannel (Kraus.mapLM (ι := α) (n := Fin D) A) :=
-    Kraus.isChannel_mapLM (D := D) A (by unfold Kraus.IsTP; convert hTP)
+    Kraus.isChannel_mapLM A (by unfold Kraus.IsTP; convert hTP)
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
     hCh.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := α) (n := Fin D) A) hDpos
   have hIrrAmap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=

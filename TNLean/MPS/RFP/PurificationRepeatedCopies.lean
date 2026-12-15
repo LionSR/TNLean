@@ -97,7 +97,7 @@ noncomputable def residualPurificationChannel {d dK g : ℕ} {dim : Fin g → �
     (U : (j : Fin g) → MPSTensor (d * dK) (dim j)) (N : ℕ) :
     Matrix (Fin N → BlockEntryIndex dim) (Fin N → BlockEntryIndex dim) ℂ →ₗ[ℂ]
       Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ :=
-  Matrix.rectangularKrausMap (residualPurificationKraus U (N := N))
+  Kraus.mapLM (residualPurificationKraus U (N := N))
 
 /-- The channel that applies the common residual isometry at each site and
 traces all ancillary sites is trace-preserving and completely positive. -/
@@ -105,7 +105,7 @@ theorem residualPurificationChannel_isChannel {d dK g : ℕ} {dim : Fin g → �
     {U : (j : Fin g) → MPSTensor (d * dK) (dim j)}
     (hU : IsResidualIsometryFamily U) (N : ℕ) :
     IsChannel (residualPurificationChannel U N) := by
-  apply Matrix.rectangularKrausMap_isChannel
+  apply Kraus.isChannel_mapLM
   ext x y
   let V := residualPurificationSite U
   have hGram (a b : BlockEntryIndex dim) :

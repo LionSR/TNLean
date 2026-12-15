@@ -380,8 +380,8 @@ theorem uncleBoundaryLetter_mixedMapSpectralRadius_lt_one
         simp [Kraus.adjointMap, K, ρ, Matrix.sum_apply, Matrix.fromBlocks_multiply,
           Matrix.fromBlocks_conjTranspose]
     rw [hsum, hFA, hFB]
-  have hCP := Matrix.rectangularKrausMap_isCPMap K
-  have hOne : Matrix.rectangularKrausMap K 1 = 1 := by
+  have hCP := Kraus.isCPMap_mapLM K
+  have hOne : Kraus.mapLM K 1 = 1 := by
     change (∑ i, K i * 1 * (K i)ᴴ) = 1
     simpa only [Kraus.IsUnital, Matrix.mul_one] using hKU
   unfold Kraus.mixedMapSpectralRadius
@@ -403,7 +403,7 @@ theorem uncleBoundaryLetter_mixedMapSpectralRadius_lt_one
     apply hX.2
     ext i j
     exact congrArg (fun T ↦ T (Sum.inl i) (Sum.inr j)) hM
-  have hEK : Module.End.HasEigenvalue (Matrix.rectangularKrausMap K) μ :=
+  have hEK : Module.End.HasEigenvalue (Kraus.mapLM K) μ :=
     Module.End.hasEigenvalue_of_hasEigenvector
       ⟨Module.End.mem_eigenspace_iff.mpr hEM, hMne⟩
   have hle := hCP.eigenvalue_norm_le_one_of_map_one_eq_one hOne μ hEK

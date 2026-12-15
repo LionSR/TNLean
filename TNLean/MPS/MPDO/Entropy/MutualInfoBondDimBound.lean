@@ -139,7 +139,7 @@ theorem mutualInfoChain_le_two_log_bondDim
   have hD : 0 < D :=
     bondDim_pos_of_mpo_trace_ne_zero M N htr
   calc
-    mutualInfoChain M N L hL hM = Entropy.mutualInformation ρ hρpos.isHermitian := rfl
+    mutualInfoChain M N L hL hM = mutualInformation ρ hρpos.isHermitian := rfl
     _ ≤ Real.log (Matrix.operatorSchmidtRank ρ) :=
       Entropy.mutualInformation_le_log_operatorSchmidtRank ρ ⟨hρpos, hρtr⟩
     _ ≤ Real.log ((D : ℝ) * D) := by

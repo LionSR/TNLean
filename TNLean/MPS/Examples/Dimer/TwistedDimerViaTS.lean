@@ -147,7 +147,7 @@ def coarseKraus (v : Fin 4) (f₁ f₂ : Fin 2) : Matrix (Fin 8) (Fin 8 × Fin 8
 /-- The coarse-graining map, from two-site to one-site physical operators. -/
 def coarseMap :
     Matrix (Fin 8 × Fin 8) (Fin 8 × Fin 8) ℂ →ₗ[ℂ] Matrix (Fin 8) (Fin 8) ℂ :=
-  Matrix.rectangularKrausMap fun t : Fin 4 × Fin 2 × Fin 2 => coarseKraus t.1 t.2.1 t.2.2
+  Kraus.mapLM fun t : Fin 4 × Fin 2 × Fin 2 => coarseKraus t.1 t.2.1 t.2.2
 
 /-- The coarse-graining Kraus entries are real. -/
 lemma coarseKraus_star (v : Fin 4) (f₁ f₂ : Fin 2) (j : Fin 8) (i : Fin 8 × Fin 8) :
@@ -270,7 +270,7 @@ theorem coarseKraus_resolution :
 
 /-- **The coarse-graining map is trace-preserving completely positive.** -/
 theorem coarseMap_isChannel : IsChannel coarseMap :=
-  Matrix.rectangularKrausMap_isChannel _ coarseKraus_resolution
+  Kraus.isChannel_mapLM _ coarseKraus_resolution
 
 /-! ### The coarse-graining map on the physical closures -/
 
