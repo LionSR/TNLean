@@ -14,6 +14,7 @@ import QICLean.Algebra.Combinatorics.GraphDistanceTransport
 import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
 
 /-!
 # Degenerate periodic pair operators and isometric binary-tree tensor networks
@@ -177,15 +178,6 @@ theorem projBasisDim_eq_finrank_range {P : Matrix α α ℂ} (hP : IsStarProject
   have hfin := LinearMap.finrank_range_of_inj (f := toEuclideanLin (projBasisMatrix hP))
     (matrixLinearIsometry (projBasisMatrix hP) (projBasisMatrix_isIsometry hP)).injective
   rw [finrank_euclideanSpace_fin, range_projBasisMatrix hP] at hfin; exact hfin.symm
-
-/-- The trace of the orthogonal projection matrix onto `W` equals `dim W`. -/
-theorem trace_starProjectionMatrix (W : Submodule ℂ (EuclideanSpace ℂ α)) :
-    W.starProjectionMatrix.trace = (Module.finrank ℂ W : ℂ) := by
-  have hP := W.isStarProjection_starProjectionMatrix
-  rw [← projBasisMatrix_mul_conjTranspose hP, Matrix.trace_mul_comm,
-    projBasisMatrix_isIsometry hP, Matrix.trace_one, Fintype.card_fin,
-    projBasisDim_eq_finrank_range hP, Submodule.toEuclideanLin_starProjectionMatrix,
-    Submodule.range_starProjection]
 
 /-- **Rank-`n` quadratic-form spectral gap:**
 `Δ (‖v‖² - Re ⟨v, P₀ v⟩) ≤ Re ⟨v, H v⟩ - E₀ ‖v‖²`. -/
@@ -395,7 +387,8 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
     rw [hv.1 c, mul_one] at hsub
     exact hsub.trans (add_le_add
       (mul_le_mul_of_nonneg_right (hJ i) (Real.exp_pos _).le) (hd i).2.2.2)
-  refine ⟨Submodule.isStarProjection_starProjectionMatrix _, trace_starProjectionMatrix _,
+  refine ⟨Submodule.isStarProjection_starProjectionMatrix _,
+    Submodule.trace_starProjectionMatrix _,
     fun j ↦ ⟨hMherm j, ?_,
       norm_edgePartition_le_of_fibre_card periodicCoarseEdge a hJ0 (fun i ↦ (hd i).2.1) j
         (card_periodicCoarseEdge_fibre j).le,
@@ -826,7 +819,7 @@ theorem exists_periodicPhysicalHierarchy_isometricTTN {R J Δ : ℝ}
       inner_self_eq_norm_sq_to_K, hψ]; simp) hlow
   exact hasPeriodicHierarchyTTN_of_physical hM c₁ R Δ ℓ hℓ hℓR g hg hsuppG ψ Jb r
     φ hφ hkeep hnear htree fun {k} Φ hΦ hfix ↦ by
-      have hc := hcard Φ hΦ hfix; rw [trace_starProjectionMatrix] at hc
+      have hc := hcard Φ hΦ hfix; rw [Submodule.trace_starProjectionMatrix] at hc
       simpa [Nat.cast_mul] using hc
 
 /-- **Quantitative isometric binary TTN for a unique gapped ground state** (deriving eq. `(low)`

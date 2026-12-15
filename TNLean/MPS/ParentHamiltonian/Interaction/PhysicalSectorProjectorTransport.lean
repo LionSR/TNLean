@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.Interaction.PhysicalSectorKernelSupport
 import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Actual parent projectors on disjoint physical sectors
@@ -155,14 +156,13 @@ theorem physical_sum_state_decomposition_of_translationInvariant_projector_eq_ze
     (hR : 2 ≤ R) (hRM : R ≤ M) (ψ : MPVSpace (Fin (a + b)) M)
     (hzero : haveI : NeZero M := ⟨by omega⟩;
       Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
-      (Matrix.toEuclideanLin.symm
         ((S.map
             (Function.Embedding.piCongrRight
               (fun _ : Fin R ↦ Fin.castAddEmb b)).euclideanExtendByZero.toLinearMap ⊔
           T.map
             (Function.Embedding.piCongrRight
               (fun _ : Fin R ↦ Fin.natAddEmb a)).euclideanExtendByZero.toLinearMap)ᗮ
-          |>.starProjection.toLinearMap))).hamiltonian ψ = 0) :
+          |>.starProjectionMatrix)).hamiltonian ψ = 0) :
     ψ = Function.Embedding.euclideanExtendByZero
           (Function.Embedding.piCongrRight (fun _ : Fin M ↦ Fin.castAddEmb b))
           (WithLp.toLp 2 fun w ↦ ψ (fun i ↦ Fin.castAdd b (w i))) +
@@ -349,20 +349,19 @@ theorem physical_sector_hamiltonian_translationInvariant_embed
     (v : MPVSpace (Fin a) M) :
     haveI : NeZero M := ⟨by omega⟩;
     Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
-        (Matrix.toEuclideanLin.symm
-          ((S.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ e))
-              |>.euclideanExtendByZero.toLinearMap) ⊔
-            T.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ f))
-              |>.euclideanExtendByZero.toLinearMap))ᗮ.starProjection.toLinearMap))).hamiltonian
+        ((S.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ e))
+            |>.euclideanExtendByZero.toLinearMap) ⊔
+          T.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ f))
+            |>.euclideanExtendByZero.toLinearMap))ᗮ.starProjectionMatrix)).hamiltonian
         ((Function.Embedding.piCongrRight (fun _ : Fin M ↦ e)).euclideanExtendByZero v) =
       (Function.Embedding.piCongrRight (fun _ : Fin M ↦ e)).euclideanExtendByZero
         (Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
-          (Matrix.toEuclideanLin.symm Sᗮ.starProjection.toLinearMap)).hamiltonian v) := by
+          (Sᗮ.starProjectionMatrix)).hamiltonian v) := by
   have : NeZero M := ⟨by omega⟩
   simp only [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.sum_apply]
   refine Finset.sum_congr rfl fun i _ ↦
     toEuclideanLin_translationInvariant_term_extend_physical e hRM _ _ (fun w ↦ ?_) i v
-  rw [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
+  rw [Submodule.toEuclideanLin_starProjectionMatrix, Submodule.toEuclideanLin_starProjectionMatrix]
   exact physical_sector_parent_projection_embed e f h hR S T w
 
 /-- An embedded sector vector is annihilated by the combined periodic parent Hamiltonian exactly
@@ -378,14 +377,13 @@ theorem physical_sector_hamiltonian_translationInvariant_embed_eq_zero_iff
     (v : MPVSpace (Fin a) M) :
     haveI : NeZero M := ⟨by omega⟩;
     Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
-        (Matrix.toEuclideanLin.symm
-          ((S.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ e))
-              |>.euclideanExtendByZero.toLinearMap) ⊔
-            T.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ f))
-              |>.euclideanExtendByZero.toLinearMap))ᗮ.starProjection.toLinearMap))).hamiltonian
+        ((S.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ e))
+            |>.euclideanExtendByZero.toLinearMap) ⊔
+          T.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ f))
+            |>.euclideanExtendByZero.toLinearMap))ᗮ.starProjectionMatrix)).hamiltonian
         ((Function.Embedding.piCongrRight (fun _ : Fin M ↦ e)).euclideanExtendByZero v) = 0 ↔
       Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
-        (Matrix.toEuclideanLin.symm Sᗮ.starProjection.toLinearMap)).hamiltonian v = 0 := by
+        (Sᗮ.starProjectionMatrix)).hamiltonian v = 0 := by
   have : NeZero M := ⟨by omega⟩
   rw [physical_sector_hamiltonian_translationInvariant_embed e f h hR hRM S T v]
   let E := (Function.Embedding.piCongrRight (fun _ : Fin M ↦ e)).euclideanExtendByZero
@@ -404,34 +402,43 @@ theorem physical_sector_hamiltonian_translationInvariant_sum_eq_zero_iff
     (v : MPVSpace (Fin a) M) (w : MPVSpace (Fin b) M) :
     haveI : NeZero M := ⟨by omega⟩;
     Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
-        (Matrix.toEuclideanLin.symm
-          ((S.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ e))
-              |>.euclideanExtendByZero.toLinearMap) ⊔
-            T.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ f))
-              |>.euclideanExtendByZero.toLinearMap))ᗮ.starProjection.toLinearMap))).hamiltonian
+        ((S.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ e))
+            |>.euclideanExtendByZero.toLinearMap) ⊔
+          T.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ f))
+            |>.euclideanExtendByZero.toLinearMap))ᗮ.starProjectionMatrix)).hamiltonian
         ((Function.Embedding.piCongrRight (fun _ : Fin M ↦ e)).euclideanExtendByZero v +
           (Function.Embedding.piCongrRight (fun _ : Fin M ↦ f)).euclideanExtendByZero w) = 0 ↔
       Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
-          (Matrix.toEuclideanLin.symm Sᗮ.starProjection.toLinearMap)).hamiltonian v = 0 ∧
+          (Sᗮ.starProjectionMatrix)).hamiltonian v = 0 ∧
         Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
-          (Matrix.toEuclideanLin.symm Tᗮ.starProjection.toLinearMap)).hamiltonian w = 0 := by
+          (Tᗮ.starProjectionMatrix)).hamiltonian w = 0 := by
   have : NeZero M := ⟨by omega⟩
   let E := (Function.Embedding.piCongrRight (fun _ : Fin M ↦ e)).euclideanExtendByZero
   let F := (Function.Embedding.piCongrRight (fun _ : Fin M ↦ f)).euclideanExtendByZero
   let H := Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
-    (Matrix.toEuclideanLin.symm
-      ((S.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ e))
-          |>.euclideanExtendByZero.toLinearMap) ⊔
-        T.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ f))
-          |>.euclideanExtendByZero.toLinearMap))ᗮ.starProjection.toLinearMap))).hamiltonian
+    ((S.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ e))
+        |>.euclideanExtendByZero.toLinearMap) ⊔
+      T.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ f))
+        |>.euclideanExtendByZero.toLinearMap))ᗮ.starProjectionMatrix)).hamiltonian
   let G := Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
-    (Matrix.toEuclideanLin.symm Sᗮ.starProjection.toLinearMap)).hamiltonian
+    (Sᗮ.starProjectionMatrix)).hamiltonian
   let K := Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
-    (Matrix.toEuclideanLin.symm Tᗮ.starProjection.toLinearMap)).hamiltonian
+    (Tᗮ.starProjectionMatrix)).hamiltonian
   have hE : H (E v) = E (G v) :=
     physical_sector_hamiltonian_translationInvariant_embed e f h hR hRM S T v
   have hF : H (F w) = F (K w) := by
-    simpa only [sup_comm] using physical_sector_hamiltonian_translationInvariant_embed f e
+    have hproj : ∀ {U V : Submodule ℂ (MPVSpace (Fin d) R)},
+        U = V → Uᗮ.starProjectionMatrix = Vᗮ.starProjectionMatrix := by
+      rintro _ _ rfl; rfl
+    have hH : H = Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
+        ((T.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ f))
+            |>.euclideanExtendByZero.toLinearMap) ⊔
+          S.map ((Function.Embedding.piCongrRight (fun _ : Fin R ↦ e))
+            |>.euclideanExtendByZero.toLinearMap))ᗮ.starProjectionMatrix)).hamiltonian := by
+      dsimp only [H]
+      rw [hproj (sup_comm _ _)]
+    rw [hH]
+    exact physical_sector_hamiltonian_translationInvariant_embed f e
       (fun j i ↦ (h i j).symm) hR hRM T S w
   change H (E v + F w) = 0 ↔ G v = 0 ∧ K w = 0
   rw [map_add, hE, hF]
@@ -469,20 +476,19 @@ theorem ker_physical_sum_translationInvariant_projector
     (hR : 2 ≤ R) (hRM : R ≤ M) :
     haveI : NeZero M := ⟨by omega⟩;
     LinearMap.ker (Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
-      (Matrix.toEuclideanLin.symm
-        ((S.map
-            (Function.Embedding.piCongrRight
-              (fun _ : Fin R ↦ Fin.castAddEmb b)).euclideanExtendByZero.toLinearMap ⊔
-          T.map
-            (Function.Embedding.piCongrRight
-              (fun _ : Fin R ↦ Fin.natAddEmb a)).euclideanExtendByZero.toLinearMap)ᗮ
-          |>.starProjection.toLinearMap))).hamiltonian) =
+      ((S.map
+          (Function.Embedding.piCongrRight
+            (fun _ : Fin R ↦ Fin.castAddEmb b)).euclideanExtendByZero.toLinearMap ⊔
+        T.map
+          (Function.Embedding.piCongrRight
+            (fun _ : Fin R ↦ Fin.natAddEmb a)).euclideanExtendByZero.toLinearMap)ᗮ
+        |>.starProjectionMatrix)).hamiltonian) =
       (LinearMap.ker (Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
-        (Matrix.toEuclideanLin.symm Sᗮ.starProjection.toLinearMap)).hamiltonian)).map
+        (Sᗮ.starProjectionMatrix)).hamiltonian)).map
         (Function.Embedding.piCongrRight
           (fun _ : Fin M ↦ Fin.castAddEmb b)).euclideanExtendByZero.toLinearMap ⊔
       (LinearMap.ker (Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant M
-        (Matrix.toEuclideanLin.symm Tᗮ.starProjection.toLinearMap)).hamiltonian)).map
+        (Tᗮ.starProjectionMatrix)).hamiltonian)).map
         (Function.Embedding.piCongrRight
           (fun _ : Fin M ↦ Fin.natAddEmb a)).euclideanExtendByZero.toLinearMap := by
   have : NeZero M := ⟨by omega⟩

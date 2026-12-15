@@ -7,6 +7,7 @@ import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
 import QICLean.Algebra.Combinatorics.IndexInduction
 import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
 import Mathlib.Data.Fin.Embedding
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Physical sectors of a periodic projector kernel
@@ -83,13 +84,13 @@ theorem physical_label_eq_of_translationInvariant_projector_coeff_ne_zero
       label (ω ⟨0, by omega⟩) ≠ label (ω ⟨1, by omega⟩) → v ω = 0)
     (ψ : MPVSpace α M)
     (hzero : haveI : NeZero M := ⟨by omega⟩; Matrix.toEuclideanLin (translationInvariant M
-      (Matrix.toEuclideanLin.symm Sᗮ.starProjection.toLinearMap)).hamiltonian ψ = 0)
+      (Sᗮ.starProjectionMatrix)).hamiltonian ψ = 0)
     (σ : (Fin M → α)) (hσ : ψ σ ≠ 0) :
     ∀ i : Fin M, label (σ i) = label (σ ⟨0, by omega⟩) := by
   have : NeZero M := ⟨by omega⟩
   let _ : NeZero M := ⟨by omega⟩
-  have hh : (Matrix.toEuclideanLin.symm Sᗮ.starProjection.toLinearMap).PosSemidef := by
-    rw [← Matrix.isPositive_toEuclideanLin_iff, LinearEquiv.apply_symm_apply]
+  have hh : (Sᗮ.starProjectionMatrix).PosSemidef := by
+    rw [← Matrix.isPositive_toEuclideanLin_iff, Submodule.toEuclideanLin_starProjectionMatrix]
     exact (Submodule.isSymmetricProjection_starProjection Sᗮ).isPositive
   have hsections := (toEuclideanLin_hamiltonian_translationInvariant_eq_zero_iff_sections
     hRM _ hh ψ).mp hzero
@@ -98,7 +99,7 @@ theorem physical_label_eq_of_translationInvariant_projector_coeff_ne_zero
     let v := LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i σ) ψ
     have hlocal : Sᗮ.starProjection v = 0 := by
       have h := hsections i σ
-      rwa [LinearEquiv.apply_symm_apply] at h
+      rwa [Submodule.toEuclideanLin_starProjectionMatrix] at h
     have hv : v ∈ S := by
       rw [Submodule.starProjection_orthogonal'] at hlocal
       have hsub : v - S.starProjection v = 0 := by
@@ -140,7 +141,7 @@ theorem coeff_eq_zero_of_translationInvariant_projector_of_physical_labels_ne
       label (ω ⟨0, by omega⟩) ≠ label (ω ⟨1, by omega⟩) → v ω = 0)
     (ψ : MPVSpace α M)
     (hzero : haveI : NeZero M := ⟨by omega⟩; Matrix.toEuclideanLin (translationInvariant M
-      (Matrix.toEuclideanLin.symm Sᗮ.starProjection.toLinearMap)).hamiltonian ψ = 0)
+      (Sᗮ.starProjectionMatrix)).hamiltonian ψ = 0)
     (σ : (Fin M → α)) (i j : Fin M) (hij : label (σ i) ≠ label (σ j)) : ψ σ = 0 := by
   have : NeZero M := ⟨by omega⟩
   by_contra hσ

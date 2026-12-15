@@ -211,7 +211,7 @@ private theorem posDef_sqrt_and_invSqrt {X : Type*} [Fintype X] [DecidableEq X]
       hcomm (fun t ↦ ((Real.sqrt t)⁻¹ : ℂ)) A hA⟩⟩
   · simp only [P, D, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
-    congr 2
+    congr 2; congr 1; funext i; simp
   · simp only [Pinv, Di, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
       Matrix.diagonal_conjTranspose, Matrix.mul_assoc]
     congr 2; congr 1; funext i; simp

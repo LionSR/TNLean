@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoInhomogeneousUnitary
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Depth-0 disorder removal and spectral helpers for `2 × 2` regular PEPS parents
@@ -400,7 +401,7 @@ private def plaquetteGroundSpaceHetES (a : TV → (Fin 4 → G) → Fin d → �
 `(torusLabelledPlaquetteGroundSpaceHet a q)ᗮ`. Source: SCP10, Section 5. -/
 def torusLabelledPlaquetteProjectorHet (a : TV → (Fin 4 → G) → Fin d → ℂ) (q : TV) :
     Matrix (RP (PR q)) (RP (PR q)) ℂ :=
-  Matrix.toEuclideanLin.symm (plaquetteGroundSpaceHetES a q)ᗮ.starProjection.toLinearMap
+  (plaquetteGroundSpaceHetES a q)ᗮ.starProjectionMatrix
 
 /-- Site-dependent canonical `2 × 2` plaquette-projector interaction on `TorusVertex`. SCP10, §5. -/
 def torusLabelledPlaquetteInteractionHet (a : TV → (Fin 4 → G) → Fin d → ℂ) :
@@ -551,7 +552,7 @@ private theorem piKronecker_mul_torusLabelledPlaquetteProjectorHet_mul_conjTrans
     Matrix.toEuclideanLin (torusLabelledPlaquetteProjectorHet (fun _ ↦ a₀) q)
   ext1 y
   simp only [Matrix.toLpLin_mul_same, LinearMap.comp_apply, torusLabelledPlaquetteProjectorHet,
-    LinearEquiv.apply_symm_apply]
+    Submodule.toEuclideanLin_starProjectionMatrix]
   have hmapP :=
     Uq.toLinearIsometry.map_starProjection (plaquetteGroundSpaceHetES a q)ᗮ (Uq.symm y)
   refine hmapP.trans ?_

@@ -101,7 +101,7 @@ noncomputable def prefixBasisProjection
     let W : Submodule ℂ (EuclideanSpace ℂ (RegionalConfig k)) :=
       Submodule.span ℂ (Set.range (fun i : Fin (min D (Fintype.card (RegionalConfig k))) ↦
         b ⟨k, hk⟩ (Fin.castLE (Nat.min_le_right D _) i)))
-    Matrix.toEuclideanLin.symm W.starProjection.toLinearMap
+    W.starProjectionMatrix
   else 1
 
 /-- Internal leading-span projections have rank at most the requested bound.
@@ -114,7 +114,7 @@ private theorem rank_prefixBasisProjection_le
     Matrix.rank_eq_finrank_range_toLin _
       (EuclideanSpace.basisFun (RegionalConfig k) ℂ).toBasis
       (EuclideanSpace.basisFun (RegionalConfig k) ℂ).toBasis]
-  rw [← Matrix.toEuclideanLin_eq_toLin_orthonormal, LinearEquiv.apply_symm_apply]
+  rw [← Matrix.toEuclideanLin_eq_toLin_orthonormal, Submodule.toEuclideanLin_starProjectionMatrix]
   rw [Submodule.range_starProjection]
   exact (finrank_range_le_card (R := ℂ)
     (fun i : Fin (min D (Fintype.card (RegionalConfig k))) ↦

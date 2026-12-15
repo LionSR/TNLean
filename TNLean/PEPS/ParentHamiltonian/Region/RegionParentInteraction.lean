@@ -61,7 +61,7 @@ Source: arXiv:2011.12127, positive interactions with the prescribed kernel,
 lines 2003–2011. -/
 noncomputable def canonicalRegionParentInteraction (A : Tensor Γ d) (R : Finset V) :
     Matrix (RegionPhysicalConfig (d := d) R) (RegionPhysicalConfig (d := d) R) ℂ :=
-  Matrix.toEuclideanLin.symm (regionGroundSpaceES A R)ᗮ.starProjection.toLinearMap
+  (regionGroundSpaceES A R)ᗮ.starProjectionMatrix
 
 /-- The canonical parent interaction is positive semidefinite.
 Source: arXiv:2011.12127, lines 2003–2011. -/
@@ -81,7 +81,7 @@ theorem ker_canonicalRegionParentInteraction (A : Tensor Γ d) (R : Finset V) :
       (regionGroundSpaceES A R)ᗮ.starProjection (WithLp.toLp 2 ψ) := by
     change Matrix.toEuclideanLin (canonicalRegionParentInteraction A R)
       (WithLp.toLp 2 ψ) = _
-    rw [canonicalRegionParentInteraction, LinearEquiv.apply_symm_apply]
+    rw [canonicalRegionParentInteraction, Submodule.toEuclideanLin_starProjectionMatrix]
     rfl
   change canonicalRegionParentInteraction A R *ᵥ ψ = 0 ↔ _
   rw [← WithLp.toLp_eq_zero (p := 2), hact,

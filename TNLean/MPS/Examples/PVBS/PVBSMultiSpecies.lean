@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.PVBS.PVBSComplexPhaseGap
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Multi-species product vacua with boundary states
@@ -57,7 +58,7 @@ noncomputable def pvbsMultiTwoSiteGroundSpace (q : Fin n → ℂ) (η : Fin n �
 /-- Two-site orthogonal projector `h_{q, η}` onto `(pvbsMultiTwoSiteGroundSpace q η)ᗮ`. -/
 noncomputable def pvbsMultiLocalMatrix (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ) :
     Matrix (Cfg (n + 1) 2) (Cfg (n + 1) 2) ℂ :=
-  toEuclideanLin.symm (pvbsMultiTwoSiteGroundSpace q η)ᗮ.starProjection.toLinearMap
+  (pvbsMultiTwoSiteGroundSpace q η)ᗮ.starProjectionMatrix
 /-- Closed-form local projector formula on label pair `(a, b)` with amplitudes `x` and `y`. -/
 noncomputable def pvbsLocalStep (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ) (a b : Fin (n + 1))
     (x y : ℂ) : ℂ :=
@@ -98,16 +99,13 @@ private theorem extE_mul_swap (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1))
   rw [extE_conj hη a b, mul_star_norm_sq, extE_norm hη]; norm_num
 /-- `pvbsMultiLocalMatrix q η` is a Hermitian orthogonal projection (`IsStarProjection`). -/
 theorem isStarProjection_pvbsMultiLocalMatrix (η : Fin n → Fin n → ℂ) :
-    IsStarProjection (pvbsMultiLocalMatrix q η) := by
-  have h : (toEuclideanLin (pvbsMultiLocalMatrix q η)).IsSymmetricProjection := by
-    rw [pvbsMultiLocalMatrix, toEuclideanLin.apply_symm_apply]
-    exact Submodule.isSymmetricProjection_starProjection _
-  exact ⟨toEuclideanLin.injective (by rw [Matrix.toEuclideanLin_mul]; exact h.isIdempotentElem.eq),
-    (Matrix.isSymmetric_toEuclideanLin_iff.mp h.isSymmetric).isSelfAdjoint⟩
+    IsStarProjection (pvbsMultiLocalMatrix q η) :=
+  Submodule.isStarProjection_starProjectionMatrix _
 /-- `pvbsMultiLocalMatrix q η` is positive semidefinite. -/
 theorem posSemidef_pvbsMultiLocalMatrix (η : Fin n → Fin n → ℂ) :
     (pvbsMultiLocalMatrix q η).PosSemidef := by
-  rw [← Matrix.isPositive_toEuclideanLin_iff, pvbsMultiLocalMatrix, toEuclideanLin.apply_symm_apply]
+  rw [← Matrix.isPositive_toEuclideanLin_iff, pvbsMultiLocalMatrix,
+    Submodule.toEuclideanLin_starProjectionMatrix]
   exact (Submodule.isSymmetricProjection_starProjection _).isPositive
 private theorem pvbsLocalStep_eq_zero_of_rel {q : Fin n → ℂ} {a b : Fin (n + 1)} (hab : a ≠ b)
     {x y : ℂ} (hd : ‖extP q a‖ ^ 2 + ‖extP q b‖ ^ 2 ≠ 0)
@@ -144,7 +142,7 @@ theorem pvbsMultiLocalMatrix_mulVec_apply (hη : IsPVBSExchangePhase η) (v : Cf
         (v ![b, a] * extE η b a * extE η a b) * mul_star_norm_sq qa⟩
   refine congrArg (fun u : MSpace n 2 => u σ) (show toEuclideanLin (pvbsMultiLocalMatrix q η)
       (WithLp.toLp 2 v) = w by
-    rw [pvbsMultiLocalMatrix, toEuclideanLin.apply_symm_apply]
+    rw [pvbsMultiLocalMatrix, Submodule.toEuclideanLin_starProjectionMatrix]
     refine Submodule.eq_starProjection_of_mem_orthogonal
       (K := (pvbsMultiTwoSiteGroundSpace q η)ᗮ) ?_ (Submodule.le_orthogonal_orthogonal _ ?_)
     · rw [Submodule.mem_orthogonal]; intro u hu

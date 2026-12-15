@@ -120,7 +120,7 @@ theorem mem_leftSupportSubmodule {k : ℕ} {S : Set (LeftBlockVector L q k)}
 `k` sites. -/
 noncomputable def spanProjection {k : ℕ} (S : Set (LeftBlockVector L q k)) :
     LeftBlockMatrix L q k :=
-  Matrix.toEuclideanLin.symm (Submodule.span ℂ S).starProjection.toLinearMap
+  (Submodule.span ℂ S).starProjectionMatrix
 
 /-- As an operator, the matrix `spanProjection S` is the projection onto `Span(S)`. -/
 theorem toEuclideanLin_spanProjection {k : ℕ} (S : Set (LeftBlockVector L q k)) :

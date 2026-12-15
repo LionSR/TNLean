@@ -11,6 +11,7 @@ import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
 import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension
 import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
 import Mathlib.LinearAlgebra.Dimension.Constructions
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Nonuniform labelled-bond torus parent classification (`width, height ≥ 2`) and odd-period no-go
@@ -308,7 +309,7 @@ def torusLabelledDependentPlaquetteProjector [∀ v, Fintype (Phys v)]
     (A : (v : TV) → LocalConfig tTail tHead D v → Phys v → ℂ) (q : TV) :
     Matrix (ManyBody.RegionConfig Phys (PR q)) (ManyBody.RegionConfig Phys (PR q)) ℂ := by
   classical
-  exact Matrix.toEuclideanLin.symm (depPlaquetteGroundSpaceES D A q)ᗮ.starProjection.toLinearMap
+  exact (depPlaquetteGroundSpaceES D A q)ᗮ.starProjectionMatrix
 
 /-- The canonical orthogonal projector is a valid plaquette parent interaction. SCP10, §5. -/
 theorem isTorusLabelledDependentPlaquetteParent_projector [∀ v, Fintype (Phys v)]
@@ -322,7 +323,8 @@ theorem isTorusLabelledDependentPlaquetteParent_projector [∀ v, Fintype (Phys 
   have htoLp : WithLp.toLp 2 (torusLabelledDependentPlaquetteProjector D A q *ᵥ ψ) =
       (depPlaquetteGroundSpaceES D A q)ᗮ.starProjection (WithLp.toLp 2 ψ) := by
     change Matrix.toEuclideanLin (torusLabelledDependentPlaquetteProjector D A q) _ = _
-    rw [torusLabelledDependentPlaquetteProjector, LinearEquiv.apply_symm_apply]; rfl
+    rw [torusLabelledDependentPlaquetteProjector, Submodule.toEuclideanLin_starProjectionMatrix]
+    rfl
   rw [← WithLp.toLp_eq_zero (p := 2), htoLp,
     Submodule.starProjection_apply_eq_zero_iff, Submodule.orthogonal_orthogonal]
   simp [depPlaquetteGroundSpaceES]
