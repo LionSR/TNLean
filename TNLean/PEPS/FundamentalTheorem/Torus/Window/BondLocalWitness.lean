@@ -42,8 +42,9 @@ torus arc-window injectivity hypotheses.
 
 ## The port verdict
 
-The one-dimensional operator-transport mechanism `MPSChainTensor.exists_insertionHom`
-(`TNLean/PEPS/CycleMPSChainOverlapInsertion.lean`) builds a multiplicative bond homomorphism from
+The one-dimensional operator-transport mechanism `VaryingChainTensor.exists_insertionAlgEquiv`
+(`TNLean/PEPS/FundamentalTheorem/Cycle/VaryingChainOverlapCapstone.lean`) builds a multiplicative
+bond isomorphism from
 *window spanning*: a length-`L` chain window has a left bond and a right bond, both of dimension
 `D`, so the window product is a `D × D` matrix and window injectivity is the statement that these
 products span the full matrix algebra at the single bond.  In two dimensions a single end window

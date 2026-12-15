@@ -38,7 +38,8 @@ leg shared by the two windows; every other open leg of each window crosses the b
 This is the geometric content of the source's "the comparison of the first and the last window"
 and the reason the matrix extracted by the standard two-sided argument lives on the one bond
 `e` (arXiv:1804.04964, the matrix-level extraction
-`MPSChainTensor.exists_bondOperator_of_intertwine_span` after `eq:inj_O->X_argument`, line 377
+`VaryingChainTensor.exists_bondOperator_of_intertwine_span_rect` after `eq:inj_O->X_argument`,
+line 377
 of `Papers/1804.04964/paper_normal.tex`).
 
 ## References
@@ -209,15 +210,17 @@ theorem not_isRegionBoundaryEdge_horizontalStaircaseEndPair_referenceEdge
     (by rw [show (a : ZMod width) + ((L - 1 : ℕ) : ZMod width) = ((a + L - 1 : ℕ) : ZMod width)
           by rw [show a + L - 1 = a + (L - 1) by omega]; push_cast; ring,
         ZMod.val_natCast_of_lt (by omega)]; omega)
-  -- The lower endpoint `e.1.1 = (a + L - 1, b + K - 1)` lies in the left window.
-  have hin1 : e.1.1 ∈ horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K := by
+  -- The lower endpoint `e.val.1 = (a + L - 1, b + K - 1)` lies in the left window.
+  have hin1 :
+      e.val.1 ∈ horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K := by
     rw [he, horizontalStaircaseReferenceEdge, hep.1, horizontalStaircaseLeftWindow,
       mem_torusArcRectangle]
     refine ⟨?_, ?_⟩
     · rw [add_sub_cancel_left, ZMod.val_natCast_of_lt (by omega)]; omega
     · rw [add_sub_cancel_left, ZMod.val_natCast_of_lt (by omega)]; omega
-  -- The upper endpoint `e.1.2 = (a + L, b + K - 1)` lies in the right window.
-  have hin2 : e.1.2 ∈ horizontalStaircaseRightWindow ((a : ZMod width), (b : ZMod height)) L K := by
+  -- The upper endpoint `e.val.2 = (a + L, b + K - 1)` lies in the right window.
+  have hin2 :
+      e.val.2 ∈ horizontalStaircaseRightWindow ((a : ZMod width), (b : ZMod height)) L K := by
     rw [he, horizontalStaircaseReferenceEdge, hep.2, horizontalStaircaseRightWindow,
       mem_torusArcRectangle]
     refine ⟨?_, ?_⟩

@@ -629,7 +629,7 @@ out.
   `MPSChainTensor.isWindowInjective_const`,
   `VaryingChainTensor.isWindowInjective_of_mpsChain`,
   `TNLean.PEPS.fundamentalTheorem_varyingNormalMPSChain_of_overlap`, and
-  `TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_varying`.
+  `TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_overlap`.
 - **Caveat:** window injectivity requires `[NeZero n]`; the varying-dimension
   overlapping-window Fundamental Theorem requires `n ≥ 2 * L + 1` and positive
   bond dimensions `∀ k, 0 < D k`.

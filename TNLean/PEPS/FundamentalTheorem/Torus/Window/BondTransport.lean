@@ -50,7 +50,7 @@ The forward-transfer *multiplicativity* `hmul` --- the homomorphism `M · M' ↦
 (transfer of M')` the witness `exists_windowEdgeCoeffIdentityWitness_of_coeffTransfer` consumes ---
 is a *different* statement.  It needs the product of two operations on the bond `e` to split at the
 intermediate bond index, which in one dimension comes from the length-`L` window product spanning
-the full bond algebra (the `LinearMap.ext_on_range` step of `MPSChainTensor.exists_insertionHom`).
+the full bond algebra (the `VaryingChainTensor.exists_insertionAlgEquiv` step).
 A two-dimensional `L × K` window touches `e` with one endpoint, so its `e`-restricted family is a
 family of vectors on `Fin (bondDim e)`, never a square-matrix span; the transport this file builds
 carries a *single* operation and provides no such splitting.  The source-faithful multiplicativity
@@ -97,7 +97,7 @@ noncomputable def scaledBondInsert (B : Tensor (torusGraph width height) d) (R :
     (f : {f : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge
       (G := torusGraph width height)
       R f})
-    (c : ℂ) (M : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) :
+    (c : ℂ) (M : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) :
     RegionInsert (G := torusGraph width height) (d := d) B R :=
   fun ν σ => c * bondInsertedRegionInsert (G := torusGraph width height) B R f M ν σ
 
@@ -107,7 +107,7 @@ theorem deformedRegionStateAssembled_scaledBondInsert (R : Finset _)
     (f : {f : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge
       (G := torusGraph width height)
       R f})
-    (c : ℂ) (M : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)
+    (c : ℂ) (M : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)
     (cfg : TorusVertex width height → Fin d) :
     deformedRegionStateAssembled (G := torusGraph width height) B R
         (scaledBondInsert (d := d) B R f c M) cfg =

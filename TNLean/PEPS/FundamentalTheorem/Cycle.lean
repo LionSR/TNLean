@@ -10,9 +10,6 @@ Authors: TNLean contributors
 
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleBlockingData
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleFundamentalTheorem
-import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSChainOverlapCapstone
-import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSChainOverlapInsertion
-import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSChainOverlapWindow
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSConstantDescription
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSFundamentalTheorem
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSOverlapCapstone

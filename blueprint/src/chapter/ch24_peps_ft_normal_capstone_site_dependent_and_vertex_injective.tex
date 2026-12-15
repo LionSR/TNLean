@@ -3,13 +3,12 @@
 The source states its Lemma~5 for site-dependent tensors: five sites
 carrying tensors $A_1, \ldots, A_5$ whose two-site windows are injective.
 While the previous results focus on a repeated tensor, the site-dependent setting
-treats chains carrying a distinct tensor per site. Windows are arcs of consecutive sites,
-and the closed-chain corollary delivers one gauge per bond. The first group of
-matrix-chain statements below fixes one physical dimension $d$ and one bond
-dimension $D$; the varying-dimension development that follows removes both
-restrictions, allowing site-dependent physical dimensions $d_k$ and positive
-bond dimensions $D_k$ and deriving bond-dimension equality $D_A(k)=D_B(k)$
-unconditionally at $n\ge 2L+1$. For the Applications-section translational-invariance
+treats chains carrying a distinct tensor per site with arbitrary site-dependent
+physical dimensions $d_k$ and positive bond dimensions $D_k$. Windows are arcs
+of consecutive sites, and the closed-chain theorem derives bond-dimension
+equality $D_A(k)=D_B(k)$ unconditionally at $n\ge 2L+1$ and delivers one gauge
+per bond; specializing to uniform $d$ and $D$ recovers the matrix-chain
+corollary. For the Applications-section translational-invariance
 corollary, the cycle-graph formulation instead retains one dimension $D_e$ per
 bond, derives their equality from the injective Fundamental Theorem, and then
 identifies the virtual spaces to construct the repeated tensor in the source's
@@ -49,202 +48,6 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     For $|x|=1$, $A_{(s)}^{i}=A_s^i$ by (\ref{eq:peps_chain_arc_product}).
 \end{proof}
 
-\begin{lemma}[Arc spanning from window injectivity]%
-    \label{lem:isWindowInjective_arc_span}
-    \lean{MPSChainTensor.IsWindowInjective.arc_span}
-    \leanok
-    \uses{def:chain_arc_window_injective}
-    If $A=(A_0,\ldots,A_{n-1})$ is window injective at length $L>0$
-    (Definition~\ref{def:chain_arc_window_injective}), then
-    $\spn\{A_{(s)}^x:|x|=m\}=\MN{D}$ for every $m \ge L$ and every site $s$
-    (cf.\ Lemma~\ref{lem:isNBlkInjective_of_le};
-    \cite[Section~``Normal MPS: alternative proof'']{Molnar2018NormalPEPS}).
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:chain_arc_window_injective}
-    By induction on $m\ge L$: writing $\Id=\sum_{|u|=L}\alpha_u A_{(s)}^u$
-    expresses any $P\in\MN{D}$ as
-    $\sum_{i,|w|=L-1}\alpha_{iw} A_s^i\bigl(A_{(s+1)}^w P\bigr)$, and expanding
-    each $A_{(s+1)}^w P$ in $\{A_{(s+1)}^y:|y|=m\}$ yields a combination of
-    $\{A_{(s)}^z:|z|=m+1\}$.
-\end{proof}
-
-\begin{lemma}[Cancellation against a spanning matrix family]
-    \label{lem:chain_spanning_matrix_cancellation}
-    \lean{MPSChainTensor.eq_of_span_mul_left,
-        MPSChainTensor.eq_of_mul_span_right}
-    \leanok
-    Let $I$ be an arbitrary index set, and let
-    $W_i\in\MN{D}$, $i\in I$, span $\MN{D}$ over $\C$.
-    For $X,Y\in\MN{D}$, either of the identities
-    \begin{align}
-        W_iX=W_iY\quad(\forall i\in I),
-        \qquad\text{or}\qquad
-        XW_i=YW_i\quad(\forall i\in I)
-        \label{eq:chain_spanning_matrix_cancellation}
-    \end{align}
-    implies $X=Y$. This is the uniqueness argument for virtual insertions
-    in \cite[Lemma~5]{Molnar2018NormalPEPS}; no finiteness condition on
-    $I$ is needed.
-\end{lemma}
-\begin{proof}\leanok
-    For the first identity, the linear maps $\rho_X(W)=WX$ and $\rho_Y(W)=WY$
-    on $\MN{D}$ agree on every $W_i$. Since the $W_i$ span $\MN{D}$,
-    $\rho_X=\rho_Y$, and
-    \begin{align}
-        X=\rho_X(\Id)=\rho_Y(\Id)=Y.
-    \end{align}
-    For the second identity, apply the same argument to
-    $\lambda_X(W)=XW$ and $\lambda_Y(W)=YW$.
-\end{proof}
-
-\begin{lemma}[Bond-operator extraction from overlapping windows,
-        site-dependent form]%
-    \label{lem:chain_overlapWindow_exists_bondOperator}
-    \lean{MPSChainTensor.overlapWindow_exists_bondOperator}
-    \leanok
-    \uses{def:chain_arc_window_injective}
-    Let $0<L$, $2L+1\le n$, let $A=(A_0,\ldots,A_{n-1})$ with $A_s\in\MN{D}^d$
-    be window injective at length $L$, and fix a site $r$. Let
-    $C_0, \ldots, C_L:\{0,\ldots,d-1\}^L\to\MN{D}$ satisfy, for all $0\le j<L$,
-    $|p|=j$, $|u|=L+1$, and $|s|=n-j-L-1$,
-    \begin{align}
-         & \tr\bigl(A_{(r)}^p C_j(u_1\cdots u_L)
-        A_{r+j+L}^{u_{L+1}}A_{(r+j+L+1)}^s\bigr)
-        \notag                                   \\
-         & \qquad
-        =\tr\bigl(A_{(r)}^p A_{r+j}^{u_1}
-        C_{j+1}(u_2\cdots u_{L+1})A_{(r+j+L+1)}^s\bigr).
-        \notag
-    \end{align}
-    Then there exists a unique $X\in\MN{D}$ such that
-    \begin{align}
-        C_0(a) & = A_{(r)}^a X,  &
-        C_L(b) & = X A_{(r+L)}^b
-        \qquad (|a|=|b|=L),
-        \label{eq:peps_chain_bond_operator}
-    \end{align}
-    establishing \cite[Lemma~5]{Molnar2018NormalPEPS}
-    (with constant specialization Lemma~\ref{lem:overlapWindow_exists_bondOperator}).
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:isWindowInjective_arc_span,def:chain_arc_window_injective,lem:chain_spanning_matrix_cancellation}
-    Since $n-L-1\ge L$, Lemma~\ref{lem:isWindowInjective_arc_span} and trace
-    nondegeneracy strip the complementary arc to give
-    $C_j(u_1\cdots u_L)A_{r+j+L}^{u_{L+1}}=A_{r+j}^{u_1}C_{j+1}(u_2\cdots u_{L+1})$
-    for $0\le j<L$. Chaining $j=0,\ldots,L-1$ yields
-    $C_0(a)A_{(r+L)}^b=A_{(r)}^aC_L(b)$ for all $|a|=|b|=L$. Choosing $\alpha_b$
-    with $\sum_b\alpha_bA_{(r+L)}^b=\Id$ and setting $X:=\sum_b\alpha_bC_L(b)$
-    gives $A_{(r)}^a X=C_0(a)$ and $X A_{(r+L)}^b=C_L(b)$;
-    Lemma~\ref{lem:chain_spanning_matrix_cancellation} makes $X$ unique.
-\end{proof}
-
-\begin{lemma}[Arc transfer between same-state chains]%
-    \label{lem:exists_arcTransport}
-    \lean{MPSChainTensor.exists_arcTransport}
-    \leanok
-    \uses{def:chain_arc_window_injective,def:non_ti_chain}
-    Let site-dependent chains $A,B$ on $n$ sites generate the same closed-chain
-    state, let $k+q=n$, and suppose $\spn\{A_{(s)}^x:|x|=k\}=\MN{D}$ and
-    $\spn\{A_{(s+k)}^y:|y|=q\}=\MN{D}$. Then there exists a linear map
-    $\Lambda:\MN{D}\to\MN{D}$ such that $\Lambda(A_{(s)}^x)=B_{(s)}^x$ for all
-    $|x|=k$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:exists_mpvTransport,def:chain_arc_window_injective}
-    As in Lemma~\ref{lem:exists_mpvTransport}, define
-    $\Psi_A(M)_y=\tr(M A_{(s+k)}^y)$ and $\Psi_B(M)_y=\tr(M B_{(s+k)}^y)$
-    ($|y|=q$). Injectivity of $\Psi_A$ and the equality
-    $\Psi_A(A_{(s)}^x)_y=\tr(A_{(s)}^{xy})=\tr(B_{(s)}^{xy})=\Psi_B(B_{(s)}^x)_y$
-    give $\Lambda=\Psi_B^{-1}\circ\Psi_A$.
-\end{proof}
-
-\begin{lemma}[The insertion correspondence is an algebra homomorphism,
-        site-dependent form]%
-    \label{lem:chain_exists_insertionHom}
-    \lean{MPSChainTensor.exists_insertionHom}
-    \lean{MPSChainTensor.insertionHom_unique}
-    \leanok
-    \uses{def:chain_arc_window_injective,def:non_ti_chain}
-    Let $0<L$, $2L+1\le n$, let $A$ and $B$ be site-dependent chains on $n$
-    sites, each window injective at length $L$, generating the same
-    closed-chain state, and fix a site $r$. Then there exists a unique linear
-    map $\Phi:\MN{D}\to\MN{D}$ such that
-    \begin{align}
-        \tr(X A_{(r+L)}^w) = \tr\bigl(\Phi(X) B_{(r+L)}^w\bigr)
-        \qquad (X\in\MN{D},\ |w|=n),
-        \label{eq:peps_chain_insertion_hom}
-    \end{align}
-    and $\Phi$ is a unital algebra homomorphism, establishing the closing clause
-    of \cite[Lemma~5]{Molnar2018NormalPEPS}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:chain_overlapWindow_exists_bondOperator,lem:exists_arcTransport,lem:isWindowInjective_arc_span}
-    For $X\in\MN{D}$ and $0\le j\le L$, transfer the deformed window
-    $u\mapsto A_{(r+j)}^{u_1\cdots u_{L-j}} X A_{(r+L)}^{u_{L-j+1}\cdots u_L}$
-    to $B$ via $\Lambda_{r+j}$ (Lemma~\ref{lem:exists_arcTransport}) to obtain
-    $C_j$, and extract $\Phi(X)\in\MN{D}$ via
-    Lemma~\ref{lem:chain_overlapWindow_exists_bondOperator}. Uniqueness in
-    (\ref{eq:peps_chain_bond_operator}) makes $\Phi$ linear, unital, and
-    multiplicative; expanding $X$ in $\{A_{(r+L)}^b:|b|=L\}$ gives
-    (\ref{eq:peps_chain_insertion_hom}), which uniquely determines $\Phi$ by
-    Lemma~\ref{lem:isWindowInjective_arc_span} at length $n$ and trace
-    nondegeneracy.
-\end{proof}
-
-\begin{lemma}[Conjugate arc products at every bond, site-dependent form]%
-    \label{lem:chain_exists_conjugation_of_sameState}
-    \lean{MPSChainTensor.exists_conjugation_of_sameState}
-    \leanok
-    \uses{def:chain_arc_window_injective,def:non_ti_chain}
-    Under the hypotheses of Lemma~\ref{lem:chain_exists_insertionHom} with
-    $D>0$, for every site $p$ there exists $Z_p\in\GL_D(\C)$ such that
-    \begin{align}
-        B_{(p)}^w = Z_p A_{(p)}^w Z_p^{-1}
-        \qquad (|w|=n).
-        \label{eq:peps_chain_conj_full_length}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:chain_exists_insertionHom}
-    By Lemma~\ref{lem:chain_exists_insertionHom}, $\Phi$ is a unital
-    endomorphism of $\MN{D}$, hence an inner automorphism
-    $\Phi(X)=Z_p^{-1} X Z_p$ by Skolem--Noether
-    (Theorem~\cite[``Skolem--Noether'']{QICLean2026Blueprint}); substituting
-    into (\ref{eq:peps_chain_insertion_hom}) at $r+L\equiv p$ and using trace
-    nondegeneracy gives (\ref{eq:peps_chain_conj_full_length}).
-\end{proof}
-
-\begin{corollary}[Fundamental Theorem for site-dependent normal closed
-        chains at $n \ge 2L + 1$]%
-    \label{cor:fundamentalTheorem_normalMPSChain_of_overlap}
-    \lean{TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_overlap}
-    \leanok
-    \uses{def:chain_arc_window_injective,def:non_ti_chain}
-    Let $0<L$, $2L+1\le n$, $D>0$, and let $A,B$ be site-dependent chains on
-    $n$ sites, each window injective at length $L$, generating the same
-    closed-chain state. Then there exist invertible matrices
-    $(Z_v)_{v=0}^{n-1}$ ($Z_n\equiv Z_0$) such that
-    \begin{align}
-        B_v^i = Z_v A_v^i Z_{v+1}^{-1}
-        \qquad (0\le v<n,\ 0\le i<d)
-        \label{eq:peps_site_dependent_chain_gauge}
-    \end{align}
-    \cite[Section~``Normal MPS: alternative proof'']{Molnar2018NormalPEPS}.
-\end{corollary}
-\begin{proof}\leanok
-    \uses{lem:chain_exists_conjugation_of_sameState,lem:chain_overlapWindow_exists_bondOperator,lem:isWindowInjective_arc_span}
-    For $L\le m\le n-L$, combining (\ref{eq:peps_chain_conj_full_length}) at
-    $p$ and $p+m$ with Lemma~\ref{lem:chain_overlapWindow_exists_bondOperator}
-    and Lemma~\ref{lem:isWindowInjective_arc_span} gives
-    $B_{(p)}^u = c_{p,m} Z_p A_{(p)}^u Z_{p+m}^{-1}$ ($c_{p,m}\in\C^\times$,
-    $|u|=m$). Comparing $m=L+1$ with $m=L$ strips a single site to yield
-    $B_v^i = \mu_v Z_v A_v^i Z_{v+1}^{-1}$ ($\mu_v\in\C^\times$). Multiplying
-    around the cycle against a nonzero length-$n$ arc product forces
-    $\prod_{v=0}^{n-1}\mu_v=1$, and rescaling $Z_v$ by $\prod_{k<v}\mu_k^{-1}$
-    absorbs $\mu_v$ into (\ref{eq:peps_site_dependent_chain_gauge}).
-\end{proof}
-
 \begin{definition}[Varying-dimension periodic chains, arc products, and window
         injectivity]%
     \label{def:varying_chain_arc_window_injective}
@@ -252,6 +55,8 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     \lean{VaryingChainTensor.arcEval}
     \lean{VaryingChainTensor.cycleEval}
     \lean{VaryingChainTensor.coeff}
+    \lean{VaryingChainTensor.coeff_eq_sum_cyclic}
+    \lean{VaryingChainTensor.coeff_varyingBondChain}
     \lean{VaryingChainTensor.IsWindowInjective}
     \leanok
     Let $n\ge 1$, let $d_0,\ldots,d_{n-1}\in\N$ be local physical dimensions,
@@ -439,6 +244,7 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     \label{lem:varying_exists_insertionAlgEquiv_and_bondDim_eq}
     \lean{VaryingChainTensor.exists_arcTransport}
     \lean{VaryingChainTensor.exists_insertionAlgEquiv}
+    \lean{VaryingChainTensor.insertionHom_unique}
     \lean{VaryingChainTensor.bondDim_eq_of_sameState}
     \leanok
     \uses{def:varying_chain_arc_window_injective}
@@ -453,8 +259,8 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
               $\Lambda:M_{D_A(s)\times D_A(s+k)}(\C)\to
                   M_{D_B(s)\times D_B(s+k)}(\C)$ satisfying
               $\Lambda(A_{(s)}^x)=B_{(s)}^x$ for all $|x|=k$.
-        \item For every bond $k\in\Fin{n}$, there exists a unital $\C$-algebra
-              isomorphism
+        \item For every bond $k\in\Fin{n}$, there exists a unique unital
+              $\C$-algebra isomorphism
               $\varphi_k:\MN{D_A(k)}\xrightarrow{\sim}\MN{D_B(k)}$ such that
               \begin{align}
                   \tr\bigl(X A_{(k)}^w\bigr)
@@ -506,9 +312,9 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     \lean{VaryingChainTensor.arcEval_reindexBondDim}
     \lean{TNLean.PEPS.fundamentalTheorem_varyingNormalMPSChain_of_overlap}
     \lean{VaryingChainTensor.arcEval_eq_mpsChainArcEval}
+    \lean{VaryingChainTensor.arcEval_const}
     \lean{VaryingChainTensor.coeff_eq_mpsChainCoeff}
     \lean{VaryingChainTensor.isWindowInjective_of_mpsChain}
-    \lean{TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_varying}
     \leanok
     \uses{def:varying_chain_arc_window_injective,def:chain_arc_window_injective,def:non_ti_chain}
     Let $0<L$, $2L+1\le n$, and let $A,B$ be varying-dimension periodic chains
@@ -525,8 +331,6 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     \end{align}
     \cite[Section~``Normal MPS: alternative proof'', Lemma~5 and
         Theorem~\textup{thm:1d\_normal\_alt}]{Molnar2018NormalPEPS}.
-    Specializing $d_k\equiv d$ and $D_A(k)=D_B(k)\equiv D$ recovers
-    Corollary~\ref{cor:fundamentalTheorem_normalMPSChain_of_overlap}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:varying_exists_insertionAlgEquiv_and_bondDim_eq,lem:varying_exists_bondOperator_of_intertwine_span_rect,lem:varying_isWindowInjective_arc_span}
@@ -561,10 +365,33 @@ standing regime of at least three sites, whereas Lemma~\ref{thm:peps_cycle_two_s
     $(\prod_{j=0}^{n-1}\mu_j) Z_0 A_{(0)}^{w_0} Z_0^{-1} = B_{(0)}^{w_0}
         = Z_0 A_{(0)}^{w_0} Z_0^{-1}$, forcing $\prod_{j=0}^{n-1}\mu_j=1$.
     Replacing $Z_k$ by $(\prod_{j<k}\mu_j^{-1}) Z_k$ absorbs every $\mu_k$
-    into (\ref{eq:peps_varying_chain_gauge}). Finally, when $d_k\equiv d$ and
-    $D_A(k)=D_B(k)\equiv D$, varying-dimension arc evaluation and coefficients
-    coincide with Definition~\ref{def:chain_arc_window_injective}, recovering
-    Corollary~\ref{cor:fundamentalTheorem_normalMPSChain_of_overlap}.
+    into (\ref{eq:peps_varying_chain_gauge}).
+\end{proof}
+
+\begin{corollary}[Fundamental Theorem for uniform-dimension site-dependent
+        normal closed chains at $n \ge 2L + 1$]%
+    \label{cor:fundamentalTheorem_normalMPSChain_of_overlap}
+    \lean{TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_overlap}
+    \leanok
+    \uses{def:chain_arc_window_injective,def:non_ti_chain}
+    Let $0<L$, $2L+1\le n$, $D>0$, and let $A,B$ be site-dependent chains on
+    $n$ sites with common physical dimension $d$ and bond dimension $D$, each
+    window injective at length $L$, generating the same closed-chain state.
+    Then there exist invertible matrices $(Z_v)_{v=0}^{n-1}$ ($Z_n\equiv Z_0$)
+    such that
+    \begin{align}
+        B_v^i = Z_v A_v^i Z_{v+1}^{-1}
+        \qquad (0\le v<n,\ 0\le i<d)
+        \label{eq:peps_site_dependent_chain_gauge}
+    \end{align}
+    \cite[Section~``Normal MPS: alternative proof'']{Molnar2018NormalPEPS}.
+\end{corollary}
+\begin{proof}\leanok
+    \uses{thm:fundamentalTheorem_varyingNormalMPSChain_of_overlap}
+    Specialize Theorem~\ref{thm:fundamentalTheorem_varyingNormalMPSChain_of_overlap}
+    to $d_k\equiv d$ and $D_A(k)=D_B(k)\equiv D$, using the agreement of
+    varying-dimension arc evaluation and coefficients with
+    Definition~\ref{def:chain_arc_window_injective}.
 \end{proof}
 
 \begin{lemma}[Cyclic gauges preserve closed-chain states]%
