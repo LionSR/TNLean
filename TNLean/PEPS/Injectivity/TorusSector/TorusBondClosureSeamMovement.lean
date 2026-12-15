@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Injectivity.TorusSector.TorusBondFlatConnection
-import TNLean.PEPS.Injectivity.TorusSector.TorusMatchedCutClosureMembership
+import TNLean.PEPS.Injectivity.Closure.TorusClosureSeams
 import TNLean.PEPS.Graph.Torus.TorusLabelledBondGeometry
 
 /-!

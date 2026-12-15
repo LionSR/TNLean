@@ -80,7 +80,8 @@
 
 \begin{definition}[Vertex gauges on bond labels]%
     \label{def:peps_bond_gauge}
-    \lean{TNLean.PEPS.torusBondGauge,
+    \lean{TNLean.PEPS.TorusBondLabels,
+        TNLean.PEPS.torusBondGauge,
         TNLean.PEPS.torusBondGauge_one,
         TNLean.PEPS.torusBondGauge_mul,
         TNLean.PEPS.torusBondGauge_inv}
@@ -219,7 +220,7 @@
     \label{def:peps_bond_seam_gauge}
     \lean{TNLean.PEPS.torusBondClosureSeamGauge}
     \leanok
-    \uses{def:peps_four_cut_common_seam_gauge}
+    \uses{thm:peps_torus_commuting_closure_seams}
     For $w,\ell>0$, set $s_{k,c}(x)=k^{-1}$ if the least nonnegative representatives satisfy $x<c$ and $s_{k,c}(x)=1$ otherwise, and define $q_{c,r}(x,y)=s_{g^{-1},r}(y)s_{h,c}(x)$.
 \end{definition}
 
@@ -240,8 +241,8 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_four_cut_common_seam_gauge,def:peps_bond_gauge}
-    Lemma~\ref{thm:peps_four_cut_common_seam_gauge} shifts the seam along one coordinate while $gh=hg$ leaves the orthogonal component invariant; composing the two shifts gives $q_{c,r}\cdot\kappa(g,h)=\kappa_{c,r}(g,h)$.
+    \uses{thm:peps_torus_commuting_closure_seams,def:peps_bond_gauge}
+    Lemma~\ref{thm:peps_torus_commuting_closure_seams} shifts the seam along one coordinate while $gh=hg$ leaves the orthogonal component invariant; composing the two shifts gives $q_{c,r}\cdot\kappa(g,h)=\kappa_{c,r}(g,h)$.
 \end{proof}
 
 \begin{lemma}[The orbit sum is independent of the seams]%
