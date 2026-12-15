@@ -495,7 +495,7 @@ theorem physClose2_blockOp_two_reindex (M : MPTensor (α × α) (Fin D))
 closures witness that `M.blockOp 2` is a renormalization fixed point.
 
 Source: arXiv:1606.00608, Definition 4.1, lines 645--659, and Appendix C.2, lines 1819--1825. -/
-theorem blockOp_two_isRFPViaTS_of_two_four_maps [Fintype α] [DecidableEq α]
+theorem blockOp_two_isRFPViaTS_of_two_four_maps [Fintype α]
     (M : MPTensor (α × α) (Fin D))
     (S₂₄ : Matrix (α × (α × (α × α))) (α × (α × (α × α))) ℂ →ₗ[ℂ]
       Matrix (α × α) (α × α) ℂ)
@@ -505,6 +505,7 @@ theorem blockOp_two_isRFPViaTS_of_two_four_maps [Fintype α] [DecidableEq α]
     (hSclose : ∀ X, S₂₄ (physClose4 M X) = physClose2 M X)
     (hTclose : ∀ X, T₂₄ (physClose2 M X) = physClose4 M X) :
     IsRFPViaTS (M.blockOp 2) := by
+  classical
   refine ⟨Matrix.equivReindexMap (finTwoArrowEquiv α).symm ∘ₗ S₂₄ ∘ₗ
       Matrix.equivReindexMap (blockOpTwoPairEquiv α),
     Matrix.equivReindexMap (blockOpTwoPairEquiv α).symm ∘ₗ T₂₄ ∘ₗ
@@ -536,9 +537,10 @@ theorem blockOp_two_isRFPViaTS_of_two_four_maps [Fintype α] [DecidableEq α]
 arXiv:1606.00608, Definition 4.1, by applying the one-to-two and two-to-one channels twice.
 
 Source: arXiv:1606.00608, Definition 4.1, lines 645--659, and Appendix C.2, lines 1810--1825. -/
-theorem IsRFPViaTS.blockOp [Fintype α] [DecidableEq α]
+theorem IsRFPViaTS.blockOp [Fintype α]
     {M : MPTensor (α × α) (Fin D)} (h : IsRFPViaTS M) :
     IsRFPViaTS (M.blockOp 2) := by
+  classical
   obtain ⟨S, T, hS, hT, hSclose, hTclose⟩ := h
   let T₂₃ := Matrix.equivReindexMap (Equiv.prodAssoc α α α) ∘ₗ
     Matrix.tensorMapIdLM (δ := α) T

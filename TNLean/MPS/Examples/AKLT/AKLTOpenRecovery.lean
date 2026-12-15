@@ -73,7 +73,7 @@ theorem posSemidef_le_card_smul_partialTraceRight_kronecker_one
 matrix `ρ` on `A × (C × D)` from `ρ_{AC}`, then `I_max(A : C D)_ρ ≤ 2 log₂ d_C`.
 Source: `docs/formalization/degenerate-ground-projector-recovery.md`, lines 9–12. -/
 theorem fixedMarginalMaxInfo_le_two_mul_logb_of_recovery
-    {A C D : Type*} [Fintype A] [Fintype C] [DecidableEq C] [Fintype D] [DecidableEq D]
+    {A C D : Type*} [Fintype A] [Fintype C] [Fintype D]
     [Nonempty C] {ρ : Matrix (A × (C × D)) (A × (C × D)) ℂ} (hρ : ρ.PosSemidef)
     (hρtr : ρ.trace = 1) {R : Matrix C C ℂ →ₗ[ℂ] Matrix (C × D) (C × D) ℂ}
     (hR : IsChannel R) (hrec : idTensorMap R (marginalAC ρ) = ρ) :

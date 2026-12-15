@@ -38,8 +38,8 @@ private noncomputable def blockTransportMap {a b a' b' : Type*}
 /-- A coordinate transport by an isometry is trace-preserving completely
 positive. -/
 private theorem blockTransportMap_isChannel {a b a' b' : Type*}
-    [Fintype a] [DecidableEq a] [Fintype b] [DecidableEq b]
-    [Fintype a'] [DecidableEq a'] [Fintype b']
+    [Fintype a] [Fintype b] [DecidableEq b]
+    [Fintype a'] [Fintype b']
     (eS : a ≃ b) (eT : a' ≃ b') (V : Matrix b' b ℂ) (hV : Vᴴ * V = 1) :
     IsChannel (blockTransportMap eS eT V) := by
   classical

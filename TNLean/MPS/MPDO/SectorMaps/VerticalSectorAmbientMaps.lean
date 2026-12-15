@@ -262,7 +262,6 @@ trace-preserving and completely positive.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 2070--2071 and 2081--2083. -/
 theorem normalizedVerticalSectorAmbientRestorationExtension_isChannel
-    [DecidableEq ι]
     (dim mult : Fin g → ℕ)
     (weight : (α : Fin g) → Fin (mult α) → ℂ)
     (hMult : ∀ α, 0 < mult α)
@@ -273,6 +272,7 @@ theorem normalizedVerticalSectorAmbientRestorationExtension_isChannel
     (hU : U * Uᴴ = 1) :
     IsChannel
       (normalizedVerticalSectorAmbientRestorationExtension dim mult weight U) := by
+  classical
   refine ⟨normalizedVerticalSectorAmbientRestorationExtension_isCPMap
     dim mult weight hMult hWeight U, fun X ↦ ?_⟩
   simp only [normalizedVerticalSectorAmbientRestorationExtension,

@@ -61,7 +61,7 @@ open scoped Matrix BigOperators
 
 namespace MPOTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
 /-! ### MPDO renormalization fixed point (Definition 4.1) -/
 
@@ -88,9 +88,10 @@ def IsRFPViaTS (M : MPTensor (α × α) (Fin D)) : Prop :=
 
 /-- Physical relabelling preserves the operational renormalization-fixed-point
 property of arXiv:1606.00608, Definition 4.1. -/
-theorem IsRFPViaTS.reindexPhysical {α' : Type*} [Fintype α'] [DecidableEq α']
+theorem IsRFPViaTS.reindexPhysical {α' : Type*} [Fintype α']
     {M : MPTensor (α × α) (Fin D)} (h : IsRFPViaTS M) (e : α' ≃ α) :
     IsRFPViaTS (MPOTensor.reindexPhysical e M) := by
+  classical
   obtain ⟨S, T, hS, hT, hSclose, hTclose⟩ := h
   let e₂ : α' × α' ≃ α × α := Equiv.prodCongr e e
   refine ⟨Matrix.equivReindexMap e.symm ∘ₗ S ∘ₗ Matrix.equivReindexMap e₂,

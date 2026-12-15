@@ -510,8 +510,8 @@ identity.
 
 Source: arXiv:1606.00608, Definition 4.1, lines 638--660. -/
 private theorem zero_isChannel_of_isEmpty
-    {m n : Type*} [Fintype m] [DecidableEq m] [IsEmpty m]
-    [Fintype n] [DecidableEq n] :
+    {m n : Type*} [Fintype m] [IsEmpty m]
+    [Fintype n] :
     IsChannel (0 : Matrix m m ℂ →ₗ[ℂ] Matrix n n ℂ) := by
   refine ⟨isCPMap_zero, fun X ↦ ?_⟩
   simp [Matrix.trace]

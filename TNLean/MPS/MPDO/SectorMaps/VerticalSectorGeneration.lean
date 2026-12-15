@@ -253,7 +253,7 @@ theorem weightedVerticalBondContractionProductSpanTop_of_wordTupleSpanTop
     calc
       _ = (Submodule.span ℂ (Set.range (MPSTensor.wordTuple A L))).map
           e.toLinearMap := by
-        simpa only [Set.range_comp, LinearEquiv.coe_coe] using
+        simpa only [Set.range_comp, LinearEquiv.coe_toLinearMap] using
           (Submodule.map_span e.toLinearMap
             (Set.range (MPSTensor.wordTuple A L))).symm
       _ = ⊤ := by
