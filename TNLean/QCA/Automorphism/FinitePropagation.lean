@@ -12,63 +12,30 @@ import TNLean.QCA.LocalAlgebra.RegionSumset
 # Finite propagation on the quasi-local algebra
 
 A quasi-local observable is supported in a finite region when it lies in the range of that
-region's canonical embedding (`SpinChain.QuasiLocalSupportedIn`, defined beside the quasi-local
-algebra). A quasi-local star-automorphism propagates within a finite neighborhood when it sends
-every observable supported in \(\Lambda\) to one supported in \(\Lambda + \mathcal N\), uniformly
-over finite regions \(\Lambda\).
+region's canonical embedding (`SpinSystem.QuasiLocalSupportedIn`). A quasi-local star-automorphism
+of a one-dimensional spin system (`V = ℤ`, arbitrary site-dependent finite alphabets
+`X : ℤ → Type*`) propagates within a finite neighborhood when it sends every observable supported
+in \(\Lambda\) to one supported in \(\Lambda + \mathcal N\), uniformly over finite regions
+\(\Lambda\).
 
-This file records equivalent support, range-inclusion, and finite-region witness formulations of
-that condition, together with neighborhood monotonicity, forward-composition closure, and
-normalization to a symmetric interval.
+`SpinChain.PropagatesWithin` and `SpinChain.HasFinitePropagation` are definitionally equal
+`abbrev` specializations to constant site alphabets `fun _ : ℤ ↦ α`.
 
 ## Main definitions
 
-* `SpinChain.PropagatesWithin` — propagation bounded by a fixed finite neighborhood.
-* `SpinChain.HasFinitePropagation` — existence of a finite propagation neighborhood.
-
-## Main results
-
-* `SpinChain.propagatesWithin_iff_quasiLocalObservable` — the universal pointwise formulation.
-* `SpinChain.propagatesWithin_iff_range_subset` — the range-inclusion formulation.
-* `SpinChain.propagatesWithin_iff_exists_local` — the finite-region witness formulation.
-* `SpinChain.exists_subset_symmetric_Icc` — every finite integer region lies in some
-  symmetric interval.
-* `SpinChain.PropagatesWithin.mono` — propagation is monotone under neighborhood enlargement.
-* `SpinChain.PropagatesWithin.trans` — forward propagation bounds compose by region sumset.
-* `SpinChain.PropagatesWithin.exists_symmetric_Icc` — a propagation neighborhood can be enlarged
-  to a symmetric interval.
-* `SpinChain.HasFinitePropagation.exists_superset` — valid neighborhoods can contain any finite set.
-* `SpinChain.HasFinitePropagation.trans` — finite forward propagation is closed under composition.
-* `SpinChain.HasFinitePropagation.exists_symmetric_Icc` — finite propagation admits a symmetric
-  interval witness.
+* `SpinSystem.PropagatesWithin` — propagation bounded by a fixed finite neighborhood.
+* `SpinSystem.HasFinitePropagation` — existence of a finite propagation neighborhood.
 
 ## References
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1703.09188, Appendix, line 2298.
 * Schumacher--Werner, quant-ph/0405174, Definition 1.
+* Gross--Nesme--Vogts--Werner, arXiv:0910.3675v2, lines 589--600 and 1251--1258.
 -/
 
 open scoped Pointwise
 
 namespace SpinChain
-
-/-- A quasi-local star-automorphism propagates within the finite neighborhood \(\mathcal N\) when
-it sends observables supported in every finite region \(\Lambda\) to observables supported in
-\(\Lambda + \mathcal N\).
-
-Source: arXiv:1703.09188, Appendix, line 2298. -/
-def PropagatesWithin {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
-    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) (𝓝 : Finset ℤ) : Prop :=
-  ∀ (Λ : Finset ℤ) (x : QuasiLocalAlgebra α), QuasiLocalSupportedIn x Λ →
-    QuasiLocalSupportedIn (ω x) (regionSumset Λ 𝓝)
-
-/-- A quasi-local star-automorphism has finite forward propagation when it propagates within some
-finite neighborhood.
-
-Source: arXiv:1703.09188, Appendix, line 2298. -/
-def HasFinitePropagation {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
-    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) : Prop :=
-  ∃ 𝓝 : Finset ℤ, PropagatesWithin ω 𝓝
 
 /-- Every finite set of integers is contained in a symmetric interval
 \([-R,R] \cap \mathbb Z\).
@@ -81,8 +48,31 @@ lemma exists_subset_symmetric_Icc (𝓝 : Finset ℤ) :
   rw [Finset.mem_Icc, ← abs_le, Int.abs_eq_natAbs]
   exact_mod_cast Finset.le_sup hn
 
-variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
-  {ω η : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α} {𝓝 𝓜 : Finset ℤ}
+end SpinChain
+
+namespace SpinSystem
+
+/-- A quasi-local star-automorphism on a one-dimensional spin system propagates within the finite
+neighborhood \(\mathcal N\) when it sends observables supported in every finite region \(\Lambda\)
+to observables supported in \(\Lambda + \mathcal N\).
+
+Source: arXiv:1703.09188, Appendix, line 2298; GNVW, arXiv:0910.3675v2, lines 589--600. -/
+def PropagatesWithin {X : ℤ → Type*} [∀ y, Fintype (X y)] [∀ y, DecidableEq (X y)]
+    [∀ y, Nonempty (X y)] (ω : QuasiLocalAlgebra X ≃⋆ₐ[ℂ] QuasiLocalAlgebra X)
+    (𝓝 : Finset ℤ) : Prop :=
+  ∀ (Λ : Finset ℤ) (x : QuasiLocalAlgebra X), QuasiLocalSupportedIn x Λ →
+    QuasiLocalSupportedIn (ω x) (SpinChain.regionSumset Λ 𝓝)
+
+/-- A quasi-local star-automorphism has finite forward propagation when it propagates within some
+finite neighborhood.
+
+Source: arXiv:1703.09188, Appendix, line 2298. -/
+def HasFinitePropagation {X : ℤ → Type*} [∀ y, Fintype (X y)] [∀ y, DecidableEq (X y)]
+    [∀ y, Nonempty (X y)] (ω : QuasiLocalAlgebra X ≃⋆ₐ[ℂ] QuasiLocalAlgebra X) : Prop :=
+  ∃ 𝓝 : Finset ℤ, PropagatesWithin ω 𝓝
+
+variable {X : ℤ → Type*} [∀ y, Fintype (X y)] [∀ y, DecidableEq (X y)] [∀ y, Nonempty (X y)]
+  {ω η : QuasiLocalAlgebra X ≃⋆ₐ[ℂ] QuasiLocalAlgebra X} {𝓝 𝓜 : Finset ℤ}
 
 namespace PropagatesWithin
 
@@ -92,17 +82,17 @@ Source: arXiv:1703.09188, Appendix, line 2298. -/
 lemma mono (hω : PropagatesWithin ω 𝓝) (h𝓝𝓜 : 𝓝 ⊆ 𝓜) :
     PropagatesWithin ω 𝓜 := by
   intro Λ x hx
-  exact (hω Λ x hx).mono (regionSumset_mono_right Λ h𝓝𝓜)
+  exact (hω Λ x hx).mono (SpinChain.regionSumset_mono_right Λ h𝓝𝓜)
 
 /-- Forward propagation bounds compose: applying first `ω` and then `η` enlarges support by
 `𝓝` and then by `𝓜`, hence by their region sumset.
 
 Source: arXiv:1703.09188, Appendix, line 2298. -/
 lemma trans (hω : PropagatesWithin ω 𝓝) (hη : PropagatesWithin η 𝓜) :
-    PropagatesWithin (ω.trans η) (regionSumset 𝓝 𝓜) := by
+    PropagatesWithin (ω.trans η) (SpinChain.regionSumset 𝓝 𝓜) := by
   intro Λ x hx
-  rw [← regionSumset_assoc]
-  exact hη (regionSumset Λ 𝓝) (ω x) (hω Λ x hx)
+  rw [← SpinChain.regionSumset_assoc]
+  exact hη (SpinChain.regionSumset Λ 𝓝) (ω x) (hω Λ x hx)
 
 /-- A finite propagation neighborhood can be enlarged to a symmetric interval
 \([-R,R] \cap \mathbb Z\).
@@ -111,7 +101,7 @@ Source: arXiv:1703.09188, Appendix, line 2298. -/
 lemma exists_symmetric_Icc (hω : PropagatesWithin ω 𝓝) :
     ∃ R : ℕ, 𝓝 ⊆ Finset.Icc (-(R : ℤ)) (R : ℤ) ∧
       PropagatesWithin ω (Finset.Icc (-(R : ℤ)) (R : ℤ)) := by
-  obtain ⟨R, h𝓝R⟩ := exists_subset_symmetric_Icc 𝓝
+  obtain ⟨R, h𝓝R⟩ := SpinChain.exists_subset_symmetric_Icc 𝓝
   exact ⟨R, h𝓝R, hω.mono h𝓝R⟩
 
 end PropagatesWithin
@@ -135,7 +125,7 @@ lemma trans (hω : HasFinitePropagation ω) (hη : HasFinitePropagation η) :
     HasFinitePropagation (ω.trans η) := by
   obtain ⟨𝓝, h𝓝⟩ := hω
   obtain ⟨𝓜, h𝓜⟩ := hη
-  exact ⟨regionSumset 𝓝 𝓜, h𝓝.trans h𝓜⟩
+  exact ⟨SpinChain.regionSumset 𝓝 𝓜, h𝓝.trans h𝓜⟩
 
 /-- Finite forward propagation admits a symmetric-interval witness
 \([-R,R] \cap \mathbb Z\).
@@ -155,8 +145,8 @@ finite-region observable algebra.
 Source: arXiv:1703.09188, Appendix, line 2298. -/
 lemma propagatesWithin_iff_quasiLocalObservable :
     PropagatesWithin ω 𝓝 ↔
-      ∀ (Λ : Finset ℤ) (A : LocalAlgebra α Λ),
-        QuasiLocalSupportedIn (ω (quasiLocalObservable α Λ A)) (regionSumset Λ 𝓝) := by
+      ∀ (Λ : Finset ℤ) (A : LocalAlgebra X Λ),
+        QuasiLocalSupportedIn (ω (quasiLocalObservable X Λ A)) (SpinChain.regionSumset Λ 𝓝) := by
   constructor
   · intro h Λ A
     exact h Λ _ (QuasiLocalSupportedIn.quasiLocalObservable A)
@@ -171,8 +161,8 @@ Source: arXiv:1703.09188, Appendix, line 2298. -/
 lemma propagatesWithin_iff_range_subset :
     PropagatesWithin ω 𝓝 ↔
       ∀ Λ : Finset ℤ,
-        Set.range (ω ∘ quasiLocalObservable α Λ) ⊆
-          Set.range (quasiLocalObservable α (regionSumset Λ 𝓝)) := by
+        Set.range (ω ∘ quasiLocalObservable X Λ) ⊆
+          Set.range (quasiLocalObservable X (SpinChain.regionSumset Λ 𝓝)) := by
   rw [propagatesWithin_iff_quasiLocalObservable]
   apply forall_congr'
   intro Λ
@@ -185,10 +175,10 @@ observable, of a representative on \(\Lambda + \mathcal N\) for its image.
 Source: arXiv:1703.09188, Appendix, line 2298. -/
 lemma propagatesWithin_iff_exists_local :
     PropagatesWithin ω 𝓝 ↔
-      ∀ (Λ : Finset ℤ) (A : LocalAlgebra α Λ),
-        ∃ B : LocalAlgebra α (regionSumset Λ 𝓝),
-          ω (quasiLocalObservable α Λ A) =
-            quasiLocalObservable α (regionSumset Λ 𝓝) B := by
+      ∀ (Λ : Finset ℤ) (A : LocalAlgebra X Λ),
+        ∃ B : LocalAlgebra X (SpinChain.regionSumset Λ 𝓝),
+          ω (quasiLocalObservable X Λ A) =
+            quasiLocalObservable X (SpinChain.regionSumset Λ 𝓝) B := by
   rw [propagatesWithin_iff_quasiLocalObservable]
   constructor
   · intro h Λ A
@@ -197,5 +187,19 @@ lemma propagatesWithin_iff_exists_local :
   · intro h Λ A
     obtain ⟨B, hB⟩ := h Λ A
     exact ⟨B, hB.symm⟩
+
+end SpinSystem
+
+namespace SpinChain
+
+/-- Homogeneous-chain specialization of `SpinSystem.PropagatesWithin`. -/
+abbrev PropagatesWithin {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) (𝓝 : Finset ℤ) : Prop :=
+  SpinSystem.PropagatesWithin (X := fun _ : ℤ ↦ α) ω 𝓝
+
+/-- Homogeneous-chain specialization of `SpinSystem.HasFinitePropagation`. -/
+abbrev HasFinitePropagation {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+    (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) : Prop :=
+  SpinSystem.HasFinitePropagation (X := fun _ : ℤ ↦ α) ω
 
 end SpinChain

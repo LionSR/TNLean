@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.SupportAlgebra.GNVWIndex
+import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
 import Mathlib.Algebra.Star.Subalgebra
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Dimension.Free
@@ -114,6 +114,8 @@ theorem translateRegion_one_evenPair (x : ℤ) :
 
 namespace PropagatesWithin
 
+open SpinSystem.PropagatesWithin
+
 /-- The source shift's actual finite local image is the full left tensor
 factor in canonical ordered coordinates; GNVW, arXiv:0910.3675v2,
 equation RR2x and shift example, lines 1251--1268. -/
@@ -122,9 +124,10 @@ theorem evenPairLocalImage_quasiLocalTranslation_neg_one (x : ℤ) :
       (Matrix.leftKroneckerEmbed (m := Config α (leftPair x))
         (n := Config α (rightPair x))).range := by
   apply StarSubalgebra.map_injective
-    (bipartiteMatrixToQuasiLocalObservable_injective (disjoint_leftPair_rightPair x))
+    (SpinSystem.bipartiteMatrixToQuasiLocalObservable_injective (X := fun _ : ℤ ↦ α)
+      (disjoint_leftPair_rightPair x))
   rw [evenPairLocalImage_map_bipartiteMatrixToQuasiLocalObservable,
-    map_range_leftKroneckerEmbed_bipartiteMatrixToQuasiLocalObservable,
+    SpinSystem.map_range_leftKroneckerEmbed_bipartiteMatrixToQuasiLocalObservable,
     range_quasiLocalTranslation_comp_quasiLocalObservable, translateRegion_neg_one_evenPair]
 
 /-- The opposite translation has the full right tensor factor as its
@@ -135,9 +138,10 @@ theorem evenPairLocalImage_quasiLocalTranslation_one (x : ℤ) :
       (Matrix.rightKroneckerEmbed (m := Config α (leftPair x))
         (n := Config α (rightPair x))).range := by
   apply StarSubalgebra.map_injective
-    (bipartiteMatrixToQuasiLocalObservable_injective (disjoint_leftPair_rightPair x))
+    (SpinSystem.bipartiteMatrixToQuasiLocalObservable_injective (X := fun _ : ℤ ↦ α)
+      (disjoint_leftPair_rightPair x))
   rw [evenPairLocalImage_map_bipartiteMatrixToQuasiLocalObservable,
-    map_range_rightKroneckerEmbed_bipartiteMatrixToQuasiLocalObservable,
+    SpinSystem.map_range_rightKroneckerEmbed_bipartiteMatrixToQuasiLocalObservable,
     range_quasiLocalTranslation_comp_quasiLocalObservable, translateRegion_one_evenPair]
 
 /-- Directly computed full-even/scalar-odd support of the source shift.

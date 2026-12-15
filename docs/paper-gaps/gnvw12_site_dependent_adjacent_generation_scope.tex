@@ -150,14 +150,14 @@ canonically embedded support algebras at distinct site indices commute
 pairwise. This is the homogeneous specialization of the consecutive/disjoint
 commutation argument at lines 1270--1274 of
 Ref.~\cite{Gross2012IndexTheory}; it does not use translation covariance.%
-\footnote{Earlier homogeneous declarations:
-    \leanid{SpinChain.PropagatesWithin.evenPairLocalImage},
-    \leanid{SpinChain.PropagatesWithin.evenSupportAlgebra},
-    \leanid{SpinChain.PropagatesWithin.oddSupportAlgebra}, and
-    \leanid{SpinChain.PropagatesWithin.evenPairLocalImage_le_support_kroneckerSubmodule}
-    in \doclink{TNLean/QCA/SupportAlgebra/SiteIndexedSupportAlgebra}, and
-    \leanid{SpinChain.PropagatesWithin.embeddedSupportAlgebra_pairwise_commute}
-    in \doclink{TNLean/QCA/SupportAlgebra/SupportAlgebraCommutation}.}
+\footnote{Unified declarations:
+    \leanid{SpinSystem.PropagatesWithin.evenPairLocalImage},
+    \leanid{SpinSystem.PropagatesWithin.evenSupportAlgebra},
+    \leanid{SpinSystem.PropagatesWithin.oddSupportAlgebra}, and
+    \leanid{SpinSystem.PropagatesWithin.evenPairLocalImage_le_support_kroneckerSubmodule},
+    together with
+    \leanid{SpinSystem.PropagatesWithin.embeddedSupportAlgebra_pairwise_commute}
+    in \doclink{TNLean/QCA/SupportAlgebra/SiteChainSupportAlgebra}.}
 The fixed-$d$ development also classified every support algebra as a full
 matrix factor of positive size, proved both adjacent-generation equalities
 at lines 1276--1290 of Ref.~\cite{Gross2012IndexTheory}, and proved the
@@ -168,28 +168,27 @@ and
 The ratio identity
 (\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_homogeneous_ratio})
 followed as their algebraic consequence.%
-\footnote{Earlier homogeneous declarations:
-    \leanid{SpinChain.PropagatesWithin.exists_evenSupportAlgebra_matrix} and
-    \leanid{SpinChain.PropagatesWithin.exists_oddSupportAlgebra_matrix}
-    in \doclink{TNLean/QCA/SupportAlgebra/SupportAlgebraFactors};
-    \leanid{SpinChain.PropagatesWithin.range_image_evenPair_eq_adjacentSupportJoin},
-    \leanid{SpinChain.PropagatesWithin.adjacentSupportJoin_eq_range_rightPair},
-    \leanid{SpinChain.PropagatesWithin.evenSupportAlgebra_matrixSize_mul_odd},
-    \leanid{SpinChain.PropagatesWithin.oddSupportAlgebra_matrixSize_mul_even_add_one},
+\footnote{Unified declarations:
+    \leanid{SpinSystem.PropagatesWithin.exists_evenSupportAlgebra_matrix},
+    \leanid{SpinSystem.PropagatesWithin.exists_oddSupportAlgebra_matrix},
+    \leanid{SpinSystem.PropagatesWithin.range_image_evenPair_eq_adjacentSupportJoin},
+    \leanid{SpinSystem.PropagatesWithin.adjacentSupportJoin_eq_range_rightPair},
+    \leanid{SpinSystem.PropagatesWithin.evenSupportAlgebra_matrixSize_mul_odd},
+    \leanid{SpinSystem.PropagatesWithin.oddSupportAlgebra_matrixSize_mul_even_add_one},
     and
-    \leanid{SpinChain.PropagatesWithin.exists_supportAlgebra_matrixSizes_mul}
-    in \doclink{TNLean/QCA/SupportAlgebra/AdjacentSupportGeneration}.}
+    \leanid{SpinSystem.PropagatesWithin.exists_supportAlgebra_matrixSizes_mul}
+    in \doclink{TNLean/QCA/SupportAlgebra/SiteChainSupportAlgebra}.}
 These sizes defined the positive rational GNVW index
 (\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_homogeneous_ratio}),
 and the one-site shifts had index $d$ and $d^{-1}$; the shift example and
 its subscript correction are recorded in
 \path{docs/paper-gaps/gnvw12_shift_example_subscript.tex}.%
-\footnote{Earlier homogeneous declarations:
-    \leanid{SpinChain.PropagatesWithin.gnvwIndex},
-    \leanid{SpinChain.PropagatesWithin.coe_gnvwIndex_eq_even},
-    \leanid{SpinChain.PropagatesWithin.coe_gnvwIndex_eq_odd} and
-    \leanid{SpinChain.PropagatesWithin.gnvwIndex_ratio_eq}
-    in \doclink{TNLean/QCA/SupportAlgebra/GNVWIndex};
+\footnote{Unified declarations:
+    \leanid{SpinSystem.PropagatesWithin.gnvwIndex},
+    \leanid{SpinSystem.PropagatesWithin.coe_gnvwIndex_eq_even},
+    \leanid{SpinSystem.PropagatesWithin.coe_gnvwIndex_eq_odd} and
+    \leanid{SpinSystem.PropagatesWithin.gnvwIndex_ratio_eq}
+    in \doclink{TNLean/QCA/SupportAlgebra/SiteChainGNVWIndex};
     \leanid{SpinChain.PropagatesWithin.gnvwIndex_quasiLocalTranslation_neg_one} and
     \leanid{SpinChain.PropagatesWithin.gnvwIndex_quasiLocalTranslation_one}
     in \doclink{TNLean/QCA/SupportAlgebra/GNVWShift}.}
@@ -231,12 +230,12 @@ that $\mathcal A(d)$ has scalar center $Z(\mathcal A(d))=\mathbb C I$.%
     \leanid{SiteDependentChain.AlgebraicLocalAlgebra},
     \leanid{SiteDependentChain.QuasiLocalAlgebra},
     \leanid{SiteDependentChain.quasiLocalObservable},
-    \leanid{SiteDependentChain.iSup_range_localObservable_evenPair}, and
+    \leanid{SpinSystem.iSup_range_localObservable_evenPair}, and
     \leanid{SpinSystem.existsUnique_eq_smul_one_of_commute}
     in \doclink{TNLean/QCA/LocalAlgebra/SiteLocalAlgebra},
     \doclink{TNLean/QCA/QuasiLocal/SiteQuasiLocal},
     \doclink{TNLean/QCA/QuasiLocal/SiteQuasiLocalCommutant}, and
-    \doclink{TNLean/QCA/SupportAlgebra/SiteDependentQuasiLocal}.}
+    \doclink{TNLean/QCA/SupportAlgebra/ChainPairGeometry}.}
 
 \paragraph{Support algebras, commutation, factors, and adjacent generation.}
 For any star-automorphism $\omega$ of $\mathcal A(d)$ propagating within
@@ -264,19 +263,19 @@ both site-dependent dimension identities
 (\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_even_dimension}) and
 (\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_odd_dimension})
 together with $r(2x-1)r(2x)=d(2x-1)d(2x)$.%
-\footnote{Formal declarations:
-    \leanid{SiteDependentChain.PropagatesWithin},
-    \leanid{SiteDependentChain.PropagatesWithin.evenSupportAlgebra},
-    \leanid{SiteDependentChain.PropagatesWithin.oddSupportAlgebra},
-    \leanid{SiteDependentChain.PropagatesWithin.embeddedSupportAlgebra_pairwise_commute},
-    \leanid{SiteDependentChain.PropagatesWithin.supportAlgebraJoin_topologicalClosure_eq_top},
-    \leanid{SiteDependentChain.PropagatesWithin.exists_evenSupportAlgebra_matrix},
-    \leanid{SiteDependentChain.PropagatesWithin.exists_oddSupportAlgebra_matrix},
-    \leanid{SiteDependentChain.PropagatesWithin.range_image_evenPair_eq_adjacentSupportJoin},
-    \leanid{SiteDependentChain.PropagatesWithin.adjacentSupportJoin_eq_range_rightPair},
-    \leanid{SiteDependentChain.PropagatesWithin.adjacentSupportJoin_eq_range_leftPair}, and
-    \leanid{SiteDependentChain.PropagatesWithin.exists_supportAlgebra_matrixSizes_mul}
-    in \doclink{TNLean/QCA/SupportAlgebra/SiteDependentSupportAlgebra}.}
+\footnote{Unified arbitrary-alphabet declarations:
+    \leanid{SpinSystem.PropagatesWithin},
+    \leanid{SpinSystem.PropagatesWithin.evenSupportAlgebra},
+    \leanid{SpinSystem.PropagatesWithin.oddSupportAlgebra},
+    \leanid{SpinSystem.PropagatesWithin.embeddedSupportAlgebra_pairwise_commute},
+    \leanid{SpinSystem.PropagatesWithin.supportAlgebraJoin_topologicalClosure_eq_top},
+    \leanid{SpinSystem.PropagatesWithin.exists_evenSupportAlgebra_matrix},
+    \leanid{SpinSystem.PropagatesWithin.exists_oddSupportAlgebra_matrix},
+    \leanid{SpinSystem.PropagatesWithin.range_image_evenPair_eq_adjacentSupportJoin},
+    \leanid{SpinSystem.PropagatesWithin.adjacentSupportJoin_eq_range_rightPair},
+    \leanid{SpinSystem.PropagatesWithin.adjacentSupportJoin_eq_range_leftPair}, and
+    \leanid{SpinSystem.PropagatesWithin.exists_supportAlgebra_matrixSizes_mul}
+    in \doclink{TNLean/QCA/SupportAlgebra/SiteChainSupportAlgebra}.}
 
 \paragraph{Site-independent GNVW index and homogeneous recovery.}
 From the coherent matrix-size family $r\colon\mathbb Z\to\mathbb N_{>0}$, the
@@ -288,15 +287,15 @@ any support factor. When $d(y)\equiv|\alpha|$ is constant, the canonical
 star-algebra isomorphism between the homogeneous spin chain and the
 constant-profile site-dependent chain transports nearest-neighbour propagation
 and identifies the general index with the earlier homogeneous index.%
-\footnote{Formal declarations:
-    \leanid{SiteDependentChain.PropagatesWithin.gnvwIndex},
-    \leanid{SiteDependentChain.PropagatesWithin.coe_gnvwIndex_eq_even},
-    \leanid{SiteDependentChain.PropagatesWithin.coe_gnvwIndex_eq_odd},
-    \leanid{SiteDependentChain.PropagatesWithin.gnvwIndex_ratio_eq},
+\footnote{Unified arbitrary-alphabet declarations:
+    \leanid{SpinSystem.PropagatesWithin.gnvwIndex},
+    \leanid{SpinSystem.PropagatesWithin.coe_gnvwIndex_eq_even},
+    \leanid{SpinSystem.PropagatesWithin.coe_gnvwIndex_eq_odd},
+    \leanid{SpinSystem.PropagatesWithin.gnvwIndex_ratio_eq},
     \leanid{SiteDependentChain.homogQuasiLocalEquiv},
     \leanid{SiteDependentChain.propagatesWithin_homogConjugate}, and
     \leanid{SiteDependentChain.gnvwIndex_homogConjugate_eq}
-    in \doclink{TNLean/QCA/SupportAlgebra/SiteDependentGNVWIndex}.}
+    in \doclink{TNLean/QCA/SupportAlgebra/SiteChainGNVWIndex}.}
 
 \paragraph{Heterogeneous split-register examples.}
 For arbitrary positive integers $p,q\ge 1$ and any site-dependent stationary

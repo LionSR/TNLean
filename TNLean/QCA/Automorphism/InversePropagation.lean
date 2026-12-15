@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.QCA.Automorphism.FinitePropagation
-import TNLean.QCA.QuasiLocal.QuasiLocalCommutant
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 import TNLean.QCA.Automorphism.TranslationCovariance
 
 /-!
@@ -20,9 +20,9 @@ characterization of finite support by commutation with all observables outside t
 
 ## Main results
 
-* `SpinChain.PropagatesWithin.symm` — a forward propagation bound gives the reflected bound for
+* `SpinSystem.PropagatesWithin.symm` — a forward propagation bound gives the reflected bound for
   the inverse.
-* `SpinChain.HasFinitePropagation.symm` — finite propagation is preserved by inversion.
+* `SpinSystem.HasFinitePropagation.symm` — finite propagation is preserved by inversion.
 * `SpinChain.TranslationCovariant.symm` — translation covariance is preserved by inversion.
 
 ## References
@@ -33,10 +33,10 @@ characterization of finite support by commutation with all observables outside t
 
 open scoped Pointwise
 
-namespace SpinChain
+namespace SpinSystem
 
-variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
-  {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α} {𝓝 : Finset ℤ}
+variable {X : ℤ → Type*} [∀ y, Fintype (X y)] [∀ y, DecidableEq (X y)] [∀ y, Nonempty (X y)]
+  {ω : QuasiLocalAlgebra X ≃⋆ₐ[ℂ] QuasiLocalAlgebra X} {𝓝 : Finset ℤ}
 
 namespace PropagatesWithin
 
@@ -51,10 +51,10 @@ theorem symm (hω : PropagatesWithin ω 𝓝) : PropagatesWithin ω.symm (-𝓝)
   rw [quasiLocalSupportedIn_iff_commute_disjoint]
   intro Γ hΓ y hy
   have hωy := hω Γ y hy
-  have hregions := disjoint_regionSumset_neg_iff.mp hΓ
+  have hregions := SpinChain.disjoint_regionSumset_neg_iff.mp hΓ
   have hcomm : Commute x (ω y) :=
     (quasiLocalSupportedIn_iff_commute_disjoint x Λ).mp hx
-      (regionSumset Γ 𝓝) hregions (ω y) hωy
+      (SpinChain.regionSumset Γ 𝓝) hregions (ω y) hωy
   simpa only [StarAlgEquiv.symm_apply_apply] using hcomm.map ω.symm
 
 end PropagatesWithin
@@ -70,6 +70,13 @@ theorem symm (hω : HasFinitePropagation ω) : HasFinitePropagation ω.symm := b
   exact ⟨-𝓝, h𝓝.symm⟩
 
 end HasFinitePropagation
+
+end SpinSystem
+
+namespace SpinChain
+
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
+  {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
 
 namespace TranslationCovariant
 

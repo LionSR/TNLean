@@ -31,6 +31,9 @@ open scoped Matrix Kronecker BigOperators
 
 namespace SpinChain.PropagatesWithin
 
+open SpinSystem (quasiLocalStarAlgHom_ext_evenPair)
+open SpinSystem.PropagatesWithin
+
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
   {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
 

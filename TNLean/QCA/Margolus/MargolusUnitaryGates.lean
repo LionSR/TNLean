@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.SupportAlgebra.GNVWIndex
+import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
 import QICLean.Algebra.MatrixAlgebra.MatrixStarEquivSpatial
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
@@ -31,6 +31,8 @@ it does not assemble the full translation-covariant layer action.
 open scoped Matrix Kronecker
 
 namespace SpinChain.PropagatesWithin
+
+open SpinSystem.PropagatesWithin
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
   {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
@@ -143,8 +145,8 @@ theorem margolusInputRule_symm_kronecker
     ⟨matrixToQuasiLocalObservable α (leftPair x) a *
         matrixToQuasiLocalObservable α (rightPair x) b,
       (embeddedEvenSupportAlgebra hω x ⊔ embeddedOddSupportAlgebra hω x).mul_mem
-        (StarSubalgebra.mem_sup_left (StarSubalgebra.mem_map.mpr ⟨a, a.2, rfl⟩))
-        (StarSubalgebra.mem_sup_right (StarSubalgebra.mem_map.mpr ⟨b, b.2, rfl⟩))⟩
+        (StarSubalgebra.mem_sup_left (StarSubalgebra.mem_map.mpr ⟨a, a.property, rfl⟩))
+        (StarSubalgebra.mem_sup_right (StarSubalgebra.mem_map.mpr ⟨b, b.property, rfl⟩))⟩
   have hz := adjacentSupportJoinMatrixEquiv_apply_product hω x
     (evenSupportMatrixEquiv hω x) (oddSupportMatrixEquiv hω x) a b
   have hcoord : (margolusInputRule hω x).symm
@@ -180,8 +182,8 @@ theorem margolusOutputRule_kronecker
     ⟨matrixToQuasiLocalObservable α (rightPair x) a *
         matrixToQuasiLocalObservable α (leftPair (x + 1)) b,
       (embeddedOddSupportAlgebra hω x ⊔ embeddedEvenSupportAlgebra hω (x + 1)).mul_mem
-        (StarSubalgebra.mem_sup_left (StarSubalgebra.mem_map.mpr ⟨a, a.2, rfl⟩))
-        (StarSubalgebra.mem_sup_right (StarSubalgebra.mem_map.mpr ⟨b, b.2, rfl⟩))⟩
+        (StarSubalgebra.mem_sup_left (StarSubalgebra.mem_map.mpr ⟨a, a.property, rfl⟩))
+        (StarSubalgebra.mem_sup_right (StarSubalgebra.mem_map.mpr ⟨b, b.property, rfl⟩))⟩
   have hz := physicalPairSupportJoinMatrixEquiv_apply_product hω x
     (oddSupportMatrixEquiv hω x) (evenSupportMatrixEquiv hω (x + 1)) a b
   have hcoord : margolusOutputRule hω x

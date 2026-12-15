@@ -1438,11 +1438,14 @@ condition.
 
 \begin{definition}[Propagation within a fixed neighborhood]
     \label{def:qca_propagates_within}
-    \lean{SpinChain.PropagatesWithin}
+    \lean{SpinSystem.PropagatesWithin,
+        SpinChain.PropagatesWithin,
+        SiteDependentChain.PropagatesWithin}
     \leanok
     \uses{def:qca_quasi_local_supported_in,def:qca_region_sumset}
-    Let $d>0$, let $\omega\colon\mathcal A\to\mathcal A$ be a star-algebra
-    automorphism, and let $\mathcal N\subset\mathbb Z$ be finite.  The
+    Let $\omega\colon\mathcal A\to\mathcal A$ be a star-algebra automorphism
+    of a one-dimensional spin system with arbitrary finite nonempty site
+    alphabets, and let $\mathcal N\subset\mathbb Z$ be finite.  The
     automorphism $\omega$ propagates within $\mathcal N$ if, for every finite
     region $\Lambda$ and every $x\in\mathcal A$,
     \begin{align}
@@ -1454,20 +1457,22 @@ condition.
 
 \begin{definition}[Finite forward propagation]
     \label{def:qca_finite_propagation}
-    \lean{SpinChain.HasFinitePropagation}
+    \lean{SpinSystem.HasFinitePropagation,
+        SpinChain.HasFinitePropagation}
     \leanok
     \uses{def:qca_propagates_within}
-    Let $d>0$ and let $\omega\colon\mathcal A\to\mathcal A$ be a star-algebra
-    automorphism.  The automorphism $\omega$ has finite forward propagation if
-    there exists a finite set $\mathcal N\subset\mathbb Z$ such that $\omega$
-    propagates within $\mathcal N$.
+    Let $\omega\colon\mathcal A\to\mathcal A$ be a star-algebra automorphism
+    of a one-dimensional spin system.  The automorphism $\omega$ has finite
+    forward propagation if there exists a finite set
+    $\mathcal N\subset\mathbb Z$ such that $\omega$ propagates within
+    $\mathcal N$.
 \end{definition}
 
 \begin{lemma}[Equivalent formulations of forward propagation]
     \label{lem:qca_propagates_within_iff}
-    \lean{SpinChain.propagatesWithin_iff_quasiLocalObservable,
-        SpinChain.propagatesWithin_iff_range_subset,
-        SpinChain.propagatesWithin_iff_exists_local}
+    \lean{SpinSystem.propagatesWithin_iff_quasiLocalObservable,
+        SpinSystem.propagatesWithin_iff_range_subset,
+        SpinSystem.propagatesWithin_iff_exists_local}
     \leanok
     \uses{def:qca_quasi_local_supported_in,def:qca_propagates_within,def:qca_quasi_local_observable,def:qca_region_sumset}
     Let $d>0$, let $\omega\colon\mathcal A\to\mathcal A$ be a star-algebra
@@ -1504,8 +1509,8 @@ condition.
 
 \begin{lemma}[Enlargement of propagation neighborhoods]
     \label{lem:qca_propagation_neighborhood_mono}
-    \lean{SpinChain.PropagatesWithin.mono,
-        SpinChain.HasFinitePropagation.exists_superset}
+    \lean{SpinSystem.PropagatesWithin.mono,
+        SpinSystem.HasFinitePropagation.exists_superset}
     \leanok
     \uses{def:qca_propagates_within,def:qca_finite_propagation}
     Let $d>0$ and let $\omega\colon\mathcal A\to\mathcal A$ be a star-algebra
@@ -1543,8 +1548,8 @@ condition.
 
 \begin{lemma}[Composition of forward propagation bounds]
     \label{lem:qca_forward_propagation_comp}
-    \lean{SpinChain.PropagatesWithin.trans,
-        SpinChain.HasFinitePropagation.trans}
+    \lean{SpinSystem.PropagatesWithin.trans,
+        SpinSystem.HasFinitePropagation.trans}
     \leanok
     \uses{def:qca_region_sumset,def:qca_propagates_within,def:qca_finite_propagation}
     Let $d>0$, let $\omega,\eta\colon\mathcal A\to\mathcal A$ be star-algebra
@@ -1577,8 +1582,8 @@ condition.
 \begin{lemma}[Symmetric-interval normalization of finite propagation]
     \label{lem:qca_finite_propagation_symmetric_interval}
     \lean{SpinChain.exists_subset_symmetric_Icc,
-        SpinChain.PropagatesWithin.exists_symmetric_Icc,
-        SpinChain.HasFinitePropagation.exists_symmetric_Icc}
+        SpinSystem.PropagatesWithin.exists_symmetric_Icc,
+        SpinSystem.HasFinitePropagation.exists_symmetric_Icc}
     \leanok
     \uses{def:qca_propagates_within,def:qca_finite_propagation}
     Every finite set $\mathcal N\subset\mathbb Z$ is contained in
@@ -1632,8 +1637,8 @@ condition.
 
 \begin{lemma}[Inverse propagation and inverse covariance]
     \label{thm:qca_inverse_propagation}
-    \lean{SpinChain.PropagatesWithin.symm,
-        SpinChain.HasFinitePropagation.symm,
+    \lean{SpinSystem.PropagatesWithin.symm,
+        SpinSystem.HasFinitePropagation.symm,
         SpinChain.TranslationCovariant.symm}
     \leanok
     \uses{def:qca_propagates_within,def:qca_finite_propagation,def:qca_translation_covariant}
@@ -2118,7 +2123,8 @@ adjacent-pair ordering convention.
 
 \begin{definition}[Finite-region restriction]
     \label{def:qca_finite_region_restriction}
-    \lean{SpinChain.PropagatesWithin.localRestriction}
+    \lean{SpinSystem.PropagatesWithin.localRestriction,
+        SpinSystem.PropagatesWithin.localRestrictionTo}
     \leanok
     \uses{def:qca_local_algebra,def:qca_local_inclusion,def:qca_region_sumset,def:qca_quasi_local_observable,def:qca_propagates_within}
     Let $d>0$, let $\omega$ be a star-algebra automorphism of
@@ -2140,8 +2146,9 @@ adjacent-pair ordering convention.
 
 \begin{lemma}[Finite-region restriction is an embedding]
     \label{thm:qca_finite_region_restriction_embedding}
-    \lean{SpinChain.PropagatesWithin.quasiLocalObservable_localRestriction,
-        SpinChain.PropagatesWithin.localRestriction_injective}
+    \lean{SpinSystem.PropagatesWithin.quasiLocalObservable_localRestriction,
+        SpinSystem.PropagatesWithin.quasiLocalObservable_localRestrictionTo,
+        SpinSystem.PropagatesWithin.localRestriction_injective}
     \leanok
     \uses{def:qca_finite_region_restriction}
     The finite-region restriction is injective, and for every
@@ -2164,7 +2171,7 @@ adjacent-pair ordering convention.
 
 \begin{lemma}[Enlargement of finite-region restrictions]
     \label{thm:qca_finite_region_restriction_enlargement}
-    \lean{SpinChain.PropagatesWithin.localRestriction_localInclusion}
+    \lean{SpinSystem.PropagatesWithin.localRestriction_localInclusion}
     \leanok
     \uses{def:qca_finite_region_restriction}
     If $\Lambda\subseteq\Gamma$, then for every
@@ -2259,10 +2266,9 @@ adjacent-pair ordering convention.
 
 \begin{definition}[Finite local image in bipartite coordinates]
     \label{def:qca_bipartite_finite_local_image}
-    \lean{SpinChain.PropagatesWithin.localRestrictionRange,
-        SpinChain.PropagatesWithin.localRestrictionRangeEquiv,
-        SpinChain.StarSubalgebra.bipartiteReindex,
-        SpinChain.PropagatesWithin.bipartiteLocalRestrictionRange}
+    \lean{SpinSystem.PropagatesWithin.localRestrictionRange,
+        SpinSystem.PropagatesWithin.localRestrictionRangeEquiv,
+        SpinSystem.PropagatesWithin.bipartiteLocalRestrictionRange}
     \leanok
     \uses{def:qca_finite_region_restriction,thm:qca_finite_region_restriction_embedding,def:qca_bipartite_local_algebra_coordinates}
     Define the finite local image by
@@ -2334,14 +2340,14 @@ adjacent-pair ordering convention.
 \begin{definition}[Site-indexed support algebras]
     \label{def:qca_site_indexed_support_algebras}
     \lean{SpinChain.matrixToQuasiLocalObservable,
-        SpinChain.PropagatesWithin.evenPairLocalImage,
-        SpinChain.PropagatesWithin.evenSupportAlgebra,
-        SpinChain.PropagatesWithin.oddSupportAlgebra,
-        SpinChain.PropagatesWithin.embeddedEvenSupportAlgebra,
-        SpinChain.PropagatesWithin.embeddedOddSupportAlgebra,
-        SpinChain.PropagatesWithin.embeddedSupportAlgebra,
-        SpinChain.PropagatesWithin.embeddedSupportAlgebra_even,
-        SpinChain.PropagatesWithin.embeddedSupportAlgebra_odd}
+        SpinSystem.PropagatesWithin.evenPairLocalImage,
+        SpinSystem.PropagatesWithin.evenSupportAlgebra,
+        SpinSystem.PropagatesWithin.oddSupportAlgebra,
+        SpinSystem.PropagatesWithin.embeddedEvenSupportAlgebra,
+        SpinSystem.PropagatesWithin.embeddedOddSupportAlgebra,
+        SpinSystem.PropagatesWithin.embeddedSupportAlgebra,
+        SpinSystem.PropagatesWithin.embeddedSupportAlgebra_even,
+        SpinSystem.PropagatesWithin.embeddedSupportAlgebra_odd}
     \leanok
     \uses{def:qca_bipartite_finite_local_image,def:qca_quasi_local_observable,def:qca_left_support_algebra,def:qca_right_support_algebra,def:qca_nearest_neighbor_pair_regions,lem:qca_nearest_neighbor_pair_geometry}
     Let $\omega$ be a star-algebra automorphism of the homogeneous
@@ -2389,7 +2395,7 @@ adjacent-pair ordering convention.
 
 \begin{lemma}[Adjacent-pair support containment]
     \label{thm:qca_adjacent_pair_support_containment}
-    \lean{SpinChain.PropagatesWithin.evenPairLocalImage_le_support_kroneckerSubmodule}
+    \lean{SpinSystem.PropagatesWithin.evenPairLocalImage_le_support_kroneckerSubmodule}
     \leanok
     \uses{def:qca_site_indexed_support_algebras,thm:qca_two_sided_support_containment}
     For every $x\in\mathbb Z$, the finite image satisfies
@@ -2422,8 +2428,8 @@ adjacent-pair ordering convention.
 \begin{lemma}[Physical support of the site-indexed support algebras]
     \label{thm:qca_site_indexed_support_regions}
     \lean{SpinChain.matrixToQuasiLocalObservable_supportedIn,
-        SpinChain.PropagatesWithin.embeddedSupportAlgebra_even_supportedIn,
-        SpinChain.PropagatesWithin.embeddedSupportAlgebra_odd_supportedIn}
+        SpinSystem.PropagatesWithin.embeddedSupportAlgebra_even_supportedIn,
+        SpinSystem.PropagatesWithin.embeddedSupportAlgebra_odd_supportedIn}
     \leanok
     \uses{def:qca_site_indexed_support_algebras,def:qca_quasi_local_supported_in}
     If $\widehat{\mathcal R}_y$ denotes the canonical quasi-local copy of
@@ -2518,8 +2524,8 @@ adjacent-pair ordering convention.
 
 \begin{lemma}[Generation of the algebraic local algebra by the pair algebras]
     \label{thm:qca_even_pair_algebraic_generation}
-    \lean{SpinChain.range_localObservable_biUnion_evenPair_le,
-        SpinChain.iSup_range_localObservable_evenPair}
+    \lean{SpinSystem.range_localObservable_biUnion_evenPair_le,
+        SpinSystem.iSup_range_localObservable_evenPair}
     \leanok
     \uses{def:qca_nearest_neighbor_pair_regions,def:qca_algebraic_local_algebra,thm:qca_disjoint_region_generation,lem:qca_even_pair_cover,thm:qca_local_observable_finite_support}
     The pair algebras generate the algebraic local algebra,
@@ -2555,9 +2561,9 @@ adjacent-pair ordering convention.
 
 \begin{definition}[Join of the site-indexed support algebras]
     \label{def:qca_support_algebra_join}
-    \lean{SpinChain.PropagatesWithin.supportAlgebraJoin,
-        SpinChain.PropagatesWithin.embeddedEvenSupportAlgebra_le_supportAlgebraJoin,
-        SpinChain.PropagatesWithin.embeddedOddSupportAlgebra_le_supportAlgebraJoin}
+    \lean{SpinSystem.PropagatesWithin.supportAlgebraJoin,
+        SpinSystem.PropagatesWithin.embeddedEvenSupportAlgebra_le_supportAlgebraJoin,
+        SpinSystem.PropagatesWithin.embeddedOddSupportAlgebra_le_supportAlgebraJoin}
     \leanok
     \uses{def:qca_site_indexed_support_algebras}
     For a star-algebra automorphism $\omega$ of the quasi-local algebra
@@ -2575,8 +2581,8 @@ adjacent-pair ordering convention.
 
 \begin{lemma}[Images of the pair algebras lie in the join]
     \label{thm:qca_evenPair_image_in_support_algebra_join}
-    \lean{SpinChain.PropagatesWithin.quasiLocalObservable_evenPair_mem_supportAlgebraJoin,
-        SpinChain.PropagatesWithin.algebraicToQuasiLocal_mem_supportAlgebraJoin}
+    \lean{SpinSystem.PropagatesWithin.quasiLocalObservable_evenPair_mem_supportAlgebraJoin,
+        SpinSystem.PropagatesWithin.algebraicToQuasiLocal_mem_supportAlgebraJoin}
     \leanok
     \uses{def:qca_support_algebra_join,def:qca_bipartite_finite_local_image,thm:qca_adjacent_pair_support_containment,thm:qca_even_pair_algebraic_generation}
     For every $x\in\mathbb Z$,
@@ -2615,7 +2621,7 @@ adjacent-pair ordering convention.
 
 \begin{lemma}[Norm-closed generation by the support algebras]
     \label{thm:qca_support_algebra_topological_generation}
-    \lean{SpinChain.PropagatesWithin.supportAlgebraJoin_topologicalClosure_eq_top}
+    \lean{SpinSystem.PropagatesWithin.supportAlgebraJoin_topologicalClosure_eq_top}
     \leanok
     \uses{def:qca_support_algebra_join,thm:qca_evenPair_image_in_support_algebra_join,thm:qca_quasi_local_density}
     The site-indexed support algebras generate the quasi-local algebra in the
@@ -2647,7 +2653,7 @@ adjacent-pair ordering convention.
 
 \begin{corollary}[Commutant of the site-indexed support algebras]
     \label{cor:qca_support_algebra_commutant}
-    \lean{SpinChain.PropagatesWithin.commute_of_forall_commute_embeddedSupportAlgebra}
+    \lean{SpinSystem.PropagatesWithin.commute_of_forall_commute_embeddedSupportAlgebra}
     \leanok
     \uses{def:qca_support_algebra_join,thm:qca_support_algebra_topological_generation}
     If $z\in\mathcal A$ satisfies $[z,R]=0$ for every $y\in\mathbb Z$ and
@@ -2669,24 +2675,6 @@ adjacent-pair ordering convention.
     (\ref{eq:qca_support_algebra_topological_generation}).
 \end{proof}
 
-\begin{definition}[Tripartite finite-region coordinates]
-    \label{def:qca_tripartite_local_coordinates}
-    \lean{SpinChain.Config.disjointTripleEquiv,
-        SpinChain.tripartiteLocalAlgebraEquiv}
-    \leanok
-    \uses{def:qca_bipartite_local_algebra_coordinates}
-    For pairwise disjoint finite regions $\Lambda,\Gamma,\Delta$, successive
-    restriction in left--middle--right order gives
-    \begin{align}
-        \mathcal C_{(\Lambda\cup\Gamma)\cup\Delta}
-         & \cong(\mathcal C_\Lambda\times\mathcal C_\Gamma)
-        \times\mathcal C_\Delta,                                \\
-        \mathcal A_{(\Lambda\cup\Gamma)\cup\Delta}
-         & \cong M_{(\mathcal C_\Lambda\times\mathcal C_\Gamma)
-                \times\mathcal C_\Delta}(\mathbb C).
-    \end{align}
-\end{definition}
-
 \begin{lemma}[Geometry of consecutive pair images]
     \label{lem:qca_consecutive_pair_geometry}
     \lean{SpinChain.disjoint_leftPair_union_rightPair_rightPair_add_one,
@@ -2705,32 +2693,10 @@ adjacent-pair ordering convention.
     Unfolding the three pair definitions and comparing their six sites gives both disjointness relations.
 \end{proof}
 
-\begin{lemma}[Canonical inclusions in tripartite coordinates]
-    \label{thm:qca_consecutive_pair_tripartite_coordinates}
-    \lean{SpinChain.tripartiteLocalAlgebraEquiv_localInclusion_left,
-        SpinChain.tripartiteLocalAlgebraEquiv_localInclusion_right}
-    \leanok
-    \uses{def:qca_tripartite_local_coordinates,def:qca_local_inclusion}
-    In the coordinates of Definition~\ref{def:qca_tripartite_local_coordinates},
-    the canonical inclusion from $\Lambda\cup\Gamma$ is
-    $X\mapsto X\otimes\mathbf 1$, and the canonical inclusion from
-    $\Gamma\cup\Delta$ is $Y\mapsto\mathbf 1\otimes Y$, with the ordered
-    factors $\Lambda,\Gamma,\Delta$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:qca_tripartite_local_coordinates,def:qca_bipartite_local_algebra_coordinates,def:qca_local_inclusion}
-    Restricting each reconstructed configuration to the retained region and its
-    complement shows that in the first inclusion the complementary coordinates are
-    equal precisely on $\Delta$; in the second they are equal precisely on
-    $\Lambda$.  The two matrix entries are therefore the left and right
-    overlapping lifts, respectively.
-\end{proof}
-
 \begin{lemma}[Commutation across the common physical pair]
     \label{thm:qca_consecutive_support_algebras_commute}
     \lean{
-        SpinChain.PropagatesWithin.embeddedOddSupport_commute_embeddedEvenSupport_add_one}
+        SpinSystem.PropagatesWithin.embeddedOddSupport_commute_embeddedEvenSupport_add_one}
     \leanok
     \uses{def:qca_site_indexed_support_algebras}
     For every $x\in\mathbb Z$, the canonically embedded support algebras
@@ -2739,7 +2705,7 @@ adjacent-pair ordering convention.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:qca_consecutive_pair_geometry,thm:qca_consecutive_pair_tripartite_coordinates,thm:qca_finite_region_restriction_embedding,thm:qca_disjoint_quasi_local_commute,thm:qca_overlapping_support_algebras_commute}
+    \uses{lem:qca_consecutive_pair_geometry,def:qca_lattice_local_algebras,lem:qca_site_dependent_local_inclusions,thm:qca_finite_region_restriction_embedding,thm:qca_disjoint_quasi_local_commute,thm:qca_overlapping_support_algebras_commute}
     The source regions $E_x$ and $E_{x+1}$ are disjoint, so their canonical
     quasi-local observables commute.  Multiplicativity of $\omega$ preserves
     this equality.  Embed the two finite images into $\mathcal A_{T_x}$ and
@@ -2765,7 +2731,7 @@ adjacent-pair ordering convention.
 
 \begin{lemma}[Unified physical localization]
     \label{thm:qca_unified_support_algebra_region}
-    \lean{SpinChain.PropagatesWithin.embeddedSupportAlgebra_supportedIn}
+    \lean{SpinSystem.PropagatesWithin.embeddedSupportAlgebra_supportedIn}
     \leanok
     \uses{def:qca_support_algebra_region,def:qca_site_indexed_support_algebras}
     Every element of $\widehat{\mathcal R}_y$ is supported in $Q_y$.
@@ -2780,7 +2746,7 @@ adjacent-pair ordering convention.
 
 \begin{lemma}[Classification of overlapping support regions]
     \label{thm:qca_support_region_overlap_classification}
-    \lean{SpinChain.PropagatesWithin.supportRegion_disjoint_or_consecutive}
+    \lean{SpinChain.supportRegion_disjoint_or_consecutive}
     \leanok
     \uses{def:qca_support_algebra_region}
     If $y\ne z$, then $Q_y$ and $Q_z$ are disjoint unless
@@ -2799,7 +2765,7 @@ adjacent-pair ordering convention.
 
 \begin{lemma}[Pairwise commutation of distinct support algebras]
     \label{thm:qca_site_indexed_support_algebras_commute}
-    \lean{SpinChain.PropagatesWithin.embeddedSupportAlgebra_pairwise_commute}
+    \lean{SpinSystem.PropagatesWithin.embeddedSupportAlgebra_pairwise_commute}
     \leanok
     \uses{def:qca_site_indexed_support_algebras}
     Distinct members of the canonically embedded family commute elementwise:
@@ -2884,8 +2850,8 @@ adjacent-pair ordering convention.
 
 \begin{lemma}[Quasi-local form of the coefficient compressions]
     \label{lem:qca_quasi_local_coefficient_compression}
-    \lean{SpinChain.matrixToQuasiLocalObservable_bipartiteSlice_eq_sum,
-        SpinChain.matrixToQuasiLocalObservable_operatorBlock_eq_sum}
+    \lean{SpinSystem.matrixToQuasiLocalObservable_bipartiteSlice_eq_sum,
+        SpinSystem.matrixToQuasiLocalObservable_operatorBlock_eq_sum}
     \leanok
     \uses{lem:qca_support_coefficient_compression,def:qca_bipartite_local_algebra_coordinates,def:qca_quasi_local_observable}
     Let $\Gamma$ and $\Delta$ be disjoint finite regions and let

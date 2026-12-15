@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.QCA.SupportAlgebra.SiteDependentGNVWIndex
+import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
 
 /-!
 # Heterogeneous split-register QCA realizing arbitrary rational GNVW index
@@ -30,7 +30,7 @@ non-homogeneous chain with \(d(2x) = 6\), \(d(2x+1) = 12\) and non-integer GNVW 
 
 open scoped BigOperators ComplexOrder Kronecker
 open SpinSystem hiding LocalAlgebra AlgebraicLocalAlgebra QuasiLocalAlgebra
-  localObservable quasiLocalObservable matrixToQuasiLocalObservable
+  localObservable quasiLocalObservable matrixToQuasiLocalObservable PropagatesWithin
 
 namespace SiteDependentChain
 
@@ -552,7 +552,7 @@ equals \(p / q \in \mathbb Q_{>0}\), independently of the arbitrary site-depende
 profile \(c \colon \mathbb Z \to \mathbb N\). -/
 theorem gnvwIndex_splitRegisterQCA (p q : ℕ) [NeZero p] [NeZero q]
     (c : ℤ → ℕ) [∀ y, NeZero (c y)] :
-    PropagatesWithin.gnvwIndex (splitRegisterQCA_propagatesWithin p q c) =
+    SpinSystem.PropagatesWithin.gnvwIndex (splitRegisterQCA_propagatesWithin p q c) =
       ⟨(p : ℚ) / (q : ℚ), div_pos (by exact_mod_cast NeZero.pos p)
         (by exact_mod_cast NeZero.pos q)⟩ := by
   classical
@@ -560,11 +560,11 @@ theorem gnvwIndex_splitRegisterQCA (p q : ℕ) [NeZero p] [NeZero q]
   let eL := splitEquivL p q c
   let eR := splitEquivR p q c
   let hLP := SpinChain.disjoint_leftPair_rightPair 0
-  have hSuppEq : (PropagatesWithin.evenSupportAlgebra hω 0).map
+  have hSuppEq : (SpinSystem.PropagatesWithin.evenSupportAlgebra hω 0).map
       (Matrix.matrixReindexStarAlgEquiv eL).toStarAlgHom =
       (Matrix.leftKroneckerEmbed (m := SubConfig p q c splitActL)
         (n := SubConfig p q c splitSpecL)).range := by
-    rw [PropagatesWithin.evenSupportAlgebra,
+    rw [SpinSystem.PropagatesWithin.evenSupportAlgebra,
       ← Matrix.leftSupportAlgebra_map_matrixReindexStarAlgEquiv _ eL eR]
     apply le_antisymm
     · rw [Matrix.left_support_algebra_le_iff]
@@ -596,7 +596,7 @@ theorem gnvwIndex_splitRegisterQCA (p q : ℕ) [NeZero p] [NeZero q]
       let B := (Matrix.matrixReindexStarAlgEquiv (eL.prodCongr eR))
         (bipartiteLocalAlgebraEquiv hLP
           (hω.localRestrictionTo (SpinChain.regionSumset_evenPair 0) A))
-      have hBmem : B ∈ (PropagatesWithin.evenPairLocalImage hω 0).map
+      have hBmem : B ∈ (SpinSystem.PropagatesWithin.evenPairLocalImage hω 0).map
           (Matrix.matrixReindexStarAlgEquiv (eL.prodCongr eR)).toStarAlgHom :=
         ⟨_, ⟨_, ⟨A, rfl⟩, rfl⟩, rfl⟩
       let aR0 : SubConfig p q c splitActR := Classical.arbitrary _
@@ -638,7 +638,7 @@ theorem gnvwIndex_splitRegisterQCA (p q : ℕ) [NeZero p] [NeZero q]
     let s0 : SubConfig p q c splitSpecL := Classical.arbitrary _
     simpa [Matrix.leftKroneckerEmbed_apply, Matrix.kroneckerMap_apply] using
       congrFun (congrFun hXY (i, s0)) (j, s0)
-  let e1 := (PropagatesWithin.evenSupportAlgebra hω 0).equivMapOfInjective
+  let e1 := (SpinSystem.PropagatesWithin.evenSupportAlgebra hω 0).equivMapOfInjective
     (Matrix.matrixReindexStarAlgEquiv eL).toStarAlgHom
     (Matrix.matrixReindexStarAlgEquiv eL).injective
   let e2 : ↥((Matrix.leftKroneckerEmbed (m := SubConfig p q c splitActL)
@@ -647,13 +647,13 @@ theorem gnvwIndex_splitRegisterQCA (p q : ℕ) [NeZero p] [NeZero q]
     (StarAlgEquiv.ofInjective _ hInj).symm.trans
       (Matrix.matrixReindexStarAlgEquiv
         ((Fintype.equivFin (SubConfig p q c splitActL)).trans (finCongr hCard)))
-  let eEven : ↥(PropagatesWithin.evenSupportAlgebra hω 0) ≃⋆ₐ[ℂ]
+  let eEven : ↥(SpinSystem.PropagatesWithin.evenSupportAlgebra hω 0) ≃⋆ₐ[ℂ]
       Matrix (Fin (p * p * c 0)) (Fin (p * p * c 0)) ℂ :=
     e1.trans (by rw [hSuppEq]; exact e2)
   apply Subtype.ext
-  change (PropagatesWithin.gnvwIndex hω : ℚ) = (p : ℚ) / (q : ℚ)
-  rw [PropagatesWithin.coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv hω 0 eEven]
-  simp only [mul_zero, splitDim, Nat.cast_mul]
+  change (SpinSystem.PropagatesWithin.gnvwIndex hω : ℚ) = (p : ℚ) / (q : ℚ)
+  rw [SpinSystem.PropagatesWithin.coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv hω 0 eEven]
+  simp only [mul_zero, Fintype.card_fin, splitDim, Nat.cast_mul]
   have hp : (p : ℚ) ≠ 0 := by exact_mod_cast NeZero.ne p
   have hq : (q : ℚ) ≠ 0 := by exact_mod_cast NeZero.ne q
   have hc0 : (c 0 : ℚ) ≠ 0 := by exact_mod_cast NeZero.ne (c 0)
@@ -670,8 +670,8 @@ instance instNeZeroAlternatingProfile (y : ℤ) : NeZero (alternatingProfile y) 
 theorem gnvwIndex_alternating_example :
     (∀ x : ℤ, splitDim 3 2 alternatingProfile (2 * x) = 6 ∧
       splitDim 3 2 alternatingProfile (2 * x + 1) = 12) ∧
-    (PropagatesWithin.gnvwIndex (splitRegisterQCA_propagatesWithin 3 2 alternatingProfile) : ℚ) =
-      3 / 2 := by
+    (SpinSystem.PropagatesWithin.gnvwIndex
+      (splitRegisterQCA_propagatesWithin 3 2 alternatingProfile) : ℚ) = 3 / 2 := by
   refine ⟨fun x ↦ ?_, ?_⟩
   · have h1 : alternatingProfile (2 * x) = 1 := by simp [alternatingProfile]
     have h2 : alternatingProfile (2 * x + 1) = 2 := by

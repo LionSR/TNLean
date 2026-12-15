@@ -35,7 +35,7 @@ private theorem gnvwIndex_congr {α : Type*} [Fintype α] [DecidableEq α] [None
     (heq : ω = ω')
     (h : PropagatesWithin ω (Finset.Icc (-1) 1))
     (h' : PropagatesWithin ω' (Finset.Icc (-1) 1)) :
-    PropagatesWithin.gnvwIndex h = PropagatesWithin.gnvwIndex h' := by
+    SpinSystem.PropagatesWithin.gnvwIndex h = SpinSystem.PropagatesWithin.gnvwIndex h' := by
   cases heq
   rfl
 
@@ -59,11 +59,11 @@ theorem canonicalMPU_index_eq_neg_logb_gnvwIndex
     (hU : MPOTensor.IsMPUCanonicalFormII U) (k : ℕ) (hk : 0 < k) [NeZero k]
     (hS : MPOTensor.IsMPUSimple (U.blockOp k)) :
     hU.index = -Real.logb 2
-      ((PropagatesWithin.gnvwIndex
+      ((SpinSystem.PropagatesWithin.gnvwIndex
         (canonicalMPU_blocked_propagatesWithin hU k hk hS) : ℚ) : ℝ) := by
   let S := (hU.blockOp k hk).twoSiteStandardFormData hS
   have hEq := mpuQuasiLocalEquiv_eq_bufferedMPUQuasiLocalAut hU.isMPU k hk S
-  have hratio : ((PropagatesWithin.gnvwIndex
+  have hratio : ((SpinSystem.PropagatesWithin.gnvwIndex
       (canonicalMPU_blocked_propagatesWithin hU k hk hS) : ℚ) : ℝ) =
       (MPOTensor.leftRank (U.blockOp k) : ℝ) / (d ^ k : ℕ) := by
     have hidx := gnvwIndex_congr (congrArg (blockedAutomorphism (Fin d) k) hEq)
@@ -71,7 +71,7 @@ theorem canonicalMPU_index_eq_neg_logb_gnvwIndex
       (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU.isMPU k hk S)
     rw [hidx]
     have hr := coe_gnvwIndex_blocked_bufferedMPUQuasiLocalAut hU.isMPU k hk S
-    have hrReal : ((PropagatesWithin.gnvwIndex
+    have hrReal : ((SpinSystem.PropagatesWithin.gnvwIndex
         (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU.isMPU k hk S) : ℚ) : ℝ) =
         (MPOTensor.leftRank (U.blockOp k) : ℝ) /
           (Fintype.card (Fin k → Fin d) : ℝ) := by
@@ -96,7 +96,7 @@ theorem exists_blocked_mpu_index_comparison [NeZero D] (hU : MPOTensor.IsMPU U) 
       let : NeZero k := ⟨hk.ne'⟩
       ∃ hprop : PropagatesWithin (blockedAutomorphism (Fin d) k (mpuQuasiLocalEquiv hU))
           (Finset.Icc (-1) 1),
-        hU.index = -Real.logb 2 ((PropagatesWithin.gnvwIndex hprop : ℚ) : ℝ) := by
+        hU.index = -Real.logb 2 ((SpinSystem.PropagatesWithin.gnvwIndex hprop : ℚ) : ℝ) := by
   classical
   obtain ⟨E, _, V, hV, hED, hMpo⟩ := hU.exists_reduced_cfii_representative
   obtain ⟨k, hk, hkE, hS, _, _⟩ := hV.exists_twoSiteStandardFormData_blockOp

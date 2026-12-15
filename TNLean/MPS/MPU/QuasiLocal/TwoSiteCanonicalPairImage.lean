@@ -7,7 +7,7 @@ import QICLean.Algebra.StarSubalgebra.Equiv
 import TNLean.QCA.LocalAlgebra.LocalAlgebra
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteBlockedLocalAction
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteOutputSupport
-import TNLean.QCA.SupportAlgebra.GNVWIndex
+import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
 import Mathlib.Algebra.Star.Subalgebra
 import Mathlib.LinearAlgebra.Basis.VectorSpace
 import Mathlib.LinearAlgebra.Dimension.Free
@@ -88,7 +88,8 @@ private theorem actualFourOutputConfig (d k : ℕ)
 private theorem bipartite_output_eq_interval (d k : ℕ) [NeZero d]
     (A : Matrix (((Fin k → Fin d) × (Fin k → Fin d)) × ((Fin k → Fin d) × (Fin k → Fin d)))
       (((Fin k → Fin d) × (Fin k → Fin d)) × ((Fin k → Fin d) × (Fin k → Fin d))) ℂ) :
-    bipartiteMatrixToQuasiLocalObservable (disjoint_leftPair_rightPair 0)
+    SpinSystem.bipartiteMatrixToQuasiLocalObservable (X := fun _ : ℤ ↦ Fin k → Fin d)
+        (disjoint_leftPair_rightPair 0)
       (Matrix.reindex ((leftPairZeroConfigEquiv d k).prodCongr (rightPairZeroConfigEquiv d k))
         ((leftPairZeroConfigEquiv d k).prodCongr (rightPairZeroConfigEquiv d k)) A) =
       quasiLocalIntervalObservable (Fin k → Fin d) (-1) 4
@@ -126,7 +127,7 @@ variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
   (S : MPOTensor.TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
 
 private theorem actual_evenPairLocalImage_zero :
-    PropagatesWithin.evenPairLocalImage
+    SpinSystem.PropagatesWithin.evenPairLocalImage
       (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU k hk S) 0 =
       (MPOTensor.twoLinkOutputMap u v S.u_unitary S.v_unitary).range.map
         (Matrix.matrixReindexStarAlgEquiv
@@ -158,7 +159,8 @@ private theorem actual_evenPairLocalImage_zero :
     rw [intervalZeroPairRegion] at hRaw
     exact hRaw
   have hAction (A : Matrix (β × β) (β × β) ℂ) :
-      ω (F A) = bipartiteMatrixToQuasiLocalObservable (disjoint_leftPair_rightPair 0)
+      ω (F A) = SpinSystem.bipartiteMatrixToQuasiLocalObservable (X := fun _ : ℤ ↦ β)
+          (disjoint_leftPair_rightPair 0)
         (Matrix.reindex E E (Φ A)) := by
     change ω (quasiLocalIntervalObservable β 0 2 (Matrix.reindex E₂ E₂ A)) = _
     rw [blocked_bufferedMPUQuasiLocalAut_pair_interval hU k hk S 0 A]
@@ -169,8 +171,9 @@ private theorem actual_evenPairLocalImage_zero :
     rw [MPOTensor.twoLinkOutputMap_apply]
     exact (bipartite_output_eq_interval d k (MPOTensor.twoLinkOutputObservable u v A)).symm
   apply StarSubalgebra.map_injective
-    (bipartiteMatrixToQuasiLocalObservable_injective (disjoint_leftPair_rightPair 0))
-  rw [PropagatesWithin.evenPairLocalImage_map_bipartiteMatrixToQuasiLocalObservable]
+    (SpinSystem.bipartiteMatrixToQuasiLocalObservable_injective (X := fun _ : ℤ ↦ β)
+      (disjoint_leftPair_rightPair 0))
+  rw [SpinSystem.PropagatesWithin.evenPairLocalImage_map_bipartiteMatrixToQuasiLocalObservable]
   ext z
   constructor
   · rintro ⟨B, rfl⟩
@@ -194,11 +197,11 @@ has its derived ℓ-dimensional full-matrix presentation. Neither a
 support-factor presentation nor a rank identity is supplied as a premise.
 Source: arXiv:1703.09188, Appendix, lines 2322–2334. -/
 noncomputable def blocked_bufferedMPUQuasiLocalAut_evenSupportEquiv_zero :
-    ↥(PropagatesWithin.evenSupportAlgebra
+    ↥(SpinSystem.PropagatesWithin.evenSupportAlgebra
       (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU k hk S) 0) ≃⋆ₐ[ℂ]
       Matrix (Fin ℓ) (Fin ℓ) ℂ := by
   change ↥(Matrix.leftSupportAlgebra
-    (PropagatesWithin.evenPairLocalImage
+    (SpinSystem.PropagatesWithin.evenPairLocalImage
       (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU k hk S) 0)) ≃⋆ₐ[ℂ] _
   rw [actual_evenPairLocalImage_zero hU k hk S,
     Matrix.leftSupportAlgebra_map_matrixReindexStarAlgEquiv]
@@ -210,10 +213,10 @@ noncomputable def blocked_bufferedMPUQuasiLocalAut_evenSupportEquiv_zero :
 /-- The actual support matrix size at the fixed even cut is ℓ.
 Source: arXiv:1703.09188, Appendix, line 2333. -/
 theorem blocked_bufferedMPUQuasiLocalAut_supportAlgebraMatrixSize_zero :
-    PropagatesWithin.supportAlgebraMatrixSize
+    SpinSystem.PropagatesWithin.supportAlgebraMatrixSize
       (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU k hk S) 0 = ℓ := by
   simpa only [mul_zero] using
-    PropagatesWithin.supportAlgebraMatrixSize_even_eq_of_equiv
+    SpinSystem.PropagatesWithin.supportAlgebraMatrixSize_even_eq_of_equiv
       (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU k hk S) 0
       (blocked_bufferedMPUQuasiLocalAut_evenSupportEquiv_zero hU k hk S)
 
@@ -222,10 +225,10 @@ is ℓ/d^k. This uses the actual finite pair image and its derived least
 support algebra, not an assumed support presentation.
 Source: arXiv:1703.09188, Appendix eq:original-index, lines 2329–2334. -/
 theorem coe_gnvwIndex_blocked_bufferedMPUQuasiLocalAut :
-    (PropagatesWithin.gnvwIndex
+    (SpinSystem.PropagatesWithin.gnvwIndex
       (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU k hk S) : ℚ) =
         (ℓ : ℚ) / (Fintype.card (Fin k → Fin d) : ℚ) := by
-  rw [PropagatesWithin.coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv
+  rw [SpinSystem.PropagatesWithin.coe_gnvwIndex_eq_of_evenSupportAlgebra_equiv
     (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU k hk S) 0
     (blocked_bufferedMPUQuasiLocalAut_evenSupportEquiv_zero hU k hk S)]
 
@@ -233,7 +236,7 @@ theorem coe_gnvwIndex_blocked_bufferedMPUQuasiLocalAut :
 identity of the supplied unitary gate. Source: arXiv:1703.09188,
 Definition def:index and Appendix, lines 681–688 and 2329–2334. -/
 theorem coe_gnvwIndex_blocked_bufferedMPUQuasiLocalAut_eq_phys_div_right :
-    (PropagatesWithin.gnvwIndex
+    (SpinSystem.PropagatesWithin.gnvwIndex
       (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU k hk S) : ℚ) =
         (Fintype.card (Fin k → Fin d) : ℚ) / (r : ℚ) := by
   rw [coe_gnvwIndex_blocked_bufferedMPUQuasiLocalAut hU k hk S]
