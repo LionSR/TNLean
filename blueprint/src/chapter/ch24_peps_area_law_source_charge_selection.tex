@@ -56,6 +56,11 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
 \begin{lemma}[One physical state and label sequence for charge selection]
     \label{thm:arealaw-source-charge-selection}
     \lean{
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceRoughReplicaWitness,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceLabelMassAndDim,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughIntervalPoints,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughDensityEnergyAt,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_density_energy_explicit,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_density_energy}
     \leanok
     \uses{def:area_law_hamiltonian,def:al_scan_actual_histories,def:al_scan_actual_energy_terms,thm:al_scan_target_typical_window_uniform_dimension}
@@ -170,6 +175,8 @@ fixed interpolation interval $[p_0,p_1]\subset(0,1)$.
 \begin{lemma}[Physical selected density for arbitrary scanner exponents]
     \label{thm:arealaw-source-selected-density}
     \lean{
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceSelectedDensityScan,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceSelectedDensityPoints,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_source_density}
     \leanok
     \uses{thm:arealaw-source-charge-selection}

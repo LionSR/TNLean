@@ -152,6 +152,19 @@ namespace TNLean.PEPS.AreaLaw.Scan.CollarScan
 
 open SpectralFilter
 
+/-- The target typical set of width `w` for `Ωt` on `X` has positive mass at least `1 - δ`,
+at most `1`, is nonempty, and every eigenvalue in it lies in `[exp(-S(X) - w), exp(-S(X) + w)]`.
+Source: `07-comparators.tex`, lines 37–53; `08-scanner.tex`, lines 400–414. -/
+abbrev TargetTypicalWindowBounds {Λ : Finset (ℤ × ℤ)} {q : ℕ}
+    (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (X : Finset ↥Λ) (w δ : ℝ) : Prop :=
+  let p := (ManyBody.regionState_isHermitian X Ωt).eigenvalues
+  let E := Entropy.typicalSet p (ManyBody.regionEntropy Ωt X) w
+  let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
+  0 < 1 - δ ∧ 1 - δ ≤ z ∧ 0 < z ∧ z ≤ 1 ∧ E.Nonempty ∧
+    ∀ i ∈ E, 0 < p i ∧
+      Real.exp (-ManyBody.regionEntropy Ωt X - w) ≤ p i ∧
+      p i ≤ Real.exp (-ManyBody.regionEntropy Ωt X + w)
+
 /-- A regional tail gives a nonempty positive-eigenvalue typical set with
 positive mass and the exponential window, including singular marginals.
 Source: `07-comparators.tex`, lines 37–53. -/
@@ -159,13 +172,7 @@ theorem target_typicalSet_bounds {Λ : Finset (ℤ × ℤ)} {q : ℕ}
     (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩt : ‖Ωt‖ = 1) (X : Finset ↥Λ) {w δ : ℝ}
     (htail : Entropy.surprisalTail (ManyBody.regionState_isHermitian X Ωt).eigenvalues
       (ManyBody.regionEntropy Ωt X) w ≤ δ) (hδ : δ < 1) :
-    let p := (ManyBody.regionState_isHermitian X Ωt).eigenvalues
-    let E := Entropy.typicalSet p (ManyBody.regionEntropy Ωt X) w
-    let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
-    0 < 1 - δ ∧ 1 - δ ≤ z ∧ 0 < z ∧ z ≤ 1 ∧ E.Nonempty ∧
-      ∀ i ∈ E, 0 < p i ∧
-        Real.exp (-ManyBody.regionEntropy Ωt X - w) ≤ p i ∧
-        p i ≤ Real.exp (-ManyBody.regionEntropy Ωt X + w) := by
+    TargetTypicalWindowBounds Ωt X w δ := by
   classical
   obtain ⟨hzδ, hz, hz1, _⟩ :=
     (ManyBody.regionState_posSemidef X Ωt).typicalSet_normalizedSpectralRestriction_bounds
@@ -229,6 +236,132 @@ noncomputable def targetBudgetConstant (q R : ℕ) (Ctr : ℝ) : ℝ :=
 noncomputable def targetTypicalWindowThreshold (q R : ℕ) (Ctr g : ℝ) : ℕ :=
   typicalTailThreshold (2 / g) (targetBudgetConstant q R Ctr)
 
+/-- Quantitative compact collar geometry, truncated ground-state closeness, every-cut surprisal
+moment and tail bounds, and target budget and tail bounds at collar depth `L`, extended by
+`P e Ωt`. Source: `08-scanner.tex`, lines 400–414, and `07-comparators.tex`, lines 37–53. -/
+abbrev HasFullTruncatedTargetWindow {Λ : Finset (ℤ × ℤ)} {q R : ℕ}
+    (h : PlaneInteraction Λ q R) (J Δ C_T C_B : ℝ)
+    (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
+    (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (T : Finset (ℤ × ℤ)) (L : ℕ)
+    (P : ℝ → EuclideanSpace ℂ (↥Λ → Fin q) → Prop) : Prop :=
+  let X := S.A.filter fun x ↦ x.val ∈ T
+  let g := Δ / positiveNormalization 1 (Δ / 2) J
+  let ε := min ((S.n : ℝ) ^ (-1000 : ℝ)) (g / 4)
+  let w := (S.n : ℝ) ^ ((3 : ℝ) / 5)
+  let δ := (S.n : ℝ) ^ (-100 : ℝ)
+  let B : Finset ↥Λ → ℝ :=
+    fun Y => ManyBody.cutLogBudget
+      (fun i ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)) (fun _ ↦ q) Y
+  ((S.truncationSet L).card : ℝ) ≤ (C_T + 1) * (S.n : ℝ) ^ 2 ∧
+  X ⊆ S.truncationSet L ∧ (edgeBoundary (planeDomainGraph Λ) X).card ≤ 4 * S.n ∧
+  ∃ (e : ℝ) (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)),
+    (‖Ωt‖ = 1 ∧ IsGapped (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e (g / 2) ∧
+      groundSpace (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e = Submodule.span ℂ {Ωt}) ∧
+    0 ≤ e ∧ e ≤ ε ∧
+    (∃ θ : ℝ, ‖Ωt - Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * Real.sqrt (ε / g)) ∧
+    Matrix.traceDistance (Matrix.vecMulVec (WithLp.ofLp Ωt) (star (WithLp.ofLp Ωt)))
+        (Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
+      Real.sqrt (2 * ε / g) ∧
+    (∀ (Y : Finset ↥Λ) (u : ℝ),
+      |u| ≤ Entropy.tailRadius (2 / g) (B Y) →
+      Real.log (Entropy.surprisalMoment
+        (ManyBody.regionState_isHermitian Y Ωt).eigenvalues u) ≤
+        u * ManyBody.regionEntropy Ωt Y +
+          512 * Real.exp 1 * (2 / g) * B Y * u ^ 2) ∧
+    (∀ (Y : Finset ↥Λ) (v : ℝ),
+      Entropy.surprisalTail (ManyBody.regionState_isHermitian Y Ωt).eigenvalues
+        (ManyBody.regionEntropy Ωt Y) v ≤
+        min 1 (2 * Real.exp (Real.exp 1 / 2) *
+          Real.exp (-(v / (32 * Real.sqrt ((1 + 2 / g) * B Y)))))) ∧
+    B X ≤ C_B * (S.n : ℝ) * Real.log (S.n : ℝ) ^ 12 ∧
+    Entropy.surprisalTail (ManyBody.regionState_isHermitian X Ωt).eigenvalues
+      (ManyBody.regionEntropy Ωt X) w ≤ δ ∧
+    P e Ωt
+
+/-- Quantitative truncated ground-state and target typical-window conclusion at size threshold `N`
+and target-budget constant `C_B`. Source: `08-scanner.tex`, lines 400–414, and
+`07-comparators.tex`, lines 37–53. -/
+abbrev TargetTypicalWindowAt (q R : ℕ) [NeZero q] (J Δ C_T Ctr C_B : ℝ) (N : ℕ) : Prop :=
+  ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
+      (_ : ∀ X, ‖h.term X‖ ≤ J)
+    (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
+    (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (F : ScannerExponents)
+    (T : Finset (ℤ × ℤ)) (hT : T.Nonempty),
+    ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
+    groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+    S.graph = planeDomainGraph Λ → (∀ i, S.anchor i ∈ i.val) → N ≤ S.n →
+    S.r₀ = ⌈Ctr * Real.log (S.n : ℝ) ^ 2⌉₊ →
+    (T.card : ℝ) ≤ C_T * (S.n : ℝ) ^ 2 →
+    S.depth = (fun x ↦ ambientDepth T hT x.val) →
+    (∀ d : ℕ, 1 ≤ d → d ≤ F.L S.n →
+      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
+    (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
+      ((2 * F.L S.n + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
+    HasFullTruncatedTargetWindow h J Δ C_T C_B S Ω T (F.L S.n) fun _ Ωt ↦
+      TargetTypicalWindowBounds Ωt (S.A.filter fun x ↦ x.val ∈ T)
+        ((S.n : ℝ) ^ ((3 : ℝ) / 5)) ((S.n : ℝ) ^ (-100 : ℝ))
+
+/-- Existence of one quantitative truncated ground vector `(e, Ωt)` at collar depth `L` with
+target cut-budget constant `Ctarget`, target typical window at width `n^(3/5)` and failure
+threshold `n^(-100)`, and continuation `P e Ωt E z` for its spectral typical set `E` and mass `z`.
+Source: `08-scanner.tex`, lines 400–414, and `07-comparators.tex`, lines 37–53. -/
+abbrev HasTruncatedTargetWitness {Λ : Finset (ℤ × ℤ)} {q R : ℕ}
+    (h : PlaneInteraction Λ q R) (J Δ Ctarget : ℝ)
+    (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
+    (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (T : Finset (ℤ × ℤ)) (L : ℕ)
+    (P : ℝ → EuclideanSpace ℂ (↥Λ → Fin q) →
+      Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q) (S.A.filter fun x ↦ x.val ∈ T)) →
+      ℝ → Prop) : Prop :=
+  let X := S.A.filter fun x ↦ x.val ∈ T
+  let g := Δ / positiveNormalization 1 (Δ / 2) J
+  let ε := min ((S.n : ℝ) ^ (-1000 : ℝ)) (g / 4)
+  let w := (S.n : ℝ) ^ ((3 : ℝ) / 5)
+  let δtail := (S.n : ℝ) ^ (-100 : ℝ)
+  ∃ (e : ℝ) (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)),
+    (‖Ωt‖ = 1 ∧ IsGapped (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e (g / 2) ∧
+      groundSpace (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e = Submodule.span ℂ {Ωt}) ∧
+    0 ≤ e ∧ e ≤ ε ∧
+    Matrix.traceDistance (Matrix.vecMulVec Ωt.ofLp (star Ωt.ofLp))
+      (Matrix.vecMulVec Ω.ofLp (star Ω.ofLp)) ≤ Real.sqrt (2 * ε / g) ∧
+    ManyBody.cutLogBudget
+      (fun i ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i))
+      (fun _ ↦ q) X ≤ Ctarget * (S.n : ℝ) * Real.log (S.n : ℝ) ^ 12 ∧
+    Entropy.surprisalTail (ManyBody.regionState_isHermitian X Ωt).eigenvalues
+      (ManyBody.regionEntropy Ωt X) w ≤ δtail ∧
+    let E := Entropy.typicalSet (ManyBody.regionState_isHermitian X Ωt).eigenvalues
+      (ManyBody.regionEntropy Ωt X) w
+    let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
+    TargetTypicalWindowBounds Ωt X w δtail ∧
+    P e Ωt E z
+
+/-- Universal quantification over finite-domain gapped ground states and physical collar scans
+at exponents `F`, band-count scale `Kscale`, radius constant `Ctr`, charge constant `C₁`,
+target-volume coefficient `C_T`, anchor multiplicity `multiplicity`, and size threshold `N`.
+Source: `08-scanner.tex`, lines 21–59 and 349–397. -/
+abbrev ForallSourceChargeScan (q R : ℕ) (J Δ C_T C₁ Ctr : ℝ) (multiplicity N : ℕ)
+    (F : ScannerExponents) (Kscale : ℕ → ℕ → ℕ)
+    (P : ∀ (Λ : Finset (ℤ × ℤ)) (_ : Finset (ℤ × ℤ)) [LinearOrder (AdmissibleSupport Λ R)],
+      PlaneInteraction Λ q R →
+      CollarScan ↥Λ (AdmissibleSupport Λ R) →
+      EuclideanSpace ℂ (↥Λ → Fin q) → Prop) : Prop :=
+  ∀ (Λ T : Finset (ℤ × ℤ)) [LinearOrder (AdmissibleSupport Λ R)]
+    (hT : T.Nonempty) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
+    (_ : ∀ X, ‖h.term X‖ ≤ J) (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (E₀ : ℝ)
+    (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
+    ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
+    groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+    S.graph = planeDomainGraph Λ → (∀ i, S.anchor i ∈ i.val) → N ≤ S.n →
+    S.r₀ = ⌈Ctr * Real.log (S.n : ℝ) ^ 2⌉₊ →
+    S.m = F.m S.n → S.D = F.D S.n → S.K = Kscale S.n S.m →
+    S.C₁ = C₁ → (T.card : ℝ) ≤ C_T * (S.n : ℝ) ^ 2 →
+    S.depth = (fun x ↦ ambientDepth T hT x.val) →
+    (∀ r : ℕ, 1 ≤ r → r ≤ F.L S.n →
+      (ambientDilation T r \ ambientDilation T (r - 1)).card ≤ S.n) →
+    (∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ multiplicity) →
+    (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
+      ((2 * F.L S.n + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
+    P Λ T h S Ω
+
 /-- The source target window at every `S.n` from the explicit threshold
 `targetTypicalWindowThreshold q R Ctr g` on, with the target-budget coefficient
 `targetBudgetConstant q R Ctr`, at the named truncation constant
@@ -238,62 +371,8 @@ theorem truncated_target_typical_window_explicit (R : ℕ)
     {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC_T : 0 ≤ C_T)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
     ∀ (q : ℕ) [NeZero q], 1 ≤ q →
-      ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
-        (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (F : ScannerExponents)
-        (T : Finset (ℤ × ℤ)) (hT : T.Nonempty),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        S.graph = planeDomainGraph Λ → (∀ i, S.anchor i ∈ i.val) →
-        targetTypicalWindowThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J) ≤ S.n →
-        S.r₀ = ⌈Ctr * Real.log (S.n : ℝ) ^ 2⌉₊ →
-        (T.card : ℝ) ≤ C_T * (S.n : ℝ) ^ 2 →
-        S.depth = (fun x ↦ ambientDepth T hT x.val) →
-        (∀ d : ℕ, 1 ≤ d → d ≤ F.L S.n →
-          (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-        (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-          ((2 * F.L S.n + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-        let L := F.L S.n
-        let X := S.A.filter fun x ↦ x.val ∈ T
-        let g := Δ / positiveNormalization 1 (Δ / 2) J
-        let ε := min ((S.n : ℝ) ^ (-1000 : ℝ)) (g / 4)
-        let w := (S.n : ℝ) ^ ((3 : ℝ) / 5)
-        let δ := (S.n : ℝ) ^ (-100 : ℝ)
-        let B : Finset ↥Λ → ℝ :=
-          fun Y => ManyBody.cutLogBudget
-            (fun i ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)) (fun _ ↦ q) Y
-        ((S.truncationSet L).card : ℝ) ≤ (C_T + 1) * (S.n : ℝ) ^ 2 ∧
-        X ⊆ S.truncationSet L ∧ (edgeBoundary (planeDomainGraph Λ) X).card ≤ 4 * S.n ∧
-        ∃ (e : ℝ) (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)),
-          (‖Ωt‖ = 1 ∧ IsGapped (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e (g / 2) ∧
-            groundSpace (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e = Submodule.span ℂ {Ωt}) ∧
-          0 ≤ e ∧ e ≤ ε ∧
-          (∃ θ : ℝ, ‖Ωt - Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * Real.sqrt (ε / g)) ∧
-          Matrix.traceDistance (Matrix.vecMulVec (WithLp.ofLp Ωt) (star (WithLp.ofLp Ωt)))
-              (Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
-            Real.sqrt (2 * ε / g) ∧
-          (∀ (Y : Finset ↥Λ) (u : ℝ),
-            |u| ≤ Entropy.tailRadius (2 / g) (B Y) →
-            Real.log (Entropy.surprisalMoment
-              (ManyBody.regionState_isHermitian Y Ωt).eigenvalues u) ≤
-              u * ManyBody.regionEntropy Ωt Y +
-                512 * Real.exp 1 * (2 / g) * B Y * u ^ 2) ∧
-          (∀ (Y : Finset ↥Λ) (v : ℝ),
-            Entropy.surprisalTail (ManyBody.regionState_isHermitian Y Ωt).eigenvalues
-              (ManyBody.regionEntropy Ωt Y) v ≤
-              min 1 (2 * Real.exp (Real.exp 1 / 2) *
-                Real.exp (-(v / (32 * Real.sqrt ((1 + 2 / g) * B Y)))))) ∧
-          B X ≤ targetBudgetConstant q R Ctr * (S.n : ℝ) * Real.log (S.n : ℝ) ^ 12 ∧
-          Entropy.surprisalTail (ManyBody.regionState_isHermitian X Ωt).eigenvalues
-            (ManyBody.regionEntropy Ωt X) w ≤ δ ∧
-          let p := (ManyBody.regionState_isHermitian X Ωt).eigenvalues
-          let E := Entropy.typicalSet p (ManyBody.regionEntropy Ωt X) w
-          let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
-          0 < 1 - δ ∧ 1 - δ ≤ z ∧ 0 < z ∧ z ≤ 1 ∧ E.Nonempty ∧
-            ∀ i ∈ E, 0 < p i ∧
-              Real.exp (-ManyBody.regionEntropy Ωt X - w) ≤ p i ∧
-              p i ≤ Real.exp (-ManyBody.regionEntropy Ωt X + w) := by
+      TargetTypicalWindowAt q R J Δ C_T Ctr (targetBudgetConstant q R Ctr)
+        (targetTypicalWindowThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J)) := by
   classical
   have hC : (0 : ℝ) ≤ C_T + 1 := by positivity
   have htr := @truncated_regionState_moment_tail_bounds_explicit R J Δ (C_T + 1) hJ hΔ hC
@@ -350,62 +429,8 @@ dimension. Source: `08-scanner.tex`, lines 400–414, and `07-comparators.tex`, 
 theorem exists_truncated_target_typical_window_of_targetTypicalWindowThreshold_le (R : ℕ)
     {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC_T : 0 ≤ C_T) :
     ∃ Ctr : ℝ, 0 < Ctr ∧ ∀ (q : ℕ) [NeZero q], 1 ≤ q →
-      ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
-        (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (F : ScannerExponents)
-        (T : Finset (ℤ × ℤ)) (hT : T.Nonempty),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        S.graph = planeDomainGraph Λ → (∀ i, S.anchor i ∈ i.val) →
-        targetTypicalWindowThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J) ≤ S.n →
-        S.r₀ = ⌈Ctr * Real.log (S.n : ℝ) ^ 2⌉₊ →
-        (T.card : ℝ) ≤ C_T * (S.n : ℝ) ^ 2 →
-        S.depth = (fun x ↦ ambientDepth T hT x.val) →
-        (∀ d : ℕ, 1 ≤ d → d ≤ F.L S.n →
-          (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-        (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-          ((2 * F.L S.n + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-        let L := F.L S.n
-        let X := S.A.filter fun x ↦ x.val ∈ T
-        let g := Δ / positiveNormalization 1 (Δ / 2) J
-        let ε := min ((S.n : ℝ) ^ (-1000 : ℝ)) (g / 4)
-        let w := (S.n : ℝ) ^ ((3 : ℝ) / 5)
-        let δ := (S.n : ℝ) ^ (-100 : ℝ)
-        let B : Finset ↥Λ → ℝ :=
-          fun Y => ManyBody.cutLogBudget
-            (fun i ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)) (fun _ ↦ q) Y
-        ((S.truncationSet L).card : ℝ) ≤ (C_T + 1) * (S.n : ℝ) ^ 2 ∧
-        X ⊆ S.truncationSet L ∧ (edgeBoundary (planeDomainGraph Λ) X).card ≤ 4 * S.n ∧
-        ∃ (e : ℝ) (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)),
-          (‖Ωt‖ = 1 ∧ IsGapped (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e (g / 2) ∧
-            groundSpace (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e = Submodule.span ℂ {Ωt}) ∧
-          0 ≤ e ∧ e ≤ ε ∧
-          (∃ θ : ℝ, ‖Ωt - Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * Real.sqrt (ε / g)) ∧
-          Matrix.traceDistance (Matrix.vecMulVec (WithLp.ofLp Ωt) (star (WithLp.ofLp Ωt)))
-              (Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
-            Real.sqrt (2 * ε / g) ∧
-          (∀ (Y : Finset ↥Λ) (u : ℝ),
-            |u| ≤ Entropy.tailRadius (2 / g) (B Y) →
-            Real.log (Entropy.surprisalMoment
-              (ManyBody.regionState_isHermitian Y Ωt).eigenvalues u) ≤
-              u * ManyBody.regionEntropy Ωt Y +
-                512 * Real.exp 1 * (2 / g) * B Y * u ^ 2) ∧
-          (∀ (Y : Finset ↥Λ) (v : ℝ),
-            Entropy.surprisalTail (ManyBody.regionState_isHermitian Y Ωt).eigenvalues
-              (ManyBody.regionEntropy Ωt Y) v ≤
-              min 1 (2 * Real.exp (Real.exp 1 / 2) *
-                Real.exp (-(v / (32 * Real.sqrt ((1 + 2 / g) * B Y)))))) ∧
-          B X ≤ targetBudgetConstant q R Ctr * (S.n : ℝ) * Real.log (S.n : ℝ) ^ 12 ∧
-          Entropy.surprisalTail (ManyBody.regionState_isHermitian X Ωt).eigenvalues
-            (ManyBody.regionEntropy Ωt X) w ≤ δ ∧
-          let p := (ManyBody.regionState_isHermitian X Ωt).eigenvalues
-          let E := Entropy.typicalSet p (ManyBody.regionEntropy Ωt X) w
-          let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
-          0 < 1 - δ ∧ 1 - δ ≤ z ∧ 0 < z ∧ z ≤ 1 ∧ E.Nonempty ∧
-            ∀ i ∈ E, 0 < p i ∧
-              Real.exp (-ManyBody.regionEntropy Ωt X - w) ≤ p i ∧
-              p i ≤ Real.exp (-ManyBody.regionEntropy Ωt X + w) := by
+      TargetTypicalWindowAt q R J Δ C_T Ctr (targetBudgetConstant q R Ctr)
+        (targetTypicalWindowThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J)) := by
   exact ⟨_, latticeTruncationRadiusConstant_pos R hΔ (by positivity : (0 : ℝ) ≤ C_T + 1),
     truncated_target_typical_window_explicit R hJ hΔ hC_T rfl⟩
 
@@ -430,61 +455,7 @@ theorem exists_truncated_target_typical_window_uniform_in_q (R : ℕ)
     {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC_T : 0 ≤ C_T) :
     ∃ Ctr : ℝ, 0 < Ctr ∧ ∀ (q : ℕ) [NeZero q], 1 ≤ q →
       ∃ C_B : ℝ, 0 < C_B ∧ ∃ N : ℕ, 2 ≤ N ∧
-      ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
-        (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (F : ScannerExponents)
-        (T : Finset (ℤ × ℤ)) (hT : T.Nonempty),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        S.graph = planeDomainGraph Λ → (∀ i, S.anchor i ∈ i.val) → N ≤ S.n →
-        S.r₀ = ⌈Ctr * Real.log (S.n : ℝ) ^ 2⌉₊ →
-        (T.card : ℝ) ≤ C_T * (S.n : ℝ) ^ 2 →
-        S.depth = (fun x ↦ ambientDepth T hT x.val) →
-        (∀ d : ℕ, 1 ≤ d → d ≤ F.L S.n →
-          (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-        (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-          ((2 * F.L S.n + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-        let L := F.L S.n
-        let X := S.A.filter fun x ↦ x.val ∈ T
-        let g := Δ / positiveNormalization 1 (Δ / 2) J
-        let ε := min ((S.n : ℝ) ^ (-1000 : ℝ)) (g / 4)
-        let w := (S.n : ℝ) ^ ((3 : ℝ) / 5)
-        let δ := (S.n : ℝ) ^ (-100 : ℝ)
-        let B : Finset ↥Λ → ℝ :=
-          fun Y => ManyBody.cutLogBudget
-            (fun i ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)) (fun _ ↦ q) Y
-        ((S.truncationSet L).card : ℝ) ≤ (C_T + 1) * (S.n : ℝ) ^ 2 ∧
-        X ⊆ S.truncationSet L ∧ (edgeBoundary (planeDomainGraph Λ) X).card ≤ 4 * S.n ∧
-        ∃ (e : ℝ) (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)),
-          (‖Ωt‖ = 1 ∧ IsGapped (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e (g / 2) ∧
-            groundSpace (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e = Submodule.span ℂ {Ωt}) ∧
-          0 ≤ e ∧ e ≤ ε ∧
-          (∃ θ : ℝ, ‖Ωt - Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * Real.sqrt (ε / g)) ∧
-          Matrix.traceDistance (Matrix.vecMulVec (WithLp.ofLp Ωt) (star (WithLp.ofLp Ωt)))
-              (Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
-            Real.sqrt (2 * ε / g) ∧
-          (∀ (Y : Finset ↥Λ) (u : ℝ),
-            |u| ≤ Entropy.tailRadius (2 / g) (B Y) →
-            Real.log (Entropy.surprisalMoment
-              (ManyBody.regionState_isHermitian Y Ωt).eigenvalues u) ≤
-              u * ManyBody.regionEntropy Ωt Y +
-                512 * Real.exp 1 * (2 / g) * B Y * u ^ 2) ∧
-          (∀ (Y : Finset ↥Λ) (v : ℝ),
-            Entropy.surprisalTail (ManyBody.regionState_isHermitian Y Ωt).eigenvalues
-              (ManyBody.regionEntropy Ωt Y) v ≤
-              min 1 (2 * Real.exp (Real.exp 1 / 2) *
-                Real.exp (-(v / (32 * Real.sqrt ((1 + 2 / g) * B Y)))))) ∧
-          B X ≤ C_B * (S.n : ℝ) * Real.log (S.n : ℝ) ^ 12 ∧
-          Entropy.surprisalTail (ManyBody.regionState_isHermitian X Ωt).eigenvalues
-            (ManyBody.regionEntropy Ωt X) w ≤ δ ∧
-          let p := (ManyBody.regionState_isHermitian X Ωt).eigenvalues
-          let E := Entropy.typicalSet p (ManyBody.regionEntropy Ωt X) w
-          let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
-          0 < 1 - δ ∧ 1 - δ ≤ z ∧ 0 < z ∧ z ≤ 1 ∧ E.Nonempty ∧
-            ∀ i ∈ E, 0 < p i ∧
-              Real.exp (-ManyBody.regionEntropy Ωt X - w) ≤ p i ∧
-              p i ≤ Real.exp (-ManyBody.regionEntropy Ωt X + w) := by
+      TargetTypicalWindowAt q R J Δ C_T Ctr C_B N := by
   obtain ⟨Ctr, hCtr, hall⟩ :=
     exists_truncated_target_typical_window_of_targetTypicalWindowThreshold_le R hJ hΔ hC_T
   exact ⟨Ctr, hCtr, fun q _ hq => ⟨_, one_pos.trans_le (le_max_left _ _), _, le_max_left _ _,
@@ -497,61 +468,7 @@ theorem exists_truncated_target_typical_window {q : ℕ} [NeZero q]
     (hq : 1 ≤ q) (R : ℕ) {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) :
     ∃ Ctr C_B : ℝ, 0 < Ctr ∧ 0 < C_B ∧ ∃ N : ℕ, 2 ≤ N ∧
-      ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
-        (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (F : ScannerExponents)
-        (T : Finset (ℤ × ℤ)) (hT : T.Nonempty),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        S.graph = planeDomainGraph Λ → (∀ i, S.anchor i ∈ i.val) → N ≤ S.n →
-        S.r₀ = ⌈Ctr * Real.log (S.n : ℝ) ^ 2⌉₊ →
-        (T.card : ℝ) ≤ C_T * (S.n : ℝ) ^ 2 →
-        S.depth = (fun x ↦ ambientDepth T hT x.val) →
-        (∀ d : ℕ, 1 ≤ d → d ≤ F.L S.n →
-          (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-        (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-          ((2 * F.L S.n + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-        let L := F.L S.n
-        let X := S.A.filter fun x ↦ x.val ∈ T
-        let g := Δ / positiveNormalization 1 (Δ / 2) J
-        let ε := min ((S.n : ℝ) ^ (-1000 : ℝ)) (g / 4)
-        let w := (S.n : ℝ) ^ ((3 : ℝ) / 5)
-        let δ := (S.n : ℝ) ^ (-100 : ℝ)
-        let B : Finset ↥Λ → ℝ :=
-          fun Y => ManyBody.cutLogBudget
-            (fun i ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)) (fun _ ↦ q) Y
-        ((S.truncationSet L).card : ℝ) ≤ (C_T + 1) * (S.n : ℝ) ^ 2 ∧
-        X ⊆ S.truncationSet L ∧ (edgeBoundary (planeDomainGraph Λ) X).card ≤ 4 * S.n ∧
-        ∃ (e : ℝ) (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)),
-          (‖Ωt‖ = 1 ∧ IsGapped (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e (g / 2) ∧
-            groundSpace (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e = Submodule.span ℂ {Ωt}) ∧
-          0 ≤ e ∧ e ≤ ε ∧
-          (∃ θ : ℝ, ‖Ωt - Complex.exp (θ * Complex.I) • Ω‖ ≤ 2 * Real.sqrt (ε / g)) ∧
-          Matrix.traceDistance (Matrix.vecMulVec (WithLp.ofLp Ωt) (star (WithLp.ofLp Ωt)))
-              (Matrix.vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))) ≤
-            Real.sqrt (2 * ε / g) ∧
-          (∀ (Y : Finset ↥Λ) (u : ℝ),
-            |u| ≤ Entropy.tailRadius (2 / g) (B Y) →
-            Real.log (Entropy.surprisalMoment
-              (ManyBody.regionState_isHermitian Y Ωt).eigenvalues u) ≤
-              u * ManyBody.regionEntropy Ωt Y +
-                512 * Real.exp 1 * (2 / g) * B Y * u ^ 2) ∧
-          (∀ (Y : Finset ↥Λ) (v : ℝ),
-            Entropy.surprisalTail (ManyBody.regionState_isHermitian Y Ωt).eigenvalues
-              (ManyBody.regionEntropy Ωt Y) v ≤
-              min 1 (2 * Real.exp (Real.exp 1 / 2) *
-                Real.exp (-(v / (32 * Real.sqrt ((1 + 2 / g) * B Y)))))) ∧
-          B X ≤ C_B * (S.n : ℝ) * Real.log (S.n : ℝ) ^ 12 ∧
-          Entropy.surprisalTail (ManyBody.regionState_isHermitian X Ωt).eigenvalues
-            (ManyBody.regionEntropy Ωt X) w ≤ δ ∧
-          let p := (ManyBody.regionState_isHermitian X Ωt).eigenvalues
-          let E := Entropy.typicalSet p (ManyBody.regionEntropy Ωt X) w
-          let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
-          0 < 1 - δ ∧ 1 - δ ≤ z ∧ 0 < z ∧ z ≤ 1 ∧ E.Nonempty ∧
-            ∀ i ∈ E, 0 < p i ∧
-              Real.exp (-ManyBody.regionEntropy Ωt X - w) ≤ p i ∧
-              p i ≤ Real.exp (-ManyBody.regionEntropy Ωt X + w) := by
+      TargetTypicalWindowAt q R J Δ C_T Ctr C_B N := by
   obtain ⟨Ctr, hCtr, hall⟩ :=
     exists_truncated_target_typical_window_uniform_in_q R hJ hΔ hC_T
   obtain ⟨C_B, hC_B, N, hN, hwindow⟩ := hall q hq
