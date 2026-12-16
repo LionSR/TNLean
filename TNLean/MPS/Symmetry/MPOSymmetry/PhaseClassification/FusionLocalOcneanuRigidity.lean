@@ -677,33 +677,6 @@ theorem IsSameFusionMPOPointwiseExactMPSPhaseWithF.toPhase {r d₀ d₁ D₀ D�
   rcases h with ⟨d, χ, hχ, O, VF, WF, hF, -, E₀, E₁, emb₀, emb₁, P, Q⟩
   exact ⟨d, χ, hχ, O, VF, WF, hF, E₀, E₁, emb₀, emb₁, P, Q⟩
 
-private theorem isUniqueGroundLine_parent_isometry {d₀ d D : ℕ} [NeZero D]
-    {A : MPSTensor d₀ D} {E : Matrix (Fin d) (Fin d₀) ℂ}
-    (hIso : Eᴴ * E = 1) (hInj : Kraus.IsInjective A) :
-    IsUniqueGroundLine (LinearMap.toMatrix' (parentInteraction (rotatePhysical E A) 2))
-      (rotatePhysical E A) := by
-  have hInj' := isInjective_kraus_isometry A E hIso hInj
-  intro N hN; have : NeZero N := ⟨by omega⟩
-  have hHpos : (Interaction.translationInvariant N
-      (LinearMap.toMatrix' (parentInteraction (rotatePhysical E A) 2))).hamiltonian.PosSemidef :=
-    Interaction.posSemidef_hamiltonian fun _ ↦ Matrix.LE.le.posSemidef
-      (Interaction.translationInvariant_term_nonneg
-        (posSemidef_toMatrix'_parentInteraction (rotatePhysical E A) 2).nonneg _)
-  have hker := hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv
-    (rotatePhysical E A) hInj' hN
-  have h0mem : (0 : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N
-      (LinearMap.toMatrix' (parentInteraction (rotatePhysical E A) 2))).hamiltonian := by
-    rw [← Matrix.hasEigenvalue_toEuclideanLin_iff_mem_spectrum]
-    obtain ⟨σ, hσ⟩ := exists_mpv_ne_zero_of_isInjective hInj' (by omega : 0 < N)
-    refine Module.End.hasEigenvalue_of_hasEigenvector
-      (x := WithLp.toLp 2 (mpv (N := N) (rotatePhysical E A))) ⟨?_, fun hz ↦
-        hσ (congrFun (congrArg WithLp.ofLp hz) σ)⟩
-    rw [Module.End.mem_eigenspace_iff, zero_smul]
-    exact LinearMap.mem_ker.mp (hker.symm ▸ Submodule.mem_span_singleton_self _)
-  refine ⟨0, h0mem, fun z hz ↦ (RCLike.nonneg_iff.mp (show (0 : ℂ) ≤ z from
-    (Matrix.posSemidef_iff_isHermitian_and_spectrum_nonneg.mp hHpos).2 hz)).1, ?_⟩
-  rw [Complex.ofReal_zero, zero_smul, sub_zero]; exact hker
-
 /-- **General necessity of `ActionLMatrixGaugeEquiv` for fixed-`F` pointwise exact-MPS phases
 under local Ocneanu rigidity of `SingleBlockCoupledPentagonLocus F`.** -/
 theorem IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_locallyRigid
@@ -734,8 +707,9 @@ theorem IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_of_lo
     ⟨d, χ, hχ, O, VF, WF, hF, hFmove, E₀, E₁, ⟨emb₀⟩, ⟨emb₁⟩, P, ⟨Q⟩⟩
   exact Q.actionLMatrixGaugeEquiv_embedded_endpoints_of_locallyRigid hχ VF WF hF emb₀ emb₁
     hInj₀.isNormal hInj₁.isNormal
-    (isUniqueGroundLine_parent_isometry emb₀.isometry hInj₀)
-    (isUniqueGroundLine_parent_isometry emb₁.isometry hInj₁) hAct₀ hAct₁
+    (isUniqueGroundLine_parent_of_isInjective (isInjective_kraus_isometry _ _ emb₀.isometry hInj₀))
+    (isUniqueGroundLine_parent_of_isInjective (isInjective_kraus_isometry _ _ emb₁.isometry hInj₁))
+    hAct₀ hAct₁
     (realizedSingleBlockLSymbols_subset_coupledPentagon VF WF hF hFmove) hRigid
 
 /-- **Unconditional necessity of `ActionLMatrixGaugeEquiv` for `m ≤ 1` fixed-`F` pointwise
@@ -814,33 +788,7 @@ theorem isSameFusionMPOPointwiseExactMPSPhaseWithF_of_scalarGram
       (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
       WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a)) :
     IsSameFusionMPOPointwiseExactMPSPhaseWithF F A₀ A₁ O₀ O₁ WF₀ WF₁ := by
-  have h1 : ∀ a (_ : Fin 1), IsBiorthogonalDecomposition (actTensor (O₁ a) A₁)
-      (fun _ : (_ : Fin 1) × Fin (m a) ↦ A₁) (fun q ↦ VA₁ a q.2) (fun q ↦ WA₁ a q.2) :=
-    fun a _ ↦ ⟨fun q ↦ (hA₁ a).retract q.2,
-      fun q₁ q₂ hq ↦ (hA₁ a).orthogonal q₁.2 q₂.2 fun h2 ↦ hq (by
-        cases q₁; cases q₂; exact Sigma.ext (Subsingleton.elim _ _) (heq_of_eq h2)),
-      fun p ↦ by rw [(hA₁ a).letter p, Fintype.sum_sigma, Fin.sum_univ_one]⟩
-  obtain ⟨VA₁b, WA₁b, hA₁b, hLb⟩ := exists_regauged_actionLMatrix_eq_of_gaugeEquiv
-    (O₁ := O₁) (A₁ := fun _ : Fin 1 ↦ A₁) h1 hL
-  let VA₁' := fun a ↦ VA₁b a 0 0
-  let WA₁' := fun a ↦ WA₁b a 0 0
-  have hA₁' : ∀ a,
-      IsBiorthogonalDecomposition (actTensor (O₁ a) A₁) (fun _ : Fin (m a) ↦ A₁)
-        (VA₁' a) (WA₁' a) := fun a ↦
-    ⟨fun i ↦ (hA₁b a 0).retract ⟨0, i⟩,
-     fun i j hij ↦
-       (hA₁b a 0).orthogonal ⟨0, i⟩ ⟨0, j⟩ fun h' ↦ hij (by simpa using h'),
-     fun p ↦ by rw [(hA₁b a 0).letter p, Fintype.sum_sigma, Fin.sum_univ_one]⟩
-  have hL' : ∀ a b,
-      actionLMatrix (D := fun _ : Fin 1 ↦ D₀) (M := fun c _ _ ↦ m c) WF₀
-          (fun c _ _ ↦ VA₀ c) (fun c _ _ ↦ WA₀ c) a b 0 0 =
-        actionLMatrix (D := fun _ : Fin 1 ↦ D₁) (M := fun c _ _ ↦ m c) WF₁
-          (fun c _ _ ↦ VA₁' c) (fun c _ _ ↦ WA₁' c) a b 0 0 := fun a b ↦ by
-    rw [show (fun c (_ _ : Fin 1) ↦ VA₁' c) = VA₁b from
-          funext fun _ ↦ funext fun x ↦ funext fun y ↦ by rw [Fin.eq_zero x, Fin.eq_zero y],
-        show (fun c (_ _ : Fin 1) ↦ WA₁' c) = WA₁b from
-          funext fun _ ↦ funext fun x ↦ funext fun y ↦ by rw [Fin.eq_zero x, Fin.eq_zero y]]
-    exact hLb a b 0 0
+  obtain ⟨VA₁', WA₁', hA₁', hL'⟩ := exists_regauged_singleBlock_actionLMatrix_eq hA₁ hL
   have hstar := union_adjoint_arbitraryPhysicalMixedMPO_of_scalarGram A₀ A₁ O₀ O₁
     VA₀ VA₁' WA₀ WA₁' hlam₀ hlam₁ hGram₀ hGram₁ hm hA₀ hA₁' hdual
     hAdj₀ hAdj₁ hNorm₀ hNorm₁ hDim₀ hDim₁

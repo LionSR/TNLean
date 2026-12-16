@@ -122,143 +122,6 @@ theorem MultiBlockFusionEndpointEmbedding.exists_exact_singleBlock_action_lMatri
 
 /-! ### Left and right fusion embeddings into `arbitraryPhysicalMixedMPO` -/
 
-private lemma castAdd_ne_natAdd' {m n : ℕ} (a : Fin m) (b : Fin n) :
-    Fin.castAdd n a ≠ Fin.natAdd m b := fun h ↦ by
-  have := congrArg Fin.val h; simp at this; omega
-
-private lemma rotatePhysical_sum_sandwich' {d₁ d₂ D₁ D₂ m : ℕ}
-    (M : Matrix (Fin d₁) (Fin d₂) ℂ)
-    (A : MPSTensor d₂ D₁) (W : Fin m → Matrix (Fin D₂) (Fin D₁) ℂ)
-    (V : Fin m → Matrix (Fin D₁) (Fin D₂) ℂ) (i : Fin d₁) :
-    rotatePhysical M (fun j ↦ ∑ μ, W μ * A j * V μ) i =
-      ∑ μ, W μ * rotatePhysical M A i * V μ := by
-  rw [rotatePhysical_apply]; simp only [Finset.smul_sum]; rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun μ _ ↦ by
-    simp [rotatePhysical_apply, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
-
-private lemma kronId_coordIncl_mul' {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)
-    (M : Matrix (Fin (χ₀ * D)) (Fin n) ℂ) (α : Fin χ) (i : Fin D) (k : Fin n) :
-    (kronId (Matrix.coordinateInclusion e) D * M) (finProdFinEquiv (α, i)) k =
-      ∑ α', if α = e α' then M (finProdFinEquiv (α', i)) k else 0 := by
-  rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-  simp [kronId, Matrix.coordinateInclusion, Matrix.one_apply]
-
-private lemma mul_kronId_coordIncl_adj' {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)
-    (M : Matrix (Fin n) (Fin (χ₀ * D)) ℂ) (k : Fin n) (β : Fin χ) (j : Fin D) :
-    (M * kronId (Matrix.coordinateInclusion e)ᴴ D) k (finProdFinEquiv (β, j)) =
-      ∑ β', if β = e β' then M k (finProdFinEquiv (β', j)) else 0 := by
-  rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-  simp [kronId, Matrix.coordinateInclusion, Matrix.one_apply]
-
-private lemma mul3_apply' {l m n p : Type*} [Fintype m] [Fintype n] (A : Matrix l m ℂ)
-    (B : Matrix m n ℂ) (C : Matrix n p ℂ) (x : l) (y : p) :
-    (A * B * C) x y = ∑ j, (∑ k, A x k * B k j) * C j y := by simp only [Matrix.mul_apply]
-
-private theorem changeBasis_act_restrict' {d d₀ d' D χ₀ χ m : ℕ}
-    {J : Matrix (Fin d') (Fin d) ℂ} (hJ : Jᴴ * J = 1) {E : Matrix (Fin d') (Fin d₀) ℂ}
-    {I : Matrix (Fin χ) (Fin χ₀) ℂ} {M : MPOTensor d χ} {O₀ : MPOTensor d₀ χ₀}
-    {A₀ : MPSTensor d₀ D} {B₀ : MPSTensor d D}
-    {V₀ : Fin m → Matrix (Fin D) (Fin (χ₀ * D)) ℂ}
-    {W₀ : Fin m → Matrix (Fin (χ₀ * D)) (Fin D) ℂ}
-    (hEB : rotatePhysical J B₀ = rotatePhysical E A₀)
-    (hM : ∀ p,
-      actTensor M B₀ p = ∑ μ, (kronId I D * W₀ μ) * B₀ p * (V₀ μ * kronId Iᴴ D))
-    (hA₀ : ∀ p, actTensor O₀ A₀ p = ∑ μ, W₀ μ * A₀ p * V₀ μ) (i : Fin d') :
-    actTensor (changePhysicalBasis J M) (rotatePhysical E A₀) i =
-      kronId I D * rotatePhysical E (actTensor O₀ A₀) i * kronId Iᴴ D := by
-  rw [actTensor_changePhysicalBasis, ← hEB, rotatePhysical_rotatePhysical, hJ,
-    rotatePhysical_one, funext hM, rotatePhysical_sum_sandwich', hEB, funext hA₀,
-    rotatePhysical_sum_sandwich', Matrix.mul_sum, Matrix.sum_mul]
-  exact Finset.sum_congr rfl fun μ _ ↦ by simp only [Matrix.mul_assoc]
-
-private theorem mixedEndpointMPO_act_left' {D₀ D₁ χ₀ χ₁ m : ℕ}
-    {T₀ : MPOTensor (D₀ * D₀) χ₀} {T₁ : MPOTensor (D₁ * D₁) χ₁}
-    {V₀ : Fin m → Matrix (Fin D₀) (Fin (χ₀ * D₀)) ℂ}
-    {V₁ : Fin m → Matrix (Fin D₁) (Fin (χ₁ * D₁)) ℂ}
-    {W₀ : Fin m → Matrix (Fin (χ₀ * D₀)) (Fin D₀) ℂ}
-    {W₁ : Fin m → Matrix (Fin (χ₁ * D₁)) (Fin D₁) ℂ}
-    {B₀ : MPSTensor (D₀ * D₀) D₀}
-    (h₀ : IsBiorthogonalDecomposition (actTensor T₀ B₀) (fun _ : Fin m ↦ B₀) V₀ W₀)
-    (p : Fin ((D₀ + D₁) * (D₀ + D₁))) :
-    actTensor (mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁)
-        (mixedEndpointLeftTensor B₀ D₁) p =
-      ∑ μ, (kronId (Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀) χ₁)) D₀ *
-          W₀ μ) * mixedEndpointLeftTensor B₀ D₁ p *
-        (V₀ μ * kronId
-          (Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀) χ₁))ᴴ D₀) := by
-  obtain ⟨⟨r, s⟩, rfl⟩ := (mixedEndpointPhysicalEquiv D₀ D₁).surjective p; ext a b
-  obtain ⟨⟨α, i⟩, rfl⟩ := finProdFinEquiv.surjective a
-  obtain ⟨⟨β, j⟩, rfl⟩ := finProdFinEquiv.surjective b
-  obtain ⟨α, rfl⟩ := finSumFinEquiv.surjective α
-  obtain ⟨β, rfl⟩ := finSumFinEquiv.surjective β
-  have hL : ∀ k l,
-      mixedEndpointLeftTensor B₀ D₁ (mixedEndpointPhysicalEquiv D₀ D₁ (k, l)) =
-        match k, l with | .inl k, .inl l => B₀ (finProdFinEquiv (k, l)) | _, _ => 0 :=
-    fun k l ↦ by
-      cases k <;> cases l <;> simp [mixedEndpointLeftTensor, mixedEndpointPhysicalEquiv]
-  rw [actTensor_apply_finProdFinEquiv, ← (mixedEndpointPhysicalEquiv D₀ D₁).sum_comp,
-    Fintype.sum_prod_type]
-  simp only [mixedEndpointMPO_physicalEquiv, Matrix.submatrix_apply, Equiv.symm_apply_apply, hL,
-    Matrix.sum_apply, mul3_apply', kronId_coordIncl_mul', mul_kronId_coordIncl_adj',
-    Fin.castAddEmb_apply, Fintype.sum_sum_type, Matrix.zero_apply, mul_zero,
-    Finset.sum_const_zero, add_zero]
-  rcases r with r | r <;> rcases s with s | s <;> rcases α with α | α <;> rcases β with β | β
-  · simp only [mixedEndpointMPOLetter, finSumFinEquiv_apply_left, Fin.castAdd_inj,
-      Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-    have hlet := congrFun (congrFun (h₀.letter (finProdFinEquiv (r, s)))
-      (finProdFinEquiv (α, i))) (finProdFinEquiv (β, j))
-    rw [actTensor_apply_finProdFinEquiv, ← finProdFinEquiv.sum_comp,
-      Fintype.sum_prod_type] at hlet
-    simpa only [Matrix.sum_apply, Matrix.mul_apply] using hlet
-  all_goals simp only [mixedEndpointMPOLetter, Matrix.zero_apply, mul_zero, zero_mul,
-    Finset.sum_const_zero, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
-    (castAdd_ne_natAdd' _ _).symm, ↓reduceIte]
-
-private theorem mixedEndpointMPO_act_right' {D₀ D₁ χ₀ χ₁ m : ℕ}
-    {T₀ : MPOTensor (D₀ * D₀) χ₀} {T₁ : MPOTensor (D₁ * D₁) χ₁}
-    {V₀ : Fin m → Matrix (Fin D₀) (Fin (χ₀ * D₀)) ℂ}
-    {V₁ : Fin m → Matrix (Fin D₁) (Fin (χ₁ * D₁)) ℂ}
-    {W₀ : Fin m → Matrix (Fin (χ₀ * D₀)) (Fin D₀) ℂ}
-    {W₁ : Fin m → Matrix (Fin (χ₁ * D₁)) (Fin D₁) ℂ}
-    {B₁ : MPSTensor (D₁ * D₁) D₁}
-    (h₁ : IsBiorthogonalDecomposition (actTensor T₁ B₁) (fun _ : Fin m ↦ B₁) V₁ W₁)
-    (p : Fin ((D₀ + D₁) * (D₀ + D₁))) :
-    actTensor (mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁)
-        (mixedEndpointRightTensor B₁ D₀) p =
-      ∑ μ, (kronId (Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁) χ₀)) D₁ *
-          W₁ μ) * mixedEndpointRightTensor B₁ D₀ p *
-        (V₁ μ * kronId
-          (Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁) χ₀))ᴴ D₁) := by
-  obtain ⟨⟨r, s⟩, rfl⟩ := (mixedEndpointPhysicalEquiv D₀ D₁).surjective p; ext a b
-  obtain ⟨⟨α, i⟩, rfl⟩ := finProdFinEquiv.surjective a
-  obtain ⟨⟨β, j⟩, rfl⟩ := finProdFinEquiv.surjective b
-  obtain ⟨α, rfl⟩ := finSumFinEquiv.surjective α
-  obtain ⟨β, rfl⟩ := finSumFinEquiv.surjective β
-  have hR : ∀ k l,
-      mixedEndpointRightTensor B₁ D₀ (mixedEndpointPhysicalEquiv D₀ D₁ (k, l)) =
-        match k, l with | .inr k, .inr l => B₁ (finProdFinEquiv (k, l)) | _, _ => 0 :=
-    fun k l ↦ by
-      cases k <;> cases l <;>
-        simp [mixedEndpointRightTensor_apply, mixedEndpointPhysicalEquiv]
-  rw [actTensor_apply_finProdFinEquiv, ← (mixedEndpointPhysicalEquiv D₀ D₁).sum_comp,
-    Fintype.sum_prod_type]
-  simp only [mixedEndpointMPO_physicalEquiv, Matrix.submatrix_apply, Equiv.symm_apply_apply, hR,
-    Matrix.sum_apply, mul3_apply', kronId_coordIncl_mul', mul_kronId_coordIncl_adj',
-    Fin.natAddEmb_apply, Fintype.sum_sum_type, Matrix.zero_apply, mul_zero,
-    Finset.sum_const_zero, zero_add]
-  rcases r with r | r <;> rcases s with s | s <;> rcases α with α | α <;> rcases β with β | β
-  case inr.inr.inr.inr =>
-    simp only [mixedEndpointMPOLetter, finSumFinEquiv_apply_right, Fin.natAdd_inj,
-      Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-    have hlet := congrFun (congrFun (h₁.letter (finProdFinEquiv (r, s)))
-      (finProdFinEquiv (α, i))) (finProdFinEquiv (β, j))
-    rw [actTensor_apply_finProdFinEquiv, ← finProdFinEquiv.sum_comp,
-      Fintype.sum_prod_type] at hlet
-    simpa only [Matrix.sum_apply, Matrix.mul_apply] using hlet
-  all_goals simp only [mixedEndpointMPOLetter, Matrix.zero_apply, mul_zero, zero_mul,
-    Finset.sum_const_zero, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
-    castAdd_ne_natAdd', ↓reduceIte]
-
 private theorem mixedFusionSynthesis_restrict_left {χ₀a χ₀b χ₀c χ₁a χ₁b χ₁c : ℕ}
     (W₀ : Matrix (Fin (χ₀a * χ₀b)) (Fin χ₀c) ℂ)
     (W₁ : Matrix (Fin (χ₁a * χ₁b)) (Fin χ₁c) ℂ) :
@@ -267,7 +130,7 @@ private theorem mixedFusionSynthesis_restrict_left {χ₀a χ₀b χ₀c χ₁a 
       mixedEndpointMPOFusionSynthesis W₀ W₁ *
       Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀c) χ₁c) = W₀ := by
   ext x r; obtain ⟨⟨a, b⟩, rfl⟩ := finProdFinEquiv.surjective x
-  rw [mul3_apply']
+  simp only [Matrix.mul_apply]
   rw [Finset.sum_eq_single (Fin.castAdd χ₁c r)
     (fun _ _ hj ↦ by simp [Matrix.coordinateInclusion, hj]) (by simp)]
   simp only [Matrix.coordinateInclusion, Fin.castAddEmb_apply, ↓reduceIte, mul_one,
@@ -288,7 +151,7 @@ private theorem mixedFusionSynthesis_restrict_right
       mixedEndpointMPOFusionSynthesis W₀ W₁ *
       Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁c) χ₀c) = W₁ := by
   ext x r; obtain ⟨⟨a, b⟩, rfl⟩ := finProdFinEquiv.surjective x
-  rw [mul3_apply']
+  simp only [Matrix.mul_apply]
   rw [Finset.sum_eq_single (Fin.natAdd χ₀c r)
     (fun _ _ hj ↦ by simp [Matrix.coordinateInclusion, hj]) (by simp)]
   simp only [Matrix.coordinateInclusion, Fin.natAddEmb_apply, ↓reduceIte, mul_one,
@@ -329,10 +192,10 @@ def fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_left (hInj₀ : Kraus.IsIn
   proj a := (Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀ a) (χ₁ a)))ᴴ
   incl a := Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀ a) (χ₁ a))
   retract _ := Matrix.coordinateInclusion_isometry _
-  act_restrict a _ i := changeBasis_act_restrict'
+  act_restrict a _ i := changeBasis_act_restrict
     (commonFixedPointInclusion_isometry ((D₀ + D₁) * (D₀ + D₁)) d₀ d₁)
     (rotatePhysical_mixedEndpointLeftTensor_polarPosTensor d₁ D₁ hInj₀)
-    (mixedEndpointMPO_act_left' (isBiorthogonalDecomposition_polarSupportMPO (hA₀ a)))
+    (mixedEndpointMPO_act_left (isBiorthogonalDecomposition_polarSupportMPO (hA₀ a)))
     (hA₀ a).letter i
   fusion_restrict _ _ _ _ := mixedFusionSynthesis_restrict_left _ _
 
@@ -352,10 +215,10 @@ def fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_right (hInj₁ : Kraus.IsI
   proj a := (Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁ a) (χ₀ a)))ᴴ
   incl a := Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁ a) (χ₀ a))
   retract _ := Matrix.coordinateInclusion_isometry _
-  act_restrict a _ i := changeBasis_act_restrict'
+  act_restrict a _ i := changeBasis_act_restrict
     (commonFixedPointInclusion_isometry ((D₀ + D₁) * (D₀ + D₁)) d₀ d₁)
     (rotatePhysical_mixedEndpointRightTensor_polarPosTensor d₀ D₀ hInj₁)
-    (mixedEndpointMPO_act_right' (isBiorthogonalDecomposition_polarSupportMPO (hA₁ a)))
+    (mixedEndpointMPO_act_right (isBiorthogonalDecomposition_polarSupportMPO (hA₁ a)))
     (hA₁ a).letter i
   fusion_restrict _ _ _ _ := mixedFusionSynthesis_restrict_right _ _
 
@@ -528,8 +391,11 @@ theorem IsSameFusionMPOPointwiseExactMPSPhase.of_commonSpace
   rw [rotatePhysical_one, rotatePhysical_one]
   exact ⟨P, ⟨Q⟩⟩
 
-private theorem isUniqueGroundLine_parent_of_isInjective {d D : ℕ} [NeZero D]
-    (B : MPSTensor d D) (hB : Kraus.IsInjective B) :
+/-- For any one-site injective tensor `B`, the canonical two-site parent interaction has unique
+periodic ground line spanned by `mpv B` for all `N ≥ 2`.
+Source: SPC11, `arXiv:1010.3732`, §II.F.2; GLM23, `arXiv:2203.12563v3`, §5. -/
+theorem isUniqueGroundLine_parent_of_isInjective {d D : ℕ} [NeZero D]
+    {B : MPSTensor d D} (hB : Kraus.IsInjective B) :
     IsUniqueGroundLine (LinearMap.toMatrix' (parentInteraction B 2)) B :=
   IsUniqueGroundLine.of_posSemidef (posSemidef_toMatrix'_parentInteraction B 2) B
     (fun _ hN ↦ hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv B hB hN)
@@ -540,47 +406,16 @@ private theorem isUniqueGroundLine_parent_of_isInjective {d D : ℕ} [NeZero D]
       obtain ⟨σ, hσ⟩ := exists_mpv_ne_zero_of_isInjective hB (by omega : 0 < N)
       exact hσ (congrFun (congrArg WithLp.ofLp hz) σ))
 
-private theorem isNormal_rotatePhysical_isometry' {d₀ d D : ℕ} {A : MPSTensor d₀ D}
+/-- Isometric physical-space rotation preserves `Kraus.IsNormal`.
+Source: GLM23, `arXiv:2203.12563v3`, §5; SPC11, `arXiv:1010.3732`, §II.F.2. -/
+theorem isNormal_rotatePhysical_isometry {d₀ d D : ℕ} {A : MPSTensor d₀ D}
     {E : Matrix (Fin d) (Fin d₀) ℂ} (hIso : Eᴴ * E = 1) (hA : Kraus.IsNormal A) :
     Kraus.IsNormal (rotatePhysical E A) := by
-  obtain ⟨L, hL, hInj⟩ := hA
-  refine ⟨L, hL, ?_⟩
-  have hstep : ∀ j : Fin d₀,
-      A j = ∑ i : Fin d, star (E i j) • rotatePhysical E A i := fun j ↦ by
-    simp only [rotatePhysical_apply, Finset.smul_sum, smul_smul]; rw [Finset.sum_comm]
-    have hcol : ∀ k : Fin d₀, ∑ i : Fin d, star (E i j) * E i k = if j = k then 1 else 0 :=
-      fun k ↦ by
-        have := congrFun (congrFun hIso j) k
-        simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply] using this
-    simp only [← Finset.sum_smul, hcol, ite_smul, one_smul, zero_smul,
-      Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-  have hGen : ∀ (k : ℕ) (σ : Fin k → Fin d₀),
-      Kraus.evalWord A (List.ofFn σ) ∈ Kraus.wordSpan (rotatePhysical E A) k := by
-    intro k; induction k with
-    | zero =>
-      intro σ; refine Submodule.subset_span ⟨Fin.elim0, ?_⟩
-      simp
-    | succ k ih =>
-      intro σ
-      rw [List.ofFn_succ, Kraus.evalWord_cons, hstep (σ 0), Matrix.sum_mul]
-      refine Submodule.sum_mem _ fun i _ ↦ ?_
-      rw [Matrix.smul_mul]
-      refine Submodule.smul_mem _ _ ?_
-      have hMul : ∀ Z ∈ Kraus.wordSpan (rotatePhysical E A) k,
-          rotatePhysical E A i * Z ∈ Kraus.wordSpan (rotatePhysical E A) (k + 1) := by
-        intro Z hZ; induction hZ using Submodule.span_induction with
-        | mem _ hY =>
-          obtain ⟨τ, rfl⟩ := hY
-          refine Submodule.subset_span ⟨Fin.cons i τ, ?_⟩
-          simp [List.ofFn_succ, Kraus.evalWord_cons]
-        | zero => simp
-        | add _ _ _ _ h₁ h₂ => rw [Matrix.mul_add]; exact Submodule.add_mem _ h₁ h₂
-        | smul _ _ _ h₁ => rw [Matrix.mul_smul]; exact Submodule.smul_mem _ _ h₁
-      exact hMul _ (ih (fun j ↦ σ j.succ))
-  have hSub : Kraus.wordSpan A L ≤ Kraus.wordSpan (rotatePhysical E A) L :=
-    Submodule.span_le.mpr (by rintro _ ⟨σ, rfl⟩; exact hGen L σ)
-  rw [Kraus.IsNBlkInjective] at hInj ⊢
-  exact eq_top_iff.mpr (hInj.symm.le.trans hSub)
+  obtain ⟨L, hL, hInj⟩ := hA; refine ⟨L, hL, ?_⟩
+  rw [Kraus.isNBlkInjective_iff_isInjective_block] at hInj ⊢
+  rw [MPSTensor.block_rotatePhysical]
+  exact isInjective_kraus_isometry _ (Matrix.piKronecker fun _ : Fin L ↦ E)
+    (Matrix.piKronecker_const_isometry E hIso L) hInj
 
 section FusionEndpointNecessity
 
@@ -616,9 +451,9 @@ theorem IsSameFusionMPOPointwiseExactMPSPhase.actionMultiplicity_eq {m₀ m₁ :
   have hEnd₁' : IsUniqueGroundLine (P.interaction (1 : unitInterval))
       (rotatePhysical E₁ A₁) := by
     change IsUniqueGroundLine (P.interaction 1) (rotatePhysical E₁ A₁)
-    rw [P.interaction_one]; exact isUniqueGroundLine_parent_of_isInjective _ hInj₁'
+    rw [P.interaction_one]; exact isUniqueGroundLine_parent_of_isInjective hInj₁'
   exact (Q.actionMultiplicity_eq_of_zero
-    (isUniqueGroundLine_parent_of_isInjective _ hInj₀') hAct₀' 1 hEnd₁' hAct₁').symm
+    (isUniqueGroundLine_parent_of_isInjective hInj₀') hAct₀' 1 hEnd₁' hAct₁').symm
 
 /-- **Unconditional orbit-space path continuity for `IsSameFusionMPOPointwiseExactMPSPhase`:**
 any two one-site injective endpoints in the same general fusion-category pointwise exact-MPS phase
@@ -649,8 +484,8 @@ theorem IsSameFusionMPOPointwiseExactMPSPhase.exists_continuous_orbit_path {m : 
   obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
   obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_singleBlock_action_lMatrix_eq hAct₁
   obtain ⟨Lpath, h0, h1, -, hCont⟩ := Q.exists_continuous_orbit_path hχ VF WF hF
-    hInj₀'.isNormal hInj₁'.isNormal (isUniqueGroundLine_parent_of_isInjective _ hInj₀')
-    (isUniqueGroundLine_parent_of_isInjective _ hInj₁') hAct₀' hAct₁'
+    hInj₀'.isNormal hInj₁'.isNormal (isUniqueGroundLine_parent_of_isInjective hInj₀')
+    (isUniqueGroundLine_parent_of_isInjective hInj₁') hAct₀' hAct₁'
   exact ⟨Lpath, h0.trans hL₀', h1.trans hL₁', hCont⟩
 
 end FusionEndpointNecessity
@@ -703,8 +538,8 @@ theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_locallyRigid
   obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
   obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_singleBlock_action_lMatrix_eq hAct₁
   have hGauge := Q.singleBlockLSymbolGaugeEquiv_endpoints_of_locallyRigid hχ VF WF hF
-    (isNormal_rotatePhysical_isometry' emb₀.isometry hA₀)
-    (isNormal_rotatePhysical_isometry' emb₁.isometry hA₁)
+    (isNormal_rotatePhysical_isometry emb₀.isometry hA₀)
+    (isNormal_rotatePhysical_isometry emb₁.isometry hA₁)
     hEnd₀ hEnd₁ hAct₀' hAct₁' hSub hRigid
   rw [hL₀', hL₁'] at hGauge
   exact (singleBlockLSymbolGaugeEquiv_iff_actionLMatrixGaugeEquiv
@@ -798,33 +633,7 @@ theorem isSameFusionMPOPointwiseExactMPSPhase_of_scalarGram
       (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
       WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a)) :
     IsSameFusionMPOPointwiseExactMPSPhase A₀ A₁ O₀ O₁ WF₀ WF₁ := by
-  have h1 : ∀ a (_ : Fin 1), IsBiorthogonalDecomposition (actTensor (O₁ a) A₁)
-      (fun _ : (_ : Fin 1) × Fin (m a) ↦ A₁) (fun q ↦ VA₁ a q.2) (fun q ↦ WA₁ a q.2) :=
-    fun a _ ↦ ⟨fun q ↦ (hA₁ a).retract q.2,
-      fun q₁ q₂ hq ↦ (hA₁ a).orthogonal q₁.2 q₂.2 fun h2 ↦ hq (by
-        cases q₁; cases q₂; exact Sigma.ext (Subsingleton.elim _ _) (heq_of_eq h2)),
-      fun p ↦ by rw [(hA₁ a).letter p, Fintype.sum_sigma, Fin.sum_univ_one]⟩
-  obtain ⟨VA₁b, WA₁b, hA₁b, hLb⟩ := exists_regauged_actionLMatrix_eq_of_gaugeEquiv
-    (O₁ := O₁) (A₁ := fun _ : Fin 1 ↦ A₁) h1 hL
-  let VA₁' := fun a ↦ VA₁b a 0 0
-  let WA₁' := fun a ↦ WA₁b a 0 0
-  have hA₁' : ∀ a,
-      IsBiorthogonalDecomposition (actTensor (O₁ a) A₁) (fun _ : Fin (m a) ↦ A₁)
-        (VA₁' a) (WA₁' a) := fun a ↦
-    ⟨fun i ↦ (hA₁b a 0).retract ⟨0, i⟩,
-     fun i j hij ↦ (hA₁b a 0).orthogonal ⟨0, i⟩ ⟨0, j⟩ fun h' ↦
-       hij (by simpa using h'),
-     fun p ↦ by rw [(hA₁b a 0).letter p, Fintype.sum_sigma, Fin.sum_univ_one]⟩
-  have hL' : ∀ a b,
-      actionLMatrix (D := fun _ : Fin 1 ↦ D₀) (M := fun c _ _ ↦ m c) WF₀
-          (fun c _ _ ↦ VA₀ c) (fun c _ _ ↦ WA₀ c) a b 0 0 =
-        actionLMatrix (D := fun _ : Fin 1 ↦ D₁) (M := fun c _ _ ↦ m c) WF₁
-          (fun c _ _ ↦ VA₁' c) (fun c _ _ ↦ WA₁' c) a b 0 0 := fun a b ↦ by
-    rw [show (fun c (_ _ : Fin 1) ↦ VA₁' c) = VA₁b from
-          funext fun _ ↦ funext fun x ↦ funext fun y ↦ by rw [Fin.eq_zero x, Fin.eq_zero y],
-        show (fun c (_ _ : Fin 1) ↦ WA₁' c) = WA₁b from
-          funext fun _ ↦ funext fun x ↦ funext fun y ↦ by rw [Fin.eq_zero x, Fin.eq_zero y]]
-    exact hLb a b 0 0
+  obtain ⟨VA₁', WA₁', hA₁', hL'⟩ := exists_regauged_singleBlock_actionLMatrix_eq hA₁ hL
   exact isSameFusionMPOPointwiseExactMPSPhase_of_union_adjoint A₀ A₁ O₀ O₁
     VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁' WA₁' hInj₀ hInj₁ hF₀ hA₀ hF₁ hA₁'
     (fun a ↦ Nat.add_pos_left (hDim₀ a) (χ₁ a)) hL'

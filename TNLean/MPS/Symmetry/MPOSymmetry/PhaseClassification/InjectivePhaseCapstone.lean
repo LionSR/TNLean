@@ -228,6 +228,44 @@ private theorem endpoint_groundSpace_eq_span_mpv
       arbitraryPhysicalEndpointAttachment_groundSpace_eq_span_mpv
         A₀ A₁ hInj₀ hInj₁ true zero_le_one hN
 
+/-- Single-block specialization of `exists_regauged_actionLMatrix_eq_of_gaugeEquiv`: given an
+`ActionLMatrixGaugeEquiv` between two single-block exact action decompositions, there exist
+regauged exact action maps `(VA₁', WA₁')` for `A₁` whose raw single-block `actionLMatrix` equals
+that of `(VA₀, WA₀)`.
+Source: GLM23, `arXiv:2203.12563v3`, §5, lines 1582–1692. -/
+theorem exists_regauged_singleBlock_actionLMatrix_eq
+    {r d₁ D₀ D₁ : ℕ} {χ₀ χ₁ : Fin r → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
+    {A₁ : MPSTensor d₁ D₁} {O₁ : ∀ a, MPOTensor d₁ (χ₁ a)}
+    {WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ}
+    {VA₀ : ∀ a, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ}
+    {WA₀ : ∀ a, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ}
+    {WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ}
+    {VA₁ : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ}
+    {WA₁ : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ}
+    (hA₁ : ∀ a, IsBiorthogonalDecomposition (actTensor (O₁ a) A₁)
+      (fun _ : Fin (m a) => A₁) (VA₁ a) (WA₁ a))
+    (hL : ActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 => D₀) (D₁ := fun _ : Fin 1 => D₁)
+      (M := fun a _ _ => m a) WF₀ (fun a _ _ => VA₀ a) (fun a _ _ => WA₀ a)
+      WF₁ (fun a _ _ => VA₁ a) (fun a _ _ => WA₁ a)) :
+    ∃ (VA₁' : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
+      (WA₁' : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ),
+      (∀ a, IsBiorthogonalDecomposition (actTensor (O₁ a) A₁)
+        (fun _ : Fin (m a) => A₁) (VA₁' a) (WA₁' a)) ∧
+      (∀ a b,
+        actionLMatrix (D := fun _ : Fin 1 => D₀) (M := fun c _ _ => m c) WF₀
+            (fun c _ _ => VA₀ c) (fun c _ _ => WA₀ c) a b 0 0 =
+          actionLMatrix (D := fun _ : Fin 1 => D₁) (M := fun c _ _ => m c) WF₁
+            (fun c _ _ => VA₁' c) (fun c _ _ => WA₁' c) a b 0 0) := by
+  obtain ⟨VA₁b, WA₁b, hA₁b, hLb⟩ := exists_regauged_actionLMatrix_eq_of_gaugeEquiv
+    (O₁ := O₁) (A₁ := fun _ : Fin 1 => A₁) (fun a _ => singleBlock_to_finOne_decomp (hA₁ a)) hL
+  refine ⟨fun a => VA₁b a 0 0, fun a => WA₁b a 0 0,
+    fun a => finOne_to_singleBlock_decomp (hA₁b a 0), fun a b => ?_⟩
+  have hEqV : (fun c (_ _ : Fin 1) => VA₁b c 0 0) = VA₁b := by
+    funext c x y; rw [Fin.eq_zero x, Fin.eq_zero y]
+  have hEqW : (fun c (_ _ : Fin 1) => WA₁b c 0 0) = WA₁b := by
+    funext c x y; rw [Fin.eq_zero x, Fin.eq_zero y]
+  rw [hEqV, hEqW]; exact hLb a b 0 0
+
 /-- **Scoped phase-classification sufficiency for scalar-Gram multiplicity-one periodic-adjoint
 endpoints from `ActionLMatrixGaugeEquiv` (including arbitrary non-on-site group MPOs).**
 Given injective scalar-Gram endpoint states `A₀, A₁`, normal periodic-adjoint fusing MPO
@@ -287,22 +325,7 @@ theorem injective_mpo_phase_sufficiency_of_scalarGram
       Nonempty (MPOSymmetricGappedInteractionPath Omix
         (arbitraryPhysicalEndpointParentInteraction A₀ A₁ false)
         (arbitraryPhysicalEndpointParentInteraction A₀ A₁ true)) := by
-  obtain ⟨VA₁b, WA₁b, hA₁b, hLb⟩ := exists_regauged_actionLMatrix_eq_of_gaugeEquiv
-    (O₁ := O₁) (A₁ := fun _ : Fin 1 => A₁) (fun a _ => singleBlock_to_finOne_decomp (hA₁ a)) hL
-  let VA₁' := fun a => VA₁b a 0 0
-  let WA₁' := fun a => WA₁b a 0 0
-  have hA₁' : ∀ a, IsBiorthogonalDecomposition (actTensor (O₁ a) A₁)
-      (fun _ : Fin (m a) => A₁) (VA₁' a) (WA₁' a) :=
-    fun a => finOne_to_singleBlock_decomp (hA₁b a 0)
-  have hL' : ∀ a b,
-      actionLMatrix WF₀ (fun a (_ _ : Fin 1) => VA₀ a) (fun a _ _ => WA₀ a) a b 0 0 =
-        actionLMatrix WF₁ (fun a (_ _ : Fin 1) => VA₁' a) (fun a _ _ => WA₁' a) a b 0 0 := by
-    intro a b
-    have hEqV : (fun a (_ _ : Fin 1) => VA₁' a) = VA₁b := by
-      funext c x y; rw [Fin.eq_zero x, Fin.eq_zero y]
-    have hEqW : (fun a (_ _ : Fin 1) => WA₁' a) = WA₁b := by
-      funext c x y; rw [Fin.eq_zero x, Fin.eq_zero y]
-    rw [hEqV, hEqW]; exact hLb a b 0 0
+  obtain ⟨VA₁', WA₁', hA₁', hL'⟩ := exists_regauged_singleBlock_actionLMatrix_eq hA₁ hL
   refine ⟨VA₁', WA₁', hA₁', fun a => ?_, ?_, ?_⟩
   · let e : Fin 1 ≃ Fin (m a) := finCongr (hm a).symm
     change Kraus.IsInjective (arbitraryPhysicalMixedMPO A₀ A₁ (O₀ a) (O₁ a)
@@ -348,6 +371,180 @@ private theorem unitary_diag_mul_star_of_forall_eq {n : ℕ} (U : Matrix.unitary
   rw [Matrix.mul_apply, Matrix.one_apply_eq,
     Fintype.sum_eq_single i fun ν hν => (hν (h ν)).elim] at h1
   simpa [Matrix.conjTranspose_apply] using h1
+
+/-- **Unitary single-block action regauging and union adjoint closure:** given scalar-Gram
+endpoint tensors `A₀, A₁` with proportional-to-adjoint exact action maps, unit-channel fusion-cap
+alignment, and `UnitaryActionLMatrixGaugeEquiv`, there exist unitarily regauged exact action maps
+`(VA₁', WA₁')` for `A₁` with equal raw single-block `actionLMatrix` and union-adjoint-closed
+two-site boundary ranges for `arbitraryPhysicalMixedMPO`.
+Source: GLM23, `arXiv:2203.12563v3`, §5, lines 517–552, 593–605, and 1582–1692. -/
+theorem exists_unitaryRegauged_actionLMatrix_eq_and_union_adjoint
+    {r d₀ d₁ D₀ D₁ : ℕ} {χ₀ χ₁ : Fin r → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
+    [NeZero D₀] [NeZero D₁]
+    (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
+    (O₀ : ∀ a, MPOTensor d₀ (χ₀ a)) (O₁ : ∀ a, MPOTensor d₁ (χ₁ a))
+    (WF₀ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ)
+    (VA₀ : ∀ a, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
+    (WA₀ : ∀ a, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
+    (WF₁ : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ)
+    (VA₁ : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
+    (WA₁ : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
+    {lam₀ lam₁ : ℂ} (hlam₀ : lam₀ ≠ 0) (hlam₁ : lam₁ ≠ 0)
+    (hGram₀ : (physicalMatrix A₀)ᴴ * physicalMatrix A₀ = lam₀ • 1)
+    (hGram₁ : (physicalMatrix A₁)ᴴ * physicalMatrix A₁ = lam₁ • 1)
+    (hA₀ : ∀ a, IsBiorthogonalDecomposition (actTensor (O₀ a) A₀)
+      (fun _ : Fin (m a) => A₀) (VA₀ a) (WA₀ a))
+    (hA₁ : ∀ a, IsBiorthogonalDecomposition (actTensor (O₁ a) A₁)
+      (fun _ : Fin (m a) => A₁) (VA₁ a) (WA₁ a))
+    {dual : Fin r → Fin r} (e : Fin r) (he₀ : χ₀ e = 1) (he₁ : χ₁ e = 1)
+    (m_e : Fin (m e)) (k_e : ∀ a, Fin (Nf a (dual a) e))
+    (G₀ : ∀ a, Matrix (Fin (χ₀ a)) (Fin (χ₀ (dual a))) ℂ)
+    (H₀ : ∀ a, Matrix (Fin (χ₀ (dual a))) (Fin (χ₀ a)) ℂ)
+    (G₁ : ∀ a, Matrix (Fin (χ₁ a)) (Fin (χ₁ (dual a))) ℂ)
+    (H₁ : ∀ a, Matrix (Fin (χ₁ (dual a))) (Fin (χ₁ a)) ℂ)
+    (hGH₀ : ∀ a, G₀ a * H₀ a = 1) (hHG₀ : ∀ a, H₀ a * G₀ a = 1)
+    (hGH₁ : ∀ a, G₁ a * H₁ a = 1) (hHG₁ : ∀ a, H₁ a * G₁ a = 1)
+    (hT₀ : ∀ a i j, physicalAdjointTensor (O₀ a) (i, j) = G₀ a * O₀ (dual a) (i, j) * H₀ a)
+    (hT₁ : ∀ a i j, physicalAdjointTensor (O₁ a) (i, j) = G₁ a * O₁ (dual a) (i, j) * H₁ a)
+    {ρ₀ κ₀ ρ₁ κ₁ : Fin r → ℂ}
+    (hρ₀ : ∀ a, ρ₀ a ≠ 0) (hκ₀ : ∀ a, κ₀ a ≠ 0) (hρ₁ : ∀ a, ρ₁ a ≠ 0) (hκ₁ : ∀ a, κ₁ a ≠ 0)
+    (hIso₀ : ∀ a μ r' β l, VA₀ a μ r' (finProdFinEquiv (β, l)) =
+      ρ₀ a * star (WA₀ a μ (finProdFinEquiv (β, l)) r'))
+    (hIso₁ : ∀ a μ r' β l, VA₁ a μ r' (finProdFinEquiv (β, l)) =
+      ρ₁ a * star (WA₁ a μ (finProdFinEquiv (β, l)) r'))
+    (hUnit₀ : ∀ (u : Fin (χ₀ e)) (k r' : Fin D₀),
+      WA₀ e m_e (finProdFinEquiv (u, k)) r' = if k = r' then 1 else 0)
+    (hUnit₁ : ∀ (u : Fin (χ₁ e)) (k r' : Fin D₁),
+      WA₁ e m_e (finProdFinEquiv (u, k)) r' = if k = r' then 1 else 0)
+    (hCap₀ : ∀ a (β : Fin (χ₀ a)) (β' : Fin (χ₀ (dual a))) (u : Fin (χ₀ e)),
+      WF₀ a (dual a) e (k_e a) (finProdFinEquiv (β, β')) u = κ₀ a * H₀ a β' β)
+    (hCap₁ : ∀ a (β : Fin (χ₁ a)) (β' : Fin (χ₁ (dual a))) (u : Fin (χ₁ e)),
+      WF₁ a (dual a) e (k_e a) (finProdFinEquiv (β, β')) u = κ₁ a * H₁ a β' β)
+    (hL : UnitaryActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 => D₀) (D₁ := fun _ : Fin 1 => D₁)
+      (M := fun a _ _ => m a) WF₀ (fun a _ _ => VA₀ a) (fun a _ _ => WA₀ a)
+      WF₁ (fun a _ _ => VA₁ a) (fun a _ _ => WA₁ a)) :
+    ∃ (VA₁' : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
+      (WA₁' : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ),
+      (∀ a, IsBiorthogonalDecomposition (actTensor (O₁ a) A₁)
+        (fun _ : Fin (m a) => A₁) (VA₁' a) (WA₁' a)) ∧
+      (∀ a b,
+        actionLMatrix (D := fun _ : Fin 1 => D₀) (M := fun c _ _ => m c) WF₀
+            (fun c _ _ => VA₀ c) (fun c _ _ => WA₀ c) a b 0 0 =
+          actionLMatrix (D := fun _ : Fin 1 => D₁) (M := fun c _ _ => m c) WF₁
+            (fun c _ _ => VA₁' c) (fun c _ _ => WA₁' c) a b 0 0) ∧
+      (∀ b (X : Matrix (Fin (χ₀ b + χ₁ b)) (Fin (χ₀ b + χ₁ b)) ℂ),
+        ∃ b', ∃ Y : Matrix (Fin (χ₀ b' + χ₁ b')) (Fin (χ₀ b' + χ₁ b')) ℂ,
+          (mpoWithBoundary (arbitraryPhysicalMixedMPO A₀ A₁ (O₀ b) (O₁ b) (VA₀ b) (VA₁' b)
+              (WA₀ b) (WA₁' b)) X 2)ᴴ =
+            mpoWithBoundary (arbitraryPhysicalMixedMPO A₀ A₁ (O₀ b') (O₁ b') (VA₀ b') (VA₁' b')
+              (WA₀ b') (WA₁' b')) Y 2) := by
+  have hme1 : m e = 1 := mult_eq_one_of_chi_eq_one he₁ m_e (hA₁ e)
+  obtain ⟨U, hU⟩ := hL
+  let Gg : ∀ a (_ _ : Fin 1), GL (Fin (m a)) ℂ := fun a x y => unitaryToGL (U a x y)
+  let VA₁b := blockMultGaugeAnalysis (D := fun _ : Fin 1 => D₁) (M := fun a _ _ => m a) Gg
+    (fun a _ _ => VA₁ a)
+  let WA₁b := blockMultGaugeSynthesis (D := fun _ : Fin 1 => D₁) (M := fun a _ _ => m a) Gg
+    (fun a _ _ => WA₁ a)
+  let VA₁' : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ := fun a => VA₁b a 0 0
+  let WA₁' : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ := fun a => WA₁b a 0 0
+  have hA₁' : ∀ a, IsBiorthogonalDecomposition (actTensor (O₁ a) A₁)
+      (fun _ : Fin (m a) => A₁) (VA₁' a) (WA₁' a) := fun a =>
+    finOne_to_singleBlock_decomp
+      (IsBiorthogonalDecomposition.blockMultGauge
+        (O := O₁) (A := fun _ : Fin 1 => A₁)
+        (fun c _ => singleBlock_to_finOne_decomp (hA₁ c)) Gg a 0)
+  have hL' : ∀ a b,
+      actionLMatrix WF₀ (fun c (_ _ : Fin 1) => VA₀ c) (fun c _ _ => WA₀ c) a b 0 0 =
+        actionLMatrix WF₁ (fun c (_ _ : Fin 1) => VA₁' c) (fun c _ _ => WA₁' c) a b 0 0 := by
+    intro a b
+    have hEqV : (fun c (_ _ : Fin 1) => VA₁' c) = VA₁b := by
+      funext c x y; rw [Fin.eq_zero x, Fin.eq_zero y]
+    have hEqW : (fun c (_ _ : Fin 1) => WA₁' c) = WA₁b := by
+      funext c x y; rw [Fin.eq_zero x, Fin.eq_zero y]
+    rw [hEqV, hEqW]
+    ext ⟨z, i, j⟩ ⟨c, k, μ⟩
+    refine (hU a b c 0 0 z i j k μ).trans ?_
+    refine Eq.trans ?_
+      (actionLMatrix_actionRegauge (D := fun _ : Fin 1 => D₁) (M := fun c _ _ => m c)
+        WF₁ (fun c _ _ => VA₁ c) (fun c _ _ => WA₁ c) Gg a b c 0 0 z i j k μ).symm
+    refine Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
+      Finset.sum_congr rfl fun _ _ => ?_
+    rw [unitaryToGL_val, unitaryToGL_val, unitaryToGL_inv_val, Matrix.conjTranspose_apply]
+  have hIso₁' : ∀ a μ r' β l,
+      VA₁' a μ r' (finProdFinEquiv (β, l)) =
+        ρ₁ a * star (WA₁' a μ (finProdFinEquiv (β, l)) r') := blockMultGauge_unitaryToGL_iso hIso₁ U
+  let ue : ℂ := (U e 0 0 : Matrix (Fin (m e)) (Fin (m e)) ℂ) m_e m_e
+  have huniq_e : ∀ ν : Fin (m e), ν = m_e := fun ν => Fin.ext (by omega)
+  have hue_ne : ue ≠ 0 :=
+    left_ne_zero_of_mul_eq_one (unitary_diag_mul_star_of_forall_eq (U e 0 0) m_e huniq_e)
+  have hWA₁'_e : WA₁' e m_e = star ue • WA₁ e m_e := by
+    ext x y
+    simp only [WA₁', WA₁b, blockMultGaugeSynthesis, Matrix.sum_apply, Matrix.smul_apply,
+      smul_eq_mul]
+    rw [Fintype.sum_eq_single m_e fun ν hν => (hν (huniq_e ν)).elim, unitaryToGL_inv_val,
+      Matrix.conjTranspose_apply]
+  refine ⟨VA₁', WA₁', hA₁', hL', fun b X => ⟨dual b, ?_⟩⟩
+  refine exists_conjTranspose_mpoWithBoundary_arbitraryPhysicalMixedMPO_of_dual_gauge
+    A₀ A₁ O₀ O₁ VA₀ VA₁' WA₀ WA₁' (dual := dual) (fun a => ?_) b X 2
+  have hcoeff_ne : star ue * (ρ₁ a * κ₁ a) ≠ 0 :=
+    mul_ne_zero (star_ne_zero.mpr hue_ne) (mul_ne_zero (hρ₁ a) (hκ₁ a))
+  refine dualEndpointGaugeData_of_scalarGram_of_sliceAdjointM_smul
+    (NeZero.pos D₀) (NeZero.pos D₁) hlam₀ hlam₁ hGram₀ hGram₁
+    (hA₀ a) (hA₀ (dual a)) (hA₁' a) (hA₁' (dual a))
+    (hGH₀ a) (hHG₀ a) (hGH₁ a) (hHG₁ a) (hT₀ a) (hT₁ a)
+    (mul_ne_zero (inv_ne_zero hcoeff_ne) (mul_ne_zero (hρ₀ a) (hκ₀ a))) ?_
+  ext μ ν
+  have hL0 := actionLMatrix_eq_smul_sliceAdjointM WF₀ VA₀ WA₀ a (dual a) e he₀ m_e (k_e a)
+    (hIso₀ a) hUnit₀ (hCap₀ a) μ ν
+  let WA₁t : ∀ c, Fin (m c) → Matrix (Fin (χ₁ c * D₁)) (Fin D₁) ℂ :=
+    fun c => if h : c = e then h ▸ WA₁ e else WA₁' c
+  have hL1_scale :
+      actionLMatrix (D := fun _ : Fin 1 => D₁) (M := fun c _ _ => m c)
+          WF₁ (fun c _ _ => VA₁' c) (fun c _ _ => WA₁' c) a (dual a) 0 0
+          ⟨0, μ, ν⟩ ⟨e, m_e, k_e a⟩ =
+        star ue * actionLMatrix (D := fun _ : Fin 1 => D₁) (M := fun c _ _ => m c)
+          WF₁ (fun c _ _ => VA₁' c) (fun c _ _ => WA₁t c) a (dual a) 0 0
+          ⟨0, μ, ν⟩ ⟨e, m_e, k_e a⟩ := by
+    have hWt : WA₁t e m_e = WA₁ e m_e := by simp [WA₁t]
+    let S : Matrix (Fin D₁) (Fin (χ₁ a * χ₁ (dual a) * D₁)) ℂ :=
+      sequentialActionAnalysis (D := fun _ : Fin 1 => D₁) (M := fun c _ _ => m c)
+        (fun c _ _ => VA₁' c) a (dual a) 0 ⟨⟨0, ν⟩, 0, μ⟩
+    let K : Matrix (Fin (χ₁ a * χ₁ (dual a) * D₁)) (Fin (χ₁ e * D₁)) ℂ :=
+      kronId (WF₁ a (dual a) e (k_e a)) D₁
+    change (D₁ : ℂ)⁻¹ * Matrix.trace (S * (K * WA₁' e m_e)) =
+      star ue * ((D₁ : ℂ)⁻¹ * Matrix.trace (S * (K * WA₁t e m_e)))
+    rw [hWA₁'_e, hWt, Matrix.mul_smul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]; ring
+  have hL1_eval :
+      actionLMatrix (D := fun _ : Fin 1 => D₁) (M := fun c _ _ => m c)
+          WF₁ (fun c _ _ => VA₁' c) (fun c _ _ => WA₁' c) a (dual a) 0 0
+          ⟨0, μ, ν⟩ ⟨e, m_e, k_e a⟩ =
+        (star ue * (ρ₁ a * κ₁ a)) * sliceAdjointM (H₁ a) (WA₁' a) (VA₁' (dual a)) μ ν := by
+    rw [hL1_scale]
+    by_cases hae : a = e
+    · subst hae
+      have hVA_e : ∀ μ' r' β l,
+          VA₁' a μ' r' (finProdFinEquiv (β, l)) =
+            (ue * ρ₁ a) * star (WA₁t a μ' (finProdFinEquiv (β, l)) r') := fun μ' r' β l => by
+        rw [huniq_e μ', hIso₁' a m_e r' β l, hWA₁'_e]
+        simp only [WA₁t, ↓reduceDIte, Matrix.smul_apply, smul_eq_mul, star_mul', star_star]; ring
+      have hM_e : sliceAdjointM (H₁ a) (WA₁' a) (VA₁' (dual a)) μ ν =
+          ue * sliceAdjointM (H₁ a) (WA₁t a) (VA₁' (dual a)) μ ν := by
+        rw [huniq_e μ]
+        simp only [sliceAdjointM, blockSliceAdjointM, WA₁t, ↓reduceDIte, hWA₁'_e,
+          Matrix.smul_apply, smul_eq_mul, star_mul', star_star]
+        rw [mul_left_comm]; congr 1; simp only [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
+          Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
+      rw [actionLMatrix_eq_smul_sliceAdjointM WF₁ VA₁' WA₁t a (dual a) a he₁ m_e (k_e a)
+        hVA_e (by simpa [WA₁t] using hUnit₁) (hCap₁ a) μ ν, hM_e]; ring
+    · rw [actionLMatrix_eq_smul_sliceAdjointM WF₁ VA₁' WA₁t a (dual a) e he₁ m_e (k_e a)
+        (by simpa [WA₁t, hae] using hIso₁' a) (by simpa [WA₁t] using hUnit₁) (hCap₁ a) μ ν,
+        show WA₁t a = WA₁' a by simp [WA₁t, hae]]; ring
+  have hEq := (congrFun (congrFun (hL' a (dual a)) ⟨0, μ, ν⟩) ⟨e, m_e, k_e a⟩).symm
+  rw [hL1_eval, hL0] at hEq
+  have hmul := congrArg (fun z => (star ue * (ρ₁ a * κ₁ a))⁻¹ * z) hEq
+  rw [← mul_assoc, inv_mul_cancel₀ hcoeff_ne, one_mul] at hmul
+  rw [hmul, Matrix.smul_apply, smul_eq_mul]; ring
 
 /-- **Scoped phase-classification sufficiency for arbitrary bond dimensions and arbitrary
 multiplicities `m a > 0` from `UnitaryActionLMatrixGaugeEquiv`.**
@@ -436,51 +633,11 @@ theorem injective_mpo_phase_sufficiency_of_fusion_lMatrix
       Nonempty (MPOSymmetricGappedInteractionPath Omix
         (arbitraryPhysicalEndpointParentInteraction A₀ A₁ false)
         (arbitraryPhysicalEndpointParentInteraction A₀ A₁ true)) := by
-  have hme1 : m e = 1 := mult_eq_one_of_chi_eq_one he₁ m_e (hA₁ e)
-  obtain ⟨U, hU⟩ := hL
-  let Gg : ∀ a (_ _ : Fin 1), GL (Fin (m a)) ℂ := fun a x y => unitaryToGL (U a x y)
-  let VA₁b := blockMultGaugeAnalysis (D := fun _ : Fin 1 => D₁) (M := fun a _ _ => m a) Gg
-    (fun a _ _ => VA₁ a)
-  let WA₁b := blockMultGaugeSynthesis (D := fun _ : Fin 1 => D₁) (M := fun a _ _ => m a) Gg
-    (fun a _ _ => WA₁ a)
-  let VA₁' : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ := fun a => VA₁b a 0 0
-  let WA₁' : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ := fun a => WA₁b a 0 0
-  have hA₁' : ∀ a, IsBiorthogonalDecomposition (actTensor (O₁ a) A₁)
-      (fun _ : Fin (m a) => A₁) (VA₁' a) (WA₁' a) := fun a =>
-    finOne_to_singleBlock_decomp
-      (IsBiorthogonalDecomposition.blockMultGauge
-        (O := O₁) (A := fun _ : Fin 1 => A₁)
-        (fun c _ => singleBlock_to_finOne_decomp (hA₁ c)) Gg a 0)
-  have hL' : ∀ a b,
-      actionLMatrix WF₀ (fun a (_ _ : Fin 1) => VA₀ a) (fun a _ _ => WA₀ a) a b 0 0 =
-        actionLMatrix WF₁ (fun a (_ _ : Fin 1) => VA₁' a) (fun a _ _ => WA₁' a) a b 0 0 := by
-    intro a b
-    have hEqV : (fun a (_ _ : Fin 1) => VA₁' a) = VA₁b := by
-      funext c x y; rw [Fin.eq_zero x, Fin.eq_zero y]
-    have hEqW : (fun a (_ _ : Fin 1) => WA₁' a) = WA₁b := by
-      funext c x y; rw [Fin.eq_zero x, Fin.eq_zero y]
-    rw [hEqV, hEqW]
-    ext ⟨z, i, j⟩ ⟨c, k, μ⟩
-    refine (hU a b c 0 0 z i j k μ).trans ?_
-    refine Eq.trans ?_
-      (actionLMatrix_actionRegauge (D := fun _ : Fin 1 => D₁) (M := fun a _ _ => m a)
-        WF₁ (fun a _ _ => VA₁ a) (fun a _ _ => WA₁ a) Gg a b c 0 0 z i j k μ).symm
-    refine Finset.sum_congr rfl fun i' _ => Finset.sum_congr rfl fun j' _ =>
-      Finset.sum_congr rfl fun k' _ => ?_
-    rw [unitaryToGL_val, unitaryToGL_val, unitaryToGL_inv_val, Matrix.conjTranspose_apply]
-  have hIso₁' : ∀ a μ r' β l,
-      VA₁' a μ r' (finProdFinEquiv (β, l)) =
-        ρ₁ a * star (WA₁' a μ (finProdFinEquiv (β, l)) r') := blockMultGauge_unitaryToGL_iso hIso₁ U
-  let ue : ℂ := (U e 0 0 : Matrix (Fin (m e)) (Fin (m e)) ℂ) m_e m_e
-  have huniq_e : ∀ ν : Fin (m e), ν = m_e := fun ν => Fin.ext (by omega)
-  have hue_ne : ue ≠ 0 :=
-    left_ne_zero_of_mul_eq_one (unitary_diag_mul_star_of_forall_eq (U e 0 0) m_e huniq_e)
-  have hWA₁'_e : WA₁' e m_e = star ue • WA₁ e m_e := by
-    ext x y
-    simp only [WA₁', WA₁b, blockMultGaugeSynthesis, Matrix.sum_apply, Matrix.smul_apply,
-      smul_eq_mul]
-    rw [Fintype.sum_eq_single m_e fun ν hν => (hν (huniq_e ν)).elim, unitaryToGL_inv_val,
-      Matrix.conjTranspose_apply]
+  obtain ⟨VA₁', WA₁', hA₁', hL', hstar⟩ :=
+    exists_unitaryRegauged_actionLMatrix_eq_and_union_adjoint
+      A₀ A₁ O₀ O₁ WF₀ VA₀ WA₀ WF₁ VA₁ WA₁ hlam₀ hlam₁ hGram₀ hGram₁ hA₀ hA₁
+      e he₀ he₁ m_e k_e G₀ H₀ G₁ H₁ hGH₀ hHG₀ hGH₁ hHG₁ hT₀ hT₁
+      hρ₀ hκ₀ hρ₁ hκ₁ hIso₀ hIso₁ hUnit₀ hUnit₁ hCap₀ hCap₁ hL
   refine ⟨VA₁', WA₁', hA₁', fun a => ?_, ?_, ?_⟩
   · have h3 := isNBlkInjective_arbitraryPhysicalMixedMPO_three A₀ A₁ (O₀ a) (O₁ a)
       (VA₀ a) (VA₁' a) (WA₀ a) (WA₁' a) (NeZero.pos D₀) (NeZero.pos D₁) (hm a)
@@ -489,76 +646,8 @@ theorem injective_mpo_phase_sufficiency_of_fusion_lMatrix
   · exact isMPOFusionAlgebra_arbitraryPhysicalMixedMPO
       O₀ O₁ A₀ A₁ VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁' WA₁'
       hF₀ hA₀ hF₁ hA₁' hInj₀ hInj₁ (NeZero.pos D₀) (NeZero.pos D₁) hL'
-  · refine ⟨arbitraryPhysicalMixedCanonicalParentPath A₀ A₁ O₀ O₁ VA₀ VA₁' WA₀ WA₁'
-      hInj₀ hInj₁ hA₀ hA₁' fun b X => ⟨dual b, ?_⟩⟩
-    refine exists_conjTranspose_mpoWithBoundary_arbitraryPhysicalMixedMPO_of_dual_gauge
-      A₀ A₁ O₀ O₁ VA₀ VA₁' WA₀ WA₁' (dual := dual) (fun a => ?_) b X 2
-    have hcoeff_ne : star ue * (ρ₁ a * κ₁ a) ≠ 0 :=
-      mul_ne_zero (star_ne_zero.mpr hue_ne) (mul_ne_zero (hρ₁ a) (hκ₁ a))
-    refine dualEndpointGaugeData_of_scalarGram_of_sliceAdjointM_smul
-      (NeZero.pos D₀) (NeZero.pos D₁) hlam₀ hlam₁ hGram₀ hGram₁
-      (hA₀ a) (hA₀ (dual a)) (hA₁' a) (hA₁' (dual a))
-      (hGH₀ a) (hHG₀ a) (hGH₁ a) (hHG₁ a) (hT₀ a) (hT₁ a)
-      (mul_ne_zero (inv_ne_zero hcoeff_ne) (mul_ne_zero (hρ₀ a) (hκ₀ a))) ?_
-    ext μ ν
-    have hL0 := actionLMatrix_eq_smul_sliceAdjointM WF₀ VA₀ WA₀ a (dual a) e he₀ m_e (k_e a)
-      (hIso₀ a) hUnit₀ (hCap₀ a) μ ν
-    let WA₁t : ∀ c, Fin (m c) → Matrix (Fin (χ₁ c * D₁)) (Fin D₁) ℂ :=
-      fun c => if h : c = e then h ▸ WA₁ e else WA₁' c
-    have hL1_scale :
-        actionLMatrix (D := fun _ : Fin 1 => D₁) (M := fun c _ _ => m c)
-            WF₁ (fun c _ _ => VA₁' c) (fun c _ _ => WA₁' c) a (dual a) 0 0
-            ⟨0, μ, ν⟩ ⟨e, m_e, k_e a⟩ =
-          star ue * actionLMatrix (D := fun _ : Fin 1 => D₁) (M := fun c _ _ => m c)
-            WF₁ (fun c _ _ => VA₁' c) (fun c _ _ => WA₁t c) a (dual a) 0 0
-            ⟨0, μ, ν⟩ ⟨e, m_e, k_e a⟩ := by
-      have hWt : WA₁t e m_e = WA₁ e m_e := by simp [WA₁t]
-      let S : Matrix (Fin D₁) (Fin (χ₁ a * χ₁ (dual a) * D₁)) ℂ :=
-        sequentialActionAnalysis (D := fun _ : Fin 1 => D₁) (M := fun c _ _ => m c)
-          (fun c _ _ => VA₁' c) a (dual a) 0 ⟨⟨0, ν⟩, 0, μ⟩
-      let K : Matrix (Fin (χ₁ a * χ₁ (dual a) * D₁)) (Fin (χ₁ e * D₁)) ℂ :=
-        kronId (WF₁ a (dual a) e (k_e a)) D₁
-      change (D₁ : ℂ)⁻¹ * Matrix.trace (S * (K * WA₁' e m_e)) =
-        star ue * ((D₁ : ℂ)⁻¹ * Matrix.trace (S * (K * WA₁t e m_e)))
-      rw [hWA₁'_e, hWt, Matrix.mul_smul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
-      ring
-    have hL1_eval :
-        actionLMatrix (D := fun _ : Fin 1 => D₁) (M := fun c _ _ => m c)
-            WF₁ (fun c _ _ => VA₁' c) (fun c _ _ => WA₁' c) a (dual a) 0 0
-            ⟨0, μ, ν⟩ ⟨e, m_e, k_e a⟩ =
-          (star ue * (ρ₁ a * κ₁ a)) * sliceAdjointM (H₁ a) (WA₁' a) (VA₁' (dual a)) μ ν := by
-      rw [hL1_scale]
-      by_cases hae : a = e
-      · subst hae
-        have hVA_e : ∀ μ' r' β l,
-            VA₁' a μ' r' (finProdFinEquiv (β, l)) =
-              (ue * ρ₁ a) * star (WA₁t a μ' (finProdFinEquiv (β, l)) r') := by
-          intro μ' r' β l
-          rw [huniq_e μ', hIso₁' a m_e r' β l, hWA₁'_e]
-          simp only [WA₁t, ↓reduceDIte, Matrix.smul_apply, smul_eq_mul, star_mul', star_star]
-          ring
-        have h1 := actionLMatrix_eq_smul_sliceAdjointM WF₁ VA₁' WA₁t a (dual a) a he₁ m_e (k_e a)
-          hVA_e (by simpa [WA₁t] using hUnit₁) (hCap₁ a) μ ν
-        have hM_e : sliceAdjointM (H₁ a) (WA₁' a) (VA₁' (dual a)) μ ν =
-            ue * sliceAdjointM (H₁ a) (WA₁t a) (VA₁' (dual a)) μ ν := by
-          rw [huniq_e μ]
-          simp only [sliceAdjointM, blockSliceAdjointM, WA₁t, ↓reduceDIte, hWA₁'_e,
-            Matrix.smul_apply, smul_eq_mul, star_mul', star_star]
-          rw [mul_left_comm]; congr 1; simp only [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
-            Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
-        rw [h1, hM_e]; ring
-      · have h1 := actionLMatrix_eq_smul_sliceAdjointM WF₁ VA₁' WA₁t a (dual a) e he₁ m_e (k_e a)
-          (by simpa [WA₁t, hae] using hIso₁' a) (by simpa [WA₁t] using hUnit₁) (hCap₁ a) μ ν
-        rw [h1]
-        have hWA_eq : WA₁t a = WA₁' a := by simp [WA₁t, hae]
-        rw [hWA_eq]; ring
-    have hEq := (congrFun (congrFun (hL' a (dual a)) ⟨0, μ, ν⟩) ⟨e, m_e, k_e a⟩).symm
-    rw [hL1_eval, hL0] at hEq
-    have hmul := congrArg (fun z => (star ue * (ρ₁ a * κ₁ a))⁻¹ * z) hEq
-    rw [← mul_assoc, inv_mul_cancel₀ hcoeff_ne, one_mul] at hmul
-    rw [hmul, Matrix.smul_apply, smul_eq_mul]
-    ring
+  · exact ⟨arbitraryPhysicalMixedCanonicalParentPath A₀ A₁ O₀ O₁ VA₀ VA₁' WA₀ WA₁'
+      hInj₀ hInj₁ hA₀ hA₁' hstar⟩
 
 /-- **Combined scoped phase-classification capstone for injective MPO-symmetric MPS.**
 Collects both directions in their faithful formalized scopes:
