@@ -3,8 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedLSymbol
-import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsEndpoints
+import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
@@ -547,7 +548,7 @@ theorem simps_relativeLSymbol_H2π_eq {D_S D_A : ℕ} (hDS : 0 < D_S) (hDA : 0 <
     (ActionData.relative_lSymbol_isMulCoboundary₂_div combinedFamily_isNormalRepresentation
       hA zeroState_isNormal hDA one_pos hinvA fixesMPV_combinedFamily_zeroState
       combinedFusionData fd adA adA combinedZeroActionData bd),
-    H2π_eq_iff_commPhase_eq]
+    MPSTensor.MPOSymmetry.H2π_eq_iff_commPhase_klein_eq]
   obtain ⟨γ, hγ⟩ := ActionData.exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos combinedFusionData
     (simpsActionData hS) (fixesMPV_combinedFamily_of_isSplitIndexSymmetric hS)
     hA hDA (sameMPV₂Pos_simpsToMPS hEq) adA (fun p ↦ (ω (p.2, p.1))⁻¹)
@@ -598,14 +599,25 @@ theorem simps_pair_relativeLSymbol_H2π_eq_zero_iff {D₁ D₂ D_A₁ D_A₂ : �
           (ScalarCocycle.isMulCocycle₂_of_projRep ρ₂ hD₂)) := by
   have h1 := simps_relativeLSymbol_H2π_eq hD₁ hDA₁ hS₁ hA₁ hEq₁ fd ad₁ combinedZeroActionData
   have h2 := simps_relativeLSymbol_H2π_eq hD₂ hDA₂ hS₂ hA₂ hEq₂ fd ad₂ combinedZeroActionData
-  rw [H2π_eq_zero_iff_commPhase_eq_one, H2π_eq_iff_commPhase_eq]
-  rw [H2π_eq_iff_commPhase_eq] at h1 h2
-  rw [← h1, ← h2, commPhase_div_cancel
-    (fun p ↦ PermutationCochains.twoCochainEquiv.symm (ad₁.lSymbol fd) () p.1 p.2)
-    (fun p ↦ PermutationCochains.twoCochainEquiv.symm (ad₂.lSymbol fd) () p.1 p.2)
+  have hrel := ActionData.relative_lSymbol_isMulCocycle₂ combinedFamily_isNormalRepresentation
+    hA₁ hA₂ hDA₁ hDA₂ (fixesMPV_combinedFamily_of_eq_simpsState hS₁ hEq₁)
+    (fixesMPV_combinedFamily_of_eq_simpsState hS₂ hEq₂) fd ad₁ ad₂
+  rw [MPSTensor.MPOSymmetry.H2π_eq_iff_commPhase_klein_eq] at h1 h2 ⊢
+  have hdiv := commPhase_div_cancel
+    (fun p ↦ PermutationCochains.twoCochainEquiv.symm (ad₁.lSymbol fd) () p.fst p.snd)
+    (fun p ↦ PermutationCochains.twoCochainEquiv.symm (ad₂.lSymbol fd) () p.fst p.snd)
     (fun p ↦ PermutationCochains.twoCochainEquiv.symm
-      (combinedZeroActionData.lSymbol fd) () p.1 p.2),
-    div_eq_one]
+      (combinedZeroActionData.lSymbol fd) () p.fst p.snd)
+  rw [h1, h2] at hdiv
+  constructor
+  · intro h0
+    by_contra hne
+    exact ScalarCocycle.H2π_ne_zero_of_commPhase_ne_one hrel (zmod2Sq_mul_comm _ _)
+      (by rw [hdiv, ne_eq, div_eq_one]; exact hne) h0
+  · intro heq
+    refine (H2π_eq_zero_iff_isMulCoboundary₂ hrel).mpr
+      (MPSTensor.MPOSymmetry.isMulCoboundary₂_klein_of_commPhase_eq_one hrel ?_)
+    rw [hdiv, heq, div_self']
 
 /-! ### Arbitrary-SIMPS pointwise-normal bounded-bond Hamiltonian-path obstructions -/
 

@@ -997,37 +997,22 @@ Hamiltonian paths is recorded in
     $\rho(g_2)\rho(g_1)\rho(g_2)^{-1}=(\omega(g_2,g_1)/\omega(g_1,g_2))\rho(g_1)$.
 \end{proof}
 
-\begin{lemma}[Commutator-phase classification and charged edge operators for split-index states]
+\begin{lemma}[Charged edge operators for uniformly boundary-spanning split-index states]
     \label{lem:mpug_z2z2_h2_comm_phase}
-    \lean{ControlledZGauging.commPhase_zmod2Sq_sq_eq_one,
-        ControlledZGauging.H2π_eq_zero_iff_commPhase_eq_one,
-        ControlledZGauging.H2π_eq_iff_commPhase_eq,
-        ControlledZGauging.exists_charged_truncZ_endpoints_of_uniformBoundarySpanning}
+    \lean{ControlledZGauging.exists_charged_truncZ_endpoints_of_uniformBoundarySpanning}
     \leanok
-    \uses{def:mpug_simps_symmetry_spanning}
-    \begin{enumerate}
-        \item For any scalar $2$-cocycle $\omega$ on $\Z_2\times\Z_2$, the
-              commutator phase $\chi(\omega)=\omega(g_1,g_2)/\omega(g_2,g_1)$
-              satisfies $\chi(\omega)^2=1$, and $[\omega]=0$ in
-              $H^2(\Z_2\times\Z_2,\C^\times)$ if and only if $\chi(\omega)=1$.
-              Consequently, $[\omega_1]=[\omega_2]$ in
-              $H^2(\Z_2\times\Z_2,\C^\times)$ if and only if
-              $\chi(\omega_1)=\chi(\omega_2)$.
-        \item Let $S\in\MN{D}$ ($D>0$) be uniformly boundary-spanning at length
-              $\ell$ and split-index symmetric under $\rho$ with factor system
-              $\omega$. For $\ell+1\leq L\leq R$ and $R+\ell+2<N$, there exist
-              operators $O_L$ supported on $[L-\ell-1,L]$ and $O_R$ supported
-              on $[R+1,R+\ell+2]$ satisfying $U_2 O_L=\chi(\omega)O_L U_2$ and
-              $O_L O_R\ket{\psi_{\mathrm{SI}}(S,N)}=Z_{[L,R]}\ket{\psi_{\mathrm{SI}}(S,N)}$.
-    \end{enumerate}
+    \uses{def:mpug_simps_symmetry_spanning,lem:mpo_sec6_klein_h2}
+    Let $S\in\MN{D}$ ($D>0$) be uniformly boundary-spanning at length $\ell$ and
+    split-index symmetric under $\rho$ with factor system $\omega$ and
+    commutator phase $\chi(\omega)=\omega(g_1,g_2)/\omega(g_2,g_1)\in\{\pm 1\}$
+    (Lemma~\ref{lem:mpo_sec6_klein_h2}). For $\ell+1\leq L\leq R$ and
+    $R+\ell+2<N$, there exist operators $O_L$ supported on $[L-\ell-1,L]$ and
+    $O_R$ supported on $[R+1,R+\ell+2]$ satisfying $U_2 O_L=\chi(\omega)O_L U_2$
+    and $O_L O_R\ket{\psi_{\mathrm{SI}}(S,N)}=Z_{[L,R]}\ket{\psi_{\mathrm{SI}}(S,N)}$.
 \end{lemma}
 \begin{proof}\leanok
-    For the first part, multiplicativity of the commutator pairing in its first
-    argument together with $g_1^2=1$ yields $\chi(\omega)^2=1$; when $\chi(\omega)=1$, choosing square roots of
-    $\omega(1,1)\omega(g_1,g_1)$ and $\omega(1,1)\omega(g_2,g_2)$ in $\C^\times$
-    constructs an explicit $1$-cochain trivializing $\omega$, and applying this
-    to $\omega_1/\omega_2$ gives the equality criterion. For the second part,
-    for each pair of boundary bits $(a,b)$ expand
+    By Lemma~\ref{lem:mpo_sec6_klein_h2}, the commutator phase satisfies
+    $\chi(\omega)^2=1$. For each pair of boundary bits $(a,b)$ expand
     $S(a,u,b)\rho(g_1)$ on the left window and $\rho(g_1)^{-1}S(a,u,b)$ on
     the right window in the spanning family $\{S(a,u',b)\}_{u'}$, projecting
     the left coefficients onto the $\pm 1$ controlled-$Z$ parity sector
@@ -1044,7 +1029,8 @@ Hamiltonian paths is recorded in
     \leanok
     \uses{lem:mpug_trunc_z_boundary_factorization,
         lem:mpug_simps_charge_rigidity,
-        lem:mpug_z2z2_h2_comm_phase}
+        lem:mpug_z2z2_h2_comm_phase,
+        lem:mpo_sec6_klein_h2}
     Let $\Gamma$ be a bounded-range geometry of range $r$ on a ring of $N$
     qubits, and let $C$ be a locally symmetric unitary circuit of depth at most
     $T$ under the combined $\Z_2\times\Z_2$ symmetry
@@ -1075,7 +1061,7 @@ Hamiltonian paths is recorded in
     light cone and commutation of $C$ and $M_L$ with $U_2$, $E_L$ and $E_R$ act
     as $Z_{[L,R]}$ on $\ket{\psi_{\mathrm{SI}}(S_2,N)}$ with charge
     $\chi(\omega_1)$ on $E_L$; Lemma~\ref{lem:mpug_simps_charge_rigidity} and
-    Lemma~\ref{lem:mpug_z2z2_h2_comm_phase} yield
+    Lemma~\ref{lem:mpo_sec6_klein_h2} yield
     $[\omega_1]=[\omega_2]$. In the second assertion, $U_1$-invariance forces
     any nonzero product state $\ket{\varphi}$ to be a computational basis
     vector $\ket{\sigma_0}$ up to a scalar, so $Z_{[L,R]}\ket{\varphi}=c_I\ket{\varphi}$
@@ -1083,7 +1069,7 @@ Hamiltonian paths is recorded in
     gives uncharged edge operators $c_I M_L$ and $M_R$ acting as $Z_{[L,R]}$ on
     $\ket{\psi_{\mathrm{SI}}(S,N)}$, forcing $\chi(\omega)=1$ and $[\omega]=0$
     by Lemma~\ref{lem:mpug_simps_charge_rigidity} and
-    Lemma~\ref{lem:mpug_z2z2_h2_comm_phase}, contradicting $[\omega]\ne0$. The
+    Lemma~\ref{lem:mpo_sec6_klein_h2}, contradicting $[\omega]\ne0$. The
     reverse direction follows by replacing $C$ with its locally symmetric
     adjoint $C^\dagger$.
 \end{proof}

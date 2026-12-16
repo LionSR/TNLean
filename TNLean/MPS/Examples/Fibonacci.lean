@@ -22,7 +22,6 @@ import TNLean.MPS.Examples.Fibonacci.FibonacciDimension
 import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
 import TNLean.MPS.Examples.Fibonacci.FibonacciGSymbol
 import TNLean.MPS.Examples.Fibonacci.FibonacciGoldenChain
-import TNLean.MPS.Examples.Fibonacci.FibonacciLSymbol
 import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepClassification
 import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepDecomposition
 import TNLean.MPS.Examples.Fibonacci.FibonacciPeriodicRank
@@ -73,7 +72,7 @@ has a periodic rank that is not geometric in the length.
   positive weights `(1, φ)` give `O_τ ψ = φ ψ`; arXiv:2203.12563, lines 1803–1805.
 * `MPSTensor.IsBiorthogonalDecomposition` and `MPOTensor.actionLMatrix` (exact fusion and
   action trees, L-symbols): every product and action is an exact biorthogonal decomposition, and
-  for one choice of trees the L-symbol is a gauge transform of the F-symbol; arXiv:2203.12563,
+  in the standard gauge the L-symbol equals the F-symbol across every sector; arXiv:2203.12563,
   `eq:F_symbol2` and lines 593–605.
 * `MPOTensor.mpo_eq_of_diagonal_conj` and `MPOTensor.IsMPOFusionAlgebra.of_mpo_eq_mul_mul`
   (bond and physical similarities): the source's G-symbol tensor has the periodic operators of

@@ -227,7 +227,8 @@ theorem H2π_eq_of_locallySymmetricCircuit_simps {D₁ D₂ N r T ℓ₁ ℓ₂ 
     exact smul_right_injective _ hα hscaled
   have hcp_eq := commPhase_eq_of_truncZ_endpoint_action hD₂ (by omega : 1 ≤ W) hN hS₂ hspan₂
     (mul_mem hML_s' hO'L_s) (mul_mem hMR_s' hO'R_s) hMLO'L_ch hact_S2
-  exact (H2π_eq_iff_commPhase_eq (ScalarCocycle.isMulCocycle₂_of_projRep ρ₁ hD₁)
+  exact (MPSTensor.MPOSymmetry.H2π_eq_iff_commPhase_klein_eq
+    (ScalarCocycle.isMulCocycle₂_of_projRep ρ₁ hD₁)
     (ScalarCocycle.isMulCocycle₂_of_projRep ρ₂ hD₂)).mpr (Units.ext hcp_eq)
 
 /-- **Obstruction to preparing a nontrivial-class SIMPS from any `∏ Z`-invariant product state via
@@ -346,8 +347,9 @@ theorem not_locallySymmetricCircuit_from_zInvariantProduct_of_H2π_ne_zero
     exact smul_right_injective _ hα hscaled
   have hcp := commPhase_eq_of_truncZ_endpoint_action hD (by omega : 1 ≤ W) hN hS hspan hML_s' hMR_s'
     hch hact_S
-  exact hclass ((H2π_eq_zero_iff_commPhase_eq_one
-    (ScalarCocycle.isMulCocycle₂_of_projRep ρ hD)).mpr (Units.ext hcp.symm))
+  have hω := ScalarCocycle.isMulCocycle₂_of_projRep ρ hD
+  exact hclass ((H2π_eq_zero_iff_isMulCoboundary₂ hω).mpr
+    (MPSTensor.MPOSymmetry.isMulCoboundary₂_klein_of_commPhase_eq_one hω (Units.ext hcp.symm)))
 
 /-- **Reverse obstruction (disentangling a nontrivial-class SIMPS).**
 No locally `combinedFamily`-symmetric bounded-range unitary circuit transforms a nontrivial-class

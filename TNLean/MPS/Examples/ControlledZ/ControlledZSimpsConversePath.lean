@@ -934,9 +934,11 @@ theorem simps_binary_phase_classification
         (ScalarCocycle.isMulCocycle₂_of_projRep ρ hDS)) ≠ 0) ∧
     (IsSameCombinedSymmetryPointwiseMPSPhase A zeroState ↔
       ¬ IsSameCombinedSymmetryPointwiseMPSPhase A stateTensor) := by
-  have htriv : groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-      (ScalarCocycle.isMulCocycle₂_of_projRep trivialZMod2SqProjRep Nat.zero_lt_one)) = 0 := by
-    rw [H2π_eq_zero_iff_commPhase_eq_one]; simp [ScalarCocycle.commPhase]
+  have htriv_coc := ScalarCocycle.isMulCocycle₂_of_projRep trivialZMod2SqProjRep Nat.zero_lt_one
+  have htriv : groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂ htriv_coc) = 0 :=
+    (H2π_eq_zero_iff_isMulCoboundary₂ htriv_coc).mpr
+      (MPSTensor.MPOSymmetry.isMulCoboundary₂_klein_of_commPhase_eq_one htriv_coc
+        (by simp [ScalarCocycle.commPhase]))
   have h1 : IsSameCombinedSymmetryPointwiseMPSPhase A zeroState ↔
       groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
         (ScalarCocycle.isMulCocycle₂_of_projRep ρ hDS)) = 0 := by
@@ -951,23 +953,21 @@ theorem simps_binary_phase_classification
       (fun N _ ↦ (simpsState_simpsTensor_eq_mpv_stateTensor N).symm)]
     have hω := ScalarCocycle.isMulCocycle₂_of_projRep ρ hDS
     have hcl := ScalarCocycle.isMulCocycle₂_of_projRep clusterProjRep (by decide : 0 < 2)
-    rw [H2π_eq_iff_commPhase_eq hω hcl, ne_eq, H2π_eq_zero_iff_commPhase_eq_one hω]
-    have hsq1 : (ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ : ℂ) ^ 2 = 1 :=
-      commPhase_zmod2Sq_sq_eq_one hω
-    have hsq2 : (ScalarCocycle.commPhase clusterOmega zmod2SqGenZ zmod2SqGenCZ : ℂ) ^ 2 = 1 :=
-      commPhase_zmod2Sq_sq_eq_one hcl
+    rw [MPSTensor.MPOSymmetry.H2π_eq_iff_commPhase_klein_eq hω hcl]
     have hcl_ne : ScalarCocycle.commPhase clusterOmega zmod2SqGenZ zmod2SqGenCZ ≠ 1 :=
-      fun h ↦ cluster_isNontrivialSPT ((H2π_eq_zero_iff_commPhase_eq_one hcl).mpr h)
-    have hcl_neg : (ScalarCocycle.commPhase clusterOmega zmod2SqGenZ zmod2SqGenCZ : ℂ) = -1 := by
-      rcases sq_eq_one_iff.mp hsq2 with h | h
-      · exact (hcl_ne (Units.ext h)).elim
-      · exact h
+      fun h ↦ cluster_isNontrivialSPT ((H2π_eq_zero_iff_isMulCoboundary₂ hcl).mpr
+        (MPSTensor.MPOSymmetry.isMulCoboundary₂_klein_of_commPhase_eq_one hcl h))
+    have hcl_neg : ScalarCocycle.commPhase clusterOmega zmod2SqGenZ zmod2SqGenCZ = -1 :=
+      (MPSTensor.MPOSymmetry.commPhase_klein_eq_one_or_neg_one hcl).resolve_left hcl_ne
+    rw [hcl_neg]
     constructor
-    · intro h h1'; exact hcl_ne (h.symm.trans h1')
-    · intro hne; apply Units.ext; rw [hcl_neg]
-      rcases sq_eq_one_iff.mp hsq1 with h | h
-      · exact (hne (Units.ext h)).elim
-      · exact h
+    · intro h
+      exact ScalarCocycle.H2π_ne_zero_of_commPhase_ne_one hω (zmod2Sq_mul_comm _ _)
+        (by rw [h]; intro h1; exact absurd (congrArg Units.val h1) (by norm_num))
+    · intro hne
+      exact (MPSTensor.MPOSymmetry.commPhase_klein_eq_one_or_neg_one hω).resolve_left
+        fun h1 ↦ hne ((H2π_eq_zero_iff_isMulCoboundary₂ hω).mpr
+          (MPSTensor.MPOSymmetry.isMulCoboundary₂_klein_of_commPhase_eq_one hω h1))
   exact ⟨h1, h2, by rw [h1, h2, not_not]⟩
 
 end ControlledZGauging

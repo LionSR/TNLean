@@ -474,7 +474,7 @@
     \discussion{10521}
     \uses{lem:mpug_simps_to_mps_state_invariance, lem:mpug_simps_action_data,
         lem:mpug_l_symbol_reduction_transport, lem:mpug_relative_l_gauge,
-        lem:mpug_controlled_z_relative_l_class, lem:mpug_z2z2_h2_comm_phase}
+        lem:mpug_controlled_z_relative_l_class, lem:mpo_sec6_klein_h2}
     Following \cite[Section~6.3]{Stephen2024SIMPS} and
     \cite[line~3970]{FrancoRubio2025MPUGauging}, let $S^{a,b}\in\MN{D_S}$
     ($D_S>0$) be any split-index symmetric tensor under a projective
@@ -529,13 +529,13 @@
          & = \frac{\omega(g_1,g_2)}{\omega(g_2,g_1)}.
         \label{eq:mpug_simps_comm_phase_cancel}
     \end{align}
-    Lemma~\ref{lem:mpug_z2z2_h2_comm_phase} therefore yields
+    Lemma~\ref{lem:mpo_sec6_klein_h2} therefore yields
     (\ref{eq:mpug_simps_relative_l_eq_omega}). For two tensors $S_1,S_2$, the
     commutator phase of $L_{A_1}/L_{A_2}$ equals the quotient of the commutator
     phases of $L_{A_1}/L_0$ and $L_{A_2}/L_0$, hence equals
     $\chi(\omega_1)/\chi(\omega_2)$; it equals $1$ if and only if
     $\chi(\omega_1)=\chi(\omega_2)$, which by
-    Lemma~\ref{lem:mpug_z2z2_h2_comm_phase} is equivalent to
+    Lemma~\ref{lem:mpo_sec6_klein_h2} is equivalent to
     $[\omega_1]=[\omega_2]$.
 \end{proof}
 
@@ -880,7 +880,7 @@
         ControlledZGauging.exists_disentangled_injective_rep}
     \leanok
     \discussion{10521}
-    \uses{def:mpug_toffoli_disentangling, def:mpug_simps_to_mps}
+    \uses{def:mpug_toffoli_disentangling, def:mpug_simps_to_mps, lem:mpo_sec6_klein_h2}
     \begin{enumerate}
         \item If $E^\dagger E=\Id$, then $(E^{[L]})^\dagger E^{[L]}=\Id$; in
               particular $J^\dagger J=\Id$. For every matrix product tensor
@@ -929,7 +929,7 @@
     virtual gauge $\rho'(g^{-1})$ satisfying (\ref{eq:mpug_disentangled_cov}),
     and comparing the two commutator phases on the generators $(1,0)$ and
     $(0,1)$ preserves $\chi(\omega')=\chi(\omega)$, hence $[\omega']=[\omega]$
-    by Lemma~\ref{lem:mpug_z2z2_h2_comm_phase}.
+    by Lemma~\ref{lem:mpo_sec6_klein_h2}.
 \end{proof}
 
 \begin{definition}[Blocked Toffoli boundary and internal operators]

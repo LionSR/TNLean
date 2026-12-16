@@ -132,50 +132,6 @@
     remainder occurs.
 \end{proof}
 
-\begin{lemma}[The Fibonacci L-symbol is the F-symbol up to gauge]%
-    \label{lem:mpo_symmetry_fibonacci_l_symbol}
-    \lean{FibonacciCompression.fib_actionLMatrix_eq,
-        FibonacciCompression.fib_actionLMatrix_eq_gauge_fSymbol}
-    \leanok
-    \uses{lem:mpo_symmetry_fibonacci_exact_trees,def:glm_boundary_action_l_matrix,def:asymex_fib_fsymbols}
-    For the exact trees of Lemma~\ref{lem:mpo_symmetry_fibonacci_exact_trees},
-    the L-symbol $L_{\tau\tau x}^{y}$ equals $1$ on the three
-    one-dimensional blocks, and on the block $x=y=x_\tau$ it equals
-    \begin{align}
-        L_{\tau\tau x_\tau}^{x_\tau} & =
-        \begin{pmatrix}
-            \varphi^{-1} & \varphi       \\
-            \varphi^{-2} & -\varphi^{-1}
-        \end{pmatrix},
-        \label{eq:mpo_fibonacci_l_symbol}
-    \end{align}
-    with rows indexed by the intermediate block $z$ and columns by the
-    fusion channel $c$. With nonzero multiplicity gauges $X_{ax}^{y}$, the
-    hatted gauge equal to the inverse and a trivial fusion gauge,
-    \begin{align}
-        \bigl(L_{\tau\tau x}^{y}\bigr)_{c}^{z}
-         & =X_{\tau z}^{y}X_{\tau x}^{z}\bigl(X_{cx}^{y}\bigr)^{-1}
-        \bigl(F^{\tau\tau x}_{y}\bigr)_{c}^{z}
-        \label{eq:mpo_fibonacci_l_equals_f}
-    \end{align}
-    for all labels, so the L-symbol of the regular module is the gauge
-    transform of the F-symbol, which is how the equality of L- and F-symbols in
-    \cite[Section~3.1]{GarreRubio2023MPOSym} is read.
-    % Source anchor: arXiv:2203.12563, lines 517--546 and 593--605;
-    % arXiv:1511.08090, lines 1245--1257.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The normalized trace defining each entry is the image of a trace of a
-    product of matrices over $\mathbb{Z}[\sigma]$, which is computed
-    there. The gauges $X_{1x_1}^{x_1}=X_{1x_\tau}^{x_\tau}
-        =X_{\tau x_1}^{x_\tau}=\varphi^{3/2}$, with all other gauges equal
-    to $1$, then give (\ref{eq:mpo_fibonacci_l_equals_f}) entry by entry.
-    Both sides of (\ref{eq:mpo_fibonacci_l_equals_f}) on the block
-    $x=y=x_\tau$ have the gauge-invariant cross ratio $-\varphi^{-1}$.
-\end{proof}
-
 \begin{definition}[Gauged fusion and action maps]%
     \label{def:mpo_symmetry_fibonacci_gauged_maps}
     \lean{FibonacciCompression.Boundary.channelGauge,
