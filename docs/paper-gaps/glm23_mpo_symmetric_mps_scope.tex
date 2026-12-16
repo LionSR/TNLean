@@ -727,19 +727,22 @@ layers~\cite{GarreRubio2023MPOSym,Schuch2011Phases}:
     \leanid{MPSTensor.MPOSymmetry.SingleBlockLSymbolGaugeEquiv},
     and \leanid{MPSTensor.MPOSymmetry.exists_exact_action_lMatrix_eq_of_gaugePhaseEquiv},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwiseSpectralBasis};
-    \leanid{MPSTensor.MPOSymmetry.singleBlockLSymbolGaugeEquiv_of_isNormal_exact_decompositions}
-    and \leanid{MPSTensor.MPOSymmetry.eventually_exists_regauged_actionLMatrix_tendsto_of_tendsto_unital},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwiseSequenceStability};
     \leanid{MPSTensor.MPOSymmetricGappedPath}
     in \doclink{TNLean/MPS/Operator/Interaction/GappedInteractionPath};
     \leanid{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath},
+    \leanid{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.toMultiBlock},
     \leanid{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionMultiplicity_eq_of_zero},
     \leanid{MPSTensor.MPOSymmetry.SingleBlockLSymbolOrbit},
     \leanid{MPSTensor.MPOSymmetry.LocallyRigidSingleBlockLSymbols},
     \leanid{MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_of_finite_closed_orbits},
     \leanid{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.exists_continuous_orbit_path},
     and \leanid{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionLMatrixGaugeEquiv_endpoints_of_locallyRigid},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseInvariance};
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionPointwisePhaseInvariance}
+    (delegating sequence stability and same-ground-space invariance to the $s=1$
+    specialization of
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockPointwiseSequenceStability},
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockSameGroundSpaceInvariance},
+    and \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockPointwisePhaseInvariance});
     \leanid{MPSTensor.MPOSymmetry.MultiBlockFusionEndpointEmbedding.exists_exact_singleBlock_action_lMatrix_eq},
     \leanid{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedCanonicalParentPath_toFusionPointwise},
     \leanid{MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhase},

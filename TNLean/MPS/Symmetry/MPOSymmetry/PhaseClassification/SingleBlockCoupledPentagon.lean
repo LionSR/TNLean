@@ -7,7 +7,8 @@ import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 import TNLean.MPS.Operator.BoundaryActionTreeEntries
 import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
 import TNLean.MPS.Operator.PairAlphabet
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseInvariance
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwiseSpectralBasis
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOEndpointEmbedding
 
 /-!
 # Single-block coupled pentagon locus and gauge invariance
@@ -737,10 +738,8 @@ theorem singleBlockCoupledPentagon_of_exact_action {r d D : ℕ} {χ : Fin r →
   let T3 : Fin (χ a) → Fin (χ b) → Fin (χ c) → Fin D → ℂ := fun xa xb xc w ↦
     ∑ t₂ : Fin D, Pab xa xb t₂ * VA c k t₂ (finProdFinEquiv (xc, w))
   have hT3_eq : ∀ xa xb xc w, T3 xa xb xc w =
-      ∑ t₁ : Fin D, VA a i u₀ (finProdFinEquiv (xa, t₁)) * Pbc t₁ xb xc w := by
-    intro xa xb xc w
-    simp only [T3, Pab, Pbc, Finset.sum_mul, Finset.mul_sum]
-    rw [Finset.sum_comm]
+      ∑ t₁ : Fin D, VA a i u₀ (finProdFinEquiv (xa, t₁)) * Pbc t₁ xb xc w := fun xa xb xc w ↦ by
+    simp only [T3, Pab, Pbc, Finset.sum_mul, Finset.mul_sum]; rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun t₁ _ ↦ Finset.sum_congr rfl fun t₂ _ ↦ mul_assoc _ _ _
   let S : ℂ :=
     ∑ xa : Fin (χ a), ∑ xb : Fin (χ b), ∑ xc : Fin (χ c), ∑ w : Fin D,
@@ -895,19 +894,16 @@ theorem singleBlockCoupledPentagon_of_exact_action {r d D : ℕ} {χ : Fin r →
         ∑ l : Fin (m f), singleBlockActionLMatrix WF VA WA b c ⟨0, j, k⟩ ⟨f, l, μ⟩ *
           ((∑ t₁ : Fin D, VA a i u₀ (finProdFinEquiv (xa, t₁)) *
             VA f l t₁ (finProdFinEquiv (y, w))) *
-          (∑ z : Fin (χ e), WF a f e ν (finProdFinEquiv (xa, y)) z * Qe z w)) := by
-      intro xa y w
-      have hfac :
-          (∑ t₁ : Fin D, VA a i u₀ (finProdFinEquiv (xa, t₁)) *
-            (∑ l : Fin (m f), singleBlockActionLMatrix WF VA WA b c ⟨0, j, k⟩ ⟨f, l, μ⟩ *
-              VA f l t₁ (finProdFinEquiv (y, w)))) =
+          (∑ z : Fin (χ e), WF a f e ν (finProdFinEquiv (xa, y)) z * Qe z w)) := fun xa y w ↦ by
+      have hfac : (∑ t₁ : Fin D, VA a i u₀ (finProdFinEquiv (xa, t₁)) *
           ∑ l : Fin (m f), singleBlockActionLMatrix WF VA WA b c ⟨0, j, k⟩ ⟨f, l, μ⟩ *
-            (∑ t₁ : Fin D, VA a i u₀ (finProdFinEquiv (xa, t₁)) *
-              VA f l t₁ (finProdFinEquiv (y, w))) := by
+            VA f l t₁ (finProdFinEquiv (y, w))) =
+          ∑ l : Fin (m f), singleBlockActionLMatrix WF VA WA b c ⟨0, j, k⟩ ⟨f, l, μ⟩ *
+            ∑ t₁ : Fin D, VA a i u₀ (finProdFinEquiv (xa, t₁)) *
+              VA f l t₁ (finProdFinEquiv (y, w)) := by
         simp_rw [Finset.mul_sum]; rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun l _ ↦ Finset.sum_congr rfl fun t₁ _ ↦ by ring
-      rw [hfac, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun l _ ↦ mul_assoc _ _ _
+      rw [hfac, Finset.sum_mul]; exact Finset.sum_congr rfl fun l _ ↦ mul_assoc _ _ _
     simp_rw [h1]
     rw [sum3_comm]
     refine Finset.sum_congr rfl fun l _ ↦ ?_

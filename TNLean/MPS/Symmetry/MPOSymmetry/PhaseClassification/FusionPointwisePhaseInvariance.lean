@@ -4,35 +4,38 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwiseSequenceStability
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOEndpointEmbedding
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwisePhaseInvariance
 
 /-!
 # Varying-bond pointwise-normal phase invariance for general fusion-category MPO symmetries
 
-Extends varying-bond, non-differentiable, non-continuous-tensor pointwise-normal exact-MPS phase
-invariance from multiplicity-one finite groups to general finite fusion-category MPO symmetries
-with arbitrary fusion multiplicities `Nf a b c : ℕ` and arbitrary single-block action
-multiplicities `m a : ℕ`:
+Specializes multi-block varying-bond pointwise-normal exact-MPS phase invariance
+(`MultiBlockPointwisePhaseInvariance`) to single-block (`s = 1`) ground lines for general finite
+fusion-category MPO symmetries with arbitrary fusion multiplicities `Nf a b c : ℕ` and arbitrary
+single-block action multiplicities `m a : ℕ`:
 
-1. **General fusion pointwise-normal ground paths:** `MPOSymmetricGappedPath` and
-   `FusionPointwiseNormalMPSGroundPath` formulate uniformly gapped MPO-symmetric nearest-neighbour
-   paths whose periodic ground lines (`N ≥ 2`) are spanned at every `γ ∈ [0, 1]` by normal MPS
-   tensors of uniformly bounded bond dimension carrying exact biorthogonal action decompositions
-   (with no constancy of bond dimension or action multiplicities, no continuity or differentiability
-   of tensors or action maps, and no length-one assumptions).
+1. **General fusion pointwise-normal ground paths:** `FusionPointwiseNormalMPSGroundPath`
+   formulates uniformly gapped MPO-symmetric nearest-neighbour paths whose periodic ground lines
+   (`N ≥ 2`) are spanned at every `γ ∈ [0, 1]` by normal MPS tensors of uniformly bounded bond
+   dimension carrying exact biorthogonal action decompositions (with no unitality assumption on the
+   ground-line witnesses, no constancy of bond dimension or action multiplicities, no continuity or
+   differentiability of tensors or action maps, and no length-one assumptions).
+   `isUniqueGroundLine_iff_isMultiBlockGroundSpace_one` and
+   `FusionPointwiseNormalMPSGroundPath.toMultiBlock` lift any `FusionPointwiseNormalMPSGroundPath`
+   faithfully to a single-block `MultiBlockFusionPointwiseNormalMPSGroundPath 1 P` by unitalizing
+   each interior normal witness via `exists_unital_normal_of_normal`.
 2. **Uniform transfer bound and multiplicity invariance:**
    `exists_uniform_unital_normal_transfer_bound`, `mpo_eigenvalue_const`,
    `actionMultiplicity_eq_of_zero`, and `exists_nat_multiplicity_const_of_scalar_eigenvalue` derive
    a uniform non-unit transfer spectral bound `q < 1`, propagate periodic MPO eigenvalues to all
    `γ ∈ [0, 1]` and all `N ≥ 1`, and force constancy of the action multiplicities `m a`.
 3. **Unconditional orbit-space path continuity and local-rigidity invariance:**
-   `exists_regauged_subsequence_path` and `exists_continuous_orbit_path` show unconditionally that
-   every `FusionPointwiseNormalMPSGroundPath` induces a continuous path in the quotient orbit space
-   `SingleBlockLSymbolOrbit Nf m` connecting the endpoint `L`-symbol gauge classes. Under local
-   orbit openness (`LocallyRigidSingleBlockLSymbols`, encoding local Ocneanu rigidity — in
-   particular whenever a gauge-invariant solution set has finitely many closed orbits),
-   `singleBlockLSymbolGaugeEquiv_endpoints_of_locallyRigid` and
-   `actionLMatrixGaugeEquiv_endpoints_of_locallyRigid` conclude exact `ActionLMatrixGaugeEquiv`.
+   `exists_regauged_subsequence_path` delegates directly to
+   `MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged_tendsto` at `s = 1`,
+   and `exists_continuous_orbit_path`, `singleBlockLSymbolGaugeEquiv_endpoints_of_locallyRigid`,
+   and `actionLMatrixGaugeEquiv_endpoints_of_locallyRigid` deduce quotient-orbit continuity and
+   exact endpoint `ActionLMatrixGaugeEquiv` under `LocallyRigidSingleBlockLSymbols`.
 
 **Scope restriction (interior exact MPS ground lines and local Ocneanu rigidity):** Necessity
 assumes pointwise bounded-bond normal MPS ground lines with exact single-block action
@@ -92,6 +95,33 @@ def FusionPointwiseNormalMPSGroundPath.toPointwise {r d : ℕ} {χ : Fin r → �
   normal_ground_line γ hγ := by
     obtain ⟨D, hD, hB, A, _, _, _, hN, hGL, _⟩ := Q.normal_ground_line γ hγ
     exact ⟨D, hD, hB, A, hN, hGL⟩
+
+/-- A single MPS tensor `A` spans the unique periodic ground line of a nearest-neighbour
+interaction `h` (`N ≥ 2`) if and only if the one-block family `fun _ : Fin 1 ↦ A` spans the
+multi-block periodic ground space of `h`. -/
+theorem isUniqueGroundLine_iff_isMultiBlockGroundSpace_one {d D : ℕ}
+    (h : MPOTensor.ChainOperator d 2) (A : MPSTensor d D) :
+    IsUniqueGroundLine h A ↔ IsMultiBlockGroundSpace h (fun _ : Fin 1 ↦ A) := by
+  have hKer : ∀ (N : ℕ) [NeZero N] (E : ℝ),
+      LinearMap.ker (Matrix.toEuclideanLin
+        ((Interaction.translationInvariant N h).hamiltonian - (E : ℂ) • 1)) =
+      ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian E := fun N _ E ↦ by
+    ext ψ; rw [LinearMap.mem_ker, ManyBody.mem_groundSpace_iff, map_sub, map_smul,
+      LinearMap.sub_apply, LinearMap.smul_apply, Matrix.toLpLin_one, LinearMap.id_apply,
+      sub_eq_zero]
+  have hRange : ∀ N : ℕ, (MPSTensor.blockPeriodicMpvMapES (fun _ : Fin 1 ↦ A) N).range =
+      Submodule.span ℂ
+        {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (MPTensor.mpv A)} := fun N ↦ by
+    ext ψ; rw [LinearMap.mem_range, Submodule.mem_span_singleton]
+    exact ⟨fun ⟨c, hc⟩ ↦ ⟨c 0, by rw [← hc]; ext σ; simp [MPSTensor.blockPeriodicMpvMapES_apply]⟩,
+      fun ⟨a, ha⟩ ↦ ⟨(WithLp.linearEquiv 2 ℂ (Fin 1 → ℂ)).symm (fun _ ↦ a), by
+        rw [← ha]; ext σ; simp [MPSTensor.blockPeriodicMpvMapES_apply]⟩⟩
+  exact ⟨fun hGL N hN ↦ by
+      have : NeZero N := ⟨by omega⟩; obtain ⟨E, hEm, hEn, hl⟩ := hGL N hN
+      exact ⟨E, hEm, hEn, (hKer N E).symm.trans (hl.trans (hRange N).symm)⟩,
+    fun hMB N hN ↦ by
+      have : NeZero N := ⟨by omega⟩; obtain ⟨E, hEm, hEn, hg⟩ := hMB N hN
+      exact ⟨E, hEm, hEn, (hKer N E).trans (hg.trans (hRange N))⟩⟩
 
 end FusionGroundPathDefs
 
@@ -235,6 +265,29 @@ private theorem exists_unital_normal_of_normal {d D : ℕ} [NeZero D] {A : MPSTe
     ⟨X, c, hc, fun i ↦ by simpa only [c, Matrix.mul_smul, Matrix.smul_mul] using hX i⟩,
     samePositiveMpvRay_of_smul_gaugeEquiv c hc ⟨X, hX⟩⟩
 
+/-- Lift a `FusionPointwiseNormalMPSGroundPath` faithfully to a single-block (`s = 1`)
+`MultiBlockFusionPointwiseNormalMPSGroundPath` by unitalizing each interior normal witness via
+`exists_unital_normal_of_normal` and transporting its exact action maps across
+`GaugePhaseEquiv`. -/
+def FusionPointwiseNormalMPSGroundPath.toMultiBlock {r d : ℕ} {χ : Fin r → ℕ}
+    {O : ∀ a : Fin r, MPOTensor d (χ a)} {h₀ h₁ : MPOTensor.ChainOperator d 2}
+    {P : MPOSymmetricGappedPath O h₀ h₁} (Q : FusionPointwiseNormalMPSGroundPath P) :
+    MultiBlockFusionPointwiseNormalMPSGroundPath 1 P where
+  bondDimension := Q.bondDimension
+  bondDimension_pos := Q.bondDimension_pos
+  normal_ground_space γ hγ := by
+    obtain ⟨D, hD, hB, A, m, VA, WA, hN, hGL, hAct⟩ := Q.normal_ground_line γ hγ
+    have : NeZero D := ⟨hD.ne'⟩
+    obtain ⟨B, hBN, hBU, hGP, hRay⟩ := exists_unital_normal_of_normal hN
+    obtain ⟨VB, WB, hBAct, _⟩ := exists_exact_action_lMatrix_eq_of_gaugePhaseEquiv
+      (Nf := fun _ _ _ ↦ 0) (fun _ _ _ x ↦ Fin.elim0 x) hAct hGP
+    refine ⟨fun _ ↦ D, fun _ ↦ hD, fun _ ↦ hB, fun _ ↦ B, fun a _ _ ↦ m a,
+      fun a _ _ ↦ VB a, fun a _ _ ↦ WB a, fun _ ↦ hBN, fun _ ↦ hBU,
+      fun x y hxy ↦ absurd (Subsingleton.elim x y) hxy,
+      (isUniqueGroundLine_iff_isMultiBlockGroundSpace_one _ _).mp
+        (hGL.of_samePositiveMpvRay hRay),
+      fun a _ ↦ singleBlockBiorthogonal (hBAct a)⟩
+
 private theorem normal_unital_simple_fixed' {d D : ℕ} [NeZero D] {A : MPSTensor d D}
     (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A) :
     Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1 ∧
@@ -265,7 +318,7 @@ theorem FusionPointwiseNormalMPSGroundPath.exists_nat_multiplicity_const_of_scal
           mpo (O a) N *ᵥ (fun s : Fin N → Fin d ↦ mpv A s) =
             (m a : ℂ) • fun s ↦ mpv A s := by
   obtain ⟨B₀, hB₀, hB₀U, _, hRay⟩ := exists_unital_normal_of_normal hA₀
-  have hSimple := (normal_unital_simple_fixed' hB₀ hB₀U).2
+  obtain ⟨_, hSimple⟩ := normal_unital_simple_fixed' hB₀ hB₀U
   have hm_ex : ∀ a, ∃ m : ℕ, c a = (m : ℂ) := fun a ↦ by
     have : NeZero (χ a) := ⟨(hχ a).ne'⟩
     exact exists_nat_eq_of_mpo_mulVec_mpv_eq_smul_ge_two (O a) B₀ hSimple (c a) fun N hN ↦
@@ -293,22 +346,6 @@ quotient topology induced by entrywise convergence on `SingleBlockLSymbols Nf m`
 abbrev SingleBlockLSymbolOrbit {r : ℕ}
     (Nf : Fin r → Fin r → Fin r → ℕ) (m : Fin r → ℕ) :=
   Quotient (SingleBlockLSymbolGaugeEquiv.setoid Nf m)
-
-/-- The `GL`-invariant set of single-block action `L`-symbols realized by positive-dimensional
-normal MPS tensors carrying exact biorthogonal action decompositions under `O` of multiplicity `m`.
-Source: GLM23, `arXiv:2203.12563v3`, §§3 and 5. -/
-def RealizedSingleBlockLSymbols {r d : ℕ} {χ : Fin r → ℕ}
-    {Nf : Fin r → Fin r → Fin r → ℕ}
-    (O : ∀ a : Fin r, MPOTensor d (χ a))
-    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
-    (m : Fin r → ℕ) : Set (SingleBlockLSymbols Nf m) :=
-  { L | ∃ (D : ℕ) (_ : 0 < D) (A : MPSTensor d D)
-      (VA : ∀ a, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ)
-      (WA : ∀ a, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ),
-      Kraus.IsNormal A ∧
-      (∀ a, IsBiorthogonalDecomposition (actTensor (O a) A) (fun _ : Fin (m a) ↦ A)
-        (VA a) (WA a)) ∧
-      L = singleBlockActionLMatrix WF VA WA }
 
 /-- **Local orbit openness (local Ocneanu rigidity):** a gauge-invariant subset
 `S ⊆ SingleBlockLSymbols Nf m` is locally rigid if every `GL`-orbit in `S` is open in the subspace
@@ -346,101 +383,81 @@ theorem locallyRigidSingleBlockLSymbols_of_finite_closed_orbits
   · intro hLK
     simp only [K, Set.mem_iUnion, bad, Finset.mem_filter, Finset.mem_univ, true_and] at hLK
     obtain ⟨i, hnot, hLF⟩ := hLK
-    exact hnot ((hFeq i).symm.subset ⟨hL, hLF⟩).2
+    exact hnot ((hFeq i).symm.subset ⟨hL, hLF⟩).right
   · obtain ⟨i, hi⟩ := hCover L' hL'S
     by_cases hEq : SingleBlockLSymbolGaugeEquiv L (reps i)
     · exact hi.trans hEq.symm
     · exfalso; apply hL'U
       simp only [K, Set.mem_iUnion, bad, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨i, hEq, ((hFeq i).subset ⟨hL'S, hi⟩).2⟩
-
-private theorem dim_eq_of_same_ground_line_unital_normal {d D₀ D₁ : ℕ}
-    [NeZero D₀] [NeZero D₁]
-    {h : MPOTensor.ChainOperator d 2} {B₀ : MPSTensor d D₀} {B₁ : MPSTensor d D₁}
-    (hB₀ : Kraus.IsNormal B₀) (hB₁ : Kraus.IsNormal B₁)
-    (hB₀U : Kraus.IsUnital B₀) (hB₁U : Kraus.IsUnital B₁)
-    (hGL₀ : IsUniqueGroundLine h B₀) (hGL₁ : IsUniqueGroundLine h B₁)
-    (q : ℝ) (hq : 0 ≤ q) (hqOne : q < 1)
-    (hSpec₀ : ∀ z ∈ spectrum ℂ (Kraus.mapLM B₀), z ≠ 1 → ‖z‖ ≤ q)
-    (hSpec₁ : ∀ z ∈ spectrum ℂ (Kraus.mapLM B₁), z ≠ 1 → ‖z‖ ≤ q) :
-    D₀ = D₁ := by
-  have hDim₀ := (normal_unital_simple_fixed' hB₀ hB₀U).1
-  have hDim₁ := (normal_unital_simple_fixed' hB₁ hB₁U).1
-  have hNorm₀ :=
-    norm_mpvState_tendsto_one_of_transfer_spectrum B₀ hB₀U hDim₀ q hq hqOne hSpec₀
-  have hNorm₁ :=
-    norm_mpvState_tendsto_one_of_transfer_spectrum B₁ hB₁U hDim₁ q hq hqOne hSpec₁
-  have hBound : ∀ᶠ N in atTop, ‖mpvState B₀ N‖ ≤ (2 : ℝ) :=
-    ((tendsto_order.mp hNorm₀).2 2 (by norm_num)).mono fun _ h ↦ h.le
-  have hSpan : ∀ᶠ N in atTop, Submodule.span ℂ {(mpv B₀ : (Fin N → Fin d) → ℂ)} =
-      Submodule.span ℂ {(mpv B₁ : (Fin N → Fin d) → ℂ)} :=
-    (eventually_ge_atTop 2).mono fun N hN ↦ hGL₀.span_mpv_eq hN hGL₁
-  have hOverlap := norm_mpvOverlap_tendsto_one_of_eventual_span_eq B₀ B₁ hSpan hNorm₀ hNorm₁
-  obtain ⟨τ₀, hτ₀, _, hτ₀fix⟩ := exists_faithful_adjoint_density_of_isNormal_unital hB₀ hB₀U
-  obtain ⟨τ₁, hτ₁, hτ₁tr, hτ₁fix⟩ := exists_faithful_adjoint_density_of_isNormal_unital hB₁ hB₁U
-  have hSupp1 : (1 : Matrix (Fin D₁) (Fin D₁) ℂ) * (1 : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ =
-      hτ₁.posSemidef.supportProj := by
-    rw [Matrix.conjTranspose_one, Matrix.mul_one, hτ₁.supportProj_eq_one]
-  exact (exists_dim_eq_gaugePhase_of_unital_stationary_support_overlap B₀ B₁ B₁
-    (isIrreducibleFamily_of_isNormal B₀ hB₀) τ₀ hτ₀ hτ₀fix hB₁U hDim₁
-    τ₁ hτ₁.posSemidef hτ₁fix
-    hτ₁tr (1 : Matrix (Fin D₁) (Fin D₁) ℂ) (by simp [Matrix.IsIsometry]) hSupp1
-    (fun _ ↦ by simp) q hq hqOne hSpec₁ 2 hBound hOverlap).2.1
+      exact ⟨i, hEq, ((hFeq i).subset ⟨hL'S, hi⟩).right⟩
 
 section PathInvarianceTheorems
 
-open scoped Matrix.Norms.Frobenius
+private def mbToSingle {r : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
+    (L : MultiBlockLSymbols Nf (fun a (_ _ : Fin 1) ↦ m a)) : SingleBlockLSymbols Nf m :=
+  fun a b ↦ L a b 0 0
 
-private theorem transfer_limit_eigenspace_and_spectrum' {d k : ℕ} [NeZero k]
-    (B : ℕ → MPSTensor d k) (b : MPSTensor d k) (hB : Tendsto B atTop (𝓝 b))
-    (hBnorm : ∀ n, Kraus.IsNormal (B n)) (hBU : ∀ n, Kraus.IsUnital (B n))
-    (q : ℝ) (hqOne : q < 1)
-    (hSpecB : ∀ n, ∀ z ∈ spectrum ℂ (Kraus.mapLM (B n)), z ≠ 1 → ‖z‖ ≤ q) :
-    Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b) 1) = 1 ∧
-      ∀ z ∈ spectrum ℂ (Kraus.mapLM b), z ≠ 1 → ‖z‖ ≤ q := by
-  let f : ℕ → Matrix (Fin k) (Fin k) ℂ →L[ℂ] Matrix (Fin k) (Fin k) ℂ :=
-    fun n ↦ (Kraus.mapLM (B n)).toContinuousLinearMap
-  let f₀ : Matrix (Fin k) (Fin k) ℂ →L[ℂ] Matrix (Fin k) (Fin k) ℂ :=
-    (Kraus.mapLM b).toContinuousLinearMap
-  have hcont : Continuous
-      (fun A : MPSTensor d k ↦ (Kraus.mapLM A).toContinuousLinearMap) := by
-    refine continuous_clm_apply.mpr fun X ↦ ?_
-    change Continuous (fun A : MPSTensor d k ↦ ∑ i : Fin d, A i * X * (A i)ᴴ)
-    fun_prop
-  have hf : Tendsto f atTop (𝓝 f₀) := hcont.continuousAt.tendsto.comp hB
-  have hFix : ∀ n, f n 1 = 1 := fun n ↦ Kraus.map_one_of_isUnital _ (hBU n)
-  have hSimple : ∀ n, (Kraus.mapLM (B n)).charpoly.rootMultiplicity 1 = 1 :=
-    fun n ↦ (normal_unital_simple_fixed' (hBnorm n) (hBU n)).2
-  have hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM b) 1) = 1 := by
-    have hEq := ContinuousLinearMap.eigenspace_one_limit_eq_span_of_uniform_spectrum_bound
-      f f₀ hf (1 : Matrix (Fin k) (Fin k) ℂ) one_ne_zero hFix hSimple q hqOne hSpecB
-    change Module.End.eigenspace (Kraus.mapLM b) 1 =
-      Submodule.span ℂ {(1 : Matrix (Fin k) (Fin k) ℂ)} at hEq
-    rw [hEq]; exact finrank_span_singleton one_ne_zero
-  exact ⟨hDim, ContinuousLinearMap.spectrum_limit_norm_le_of_uniform_nontrivial_bound
-    f f₀ hf 1 one_ne_zero hFix hSimple q hSpecB⟩
+private theorem continuous_mbToSingle {r : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ} :
+    Continuous (mbToSingle (Nf := Nf) (m := m)) :=
+  continuous_pi fun a ↦ continuous_pi fun b ↦
+    (continuous_apply (0 : Fin 1)).comp
+      ((continuous_apply (0 : Fin 1)).comp
+        ((continuous_apply b).comp (continuous_apply a)))
 
-private theorem exists_reindexed_exact_action {r d D E : ℕ} {χ : Fin r → ℕ}
+private theorem mbToSingle_regauge {r : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
+    (G : ∀ a : Fin r, ∀ (_ _ : Fin 1), GL (Fin (m a)) ℂ)
+    (L : MultiBlockLSymbols Nf (fun a (_ _ : Fin 1) ↦ m a)) :
+    mbToSingle (regaugeMultiBlockLSymbols G L) =
+      regaugeSingleBlockLSymbols (fun a ↦ G a 0 0) (mbToSingle L) := by
+  funext a b; ext ⟨z, i, j⟩ ⟨c, k, μ⟩
+  obtain rfl : z = 0 := Fin.eq_zero z
+  rfl
+
+private theorem continuous_regaugeMultiBlockLSymbols {r s : ℕ}
+    {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
+    (G : ∀ a x y, GL (Fin (M a x y)) ℂ) :
+    Continuous (regaugeMultiBlockLSymbols (Nf := Nf) G) := by
+  refine continuous_pi fun a ↦ continuous_pi fun b ↦ continuous_pi fun x ↦
+    continuous_pi fun y ↦ continuous_pi fun p ↦ continuous_pi fun q ↦ ?_
+  unfold regaugeMultiBlockLSymbols
+  fun_prop
+
+private theorem regaugeSingleBlock_mem_realized {r d : ℕ} {χ : Fin r → ℕ}
     {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
     {O : ∀ a : Fin r, MPOTensor d (χ a)}
     (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
-    (hDim : D = E) (A : MPSTensor d D) (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A)
-    (q : ℝ) (hSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q)
-    {VA : ∀ a, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ}
-    {WA : ∀ a, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ}
-    (hAct : ∀ a, IsBiorthogonalDecomposition (actTensor (O a) A) (fun _ : Fin (m a) ↦ A)
-      (VA a) (WA a)) :
-    ∃ (B : MPSTensor d E)
-      (VB : ∀ a, Fin (m a) → Matrix (Fin E) (Fin (χ a * E)) ℂ)
-      (WB : ∀ a, Fin (m a) → Matrix (Fin (χ a * E)) (Fin E) ℂ),
-      Kraus.IsNormal B ∧ Kraus.IsUnital B ∧
-      (∀ N : ℕ, 2 ≤ N → Submodule.span ℂ {(mpv B : (Fin N → Fin d) → ℂ)} =
-        Submodule.span ℂ {(mpv A : (Fin N → Fin d) → ℂ)}) ∧
-      (∀ z ∈ spectrum ℂ (Kraus.mapLM B), z ≠ 1 → ‖z‖ ≤ q) ∧
-      (∀ a, IsBiorthogonalDecomposition (actTensor (O a) B) (fun _ : Fin (m a) ↦ B)
-        (VB a) (WB a)) ∧
-      singleBlockActionLMatrix WF VB WB = singleBlockActionLMatrix WF VA WA := by
-  subst hDim; exact ⟨A, VA, WA, hA, hAU, fun _ _ ↦ rfl, hSpec, hAct, rfl⟩
+    (G : ∀ a : Fin r, GL (Fin (m a)) ℂ) {L : SingleBlockLSymbols Nf m}
+    (hL : L ∈ RealizedSingleBlockLSymbols O WF m) :
+    regaugeSingleBlockLSymbols G L ∈ RealizedSingleBlockLSymbols O WF m := by
+  obtain ⟨D, hD, A, VA, WA, hA, hAct, rfl⟩ := hL
+  refine ⟨D, hD, A,
+    fun a i ↦ ∑ i', (G a : Matrix _ _ ℂ) i i' • VA a i',
+    fun a k ↦ ∑ k', (((G a)⁻¹ : GL _ ℂ) : Matrix _ _ ℂ) k' k • WA a k',
+    hA, fun a ↦ ?_, (singleBlockActionLMatrix_regauge WF VA WA G).symm⟩
+  have h := IsBiorthogonalDecomposition.blockMultGauge (D := fun _ : Fin 1 ↦ D)
+    (M := fun c _ _ ↦ m c) (O := O) (A := fun _ ↦ A)
+    (VA := fun c _ _ ↦ VA c) (WA := fun c _ _ ↦ WA c)
+    (fun c _ ↦ singleBlockBiorthogonal (hAct c)) (fun c _ _ ↦ G c) a 0
+  exact ⟨fun i ↦ h.retract ⟨0, i⟩,
+    fun i j hij ↦ h.orthogonal ⟨0, i⟩ ⟨0, j⟩ (fun h' ↦ hij (by simpa using h')),
+    fun p ↦ by rw [h.letter p, Fintype.sum_sigma, Fin.sum_univ_one]; rfl⟩
+
+private theorem mbPermGaugeEquiv_one_eq {r : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
+    {M₁ : Fin r → Fin 1 → Fin 1 → ℕ} {m : Fin r → ℕ}
+    {L₁ : MultiBlockLSymbols Nf M₁}
+    {L₂ : MultiBlockLSymbols Nf (fun a (_ _ : Fin 1) ↦ m a)}
+    (h : MultiBlockLSymbolPermGaugeEquiv L₁ L₂) :
+    ∃ (hM : M₁ = fun a (_ _ : Fin 1) ↦ m a)
+      (G : ∀ a (_ _ : Fin 1), GL (Fin (m a)) ℂ),
+      hM ▸ L₁ = regaugeMultiBlockLSymbols G L₂ := by
+  obtain ⟨σ, hM, G, hG⟩ := h
+  have hσ : σ = Equiv.refl (Fin 1) := Equiv.ext fun x ↦ Subsingleton.elim _ _
+  subst hσ
+  have hPermM : permuteMultiplicity (Equiv.refl (Fin 1)) (fun a (_ _ : Fin 1) ↦ m a) =
+      fun a (_ _ : Fin 1) ↦ m a := rfl
+  have hPermL : permuteMultiBlockLSymbols (Equiv.refl (Fin 1)) L₂ = L₂ := by
+    funext a b x y p q; rfl
+  exact ⟨hM.trans hPermM, G, by simpa [hPermL] using hG⟩
 
 variable {r d D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁] {χ : Fin r → ℕ}
   {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
@@ -482,171 +499,108 @@ theorem FusionPointwiseNormalMPSGroundPath.exists_regauged_subsequence_path :
           Tendsto (fun n ↦ regaugeSingleBlockLSymbols (G n) (Lpath (x (ρ n))))
             atTop (𝓝 (Lpath t₀))) := by
   classical
-  obtain ⟨q, hq, hqOne, hTransfer⟩ := Q.exists_uniform_unital_normal_transfer_bound
-  have hUnitalEnd : ∀ {De : ℕ} [NeZero De] {Ae : MPSTensor d De} (hAe : Kraus.IsNormal Ae)
-      {te : unitInterval} (hGLe : IsUniqueGroundLine (P.interaction te) Ae)
+  obtain ⟨M, Lmb, _, hEqv, hSub⟩ :=
+    Q.toMultiBlock.exists_subseq_perm_regauged_tendsto hχ VF WF hF
+  have hMatch : ∀ (t : unitInterval) {De : ℕ} (hDe : 0 < De) {Ae : MPSTensor d De}
+      (hAe : Kraus.IsNormal Ae) (hGLe : IsUniqueGroundLine (P.interaction t) Ae)
       {VAe : ∀ a, Fin (m a) → Matrix (Fin De) (Fin (χ a * De)) ℂ}
       {WAe : ∀ a, Fin (m a) → Matrix (Fin (χ a * De)) (Fin De) ℂ}
-      (_hActe : ∀ a, IsBiorthogonalDecomposition (actTensor (O a) Ae) (fun _ : Fin (m a) ↦ Ae)
+      (hActe : ∀ a, IsBiorthogonalDecomposition (actTensor (O a) Ae) (fun _ : Fin (m a) ↦ Ae)
         (VAe a) (WAe a)),
-      De ≤ Q.bondDimension ∧ ∃ (Be : MPSTensor d De)
-        (VBe : ∀ a, Fin (m a) → Matrix (Fin De) (Fin (χ a * De)) ℂ)
-        (WBe : ∀ a, Fin (m a) → Matrix (Fin (χ a * De)) (Fin De) ℂ),
-        Kraus.IsNormal Be ∧ Kraus.IsUnital Be ∧ IsUniqueGroundLine (P.interaction te) Be ∧
-        (∀ a, IsBiorthogonalDecomposition (actTensor (O a) Be) (fun _ : Fin (m a) ↦ Be)
-          (VBe a) (WBe a)) ∧
-        singleBlockActionLMatrix WF VBe WBe = singleBlockActionLMatrix WF VAe WAe := by
-    intro De _ Ae hAe te hGLe VAe WAe hActe
-    obtain ⟨Be, hBe, hBeU, hGPe, hRaye⟩ := exists_unital_normal_of_normal hAe
-    obtain ⟨VBe, WBe, hActBe, hLBe⟩ :=
-      exists_exact_action_lMatrix_eq_of_gaugePhaseEquiv WF hActe hGPe
-    have hGLBe := hGLe.of_samePositiveMpvRay hRaye
-    obtain ⟨Dt, hDt, hBoundt, At, _, _, _, hAt, hGLt, _⟩ := Q.normal_ground_line te te.property
-    let : NeZero Dt := ⟨hDt.ne'⟩
-    obtain ⟨Bt, hBt, hBtU, _, hRayt⟩ := exists_unital_normal_of_normal hAt
-    have hGLBt := hGLt.of_samePositiveMpvRay hRayt
-    have hDeq : De = Dt := dim_eq_of_same_ground_line_unital_normal hBe hBt hBeU hBtU hGLBe hGLBt
-      q hq.le hqOne (hTransfer te te.property De (NeZero.pos De) Be hBe hBeU hGLBe)
-      (hTransfer te te.property Dt hDt Bt hBt hBtU hGLBt)
-    exact ⟨hDeq ▸ hBoundt, Be, VBe, WBe, hBe, hBeU, hGLBe, hActBe, hLBe⟩
-  have hEnd₀' : IsUniqueGroundLine (P.interaction (0 : unitInterval)) A₀ := by
-    change IsUniqueGroundLine (P.interaction 0) A₀; rw [P.interaction_zero]; exact hEnd₀
-  have hEnd₁' : IsUniqueGroundLine (P.interaction (1 : unitInterval)) A₁ := by
-    change IsUniqueGroundLine (P.interaction 1) A₁; rw [P.interaction_one]; exact hEnd₁
-  obtain ⟨hBnd₀, B₀, VB₀, WB₀, hB₀n, hB₀U, hB₀GL, hB₀Act, hL₀⟩ :=
-    hUnitalEnd hA₀ hEnd₀' hAct₀
-  obtain ⟨hBnd₁, B₁, VB₁, WB₁, hB₁n, hB₁U, hB₁GL, hB₁Act, hL₁⟩ :=
-    hUnitalEnd hA₁ hEnd₁' hAct₁
-  have hPointData : ∀ t : unitInterval, ∃ D : ℕ, 0 < D ∧ D ≤ Q.bondDimension ∧
-      ∃ (B : MPSTensor d D)
-        (VB : ∀ a, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ)
-        (WB : ∀ a, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ),
-        Kraus.IsNormal B ∧ Kraus.IsUnital B ∧ IsUniqueGroundLine (P.interaction t) B ∧
-        (∀ a, IsBiorthogonalDecomposition (actTensor (O a) B) (fun _ : Fin (m a) ↦ B)
-          (VB a) (WB a)) ∧
-        (t = 0 →
-          singleBlockActionLMatrix WF VB WB = singleBlockActionLMatrix WF VA₀ WA₀) ∧
-        (t = 1 →
-          singleBlockActionLMatrix WF VB WB = singleBlockActionLMatrix WF VA₁ WA₁) := by
-    intro t; by_cases ht0 : t = 0
-    · subst ht0
-      exact ⟨D₀, NeZero.pos D₀, hBnd₀, B₀, VB₀, WB₀, hB₀n, hB₀U, hB₀GL,
-        hB₀Act, fun _ ↦ hL₀, fun h01 ↦ absurd (congrArg Subtype.val h01) zero_ne_one⟩
-    · by_cases ht1 : t = 1
-      · subst ht1
-        exact ⟨D₁, NeZero.pos D₁, hBnd₁, B₁, VB₁, WB₁, hB₁n, hB₁U, hB₁GL,
-          hB₁Act, fun h10 ↦ absurd (congrArg Subtype.val h10) one_ne_zero, fun _ ↦ hL₁⟩
-      · obtain ⟨D, hD, hBound, A, mt, VA, WA, hAn, hAGL, hAAct⟩ :=
-          Q.normal_ground_line t t.property
-        have hmt : mt = m := Q.actionMultiplicity_eq_of_zero hEnd₀ hAct₀ t hAGL hAAct
-        subst hmt; let : NeZero D := ⟨hD.ne'⟩
-        obtain ⟨B, hBn, hBU, hGP, hRay⟩ := exists_unital_normal_of_normal hAn
-        obtain ⟨VB, WB, hBAct, _⟩ :=
-          exists_exact_action_lMatrix_eq_of_gaugePhaseEquiv WF hAAct hGP
-        exact ⟨D, hD, hBound, B, VB, WB, hBn, hBU,
-          hAGL.of_samePositiveMpvRay hRay, hBAct,
-          fun h ↦ absurd h ht0, fun h ↦ absurd h ht1⟩
-  choose D hD hBound B VB WB hBnorm hBU hBGL hBAct hEq0 hEq1 using hPointData
+      ∃ (hMt : M t = fun a (_ _ : Fin 1) ↦ m a) (Ge : ∀ a (_ _ : Fin 1), GL (Fin (m a)) ℂ),
+        hMt ▸ Lmb t = regaugeMultiBlockLSymbols Ge
+          (actionLMatrix (D := fun _ : Fin 1 ↦ De) (M := fun a (_ _ : Fin 1) ↦ m a) WF
+            (fun a _ _ ↦ VAe a) (fun a _ _ ↦ WAe a)) :=
+    fun t _ hDe _ hAe hGLe VAe WAe hActe ↦ mbPermGaugeEquiv_one_eq <|
+      hEqv t (fun _ ↦ hDe) (fun _ ↦ hAe) (fun x y h ↦ absurd (Subsingleton.elim x y) h)
+        ((isUniqueGroundLine_iff_isMultiBlockGroundSpace_one _ _).mp hGLe)
+        (MA := fun a _ _ ↦ m a) (VA := fun a _ _ ↦ VAe a) (WA := fun a _ _ ↦ WAe a)
+        (fun a _ ↦ singleBlockBiorthogonal (hActe a))
+  have hPoint : ∀ t : unitInterval,
+      ∃ (hMt : M t = fun a (_ _ : Fin 1) ↦ m a),
+        mbToSingle (hMt ▸ Lmb t) ∈ RealizedSingleBlockLSymbols O WF m := fun t ↦ by
+    obtain ⟨Dt, hDt, _, At, mt, VAt, WAt, hNAt, hGLt, hActt⟩ := Q.normal_ground_line t t.property
+    have hmt : mt = m := Q.actionMultiplicity_eq_of_zero hEnd₀ hAct₀ t hGLt hActt
+    subst mt
+    obtain ⟨hMt, Gt, hGt⟩ := hMatch t hDt hNAt hGLt hActt
+    refine ⟨hMt, ?_⟩
+    rw [hGt, mbToSingle_regauge]
+    exact regaugeSingleBlock_mem_realized WF (fun a ↦ Gt a 0 0)
+      ⟨Dt, hDt, At, VAt, WAt, hNAt, hActt, rfl⟩
+  choose hM hRealRaw using hPoint
+  let Lraw : unitInterval → MultiBlockLSymbols Nf (fun a (_ _ : Fin 1) ↦ m a) :=
+    fun t ↦ hM t ▸ Lmb t
+  have hInvert : ∀ {L₁ L₂ : MultiBlockLSymbols Nf (fun a (_ _ : Fin 1) ↦ m a)}
+      {Ge : ∀ a (_ _ : Fin 1), GL (Fin (m a)) ℂ},
+      L₁ = regaugeMultiBlockLSymbols Ge L₂ →
+      regaugeMultiBlockLSymbols (fun a x y ↦ (Ge a x y)⁻¹) L₁ = L₂ := fun {_ _ Ge} h ↦ by
+    rw [h, regaugeMultiBlockLSymbols_mul,
+      show (fun a x y ↦ (Ge a x y)⁻¹ * Ge a x y) = fun _ _ _ ↦ 1 from
+        funext fun a ↦ funext fun x ↦ funext fun y ↦ inv_mul_cancel _,
+      regaugeMultiBlockLSymbols_one]
+  obtain ⟨_, H₀, hH₀⟩ := hMatch 0 (NeZero.pos D₀) hA₀
+    (by change IsUniqueGroundLine (P.interaction 0) A₀; rw [P.interaction_zero]; exact hEnd₀) hAct₀
+  obtain ⟨_, H₁, hH₁⟩ := hMatch 1 (NeZero.pos D₁) hA₁
+    (by change IsUniqueGroundLine (P.interaction 1) A₁; rw [P.interaction_one]; exact hEnd₁) hAct₁
+  let gAdj : unitInterval → ∀ a (_ _ : Fin 1), GL (Fin (m a)) ℂ := fun t ↦
+    if t = 0 then (fun a x y ↦ (H₀ a x y)⁻¹)
+    else if t = 1 then (fun a x y ↦ (H₁ a x y)⁻¹) else fun _ _ _ ↦ 1
   let Lpath : unitInterval → SingleBlockLSymbols Nf m :=
-    fun t ↦ singleBlockActionLMatrix WF (VB t) (WB t)
-  refine ⟨Lpath, hEq0 0 rfl, hEq1 1 rfl,
-    fun t ↦ ⟨D t, hD t, B t, VB t, WB t, hBnorm t, hBAct t, rfl⟩, fun t₀ x hx ↦ ?_⟩
-  let dim : ℕ → Fin (Q.bondDimension + 1) :=
-    fun n ↦ ⟨D (x n), Nat.lt_succ_of_le (hBound (x n))⟩
-  obtain ⟨⟨k, hkBound⟩, hInfinite⟩ := Finite.exists_infinite_fiber dim
-  have hInfinite' : {n | dim n = ⟨k, hkBound⟩}.Infinite := Set.infinite_coe_iff.mp hInfinite
-  let φ : ℕ → ℕ := Nat.nth (fun n ↦ dim n = ⟨k, hkBound⟩)
-  have hφ : StrictMono φ := Nat.nth_strictMono hInfinite'
-  let s := x ∘ φ
-  have hs : Tendsto s atTop (𝓝 t₀) := hx.comp hφ.tendsto_atTop
-  have hDim : ∀ n, D (s n) = k :=
-    fun n ↦ congrArg Fin.val (Nat.nth_mem_of_infinite hInfinite' n)
-  have hkPos : 0 < k := by rw [← hDim 0]; exact hD (s 0)
-  let : NeZero k := ⟨hkPos.ne'⟩; let : NeZero (D t₀) := ⟨(hD t₀).ne'⟩
-  have hReidx := fun n ↦ exists_reindexed_exact_action WF (hDim n) (B (s n)) (hBnorm (s n))
-    (hBU (s n)) q (hTransfer (s n) (s n).property (D (s n)) (hD (s n)) (B (s n)) (hBnorm (s n))
-      (hBU (s n)) (hBGL (s n))) (hBAct (s n))
-  choose C VC WC hCnorm hCU hCRay hCSpec hCAct hCL using hReidx
-  choose σ hσ hσTr hσFix using fun n ↦
-    exists_faithful_adjoint_density_of_isNormal_unital (hCnorm n) (hCU n)
-  obtain ⟨b, τ, hbU, hτ, hτFix, ψ, hψ, hConv, hσConv⟩ :=
-    exists_subsequence_unital_stationary_limit C σ hCU
-      (fun n ↦ ⟨(hσ n).posSemidef, hσTr n⟩) hσFix
-  obtain ⟨hbDim, hbSpec⟩ := transfer_limit_eigenspace_and_spectrum' (C ∘ ψ) b hConv
-    (fun n ↦ hCnorm (ψ n)) (fun n ↦ hCU (ψ n)) q hqOne (fun n ↦ hCSpec (ψ n))
-  obtain ⟨E, Kiso, hKiso, hSupport⟩ :=
-    hτ.1.isOrthogonalProjection_supportProj.exists_range_isometry
-  let Csupp : MPSTensor d E := fun i ↦ Kisoᴴ * b i * Kiso
-  have hAdim := (normal_unital_simple_fixed' (hBnorm t₀) (hBU t₀)).1
-  have hSpecA :=
-    hTransfer t₀ t₀.property (D t₀) (hD t₀) (B t₀) (hBnorm t₀) (hBU t₀) (hBGL t₀)
-  have hAnorm :=
-    norm_mpvState_tendsto_one_of_transfer_spectrum (B t₀) (hBU t₀) hAdim q hq.le hqOne hSpecA
-  have hbnorm :=
-    norm_mpvState_tendsto_one_of_transfer_spectrum b hbU hbDim q hq.le hqOne hbSpec
-  have hbnz : ∀ᶠ N in atTop, (mpv b : (Fin N → Fin d) → ℂ) ≠ 0 := by
-    filter_upwards [(tendsto_order.mp hbnorm).1 0 zero_lt_one] with N hN hzero
-    have hs0 : mpvState b N = 0 := by
-      ext σ0; simp only [mpvState_apply, hzero, Pi.zero_apply, PiLp.zero_apply]
-    simp only [hs0, norm_zero, lt_self_iff_false] at hN
-  have hSpan : ∀ᶠ N in atTop, Submodule.span ℂ {(mpv (B t₀) : (Fin N → Fin d) → ℂ)} =
-      Submodule.span ℂ {(mpv b : (Fin N → Fin d) → ℂ)} := by
-    filter_upwards [hbnz, eventually_ge_atTop 2] with N hbN hN
-    let : NeZero N := ⟨by omega⟩
-    have hHtend : Tendsto (fun n ↦
-        (Interaction.translationInvariant N (P.interaction (s (ψ n)))).hamiltonian)
-        atTop (𝓝 (Interaction.translationInvariant N (P.interaction t₀)).hamiltonian) :=
-      ((Interaction.continuous_hamiltonian_translationInvariant 2 N).comp
-        P.continuous.domRestrict).continuousAt.tendsto.comp (hs.comp hψ.tendsto_atTop)
-    have hMpvTend : Tendsto (fun n ↦
-        (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv (C (ψ n))))
-        atTop (𝓝 ((WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv b))) :=
-      (continuous_mpvES_family (id : MPSTensor d k → MPSTensor d k)
-        continuous_id N).continuousAt.tendsto.comp hConv
-    choose En hEnMem hEnMin hEnLine using fun n ↦ hBGL (s (ψ n)) N hN
-    obtain ⟨E₀, hE₀Mem, hE₀Min, hE₀Line⟩ := hBGL t₀ N hN
-    have huKer : ∀ n,
-        (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv (C (ψ n))) ∈
-        LinearMap.ker (Matrix.toEuclideanLin
-          ((Interaction.translationInvariant N (P.interaction (s (ψ n)))).hamiltonian -
-            (En n : ℂ) • 1)) := fun n ↦ by
-      rw [hEnLine n]
-      have hmap := congrArg
-        (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm.toLinearMap)
-        (hCRay (ψ n) N hN)
-      simp only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap] at hmap
-      rw [← hmap]; exact Submodule.mem_span_singleton_self _
-    have hbESne :
-        (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).symm (mpv b) ≠ 0 := fun hz ↦
-      hbN (by simpa using congrArg (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)) hz)
-    have hSpanES := span_eq_of_tendsto_groundSpace hHtend
-      (fun n ↦ Interaction.isHermitian_hamiltonian
-        (Interaction.isHermitian_translationInvariant_term (P.hermitian _ (s (ψ n)).property)))
-      (Interaction.isHermitian_hamiltonian
-        (Interaction.isHermitian_translationInvariant_term (P.hermitian _ t₀.property)))
-      hEnMin hE₀Mem hE₀Min hMpvTend hbESne huKer hE₀Line
-    have hmap := congrArg
-      (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin d) → ℂ)).toLinearMap) hSpanES
-    simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap,
-      LinearEquiv.apply_symm_apply] using hmap
-  have hBoundA : ∀ᶠ N in atTop, ‖mpvState (B t₀) N‖ ≤ (2 : ℝ) :=
-    ((tendsto_order.mp hAnorm).2 2 (by norm_num)).mono fun _ h ↦ h.le
-  have hOverlap := norm_mpvOverlap_tendsto_one_of_eventual_span_eq (B t₀) b hSpan hAnorm hbnorm
-  obtain ⟨Λ, hΛ, _, hΛfix⟩ :=
-    exists_faithful_adjoint_density_of_isNormal_unital (hBnorm t₀) (hBU t₀)
-  obtain ⟨_, hDE, hGauge⟩ := exists_dim_eq_gaugePhase_of_unital_stationary_support_overlap
-    (B t₀) b Csupp (isIrreducibleFamily_of_isNormal (B t₀) (hBnorm t₀))
-    Λ hΛ hΛfix hbU hbDim τ hτ.1 hτFix hτ.2 Kiso hKiso hSupport (fun _ ↦ rfl)
-    q hq.le hqOne hbSpec 2 hBoundA hOverlap
-  have hGauge' : GaugePhaseEquiv (B t₀) (hDE ▸ Csupp) := by subst hDE; simpa using hGauge
-  obtain ⟨G, hG⟩ := eventually_exists_regauged_actionLMatrix_tendsto_of_tendsto_unital
-    hχ VF WF hF (B t₀) (hBnorm t₀) (VB t₀) (WB t₀) (hBAct t₀) (C ∘ ψ) b hConv
-    (fun n ↦ hCnorm (ψ n)) (fun n ↦ hCU (ψ n)) (fun n ↦ VC (ψ n)) (fun n ↦ WC (ψ n))
-    (fun n ↦ hCAct (ψ n)) hbU hbDim (fun z hz h1 ↦ lt_of_le_of_lt (hbSpec z hz h1) hqOne)
-    (σ ∘ ψ) (fun n ↦ hσTr (ψ n)) (fun n ↦ hσFix (ψ n)) τ hτ.1 hτ.2 hτFix hσConv
-    Kiso hKiso hSupport Csupp (fun _ ↦ rfl) hDE hGauge'
-  exact ⟨φ ∘ ψ, G, hφ.comp hψ,
-    by simpa only [Function.comp_apply, Lpath, s, hCL] using hG⟩
+    fun t ↦ mbToSingle (regaugeMultiBlockLSymbols (gAdj t) (Lraw t))
+  have h0 : Lpath 0 = singleBlockActionLMatrix WF VA₀ WA₀ := by
+    simp only [Lpath, gAdj, ↓reduceIte]; exact congrArg mbToSingle (hInvert hH₀)
+  have h1 : Lpath 1 = singleBlockActionLMatrix WF VA₁ WA₁ := by
+    have h10 : (1 : unitInterval) ≠ 0 := fun h ↦ one_ne_zero (congrArg Subtype.val h)
+    simp only [Lpath, gAdj, h10, ↓reduceIte]; exact congrArg mbToSingle (hInvert hH₁)
+  refine ⟨Lpath, h0, h1, fun t ↦ by
+      rw [show Lpath t = regaugeSingleBlockLSymbols (fun a ↦ gAdj t a 0 0) (mbToSingle (Lraw t))
+        from mbToSingle_regauge _ _]
+      exact regaugeSingleBlock_mem_realized WF (fun a ↦ gAdj t a 0 0) (hRealRaw t),
+    fun t₀ x hx ↦ ?_⟩
+  obtain ⟨ρ, σ, hM', G', hρ, hTend⟩ := hSub t₀ x hx
+  have hσ : σ = Equiv.refl (Fin 1) := Equiv.ext fun u ↦ Subsingleton.elim _ _
+  subst hσ
+  have hCastTend : ∀ {M₀ : Fin r → Fin 1 → Fin 1 → ℕ}
+      (hM₀ : M₀ = fun a (_ _ : Fin 1) ↦ m a)
+      (L₀ : MultiBlockLSymbols Nf M₀) (f : ℕ → MultiBlockLSymbols Nf M₀),
+      Tendsto f atTop (𝓝 L₀) → Tendsto (fun n ↦ hM₀ ▸ f n) atTop (𝓝 (hM₀ ▸ L₀)) := by
+    rintro _ rfl _ _ hf; exact hf
+  have hPermId : permuteMultiBlockLSymbols (Equiv.refl (Fin 1)) (Lmb t₀) = Lmb t₀ := by
+    funext a b u v p q; rfl
+  rw [hPermId] at hTend
+  have hTend₃ := continuous_mbToSingle.continuousAt.tendsto.comp
+    ((continuous_regaugeMultiBlockLSymbols (Nf := Nf) (gAdj t₀)).continuousAt.tendsto.comp
+      (hCastTend (hM t₀) (Lmb t₀) _ hTend))
+  let H : ℕ → ∀ a (_ _ : Fin 1), GL (Fin (m a)) ℂ := fun n a u v ↦
+    cast (congrArg (fun N' ↦ GL (Fin (N' a u v)) ℂ) (hM (x (ρ n)))) (G' n a u v)
+  let G : ℕ → ∀ a : Fin r, GL (Fin (m a)) ℂ :=
+    fun n a ↦ gAdj t₀ a 0 0 * H n a 0 0 * (gAdj (x (ρ n)) a 0 0)⁻¹
+  refine ⟨ρ, G, hρ, hTend₃.congr fun n ↦ ?_⟩
+  have hReCast : ∀ {Ma Mb : Fin r → Fin 1 → Fin 1 → ℕ}
+      (hab : Ma = Mb) (hb1 : Mb = fun a (_ _ : Fin 1) ↦ m a)
+      (ha1 : Ma = fun a (_ _ : Fin 1) ↦ m a)
+      (La : MultiBlockLSymbols Nf Ma) (Ga : ∀ a u v, GL (Fin (Ma a u v)) ℂ),
+      hb1 ▸ (hab ▸ regaugeMultiBlockLSymbols Ga La) =
+        regaugeMultiBlockLSymbols
+          (fun a u v ↦ cast (congrArg (fun N' ↦ GL (Fin (N' a u v)) ℂ) ha1) (Ga a u v))
+          (ha1 ▸ La) := by
+    rintro _ _ rfl rfl _ _ _; rfl
+  have hM'' : ∀ n, M (x (ρ n)) = M t₀ := fun n ↦ hM' n
+  change mbToSingle (regaugeMultiBlockLSymbols (gAdj t₀)
+      (hM t₀ ▸ (hM'' n ▸ regaugeMultiBlockLSymbols (G' n) (Lmb (x (ρ n)))))) =
+    regaugeSingleBlockLSymbols (G n) (Lpath (x (ρ n)))
+  rw [hReCast (hM'' n) (hM t₀) (hM (x (ρ n))) (Lmb (x (ρ n))) (G' n)]
+  change mbToSingle (regaugeMultiBlockLSymbols (gAdj t₀)
+      (regaugeMultiBlockLSymbols (H n) (Lraw (x (ρ n))))) =
+    regaugeSingleBlockLSymbols (G n)
+      (mbToSingle (regaugeMultiBlockLSymbols (gAdj (x (ρ n))) (Lraw (x (ρ n)))))
+  rw [regaugeMultiBlockLSymbols_mul,
+    ← mbToSingle_regauge (fun a _ _ ↦ G n a), regaugeMultiBlockLSymbols_mul]
+  have hGeq : (fun a u v ↦ gAdj t₀ a u v * H n a u v) =
+      fun a u v ↦ G n a * gAdj (x (ρ n)) a u v := by
+    funext a u v; obtain rfl : u = 0 := Fin.eq_zero u; obtain rfl : v = 0 := Fin.eq_zero v
+    simp only [G, mul_assoc, inv_mul_cancel, mul_one]
+  rw [hGeq]
 
 /-- **Unconditional orbit-space path continuity:** every `FusionPointwiseNormalMPSGroundPath`
 induces a continuous path in the quotient orbit space `SingleBlockLSymbolOrbit Nf m` connecting
@@ -690,14 +644,15 @@ theorem FusionPointwiseNormalMPSGroundPath.singleBlockLSymbolGaugeEquiv_endpoint
       (singleBlockActionLMatrix WF VA₀ WA₀) (singleBlockActionLMatrix WF VA₁ WA₁) := by
   obtain ⟨Lpath, h0, h1, hReal, hSeq⟩ :=
     Q.exists_regauged_subsequence_path hχ VF WF hF hA₀ hA₁ hEnd₀ hEnd₁ hAct₀ hAct₁
+  obtain ⟨hInv, hOpen⟩ := hRigid
   have hLocal : ∀ t₀ : unitInterval, ∀ᶠ t in 𝓝 t₀,
       SingleBlockLSymbolGaugeEquiv (Lpath t) (Lpath t₀) := by
-    intro t₀; obtain ⟨U, hUopen, hLt₀, hUorb⟩ := hRigid.2 (Lpath t₀) (hSub (hReal t₀))
+    intro t₀; obtain ⟨U, hUopen, hLt₀, hUorb⟩ := hOpen (Lpath t₀) (hSub (hReal t₀))
     by_contra hNot
     obtain ⟨x, hx, hBad⟩ := exists_seq_forall_of_frequently (not_eventually.mp hNot)
     obtain ⟨ρ, G, _, hTend⟩ := hSeq t₀ x hx
     obtain ⟨n, hn⟩ := (hTend.eventually (hUopen.mem_nhds hLt₀)).exists
-    have hEq := hUorb _ ⟨hRigid.1 (G n) _ (hSub (hReal (x (ρ n)))), hn⟩
+    have hEq := hUorb _ ⟨hInv (G n) _ (hSub (hReal (x (ρ n)))), hn⟩
     have hReg : SingleBlockLSymbolGaugeEquiv
         (regaugeSingleBlockLSymbols (G n) (Lpath (x (ρ n)))) (Lpath (x (ρ n))) := ⟨G n, rfl⟩
     exact hBad (ρ n) (hReg.symm.trans hEq)

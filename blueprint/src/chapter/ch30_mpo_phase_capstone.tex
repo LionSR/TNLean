@@ -1446,92 +1446,6 @@ $N^c_{ab}$.
     defining $L(W^F,V^B,W^B)$.
 \end{proof}
 
-\begin{lemma}[Uniqueness and sequence stability of single-block action $L$-symbols]
-    \label{lem:mpo_cap_fusion_sequence_stability}
-    \lean{MPSTensor.MPOSymmetry.regauge_singleBlock_isBiorthogonal,
-        MPSTensor.MPOSymmetry.fixedPoint_of_exact_action,
-        MPSTensor.MPOSymmetry.singleBlockLSymbolGaugeEquiv_of_isNormal_exact_decompositions,
-        MPSTensor.MPOSymmetry.eventually_exists_regauged_actionLMatrix_tendsto_of_tendsto_unital}
-    \leanok
-    \uses{def:mpo_cap_single_block_l_symbols,lem:mpo_cap_fusion_eigenvalue_multiplicity,lem:mpo_cap_fusion_semisimple_fixed_basis}
-    Fix a fusing operator family $(O,V^F,W^F)$ with $\chi_a>0$ and multiplicities
-    $N^c_{ab}$, and fix action multiplicities $m_a$.
-    \begin{enumerate}
-        \item Multiplicity-gauge regauging by $G\in\prod_a\GL_{m_a}(\C)$ preserves
-              exact single-block biorthogonal action decompositions, and if $A$ is
-              a normal tensor of bond dimension $D>0$ carrying two exact
-              biorthogonal action decompositions $(V^A,W^A)$ and
-              $(\widetilde V^A,\widetilde W^A)$ of multiplicity $m$, then
-              $L(W^F,V^A,W^A)\sim_{\GL} L(W^F,\widetilde V^A,\widetilde W^A)$.
-        \item For any unital tensor $C$ with trace-one stationary adjoint
-              density $\rho$ and exact single-block action decomposition $(V,W)$,
-              the synthesis maps $W_{a,\mu}$ and density-weighted analysis maps
-              $\rho V_{a,\mu}$ form biorthogonal right and left fixed points of
-              $\E_{O_a\cdot C,C}$ and $\E_{O_a\cdot C,C}^\dagger$. Consequently,
-              let $A$ be a normal tensor of bond dimension $D>0$ with exact
-              action maps $(V^A,W^A)$, and let $C_n\to b$ be a convergent
-              sequence of unital normal tensors of fixed bond dimension $k>0$
-              with exact action maps $(V_n,W_n)$ and stationary faithful
-              adjoint densities $\sigma_n\to\tau$ such that $\E_b$ has simple
-              unit eigenvalue and spectral radius $<1$ on the complement. If
-              the support compression $C_{\mathrm{supp}}=K^\dagger b K$ onto
-              the range of an isometry $K$ spanning $\supp(\tau)$ has bond
-              dimension $D$ and is gauge-phase equivalent to $A$, then there
-              exist $G_n\in\prod_a\GL_{m_a}(\C)$ such that
-              \begin{align}
-                  \label{eq:mpo_cap_fusion_l_seq_limit}
-                  G_n\cdot L(W^F,V_n,W_n)\longrightarrow L(W^F,V^A,W^A)
-                  \qquad (n\to\infty)
-              \end{align}
-              in $\mathcal L(N,m)$~\cite[Section~5]{GarreRubio2023MPOSym}.
-    \end{enumerate}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{def:mpo_cap_single_block_l_symbols,lem:mpo_cap_single_block_l_symbol_props,lem:mpo_cap_fusion_eigenvalue_multiplicity,lem:mpo_cap_fusion_semisimple_fixed_basis}
-    For~(1), single-block regauging specializes the multi-block gauge action on
-    biorthogonal decompositions. For a normal tensor $A$, intertwining
-    relations on long words force the two decompositions $(V^A,W^A)$ and
-    $(\widetilde V^A,\widetilde W^A)$ to differ by invertible multiplicity
-    matrices $G_a\in\GL_{m_a}(\C)$, and equivariance in
-    Lemma~\ref{lem:mpo_cap_single_block_l_symbol_props}(2) gives
-    $L(W^F,V^A,W^A)=G\cdot L(W^F,\widetilde V^A,\widetilde W^A)$.
-    For~(2), direct substitution using unitality of $C$, $\E_C^\dagger(\rho)=\rho$,
-    $\Tr(\rho)=1$, and biorthogonality verifies that $W_{a,\mu}$ is fixed by
-    $\E_{O_a\cdot C,C}$, $\rho V_{a,\mu}$ is fixed by $\E_{O_a\cdot C,C}^\dagger$,
-    and $\Tr((\rho V_{a,\mu})W_{a,\nu})=\delta_{\mu\nu}$. Along the convergent
-    sequence $C_n\to b$, Lemma~\ref{lem:mpo_cap_fusion_eigenvalue_multiplicity}(2)
-    gives constant semisimple multiplicity $m_a$ at eigenvalue $1$ for
-    $\E_{O_a\cdot C_n,C_n}$ and $\E_{O_a\cdot b,b}$. Transporting the exact
-    action maps of $A$ to $C_{\mathrm{supp}}$ via the gauge-phase equivalence
-    and lifting the density-weighted analysis maps to
-    $L^{\mathrm{supp}}_{a,\mu}=K\tau_C V^C_{a,\mu}(\Id_{\chi_a}\otimes K^\dagger)$
-    (where $\tau_C=K^\dagger\tau K>0$) yields a fixed-point basis of
-    $\E_{O_a\cdot b,b}^\dagger$ paired with a dual fixed-point basis
-    $w_{0,a,\nu}$ of $\E_{O_a\cdot b,b}$ from
-    Lemma~\ref{lem:mpo_cap_fusion_semisimple_fixed_basis}(3). Applying
-    Lemma~\ref{lem:mpo_cap_fusion_semisimple_fixed_basis}(1)--(2) then produces
-    regauging matrices $G_n\in\prod_a\GL_{m_a}(\C)$ such that the regauged
-    synthesis maps $\widehat W_{n,a,\nu}\to w_{0,a,\nu}$ and density-weighted
-    analysis maps $\sigma_n\widehat V_{n,a,\mu}\to L^{\mathrm{supp}}_{a,\mu}$
-    converge entrywise (without inverting $\tau$, which may lose rank). Passing
-    to the limit in
-    $(\sigma_n\widehat V_{n,a,\mu})(O_a\cdot C_n)^u\widehat W_{n,a,\nu}
-        =\delta_{\mu\nu}\sigma_n C_n^u$ and left-multiplying by
-    $\tau_C^{-1}K^\dagger$ yields the compressed word identity
-    $V^C_{a,\mu}(O_a\cdot C_{\mathrm{supp}})^u(\Id_{\chi_a}\otimes K^\dagger)
-        w_{0,a,\nu}=\delta_{\mu\nu}C_{\mathrm{supp}}^u K^\dagger$ for every
-    nonempty word $u$. Choosing a word $w$ of $C_{\mathrm{supp}}$ with a
-    nonzero matrix entry $(r_0,c_0)$ and sandwiching the sequential
-    biorthogonal resolution of $(O_{a_0}O_{b_0}\cdot C_n)^w$ between
-    $S^{\mathrm{seq},C}(\Id\otimes K^\dagger)$ and the regauged sequential and
-    fusion synthesis maps followed by $K$ gives an exact linear system
-    $Y_n=M_n(G_n\cdot L_n)$ in which $M_n\to\Id$ and
-    $Y_n\to L(W^F,V^C,W^C)=L(W^F,V^A,W^A)$ entrywise. Hence $M_n$ is eventually
-    invertible and $G_n\cdot L_n=M_n^{-1}Y_n\to L(W^F,V^A,W^A)$, proving
-    (\ref{eq:mpo_cap_fusion_l_seq_limit}).
-\end{proof}
-
 \begin{definition}[General fusion pointwise-normal exact-MPS ground path]
     \label{def:mpo_cap_fusion_pointwise_ground_path}
     \lean{MPSTensor.MPOSymmetricGappedPath,
@@ -1646,12 +1560,14 @@ $N^c_{ab}$.
 
 \begin{theorem}[Varying-bond pointwise-normal phase invariance for general fusion symmetries]
     \label{thm:mpo_cap_fusion_pointwise_invariance}
-    \lean{MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.exists_regauged_subsequence_path,
+    \lean{MPSTensor.MPOSymmetry.isUniqueGroundLine_iff_isMultiBlockGroundSpace_one,
+        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.toMultiBlock,
+        MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.exists_regauged_subsequence_path,
         MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.exists_continuous_orbit_path,
         MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.singleBlockLSymbolGaugeEquiv_endpoints_of_locallyRigid,
         MPSTensor.MPOSymmetry.FusionPointwiseNormalMPSGroundPath.actionLMatrixGaugeEquiv_endpoints_of_locallyRigid}
     \leanok
-    \uses{def:mpo_cap_fusion_pointwise_ground_path,def:mpo_cap_fusion_orbit_local_rigidity,def:mpo_action_l_matrix_gauge_equiv}
+    \uses{def:mpo_cap_fusion_pointwise_ground_path,def:mpo_cap_fusion_orbit_local_rigidity,def:mpo_action_l_matrix_gauge_equiv,def:mpo_mb_pointwise_ground_path}
     Let $Q$ be a general fusion pointwise normal MPS ground path for $P$
     (Definition~\ref{def:mpo_cap_fusion_pointwise_ground_path}) with fusing
     operator family $(O,V^F,W^F)$ ($\chi_a>0$), and let $A_0,A_1$ be normal
@@ -1683,27 +1599,31 @@ $N^c_{ab}$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_cap_fusion_transfer_and_multiplicity,lem:mpo_cap_fusion_sequence_stability,lem:mpo_cap_single_block_l_symbol_props,def:mpo_cap_fusion_orbit_local_rigidity}
-    By Lemma~\ref{lem:mpo_cap_fusion_transfer_and_multiplicity}(1), there is a
-    uniform non-unit transfer spectral bound $q\in(0,1)$ along $Q$, and by
+    \uses{lem:mpo_cap_fusion_transfer_and_multiplicity,lem:mpo_mb_pointwise_subseq_and_clopenness,lem:mpo_cap_single_block_l_symbol_props,def:mpo_cap_fusion_orbit_local_rigidity,def:mpo_mb_pointwise_ground_path}
+    For a single tensor $A$, the periodic ground-line condition for $N\ge 2$ is
+    equivalent to the one-block ($s=1$) multi-block periodic ground-space
+    condition. Normalizing each interior normal witness along $Q$ to a unital
+    normal tensor and transporting its exact biorthogonal action maps across
+    the resulting gauge-phase equivalence
+    (Lemma~\ref{lem:mpo_cap_single_block_l_symbol_props}(3)) produces a
+    single-block ($s=1$) pointwise-normal multi-block ground-state path
+    (Definition~\ref{def:mpo_mb_pointwise_ground_path}), with pairwise
+    gauge-phase inequivalence vacuous for $s=1$. Applying
+    Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(2) yields pointwise
+    multiplicity tables $M(t)$ and action $L$-symbols $L_{\mathrm{mb}}(t)$
+    whose block permutations in $S_1$ are trivial. By
     Lemma~\ref{lem:mpo_cap_fusion_transfer_and_multiplicity}(3) every interior
-    representative has the same action multiplicity $m$. Normalizing the
-    endpoint tensors and interior representatives to unital normal tensors
-    (preserving single-block $L$-symbols by
-    Lemma~\ref{lem:mpo_cap_single_block_l_symbol_props}(3)) produces a family
-    $(B_t,V_t,W_t)$ of unital normal ground-line representatives of bond
-    dimensions $D_t\le D_{\max}$ matching $L(W^F,V^A_0,W^A_0)$ at $t=0$ and
-    $L(W^F,V^A_1,W^A_1)$ at $t=1$. Given $x_n\to t_0$, pigeonhole selects a
-    subsequence of constant bond dimension $k\le D_{\max}$, and compactness of
-    unital Kraus operators and density matrices extracts a further subsequence
-    $C_{\psi(n)}\to b$ with stationary densities $\sigma_{\psi(n)}\to\tau$. The
-    uniform bound $q<1$ forces $\E_b$ to have simple unit eigenvalue and
-    nontrivial spectrum bounded by $q$, closedness of Hermitian ground lines
-    identifies the periodic rays of $b$ with those of $B_{t_0}$ for $N\ge 2$,
-    and overlap rigidity identifies the support compression
-    $C_{\mathrm{supp}}=K^\dagger b K$ with $B_{t_0}$ up to gauge-phase
-    equivalence. Lemma~\ref{lem:mpo_cap_fusion_sequence_stability}(2) then
-    yields gauges $G_n$ with $G_n\cdot L(x_{\rho(n)})\to L(t_0)$, proving~(1).
+    representative has action multiplicity $m$, so the witness-equivalence
+    clause of Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(2) forces
+    $M(t)=m$ and places each extracted single-block $L$-symbol in
+    $\mathcal R(O,W^F,m)$ via multiplicity-gauge equivariance
+    (Lemma~\ref{lem:mpo_cap_single_block_l_symbol_props}(2)). Applying the same
+    unital-free witness equivalence to the endpoints $(A_0,V^A_0,W^A_0)$ and
+    $(A_1,V^A_1,W^A_1)$ provides endpoint gauges matching
+    $L(W^F,V^A_0,W^A_0)$ at $t=0$ and $L(W^F,V^A_1,W^A_1)$ at $t=1$; absorbing
+    this pointwise gauge adjustment into the convergent regauging sequence
+    $G_n$ yields $G_n\cdot L(x_{\rho(n)})\to L(t_0)$ in $\mathcal R(O,W^F,m)$,
+    proving~(1).
     Claim~(2) follows from~(1) because the preimage of any open neighbourhood
     of $[L(t_0)]$ in $\mathcal O(N,m)$ is $\GL$-invariant and open in
     $\mathcal L(N,m)$. Under local orbit openness of $S\supseteq\mathcal R(O,W^F,m)$,

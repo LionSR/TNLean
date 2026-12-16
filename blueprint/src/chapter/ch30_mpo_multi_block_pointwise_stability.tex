@@ -864,7 +864,7 @@ $L$-matrices.
         MPSTensor.MPOSymmetry.tendsto_norm_mpvState_sub_compression_zero,
         MPSTensor.MPOSymmetry.exists_regauged_multiBlockActionBasis_tendsto}
     \leanok
-    \uses{def:mpo_mb_block_permutation,lem:mpo_cap_fusion_sequence_stability}
+    \uses{def:mpo_mb_block_permutation}
     Let $O=\{O_a\}_{a\in\Fin{r}}$ be a matrix product operator family, let
     $B_{n,x}\to b_x$ be a convergent sequence of unital normal
     pairwise-inequivalent multi-block families carrying exact biorthogonal
@@ -904,7 +904,7 @@ $L$-matrices.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_cap_fusion_eigenvalue_multiplicity,lem:mpo_cap_fusion_semisimple_fixed_basis,lem:mpo_cap_fusion_sequence_stability,lem:mpo_mb_multiplicity_phase_locking}
+    \uses{lem:mpo_cap_fusion_eigenvalue_multiplicity,lem:mpo_cap_fusion_semisimple_fixed_basis,lem:mpo_mb_multiplicity_phase_locking}
     Claim~(1) follows directly from the exact biorthogonal intertwining
     identity $(O_a\cdot B_{n,x})^i W^A_{n,a,x,y,\mu}=W^A_{n,a,x,y,\mu} B_{n,y}^i$
     together with unitality $\sum_i B_{n,y}^i(B_{n,y}^i)^\dagger=\Id$, while

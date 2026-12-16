@@ -3,9 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseInvariance
-import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import TNLean.MPS.Operator.Interaction.GappedInteractionPath
+import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSameGroundSpaceInvariance
 
 /-!
@@ -135,16 +134,6 @@ private theorem mb_mult_le_of_biorthogonal {d s χ : ℕ} {D : Fin s → ℕ} {M
     _ ≤ ∑ z : Fin s, M z * D z :=
         Finset.single_le_sum (f := fun z ↦ M z * D z) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ y)
     _ ≤ χ * D x₀ := hle
-
-private theorem mb_exists_faithful_adjoint_density' {d D : ℕ} [NeZero D] {A : MPSTensor d D}
-    (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A) :
-    ∃ σ : Matrix (Fin D) (Fin D) ℂ,
-      σ.PosDef ∧ Kraus.adjointMap A σ = σ ∧ σ.trace = 1 := by
-  obtain ⟨Λ, hΛ, htr, hEig⟩ := SchwarzMap.exists_posDef_traceAdjoint_stationaryState
-    (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) (Kraus.map_one_of_isUnital A hAU)
-    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A (isIrreducibleFamily_of_isNormal A hA))
-  rw [Kraus.traceAdjointMap_mapLM] at hEig
-  exact ⟨Λ, hΛ, hEig, htr⟩
 
 private theorem exists_simultaneous_subseq_unital_stationary {d s : ℕ} {k : Fin s → ℕ}
     (B : ℕ → ∀ x : Fin s, MPSTensor d (k x))
@@ -295,8 +284,8 @@ theorem MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged
         (hNorm (x (φ n))) (hU (x (φ n))) (hSep (x (φ n))) (hGS (x (φ n))) (hAct (x (φ n)))
     choose B VB WB hBN hBU hBSep hBGS hBAct hBL using hReidx
     have : ∀ u, NeZero (k u) := fun u ↦ ⟨(hkPos u).ne'⟩
-    choose σs hσPD hσFix hσTr using
-      fun n u ↦ mb_exists_faithful_adjoint_density' (hBN n u) (hBU n u)
+    choose σs hσPD hσTr hσFix using
+      fun n u ↦ exists_faithful_adjoint_density_of_isNormal_unital (hBN n u) (hBU n u)
     obtain ⟨b, τ, ψ, hψ, _, hτMem, _, hbLim, hτLim⟩ :=
       exists_simultaneous_subseq_unital_stationary B σs hBU
         (fun n u ↦ ⟨(hσPD n u).posSemidef, hσTr n u⟩) hσFix
