@@ -52,12 +52,16 @@ with positive bandwidth and enlargement; and the equal-scale theorems below
 take `t = m`. See `docs/paper-gaps/alvv16_soft_truncation_energy_estimate.tex`.
 
 **Scope restriction (one interval and equal scale and order):** These equal-scale
-auxiliaries (`t = m`) retain the explicit reverse scale condition (in
-`exists_interval_physical_soft_residuals`) and positive bandwidth and enlargement
-(in `exists_interval_physical_soft_low_energy_closeness`). See
+auxiliaries (`t = m`, a single positive integer) retain the explicit reverse scale
+condition (`m / 2 ≥ 17 + eta + alpha`, with `alpha = (m / 2) * 2 ^ (-m)`, in
+`exists_interval_physical_soft_residuals` and
+`exists_interval_physical_soft_reverse_residual`) and positive bandwidth and
+enlargement (in `exists_interval_physical_soft_low_energy_closeness`). See
 `docs/paper-gaps/alvv16_soft_truncation_energy_estimate.tex`. Applies to
 `exists_interval_physical_soft_residuals`,
-`exists_interval_physical_soft_low_energy_closeness`.
+`exists_interval_physical_soft_low_energy_closeness`,
+`exists_interval_physical_soft_truncation_residual`, and
+`exists_interval_physical_soft_reverse_residual`.
 
 It also contains the following results.
 
@@ -754,13 +758,6 @@ The actual regional exponential moment controls the defining soft-truncation
 operator on the whole original low-energy window. The scalar remainder is
 factored through an exponential of the same regional operator. No moment or
 residual estimate is assumed in the physical theorem.
-
-**Scope restriction (equal order and scale):** The order and scale are the
-same positive integer. This is a corrected auxiliary to ALVV,
-arXiv:1602.08828v2, `def:soft-trunc` and `lem:exp-approx`, lines 1175–1255,
-rather than the printed first uniform energy estimate or the reverse
-spectral comparison. See
-`docs/paper-gaps/alvv16_soft_truncation_energy_estimate.tex`.
 -/
 
 open ManyBody (interval)
@@ -822,14 +819,6 @@ The actual soft Hamiltonian is compared with a hard truncation only in matrix
 order. The resulting high-projection coercivity controls an exponential moment
 on its own low-energy space. The scalar remainder then bounds the difference
 from the original Hamiltonian on that same space.
-
-**Scope restriction (one interval and equal scale and order):** The order and
-scale are one positive integer, and the explicit condition
-`m / 2 ≥ 17 + eta + alpha`, with `alpha = (m / 2) * 2 ^ (-m)`, is retained.
-This is a corrected auxiliary to ALVV, arXiv:1602.08828v2, `def:soft-trunc`
-and `lem:exp-approx`, lines 1178–1255. It does not assert the printed first
-uniform energy estimate or a spectral-subspace comparison. See
-`docs/paper-gaps/alvv16_soft_truncation_energy_estimate.tex`.
 -/
 
 open ManyBody (interval)

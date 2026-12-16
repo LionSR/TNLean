@@ -17,19 +17,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyClosene
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
 
 /-!
-# Actual operator-word powers at independent physical scales
-
-The actual clipped polynomial family is applied to the physical low cluster
-with independent threshold and window scales. The numerical filter condition
-is explicit; spectral bases, supported tensor factors and the original ground
-space are constructed from the nearest-neighbour terms. This supports ALVV,
-arXiv:1602.08828v2, Theorem 4.7 (`t:ais`, from Corollary 4.6 `c:goodagsphardtrunc`).
-
-**Local fix (closed spectral cutoffs):** The full original ground space is
-retained as documented at
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf.
-
-## Physical improving families at independent scales
+# Actual operator-word powers and improving families at independent physical scales
 
 The actual clipped polynomial family is applied to the physical low cluster
 with independent threshold and window scales. The numerical filter condition

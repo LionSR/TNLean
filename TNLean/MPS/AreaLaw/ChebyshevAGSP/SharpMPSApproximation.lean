@@ -26,10 +26,16 @@ The local support and normalization corrections are recorded in
 `docs/paper-gaps/aklv13_two_block_robustness.tex`.
 
 **Scope restriction (actual first excited energy):** The positive projector
-lower bound is also required to be an actual first excitation. The theorem
-is not asserted for an arbitrary lower bound without choosing an actual
-gap. The local support and normalization conventions are recorded in
-`docs/paper-gaps/aklv13_two_block_robustness.tex`.
+lower bound is also required to be an actual first excitation (retaining
+logarithms of the inverse gap in the entropy bound). The theorem is not
+asserted for an arbitrary lower bound without choosing an actual gap. The
+local support and normalization conventions are recorded in
+`docs/paper-gaps/aklv13_two_block_robustness.tex`. Applies to
+`exists_aklv_sharp_physical_sequential_mps_approximation`,
+`exists_aklv_fixed_gap_physical_sequential_mps_approximation`, and
+`exists_aklv_physical_entropy_bound` (the scalar certificate bounds
+`aklv_certificate_log_rank_gt`, `aklv_certificate_not_uniform_log_cube`, and
+`aklv_regionEntropy_le_short_side` do not require an actual first excitation).
 -/
 
 section SharpMPSApproximation
@@ -401,12 +407,6 @@ initial window does not fit, the exact smaller-side dimension bound suffices.
 No independent area-law theorem is used.
 
 Source: AKLV, arXiv:1301.1162v1, lines 1003--1075.
-
-**Scope restriction (actual first excited energy):** The positive projector
-lower bound is also required to be an actual first excitation. The explicit
-bound retains logarithms of the inverse gap. The physical support and
-normalization conventions are recorded in
-`docs/paper-gaps/aklv13_two_block_robustness.tex`.
 -/
 
 open ManyBody (interval)

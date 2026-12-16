@@ -32,9 +32,21 @@ of the existing modules; their hypotheses and retained auxiliary labels are unch
 Source: the one-dimensional note, Part II, `con:sweep`, lines 330–343,
 `con:band`, lines 260–276, and `prop:sweep`, proof, lines 365–378.
 
-**Local fix (half-open lattice bands):** The operations and their retained
-auxiliaries are those of the corrected band construction. See
-`docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
+**Scope restriction (contiguous chains):** The sites are `Fin L`; the broader
+finite-domain reading remains recorded in
+`docs/paper-gaps/tnlean_one_dimensional_connected_domain_scope.tex`. Applies to
+`primitive_separation`, `primitive_information_of_logarithmic_separation`,
+`local_stage_circuits_of_primitive_information`, and
+`local_stage_circuits_of_logarithmic_separation`.
+
+**Local fix (half-open lattice bands):** Integer-ended moves include their left
+endpoints, restoring the site `a - 3*w` to `C`. The real exchange window remains
+open, and the operations and retired auxiliary copies retain their actual `A` and
+`B` owners from the corrected band construction. See
+`docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`. Applies to
+`primitive_separation`, `primitive_information_of_logarithmic_separation`,
+`local_stage_circuits_of_primitive_information`, and
+`local_stage_circuits_of_logarithmic_separation`.
 
 ## Physical local circuits for the chain sweep
 
@@ -46,13 +58,6 @@ All estimates concern the same original ground-state vector.
 
 It constructs circuits only for one actual stage. Chronological composition,
 total participation, total error and the final approximation are separate.
-
-**Scope restriction (contiguous chains):** The sites are `Fin L`. See
-`docs/paper-gaps/tnlean_one_dimensional_connected_domain_scope.tex`.
-
-**Local fix (half-open lattice bands):** The actual corrected bands and
-retained auxiliary owners are used. See
-`docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
 
 Sources: the one-dimensional note, Part II, `lem:logsep`, lines 472–488;
 Part II, `con:sweep`, lines 330–343, and `prop:sweep`, lines 365–378.
@@ -66,14 +71,6 @@ noncomputable section BandInformation
 ## Original-state information bounds for one band
 
 All eight estimates concern the same original ground-state vector, not an evolving vector.
-
-**Scope restriction (contiguous chains):** The sites are `Fin L`; the broader finite-domain
-reading remains recorded in `docs/paper-gaps/tnlean_one_dimensional_connected_domain_scope.tex`.
-
-**Local fix (half-open lattice bands):** Integer-ended moves include their left endpoints,
-restoring the site `a - 3*w` to C. The real exchange window remains open, and the retired
-auxiliary retains its actual A and B owners. See
-`docs/paper-gaps/tnlean_one_dimensional_band_sweep_corrections.tex`.
 
 Sources: the one-dimensional note, `part2b_mps_protocol.tex`, Construction con:band,
 lines 248–276, and Lemma lem:band, lines 287–318; `part2a_mps_information.tex`,
