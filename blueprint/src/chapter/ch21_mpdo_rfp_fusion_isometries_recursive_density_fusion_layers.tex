@@ -97,6 +97,71 @@
     orthogonal projection.
 \end{proof}
 
+\begin{definition}[One fusion layer with full support]%
+    \label{def:mpdo_full_support_virtual_projector_one_fusion}
+    \lean{MPOTensor.BNTFusionIsometryFamily.projectorQBlock}
+    \lean{MPOTensor.BNTFusionIsometryFamily.conjugatedProjectorQBlock}
+    \leanok
+    \uses{def:mpdo_bnt_fusion_isometry_family}
+    Suppose that the fusion isometries have full support, and let $P_\gamma$
+    act on the bond space of $M_\gamma$. Define
+    \begin{align}
+        Q^{\mathrm{fs}}_{\alpha,\beta}
+         & =\bigoplus_\gamma
+        \chi_{\alpha,\beta,\gamma}\otimes P_\gamma,
+        \notag                         \\
+        \widehat Q^{\mathrm{fs}}_{\alpha,\beta}
+         & =U_{\alpha,\beta}^{\dagger}
+        Q^{\mathrm{fs}}_{\alpha,\beta}U_{\alpha,\beta}.
+        \notag
+    \end{align}
+    The terminal contraction is unchanged. Full support means that the
+    active support is the whole product bond space.
+
+    Full support is an additional restriction here, not a hypothesis of the
+    source statement for arbitrary chain lengths. This distinction is
+    documented in
+    \cite{gap:cpsv16_topological_projector_recursion}.
+\end{definition}
+
+\begin{lemma}[Projection property with full support]%
+    \label{thm:mpdo_full_support_virtual_projector_one_fusion}
+    \lean{MPOTensor.BNTFusionIsometryFamily.projectorQBlock_eq_unweighted}
+    \lean{MPOTensor.BNTFusionIsometryFamily.projectorQBlock_isStarProjection}
+    \lean{MPOTensor.BNTFusionIsometryFamily.%
+        conjugatedProjectorQBlock_isOrthogonalProjection}
+    \leanok
+    \uses{def:mpdo_full_support_virtual_projector_one_fusion,thm:mpdo_pair_fusion_bnt_completeness}
+    Suppose that $\{M_\alpha\}_\alpha$ is a BNT and that the structure
+    coefficients
+    $c_{\alpha,\beta,\gamma}^{(L)}
+        =\tr(\chi_{\alpha,\beta,\gamma}^{L})$,
+    with positive diagonal $\chi_{\alpha,\beta,\gamma}$, are independent of
+    $L>0$. If each $P_\gamma$ is a self-adjoint idempotent on the bond space,
+    then $Q^{\mathrm{fs}}_{\alpha,\beta}$ is a self-adjoint idempotent and
+    $\widehat Q^{\mathrm{fs}}_{\alpha,\beta}$ is an orthogonal
+    projection.
+\end{lemma}
+\begin{proof}\leanok
+    Length independence gives
+    $\chi_{\alpha,\beta,\gamma}=1$, hence
+    $(Q^{\mathrm{fs}}_{\alpha,\beta})^2
+        =Q^{\mathrm{fs}}_{\alpha,\beta}$ and
+    $(Q^{\mathrm{fs}}_{\alpha,\beta})^\dagger
+        =Q^{\mathrm{fs}}_{\alpha,\beta}$.
+    Completeness for a BNT gives
+    $U_{\alpha,\beta}U_{\alpha,\beta}^{\dagger}=1$, so
+    \begin{align}
+        (\widehat Q^{\mathrm{fs}}_{\alpha,\beta})^2
+         & =U_{\alpha,\beta}^{\dagger}Q^{\mathrm{fs}}_{\alpha,\beta}
+        (U_{\alpha,\beta}U_{\alpha,\beta}^{\dagger})
+        Q^{\mathrm{fs}}_{\alpha,\beta}U_{\alpha,\beta}
+        =\widehat Q^{\mathrm{fs}}_{\alpha,\beta}.
+        \notag
+    \end{align}
+    Conjugation also preserves self-adjointness.
+\end{proof}
+
 \begin{definition}[Recursive fusion histories and their sequential circuit]%
     \label{def:mpdo_topological_projector_recursion}
     \lean{MPOTensor.BNTFusionCoisometryFamily.FusionHistoryData}

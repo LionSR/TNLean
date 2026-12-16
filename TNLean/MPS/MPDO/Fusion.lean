@@ -8,17 +8,10 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.MPDO.Fusion
 
-import TNLean.MPS.MPDO.Fusion.BNTFinalSectorFusion
-import TNLean.MPS.MPDO.Fusion.BNTFixedFinalUnitarity
-import TNLean.MPS.MPDO.Fusion.BNTFourfoldFusionIndices
 import TNLean.MPS.MPDO.Fusion.BNTFusionCoisometries
 import TNLean.MPS.MPDO.Fusion.BNTFusionIsometries
 import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
 import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClauseFromRFP
-import TNLean.MPS.MPDO.Fusion.BNTLeftTripleFusion
-import TNLean.MPS.MPDO.Fusion.BNTRightTripleFusion
-import TNLean.MPS.MPDO.Fusion.BNTTripleFusionComparison
-import TNLean.MPS.MPDO.Fusion.BNTTripleFusionSeparation
 import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
 import TNLean.MPS.MPDO.Fusion.BlockedCompleteZipper
 import TNLean.MPS.MPDO.Fusion.DualRepresentationFusion

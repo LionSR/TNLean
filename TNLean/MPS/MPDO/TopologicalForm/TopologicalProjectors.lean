@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Channel.Irreducible.Basic
 import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
-import TNLean.MPS.MPDO.Fusion.BNTTripleFusionSeparation
+import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
 import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!

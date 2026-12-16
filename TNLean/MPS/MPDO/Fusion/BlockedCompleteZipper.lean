@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
 import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
-import TNLean.MPS.MPDO.Fusion.BNTTripleFusionSeparation
 import TNLean.MPS.Operator.Fusion.CompleteZipperFusionPentagon
 
 /-!
@@ -62,6 +61,17 @@ noncomputable def blockedFusionAnalysis
         (Fin (Fam.chi.dim α β γ) × Fin (Fam.bondDim γ)))
       (Fin (Fam.bondDim α) × Fin (Fam.bondDim β)) ℂ :=
   fun z xy ↦ Fam.fusionIsometry α β z (finProdFinEquiv xy)
+
+/-- The blocked complete-zipper analysis map is the conjugate transpose of
+the blocked synthesis map.
+
+Source: arXiv:1511.08090, lines 161--200; arXiv:1606.00608, equation
+`Ualphabeta`, lines 986--993. -/
+theorem blockedFusionAnalysis_eq_conjTranspose_synthesis
+    {g : ℕ} (Fam : BNTFusionIsometryFamily (Fin g) ι) (α β : Fin g) :
+    Fam.blockedFusionAnalysis α β = (Fam.blockedFusionSynthesis α β)ᴴ := by
+  ext z xy
+  simp [blockedFusionAnalysis, blockedFusionSynthesis, Matrix.conjTranspose_apply]
 
 /-- Pair coisometry gives biorthogonality of the blocked analysis and
 synthesis maps.
@@ -261,18 +271,19 @@ theorem exists_blocked_completeZipperFusionFamily
       analysis_mul_synthesis :=
         Fam.blockedFusionAnalysis_mul_blockedFusionSynthesis hCoisometry
       pairLetter_mul_synthesis := fun α β I J ↦ by
+        obtain ⟨_, _, hRight, _⟩ := hFusion α β I J
         simpa [blockedUnweightedDirectSumLetter] using
-          Fam.pairLetter_mul_blockedFusionSynthesis α β I J
-            (hFusion α β I J).2.2.1
+          Fam.pairLetter_mul_blockedFusionSynthesis α β I J hRight
       analysis_mul_pairLetter := fun α β I J ↦ by
+        obtain ⟨_, hLeft, _, _⟩ := hFusion α β I J
         simpa [blockedUnweightedDirectSumLetter] using
-          Fam.blockedFusionAnalysis_mul_pairLetter α β I J
-            (hFusion α β I J).2.1
+          Fam.blockedFusionAnalysis_mul_pairLetter α β I J hLeft
       pairLetter_eq_synthesis_mul_directSum_mul_analysis :=
         fun α β I J ↦ by
+          obtain ⟨_, _, _, hRecon⟩ := hFusion α β I J
           simpa [blockedUnweightedDirectSumLetter] using
             Fam.pairLetter_eq_blockedFusionSynthesis_mul_directSum_mul_analysis
-              α β I J (hFusion α β I J).2.2.2
+              α β I J hRecon
       blockLeftInverse := C
       blockLeftInverse_apply := hC }
   refine ⟨L, hL, Fus, rfl, rfl, ?_, ?_, ?_⟩
@@ -290,3 +301,77 @@ theorem exists_blocked_completeZipperFusionFamily
     rfl
 
 end MPOTensor.BNTFusionIsometryFamily
+
+namespace MPOTensor.CompleteZipperFusionFamily
+
+/-- When every analysis map is the conjugate transpose of the corresponding
+synthesis map, the inverse printed $F$-matrix equals the conjugate transpose of
+the printed $F$-matrix.
+
+Source: arXiv:1511.08090, equation `Fmove` (lines 248--251) and lines 269--277. -/
+theorem inversePrintedFMatrix_eq_conjTranspose
+    {Λ : Type*} [Fintype Λ] [DecidableEq Λ]
+    {α : Type*} [Fintype α] [DecidableEq α]
+    (Fus : CompleteZipperFusionFamily Λ α)
+    (hAdj : ∀ a b, Fus.fusionAnalysis a b = (Fus.fusionSynthesis a b)ᴴ)
+    (a b c d : Λ) :
+    Fus.inversePrintedFMatrix a b c d = (Fus.printedFMatrix a b c d)ᴴ := by
+  have hL : Fus.leftTripleAnalysis a b c d = (Fus.leftTripleSynthesis a b c d)ᴴ := by
+    ext ⟨⟨e, μ, ν⟩, z⟩ ⟨⟨xa, xb⟩, xc⟩
+    simp only [leftTripleAnalysis, leftTripleSynthesis, fusionTensorLeftInverse,
+      fusionTensor, hAdj, Matrix.conjTranspose_apply, star_sum, star_mul]
+  have hR : Fus.rightTripleAnalysis a b c d = (Fus.rightTripleSynthesis a b c d)ᴴ := by
+    ext ⟨⟨f, l, s⟩, z⟩ ⟨⟨xa, xb⟩, xc⟩
+    simp only [rightTripleAnalysis, rightTripleSynthesis, fusionTensorLeftInverse,
+      fusionTensor, hAdj, Matrix.conjTranspose_apply, star_sum, star_mul]
+  ext t q
+  have h1 := congrArg Matrix.conjTranspose
+    (Fus.rightTripleAnalysis_mul_leftTripleSynthesis_eq_smul_one a b c d q t)
+  have h2 := Fus.leftTripleAnalysis_mul_rightTripleSynthesis_eq_smul_one a b c d t q
+  have hLsub :
+      ((Fus.leftTripleSynthesis a b c d).submatrix id (fun z ↦ (t, z)))ᴴ =
+        (Fus.leftTripleAnalysis a b c d).submatrix (fun z ↦ (t, z)) id := by
+    ext x y
+    simpa [Matrix.conjTranspose_apply, Matrix.submatrix_apply] using
+      (congrArg (fun M ↦ M (t, x) y) hL).symm
+  have hRsub :
+      ((Fus.rightTripleAnalysis a b c d).submatrix (fun z ↦ (q, z)) id)ᴴ =
+        (Fus.rightTripleSynthesis a b c d).submatrix id (fun z ↦ (q, z)) := by
+    ext x y
+    have hR' := congrArg Matrix.conjTranspose hR
+    simpa [Matrix.conjTranspose_apply, Matrix.submatrix_apply] using
+      congrArg (fun M ↦ M x (q, y)) hR'
+  rw [Matrix.conjTranspose_mul, hLsub, hRsub, h2, Matrix.conjTranspose_smul,
+    Matrix.conjTranspose_one] at h1
+  have h0 := congrArg (fun M ↦ M ⟨0, Fus.bondDim_pos d⟩ ⟨0, Fus.bondDim_pos d⟩) h1
+  simpa [Matrix.conjTranspose_apply] using h0
+
+/-- When analysis is the adjoint of synthesis, the printed $F$-matrix is
+unitary (`F * Fᴴ = 1`).
+
+Source: arXiv:1511.08090, equation `Fmove` (lines 248--251) and lines 269--277. -/
+theorem printedFMatrix_mul_conjTranspose_eq_one
+    {Λ : Type*} [Fintype Λ] [DecidableEq Λ]
+    {α : Type*} [Fintype α] [DecidableEq α]
+    (Fus : CompleteZipperFusionFamily Λ α)
+    (hAdj : ∀ a b, Fus.fusionAnalysis a b = (Fus.fusionSynthesis a b)ᴴ)
+    (a b c d : Λ) :
+    Fus.printedFMatrix a b c d * (Fus.printedFMatrix a b c d)ᴴ = 1 := by
+  rw [← Fus.inversePrintedFMatrix_eq_conjTranspose hAdj]
+  exact Fus.printedFMatrix_mul_inversePrintedFMatrix a b c d
+
+/-- When analysis is the adjoint of synthesis, the printed $F$-matrix is
+unitary (`Fᴴ * F = 1`).
+
+Source: arXiv:1511.08090, equation `Fmove` (lines 248--251) and lines 269--277. -/
+theorem conjTranspose_mul_printedFMatrix_eq_one
+    {Λ : Type*} [Fintype Λ] [DecidableEq Λ]
+    {α : Type*} [Fintype α] [DecidableEq α]
+    (Fus : CompleteZipperFusionFamily Λ α)
+    (hAdj : ∀ a b, Fus.fusionAnalysis a b = (Fus.fusionSynthesis a b)ᴴ)
+    (a b c d : Λ) :
+    (Fus.printedFMatrix a b c d)ᴴ * Fus.printedFMatrix a b c d = 1 := by
+  rw [← Fus.inversePrintedFMatrix_eq_conjTranspose hAdj]
+  exact Fus.inversePrintedFMatrix_mul_printedFMatrix a b c d
+
+end MPOTensor.CompleteZipperFusionFamily
