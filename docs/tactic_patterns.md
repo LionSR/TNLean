@@ -2904,14 +2904,15 @@ three-plaquette output measurement, and the routed reunion measurement.
 - **Abstraction:** `MPOTensor.verticalAssembledTensor_apply_copy_same` in
   `TNLean/MPS/MPDO/SectorMaps/VerticalSectorCoordinates.lean`.
 
-### left finite-Gram cancellation in spectator coordinates — promoted
+### left finite-Gram cancellation in spectator coordinates — retired (Wave T-14b)
 - **Pattern:** cancel the fiberwise finite Gram against its inverse Gram, then use
   the left-boundary common-map identity to recover the adjoint of the full
   ground-space map.
 - **Seen:** duplicate 28-line arguments in the tail and full inverse-Gram C3
   correction factorizations before promotion (2026-08-10).
-- **Abstraction:** `MPSTensor.leftFiniteGramCancellation_eq_groundSpaceMapES_adjoint`
-  in `TNLean/MPS/ParentHamiltonian/BoundaryMap/C3CorrectionBounds.lean`.
+- **Abstraction:** formerly `MPSTensor.leftFiniteGramCancellation_eq_groundSpaceMapES_adjoint`
+  in the retired `TNLean/MPS/ParentHamiltonian/BoundaryMap/C3CorrectionBounds.lean`
+  (retired with the abandoned algebraic C3-telescope prototype stack in Wave T-14b).
 
 ### single-Kraus Kronecker and isometric multiplication identities — promoted
 - **Pattern:** unfold `singleKrausMap`, reassociate matrix products, and use
