@@ -3,6 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Channel.TransferMatrix.Basic
+import QICLean.Kraus.Transfer
+import TNLean.MPS.Tensor
 import TNLean.MPS.Tensor.Defs
 import Mathlib.Data.Matrix.Basis
 
@@ -10,8 +13,10 @@ import Mathlib.Data.Matrix.Basis
 # Transfer insertions of physical block observables
 
 An observable on a finite physical block induces a linear map on the virtual
-matrix algebra. This file contains the common definitions and the elementary
-realization of two-sided multiplication by linear combinations of matrix words.
+matrix algebra. This file contains the common definitions, the elementary
+realization of two-sided multiplication by linear combinations of matrix words,
+and the transfer-matrix representation `MPSTensor.transferMatrix_eq` of an MPS
+transfer map.
 
 Sources: arXiv:1606.00608, lines 490–496 and 1250–1258;
 arXiv:2307.01696, Supplemental Material, proof of Lemma 2.
@@ -106,3 +111,26 @@ theorem exists_physicalObservableTransfer_mul_of_mem_span (A : MPTensor α (Fin 
   rw [physicalObservableTransfer_coeff_mul, hc, he]
 
 end MPSTensor
+
+section TransferMatrix
+
+open scoped Kronecker
+
+namespace MPSTensor
+
+variable {d D : ℕ}
+
+/-- The MPS transfer map `E_A(X) = ∑ᵢ Aᵢ X Aᵢ†` has transfer matrix
+`∑ᵢ Āᵢ ⊗ₖ Aᵢ`.
+
+This relates Wolf's Section 2.2 transfer matrix for quantum channels to the MPS
+transfer operator. -/
+theorem transferMatrix_eq (A : MPSTensor d D) :
+    transferMatrix (Kraus.mapLM A) =
+      ∑ n : Fin d,
+        (A n).map (starRingEnd ℂ) ⊗ₖ A n :=
+  transferMatrix_kraus A _ (fun X => by simp)
+
+end MPSTensor
+
+end TransferMatrix

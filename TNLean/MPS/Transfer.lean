@@ -16,4 +16,3 @@ import TNLean.MPS.Transfer.ReductionExistence
 import TNLean.MPS.Transfer.RenormalizationFixedPoint
 import TNLean.MPS.Transfer.Scaling
 import TNLean.MPS.Transfer.Spectrum
-import TNLean.MPS.Transfer.TransferMatrix

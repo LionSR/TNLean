@@ -22,7 +22,6 @@ import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
-import TNLean.MPS.Transfer.Spectrum.AsymptoticDecomposition
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.Tensor.Gauge.TPGauge
 import QICLean.Channel.Irreducible.KrausGauge

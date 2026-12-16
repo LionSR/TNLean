@@ -15,6 +15,7 @@ import Mathlib.LinearAlgebra.Matrix.StdBasis
 import Mathlib.LinearAlgebra.Matrix.Trace
 import QICLean.Analysis.Norm.OperatorNormConvergence
 import QICLean.Spectral.Radius.PowerDecay
+import Mathlib.Analysis.Normed.Group.Continuity
 
 /-!
 # MPV overlaps as traces of mixed transfer operators
@@ -41,6 +42,13 @@ The same matrix-unit expansion applies to this rectangular matrix space.
 
 This lower-layer module converts a spectral-radius bound for a rectangular mixed
 transfer map into decay of the corresponding MPV overlap.
+
+## Asymptotic overlaps under periodic decompositions
+
+If a periodic vector is eventually decomposed into a retained component and a
+remainder whose norm tends to zero, the remainder contributes vanishing overlap
+against any eventually bounded periodic family, so removing it preserves an
+overlap modulus tending to one (arXiv:1010.3732, Appendix C, lines 2653–2717).
 -/
 
 open MPTensor
@@ -187,7 +195,7 @@ theorem mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one
   let : NormedSpace ℂ (V →L[ℂ] V) := ContinuousLinearMap.toNormedSpace
   let : NormedAlgebra ℂ (V →L[ℂ] V) := ContinuousLinearMap.toNormedAlgebra
   have : FiniteDimensional ℂ (V →L[ℂ] V) := Φ.toLinearEquiv.finiteDimensional
-  have hComplete : CompleteSpace (V →L[ℂ] V) := FiniteDimensional.complete ℂ (V →L[ℂ] V)
+  have hComplete : CompleteSpace (V →L[ℂ] V) := FiniteDimensional.completeSpace ℂ (V →L[ℂ] V)
   let : CompleteSpace (V →L[ℂ] V) := hComplete
   have hSpectF : spectralRadius ℂ F' < 1 := by
     change spectralRadius ℂ
@@ -227,3 +235,65 @@ end TraceDecay
 end MPSTensor
 
 end
+
+section AsymptoticDecomposition
+
+open scoped Topology InnerProductSpace
+open Filter
+
+namespace MPSTensor
+
+private theorem norm_mpvOverlap_sub_le_of_decomposition
+    {d D E F K : ℕ} (A : MPSTensor d D) (B : MPSTensor d E)
+    (C : MPSTensor d F) (R : MPSTensor d K) (N : ℕ)
+    (hdecomp : ∀ σ : Fin N → Fin d, mpv B σ = mpv C σ + mpv R σ) :
+    ‖mpvOverlap A B N - mpvOverlap A C N‖ ≤
+      ‖mpvState A N‖ * ‖mpvState R N‖ := by
+  rw [mpvOverlap_eq_star_mpvInner, mpvOverlap_eq_star_mpvInner]
+  have hstate : mpvState B N = mpvState C N + mpvState R N := by
+    apply PiLp.ext
+    exact fun σ => by simpa only [PiLp.add_apply, mpvState_apply] using hdecomp σ
+  simp only [mpvInner, hstate, inner_add_right, star_add, add_sub_cancel_left, norm_star]
+  exact norm_inner_le_norm _ _
+
+/-- A periodic remainder whose norm tends to zero does not contribute to the
+limiting overlap with an eventually bounded periodic state. This is an
+auxiliary asymptotic statement for arXiv:1010.3732, Appendix C, lines 2653–2717;
+no exact equality of the supported periodic rays is assumed. -/
+theorem mpvOverlap_sub_tendsto_zero_of_eventual_decomposition
+    {d D E F K : ℕ} (A : MPSTensor d D) (B : MPSTensor d E)
+    (C : MPSTensor d F) (R : MPSTensor d K) (M : ℝ)
+    (hA : ∀ᶠ N in atTop, ‖mpvState A N‖ ≤ M)
+    (hdecomp : ∀ᶠ N in atTop, ∀ σ : Fin N → Fin d,
+      mpv B σ = mpv C σ + mpv R σ)
+    (hR : Tendsto (fun N => ‖mpvState R N‖) atTop (𝓝 (0 : ℝ))) :
+    Tendsto (fun N => mpvOverlap A B N - mpvOverlap A C N)
+      atTop (𝓝 (0 : ℂ)) := by
+  apply squeeze_zero_norm' (a := fun N => M * ‖mpvState R N‖)
+  · filter_upwards [hA, hdecomp] with N hAN hN
+    exact (norm_mpvOverlap_sub_le_of_decomposition A B C R N hN).trans
+      (mul_le_mul_of_nonneg_right hAN (norm_nonneg _))
+  · simpa only [mul_zero] using hR.const_mul M
+
+/-- Removing a norm-vanishing periodic remainder preserves an overlap modulus
+that tends to one. This is an auxiliary asymptotic statement for
+arXiv:1010.3732, Appendix C, lines 2653–2717. It asserts asymptotic overlap
+preservation after compression. -/
+theorem mpvOverlap_norm_tendsto_one_of_eventual_decomposition
+    {d D E F K : ℕ} (A : MPSTensor d D) (B : MPSTensor d E)
+    (C : MPSTensor d F) (R : MPSTensor d K) (M : ℝ)
+    (hA : ∀ᶠ N in atTop, ‖mpvState A N‖ ≤ M)
+    (hdecomp : ∀ᶠ N in atTop, ∀ σ : Fin N → Fin d,
+      mpv B σ = mpv C σ + mpv R σ)
+    (hR : Tendsto (fun N => ‖mpvState R N‖) atTop (𝓝 (0 : ℝ)))
+    (hOverlap : Tendsto (fun N => ‖mpvOverlap A B N‖) atTop (𝓝 (1 : ℝ))) :
+    Tendsto (fun N => ‖mpvOverlap A C N‖) atTop (𝓝 (1 : ℝ)) := by
+  apply hOverlap.congr_dist
+  apply squeeze_zero (fun _ => dist_nonneg)
+    (fun N => dist_norm_norm_le (mpvOverlap A B N) (mpvOverlap A C N))
+  simpa only [norm_zero] using
+    (mpvOverlap_sub_tendsto_zero_of_eventual_decomposition A B C R M hA hdecomp hR).norm
+
+end MPSTensor
+
+end AsymptoticDecomposition

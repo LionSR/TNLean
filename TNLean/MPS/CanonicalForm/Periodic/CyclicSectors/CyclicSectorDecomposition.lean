@@ -8,7 +8,6 @@ import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSector
 import QICLean.Channel.Peripheral.Spectrum.Conjugation
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.HLift
 import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.Compression
 
 /-!
 # Period removal (cyclic-sector decomposition) after blocking

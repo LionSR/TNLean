@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
-import TNLean.MPS.FundamentalTheorem.Arbitrary.WeightedSums
+import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
 
 /-!
 # The gauge scalars of admissible, normal and periodic blocks

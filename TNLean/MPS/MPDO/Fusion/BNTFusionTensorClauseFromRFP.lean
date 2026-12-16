@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import QICLean.Algebra.Combinatorics.FinSum
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.NormalizedSelfOverlap
 import TNLean.MPS.MPDO.Coefficients.BNTAssociativity
 import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
 import TNLean.MPS.MPDO.Coefficients.BNTMultiplicityNormalization
@@ -194,42 +193,7 @@ theorem hasIdempotentCoefficientForm_of_blockedRepresentations
                   mpo (D₁.tensor γ) L := by
           apply Finset.sum_congr rfl
           intro γ _
-          symm
-          calc
-            (∑ α, ∑ β,
-                ((∑ q, D₁.weight α q ^ L) *
-                  (∑ r, D₁.weight β r ^ L)) *
-                  chi.tracePowerCoeff α β γ L) •
-                mpo (D₁.tensor γ) L =
-              ∑ α, (∑ β,
-                ((∑ q, D₁.weight α q ^ L) *
-                  (∑ r, D₁.weight β r ^ L)) *
-                  chi.tracePowerCoeff α β γ L) •
-                mpo (D₁.tensor γ) L := by
-                  exact map_sum
-                    ((smulAddHom ℂ
-                      (Matrix (Fin L → Fin D) (Fin L → Fin D) ℂ)).flip
-                        (mpo (D₁.tensor γ) L))
-                    (fun α ↦ ∑ β,
-                      ((∑ q, D₁.weight α q ^ L) *
-                        (∑ r, D₁.weight β r ^ L)) *
-                        chi.tracePowerCoeff α β γ L)
-                    Finset.univ
-            _ = ∑ α, ∑ β,
-                (((∑ q, D₁.weight α q ^ L) *
-                  (∑ r, D₁.weight β r ^ L)) *
-                  chi.tracePowerCoeff α β γ L) •
-                mpo (D₁.tensor γ) L := by
-                  apply Finset.sum_congr rfl
-                  intro α _
-                  exact map_sum
-                    ((smulAddHom ℂ
-                      (Matrix (Fin L → Fin D) (Fin L → Fin D) ℂ)).flip
-                        (mpo (D₁.tensor γ) L))
-                    (fun β ↦ ((∑ q, D₁.weight α q ^ L) *
-                      (∑ r, D₁.weight β r ^ L)) *
-                      chi.tracePowerCoeff α β γ L)
-                    Finset.univ
+          simp_rw [Finset.sum_smul]
     have hsum :
         ∑ γ,
             (((verticalMultiplicityTrace D₁.weight γ /

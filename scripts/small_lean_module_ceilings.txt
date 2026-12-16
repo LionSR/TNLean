@@ -6,14 +6,10 @@
 # small module moves to another directory, move its ceiling with it.
 MPS                     1
 MPS/AreaLaw             1
-MPS/CanonicalForm       3
 MPS/Examples            4
-MPS/FundamentalTheorem  2
 MPS/MPDO                1
-MPS/ParentHamiltonian   2
 MPS/Symmetry            12
 MPS/Tensor              1
-MPS/Transfer            4
 PEPS/AreaLaw            1
 PEPS/FundamentalTheorem 1
 Tactic                  2

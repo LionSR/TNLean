@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
 import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
-import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulPeriodicGroundSpace
 import TNLean.MPS.CanonicalForm.BlockSeparation.PostBlockedRepresentativeSpan
 
 /-!

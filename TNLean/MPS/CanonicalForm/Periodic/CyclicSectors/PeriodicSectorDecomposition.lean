@@ -11,7 +11,7 @@ import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorDecomposition
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.GaugePhase
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import QICLean.Kraus.PrimitiveFixedPoint.Assembly

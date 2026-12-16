@@ -10,12 +10,10 @@ Authors: TNLean contributors
 
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorFamily
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.Compression
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorDecomposition
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.GaugePhase
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.HLift
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.OrbitSum
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
