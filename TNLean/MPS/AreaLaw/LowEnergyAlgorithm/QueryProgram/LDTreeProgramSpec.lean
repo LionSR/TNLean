@@ -6,13 +6,13 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrimTargetTree
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrimTree
 
 /-!
 # Valid-oracle and honest-oracle specifications of `ldAlgorithmProgram`
 
 This module combines the unconditional bond and cost guarantees of `LDTreeProgram` with the
-fourth-order soft-`Generate` tree failure bound (`SoftLDTreeFamily`, `CanonicalWordTrimTargetTree`)
+fourth-order soft-`Generate` tree failure bound (`SoftLDTreeFamily`, `CanonicalWordTrimTree`)
 and Step 3 affine filter-and-trim root refinement (`LDFilterTrimRefinement`) to establish:
 
 - `valid_oracle_soft_ld_tree_good`: Borel measurability and failure probability at most `(L - 1) β`
