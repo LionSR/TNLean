@@ -9,7 +9,6 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.MPU.CanonicalForm
 
 import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
-import TNLean.MPS.MPU.CanonicalForm.CompositionFlattening
 import TNLean.MPS.MPU.CanonicalForm.ConjugateTransposeCanonicalForm
 import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
 import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm

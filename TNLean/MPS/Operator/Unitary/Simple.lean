@@ -30,6 +30,8 @@ not reflected.  Accordingly the double layer uses `physicalAdjointTensor`, not
 ## Main results
 
 * `IsMPUSimple.isMPU` — a simple tensor generates MPU.
+* `isMPUSimple_of_rankOne_diagonal` — scalar criterion for tensors with diagonal
+  rank-one double-layer letters.
 
 ## References
 
@@ -42,6 +44,8 @@ open scoped Matrix BigOperators Kronecker
 open Matrix
 
 namespace MPOTensor
+
+section
 
 variable {α : Type*} {D : ℕ}
 
@@ -282,5 +286,39 @@ theorem blockOp {U : MPTensor (α × α) (Fin D)} (hU : IsMPUSimple U)
             simp only [Matrix.mul_assoc]
 
 end IsMPUSimple
+
+end
+
+section
+
+variable {d D : ℕ}
+
+/-- **Simplicity from diagonal rank-one double-layer letters.** If the double-layer letters are
+\(W^{ij}=\delta_{ij}|X_i)(Y_i|\) and the boundary vectors `a`, `b` satisfy
+\((Y_i|X_k)=(Y_i|b)(a|X_k)\) and \((a|X_i)(Y_i|b)=1\) for all `i`, `k`, then `U` is simple with
+witnesses `a`, `b`.
+
+Source: arXiv:1703.09188, Definition III.2, equations `simple1` and `simple2`, lines 363--374;
+the reduction is the one used for chapter Example 4.9 (next-nearest-neighbour controlled-\(Z\)). -/
+theorem isMPUSimple_of_rankOne_diagonal {U : MPOTensor d D} (X Y : Fin d → Fin (D * D) → ℂ)
+    (a b : Fin (D * D) → ℂ)
+    (hW : ∀ i j, doubleLayerTensor U (i, j) = if i = j then vecMulVec (X i) (Y i) else 0)
+    (hYX : ∀ i k, Y i ⬝ᵥ X k = (Y i ⬝ᵥ b) * (a ⬝ᵥ X k))
+    (hab : ∀ i, (a ⬝ᵥ X i) * (Y i ⬝ᵥ b) = 1) :
+    IsMPUSimple U := by
+  refine ⟨a, b, fun i j ↦ ?_, fun i j k l ↦ ?_⟩
+  · rw [hW]
+    split_ifs with hij
+    · subst hij
+      rw [vecMulVec_mulVec, op_smul_eq_smul, dotProduct_smul, smul_eq_mul, mul_comm, hab]
+    · simp
+  · rw [hW i j, hW k l]
+    split_ifs with hij hkl hkl
+    · subst hij hkl
+      rw [vecMulVec_mul_vecMulVec, Matrix.mul_assoc, vecMulVec_mul_vecMulVec,
+        vecMulVec_mul_vecMulVec, hYX, mul_smul]
+    all_goals simp
+
+end
 
 end MPOTensor

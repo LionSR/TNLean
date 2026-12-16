@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
-import TNLean.MPS.ParentHamiltonian.Interaction.EventualKernelOpenGap
+import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 import TNLean.MPS.ParentHamiltonian.BulkObservable.MultiblockLocalCommutatorGap
 import TNLean.MPS.ParentHamiltonian.BulkObservable.LocalCommutatorExpectation
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalMultiblockGap

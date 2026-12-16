@@ -10,7 +10,6 @@ Authors: TNLean contributors
 
 import TNLean.MPS.ParentHamiltonian.Interaction.ArbitraryInteractionBlockDegeneracy
 import TNLean.MPS.ParentHamiltonian.Interaction.BondOneFinitePrefixGroundStates
-import TNLean.MPS.ParentHamiltonian.Interaction.EventualKernelOpenGap
 import TNLean.MPS.ParentHamiltonian.Interaction.FiniteVolumeConstraintPropagation
 import TNLean.MPS.ParentHamiltonian.Interaction.LocalEquivalenceBounds
 import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap

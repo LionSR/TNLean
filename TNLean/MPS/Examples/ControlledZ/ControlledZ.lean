@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Matrix.MatrixRankOfFactor
-import TNLean.MPS.MPU.Simple.SimpleRankOne
+import TNLean.MPS.Operator.Unitary.Simple
 import TNLean.MPS.Operator.Unitary.SourceCuts
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 import TNLean.MPS.Operator.Product.BlockOp

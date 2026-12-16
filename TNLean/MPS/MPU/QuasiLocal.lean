@@ -14,7 +14,6 @@ import TNLean.MPS.MPU.QuasiLocal.CyclicConjugation
 import TNLean.MPS.MPU.QuasiLocal.FiniteChainAdjoint
 import TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation
 import TNLean.MPS.MPU.QuasiLocal.FiniteWindowSupport
-import TNLean.MPS.MPU.QuasiLocal.MargolusTensorLocalRule
 import TNLean.MPS.MPU.QuasiLocal.QCAIndexComparison
 import TNLean.MPS.MPU.QuasiLocal.QuasiLocalAction
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteBlockedLocalAction

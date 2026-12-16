@@ -7,7 +7,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Nat.Log
 import QICLean.Circuit.Compile.SwapRouting
-import TNLean.MPS.MPU.Circuit.Bounds.ConstantBranchingBounds
+import TNLean.MPS.MPU.Circuit.Bounds.PolynomialOverheadBounds
 import TNLean.MPS.MPU.Circuit.RankTwoCircuitRecursion
 
 /-!

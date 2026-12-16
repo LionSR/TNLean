@@ -6,6 +6,9 @@ Authors: TNLean contributors
 import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
 import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 import TNLean.MPS.Operator.Unitary.StandardForm
+import TNLean.MPS.MPU.Index.CompositionIndex
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.Simple.SimpleReduction
 
 /-!
 # Two-site standard form with supplied gates
@@ -19,17 +22,23 @@ family of periodic operators.
 For a simple tensor in canonical form II, the paper's source factors give
 such a standard form. The two gate unitarity statements are consequences of
 the simple-tensor equivalence, not assumptions on the source factors.
+Canonical reduction also preserves simplicity at the given physical scale, so
+every simple MPU admits a reduced simple canonical-form-II representative and
+corresponding two-site standard form without preliminary blocking.
 
-**Scope restriction (reduced full support):** The source constructions in this
-module use a chosen canonical-form-II representative with full ambient
-support; bare `IsMPU` does not provide that same-tensor presentation. This is
-the admissible reading of arXiv:1703.09188, Definition `SF`, lines 619--622.
-See `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
+**Scope restriction (reduced full support):**
+`IsMPUCanonicalFormII.twoSiteStandardFormData` and
+`IsMPUCanonicalFormII.exists_twoSiteStandardFormData_blockOp` use a chosen
+canonical-form-II representative with full ambient support; bare `IsMPU` does
+not provide that same-tensor presentation. This is the admissible reading of
+arXiv:1703.09188, Definition `SF`, lines 619--622. See
+`docs/paper-gaps/mpu_canonical_form_full_support.tex`.
 
 ## References
 
-- arXiv:1703.09188, equations `uuvv` and `StandardForm`, and Definition `SF`,
-  lines 532--543 and 603--622.
+- arXiv:1703.09188, canonical-form discussion, Definition III.2, Theorem III.8,
+  equations `uuvv` and `StandardForm`, and Definition `SF`, lines 257--374 and
+  532--622.
 -/
 
 open scoped Matrix BigOperators
@@ -182,5 +191,48 @@ theorem IsMPUCanonicalFormII.exists_twoSiteStandardFormData_blockOp
   refine ⟨D * D, hk, le_rfl, hsimple, ?_,
     reindexPhysical_blockOp_two_blockOp_two_mul U (D * D)⟩
   exact ⟨(hU.blockOp (D * D) hk).twoSiteStandardFormData hsimple⟩
+
+section SimpleCanonicalRepresentative
+
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+
+/-- A simple MPU has a simple canonical-form-II representative of no larger
+bond dimension, generating exactly the same positive-length periodic family.
+Simplicity is transported through the normal-target full-word reduction, not
+inferred from periodic equality alone.
+
+Source: arXiv:1703.09188, canonical-form discussion and Definition III.2,
+lines 257--374. -/
+theorem IsMPUSimple.exists_reduced_cfii_representative
+    [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPUSimple U) :
+    ∃ (E : ℕ) (_hE : 0 < E) (V : MPTensor (α × α) (Fin E))
+      (_hV : IsMPUCanonicalFormII V),
+      IsMPUSimple V ∧ E ≤ D ∧
+        (∀ N : ℕ, 0 < N → mpo V N = mpo U N) := by
+  obtain ⟨E, hE, V, hV, hdim, hsame⟩ := hU.isMPU.exists_reduced_cfii_representative
+  obtain ⟨A, B, hred⟩ := exists_isReduction_of_mpo_eq_cfii hV
+    (fun N hN ↦ (hsame N hN).symm)
+  exact ⟨E, hE, V, hV, hV.isMPUSimple_of_isReduction hU hred, hdim, hsame⟩
+
+/-- Every simple MPU admits a reduced standard-form representative whose two
+gates are literally the corrected source gates of that representative.
+The representative is already simple before the single two-site blocking
+appearing in the source standard form. There is no canonical-form, full-support,
+or prescribed-factor hypothesis on the input tensor.
+
+Source: arXiv:1703.09188, Theorem III.8 (`ThmFund1`), equation `StandardForm`,
+and Definition III.9 (`SF`), lines 563--622. -/
+theorem IsMPUSimple.exists_reduced_twoSiteStandardFormData
+    [Nonempty α] [NeZero D] {U : MPTensor (α × α) (Fin D)} (hU : IsMPUSimple U) :
+    ∃ (E : ℕ) (_hE : 0 < E) (V : MPTensor (α × α) (Fin E))
+      (hV : IsMPUCanonicalFormII V),
+      IsMPUSimple V ∧ E ≤ D ∧
+        (∀ N : ℕ, 0 < N → mpo V N = mpo U N) ∧
+        Nonempty (TwoSiteStandardFormData (V.blockOp 2)
+          (sourceU V hV.ρ hV.ρ_posDef) (sourceV V hV.ρ hV.ρ_posDef)) := by
+  obtain ⟨E, hE, V, hV, hsimple, hdim, hsame⟩ := hU.exists_reduced_cfii_representative
+  exact ⟨E, hE, V, hV, hsimple, hdim, hsame, ⟨hV.twoSiteStandardFormData hsimple⟩⟩
+
+end SimpleCanonicalRepresentative
 
 end MPOTensor

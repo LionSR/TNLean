@@ -11,7 +11,6 @@ Authors: TNLean contributors
 import TNLean.MPS.MPU.Symmetry.TimeReversal.BlockingUnwinding
 import TNLean.MPS.MPU.Symmetry.TimeReversal.CanonicalTwistedTransfer
 import TNLean.MPS.MPU.Symmetry.TimeReversal.GeneralPrintedBlockingUnwinding
-import TNLean.MPS.MPU.Symmetry.TimeReversal.IntrinsicBlockingParity
 import TNLean.MPS.MPU.Symmetry.TimeReversal.PrintedBlockingContraction
 import TNLean.MPS.MPU.Symmetry.TimeReversal.PrintedBlockingGates
 import TNLean.MPS.MPU.Symmetry.TimeReversal.PrintedBlockingHalfFactors

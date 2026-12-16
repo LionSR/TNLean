@@ -10,11 +10,10 @@ MPS/CanonicalForm       14
 MPS/Examples            4
 MPS/FundamentalTheorem  14
 MPS/MPDO                1
-MPS/MPU                 11
-MPS/ParentHamiltonian   12
+MPS/ParentHamiltonian   2
 MPS/Symmetry            13
 MPS/Tensor              1
 MPS/Transfer            4
-PEPS/AreaLaw 1
+PEPS/AreaLaw            1
 PEPS/FundamentalTheorem 1
 Tactic                  2

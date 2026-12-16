@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Tensor.Defs
 import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulPeriodicGroundSpace
-import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyQuasiLocalGap
+import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
 import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace

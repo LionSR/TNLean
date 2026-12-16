@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.MPU.Symmetry.Transposition.TranspositionLocalNecessity
-import TNLean.MPS.MPU.StandardForm.SourceFactorsStandardForm
+import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
 import QICLean.Analysis.Isometry.UnitPhaseScalar
 import TNLean.MPS.MPU.Symmetry.Transposition.TranspositionGateCertificate
 

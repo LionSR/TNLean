@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
 import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
 import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
 
 /-!
 # Conjugation transport of the actual source cuts and half factors
@@ -17,15 +18,30 @@ conjugate, with only the canonical equality of the source-rank dimensions
 used to index the transformed factors. Their contracted gates are exactly
 the conjugates of the supplied gates in those coordinates.
 
-These are comparison ingredients for arXiv:1703.09188, proof of `prop1conj`,
-lines 1030–1033, using the source cuts and factors of `eq:sf-svd`,
-`Y1Y1X1X1`, and `YZ=1`, lines 479–506. No new choice of source decomposition
-or assumed existence of local conjugation gauges is introduced.
+Gate comparison with the selected source factors for the same tensor also
+supplies standard-form data for arbitrary normalized source factors at the
+recorded canonical weight (`IsMPUCanonicalFormII.exists_twoSiteStandardFormData_sourceFactors`).
+
+**Scope restriction (reduced canonical presentation):**
+`IsMPUCanonicalFormII.exists_local_conjugation_gauges`,
+`IsMPUCanonicalFormII.exists_local_conjugation_gauges_common_transpose_case`,
+and `IsMPUCanonicalFormII.exists_twoSiteStandardFormData_sourceFactors`
+concern a supplied reduced canonical presentation (not an arbitrary nonminimal
+ambient tensor), with the last using the recorded weight of that presentation;
+see `docs/paper-gaps/mpu_canonical_form_full_support.tex`.
+
+These are comparison ingredients for arXiv:1703.09188, `StandardForm` and
+Definition `SF` (lines 603–622), `FundamentalMPU` (lines 624–648), and proof
+of `prop1conj` (lines 1030–1033), using the source cuts and factors of
+`eq:sf-svd`, `Y1Y1X1X1`, and `YZ=1`, lines 479–506. No new choice of source
+decomposition or assumed existence of local conjugation gauges is introduced.
 -/
 
 open scoped Matrix Kronecker ComplexOrder BigOperators
 
 namespace MPOTensor
+
+section
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
@@ -41,17 +57,18 @@ comparison of `prop1conj` (arXiv:1703.09188, lines 1030–1033). -/
 theorem sourceCutM₂_mapStar (U : MPTensor (α × α) (Fin D)) :
     sourceCutM₂ (mapStar U) = (sourceCutM₂ U).map (starRingEnd ℂ) := rfl
 
-private theorem rank_map_star {a b : Type*} [Finite a] [Fintype b]
+private theorem rank_map_star {a b : Type*} [Finite a] [Finite b]
     (M : Matrix a b ℂ) : (M.map (starRingEnd ℂ)).rank = M.rank := by
   classical
   let := Fintype.ofFinite a
+  let := Fintype.ofFinite b
   have h : M.map (starRingEnd ℂ) = Mᴴᵀ := by ext i j; rfl
   rw [h, Matrix.rank_transpose, Matrix.rank_conjTranspose]
 
-omit [DecidableEq α] in
+omit [Fintype α] [DecidableEq α] in
 /-- Both source ranks are unchanged under conjugation, as used before
 `prop1conj` in arXiv:1703.09188, lines 1008–1012. -/
-theorem source_ranks_mapStar (U : MPTensor (α × α) (Fin D)) :
+theorem source_ranks_mapStar [Finite α] (U : MPTensor (α × α) (Fin D)) :
     r[mapStar U] = r[U] ∧ ℓ[mapStar U] = ℓ[U] := by
   constructor
   · change ((sourceCutM₁ U).map (starRingEnd ℂ)).rank = _
@@ -79,10 +96,10 @@ noncomputable def IsMPUCanonicalFormII.mapStar {U : MPTensor (α × α) (Fin D)}
     (Equiv.prodComm α α)
   have heq : (normalizedFlattening (MPOTensor.mapStar U)) =
       Kraus.reindexPhysical (Equiv.prodComm α α)
-        (normalizedFlattening (physicalAdjointTensor U)) := by
+        (normalizedFlattening (MPOTensor.physicalAdjointTensor U)) := by
     funext ⟨i, j⟩
     ext a b
-    simp [normalizedFlattening, MPOTensor.mapStar, physicalAdjointTensor,
+    simp [normalizedFlattening, MPOTensor.mapStar, MPOTensor.physicalAdjointTensor,
       Kraus.reindexPhysical, Matrix.smul_apply, Matrix.map_apply]
   refine {
     isMPU := ?_
@@ -410,12 +427,7 @@ theorem SourceFactors.exists_local_conjugation_gauges_of_gate_gauges
 /-- Global conjugation invariance produces the literal local equations for
 the actual supplied source factors of a canonical-form-II tensor. The gates
 are not chosen anew, and no local gauge-existence premise is used.
-Source: arXiv:1703.09188, `prop1conj`, lines 1030–1033.
-
-**Scope restriction (reduced canonical presentation):** This theorem and
-`exists_local_conjugation_gauges_common_transpose_case` concern the supplied
-reduced canonical presentation, not an arbitrary nonminimal ambient tensor;
-see `docs/paper-gaps/mpu_canonical_form_full_support.tex`. -/
+Source: arXiv:1703.09188, `prop1conj`, lines 1030–1033. -/
 theorem IsMPUCanonicalFormII.exists_local_conjugation_gauges
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (S : SourceFactors U ρ)
@@ -466,5 +478,44 @@ theorem IsMPUCanonicalFormII.exists_local_conjugation_gauges_common_transpose_ca
   obtain ⟨x, y, hu, hv⟩ := hU.exists_local_conjugation_gauges S huS hconj
   exact ⟨x, y, Matrix.transpose_eq_self_or_transpose_eq_neg_of_gate_conjugation
     x.property y.property huS.2 hu, hu, hv⟩
+
+end
+
+/-- Any normalized factors at the canonical recorded weight provide actual
+standard-form data for their own gates, not merely the SVD-selected gates.
+Source: CPSV17, `StandardForm` and `SF`, lines 603–622. -/
+theorem IsMPUCanonicalFormII.exists_twoSiteStandardFormData_sourceFactors
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+    {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
+    (hsimple : IsMPUSimple U) (S : SourceFactors U hU.ρ) :
+    Nonempty (TwoSiteStandardFormData (U.blockOp 2)
+      (SourceFactors.sourceU U S) (SourceFactors.sourceV U S)) := by
+  let S₀ := sourceFactors U hU.ρ hU.ρ_posDef
+  have hu₀ := hU.sourceFactors_sourceU_isUnitaryBetween hsimple S₀
+  have huS := hU.sourceFactors_sourceU_isUnitaryBetween hsimple S
+  obtain ⟨hr, hl, x, y, hu, hv⟩ :=
+    hU.exists_supplied_source_gate_unitary_gauges_of_mpo_eq hU S₀ S hu₀ huS
+      (fun _ _ ↦ rfl)
+  have huId : Matrix.reindex
+      (Equiv.prodCongr (finCongr hl.symm) (finCongr hr.symm)) (Equiv.refl _)
+      (SourceFactors.sourceU U S₀) = SourceFactors.sourceU U S₀ := by
+    ext ⟨l, r⟩ ij
+    rfl
+  have hvId : Matrix.reindex (Equiv.refl _)
+      (Equiv.prodCongr (finCongr hr.symm) (finCongr hl.symm))
+      (SourceFactors.sourceV U S₀) = SourceFactors.sourceV U S₀ := by
+    ext ij ⟨r, l⟩
+    rfl
+  rw [huId] at hu
+  rw [hvId] at hv
+  have data := (hU.twoSiteStandardFormData hsimple).ofGateGauges x y
+  change TwoSiteStandardFormData (U.blockOp 2)
+    (((x : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ) ⊗ₖ
+      (y : Matrix (Fin r[U]) (Fin r[U]) ℂ)) * SourceFactors.sourceU U S₀)
+    (SourceFactors.sourceV U S₀ *
+      (star (y : Matrix (Fin r[U]) (Fin r[U]) ℂ) ⊗ₖ
+        star (x : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ))) at data
+  rw [← hu, ← hv] at data
+  exact ⟨data⟩
 
 end MPOTensor

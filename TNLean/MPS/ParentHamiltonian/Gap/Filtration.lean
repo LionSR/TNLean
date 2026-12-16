@@ -15,7 +15,6 @@ import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedProjections
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.OpenParentGap
-import TNLean.MPS.ParentHamiltonian.Gap.Filtration.OverlappingIntervalGap
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SparseGroupedOpenGap
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport

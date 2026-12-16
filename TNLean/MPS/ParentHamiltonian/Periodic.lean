@@ -10,7 +10,6 @@ Authors: TNLean contributors
 
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyParentInteractionGap
-import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyQuasiLocalGap
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicOpenParentGap
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicSectorExpectations

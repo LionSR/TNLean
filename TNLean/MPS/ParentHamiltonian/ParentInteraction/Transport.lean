@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
 import QICLean.Analysis.Projection.Geometry
 import QICLean.Analysis.TraceNorm.TraceNormAbs
 import TNLean.MPS.Operator.Simple.CommutingForm
@@ -44,6 +45,9 @@ It also contains the following results.
 
 * `MPSTensor.parentInteraction_toMatrix'_norm_le_one`: the matrix of the canonical parent
   interaction has operator norm at most one.
+* `MPSTensor.toEuclideanLin_parentRingInteraction_term_apply_of_singlet_parentInteraction` and
+  `MPSTensor.toEuclideanLin_hamiltonian_parentRingInteraction_apply_of_singlet_parentInteraction`:
+  coordinate identities on periodic chains with the two-qubit singlet parent interaction.
 -/
 
 open MPTensor
@@ -253,18 +257,18 @@ private theorem sameOutsideWindow_card {N : ℕ} {L : ℕ} (hLN : L ≤ N)
     constructor
     · intro ω₁ ω₂ h
       have h' := congrArg (fun τ : {τ : (Fin N → α) // SameOutsideWindow (L := L) i σ τ} =>
-        extractWindow L i τ.1) h
+        extractWindow L i τ.val) h
       simpa [f] using h'
     · intro τ
-      refine ⟨extractWindow L i τ.1, ?_⟩
+      refine ⟨extractWindow L i τ.val, ?_⟩
       apply Subtype.ext
-      have hreplace : replaceWindow L hLN i σ (extractWindow L i τ.1) =
-          replaceWindow L hLN i τ.1 (extractWindow L i τ.1) := by
+      have hreplace : replaceWindow L hLN i σ (extractWindow L i τ.val) =
+          replaceWindow L hLN i τ.val (extractWindow L i τ.val) := by
         ext k
         by_cases hk : ((k.val + N - i.val) % N) < L
         · simp [replaceWindow, hk]
-        · simp [replaceWindow, hk, τ.2 k hk]
-      simpa [f] using hreplace.trans (replaceWindow_extractWindow L hLN i τ.1)
+        · simp [replaceWindow, hk, τ.property k hk]
+      simpa [f] using hreplace.trans (replaceWindow_extractWindow L hLN i τ.val)
   calc
     Fintype.card {τ : (Fin N → α) // SameOutsideWindow (L := L) i σ τ}
         = Fintype.card (Fin L → α) := (Fintype.card_of_bijective (f := f) hf).symm
@@ -381,8 +385,8 @@ theorem toEuclideanLin_parentRingInteraction_term_apply (A : MPTensor α (Fin D)
       ((parentRingInteraction A L N).term i *ᵥ v.ofLp) σ :=
     rfl
   rw [h1, parentRingInteraction_term_mulVec_apply_of_le A L N hLN]
-  change _ = (Matrix.toLin' (LinearMap.toMatrix' (parentInteraction A L))) _ _
-  rw [Matrix.toLin'_toMatrix']
+  change _ = (LinearMap.toMatrix' (parentInteraction A L)).mulVecLin _ _
+  rw [LinearMap.mulVecLin_toMatrix']
   rfl
 
 private theorem withLpMap_cyclicRestrictₗ_toEuclideanLin_parentRingInteraction_term
@@ -562,7 +566,7 @@ theorem re_inner_parentRingInteraction_term_nonneg_of_cyclic_windows_disjoint
     (isSymmetricProjection_toEuclideanLin_parentRingInteraction_term A L i)
     (isSymmetricProjection_toEuclideanLin_parentRingInteraction_term A L j)
     (fun w ↦ by
-      rw [← Module.End.mul_apply, ← Module.End.mul_apply, Module.End.mul_eq_comp,
+      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, Module.End.mul_eq_comp,
         Module.End.mul_eq_comp, ← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul,
         (commute_parentRingInteraction_term_of_cyclic_windows_disjoint A hLN hij).eq]) v
 
@@ -681,3 +685,53 @@ theorem parentInteraction_toMatrix'_norm_le_one (A : MPTensor α (Fin D)) (L : �
 end MPSTensor
 
 end MatrixRepresentation
+
+section SingletChain
+
+open scoped BigOperators
+
+namespace MPSTensor
+
+/-- A singlet parent interaction acts at each cyclic bond by subtracting the
+coefficient with the two spins exchanged: the term of the parent interaction on the ring at
+`i`. -/
+theorem toEuclideanLin_parentRingInteraction_term_apply_of_singlet_parentInteraction {D N : ℕ}
+    (A : MPSTensor 2 D)
+    (hA : ∀ (v : EuclideanSpace ℂ (Cfg 2 2)) (σ : Cfg 2 2),
+      Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction A 2)) v σ =
+        (v σ - v (σ ∘ Fin.rev)) / 2)
+    (hN : 2 ≤ N) (i : Fin N) (v : EuclideanSpace ℂ (Cfg 2 N)) (σ : Cfg 2 N) :
+    haveI : NeZero N := ⟨by omega⟩;
+    Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i) v σ =
+      (v σ - v (σ ∘ Equiv.swap i (cyclicForwardSite i 1))) / 2 := by
+  have : NeZero N := ⟨by omega⟩
+  rw [toEuclideanLin_parentRingInteraction_term_apply A hN i, hA]
+  have hrev : (Fin.rev : Fin 2 → Fin 2) = Equiv.swap 0 1 := by
+    funext j
+    fin_cases j <;> decide
+  change (v (cyclicCfg (Fin.pos i) 2 i (extractWindow 2 i σ) σ) -
+    v (cyclicCfg (Fin.pos i) 2 i (extractWindow 2 i σ ∘ Fin.rev) σ)) / 2 = _
+  rw [hrev, cyclicCfg_extractWindow (Fin.pos i) hN,
+    cyclicCfg_extractWindow_comp_swap_of_le (Fin.pos i) hN]
+  simp
+
+/-- The Hamiltonian of the parent interaction on the ring with a singlet parent interaction is
+the sum of nearest-neighbour singlet projections. -/
+theorem toEuclideanLin_hamiltonian_parentRingInteraction_apply_of_singlet_parentInteraction
+    {D N : ℕ} (A : MPSTensor 2 D)
+    (hA : ∀ (v : EuclideanSpace ℂ (Cfg 2 2)) (σ : Cfg 2 2),
+      Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction A 2)) v σ =
+        (v σ - v (σ ∘ Fin.rev)) / 2)
+    (hN : 2 ≤ N) (v : EuclideanSpace ℂ (Cfg 2 N)) (σ : Cfg 2 N) :
+    haveI : NeZero N := ⟨by omega⟩;
+    Matrix.toEuclideanLin (parentRingInteraction A 2 N).hamiltonian v σ =
+      (∑ i : Fin N, (v σ - v (σ ∘ Equiv.swap i (cyclicForwardSite i 1)))) / 2 := by
+  have : NeZero N := ⟨by omega⟩
+  rw [ManyBody.Interaction.hamiltonian, map_sum]
+  simp only [LinearMap.sum_apply, WithLp.ofLp_sum, Finset.sum_apply,
+    toEuclideanLin_parentRingInteraction_term_apply_of_singlet_parentInteraction A hA hN,
+    Finset.sum_div]
+
+end MPSTensor
+
+end SingletChain

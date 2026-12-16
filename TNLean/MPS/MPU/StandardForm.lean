@@ -21,14 +21,11 @@ import TNLean.MPS.MPU.StandardForm.RawBlockedSourceFactorTransport
 import TNLean.MPS.MPU.StandardForm.RawBlockedStandardFormTransport
 import TNLean.MPS.MPU.StandardForm.RawBlockedUnweightedObstruction
 import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
-import TNLean.MPS.MPU.StandardForm.SimpleCanonicalRepresentative
 import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
-import TNLean.MPS.MPU.StandardForm.SourceFactorsStandardForm
 import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
 import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
 import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
 import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
-import TNLean.MPS.MPU.StandardForm.StandardFormPathGateDims
 import TNLean.MPS.MPU.StandardForm.SuppliedFourSpinSourceComparison
 import TNLean.MPS.MPU.StandardForm.SuppliedHalfFactorMinimality
 import TNLean.MPS.MPU.StandardForm.SuppliedTwoBlockStandardForm

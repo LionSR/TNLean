@@ -4,34 +4,162 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
-import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyQuasiLocalGap
+import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalGap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockFamilyPresentation
+import TNLean.MPS.CanonicalForm.BNT.Separation
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 
 /-!
-# A periodic-family interaction criterion
+# Periodic-family commutator gaps and interaction criterion
 
-Individual normalized periodic tensors have the one-step intersection
+A positive finite-range interaction whose eventual open-chain kernels are
+the joint boundary spaces of a periodic tensor or a finite weighted periodic
+tensor family has one positive commutator gap in every pure zero-energy state,
+for every centered local observable and along arbitrary diverging boundary
+margins.
+
+Individual normalized periodic tensors also have the one-step intersection
 property on all sufficiently large original intervals. If the original
 middle ground spaces of a finite family are eventually independent, the
 geometric joint-intersection criterion combines those identities. Contiguous
-iteration constructs a positive canonical interaction with exact open kernels.
-The same interaction has a common infinite-volume commutator gap in every pure
-zero-energy state, along every exhaustion with diverging boundary margins.
+iteration constructs a positive canonical interaction with exact open kernels
+and a common infinite-volume commutator gap in every pure zero-energy state.
 
-**Scope restriction (periodic-family independence criterion):** Eventual
-independence of the original family middle spaces is explicitly assumed.
+**Scope restriction (periodic MPS presentations):**
+`MPSTensor.exists_pos_quasiLocalCommutator_limit_gap_of_periodic_family` and
+`MPSTensor.IsPeriodic.exists_pos_quasiLocalCommutator_limit_gap_of_eventual_kernel`
+begin with an explicit periodic tensor or finite periodic MPS family and its
+eventual original open-chain kernel identity. Identifying a general periodic
+GVBS presentation with these tensor data and finite support spaces remains
+separate; see
+`docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex`. No
+finite-volume gap in other residue classes is asserted.
+
+**Scope restriction (periodic-family independence criterion):** In `MPSTensor`,
+`exists_ker_hamiltonian_parentChainInteraction_of_periodic_family_independence`,
+`exists_posSemidef_ker_hamiltonian_chainTranslates_of_periodic_family_independence`,
+and
+`exists_positive_parent_interaction_quasiLocalCommutator_gap_of_periodic_family_independence`
+explicitly assume eventual independence of the original family middle spaces.
 This is a sufficient criterion, not the unrestricted periodic-family
 existence theorem. Repeated equivalent sectors must first be removed by an
 exact support-preserving selection before deriving this hypothesis.
 The passage from general GVBS states to tensor support data also remains
-separate; see docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
+separate; see `docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex`.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 4, Proposition
-forintersection, Lemma existenceinteraction, Theorems 1.1--1.2, and
-Section 6, lines 2649--2675. No translation invariance of a state being
-classified, supplied interaction, kernel identity, or finite gap is assumed.
+forintersection, Lemma existenceinteraction, Theorems 1.1--1.2, site grouping
+at lines 825--836, and Section 6, lines 2649--2675; DCCSP17,
+arXiv:1708.00029, Lemma `lem:blocking-arbitrary`, lines 434--451.
 -/
 
 open MPTensor
+
+section
+
+open SpinChain Filter
+open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
+open ManyBody.Interaction (chainTranslates)
+
+namespace MPSTensor
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {b R : ℕ} {D : Fin b → ℕ}
+
+/-- The eventual original joint kernel of a finite weighted periodic family
+gives one positive literal commutator gap for all pure zero-energy states and
+all centered original local observables. The common blocking length and the
+primitive faithful inequivalent sectors are derived internally.
+Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2, lines 933--947,
+and Section 6, lines 2649--2675; DCCSP17, arXiv:1708.00029,
+Lemma lem:blocking-arbitrary, lines 434--451. -/
+theorem exists_pos_quasiLocalCommutator_limit_gap_of_periodic_family
+    (μ : Fin b → ℂ) (A : ∀ j, MPTensor α (Fin (D j))) (hμ : ∀ j, μ j ≠ 0)
+    (m : Fin b → ℕ) (hPeriodic : ∀ j, IsPeriodic (m j) (A j))
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
+    (hker : ∀ᶠ N : ℕ in atTop,
+      LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
+        ((groundSpace (toTensorFromBlocks μ A) N).map (WithLp.linearEquiv 2 ℂ
+            _).symm.toLinearMap)) :
+    ∃ γ : ℝ, 0 < γ ∧
+      ∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
+        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState α φ →
+        ∀ (a : ℤ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ),
+          0 < k → φ (quasiLocalIntervalObservable α a k X) = 0 →
+          ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
+            Tendsto ℓ f atTop → Tendsto r f atTop →
+          ∃ e : ℂ, Tendsto (fun n => φ
+            (star (quasiLocalIntervalObservable α a k X) *
+              (quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+                  ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
+                quasiLocalIntervalObservable α a k X -
+                quasiLocalIntervalObservable α a k X *
+                  quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+                    ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
+            (γ : ℂ) * φ (star (quasiLocalIntervalObservable α a k X) *
+              quasiLocalIntervalObservable α a k X) ≤ e := by
+  obtain ⟨L, hL, g, E, hE, B, ρ, hP, hρ, hDistinct, hJoint⟩ :=
+    exists_primitive_blockFamilyPresentation_of_isPeriodic μ A hμ m hPeriodic
+  let : NeZero L := ⟨Nat.ne_of_gt hL⟩
+  let : ∀ j, NeZero (E j) := fun j => ⟨Nat.ne_of_gt (hE j)⟩
+  exact exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
+    (toTensorFromBlocks μ A) (fun _ => 1) B
+    (fun _ => one_ne_zero) ρ hP hρ hDistinct.forall_ne_transport hJoint h hR hh hker
+
+end MPSTensor
+
+end
+
+section
+
+open SpinChain Filter
+open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
+open ManyBody.Interaction (chainTranslates)
+
+namespace MPSTensor
+variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α] {D m R : ℕ}
+
+/-- One positive constant bounds the literal infinite-volume commutator energy
+in every pure zero-energy state of the original periodic tensor presentation.
+The primitive sectors, faithful densities, and grouped interaction are derived
+inside the proof. The same constant applies along every filter for which
+both margins diverge.
+Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2,
+lines 933--947, and Section 6, lines 2649--2675. -/
+theorem IsPeriodic.exists_pos_quasiLocalCommutator_limit_gap_of_eventual_kernel
+    {A : MPTensor α (Fin D)} (hA : IsPeriodic m A)
+    (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
+    (hker : ∀ᶠ N : ℕ in atTop,
+      LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
+        ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
+    ∃ γ : ℝ, 0 < γ ∧
+      ∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
+        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState α φ →
+        ∀ (a : ℤ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ),
+          0 < k → φ (quasiLocalIntervalObservable α a k X) = 0 →
+          ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
+            Tendsto ℓ f atTop → Tendsto r f atTop →
+          ∃ e : ℂ, Tendsto (fun n => φ
+            (star (quasiLocalIntervalObservable α a k X) *
+              (quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+                  ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
+                quasiLocalIntervalObservable α a k X -
+                quasiLocalIntervalObservable α a k X *
+                  quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
+                    ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
+            (γ : ℂ) * φ (star (quasiLocalIntervalObservable α a k X) *
+              quasiLocalIntervalObservable α a k X) ≤ e := by
+  let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
+  obtain ⟨g, _hg, dim, hdim, B, ρ, hP, hρ, hDistinct, hJoint⟩ :=
+    hA.exists_inequivalent_primitive_groundStatePresentation
+  let : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
+  exact exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
+    A (fun _ => 1) B (fun _ => one_ne_zero) ρ hP hρ hDistinct.forall_ne_transport hJoint h hR hh
+    hker
+
+end MPSTensor
+
+end
+
+section
 
 open SpinChain Filter
 open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
@@ -124,3 +252,5 @@ theorem exists_positive_parent_interaction_quasiLocalCommutator_gap_of_periodic_
   exact ⟨R, hR, h, hh, hKernel, γ, hγ, hGap⟩
 
 end MPSTensor
+
+end

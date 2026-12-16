@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.PVBS.PVBS
 import Mathlib.Logic.Equiv.Fin.Rotate
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.RankOneWindowOverlap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
 
 /-!
 # Overlapping pure one-particle windows

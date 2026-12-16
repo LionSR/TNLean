@@ -7,6 +7,7 @@ import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Transfer.ReductionExistence
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
+import TNLean.MPS.Operator.Product.OperatorProduct
 import TNLean.MPS.MPU.Simple.RectangularSourceRanks
 import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
 import TNLean.MPS.MPU.Index.RepresentativeIndex
@@ -31,6 +32,8 @@ It also contains the following results.
 
 * `MPOTensor.rightRank_blockOp_mulTensor_four_le`,
   `MPOTensor.leftRank_blockOp_mulTensor_four_le`: source-rank bounds for composition.
+* `MPOTensor.normalizedFlattening_mulTensor_apply`: physical contraction formula for the
+  normalized flattening of a composition tensor.
 
 ## References
 
@@ -310,7 +313,7 @@ private theorem rightRank_blockOp_two_mulTensor_blockOp_two_le
       Matrix.rank_le_card_width _
     _ = Fintype.card α ^ 2 * r[U] * r[V] := by simp [pow_two]; ring
 
-omit [DecidableEq α] in
+omit [Fintype α] [DecidableEq α] in
 private theorem rightRank_reindexBond {D' : ℕ} (e : Fin D' ≃ Fin D₁)
     (U : MPTensor (α × α) (Fin D₁)) : r[reindexBond e U] = r[U] := by
   rw [rightRank]
@@ -332,9 +335,10 @@ omit [Fintype α] [DecidableEq α] in
 private def physicalFlip (U : MPTensor (α × α) (Fin D₁)) : MPTensor (α × α) (Fin D₁) :=
   fun (i, j) => U (j, i)
 
-omit [DecidableEq α] in
-private theorem rightRank_physicalFlip (U : MPTensor (α × α) (Fin D₁)) :
+omit [Fintype α] [DecidableEq α] in
+private theorem rightRank_physicalFlip [Finite α] (U : MPTensor (α × α) (Fin D₁)) :
     r[physicalFlip U] = ℓ[U] := by
+  have := Fintype.ofFinite α
   change (sourceCutM₂ U).transpose.rank = (sourceCutM₂ U).rank
   exact Matrix.rank_transpose (sourceCutM₂ U)
 
@@ -579,3 +583,46 @@ theorem IsMPU.index_mulTensor
 end MPOTensor
 
 end CompositionIndex
+
+section CompositionFlattening
+
+open scoped Matrix BigOperators Kronecker
+
+namespace MPOTensor
+
+variable {d D₁ D₂ : ℕ}
+
+/-- The normalized flattening of the composition tensor is the physical
+contraction of the two normalized flattenings, multiplied by the scalar
+$\sqrt d$.
+The auxiliary pairs are encoded by `finProdFinEquiv` in the same order as in
+`MPOTensor.mulTensor`.
+
+This combines the raw composition tensor in arXiv:1703.09188, proof of Theorem
+`IndexTh`, lines 837--841, with the normalization in equation
+`eq:transfer-op`, lines 336--340; it is not a separately stated result of the
+paper. -/
+lemma normalizedFlattening_mulTensor_apply [NeZero d]
+    (U : MPOTensor d D₁) (V : MPOTensor d D₂) (i k : Fin d) :
+    normalizedFlattening (mulTensor U V) (i, k) =
+      (Real.sqrt d : ℂ) •
+        (∑ j : Fin d,
+          (normalizedFlattening U) (i, j) ⊗ₖ (normalizedFlattening V) (j, k)).submatrix
+              finProdFinEquiv.symm finProdFinEquiv.symm := by
+  classical
+  have hd : (0 : ℝ) < d := by
+    exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne d)
+  have hsqrt : (Real.sqrt d : ℂ) ≠ 0 := by
+    exact_mod_cast Real.sqrt_ne_zero'.mpr hd
+  ext a b
+  simp only [normalizedFlattening, mulTensor_apply, Fintype.card_fin,
+    Matrix.smul_apply, Matrix.submatrix_apply, Matrix.sum_apply,
+    Matrix.kroneckerMap_apply, smul_eq_mul]
+  simp only [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  field_simp
+
+end MPOTensor
+
+end CompositionFlattening
