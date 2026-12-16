@@ -546,8 +546,18 @@ theorem hasWordExpansion_of_irreducible_finrank_le_four {d : ℕ}
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
       (∀ X ∈ S, ∀ v ∈ W, X *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤)
     (hDim : finrank ℂ S ≤ 4) : HasWordExpansion S := by
-  by_cases hd : d ≤ 3
-  · exact hasWordExpansion_of_irreducible_le_three hd S hIrr
+  by_cases hd : d ≤ 1
+  · rcases (by omega : d = 0 ∨ d = 1) with rfl | rfl
+    · intro p _ K _; simp [Module.finrank_zero_of_subsingleton]
+    · by_cases hBot : S = ⊥
+      · intro p _ K hKS
+        have hK : K = ⊥ := le_bot_iff.mp (hBot ▸ hKS)
+        rw [hK, finrank_bot]; exact Nat.zero_le _
+      · obtain ⟨G, hG, hGne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hBot
+        have hG00 : G 0 0 ≠ 0 := fun h0 => hGne (Matrix.ext fun i j => by
+          fin_cases i; fin_cases j; exact h0)
+        exact hasWordExpansion_of_unit_mem hG
+          ((Matrix.isUnit_iff_isUnit_det G).mpr (isUnit_iff_ne_zero.mpr (by simpa using hG00)))
   · intro p hp K hKS
     have hKleS : finrank ℂ K ≤ finrank ℂ S := finrank_mono hKS
     rcases (by omega : finrank ℂ K = 0 ∨ finrank ℂ K = 1 ∨ finrank ℂ K = 2 ∨

@@ -9,6 +9,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedAhat
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedNormForm
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticKoszulExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticSkewExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
 
 /-!
 # Full `HasWordExpansion` for all irreducible subspaces of `M_4(ℂ)`

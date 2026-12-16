@@ -15,7 +15,7 @@ import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 /-!
 # Sharp minimal supplied-root obstructions for Theorem 4.1 (`D = 3` non-faithful and `D = 6`)
 
-Sharp witness modules complementing `FaithfulBlockRootRank` for de las
+Sharp witness modules complementing `QuarticRootRank` for de las
 Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818:
 
 1. **Minimal non-faithful qutrit obstruction (`D = 3`):** A column-stochastic diagonal qutrit

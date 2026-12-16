@@ -137,25 +137,6 @@ end Matrix
 
 namespace Channel
 
-private theorem isIrreducible_wordSpan_one {ι : Type*} {D : ℕ}
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (hIrr : Kraus.IsIrreducibleFamily K) :
-    ∀ W : Submodule ℂ (Fin D → ℂ),
-      (∀ M ∈ Kraus.wordSpan K 1, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤ := fun W hW =>
-  Kraus.isIrreducibleAction_of_isIrreducibleFamily K hIrr W fun i v hv =>
-    hW (K i) (by rw [Kraus.wordSpan_one]; exact Submodule.subset_span ⟨i, rfl⟩) v hv
-
-private theorem choiRank_le_pow_of_hasWordExpansion {ι : Type*} [Fintype ι] {D p : ℕ}
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (hWE : Matrix.HasWordExpansion (Kraus.wordSpan K 1))
-    (hp : 0 < p) : choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p) := by
-  calc choiRank (Kraus.mapLM K)
-      = finrank ℂ (Kraus.wordSpan K 1) := choiRank_mapLM_eq_finrank_wordSpan_one K
-    _ ≤ finrank ℂ ((Kraus.wordSpan K 1) ^ p : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) := by
-        rw [← Matrix.wordExpand_self_eq_pow _ hp]; exact hWE p hp _ le_rfl
-    _ = choiRank ((Kraus.mapLM K) ^ p) := by
-        rw [← Kraus.wordSpan_eq_pow_one K p, ← Kraus.wordSpan_block_one,
-          ← choiRank_mapLM_eq_finrank_wordSpan_one]
-        exact congrArg choiRank (Kraus.transferMap_block K p)
-
 /-- **`D = 5` irreducible matrix-rank-`≤ 3` operator-span root-rank bound.**
 Every irreducible finite Kraus family `K` on `M_5(ℂ)` whose operator span consists of matrices of
 rank at most `3` satisfies `choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p)` for all

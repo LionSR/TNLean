@@ -19,13 +19,12 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
    (`hasWordExpansion_of_unit_mem_pow`).
 2. Irreducibility lemmas (`isIrreducible_iff_transpose`, `isIrreducible_map_conjByMat`,
    `no_right_ker_of_irreducible`, `no_left_ker_of_irreducible`) and the immediate
-   `HasWordExpansion` proofs for all irreducible subspaces of dimension `d ≤ 3`
-   (`hasWordExpansion_of_irreducible_le_three`) as well as all `(d - 1, 1)`-compressed irreducible
-   subspaces for `d ≥ 3` (`hasWordExpansion_of_compressed_pred_one`).
+   `HasWordExpansion` proof for all `(d - 1, 1)`-compressed irreducible subspaces for `d ≥ 3`
+   (`hasWordExpansion_of_compressed_pred_one`).
 
-**Scope restriction (word expansion for `d ≤ 3` and `(d - 1, 1)`-compressed):**
-Supplies the general `HasWordExpansion` framework plus the `d ≤ 3` and `(d - 1, 1)` branches
-feeding the unconditional `D = 4` and multi-4-block Theorem 4.1 proofs; see
+**Scope restriction (word expansion for `(d - 1, 1)`-compressed subspaces):**
+Supplies the general `HasWordExpansion` framework plus the `(d - 1, 1)` branch
+feeding the unconditional `D ≤ 4` and multi-4-block Theorem 4.1 proofs; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
@@ -433,29 +432,6 @@ theorem finrank_dotProduct_annihilator_add {d : ℕ} (U : Submodule ℂ (Fin d �
   have hr := LinearMap.finrank_range_add_finrank_ker f
   rw [hRange, finrank_top, Module.finrank_fin_fun, Module.finrank_fin_fun, hker] at hr
   omega
-
-/-- Every irreducible matrix subspace of dimension `d ≤ 3` satisfies `HasWordExpansion`. -/
-theorem hasWordExpansion_of_irreducible_le_three {d : ℕ} (hd : d ≤ 3)
-    (S₀ : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
-    (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
-      (∀ M ∈ S₀, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) :
-    HasWordExpansion S₀ := by
-  by_cases hBot : S₀ = ⊥
-  · intro p hp K hKS
-    have hKbot : K = ⊥ := le_bot_iff.mp (hBot ▸ hKS)
-    rw [hKbot, finrank_bot]; exact Nat.zero_le _
-  rcases (by omega : d = 0 ∨ (1 ≤ d ∧ d ≤ 2) ∨ d = 3) with rfl | ⟨hd1, hd2⟩ | rfl
-  · intro p hp K _; simp [Module.finrank_zero_of_subsingleton]
-  · obtain ⟨G, hG, hGu⟩ := exists_isUnit_mem_of_irreducible_le_two hd1 hd2 S₀ hBot hIrr
-    exact hasWordExpansion_of_unit_mem hG hGu
-  · obtain ⟨_, G, hGsq, hGu⟩ :=
-      exists_isUnit_mem_sq_and_finrank_le_sq_of_irreducible_fin_three S₀ hIrr
-    refine hasWordExpansion_of_unit_mem_pow (q := 2) (by norm_num)
-      (by rwa [pow_two]) hGu fun m hm hle K hKS => ?_
-    rcases (by omega : m = 1 ∨ m = 2) with rfl | rfl
-    · rw [wordExpand_one]
-    · rw [wordExpand_two]
-      exact finrank_le_finrank_mul_add_mul_of_irreducible_le_three (by omega) S₀ hIrr hKS
 
 /-- Every irreducible `(d - 1, 1)`-compressed subspace (`d ≥ 3`) satisfies `HasWordExpansion`. -/
 theorem hasWordExpansion_of_compressed_pred_one {d : ℕ} (hd : 3 ≤ d)
