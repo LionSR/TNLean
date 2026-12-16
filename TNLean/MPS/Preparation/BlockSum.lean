@@ -8,7 +8,6 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.Preparation.BlockSum
 
-import TNLean.MPS.Preparation.BlockSum.BlockSumError
 import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
 import TNLean.MPS.Preparation.BlockSum.CanonicalFixedPoint
 import TNLean.MPS.Preparation.BlockSum.CanonicalOneCopyState
@@ -33,8 +32,6 @@ import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
 import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockOverlap
 import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights
 import TNLean.MPS.Preparation.BlockSum.RepeatedSecondOrderBlockError
-import TNLean.MPS.Preparation.BlockSum.SecondOrderBlockError
-import TNLean.MPS.Preparation.BlockSum.SecondOrderBlockOverlap
 import TNLean.MPS.Preparation.BlockSum.SectorCopyCoordinates
 import TNLean.MPS.Preparation.BlockSum.ShortRangeGaplessCounterexample
 import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergGap

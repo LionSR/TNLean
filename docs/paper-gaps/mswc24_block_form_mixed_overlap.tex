@@ -364,43 +364,31 @@ bound.\footnote{Formal declarations:
     \leanid{MPSTensor.embeddedFixedPointPair_overlappingBlockSector} in
     \doclink{TNLean/MPS/Preparation/BlockSum/OverlappingBlockCounterexample}.}
 
-The corrected bound (\ref{eq:mswc24_mixed_corrected}) for blocks of multiplicity one
-and weight one, with its ingredients, is formalized.\footnote{Formal declarations:
-    \leanid{MPSTensor.exists_approximationError_le_overlappingBlockSum} and
-    \leanid{MPSTensor.exists_approximationError_le_mul_overlappingBlockSum} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/BlockSumError};
+The corrected bound (\ref{eq:mswc24_mixed_corrected}) and its second-order refinement
+(\ref{eq:mswc24_mixed_second_order}) are formalized directly in full generality for arbitrary
+multiplicities and arbitrary nonzero complex copy weights, with constants independent of the
+weights (subsuming the earlier multiplicity-one unit-weight, real-weight, and complex-weight
+stepping stones, which were retired); the positive-part perturbation, overlap ingredients, and
+one-copy state identification are formalized alongside them.\footnote{Formal declarations:
+    \leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum} and
+    \leanid{MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum} in
+    \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedOverlappingBlockWeights};
+    \leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_sq},
+    \leanid{MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq},
+    \leanid{MPSTensor.norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le} and
+    \leanid{MPSTensor.one_sub_div_le_two_mul_of_sq_sub_sq_le} in
+    \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedSecondOrderBlockError};
     \leanid{MPSTensor.exists_norm_polarPos_block_blockSum_sub_le} in
     \doclink{TNLean/MPS/Preparation/BlockSum/OverlappingBlockGram};
     \leanid{MPSTensor.mixedMapLM_blockSumPosLimit_apply},
     \leanid{MPSTensor.exists_norm_mpvOverlap_polarPosTensor_blockSum_sub_one_le} and
     \leanid{MPSTensor.exists_abs_norm_mpvState_blockSum_sq_sub_le} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/OverlappingBlockOverlap}.}
-
-The bound (\ref{eq:mswc24_mixed_second_order}) at the second-order rate, for blocks of
-multiplicity one and weight one and every $0<\gamma<1$, with its ingredients, is
-formalized.\footnote{Formal declarations:
-    \leanid{MPSTensor.exists_approximationError_le_overlappingBlockSum_sq},
-    \leanid{MPSTensor.exists_approximationError_le_mul_overlappingBlockSum_sq},
-    \leanid{MPSTensor.exists_norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_le} and
-    \leanid{MPSTensor.one_sub_norm_nonNormalApproxOverlap_blockSum_le} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/SecondOrderBlockError};
-    \leanid{MPSTensor.exists_abs_norm_mpvState_blockSum_sq_sub_le} in
     \doclink{TNLean/MPS/Preparation/BlockSum/OverlappingBlockOverlap};
-    \leanid{MPSTensor.exists_norm_mpvOverlap_polarPosTensor_blockSum_sub_one_le_sq},
-    \leanid{MPSTensor.mixedTransferMatrixLeft_blockSumPosLimit_mul_mul},
-    \leanid{MPSTensor.transferMap_blockSum_embeddedBlockState} and
     \leanid{MPSTensor.im_trace_mixedMapLM_ofPhysicalMatrixLM_fixedPointTensor} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/SecondOrderBlockOverlap};
+    \doclink{TNLean/MPS/Preparation/Polar/PolarCompression};
     \leanid{IsIdempotentElem.exists_norm_trace_pow_sub_one_le_sq} in
     \path{QICLean/Analysis/Norm/IdempotentTracePerturbation.lean}.}
 
-The bound (\ref{eq:mswc24_mixed_corrected}) for real weights $w_j\geq0$, not all zero, and
-multiplicity one, for every $0<\gamma<1$ and with a constant independent of the weights, is
-formalized as a case of complex weights below; the case of weight one is derived from
-it.\footnote{Formal declarations:
-    \leanid{MPSTensor.exists_approximationError_le_overlappingBlockSum_weight} and
-    \leanid{MPSTensor.exists_approximationError_le_mul_overlappingBlockSum_weight} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/BlockSumError}.}
 The counterexample (\ref{eq:mswc24_phase_overlap}), with the hypotheses of part~(ii) for it and
 the failure of the printed bound for $\mu=-1$, is formalized.\footnote{Formal declarations:
     \leanid{MPSTensor.nonNormalApproxOverlap_phaseBlockTensor_of_norm},
@@ -411,21 +399,16 @@ the failure of the printed bound for $\mu=-1$, is formalized.\footnote{Formal de
     \leanid{MPSTensor.isLeftCanonicalBNTPresentation_phaseBlockSector} and
     \leanid{MPSTensor.isLeftCanonicalBNTPresentation_and_not_approximationError_le_phaseBlock} in
     \doclink{TNLean/MPS/Preparation/BlockSum/PhaseWeightCounterexample}.}
-The bound (\ref{eq:mswc24_mixed_corrected}) for complex weights $\mu_j$, not all zero,
-multiplicity one, $\beta_j=\lvert\mu_j\rvert^N$ and every $0<\gamma<1$, with a constant
-independent of the weights, is formalized. Blocks of weight zero are dropped, and for nonzero
-weights the direct sum is the case of one copy of each block of
-\cite{gap:mswc24_repeated_block_corrected_state}, where the coefficients for the pairs on the one
-copy are $\lvert\mu_j\rvert^N$.\footnote{Formal declarations:
-    \leanid{MPSTensor.CopyWeights.single},
-    \leanid{MPSTensor.repeatedBlockSum_single},
-    \leanid{MPSTensor.nonNormalApproxOverlap_blockSum_eq_copyApproxOverlap},
-    \leanid{MPSTensor.blockSum_comp_of_eq_zero},
-    \leanid{MPSTensor.nonNormalApproxOverlap_comp_of_eq_zero},
-    \leanid{MPSTensor.ghzAmplitude_comp_of_eq_zero},
-    \leanid{MPSTensor.exists_approximationError_le_overlappingBlockSum_complexWeight} and
-    \leanid{MPSTensor.exists_approximationError_le_mul_overlappingBlockSum_complexWeight} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/BlockSumError}.}
+For complex weights with phases and the source's one-copy placement, the coefficients
+$\beta'_j=\beta_j(c_j/\mu_{j,k_j}^q)^M$ of \cite{gap:mswc24_repeated_block_corrected_state}
+reduce to $\beta'_j=\lvert\mu_j\rvert^N$ for multiplicity one, and the overlapping-blocks
+error bound holds with constants independent of the weights.\footnote{Formal declarations:
+    \leanid{MPSTensor.oneCopyWeight},
+    \leanid{MPSTensor.oneCopyWeight_of_subsingleton},
+    \leanid{MPSTensor.nonNormalApproxOverlap_repeatedBlockSum_oneCopy},
+    \leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_oneCopy} and
+    \leanid{MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum_oneCopy} in
+    \doclink{TNLean/MPS/Preparation/BlockSum/OneCopyPairState}.}
 
 \section{Numerical check}
 A script evaluates the overlap through $P$, using $V^\dagger B=P$ and the support
@@ -485,18 +468,18 @@ vanishes, and part~(ii) reduces to part~(i) for each block, with no condition
 $q=o(N)$. For multiplicity one the phase of $\mu_j$ can be absorbed into $A_j$,
 which stays normal with the same transfer map, so $\mu_j>0$ is no loss. The orthogonality
 at one block length $q_0$ also makes the mixed transfer matrices nilpotent,
-$E_{jj'}^{q_0}=0$, so every $\lambda_2$ bounds their eigenvalues and this repair is a case of the
-second statement below. It is formalized, for every $0<\gamma<1$ and with a constant
-independent of the weights.\footnote{Formal declarations:
+$E_{jj'}^{q_0}=0$, so every $\lambda_2$ bounds their eigenvalues and this repair is a special case
+of the general overlapping-blocks statement below (so the separate orthogonal-block corollary was
+retired). The orthogonal polar decomposition, approximating-vector reduction, and vanishing
+mixed transfer map are formalized.\footnote{Formal declarations:
     \leanid{Matrix.polarIso_sum_of_orthogonal} in
     \path{QICLean/Analysis/FunctionalCalculus/MatrixPolarUniqueness.lean};
     \leanid{MPSTensor.nonNormalApproxVector_blockSum} and
     \leanid{MPSTensor.mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero} in
     \doclink{TNLean/MPS/Preparation/BlockSum/OrthogonalBlockSum};
-    \leanid{MPSTensor.eq_zero_of_hasEigenvalue_mixedMapLM_of_conjTranspose_mul_eq_zero},
-    \leanid{MPSTensor.exists_approximationError_le_blockSum} and
-    \leanid{MPSTensor.exists_approximationError_le_mul_blockSum} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/BlockSumError}.}
+    subsuming error bounds in
+    \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedOverlappingBlockWeights} and
+    \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedSecondOrderBlockError}.}
 The orthogonality holds for instance when distinct blocks use disjoint sets of
 physical indices.
 

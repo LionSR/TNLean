@@ -36,8 +36,7 @@ needed. Applying `V^{⊗M}`, the state with the pairs on copy `k_j` and the coef
 (`oneCopyWeight`) is the corrected state `V^{⊗M} ∑ⱼ βⱼ L_j^{⊗M} |Ω_j⟩`
 (`nonNormalApproxVector_repeatedBlockSum_oneCopy`), and the two have the same overlap with the
 target (`nonNormalApproxOverlap_repeatedBlockSum_oneCopy`). For `m_j = 1`, `β'ⱼ = |μⱼ|^N`
-(`oneCopyWeight_of_subsingleton`), the coefficient of the complex-weight corollaries in
-`TNLean.MPS.Preparation.BlockSumError`. The error
+(`oneCopyWeight_of_subsingleton`), removing the double-counted phase of the weight. The error
 bounds for the corrected state therefore hold for the source's construction with these
 coefficients, for any phases of the weights
 (`exists_approximationError_le_repeatedOverlappingBlockSum_oneCopy`,
@@ -97,8 +96,7 @@ noncomputable def oneCopyWeight (μ : (j : Fin b) → Fin (m j) → ℂ) (k : (j
   bntWeight μ (M * q) j * ((copyNorm μ q j : ℂ) / μ j (k j) ^ q) ^ M
 
 /-- **The coefficient for a block of multiplicity one.** If block `j` has the single copy `k_j`,
-then `β'ⱼ = |μ_{j,k_j}|^N`, the coefficient of
-`MPSTensor.exists_approximationError_le_overlappingBlockSum_complexWeight`. -/
+then `β'ⱼ = |μ_{j,k_j}|^N`. -/
 theorem oneCopyWeight_of_subsingleton (μ : CopyWeights b m) (k : (j : Fin b) → Fin (m j))
     {j : Fin b} (hk : ∀ k' : Fin (m j), k' = k j) (q M : ℕ) :
     oneCopyWeight μ k q M j = ((‖μ j (k j)‖ ^ (M * q) : ℝ) : ℂ) := by

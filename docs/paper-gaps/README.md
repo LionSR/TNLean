@@ -1528,25 +1528,27 @@ For the log-depth preparation of matrix product states in arXiv:2307.01696:
   approximation-error lemma fails for the state of eq. (S7): for
   `A⁰ = diag(1, 3/5)`, `A¹ = diag(0, 4/5)` the error is at least `(9/25)^q/16`
   for `M ≥ 3`, which the printed rate `(N/q) e^{-γq/ξ_diag}` does not control
-  since the one-dimensional blocks leave `ξ_diag` unconstrained. Under the added
-  hypothesis that the `q`-site states of distinct blocks are orthogonal, the
-  block form holds for multiplicity one and part (ii) is proved with no
-  condition `q = o(N)`. For overlapping blocks with arbitrary multiplicities and
-  arbitrary nonzero complex copy weights, the second-order normalized-state
-  bounds `ε ≤ C y e^{C y}` and `ε ≤ C' y` (`y = M e^{-2γq/ξ}`, with `ξ`
-  incorporating the mixed transfer spectra) are now formalized for all `M ≥ 1`
-  in `RepeatedSecondOrderBlockError.lean` (combining the `M ≥ 2` relative-row
+  since the one-dimensional blocks leave `ξ_diag` unconstrained. When the
+  `q`-site states of distinct blocks are orthogonal, the block form holds for
+  multiplicity one and every mixed transfer map is nilpotent, so that case is
+  subsumed by the general overlapping-blocks bounds. For overlapping blocks
+  with arbitrary multiplicities and arbitrary nonzero complex copy weights, the
+  first- and second-order normalized-state bounds `ε ≤ C y e^{C y}` and
+  `ε ≤ C' y` (with `ξ` incorporating the mixed transfer spectra) are formalized
+  for all `M ≥ 1` in `RepeatedOverlappingBlockWeights.lean` and
+  `RepeatedSecondOrderBlockError.lean` (combining the `M ≥ 2` relative-row
   argument with the `M = 1` quadratic projection bound).
 - `mswc24_repeated_block_corrected_state.tex` records the corrected block form
   of the positive part for blocks with multiplicities, `P = ∑ⱼ cⱼ L_j P_j L_jᴴ`
   with `L_j = ∑ₖ (conj(μ_{j,k}^q)/cⱼ) K_{j,k}`, which is of rank one in the copy
   index, and the corrected approximating state `V^{⊗M} ∑ⱼ βⱼ L_j^{⊗M} |Ω_j⟩`
-  with the source's weights. For blocks whose `q`-site states are orthogonal,
-  part (ii) of the approximation-error lemma is proved for it with arbitrary
-  multiplicities and complex weights; for blocks whose states overlap it is
-  proved at the corrected rate for all nonzero complex weights, with constants
-  independent of the weights; numerical checks on the counterexamples are
-  recorded.
+  with the source's weights. Part (ii) of the approximation-error lemma is
+  proved for it in full generality for overlapping blocks (which subsumes
+  orthogonal blocks as a special case) at the corrected rate for all nonzero
+  complex weights, with constants independent of the weights, at first and
+  second order (`RepeatedOverlappingBlockWeights.lean`,
+  `RepeatedSecondOrderBlockError.lean`, and `OneCopyPairState.lean`); numerical
+  checks on the counterexamples are recorded.
 - `mswc24_repeated_overlap_small_weight_sum.tex` is a resolved scope restriction:
   for repeated blocks whose `q`-site states overlap, an earlier bound for the
   corrected state carried the factor `min(1, b)^{-1/2}` with `b = ∑ⱼ |βⱼ|²`. An

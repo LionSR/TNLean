@@ -2405,10 +2405,10 @@ in `MPS/Preparation/` uses it.
   `QuantumCircuit.IsOneRoundConversion.mulVec` (a unitary circuit after one round),
   `QuantumCircuit.isOneRoundConversion_withZeroAncillas_ghzState` (GHZ-type
   states in depth `2`), and in TNLean
-  `MPSPreparation.exists_isOneRoundConversion_sum_blockIsometryState`,
-  `MPSPreparation.exists_isOneRoundConversion_le_log_repeatedBlockSum`
+  `MPSPreparation.exists_isOneRoundConversion_blockIsometryState_of_isInjectiveOn`,
+  `MPSPreparation.exists_isOneRoundConversion_le_log_of_mpvState_ne_zero`
   and
-  `MPSPreparation.exists_isOneRoundConversion_le_log_of_mpvState_ne_zero`.
+  `MPSPreparation.exists_isOneRoundConversion_le_log`.
 - **Caveat:** the measurement is fixed in advance and in the computational
   basis; the correction is one product of single-site unitaries applied after
   all the measurements; the circuit `U'` is one second round of the source's

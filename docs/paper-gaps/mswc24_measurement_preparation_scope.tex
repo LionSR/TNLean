@@ -32,30 +32,27 @@ depth is $O(\log(N/\varepsilon))$'', for all translation-invariant MPS, short-
 or long-range correlated.
 
 \section{The statements formalized}
-\paragraph{Orthogonal blocks and block lengths dividing $N$.}
+\paragraph{Earlier orthogonal-block stepping stone (retired).}
 Let $A^i=\bigoplus_j\operatorname{diag}(\mu_{j,1},\dots,\mu_{j,m_j})\otimes A_j^i$
 with normal blocks $A_j$ in the gauge of eq.~(5) of the source and nonzero
-weights. The first formal statement prepares, with measurements, a unit vector
-of error at most $\varepsilon$ in depth at most $c\log(N/\varepsilon)$, for
-$N\geq2$, $0<\varepsilon\leq1$, and block lengths $q$ with
+weights. An earlier formal stepping stone prepared, with measurements, a unit
+vector of error at most $\varepsilon$ in depth at most $c\log(N/\varepsilon)$
+for $N\geq2$, $0<\varepsilon\leq1$, and block lengths $q$ with
 $a\log(N/\varepsilon)+b'\leq q\leq2(a\log(N/\varepsilon)+b')$ under three
-restrictions.\footnote{Formal declarations:
-    \leanid{MPSPreparation.exists_isOneRoundConversion_le_log_repeatedBlockSum}
-    and
-    \leanid{MPSPreparation.exists_isOneRoundConversion_copyApproxVector}
-    in \doclink{TNLean/MPS/Preparation/Measurement/NonNormalMeasurementPreparation}.}
+restrictions (since retired in favor of the general overlapping-block and
+arbitrary-tensor formalizations below):
 \begin{enumerate}
     \item The $q$-site states of distinct blocks are orthogonal. Without this the
           block form of the positive part fails
           \cite{gap:mswc24_block_form_mixed_overlap}, and the isometry $V$ of the
           blocked direct sum is no longer the sum of the isometries $V_j$ of the
-          blocks, which is what the block unitary of this statement implements.
+          blocks, which is what the block unitary of that stepping stone implemented.
     \item The block length $q$ divides $N$, so that the chain consists of
           $N/q$ blocks of $q$ sites, as in eq.~(10) of the source. Together with
-          the window above, this statement applies only to chain lengths $N$
-          with a divisor in this window, and it is vacuous for the others, for
+          the window above, that statement applied only to chain lengths $N$
+          with a divisor in this window, and was vacuous for the others, for
           instance for every large prime $N$.
-    \item The state prepared is the corrected approximating state of
+    \item The state prepared was the corrected approximating state of
           \cite{gap:mswc24_repeated_block_corrected_state}, which agrees with
           the state of eq.~(S7) when every multiplicity is one and every weight
           is positive.

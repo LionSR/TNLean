@@ -173,15 +173,20 @@ needs every blocked tensor $B_j$ to be injective, so that the vectors $\ket{s_j}
 unit vectors, and the error bound covers the shorter block lengths by
 $\varepsilon\leq1$ after enlarging the constants. The bound
 $\varepsilon\leq Cy\,e^{Cy}$, together with its $O$-form $\varepsilon\leq Cy$, is
-formalized under the same assumptions, with $y=Me^{-\gamma q/\xi}$, at every $q\geq0$ and $M\geq1$ with
-$\beta\neq0$.\footnote{Formal declarations:
+formalized in full generality for overlapping blocks (and hence in particular for orthogonal
+blocks, whose mixed transfer matrices are nilpotent), at first order with
+$y=Me^{-\gamma q/\xi}$ and at second order with $y=Me^{-2\gamma q/\xi}$, at every $q\geq0$ and
+$M\geq1$ with $\beta\neq0$.\footnote{Formal declarations:
     \leanid{MPSTensor.polarIso_block_repeatedBlockSum},
     \leanid{MPSTensor.polarPos_block_repeatedBlockSum} and
     \leanid{MPSTensor.copyApproxVector_repeatedBlockSum} in
     \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedBlockSum};
-    \leanid{MPSTensor.exists_approximationError_le_repeatedBlockSum} and
-    \leanid{MPSTensor.exists_approximationError_le_mul_repeatedBlockSum} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/BlockSumError}.} The orthogonality
+    \leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum} and
+    \leanid{MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum} in
+    \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedOverlappingBlockWeights};
+    \leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_sq} and
+    \leanid{MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq} in
+    \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedSecondOrderBlockError}.} The orthogonality
 restriction is the one recorded in \cite{gap:mswc24_block_form_mixed_overlap},
 where for two overlapping blocks of multiplicity one the error lies between
 $\tau^{2q}/16$ (for $N/q\geq3$) and $(N/q)\tau^{2q}$, with $\tau$ the eigenvalue of their mixed transfer
@@ -352,12 +357,11 @@ $M=5$ and $q=3,5,7,9,11,13$.
 \section{What is formalized with phases}
 The identity (\ref{eq:mswc24_rc_one_copy}), the equality of the overlaps of the source's state
 with the coefficients (\ref{eq:mswc24_rc_one_copy_weight}) and of the corrected state, the value
-$\beta'_j=\lvert\mu_j\rvert^N$ for a block with one copy, and the error bounds for the source's
-state with these coefficients are formalized, for complex weights of any phase: for blocks
-whose $q$-site states are orthogonal, $\varepsilon\leq Cy\,e^{Cy}$ and $\varepsilon\leq C'y$
-at every $q\geq1$ and $M\geq1$ with $\beta\neq0$, and for overlapping blocks the bound
-(\ref{eq:mswc24_rc_overlap_bound}) at every $q\geq1$, for all nonzero weights with constants
-independent of the weights.\footnote{Formal declarations:
+$\beta'_j=\lvert\mu_j\rvert^N$ for a block with one copy, and the overlapping-blocks error bound
+(\ref{eq:mswc24_rc_overlap_bound}) for the source's state with these coefficients (which includes
+orthogonal blocks as the special case where the mixed transfer matrices are nilpotent) are
+formalized at every $q\geq1$ and $M\geq1$ with $\beta\neq0$, for all nonzero complex weights with
+constants independent of the weights.\footnote{Formal declarations:
     \leanid{Matrix.polarIso_mul_eq_zero} in \path{QICLean/Analysis/FunctionalCalculus/MatrixPolarUniqueness.lean};
     \leanid{MPSTensor.polarIso_block_repeatedBlockSum_mul_pairEmbedding},
     \leanid{MPSTensor.oneCopyWeight},
@@ -365,10 +369,7 @@ independent of the weights.\footnote{Formal declarations:
     \leanid{MPSTensor.nonNormalApproxOverlap_repeatedBlockSum_oneCopy},
     \leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_oneCopy} and
     \leanid{MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum_oneCopy}
-    in \doclink{TNLean/MPS/Preparation/BlockSum/OneCopyPairState};
-    \leanid{MPSTensor.exists_approximationError_le_repeatedBlockSum_oneCopy} and
-    \leanid{MPSTensor.exists_approximationError_le_mul_repeatedBlockSum_oneCopy} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/BlockSumError}.} The failure of the coefficients
+    in \doclink{TNLean/MPS/Preparation/BlockSum/OneCopyPairState}.} The failure of the coefficients
 $\sum_k\lvert\mu_{j,k}\rvert^N$ and $c_j^M$ is checked numerically and not formalized.
 
 \bibliographystyle{alpha}

@@ -32,9 +32,10 @@ sites. The coefficients $\beta_j=\mu_j^N$ of
 $V^{\otimes M}$ in \cite[eqs.~(S6) and (S7)]{Malz2024Preparation} they count the
 phase $u_j^N$ twice, and already for orthogonal blocks the approximating state
 does not converge (Lemma~\ref{thm:ldp_approximation_error_phase_weights}). As
-recorded in \cite{gap:mswc24_block_form_mixed_overlap}, with
-$\beta_j=\lvert\mu_j\rvert^N$ it converges at the rate of
-Lemma~\ref{thm:ldp_approximation_error_complex_weights}.
+recorded in \cite{gap:mswc24_block_form_mixed_overlap}, for multiplicity one
+replacing $\beta_j$ by $\beta'_j=\lvert\mu_j\rvert^N$
+(Definition~\ref{def:ldp_one_copy_weight}) restores convergence as a special
+case of Lemma~\ref{thm:ldp_approximation_error_one_copy}.
 
 % **False source result:** refutes Lemma 1'(ii) of arXiv:2307.01696 for two
 % orthogonal blocks of multiplicity one with weights 1 and -1;
@@ -126,76 +127,13 @@ Lemma~\ref{thm:ldp_approximation_error_complex_weights}.
     $r=e^{-\gamma/\xi_{\mathrm{diag}}}<1$ is eventually below one.
 \end{proof}
 
-% **False source (eqs. (S5)-(S7), complex weights):** beta_j = |mu_j|^N in place
-% of the coefficients mu_j^N that eqs. (S6) and (S7) take from eq. (S4); Local
-% fix of the rate as in thm:ldp_approximation_error_overlapping_weights;
-% docs/paper-gaps/mswc24_block_form_mixed_overlap.tex.
-\begin{lemma}[Approximation error for complex weights]
-    \label{thm:ldp_approximation_error_complex_weights}
-    \lean{MPSTensor.exists_approximationError_le_overlappingBlockSum_complexWeight,
-        MPSTensor.exists_approximationError_le_mul_overlappingBlockSum_complexWeight,
-        MPSTensor.CopyWeights.single, MPSTensor.repeatedBlockSum_single,
-        MPSTensor.nonNormalApproxOverlap_blockSum_eq_copyApproxOverlap,
-        MPSTensor.blockSum_comp_of_eq_zero,
-        MPSTensor.nonNormalApproxOverlap_comp_of_eq_zero,
-        MPSTensor.ghzAmplitude_comp_of_eq_zero}
-    \leanok
-    \uses{def:ldp_non_normal_fixed_point,def:correlation_length,def:ldp_repeated_block_sum,def:ldp_one_copy_weight,lem:ldp_one_copy_state,thm:ldp_approximation_error_repeated_overlapping}
-    Let $A^i=\bigoplus_{j=1}^b\mu_jA_j^i$ be the direct sum with complex weights $\mu_j$
-    of normal blocks $A_j$ in the gauge (\ref{eq:ldp_normal_gauge}), with positive
-    definite fixed points $\rho_j$ of trace one, each placed on its own bond coordinates.
-    Let $\lambda_2\in\C$ bound the moduli of the eigenvalues other than one of every
-    transfer map $\E_{A_j}$ and the moduli of all eigenvalues of the mixed transfer maps
-    $\E_{jj'}$, $j\neq j'$, let $\xi$ be its correlation length, and let $0<\gamma<1$.
-    Form the approximating state $\widetilde\phi_N$ of
-    Definition~\ref{def:ldp_non_normal_fixed_point} with the pairs of the $\rho_j$ on the
-    bond coordinates of their blocks and $\beta_j=\lvert\mu_j\rvert^N$. There are
-    constants $C,C'>0$ such that for all weights $\mu$ not all zero, every block length
-    $q$ and every $M\geq1$, with $N=qM$ and $y=Me^{-\gamma q/\xi}$,
-    \begin{align*}
-        \varepsilon(\widetilde\phi_N,\phi_N)\leq C'y
-        \qquad\text{and}\qquad
-        \varepsilon(\widetilde\phi_N,\phi_N)\leq Cy\,e^{Cy}.
-    \end{align*}
-    Relative to \cite[Lemma~1$'$(ii)]{Malz2024Preparation} for blocks of multiplicity one,
-    this replaces the coefficients $\beta_j=\mu_j^N$ that
-    \cite[eqs.~(S6) and (S7)]{Malz2024Preparation} take from
-    \cite[eq.~(S4)]{Malz2024Preparation} by $\beta_j=\lvert\mu_j\rvert^N$, replaces
-    $\xi_{\mathrm{diag}}$ by
-    $\max(\xi_{\mathrm{diag}},\xi_{\mathrm{off\text{-}diag}})$, and extends the range
-    $0<\gamma<1/2$ to $0<\gamma<1$. The constants do not depend on the weights, and the
-    normalization $\lvert\mu_j\rvert\leq1$ with one weight of modulus one is not needed.
-    As recorded in \cite{gap:mswc24_block_form_mixed_overlap}
-    (Lemma~\ref{thm:ldp_approximation_error_phase_weights}), with $\beta_j=\mu_j^N$
-    the bound is false.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    If $q=0$ then $y=M\geq1$ and the bound holds with $C\geq1$, since
-    $\varepsilon\leq1$; let $q\geq1$. A block of weight zero contributes nothing to $A$,
-    and its coefficient $\beta_j=0$ removes its pairs from the approximating state; the
-    normalization $\sum_l\lvert\beta_l\rvert^2$ is unchanged. So the blocks of weight zero
-    may be dropped, and for each of the finitely many sets of remaining blocks it
-    suffices to prove the bound for nonzero weights, with a constant that does not
-    depend on them; the largest of these constants serves for all weights. For nonzero
-    weights, $A$ is the direct sum of Definition~\ref{def:ldp_repeated_block_sum} with
-    one copy of each block. By Definition~\ref{def:ldp_one_copy_weight} the coefficients
-    for the pairs on the one copy are $\beta'_j=\lvert\mu_j\rvert^N$, and by
-    Lemma~\ref{lem:ldp_one_copy_state}(6) the overlap of $\widetilde\phi_N$ with
-    $\ket{\phi_N}$ is that of the corrected state with the coefficients $\mu_j^N$, not all
-    zero. Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping} bounds it, with a
-    constant independent of the weights.
-\end{proof}
-
 %% ==================================================
 %% Copies with weights of different phases.
 %% False source (eq. (S7), coefficients): with the pairs of each block on one
 %% of its copies, the coefficients beta_j of eq. (S4) are replaced by
 %% beta_j (c_j / mu_{j,k_j}^q)^M;
 %% docs/paper-gaps/mswc24_repeated_block_corrected_state.tex.
-%% Scope restriction (orthogonal blocks) and Local fix (rate of the overlapping
-%% blocks), as for thm:ldp_approximation_error_repeated_orthogonal_blocks and
+%% Local fix (rate of the overlapping blocks), as for
 %% thm:ldp_approximation_error_repeated_overlapping;
 %% docs/paper-gaps/mswc24_block_form_mixed_overlap.tex.
 %% ==================================================
@@ -209,12 +147,10 @@ Definition~\ref{def:ldp_repeated_block_state} the coefficients are those of
 \cite[eq.~(S4)]{Malz2024Preparation}, $\beta_j=\sum_k\mu_{j,k}^N$, because the
 isometry $L_j$ of Definition~\ref{def:ldp_repeated_block_sum} carries the phases
 $\overline{\mu_{j,k}^q}/c_j$ of the copies:
-Lemmas~\ref{thm:ldp_approximation_error_repeated_orthogonal_blocks}
-and~\ref{thm:ldp_approximation_error_repeated_overlapping} hold for complex weights.
+Lemmas~\ref{thm:ldp_approximation_error_repeated_overlapping}
+and~\ref{lem:ldp_repeated_approximation_second_order} hold for complex weights.
 As recorded in \cite{gap:mswc24_repeated_block_corrected_state}, neither
-$\sum_k\lvert\mu_{j,k}\rvert^N$, the coefficient of
-Lemma~\ref{thm:ldp_approximation_error_complex_weights} for one copy, nor $c_j^M$
-works in their place. The
+$\sum_k\lvert\mu_{j,k}\rvert^N$ nor $c_j^M$ works in their place. The
 source's construction itself, with the pairs of each block on one of its copies,
 converges once its coefficients are changed: the partial isometry $V$ sends the
 pairs placed on one copy to a multiple of the pairs placed by $L_j$.
@@ -232,8 +168,7 @@ pairs placed on one copy to a multiple of the pairs placed by $L_j$.
         \beta_j=\sum_k\mu_{j,k}^N.
     \end{align*}
     If block $j$ has the single copy $k_j$, then
-    $\beta'_j=\lvert\mu_{j,k_j}\rvert^N$, the coefficient of
-    Lemma~\ref{thm:ldp_approximation_error_complex_weights}. Since the weights are
+    $\beta'_j=\lvert\mu_{j,k_j}\rvert^N$. Since the weights are
     nonzero, $\beta'\neq0$ whenever $\beta\neq0$.
 \end{definition}
 
@@ -298,47 +233,40 @@ pairs placed on one copy to a multiple of the pairs placed by $L_j$.
 \end{proof}
 
 % **False source (eq. (S7), coefficients):** beta'_j in place of beta_j;
-% Scope restriction (orthogonal blocks) for the first two declarations; Local fix
-% of the rate for the last two;
+% Local fix of the rate;
 % docs/paper-gaps/mswc24_repeated_block_corrected_state.tex.
 \begin{lemma}[Approximation error with the pairs on one copy]
     \label{thm:ldp_approximation_error_one_copy}
-    \lean{MPSTensor.exists_approximationError_le_repeatedBlockSum_oneCopy,
-        MPSTensor.exists_approximationError_le_mul_repeatedBlockSum_oneCopy,
-        MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_oneCopy,
+    \lean{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_oneCopy,
         MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum_oneCopy}
     \leanok
-    \uses{lem:ldp_one_copy_state,def:ldp_one_copy_weight,thm:ldp_approximation_error_repeated_orthogonal_blocks,thm:ldp_approximation_error_repeated_overlapping,def:correlation_length}
+    \uses{lem:ldp_one_copy_state,def:ldp_one_copy_weight,thm:ldp_approximation_error_repeated_overlapping,def:correlation_length}
     Let $A$ be the direct sum with multiplicities of
     Definition~\ref{def:ldp_repeated_block_sum}, with normal blocks $A_j$ in the gauge
     (\ref{eq:ldp_normal_gauge}) and positive definite fixed points $\rho_j$ of trace one,
-    let $0<\gamma<1$, and let $\widetilde\phi_N$ be the approximating state of
+    let $\lambda_2$ bound the moduli of the eigenvalues other than one of every transfer
+    map $\E_{A_j}$ and the moduli of all eigenvalues of the mixed transfer maps
+    $\E_{jj'}$, $j\neq j'$, with correlation length $\xi$, let $0<\gamma<1$, and let
+    $\widetilde\phi_N$ be the approximating state of
     Definition~\ref{def:ldp_non_normal_fixed_point} with the pairs of $\rho_j$ on the
     copies $k_j$ and the coefficients $\beta'_j$ of
     Definition~\ref{def:ldp_one_copy_weight} in place of $\beta_j$. Let
-    $y=Me^{-\gamma q/\xi}$.
-    \begin{enumerate}
-        \item Let $\lambda_2$ bound the moduli of the eigenvalues other than one of every
-              transfer map $\E_{A_j}$, with correlation length $\xi$. There are
-              $C,C'>0$ such that for all nonzero complex weights, every choice of the
-              copies $k_j$, every block length $q\geq1$ at which the $q$-site
-              states of distinct blocks are orthogonal and every $M\geq1$ with
-              $\beta\neq0$, $\varepsilon(\widetilde\phi_N,\phi_N)\leq Cy\,e^{Cy}$ and
-              $\varepsilon(\widetilde\phi_N,\phi_N)\leq C'y$.
-        \item Let $\lambda_2$ also bound the moduli of all eigenvalues of the mixed
-              transfer maps $\E_{jj'}$, $j\neq j'$. There are $C,C'>0$ such that for all
-              nonzero complex weights, every choice of the copies $k_j$, every $q\geq1$
-              and every $M\geq1$ with $\beta\neq0$,
-              $\varepsilon(\widetilde\phi_N,\phi_N)\leq Cy\,e^{Cy}$ and
-              $\varepsilon(\widetilde\phi_N,\phi_N)\leq C'y$.
-    \end{enumerate}
+    $y=Me^{-\gamma q/\xi}$. There are $C,C'>0$ such that for all nonzero complex
+    weights, every choice of the copies $k_j$, every $q\geq1$ and every $M\geq1$ with
+    $\beta\neq0$,
+    \begin{align*}
+        \varepsilon(\widetilde\phi_N,\phi_N)\leq Cy\,e^{Cy},
+        \qquad\varepsilon(\widetilde\phi_N,\phi_N)\leq C'y.
+    \end{align*}
     Relative to \cite[Lemma~1$'$(ii)]{Malz2024Preparation} for the source's construction,
     this replaces the coefficients $\beta_j$ that
     \cite[eq.~(S7)]{Malz2024Preparation} takes from
     \cite[eq.~(S4)]{Malz2024Preparation} by $\beta'_j$, for weights of any phase, in the
-    scopes of Lemmas~\ref{thm:ldp_approximation_error_repeated_orthogonal_blocks}
-    and~\ref{thm:ldp_approximation_error_repeated_overlapping}. As recorded in
-    \cite{gap:mswc24_repeated_block_corrected_state}
+    scope of Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping}. For blocks of
+    multiplicity one, $\beta'_j=\lvert\mu_{j,k_j}\rvert^N$
+    (Definition~\ref{def:ldp_one_copy_weight}), and when distinct blocks have orthogonal
+    $q$-site states the mixed transfer maps are nilpotent so $\xi_{\mathrm{off\text{-}diag}}$
+    drops out. As recorded in \cite{gap:mswc24_repeated_block_corrected_state}
     (Lemmas~\ref{thm:ldp_approximation_error_repeated_block}
     and~\ref{thm:ldp_approximation_error_phase_weights}), with the coefficients
     $\beta_j$ the bound is false.
@@ -347,6 +275,5 @@ pairs placed on one copy to a multiple of the pairs placed by $L_j$.
     \leanok
     By Lemma~\ref{lem:ldp_one_copy_state}(6) the overlap is that of the corrected state
     with the coefficients $\beta_j$, which
-    Lemmas~\ref{thm:ldp_approximation_error_repeated_orthogonal_blocks}
-    and~\ref{thm:ldp_approximation_error_repeated_overlapping} bound.
+    Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping} bounds.
 \end{proof}

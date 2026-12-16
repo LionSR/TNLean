@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Preparation.BlockSum.RelativePolarCompression
-import TNLean.MPS.Preparation.BlockSum.SecondOrderBlockError
 
 /-!
 # Second-order approximation for repeated overlapping blocks
@@ -116,6 +115,45 @@ theorem exists_norm_relative_row_overlap_sub_ite_le_exp_sq
       have h0 : 0 ≤ C₀ * K ^ 2 := by positivity
       gcongr
 
+private lemma norm_lt_one_of_exp_neg_div_correlationLength_lt_one {lam₂ : ℂ} {γ : ℝ}
+    (hγ0 : 0 < γ) (hx1 : Real.exp (-γ / correlationLength lam₂) < 1) : ‖lam₂‖ < 1 := by
+  rw [neg_div_correlationLength, Real.exp_lt_one_iff] at hx1
+  have hlog : Real.log ‖lam₂‖ < 0 := by
+    by_contra h
+    nlinarith [not_lt.mp h]
+  rcases (norm_nonneg lam₂).lt_or_eq with hpos | h0
+  · exact (Real.log_neg_iff hpos).mp hlog
+  · rw [← h0, Real.log_zero] at hlog; exact absurd hlog (lt_irrefl 0)
+
+private lemma norm_sum_star_mul_sum_div_sub_one_le {b : ℕ} {β : Fin b → ℂ} {w : Fin b → Fin b → ℂ}
+    {bb : ℝ} (hbb : 0 < bb) (hbb_eq : bb = ∑ l, ‖β l‖ ^ 2)
+    (hβle : ∀ j, ‖β j‖ ≤ Real.sqrt bb) :
+    ‖(∑ j, star (β j) * ∑ j', β j' * w j j') / (bb : ℂ) - 1‖ ≤
+      ∑ p : Fin b × Fin b, ‖w p.fst p.snd - (if p.fst = p.snd then 1 else 0)‖ := by
+  have hbbC : (bb : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hbb.ne'
+  have hrw : (∑ j, star (β j) * ∑ j', β j' * w j j') / (bb : ℂ) - 1 =
+      (∑ p : Fin b × Fin b, star (β p.fst) * β p.snd *
+        (w p.fst p.snd - (if p.fst = p.snd then 1 else 0))) / (bb : ℂ) := by
+    rw [eq_div_iff hbbC, sub_mul, div_mul_cancel₀ _ hbbC, one_mul]
+    simp only [hbb_eq, Complex.ofReal_sum, Fintype.sum_prod_type, mul_sub,
+      Finset.sum_sub_distrib, Finset.mul_sum, mul_ite, mul_one, mul_zero,
+      Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    congr 1
+    · refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun j' _ => by ring
+    · refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Complex.star_def, Complex.conj_mul']; push_cast; ring
+  rw [hrw, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hbb, div_le_iff₀ hbb]
+  refine (norm_sum_le _ _).trans ?_
+  rw [Finset.sum_mul]
+  refine Finset.sum_le_sum fun p _ => ?_
+  rw [norm_mul, norm_mul, norm_star, mul_comm _ bb]
+  gcongr
+  calc ‖β p.fst‖ * ‖β p.snd‖ ≤ Real.sqrt bb * Real.sqrt bb := by
+        gcongr
+        · exact hβle p.fst
+        · exact hβle p.snd
+    _ = bb := Real.mul_self_sqrt hbb.le
+
 set_option maxHeartbeats 800000 in
 -- The quadratic-rate algebra adds a layer of `x ^ 2` manipulations over the linear-rate
 -- assembly, pushing elaboration past the default heartbeat budget.
@@ -153,30 +191,21 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
       (x ^ 2) ^ q := fun q => by
     rw [Real.exp_neg_mul_div_eq_pow, exp_neg_two_mul_div_correlationLength]
   simp_rw [hxq]
-  -- The trivial bound `ε ≤ 1` suffices whenever `C M x^{2q} ≥ 1`.
   have htriv : ∀ (C : ℝ), 1 ≤ C → ∀ (μ : CopyWeights b m) (q M : ℕ) [NeZero M],
       1 ≤ C * ((M : ℝ) * (x ^ 2) ^ q) →
       1 - ‖copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
           (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ‖ ≤
-        C * (M * (x ^ 2) ^ q) * Real.exp (C * (M * (x ^ 2) ^ q)) := fun C hC μ q M _ hu => by
+        C * (M * (x ^ 2) ^ q) * Real.exp (C * (M * (x ^ 2) ^ q)) := fun C _ μ q M _ hu => by
     have h2 : 1 ≤ Real.exp (C * (M * (x ^ 2) ^ q)) := Real.one_le_exp (by linarith)
-    have h3 : 0 ≤ ‖copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
-        (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ‖ := norm_nonneg _
-    nlinarith
+    nlinarith [norm_nonneg (copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
+      (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ)]
   rcases le_or_gt 1 x with hx1 | hx1
   · -- For `e^{-γ/ξ} ≥ 1` the rate is at least `1` and the bound is trivial.
     refine ⟨1, one_pos, fun μ q M _ _ _ => htriv 1 le_rfl μ q M ?_⟩
     have := one_le_pow₀ (one_le_pow₀ hx1 (n := 2)) (n := q)
     have hM : (1 : ℝ) ≤ M := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne M)
     nlinarith
-  have hl : ‖lam₂‖ < 1 := by
-    rw [hx_def, neg_div_correlationLength, Real.exp_lt_one_iff] at hx1
-    have hlog : Real.log ‖lam₂‖ < 0 := by
-      by_contra h
-      nlinarith [not_lt.1 h]
-    rcases (norm_nonneg lam₂).lt_or_eq with hpos | h0
-    · exact (Real.log_neg_iff hpos).1 hlog
-    · rw [← h0, Real.log_zero] at hlog; exact absurd hlog (lt_irrefl 0)
+  have hl : ‖lam₂‖ < 1 := norm_lt_one_of_exp_neg_div_correlationLength_lt_one hγ0 hx1
   have hz := fun j j' => exists_norm_relative_row_overlap_sub_ite_le_exp_sq hι hdisj
     hN hA hσ htr hfix hl hlam hmix hγ0 hγ hx1 j j'
   choose C₀ hC₀ q₀ hgen using hz
@@ -266,33 +295,9 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
     simp only [hxq] at h
     exact h hsmallp
   -- The rescaled overlap: `∑ⱼ conj(βⱼ) zⱼ = b (1 + O(∑ |w - δ|))`.
-  set δ' := ∑ p : Fin b × Fin b, ‖w p.1 p.2 - (if p.1 = p.2 then 1 else 0)‖
+  set δ' := ∑ p : Fin b × Fin b, ‖w p.fst p.snd - (if p.fst = p.snd then 1 else 0)‖
   have hSz : ‖Sz / (bb : ℂ) - 1‖ ≤ δ' := by
-    have hbbC : (bb : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 hbb.ne'
-    have hrw : Sz / (bb : ℂ) - 1 = (∑ p : Fin b × Fin b, star (β p.1) * β p.2 *
-        (w p.1 p.2 - (if p.1 = p.2 then 1 else 0))) / (bb : ℂ) := by
-      rw [eq_div_iff hbbC, sub_mul, div_mul_cancel₀ _ hbbC, one_mul]
-      simp only [Sz, hzw, bb, Complex.ofReal_sum, Fintype.sum_prod_type, mul_sub,
-        Finset.sum_sub_distrib, Finset.mul_sum, mul_ite, mul_one, mul_zero,
-        Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-      congr 1
-      · refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun j' _ => ?_
-        ring
-      · refine Finset.sum_congr rfl fun j _ => ?_
-        rw [Complex.star_def, Complex.conj_mul']
-        push_cast
-        ring
-    rw [hrw, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hbb, div_le_iff₀ hbb]
-    refine (norm_sum_le _ _).trans ?_
-    rw [Finset.sum_mul]
-    refine Finset.sum_le_sum fun p _ => ?_
-    rw [norm_mul, norm_mul, norm_star, mul_comm _ bb]
-    gcongr
-    calc ‖β p.1‖ * ‖β p.2‖ ≤ Real.sqrt bb * Real.sqrt bb := by
-          gcongr
-          · exact hβle p.1
-          · exact hβle p.2
-      _ = bb := Real.mul_self_sqrt hbb.le
+    simpa only [Sz, hzw] using norm_sum_star_mul_sum_div_sub_one_le hbb rfl hβle
   have hNq : M * q ≠ 0 := Nat.mul_ne_zero (NeZero.ne M) hq0
   have ht2 : |(t / Real.sqrt bb) ^ 2 - 1| ≤ Kt * x ^ (M * q) := by
     have h := hnorm (Real.sqrt bb) β hβle (M * q)
@@ -310,13 +315,11 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
     (div_nonneg (norm_nonneg _) hsb.le) (by simpa using hSz) (by simpa using ht2)
   rw [div_eq_inv_mul] at hmain
   have hkey : (t / Real.sqrt bb)⁻¹ * ‖Sz / (bb : ℂ)‖ = t⁻¹ * ‖num‖ := by
-    rw [hnum, norm_mul, norm_div, norm_inv, Complex.norm_real,
-      Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hsb, abs_of_pos hbb,
-      inv_div]
+    rw [hnum, norm_mul, norm_div, norm_inv, Complex.norm_real, Complex.norm_real,
+      Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hsb, abs_of_pos hbb, inv_div]
     rcases eq_or_ne t 0 with ht | ht
     · simp [ht]
-    · field_simp
-      rw [Real.sq_sqrt hbb.le, mul_comm]
+    · field_simp; rw [Real.sq_sqrt hbb.le, mul_comm]
   rw [hkey] at hmain
   -- At least two blocks make the target-norm error quadratic in x^q.
   have hη : Kt * x ^ (M * q) ≤ Kt * u := by
@@ -658,6 +661,26 @@ theorem norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le
   rw [hu, hWu] at hproj
   exact hproj.trans hdist
 
+/-- If `t² ≥ 1/2` and `t² - s² ≤ X` with `X ≥ 0` and `s ≥ 0`, then `1 - s/t ≤ 2 X`. -/
+theorem one_sub_div_le_two_mul_of_sq_sub_sq_le {s t X : ℝ} (hs : 0 ≤ s) (ht0 : 0 ≤ t)
+    (ht : 1 / 2 ≤ t ^ 2) (hX0 : 0 ≤ X) (hX : t ^ 2 - s ^ 2 ≤ X) : 1 - s / t ≤ 2 * X := by
+  have htpos : 0 < t := by
+    rcases ht0.lt_or_eq with h | h
+    · exact h
+    · rw [← h] at ht; norm_num at ht
+  rcases le_or_gt t s with hts | hts
+  · have : 1 ≤ s / t := (one_le_div htpos).mpr hts
+    linarith
+  · have hr0 : 0 ≤ s / t := div_nonneg hs ht0
+    have hr1 : s / t < 1 := (div_lt_one htpos).mpr hts
+    have h1 : 1 - s / t ≤ 1 - (s / t) ^ 2 := by nlinarith
+    have h2 : 1 - (s / t) ^ 2 = (t ^ 2 - s ^ 2) / t ^ 2 := by
+      field_simp
+    have h3 : (t ^ 2 - s ^ 2) / t ^ 2 ≤ 2 * X := by
+      rw [div_le_iff₀ (by positivity)]
+      nlinarith
+    linarith
+
 /-- **Second-order normalized-state error for one block (`M = 1`).** Under the hypotheses of
 `exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le`, the corrected
 approximating state for a single block of `q` sites satisfies `ε ≤ C exp(-2γ q/ξ)` for every
@@ -696,14 +719,7 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_one
   · refine ⟨1, one_pos, fun μ q _ => htriv 1 μ q ?_⟩
     rw [one_mul]
     exact one_le_pow₀ (one_le_pow₀ hx1 (n := 2)) (n := q)
-  have hl : ‖lam₂‖ < 1 := by
-    rw [hx_def, neg_div_correlationLength, Real.exp_lt_one_iff] at hx1
-    have hlog : Real.log ‖lam₂‖ < 0 := by
-      by_contra h
-      nlinarith [not_lt.1 h]
-    rcases (norm_nonneg lam₂).lt_or_eq with hpos | h0
-    · exact (Real.log_neg_iff hpos).1 hlog
-    · rw [← h0, Real.log_zero] at hlog; exact absurd hlog (lt_irrefl 0)
+  have hl : ‖lam₂‖ < 1 := norm_lt_one_of_exp_neg_div_correlationLength_lt_one hγ0 hx1
   obtain ⟨K, hK, q₀, hrow⟩ := exists_norm_relativeRow_sub_le hι hdisj hN hA hσ htr hfix
     hl hlam hmix hγ0 hγ hx1
   obtain ⟨Kt, hKt, hnorm⟩ := exists_abs_sum_norm_sq_sum_mpv_sub_le hN hA hσ htr hfix

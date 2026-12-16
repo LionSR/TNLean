@@ -72,12 +72,9 @@ error of an approximating state `φ~_N` by `ε = 1 - |⟨φ~_N|φ_N⟩|`. This f
 `⟨φ~_N|φ_N⟩` for the corrected approximating state `V^{⊗M} ∑ⱼ αⱼ L_j^{⊗M} |Ω_j⟩` of
 `TNLean.MPS.Preparation.RepeatedBlockSum` (`copyApproxOverlap`) and writes it as the unnormalized
 overlap divided by the two norms (`copyApproxOverlap_eq`). The error bounds are
-`MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum` and its corollaries in
-`TNLean.MPS.Preparation.BlockSumError`.
-
-**Local fix (corrected fixed-point state):** the approximating state is the corrected state of
-`TNLean.MPS.Preparation.RepeatedBlockSum`, not the state of eq. (S7), which fails for `m_j ≥ 2`.
-Documented in `docs/paper-gaps/mswc24_repeated_block_corrected_state.tex`.
+`MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum` in
+`TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights` and its second-order refinement
+in `TNLean.MPS.Preparation.BlockSum.RepeatedSecondOrderBlockError`.
 
 ### Main declarations
 

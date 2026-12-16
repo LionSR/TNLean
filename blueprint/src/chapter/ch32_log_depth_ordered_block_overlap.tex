@@ -18,6 +18,34 @@ here is a project result.
     gives the identity.
 \end{proof}
 
+\begin{lemma}[Trace identity and weighted norm for polar compression]
+    \label{lem:ldp_polar_compression_trace}
+    \lean{MPSTensor.trace_mixedMapLM_ofPhysicalMatrixLM_fixedPointTensor,
+        MPSTensor.im_trace_mixedMapLM_ofPhysicalMatrixLM_fixedPointTensor,
+        MPSTensor.norm_sqrtWeightLM_fixedPointTensor,
+        MPSTensor.norm_sqrtWeightLM_eq_one}
+    \leanok
+    \uses{def:prep_fixed_point_tensor}
+    Let $\sigma\ge0$ be a matrix on the virtual space $\C^D$ and let
+    $P_{\infty,\sigma}$ be its fixed-point tensor.
+    \begin{enumerate}
+        \item For a $D^2\times D^2$ matrix $H$, read as a tensor $X$ with physical
+              index the output pair,
+              $\Tr\sum_i X^i\sigma(P_{\infty,\sigma}^i)^\dagger
+                  =\Tr\bigl(H(\sqrt\sigma^{\,\mathsf T}\otimes\sigma)\bigr)$, which is
+              real when $H$ and $\sigma$ are Hermitian.
+        \item If $\Tr\sigma=1$, the vector $(P_{\infty,\sigma}^i\sqrt\sigma)_i$ has
+              norm one, and so has $(X^i\sqrt\sigma)_i$ for any tensor $X$ satisfying
+              $\Tr\E_X(\sigma)=1$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    Part~(1) is an entrywise computation using $P_{\infty,\sigma}^{(l,r)}=\sqrt\sigma\ket l\bra r$,
+    and $\overline{\Tr(HW)}=\Tr((HW)^\dagger)=\Tr(WH)$ for Hermitian $H$ and $W$. For part~(2),
+    the squared norm of $(X^i\sqrt\sigma)_i$ equals $\Tr\E_X(\sigma)$, which is $\Tr\sigma=1$ for
+    $P_{\infty,\sigma}$.
+\end{proof}
+
 \begin{lemma}[Nonnegative polar compression coefficient]
     \label{thm:ldp_polar_compression_nonnegative}
     \lean{MPSTensor.mixedMapLM_polarPosTensor_fixedPointTensor_trace_nonneg}
@@ -29,9 +57,9 @@ here is a project result.
     Then $\alpha$ is real and nonnegative.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:ldp_overlapping_overlaps_second_order}
+    \uses{lem:ldp_polar_compression_trace}
     For the positive polar matrix $G$ of the physical matrix of $B$,
-    the trace identity in Lemma~\ref{lem:ldp_overlapping_overlaps_second_order}
+    the trace identity in Lemma~\ref{lem:ldp_polar_compression_trace}(1)
     gives $\alpha=\Tr(G((\sqrt\sigma)^{\mathsf T}\otimes\sigma))$.
     Both factors are positive semidefinite, so their trace product is
     real and nonnegative.
@@ -49,9 +77,10 @@ here is a project result.
         =\lVert\iota(P)-\iota(P_\infty)\rVert^2/2$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:ldp_unit_vector_deficit,thm:ldp_positive_part_overlap_second_order,lem:ldp_overlapping_overlaps_second_order,thm:ldpolar_blocked_transfer}
+    \uses{thm:ldp_unit_vector_deficit,thm:ldp_positive_part_overlap_second_order,lem:ldp_polar_compression_trace,thm:ldpolar_blocked_transfer}
     The positive polar tensor has the same transfer map as $B$. Thus
-    $\lVert\iota(P)\rVert=\lVert\iota(P_\infty)\rVert=1$ and
+    $\lVert\iota(P)\rVert=\lVert\iota(P_\infty)\rVert=1$ by
+    Lemma~\ref{lem:ldp_polar_compression_trace}(2), and
     $\langle\iota(P_\infty),\iota(P)\rangle=\alpha$.
     Lemma~\ref{thm:ldp_unit_vector_deficit} gives the deficit identity, and
     the nonnegativity of the squared distance gives $\operatorname{Re}\alpha\le1$.

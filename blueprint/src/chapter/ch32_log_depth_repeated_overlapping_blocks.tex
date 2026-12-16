@@ -249,11 +249,39 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     Lemma~\ref{lem:ldp_relative_positive_part}(3) gives the exponential bound.
 \end{proof}
 
+\begin{lemma}[Powers of an element compressed by an idempotent]
+    \label{thm:ldp_idempotent_compressed_second_order}
+    \lean{IsIdempotentElem.exists_norm_trace_pow_sub_one_le_sq}
+    \leanok
+    \uses{thm:ldp_idempotent_second_order}
+    Let $e$ be an idempotent of a normed algebra over $\C$, and let $\Tr$ be linear with
+    $\Tr(xy)=\Tr(yx)$, $\lvert\Tr x\rvert\le K\lVert x\rVert$ and $\Tr e=1$. There is $C>0$
+    such that every $T$ with $eTe=\alpha e$ for a real $\alpha\le1$,
+    $\lVert T-e\rVert\le\delta$ and $1-\alpha\le\delta^2$ satisfies, for $M\ge2$ and
+    $CM\delta^2<1$,
+    \begin{align*}
+        \bigl\lvert\Tr T^M-1\bigr\rvert\le C(M\delta^2)\,e^{CM\delta^2}.
+    \end{align*}
+\end{lemma}
+\begin{proof}
+    \leanok
+    This is~\cite[``Powers of an element compressed by an
+        idempotent'']{QICLean2026Blueprint}.
+    From $CM\delta^2<1$ with $C\ge4$ one gets $\delta\le1$ and $\alpha\ge3/4$. For
+    $Z=\alpha^{-1}T-e$, one has $eZe=0$, $T=\alpha(e+Z)$, and
+    $\lVert Z\rVert\le\alpha^{-1}(\lVert T-e\rVert+(1-\alpha)\lVert e\rVert)
+        \le2(1+\lVert e\rVert)\delta$, so the blocks of $Z$ are bounded by a multiple $z$ of
+    $\delta$ with $z\le1/2$. Lemma~\ref{thm:ldp_idempotent_second_order} bounds
+    $\lvert\Tr(e+Z)^M-1\rvert$ by a multiple of $M\delta^2e^{cM\delta^2}$. Finally
+    $\Tr T^M-1=\alpha^M(\Tr(e+Z)^M-1)+(\alpha^M-1)$, with $0\le\alpha^M\le1$ and
+    $1-\alpha^M\le M(1-\alpha)\le M\delta^2$.
+\end{proof}
+
 \begin{lemma}[Second-order overlaps of the relative rows]
     \label{lem:ldp_relative_overlaps_second_order}
     \lean{MPSTensor.exists_norm_relative_row_overlap_sub_ite_le_sq}
     \leanok
-    \uses{lem:ldp_relative_diagonal_deficit,lem:ldp_relative_overlaps,lem:ldp_shared_overlap_estimates}
+    \uses{lem:ldp_relative_diagonal_deficit,lem:ldp_relative_overlaps,lem:ldp_shared_overlap_estimates,thm:ldp_idempotent_compressed_second_order}
     With the notation of Lemma~\ref{lem:ldp_relative_diagonal_deficit}, let $\sigma_k$ be a
     positive semidefinite fixed point of $\E_{A_k}$ of trace one for every block $k$, and
     let $j,j'$ be blocks. There is $C>0$ such that for all nonzero weights, all $q\geq1$,
@@ -267,8 +295,8 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     For $j=j'$ the mixed transfer map of $H_{jj}$ and $F_j$ is within $O(\delta)$ of the
     idempotent $X\mapsto\Tr(X)\sigma_j$, and its trace against $\sigma_j$ is $\alpha_j$,
     which is $1$ up to $O(\delta^2)$ by
-    Lemma~\ref{lem:ldp_relative_diagonal_deficit}(3); the idempotent power estimate of
-    Lemma~\ref{lem:ldp_shared_overlap_estimates} gives the bound. For $j\neq j'$ the
+    Lemma~\ref{lem:ldp_relative_diagonal_deficit}(3);
+    Lemma~\ref{thm:ldp_idempotent_compressed_second_order} gives the bound. For $j\neq j'$ the
     limit of $H_{jj'}$ is zero, so the mixed transfer map has norm $O(\delta)$ and its
     $M$-th power has norm $O(\delta^M)$, which is $O(M\delta^2)$ for $M\geq2$ under the
     smallness condition.
@@ -304,7 +332,9 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
 
 \begin{lemma}[One-block quadratic projection for repeated overlapping blocks]
     \label{lem:ldp_repeated_one_block_second_order}
-    \lean{MPSTensor.norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le,
+    \lean{MPSTensor.norm_sq_sub_norm_inner_sq_div_le,
+        MPSTensor.one_sub_div_le_two_mul_of_sq_sub_sq_le,
+        MPSTensor.norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le,
         MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_sq_one}
     \leanok
     \uses{lem:ldp_relative_positive_part, lem:ldp_relative_overlaps,
@@ -337,9 +367,7 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
 \begin{proof}
     \leanok
     \uses{lem:ldp_relative_positive_part, lem:ldp_relative_overlaps,
-        lem:ldp_repeated_overlapping_overlaps, lem:ldp_shared_overlap_estimates,
-        lem:ldp_overlapping_one_block_second_order,
-        thm:ldp_approximation_error_overlapping_second_order}
+        lem:ldp_repeated_overlapping_overlaps, lem:ldp_shared_overlap_estimates}
     For part~(1), work in pair coordinates and set $e=\sum_a\ket{a,a}$ on the full bond space and
     $e_j=\sum_a\ket{a,a}$ on block $j$. From the definition of the copy isometries,
     $L_j^\dagger e=(\beta_j/c_j)e_j$. Put $\eta=\sum_j\beta_jL_je_j$,
@@ -354,8 +382,10 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
         (P-P_\infty)C^{-1}\eta=Pe-W=u-W.
     \end{align*}
     Further, $\lVert u\rVert=\lVert\phi_1(P)\rVert=\lVert\phi_q(A)\rVert$ and
-    $\braket{W}{u}=\sum_j\overline{\beta_j}\braket{\phi_1(F_j)}{\phi_1(L_j^\dagger P)}$. Applying
-    Lemma~\ref{lem:ldp_overlapping_one_block_second_order}(3) gives
+    $\braket{W}{u}=\sum_j\overline{\beta_j}\braket{\phi_1(F_j)}{\phi_1(L_j^\dagger P)}$.
+    Since $\lVert W\rVert^2=B>0$, the identity
+    $\lVert u-W\rVert^2-(\lVert u\rVert^2-\lvert\braket Wu\rvert^2/B)
+        =\lvert B-\braket Wu\rvert^2/B\geq0$ gives
     $\lVert u\rVert^2-\lvert\braket{W}{u}\rvert^2/B\leq\lVert u-W\rVert^2
         \leq\lVert(P-P_\infty)C^{-1}\rVert^2\lVert\eta\rVert^2$, proving part~(1).
 
@@ -366,8 +396,8 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     Lemma~\ref{lem:ldp_shared_overlap_estimates}(6) with $R=\sqrt B$ gives
     $\bigl\lvert\lVert\phi_q(A)\rVert^2/B-1\bigr\rvert\leq K_tx^q\leq1/2$ once $4K_t^2\leq C$, so
     $\lVert\phi_q(A)\rVert^2/B\geq1/2$. Dividing part~(1) by $B$ and applying the elementary
-    inequality $1-s/t\leq2(t^2-s^2)$ for $t^2\geq1/2$ from
-    Lemma~\ref{thm:ldp_approximation_error_overlapping_second_order} yields
+    inequality $1-s/t\leq2(t^2-s^2)$ for $s\geq0$, $t^2\geq1/2$ (immediate for $s\geq t$, and
+    $1-s/t\leq1-s^2/t^2=(t^2-s^2)/t^2\leq2(t^2-s^2)$ for $0\leq s<t$) yields
     $\varepsilon\leq2(\sum_j D_j)K^2x^{2q}\leq Cx^{2q}$.
 \end{proof}
 
@@ -393,6 +423,10 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     \end{align*}
     The constants do not depend on the copy weights or on
     $B=\sum_j\lvert\beta_j\rvert^2>0$; the power sums may cancel arbitrarily closely.
+    For the overlapping blocks of Lemma~\ref{thm:ldp_approximation_error_overlapping_blocks}
+    the error is at least $(9/25)^q/16$ for $M\geq3$, with $3/5$ the eigenvalue of their mixed
+    transfer map and $\lambda_2=3/5$ admissible, so the exponent $2\gamma q/\xi$ cannot be
+    replaced by $cq/\xi$ with $c>2$ \cite{gap:mswc24_block_form_mixed_overlap}.
 \end{lemma}
 \begin{proof}
     \leanok
