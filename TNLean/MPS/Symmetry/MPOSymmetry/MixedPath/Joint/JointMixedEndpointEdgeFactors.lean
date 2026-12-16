@@ -100,8 +100,8 @@ theorem jointMixedEndpointBase_firstPhysical_mul_inclusion
     (A₀ : (x : Fin r) → MPSTensor d₀ (D₀ x))
     (A₁ : (x : Fin r) → MPSTensor d₁ (D₁ x)) (x : Fin r) (i : Fin d₀) :
     jointMixedEndpointBase A₀ A₁ x (jointMixedFirstPhysicalIndex d₁ D₀ D₁ i) *
-        Matrix.coordinateInclusion (Fin.castAddEmb (D₁ x)) =
-      Matrix.coordinateInclusion (Fin.castAddEmb (D₁ x)) * A₀ x i := by
+        Matrix.coordinateInclusion (Fin.castAddEmb (n := D₀ x) (D₁ x)) =
+      Matrix.coordinateInclusion (Fin.castAddEmb (n := D₀ x) (D₁ x)) * A₀ x i := by
   classical
   rw [Matrix.mul_coordinateInclusion]
   ext a b
@@ -116,9 +116,9 @@ Source: arXiv:2203.12563, Section 5, lines 1695–1704. -/
 theorem jointMixedEndpointBase_inclusion_adjoint_mul_firstPhysical
     (A₀ : (x : Fin r) → MPSTensor d₀ (D₀ x))
     (A₁ : (x : Fin r) → MPSTensor d₁ (D₁ x)) (x : Fin r) (i : Fin d₀) :
-    (Matrix.coordinateInclusion (Fin.castAddEmb (D₁ x)))ᴴ *
+    (Matrix.coordinateInclusion (Fin.castAddEmb (n := D₀ x) (D₁ x)))ᴴ *
         jointMixedEndpointBase A₀ A₁ x (jointMixedFirstPhysicalIndex d₁ D₀ D₁ i) =
-      A₀ x i * (Matrix.coordinateInclusion (Fin.castAddEmb (D₁ x)))ᴴ := by
+      A₀ x i * (Matrix.coordinateInclusion (Fin.castAddEmb (n := D₀ x) (D₁ x)))ᴴ := by
   classical
   rw [Matrix.conjTranspose_coordinateInclusion_mul]
   ext a b
@@ -136,7 +136,7 @@ private theorem firstEdge_trace
     (i : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) (j : Fin d₀) :
     jointMixedFirstEdgeBoundaryMap A₀ A₁ X (i, j) =
       ∑ x, Matrix.trace ((jointMixedEndpointBase A₀ A₁ x i *
-        Matrix.coordinateInclusion (Fin.castAddEmb (D₁ x))) *
+        Matrix.coordinateInclusion (Fin.castAddEmb (n := D₀ x) (D₁ x))) *
           (A₀ x j * ((X x).submatrix (Fin.castAdd (D₁ x)) id))) := by
   change blockInsertedGroundSpaceMap _ _ 2 X _ = _
   simp only [blockInsertedGroundSpaceMap_apply, Finset.sum_apply,
@@ -157,7 +157,7 @@ private theorem lastEdge_trace
     (X : (x : Fin r) → Matrix (Fin (D₀ x + D₁ x)) (Fin (D₀ x + D₁ x)) ℂ)
     (i : Fin d₀) (j : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
     jointMixedLastEdgeBoundaryMap A₀ A₁ X (i, j) =
-      ∑ x, Matrix.trace (((Matrix.coordinateInclusion (Fin.castAddEmb (D₁ x)))ᴴ *
+      ∑ x, Matrix.trace (((Matrix.coordinateInclusion (Fin.castAddEmb (n := D₀ x) (D₁ x)))ᴴ *
           jointMixedEndpointBase A₀ A₁ x j) *
         ((X x).submatrix id (Fin.castAdd (D₁ x)) * A₀ x i)) := by
   change blockInsertedGroundSpaceMap _ _ 2 X _ = _
@@ -171,7 +171,7 @@ private theorem lastEdge_trace
   simp only [Kraus.evalWord, Matrix.mul_one,
     jointMixedEndpointBase_firstPhysical_mul_inclusion]
   rw [Matrix.trace_mul_comm _ (X x)]
-  rw [Matrix.trace_mul_comm ((Matrix.coordinateInclusion (Fin.castAddEmb (D₁ x)))ᴴ *
+  rw [Matrix.trace_mul_comm ((Matrix.coordinateInclusion (Fin.castAddEmb (n := D₀ x) (D₁ x)))ᴴ *
     jointMixedEndpointBase A₀ A₁ x j)]
   simp only [← Matrix.mul_assoc, Matrix.mul_coordinateInclusion, Fin.coe_castAddEmb]
 
@@ -222,10 +222,10 @@ theorem jointMixedFirstBoundaryExtraction_surjective :
       Matrix (Fin (D₀ x + D₁ x)) (Fin (D₀ x + D₁ x)) ℂ =>
         fun x => (X x).submatrix (Fin.castAdd (D₁ x)) id) := by
   intro Y
-  refine ⟨fun x => Matrix.coordinateInclusion (Fin.castAddEmb (D₁ x)) * Y x, ?_⟩
+  refine ⟨fun x => Matrix.coordinateInclusion (Fin.castAddEmb (n := D₀ x) (D₁ x)) * Y x, ?_⟩
   funext x
-  change (Matrix.coordinateInclusion (Fin.castAddEmb (D₁ x)) * Y x).submatrix
-    (Fin.castAddEmb (D₁ x)) id = Y x
+  change (Matrix.coordinateInclusion (Fin.castAddEmb (n := D₀ x) (D₁ x)) * Y x).submatrix
+    (Fin.castAddEmb (n := D₀ x) (D₁ x)) id = Y x
   rw [← Matrix.conjTranspose_coordinateInclusion_mul, ← Matrix.mul_assoc,
     Matrix.coordinateInclusion_isometry, Matrix.one_mul]
 
@@ -236,10 +236,10 @@ theorem jointMixedLastBoundaryExtraction_surjective :
       Matrix (Fin (D₀ x + D₁ x)) (Fin (D₀ x + D₁ x)) ℂ =>
         fun x => (X x).submatrix id (Fin.castAdd (D₁ x))) := by
   intro Y
-  refine ⟨fun x => Y x * (Matrix.coordinateInclusion (Fin.castAddEmb (D₁ x)))ᴴ, ?_⟩
+  refine ⟨fun x => Y x * (Matrix.coordinateInclusion (Fin.castAddEmb (n := D₀ x) (D₁ x)))ᴴ, ?_⟩
   funext x
-  change (Y x * (Matrix.coordinateInclusion (Fin.castAddEmb (D₁ x)))ᴴ).submatrix
-    id (Fin.castAddEmb (D₁ x)) = Y x
+  change (Y x * (Matrix.coordinateInclusion (Fin.castAddEmb (n := D₀ x) (D₁ x)))ᴴ).submatrix
+    id (Fin.castAddEmb (n := D₀ x) (D₁ x)) = Y x
   rw [← Matrix.mul_coordinateInclusion, Matrix.mul_assoc,
     Matrix.coordinateInclusion_isometry, Matrix.mul_one]
 
