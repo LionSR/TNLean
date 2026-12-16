@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.MixedBoundaryGram
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
 import QICLean.Kraus.MixedMap.Gap
-import QICLean.Analysis.Norm.OperatorNormConvergence
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
@@ -145,7 +145,7 @@ theorem mixedPhysicalObservableTransfer_appendObservable
       rw [← (Fin.appendEquiv k l).sum_comp, Fintype.sum_prod_type]
       rfl
   refine LinearMap.ext fun Y ↦ ?_
-  rw [Module.End.mul_apply, mixedPhysicalObservableTransfer_apply, hsum]
+  rw [mul_apply_eq_comp, mixedPhysicalObservableTransfer_apply, hsum]
   simp_rw [hsum, mixedPhysicalObservableTransfer_apply, appendObservable_append,
     List.ofFn_fin_append, Kraus.evalWord_append, Matrix.conjTranspose_mul,
     Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul,

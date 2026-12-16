@@ -386,11 +386,12 @@ for every $g$, including the identity Weyl element. This is the
 Jen\v{c}ov\'a--Ruskai Appendix calculation in arXiv:0903.2895v4,
 lines 1313--1343; the resulting common-resolvent equality occurs in
 Section~4, lines 652--674. The relative-entropy equality methods underlying
-this argument are reviewed in Ref.~\cite{Cirac2021Matrix}.\footnote{Formal
-declarations:
-\leanid{Matrix.weyl_resolvent_defect_identity} and
-\leanid{Matrix.weyl_resolvent_eq_of_defect_eq_zero} in
-\path{TNLean/Channel/Schwarz/PetzEqualityPrerequisites.lean}.}
+this argument are reviewed in Ref.~\cite{Cirac2021Matrix}.\footnote{The formal
+library establishes the common-resolvent defect step directly at general
+singular-support generality via
+\leanid{Matrix.supportSourceBQuadratic_sum_sub_nonneg} and
+\leanid{Matrix.supportLeftRightSupportInv_mulVec_sourceB_eq_of_defect_eq_zero}
+in \path{QICLean/Entropy/Relative/SupportSourceDefect.lean}.}
 
 Define
 \begin{align}
@@ -431,16 +432,12 @@ is integrable. A zero gap gives almost-everywhere vanishing, and continuity
 then gives pointwise vanishing for every $t>0$. Since $t/(1+t)>0$, the
 source-$B$ defect vanishes, and
 Eq.~(\ref{eq:cpsv16_ssa_equality_hayashi_markov_common_resolvent}) follows.%
-\footnote{Formal declarations:
-\leanid{Matrix.quantumRelativeEntropy_smul_posDef},
-\leanid{Matrix.weylRelativeEntropyGap_eq_zero_of_partialTraceRight_eq},
-\leanid{Matrix.quantumRelativeEntropy_resolvent_integral},
-\leanid{Matrix.weyl_relativeEntropy_gap_integral},
-\leanid{Matrix.weyl_sourceB_defect_eq_zero_of_gap_eq_zero},
-\leanid{Matrix.weyl_resolvent_eq_of_relativeEntropy_gap_eq_zero}, and
-\leanid{Matrix.weyl_resolvent_eq_of_partialTraceRight_eq} in
-\path{TNLean/Analysis/RelativeEntropyResolventIntegral.lean} and
-\path{TNLean/Channel/Schwarz/WeylRelativeEntropyIntegral.lean}.}
+\footnote{In the formal library, the retired positive-definite stepping stones
+are superseded by the general support-domain results
+\leanid{Matrix.quantumRelativeEntropy_smul_support} in
+\path{QICLean/Entropy/Relative/SupportIntegral.lean} and
+\leanid{Matrix.weyl_supportRelativeModular_resolvent_mulVec_eq_of_partialTraceRight_eq}
+in \path{QICLean/Entropy/Recovery/WeylSupportRelativeEntropyEquality.lean}.}
 
 Define the relative modular matrix
 \begin{align}
@@ -475,11 +472,12 @@ declarations:
 \leanid{Matrix.mulVec_sqrt_mulVec_eq_of_mulVec_resolvent_mulVec_eq},
 \leanid{Matrix.sourceB_resolvent_eq_relativeModular}, and
 \leanid{Matrix.relativeModular_sqrt_mulVec_vec_one} in
-\path{TNLean/Analysis/ResolventFunctionalCalculus.lean}; and
-\leanid{Matrix.weyl_sqrt_ratio_eq_of_partialTraceRight_eq},
-\leanid{Matrix.weyl_identity_sandwich_of_partialTraceRight_eq}, and
-\leanid{Matrix.partialTraceRightPetzMap_eq_of_relativeEntropy_eq_posDef} in
-\path{TNLean/Channel/Schwarz/WeylRelativeEntropyIntegral.lean}.}
+\path{TNLean/Analysis/ResolventFunctionalCalculus.lean}; and, at general
+singular-support generality superseding the positive-definite specialization,
+\leanid{Matrix.weyl_support_sqrt_ratio_eq_of_partialTraceRight_eq},
+\leanid{Matrix.weyl_support_identity_sandwich_of_partialTraceRight_eq}, and
+\leanid{Matrix.partialTraceRightPetzMap_eq_of_relativeEntropy_eq} in
+\path{QICLean/Entropy/Recovery/WeylSupportPetzRecovery.lean}.}
 Thus partial-trace equality implies raw Petz recovery for positive definite
 inputs. The support-domain argument below extends this result to singular
 inputs.

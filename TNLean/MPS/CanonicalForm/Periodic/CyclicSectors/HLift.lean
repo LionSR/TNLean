@@ -5,6 +5,8 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.OrbitSum
 import QICLean.Channel.Schwarz.Basic
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.Irreducible.Growth.KernelDescent
 import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
 
 /-!
@@ -72,9 +74,12 @@ theorem hFixUpgrade_of_peripheral
   let F : MatrixEnd D := T ^ period
   have hDpos : 0 < D := Nat.pos_of_ne_zero (NeZero.ne D)
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
-    Kraus.exists_posSemidef_fixedPoint A hTP hDpos
+    IsPositiveMap.exists_posSemidef_fixedPoint (E := E)
+      (Kraus.isPositiveMap_mapLM A)
+      (Kraus.isTracePreservingMap_mapLM_of_isTP A hTP) hDpos
   have hρ_pd : ρ.PosDef :=
-    Kraus.posSemidef_fixedPoint_isPosDef_of_irreducible A hIrr ρ hρ_psd hρ_ne hρ_fix
+    posDef_of_posSemidef_eigenvector_irreducible E
+      (Kraus.isPositiveMap_mapLM A) hIrr ρ 1 hρ_psd hρ_ne (by simpa using hρ_fix)
   have hT_cp : IsCPMap T := by
     simpa [T, Kraus.transferMap_apply, Kraus.map] using
       Kraus.isCPMap_mapLM (K := fun i => (A i)ᴴ)

@@ -8,6 +8,7 @@ import TNLean.MPS.Transfer.Spectrum.QuantitativeGap
 import QICLean.Channel.TransferMatrix.Basic
 import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 import QICLean.Analysis.Topology.NewtonIdempotent
+import QICLean.Channel.Irreducible.Ergodicity
 
 /-!
 # Transfer-map convergence for primitive canonical-form blocks
@@ -108,21 +109,25 @@ theorem rg_flow_converges_of_isInjective [NeZero D] (A : MPSTensor d D)
           Filter.atTop
           (nhds (E_infty ρ)) := by
   -- Obtain the unique positive-definite fixed point (quantum Perron-Frobenius).
-  obtain ⟨ρ₀, hufp⟩ := Kraus.injective_transfer_unique_fixed_point' A hInj hNorm
-  have htr : Matrix.trace ρ₀ ≠ 0 := ne_of_gt hufp.pos_def.trace_pos
+  obtain ⟨ρ₀, _, hρ₀_pd, hρ₀_fix, -⟩ :=
+    IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible
+      (E := Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A)
+      (Kraus.isTracePreservingMap_mapLM_of_isTP A hNorm)
+      (Kraus.injective_implies_irreducibleCP A hInj)
+  have htr : Matrix.trace ρ₀ ≠ 0 := ne_of_gt hρ₀_pd.trace_pos
   -- The witness is the rank-one fixed-point projection P(X) = (tr X / tr ρ₀) • ρ₀.
   refine ⟨fixedPointProj ρ₀ htr,
     fixedPointProj_mul_self (ρ := ρ₀) (htr := htr), fun X => ?_⟩
   -- Exponential convergence bound from QuantitativeGap.
   obtain ⟨C, δ, hC, hδ, hδ1, hbound⟩ :=
-    exponential_convergence_of_primitive A hNorm hInj ρ₀ hufp.pos_def hufp.fixed
+    exponential_convergence_of_primitive A hNorm hInj ρ₀ hρ₀_pd hρ₀_fix
   -- Step 1: E^n X → P X for all n (not just 2^n).
   have h_allN : Filter.Tendsto (fun n => (Kraus.mapLM A ^ n) X)
       Filter.atTop (nhds (fixedPointProj ρ₀ htr X)) := by
     -- Norm bound: ‖(E^n) X - P X‖ ≤ C · (1-δ)^n · ‖X‖.
     have h_norm_bound : ∀ n, ‖(Kraus.mapLM A ^ n) X - fixedPointProj ρ₀ htr X‖ ≤
         C * (1 - δ) ^ n * ‖X‖ := fun n => by
-      simpa [Module.End.pow_apply] using hbound n X
+      simpa [pow_apply_eq_iterate] using hbound n X
     -- The bounding sequence C · (1-δ)^n · ‖X‖ → 0.
     have h_rate : Filter.Tendsto (fun n => C * (1 - δ) ^ n * ‖X‖)
         Filter.atTop (nhds 0) := by

@@ -7,7 +7,7 @@ import QICLean.Analysis.Real.ComplexSqrt
 import Mathlib.LinearAlgebra.Matrix.Kronecker
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Data.Matrix.Basis
-import QICLean.Algebra.Module.DirectSumBlockDiagonal
+import QICLean.Algebra.Module.FinSpanOfFinrank
 import QICLean.Representation.Character.Theta
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
@@ -234,7 +234,7 @@ private theorem exists_thetaSquared_split (ρ : Representation ℂ G V) (S : I �
       ext v
       change (thetaOperator ρ ^ 2) (ρ g v) = _
       rw [thetaOperator_sq_apply_of_multiplicity_one ρ (S k) (hm k)
-        ((S k).apply_mem_toSubmodule g v.2), hd]
+        ((S k).apply_mem_toSubmodule g v.property), hd]
       rfl
     change LinearMap.toMatrix' (e.conj (f (.inr g))) = _
     rw [he (.inr g)]
@@ -357,7 +357,7 @@ private theorem exists_thetaOrthonormal_split (ρ : Representation ℂ G V)
       ext v
       change (thetaOperator ρ ^ 2) (ρ g v) = _
       rw [thetaOperator_sq_apply_of_multiplicity_one ρ (S k) (hm k)
-        ((S k).apply_mem_toSubmodule g v.2), hd]
+        ((S k).apply_mem_toSubmodule g v.property), hd]
       rfl
     change LinearMap.toMatrix c.toBasis c.toBasis (f (.inr g)) = _
     rw [he]

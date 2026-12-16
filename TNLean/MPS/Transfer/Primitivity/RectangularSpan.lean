@@ -15,7 +15,6 @@ import QICLean.Kraus.Wielandt.RectangularSpan.Growth
 import QICLean.Algebra.Matrix.MatrixMulRange
 import QICLean.Kraus.Wielandt.RectangularSpan.Universality
 import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
-import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.NilpIndex
 import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Sharp
 
 /-!

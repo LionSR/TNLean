@@ -8,7 +8,7 @@ import TNLean.MPS.Tensor.BondReindex
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import QICLean.Analysis.Topology.GramMatrixLI
+import QICLean.Analysis.Topology.MatrixRankClosed
 
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.SpecificLimits.Basic

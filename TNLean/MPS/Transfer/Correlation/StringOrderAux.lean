@@ -428,7 +428,6 @@ theorem virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible
     simp [X, Xin, hX_zero] at hX_mul_inv
   have hCPA : IsCPMap (Kraus.mapLM (ι := Fin d) (n := Fin D) A) :=
     Kraus.isCPMap_mapLM A
-  have hone_psd : (1 : Matrix (Fin D) (Fin D) ℂ).PosSemidef := Matrix.PosSemidef.one
   have hζ_sq_eq_one : Complex.normSq ζ = 1 := by
     have hone_eig : Kraus.mapLM A 1 = ((1 : ℝ) : ℂ) • (1 : Matrix (Fin D) (Fin D) ℂ) := by
       simpa using hNorm
@@ -437,8 +436,10 @@ theorem virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible
       one_pos Matrix.PosDef.one hone_eig (Complex.normSq_pos.2 hζ) hQ_psd hQ_ne hQ_eigA
   have hQ_fix : Kraus.mapLM A Q = Q := by
     simpa [hζ_sq_eq_one] using hQ_eigA
-  rcases Kraus.posSemidef_fixedPoint_unique_of_irreducible (A := A) hIrrA
-      (1 : Matrix (Fin D) (Fin D) ℂ) Q hone_psd one_ne_zero hQ_psd hNorm hQ_fix with
+  rcases eigenvector_eq_smul_of_irreducible_positive
+      (Kraus.mapLM (ι := Fin d) (n := Fin D) A) hCPA.isPositiveMap hIrrA
+      (r := 1) zero_le_one Matrix.PosDef.one
+      (by simpa using hNorm) (by simpa using hQ_fix) with
     ⟨c, hQ_scalar⟩
   have hc_ne0 : c ≠ 0 := by
     intro hc0
@@ -640,8 +641,6 @@ theorem boundaryState_invariant_of_virtualUnitary_of_irreducible
                   (fun X => by simpa using hB_eq X) Λ
       _ = Λ := hΛfix
   let ρ : Matrix (Fin D) (Fin D) ℂ := V * Λ * Vᴴ
-  have hρ_psd : ρ.PosSemidef := by
-    simpa [ρ, Matrix.mul_assoc] using hΛpos.posSemidef.mul_mul_conjTranspose_same (B := V)
   have hρ_fix : Kraus.mapLM (fun i => (A i)ᴴ) ρ = ρ := by
     calc
       Kraus.mapLM (fun i => (A i)ᴴ) ρ
@@ -676,20 +675,17 @@ theorem boundaryState_invariant_of_virtualUnitary_of_irreducible
   have hρ_tr : Matrix.trace ρ = 1 := by
     have hρ_unf : ρ = V * Λ * Vᴴ := rfl
     rw [hρ_unf, Matrix.trace_mul_cycle, hV', Matrix.one_mul, hΛtr]
-  have hρ_ne : ρ ≠ 0 := by
-    intro hρ0
-    simp [hρ0] at hρ_tr
   have hIrrTensor : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) A :=
     Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A hIrrA
   have hIrrAdj :
       IsIrreducibleMap (Kraus.mapLM (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ) :=
     Kraus.isIrreducibleMap_mapLM_conjTranspose A
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrrTensor)
-  have hΛ_ne : Λ ≠ 0 := by
-    intro hΛ0
-    simp [hΛ0] at hΛtr
-  rcases Kraus.posSemidef_fixedPoint_unique_of_irreducible (A := fun i => (A i)ᴴ) hIrrAdj
-      Λ ρ hΛpos.posSemidef hΛ_ne hρ_psd hΛfix hρ_fix with ⟨c, hρ_scalar⟩
+  rcases eigenvector_eq_smul_of_irreducible_positive
+      (Kraus.mapLM (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ)
+      (Kraus.isPositiveMap_mapLM (fun i => (A i)ᴴ)) hIrrAdj
+      (r := 1) zero_le_one hΛpos (by simpa using hΛfix) (by simpa using hρ_fix) with
+    ⟨c, hρ_scalar⟩
   have hc : c = 1 := by
     rw [hρ_scalar, Matrix.trace_smul, hΛtr] at hρ_tr
     simpa using hρ_tr

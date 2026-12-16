@@ -8,7 +8,7 @@ import Mathlib.LinearAlgebra.Dual.Defs
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import QICLean.Kraus.ChoiRankSpan
+import QICLean.Kraus.Wielandt.KrausIterateChoi
 import QICLean.Kraus.WordSpan
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
 

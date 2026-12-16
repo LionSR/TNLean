@@ -9,7 +9,8 @@ import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Irreducible.InvariantProjection
 import QICLean.Kraus.Transfer
-import QICLean.Kraus.PrimitiveFixedPoint.Assembly
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.Irreducible.Growth.KernelDescent
 import Mathlib.LinearAlgebra.Matrix.IsDiag
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.Schwarz.Basic
@@ -327,8 +328,9 @@ theorem conjTranspose_kraus_setup
   have hIrrAmap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily (ι := α) (D := D) A hIrr
   have hρ_pd : ρ.PosDef :=
-    Kraus.posSemidef_fixedPoint_isPosDef_of_irreducible (A := A) (ι := α) (D := D)
-      hIrrAmap ρ hρ_psd hρ_ne hρ_fix
+    posDef_of_posSemidef_eigenvector_irreducible
+      (Kraus.mapLM (ι := α) (n := Fin D) A) hCh.pos
+      hIrrAmap ρ 1 hρ_psd hρ_ne (by simpa using hρ_fix)
   have h_adjfix : Kraus.adjointMap K ρ = ρ := by
     simpa [K, Kraus.adjointMap, Kraus.transferMap_apply, Matrix.conjTranspose_conjTranspose,
       Matrix.mul_assoc] using hρ_fix

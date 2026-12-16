@@ -1040,58 +1040,36 @@
     },
     {
       "file": "chapter/ch06_qpf.tex",
-      "kind": "theorem",
-      "title": "Transfer-map PSD fixed point --- irreducible version",
+      "kind": "lemma",
+      "title": "PSD eigenvectors are positive definite",
       "label": "thm:transfer_psd_fp_pd_irred",
       "shared_lean_declarations": [
-        "Kraus.posSemidef_fixedPoint_isPosDef_of_irreducible"
+        "posDef_of_posSemidef_eigenvector_irreducible"
       ],
       "disposition": "retained TN-facing interface",
-      "justification": "The statement specializes fixed-point positivity to an irreducible MPS transfer map."
+      "justification": "Positive-map SSOT backing fixed-point positive definiteness for irreducible transfer maps after retirement of QICLean.Kraus.PrimitiveFixedPoint.Assembly."
     },
     {
       "file": "chapter/ch06_qpf.tex",
-      "kind": "theorem",
-      "title": "PSD fixed point is positive definite",
-      "label": "thm:psd_fp_pd",
-      "shared_lean_declarations": [
-        "Kraus.posSemidef_fixedPoint_isPosDef"
-      ],
-      "disposition": "retained TN-facing interface",
-      "justification": "The statement is retained in the MPS Perron--Frobenius narrative."
-    },
-    {
-      "file": "chapter/ch06_qpf.tex",
-      "kind": "theorem",
-      "title": "Irreducible fixed-point uniqueness",
+      "kind": "lemma",
+      "title": "Irreducible eigenvector uniqueness for positive maps",
       "label": "thm:psd_fp_unique_irred",
       "shared_lean_declarations": [
-        "Kraus.posSemidef_fixedPoint_unique_of_irreducible"
+        "eigenvector_eq_smul_of_irreducible_positive"
       ],
       "disposition": "retained TN-facing interface",
-      "justification": "The statement is retained in the MPS Perron--Frobenius narrative."
+      "justification": "Positive-map SSOT backing fixed-point uniqueness in the MPS Perron--Frobenius narrative."
     },
     {
       "file": "chapter/ch06_qpf.tex",
-      "kind": "theorem",
-      "title": "Uniqueness of PSD fixed point",
-      "label": "thm:psd_fp_unique",
-      "shared_lean_declarations": [
-        "Kraus.posSemidef_fixedPoint_unique"
-      ],
-      "disposition": "retained TN-facing interface",
-      "justification": "The statement is retained in the MPS Perron--Frobenius narrative."
-    },
-    {
-      "file": "chapter/ch06_qpf.tex",
-      "kind": "theorem",
+      "kind": "lemma",
       "title": "Existence of PSD fixed point",
       "label": "thm:psd_fp_exists",
       "shared_lean_declarations": [
-        "Kraus.exists_posSemidef_fixedPoint"
+        "IsPositiveMap.exists_posSemidef_fixedPoint"
       ],
       "disposition": "retained TN-facing interface",
-      "justification": "The statement is retained in the MPS Perron--Frobenius narrative."
+      "justification": "Positive-map Cesaro fixed-point existence retained in the MPS Perron--Frobenius narrative."
     },
     {
       "file": "chapter/ch06_qpf.tex",
@@ -1099,21 +1077,10 @@
       "title": "Quantum Perron--Frobenius",
       "label": "thm:qpf",
       "shared_lean_declarations": [
-        "Kraus.quantum_perron_frobenius"
+        "IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible"
       ],
       "disposition": "retained TN-facing interface",
-      "justification": "The theorem is the TN-facing quantum Perron--Frobenius package for MPS transfer maps."
-    },
-    {
-      "file": "chapter/ch06_qpf.tex",
-      "kind": "theorem",
-      "title": "Quantum Perron--Frobenius for irreducible transfer maps",
-      "label": "thm:qpf_irreducible",
-      "shared_lean_declarations": [
-        "Kraus.quantum_perron_frobenius_irreducible"
-      ],
-      "disposition": "retained TN-facing interface",
-      "justification": "The theorem is the irreducible MPS transfer-map specialization."
+      "justification": "Positive-map quantum Perron--Frobenius theorem for irreducible trace-preserving maps."
     },
     {
       "file": "chapter/ch06_qpf.tex",
