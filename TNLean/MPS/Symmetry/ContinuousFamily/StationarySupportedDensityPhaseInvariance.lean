@@ -21,7 +21,6 @@ import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 import Mathlib.Analysis.Normed.Ring.Units
-import TNLean.MPS.Symmetry.ContinuousFamily.ContinuousStationaryDensity
 import TNLean.MPS.Symmetry.OnSite.StationaryDensitySymmetry
 import QICLean.Analysis.Support.Compression
 import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization

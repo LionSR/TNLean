@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedGroundSpace
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.SectorBlockInteraction
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointUniformPathGap
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenGap
 
 /-!
 # Closed-interval kernels, ground-projection continuity, and uniform periodic gap of the
@@ -16,7 +16,7 @@ sector-separated block-injective mixed path `A(γ) = ⊕ₓ A_x(γ)` (`blockMixe
 the entire closed parameter interval `[0, 1]` and all rings of length `N ≥ 2`.
 
 Combining `SectorBlockInteraction` with the single-block closed-interval kernel and uniform gap
-(`MixedEndpointUniformPathGap`) and the endpoint operator sandwich between the continuous extended
+(`MixedEndpointOpenGap`) and the endpoint operator sandwich between the continuous extended
 interaction and the canonical parent of the embedded endpoint tensor yields:
 
 * exact periodic kernel `range (blockPeriodicMpvMapES (blockMixedInterpolation A₀ A₁ γ) N)` for

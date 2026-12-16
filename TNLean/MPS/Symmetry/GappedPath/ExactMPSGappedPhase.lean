@@ -7,6 +7,7 @@ import TNLean.MPS.Operator.Interaction.GappedInteractionPath
 import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
+import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
 
 /-!
 # Symmetric phases within continuous exact MPS families
@@ -36,6 +37,9 @@ theorem. Recorded, with the plan for a pointwise converse, in
 It also contains the following results.
 
 * `MPSTensor.ExactMPSGroundPath.trans`: concatenation of continuous exact MPS ground states.
+* `MPSTensor.SymmetricGappedInteractionPath.physicalCharacterTwist`,
+  `MPSTensor.ExactMPSGroundPath.physicalCharacterTwist`: physical character changes preserve
+  symmetric interaction paths and exact MPS ground realizations.
 -/
 
 open MPTensor
@@ -258,3 +262,64 @@ noncomputable def ExactMPSGroundPath.trans
 end MPSTensor
 
 end ExactMPSGroundPathComposition
+
+section PhysicalCharacterGappedPath
+
+/-!
+## Physical character changes preserve symmetric interaction paths
+
+A character change multiplies the physical action on an N-site chain by
+one scalar. It therefore preserves Hamiltonian commutation, without changing
+the interaction or its spectral gap.
+
+Source: Schuch–Pérez-García–Cirac, arXiv:1010.3732, Section II.C.2,
+lines 440–453, and Appendix B, lines 2614–2632.
+-/
+
+open scoped Matrix
+
+namespace MPSTensor
+
+/-- A physical character change preserves the same symmetric interaction
+path and the same uniform spectral gap. Source: arXiv:1010.3732,
+Section II.C.2, lines 440–453, and Appendix B, lines 2614–2632. -/
+def SymmetricGappedInteractionPath.physicalCharacterTwist
+    {G : Type} [Group G] {d : ℕ}
+    {U : G →* Matrix.unitaryGroup (Fin d) ℂ}
+    {h₀ h₁ : MPOTensor.ChainOperator d 2}
+    (P : SymmetricGappedInteractionPath U h₀ h₁)
+    (χ : G →* ℂ) (hχ : ∀ g, ‖χ g‖ = 1) :
+    SymmetricGappedInteractionPath (MPSTensor.physicalCharacterTwist χ hχ U) h₀ h₁ where
+  interaction := P.interaction
+  interaction_zero := P.interaction_zero
+  interaction_one := P.interaction_one
+  hermitian := P.hermitian
+  norm_le_one := P.norm_le_one
+  continuous := P.continuous
+  gap := P.gap
+  symmetric γ hγ g N hN := by
+    simp only [MPSTensor.physicalCharacterTwist_apply, Matrix.piKronecker_smul, Fintype.card_fin]
+    exact (P.symmetric γ hγ g N hN).smul_right (χ g ^ N)
+
+/-- The exact MPS ground realization is preserved by changing the physical
+character: the Hamiltonians and their ground lines are the same.
+Source: arXiv:1010.3732, Section II.C.2, lines 440–453,
+and Appendix B, lines 2614–2632. -/
+def ExactMPSGroundPath.physicalCharacterTwist
+    {G : Type} [Group G] {d : ℕ}
+    {U : G →* Matrix.unitaryGroup (Fin d) ℂ}
+    {h₀ h₁ : MPOTensor.ChainOperator d 2}
+    {P : SymmetricGappedInteractionPath U h₀ h₁}
+    (Q : ExactMPSGroundPath P) (χ : G →* ℂ) (hχ : ∀ g, ‖χ g‖ = 1) :
+    ExactMPSGroundPath (P.physicalCharacterTwist χ hχ) where
+  bondDimension := Q.bondDimension
+  bondDimension_pos := Q.bondDimension_pos
+  tensor := Q.tensor
+  continuous := Q.continuous
+  injective_representative := Q.injective_representative
+  nonzero := Q.nonzero
+  ground_line := Q.ground_line
+
+end MPSTensor
+
+end PhysicalCharacterGappedPath

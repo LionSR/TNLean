@@ -3,10 +3,7 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.Examples.Ising.IsingLetterSectorOne
-import TNLean.MPS.Examples.Ising.IsingLetterSectorPsi
-import TNLean.MPS.Examples.Ising.IsingLetterSectorSigmaAbelian
-import TNLean.MPS.Examples.Ising.IsingLetterSectorSigmaSigma
+import TNLean.MPS.Examples.Ising.IsingLetterBlockwise
 import TNLean.MPS.Operator.PairAlphabet
 
 /-!
@@ -45,13 +42,17 @@ fusions; its single sign is the F-symbol `[F^{ψσψ}_σ] = -1` of the `ψ` line
 tensor is block diagonal for every letter, so the remainder vanishes and the extension splits.
 
 The tensors and their normality are in `IsingTensors`, the bond object, the gauge and the
-sector reduction of the letters in `IsingGauge`, and the four exhaustive sector checks of the
-letter identity in `IsingLetterSectorOne`, `IsingLetterSectorPsi`,
-`IsingLetterSectorSigmaAbelian` and `IsingLetterSectorSigmaSigma`. This file assembles them into
-the letter identity, the compression datum and its consequences.
+sector reduction of the letters in `IsingGauge`, and the blockwise reduction together with the
+trivial and fermion sector checks in `IsingLetterBlockwise`. This file decides the two halves of
+the spin sector and assembles all four sectors into the letter identity, the compression datum
+and its consequences.
 
 ## Main results
 
+* `IsingTwist.conjSector_eq_blockDiagonal_of_rho_two_of_lt`: every letter of the spin sector
+  whose left label is `(1,σ,σ)` or `(ψ,σ,σ)` is block diagonal with the prescribed blocks.
+* `IsingTwist.conjSector_eq_blockDiagonal_of_rho_two_of_le`: every letter of the spin sector
+  whose left label is `(σ,σ,1)` or `(σ,σ,ψ)` is block diagonal with the prescribed blocks.
 * `IsingTwist.isingGaugeZ_conj`: the letter identity over `ℤ√2`.
 * `IsingTwist.isingCompression`: the multi-block compression datum with two weighted slots and
   sixteen zero slots.
@@ -97,9 +98,32 @@ open MPSTensor Zsqrtd
 
 The conjugated letter is computed sector by sector: for a letter `(h, h')` with
 `ρ(h) = ρ(h') = r`, the conjugated stacked product is the sector matrix `conjSector r h h'`,
-whose identity with the prescribed block diagonal matrix is decided in the four sector files;
+whose identity with the prescribed block diagonal matrix is decided in `IsingLetterBlockwise`
+(trivial and fermion sectors) and below (the two halves of the spin sector);
 letters with `ρ(h) ≠ ρ(h')` vanish on both sides.
 -/
+
+/-- **The letter identity on the spin sector, abelian left label** (data file §1.3, check
+T2-G3): every letter of the spin sector whose left label is `(1,σ,σ)` or `(ψ,σ,σ)` is block
+diagonal with the prescribed blocks. -/
+theorem conjSector_eq_blockDiagonal_of_rho_two_of_lt :
+    ∀ h h' : Fin 10, isingRho h = 2 → isingRho h' = 2 → h.val < 8 →
+      conjSector 2 h h' = Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h'))) := by
+  have key : ∀ h h' : Fin 10, isingRho h = 2 → isingRho h' = 2 → h.val < 8 →
+      conjBlockwise h h' = Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h'))) := by
+    decide +kernel
+  exact fun h h' hh hh' hlt => (conjSector_eq_conjBlockwise hh h').trans (key h h' hh hh' hlt)
+
+/-- **The letter identity on the spin sector, left label starting with the spin** (data file
+§1.3, check T2-G3): every letter of the spin sector whose left label is `(σ,σ,1)` or `(σ,σ,ψ)`
+is block diagonal with the prescribed blocks. -/
+theorem conjSector_eq_blockDiagonal_of_rho_two_of_le :
+    ∀ h h' : Fin 10, isingRho h = 2 → isingRho h' = 2 → 8 ≤ h.val →
+      conjSector 2 h h' = Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h'))) := by
+  have key : ∀ h h' : Fin 10, isingRho h = 2 → isingRho h' = 2 → 8 ≤ h.val →
+      conjBlockwise h h' = Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h'))) := by
+    decide +kernel
+  exact fun h h' hh hh' hle => (conjSector_eq_conjBlockwise hh h').trans (key h h' hh hh' hle)
 
 /-- **The letter identity over `ℤ√2`** (data file §1.3, check T2-G3): in the block coordinates,
 every letter of the stacked product is block diagonal with the blocks `5 (√2 A_σ)`, `3 (√2 A_σ)`

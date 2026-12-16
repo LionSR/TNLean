@@ -20,7 +20,6 @@ import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalPolarGroundPath
 import TNLean.MPS.Symmetry.SPTClassification.EmbeddedFixedPointParent
 import TNLean.MPS.Symmetry.SPTClassification.ExactMPSPhaseCohomologyObstruction
 import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
-import TNLean.MPS.Symmetry.SPTClassification.PhysicalMatrixBondCovariance
 import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorBondExtension
 import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorCoordinates
 import TNLean.MPS.Symmetry.SPTClassification.PointwiseExactMPSPhase

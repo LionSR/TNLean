@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInterpolation
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointUniformPathGap
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenGap
 import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PeriodicRangeComparison
 import QICLean.Spectral.Gap.PositiveComparisonGap

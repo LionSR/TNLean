@@ -9,8 +9,6 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.Symmetry.PeriodicRay
 
 import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction
-import TNLean.MPS.Symmetry.PeriodicRay.MpvRayLimit
 import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
-import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayFiniteTraceData
 import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayVirtualCohomology
 import TNLean.MPS.Symmetry.PeriodicRay.ScalarIdentityAmbientObstruction

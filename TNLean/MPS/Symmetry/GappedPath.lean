@@ -13,7 +13,6 @@ import TNLean.MPS.Symmetry.GappedPath.EmbeddedInjectiveGappedPath
 import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
-import TNLean.MPS.Symmetry.GappedPath.PhysicalCharacterGappedPath
 import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
 import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGroundSpace
 import TNLean.MPS.Symmetry.GappedPath.PhysicalIsometricGapTransport

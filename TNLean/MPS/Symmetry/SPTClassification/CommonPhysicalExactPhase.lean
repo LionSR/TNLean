@@ -7,7 +7,6 @@ import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Symmetry.GappedPath.PolarVirtualCohomology
 import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
-import TNLean.MPS.Symmetry.SPTClassification.PhysicalMatrixBondCovariance
 import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalCanonicalGroundPath
 import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalInjectivePath
 import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalPolarGroundPath

@@ -18,10 +18,10 @@ Williamson, Sahinoglu, Haegeman and Verstraete 2017 (arXiv:1511.08090), Appendix
 **Formalized here.** In the sector `r = ρ(h)`, every entry of the stacked letter
 `Θ_2 ⋆ (√2 A_σ)` at `(h, h')` is therefore a single product: on the `P_1` block it is
 `5 [A_1]_{hh} [√2 A_σ]_{hh'}`, on the `P_ψ` block it is `3 [A_ψ]_{h ψh} [√2 A_σ]_{ψh, h'}`,
-and it vanishes off the two blocks. The four sector checks of the letter identity
-(`IsingLetterSectorOne`, `IsingLetterSectorPsi`, `IsingLetterSectorSigmaAbelian` and
-`IsingLetterSectorSigmaSigma`) decide the letters in this form instead of summing over the ten
-middle labels.
+and it vanishes off the two blocks. The four sector checks of the letter identity decide the
+letters in this form instead of summing over the ten middle labels; the trivial (`ρ = 1`) and
+fermion (`ρ = ψ`) sectors are decided here, and the two halves of the spin (`ρ = σ`) sector are
+decided in `IsingWeightedTwist`.
 
 ## Main definitions
 
@@ -33,6 +33,10 @@ middle labels.
 
 * `IsingTwist.stackSector_eq_stackBlockwise`, `IsingTwist.conjSector_eq_conjBlockwise`: in the
   sector of the left label, the sector matrices are the blockwise ones.
+* `IsingTwist.conjSector_eq_blockDiagonal_of_rho_zero`: every letter of the trivial sector is
+  block diagonal with the prescribed blocks.
+* `IsingTwist.conjSector_eq_blockDiagonal_of_rho_one`: every letter of the fermion sector is
+  block diagonal with the prescribed blocks.
 
 ## References
 
@@ -120,5 +124,25 @@ def conjBlockwise (h h' : Fin 10) :
 theorem conjSector_eq_conjBlockwise {r : Fin 3} {h : Fin 10} (hr : isingRho h = r)
     (h' : Fin 10) : conjSector r h h' = conjBlockwise h h' := by
   rw [conjSector, conjBlockwise, stackSector_eq_stackBlockwise hr]
+
+/-- **The letter identity on the trivial sector** (data file §1.3, check T2-G3): every letter of
+the trivial sector is block diagonal with the prescribed blocks. -/
+theorem conjSector_eq_blockDiagonal_of_rho_zero :
+    ∀ h h' : Fin 10, isingRho h = 0 → isingRho h' = 0 →
+      conjSector 0 h h' = Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h'))) := by
+  have key : ∀ h h' : Fin 10, isingRho h = 0 → isingRho h' = 0 →
+      conjBlockwise h h' = Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h'))) := by
+    decide +kernel
+  exact fun h h' hh hh' => (conjSector_eq_conjBlockwise hh h').trans (key h h' hh hh')
+
+/-- **The letter identity on the fermion sector** (data file §1.3, check T2-G3): every letter of
+the fermion sector is block diagonal with the prescribed blocks. -/
+theorem conjSector_eq_blockDiagonal_of_rho_one :
+    ∀ h h' : Fin 10, isingRho h = 1 → isingRho h' = 1 →
+      conjSector 1 h h' = Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h'))) := by
+  have key : ∀ h h' : Fin 10, isingRho h = 1 → isingRho h' = 1 →
+      conjBlockwise h h' = Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h'))) := by
+    decide +kernel
+  exact fun h h' hh hh' => (conjSector_eq_conjBlockwise hh h').trans (key h h' hh hh')
 
 end IsingTwist

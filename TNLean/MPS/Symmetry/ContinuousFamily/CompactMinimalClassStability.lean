@@ -12,9 +12,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
-import TNLean.MPS.Symmetry.PeriodicRay.MpvRayLimit
-import TNLean.MPS.Symmetry.ContinuousFamily.ContinuousStationaryDensity
-import TNLean.MPS.Symmetry.OnSite.BlockingVirtualCovariance
+import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Tensor.Physical.BlockingTransfer
 import TNLean.MPS.FundamentalTheorem.InjectivePhase
