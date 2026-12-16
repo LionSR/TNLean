@@ -65,8 +65,8 @@ theorem nonempty_orthogonalCommutingSectorFamily_of_restrictedPhysicalSectorFact
     projection_isOrthogonal := hP
     projection_orthogonal := fun hst ↦ hPorth hst
     bondData := fun s ↦ (data s).toCommutingBond
-    bond_supported := fun s ↦ (hdata s).1
-    realizes_mpo := fun s N hN ↦ (hdata s).2 N hN }⟩
+    bond_supported := fun s ↦ (hdata s).left
+    realizes_mpo := fun s N hN ↦ ⟨1, zero_lt_one, by simpa using (hdata s).right N hN⟩ }⟩
 
 /-- Pairwise orthogonal projections that absorb each injective sector tensor on
 both sides give an orthogonal commuting sector family once the restricted
@@ -168,8 +168,8 @@ theorem nonempty_orthogonalCommutingSectorFamily_of_bntSectorSAL
     projection_orthogonal := fun hst ↦
       bntSectorProjection_mul_eq_zero hC hρ hη hR hst
     bondData := fun s ↦ (data s).toCommutingBond
-    bond_supported := fun s ↦ (hdata s).1
-    realizes_mpo := fun s N hN ↦ (hdata s).2 N hN }⟩
+    bond_supported := fun s ↦ (hdata s).left
+    realizes_mpo := fun s N hN ↦ ⟨1, zero_lt_one, by simpa using (hdata s).right N hN⟩ }⟩
 
 /-- Once the absorbed BNT representatives satisfy SAL, their supported
 commuting products assemble with the natural BNT multiplicities to give the

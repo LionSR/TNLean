@@ -458,6 +458,30 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     subquotient on which every generator acts as zero.
 \end{definition}
 
+\begin{lemma}[A family of simple blocks with zero total word trace is
+        empty]
+    \label{lem:asym_flag_base_case_simple}
+    \lean{MPSTensor.exists_ofWord_smul_ne_zero_of_exists_ne_zero,
+        MPSTensor.finset_eq_empty_of_isSimpleModule_of_forall_sum_trace_evalWord_eq_zero}
+    \leanok
+    \uses{def:asym_word_module,def:asym_word_traces}
+    If the word traces of a finite family of tensors whose word-algebra
+    modules are simple and carry a nontrivial generator action sum to zero
+    on every nonempty word, then the family is empty.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:asym_separation,thm:asym_nilpotent_trace_powers}
+    Otherwise Lemma~\ref{thm:asym_separation} applied to one member $C_{s_0}$
+    of the family gives $u\in F_+$ acting as the identity on $C_{s_0}$;
+    vanishing total word trace forces every positive power of the action of
+    $u$ on the product of the modules in the family to have trace zero, so
+    this action is nilpotent by Lemma~\ref{thm:asym_nilpotent_trace_powers}.
+    A nilpotent action of $u$ contradicts its action as the identity on the
+    nonzero summand $C_{s_0}$.
+\end{proof}
+
 \begin{lemma}[A family of normal blocks with zero total word trace is
         empty]
     \label{lem:asym_flag_base_case}
@@ -471,14 +495,43 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
 
 \begin{proof}
     \leanok
-    \uses{thm:asym_separation,thm:asym_nilpotent_trace_powers}
-    Otherwise Lemma~\ref{thm:asym_separation} applied to one member $C_{s_0}$
-    of the family gives $u\in F_+$ acting as the identity on $C_{s_0}$;
-    vanishing total word trace forces every positive power of the action of
-    $u$ on the product of the modules in the family to have trace zero, so
-    this action is nilpotent by Lemma~\ref{thm:asym_nilpotent_trace_powers}.
-    A nilpotent action of $u$ contradicts its action as the identity on the
-    nonzero summand $C_{s_0}$.
+    \uses{lem:asym_flag_base_case_simple,lem:asym_normal_simple}
+    Every normal tensor of positive bond dimension has a simple word-algebra
+    module (Lemma~\ref{lem:asym_normal_simple}) and at least one nonzero
+    letter, hence a nontrivial generator action; the claim therefore follows
+    from Lemma~\ref{lem:asym_flag_base_case_simple}.
+\end{proof}
+
+\begin{lemma}[The flag theorem for simple blocks]
+    \label{thm:asym_flag_theorem_simple}
+    \lean{MPSTensor.exists_flagData_of_isSimpleModule}
+    \leanok
+    \uses{def:asym_flag_data,def:asym_word_module,def:asym_word_traces}
+    Let $C_s$, $s\in S$, be a finite family of tensors whose word-algebra
+    modules are simple and carry a nontrivial generator action, and let $M$
+    be a finite-dimensional $F$-module whose word traces agree, on every
+    nonempty word, with the sum of the word traces of the $C_s$. Then $M$
+    carries a labelled invariant flag over $(S,C)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:asym_flag_base_case_simple,lem:asym_zero_module,thm:asym_identification,lem:asym_trace_additivity}
+    We induct on $\dim M$. If $M=0$,
+    Lemma~\ref{lem:asym_flag_base_case_simple} forces $S=\emptyset$, and the
+    empty chain is the required flag. If $M\neq0$, its finite-dimensional
+    invariant-submodule lattice has a maximal proper submodule $K\leq M$, so
+    the quotient $M/K$ is simple. If some generator acts nontrivially on
+    $M/K$, Lemma~\ref{thm:asym_identification} identifies $M/K$ with some
+    block $C_{s_0}$; Lemma~\ref{lem:asym_trace_additivity} then shows that
+    the word trace of $K$ agrees with the sum over the remaining blocks
+    $S\setminus\{s_0\}$, and the induction hypothesis on $K$ gives a flag
+    that extends by the matched final step $K\subset M$ labelled $s_0$. If
+    instead every generator acts as zero on $M/K$,
+    Lemma~\ref{lem:asym_zero_module} shows that $M/K$ is one-dimensional;
+    Lemma~\ref{lem:asym_trace_additivity} then equates the word trace of $K$
+    with the sum over all of $S$, and the induction hypothesis on $K$ gives a
+    flag that extends by the unmatched final step $K\subset M$.
 \end{proof}
 
 \begin{lemma}[The flag theorem]
@@ -495,22 +548,11 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
 
 \begin{proof}
     \leanok
-    \uses{lem:asym_flag_base_case,lem:asym_zero_module,thm:asym_identification,lem:asym_trace_additivity}
-    We induct on $\dim M$. If $M=0$, Lemma~\ref{lem:asym_flag_base_case}
-    forces $S=\emptyset$, and the empty chain is the required flag. If
-    $M\neq0$, its finite-dimensional invariant-submodule lattice has a
-    maximal proper submodule $K\leq M$, so the quotient $M/K$ is simple. If
-    some generator acts nontrivially on $M/K$,
-    Lemma~\ref{thm:asym_identification} identifies $M/K$ with some block
-    $C_{s_0}$; Lemma~\ref{lem:asym_trace_additivity} then shows that the word
-    trace of $K$ agrees with the sum over the remaining blocks
-    $S\setminus\{s_0\}$, and the induction hypothesis on $K$ gives a flag
-    that extends by the matched final step $K\subset M$ labelled $s_0$. If
-    instead every generator acts as zero on $M/K$,
-    Lemma~\ref{lem:asym_zero_module} shows that $M/K$ is one-dimensional;
-    Lemma~\ref{lem:asym_trace_additivity} then equates the word trace of $K$
-    with the sum over all of $S$, and the induction hypothesis on $K$ gives a
-    flag that extends by the unmatched final step $K\subset M$.
+    \uses{thm:asym_flag_theorem_simple,lem:asym_normal_simple}
+    Every normal tensor of positive bond dimension has a simple word-algebra
+    module (Lemma~\ref{lem:asym_normal_simple}) and at least one nonzero
+    letter, hence a nontrivial generator action; the claim therefore follows
+    from Lemma~\ref{thm:asym_flag_theorem_simple}.
 \end{proof}
 
 \section{The multi-block asymmetric compression theorem}%
