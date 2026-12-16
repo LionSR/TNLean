@@ -9,10 +9,7 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector
 
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.ApproximateCertificates
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.CanonicalSearch
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.CompressedSolutions
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.LeadingVectorPrecision
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.PowerIteration
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.RationalSearch
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.Selection
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.UniformCertificates

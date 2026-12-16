@@ -1318,8 +1318,9 @@ LVV margin condition
 $2(\xi+\lVert B\rVert\tau)\le\Delta/2028$ after using the established
 objective norm bound $4L$ and boundary-operator norm bound $2L$.
 The chain-level theorem
-\leanid{ManyBody.ChainInteraction.exists\_viable\_vector\_of\_approx\_sdp\_error\_budget}
-states this implication directly for one total error budget.  Finally,
+\leanid{ManyBody.ChainInteraction.exists\_viable\_vector\_of\_approx\_sdp\_error\_budget\_with\_trace\_slack}
+states this implication directly for one total error budget (at zero auxiliary
+trace slack $e_\eta=0$, and also with nonzero $e_\eta\ge 0$).  Finally,
 \leanid{ManyBody.ChainInteraction.exists\_viable\_vector\_of\_rational\_fixed\_data\_sdp\_certificate}
 transfers a certificate tested against rational $Q_Z,Q_K,Q_X$ back to the
 exact support isometry, compressed Hamiltonian and boundary center, applies
@@ -1457,23 +1458,18 @@ vector follow directly from the data already supplied by the LVV viability
 step.  The coordinate and density representatives remain classical choices,
 so this composition still makes no algorithmic running-time claim.
 The theorem
-\leanid{ManyBody.ChainInteraction.exists\_viable\_vector\_of\_all\_spectral\_approx\_sdp\_certificate}
+\leanid{ManyBody.ChainInteraction.exists\_viable\_vector\_of\_approx\_sdp\_error\_budget\_with\_trace\_slack}
 composes these repairs and targets with isometric support expansion and the
-LVV leading-vector estimate. Consequently, any numerical matrices carrying
-the stated certified errors already determine a physical unit vector with
+LVV leading-vector estimate: any numerical matrices carrying certified errors
+fitting the combined error budget determine a physical unit vector with
 energy at most $E_0+\Delta/12$ and ground-state overlap at least $11/12$.
 Its uniform-order corollary
-\leanid{ManyBody.ChainInteraction.exists\_viable\_vector\_of\_uniformly\_approx\_sdp\_certificate}
-uses $n\le |S|m$ and $r\le qm$ directly.  It therefore derives the same
-physical vector from the a priori tolerances
-$\epsilon\le\Delta/(129792L|S|m)$ and
-$\epsilon_b\le\Delta/(129792Lqm)$, without requiring the solver precision
-to depend on the subsequently chosen coordinate isometry or realized cone
-orders.
-The wrapper
 \leanid{ManyBody.ChainInteraction.exists\_viable\_vector\_of\_uniform\_approx\_sdp\_feasible}
-states this physical conclusion directly from the unified predicate and the
-four a priori tolerance bounds.
+uses $n\le |S|m$ and $r\le qm$ directly to derive the same physical vector
+from the unified predicate and the four a priori tolerance bounds
+$\kappa,\delta\le\Delta/(64896L)$, $\epsilon\le\Delta/(129792L|S|m)$, and
+$\epsilon_b\le\Delta/(129792Lqm)$, without requiring the solver precision to
+depend on the subsequently chosen coordinate isometry or realized cone orders.
 Exact feasibility is compatible with this numerical statement.  The theorem
 \leanid{BoundarySDP.IsCompressedBoundarySDPFeasibleAtEnergy.toAllSpectralApprox}
 embeds every exact feasible triple with all four errors equal to zero, while

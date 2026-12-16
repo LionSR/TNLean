@@ -123,7 +123,7 @@ theorem fullyApproxSDP_errors_with_trace_energy_slack_fit_lvv_margin
   have hfit := fullyApproxSDP_errors_with_fixed_data_fit_lvv_margin hL hκ hε hεb
     hδ' heK (by positivity) (by positivity)
   convert hfit using 1
-  all_goals ring
+  ring
 
 /-- The canonical trace-, spectral-, boundary-, and energy-slack thresholds in fact use
 only three quarters of the final LVV margin.  The remaining quarter is available for
@@ -160,19 +160,6 @@ noncomputable def rationalObjectiveApproximationTarget (n : ℕ) (C Δ : ℝ) : 
 dependence on `L` reflects the Hamiltonian norm factor in the LVV energy estimate. -/
 noncomputable def rationalBoundaryCenterApproximationTarget (L r : ℕ) (Δ : ℝ) : ℝ :=
   Δ / (64896 * L * ((r : ℝ) ^ 2 + 1))
-
-theorem rationalObjectiveApproximationTarget_pos
-    {n : ℕ} {C Δ : ℝ} (hC : 0 ≤ C) (hΔ : 0 < Δ) :
-    0 < rationalObjectiveApproximationTarget n C Δ := by
-  unfold rationalObjectiveApproximationTarget
-  positivity
-
-theorem rationalBoundaryCenterApproximationTarget_pos
-    {L r : ℕ} (hL : 0 < L) {Δ : ℝ} (hΔ : 0 < Δ) :
-    0 < rationalBoundaryCenterApproximationTarget L r Δ := by
-  unfold rationalBoundaryCenterApproximationTarget
-  have hLreal : 0 < (L : ℝ) := by exact_mod_cast hL
-  positivity
 
 /-- The objective mesh target makes the energy loss fit its allocated part of the LVV
 margin. -/
