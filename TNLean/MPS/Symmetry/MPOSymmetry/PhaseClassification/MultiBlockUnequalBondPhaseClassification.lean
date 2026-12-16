@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRepS3
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockWeightedCanonicalParentPath
 
 /-!
@@ -494,6 +495,68 @@ private theorem sum_actionLMatrix_fusionMultGauge_mul {r s : ℕ} {χ : Fin r �
   simp_rw [hterm]
   rw [Finset.sum_eq_single ρ (fun ν _ hne ↦ by simp [hne]) (by simp)]; simp
 
+private theorem exists_coboundaryScale_fusionGram_eq {r d₀ d₁ : ℕ} {χ₀ χ₁ : Fin r → ℕ}
+    {Nf : Fin r → Fin r → Fin r → ℕ} {e : Fin r}
+    {O₀' : ∀ a : Fin r, MPOTensor d₀ (χ₀ a)} {O₁' : ∀ a : Fin r, MPOTensor d₁ (χ₁ a)}
+    {VF₀t : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ c)) (Fin (χ₀ a * χ₀ b)) ℂ}
+    {WF₀t : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₀ a * χ₀ b)) (Fin (χ₀ c)) ℂ}
+    {VF₁t : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ c)) (Fin (χ₁ a * χ₁ b)) ℂ}
+    {WF₁t : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ}
+    (hNe : Nf e e e = 1) (hχ₀_unit : χ₀ e = 1) (hχ₁_unit : χ₁ e = 1)
+    (hF₀t : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₀' a) (O₀' b))
+      (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O₀' q.1)
+      (fun q ↦ VF₀t a b q.1 q.2) (fun q ↦ WF₀t a b q.1 q.2))
+    (hF₁t : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₁' a) (O₁' b))
+      (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O₁' q.1)
+      (fun q ↦ VF₁t a b q.1 q.2) (fun q ↦ WF₁t a b q.1 q.2))
+    {κ : Fin r → ℝ} (hκ : ∀ a, 0 < κ a)
+    (hGramF : ∀ a b c, fusionGramMatrix WF₁t a b c =
+      (((κ a * κ b / κ c) ^ 2 : ℝ) : ℂ) • fusionGramMatrix WF₀t a b c) :
+    ∃ β : Fin r → ℂ, (∀ a, β a ≠ 0) ∧
+      (∀ a b, IsBiorthogonalDecomposition (mulTensor (O₁' a) (O₁' b))
+        (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O₁' q.1)
+        (fun q ↦ (β a * β b * (β q.1)⁻¹)⁻¹ • VF₁t a b q.1 q.2)
+        (fun q ↦ (β a * β b * (β q.1)⁻¹) • WF₁t a b q.1 q.2)) ∧
+      (∀ a b c, fusionGramMatrix (fun a b c μ ↦ (β a * β b * (β c)⁻¹) • WF₁t a b c μ) a b c =
+        fusionGramMatrix WF₀t a b c) ∧
+      (∀ (μ : Fin (Nf e e e)) (p₀' : Fin (χ₀ e * χ₀ e)) (q₀' : Fin (χ₀ e))
+        (p₁' : Fin (χ₁ e * χ₁ e)) (q₁' : Fin (χ₁ e)),
+        WF₀t e e e μ p₀' q₀' =
+          ((β e * β e * (β e)⁻¹) • WF₁t e e e μ) p₁' q₁') := by
+  let μ₀ : Fin (Nf e e e) := ⟨0, by omega⟩
+  have hχ₀_sq : χ₀ e * χ₀ e = 1 := by rw [hχ₀_unit]
+  have hχ₁_sq : χ₁ e * χ₁ e = 1 := by rw [hχ₁_unit]
+  let p₀ : Fin (χ₀ e * χ₀ e) := ⟨0, by omega⟩; let q₀ : Fin (χ₀ e) := ⟨0, by omega⟩
+  let p₁ : Fin (χ₁ e * χ₁ e) := ⟨0, by omega⟩; let q₁ : Fin (χ₁ e) := ⟨0, by omega⟩
+  let lam₀ : ℂ := WF₀t e e e μ₀ p₀ q₀; let lam₁ : ℂ := WF₁t e e e μ₀ p₁ q₁
+  have hlam₀_ne : lam₀ ≠ 0 :=
+    entry_ne_zero_of_mul_eq_one hχ₀_sq ((hF₀t e e).retract ⟨e, μ₀⟩) p₀ q₀
+  let z : ℂ := (κ e : ℂ) * lam₀ * lam₁⁻¹
+  obtain ⟨hlam₁_ne, hz_unit⟩ : lam₁ ≠ 0 ∧ star z * z = 1 :=
+    unit_entry_rescale_of_fusionGram hχ₀_unit hχ₁_unit μ₀ p₀ q₀ p₁ q₁ (hκ e) (hGramF e e e)
+      hlam₀_ne
+  have hz_ne : z ≠ 0 := fun h0 ↦ by rw [h0, mul_zero] at hz_unit; exact zero_ne_one hz_unit
+  let β : Fin r → ℂ := fun a ↦ z * (κ a : ℂ)⁻¹
+  have hβ : ∀ a, β a ≠ 0 := fun a ↦
+    mul_ne_zero hz_ne (inv_ne_zero (Complex.ofReal_ne_zero.mpr (hκ a).ne'))
+  let cβ (a b c : Fin r) : ℂ := β a * β b * (β c)⁻¹
+  have hcβ_ne (a b c) : cβ a b c ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (hβ a) (hβ b)) (inv_ne_zero (hβ c))
+  refine ⟨β, hβ, fun a b ↦ isBiorthogonalDecomposition_inv_smul_smul (hF₁t a b)
+      (fun q ↦ cβ a b q.1) fun q ↦ hcβ_ne a b q.1,
+    fun a b c ↦ fusionGramMatrix_smul_eq cβ (Complex.ofReal_ne_zero.mpr
+      (pow_pos (div_pos (mul_pos (hκ a) (hκ b)) (hκ c)) 2).ne') (hGramF a b c)
+      (star_mul_self_coboundary hz_unit (hκ a) (hκ b) (hκ c)),
+    fun μ p₀' q₀' p₁' q₁' ↦ ?_⟩
+  have hμ : μ = μ₀ := Fin.ext (by omega)
+  have hp₀ : p₀' = p₀ := Fin.ext (by omega); have hq₀ : q₀' = q₀ := Fin.ext (by omega)
+  have hp₁ : p₁' = p₁ := Fin.ext (by omega); have hq₁ : q₁' = q₁ := Fin.ext (by omega)
+  subst hμ hp₀ hq₀ hp₁ hq₁
+  simp only [β, z, Matrix.smul_apply, smul_eq_mul]
+  have hke : (κ e : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hκ e).ne'
+  change lam₀ = _ * lam₁
+  field_simp [hke, hlam₀_ne, hlam₁_ne]
+
 variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ} {χ₀ χ₁ : Fin r → ℕ}
   {Nf : Fin r → Fin r → Fin r → ℕ} {F : FusionFSymbols Nf}
   {M₀ M₁ : Fin r → Fin s → Fin s → ℕ} {e : Fin r} {dual : Fin r → Fin r}
@@ -620,48 +683,13 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_blockScalarGram
       (fun q ↦ VA₁u a x q.1 q.2) (fun q ↦ WA₁u a x q.1 q.2) :=
     fun a x ↦ IsBiorthogonalDecomposition.blockMultGauge hA₁t Gu₁ a x
   -- Coboundary-rescale `WF₁t` so its fusion Gram and `(e, e, e)` entry match `WF₀t` verbatim.
-  have hNe : Nf e e e = 1 := hN.unit_left e
-  let μ₀ : Fin (Nf e e e) := ⟨0, by omega⟩
-  have hχ₀_sq : χ₀ e * χ₀ e = 1 := by rw [hχ₀_unit]
-  have hχ₁_sq : χ₁ e * χ₁ e = 1 := by rw [hχ₁_unit]
-  let p₀ : Fin (χ₀ e * χ₀ e) := ⟨0, by omega⟩; let q₀ : Fin (χ₀ e) := ⟨0, by omega⟩
-  let p₁ : Fin (χ₁ e * χ₁ e) := ⟨0, by omega⟩; let q₁ : Fin (χ₁ e) := ⟨0, by omega⟩
-  let lam₀ : ℂ := WF₀t e e e μ₀ p₀ q₀; let lam₁ : ℂ := WF₁t e e e μ₀ p₁ q₁
-  have hlam₀_ne : lam₀ ≠ 0 :=
-    entry_ne_zero_of_mul_eq_one hχ₀_sq ((hF₀t e e).retract ⟨e, μ₀⟩) p₀ q₀
-  let z : ℂ := (κ e : ℂ) * lam₀ * lam₁⁻¹
-  obtain ⟨hlam₁_ne, hz_unit⟩ : lam₁ ≠ 0 ∧ star z * z = 1 :=
-    unit_entry_rescale_of_fusionGram hχ₀_unit hχ₁_unit μ₀ p₀ q₀ p₁ q₁ (hκ e) (hGramF e e e)
-      hlam₀_ne
-  have hz_ne : z ≠ 0 := fun h0 ↦ by rw [h0, mul_zero] at hz_unit; exact zero_ne_one hz_unit
-  let β : Fin r → ℂ := fun a ↦ z * (κ a : ℂ)⁻¹
-  have hβ : ∀ a, β a ≠ 0 := fun a ↦
-    mul_ne_zero hz_ne (inv_ne_zero (Complex.ofReal_ne_zero.mpr (hκ a).ne'))
-  let cβ (a b c : Fin r) : ℂ := β a * β b * (β c)⁻¹
-  have hcβ_ne (a b c) : cβ a b c ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (hβ a) (hβ b)) (inv_ne_zero (hβ c))
-  let VF₁c := fun a b c μ ↦ (cβ a b c)⁻¹ • VF₁t a b c μ
-  let WF₁c := fun a b c μ ↦ cβ a b c • WF₁t a b c μ
+  obtain ⟨β, hβ, hF₁c_raw, hGramEq, hWFc_unit_eq⟩ :=
+    exists_coboundaryScale_fusionGram_eq (hN.unit_left e) hχ₀_unit hχ₁_unit hF₀t hF₁t hκ hGramF
+  let VF₁c := fun a b c μ ↦ (β a * β b * (β c)⁻¹)⁻¹ • VF₁t a b c μ
+  let WF₁c := fun a b c μ ↦ (β a * β b * (β c)⁻¹) • WF₁t a b c μ
   have hF₁c : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₁' a) (O₁' b))
       (fun q : (c : Fin r) × Fin (Nf a b c) ↦ O₁' q.1)
-      (fun q ↦ VF₁c a b q.1 q.2) (fun q ↦ WF₁c a b q.1 q.2) := fun a b ↦
-    isBiorthogonalDecomposition_inv_smul_smul (hF₁t a b) (fun q ↦ cβ a b q.1)
-      fun q ↦ hcβ_ne a b q.1
-  have hGramEq (a b c : Fin r) : fusionGramMatrix WF₁c a b c = fusionGramMatrix WF₀t a b c :=
-    fusionGramMatrix_smul_eq cβ (Complex.ofReal_ne_zero.mpr
-      (pow_pos (div_pos (mul_pos (hκ a) (hκ b)) (hκ c)) 2).ne') (hGramF a b c)
-      (star_mul_self_coboundary hz_unit (hκ a) (hκ b) (hκ c))
-  have hWFc_unit_eq (μ : Fin (Nf e e e)) (p₀' : Fin (χ₀ e * χ₀ e)) (q₀' : Fin (χ₀ e))
-      (p₁' : Fin (χ₁ e * χ₁ e)) (q₁' : Fin (χ₁ e)) :
-      WF₀t e e e μ p₀' q₀' = WF₁c e e e μ p₁' q₁' := by
-    have hμ : μ = μ₀ := Fin.ext (by omega)
-    have hp₀ : p₀' = p₀ := Fin.ext (by omega); have hq₀ : q₀' = q₀ := Fin.ext (by omega)
-    have hp₁ : p₁' = p₁ := Fin.ext (by omega); have hq₁ : q₁' = q₁ := Fin.ext (by omega)
-    subst hμ hp₀ hq₀ hp₁ hq₁
-    simp only [WF₁c, cβ, β, z, Matrix.smul_apply, smul_eq_mul]
-    have hke : (κ e : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hκ e).ne'
-    change lam₀ = _ * lam₁
-    field_simp [hke, hlam₀_ne, hlam₁_ne]
+      (fun q ↦ VF₁c a b q.1 q.2) (fun q ↦ WF₁c a b q.1 q.2) := hF₁c_raw
   -- Whiten both fusion families with the exact same whitening gauge `F₀ = F₁`.
   let F₀ := fusionWhiteningGauge hd₀ hχ₀ hNorm₀' hDist₀' hO₀_col hF₀t
   let F₁ := fusionWhiteningGauge hd₁ hχ₁ hNorm₁' hDist₁' hO₁_col hF₁c
@@ -713,7 +741,7 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_blockScalarGram
       hM_pos hN hχ₀_unit hχ₁_unit hO₀'_unit hO₁'_unit hM_unit VF₀w WF₀w VF₁w WF₁w VA₀u WA₀u VA₁u
       WA₁u hVA₀u_unit hWA₀u_unit hVA₁u_unit hWA₁u_unit hWFw_unit_eq hF₀w hF₁w hA₀u hA₁u
       hO₀'_row hO₀_col hO₁'_row hO₁_col hIsoF₀w hIsoF₁w hGram₀ hGram₁σ hPer₀' hPer₁' hEq_w
-  -- Un-whiten `W_w` back to `(VF₀t, WF₀t, VF₁c, WF₁c)` with identical `weightedMPO`/`dualGauge`.
+  -- Un-whiten `W_w` back to `(VF₀t, WF₀t, VF₁c, WF₁c)` with identical `jointMPO`/`dualGauge`.
   have hL_orig : ∀ a b x y,
       actionLMatrix WF₀t VA₀' WA₀' a b x y = actionLMatrix WF₁c VA₁' WA₁' a b x y := by
     intro a b x y; ext ⟨z, i, j⟩ ⟨c, k, ρ⟩
@@ -722,8 +750,8 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_blockScalarGram
         (sum_actionLMatrix_fusionMultGauge_mul WF₁c VA₁' WA₁' F₁ F₀ a b c (hF_inv_eq a b c)
           x y z i j k ρ))
     exact congrArg (· * (F₀ a b c).val μ ρ) (congrFun (congrFun (hL_w a b x y) _) _)
-  let Ww := WeightedJointMixedFusionData.ofWeightedFrobeniusReciprocity Frec
-  let Worig : WeightedJointMixedFusionData r s d₀ d₁ D₀ D₁σ :=
+  let Ww := JointMixedFusionData.ofWeightedFrobeniusReciprocity Frec
+  let Worig : JointMixedFusionData r s d₀ d₁ D₀ D₁σ :=
     { Ww with
       VF₀ := VF₀t, WF₀ := WF₀t, VF₁ := VF₁c, WF₁ := WF₁c,
       hF₀ := hF₀t, hF₁ := hF₁c, hL := hL_orig }

@@ -556,7 +556,7 @@ theorem exists_weightedBNSWeakHopf_of_actionLMatrixGaugeEquiv
       ActionLMatrixGaugeEquiv WF₀ VA₀' WA₀' WF₀ VA₀ WA₀ ∧
       ActionLMatrixGaugeEquiv WF₁ VA₁' WA₁' WF₁ VA₁ WA₁ ∧
       ∃ F : WeightedFrobeniusReciprocity B (multiBlockNimVec N M),
-        let W := WeightedJointMixedFusionData.ofWeightedFrobeniusReciprocity F
+        let W := JointMixedFusionData.ofWeightedFrobeniusReciprocity F
         IsBNSWeakHopfData W.boundaryStar W.weakHopfRepresentation.pullThrough
           W.weakHopfRepresentation.integral := by
   have hW₀ := orthonormalizeBlockAction hD₀ hGram₀ hO₀_col WF₀ hA₀ hχ₀_unit hM_unit

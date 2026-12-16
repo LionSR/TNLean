@@ -90,7 +90,7 @@ private theorem conjTranspose_submatrix_mul_submatrix {m n : ℕ}
       (Aᴴ * B).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := by
   rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
 
-private theorem row_tail_11_reduce (a : Fin r) (i₁ : Fin d₁)
+private theorem row_tail_11_reduce (hw1 : D.w = fun _ ↦ 1) (a : Fin r) (i₁ : Fin d₁)
     (hO₁ : ∑ k, D.O₁ a (i₁, k) * (D.O₁ a (i₁, k))ᴴ = 1) :
     let p₁₁ := Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁) (.inr (.inr (.inr i₁)))
     ∀ (m : ℕ) (p₀ : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)),
@@ -102,7 +102,8 @@ private theorem row_tail_11_reduce (a : Fin r) (i₁ : Fin d₁)
   have h11 : ∑ w₀, D.jointMPO a (p₁₁, w₀) * (D.jointMPO a (p₁₁, w₀))ᴴ =
       mixedSectorProj D.χ₀ D.χ₁ true a := by
     rw [← (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).sum_comp]
-    simp only [jointMPO, p₁₁, jointMixedMPO_equivFin, submatrix_mul_conjTranspose_submatrix]
+    simp only [jointMPO, hw1, weightedJointMixedMPO_one, p₁₁, jointMixedMPO_equivFin,
+      submatrix_mul_conjTranspose_submatrix]
     ext α β; obtain ⟨α, rfl⟩ := finSumFinEquiv.surjective α
     obtain ⟨β, rfl⟩ := finSumFinEquiv.surjective β
     rw [Matrix.sum_apply, Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
@@ -141,13 +142,14 @@ private theorem row_tail_11_reduce (a : Fin r) (i₁ : Fin d₁)
       simp only [Matrix.mul_assoc]
     rw [hsplit, ih p₁₁ (by simp [p₁₁, jointPhysRightSide]), h11]
     refine Finset.sum_congr rfl fun w₀ _ ↦ ?_
-    dsimp only [jointMPO]; rw [jointMixedMPO_mul_mixedSectorProj, ite_eq_left hp₀]
+    dsimp only [jointMPO]; rw [weightedJointMixedMPO_mul_mixedSectorProj, ite_eq_left hp₀]
 
 /-- **Multiplicity-sum trace constraint from blocked-word sector row-isometry:**
-whenever `D.O₁ a` is one-site row-isometric and `D.VA₀ a = (D.WA₀ a)ᴴ`, `D.VA₁ a = (D.WA₁ a)ᴴ`,
-`IsJointWordRowIsometry` at `D.spanLength` forces `∀ y, ∑ x, D.M a x y = D.χ₀ a`.
+whenever `D.w = fun _ ↦ 1`, `D.O₁ a` is one-site row-isometric and `D.VA₀ a = (D.WA₀ a)ᴴ`,
+`D.VA₁ a = (D.WA₁ a)ᴴ`, `IsJointWordRowIsometry` at `D.spanLength` forces
+`∀ y, ∑ x, D.M a x y = D.χ₀ a`.
 Source: Böhm--Nill--Szlachányi Def. 2.1; GLM23, Section 5 and Appendix B. -/
-theorem sum_M_eq_bondDim_of_isJointWordRowIsometry
+theorem sum_M_eq_bondDim_of_isJointWordRowIsometry (hw1 : D.w = fun _ ↦ 1)
     (hRow : IsJointWordRowIsometry D.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
       (fun a ↦ (D.jointMPO a).blockOp D.spanLength))
     (a : Fin r) (hO₁ : ∀ i j, ∑ k, D.O₁ a (i, k) * (D.O₁ a (j, k))ᴴ = if i = j then 1 else 0)
@@ -186,7 +188,7 @@ theorem sum_M_eq_bondDim_of_isJointWordRowIsometry
         have hw : w = w' ∘ finCongr hm := funext fun t ↦ by simp [w', Equiv.arrowCongr]
         conv_lhs => rw [hw]
         rw [blockOp_eq_of_eq hm]
-    rw [hbl, D.row_tail_11_reduce a i₁ (by simpa using hO₁ i₁ i₁) m p₀₁
+    rw [hbl, D.row_tail_11_reduce hw1 a i₁ (by simpa using hO₁ i₁ i₁) m p₀₁
       (by simp [p₀₁, jointPhysRightSide])] at hR
     exact hR
   have hWA₁ (x y') (μ : Fin (D.M a x y')) : D.WA₁ a x y' μ = (D.VA₁ a x y' μ)ᴴ := by
@@ -197,7 +199,8 @@ theorem sum_M_eq_bondDim_of_isJointWordRowIsometry
   have hLHS : (∑ w₀, D.jointMPO a (p₀₁, w₀) * (D.jointMPO a (p₀₁, w₀))ᴴ).trace =
       ((∑ x : Fin s, D.M a x y : ℕ) : ℂ) := by
     rw [← (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).sum_comp, Matrix.trace_sum]
-    simp only [jointMPO, p₀₁, jointMixedMPO_equivFin, submatrix_mul_conjTranspose_submatrix]
+    simp only [jointMPO, hw1, weightedJointMixedMPO_one, p₀₁, jointMixedMPO_equivFin,
+      submatrix_mul_conjTranspose_submatrix]
     rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
     have htr_sub (M : Matrix (Fin (D.χ₀ a) ⊕ Fin (D.χ₁ a)) (Fin (D.χ₀ a) ⊕ Fin (D.χ₁ a)) ℂ) :
         (M.submatrix finSumFinEquiv.symm finSumFinEquiv.symm).trace = M.trace := by
@@ -285,10 +288,10 @@ private theorem col_prefix_reduce (a : Fin r) (b : Bool)
     cases m with
     | zero =>
       rw [MPTensor.blockOp_one]; dsimp only [jointMPO]
-      rw [mixedSectorProj_mul_jointMixedMPO, ite_eq_left hv]
+      rw [mixedSectorProj_mul_weightedJointMixedMPO, ite_eq_left hv]
     | succ m =>
       rw [MPTensor.blockOp_succ_apply, ← Matrix.mul_assoc]; dsimp only [jointMPO]
-      rw [mixedSectorProj_mul_jointMixedMPO, ite_eq_left hv]
+      rw [mixedSectorProj_mul_weightedJointMixedMPO, ite_eq_left hv]
   intro m; induction m with
   | zero =>
     intro p₁ p₂ _
@@ -467,7 +470,7 @@ private theorem dim_and_weighted_sum_of_col_oneSite {χA χB : ℕ} {DA DB : Fin
     (Fin (χB * DB x)) ℂ).trace = ((χB * DB x : ℕ) : ℂ) by simp [Matrix.trace]] at htr
   exact Nat.cast_injective (mul_left_cancel₀ (Nat.cast_ne_zero.mpr (hDA x).ne') htr)
 
-private theorem oneSite_col_01_of_wordCol (a : Fin r)
+private theorem oneSite_col_01_of_wordCol (hw1 : D.w = fun _ ↦ 1) (a : Fin r)
     (hCol : IsJointWordColIsometry D.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
       (fun a ↦ (D.jointMPO a).blockOp D.spanLength))
     (hO₀ : ∀ i j, ∑ k, (D.O₀ a (k, i))ᴴ * D.O₀ a (k, j) = if i = j then 1 else 0) (x : Fin s)
@@ -488,7 +491,8 @@ private theorem oneSite_col_01_of_wordCol (a : Fin r)
   have hDiag : ∑ w₀, (D.jointMPO a (w₀, p₀₀))ᴴ * D.jointMPO a (w₀, p₀₀) =
       mixedSectorProj D.χ₀ D.χ₁ false a := by
     rw [← (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).sum_comp]
-    simp only [jointMPO, p₀₀, jointMixedMPO_equivFin, conjTranspose_submatrix_mul_submatrix]
+    simp only [jointMPO, hw1, weightedJointMixedMPO_one, p₀₀, jointMixedMPO_equivFin,
+      conjTranspose_submatrix_mul_submatrix]
     ext α' β'; obtain ⟨α', rfl⟩ := finSumFinEquiv.surjective α'
     obtain ⟨β', rfl⟩ := finSumFinEquiv.surjective β'
     rw [Matrix.sum_apply, Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
@@ -530,7 +534,7 @@ private theorem oneSite_col_01_of_wordCol (a : Fin r)
        fun h ↦ by simp [u₁, u₂, h]⟩
     simpa [heq, hcomp', p₁, jointPhysRightSide] using hC
   rw [← (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).sum_comp] at hOne
-  simp only [jointMPO, p₁, p₂, jointMixedMPO_equivFin,
+  simp only [jointMPO, hw1, weightedJointMixedMPO_one, p₁, p₂, jointMixedMPO_equivFin,
     conjTranspose_submatrix_mul_submatrix] at hOne
   have hent := congrFun (congrFun hOne (finSumFinEquiv (.inr α))) (finSumFinEquiv (.inr β))
   rw [Matrix.sum_apply, Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type] at hent
@@ -542,7 +546,7 @@ private theorem oneSite_col_01_of_wordCol (a : Fin r)
     Prod.mk.injEq, true_and, heq_eq_eq] at hent
   by_cases hl : l = l' <;> by_cases hαβ : α = β <;> simpa [hl, hαβ] using hent
 
-private theorem oneSite_col_10_of_wordCol (a : Fin r)
+private theorem oneSite_col_10_of_wordCol (hw1 : D.w = fun _ ↦ 1) (a : Fin r)
     (hCol : IsJointWordColIsometry D.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
       (fun a ↦ (D.jointMPO a).blockOp D.spanLength))
     (hO₁ : ∀ i j, ∑ k, (D.O₁ a (k, i))ᴴ * D.O₁ a (k, j) = if i = j then 1 else 0) (x : Fin s)
@@ -563,7 +567,8 @@ private theorem oneSite_col_10_of_wordCol (a : Fin r)
   have hDiag : ∑ w₀, (D.jointMPO a (w₀, p₁₁))ᴴ * D.jointMPO a (w₀, p₁₁) =
       mixedSectorProj D.χ₀ D.χ₁ true a := by
     rw [← (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).sum_comp]
-    simp only [jointMPO, p₁₁, jointMixedMPO_equivFin, conjTranspose_submatrix_mul_submatrix]
+    simp only [jointMPO, hw1, weightedJointMixedMPO_one, p₁₁, jointMixedMPO_equivFin,
+      conjTranspose_submatrix_mul_submatrix]
     ext α' β'; obtain ⟨α', rfl⟩ := finSumFinEquiv.surjective α'
     obtain ⟨β', rfl⟩ := finSumFinEquiv.surjective β'
     rw [Matrix.sum_apply, Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
@@ -604,7 +609,7 @@ private theorem oneSite_col_10_of_wordCol (a : Fin r)
        fun h ↦ by simp [u₁, u₂, h]⟩
     simpa [heq, hcomp', p₁, jointPhysRightSide] using hC
   rw [← (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).sum_comp] at hOne
-  simp only [jointMPO, p₁, p₂, jointMixedMPO_equivFin,
+  simp only [jointMPO, hw1, weightedJointMixedMPO_one, p₁, p₂, jointMixedMPO_equivFin,
     conjTranspose_submatrix_mul_submatrix] at hOne
   have hent := congrFun (congrFun hOne (finSumFinEquiv (.inl α))) (finSumFinEquiv (.inl β))
   rw [Matrix.sum_apply, Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type] at hent
@@ -617,11 +622,11 @@ private theorem oneSite_col_10_of_wordCol (a : Fin r)
   by_cases hl : l = l' <;> by_cases hαβ : α = β <;> simpa [hl, hαβ] using hent
 
 /-- **Weighted multiplicity-sum and bond-dimension preservation from blocked-word column-isometry:**
-using only one-site column-isometry of `D.O₀ a` together with `D.VA₀ a = (D.WA₀ a)ᴴ` and
-`D.VA₁ a = (D.WA₁ a)ᴴ`, `IsJointWordColIsometry` forces `0 < D.M a x y → D₀ y = D₀ x` and
-`∀ x, ∑ y, D.M a x y * D₁ y = D.χ₁ a * D₁ x`.
+using `D.w = fun _ ↦ 1` and one-site column-isometry of `D.O₀ a` together with
+`D.VA₀ a = (D.WA₀ a)ᴴ` and `D.VA₁ a = (D.WA₁ a)ᴴ`, `IsJointWordColIsometry` forces
+`0 < D.M a x y → D₀ y = D₀ x` and `∀ x, ∑ y, D.M a x y * D₁ y = D.χ₁ a * D₁ x`.
 Source: Böhm--Nill--Szlachányi Def. 2.1; GLM23, Section 5 and Appendix B. -/
-theorem sum_M_mul_D₁_eq_of_isJointWordColIsometry
+theorem sum_M_mul_D₁_eq_of_isJointWordColIsometry (hw1 : D.w = fun _ ↦ 1)
     (hCol : IsJointWordColIsometry D.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
       (fun a ↦ (D.jointMPO a).blockOp D.spanLength))
     (a : Fin r) (hO₀ : ∀ i j, ∑ k, (D.O₀ a (k, i))ᴴ * D.O₀ a (k, j) = if i = j then 1 else 0)
@@ -632,14 +637,16 @@ theorem sum_M_mul_D₁_eq_of_isJointWordColIsometry
   have h (x : Fin s) := dim_and_weighted_sum_of_col_oneSite D.hD₀ D.hD₁ (D.VA₀ a) (D.WA₀ a)
     (D.VA₁ a) (D.WA₁ a) hIsoA₀ hIsoA₁ (fun x y μ ↦ (D.hA₀ a x).retract ⟨y, μ⟩)
     (fun x _ _ _ _ h ↦ (D.hA₀ a x).orthogonal _ _ h) (fun x y μ ↦ (D.hA₁ a x).retract ⟨y, μ⟩)
-    (fun x _ _ _ _ h ↦ (D.hA₁ a x).orthogonal _ _ h) x (D.oneSite_col_01_of_wordCol a hCol hO₀ x)
+    (fun x _ _ _ _ h ↦ (D.hA₁ a x).orthogonal _ _ h) x
+    (D.oneSite_col_01_of_wordCol hw1 a hCol hO₀ x)
   exact ⟨fun x y hM ↦ (h x).1 y hM, fun x ↦ (h x).2⟩
 
 /-- **Multiplicity-sum trace constraint from blocked-word sector column-isometry:**
-whenever both `D.O₀ a` and `D.O₁ a` are one-site column-isometric and `D.VA₀ a = (D.WA₀ a)ᴴ`,
-`D.VA₁ a = (D.WA₁ a)ᴴ`, `IsJointWordColIsometry` forces `∀ x, ∑ y, D.M a x y = D.χ₁ a`.
+whenever `D.w = fun _ ↦ 1`, both `D.O₀ a` and `D.O₁ a` are one-site column-isometric and
+`D.VA₀ a = (D.WA₀ a)ᴴ`, `D.VA₁ a = (D.WA₁ a)ᴴ`, `IsJointWordColIsometry` forces
+`∀ x, ∑ y, D.M a x y = D.χ₁ a`.
 Source: Böhm--Nill--Szlachányi Def. 2.1; GLM23, Section 5 and Appendix B. -/
-theorem sum_M_eq_bondDim_of_isJointWordColIsometry
+theorem sum_M_eq_bondDim_of_isJointWordColIsometry (hw1 : D.w = fun _ ↦ 1)
     (hCol : IsJointWordColIsometry D.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
       (fun a ↦ (D.jointMPO a).blockOp D.spanLength))
     (a : Fin r) (hO₀ : ∀ i j, ∑ k, (D.O₀ a (k, i))ᴴ * D.O₀ a (k, j) = if i = j then 1 else 0)
@@ -647,12 +654,12 @@ theorem sum_M_eq_bondDim_of_isJointWordColIsometry
     (hIsoA₀ : ∀ x y μ, D.VA₀ a x y μ = (D.WA₀ a x y μ)ᴴ)
     (hIsoA₁ : ∀ x y μ, D.VA₁ a x y μ = (D.WA₁ a x y μ)ᴴ)
     (x : Fin s) : ∑ y : Fin s, D.M a x y = D.χ₁ a := by
-  have h01 := (D.sum_M_mul_D₁_eq_of_isJointWordColIsometry hCol a hO₀ hIsoA₀ hIsoA₁).2 x
+  have h01 := (D.sum_M_mul_D₁_eq_of_isJointWordColIsometry hw1 hCol a hO₀ hIsoA₀ hIsoA₁).2 x
   have h10 := (dim_and_weighted_sum_of_col_oneSite D.hD₁ D.hD₀ (D.VA₁ a) (D.WA₁ a)
     (D.VA₀ a) (D.WA₀ a) hIsoA₁ hIsoA₀ (fun x y μ ↦ (D.hA₁ a x).retract ⟨y, μ⟩)
     (fun x _ _ _ _ h ↦ (D.hA₁ a x).orthogonal _ _ h) (fun x y μ ↦ (D.hA₀ a x).retract ⟨y, μ⟩)
     (fun x _ _ _ _ h ↦ (D.hA₀ a x).orthogonal _ _ h) x
-    (D.oneSite_col_10_of_wordCol a hCol hO₁ x)).1
+    (D.oneSite_col_10_of_wordCol hw1 a hCol hO₁ x)).1
   have hrew : ∑ y : Fin s, D.M a x y * D₁ y = (∑ y : Fin s, D.M a x y) * D₁ x := by
     rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun y _ ↦ ?_
     by_cases h0 : D.M a x y = 0
@@ -662,12 +669,12 @@ theorem sum_M_eq_bondDim_of_isJointWordColIsometry
   exact Nat.eq_of_mul_eq_mul_right (D.hD₁ x) h01
 
 /-- **Trace obstruction against BNS weak-Hopf axioms (first antipode / column multiplicity sum):**
-under complete endpoint fusion, one-site row-isometry of `D.O₁ a`, and isometric action maps
-`VA = WAᴴ`, any violation `∑ x, D.M a x y ≠ D.χ₀ a` (such as `Rep(S₃)` on its regular module
-`s = 3`, where `∑ x, M(σ, x, 0) = 1 ≠ 2 = χ(σ)`) provably rules out `IsBNSWeakHopfData` for the
-unweighted conjugate-transpose antipode `S(X) = (σ X)ᴴ`.
+under `D.w = fun _ ↦ 1`, complete endpoint fusion, one-site row-isometry of `D.O₁ a`, and isometric
+action maps `VA = WAᴴ`, any violation `∑ x, D.M a x y ≠ D.χ₀ a` (such as `Rep(S₃)` on its regular
+module `s = 3`, where `∑ x, M(σ, x, 0) = 1 ≠ 2 = χ(σ)`) provably rules out `IsBNSWeakHopfData` for
+the unweighted conjugate-transpose antipode `S(X) = (σ X)ᴴ`.
 Source: Böhm--Nill--Szlachányi Def. 2.1; GLM23, Section 5 and Appendix B. -/
-theorem not_isBNSWeakHopfData_of_sum_M_col_ne_bondDim
+theorem not_isBNSWeakHopfData_of_sum_M_col_ne_bondDim (hw1 : D.w = fun _ ↦ 1)
     (hComp₀ : ∀ a b, ∑ c, ∑ μ, D.WF₀ a b c μ * D.VF₀ a b c μ = 1)
     (hComp₁ : ∀ a b, ∑ c, ∑ μ, D.WF₁ a b c μ * D.VF₁ a b c μ = 1)
     (a : Fin r) (hO₁ : ∀ i j, ∑ k, D.O₁ a (i, k) * (D.O₁ a (j, k))ᴴ = if i = j then 1 else 0)
@@ -676,16 +683,16 @@ theorem not_isBNSWeakHopfData_of_sum_M_col_ne_bondDim
     (y : Fin s) (hne : ∑ x : Fin s, D.M a x y ≠ D.χ₀ a) :
     ¬ IsBNSWeakHopfData D.boundaryStar D.weakHopfRepresentation.pullThrough
         D.weakHopfRepresentation.integral := fun hBNS ↦
-  hne (D.sum_M_eq_bondDim_of_isJointWordRowIsometry
+  hne (D.sum_M_eq_bondDim_of_isJointWordRowIsometry hw1
     ((D.first_second_antipode_iff_wordIsometry hComp₀ hComp₁).1.1 hBNS.2.2.2.2.2.2.2.2.2.2.1)
     a hO₁ hIsoA₀ hIsoA₁ y)
 
 /-- **Trace obstruction against BNS weak-Hopf axioms (second antipode / row multiplicity sum):**
-under complete endpoint fusion, one-site column-isometry of `D.O₀ a` and `D.O₁ a`, and isometric
-action maps `VA = WAᴴ`, any violation `∑ y, D.M a x y ≠ D.χ₁ a` provably rules out
-`IsBNSWeakHopfData` for the unweighted conjugate-transpose antipode `S(X) = (σ X)ᴴ`.
+under `D.w = fun _ ↦ 1`, complete endpoint fusion, one-site column-isometry of `D.O₀ a` and
+`D.O₁ a`, and isometric action maps `VA = WAᴴ`, any violation `∑ y, D.M a x y ≠ D.χ₁ a` provably
+rules out `IsBNSWeakHopfData` for the unweighted conjugate-transpose antipode `S(X) = (σ X)ᴴ`.
 Source: Böhm--Nill--Szlachányi Def. 2.1; GLM23, Section 5 and Appendix B. -/
-theorem not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim
+theorem not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim (hw1 : D.w = fun _ ↦ 1)
     (hComp₀ : ∀ a b, ∑ c, ∑ μ, D.WF₀ a b c μ * D.VF₀ a b c μ = 1)
     (hComp₁ : ∀ a b, ∑ c, ∑ μ, D.WF₁ a b c μ * D.VF₁ a b c μ = 1)
     (a : Fin r) (hO₀ : ∀ i j, ∑ k, (D.O₀ a (k, i))ᴴ * D.O₀ a (k, j) = if i = j then 1 else 0)
@@ -695,7 +702,7 @@ theorem not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim
     (x : Fin s) (hne : ∑ y : Fin s, D.M a x y ≠ D.χ₁ a) :
     ¬ IsBNSWeakHopfData D.boundaryStar D.weakHopfRepresentation.pullThrough
         D.weakHopfRepresentation.integral := fun hBNS ↦
-  hne (D.sum_M_eq_bondDim_of_isJointWordColIsometry
+  hne (D.sum_M_eq_bondDim_of_isJointWordColIsometry hw1
     ((D.first_second_antipode_iff_wordIsometry hComp₀ hComp₁).2.1 hBNS.2.2.2.2.2.2.2.2.2.2.2.1)
     a hO₀ hO₁ hIsoA₀ hIsoA₁ x)
 
@@ -728,7 +735,7 @@ private theorem crossSectorTrace_conj {χ₁ χ₂ : ℕ}
     _ = (A * B).trace := by
         rw [hHG, Matrix.one_mul, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hHG, Matrix.one_mul]
 
-private theorem crossSectorTrace_jointMPO (a : Fin r) (x y : Fin s) :
+private theorem crossSectorTrace_jointMPO (hw1 : D.w = fun _ ↦ 1) (a : Fin r) (x y : Fin s) :
     crossSectorTrace (D.jointMPO a) x y = ((D.M a x y * D₀ y * D₁ y : ℕ) : ℂ) := by
   have htr_sub (M : Matrix (Fin (D.χ₀ a) ⊕ Fin (D.χ₁ a)) _ ℂ) :
       (M.submatrix finSumFinEquiv.symm finSumFinEquiv.symm).trace = M.trace := by
@@ -744,7 +751,7 @@ private theorem crossSectorTrace_jointMPO (a : Fin r) (x y : Fin s) :
           D.WA₀ a x y μν.1 (finProdFinEquiv (α, q.1)) p.1) *
         (∑ β : Fin (D.χ₁ a), D.VA₁ a x y μν.1 p.2 (finProdFinEquiv (β, q.2)) *
           D.WA₁ a x y μν.2 (finProdFinEquiv (β, q.2)) p.2) := by
-    dsimp only; simp only [jointMPO, jointMixedMPO_equivFin]
+    dsimp only; simp only [jointMPO, hw1, weightedJointMixedMPO_one, jointMixedMPO_equivFin]
     rw [Matrix.submatrix_mul_equiv, htr_sub]
     simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fintype.sum_sum_type,
       jointMixedMPOLetter, mul_zero, Finset.sum_const_zero, add_zero, zero_add]
@@ -792,18 +799,19 @@ using only biorthogonality (`D.hA₀`, `D.hA₁`) and gauge invariance of the cr
 `Φ(T, x, y) = ∑_{r,s,k,l} Tr(T(01(y,r,s), 01(x,k,l)) T(10(y,s,r), 10(x,l,k)))`, any unweighted
 `JointMixedFusionData` obeys `D.M a y x * D₀ x * D₁ x = D.M (D.dual a) x y * D₀ y * D₁ y`.
 Source: GLM23, Section 5. -/
-theorem mul_D₀_D₁_eq_of_dualGauge (a : Fin r) (x y : Fin s) :
+theorem mul_D₀_D₁_eq_of_dualGauge (hw1 : D.w = fun _ ↦ 1) (a : Fin r) (x y : Fin s) :
     D.M a y x * D₀ x * D₁ x = D.M (D.dual a) x y * D₀ y * D₁ y := by
   let g := D.dualGauge a
   have hHG : mixedEndpointBondGauge g.H₀ g.H₁ g.c⁻¹ *
       mixedEndpointBondGauge g.G₀ g.G₁ g.c = 1 := by
     simpa only [inv_inv] using mixedEndpointBondGauge_mul g.H₀ g.H₁ g.G₀ g.G₁
       (inv_ne_zero g.hc) g.hHG₀ g.hHG₁
-  have h := crossSectorTrace_conj hHG (physicalAdjointTensor_jointMixedMPO_of_gauge g) x y
+  have h := crossSectorTrace_conj hHG
+    (physicalAdjointTensor_weightedJointMixedMPO_of_gauge D.toJointMixedFusionBase D.hw a g) x y
   change crossSectorTrace (MPOTensor.physicalAdjointTensor (D.jointMPO a)) x y =
     crossSectorTrace (D.jointMPO (D.dual a)) x y at h
-  rw [crossSectorTrace_physicalAdjoint, D.crossSectorTrace_jointMPO a y x,
-    D.crossSectorTrace_jointMPO (D.dual a) x y] at h
+  rw [crossSectorTrace_physicalAdjoint, D.crossSectorTrace_jointMPO hw1 a y x,
+    D.crossSectorTrace_jointMPO hw1 (D.dual a) x y] at h
   exact Nat.cast_injective (R := ℂ) (by simpa using h)
 
 end JointMixedFusionData

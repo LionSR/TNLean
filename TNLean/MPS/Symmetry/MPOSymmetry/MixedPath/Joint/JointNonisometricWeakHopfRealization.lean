@@ -163,7 +163,7 @@ theorem exists_weightedBNSWeakHopf_of_whitened_actionLMatrixGaugeEquiv
       (∀ a x y μ, VA₀' a x y μ = (WA₀' a x y μ)ᴴ) ∧
       (∀ a x y μ, VA₁' a x y μ = (WA₁' a x y μ)ᴴ) ∧
       ∃ F : WeightedFrobeniusReciprocity B (multiBlockNimVec N M),
-        let W := WeightedJointMixedFusionData.ofWeightedFrobeniusReciprocity F
+        let W := JointMixedFusionData.ofWeightedFrobeniusReciprocity F
         IsBNSWeakHopfData W.boundaryStar W.weakHopfRepresentation.pullThrough
           W.weakHopfRepresentation.integral := by
   have hO₀_row : ∀ a i j, ∑ k, O₀ a (i, k) * (O₀ a (j, k))ᴴ = if i = j then 1 else 0 :=
@@ -297,7 +297,7 @@ theorem exists_weightedBNSWeakHopf_of_nonisometric_fusion_and_action
       (∀ a x y μ, VA₀' a x y μ = (WA₀' a x y μ)ᴴ) ∧
       (∀ a x y μ, VA₁' a x y μ = (WA₁' a x y μ)ᴴ) ∧
       ∃ F : WeightedFrobeniusReciprocity B (multiBlockNimVec N M),
-        let W := WeightedJointMixedFusionData.ofWeightedFrobeniusReciprocity F
+        let W := JointMixedFusionData.ofWeightedFrobeniusReciprocity F
         IsBNSWeakHopfData W.boundaryStar W.weakHopfRepresentation.pullThrough
           W.weakHopfRepresentation.integral := by
   obtain ⟨x₀, -, -⟩ := hM_pos unit
@@ -459,7 +459,7 @@ theorem exists_weightedBNSWeakHopf_of_nonisometric_fusion
       (∀ a b c μ, VF₀' a b c μ = (WF₀' a b c μ)ᴴ) ∧
       (∀ a b c μ, VF₁' a b c μ = (WF₁' a b c μ)ᴴ) ∧
       ∃ F : WeightedFrobeniusReciprocity B' (multiBlockNimVec B.N B.M),
-        let W := WeightedJointMixedFusionData.ofWeightedFrobeniusReciprocity F
+        let W := JointMixedFusionData.ofWeightedFrobeniusReciprocity F
         IsBNSWeakHopfData W.boundaryStar W.weakHopfRepresentation.pullThrough
           W.weakHopfRepresentation.integral := by
   obtain ⟨x₀, -, -⟩ := B.hM_pos B.unit

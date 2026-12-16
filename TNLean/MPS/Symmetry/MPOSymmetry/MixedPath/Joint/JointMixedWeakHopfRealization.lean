@@ -7,27 +7,30 @@ import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 import TNLean.MPS.Operator.Boundary.PreBialgebraDualWordSpan
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockSliceAdjoint
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointBlockSum
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedWeakHopfAverage
 
 /-!
-# Unital weak-Hopf realization and completed parent recovery for `jointMixedMPO`
+# Unital weak-Hopf realization for weighted and unweighted `jointMixedMPO`
 
 Constructs an unblocked, unital `WeakHopfRepresentation` on `JointMixedPhysical d₀ d₁ D₀ D₁` for
-`jointMixedMPO` (`s ≥ 1`) and proves `W.averageMatrix 2 h_γ + (1 - W.rep 2 1) = h_γ` on `[0, 1]`,
-yielding continuity, positivity, periodic commutation, exact ground space, and a uniform `[0, 1]`
-gap. **Scope restriction (dual-block slice-adjoint data and unit-block trace integral):**
-`boundaryStar` uses `DualBlockEndpointGaugeData` (or `ofBlockActionLMatrix`) and averaging uses the
-unit-block trace functional (`docs/paper-gaps/glm23_block_injective_mixed_path.tex`). Source: GLM23,
-arXiv:2203.12563v3, §5 (`REsubmission.tex`, ll. 1584--1777) & App. B (ll. 2463--2466); CPSV16,
-ll. 317--345; Molnár et al., arXiv:2204.05940v1.
+`weightedJointMixedMPO B w` (`s ≥ 1`, positive block weights `w : Fin s → ℝ`, reducing to
+`jointMixedMPO` at `w ≡ 1`) on the unified structure `JointMixedFusionData`. Completed parent
+recovery, periodic commutation, exact ground space, and uniform `[0, 1]` gap are established in
+`JointWeightedWeakHopfParent`. **Scope restriction (dual-block slice-adjoint data and unit-block
+trace integral):** `boundaryStar` uses `DualBlockEndpointGaugeData w` (or `ofBlockActionLMatrix`
+/ `ofBlockActionLMatrixGram` at `w ≡ 1`) and averaging uses the unit-block trace functional
+(`docs/paper-gaps/glm23_block_injective_mixed_path.tex`). Source: GLM23, arXiv:2203.12563v3,
+§5 (`REsubmission.tex`, ll. 1584--1777) & App. B (ll. 2463--2466); CPSV16, ll. 317--345;
+Böhm--Nill--Szlachányi, J. Algebra 221 (1999), Defs. 2.1, 3.1; Molnár et al., arXiv:2204.05940v1.
 -/
 
-open scoped Matrix ComplexOrder
-open ManyBody MPTensor
-open MPSTensor (WordTupleSpanTop BlocksNotGaugePhaseEquiv parentInteraction)
+open scoped Matrix BigOperators ComplexOrder
+open MPTensor
+open MPSTensor (WordTupleSpanTop BlocksNotGaugePhaseEquiv)
 open MPOTensor (PreBialgebraBoundaryStar PreBialgebraDual CompleteZipperFusionFamily
-  physicalAdjointTensor WeakHopfRepresentation ChainOperator mpoWithBoundary mpo
-  mulTensor actTensor actionLMatrix IsBoundaryCompatible)
+  physicalAdjointTensor WeakHopfRepresentation mpoWithBoundary mulTensor actTensor actionLMatrix)
+open MPOTensor.CompleteZipperFusionFamily (wordBoundaryAntipodeLike wordBoundaryAntipodeLike_apply
+  boundaryStarOfWordGauge_singleLetter boundaryStarOfWordGauge_wordLetter)
+open MPOTensor.CompleteZipperFusionFamily.WordBoundaryPreBialgebra (toBoundarySpaceAlgEquiv)
 noncomputable section
 namespace MPSTensor.MPOSymmetry
 section JointBlockSum
@@ -456,13 +459,159 @@ structure JointMixedFusionBase (r s d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ)
   hVA₁_unit : ∀ x μ r' k α, VA₁ unit x x μ r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0
   hWA₁_unit : ∀ x μ α k r', WA₁ unit x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0
   hDistinct₀ : BlocksNotGaugePhaseEquiv O₀
-/-- Full multi-block (`s ≥ 1`) fusion, unit-block, and dual-gauge data for `jointMixedMPO`. -/
+section WeightedJointMixedMPO
+variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
+
+private abbrev jDim (d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) := jointMixedPhysicalDim d₀ d₁ D₀ D₁
+
+private abbrev unwMPO (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) (a : Fin r) :=
+  jointMixedMPO (B.O₀ a) (B.O₁ a) (B.VA₀ a) (B.VA₁ a) (B.WA₀ a) (B.WA₁ a)
+
+/-- Diagonally rescaled multi-block common MPO on `JointMixedPhysical` with positive block weights
+`w : Fin s → ℝ`. Reduces to `jointMixedMPO` when `w ≡ 1`. Source: GLM23, §5. -/
+def weightedJointMixedMPO (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) (w : Fin s → ℝ) (a : Fin r) :
+    MPOTensor (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (B.χ₀ a + B.χ₁ a) :=
+  fun pq ↦ jointWeightScale w pq.1 pq.2 • unwMPO B a pq
+
+/-- For constant unit weights `w ≡ 1`, `weightedJointMixedMPO` equals `jointMixedMPO`. -/
+@[simp] theorem weightedJointMixedMPO_one (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) (a : Fin r) :
+    weightedJointMixedMPO B (fun _ ↦ 1) a =
+      jointMixedMPO (B.O₀ a) (B.O₁ a) (B.VA₀ a) (B.VA₁ a) (B.WA₀ a) (B.WA₁ a) := by
+  funext ⟨p, q⟩; simp [weightedJointMixedMPO, unwMPO]
+
+private theorem weightedJointMixedMPO_blockOp {L : ℕ} (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁)
+    (w : Fin s → ℝ) (a : Fin r) (u v : Fin L → Fin (jDim d₀ d₁ D₀ D₁)) :
+    (weightedJointMixedMPO B w a).blockOp L (u, v) =
+      (∏ t : Fin L, jointWeightScale w (u t) (v t)) • (unwMPO B a).blockOp L (u, v) := by
+  induction L with
+  | zero => simp [blockOp_apply]
+  | succ L ih =>
+    rw [blockOp_succ_apply, blockOp_succ_apply, Fin.prod_univ_succ, weightedJointMixedMPO,
+      ih (u ∘ Fin.succ) (v ∘ Fin.succ), Matrix.smul_mul, Matrix.mul_smul, smul_smul]; rfl
+
+private theorem span_top_of_nonzero_rescaling {ι E : Type*} [AddCommGroup E] [Module ℂ E]
+    {f g : ι → E} {c : ι → ℂ} (hc : ∀ i, c i ≠ 0) (hfg : ∀ i, f i = c i • g i)
+    (hg : Submodule.span ℂ (Set.range g) = ⊤) : Submodule.span ℂ (Set.range f) = ⊤ :=
+  top_unique fun _ _ ↦ Submodule.span_le.mpr (by
+    rintro _ ⟨i, rfl⟩
+    have h := (Submodule.span ℂ (Set.range f)).smul_mem (c i)⁻¹
+      (Submodule.subset_span ⟨i, rfl⟩)
+    rwa [hfg i, smul_smul, inv_mul_cancel₀ (hc i), one_smul] at h) (hg.symm ▸ Submodule.mem_top)
+
+/-- Exact fusion biorthogonality of `weightedJointMixedMPO B w` with the unchanged fusion maps. -/
+theorem isBiorthogonalDecomposition_weightedJointMixedMPO_fusion
+    (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {w : Fin s → ℝ} (hw : ∀ x, 0 < w x) (a b : Fin r) :
+    IsBiorthogonalDecomposition
+      (mulTensor (weightedJointMixedMPO B w a) (weightedJointMixedMPO B w b))
+      (fun q : Σ c, Fin (B.N a b c) ↦ weightedJointMixedMPO B w q.1)
+      (fun q ↦ mixedEndpointMPOFusionAnalysis (B.VF₀ a b q.1 q.2) (B.VF₁ a b q.1 q.2))
+      (fun q ↦ mixedEndpointMPOFusionSynthesis (B.WF₀ a b q.1 q.2) (B.WF₁ a b q.1 q.2)) := by
+  have hU := isBiorthogonalDecomposition_jointMixedMPO_fusion B.O₀ B.O₁ B.A₀ B.A₁ B.VF₀ B.WF₀
+    B.VA₀ B.WA₀ B.VF₁ B.WF₁ B.VA₁ B.WA₁ B.hF₀ B.hA₀ B.hF₁ B.hA₁ B.hSpan₀ B.hSpan₁ B.hD₀ B.hD₁
+    a b (B.hL a b)
+  refine ⟨hU.retract, hU.orthogonal, fun ⟨p, q⟩ ↦ ?_⟩
+  rw [show mulTensor (weightedJointMixedMPO B w a) (weightedJointMixedMPO B w b) (p, q) =
+      jointWeightScale w p q • mulTensor (unwMPO B a) (unwMPO B b) (p, q) by
+    ext x y; simp only [mulTensor, Matrix.submatrix_apply, Matrix.sum_apply, Matrix.smul_apply,
+      Matrix.kroneckerMap_apply, weightedJointMixedMPO, smul_eq_mul, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun k _ ↦ by rw [← jointWeightScale_mul hw p k q]; ring,
+    hU.letter (p, q), Finset.smul_sum]
+  exact Finset.sum_congr rfl fun _ _ ↦ by simp [weightedJointMixedMPO, unwMPO]
+
+/-- Normality of `weightedJointMixedMPO B w a` for every label `a` and positive weights `w`. -/
+theorem isNormal_weightedJointMixedMPO (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {w : Fin s → ℝ}
+    (hw : ∀ x, 0 < w x) (a : Fin r) : Kraus.IsNormal (weightedJointMixedMPO B w a) := by
+  obtain ⟨L, hL, hI⟩ := isNormal_jointMixedMPO_of_isNormal (B.O₀ a) (B.O₁ a) (B.VA₀ a) (B.VA₁ a)
+    (B.WA₀ a) (B.WA₁ a) B.hD₀ B.hD₁ (B.hM_pos a) (B.hNorm₀ a) (B.hNorm₁ a)
+    (fun x y μ ↦ (B.hA₀ a x).retract ⟨y, μ⟩) (fun x y μ ↦ (B.hA₁ a x).retract ⟨y, μ⟩)
+    (fun x y μ ν h ↦ (B.hA₀ a x).orthogonal ⟨y, μ⟩ ⟨y, ν⟩ (by simpa using h))
+    (fun x y μ ν h ↦ (B.hA₁ a x).orthogonal ⟨y, μ⟩ ⟨y, ν⟩ (by simpa using h))
+  exact ⟨L, hL, span_top_of_nonzero_rescaling
+    (c := fun f : Fin L → Fin (jDim d₀ d₁ D₀ D₁) × Fin (jDim d₀ d₁ D₀ D₁) ↦
+      ∏ t, jointWeightScale w (f t).1 (f t).2)
+    (fun _ ↦ Finset.prod_ne_zero_iff.mpr fun _ _ ↦ jointWeightScale_ne_zero hw _ _)
+    (fun f ↦ by
+      simpa only [blockOp_apply] using
+        weightedJointMixedMPO_blockOp B w a (fun t ↦ (f t).1) (fun t ↦ (f t).2)) hI⟩
+
+/-- Pairwise block distinctness `BlocksNotGaugePhaseEquiv` of `weightedJointMixedMPO B w`. -/
+theorem blocksNotGaugePhaseEquiv_weightedJointMixedMPO (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁)
+    {w : Fin s → ℝ} (hw : ∀ x, 0 < w x) : BlocksNotGaugePhaseEquiv (weightedJointMixedMPO B w) := by
+  intro a b hab hdim ⟨X, ζ, hζ, hX⟩
+  let P := Fin (jDim d₀ d₁ D₀ D₁) × Fin (jDim d₀ d₁ D₀ D₁)
+  have gen {n m : ℕ} (h : n = m) (c : P → ℂ) (T : MPTensor P (Fin n)) (i : P) :
+      cast (congr_arg (fun k ↦ MPTensor P (Fin k)) h) (fun j ↦ c j • T j) i =
+        c i • cast (congr_arg (fun k ↦ MPTensor P (Fin k)) h) T i := by subst h; rfl
+  refine blocksNotGaugePhaseEquiv_jointMixedMPO_of_left B.O₀ B.O₁ B.VA₀ B.VA₁ B.WA₀ B.WA₁
+    B.hNorm₀ B.hDistinct₀ a b hab hdim ⟨X, ζ, hζ, fun ⟨p, q⟩ ↦ ?_⟩
+  have h := hX (p, q)
+  rw [weightedJointMixedMPO, show cast (congr_arg (fun k ↦ MPTensor P (Fin k)) hdim)
+      (weightedJointMixedMPO B w a) (p, q) = _ from gen hdim (fun pq : P ↦
+      jointWeightScale w pq.1 pq.2) (unwMPO B a) (p, q), Matrix.mul_smul, Matrix.smul_mul,
+    smul_comm ζ] at h
+  exact smul_right_injective _ (jointWeightScale_ne_zero hw p q) h
+
+/-- Simultaneous finite-length word spanning of `weightedJointMixedMPO B w`. -/
+theorem exists_positive_wordTupleSpanTop_weightedJointMixedMPO
+    (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {w : Fin s → ℝ} (hw : ∀ x, 0 < w x) :
+    ∃ L : ℕ, 0 < L ∧ WordTupleSpanTop (weightedJointMixedMPO B w) L := by
+  obtain ⟨L, hL, hS⟩ := exists_positive_wordTupleSpanTop_jointMixedMPO B.O₀ B.O₁ B.VA₀ B.VA₁
+    B.WA₀ B.WA₁ B.hD₀ B.hD₁ B.hM_pos B.hDim₀ B.hNorm₀ B.hNorm₁
+    (fun a x y μ ↦ (B.hA₀ a x).retract ⟨y, μ⟩) (fun a x y μ ↦ (B.hA₁ a x).retract ⟨y, μ⟩)
+    (fun a x y μ ν h ↦ (B.hA₀ a x).orthogonal ⟨y, μ⟩ ⟨y, ν⟩ (by simpa using h))
+    (fun a x y μ ν h ↦ (B.hA₁ a x).orthogonal ⟨y, μ⟩ ⟨y, ν⟩ (by simpa using h)) B.hDistinct₀
+  exact ⟨L, hL, span_top_of_nonzero_rescaling (fun _ ↦ Finset.prod_ne_zero_iff.mpr fun _ _ ↦
+      jointWeightScale_ne_zero hw _ _) (fun f ↦ funext fun a ↦
+      weightedJointMixedMPO_blockOp B w a (fun t ↦ (f t).1) (fun t ↦ (f t).2)) hS⟩
+
+/-- Weighted gauge-covariant physical-adjoint similarity for `weightedJointMixedMPO B w`. -/
+theorem physicalAdjointTensor_weightedJointMixedMPO_of_gauge
+    (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {w : Fin s → ℝ} (hw : ∀ x, 0 < w x) (a : Fin r)
+    (g : DualBlockEndpointGaugeData w (B.O₀ a) (B.O₀ (B.dual a)) (B.O₁ a)
+      (B.O₁ (B.dual a)) (B.VA₀ a) (B.VA₀ (B.dual a)) (B.VA₁ a) (B.VA₁ (B.dual a))
+      (B.WA₀ a) (B.WA₀ (B.dual a)) (B.WA₁ a) (B.WA₁ (B.dual a))) (i j) :
+    physicalAdjointTensor (weightedJointMixedMPO B w a) (i, j) =
+      mixedEndpointBondGauge g.G₀ g.G₁ g.c * weightedJointMixedMPO B w (B.dual a) (i, j) *
+        mixedEndpointBondGauge g.H₀ g.H₁ g.c⁻¹ :=
+  physicalAdjointTensor_weighted_jointMixedMPO_of_gauge hw g i j
+
+/-- Boundary transport of the physical adjoint of `weightedJointMixedMPO B w a` at every chain
+length `N : ℕ` under `DualBlockEndpointGaugeData w`. Source: GLM23, Section 5. -/
+theorem conjTranspose_mpoWithBoundary_weightedJointMixedMPO_of_gauge
+    (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {w : Fin s → ℝ} (hw : ∀ x, 0 < w x) (a : Fin r)
+    (g : DualBlockEndpointGaugeData w (B.O₀ a) (B.O₀ (B.dual a)) (B.O₁ a)
+      (B.O₁ (B.dual a)) (B.VA₀ a) (B.VA₀ (B.dual a)) (B.VA₁ a) (B.VA₁ (B.dual a))
+      (B.WA₀ a) (B.WA₀ (B.dual a)) (B.WA₁ a) (B.WA₁ (B.dual a)))
+    (X : Matrix (Fin (B.χ₀ a + B.χ₁ a)) (Fin (B.χ₀ a + B.χ₁ a)) ℂ) (N : ℕ) :
+    (mpoWithBoundary (weightedJointMixedMPO B w a) X N)ᴴ =
+      mpoWithBoundary (weightedJointMixedMPO B w (B.dual a))
+        (mixedEndpointBondGauge g.H₀ g.H₁ g.c⁻¹ * X.map (starRingEnd ℂ) *
+          mixedEndpointBondGauge g.G₀ g.G₁ g.c) N :=
+  conjTranspose_mpoWithBoundary_weighted_jointMixedMPO_of_gauge hw g X N
+
+end WeightedJointMixedMPO
+
+/-- Unified multi-block (`s ≥ 1`) fusion, unit-block, positive block-weight, and dual-gauge data
+for `weightedJointMixedMPO`. Specializes to unweighted `jointMixedMPO` at `w = fun _ ↦ 1`
+(see `JointMixedFusionData.ofUnweighted`). Source: GLM23, Section 5. -/
 structure JointMixedFusionData (r s d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ) extends
     JointMixedFusionBase r s d₀ d₁ D₀ D₁ where
-  dualGauge : ∀ a, DualBlockEndpointGaugeData (O₀ a) (O₀ (dual a)) (O₁ a) (O₁ (dual a))
+  w : Fin s → ℝ
+  hw : ∀ x, 0 < w x
+  dualGauge : ∀ a, DualBlockEndpointGaugeData w (O₀ a) (O₀ (dual a)) (O₁ a) (O₁ (dual a))
     (VA₀ a) (VA₀ (dual a)) (VA₁ a) (VA₁ (dual a)) (WA₀ a) (WA₀ (dual a)) (WA₁ a) (WA₁ (dual a))
 namespace JointMixedFusionData
 variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
+/-- Construct unit-weight `JointMixedFusionData` (`w = fun _ ↦ 1`) from unweighted dual gauge. -/
+def ofUnweighted (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁)
+    (dualGauge : ∀ a, DualBlockEndpointGaugeData (fun _ ↦ 1) (B.O₀ a) (B.O₀ (B.dual a))
+      (B.O₁ a) (B.O₁ (B.dual a)) (B.VA₀ a) (B.VA₀ (B.dual a)) (B.VA₁ a) (B.VA₁ (B.dual a))
+      (B.WA₀ a) (B.WA₀ (B.dual a)) (B.WA₁ a) (B.WA₁ (B.dual a))) :
+    JointMixedFusionData r s d₀ d₁ D₀ D₁ where
+  toJointMixedFusionBase := B
+  w := fun _ ↦ 1
+  hw := fun _ ↦ zero_lt_one
+  dualGauge := dualGauge
 /-- Construct `JointMixedFusionData` from `JointMixedFusionBase` and shared left-invertible
 multiplicity Gram matrices `R a y x`, weakening `JointMixedFusionData.ofBlockActionLMatrix`
 beyond scalar proportional-to-adjoint action maps. Source: GLM23, Section 5. -/
@@ -494,15 +643,14 @@ def ofBlockActionLMatrixGram (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) 
       B.WF₁ a (B.dual a) B.unit (k_e a) (finProdFinEquiv (β, β')) w = κ₁ a * H₁ a β' β) :
     JointMixedFusionData r s d₀ d₁ D₀ D₁ :=
   let m_e (x : Fin s) : Fin (B.M B.unit x x) := ⟨0, by simp [B.hM_unit x x]⟩
-  { toJointMixedFusionBase := B
-    dualGauge := fun a ↦ dualBlockEndpointGaugeData_of_blockActionLMatrix_gram B.hD₀ B.hD₁ hlam₀
-      hlam₁ hGram₀ hGram₁ B.WF₀ B.WF₁ B.VA₀ B.WA₀ B.VA₁ B.WA₁ a (B.dual a) B.unit B.hχ₀_unit
-      B.hχ₁_unit m_e (k_e a) (B.hA₀ a) (B.hA₀ (B.dual a)) (B.hA₁ a) (B.hA₁ (B.dual a))
-      (hGH₀ a) (hHG₀ a) (hGH₁ a) (hHG₁ a) (hT₀ a) (hT₁ a) (hDimEq₀ (B.dual a))
-      (hDimEq₁ (B.dual a)) (hρ₀ a) (hκ₀ a) (hρ₁ a) (hκ₁ a) one_ne_zero (R a) (RL a) (hRL a)
-      (hGramRel₀ a) (hGramRel₁ a) (fun x ↦ B.hWA₀_unit x (m_e x)) (fun x ↦ B.hWA₁_unit x (m_e x))
-      (hCap₀ a) (hCap₁ a) (fun y x μ ν ↦ by simpa only [one_mul]
-        using (congrFun (congrFun (B.hL a (B.dual a) x x) ⟨y, μ, ν⟩) ⟨B.unit, m_e x, k_e a⟩).symm) }
+  ofUnweighted B fun a ↦ dualBlockEndpointGaugeData_of_blockActionLMatrix_gram B.hD₀ B.hD₁ hlam₀
+    hlam₁ hGram₀ hGram₁ B.WF₀ B.WF₁ B.VA₀ B.WA₀ B.VA₁ B.WA₁ a (B.dual a) B.unit B.hχ₀_unit
+    B.hχ₁_unit m_e (k_e a) (B.hA₀ a) (B.hA₀ (B.dual a)) (B.hA₁ a) (B.hA₁ (B.dual a))
+    (hGH₀ a) (hHG₀ a) (hGH₁ a) (hHG₁ a) (hT₀ a) (hT₁ a) (hDimEq₀ (B.dual a))
+    (hDimEq₁ (B.dual a)) (hρ₀ a) (hκ₀ a) (hρ₁ a) (hκ₁ a) one_ne_zero (R a) (RL a) (hRL a)
+    (hGramRel₀ a) (hGramRel₁ a) (fun x ↦ B.hWA₀_unit x (m_e x)) (fun x ↦ B.hWA₁_unit x (m_e x))
+    (hCap₀ a) (hCap₁ a) (fun y x μ ν ↦ by simpa only [one_mul]
+      using (congrFun (congrFun (B.hL a (B.dual a) x x) ⟨y, μ, ν⟩) ⟨B.unit, m_e x, k_e a⟩).symm)
 
 /-- Construct `JointMixedFusionData` from unit-channel `actionLMatrix` alignment. Source: GLM23. -/
 def ofBlockActionLMatrix (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {lam₀ lam₁ : ℂ}
@@ -536,7 +684,14 @@ def ofBlockActionLMatrix (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {lam
 variable (D : JointMixedFusionData r s d₀ d₁ D₀ D₁)
 /-- Common operator tensor for label `a : Fin r` on `JointMixedPhysical d₀ d₁ D₀ D₁`. -/
 def jointMPO (a : Fin r) : MPOTensor (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (D.χ₀ a + D.χ₁ a) :=
+  weightedJointMixedMPO D.toJointMixedFusionBase D.w a
+/-- Underlying unweighted common operator tensor for label `a : Fin r`. -/
+def unweightedMPO (a : Fin r) : MPOTensor (jointMixedPhysicalDim d₀ d₁ D₀ D₁) (D.χ₀ a + D.χ₁ a) :=
   jointMixedMPO (D.O₀ a) (D.O₁ a) (D.VA₀ a) (D.VA₁ a) (D.WA₀ a) (D.WA₁ a)
+/-- For constant unit weights `D.w = fun _ ↦ 1`, `D.jointMPO a` equals `D.unweightedMPO a`. -/
+@[simp] theorem jointMPO_eq_unweightedMPO_of_one (hw1 : D.w = fun _ ↦ 1) (a : Fin r) :
+    D.jointMPO a = D.unweightedMPO a := by
+  simp [jointMPO, unweightedMPO, hw1]
 private abbrev fusV (a b c) (μ) := mixedEndpointMPOFusionAnalysis (D.VF₀ a b c μ) (D.VF₁ a b c μ)
 private abbrev fusW (a b c) (μ) := mixedEndpointMPOFusionSynthesis (D.WF₀ a b c μ) (D.WF₁ a b c μ)
 /-- Exact fusion decomposition of `D.jointMPO`. -/
@@ -544,15 +699,10 @@ theorem jointMPO_fusion (a b : Fin r) :
     IsBiorthogonalDecomposition (mulTensor (D.jointMPO a) (D.jointMPO b))
       (fun q : Σ c, Fin (D.N a b c) ↦ D.jointMPO q.1)
       (fun q ↦ D.fusV a b q.1 q.2) (fun q ↦ D.fusW a b q.1 q.2) :=
-  isBiorthogonalDecomposition_jointMixedMPO_fusion D.O₀ D.O₁ D.A₀ D.A₁ D.VF₀ D.WF₀ D.VA₀ D.WA₀
-    D.VF₁ D.WF₁ D.VA₁ D.WA₁ D.hF₀ D.hA₀ D.hF₁ D.hA₁ D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁ a b (D.hL a b)
+  isBiorthogonalDecomposition_weightedJointMixedMPO_fusion D.toJointMixedFusionBase D.hw a b
 /-- Existence of a positive common simultaneous word-spanning length for `D.jointMPO`. -/
 theorem exists_positive_wordTupleSpanTop : ∃ L : ℕ, 0 < L ∧ WordTupleSpanTop D.jointMPO L :=
-  exists_positive_wordTupleSpanTop_jointMixedMPO D.O₀ D.O₁ D.VA₀ D.VA₁ D.WA₀ D.WA₁ D.hD₀ D.hD₁
-    D.hM_pos D.hDim₀ D.hNorm₀ D.hNorm₁ (fun a x y μ ↦ (D.hA₀ a x).retract ⟨y, μ⟩)
-    (fun a x y μ ↦ (D.hA₁ a x).retract ⟨y, μ⟩)
-    (fun a x y μ ν h ↦ (D.hA₀ a x).orthogonal ⟨y, μ⟩ ⟨y, ν⟩ (by simpa using h))
-    (fun a x y μ ν h ↦ (D.hA₁ a x).orthogonal ⟨y, μ⟩ ⟨y, ν⟩ (by simpa using h)) D.hDistinct₀
+  exists_positive_wordTupleSpanTop_weightedJointMixedMPO D.toJointMixedFusionBase D.hw
 /-- Chosen positive simultaneous word-spanning length of `D.jointMPO`. -/
 def spanLength : ℕ := D.exists_positive_wordTupleSpanTop.choose
 theorem spanLength_pos : 0 < D.spanLength := D.exists_positive_wordTupleSpanTop.choose_spec.1
@@ -579,11 +729,12 @@ theorem jointMPO_blockOp_eq_zero_of_not_compatible (a : Fin r) {L : ℕ} (hL : 0
     obtain ⟨p, rfl⟩ := (Fintype.equivFin _).surjective i
     obtain ⟨q, rfl⟩ := (Fintype.equivFin _).surjective j
     obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective x; obtain ⟨y, rfl⟩ := finSumFinEquiv.surjective y
-    simp only [S, jointMPO, jointMixedMPO_equivFin, Matrix.submatrix_apply,
-      Equiv.symm_apply_apply] at h ⊢
+    simp only [S, jointMPO, weightedJointMixedMPO, unwMPO, jointMixedMPO_equivFin,
+      Matrix.smul_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply, smul_eq_mul] at h ⊢
+    have h0 := right_ne_zero_of_mul h
     rcases p with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;> rcases q with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
       rcases x with _ | _ <;> rcases y with _ | _ <;>
-      simp [jointMixedMPOLetter, jointPhysLeftSide, jointPhysRightSide] at h ⊢
+      simp [jointMixedMPOLetter, jointPhysLeftSide, jointPhysRightSide] at h0 ⊢
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'; rw [blockOp_apply]
   exact huv.elim (evalWord_eq_zero_of_side (D.jointMPO a) u _ fun _ _ _ h ↦ (h1 h).1)
     (evalWord_eq_zero_of_side (D.jointMPO a) v _ fun _ _ _ h ↦ (h1 h).2)
@@ -593,24 +744,34 @@ theorem jointMPO_unit_apply (i j : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D�
       (jointUnitSideBond D.hχ₀_unit D.hχ₁_unit (jointPhysLeftSide ((Fintype.equivFin _).symm i)))
       (jointUnitSideBond D.hχ₀_unit D.hχ₁_unit (jointPhysRightSide ((Fintype.equivFin _).symm i))) 1
       else 0 := by
-  obtain ⟨p, rfl⟩ := (Fintype.equivFin _).surjective i
-  obtain ⟨q, rfl⟩ := (Fintype.equivFin _).surjective j; ext a b
-  obtain ⟨a, rfl⟩ := finSumFinEquiv.surjective a; obtain ⟨b, rfl⟩ := finSumFinEquiv.surjective b
-  have h0 (x : Fin (D.χ₀ D.unit)) : x = ⟨0, D.hχ₀_unit ▸ Nat.zero_lt_one⟩ :=
-    Fin.ext (by have := D.hχ₀_unit; omega)
-  have h1 (x : Fin (D.χ₁ D.unit)) : x = ⟨0, D.hχ₁_unit ▸ Nat.zero_lt_one⟩ :=
-    Fin.ext (by have := D.hχ₁_unit; omega)
-  simp only [jointMPO, jointMixedMPO_equivFin, Matrix.submatrix_apply, Equiv.symm_apply_apply,
-    Equiv.apply_eq_iff_eq]
-  rcases p with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;> rcases q with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
-    rcases a with a | a <;> rcases b with b | b <;>
-    simp only [jointMixedMPOLetter, jointPhysLeftSide, jointPhysRightSide, jointUnitSideBond,
-      unitBlock_cross_sum D.hM_unit D.hWA₀_unit D.hVA₁_unit,
-      unitBlock_cross_sum D.hM_unit D.hWA₁_unit D.hVA₀_unit, D.hO₀_unit, D.hO₁_unit, h0, h1,
-      Matrix.ite_apply, Matrix.one_apply, Matrix.zero_apply, Matrix.single_apply,
-      Equiv.apply_eq_iff_eq, Sum.inl.injEq, Sum.inr.injEq, reduceCtorEq, Bool.false_eq_true,
-      ↓reduceIte, and_false, false_and, and_self]
-  all_goals split_ifs <;> simp_all
+  have hunw : D.unweightedMPO D.unit (i, j) = if i = j then Matrix.single
+      (jointUnitSideBond D.hχ₀_unit D.hχ₁_unit (jointPhysLeftSide ((Fintype.equivFin _).symm i)))
+      (jointUnitSideBond D.hχ₀_unit D.hχ₁_unit (jointPhysRightSide ((Fintype.equivFin _).symm i))) 1
+      else 0 := by
+    obtain ⟨p, rfl⟩ := (Fintype.equivFin _).surjective i
+    obtain ⟨q, rfl⟩ := (Fintype.equivFin _).surjective j; ext a b
+    obtain ⟨a, rfl⟩ := finSumFinEquiv.surjective a; obtain ⟨b, rfl⟩ := finSumFinEquiv.surjective b
+    have h0 (x : Fin (D.χ₀ D.unit)) : x = ⟨0, D.hχ₀_unit ▸ Nat.zero_lt_one⟩ :=
+      Fin.ext (by have := D.hχ₀_unit; omega)
+    have h1 (x : Fin (D.χ₁ D.unit)) : x = ⟨0, D.hχ₁_unit ▸ Nat.zero_lt_one⟩ :=
+      Fin.ext (by have := D.hχ₁_unit; omega)
+    simp only [unweightedMPO, jointMixedMPO_equivFin, Matrix.submatrix_apply,
+      Equiv.symm_apply_apply, Equiv.apply_eq_iff_eq]
+    rcases p with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
+      rcases q with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
+      rcases a with a | a <;> rcases b with b | b <;>
+      simp only [jointMixedMPOLetter, jointPhysLeftSide, jointPhysRightSide, jointUnitSideBond,
+        unitBlock_cross_sum D.hM_unit D.hWA₀_unit D.hVA₁_unit,
+        unitBlock_cross_sum D.hM_unit D.hWA₁_unit D.hVA₀_unit, D.hO₀_unit, D.hO₁_unit, h0, h1,
+        Matrix.ite_apply, Matrix.one_apply, Matrix.zero_apply, Matrix.single_apply,
+        Equiv.apply_eq_iff_eq, Sum.inl.injEq, Sum.inr.injEq, reduceCtorEq, Bool.false_eq_true,
+        ↓reduceIte, and_false, false_and, and_self]
+    all_goals split_ifs <;> simp_all
+  change jointWeightScale D.w i j • D.unweightedMPO D.unit (i, j) = _
+  rw [hunw]; by_cases hij : i = j
+  · subst hij
+    simp [jointWeightScale, div_self (jointPhysWeight_pos D.hw _).ne']
+  · simp [hij]
 /-- On `D.unit`, length-`(k + 1)` `blockOp` is `E_{left, right}` on compatible `u = v`, else `0`. -/
 theorem jointMPO_unit_blockOp_succ (k : ℕ)
     (u v : Fin (k + 1) → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
@@ -647,6 +808,17 @@ theorem jointMPO_unit_blockOp_succ (k : ℕ)
             cases hL : jointPhysLeftSide (S (u (Fin.succ 0))) <;>
             simp [S, hR, Fin.succ_zero_eq_one] at hL e' ⊢ <;> simp [hL] at e', h2.2⟩⟩) _
       all_goals simp
+/-- Unit-block word evaluation on `D.jointMPO`: diagonal matrix unit on compatible words. -/
+theorem jointMPO_unit_blockOp {L : ℕ} (hL : 0 < L)
+    (u v : Fin L → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
+    (D.jointMPO D.unit).blockOp L (u, v) =
+      if u = v ∧ IsJointChainCompatible d₀ d₁ D₀ D₁ u then Matrix.single
+        (jointUnitSideBond D.hχ₀_unit D.hχ₁_unit
+          (jointPhysLeftSide ((Fintype.equivFin _).symm (u ⟨0, hL⟩))))
+        (jointUnitSideBond D.hχ₀_unit D.hχ₁_unit (jointPhysRightSide
+          ((Fintype.equivFin _).symm (u ⟨L - 1, Nat.sub_lt hL Nat.one_pos⟩)))) 1 else 0 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'
+  exact D.jointMPO_unit_blockOp_succ k u v
 /-- Trace pairing with `D.counitWitness` on any positive-length `blockOp` word. -/
 theorem counitWitness_blockOp {n : ℕ} (hn : 0 < n)
     (u v : Fin n → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
@@ -715,7 +887,45 @@ def boundaryStar : PreBialgebraBoundaryStar (D.blockedFusionFamily.WordBoundaryP
     (fun a ↦ by simpa using mixedEndpointBondGauge_mul (D.dualGauge a).H₀ (D.dualGauge a).H₁
                   (D.dualGauge a).G₀ (D.dualGauge a).G₁ (inv_ne_zero (D.dualGauge a).hc)
                   (D.dualGauge a).hHG₀ (D.dualGauge a).hHG₁)
-    (fun a i k ↦ physicalAdjointTensor_jointMixedMPO_of_gauge (D.dualGauge a) i k)
+    (fun a ↦ physicalAdjointTensor_weightedJointMixedMPO_of_gauge D.toJointMixedFusionBase
+      D.hw a (D.dualGauge a))
+/-- Action of `σ_w` on unweighted letters: `(w(p) / w(q)) • T_unw^{(q,p)}`. -/
+theorem boundaryStar_unweightedLetter (p q : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
+    let eB := toBoundarySpaceAlgEquiv (Fus := D.blockedFusionFamily)
+      (ε := D.blockedFusionFamily.tracePairing D.counitWitness)
+      (hε_l := D.counitWitness_word_left) (hε_r := D.counitWitness_word_right)
+    D.boundaryStar.equiv (eB.symm fun c ↦ D.unweightedMPO c (p, q)) =
+      (((jointPhysWeight D.w ((Fintype.equivFin _).symm p) /
+        jointPhysWeight D.w ((Fintype.equivFin _).symm q) : ℝ) : ℂ)) •
+        eB.symm fun c ↦ D.unweightedMPO c (q, p) := by
+  intro eB
+  have h1 : D.boundaryStar.equiv (eB.symm fun c ↦ D.jointMPO c (p, q)) =
+      eB.symm fun c ↦ D.jointMPO c (q, p) :=
+    boundaryStarOfWordGauge_singleLetter _ _ _ _ _ _ _ _ _ _ _ _ _ _ p q
+  have hEq (u v) : (eB.symm fun c ↦ D.jointMPO c (u, v)) =
+      jointWeightScale D.w u v • (eB.symm fun c ↦ D.unweightedMPO c (u, v)) :=
+    eB.injective <| funext fun _ ↦ rfl
+  rw [hEq p q, hEq q p, map_smulₛₗ, Complex.conj_ofReal] at h1
+  have h2 := congrArg (jointWeightScale D.w q p • ·) h1
+  have hp := jointPhysWeight_pos D.hw ((Fintype.equivFin _).symm p)
+  have hq := jointPhysWeight_pos D.hw ((Fintype.equivFin _).symm q)
+  rwa [smul_smul, smul_smul, jointWeightScale_mul D.hw q p q, jointWeightScale,
+    div_self hq.ne', Real.sqrt_one, Complex.ofReal_one, one_smul,
+    ← Complex.ofReal_mul, Real.mul_self_sqrt (div_nonneg hp.le hq.le)] at h2
+/-- Action of the weighted antipode on unweighted letters: `(w(p) / w(q)) • (T_unw^{(q,p)})ᴴ`. -/
+theorem boundaryAntipode_unweightedLetter (p q : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
+    let eB := toBoundarySpaceAlgEquiv (Fus := D.blockedFusionFamily)
+      (ε := D.blockedFusionFamily.tracePairing D.counitWitness)
+      (hε_l := D.counitWitness_word_left) (hε_r := D.counitWitness_word_right)
+    D.blockedFusionFamily.wordBoundaryAntipodeLike D.boundaryStar
+        (eB.symm fun c ↦ D.unweightedMPO c (p, q)) =
+      (((jointPhysWeight D.w ((Fintype.equivFin _).symm p) /
+        jointPhysWeight D.w ((Fintype.equivFin _).symm q) : ℝ) : ℂ)) •
+        eB.symm fun c ↦ (D.unweightedMPO c (q, p))ᴴ := by
+  intro eB; refine eB.injective <| funext fun c ↦ ?_
+  rw [wordBoundaryAntipodeLike_apply, D.boundaryStar_unweightedLetter p q, map_smul, Pi.smul_apply,
+    Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_ofReal, map_smul, Pi.smul_apply,
+    AlgEquiv.apply_symm_apply, AlgEquiv.apply_symm_apply]
 /-- **Unblocked unital `WeakHopfRepresentation` on `JointMixedPhysical`.** Source: GLM23, §5. -/
 def weakHopfRepresentation : WeakHopfRepresentation (PreBialgebraDual D.boundaryStar)
     (jointMixedPhysicalDim d₀ d₁ D₀ D₁) ((∑ a, D.χ₀ a) + (∑ a, D.χ₁ a)) :=
@@ -723,166 +933,8 @@ def weakHopfRepresentation : WeakHopfRepresentation (PreBialgebraDual D.boundary
     (CompleteZipperFusionFamily.ofWordSpan_comul_singleLetter D.spanLength_pos
       (fun a ↦ Nat.add_pos_left (D.hDim₀ a) _) D.fusV D.fusW D.jointMPO_fusion D.wordTupleSpanTop)
     D.counitWitness_singleLetter (mixedBlockSumEquiv D.χ₀ D.χ₁)
-    (CompleteZipperFusionFamily.boundaryStarOfWordGauge_singleLetter _ _ _ _ _ _ _ _ _ _ _ _ _ _)
-    (CompleteZipperFusionFamily.boundaryStarOfWordGauge_wordLetter _ _ _ _ _ _ _ _ _ _ _ _ _ _)
+    (boundaryStarOfWordGauge_singleLetter _ _ _ _ _ _ _ _ _ _ _ _ _ _)
+    (boundaryStarOfWordGauge_wordLetter _ _ _ _ _ _ _ _ _ _ _ _ _ _)
     D.unit D.unitBlock_wordRowOrthonormal
-/-- The operator tensor of `D.weakHopfRepresentation` equals the block-sum `jointMixedMPO`. -/
-theorem weakHopfRepresentation_tensor : D.weakHopfRepresentation.tensor = jointMixedMPO
-    (MPOTensor.blockSum D.O₀) (MPOTensor.blockSum D.O₁) (jointBlockSumAnalysis D.VA₀)
-    (jointBlockSumAnalysis D.VA₁) (jointBlockSumSynthesis D.WA₀) (jointBlockSumSynthesis D.WA₁) :=
-  (D.blockedFusionFamily.toWeakHopfRepresentationOfWordUnitBlock_tensor D.boundaryStar D.jointMPO _
-    D.counitWitness_singleLetter (mixedBlockSumEquiv D.χ₀ D.χ₁) _ _ D.unit
-    D.unitBlock_wordRowOrthonormal).trans (reindex_blockDiagonal_jointMixedMPO ..)
-/-- `D.weakHopfRepresentation.tensor` is boundary-compatible with the block-sum interpolation. -/
-theorem isBoundaryCompatible_weakHopfRepresentation (γ : ℝ) :
-    IsBoundaryCompatible D.weakHopfRepresentation.tensor
-      (toTensorFromBlocks (μ := fun _ ↦ 1) (jointMixedEndpointInterpolation D.A₀ D.A₁ γ)) :=
-  D.weakHopfRepresentation_tensor ▸ isBoundaryCompatible_jointMixedMPO_interpolation _ _ D.A₀ D.A₁
-    _ _ _ _ (isBiorthogonalDecomposition_actTensor_blockSum_joint D.VA₀ D.WA₀ D.O₀ D.A₀ D.hA₀)
-    (isBiorthogonalDecomposition_actTensor_blockSum_joint D.VA₁ D.WA₁ D.O₁ D.A₁ D.hA₁) γ
-/-- `D.weakHopfRepresentation.rep 2 1` is the diagonal projection onto `IsJointChainCompatible`. -/
-theorem weakHopfRepresentation_rep_two_one
-    (σ τ : Fin 2 → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
-    D.weakHopfRepresentation.rep 2 1 σ τ =
-      if σ = τ ∧ IsJointChainCompatible d₀ d₁ D₀ D₁ σ then 1 else 0 := by
-  let eB := CompleteZipperFusionFamily.WordBoundaryPreBialgebra.toBoundarySpaceAlgEquiv
-    (Fus := D.blockedFusionFamily) (ε := D.blockedFusionFamily.tracePairing D.counitWitness)
-    (hε_l := D.counitWitness_word_left) (hε_r := D.counitWitness_word_right)
-  have hdc (i k) : MPOTensor.dualCoefficient D.weakHopfRepresentation.phys i k =
-      PreBialgebraDual.evalAlgEquiv D.boundaryStar (eB.symm fun c ↦ D.jointMPO c (i, k)) :=
-    WithConv.ext <| LinearMap.ext fun _ ↦ rfl
-  rw [← D.counitWitness_blockOp (by decide : 0 < 2) σ τ]
-  simp only [MPOTensor.NonunitalWeakHopfRepresentation.rep, MPOTensor.weakHopfRep_apply,
-    MPOTensor.weakHopfCoeff, List.ofFn_succ, Fin.isValue, Fin.succ_zero_eq_one, List.ofFn_zero,
-    List.prod_cons, List.prod_nil, mul_one, hdc, ← map_mul]
-  rw [show (fun c ↦ D.jointMPO c (σ 0, τ 0)) * (fun c ↦ D.jointMPO c (σ 1, τ 1)) =
-    fun c ↦ (D.jointMPO c).blockOp 2 (σ, τ) from funext fun c ↦ (blockOp_two_apply ..).symm]
-  change (1 : PreBialgebraDual D.boundaryStar).toConv _ = _; rw [PreBialgebraDual.toConv_one]; rfl
-/-- `D.weakHopfRepresentation.rep 2 1` fixes every two-site ground-space vector for all `γ : ℝ`. -/
-theorem weakHopfRepresentation_rep_two_one_fixes_groundSpace (γ : ℝ)
-    {v : (Fin 2 → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) → ℂ} (hv : v ∈ MPSTensor.groundSpace
-      (toTensorFromBlocks (μ := fun _ ↦ 1) (jointMixedEndpointInterpolation D.A₀ D.A₁ γ)) 2) :
-    D.weakHopfRepresentation.rep 2 1 *ᵥ v = v := by
-  obtain ⟨X, rfl⟩ := hv; funext σ
-  simp only [Matrix.mulVec, dotProduct, D.weakHopfRepresentation_rep_two_one]
-  rw [Fintype.sum_eq_single σ fun _ h ↦ by simp [Ne.symm h]]
-  by_cases hσ : IsJointChainCompatible d₀ d₁ D₀ D₁ σ; · simp [hσ]
-  simp only [hσ, and_false, ↓reduceIte, zero_mul, ← MPSTensor.mpvWithBoundary_eq_groundSpaceMap,
-    mpvWithBoundary_toTensorFromBlocks_one]
-  refine (Fintype.sum_eq_zero _ fun x ↦ ?_).symm
-  rw [mpvWithBoundary, evalWord_eq_zero_of_side _ σ σ (fun t u v h ↦ by
-      obtain ⟨p, hp⟩ := (Fintype.equivFin _).surjective (σ t)
-      obtain ⟨u, rfl⟩ := finSumFinEquiv.surjective u; obtain ⟨v, rfl⟩ := finSumFinEquiv.surjective v
-      rw [← hp] at h ⊢; simp only [jointMixedEndpointInterpolation, bondInterpolationMatrix,
-        Matrix.mul_diagonal, jointMixedEndpointBase, Matrix.reindex_apply, Matrix.submatrix_apply,
-        Equiv.symm_apply_apply] at h ⊢
-      have hne : jointMixedEndpointLetter D.A₀ D.A₁ p x u v ≠ 0 := left_ne_zero_of_mul h
-      rcases p with _ | ⟨y, _, _⟩ | ⟨y, _, _⟩ | _ <;> first
-        | (cases u <;> cases v <;>
-            simp [jointMixedEndpointLetter, jointPhysLeftSide, jointPhysRightSide] at hne ⊢; done)
-        | (by_cases hxy : x = y
-           · subst hxy; cases u <;> cases v <;>
-               simp [jointMixedEndpointLetter, jointPhysLeftSide, jointPhysRightSide] at hne ⊢
-           · simp [jointMixedEndpointLetter, hxy] at hne)) hσ, Matrix.mul_zero, Matrix.trace_zero]
-/-- Ambient-completed weak-Hopf averaged two-site parent interaction. Source: GLM23, App. B. -/
-def completedParent (γ : ℝ) : ChainOperator (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2 :=
-  D.weakHopfRepresentation.averageMatrix 2 (jointMixedEndpointParentInteraction D.A₀ D.A₁ γ) +
-    (1 - D.weakHopfRepresentation.rep 2 1)
-/-- **Exact completed parent recovery on `[0, 1]`:** `completedParent γ = h_γ`. -/
-theorem completedParent_eq {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
-    D.completedParent γ = jointMixedEndpointParentInteraction D.A₀ D.A₁ γ := by
-  set W := D.weakHopfRepresentation; set h := jointMixedEndpointParentInteraction D.A₀ D.A₁
-  have hc := continuous_jointMixedEndpointParentInteraction D.A₀ D.A₁ D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁
-  have hs : Set.Ioo (0 : ℝ) 1 ⊆ {t | D.completedParent t = h t} := fun t ht ↦ by
-    apply Matrix.toEuclideanLin.injective
-    let A := toTensorFromBlocks (μ := fun _ ↦ 1) (jointMixedEndpointInterpolation D.A₀ D.A₁ t)
-    let e := WithLp.linearEquiv 2 ℂ
-      (MPSTensor.NSiteSpace (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) 2)
-    let S := (MPSTensor.groundSpace A 2).map e.symm.toLinearMap
-    let P := S.starProjection.toLinearMap; let 𝓡 := Coalgebra.Repr.arbitrary ℂ W.integral
-    have hQ : Matrix.toEuclideanLin (W.rep 2 1) * P = P := LinearMap.ext fun ψ ↦ e.injective <| by
-      obtain ⟨X, hX⟩ := (MPSTensor.mem_map_groundSpace_iff A 2 _).mp (S.starProjection_apply_mem ψ)
-      change W.rep 2 1 *ᵥ e (S.starProjection ψ) = e (S.starProjection ψ)
-      rw [← hX]; exact D.weakHopfRepresentation_rep_two_one_fixes_groundSpace t ⟨X, rfl⟩
-    have hcom (i) : Commute P (Matrix.toEuclideanLin (W.rep 2 (W.pullThrough (𝓡.right i)))) := by
-      simpa [W, MPOTensor.NonunitalWeakHopfRepresentation.mpoWithBoundary_boundary] using
-        (D.isBoundaryCompatible_weakHopfRepresentation
-          t).map_groundSpace_starProjection_commute_mpoWithBoundary (by decide)
-          (fun Z ↦ let ⟨Z', hZ'⟩ := W.exists_conjTranspose_mpoWithBoundary_eq Z; ⟨Z', hZ' 2⟩)
-          (W.boundary (W.pullThrough (𝓡.right i)))
-    have havgP : W.weakHopfAverage 2 P = P := by
-      have hs1 : W.weakHopfAverage 2 P = W.weakHopfAverage 2 1 * P := by
-        rw [W.weakHopfAverage_eq_sum 𝓡, W.weakHopfAverage_eq_sum 𝓡, Finset.sum_mul]
-        exact Finset.sum_congr rfl fun i _ ↦ by rw [mul_one, mul_assoc, (hcom i).eq, ← mul_assoc]
-      rw [hs1, W.weakHopfAverage_one (by decide), hQ]
-    simp only [completedParent, h, map_add, map_sub]
-    rw [show Matrix.toEuclideanLin (W.averageMatrix 2 (h t)) =
-        W.weakHopfAverage 2 (Matrix.toEuclideanLin (h t)) by
-      simp [MPOTensor.WeakHopfRepresentation.weakHopfAverage]]
-    simp only [h,
-      jointMixedEndpointParentInteraction_eq_toMatrix'_parentInteraction _ _ ht,
-      toEuclideanLin_toMatrix'_parentInteraction, Submodule.starProjection_orthogonal',
-      show Matrix.toEuclideanLin (1 : ChainOperator (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) = 1 from
-        by ext; simp]
-    change W.weakHopfAverage 2 (1 - P) + (1 - Matrix.toEuclideanLin (W.rep 2 1)) = 1 - P
-    rw [W.weakHopfAverage_sub, W.weakHopfAverage_one (by decide), havgP]; abel
-  rw [← closure_Ioo (zero_ne_one' ℝ)] at hγ
-  exact Set.EqOn.closure hs (((W.continuous_averageMatrix 2).comp hc).add continuous_const) hc hγ
-/-- Continuity of `D.completedParent` on all of `ℝ`. -/
-theorem continuous_completedParent : Continuous D.completedParent :=
-  ((D.weakHopfRepresentation.continuous_averageMatrix 2).comp
-    (continuous_jointMixedEndpointParentInteraction D.A₀ D.A₁ D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁)).add
-    continuous_const
-/-- Positive semidefiniteness of `D.completedParent γ` for all `γ ∈ [0, 1]`. -/
-theorem completedParent_posSemidef {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
-    (D.completedParent γ).PosSemidef :=
-  D.completedParent_eq hγ ▸ posSemidef_jointMixedEndpointParentInteraction D.A₀ D.A₁ γ
-/-- Periodic commutation of `D.completedParent` with the total block-sum common MPO. -/
-theorem hamiltonian_completedParent_commute_total {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) {N : ℕ}
-    (hN : 2 ≤ N) : haveI : NeZero N := ⟨by omega⟩; Commute
-      (Interaction.translationInvariant N (D.completedParent γ)).hamiltonian
-      (mpo D.weakHopfRepresentation.tensor N) := by
-  have : NeZero N := ⟨by omega⟩; rw [D.completedParent_eq hγ, D.weakHopfRepresentation_tensor]
-  exact hamiltonian_jointMixedEndpointParentInteraction_commute_mpo_of_union (ι := Unit) D.A₀ D.A₁
-    D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁ (fun _ ↦ MPOTensor.blockSum D.O₀)
-    (fun _ ↦ MPOTensor.blockSum D.O₁) (fun _ ↦ jointBlockSumAnalysis D.VA₀)
-    (fun _ ↦ jointBlockSumAnalysis D.VA₁) (fun _ ↦ jointBlockSumSynthesis D.WA₀)
-    (fun _ ↦ jointBlockSumSynthesis D.WA₁)
-    (fun _ ↦ isBiorthogonalDecomposition_actTensor_blockSum_joint D.VA₀ D.WA₀ D.O₀ D.A₀ D.hA₀)
-    (fun _ ↦ isBiorthogonalDecomposition_actTensor_blockSum_joint D.VA₁ D.WA₁ D.O₁ D.A₁ D.hA₁)
-    (fun _ Z ↦ let ⟨Y, hY⟩ := D.weakHopfRepresentation.exists_conjTranspose_mpoWithBoundary_eq Z;
-      ⟨(), Y, by simpa only [D.weakHopfRepresentation_tensor] using hY 2⟩) hγ () hN
-/-- Periodic commutation of `D.completedParent` with every individual label `a : Fin r` MPO. -/
-theorem hamiltonian_completedParent_commute_label {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) {N : ℕ}
-    (hN : 2 ≤ N) (a : Fin r) : haveI : NeZero N := ⟨by omega⟩; Commute
-      (Interaction.translationInvariant N (D.completedParent γ)).hamiltonian
-      (mpo (D.jointMPO a) N) := by
-  have : NeZero N := ⟨by omega⟩; rw [D.completedParent_eq hγ]
-  exact hamiltonian_jointMixedEndpointParentInteraction_commute_mpo_of_dual_gauge D.dual D.A₀ D.A₁
-    D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁ D.O₀ D.O₁ D.VA₀ D.VA₁ D.WA₀ D.WA₁ D.hA₀ D.hA₁ D.dualGauge hγ a hN
-/-- Exact periodic ground space of `D.completedParent` across `[0, 1]` for every `N ≥ 2`. -/
-theorem ker_hamiltonian_completedParent (γ : unitInterval) {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩; LinearMap.ker (Matrix.toEuclideanLin
-      (Interaction.translationInvariant N (D.completedParent γ)).hamiltonian) =
-      (blockPeriodicMpvMapES (jointMixedEndpointInterpolation D.A₀ D.A₁ γ) N).range := by
-  have : NeZero N := ⟨by omega⟩; rw [D.completedParent_eq γ.property]
-  exact ker_hamiltonian_translationInvariant_jointMixedEndpointParentInteraction
-    D.A₀ D.A₁ D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁ γ hN
-/-- **Uniform `[0, 1]` spectral gap for `D.completedParent`** above `0` for all `N ≥ 2`. -/
-theorem exists_uniform_completedParent_gap :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      IsGapped (Interaction.translationInvariant N (D.completedParent γ)).hamiltonian 0 δ := by
-  obtain ⟨δ, hδ, hGap⟩ := exists_uniform_jointMixedEndpointParentInteraction_gap
-    D.A₀ D.A₁ D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁; obtain ⟨x₀, _, _⟩ := D.hM_pos D.unit
-  refine ⟨δ, hδ, fun γ N hN ↦ ⟨?_, fun μ hμ ↦ by
-    have : NeZero N := ⟨by omega⟩; rw [D.completedParent_eq γ.property] at hμ
-    simpa only [zero_add, Complex.ofReal_zero] using hGap γ N hN μ hμ⟩⟩
-  have : NeZero N := ⟨by omega⟩
-  rw [ManyBody.groundSpace_zero, D.ker_hamiltonian_completedParent γ hN]; intro hbot
-  let e₀ : EuclideanSpace ℂ (Fin s) := WithLp.toLp 2 (Pi.single x₀ (1 : ℂ))
-  have he : e₀ = 0 := blockPeriodicMpvMapES_jointMixedEndpointInterpolation_injective D.A₀ D.A₁
-    D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁ γ (N := N) (by omega) (((Submodule.mem_bot ℂ).mp
-      (hbot ▸ LinearMap.mem_range_self _ e₀)).trans (map_zero _).symm)
-  exact one_ne_zero (α := ℂ) <| by simpa [e₀] using congrArg (fun v ↦ v.ofLp x₀) he
 end JointMixedFusionData
 end MPSTensor.MPOSymmetry

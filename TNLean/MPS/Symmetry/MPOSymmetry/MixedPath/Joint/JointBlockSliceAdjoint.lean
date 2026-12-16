@@ -227,37 +227,25 @@ noncomputable def dualBlockEndpointGaugeData_of_jointScalarGram_of_smul
     {c : ℂ} (hc : c ≠ 0)
     (hMprop : ∀ y x,
       blockSliceAdjointM H₁ W₁ V₁' y x = c • blockSliceAdjointM H₀ W₀ V₀' y x) :
-    DualBlockEndpointGaugeData T₀ T₀' T₁ T₁' V₀ V₀' V₁ V₁' W₀ W₀' W₁ W₁' where
-  G₀ := G₀
-  H₀ := H₀
-  G₁ := G₁
-  H₁ := H₁
-  M₀ := blockSliceAdjointM H₀ W₀ V₀'
-  N₀ := blockSliceAdjointN G₀ V₀ W₀'
-  M₁ := blockSliceAdjointM H₁ W₁ V₁'
-  N₁ := blockSliceAdjointN G₁ V₁ W₁'
-  c := c
-  hc := hc
-  hGH₀ := hGH₀
-  hHG₀ := hHG₀
-  hGH₁ := hGH₁
-  hHG₁ := hHG₁
-  hT₀ := hT₀
-  hT₁ := hT₁
-  hW₀ := star_blockActionSynthesis_eq_blockSliceAdjointM hD₀ hlam₀ hGram₀ hT₀ h₀ h₀'
-  hW₁ := star_blockActionSynthesis_eq_blockSliceAdjointM hD₁ hlam₁ hGram₁ hT₁ h₁ h₁'
-  hV₀ := star_blockActionAnalysis_eq_blockSliceAdjointN hD₀ hlam₀ hGram₀ hT₀ h₀ h₀'
-  hV₁ := star_blockActionAnalysis_eq_blockSliceAdjointN hD₁ hlam₁ hGram₁ hT₁ h₁ h₁'
-  hMN₀₁ y x := by
-    have h11 := blockSliceAdjointM_transpose_mul_blockSliceAdjointN hD₁ hlam₁ hGram₁ hHG₁
-      hT₁ h₁ h₁' y x (hDimEq₁ y x)
-    rw [hMprop y x, Matrix.transpose_smul, Matrix.smul_mul] at h11
-    have hscaled := congrArg (fun X ↦ c⁻¹ • X) h11
-    simpa only [smul_smul, inv_mul_cancel₀ hc, one_smul] using hscaled
-  hMN₁₀ y x := by
-    have h00 := blockSliceAdjointM_transpose_mul_blockSliceAdjointN hD₀ hlam₀ hGram₀ hHG₀
-      hT₀ h₀ h₀' y x (hDimEq₀ y x)
-    rw [hMprop y x, Matrix.transpose_smul, Matrix.smul_mul, h00]
+    DualBlockEndpointGaugeData (fun _ ↦ 1) T₀ T₀' T₁ T₁' V₀ V₀' V₁ V₁' W₀ W₀' W₁ W₁' :=
+  DualBlockEndpointGaugeData.ofUnweighted G₀ H₀ G₁ H₁
+    (blockSliceAdjointM H₀ W₀ V₀') (blockSliceAdjointN G₀ V₀ W₀')
+    (blockSliceAdjointM H₁ W₁ V₁') (blockSliceAdjointN G₁ V₁ W₁') c hc
+    hGH₀ hHG₀ hGH₁ hHG₁ hT₀ hT₁
+    (star_blockActionSynthesis_eq_blockSliceAdjointM hD₀ hlam₀ hGram₀ hT₀ h₀ h₀')
+    (star_blockActionSynthesis_eq_blockSliceAdjointM hD₁ hlam₁ hGram₁ hT₁ h₁ h₁')
+    (star_blockActionAnalysis_eq_blockSliceAdjointN hD₀ hlam₀ hGram₀ hT₀ h₀ h₀')
+    (star_blockActionAnalysis_eq_blockSliceAdjointN hD₁ hlam₁ hGram₁ hT₁ h₁ h₁')
+    (fun y x ↦ by
+      have h11 := blockSliceAdjointM_transpose_mul_blockSliceAdjointN hD₁ hlam₁ hGram₁ hHG₁
+        hT₁ h₁ h₁' y x (hDimEq₁ y x)
+      rw [hMprop y x, Matrix.transpose_smul, Matrix.smul_mul] at h11
+      have hscaled := congrArg (fun X ↦ c⁻¹ • X) h11
+      simpa only [smul_smul, inv_mul_cancel₀ hc, one_smul] using hscaled)
+    (fun y x ↦ by
+      have h00 := blockSliceAdjointM_transpose_mul_blockSliceAdjointN hD₀ hlam₀ hGram₀ hHG₀
+        hT₀ h₀ h₀' y x (hDimEq₀ y x)
+      rw [hMprop y x, Matrix.transpose_smul, Matrix.smul_mul, h00])
 
 /-- **Sharp characterization of `blockSliceAdjointM` proportionality under matching unit-channel
 `actionLMatrix`.**
@@ -436,7 +424,7 @@ noncomputable def dualBlockEndpointGaugeData_of_blockActionLMatrix_gram
     (hLmatch : ∀ (y x : Fin s) (μ : Fin (M a y x)) (ν : Fin (M b x y)),
       actionLMatrix WF₁ VA₁ WA₁ a b x x ⟨y, μ, ν⟩ ⟨e, m_e x, k_e⟩ =
         η * actionLMatrix WF₀ VA₀ WA₀ a b x x ⟨y, μ, ν⟩ ⟨e, m_e x, k_e⟩) :
-    DualBlockEndpointGaugeData (O₀ a) (O₀ b) (O₁ a) (O₁ b)
+    DualBlockEndpointGaugeData (fun _ ↦ 1) (O₀ a) (O₀ b) (O₁ a) (O₁ b)
       (VA₀ a) (VA₀ b) (VA₁ a) (VA₁ b) (WA₀ a) (WA₀ b) (WA₁ a) (WA₁ b) := by
   have h1ne : ρ₁ * κ₁ ≠ 0 := mul_ne_zero hρ₁ hκ₁
   have h0ne : ρ₀ * κ₀ ≠ 0 := mul_ne_zero hρ₀ hκ₀
@@ -518,7 +506,7 @@ noncomputable def dualBlockEndpointGaugeData_of_blockActionLMatrix
     (hLmatch : ∀ (y x : Fin s) (μ : Fin (M a y x)) (ν : Fin (M b x y)),
       MPOTensor.actionLMatrix WF₁ VA₁ WA₁ a b x x ⟨y, μ, ν⟩ ⟨e, m_e x, k_e⟩ =
         η * MPOTensor.actionLMatrix WF₀ VA₀ WA₀ a b x x ⟨y, μ, ν⟩ ⟨e, m_e x, k_e⟩) :
-    DualBlockEndpointGaugeData (O₀ a) (O₀ b) (O₁ a) (O₁ b)
+    DualBlockEndpointGaugeData (fun _ ↦ 1) (O₀ a) (O₀ b) (O₁ a) (O₁ b)
       (VA₀ a) (VA₀ b) (VA₁ a) (VA₁ b) (WA₀ a) (WA₀ b) (WA₁ a) (WA₁ b) :=
   dualBlockEndpointGaugeData_of_blockActionLMatrix_gram hD₀ hD₁ hlam₀ hlam₁ hGram₀ hGram₁
     WF₀ WF₁ VA₀ WA₀ VA₁ WA₁ a b e he₀ he₁ m_e k_e h₀a h₀b h₁a h₁b

@@ -3732,39 +3732,43 @@ involve no boundary.
   the interior exact-MPS hypothesis altogether remains open (documented in
   `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`).
 
-### `MPSTensor.MPOSymmetry.IsJointChainCompatible`, `JointMixedFusionData`, and `WeightedJointMixedFusionData`
+### `MPSTensor.MPOSymmetry.IsJointChainCompatible` and `JointMixedFusionData`
 
-- **Declarations:** `MPSTensor.MPOSymmetry.IsJointChainCompatible d₀ d₁ D₀ D₁ u : Prop`,
-  `MPSTensor.MPOSymmetry.JointMixedFusionData` (with `.weakHopfRepresentation` and
-  `.completedParent`), and `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData`
-  (with `.weakHopfRepresentation` and `.completedParent`).
+- **Declarations:** `MPSTensor.MPOSymmetry.IsJointChainCompatible d₀ d₁ D₀ D₁ u : Prop` and
+  `MPSTensor.MPOSymmetry.JointMixedFusionData` (carrying positive block weights `w : Fin s → ℝ`,
+  `DualBlockEndpointGaugeData w`, `.ofUnweighted`, `.weakHopfRepresentation`, and
+  `.completedParent`).
 - **Defined in:**
   `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization.lean`,
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeighted.lean`,
   `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedWeakHopfParent.lean`,
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedNonunitalEnlargedWeakHopf.lean`, and
-  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedPolarEnlargedWeakHopf.lean`.
+  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonunitalEnlargedWeakHopf.lean`,
+  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf.lean`, and
+  `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointRepS3WeakHopfParent.lean`.
 - **Meaning:** `IsJointChainCompatible` holds for a length-`L` physical word on
   `JointMixedPhysical d₀ d₁ D₀ D₁` when consecutive site labels have matching right/left
-  Boolean sector indicators; `JointMixedFusionData` and its positively block-weighted
-  counterpart `WeightedJointMixedFusionData` package multi-block (`s ≥ 1`)
-  arbitrary-alphabet joint mixed-path fusion data yielding an unblocked unital
-  `WeakHopfRepresentation` and exact `[0, 1]` completed parent Hamiltonian recovery
+  Boolean sector indicators; `JointMixedFusionData` packages multi-block (`s ≥ 1`)
+  arbitrary-alphabet joint mixed-path fusion data with positive block weights `w : Fin s → ℝ`
+  (specializing to the unweighted case at `w ≡ 1` via `.ofUnweighted`), yielding an unblocked
+  unital `WeakHopfRepresentation` and exact `[0, 1]` completed parent Hamiltonian recovery
   (with verbatim unweighted endpoint parent agreement, total and per-label periodic
   commutation, exact periodic ground space, and a uniform `[0, 1]` spectral gap),
   together with nonunital enlarged-space isometric, zero-padded spectator, and
   polar-to-original ambient lifts bypassing the strict-enlargement unital obstruction.
 - **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#10762`, `#8050`); blueprint
   `def:mpo_joint_mixed_fusion_data`, `thm:mpo_joint_unital_weak_hopf_realization`,
-  `thm:mpo_joint_completed_parent_recovery`, `def:mpo_joint_weighted_fusion_data`,
-  `lem:mpo_joint_weighted_mixed_path_gap`, `thm:mpo_joint_weighted_completed_parent`,
+  `thm:mpo_joint_completed_parent_recovery`, `lem:mpo_joint_weighted_mixed_path_gap`,
   `cor:mpo_joint_rep_s3_regular_completed_parent`,
-  `thm:mpo_joint_weighted_enlarged_nonunital_wha`,
-  `cor:mpo_joint_weighted_padded_nonunital_wha`,
-  `thm:mpo_joint_weighted_polar_enlarged_nonunital_wha`, and
+  `thm:mpo_joint_nonunital_enlarged_weak_hopf`,
+  `cor:mpo_joint_padded_nonunital_weak_hopf`,
+  `thm:mpo_joint_polar_enlarged_nonunital_weak_hopf`, and
   `cor:mpo_joint_rep_s3_regular_enlarged_nonunital_wha`.
-- **Sanctioned bridges:** `MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrix`,
+- **Sanctioned bridges:** `MPSTensor.MPOSymmetry.JointMixedFusionData.ofUnweighted`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrixGram`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.ofBlockActionLMatrix`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.ofWeightedFrobeniusReciprocity`,
   `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.completedParent`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.completedParent_eq`,
   `MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_total`,
   `MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_completedParent_commute_label`,
   `MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_completedParent`,
@@ -3772,22 +3776,16 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms`,
   `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_oneSiteIsometry`,
   `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_bondDim_one`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity`,
   `MPSTensor.MPOSymmetry.weightedJointMixedEndpointParentInteraction`,
-  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfRepresentation`,
-  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent`,
-  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent_eq`,
-  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_completedParent_commute_total`,
-  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_completedParent_commute_label`,
-  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ker_hamiltonian_completedParent`,
-  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_completedParent_gap`,
   `MPSTensor.MPOSymmetry.repS3Regular_completedParent_uniform_gap_and_bns`,
-  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep`,
-  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq`,
-  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_enlargedWeightedCompletedParent_gap`,
-  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.paddedNonunitalWeakHopfRep`,
-  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofJointPolar`,
-  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep`,
-  `MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_enlargedCompletedParent_gap`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.paddedNonunitalWeakHopfRep`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.ofJointPolar`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep`,
+  `MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary`,
   `MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_uniform_gap_and_obstruction`, and
   `MPSTensor.MPOSymmetry.repS3Regular_paddedCompletedParent_summary`.
 - **Caveat:** requires dual-block gauge / unit-channel `actionLMatrix` alignment;

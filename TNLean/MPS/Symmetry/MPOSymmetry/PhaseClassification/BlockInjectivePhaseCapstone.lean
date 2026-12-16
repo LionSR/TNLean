@@ -284,7 +284,7 @@ and uniform `[0, 1]` gap and periodic commutation for the literal canonical pare
 Source: GLM23, `arXiv:2203.12563v3`, Section 5, lines 1240–1331 and 1690–1777. -/
 theorem blockInjective_mpo_phase_sufficiency_of_dualGauge (dual : Fin r → Fin r)
     (hL : ∀ a b x y, actionLMatrix WF₀ VA₀ WA₀ a b x y = actionLMatrix WF₁ VA₁ WA₁ a b x y)
-    (hg : ∀ a : Fin r, DualBlockEndpointGaugeData
+    (hg : ∀ a : Fin r, DualBlockEndpointGaugeData (fun _ ↦ 1)
       (O₀ a) (O₀ (dual a)) (O₁ a) (O₁ (dual a))
       (VA₀ a) (VA₀ (dual a)) (VA₁ a) (VA₁ (dual a))
       (WA₀ a) (WA₀ (dual a)) (WA₁ a) (WA₁ (dual a))) :

@@ -257,8 +257,8 @@ theorem exists_dualBlockEndpointGaugeData_of_unitaryActionLMatrixGaugeEquiv
         (fun q : (y : Fin s) × Fin (M a x y) ↦ A₁ q.1)
         (fun q ↦ VA₁' a x q.1 q.2) (fun q ↦ WA₁' a x q.1 q.2)) ∧
       (∀ a b x y, actionLMatrix WF₀ VA₀ WA₀ a b x y = actionLMatrix WF₁ VA₁' WA₁' a b x y) ∧
-      Nonempty (∀ a : Fin r, DualBlockEndpointGaugeData (O₀ a) (O₀ (dual a)) (O₁ a) (O₁ (dual a))
-        (VA₀ a) (VA₀ (dual a)) (VA₁' a) (VA₁' (dual a))
+      Nonempty (∀ a : Fin r, DualBlockEndpointGaugeData (fun _ ↦ 1) (O₀ a) (O₀ (dual a)) (O₁ a)
+        (O₁ (dual a)) (VA₀ a) (VA₀ (dual a)) (VA₁' a) (VA₁' (dual a))
         (WA₀ a) (WA₀ (dual a)) (WA₁' a) (WA₁' (dual a))) := by
   classical
   obtain ⟨U, hU⟩ := hEq

@@ -77,8 +77,8 @@ theorem isMultiBlockGroundSpace_of_posSemidef_ker {d s : ℕ} {D : Fin s → ℕ
 
 /-- Symmetry of action multiplicities `M (dual a) x y = M a y x` under any bijective label duality
 admitting matrix pairs `(P a y x, Q a y x)` with `(P a y x)ᵀ * Q a y x = κ a y x • 1` (`κ ≠ 0`).
-Covers both unweighted `DualBlockEndpointGaugeData` and weighted
-`WeightedDualBlockEndpointGaugeData`. Source: GLM23, `arXiv:2203.12563v3`, §5. -/
+Covers `DualBlockEndpointGaugeData w` for arbitrary positive weights `w`.
+Source: GLM23, `arXiv:2203.12563v3`, §5. -/
 theorem dual_mult_eq_of_transpose_mul_smul_one {r s : ℕ} {M : Fin r → Fin s → Fin s → ℕ}
     (dual : Fin r → Fin r) (hdual : Function.Bijective dual)
     (P : ∀ a y x, Matrix (Fin (M a y x)) (Fin (M (dual a) x y)) ℂ)
@@ -695,7 +695,7 @@ def jointMixedCanonicalParentAttachmentPath {r s d₀ d₁ : ℕ} {D₀ D₁ : F
       (fun q : (y : Fin s) × Fin (M a x y) ↦ A₁ q.1)
       (fun q ↦ VA₁ a x q.1 q.2) (fun q ↦ WA₁ a x q.1 q.2))
     (dual : Fin r → Fin r)
-    (hg : ∀ a : Fin r, DualBlockEndpointGaugeData
+    (hg : ∀ a : Fin r, DualBlockEndpointGaugeData (fun _ ↦ 1)
       (O₀ a) (O₀ (dual a)) (O₁ a) (O₁ (dual a))
       (VA₀ a) (VA₀ (dual a)) (VA₁ a) (VA₁ (dual a))
       (WA₀ a) (WA₀ (dual a)) (WA₁ a) (WA₁ (dual a))) :
@@ -780,7 +780,7 @@ def jointMixedCanonicalParentAttachmentPath_toMultiBlockPointwise {r s d₀ d₁
       (fun q : (y : Fin s) × Fin (M a x y) ↦ A₁ q.1)
       (fun q ↦ VA₁ a x q.1 q.2) (fun q ↦ WA₁ a x q.1 q.2))
     (dual : Fin r → Fin r) (hdual : Function.Bijective dual)
-    (hg : ∀ a : Fin r, DualBlockEndpointGaugeData
+    (hg : ∀ a : Fin r, DualBlockEndpointGaugeData (fun _ ↦ 1)
       (O₀ a) (O₀ (dual a)) (O₁ a) (O₁ (dual a))
       (VA₀ a) (VA₀ (dual a)) (VA₁ a) (VA₁ (dual a))
       (WA₀ a) (WA₀ (dual a)) (WA₁ a) (WA₁ (dual a))) :
@@ -805,7 +805,8 @@ def jointMixedCanonicalParentAttachmentPath_toMultiBlockPointwise {r s d₀ d₁
   have hDualM : ∀ a x y, 0 < M a x y → 0 < M (dual a) y x := fun a x y hm ↦ by
     rwa [dual_mult_eq_of_transpose_mul_smul_one dual hdual (fun b u v ↦ (hg b).M₀ u v)
       (fun b u v ↦ (hg b).N₁ u v) (fun b _ _ ↦ ((hg b).c)⁻¹)
-      (fun b _ _ ↦ inv_ne_zero (hg b).hc) (fun b u v ↦ (hg b).hMN₀₁ u v) a y x]
+      (fun b _ _ ↦ inv_ne_zero (hg b).hc)
+      (fun b u v ↦ by simpa using (hg b).hMN₀₁ u v) a y x]
   refine jointMixedThreeStageAttachmentPath_toMultiBlockPointwise hs _ A₀ A₁ hSpan₀ hSpan₁
     hD₀ hD₁ dual hAdjJ hDualM
     (let ⟨VL, WL, hL, _⟩ := (multiBlockFusionEndpointEmbedding_jointMixedMPO_left A₀ O₀ O₁

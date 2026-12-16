@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeighted
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
 
 /-!
 # Physically weighted joint mixed path, endpoint parent equality, and uniform `[0, 1]` gap
@@ -58,9 +58,7 @@ theorem jointPhysInvSqrtWeight_ne_zero {w : Fin s → ℝ} (hw : ∀ x, 0 < w x)
 /-- For constant unit block weights `w ≡ 1`, `jointPhysInvSqrtWeight` is identically `1`. -/
 @[simp] theorem jointPhysInvSqrtWeight_one (p : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
     jointPhysInvSqrtWeight (d₀ := d₀) (d₁ := d₁) (D₀ := D₀) (D₁ := D₁) (fun _ ↦ 1) p = 1 := by
-  have h1 (u : JointMixedPhysical d₀ d₁ D₀ D₁) : jointPhysWeight (fun _ ↦ 1) u = 1 := by
-    rcases u with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;> rfl
-  simp [jointPhysInvSqrtWeight, h1]
+  simp [jointPhysInvSqrtWeight]
 
 variable (w : Fin s → ℝ)
 variable (A₀ : (x : Fin s) → MPSTensor d₀ (D₀ x)) (A₁ : (x : Fin s) → MPSTensor d₁ (D₁ x))
@@ -94,6 +92,26 @@ def weightedJointMixedEndpointParentInteraction (γ : ℝ) :
   Matrix.toEuclideanLin.symm (1 - (blockInsertedBoundaryMap
     (weightedJointMixedEndpointBase w A₀ A₁)
     (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) γ) 2).range.starProjection).toLinearMap
+
+/-- For constant unit weights `w ≡ 1`, `weightedJointMixedEndpointBase` equals
+`jointMixedEndpointBase`. -/
+@[simp] theorem weightedJointMixedEndpointBase_const_one :
+    weightedJointMixedEndpointBase (fun _ ↦ 1) A₀ A₁ = jointMixedEndpointBase A₀ A₁ := by
+  funext x p; simp [weightedJointMixedEndpointBase]
+
+/-- For constant unit weights `w ≡ 1`, `weightedJointMixedEndpointInterpolation` equals
+`jointMixedEndpointInterpolation`. -/
+@[simp] theorem weightedJointMixedEndpointInterpolation_const_one (γ : ℝ) :
+    weightedJointMixedEndpointInterpolation (fun _ ↦ 1) A₀ A₁ γ =
+      jointMixedEndpointInterpolation A₀ A₁ γ := by
+  funext x p; simp [weightedJointMixedEndpointInterpolation]
+
+/-- For constant unit weights `w ≡ 1`, `weightedJointMixedEndpointParentInteraction` equals
+`jointMixedEndpointParentInteraction`. -/
+@[simp] theorem weightedJointMixedEndpointParentInteraction_const_one (γ : ℝ) :
+    weightedJointMixedEndpointParentInteraction (fun _ ↦ 1) A₀ A₁ γ =
+      jointMixedEndpointParentInteraction A₀ A₁ γ := by
+  simp [weightedJointMixedEndpointParentInteraction, jointMixedEndpointParentInteraction]
 
 /-- Euclidean linear operator of `weightedJointMixedEndpointParentInteraction`. -/
 theorem toEuclideanLin_weightedJointMixedEndpointParentInteraction (γ : ℝ) :

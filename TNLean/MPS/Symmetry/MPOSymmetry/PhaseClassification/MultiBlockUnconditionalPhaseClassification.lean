@@ -407,8 +407,8 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_dualBlockGauge
     (hFmove₁ : SatisfiesFusionSynthesisFMove WF₁ F)
     (dual : Fin r → Fin r) (hdual : Function.Bijective dual)
     (hL : ∀ a b x y, actionLMatrix WF₀ VA₀ WA₀ a b x y = actionLMatrix WF₁ VA₁ WA₁ a b x y)
-    (hg : ∀ a : Fin r, DualBlockEndpointGaugeData (O₀ a) (O₀ (dual a)) (O₁ a) (O₁ (dual a))
-      (VA₀ a) (VA₀ (dual a)) (VA₁ a) (VA₁ (dual a))
+    (hg : ∀ a : Fin r, DualBlockEndpointGaugeData (fun _ ↦ 1) (O₀ a) (O₀ (dual a)) (O₁ a)
+      (O₁ (dual a)) (VA₀ a) (VA₀ (dual a)) (VA₁ a) (VA₁ (dual a))
       (WA₀ a) (WA₀ (dual a)) (WA₁ a) (WA₁ (dual a))) :
     IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF F A₀ A₁ O₀ O₁ WF₀ WF₁ :=
   ⟨jointMixedPhysicalDim d₀ d₁ D₀ D₁, fun a ↦ χ₀ a + χ₁ a,

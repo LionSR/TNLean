@@ -503,19 +503,19 @@ at all.\footnote{Formalized in
     \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim},
     \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.mul_D₀_D₁_eq_of_dualGauge},
     \leanid{MPOTensor.PreBialgebraDual.antipode_unique}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeighted}
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization}
     (\leanid{MPSTensor.MPOSymmetry.weightedJointMixedMPO},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.boundaryStar_unweightedLetter},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.boundaryAntipode_unweightedLetter},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfRepresentation}),
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.boundaryStar_unweightedLetter},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.boundaryAntipode_unweightedLetter},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfRepresentation}),
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeightedAxioms}
     (\leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity},
     \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.sum_M_mul_weight_left},
     \leanid{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.sum_M_mul_weight_right},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofWeightedFrobeniusReciprocity},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.oneSiteIsometry_of_weightedFrobeniusReciprocity},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity}),
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ofWeightedFrobeniusReciprocity},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.oneSiteIsometry_of_weightedFrobeniusReciprocity},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity}),
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRepS3}
     (\leanid{MPSTensor.MPOSymmetry.repS3Irrep_isBlockScalarPhysicalGram},
     \leanid{MPSTensor.MPOSymmetry.repS3RegularFusionBase},
@@ -612,35 +612,36 @@ $w=(1,2,1)$, $d_{\mathrm{joint}}=24$) combines all fifteen
 B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms and nonexistence of any
 unweighted realization with strict-enlargement unital obstruction and a uniform
 $[0,1]$ spectral gap $0<\delta\le 1$.\footnote{Formalized in
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedNonunitalEnlargedWeakHopf}
-    (\leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor_ne_unital},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor_ne_unital_of_lt},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_zero},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_one},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_enlargedWeightedCompletedParent_commute_total},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_enlargedWeightedCompletedParent_commute_label},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ker_hamiltonian_enlargedWeightedCompletedParent},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_enlargedWeightedCompletedParent_gap},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.paddedNonunitalWeakHopfRep},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.paddedNonunitalWeakHopfRep_tensor_ne_unital},
-    \leanid{MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_eq_and_endpoints},
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonunitalEnlargedWeakHopf}
+    (\leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor_ne_unital},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor_ne_unital_of_lt},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_zero},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_one},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_enlargedCompletedParent_commute_total},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.hamiltonian_enlargedCompletedParent_commute_label},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ker_hamiltonian_enlargedCompletedParent},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_enlargedCompletedParent_gap},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.paddedNonunitalWeakHopfRep},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.paddedNonunitalWeakHopfRep_tensor_ne_unital}),
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointRepS3WeakHopfParent}
+    (\leanid{MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_eq_and_endpoints},
     \leanid{MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_commute_and_groundSpace},
     \leanid{MPSTensor.MPOSymmetry.repS3Regular_enlargedCompletedParent_uniform_gap_and_obstruction},
     and
-    \leanid{MPSTensor.MPOSymmetry.repS3Regular_paddedCompletedParent_summary})
+    \leanid{MPSTensor.MPOSymmetry.repS3Regular_paddedCompletedParent_summary}),
     and
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedPolarEnlargedWeakHopf}
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf}
     (\leanid{MPSTensor.MPOSymmetry.isometricInteractionExtension_jointPolarEnlargedInclusion_weightedParentInteraction},
     \leanid{MPSTensor.MPOSymmetry.changePhysicalBasis_jointPolarEnlargedInclusion_weightedMPO},
-    \leanid{MPSTensor.MPOSymmetry.WeightedDualBlockEndpointGaugeData.jointPolar},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofJointPolar},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_tensor_ne_unital},
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary},
+    \leanid{MPSTensor.MPOSymmetry.DualBlockEndpointGaugeData.jointPolar},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ofJointPolar},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_tensor_ne_unital},
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary},
     and
-    \leanid{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofJointPolar_polarEnlarged_tensor}).}
+    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.ofJointPolar_polarEnlarged_tensor}).}
 
 The one-site injectivity of the operators $T_a$ on the enlarged space is
 false already for one block, by the counterexample of
@@ -702,12 +703,12 @@ commutation obstruction without adjoint closure
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfOneSite},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfInvertible},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfObstruction},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeighted},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeightedAxioms},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointBlockActionGram},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedSliceAdjoint},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfWeightedDerivation},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRepS3},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointRepS3WeakHopfParent},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonunitalEnlargedWeakHopf},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionWeightedWeakHopfRealization},
@@ -732,9 +733,10 @@ commutation obstruction without adjoint closure
           paths on the unequal-dimension regular module of
           $\mathrm{Rep}(S_3)$.\footnote{Enlarged weighted realizations are
               formalized in
-              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedNonunitalEnlargedWeakHopf}
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonunitalEnlargedWeakHopf},
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf},
               and
-              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedPolarEnlargedWeakHopf}.}
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointRepS3WeakHopfParent}.}
           Automatic derivation of weighted Frobenius reciprocity, combinatorial
           Perron--Frobenius block weights $w_t=\sum_{c,x}d_c M_{c,x,t}$, fusion
           and action Gram-square-root whitening, automatic periodic adjoint
