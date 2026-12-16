@@ -1,0 +1,41 @@
+cff-version: 1.2.0
+title: "TNLean: Tensor-Network Theory and Many-Body Area Laws in Lean 4"
+message: "If you use TNLean in your research or formalization, please cite this repository and the accompanying paper."
+type: software
+authors:
+  - family-names: Lu
+    given-names: Sirui
+    affiliation: "Max-Planck-Institut für Quantenoptik and Munich Center for Quantum Science and Technology"
+  - family-names: Tjoa
+    given-names: Erickson
+    affiliation: "Max-Planck-Institut für Quantenoptik"
+  - family-names: Cirac
+    given-names: "J. Ignacio"
+    affiliation: "Max-Planck-Institut für Quantenoptik and Munich Center for Quantum Science and Technology"
+repository-code: "https://github.com/LionSR/TNLean"
+url: "https://sirui-lu.com/TNLean/"
+license: Apache-2.0
+date-released: "2026-12-17"
+keywords:
+  - Lean 4
+  - tensor networks
+  - matrix product states
+  - PEPS
+  - area law
+  - formal verification
+preferred-citation:
+  type: article
+  title: "Multi-agent Autoformalization of Tensor Network Theory"
+  authors:
+    - family-names: Lu
+      given-names: Sirui
+    - family-names: Tjoa
+      given-names: Erickson
+    - family-names: Cirac
+      given-names: "J. Ignacio"
+  year: 2026
+  identifiers:
+    - type: other
+      value: "arXiv:2607.07857"
+      description: "arXiv preprint"
+  url: "https://arxiv.org/abs/2607.07857"
