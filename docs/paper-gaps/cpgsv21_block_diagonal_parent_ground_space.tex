@@ -70,14 +70,11 @@ Ref.~\cite{PerezGarcia2007MPSReps}.
 
 Section~IV.C of Ref.~\cite{Cirac2021Matrix} describes the degenerate
 parent-Hamiltonian ground space of a matrix product state with more than one
-block in canonical form.\footnote{For traceability, the boundary-crossing
-comparison has a formal span-dependent form on the main branch
-(\path{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/BoundaryMatrix/BNTBlockDiagonalCrossingTrace.lean} and
-\path{TNLean/MPS/ParentHamiltonian/BlockGroundSpace/BoundaryMatrix/BNTBlockDiagonalPGVWCComparison.lean}).
-The short crossing-tail span hypothesis is removed by the global change-of-cut
-comparison in
-\leanid{MPSTensor.exists_blockDiagonal_boundary_chainGroundSpace_pgvwc07_of_dualFixedPoint};
-this resolves
+block in canonical form.\footnote{For traceability, an earlier conditional
+boundary-crossing comparison branch (which imposed a crossing-tail word-span
+hypothesis) has been retired now that the global change-of-cut comparison in
+\leanid{MPSTensor.exists_blockDiagonal_boundary_chainGroundSpace_pgvwc07_of_dualFixedPoint}
+removes the short crossing-tail span hypothesis unconditionally; this resolves
 \href{https://github.com/LionSR/TNLean/issues/3597}{issue \#3597} at the
 length bound of the source. The removal of the former extra $(L_0+1)$ in the
 separation constant resolves
@@ -510,13 +507,9 @@ segment.\footnote{Formal declarations:
 \leanid{MPSTensor.exists_blockDiagonal_boundary_chainGroundSpace_pgvwc07_of_dualFixedPoint},
 and
 \leanid{MPSTensor.chainGroundSpace_toTensorFromBlocks_eq_iSup_pgvwc07_of_dualFixedPoint}.
-The earlier conditional declarations are
-\leanid{MPSTensor.blockDiagonal_boundary_component_chainGroundSpace_of_complementary_word_identities},
-\leanid{MPSTensor.blockDiagonal_boundary_component_chainGroundSpace_of_complementary_word_identities_of_injective},
-\leanid{MPSTensor.blockDiagonal_boundary_component_chainGroundSpace_of_pgvwc_comparison_of_injective},
-\leanid{MPSTensor.exists_blockDiagonal_boundary_chainGroundSpace_of_complementary_identities_bnt_c1},
-and
-\leanid{MPSTensor.chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_complementary_identities}.}
+The earlier conditional complementary-word and boundary-crossing comparison
+wrappers have been retired in favor of these unconditional global-cut
+declarations.}
 
 The live blueprint records the block-diagonal periodic-boundary ground space,
 the forward inclusion, the block-diagonal intersection identity from
@@ -641,20 +634,15 @@ the unital normalization propagates the homogeneous tuple span from $q$ to
 every greater length. Given a target tuple $(M_j)_j$, represent
 $((A^j_a)^\dagger M_j)_j$ at length $q$, prefix $A^j_a$, and sum over $a$.
 
-The periodic-boundary reductions have three forms: a decomposition into
-blockwise vectors with periodic boundary conditions; a block-diagonal boundary
-representation whose components already lie in the corresponding blockwise
-periodic spaces; and the boundary-crossing coordinate formulation in
-Eq.~\ref{eq:cpgsv21_block_diagonal_parent_ground_space_complementary_identity}.\footnote{Lean
+The periodic-boundary reduction passes from a block-diagonal boundary
+representation whose components lie in the corresponding blockwise periodic
+spaces to the reverse inclusion of periodic chain spaces.\footnote{Lean
 declarations:
-\leanid{MPSTensor.chainGroundSpace_toTensorFromBlocks_le_iSup_of_boundary_decomposition},
-\leanid{MPSTensor.chainGroundSpace_toTensorFromBlocks_le_iSup_of_blockDiagonal_boundary_groundSpaceMap},
-\leanid{MPSTensor.chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_bnt_c1_boundary_decomposition},
-\leanid{MPSTensor.chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_bnt_c1_blockBoundary},
+\leanid{MPSTensor.chainGroundSpace_toTensorFromBlocks_le_iSup_of_blockDiagonal_boundary_groundSpaceMap}
 and
-\leanid{MPSTensor.chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_complementary_identities}.}
-The global change-of-cut theorem discharges the boundary-crossing hypothesis at
-the source length constant.
+\leanid{MPSTensor.chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_pgvwc07_of_dualFixedPoint}.}
+The global change-of-cut theorem discharges the periodic-boundary component
+membership directly at the source length constant.
 
 For a block-diagonal boundary matrix
 \begin{align}
@@ -758,116 +746,28 @@ For each block $j$, it proves
   \label{eq:cpgsv21_block_diagonal_parent_ground_space_conclusion_component}
 \end{align}
 
-The earlier conditional reduction recorded by pull request~\#2724 and the
-boundary-trace implication remain useful intermediate results. The latter has
-the following form. Assume the common word-span property at middle-word length
-$m$. For every boundary-crossing interval, let $\beta$ be the word before the
-cut, let $\rho$ be the outside word, and let $w$ be a middle word of length
-$m$. If the two boundary expressions obtained from Theorem~12 of
-Ref.~\cite{PerezGarcia2007MPSReps} satisfy
+The earlier conditional reduction recorded by pull request~\#2724 and its
+fixed-window boundary-trace comparison have been retired once superseded by the
+unconditional global change-of-cut theorem above. Mathematically, that earlier
+route isolated the boundary-trace equation
 \begin{align}
   \sum_j
   \tr\!\left(A^j_\beta C^j_\rho A^j_w\right)
     &=
     \sum_j
-    \tr\!\left((\mu_j^NX_jA^j_\beta)A^j_\rho A^j_w\right),
+    \tr\!\left((\mu_j^NX_jA^j_\beta)A^j_\rho A^j_w\right)
   \label{eq:cpgsv21_block_diagonal_parent_ground_space_trace_decomposition}
 \end{align}
-then every block in the block-injective range satisfies
-\begin{align}
-  \Gamma_N^{A_j}(\mu_j^NX_j)
-    &\in
-    \mathcal K_{N,L}(A_j).
-  \label{eq:cpgsv21_block_diagonal_parent_ground_space_trace_component}
-\end{align}
-\footnote{Lean declaration:
-\leanid{MPSTensor.blockDiagonal_boundary_component_chainGroundSpace_of_trace_decomposition_of_injective}.}
-
-An explicit-boundary version fixes
-\begin{align}
-  \psi
-    &=
-    \Gamma_N^{\widehat A}
-    \left(\bigoplus_jX_j\right).
-  \label{eq:cpgsv21_block_diagonal_parent_ground_space_explicit_boundary}
-\end{align}
-With this boundary representation, the same equality of boundary trace
-expressions implies
-\begin{align}
-  \Gamma_N^{A_j}(\mu_j^NX_j)
-    &\in
-    \mathcal K_{N,L}(A_j)
-  \label{eq:cpgsv21_block_diagonal_parent_ground_space_explicit_component}
-\end{align}
-for every block $j$, without a span assumption at the short
-boundary-crossing tail length $N-i$.\footnote{Lean declaration:
-\leanid{MPSTensor.exists_blockDiagonal_boundary_chainGroundSpace_of_trace_decomposition_of_boundary}.}
-
-At the fixed wrapped-tail length supplied by one boundary-crossing cyclic
-window, the local constraint itself gives the boundary trace expressions once
-the block-diagonal boundary representation has been fixed. More precisely, let
-$N<i+L$, let $\rho$ be an outside word of length $N-L$, and let $\alpha$ be a
-wrapped-tail word of length $N-i$. There are matrices $C^j_{i,\rho}$ such that
-\begin{align}
-  \sum_j
-  \tr\!\left(A^j_\beta C^j_{i,\rho}A^j_\alpha\right)
-    &=
-    \sum_j
-    \tr\!\left((\mu_j^NX_jA^j_\beta)A^j_\rho A^j_\alpha\right).
-  \label{eq:cpgsv21_block_diagonal_parent_ground_space_fixed_tail_trace}
-\end{align}
-This fixed-tail statement is distinct from the middle-word trace hypothesis at
-a common product-spanning length. The fixed cyclic window supplies the
-wrapped-tail length $N-i$, whereas the separating trace-decomposition
-implication uses a common product-span length $m$.\footnote{Formal declaration:
-\leanid{MPSTensor.blockDiagonal_boundary_crossing_trace_decomposition_of_boundary}.}
-
-In the normalized BNT source range, the common middle-word span is no longer an
-external assumption. If
-\begin{align}
-  m
-    &=
-    3(b-1)(L_0+1),
-  \label{eq:cpgsv21_block_diagonal_parent_ground_space_middle_length}\\
-  L
-    &\geq
-    m+1,
-  \label{eq:cpgsv21_block_diagonal_parent_ground_space_middle_local_bound}
-\end{align}
-then normalized block separation gives
-\begin{align}
-  \operatorname{span}
-  \{(A^1_w,\ldots,A^b_w):|w|=m\}
-    &=
-    \prod_jM_{D_j}(\mathbb C).
-  \label{eq:cpgsv21_block_diagonal_parent_ground_space_middle_product_span}
-\end{align}
-Consequently, after choosing a block-diagonal boundary representation, the
-finite-range trace-decomposition implication retains only
-Eq.~\ref{eq:cpgsv21_block_diagonal_parent_ground_space_trace_decomposition} as
-an external input.\footnote{Lean declarations:
-\leanid{MPSTensor.exists_blockDiagonal_boundary_chainGroundSpace_of_trace_decomposition_bnt_c1_span}
-and
-\leanid{MPSTensor.chainGroundSpace_toTensorFromBlocks_eq_iSup_and_iSupIndep_of_trace_decomposition_bnt_c1_span}.}
-
-The comparison of $C^j$ and $D^j$ after opening the boundary is closer to the
-proof of Theorem~12 in Ref.~\cite{PerezGarcia2007MPSReps}. The local words
-$\beta$ and $\rho$ arise after opening and blocking the cyclic comparison.
-They reindex the source end-site comparison $i_1,i_{m+1}$ and introduce no
-additional source hypothesis or terminology.
-
-For a fixed boundary-crossing interval beginning at site $i$, the local
-block-sum constraint and the word-tuple span at wrapped-tail length $N-i$ give
-matrices $C^j_{i,\rho}$ satisfying
+over a common product-spanning middle word $w$ of length $m$ (whereas a single
+fixed cyclic window beginning at site $i$ only supplies the wrapped-tail length
+$N-i$), and then applied the normalized $E^j$ calculation once
 \begin{align}
   A^j_\beta C^j_{i,\rho}
     &=
-    ((\mu_j^NX_j)A^j_\beta)A^j_\rho.
+    ((\mu_j^NX_j)A^j_\beta)A^j_\rho
   \label{eq:cpgsv21_block_diagonal_parent_ground_space_compatibility}
 \end{align}
-Once
-Eq.~\ref{eq:cpgsv21_block_diagonal_parent_ground_space_compatibility} is
-available, the normalized $E^j$ calculation is complete. Define
+was extracted. Define
 \begin{align}
   E^j_i
     &=
@@ -892,40 +792,27 @@ The local boundary formula is
     E^j_iA^j_\rho.
   \label{eq:cpgsv21_block_diagonal_parent_ground_space_local_boundary_formula}
 \end{align}
-These identities, the local formula, and its existential consequence are
-formalized by the corresponding complementary-word declarations.\footnote{Lean
-declarations:
+These underlying algebraic $C,D,E$ identities remain formalized in the
+library.\footnote{Lean declarations:
 \leanid{MPSTensor.pgvwc07_complementary_word_cde_identities_of_trace_decomposition}
 applied with the boundary matrix \(X_j\) replaced by \(\mu_j^NX_j\),
 \leanid{MPSTensor.pgvwc07_complementary_word_boundary_identities_formula_of_compatibility},
 and
 \leanid{MPSTensor.pgvwc07_complementary_word_boundary_identities_of_compatibility}.}
 
-The crossing comparison first treats membership in the sum of block spaces,
-then specializes to a fixed block-diagonal boundary representation, and
-finally yields the required blockwise chain-space statement. The current BNT
-specialization supplies that boundary representation, so the crossing
-comparison is not an independent trace-comparison assumption.\footnote{Lean
-declarations:
-\leanid{MPSTensor.blockDiagonal_boundary_crossing_pgvwc_comparison_of_sum_mem_iSup},
-\leanid{MPSTensor.blockDiagonal_boundary_crossing_pgvwc_comparison_of_chainGroundSpace},
-\leanid{MPSTensor.exists_blockDiagonal_boundary_chainGroundSpace_of_crossing_pgvwc_comparison_of_boundary},
-and
-\leanid{MPSTensor.exists_blockDiagonal_boundary_chainGroundSpace_of_crossing_pgvwc_comparison_bnt_c1}.}
-
-The earlier crossing-span route required both a crossing-tail word-span
-hypothesis and a block-diagonal boundary representation for
-$\psi\in\mathcal K_{N,L}(\widehat A)$. In the normalized BNT specialization,
-the block-diagonal boundary theorem supplies the representation. The
-crossing-tail span must not be confused with the large-length BNT product-span
-bound: if the boundary-crossing interval begins at $i=N-1$, then
+The obstruction to closing the periodic boundary purely from fixed-window
+crossing comparisons is that the crossing-tail span must not be confused with
+the large-length BNT product-span bound: if the boundary-crossing interval
+begins at $i=N-1$, then
 \begin{align}
   N-i
     &=
     1.
   \label{eq:cpgsv21_block_diagonal_parent_ground_space_short_crossing_tail}
 \end{align}
-Thus a lower bound on $L$ alone does not supply the required tail span.
+Thus a lower bound on $L$ alone does not supply the required tail span, and the
+retired conditional crossing-span theorems were replaced by the global
+change-of-cut proof.
 
 The block-diagonal boundary representation is not an instance of the
 boundary-crossing comparison. It follows from the source-shaped, span-based
@@ -935,10 +822,11 @@ periodic-boundary comparison at crossing windows.\footnote{Lean declarations:
 \leanid{MPSTensor.exists_blockDiagonal_boundary_of_chainGroundSpace_toTensorFromBlocks_pgvwc07_of_dualFixedPoint}
 and
 \leanid{MPSTensor.pgvwc07_iSup_restriction_intersection_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint}.}
-Earlier conditional block-diagonal parent-space theorems retain the
-periodic-boundary comparison as an explicit hypothesis, whereas the global
-change-of-cut theorem discharges it. Homogeneous tuple-span propagation removes
-the former extra $(L_0+1)$ from the normalized BNT product-span range.
+Earlier conditional block-diagonal parent-space wrappers (now retired) retained
+the periodic-boundary comparison as an explicit hypothesis, whereas the global
+change-of-cut theorem discharges it unconditionally. Homogeneous tuple-span
+propagation removes the former extra $(L_0+1)$ from the normalized BNT
+product-span range.
 
 The periodic-boundary target of
 \href{https://github.com/LionSR/TNLean/issues/3597}{issue \#3597} is therefore

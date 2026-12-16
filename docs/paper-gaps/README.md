@@ -921,12 +921,12 @@ non-periodic FT cleanup loop unless explicitly brought back into scope.
   periodic-chain correspondence follows from the graph theorem. For `L = N`
   the closed graph region and the chain construction use different boundary
   prescriptions, and the one- and two-site rings are not simple cycles.
-- `cpgsv21_block_diagonal_parent_ground_space.tex` records the degenerate
-  parent-Hamiltonian block-diagonal boundary-condition theorem behind the
-  periodic block decomposition and the BNT ground-space span. The fixed-window
-  PGVWC07 \(C^j,D^j\) comparison is now formalized under a crossing-tail
-  word-span hypothesis; the remaining boundary is the replacement of that
-  span-dependent short-tail statement by the source \(C^j,D^j,E^j\) comparison.
+- `cpgsv21_block_diagonal_parent_ground_space.tex` (open gap, resolved) records
+  the degenerate parent-Hamiltonian block-diagonal boundary-condition theorem
+  behind the periodic block decomposition and the BNT ground-space span,
+  resolved unconditionally by the global change-of-cut theorem under the source
+  positive dual fixed-point normalization and by closure at the simultaneous
+  injectivity length (including the minimal ring and bounded range `3D^5`).
 - `pgvwc07_common_identity_coefficients.tex` distinguishes the right-canonical
   normalization used in the proof of PGVWC07 Theorem 12 from the local variant
   that assumes a common one-letter expansion of every block identity.

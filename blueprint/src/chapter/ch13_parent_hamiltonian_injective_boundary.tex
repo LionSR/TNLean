@@ -168,9 +168,7 @@ compatibilities $C^+_\tau A^j X=Y_\tau A^j$ and $X A^j C^-_\tau=A^jY_\tau$.
         MPSTensor.cyclicRestrictₗ_wrappedMiddleBackground_eq_of_complement_eq,
         MPSTensor.cyclicRestrictₗ_mirrorMiddleBackground_eq_of_complement_eq,
         MPSTensor.wrappedMiddleBackground_first_products_eq_of_complement_eq,
-        MPSTensor.mirrorMiddleBackground_first_products_eq_of_complement_eq,
-        MPSTensor.wrappedMiddleBackground_first_products_eq_of_complement_eq_right_word,
-        MPSTensor.mirrorMiddleBackground_first_products_eq_of_complement_eq_right_word}
+        MPSTensor.mirrorMiddleBackground_first_products_eq_of_complement_eq}
     \leanok
     \uses{rem:cyclic_window_operators,lem:wrapped_middle_backgrounds}
     Let $A$ be $L_0$-block-injective, with $L_0>0$, and let $L_0\le M$.
@@ -189,8 +187,6 @@ compatibilities $C^+_\tau A^j X=Y_\tau A^j$ and $X A^j C^-_\tau=A^jY_\tau$.
          & \Longrightarrow
         Y_\rho A^j=Y_{\tau^-_\eta(\mu)}A^j. \notag
     \end{align}
-    Consequently, for every word $\sigma$ of length $L_0$, both implications
-    remain true after right multiplication by $A^\sigma$.
 \end{lemma}
 
 \begin{proof}
@@ -199,8 +195,7 @@ compatibilities $C^+_\tau A^j X=Y_\tau A^j$ and $X A^j C^-_\tau=A^jY_\tau$.
     the length-$L_0$ vectors $\Gamma_{L_0}(Y_\rho A^j)$ and
     $\Gamma_{L_0}(Y_\tau A^j)$, so injectivity of $\Gamma_{L_0}$ from block
     injectivity implies $Y_\rho A^j=Y_\tau A^j$. The two displayed special
-    cases then follow from Lemma~\ref{lem:wrapped_middle_backgrounds}, and
-    right multiplication by $A^\sigma$ gives their length-$L_0$ word forms.
+    cases then follow from Lemma~\ref{lem:wrapped_middle_backgrounds}.
 \end{proof}
 
 \begin{lemma}[Reduction to compatible boundary conditions]
@@ -319,8 +314,7 @@ compatibilities $C^+_\tau A^j X=Y_\tau A^j$ and $X A^j C^-_\tau=A^jY_\tau$.
 
 \begin{lemma}[Boundary-condition product for the periodic-boundary windows]
     \label{lem:closure_property_boundary_condition_product_window_witnesses}
-    \lean{MPSTensor.closure_property_boundary_condition_product_of_window_witnesses,
-        MPSTensor.closure_property_boundary_condition_product_of_window_witnesses_mul_right}
+    \lean{MPSTensor.closure_property_boundary_condition_product_of_window_witnesses}
     \leanok
     \uses{rem:cyclic_window_operators,thm:cyclic_window_boundary_matrix_transport}
     Let $A$ be $L_0$-block-injective with $L_0>0$, and let $L_0\le M$. Let
@@ -333,8 +327,7 @@ compatibilities $C^+_\tau A^j X=Y_\tau A^j$ and $X A^j C^-_\tau=A^jY_\tau$.
         A^{\rho_{M+1-L_0}}\cdots A^{\rho_{M-1}}
          & =A^{\rho_1}\cdots A^{\rho_{L_0-1}}Y_M(\rho). \notag
     \end{align}
-    For $L_0=1$, both products are empty. The same equation remains true after
-    multiplying both sides on the right by any matrix $R$.
+    For $L_0=1$, both products are empty.
 \end{lemma}
 
 \begin{proof}
@@ -352,40 +345,7 @@ compatibilities $C^+_\tau A^j X=Y_\tau A^j$ and $X A^j C^-_\tau=A^jY_\tau$.
          & =A^{\rho_{r+1}}Y_{M+2-L_0+r}(\rho). \notag
     \end{align}
     Multiplying these $L_0-1$ equations from left to right gives the displayed
-    product equation, and right multiplication by $R$ yields the general form.
-\end{proof}
-
-\begin{lemma}[Window shift followed by the one-sided boundary equation]
-    \label{lem:boundary_transport_wrapped_product_ground_space_map}
-    \lean{MPSTensor.closure_property_boundary_condition_transport_wrapped_product_of_groundSpaceMap}
-    \leanok
-    \uses{lem:closure_property_boundary_condition_product_window_witnesses,lem:closure_property_boundary_crossing_equations_ground_space_map}
-    Let $A$ be $L_0$-block-injective with $L_0>0$ and $D\ge1$, and let
-    $L_0\le M$. Let $\psi=\Gamma_{M+1}(X)$, and suppose that matrices
-    $Y_i(\rho)$ represent all length-$(L_0+1)$ cyclic restrictions of $\psi$.
-    Then, for every boundary condition $\rho$ and every physical letter $j$,
-    \begin{align}
-         & Y_{M+1-L_0}(\rho)
-        A^{\rho_{M+1-L_0}}\cdots A^{\rho_{M-1}}A^j =A^{\rho_1}\cdots A^{\rho_{L_0-1}}
-        A^{\rho_{L_0}}\cdots A^{\rho_{M-1}}A^jX. \notag
-    \end{align}
-    For $\rho=\tau^-_\eta(\mu)$, this is the shift identity given by the
-    adjacent-window argument, with the single factor $A^j$ following
-    $Y_{M+1-L_0}(\tau^-_\eta(\mu))$. The padded identity, whose corresponding
-    factor is $A^jA^\sigma$, is given separately.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Lemma~\ref{lem:closure_property_boundary_condition_product_window_witnesses}
-    gives
-    \begin{align}
-         & Y_{M+1-L_0}(\rho)
-        A^{\rho_{M+1-L_0}}\cdots A^{\rho_{M-1}}A^j =A^{\rho_1}\cdots A^{\rho_{L_0-1}}Y_M(\rho)A^j. \notag
-    \end{align}
-    Because the one-sided equation for the window beginning at $M$ gives
-    $Y_M(\rho)A^j =A^{\rho_{L_0}}\cdots A^{\rho_{M-1}}A^jX$, substituting this
-    expression into the right-hand side yields the displayed formula.
+    product equation.
 \end{proof}
 
 \begin{lemma}[Long boundary-condition product for the periodic-boundary windows]
