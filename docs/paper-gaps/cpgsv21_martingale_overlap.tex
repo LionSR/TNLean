@@ -1259,28 +1259,17 @@ identities and the current weighted route.
           $K+L$ with $Q$ spectators, and the full window of length $K+L+Q$ in one
           Hilbert space.
 
-          The exact mixed-Gram formulas are
-          \leanid{MPSTensor.inner_tailBoundaryMapES_adjoint_leftBoundaryMapES_q},
-          \leanid{MPSTensor.inner_reassocTailBoundaryMapES_adjoint_leftBoundaryMapES},
-          and
-          \leanid{MPSTensor.inner_reassocTailBoundaryMapES_adjoint_leftBoundaryMapES_centered}.
-          The overlap factors
-          \leanid{MPSTensor.wholeIncrementLeftOverlapFactorES} and
-          \leanid{MPSTensor.wholeIncrementRightOverlapFactorES} factor
-          \leanid{MPSTensor.wholeIncrementCenteredResidualES} through
-          $\mathcal K_L-\mathcal K_\infty$. The corresponding declarations are
-          \leanid{MPSTensor.wholeIncrementCenteredResidualES_eq_overlapFactors},
-          \leanid{MPSTensor.wholeIncrementCenteredResidualES_norm_le},
-          \leanid{MPSTensor.wholeIncrementCenteredResidualES_norm_le_of_leftCanonical},
-          and
-          \leanid{Kraus.HasComplementaryFixedPointGap.wholeIncrementCenteredResidualES_norm_le}.
-
-          The former finite-Gram telescope is no longer assembled into a projector-defect
-          estimate. The former inverse-Gram reconstruction of that estimate, whose
-          coefficient $Cr^L/(1-cr^L)$ carried an unidentified constant and the
-          $D^{3/2}$ reshuffle factor, has been deleted. The whole-increment defect is
-          now controlled by Lemma~6.2 of Ref.~\cite{Fannes1992Finitely} in the
-          geometric form quoted by Ref.~\cite{Nachtergaele1996Spectral}. Write
+          The former algebraic C3-telescope prototype stack (the mixed-Gram,
+          tail-virtual-Gram, centered-overlap-factor, projector-cancellation,
+          and finite-Gram-correction modules in
+          \path{TNLean/MPS/ParentHamiltonian/BoundaryMap/}), together with the
+          earlier inverse-Gram reconstruction whose coefficient $Cr^L/(1-cr^L)$
+          carried an unidentified constant and the $D^{3/2}$ reshuffle factor,
+          has been retired. The whole-increment defect is now controlled by
+          Lemma~6.2 of Ref.~\cite{Fannes1992Finitely} in the geometric form
+          quoted by Ref.~\cite{Nachtergaele1996Spectral} via the live FNW
+          projector-defect route (\path{FNWProjectorDefect},
+          \path{FNWGeometricDefect}, \path{C3Threshold}). Write
           \begin{align}
               P^{\mathrm{tail}}_{K;L,Q}
                & :=
@@ -1320,33 +1309,6 @@ identities and the current weighted route.
           takes $K=p$. Thus the prefix-uniform estimate and the three-block
           coefficient $7/16$ are proved in original-site units.
 
-    \item The mixed Gram of the C3 tail map at $(K,l+1)$ and the left map at
-          $(K+l,1)$ is computed by
-          \leanid{MPSTensor.inner_tailBoundaryMapES_adjoint_leftBoundaryMapES}.
-          Write these maps as $\Gamma^{\mathrm{tail}}_{K,l+1}$ and
-          $\Gamma^{\mathrm{left}}_{K+l,1}$. For boundary-family vectors $x,y$ with
-          matrix fibers $X_u,Z_j$,
-          \begin{align}
-              \bigl\langle
-              x,
-              (\Gamma^{\mathrm{tail}}_{K,l+1})^\dagger
-              \Gamma^{\mathrm{left}}_{K+l,1}y
-              \bigr\rangle
-               & =
-              \sum_{u\in\Fin{d^K}}\sum_{j\in\Fin{d}}
-              \bigl\langle
-              U(A^jX_u),\mathcal K_lU(Z_jA^u)
-              \bigr\rangle.
-              \label{eq:cpgsv21_martingale_overlap_c3_mixed_gram}
-          \end{align}
-          This reconstructed algebraic identity follows from the boundary-map
-          definitions, word factorization, and trace cyclicity. It is not attributed
-          to FNW or Nachtergaele. The sourced target is the projector defect in
-          Equation~(2.4), with the rational estimate stated after that equation and
-          in Equation~(6.1), of
-          Ref.~\cite{Nachtergaele1996Spectral}. No mixed-Gram norm estimate follows
-          from (\ref{eq:cpgsv21_martingale_overlap_c3_mixed_gram}) alone.
-
     \item For injective maps with common factorizations
           \begin{align}
               TJ_1
@@ -1384,220 +1346,21 @@ identities and the current weighted route.
               \label{eq:cpgsv21_martingale_overlap_right_pseudoinverse_norm}
           \end{align}
 
-    \item For a primitive MPS tensor with nonzero virtual dimension, let
-          $J_K^{\mathrm{tail}}$ be its length-$K$ tail virtual map. The theorem
-          \leanid{Kraus.HasComplementaryFixedPointGap.tailVirtualMapES_norm_uniform} gives
-          $C>0$, independent of $K$, such that
-          \begin{align}
-              \lVert J_K^{\mathrm{tail}}\rVert
-               & \leq C
-              \qquad(K\in\mathbb N).
-              \label{eq:cpgsv21_martingale_overlap_uniform_tail_virtual_norm}
-          \end{align}
-          It does not assume positive-definiteness of $\rho$. The proof first obtains
-          a uniform fourth-power estimate and then takes fourth roots. It uses the
-          exact tail adjoint--self estimate, the fixed-point/complementary-power
-          decomposition, the geometric power estimate, and the conversion from the
-          $L^2$ operator norm to entrywise mass. This is not an FNW or Nachtergaele
-          contraction estimate.
-
-    \item Let $\Omega_K$ be the set of length-$K$ physical words, and define
-          $\mathcal B_K=\bigoplus_{u\in\Omega_K}\MN{D}$. Set
-          \begin{align}
-              J_1^{\mathrm{left}}(X)
-               & :=(A^jX)_{j\in\Omega_1},
-              \label{eq:cpgsv21_martingale_overlap_one_site_left_virtual_map} \\
-              J_K^{\mathrm{tail}}(X)
-               & :=(XA^u)_{u\in\Omega_K}.
-              \label{eq:cpgsv21_martingale_overlap_k_site_tail_virtual_map}
-          \end{align}
-          The factors \leanid{MPSTensor.c3LeftOverlapFactorES} and
-          \leanid{MPSTensor.c3RightOverlapFactorES} satisfy
-          \begin{align}
-              (F_KX)_{u,j}
-               & =A^jX_u,
-              \label{eq:cpgsv21_martingale_overlap_c3_left_overlap_factor} \\
-              (G_KZ)_{u,j}
-               & =Z_jA^u,
-              \label{eq:cpgsv21_martingale_overlap_c3_right_overlap_factor}
-          \end{align}
-          by
-          \leanid{MPSTensor.boundaryFamilyEquiv_c3LeftOverlapFactorES_apply} and
-          \leanid{MPSTensor.boundaryFamilyEquiv_c3RightOverlapFactorES_apply}.
-          These formulas allow finite, possibly empty, configuration sets. The
-          theorems \leanid{MPSTensor.c3LeftOverlapFactorES_norm_le} and
-          \leanid{MPSTensor.c3RightOverlapFactorES_norm_le} give
-          \begin{align}
-              \lVert F_K\rVert
-               & \leq\lVert J_1^{\mathrm{left}}\rVert,
-              \label{eq:cpgsv21_martingale_overlap_c3_left_factor_norm} \\
-              \lVert G_K\rVert
-               & \leq\lVert J_K^{\mathrm{tail}}\rVert.
-              \label{eq:cpgsv21_martingale_overlap_c3_right_factor_norm}
-          \end{align}
-          No prefix-cardinality factor appears.
-
-          If $D\geq1$ and $\rho$ is positive definite, set
-          $\mathcal K_\infty=\mathscr R(P_\rho)$. The centered residual
-          \leanid{MPSTensor.c3CenteredVirtualResidualES} factors as
-          \begin{align}
-              R_{K,l}
-               & =
-              F_K^\dagger
-              (\mathcal K_l-\mathcal K_\infty)^{
-                  \oplus(\Omega_K\times\Omega_1)}
-              G_K.
-              \label{eq:cpgsv21_martingale_overlap_c3_centered_factorization}
-          \end{align}
-          This is
-          \leanid{MPSTensor.c3_centeredVirtualResidualES_eq_overlapFactors}.
-          The theorem \leanid{MPSTensor.c3_centeredVirtualResidualES_norm_le} gives
-          \begin{align}
-              \lVert R_{K,l}\rVert
-               & \leq
-              \lVert J_1^{\mathrm{left}}\rVert
-              \lVert\mathcal K_l-\mathcal K_\infty\rVert
-              \lVert J_K^{\mathrm{tail}}\rVert.
-              \label{eq:cpgsv21_martingale_overlap_c3_centered_norm}
-          \end{align}
-          If $A$ is primitive with positive-definite fixed-point witness $\rho$, then
-          \leanid{Kraus.HasComplementaryFixedPointGap.c3_centeredVirtualResidualES_norm_sq_le_geometric}
-          gives $C>0$ and $0<r<1$, independent of $K$, such that
-          \begin{align}
-              \lVert R_{K,l}\rVert^2
-               & \leq D^3(Cr^l)^2
-              \qquad(K\in\mathbb N,\ l\geq1).
-              \label{eq:cpgsv21_martingale_overlap_c3_centered_geometric_bound}
-          \end{align}
-          These reconstructed identities control only the centered term. They prove
-          neither the full defect nor the rational coefficient in Equation~(6.1) of
-          Ref.~\cite{Nachtergaele1996Spectral}.
-
-    \item Whenever $\mathcal K_n$ is invertible, set
-          $S_n=\mathcal K_n^{-1}$. For positive-definite $\rho$, set
-          $\mathcal K_\infty=\mathscr R(P_\rho)$ and
-          $S_\infty=\mathcal K_\infty^{-1}$. The theorem
-          \leanid{MPSTensor.c3_virtualResidual_eq_centered_sub_gramErrors} telescopes
-          the exact C3 residual into the centered residual and three corrections
-          containing
-          \begin{align}
-              \mathcal K_{l+1}-\mathcal K_\infty,
-              \label{eq:cpgsv21_martingale_overlap_c3_tail_gram_error}    \\
-              S_{K+l+1}-S_\infty,
-              \label{eq:cpgsv21_martingale_overlap_c3_full_inverse_error} \\
-              \mathcal K_{K+l}-\mathcal K_\infty.
-              \label{eq:cpgsv21_martingale_overlap_c3_left_gram_error}
-          \end{align}
-          The theorem
-          \leanid{MPSTensor.c3_injectiveRangeProjector_residual_eq_centered_sub_gramErrors}
-          places this identity between the local pseudoinverse factors.
-
-          Under nonzero virtual dimension and positive-definite $\rho$,
-          \leanid{MPSTensor.inner_limitingMixedGramIntertwining} proves the limiting
-          intertwining identity, and
-          \leanid{MPSTensor.inner_c3_centeredVirtualResidual_eq_gramError} identifies
-          the centered residual pairing with the length-$l$ Gram error. The
-          cancellation uses the nonidentity limiting metric and its inverse; it does
-          not require a transfer fixed-point equation.
-
-    \item The physical corrections are
-          \leanid{MPSTensor.c3TailFiniteGramCorrectionES},
-          \leanid{MPSTensor.c3FullInverseGramCorrectionES}, and
-          \leanid{MPSTensor.c3LeftFiniteGramCorrectionES}. Write
-          \begin{align}
-              T
-               & :=\Gamma^{\mathrm{tail}}_{K,l+1},
-              \label{eq:cpgsv21_martingale_overlap_c3_tail_map} \\
-              L
-               & :=\Gamma^{\mathrm{left}}_{K+l,1},
-              \label{eq:cpgsv21_martingale_overlap_c3_left_map} \\
-              C
-               & :=\Gamma_{K+l+1}^{\mathrm{ES}}.
-              \label{eq:cpgsv21_martingale_overlap_c3_full_map}
-          \end{align}
-          The exact factorizations
-          \leanid{MPSTensor.c3TailFiniteGramCorrectionES_eq_factored},
-          \leanid{MPSTensor.c3FullInverseGramCorrectionES_eq_factored}, and
-          \leanid{MPSTensor.c3LeftFiniteGramCorrectionES_eq_factored} are
-          \begin{align}
-              Q_1
-               & =
-              TS_{l+1}^{\oplus\Omega_K}
-              (\mathcal K_{l+1}-\mathcal K_\infty)^{\oplus\Omega_K}
-              J_K^{\mathrm{tail}}S_{K+l+1}C^\dagger,
-              \label{eq:cpgsv21_martingale_overlap_c3_first_correction}  \\
-              Q_2
-               & =
-              TS_{l+1}^{\oplus\Omega_K}
-              \mathcal K_\infty^{\oplus\Omega_K}
-              J_K^{\mathrm{tail}}S_\infty
-              (\mathcal K_\infty-\mathcal K_{K+l+1})
-              S_{K+l+1}C^\dagger,
-              \label{eq:cpgsv21_martingale_overlap_c3_second_correction} \\
-              Q_3
-               & =
-              TS_{l+1}^{\oplus\Omega_K}
-              \mathcal K_\infty^{\oplus\Omega_K}
-              J_K^{\mathrm{tail}}S_\infty
-              (J_1^{\mathrm{left}})^\dagger
-              (\mathcal K_{K+l}-\mathcal K_\infty)^{\oplus\Omega_1}
-              S_{K+l}^{\oplus\Omega_1}L^\dagger.
-              \label{eq:cpgsv21_martingale_overlap_c3_third_correction}
-          \end{align}
-          The second line uses
-          \leanid{MPSTensor.inverseGram_sub_limitingInverse_eq_resolvent}:
-          \begin{align}
-              S_{K+l+1}-S_\infty
-               & =
-              S_\infty
-              (\mathcal K_\infty-\mathcal K_{K+l+1})
-              S_{K+l+1}.
-              \label{eq:cpgsv21_martingale_overlap_inverse_resolvent_identity}
-          \end{align}
-          The fiberwise subtraction theorem is
-          \leanid{MPSTensor.boundaryFiberwiseMap_sub}, and
-          \leanid{MPSTensor.groundSpaceGram_isUnit_of_groundSpaceMapES_injective}
-          derives Gram invertibility from injectivity.
-
-          The spectator pseudoinverse estimates
-          \leanid{MPSTensor.norm_tailBoundaryMapES_comp_inverseGram_le_sqrt} and
-          \leanid{MPSTensor.norm_inverseGram_comp_leftBoundaryMapES_adjoint_le_sqrt},
-          together with the fiberwise norm estimate, yield
-          \leanid{MPSTensor.c3TailFiniteGramCorrectionES_norm_le},
-          \leanid{MPSTensor.c3FullInverseGramCorrectionES_norm_le}, and
-          \leanid{MPSTensor.c3LeftFiniteGramCorrectionES_norm_le}:
-          \begin{align}
-              \lVert Q_1\rVert
-               & \leq
-              \sqrt{\lVert S_{l+1}\rVert}
-              \lVert\mathcal K_{l+1}-\mathcal K_\infty\rVert
-              \lVert J_K^{\mathrm{tail}}\rVert
-              \sqrt{\lVert S_{K+l+1}\rVert},
-              \label{eq:cpgsv21_martingale_overlap_c3_first_correction_bound}  \\
-              \lVert Q_2\rVert
-               & \leq
-              \sqrt{\lVert S_{l+1}\rVert}
-              \lVert\mathcal K_\infty\rVert
-              \lVert J_K^{\mathrm{tail}}\rVert
-              \lVert S_\infty\rVert
-              \lVert\mathcal K_{K+l+1}-\mathcal K_\infty\rVert
-              \sqrt{\lVert S_{K+l+1}\rVert},
-              \label{eq:cpgsv21_martingale_overlap_c3_second_correction_bound} \\
-              \lVert Q_3\rVert
-               & \leq
-              \sqrt{\lVert S_{l+1}\rVert}
-              \lVert\mathcal K_\infty\rVert
-              \lVert J_K^{\mathrm{tail}}\rVert
-              \lVert S_\infty\rVert
-              \lVert J_1^{\mathrm{left}}\rVert
-              \lVert\mathcal K_{K+l}-\mathcal K_\infty\rVert
-              \sqrt{\lVert S_{K+l}\rVert}.
-              \label{eq:cpgsv21_martingale_overlap_c3_third_correction_bound}
-          \end{align}
-          No spectator-cardinality factor occurs. These formulas follow from the
-          inverse-Gram representations of the physical projectors. They are not
-          formulas stated by
-          Refs.~\cite{Fannes1992Finitely,Nachtergaele1996Spectral,Cirac2021Matrix}.
+    \item The earlier algebraic C3-telescope prototype modules
+          (\path{MixedGram}, \path{TailVirtualGram},
+          \path{ProjectorCancellation}, \path{CenteredOverlapFactor}, and
+          \path{C3CorrectionBounds} in
+          \path{TNLean/MPS/ParentHamiltonian/BoundaryMap/})---which
+          reconstructed the centered mixed-Gram factorization, the uniform tail
+          virtual-map norm bound, and the three inverse-Gram correction
+          sandwiches $Q_1,Q_2,Q_3$ from TNLean's boundary-map identities rather
+          than from
+          Refs.~\cite{Fannes1992Finitely,Nachtergaele1996Spectral,Cirac2021Matrix}---have
+          been retired onto the live FNW projector-defect route
+          (\path{FNWProjectorDefect} $\to$ \path{FNWGeometricDefect} $\to$
+          \path{C3Threshold}). The fiberwise subtraction identity
+          \leanid{MPSTensor.boundaryFiberwiseMap_sub} remains live in
+          \path{SpectatorBoundaryGram}.
 \end{itemize}
 
 Fix $K,L_0\in\mathbb N$ and define the common ambient Hilbert space
@@ -1664,44 +1427,10 @@ $\sqrt{D^3}\,C$ without further dimension loss. Moreover,
     \label{eq:cpgsv21_martingale_overlap_inverse_gram_convergence}
 \end{align}
 
-For the uniform assembly, set
-\begin{align}
-    \mathcal K_\infty
-     & :=\mathscr R(P_\rho),
-    \label{eq:cpgsv21_martingale_overlap_uniform_limiting_gram} \\
-    \mathcal I_\infty
-     & :=\mathcal K_\infty^{-1}.
-    \label{eq:cpgsv21_martingale_overlap_uniform_limiting_inverse}
-\end{align}
-Choose $g,c,r>0$ from
-\leanid{Kraus.HasComplementaryFixedPointGap.groundSpaceMapES_geometric_inverseGram_bounds}
-with
-\begin{align}
-    c
-      & =\lVert\mathcal I_\infty\rVert g,
-      &
-    0 & <r<1,
-    \label{eq:cpgsv21_martingale_overlap_uniform_geometric_constants}
-\end{align}
-and choose $T>0$ from
-\leanid{Kraus.HasComplementaryFixedPointGap.tailVirtualMapES_norm_uniform}. Define
-\begin{align}
-    J
-     & :=\lVert J_1^{\mathrm{left}}\rVert,
-    \label{eq:cpgsv21_martingale_overlap_uniform_left_constant}    \\
-    M
-     & :=
-    \lVert\mathcal K_\infty\rVert
-    \lVert\mathcal I_\infty\rVert,
-    \label{eq:cpgsv21_martingale_overlap_uniform_condition_number} \\
-    C_*
-     & :=
-    4\lVert\mathcal I_\infty\rVert Tg(J+1)(M+1).
-    \label{eq:cpgsv21_martingale_overlap_uniform_defect_constant}
-\end{align}
-These constants no longer enter any live estimate: the reconstructed open-chain
-coefficient $C_*r^l/(1-cr^l)$ has been deleted together with its assembly. A
-one-site suffix increment needs no reassociation, so
+The earlier reconstructed open-chain algebraic-telescope estimate (whose
+unidentified prefactor $C_*$ depended on the retired uniform tail virtual-map
+norm bound) and its five supporting modules have been retired onto the live FNW
+projector-defect route. A one-site suffix increment needs no reassociation, so
 \leanid{MPSTensor.openChain_groundProjection_defect_eq_wholeIncrement} identifies
 the open-chain defect at overlap length $l$ and prefix length $K$ with the
 whole-increment defect at $r=K$, $m=l$, and $\ell=1$. Hence
