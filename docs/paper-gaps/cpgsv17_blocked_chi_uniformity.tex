@@ -424,8 +424,8 @@ identity. It proves
 (\ref{eq:cpgsv17_blocked_chi_uniformity_fixed_point_tower}), not the BNT
 comparison
 (\ref{eq:cpgsv17_blocked_chi_uniformity_source_bnt_comparison}). A
-source-faithful construction must first obtain the BNT-label theorem witness,
-then use
+source-faithful construction must first obtain the tensor-attached BNT algebra
+clause, then use
 (\ref{eq:cpgsv17_blocked_chi_uniformity_two_site_trace_normalization}) to
 construct the retained-sector composites, and finally complete them on the
 discarded physical complements. The criterion
@@ -523,23 +523,6 @@ are canonically determined by the same chi family, positivity alone produces
 this witness.\footnote{Formal declaration:
 \leanid{MPOTensor.PositiveBNTLabelChiTracePowerForm.ofChi}.}
 
-A blocked-basis comparison predicate states that the chosen blocked
-multiplication coefficients are pullbacks of the source-length BNT-label
-coefficients. It uses a source label map from the basis of $\mathcal A_n$ and
-a target label map from the basis of $\mathcal A_{2n}$. The label assignment
-is separate from the coefficient equality, so the Appendix~C.3 construction
-target can be stated without assuming that equality.\footnote{Formal
-declarations:
-\leanid{MPOTensor.BNTBlockedBasisLabelAssignment},
-\leanid{MPOTensor.BNTBlockedBasisLabelAssignment.blockedLabel}, and
-\leanid{MPOTensor.BNTBlockedBasisCoefficientComparison}.}
-This comparison retains the blocked-basis scope restriction: its left-hand
-side is expanded in a basis of $\mathcal A_{2n}$, while the source theorem
-uses the same-length product
-(\ref{eq:cpgsv17_blocked_chi_uniformity_source_same_length_product}). It is
-therefore not itself Theorem~4.14(ii) of
-Ref.~\cite{Cirac2016MPDO_arXiv}.
-
 The generic declarations do not construct tensor-attached data. That
 construction is supplied by
 \leanid{MPOTensor.BNTAlgebraTensorClause} and the reflected-target argument
@@ -557,143 +540,18 @@ same-length product form and a positive BNT-label chi witness, one obtains
 \leanid{MPOTensor.BNTLabelOperatorFamily.HasSameLengthProductForm.eq_sum_chi_trace_pow}
 and
 \leanid{MPOTensor.BNTLabelOperatorFamily.HasSameLengthProductForm.eq_sum_ofChi_trace_pow}.}
-
-The comparison predicate and a positive BNT-label chi witness similarly imply
-the blocked coefficient trace-power formula.\footnote{Formal declarations:
-\leanid{MPOTensor.BNTBlockedBasisCoefficientComparison.blocked_coeff_eq_trace_pow},
-\leanid{MPOTensor.BNTBlockedBasisCoefficientComparison.blocked_coeff_eq_ofChi_trace_pow},
-and
-\leanid{MPOTensor.BNTBlockedBasisCoefficientComparison.blocked_coeff_eq_pulledBlockedChi_trace_pow}.}
-Pulling the uniform BNT-label chi family back along the comparison maps gives a
-positive blocked-basis chi witness.\footnote{Formal declarations:
-\leanid{MPOTensor.BNTBlockedBasisCoefficientComparison.pulledBlockedChiFamily_toDiagonal_of_pos},
-\leanid{MPOTensor.BNTBlockedBasisCoefficientComparison.pulledBlockedChi_tracePowerCoeff_of_pos},
-\leanid{MPOTensor.BNTBlockedBasisCoefficientComparison.pulledBlockedChi_dim_of_pos},
-\leanid{MPOTensor.BNTBlockedBasisCoefficientComparison.pulledBlockedChi_trace_matrix_pow_of_pos},
-and
-\leanid{MPOTensor.BNTBlockedBasisCoefficientComparison.toPositiveBlockedStructureChiTracePowerForm}.}
 The idempotent condition and the positive chi witness also rewrite the
 length-one identity using chi traces.\footnote{Formal declarations:
 \leanid{MPOTensor.BNTLabelTraceScalarFamily.HasIdempotentCoefficientForm.eq_sum_chi_trace}
 and
 \leanid{MPOTensor.BNTLabelTraceScalarFamily.HasIdempotentCoefficientForm.eq_sum_ofChi_trace}.}
-
-The record \leanid{MPOTensor.BNTLabelTheoremData} gathers the fixed
-coefficients, same-length operators and product law, trace scalars and
-idempotent law, positive BNT-label chi witness, and blocked-basis comparison.
-It is not an additional source hypothesis. It packages the data supplied by
-the Appendix~C.3--C.4 construction of
-Ref.~\cite{Cirac2016MPDO_arXiv}. The canonical constructor
-\leanid{MPOTensor.BNTLabelTheoremData.ofChi} covers the special case in which
-the chi family determines the coefficients, while retaining the product law,
-idempotent law, and blocked-basis comparison as inputs.
-
-The record exposes the source predicates and their equation-level
-consequences: the same-length product law, the idempotent scalar law, chi
-positivity and trace-power predicates, coefficient trace powers, the
-same-length chi-trace product law, the chi-trace idempotent law, blocked-basis
-comparison and trace powers, and the positive pulled-back blocked chi
-family.\footnote{Formal declarations:
-\leanid{MPOTensor.BNTLabelTheoremData.same_length_product_form},
-\leanid{MPOTensor.BNTLabelTheoremData.idempotent_coefficient_form},
-\leanid{MPOTensor.BNTLabelTheoremData.positive_chi_pos_entries},
-\leanid{MPOTensor.BNTLabelTheoremData.positive_chi_trace_power},
-\leanid{MPOTensor.BNTLabelTheoremData.labelAssignment},
-\leanid{MPOTensor.BNTLabelTheoremData.sourceLabel},
-\leanid{MPOTensor.BNTLabelTheoremData.targetLabel},
-\leanid{MPOTensor.BNTLabelTheoremData.same_length_product_eq_sum},
-\leanid{MPOTensor.BNTLabelTheoremData.idempotent_eq_sum},
-\leanid{MPOTensor.BNTLabelTheoremData.coeff_eq_trace_pow},
-\leanid{MPOTensor.BNTLabelTheoremData.coeff_eq_ofChi_coeff},
-\leanid{MPOTensor.BNTLabelTheoremData.same_length_product_form_ofChi},
-\leanid{MPOTensor.BNTLabelTheoremData.idempotent_coefficient_form_ofChi},
-\leanid{MPOTensor.BNTLabelTheoremData.same_length_product_eq_sum_ofChi},
-\leanid{MPOTensor.BNTLabelTheoremData.idempotent_eq_sum_ofChi},
-\leanid{MPOTensor.BNTLabelTheoremData.chi_entry_pos},
-\leanid{MPOTensor.BNTLabelTheoremData.blocked_coeff_eq},
-\leanid{MPOTensor.BNTLabelTheoremData.blockedComparison_ofChi},
-\leanid{MPOTensor.BNTLabelTheoremData.blocked_coeff_eq_ofChi},
-\leanid{MPOTensor.BNTLabelTheoremData.same_length_product_eq_sum_chi_trace_pow},
-\leanid{MPOTensor.BNTLabelTheoremData.idempotent_eq_sum_chi_trace},
-\leanid{MPOTensor.BNTLabelTheoremData.blocked_coeff_eq_trace_pow},
-\leanid{MPOTensor.BNTLabelTheoremData.toPositiveBlockedStructureChiTracePowerForm},
-\leanid{MPOTensor.BNTLabelTheoremData.positiveBlockedChi},
-\leanid{MPOTensor.BNTLabelTheoremData.positiveBlockedChi_toDiagonal_of_pos},
-\leanid{MPOTensor.BNTLabelTheoremData.positiveBlockedChi_tracePowerCoeff_of_pos},
-\leanid{MPOTensor.BNTLabelTheoremData.positiveBlockedChi_dim_of_pos},
-\leanid{MPOTensor.BNTLabelTheoremData.positiveBlockedChi_trace_matrix_pow_of_pos},
-\leanid{MPOTensor.BNTLabelTheoremData.positiveBlockedChi_tracePower},
-\leanid{MPOTensor.BNTLabelTheoremData.positiveBlockedChi_posEntries},
-\leanid{MPOTensor.BNTLabelTheoremData.positiveBlockedChi_entry_pos}, and
-\leanid{MPOTensor.BNTLabelTheoremData.blocked_coeff_eq_positiveBlockedChi_trace_pow}.}
-
-The existential form closest to the source is
-\leanid{MPOTensor.BNTLabelTheoremWitness}. It records the BNT-label type,
-same-length operator spaces, algebraic structure, and theorem data. The
-predicate \leanid{MPOTensor.HasBNTLabelTheoremWitness} asserts that such a
-witness exists. It can be unpacked into fixed coefficients, operators, trace
-scalars, a positive chi family, blocked comparison maps, the source product
-and idempotent laws, their chi-trace forms, and the pulled-back blocked chi
-family.\footnote{Formal declarations:
-\leanid{MPOTensor.BNTLabelTheoremWitness.toTheoremData},
-\leanid{MPOTensor.BNTLabelTheoremWitness.coeffs},
-\leanid{MPOTensor.BNTLabelTheoremWitness.operators},
-\leanid{MPOTensor.BNTLabelTheoremWitness.traceScalars},
-\leanid{MPOTensor.BNTLabelTheoremWitness.positiveChi},
-\leanid{MPOTensor.BNTLabelTheoremWitness.blockedComparison},
-\leanid{MPOTensor.BNTLabelTheoremWitness.same_length_product_form},
-\leanid{MPOTensor.BNTLabelTheoremWitness.idempotent_coefficient_form},
-\leanid{MPOTensor.BNTLabelTheoremWitness.positive_chi_pos_entries},
-\leanid{MPOTensor.BNTLabelTheoremWitness.positive_chi_trace_power},
-\leanid{MPOTensor.BNTLabelTheoremWitness.labelAssignment},
-\leanid{MPOTensor.BNTLabelTheoremWitness.sourceLabel},
-\leanid{MPOTensor.BNTLabelTheoremWitness.targetLabel}, and
-\leanid{MPOTensor.BNTLabelTheoremWitness.positiveBlockedChi}.}
-
-The constructor
-\leanid{MPOTensor.BNTLabelTheoremWitness.ofChi} gives the analogous
-existential object from a positive chi family. It still takes the product,
-idempotent, and blocked-comparison statements as inputs; it does not derive
-them from an arbitrary MPDO tensor. The witness then yields the coefficient
-trace-power formula, product and idempotent laws, positivity, blocked
-comparison, chi-trace rewrites, and positive pulled-back blocked
-data.\footnote{Formal declarations:
-\leanid{MPOTensor.BNTLabelTheoremWitness.same_length_product_form},
-\leanid{MPOTensor.BNTLabelTheoremWitness.idempotent_coefficient_form},
-\leanid{MPOTensor.BNTLabelTheoremWitness.positive_chi_pos_entries},
-\leanid{MPOTensor.BNTLabelTheoremWitness.positive_chi_trace_power},
-\leanid{MPOTensor.BNTLabelTheoremWitness.sourceLabel},
-\leanid{MPOTensor.BNTLabelTheoremWitness.targetLabel},
-\leanid{MPOTensor.BNTLabelTheoremWitness.coeff_eq_trace_pow},
-\leanid{MPOTensor.BNTLabelTheoremWitness.coeff_eq_ofChi_coeff},
-\leanid{MPOTensor.BNTLabelTheoremWitness.same_length_product_form_ofChi},
-\leanid{MPOTensor.BNTLabelTheoremWitness.idempotent_coefficient_form_ofChi},
-\leanid{MPOTensor.BNTLabelTheoremWitness.same_length_product_eq_sum_ofChi},
-\leanid{MPOTensor.BNTLabelTheoremWitness.idempotent_eq_sum_ofChi},
-\leanid{MPOTensor.BNTLabelTheoremWitness.same_length_product_eq_sum},
-\leanid{MPOTensor.BNTLabelTheoremWitness.idempotent_eq_sum},
-\leanid{MPOTensor.BNTLabelTheoremWitness.chi_entry_pos},
-\leanid{MPOTensor.BNTLabelTheoremWitness.blocked_coeff_eq},
-\leanid{MPOTensor.BNTLabelTheoremWitness.blockedComparison_ofChi},
-\leanid{MPOTensor.BNTLabelTheoremWitness.blocked_coeff_eq_ofChi},
-\leanid{MPOTensor.BNTLabelTheoremWitness.same_length_product_eq_sum_chi_trace_pow},
-\leanid{MPOTensor.BNTLabelTheoremWitness.idempotent_eq_sum_chi_trace},
-\leanid{MPOTensor.BNTLabelTheoremWitness.blocked_coeff_eq_trace_pow},
-\leanid{MPOTensor.BNTLabelTheoremWitness.toPositiveBlockedStructureChiTracePowerForm},
-\leanid{MPOTensor.BNTLabelTheoremWitness.positiveBlockedChi_toDiagonal_of_pos},
-\leanid{MPOTensor.BNTLabelTheoremWitness.positiveBlockedChi_tracePowerCoeff_of_pos},
-\leanid{MPOTensor.BNTLabelTheoremWitness.positiveBlockedChi_dim_of_pos},
-\leanid{MPOTensor.BNTLabelTheoremWitness.positiveBlockedChi_trace_matrix_pow_of_pos},
-\leanid{MPOTensor.HasBNTLabelTheoremWitness.positive_blocked_chi_witness},
-\leanid{MPOTensor.HasBNTLabelTheoremWitness.exists_blocked_chi_trace_power_form},
-\leanid{MPOTensor.HasBNTLabelTheoremWitness.exists_blocked_coeff_eq_trace_pow},
-\leanid{MPOTensor.BNTLabelTheoremWitness.positiveBlockedChi_tracePower},
-\leanid{MPOTensor.BNTLabelTheoremWitness.positiveBlockedChi_posEntries},
-\leanid{MPOTensor.BNTLabelTheoremWitness.positiveBlockedChi_entry_pos}, and
-\leanid{MPOTensor.BNTLabelTheoremWitness.blocked_coeff_eq_positiveBlockedChi_trace_pow}.}
+The record \leanid{MPOTensor.BNTAlgebraClause} packages the positive chi
+witness, the same-length product law, and the length-one idempotent law,
+and \leanid{MPOTensor.BNTAlgebraClause.idempotent_coefficient_form_ofChi}
+transfers the idempotent law to the canonical chi-determined coefficients.
 
 Neither an arbitrary MPDO tensor nor the support-algebra predicate alone can
-produce this witness. Such a construction would imply the false converse
+produce a BNT algebra clause. Such a construction would imply the false converse
 demonstrated by the phase-flip channel. In Theorem~4.14(ii) of
 Ref.~\cite{Cirac2016MPDO_arXiv}, the BNT-label coefficients, their positive
 trace-power representation, and the length-one idempotent law are hypotheses

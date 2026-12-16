@@ -13,7 +13,5 @@ import TNLean.MPS.MPDO.Coefficients.BNTAssociativity
 import TNLean.MPS.MPDO.Coefficients.BNTCoefficientRescaling
 import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
 import TNLean.MPS.MPDO.Coefficients.BNTMultiplicityNormalization
-import TNLean.MPS.MPDO.Coefficients.BNTTheoremData
-import TNLean.MPS.MPDO.Coefficients.BNTTheoremWitness
 import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
 import TNLean.MPS.MPDO.Coefficients.VerticalTransportCoefficientCovariance

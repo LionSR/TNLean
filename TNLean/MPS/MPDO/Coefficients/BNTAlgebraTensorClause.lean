@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.NormalizedSelfOverlap
-import TNLean.MPS.MPDO.Coefficients.BNTTheoremData
+import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
 import TNLean.MPS.MPDO.SectorMaps.VerticalSectorCoordinates
 import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
 import TNLean.MPS.Operator.PairAlphabet
