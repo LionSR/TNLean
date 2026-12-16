@@ -20,5 +20,4 @@ import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorPhase
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorSpatial
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorTensor
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorTransport
-import TNLean.MPS.MPU.DomainWall.LengthDependentPhase
 import TNLean.MPS.MPU.DomainWall.TruncatedWallCreation

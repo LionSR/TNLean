@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.MPU.Index.Index
-import TNLean.MPS.MPU.StandardForm.SimpleCanonicalRepresentative
+import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 import TNLean.MPS.MPU.Symmetry.TimeReversal.SuppliedTimeReversalCriterion
 import TNLean.MPS.MPU.Symmetry.Transposition.SuppliedTranspositionCriterion
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic

@@ -10,7 +10,6 @@ Authors: TNLean contributors
 
 import TNLean.MPS.MPU.Circuit.Bounds.AmplifiedRecursionBounds
 import TNLean.MPS.MPU.Circuit.Bounds.BalancedIntervalTree
-import TNLean.MPS.MPU.Circuit.Bounds.ConstantBranchingBounds
 import TNLean.MPS.MPU.Circuit.Bounds.PolynomialOverheadBounds
 import TNLean.MPS.MPU.Circuit.Bounds.TreeAmplificationGateBounds
 import TNLean.MPS.MPU.Circuit.Bounds.TreeDepthBounds

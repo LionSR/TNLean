@@ -12,7 +12,6 @@ import TNLean.MPS.ParentHamiltonian.BlockGroundSpace
 import TNLean.MPS.ParentHamiltonian.Blocking
 import TNLean.MPS.ParentHamiltonian.BoundaryMap
 import TNLean.MPS.ParentHamiltonian.BulkObservable
-import TNLean.MPS.ParentHamiltonian.CPSVBlockedNearestNeighbor
 import TNLean.MPS.ParentHamiltonian.Commuting
 import TNLean.MPS.ParentHamiltonian.Continuity
 import TNLean.MPS.ParentHamiltonian.Deformation

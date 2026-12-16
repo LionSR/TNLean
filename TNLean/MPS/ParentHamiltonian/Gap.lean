@@ -9,7 +9,6 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.ParentHamiltonian.Gap
 
 import TNLean.MPS.ParentHamiltonian.Gap.BlockDiagonalGap
-import TNLean.MPS.ParentHamiltonian.Gap.BlockOpenGapAtSimultaneousInjectivity
 import TNLean.MPS.ParentHamiltonian.Gap.BlockOpenGroundSpaceAtSimultaneousInjectivity
 import TNLean.MPS.ParentHamiltonian.Gap.CanonicalGapAtSimultaneousInjectivity
 import TNLean.MPS.ParentHamiltonian.Gap.CanonicalOpenGap

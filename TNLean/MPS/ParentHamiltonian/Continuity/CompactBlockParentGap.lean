@@ -9,7 +9,6 @@ import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
 import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
 import TNLean.MPS.ParentHamiltonian.Gap.BlockOpenGroundSpaceAtSimultaneousInjectivity
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-import TNLean.MPS.ParentHamiltonian.Gap.BlockOpenGapAtSimultaneousInjectivity
 import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!

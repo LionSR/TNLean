@@ -11,7 +11,7 @@ import TNLean.MPS.Examples.MPUPhases.TimeReversalSecondSigns
 import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 import TNLean.MPS.MPU.Index.IdentityIndex
-import TNLean.MPS.MPU.Simple.SimpleRankOne
+import TNLean.MPS.Operator.Unitary.Simple
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
 import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalMPSClass
 import TNLean.MPS.Transfer.Scaling

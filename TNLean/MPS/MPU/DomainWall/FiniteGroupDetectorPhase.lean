@@ -8,6 +8,8 @@ import Mathlib.Algebra.BigOperators.Group.List.Basic
 import Mathlib.Algebra.Group.Commute.Basic
 import Mathlib.Algebra.Group.Conj
 import Mathlib.Data.Nat.Choose.Basic
+import TNLean.MPS.FundamentalTheorem.InjectivePhase
+import TNLean.MPS.Operator.Product.ActionTensor
 
 /-!
 # Exact conjugation phases in cyclic endpoint words
@@ -18,12 +20,17 @@ The endpoint audit of arXiv:2405.00439, Section V, `detectG`
 group, assuming that conjugation by `w⁻¹` sends `u` to `c u`, with `c` commuting
 with `u`. Their ordered product for `0 ≤ r < m` is `c^(m.choose 2)`.
 
-**Scope:** these are group identities with an explicit conjugation hypothesis.
-They apply to matrix unitary groups without introducing a separate representation
-structure. They do not construct the clock and shift matrices, identify the full
-spatial detector with the product of these local words, or prove the source's
-anomaly detection assertion. Those comparisons remain separate from the exact
-algebraic statements below.
+**Scope:** the `FiniteGroupDetector` results are group identities with an explicit
+conjugation hypothesis. They apply to matrix unitary groups without introducing a
+separate representation structure. They do not construct the clock and shift
+matrices, identify the full spatial detector with the product of these local
+words, or prove the source's anomaly detection assertion. Those comparisons remain
+separate from the exact algebraic statements below.
+
+This file also records `MPOTensor.exists_eq_pow_of_mpo_mulVec_mpv_eq_smul`
+(arXiv:2405.00439, Section II.B, footnote to `eq:UpsiA-eq-psiB`, lines 571–574):
+a unimodular length-dependent phase under an MPO sending `|ψ_A⟩` to `c_N |ψ_B⟩`
+with injective `B` is a power `λ^N`.
 -/
 
 namespace MPOTensor
@@ -119,3 +126,33 @@ theorem prod_endpointConjugationWord_even (u w c : Γ) (hc : Commute c u)
 
 end FiniteGroupDetector
 end MPOTensor
+
+section LengthDependentPhase
+
+open scoped Matrix
+
+namespace MPOTensor
+
+variable {d DU DA DB : ℕ}
+
+/-- Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` lines 571–574 (footnote to
+`eq:UpsiA-eq-psiB`). **A unimodular length-dependent phase is a power**: if
+`U_N |ψ_A⟩_N = c_N |ψ_B⟩_N` with `|c_N| = 1` at every positive length `N` and `B` injective,
+then `c_N = λ^N` for a phase `λ`. The source's assumptions that `U` is a matrix product unitary
+and that `A` is injective are not needed. -/
+theorem exists_eq_pow_of_mpo_mulVec_mpv_eq_smul [NeZero DB] (U : MPOTensor d DU)
+    (A : MPSTensor d DA) {B : MPSTensor d DB} (hB : Kraus.IsInjective B) (c : ℕ → ℂ)
+    (hc : ∀ N, 0 < N → mpo U N *ᵥ (fun τ : Fin N → Fin d ↦ MPTensor.mpv A τ) =
+      c N • fun σ : Fin N → Fin d ↦ MPTensor.mpv B σ)
+    (hnorm : ∀ N, 0 < N → ‖c N‖ = 1) :
+    ∃ lam : ℂ, ‖lam‖ = 1 ∧ ∀ N, 0 < N → c N = lam ^ N := by
+  have hC : ∀ N, 0 < N → ∀ σ : Fin N → Fin d,
+      MPTensor.mpv (actTensor U A) σ = c N * MPTensor.mpv B σ := by
+    intro N hN σ
+    have := congrFun ((mpo_mulVec_mpv U A N).symm.trans (hc N hN)) σ
+    simpa using this
+  exact MPSTensor.exists_eq_pow_of_mpv_eq_smul (actTensor U A) hB c hC hnorm
+
+end MPOTensor
+
+end LengthDependentPhase

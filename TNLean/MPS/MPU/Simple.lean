@@ -12,7 +12,6 @@ import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
 import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
 import TNLean.MPS.MPU.Simple.MatchingContractions
 import TNLean.MPS.MPU.Simple.RectangularSourceRanks
-import TNLean.MPS.MPU.Simple.SimpleRankOne
 import TNLean.MPS.MPU.Simple.SimpleReduction
 import TNLean.MPS.MPU.Simple.SimpleSupportCompression
 import TNLean.MPS.MPU.Simple.SourceDecompositionUniqueness

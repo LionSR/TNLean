@@ -21,7 +21,7 @@ geometric bound. Taking a binary upper bound on that factor then gives a
 polynomial in the interval length `2^L`.
 
 These are numerical consequences of a recurrence; circuit existence is
-a separate assertion. Source: the cost estimate in Section 5 of
+a separate assertion. Source: the cost estimates in Section 5 and Theorem 6 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`.
 -/
 
@@ -72,5 +72,23 @@ theorem cost_le_polynomial_clog_of_geometric_overhead (T : ℕ → ℝ)
     T L ≤ (a + C) * ((2 : ℝ) ^ L) ^ Nat.clog 2 r := by
   apply cost_le_polynomial_of_geometric_overhead T a C r q ha hC hq hr hbase hstep
   exact_mod_cast Nat.le_pow_clog (by norm_num : 1 < 2) r
+
+/-- Constant overhead at each node of an `r`-branching recursion is absorbed
+by a multiple of `r ^ L`. The assumed recurrence is numerical and does not
+assert existence of a circuit. -/
+theorem cost_le_pow_of_constant_branching (T : ℕ → ℝ) (a C r : ℝ) (hC : 0 ≤ C) (hr : 2 ≤ r)
+    (hbase : T 0 ≤ a) (hstep : ∀ j, T (j + 1) ≤ r * T j + C) (L : ℕ) :
+    T L ≤ (a + C) * r ^ L - C := by
+  induction L with
+  | zero => simpa using hbase
+  | succ L ih =>
+    have hr₀ : 0 ≤ r := le_trans (by norm_num) hr
+    refine (hstep L).trans ?_
+    calc
+      _ ≤ r * ((a + C) * r ^ L - C) + C :=
+        add_le_add (mul_le_mul_of_nonneg_left ih hr₀) le_rfl
+      _ ≤ (a + C) * r ^ (L + 1) - C := by
+        rw [pow_succ]
+        nlinarith [mul_nonneg (sub_nonneg.mpr hr) hC]
 
 end MPUCircuit

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.ManyBody.Sites.OneMagnon
 import QICLean.Analysis.Real.CycleLaplacianFourier
 import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergTensor
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.SingletChain
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # A gapless short-range parent Hamiltonian of three normal blocks

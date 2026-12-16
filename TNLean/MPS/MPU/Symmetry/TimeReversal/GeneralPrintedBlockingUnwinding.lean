@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.MPU.Symmetry.TimeReversal.RectangularPrintedBlocking
-import TNLean.MPS.MPU.StandardForm.SimpleCanonicalRepresentative
+import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 
 /-!
 # Unconditional time-reversal criteria, unwinding, and bare simple-MPU printed blocking
