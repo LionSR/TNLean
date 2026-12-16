@@ -190,6 +190,16 @@ The standalone FT-MPS volume is built by `scripts/blueprint/build_blueprint_ch01
 - S. Lu, E. Tjoa, J. I. Cirac, *Multi-agent Autoformalization of Tensor Network Theory*, [arXiv:2607.07857](https://arxiv.org/abs/2607.07857) (2026).
 - [Mathlib4](https://github.com/leanprover-community/mathlib4), the Lean 4 mathematics library.
 
+## Citations & Downstream Use
+
+If you use TNLean in your formalization or research, use GitHub's **Cite this repository** button (backed by [`CITATION.cff`](CITATION.cff)) or cite S. Lu, E. Tjoa, and J. I. Cirac, *Multi-agent Autoformalization of Tensor Network Theory* ([arXiv:2607.07857](https://arxiv.org/abs/2607.07857)).
+
+- **Axiom Math ([`AxiomMath/AreaLaw2D`](https://github.com/AxiomMath/AreaLaw2D)):** ports 170 Lean files (48.9k LoC) from QICLean and TNLean and audits geometric conventions against TNLean in `StatementAudit.md`.
+- **Literature & surveys:** highlighted in §7.3 of Jiang, Tao et al. (UCLA, [arXiv:2607.07779](https://arxiv.org/abs/2607.07779)), and cited by MIT/ICFO's AxQMLib ([arXiv:2612.02353](https://arxiv.org/abs/2612.02353)), EPFL/Georgia Tech's `lean-haar` ([arXiv:2612.23385](https://arxiv.org/abs/2612.23385)), and related quantum-formalization efforts.
+- **Community archives:** indexed in the official [Lean Reservoir](https://github.com/leanprover/reservoir-index) and archived in [LeanPool](https://github.com/LeanPool/lean-pool).
+
+See the full impact and source catalog at [sirui-lu.com/projects/tnlean/impact/](https://sirui-lu.com/projects/tnlean/impact/).
+
 ## License
 
 The Lean source, the blueprint, and the other original content of this repository are released under the Apache License 2.0 (see [`LICENSE`](LICENSE)). Code adapted from `openai/math` (Apache-2.0; its license is [`LICENSES/openai-math-Apache-2.0.txt`](LICENSES/openai-math-Apache-2.0.txt), byte for byte, and that revision has no `NOTICE` file) carries a module-header notice naming the upstream file, the pinned revision and the changes (Apache-2.0 §4(b)), and keeps any upstream notice verbatim (§4(c)). The adapted modules are:
