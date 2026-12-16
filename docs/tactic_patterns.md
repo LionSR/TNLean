@@ -2212,9 +2212,11 @@ three-plaquette output measurement, and the routed reunion measurement.
 ### Associativity and units from an injective multiplicative map — promoted
 - **Pattern:** transfer associativity and the two unit identities through a
   bijective coordinate identification with a matrix algebra.
-- **Seen:** the associative product in
+- **Seen:** the associative product in the retired
   `TNLean/MPS/CanonicalForm/TraceQuotient/TraceQuotientAlgebraRecovery.lean` and both unit
-  identities in `TNLean/MPS/CanonicalForm/TraceQuotient/TraceQuotientTripleContinuity.lean`.
+  identities in the retired
+  `TNLean/MPS/CanonicalForm/TraceQuotient/TraceQuotientTripleContinuity.lean` (both retired in Wave
+  T-15a).
 - **Abstraction:** install the coordinate product as a local `Mul` and the
   recorded unit as a local `One`. Use Mathlib's
   `Function.Injective.semigroup` and `Function.Injective.mulOneClass`, then

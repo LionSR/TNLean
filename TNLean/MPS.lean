@@ -28,14 +28,12 @@ import TNLean.MPS.Tensor.Defs
 import TNLean.MPS.Tensor.DirectSum
 import TNLean.MPS.Tensor.GHZ
 import TNLean.MPS.Tensor.Gauge
-import TNLean.MPS.Tensor.GlobalSymmetry
 import TNLean.MPS.Tensor.GroundSpace
 import TNLean.MPS.Tensor.HalfChain
 import TNLean.MPS.Tensor.IsometricBondCompression
 import TNLean.MPS.Tensor.OpenBoundary
 import TNLean.MPS.Tensor.OpenMPS
 import TNLean.MPS.Tensor.Overlap
-import TNLean.MPS.Tensor.PeriodicProjectiveRep
 import TNLean.MPS.Tensor.Physical
 import TNLean.MPS.Tensor.Reduction
 import TNLean.MPS.Tensor.Tactic
