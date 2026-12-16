@@ -3323,6 +3323,15 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     \label{lem:periodic_rect_rank_three_compression}
     \lean{Matrix.submatrix_four_det_eq_zero_of_rank_le_three_rect,
         Matrix.compressed_transpose_rect,
+        Matrix.blockDiag3Id,
+        Matrix.blockDiag3Id_mul_inv,
+        Matrix.blockDiag3Id_conj_diag3,
+        Matrix.blockDiag3Id_conj_lt_ge,
+        Matrix.blockDiag3Id_conj_ge_lt,
+        Matrix.exists_unit_fin_three_map_zero,
+        Matrix.exists_unit_fin_three_fix_zero_col1,
+        Matrix.isRectCompressed_of_map_lrMap,
+        Matrix.map_lrMap_kernel_rank_finrank,
         Matrix.rank_le_three_compressed_rect,
         Matrix.allSingular_rank_le_three_compressed_codim_two_or_transpose}
     \leanok
@@ -3342,6 +3351,18 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
               subspace $S\subseteq M_d(\C)$ with trivial common right and left kernels whose
               elements all have rank at most $3$ is either $(d-2,1)$-compressed or its
               transpose $S^T$ is $(d-2,1)$-compressed.
+        \item \emph{Block-diagonal $3+(d-3)$ conjugation, $\mathrm{GL}_3(\C)$ normalizations,
+                  and left-right equivalence:} For $d\ge 3$ and $T\in M_3(\C)$, the block-diagonal
+              embedding $T\mapsto\operatorname{diag}(T,I_{d-3})\in M_d(\C)$ preserves inverse
+              pairs, fixes $\operatorname{diag}(I_3,0)\in M_{m\times n}(\C)$ under
+              $(T^{-1},T)$-conjugation, and acts on the upper-right and lower-left blocks by
+              left multiplication by $T_1$ and right multiplication by $T_2$ (equivalently
+              columnwise by $T_2^T$). Every nonzero $a\in\C^3$ is sent to $e_0$ by some
+              $T^{-1}\in\mathrm{GL}_3(\C)$, and every nonzero $u\in\C^2$ arises in the second
+              column of an element of $1\oplus\mathrm{GL}_2(\C)$ fixing $e_0$ and sending
+              $(0,u_0,u_1)^T$ to $e_1$ under its inverse. Invertible left-right equivalence
+              $M\mapsto PMQ$ preserves trivial common right and left kernels, rank upper
+              bounds, subspace dimension, and $(a,b)$-compression.
     \end{enumerate}
 \end{lemma}
 
@@ -3352,7 +3373,9 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     bilinear dot-product annihilators $W^\perp\subseteq\C^m$ and $V^\perp\subseteq\C^n$
     gives $\dim W^\perp=m-b$ and $\dim V^\perp=n-a$ by
     Lemma~\ref{lem:periodic_word_expansion_invariances}(4), with
-    $M^T(W^\perp)\subseteq V^\perp$ for all $M\in S$.
+    $M^T(W^\perp)\subseteq V^\perp$ for all $M\in S$. Part~(5) follows directly from
+    block-matrix multiplication, explicit elementary matrices in $\mathrm{GL}_3(\C)$, and
+    transport of kernels, ranges, and $(a,b)$-compression subspaces along $P$ and $Q$.
 
     For~(3), if every element of $S$ has rank at most $2$, then
     Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) yields $(n-1,1)$-compression and
@@ -3647,6 +3670,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
         Matrix.diag3_block_identities_four_rect,
         Matrix.skew_intertwine_pair_eq_smul_one,
         Matrix.finrank_range_le_one_of_two_minor,
+        Matrix.rank_le_three_four_by_ge_five_dim_v_one_of_u02_zero,
         Matrix.rank_le_three_four_by_ge_five_dim_v_one,
         Matrix.rank_le_three_four_by_ge_five_dim_v_two,
         Matrix.rank_le_three_four_by_ge_five_dim_v_three_false,
