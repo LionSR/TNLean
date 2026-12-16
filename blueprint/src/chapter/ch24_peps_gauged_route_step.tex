@@ -3,10 +3,11 @@
     \lean{
         TNLean.PEPS.IsGIsometric.exists_unitary_torusRouteSteps,
         TNLean.PEPS.torusRouteStepRegion,
-        TNLean.PEPS.torusRouteStepAssignment
+        TNLean.PEPS.torusRouteStepAssignment,
+        TNLean.PEPS.torusRouteStepAssignment_one
     }
     \leanok
-    On a finite regular torus with periods $L_x,L_y\ge 4$ and regular $G$-isometric site tensors, there exists a family of six-spin unitaries $\{W_{v,\alpha}\}$ indexed by the starting vertex $v$ and movement axis $\alpha\in\{\mathrm{horiz},\mathrm{vert}\}$ (chosen before all gauge, insertion, exterior, and boundary data) such that for every common vertex gauge, chord insertion $g\in G$, boundary configuration $\theta$, and exterior/crossing assignment $u_{\mathrm{ext}}$, $W_{v,\alpha}$ maps the single-chord gauged insertion $u^{(0)}_g$ to the two-chord insertion $u^{(1)}_g$ and $W_{v,\alpha}^*$ maps $u^{(1)}_g\mapsto u^{(0)}_g$ on both open contractions $\Psi_{R_{v,\alpha}}(\cdot,\theta)$ and closed states $\Psi(\cdot;u_{\mathrm{ext}})$, including across both periodic seams.
+    On a finite regular torus with periods $L_x,L_y\ge 4$ and regular $G$-isometric site tensors, there exists a family of six-spin unitaries $\{W_{v,\alpha}\}$ indexed by the starting vertex $v$ and movement axis $\alpha\in\{\mathrm{horiz},\mathrm{vert}\}$ (chosen before all gauge, insertion, exterior, and boundary data) such that for every common vertex gauge $k$, chord insertion $g\in G$, boundary configuration $\theta$, and exterior/crossing assignment $u_{\mathrm{ext}}$, $W_{v,\alpha}$ maps the single-chord gauged insertion $u^{(0)}_{k,g}$ to the two-chord gauged insertion $u^{(1)}_{k,g}$ and $W_{v,\alpha}^*$ maps $u^{(1)}_{k,g}\mapsto u^{(0)}_{k,g}$ on both open contractions $\Psi_{R_{v,\alpha}}(\cdot,\theta)$ and closed states $\Psi(\cdot;u_{\mathrm{ext}})$, including across both periodic seams. At the identity gauge $k\equiv 1$, the gauged insertions recover the literal horizontal and vertical insertions.
 
     This is a finite-torus common-background consequence of SCP10,
     Theorem~6.16 and the accessible-coordinate construction (local lines
@@ -14,8 +15,8 @@
     still requires explicit intermediate assignments; no
     four-endpoint braid or reunion protocol is asserted here
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
-    \uses{thm:peps_gauged_horizontal_flux_move,thm:peps_torus_gauged_vertical_flux_move}
+    \uses{thm:peps_regular_gauged_cycle_permutation,def:peps_torus_translated_flux_assignment,thm:peps_torus_vertical_flux_move,thm:peps_regular_two_cycle_flux_move}
 \end{lemma}
 \begin{proof}\leanok
-    Selecting $W_{v,\mathrm{horiz}}$ from Lemma~\ref{thm:peps_gauged_horizontal_flux_move} and $W_{v,\mathrm{vert}}$ from Lemma~\ref{thm:peps_torus_gauged_vertical_flux_move} at each $v$, and applying $W_{v,\alpha}$ for forward steps (right/up) and $W_{v,\alpha}^*$ for reverse steps (left/down), yields the four directional actions.
+    For each vertex $v$ and axis $\alpha\in\{\mathrm{horiz},\mathrm{vert}\}$, Definition~\ref{def:peps_torus_translated_flux_assignment} and Lemma~\ref{thm:peps_torus_vertical_flux_move} express the literal single-chord and two-chord insertions as tree-cycle assignments on the six-site patch $R_{v,\alpha}$ with its spanning path and two chords, which also yields the identity-gauge recovery. Applying Lemma~\ref{thm:peps_regular_gauged_cycle_permutation} with the two-cycle extension permutation of Lemma~\ref{thm:peps_regular_two_cycle_flux_move} produces a six-spin unitary $W_{v,\alpha}$ realizing the forward move on open and closed contractions uniformly over $k$, $g$, $\theta$, and $u_{\mathrm{ext}}$; unitarity yields the reverse action via $W_{v,\alpha}^*$.
 \end{proof}
