@@ -1043,10 +1043,10 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
         MPSTensor.MPOSymmetry.JointMixedFusionData.isBoundaryCompatible_weakHopfRepresentation}
     \leanok
     \discussion{10762}
-    \uses{def:mpo_joint_mixed_fusion_data,lem:mpo_joint_block_sum_and_spanning,lem:mpo_joint_mixed_mpo,lem:mpo_word_counit_prebialgebra,thm:mpo_word_span_weak_hopf_realization,lem:mpo_cap_joint_boundary_compat,lem:mpo_cap_joint_dual_gauge}
+    \uses{def:mpo_joint_mixed_fusion_data,lem:mpo_joint_block_sum_and_spanning,lem:mpo_joint_mixed_mpo,lem:mpo_word_counit_prebialgebra,thm:mpo_word_span_weak_hopf_realization,lem:mpo_cap_joint_boundary_compat,lem:mpo_cap_joint_dual_gauge,lem:mpo_joint_weighted_mixed_path_gap}
     Given a multi-block joint fusion datum of
-    Definition~\ref{def:mpo_joint_mixed_fusion_data} with $s\ge 1$ blocks and
-    $r\ge 1$ labels:
+    Definition~\ref{def:mpo_joint_mixed_fusion_data} with $s\ge 1$ blocks,
+    $r\ge 1$ labels, and positive block weights $w:\Fin{s}\to(0,\infty)$:
     \begin{enumerate}
         \item Every positive-length blocked word operator
               $(T^{\mathrm{joint}}_a)^{[L],(u,v)}$ vanishes whenever either
@@ -1069,21 +1069,23 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
               at length $L_*$, and fulfills the word-level row-orthonormality
               identity (\ref{eq:mpo_mb_word_row_ortho}) on $e_0$.
         \item Combining $\varepsilon_B$ with the boundary star involution
-              $\sigma$ induced by the multi-block dual-gauge data yields an
-              unblocked \emph{unital} weak-Hopf representation $W$ on
+              $\sigma$ induced by the multi-block weighted dual-gauge data yields
+              an unblocked \emph{unital} weak-Hopf representation $W$ on
               $\mathcal H_{\mathrm{joint}}$ of total bond dimension
               $\bigl(\sum_{a=0}^{r-1}\chi_0(a)\bigr)
                   +\bigl(\sum_{a=0}^{r-1}\chi_1(a)\bigr)$ whose operator tensor
-              equals the block-sum common operator of
-              Lemma~\ref{lem:mpo_joint_block_sum_and_spanning}(1) verbatim, and
-              is arbitrary-boundary compatible with
-              $\bigoplus_{x=0}^{s-1}A_x(\gamma)$ for every $\gamma\in\R$
-              \cite{gap:glm23_block_injective_mixed_path}.
+              equals the weighted block-sum common operator $T^{\mathrm{joint}}$
+              (reducing to the unweighted block-sum common operator of
+              Lemma~\ref{lem:mpo_joint_block_sum_and_spanning}(1) at $w\equiv 1$),
+              and is arbitrary-boundary compatible with the weighted
+              interpolating family $\bigoplus_{x=0}^{s-1}A_{w,x}(\gamma)$ of
+              Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap} for every
+              $\gamma\in\R$ \cite{gap:glm23_block_injective_mixed_path}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{def:mpo_joint_mixed_fusion_data,lem:mpo_joint_block_sum_and_spanning,lem:mpo_joint_mixed_mpo,lem:mpo_word_counit_prebialgebra,thm:mpo_word_span_weak_hopf_realization,lem:mpo_cap_joint_boundary_compat,lem:mpo_cap_joint_dual_gauge}
+    \uses{def:mpo_joint_mixed_fusion_data,lem:mpo_joint_block_sum_and_spanning,lem:mpo_joint_mixed_mpo,lem:mpo_word_counit_prebialgebra,thm:mpo_word_span_weak_hopf_realization,lem:mpo_cap_joint_boundary_compat,lem:mpo_cap_joint_dual_gauge,lem:mpo_joint_weighted_mixed_path_gap}
     By construction of $T^{\mathrm{joint}}_a$, every nonzero matrix entry
     $(T^{\mathrm{joint}}_a)^{p,q}_{\alpha,\beta}$ satisfies
     $\mathrm{side}(\alpha)=\mathrm{side}_L(p)=\mathrm{side}_L(q)$ and
@@ -1134,12 +1136,13 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
     gauges $G_{0,a}\oplus c_a G_{1,a}$ and $H_{0,a}\oplus c_a^{-1}H_{1,a}$,
     defining the boundary star involution $\sigma$. Applying
     Theorem~\ref{thm:mpo_word_span_weak_hopf_realization}(3) produces the
-    unblocked unital weak-Hopf representation $W$;
-    Lemma~\ref{lem:mpo_joint_block_sum_and_spanning}(1) identifies its tensor
-    with the block-sum common operator, and combining this with
-    Lemma~\ref{lem:mpo_cap_joint_boundary_compat}(2) gives arbitrary-boundary
-    compatibility with $\bigoplus_{x=0}^{s-1}A_x(\gamma)$ for every
-    $\gamma\in\R$.
+    unblocked unital weak-Hopf representation $W$ whose tensor equals the
+    weighted block-sum common operator $T^{\mathrm{joint}}$. Contracting
+    $(T^{\mathrm{joint}})^{p,q}=\sqrt{w_q/w_p}\,T_{\mathrm{unw}}^{p,q}$ against
+    $s_w(q)=w_q^{-1/2}$ yields $s_w(p)$ on the output leg without altering the
+    action intertwiners, so Lemma~\ref{lem:mpo_cap_joint_boundary_compat}(2)
+    transports to arbitrary-boundary compatibility with
+    $\bigoplus_{x=0}^{s-1}A_{w,x}(\gamma)$ for every $\gamma\in\R$.
 \end{proof}
 
 \begin{theorem}[Exact completed parent recovery, periodic commutation, ground space, and uniform gap on {$[0,1]$}]
@@ -1156,18 +1159,23 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
         MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_completedParent_gap}
     \leanok
     \discussion{8050}
-    \uses{thm:mpo_joint_unital_weak_hopf_realization,lem:mpo_joint_mixed_path_gap,lem:mpo_cap_joint_boundary_compat,lem:mpo_cap_joint_dual_gauge,def:glm_wha_average,thm:glm_wha_parent_average,thm:glm_wha_integral_normalization}
+    \uses{thm:mpo_joint_unital_weak_hopf_realization,lem:mpo_joint_weighted_mixed_path_gap,lem:mpo_cap_joint_boundary_compat,lem:mpo_cap_joint_dual_gauge,def:glm_wha_average,thm:glm_wha_parent_average,thm:glm_wha_integral_normalization}
     Let $W$ be the unblocked unital weak-Hopf representation of
-    Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization}, write
-    $Q_2=\Phi_2(1)$ for its two-site unit representation and $\mathcal E_2$ for
-    its two-site weak-Hopf averaging map (Definition~\ref{def:glm_wha_average}),
-    and let $h(\gamma)$ be the continuous extended two-site joint parent
-    interaction of Definition~\ref{def:mpo_joint_mixed_support}. Define the
+    Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization} for a multi-block
+    joint fusion datum with positive block weights $w:\Fin{s}\to(0,\infty)$,
+    write $Q_2=\Phi_2(1)$ for its two-site unit representation and
+    $\mathcal E_2$ for its two-site weak-Hopf averaging map
+    (Definition~\ref{def:glm_wha_average}), and let $A_{w,x}(\gamma)$ and
+    $h_w(\gamma)$ be the $w$-weighted interpolating family and continuous
+    extended two-site joint parent interaction of
+    Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap} (reducing to
+    $A_x(\gamma)$ and $h(\gamma)$ of
+    Definition~\ref{def:mpo_joint_mixed_support} when $w\equiv 1$). Define the
     ambient-completed weak-Hopf parent interaction on
     $\mathcal H_{\mathrm{joint}}^{\otimes 2}$ by
     \begin{align}
-        \widetilde h(\gamma)
-         & =\mathcal E_2\bigl(h(\gamma)\bigr)+(\Id-Q_2).
+        \widetilde h_w(\gamma)
+         & =\mathcal E_2\bigl(h_w(\gamma)\bigr)+(\Id-Q_2).
         \label{eq:mpo_joint_completed_parent_def}
     \end{align}
     Then:
@@ -1180,26 +1188,28 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
                   \label{eq:mpo_joint_q2_diag}
               \end{align}
               and fixes every vector in the two-site ground space of
-              $A(\gamma)=\bigoplus_{x=0}^{s-1}A_x(\gamma)$ for all
+              $A_w(\gamma)=\bigoplus_{x=0}^{s-1}A_{w,x}(\gamma)$ for all
               $\gamma\in\R$.
         \item Exact completed parent recovery holds on the entire closed
               interval:
               \begin{align}
-                  \widetilde h(\gamma) & =h(\gamma)
-                  \qquad\text{for all }\gamma\in[0,1].
+                  \widetilde h_w(\gamma) & =h_w(\gamma)
+                  \qquad\text{for all }\gamma\in[0,1],
                   \label{eq:mpo_joint_completed_parent_eq}
               \end{align}
-        \item $\gamma\mapsto\widetilde h(\gamma)$ is continuous on all of $\R$
+              agreeing verbatim with the unweighted endpoint parent interactions
+              $h(0)$ and $h(1)$ at $\gamma\in\{0,1\}$.
+        \item $\gamma\mapsto\widetilde h_w(\gamma)$ is continuous on all of $\R$
               and positive semidefinite for every $\gamma\in[0,1]$.
         \item For every $\gamma\in[0,1]$ and every ring length $N\ge 2$, the
-              periodic Hamiltonian $\widetilde H_N(\gamma)$ of
-              $\widetilde h(\gamma)$ commutes with both the total block-sum
+              periodic Hamiltonian $\widetilde H_{w,N}(\gamma)$ of
+              $\widetilde h_w(\gamma)$ commutes with both the total block-sum
               periodic operator $O^{(N)}_{W}$ and every individual label
               periodic operator $O^{(N)}_{T^{\mathrm{joint}}_a}$
               ($a\in\Fin{r}$).
         \item For every $\gamma\in[0,1]$ and every ring length $N\ge 2$,
-              $\ker\widetilde H_N(\gamma)
-                  =\operatorname{span}\{\ket{V^{(N)}(A_x(\gamma))}\}_{x=0}^{s-1}$,
+              $\ker\widetilde H_{w,N}(\gamma)
+                  =\operatorname{span}\{\ket{V^{(N)}(A_{w,x}(\gamma))}\}_{x=0}^{s-1}$,
               and there exists a single uniform spectral gap $\delta>0$ above
               ground energy $0$ independent of $\gamma\in[0,1]$ and $N\ge 2$
               \cite{gap:glm23_block_injective_mixed_path}.
@@ -1207,7 +1217,7 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_joint_unital_weak_hopf_realization,lem:mpo_joint_mixed_path_gap,lem:mpo_cap_joint_boundary_compat,lem:mpo_cap_joint_dual_gauge,thm:glm_wha_parent_average,thm:glm_wha_integral_normalization}
+    \uses{thm:mpo_joint_unital_weak_hopf_realization,lem:mpo_joint_weighted_mixed_path_gap,lem:mpo_cap_joint_boundary_compat,lem:mpo_cap_joint_dual_gauge,thm:glm_wha_parent_average,thm:glm_wha_integral_normalization}
     For~(1), evaluating the two-site dual coefficient product at the algebra
     unit $1=\varepsilon_B\in B^*$ and substituting
     (\ref{eq:mpo_joint_counit_eval}) at $L=2$ gives
@@ -1219,20 +1229,21 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
          & =\delta_{\sigma,\tau}\,\mathbf{1}_{\mathrm{compat}(\sigma)}.
         \label{eq:mpo_joint_q2_proof}
     \end{align}
-    For any boundary $X$, every nonzero matrix entry of the joint mixed block
-    letter $A_x(\gamma)^p$ connects the virtual summand $\mathrm{side}_L(p)$ to
-    $\mathrm{side}_R(p)$; hence every incompatible two-site configuration
-    $\sigma$ has vanishing amplitude in $\ket{V^{(2)}_X(A(\gamma))}$, so
-    $Q_2\ket{V^{(2)}_X(A(\gamma))}=\ket{V^{(2)}_X(A(\gamma))}$.
+    For any boundary $X$, every nonzero matrix entry of the weighted joint mixed
+    block letter $A_{w,x}(\gamma)^p=s_w(p)A_x(\gamma)^p$ connects the virtual
+    summand $\mathrm{side}_L(p)$ to $\mathrm{side}_R(p)$; hence every
+    incompatible two-site configuration $\sigma$ has vanishing amplitude in
+    $\ket{V^{(2)}_X(A_w(\gamma))}$, so
+    $Q_2\ket{V^{(2)}_X(A_w(\gamma))}=\ket{V^{(2)}_X(A_w(\gamma))}$.
 
     For~(2), let $t\in(0,1)$ and let $P_t$ be the orthogonal projection onto
-    the two-site ground space of $A(t)$, so that $h(t)=\Id-P_t$ by
-    Lemma~\ref{lem:mpo_joint_mixed_path_gap}(1). Part~(1) yields
+    the two-site ground space of $A_w(t)$, so that $h_w(t)=\Id-P_t$ by
+    Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap}(1). Part~(1) yields
     $Q_2 P_t=P_t$. By
     Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization}(3) and
     Theorem~\ref{thm:glm_wha_integral_normalization}, the two-site boundary
-    operators of $W$ are adjoint-closed and boundary-compatible with $A(t)$, so
-    every pull-through factor in $\mathcal E_2$ commutes with $P_t$. Using
+    operators of $W$ are adjoint-closed and boundary-compatible with $A_w(t)$,
+    so every pull-through factor in $\mathcal E_2$ commutes with $P_t$. Using
     $\mathcal E_2(\Id)=Q_2$ (Theorem~\ref{thm:glm_wha_parent_average}) yields
     \begin{align}
         \mathcal E_2(P_t)
@@ -1243,32 +1254,34 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
     \end{align}
     and therefore
     \begin{align}
-        \widetilde h(t)
+        \widetilde h_w(t)
          & =\mathcal E_2(\Id-P_t)+(\Id-Q_2) \\
          & =(Q_2-P_t)+(\Id-Q_2)             \\
          & =\Id-P_t                         \\
-         & =h(t).
+         & =h_w(t).
         \label{eq:mpo_joint_recovery_proof}
     \end{align}
-    Since $t\mapsto h(t)$ is continuous on $\R$
-    (Lemma~\ref{lem:mpo_joint_mixed_path_gap}(1)) and $\mathcal E_2$ is
-    continuous on matrices, both $\widetilde h$ and $h$ are continuous on $\R$
-    and agree on $(0,1)$, hence agree on the closure $[0,1]=\overline{(0,1)}$.
+    Since $t\mapsto h_w(t)$ is continuous on $\R$
+    (Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap}(1)) and $\mathcal E_2$ is
+    continuous on matrices, both $\widetilde h_w$ and $h_w$ are continuous on
+    $\R$ and agree on $(0,1)$, hence agree on the closure
+    $[0,1]=\overline{(0,1)}$. Endpoint agreement with $h(0)$ and $h(1)$ follows
+    from Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap}(2).
 
-    Part~(3) follows immediately from continuity of $\mathcal E_2$ and $h$,
+    Part~(3) follows immediately from continuity of $\mathcal E_2$ and $h_w$,
     together with (\ref{eq:mpo_joint_completed_parent_eq}) and positive
-    semidefiniteness of $h(\gamma)$. For~(4), replacing
-    $\widetilde h(\gamma)$ by $h(\gamma)$ via
+    semidefiniteness of $h_w(\gamma)$. For~(4), replacing
+    $\widetilde h_w(\gamma)$ by $h_w(\gamma)$ via
     (\ref{eq:mpo_joint_completed_parent_eq}), total commutation follows from
     Theorem~\ref{thm:glm_wha_integral_normalization} and
     Lemma~\ref{lem:mpo_cap_joint_boundary_compat}(3), while per-label
     commutation follows from Lemma~\ref{lem:mpo_cap_joint_dual_gauge}. For~(5),
     (\ref{eq:mpo_joint_completed_parent_eq}) directly transports the exact
     periodic ground space and uniform spectral gap bound $\delta>0$ from
-    Lemma~\ref{lem:mpo_joint_mixed_path_gap}(3)--(4); nonemptiness of the
-    ground space at energy $0$ follows from linear independence of the block
-    states (Lemma~\ref{lem:mpo_joint_mixed_path_gap}(2)) applied to any block
-    $x_0\in\Fin{s}$ witnessed by $M_{e_0,x_0,y_0}>0$.
+    Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap}(3); nonemptiness of the
+    ground space at energy $0$ follows from linear independence of the weighted
+    block states (Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap}(3)) applied
+    to any block $x_0\in\Fin{s}$ witnessed by $M_{e_0,x_0,y_0}>0$.
 \end{proof}
 
 \begin{theorem}[Multiplicity Gram-matrix factorization and sharp necessity at $m \ge 2$]
@@ -1470,22 +1483,26 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
         MPSTensor.MPOSymmetry.JointMixedFusionData.exists_uniform_enlargedCompletedParent_gap}
     \leanok
     \discussion{10762}
-    \uses{thm:mpo_nonunital_wha_isometric_lift,thm:mpo_joint_unital_weak_hopf_realization,thm:mpo_joint_completed_parent_recovery,lem:mpo_joint_isometric_obstruction_and_transport}
-    Let $\mathcal D$ be multi-block fusion data (Definition~\ref{def:mpo_joint_mixed_fusion_data})
-    with unital weak-Hopf representation $W$ on $\mathcal H_{\mathrm{joint}}$, and let
-    $J:\mathcal H_{\mathrm{joint}}\to\C^{d_{\mathrm{enl}}}$ be any physical isometry
-    ($J^\dagger J=\Id$). Denote by $W_J$ the isometric lift of $W$ along $J$
-    (Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift}), by
-    $T^{\mathrm{enl}}_a=J T^{\mathrm{joint}}_a J^\dagger$ the lifted per-label operators,
-    by $A^{\mathrm{enl}}_x(\gamma)=J A_x(\gamma)$ the lifted interpolating blocks, and by
-    $h^{\mathrm{enl}}(\gamma)=\Id-J^{\otimes 2}(\Id-h(\gamma))(J^{\otimes 2})^\dagger$ the
-    isometrically extended two-site interaction. Then $W_J$ is a nonunital weak-Hopf
-    representation on $\C^{d_{\mathrm{enl}}}$ satisfying:
+    \uses{thm:mpo_nonunital_wha_isometric_lift,thm:mpo_joint_unital_weak_hopf_realization,thm:mpo_joint_completed_parent_recovery,lem:mpo_joint_isometric_obstruction_and_transport,lem:mpo_joint_weighted_mixed_path_gap}
+    Let $\mathcal D$ be multi-block fusion data
+    (Definition~\ref{def:mpo_joint_mixed_fusion_data}) with positive block
+    weights $w:\Fin{s}\to(0,\infty)$ and unital weak-Hopf representation $W$ on
+    $\mathcal H_{\mathrm{joint}}$, and let
+    $J:\mathcal H_{\mathrm{joint}}\to\C^{d_{\mathrm{enl}}}$ be any physical
+    isometry ($J^\dagger J=\Id$). Denote by $W_J$ the isometric lift of $W$
+    along $J$ (Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift}), by
+    $T^{\mathrm{enl}}_a=J T^{\mathrm{joint}}_a J^\dagger$ the lifted per-label
+    operators, by $A^{\mathrm{enl}}_{w,x}(\gamma)=J A_{w,x}(\gamma)$ the lifted
+    weighted interpolating blocks, and by
+    $h^{\mathrm{enl}}_w(\gamma)=\Id-J^{\otimes 2}(\Id-h_w(\gamma))(J^{\otimes 2})^\dagger$
+    the isometrically extended two-site weighted interaction (reducing to
+    $A_x(\gamma)$ and $h(\gamma)$ at $w\equiv 1$). Then $W_J$ is a nonunital
+    weak-Hopf representation on $\C^{d_{\mathrm{enl}}}$ satisfying:
     \begin{enumerate}
         \item \emph{Nonunital unit action and operator identification:}
               $\phi_{W_J}(1)=JJ^\dagger$, $\rho^{W_J}_n(x)=J^{\otimes n}\rho^W_n(x)(J^{\otimes n})^\dagger$,
               $\rho^{W_J}_2(1)$ fixes every vector in the two-site ground space of
-              $A^{\mathrm{enl}}(\gamma)$ for all $\gamma\in\R$,
+              $A^{\mathrm{enl}}_w(\gamma)$ for all $\gamma\in\R$,
               $T_{W_J}=J T^{\mathrm{joint}} J^\dagger$, the central boundary selector
               $P_a$ extracts $O^{(N)}_{T_{W_J},P_a}=O^{(N)}_{T^{\mathrm{enl}}_a}$ with
               $O^{(N)}_{T_{W_J}}=\sum_{a=0}^{r-1} O^{(N)}_{T^{\mathrm{enl}}_a}$, and
@@ -1493,26 +1510,26 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
               $T_{W_J}$.
         \item \emph{Exact block action and MPO fusion:} for every $a,b\in\Fin{r}$,
               $x\in\Fin{s}$, and $\gamma\in\R$, $T^{\mathrm{enl}}_a$ admits the exact
-              biorthogonal block action decomposition onto $\{A^{\mathrm{enl}}_y(\gamma)\}$
+              biorthogonal block action decomposition onto $\{A^{\mathrm{enl}}_{w,y}(\gamma)\}$
               with multiplicities $M_{a,x,y}$, satisfies the exact periodic fusion algebra
               rules with multiplicities $N_{a,b}^c$, and maps each lifted block state
-              $\ket{V^{(N)}(A^{\mathrm{enl}}_x(\gamma))}$ ($N>0$) to
-              $\sum_y M_{a,x,y}\ket{V^{(N)}(A^{\mathrm{enl}}_y(\gamma))}$.
+              $\ket{V^{(N)}(A^{\mathrm{enl}}_{w,x}(\gamma))}$ ($N>0$) to
+              $\sum_y M_{a,x,y}\ket{V^{(N)}(A^{\mathrm{enl}}_{w,y}(\gamma))}$.
         \item \emph{Verbatim completed parent recovery on $[0,1]$:} for every
               $\gamma\in[0,1]$,
               \begin{align}
-                  E^{W_J}_2\bigl(h^{\mathrm{enl}}(\gamma)\bigr)+\bigl(\Id-\rho^{W_J}_2(1)\bigr)
-                   & =\Id-E^{W_J}_2\bigl(\Id-h^{\mathrm{enl}}(\gamma)\bigr)
-                  =h^{\mathrm{enl}}(\gamma).
+                  E^{W_J}_2\bigl(h^{\mathrm{enl}}_w(\gamma)\bigr)+\bigl(\Id-\rho^{W_J}_2(1)\bigr)
+                   & =\Id-E^{W_J}_2\bigl(\Id-h^{\mathrm{enl}}_w(\gamma)\bigr)
+                  =h^{\mathrm{enl}}_w(\gamma).
                   \label{eq:mpo_joint_enlarged_completed_parent}
               \end{align}
               The completed parent interaction is continuous on $\R$ and positive
               semidefinite on $[0,1]$.
         \item \emph{Periodic commutation, exact ground space, and uniform gap:} for every
               $\gamma\in[0,1]$ and every ring length $N\ge 2$, the periodic completed
-              Hamiltonian $H^{\mathrm{enl}}_N(\gamma)$ commutes with both $O^{(N)}_{T_{W_J}}$
+              Hamiltonian $H^{\mathrm{enl}}_{w,N}(\gamma)$ commutes with both $O^{(N)}_{T_{W_J}}$
               and every individual $O^{(N)}_{T^{\mathrm{enl}}_a}$ ($a\in\Fin{r}$), has exact
-              kernel $\operatorname{span}\{\ket{V^{(N)}(A^{\mathrm{enl}}_x(\gamma))}\}_{x=0}^{s-1}$
+              kernel $\operatorname{span}\{\ket{V^{(N)}(A^{\mathrm{enl}}_{w,x}(\gamma))}\}_{x=0}^{s-1}$
               of constant dimension $s$ with continuous ground-space projection on $[0,1]$,
               and admits a uniform spectral gap $0<\delta\le 1$ above ground energy $0$
               independent of $\gamma\in[0,1]$ and $N\ge 2$
@@ -1521,7 +1538,7 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_nonunital_wha_isometric_lift,thm:mpo_joint_unital_weak_hopf_realization,thm:mpo_joint_completed_parent_recovery,lem:mpo_joint_isometric_obstruction_and_transport}
+    \uses{thm:mpo_nonunital_wha_isometric_lift,thm:mpo_joint_unital_weak_hopf_realization,thm:mpo_joint_completed_parent_recovery,lem:mpo_joint_isometric_obstruction_and_transport,lem:mpo_joint_weighted_mixed_path_gap}
     Part~(1) combines Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift}(1)--(3),
     Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization},
     Theorem~\ref{thm:mpo_joint_completed_parent_recovery}(1), and
@@ -1531,24 +1548,24 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
     active action and fusion biorthogonal decompositions through the isometry $J$ via
     $(J T^{\mathrm{joint}}_a J^\dagger)(J T^{\mathrm{joint}}_b J^\dagger)
         =J(T^{\mathrm{joint}}_a T^{\mathrm{joint}}_b)J^\dagger$ and
-    $(J T^{\mathrm{joint}}_a J^\dagger)(J A_x(\gamma))=J(T^{\mathrm{joint}}_a A_x(\gamma))$.
+    $(J T^{\mathrm{joint}}_a J^\dagger)(J A_{w,x}(\gamma))=J(T^{\mathrm{joint}}_a A_{w,x}(\gamma))$.
 
     For~(3), Theorem~\ref{thm:mpo_joint_completed_parent_recovery}(2) gives
-    $\mathcal E_2(h(\gamma))+(\Id-Q_2)=h(\gamma)$ on $[0,1]$, whence the active support
-    projection satisfies $\mathcal E_2(\Id-h(\gamma))=Q_2-\mathcal E_2(h(\gamma))=\Id-h(\gamma)$.
+    $\mathcal E_2(h_w(\gamma))+(\Id-Q_2)=h_w(\gamma)$ on $[0,1]$, whence the active support
+    projection satisfies $\mathcal E_2(\Id-h_w(\gamma))=Q_2-\mathcal E_2(h_w(\gamma))=\Id-h_w(\gamma)$.
     Theorem~\ref{thm:mpo_nonunital_wha_isometric_lift}(5) then yields both equalities in
     (\ref{eq:mpo_joint_enlarged_completed_parent}). Continuity on $\R$ follows from
-    continuity of $h$ and $E^{W_J}_2$, and positive semidefiniteness on $[0,1]$ follows
-    from $h(\gamma)\ge 0$ and isometric interaction extension.
+    continuity of $h_w$ and $E^{W_J}_2$, and positive semidefiniteness on $[0,1]$ follows
+    from $h_w(\gamma)\ge 0$ and isometric interaction extension.
 
-    For~(4), replacing the completed interaction by $h^{\mathrm{enl}}(\gamma)$ via
+    For~(4), replacing the completed interaction by $h^{\mathrm{enl}}_w(\gamma)$ via
     (\ref{eq:mpo_joint_enlarged_completed_parent}), total and per-label commutation
     follow from Theorem~\ref{thm:mpo_joint_completed_parent_recovery}(4) and
     Lemma~\ref{lem:mpo_joint_isometric_obstruction_and_transport}(2). The kernel identity,
     constant dimension $s$, and continuity of the ground-space projection follow from
-    $\ker H^{\mathrm{enl}}_N(\gamma)=J^{\otimes N}(\ker H^{\mathrm{act}}_N(\gamma))$
+    $\ker H^{\mathrm{enl}}_{w,N}(\gamma)=J^{\otimes N}(\ker H^{\mathrm{act}}_{w,N}(\gamma))$
     together with Lemma~\ref{lem:mpo_joint_isometric_obstruction_and_transport}(3) and
-    Lemma~\ref{lem:mpo_joint_mixed_path_gap}(2)--(3). Finally, isometric eigenvalue-gap
+    Lemma~\ref{lem:mpo_joint_weighted_mixed_path_gap}(3). Finally, isometric eigenvalue-gap
     transport applied to the active uniform gap $\delta_{\mathrm{act}}>0$ gives the
     enlarged uniform gap $\delta=\min(\delta_{\mathrm{act}},1)\in(0,1]$.
 \end{proof}
@@ -1601,7 +1618,7 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
         MPSTensor.MPOSymmetry.JointMixedFusionData.ofJointPolar_polarEnlarged_tensor}
     \leanok
     \discussion{10762}
-    \uses{lem:mpo_joint_polar_support,thm:mpo_nonunital_wha_isometric_lift,thm:mpo_joint_unital_weak_hopf_realization,thm:mpo_joint_completed_parent_recovery,lem:mpo_joint_isometric_obstruction_and_transport}
+    \uses{lem:mpo_joint_polar_support,thm:mpo_nonunital_wha_isometric_lift,thm:mpo_joint_unital_weak_hopf_realization,thm:mpo_joint_completed_parent_recovery,lem:mpo_joint_isometric_obstruction_and_transport,lem:mpo_joint_weighted_mixed_path_gap}
     Let $(A_0,A_1)$ be arbitrary-alphabet simultaneously one-site spanning endpoint block
     families on $(\C^{d_0},\C^{d_1})$ with joint polar isometries
     $F_p:\C^{d_p^{\mathrm{pol}}}\to\C^{d_p}$ ($d_p^{\mathrm{pol}}=\sum_x (D^p_x)^2$,
@@ -1629,20 +1646,23 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
               support-projected endpoint operators $F_p F_p^\dagger O^p_a F_p F_p^\dagger$.
         \item Given endpoint operators $(O^0_a,O^1_a)$ with exact fusion and action
               biorthogonal decompositions, matching action $L$-matrices, unit-label data,
-              dual-block gauge data, and normality plus left gauge-phase separation on the
+              positive block weights $w:\Fin{s}\to(0,\infty)$, weighted dual-block
+              gauge data, and normality plus left gauge-phase separation on the
               polar-compressed operators $F_p^\dagger O^p_a F_p$, polar compression yields
-              multi-block fusion data $\mathcal D_{\mathrm{pol}}$ on
+              multi-block fusion data $\mathcal D_{\mathrm{pol}}$ with weights $w$ on
               $\mathcal H_{\mathrm{joint}}(d_0^{\mathrm{pol}},d_1^{\mathrm{pol}})$.
         \item Lifting $\mathcal D_{\mathrm{pol}}$ along $J_{\mathrm{pol}}$ yields a
               nonunital weak-Hopf representation $W_{\mathrm{pol}}$ directly on the full
               original-alphabet space $\mathcal H_{\mathrm{joint}}(d_0,d_1)$ whose operator
-              tensor equals the support-projected block-sum common operator verbatim, is
-              obstructed from any unital weak-Hopf realization whenever
+              tensor equals the weighted support-projected block-sum common operator
+              verbatim, is obstructed from any unital weak-Hopf realization whenever
               $d_0^{\mathrm{pol}}<d_0$ or $d_1^{\mathrm{pol}}<d_1$, recovers the
-              original-alphabet interaction $h(\gamma)$ verbatim across $[0,1]$, commutes
-              periodically on every ring of length $N\ge 2$ with both $O^{(N)}_{T_{W_{\mathrm{pol}}}}$
-              and every individual lifted label operator, has exact ambient periodic ground
-              space $\operatorname{span}\{\ket{V^{(N)}(A_x(\gamma))}\}_{x=0}^{s-1}$, and
+              original-alphabet weighted interaction $h_w(\gamma)$ verbatim across $[0,1]$
+              (agreeing verbatim with the unweighted $h(0)$ and $h(1)$ at $\gamma\in\{0,1\}$),
+              commutes periodically on every ring of length $N\ge 2$ with both
+              $O^{(N)}_{T_{W_{\mathrm{pol}}}}$ and every individual lifted label operator,
+              has exact ambient periodic ground space
+              $\operatorname{span}\{\ket{V^{(N)}(A_{w,x}(\gamma))}\}_{x=0}^{s-1}$, and
               admits a uniform spectral gap $0<\delta\le 1$ across $\gamma\in[0,1]$ and
               $N\ge 2$ \cite{gap:glm23_block_injective_mixed_path}.
     \end{enumerate}
