@@ -163,7 +163,7 @@ theorem boxImprovementConstant_pos {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {e₀ : �
 
 open Classical in
 /-- The physical one-step improvement of
-`exists_uniform_boxEntropy_improvement_of_finiteFamilyTransportBound` at the named truncation
+`exists_uniform_boxEntropy_improvement` at the named truncation
 constant `latticeTruncationRadiusConstant R J Δ 2` (target-size coefficient `1`), which depends
 only on `R, J, Δ`. Source: `08-scanner.tex`, lines 693--796. -/
 theorem uniform_boxEntropy_improvement_explicit
@@ -260,52 +260,6 @@ theorem uniform_boxEntropy_improvement_explicit
       dsimp only [Crect]; ring
 
 open Classical in
-/-- The genuine physical one-step improvement of
-`exists_uniform_boxEntropy_improvement_of_threshold_le` at any transport constants
-`ct, C_ent, e_ent, C_en, e_en` with `0 < ct` satisfying the finite-family transport bound, such as
-QICLean's universal transport constants, which depend on none of `q, R, J, Δ`. Only the
-truncation constant `Ctr` remains existential, chosen before `Cbox`. Source: `08-scanner.tex`,
-lines 693--796. -/
-theorem exists_uniform_boxEntropy_improvement_of_finiteFamilyTransportBound
-    (q R : ℕ) (hq : 1 ≤ q) {J Δ e₀ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀₁ : e₀ < 1)
-    {ct Cent eent Cen een : ℝ} (hct : 0 < ct)
-    (htransport : CollarScan.FiniteFamilyTransportBound ct Cent eent Cen een) :
-    let he₀pos : 0 < e₀ := lt_trans (by norm_num [Exponents.boxError]) he₀
-    ∃ Ctr : ℝ, 0 < Ctr ∧
-      ∀ Cbox : ℝ, 0 ≤ Cbox →
-      ∀ e : ℝ, (Exponents.boxError : ℝ) < e → e ≤ e₀ →
-      ∀ D₀ : ℕ, 1 ≤ D₀ →
-        (∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤ Cbox * (r : ℝ) ^ (1 + e)) →
-        ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
-          boxImprovementConstant q R he₀pos he₀₁ J Δ Ctr ct Cent eent Cen een Cbox *
-            (r : ℝ) ^ (1 + (1 - BootstrapParameters.ell e₀) * e) := by
-  intro he₀pos
-  exact ⟨_, latticeTruncationRadiusConstant_pos R hΔ (by norm_num : (0 : ℝ) ≤ 2),
-    uniform_boxEntropy_improvement_explicit q R hq hJ hΔ he₀ he₀₁ hct htransport⟩
-
-/-- The genuine physical one-step improvement with the explicit constant
-`boxImprovementConstant`, uniformly in the current exponent, the current coefficient `Cbox` and
-the safety parameter. The truncation constant `Ctr` and the transport constants
-`ct, Cent, eent, Cen, een` remain existential and are chosen before `Cbox`.
-Source: `08-scanner.tex`, lines 693--796. -/
-theorem exists_uniform_boxEntropy_improvement_of_threshold_le
-    (q R : ℕ) (hq : 1 ≤ q) {J Δ e₀ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀₁ : e₀ < 1) :
-    let he₀pos : 0 < e₀ := lt_trans (by norm_num [Exponents.boxError]) he₀
-    ∃ Ctr ct Cent eent Cen een : ℝ, 0 < Ctr ∧ 0 < ct ∧
-      ∀ Cbox : ℝ, 0 ≤ Cbox →
-      ∀ e : ℝ, (Exponents.boxError : ℝ) < e → e ≤ e₀ →
-      ∀ D₀ : ℕ, 1 ≤ D₀ →
-        (∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤ Cbox * (r : ℝ) ^ (1 + e)) →
-        ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
-          boxImprovementConstant q R he₀pos he₀₁ J Δ Ctr ct Cent eent Cen een Cbox *
-            (r : ℝ) ^ (1 + (1 - BootstrapParameters.ell e₀) * e) := by
-  intro he₀pos
-  exact CollarScan.exists_of_finiteFamilyTransportBound fun _ _ _ _ _ hct htransport ↦
-    exists_uniform_boxEntropy_improvement_of_finiteFamilyTransportBound
-      q R hq hJ hΔ he₀ he₀₁ hct htransport
-
 /-- The genuine physical one-step improvement, uniformly in the current
 exponent and safety parameter. Its input is only the current safe-box power;
 its output has exponent multiplied by the single fixed bootstrap contraction.
@@ -320,10 +274,11 @@ theorem exists_uniform_boxEntropy_improvement
         (∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤ Cbox * (r : ℝ) ^ (1 + e)) →
         ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
           C * (r : ℝ) ^ (1 + (1 - BootstrapParameters.ell e₀) * e) := by
-  obtain ⟨Ctr, ct, Cent, eent, Cen, een, _, _, hall⟩ :=
-    exists_uniform_boxEntropy_improvement_of_threshold_le q R hq hJ hΔ he₀ he₀₁
+  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ :=
+    CollarScan.exists_finiteFamilyTransportBound
+  let Ctr := latticeTruncationRadiusConstant R J Δ 2
   exact ⟨_, boxImprovementConstant_pos hq R _ he₀₁ J Δ Ctr ct Cent eent Cen een hCbox,
-    hall Cbox hCbox⟩
+    uniform_boxEntropy_improvement_explicit q R hq hJ hΔ he₀ he₀₁ hct htransport Cbox hCbox⟩
 
 /-- The safe-box constant `C_box` of Proposition 9.5 from an initial safe-box bound
 `C₀ r^(1 + e₀)`: the bootstrap constant `boxBootstrapConstant (log q) G (fun _ ↦ 1) C₀ m`
@@ -337,7 +292,7 @@ noncomputable def physicalBoxBootstrapConstant (q R : ℕ) {e₀ : ℝ} (he₀ :
     (boxBootstrapRounds e₀ (Exponents.boxError : ℝ) (BootstrapParameters.ell e₀))
 
 /-- The physical safe-box estimate of
-`exists_boxEntropy_le_boxError_of_initial_of_finiteFamilyTransportBound` at the named truncation
+`exists_boxEntropy_le_boxError_of_initial` at the named truncation
 constant `latticeTruncationRadiusConstant R J Δ 2`, which depends only on `R, J, Δ`. The
 constant is `physicalBoxBootstrapConstant` at this truncation constant and at the given
 transport constants. Source: Proposition 9.5, `08-scanner.tex`, lines 681--805. -/
@@ -381,25 +336,6 @@ theorem boxEntropy_le_boxError_of_initial_explicit
       himprove C hC e he hee₀ i.val (by have := i.property; omega) (hcurrent i) r hr)
     ⟨D₀, hD₀⟩ r hr
 
-/-- The physical safe-box estimate of `exists_boxEntropy_le_boxError_of_initial` at any transport
-constants `ct, C_ent, e_ent, C_en, e_en` with `0 < ct` satisfying the finite-family transport
-bound, such as QICLean's universal transport constants, which depend on none of `q, R, J, Δ`.
-The constant is `physicalBoxBootstrapConstant` at these values; only the truncation constant
-`Ctr` remains existential. Source: Proposition 9.5, `08-scanner.tex`, lines 681--805. -/
-theorem exists_boxEntropy_le_boxError_of_initial_of_finiteFamilyTransportBound
-    (q R : ℕ) (hq : 1 ≤ q) {J Δ C₀ e₀ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC₀ : 0 ≤ C₀)
-    (he₀ : 0 < e₀) (he₀₁ : e₀ < 1)
-    (hinitial : ∀ D₀ : ℕ, 2 * R + 10 < D₀ →
-      ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤ C₀ * (r : ℝ) ^ (1 + e₀))
-    {ct Cent eent Cen een : ℝ} (hct : 0 < ct)
-    (htransport : CollarScan.FiniteFamilyTransportBound ct Cent eent Cen een) :
-    ∃ Ctr : ℝ, 0 < Ctr ∧
-      ∀ D₀ : ℕ, 2 * R + 10 < D₀ → ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
-        physicalBoxBootstrapConstant q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een C₀ *
-          (r : ℝ) ^ (1 + (Exponents.boxError : ℝ)) := by
-  exact ⟨_, latticeTruncationRadiusConstant_pos R hΔ (by norm_num : (0 : ℝ) ≤ 2),
-    boxEntropy_le_boxError_of_initial_explicit q R hq hJ hΔ hC₀ he₀ he₀₁ hinitial hct htransport⟩
-
 /-- The physical safe-box estimate at the fixed source exponent with the explicit constant
 `physicalBoxBootstrapConstant`, from any initial safe-box bound `C₀ r^(1 + e₀)` with
 `0 ≤ C₀` and `0 < e₀ < 1`, uniform over safety parameters `D₀ > 2R + 10`. The truncation
@@ -415,8 +351,8 @@ theorem exists_boxEntropy_le_boxError_of_initial
         physicalBoxBootstrapConstant q R he₀ he₀₁ J Δ Ctr ct Cent eent Cen een C₀ *
           (r : ℝ) ^ (1 + (Exponents.boxError : ℝ)) := by
   exact CollarScan.exists_of_finiteFamilyTransportBound fun _ _ _ _ _ hct htransport ↦
-    exists_boxEntropy_le_boxError_of_initial_of_finiteFamilyTransportBound
-      q R hq hJ hΔ hC₀ he₀ he₀₁ hinitial hct htransport
+    ⟨_, latticeTruncationRadiusConstant_pos R hΔ (by norm_num : (0 : ℝ) ≤ 2),
+      boxEntropy_le_boxError_of_initial_explicit q R hq hJ hΔ hC₀ he₀ he₀₁ hinitial hct htransport⟩
 
 /-- The physical safe-box estimate at the fixed source exponent, with one
 constant before every safety parameter, finite system and positive scale.
