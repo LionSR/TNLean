@@ -19,7 +19,7 @@ unconditional `D = 4` and multi-4-block Theorem 4.1 proofs for
 de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818:
 
 1. `Matrix.hasWordExpansion_of_compressed_two_one_fin_four`: `(2, 1)`-compressed word expansion
-   combining step-2 expansion (`QuarticCompressedStepTwo`), the `dim ahat(S) ≥ 2` and
+   combining step-2 expansion (`CodimTwoCompressedStepTwo`), the `dim ahat(S) ≥ 2` and
    `dim range(c, f) = dim range(f, g) = 2` invertible-square branches (`QuarticCompressedAhat`),
    and transpose reduction to the `s_q = 1` normal form (`QuarticCompressedNormForm`).
 2. `Matrix.hasWordExpansion_of_irreducible_fin_four`: complete `HasWordExpansion` for every
@@ -307,6 +307,24 @@ private lemma hasWordExpansion_of_std_of_c_dep (S1 : Submodule ℂ Mat4)
       (shearCol3_mul_inv 0 0 c0val) (shearCol3_inv_mul 0 0 c0val))
   exact hasWordExpansion_of_compressed_sq_one_std S2 hForm2 hb2 hv2 hf2 hNoR2
 
+private lemma codimTwoStd_fin_four {S : Submodule ℂ Mat4}
+    (h21 : ∀ M ∈ S, M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0)
+    (hv : ∀ w : Vec2, ∃ M ∈ S, M 2 0 = w 0 ∧ M 2 1 = w 1)
+    (hf : ∃ M ∈ S, M 3 2 = 1)
+    (hNoR : ∀ x : Vec4, (∀ M ∈ S, M *ᵥ x = 0) → x = 0)
+    (hNoL : ∀ y : Vec4, (∀ M ∈ S, Mᵀ *ᵥ y = 0) → y = 0) :
+    CodimTwoStd (m := 2) S :=
+  ⟨fun M hM i j => by
+      obtain ⟨h00, h01, h10, h11, _, _⟩ := h21 M hM
+      fin_cases i <;> fin_cases j <;> [exact h00; exact h01; exact h10; exact h11],
+    fun M hM j => by
+      obtain ⟨_, _, _, _, h30, h31⟩ := h21 M hM
+      fin_cases j <;> [exact h30; exact h31],
+    fun w => by
+      obtain ⟨M, hM, h0, h1⟩ := hv w
+      exact ⟨M, hM, funext fun j => by fin_cases j <;> [exact h0; exact h1]⟩,
+    hf, hNoR, hNoL⟩
+
 /-- Step 3 of the `(2, 1)`-compressed branch after the `â`-shear: split on `dim range(c, f)` and
 `dim range(f, g)`. -/
 private lemma hasWordExpansion_of_std (S1 : Submodule ℂ Mat4)
@@ -334,8 +352,8 @@ private lemma hasWordExpansion_of_std (S1 : Submodule ℂ Mat4)
       rcases (by omega : m = 1 ∨ m = 2) with rfl | rfl
       · rw [wordExpand_one]
       · rw [wordExpand_two]
-        exact finrank_le_mul_add_mul_of_compressed_two_one_std S1 h211 hv1 ⟨Mf1, hMf1S, hMf1f⟩
-          hNoR1 hKS
+        exact finrank_le_mul_add_mul_of_codimTwoStd (le_refl 2)
+          (codimTwoStd_fin_four h211 hv1 ⟨Mf1, hMf1S, hMf1f⟩ hNoR1 hNoL1) hKS
     · push Not at hg
       exact hasWordExpansion_of_std_of_g_dep S1 hIrr1 hForm1 hv1 hb1 hMf1S hMf1f hg
   · push Not at hc
@@ -480,7 +498,8 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
     rcases (by omega : m = 1 ∨ m = 2) with rfl | rfl
     · rw [wordExpand_one]
     · rw [wordExpand_two]
-      exact finrank_le_mul_add_mul_of_compressed_two_one_std S0 h210 hv0 hf0 hNoR0 hKS
+      exact finrank_le_mul_add_mul_of_codimTwoStd (le_refl 2)
+        (codimTwoStd_fin_four h210 hv0 hf0 hNoR0 hNoL0) hKS
   · push Not at hAhat
     obtain ⟨Mf, hMfS, hMf1⟩ := hf0
     let w0 := Mf 0 2; let w1 := Mf 1 2
@@ -554,7 +573,7 @@ theorem hasWordExpansion_of_irreducible_fin_four
         obtain ⟨v, hv0, hMv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr (hDet M hM)
         exact hv0 ((Submodule.mem_bot (R := ℂ)).mp (hker ▸ mem_ker.mpr hMv))
       have hne3 := hNo3 M hM; omega
-    exact h31 (allSingular_rank_le_two_compressed_three_one_fin_four S hNoR hNoL hLe2)
+    exact h31 (allSingular_rank_le_two_compressed_pred_one (le_refl 4) S hNoR hNoL hLe2)
   have hRk3T : ∃ M ∈ ST, finrank ℂ (range M.mulVecLin) = 3 := by
     obtain ⟨M, hMS, hMr⟩ := hRk3
     refine ⟨Mᵀ, mem_map_of_mem hMS, ?_⟩

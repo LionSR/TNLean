@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularRankTwo
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 
 /-!
 # Word expansion for `D = 4` four-dimensional Koszul subspaces
@@ -113,7 +113,7 @@ private theorem koszul_exists_rank_three {S : Submodule ℂ Mat4}
           (hker0 ▸ mem_ker.mpr (by rw [← hMx]; exact hφ x)))
     have hne3 : finrank ℂ (range M.mulVecLin) ≠ 3 := hMx ▸ hNo3 x
     omega
-  exact hNo31 (allSingular_rank_le_two_compressed_three_one_fin_four S
+  exact hNo31 (allSingular_rank_le_two_compressed_pred_one (le_refl 4) S
     (no_right_ker_of_irreducible (by omega) hIrr)
     (no_left_ker_of_irreducible (by omega) hIrr) hLe2)
 
@@ -241,6 +241,162 @@ theorem koszul_rigidity_fin_four {S : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ)
       exact h1
     exact hψne <| LinearMap.ext fun w => by simp [← hψdot w, hy0]
 
+private theorem koszul_dim_mul_singleton_ge_rank2 {S : Submodule ℂ Mat4}
+    (hIrr : ∀ W : Submodule ℂ Vec4, (∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤)
+    (φ : Vec4 ≃ₗ[ℂ] S) (hφ : ∀ v : Vec4, (φ v : Mat4) *ᵥ v = 0)
+    (A : Mat4) (hA2 : 2 ≤ finrank ℂ (range A.mulVecLin)) :
+    2 ≤ finrank ℂ ((S * (ℂ ∙ A) : Submodule ℂ Mat4)) := by
+  have hSkew := koszul_skew φ hφ
+  have hRigid := koszul_rigidity_fin_four hIrr φ hφ
+  let f : Vec4 →ₗ[ℂ] Mat4 :=
+    ⟨⟨fun w => (φ w : Mat4) * A, fun _ _ => by simp [Matrix.add_mul]⟩,
+     fun _ _ => by simp⟩
+  have hfLe : range f ≤ S * (ℂ ∙ A) := by
+    rintro _ ⟨w, rfl⟩; exact mul_mem_mul (φ w).property (Submodule.mem_span_singleton_self A)
+  suffices hker : finrank ℂ (ker f) ≤ 2 by
+    have hr := LinearMap.finrank_range_add_finrank_ker f
+    rw [Module.finrank_fin_fun] at hr
+    exact (by omega : 2 ≤ finrank ℂ (range f)).trans (finrank_mono hfLe)
+  by_contra hgt; push Not at hgt
+  obtain ⟨V₃, hV₃le, hV₃⟩ : ∃ V₃ ≤ ker f, finrank ℂ V₃ = 3 := by
+    let bK := Module.finBasisOfFinrankEq ℂ (ker f) rfl
+    have h3le : 3 ≤ finrank ℂ (ker f) := by omega
+    let V₃ : Submodule ℂ Vec4 := Submodule.span ℂ
+      (Set.range fun j : Fin 3 => (bK ⟨j.val, by omega⟩ : Vec4))
+    have hli : LinearIndependent ℂ (fun j : Fin 3 => (bK ⟨j.val, by omega⟩ : Vec4)) :=
+      (bK.linearIndependent.map' (ker f).subtype (Submodule.ker_subtype _)).comp
+        (fun j : Fin 3 => ⟨j.val, by omega⟩) (fun _ _ h => Fin.ext (by simpa using h))
+    exact ⟨V₃, Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact (bK _).property), by
+      rw [finrank_span_eq_card hli, Fintype.card_fin]⟩
+  have hRngIn : range A.mulVecLin ≤ ⟨⟨⟨{w : Vec4 | ∀ v ∈ V₃, (φ w : Mat4) *ᵥ v = 0},
+      fun ha hb v hv => by rw [map_add, Submodule.coe_add, Matrix.add_mulVec, ha v hv, hb v hv,
+        add_zero]⟩, fun _ _ => by simp⟩,
+      fun c _ hw v hv => by rw [map_smul, SetLike.val_smul, Matrix.smul_mulVec, hw v hv,
+        smul_zero]⟩ := by
+    rintro _ ⟨x, rfl⟩ w hw
+    rw [Matrix.mulVecLin_apply, hSkew (A *ᵥ x) w, Matrix.mulVec_mulVec]
+    have h0 : ((φ w : Mat4) * A) = 0 := mem_ker.mp (hV₃le hw)
+    simp [h0]
+  have := hA2.trans ((finrank_mono hRngIn).trans (hRigid V₃ hV₃)); omega
+
+private theorem koszul_dim_mul_singleton_ge_rank3 {S : Submodule ℂ Mat4}
+    (hIrr : ∀ W : Submodule ℂ Vec4, (∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤)
+    (φ : Vec4 ≃ₗ[ℂ] S) (hφ : ∀ v : Vec4, (φ v : Mat4) *ᵥ v = 0)
+    (A : Mat4) (hA3 : finrank ℂ (range A.mulVecLin) = 3) :
+    3 ≤ finrank ℂ ((S * (ℂ ∙ A) : Submodule ℂ Mat4)) := by
+  have hRigid := koszul_rigidity_fin_four hIrr φ hφ
+  let f : Vec4 →ₗ[ℂ] Mat4 :=
+    ⟨⟨fun w => (φ w : Mat4) * A, fun _ _ => by simp [Matrix.add_mul]⟩,
+     fun _ _ => by simp⟩
+  have hfLe : range f ≤ S * (ℂ ∙ A) := by
+    rintro _ ⟨w, rfl⟩; exact mul_mem_mul (φ w).property (Submodule.mem_span_singleton_self A)
+  have hkerLe : ker f ≤ ⟨⟨⟨{w : Vec4 | ∀ v ∈ range A.mulVecLin, (φ w : Mat4) *ᵥ v = 0},
+      fun ha hb v hv => by rw [map_add, Submodule.coe_add, Matrix.add_mulVec, ha v hv, hb v hv,
+        add_zero]⟩, fun _ _ => by simp⟩,
+      fun c _ hw v hv => by rw [map_smul, SetLike.val_smul, Matrix.smul_mulVec, hw v hv,
+        smul_zero]⟩ := by
+    rintro w hw _ ⟨x, rfl⟩
+    have hfw : (φ w : Mat4) * A = 0 := mem_ker.mp hw
+    rw [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hfw, Matrix.zero_mulVec]
+  have hker1 : finrank ℂ (ker f) ≤ 1 := (finrank_mono hkerLe).trans (hRigid _ hA3)
+  have hr := LinearMap.finrank_range_add_finrank_ker f
+  rw [Module.finrank_fin_fun] at hr
+  exact (by omega : 3 ≤ finrank ℂ (range f)).trans (finrank_mono hfLe)
+
+private theorem finrank_le_mul_of_isKoszulSubspace_dim_three {S : Submodule ℂ Mat4}
+    (hIrr : ∀ W : Submodule ℂ Vec4, (∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤)
+    (hNo31 : ¬ ∃ V W : Submodule ℂ Vec4, finrank ℂ V = 3 ∧ finrank ℂ W = 1 ∧
+      ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W)
+    (φ : Vec4 ≃ₗ[ℂ] S) (hφ : ∀ v : Vec4, (φ v : Mat4) *ᵥ v = 0)
+    {K : Submodule ℂ Mat4} (hKS : K ≤ S) (h3 : finrank ℂ K = 3) :
+    finrank ℂ K ≤ finrank ℂ (S * K : Submodule ℂ Mat4) := by
+  have hNoR := no_right_ker_of_irreducible (by omega) hIrr
+  have hSkew := koszul_skew φ hφ
+  have hRigid := koszul_rigidity_fin_four hIrr φ hφ
+  by_cases hEx3 : ∃ A ∈ K, finrank ℂ (range A.mulVecLin) = 3
+  · obtain ⟨A, hAK, hA3⟩ := hEx3
+    exact h3.le.trans ((koszul_dim_mul_singleton_ge_rank3 hIrr φ hφ A hA3).trans
+      (finrank_mono (mul_le_mul_left'
+        (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hAK)))))
+  · let U₃ : Submodule ℂ Vec4 := (K.comap S.subtype).map φ.symm.toLinearMap
+    have hU₃ : finrank ℂ U₃ = 3 := by
+      have h1 : finrank ℂ (K.comap S.subtype) = 3 := by
+        have := (Submodule.equivMapOfInjective S.subtype Subtype.val_injective
+          (K.comap S.subtype)).finrank_eq
+        rw [Submodule.map_comap_eq, S.range_subtype, inf_eq_right.mpr hKS] at this
+        exact this.trans h3
+      rw [← h1]; exact (Submodule.equivMapOfInjective _ φ.symm.injective _).symm.finrank_eq
+    by_cases hEx2 : ∃ A ∈ K, 2 ≤ finrank ℂ (range A.mulVecLin)
+    · obtain ⟨A₁, hA₁K, hA₁2⟩ := hEx2
+      have hSA1 := koszul_dim_mul_singleton_ge_rank2 hIrr φ hφ A₁ hA₁2
+      have hSA1le : (S * (ℂ ∙ A₁) : Submodule ℂ Mat4) ≤ S * K :=
+        mul_le_mul_left' (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hA₁K))
+      by_cases h3ge : 3 ≤ finrank ℂ ((S * (ℂ ∙ A₁) : Submodule ℂ Mat4))
+      · exact h3.le.trans (h3ge.trans (finrank_mono hSA1le))
+      · have hA₁rk2 : finrank ℂ (range A₁.mulVecLin) = 2 := by
+          have hle4 : finrank ℂ (range A₁.mulVecLin) ≤ 4 := by
+            simpa [Module.finrank_fin_fun] using Submodule.finrank_le (range A₁.mulVecLin)
+          have hne3 : finrank ℂ (range A₁.mulVecLin) ≠ 3 := fun h => hEx3 ⟨A₁, hA₁K, h⟩
+          have hne4 : finrank ℂ (range A₁.mulVecLin) ≠ 4 := fun h4 => by
+            let x := φ.symm ⟨A₁, hKS hA₁K⟩
+            have hMx : (φ x : Mat4) = A₁ := congrArg Subtype.val (φ.apply_symm_apply _)
+            by_cases hx0 : x = 0
+            · rw [← hMx, hx0, map_zero, Submodule.coe_zero, Matrix.mulVecLin_zero,
+                LinearMap.range_zero, finrank_bot] at h4; omega
+            · have hr := LinearMap.finrank_range_add_finrank_ker A₁.mulVecLin
+              rw [h4, Module.finrank_fin_fun] at hr
+              have hker0 : ker A₁.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp (by omega)
+              exact hx0 ((Submodule.mem_bot (R := ℂ)).mp
+                (hker0 ▸ mem_ker.mpr (by rw [← hMx]; exact hφ x)))
+          omega
+        have hKer2 : finrank ℂ (ker A₁.mulVecLin) = 2 := by
+          have hr := LinearMap.finrank_range_add_finrank_ker A₁.mulVecLin
+          rw [hA₁rk2, Module.finrank_fin_fun] at hr; omega
+        obtain ⟨A₂, hA₂K, y, hyKer, hA₂y⟩ :
+            ∃ A₂ ∈ K, ∃ y ∈ ker A₁.mulVecLin, A₂ *ᵥ y ≠ 0 := by
+          by_contra hAll; push Not at hAll
+          have hKerLe : ker A₁.mulVecLin ≤ ⟨⟨⟨{w : Vec4 | ∀ u ∈ U₃, (φ w : Mat4) *ᵥ u = 0},
+              fun ha hb v hv => by rw [map_add, Submodule.coe_add, Matrix.add_mulVec, ha v hv,
+                hb v hv, add_zero]⟩, fun _ _ => by simp⟩,
+              fun c _ hw v hv => by rw [map_smul, SetLike.val_smul, Matrix.smul_mulVec, hw v hv,
+                smul_zero]⟩ := by
+            rintro w hw _ ⟨⟨A, hAS⟩, hAK, rfl⟩
+            rw [hSkew w _, LinearEquiv.coe_toLinearMap, show (φ (φ.symm ⟨A, hAS⟩) : Mat4) = A from
+              congrArg Subtype.val (φ.apply_symm_apply _), hAll A hAK w hw, neg_zero]
+          have := (hKer2.symm.le.trans (finrank_mono hKerLe)).trans (hRigid U₃ hU₃); omega
+        obtain ⟨M, hMS, hMA₂y⟩ : ∃ M ∈ S, M *ᵥ (A₂ *ᵥ y) ≠ 0 := by
+          by_contra h; push Not at h; exact hA₂y (hNoR _ h)
+        have hNotMem : M * A₂ ∉ (S * (ℂ ∙ A₁) : Submodule ℂ Mat4) := fun hMem => hMA₂y <| by
+          rw [Matrix.mulVec_mulVec]
+          exact mul_span_singleton_mulVec_eq_zero (mem_ker.mp hyKer) hMem
+        have hLt : (S * (ℂ ∙ A₁) : Submodule ℂ Mat4) < S * K := lt_of_le_of_ne hSA1le fun hEq =>
+          hNotMem (hEq ▸ mul_mem_mul hMS hA₂K)
+        have := Submodule.finrank_lt_finrank_of_lt hLt; omega
+    · push Not at hEx2
+      have hRkLe1 : ∀ A ∈ K, finrank ℂ (range A.mulVecLin) ≤ 1 := fun A hA =>
+        Nat.lt_succ_iff.mp (by have := hEx2 A hA; omega)
+      rcases allSingular_rank_le_one_fin_four K hRkLe1 with ⟨a, ha0, hImg⟩ | ⟨V₃, hV₃, hKer⟩
+      · exfalso
+        refine hNo31 ⟨U₃, ℂ ∙ a, hU₃, finrank_span_singleton ha0,
+          fun M hM _ ⟨⟨A, hAS⟩, hAK, hEq⟩ => ?_⟩
+        rw [← hEq]
+        let x := φ.symm ⟨M, hM⟩
+        have hMx : (φ x : Mat4) = M := congrArg Subtype.val (φ.apply_symm_apply _)
+        rw [← hMx, hSkew x _, LinearEquiv.coe_toLinearMap,
+          show (φ (φ.symm ⟨A, hAS⟩) : Mat4) = A from congrArg Subtype.val (φ.apply_symm_apply _)]
+        exact (ℂ ∙ a).neg_mem (hImg A hAK ⟨x, rfl⟩)
+      · exfalso
+        have hU₃le : U₃ ≤ ⟨⟨⟨{w : Vec4 | ∀ v ∈ V₃, (φ w : Mat4) *ᵥ v = 0},
+            fun ha hb v hv => by rw [map_add, Submodule.coe_add, Matrix.add_mulVec, ha v hv,
+              hb v hv, add_zero]⟩, fun _ _ => by simp⟩,
+            fun c _ hw v hv => by rw [map_smul, SetLike.val_smul, Matrix.smul_mulVec, hw v hv,
+              smul_zero]⟩ := by
+          rintro _ ⟨⟨A, hAS⟩, hAK, rfl⟩ v hv
+          rw [LinearEquiv.coe_toLinearMap, show (φ (φ.symm ⟨A, hAS⟩) : Mat4) = A from
+            congrArg Subtype.val (φ.apply_symm_apply _)]
+          exact hKer A hAK v hv
+        have := (hU₃.symm.le.trans (finrank_mono hU₃le)).trans (hRigid V₃ hV₃); omega
+
 /-- Step-2 left expansion `dim K ≤ dim (S * K)` for every subspace `K ≤ S` of an irreducible,
 non-`(3, 1)`-compressed 4-dimensional Koszul subspace `S ≤ M_4(ℂ)`. -/
 theorem finrank_le_mul_of_isKoszulSubspace
@@ -253,60 +409,8 @@ theorem finrank_le_mul_of_isKoszulSubspace
     finrank ℂ K ≤ finrank ℂ (S * K : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ)) := by
   obtain ⟨φ, hφ⟩ := hKosz
   have hNoR := no_right_ker_of_irreducible (by omega) hIrr
-  have hSkew := koszul_skew φ hφ
   have hRigid := koszul_rigidity_fin_four hIrr φ hφ
   have hRk3Ex := koszul_exists_rank_three hIrr hNo31 φ hφ
-  have hSA_ge_rank2 (A : Mat4) (hA2 : 2 ≤ finrank ℂ (range A.mulVecLin)) :
-      2 ≤ finrank ℂ ((S * (ℂ ∙ A) : Submodule ℂ Mat4)) := by
-    let f : Vec4 →ₗ[ℂ] Mat4 :=
-      ⟨⟨fun w => (φ w : Mat4) * A, fun _ _ => by simp [Matrix.add_mul]⟩,
-       fun _ _ => by simp⟩
-    have hfLe : range f ≤ S * (ℂ ∙ A) := by
-      rintro _ ⟨w, rfl⟩; exact mul_mem_mul (φ w).2 (Submodule.mem_span_singleton_self A)
-    suffices hker : finrank ℂ (ker f) ≤ 2 by
-      have hr := LinearMap.finrank_range_add_finrank_ker f
-      rw [Module.finrank_fin_fun] at hr
-      exact (by omega : 2 ≤ finrank ℂ (range f)).trans (finrank_mono hfLe)
-    by_contra hgt; push Not at hgt
-    obtain ⟨V₃, hV₃le, hV₃⟩ : ∃ V₃ ≤ ker f, finrank ℂ V₃ = 3 := by
-      let bK := Module.finBasisOfFinrankEq ℂ (ker f) rfl
-      have h3le : 3 ≤ finrank ℂ (ker f) := by omega
-      let V₃ : Submodule ℂ Vec4 := Submodule.span ℂ
-        (Set.range fun j : Fin 3 => (bK ⟨j.1, by omega⟩ : Vec4))
-      have hli : LinearIndependent ℂ (fun j : Fin 3 => (bK ⟨j.1, by omega⟩ : Vec4)) :=
-        (bK.linearIndependent.map' (ker f).subtype (Submodule.ker_subtype _)).comp
-          (fun j : Fin 3 => ⟨j.1, by omega⟩) (fun _ _ h => Fin.ext (by simpa using h))
-      exact ⟨V₃, Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact (bK _).2), by
-        rw [finrank_span_eq_card hli, Fintype.card_fin]⟩
-    have hRngIn : range A.mulVecLin ≤ ⟨⟨⟨{w : Vec4 | ∀ v ∈ V₃, (φ w : Mat4) *ᵥ v = 0},
-        fun ha hb v hv => by rw [map_add, Submodule.coe_add, Matrix.add_mulVec, ha v hv, hb v hv,
-          add_zero]⟩, fun _ _ => by simp⟩,
-        fun c _ hw v hv => by rw [map_smul, SetLike.val_smul, Matrix.smul_mulVec, hw v hv,
-          smul_zero]⟩ := by
-      rintro _ ⟨x, rfl⟩ w hw
-      rw [Matrix.mulVecLin_apply, hSkew (A *ᵥ x) w, Matrix.mulVec_mulVec]
-      have h0 : ((φ w : Mat4) * A) = 0 := mem_ker.mp (hV₃le hw)
-      simp [h0]
-    have := hA2.trans ((finrank_mono hRngIn).trans (hRigid V₃ hV₃)); omega
-  have hSA_ge_rank3 (A : Mat4) (hA3 : finrank ℂ (range A.mulVecLin) = 3) :
-      3 ≤ finrank ℂ ((S * (ℂ ∙ A) : Submodule ℂ Mat4)) := by
-    let f : Vec4 →ₗ[ℂ] Mat4 :=
-      ⟨⟨fun w => (φ w : Mat4) * A, fun _ _ => by simp [Matrix.add_mul]⟩,
-       fun _ _ => by simp⟩
-    have hfLe : range f ≤ S * (ℂ ∙ A) := by
-      rintro _ ⟨w, rfl⟩; exact mul_mem_mul (φ w).2 (Submodule.mem_span_singleton_self A)
-    have hkerLe : ker f ≤ ⟨⟨⟨{w : Vec4 | ∀ v ∈ range A.mulVecLin, (φ w : Mat4) *ᵥ v = 0},
-        fun ha hb v hv => by rw [map_add, Submodule.coe_add, Matrix.add_mulVec, ha v hv, hb v hv,
-          add_zero]⟩, fun _ _ => by simp⟩,
-        fun c _ hw v hv => by rw [map_smul, SetLike.val_smul, Matrix.smul_mulVec, hw v hv,
-          smul_zero]⟩ := by
-      rintro w hw _ ⟨x, rfl⟩
-      have hfw : (φ w : Mat4) * A = 0 := mem_ker.mp hw
-      rw [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hfw, Matrix.zero_mulVec]
-    have hker1 : finrank ℂ (ker f) ≤ 1 := (finrank_mono hkerLe).trans (hRigid _ hA3)
-    have hr := LinearMap.finrank_range_add_finrank_ker f
-    rw [Module.finrank_fin_fun] at hr
-    exact (by omega : 3 ≤ finrank ℂ (range f)).trans (finrank_mono hfLe)
   have hKle4 : finrank ℂ K ≤ 4 := by
     have hS4 : finrank ℂ S = 4 := by rw [← φ.finrank_eq, Module.finrank_fin_fun]
     exact (finrank_mono hKS).trans hS4.le
@@ -333,18 +437,20 @@ theorem finrank_le_mul_of_isKoszulSubspace
         (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hAK)))))
     · push Not at hEx2
       let bK := Module.finBasisOfFinrankEq ℂ K h2
-      let A₁ : Mat4 := (bK 0).1; let A₂ : Mat4 := (bK 1).1
+      let A₁ : Mat4 := (bK 0).val; let A₂ : Mat4 := (bK 1).val
       have hA₁0 : A₁ ≠ 0 := fun h => bK.ne_zero 0 (Subtype.ext h)
       have hA₂0 : A₂ ≠ 0 := fun h => bK.ne_zero 1 (Subtype.ext h)
       have hS1_dim : finrank ℂ (S * (ℂ ∙ A₁) : Submodule ℂ Mat4) = 1 :=
-        le_antisymm (Nat.lt_succ_iff.mp (hEx2 A₁ (bK 0).2)) (hSA_pos A₁ hA₁0)
+        le_antisymm (Nat.lt_succ_iff.mp (hEx2 A₁ (bK 0).property)) (hSA_pos A₁ hA₁0)
       have hS2_dim : finrank ℂ (S * (ℂ ∙ A₂) : Submodule ℂ Mat4) = 1 :=
-        le_antisymm (Nat.lt_succ_iff.mp (hEx2 A₂ (bK 1).2)) (hSA_pos A₂ hA₂0)
+        le_antisymm (Nat.lt_succ_iff.mp (hEx2 A₂ (bK 1).property)) (hSA_pos A₂ hA₂0)
       have hNe : (S * (ℂ ∙ A₁) : Submodule ℂ Mat4) ≠ S * (ℂ ∙ A₂) := fun hEq => by
         have hRk1 : finrank ℂ (range A₁.mulVecLin) = 1 := by
           have hle1 : finrank ℂ (range A₁.mulVecLin) ≤ 1 := by
             by_contra hgt; push Not at hgt
-            have := hSA_ge_rank2 A₁ hgt; omega
+            have : 2 ≤ finrank ℂ (S * (ℂ ∙ A₁) : Submodule ℂ Mat4) :=
+              koszul_dim_mul_singleton_ge_rank2 hIrr φ hφ A₁ hgt
+            omega
           have hpos : 0 < finrank ℂ (range A₁.mulVecLin) := Nat.pos_of_ne_zero fun h0 =>
             hA₁0 (Matrix.ext fun i j => by
               have h : A₁ *ᵥ Pi.single j (1 : ℂ) ∈ range A₁.mulVecLin := ⟨Pi.single j 1, rfl⟩
@@ -360,7 +466,7 @@ theorem finrank_le_mul_of_isKoszulSubspace
             hEq ▸ mul_mem_mul hM (Submodule.mem_span_singleton_self A₂)
           rw [Matrix.mulVec_mulVec]
           exact mul_span_singleton_mulVec_eq_zero (mem_ker.mp hv) hMem
-        let u₁ := φ.symm ⟨A₁, hKS (bK 0).2⟩; let u₂ := φ.symm ⟨A₂, hKS (bK 1).2⟩
+        let u₁ := φ.symm ⟨A₁, hKS (bK 0).property⟩; let u₂ := φ.symm ⟨A₂, hKS (bK 1).property⟩
         have hWle : Submodule.span ℂ {u₁, u₂} ≤
             ⟨⟨⟨{w : Vec4 | ∀ v ∈ ker A₁.mulVecLin, (φ w : Mat4) *ᵥ v = 0},
               fun ha hb v hv => by rw [map_add, Submodule.coe_add, Matrix.add_mulVec, ha v hv,
@@ -402,104 +508,24 @@ theorem finrank_le_mul_of_isKoszulSubspace
           Submodule.eq_of_le_of_finrank_eq inf_le_right hEqDim2
         exact hNe (heq1.symm.trans heq2)
       have hSupLe : (S * (ℂ ∙ A₁) ⊔ S * (ℂ ∙ A₂) : Submodule ℂ Mat4) ≤ S * K := sup_le
-        (mul_le_mul_left' (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr (bK 0).2)))
-        (mul_le_mul_left' (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr (bK 1).2)))
+        (mul_le_mul_left' (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr (bK 0).property)))
+        (mul_le_mul_left' (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr (bK 1).property)))
       have hs := Submodule.finrank_sup_add_finrank_inf_eq
         (S * (ℂ ∙ A₁) : Submodule ℂ Mat4) (S * (ℂ ∙ A₂) : Submodule ℂ Mat4)
       rw [hDisj, finrank_bot, add_zero, hS1_dim, hS2_dim] at hs
       have h2leSup : finrank ℂ K ≤ finrank ℂ (S * (ℂ ∙ A₁) ⊔ S * (ℂ ∙ A₂) : Submodule ℂ Mat4) := by
         rw [h2, hs]
       exact h2leSup.trans (finrank_mono hSupLe)
-  · by_cases hEx3 : ∃ A ∈ K, finrank ℂ (range A.mulVecLin) = 3
-    · obtain ⟨A, hAK, hA3⟩ := hEx3
-      exact h3.le.trans ((hSA_ge_rank3 A hA3).trans (finrank_mono (mul_le_mul_left'
-        (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hAK)))))
-    · let U₃ : Submodule ℂ Vec4 := (K.comap S.subtype).map φ.symm.toLinearMap
-      have hU₃ : finrank ℂ U₃ = 3 := by
-        have h1 : finrank ℂ (K.comap S.subtype) = 3 := by
-          have := (Submodule.equivMapOfInjective S.subtype Subtype.val_injective
-            (K.comap S.subtype)).finrank_eq
-          rw [Submodule.map_comap_eq, S.range_subtype, inf_eq_right.mpr hKS] at this
-          exact this.trans h3
-        rw [← h1]; exact (Submodule.equivMapOfInjective _ φ.symm.injective _).symm.finrank_eq
-      by_cases hEx2 : ∃ A ∈ K, 2 ≤ finrank ℂ (range A.mulVecLin)
-      · obtain ⟨A₁, hA₁K, hA₁2⟩ := hEx2
-        have hSA1 : 2 ≤ finrank ℂ ((S * (ℂ ∙ A₁) : Submodule ℂ Mat4)) := hSA_ge_rank2 A₁ hA₁2
-        have hSA1le : (S * (ℂ ∙ A₁) : Submodule ℂ Mat4) ≤ S * K :=
-          mul_le_mul_left' (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hA₁K))
-        by_cases h3ge : 3 ≤ finrank ℂ ((S * (ℂ ∙ A₁) : Submodule ℂ Mat4))
-        · exact h3.le.trans (h3ge.trans (finrank_mono hSA1le))
-        · have hA₁rk2 : finrank ℂ (range A₁.mulVecLin) = 2 := by
-            have hle4 : finrank ℂ (range A₁.mulVecLin) ≤ 4 := by
-              simpa [Module.finrank_fin_fun] using Submodule.finrank_le (range A₁.mulVecLin)
-            have hne3 : finrank ℂ (range A₁.mulVecLin) ≠ 3 := fun h => hEx3 ⟨A₁, hA₁K, h⟩
-            have hne4 : finrank ℂ (range A₁.mulVecLin) ≠ 4 := fun h4 => by
-              let x := φ.symm ⟨A₁, hKS hA₁K⟩
-              have hMx : (φ x : Mat4) = A₁ := congrArg Subtype.val (φ.apply_symm_apply _)
-              by_cases hx0 : x = 0
-              · rw [← hMx, hx0, map_zero, Submodule.coe_zero, Matrix.mulVecLin_zero,
-                  LinearMap.range_zero, finrank_bot] at h4; omega
-              · have hr := LinearMap.finrank_range_add_finrank_ker A₁.mulVecLin
-                rw [h4, Module.finrank_fin_fun] at hr
-                have hker0 : ker A₁.mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp (by omega)
-                exact hx0 ((Submodule.mem_bot (R := ℂ)).mp
-                  (hker0 ▸ mem_ker.mpr (by rw [← hMx]; exact hφ x)))
-            omega
-          have hKer2 : finrank ℂ (ker A₁.mulVecLin) = 2 := by
-            have hr := LinearMap.finrank_range_add_finrank_ker A₁.mulVecLin
-            rw [hA₁rk2, Module.finrank_fin_fun] at hr; omega
-          obtain ⟨A₂, hA₂K, y, hyKer, hA₂y⟩ :
-              ∃ A₂ ∈ K, ∃ y ∈ ker A₁.mulVecLin, A₂ *ᵥ y ≠ 0 := by
-            by_contra hAll; push Not at hAll
-            have hKerLe : ker A₁.mulVecLin ≤ ⟨⟨⟨{w : Vec4 | ∀ u ∈ U₃, (φ w : Mat4) *ᵥ u = 0},
-                fun ha hb v hv => by rw [map_add, Submodule.coe_add, Matrix.add_mulVec, ha v hv,
-                  hb v hv, add_zero]⟩, fun _ _ => by simp⟩,
-                fun c _ hw v hv => by rw [map_smul, SetLike.val_smul, Matrix.smul_mulVec, hw v hv,
-                  smul_zero]⟩ := by
-              rintro w hw _ ⟨⟨A, hAS⟩, hAK, rfl⟩
-              rw [hSkew w _, LinearEquiv.coe_coe, show (φ (φ.symm ⟨A, hAS⟩) : Mat4) = A from
-                congrArg Subtype.val (φ.apply_symm_apply _), hAll A hAK w hw, neg_zero]
-            have := (hKer2.symm.le.trans (finrank_mono hKerLe)).trans (hRigid U₃ hU₃); omega
-          obtain ⟨M, hMS, hMA₂y⟩ : ∃ M ∈ S, M *ᵥ (A₂ *ᵥ y) ≠ 0 := by
-            by_contra h; push Not at h; exact hA₂y (hNoR _ h)
-          have hNotMem : M * A₂ ∉ (S * (ℂ ∙ A₁) : Submodule ℂ Mat4) := fun hMem => hMA₂y <| by
-            rw [Matrix.mulVec_mulVec]
-            exact mul_span_singleton_mulVec_eq_zero (mem_ker.mp hyKer) hMem
-          have hLt : (S * (ℂ ∙ A₁) : Submodule ℂ Mat4) < S * K := lt_of_le_of_ne hSA1le fun hEq =>
-            hNotMem (hEq ▸ mul_mem_mul hMS hA₂K)
-          have := Submodule.finrank_lt_finrank_of_lt hLt; omega
-      · push Not at hEx2
-        have hRkLe1 : ∀ A ∈ K, finrank ℂ (range A.mulVecLin) ≤ 1 := fun A hA =>
-          Nat.lt_succ_iff.mp (by have := hEx2 A hA; omega)
-        rcases allSingular_rank_le_one_fin_four K hRkLe1 with ⟨a, ha0, hImg⟩ | ⟨V₃, hV₃, hKer⟩
-        · exfalso
-          refine hNo31 ⟨U₃, ℂ ∙ a, hU₃, finrank_span_singleton ha0,
-            fun M hM _ ⟨⟨A, hAS⟩, hAK, hEq⟩ => ?_⟩
-          rw [← hEq]
-          let x := φ.symm ⟨M, hM⟩
-          have hMx : (φ x : Mat4) = M := congrArg Subtype.val (φ.apply_symm_apply _)
-          rw [← hMx, hSkew x _, LinearEquiv.coe_coe, show (φ (φ.symm ⟨A, hAS⟩) : Mat4) = A from
-            congrArg Subtype.val (φ.apply_symm_apply _)]
-          exact (ℂ ∙ a).neg_mem (hImg A hAK ⟨x, rfl⟩)
-        · exfalso
-          have hU₃le : U₃ ≤ ⟨⟨⟨{w : Vec4 | ∀ v ∈ V₃, (φ w : Mat4) *ᵥ v = 0},
-              fun ha hb v hv => by rw [map_add, Submodule.coe_add, Matrix.add_mulVec, ha v hv,
-                hb v hv, add_zero]⟩, fun _ _ => by simp⟩,
-              fun c _ hw v hv => by rw [map_smul, SetLike.val_smul, Matrix.smul_mulVec, hw v hv,
-                smul_zero]⟩ := by
-            rintro _ ⟨⟨A, hAS⟩, hAK, rfl⟩ v hv
-            rw [LinearEquiv.coe_coe, show (φ (φ.symm ⟨A, hAS⟩) : Mat4) = A from
-              congrArg Subtype.val (φ.apply_symm_apply _)]
-            exact hKer A hAK v hv
-          have := (hU₃.symm.le.trans (finrank_mono hU₃le)).trans (hRigid V₃ hV₃); omega
+  · exact finrank_le_mul_of_isKoszulSubspace_dim_three hIrr hNo31 φ hφ hKS h3
   · have hKeqS : K = S := Submodule.eq_of_le_of_finrank_eq hKS (by
       rw [h4, ← φ.finrank_eq, Module.finrank_fin_fun])
     rw [hKeqS]
     obtain ⟨u₁, hu₁3⟩ := hRk3Ex
-    let A₁ : Mat4 := (φ u₁).1
-    have hSA1 : 3 ≤ finrank ℂ ((S * (ℂ ∙ A₁) : Submodule ℂ Mat4)) := hSA_ge_rank3 A₁ hu₁3
+    let A₁ : Mat4 := (φ u₁).val
+    have hSA1 : 3 ≤ finrank ℂ (S * (ℂ ∙ A₁) : Submodule ℂ Mat4) :=
+      koszul_dim_mul_singleton_ge_rank3 hIrr φ hφ A₁ hu₁3
     have hSA1le : (S * (ℂ ∙ A₁) : Submodule ℂ Mat4) ≤ S * S :=
-      mul_le_mul_left' (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr (φ u₁).2))
+      mul_le_mul_left' (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr (φ u₁).property))
     have hu₁0 : u₁ ≠ 0 := fun h0 => by
       rw [h0, map_zero, Submodule.coe_zero, Matrix.mulVecLin_zero, LinearMap.range_zero,
         finrank_bot] at hu₁3; omega
@@ -563,7 +589,7 @@ theorem exists_isUnit_mem_sq_of_isKoszulSubspace
         simpa [Module.finrank_fin_fun] using
           Submodule.finrank_le (range (φ (x₀ + t₀ • u) : Mat4).mulVecLin)
       exact ⟨x₀ + t₀ • u, by omega, hwNot⟩
-  let A : Mat4 := (φ w).1
+  let A : Mat4 := (φ w).val
   have hw0 : w ≠ 0 := fun h0 => hwNotV₀ (h0 ▸ V₀.zero_mem)
   have hKerA : ker A.mulVecLin = ℂ ∙ w := (Submodule.eq_of_le_of_finrank_eq
     (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr (mem_ker.mpr (hφ w)))) (by
@@ -604,7 +630,7 @@ theorem exists_isUnit_mem_sq_of_isKoszulSubspace
     ((A * (φ x₀ : Mat4)).submatrix r c) ((A * (φ x₁ : Mat4)).submatrix r c) hdetAX0
     (((φ x₀ : Mat4)ᵀ *ᵥ l₀) j₁) (((φ x₁ : Mat4)ᵀ *ᵥ l₀) j₁) (Or.inr hx₁)
   let x : Vec4 := x₀ + t₀ • x₁
-  let X : Mat4 := (φ x).1
+  let X : Mat4 := (φ x).val
   have hSubDet : ((A * X).submatrix r c).det ≠ 0 := by
     have hEq : (A * X).submatrix r c =
         (A * (φ x₀ : Mat4)).submatrix r c + t₀ • (A * (φ x₁ : Mat4)).submatrix r c :=
@@ -626,7 +652,7 @@ theorem exists_isUnit_mem_sq_of_isKoszulSubspace
         Matrix.smul_mulVec]
     rwa [hEq]
   let y : Vec4 := Pi.single j₁ 1
-  let Y : Mat4 := (φ y).1
+  let Y : Mat4 := (φ y).val
   have hPair : y₀ ⬝ᵥ ((B₀ * Y) *ᵥ x) ≠ 0 := by
     rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose]
     change l₀ ⬝ᵥ ((φ y : Mat4) *ᵥ x) ≠ 0
@@ -634,7 +660,8 @@ theorem exists_isUnit_mem_sq_of_isKoszulSubspace
     change l₀ ⬝ᵥ (X *ᵥ Pi.single j₁ 1) ≠ 0
     rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, dotProduct_single, mul_one]
     exact hlX
-  exact exists_isUnit_mem_sq_of_rank_three_mul S (φ w).2 (φ x).2 hB₀S (φ y).2 hAX_rk
+  exact exists_isUnit_mem_sq_of_rank_three_mul S (φ w).property (φ x).property hB₀S
+    (φ y).property hAX_rk
     (by rw [Matrix.transpose_mul, ← Matrix.mulVec_mulVec, hy₀A, Matrix.mulVec_zero])
     (by rw [← Matrix.mulVec_mulVec, hφ x, Matrix.mulVec_zero]) hPair
 

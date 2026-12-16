@@ -36,13 +36,11 @@ import TNLean.MPS.FundamentalTheorem.Refinement.PhysicalSymmetry
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingular
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalanced
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularRankTwo
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSurjective
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedAhat
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedNormForm
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedStepTwo
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticKoszulExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticSkewExpansion
