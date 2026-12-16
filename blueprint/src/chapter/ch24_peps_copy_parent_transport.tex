@@ -40,7 +40,6 @@ Fix a finite group $G$, a finite ordered simple graph, and a finite family of ma
 \begin{definition}[Regional copy transformations]%
     \label{def:peps_copy_regional_matrix}
     \lean{TNLean.PEPS.graphRegionCopyMatrix,
-        TNLean.PEPS.graphRegionMultiplicityMatrix,
         TNLean.PEPS.numberedRegionCopyMatrix,
         TNLean.PEPS.regionOperatorBlock_fullMultiplicityBondMap_eq_smul}
     \leanok
@@ -51,64 +50,8 @@ Fix a finite group $G$, a finite ordered simple graph, and a finite family of ma
         \otimes\bigotimes_{f\in E_R}F_m,
         \label{eq:peps_copy_regional_matrix}
     \end{align}
-    and obtain the numbered regional matrix by regrouping site labels into $\partial E_R$ and $E_R$ (with $m=d$ for dimension multiplicity).
+    and obtain the numbered regional matrix by regrouping site labels into $\partial E_R$ and $E_R$ (specializing at $m=d$ to dimension multiplicity).
 \end{definition}
-
-\begin{lemma}[Action on internal and crossing factors]%
-    \label{thm:peps_copy_open_factors}
-    \lean{TNLean.PEPS.graphOpenInternalFactor_copy,
-        TNLean.PEPS.graphOpenInternalFactor_copy_adjoint,
-        TNLean.PEPS.graphOpenBoundaryFactor_copy,
-        TNLean.PEPS.graphOpenBoundaryFactor_copy_adjoint,
-        TNLean.PEPS.graphOpenInternalFactor_multiplicity,
-        TNLean.PEPS.graphOpenInternalFactor_multiplicity_adjoint,
-        TNLean.PEPS.graphOpenBoundaryFactor_multiplicity,
-        TNLean.PEPS.graphOpenBoundaryFactor_multiplicity_adjoint}
-    \leanok
-    \uses{def:peps_copy_representation,def:peps_copy_regional_matrix}
-    Assume $m_i>0$ and fix $q:R\to G$. Let $a_f(q),b_f(q)$ be the internal bond factors of $A_m,B_m$ for $f\in E_R$, and $a_f(q;\theta),b_f(q;\theta)$ the crossing factors for $f\in\partial E_R$ with virtual label $\theta$. Then $F_ma_f(q)=b_f(q)$ and $F_m^\dagger b_f(q)=a_f(q)$ for $f\in E_R$, while for $f\in\partial E_R$ and $z\in X_m$,
-    \begin{align}
-        B_za_f(q;\theta)
-         & =\sum_{y\in X_m}w_{y}\alpha_m(y,z)
-        \delta_{\pi y,\theta}\,b_f(q;y),
-        \label{eq:peps_copy_boundary_forward}  \\
-        B_z^\dagger b_f(q;y)
-         & =w_y^{-1}\alpha_m(y,z)a_f(q;\pi y),
-        \label{eq:peps_copy_boundary_adjoint}
-    \end{align}
-    where $w_y=m_i^{1/4}$ on sector $i$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_copy_weight_products,thm:peps_full_multiplicity_bond_map,thm:peps_parent_support_boundary_factors,thm:peps_parent_support_boundary_adjoints}
-    For $f=(t,h)\in E_R$, $a_f(q)=\operatorname{vec}(W_m^2D(q_hq_t^{-1}))$, so (\ref{eq:peps_copy_weight_products}) and Lemma~\ref{thm:peps_full_multiplicity_bond_map} give $F_ma_f(q)=b_f(q)$ and $F_m^\dagger b_f(q)=a_f(q)$. For $f\in\partial E_R$, the bond matrix is $W_mD(q_t^{-1})$ ($t\in R$) or $D(q_h)W_m$ ($h\in R$); applying $B_z$ and $B_z^\dagger$ via Lemmas~\ref{thm:peps_parent_support_boundary_factors} and~\ref{thm:peps_parent_support_boundary_adjoints} yields (\ref{eq:peps_copy_boundary_forward})--(\ref{eq:peps_copy_boundary_adjoint}).
-\end{proof}
-
-\begin{lemma}[Action on virtual boundary coefficients]%
-    \label{thm:peps_copy_open_generators}
-    \lean{TNLean.PEPS.graphRegionCopyMatrix_open,
-        TNLean.PEPS.graphRegionCopyMatrix_adjoint_open,
-        TNLean.PEPS.graphRegionMultiplicityMatrix_open,
-        TNLean.PEPS.graphRegionMultiplicityMatrix_adjoint_open}
-    \leanok
-    \uses{def:peps_copy_regional_matrix}
-    Assume $m_i>0$, and let $a_R(\theta),b_R(\eta)$ be the open contractions of $A_m,B_m$ in regional bond coordinates for $\theta:\partial E_R\to X$ and $\eta:\partial E_R\to X_m$. Then
-    \begin{align}
-        M_{R,\gamma}a_R(\theta)
-         & =\sum_\eta\left(\prod_{f\in\partial E_R}
-        w_{\eta_f}\alpha_m(\eta_f,\gamma_f)
-        \delta_{\pi\eta_f,\theta_f}\right)b_R(\eta),
-        \label{eq:peps_copy_open_forward}           \\
-        M_{R,\gamma}^\dagger b_R(\eta)
-         & =\left(\prod_{f\in\partial E_R}
-        w_{\eta_f}^{-1}\alpha_m(\eta_f,\gamma_f)\right)
-        a_R(\pi\eta).
-        \label{eq:peps_copy_open_adjoint}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_copy_open_factors,def:peps_parent_support_open_factors}
-    Expanding $a_R(\theta)$ and $b_R(\eta)$ as $|G|^{-|R|}\sum_{q:R\to G}$ of the tensor products of their crossing and internal bond factors (Definition~\ref{def:peps_parent_support_open_factors}) and applying Lemma~\ref{thm:peps_copy_open_factors} factorwise gives (\ref{eq:peps_copy_open_forward}) and (\ref{eq:peps_copy_open_adjoint}).
-\end{proof}
 
 \subsection{Physical copy filters}
 
@@ -123,7 +66,7 @@ Fix a finite group $G$, a finite ordered simple graph, and a finite family of ma
     When $m_i>0$, define the invertible diagonal matrix $C_v=\operatorname{diag}(c_v)$ in the numbered site coordinates and $C=\bigotimes_vC_v$.
 \end{definition}
 
-The local-range, global-inverse, positive-multiplicity, and parent-kernel equivalences are established in full native edge-orientation generality in Section~\ref{sec:peps_oriented_copy_parent_transport}, specializing at $o_e=0$ to the ordered orientation.
+The open-contraction, local-range, global-inverse, positive-multiplicity, and parent-kernel equivalences are established in full native edge-orientation generality in Section~\ref{sec:peps_oriented_copy_parent_transport}, specializing at $o_e=0$ to the ordered orientation and at $m_i=d_i$ to dimension multiplicity.
 
 % These results compare full kernels, not only chosen closed-state spans.
 % Their hypotheses do not include a local-range equality, global-kernel

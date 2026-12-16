@@ -468,53 +468,11 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
 
 \subsection{Open contractions and their product support}
 
-\begin{definition}[Boundary and internal factors of an open contraction]%
-    \label{def:peps_parent_support_open_factors}
-    \lean{TNLean.PEPS.graphOpenBoundaryFactor,
-        TNLean.PEPS.graphOpenInternalFactor,
-        TNLean.PEPS.graphOpenBondCoordinates,
-        TNLean.PEPS.graphOpenBondCoordinates_eq_sum_prod}
-    \leanok
-    Let $G$ and $X$ be finite, $U:G\to\operatorname{Mat}_X(\C)$ a
-    representation, and $W$ a matrix on $X$. For $q:R\to G$, define
-    \begin{align}
-        b_f(q;\theta,x) & =
-        \begin{cases}
-            (WU(q_t^{-1}))_{\theta,x}, & t\in R, \\
-            (U(q_h)W)_{x,\theta},      & h\in R,
-        \end{cases}              \\
-        k_f(q;x_h,x_t)  & =(W^2U(q_hq_t^{-1}))_{x_h,x_t}.
-    \end{align}
-    With virtual boundary labels $\theta\in X^{\partial E_R}$, put
-    \begin{align}
-        H_R^{U,W}(\theta)(\sigma,\beta)
-        =\sum_{q:R\to G}|G|^{-|R|}
-        \prod_{f\in\partial E_R}b_f(q;\theta_f,\sigma_f)
-        \prod_{f\in E_R}k_f(q;\beta_{h,f},\beta_{t,f}).
-        \label{eq:peps_parent_support_open_factors}
-    \end{align}
-    This is the coherent open bond vector in crossing and internal
-    head--tail coordinates.
-\end{definition}
-
-\begin{definition}[Numbered canonical tensors and open bond spaces]%
-    \label{def:peps_parent_support_canonical_tensor}
-    \lean{TNLean.PEPS.graphDressedAveragingSite_one}
-    \leanok
-    \uses{def:peps_parent_support_bond_coordinates,def:peps_parent_support_open_factors}
-    Let $a_v^{U,W}(\eta,\xi)$ be the dressed averaging site; $W=I$ gives the
-    unweighted averaging site. For arbitrary edge orientations $o$, the
-    numbered tensor $A(U,W,o,e)$ and open bond space $\mathcal S_R(U,W,o)$ are
-    defined in Definitions~\ref{def:peps_oriented_averaging_tensor}
-    and~\ref{def:peps_oriented_open_coefficients}, specializing at $o=0$ to the
-    ordered orientation.
-\end{definition}
-
 \begin{lemma}[Numbered regional ranges in open bond coordinates]%
     \label{thm:peps_parent_support_open_coordinates}
     \lean{TNLean.PEPS.regionInternalBondSlice_openRegionWeight}
     \leanok
-    \uses{def:peps_parent_support_canonical_tensor,def:peps_region_ground_space,def:peps_open_sector_slice}
+    \uses{def:peps_region_ground_space,def:peps_open_sector_slice}
     For any site family $a_v(\eta,\xi)$, numbering virtual and physical labels
     preserves every internal slice
     $\mathcal S_{R,\sigma}(\mathcal C_R\ket{\theta})$
@@ -523,7 +481,7 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     range with the open bond space for arbitrary edge orientations.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_graph_open_averaging_bond_state}
+    \uses{thm:peps_graph_open_region_contraction}
     Reindexing the virtual boundary sum and fixing $\sigma$ preserves every
     internal slice; the regional range identity is proved in full orientation
     generality in Lemma~\ref{thm:peps_oriented_open_range}.
@@ -568,70 +526,9 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
     $J_e\psi\in\operatorname{im}F^{\otimes E}$.
 \end{proof}
 
-\begin{lemma}[Bond-factor support of canonical parent vectors]%
-    \label{thm:peps_parent_support_factor_ranges}
-    \lean{TNLean.PEPS.graphRegionInternalBondSlice_mem_range_of_factors,
-        TNLean.PEPS.regionInternalBondSlice_mem_range_of_factors,
-        TNLean.PEPS.regionParentGroundSpace_mem_product_range_of_factors}
-    \leanok
-    \uses{def:peps_parent_support_canonical_tensor,def:peps_open_sector_slice}
-    Let $U:G\to\operatorname{Mat}_X(\C)$ be a representation of a
-    finite group, $WU(g)=U(g)W$ for all $g\in G$, and
-    $F:\C^Z\to\C^{X\times X}$ ($X,Z$ finite) satisfy
-    $\operatorname{vec}(W^2U(g))\in\operatorname{im}F$ for every $g\in G$.
-    Then $\mathcal S_{R,\sigma}\phi\in\operatorname{im}F^{\otimes E_R}$ for
-    every open column and every $\phi\in\mathcal G_R(A(U,W,e))$.
-    If every $f\in E$ lies in $E_{R_i}$ for some $R_i\in\mathcal R$, then
-    \begin{align}
-        J_e\mathcal P_{\mathcal R}(A(U,W,e))
-        \subseteq\operatorname{im}F^{\otimes E}.
-        \label{eq:peps_parent_support_factor_ranges}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_open_sector_weighted_slice,thm:peps_parent_support_internal_slices,thm:peps_parent_support_open_coordinates}
-    Choose $x_g\in\C^Z$ with $Fx_g=\operatorname{vec}(W^2U(g))$ and set
-    \begin{align}
-        \chi(\alpha)=\sum_{q:R\to G}c_R(\theta,\sigma;q)
-        \prod_{f=(t,h)\in E_R}x_{q_hq_t^{-1}}(\alpha_f).
-    \end{align}
-    By Lemma~\ref{thm:peps_open_sector_weighted_slice} and
-    Lemma~\ref{thm:peps_parent_support_open_coordinates},
-    $F^{\otimes E_R}\chi=\mathcal S_{R,\sigma}(\mathcal C_R(A(U,W,e))\ket{\theta})$,
-    and linearity extends this to $\mathcal G_R(A(U,W,e))$.
-    Lemma~\ref{thm:peps_parent_support_internal_slices} then gives~(\ref{eq:peps_parent_support_factor_ranges}).
-\end{proof}
-
-\begin{lemma}[Product multiplicity support of the repeated parent]%
-    \label{thm:peps_parent_support_repeated_ranges}
-    \lean{TNLean.PEPS.graphRegionInternalBondSlice_multiplicityRestored_mem_range,
-        TNLean.PEPS.regionInternalBondSlice_mem_fullMultiplicityRange,
-        TNLean.PEPS.regionParentGroundSpace_mem_product_fullMultiplicityRange}
-    \leanok
-    \uses{def:peps_parent_support_canonical_tensor,thm:peps_full_multiplicity_bond_map}
-    Let $d_i>0$ and let $D_i:G\to\operatorname{Mat}_{d_i}(\C)$ be
-    representations of a finite group. Put
-    $U'(g)=\bigoplus_i(D_i(g)\otimes I_{d_i})$, and let $F$ be the full
-    endpoint multiplicity map with multiplicity $d_i$
-    (Lemma~\ref{thm:peps_full_multiplicity_bond_map}). Then
-    $\mathcal S_{R,\sigma}\phi\in\operatorname{im}F^{\otimes E_R}$ for every
-    open column and every $\phi\in\mathcal G_R(A(U',I,e))$. For any
-    edge-covering family $\mathcal R$,
-    \begin{align}
-        J_e\mathcal P_{\mathcal R}(A(U',I,e))
-        \subseteq\operatorname{im}F^{\otimes E}.
-        \label{eq:peps_parent_support_repeated_ranges}
-    \end{align}
-    Neither irreducibility nor unitarity of the $D_i$ is assumed.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_open_sector_weighted_slice,thm:peps_coherent_multiplicity_transport,thm:peps_parent_support_open_coordinates,thm:peps_parent_support_internal_slices}
-    By Lemmas~\ref{thm:peps_open_sector_weighted_slice}
-    and~\ref{thm:peps_coherent_multiplicity_transport}, $F^{\otimes E_R}$ maps
-    the coherent sum with internal factors
-    $\operatorname{vec}(\bigoplus_i\sqrt{d_i}\,D_i(q_hq_t^{-1}))$ and boundary
-    coefficients $c_R^{U',I}(\theta,\sigma;q)$ to the open slice of $A(U',I,e)$.
-    Lemma~\ref{thm:peps_parent_support_open_coordinates} and linearity extend
-    this to $\mathcal G_R(A(U',I,e))$, and
-    Lemma~\ref{thm:peps_parent_support_internal_slices} yields~(\ref{eq:peps_parent_support_repeated_ranges}).
-\end{proof}
+For arbitrary native edge orientations $o$, the single-bond factor support and
+multiplicity-restored parent support are established in
+Section~\ref{sec:peps_oriented_open_contractions}
+(Lemma~\ref{thm:peps_oriented_parent_support}) and
+Section~\ref{sec:peps_oriented_copy_parent_transport}
+(Lemma~\ref{thm:peps_oriented_copy_parent_inverses}).

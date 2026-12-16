@@ -66,10 +66,7 @@ of a torus.
     \lean{TNLean.PEPS.graphOrientedOpenBoundaryFactor,
         TNLean.PEPS.graphOrientedOpenInternalFactor,
         TNLean.PEPS.graphOrientedOpenBondCoordinates,
-        TNLean.PEPS.graphOrientedOpenBondSpace,
-        TNLean.PEPS.graphOrientedOpenBoundaryFactor_false,
-        TNLean.PEPS.graphOrientedOpenInternalFactor_false,
-        TNLean.PEPS.graphOrientedOpenBondCoordinates_false}
+        TNLean.PEPS.graphOrientedOpenBondSpace}
     \leanok
     \uses{def:peps_oriented_averaging_tensor}
     Fix $q:R\to G$. On an internal edge $e=(t,h)$ define
@@ -98,9 +95,26 @@ of a torus.
         \label{eq:peps_oriented_open_span}
     \end{align}
     Here $z_e=(x_h,x_t)$ and $x$ lists the retained crossing endpoints.
-    Setting $o=0$ recovers each ordered boundary factor, internal factor,
-    open vector, and open span.
+    Setting $o=0$ specializes these oriented boundary factors, internal
+    factors, open vectors, and open spans to the ordered edge orientation.
 \end{definition}
+
+\begin{lemma}[Separating internal and crossing incidence products]%
+    \label{thm:peps_graph_open_incidence_product}
+    \lean{TNLean.PEPS.prod_region_incident_eq_internal_boundary}
+    \leanok
+    \uses{def:peps_region_half_edge_label_equiv}
+    In the regional incidence decomposition underlying
+    \cite[Sections~6.2 and~7]{Schuch2010PEPS}, for a region $R$ in a finite
+    simple graph, a product over its incidences equals the product of both
+    endpoint factors on each internal edge, multiplied by the product of the
+    single retained endpoint factor on each crossing edge.
+\end{lemma}
+\begin{proof}\leanok
+    Extending the incidence factors by $1$ outside $R$, regrouping the ambient
+    incidence product by edges, and separating internal edges from crossing
+    edges yields the decomposition.
+\end{proof}
 
 \begin{lemma}[The complete regional contraction range]%
     \label{thm:peps_oriented_open_range}
@@ -130,6 +144,7 @@ of a torus.
     all $\theta$, including entangled boundary vectors.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{thm:peps_graph_open_incidence_product,thm:peps_graph_open_region_contraction,lem:peps_region_half_edge_label_endpoints,thm:peps_monoid_hom_commuting_weight}
     Expanding $|G|^{-1}\sum_{g\in G}$ in~(\ref{eq:peps_oriented_site}) at each
     $v\in R$ gives $|G|^{-|R|}\sum_{q:R\to G}$ and factors over
     $\partial E_R\sqcup E_R$. Summing the internal virtual index on $e=(t,h)\in E_R$
@@ -201,7 +216,7 @@ of a torus.
         TNLean.PEPS.regionInternalBondSlice_mem_range_of_oriented_factors,
         TNLean.PEPS.regionParentGroundSpace_mem_product_range_of_oriented_factors}
     \leanok
-    \uses{def:peps_oriented_open_coefficients,def:peps_region_parent_hamiltonian}
+    \uses{def:peps_oriented_open_coefficients,def:peps_region_parent_hamiltonian,def:peps_open_sector_slice}
     Let $F:\C^Z\to\C^{X\times X}$. If $\operatorname{vec}(W^2U_g)$ and
     $\operatorname{vec}((W^2U_g)^{\mathsf T})$ belong to $\operatorname{im}F$
     for all $g\in G$, then $I_e(q)\in\operatorname{im}F$ for every $e\in E_R$
@@ -219,7 +234,7 @@ of a torus.
     $\mathcal P_{\mathcal R}(A^{U,W,o})$ lies in $\operatorname{im}F^{\otimes E}$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_oriented_open_range,thm:peps_parent_support_product_range}
+    \uses{thm:peps_oriented_open_range,thm:peps_parent_support_open_coordinates,thm:peps_parent_support_internal_slices,thm:peps_parent_support_product_range}
     By~(\ref{eq:peps_oriented_internal}), $I_e(q)\in\{\operatorname{vec}(W^2U_g),\operatorname{vec}((W^2U_g)^{\mathsf T})\}\subseteq\operatorname{im}F$.
     Choosing $F$-preimages of each $I_e(q)$ yields~(\ref{eq:peps_oriented_internal_support}),
     and Lemma~\ref{thm:peps_oriented_open_range} extends this by linearity to

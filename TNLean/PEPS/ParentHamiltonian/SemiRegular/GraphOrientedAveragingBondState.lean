@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.GInjective.GraphOpenBondFactors
+import QICLean.Algebra.MonoidAux
+import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
+import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
+import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondRegionBlocks
 
 /-!
@@ -34,6 +37,47 @@ variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 private abbrev RV (R : Finset V) := {v : V // v ∈ R}
 private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
+
+/-- The incidence product contains two factors on internal bonds and one on crossing bonds.
+Source: SCP10, lines 1765–1920 and 1935–1957, and Section 7, lines 2977–3019. -/
+theorem prod_region_incident_eq_internal_boundary (R : Finset V)
+    (F : (v : RV R) → IncidentEdge Γ v.val → ℂ) :
+    (∏ v : RV R, ∏ e : IncidentEdge Γ v.val, F v e) =
+    (∏ e : RI (Γ := Γ) R,
+      F ⟨e.val.val.1, e.property.1⟩ (edgeLeftIncident e.val) *
+      F ⟨e.val.val.2, e.property.2⟩ (edgeRightIncident e.val)) *
+    (∏ e : RB (Γ := Γ) R,
+      if h : e.val.val.1 ∈ R then F ⟨e.val.val.1, h⟩ (edgeLeftIncident e.val)
+      else F ⟨e.val.val.2, (e.property.resolve_left (fun h' => h h'.1)).2⟩
+        (edgeRightIncident e.val)) := by
+  classical
+  let f : (v : V) → IncidentEdge Γ v → ℂ := fun v e =>
+    if h : v ∈ R then F ⟨v, h⟩ e else 1
+  have he : (∏ v : RV R, ∏ e : IncidentEdge Γ v.val, F v e) =
+      ∏ v : RV R, ∏ e : IncidentEdge Γ v.val, f v.val e := by
+    apply Finset.prod_congr rfl
+    intro v _
+    apply Finset.prod_congr rfl
+    intro e _
+    simp only [f, dite_eq_left v.property]
+  rw [he, prod_region_incident_eq_prod_edge R f]
+  let i : Edge Γ → ℂ := fun e => if h : e.val.1 ∈ R ∧ e.val.2 ∈ R then
+    F ⟨e.val.1, h.1⟩ (edgeLeftIncident e) * F ⟨e.val.2, h.2⟩ (edgeRightIncident e) else 1
+  let b : Edge Γ → ℂ := fun e => if h : ManyBody.IsRegionBoundaryEdge R e then
+    if ht : e.val.1 ∈ R then F ⟨e.val.1, ht⟩ (edgeLeftIncident e)
+    else F ⟨e.val.2, (h.resolve_left (fun h' => ht h'.1)).2⟩ (edgeRightIncident e) else 1
+  have hk (e : Edge Γ) :
+      (if e.val.1 ∈ R then f e.val.1 (edgeLeftIncident e) else 1) *
+      (if e.val.2 ∈ R then f e.val.2 (edgeRightIncident e) else 1) = i e * b e := by
+    by_cases ht : e.val.1 ∈ R <;> by_cases hh : e.val.2 ∈ R <;>
+      simp [i, b, f, ManyBody.IsRegionBoundaryEdge, ht, hh]
+  simp_rw [hk]
+  rw [Finset.prod_mul_distrib]
+  dsimp only [i, b]
+  rw [Fintype.prod_dite]
+  simp only [Finset.prod_const_one, mul_one]
+  rw [Fintype.prod_dite]
+  simp only [Finset.prod_const_one, mul_one]
 
 /-- The native tail is the ordered first endpoint unless the orientation flag
 reverses the edge. Source: SCP10, Section 7, lines 2977–3019. -/
@@ -331,35 +375,5 @@ theorem regionBondPhysicalEquiv_mem_graphOrientedOpenBondSpace_iff {p : ℕ}
     exact (regionBondPhysicalEquiv e R).injective hEq ▸ hφ
   · intro hψ
     exact ⟨ψ, hψ, rfl⟩
-
-omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] in
-/-- Keeping the ordered orientation recovers the previous boundary factor.
-Source: SCP10, Section 7, lines 2977–3019. -/
-@[simp] theorem graphOrientedOpenBoundaryFactor_false
-    (U : G →* Matrix X X ℂ) (W : Matrix X X ℂ) (R : Finset V)
-    (q : RV R → G) (e : RB (Γ := Γ) R) (θ x : X) :
-    graphOrientedOpenBoundaryFactor U W (fun _ => false) R q e θ x =
-      graphOpenBoundaryFactor U W R q e θ x := by
-  simp only [graphOrientedOpenBoundaryFactor, graphOpenBoundaryFactor,
-    Bool.false_eq_true, ↓reduceIte]
-
-omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] in
-/-- Keeping the ordered orientation recovers the previous internal factor.
-Source: SCP10, Section 7, lines 2977–3019. -/
-@[simp] theorem graphOrientedOpenInternalFactor_false
-    (U : G →* Matrix X X ℂ) (W : Matrix X X ℂ) (R : Finset V)
-    (q : RV R → G) (e : RI (Γ := Γ) R) (x : X × X) :
-    graphOrientedOpenInternalFactor U W (fun _ => false) R q e x =
-      graphOpenInternalFactor U W R q e x := rfl
-
-/-- With every native edge ordered, the bond-coordinate expression is the
-previous open contraction. Source: SCP10, Section 7, lines 2977–3019. -/
-@[simp] theorem graphOrientedOpenBondCoordinates_false
-    (U : G →* Matrix X X ℂ) (W : Matrix X X ℂ)
-    (R : Finset V) (θ : RB (Γ := Γ) R → X) :
-    graphOrientedOpenBondCoordinates U W (fun _ => false) R θ =
-      graphOpenBondCoordinates U W R θ := by
-  rw [graphOrientedOpenBondCoordinates_eq_sum_prod, graphOpenBondCoordinates_eq_sum_prod]
-  simp only [graphOrientedOpenBoundaryFactor_false, graphOrientedOpenInternalFactor_false]
 
 end TNLean.PEPS
