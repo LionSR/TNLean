@@ -7,6 +7,8 @@ import QICLean.Algebra.Word.FunctionalWordComparison
 import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
 import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
 import TNLean.MPS.CanonicalForm.BlockPermutation
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 
 /-!
 # Symmetry of the isometric deformation for several normal blocks

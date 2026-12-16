@@ -9,7 +9,6 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.ParentHamiltonian.Deformation
 
 import TNLean.MPS.ParentHamiltonian.Deformation.BlockIsometricDeformationSymmetry
-import TNLean.MPS.ParentHamiltonian.Deformation.InjectiveIsometricDeformationSymmetry
 import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
 import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationCovariance
 import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry

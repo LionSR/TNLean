@@ -16,7 +16,6 @@ import TNLean.MPS.MPU.Index.GeneralIndexContinuity
 import TNLean.MPS.MPU.Index.IdentityIndex
 import TNLean.MPS.MPU.Index.IdentitySourceRanks
 import TNLean.MPS.MPU.Index.Index
-import TNLean.MPS.MPU.Index.IndexContinuity
 import TNLean.MPS.MPU.Index.IndexOfCanonicalForm
 import TNLean.MPS.MPU.Index.RawBlockedSourceRanks
 import TNLean.MPS.MPU.Index.RawBlockedTransient

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
-import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import Mathlib.Algebra.BigOperators.Intervals
 import QICLean.ManyBody.Sites.Lattice.Ring
 
