@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Combinatorics.FinSum
-import TNLean.MPS.Tensor.DirectSum.SectorWeightComparison
+import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
@@ -117,10 +117,10 @@ private lemma exists_nondecaying_overlap_of_nonzeroProportionalDecompositions
     exact hNot
   have hScalar : ∀ c : {j : Fin rA // j ∉ T},
       ∃ k : Fin rB, ∃ s : ℕ → ℂ, ∀ N : ℕ,
-        mpvState (A c.1) N = s N • mpvState (B k) N := by
+        mpvState (A c.val) N = s N • mpvState (B k) N := by
     intro c
-    obtain ⟨k, hk⟩ := hNotT_nondecay c.1 c.2
-    rcases periodicOverlapDichotomy (A c.1) (B k) (hPerA c.1) (hPerB k) with
+    obtain ⟨k, hk⟩ := hNotT_nondecay c.val c.property
+    rcases periodicOverlapDichotomy (A c.val) (B k) (hPerA c.val) (hPerB k) with
       hDecay | hRep
     · exact (hk hDecay).elim
     · obtain ⟨s, hs⟩ := mpvState_eq_smul_of_hetRepeatedBlocks hRep
@@ -129,16 +129,16 @@ private lemma exists_nondecaying_overlap_of_nonzeroProportionalDecompositions
   let : Fintype {j : Fin rA // j ∈ T} := Subtype.fintype (fun j ↦ j ∈ T)
   let : Fintype {j : Fin rA // j ∉ T} := Subtype.fintype (fun j ↦ j ∉ T)
   let dimC : Sum {j : Fin rA // j ∈ T} (Fin rB) → ℕ :=
-    Sum.elim (fun j ↦ dimA j.1) dimB
+    Sum.elim (fun j ↦ dimA j.val) dimB
   let C : (x : Sum {j : Fin rA // j ∈ T} (Fin rB)) → MPTensor α (Fin (dimC x)) :=
     Sum.rec (motive := fun x ↦ MPTensor α (Fin (dimC x)))
-      (fun j ↦ A j.1) (fun k ↦ B k)
+      (fun j ↦ A j.val) (fun k ↦ B k)
   let periodC : Sum {j : Fin rA // j ∈ T} (Fin rB) → ℕ :=
-    Sum.elim (fun j ↦ periodA j.1) periodB
+    Sum.elim (fun j ↦ periodA j.val) periodB
   have hPerC : ∀ x, IsPeriodic (periodC x) (C x) := by
     intro x
     cases x with
-    | inl j => simpa [C, dimC, periodC] using hPerA j.1
+    | inl j => simpa [C, dimC, periodC] using hPerA j.val
     | inr k => simpa [C, dimC, periodC] using hPerB k
   let pA : ℕ := ∏ j : Fin rA, periodA j
   let pB : ℕ := ∏ k : Fin rB, periodB k
@@ -153,7 +153,7 @@ private lemma exists_nondecaying_overlap_of_nonzeroProportionalDecompositions
     cases x with
     | inl j =>
         simpa [periodC, p] using dvd_mul_of_dvd_left
-          (Finset.dvd_prod_of_mem periodA (Finset.mem_univ j.1)) pB
+          (Finset.dvd_prod_of_mem periodA (Finset.mem_univ j.val)) pB
     | inr k =>
         simpa [periodC, p] using dvd_mul_of_dvd_right
           (Finset.dvd_prod_of_mem periodB (Finset.mem_univ k)) pA
@@ -164,20 +164,21 @@ private lemma exists_nondecaying_overlap_of_nonzeroProportionalDecompositions
     | inl i =>
         cases y with
         | inl j =>
-            have hij : i.1 ≠ j.1 := by
+            have hij : i.val ≠ j.val := by
               intro hij
               apply hxy
               exact congrArg Sum.inl (Subtype.ext hij)
-            rcases periodicOverlapDichotomy (A i.1) (A j.1) (hPerA i.1) (hPerA j.1) with
+            rcases periodicOverlapDichotomy (A i.val) (A j.val)
+                (hPerA i.val) (hPerA j.val) with
               hDecay | hRep
             · simpa [C, dimC] using hDecay
-            · exact absurd hRep (hNonRepA i.1 j.1 hij)
-        | inr k => simpa [C, dimC] using hTQ i.1 i.2 k
+            · exact absurd hRep (hNonRepA i.val j.val hij)
+        | inr k => simpa [C, dimC] using hTQ i.val i.property k
     | inr k =>
         cases y with
         | inl i =>
             simpa [C, dimC] using
-              tendsto_mpvOverlap_zero_swap (A i.1) (B k) (hTQ i.1 i.2 k)
+              tendsto_mpvOverlap_zero_swap (A i.val) (B k) (hTQ i.val i.property k)
         | inr l =>
             have hkl : k ≠ l := by
               intro hkl
@@ -240,13 +241,13 @@ private lemma exists_nondecaying_overlap_of_nonzeroProportionalDecompositions
           simp [Finset.smul_sum, smul_smul]
     have hLIN' : LinearIndependent ℂ
         (Sum.elim
-          (fun j : {j : Fin rA // j ∈ T} ↦ mpvState (A j.1) (p * N))
+          (fun j : {j : Fin rA // j ∈ T} ↦ mpvState (A j.val) (p * N))
           (fun k : Fin rB ↦ mpvState (B k) (p * N))) := by
       have hFamily :
           (fun x ↦ mpvState (C x) (p * N)) =
             Sum.elim
               (fun j : {j : Fin rA // j ∈ T} ↦
-                mpvState (A j.1) (p * N))
+                mpvState (A j.val) (p * N))
               (fun k : Fin rB ↦ mpvState (B k) (p * N)) := by
         funext x
         cases x <;> rfl

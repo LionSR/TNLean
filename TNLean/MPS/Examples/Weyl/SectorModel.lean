@@ -8,7 +8,7 @@ import TNLean.MPS.Examples.PVBS.PVBSPureWindowMatchingVolume
 import TNLean.MPS.ParentHamiltonian.Interaction.PhysicalSectorProjectorTransport
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
-import TNLean.MPS.Tensor.Physical.PhysicalEmbedding
+import TNLean.MPS.Tensor.Overlap
 
 /-!
 # A fixed interaction with an exceptional short-volume ground line

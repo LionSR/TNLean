@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BNTBlockDiagonalSourceNormalization
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BNTBlockDiagonalCrossing
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionProperty
-import TNLean.MPS.Tensor.GroundSpace.BoundaryMatrixBlock
+import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingTraceReconstruction
 import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.GroundSpaceSpanning
 import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.ManyBody.Sites.Lattice.SnakeOrder
-import TNLean.MPS.Tensor.VaryingBond.SnakeGridParameters
+import TNLean.MPS.Tensor.VaryingBond.RectangularIntervals
 import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
 import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
 import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
@@ -88,7 +88,7 @@ the side length. No entropy or interaction-count estimate is assumed.
 Source: area-law `eq:initial-local-tail-parameter` and the square-grid
 cutwidth comparison in the polynomial-PEPS manuscript, Section 1. -/
 theorem cutLogBudget_snakeGridPrefix_le {q : ℕ} (hq : 1 ≤ q) (R L k : ℕ) :
-    ManyBody.cutLogBudget (fun X : AdmissibleSupport (ManyBody.rectangularDomain L L) R ↦ X.1)
+    ManyBody.cutLogBudget (fun X : AdmissibleSupport (ManyBody.rectangularDomain L L) R ↦ X.val)
         (fun _ ↦ q) (snakePrefix L L k) ≤
       PEPS.AreaLaw.tailParameterConstant q R * ((L : ℝ) + 2) := by
   have hC := PEPS.AreaLaw.one_le_tailParameterConstant hq R
@@ -182,7 +182,8 @@ theorem exists_snakeGridMPS_of_uniformAreaLaw (harea : PEPS.AreaLaw.UniformAreaL
     exact h.trans (mul_le_mul_of_nonneg_left hc hC₀)
   have hbudget (k : ℕ) :
       Real.sqrt ((1 + J / Δ) *
-        ManyBody.cutLogBudget (fun X : AdmissibleSupport _ R ↦ X.1) (fun _ ↦ q) (A k)) ≤ s := by
+        ManyBody.cutLogBudget (fun X : AdmissibleSupport _ R ↦ X.val)
+          (fun _ ↦ q) (A k)) ≤ s := by
     apply Real.sqrt_le_sqrt
     dsimp [a]
     rw [mul_assoc]
@@ -204,9 +205,9 @@ theorem exists_snakeGridMPS_of_uniformAreaLaw (harea : PEPS.AreaLaw.UniformAreaL
     apply Real.exp_le_exp.mpr
     apply neg_le_neg
     have ht : 0 < Real.sqrt ((1 + J / Δ) *
-        ManyBody.cutLogBudget (fun X : AdmissibleSupport _ R ↦ X.1) (fun _ ↦ q) (A k)) := by
+        ManyBody.cutLogBudget (fun X : AdmissibleSupport _ R ↦ X.val) (fun _ ↦ q) (A k)) := by
       have hb' : 1 ≤
-          ManyBody.cutLogBudget (fun X : AdmissibleSupport _ R ↦ X.1) (fun _ ↦ q) (A k) :=
+          ManyBody.cutLogBudget (fun X : AdmissibleSupport _ R ↦ X.val) (fun _ ↦ q) (A k) :=
         Entropy.one_le_cutLogBudget _ _
       apply Real.sqrt_pos.mpr
       positivity

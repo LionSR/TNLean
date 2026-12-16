@@ -3567,7 +3567,7 @@ three-plaquette output measurement, and the routed reunion measurement.
   `TNLean/MPS/Examples/MultiBlock/ParityGraded.lean` (which dropped eight
   private product and matrix-unit lemmas in #8092).
 - **Abstraction:** `MPSTensor.isNormal_of_single_eq_two_words` in
-  `TNLean/MPS/Tensor/Words/NormalityFromTwoWords.lean`.
+  `TNLean/MPS/Tensor/Words/WordSpan.lean`.
 
 ### inner product of combinations of orthogonal sequences — promoted
 - **Pattern:**

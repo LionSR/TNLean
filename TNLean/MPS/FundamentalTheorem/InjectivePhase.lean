@@ -7,7 +7,7 @@ import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Tensor.Gauge.FiniteLength
 import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients
-import TNLean.MPS.Tensor.GroundSpace.Nonvanishing
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # The fundamental theorem for injective tensors up to a phase

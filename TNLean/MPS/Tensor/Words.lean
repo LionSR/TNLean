@@ -13,7 +13,6 @@ import TNLean.MPS.Tensor.Words.Basic
 import TNLean.MPS.Tensor.Words.CyclicTrace
 import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 import TNLean.MPS.Tensor.Words.LetterScaledNormality
-import TNLean.MPS.Tensor.Words.NormalityFromTwoWords
 import TNLean.MPS.Tensor.Words.OneSidedInverse
 import TNLean.MPS.Tensor.Words.ScaledNormality
 import TNLean.MPS.Tensor.Words.SplitIndexTrace

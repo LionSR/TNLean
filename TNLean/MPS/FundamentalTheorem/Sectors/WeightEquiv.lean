@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.BNT.SectorOverlap
-import TNLean.MPS.Tensor.DirectSum.SectorWeightComparison
+import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
 /-!
 # Matched-sector weight multiset equality and permutation extraction
@@ -24,7 +24,7 @@ the matched-sector coefficient identity:
 These statements are exact-algebraic: they consume only
 `power_sums_eq_of_eventually_eq_hetero` and
 `Matrix.sum_pow_eq_implies_card_eq_and_multiset_eq_of_le_max_card` from
-`SectorWeightComparison.lean`, together with a generic
+`SectorDecomposition.lean`, together with a generic
 `Multiset.map`-permutation extractor over `Fin n` proved by induction
 on `n`.  No dominant-pair-matching surface, drop-sector recursion, or
 Newton--Girard inversion is involved.

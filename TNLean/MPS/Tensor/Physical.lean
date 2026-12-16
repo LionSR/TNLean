@@ -11,7 +11,6 @@ Authors: TNLean contributors
 import TNLean.MPS.Tensor.Physical.BlockedPolar
 import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Tensor.Physical.BlockingTransfer
-import TNLean.MPS.Tensor.Physical.PhysicalEmbedding
 import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 import TNLean.MPS.Tensor.Physical.PhysicalMatrix
 import TNLean.MPS.Tensor.Physical.PhysicalRotation
