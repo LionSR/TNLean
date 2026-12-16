@@ -1,22 +1,84 @@
+\subsection{Subspin regroupings and controlled partial traces}
+
+\begin{definition}[Trace matrices of explicit $\eta$-data]
+    \label{def:mpdo_explicit_eta_trace_matrix}
+    \lean{MPOTensor.ExplicitEtaOperators.traceMatrix}
+    \lean{MPOTensor.ExplicitEtaOperators.traceMatrix_apply}
+    \lean{MPOTensor.ExplicitEtaOperators.traceMatrixRe}
+    \lean{MPOTensor.ExplicitEtaOperators.traceMatrixRe_apply}
+    \leanok
+    \uses{def:mpdo_explicit_eta_operators}
+    Every explicit neighboring $\eta$-family determines a sector-by-sector trace
+    matrix. We give both its complex-valued form and the real-part version,
+    which is the direct data for the real Perron--Frobenius matrix $T$ used
+    in the rank-one step.
+\end{definition}
+
+\begin{lemma}[Positivity of finite dependent block diagonals]
+    \label{thm:matrix_pos_semidef_block_diagonal}
+    \lean{Matrix.PosSemidef.blockDiagonal'}
+    \leanok
+    Let $(A_i)_{i\in I}$ be a finite family of positive semidefinite matrices,
+    where the size of $A_i$ may depend on $i$. Then the block-diagonal matrix
+    $\bigoplus_{i\in I}A_i$ is positive semidefinite.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Writing each $A_i=B_i^*B_i$ via its positive square root gives the
+    dependent block-diagonal factorization
+    $\bigoplus_i A_i=(\bigoplus_i B_i)^*(\bigoplus_i B_i)$.
+\end{proof}
+
+\begin{lemma}[Trace-one matrices have nonempty index spaces]
+    \label{lem:mpdo_trace_one_nonempty}
+    \lean{Matrix.nonempty_of_trace_eq_one}
+    \leanok
+    If a matrix indexed by a finite type has trace one, then its index type
+    is nonempty.
+\end{lemma}
+\begin{proof}
+    \leanok
+    A matrix on an empty index space has trace zero, contrary to the
+    hypothesis.
+\end{proof}
+
+\begin{definition}[Faithful uniform density matrix]
+    \label{def:mpdo_faithful_uniform_density}
+    \lean{Matrix.faithfulDensity}
+    \leanok
+    On a nonzero finite-dimensional space $H$, define
+    \begin{align}
+        \tau_H & =\frac{1}{\dim H}I_H. \notag
+    \end{align}
+\end{definition}
+
+\begin{lemma}[The uniform density matrix is faithful and normalized]
+    \label{thm:mpdo_faithful_uniform_density}
+    \lean{Matrix.faithfulDensity_posDef}
+    \lean{Matrix.faithfulDensity_trace}
+    \leanok
+    \uses{def:mpdo_faithful_uniform_density}
+    The matrix $\tau_H$ is positive definite and has trace one.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Since $\dim H>0$, the scalar $(\dim H)^{-1}$ is positive. Thus
+    $\tau_H$ is positive definite, and
+    $\tr(\tau_H)=(\dim H)^{-1}\dim H=1$.
+\end{proof}
+
 The generic controlled dependent partial trace, its diagonal blocks, and its
 trace-preserving completely positive property are developed in the companion
 volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the controlled dependent partial trace'', ``The controlled dependent partial trace is trace-preserving completely positive'']{QICLean2026Blueprint}.
 
 \begin{definition}[Two-site subspin regrouping]
     \label{def:mpdo_two_site_subspin_regrouping}
-    \lean{MPOTensor.ExplicitEtaOperators.PhysicalSectorIndex}
-    \lean{MPOTensor.ExplicitEtaOperators.OuterSubspinIndex}
-    \lean{MPOTensor.ExplicitEtaOperators.NeighborSubspinIndex}
-    \lean{MPOTensor.ExplicitEtaOperators.SectorSiteIndex}
-    \lean{MPOTensor.ExplicitEtaOperators.BoundarySubspinIndex}
-    \lean{MPOTensor.ExplicitEtaOperators.EtaPreparationIndex}
-    \lean{MPOTensor.ExplicitEtaOperators.twoSiteTraceRegroupEquiv}
-    \lean{MPOTensor.ExplicitEtaOperators.t0RegroupEquiv}
-    \lean{MPOTensor.ExplicitEtaOperators.etaShiftEquiv}
-    \lean{MPOTensor.ExplicitEtaOperators.s2ShiftEquiv}
+    \lean{MPOTensor.PhysicalSectorFactorization.SectorSiteIndex}
+    \lean{MPOTensor.PhysicalSectorFactorization.BoundarySubspinIndex}
+    \lean{MPOTensor.PhysicalSectorFactorization.S2PreparationIndex}
     \lean{MPOTensor.PhysicalSectorFactorization.t0RegroupEquiv}
     \leanok
-    \uses{def:mpdo_eta_structure,def:mpdo_physical_sector_factorization}
+    \uses{def:mpdo_physical_sector_factorization}
     Following the reorderings in
     \cite[Appendix~C.2, lines~1521--1522 and~1555--1559]
     {Cirac2016MPDO_arXiv}, regroup two sites in sector-adapted coordinates by
@@ -37,7 +99,6 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
 
 \begin{definition}[The two-site partial-trace map $\mathcal T_0$]
     \label{def:mpdo_t0_map}
-    \lean{MPOTensor.ExplicitEtaOperators.t0Map}
     \lean{MPOTensor.PhysicalSectorFactorization.t0Map}
     \leanok
     \uses{def:mpdo_two_site_subspin_regrouping}
@@ -54,7 +115,6 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
 
 \begin{lemma}[$\mathcal T_0$ is trace-preserving completely positive]
     \label{thm:mpdo_t0_map_cptp}
-    \lean{MPOTensor.ExplicitEtaOperators.t0Map_isChannel}
     \lean{MPOTensor.PhysicalSectorFactorization.t0Map_isChannel}
     \leanok
     \uses{def:mpdo_t0_map}
@@ -73,7 +133,6 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
 
 \begin{definition}[The two-site shift $\mathcal S_2$]
     \label{def:mpdo_s2_map}
-    \lean{MPOTensor.ExplicitEtaOperators.s2Map}
     \lean{MPOTensor.PhysicalSectorFactorization.s2ShiftEquiv,
         MPOTensor.PhysicalSectorFactorization.s2Map,
         MPOTensor.PhysicalSectorFactorization.s2Map_apply}
@@ -89,7 +148,6 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
 
 \begin{lemma}[$\mathcal S_2$ is trace-preserving completely positive]
     \label{thm:mpdo_s2_map_cptp}
-    \lean{MPOTensor.ExplicitEtaOperators.s2Map_isChannel}
     \lean{MPOTensor.PhysicalSectorFactorization.s2Map_isChannel}
     \leanok
     \uses{def:mpdo_s2_map}
@@ -105,17 +163,12 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
 
 \begin{definition}[Three-site subspin regrouping]
     \label{def:mpdo_three_site_subspin_regrouping}
-    \lean{MPOTensor.ExplicitEtaOperators.OmegaPreparationIndex}
-    \lean{MPOTensor.ExplicitEtaOperators.threeSiteTraceRegroupEquiv}
-    \lean{MPOTensor.ExplicitEtaOperators.s0RegroupEquiv}
-    \lean{MPOTensor.ExplicitEtaOperators.omegaShiftEquiv}
-    \lean{MPOTensor.ExplicitEtaOperators.t2ShiftEquiv}
     \lean{MPOTensor.PhysicalSectorFactorization.ThreeSiteMiddleIndex,
         MPOTensor.PhysicalSectorFactorization.S0PreparationIndex,
         MPOTensor.PhysicalSectorFactorization.s0RegroupEquiv,
         MPOTensor.PhysicalSectorFactorization.t2ShiftEquiv}
     \leanok
-    \uses{def:mpdo_two_site_subspin_regrouping,def:mpdo_eta_omega,def:mpdo_physical_sector_factorization}
+    \uses{def:mpdo_two_site_subspin_regrouping,def:mpdo_physical_sector_factorization}
     Following \cite[Appendix~C.2, lines~1535--1540 and~1547]
     {Cirac2016MPDO_arXiv}, regroup three sites by
     \begin{align}
@@ -137,7 +190,6 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
 
 \begin{definition}[The three-site partial-trace map $\mathcal S_0$]
     \label{def:mpdo_s0_map}
-    \lean{MPOTensor.ExplicitEtaOperators.s0Map}
     \lean{MPOTensor.PhysicalSectorFactorization.s0Map,
         MPOTensor.PhysicalSectorFactorization.s0Map_sameBlock_apply}
     \leanok
@@ -160,7 +212,6 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
 
 \begin{lemma}[$\mathcal S_0$ is trace-preserving completely positive]
     \label{thm:mpdo_s0_map_cptp}
-    \lean{MPOTensor.ExplicitEtaOperators.s0Map_isChannel}
     \lean{MPOTensor.PhysicalSectorFactorization.s0Map_isChannel}
     \leanok
     \uses{def:mpdo_s0_map}
@@ -180,7 +231,6 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
 
 \begin{definition}[The three-site shift $\mathcal T_2$]
     \label{def:mpdo_t2_map}
-    \lean{MPOTensor.ExplicitEtaOperators.t2Map}
     \lean{MPOTensor.PhysicalSectorFactorization.t2Map}
     \leanok
     \uses{def:mpdo_three_site_subspin_regrouping}
@@ -195,7 +245,6 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
 
 \begin{lemma}[$\mathcal T_2$ is trace-preserving completely positive]
     \label{thm:mpdo_t2_map_cptp}
-    \lean{MPOTensor.ExplicitEtaOperators.t2Map_isChannel}
     \lean{MPOTensor.PhysicalSectorFactorization.t2Map_isChannel}
     \leanok
     \uses{def:mpdo_t2_map}
@@ -207,78 +256,6 @@ volume~\cite[``Controlled dependent partial trace'', ``Diagonal blocks of the co
     If $\Phi_3$ is the three-site regrouping, then
     $\mathcal T_2=R_{\Phi_3^{-1}}$. It is therefore trace-preserving and
     completely positive by Theorem~\cite[``Equivalence reindexing is trace-preserving completely positive'']{QICLean2026Blueprint}.
-\end{proof}
-
-\begin{definition}[Fiberwise partial-trace maps]
-    \label{def:mpdo_fiberwise_partial_trace_maps}
-    \lean{MPOTensor.ExplicitEtaOperators.t0SectorMap}
-    \lean{MPOTensor.ExplicitEtaOperators.s0SectorMap}
-    \leanok
-    \uses{def:mpdo_two_site_subspin_regrouping,def:mpdo_three_site_subspin_regrouping}
-    For fixed sectors $(k,h)$, define the fiberwise form of $\mathcal T_0$ by
-    regrouping two sites and tracing $R_k\otimes L_h$. For fixed
-    $(k,l,h)$, define the fiberwise form of $\mathcal S_0$ by regrouping three
-    sites and tracing
-    $(R_k\otimes L_l)\otimes(R_l\otimes L_h)$.
-\end{definition}
-
-\begin{lemma}[The fiberwise partial traces are trace-preserving completely
-        positive]
-    \label{thm:mpdo_fiberwise_partial_trace_maps_cptp}
-    \lean{MPOTensor.ExplicitEtaOperators.t0SectorMap_isChannel}
-    \lean{MPOTensor.ExplicitEtaOperators.s0SectorMap_isChannel}
-    \leanok
-    \uses{def:mpdo_fiberwise_partial_trace_maps}
-    Every fiberwise form of $\mathcal T_0$ and $\mathcal S_0$ is
-    trace-preserving and completely positive.
-\end{lemma}
-\begin{proof}
-    \leanok
-
-    The fiberwise forms factor as
-    \begin{align}
-        \mathcal T_0^{(k,h)}
-         & =\tr_{R_k\otimes L_h}\circ R_{\phi_{k,h}}, \notag \\
-        \mathcal S_0^{(k,l,h)}
-         & =\tr_{(R_k\otimes L_l)\otimes(R_l\otimes L_h)}
-        \circ R_{\phi_{k,l,h}}, \notag
-    \end{align}
-    where $\phi_{k,h}$ is the two-site equivalence of
-    Definition~\ref{def:mpdo_two_site_subspin_regrouping} on the $(k,h)$
-    sector, $\phi_{k,l,h}$ is the three-site equivalence of
-    Definition~\ref{def:mpdo_three_site_subspin_regrouping} on the $(k,l,h)$
-    sector, and $R_\phi$ denotes equivalence reindexing. Both factors in each
-    composition are trace-preserving and completely positive, so the
-    composition is as well.
-\end{proof}
-
-\begin{definition}[Fiberwise shifts]
-    \label{def:mpdo_fiberwise_shifts}
-    \lean{MPOTensor.ExplicitEtaOperators.s2SectorMap}
-    \lean{MPOTensor.ExplicitEtaOperators.t2SectorMap}
-    \leanok
-    \uses{def:mpdo_two_site_subspin_regrouping,def:mpdo_three_site_subspin_regrouping}
-    On fixed sector pairs, define $\mathcal S_2$ and $\mathcal T_2$ by the
-    same inverse regroupings as the corresponding global shifts.
-\end{definition}
-
-\begin{lemma}[The fiberwise shifts are trace-preserving completely positive]
-    \label{thm:mpdo_fiberwise_shifts_cptp}
-    \lean{MPOTensor.ExplicitEtaOperators.s2SectorMap_isChannel}
-    \lean{MPOTensor.ExplicitEtaOperators.t2SectorMap_isChannel}
-    \leanok
-    \uses{def:mpdo_fiberwise_shifts}
-    Every fiberwise shift is trace-preserving and completely positive.
-\end{lemma}
-\begin{proof}
-    \leanok
-
-    The shifts $\mathcal S_2^{(k,h)}$ and $\mathcal T_2^{(k,h)}$ are
-    reindexings along the inverse two-site and three-site equivalences of
-    Definitions~\ref{def:mpdo_two_site_subspin_regrouping}
-    and~\ref{def:mpdo_three_site_subspin_regrouping}, respectively. They are
-    therefore trace-preserving and completely positive by
-    Theorem~\cite[``Equivalence reindexing is trace-preserving completely positive'']{QICLean2026Blueprint}.
 \end{proof}
 
 To record the domains and codomains, set
@@ -318,42 +295,3 @@ $\mathcal S_0$ traces the entire carrier $\mathcal H^{\Omega}_{k,h}$, including
 its direct sum over $l$. The shifts $\mathcal S_2$ and $\mathcal T_2$ are
 global reindexings, with all displayed tensor factors present at their inputs
 \cite[Appendix~C.2, lines~1521--1559]{Cirac2016MPDO_arXiv}.
-
-For the fiberwise maps, write
-\begin{align}
-    \mathcal A_2^{k,h}
-     & =\End\!\left((B_k^L\otimes B_k^R)\otimes(B_h^L\otimes B_h^R)\right),
-     &
-    \mathcal A_{\partial}^{k,h}
-     & =\End(B_k^L\otimes B_h^R), \notag                                                \\
-    \mathcal A_{\eta}^{k,h}
-     & =\End\!\left((B_k^L\otimes B_h^R)\otimes(B_k^R\otimes B_h^L)\right),
-     &
-    \mathcal A_{\Omega}^{k,h}
-     & =\End\!\left((B_k^L\otimes B_h^R)\otimes\mathcal H^{\Omega}_{k,h}\right), \notag \\
-    \mathcal A_3^{k,l,h}
-     & =\End\!\left((B_k^L\otimes B_k^R)\otimes(B_l^L\otimes B_l^R)
-    \otimes(B_h^L\otimes B_h^R)\right), \notag                                          \\
-    \mathcal A_3^{k,\bullet,h}
-     & =\End\!\left(\bigoplus_l
-    \bigl[(B_k^L\otimes B_k^R)\otimes(B_l^L\otimes B_l^R)
-            \otimes(B_h^L\otimes B_h^R)\bigr]\right). \notag
-\end{align}
-The map $\mathcal S_0^{(k,l,h)}$ fixes the middle sector $l$ before taking the
-partial trace; it is therefore distinct from the fixed-$(k,h)$ restriction of
-the global controlled map $\mathcal S_0$. The four fiberwise types are
-% Formula: T_0^(k,h), S_2^(k,h), S_0^(k,l,h), and T_2^(k,h) have the displayed
-% matrix-algebra domains and codomains. Ink: every blue stroke denotes a
-% trace-preserving completely positive map, and its label specifies the map.
-\par\noindent\hfil
-\begin{tikzcd}[channel, column sep=16mm, row sep=6mm]
-    \mathcal A_2^{k,h} \arrow[r, "\mathcal T_0^{(k,h)}"] &
-    \mathcal A_{\partial}^{k,h} \\
-    \mathcal A_{\eta}^{k,h} \arrow[r, "\mathcal S_2^{(k,h)}"] &
-    \mathcal A_2^{k,h} \\
-    \mathcal A_3^{k,l,h} \arrow[r, "\mathcal S_0^{(k,l,h)}"] &
-    \mathcal A_{\partial}^{k,h} \\
-    \mathcal A_{\Omega}^{k,h} \arrow[r, "\mathcal T_2^{(k,h)}"] &
-    \mathcal A_3^{k,\bullet,h}
-\end{tikzcd}
-\hfil\par

@@ -8,7 +8,6 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.MPDO.CommutingForm
 
-import TNLean.MPS.MPDO.CommutingForm.CommutingBondEtaBoundaryTrace
 import TNLean.MPS.MPDO.CommutingForm.FixedBondPositivePhysicalSectorConstructor
 import TNLean.MPS.MPDO.CommutingForm.FixedBondProductEtaTensor
 import TNLean.MPS.MPDO.CommutingForm.FixedBondProductTensor
