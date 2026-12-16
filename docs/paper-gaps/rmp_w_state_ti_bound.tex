@@ -9,7 +9,7 @@
 
 \title{The Translation-Invariant Bond-Dimension Lower Bound for the W State}
 \author{}
-\date{2026-06-17, revised 2026-12-01}
+\date{2026-06-17, revised 2026-12-16}
 
 \begin{document}
 \maketitle
@@ -296,175 +296,6 @@ absorbs blocks whose states differ only by a weight or a phase power, which is
 the merging behind the source's assumption that the block states are pairwise
 different \cite[lines~1329--1330]{PerezGarcia2007MPSReps}.
 
-\section{Primitive sectors at an arbitrary specified length}
-
-For every positive length $N$, put $p=\gcd(N,D!)$ and $M=N/p$. The
-positive-weight periodic decomposition of a tensor $A$ gives original blocks
-with periods $m_k\le D$. Blocks with $m_k\nmid N$ have zero vector at $N$.
-Every other period divides both $N$ and $D!$, hence divides $p$. Prescribed
-blocking therefore splits every surviving block into sectors of period
-$m_k/\gcd(m_k,p)=1$. Their positive dimensions sum to the dimension of the
-original block. Collecting the sectors gives
-\begin{align}
-    V^{(M)}(A^{[p]}) & =\sum_j c_jV^{(M)}(B_j),
-    \label{eq:rmp_w_state_ti_bound_finite_primitive} \\
-    \sum_jD_j & \le D,
-    \qquad 0<p\le D!,\quad p\mid N.
-    \notag
-\end{align}
-Each $c_j$ is nonzero, each $B_j$ is left-canonical and primitive (hence
-normal), and Shitov's quadratic quantum Wielandt bound gives a common
-injectivity length $L_D=\max\{1,D^2+2D-3\}$ in the blocked alphabet for the
-W-state specialization. If the original vector is $cW_N$, then
-\begin{align}
-    \sum_j c_jV^{(M)}(B_j)_\sigma & =cW_{Mp}(\widetilde\sigma)
-    \label{eq:rmp_w_state_ti_bound_finite_primitive_w}
-\end{align}
-for the flattened blocked configuration $\widetilde\sigma$. This equality is
-derived from the original W vector; a blocked W identity and primitive blocks
-are not supplied as assumptions. The construction includes arbitrary powers
-of small primes.\footnote{Formal declarations:
-\leanid{MPSTensor.exists_primitive_blocks_at_gcd_factorial} and
-\leanid{MPSTensor.exists_primitive_blocks_of_mpv_eq_smul_wIndicator}.}
-
-The factorial bound on $p$ does not give a polynomial estimate.
-The phase-grouping, cut-rank, and two-letter exclusion steps on these blocked
-primitive sectors are formalized in the next section, together with a sharper
-blocking divisor that yields a polynomial quartic ($O(D^4)$) bound on
-prime-power divisors. The subsequent section eliminates the
-least-common-multiple blocking factor altogether via smallest-sector
-propagation and direct cyclic-subspace separation to obtain an unconditional
-all-length cubic bound $N<36D^3$ ($D=\Omega(N^{1/3})$), strictly sharpening
-the review's $D^3\log D=\Omega(N)$ for every positive length $N$.
-
-\section{Unconditional and prime-power bounds}
-
-Given any expansion (\ref{eq:rmp_w_state_ti_bound_finite_primitive_w}) on the
-blocked alphabet $\{0,1\}^p$ ($p>0$) into primitive left-canonical sectors
-$B_j$ with total bond dimension at most $D$ and common injectivity length
-$L_0>0$, merging phase-equivalent blocks, discarding classes with zero summed
-coefficient, and applying simultaneous word-tuple spanning for left-canonical
-primitive blocks bounds the cut rank across a block bipartition from below by
-$\sum_i(D'_i)^2$. Because flattening a block concatenation yields a bit-string
-concatenation, the W-state cut-rank bound of $2$ forces at most two blocks,
-each of size $1\times1$. Restricting the blocked alphabet $\{0,1\}^p$ to the
-two letters $a_0=0^p$ (zero excitations) and $a_1=10^{p-1}$ (one excitation)
-evaluates the blocked words $a_1^ma_0^{M-m}$ to $c$ at $m=1$ and $0$ at
-$m=2,3$, contradicting the two-product-state exclusion. Hence
-\begin{align}
-    M & <2\max\bigl\{L_0,\,3(D-1)(L_0+1)\bigr\}.
-    \label{eq:rmp_w_state_ti_bound_blocked_primitive}
-\end{align}
-Setting $L_D=\max\{1,D^2+2D-3\}$ and
-$B_D=2\max\bigl\{L_D,3(D-1)(L_D+1)\bigr\}=O(D^3)$, applying
-(\ref{eq:rmp_w_state_ti_bound_blocked_primitive}) to
-(\ref{eq:rmp_w_state_ti_bound_finite_primitive_w}) at $p=\gcd(N,D!)$ and
-$L_0=L_D$ removes the squarefreeness restriction of
-(\ref{eq:rmp_w_state_ti_bound_squarefree}) completely: for \emph{every}
-positive length $N\ge1$ and every qubit tensor of bond dimension $D$ whose
-periodic vector is $c\ket{W_N}$ with $c\neq0$,
-\begin{align}
-    N & <\gcd(N,D!)\,B_D\le D!\,B_D.
-    \label{eq:rmp_w_state_ti_bound_unconditional}
-\end{align}
-In particular, every exact periodic representation of $\ket{W_N}$ satisfies
-$N<D!\,B_D$, and for every $D_0\in\mathbb N$ there is $N_0\in\mathbb N$ such
-that every periodic representation of $\ket{W_N}$ for $N\ge N_0$ has bond
-dimension $D>D_0$, even when the tensor may depend on $N$.\footnote{Formal
-declarations:
-\leanid{MPSTensor.lt_of_sum_mpv_eq_smul_wIndicator_blocked},
-\leanid{MPSTensor.lt_gcd_factorial_mul_of_mpv_eq_smul_wIndicator},
-\leanid{MPSTensor.lt_factorial_mul_of_mpv_eq_smul_wIndicator},
-\leanid{MPSTensor.lt_factorial_mul_of_isPeriodicWState}, and
-\leanid{MPSTensor.exists_length_forall_bondDim_gt_of_isPeriodicWState}.}
-
-More generally, the primitive-sector blocking construction applies to any
-positive divisor $b\mid N$ that is divisible by every period
-$m\in\{1,\ldots,D\}$ dividing $N$, yielding $N<bB_D$. Taking the smallest such
-divisor gives the sharper unconditional estimate
-\begin{align}
-    N & <\operatorname{lcm}\bigl\{m\in\{1,\ldots,D\} : m\mid N\bigr\}\,B_D.
-    \label{eq:rmp_w_state_ti_bound_lcm}
-\end{align}
-When $N=p^e$ is a prime power ($p$ prime, $e\ge0$), evaluating at a
-single-excitation configuration forces $D>0$, and every divisor $m\le D$ of
-$p^e$ is a power of $p$ dividing the largest power $p^t\le D$ with $t\le e$.
-Choosing $b=p^t\le D$ avoids the factorial and least-common-multiple blowup and
-yields the polynomial quartic bound
-\begin{align}
-    p^e & <D\,B_D=O(D^4).
-    \label{eq:rmp_w_state_ti_bound_prime_pow}
-\end{align}
-Combining (\ref{eq:rmp_w_state_ti_bound_prime_pow}) with isometric W-block
-compression (\leanid{MPSTensor.exists_wBlockCompression_of_dvd}) shows that
-\emph{every} prime-power divisor $p^e\mid N$ of an arbitrary represented
-length $N>0$ satisfies $p^e<D\,B_D$. In particular $D=\Omega(N^{1/4})$ along
-all prime-power lengths.\footnote{Formal declarations:
-\leanid{MPSTensor.lt_mul_of_mpv_eq_smul_wIndicator_of_dvd_periods},
-\leanid{MPSTensor.lt_lcm_divisors_mul_of_mpv_eq_smul_wIndicator},
-\leanid{MPSTensor.lt_mul_of_mpv_eq_smul_wIndicator_of_prime_pow}, and
-\leanid{MPSTensor.prime_pow_divisor_lt_of_mpv_eq_smul_wIndicator}.}
-
-\section{W blocking and prime-divisor bounds}
-
-For $k>0$ the local encoding
-\begin{align}
-    U_k|0\rangle & =|0\rangle^{\otimes k}, \\
-    U_k|1\rangle & =k^{-1/2}|W_k\rangle
-    \label{eq:rmp_w_state_ti_bound_block_encoding}
-\end{align}
-is an isometry, as in the blocking device of
-\cite[lines~2090--2097]{PerezGarcia2007MPSReps} applied to the W state of
-\cite[lines~2352--2361]{Cirac2021Matrix}. The W vector has squared norm $k$ and no vacuum component,
-so the two columns are orthonormal. At $m$ sites the tensor power satisfies
-\begin{align}
-    U_k^{\otimes m}|W_m\rangle                  & =k^{-1/2}|W_{mk}\rangle,
-    \label{eq:rmp_w_state_ti_bound_blocking} \\
-    U_k^{\otimes m}\frac{|W_m\rangle}{\sqrt m} & =\frac{|W_{mk}\rangle}{\sqrt{mk}}
-    \quad(m>0),
-    \label{eq:rmp_w_state_ti_bound_blocking_normalized}
-\end{align}
-with the existing flattening of consecutive physical blocks. The identities
-are derived from the coefficients, rather than assumed as blocking
-hypotheses.
-
-Consequently, any periodic tensor of bond dimension $D$ representing
-$cW_{mk}$ compresses, after physical blocking and the adjoint physical map,
-to a qubit tensor of the same bond dimension representing $c\sqrt k\,W_m$.
-No preservation of block injectivity or primitivity under this compression
-is asserted or needed: the prime-length theorem constructs its canonical
-reduction from the compressed tensor itself. For every positive $N$
-represented in this way with $c\neq0$ and every prime divisor $p\mid N$, with
-$L_D=\max\{1,D^2+2D-3\}$,
-\begin{align}
-    p & <2\max\bigl\{L_D,3(D-1)(L_D+1)\bigr\}=O(D^3).
-    \label{eq:rmp_w_state_ti_bound_prime_divisor}
-\end{align}
-For example, $N=2p$ is covered by a cubic bound on $p$, although it has a small
-divisor. This alone does not bound $N$ in terms of $D$ when all prime factors
-of $N$ are small. These are elementary consequences of the W vector, not
-additional source statements attributed to the review.\footnote{Formal
-declarations:
-\leanid{MPSTensor.piKronecker_wBlockEncoding_mulVec_normalized} and
-\leanid{MPSTensor.prime_divisor_lt_of_mpv_eq_smul_wIndicator}.}
-
-The same compression bounds any divisor $m\ge2$ of $N$ having no divisor
-between $2$ and $D$, rather than only prime divisors. Write
-$B_D=2\max\{L_D,3(D-1)(L_D+1)\}$. If $N$ is squarefree, then
-$m=N/\gcd(N,D!)$ is coprime to $D!$ and therefore has no divisor between
-$2$ and $D$. The divisor bound, with $m=1$ treated directly, gives
-\begin{align}
-    N & <\gcd(N,D!)B_D\le D!B_D.
-    \label{eq:rmp_w_state_ti_bound_squarefree}
-\end{align}
-This includes squarefree lengths with small prime factors. The factorial
-dependence does not yield a polynomial lower bound, and the argument does not
-cover arbitrary powers of small primes.
-The corresponding declarations are
-\leanid{MPSTensor.divisor_lt_of_mpv_eq_smul_wIndicator_of_no_small_divisor},
-\leanid{MPSTensor.lt_gcd_factorial_mul_of_mpv_eq_smul_wIndicator_of_squarefree}, and
-\leanid{MPSTensor.lt_factorial_mul_of_mpv_eq_smul_wIndicator_of_squarefree}.
-
 \section{Local fix: the single-block threshold}
 
 For $b=1$ the printed inequality $N/2\leq 3(b-1)(L_0+1)$ reads $N\leq0$. It
@@ -617,11 +448,6 @@ consequence (\ref{eq:rmp_w_state_ti_bound_polynomial_consequence}):
           with no divisor in $\{2,\ldots,D\}$ additionally obey the
           sharper-constant cubic bound (\ref{eq:rmp_w_state_ti_bound_prime})
           ($N<2\max\{L_D,3(D-1)(L_D+1)\}\approx 6D^3$).
-
-    \item Every prime-power divisor $p^e\mid N$ obeys the quartic blocking
-          bound (\ref{eq:rmp_w_state_ti_bound_prime_pow}) alongside the
-          sharper all-length cubic bound
-          (\ref{eq:rmp_w_state_ti_bound_all_lengths_poly}).
 \end{itemize}
 No asymptotic gap remains between the formalized bound and the source claims
 of Refs.~\cite{PerezGarcia2007MPSReps,Cirac2021Matrix}.
@@ -704,9 +530,7 @@ periodic multi-block cyclic separation yields:
           canonical, divisor, or squarefreeness assumption;
     \item the sharper-constant cubic bound (\ref{eq:rmp_w_state_ti_bound_prime})
           ($N<2\max\{L_D,3(D-1)(L_D+1)\}$) for primitive canonical forms, prime
-          lengths, and all lengths $N\ge2$ with no divisor between $2$ and $D$,
-          as well as the cubic prime-divisor bound
-          (\ref{eq:rmp_w_state_ti_bound_prime_divisor}).
+          lengths, and all lengths $N\ge2$ with no divisor between $2$ and $D$.
 \end{itemize}
 
 \bibliographystyle{alpha}

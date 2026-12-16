@@ -5704,16 +5704,15 @@ spectral split → block extraction → MPV calculation → strict bounds
   and `ManyBody.exists_pos_forall_hasEigenvalue` to turn a positive-semidefinite family of
   finite-volume Hamiltonians with an eventual uniform spectral gap (for `N ≥ N₀`) into a single
   uniform positive gap valid for all lengths `N ≥ k₀`.
-- **Seen:** eight sites across eight files —
+- **Seen:** seven sites across seven files —
   `TNLean/MPS/ParentHamiltonian/Interaction/ParentInteractionGap.lean:281`,
   `TNLean/MPS/ParentHamiltonian/Interaction/EventualKernelOpenGap.lean:83`,
   `TNLean/MPS/ParentHamiltonian/Blocking/BlockedFiniteGapTransport.lean:134`,
   `TNLean/MPS/ParentHamiltonian/Blocking/ResidueCoverGapCriterion.lean:81,300`,
   `TNLean/MPS/ParentHamiltonian/Periodic/PeriodicOpenParentGap.lean:97`,
-  `TNLean/MPS/ParentHamiltonian/Continuity/OpenGapContinuity.lean:92`,
-  `TNLean/MPS/ParentHamiltonian/Continuity/NormalOpenGapAtWielandtRange.lean:53`, and
-  `TNLean/MPS/Examples/PVBS/PVBSOpenChainGap.lean:833`.
+  `TNLean/MPS/ParentHamiltonian/Continuity/OpenGapContinuity.lean:92`, and
+  `TNLean/MPS/ParentHamiltonian/Continuity/NormalOpenGapAtWielandtRange.lean:53`.
 - **Proposed abstraction:** promote a shared lemma `ManyBody.exists_pos_forall_hasEigenvalue_of_eventually`
   taking a Hamiltonian family indexed by `ℕ`, its positive-semidefiniteness at every index `N ≥ k₀`,
   and an eventual uniform gap, returning a uniform positive gap for all `N ≥ k₀`, then refactor
-  the eight call sites in a dedicated cleanup follow-up.
+  the seven call sites in a dedicated cleanup follow-up.

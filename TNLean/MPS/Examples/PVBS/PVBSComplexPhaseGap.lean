@@ -16,16 +16,18 @@ Extends the one-species PVBS spectral analysis to an arbitrary complex parameter
 2. **Periodic one-particle dispersion and asymptotic tightness:** the Fourier modes
    `ψ_m = ∑_j e^{-i (2π m / N) j} |0⋯1_j⋯0⟩` have eigenvalues
    `ε_N(m) = 1 - (2μ / (1 + μ²)) cos(2π m / N + θ)`, attaining the bound when `(q / ‖q‖)^N = 1`
-   and satisfying `min_m ε_N(m) → (μ - 1)² / (1 + μ²)` as `N → ∞` for every phase `θ : ℝ`.
+   (in particular at zero phase `θ = 0` for all `N ≥ 2` and positive `μ ≠ 1`) and satisfying
+   `min_m ε_N(m) → (μ - 1)² / (1 + μ²)` as `N → ∞` for every phase `θ : ℝ`.
 3. **Open-chain one-particle exact spectrum (`N ≥ 2`):** on the one-particle sector, the canonical
    open-chain parent `parentChainInteraction (pvbsTensor q) 2 N` restricts to `B_qᴴ * B_q`, where
    `U_θᴴ (B_q B_qᴴ) U_θ` is the `(N - 1) × (N - 1)` real Dirichlet tridiagonal Toeplitz matrix with
    eigenvalues `1 - (2‖q‖ / (1 + ‖q‖²)) cos(π m / N)` (`m = 1, ..., N - 1`), independent of `θ`,
    giving the exact one-particle gap `1 - (2‖q‖ / (1 + ‖q‖²)) cos(π / N)`.
 
-**Scope restriction (one species; open chain restricted to one-particle sector):** the general
-multi-species thermodynamic gap conjecture and the open-chain multi-particle (`k ≥ 2`) gap remain
-open. See `docs/paper-gaps/bn12_pvbs_periodic_gap.tex`.
+**Scope restriction (one species; open chain restricted to one-particle sector):** this module
+treats the one-species model and restricts its open-chain spectrum to the one-particle sector; the
+multi-particle open-chain and general multi-species analyses are recorded in
+`docs/paper-gaps/bn12_pvbs_periodic_gap.tex`.
 
 ## References
 
@@ -344,7 +346,7 @@ private theorem gap_le_pvbsPeriodicDispersion (q : ℂ) {N : ℕ} (hN : 2 ≤ N)
   have : NeZero N := ⟨by omega⟩
   have heig := toEuclideanLin_hamiltonian_parentRingInteraction_pvbs_fourierMode ‖q‖ q.arg hN m
   rw [Complex.norm_mul_exp_arg_mul_I q] at heig
-  rcases hgap.2 _ (Module.End.hasEigenvalue_of_hasEigenvector
+  rcases hgap.right _ (Module.End.hasEigenvalue_of_hasEigenvector
     ⟨Module.End.mem_eigenspace_iff.mpr heig, pvbsFourierMode_ne_zero N m⟩) with h0 | hle
   · exact absurd (Complex.ofReal_injective h0) hpos.ne'
   · simpa only [zero_add] using Complex.real_le_real.mp hle
@@ -364,11 +366,27 @@ theorem hamiltonian_parentRingInteraction_pvbs_complex_gap_exact_of_phase_pow_eq
     have hq0 : q / (‖q‖ : ℂ) = Complex.exp ((q.arg : ℂ) * Complex.I) := by
       nth_rw 1 [← Complex.norm_mul_exp_arg_mul_I q]
       exact mul_div_cancel_left₀ _ (Complex.ofReal_ne_zero.mpr (norm_pos_iff.mpr hq).ne')
-    rw [hq0, ← Complex.exp_nat_mul] at hres; simpa [mul_assoc] using hres
+    rw [hq0, ← Complex.exp_natCast_mul] at hres; simpa [mul_assoc] using hres
   obtain ⟨m, hm⟩ := exists_pvbsPeriodicDispersion_eq_gap_of_exp_eq_one ‖q‖ q.arg (by omega) hexp
   have hc : 0 < (‖q‖ - 1) ^ 2 / (1 + ‖q‖ ^ 2) :=
     div_pos (sq_pos_of_ne_zero (sub_ne_zero.mpr hnorm)) (by positivity)
   exact hm ▸ gap_le_pvbsPeriodicDispersion q hN m (hm.symm ▸ hc) hgap
+
+/-- Zero-phase (`θ = 0`) specialization: the finite periodic one-species PVBS gap is exactly
+`(μ - 1)² / (1 + μ²)` for every positive noncritical hopping `μ` and every ring of `N ≥ 2` sites. -/
+theorem hamiltonian_parentRingInteraction_pvbs_gap_exact (μ : ℝ) (hμ : 0 < μ) (hμne : μ ≠ 1) :
+    0 < (μ - 1) ^ 2 / (1 + μ ^ 2) ∧ ∀ (N : ℕ) (hN : 2 ≤ N),
+      haveI : NeZero N := ⟨by omega⟩;
+      ManyBody.IsGapped (parentRingInteraction (pvbsTensor (μ : ℂ)) 2 N).hamiltonian 0
+        ((μ - 1) ^ 2 / (1 + μ ^ 2)) ∧
+      ∀ γ : ℝ, ManyBody.IsGapped (parentRingInteraction (pvbsTensor (μ : ℂ)) 2 N).hamiltonian 0 γ →
+        γ ≤ (μ - 1) ^ 2 / (1 + μ ^ 2) := by
+  have hnorm : ‖(μ : ℂ)‖ = μ := by rw [Complex.norm_real, Real.norm_of_nonneg hμ.le]
+  have hq : (μ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hμ.ne'
+  refine ⟨div_pos (sq_pos_of_ne_zero (sub_ne_zero.mpr hμne)) (by positivity), fun N hN => ?_⟩
+  simpa only [hnorm] using
+    hamiltonian_parentRingInteraction_pvbs_complex_gap_exact_of_phase_pow_eq_one
+      (μ : ℂ) hq (by rwa [hnorm]) hN (by rw [hnorm, div_self hq, one_pow])
 
 /-- Minimum periodic one-particle Fourier energy on a ring of `N` sites (zero for `N = 0`). -/
 noncomputable def pvbsPeriodicMinDispersion (μ θ : ℝ) (N : ℕ) : ℝ :=
@@ -424,9 +442,9 @@ theorem tendsto_pvbsPeriodicMinDispersion (μ : ℝ) (hμ : 0 ≤ μ) (θ : ℝ)
       (𝓝 ((μ - 1) ^ 2 / (1 + μ ^ 2))) :=
   tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds (tendsto_one_sub_cos_pi_div μ)
     (by filter_upwards [Filter.eventually_ge_atTop 1] with N hN
-        exact (pvbsPeriodicMinDispersion_bounds μ hμ θ hN).1)
+        exact (pvbsPeriodicMinDispersion_bounds μ hμ θ hN).left)
     (by filter_upwards [Filter.eventually_ge_atTop 1] with N hN
-        exact (pvbsPeriodicMinDispersion_bounds μ hμ θ hN).2)
+        exact (pvbsPeriodicMinDispersion_bounds μ hμ θ hN).right)
 
 /-- Asymptotic exactness of the periodic gap lower bound for every noncritical complex `q : ℂ`:
 any eventual uniform gap lower bound satisfies `γ ≤ (‖q‖ - 1)² / (1 + ‖q‖²)`. -/
@@ -714,7 +732,7 @@ private theorem hasEigenvalue_mem_of_orthogonal_eigenvectors
         (fun _ _ _ _ hx hy => by simp [inner_add_left, hx, hy])
         (fun _ _ _ hx => by simp [inner_smul_left, hx]) hu
     rw [hspan, Submodule.top_orthogonal_eq_bot, Submodule.mem_bot] at hw_orth
-    exact hw.2 hw_orth
+    exact hw.right hw_orth
   have hsym := (Matrix.isSymmetric_toEuclideanLin_iff.mpr hA) (v i) w
   rw [heig i, hw.apply_eq_smul, inner_smul_left, inner_smul_right, Complex.conj_ofReal] at hsym
   exact ⟨i, mul_right_cancel₀ hi hsym.symm⟩
@@ -775,7 +793,7 @@ private theorem pvbsOpenU_props (q : ℂ) {N : ℕ} (hN : 2 ≤ N) :
           ⟨by positivity, (pi_mul_succ_div_lt_pi hN m₁).le⟩
           ⟨by positivity, (pi_mul_succ_div_lt_pi hN m₂).le⟩ (by linarith)
         have hval := mul_left_cancel₀ Real.pi_pos.ne'
-          ((div_left_inj' (Nat.cast_ne_zero.mpr (by omega) : (N : ℝ) ≠ 0)).mp harg)
+          ((div_left_inj₀ (Nat.cast_ne_zero.mpr (by omega) : (N : ℝ) ≠ 0)).mp harg)
         exact hne (Fin.ext (by exact_mod_cast (show (m₁.val : ℝ) = m₂.val by linarith)))
       exact (mul_eq_zero.mp (show ((pvbsOpenDispersion 1 N m₁ - pvbsOpenDispersion 1 N m₂ : ℝ) : ℂ)
           * _ = 0 by push_cast; linear_combination hsym)).resolve_left
@@ -915,7 +933,7 @@ theorem isGapped_pvbsOpenOneParticle_exact (q : ℂ) {N : ℕ} (hN : 2 ≤ N) :
   refine ⟨ManyBody.isGapped_zero_iff.mpr ⟨fun hbot => ?_, fun c hc => ?_⟩, fun γ hgap => ?_⟩
   · obtain ⟨w, hw⟩ :=
       ((hasEigenvalue_pvbsOpenOneParticle_iff q hN 0).mpr (Or.inl rfl)).exists_hasEigenvector
-    exact hw.2 ((Submodule.mem_bot ℂ).mp (hbot ▸ by simpa [ManyBody.groundSpace] using hw.1))
+    exact hw.right ((Submodule.mem_bot ℂ).mp (hbot ▸ by simpa [ManyBody.groundSpace] using hw.left))
   · rcases (hasEigenvalue_pvbsOpenOneParticle_iff q hN c).mp hc with rfl | ⟨m, rfl⟩
     · exact Or.inl rfl
     · right; rw [Complex.real_le_real, pvbsOpenDispersion]
@@ -925,7 +943,7 @@ theorem isGapped_pvbsOpenOneParticle_exact (q : ℂ) {N : ℕ} (hN : 2 ≤ N) :
           hNpos.le
       nlinarith [Real.cos_le_cos_of_nonneg_of_le_pi (by positivity)
         (pi_mul_succ_div_lt_pi hN m).le hle1]
-  · rcases hgap.2 _ ((hasEigenvalue_pvbsOpenOneParticle_iff q hN
+  · rcases hgap.right _ ((hasEigenvalue_pvbsOpenOneParticle_iff q hN
       (pvbsOpenDispersion ‖q‖ N ⟨0, by omega⟩ : ℂ)).mpr (Or.inr ⟨⟨0, by omega⟩, rfl⟩)) with h0 | hle
     · exact absurd (Complex.ofReal_injective h0)
         (pvbsOpenDispersion_pos ‖q‖ (norm_nonneg q) hN ⟨0, by omega⟩).ne'
@@ -939,7 +957,7 @@ theorem hamiltonian_parentChainInteraction_pvbs_gap_le_open_oneParticle (q : ℂ
     γ ≤ 1 - (2 * ‖q‖ / (1 + ‖q‖ ^ 2)) * Real.cos (Real.pi / N) := by
   obtain ⟨hne, heig⟩ :=
     toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_openMode q hN ⟨0, by omega⟩
-  rcases hgap.2 _ (Module.End.hasEigenvalue_of_hasEigenvector
+  rcases hgap.right _ (Module.End.hasEigenvalue_of_hasEigenvector
     ⟨Module.End.mem_eigenspace_iff.mpr heig, hne⟩) with h0 | hle
   · exact absurd (Complex.ofReal_injective h0)
       (pvbsOpenDispersion_pos ‖q‖ (norm_nonneg q) hN ⟨0, by omega⟩).ne'

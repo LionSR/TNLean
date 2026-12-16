@@ -59,32 +59,6 @@
     Theorem~\ref{thm:wielandt_general} gives the common injectivity length.
 \end{proof}
 
-\begin{lemma}[Primitive expansion of a blocked W vector at arbitrary length]
-    \label{lem:w_state_finite_length_primitive_blocks}
-    \lean{MPSTensor.exists_primitive_blocks_of_mpv_eq_smul_wIndicator}
-    \leanok
-    \uses{lem:finite_length_primitive_blocks, lem:eval_word_block}
-    Suppose the periodic vector of a qubit tensor $A$ on $N>0$ sites is
-    $cW_N$, for any $c\in\C$. Put $p=\gcd(N,D!)$ and $M=N/p$.
-    There are blocks and coefficients with all the properties of
-    Lemma~\ref{lem:finite_length_primitive_blocks} such that, for every
-    blocked configuration $\sigma$, with flattened configuration
-    $\widetilde\sigma$,
-    \begin{align}
-        \sum_j c_j V^{(M)}(B_j)_\sigma
-         & =cW_{Mp}(\widetilde\sigma).
-        \label{eq:w_state_finite_length_primitive_blocks}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:finite_length_primitive_blocks, lem:eval_word_block}
-    Apply Lemma~\ref{lem:finite_length_primitive_blocks}. By
-    Lemma~\ref{lem:eval_word_block}, the blocked coefficient is the
-    original coefficient on $Mp=N$ flattened sites. Substitution of the
-    original W-vector equality gives
-    (\ref{eq:w_state_finite_length_primitive_blocks}).
-\end{proof}
-
 \begin{definition}[$p$-divisible CP map]
     \label{def:p_divisible_channel}
     \lean{MPSTensor.IsPDivisibleChannel}

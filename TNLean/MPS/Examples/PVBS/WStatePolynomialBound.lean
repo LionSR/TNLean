@@ -21,10 +21,9 @@ multiple of the `N`-site W state satisfies an unconditional cubic upper bound on
 i.e. `D = Ω(N^{1/3})`, strictly sharper than the review's `D³ log D = Ω(N)`
 (`arXiv:2011.12127`, line 2362) across all positive lengths `N > 0`.
 
-Unlike `WStateCanonicalBound` (which requires `N` to have no divisor in `[2, D]`) and
-`WStateDivisorBound` (which requires `Squarefree N` and loses a factorial factor `D!`), this
+Unlike `WStateCanonicalBound` (which requires `N` to have no divisor in `[2, D]`), this
 bound holds for **every** positive integer `N` — including powers of `2` and arbitrary smooth
-composite lengths — with no canonical-form, injectivity, or squarefree hypothesis on `A` or `N`.
+composite lengths — with no canonical-form, injectivity, or divisor hypothesis on `A` or `N`.
 
 The key inputs are Shitov's quadratic quantum Wielandt bound (`s_*² + 2 s_* - 3`) applied to the
 smallest cyclic sector `s_* ≤ D / m` and propagated to every sector at blocked length `k_* + 1`
@@ -42,10 +41,6 @@ surviving periodic blocks directly inside their cyclic matrix subspaces without 
 * Yaroslav Shitov, *Growth in Matrix Algebras and a Conjecture of Pérez-García, Verstraete,
   Wolf and Cirac*, Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6.
 -/
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 noncomputable section
 
@@ -89,7 +84,8 @@ private theorem sum_finrank_projRange_eq {D m : ℕ} [NeZero m]
         simp only [φ, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec_sum]
         rw [Finset.sum_eq_single u]
         · obtain ⟨x, hx⟩ := (h u).property
-          rw [← hx, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, (hProj u).2]
+          rw [← hx, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
+            (hProj u).right]
         · intro v _ hvu
           obtain ⟨x, hx⟩ := (h v).property
           rw [← hx, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
@@ -136,12 +132,13 @@ theorem sum_mul_finrank_projRange_le_dualCyclic {D m : ℕ} [NeZero m]
       obtain ⟨y, hy⟩ := (f v ⟨Q v *ᵥ x, ⟨x, rfl⟩⟩).property
       have h1 : Q (v + (R : ZMod m)) *ᵥ (f v ⟨Q v *ᵥ x, ⟨x, rfl⟩⟩).val =
           (f v ⟨Q v *ᵥ x, ⟨x, rfl⟩⟩).val := by
-        rw [← hy, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, (hProj _).2]
+        rw [← hy, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
+          (hProj _).right]
       have h2 : (⟨Q v *ᵥ (Q v *ᵥ x), ⟨Q v *ᵥ x, rfl⟩⟩ : projRange (Q v)) =
           ⟨Q v *ᵥ x, ⟨x, rfl⟩⟩ :=
         Subtype.ext (by
           change Q v *ᵥ (Q v *ᵥ x) = Q v *ᵥ x
-          rw [Matrix.mulVec_mulVec, (hProj v).2])
+          rw [Matrix.mulVec_mulVec, (hProj v).right])
       rw [h1, h2]
     · intro u _ huv
       simp only [Submodule.coe_subtype, projMap, LinearMap.coe_mk,
@@ -189,7 +186,7 @@ theorem sum_mul_finrank_projRange_le_dualCyclic {D m : ℕ} [NeZero m]
           Subtype.ext (by
             change Q u *ᵥ y.val = y.val
             rw [← hz, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
-              (hProj u).2])
+              (hProj u).right])
         rw [hy]
       · intro v _ hvu
         simp only [LinearMap.comp_apply, Submodule.coe_subtype, projMap, LinearMap.coe_mk,
@@ -237,7 +234,7 @@ private theorem exists_mul_mul_eq_smul_of_finrank_projRange_eq_one {D : ℕ}
   have htx : P *ᵥ x = t • v.val := (congrArg Subtype.val ht).symm
   have hQv : P *ᵥ v.val = v.val := by
     obtain ⟨y, hy⟩ := v.property
-    rw [← hy, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hP.2]
+    rw [← hy, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hP.right]
   have hMtv : M *ᵥ v.val = lam • v.val := (congrArg Subtype.val hlam).symm
   simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec,
     Matrix.smul_mulVec, htx, Matrix.mulVec_smul, hMtv, hQv, smul_smul, mul_comm]
@@ -254,7 +251,7 @@ private theorem trace_eq_one_of_finrank_projRange_eq_one {D : ℕ}
   have hv_ne : v.val ≠ 0 := fun h ↦ hv (Subtype.ext h)
   have hQv : P *ᵥ v.val = v.val := by
     obtain ⟨z, hz⟩ := v.property
-    rw [← hz, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hP.2]
+    rw [← hz, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hP.right]
   have hnorm_pos : 0 < (star v.val ⬝ᵥ v.val).re := by
     have hre : (star v.val ⬝ᵥ v.val).re = ∑ i : Fin D, ‖v.val i‖ ^ 2 := by
       simp only [dotProduct, Pi.star_apply, Complex.re_sum, Complex.star_def, Complex.conj_mul',
@@ -293,7 +290,7 @@ private theorem trace_eq_one_of_finrank_projRange_eq_one {D : ℕ}
     have hcoef : star e ⬝ᵥ z = t * (r : ℂ) := by
       calc star e ⬝ᵥ z = star (P *ᵥ e) ⬝ᵥ z := by rw [hQe]
         _ = star e ⬝ᵥ (P *ᵥ z) := by
-            rw [Matrix.star_mulVec, hP.1.eq, ← Matrix.dotProduct_mulVec]
+            rw [Matrix.star_mulVec, hP.left.eq, ← Matrix.dotProduct_mulVec]
         _ = star e ⬝ᵥ ((t * (r : ℂ)) • e) := by rw [htz]
         _ = (t * (r : ℂ)) * (star e ⬝ᵥ e) := dotProduct_smul _ _ _
         _ = t * (r : ℂ) := by rw [he_norm, mul_one]
@@ -381,14 +378,14 @@ private theorem not_single_period_two_wIndicator {D N : ℕ} (A : MPSTensor 2 D)
       Q u * X = X * Q u → Q u * Y = Y * Q u →
       Q u * (X * Y) * Q u = (Q u * X * Q u) * (Q u * Y * Q u) := fun u X Y hX hY ↦ by
     have h1 : Q u * X * Q u = Q u * X := by
-      rw [Matrix.mul_assoc, ← hX, ← Matrix.mul_assoc, (hProj u).2]
+      rw [Matrix.mul_assoc, ← hX, ← Matrix.mul_assoc, (hProj u).right]
     have h2 : Q u * Y * Q u = Q u * Y := by
-      rw [Matrix.mul_assoc, ← hY, ← Matrix.mul_assoc, (hProj u).2]
+      rw [Matrix.mul_assoc, ← hY, ← Matrix.mul_assoc, (hProj u).right]
     have h3 : Q u * (X * Y) * Q u = Q u * (X * Y) := by
-      rw [Matrix.mul_assoc, ← (Commute.mul_right hX hY).eq, ← Matrix.mul_assoc, (hProj u).2]
+      rw [Matrix.mul_assoc, ← (Commute.mul_right hX hY).eq, ← Matrix.mul_assoc, (hProj u).right]
     calc Q u * (X * Y) * Q u
         = Q u * (X * Y) := h3
-      _ = (Q u * Q u) * (X * Y) := by rw [(hProj u).2]
+      _ = (Q u * Q u) * (X * Y) := by rw [(hProj u).right]
       _ = Q u * (Q u * X) * Y := by simp only [Matrix.mul_assoc]
       _ = Q u * (X * Q u) * Y := by rw [hX]
       _ = (Q u * X) * (Q u * Y) := by simp only [Matrix.mul_assoc]
@@ -397,7 +394,7 @@ private theorem not_single_period_two_wIndicator {D N : ℕ} (A : MPSTensor 2 D)
       Q u * M = M * Q u → Q u * M * Q u = lam • Q u → ∀ t : ℕ,
       Q u * M ^ t * Q u = lam ^ t • Q u := fun u M lam hcm hsc t ↦ by
     induction t with
-    | zero => simp [(hProj u).2]
+    | zero => simp [(hProj u).right]
     | succ n ih =>
       calc Q u * M ^ (n + 1) * Q u
           = Q u * (M ^ n * M) * Q u := by rw [pow_succ]
@@ -405,7 +402,7 @@ private theorem not_single_period_two_wIndicator {D N : ℕ} (A : MPSTensor 2 D)
             hproj_mul u (M ^ n) M (Commute.pow_right hcm n).eq hcm
         _ = (lam ^ n • Q u) * (lam • Q u) := by rw [ih, hsc]
         _ = lam ^ (n + 1) • Q u := by
-            rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, (hProj u).2, ← pow_succ]
+            rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, (hProj u).right, ← pow_succ]
   have htrace_w : Matrix.trace (Kraus.evalWord A w) =
       ∑ i : Fin 2, y (i : ZMod 2) ^ m * x (i : ZMod 2) ^ (k - m) := by
     rw [heval_w]
@@ -422,7 +419,7 @@ private theorem not_single_period_two_wIndicator {D N : ℕ} (A : MPSTensor 2 D)
             calc ∑ u : ZMod 2, Q u * ((A 1 * A 0) ^ m * (A 0 * A 0) ^ (k - m)) * Q u
                 = ∑ u : ZMod 2, Q u * ((A 1 * A 0) ^ m * (A 0 * A 0) ^ (k - m)) := by
                   refine Finset.sum_congr rfl fun u _ ↦ ?_
-                  rw [Matrix.mul_assoc, ← hcm_prod u, ← Matrix.mul_assoc, (hProj u).2]
+                  rw [Matrix.mul_assoc, ← hcm_prod u, ← Matrix.mul_assoc, (hProj u).right]
               _ = (∑ u : ZMod 2, Q u) * ((A 1 * A 0) ^ m * (A 0 * A 0) ^ (k - m)) :=
                   (Matrix.sum_mul _ _ _).symm
               _ = _ := by rw [hSum, Matrix.one_mul]
@@ -433,8 +430,8 @@ private theorem not_single_period_two_wIndicator {D N : ℕ} (A : MPSTensor 2 D)
               (Commute.pow_right (hcomm2 0 0 u) (k - m)).eq,
             hQpow u _ _ (hcomm2 1 0 u) (hy u) m,
             hQpow u _ _ (hcomm2 0 0 u) (hx u) (k - m),
-            Matrix.smul_mul, Matrix.mul_smul, smul_smul, (hProj u).2, Matrix.trace_smul, htrQ u,
-            smul_eq_mul, mul_one]
+            Matrix.smul_mul, Matrix.mul_smul, smul_smul, (hProj u).right, Matrix.trace_smul,
+            htrQ u, smul_eq_mul, mul_one]
       _ = ∑ i : Fin 2, y (i : ZMod 2) ^ m * x (i : ZMod 2) ^ (k - m) := by
           have huniv : (Finset.univ : Finset (ZMod 2)) = {0, 1} := by decide
           rw [huniv, Finset.sum_pair (by decide), Fin.sum_univ_two]
@@ -547,7 +544,7 @@ private theorem sum_mul_finrank_projRange_le_two_of_blocks
       by_cases hkj : k = j
       · subst hkj
         rw [Pi.single_eq_same]
-        exact (conjTranspose_mem_cyclicMatrixSubspace_iff (fun u ↦ ((C k).proj u).1)).mpr
+        exact (conjTranspose_mem_cyclicMatrixSubspace_iff (fun u ↦ ((C k).proj u).left)).mpr
           (Y k).property
       · rw [Pi.single_eq_of_ne hkj]; exact Submodule.zero_mem _
     have hker : Submodule.span ℂ (Set.range fun σ : Cfg 2 R ↦
@@ -882,8 +879,10 @@ theorem lt_periodic_wState_poly_bound {D N : ℕ}
   let m : Fin b → ℕ := fun j ↦ period (idx j)
   let B : (j : Fin b) → MPSTensor 2 (d j) := fun j ↦ blocks (idx j)
   let coef : Fin b → ℂ := fun j ↦ rawCoef (eS j).val
-  have hcoef_ne : ∀ j : Fin b, coef j ≠ 0 := fun j ↦ (Finset.mem_filter.mp (eS j).property).2.1
-  have hm_dvd : ∀ j : Fin b, m j ∣ N := fun j ↦ (Finset.mem_filter.mp (eS j).property).2.2
+  have hcoef_ne : ∀ j : Fin b, coef j ≠ 0 :=
+    fun j ↦ (Finset.mem_filter.mp (eS j).property).right.left
+  have hm_dvd : ∀ j : Fin b, m j ∣ N :=
+    fun j ↦ (Finset.mem_filter.mp (eS j).property).right.right
   have hPerB : ∀ j : Fin b, IsPeriodic (m j) (B j) := fun j ↦ hPer (idx j)
   have : ∀ j : Fin b, NeZero (m j) := fun j ↦ ⟨(hPerB j).period_pos.ne'⟩
   have hidx_inj : Function.Injective idx := fun j₁ j₂ h ↦
@@ -913,8 +912,8 @@ theorem lt_periodic_wState_poly_bound {D N : ℕ}
       Nonempty (PeriodicCyclicSpanData (B j) (m j) (periodicWordSpanBound D)) :=
     fun j ↦ exists_cyclic_wordSpan_eq_of_isPeriodic (B j) (hPerB j) (hd_le j)
   exact not_ge_two_mul_periodicMultiBlockSpanLength_of_blocks B coef hD_pos hN hN_ge hb_le hd_le
-    (fun j ↦ (hC_ex j).1) hPerB hm_dvd hcoef_ne hc hDistinct
-    (fun j ↦ Classical.choice (hC_ex j).2) hWB
+    (fun j ↦ (hC_ex j).left) hPerB hm_dvd hcoef_ne hc hDistinct
+    (fun j ↦ Classical.choice (hC_ex j).right) hWB
 
 /-- **Unconditional all-length cubic W-state bound `N < 36 * D ^ 3`:**
 every translation-invariant MPS representation of a nonzero multiple of the `N`-site W state at
