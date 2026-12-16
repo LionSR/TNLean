@@ -189,41 +189,6 @@ end FusionRingAndUnitaryUpgrade
 
 section UnconditionalInvariance
 
-private theorem isNormal_rotatePhysical_isometry'' {d₀ d D : ℕ} {A : MPSTensor d₀ D}
-    {E : Matrix (Fin d) (Fin d₀) ℂ} (hIso : Eᴴ * E = 1) (hA : Kraus.IsNormal A) :
-    Kraus.IsNormal (rotatePhysical E A) := by
-  obtain ⟨L, hL, hInj⟩ := hA; refine ⟨L, hL, ?_⟩
-  have hstep : ∀ j : Fin d₀, A j = ∑ i : Fin d, star (E i j) • rotatePhysical E A i := fun j ↦ by
-    simp only [rotatePhysical_apply, Finset.smul_sum, smul_smul]; rw [Finset.sum_comm]
-    have hcol : ∀ k : Fin d₀, ∑ i : Fin d, star (E i j) * E i k = if j = k then 1 else 0 :=
-      fun k ↦ by
-        simpa [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply] using
-          congrFun (congrFun hIso j) k
-    simp only [← Finset.sum_smul, hcol, ite_smul, one_smul, zero_smul,
-      Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
-  have hGen : ∀ (k : ℕ) (σ : Fin k → Fin d₀),
-      Kraus.evalWord A (List.ofFn σ) ∈ Kraus.wordSpan (rotatePhysical E A) k := fun k ↦ by
-    induction k with
-    | zero => intro _; exact Submodule.subset_span ⟨Fin.elim0, by simp⟩
-    | succ k ih =>
-      intro σ; rw [List.ofFn_succ, Kraus.evalWord_cons, hstep (σ 0), Matrix.sum_mul]
-      refine Submodule.sum_mem _ fun i _ ↦ by
-        rw [Matrix.smul_mul]; refine Submodule.smul_mem _ _ ?_
-        have hMul : ∀ Z ∈ Kraus.wordSpan (rotatePhysical E A) k,
-            rotatePhysical E A i * Z ∈ Kraus.wordSpan (rotatePhysical E A) (k + 1) := by
-          intro Z hZ; induction hZ using Submodule.span_induction with
-          | mem _ hY =>
-            obtain ⟨τ, rfl⟩ := hY
-            exact Submodule.subset_span
-              ⟨Fin.cons i τ, by simp [List.ofFn_succ, Kraus.evalWord_cons]⟩
-          | zero => simp
-          | add _ _ _ _ h₁ h₂ => rw [Matrix.mul_add]; exact Submodule.add_mem _ h₁ h₂
-          | smul _ _ _ h₁ => rw [Matrix.mul_smul]; exact Submodule.smul_mem _ _ h₁
-        exact hMul _ (ih (fun j ↦ σ j.succ))
-  rw [Kraus.IsNBlkInjective] at hInj ⊢
-  exact eq_top_iff.mpr
-    (hInj.symm.le.trans (Submodule.span_le.mpr (by rintro _ ⟨σ, rfl⟩; exact hGen L σ)))
-
 namespace FusionPointwiseNormalMPSGroundPath
 
 /-- **Unconditional varying-bond phase invariance from ONE Haar-cointegral endpoint:**
@@ -324,8 +289,8 @@ theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_hasHaarCointegral
   obtain ⟨VA₀', WA₀', hAct₀', hL₀'⟩ := emb₀.exists_exact_singleBlock_action_lMatrix_eq hAct₀
   obtain ⟨VA₁', WA₁', hAct₁', hL₁'⟩ := emb₁.exists_exact_singleBlock_action_lMatrix_eq hAct₁
   have hEq' := Q.singleBlockLSymbolGaugeEquiv_endpoints_of_hasHaarCointegral hχ VF WF hF
-    (isNormal_rotatePhysical_isometry'' emb₀.isometry hA₀)
-    (isNormal_rotatePhysical_isometry'' emb₁.isometry hA₁)
+    (isNormal_rotatePhysical_isometry emb₀.isometry hA₀)
+    (isNormal_rotatePhysical_isometry emb₁.isometry hA₁)
     hEnd₀ hEnd₁ hAct₀' hAct₁'
     (realizedSingleBlockLSymbols_subset_coupledPentagon VF WF hF hFmove) (hL₀'.symm ▸ hHaar₀)
   rw [hL₀', hL₁'] at hEq'
@@ -357,7 +322,7 @@ theorem actionLMatrixGaugeEquiv_embedded_endpoints_of_isFusionRing_pos_unitariza
   have hPent₀ : SingleBlockCoupledPentagon F (singleBlockActionLMatrix WF₀ VA₀ WA₀) := by
     rw [← hL₀']
     exact singleBlockCoupledPentagon_of_exact_action VF WF hF hFmove
-      (isNormal_rotatePhysical_isometry'' emb₀.isometry hA₀) (NeZero.pos D₀) hAct₀'
+      (isNormal_rotatePhysical_isometry emb₀.isometry hA₀) (NeZero.pos D₀) hAct₀'
   exact Q.actionLMatrixGaugeEquiv_embedded_endpoints_of_hasHaarCointegral hχ VF WF hF emb₀ emb₁
     hA₀ hA₁ hEnd₀ hEnd₁ hAct₀ hAct₁ hFmove
     (hasHaarCointegral_of_isFusionRing_pos_unitarizable hN hm hPent₀ hUnit₀)
@@ -371,33 +336,6 @@ end UnconditionalInvariance
 /-! ### General arbitrary-multiplicity fixed-`F` necessity, sufficiency, and classification -/
 
 section FixedFUnconditionalClassification
-
-private theorem isUniqueGroundLine_parent_isometry' {d₀ d D : ℕ} [NeZero D]
-    {A : MPSTensor d₀ D} {E : Matrix (Fin d) (Fin d₀) ℂ}
-    (hIso : Eᴴ * E = 1) (hInj : Kraus.IsInjective A) :
-    IsUniqueGroundLine (LinearMap.toMatrix' (parentInteraction (rotatePhysical E A) 2))
-      (rotatePhysical E A) := by
-  have hInj' := isInjective_kraus_isometry A E hIso hInj
-  intro N hN; have : NeZero N := ⟨by omega⟩
-  have hHpos : (Interaction.translationInvariant N
-      (LinearMap.toMatrix' (parentInteraction (rotatePhysical E A) 2))).hamiltonian.PosSemidef :=
-    Interaction.posSemidef_hamiltonian fun _ ↦ Matrix.LE.le.posSemidef
-      (Interaction.translationInvariant_term_nonneg
-        (posSemidef_toMatrix'_parentInteraction (rotatePhysical E A) 2).nonneg _)
-  have hker := hamiltonian_translationInvariant_parent_groundSpace_eq_span_mpv
-    (rotatePhysical E A) hInj' hN
-  have h0mem : (0 : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N
-      (LinearMap.toMatrix' (parentInteraction (rotatePhysical E A) 2))).hamiltonian := by
-    rw [← Matrix.hasEigenvalue_toEuclideanLin_iff_mem_spectrum]
-    obtain ⟨σ, hσ⟩ := exists_mpv_ne_zero_of_isInjective hInj' (by omega : 0 < N)
-    exact Module.End.hasEigenvalue_of_hasEigenvector
-      (x := WithLp.toLp 2 (mpv (N := N) (rotatePhysical E A)))
-      ⟨by rw [Module.End.mem_eigenspace_iff, zero_smul]
-          exact LinearMap.mem_ker.mp (hker.symm ▸ Submodule.mem_span_singleton_self _),
-       fun hz ↦ hσ (congrFun (congrArg WithLp.ofLp hz) σ)⟩
-  refine ⟨0, h0mem, fun z hz ↦ (RCLike.nonneg_iff.mp (show (0 : ℂ) ≤ z from
-    (Matrix.posSemidef_iff_isHermitian_and_spectrum_nonneg.mp hHpos).2 hz)).1, ?_⟩
-  rw [Complex.ofReal_zero, zero_smul, sub_zero]; exact hker
 
 private theorem isUnitarizable_of_isUnitary {r : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
     {m : Fin r → ℕ} {L : SingleBlockLSymbols Nf m} (hU : IsUnitarySingleBlockLSymbol L) :
@@ -433,8 +371,10 @@ theorem actionLMatrixGaugeEquiv_of_hasHaarCointegral
       WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) := by
   rcases hPhase with ⟨d, χ, hχ, O, VF, WF, hF, hFmove, E₀, E₁, ⟨emb₀⟩, ⟨emb₁⟩, P, ⟨Q⟩⟩
   exact Q.actionLMatrixGaugeEquiv_embedded_endpoints_of_hasHaarCointegral hχ VF WF hF emb₀ emb₁
-    hInj₀.isNormal hInj₁.isNormal (isUniqueGroundLine_parent_isometry' emb₀.isometry hInj₀)
-    (isUniqueGroundLine_parent_isometry' emb₁.isometry hInj₁) hAct₀ hAct₁ hFmove hHaar₀
+    hInj₀.isNormal hInj₁.isNormal
+    (isUniqueGroundLine_parent_of_isInjective (isInjective_kraus_isometry _ _ emb₀.isometry hInj₀))
+    (isUniqueGroundLine_parent_of_isInjective (isInjective_kraus_isometry _ _ emb₁.isometry hInj₁))
+    hAct₀ hAct₁ hFmove hHaar₀
 
 /-- **Unconditional fixed-`F` phase necessity for arbitrary fusion rings and arbitrary strictly
 positive action multiplicities `∀ a, 0 < m a`** (unitarizable `t = 0` endpoint). -/
@@ -449,8 +389,9 @@ theorem actionLMatrixGaugeEquiv_of_isFusionRing_pos_unitarizable
   rcases hPhase with ⟨d, χ, hχ, O, VF, WF, hF, hFmove, E₀, E₁, ⟨emb₀⟩, ⟨emb₁⟩, P, ⟨Q⟩⟩
   exact Q.actionLMatrixGaugeEquiv_embedded_endpoints_of_isFusionRing_pos_unitarizable hχ VF WF hF
     emb₀ emb₁ hInj₀.isNormal hInj₁.isNormal
-    (isUniqueGroundLine_parent_isometry' emb₀.isometry hInj₀)
-    (isUniqueGroundLine_parent_isometry' emb₁.isometry hInj₁) hAct₀ hAct₁ hN hm hFmove hUnit₀
+    (isUniqueGroundLine_parent_of_isInjective (isInjective_kraus_isometry _ _ emb₀.isometry hInj₀))
+    (isUniqueGroundLine_parent_of_isInjective (isInjective_kraus_isometry _ _ emb₁.isometry hInj₁))
+    hAct₀ hAct₁ hN hm hFmove hUnit₀
 
 /-- **Unconditional fixed-`F` unitary gauge necessity for arbitrary fusion rings and arbitrary
 strictly positive multiplicities `∀ a, 0 < m a`** with unitary endpoint `L`-symbols. -/
@@ -468,38 +409,20 @@ theorem unitaryActionLMatrixGaugeEquiv_of_isFusionRing_pos_isUnitary
   have hPent₀ : SingleBlockCoupledPentagon F (singleBlockActionLMatrix WF₀ VA₀ WA₀) := by
     rw [← hL₀']
     exact singleBlockCoupledPentagon_of_exact_action VF WF hF hFmove
-      (isNormal_rotatePhysical_isometry'' emb₀.isometry hInj₀.isNormal) (NeZero.pos D₀) hAct₀'
+      (isNormal_rotatePhysical_isometry emb₀.isometry hInj₀.isNormal) (NeZero.pos D₀) hAct₀'
   have hHaar₀ := hasHaarCointegral_of_isFusionRing_pos_unitarizable hN hm hPent₀
     (isUnitarizable_of_isUnitary hU₀)
   have hEq := Q.actionLMatrixGaugeEquiv_embedded_endpoints_of_hasHaarCointegral hχ VF WF hF
     emb₀ emb₁ hInj₀.isNormal hInj₁.isNormal
-    (isUniqueGroundLine_parent_isometry' emb₀.isometry hInj₀)
-    (isUniqueGroundLine_parent_isometry' emb₁.isometry hInj₁) hAct₀ hAct₁ hFmove hHaar₀
+    (isUniqueGroundLine_parent_of_isInjective (isInjective_kraus_isometry _ _ emb₀.isometry hInj₀))
+    (isUniqueGroundLine_parent_of_isInjective (isInjective_kraus_isometry _ _ emb₁.isometry hInj₁))
+    hAct₀ hAct₁ hFmove hHaar₀
   exact unitaryActionLMatrixGaugeEquiv_of_actionLMatrixGaugeEquiv_of_isUnitary
     (singleBlockDimSq_pos (hm e)) hU₀ hHaar₀ hU₁ hEq
 
 end FixedFNecessity
 
 end IsSameFusionMPOPointwiseExactMPSPhaseWithF
-
-private theorem mult_eq_one_of_chi_eq_one' {d D χ m : ℕ} [NeZero D]
-    {O : MPOTensor d χ} {A : MPSTensor d D}
-    {V : Fin m → Matrix (Fin D) (Fin (χ * D)) ℂ} {W : Fin m → Matrix (Fin (χ * D)) (Fin D) ℂ}
-    (hχ : χ = 1) (m_e : Fin m)
-    (h : IsBiorthogonalDecomposition (actTensor O A) (fun _ : Fin m ↦ A) V W) : m = 1 := by
-  let f : (Fin (χ * D) → ℂ) →ₗ[ℂ] (Fin m × Fin D → ℂ) :=
-    { toFun := fun v p ↦ (V p.1 *ᵥ v) p.2
-      map_add' := fun _ _ ↦ by ext p; simp [Matrix.mulVec_add]
-      map_smul' := fun _ _ ↦ by ext p; simp [Matrix.mulVec_smul] }
-  have hsurj : Function.Surjective f := fun w ↦ ⟨∑ ν, W ν *ᵥ (fun s ↦ w (ν, s)), by
-    ext ⟨μ, r⟩; change (V μ *ᵥ ∑ ν, W ν *ᵥ (fun s ↦ w (ν, s))) r = w (μ, r)
-    rw [Matrix.mulVec_sum, Finset.sum_apply, Finset.sum_eq_single μ
-      (fun ν _ hν ↦ by rw [Matrix.mulVec_mulVec, h.orthogonal μ ν hν.symm, Matrix.zero_mulVec]; rfl)
-      (by simp), Matrix.mulVec_mulVec, h.retract μ, Matrix.one_mulVec]⟩
-  have hle := LinearMap.finrank_le_finrank_of_surjective hsurj
-  simp only [Module.finrank_pi, Fintype.card_prod, Fintype.card_fin, hχ, one_mul] at hle
-  have hm_le : m ≤ 1 := Nat.le_of_mul_le_mul_right (by simpa [one_mul] using hle) (NeZero.pos D)
-  have hm_pos : 0 < m := Nat.zero_lt_of_lt m_e.isLt; omega
 
 section FusionLMatrixBidirectional
 
@@ -571,118 +494,11 @@ theorem isSameFusionMPOPointwiseExactMPSPhaseWithF_of_fusion_lMatrix
       (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
       WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a)) :
     IsSameFusionMPOPointwiseExactMPSPhaseWithF F A₀ A₁ O₀ O₁ WF₀ WF₁ := by
-  have hme1 : m e = 1 := mult_eq_one_of_chi_eq_one' he₁ m_e (hA₁ e)
-  obtain ⟨U, hU⟩ := hL
-  let Gg : ∀ a (_ _ : Fin 1), GL (Fin (m a)) ℂ := fun a x y ↦ unitaryToGL (U a x y)
-  let VA₁b := blockMultGaugeAnalysis (D := fun _ : Fin 1 ↦ D₁) (M := fun a _ _ ↦ m a) Gg
-    (fun a _ _ ↦ VA₁ a)
-  let WA₁b := blockMultGaugeSynthesis (D := fun _ : Fin 1 ↦ D₁) (M := fun a _ _ ↦ m a) Gg
-    (fun a _ _ ↦ WA₁ a)
-  let VA₁' : ∀ a, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ := fun a ↦ VA₁b a 0 0
-  let WA₁' : ∀ a, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ := fun a ↦ WA₁b a 0 0
-  have hA₁b := IsBiorthogonalDecomposition.blockMultGauge (O := O₁) (A := fun _ : Fin 1 ↦ A₁)
-    (VA := fun c (_ _ : Fin 1) ↦ VA₁ c) (WA := fun c (_ _ : Fin 1) ↦ WA₁ c) (fun c _ ↦
-      ⟨fun q ↦ (hA₁ c).retract q.2, fun q₁ q₂ hq ↦ (hA₁ c).orthogonal q₁.2 q₂.2 fun h2 ↦ hq
-        (by cases q₁; cases q₂; exact Sigma.ext (Subsingleton.elim _ _) (heq_of_eq h2)),
-       fun p ↦ by rw [(hA₁ c).letter p, Fintype.sum_sigma, Fin.sum_univ_one]⟩) Gg
-  have hA₁' : ∀ a, IsBiorthogonalDecomposition (actTensor (O₁ a) A₁) (fun _ : Fin (m a) ↦ A₁)
-      (VA₁' a) (WA₁' a) := fun a ↦
-    ⟨fun i ↦ (hA₁b a 0).retract ⟨0, i⟩,
-     fun i j hij ↦ (hA₁b a 0).orthogonal ⟨0, i⟩ ⟨0, j⟩ fun h' ↦ hij (by simpa using h'),
-     fun p ↦ by rw [(hA₁b a 0).letter p, Fintype.sum_sigma, Fin.sum_univ_one]⟩
-  have hL' : ∀ a b,
-      actionLMatrix (D := fun _ : Fin 1 ↦ D₀) (M := fun c _ _ ↦ m c) WF₀ (fun c _ _ ↦ VA₀ c)
-          (fun c _ _ ↦ WA₀ c) a b 0 0 =
-        actionLMatrix (D := fun _ : Fin 1 ↦ D₁) (M := fun c _ _ ↦ m c) WF₁ (fun c _ _ ↦ VA₁' c)
-          (fun c _ _ ↦ WA₁' c) a b 0 0 := fun a b ↦ by
-    rw [show (fun c (_ _ : Fin 1) ↦ VA₁' c) = VA₁b from
-          funext fun _ ↦ funext fun x ↦ funext fun y ↦ by rw [Fin.eq_zero x, Fin.eq_zero y],
-        show (fun c (_ _ : Fin 1) ↦ WA₁' c) = WA₁b from
-          funext fun _ ↦ funext fun x ↦ funext fun y ↦ by rw [Fin.eq_zero x, Fin.eq_zero y]]
-    ext ⟨z, i, j⟩ ⟨c, k, μ⟩
-    refine (hU a b c 0 0 z i j k μ).trans (Eq.trans (Finset.sum_congr rfl fun _ _ ↦
-      Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
-        rw [unitaryToGL_val, unitaryToGL_val, unitaryToGL_inv_val, Matrix.conjTranspose_apply])
-      (actionLMatrix_actionRegauge (D := fun _ : Fin 1 ↦ D₁) (M := fun c _ _ ↦ m c)
-        WF₁ (fun c _ _ ↦ VA₁ c) (fun c _ _ ↦ WA₁ c) Gg a b c 0 0 z i j k μ).symm)
-  have hIso₁' : ∀ a μ r' β l,
-      VA₁' a μ r' (finProdFinEquiv (β, l)) = ρ₁ a * star (WA₁' a μ (finProdFinEquiv (β, l)) r') :=
-    fun a μ r' β l ↦ by
-      simp only [VA₁', WA₁', VA₁b, WA₁b, blockMultGaugeAnalysis, blockMultGaugeSynthesis,
-        Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, star_sum, star_mul', Finset.mul_sum]
-      exact Finset.sum_congr rfl fun ν _ ↦ by
-        rw [hIso₁ a ν r' β l, unitaryToGL_val, unitaryToGL_inv_val,
-          Matrix.conjTranspose_apply, star_star]; ring
-  let ue : ℂ := (U e 0 0 : Matrix (Fin (m e)) (Fin (m e)) ℂ) m_e m_e
-  have huniq_e : ∀ ν : Fin (m e), ν = m_e := fun ν ↦ Fin.ext (by omega)
-  have hue_ne : ue ≠ 0 := left_ne_zero_of_mul_eq_one (by
-    have h1 := congrFun (congrFun (Matrix.mem_unitaryGroup_iff.mp (U e 0 0).property) m_e) m_e
-    rw [Matrix.mul_apply, Matrix.one_apply_eq,
-      Finset.sum_eq_single m_e (fun ν _ hν ↦ (hν (huniq_e ν)).elim) (by simp)] at h1
-    simpa [ue, Matrix.conjTranspose_apply] using h1)
-  have hWA₁'_e : WA₁' e m_e = star ue • WA₁ e m_e := by
-    ext x y
-    simp only [WA₁', WA₁b, blockMultGaugeSynthesis, Matrix.sum_apply, Matrix.smul_apply,
-      smul_eq_mul]
-    rw [Finset.sum_eq_single m_e (fun ν _ hν ↦ (hν (huniq_e ν)).elim) (by simp),
-      unitaryToGL_inv_val, Matrix.conjTranspose_apply]
-  have hstar : ∀ b (X : Matrix (Fin (χ₀ b + χ₁ b)) (Fin (χ₀ b + χ₁ b)) ℂ),
-      ∃ b', ∃ Y : Matrix (Fin (χ₀ b' + χ₁ b')) (Fin (χ₀ b' + χ₁ b')) ℂ,
-        (mpoWithBoundary (arbitraryPhysicalMixedMPO A₀ A₁ (O₀ b) (O₁ b) (VA₀ b) (VA₁' b)
-            (WA₀ b) (WA₁' b)) X 2)ᴴ =
-          mpoWithBoundary (arbitraryPhysicalMixedMPO A₀ A₁ (O₀ b') (O₁ b') (VA₀ b') (VA₁' b')
-            (WA₀ b') (WA₁' b')) Y 2 := fun b X ↦ ⟨dual b, by
-    refine exists_conjTranspose_mpoWithBoundary_arbitraryPhysicalMixedMPO_of_dual_gauge
-      A₀ A₁ O₀ O₁ VA₀ VA₁' WA₀ WA₁' (dual := dual) (fun a ↦ ?_) b X 2
-    have hcoeff_ne : star ue * (ρ₁ a * κ₁ a) ≠ 0 :=
-      mul_ne_zero (star_ne_zero.mpr hue_ne) (mul_ne_zero (hρ₁ a) (hκ₁ a))
-    refine dualEndpointGaugeData_of_scalarGram_of_sliceAdjointM_smul
-      (NeZero.pos D₀) (NeZero.pos D₁) hlam₀ hlam₁ hGram₀ hGram₁
-      (hA₀ a) (hA₀ (dual a)) (hA₁' a) (hA₁' (dual a))
-      (hGH₀ a) (hHG₀ a) (hGH₁ a) (hHG₁ a) (hT₀ a) (hT₁ a)
-      (mul_ne_zero (inv_ne_zero hcoeff_ne) (mul_ne_zero (hρ₀ a) (hκ₀ a))) ?_
-    ext μ ν
-    have hL0 := actionLMatrix_eq_smul_sliceAdjointM WF₀ VA₀ WA₀ a (dual a) e he₀ m_e (k_e a)
-      (hIso₀ a) hUnit₀ (hCap₀ a) μ ν
-    let WA₁t : ∀ c, Fin (m c) → Matrix (Fin (χ₁ c * D₁)) (Fin D₁) ℂ :=
-      fun c ↦ if h : c = e then h ▸ WA₁ e else WA₁' c
-    have hL1_scale : actionLMatrix (D := fun _ : Fin 1 ↦ D₁) (M := fun c _ _ ↦ m c) WF₁
-          (fun c _ _ ↦ VA₁' c) (fun c _ _ ↦ WA₁' c) a (dual a) 0 0 ⟨0, μ, ν⟩ ⟨e, m_e, k_e a⟩ =
-        star ue * actionLMatrix (D := fun _ : Fin 1 ↦ D₁) (M := fun c _ _ ↦ m c) WF₁
-          (fun c _ _ ↦ VA₁' c) (fun c _ _ ↦ WA₁t c) a (dual a) 0 0 ⟨0, μ, ν⟩ ⟨e, m_e, k_e a⟩ := by
-      let S := sequentialActionAnalysis (D := fun _ : Fin 1 ↦ D₁) (M := fun c _ _ ↦ m c)
-        (fun c _ _ ↦ VA₁' c) a (dual a) 0 ⟨⟨0, ν⟩, 0, μ⟩
-      let K := kronId (WF₁ a (dual a) e (k_e a)) D₁
-      change (D₁ : ℂ)⁻¹ * Matrix.trace (S * (K * WA₁' e m_e)) =
-        star ue * ((D₁ : ℂ)⁻¹ * Matrix.trace (S * (K * WA₁t e m_e)))
-      rw [hWA₁'_e, show WA₁t e m_e = WA₁ e m_e by simp [WA₁t], Matrix.mul_smul, Matrix.mul_smul,
-        Matrix.trace_smul, smul_eq_mul]; ring
-    have hL1_eval : actionLMatrix (D := fun _ : Fin 1 ↦ D₁) (M := fun c _ _ ↦ m c) WF₁
-          (fun c _ _ ↦ VA₁' c) (fun c _ _ ↦ WA₁' c) a (dual a) 0 0 ⟨0, μ, ν⟩ ⟨e, m_e, k_e a⟩ =
-        (star ue * (ρ₁ a * κ₁ a)) * sliceAdjointM (H₁ a) (WA₁' a) (VA₁' (dual a)) μ ν := by
-      rw [hL1_scale]; by_cases hae : a = e
-      · subst hae
-        have hVA_e : ∀ μ' r' β l, VA₁' a μ' r' (finProdFinEquiv (β, l)) =
-            (ue * ρ₁ a) * star (WA₁t a μ' (finProdFinEquiv (β, l)) r') := fun μ' r' β l ↦ by
-          rw [huniq_e μ', hIso₁' a m_e r' β l, hWA₁'_e]
-          simp only [WA₁t, ↓reduceDIte, Matrix.smul_apply, smul_eq_mul, star_mul', star_star]; ring
-        have hM_e : sliceAdjointM (H₁ a) (WA₁' a) (VA₁' (dual a)) μ ν =
-            ue * sliceAdjointM (H₁ a) (WA₁t a) (VA₁' (dual a)) μ ν := by
-          rw [huniq_e μ]; simp only [sliceAdjointM, blockSliceAdjointM, WA₁t, ↓reduceDIte, hWA₁'_e,
-            Matrix.smul_apply, smul_eq_mul, star_mul', star_star]
-          rw [mul_left_comm]; congr 1; simp_rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-            Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-        rw [actionLMatrix_eq_smul_sliceAdjointM WF₁ VA₁' WA₁t a (dual a) a he₁ m_e (k_e a)
-          hVA_e (by simpa [WA₁t] using hUnit₁) (hCap₁ a) μ ν, hM_e]; ring
-      · rw [actionLMatrix_eq_smul_sliceAdjointM WF₁ VA₁' WA₁t a (dual a) e he₁ m_e (k_e a)
-          (by simpa [WA₁t, hae] using hIso₁' a) (by simpa [WA₁t] using hUnit₁) (hCap₁ a) μ ν,
-          show WA₁t a = WA₁' a by simp [WA₁t, hae]]; ring
-    have hEq := (congrFun (congrFun (hL' a (dual a)) ⟨0, μ, ν⟩) ⟨e, m_e, k_e a⟩).symm
-    rw [hL1_eval, hL0] at hEq
-    have hmul := congrArg (fun z ↦ (star ue * (ρ₁ a * κ₁ a))⁻¹ * z) hEq
-    rw [← mul_assoc, inv_mul_cancel₀ hcoeff_ne, one_mul] at hmul
-    rw [hmul, Matrix.smul_apply, smul_eq_mul]; ring⟩
+  obtain ⟨VA₁', WA₁', hA₁', hL', hstar⟩ :=
+    exists_unitaryRegauged_actionLMatrix_eq_and_union_adjoint
+      A₀ A₁ O₀ O₁ WF₀ VA₀ WA₀ WF₁ VA₁ WA₁ hlam₀ hlam₁ hGram₀ hGram₁ hA₀ hA₁
+      e he₀ he₁ m_e k_e G₀ H₀ G₁ H₁ hGH₀ hHG₀ hGH₁ hHG₁ hT₀ hT₁
+      hρ₀ hκ₀ hρ₁ hκ₁ hIso₀ hIso₁ hUnit₀ hUnit₁ hCap₀ hCap₁ hL
   exact ⟨(((D₀ + D₁) * (D₀ + D₁)) + d₀) + d₁, fun a ↦ χ₀ a + χ₁ a,
     fun a ↦ Nat.add_pos_left (hDim₀ a) (χ₁ a),
     fun a ↦ arbitraryPhysicalMixedMPO A₀ A₁ (O₀ a) (O₁ a) (VA₀ a) (VA₁' a) (WA₀ a) (WA₁' a),

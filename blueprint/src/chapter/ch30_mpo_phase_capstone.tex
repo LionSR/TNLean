@@ -354,6 +354,58 @@ affine attachments of Definition~\ref{def:mpo_arbitrary_endpoint_attachment}.
     $s=1$ yields the single-block corollary.
 \end{proof}
 
+\begin{lemma}[Single-block action regauging and unitary union-adjoint alignment]
+    \label{lem:mpo_cap_single_block_action_regauge}
+    \lean{MPSTensor.MPOSymmetry.exists_regauged_singleBlock_actionLMatrix_eq,
+        MPSTensor.MPOSymmetry.exists_unitaryRegauged_actionLMatrix_eq_and_union_adjoint}
+    \leanok
+    \uses{def:mpo_action_l_matrix_gauge_equiv,lem:mpo_action_l_matrix_gauge_alignment,def:mpo_arbitrary_mixed_operator,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
+    Let $A_0,A_1$ be single-block state tensors of positive bond dimensions
+    $D_0,D_1$ carrying exact biorthogonal action decompositions
+    $(V^A_0,W^A_0)$ and $(V^A_1,W^A_1)$ of multiplicities $m_a$ under
+    $O_0,O_1$ with fusion synthesis maps $W^{F_0},W^{F_1}$.
+    \begin{enumerate}
+        \item If the single-block action $L$-matrices are action-multiplicity
+              gauge equivalent (Definition~\ref{def:mpo_action_l_matrix_gauge_equiv}),
+              then there exist regauged exact biorthogonal action maps
+              $(V^{\prime A}_1,W^{\prime A}_1)$ for $A_1$ whose raw
+              single-block action $L$-matrices coincide with those of
+              $(V^A_0,W^A_0)$.
+        \item If in addition $A_0,A_1$ satisfy nonzero scalar physical Gram
+              identities $M(A_p)^\dagger M(A_p)=\lambda_p\Id$
+              ($\lambda_p\neq 0$), the endpoint operator families satisfy
+              adjoint similarities $O_{p,a}^\dagger = G_{p,a} O_{p,\bar a} H_{p,a}$,
+              the action maps satisfy the proportional-to-adjoint relations and
+              unit-channel ($\chi_{p,e}=1$) fusion-cap alignment of
+              Lemma~\ref{lem:mpo_mixed_endpoint_fusion_adjoint_commutation},
+              and the action $L$-matrices are unitarily action-multiplicity
+              gauge equivalent, then there exist unitarily regauged exact
+              action maps $(V^{\prime A}_1,W^{\prime A}_1)$ with equal raw
+              action $L$-matrices such that the two-site boundary ranges of the
+              mixed operator family $\{\widetilde T_a\}$
+              (Definition~\ref{def:mpo_arbitrary_mixed_operator}) are closed
+              under taking adjoints.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_action_l_matrix_gauge_alignment,lem:mpo_mixed_endpoint_fusion_adjoint_commutation}
+    Item~(1) specializes Lemma~\ref{lem:mpo_action_l_matrix_gauge_alignment} to
+    the single-block ($s=1$) setting by identifying $\{0\}\times\{0,\dots,m_a-1\}$
+    with $\{0,\dots,m_a-1\}$. For~(2), applying the unitary gauge $U_a$ yields
+    exact action maps $(V^{\prime A}_1,W^{\prime A}_1)$ with equal raw
+    $L$-matrices that preserve the proportional-to-adjoint relation with the
+    same scalar $\rho_{1,a}$. Surjectivity of
+    $v\mapsto (V^A_{1,e,\mu}v)_{\mu}$ on $\C^{\chi_{1,e}D_1}=\C^{D_1}$ forces
+    $m_e D_1\le D_1$, hence $m_e=1$, so $U_e$ acts by a unimodular scalar
+    $u_e\neq 0$ and $W^{\prime A}_{1,e,m_e}=\overline{u_e}\,W^A_{1,e,m_e}$.
+    Scaling the unit-channel synthesis map evaluates the $e$-column of the
+    regauged $L$-matrix as $\overline{u_e}\rho_{1,a}\kappa_{1,a}$ times the
+    slice-adjoint matrix, matching the $A_0$ slice-adjoint matrix up to a
+    nonzero scalar and supplying the dual-endpoint gauge data of
+    Lemma~\ref{lem:mpo_mixed_endpoint_fusion_adjoint_commutation}.
+\end{proof}
+
 \begin{theorem}[Scoped phase classification of injective symmetric states]
     \label{thm:mpo_cap_injective_phase_classification}
     \lean{MPSTensor.MPOSymmetry.injective_mpo_phase_sufficiency_of_scalarGram,
@@ -1003,6 +1055,64 @@ in~\cite{gap:glm23_mpo_symmetric_mps_scope,gap:fbc25_controlled_z_split_index_cl
     $V^{\mathrm{fuse}}_{0;g,h}W^{\mathrm{act}}_{0;g,h}$, and since
     $\Id_{D_0}\neq 0$ (as $D_0>0$), cancelling the common matrix yields
     (\ref{eq:mpo_cap_emb_lsymbol_eq}).
+\end{proof}
+
+\begin{lemma}[Block action restriction of the mixed endpoint operator and physical basis change]
+    \label{lem:mpo_cap_mixed_endpoint_act_restrict}
+    \lean{MPSTensor.MPOSymmetry.changeBasis_act_restrict,
+        MPSTensor.MPOSymmetry.mixedEndpointMPO_act_left,
+        MPSTensor.MPOSymmetry.mixedEndpointMPO_act_right}
+    \leanok
+    \uses{def:mpo_mixed_action_tensor,thm:mpo_physical_basis_action}
+    Let $T_{\mathrm{mix}}$ be the fixed mixed operator tensor built from
+    endpoint operators $T_0,T_1$ of bond dimensions $\chi_0,\chi_1$ and exact
+    biorthogonal action decompositions $(V_0,W_0)$ on $B_0$ and $(V_1,W_1)$ on
+    $B_1$ (Definition~\ref{def:mpo_mixed_action_tensor}), and let
+    $I_0:\C^{\chi_0}\hookrightarrow\C^{\chi_0+\chi_1}$ and
+    $I_1:\C^{\chi_1}\hookrightarrow\C^{\chi_0+\chi_1}$ be the canonical
+    virtual coordinate inclusions.
+    \begin{enumerate}
+        \item Acting with $T_{\mathrm{mix}}$ on the left- and right-sector
+              embedded tensors $B_0^{\mathrm{L}}$ and $B_1^{\mathrm{R}}$ yields
+              \begin{align}
+                  (T_{\mathrm{mix}}\cdot B_0^{\mathrm{L}})^p
+                   & =\sum_{\mu=0}^{m-1}
+                  \bigl((I_0\otimes\Id_{D_0})W_{0,\mu}\bigr)\,
+                  (B_0^{\mathrm{L}})^p\,
+                  \bigl(V_{0,\mu}(I_0^\dagger\otimes\Id_{D_0})\bigr),
+                  \label{eq:mpo_cap_mixed_act_left} \\
+                  (T_{\mathrm{mix}}\cdot B_1^{\mathrm{R}})^p
+                   & =\sum_{\mu=0}^{m-1}
+                  \bigl((I_1\otimes\Id_{D_1})W_{1,\mu}\bigr)\,
+                  (B_1^{\mathrm{R}})^p\,
+                  \bigl(V_{1,\mu}(I_1^\dagger\otimes\Id_{D_1})\bigr).
+                  \label{eq:mpo_cap_mixed_act_right}
+              \end{align}
+        \item For any physical isometry $J$ ($J^\dagger J=\Id$) and physical
+              embedding $E$ satisfying $J B_0 = E A_0$, if an operator $M$ acts
+              on $B_0$ via virtual inclusion $I$ as
+              $(M\cdot B_0)^p=\sum_\mu ((I\otimes\Id_D)W_{0,\mu}) B_0^p
+                  (V_{0,\mu}(I^\dagger\otimes\Id_D))$ and
+              $(O_0\cdot A_0)^p=\sum_\mu W_{0,\mu}A_0^p V_{0,\mu}$, then the
+              physically basis-changed operator $M_J$ satisfies
+              $(M_J\cdot (EA_0))^i = (I\otimes\Id_D)(E(O_0\cdot A_0))^i
+                  (I^\dagger\otimes\Id_D)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:mpo_mixed_action_tensor,thm:mpo_physical_basis_action}
+    For~(1), evaluating the block-diagonal entries of $T_{\mathrm{mix}}$
+    (Definition~\ref{def:mpo_mixed_action_tensor}) on the sector-supported
+    tensors $B_0^{\mathrm{L}}$ and $B_1^{\mathrm{R}}$ annihilates all
+    cross-sector summands and reduces the diagonal sector block to the exact
+    letterwise decompositions of $T_0\cdot B_0$ and $T_1\cdot B_1$, proving
+    (\ref{eq:mpo_cap_mixed_act_left})--(\ref{eq:mpo_cap_mixed_act_right}). For~(2),
+    Theorem~\ref{thm:mpo_physical_basis_action} rewrites
+    $M_J\cdot (EA_0)=M_J\cdot(JB_0)=J(M\cdot B_0)$ using $J^\dagger J=\Id$,
+    after which linearity of physical rotation pulls the virtual sandwich
+    $(I\otimes\Id_D)W_{0,\mu}(\,\cdot\,)V_{0,\mu}(I^\dagger\otimes\Id_D)$
+    outside the physical sum and replaces $J B_0$ by $E A_0$.
 \end{proof}
 
 \begin{lemma}[Normal finite-group representation and embeddings of the mixed operator]
@@ -1720,6 +1830,34 @@ $N^c_{ab}$.
     $A_0$ and $A_1$ witnesses this equivalence via the identity embeddings
     \cite[Section~5]{GarreRubio2023MPOSym}~\cite[Section~II.F.2]{Schuch2011Phases}.
 \end{definition}
+
+\begin{lemma}[Parent unique ground line and isometric preservation of normality]
+    \label{lem:mpo_cap_parent_ground_line_and_isometric_normality}
+    \lean{MPSTensor.MPOSymmetry.isUniqueGroundLine_parent_of_isInjective,
+        MPSTensor.MPOSymmetry.isNormal_rotatePhysical_isometry}
+    \leanok
+    \uses{thm:spt_canonical_injective_ground_path,thm:mpdo_isometric_physical_embedding,thm:mpug_simps_pointwise_phase_obstruction}
+    \begin{enumerate}
+        \item For any one-site injective tensor $B$ of positive bond dimension
+              $D>0$, its two-site canonical parent interaction has unique
+              zero-energy periodic ground line spanned by $\ket{V^{(N)}(B)}$
+              for every chain length $N\ge 2$.
+        \item For any normal tensor $A$ and physical isometry $E$
+              ($E^\dagger E=\Id$), the rotated tensor $EA$ is normal.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:spt_canonical_injective_ground_path,thm:mpdo_isometric_physical_embedding,thm:mpug_simps_pointwise_phase_obstruction}
+    For~(1), the two-site canonical parent interaction is positive semidefinite
+    and, by Lemma~\ref{thm:spt_canonical_injective_ground_path}, its periodic
+    kernel for $N\ge 2$ equals $\spn_{\C}\{\ket{V^{(N)}(B)}\}$, which is
+    one-dimensional because $\ket{V^{(N)}(B)}\neq 0$ for every one-site
+    injective tensor of positive bond dimension. For~(2), if $A^{[L]}$ is
+    injective for some $L>0$, then $(EA)^{[L]}=E^{\otimes L}A^{[L]}$ with
+    $E^{\otimes L}$ isometric, so Lemma~\ref{thm:mpdo_isometric_physical_embedding}
+    yields injectivity of $(EA)^{[L]}$ and hence normality of $EA$.
+\end{proof}
 
 \begin{theorem}[Pointwise exact-MPS necessity and constructive sufficiency for general fusion symmetries]
     \label{thm:mpo_cap_fusion_pointwise_classification}

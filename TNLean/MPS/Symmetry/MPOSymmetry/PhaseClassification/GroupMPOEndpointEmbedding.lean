@@ -358,7 +358,10 @@ private lemma mul_kronId_coordIncl_adj {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ F
   rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
   simp [kronId, Matrix.coordinateInclusion, Matrix.one_apply]
 
-private theorem changeBasis_act_restrict {d d₀ d' D χ₀ χ m : ℕ} {J : Matrix (Fin d') (Fin d) ℂ}
+/-- Physical basis change along an isometry `J` transports a block-restricted action decomposition
+of `M` on `B₀` to `actTensor (changePhysicalBasis J M) (rotatePhysical E A₀)`.
+Source: GLM23, `arXiv:2203.12563v3`, §5, lines 1600–1685. -/
+theorem changeBasis_act_restrict {d d₀ d' D χ₀ χ m : ℕ} {J : Matrix (Fin d') (Fin d) ℂ}
     (hJ : Jᴴ * J = 1) {E : Matrix (Fin d') (Fin d₀) ℂ} {I : Matrix (Fin χ) (Fin χ₀) ℂ}
     {M : MPOTensor d χ} {O₀ : MPOTensor d₀ χ₀} {A₀ : MPSTensor d₀ D} {B₀ : MPSTensor d D}
     {V₀ : Fin m → Matrix (Fin D) (Fin (χ₀ * D)) ℂ} {W₀ : Fin m → Matrix (Fin (χ₀ * D)) (Fin D) ℂ}
@@ -381,7 +384,10 @@ variable {D₀ D₁ χ₀ χ₁ m : ℕ} {T₀ : MPOTensor (D₀ * D₀) χ₀} 
   {V₀ : Fin m → Matrix (Fin D₀) (Fin (χ₀ * D₀)) ℂ} {V₁ : Fin m → Matrix (Fin D₁) (Fin (χ₁ * D₁)) ℂ}
   {W₀ : Fin m → Matrix (Fin (χ₀ * D₀)) (Fin D₀) ℂ} {W₁ : Fin m → Matrix (Fin (χ₁ * D₁)) (Fin D₁) ℂ}
 
-private theorem mixedEndpointMPO_act_left {B₀ : MPSTensor (D₀ * D₀) D₀}
+/-- Action of `mixedEndpointMPO` on the left embedded tensor `mixedEndpointLeftTensor B₀ D₁`
+restricts to the left virtual coordinate summand `Fin.castAddEmb`.
+Source: GLM23, `arXiv:2203.12563v3`, §5, lines 1600–1685. -/
+theorem mixedEndpointMPO_act_left {B₀ : MPSTensor (D₀ * D₀) D₀}
     (h₀ : IsBiorthogonalDecomposition (actTensor T₀ B₀) (fun _ : Fin m => B₀) V₀ W₀)
     (p : Fin ((D₀ + D₁) * (D₀ + D₁))) :
     actTensor (mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁) (mixedEndpointLeftTensor B₀ D₁) p =
@@ -412,7 +418,10 @@ private theorem mixedEndpointMPO_act_left {B₀ : MPSTensor (D₀ * D₀) D₀}
     Finset.sum_const_zero, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
     (castAdd_ne_natAdd _ _).symm, ↓reduceIte]
 
-private theorem mixedEndpointMPO_act_right {B₁ : MPSTensor (D₁ * D₁) D₁}
+/-- Action of `mixedEndpointMPO` on the right embedded tensor `mixedEndpointRightTensor B₁ D₀`
+restricts to the right virtual coordinate summand `Fin.natAddEmb`.
+Source: GLM23, `arXiv:2203.12563v3`, §5, lines 1600–1685. -/
+theorem mixedEndpointMPO_act_right {B₁ : MPSTensor (D₁ * D₁) D₁}
     (h₁ : IsBiorthogonalDecomposition (actTensor T₁ B₁) (fun _ : Fin m => B₁) V₁ W₁)
     (p : Fin ((D₀ + D₁) * (D₀ + D₁))) :
     actTensor (mixedEndpointMPO T₀ T₁ V₀ V₁ W₀ W₁) (mixedEndpointRightTensor B₁ D₀) p =
