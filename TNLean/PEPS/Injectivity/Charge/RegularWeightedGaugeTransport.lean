@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
 import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
 import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
-import TNLean.PEPS.Tensor.GraphState.RegularClosedGauge
+import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 import TNLean.PEPS.Injectivity.Regular.RegularSweptPatchDeformation
 
 /-!
@@ -49,7 +49,7 @@ theorem graphInsertedBondNetwork_leftRegular_mul_diagonal {P : V → Type*}
     graphInsertedBondNetwork
       (fun e => leftRegularMatrix G (u e) * Matrix.diagonal (f e)) a σ =
       ∑ η : Edge Γ → G, (∏ e, f e (η e)) *
-        ∏ v, a v (regularTwistedLabels u v (fun e => η e.1)) (σ v) := by
+        ∏ v, a v (regularTwistedLabels u v (fun e => η e.val)) (σ v) := by
   classical
   let E := Equiv.arrowProdEquivProdArrow (Edge Γ) (fun _ => G) (fun _ => G)
   unfold graphInsertedBondNetwork
@@ -66,10 +66,10 @@ theorem graphInsertedBondNetwork_leftRegular_mul_diagonal {P : V → Type*}
   intro v _
   congr 1
   funext e
-  rcases e.2 with ht | hh
-  · have hn : ¬ v = e.1.1.2 := fun h => ne_of_lt e.1.2.1 (ht.trans h)
+  rcases e.property with ht | hh
+  · have hn : ¬ v = e.val.val.2 := fun h => ne_of_lt e.val.property.1 (ht.trans h)
     simp [graphSiteBondEndpointEquiv, regularTwistedLabels, ht, hn]
-  · have hn : ¬ e.1.1.1 = v := fun h => ne_of_lt e.1.2.1 (h.trans hh.symm)
+  · have hn : ¬ e.val.val.1 = v := fun h => ne_of_lt e.val.property.1 (h.trans hh.symm)
     simp [graphSiteBondEndpointEquiv, regularTwistedLabels, hh, hn]
 end TNLean.PEPS
 end
@@ -97,29 +97,29 @@ theorem graphInsertedBondNetwork_diagonal_vertexGauge {P : V → Type*}
       (fun e => leftRegularMatrix G (u e) * Matrix.diagonal (f e)) a σ =
     graphInsertedBondNetwork
       (fun e => leftRegularMatrix G (regularVertexGaugeOperators k u e) *
-        Matrix.diagonal (fun t => f e (k e.1.1 * t))) a σ := by
+        Matrix.diagonal (fun t => f e (k e.val.1 * t))) a σ := by
   classical
   rw [graphInsertedBondNetwork_leftRegular_mul_diagonal,
     graphInsertedBondNetwork_leftRegular_mul_diagonal]
   let E : (Edge Γ → G) ≃ (Edge Γ → G) :=
-    Equiv.piCongrRight fun e => Equiv.mulLeft (k e.1.1)⁻¹
+    Equiv.piCongrRight fun e => Equiv.mulLeft (k e.val.1)⁻¹
   conv_rhs => rw [← Equiv.sum_comp E]
   apply Finset.sum_congr rfl
   intro η _
-  have hf : (∏ e, f e (k e.1.1 * E η e)) = ∏ e, f e (η e) := by
+  have hf : (∏ e, f e (k e.val.1 * E η e)) = ∏ e, f e (η e) := by
     apply Finset.prod_congr rfl
     intro e _
     congr 1
-    change k e.1.1 * ((k e.1.1)⁻¹ * η e) = η e
+    change k e.val.1 * ((k e.val.1)⁻¹ * η e) = η e
     group
   rw [hf]
   congr 1
   apply Finset.prod_congr rfl
   intro v _
   symm
-  have hlabels := regularTwistedLabels_gauge u k v (fun e => η e.1)
-  change a v (regularTwistedLabels (fun e => (k e.1.2)⁻¹ * u e * k e.1.1) v
-    (fun e => (k e.1.1.1)⁻¹ * η e.1)) (σ v) = _
+  have hlabels := regularTwistedLabels_gauge u k v (fun e => η e.val)
+  change a v (regularTwistedLabels (fun e => (k e.val.2)⁻¹ * u e * k e.val.1) v
+    (fun e => (k e.val.val.1)⁻¹ * η e.val)) (σ v) = _
   rw [hlabels]
   exact ha (k v)⁻¹ v _ (σ v)
 
@@ -135,29 +135,29 @@ theorem regularWeightedOpenRegionWeight_vertexGauge {d : ℕ}
     (σ : {v : V // v ∈ R} → Fin d) :
     regularWeightedOpenRegionWeight a R u F θ σ =
       regularWeightedOpenRegionWeight a R (regularVertexGaugeOperators k u)
-        (fun η => F (fun e => k e.1.1.1 * η e))
-        (fun e => (k e.1.1.1)⁻¹ * θ e) σ := by
+        (fun η => F (fun e => k e.val.val.1 * η e))
+        (fun e => (k e.val.val.1)⁻¹ * θ e) σ := by
   classical
   let E : ({e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G) ≃
       ({e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G) :=
-    Equiv.piCongrRight fun e => Equiv.mulLeft (k e.1.1.1)⁻¹
+    Equiv.piCongrRight fun e => Equiv.mulLeft (k e.val.val.1)⁻¹
   let B : ({e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) ≃
       ({e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :=
-    Equiv.piCongrRight fun e => Equiv.mulLeft (k e.1.1.1)⁻¹
+    Equiv.piCongrRight fun e => Equiv.mulLeft (k e.val.val.1)⁻¹
   have hθ : (fun e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} =>
-      (k e.1.1.1)⁻¹ * θ e) = B θ := rfl
+      (k e.val.val.1)⁻¹ * θ e) = B θ := rfl
   rw [hθ]
   unfold regularWeightedOpenRegionWeight
   conv_rhs => rw [← Equiv.sum_comp E]
   apply Finset.sum_congr rfl
   intro η _
   have hb : (fun f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} =>
-      E η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) =
-      B (fun f => η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) := rfl
-  have hF : F (fun e => k e.1.1.1 * E η e) = F η := by
+      E η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) =
+      B (fun f => η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) := rfl
+  have hF : F (fun e => k e.val.val.1 * E η e) = F η := by
     congr 1
     funext e
-    change k e.1.1.1 * ((k e.1.1.1)⁻¹ * η e) = η e
+    change k e.val.val.1 * ((k e.val.val.1)⁻¹ * η e) = η e
     group
   simp only [hF, hb, B.injective.eq_iff]
   split_ifs
@@ -165,13 +165,13 @@ theorem regularWeightedOpenRegionWeight_vertexGauge {d : ℕ}
     apply Finset.prod_congr rfl
     intro v _
     symm
-    have hlabels := regularTwistedLabels_gauge u k v.1
-      (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R v f⟩)
-    change a v.1 (regularTwistedLabels (fun e => (k e.1.2)⁻¹ * u e * k e.1.1)
-      v.1 (fun f => (k f.1.1.1)⁻¹ * η
-        ⟨f.1, isRegionIncidentEdge_of_regionVertex R v f⟩)) (σ v) = _
+    have hlabels := regularTwistedLabels_gauge u k v.val
+      (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R v f⟩)
+    change a v.val (regularTwistedLabels (fun e => (k e.val.2)⁻¹ * u e * k e.val.1)
+      v.val (fun f => (k f.val.val.1)⁻¹ * η
+        ⟨f.val, isRegionIncidentEdge_of_regionVertex R v f⟩)) (σ v) = _
     rw [hlabels]
-    exact ha (k v.1)⁻¹ v.1 _ (σ v)
+    exact ha (k v.val)⁻¹ v.val _ (σ v)
   · rfl
 
 /-- Sweeping one of the two literal diagonal registers retains their correlation.
@@ -182,7 +182,7 @@ theorem regularWeightedOpenRegionWeight_chargePair_swept {d : ℕ}
     (ha : ∀ x v η s, a v (fun e => x * η e) s = a v η s)
     (R S : Finset V) (u : Edge Γ → G) (g : G)
     (e₀ e₁ : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e})
-    (h₀ : e₀.1.1.1 ∈ S) (h₁ : e₁.1.1.1 ∉ S)
+    (h₀ : e₀.val.val.1 ∈ S) (h₁ : e₁.val.val.1 ∉ S)
     (χ : G → ℂ) (p : G)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G)
     (σ : {v : V // v ∈ R} → Fin d) :
@@ -190,7 +190,7 @@ theorem regularWeightedOpenRegionWeight_chargePair_swept {d : ℕ}
         (fun η => χ (p * (η e₁)⁻¹ * η e₀)) θ σ =
       regularWeightedOpenRegionWeight a R (regularSweptPatchOperators S g u)
         (fun η => χ (p * (η e₁)⁻¹ * g⁻¹ * η e₀))
-        (fun e => (regularSweptPatchGauge S g e.1.1.1)⁻¹ * θ e) σ := by
+        (fun e => (regularSweptPatchGauge S g e.val.val.1)⁻¹ * θ e) σ := by
   rw [regularSweptPatchOperators_eq_vertexGauge]
   have h := regularWeightedOpenRegionWeight_vertexGauge a ha R
     (regularSweptPatchGauge S g) u (fun η => χ (p * (η e₁)⁻¹ * η e₀)) θ σ

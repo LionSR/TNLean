@@ -16,12 +16,6 @@ MPS/Preparation         11
 MPS/Symmetry            13
 MPS/Tensor              1
 MPS/Transfer            4
-Network                 3
-PEPS/Approximation 2
 PEPS/AreaLaw 1
 PEPS/FundamentalTheorem 1
-PEPS/Graph              1
-PEPS/ParentHamiltonian  1
-PEPS/Tensor             1
-QCA                     1
 Tactic                  2

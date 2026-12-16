@@ -9,7 +9,6 @@ import QICLean.Spectral.Filter.Gaussian.Reindex
 import QICLean.ManyBody.Entropy.RegionPurificationSplitting
 import QICLean.Entropy.MutualInformation.ProductMarginals
 import TNLean.PEPS.Approximation.DoubledHamiltonian.SupportedPhysicalBufferGaussian
-import TNLean.PEPS.Approximation.DoubledHamiltonian.TwoSheetBufferFilter
 import QICLean.Spectral.Perturbation.ResidualComparison
 import QICLean.ManyBody.Entropy.RegionalReset
 import QICLean.ManyBody.Hamiltonian.GroundSpace
@@ -166,7 +165,7 @@ theorem _root_.ManyBody.SquareInteraction.reset_localized_filter (q : ℕ) (hq :
       let boundary : Finset (Edge (squareLatticeGraph L L)) :=
         Finset.univ.filter (ManyBody.IsRegionBoundaryEdge R)
       let Z := boundary.biUnion fun x ↦
-        ({x.1.1, x.1.2} : Finset (SquareLatticeVertex L L))
+        ({x.val.1, x.val.2} : Finset (SquareLatticeVertex L L))
       let B := ManyBody.graphNeighborhood (ManyBody.planeDomainGraph Λ) (Q.image a ∪ Z.image a)
         ⌈resetRadius J Δ r * (1 + b + Real.log L)⌉₊
       ‖WithLp.toLp 2 ψ‖ = 1 ∧ ‖WithLp.toLp 2 (F *ᵥ ψ)‖ = 1 ∧
@@ -274,7 +273,7 @@ theorem _root_.ManyBody.SquareInteraction.exists_reset_localized_filter (q : ℕ
         let boundary : Finset (Edge (squareLatticeGraph L L)) :=
           Finset.univ.filter (ManyBody.IsRegionBoundaryEdge R)
         let Z := boundary.biUnion fun x ↦
-          ({x.1.1, x.1.2} : Finset (SquareLatticeVertex L L))
+          ({x.val.1, x.val.2} : Finset (SquareLatticeVertex L L))
         let B := ManyBody.graphNeighborhood (ManyBody.planeDomainGraph Λ)
           (Q.image a ∪ Z.image a) ⌈K * (1 + b + Real.log L)⌉₊
         ‖WithLp.toLp 2 ψ‖ = 1 ∧ ‖WithLp.toLp 2 (F *ᵥ ψ)‖ = 1 ∧
@@ -318,7 +317,7 @@ theorem _root_.ManyBody.SquareInteraction.reset_unitary (q : ℕ) (hq : 1 ≤ q)
       let boundary : Finset (Edge (squareLatticeGraph L L)) :=
         Finset.univ.filter (ManyBody.IsRegionBoundaryEdge R)
       let Z := boundary.biUnion fun x ↦
-        ({x.1.1, x.1.2} : Finset (SquareLatticeVertex L L))
+        ({x.val.1, x.val.2} : Finset (SquareLatticeVertex L L))
       let B := ManyBody.graphNeighborhood (ManyBody.planeDomainGraph Λ) (Q.image a ∪ Z.image a)
         ⌈resetRadius J Δ r * (1 + b + Real.log L)⌉₊
       ‖WithLp.toLp 2 ψ‖ = 1 ∧ ‖WithLp.toLp 2 (F *ᵥ ψ)‖ = 1 ∧
@@ -370,7 +369,7 @@ theorem _root_.ManyBody.SquareInteraction.exists_reset_unitary (q : ℕ) (hq : 1
         let boundary : Finset (Edge (squareLatticeGraph L L)) :=
           Finset.univ.filter (ManyBody.IsRegionBoundaryEdge R)
         let Z := boundary.biUnion fun x ↦
-          ({x.1.1, x.1.2} : Finset (SquareLatticeVertex L L))
+          ({x.val.1, x.val.2} : Finset (SquareLatticeVertex L L))
         let B := ManyBody.graphNeighborhood (ManyBody.planeDomainGraph Λ)
           (Q.image a ∪ Z.image a) ⌈K * (1 + b + Real.log L)⌉₊
         ‖WithLp.toLp 2 ψ‖ = 1 ∧ ‖WithLp.toLp 2 (F *ᵥ ψ)‖ = 1 ∧

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
-import TNLean.PEPS.Tensor.GraphState.RegularClosedGauge
+import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 import TNLean.PEPS.Tensor.Region.RegionConfigSplit
 import TNLean.PEPS.Injectivity.Boundary.RegularTwistedRegionEntropy
 import TNLean.PEPS.Injectivity.Boundary.FixedBoundaryFactorDensity
@@ -69,9 +69,9 @@ private theorem twisted_translation_iff
   have hf (f : IncidentEdge Γ v) :
       regularTwistedLabels u v η f = g * regularTwistedLabels u v θ f ↔
         η f = g * θ f := by
-    by_cases hv : v = f.1.1.2
+    by_cases hv : v = f.val.val.2
     · simp only [regularTwistedLabels, hv, ite_true]
-      rw [← mul_assoc, ← (hu f.1 g).eq, mul_assoc, mul_left_cancel_iff]
+      rw [← mul_assoc, ← (hu f.val g).eq, mul_assoc, mul_left_cancel_iff]
     · simp only [regularTwistedLabels, hv, ite_false]
   simp only [funext_iff, Pi.smul_apply, smul_eq_mul, hf]
 
@@ -108,7 +108,7 @@ theorem regularTwistedOpenRegionMatrix_gram_eq_of_central
   split_ifs
   · apply Finset.prod_congr rfl
     intro v _
-    exact site_gram_eq a ha u hu v.1 _ _
+    exact site_gram_eq a ha u hu v.val _ _
   · rfl
 
 /-- Central insertions supported away from every incident physical bond leave
@@ -185,15 +185,15 @@ theorem exists_regularRegionTreeGauge_fixed_on_untwisted_component
     ∃ (T : SimpleGraph {v : V // v ∈ R}) (k : {v : V // v ∈ R} → G),
       T ≤ Γ.induce (R : Set V) ∧ T.IsTree ∧ k o = 1 ∧
         (∀ v, U.Reachable o v → k v = 1) ∧
-        ∀ e : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R},
-          T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩ →
+        ∀ e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R},
+          T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩ →
             regularRegionGaugeResidual R k u e = 1 := by
   classical
   let : Fintype G := Fintype.ofFinite G
   obtain ⟨F, hFU, hFacyclic, hFreach⟩ := U.exists_isAcyclic_reachable_eq_le
   obtain ⟨T, hFT, hT, htree⟩ :=
     hR.exists_isTree_le_of_le_of_isAcyclic (hFU.trans hU) hFacyclic
-  let k := (regularRegionTreeGauge R T hT htree o u).1
+  let k := (regularRegionTreeGauge R T hT htree o u).val
   have hedge {v w : {v : V // v ∈ R}} (h : F.Adj v w) : k w = k v := by
     have hg := regularRegionTreeGauge_directedTransport R T hT htree o u (v := v) (w := w)
       (hFT h) (hU (hFU h))
@@ -230,16 +230,16 @@ theorem exists_regularComplementGauge_fixed_on_incident
     (hu : ∀ {v w : {v : V // v ∈ Finset.univ \ R}} (h : U.Adj v w),
       regularDirectedTransport u (hU h) = 1)
     (hboundary : ∀ v : {v : V // v ∈ Finset.univ \ R},
-      (∃ w ∈ R, Γ.Adj v.1 w) → U.Reachable o v)
+      (∃ w ∈ R, Γ.Adj v.val w) → U.Reachable o v)
     (hincident : ∀ e : Edge Γ, IsRegionIncidentEdge R e → u e = 1) :
     ∃ (T : SimpleGraph {v : V // v ∈ Finset.univ \ R}) (k : V → G),
       T ≤ Γ.induce ((Finset.univ \ R : Finset V) : Set V) ∧ T.IsTree ∧
         (∀ v ∈ R, k v = 1) ∧
         (∀ e : Edge Γ, IsRegionIncidentEdge R e →
           regularVertexGaugeOperators k u e = 1) ∧
-        (∀ e : {e : Edge Γ // e.1.1 ∈ Finset.univ \ R ∧ e.1.2 ∈ Finset.univ \ R},
-          T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩ →
-            regularVertexGaugeOperators k u e.1 = 1) ∧
+        (∀ e : {e : Edge Γ // e.val.1 ∈ Finset.univ \ R ∧ e.val.2 ∈ Finset.univ \ R},
+          T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩ →
+            regularVertexGaugeOperators k u e.val = 1) ∧
         SameState (groupBondTensor (regularTwistedSite a u))
           (groupBondTensor (regularTwistedSite a (regularVertexGaugeOperators k u))) := by
   classical
@@ -256,20 +256,20 @@ theorem exists_regularComplementGauge_fixed_on_incident
       simpa only [k, dite_eq_left hvS] using hh
   refine ⟨T, k, hT, htree, hkR, ?_, ?_, sameState_regularVertexGauge a ha k u⟩
   · intro e he
-    have ht : k e.1.1 = 1 := by
+    have ht : k e.val.1 = 1 := by
       rcases he with ht | hh
       · exact hkR _ ht
-      · exact hkB _ ⟨e.1.2, hh, e.2.2⟩
-    have hh : k e.1.2 = 1 := by
+      · exact hkB _ ⟨e.val.2, hh, e.property.2⟩
+    have hh : k e.val.2 = 1 := by
       rcases he with ht | hh
-      · exact hkB _ ⟨e.1.1, ht, e.2.2.symm⟩
+      · exact hkB _ ⟨e.val.1, ht, e.property.2.symm⟩
       · exact hkR _ hh
     simp only [regularVertexGaugeOperators, ht, hh, hincident e he, inv_one, one_mul]
   · intro e he
     have h := hremove e he
-    have ht : e.1.1.1 ∈ S := e.2.1
-    have hh : e.1.1.2 ∈ S := e.2.2
-    change (k e.1.1.2)⁻¹ * u e.1 * k e.1.1.1 = 1
+    have ht : e.val.val.1 ∈ S := e.property.1
+    have hh : e.val.val.2 ∈ S := e.property.2
+    change (k e.val.val.2)⁻¹ * u e.val * k e.val.val.1 = 1
     dsimp only [k]
     rw [dite_eq_left hh, dite_eq_left ht]
     exact h
@@ -307,8 +307,8 @@ private theorem actual_cut_ne_zero
   apply stateCoeff_regularTwistedSite_ne_zero_of_isGInjective a
     (fun v => (ha v).toIsGInjective) u
   funext σ
-  have h := congrFun (congrFun hz (fun v => σ v.1)) (fun v => σ v.1)
-  have hres : assembleRegionσ (V := V) (d := d) R (fun v => σ v.1) (fun v => σ v.1) = σ :=
+  have h := congrFun (congrFun hz (fun v => σ v.val)) (fun v => σ v.val)
+  have hres : assembleRegionσ (V := V) (d := d) R (fun v => σ v.val) (fun v => σ v.val) = σ :=
     (regionConfigEquiv (V := V) (d := d) R).left_inv σ
   simpa only [regularPhysicalCutMatrix, hres, Matrix.zero_apply, Pi.zero_apply] using h
 
@@ -318,7 +318,7 @@ private theorem normalized_reduced_eq_of_common_untwisted
     (R : Finset V) (hR : (Γ.induce (R : Set V)).Connected)
     (u : Edge Γ → G) (hu : ∀ e : Edge Γ, IsRegionIncidentEdge R e → u e = 1)
     (hΔ : Δ ≤ Γ) (hS : (Δ.induce ((Finset.univ \ R : Finset V) : Set V)).Connected)
-    (huΔ : ∀ e : Edge Γ, Δ.Adj e.1.1 e.1.2 → u e = 1)
+    (huΔ : ∀ e : Edge Γ, Δ.Adj e.val.1 e.val.2 → u e = 1)
     {n : ℕ} (e : {f : Edge Γ // IsRegionBoundaryEdge R f} ≃ Fin (n + 1))
     (hne : regularPhysicalCutMatrix (regularTwistedSite a u) R ≠ 0)
     (hne₀ : regularPhysicalCutMatrix a R ≠ 0) :
@@ -332,8 +332,8 @@ private theorem normalized_reduced_eq_of_common_untwisted
     intro b f hf
     cases b <;> simp only [uB, Bool.false_eq_true, ↓reduceIte]
     exact hu f hf
-  have htree : ∀ b (f : Edge Γ), Δ.Adj f.1.1 f.1.2 →
-      f.1.1 ∉ R → f.1.2 ∉ R → uB b f = 1 := by
+  have htree : ∀ b (f : Edge Γ), Δ.Adj f.val.1 f.val.2 →
+      f.val.1 ∉ R → f.val.2 ∉ R → uB b f = 1 := by
     intro b f hf _ _
     cases b <;> simp only [uB, Bool.false_eq_true, ↓reduceIte]
     exact huΔ f hf
@@ -382,7 +382,7 @@ theorem regularPhysicalCutMatrix_normalized_reduced_eq_of_untwisted_boundary_com
     (hu : ∀ {v w : {v : V // v ∈ Finset.univ \ R}} (h : U.Adj v w),
       regularDirectedTransport u (hU h) = 1)
     (hboundary : ∀ v : {v : V // v ∈ Finset.univ \ R},
-      (∃ w ∈ R, Γ.Adj v.1 w) → U.Reachable o v)
+      (∃ w ∈ R, Γ.Adj v.val w) → U.Reachable o v)
     (hincident : ∀ e : Edge Γ, IsRegionIncidentEdge R e → u e = 1) :
     let M := regularPhysicalCutMatrix (regularTwistedSite a u) R
     let M₀ := regularPhysicalCutMatrix a R
@@ -410,13 +410,13 @@ theorem regularPhysicalCutMatrix_normalized_reduced_eq_of_untwisted_boundary_com
     ext v w
     exact SimpleGraph.map_adj_apply
   have hconn : (Δ.induce (S : Set V)).Connected := by rw [hΔS]; exact htree.connected
-  have htrivial (e : Edge Γ) (he : Δ.Adj e.1.1 e.1.2) :
+  have htrivial (e : Edge Γ) (he : Δ.Adj e.val.1 e.val.2) :
       regularVertexGaugeOperators k u e = 1 := by
     obtain ⟨v, w, hadj, hv, hw⟩ := (SimpleGraph.map_adj f T _ _).mp he
-    have ht : e.1.1 ∈ S := hv ▸ v.2
-    have hh : e.1.2 ∈ S := hw ▸ w.2
-    have hv' : (⟨e.1.1, ht⟩ : {v : V // v ∈ S}) = v := Subtype.ext hv.symm
-    have hw' : (⟨e.1.2, hh⟩ : {v : V // v ∈ S}) = w := Subtype.ext hw.symm
+    have ht : e.val.1 ∈ S := hv ▸ v.property
+    have hh : e.val.2 ∈ S := hw ▸ w.property
+    have hv' : (⟨e.val.1, ht⟩ : {v : V // v ∈ S}) = v := Subtype.ext hv.symm
+    have hw' : (⟨e.val.2, hh⟩ : {v : V // v ∈ S}) = w := Subtype.ext hw.symm
     exact hremove ⟨e, ht, hh⟩ (by rw [hv', hw']; exact hadj)
   have hcut : regularPhysicalCutMatrix (regularTwistedSite a u) R =
       regularPhysicalCutMatrix (regularTwistedSite a (regularVertexGaugeOperators k u)) R := by
@@ -457,8 +457,8 @@ theorem regionPhysicalCutMatrix_ne_zero_iff (ψ : (V → Fin d) → ℂ) (R : Fi
   · intro h hM
     apply h
     funext σ
-    have he := congrFun (congrFun hM (fun v => σ v.1)) (fun v => σ v.1)
-    have hres : assembleRegionσ (V := V) (d := d) R (fun v => σ v.1) (fun v => σ v.1) = σ :=
+    have he := congrFun (congrFun hM (fun v => σ v.val)) (fun v => σ v.val)
+    have hres : assembleRegionσ (V := V) (d := d) R (fun v => σ v.val) (fun v => σ v.val) = σ :=
       (regionConfigEquiv (V := V) (d := d) R).left_inv σ
     simpa only [regionPhysicalCutMatrix, hres, Matrix.zero_apply, Pi.zero_apply] using he
 

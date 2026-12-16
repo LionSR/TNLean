@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 import TNLean.PEPS.Graph.Holonomy.RegularRegionConnectivity
+import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 
@@ -185,5 +186,42 @@ theorem regularTwistedOpenRegionMatrix_crossGram_eq_sum_compatible
   classical
   rw [regularOpenRegionMatrix_crossGram_apply_group]
   simp only [prod_twistedSiteGram_eq_sum_compatible a c R u w hlocal]
+
+omit [DecidableEq G] in
+/-- Local regular invariance makes the original and gauged closed contractions
+equal as physical PEPS vectors. Source: SCP10, `eq:2d:move-strings`,
+lines 1622–1647. -/
+theorem sameState_regularVertexGauge
+    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
+    (ha : ∀ g v η s, a v (fun e => g * η e) s = a v η s)
+    (k : V → G) (u : Edge Γ → G) :
+    SameState (groupBondTensor (regularTwistedSite a u))
+      (groupBondTensor (regularTwistedSite a (regularVertexGaugeOperators k u))) := by
+  classical
+  intro σ
+  let E : (Edge Γ → G) ≃ VirtualConfig (groupBondTensor a) :=
+    Equiv.piCongrRight fun _ => Fintype.equivFin G
+  let F : (Edge Γ → G) ≃ (Edge Γ → G) :=
+    Equiv.piCongrRight fun e => Equiv.mulLeft (k e.val.1)⁻¹
+  unfold stateCoeff
+  rw [← Equiv.sum_comp E, ← Equiv.sum_comp E]
+  simp only [groupBondTensor, E, Equiv.piCongrRight_apply, Pi.map_apply,
+    Equiv.symm_apply_apply]
+  conv_rhs => rw [← Equiv.sum_comp F]
+  apply Finset.sum_congr rfl
+  intro η _
+  apply Finset.prod_congr rfl
+  intro v _
+  have hlabels : regularTwistedLabels (regularVertexGaugeOperators k u) v
+      (fun e => F η e.val) = fun e => (k v)⁻¹ * regularTwistedLabels u v
+        (fun e => η e.val) e := by
+    funext e
+    simp only [regularTwistedLabels, F, Equiv.piCongrRight_apply, Pi.map_apply,
+      regularVertexGaugeOperators]
+    by_cases hh : v = e.val.val.2
+    · simp [hh, mul_assoc]
+    · have ht : e.val.val.1 = v := e.property.resolve_right (Ne.symm hh)
+      simp [hh, ht]
+  simp only [regularTwistedSite, hlabels, ha]
 
 end TNLean.PEPS

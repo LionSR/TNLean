@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Analysis.Parameter.LocalizationParameters
 import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedPlaneInteraction
 import QICLean.ManyBody.Hamiltonian.PlaneLocalization
-import TNLean.PEPS.Approximation.DoubledHamiltonian.TwoSheetBufferFilter
+import TNLean.PEPS.Approximation.DoubledHamiltonian.SupportedPhysicalBufferGaussian
 import QICLean.Spectral.Perturbation.ResidualComparison
 import QICLean.ManyBody.Entropy.RegionalReset
 import QICLean.ManyBody.Hamiltonian.GroundSpace

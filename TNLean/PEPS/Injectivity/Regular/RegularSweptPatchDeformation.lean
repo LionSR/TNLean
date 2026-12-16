@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
-import TNLean.PEPS.Tensor.GraphState.RegularClosedGauge
+import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 
 /-!
 # Constant gauges on swept vertex patches
@@ -37,9 +37,9 @@ def regularSweptPatchGauge (R : Finset V) (g : G) : V → G :=
 /-- The literal ordered-edge assignment after sweeping a constant gauge.
 Source: SCP10, virtual deformation in lines 2361–2386. -/
 def regularSweptPatchOperators (R : Finset V) (g : G) (u : Edge Γ → G) : Edge Γ → G :=
-  fun e => if e.1.2 ∈ R then
-    if e.1.1 ∈ R then g * u e * g⁻¹ else g * u e
-  else if e.1.1 ∈ R then u e * g⁻¹ else u e
+  fun e => if e.val.2 ∈ R then
+    if e.val.1 ∈ R then g * u e * g⁻¹ else g * u e
+  else if e.val.1 ∈ R then u e * g⁻¹ else u e
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] in
 /-- The four literal bond cases are exactly the endpoint gauge formula.
@@ -49,7 +49,7 @@ theorem regularSweptPatchOperators_eq_vertexGauge
     regularSweptPatchOperators R g u =
       regularVertexGaugeOperators (regularSweptPatchGauge R g) u := by
   funext e
-  by_cases hh : e.1.2 ∈ R <;> by_cases ht : e.1.1 ∈ R <;>
+  by_cases hh : e.val.2 ∈ R <;> by_cases ht : e.val.1 ∈ R <;>
     simp [regularSweptPatchOperators, regularVertexGaugeOperators,
       regularSweptPatchGauge, hh, ht]
 

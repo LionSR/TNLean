@@ -15,7 +15,6 @@ import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionGluing
 import TNLean.PEPS.Tensor.GraphState.RegularBoundary
 import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
 import TNLean.PEPS.Tensor.GraphState.RegularBoundaryTransporter
-import TNLean.PEPS.Tensor.GraphState.RegularClosedGauge
 import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 import TNLean.PEPS.Tensor.GraphState.RegularRegionCycleRank
 import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
