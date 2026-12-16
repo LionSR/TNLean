@@ -11,6 +11,5 @@ Authors: TNLean contributors
 import TNLean.Network.SampledApproximation.ActualNetworkResourceCoupling
 import TNLean.Network.SampledApproximation.ApproximateSampledNetworkApproximation
 import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
-import TNLean.Network.SampledApproximation.SeparateArityCompression
 import TNLean.Network.SampledApproximation.UniformApproximateNetworkBounds
 import TNLean.Network.SampledApproximation.UniformApproximateSampledNetwork

@@ -9,7 +9,7 @@ import Mathlib.Data.Nat.Dist
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.NormNum
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import TNLean.Network.SampledApproximation.SeparateArityCompression
+import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
 
 /-!
 # Placement of the actual compressed middle links on the chain

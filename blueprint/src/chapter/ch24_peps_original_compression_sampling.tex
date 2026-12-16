@@ -402,10 +402,11 @@ contraction of local tensors is proved separately.
 
 \begin{theorem}[Uniform compression with separate arity and lifetime]
     \label{thm:peps_separate_arity_compression}
-    \lean{QuantumCircuit.Party.DistributedConstruction.exists_uniform_sampled_network_of_arity_lifetime,
+    \lean{QuantumCircuit.Party.DistributedConstruction.uniform_sampled_network_of_sum_le_of_arity_lifetime,
+        QuantumCircuit.Party.DistributedConstruction.exists_uniform_sampled_network_of_arity_lifetime,
         QuantumCircuit.Party.DistributedConstruction.exists_uniform_sampled_network_sub_pure_le_of_arity_lifetime}
     \leanok
-    \uses{def:peps_distributed_construction,def:peps_distributed_construction_density,def:compression_operator_operator,def:compression_operator_alphabets}
+    \uses{def:peps_distributed_construction,def:peps_distributed_construction_density,def:compression_operator_operator,def:compression_operator_alphabets,def:peps_compression_constants}
     In the message-free case of \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS},
     let $(\mathcal C_i)_{i\in I}$ be a family of distributed constructions with
     sizes $L_i\ge2$. Fix $a,b,n,d,r,u,v\in\mathbb N$ with $a\le b$ and
@@ -415,10 +416,11 @@ contraction of local tensors is proved separately.
     expansions of length at most $K_i\le C_KL_i^u$ whose monomials have at most
     $r$ pair effects and coefficient sum $\sum_\xi|c_\xi|\le C_SL_i^v$.
 
-    For every $p>0$, there exist $C_p\ge0$ and $\alpha\in\mathbb N_{>0}$
-    independent of $i$ such that each $\mathcal C_i$ admits a sampled operator
-    tensor network with contraction $\sigma_i$, link alphabets $D_e$, and
-    party-incident link sets $I_j$ satisfying
+    For every $p\in\mathbb R$, $C_p\ge C_\Sigma(r,b,C_N,C_D,C_K,C_S)$, and
+    integer $\alpha\ge\alpha_{\mathrm{net}}(r,b,n,d,u,v,p)$ from
+    Definition~\ref{def:peps_compression_constants}, each $\mathcal C_i$ admits
+    a sampled operator tensor network with contraction $\sigma_i$, link
+    alphabets $D_e$, and party-incident link sets $I_j$ satisfying
     \begin{align}
         \|\sigma_i-\rho_i\|_1 & \le L_i^{-p},      &
         |D_e|                 & \le C_pL_i^\alpha, & |I_j| & \le2b(a-1),
@@ -426,6 +428,9 @@ contraction of local tensors is proved separately.
     \end{align}
     where $\rho_i$ is the physical density of $\mathcal C_i$ and both endpoints
     of every link $e$ belong to a common nonprivate gate of $\mathcal C_i$.
+    In particular, for every $p>0$ there exist $C_p\ge0$ and
+    $\alpha\in\mathbb N_{>0}$ independent of $i$ achieving
+    (\ref{eq:peps_separate_arity_network}).
     If unit vectors $\omega_i$ satisfy
     $\|\rho_i-|\omega_i\rangle\langle\omega_i|\|_1\le\eta_i$, as in
     \cite[Remark~5.3]{OpenAI2026PolynomialPEPS}, then also
@@ -444,11 +449,15 @@ contraction of local tensors is proved separately.
     error and preserve $\rho_i$. Since $a\le b$, applying
     Lemma~\ref{thm:peps_uniform_approximate_operator_network_of_le} with
     common bound $b$ yields $\sigma_i$ and $D_e$ satisfying the first two bounds
-    in~(\ref{eq:peps_separate_arity_network}) and the common-gate locality of
-    links. Because reexpansion and rescaling preserve participant sets and
-    lifetimes, Lemma~\ref{thm:peps_separate_arity_incidence} gives
-    $|I_j|\le 2b(a-1)$ on the same replacement network. Finally,
-    Lemma~\ref{thm:peps_compression_retained_norm} yields~(\ref{eq:peps_separate_arity_pure}).
+    in~(\ref{eq:peps_separate_arity_network}) for all
+    $C_p\ge C_\Sigma(r,b,C_N,C_D,C_K,C_S)$ and
+    $\alpha\ge\alpha_{\mathrm{net}}(r,b,n,d,u,v,p)$, together with the
+    common-gate locality of links. Because reexpansion and rescaling preserve
+    participant sets and lifetimes, Lemma~\ref{thm:peps_separate_arity_incidence}
+    gives $|I_j|\le 2b(a-1)$ on the same replacement network. Setting
+    $C_p=C_\Sigma$ and $\alpha=\alpha_{\mathrm{net}}$ yields the existential
+    form for $p>0$, and Lemma~\ref{thm:peps_compression_retained_norm}
+    yields~(\ref{eq:peps_separate_arity_pure}).
 \end{proof}
 
 \begin{lemma}[Compression of a family of distributed constructions with explicit constants]
@@ -473,10 +482,10 @@ contraction of local tensors is proved separately.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_uniform_approximate_operator_network_of_le,thm:peps_distributed_construction_gate_maps_density}
-    Apply Lemma~\ref{thm:peps_uniform_approximate_operator_network_of_le} to
-    the exact recorded-expansion construction of
-    Lemma~\ref{thm:peps_distributed_construction_gate_maps_density}.
+    \uses{thm:peps_separate_arity_compression}
+    Specialize Theorem~\ref{thm:peps_separate_arity_compression} to $a=b$ for
+    the coefficient-sum statement, and bound the coefficient sum by the product
+    of the monomial count and termwise bound for the termwise statement.
 \end{proof}
 
 \begin{lemma}[Compression of a family of distributed constructions]
