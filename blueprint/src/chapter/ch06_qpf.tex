@@ -14,135 +14,84 @@ Wolf~\cite[Chapter~6]{Wolf2012Quantum} and Evans~\cite{Evans1978Spectral}.
 \section{Positive definiteness}
 
 
-\begin{lemma}[Transfer-map PSD fixed point --- irreducible version]
+\begin{lemma}[PSD eigenvectors are positive definite]
     \label{thm:transfer_psd_fp_pd_irred}
-    \lean{Kraus.posSemidef_fixedPoint_isPosDef_of_irreducible}
+    \lean{posDef_of_posSemidef_eigenvector_irreducible}
     \leanok
-    \uses{def:transfer_map}
-    Let $A$ be an MPS tensor whose transfer map $\E_A$ is irreducible. If
-    $\rho\geq0$, $\rho\neq0$, and $\E_A(\rho)=\rho$, then $\rho$ is positive
-    definite.
+    Let $E$ be an irreducible positive linear map on $\MN{D}$. If
+    $\rho\geq0$, $\rho\neq0$, and $E(\rho)=\lambda\rho$ for some
+    $\lambda\in\C$, then $\rho$ is positive definite.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:transfer_cp}
-    The transfer map is completely positive, so
-    Theorem~\cite[``PSD fixed point is positive definite --- irreducible version'']{QICLean2026Blueprint} applies.
-\end{proof}
-
-\begin{lemma}[PSD fixed point is positive definite]
-    \label{thm:psd_fp_pd}
-    \lean{Kraus.posSemidef_fixedPoint_isPosDef}
-    \leanok
-    \uses{def:injective,def:transfer_map}
-    Let $A$ be an injective MPS tensor and let $\rho \ge 0$,
-    $\rho \neq 0$, be a fixed point of $\E_A$. Then $\rho$ is positive
+    See the companion quantum-channel
+    volume~\cite[``PSD eigenvectors are positive definite'']{QICLean2026Blueprint}:
+    the eigenvector equation gives $\ker\rho\subseteq\ker E(\rho)$, and
+    irreducibility forces $\ker\rho=\{0\}$, so $\rho$ is positive definite.
+    In particular, for an MPS tensor whose transfer map $\E_A$ is irreducible
+    (including any injective tensor by Lemma~\ref{thm:injective_irreducible}),
+    every nonzero positive semidefinite fixed point of $\E_A$ is positive
     definite.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:injective_irreducible,thm:transfer_psd_fp_pd_irred}
-    Because injectivity implies irreducibility of the transfer map,
-    Lemma~\ref{thm:transfer_psd_fp_pd_irred} yields positive definiteness.
 \end{proof}
 
 
 \section{Uniqueness}
 
 
-\begin{lemma}[Irreducible fixed-point uniqueness]
+\begin{lemma}[Irreducible eigenvector uniqueness for positive maps]
     \label{thm:psd_fp_unique_irred}
-    \lean{Kraus.posSemidef_fixedPoint_unique_of_irreducible}
+    \lean{eigenvector_eq_smul_of_irreducible_positive}
     \leanok
-    \uses{def:transfer_map}
-    Let $A$ be an MPS tensor whose transfer map is irreducible. If
-    $\rho,\sigma\geq0$ are fixed points of $\E_A$ and $\rho\neq0$, then
-    $\sigma=c\rho$ for some $c\in\C$.
+    Let $D\ge 1$ and let $T$ be an irreducible positive linear map on $\MN{D}$.
+    If $r\ge 0$, $X>0$ satisfies $T(X)=rX$, and $Z\in\MN{D}$ satisfies
+    $T(Z)=rZ$, then $Z=cX$ for some $c\in\C$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:transfer_cp}
-    The transfer map is completely positive, so
-    Theorem~\cite[``Irreducible fixed-point uniqueness --- CP version'']{QICLean2026Blueprint} applies.
-\end{proof}
-
-\begin{lemma}[Uniqueness of PSD fixed point]
-    \label{thm:psd_fp_unique}
-    \lean{Kraus.posSemidef_fixedPoint_unique}
-    \leanok
-    \uses{def:injective,def:transfer_map}
-    Let $A$ be an injective MPS tensor. If $\rho,\sigma\geq0$ are nonzero
-    fixed points of $\E_A$, then $\sigma=c\rho$ for some $c\in\C$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:injective_irreducible,thm:psd_fp_unique_irred}
-    Because injectivity implies irreducibility of the transfer map,
-    Lemma~\ref{thm:psd_fp_unique_irred} yields uniqueness up to scaling.
+    See the companion quantum-channel
+    volume~\cite[``Irreducible eigenvector uniqueness for positive maps'']{QICLean2026Blueprint}.
+    Combined with Lemma~\ref{thm:transfer_psd_fp_pd_irred} at $r=1$, any two
+    nonzero positive semidefinite fixed points of an irreducible (in
+    particular, injective) MPS transfer map are scalar multiples of each other.
 \end{proof}
 
 
 \section{Existence and the Perron--Frobenius theorem}
 
 \begin{lemma}[Existence of PSD fixed point]\label{thm:psd_fp_exists}
-    \lean{Kraus.exists_posSemidef_fixedPoint}
+    \lean{IsPositiveMap.exists_posSemidef_fixedPoint}
     \leanok
-    \uses{def:transfer_map}
-    Assume $D \ge 1$. Let $A$ be an MPS tensor with
-    $\sum_i (A^i)^\dagger A^i = \Id$, so that $\E_A$ is
-    trace-preserving.
-    Then there exists $\rho \ge 0$, $\rho \neq 0$,
-    with $\E_A(\rho) = \rho$.
+    Assume $D \ge 1$. Let $E:\MN{D}\to\MN{D}$ be a positive trace-preserving
+    linear map. Then there exists $\rho \ge 0$, $\rho \neq 0$, with
+    $E(\rho) = \rho$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:transfer_channel}
-    Under the normalization $\sum_i (A^i)^\dagger A^i = \Id$,
-    the transfer map is a quantum channel
-    (Theorem~\ref{thm:transfer_channel}).
-    The Ces\`aro fixed-point theorem
-    (the corresponding theorem in the companion quantum-channel volume~\cite[``Ces\`aro fixed-point theorem'']{QICLean2026Blueprint}) then provides the
-    fixed point; injectivity is not needed for this step.
+    The Ces\`aro fixed-point theorem in the companion quantum-channel
+    volume~\cite[``Ces\`aro fixed-point theorem'']{QICLean2026Blueprint}
+    provides the fixed point. In particular, under the left-canonical
+    normalization $\sum_i (A^i)^\dagger A^i = \Id$, the transfer map $\E_A$ is
+    a quantum channel (Theorem~\ref{thm:transfer_channel}) and hence admits a
+    nonzero positive semidefinite fixed point.
 \end{proof}
 
 \begin{theorem}[Quantum Perron--Frobenius]\label{thm:qpf}
-    \lean{Kraus.quantum_perron_frobenius}
+    \lean{IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible}
     \leanok
-    \uses{def:injective,def:transfer_map}
-    Assume $D \ge 1$. Let $A$ be an injective MPS tensor with
-    $\sum_i (A^i)^\dagger A^i = \Id$.
-    Then the transfer map $\E_A$ has a unique positive semidefinite fixed point
-    $\rho$ up to scaling, and $\rho$ is positive definite.
+    Assume $D \ge 1$. Let $E:\MN{D}\to\MN{D}$ be an irreducible positive
+    trace-preserving linear map. Then $E$ has a unique density matrix
+    $\sigma > 0$ with $E(\sigma) = \sigma$.
 \end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{thm:psd_fp_exists,thm:psd_fp_pd,thm:psd_fp_unique}
-    Lemmas~\ref{thm:psd_fp_exists},~\ref{thm:psd_fp_pd},
-    and~\ref{thm:psd_fp_unique} together provide existence, positive
-    definiteness, and uniqueness up to scaling.
-\end{proof}
-
-\begin{theorem}[Quantum Perron--Frobenius for irreducible transfer maps]
-    \label{thm:qpf_irreducible}
-    \lean{Kraus.quantum_perron_frobenius_irreducible}
-    \leanok
-    \uses{def:transfer_map}
-    Assume $D\ge 1$. Let $A$ be an MPS tensor such that its transfer map is
-    irreducible and $\sum_i (A^i)^\dagger A^i=\Id$, so that $\E_A$ is
-    trace-preserving.
-    Then $\E_A$ has a unique positive definite fixed point, up to scalar
-    multiple.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{thm:psd_fp_exists,thm:transfer_psd_fp_pd_irred,thm:psd_fp_unique_irred}
-    Existence is the channel fixed-point theorem
-    (Lemma~\ref{thm:psd_fp_exists}). Irreducibility upgrades the fixed point
-    to positive definite, and Lemma~\ref{thm:psd_fp_unique_irred} gives
-    uniqueness up to scalar multiple.
+    See the companion quantum-channel
+    volume~\cite[``Unique stationary state for an irreducible positive trace-preserving map'']{QICLean2026Blueprint}.
+    Applied to an irreducible (or injective, via
+    Lemma~\ref{thm:injective_irreducible}) left-canonical MPS tensor $A$, this
+    yields the unique trace-one positive definite fixed point of $\E_A$.
 \end{proof}
 
 \section{Right- and left-canonical gauges}

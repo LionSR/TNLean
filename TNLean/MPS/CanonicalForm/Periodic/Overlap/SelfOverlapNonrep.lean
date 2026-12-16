@@ -7,7 +7,7 @@ import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
 import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
 import QICLean.Channel.Peripheral.Spectrum.Spectrum
-import QICLean.Kraus.PrimitiveFixedPoint.Assembly
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 
 /-!
@@ -40,6 +40,72 @@ open Matrix
 namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {D : ℕ}
+
+private lemma offDiag_pow_supp_of_cyclic_shift
+    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
+    {P : Fin m → MatrixAlg D}
+    (hPproj : ∀ k, IsOrthogonalProjection (P k))
+    (hShiftLetter : ∀ (k : Fin m) (i : α), P (k + 1) * A i = A i * P k)
+    {u v : Fin m} {U : MatrixAlg D}
+    (hSupp : U = P u * U * P v) :
+    ∀ t : ℕ,
+      ((Kraus.mapLM (ι := α) (n := Fin D) A) ^ t) U =
+        P (u + t • (1 : Fin m)) * (((Kraus.mapLM (ι := α) (n := Fin D) A) ^ t) U) *
+          P (v + t • (1 : Fin m)) := by
+  set E := Kraus.mapLM (ι := α) (n := Fin D) A with hE_def
+  have hE_block : ∀ (a b : Fin m) (X : MatrixAlg D),
+      E (P a * X * P b) = P (a + 1) * E (P a * X * P b) * P (b + 1) := by
+    intro a b X
+    have hAP : ∀ i : α, A i * P a = P (a + 1) * A i := fun i => (hShiftLetter a i).symm
+    have hPB : ∀ i : α, P b * (A i)ᴴ = (A i)ᴴ * P (b + 1) := by
+      intro i
+      have hc := congrArg Matrix.conjTranspose (hShiftLetter b i)
+      simp only [Matrix.conjTranspose_mul, (hPproj b).1.eq, (hPproj (b + 1)).1.eq] at hc
+      exact hc.symm
+    have hterm : ∀ i : α,
+        A i * (P a * X * P b) * (A i)ᴴ =
+          P (a + 1) * (A i * (P a * X * P b) * (A i)ᴴ) * P (b + 1) := by
+      intro i
+      have hY_eq : A i * (P a * X * P b) * (A i)ᴴ =
+          P (a + 1) * A i * X * ((A i)ᴴ * P (b + 1)) := by
+        have h1 : A i * (P a * X * P b) * (A i)ᴴ
+            = (A i * P a) * X * (P b * (A i)ᴴ) := by simp only [Matrix.mul_assoc]
+        rw [h1, hAP i, hPB i, Matrix.mul_assoc]
+      rw [hY_eq]
+      simp only [← Matrix.mul_assoc]
+      rw [(hPproj (a + 1)).2]
+      simp only [Matrix.mul_assoc]
+      rw [(hPproj (b + 1)).2]
+    calc
+      E (P a * X * P b)
+          = ∑ i : α, A i * (P a * X * P b) * (A i)ᴴ := by
+            rw [hE_def, Kraus.transferMap_apply]
+      _ = ∑ i : α, P (a + 1) * (A i * (P a * X * P b) * (A i)ᴴ) * P (b + 1) :=
+            Finset.sum_congr rfl fun i _ => hterm i
+      _ = P (a + 1) * (∑ i : α, A i * (P a * X * P b) * (A i)ᴴ) * P (b + 1) := by
+            rw [Finset.mul_sum, Finset.sum_mul]
+      _ = P (a + 1) * E (P a * X * P b) * P (b + 1) := by
+            rw [hE_def, Kraus.transferMap_apply]
+  intro t
+  induction t with
+  | zero => simpa using hSupp
+  | succ t ih =>
+      have hstep : (E ^ (t + 1)) U = E ((E ^ t) U) := by rw [pow_succ', mul_apply_eq_comp]
+      have hidx_u : u + (t + 1) • (1 : Fin m) = (u + t • (1 : Fin m)) + 1 := by
+        rw [succ_nsmul, ← add_assoc]
+      have hidx_v : v + (t + 1) • (1 : Fin m) = (v + t • (1 : Fin m)) + 1 := by
+        rw [succ_nsmul, ← add_assoc]
+      calc
+        (E ^ (t + 1)) U = E ((E ^ t) U) := hstep
+        _ = E (P (u + t • (1 : Fin m)) * ((E ^ t) U) * P (v + t • (1 : Fin m))) := by
+              rw [← ih]
+        _ = P (u + t • (1 : Fin m) + 1) *
+              E (P (u + t • (1 : Fin m)) * ((E ^ t) U) * P (v + t • (1 : Fin m))) *
+              P (v + t • (1 : Fin m) + 1) :=
+            hE_block (u + t • (1 : Fin m)) (v + t • (1 : Fin m)) ((E ^ t) U)
+        _ = P (u + (t + 1) • (1 : Fin m)) * ((E ^ (t + 1)) U) *
+              P (v + (t + 1) • (1 : Fin m)) := by
+              rw [← ih, ← hstep, hidx_u, hidx_v]
 
 /-- **Spectral non-repetition (off-diagonal part of Lemma bdcf).**
 
@@ -102,7 +168,9 @@ lemma offDiag_eigenvector_eq_zero_of_isPeriodic
     have hμroot : μ ∈ {z : ℂ | z ^ m = 1} := by rw [← hP.peripheral_eq]; exact hμ
     simpa using hμroot
   obtain ⟨ρ, _hρ_psd, hρ_ne, hρ_fix⟩ :=
-    Kraus.exists_posSemidef_fixedPoint A hP.leftCanonical (NeZero.pos D)
+    IsPositiveMap.exists_posSemidef_fixedPoint (E := E)
+      (Kraus.isPositiveMap_mapLM A)
+      (Kraus.isTracePreservingMap_mapLM_of_isTP A hP.leftCanonical) (NeZero.pos D)
   have hsingleton : peripheralEigenvalues (E ^ m) = {1} :=
     peripheralEigenvalues_pow_eq_singleton (E := E) (p := m) (NeZero.pos m)
       hperiph_pow ρ hρ_fix hρ_ne
@@ -129,71 +197,10 @@ lemma offDiag_eigenvector_eq_zero_of_isPeriodic
   -- The single-site off-diagonal shift `P (k+1) * A i = A i * P k`.
   have hShiftLetter : ∀ (k : Fin m) (i : α), P (k + 1) * A i = A i * P k :=
     offDiag_shift_of_adjoint_cyclic_shift A hP.leftCanonical hPproj hCyclic
-  -- `E` carries the `(a, b)` block to the `(a + 1, b + 1)` block.
-  have hE_block : ∀ (a b : Fin m) (X : MatrixAlg D),
-      E (P a * X * P b) = P (a + 1) * E (P a * X * P b) * P (b + 1) := by
-    intro a b X
-    have hAP : ∀ i : α, A i * P a = P (a + 1) * A i := fun i =>
-      (hShiftLetter a i).symm
-    have hPB : ∀ i : α, P b * (A i)ᴴ = (A i)ᴴ * P (b + 1) := by
-      intro i
-      have hc := congrArg Matrix.conjTranspose (hShiftLetter b i)
-      simp only [Matrix.conjTranspose_mul, (hPproj b).1.eq, (hPproj (b + 1)).1.eq] at hc
-      exact hc.symm
-    -- Each matrix summand already carries the projectors: `A i (P a X P b) A iᴴ` is
-    -- supported on the `(a + 1, b + 1)` block.
-    have hterm : ∀ i : α,
-        A i * (P a * X * P b) * (A i)ᴴ =
-          P (a + 1) * (A i * (P a * X * P b) * (A i)ᴴ) * P (b + 1) := by
-      intro i
-      -- `Y` is left-supported on `P (a+1)` and right-supported on `P (b+1)`.
-      have hY_eq : A i * (P a * X * P b) * (A i)ᴴ =
-          P (a + 1) * A i * X * ((A i)ᴴ * P (b + 1)) := by
-        have h1 : A i * (P a * X * P b) * (A i)ᴴ
-            = (A i * P a) * X * (P b * (A i)ᴴ) := by simp only [Matrix.mul_assoc]
-        rw [h1, hAP i, hPB i, Matrix.mul_assoc]
-      have hPa1 : P (a + 1) * P (a + 1) = P (a + 1) := (hPproj (a + 1)).2
-      have hPb1 : P (b + 1) * P (b + 1) = P (b + 1) := (hPproj (b + 1)).2
-      rw [hY_eq]
-      -- Reassociate and absorb the idempotent projections on both ends.
-      simp only [← Matrix.mul_assoc]
-      rw [hPa1]
-      simp only [Matrix.mul_assoc]
-      rw [hPb1]
-    calc
-      E (P a * X * P b)
-          = ∑ i : α, A i * (P a * X * P b) * (A i)ᴴ := by
-            rw [hE_def, Kraus.transferMap_apply]
-      _ = ∑ i : α, P (a + 1) * (A i * (P a * X * P b) * (A i)ᴴ) * P (b + 1) := by
-            exact Finset.sum_congr rfl fun i _ => hterm i
-      _ = P (a + 1) * (∑ i : α, A i * (P a * X * P b) * (A i)ᴴ) * P (b + 1) := by
-            rw [Finset.mul_sum, Finset.sum_mul]
-      _ = P (a + 1) * E (P a * X * P b) * P (b + 1) := by
-            rw [hE_def, Kraus.transferMap_apply]
   -- By induction, `E^t U` is supported on the `(u + t • 1, v + t • 1)` block.
   have hEt_supp : ∀ t : ℕ,
-      (E ^ t) U = P (u + t • (1 : Fin m)) * ((E ^ t) U) * P (v + t • (1 : Fin m)) := by
-    intro t
-    induction t with
-    | zero => simpa using hSupp
-    | succ t ih =>
-        have hstep : (E ^ (t + 1)) U = E ((E ^ t) U) := by
-          rw [pow_succ', mul_apply_eq_comp]
-        have hidx_u : u + (t + 1) • (1 : Fin m) = (u + t • (1 : Fin m)) + 1 := by
-          rw [succ_nsmul, ← add_assoc]
-        have hidx_v : v + (t + 1) • (1 : Fin m) = (v + t • (1 : Fin m)) + 1 := by
-          rw [succ_nsmul, ← add_assoc]
-        calc
-          (E ^ (t + 1)) U = E ((E ^ t) U) := hstep
-          _ = E (P (u + t • (1 : Fin m)) * ((E ^ t) U) * P (v + t • (1 : Fin m))) := by
-                rw [← ih]
-          _ = P (u + t • (1 : Fin m) + 1) *
-                E (P (u + t • (1 : Fin m)) * ((E ^ t) U) * P (v + t • (1 : Fin m))) *
-                P (v + t • (1 : Fin m) + 1) :=
-              hE_block (u + t • (1 : Fin m)) (v + t • (1 : Fin m)) ((E ^ t) U)
-          _ = P (u + (t + 1) • (1 : Fin m)) * ((E ^ (t + 1)) U) *
-                P (v + (t + 1) • (1 : Fin m)) := by
-                rw [← ih, ← hstep, hidx_u, hidx_v]
+      (E ^ t) U = P (u + t • (1 : Fin m)) * ((E ^ t) U) * P (v + t • (1 : Fin m)) :=
+    offDiag_pow_supp_of_cyclic_shift A hPproj hShiftLetter hSupp
   -- `tr (E^t U) = tr U = 0` for all `t`.
   have htrEt : ∀ t : ℕ, Matrix.trace ((E ^ t) U) = 0 := by
     intro t

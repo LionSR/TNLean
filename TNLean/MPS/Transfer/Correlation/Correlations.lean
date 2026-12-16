@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import QICLean.Kraus.Transfer
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
-import QICLean.Kraus.PrimitiveFixedPoint.Assembly
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 

@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Choi.MatrixSylvesterBound
+import QICLean.Channel.Choi.OperatorNormFrobenius
 import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockOverlap
 
 /-!
@@ -92,8 +92,7 @@ private theorem conjTranspose_isoSum (F : (j : Fin b) → Matrix (κ j) (κ j) �
   simp only [isoSum, conjTranspose_sum, conjTranspose_mul, conjTranspose_conjTranspose,
     Matrix.mul_assoc]
 
-set_option linter.unusedFintypeInType false in
-omit [∀ j, DecidableEq (κ j)] [DecidableEq n] in
+omit [∀ j, DecidableEq (κ j)] [Fintype n] [DecidableEq n] in
 private theorem posSemidef_isoSum {F : (j : Fin b) → Matrix (κ j) (κ j) ℂ}
     (hF : ∀ j, (F j).PosSemidef) : (isoSum L F).PosSemidef :=
   posSemidef_sum _ fun j _ => (hF j).mul_mul_conjTranspose_same (L j)

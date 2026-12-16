@@ -8,7 +8,7 @@ import QICLean.Channel.Irreducible.CollatzWielandt
 import TNLean.MPS.Tensor.Defs
 import QICLean.Kraus.Transfer
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import QICLean.Kraus.PrimitiveFixedPoint.Assembly
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 
 /-!
 # Unitary gauges for left-canonical irreducible tensors
@@ -100,9 +100,13 @@ theorem gaugePhase_scalar_norm_eq_one_of_leftCanonical_irreducible
             ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) :
     ‖ζ‖ = 1 := by
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
-    Kraus.exists_posSemidef_fixedPoint A hA_left (NeZero.pos D)
+    IsPositiveMap.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := α) (n := Fin D) A)
+      (Kraus.isPositiveMap_mapLM A)
+      (Kraus.isTracePreservingMap_mapLM_of_isTP A hA_left) (NeZero.pos D)
   obtain ⟨τ, hτ_psd, hτ_ne, hτ_fix⟩ :=
-    Kraus.exists_posSemidef_fixedPoint B hB_left (NeZero.pos D)
+    IsPositiveMap.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := α) (n := Fin D) B)
+      (Kraus.isPositiveMap_mapLM B)
+      (Kraus.isTracePreservingMap_mapLM_of_isTP B hB_left) (NeZero.pos D)
   have hB_irrMap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) B) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hB_irr
   have hB_cp : IsCPMap (Kraus.mapLM B) := Kraus.isCPMap_mapLM B
@@ -230,12 +234,13 @@ theorem exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
   -- Positive-semidefiniteness facts.
   have hW_psd : W.PosSemidef := by
     rw [hW_def]; exact Matrix.posSemidef_conjTranspose_mul_self _
-  have h1_psd : (1 : Matrix (Fin D) (Fin D) ℂ).PosSemidef := Matrix.PosDef.one.posSemidef
-  have h1_ne : (1 : Matrix (Fin D) (Fin D) ℂ) ≠ 0 := one_ne_zero
-  -- Uniqueness of the PSD fixed point: `W = c • 1`.
+  -- Uniqueness of the positive eigenvector: `W = c • 1`.
   obtain ⟨c, hc⟩ :=
-    Kraus.posSemidef_fixedPoint_unique_of_irreducible (fun i => (A i)ᴴ)
-      hIrrAdj 1 W h1_psd h1_ne hW_psd h1_fix hWfix
+    eigenvector_eq_smul_of_irreducible_positive
+      (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ))
+      (Kraus.isPositiveMap_mapLM (fun i => (A i)ᴴ))
+      hIrrAdj (r := 1) zero_le_one Matrix.PosDef.one
+      (by simpa using h1_fix) (by simpa using hWfix)
   -- `X` is nonzero, hence so is `W`, hence `c ≠ 0`.
   have hXval_ne : (↑X : Matrix (Fin D) (Fin D) ℂ) ≠ 0 := by
     intro h0

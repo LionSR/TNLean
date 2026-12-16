@@ -13,7 +13,7 @@ import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.Data.Matrix.Basis
 import Mathlib.LinearAlgebra.Matrix.StdBasis
 import Mathlib.LinearAlgebra.Matrix.Trace
-import QICLean.Analysis.Norm.OperatorNormConvergence
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Spectral.Radius.PowerDecay
 import Mathlib.Analysis.Normed.Group.Continuity
 

@@ -14,8 +14,8 @@ import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-import QICLean.Kraus.PrimitiveFixedPoint.Assembly
-import QICLean.Analysis.Topology.GramMatrixLI
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Analysis.Topology.MatrixRankClosed
 import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
 import Mathlib.Analysis.InnerProductSpace.l2Space
 
@@ -466,7 +466,9 @@ private lemma exists_offDiag_eigenvector_of_gaugePhase_same_dim
     gaugePhase_scalar_norm_eq_one_of_leftCanonical_irreducible
       hAu_left hAv_left hAv_irr hη_ne hAv_eq
   obtain ⟨ρ, _hρ_psd, hρ_ne, hρ_fix⟩ :=
-    Kraus.exists_posSemidef_fixedPoint Au hAu_left (NeZero.pos D₀)
+    IsPositiveMap.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := β) (n := Fin D₀) Au)
+      (Kraus.isPositiveMap_mapLM Au)
+      (Kraus.isTracePreservingMap_mapLM_of_isTP Au hAu_left) (NeZero.pos D₀)
   let Y : Matrix (Fin D₀) (Fin D₀) ℂ := ρ * X.valᴴ
   have hright_unit : X.valᴴ * X⁻¹.valᴴ = 1 := by
     rw [← Matrix.conjTranspose_mul, Units.inv_mul]

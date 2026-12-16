@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import Mathlib.LinearAlgebra.Matrix.Reindex
 import QICLean.Analysis.Real.ComplexSqrt
-import QICLean.Kraus.ChoiRankSpan
+import QICLean.Kraus.Wielandt.KrausIterateChoi
 import QICLean.Kraus.IrreducibleAction
 import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
 import TNLean.MPS.FundamentalTheorem.Refinement.NilpotentDeletionObstruction

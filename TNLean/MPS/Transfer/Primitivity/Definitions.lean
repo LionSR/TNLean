@@ -19,7 +19,7 @@ import QICLean.Kraus.PrimitiveFixedPoint.Blocking
 # Normality from an irreducible transfer map without peripheral spectrum
 
 The channel-generic proof is in
-`QICLean.Kraus.Wielandt.Primitivity.StronglyIrreducibleToFullWordSpan`. This file
+`QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive`. This file
 states its consequences for a left-canonical MPS tensor, in the three kept
 notions: `Kraus.IsNormal`, `IsPrimitive` of the transfer map, and the
 complementary fixed-point gap `Kraus.HasComplementaryFixedPointGap`.

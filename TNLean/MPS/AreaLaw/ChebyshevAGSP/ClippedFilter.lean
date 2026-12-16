@@ -11,7 +11,7 @@ import QICLean.Spectral.Gap.PositiveGapUniqueness
 import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
 import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Analysis.Norm.SquaredTriangle
+import QICLean.Analysis.Norm.ExpectationOverlap
 import QICLean.Channel.Schmidt.ProductOverlapBootstrap
 import QICLean.ManyBody.Entropy.Filter.Prefix
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional

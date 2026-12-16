@@ -12,7 +12,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 import TNLean.MPS.ParentHamiltonian.Uncle.UnclePrimitiveTransfer
 import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramBounds
 import QICLean.Analysis.TraceInequality.TraceMulBound
-import QICLean.Analysis.Norm.OperatorNormConvergence
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 import QICLean.Channel.Choi.TraceNormNet
 
 /-!

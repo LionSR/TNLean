@@ -7,6 +7,7 @@ import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.FundamentalTheorem.Periodic.EqualCaseCanonical
 import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+import QICLean.Channel.Irreducible.CollatzWielandt
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 
 /-!
@@ -136,16 +137,16 @@ theorem IsIrreducibleFormIIBlock.exists_unique_diagonal_fixedPoint {D : ℕ}
       _ = ρ.trace := rfl
       _ = 1 := hρ_tr
       _ = ((1 : ℝ) : ℂ) := by simp
-  have hρ_ne : ρ ≠ 0 := by
-    intro h0
-    simp [h0] at hρ_tr
   have hIrrMap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hA.irreducible
   refine ⟨d, hd_pos, hd_sum, by rwa [← hρ_mat], ?_⟩
-  intro σ hσ_psd hσ_tr hσ_fix
+  intro σ _hσ_psd hσ_tr hσ_fix
+  have : NeZero D := ⟨by rintro rfl; simp at hρ_tr⟩
   obtain ⟨c, hc⟩ :=
-    Kraus.posSemidef_fixedPoint_unique_of_irreducible A
-      hIrrMap ρ σ hρ_pd.posSemidef hρ_ne hσ_psd hρ_fix hσ_fix
+    eigenvector_eq_smul_of_irreducible_positive
+      (Kraus.mapLM (ι := α) (n := Fin D) A)
+      (Kraus.isPositiveMap_mapLM A) hIrrMap (r := 1) zero_le_one hρ_pd
+      (by simpa using hρ_fix) (by simpa using hσ_fix)
   have hc1 : c = 1 := by
     have htr := congrArg Matrix.trace hc
     rw [hσ_tr, Matrix.trace_smul, hρ_tr, smul_eq_mul, mul_one] at htr

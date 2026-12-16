@@ -9,7 +9,7 @@ import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.Closure
-import QICLean.Kraus.ChoiRankSpan
+import QICLean.Kraus.Wielandt.KrausIterateChoi
 import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
 import QICLean.Kraus.WordSpan
 import QICLean.Algebra.Matrix.MatrixRankBaseChange

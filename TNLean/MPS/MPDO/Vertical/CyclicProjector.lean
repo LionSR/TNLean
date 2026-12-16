@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.SimpleMPO.StackedLayers
 import TNLean.MPS.CanonicalForm.SimpleMPO.HorizontalBNT
+import QICLean.Channel.Irreducible.Growth.KernelDescent
 import TNLean.MPS.Operator.PairAlphabet
 
 /-!
@@ -131,8 +132,9 @@ theorem spectralUnitalGauge_schwarz_setup [NeZero D]
     Kraus.isIrreducibleMap_mapLM_conjTranspose K
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily K hIrrK)
   have hσ_pd : σ.PosDef :=
-    Kraus.posSemidef_fixedPoint_isPosDef_of_irreducible (fun v => (K v)ᴴ) hIrrAdj σ
-      hσ_psd hσ_ne hσ_fix
+    posDef_of_posSemidef_eigenvector_irreducible
+      (Kraus.mapLM (ι := Fin d) (n := Fin D) (fun v => (K v)ᴴ))
+      hCh.pos hIrrAdj σ 1 hσ_psd hσ_ne (by simpa using hσ_fix)
   refine ⟨σ, hσ_pd, ?_⟩
   simpa [Kraus.adjointMap, Kraus.transferMap_apply, Matrix.conjTranspose_conjTranspose,
     Matrix.mul_assoc] using hσ_fix
@@ -341,6 +343,71 @@ private theorem left_cancel_isometry_mul_unit {D n : ℕ}
     _ = Z' := h1 Z'
 
 open MPSTensor in
+private lemma displaced_cyclicProj_ne_braRightMul
+    {d D n m : ℕ} [NeZero n] [NeZero m]
+    (M : MPOTensor d D) (V : Matrix (Fin d) (Fin n) ℂ) (S : Matrix (Fin n) (Fin n) ℂ)
+    (K : MPOTensor D n)
+    (e : Fin (Fintype.card (Fin D × Fin D)) ≃ Fin D × Fin D)
+    (K' : MPSTensor (Fintype.card (Fin D × Fin D)) n)
+    (hK'K : ∀ v, K' (e.symm v) = K v)
+    (P : Fin m → Matrix (Fin n) (Fin n) ℂ)
+    (hPproj : ∀ k, IsOrthogonalProjection (P k))
+    (hPsum : ∑ k : Fin m, P k = 1)
+    (hcyclicLM' : ∀ k, Kraus.mapLM K' (P (k + 1)) = P k)
+    (hcyclic : ∀ k : Fin m, Kraus.mapLM (ι := Fin D × Fin D) (n := Fin n) K (P (k + 1)) = P k)
+    (c : ℂ) (hcne : c ≠ 0)
+    (hkey : ∀ w : List (Fin D × Fin D),
+      Kraus.evalWord (verticalTensor M) w * (V * S) =
+        (c⁻¹ ^ w.length) • (V * S * Kraus.evalWord K w))
+    (hVScancel : ∀ {Z Z' : Matrix (Fin n) (Fin n) ℂ}, V * S * Z = V * S * Z' → Z = Z')
+    (h01 : ((0 : Fin m) - 1) ≠ 0) :
+    let π : Matrix (Fin d) (Fin d) ℂ :=
+      (Matrix.posSemidef_self_mul_conjTranspose (V * S * P 0)).supportProj
+    ketLeftMul M (1 - π) ≠ braRightMul (ketLeftMul M (1 - π)) (1 - π) := by
+  classical
+  intro π hEq
+  set Y : Matrix (Fin d) (Fin n) ℂ := V * S * P 0 with hY
+  have hletter : ∀ v : Fin D × Fin D, (1 - π) * verticalTensor M v * π = 0 := by
+    intro v
+    have h1 : verticalTensor (ketLeftMul M (1 - π)) v =
+        verticalTensor (braRightMul (ketLeftMul M (1 - π)) (1 - π)) v :=
+      congrFun (congrArg verticalTensor hEq) v
+    rw [verticalTensor_braRightMul, verticalTensor_ketLeftMul] at h1
+    calc (1 - π) * verticalTensor M v * π
+        = (1 - π) * verticalTensor M v * (1 - (1 - π)) := by rw [sub_sub_cancel]
+      _ = (1 - π) * verticalTensor M v - (1 - π) * verticalTensor M v * (1 - π) := by
+          rw [Matrix.mul_sub, Matrix.mul_one]
+      _ = 0 := by rw [← h1, sub_self]
+  have hPK : ∀ v : Fin D × Fin D, P (0 - 1) * K v = 0 := by
+    intro v
+    have hKv0 : K v * P 0 = P (0 - 1) * K v := by
+      have := Kraus.kraus_mul_cyclicProj K' P hPproj hPsum hcyclicLM' (e.symm v) (0 - 1)
+      rwa [sub_add_cancel, hK'K] at this
+    have hsingle : verticalTensor M v * Y = c⁻¹ • (V * S * (P (0 - 1) * K v)) := by
+      have hkey1 := hkey [v]
+      simp only [List.length_cons, List.length_nil, zero_add, pow_one,
+        Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one] at hkey1
+      calc verticalTensor M v * Y
+          = verticalTensor M v * (V * S) * P 0 := by rw [hY]; simp only [Matrix.mul_assoc]
+        _ = (c⁻¹ • (V * S * K v)) * P 0 := by rw [hkey1]
+        _ = c⁻¹ • (V * S * (K v * P 0)) := by rw [Matrix.smul_mul]; simp only [Matrix.mul_assoc]
+        _ = c⁻¹ • (V * S * (P (0 - 1) * K v)) := by rw [hKv0]
+    exact displaced_sector_mul_eq_zero (verticalTensor M v) (V * S) (P 0) (P (0 - 1)) (K v)
+      c⁻¹ (inv_ne_zero hcne) hVScancel (hPproj (0 - 1)).2
+      (orthogonalProjection_mul_eq_zero_of_sum_eq_one P hPproj hPsum h01) (hletter v) hsingle
+  have hmap0 : Kraus.mapLM (ι := Fin D × Fin D) (n := Fin n) K (P 0) = 0 := by
+    rw [Kraus.transferMap_apply]
+    refine Finset.sum_eq_zero fun v _ => ?_
+    have hKv0 : K v * P 0 = P (0 - 1) * K v := by
+      have := Kraus.kraus_mul_cyclicProj K' P hPproj hPsum hcyclicLM' (e.symm v) (0 - 1)
+      rwa [sub_add_cancel, hK'K] at this
+    rw [hKv0, hPK v, Matrix.zero_mul]
+  have hP1 : P (0 - 1) = 0 := by
+    have := hcyclic (0 - 1)
+    rwa [sub_add_cancel, hmap0, eq_comm] at this
+  exact Kraus.cyclicProj_ne_zero K' P hPsum hcyclicLM' (0 - 1) hP1
+
+open MPSTensor in
 /-- **The displaced invariant projector of a nontrivial periodic vector**
 (arXiv:1606.00608, lines 1888--1891, from Wolf 2012, Theorem 6.6).
 
@@ -504,57 +571,8 @@ theorem exists_displaced_invariant_projector_of_periodic_vector
           rw [Matrix.mul_add, hinv0, zero_add]
   · -- Single-letter displacement: one layer moves the sector to the
     -- neighboring orthogonal sector.
-    intro hEq
-    -- Letter-level invariance from the tensor equation.
-    have hletter : ∀ v : Fin D × Fin D,
-        (1 - π) * verticalTensor M v * π = 0 := by
-      intro v
-      have h1 : verticalTensor (ketLeftMul M (1 - π)) v =
-          verticalTensor (braRightMul (ketLeftMul M (1 - π)) (1 - π)) v :=
-        congrFun (congrArg verticalTensor hEq) v
-      rw [verticalTensor_braRightMul, verticalTensor_ketLeftMul] at h1
-      calc (1 - π) * verticalTensor M v * π
-          = (1 - π) * verticalTensor M v * (1 - (1 - π)) := by
-            rw [sub_sub_cancel]
-        _ = (1 - π) * verticalTensor M v -
-            (1 - π) * verticalTensor M v * (1 - π) := by
-            rw [Matrix.mul_sub, Matrix.mul_one]
-        _ = 0 := by rw [← h1, sub_self]
-    -- The displaced sector kills every gauged letter.
-    have hPK : ∀ v : Fin D × Fin D, P (0 - 1) * K v = 0 := by
-      intro v
-      -- Single-letter action on `Y`.
-      have hKv0 : K v * P 0 = P (0 - 1) * K v := by
-        have := Kraus.kraus_mul_cyclicProj K' P hPproj hPsum hcyclicLM' (e.symm v) (0 - 1)
-        rwa [sub_add_cancel, hK'K] at this
-      have hsingle : verticalTensor M v * Y =
-          c⁻¹ • (V * S * (P (0 - 1) * K v)) := by
-        have hkey1 := hkey [v]
-        simp only [List.length_cons, List.length_nil, zero_add, pow_one,
-          Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one] at hkey1
-        calc verticalTensor M v * Y
-            = verticalTensor M v * (V * S) * P 0 := by
-              rw [hY]; simp only [Matrix.mul_assoc]
-          _ = (c⁻¹ • (V * S * K v)) * P 0 := by rw [hkey1]
-          _ = c⁻¹ • (V * S * (K v * P 0)) := by
-              rw [Matrix.smul_mul]; simp only [Matrix.mul_assoc]
-          _ = c⁻¹ • (V * S * (P (0 - 1) * K v)) := by rw [hKv0]
-      exact displaced_sector_mul_eq_zero (verticalTensor M v) (V * S) (P 0) (P (0 - 1)) (K v)
-        c⁻¹ (inv_ne_zero hcne) hVScancel (hPproj (0 - 1)).2
-        (orthogonalProjection_mul_eq_zero_of_sum_eq_one P hPproj hPsum h01) (hletter v) hsingle
-    -- The cyclic action then annihilates the displaced sector, which is
-    -- impossible: no cyclic projection vanishes.
-    have hmap0 : Kraus.mapLM (ι := Fin D × Fin D) (n := Fin n) K (P 0) = 0 := by
-      rw [Kraus.transferMap_apply]
-      refine Finset.sum_eq_zero fun v _ => ?_
-      have hKv0 : K v * P 0 = P (0 - 1) * K v := by
-        have := Kraus.kraus_mul_cyclicProj K' P hPproj hPsum hcyclicLM' (e.symm v) (0 - 1)
-        rwa [sub_add_cancel, hK'K] at this
-      rw [hKv0, hPK v, Matrix.zero_mul]
-    have hP1 : P (0 - 1) = 0 := by
-      have := hcyclic (0 - 1)
-      rwa [sub_add_cancel, hmap0, eq_comm] at this
-    exact Kraus.cyclicProj_ne_zero K' P hPsum hcyclicLM' (0 - 1) hP1
+    exact displaced_cyclicProj_ne_braRightMul M V S K e K' hK'K P hPproj hPsum hcyclicLM' hcyclic
+      c hcne hkey hVScancel h01
 
 
 /-- **The periodic-sector step for a single-letter injective matrix product

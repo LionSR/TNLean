@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import Mathlib.LinearAlgebra.DirectSum.Finite
-import QICLean.Algebra.Module.DirectSumBlockDiagonal
+import QICLean.Algebra.Module.FinSpanOfFinrank
 import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 
@@ -277,11 +277,11 @@ theorem exists_fusionTensors_of_star {α : Type*} [Finite α] (S : Finset ι)
     (htr : ∀ w : List α, w ≠ [] →
       Matrix.trace (Kraus.evalWord B w) = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w))
     (hstar : ∀ i, (B i)ᴴ ∈ Algebra.adjoin ℂ (Set.range B)) :
-    ∃ (left : ∀ s : {s // s ∈ S}, Matrix (Fin (D s.1)) (Fin DB) ℂ)
-      (right : ∀ s : {s // s ∈ S}, Matrix (Fin DB) (Fin (D s.1)) ℂ),
-      (∀ s, MPTensor.IsReduction B (C s.1) (left s) (right s)) ∧
-      (∀ (i : α) (s : {s // s ∈ S}), B i * right s = right s * C s.1 i) ∧
-      (∀ (i : α) (s : {s // s ∈ S}), left s * B i = C s.1 i * left s) ∧
+    ∃ (left : ∀ s : {s // s ∈ S}, Matrix (Fin (D s.val)) (Fin DB) ℂ)
+      (right : ∀ s : {s // s ∈ S}, Matrix (Fin DB) (Fin (D s.val)) ℂ),
+      (∀ s, MPTensor.IsReduction B (C s.val) (left s) (right s)) ∧
+      (∀ (i : α) (s : {s // s ∈ S}), B i * right s = right s * C s.val i) ∧
+      (∀ (i : α) (s : {s // s ∈ S}), left s * B i = C s.val i * left s) ∧
       (∀ s t : {s // s ∈ S}, s ≠ t → left s * right t = 0) := by
   classical
   have := Fintype.ofFinite α
@@ -296,14 +296,14 @@ remainder of every multi-block compression of the source is nonzero: a vanishing
 would make the compression pair of `s` such an intertwiner with `W_s V_s = 1`. -/
 theorem MultiBlockCompression.remainder_ne_zero_of_forall_right_intertwiner_eq_zero
     {α : Type*} {B : MPTensor α (Fin DB)} {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))}
-    (P : MultiBlockCompression B S C) (s : {s // s ∈ S}) (hD : 0 < D s.1)
-    (hno : ∀ X : Matrix (Fin DB) (Fin (D s.1)) ℂ, (∀ i, B i * X = X * C s.1 i) → X = 0) :
+    (P : MultiBlockCompression B S C) (s : {s // s ∈ S}) (hD : 0 < D s.val)
+    (hno : ∀ X : Matrix (Fin DB) (Fin (D s.val)) ℂ, (∀ i, B i * X = X * C s.val i) → X = 0) :
     P.remainder ≠ 0 := by
   intro hP
   have hzero := hno (P.right s) fun i => P.mul_right_eq_right_mul hP i s
   have hone : P.left s * P.right s = 1 := P.left_mul_right_self s
   rw [hzero, Matrix.mul_zero] at hone
-  have : Nonempty (Fin (D s.1)) := ⟨⟨0, hD⟩⟩
+  have : Nonempty (Fin (D s.val)) := ⟨⟨0, hD⟩⟩
   exact zero_ne_one hone
 
 omit [DecidableEq ι] in
@@ -318,14 +318,14 @@ theorem not_forall_conjTranspose_mem_adjoin_of_forall_right_intertwiner_eq_zero
     (htr : ∀ w : List α, w ≠ [] →
       Matrix.trace (Kraus.evalWord B w) = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w))
     (s : {s // s ∈ S})
-    (hno : ∀ X : Matrix (Fin DB) (Fin (D s.1)) ℂ, (∀ i, B i * X = X * C s.1 i) → X = 0) :
+    (hno : ∀ X : Matrix (Fin DB) (Fin (D s.val)) ℂ, (∀ i, B i * X = X * C s.val i) → X = 0) :
     ¬ ∀ i, (B i)ᴴ ∈ Algebra.adjoin ℂ (Set.range B) := by
   classical
   have := Fintype.ofFinite α
   intro hstar
   obtain ⟨P, hP⟩ :=
     exists_multiBlockCompression_remainder_eq_zero_of_star S C hC hD B htr hstar
-  exact P.remainder_ne_zero_of_forall_right_intertwiner_eq_zero s (hD s.1 s.2) hno hP
+  exact P.remainder_ne_zero_of_forall_right_intertwiner_eq_zero s (hD s.val s.property) hno hP
 
 end Compression
 
