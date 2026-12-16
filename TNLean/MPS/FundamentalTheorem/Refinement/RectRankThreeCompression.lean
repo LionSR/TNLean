@@ -14,14 +14,20 @@ arXiv:1708.00029, Theorem 4.1, lines 715--818:
 
 1. `Matrix.submatrix_four_det_eq_zero_of_rank_le_three_rect`: every `4 × 4` minor of a rectangular
    matrix of rank at most `3` vanishes.
-2. `Matrix.compressed_transpose_rect`: rectangular transpose duality sending an `(a, b)`-compressed
+2. `Matrix.finrank_range_le_one_of_two_minor`: a rectangular complex matrix whose `2 × 2` minors
+   all vanish has rank at most `1`.
+3. `Matrix.compressed_transpose_rect`: rectangular transpose duality sending an `(a, b)`-compressed
    subspace of `M_{m × n}(ℂ)` to an `(m - b, n - a)`-compressed subspace of `M_{n × m}(ℂ)`.
-3. `Matrix.rank_le_three_compressed_rect`: for `m ≥ 5` and `n ≥ 5`, every kernel-free subspace
+4. `Matrix.rank_le_three_compressed_rect`: for `m ≥ 5` and `n ≥ 5`, every kernel-free subspace
    `S ≤ M_{m × n}(ℂ)` whose elements all have rank at most `3` is either `(n - 2, 1)`-compressed
    or `(n - 1, 2)`-compressed.
-4. `Matrix.allSingular_rank_le_three_compressed_codim_two_or_transpose`: for `d ≥ 5`, every
+5. `Matrix.allSingular_rank_le_three_compressed_codim_two_or_transpose`: for `d ≥ 5`, every
    kernel-free subspace `S ≤ M_d(ℂ)` whose elements all have rank at most `3` is either
    `(d - 2, 1)`-compressed or its transpose is `(d - 2, 1)`-compressed.
+
+Also exposes the general-`(m, n)` `3 + (d - 3)` block-diagonal conjugation, `Fin 3` unit
+normalizations, and invertible left-right equivalence helpers shared with
+`RectRankThreeFourByGeFive`.
 
 **Scope restriction (`m, n ≥ 5` rank-`≤ 3` compression):** Applies to
 `rank_le_three_compressed_rect` and `allSingular_rank_le_three_compressed_codim_two_or_transpose`
@@ -38,14 +44,24 @@ namespace Matrix
 
 /-! ## Section 1: `4 × 4` minors, polynomial cancellation, and transpose compression duality -/
 
-private def CompRect {m n : ℕ} (S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ)) (a b : ℕ) : Prop :=
+/-- Rectangular `(a, b)`-compression of a subspace `S ≤ M_{m × n}(ℂ)`: there exist subspaces
+`V ≤ ℂⁿ` of dimension `a` and `W ≤ ℂᵐ` of dimension `b` such that `M *ᵥ v ∈ W` for all
+`M ∈ S` and `v ∈ V`. Source context: arXiv:1708.00029, Theorem 4.1;
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+abbrev IsRectCompressed {m n : ℕ} (S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ)) (a b : ℕ) : Prop :=
   ∃ (V : Submodule ℂ (Fin n → ℂ)) (W : Submodule ℂ (Fin m → ℂ)),
     finrank ℂ V = a ∧ finrank ℂ W = b ∧ ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W
 
-private def diag3Mat (m n : ℕ) : Matrix (Fin m) (Fin n) ℂ :=
+/-- The `m × n` rectangular matrix `diag(1, 1, 1, 0, …)` with ones on the first three diagonal
+entries and zeros elsewhere. Source context: arXiv:1708.00029, Theorem 4.1;
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+abbrev diag3Mat (m n : ℕ) : Matrix (Fin m) (Fin n) ℂ :=
   Matrix.of fun i j => if (i : ℕ) = (j : ℕ) ∧ (i : ℕ) < 3 then (1 : ℂ) else 0
 
-private def lrMap {m n : ℕ} (P : Matrix (Fin m) (Fin m) ℂ) (Q : Matrix (Fin n) (Fin n) ℂ) :
+/-- Left-right matrix multiplication linear map `M ↦ P * M * Q` on `M_{m × n}(ℂ)`.
+Source context: arXiv:1708.00029, Theorem 4.1;
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+abbrev lrMap {m n : ℕ} (P : Matrix (Fin m) (Fin m) ℂ) (Q : Matrix (Fin n) (Fin n) ℂ) :
     Matrix (Fin m) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin m) (Fin n) ℂ :=
   ⟨⟨fun M => P * M * Q, fun _ _ => by simp [Matrix.mul_add, Matrix.add_mul]⟩, fun _ _ => by simp⟩
 
@@ -86,9 +102,12 @@ theorem compressed_transpose_rect {m n a b : ℕ} {S : Submodule ℂ (Matrix (Fi
   rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, Matrix.transpose_transpose]
   exact hy (M *ᵥ v) (hComp M hM v hv)
 
-private theorem finrank_range_le_one_of_two_minor_eq_zero_rect {p q : ℕ}
-    {M : Matrix (Fin p) (Fin q) ℂ}
-    (hMin : ∀ i₁ i₂ : Fin p, ∀ j₁ j₂ : Fin q, M i₁ j₁ * M i₂ j₂ - M i₁ j₂ * M i₂ j₁ = 0) :
+/-- A rectangular complex matrix whose `2 × 2` minors all vanish has rank at most `1`.
+Source context: arXiv:1708.00029, Theorem 4.1;
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+theorem finrank_range_le_one_of_two_minor {p q : ℕ} {M : Matrix (Fin p) (Fin q) ℂ}
+    (hMin : ∀ i₁ i₂ : Fin p, ∀ j₁ j₂ : Fin q,
+      M i₁ j₁ * M i₂ j₂ - M i₁ j₂ * M i₂ j₁ = 0) :
     finrank ℂ (range M.mulVecLin) ≤ 1 := by
   by_cases hM0 : M = 0
   · rw [hM0, Matrix.mulVecLin_zero, LinearMap.range_zero, finrank_bot]; exact Nat.zero_le _
@@ -165,7 +184,7 @@ private theorem compressed_codim_two_of_blocks {m n : ℕ} (hm : 5 ≤ m) (hn : 
     (hV0 : ∀ M ∈ S, ∀ {a : Fin m}, 3 ≤ (a : ℕ) → M a ⟨0, by omega⟩ = 0)
     (hY : ∀ M ∈ S, ∀ {a : Fin m} {b : Fin n}, 3 ≤ (a : ℕ) → 3 ≤ (b : ℕ) → M a b = 0)
     (hX10 : ∀ M ∈ S, M ⟨1, by omega⟩ ⟨0, by omega⟩ = 0)
-    (hX20 : ∀ M ∈ S, M ⟨2, by omega⟩ ⟨0, by omega⟩ = 0) : CompRect S (n - 2) 1 := by
+    (hX20 : ∀ M ∈ S, M ⟨2, by omega⟩ ⟨0, by omega⟩ = 0) : IsRectCompressed S (n - 2) 1 := by
   let r0 : Fin m := ⟨0, by omega⟩; let c1 : Fin n := ⟨1, by omega⟩; let c2 : Fin n := ⟨2, by omega⟩
   let f12 : (Fin n → ℂ) →ₗ[ℂ] (Fin 2 → ℂ) :=
     ⟨⟨fun v => ![v c1, v c2], fun _ _ => funext fun i => by fin_cases i <;> simp⟩,
@@ -198,16 +217,27 @@ private theorem compressed_codim_two_of_blocks {m n : ℕ} (hm : 5 ≤ m) (hn : 
 
 /-! ## Section 2: `3 + (d - 3)` block-diagonal conjugation and basis normalizations -/
 
-private def blockDiag3Id {d : ℕ} (hd : 3 ≤ d) (T : Matrix (Fin 3) (Fin 3) ℂ) :
+/-- The `3 + (d - 3)` block-diagonal embedding `diag(T, I_{d - 3}) ∈ M_d(ℂ)` for `3 ≤ d`.
+Source context: arXiv:1708.00029, Theorem 4.1;
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+def blockDiag3Id {d : ℕ} (hd : 3 ≤ d) (T : Matrix (Fin 3) (Fin 3) ℂ) :
     Matrix (Fin d) (Fin d) ℂ :=
   (Matrix.fromBlocks T 0 0 (1 : Matrix (Fin (d - 3)) (Fin (d - 3)) ℂ)).submatrix
-    (split3Equiv hd).symm (split3Equiv hd).symm
+    (finSumFinEquiv.trans (finCongr (by omega))).symm
+    (finSumFinEquiv.trans (finCongr (by omega))).symm
 
-private lemma blockDiag3Id_mul_inv {d : ℕ} (hd : 3 ≤ d) {A B : Matrix (Fin 3) (Fin 3) ℂ}
+/-- `blockDiag3Id` preserves inverse pairs: if `A * B = 1`, then
+`blockDiag3Id hd A * blockDiag3Id hd B = 1`. Source context: arXiv:1708.00029, Theorem 4.1;
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+theorem blockDiag3Id_mul_inv {d : ℕ} (hd : 3 ≤ d) {A B : Matrix (Fin 3) (Fin 3) ℂ}
     (hAB : A * B = 1) : blockDiag3Id hd A * blockDiag3Id hd B = 1 := by
-  simp [blockDiag3Id, Matrix.fromBlocks_multiply, hAB, Matrix.fromBlocks_one]
+  rw [blockDiag3Id, blockDiag3Id,
+    show finSumFinEquiv.trans (finCongr (by omega)) = split3Equiv hd from rfl]
+  simp [Matrix.fromBlocks_multiply, hAB, Matrix.fromBlocks_one]
 
-private lemma blockDiag3Id_conj_diag3 {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
+/-- Block-diagonal `3 + (d - 3)` conjugation preserves `diag3Mat m n`. Source context:
+arXiv:1708.00029, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+theorem blockDiag3Id_conj_diag3 {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
     {T Tinv : Matrix (Fin 3) (Fin 3) ℂ} (hTiT : Tinv * T = 1) :
     blockDiag3Id hm Tinv * diag3Mat m n * blockDiag3Id hn T = diag3Mat m n := by
   have hE : diag3Mat m n =
@@ -219,7 +249,11 @@ private lemma blockDiag3Id_conj_diag3 {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
     rcases i with i | i <;> rcases j with j | j <;>
       simp [diag3Mat, split3Equiv_inl, split3Equiv_inr, Matrix.one_apply, Fin.ext_iff]
     omega
-  rw [hE]; simp [blockDiag3Id, Matrix.fromBlocks_multiply, hTiT]
+  rw [hE, blockDiag3Id, blockDiag3Id,
+    show finSumFinEquiv.trans (finCongr (by omega)) = split3Equiv hm from rfl,
+    show finSumFinEquiv.trans (finCongr (by omega)) = split3Equiv hn from rfl,
+    Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv]
+  simp [Matrix.fromBlocks_multiply, hTiT]
 
 private lemma blockDiag3Id_conj_blocks {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
     (T1 T2 : Matrix (Fin 3) (Fin 3) ℂ) (B : Matrix (Fin m) (Fin n) ℂ) :
@@ -230,11 +264,16 @@ private lemma blockDiag3Id_conj_blocks {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
         (split3Equiv hm).symm (split3Equiv hn).symm := by
   intro B'
   conv_lhs => rw [show B = B'.submatrix (split3Equiv hm).symm (split3Equiv hn).symm by simp [B']]
-  rw [blockDiag3Id, blockDiag3Id, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,
+  rw [blockDiag3Id, blockDiag3Id, show finSumFinEquiv.trans (finCongr (by omega)) = split3Equiv hm
+    from rfl, show finSumFinEquiv.trans (finCongr (by omega)) = split3Equiv hn from rfl,
+    Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,
     ← Matrix.fromBlocks_toBlocks B', Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
   simp
 
-private theorem blockDiag3Id_conj_lt_ge {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
+/-- Action of `blockDiag3Id` conjugation on the upper-right block (`i < 3`, `3 ≤ j`).
+Source context: arXiv:1708.00029, Theorem 4.1;
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+theorem blockDiag3Id_conj_lt_ge {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
     (T1 T2 : Matrix (Fin 3) (Fin 3) ℂ) (B : Matrix (Fin m) (Fin n) ℂ)
     {i : Fin m} {j : Fin n} (hi : (i : ℕ) < 3) (hj : 3 ≤ (j : ℕ)) :
     (blockDiag3Id hm T1 * B * blockDiag3Id hn T2) i j =
@@ -249,7 +288,10 @@ private theorem blockDiag3Id_conj_lt_ge {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n
     Matrix.of_apply, split3Equiv_inl, split3Equiv_inr,
     show (⟨3 + (j.val - 3), by omega⟩ : Fin n) = j from Fin.ext (by dsimp; omega)]
 
-private theorem blockDiag3Id_conj_ge_lt {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
+/-- Action of `blockDiag3Id` conjugation on the lower-left block (`3 ≤ i`, `j < 3`).
+Source context: arXiv:1708.00029, Theorem 4.1;
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+theorem blockDiag3Id_conj_ge_lt {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
     (T1 T2 : Matrix (Fin 3) (Fin 3) ℂ) (B : Matrix (Fin m) (Fin n) ℂ)
     {i : Fin m} {j : Fin n} (hi : 3 ≤ (i : ℕ)) (hj : (j : ℕ) < 3) :
     (blockDiag3Id hm T1 * B * blockDiag3Id hn T2) i j =
@@ -269,7 +311,10 @@ private lemma fin3_mul_one {A B : Matrix (Fin 3) (Fin 3) ℂ}
     A * B = 1 := by
   ext i j; simpa [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three] using h i j
 
-private theorem exists_unit_fin_three_map_zero {a : Fin 3 → ℂ} (ha : a ≠ 0) :
+/-- Every nonzero vector `a : Fin 3 → ℂ` can be sent to `e₀` by an invertible `3 × 3` matrix.
+Source context: arXiv:1708.00029, Theorem 4.1;
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+theorem exists_unit_fin_three_map_zero {a : Fin 3 → ℂ} (ha : a ≠ 0) :
     ∃ T Tinv : Matrix (Fin 3) (Fin 3) ℂ,
       T * Tinv = 1 ∧ Tinv * T = 1 ∧ Tinv *ᵥ a = Pi.single 0 1 := by
   have mk (T Tinv : Matrix (Fin 3) (Fin 3) ℂ) (h1 : T * Tinv = 1) (h3 : T *ᵥ Pi.single 0 1 = a) :
@@ -296,24 +341,39 @@ private theorem exists_unit_fin_three_map_zero {a : Fin 3 → ℂ} (ha : a ≠ 0
         (fin3_mul_one fun i j => by fin_cases i <;> fin_cases j <;> simp [mul_inv_cancel₀ h2])
         (funext fun i => by fin_cases i <;> simp [h0, h1])
 
-private theorem exists_unit_fin_three_fix_zero_col1 {u : Fin 2 → ℂ} (hu : u ≠ 0) :
+/-- For any nonzero `u : Fin 2 → ℂ`, there is a block-diagonal `1 ⊕ GL₂(ℂ)` matrix `T` fixing
+`e₀` (in both row `0` and column `0`) whose second column is `![0, u 0, u 1]`, so
+`Tinv *ᵥ ![0, u 0, u 1] = e₁`. Source context: arXiv:1708.00029, Theorem 4.1;
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+theorem exists_unit_fin_three_fix_zero_col1 {u : Fin 2 → ℂ} (hu : u ≠ 0) :
     ∃ T Tinv : Matrix (Fin 3) (Fin 3) ℂ,
-      T * Tinv = 1 ∧ Tinv * T = 1 ∧ T 0 1 = 0 ∧ Tinv 0 0 = 1 ∧
+      T * Tinv = 1 ∧ Tinv * T = 1 ∧ T 0 1 = 0 ∧ T 0 2 = 0 ∧ Tinv 0 0 = 1 ∧
       (∀ i : Fin 3, T i 0 = if i = 0 then 1 else 0) ∧
-      (∀ i : Fin 3, Tinv i 0 = if i = 0 then 1 else 0) ∧ T 1 1 = u 0 ∧ T 2 1 = u 1 := by
+      (∀ i : Fin 3, Tinv i 0 = if i = 0 then 1 else 0) ∧
+      T 1 1 = u 0 ∧ T 2 1 = u 1 ∧ Tinv *ᵥ ![0, u 0, u 1] = Pi.single 1 1 := by
+  have hvec (T Tinv : Matrix (Fin 3) (Fin 3) ℂ) (hTiT : Tinv * T = 1)
+      (h01 : T 0 1 = 0) (h11 : T 1 1 = u 0) (h21 : T 2 1 = u 1) :
+      Tinv *ᵥ ![0, u 0, u 1] = Pi.single 1 1 := by
+    have hcol : T *ᵥ Pi.single 1 1 = ![0, u 0, u 1] := funext fun i => by
+      fin_cases i <;> simp [h01, h11, h21]
+    rw [← hcol, Matrix.mulVec_mulVec, hTiT, Matrix.one_mulVec]
   by_cases h0 : u 0 ≠ 0
   · have h1 : Matrix.of ![![1, 0, 0], ![0, u 0, 0], ![0, u 1, 1]] *
         Matrix.of ![![1, 0, 0], ![0, (u 0)⁻¹, 0], ![0, -u 1 * (u 0)⁻¹, 1]] = 1 :=
       fin3_mul_one fun i j => by fin_cases i <;> fin_cases j <;> simp [mul_inv_cancel₀ h0, mul_comm]
-    exact ⟨_, _, h1, mul_eq_one_comm.mp h1, rfl, rfl,
-      fun i => by fin_cases i <;> rfl, fun i => by fin_cases i <;> rfl, rfl, rfl⟩
+    have h2 := mul_eq_one_comm.mp h1
+    exact ⟨_, _, h1, h2, rfl, rfl, rfl,
+      fun i => by fin_cases i <;> rfl, fun i => by fin_cases i <;> rfl, rfl, rfl,
+      hvec _ _ h2 rfl rfl rfl⟩
   · push Not at h0
     have h1u : u 1 ≠ 0 := fun h1 => hu (funext fun i => by fin_cases i <;> assumption)
     have h1 : Matrix.of ![![1, 0, 0], ![0, 0, 1], ![0, u 1, 0]] *
         Matrix.of ![![1, 0, 0], ![0, 0, (u 1)⁻¹], ![0, 1, 0]] = 1 :=
       fin3_mul_one fun i j => by fin_cases i <;> fin_cases j <;> simp [mul_inv_cancel₀ h1u]
-    exact ⟨_, _, h1, mul_eq_one_comm.mp h1, rfl, rfl,
-      fun i => by fin_cases i <;> rfl, fun i => by fin_cases i <;> rfl, h0.symm, rfl⟩
+    have h2 := mul_eq_one_comm.mp h1
+    exact ⟨_, _, h1, h2, rfl, rfl, rfl,
+      fun i => by fin_cases i <;> rfl, fun i => by fin_cases i <;> rfl, h0.symm, rfl,
+      hvec _ _ h2 rfl h0.symm rfl⟩
 
 /-! ## Section 3: Rectangular rank-`≤ 3` compression (`m ≥ 5`, `n ≥ 5`) -/
 
@@ -325,6 +385,63 @@ private def v3BlkRect {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n) :
     Matrix (Fin m) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin (m - 3)) (Fin 3) ℂ :=
   ⟨⟨fun B a b => B ⟨3 + a.val, by omega⟩ ⟨b.val, by omega⟩, fun _ _ => rfl⟩, fun _ _ => rfl⟩
 
+/-- Pulling back `(a, b)`-compression along an invertible left-right equivalence `M ↦ P * M * Q`.
+Source context: arXiv:1708.00029, Theorem 4.1;
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+theorem isRectCompressed_of_map_lrMap {m n a b : ℕ}
+    {S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ)}
+    {P Pinv : Matrix (Fin m) (Fin m) ℂ} {Q Qinv : Matrix (Fin n) (Fin n) ℂ}
+    (hPPi : P * Pinv = 1) (hPiP : Pinv * P = 1) (hQiQ : Qinv * Q = 1)
+    (hC : IsRectCompressed (S.map (lrMap P Q)) a b) : IsRectCompressed S a b := by
+  obtain ⟨V', W', hV', hW', hM⟩ := hC
+  refine ⟨V'.map Q.mulVecLin, W'.map Pinv.mulVecLin,
+    (Submodule.equivMapOfInjective _ (fun _ _ h => by
+      simpa [Matrix.mulVec_mulVec, hQiQ] using congrArg (Qinv *ᵥ ·) h) V').symm.finrank_eq.trans
+      hV',
+    (Submodule.equivMapOfInjective _ (fun _ _ h => by
+      simpa [Matrix.mulVec_mulVec, hPPi] using congrArg (P *ᵥ ·) h) W').symm.finrank_eq.trans
+      hW',
+    fun M hMS _ ⟨v, hv, hEq⟩ => hEq ▸ mem_map.mpr ⟨(P * M * Q) *ᵥ v, hM _ ⟨M, hMS, rfl⟩ v hv, by
+      simp only [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hPiP,
+        Matrix.one_mul]⟩⟩
+
+/-- An invertible left-right equivalence `M ↦ P * M * Q` preserves trivial right and left common
+kernels, rank bounds, and subspace dimension. Source context: arXiv:1708.00029, Theorem 4.1;
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+theorem map_lrMap_kernel_rank_finrank {m n k : ℕ}
+    {S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ)}
+    {P Pinv : Matrix (Fin m) (Fin m) ℂ} {Q Qinv : Matrix (Fin n) (Fin n) ℂ}
+    (hPPi : P * Pinv = 1) (hPiP : Pinv * P = 1) (hQQi : Q * Qinv = 1) (hQiQ : Qinv * Q = 1)
+    (hNoR : ∀ x : Fin n → ℂ, (∀ M ∈ S, M *ᵥ x = 0) → x = 0)
+    (hNoL : ∀ y : Fin m → ℂ, (∀ M ∈ S, Mᵀ *ᵥ y = 0) → y = 0)
+    (hRank : ∀ M ∈ S, finrank ℂ (range M.mulVecLin) ≤ k) :
+    (∀ x : Fin n → ℂ, (∀ M ∈ S.map (lrMap P Q), M *ᵥ x = 0) → x = 0) ∧
+    (∀ y : Fin m → ℂ, (∀ M ∈ S.map (lrMap P Q), Mᵀ *ᵥ y = 0) → y = 0) ∧
+    (∀ M ∈ S.map (lrMap P Q), finrank ℂ (range M.mulVecLin) ≤ k) ∧
+    finrank ℂ (S.map (lrMap P Q)) = finrank ℂ S := by
+  have hInj : Function.Injective (lrMap P Q) := fun A B h => by
+    simpa [lrMap, Matrix.mul_assoc, ← Matrix.mul_assoc Pinv P, hPiP, hQQi] using
+      congrArg (fun M => Pinv * M * Qinv) h
+  refine ⟨fun x hx => by
+      have hQx : Q *ᵥ x = 0 := hNoR (Q *ᵥ x) fun M hM => by
+        simpa [Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hPiP] using
+          congrArg (Pinv *ᵥ ·) (hx (P * M * Q) ⟨M, hM, rfl⟩)
+      simpa [Matrix.mulVec_mulVec, hQiQ] using congrArg (Qinv *ᵥ ·) hQx,
+    fun y hy => by
+      have hPy : Pᵀ *ᵥ y = 0 := hNoL (Pᵀ *ᵥ y) fun M hM => by
+        have h1 := congrArg (Qinvᵀ *ᵥ ·) (hy (P * M * Q) ⟨M, hM, rfl⟩)
+        rwa [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.mulVec_mulVec, Matrix.mulVec_zero,
+          ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.transpose_mul, hQQi,
+          Matrix.transpose_one, Matrix.one_mul, ← Matrix.mulVec_mulVec] at h1
+      simpa [Matrix.mulVec_mulVec, ← Matrix.transpose_mul, hPPi] using
+        congrArg (Pinvᵀ *ᵥ ·) hPy,
+    by rintro _ ⟨B, hBS, rfl⟩
+       exact (finrank_mono (show range (P * B * Q).mulVecLin ≤ (range B.mulVecLin).map P.mulVecLin
+         by rintro _ ⟨v, rfl⟩; exact ⟨B *ᵥ (Q *ᵥ v), ⟨Q *ᵥ v, rfl⟩, by
+           simp [Matrix.mulVec_mulVec, Matrix.mul_assoc]⟩)).trans
+         ((Submodule.finrank_map_le _ _).trans (hRank B hBS)),
+    (Submodule.equivMapOfInjective (lrMap P Q) hInj S).symm.finrank_eq⟩
+
 private theorem lr_conj_step {m n : ℕ} {S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ)}
     {P Pinv : Matrix (Fin m) (Fin m) ℂ} {Q Qinv : Matrix (Fin n) (Fin n) ℂ}
     (hPPi : P * Pinv = 1) (hPiP : Pinv * P = 1) (hQQi : Q * Qinv = 1) (hQiQ : Qinv * Q = 1)
@@ -335,36 +452,13 @@ private theorem lr_conj_step {m n : ℕ} {S : Submodule ℂ (Matrix (Fin m) (Fin
       (∀ x : Fin n → ℂ, (∀ M ∈ S', M *ᵥ x = 0) → x = 0) →
       (∀ y : Fin m → ℂ, (∀ M ∈ S', Mᵀ *ᵥ y = 0) → y = 0) →
       (∀ M ∈ S', finrank ℂ (range M.mulVecLin) ≤ 3) →
-      CompRect S' (n - 2) 1 ∨ CompRect S' (n - 1) 2) :
-    CompRect S (n - 2) 1 ∨ CompRect S (n - 1) 2 := by
-  have pb {a b : ℕ} (hC : CompRect (S.map (lrMap P Q)) a b) : CompRect S a b := by
-    obtain ⟨V', W', hV', hW', hM⟩ := hC
-    refine ⟨V'.map Q.mulVecLin, W'.map Pinv.mulVecLin,
-      (Submodule.equivMapOfInjective _ (fun _ _ h => by
-        simpa [Matrix.mulVec_mulVec, hQiQ] using congrArg (Qinv *ᵥ ·) h) V').symm.finrank_eq.trans
-        hV',
-      (Submodule.equivMapOfInjective _ (fun _ _ h => by
-        simpa [Matrix.mulVec_mulVec, hPPi] using congrArg (P *ᵥ ·) h) W').symm.finrank_eq.trans
-        hW',
-      fun M hMS _ ⟨v, hv, hEq⟩ => hEq ▸ mem_map.mpr ⟨(P * M * Q) *ᵥ v, hM _ ⟨M, hMS, rfl⟩ v hv, by
-        simp only [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hPiP,
-          Matrix.one_mul]⟩⟩
-  refine (hCont (fun x hx => ?_) (fun y hy => ?_) (fun _ ⟨B, hBS, hEq⟩ => ?_)).imp pb pb
-  · have hQx : Q *ᵥ x = 0 := hNoR (Q *ᵥ x) fun M hM => by
-      simpa [Matrix.mulVec_mulVec, ← Matrix.mul_assoc, hPiP] using
-        congrArg (Pinv *ᵥ ·) (hx (P * M * Q) ⟨M, hM, rfl⟩)
-    simpa [Matrix.mulVec_mulVec, hQiQ] using congrArg (Qinv *ᵥ ·) hQx
-  · have hPy : Pᵀ *ᵥ y = 0 := hNoL (Pᵀ *ᵥ y) fun M hM => by
-      have h1 := congrArg (Qinvᵀ *ᵥ ·) (hy (P * M * Q) ⟨M, hM, rfl⟩)
-      rwa [Matrix.transpose_mul, Matrix.transpose_mul, Matrix.mulVec_mulVec, Matrix.mulVec_zero,
-        ← Matrix.mul_assoc, ← Matrix.mul_assoc, ← Matrix.transpose_mul, hQQi,
-        Matrix.transpose_one, Matrix.one_mul, ← Matrix.mulVec_mulVec] at h1
-    simpa [Matrix.mulVec_mulVec, ← Matrix.transpose_mul, hPPi] using congrArg (Pinvᵀ *ᵥ ·) hPy
-  · subst hEq
-    exact (finrank_mono (show range (P * B * Q).mulVecLin ≤ (range B.mulVecLin).map P.mulVecLin by
-      rintro _ ⟨v, rfl⟩; exact ⟨B *ᵥ (Q *ᵥ v), ⟨Q *ᵥ v, rfl⟩, by
-        simp [Matrix.mulVec_mulVec, Matrix.mul_assoc]⟩)).trans
-      ((Submodule.finrank_map_le _ _).trans (hRank B hBS))
+      IsRectCompressed S' (n - 2) 1 ∨ IsRectCompressed S' (n - 1) 2) :
+    IsRectCompressed S (n - 2) 1 ∨ IsRectCompressed S (n - 1) 2 := by
+  obtain ⟨hNoR', hNoL', hRank', _⟩ :=
+    map_lrMap_kernel_rank_finrank hPPi hPiP hQQi hQiQ hNoR hNoL hRank
+  exact (hCont hNoR' hNoL' hRank').imp
+    (isRectCompressed_of_map_lrMap hPPi hPiP hQiQ)
+    (isRectCompressed_of_map_lrMap hPPi hPiP hQiQ)
 
 private theorem blockDiag3_conj_step {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
     {S : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ)} (hE₃ : diag3Mat m n ∈ S)
@@ -376,8 +470,8 @@ private theorem blockDiag3_conj_step {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
       diag3Mat m n ∈ S' → (∀ x : Fin n → ℂ, (∀ M ∈ S', M *ᵥ x = 0) → x = 0) →
       (∀ y : Fin m → ℂ, (∀ M ∈ S', Mᵀ *ᵥ y = 0) → y = 0) →
       (∀ M ∈ S', finrank ℂ (range M.mulVecLin) ≤ 3) →
-      CompRect S' (n - 2) 1 ∨ CompRect S' (n - 1) 2) :
-    CompRect S (n - 2) 1 ∨ CompRect S (n - 1) 2 :=
+      IsRectCompressed S' (n - 2) 1 ∨ IsRectCompressed S' (n - 1) 2) :
+    IsRectCompressed S (n - 2) 1 ∨ IsRectCompressed S (n - 1) 2 :=
   lr_conj_step (blockDiag3Id_mul_inv hm hTiT) (blockDiag3Id_mul_inv hm hTTi)
     (blockDiag3Id_mul_inv hn hTTi) (blockDiag3Id_mul_inv hn hTiT) hNoR hNoL hRank
     (hCont ⟨_, hE₃, blockDiag3Id_conj_diag3 hm hn hTiT⟩)
@@ -424,7 +518,7 @@ private theorem rank_le_three_u0_v01_zero {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤
     (hV0₂ : ∀ M ∈ S₂, ∀ {a : Fin m}, 3 ≤ (a : ℕ) → M a ⟨0, by omega⟩ = 0)
     (hV1₂ : ∀ M ∈ S₂, ∀ {a : Fin m}, 3 ≤ (a : ℕ) → M a ⟨1, by omega⟩ = 0)
     (hp0₂ : ∃ M ∈ S₂, M ⟨0, by omega⟩ ⟨3, by omega⟩ ≠ 0) :
-    CompRect S₂ (n - 2) 1 ∨ CompRect S₂ (n - 1) 2 := by
+    IsRectCompressed S₂ (n - 2) 1 ∨ IsRectCompressed S₂ (n - 1) 2 := by
   let r0 : Fin m := ⟨0, by omega⟩; let r1 : Fin m := ⟨1, by omega⟩
   let r2 : Fin m := ⟨2, by omega⟩; let r3 : Fin m := ⟨3, by omega⟩
   let c0 : Fin n := ⟨0, by omega⟩; let c1 : Fin n := ⟨1, by omega⟩
@@ -514,7 +608,7 @@ private theorem rank_le_three_compressed_of_u_rank_le_one {m n : ℕ} (hm : 5 �
     (hNoL' : ∀ y : Fin m → ℂ, (∀ M ∈ S', Mᵀ *ᵥ y = 0) → y = 0)
     (hRank' : ∀ M ∈ S', finrank ℂ (range M.mulVecLin) ≤ 3)
     (hURank : ∀ B ∈ S', finrank ℂ (range (u3BlkRect hm hn B).mulVecLin) ≤ 1) :
-    CompRect S' (n - 2) 1 ∨ CompRect S' (n - 1) 2 := by
+    IsRectCompressed S' (n - 2) 1 ∨ IsRectCompressed S' (n - 1) 2 := by
   let uBlk := u3BlkRect hm hn
   obtain ⟨a, ha0, haImg⟩ : ∃ a : Fin 3 → ℂ, a ≠ 0 ∧ ∀ B ∈ S', range (uBlk B).mulVecLin ≤ ℂ ∙ a := by
     rcases rank_le_one_dichotomy_rect (S'.map uBlk)
@@ -619,7 +713,7 @@ private theorem rank_le_three_compressed_of_u_rank_le_one {m n : ℕ} (hm : 5 �
   · push Not at hV12rk2
     have hV12rk : ∀ N ∈ S₁.map v12Blk, finrank ℂ (range N.mulVecLin) ≤ 1 := by
       rintro _ ⟨M, hM, rfl⟩
-      refine finrank_range_le_one_of_two_minor_eq_zero_rect fun i₁ i₂ j₁ j₂ => ?_
+      refine finrank_range_le_one_of_two_minor fun i₁ i₂ j₁ j₂ => ?_
       fin_cases j₁ <;> fin_cases j₂ <;> [ring; exact hV12rk2 M hM i₁ i₂;
         linear_combination -(hV12rk2 M hM i₁ i₂); ring]
     obtain ⟨u, hu0, huKer⟩ : ∃ u : Fin 2 → ℂ, u ≠ 0 ∧ ∀ M ∈ S₁, v12Blk M *ᵥ u = 0 := by
@@ -665,7 +759,7 @@ private theorem rank_le_three_compressed_of_u_rank_le_one {m n : ℕ} (hm : 5 �
       · obtain ⟨u, huU, hu0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (p := U)
           fun hbot => by rw [hbot, finrank_bot] at hU; omega
         exact ⟨u, hu0, fun M hM => hUKer (v12Blk M) (mem_map_of_mem hM) u huU⟩
-    obtain ⟨R, Rinv, hRRi, hRiR, hR01, hRi00, hRc0, hRic0, hR11, hR21⟩ :=
+    obtain ⟨R, Rinv, hRRi, hRiR, hR01, _, hRi00, hRc0, hRic0, hR11, hR21, _⟩ :=
       exists_unit_fin_three_fix_zero_col1 hu0
     refine blockDiag3_conj_step hm3 hn3 hE₃₁ hNoR₁ hNoL₁ hRank₁ hRRi hRiR
       fun hE₃₂ _ hNoL₂ hRank₂ => rank_le_three_u0_v01_zero hm hn _ hE₃₂ hNoL₂ hRank₂ ?_ ?_ ?_ ?_
@@ -733,12 +827,12 @@ theorem rank_le_three_compressed_rect {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n)
             u3BlkRect hm hn BU r1 b1 * u3BlkRect hm hn BU r2 b2 -
               u3BlkRect hm hn BU r1 b2 * u3BlkRect hm hn BU r2 b1 ≠ 0 := by
           by_contra h; push Not at h
-          exact hBUgt.not_ge (finrank_range_le_one_of_two_minor_eq_zero_rect h)
+          exact hBUgt.not_ge (finrank_range_le_one_of_two_minor h)
         let evU (r : Fin 3) (b : Fin (n - 3)) : S' →ₗ[ℂ] ℂ :=
           ⟨⟨fun Z => u3BlkRect hm hn Z.val r b, fun _ _ => rfl⟩, fun _ _ => rfl⟩
         let evV (a : Fin (m - 3)) (c : Fin 3) : S' →ₗ[ℂ] ℂ :=
           ⟨⟨fun Z => v3BlkRect hm hn Z.val a c, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-        intro B hB; refine finrank_range_le_one_of_two_minor_eq_zero_rect fun a1 a2 c1 c2 => ?_
+        intro B hB; refine finrank_range_le_one_of_two_minor fun a1 a2 c1 c2 => ?_
         let r1' : Fin m := ⟨r1.val, by omega⟩; let r2' : Fin m := ⟨r2.val, by omega⟩
         let a1' : Fin m := ⟨3 + a1.val, by omega⟩; let a2' : Fin m := ⟨3 + a2.val, by omega⟩
         let c1' : Fin n := ⟨c1.val, by omega⟩; let c2' : Fin n := ⟨c2.val, by omega⟩
@@ -766,7 +860,8 @@ theorem rank_le_three_compressed_rect {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n)
         · exact (hUmin (hp0 ⟨BU, hBUS⟩)).elim
         · exact hq0 ⟨B, hB⟩
       let S'T := S'.map (Matrix.transposeLinearEquiv (Fin m) (Fin n) ℂ ℂ).toLinearMap
-      have hBack {a b : ℕ} (h : CompRect S'T a b) : CompRect S' (n - b) (m - a) := by
+      have hBack {a b : ℕ} (h : IsRectCompressed S'T a b) :
+          IsRectCompressed S' (n - b) (m - a) := by
         obtain ⟨VT, WT, hVT, hWT, hC⟩ := h
         obtain ⟨V, W, hV, hW, hC'⟩ := compressed_transpose_rect hVT hWT hC
         exact ⟨V, W, hV, hW, fun M hM v hv => by simpa using hC' Mᵀ (mem_map_of_mem hM) v hv⟩

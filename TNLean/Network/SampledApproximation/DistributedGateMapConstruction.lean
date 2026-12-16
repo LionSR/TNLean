@@ -621,6 +621,20 @@ namespace QuantumCircuit.Party.GateMapConstruction
 open TNLean.Network ManyBody
 attribute [local instance] Classical.propDecidable
 
+variable {ι : Type*} (size : ι → ℝ) (hsize : ∀ i, 2 ≤ size i)
+  (P : ι → Type) [∀ L, Fintype (P L)] [∀ L, DecidableEq (P L)]
+  (X : ∀ L, P L → Type) [∀ L j, Fintype (X L j)] [∀ L j, DecidableEq (X L j)]
+  (physicalDim : ∀ L, P L → ℕ)
+  (V : ∀ L, P L → Type) [∀ L j, Fintype (V L j)] [∀ L j, DecidableEq (V L j)]
+  (C₀ : ∀ L, GateMapConstruction (P L) (X L) (physicalDim L) (V L))
+  (b n d : ℕ) (C_N C_D : ℝ)
+  (hN₀ : ∀ L, ((C₀ L).circuit.numGates : ℝ) ≤ C_N * (size L) ^ n)
+  (hphysical₀ : ∀ L j, (physicalDim L j : ℝ) ≤ C_D * (size L) ^ d)
+  (harity₀ : ∀ L g, ((C₀ L).circuit.participants g).card ≤ b)
+  (hlifetime₀ : ∀ L j, (C₀ L).circuit.participationCount j ≤ b)
+
+include hsize hphysical₀ harity₀ hlifetime₀
+
 /-- Original message-containing expansions available at every fixed
 inverse-power precision yield uniform literal operator networks for the
 original physical density. Polynomial bounds on the expanded monomial counts
@@ -629,17 +643,6 @@ and bounded polynomial-dimensional messages.
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 32–43,
 137–175, 565–588 and 590–600. -/
 theorem exists_uniform_message_sampled_network
-    {ι : Type*} (size : ι → ℝ) (hsize : ∀ i, 2 ≤ size i)
-    (P : ι → Type) [∀ L, Fintype (P L)] [∀ L, DecidableEq (P L)]
-    (X : ∀ L, P L → Type) [∀ L j, Fintype (X L j)] [∀ L j, DecidableEq (X L j)]
-    (physicalDim : ∀ L, P L → ℕ)
-    (V : ∀ L, P L → Type) [∀ L j, Fintype (V L j)] [∀ L j, DecidableEq (V L j)]
-    (C₀ : ∀ L, GateMapConstruction (P L) (X L) (physicalDim L) (V L))
-    (b n d : ℕ) (C_N C_D : ℝ)
-    (hN₀ : ∀ L, ((C₀ L).circuit.numGates : ℝ) ≤ C_N * (size L) ^ n)
-    (hphysical₀ : ∀ L j, (physicalDim L j : ℝ) ≤ C_D * (size L) ^ d)
-    (harity₀ : ∀ L g, ((C₀ L).circuit.participants g).card ≤ b)
-    (hlifetime₀ : ∀ L j, (C₀ L).circuit.participationCount j ≤ b)
     (hMessageAvailability : ∀ q : ℕ,
       ∃ (r m : ℕ) (C_K C_C C_M : ℝ) (u v z : ℕ), ∀ L,
           ∃ (lists : (C₀ L).circuit.MessageGateLists) (K : ℕ),
@@ -649,79 +652,8 @@ theorem exists_uniform_message_sampled_network
             (C₀ L).circuit.IsMessageGateApproximation ((size L) ^ q)⁻¹
               lists (C₀ L).gateMaps)
     (p : ℝ) (hp : 0 < p) :
-    let countC := 1 + max C_N 0
-    let t := ⌈p⌉₊
-    let q := n + t + ⌈16 * countC⌉₊
     ∃ (r : ℕ) (C_p : ℝ) (α : ℕ), 0 ≤ C_p ∧ 0 < α ∧ ∀ L,
-      let C := C₀ L
-      let ref := C.circuit
-      let Goriginal := C.gateMaps
-      let hL : 2 ≤ (size L) := hsize L
-      let D : ℝ≥0 := ⟨(1 + max C_D 0) * (size L) ^ d, by positivity⟩
-      ∃ lists : ref.GateLists,
-        let w := ref.reexpand lists
-        let G := ref.reexpandGateMaps lists Goriginal
-        let hNre : (w.numGates : ℝ) ≤ countC * (size L) ^ n := by
-          rw [ref.numGates_reexpand lists]
-          exact (hN₀ L).trans (mul_le_mul_of_nonneg_right
-            ((le_max_left _ _).trans (le_add_of_nonneg_left zero_le_one)) (by positivity))
-        ∃ (B : ℝ≥0) (_ : 1 ≤ B)
-          (hb : w.IsExpansionBounded r (B : ℝ))
-          (happrox : w.IsGateApproximation ((size L) ^ q)⁻¹ G),
-        let ε := ((size L) ^ t)⁻¹
-        let hε : 0 < ε := by positivity
-        let hbudget : w.IsGateApproximation (sourceGateBudget (ε / 2) w.numGates) G := by
-          have hprecision : w.IsGateApproximation
-              ((size L) ^ (n + ⌈(t : ℝ)⌉₊ + ⌈16 * countC⌉₊))⁻¹ G := by
-            simpa only [Nat.ceil_natCast] using happrox
-          simpa only [Real.rpow_neg (by linarith [hsize L] : 0 ≤ (size L)),
-            Real.rpow_natCast] using
-            w.isGateApproximation_budget_of_power_bound G (size L) countC (t : ℝ)
-              w.numGates n (hsize L) (by dsimp [countC]; linarith [le_max_right C_N 0])
-              hNre hprecision
-        let W := w.rescaledOriginal (sourceGateBudget_pos (half_pos hε) _).le G hbudget
-        let hbW := w.isExpansionBounded_rescaledOriginal
-          (sourceGateBudget_pos (half_pos hε) _).le G hbudget hb
-        let R := W.replacement (sourceGateBudget_pos hε w.numGates) hbW
-        let k := binomialSampleCount (max 1 (Fintype.card R.sourceLocations))
-          ((B : ℝ) ^ (4 * b) * (D : ℝ) ^ (4 : ℕ)) ε
-        ∃ T : (j : P L) → DistributedOperatorContraction.GateLabelsAt
-            (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.val)
-            (fun g ↦ R.branchLabels g.val × R.branchLabels g.val) j →
-            (DistributedOperatorContraction.SampleAt
-              (Finset.univ : Finset R.nonemptyGateLocations)
-              (fun g ↦ R.participants g.val) j → Fin k) →
-            Matrix (Fin (physicalDim L j)) (Fin (physicalDim L j)) ℂ,
-          Matrix.traceNorm
-            (DistributedOperatorContraction.contractedOperator
-                (Finset.univ : Finset R.nonemptyGateLocations)
-                (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R)
-                (fun g _ ↦ SourceCircuit.sourceGateRoot_mem R g)
-                (fun g ↦ R.branchLabels g.val × R.branchLabels g.val) k
-                (DistributedOperatorContraction.densityPairCoefficient
-                  (Gate := R.nonemptyGateLocations)
-                  (fun g ↦ R.branchLabels g.val) (fun g ↦ R.branchLabels g.val)
-                  (fun g ↦ R.branchCoefficient g.val) (fun g ↦ R.branchCoefficient g.val)
-                  (fun g ↦ (k : ℂ)⁻¹ ^ (pairSampleLabels (R.participants g.val)).card)) T -
-              C.physicalDensity) ≤ (size L) ^ (-p) ∧
-          (∀ e : DistributedOperatorContraction.Link
-            (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R),
-            (Fintype.card (DistributedOperatorContraction.alphabet
-              (Finset.univ : Finset R.nonemptyGateLocations)
-              (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R)
-              (fun g ↦ R.branchLabels g.val × R.branchLabels g.val) k e) : ℝ) ≤
-                C_p * (size L) ^ α) ∧
-          (∀ j, (incidentDistributedLinks (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R) j).card ≤
-              2 * b * (b - 1)) ∧
-          (∀ e : DistributedOperatorContraction.Link
-            (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R),
-            ∀ j l, j ∈ distributedLinkParties (SourceCircuit.sourceGateRoot R) e.val →
-              l ∈ distributedLinkParties (SourceCircuit.sourceGateRoot R) e.val →
-              ∃ g : ref.gateLocations, j ∈ ref.participants g ∧ l ∈ ref.participants g) := by
+      (C₀ L).HasReexpandedSampledNetwork (size L) (hsize L) b n d C_N C_D (hN₀ L) r p C_p α := by
   classical
   have hExpandedAvailability : ∀ q : ℕ, ∃ (r : ℕ) (C_K C_C : ℝ) (u v : ℕ), ∀ L,
         ∃ (lists : (C₀ L).circuit.GateLists) (K : ℕ),
@@ -782,24 +714,12 @@ theorem exists_uniform_message_sampled_network
   exact exists_uniform_approximate_sampled_network size hsize P X physicalDim V C₀ b n d C_N C_D
     hN₀ hphysical₀ harity₀ hlifetime₀ hExpandedAvailability p hp
 
-
 /-- Exact original message-containing expansions yield uniform literal operator
 networks for the original physical density. The resource constants and the
 original exact expansions are fixed independently of the requested accuracy.
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 32–43,
 137–175 and 565–588. -/
 theorem exists_uniform_exact_message_sampled_network
-    {ι : Type*} (size : ι → ℝ) (hsize : ∀ i, 2 ≤ size i)
-    (P : ι → Type) [∀ L, Fintype (P L)] [∀ L, DecidableEq (P L)]
-    (X : ∀ L, P L → Type) [∀ L j, Fintype (X L j)] [∀ L j, DecidableEq (X L j)]
-    (physicalDim : ∀ L, P L → ℕ)
-    (V : ∀ L, P L → Type) [∀ L j, Fintype (V L j)] [∀ L j, DecidableEq (V L j)]
-    (C₀ : ∀ L, GateMapConstruction (P L) (X L) (physicalDim L) (V L))
-    (b n d : ℕ) (C_N C_D : ℝ)
-    (hN₀ : ∀ L, ((C₀ L).circuit.numGates : ℝ) ≤ C_N * (size L) ^ n)
-    (hphysical₀ : ∀ L j, (physicalDim L j : ℝ) ≤ C_D * (size L) ^ d)
-    (harity₀ : ∀ L g, ((C₀ L).circuit.participants g).card ≤ b)
-    (hlifetime₀ : ∀ L j, (C₀ L).circuit.participationCount j ≤ b)
     (r₀ m₀ : ℕ) (C_K C_C C_M : ℝ) (u v z : ℕ)
     (hExactMessageExpansion : ∀ L,
       ∃ (lists : (C₀ L).circuit.MessageGateLists) (K : ℕ),
@@ -808,79 +728,8 @@ theorem exists_uniform_exact_message_sampled_network
         (K : ℝ) ≤ C_K * (size L) ^ u ∧
         (C₀ L).circuit.IsMessageGateApproximation 0 lists (C₀ L).gateMaps)
     (p : ℝ) (hp : 0 < p) :
-    let countC := 1 + max C_N 0
-    let t := ⌈p⌉₊
-    let q := n + t + ⌈16 * countC⌉₊
     ∃ (r : ℕ) (C_p : ℝ) (α : ℕ), 0 ≤ C_p ∧ 0 < α ∧ ∀ L,
-      let C := C₀ L
-      let ref := C.circuit
-      let Goriginal := C.gateMaps
-      let hL : 2 ≤ (size L) := hsize L
-      let D : ℝ≥0 := ⟨(1 + max C_D 0) * (size L) ^ d, by positivity⟩
-      ∃ lists : ref.GateLists,
-        let w := ref.reexpand lists
-        let G := ref.reexpandGateMaps lists Goriginal
-        let hNre : (w.numGates : ℝ) ≤ countC * (size L) ^ n := by
-          rw [ref.numGates_reexpand lists]
-          exact (hN₀ L).trans (mul_le_mul_of_nonneg_right
-            ((le_max_left _ _).trans (le_add_of_nonneg_left zero_le_one)) (by positivity))
-        ∃ (B : ℝ≥0) (_ : 1 ≤ B)
-          (hb : w.IsExpansionBounded r (B : ℝ))
-          (happrox : w.IsGateApproximation ((size L) ^ q)⁻¹ G),
-        let ε := ((size L) ^ t)⁻¹
-        let hε : 0 < ε := by positivity
-        let hbudget : w.IsGateApproximation (sourceGateBudget (ε / 2) w.numGates) G := by
-          have hprecision : w.IsGateApproximation
-              ((size L) ^ (n + ⌈(t : ℝ)⌉₊ + ⌈16 * countC⌉₊))⁻¹ G := by
-            simpa only [Nat.ceil_natCast] using happrox
-          simpa only [Real.rpow_neg (by linarith [hsize L] : 0 ≤ (size L)),
-            Real.rpow_natCast] using
-            w.isGateApproximation_budget_of_power_bound G (size L) countC (t : ℝ)
-              w.numGates n (hsize L) (by dsimp [countC]; linarith [le_max_right C_N 0])
-              hNre hprecision
-        let W := w.rescaledOriginal (sourceGateBudget_pos (half_pos hε) _).le G hbudget
-        let hbW := w.isExpansionBounded_rescaledOriginal
-          (sourceGateBudget_pos (half_pos hε) _).le G hbudget hb
-        let R := W.replacement (sourceGateBudget_pos hε w.numGates) hbW
-        let k := binomialSampleCount (max 1 (Fintype.card R.sourceLocations))
-          ((B : ℝ) ^ (4 * b) * (D : ℝ) ^ (4 : ℕ)) ε
-        ∃ T : (j : P L) → DistributedOperatorContraction.GateLabelsAt
-            (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.val)
-            (fun g ↦ R.branchLabels g.val × R.branchLabels g.val) j →
-            (DistributedOperatorContraction.SampleAt
-              (Finset.univ : Finset R.nonemptyGateLocations)
-              (fun g ↦ R.participants g.val) j → Fin k) →
-            Matrix (Fin (physicalDim L j)) (Fin (physicalDim L j)) ℂ,
-          Matrix.traceNorm
-            (DistributedOperatorContraction.contractedOperator
-                (Finset.univ : Finset R.nonemptyGateLocations)
-                (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R)
-                (fun g _ ↦ SourceCircuit.sourceGateRoot_mem R g)
-                (fun g ↦ R.branchLabels g.val × R.branchLabels g.val) k
-                (DistributedOperatorContraction.densityPairCoefficient
-                  (Gate := R.nonemptyGateLocations)
-                  (fun g ↦ R.branchLabels g.val) (fun g ↦ R.branchLabels g.val)
-                  (fun g ↦ R.branchCoefficient g.val) (fun g ↦ R.branchCoefficient g.val)
-                  (fun g ↦ (k : ℂ)⁻¹ ^ (pairSampleLabels (R.participants g.val)).card)) T -
-              C.physicalDensity) ≤ (size L) ^ (-p) ∧
-          (∀ e : DistributedOperatorContraction.Link
-            (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R),
-            (Fintype.card (DistributedOperatorContraction.alphabet
-              (Finset.univ : Finset R.nonemptyGateLocations)
-              (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R)
-              (fun g ↦ R.branchLabels g.val × R.branchLabels g.val) k e) : ℝ) ≤
-                C_p * (size L) ^ α) ∧
-          (∀ j, (incidentDistributedLinks (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R) j).card ≤
-              2 * b * (b - 1)) ∧
-          (∀ e : DistributedOperatorContraction.Link
-            (Finset.univ : Finset R.nonemptyGateLocations)
-            (fun g ↦ R.participants g.val) (SourceCircuit.sourceGateRoot R),
-            ∀ j l, j ∈ distributedLinkParties (SourceCircuit.sourceGateRoot R) e.val →
-              l ∈ distributedLinkParties (SourceCircuit.sourceGateRoot R) e.val →
-              ∃ g : ref.gateLocations, j ∈ ref.participants g ∧ l ∈ ref.participants g) := by
+      (C₀ L).HasReexpandedSampledNetwork (size L) (hsize L) b n d C_N C_D (hN₀ L) r p C_p α := by
   classical
   have hAvailability : ∀ q : ℕ,
       ∃ (r m : ℕ) (C_K C_C C_M : ℝ) (u v z : ℕ), ∀ L,
