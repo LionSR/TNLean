@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-import TNLean.MPS.AreaLaw.ViableSet.LeftCoordinates
+import TNLean.MPS.AreaLaw.ViableSet.Basic
 
 /-!
 # Native matrix product states from full-interval generators

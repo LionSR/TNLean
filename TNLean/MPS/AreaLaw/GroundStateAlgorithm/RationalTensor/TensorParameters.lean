@@ -7,7 +7,7 @@ import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
 import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 import TNLean.MPS.AreaLaw.ViableSet.Span
-import TNLean.MPS.AreaLaw.ViableSet.LeftCoordinates
+import TNLean.MPS.AreaLaw.ViableSet.Basic
 
 /-!
 # Open-chain tensor parameters and bounded representations
@@ -299,7 +299,7 @@ theorem exists_rational_parameters_close {D n : ℕ} (A : OBCChainTensor q D n)
       (Metric.ball_mem_nhds _ hε)
   obtain ⟨R, hR⟩ := (denseRange_rationalParametersVal A).mem_nhds hpre
   let Q : ℂ × Parameters A := rationalParametersVal A R
-  refine ⟨Q, R.1.2, fun e ↦ (R.2 e).2, ?_⟩
+  refine ⟨Q, R.1.property, fun e ↦ (R.2 e).property, ?_⟩
   have hdist :
       dist (vectorOfParameters (L := L) A hn Q)
         (vectorOfParameters (L := L) A hn P) < ε := by

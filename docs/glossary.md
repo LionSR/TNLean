@@ -2869,7 +2869,7 @@ operators on the configurations. The scope of the local channel model relative t
   `TNLean.MPS.AreaLaw.IsEfficientlyApproximableByMPS {q : ℕ} {lengths : Set ℕ} (ψ : ∀ N : lengths, EuclideanSpace ℂ (Fin N.val → Fin q)) : Prop`,
   for a family of vectors on open chains indexed by an arbitrary set of chain
   lengths.
-- **Defined in:** `TNLean/MPS/AreaLaw/EntropyScaling/EfficientApproximation.lean`.
+- **Defined in:** `TNLean/MPS/AreaLaw/EntropyScaling/VonNeumannObstruction.lean`.
 - **Meaning:** for every accuracy `δ > 0` there are `C > 0` and `m : ℕ`,
   chosen after `δ` and uniform over all chain lengths in the index set, such
   that each `ψ N` has an open-boundary matrix product approximant `φ` of bond

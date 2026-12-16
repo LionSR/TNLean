@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.LeftCoordinates
+import TNLean.MPS.AreaLaw.ViableSet.Basic
 import QICLean.ManyBody.Entropy.Cut.RegionalRightContraction
 
 /-!
@@ -36,19 +36,19 @@ theorem operatorSchmidtRank_cutOperator_leftConfigOfFin {L q i k : ℕ}
       (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) hk))) := by
   classical
   let eL : {v : Fin i // v ∈ interval i 0 k} ≃ {v : Fin L // v ∈ interval L 0 k} :=
-    { toFun := fun v ↦ ⟨⟨v.1.val, lt_of_lt_of_le v.1.isLt hi⟩,
-        mem_interval.mpr ((mem_interval (L := i)).mp v.2)⟩
-      invFun := fun v ↦ ⟨⟨v.1.val, lt_of_lt_of_le (mem_interval.mp v.2).2 hk⟩,
-        mem_interval.mpr ((mem_interval (L := L)).mp v.2)⟩
+    { toFun := fun v ↦ ⟨⟨v.val.val, lt_of_lt_of_le v.val.isLt hi⟩,
+        mem_interval.mpr ((mem_interval (L := i)).mp v.property)⟩
+      invFun := fun v ↦ ⟨⟨v.val.val, lt_of_lt_of_le (mem_interval.mp v.property).2 hk⟩,
+        mem_interval.mpr ((mem_interval (L := L)).mp v.property)⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
   let eR : {v : Fin i // v ∉ interval i 0 k} ≃
       {v : Fin L // v ∈ interval L 0 i \ interval L 0 k} :=
-    { toFun := fun v ↦ ⟨⟨v.1.val, lt_of_lt_of_le v.1.isLt hi⟩,
-        Finset.mem_sdiff.mpr ⟨mem_interval.mpr ⟨Nat.zero_le _, v.1.isLt⟩,
-          fun h ↦ v.2 (mem_interval.mpr ((mem_interval (L := L)).mp h))⟩⟩
-      invFun := fun v ↦ ⟨⟨v.1.val, (mem_interval.mp (Finset.mem_sdiff.mp v.2).1).2⟩,
-        fun h ↦ (Finset.mem_sdiff.mp v.2).2
+    { toFun := fun v ↦ ⟨⟨v.val.val, lt_of_lt_of_le v.val.isLt hi⟩,
+        Finset.mem_sdiff.mpr ⟨mem_interval.mpr ⟨Nat.zero_le _, v.val.isLt⟩,
+          fun h ↦ v.property (mem_interval.mpr ((mem_interval (L := L)).mp h))⟩⟩
+      invFun := fun v ↦ ⟨⟨v.val.val, (mem_interval.mp (Finset.mem_sdiff.mp v.property).1).2⟩,
+        fun h ↦ (Finset.mem_sdiff.mp v.property).2
           (mem_interval.mpr ((mem_interval (L := i)).mp h))⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }

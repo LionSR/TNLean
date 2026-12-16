@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Analysis.Subspace.ViableSubspace
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.MPSReferenceSpace
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
 import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
 import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming

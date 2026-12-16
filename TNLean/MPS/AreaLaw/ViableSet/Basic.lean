@@ -70,6 +70,8 @@ initialization `i = 0` (line 372); later bond dimensions are positive polynomial
   Claim `c:ext` and its proof, lines 395–400.
 -/
 
+section Basic
+
 open Matrix
 open scoped InnerProductSpace ComplexOrder
 open ManyBody (interval interval_mono mem_interval)
@@ -360,7 +362,7 @@ theorem IsViable.exists_singleton_exact_of_chainLength_zero
     ∃ v ∈ S, v ≠ 0 ∧ IsViable Γ 0 ({v} : Set (LeftBlockVector 0 q i)) := by
   classical
   obtain ⟨φ, hφ, hoverlap, hφS⟩ := h
-  let b : (x : {x : Fin 0 // x ∉ interval 0 0 i}) → Fin q := fun x ↦ x.1.elim0
+  let b : (x : {x : Fin 0 // x ∉ interval 0 0 i}) → Fin q := fun x ↦ x.val.elim0
   have hcolumn : cutColumn φ i b ≠ 0 := by
     intro hzero
     have hφzero : φ = 0 := by
@@ -368,7 +370,7 @@ theorem IsViable.exists_singleton_exact_of_chainLength_zero
       let p := ManyBody.cutEquiv (fun _ ↦ Fin q) (interval 0 0 i) z
       have hb : p.2 = b := by
         funext x
-        exact x.1.elim0
+        exact x.val.elim0
       have hz := congrArg (fun w ↦ w p.1) hzero
       rw [cutColumn_apply, ManyBody.cutMatrix_apply] at hz
       have hp : (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval 0 0 i)).symm (p.1, b) = z := by
@@ -473,7 +475,7 @@ theorem isViable_iff_forall_mem_span_singleton {Γ : EuclideanSpace ℂ (Fin L �
 sites. -/
 def leftConfigOfFin {k : ℕ} (x : Fin k → Fin q) :
     (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k)) :=
-  fun v ↦ x ⟨v.1.val, (mem_interval.mp v.2).2⟩
+  fun v ↦ x ⟨v.val.val, (mem_interval.mp v.property).2⟩
 
 /-- A vector on the first `k` sites is a matrix product state of bond dimension at most `b`
 (arXiv:1307.5143v1, algo53.tex, line 243): read on `Fin k → Fin q` through
@@ -515,7 +517,7 @@ structure ViableMPSData (Γ : EuclideanSpace ℂ (Fin L → Fin q)) (s b : ℕ) 
   /-- The retained family obeys the cardinality budget. -/
   card_le : S.card ≤ s
   /-- Explicit tensor data for every member of the retained family. -/
-  representation : ∀ v : S, LeftOpenMPSRepresentation b v.1
+  representation : ∀ v : S, LeftOpenMPSRepresentation b v.val
   /-- The retained span is viable for the target state. -/
   viable : IsViable Γ δ (S : Set (LeftBlockVector L q i))
 
@@ -536,9 +538,9 @@ theorem isViableMPS_iff_nonempty_data
   classical
   constructor
   · rintro ⟨hcard, hrep, hviable⟩
-    let R : ∀ v : S, LeftOpenMPSRepresentation b v.1 := fun v ↦
-      Classical.choice ((isLeftOpenMPS_iff_nonempty_representation b v.1).mp
-        (hrep v.1 v.2))
+    let R : ∀ v : S, LeftOpenMPSRepresentation b v.val := fun v ↦
+      Classical.choice ((isLeftOpenMPS_iff_nonempty_representation b v.val).mp
+        (hrep v.val v.property))
     exact ⟨⟨hcard, R, hviable⟩⟩
   · rintro ⟨D⟩
     exact D.isViableMPS
@@ -549,7 +551,7 @@ theorem isViableMPS_iff_nonempty_data
 def restrictLeft {k k' : ℕ} (h : k ≤ k')
     (x : (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k'))) :
     (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 k)) :=
-  fun v ↦ x ⟨v.1, interval_mono (le_refl 0) h v.2⟩
+  fun v ↦ x ⟨v.val, interval_mono (le_refl 0) h v.property⟩
 
 /-- The vector `v ⊗ |k⟩` on the first `i` sites for `v` on the first `i - 1` sites
 (arXiv:1307.5143v1, algo53.tex, line 386). The basis state `|k⟩` sits on the sites of the left
@@ -558,7 +560,7 @@ block after `i` sites outside that after `i - 1` sites, which for `1 ≤ i ≤ L
 noncomputable def extendSite (i : ℕ) (k : Fin q) :
     LeftBlockVector L q (i - 1) →ₗ[ℂ] LeftBlockVector L q i where
   toFun v := WithLp.toLp 2 fun x ↦
-    if ∀ s : {s : Fin L // s ∈ interval L 0 i}, s.1 ∉ interval L 0 (i - 1) → x s = k then
+    if ∀ s : {s : Fin L // s ∈ interval L 0 i}, s.val ∉ interval L 0 (i - 1) → x s = k then
       v (restrictLeft (Nat.sub_le i 1) x) else 0
   map_add' v w := by
     ext x
@@ -588,8 +590,8 @@ theorem extendSite_apply {i : ℕ} (hi0 : 0 < i) (hiL : i ≤ L) (k : Fin q)
     exact h _ (by simp [lastLeftSite, mem_interval])
   · intro h s hs2
     have : s = lastLeftSite hi0 hiL := by
-      have h1 := (mem_interval.mp s.2).2
-      have h2 : ¬ s.1.val < i - 1 := fun h ↦ hs2 (mem_interval.mpr ⟨Nat.zero_le _, h⟩)
+      have h1 := (mem_interval.mp s.property).2
+      have h2 : ¬ s.val.val < i - 1 := fun h ↦ hs2 (mem_interval.mpr ⟨Nat.zero_le _, h⟩)
       exact Subtype.ext (Fin.ext (by simp only [lastLeftSite]; omega))
     rw [this, h]
 
@@ -635,7 +637,7 @@ theorem card_extend_le (i : ℕ) (S : Finset (LeftBlockVector L q (i - 1))) :
 the sites right of the cut after `i` sites. -/
 def consRightConfig {i : ℕ} (k : Fin q) (b : (v : {v : Fin L // v ∉ interval L 0 i}) → Fin q) :
     (v : {v : Fin L // v ∉ interval L 0 (i - 1)}) → Fin q :=
-  fun v ↦ if h : v.1 ∈ interval L 0 i then k else b ⟨v.1, h⟩
+  fun v ↦ if h : v.val ∈ interval L 0 i then k else b ⟨v.val, h⟩
 
 /-- Decomposing site `i - 1` on the computational basis: the column of the cut matrix after `i`
 sites at `b` is `∑ₖ c_{k,b} ⊗ |k⟩`, with `c_{k,b}` the column after `i - 1` sites at `(k, b)`
@@ -733,9 +735,9 @@ noncomputable def ViableMPSData.extend
   card_le := (card_extend_le i S).trans (Nat.mul_le_mul_left q D.card_le)
   representation w := by
     classical
-    have hp : ∃ p : S × Fin q, AreaLaw.extendSite i p.2 p.1.1 = w.1 := by
+    have hp : ∃ p : S × Fin q, AreaLaw.extendSite i p.2 p.1.val = w.val := by
       unfold AreaLaw.extend at w
-      obtain ⟨v, hv, k, -, hvk⟩ := Finset.mem_image₂.mp w.2
+      obtain ⟨v, hv, k, -, hvk⟩ := Finset.mem_image₂.mp w.property
       exact ⟨⟨⟨v, hv⟩, k⟩, hvk⟩
     let p := Classical.choose hp
     have hp_eq := Classical.choose_spec hp
@@ -809,3 +811,86 @@ theorem exists_size_trimmed_family_chainLength_zero {q k b : ℕ}
   · simpa only [Finset.coe_singleton] using hv
 
 end TNLean.MPS.AreaLaw
+
+end Basic
+
+section LeftCoordinates
+
+/-!
+## Numbering the sites of a left block
+
+For a cut after `i ≤ L` sites, the configurations of the left block are the configurations of
+a chain of `i` sites. This identification reads vectors and operators on that block in the
+coordinates used to define their matrix product state bond dimensions.
+
+Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`, Definition `def:viable`,
+lines 240–244, and the bond-trimming step, lines 549–559.
+-/
+
+open ManyBody (interval mem_interval)
+
+namespace TNLean.MPS.AreaLaw
+
+variable {L q i : ℕ}
+
+/-- Configurations of `i` sites and configurations of the left block after those sites.
+Source: LVV13, `algo53.tex`, Definition `def:viable`, lines 240–244. -/
+def leftConfigOfFinEquiv (hi : i ≤ L) :
+    (Fin i → Fin q) ≃ (ManyBody.RegionConfig (fun _ ↦ Fin q) (interval L 0 i)) where
+  toFun := leftConfigOfFin
+  invFun x v := x ⟨⟨v.val, lt_of_lt_of_le v.isLt hi⟩, mem_interval.mpr ⟨Nat.zero_le _, v.isLt⟩⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- Reading a left-block vector on `Fin i` preserves every internal cut rank.
+Source: LVV13, `algo53.tex`, the bond-trimming step, lines 549–559. -/
+theorem rank_cutMatrix_leftConfigOfFin (hi : i ≤ L) (u : LeftBlockVector L q i) (j : ℕ) :
+    (ManyBody.cutMatrix (interval i 0 j) (WithLp.toLp 2 (fun x ↦ u (leftConfigOfFin x)))).rank =
+      Matrix.schmidtRank (WithLp.ofLp (ManyBody.cutVector
+        (Finset.univ.filter fun v : {v : Fin L // v ∈ interval L 0 i} ↦ v.val.val < j) u)) := by
+  classical
+  let D := Finset.univ.filter fun v : {v : Fin L // v ∈ interval L 0 i} ↦ v.val.val < j
+  let e : Fin i ≃ {v : Fin L // v ∈ interval L 0 i} :=
+    { toFun := fun v ↦ ⟨⟨v.val, lt_of_lt_of_le v.isLt hi⟩, mem_interval.mpr ⟨Nat.zero_le _, v.isLt⟩⟩
+      invFun := fun v ↦ ⟨v.val.val, (mem_interval.mp v.property).2⟩
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl }
+  let e₁ : {v : Fin i // v ∈ interval i 0 j} ≃
+      {v : {v : Fin L // v ∈ interval L 0 i} // v ∈ D} :=
+    e.subtypeEquiv (by intro v; simp [D, e])
+  let e₂ : {v : Fin i // v ∉ interval i 0 j} ≃
+      {v : {v : Fin L // v ∈ interval L 0 i} // v ∉ D} :=
+    e.subtypeEquiv (by intro v; simp [D, e])
+  have h : ManyBody.cutMatrix (interval i 0 j) (WithLp.toLp 2 (fun x ↦ u (leftConfigOfFin x))) =
+      (Matrix.schmidtCoeffMatrix (WithLp.ofLp (ManyBody.cutVector D u))).submatrix
+        (e₁.arrowCongr (Equiv.refl (Fin q))) (e₂.arrowCongr (Equiv.refl (Fin q))) := by
+    ext a b
+    change u (leftConfigOfFin
+      ((ManyBody.cutEquiv (fun _ ↦ Fin q) (interval i 0 j)).symm (a, b))) =
+      u ((ManyBody.cutEquiv (fun _ ↦ Fin q) D).symm
+        (e₁.arrowCongr (Equiv.refl (Fin q)) a, e₂.arrowCongr (Equiv.refl (Fin q)) b))
+    apply congrArg u
+    funext v
+    by_cases hv : v.val.val < j
+    · have hDv : v ∈ D := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hv⟩
+      rw [ManyBody.cutEquiv_symm_apply_mem _ _ hDv]
+      change ((ManyBody.cutEquiv (fun _ ↦ Fin q) (interval i 0 j)).symm (a, b))
+        ⟨v.val.val, (mem_interval.mp v.property).2⟩ = _
+      rw [ManyBody.cutEquiv_symm_apply_mem _ _ (show
+        (⟨v.val.val, (mem_interval.mp v.property).2⟩ : Fin i) ∈ interval i 0 j from
+          mem_interval.mpr ⟨Nat.zero_le _, hv⟩)]
+      rfl
+    · have hDv : v ∉ D := fun h ↦ hv (Finset.mem_filter.mp h).2
+      rw [ManyBody.cutEquiv_symm_apply_not_mem _ _ hDv]
+      change ((ManyBody.cutEquiv (fun _ ↦ Fin q) (interval i 0 j)).symm (a, b))
+        ⟨v.val.val, (mem_interval.mp v.property).2⟩ = _
+      rw [ManyBody.cutEquiv_symm_apply_not_mem _ _ (show
+        (⟨v.val.val, (mem_interval.mp v.property).2⟩ : Fin i) ∉ interval i 0 j from
+          fun h ↦ hv (mem_interval.mp h).2)]
+      rfl
+  rw [h, Matrix.rank_submatrix]
+  rfl
+
+end TNLean.MPS.AreaLaw
+
+end LeftCoordinates

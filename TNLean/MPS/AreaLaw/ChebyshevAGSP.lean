@@ -9,13 +9,9 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.AreaLaw.ChebyshevAGSP
 
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.CenteredWindow
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.CertificateRateLowerBound
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.ChangingTargetStep
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.ChebyshevProjector
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.ClippedFilter
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.ClippedHamiltonian
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.CutApproximationTail
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.FavorableParameters
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.FrustrationFree
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
@@ -24,7 +20,6 @@ import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankBound
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankLog
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankScale
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedTailParameters
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.PhysicalEntropy
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.PhysicalRobustness
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.RegionalNormalization
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.Robustness
