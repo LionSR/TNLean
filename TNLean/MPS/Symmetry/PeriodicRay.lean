@@ -8,7 +8,6 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.Symmetry.PeriodicRay
 
-import TNLean.MPS.Symmetry.PeriodicRay.ContinuousMinimalRealization
 import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction
 import TNLean.MPS.Symmetry.PeriodicRay.MpvRayLimit
 import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations

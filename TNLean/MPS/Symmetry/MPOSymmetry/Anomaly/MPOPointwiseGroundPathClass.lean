@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
 import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathTransferClass
+import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
