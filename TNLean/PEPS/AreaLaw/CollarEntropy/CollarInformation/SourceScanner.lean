@@ -7,7 +7,7 @@ import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
 import QICLean.Representation.Bell.ReplicaPrevector
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SuppliedTargetNormAttachment
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpComparison
 import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualEndpointRoughBudget
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedEnergy
 import QICLean.ManyBody.Hamiltonian.GroundSpace

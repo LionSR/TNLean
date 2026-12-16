@@ -3,12 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.Scanner.Statuses.PositivePrefixEntropyTransfer
 import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
 import QICLean.ManyBody.Sites.RegionState
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualTerminalPrefixEntropy
-import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualTerminalCollarGeometry
 import Mathlib.Tactic.FieldSimp
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
+import QICLean.ManyBody.Entropy.Template.TemplateEntropy
 
 /-!
 # Source positive-prefix input controls the actual sharp entropy losses
@@ -29,6 +34,200 @@ It also contains the following results.
   `TNLean.PEPS.AreaLaw.Scan.CollarScan.terminalPartition_preEntropy_max_average_bounds`: uniform
   bounds on the actual sharp pre-comparison entropy.
 -/
+
+section ActualTerminalCollarGeometry
+
+noncomputable section
+
+open ManyBody (ambientDilation_zero ambientDepth ambientDepth_le_iff_mem_ambientDilation)
+
+namespace TNLean.PEPS.AreaLaw.Scan.CollarScan
+
+open ActualTerminals
+
+open Classical in
+/-- Every literal terminal has the disjoint collar partition and contains
+the outside of the same truncation set on its far side. The horizon does not
+enter the compact-containment argument. Source: `08-scanner.tex`, 900--911. -/
+theorem terminalPartition_collar_geometry
+    {I : Type} [Fintype I] [LinearOrder I] {Λ T : Finset (ℤ × ℤ)}
+    (hT : T.Nonempty) (S : CollarScan ↥Λ I)
+    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val)
+    (H L : ℕ) (hL : 8 * S.K * S.m ≤ L)
+    (j : terminalFamily S.K S.m S.M H) (g : Fin S.K) :
+    let X := S.A.filter fun x ↦ x.val ∈ T
+    let σ := terminalPartition S H j g
+    let U := positiveNear S.depth σ
+    let Y := middle σ
+    let V := receiving σ true
+    receiving σ false = X ∪ U ∧
+      U ∪ Y = positiveNearMiddle S.depth σ ∧
+      V = (receiving σ false ∪ Y)ᶜ ∧
+      Disjoint X U ∧ Disjoint X Y ∧ Disjoint X V ∧
+      Disjoint U Y ∧ Disjoint U V ∧ Disjoint Y V ∧
+      X ∪ U ∪ Y ∪ V = Finset.univ ∧ (S.truncationSet L)ᶜ ⊆ V := by
+  classical
+  intro X σ U Y V
+  have hnear : receiving σ false = X ∪ U := by
+    cases j with
+    | inl j => exact (state_receiving_regions hT S hdepth j.2 g).1
+    | inr j => exact (oldChargeState_receiving_regions hT S hdepth j.2 g).1
+  have hmiddle : ∀ x, σ x = none → 0 < S.depth x := by
+    cases j with
+    | inl j =>
+      exact fun x hx ↦ lt_of_lt_of_le (by decide : (0 : ℤ) < 1)
+        (Finset.mem_Icc.mp (S.state_depth_bounds j.2 g hL x hx)).1
+    | inr j =>
+      exact fun x hx ↦ lt_of_lt_of_le (by decide : (0 : ℤ) < 1)
+        (Finset.mem_Icc.mp (S.oldChargeState_depth_bounds j.2 g hL x hx)).1
+  have hUYeq : U ∪ Y = positiveNearMiddle S.depth σ := by
+    simp only [U, Y, positiveNear, positiveNearMiddle, Finset.filter_union,
+      (Finset.filter_eq_self (s := middle σ) (p := fun x ↦ 0 < S.depth x)).mpr
+        (fun x hx ↦ hmiddle x (Finset.mem_filter.mp hx).2)]
+  have hfar : V = (receiving σ false ∪ Y)ᶜ := by
+    ext x
+    cases hx : σ x with
+    | none => simp [V, Y, receiving, middle, hx]
+    | some side => cases side <;> simp [V, Y, receiving, middle, hx]
+  have hfar' : V = (X ∪ U ∪ Y)ᶜ := by rw [hfar, hnear]
+  have hXU : Disjoint X U := Finset.disjoint_left.mpr fun x hx hu ↦ by
+    have hd : S.depth x ≤ 0 := by
+      simpa only [hdepth, Nat.cast_zero] using
+        (ambientDepth_le_iff_mem_ambientDilation T hT x.val 0).mpr
+          ((ambientDilation_zero T).symm ▸ (Finset.mem_filter.mp hx).2)
+    exact (not_lt_of_ge hd) (Finset.mem_filter.mp hu).2
+  have hnearY : Disjoint (receiving σ false) Y := by
+    refine Finset.disjoint_left.mpr fun x hx hy ↦ ?_
+    have hx' := (Finset.mem_filter.mp hx).2
+    have hy' := (Finset.mem_filter.mp hy).2
+    rw [hx'] at hy'
+    cases hy'
+  have hXnear : X ⊆ receiving σ false := by rw [hnear]; exact Finset.subset_union_left
+  have hUnear : U ⊆ receiving σ false := Finset.filter_subset _ _
+  have hdisjoint (Q : Finset ↥Λ) (hQ : Q ⊆ X ∪ U ∪ Y) : Disjoint Q V := by
+    rw [hfar']
+    exact Finset.disjoint_left.mpr fun x hx hv ↦ (Finset.mem_compl.mp hv) (hQ hx)
+  have hcover : X ∪ U ∪ Y ∪ V = Finset.univ := by
+    rw [hfar']
+    exact Finset.union_compl (X ∪ U ∪ Y)
+  have hcompact : Vᶜ ⊆ S.truncationSet L := by
+    cases j with
+    | inl j => exact S.state_far_compl_subset_truncationSet j.2 g hL
+    | inr j => exact S.oldChargeState_far_compl_subset_truncationSet j.2 g hL
+  have hWfar : (S.truncationSet L)ᶜ ⊆ V := by
+    intro x hx
+    by_contra hv
+    exact (Finset.mem_compl.mp hx) (hcompact (Finset.mem_compl.mpr hv))
+  exact ⟨hnear, hUYeq, hfar, hXU, hnearY.mono_left hXnear,
+    hdisjoint X (Finset.subset_union_left.trans Finset.subset_union_left),
+    hnearY.mono_left hUnear,
+    hdisjoint U (Finset.subset_union_right.trans Finset.subset_union_left),
+    hdisjoint Y Finset.subset_union_right, hcover, hWfar⟩
+
+end TNLean.PEPS.AreaLaw.Scan.CollarScan
+
+end
+
+end ActualTerminalCollarGeometry
+
+section ActualTerminalPrefixEntropy
+
+open ManyBody (abs_regionEntropy_union_sub_le)
+
+noncomputable section
+
+open ManyBody (ambientDilation planeDomainGraph ambientDepth)
+
+namespace TNLean.PEPS.AreaLaw.Scan.CollarScan
+
+open ActualTerminals
+open scoped symmDiff
+
+private theorem abs_entropy_sub_le_of_nested
+    {Λ : Finset (ℤ × ℤ)} {q : ℕ} (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩ : ‖Ω‖ = 1)
+    {R T : Finset ↥Λ} (hRT : R ⊆ T) {b : ℕ}
+    (hcard : (T ∆ R).card ≤ b) :
+    |ManyBody.regionEntropy Ω T - ManyBody.regionEntropy Ω R| ≤
+      (b : ℝ) * Real.log q := by
+  classical
+  have hunion : R ∪ (T \ R) = T := by
+    ext x
+    simp only [Finset.mem_union, Finset.mem_sdiff]
+    exact ⟨fun h ↦ h.elim (fun hx ↦ hRT hx) And.left,
+      fun h ↦ by by_cases hx : x ∈ R <;> tauto⟩
+  have hdiff : T \ R ⊆ T ∆ R := by
+    intro x hx
+    exact Finset.mem_symmDiff.mpr (Or.inl (Finset.mem_sdiff.mp hx))
+  have hc : (T \ R).card ≤ b := (Finset.card_le_card hdiff).trans hcard
+  have h := abs_regionEntropy_union_sub_le Λ q Ω hΩ R (T \ R)
+    disjoint_sdiff_self_right
+  rw [hunion] at h
+  exact h.trans ((ManyBody.regionEntropy_le_card_mul_log hΩ (T \ R)).trans
+    (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hc) (Real.log_natCast_nonneg q)))
+
+open Classical in
+/-- A source bound on the fixed positive-depth prefixes controls both actual
+positive terminal regions, uniformly in history and band. Source:
+`08-scanner.tex`, lines 868--877. -/
+theorem terminalPartition_positiveEntropy_le
+    {I : Type} [Fintype I] [LinearOrder I] {Λ T : Finset (ℤ × ℤ)} {q : ℕ}
+    (hT : T.Nonempty) (S : CollarScan ↥Λ I)
+    (hgraph : S.graph = planeDomainGraph Λ)
+    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val)
+    (hn : 0 < S.n) (hr : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
+    (L : ℕ) (hL : 8 * S.K * S.m ≤ L)
+    (hrows : ∀ d : ℕ, 1 ≤ d → d ≤ L →
+      (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n)
+    (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩt : ‖Ωt‖ = 1) (Bsh : ℝ)
+    (hsh : ∀ i : Fin (L + 1),
+      ManyBody.regionEntropy Ωt (positiveDepthPrefix S.A S.depth (i.val : ℤ)) ≤ Bsh)
+    (j : terminalFamily S.K S.m S.M (S.n * S.m)) (g : Fin S.K) :
+    let σ := terminalPartition S (S.n * S.m) j g
+    ManyBody.regionEntropy Ωt (positiveNear S.depth σ) ≤
+        Bsh + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log q ∧
+      ManyBody.regionEntropy Ωt (positiveNearMiddle S.depth σ) ≤
+        Bsh + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log q := by
+  classical
+  intro σ
+  have hpref : ∃ iN iF : Fin (L + 1),
+      positiveDepthPrefix S.A S.depth (iN.val : ℤ) ⊆ positiveNear S.depth σ ∧
+      positiveNearMiddle S.depth σ ⊆ positiveDepthPrefix S.A S.depth (iF.val : ℤ) ∧
+      (positiveNear S.depth σ ∆ positiveDepthPrefix S.A S.depth (iN.val : ℤ)).card ≤
+        3 * S.n * S.D ∧
+      (positiveNearMiddle S.depth σ ∆ positiveDepthPrefix S.A S.depth (iF.val : ℤ)).card ≤
+        3 * S.n * S.D := by
+    dsimp only [σ, terminalPartition]
+    cases j with
+    | inl j =>
+      obtain ⟨hnear, hfar, _, _, hnearCard, hfarCard⟩ :=
+        S.state_prefix_approximation_planeDomainGraph hT hgraph hdepth j.2 g hn
+          (Nat.le_of_lt_succ j.1.isLt) hr hDpos hD hL hrows
+      obtain ⟨⟨iN, hiN⟩, ⟨iF, hiF⟩⟩ :=
+        S.front_positiveDepthPrefix_mem_fixed_family hn hL g (j.2.1 g) j.1.val
+          (Nat.le_of_lt_succ j.1.isLt)
+      exact ⟨iN, iF, by simpa only [hiN] using hnear, by simpa only [hiF] using hfar,
+        by simpa only [hiN] using hnearCard, by simpa only [hiF] using hfarCard⟩
+    | inr j =>
+      obtain ⟨hnear, hfar, _, _, hnearCard, hfarCard⟩ :=
+        S.oldChargeState_prefix_approximation_planeDomainGraph hT hgraph hdepth j.2 g hn
+          (Nat.succ_le_of_lt j.1.isLt) hr hDpos hD hL hrows
+      obtain ⟨⟨iN, hiN⟩, ⟨iF, hiF⟩⟩ :=
+        S.front_positiveDepthPrefix_mem_fixed_family hn hL g (j.2.1 g) (j.1.val + 1)
+          (Nat.succ_le_of_lt j.1.isLt)
+      exact ⟨iN, iF, by simpa only [hiN] using hnear, by simpa only [hiF] using hfar,
+        by simpa only [hiN] using hnearCard, by simpa only [hiF] using hfarCard⟩
+  obtain ⟨iN, iF, hnear, hfar, hnearCard, hfarCard⟩ := hpref
+  have hN := (abs_le.mp (abs_entropy_sub_le_of_nested Ωt hΩt hnear hnearCard)).2
+  have hF := (abs_le.mp (abs_entropy_sub_le_of_nested Ωt hΩt hfar
+    (by simpa only [symmDiff_comm] using hfarCard))).1
+  simp only [Nat.cast_mul, Nat.cast_ofNat] at hN hF
+  exact ⟨by linarith [hsh iN], by linarith [hsh iF]⟩
+
+end TNLean.PEPS.AreaLaw.Scan.CollarScan
+
+end
+
+end ActualTerminalPrefixEntropy
 
 open ManyBody (regionEntropy_nonneg)
 

@@ -174,9 +174,7 @@ energy defect bound
     \label{eq:safe_box_collar_energy_defect}
 \end{align}
 where $\mathrm{rem}_k \to 0$ as $k \to \infty$ (\path{08-scanner.tex},
-lines~457--533 and~839--911).\footnote{The moment-margin declarations are
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_actualSharpUpper}
-    in \doclink{TNLean/PEPS/AreaLaw/CollarEntropy/NormComparisons/SourceTargetSharpUpper} and
+lines~457--533 and~839--911).\footnote{The moment-margin declaration is
     \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_sharp_moments}
     in \doclink{TNLean/PEPS/AreaLaw/CollarEntropy/NormComparisons/SourceTargetSharpMoments}; the
     endpoint budget and entropy-transfer declarations carrying
@@ -184,13 +182,11 @@ lines~457--533 and~839--911).\footnote{The moment-margin declarations are
     \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.eventually_actualScan_suppliedPrevector_endpoint_budget}
     in \doclink{TNLean/PEPS/AreaLaw/CollarEntropy/NormComparisons/ActualEndpointRoughBudget},
     \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_source_actualScan_suppliedPrevector_endpoint_budget}
-    in \doclink{TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceEndpointRoughBudget},
+    in \doclink{TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/RoughSelectionBudget},
     \leanid{TNLean.PEPS.AreaLaw.Scan.eventually_abs_regionEntropy_sub_le_of_truncation}
-    in \doclink{TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetEntropyTransfer},
+    in \doclink{TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetEntropyTransfer}, and
     \leanid{TNLean.PEPS.AreaLaw.Scan.roughBudget_le_source_power} and
     \leanid{TNLean.PEPS.AreaLaw.Scan.selectedDensity_budget_le_principal}
-    in \doclink{TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughBudgetPower}, and
-    \leanid{TNLean.PEPS.AreaLaw.Scan.exists_final_selectedDensity_le}
     in \doclink{TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceRoughBudgetPower}; the density and
     energy exponent-margin declarations are
     \leanid{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.eventually_principalDensity_le_rpow},
@@ -206,11 +202,9 @@ lines~457--533 and~839--911).\footnote{The moment-margin declarations are
     \leanid{TNLean.PEPS.AreaLaw.Scan.eventually_final_selectedEnergy_le_rpow},
     \leanid{TNLean.PEPS.AreaLaw.Scan.exists_final_selectedEnergy_le_rpow}, and
     \leanid{TNLean.PEPS.AreaLaw.Scan.exists_final_selectedEnergy_add_remainder_le_rpow};
-    the composed selected-point comparison, density, and energy bounds are
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_sharp_comparison},
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_sharp_density}
-    in \doclink{TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpDensity}, and
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_sharp_energy}
+    the composed selected-point comparison and energy bounds are
+    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_sharp_comparison}
+    and \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_sharp_energy}
     in \doclink{TNLean/PEPS/AreaLaw/CollarEntropy/ChargePoints/SourceSelectedSharpEnergy}.}
 
 Subtracting the sharp upper and lower norm rates at $(s_k, p_k)$, substituting

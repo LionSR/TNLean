@@ -3,7 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualChargeEnergyCoefficients
+import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
+import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.EnergyBalance
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BadOldHistoryDecay
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualSelectedChargeEnergy
 import QICLean.ManyBody.Replica.BandMetric.Energy
 
@@ -48,10 +52,47 @@ namespace TNLean.PEPS.AreaLaw.Scan
 
 universe u
 
+open Classical in
+/-- The actual good-old defect is nonnegative for every supplied vector and
+every interpolation parameter. Source: `08-scanner.tex`, lines 424–429. -/
+theorem CollarScan.actualChargeEntropyDefect_nonneg
+    {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [LinearOrder I]
+    (S : CollarScan V I) (hm : 0 < S.m) (hM : 0 < S.M) (s : ℕ)
+    (dims : V ⊕ Bool → ℕ) [∀ v, NeZero (dims v)]
+    (E : EnergyTerms (V ⊕ Bool) dims I) {a : ℝ} (ha : 0 ≤ a) (k : ℕ)
+    (pre : (r : ℕ) → Config r (fun v ↦ Fin (dims v)) → ℂ) (p : ℝ) :
+    0 ≤ S.actualChargeEntropyDefect hm hM s dims E (a / 2) k (pre k) p := by
+  rw [← S.actualChargeScanRound_chargeDefect hm hM s dims E a pre ha k p]
+  unfold ScanRound.chargeDefect
+  apply Finset.sum_nonneg
+  intro hist _
+  split_ifs
+  · apply mul_nonneg
+    · change 0 ≤ (S.actualChargeData hm hM s).histTree.weight hist
+      rw [show (S.actualChargeData hm hM s).histTree.weight hist = historyWeight hist from
+        historyMeanTree_weight S.K S.m S.M hm hM s hist]
+      exact historyWeight_nonneg hist
+    · apply Finset.sum_nonneg
+      intro i _
+      split_ifs
+      · exact integral_nonneg fun θ ↦
+          (S.actualChargeData hm hM s).splitEta_nonneg dims E
+            (S.actualChargeData_isAdmissible hm hM s) i ⟨hist, none⟩ θ.val
+      · exact le_rfl
+  · exact le_rfl
+
+/-- The explicit coefficient `32 C_d` of the actual charge-energy bound: the scale-facts
+constant `32` times the common logarithmic-power coefficient `C_d` of the two transport
+factors `10 (10 M)^{7/8} |C_en| ℓ^{e_en}` and `50 M 2^{1/8} |C_en| ℓ^{e_en + 1/8}`, where `M`
+is the anchor multiplicity (`08-scanner.tex`, lines 492--520 and 693--755). -/
+noncomputable def actualChargeEnergyCoefficient (q : ℕ) (Cr : ℝ) (multiplicity : ℕ)
+    (Cen een : ℝ) : ℝ :=
+  32 * transportLogCoefficient q Cr (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
+    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)
+
 /-- The explicit threshold at arbitrary fixed scanner exponents controlling every classical old
-history together with the split-counting margin: the generic form of
-`badOldHistoryThreshold`, the larger of the bad-history threshold and the split-counting
-threshold at `κ` and `μ` (`08-scanner.tex`, lines 309--329 and 492--520). -/
+history together with the split-counting margin: the larger of the bad-history threshold and
+the split-counting threshold at `κ` and `μ` (`08-scanner.tex`, lines 309--329 and 492--520). -/
 noncomputable def ScannerExponents.badOldHistoryThreshold (F : ScannerExponents)
     (Cr C1 Ct : ℝ) (multiplicity : ℕ) (P : ℝ) : ℕ :=
   max (badHistoryThreshold F.kappa Cr C1 Ct multiplicity P)
@@ -105,32 +146,6 @@ theorem ScannerExponents.badOldHistory_of_badOldHistoryThreshold_le (F : Scanner
     chargeSlotCount_pos (by simpa only [hC] using hC1) (by omega) hscales'.2.2.1
   exact (S.sum_historyWeight_bad_old_le_bad_through hMpos
     (show s ≤ n * S.m by simpa only [hSn] using hs)).trans hfull
-
-open Classical in
-private theorem exists_generic_badOldHistory_threshold (F : ScannerExponents) {Cr C1 Ct : ℝ}
-    (hCr : 0 < Cr) (hC1 : 0 < C1) (hCt : 0 ≤ Ct)
-    (multiplicity : ℕ) (P : ℝ) :
-    ∃ N : ℕ, ∀ n ≥ N, ∀ (I : Type u) [Fintype I] [LinearOrder I]
-      (Λ T : Finset (ℤ × ℤ)) (hT : T.Nonempty) (S : CollarScan ↥Λ I),
-      S.n = n → S.m = ⌊(n : ℝ) ^ F.mu⌋₊ →
-      S.K = ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ / (8 * S.m) →
-      S.D = ⌈(n : ℝ) ^ F.kappa⌉₊ →
-      S.r₀ = roundedLogRadius Cr n → S.C₁ = C1 →
-      (T.card : ℝ) ≤ Ct * (n : ℝ) ^ 2 →
-      S.graph = planeDomainGraph Λ → S.depth = (fun x ↦ ambientDepth T hT x.val) →
-      (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-        ((2 * ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ +
-          10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-      (∀ d : ℕ, 1 ≤ d → d ≤ ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ →
-        (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-      (∀ y, (Finset.univ.filter fun i ↦ S.anchor i = y).card ≤ multiplicity) →
-      2 ≤ S.n ∧ S.r₀ ≤ S.D ∧ 1 ≤ S.D ∧
-        4 * (S.D + 2 * S.r₀) ≤ S.m ∧
-        8 * S.K * S.m ≤ ⌊(n : ℝ) ^ (1 - F.ell)⌋₊ ∧
-        ∀ s : ℕ, s ≤ S.n * S.m →
-          (∑ h : History S.K S.m S.M s,
-            if S.IsGoodOldHistory h then 0 else historyWeight h) ≤ (n : ℝ) ^ (-P) :=
-  ⟨_, fun _ hn => F.badOldHistory_of_badOldHistoryThreshold_le hCr hC1 hCt multiplicity P hn⟩
 
 open Classical in
 private theorem generic_actualCharge_energy_of_threshold_le

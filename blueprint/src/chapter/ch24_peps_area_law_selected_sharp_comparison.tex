@@ -115,34 +115,3 @@ entropy of the selected auxiliary marginal.
     round-step theorem, its energy clause gives $\mu_k\le2e+$error;
     subtracting one copy of $e$ and dividing by the positive gap $g/2$ bounds $\delta_k$.
 \end{proof}
-
-\begin{lemma}[Density cap and conditional selected comparison]
-    \label{thm:arealaw-selected-sharp-composition}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharge_defect_le_of_density_energy_bound}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.eventually_exists_selected_actualCharge_sharp_comparison}
-    \leanok
-    Suppose the selector--energy conclusion, the accepted coefficient
-    conclusion and the uniform sharp comparison hold for the
-    same physical data. Define
-    \begin{align}
-        \operatorname{cap}_k
-        =CW^2n^{1/100000}D^2(\log n)^{C_\ell}
-        \left[(1-p_k)\left(\frac{\mathcal Q_k}{KnD}\right)^{1/8}
-            +(1-p_k)n^{-P}+p_k\right].
-        \label{eq:arealaw-selected-sharp-density-cap}
-    \end{align}
-    Then the same selected point obeys
-    $\delta_k\le(e+\operatorname{cap}_k+r_k)/(g/2)$.
-    This upper bound can replace $\delta$ in
-    (\ref{eq:arealaw-actual-sharp-comparison}).
-\end{lemma}
-\begin{proof}
-    \leanok
-    Since the energy error is nonnegative, replacing $C_{\rm en}$
-    by $|C_{\rm en}|$ only increases its contribution; applying the
-    coefficient bound at the unchanged point and using $M/\tau\ge0$ completes the estimate.
-\end{proof}
-
-The last theorem is a conditional composition. The following source
-consumer instantiates all three inputs from one physical configuration.
-The final-scale entropy and power estimates remain explicit obligations.

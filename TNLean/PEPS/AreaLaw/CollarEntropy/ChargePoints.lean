@@ -8,20 +8,15 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints
 
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualChargeEnergyCoefficients
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualChargeEntropySum
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualSelectedChargeDensityEnergy
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualSelectedChargeEnergy
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.EnergyBalance
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.GenericChargeEnergy
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectedDensity
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectionBudget
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceEndpointRoughBudget
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughSelection
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedDensity
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedEnergy
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedSharpComparison
-import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedSharpDensity
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedSharpEnergy
 import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.StrongSelectedDensityPower
