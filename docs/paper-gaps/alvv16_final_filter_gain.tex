@@ -180,14 +180,18 @@ spectral extraction must be combined before the final source algorithm can be
 marked complete.
 
 \paragraph{Composition with the physical tree.}
-The same-root refinement is applied to the actual root of the physical soft
-resampling tree on a chain of length $L$. On its joint success event, of
-probability at least $1-(L+1)^{-2}$, the root is $3/200$-close to $G$ in chain
-coordinates, so the literal refinement of that root and its Ritz extraction
-give a subspace of dimension $r=\dim G$, mutually $\eta/2$-close to $G$,
-consisting of matrix product states of bond dimension polynomial in $L$,
-$\dim G$, and $1/\eta$. The formal statement is
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_soft_tree_refined_ritz_approximation}.
+The same-root refinement is applied to the actual root of the canonical
+sample-once degenerate-ground tree on a chain of length $L$ with per-merge
+failure parameter $\beta\in(0,1)$ (including $\beta=L^{-2}$ for $L\ge 2$).
+On its Borel joint success event, of failure probability at most $(L-1)\beta$,
+the root is $3/200$-close to $G$ in chain coordinates, so the literal
+refinement of that root and its Ritz extraction give a subspace of dimension
+$r=\dim G$, mutually $\eta/2$-close to $G$, consisting of matrix product
+states of bond dimension polynomial in $L$, $\dim G$, $1/\eta$, and
+$1/\sqrt{\beta}$. The formal statements are
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy}
+and
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy_high_prob}.
 
 \paragraph{Printed iteration count and sharp Ritz-closeness obstruction.}
 For any target closeness $\delta\in(0,1/2]$, ground energy $E_0\ge 0$, and

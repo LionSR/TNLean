@@ -14,7 +14,6 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDen
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.FourthOrderSharpSoftCalibration
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.FourthOrderSharpSoftFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.IndependentLowDensityBufferedTargets
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.NativeLongIntervalSoftFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
