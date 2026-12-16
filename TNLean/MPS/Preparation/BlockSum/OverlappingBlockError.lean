@@ -17,8 +17,9 @@ blocked tensor with fixed-point tensors (`sum_star_nonNormalApproxVector_mul_mpv
 not increase norms, so normalizing the approximating state can only increase the overlap
 (`inv_mul_norm_le_norm_of_sum_norm_sq_le_one`); and two elementary estimates combine the overlaps
 of the blocks with the norm of the target. The error bounds themselves are
-`MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum` and its corollaries in
-`TNLean.MPS.Preparation.BlockSumError`.
+`MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum` in
+`TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights` and its second-order refinement
+in `TNLean.MPS.Preparation.BlockSum.RepeatedSecondOrderBlockError`.
 
 ## Main declarations
 

@@ -3,7 +3,8 @@
 %% Sources: arXiv:2307.01696 (Malz, Styliaris, Wei, Cirac), paragraph
 %% "Long-range MPS using measurements", eq. (19) and the paragraph after it;
 %% arXiv:2103.13367 (Piroli, Styliaris, Cirac), Example 1.
-%% Scope restrictions: orthogonal blocks, block lengths dividing N;
+%% Local fixes: unweighted direct-sum polar factors, common mixed-transfer rate,
+%% and explicit nonvanishing periodic state;
 %% docs/paper-gaps/mswc24_block_form_mixed_overlap.tex,
 %% docs/paper-gaps/mswc24_measurement_preparation_scope.tex.
 %% ==================================================
@@ -18,10 +19,13 @@ measurements and then applying the isometries
 $W\colon\ket j\mapsto\ket{\omega_j}$ and the isometries of the blocked tensor
 as circuits. With the block length $q\propto\log(N/\varepsilon)$, ``If instead
 measurements are only used for the preparation of $\ket{\chi_{N/q}}$, the depth
-is $O(\log(N/\varepsilon))$''. This subsection proves this for direct sums of
-normal blocks whose $q$-site states are orthogonal and for block lengths
-dividing $N$ \cite{gap:mswc24_measurement_preparation_scope};
-Section~\ref{sec:ldp_overlapping_measurements} removes both restrictions. On the chain of
+is $O(\log(N/\varepsilon))$''. This subsection develops the register GHZ-type
+state preparation, block-unitary primitives, and the full original-site
+preparation for arbitrary translation-invariant tensors
+(Theorem~\ref{thm:ldp_all_ti_measurement_source})
+\cite{gap:mswc24_measurement_preparation_scope};
+Section~\ref{sec:ldp_overlapping_measurements} proves the overlapping-block
+measurement preparation for direct sums of normal blocks. On the chain of
 $N$ sites the label of each block is stored in the last sites of the block, and
 the one-round construction prepares the GHZ-type state in depth $O(q)$,
 while Lemma~\ref{thm:ldp_sparse_window_ghz} prepares it in constant depth
@@ -270,90 +274,6 @@ depth $O(q)$.
     it in $O(q)$ gates.
 \end{proof}
 
-\begin{lemma}[The fixed point of orthogonal blocks with measurements]
-    \label{thm:ldp_orthogonal_blocks_measurement}
-    \lean{MPSPreparation.exists_isOneRoundConversion_sum_blockIsometryState_of_encoding,
-        MPSPreparation.exists_isOneRoundConversion_sum_blockIsometryState}
-    \leanok
-    \uses{def:qc_measurement_circuit_preparation,thm:ldp_window_ghz_measurement,thm:ldp_block_sum_unitary,def:ldp_block_isometry_state,thm:ldp_approximating_state_depth}
-    For every family of bond dimensions $D_1,\dots,D_b$ there are $C$ and $L_0$
-    such that the following holds. Let $A_j$ be tensors of bond dimensions $D_j$,
-    $\omega_j$ unit vectors on $\C^{D_j}\otimes\C^{D_j}$ and $\alpha$ a unit
-    vector in $\C^b$. Cut the ring of $N$ sites into $M\geq1$ blocks of lengths
-    $L_0\leq\ell_k\leq L$ such that every blocked tensor of every $A_j$ is
-    injective and $B_j^\dagger B_{j'}=0$ for $j\neq j'$ on every block. For
-    blocks with orthogonal states, this prepares
-    $V^{\otimes N/q}W^{\otimes N/q}\ket{\chi_{N/q}}$ in the paragraph
-    ``Long-range MPS using measurements'' of \cite{Malz2024Preparation}:
-    $\sum_j\alpha_j\ket{\psi_{\ell,\omega_j}(A_j)}$, with the states of
-    Definition~\ref{def:ldp_block_isometry_state}, is prepared with
-    measurements and a circuit in depth at most $CL$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Encode the labels and the bond indices in $r_1=b+\sum_jD_j+2$ sites; for
-    $d\geq2$ this is possible since $r_1<d^{r_1}$, and for $d=1$
-    Lemma~\ref{thm:ldp_block_sum_unitary} gives $\sum_jD_j^2\leq1$, so $b\leq1$
-    and $\sum_jD_j\leq1$. Lemma~\ref{thm:ldp_window_ghz_measurement} prepares
-    the GHZ-type state on the registers with $\alpha(\delta(j))=\alpha_j$.
-    The columns $\ket{\omega_j}$, placed on the bond indices of block $j$ and
-    encoded on a pair window, are orthonormal, so one unitary $W$ on a pair
-    window sends $\ket{\delta(j),0}$ to them. Applying $W$ on every window and the
-    unitary of Lemma~\ref{thm:ldp_block_sum_unitary} on every block acts on the
-    GHZ-type state $\sum_j\alpha_j\ket{x_j}$ of
-    Definition~\ref{def:ldp_window_ghz_state}: the window layer sends $\ket{x_j}$ to the state of
-    a window layer preparing $\ket{\omega_j}$ from $\ket{0\cdots0}$, and the
-    computation of Lemma~\ref{thm:ldp_approximating_state_depth} gives
-    $\ket{\psi_{\ell,\omega_j}(A_j)}$.
-\end{proof}
-
-\begin{lemma}[The corrected approximating state with measurements]
-    \label{thm:ldp_repeated_block_measurement}
-    \lean{MPSPreparation.copyApproxVector_eq_sum,
-        MPSPreparation.sum_norm_sq_copyApproxVector,
-        MPSPreparation.exists_isOneRoundConversion_copyApproxVector}
-    \leanok
-    \uses{thm:ldp_orthogonal_blocks_measurement,def:ldp_repeated_block_state,thm:ldp_repeated_block_polar,thm:ldp_approximating_state_depth}
-    There are $C$ and $L_0$, depending only on $d$ and the bond dimensions
-    $D_1,\dots,D_b$, such that the following holds. Let $A$ be the direct sum
-    with multiplicities of Definition~\ref{def:ldp_repeated_block_sum}, let
-    $\sigma_j\geq0$ with $\Tr\sigma_j=1$, let $q\geq L_0$ be a block length at
-    which every blocked tensor of every block is injective and
-    $B_j^\dagger B_{j'}=0$ for $j\neq j'$, let $M\geq1$, and let $\alpha$ be a
-    unit vector. Then the corrected approximating state
-    $V^{\otimes M}\sum_j\alpha_jL_j^{\otimes M}\ket{\Omega_j}$ of
-    Definition~\ref{def:ldp_repeated_block_state}, on $N=Mq$ sites, equals
-    $\sum_j\alpha_j\ket{\psi_{q,\omega_j}(A_j)}$ with $\omega_j$ the pair of
-    $\sigma_j$, is a unit vector, and is prepared with measurements and a
-    circuit in depth at most $Cq$. Under the scope restriction to blocks whose
-    $q$-site states are orthogonal recorded in
-    \cite{gap:mswc24_block_form_mixed_overlap,gap:mswc24_repeated_block_corrected_state},
-    this establishes the preparation in the paragraph ``Long-range MPS using
-    measurements'' of \cite{Malz2024Preparation} for the corrected
-    approximating state.
-\end{lemma}
-\begin{proof}
-    \leanok
-    By Lemma~\ref{thm:ldp_repeated_block_polar} the corrected approximating
-    state is $\sum_j\alpha_j\ket{\phi_M(V_jP_{j,\infty})}$, and each term is the
-    approximating state of the block $A_j$, which is
-    $\ket{\psi_{q,\omega_j}(A_j)}$ by
-    Lemma~\ref{thm:ldp_approximating_state_depth}. With
-    $\ket{\psi_j}=\ket{\psi_{q,\omega_j}(A_j)}$, each $\ket{\psi_j}$ is a unit
-    vector, and for $j\neq j'$ the hypothesis $B_j^\dagger B_{j'}=0$ makes the
-    physical matrices of the approximating tensors of $A_j$ and $A_{j'}$
-    orthogonal, so that the overlap of the two states on $M$ blocks vanishes.
-    Hence $\braket{\psi_j}{\psi_{j'}}=\delta_{jj'}$ and
-    \begin{align}
-        \Bigl\lVert\sum_j\alpha_j\ket{\psi_j}\Bigr\rVert^2
-        =\sum_{j,j'}\overline{\alpha_j}\alpha_{j'}\braket{\psi_j}{\psi_{j'}}
-        =\sum_j\lvert\alpha_j\rvert^2=1.
-        \notag
-    \end{align}
-    Lemma~\ref{thm:ldp_orthogonal_blocks_measurement} with $\ell_k=q$
-    prepares the sum.
-\end{proof}
-
 \begin{lemma}[A common gap for normal blocks]
     \label{lem:ldp_common_gap}
     \lean{MPSPreparation.exists_forall_eigenvalue_norm_le}
@@ -367,50 +287,6 @@ depth $O(q)$.
     \leanok
     Lemma~\ref{lem:ldp_normal_gap} gives such a bound $t_j$ for every block;
     taking $t=\max_jt_j$ bounds them all.
-\end{proof}
-
-\begin{lemma}[Tensors that are not normal, with measurements, in depth
-        $O(\log(N/\varepsilon))$]
-    \label{thm:ldp_long_range_measurement_depth}
-    \lean{MPSPreparation.exists_isOneRoundConversion_le_log_repeatedBlockSum}
-    \leanok
-    \uses{thm:ldp_repeated_block_measurement,thm:ldp_approximation_error_repeated_orthogonal_blocks,lem:ldp_common_gap,thm:ldp_depth_upper_bound_divisible,lem:ldp_depth_log_window,lem:ldp_block_length_threshold_error}
-    Let $A$ be the direct sum with multiplicities of
-    Definition~\ref{def:ldp_repeated_block_sum}, with $b\geq1$ blocks, every
-    block $A_j$ normal in the gauge (\ref{eq:ldp_normal_gauge}) with a positive
-    definite fixed point $\sigma_j$ of trace one. There are $a>0$, $b'\geq1$ and
-    $c$, depending only on $A$, with the following property. Let $N\geq2$,
-    $0<\varepsilon\leq1$, and let $q$ be a block length dividing $N$ with
-    $a\log(N/\varepsilon)+b'\leq q\leq2(a\log(N/\varepsilon)+b')$, at which
-    $B_j^\dagger B_{j'}=0$ for $j\neq j'$, such that the weights
-    $\beta_j=\sum_k\mu_{j,k}^N$ are not all zero. Then a unit vector $\ket\psi$
-    with $\varepsilon(\psi,\phi_N)\leq\varepsilon$ is prepared with measurements
-    and a circuit in depth at most $c\log(N/\varepsilon)$. As recorded in
-    \cite{gap:mswc24_measurement_preparation_scope}, this establishes the depth
-    $O(\log(N/\varepsilon))$ of the paragraph ``Long-range MPS using
-    measurements'' of \cite{Malz2024Preparation}, with measurements used only
-    for the GHZ-type state, for the corrected approximating state, restricted to
-    blocks whose $q$-site states are orthogonal and to block lengths dividing $N$.
-    Because $q$ must divide $N$
-    and lie in the window above, the statement applies only to chain lengths
-    with a divisor in the window and is vacuous for the others, for instance for
-    every large prime $N$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Let $t$ be the common gap of Lemma~\ref{lem:ldp_common_gap}, $r=-\tfrac14\log t$,
-    and $K$ the constant of
-    Lemma~\ref{thm:ldp_approximation_error_repeated_orthogonal_blocks} at
-    $\gamma=1/4$, so the error of the corrected approximating state with the
-    amplitudes $\alpha_j=\beta_j/(\sum_l\lvert\beta_l\rvert^2)^{1/2}$ is at most
-    $KMe^{-rq}$. With $a=1/r$ and $b'=a\max(\log K,0)+L_0+L_1+1$, where $L_0$ is the
-    length of Lemma~\ref{thm:ldp_repeated_block_measurement} and $L_1$ is the sum
-    of the injectivity lengths of the blocks, one has $q\geq L_0$, every blocked
-    tensor is injective, and the state is prepared in depth at most $Cq$. Since
-    $N=Mq$, $rq=q/a$ and $a\log(N/\varepsilon)+b'\leq q$, the error is at most
-    $\varepsilon$ by Lemma~\ref{lem:ldp_block_length_threshold_error}, and
-    $Cq\leq c\log(N/\varepsilon)$ with $c=C(2a+2b'/\log2)$ by
-    Lemma~\ref{lem:ldp_depth_log_window}.
 \end{proof}
 
 \begin{lemma}[Normal sectors after fixed blocking]

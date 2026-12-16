@@ -252,29 +252,30 @@
     formalized, gives the failure for every placement) and for two
     blocks of multiplicity one whose states on $q$ sites are not orthogonal
     (Lemma~\ref{thm:ldp_approximation_error_overlapping_blocks}).
-    For blocks of multiplicity one whose states on $q$ sites are orthogonal it
-    holds without the condition $q=o(N)$
-    (Lemma~\ref{thm:ldp_approximation_error_orthogonal_blocks}). For blocks of
-    multiplicity one with real weights $0\leq w_j\leq1$, the largest equal to one,
-    whose states overlap, the approximating state with $\beta_j=w_j^N$
-    converges at the rate obtained by replacing $\xi_{\mathrm{diag}}$ with
+    For blocks of arbitrary multiplicity and nonzero complex weights (with phases
+    absorbed into the blocks or using the corrected coefficients $\beta'_j$), the
+    corrected approximating state and the one-copy approximating state converge
+    without the condition $q=o(N)$ once $\xi_{\mathrm{diag}}$ is replaced by
     $\max(\xi_{\mathrm{diag}},\xi_{\mathrm{off\text{-}diag}})$, the larger of the
-    correlation lengths of the blocks and of their mixed transfer maps, again
-    without the condition $q=o(N)$
-    (Lemmas~\ref{thm:ldp_approximation_error_overlapping_corrected}
-    and~\ref{thm:ldp_approximation_error_overlapping_weights}).
+    correlation lengths of the blocks and of their mixed transfer maps
+    (Lemmas~\ref{thm:ldp_approximation_error_repeated_overlapping},
+    \ref{lem:ldp_repeated_approximation_second_order},
+    and~\ref{thm:ldp_approximation_error_one_copy}). When the $q$-site states of
+    distinct blocks are orthogonal, every mixed transfer map is nilpotent and
+    $\xi_{\mathrm{off\text{-}diag}}$ drops out.
 \end{lemma}
 %% The direct sum A is not normal, so Lemma lem:ldp_positive_part_overlap
 %% does not apply to it. The source's proof rests on the block form (S5) of
 %% the positive part, which holds only when the q-site states of distinct
 %% blocks are orthogonal and every multiplicity is one; the two theorems
-%% below refute the statement outside that case, and the statement is
-%% proved in that case (thm:ldp_approximation_error_orthogonal_blocks). The source writes the
+%% below refute the statement outside that case, and the corrected bounds
+%% are proved in Lemmas thm:ldp_approximation_error_repeated_overlapping,
+%% lem:ldp_repeated_approximation_second_order, and
+%% thm:ldp_approximation_error_one_copy. The source writes the
 %% diagonal correlation lengths with a double index, referring to the
 %% diagonal blocks E_{A_j} of the transfer map of A as opposed to the mixed
 %% blocks; here xi_j denotes the correlation length of A_j. This entry carries
-%% no formalization tag: the statement is false as printed, and the
-%% corrected statement below adds the orthogonality of the blocks.
+%% no formalization tag: the statement is false as printed.
 
 % **False source result:** refutes Lemma 1'(ii) of arXiv:2307.01696 for a
 % block of multiplicity two; docs/paper-gaps/mswc24_multiplicity_fixed_point.tex.
@@ -461,7 +462,7 @@
     For every $C\ge0$ and every threshold $q_0$, there is $q\ge\max(1,q_0)$
     such that $\lVert P_q-JJ^\dagger\rVert>Cs^2$. Thus this matrix difference
     is not $O((3/5)^{2q})$. The quadratic normalized-state error of
-    Lemma~\ref{thm:ldp_approximation_error_overlapping_second_order}
+    Lemma~\ref{lem:ldp_repeated_approximation_second_order}
     concerns a different quantity.
 \end{lemma}
 \begin{proof}\leanok
@@ -509,67 +510,39 @@
     $V=W$ and $P=Q$.
 \end{proof}
 
-\begin{lemma}[Approximation error for orthogonal blocks of multiplicity one]
-    \label{thm:ldp_approximation_error_orthogonal_blocks}
-    \lean{MPSTensor.exists_approximationError_le_mul_blockSum,
-        MPSTensor.exists_approximationError_le_blockSum,
-        MPSTensor.nonNormalApproxVector_blockSum,
+\begin{lemma}[Approximating state and vanishing overlap for orthogonal blocks]
+    \label{lem:ldp_orthogonal_block_states}
+    \lean{MPSTensor.nonNormalApproxVector_blockSum,
         MPSTensor.mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero,
-        MPSTensor.mpvOverlap_eq_zero,
-        MPSTensor.eq_zero_of_hasEigenvalue_mixedMapLM_of_conjTranspose_mul_eq_zero}
+        MPSTensor.mpvOverlap_eq_zero}
     \leanok
-    \uses{def:ldp_non_normal_fixed_point,def:ldp_pair_family_fixed_point,lem:ldp_orthogonal_sum_polar,lem:ldp_mixed_transfer_decay,thm:ldp_approximation_error_overlapping_weights,def:correlation_length}
-    Let $A^i=\bigoplus_{j=1}^b\mu_jA_j^i$ with $b\geq1$, weights $\mu_j>0$, and
-    normal blocks $A_j$ in the gauge (\ref{eq:ldp_normal_gauge}) with fixed
-    points $\rho_j$, each placed on its own bond coordinates. Let $\lambda_2$
-    bound the moduli of the eigenvalues other than one of every transfer map
-    $\E_{A_j}$, so that its correlation length $\xi$ bounds every $\xi_j$, and
-    let $0<\gamma<1$. Form the approximating state $\widetilde\phi_N$ of
-    Definition~\ref{def:ldp_non_normal_fixed_point} with the pairs of the
-    $\rho_j$ on the bond coordinates of their blocks and $\beta_j=\mu_j^N$.
-    There is $C>0$ such that for all weights $\mu_j>0$, every block length $q$
-    at which the $q$-site states of distinct blocks are orthogonal,
-    $\sum_{i_1,\dots,i_q}\overline{(A_j^{i_1}\cdots A_j^{i_q})_{ab}}\,
-        (A_{j'}^{i_1}\cdots A_{j'}^{i_q})_{a'b'}=0$ for $j\neq j'$ and all
-    $a,b,a',b'$, and every $M\geq1$, with $N=qM$ and
-    $y=(N/q)\,e^{-\gamma q/\xi}$,
-    \begin{align}
-        \varepsilon(\widetilde\phi_N,\phi_N)\leq Cy
-        \qquad\text{and}\qquad
-        \varepsilon(\widetilde\phi_N,\phi_N)\leq Cy\,e^{Cy}.
-        \label{eq:ldp_approximation_error_orthogonal_blocks}
-    \end{align}
-    Relative to \cite[Lemma~1$'$(ii)]{Malz2024Preparation} and
-    \cite{gap:mswc24_block_form_mixed_overlap}, this establishes the bound
-    restricted to multiplicity one and to blocks whose $q$-site states are
-    orthogonal, for $0<\gamma<1$ in place of $0<\gamma<1/2$. For
-    multiplicity one the phase of $\mu_j$ can be absorbed into $A_j$, which
-    stays normal with the same transfer map, so the condition $\mu_j>0$ only
-    fixes this presentation. The orthogonality is an added hypothesis without
-    which the statement fails
-    (Lemma~\ref{thm:ldp_approximation_error_overlapping_blocks}), whereas
-    under it no condition $q=o(N)$ is needed.
+    \uses{def:ldp_non_normal_fixed_point,lem:ldp_orthogonal_sum_polar,thm:overlap_trace_rect}
+    \begin{enumerate}
+        \item For $A^i=\bigoplus_{j=1}^b\mu_jA_j^i$ with positive weights $\mu_j>0$ and
+              $q$-site blocked maps satisfying $B_j^\dagger B_{j'}=0$ for $j\neq j'$, the
+              unnormalized approximating vector of
+              Definition~\ref{def:ldp_non_normal_fixed_point} equals
+              $\sum_j\alpha_j\ket{\phi_M(V_jP_{j,\infty})}$.
+        \item If two tensors $X,Y$ have orthogonal physical matrices,
+              $\mathcal B_Y^\dagger\mathcal B_X=0$, then their mixed transfer map vanishes
+              ($\E_{XY}=0$) and their periodic states on $M\geq1$ sites are orthogonal,
+              $\braket{\phi_M(Y)}{\phi_M(X)}=0$.
+    \end{enumerate}
 \end{lemma}
 \begin{proof}
     \leanok
-    If the $q$-site states of distinct blocks are orthogonal for no $q$, there is
-    nothing to prove. Otherwise let them be orthogonal at $q_0$, and let $B_j$ be
-    the $q_0$-site blocked map of $A_j$. The entries of the mixed transfer map
-    $Z\mapsto\sum_iB_j^iZ(B_{j'}^i)^\dagger$ are sums
-    $\sum_iB_j^{i}{}_{ab}\overline{B_{j'}^{i}{}_{a'b'}}$, the complex conjugates of
-    the entries of $B_{j'}^\dagger B_j=0$, so this map vanishes. It is
-    $\E_{jj'}^{\,q_0}$, so $\E_{jj'}$ is nilpotent and all its eigenvalues are
-    zero. Hence $\lambda_2$ also bounds the moduli of the eigenvalues of the mixed
-    transfer maps, and Lemma~\ref{thm:ldp_approximation_error_overlapping_weights}
-    with $w_j=\mu_j$ gives both bounds, with a constant that does not depend on the
-    weights.
+    For part~(1), Lemma~\ref{lem:ldp_orthogonal_sum_polar} gives $V=\sum_jV_jK_j^\dagger$,
+    so $VK_j=V_j$ and $V^{\otimes M}$ maps the embedded fixed-point pairs of block $j$ to
+    $\ket{\phi_M(V_jP_{j,\infty})}$. For part~(2), the entries of $\E_{XY}$ are sums of
+    conjugate entries of $\mathcal B_Y^\dagger\mathcal B_X=0$, so $\E_{XY}=0$ and
+    Lemma~\ref{thm:overlap_trace_rect} gives $\braket{\phi_M(Y)}{\phi_M(X)}=\Tr\E_{XY}^M=0$
+    for $M\geq1$.
 \end{proof}
 
 \input{chapter/ch32_log_depth_repeated_blocks}
 \input{chapter/ch32_log_depth_overlapping_blocks}
 \input{chapter/ch32_log_depth_repeated_overlapping_blocks}
 \input{chapter/ch32_log_depth_complex_weights}
-\input{chapter/ch32_log_depth_second_order_overlap}
 \input{chapter/ch32_log_depth_canonical_pairs}
 
 \input{chapter/ch32_log_depth_measurements}

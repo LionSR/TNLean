@@ -17,10 +17,9 @@
 \subsection{Overlapping blocks with measurements, for every chain length}
 \label{sec:ldp_overlapping_measurements}
 
-The preparation of Lemma~\ref{thm:ldp_long_range_measurement_depth} applies
-the isometry of the blocked tensor of every block separately, which needs the
-$q$-site states of distinct blocks to be orthogonal, and cuts the chain into
-equal blocks. This subsection removes both restrictions. It applies, on every
+Applying the isometry of each block's blocked tensor separately would require
+the $q$-site states of distinct blocks to be orthogonal and equal block lengths
+dividing $N$. This subsection avoids both restrictions. It applies, on every
 block, the isometric factor $V$ of the polar decomposition of the blocked map of
 the direct sum $\bigoplus_jA_j$ with weights one and one copy of each block. For
 large block lengths this map is injective on the bond pairs of the blocks even
@@ -249,8 +248,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
 \end{lemma}
 \begin{proof}
     \leanok
-    As in the proof of Lemma~\ref{thm:ldp_orthogonal_blocks_measurement},
-    encoding the labels and the bond indices in $r_1=b+D+2$ sites, preparing the
+    Encoding the labels and the bond indices in $r_1=b+D+2$ sites, preparing the
     GHZ-type state with amplitudes $\alpha$ on the registers by
     Lemma~\ref{thm:ldp_window_ghz_measurement}, and applying on every pair window
     one unitary sending the encoded label $j$ to $\ket{\omega_j}$ sets up the

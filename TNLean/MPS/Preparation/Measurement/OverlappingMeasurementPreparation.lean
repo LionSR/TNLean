@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
-import TNLean.MPS.Preparation.Measurement.NonNormalMeasurementPreparation
+import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
+import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
 import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
 import TNLean.MPS.Preparation.Circuit.RemainderBlocks
@@ -368,6 +369,29 @@ theorem exists_blockIsometryState_eq_smul {D b : ℕ} {Dj : Fin b → ℕ}
 
 /-! ### Error `ε` in depth `O(log(N/ε))` -/
 
+private lemma one_sub_norm_inner_self_le {N : ℕ} {v : MPVSpace (Fin d) N} {ε : ℝ}
+    (hε : 0 < ε) (hv : ‖v‖ = 1) : 1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := by
+  rw [inner_self_eq_norm_sq_to_K, hv]
+  norm_num [hε.le]
+
+private lemma exists_isOneRoundConversion_of_isPreparedInDepth_norm_eq_one {N T : ℕ}
+    {v : MPVSpace (Fin d) N} (hv : ‖v‖ = 1)
+    (hprep : IsPreparedInDepth (Geometry.ring N) T fun s => v s) :
+    ∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ w : Fin N → Fin d → ℂ,
+      IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, w s (σ s)) (fun s => v s) :=
+  exists_isOneRoundConversion_of_isPreparedInDepth hprep fun h => by
+    have h0 : v = 0 := by ext s; exact congrFun h s
+    rw [h0, norm_zero] at hv
+    exact zero_ne_one hv
+
+private lemma le_sum_three_mul_of_or {a b c x t : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (hx : 0 ≤ x) (h : t ≤ a * x ∨ t ≤ b * x ∨ t ≤ c * x) : t ≤ (a + b + c) * x := by
+  rw [add_mul, add_mul]
+  have h1 : 0 ≤ a * x := mul_nonneg ha hx
+  have h2 : 0 ≤ b * x := mul_nonneg hb hx
+  have h3 : 0 ≤ c * x := mul_nonneg hc hx
+  rcases h with h | h | h <;> linarith
+
 /-- A positive-length MPV expansion in a fixed normal family suffices for logarithmic
 measurement preparation. The coefficients can be arbitrary complex functions of length;
 only the target vector must be nonzero. The proof uses the unweighted sum of the normal
@@ -391,21 +415,12 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
             (fun s => ψ s)) ∧
         1 - ‖⟪ψ, normalizedMPVState A N⟫_ℂ‖ ≤ ε := by
   classical
-  -- The target itself, used for short chains.
-  have hself : ∀ (N : ℕ) (v : MPVSpace (Fin d) N) (ε : ℝ), 0 < ε → ‖v‖ = 1 →
-      1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := fun N v ε hε hv => by
-    rw [inner_self_eq_norm_sq_to_K, hv]
-    norm_num [hε.le]
   rcases Nat.lt_or_ge d 2 with hd1 | hd2
   · -- For `d ≤ 1` the target is prepared in depth `0`.
-    refine ⟨0, fun ε hε _ N _ _ h0 => ⟨_, 0, norm_normalizedMPVState h0, by simp, ?_,
-      hself N _ ε hε (norm_normalizedMPVState h0)⟩⟩
-    refine exists_isOneRoundConversion_of_isPreparedInDepth
-      (isPreparedInDepth_zero_of_le_one (by omega) _) fun h => ?_
-    have h1 := norm_normalizedMPVState h0
-    rw [show normalizedMPVState A N = 0 from by
-      ext s; exact congrFun h s] at h1
-    simp at h1
+    refine ⟨0, fun ε hε _ N _ _ h0 => ⟨_, 0, norm_normalizedMPVState h0, by simp,
+      exists_isOneRoundConversion_of_isPreparedInDepth_norm_eq_one (norm_normalizedMPVState h0)
+        (isPreparedInDepth_zero_of_le_one (by omega) _),
+      one_sub_norm_inner_self_le hε (norm_normalizedMPVState h0)⟩⟩
   rcases Nat.eq_zero_or_pos b with rfl | hb
   · -- Without blocks the periodic state vanishes.
     refine ⟨0, fun ε _ _ N _ _ h0 => absurd ?_ h0⟩
@@ -481,16 +496,10 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
       exact mul_le_mul_of_nonneg_left hlog (zero_le_one.trans hb1)
     simp only [c₀, add_mul]
     linarith
-  -- Each depth bound below is a multiple of `log(N/ε)`.
   have hc : ∀ T : ℕ, ((T : ℝ) ≤ 4 * Cp * c₀ * Real.log (N / ε) ∨
       (T : ℝ) ≤ Ce * c₀ * Real.log (N / ε) ∨ (T : ℝ) ≤ Ks / Real.log 2 * Real.log (N / ε)) →
-      (T : ℝ) ≤ (4 * Cp * c₀ + Ce * c₀ + Ks / Real.log 2) * Real.log (N / ε) := by
-    intro T hT
-    have h1 : 0 ≤ 4 * Cp * c₀ * Real.log (N / ε) := by positivity
-    have h2 : 0 ≤ Ce * c₀ * Real.log (N / ε) := by positivity
-    have h3 : 0 ≤ Ks / Real.log 2 * Real.log (N / ε) := by positivity
-    rw [add_mul, add_mul]
-    rcases hT with h | h | h <;> linarith
+      (T : ℝ) ≤ (4 * Cp * c₀ + Ce * c₀ + Ks / Real.log 2) * Real.log (N / ε) := fun _ =>
+    le_sum_three_mul_of_or (by positivity) (by positivity) (by positivity) hlog0
   -- The target as a combination of the states of the blocks.
   set β := coeff N
   have hφ : ∀ s, mpvState A N s = ∑ j, β j * mpv (Aj j) s := fun s => by
@@ -566,27 +575,21 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
           (fun _ => ω₁) (fun _ => hω₁) hω₁S N (fun _ => by omega) (fun _ => le_rfl)
           fun _ => by rw [chainBlockTensor_const]; exact hinjN
       refine ⟨normalizedMPVState A N, Ce * N, hψ1,
-        hc _ (Or.inr (Or.inl ?_)), ?_, hself N _ ε hε hψ1⟩
-      · push_cast
-        have : (0 : ℝ) ≤ Ce := Nat.cast_nonneg _
-        calc (Ce : ℝ) * N ≤ Ce * Q := by gcongr
-          _ ≤ Ce * (c₀ * Real.log (N / ε)) := by gcongr
-          _ = Ce * c₀ * Real.log (N / ε) := by ring
-      · refine exists_isOneRoundConversion_of_isPreparedInDepth hprep fun h => ?_
-        have h1 := hψ1
-        rw [show normalizedMPVState A N = 0 from by
-          ext s; exact congrFun h s] at h1
-        simp at h1
+        hc _ (Or.inr (Or.inl ?_)),
+        exists_isOneRoundConversion_of_isPreparedInDepth_norm_eq_one hψ1 hprep,
+        one_sub_norm_inner_self_le hε hψ1⟩
+      push_cast
+      have : (0 : ℝ) ≤ Ce := Nat.cast_nonneg _
+      calc (Ce : ℝ) * N ≤ Ce * Q := by gcongr
+        _ ≤ Ce * (c₀ * Real.log (N / ε)) := by gcongr
+        _ = Ce * c₀ * Real.log (N / ε) := by ring
     · refine ⟨normalizedMPVState A N, Ks, hψ1,
-        hc _ (Or.inr (Or.inr ?_)), ?_, hself N _ ε hε hψ1⟩
-      · rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
-        exact mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg _)
-      · refine exists_isOneRoundConversion_of_isPreparedInDepth
-          (hKs N hN2 (by omega) _ hψ1) fun h => ?_
-        have h1 := hψ1
-        rw [show normalizedMPVState A N = 0 from by
-          ext s; exact congrFun h s] at h1
-        simp at h1
+        hc _ (Or.inr (Or.inr ?_)),
+        exists_isOneRoundConversion_of_isPreparedInDepth_norm_eq_one hψ1
+          (hKs N hN2 (by omega) _ hψ1),
+        one_sub_norm_inner_self_le hε hψ1⟩
+      rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
+      exact mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg _)
 
 /-- **Every translation-invariant MPS with measurements, in depth `O(log(N/ε))`.** Let
 `Aⁱ = ⊕ⱼ diag(μ_{j,1}, …, μ_{j,m_j}) ⊗ A_jⁱ` (arXiv:2307.01696, Supplemental Material,
@@ -695,10 +698,9 @@ there are `c` and `N₀`, depending only on `A`, such that for every `N ≥ N₀
 with `1 - |⟨ψ|φ_N⟩| ≤ ε` is prepared with measurements and a circuit in depth at most
 `c log(N/ε)`.
 
-arXiv:2307.01696, paragraph "Long-range MPS using measurements"; the condition on the weights is
-that of `exists_isOneRoundConversion_le_log_repeatedBlockSum`, which it
-replaces for blocks whose states may overlap and for every chain length, and it implies
-`|φ_N(A)⟩ ≠ 0` for `N ≥ N₀` (`exists_mpvState_repeatedBlockSum_ne_zero`). -/
+arXiv:2307.01696, paragraph "Long-range MPS using measurements"; the nonvanishing condition on
+the weights `βⱼ` holds for blocks whose states may overlap and for every chain length, and
+implies `|φ_N(A)⟩ ≠ 0` for `N ≥ N₀` (`exists_mpvState_repeatedBlockSum_ne_zero`). -/
 theorem exists_isOneRoundConversion_le_log
     {D b : ℕ} {m : Fin b → ℕ} {Dj : Fin b → ℕ} {Aj : (j : Fin b) → MPSTensor d (Dj j)}
     {ι : (j : Fin b) → Fin (m j) → Fin (Dj j) → Fin D}

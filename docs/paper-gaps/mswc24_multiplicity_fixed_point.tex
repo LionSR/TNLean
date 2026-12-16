@@ -217,9 +217,9 @@ mixed transfer matrices nilpotent.
 \section{What is formalized of the elimination}
 The coefficients $\beta'_j$, the identity $VK_{j,k}=(\mu_{j,k}^q/c_j)VL_j$, the identification
 of the source's state with the coefficients $\beta'_j$ with the corrected state, the equality
-of their overlaps with the target, and the error bounds above, for blocks whose $q$-site
-states are orthogonal and for blocks whose states overlap, are
-formalized.\footnote{Formal declarations:
+of their overlaps with the target, and the general overlapping-blocks error bounds above
+(which include orthogonal blocks as the special case where the mixed transfer matrices are
+nilpotent) are formalized.\footnote{Formal declarations:
     \leanid{MPSTensor.oneCopyWeight},
     \leanid{MPSTensor.oneCopyWeight_of_subsingleton},
     \leanid{MPSTensor.polarIso_block_repeatedBlockSum_mul_pairEmbedding},
@@ -227,10 +227,7 @@ formalized.\footnote{Formal declarations:
     \leanid{MPSTensor.nonNormalApproxOverlap_repeatedBlockSum_oneCopy},
     \leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_oneCopy} and
     \leanid{MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum_oneCopy} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/OneCopyPairState};
-    \leanid{MPSTensor.exists_approximationError_le_repeatedBlockSum_oneCopy} and
-    \leanid{MPSTensor.exists_approximationError_le_mul_repeatedBlockSum_oneCopy} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/BlockSumError}.}
+    \doclink{TNLean/MPS/Preparation/BlockSum/OneCopyPairState}.}
 The evaluation of the corrected coefficients on the counterexample above is not formalized
 separately; it is a special case of the identity with the corrected state.
 
