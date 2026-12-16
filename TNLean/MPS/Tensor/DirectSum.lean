@@ -17,4 +17,3 @@ import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 import TNLean.MPS.Tensor.DirectSum.SectorCompression
 import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
-import TNLean.MPS.Tensor.DirectSum.SectorWeightComparison

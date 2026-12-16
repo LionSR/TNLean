@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import Mathlib.Data.Matrix.Basis
-import TNLean.MPS.Tensor.Words.NormalityFromTwoWords
+import TNLean.MPS.Tensor.Words.WordSpan
 import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
 import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
@@ -182,7 +182,7 @@ abbrev parSlots : Finset (Fin 2) := Finset.univ
 /-- The block ordering of Example PAR: the weight `+1` block first, the weight `-1` block
 second, and the single zero slot last. -/
 def parOrd : BlockIndex parSlots 1 ≃ Fin 3 where
-  toFun := Sum.elim (fun s => ![(0 : Fin 3), 1] s.1) ![2]
+  toFun := Sum.elim (fun s => ![(0 : Fin 3), 1] s.val) ![2]
   invFun
     | 0 => Sum.inl ⟨0, Finset.mem_univ 0⟩
     | 1 => Sum.inl ⟨1, Finset.mem_univ 1⟩
@@ -191,7 +191,7 @@ def parOrd : BlockIndex parSlots 1 ≃ Fin 3 where
   right_inv := by decide
 
 /-- The position in the flag of the first coordinate of each block of Example PAR. -/
-def parOffset : BlockIndex parSlots 1 → ℕ := Sum.elim (fun s => ![0, 2] s.1) ![4]
+def parOffset : BlockIndex parSlots 1 → ℕ := Sum.elim (fun s => ![0, 2] s.val) ![4]
 
 /-- The bond coordinate attached to a graded coordinate of Example PAR. -/
 def parCoordNat (x : BlockSpace parDim parSlots 1) : ℕ := parOffset x.1 + (x.2 : ℕ)
@@ -261,7 +261,7 @@ clauses (i)–(iii), §4). -/
 def parityGraded_compression : MultiBlockCompression parB parSlots parTargets :=
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) parOrd parTau parGauge parConjInt
     parB_conjMatrix parTargetsInt parTargets_eq parB_triangular_int
-    (fun i s p q => parB_matched_int i s.1 p q) parB_unmatched_int
+    (fun i s p q => parB_matched_int i s.val p q) parB_unmatched_int
 
 /-! ### Consequences -/
 

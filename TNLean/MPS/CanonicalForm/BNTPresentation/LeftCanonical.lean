@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.NormalizedSelfOverlap
-import TNLean.MPS.Tensor.DirectSum.SectorWeightComparison
+import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.CanonicalForm.PhysicalReindex

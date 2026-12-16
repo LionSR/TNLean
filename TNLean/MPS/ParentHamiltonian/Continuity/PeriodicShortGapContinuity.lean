@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-import TNLean.MPS.Tensor.GroundSpace.PeriodicBoundaryReduction
-import TNLean.MPS.Tensor.GroundSpace.Nonvanishing
+import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 import QICLean.Spectral.Gap.EigenvalueGap

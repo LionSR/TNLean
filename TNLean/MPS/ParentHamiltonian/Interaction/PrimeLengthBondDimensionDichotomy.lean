@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.BNTPresentation.PrimeLengthNormalBlocks
 import TNLean.MPS.ParentHamiltonian.Interaction.FiniteVolumeConstraintPropagation
-import TNLean.MPS.Tensor.GroundSpace.Nonvanishing
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
 import TNLean.MPS.Tensor.VaryingBond.PeriodicBondPadding
 

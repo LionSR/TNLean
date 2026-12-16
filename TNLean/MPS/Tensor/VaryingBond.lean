@@ -21,7 +21,6 @@ import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 import TNLean.MPS.Tensor.VaryingBond.PeriodicBondPadding
 import TNLean.MPS.Tensor.VaryingBond.RectangularIntervals
 import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
-import TNLean.MPS.Tensor.VaryingBond.SnakeGridParameters
 import TNLean.MPS.Tensor.VaryingBond.Staircase
 import TNLean.MPS.Tensor.VaryingBond.VaryingBondChain
 import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
