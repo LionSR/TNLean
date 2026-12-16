@@ -402,13 +402,14 @@ without sector projections.
     normalization scalar one.
 \end{proof}
 
-\begin{definition}[Proportionally realized orthogonal commuting sector products]
-    \label{def:mpdo_proportional_orthogonal_commuting_sector_family}
-    \lean{MPOTensor.ProportionalOrthogonalCommutingSectorFamily}
+\begin{definition}[Orthogonally supported commuting sector products]
+    \label{def:mpdo_orthogonal_commuting_sector_family}
+    \lean{MPOTensor.OrthogonalCommutingSectorFamily}
+    \lean{MPOTensor.OrthogonalCommutingSectorFamily.toGSNNCHData}
     \leanok
-    \uses{def:mpdo_translation_invariant_bond_data}
+    \uses{def:mpdo_translation_invariant_bond_data,def:mpdo_source_gsnnch}
     Let $\{K_x\}_{x=0}^{g-1}$ be MPO tensors on a common one-site space.
-    A proportionally realized orthogonal commuting sector family consists of
+    An orthogonally supported family of commuting sector products consists of
     pairwise orthogonal one-site projections $P_x$ and positive two-site
     operators $B^{(x)}$ such that
     \begin{align}
@@ -426,71 +427,30 @@ without sector projections.
          & =a_{x,N}\prod_{i=0}^{N-1}\tau_i(B^{(x)}).
         \notag
     \end{align}
+    Together with natural multiplicities $n_x$, rescaling each bond $B^{(x)}$
+    by $a_{x,N}^{1/N}$ determines the corresponding finite-chain sector
+    decomposition in Definition~\ref{def:mpdo_source_gsnnch}.
 \end{definition}
 
-\begin{lemma}[One-site positivity completes proportional sector positivity]
+\begin{lemma}[One-site positivity completes commuting sector positivity]
     \label{thm:mpdo_proportional_commuting_sector_positivity}
-    \lean{MPOTensor.ProportionalOrthogonalCommutingSectorFamily.%
+    \lean{MPOTensor.OrthogonalCommutingSectorFamily.%
         mpo_posSemidef_of_two_le}
-    \lean{MPOTensor.ProportionalOrthogonalCommutingSectorFamily.%
+    \lean{MPOTensor.OrthogonalCommutingSectorFamily.%
         isMPDO_of_mpo_one_pos}
     \leanok
-    \uses{def:mpdo_proportional_orthogonal_commuting_sector_family,def:mpdo}
-    Every sector operator of length $N\geq2$ in a proportionally realized
-    orthogonal commuting sector family is positive semidefinite. Consequently,
-    if the one-site operator $\rho^{(1)}(K_x)$ is positive semidefinite for
-    every sector $x$, then every $K_x$ generates matrix product density
-    operators at all positive lengths.
+    \uses{def:mpdo_orthogonal_commuting_sector_family,def:mpdo}
+    Every sector operator of length $N\geq2$ in an orthogonally supported
+    commuting sector family is positive semidefinite. Consequently, if the
+    one-site operator $\rho^{(1)}(K_x)$ is positive semidefinite for every
+    sector $x$, then every $K_x$ generates matrix product density operators
+    at all positive lengths.
 \end{lemma}
 
 \begin{proof}\leanok
     For $N\geq2$, the sector operator is a positive scalar multiple of a
     product of commuting positive bonds, hence is positive semidefinite. The
     one-site hypothesis covers the only remaining positive chain length.
-\end{proof}
-
-\begin{definition}[Exactly realized orthogonal commuting sector products]
-    \label{def:mpdo_orthogonal_commuting_sector_family}
-    \lean{MPOTensor.OrthogonalCommutingSectorFamily}
-    \lean{MPOTensor.OrthogonalCommutingSectorFamily.toGSNNCHData}
-    \leanok
-    \uses{def:mpdo_source_gsnnch}
-    Let $\{K_x\}_{x=0}^{g-1}$ be MPO tensors on a common one-site space.
-    An orthogonally supported family of commuting sector products consists of
-    pairwise orthogonal one-site projections $P_x$ and positive two-site
-    operators $B^{(x)}$ such that
-    \begin{align}
-        (P_x\otimes P_x)B^{(x)}(P_x\otimes P_x)
-         & =B^{(x)},
-        \notag       \\
-        [\tau_i(B^{(x)}),\tau_j(B^{(x)})]
-         & =0,
-        \notag
-    \end{align}
-    and, for every $N\geq2$,
-    \begin{align}
-        \rho^{(N)}(K_x)
-         & =\prod_{i=0}^{N-1}\tau_i(B^{(x)}).
-        \notag
-    \end{align}
-    Together with natural multiplicities $n_x$, these objects determine the
-    corresponding finite-chain sector decomposition in
-    Definition~\ref{def:mpdo_source_gsnnch}.
-\end{definition}
-
-\begin{definition}[Exact sector products as proportionally realized products]
-    \label{def:mpdo_orthogonal_commuting_sector_family_to_proportional}
-    \lean{MPOTensor.OrthogonalCommutingSectorFamily.toProportional}
-    \leanok
-    \uses{def:mpdo_orthogonal_commuting_sector_family,def:mpdo_proportional_orthogonal_commuting_sector_family}
-    Every exactly realized orthogonal commuting sector family determines a
-    proportionally realized orthogonal commuting sector family with the same
-    one-site projections and two-site bonds.
-\end{definition}
-
-\begin{proof}\leanok
-    Choosing $a_{x,N}=1$ for every sector $x$ and every $N\geq2$ yields the
-    proportional realization.
 \end{proof}
 
 \begin{lemma}[Positive factorizations on orthogonal physical restrictions]
@@ -545,19 +505,18 @@ without sector projections.
     Suppose that the BNT physical projectors $P_x$ have been selected and
     that every common-weight-absorbed representative $\mathcal K_x$
     satisfies SAL. Then there are positive two-site bonds $B^{(x)}$ forming an
-    orthogonally supported family of commuting sector products with
-    normalization scalar one such that the projections $P_x$ are pairwise
-    orthogonal,
+    orthogonally supported family of commuting sector products such that the
+    projections $P_x$ are pairwise orthogonal,
     \begin{align}
         (P_x\otimes P_x)B^{(x)}(P_x\otimes P_x)
          & =B^{(x)},
         \notag
     \end{align}
     all cyclic translates of each $B^{(x)}$ commute pairwise, and, for every
-    $N\geq2$,
+    $N\geq2$, there is $a_{x,N}>0$ with
     \begin{align}
         \rho^{(N)}(\mathcal K_x)
-         & =\prod_{i=0}^{N-1}\tau_i(B^{(x)}).
+         & =a_{x,N}\prod_{i=0}^{N-1}\tau_i(B^{(x)}).
         \notag
     \end{align}
 \end{lemma}
@@ -568,8 +527,8 @@ without sector projections.
     \cite[Proposition~C.8]{Cirac2016MPDO_arXiv} gives its positive commuting
     bond product. By Lemma~\ref{thm:mpdo_physical_support_restriction_bond}
     in every sector, the lifted bond is supported on $P_x\otimes P_x$ and
-    realizes $\mathcal K_x$ exactly, while the BNT projector construction gives
-    $P_xP_y=0$ for $x\ne y$ to complete the sector family.
+    realizes $\mathcal K_x$ with scalar $a_{x,N}=1$, while the BNT projector
+    construction gives $P_xP_y=0$ for $x\ne y$ to complete the sector family.
 \end{proof}
 
 \begin{lemma}[Orthogonal commuting sector products give the GSNNCH form]
@@ -593,16 +552,18 @@ without sector projections.
 \end{lemma}
 
 \begin{proof}\leanok
-    For each $N\geq2$, the represented unnormalized sector sum is
+    For each $N\geq2$, replacing the bond in sector $x$ by
+    $\widetilde B^{(x)}_N=a_{x,N}^{1/N}B^{(x)}$ gives a positive supported
+    commuting bond whose periodic product is
     \begin{align}
-        \sum_{x=0}^{g-1}n_x
-        \prod_{i=0}^{N-1}\tau_i(B^{(x)})
-         & =\sum_{x=0}^{g-1}n_x\rho^{(N)}(K_x)
-        =\rho^{(N)}(M).
+        \prod_{i=0}^{N-1}\tau_i(\widetilde B^{(x)}_N)
+         & =a_{x,N}\prod_{i=0}^{N-1}\tau_i(B^{(x)})
+        =\rho^{(N)}(K_x).
         \notag
     \end{align}
-    Thus the positive proportionality constant in
-    Definition~\ref{def:mpdo_source_gsnnch} is one.
+    The represented unnormalized sector sum is therefore
+    $\sum_{x=0}^{g-1}n_x\rho^{(N)}(K_x)=\rho^{(N)}(M)$, so the positive
+    proportionality constant in Definition~\ref{def:mpdo_source_gsnnch} is one.
 \end{proof}
 
 \begin{lemma}[Nonnegative sector coefficients give the GSNNCH form]
@@ -629,14 +590,14 @@ without sector projections.
     For each $N\geq2$, replacing the bond in sector $x$ by
     \begin{align}
         \widetilde B^{(x)}_N
-         & =\left(\frac{c_x(N)}{n_x}\right)^{1/N}B^{(x)}
+         & =\left(\frac{c_x(N)\,a_{x,N}}{n_x}\right)^{1/N}B^{(x)}
         \notag
     \end{align}
     produces a positive bond with the same support and commuting translates,
     whose periodic product satisfies
     \begin{align}
         n_x\prod_{i=0}^{N-1}\tau_i(\widetilde B^{(x)}_N)
-         & =c_x(N)\prod_{i=0}^{N-1}\tau_i(B^{(x)})
+         & =c_x(N)\,a_{x,N}\prod_{i=0}^{N-1}\tau_i(B^{(x)})
         =c_x(N)\rho^{(N)}(K_x).
         \notag
     \end{align}
@@ -750,15 +711,15 @@ without sector projections.
     yields the result.
 \end{proof}
 
-\begin{lemma}[Proportional commuting sector products have normalized-chain support]
+\begin{lemma}[Commuting sector products have normalized-chain support]
     \label{thm:mpdo_proportional_orthogonal_commuting_sector_normalized_support}
-    \lean{MPOTensor.ProportionalOrthogonalCommutingSectorFamily.%
+    \lean{MPOTensor.OrthogonalCommutingSectorFamily.%
         firstSiteMatrix_mul_normalizedMPO}
     \leanok
-    \uses{def:mpdo_proportional_orthogonal_commuting_sector_family,def:mpdo_vertical_one_site_actions}
-    Let $\{K_x\}_{x=0}^{g-1}$ have a proportionally realized orthogonal
-    commuting sector family with one-site projections $P_x$ and two-site
-    bonds $B^{(x)}$. Then, for every sector $x$ and every $N\geq2$,
+    \uses{def:mpdo_orthogonal_commuting_sector_family,def:mpdo_vertical_one_site_actions}
+    Let $\{K_x\}_{x=0}^{g-1}$ have an orthogonally supported commuting sector
+    family with one-site projections $P_x$ and two-site bonds $B^{(x)}$. Then,
+    for every sector $x$ and every $N\geq2$,
     \begin{align}
         (P_x\otimes\Id^{\otimes(N-1)})\widehat\rho_{x,N,N}
          & =\widehat\rho_{x,N,N}.
@@ -808,16 +769,15 @@ without sector projections.
     remains valid when the trace is zero, with the convention $0^{-1}=0$.
 \end{proof}
 
-\begin{lemma}[Proportional commuting sector products have prefix-marginal support]
+\begin{lemma}[Commuting sector products have prefix-marginal support]
     \label{thm:mpdo_proportional_orthogonal_commuting_sector_marginal_support}
-    \lean{MPOTensor.ProportionalOrthogonalCommutingSectorFamily.%
+    \lean{MPOTensor.OrthogonalCommutingSectorFamily.%
         firstSiteMatrix_mul_reducedBlockState}
     \leanok
-    \uses{def:mpdo_proportional_orthogonal_commuting_sector_family,def:mpdo_vertical_one_site_actions}
-    Let $\{K_x\}_{x=0}^{g-1}$ have a proportionally realized orthogonal
-    commuting sector family with one-site projections $P_x$ and two-site
-    bonds $B^{(x)}$. Then, for every sector $x$, every $N\geq2$, and every
-    $1\leq L\leq N$,
+    \uses{def:mpdo_orthogonal_commuting_sector_family,def:mpdo_vertical_one_site_actions}
+    Let $\{K_x\}_{x=0}^{g-1}$ have an orthogonally supported commuting sector
+    family with one-site projections $P_x$ and two-site bonds $B^{(x)}$. Then,
+    for every sector $x$, every $N\geq2$, and every $1\leq L\leq N$,
     \begin{align}
         (P_x\otimes\Id^{\otimes(L-1)})\widehat\rho_{x,N,L}
          & =\widehat\rho_{x,N,L}.
@@ -856,39 +816,14 @@ without sector projections.
     \end{align}
 \end{proof}
 
-\begin{lemma}[Commuting sector products have local marginal support]
-    \label{lem:mpdo_orthogonal_commuting_sector_marginal_support}
-    \lean{MPOTensor.OrthogonalCommutingSectorFamily.firstSiteMatrix_mul_reducedBlockState}
-    \leanok
-    \uses{def:mpdo_orthogonal_commuting_sector_family,def:mpdo_vertical_one_site_actions}
-    Suppose that $K_x$ is the periodic product of translates of a positive
-    two-site operator $B_x$, and that $B_x$ is supported on
-    $P_x\otimes P_x$. If $N\geq2$ and $1\leq L\leq N$, then the normalized
-    marginal of $K_x$ on the first $L$ sites satisfies
-    \begin{align}
-        (P_x\otimes\Id^{\otimes(L-1)})
-        \widehat\rho_{x,N,L}
-         & =\widehat\rho_{x,N,L}.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpdo_proportional_orthogonal_commuting_sector_marginal_support}
-    Specializing
-    Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_marginal_support}
-    to $a_{x,N}=1$ gives the marginal support identity.
-\end{proof}
-
 \begin{lemma}[Proportional orthogonal commuting sector sums preserve SAL]
     \label{thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal}
     \lean{MPOTensor.isSAL_of_proportionalOrthogonalCommutingSectorFamily}
     \leanok
-    \uses{thm:mpdo_proportional_local_orthogonal_sum_sal,thm:mpdo_proportional_orthogonal_commuting_sector_marginal_support,def:mpdo_proportional_orthogonal_commuting_sector_family}
-    Let $K_x$ be a nonempty finite family with a proportionally realized
-    orthogonal commuting sector family, and let $n_x$ be positive natural
-    numbers. Suppose that, for every $N>0$, there is a number $c_N>0$ such
-    that
+    \uses{thm:mpdo_proportional_local_orthogonal_sum_sal,thm:mpdo_proportional_orthogonal_commuting_sector_marginal_support,def:mpdo_orthogonal_commuting_sector_family}
+    Let $K_x$ be a nonempty finite family with an orthogonally supported
+    commuting sector family, and let $n_x$ be positive natural numbers.
+    Suppose that, for every $N>0$, there is a number $c_N>0$ such that
     \begin{align}
         \rho^{(N)}(M)
          & =c_N\sum_x n_x\rho^{(N)}(K_x).
@@ -923,10 +858,10 @@ without sector projections.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpdo_orthogonal_commuting_sector_family_to_proportional,thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal}
+    \uses{thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal}
     Specializing
     Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal}
-    to $a_{x,N}=c_N=1$ yields the result.
+    to $c_N=1$ yields the result.
 \end{proof}
 
 % Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
@@ -935,7 +870,7 @@ without sector projections.
     \label{thm:mpdo_proportional_orthogonal_commuting_sector_zcl_sal}
     \lean{MPOTensor.isSAL_of_proportionalOrthogonalCommutingSectorFamily_of_sectorwise_isSourceZCL}
     \leanok
-    \uses{def:mpdo_proportional_orthogonal_commuting_sector_family,def:mpdo,def:injective,def:mpo_source_zcl,def:is_sal}
+    \uses{def:mpdo_orthogonal_commuting_sector_family,def:mpdo,def:injective,def:mpo_source_zcl,def:is_sal}
     Let $K_x$ be a nonempty finite family of injective tensors generating
     MPDOs. Suppose that there are pairwise orthogonal one-site
     projections $P_x$ and fixed translation-invariant positive commuting
@@ -981,7 +916,7 @@ without sector projections.
     \lean{MPOTensor.%
         isSAL_of_commonWeightAbsorbedBasis_of_proportionalSectors_of_isSourceZCL}
     \leanok
-    \uses{def:mpo_tensor,def:sector_weight_data,def:global_gauge_of_blocks,def:same_mpv2_pos,def:blockwise_product_word_span,def:mpo_physical_trace_transfer,def:mpdo_common_sector_weight_absorption,def:mpdo_proportional_orthogonal_commuting_sector_family,def:mpo_source_zcl,def:is_sal}
+    \uses{def:mpo_tensor,def:sector_weight_data,def:global_gauge_of_blocks,def:same_mpv2_pos,def:blockwise_product_word_span,def:mpo_physical_trace_transfer,def:mpdo_common_sector_weight_absorption,def:mpdo_orthogonal_commuting_sector_family,def:mpo_source_zcl,def:is_sal}
     Establishing \cite[Proposition~C.14]{Cirac2016MPDO_arXiv} with the
     ambient zero-correlation-length and one-site positivity hypotheses made
     explicit (see \cite{gap:cpsv16_commuting_form_to_sal}), let $S$ be a

@@ -39,56 +39,17 @@ open WordAlgebra
 
 variable {d : ℕ}
 
-/-- A tensor with a nonzero letter has a letter acting as a nonzero map on its word module. -/
-private lemma exists_ofWord_smul_ne_zero_of_exists_ne_zero {D : ℕ} {C : MPSTensor d D}
-    (h : ∃ i, C i ≠ 0) :
-    ∃ (i : Fin d) (q : C.WordModule), (ofWord [i] : WordAlgebra (Fin d)) • q ≠ 0 := by
-  obtain ⟨i, hi⟩ := h
-  obtain ⟨u, hu⟩ : ∃ u, C i *ᵥ u ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hi (Matrix.toLin'.map_eq_zero_iff.1 (LinearMap.ext fun u => by
-      rw [Matrix.toLin'_apply, h u, LinearMap.zero_apply]))
-  refine ⟨i, C.wordRep.asModuleEquiv.symm u, fun h => hu ?_⟩
-  have := congrArg C.wordRep.asModuleEquiv h
-  rwa [asModuleEquiv_letter_smul, LinearEquiv.apply_symm_apply, map_zero] at this
-
 /-- **Vanishing sums of characters**. If the word traces of a finite family
 of admissible tensors sum to zero on every nonempty word, the family is empty. -/
 theorem eq_empty_of_isIrreducibleAction_of_forall_sum_trace_evalWord_eq_zero {ι : Type*}
     {D : ι → ℕ} {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
     (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
     (h : ∀ w : List (Fin d), w ≠ [] → ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w) = 0) :
-    S = ∅ := by
-  by_contra hS
-  obtain ⟨s₀, hs₀⟩ := Finset.nonempty_iff_ne_empty.2 hS
-  obtain ⟨N, _, _, _, _, _, hN, hN0⟩ := exists_module_traceWord_eq_sum S C
-  have hpos : 0 < D s₀ := dim_pos_of_exists_ne_zero (hlet s₀ hs₀)
-  have : IsSimpleModule (WordAlgebra (Fin d)) (C s₀).WordModule :=
-    (isIrreducibleAction_and_pos_iff_isSimpleModule (C s₀)).1 ⟨hirr s₀ hs₀, hpos⟩
-  obtain ⟨u, hu, hu'⟩ := exists_aug_eq_zero_smul_eq_self (C s₀).WordModule
-    (exists_ofWord_smul_ne_zero_of_exists_ne_zero (hlet s₀ hs₀))
-  have hzero : ∀ k : ℕ, 0 < k → LinearMap.trace ℂ N ((Algebra.lsmul ℂ ℂ N u) ^ k) = 0 := by
-    intro k hk
-    have hχ : ∀ w : List (Fin d), w ≠ [] → traceWord N w = (0 : WordAlgebra (Fin d) →ₗ[ℂ] ℂ)
-        (ofWord w) :=
-      fun w hw => by rw [hN, h w hw, LinearMap.zero_apply]
-    rw [← map_pow, ← traceChar_apply,
-      linearMap_eq_on_ker_aug (χ₁ := traceChar N) hχ (aug_pow hu hk), LinearMap.zero_apply]
-  obtain ⟨n, hn⟩ := LinearMap.isNilpotent_of_forall_trace_pow_eq_zero (Algebra.lsmul ℂ ℂ N u) hzero
-  have hpow : ∀ x : N, (u ^ n) • x = 0 := by
-    intro x
-    have := LinearMap.congr_fun hn x
-    simpa [← map_pow] using this
-  have hpowQ : ∀ (k : ℕ) (v : (C s₀).WordModule), (u ^ k) • v = v := by
-    intro k v
-    induction k with
-    | zero => simp
-    | succ k ih => rw [pow_succ, mul_smul, hu', ih]
-  have : Nonempty (Fin (D s₀)) := ⟨⟨0, hpos⟩⟩
-  have : Nontrivial (C s₀).WordModule := (C s₀).wordRep.asModuleEquiv.toEquiv.nontrivial
-  obtain ⟨v, hv⟩ := exists_ne (0 : (C s₀).WordModule)
-  exact hv ((hpowQ n v).symm.trans (hN0 (u ^ n) hpow s₀ hs₀ v))
+    S = ∅ :=
+  finset_eq_empty_of_isSimpleModule_of_forall_sum_trace_evalWord_eq_zero S C
+    (fun s hs => (isIrreducibleAction_and_pos_iff_isSimpleModule (C s)).mp
+      ⟨hirr s hs, dim_pos_of_exists_ne_zero (hlet s hs)⟩)
+    (fun s hs => exists_ofWord_smul_ne_zero_of_exists_ne_zero (hlet s hs)) h
 
 variable {c : ℕ} {C : MPSTensor d c}
 
@@ -99,15 +60,14 @@ theorem eq_zero_of_forall_apply_mul_eq_zero (hirr : Matrix.IsIrreducibleAction C
     E = 0 := by
   let N : Submodule ℂ (Fin c → ℂ) := ⨅ i, LinearMap.ker (Matrix.toLin' (C i))
   have hmem : ∀ v, v ∈ N ↔ ∀ i, C i *ᵥ v = 0 := fun v => by
-    simp [N, Submodule.mem_iInf, Matrix.toLin'_apply]
+    simp [N, Submodule.mem_iInf]
   have hinv : Matrix.IsInvariantSubmodule C N := fun i v hv => by
-    rw [(hmem v).1 hv i]
+    rw [(hmem v).mp hv i]
     exact N.zero_mem
   have hN : N = ⊥ := (hirr N hinv).resolve_right fun htop => by
     obtain ⟨i, hi⟩ := hlet
-    refine hi (Matrix.toLin'.map_eq_zero_iff.1 (LinearMap.ext fun v => ?_))
-    rw [Matrix.toLin'_apply, LinearMap.zero_apply]
-    exact (hmem v).1 (htop ▸ Submodule.mem_top) i
+    refine hi (Matrix.toLin'.map_eq_zero_iff.mp (LinearMap.ext fun v => ?_))
+    simpa using (hmem v).mp (htop ▸ Submodule.mem_top) i
   ext r k
   have hcol : (fun x => E x k) ∈ N := (hmem _).2 fun i => by
     funext x

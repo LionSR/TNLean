@@ -16,13 +16,11 @@ multiplicity of each sector remains outside its bond product.
 ## Main declarations
 
 * `MPOTensor.OrthogonalCommutingSectorFamily`: orthogonally supported commuting
-  bond products for a finite family of MPO tensors.
-* `MPOTensor.ProportionalOrthogonalCommutingSectorFamily`: the corresponding
-  family when each sector operator is a positive scalar multiple of its bond
-  product.
-* `MPOTensor.ProportionalOrthogonalCommutingSectorFamily.mpo_posSemidef_of_two_le`:
+  bond products realizing a finite family of MPO tensors up to positive
+  length-dependent scalars.
+* `MPOTensor.OrthogonalCommutingSectorFamily.mpo_posSemidef_of_two_le`:
   every sector operator of length at least two is positive semidefinite.
-* `MPOTensor.ProportionalOrthogonalCommutingSectorFamily.isMPDO_of_mpo_one_pos`:
+* `MPOTensor.OrthogonalCommutingSectorFamily.isMPDO_of_mpo_one_pos`:
   one-site positivity completes the sector MPDO property.
 * `MPOTensor.OrthogonalCommutingSectorFamily.toGSNNCHData`: the corresponding
   finite-chain GSNNCH sector decomposition.
@@ -32,7 +30,16 @@ multiplicity of each sector remains outside its bond product.
 ## References
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
-  Definition 4.8 and Appendix C.2, Proposition `prop3to4`, lines 1786--1796
+  Definition 4.8 and Appendix C.2, equation `ApprhoNComm` (lines 1641--1665)
+  and Proposition `prop3to4` (lines 1786--1796)
+
+**Scope restriction (supplied orthogonal sectors):** CPSV16 Appendix C.2,
+Proposition `prop3to4`, lines 1786--1796, starts from five blockwise identities;
+the definitions and sufficient-condition theorems in this module assume a
+supplied family of orthogonal projections, supported positive commuting bonds,
+and positive proportional sector-product identities rather than deriving them
+from those five identities. See
+`docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`.
 -/
 
 open scoped ComplexOrder
@@ -42,60 +49,13 @@ namespace MPOTensor
 variable {d g : ℕ} {dim : Fin g → ℕ}
 
 /-- A finite family of positive commuting bond products supported on pairwise
-orthogonal one-site subspaces.
+orthogonal one-site subspaces, realizing each sector operator up to a positive
+scalar at every chain length at least two.
 
-The equality in `realizes_mpo` has scalar one.  Hence the natural
-multiplicities in an outer direct sum are not absorbed into chain-length
-dependent rescalings of the bonds.
-
-These hypotheses suffice for the outer-sector direct sum in arXiv:1606.00608,
-Definition 4.8, lines 829--850.
-
-**Scope restriction (supplied orthogonal sectors):** CPSV16 Appendix C.2,
-Proposition `prop3to4`, lines 1786--1796, starts from five blockwise
-identities; it does not assume this family of orthogonal projections and supported bonds.  See
-`docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`. -/
+This unifies the proportional sector form in arXiv:1606.00608, equation
+`ApprhoNComm`, lines 1641--1665, with its scalar-one specialization used in the
+outer-sector direct sum of Definition 4.8, lines 829--850. -/
 structure OrthogonalCommutingSectorFamily
-    (K : (s : Fin g) → MPOTensor d (dim s)) where
-  /-- The one-site projection of each outer sector.
-  Source: arXiv:1606.00608, lines 838--842 and 1786--1796. -/
-  projection : Fin g → Matrix (Fin d) (Fin d) ℂ
-  /-- Every outer-sector projection is orthogonal.
-  Source: arXiv:1606.00608, lines 838--842. -/
-  projection_isOrthogonal : ∀ s, IsOrthogonalProjection (projection s)
-  /-- Distinct outer sectors have orthogonal one-site spaces.
-  Source: arXiv:1606.00608, lines 838--842. -/
-  projection_orthogonal : ∀ {s t}, s ≠ t → projection s * projection t = 0
-  /-- The commuting bond of each sector.
-  Source: arXiv:1606.00608, lines 843--850 and 1786--1796. -/
-  bondData : Fin g → CommutingBond d
-  /-- Each bond acts on the tensor square of its one-site sector.
-  Source: arXiv:1606.00608, lines 838--850. -/
-  bond_supported : ∀ s,
-    twoSiteSectorProjection (projection s) * (bondData s).bond *
-      twoSiteSectorProjection (projection s) = (bondData s).bond
-  /-- Every sector MPO is exactly the periodic product of its translated bond.
-
-  **Scope restriction (supplied exact sector products):** This field records the
-  product identity needed for the later outer-sector direct sum; it is not derived
-  here from the five hypotheses of CPSV16 Proposition `prop3to4`.  See
-  `docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`. -/
-  realizes_mpo : ∀ s N (hN : 2 ≤ N),
-    mpo (K s) N = (bondData s).product hN
-
-/-- A finite family of positive commuting bond products supported on pairwise
-orthogonal one-site subspaces, with positive proportional realization of each
-sector operator.
-
-This is the proportional sector form in arXiv:1606.00608, equation
-`ApprhoNComm`, lines 1641--1665. The sector scalar may depend on the sector and
-the chain length.
-
-**Scope restriction (supplied orthogonal sectors):** CPSV16 Appendix C.2,
-Proposition `prop3to4`, lines 1786--1796, starts from five blockwise identities;
-it does not assume this family of orthogonal projections and supported bonds.
-See `docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`. -/
-structure ProportionalOrthogonalCommutingSectorFamily
     (K : (s : Fin g) → MPOTensor d (dim s)) where
   /-- The one-site projection of each outer sector.
   Source: arXiv:1606.00608, lines 838--842 and 1641--1665. -/
@@ -114,23 +74,41 @@ structure ProportionalOrthogonalCommutingSectorFamily
   bond_supported : ∀ s,
     twoSiteSectorProjection (projection s) * (bondData s).bond *
       twoSiteSectorProjection (projection s) = (bondData s).bond
-  /-- Every sector MPO is a positive scalar multiple of the periodic product
-  of its translated bond.
+  /-- Every sector MPO is a positive scalar multiple of the periodic product of
+  its translated bond.
   Source: arXiv:1606.00608, equation `ApprhoNComm`, lines 1641--1665. -/
   realizes_mpo : ∀ s N (hN : 2 ≤ N),
     ∃ c : ℝ, 0 < c ∧ mpo (K s) N = (c : ℂ) • (bondData s).product hN
 
-namespace ProportionalOrthogonalCommutingSectorFamily
+namespace OrthogonalCommutingSectorFamily
 
 variable {K : (s : Fin g) → MPOTensor d (dim s)}
 
-/-- Every chain of length at least two in a proportional orthogonal commuting
-sector family is positive semidefinite. The positive commuting bond gives a
-positive product, and the realization rescales it by a positive real number.
+/-- A chosen positive proportionality constant realizing sector `s` at length `N`.
+Source: arXiv:1606.00608, equation `ApprhoNComm`, lines 1641--1665. -/
+noncomputable def scale (F : OrthogonalCommutingSectorFamily K)
+    (s : Fin g) (N : ℕ) (hN : 2 ≤ N) : ℝ :=
+  (F.realizes_mpo s N hN).choose
+
+/-- The chosen sector proportionality constant is positive. -/
+theorem scale_pos (F : OrthogonalCommutingSectorFamily K)
+    (s : Fin g) (N : ℕ) (hN : 2 ≤ N) :
+    0 < F.scale s N hN :=
+  ((F.realizes_mpo s N hN).choose_spec).left
+
+/-- Sector `s` at length `N` is `F.scale s N hN` times its commuting bond product. -/
+theorem mpo_eq_scale_smul_product (F : OrthogonalCommutingSectorFamily K)
+    (s : Fin g) (N : ℕ) (hN : 2 ≤ N) :
+    mpo (K s) N = (F.scale s N hN : ℂ) • (F.bondData s).product hN :=
+  ((F.realizes_mpo s N hN).choose_spec).right
+
+/-- Every chain of length at least two in an orthogonal commuting sector family
+is positive semidefinite. The positive commuting bond gives a positive product,
+and the realization rescales it by a positive real number.
 
 Source: arXiv:1606.00608, equation `ApprhoNComm`, lines 1641--1665. -/
 theorem mpo_posSemidef_of_two_le
-    (F : ProportionalOrthogonalCommutingSectorFamily K)
+    (F : OrthogonalCommutingSectorFamily K)
     (s : Fin g) (N : ℕ) (hN : 2 ≤ N) :
     (mpo (K s) N).PosSemidef := by
   let B := F.bondData s
@@ -151,7 +129,7 @@ one-site case is therefore retained as the sharp additional boundary.
 
 Source: arXiv:1606.00608, equation `ApprhoNComm`, lines 1641--1665. -/
 theorem isMPDO_of_mpo_one_pos
-    (F : ProportionalOrthogonalCommutingSectorFamily K)
+    (F : OrthogonalCommutingSectorFamily K)
     (hOne : ∀ s, (mpo (K s) 1).PosSemidef) :
     ∀ s, IsMPDO (K s) := by
   intro s N hN
@@ -160,35 +138,11 @@ theorem isMPDO_of_mpo_one_pos
     exact hOne s
   · exact F.mpo_posSemidef_of_two_le s N (by omega)
 
-end ProportionalOrthogonalCommutingSectorFamily
-
-namespace OrthogonalCommutingSectorFamily
-
-variable {K : (s : Fin g) → MPOTensor d (dim s)}
-
-/-- An exact orthogonal commuting sector family is a proportional family with
-normalization scalar one.
-
-Source: arXiv:1606.00608, equation `ApprhoNComm`, lines 1641--1665. -/
-noncomputable def toProportional (F : OrthogonalCommutingSectorFamily K) :
-    ProportionalOrthogonalCommutingSectorFamily K :=
-  { F with
-    realizes_mpo := by
-      intro s N hN
-      refine ⟨1, zero_lt_one, ?_⟩
-      simpa using F.realizes_mpo s N hN }
-
 /-- The finite-chain GSNNCH decomposition determined by orthogonally supported
-commuting sector bonds and their natural multiplicities.
+commuting sector bonds and their natural multiplicities, absorbing each sector's
+positive length-dependent scalar into its bond.
 
-This constructs the finite-chain decomposition from the supplied sector bonds in
-arXiv:1606.00608,
-Definition 4.8, lines 829--850.
-
-**Scope restriction (supplied orthogonal sectors):** This definition does not
-derive the orthogonal sectors from the five hypotheses of CPSV16 Appendix C.2,
-Proposition `prop3to4`, lines 1786--1796.  See
-`docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`. -/
+Source: arXiv:1606.00608, Definition 4.8, lines 829--850. -/
 noncomputable def toGSNNCHData (F : OrthogonalCommutingSectorFamily K)
     (multiplicity : Fin g → ℕ) (N : ℕ) (hN : 2 ≤ N) : GSNNCHData d N where
   hN := hN
@@ -197,42 +151,44 @@ noncomputable def toGSNNCHData (F : OrthogonalCommutingSectorFamily K)
   sectorProjection := F.projection
   sectorProjection_isOrthogonal := F.projection_isOrthogonal
   sectorProjection_orthogonal := fun hst ↦ F.projection_orthogonal hst
-  bond := fun s ↦ (F.bondData s).bond
-  bond_pos := fun s ↦ (F.bondData s).bond_pos
-  bond_supported := F.bond_supported
-  neighboring_comm := fun s ↦
-    (F.bondData s).bond_comm hN ⟨0, by omega⟩ ⟨1, by omega⟩
+  bond := fun s ↦ (((F.scale s N hN) ^ (N : ℝ)⁻¹ : ℝ) : ℂ) • (F.bondData s).bond
+  bond_pos := fun s ↦ (F.bondData s).bond_pos.smul
+    (by exact_mod_cast Real.rpow_nonneg (F.scale_pos s N hN).le (N : ℝ)⁻¹)
+  bond_supported := fun s ↦ by
+    simp only [Matrix.mul_smul, Matrix.smul_mul]
+    rw [F.bond_supported s]
+  neighboring_comm := fun s ↦ by
+    simp only [ManyBody.placeAlong_smul, Matrix.mul_smul, Matrix.smul_mul]
+    rw [(F.bondData s).bond_comm hN ⟨0, by omega⟩ ⟨1, by omega⟩]
 
-/-- The sector product in the induced GSNNCH decomposition is the prescribed
-commuting bond product.
+/-- The sector product in the induced GSNNCH decomposition equals the sector MPO.
 
 Source: arXiv:1606.00608, equation `rhoNCommv2`, lines 843--850. -/
 @[simp] theorem toGSNNCHData_sectorProduct
     (F : OrthogonalCommutingSectorFamily K) (multiplicity : Fin g → ℕ)
     (N : ℕ) (hN : 2 ≤ N) (s : Fin g) :
-    (F.toGSNNCHData multiplicity N hN).sectorProduct s =
-      (F.bondData s).product hN := by
-  rfl
+    (F.toGSNNCHData multiplicity N hN).sectorProduct s = mpo (K s) N := by
+  simp only [GSNNCHData.sectorProduct, GSNNCHData.bondAt, toGSNNCHData, ManyBody.placeAlong_smul]
+  rw [List.prod_ofFn_smul]
+  have hroot : (F.scale s N hN ^ (N : ℝ)⁻¹) ^ N = F.scale s N hN :=
+    Real.rpow_inv_natCast_pow (F.scale_pos s N hN).le (by omega)
+  rw [show (∏ _i : Fin N, (((F.scale s N hN) ^ (N : ℝ)⁻¹ : ℝ) : ℂ)) =
+      ((((F.scale s N hN) ^ (N : ℝ)⁻¹) ^ N : ℝ) : ℂ) by simp, hroot]
+  exact (F.mpo_eq_scale_smul_product s N hN).symm
 
 /-- The unnormalized state of the induced GSNNCH decomposition is the
 multiplicity-weighted sum of the sector MPOs.
 
-**Scope restriction (identity for supplied sector data):** This is an algebraic
-consequence of `OrthogonalCommutingSectorFamily`; it is not the implication from
-the five printed hypotheses of CPSV16 Appendix C.2, Proposition `prop3to4`,
-lines 1786--1796.  See
-`docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`. -/
+Source: arXiv:1606.00608, Definition 4.8, lines 829--850. -/
 theorem toGSNNCHData_unnormalizedState
     (F : OrthogonalCommutingSectorFamily K) (multiplicity : Fin g → ℕ)
     (N : ℕ) (hN : 2 ≤ N) :
     (F.toGSNNCHData multiplicity N hN).unnormalizedState =
       ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N := by
-  change (∑ s : Fin g, (multiplicity s : ℂ) •
-      (F.bondData s).product hN) =
-    ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N
-  apply Finset.sum_congr rfl
-  intro s _
-  rw [F.realizes_mpo s N hN]
+  rw [GSNNCHData.unnormalizedState]
+  exact Finset.sum_congr rfl fun s _ ↦ by
+    rw [F.toGSNNCHData_sectorProduct multiplicity N hN s]
+    rfl
 
 end OrthogonalCommutingSectorFamily
 
@@ -240,13 +196,7 @@ end OrthogonalCommutingSectorFamily
 products has the GSNNCH form of arXiv:1606.00608, Definition 4.8, at every
 chain length at least two.
 
-This is a sufficient-condition theorem once the orthogonal sectors, supported
-positive bonds, and exact sector-product identities have been supplied.
-
-**Scope restriction (supplied outer sectors):** CPSV16 Appendix C.2,
-Proposition `prop3to4`, lines 1786--1796, starts from five blockwise
-identities and does not assume these projections and bonds.  See
-`docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`. -/
+Source: arXiv:1606.00608, Definition 4.8, lines 829--850. -/
 theorem hasGSNNCHForm_of_orthogonalCommutingSectorFamily
     {D : ℕ} (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
     (multiplicity : Fin g → ℕ) (F : OrthogonalCommutingSectorFamily K)
@@ -262,13 +212,7 @@ theorem hasGSNNCHForm_of_orthogonalCommutingSectorFamily
 commuting bond products, the original tensor has the GSNNCH form with the BNT
 copy numbers as its natural multiplicities.
 
-This is a sufficient-condition theorem using a supplied
-`OrthogonalCommutingSectorFamily` and the positive-length BNT sum.
-
-**Scope restriction (supplied BNT sector family):** The hypotheses are stronger
-than the five blockwise identities printed in CPSV16 Appendix C.2,
-Proposition `prop3to4`, lines 1786--1796.  See
-`docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`. -/
+Source: arXiv:1606.00608, Definition 4.8, lines 829--850. -/
 theorem hasGSNNCHForm_of_commonWeightAbsorbedBasis
     {D : ℕ} (M : MPOTensor d D)
     (S : MPSTensor.SectorDecomposition (Fin d × Fin d))

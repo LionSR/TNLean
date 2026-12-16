@@ -100,9 +100,9 @@ private theorem firstSiteMatrix_mul_placeAlong_twoSiteSectorProjection_zero
     rw [ite_eq_right hAgree]
     simp
 
-private theorem ProportionalOrthogonalCommutingSectorFamily.firstSiteMatrix_mul_mpo
+private theorem OrthogonalCommutingSectorFamily.firstSiteMatrix_mul_mpo
     {K : (s : Fin g) → MPOTensor d (dim s)}
-    (F : ProportionalOrthogonalCommutingSectorFamily K) (s : Fin g)
+    (F : OrthogonalCommutingSectorFamily K) (s : Fin g)
     (n : ℕ) (hn : 0 < n) :
     firstSiteMatrix (F.projection s) n * mpo (K s) (n + 1) =
       mpo (K s) (n + 1) := by
@@ -154,51 +154,27 @@ The positive scalar in the sector realization cancels from the normalized
 operator.
 
 Source: arXiv:1606.00608, equation `ApprhoNComm`, lines 1641--1665. -/
-theorem
-    ProportionalOrthogonalCommutingSectorFamily.firstSiteMatrix_mul_normalizedMPO
+theorem OrthogonalCommutingSectorFamily.firstSiteMatrix_mul_normalizedMPO
     {K : (s : Fin g) → MPOTensor d (dim s)}
-    (F : ProportionalOrthogonalCommutingSectorFamily K) (s : Fin g)
+    (F : OrthogonalCommutingSectorFamily K) (s : Fin g)
     (n : ℕ) (hn : 0 < n) :
     firstSiteMatrix (F.projection s) n * normalizedMPO (K s) (n + 1) =
       normalizedMPO (K s) (n + 1) := by
   simp only [normalizedMPO, Matrix.mul_smul,
     F.firstSiteMatrix_mul_mpo s n hn]
 
-/-- A proportionally realized bond product supported on a one-site sector
-remains supported on that sector after taking any nonempty prefix marginal of
-a chain of length at least two.
+/-- A commuting bond product supported on a one-site sector remains supported
+on that sector after taking any nonempty prefix marginal of a chain of length
+at least two.
 
 The proof uses only projection idempotence, bond support, and positive
 proportional realization. It does not use the saturated area law or zero
 correlation length.
 
-Local consequence of the proportional sector form in arXiv:1606.00608,
-equation `ApprhoNComm`, lines 1641--1665, used in the final direct-sum
-inference at lines 1801--1808. -/
-theorem
-    ProportionalOrthogonalCommutingSectorFamily.firstSiteMatrix_mul_reducedBlockState
-    {K : (s : Fin g) → MPOTensor d (dim s)}
-    (F : ProportionalOrthogonalCommutingSectorFamily K) (s : Fin g)
-    {N L : ℕ} (hN : 2 ≤ N) (hL : L + 1 ≤ N) :
-    firstSiteMatrix (F.projection s) L *
-        reducedBlockState (K s) N (L + 1) hL =
-      reducedBlockState (K s) N (L + 1) hL := by
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : N ≠ 0)
-  apply firstSiteMatrix_mul_reducedBlockState_of_mul_normalizedMPO
-  exact F.firstSiteMatrix_mul_normalizedMPO s n (by omega)
-
-/-- A bond product supported on a one-site sector remains supported on that
-sector after taking any nonempty prefix marginal of a chain of length at least
-two.
-
-The proof uses only projection idempotence, `bond_supported`, and
-`realizes_mpo`; it does not use the saturated area law or zero correlation
-length.  Thus it is independent of the BNT projectors whose current
-construction uses saturated-area-law input.
-
 Local consequence of the sector support in CPSV16, Definition 4.8,
-lines 838--850, used in the final direct-sum inference at lines 1801--1808.
-The paper does not state this marginal-support identity separately; see
+lines 838--850, and equation `ApprhoNComm`, lines 1641--1665, used in the final
+direct-sum inference at lines 1801--1808. The paper does not state this
+marginal-support identity separately; see
 `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
 theorem OrthogonalCommutingSectorFamily.firstSiteMatrix_mul_reducedBlockState
     {K : (s : Fin g) → MPOTensor d (dim s)}
@@ -207,7 +183,9 @@ theorem OrthogonalCommutingSectorFamily.firstSiteMatrix_mul_reducedBlockState
     firstSiteMatrix (F.projection s) L *
         reducedBlockState (K s) N (L + 1) hL =
       reducedBlockState (K s) N (L + 1) hL := by
-  exact F.toProportional.firstSiteMatrix_mul_reducedBlockState s hN hL
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : N ≠ 0)
+  apply firstSiteMatrix_mul_reducedBlockState_of_mul_normalizedMPO
+  exact F.firstSiteMatrix_mul_normalizedMPO s n (by omega)
 
 /-- A positive proportional finite sum of proportionally realized orthogonal
 commuting sectors satisfies the saturated area law when every sector does.
@@ -227,7 +205,7 @@ theorem isSAL_of_proportionalOrthogonalCommutingSectorFamily
     (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
     (multiplicity : Fin g → ℕ) [Nonempty (Fin g)]
     (hmultiplicity : ∀ s, 0 < multiplicity s)
-    (F : ProportionalOrthogonalCommutingSectorFamily K)
+    (F : OrthogonalCommutingSectorFamily K)
     (hM : ∀ (N : ℕ), 0 < N → ∃ c : ℝ, 0 < c ∧
       mpo M N =
         (c : ℂ) • ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N)
@@ -266,7 +244,7 @@ theorem isSAL_of_orthogonalCommutingSectorFamily
     (hSectorSAL : ∀ s, IsSAL (K s)) :
     IsSAL M := by
   apply isSAL_of_proportionalOrthogonalCommutingSectorFamily M K multiplicity
-    hmultiplicity F.toProportional
+    hmultiplicity F
   · intro N hN
     exact ⟨1, zero_lt_one, by simpa using hM N hN⟩
   · exact hSectorSAL
@@ -292,7 +270,7 @@ theorem
     (M : MPOTensor d D) (K : (s : Fin g) → MPOTensor d (dim s))
     (multiplicity : Fin g → ℕ) [Nonempty (Fin g)]
     (hmultiplicity : ∀ s, 0 < multiplicity s)
-    (F : ProportionalOrthogonalCommutingSectorFamily K)
+    (F : OrthogonalCommutingSectorFamily K)
     (hM : ∀ (N : ℕ), 0 < N → ∃ c : ℝ, 0 < c ∧
       mpo M N =
         (c : ℂ) • ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N)
@@ -387,7 +365,7 @@ theorem
       ¬ IsNilpotent (physTraceTransfer (S.basis j)))
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     [Nonempty (Fin S.basisCount)]
-    (F : ProportionalOrthogonalCommutingSectorFamily
+    (F : OrthogonalCommutingSectorFamily
       (fun s ↦ S.commonWeightAbsorbedBasis hWeight s))
     (hOne : ∀ s,
       (mpo (S.commonWeightAbsorbedBasis hWeight s) 1).PosSemidef)

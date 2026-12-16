@@ -56,14 +56,15 @@ noncomputable def toCoefficientRescaledGSNNCHData
   sectorProjection_isOrthogonal := F.projection_isOrthogonal
   sectorProjection_orthogonal := fun hst ↦ F.projection_orthogonal hst
   bond := fun s ↦
-    ((coefficientRoot (multiplicity s) N (coefficient s) : ℝ) : ℂ) •
+    ((coefficientRoot (multiplicity s) N (coefficient s * F.scale s N hN) : ℝ) : ℂ) •
       (F.bondData s).bond
   bond_pos := by
     intro s
     exact (F.bondData s).bond_pos.smul
       (by
         exact_mod_cast Real.rpow_nonneg
-          (div_nonneg (hCoefficient s) (by exact_mod_cast (hMultiplicity s).le))
+          (div_nonneg (mul_nonneg (hCoefficient s) (F.scale_pos s N hN).le)
+            (by exact_mod_cast (hMultiplicity s).le))
           (N : ℝ)⁻¹)
   bond_supported := by
     intro s
@@ -91,17 +92,17 @@ theorem toCoefficientRescaledGSNNCHData_sectorProduct
   rw [List.prod_ofFn_smul]
   have hN0 : N ≠ 0 := by omega
   have hroot :
-      (coefficientRoot (multiplicity s) N (coefficient s)) ^ N =
-        coefficient s / multiplicity s := by
+      (coefficientRoot (multiplicity s) N (coefficient s * F.scale s N hN)) ^ N =
+        coefficient s * F.scale s N hN / multiplicity s := by
     exact Real.rpow_inv_natCast_pow
-      (div_nonneg (hCoefficient s) (Nat.cast_nonneg _)) hN0
+      (div_nonneg (mul_nonneg (hCoefficient s) (F.scale_pos s N hN).le) (Nat.cast_nonneg _)) hN0
   rw [show (∏ _i : Fin N,
-      ((coefficientRoot (multiplicity s) N (coefficient s) : ℝ) : ℂ)) =
-        (((coefficientRoot (multiplicity s) N (coefficient s)) ^ N : ℝ) : ℂ) by
-          simp]
-  rw [hroot]
-  rw [F.realizes_mpo s N hN]
-  rfl
+      ((coefficientRoot (multiplicity s) N (coefficient s * F.scale s N hN) : ℝ) : ℂ)) =
+        (((coefficientRoot (multiplicity s) N
+          (coefficient s * F.scale s N hN)) ^ N : ℝ) : ℂ) by simp,
+    hroot, mul_div_right_comm, Complex.ofReal_mul, mul_smul]
+  exact congrArg (((coefficient s / multiplicity s : ℝ) : ℂ) • ·)
+    (F.mpo_eq_scale_smul_product s N hN).symm
 
 /-- The state represented by the rescaled GSNNCH data is the prescribed
 nonnegative linear combination of the orthogonal sector MPOs. The natural

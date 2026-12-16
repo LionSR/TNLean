@@ -742,7 +742,9 @@ theorem nonempty_orthogonalCommutingSectorFamily_uncompressed
      bond_supported := fun s ↦ (F s).supportedPhysicalBond_supported (P s) (hP s)
        (hInjective s) (fun β α ↦ (hSupport s β α).1) (hη s)
      realizes_mpo := fun s _ hN ↦
-       (F s).mpo_eq_product_supportedPhysicalBond (hInjective s) (hη s) hN }⟩
+       ⟨1, zero_lt_one, by
+         rw [Complex.ofReal_one, one_smul]
+         exact (F s).mpo_eq_product_supportedPhysicalBond (hInjective s) (hη s) hN⟩ }⟩
 
 /-- Compression-free proof of CPSV16 Proposition `prop3to4`: the five BNT
 physical-sector identities imply the GSNNCH form directly in the original

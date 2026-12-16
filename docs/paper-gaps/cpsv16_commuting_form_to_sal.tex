@@ -755,22 +755,20 @@ nonempty sector marginal, and positive natural multiplicities. It must not be
 presented as a proof that GSNNCH alone implies SAL.
 
 The structure
-\leanid{MPOTensor.ProportionalOrthogonalCommutingSectorFamily}
+\leanid{MPOTensor.OrthogonalCommutingSectorFamily}
 records fixed one-site projections and commuting sector products whose
 periodic products realize the sector operators up to positive scalars.
 Projection idempotence, bond support, and positive proportional realization
 show that the normalized sector chain and every nonempty sector marginal on a
 chain of length at least two are supported on the matching first-site
 projection. These results are
-\leanid{MPOTensor.ProportionalOrthogonalCommutingSectorFamily.%
+\leanid{MPOTensor.OrthogonalCommutingSectorFamily.%
 firstSiteMatrix_mul_normalizedMPO}
 and
-\leanid{MPOTensor.ProportionalOrthogonalCommutingSectorFamily.%
+\leanid{MPOTensor.OrthogonalCommutingSectorFamily.%
 firstSiteMatrix_mul_reducedBlockState}.
 The scalar passes through the first-site action and cancels under trace
-normalization. The earlier
-\leanid{MPOTensor.OrthogonalCommutingSectorFamily} is the scalar-one
-specialization. The chain-length restriction suffices because the
+normalization. The chain-length restriction suffices because the
 mutual-information comparison in SAL uses only chains of length at least four.
 
 The sector-family structure contains neither the outer tensor nor its
@@ -845,13 +843,13 @@ source ZCL descends to each absorbed sector through
 remaining positivity question is the chain length not covered by the
 commuting-bond product formula.
 
-The proportional orthogonal commuting sector family records a positive
+The orthogonal commuting sector family records a positive
 commuting bond whose periodic product is proportional to the sector operator
 by a positive scalar for every $N\geq2$. Hence
-\leanid{MPOTensor.ProportionalOrthogonalCommutingSectorFamily.%
+\leanid{MPOTensor.OrthogonalCommutingSectorFamily.%
 mpo_posSemidef_of_two_le}
 proves positivity at every such length. The theorem
-\leanid{MPOTensor.ProportionalOrthogonalCommutingSectorFamily.%
+\leanid{MPOTensor.OrthogonalCommutingSectorFamily.%
 isMPDO_of_mpo_one_pos}
 shows that the remaining sharp interface is
 \begin{align}
