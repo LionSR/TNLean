@@ -26,7 +26,7 @@ $\Id$ for the identity operator on each spectator space, it chooses explicit
 $k$-site blocked gates
 \begin{align}
     u^{(k)} & = (\Id\otimes v^{\otimes(k-1)}\otimes\Id)u^{\otimes k},
-    \label{eq:mpu_printed_blocking_square_scope_input_gate}            \\
+    \label{eq:mpu_printed_blocking_square_scope_input_gate}           \\
     v^{(k)} & = \Id^{\otimes(k-1)}\otimes v\otimes\Id^{\otimes(k-1)}.
     \label{eq:mpu_printed_blocking_square_scope_output_gate}
 \end{align}
@@ -35,16 +35,15 @@ four-spin unwinding, and sequential-unwinding consequences were formalized only
 for supplied square two-site standard forms with both intermediate dimensions
 equal to the physical dimension ($\ell=r=d$), and the unwinding and local
 criterion steps additionally assumed a canonical-form-II ambient presentation
-of the tensor $W$.\footnote{Earlier square-gate declarations in
-    \doclink{TNLean/MPS/MPU/Symmetry/TimeReversal/PrintedBlockingHalfFactors},
-    \doclink{TNLean/MPS/MPU/Symmetry/TimeReversal/BlockingUnwinding}, and
+of the tensor $W$.\footnote{Earlier square-gate unwinding declarations in
+    \doclink{TNLean/MPS/MPU/Symmetry/TimeReversal/BlockingUnwinding} and
     \doclink{TNLean/MPS/MPU/Symmetry/TimeReversal/SequentialBlockingUnwinding}:
-    \leanid{MPOTensor.TwoSiteStandardFormData.printedBlock},
-    \leanid{MPOTensor.TwoSiteStandardFormData.printedBlocking_trace_eq_intrinsic},
-    \leanid{MPOTensor.TwoSiteStandardFormData.printed_blocking_trace_parity},
-    \leanid{MPOTensor.TwoSiteStandardFormData.exists_unwind_dagger_trick},
+    \leanid{MPOTensor.TwoSiteStandardFormData.exists_unwind_dagger_trick}
     and
-    \leanid{MPOTensor.TwoSiteStandardFormData.exists_printed_sequential_unwinding}.}
+    \leanid{MPOTensor.TwoSiteStandardFormData.exists_printed_sequential_unwinding}.
+    The former square-only printed blocking construction has been retired onto
+    the general rectangular construction in
+    \doclink{TNLean/MPS/MPU/Symmetry/TimeReversal/RectangularPrintedBlocking}.}
 In general, a supplied two-site standard form allows arbitrary positive
 intermediate dimensions $\ell,r$ with $\ell r=d^2$ and rectangular unitary
 gates $u,v$ in an arbitrary ambient tensor $W$. Removing the square-gate scope
@@ -76,7 +75,7 @@ supplied tensor:\footnote{Resolution declarations live in
           \begin{align}
               u^{(k)} & = (\Id_\ell\otimes v^{\otimes(k-1)}\otimes\Id_r)
               u^{\otimes k},
-              \label{eq:mpu_printed_blocking_square_scope_rect_input}  \\
+              \label{eq:mpu_printed_blocking_square_scope_rect_input}    \\
               v^{(k)} & = \Id_{d^{k-1}}\otimes v\otimes\Id_{d^{k-1}},
               \label{eq:mpu_printed_blocking_square_scope_rect_output}
           \end{align}
@@ -85,10 +84,10 @@ supplied tensor:\footnote{Resolution declarations live in
           $\widehat X_1^{(k)}=\Id_{d^{k-1}}\otimes X_1$, and the original
           virtual bond space retained unchanged. Neither time-reversal symmetry
           nor a canonical ambient presentation is assumed. When $\ell=r=d$,
-          these blocked gates agree entrywise with the earlier square printed
-          blocked gates after canonical relabelling of the intermediate
-          legs.\footnote{Rectangular construction and square-agreement
-              declarations:
+          these blocked gates agree entrywise with the finite-spin printed
+          circuits after canonical relabelling of the intermediate legs and
+          half-word coordinates.\footnote{Rectangular construction and
+              square-agreement declarations:
               \leanid{MPOTensor.rectangularHalfWordEquiv},
               \leanid{MPOTensor.rectangularPrintedBlockedPhysicalEquiv},
               \leanid{MPOTensor.rectangularPrintedBlockedInputGate},
@@ -100,7 +99,7 @@ supplied tensor:\footnote{Resolution declarations live in
               \leanid{MPOTensor.TwoSiteStandardFormData.rectangularPrintedBlocked_input_contraction},
               \leanid{MPOTensor.TwoSiteStandardFormData.rectangularPrintedBlock},
               and
-              \leanid{MPOTensor.rectangularPrintedBlockedGates_eq_printedBlockedGates}.}
+              \leanid{MPOTensor.rectangularPrintedBlockedGates_eq_printedCircuits}.}
 
     \item \emph{Rectangular trace equality and trace parity.} Write
           $W^{(N)}$ for the periodic operator of $W$ on a ring of $N$ sites,

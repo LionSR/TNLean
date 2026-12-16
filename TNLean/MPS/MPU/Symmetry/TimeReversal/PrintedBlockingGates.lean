@@ -397,4 +397,128 @@ theorem printedInputCircuit_succ {d : ℕ} (k : ℕ) (hk : 0 < k)
   congr
   omega
 
+private theorem consecutive_pair_product_apply {d n p m : ℕ} (hp : p + 2 * m ≤ n)
+    (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (x y : Fin n → Fin d) :
+    (List.ofFn fun j : Fin m ↦ printedPairGate n (p + 2 * j.val)
+      (by have := j.isLt; omega) A).prod x y =
+      if ∀ i : Fin n, i.val < p ∨ p + 2 * m ≤ i.val → x i = y i then
+        ∏ j : Fin m, A (x ⟨p + 2 * j.val, by have := j.isLt; omega⟩,
+          x ⟨p + 2 * j.val + 1, by have := j.isLt; omega⟩)
+          (y ⟨p + 2 * j.val, by have := j.isLt; omega⟩,
+            y ⟨p + 2 * j.val + 1, by have := j.isLt; omega⟩)
+      else 0 := by
+  let e (j : Fin m) (t : Fin 2) : Fin n :=
+    ⟨p + 2 * j.val + t.val, by have := j.isLt; have := t.isLt; omega⟩
+  have he (j : Fin m) : Function.Injective (e j) := fun t t' htt ↦ by
+    have h := congrArg Fin.val htt
+    dsimp only [e] at h
+    exact Fin.ext (by omega)
+  have hd (j j' : Fin m) (hne : j ≠ j') : Disjoint (Set.range (e j)) (Set.range (e j')) := by
+    refine Set.disjoint_left.mpr ?_
+    rintro _ ⟨t, rfl⟩ ⟨t', hh⟩
+    have h := congrArg Fin.val hh
+    dsimp only [e] at h
+    have := t.isLt
+    have := t'.isLt
+    exact hne (Fin.ext (by omega))
+  let B := Matrix.reindex (finTwoArrowEquiv (Fin d)).symm (finTwoArrowEquiv (Fin d)).symm A
+  have hg (j : Fin m) : printedPairGate n (p + 2 * j.val) (by have := j.isLt; omega) A =
+      ManyBody.placeAlong (X := fun _ ↦ Fin d) ⟨e j, he j⟩ B := rfl
+  have hc : ((Finset.univ : Finset (Fin m)) : Set (Fin m)).Pairwise
+      (Function.onFun Commute fun j ↦
+        ManyBody.placeAlong (X := fun _ ↦ Fin d) ⟨e j, he j⟩ B) :=
+    fun j _ j' _ hne ↦ ManyBody.commute_placeAlong_of_disjoint _
+      (by rw [← Finset.disjoint_coe]; simpa using hd j j' hne) _ _
+  have hprod : (List.ofFn fun j : Fin m ↦
+        ManyBody.placeAlong (X := fun _ ↦ Fin d) ⟨e j, he j⟩ B).prod =
+      Finset.univ.noncommProd
+        (fun j ↦ ManyBody.placeAlong (X := fun _ ↦ Fin d) ⟨e j, he j⟩ B) hc := by
+    have hc' : ((List.finRange m).toFinset : Set (Fin m)).Pairwise
+        (Function.onFun Commute fun j ↦
+          ManyBody.placeAlong (X := fun _ ↦ Fin d) ⟨e j, he j⟩ B) := by
+      simpa only [List.toFinset_finRange] using hc
+    simpa only [List.toFinset_finRange, List.ofFn_eq_map] using
+      (Finset.noncommProd_toFinset (List.finRange m) _ hc' (List.nodup_finRange m)).symm
+  simp_rw [hg]
+  rw [hprod, noncommProd_placeAlong_apply e he (fun _ ↦ B) _ (fun j _ j' _ hne ↦ hd j j' hne)]
+  have hout : (∀ i : Fin n, (∀ j ∈ (Finset.univ : Finset (Fin m)), ∀ t, e j t ≠ i) →
+      x i = y i) ↔ ∀ i : Fin n, i.val < p ∨ p + 2 * m ≤ i.val → x i = y i := by
+    constructor
+    · intro h i hi
+      refine h i fun j _ t ht ↦ ?_
+      have hval := congrArg Fin.val ht
+      dsimp only [e] at hval
+      have := j.isLt; have := t.isLt
+      rcases hi with hi | hi <;> omega
+    · intro h i hi
+      apply h i
+      by_contra hnot
+      have hr : p ≤ i.val ∧ i.val < p + 2 * m := by omega
+      exact hi ⟨(i.val - p) / 2, by omega⟩ (Finset.mem_univ _) ⟨(i.val - p) % 2, by omega⟩
+        (Fin.ext (by dsimp only [e]; omega))
+  by_cases hx : ∀ i : Fin n, (∀ j ∈ (Finset.univ : Finset (Fin m)), ∀ t, e j t ≠ i) →
+      x i = y i
+  · rw [ite_eq_left hx, ite_eq_left (hout.mp hx)]
+    exact Finset.prod_congr rfl fun _ _ ↦ rfl
+  · rw [ite_eq_right hx, ite_eq_right (fun h ↦ hx (hout.mpr h))]
+
+/-- The fully covering unshifted layer is the tensor product of its pair
+entries, in original-spin order. Source: arXiv:1703.09188, lines 1689--1694. -/
+theorem printedCellLayer_full_apply {d k : ℕ}
+    (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
+    (x y : Fin (2 * k) → Fin d) :
+    printedCellLayer k 0 k (by omega) A x y =
+      ∏ j : Fin k, A (x ⟨2 * j.val, by have := j.isLt; omega⟩,
+        x ⟨2 * j.val + 1, by have := j.isLt; omega⟩)
+        (y ⟨2 * j.val, by have := j.isLt; omega⟩,
+          y ⟨2 * j.val + 1, by have := j.isLt; omega⟩) := by
+  have hcov : ∀ i : Fin (2 * k), i.val < 0 ∨ 0 + 2 * k ≤ i.val → x i = y i :=
+    fun i hi ↦ by have := i.isLt; omega
+  have h := consecutive_pair_product_apply (n := 2 * k) (p := 0) (m := k) (by omega) A x y
+  rw [ite_eq_left hcov] at h
+  have hl : printedCellLayer k 0 k (by omega) A =
+      (List.ofFn fun j : Fin k ↦ printedPairGate (2 * k) (0 + 2 * j.val)
+        (by have := j.isLt; omega) A).prod := by
+    unfold printedCellLayer
+    exact printedPairGate_prod_congr (fun j ↦ by omega) A
+  rw [hl, h]
+  exact Finset.prod_congr rfl fun _ _ ↦ by simp only [Nat.zero_add]
+
+/-- The internal shifted layer fixes the first and last original spins;
+its remaining entries are the product of the shifted pair entries.
+Source: arXiv:1703.09188, lines 1689--1694. -/
+theorem printedLinkLayer_full_apply {d k : ℕ}
+    (A : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
+    (x y : Fin (2 * (k + 1)) → Fin d) :
+    printedLinkLayer (k + 1) 0 k (by omega) A x y =
+      if x ⟨0, by omega⟩ = y ⟨0, by omega⟩ ∧
+          x ⟨2 * k + 1, by omega⟩ = y ⟨2 * k + 1, by omega⟩ then
+        ∏ j : Fin k, A (x ⟨2 * j.val + 1, by have := j.isLt; omega⟩,
+          x ⟨2 * j.val + 2, by have := j.isLt; omega⟩)
+          (y ⟨2 * j.val + 1, by have := j.isLt; omega⟩,
+            y ⟨2 * j.val + 2, by have := j.isLt; omega⟩)
+      else 0 := by
+  have hout : (∀ i : Fin (2 * (k + 1)), i.val < 1 ∨ 1 + 2 * k ≤ i.val → x i = y i) ↔
+      x ⟨0, by omega⟩ = y ⟨0, by omega⟩ ∧
+        x ⟨2 * k + 1, by omega⟩ = y ⟨2 * k + 1, by omega⟩ := by
+    constructor
+    · intro h
+      exact ⟨h ⟨0, by omega⟩ (Or.inl (by change 0 < 1; omega)),
+        h ⟨2 * k + 1, by omega⟩ (Or.inr (by change 1 + 2 * k ≤ 2 * k + 1; omega))⟩
+    · rintro ⟨hfirst, hlast⟩ i hi
+      have := i.isLt
+      rcases hi with hi | hi
+      · simpa only [show i = ⟨0, by omega⟩ from Fin.ext (by dsimp; omega)] using hfirst
+      · simpa only [show i = ⟨2 * k + 1, by omega⟩ from Fin.ext (by dsimp; omega)] using hlast
+  have h := consecutive_pair_product_apply (n := 2 * (k + 1)) (p := 1) (m := k) (by omega) A x y
+  simp only [hout] at h
+  have hl : printedLinkLayer (k + 1) 0 k (by omega) A =
+      (List.ofFn fun j : Fin k ↦ printedPairGate (2 * (k + 1)) (1 + 2 * j.val)
+        (by have := j.isLt; omega) A).prod := by
+    unfold printedLinkLayer
+    exact printedPairGate_prod_congr (fun j ↦ by omega) A
+  rw [hl, h]
+  congr 1
+  exact Finset.prod_congr rfl fun j _ ↦ by simp only [show 1 + 2 * j.val = 2 * j.val + 1 by omega]
+
 end MPOTensor

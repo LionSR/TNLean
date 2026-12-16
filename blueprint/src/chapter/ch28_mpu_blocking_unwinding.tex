@@ -103,9 +103,9 @@ from these particular representatives.
 \subsection{Finite circuits at arbitrary blocking length}
 
 All spin labels in this subsection refer to the original spins, ordered
-from left to right. The identities below concern finite matrices. For supplied
-square standard-form data, the final construction below identifies these
-matrices with the standard form of the actual arbitrarily blocked tensor.
+from left to right. The identities below concern finite matrices. In the
+square case $\ell=r=d$, the rectangular printed blocking construction below
+identifies these finite-spin circuits with the blocked standard-form gates.
 
 \begin{definition}[Placed pair gates and consecutive layers]
     \label{def:mpu_printed_layers}
@@ -190,6 +190,22 @@ matrices with the standard form of the actual arbitrarily blocked tensor.
     Products and placements preserve unitarity. For the extension
     identity, split off the last gate of each layer. The new shifted gate
     commutes with all preceding shifted gates; move it to the left.
+\end{proof}
+
+\begin{lemma}[Entries of the open layers]
+    \label{lem:mpu_printed_open_layer_entries}
+    \lean{MPOTensor.printedCellLayer_full_apply, MPOTensor.printedLinkLayer_full_apply}
+    \leanok
+    \uses{def:mpu_printed_layers}
+    The entry of $C_{0,k}(u)$ is the product of the $k$ unshifted pair
+    entries. The entry of $L_{0,k-1}(v)$ is the product of the $k-1$
+    internal shifted pair entries when the first and last row spins agree
+    with their column spins, and is zero otherwise.
+\end{lemma}
+\begin{proof}\leanok
+    The ranges of the pair placements are disjoint. The product-entry
+    formula for disjoint placements leaves exactly the exterior
+    Kronecker deltas; the unshifted layer covers the whole chain.
 \end{proof}
 
 \subsection{Every step of the sequential unwinding}
@@ -312,210 +328,14 @@ matrices with the standard form of the actual arbitrarily blocked tensor.
     Lemma~\ref{lem:mpu_printed_sequential_unwinding} at each length.
 \end{proof}
 
-\subsection{The actual blocked tensor and its printed standard form}
-
-\begin{lemma}[Entries of the open layers]
-    \label{lem:mpu_printed_open_layer_entries}
-    \lean{MPOTensor.printedCellLayer_full_apply, MPOTensor.printedLinkLayer_full_apply}
-    \leanok
-    \uses{def:mpu_printed_layers}
-    The entry of $C_{0,k}(u)$ is the product of the $k$ unshifted pair
-    entries. The entry of $L_{0,k-1}(v)$ is the product of the $k-1$
-    internal shifted pair entries when the first and last row spins agree
-    with their column spins, and is zero otherwise.
-\end{lemma}
-\begin{proof}\leanok
-    The ranges of the pair placements are disjoint. The product-entry
-    formula for disjoint placements leaves exactly the exterior
-    Kronecker deltas; the unshifted layer covers the whole chain.
-\end{proof}
-
-\begin{definition}[Open printed contraction]
-    \label{def:mpu_printed_open_contraction}
-    \lean{MPOTensor.printedOpenGateContraction}
-    \leanok
-    \uses{def:mpu_supplied_two_site_standard_form}
-    Let $W$ have supplied square standard-form data $u,v,X_1,X_2$.
-    For ordered physical pair words $i,j$ of positive length $k$, define
-    the matrix with virtual endpoints $\alpha,\gamma$ by
-    \begin{align*}
-        G(i,j)_{\alpha\gamma}
-         & =\sum_{h_1,\ldots,h_k}(X_2)_{(\alpha,i_{1,1}),h_{1,1}}
-        \left[\prod_{p=1}^{k-1}v_{(i_{p,2},i_{p+1,1}),(h_{p,2},h_{p+1,1})}\right] \\
-         & \quad\cdot\left[\prod_{p=1}^{k}u_{h_p,j_p}\right]
-        (X_1)_{(i_{k,2},\gamma),h_{k,2}},
-    \end{align*}
-    where each $h_p$ is an ordered pair of original-spin indices.
-\end{definition}
-
-\begin{lemma}[Actual open words and the printed input circuit]
-    \label{lem:mpu_actual_printed_open_contraction}
-    \lean{MPOTensor.TwoSiteStandardFormData.evalWord_eq_printedOpenGateContraction, MPOTensor.TwoSiteStandardFormData.blockOp_eq_printedOpenGateContraction, MPOTensor.TwoSiteStandardFormData.evalWord_eq_printedInputCircuit}
-    \leanok
-    \uses{def:mpu_printed_open_contraction,lem:mpu_printed_open_layer_entries,def:mpu_printed_circuits}
-    The actual ordered product of the $k$ letters of $W$ equals $G(i,j)$.
-    In particular this gives the actual length-$k$ blocked tensor after
-    decoding its physical words. If $\bar i,\bar j$ are the flattened
-    words on $2k$ original spins, the same entry is
-    \begin{align*}
-         & \sum_{a,b}(X_2)_{(\alpha,\bar i_1),a}
-        (U_k)_{\bar i[1\mapsto a,\,2k\mapsto b],\,\bar j}
-        (X_1)_{(\bar i_{2k},\gamma),b}.
-    \end{align*}
-    These are identities with both virtual endpoints free.
-\end{lemma}
-\begin{proof}\leanok
-    Induct on the positive word length. Expanding the first letter leaves
-    its right half factor next to the left half factor of the remaining
-    word; summing their common bond gives $v$. Separating the first
-    intermediate pair in the finite sum gives the same recurrence for
-    $G$. At length one the identity is the supplied open standard form.
-    For the circuit expression, use
-    Lemma~\ref{lem:mpu_printed_open_layer_entries}. Its two exterior
-    deltas select $a=h_{1,1}$ and $b=h_{k,2}$, leaving precisely $G$.
-\end{proof}
-
-\begin{definition}[Half-word coordinates and spectator half factors]
-    \label{def:mpu_printed_blocked_half_factors}
-    \lean{MPOTensor.printedHalfWordEquiv, MPOTensor.printedBlockedPhysicalEquiv, MPOTensor.printedBlockedInputGate, MPOTensor.printedBlockedOutputGate, MPOTensor.printedBlockedHalfLeft, MPOTensor.printedBlockedHalfRight}
-    \leanok
-    \uses{def:mpu_printed_circuits,def:mpu_supplied_two_site_standard_form}
-    Set $q=d^k$. Identify an ordered pair of $q$-dimensional indices with
-    the concatenation of its two decoded length-$k$ words. The physical
-    relabelling $e_k$ sends the two encoded half words to the actual
-    blocked alphabet by concatenating their spins and regrouping the
-    original ordered pairs before encoding.
-    Write $\widehat U_k,\widehat V_k$ for $U_k,V_k$ in this basis.
-    For words $A,B,T,S$ of length $k$, put
-    \begin{align*}
-        (\widehat X_2)_{(\alpha,A),T}
-         & =\delta_{A_{2:k},T_{2:k}}(X_2)_{(\alpha,A_1),T_1},     \\
-        (\widehat X_1)_{(B,\gamma),S}
-         & =\delta_{B_{1:k-1},S_{1:k-1}}(X_1)_{(B_k,\gamma),S_k}.
-    \end{align*}
-    Empty spectator words impose no restriction.
-\end{definition}
-
-\begin{lemma}[Relabelling and unitary blocked gates]
-    \label{lem:mpu_printed_blocked_coordinates}
-    \lean{MPOTensor.printedBlockedGates_isUnitaryBetween}
-    \leanok
-    \uses{def:mpu_printed_blocked_half_factors,lem:mpu_printed_circuit_extension}
-    Decoding $e_k$ recovers the original ordered physical pair word.
-    If $u,v$ are unitary, then $\widehat U_k,\widehat V_k$ are unitary.
-\end{lemma}
-\begin{proof}\leanok
-    The physical relabelling composes the word decoding, original-spin
-    concatenation and half-word splitting bijections. These cancel on
-    decoding. Unitarity is preserved by bijective reindexing.
-\end{proof}
-
-\begin{lemma}[Both blocked half-factor contractions]
-    \label{lem:mpu_printed_blocked_contractions}
-    \lean{MPOTensor.printedBlockedOutputGate_apply, MPOTensor.TwoSiteStandardFormData.printedBlocked_output_contraction, MPOTensor.TwoSiteStandardFormData.printedBlocked_input_contraction}
-    \leanok
-    \uses{def:mpu_printed_blocked_half_factors,lem:mpu_actual_printed_open_contraction}
-    For every $k>0$, the spectator half factors satisfy
-    \begin{align*}
-        (\widehat V_k)_{(A,B),(S,T)}
-         & =\sum_\beta (\widehat X_1)_{(A,\beta),S}
-        (\widehat X_2)_{(\beta,B),T},               \\
-        (W_k)^{IJ}_{\alpha\gamma}
-         & =\sum_{T,S}(\widehat X_2)_{(\alpha,A),T}
-        (\widehat U_k)_{(T,S),(C,D)}
-        (\widehat X_1)_{(B,\gamma),S},
-    \end{align*}
-    where $W_k$ is the actual blocked tensor in the $e_k$ coordinates,
-    $I=(A,B)$, and $J=(C,D)$. The first entry is zero unless
-    $A_{1:k-1}=S_{1:k-1}$ and $B_{2:k}=T_{2:k}$; otherwise it is
-    $v_{(A_k,B_1),(S_k,T_1)}$.
-\end{lemma}
-\begin{proof}\leanok
-    In the first contraction the spectator deltas are independent of
-    $\beta$; the remaining sum is the original contraction giving $v$.
-    In the second contraction split $T$ into its first spin and tail,
-    and $S$ into its prefix and last spin. The spectator deltas select
-    those tail and prefix words. The two surviving spins replace exactly
-    the exterior output spins in
-    Lemma~\ref{lem:mpu_actual_printed_open_contraction}.
-\end{proof}
-
-\begin{lemma}[The actual printed arbitrary-blocking standard form]
-    \label{lem:mpu_actual_printed_blocked_standard_form}
-    \lean{MPOTensor.TwoSiteStandardFormData.printedBlock}
-    \leanok
-    \uses{lem:mpu_printed_blocked_coordinates,lem:mpu_printed_blocked_contractions}
-    Let $W$ have supplied square standard-form data with positive physical
-    and bond dimensions. For every $k>0$, its actual blocked tensor in
-    the $e_k$ coordinates has standard form
-    $\widehat U_k,\widehat V_k,\widehat X_1,\widehat X_2$.
-    Its virtual bond space is the original bond space of $W$.
-\end{lemma}
-\begin{proof}\leanok
-    The half-word dimensions are positive. The preceding two lemmas give
-    both unitary gates and the two required open contractions.
-\end{proof}
-
-\begin{lemma}[Actual printed-gate traces and their parity]
-    \label{lem:mpu_actual_printed_blocking_trace_parity}
-    \lean{MPOTensor.TwoSiteStandardFormData.printedBlocking_trace_eq_intrinsic, MPOTensor.TwoSiteStandardFormData.printed_blocking_trace_parity}
-    \leanok
-    \uses{lem:mpu_actual_printed_blocked_standard_form,lem:mpu_source_time_reversal_sign_independent,lem:mpu_intrinsic_blocking_parity}
-    For the supplied square standard form above, the normalized trace
-    $\tau_k=\sigma(\widehat U_k,\widehat V_k)$ equals the intrinsic trace
-    of the actual length-$k$ block. If $W^{(N)}=W^{(N)\dagger}$ on every
-    even ring with $N>1$, then
-    \begin{align*}
-        \tau_k & =\begin{cases}
-                      \sigma(u,v),             & k\text{ odd},  \\
-                      \sigma(u^{(2)},v^{(2)}), & k\text{ even}.
-                  \end{cases}
-    \end{align*}
-    No canonical ambient presentation is required for these identities.
-    The square supplied-gate assumption is removed in the next subsection,
-    both by generalizing the printed blocking directly to rectangular gates
-    and by deriving $\ell=r=d$ automatically from even-ring adjoint symmetry,
-    resolving \cite{gap:mpu_printed_blocking_square_scope}.
-\end{lemma}
-\begin{proof}\leanok
-    The gate-trace identity applies to the actual constructed standard
-    form. For a tensor $Z$ with nonempty finite physical alphabet
-    $\mathcal I$, its intrinsic trace is
-    \begin{align*}
-        \mathfrak t(Z) & =\frac{1}{|\mathcal I|}
-        \sum_{c,d\in\mathcal I}Z^{(2)}_{(d,c),(c,d)}.
-    \end{align*}
-    Let $e:\mathcal J\to\mathcal I$ be a bijection and write $Z_e$
-    for $Z$ after applying this relabelling to both physical indices.
-    Then $|\mathcal J|=|\mathcal I|$ and
-    \begin{align*}
-        \mathfrak t(Z_e)
-         & =\frac{1}{|\mathcal J|}
-        \sum_{a,b\in\mathcal J}(Z_e)^{(2)}_{(b,a),(a,b)}         \\
-         & =\frac{1}{|\mathcal J|}
-        \sum_{a,b\in\mathcal J}Z^{(2)}_{(e(b),e(a)),(e(a),e(b))} \\
-         & =\frac{1}{|\mathcal I|}
-        \sum_{c,d\in\mathcal I}Z^{(2)}_{(d,c),(c,d)}
-        =\mathfrak t(Z).
-    \end{align*}
-    Apply this calculation to the actual length-$k$ block $W_k$ and
-    $e=e_k$ to obtain $\tau_k=\mathfrak t(W_k)$. Intrinsic blocking
-    parity applies to the MPU supplied by the original standard form.
-    The original and printed two-block standard forms give, respectively,
-    \begin{align*}
-        \mathfrak t(W)   & =\sigma(u,v),             \\
-        \mathfrak t(W_2) & =\sigma(u^{(2)},v^{(2)}),
-    \end{align*}
-    which identify the odd and even values.
-\end{proof}
-
 \subsection{Rectangular printed blocking and unconditional rank reduction}
 
-The square-gate restriction of the preceding subsection is removed in two
-complementary ways. First, the printed $k$-site blocking construction
-generalizes directly to arbitrary rectangular supplied standard forms with
-intermediate dimensions $(\ell,r)$ satisfying $\ell r=d^2$, without any
-symmetry or canonical-form hypothesis. Second, under even-ring adjoint
+The printed $k$-site blocking construction applies directly to arbitrary
+rectangular supplied standard forms with intermediate dimensions $(\ell,r)$
+satisfying $\ell r=d^2$, without any square-gate, symmetry, or canonical-form
+hypothesis, resolving \cite{gap:mpu_printed_blocking_square_scope}. When
+$\ell=r=d$, its blocked gates coincide entrywise with the finite-spin circuits
+of Definition~\ref{def:mpu_printed_circuits}. Under even-ring adjoint
 symmetry, the square-rank identity $\ell=r=d$ is derived automatically from
 any rectangular supplied standard form, yielding the square printed blocking
 and finite-spin sequential unwinding unconditionally.
@@ -596,9 +416,9 @@ and finite-spin sequential unwinding unconditionally.
 
 \begin{lemma}[Rectangular printed-gate traces, parity, and square agreement]
     \label{lem:mpu_rectangular_printed_blocking_trace_parity}
-    \lean{MPOTensor.TwoSiteStandardFormData.rectangularPrintedBlocking_trace_eq_intrinsic, MPOTensor.TwoSiteStandardFormData.rectangularPrintedBlocking_trace_parity, MPOTensor.rectangularPrintedBlockedGates_eq_printedBlockedGates}
+    \lean{MPOTensor.TwoSiteStandardFormData.rectangularPrintedBlocking_trace_eq_intrinsic, MPOTensor.TwoSiteStandardFormData.rectangularPrintedBlocking_trace_parity, MPOTensor.rectangularPrintedBlockedGates_eq_printedCircuits}
     \leanok
-    \uses{lem:mpu_rectangular_printed_blocked_standard_form,lem:mpu_source_time_reversal_sign_independent,lem:mpu_intrinsic_blocking_parity,cor:all-equivalent-under-conjugation,def:mpu_printed_blocked_half_factors}
+    \uses{lem:mpu_rectangular_printed_blocked_standard_form,lem:mpu_source_time_reversal_sign_independent,lem:mpu_intrinsic_blocking_parity,cor:all-equivalent-under-conjugation,def:mpu_printed_circuits,lem:mpu_printed_open_layer_entries}
     For any supplied rectangular two-site standard form and every $k>0$, the
     normalized trace $\sigma(u^{(k)},v^{(k)})$ equals the intrinsic trace
     $\mathfrak t(W_k)$ of the $k$-blocked tensor, with no symmetry or canonical
@@ -612,9 +432,9 @@ and finite-spin sequential unwinding unconditionally.
     \end{align*}
     where $(u_{\mathrm{d}},v_{\mathrm{d}})$ are the rectangular doubled gates of
     $W_2$. When $\ell=r=d$, the rectangular blocked gates $(u^{(k)},v^{(k)})$
-    coincide entrywise with the square printed blocked gates
-    $(\widehat U_k,\widehat V_k)$ after canonical relabelling of the
-    intermediate legs.
+    coincide entrywise with the finite-spin printed circuits $(U_k,V_k)$ of
+    Definition~\ref{def:mpu_printed_circuits} after canonical relabelling of
+    the intermediate legs and half-word coordinates.
 \end{lemma}
 \begin{proof}\leanok
     The intrinsic-trace identity and physical-relabelling invariance applied to
@@ -623,15 +443,16 @@ and finite-spin sequential unwinding unconditionally.
     identifies $\mathfrak t(W_k)$ with $\mathfrak t(W)=\sigma(u,v)$ for odd $k$
     and with $\mathfrak t(W_2)=\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$ for even
     $k$. When $\ell=r=d$, encoding the head-tail and prefix-last decompositions
-    of length-$k$ words transports $(u^{(k)},v^{(k)})$ entrywise to
-    $(\widehat U_k,\widehat V_k)$.
+    of length-$k$ words together with
+    Lemma~\ref{lem:mpu_printed_open_layer_entries} transports
+    $(u^{(k)},v^{(k)})$ entrywise to $(U_k,V_k)$.
 \end{proof}
 
 \begin{theorem}[Unconditional time-reversal rank reduction and printed blocking]
     \label{thm:mpu_rectangular_printed_blocking_time_reversal}
     \lean{MPOTensor.TwoSiteStandardFormData.ranks_eq_card_of_even_mpo_eq_adjoint, MPOTensor.TwoSiteStandardFormData.exists_square_printedBlocking_of_even_mpo_eq_adjoint}
     \leanok
-    \uses{lem:mpu_standard_form_cfii_and_block_obstruction,lem:mpu_supplied_standard_form_adjoint_zero_index,lem:mpu_actual_printed_blocking_trace_parity,lem:mpu_source_time_reversal_sign_independent,lem:mpu_canonical_printed_sequential_unwinding,cor:all-equivalent-under-conjugation}
+    \uses{lem:mpu_standard_form_cfii_and_block_obstruction,lem:mpu_supplied_standard_form_adjoint_zero_index,lem:mpu_rectangular_printed_blocking_trace_parity,lem:mpu_source_time_reversal_sign_independent,lem:mpu_canonical_printed_sequential_unwinding,cor:all-equivalent-under-conjugation}
     Let $W$ carry any supplied rectangular two-site standard form with gates
     $u,v$ and intermediate dimensions $\ell,r$, and suppose
     $W^{(N)}=W^{(N)\dagger}$ for every even $N>1$. No square-gate hypothesis or
@@ -657,9 +478,11 @@ and finite-spin sequential unwinding unconditionally.
     adjoint symmetry. Lemma~\ref{lem:mpu_supplied_standard_form_adjoint_zero_index}
     applied to $W'$ yields $\ell=r=d$. Relabelling the intermediate legs of the
     original standard form of $W$ gives a square standard form with gates
-    $(u_0,v_0)$, to which Lemma~\ref{lem:mpu_actual_printed_blocking_trace_parity}
+    $(u_0,v_0)$, to which
+    Lemma~\ref{lem:mpu_rectangular_printed_blocking_trace_parity}
     applies; intrinsic trace invariance identifies $\sigma(u_0,v_0)=\sigma(u,v)$
-    and $\sigma(u_0^{(2)},v_0^{(2)})=\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$.
+    and
+    $\sigma(u_{0,\mathrm{d}},v_{0,\mathrm{d}})=\sigma(u_{\mathrm{d}},v_{\mathrm{d}})$.
     Applying Lemma~\ref{lem:mpu_canonical_printed_sequential_unwinding} to the
     relabelled standard form of $W'$ produces the unwinding unitary $x$ for
     $(u_0,v_0)$ at every $k>0$.
@@ -789,7 +612,7 @@ and finite-spin sequential unwinding unconditionally.
     \label{thm:mpu_bare_simple_printed_blocking_unwinding}
     \lean{MPOTensor.mpo_blockOp_two_eq_adjoint_of_even_mpo_eq_adjoint, MPOTensor.IsMPUSimple.exists_printedBlocking_of_blockOp_two_even_mpo_eq_adjoint, MPOTensor.IsMPUSimple.exists_printedBlocking_of_even_mpo_eq_adjoint}
     \leanok
-    \uses{lem:mpu_simple_reduced_literal_standard_form,lem:mpu_canonical_forward_local_time_reversal,lem:mpu_unwind_canonical,lem:mpu_printed_sequential_unwinding,lem:mpu_actual_printed_blocking_trace_parity,lem:mpu_source_time_reversal_sign_independent}
+    \uses{lem:mpu_simple_reduced_literal_standard_form,lem:mpu_canonical_forward_local_time_reversal,lem:mpu_unwind_canonical,lem:mpu_printed_sequential_unwinding,lem:mpu_rectangular_printed_blocking_trace_parity,lem:mpu_source_time_reversal_sign_independent}
     Let $U$ be a bare simple single-site MPU tensor of positive physical
     dimension $d$ and positive bond dimension $D$, with no canonical-form-II,
     pre-supplied standard form, or square-rank hypothesis. Suppose that its
@@ -841,7 +664,7 @@ and finite-spin sequential unwinding unconditionally.
     \end{align*}
     Relabelling the source-cut standard form of $V_2$ along $\ell[V]=r[V]=d$
     produces a square standard form in the canonical-form-II ambient tensor
-    $V_2$. Lemma~\ref{lem:mpu_actual_printed_blocking_trace_parity} then gives
+    $V_2$. Lemma~\ref{lem:mpu_rectangular_printed_blocking_trace_parity} then gives
     the printed $k$-blocked standard forms and odd/even trace parity, while
     Lemma~\ref{lem:mpu_unwind_canonical} and
     Lemma~\ref{lem:mpu_printed_sequential_unwinding} supply a single unitary

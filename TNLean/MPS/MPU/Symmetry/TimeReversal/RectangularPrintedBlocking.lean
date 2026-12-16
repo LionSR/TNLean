@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPU.Symmetry.TimeReversal.PrintedBlockingHalfFactors
+import TNLean.MPS.MPU.Symmetry.TimeReversal.PrintedBlockingGates
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
+import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 import TNLean.MPS.MPU.Symmetry.TimeReversal.SequentialBlockingUnwinding
 import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
 import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
@@ -23,8 +26,8 @@ standard form with blocked intermediate dimensions `ℓ_k = ℓ * |α|^(k - 1)` 
 `I_{|α|^(k - 1)} ⊗ v ⊗ I_{|α|^(k - 1)}`, spectator-extended half factors
 `X₂ ⊗ I_{|α|^(k - 1)}` and `I_{|α|^(k - 1)} ⊗ X₁`, and the original bond space `Fin D`.
 
-When `ℓ = r = d` on `α = Fin d`, these blocked gates coincide entrywise with
-`printedBlockedInputGate` and `printedBlockedOutputGate`. For any rectangular supplied
+When `ℓ = r = d` on `α = Fin d`, these blocked gates coincide entrywise with the finite-spin
+circuits `printedInputCircuit` and `printedOutputCircuit`. For any rectangular supplied
 standard form with self-adjoint even-length periodic operators, passing to a
 canonical-form-II representative with the same gates derives `ℓ = |α| ∧ r = |α|`
 unconditionally, yielding both square printed blocking and sequential unwinding without
@@ -552,55 +555,82 @@ theorem TwoSiteStandardFormData.rectangularPrintedBlocking_trace_parity
   exact ⟨fun hodd ↦ (ho hodd).trans S.timeReversalSign_eq_intrinsic.symm,
     fun heven ↦ (he heven).trans S.doubled.timeReversalSign_eq_intrinsic.symm⟩
 
-private noncomputable def squareLeftRankEquiv (d k : ℕ) (hk : 0 < k) :
-    Fin (d * Fintype.card (Fin d) ^ (k - 1)) ≃ Fin (Fintype.card (Fin k → Fin d)) :=
-  (leftRankEquiv (Fin d) d (k - 1)).symm.trans
-    ((headTailEquiv (Fin d) k hk).symm.trans (Fintype.equivFin (Fin k → Fin d)))
+private noncomputable def squareLeftWordEquiv (d k : ℕ) (hk : 0 < k) :
+    Fin (d * Fintype.card (Fin d) ^ (k - 1)) ≃ (Fin k → Fin d) :=
+  (leftRankEquiv (Fin d) d (k - 1)).symm.trans (headTailEquiv (Fin d) k hk).symm
 
-private noncomputable def squareRightRankEquiv (d k : ℕ) (hk : 0 < k) :
-    Fin (d * Fintype.card (Fin d) ^ (k - 1)) ≃ Fin (Fintype.card (Fin k → Fin d)) :=
-  (rightRankEquiv (Fin d) d (k - 1)).symm.trans
-    ((initLastEquiv (Fin d) k hk).symm.trans (Fintype.equivFin (Fin k → Fin d)))
+private noncomputable def squareRightWordEquiv (d k : ℕ) (hk : 0 < k) :
+    Fin (d * Fintype.card (Fin d) ^ (k - 1)) ≃ (Fin k → Fin d) :=
+  (rightRankEquiv (Fin d) d (k - 1)).symm.trans (initLastEquiv (Fin d) k hk).symm
+
+private theorem rectangularHalfWord_exterior_iff {d m : ℕ}
+    (a b ws wt : Fin (m + 1) → Fin d) :
+    (∀ p : Fin (2 * (m + 1)), p.val < m ∨ m + 2 ≤ p.val →
+        rectangularHalfWordEquiv (Fin d) (m + 1) (a, b) p =
+          rectangularHalfWordEquiv (Fin d) (m + 1) (ws, wt) p) ↔
+      Fin.init a = Fin.init ws ∧ Fin.tail b = Fin.tail wt := by
+  constructor
+  · intro h
+    refine ⟨funext fun p ↦ ?_, funext fun p ↦ ?_⟩
+    · have hh := h ⟨p.val, by have := p.isLt; omega⟩ (Or.inl p.isLt)
+      exact (rectangularHalfWord_left a b p.castSucc).symm.trans
+        (hh.trans (rectangularHalfWord_left ws wt p.castSucc))
+    · have hh := h ⟨m + 1 + p.succ.val, by have := p.isLt; omega⟩
+        (Or.inr (by change m + 2 ≤ m + 1 + p.succ.val; simp; omega))
+      exact (rectangularHalfWord_right a b p.succ).symm.trans
+        (hh.trans (rectangularHalfWord_right ws wt p.succ))
+  · rintro ⟨hleft, hright⟩ p hp
+    have := p.isLt
+    by_cases hi : p.val < m + 1
+    · let q : Fin m := ⟨p.val, by rcases hp with hp | hp <;> omega⟩
+      have he : p = ⟨q.castSucc.val, by have := q.isLt; omega⟩ := rfl
+      rw [he, rectangularHalfWord_left, rectangularHalfWord_left]
+      exact congrFun hleft q
+    · let q : Fin m := ⟨p.val - (m + 2), by omega⟩
+      have he : p = ⟨m + 1 + q.succ.val, by have := q.isLt; omega⟩ :=
+        Fin.ext (by dsimp only [q, Fin.val_succ]; rcases hp with hp | hp <;> omega)
+      rw [he, rectangularHalfWord_right, rectangularHalfWord_right]
+      exact congrFun hright q
 
 /-- In the square case `ℓ = r = d` on `α = Fin d`, the rectangular printed blocked gates
-coincide entrywise with `printedBlockedInputGate` and `printedBlockedOutputGate` after the
-canonical intermediate-leg reindexing.
+coincide entrywise with `printedInputCircuit` and `printedOutputCircuit` after the canonical
+intermediate-leg and half-word reindexing.
 Source: arXiv:1703.09188, `prop:sigma1-and-sigma2-equal`, lines 1689--1698. -/
-theorem rectangularPrintedBlockedGates_eq_printedBlockedGates {d : ℕ} (k : ℕ) (hk : 0 < k)
+theorem rectangularPrintedBlockedGates_eq_printedCircuits {d : ℕ} (k : ℕ) (hk : 0 < k)
     (u v : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     Matrix.reindex
-        ((squareLeftRankEquiv d k hk).prodCongr (squareRightRankEquiv d k hk))
-        (Equiv.refl _) (rectangularPrintedBlockedInputGate k hk u v) =
-      printedBlockedInputGate k hk u v ∧
-    Matrix.reindex (Equiv.refl _)
-        ((squareRightRankEquiv d k hk).prodCongr (squareLeftRankEquiv d k hk))
+        (((squareLeftWordEquiv d k hk).prodCongr (squareRightWordEquiv d k hk)).trans
+          (rectangularHalfWordEquiv (Fin d) k))
+        (rectangularHalfWordEquiv (Fin d) k)
+        (rectangularPrintedBlockedInputGate k hk u v) =
+      printedInputCircuit k hk u v ∧
+    Matrix.reindex
+        (rectangularHalfWordEquiv (Fin d) k)
+        (((squareRightWordEquiv d k hk).prodCongr (squareLeftWordEquiv d k hk)).trans
+          (rectangularHalfWordEquiv (Fin d) k))
         (rectangularPrintedBlockedOutputGate k hk v) =
-      printedBlockedOutputGate k hk v := by
+      printedOutputCircuit k hk v := by
   cases k with
   | zero => omega
   | succ m =>
     constructor
-    · ext ⟨t, s⟩ ⟨c, e⟩
-      let a := (Fintype.equivFin (Fin (m + 1) → Fin d)).symm t
-      let b := (Fintype.equivFin (Fin (m + 1) → Fin d)).symm s
+    · ext x y
+      obtain ⟨⟨a, b⟩, rfl⟩ := (rectangularHalfWordEquiv (Fin d) (m + 1)).surjective x
+      obtain ⟨⟨c, e⟩, rfl⟩ := (rectangularHalfWordEquiv (Fin d) (m + 1)).surjective y
       let i := (pairChainEquiv (Fin d) (m + 1)).symm
         (rectangularHalfWordEquiv (Fin d) (m + 1) (a, b))
       let j := (pairChainEquiv (Fin d) (m + 1)).symm
         (rectangularHalfWordEquiv (Fin d) (m + 1) (c, e))
       obtain ⟨hfirst, hlast, hint⟩ := interiorPairEquiv_tail_init a b
-      have hL : (squareLeftRankEquiv d (m + 1) hk).symm t =
+      have hL : (squareLeftWordEquiv d (m + 1) hk).symm a =
           leftRankEquiv (Fin d) d m (headTailEquiv (Fin d) (m + 1) hk a) := by
-        simp [squareLeftRankEquiv, a]
-      have hR : (squareRightRankEquiv d (m + 1) hk).symm s =
+        simp [squareLeftWordEquiv]
+      have hR : (squareRightWordEquiv d (m + 1) hk).symm b =
           rightRankEquiv (Fin d) d m (initLastEquiv (Fin d) (m + 1) hk b) := by
-        simp [squareRightRankEquiv, b]
-      change rectangularPrintedBlockedInputGate (m + 1) hk u v
-          ((squareLeftRankEquiv d (m + 1) hk).symm t,
-            (squareRightRankEquiv d (m + 1) hk).symm s) (c, e) =
-        (printedLinkLayer (m + 1) 0 (m + 1 - 1) (by omega) v *
-          printedCellLayer (m + 1) 0 (m + 1) (by omega) u)
-          (rectangularHalfWordEquiv (Fin d) (m + 1) (a, b))
-          (rectangularHalfWordEquiv (Fin d) (m + 1) (c, e))
+        simp [squareRightWordEquiv]
+      simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_trans_apply,
+        Equiv.symm_apply_apply, Equiv.prodCongr_symm, Equiv.prodCongr_apply, Prod.map_apply,
+        printedInputCircuit]
       rw [hL, hR, rectangularPrintedBlockedInputGate_apply_succ, hint]
       conv_rhs =>
         rw [show printedLinkLayer (m + 1) 0 (m + 1 - 1) (by omega) v =
@@ -613,22 +643,23 @@ theorem rectangularPrintedBlockedGates_eq_printedBlockedGates {d : ℕ} (k : ℕ
       refine Finset.sum_congr rfl fun h _ ↦ ?_
       rw [printedLinkLayer_full_apply, printedCellLayer_full_apply]
       have h0 (z : Fin (m + 1) → Fin d × Fin d) :
-          pairChainEquiv (Fin d) (m + 1) z ⟨0, by omega⟩ = (z 0).1 := by
+          pairChainEquiv (Fin d) (m + 1) z ⟨0, by omega⟩ = (z 0).fst := by
         simpa only [Fin.val_zero, Nat.mul_zero] using pairChain_even z 0
       have h2 (p : Fin m) (z : Fin (m + 1) → Fin d × Fin d) :
           pairChainEquiv (Fin d) (m + 1) z ⟨2 * p.val + 2, by have := p.isLt; omega⟩ =
-            (z p.succ).1 := by
+            (z p.succ).fst := by
         simpa only [Fin.val_succ, Nat.mul_add, Nat.mul_one] using pairChain_even z p.succ
       have hprodV : (∏ p : Fin m,
             v (pairChainEquiv (Fin d) (m + 1) i ⟨2 * p.val + 1, by have := p.isLt; omega⟩,
                 pairChainEquiv (Fin d) (m + 1) i ⟨2 * p.val + 2, by have := p.isLt; omega⟩)
               (pairChainEquiv (Fin d) (m + 1) h ⟨2 * p.val + 1, by have := p.isLt; omega⟩,
                 pairChainEquiv (Fin d) (m + 1) h ⟨2 * p.val + 2, by have := p.isLt; omega⟩)) =
-          ∏ p : Fin m, v ((i p.castSucc).2, (i p.succ).1) ((h p.castSucc).2, (h p.succ).1) :=
+          ∏ p : Fin m, v ((i p.castSucc).snd, (i p.succ).fst)
+            ((h p.castSucc).snd, (h p.succ).fst) :=
         Finset.prod_congr rfl fun p _ ↦ by
           have h1 (z : Fin (m + 1) → Fin d × Fin d) :
               pairChainEquiv (Fin d) (m + 1) z ⟨2 * p.val + 1, by have := p.isLt; omega⟩ =
-                (z p.castSucc).2 := pairChain_odd z p.castSucc
+                (z p.castSucc).snd := pairChain_odd z p.castSucc
           rw [h1, h2, h1, h2]
       have hprodU : (∏ p : Fin (m + 1),
             u (pairChainEquiv (Fin d) (m + 1) h ⟨2 * p.val, by have := p.isLt; omega⟩,
@@ -638,32 +669,39 @@ theorem rectangularPrintedBlockedGates_eq_printedBlockedGates {d : ℕ} (k : ℕ
           ∏ p : Fin (m + 1), u (h p) (j p) :=
         Finset.prod_congr rfl fun p _ ↦ by simp only [pairChain_even, pairChain_odd, Prod.eta]
       have hl (z : Fin (m + 1) → Fin d × Fin d) :
-          pairChainEquiv (Fin d) (m + 1) z ⟨2 * m + 1, by omega⟩ = (z (Fin.last m)).2 :=
+          pairChainEquiv (Fin d) (m + 1) z ⟨2 * m + 1, by omega⟩ = (z (Fin.last m)).snd :=
         pairChain_odd z (Fin.last m)
       rw [h0, h0, hl, hl, hprodV, hprodU,
-        show (headTailEquiv (Fin d) (m + 1) hk a).1 = (i 0).1 from hfirst.symm,
-        show (initLastEquiv (Fin d) (m + 1) hk b).2 = (i (Fin.last m)).2 from hlast.symm]
-      change (if (i 0).1 = (h 0).1 then (1 : ℂ) else 0) *
-          ((∏ p : Fin m, v ((i p.castSucc).2, (i p.succ).1) ((h p.castSucc).2, (h p.succ).1)) *
-            (if (i (Fin.last m)).2 = (h (Fin.last m)).2 then 1 else 0)) *
+        show (headTailEquiv (Fin d) (m + 1) hk a).fst = (i 0).fst from hfirst.symm,
+        show (initLastEquiv (Fin d) (m + 1) hk b).snd = (i (Fin.last m)).snd from hlast.symm]
+      change (if (i 0).fst = (h 0).fst then (1 : ℂ) else 0) *
+          ((∏ p : Fin m, v ((i p.castSucc).snd, (i p.succ).fst)
+              ((h p.castSucc).snd, (h p.succ).fst)) *
+            (if (i (Fin.last m)).snd = (h (Fin.last m)).snd then 1 else 0)) *
           (∏ p : Fin (m + 1), u (h p) (j p)) = _
-      by_cases hc1 : (i 0).1 = (h 0).1 <;>
-        by_cases hc2 : (i (Fin.last m)).2 = (h (Fin.last m)).2 <;> simp [hc1, hc2]
-    · ext ⟨a, b⟩ ⟨s, t⟩
-      let ws := (Fintype.equivFin (Fin (m + 1) → Fin d)).symm s
-      let wt := (Fintype.equivFin (Fin (m + 1) → Fin d)).symm t
-      have hR : (squareRightRankEquiv d (m + 1) hk).symm s =
+      by_cases hc1 : (i 0).fst = (h 0).fst <;>
+        by_cases hc2 : (i (Fin.last m)).snd = (h (Fin.last m)).snd <;> simp [hc1, hc2]
+    · ext x y
+      obtain ⟨⟨a, b⟩, rfl⟩ := (rectangularHalfWordEquiv (Fin d) (m + 1)).surjective x
+      obtain ⟨⟨ws, wt⟩, rfl⟩ := (rectangularHalfWordEquiv (Fin d) (m + 1)).surjective y
+      have hR : (squareRightWordEquiv d (m + 1) hk).symm ws =
           rightRankEquiv (Fin d) d m (initLastEquiv (Fin d) (m + 1) hk ws) := by
-        simp [squareRightRankEquiv, ws]
-      have hL : (squareLeftRankEquiv d (m + 1) hk).symm t =
+        simp [squareRightWordEquiv]
+      have hL : (squareLeftWordEquiv d (m + 1) hk).symm wt =
           leftRankEquiv (Fin d) d m (headTailEquiv (Fin d) (m + 1) hk wt) := by
-        simp [squareLeftRankEquiv, wt]
-      change rectangularPrintedBlockedOutputGate (m + 1) hk v (a, b)
-          ((squareRightRankEquiv d (m + 1) hk).symm s,
-            (squareLeftRankEquiv d (m + 1) hk).symm t) =
-        printedBlockedOutputGate (m + 1) hk v (a, b) (s, t)
-      rw [hR, hL, rectangularPrintedBlockedOutputGate_apply, printedBlockedOutputGate_apply]
-      simp only [leftRankEquiv_symm_succ, rightRankEquiv_symm_succ]
+        simp [squareLeftWordEquiv]
+      simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_trans_apply,
+        Equiv.symm_apply_apply, Equiv.prodCongr_symm, Equiv.prodCongr_apply, Prod.map_apply,
+        printedOutputCircuit]
+      rw [hR, hL, rectangularPrintedBlockedOutputGate_apply, printedPairGate_apply]
+      have hfirst (u₁ u₂ : Fin (m + 1) → Fin d) :
+          rectangularHalfWordEquiv (Fin d) (m + 1) (u₁, u₂) ⟨m, by omega⟩ = u₁ (Fin.last m) :=
+        rectangularHalfWord_left u₁ u₂ (Fin.last m)
+      have hlast (u₁ u₂ : Fin (m + 1) → Fin d) :
+          rectangularHalfWordEquiv (Fin d) (m + 1) (u₁, u₂) ⟨m + 1, by omega⟩ = u₂ 0 := by
+        simpa only [Fin.val_zero, Nat.add_zero] using rectangularHalfWord_right u₁ u₂ 0
+      simp only [Nat.add_sub_cancel, leftRankEquiv_symm_succ, rightRankEquiv_symm_succ,
+        rectangularHalfWord_exterior_iff, hfirst, hlast]
       rfl
 
 end RectangularTraceAndSquareComparison
@@ -724,15 +762,16 @@ theorem TwoSiteStandardFormData.exists_square_printedBlocking_of_even_mpo_eq_adj
       let v₀ := Matrix.reindex (Equiv.refl _) ((finCongr hr).prodCongr (finCongr hl)) v
       (∀ k (hk : 0 < k),
         Nonempty (TwoSiteStandardFormData
-          (reindexPhysical (printedBlockedPhysicalEquiv d k) (W.blockOp k))
-          (printedBlockedInputGate k hk u₀ v₀) (printedBlockedOutputGate k hk v₀)) ∧
-        timeReversalSign (printedBlockedInputGate k hk u₀ v₀)
-            (printedBlockedOutputGate k hk v₀) =
+          (reindexPhysical (rectangularPrintedBlockedPhysicalEquiv (Fin d) k) (W.blockOp k))
+          (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+          (rectangularPrintedBlockedOutputGate k hk v₀)) ∧
+        timeReversalSign (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+            (rectangularPrintedBlockedOutputGate k hk v₀) =
           intrinsicTimeReversalSign (W.blockOp k) ∧
-        (Odd k → timeReversalSign (printedBlockedInputGate k hk u₀ v₀)
-            (printedBlockedOutputGate k hk v₀) = timeReversalSign u v) ∧
-        (Even k → timeReversalSign (printedBlockedInputGate k hk u₀ v₀)
-            (printedBlockedOutputGate k hk v₀) =
+        (Odd k → timeReversalSign (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+            (rectangularPrintedBlockedOutputGate k hk v₀) = timeReversalSign u v) ∧
+        (Even k → timeReversalSign (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+            (rectangularPrintedBlockedOutputGate k hk v₀) =
               timeReversalSign (doubledU u v) (doubledV v))) ∧
       (∃ x : Matrix.unitaryGroup (Fin d × Fin d) ℂ, ∀ k (hk : 0 < k),
         timeReversalSign u₀ v₀ •
@@ -750,12 +789,13 @@ theorem TwoSiteStandardFormData.exists_square_printedBlocking_of_even_mpo_eq_adj
   let S'₀ := S'.reindexRanks (finCongr hl) (finCongr hr)
   have hsign1 : timeReversalSign _ _ = timeReversalSign u v :=
     S₀.timeReversalSign_eq_intrinsic.trans S.timeReversalSign_eq_intrinsic.symm
-  have hsign2 : timeReversalSign (twoBlockInputGate _ _) (twoBlockOutputGate _) =
+  have hsign2 : timeReversalSign (doubledU _ _) (doubledV _) =
       timeReversalSign (doubledU u v) (doubledV v) :=
-    S₀.blockOp_two.timeReversalSign_eq_intrinsic.trans S.doubled.timeReversalSign_eq_intrinsic.symm
+    S₀.doubled.timeReversalSign_eq_intrinsic.trans S.doubled.timeReversalSign_eq_intrinsic.symm
   refine ⟨hl, hr, fun k hk ↦ ?_, S'₀.exists_printed_sequential_unwinding hW' hTR'⟩
-  obtain ⟨ho, he⟩ := S₀.printed_blocking_trace_parity hTR k hk
-  exact ⟨⟨S₀.printedBlock k hk⟩, S₀.printedBlocking_trace_eq_intrinsic k hk,
+  obtain ⟨ho, he⟩ := S₀.rectangularPrintedBlocking_trace_parity hTR k hk
+  exact ⟨⟨S₀.rectangularPrintedBlock k hk⟩,
+    S₀.rectangularPrintedBlocking_trace_eq_intrinsic k hk,
     fun hodd ↦ (ho hodd).trans hsign1, fun heven ↦ (he heven).trans hsign2⟩
 
 /-- **Printed blocking and sequential unwinding for a canonical-form-II simple MPU.**
@@ -781,16 +821,18 @@ theorem IsMPUCanonicalFormII.exists_printedBlocking_of_even_mpo_eq_adjoint
             (x : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)ᴴ) * (staircaseMiddle v₀)ᴴ) ∧
       (∀ k (hk : 0 < k),
         Nonempty (TwoSiteStandardFormData
-          (MPOTensor.reindexPhysical (printedBlockedPhysicalEquiv d k) ((U.blockOp 2).blockOp k))
-          (printedBlockedInputGate k hk u₀ v₀) (printedBlockedOutputGate k hk v₀)) ∧
-        timeReversalSign (printedBlockedInputGate k hk u₀ v₀)
-            (printedBlockedOutputGate k hk v₀) =
+          (MPOTensor.reindexPhysical (rectangularPrintedBlockedPhysicalEquiv (Fin d) k)
+            ((U.blockOp 2).blockOp k))
+          (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+          (rectangularPrintedBlockedOutputGate k hk v₀)) ∧
+        timeReversalSign (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+            (rectangularPrintedBlockedOutputGate k hk v₀) =
           intrinsicTimeReversalSign ((U.blockOp 2).blockOp k) ∧
-        (Odd k → timeReversalSign (printedBlockedInputGate k hk u₀ v₀)
-            (printedBlockedOutputGate k hk v₀) =
+        (Odd k → timeReversalSign (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+            (rectangularPrintedBlockedOutputGate k hk v₀) =
               timeReversalSign (sourceU U hU.ρ hU.ρ_posDef) (sourceV U hU.ρ hU.ρ_posDef)) ∧
-        (Even k → timeReversalSign (printedBlockedInputGate k hk u₀ v₀)
-            (printedBlockedOutputGate k hk v₀) =
+        (Even k → timeReversalSign (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+            (rectangularPrintedBlockedOutputGate k hk v₀) =
               timeReversalSign
                 (doubledU (sourceU U hU.ρ hU.ρ_posDef) (sourceV U hU.ρ hU.ρ_posDef))
                 (doubledV (sourceV U hU.ρ hU.ρ_posDef)))) ∧
