@@ -25,13 +25,11 @@ import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockRootObstructions
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockRootRank
-import TNLean.MPS.FundamentalTheorem.Refinement.FromInvertibleWordSpan
 import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
 import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.LowRankRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.NilpotentDeletionObstruction
-import TNLean.MPS.FundamentalTheorem.Refinement.OneSite
 import TNLean.MPS.FundamentalTheorem.Refinement.PhysicalSymmetry
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingular
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalanced
@@ -59,7 +57,5 @@ import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
 import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
 import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
-import TNLean.MPS.FundamentalTheorem.Refinement.RootPeriod
 import TNLean.MPS.FundamentalTheorem.Refinement.RootRankCounterexample
 import TNLean.MPS.FundamentalTheorem.Refinement.RowBorderedSkewRect
-import TNLean.MPS.FundamentalTheorem.Refinement.SuppliedRootObstruction

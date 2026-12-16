@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.FundamentalTheorem.Periodic.ProportionalOverlap
 import TNLean.MPS.CanonicalForm.BNT.PhaseCover
-import TNLean.MPS.CanonicalForm.BNT.Grouping
+import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 
 /-!

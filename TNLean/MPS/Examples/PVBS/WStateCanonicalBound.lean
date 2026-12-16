@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.Examples.PVBS.WStatePeriodic
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
 import QICLean.Kraus.Wielandt.QuantumWielandt
-import TNLean.MPS.CanonicalForm.BNTPresentation.PrimeLengthNormalBlocks
+import TNLean.MPS.CanonicalForm.TranslationInvariant
 import TNLean.MPS.Transfer.Primitivity.ShitovBounds
 
 /-!

@@ -8,10 +8,8 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.FundamentalTheorem.SectorBNT
 
-import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalBlockInjectiveBlocking
 import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
 import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalizedPowerSumComparison
 import TNLean.MPS.FundamentalTheorem.SectorBNT.PowerSumCoefficients
-import TNLean.MPS.FundamentalTheorem.SectorBNT.PrimitiveBlockWordSpan
 import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPeriodicExpansion
 import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients

@@ -254,7 +254,7 @@ from a sparse-coupled channel root of Choi rank at most $14$.
 The seven-dimensional variant with sector dimensions $(1,2,2,1,1)$ is
 formalized by
 \leanid{MPSTensor.supplied_root_rank_counterexample} in
-\path{TNLean/MPS/FundamentalTheorem/Refinement/SuppliedRootObstruction.lean}.
+\path{TNLean/MPS/FundamentalTheorem/Refinement/RootRankCounterexample.lean}.
 Its root has Choi rank $10$, while its square has Choi rank $9$.
 The theorem records that the nine-letter target is periodic and has a
 one-block irreducible form, that the supplied root is a channel, and that
@@ -308,7 +308,7 @@ Kraus span to be singular. The rank identity and multiplication argument are for
 \path{QICLean/Kraus/ChoiRankSpan.lean} and
 \path{QICLean/Kraus/WordSpan.lean}. The theorem
 \leanid{MPSTensor.isPRefinable_of_root_isUnit_mem_wordSpan_pred}
-in \path{TNLean/MPS/FundamentalTheorem/Refinement/FromInvertibleWordSpan.lean}
+in \path{TNLean/MPS/FundamentalTheorem/Refinement/RefinableOfDivisible.lean}
 proves refinement from such a tensor root, allowing its initial Kraus
 alphabet to have any finite size. This is a sufficient condition and does
 not assert that an arbitrary divisible channel has such a root.
@@ -318,8 +318,7 @@ Indeed, a subspace invariant under the root's Kraus operators is invariant
 under all their $p$-fold products. If the root has period $m$, the arbitrary
 blocking theorem then gives $\gcd(m,p)=1$, since its $p$th power remains
 irreducible. These two necessary conditions are formalized in
-\path{TNLean/MPS/FundamentalTheorem/Refinement/RootIrreducibility.lean} and
-\path{TNLean/MPS/FundamentalTheorem/Refinement/RootPeriod.lean}. The declarations
+\path{TNLean/MPS/FundamentalTheorem/Refinement/RootIrreducibility.lean}. The declarations
 \leanid{MPSTensor.isIrreducibleFamily_of_transferMap_eq_block} and
 \leanid{MPSTensor.IsPeriodic.coprime_of_isIrreducibleFamily_block}
 allow different Kraus alphabet sizes for the target and root; neither

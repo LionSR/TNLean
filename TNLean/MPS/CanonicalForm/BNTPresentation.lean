@@ -11,11 +11,9 @@ Authors: TNLean contributors
 import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
 import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
 import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
-import TNLean.MPS.CanonicalForm.BNTPresentation.PermutationRigidityPrimitive
 import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
 import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
 import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedReconstruction
-import TNLean.MPS.CanonicalForm.BNTPresentation.PrimeLengthNormalBlocks
 import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
 import TNLean.MPS.CanonicalForm.BNTPresentation.RepresentativeAfterBlocking
 import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking

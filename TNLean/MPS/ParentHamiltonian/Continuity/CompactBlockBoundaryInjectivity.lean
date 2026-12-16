@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 import QICLean.Spectral.Gap.EigenvalueGap
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockBoundaryTraceDuality
-import TNLean.MPS.CanonicalForm.BlockSeparation.BlockWordSpanPropagation
-import TNLean.MPS.FundamentalTheorem.SectorBNT.PrimitiveBlockWordSpan
+import TNLean.MPS.CanonicalForm.BlockSeparation.Selectors
+import TNLean.MPS.CanonicalForm.BlockSeparation.PostBlockedRepresentativeSpan
 
 /-!
 # A common injectivity length for compact families of tensor blocks

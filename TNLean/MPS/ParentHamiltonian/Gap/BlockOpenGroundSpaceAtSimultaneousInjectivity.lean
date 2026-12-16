@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockWordSpanNormalization
-import TNLean.MPS.CanonicalForm.BlockSeparation.BlockWordSpanPropagation
+import TNLean.MPS.CanonicalForm.BlockSeparation.Selectors
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
 import TNLean.MPS.ParentHamiltonian.Gap.PrimitiveBlockGap
 

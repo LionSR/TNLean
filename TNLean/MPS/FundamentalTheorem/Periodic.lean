@@ -8,7 +8,6 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.FundamentalTheorem.Periodic
 
-import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
 import TNLean.MPS.FundamentalTheorem.Periodic.EqualCaseCanonical
 import TNLean.MPS.FundamentalTheorem.Periodic.EqualCaseGlobal
 import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII

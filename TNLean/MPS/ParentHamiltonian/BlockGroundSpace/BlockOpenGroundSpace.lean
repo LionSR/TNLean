@@ -6,8 +6,8 @@ Authors: TNLean contributors
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionProperty
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-import TNLean.MPS.FundamentalTheorem.SectorBNT.PrimitiveBlockWordSpan
-import TNLean.MPS.CanonicalForm.BlockSeparation.BlockWordSpanPropagation
+import TNLean.MPS.CanonicalForm.BlockSeparation.PostBlockedRepresentativeSpan
+import TNLean.MPS.CanonicalForm.BlockSeparation.Selectors
 
 /-!
 # Open-chain ground spaces for a direct sum of blocks

@@ -17,8 +17,6 @@ import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicMPSNormLowerBound
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicRayUnitOverlap
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorContraction
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatch
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchContraction
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchCyclicTransport
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchPropagation
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.Spanning

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Transfer.Irreducible.BlockingInfrastructure
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
@@ -197,5 +198,43 @@ theorem reindexed_nonzero_part (F : CommonBlockedCyclicSectorFamily blocks) (μ 
           (mpv_toTensorFromBlocks_eq_sum (F.commonFlatWeight μ) (F.commonFlatBlocks) σ).symm
 
 end CommonBlockedCyclicSectorFamily
+
+/-! ## Common-period cyclic-sector blocking -/
+
+/-- Block each family member to the common `lcmPeriod`.
+
+This keeps a uniform physical dimension across the common-period family while
+allowing the bond dimension to vary with the index. The resulting family is the
+basic input for common-period cyclic-sector comparison.
+-/
+noncomputable def commonPeriodBlocking
+    {k : ℕ} {dim : Fin k → ℕ}
+    (blocks : (i : Fin k) → MPTensor α (Fin (dim i))) (periods : Fin k → ℕ) :
+    (i : Fin k) → MPTensor (Fin (lcmPeriod periods) → α) (Fin (dim i)) :=
+  fun i => Kraus.block (blocks i) (lcmPeriod periods)
+
+/-- If each block has a primitive transfer map at its own period, then blocking the whole family
+to the common LCM period preserves that primitivity witness for every member. -/
+theorem isPrimitive_transferMap_commonPeriodBlocking
+    {k : ℕ} {dim : Fin k → ℕ}
+    (hDim : ∀ i, 0 < dim i)
+    (blocks : (i : Fin k) → MPTensor α (Fin (dim i))) (periods : Fin k → ℕ)
+    (hPeriodsPos : ∀ i, 0 < periods i)
+    (hPrim : ∀ i,
+      _root_.IsPrimitive
+        (Kraus.mapLM (ι := (Fin (periods i) → α)) (n := Fin (dim i))
+          (Kraus.block (blocks i) (periods i)))) :
+    ∀ i,
+      _root_.IsPrimitive
+        (Kraus.mapLM (ι := (Fin (lcmPeriod periods) → α)) (n := Fin (dim i))
+          (commonPeriodBlocking (α := α) blocks periods i)) := by
+  intro i
+  let : NeZero (dim i) := ⟨Nat.ne_of_gt (hDim i)⟩
+  simpa [commonPeriodBlocking] using
+    isPrimitive_transferMap_block_of_dvd
+      (α := α) (D := dim i)
+      (A := blocks i)
+      (p := periods i) (q := lcmPeriod periods)
+      (dvd_lcmPeriod periods i) (lcmPeriod_pos hPeriodsPos) (hPrim i)
 
 end MPSTensor

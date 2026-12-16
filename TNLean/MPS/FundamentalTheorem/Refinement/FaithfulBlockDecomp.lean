@@ -7,7 +7,7 @@ import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import QICLean.Kraus.IrreducibleAction
-import TNLean.MPS.CanonicalForm.NormalBlocks.FaithfulStationaryClosure
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
 import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
 import TNLean.MPS.Tensor.DirectSum.BlockAssembly
@@ -49,15 +49,15 @@ theorem exists_posDef_fixedPoint_of_pow {D p : ℕ}
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hp.ne'
   have hPowPSD : ∀ k : ℕ, ((F ^ k) ρ).PosSemidef := fun k =>
     Nat.rec (by simpa using hρ.posSemidef)
-      (fun _ ih => by rw [pow_succ', Module.End.mul_apply]; exact hF _ ih) k
+      (fun _ ih => by rw [pow_succ', mul_apply_eq_comp]; exact hF _ ih) k
   refine ⟨∑ k ∈ Finset.range (n + 1), (F ^ k) ρ, ?_, ?_⟩
-  · rw [Finset.sum_range_succ', pow_zero, Module.End.one_apply, add_comm]
+  · rw [Finset.sum_range_succ', pow_zero, one_apply_eq_self, add_comm]
     exact hρ.add_posSemidef <| Finset.sum_induction (fun k => (F ^ (k + 1)) ρ) (·.PosSemidef)
       (fun _ _ ha hb => ha.add hb) Matrix.PosSemidef.zero (fun k _ => hPowPSD (k + 1))
   · rw [map_sum]
     simp_rw [show ∀ k, F ((F ^ k) ρ) = (F ^ (k + 1)) ρ from fun _ => by
-      rw [pow_succ', Module.End.mul_apply]]
-    rw [Finset.sum_range_succ, Finset.sum_range_succ', hFix, pow_zero, Module.End.one_apply]
+      rw [pow_succ', mul_apply_eq_comp]]
+    rw [Finset.sum_range_succ, Finset.sum_range_succ', hFix, pow_zero, one_apply_eq_self]
 
 end Channel
 
@@ -331,7 +331,7 @@ theorem exists_posDef_fixedPoint_of_isPeriodic {d D m : ℕ} (B : MPSTensor d D)
   obtain ⟨U, hFormII, _, _, _⟩ := hPer.exists_unitary_isIrreducibleFormIIBlock
   obtain ⟨Λ, hΛpd, _, _, hΛfix⟩ := hFormII.exists_diag_fixedPoint
   let Um : Matrix (Fin D) (Fin D) ℂ := U
-  have hUUh : Um * Umᴴ = 1 := Unitary.mul_star_self_of_mem U.2
+  have hUUh : Um * Umᴴ = 1 := Unitary.mul_star_self_of_mem U.property
   have hPD : (Um * Λ * Umᴴ).PosDef :=
     hΛpd.mul_mul_conjTranspose_same (B := Um) fun x y hxy => by
       have h := congrArg (· ᵥ* Umᴴ) hxy
@@ -360,7 +360,7 @@ theorem exists_posDef_fixedPoint_toTensorFromBlocks_of_isPeriodic
   · change ρᴴ = ρ
     simp only [ρ, Matrix.conjTranspose_sum, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_conjTranspose]
-    exact Finset.sum_congr rfl fun k _ => by rw [(hρkPD k).1.eq, Matrix.mul_assoc]
+    exact Finset.sum_congr rfl fun k _ => by rw [(hρkPD k).isHermitian.eq, Matrix.mul_assoc]
   · have hsumJ : ∑ k : Fin r, J k * (J k)ᴴ = 1 := sum_blockInclusion_mul_conjTranspose dim
     have hstar (k : Fin r) : star ((J k)ᴴ *ᵥ x) = star x ᵥ* J k := by
       ext j; simp [Matrix.mulVec, Matrix.vecMul, dotProduct, mul_comm]

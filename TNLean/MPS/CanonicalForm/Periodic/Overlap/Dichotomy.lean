@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchPropagation
+import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
 /-!
 # Periodic overlap dichotomy: main statement
@@ -218,7 +219,7 @@ Lem1t (the ε-almost-orthonormal ⇒ independent lemma, lines 511--519) applied 
 the self-overlap limit and the cross-overlap decay; here the basis condition is
 encoded directly as the pairwise non-repetition hypothesis `hNonrep`.
 The spanning clause is proved separately by
-`SectorDecomposition.mpvState_mem_span_nonzero` in `Overlap/Spanning.lean`.
+`SectorDecomposition.mpvState_mem_span_nonzero` below.
 The distinction between this common-period statement and the complete
 source consequence is recorded in
 `docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex`. -/
@@ -328,7 +329,7 @@ theorem periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent
     have : NeZero (S.lcm period) := ⟨(hlcmPos S).ne'⟩
     refine periodicFamily_eventuallyLinearlyIndependent_of_cross_overlap_tendsto_zero
       (fun k : {j : Fin g // j ∈ S} => A ↑k) (fun k => period ↑k)
-      (fun k => hPer ↑k) (S.lcm period) (fun k => Finset.dvd_lcm k.2) ?_
+      (fun k => hPer ↑k) (S.lcm period) (fun k => Finset.dvd_lcm k.property) ?_
     intro i j hij
     have hij' : (i : Fin g) ≠ (j : Fin g) := fun h => hij (Subtype.ext h)
     rcases periodicOverlapDichotomy (A ↑i) (A ↑j) (hPer ↑i) (hPer ↑j) with
@@ -360,3 +361,42 @@ theorem periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent
 end MPSTensor
 
 end NonzeroSubfamily
+
+section Spanning
+
+/-!
+## Spanning by the nonzero vectors of a sector decomposition
+
+The multiplicity expansion expresses the state of a sector decomposition as
+a linear combination of its basis-block states. Removing zero vectors does
+not change this conclusion. This proves the spanning clause of
+arXiv:1708.00029, Proposition 3.3, lines 604--608, at every chain length.
+No periodicity or normalization assumption is needed for this clause.
+-/
+
+open scoped BigOperators
+
+namespace MPSTensor
+
+variable {α : Type*}
+
+/-- The state of an assembled tensor belongs to the span of its nonzero
+basis-block states at every length.
+
+Source: arXiv:1708.00029, Proposition 3.3, lines 604--608. The coefficients are
+the sums of the length-th powers of the multiplicity entries. -/
+theorem SectorDecomposition.mpvState_mem_span_nonzero [Finite α] (P : SectorDecomposition α)
+    (N : ℕ) :
+    mpvState P.toTensor N ∈ Submodule.span ℂ
+      (Set.range (fun j : {j : Fin P.basisCount // mpvState (P.basis j) N ≠ 0} =>
+        mpvState (P.basis j) N)) := by
+  have : Fintype α := Fintype.ofFinite α
+  rw [P.mpvState_toTensor_eq_sum_coeff]
+  refine Submodule.sum_mem _ fun j _ => ?_
+  by_cases h : mpvState (P.basis j) N = 0
+  · simp [h]
+  · exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨j, h⟩, rfl⟩)
+
+end MPSTensor
+
+end Spanning

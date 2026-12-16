@@ -14,7 +14,6 @@ import TNLean.MPS.CanonicalForm.BlockPermutation
 import TNLean.MPS.CanonicalForm.BlockSeparation
 import TNLean.MPS.CanonicalForm.Correlation
 import TNLean.MPS.CanonicalForm.Definitions
-import TNLean.MPS.CanonicalForm.DiagonalRestrictionCounterexample
 import TNLean.MPS.CanonicalForm.FixedPointApproximation
 import TNLean.MPS.CanonicalForm.HalfChainCanonicalSpectrum
 import TNLean.MPS.CanonicalForm.NormalBlocks

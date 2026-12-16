@@ -10,7 +10,6 @@ Authors: TNLean contributors
 
 import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
-import TNLean.MPS.CanonicalForm.NormalBlocks.FaithfulStationaryClosure
 import TNLean.MPS.CanonicalForm.NormalBlocks.FormII
 import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy

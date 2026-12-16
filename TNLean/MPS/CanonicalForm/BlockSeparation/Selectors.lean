@@ -173,6 +173,51 @@ theorem wordTupleSpanTop_of_ge_of_unital [Fintype α]
   exact Nat.le_induction hSpan
     (fun m _ h ↦ wordTupleSpanTop_succ_of_unital A h hUnital) n hLn
 
+section TracePreservingPropagation
+
+private theorem sum_adjoint_wordTuple_one {α : Type*} [Fintype α]
+    {r : ℕ} {dim : Fin r → ℕ}
+    (A : (j : Fin r) → MPTensor α (Fin (dim j)))
+    (hTP : ∀ j, ∑ a, (A j a)ᴴ * A j a = 1)
+    (M : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ) :
+    (∑ a : α, fun j : Fin r ↦
+      (M j * (A j a)ᴴ) * wordTuple A 1 (fun _ ↦ a) j) = M := by
+  funext j
+  simp only [Finset.sum_apply, wordTuple, List.ofFn_succ, List.ofFn_zero,
+    Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one, Matrix.mul_assoc,
+    ← Finset.mul_sum, hTP]
+
+/-- Trace-preserving normalization propagates a full simultaneous word span
+by one site. This is the adjoint normalization of PGVWC07,
+arXiv:quant-ph/0608197, lines 893--898. -/
+theorem wordTupleSpanTop_succ_of_tracePreserving {α : Type*} [Fintype α]
+    {r : ℕ} {dim : Fin r → ℕ}
+    (A : (j : Fin r) → MPTensor α (Fin (dim j))) {L : ℕ}
+    (hSpan : WordTupleSpanTop A L)
+    (hTP : ∀ j, ∑ a, (A j a)ᴴ * A j a = 1) :
+    WordTupleSpanTop A (L + 1) := by
+  classical
+  unfold WordTupleSpanTop at hSpan ⊢
+  refine top_unique fun M _ ↦ ?_
+  rw [← sum_adjoint_wordTuple_one A hTP M]
+  exact Submodule.sum_mem _ fun a _ ↦
+    pointwise_mul_mem_span_wordTuple_add A (L := L) (S := 1)
+      (by simp [hSpan]) (Submodule.subset_span ⟨fun _ ↦ a, rfl⟩)
+
+/-- Trace-preserving normalization propagates a full simultaneous word span
+to every larger length, without increasing its initial threshold. -/
+theorem wordTupleSpanTop_of_ge_of_tracePreserving {α : Type*} [Fintype α]
+    {r : ℕ} {dim : Fin r → ℕ}
+    (A : (j : Fin r) → MPTensor α (Fin (dim j))) {L n : ℕ}
+    (hSpan : WordTupleSpanTop A L)
+    (hTP : ∀ j, ∑ a, (A j a)ᴴ * A j a = 1) (hLn : L ≤ n) :
+    WordTupleSpanTop A n := by
+  classical
+  exact Nat.le_induction hSpan
+      (fun _ _ h ↦ wordTupleSpanTop_succ_of_tracePreserving A h hTP) n hLn
+
+end TracePreservingPropagation
+
 /-- Multiplying two partial selectors for the same block produces a selector
 that vanishes on the union of their target sets. -/
 theorem HasBlockSelectorOn.mul

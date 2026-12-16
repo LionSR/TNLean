@@ -12,6 +12,8 @@ import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteBlocking
 import TNLean.MPS.CanonicalForm.BlockSeparation.RepresentativeGroupedLemmaL
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.NormalizedSelfOverlap
 import TNLean.MPS.Tensor.Words.WordSpan
+import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+import TNLean.MPS.Transfer.Primitivity.Definitions
 
 /-!
 # Representative separation after injective blocking
@@ -333,3 +335,45 @@ theorem insertedTensor_basis_eq_of_sameMPV₂Pos_firstSiteActionAgree
   exact hCF.insertedTensor_basis_eq_of_firstSiteActionAgree (hAct.of_sameMPVPos hAP)
 
 end MPSTensor.IsLeftCanonicalBNTPresentation
+
+/-! ## Simultaneous word spans of primitive blocks -/
+
+section PrimitiveBlockWordSpan
+
+open scoped Matrix BigOperators ComplexOrder
+
+namespace MPSTensor
+
+variable {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
+
+/-- Pairwise inequivalent normalized primitive blocks span their full product
+matrix algebra at all sufficiently large word lengths. This is the eventual
+form of the direct-sum separation argument in PGVWC07,
+arXiv:quant-ph/0608197, the direct-sum lemma, lines 1346--1408. -/
+theorem exists_eventually_wordTupleSpanTop_of_hasComplementaryFixedPointGap
+    (A : (j : Fin r) → MPTensor α (Fin (dim j)))
+    (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
+    (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (A j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
+    (hDistinct : ∀ i j, i ≠ j → ∀ h : dim j = dim i,
+      ¬ GaugePhaseEquiv (h ▸ A j) (A i)) :
+    ∃ L₀ : ℕ, ∀ L ≥ L₀, WordTupleSpanTop A L := by
+  have hNormal : ∀ j, Kraus.IsNormal (A j) :=
+    fun j ↦ isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j)
+  obtain ⟨p, hp, hAtP⟩ := exists_common_isNBlkInjective_of_isNormal_leftCanonical
+    A (fun j ↦ (hP j).norm) (fun j ↦ NeZero.ne (dim j)) hNormal
+  have hPair := hasPairBlockSeparatingWords_threeBlock_of_blocksNotGaugePhaseEquiv_c1
+    A (fun j ↦ (hP j).isIrreducibleFamily_of_posDef (hρ j))
+    (fun j ↦ (hP j).norm)
+    (fun j ↦
+      overlap_tendsto_one_of_peripheralPrimitive_of_irreducible (A j)
+        ((hP j).isIrreducibleFamily_of_posDef (hρ j)) (hP j).norm (hP j).isPrimitive)
+    (show BlocksNotGaugePhaseEquiv A from fun i j hij hdim ↦ by
+      simpa only [eqRec_eq_cast] using hDistinct j i hij.symm hdim)
+    hAtP (fun j ↦ Kraus.isNBlkInjective_of_le hp (hAtP j) (Nat.le_succ p))
+    (fun j ↦ Kraus.isNBlkInjective_of_le hp (hAtP j) (by omega)) hp
+  exact eventually_wordTupleSpanTop_of_blockSelectorWords_of_isNBlkInjective
+    A (hasBlockSelectorWords_of_pairBlockSeparatingWords A hPair) hp hAtP
+
+end MPSTensor
+
+end PrimitiveBlockWordSpan

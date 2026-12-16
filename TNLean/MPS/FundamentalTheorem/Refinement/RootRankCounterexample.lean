@@ -8,6 +8,9 @@ import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.Transfer.Irreducible.Periodic
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Kraus.Transfer
+import TNLean.MPS.CanonicalForm.Definitions
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.FundamentalTheorem.Refinement.Defs
 import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
 import TNLean.MPS.Tensor.Physical.BlockingTransfer
 import QICLean.Kraus.IrreducibleAction
@@ -69,13 +72,13 @@ noncomputable def outputWeight (row : Fin 7) : ℂ :=
 
 /-- The seven-dimensional cyclic-reset root, on ten physical letters. -/
 noncomputable def root : MPSTensor 10 7 := fun i ↦
-  outputWeight (adjacentIndex i).1.1 •
-    Matrix.stdBasis ℂ (Fin 7) (Fin 7) (adjacentIndex i).1
+  outputWeight (adjacentIndex i).val.1 •
+    Matrix.stdBasis ℂ (Fin 7) (Fin 7) (adjacentIndex i).val
 
 /-- The square of the cyclic-reset channel, on its minimal nine-letter alphabet. -/
 noncomputable def square : MPSTensor 9 7 := fun i ↦
-  outputWeight (twoStepIndex i).1.1 •
-    Matrix.stdBasis ℂ (Fin 7) (Fin 7) (twoStepIndex i).1
+  outputWeight (twoStepIndex i).val.1 •
+    Matrix.stdBasis ℂ (Fin 7) (Fin 7) (twoStepIndex i).val
 
 theorem outputWeight_ne_zero (row : Fin 7) : outputWeight row ≠ 0 := by
   unfold outputWeight
@@ -85,16 +88,16 @@ private theorem weighted_matrixUnits_linearIndependent {n : ℕ}
     {P : (Fin 7 × Fin 7) → Prop}
     (e : Fin n ≃ {p : Fin 7 × Fin 7 // P p}) :
     LinearIndependent ℂ (fun i : Fin n ↦
-      outputWeight (e i).1.1 • Matrix.stdBasis ℂ (Fin 7) (Fin 7) (e i).1) := by
+      outputWeight (e i).val.1 • Matrix.stdBasis ℂ (Fin 7) (Fin 7) (e i).val) := by
   classical
-  have hinj : Function.Injective (fun i : Fin n ↦ (e i).1) := by
+  have hinj : Function.Injective (fun i : Fin n ↦ (e i).val) := by
     intro i j h
     apply e.injective
     exact Subtype.ext h
   have hli : LinearIndependent ℂ (fun i : Fin n ↦
-      Matrix.stdBasis ℂ (Fin 7) (Fin 7) (e i).1) :=
+      Matrix.stdBasis ℂ (Fin 7) (Fin 7) (e i).val) :=
     (Matrix.stdBasis ℂ (Fin 7) (Fin 7)).linearIndependent.comp _ hinj
-  let w : Fin n → ℂˣ := fun i ↦ Units.mk0 _ (outputWeight_ne_zero (e i).1.1)
+  let w : Fin n → ℂˣ := fun i ↦ Units.mk0 _ (outputWeight_ne_zero (e i).val.1)
   convert hli.units_smul w using 1
   ext i
   simp [w, Pi.smul_apply']
@@ -134,8 +137,8 @@ theorem root_isTP : Kraus.IsTP root := by
   have hreindex :
       (∑ i : Fin 10, (root i)ᴴ * root i) =
         ∑ p : AdjacentPair,
-          (outputWeight p.1.1 • Matrix.stdBasis ℂ (Fin 7) (Fin 7) p.1)ᴴ *
-            (outputWeight p.1.1 • Matrix.stdBasis ℂ (Fin 7) (Fin 7) p.1) := by
+          (outputWeight p.val.1 • Matrix.stdBasis ℂ (Fin 7) (Fin 7) p.val)ᴴ *
+            (outputWeight p.val.1 • Matrix.stdBasis ℂ (Fin 7) (Fin 7) p.val) := by
     refine Fintype.sum_equiv adjacentIndex _ _ ?_
     intro i
     rfl
@@ -170,8 +173,8 @@ theorem square_isTP : Kraus.IsTP square := by
   have hreindex :
       (∑ i : Fin 9, (square i)ᴴ * square i) =
         ∑ p : TwoStepPair,
-          (outputWeight p.1.1 • Matrix.stdBasis ℂ (Fin 7) (Fin 7) p.1)ᴴ *
-            (outputWeight p.1.1 • Matrix.stdBasis ℂ (Fin 7) (Fin 7) p.1) := by
+          (outputWeight p.val.1 • Matrix.stdBasis ℂ (Fin 7) (Fin 7) p.val)ᴴ *
+            (outputWeight p.val.1 • Matrix.stdBasis ℂ (Fin 7) (Fin 7) p.val) := by
     refine Fintype.sum_equiv twoStepIndex _ _ ?_
     intro i
     rfl
@@ -243,10 +246,10 @@ private theorem weightedUnits_map_apply {n : ℕ}
     (e : Fin n ≃ {p : Fin 7 × Fin 7 // P p})
     (X : Matrix (Fin 7) (Fin 7) ℂ) (a b : Fin 7) :
     (Kraus.mapLM (fun i : Fin n ↦
-      outputWeight (e i).1.1 • Matrix.stdBasis ℂ (Fin 7) (Fin 7) (e i).1) X) a b =
+      outputWeight (e i).val.1 • Matrix.stdBasis ℂ (Fin 7) (Fin 7) (e i).val) X) a b =
       ∑ p : {p : Fin 7 × Fin 7 // P p},
-        if a = p.1.1 ∧ b = p.1.1 then
-          (outputWeight p.1.1 * star (outputWeight p.1.1)) * X p.1.2 p.1.2
+        if a = p.val.1 ∧ b = p.val.1 then
+          (outputWeight p.val.1 * star (outputWeight p.val.1)) * X p.val.2 p.val.2
         else 0 := by
   classical
   simp only [Kraus.mapLM_apply, Kraus.map_apply, Matrix.sum_apply]
@@ -258,7 +261,7 @@ private theorem resetMap_apply {n : ℕ} (k : Fin 5)
     (e : Fin n ≃ {p : Fin 7 × Fin 7 // sector p.1 = sector p.2 + k})
     (X : Matrix (Fin 7) (Fin 7) ℂ) (a b : Fin 7) :
     (Kraus.mapLM (fun i : Fin n ↦
-      outputWeight (e i).1.1 • Matrix.stdBasis ℂ (Fin 7) (Fin 7) (e i).1) X) a b =
+      outputWeight (e i).val.1 • Matrix.stdBasis ℂ (Fin 7) (Fin 7) (e i).val) X) a b =
       if a = b then
         (outputWeight a * star (outputWeight a)) *
           ∑ c : Fin 7, if sector a = sector c + k then X c c else 0
@@ -268,7 +271,7 @@ private theorem resetMap_apply {n : ℕ} (k : Fin 5)
   let f : Fin 7 × Fin 7 → ℂ := fun p ↦
     if a = p.1 ∧ b = p.1 then
       (outputWeight p.1 * star (outputWeight p.1)) * X p.2 p.2 else 0
-  change (∑ p : {p : Fin 7 × Fin 7 // sector p.1 = sector p.2 + k}, f p.1) = _
+  change (∑ p : {p : Fin 7 × Fin 7 // sector p.1 = sector p.2 + k}, f p.val) = _
   rw [← Finset.subtype_univ (fun p : Fin 7 × Fin 7 => sector p.1 = sector p.2 + k)]
   rw [Finset.sum_subtype_eq_sum_filter]
   rw [Finset.sum_filter]
@@ -306,8 +309,8 @@ private theorem root_map_diag (X : Matrix (Fin 7) (Fin 7) ℂ)
           ∑ c : Fin 7, if sector a = sector c + 1 then X c c else 0
       else 0 := by
   change (Kraus.mapLM (fun i : Fin 10 ↦
-    outputWeight (adjacentIndex i).1.1 •
-      Matrix.stdBasis ℂ (Fin 7) (Fin 7) (adjacentIndex i).1) X) a b = _
+    outputWeight (adjacentIndex i).val.1 •
+      Matrix.stdBasis ℂ (Fin 7) (Fin 7) (adjacentIndex i).val) X) a b = _
   exact resetMap_apply 1 adjacentIndex X a b
 
 /-- The two-step reset discards off-diagonal entries and prepares the
@@ -320,8 +323,8 @@ theorem square_map_apply (X : Matrix (Fin 7) (Fin 7) ℂ)
           ∑ c : Fin 7, if sector a = sector c + 2 then X c c else 0
       else 0 := by
   change (Kraus.mapLM (fun i : Fin 9 ↦
-    outputWeight (twoStepIndex i).1.1 •
-      Matrix.stdBasis ℂ (Fin 7) (Fin 7) (twoStepIndex i).1) X) a b = _
+    outputWeight (twoStepIndex i).val.1 •
+      Matrix.stdBasis ℂ (Fin 7) (Fin 7) (twoStepIndex i).val) X) a b = _
   exact resetMap_apply 2 twoStepIndex X a b
 
 /-- Two successive cyclic resets equal the direct two-step reset channel.
@@ -331,8 +334,6 @@ theorem transferMap_square_eq_pow :
   apply LinearMap.ext
   intro X
   ext a b
-  change (Kraus.mapLM square X) a b =
-    (((Kraus.mapLM root) ^ 2) X) a b
   rw [pow_two]
   change (Kraus.mapLM square X) a b =
     (Kraus.mapLM root (Kraus.mapLM root X)) a b
@@ -470,3 +471,67 @@ theorem root_isIrreducibleFamily : Kraus.IsIrreducibleFamily root := by
 end MPSTensor.CyclicResetCounterexample
 
 end RootRankIrreducibility
+
+section SuppliedRootObstruction
+
+/-!
+## A supplied root need not fit the target's physical dimension
+
+The seven-dimensional cyclic-reset channel has ten independent Kraus
+operators, while its square has nine. The square's nine-letter tensor is
+irreducible and trace preserving, so it is a single normalized periodic
+block. Thus a root supplied by channel divisibility cannot always be
+compressed to the target's physical alphabet.
+-/
+
+open scoped Matrix
+
+namespace MPSTensor
+
+/-- A periodic tensor is its own one-block irreducible form, with weight one.
+Source: arXiv:1708.00029, equation `eq:irreducible-form`. -/
+private noncomputable def oneBlockForm {d D m : ℕ}
+    (B : MPSTensor d D) (hB : IsPeriodic m B) : IsIrreducibleForm B := by
+  refine {
+    r := 1
+    dim := fun _ => D
+    blocks := fun _ => B
+    μ := fun _ => 1
+    period := fun _ => m
+    periodic := fun _ => hB
+    weight_pos := ?_
+    sameMPV := ?_ }
+  · intro k
+    norm_num
+  · intro N σ
+    rw [mpv_toTensorFromBlocks_eq_sum]
+    simp
+
+open CyclicResetCounterexample in
+/-- A normalized irreducible nine-letter tensor has a supplied channel
+square root of Kraus rank ten. That root has no nine-term Kraus
+representation. This refutes the universal supplied-root bound, not the
+existential root-selection claim in arXiv:1708.00029, Theorem 4.1,
+lines 812--818. See `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+theorem supplied_root_rank_counterexample :
+    Nonempty (IsIrreducibleForm square) ∧
+      (∃ m, IsPeriodic m square) ∧
+      IsPDivisibleChannel (Kraus.mapLM square) 2 ∧
+      IsChannel (Kraus.mapLM root) ∧
+      Channel.choiRank (Kraus.mapLM square) = 9 ∧
+      Channel.choiRank (Kraus.mapLM root) = 10 ∧
+      Kraus.mapLM square = (Kraus.mapLM root) ^ 2 ∧
+      ¬ Channel.HasKrausRankLE (Kraus.mapLM root) 9 := by
+  obtain ⟨m, hm⟩ := exists_isPeriodic_of_irreducible_of_isLeftCanonical square
+    square_isIrreducibleFamily square_isTP
+  refine ⟨⟨oneBlockForm square hm⟩, ⟨m, hm⟩,
+    ⟨Kraus.mapLM root, root_isChannel, transferMap_square_eq_pow⟩,
+    root_isChannel, choiRank_square, choiRank_root, transferMap_square_eq_pow, ?_⟩
+  intro hRank
+  have hle := Channel.choiRank_le_of_hasKrausRankLE hRank
+  rw [choiRank_root] at hle
+  omega
+
+end MPSTensor
+
+end SuppliedRootObstruction

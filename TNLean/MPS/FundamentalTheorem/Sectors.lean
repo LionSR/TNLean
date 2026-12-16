@@ -9,7 +9,6 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.FundamentalTheorem.Sectors
 
 import TNLean.MPS.FundamentalTheorem.Sectors.AfterBlockingUnconditional
-import TNLean.MPS.FundamentalTheorem.Sectors.CanonicalFormEqualAmbient
 import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
 import TNLean.MPS.FundamentalTheorem.Sectors.Fundamental
 import TNLean.MPS.FundamentalTheorem.Sectors.FundamentalCoord

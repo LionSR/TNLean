@@ -7,7 +7,7 @@ import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGro
 import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.MPS.CanonicalForm.Periodic.CyclicBlockedWordSpan
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CyclicBoundaryIntersection
-import TNLean.MPS.FundamentalTheorem.SectorBNT.PrimitiveBlockWordSpan
+import TNLean.MPS.CanonicalForm.BlockSeparation.PostBlockedRepresentativeSpan
 import TNLean.MPS.CanonicalForm.BNT.Separation
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PeriodicRangeComparison

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
 import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
 import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulPeriodicGroundSpace
-import TNLean.MPS.FundamentalTheorem.SectorBNT.PrimitiveBlockWordSpan
+import TNLean.MPS.CanonicalForm.BlockSeparation.PostBlockedRepresentativeSpan
 
 /-!
 # Minimal auxiliary-algebra representations of stationary MPS generators
