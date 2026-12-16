@@ -580,6 +580,42 @@ combinations of nonempty words.
 
 \subsection{Split compressions}
 
+\begin{lemma}[Block-diagonal intertwiner structure and gauge-class projection]
+    \label{lem:asym_intertwiner_block_projection}
+    \lean{MPSTensor.blockEntry_inl_inr_eq_zero_of_mul_blockDiagonal'_eq,
+        MPSTensor.blockEntry_inr_inl_eq_zero_of_mul_blockDiagonal'_eq,
+        MPSTensor.blockEntry_inl_inl_eq_zero_of_mul_blockDiagonal'_eq,
+        MPSTensor.classCoeff,
+        MPSTensor.blockEntry_inl_inl_eq_classCoeff_smul_of_mul_blockDiagonal'_eq,
+        MPSTensor.classIntertwinerInv_mul_blockProj_mul,
+        MPSTensor.classCoeff_mul_classCoeff_of_mul_blockDiagonal'_eq,
+        MPSTensor.zeroSlotBlock_mul_zeroSlotBlock_of_mul_blockDiagonal'_eq}
+    \leanok
+    \uses{lem:asym_normal_intertwiner}
+    Let $(C_s)_{s\in S}$ be a family of irreducible matrix actions with at least
+    one nonzero letter per block, and let $X$ intertwine the block-diagonal
+    tensors $\operatorname{diag}(C,0_z)$ and $\operatorname{diag}(C,0_{z'})$.
+    Then every block of $X$ coupling a block slot to a zero slot or coupling
+    two blocks from distinct gauge classes vanishes; within a gauge class
+    represented by $s_0$ with fixed intertwiners $Y_t$, each block equals
+    $\mu_{t't}(X)\,Y_{t'}Y_t^{-1}$ for the scalar coefficient matrix
+    $\mu(X)$; for any matrix $N$, projecting $XN$ onto slot $t'$ and applying
+    $Y_{t'}^{-1}$ expands as
+    $\sum_{s}\mu_{t's}(X)\,Y_s^{-1}P_s N$ over the gauge class of $s_0$; and
+    both $\mu(\cdot)$ and the zero-slot block respect composition of
+    intertwiners.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:asym_normal_intertwiner}
+    The off-class and block-to-zero vanishing follow directly from
+    irreducibility and Lemma~\ref{lem:asym_normal_intertwiner}. Expanding the
+    row product $P_{t'}XN$ over all slots drops every zero slot and every
+    outside-class slot, leaving the weighted class sum after substituting
+    $X_{t's}=\mu_{t's}(X)Y_{t'}Y_s^{-1}$ and cancelling $Y_{t'}^{-1}Y_{t'}=1$.
+    Multiplicativity of $\mu$ and of the zero-slot block follows by applying
+    this expansion to a product $XY$ of intertwiners.
+\end{proof}
+
 \begin{lemma}[Uniqueness of split compressions, bare form]
     \label{prop:asym_uniq_split}
     \lean{MPSTensor.MultiBlockCompression.remainder_eq_zero_iff_conjMatrix_eq_blockDiagonal',
@@ -597,7 +633,7 @@ combinations of nonempty words.
         MPSTensor.MultiBlockCompression.zeroSlotBlock_relativeGauge_mul_zeroSlotBlock_relativeGauge,
         MPSTensor.MultiBlockCompression.zeroSlotBlock_relativeGauge_mul_eq_one_and_mul_eq_one}
     \leanok
-    \uses{thm:asym_multiblock,lem:asym_normal_intertwiner,thm:asym_zipper_uniqueness}
+    \uses{thm:asym_multiblock,lem:asym_normal_intertwiner,lem:asym_intertwiner_block_projection,thm:asym_zipper_uniqueness}
     Let two compressions of $B$ onto the same family of normal blocks both have zero remainder,
     $B^i=\sum_bV_bC_b^iW_b$. Then every block of $h=\widetilde GG^{-1}$ between two slots whose
     diagonal blocks are not gauge related, or between a block slot and a zero slot, vanishes;

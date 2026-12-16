@@ -437,11 +437,41 @@ a further copy of $K$ recovers $K$:
     and reordering the finite sums.
 \end{proof}
 
+\begin{lemma}[Quantum-Markov block factorization of an outer contraction]
+    \label{lem:mpdo_outer_contraction_markov_block}
+    \lean{MPOTensor.reindex_conj_outerContraction_markov_block}
+    \leanok
+    \uses{def:mpdo_hayashi_inverse_factors}
+    Let $\rho$ be a three-site state on $(\C^d)^{\otimes 3}$ equipped with a
+    quantum-Markov middle-site decomposition
+    $(U_B,\{p_k,\rho_{\mathrm L}^{(k)},\rho_{\mathrm R}^{(k)}\}_k)$, and let
+    $A,B\in M_d(\C)$ be arbitrary matrices. Define the outer-contracted middle
+    matrix
+    $K_{i_2,j_2}=\sum_{i_1,j_1,i_3,j_3}A_{i_1,j_1}B_{i_3,j_3}\rho_{i_1i_2i_3,j_1j_2j_3}$.
+    In the middle-site Markov coordinates, the conjugated matrix
+    $U_B K U_B^\dagger$ vanishes between distinct sectors $k\neq k'$, and on
+    each diagonal sector $k$ it factors as
+    \begin{align}
+        \left[U_B K U_B^\dagger\right]_{(k,l,r),(k,l',r')}
+         & =p_k\Bigl(\sum_{i,j}A_{i,j}\,\rho_{\mathrm L}^{(k)}((i,l),(j,l'))\Bigr)
+        \Bigl(\sum_{i,j}B_{i,j}\,\rho_{\mathrm R}^{(k)}((r,i),(r',j))\Bigr).
+        \notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:mpdo_hayashi_inverse_factors}
+    Moving $U_B$ and $U_B^\dagger$ inside the outer sum over
+    $(i_1,j_1,i_3,j_3)$ applies the quantum-Markov middle-site block
+    factorization to each slice $\rho(i_1,\cdot,i_3;j_1,\cdot,j_3)$, which
+    vanishes for $k\neq k'$ and splits the $(i_1,j_1)$ and $(i_3,j_3)$
+    contractions into the stated product for $k=k'$.
+\end{proof}
+
 \begin{lemma}[Sectorwise inverse-map comparison]
     \label{thm:mpdo_inverse_map_hayashi_sector_comparison}
     \lean{MPOTensor.inverseMap_hayashi_sector_comparison}
     \leanok
-    \uses{def:mpdo_three_site_closure,def:mpdo_hayashi_inverse_factors}
+    \uses{def:mpdo_three_site_closure,def:mpdo_hayashi_inverse_factors,lem:mpdo_outer_contraction_markov_block}
     Suppose that $\mathcal K$ is injective, $\rho$ is its three-site closure
     against $R$, and a Hayashi decomposition of $\rho$ has been chosen. Write
     \begin{align}

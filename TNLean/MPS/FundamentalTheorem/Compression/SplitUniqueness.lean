@@ -73,6 +73,8 @@ variable {d DB : ℕ}
 
 /-! ### Blocks of a matrix between graded coordinate spaces -/
 
+section BlockEntries
+
 variable {ι : Type*} {D : ι → ℕ} [DecidableEq ι] {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
 
 /-- The block $X_{b'b}$ of a matrix `X` from the graded coordinate space with `z` zero slots to
@@ -156,7 +158,61 @@ theorem blockEntry_mul_eq_of_mul_blockDiagonal'
         rw [Matrix.blockProj_mul_blockDiagonal']
         simp only [blockEntry, Matrix.mul_assoc]
 
+end BlockEntries
+
+/-! ### Block vanishing for intertwiners of block-diagonal forms -/
+
+section Intertwiners
+
+variable {ι : Type*} [DecidableEq ι] {D : ι → ℕ} {S : Finset ι}
+  {C : ∀ s, MPSTensor d (D s)} {z z' : ℕ}
+
+/-- **No entry from a zero slot to a block**: an intertwiner of the block diagonal forms has
+zero block entry from a zero slot to an irreducible block with a nonzero letter. -/
+theorem blockEntry_inl_inr_eq_zero_of_mul_blockDiagonal'_eq
+    {X : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ}
+    (hX : ∀ i, X * Matrix.blockDiagonal' (blockOf (z := z) D C i) =
+      Matrix.blockDiagonal' (blockOf (z := z') D C i) * X)
+    (s : {s // s ∈ S}) (hs : ∃ i, C s.val i ≠ 0) (hirrs : Matrix.IsIrreducibleAction (C s.val))
+    (u : Fin z) : blockEntry X (Sum.inl s) (Sum.inr u) = 0 := by
+  refine eq_zero_of_forall_apply_mul_eq_zero hirrs hs fun i => ?_
+  have h := blockEntry_mul_eq_of_mul_blockDiagonal' (hX i) (Sum.inl s) (Sum.inr u)
+  change _ * 0 = C s.val i * _ at h
+  rw [Matrix.mul_zero] at h
+  exact h.symm
+
+/-- **No entry from a block to a zero slot**: an intertwiner of the block diagonal forms has
+zero block entry from an irreducible block with a nonzero letter to a zero slot. -/
+theorem blockEntry_inr_inl_eq_zero_of_mul_blockDiagonal'_eq
+    {X : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ}
+    (hX : ∀ i, X * Matrix.blockDiagonal' (blockOf (z := z) D C i) =
+      Matrix.blockDiagonal' (blockOf (z := z') D C i) * X)
+    (u : Fin z') (s : {s // s ∈ S}) (hs : ∃ i, C s.val i ≠ 0)
+    (hirrs : Matrix.IsIrreducibleAction (C s.val)) : blockEntry X (Sum.inr u) (Sum.inl s) = 0 := by
+  refine eq_zero_of_forall_mul_apply_eq_zero hirrs hs fun i => ?_
+  have h := blockEntry_mul_eq_of_mul_blockDiagonal' (hX i) (Sum.inr u) (Sum.inl s)
+  change _ * C s.val i = 0 * _ at h
+  rw [Matrix.zero_mul] at h
+  exact h
+
+/-- **No entry between inequivalent blocks**: an intertwiner of the block diagonal forms has
+zero block entry between two irreducible blocks that are not gauge equivalent. -/
+theorem blockEntry_inl_inl_eq_zero_of_mul_blockDiagonal'_eq
+    {X : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ}
+    (hX : ∀ i, X * Matrix.blockDiagonal' (blockOf (z := z) D C i) =
+      Matrix.blockDiagonal' (blockOf (z := z') D C i) * X)
+    {t s : {s // s ∈ S}} (ht : Matrix.IsIrreducibleAction (C t.val))
+    (hs : Matrix.IsIrreducibleAction (C s.val)) (hts : ¬ IsGaugeRelated (C t.val) (C s.val)) :
+    blockEntry X (Sum.inl t) (Sum.inl s) = 0 :=
+  eq_zero_of_intertwines_of_not_isGaugeRelated (C := C s.val) (C' := C t.val) hs ht
+    (fun i => blockEntry_mul_eq_of_mul_blockDiagonal' (hX i) (Sum.inl t) (Sum.inl s))
+    fun h => hts h.symm
+
+end Intertwiners
+
 /-! ### Split reductions and their relative gauge -/
+
+variable {ι : Type*} {D : ι → ℕ} [DecidableEq ι] {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
 
 namespace MultiBlockCompression
 
@@ -217,6 +273,14 @@ theorem blockEntry_relativeGauge_inl_inl (t s : {s // s ∈ S}) :
 
 variable {P Q}
 
+/-- For two split reductions, the relative gauge intertwines the block-diagonal forms. -/
+private theorem relativeGauge_mul_blockDiagonal' (hP : P.remainder = 0) (hQ : Q.remainder = 0) :
+    ∀ i, P.relativeGauge Q * Matrix.blockDiagonal' (blockOf (z := P.z) D C i) =
+      Matrix.blockDiagonal' (blockOf (z := Q.z) D C i) * P.relativeGauge Q := fun i => by
+  rw [← (P.remainder_eq_zero_iff_conjMatrix_eq_blockDiagonal').mp hP i,
+    ← (Q.remainder_eq_zero_iff_conjMatrix_eq_blockDiagonal').mp hQ i,
+    relativeGauge_mul_conjMatrix]
+
 /-- **The blocks of the relative gauge intertwine the diagonal blocks** (blueprint
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*, first step of the proof). For
 two split reductions the block $h_{b'b}$ of $h = \tilde g g^{-1}$ intertwines the diagonal block at
@@ -224,51 +288,42 @@ two split reductions the block $h_{b'b}$ of $h = \tilde g g^{-1}$ intertwines th
 theorem blockEntry_intertwines (hP : P.remainder = 0) (hQ : Q.remainder = 0) (i : Fin d)
     (b' : BlockIndex S Q.z) (b : BlockIndex S P.z) :
     blockEntry (P.relativeGauge Q) b' b * blockOf D C i b =
-      blockOf D C i b' * blockEntry (P.relativeGauge Q) b' b := by
-  refine blockEntry_mul_eq_of_mul_blockDiagonal' ?_ b' b
-  rw [← (P.remainder_eq_zero_iff_conjMatrix_eq_blockDiagonal').1 hP i,
-    ← (Q.remainder_eq_zero_iff_conjMatrix_eq_blockDiagonal').1 hQ i,
-    relativeGauge_mul_conjMatrix]
+      blockOf D C i b' * blockEntry (P.relativeGauge Q) b' b :=
+  blockEntry_mul_eq_of_mul_blockDiagonal' (relativeGauge_mul_blockDiagonal' hP hQ i) b' b
 
 /-- **Blocks that are not gauge related do not mix** (blueprint `prop:asym_uniq_split`, *Uniqueness
 of split compressions, bare form*, Schur step). For two split reductions and nonzero irreducible
 blocks `C t`, `C s` that are not gauge related, the block $h_{ts}$ of the relative gauge vanishes.
 -/
 theorem blockEntry_eq_zero_of_not_isGaugeRelated (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    {t s : {s // s ∈ S}} (ht : Matrix.IsIrreducibleAction (C t.1))
-    (hs : Matrix.IsIrreducibleAction (C s.1))
-    (hts : ¬ IsGaugeRelated (C t.1) (C s.1)) :
+    {t s : {s // s ∈ S}} (ht : Matrix.IsIrreducibleAction (C t.val))
+    (hs : Matrix.IsIrreducibleAction (C s.val))
+    (hts : ¬ IsGaugeRelated (C t.val) (C s.val)) :
     blockEntry (P.relativeGauge Q) (Sum.inl t) (Sum.inl s) = 0 :=
-  eq_zero_of_intertwines_of_not_isGaugeRelated hs ht
-    (fun i => blockEntry_intertwines hP hQ i (Sum.inl t) (Sum.inl s)) fun h => hts h.symm
+  blockEntry_inl_inl_eq_zero_of_mul_blockDiagonal'_eq
+    (relativeGauge_mul_blockDiagonal' hP hQ) ht hs hts
 
 /-- **A block slot does not mix with a zero slot of the other reduction** (blueprint
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*). The block of the relative
 gauge from a zero slot of `P` to a nonzero irreducible block slot of `Q` vanishes: it is a column
 killed by every letter of the block. -/
 theorem blockEntry_inl_inr_eq_zero (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    {s : {s // s ∈ S}} (hs : Matrix.IsIrreducibleAction (C s.1)) (hl : ∃ i, C s.1 i ≠ 0)
+    {s : {s // s ∈ S}} (hs : Matrix.IsIrreducibleAction (C s.val)) (hl : ∃ i, C s.val i ≠ 0)
     (t : Fin P.z) :
-    blockEntry (P.relativeGauge Q) (Sum.inl s) (Sum.inr t) = 0 := by
-  refine eq_zero_of_forall_apply_mul_eq_zero hs hl fun i => ?_
-  have h := blockEntry_intertwines hP hQ i (Sum.inl s) (Sum.inr t)
-  change _ * 0 = C s.1 i * _ at h
-  rw [Matrix.mul_zero] at h
-  exact h.symm
+    blockEntry (P.relativeGauge Q) (Sum.inl s) (Sum.inr t) = 0 :=
+  blockEntry_inl_inr_eq_zero_of_mul_blockDiagonal'_eq
+    (relativeGauge_mul_blockDiagonal' hP hQ) s hl hs t
 
 /-- **A zero slot does not mix with a block slot of the other reduction** (blueprint
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*). The block of the relative
 gauge from a nonzero irreducible block slot of `P` to a zero slot of `Q` vanishes: it is a row
 killed by every letter of the block. -/
 theorem blockEntry_inr_inl_eq_zero (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    (t : Fin Q.z) {s : {s // s ∈ S}} (hs : Matrix.IsIrreducibleAction (C s.1))
-    (hl : ∃ i, C s.1 i ≠ 0) :
-    blockEntry (P.relativeGauge Q) (Sum.inr t) (Sum.inl s) = 0 := by
-  refine eq_zero_of_forall_mul_apply_eq_zero hs hl fun i => ?_
-  have h := blockEntry_intertwines hP hQ i (Sum.inr t) (Sum.inl s)
-  change _ * C s.1 i = 0 * _ at h
-  rw [Matrix.zero_mul] at h
-  exact h
+    (t : Fin Q.z) {s : {s // s ∈ S}} (hs : Matrix.IsIrreducibleAction (C s.val))
+    (hl : ∃ i, C s.val i ≠ 0) :
+    blockEntry (P.relativeGauge Q) (Sum.inr t) (Sum.inl s) = 0 :=
+  blockEntry_inr_inl_eq_zero_of_mul_blockDiagonal'_eq
+    (relativeGauge_mul_blockDiagonal' hP hQ) t s hl hs
 
 /-- **Between gauge related blocks the relative gauge is a scalar multiple of one intertwiner**
 (blueprint `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*, the line of
@@ -276,18 +331,19 @@ intertwiners). If an invertible `Y` intertwines the nonzero irreducible block `C
 `C t i * Y = Y * C s i`, then the block $h_{ts}$ of the relative gauge of two split reductions is
 `μ • Y` for a scalar `μ`. -/
 theorem exists_blockEntry_eq_smul_of_intertwines (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    {t s : {s // s ∈ S}} (hs : Matrix.IsIrreducibleAction (C s.1))
-    {Y : Matrix (Fin (D t.1)) (Fin (D s.1)) ℂ} {Y' : Matrix (Fin (D s.1)) (Fin (D t.1)) ℂ}
-    (hYY' : Y * Y' = 1) (hY'Y : Y' * Y = 1) (hY : ∀ i, C t.1 i * Y = Y * C s.1 i) :
+    {t s : {s // s ∈ S}} (hs : Matrix.IsIrreducibleAction (C s.val))
+    {Y : Matrix (Fin (D t.val)) (Fin (D s.val)) ℂ}
+    {Y' : Matrix (Fin (D s.val)) (Fin (D t.val)) ℂ}
+    (hYY' : Y * Y' = 1) (hY'Y : Y' * Y = 1) (hY : ∀ i, C t.val i * Y = Y * C s.val i) :
     ∃ μ : ℂ, blockEntry (P.relativeGauge Q) (Sum.inl t) (Sum.inl s) = μ • Y := by
-  set E : Matrix (Fin (D t.1)) (Fin (D s.1)) ℂ :=
+  set E : Matrix (Fin (D t.val)) (Fin (D s.val)) ℂ :=
     blockEntry (P.relativeGauge Q) (Sum.inl t) (Sum.inl s) with hEdef
-  have hE : ∀ i, E * C s.1 i = C t.1 i * E := fun i =>
+  have hE : ∀ i, E * C s.val i = C t.val i * E := fun i =>
     blockEntry_intertwines hP hQ i (Sum.inl t) (Sum.inl s)
-  have hY' : ∀ i, Y' * C t.1 i = C s.1 i * Y' := fun i => by
-    calc Y' * C t.1 i = Y' * (C t.1 i * Y) * Y' := by
+  have hY' : ∀ i, Y' * C t.val i = C s.val i * Y' := fun i => by
+    calc Y' * C t.val i = Y' * (C t.val i * Y) * Y' := by
           rw [Matrix.mul_assoc, Matrix.mul_assoc, hYY', Matrix.mul_one]
-      _ = C s.1 i * Y' := by
+      _ = C s.val i * Y' := by
           rw [hY, ← Matrix.mul_assoc, hY'Y, Matrix.one_mul]
   obtain ⟨μ, hμ⟩ := exists_eq_smul_one_of_intertwines hs (X := Y' * E) fun i => by
     rw [Matrix.mul_assoc, hE, ← Matrix.mul_assoc, hY', Matrix.mul_assoc]
@@ -301,21 +357,21 @@ variable (P Q)
 reductions `P` (maps $W$, $V$) and `Q` (maps $\widetilde W$, $\widetilde V$) (blueprint
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*). -/
 noncomputable def splitScalar (s : {s // s ∈ S}) : ℂ :=
-  (D s.1 : ℂ)⁻¹ * (Q.left s * P.right s).trace
+  (D s.val : ℂ)⁻¹ * (Q.left s * P.right s).trace
 
 variable {P Q}
 
 /-- For split reductions and a nonzero irreducible block, the diagonal block of the relative gauge
 at a block slot is the scalar $\lambda_s$: $\widetilde W_s V_s = \lambda_s 1$. -/
 theorem left_mul_right_eq_splitScalar_smul (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    {s : {s // s ∈ S}} (hs : Matrix.IsIrreducibleAction (C s.1)) :
+    {s : {s // s ∈ S}} (hs : Matrix.IsIrreducibleAction (C s.val)) :
     Q.left s * P.right s = P.splitScalar Q s • 1 := by
   obtain ⟨y, hy⟩ := exists_eq_smul_one_of_intertwines hs (X := Q.left s * P.right s) fun i => by
     rw [← blockEntry_relativeGauge_inl_inl]
     exact blockEntry_intertwines hP hQ i (Sum.inl s) (Sum.inl s)
-  rcases Nat.eq_zero_or_pos (D s.1) with hlet | hlet
+  rcases Nat.eq_zero_or_pos (D s.val) with hlet | hlet
   · ext a b
-    exact absurd a.2 (by omega)
+    exact absurd a.isLt (by omega)
   rw [hy, splitScalar, hy, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul,
     ← mul_assoc, mul_comm _ y, mul_assoc, inv_mul_cancel₀ (by exact_mod_cast hlet.ne'), mul_one]
 
@@ -327,9 +383,9 @@ theorem blockEntry_relativeGauge_inl_eq_zero (hP : P.remainder = 0) (hQ : Q.rema
     ∀ b : BlockIndex S P.z, b ≠ Sum.inl s →
       blockEntry (P.relativeGauge Q) (Sum.inl s) b = 0 := by
   rintro (t | t) hb
-  · exact blockEntry_eq_zero_of_not_isGaugeRelated hP hQ (hirr _ s.2) (hirr _ t.2)
-      (hsep _ s.2 _ t.2 fun h => hb (congrArg Sum.inl (Subtype.ext h).symm))
-  · exact blockEntry_inl_inr_eq_zero hP hQ (hirr _ s.2) (hlet _ s.2) t
+  · exact blockEntry_eq_zero_of_not_isGaugeRelated hP hQ (hirr _ s.property) (hirr _ t.property)
+      (hsep _ s.property _ t.property fun h => hb (congrArg Sum.inl (Subtype.ext h).symm))
+  · exact blockEntry_inl_inr_eq_zero hP hQ (hirr _ s.property) (hlet _ s.property) t
 
 /-- Without repeated blocks, the column of the relative gauge at a block slot has no nonzero
 block off its diagonal. -/
@@ -339,9 +395,9 @@ theorem blockEntry_relativeGauge_eq_zero_inl (hP : P.remainder = 0) (hQ : Q.rema
     ∀ b' : BlockIndex S Q.z, b' ≠ Sum.inl s →
       blockEntry (P.relativeGauge Q) b' (Sum.inl s) = 0 := by
   rintro (t | t) hb
-  · exact blockEntry_eq_zero_of_not_isGaugeRelated hP hQ (hirr _ t.2) (hirr _ s.2)
-      (hsep _ t.2 _ s.2 fun h => hb (congrArg Sum.inl (Subtype.ext h)))
-  · exact blockEntry_inr_inl_eq_zero hP hQ t (hirr _ s.2) (hlet _ s.2)
+  · exact blockEntry_eq_zero_of_not_isGaugeRelated hP hQ (hirr _ t.property) (hirr _ s.property)
+      (hsep _ t.property _ s.property fun h => hb (congrArg Sum.inl (Subtype.ext h)))
+  · exact blockEntry_inr_inl_eq_zero hP hQ t (hirr _ s.property) (hlet _ s.property)
 
 /-- **The reading maps of split reductions without repeated blocks** (blueprint
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*, last sentence). If no two
@@ -361,7 +417,8 @@ theorem left_eq_smul_of_split_of_pairwise_not_isGaugeRelated (hP : P.remainder =
           blockEntry_relativeGauge_inl_inl, Matrix.mul_assoc]
         rfl
     _ = P.splitScalar Q s • P.left s := by
-        rw [left_mul_right_eq_splitScalar_smul hP hQ (hirr _ s.2), Matrix.smul_mul, Matrix.one_mul]
+        rw [left_mul_right_eq_splitScalar_smul hP hQ (hirr _ s.property), Matrix.smul_mul,
+          Matrix.one_mul]
 
 /-- Without repeated blocks, the injections of two split reductions differ by the scalar of the
 reverse comparison, $\widetilde V_s = \lambda'_s V_s$, where $W_s \widetilde V_s = \lambda'_s 1$. -/
@@ -378,7 +435,8 @@ theorem right_eq_splitScalar_smul (hP : P.remainder = 0) (hQ : Q.remainder = 0)
           blockEntry_relativeGauge_inl_inl, ← Matrix.mul_assoc]
         rfl
     _ = Q.splitScalar P s • P.right s := by
-        rw [left_mul_right_eq_splitScalar_smul hQ hP (hirr _ s.2), Matrix.mul_smul, Matrix.mul_one]
+        rw [left_mul_right_eq_splitScalar_smul hQ hP (hirr _ s.property), Matrix.mul_smul,
+          Matrix.mul_one]
 
 /-- The scalars of the two directions are mutually inverse, $\lambda_s\lambda'_s = 1$, by
 biorthogonality of the reading map and the injection of `Q` at `s`. -/
@@ -386,7 +444,7 @@ theorem splitScalar_mul_splitScalar (hP : P.remainder = 0) (hQ : Q.remainder = 0
     (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
     (hsep : ∀ s ∈ S, ∀ t ∈ S, s ≠ t → ¬ IsGaugeRelated (C s) (C t)) (s : {s // s ∈ S}) :
     P.splitScalar Q s * Q.splitScalar P s = 1 := by
-  have : NeZero (D s.1) := ⟨(dim_pos_of_exists_ne_zero (hlet _ s.2)).ne'⟩
+  have : NeZero (D s.val) := ⟨(dim_pos_of_exists_ne_zero (hlet _ s.property)).ne'⟩
   have h := Q.left_mul_right_self s
   rw [left_eq_smul_of_split_of_pairwise_not_isGaugeRelated hP hQ hirr hlet hsep s,
     right_eq_splitScalar_smul hP hQ hirr hlet hsep s, Matrix.smul_mul, Matrix.mul_smul,

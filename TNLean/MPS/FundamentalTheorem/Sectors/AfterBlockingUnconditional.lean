@@ -3,7 +3,6 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Algebra.Unitary.IsometricFrameEmbedding
 import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
 import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
 import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
@@ -129,14 +128,6 @@ private lemma sameMPV₂Pos_reindexPhysical {α' : Type*} {D₁ D₂ : ℕ}
     SameMPV₂Pos (Kraus.reindexPhysical f A) (Kraus.reindexPhysical f B) := fun N hN σ => by
   rw [mpv_reindexPhysical, mpv_reindexPhysical]; exact h N hN (fun n => f (σ n))
 
-/-- Reindexing both tensors along a physical map preserves eventual nonzero proportionality. -/
-private lemma eventuallyNonzeroProportionalMPV₂_reindexPhysical {α' : Type*} {D₁ D₂ : ℕ}
-    (f : α' → α) {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
-    (h : EventuallyNonzeroProportionalMPV₂ A B) :
-    EventuallyNonzeroProportionalMPV₂ (Kraus.reindexPhysical f A) (Kraus.reindexPhysical f B) :=
-  h.mono fun _ ⟨c, hc, hEq⟩ => ⟨c, hc, fun σ => by
-    rw [mpv_reindexPhysical, mpv_reindexPhysical]; exact hEq (fun n => f (σ n))⟩
-
 /-- Eventual nonzero MPV proportionality transports across positive-length MPV equality. -/
 private lemma eventuallyNonzeroProportionalMPV₂_of_sameMPV₂Pos {D₁ D₁' D₂ D₂' : ℕ}
     {A : MPTensor α (Fin D₁)} {A' : MPTensor α (Fin D₁')}
@@ -146,151 +137,6 @@ private lemma eventuallyNonzeroProportionalMPV₂_of_sameMPV₂Pos {D₁ D₁' D
     EventuallyNonzeroProportionalMPV₂ A' B' := by
   filter_upwards [hProp, eventually_gt_atTop 0] with N ⟨c, hc, hEq⟩ hNpos
   exact ⟨c, hc, fun σ => by rw [← hAA' N hNpos σ, ← hBB' N hNpos σ]; exact hEq σ⟩
-
-/-- From eventual nonzero proportionality of two sector decompositions and a unitary phase
-matching of their BNT bases, derive eventual proportionality of matched sector power sums.
-
-Source: `arXiv:1606.00608`, lines 283--301 and Appendix MPV proof, lines 1182--1188. -/
-private lemma coeff_proportional_of_matched_unitary [Fintype α]
-    {P Q : SectorDecomposition α} (hLI : HasBNTSectorData P)
-    (hProp : EventuallyNonzeroProportionalMPV₂ P.toTensor Q.toTensor)
-    (β : Fin Q.basisCount ≃ Fin P.basisCount)
-    (hDim : ∀ k : Fin Q.basisCount, P.basisDim (β k) = Q.basisDim k)
-    (ζ : Fin Q.basisCount → ℂ)
-    (U : (k : Fin Q.basisCount) → Matrix.unitaryGroup (Fin (Q.basisDim k)) ℂ)
-    (hConj : ∀ (k : Fin Q.basisCount) (i : α),
-      Q.basis k i =
-        ζ k • ((U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
-          (cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k))) i *
-          (U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ)ᴴ)) :
-    ∀ᶠ N in atTop, ∃ c : ℂ, c ≠ 0 ∧
-      ∀ k : Fin Q.basisCount, P.coeff N (β k) = c * (ζ k) ^ N * Q.coeff N k := by
-  classical
-  obtain ⟨N₀, hN₀⟩ := hLI
-  have hMpv : ∀ (k : Fin Q.basisCount) (N : ℕ) (σ : Fin N → α),
-      mpv (Q.basis k) σ = (ζ k) ^ N * mpv (P.basis (β k)) σ := fun k N σ => by
-    rw [mpv_eq_pow_mul_of_gaugePhase
-      (A := cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k)))
-      (B := Q.basis k) (unitaryGL (U k)) (ζ k) (hConj k) N σ,
-      mpv_cast_dim (hDim k) (P.basis (β k)) N σ]
-  filter_upwards [hProp, eventually_gt_atTop N₀] with N ⟨c, hc, hEq⟩ hgt
-  refine ⟨c, hc, fun k => ?_⟩
-  have hSumZero :
-      (∑ j : Fin P.basisCount,
-        (P.coeff N j - c * (ζ (β.symm j)) ^ N * Q.coeff N (β.symm j)) •
-          mpvState (P.basis j) N) = 0 := by
-    apply PiLp.ext
-    intro σ
-    simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
-      smul_eq_mul, mpvState_apply, WithLp.ofLp_zero, Pi.zero_apply]
-    have hQreidx :
-        c * mpv Q.toTensor σ =
-          ∑ j : Fin P.basisCount,
-            (c * (ζ (β.symm j)) ^ N * Q.coeff N (β.symm j)) * mpv (P.basis j) σ := by
-      rw [Q.mpv_toTensor_eq_sum_coeff σ, Finset.mul_sum]
-      refine (Finset.sum_congr rfl fun k' _ => ?_).trans (Equiv.sum_comp β
-        (fun j : Fin P.basisCount =>
-          (c * (ζ (β.symm j)) ^ N * Q.coeff N (β.symm j)) * mpv (P.basis j) σ))
-      simp only [Equiv.symm_apply_apply, hMpv k' N σ]; ring
-    have hDiff :
-        (∑ j : Fin P.basisCount,
-          (P.coeff N j - c * (ζ (β.symm j)) ^ N * Q.coeff N (β.symm j)) *
-            mpv (P.basis j) σ) =
-          mpv P.toTensor σ - c * mpv Q.toTensor σ := by
-      rw [P.mpv_toTensor_eq_sum_coeff σ, hQreidx, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun j _ => by ring
-    rw [hDiff, hEq σ, sub_self]
-  simpa only [Equiv.symm_apply_apply, sub_eq_zero] using
-    (Fintype.linearIndependent_iff.mp (hN₀ N hgt)) _ hSumZero (β k)
-
-/-- Unwind a reindexed phase-unitary conjugation identity across `e : Fin m ≃ α`. -/
-private lemma unreindex_phase_conj {m D₁ D₂ : ℕ} (e : Fin m ≃ α) (hDim : D₁ = D₂)
-    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} {ζ : ℂ}
-    {U : Matrix.unitaryGroup (Fin D₂) ℂ}
-    (hConj : ∀ i : Fin m, B (e i) =
-      ζ • ((U : Matrix _ _ ℂ) * (cast (congr_arg (fun n => MPTensor (Fin m) (Fin n)) hDim)
-        (Kraus.reindexPhysical e A)) i * (U : Matrix _ _ ℂ)ᴴ)) (w : α) :
-    B w = ζ • ((U : Matrix _ _ ℂ) * (cast (congr_arg (fun n => MPTensor α (Fin n)) hDim) A) w *
-      (U : Matrix _ _ ℂ)ᴴ) := by
-  have hraw := hConj (e.symm w)
-  rw [← reindexPhysical_cast_dim e hDim A] at hraw
-  simpa only [Kraus.reindexPhysical, Equiv.apply_symm_apply] using hraw
-
-/-- Transport the proportional unitary BNT sector matching from `Fin m` to an arbitrary finite
-alphabet `α` along an abstract equivalence `e : Fin m ≃ α`. -/
-private lemma proportional_unitary_match_via_equiv [Fintype α] {m : ℕ} (e : Fin m ≃ α)
-    {P Q : SectorDecomposition α}
-    (hP : IsLeftCanonicalBNTPresentation P) (hQ : IsLeftCanonicalBNTPresentation Q)
-    (hProp : EventuallyNonzeroProportionalMPV₂ P.toTensor Q.toTensor) :
-    ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount)
-      (hDim : ∀ k : Fin Q.basisCount, P.basisDim (β k) = Q.basisDim k)
-      (ζ : Fin Q.basisCount → ℂ)
-      (U : (k : Fin Q.basisCount) → Matrix.unitaryGroup (Fin (Q.basisDim k)) ℂ),
-      (∀ k : Fin Q.basisCount, ‖ζ k‖ = 1) ∧
-      (∀ (k : Fin Q.basisCount) (i : α), Q.basis k i =
-        ζ k • ((U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
-          (cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k))) i *
-          (U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ)ᴴ)) := by
-  obtain ⟨β', hDim', ζ', U', hζ', hConj'⟩ :=
-    ft_sector_bnt_proportional_unitary_sector_match_witnesses
-      (SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical hP e)
-      (SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical hQ e)
-      (eventuallyNonzeroProportionalMPV₂_reindexPhysical e hProp)
-  let β : Fin Q.basisCount ≃ Fin P.basisCount := β'
-  let hDim : ∀ k, P.basisDim (β k) = Q.basisDim k := hDim'
-  let U : (k : Fin Q.basisCount) → Matrix.unitaryGroup (Fin (Q.basisDim k)) ℂ := U'
-  exact ⟨β, hDim, ζ', U, hζ', fun k => unreindex_phase_conj e (hDim k) (hConj' k)⟩
-
-/-- Transport the equal-case unitary BNT sector matching, copy weights, and global unitary gauge
-from `Fin m` to an arbitrary finite alphabet `α` along an abstract equivalence `e : Fin m ≃ α`. -/
-private lemma equal_unitary_global_gauge_via_equiv [Fintype α] {m : ℕ} (e : Fin m ≃ α)
-    {P Q : SectorDecomposition α}
-    (hP : IsLeftCanonicalBNTPresentation P) (hQ : IsLeftCanonicalBNTPresentation Q)
-    (hEqual : SameMPV₂Pos P.toTensor Q.toTensor) :
-    ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount)
-      (hDim : ∀ k : Fin Q.basisCount, P.basisDim (β k) = Q.basisDim k)
-      (τ : (k : Fin Q.basisCount) → Fin (Q.copies k) ≃ Fin (P.copies (β k)))
-      (ζ : Fin Q.basisCount → ℂ)
-      (Ublock : (k : Fin Q.basisCount) → Matrix.unitaryGroup (Fin (Q.basisDim k)) ℂ)
-      (hTotal : P.totalDim = Q.totalDim)
-      (U : Matrix.unitaryGroup (Fin Q.totalDim) ℂ),
-      (∀ k : Fin Q.basisCount, P.copies (β k) = Q.copies k) ∧
-      (∀ k : Fin Q.basisCount, ‖ζ k‖ = 1) ∧
-      (∀ (k : Fin Q.basisCount) (i : α), Q.basis k i =
-        ζ k • ((Ublock k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
-          (cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k))) i *
-          (Ublock k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ)ᴴ)) ∧
-      (∀ (k : Fin Q.basisCount) (q : Fin (Q.copies k)),
-        Q.weight k q = (ζ k)⁻¹ * P.weight (β k) (τ k q)) ∧
-      (∀ i : α, Q.toTensor i =
-        (U : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
-          cast (by rw [hTotal] :
-            Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
-            Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) (P.toTensor i) *
-          (U : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)ᴴ) := by
-  have hP' := SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical hP e
-  have hQ' := SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical hQ e
-  have hEq' := sameMPV₂Pos_reindexPhysical e hEqual
-  obtain ⟨β', hDim', hCopies', τ', ζ', Ublock', _, hζ', hConj', hWeight', _, _⟩ :=
-    ft_sector_bnt_equal_unitary_global_gauge_witnesses hP' hQ' hEq'
-  obtain ⟨hTotal', Y', hYunit', hGlobalGL⟩ :=
-    fundamentalTheorem_equal_canonicalForm_unitary hP' hQ' hEq'
-  let β : Fin Q.basisCount ≃ Fin P.basisCount := β'
-  let hDim : ∀ k, P.basisDim (β k) = Q.basisDim k := hDim'
-  let τ : (k : Fin Q.basisCount) → Fin (Q.copies k) ≃ Fin (P.copies (β k)) := τ'
-  let Ublock : (k : Fin Q.basisCount) → Matrix.unitaryGroup (Fin (Q.basisDim k)) ℂ := Ublock'
-  let hTotal : P.totalDim = Q.totalDim := hTotal'
-  let Y : GL (Fin Q.totalDim) ℂ := Y'
-  have hYunit : (Y : Matrix _ _ ℂ) ∈ Matrix.unitaryGroup (Fin Q.totalDim) ℂ := hYunit'
-  refine ⟨β, hDim, τ, ζ', Ublock, hTotal, ⟨_, hYunit⟩, hCopies', hζ',
-    fun k => unreindex_phase_conj e (hDim k) (hConj' k), hWeight', fun w => ?_⟩
-  have hg : Q.toTensor (e (e.symm w)) =
-      (Y : Matrix _ _ ℂ) * cast (by rw [hTotal] :
-          Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
-          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) (P.toTensor (e (e.symm w))) *
-        ((Y⁻¹ : GL (Fin Q.totalDim) ℂ) : Matrix _ _ ℂ) := hGlobalGL (e.symm w)
-  rw [Matrix.coe_gl_inv_eq_conjTranspose_of_mem_unitaryGroup Y hYunit] at hg
-  simpa only [Equiv.apply_symm_apply] using hg
 
 end TransportAndTraceSeparation
 
@@ -624,10 +470,11 @@ theorem fundamentalTheorem_proportional_afterBlocking_unconditional
   by_cases hPpos : 0 < P.basisCount
   · have hQpos : 0 < Q.basisCount := hPosQ.mpr (hNonzeroEquiv.mp (hPosP.mp hPpos))
     have hPropPQ := eventuallyNonzeroProportionalMPV₂_of_sameMPV₂Pos hAP hBQ (hProp.block p hp)
-    obtain ⟨β, hDim, ζ, U, hζ, hConj⟩ := proportional_unitary_match_via_equiv
-      (Fintype.equivFin (Fin p → α)).symm (hLP hPpos) (hLQ hQpos) hPropPQ
-    exact ⟨β, hDim, ζ, U, hζ, hConj,
-      coeff_proportional_of_matched_unitary hDataP hPropPQ β hDim ζ U hConj⟩
+    obtain ⟨β, hDim, ζ, U, hζ, hConj, _, c, hc_ne, N₀, hCoeff⟩ :=
+      ft_sector_bnt_proportional_unitary_sector_match_fintype (hLP hPpos) (hLQ hQpos) hPropPQ
+    refine ⟨β, hDim, ζ, U, hζ, hConj, ?_⟩
+    filter_upwards [hc_ne, eventually_gt_atTop N₀] with N hcN hN
+    exact ⟨c N, hcN, hCoeff N hN⟩
   · have hP0 : P.basisCount = 0 := Nat.eq_zero_of_not_pos hPpos
     have hQ0 : Q.basisCount = 0 :=
       Nat.eq_zero_of_not_pos fun h => hPpos (hPosP.mpr (hNonzeroEquiv.mpr (hPosQ.mp h)))
@@ -739,7 +586,7 @@ theorem fundamentalTheorem_equal_afterBlocking_unconditional
   refine ⟨p, hp, P, Q, hAP, hBQ, hSpanP, hSpanQ, hSepP, hSepQ, hPosP, hPosQ, hLP, hLQ, ?_⟩
   by_cases hPpos : 0 < P.basisCount
   · have hQpos : 0 < Q.basisCount := hPosQ.mpr (hNonzeroEquiv.mp (hPosP.mp hPpos))
-    exact equal_unitary_global_gauge_via_equiv (Fintype.equivFin (Fin p → α)).symm
+    exact fundamentalTheorem_equal_canonicalForm_unitary_fintype
       (hLP hPpos) (hLQ hQpos) (hAP.symm.trans ((sameMPV₂Pos_block A B hSame p hp).trans hBQ))
   · have hP0 : P.basisCount = 0 := Nat.eq_zero_of_not_pos hPpos
     have hQ0 : Q.basisCount = 0 :=
