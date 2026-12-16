@@ -287,13 +287,74 @@ see~\cite{gap:alvv16_soft_regional_residuals,gap:alvv16_efficient_low_density_ag
     \end{align}
 \end{definition}
 
+\begin{lemma}[Parameterized fourth-order soft calibration]
+    \label{lem:fourth_order_soft_calibration_of_scale}
+    \lean{TNLean.MPS.AreaLaw.ALVV.log_q_mul_ell_le_of_scale,
+        TNLean.MPS.AreaLaw.ALVV.fourthOrder_scalar_calibration_of_scale,
+        TNLean.MPS.AreaLaw.ALVV.fourthOrder_cluster_order_and_bond_of_scale}
+    \leanok
+    \uses{def:fourth_order_sharp_soft_scale}
+    Let $q\ge 2$, $g\in(0,1]$, and $\eta_{\max}\ge 0$, and put
+    $S=S(q,g,\eta_{\max})=\log(q/g)+\log(\eta_{\max}+3)+20$.
+    \begin{enumerate}
+        \item For every scale factor $0<C_\ell\le 10^{12}$ and positive integer
+              collar length $\ell\le 2C_\ell(\eta_{\max}+3)^2S^2/g$ with
+              $S\ge 20$, one has $\log(q\ell)\le 7S$.
+        \item Suppose $10^{10}\le C_\ell\le 10^{12}$, $1\le K_{\mathrm{res}}\le 10^8$,
+              and $K_\xi\ge 1$. Put
+              $\ell=\lceil C_\ell(\eta_{\max}+3)^2S^2/g\rceil$, $t=3\ell$,
+              $k=\ell^2$, $D_c=(4k+1)(qk)^{36\ell+4\lfloor k/\ell\rfloor}$,
+              $M_{\mathrm{soft}}=3t(1+\log 4)+4\ell+34$,
+              $B_{\mathrm{res}}=g^2/(K_{\mathrm{res}}(8\eta_{\max}+24))$,
+              $T=2(\eta_{\max}+44)+8\log(192/B_{\mathrm{res}})$, and
+              $\xi=\min\{1,g^4/(K_\xi(M_{\mathrm{soft}}+8))\}$. Then
+              $20\le S$, $100\le\ell$,
+              $C_\ell(\eta_{\max}+3)^2S^2/g\le\ell\le
+                  2C_\ell(\eta_{\max}+3)^2S^2/g$,
+              $\eta_{\max}+34\le M_{\mathrm{soft}}\le 30\ell$,
+              $0<\xi=g^4/(K_\xi(M_{\mathrm{soft}}+8))\le 1$,
+              $2(\eta_{\max}+44)\le\min\{t,T\}$, $\log D_c\le 581\ell S$,
+              every $0\le C\le 4$ and $V\le 2(\eta_{\max}+44)$ satisfy
+              \begin{align}
+                  3\Bigl(8Ce^{-(T-V)/8}+\frac{t}{4}\Bigl(\frac{T}{t}\Bigr)^4\Bigr)
+                   & \le B_{\mathrm{res}},
+                  \label{eq:ch35_fourth_order_scale_res}
+              \end{align}
+              and every $-32\le c_0\le\eta_{\max}+4$ and $c_1-c_0\ge g/2$
+              satisfy
+              $D_c^{12}\bigl(2e^{-2k\sqrt{(c_1-c_0)/(M_{\mathrm{soft}}+\xi-c_0)}}\bigr)^2<10^{-5}$.
+        \item Under the same hypotheses on $q,g,\eta_{\max},C_\ell$ with
+              $1\le K_\xi\le 4\cdot 10^6$, for every $N\in\N$ the logarithmic
+              cluster order
+              $o=\max\{1,\lceil(\log\max\{1,N^2\}-\log\log(1+\xi/(32t)))/(-\log(2(e^{1/3}-1)))\rceil\}$
+              and open member bond $(D_0+2)^k$ with $D_0=10\,o^2q^o$ satisfy
+              $o\le 10\log(N+2)+101S$ and
+              $(D_0+2)^k\le\exp\bigl(11\ell^2(10\log(N+2)+101S)\log q\bigr)$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{def:fourth_order_sharp_soft_scale}
+    Since $2C_\ell\le 2\cdot 10^{12}\le 20^{10}$, we have
+    $\log(2C_\ell)\le 30\le\frac{3}{2}S$, whence multiplying $\ell$ by $q$ and
+    taking logarithms gives $\log(q\ell)\le 7S$. For item~2,
+    $C_\ell\ge 10^{10}$ gives $\ell\ge 100$, $M_{\mathrm{soft}}\le 30\ell$,
+    and $K_\xi(M_{\mathrm{soft}}+8)\ge g^4$, while $t=3\ell$ makes the
+    fourth-order error $(t/4)(T/t)^4=T^4/(108\ell^3)$ and exponential tail
+    $8Ce^{-(T-V)/8}$ jointly at most $B_{\mathrm{res}}/3$ for all
+    $K_{\mathrm{res}}\le 10^8$; similarly $g\ell\ge 10^{10}S^2$ ensures the
+    Chebyshev exponent dominates $12\log D_c+\log(4\cdot 10^5)$. For item~3,
+    $K_\xi\le 4\cdot 10^6$ bounds $2(32t)/\xi\le 2.5\cdot 10^{10}\ell^2/g^4$,
+    giving $-\log\log(1+\xi/(32t))\le 20S$ and hence
+    $o\le 10\log(N+2)+101S$ and the claimed bond inequality.
+\end{proof}
+
 \begin{lemma}[Fourth-order calibration, cluster bond, and unrestricted regional energy]
     \label{lem:fourth_order_soft_calibration}
     \lean{TNLean.MPS.AreaLaw.ALVV.fourthOrder_scalar_calibration,
         TNLean.MPS.AreaLaw.ALVV.fourthOrder_cluster_order_and_bond,
         TNLean.MPS.AreaLaw.ALVV.exists_fourthOrder_unrestricted_regional_energy_lt_half}
     \leanok
-    \uses{def:fourth_order_sharp_soft_scale,thm:efficient_soft_low_density_family}
+    \uses{def:fourth_order_sharp_soft_scale,lem:fourth_order_soft_calibration_of_scale,thm:efficient_soft_low_density_family}
     Let $q\ge 2$, $w\in(0,1]$, and $\eta_{\max}\ge 0$, and put
     $S=S(q,w,\eta_{\max})$, $\ell=\ell(q,w,\eta_{\max})$, $m=4$, $t=3\ell$,
     $k=\ell^2$, $D=(mk+1)(qk)^{36\ell+4\lfloor k/\ell\rfloor}$,
