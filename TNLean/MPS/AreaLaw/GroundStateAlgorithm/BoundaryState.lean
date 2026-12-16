@@ -17,6 +17,5 @@ import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelec
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.LeadingResidual
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.TrimmingConstants
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingVector

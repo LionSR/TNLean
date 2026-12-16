@@ -3,25 +3,11 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNet
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNetPolynomial
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
 import QICLean.Channel.BoundarySDP
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.ErrorBudgets
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.InputEncoding
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.OrthonormalInput
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SupportCoordinates
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.DyadicPrecision
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalOutput
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalViableFamilies
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.SpanEncodings
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.TensorParameters
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ViabilityStability
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.LeadingResidual
-import TNLean.MPS.AreaLaw.ViableSet.Span
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
 import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalOutput
 
 /-!
 # Compressed boundary solutions and finite density approximation
@@ -94,20 +80,102 @@ namespace ManyBody.ChainInteraction
 
 open TNLean.MPS.AreaLaw
 
+section CompressedBoundary
+
+variable {L q k : ℕ} [NeZero q] (h : ChainInteraction L q 1)
+  (hh : ∀ X, (h.term X).IsHermitian) (hhJ : ∀ X, ‖h.term X‖ ≤ 1)
+  (hL : 0 < L) (hq : 2 ≤ q) {E₀ Δ : ℝ} (hΔ : 0 < Δ)
+  (HL B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
+  (hsplit : h.hamiltonian = HL + B)
+  (hHL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) HL (interval L 0 k))
+  (hBS : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) B (interval L 0 (k - 1))ᶜ)
+  (hBn : ‖B‖ ≤ 2 * L) {Γ : EuclideanSpace ℂ (Fin L → Fin q)}
+  (hΩ : ‖Γ‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
+  (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Γ})
+
+include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
+/-- Core compressed leading-vector extraction from an exact compressed density with
+objective and boundary slack. -/
+private theorem exists_compressed_leading_coordinates_with_slack
+    {S : Set (LeftBlockVector L q k)}
+    {m n : ℕ} (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
+    (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
+    {w : EuclideanSpace ℂ (Fin L → Fin q)}
+    (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
+      ((1 : Matrix (CutLeft L q k × CutSite L q k)
+        (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
+    (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
+    (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
+    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
+      ((Δ / 169) ^ 2) / (2 * L))
+    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
+    (hZ : Zᴴ * Z = 1)
+    (hZZ : Z * Zᴴ = reindex
+      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
+          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
+      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
+          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
+      (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))
+    (σ : Matrix (Fin n) (Fin n) ℂ) (hσ : σ.PosSemidef) (hσtrace : σ.trace = 1)
+    {ξ δ : ℝ}
+    (hσenergy : (σ * (Zᴴ *
+      (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z)).trace.re ≤
+        (vecMulVec x (star x) *
+          (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re + ξ)
+    (hσboundary : traceNorm (compressedBoundaryLM Z σ - X) ≤
+      ((Δ / 169) ^ 2) / (2 * L) + δ)
+    (herr : 2 * (ξ + ‖B‖ * δ) ≤ Δ / 2028) :
+    ∃ (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m))
+      (z : EuclideanSpace ℂ (Fin n)),
+      ‖z‖ = 1 ∧ WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z) = u ∧
+      let v : EuclideanSpace ℂ (Fin L → Fin q) := WithLp.toLp 2
+        ((((1 : Matrix (CutLeft L q k × CutSite L q k)
+          (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k)
+      ‖v‖ = 1 ∧ v ∈ leftSupportSubmodule S ∧
+      (⟪v, toEuclideanLin h.hamiltonian v⟫_ℂ).re ≤ E₀ + Δ / 12 ∧
+      1 - 1 / 12 ≤ ‖⟪Γ, v⟫_ℂ‖ ∧
+      1 - 2 * (6 * (Δ / 169) + ξ + ‖B‖ *
+        (2 * (((Δ / 169) ^ 2) / (2 * L)) + δ)) / Δ ≤ ‖⟪Γ, v⟫_ℂ‖ := by
+  classical
+  let Hleft := leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)
+  let ρ := Z * σ * Zᴴ
+  have hρ : ρ.PosSemidef := hσ.mul_mul_conjTranspose_same Z
+  have htransport := isometricDensityExpansion_trace_and_energy Z hZ ρ σ rfl Hleft
+  have hρtrace : ρ.trace = 1 := htransport.1.symm.trans hσtrace
+  have hρP : (reindex
+      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
+          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
+      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
+          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
+      (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ := by
+    rw [← hZZ]
+    change (Z * Zᴴ) * (Z * σ * Zᴴ) = Z * σ * Zᴴ
+    rw [← Matrix.mul_assoc, Matrix.mul_assoc Z Zᴴ (Z * σ),
+      ← Matrix.mul_assoc Zᴴ Z σ, hZ, Matrix.one_mul]
+  have hρboundary : traceNorm (partialTraceFirst ρ - X) ≤
+      ((Δ / 169) ^ 2) / (2 * L) + δ := by
+    rw [isometricDensityExpansion_boundary_distance Z ρ σ rfl X]
+    exact hσboundary
+  have hρenergy : (ρ * Hleft).trace.re ≤
+      (vecMulVec x (star x) * Hleft).trace.re + ξ := by
+    rw [htransport.2]
+    exact hσenergy
+  obtain ⟨u, μ, hu, huρ, -, hmax⟩ := hρ.exists_unit_eigenvector_max_eigenvalue hρtrace
+  have hbounds := h.leading_bounds_of_approximate_boundary_solution hh hhJ hL hq hΔ
+    HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX herr hρ hρtrace hρP
+    hρboundary hρenergy u μ hu huρ hmax
+  let z : EuclideanSpace ℂ (Fin n) := WithLp.toLp 2 (Zᴴ *ᵥ WithLp.ofLp u)
+  have hcoords := isometricDensityExpansion_eigenvector_coordinates
+    Z hZ ρ σ rfl u (μ : ℂ) (by rw [hZZ]; exact hbounds.2.1) huρ
+  exact ⟨u, z, hcoords.1.trans hu, hcoords.2.1, hbounds.2.2.1, hbounds.2.2.2.1,
+    hbounds.2.2.2.2.1, hbounds.2.2.2.2.2.1, hbounds.2.2.2.2.2.2.2.1⟩
+
+include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
 /-- An exact compressed density satisfying objective and boundary constraints with slack
 produces a physical LVV viable vector.  This separates the numerical repair of a
 semidefinite certificate from its physical use. -/
 theorem exists_viable_vector_of_compressed_boundary_solution_with_slack
-    {L q k : ℕ} [NeZero q] (h : ChainInteraction L q 1) (hh : ∀ X, (h.term X).IsHermitian)
-        (hhJ : ∀ X, ‖h.term X‖ ≤ 1) (hL : 0 < L) (hq : 2 ≤ q)
-    {E₀ Δ : ℝ} (hΔ : 0 < Δ)
-    (HL B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hsplit : h.hamiltonian = HL + B)
-    (hHL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) HL (interval L 0 k))
-    (hBS : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) B (interval L 0 (k - 1))ᶜ)
-    (hBn : ‖B‖ ≤ 2 * L) {Γ : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hΩ : ‖Γ‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Γ}) {S : Set (LeftBlockVector L q k)}
+    {S : Set (LeftBlockVector L q k)}
     {m n : ℕ} (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
     (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
     {w : EuclideanSpace ℂ (Fin L → Fin q)}
@@ -139,69 +207,18 @@ theorem exists_viable_vector_of_compressed_boundary_solution_with_slack
       ‖v‖ = 1 ∧ v ∈ leftSupportSubmodule S ∧
       (⟪v, toEuclideanLin h.hamiltonian v⟫_ℂ).re ≤ E₀ + Δ / 12 ∧
       1 - 1 / 12 ≤ ‖⟪Γ, v⟫_ℂ‖ := by
-  classical
-  let Hleft := leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)
-  let ρ := Z * σ * Zᴴ
-  have hρ : ρ.PosSemidef := hσ.mul_mul_conjTranspose_same Z
-  have htransport := isometricDensityExpansion_trace_and_energy Z hZ ρ σ rfl Hleft
-  have hρtrace : ρ.trace = 1 := htransport.1.symm.trans hσtrace
-  have hρP : (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection S) ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ := by
-    rw [← hZZ]
-    change (Z * Zᴴ) * (Z * σ * Zᴴ) = Z * σ * Zᴴ
-    rw [← Matrix.mul_assoc, Matrix.mul_assoc Z Zᴴ (Z * σ),
-      ← Matrix.mul_assoc Zᴴ Z σ, hZ, Matrix.one_mul]
-  have hρboundary : traceNorm (partialTraceFirst ρ - X) ≤
-      ((Δ / 169) ^ 2) / (2 * L) + δ := by
-    rw [isometricDensityExpansion_boundary_distance Z ρ σ rfl X]
-    exact hσboundary
-  have hρenergy : (ρ * Hleft).trace.re ≤
-      (vecMulVec x (star x) * Hleft).trace.re + ξ := by
-    rw [htransport.2]
-    exact hσenergy
-  obtain ⟨u, μ, hu, huρ, -, hmax⟩ := hρ.exists_unit_eigenvector_max_eigenvalue hρtrace
-  have hbounds := h.leading_bounds_of_approximate_boundary_solution hh hhJ hL hq hΔ
-    HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX herr hρ hρtrace hρP
-      hρboundary hρenergy u μ hu huρ hmax
-  let P := reindex
-    (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-    (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q) (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-    (spanProjection S)
-  let v : EuclideanSpace ℂ (Fin L → Fin q) := WithLp.toLp 2
-    ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-      (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k)
-  exact ⟨v, hbounds.2.2.1, hbounds.2.2.2.1, hbounds.2.2.2.2.1,
-    hbounds.2.2.2.2.2.1⟩
+  obtain ⟨u, -, -, -, hvnorm, hvS, hvE, hvov, -⟩ :=
+    h.exists_compressed_leading_coordinates_with_slack hh hhJ hL hq hΔ HL B hsplit hHL hBS hBn
+      hΩ hgap hspan W hW x hwx hwE X hX Z hZ hZZ σ hσ hσtrace hσenergy hσboundary herr
+  exact ⟨_, hvnorm, hvS, hvE, hvov⟩
 
-end ManyBody.ChainInteraction
-
-
-namespace ManyBody.ChainInteraction
-
-open TNLean.MPS.AreaLaw
-
+include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
 /-- An exact compressed boundary solution whose sharp leading-vector overlap leaves a
-rationalization reserve produces compact rational viable MPS data.  The dominant
-eigenvector is pulled back through the support isometry before its physical left columns
-are rationalized.  This is the rational-output form of the size-trimming step in LVV13,
-`algo53.tex`, lines 493--527. -/
-theorem exists_rationalViableMPSData_of_compressed_boundary_solution_with_slack
-    {L q k : ℕ} [NeZero q] (h : ChainInteraction L q 1) (hh : ∀ X, (h.term X).IsHermitian)
-        (hhJ : ∀ X, ‖h.term X‖ ≤ 1) (hL : 0 < L) (hq : 2 ≤ q)
-    {E₀ Δ : ℝ} (hΔ : 0 < Δ)
-    (HL B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hsplit : h.hamiltonian = HL + B)
-    (hHL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) HL (interval L 0 k))
-    (hBS : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) B (interval L 0 (k - 1))ᶜ)
-    (hBn : ‖B‖ ≤ 2 * L) {Γ : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hΩ : ‖Γ‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Γ})
-    (S : Finset (LeftBlockVector L q k)) {b Hv : ℕ}
-    (hS : ∀ u : S, RationalLeftOpenMPSRepresentationOfHeight Hv b u.val)
+rationalization reserve produces rational span-combination coefficients whose column family
+is directly `(1 / 12)`-viable.  This is the data-independent rational-output form of the
+size-trimming step in LVV13, `algo53.tex`, lines 493--527. -/
+theorem exists_rationalSpanColumnFamily_of_compressed_boundary_solution_with_slack
+    (S : Finset (LeftBlockVector L q k))
     {m n : ℕ} (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
     (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
     {w : EuclideanSpace ℂ (Fin L → Fin q)}
@@ -239,174 +256,26 @@ theorem exists_rationalViableMPSData_of_compressed_boundary_solution_with_slack
       ∃ c : Fin n → Fin m → S → ℂ,
         (∀ j a s, HasRationalComplexCoordinatesOfHeight
           (rationalBoundedMatrixGridHeight R mesh) (c j a s)) ∧
-        Nonempty (RationalSpanViableMPSDataOfHeight
-          (rationalBoundedMatrixGridHeight R mesh) Hv Γ (n * m) b
-          (1 / 12) S (spanColumnFamily S m c)) := by
-  classical
-  let Hleft := leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)
-  let ρ := Z * σ * Zᴴ
-  have hρ : ρ.PosSemidef := hσ.mul_mul_conjTranspose_same Z
-  have htransport := isometricDensityExpansion_trace_and_energy Z hZ ρ σ rfl Hleft
-  have hρtrace : ρ.trace = 1 := htransport.1.symm.trans hσtrace
-  have hρP : (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
-        (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ := by
-    rw [← hZZ]
-    change (Z * Zᴴ) * (Z * σ * Zᴴ) = Z * σ * Zᴴ
-    rw [← Matrix.mul_assoc, Matrix.mul_assoc Z Zᴴ (Z * σ),
-      ← Matrix.mul_assoc Zᴴ Z σ, hZ, Matrix.one_mul]
-  have hρboundary : traceNorm (partialTraceFirst ρ - X) ≤
-      ((Δ / 169) ^ 2) / (2 * L) + δ := by
-    rw [isometricDensityExpansion_boundary_distance Z ρ σ rfl X]
-    exact hσboundary
-  have hρenergy : (ρ * Hleft).trace.re ≤
-      (vecMulVec x (star x) * Hleft).trace.re + ξ := by
-    rw [htransport.2]
-    exact hσenergy
-  obtain ⟨u, μ, hu, huρ, -, hmax⟩ := hρ.exists_unit_eigenvector_max_eigenvalue hρtrace
-  have hbounds := h.leading_bounds_of_approximate_boundary_solution hh hhJ hL hq hΔ
-    HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX herr hρ hρtrace hρP
-      hρboundary hρenergy u μ hu huρ hmax
-  let z : EuclideanSpace ℂ (Fin n) := WithLp.toLp 2 (Zᴴ *ᵥ WithLp.ofLp u)
-  have hcoords := isometricDensityExpansion_eigenvector_coordinates
-    Z hZ ρ σ rfl u (μ : ℂ) (by rw [hZZ]; exact hbounds.2.1) huρ
-  have hz : ‖z‖ = 1 := hcoords.1.trans hu
-  have hZz : WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z) = u := hcoords.2.1
+        IsViable Γ (1 / 12) (spanColumnFamily S m c : Set (LeftBlockVector L q k)) := by
+  obtain ⟨u, z, hz, hZz, hvnorm, -, -, -, hvsharp⟩ :=
+    h.exists_compressed_leading_coordinates_with_slack hh hhJ hL hq hΔ HL B hsplit hHL hBS hBn
+      hΩ hgap hspan W hW x hwx hwE X hX Z hZ hZZ σ hσ hσtrace hσenergy hσboundary herr
   have hunit : ‖physicalRightApply W
       (gluingLeftCoordinates L q k m
         (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z)))‖ = 1 := by
     rw [physicalRightApply_gluingLeftCoordinates, hZz]
-    exact hbounds.2.2.1
+    exact hvnorm
   have hoverlap : 1 - 2 * (6 * (Δ / 169) + ξ + ‖B‖ *
       (2 * (((Δ / 169) ^ 2) / (2 * L)) + δ)) / Δ ≤
       ‖⟪physicalRightApply W
         (gluingLeftCoordinates L q k m
           (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z))), Γ⟫_ℂ‖ := by
     rw [physicalRightApply_gluingLeftCoordinates, hZz, norm_inner_symm]
-    exact hbounds.2.2.2.2.2.2.2.1
-  exact exists_rationalSpanViableMPSData_of_mulVec_atTarget S hS hΩ
+    exact hvsharp
+  exact exists_rational_spanColumnFamily_of_mulVec_atTarget S hΩ
     hξrat hξrat1 hbudget Z hZ hZZ z hz W hW hunit hoverlap
 
-end ManyBody.ChainInteraction
-
-
-namespace ManyBody.ChainInteraction
-
-open TNLean.MPS.AreaLaw
-
-/-- Coordinate-rational form of the exact compressed boundary-solution theorem.  It
-can consume the compact output invariant from a preceding LVV iteration. -/
-theorem exists_rationalCoordinateData_of_compressed_boundary_solution_with_slack
-    {L q k : ℕ} [NeZero q] (h : ChainInteraction L q 1) (hh : ∀ X, (h.term X).IsHermitian)
-        (hhJ : ∀ X, ‖h.term X‖ ≤ 1) (hL : 0 < L) (hq : 2 ≤ q)
-    {E₀ Δ : ℝ} (hΔ : 0 < Δ)
-    (HL B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hsplit : h.hamiltonian = HL + B)
-    (hHL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) HL (interval L 0 k))
-    (hBS : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) B (interval L 0 (k - 1))ᶜ)
-    (hBn : ‖B‖ ≤ 2 * L) {Γ : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hΩ : ‖Γ‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Γ})
-    (S : Finset (LeftBlockVector L q k)) {s₀ b Hv : ℕ} {δin : ℝ}
-    (D : RationalCoordinateViableMPSDataOfHeight Hv Γ s₀ b δin S)
-    {m n : ℕ} (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
-    (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
-    {w : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hwx : WithLp.ofLp w ∘ (gluingCut L q k).symm =
-      ((1 : Matrix (CutLeft L q k × CutSite L q k)
-        (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ x)
-    (hwE : (⟪w, toEuclideanLin h.hamiltonian w⟫_ℂ).re ≤ E₀ + 6 * √((Δ / 169) ^ 2))
-    (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)
-    (hX : traceNorm (partialTraceFirst (vecMulVec x (star x)) - X) ≤
-      ((Δ / 169) ^ 2) / (2 * L))
-    (Z : Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ)
-    (hZ : Zᴴ * Z = 1)
-    (hZZ : Z * Zᴴ = reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
-        (1 : Matrix (Fin m) (Fin m) ℂ))
-    (σ : Matrix (Fin n) (Fin n) ℂ) (hσ : σ.PosSemidef) (hσtrace : σ.trace = 1)
-    {ξ δ ξrat : ℝ}
-    (hσenergy : (σ * (Zᴴ *
-      (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)) * Z)).trace.re ≤
-        (vecMulVec x (star x) *
-          (leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ))).trace.re + ξ)
-    (hσboundary : traceNorm (compressedBoundaryLM Z σ - X) ≤
-      ((Δ / 169) ^ 2) / (2 * L) + δ)
-    (herr : 2 * (ξ + ‖B‖ * δ) ≤ Δ / 2028)
-    (hξrat : 0 < ξrat) (hξrat1 : ξrat < 1)
-    (hbudget : 2 * (6 * (Δ / 169) + ξ + ‖B‖ *
-      (2 * (((Δ / 169) ^ 2) / (2 * L)) + δ)) / Δ + 2 * ξrat ≤ 1 / 12) :
-    ∃ R : ℝ, 0 ≤ R ∧
-      let A := Real.sqrt m * (Real.sqrt n * (S.card * R))
-      let mesh := ξrat / (1 + A)
-      ∃ c : Fin n → Fin m → S → ℂ,
-        (∀ j a s, HasRationalComplexCoordinatesOfHeight
-          (rationalBoundedMatrixGridHeight R mesh) (c j a s)) ∧
-        Nonempty (RationalCoordinateViableMPSDataOfHeight
-          (RationalSpanFamilyEncodingOfHeight.linearCombinationCoordinateHeight
-            (rationalBoundedMatrixGridHeight R mesh) Hv S.card)
-          Γ (n * m) (S.card * max 1 b) (1 / 12) (spanColumnFamily S m c)) := by
-  classical
-  let Hleft := leftCutOperator k HL ⊗ₖ (1 : Matrix (Fin m) (Fin m) ℂ)
-  let ρ := Z * σ * Zᴴ
-  have hρ : ρ.PosSemidef := hσ.mul_mul_conjTranspose_same Z
-  have htransport := isometricDensityExpansion_trace_and_energy Z hZ ρ σ rfl Hleft
-  have hρtrace : ρ.trace = 1 := htransport.1.symm.trans hσtrace
-  have hρP : (reindex
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
-          (interval_mono (le_refl 0) (Nat.sub_le k 1)))
-      (spanProjection (S : Set (LeftBlockVector L q k))) ⊗ₖ
-        (1 : Matrix (Fin m) (Fin m) ℂ)) * ρ = ρ := by
-    rw [← hZZ]
-    change (Z * Zᴴ) * (Z * σ * Zᴴ) = Z * σ * Zᴴ
-    rw [← Matrix.mul_assoc, Matrix.mul_assoc Z Zᴴ (Z * σ),
-      ← Matrix.mul_assoc Zᴴ Z σ, hZ, Matrix.one_mul]
-  have hρboundary : traceNorm (partialTraceFirst ρ - X) ≤
-      ((Δ / 169) ^ 2) / (2 * L) + δ := by
-    rw [isometricDensityExpansion_boundary_distance Z ρ σ rfl X]
-    exact hσboundary
-  have hρenergy : (ρ * Hleft).trace.re ≤
-      (vecMulVec x (star x) * Hleft).trace.re + ξ := by
-    rw [htransport.2]
-    exact hσenergy
-  obtain ⟨u, μ, hu, huρ, -, hmax⟩ := hρ.exists_unit_eigenvector_max_eigenvalue hρtrace
-  have hbounds := h.leading_bounds_of_approximate_boundary_solution hh hhJ hL hq hΔ
-    HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX herr hρ hρtrace hρP
-      hρboundary hρenergy u μ hu huρ hmax
-  let z : EuclideanSpace ℂ (Fin n) := WithLp.toLp 2 (Zᴴ *ᵥ WithLp.ofLp u)
-  have hcoords := isometricDensityExpansion_eigenvector_coordinates
-    Z hZ ρ σ rfl u (μ : ℂ) (by rw [hZZ]; exact hbounds.2.1) huρ
-  have hz : ‖z‖ = 1 := hcoords.1.trans hu
-  have hZz : WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z) = u := hcoords.2.1
-  have hunit : ‖physicalRightApply W
-      (gluingLeftCoordinates L q k m
-        (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z)))‖ = 1 := by
-    rw [physicalRightApply_gluingLeftCoordinates, hZz]
-    exact hbounds.2.2.1
-  have hoverlap : 1 - 2 * (6 * (Δ / 169) + ξ + ‖B‖ *
-      (2 * (((Δ / 169) ^ 2) / (2 * L)) + δ)) / Δ ≤
-      ‖⟪physicalRightApply W
-        (gluingLeftCoordinates L q k m
-          (WithLp.toLp 2 (Z *ᵥ WithLp.ofLp z))), Γ⟫_ℂ‖ := by
-    rw [physicalRightApply_gluingLeftCoordinates, hZz, norm_inner_symm]
-    exact hbounds.2.2.2.2.2.2.2.1
-  exact exists_rationalCoordinateViableMPSData_of_mulVec_atTarget S D hΩ
-    hξrat hξrat1 hbudget Z hZ hZZ z hz W hW hunit hoverlap
-
-end ManyBody.ChainInteraction
-
-namespace TNLean.MPS.AreaLaw
-
+include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
 /-- A finite exact-density search has a least-energy relaxed-feasible certificate whose
 physical expansion is an LVV viable vector.  Starting from one exactly feasible density,
 a mesh of radius `δ` increases the boundary tolerance by `2 δ` and the compressed energy
@@ -415,17 +284,8 @@ unused margin of the leading-vector estimate.
 
 This is an existence theorem for the finite family; it does not assert that its exact-density
 representatives are effectively enumerable. -/
-theorem _root_.ManyBody.ChainInteraction.exists_finite_density_search_viable_vector
-    {L q k : ℕ} [NeZero q] (h : ChainInteraction L q 1) (hh : ∀ X, (h.term X).IsHermitian)
-        (hhJ : ∀ X, ‖h.term X‖ ≤ 1) (hL : 0 < L) (hq : 2 ≤ q)
-    {E₀ Δ : ℝ} (hΔ : 0 < Δ)
-    (HL B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hsplit : h.hamiltonian = HL + B)
-    (hHL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) HL (interval L 0 k))
-    (hBS : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) B (interval L 0 (k - 1))ᶜ)
-    (hBn : ‖B‖ ≤ 2 * L) {Γ : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hΩ : ‖Γ‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Γ}) {S : Set (LeftBlockVector L q k)}
+theorem exists_finite_density_search_viable_vector
+    {S : Set (LeftBlockVector L q k)}
     {m n : ℕ} (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
     (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
     {w : EuclideanSpace ℂ (Fin L → Fin q)}
@@ -477,7 +337,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_finite_density_search_viable_vec
     exists_finset_minimizing_approx_compressed_boundary_solution_at_energy
       Z hZ K X hXHermitian hδ
       hτ₀ hτ₀trace (by simpa only [η] using hτ₀boundary)
-        (by simpa only [K, E, Hleft] using hτ₀energy)
+      (by simpa only [K, E, Hleft] using hτ₀energy)
   have hHleft : ‖Hleft‖ ≤ 4 * L :=
     (h.leftObjective_norm_bounds hhJ HL B hsplit hHL hBn).2
   have hKn : ‖K‖ ≤ 4 * L :=
@@ -493,32 +353,23 @@ theorem _root_.ManyBody.ChainInteraction.exists_finite_density_search_viable_vec
   obtain ⟨v, hvnorm, hvS, hvenergy, hvoverlap⟩ :=
     h.exists_viable_vector_of_compressed_boundary_solution_with_slack hh hhJ hL hq hΔ
       HL B hsplit hHL hBS hBn hΩ hgap hspan W hW x hwx hwE X hX Z hZ hZZ σ
-        (hNdensity σ hσN).1 (hNdensity σ hσN).2
-        (ξ := ‖K‖ * (2 * δ)) (δ := 2 * δ)
-        (by simpa only [K, E, Hleft] using hσenergy)
-        (by simpa only [η] using hσboundary) herr
+      (hNdensity σ hσN).1 (hNdensity σ hσN).2
+      (ξ := ‖K‖ * (2 * δ)) (δ := 2 * δ)
+      (by simpa only [K, E, Hleft] using hσenergy)
+      (by simpa only [η] using hσboundary) herr
   exact ⟨N, hNcard, hNdensity, σ, hσN, by
     intro ρ hρN hρboundary
     exact hσmin ρ hρN (by simpa only [η] using hρboundary),
     v, hvnorm, hvS, hvenergy, hvoverlap⟩
 
+include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
 /-- The normalized supported glued vector supplies both the coordinate isometry and the
 initial feasible compressed density needed by the finite LVV search.  The resulting
 coordinate order is at most `|S| m`, and the returned viable vector comes from a
 least-energy relaxed-feasible member of the finite density family.  No compressed support
 data are assumed separately. -/
-theorem _root_.ManyBody.ChainInteraction.exists_coordinate_finite_density_search_viable_vector
-    {L q k : ℕ} [NeZero q] (h : ChainInteraction L q 1) (hh : ∀ X, (h.term X).IsHermitian)
-        (hhJ : ∀ X, ‖h.term X‖ ≤ 1) (hL : 0 < L) (hq : 2 ≤ q)
-    {E₀ Δ : ℝ} (hΔ : 0 < Δ)
-    (HL B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hsplit : h.hamiltonian = HL + B)
-    (hHL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) HL (interval L 0 k))
-    (hBS : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) B (interval L 0 (k - 1))ᶜ)
-    (hBn : ‖B‖ ≤ 2 * L) {Γ : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hΩ : ‖Γ‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Γ})
-        (S : Finset (LeftBlockVector L q k))
+theorem exists_coordinate_finite_density_search_viable_vector
+    (S : Finset (LeftBlockVector L q k))
     {m : ℕ} (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
     (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
     (hxnorm : ‖WithLp.toLp 2 x‖ = 1)
@@ -581,33 +432,18 @@ theorem _root_.ManyBody.ChainInteraction.exists_coordinate_finite_density_search
       v, hvnorm, hvS, hvenergy, hvoverlap⟩ :=
     h.exists_finite_density_search_viable_vector hh hhJ hL hq hΔ HL B hsplit hHL hBS hBn
       hΩ hgap hspan (S := (S : Set (LeftBlockVector L q k))) W hW x hwx hwE X hXHermitian hX
-        Z hZ hZZ τ₀ hτ₀ hτ₀trace
-        (by simpa only [Hleft] using hτ₀boundary)
-        (by simpa only [Hleft] using hτ₀energy) hδ hprecision
+      Z hZ hZZ τ₀ hτ₀ hτ₀trace
+      (by simpa only [Hleft] using hτ₀boundary)
+      (by simpa only [Hleft] using hτ₀energy) hδ hprecision
   exact ⟨n, Z, N, hnpos, hn, hZ, hZZ, hNcard, hNdensity, σ, hσN, hσmin, v,
     hvnorm, hvS, hvenergy, hvoverlap⟩
 
-end TNLean.MPS.AreaLaw
-
-namespace ManyBody.ChainInteraction
-
-open TNLean.MPS.AreaLaw
-
+include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
 /-- At the canonical LVV mesh, the supported glued vector determines the compressed
 coordinates, the finite least-energy relaxed-feasible density, and its physical viable
 vector without any further precision choice. -/
 theorem exists_canonical_coordinate_finite_density_search_viable_vector
-    {L q k : ℕ} [NeZero q] (h : ChainInteraction L q 1) (hh : ∀ X, (h.term X).IsHermitian)
-        (hhJ : ∀ X, ‖h.term X‖ ≤ 1) (hL : 0 < L) (hq : 2 ≤ q)
-    {E₀ Δ : ℝ} (hΔ : 0 < Δ)
-    (HL B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hsplit : h.hamiltonian = HL + B)
-    (hHL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) HL (interval L 0 k))
-    (hBS : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) B (interval L 0 (k - 1))ᶜ)
-    (hBn : ‖B‖ ≤ 2 * L) {Γ : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hΩ : ‖Γ‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Γ})
-        (S : Finset (LeftBlockVector L q k))
+    (S : Finset (LeftBlockVector L q k))
     {m : ℕ} (W : Matrix (CutRight L q k) (Fin m) ℂ) (hW : Wᴴ * W = 1)
     (x : (CutLeft L q k × CutSite L q k) × Fin m → ℂ)
     (hxnorm : ‖WithLp.toLp 2 x‖ = 1)
@@ -653,7 +489,8 @@ theorem exists_canonical_coordinate_finite_density_search_viable_vector
           1 - 1 / 12 ≤ ‖⟪Γ, v⟫_ℂ‖ := by
   exact h.exists_coordinate_finite_density_search_viable_vector hh hhJ hL hq hΔ
     HL B hsplit hHL hBS hBn hΩ hgap hspan S W hW x hxnorm hxP hwx hwE X hXHermitian hX
-      (lvvFiniteDensityMesh_pos hL hΔ) (lvvFiniteDensityMesh_fits hL).le
+    (lvvFiniteDensityMesh_pos hL hΔ) (lvvFiniteDensityMesh_fits hL).le
+
+end CompressedBoundary
 
 end ManyBody.ChainInteraction
-

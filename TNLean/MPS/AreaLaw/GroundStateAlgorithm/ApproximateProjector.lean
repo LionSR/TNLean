@@ -11,7 +11,6 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.CutDecomposition
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.ErrorReduction
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.PowerProjector
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.RationalSampledErrorReduction
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledFactors
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledGroundEnergyCounterexample
