@@ -19,5 +19,4 @@ import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryGibbsSupport
 import TNLean.PEPS.Injectivity.Boundary.RegularBoundarySupportedGram
 import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryUntwisting
 import TNLean.PEPS.Injectivity.Boundary.RegularClosureSuperposition
-import TNLean.PEPS.Injectivity.Boundary.RegularRegionEntropy
 import TNLean.PEPS.Injectivity.Boundary.RegularTwistedRegionEntropy

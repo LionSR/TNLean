@@ -330,84 +330,48 @@ bonds.
     The identity $A_vU_g=A_v$ gives coefficient invariance.
 \end{proof}
 
-\begin{definition}[The canonical regular-projector region]%
+\begin{definition}[Canonical half-edge coordinates and local regular-projector site]%
     \label{def:peps_regular_projector_open_region}
     \lean{TNLean.PEPS.RegionHalfEdgeConfig,
-        TNLean.PEPS.regularProjectorOpenRegionMatrix,
         TNLean.PEPS.regularSiteMap_regularLegProjector,
         TNLean.PEPS.isGIsometric_regularLegProjector,
-        TNLean.PEPS.regularProjectorOpenRegionMatrix_apply,
         TNLean.PEPS.regionIncidentBoundaryLabel_regularGroup_iff}
     \leanok
-    \uses{def:peps_open_region_contraction,def:peps_regular_site_gram,thm:peps_finite_indicator_sum}
+    \uses{def:peps_open_region_contraction,def:peps_regular_site_gram}
     Let $R$ be a finite region of the original graph, $E_R$ its incident
     edges, and $\partial R$ its crossing edges. Write $E_v$ for the
-    incident edges at $v$ and put $\kappa=|G|$. The canonical physical
-    configuration is $\alpha=(\alpha_v)_{v\in R}$, with
-    $\alpha_v\in G^{E_v}$. The local canonical site map is the regular
-    averaging projector $P_v$; it is $G$-isometric with factor one.
-    Define the canonical open-region coefficient matrix by
-    \begin{align}
-        B_R(\alpha,\theta)
-         & =\sum_{\substack{\eta\in G^{E_R}                    \\
-                \eta|_{\partial R}=\theta}}
-        \prod_{v\in R}P_v(\alpha_v,\eta|_{E_v})\notag          \\
-         & =\kappa^{-|R|}\sum_{\eta\in G^{E_R}}\sum_{q\in G^R}
-        \mathbf1_{\{\eta|_{\partial R}=\theta\}}
-        \mathbf1_{\{\alpha_v=q_v\eta|_{E_v}\ (v\in R)\}}.
-        \label{eq:peps_projector_region}
-    \end{align}
-    Every internal bond is summed once, and no exterior bond label
-    occurs. As in the exposed virtual coordinates
-    of \cite[Observation after Lemma~6.3]{Schuch2010PEPS}, encoding group labels in finite coordinates preserves
-    the boundary condition.
+    incident edges at $v$. The canonical physical configuration on $R$ is
+    $\alpha=(\alpha_v)_{v\in R}$, with $\alpha_v\in G^{E_v}$. The local
+    canonical site map is the regular averaging projector $P_v$; it is
+    $G$-isometric with factor one. As in the exposed virtual coordinates
+    of \cite[Observation after Lemma~6.3]{Schuch2010PEPS}, encoding group
+    labels in finite coordinates preserves the prescribed crossing-bond
+    condition. The canonical regional coefficient matrix $B_R$ is the
+    $u\equiv 1$ case of
+    Definition~\ref{def:peps_regular_projector_twisted_region}.
 \end{definition}
 
-\begin{lemma}[Accessibility of a regular region]%
+\begin{lemma}[Local regular projector recovery]%
     \label{thm:peps_regular_open_region_accessibility}
     \lean{TNLean.PEPS.IsGInjective.exists_regularProjectorCoefficients,
         TNLean.PEPS.IsGIsometric.exists_regularProjectorCoefficients,
-        TNLean.PEPS.IsGInjective.regularSiteMap_projector_coefficients,
-        TNLean.PEPS.regionPhysicalMap_eq_regularProjectorOpenRegionMatrix,
-        TNLean.PEPS.regionPhysicalProductMatrix_mul_regularOpenRegionMatrix,
-        TNLean.PEPS.regionPhysicalMap_regularProjectorOpenRegionMatrix,
-        TNLean.PEPS.exists_regularProjectorOpenRegionMatrix}
+        TNLean.PEPS.IsGInjective.regularSiteMap_projector_coefficients}
     \leanok
     \uses{def:peps_regular_projector_open_region,def:peps_g_injective}
-    Suppose the local regular site maps $A_v$ are $G$-isometric,
-    with positive factors $c_v$. Let $T_R(\theta)$ be the
-    contracted physical column with crossing labels $\theta$,
-    and write $B_R(\theta)$ for the column in
-    Definition~\ref{def:peps_regular_projector_open_region}. With
-    $L_v=c_v^{-1}A_v^\dagger$, one has
-    \begin{align}
-        \left(\bigotimes_{v\in R}L_v\right)T_R(\theta)
-         & =B_R(\theta),\notag \\
-        \left(\bigotimes_{v\in R}A_v\right)B_R(\theta)
-         & =T_R(\theta).
-        \label{eq:peps_region_accessibility}
-    \end{align}
-    The reverse identity needs only the local invariance of the
-    $G$-injective site maps. More generally, any local matrices
-    $F_v$ satisfying $F_vA_v=P_v$ give the forward identity.
-    Such matrices also exist for arbitrary regular $G$-injective sites,
-    by their local left-inverse property.
-    These assertions concern the contracted columns and
-    do not require the physical maps to be inverse on unused
-    coordinates. No region Gram identity is assumed.
+    Let $A_v$ be a regular $G$-injective site map on $E_v$ with invariant
+    averaging projector $P_v$. Then $A_vP_v=A_v$, and there exists a local
+    matrix $F_v$ satisfying $F_vA_v=P_v$. If $A_v$ is regular $G$-isometric
+    with positive factor $c_v>0$, one may take $F_v=c_v^{-1}A_v^\dagger$,
+    giving $c_v^{-1}A_v^\dagger A_v=P_v$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_regular_site_gram,thm:peps_region_physical_maps}
-    The local identities are
-    $c_v^{-1}A_v^\dagger A_v=P_v$ and $A_vP_v=A_v$.
-    The first follows from the local regular Gram kernel; the second
-    follows from virtual invariance by averaging the group action.
-    Applying the physical product maps inside the internal-bond
-    contraction turns each local coefficient into the corresponding
-    matrix product, giving~(\ref{eq:peps_region_accessibility}).
-    Expanding $P_v$ and distributing the finite products gives
-    the translation formula~(\ref{eq:peps_projector_region}).
+    \uses{thm:peps_regular_site_gram}
+    Virtual invariance averaged over $G$ gives $A_vP_v=A_v$. A left inverse
+    on the invariant subspace supplies $F_vA_v=P_v$ for any regular
+    $G$-injective site; when $A_v$ is regular $G$-isometric with factor
+    $c_v>0$, the local Gram identity $A_v^\dagger A_v=c_vP_v$ yields
+    $c_v^{-1}A_v^\dagger A_v=P_v$.
 \end{proof}
 
 \begin{definition}[Regular bonds with inserted group operators]%
@@ -434,7 +398,6 @@ bonds.
 \begin{definition}[The canonical projector region with bond insertions]%
     \label{def:peps_regular_projector_twisted_region}
     \lean{TNLean.PEPS.regularProjectorTwistedRegionMatrix,
-        TNLean.PEPS.regularProjectorTwistedRegionMatrix_one,
         TNLean.PEPS.regularProjectorTwistedRegionMatrix_apply}
     \leanok
     \uses{def:peps_regular_twisted_region,def:peps_regular_projector_open_region,thm:peps_finite_indicator_sum}
@@ -450,15 +413,15 @@ bonds.
         \mathbf1_{\{\alpha_v=q_v\eta^u|_{E_v}\ (v\in R)\}}.
         \label{eq:peps_twisted_projector_region}
     \end{align}
-    Here the half-edge modification $\eta^u$ is that of
-    Definition~\ref{def:peps_regular_twisted_region}. Identity insertions
-    recover $B_R$ as the finite contraction of the local
-    averaging-projector sites with the inserted regular operators.
+    Here $\kappa=|G|$ and the half-edge modification $\eta^u$ is that of
+    Definition~\ref{def:peps_regular_twisted_region}. Setting $u_e=1$ on
+    every edge gives the untwisted canonical region matrix $B_R=B_R^1$.
 \end{definition}
 
 \begin{lemma}[Accessibility with arbitrary regular bond insertions]%
     \label{thm:peps_regular_twisted_region_accessibility}
     \lean{TNLean.PEPS.regionPhysicalMap_eq_regularProjectorTwistedRegionMatrix,
+        TNLean.PEPS.regionPhysicalProductMatrix_mul_regularTwistedOpenRegionMatrix,
         TNLean.PEPS.regionPhysicalMap_regularProjectorTwistedRegionMatrix,
         TNLean.PEPS.exists_regularProjectorTwistedRegionMatrix_of_isGInjective,
         TNLean.PEPS.exists_regularProjectorTwistedRegionMatrix}

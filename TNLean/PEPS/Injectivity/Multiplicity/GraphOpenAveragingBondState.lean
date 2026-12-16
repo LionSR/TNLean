@@ -7,7 +7,7 @@ import QICLean.Algebra.MonoidAux
 import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
 import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
 import TNLean.PEPS.Graph.Holonomy.RegularRegionCoordinates
-import TNLean.PEPS.Injectivity.Regular.RegularProjectorOpenRegion
+import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 
 /-!
 # Actual weighted averaging coefficients of an open graph region
@@ -38,40 +38,41 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}
+private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
 /-- The incidence product contains two factors on internal bonds and one on crossing bonds.
 Source: SCP10, lines 1765–1920 and 1935–1957, and Section 7, lines 2977–3019. -/
 theorem prod_region_incident_eq_internal_boundary (R : Finset V)
-    (F : (v : RV R) → IncidentEdge Γ v.1 → ℂ) :
-    (∏ v : RV R, ∏ e : IncidentEdge Γ v.1, F v e) =
+    (F : (v : RV R) → IncidentEdge Γ v.val → ℂ) :
+    (∏ v : RV R, ∏ e : IncidentEdge Γ v.val, F v e) =
     (∏ e : RI (Γ := Γ) R,
-      F ⟨e.1.1.1, e.2.1⟩ (edgeLeftIncident e.1) *
-      F ⟨e.1.1.2, e.2.2⟩ (edgeRightIncident e.1)) *
+      F ⟨e.val.val.1, e.property.1⟩ (edgeLeftIncident e.val) *
+      F ⟨e.val.val.2, e.property.2⟩ (edgeRightIncident e.val)) *
     (∏ e : RB (Γ := Γ) R,
-      if h : e.1.1.1 ∈ R then F ⟨e.1.1.1, h⟩ (edgeLeftIncident e.1)
-      else F ⟨e.1.1.2, (e.2.resolve_left (fun h' => h h'.1)).2⟩ (edgeRightIncident e.1)) := by
+      if h : e.val.val.1 ∈ R then F ⟨e.val.val.1, h⟩ (edgeLeftIncident e.val)
+      else F ⟨e.val.val.2, (e.property.resolve_left (fun h' => h h'.1)).2⟩
+        (edgeRightIncident e.val)) := by
   classical
   let f : (v : V) → IncidentEdge Γ v → ℂ := fun v e =>
     if h : v ∈ R then F ⟨v, h⟩ e else 1
-  have he : (∏ v : RV R, ∏ e : IncidentEdge Γ v.1, F v e) =
-      ∏ v : RV R, ∏ e : IncidentEdge Γ v.1, f v.1 e := by
+  have he : (∏ v : RV R, ∏ e : IncidentEdge Γ v.val, F v e) =
+      ∏ v : RV R, ∏ e : IncidentEdge Γ v.val, f v.val e := by
     apply Finset.prod_congr rfl
     intro v _
     apply Finset.prod_congr rfl
     intro e _
-    simp only [f, dite_eq_left v.2]
+    simp only [f, dite_eq_left v.property]
   rw [he, prod_region_incident_eq_prod_edge R f]
-  let i : Edge Γ → ℂ := fun e => if h : e.1.1 ∈ R ∧ e.1.2 ∈ R then
-    F ⟨e.1.1, h.1⟩ (edgeLeftIncident e) * F ⟨e.1.2, h.2⟩ (edgeRightIncident e) else 1
+  let i : Edge Γ → ℂ := fun e => if h : e.val.1 ∈ R ∧ e.val.2 ∈ R then
+    F ⟨e.val.1, h.1⟩ (edgeLeftIncident e) * F ⟨e.val.2, h.2⟩ (edgeRightIncident e) else 1
   let b : Edge Γ → ℂ := fun e => if h : ManyBody.IsRegionBoundaryEdge R e then
-    if ht : e.1.1 ∈ R then F ⟨e.1.1, ht⟩ (edgeLeftIncident e)
-    else F ⟨e.1.2, (h.resolve_left (fun h' => ht h'.1)).2⟩ (edgeRightIncident e) else 1
+    if ht : e.val.1 ∈ R then F ⟨e.val.1, ht⟩ (edgeLeftIncident e)
+    else F ⟨e.val.2, (h.resolve_left (fun h' => ht h'.1)).2⟩ (edgeRightIncident e) else 1
   have hk (e : Edge Γ) :
-      (if e.1.1 ∈ R then f e.1.1 (edgeLeftIncident e) else 1) *
-      (if e.1.2 ∈ R then f e.1.2 (edgeRightIncident e) else 1) = i e * b e := by
-    by_cases ht : e.1.1 ∈ R <;> by_cases hh : e.1.2 ∈ R <;>
+      (if e.val.1 ∈ R then f e.val.1 (edgeLeftIncident e) else 1) *
+      (if e.val.2 ∈ R then f e.val.2 (edgeRightIncident e) else 1) = i e * b e := by
+    by_cases ht : e.val.1 ∈ R <;> by_cases hh : e.val.2 ∈ R <;>
       simp [i, b, f, ManyBody.IsRegionBoundaryEdge, ht, hh]
   simp_rw [hk]
   rw [Finset.prod_mul_distrib]
@@ -90,11 +91,11 @@ def graphOpenAveragingBondState (U : G →* Matrix X X ℂ) (W : Matrix X X ℂ)
     (β : (RB (Γ := Γ) R → X) × (RI (Γ := Γ) R → X) × (RI (Γ := Γ) R → X)) : ℂ :=
       ∑ q : RV R → G, (Fintype.card G : ℂ)⁻¹ ^ R.card *
         ((∏ e : RI (Γ := Γ) R,
-          (W ^ 2 * U (q ⟨e.1.1.2, e.2.2⟩ * (q ⟨e.1.1.1, e.2.1⟩)⁻¹))
+          (W ^ 2 * U (q ⟨e.val.val.2, e.property.2⟩ * (q ⟨e.val.val.1, e.property.1⟩)⁻¹))
             (β.2.2 e) (β.2.1 e)) *
-        (∏ e : RB (Γ := Γ) R, if h : e.1.1.1 ∈ R then
-          (W * U ((q ⟨e.1.1.1, h⟩)⁻¹)) (θ e) (β.1 e)
-        else (U (q ⟨e.1.1.2, (e.2.resolve_left (fun h' => h h'.1)).2⟩) * W)
+        (∏ e : RB (Γ := Γ) R, if h : e.val.val.1 ∈ R then
+          (W * U ((q ⟨e.val.val.1, h⟩)⁻¹)) (θ e) (β.1 e)
+        else (U (q ⟨e.val.val.2, (e.property.resolve_left (fun h' => h h'.1)).2⟩) * W)
           (β.1 e) (θ e)))
 
 /-- The actual weighted open contraction equals its derived coherent bond expression.
@@ -118,53 +119,53 @@ theorem graphOpenRegionNetwork_dressedAveragingSite_coherent
   rw [← Finset.mul_sum]
   congr 1
   have hi (ξ : RI (Γ := Γ) R → X) (e : RI (Γ := Γ) R) :
-      (graphRegionIncidentConfigEquiv R).symm (ξ, θ) ⟨e.1, Or.inl e.2.1⟩ = ξ e := by
+      (graphRegionIncidentConfigEquiv R).symm (ξ, θ) ⟨e.val, Or.inl e.property.1⟩ = ξ e := by
     rw [← graphRegionIncidentConfigEquiv_apply_internal R
       ((graphRegionIncidentConfigEquiv R).symm (ξ, θ)) e, Equiv.apply_symm_apply]
   have hb (ξ : RI (Γ := Γ) R → X) (e : RB (Γ := Γ) R) :
       (graphRegionIncidentConfigEquiv R).symm (ξ, θ)
-        ⟨e.1, ManyBody.isRegionBoundaryEdge_touches R e.2⟩ = θ e := by
+        ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩ = θ e := by
     rw [← graphRegionIncidentConfigEquiv_apply_boundary R
       ((graphRegionIncidentConfigEquiv R).symm (ξ, θ)) e, Equiv.apply_symm_apply]
   have hp (ξ : RI (Γ := Γ) R → X) :
-      (∏ v : RV R, ∏ f : IncidentEdge Γ v.1,
-        if f.1.1.1 = v.1 then
+      (∏ v : RV R, ∏ f : IncidentEdge Γ v.val,
+        if f.val.val.1 = v.val then
           (W * U (q v)⁻¹) ((graphRegionIncidentConfigEquiv R).symm (ξ, θ)
-            ⟨f.1, isRegionIncidentEdge_of_regionVertex R v f⟩) (α v f)
+            ⟨f.val, isRegionIncidentEdge_of_regionVertex R v f⟩) (α v f)
         else (U (q v) * W) (α v f)
           ((graphRegionIncidentConfigEquiv R).symm (ξ, θ)
-            ⟨f.1, isRegionIncidentEdge_of_regionVertex R v f⟩)) =
+            ⟨f.val, isRegionIncidentEdge_of_regionVertex R v f⟩)) =
       (∏ e : RI (Γ := Γ) R,
-        (W * U (q ⟨e.1.1.1, e.2.1⟩)⁻¹) (ξ e) ((regionHalfEdgeLabelEquiv R α).2.1 e) *
-        (U (q ⟨e.1.1.2, e.2.2⟩) * W) ((regionHalfEdgeLabelEquiv R α).2.2 e) (ξ e)) *
-      (∏ e : RB (Γ := Γ) R, if h : e.1.1.1 ∈ R then
-        (W * U (q ⟨e.1.1.1, h⟩)⁻¹) (θ e) ((regionHalfEdgeLabelEquiv R α).1 e)
-      else (U (q ⟨e.1.1.2, (e.2.resolve_left (fun h' => h h'.1)).2⟩) * W)
+        (W * U (q ⟨e.val.val.1, e.property.1⟩)⁻¹) (ξ e) ((regionHalfEdgeLabelEquiv R α).2.1 e) *
+        (U (q ⟨e.val.val.2, e.property.2⟩) * W) ((regionHalfEdgeLabelEquiv R α).2.2 e) (ξ e)) *
+      (∏ e : RB (Γ := Γ) R, if h : e.val.val.1 ∈ R then
+        (W * U (q ⟨e.val.val.1, h⟩)⁻¹) (θ e) ((regionHalfEdgeLabelEquiv R α).1 e)
+      else (U (q ⟨e.val.val.2, (e.property.resolve_left (fun h' => h h'.1)).2⟩) * W)
         ((regionHalfEdgeLabelEquiv R α).1 e) (θ e)) := by
     rw [prod_region_incident_eq_internal_boundary]
     apply congrArg₂ (· * ·)
     · apply Finset.prod_congr rfl
       intro e _
-      have hn : ¬ e.1.1.1 = e.1.1.2 := ne_of_lt e.1.2.1
+      have hn : ¬ e.val.val.1 = e.val.val.2 := ne_of_lt e.val.property.1
       simp only [edgeLeftIncident, edgeRightIncident, hn, ↓reduceIte]
       simp only [hi, regionHalfEdgeLabelEquiv_apply_internal_tail,
         regionHalfEdgeLabelEquiv_apply_internal_head]
       rfl
     · apply Finset.prod_congr rfl
       intro e _
-      by_cases ht : e.1.1.1 ∈ R
+      by_cases ht : e.val.val.1 ∈ R
       · simp only [dite_eq_left ht, edgeLeftIncident, ↓reduceIte, hb,
           regionHalfEdgeLabelEquiv_apply_boundary_tail R α e ht]
-      · have hn : ¬ e.1.1.1 = e.1.1.2 := ne_of_lt e.1.2.1
-        have hh : e.1.1.2 ∈ R := (e.2.resolve_left (fun h' => ht h'.1)).2
+      · have hn : ¬ e.val.val.1 = e.val.val.2 := ne_of_lt e.val.property.1
+        have hh : e.val.val.2 ∈ R := (e.property.resolve_left (fun h' => ht h'.1)).2
         simp only [dite_eq_right ht, edgeRightIncident, hn, ↓reduceIte, hb,
           regionHalfEdgeLabelEquiv_apply_boundary_head R α e hh]
   simp_rw [hp]
   rw [← Finset.sum_mul]
   congr 1
   let F : RI (Γ := Γ) R → X → ℂ := fun e j =>
-    (W * U (q ⟨e.1.1.1, e.2.1⟩)⁻¹) j ((regionHalfEdgeLabelEquiv R α).2.1 e) *
-    (U (q ⟨e.1.1.2, e.2.2⟩) * W) ((regionHalfEdgeLabelEquiv R α).2.2 e) j
+    (W * U (q ⟨e.val.val.1, e.property.1⟩)⁻¹) j ((regionHalfEdgeLabelEquiv R α).2.1 e) *
+    (U (q ⟨e.val.val.2, e.property.2⟩) * W) ((regionHalfEdgeLabelEquiv R α).2.2 e) j
   change (∑ ξ : RI (Γ := Γ) R → X, ∏ e, F e (ξ e)) = _
   rw [← Fintype.prod_sum]
   apply Finset.prod_congr rfl
@@ -211,8 +212,8 @@ theorem openRegionWeight_groupBondTensor_dressedAveragingSite {d : ℕ}
       graphDressedAveragingSite U W v η ((e v).symm s))) R
         (fun f => Fintype.equivFin X (θ f)) σ =
       graphOpenAveragingBondState U W R θ
-        (regionHalfEdgeLabelEquiv R (fun v => (e v.1).symm (σ v))) := by
+        (regionHalfEdgeLabelEquiv R (fun v => (e v.val).symm (σ v))) := by
   rw [openRegionWeight_groupBondTensor_eq_graphOpenRegionNetwork]
   exact graphOpenRegionNetwork_dressedAveragingSite_coherent U W hc R θ
-    (fun v => (e v.1).symm (σ v))
+    (fun v => (e v.val).symm (σ v))
 end TNLean.PEPS

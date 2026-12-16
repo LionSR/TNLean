@@ -44,7 +44,7 @@ omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] in
 Source: SCP10, shared regular reference labels, lines 1765–1920. -/
 def regularRegionHalfEdgeRightMul (R : Finset V) (r : Edge Γ → G)
     (α : RegionHalfEdgeConfig (Γ := Γ) G R) : RegionHalfEdgeConfig (Γ := Γ) G R :=
-  fun w e => α w e * r e.1
+  fun w e => α w e * r e.val
 
 private theorem projector_rightMul {ι : Type*} [Fintype ι] [DecidableEq ι]
     (α η r : ι → G) :
@@ -73,32 +73,32 @@ theorem regularProjectorTwistedRegionMatrix_halfEdgeRightMul
   classical
   let E : ({f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G) ≃
       ({f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G) :=
-    Equiv.piCongrRight fun e => Equiv.mulRight (r e.1)
+    Equiv.piCongrRight fun e => Equiv.mulRight (r e.val)
   unfold regularProjectorTwistedRegionMatrix
   rw [← Equiv.sum_comp E]
   apply Finset.sum_congr rfl
   intro η _
   have hb : (fun e : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-      E η ⟨e.1, ManyBody.isRegionBoundaryEdge_touches R e.2⟩) =
+      E η ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩) =
       (fun e : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-        η ⟨e.1, ManyBody.isRegionBoundaryEdge_touches R e.2⟩) := by
+        η ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩) := by
     funext e
     simp only [E, Equiv.piCongrRight_apply, Pi.map_apply, Equiv.coe_mulRight,
-      hr e.1 e.2, mul_one]
+      hr e.val e.property, mul_one]
   rw [hb]
   split_ifs
   · apply Finset.prod_congr rfl
     intro w _
-    have ht : regularTwistedLabels u w.1
-        (fun e => E η ⟨e.1, isRegionIncidentEdge_of_regionVertex R w e⟩) =
-        (fun e => regularTwistedLabels u w.1
-          (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩) e * r e.1) := by
+    have ht : regularTwistedLabels u w.val
+        (fun e => E η ⟨e.val, isRegionIncidentEdge_of_regionVertex R w e⟩) =
+        (fun e => regularTwistedLabels u w.val
+          (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩) e * r e.val) := by
       funext e
       simp only [regularTwistedLabels, E, Equiv.piCongrRight_apply, Pi.map_apply,
         Equiv.coe_mulRight]
       split_ifs <;> simp only [mul_assoc]
     rw [ht]
-    exact projector_rightMul (α w) _ (fun e => r e.1)
+    exact projector_rightMul (α w) _ (fun e => r e.val)
   · rfl
 
 /-- The original actual canonical regional columns have the same internal
@@ -108,22 +108,22 @@ theorem regularProjectorOpenRegionMatrix_halfEdgeRightMul
     (hr : ∀ e, ManyBody.IsRegionBoundaryEdge R e → r e = 1)
     (α : RegionHalfEdgeConfig (Γ := Γ) G R)
     (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G) :
-    regularProjectorOpenRegionMatrix R (regularRegionHalfEdgeRightMul R r α) θ =
-      regularProjectorOpenRegionMatrix R α θ := by
-  rw [← regularProjectorTwistedRegionMatrix_one R]
-  exact regularProjectorTwistedRegionMatrix_halfEdgeRightMul R (fun _ => 1) r hr α θ
+    regularProjectorTwistedRegionMatrix R (fun _ => 1)
+        (regularRegionHalfEdgeRightMul R r α) θ =
+      regularProjectorTwistedRegionMatrix R (fun _ => 1) α θ :=
+  regularProjectorTwistedRegionMatrix_halfEdgeRightMul R (fun _ => 1) r hr α θ
 
 
 /-- Multiplying exactly the two half-edge labels of one internal edge on the
 right preserves every original canonical regional column. Source: SCP10,
 shared internal regular reference label, lines 1765–1920. -/
 theorem regularProjectorOpenRegionMatrix_internalEdgeRightMul
-    (R : Finset V) (e : Edge Γ) (he : e.1.1 ∈ R ∧ e.1.2 ∈ R) (g : G)
+    (R : Finset V) (e : Edge Γ) (he : e.val.1 ∈ R ∧ e.val.2 ∈ R) (g : G)
     (α : RegionHalfEdgeConfig (Γ := Γ) G R)
     (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G) :
-    regularProjectorOpenRegionMatrix R
-      (regularRegionHalfEdgeRightMul R (fun f => if f = e then g else 1) α) θ =
-      regularProjectorOpenRegionMatrix R α θ := by
+    regularProjectorTwistedRegionMatrix R (fun _ => 1)
+        (regularRegionHalfEdgeRightMul R (fun f => if f = e then g else 1) α) θ =
+      regularProjectorTwistedRegionMatrix R (fun _ => 1) α θ := by
   apply regularProjectorOpenRegionMatrix_halfEdgeRightMul
   intro f hf
   have hne : f ≠ e := by
@@ -163,13 +163,12 @@ theorem regionPhysicalMap_halfEdgeRightMul_of_mem_regularGroundSpace
     let θ := fun e => (Fintype.equivFin G).symm (μ e)
     have hf (β : RegionHalfEdgeConfig (Γ := Γ) G R) :
         regionPhysicalMap R F (openRegionWeight (groupBondTensor a) R μ) β =
-          regularProjectorOpenRegionMatrix R β θ := by
-      simpa only [θ, Equiv.apply_symm_apply] using
-        regionPhysicalMap_eq_regularProjectorOpenRegionMatrix a F hF R β θ
-    apply LinearMap.mem_ker.mpr
-    change regionPhysicalMap R F (openRegionWeight (groupBondTensor a) R μ)
-      (regularRegionHalfEdgeRightMul R r α) -
-        regionPhysicalMap R F (openRegionWeight (groupBondTensor a) R μ) α = 0
+          regularProjectorTwistedRegionMatrix R (fun _ => 1) β θ := by
+      have h1 := regionPhysicalMap_eq_regularProjectorTwistedRegionMatrix a F hF R (fun _ => 1) β θ
+      rw [regularTwistedSite_one] at h1
+      simpa only [θ, Equiv.apply_symm_apply] using h1
+    rw [LinearMap.mem_ker]
+    simp only [L, LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.proj_apply]
     rw [hf, hf, regularProjectorOpenRegionMatrix_halfEdgeRightMul R r hr α θ, sub_self]
   exact sub_eq_zero.mp (hle hψ)
 

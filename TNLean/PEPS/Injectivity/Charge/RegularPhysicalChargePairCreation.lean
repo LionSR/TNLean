@@ -40,15 +40,15 @@ variable {κ : V → Type*}
 of the printed charge-pair operator. Source: SCP10, lines 2505–2558. -/
 def regularChargePairOpenRegionMatrix
     (a : (v : V) → (IncidentEdge Γ v → G) → κ v → ℂ) (R : Finset V)
-    (e₀ e₁ : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}) (χ : G → ℂ) (p : G) :
-    Matrix ((v : {v // v ∈ R}) → κ v.1)
+    (e₀ e₁ : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}) (χ : G → ℂ) (p : G) :
+    Matrix ((v : {v // v ∈ R}) → κ v.val)
       ({e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) ℂ :=
   fun s θ => ∑ η : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G,
     if (fun f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} =>
-        η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = θ then
-      χ (p * (η ⟨e₁.1, Or.inl e₁.2.1⟩)⁻¹ * η ⟨e₀.1, Or.inl e₀.2.1⟩) *
+        η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = θ then
+      χ (p * (η ⟨e₁.val, Or.inl e₁.property.1⟩)⁻¹ * η ⟨e₀.val, Or.inl e₀.property.1⟩) *
       ∏ w : {w : V // w ∈ R},
-        a w.1 (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩) (s w)
+        a w.val (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩) (s w)
     else 0
 
 /-- The product of the original site maps sends the actual canonical correlated
@@ -58,7 +58,7 @@ theorem regularChargePairOpenRegionMatrix_eq_image
     (a : (v : V) → (IncidentEdge Γ v → G) → κ v → ℂ)
     (ha : ∀ v, IsGInjective (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v))) (R : Finset V)
-    (e₀ e₁ : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}) (χ : G → ℂ) (p : G)
+    (e₀ e₁ : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}) (χ : G → ℂ) (p : G)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regionPhysicalProductMatrix R (fun v => Matrix.of fun s α => a v α s) *ᵥ
         (fun α => regularProjectorChargePairOpenRegionMatrix R e₀ e₁ χ p α θ) =
@@ -70,9 +70,9 @@ theorem regularChargePairOpenRegionMatrix_eq_image
   let z : RegionHalfEdgeConfig (Γ := Γ) G R → ℂ :=
     ∑ η : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G,
       if (fun f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} =>
-          η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = θ then
-        χ (p * (η ⟨e₁.1, Or.inl e₁.2.1⟩)⁻¹ * η ⟨e₀.1, Or.inl e₀.2.1⟩) •
-          Pi.single (fun w f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩) 1
+          η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = θ then
+        χ (p * (η ⟨e₁.val, Or.inl e₁.property.1⟩)⁻¹ * η ⟨e₀.val, Or.inl e₀.property.1⟩) •
+          Pi.single (fun w f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩) 1
       else 0
   have hP : P *ᵥ z = fun α =>
       regularProjectorChargePairOpenRegionMatrix R e₀ e₁ χ p α θ := by
@@ -105,14 +105,18 @@ theorem regularChargePairOpenRegionMatrix_eq_image
 /-- With trivial weight, the canonical correlated column is the plain canonical
 open-region column. -/
 private theorem regularProjectorChargePairOpenRegionMatrix_one (R : Finset V)
-    (e₀ e₁ : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R})
+    (e₀ e₁ : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R})
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     (fun α => regularProjectorChargePairOpenRegionMatrix
         (G := G) R e₀ e₁ (fun _ => 1) 1 α θ) =
-      fun α => regularProjectorOpenRegionMatrix R α θ := by
+      fun α => regularProjectorTwistedRegionMatrix R (fun _ => 1) α θ := by
   funext α
-  simp only [regularProjectorChargePairOpenRegionMatrix, regularProjectorOpenRegionMatrix,
-    one_mul]
+  have hlabels (v : V) (η : IncidentEdge Γ v → G) :
+      regularTwistedLabels (fun _ => 1) v η = η := by
+    funext f
+    simp only [regularTwistedLabels, one_mul, ite_self]
+  simp only [regularProjectorChargePairOpenRegionMatrix, regularProjectorTwistedRegionMatrix,
+    hlabels, one_mul]
 
 /-- Removing the correlated weight recovers the actual numbered open-region
 contraction. Source: SCP10, the unmodified six-spin input in lines 2505–2558. -/
@@ -120,13 +124,15 @@ theorem regularChargePairOpenRegionMatrix_one_eq_openRegionWeight {d : ℕ}
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGInjective (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v))) (R : Finset V)
-    (e₀ e₁ : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R})
+    (e₀ e₁ : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R})
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     (fun s => regularChargePairOpenRegionMatrix a R e₀ e₁ (fun _ => 1) 1 s θ) =
       openRegionWeight (groupBondTensor a) R (fun f => Fintype.equivFin G (θ f)) := by
   rw [← regularChargePairOpenRegionMatrix_eq_image a ha R e₀ e₁ _ 1 θ,
     regularProjectorChargePairOpenRegionMatrix_one R e₀ e₁ θ]
-  exact regionPhysicalMap_regularProjectorOpenRegionMatrix a ha R θ
+  have h := regionPhysicalMap_regularProjectorTwistedRegionMatrix a ha R (fun _ => 1) θ
+  rw [regularTwistedSite_one] at h
+  exact h
 
 /-- The actual correlated two-bond charge insertion can be prepared by one unitary
 on the original spins, uniformly in every remaining boundary label. The local
@@ -140,9 +146,9 @@ theorem exists_unitary_regularPhysicalChargePairCreation
       (regularSiteMap (a v))) (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R})
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (e₀ e₁ : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}) (hne : e₀ ≠ e₁)
+    (e₀ e₁ : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}) (hne : e₀ ≠ e₁)
     (χ : G → ℂ) (hχ : χ ∈ regularChargeLabels (G := G)) (p : G) :
-    ∃ W : Matrix ((v : {v // v ∈ R}) → κ v.1) ((v : {v // v ∈ R}) → κ v.1) ℂ,
+    ∃ W : Matrix ((v : {v // v ∈ R}) → κ v.val) ((v : {v // v ∈ R}) → κ v.val) ℂ,
       W ∈ Matrix.unitaryGroup _ ℂ ∧
       ∀ θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G,
         W *ᵥ (fun s => regularChargePairOpenRegionMatrix a R e₀ e₁ (fun _ => 1) 1 s θ) =
@@ -207,7 +213,7 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}
+private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
 /-- A complete return measurement is chosen before the flux and every actual
@@ -227,8 +233,8 @@ theorem exists_regularPhysicalChargePairReturnMeasurement
       (∀ b r, Q b * Q r = if b = r then Q b else 0) ∧ (∑ b, Q b) = 1 ∧
       ∀ (k : G) (θ : RB (Γ := Γ) R → G),
         let ψ := regularWeightedOpenRegionWeight a R (fun _ => 1)
-          (fun η => σ.character (p * (η ⟨e₁.1,Or.inl e₁.2.1⟩)⁻¹ * k⁻¹ *
-            η ⟨e₀.1,Or.inl e₀.2.1⟩)) θ
+          (fun η => σ.character (p * (η ⟨e₁.val,Or.inl e₁.property.1⟩)⁻¹ * k⁻¹ *
+            η ⟨e₀.val,Or.inl e₀.property.1⟩)) θ
         let φ := (σ.character k⁻¹ / Module.finrank ℂ H) •
           (fun s => regularChargePairOpenRegionMatrix a R e₀ e₁ σ.character p s θ)
         Q true *ᵥ ψ = φ ∧ Q false *ᵥ ψ = ψ - φ := by
@@ -254,8 +260,8 @@ theorem exists_regularPhysicalChargePairReturnMeasurement
   refine ⟨Q,hh,hi,hs,?_⟩
   intro k θ
   have htrue : Q true *ᵥ regularWeightedOpenRegionWeight a R (fun _ => 1)
-      (fun η => σ.character (p * (η ⟨e₁.1,Or.inl e₁.2.1⟩)⁻¹ * k⁻¹ *
-        η ⟨e₀.1,Or.inl e₀.2.1⟩)) θ =
+      (fun η => σ.character (p * (η ⟨e₁.val,Or.inl e₁.property.1⟩)⁻¹ * k⁻¹ *
+        η ⟨e₀.val,Or.inl e₀.property.1⟩)) θ =
     (σ.character k⁻¹ / Module.finrank ℂ H) •
       (fun s => regularChargePairOpenRegionMatrix a R e₀ e₁ σ.character p s θ) := by
     rw [← regionPhysicalMap_regularProjectorWeightedTwistedRegionMatrix a

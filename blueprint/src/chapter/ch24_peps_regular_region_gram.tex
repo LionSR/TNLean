@@ -9,10 +9,8 @@ adapted to a spanning tree of the region.
     \label{thm:peps_open_region_gram_expansion}
     \lean{TNLean.PEPS.sum_star_regionIncidentWeight_mul,
         TNLean.PEPS.openRegionCoefficientMatrix_gram_apply,
-        TNLean.PEPS.regularOpenRegionMatrix_gram_apply,
         TNLean.PEPS.regularRegionIncidentConfigEquiv,
-        TNLean.PEPS.regionIncidentBoundaryLabel_regular_iff,
-        TNLean.PEPS.regularOpenRegionMatrix_gram_apply_group}
+        TNLean.PEPS.regionIncidentBoundaryLabel_regular_iff}
     \leanok
     \uses{def:peps_open_region_contraction,def:peps_regular_site_gram}
     For any finite region $R$, the entry $(\mu,\nu)$ of
@@ -30,30 +28,19 @@ adapted to a spanning tree of the region.
     vertices turns each factor into the corresponding site Gram kernel.
 \end{proof}
 
-\begin{lemma}[Synchronization of group labels in a connected region]%
+\begin{lemma}[Synchronization of vertex labels in a connected region]%
     \label{thm:peps_region_group_synchronization}
     \lean{TNLean.PEPS.regionLabels_eq_of_internalEdge_eq,
-        TNLean.PEPS.regionLabels_constant_iff_internalEdge_eq,
-        TNLean.PEPS.IsRegionLabelCompatible,
-        TNLean.PEPS.IsRegionLabelCompatible.internalEdge_eq,
-        TNLean.PEPS.IsRegionLabelCompatible.exists_common_label,
-        TNLean.PEPS.IsRegionLabelCompatible.exists_translation,
-        TNLean.PEPS.isRegionLabelCompatible_iff_exists_translation,
-        TNLean.PEPS.sum_regionLabelCompatible_eq_sum_translation}
+        TNLean.PEPS.regionLabels_constant_iff_internalEdge_eq}
     \leanok
-    Suppose the induced graph on $R$ is nonempty and connected.
-    The compatibility equations
-    $\eta_e=q_v\theta_e$ at every incident leg hold precisely when
-    $q_v=g$ at every vertex and $\eta=g\theta$, for one $g\in G$.
-    Thus the sum over compatible vertex translations reduces to
-    the sum over simultaneous translations.
+    Suppose the induced graph on $R$ is nonempty and connected. A vertex
+    labelling $q:R\to G$ is constant throughout $R$ if and only if
+    $q_u=q_v$ at the two endpoints of every internal edge of $R$.
 \end{lemma}
 \begin{proof}\leanok
-    For an internal edge with endpoints $u,v$, the two equations give
-    $q_u\theta_e=q_v\theta_e$, hence $q_u=q_v$.
-    Equality propagates along paths. Every incident edge has an
-    endpoint in $R$, so its label is translated by this common element.
-    Nonemptiness makes the assignment $g\mapsto(q_v=g)$ injective.
+    Equality along every internal edge propagates along paths in the
+    connected induced graph on $R$; conversely, any constant labelling
+    agrees at the endpoints of every internal edge.
 \end{proof}
 
 \begin{lemma}[Counting free internal regular bonds]%
@@ -80,9 +67,7 @@ adapted to a spanning tree of the region.
 
 \begin{lemma}[Gram operator of a connected regular region]%
     \label{thm:peps_connected_regular_region_gram}
-    \lean{TNLean.PEPS.prod_regularSiteGram_eq_sum_compatible,
-        TNLean.PEPS.sum_regularBoundary_translation_eq_card_mul_projector,
-        TNLean.PEPS.regularRegionGramScalar,
+    \lean{TNLean.PEPS.regularRegionGramScalar,
         TNLean.PEPS.regularOpenRegionMatrix_gram_of_connected}
     \leanok
     \uses{thm:peps_open_region_gram_expansion,thm:peps_region_group_synchronization,thm:peps_region_internal_bond_count}
@@ -102,12 +87,13 @@ adapted to a spanning tree of the region.
     \cite[Lemma~6.2 and proof of Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_regular_site_gram}
-    Expanding the Gram matrix into local pairings contributes
-    $|G|^{-V_R}$ from their averages together with a sum over vertex group labels. Compatibility
-    reduces this to one common translation. For each such translation,
-    the internal labels contribute $|G|^{I_R}$. The remaining boundary
-    translation sum is $|G|P_{\partial R}$.
+    \uses{thm:peps_regular_site_gram,thm:peps_regular_twisted_region_cross_gram}
+    Specialize the twisted connected-region cross-Gram formula
+    (Lemma~\ref{thm:peps_regular_twisted_region_cross_gram}) to trivial bond
+    insertions $u=w\equiv 1$ on $\Delta=\Gamma$. Every $x\in G$ intertwines the
+    identity bonds, so the weighted boundary translation sum equals
+    $|G|P_{\partial R}$, canceling the factor $|G|^{-1}$ in front of
+    $\kappa_R$.
 \end{proof}
 
 \begin{lemma}[Cycle exponent of a connected region]%

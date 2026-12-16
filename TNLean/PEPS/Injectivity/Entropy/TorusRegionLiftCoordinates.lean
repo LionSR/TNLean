@@ -53,10 +53,10 @@ theorem regularProjectorTwistedRegionMatrix_coordinates_of_torusRegionIntegerLif
     (θ : {e : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularProjectorTwistedRegionMatrix R (torusClosureEdgeAssignment g h)
         ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ =
-      regularProjectorOpenRegionMatrix R
+      regularProjectorTwistedRegionMatrix R (fun _ => 1)
         ((regularRegionCoordinatesEquiv R T hT htree o).symm c)
         (regularRegionBoundaryTransport R
-          (torusRegionLiftRootGauge R L g h o).1 (torusClosureEdgeAssignment g h) θ) := by
+          (torusRegionLiftRootGauge R L g h o).val (torusClosureEdgeAssignment g h) θ) := by
   rw [regularProjectorTwistedRegionMatrix_coordinates,
     regularProjectorOpenRegionMatrix_coordinates]
   simp_rw [regularRegionTreeCycleResidual_torusClosure_eq_one hL T hT htree o g h hgh,
@@ -81,10 +81,10 @@ theorem regularProjectorTwistedRegionMatrix_exists_normalized_ancilla_of_torusRe
     (hT : T ≤ (torusGraph width height).induce (R : Set (TorusVertex width height)))
     (htree : T.IsTree) (o : {v // v ∈ R}) :
     ∃ γ : ℝ, 0 < γ ∧ ∃ φ :
-      (({e : Edge (torusGraph width height) // e.1.1 ∈ R ∧ e.1.2 ∈ R} → G) ×
+      (({e : Edge (torusGraph width height) // e.val.1 ∈ R ∧ e.val.2 ∈ R} → G) ×
         RootedGroupLabels (G := G) o ×
-        ({e : {e : Edge (torusGraph width height) // e.1.1 ∈ R ∧ e.1.2 ∈ R} //
-          ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩} → G)) → ℂ,
+        ({e : {e : Edge (torusGraph width height) // e.val.1 ∈ R ∧ e.val.2 ∈ R} //
+          ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩} → G)) → ℂ,
       ∑ a, ∑ r, ∑ z, star (φ (a, r, z)) * φ (a, r, z) = 1 ∧
         ∀ (g h : G), Commute g h →
         ∀ (c : RegularRegionCoordinates (Γ := torusGraph width height) (G := G) R T o)
@@ -93,7 +93,7 @@ theorem regularProjectorTwistedRegionMatrix_exists_normalized_ancilla_of_torusRe
             ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ =
           (γ : ℂ) * regularLegProjector
             {e : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge R e} c.1
-            (regularRegionBoundaryTransport R (torusRegionLiftRootGauge R L g h o).1
+            (regularRegionBoundaryTransport R (torusRegionLiftRootGauge R L g h o).val
               (torusClosureEdgeAssignment g h) θ) * φ c.2 := by
   obtain ⟨γ, hγ, φ, hnorm, hfactor⟩ :=
     regularProjectorOpenRegionMatrix_exists_normalized_ancilla (G := G) R T hT htree o

@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Regular.RegularProjectorOpenRegion
+import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 import QICLean.Algebra.Unitary.MatrixGramUnitary
 
 /-!
@@ -59,7 +59,7 @@ theorem exists_positive_regionPhysicalProductMatrix_gram
     simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply,
       Matrix.smul_apply, smul_eq_mul, regularLegProjector_apply, div_eq_mul_inv,
       mul_assoc] using h v α β
-  refine ⟨∏ v : {v // v ∈ R}, c v.1, Finset.prod_pos (fun v _ => hc v.1), ?_⟩
+  refine ⟨∏ v : {v // v ∈ R}, c v.val, Finset.prod_pos (fun v _ => hc v.val), ?_⟩
   rw [regionPhysicalProductMatrix_conjTranspose, regionPhysicalProductMatrix_mul]
   simp_rw [hlocal]
   ext α β
@@ -101,8 +101,8 @@ theorem exists_unitary_regionPhysicalProductMatrix_mul_of_projector_commute
         (fun v => regularLegProjector (IncidentEdge Γ v)) =
       regionPhysicalProductMatrix R
         (fun v => regularLegProjector (IncidentEdge Γ v)) * U) :
-    ∃ W : Matrix ((v : {v // v ∈ R}) → κ v.1) ((v : {v // v ∈ R}) → κ v.1) ℂ,
-      W ∈ Matrix.unitaryGroup ((v : {v // v ∈ R}) → κ v.1) ℂ ∧
+    ∃ W : Matrix ((v : {v // v ∈ R}) → κ v.val) ((v : {v // v ∈ R}) → κ v.val) ℂ,
+      W ∈ Matrix.unitaryGroup ((v : {v // v ∈ R}) → κ v.val) ℂ ∧
       W * regionPhysicalProductMatrix R (fun v => Matrix.of fun s α => a v α s) =
         regionPhysicalProductMatrix R (fun v => Matrix.of fun s α => a v α s) * U := by
   classical
@@ -121,6 +121,6 @@ theorem exists_unitary_regionPhysicalProductMatrix_mul_of_projector_commute
     simp only [Matrix.smul_mul, Matrix.mul_smul]
     rw [← hcomm, ← Matrix.mul_assoc, hunit, Matrix.one_mul]
   obtain ⟨W, hW⟩ := Matrix.exists_unitary_mul_eq_of_conjTranspose_mul_eq (T * U) T heq
-  exact ⟨W, W.2, hW.symm⟩
+  exact ⟨W, W.property, hW.symm⟩
 
 end TNLean.PEPS

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
-import TNLean.PEPS.Injectivity.Regular.RegularProjectorOpenRegion
+import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 
 /-!
@@ -42,7 +42,7 @@ variable {G : Type*} [Group G]
 other edge. Source: SCP10, controlled regular blocking, lines 1765–1920. -/
 def regularRegionGaugeEdgeOperators (R : Finset V) (k : {v : V // v ∈ R} → G)
     (u : Edge Γ → G) : Edge Γ → G :=
-  fun e => if h : e.1.1 ∈ R ∧ e.1.2 ∈ R then
+  fun e => if h : e.val.1 ∈ R ∧ e.val.2 ∈ R then
     regularRegionGaugeResidual R k u ⟨e, h⟩ else 1
 
 /-- The reversible change of incident reference labels. On an internal edge it
@@ -53,8 +53,8 @@ def regularRegionGaugeIncidentLabels (R : Finset V) (k : {v : V // v ∈ R} → 
     ({e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G) ≃
       ({e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G) :=
   Equiv.piCongrRight fun e => Equiv.mulLeft
-    (if ht : e.1.1.1 ∈ R then (k ⟨e.1.1.1, ht⟩)⁻¹ else
-      (k ⟨e.1.1.2, e.2.resolve_left ht⟩)⁻¹ * u e.1)
+    (if ht : e.val.val.1 ∈ R then (k ⟨e.val.val.1, ht⟩)⁻¹ else
+      (k ⟨e.val.val.2, e.property.resolve_left ht⟩)⁻¹ * u e.val)
 
 /-- Restricting the incident-label change to crossing edges gives the existing
 boundary transport. -/
@@ -63,9 +63,9 @@ theorem regularRegionGaugeIncidentLabels_boundary (R : Finset V)
     (η : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G) :
     (fun e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} =>
       regularRegionGaugeIncidentLabels R k u η
-        ⟨e.1, ManyBody.isRegionBoundaryEdge_touches R e.2⟩) =
+        ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩) =
       regularRegionBoundaryTransport R k u
-        (fun e => η ⟨e.1, ManyBody.isRegionBoundaryEdge_touches R e.2⟩) := by
+        (fun e => η ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩) := by
   funext e
   rfl
 
@@ -74,39 +74,39 @@ ones multiplied by its inverse gauge. Source: SCP10, lines 1765–1920. -/
 theorem regularRegionGaugeIncidentLabels_twisted (R : Finset V)
     (k : {v : V // v ∈ R} → G) (u : Edge Γ → G)
     (η : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G) (v : {v : V // v ∈ R}) :
-    regularTwistedLabels (regularRegionGaugeEdgeOperators R k u) v.1
+    regularTwistedLabels (regularRegionGaugeEdgeOperators R k u) v.val
         (fun e => regularRegionGaugeIncidentLabels R k u η
-          ⟨e.1, isRegionIncidentEdge_of_regionVertex R v e⟩) =
-      fun e => (k v)⁻¹ * regularTwistedLabels u v.1
-        (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R v f⟩) e := by
+          ⟨e.val, isRegionIncidentEdge_of_regionVertex R v e⟩) =
+      fun e => (k v)⁻¹ * regularTwistedLabels u v.val
+        (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R v f⟩) e := by
   funext e
-  rcases e.2 with ht | hh
-  · have hv : v.1 ≠ e.1.1.2 := by
-      exact fun h => (ne_of_lt e.1.2.1) (ht.trans h)
-    have htail : e.1.1.1 ∈ R := (congrArg (fun x => x ∈ R) ht).mpr v.2
+  rcases e.property with ht | hh
+  · have hv : v.val ≠ e.val.val.2 := by
+      exact fun h => (ne_of_lt e.val.property.1) (ht.trans h)
+    have htail : e.val.val.1 ∈ R := (congrArg (fun x => x ∈ R) ht).mpr v.property
     simp only [regularTwistedLabels, ite_eq_right hv, regularRegionGaugeIncidentLabels,
       Equiv.piCongrRight_apply, Pi.map_apply, Equiv.mulLeft, dite_eq_left htail]
-    exact congrArg (fun x => x⁻¹ * η ⟨e.1,
+    exact congrArg (fun x => x⁻¹ * η ⟨e.val,
       isRegionIncidentEdge_of_regionVertex R v e⟩) (congrArg k (Subtype.ext ht))
-  · have hhead : e.1.1.2 ∈ R := (congrArg (fun x => x ∈ R) hh).mpr v.2
-    by_cases htail : e.1.1.1 ∈ R
-    · have hboth : e.1.1.1 ∈ R ∧ e.1.1.2 ∈ R := ⟨htail, hhead⟩
+  · have hhead : e.val.val.2 ∈ R := (congrArg (fun x => x ∈ R) hh).mpr v.property
+    by_cases htail : e.val.val.1 ∈ R
+    · have hboth : e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R := ⟨htail, hhead⟩
       simp only [regularTwistedLabels, ite_eq_left hh.symm, regularRegionGaugeEdgeOperators,
         dite_eq_left hboth, regularRegionGaugeResidual,
         regularRegionGaugeIncidentLabels, Equiv.piCongrRight_apply,
         Pi.map_apply, Equiv.mulLeft, dite_eq_left htail]
-      have hk : k ⟨e.1.1.2, hhead⟩ = k v := congrArg k (Subtype.ext hh)
+      have hk : k ⟨e.val.val.2, hhead⟩ = k v := congrArg k (Subtype.ext hh)
       rw [hk]
-      change ((k v)⁻¹ * u e.1 * k ⟨e.1.1.1, htail⟩) *
-        ((k ⟨e.1.1.1, htail⟩)⁻¹ * η _) = _
+      change ((k v)⁻¹ * u e.val * k ⟨e.val.val.1, htail⟩) *
+        ((k ⟨e.val.val.1, htail⟩)⁻¹ * η _) = _
       group
-    · have hboth : ¬ (e.1.1.1 ∈ R ∧ e.1.1.2 ∈ R) := fun h => htail h.1
+    · have hboth : ¬ (e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R) := fun h => htail h.1
       simp only [regularTwistedLabels, ite_eq_left hh.symm, regularRegionGaugeEdgeOperators,
         dite_eq_right hboth, one_mul, regularRegionGaugeIncidentLabels,
         Equiv.piCongrRight_apply, Pi.map_apply, Equiv.mulLeft, dite_eq_right htail]
-      have hk : k ⟨e.1.1.2, hhead⟩ = k v := congrArg k (Subtype.ext hh)
+      have hk : k ⟨e.val.val.2, hhead⟩ = k v := congrArg k (Subtype.ext hh)
       rw [hk]
-      change ((k v)⁻¹ * u e.1) * η _ = _
+      change ((k v)⁻¹ * u e.val) * η _ = _
       exact mul_assoc _ _ _
 
 variable [Fintype V] [DecidableRel Γ.Adj] [Fintype G] {d : ℕ}
@@ -143,7 +143,7 @@ theorem openRegionWeight_regularRegionGauge
     simp only [groupBondTensor, regularRegionIncidentConfigEquiv,
       Equiv.piCongrRight_apply, Pi.map_apply, Equiv.symm_apply_apply, regularTwistedSite]
     rw [regularRegionGaugeIncidentLabels_twisted]
-    exact (ha (k v)⁻¹ v.1 _ (σ v)).symm
+    exact (ha (k v)⁻¹ v.val _ (σ v)).symm
   · rfl
 
 /-- When all internal residual operators are identities, the actual twisted

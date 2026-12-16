@@ -20,13 +20,11 @@ import TNLean.PEPS.Injectivity.Regular.RegularOpenBoundaryDimension
 import TNLean.PEPS.Injectivity.Regular.RegularPhysicalCutTransfer
 import TNLean.PEPS.Injectivity.Regular.RegularPhysicalDensity
 import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
-import TNLean.PEPS.Injectivity.Regular.RegularProjectorOpenRegion
 import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 import TNLean.PEPS.Injectivity.Regular.RegularReferenceBoundaryDensity
 import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeBoundary
 import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
 import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeGram
-import TNLean.PEPS.Injectivity.Regular.RegularRegionProjectorCoordinates
 import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
 import TNLean.PEPS.Injectivity.Regular.RegularSiteSymmetryRecovery
 import TNLean.PEPS.Injectivity.Regular.RegularSweptPatchDeformation

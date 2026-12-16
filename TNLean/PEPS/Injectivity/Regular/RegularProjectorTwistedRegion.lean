@@ -4,21 +4,24 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Combinatorics.DependentProducts
-import TNLean.PEPS.Injectivity.Regular.RegularProjectorOpenRegion
+import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
 
 /-!
 # Canonical projector coordinates for actual twisted regular regions
 
 An oriented regular-bond operator multiplies the label at the larger endpoint.
 The canonical physical row remains the original family's incident half-edge
-coordinates. The same local physical maps expose these coordinates and recover
-the original contracted tensor for every choice of bond operators, including
-operators on crossing bonds. No connectedness or region Gram identity is used.
+coordinates (`RegionHalfEdgeConfig`). The same local physical maps expose these
+coordinates and recover the original contracted tensor for every choice of bond
+operators, including operators on crossing bonds and the untwisted case `u = 1`.
+No connectedness or region Gram identity is used.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807,
 `eq:2d:peps-with-ug-uh` and Observation `obs:iso:accessible-virt`,
-`Papers/1001.3807/paper_v3.tex`, lines 1515–1525 and 1765–1820.
+`Papers/1001.3807/paper_v3.tex`, lines 1515–1525 and 1765–1920.
 
 **Local fix (normalization):** The normalized adjoint is divided by the positive
 site factor allowed by `IsGIsometric`, as documented in
@@ -40,6 +43,94 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
+/-- The physical coordinates exposed by the regular projector at the sites of
+an open region: one group label on each incident half-edge. -/
+abbrev RegionHalfEdgeConfig (G : Type*) (R : Finset V) :=
+  (w : {w : V // w ∈ R}) → IncidentEdge Γ w.val → G
+
+/-- With the canonical regular-projector coefficients, the local physical map
+is exactly the regular averaging projector. -/
+theorem regularSiteMap_regularLegProjector
+    {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    regularSiteMap (fun η α : ι → G => regularLegProjector ι α η) =
+      (regularLegRepresentation (G := G) ι).averageMap := by
+  change Matrix.mulVecLin (LinearMap.toMatrix' _) = _
+  exact LinearMap.mulVecLin_toMatrix' _
+
+/-- The canonical coefficient map is regular G-isometric with factor one.
+Source: SCP10, Observation `obs:iso:accessible-virt`, lines 1765–1784. -/
+theorem isGIsometric_regularLegProjector
+    {ι : Type*} [Fintype ι] [DecidableEq ι] :
+    IsGIsometric (regularLegRepresentation (G := G) ι)
+      (regularSiteMap (fun η α : ι → G => regularLegProjector ι α η)) := by
+  rw [regularSiteMap_regularLegProjector]
+  let ρ := regularLegRepresentation (G := G) ι
+  have hinv : ∀ g, ρ.averageMap ∘ₗ ρ g = ρ.averageMap := by
+    intro g
+    change ρ.averageMap * ρ g = ρ.averageMap
+    rw [Representation.averageMap, ← Representation.asAlgebraHom_single_one,
+      ← map_mul, GroupAlgebra.mul_average_right]
+  refine ⟨⟨hinv, ?_⟩, 1, zero_lt_one, ?_⟩
+  · intro x hx hzero
+    rwa [ρ.averageMap_id x hx] at hzero
+  · intro x hx y hy
+    rw [ρ.averageMap_id x hx, ρ.averageMap_id y hy]
+    simp only [Complex.ofReal_one, one_mul]
+
+/-- A local G-injective inverse recovers the canonical regular projector
+coefficients. Source: SCP10, Definition 5.1(ii), lines 1278–1296. -/
+theorem IsGInjective.exists_regularProjectorCoefficients
+    {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+    {a : (ι → G) → κ → ℂ}
+    (ha : IsGInjective (regularLegRepresentation ι) (regularSiteMap a)) :
+    ∃ F : Matrix (ι → G) κ ℂ, ∀ α η : ι → G,
+      (∑ s : κ, F α s * a η s) = regularLegProjector ι α η := by
+  classical
+  obtain ⟨-, L, hL⟩ := (isGInjective_iff_exists_leftInverse _ _).mp ha
+  refine ⟨LinearMap.toMatrix' L, fun α η => ?_⟩
+  have hmat := congrArg LinearMap.toMatrix' hL
+  rw [LinearMap.toMatrix'_comp, toMatrix_regularSiteMap] at hmat
+  exact congrFun (congrFun hmat α) η
+
+/-- The adjoint coefficients of a regular isometric site recover the canonical
+projector coefficients after division by its positive isometry factor. -/
+theorem IsGIsometric.exists_regularProjectorCoefficients
+    {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
+    {a : (ι → G) → κ → ℂ}
+    (ha : IsGIsometric (regularLegRepresentation ι) (regularSiteMap a)) :
+    ∃ c : ℝ, 0 < c ∧ ∀ α η : ι → G,
+      (∑ s : κ, ((c : ℂ)⁻¹ * star (a α s)) * a η s) =
+        regularLegProjector ι α η := by
+  obtain ⟨c, hc, h⟩ := ha.exists_regularSiteGram
+  refine ⟨c, hc, fun α η => ?_⟩
+  have hc0 : (c : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hc.ne'
+  have hgram : (∑ s : κ, star (a α s) * a η s) =
+      (c : ℂ) * regularLegProjector ι α η := by
+    rw [h, regularLegProjector_apply]
+    simp only [div_eq_mul_inv, mul_assoc]
+  calc
+    _ = (c : ℂ)⁻¹ * ∑ s : κ, star (a α s) * a η s := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro s _
+      exact mul_assoc _ _ _
+    _ = _ := by rw [hgram, ← mul_assoc, inv_mul_cancel₀ hc0, one_mul]
+
+/-- An invariant regular site is unchanged when its virtual projector is
+inserted. This is the reverse local operation in SCP10 Observation
+`obs:iso:accessible-virt`, lines 1765–1784. -/
+theorem IsGInjective.regularSiteMap_projector_coefficients
+    {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+    {a : (ι → G) → κ → ℂ}
+    (ha : IsGInjective (regularLegRepresentation ι) (regularSiteMap a))
+    (s : κ) (η : ι → G) :
+    (∑ α : ι → G, a α s * regularLegProjector ι α η) = a η s := by
+  have hmap : regularSiteMap a ∘ₗ (regularLegRepresentation ι).averageMap =
+      regularSiteMap a := LinearMap.ext (apply_averageMap_of_forall_comp_eq ha.invariant)
+  have hmat := congrArg LinearMap.toMatrix' hmap
+  rw [LinearMap.toMatrix'_comp, toMatrix_regularSiteMap] at hmat
+  exact congrFun (congrFun hmat s) η
+
 /-- The canonical region matrix after insertion of arbitrary oriented regular
 bond operators. Its physical rows are the original incident half-edge labels.
 Source: SCP10, lines 1515–1525 and 1765–1820. -/
@@ -48,11 +139,11 @@ noncomputable def regularProjectorTwistedRegionMatrix (R : Finset V) (u : Edge �
       ({f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G) ℂ :=
   fun α θ => ∑ η : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G,
     if (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-        η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = θ then
+        η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = θ then
       ∏ w : {w : V // w ∈ R},
-        regularLegProjector (IncidentEdge Γ w.1) (α w)
-          (regularTwistedLabels u w.1
-            (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩))
+        regularLegProjector (IncidentEdge Γ w.val) (α w)
+          (regularTwistedLabels u w.val
+            (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩))
     else 0
 
 /-- Literal canonical contraction with a scalar weight on the incident bond labels.
@@ -63,10 +154,10 @@ noncomputable def regularProjectorWeightedTwistedRegionMatrix (R : Finset V)
       ManyBody.IsRegionBoundaryEdge R e} → G) ℂ :=
   fun α θ => ∑ η : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G,
     if (fun f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} =>
-      η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = θ then
-      F η * ∏ w : {v : V // v ∈ R}, regularLegProjector (IncidentEdge Γ w.1) (α w)
-        (regularTwistedLabels u w.1
-          (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩))
+      η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = θ then
+      F η * ∏ w : {v : V // v ∈ R}, regularLegProjector (IncidentEdge Γ w.val) (α w)
+        (regularTwistedLabels u w.val
+          (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩))
     else 0
 
 /-- Expanding the actual weighted projector uses one independent translation per vertex.
@@ -79,10 +170,10 @@ theorem regularProjectorWeightedTwistedRegionMatrix_apply (R : Finset V) (u : Ed
       (Fintype.card G : ℂ)⁻¹ ^ R.card *
         ∑ p : ({e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G) × ({v : V // v ∈ R} → G),
           if (fun e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} =>
-              p.1 ⟨e.1, ManyBody.isRegionBoundaryEdge_touches R e.2⟩) = θ ∧
-            (∀ w (f : IncidentEdge Γ w.1), α w f = p.2 w *
-              regularTwistedLabels u w.1
-                (fun e => p.1 ⟨e.1, isRegionIncidentEdge_of_regionVertex R w e⟩) f)
+              p.1 ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩) = θ ∧
+            (∀ w (f : IncidentEdge Γ w.val), α w f = p.2 w *
+              regularTwistedLabels u w.val
+                (fun e => p.1 ⟨e.val, isRegionIncidentEdge_of_regionVertex R w e⟩) f)
           then F p.1 else 0 := by
   classical
   unfold regularProjectorWeightedTwistedRegionMatrix
@@ -90,7 +181,7 @@ theorem regularProjectorWeightedTwistedRegionMatrix_apply (R : Finset V) (u : Ed
   apply Finset.sum_congr rfl
   intro η _
   by_cases hb : (fun f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} =>
-      η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = θ
+      η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = θ
   · simp only [hb, ↓reduceIte, true_and]
     simp only [regularLegProjector_apply, Finset.prod_mul_distrib,
       Finset.prod_const, Finset.card_univ, Fintype.card_coe]
@@ -99,17 +190,6 @@ theorem regularProjectorWeightedTwistedRegionMatrix_apply (R : Finset V) (u : Ed
     rw [Finset.mul_sum, Finset.mul_sum]
     simp only [mul_ite, mul_one, mul_zero, mul_comm]
   · simp only [hb, ↓reduceIte, false_and, Finset.sum_const_zero, mul_zero]
-
-/-- Identity operators recover the original canonical open-region matrix. -/
-theorem regularProjectorTwistedRegionMatrix_one (R : Finset V) :
-    regularProjectorTwistedRegionMatrix (Γ := Γ) (G := G) R (fun _ => 1) =
-      regularProjectorOpenRegionMatrix R := by
-  have hlabels (v : V) (η : IncidentEdge Γ v → G) :
-      regularTwistedLabels (fun _ => 1) v η = η := by
-    funext f
-    simp only [regularTwistedLabels, one_mul, ite_self]
-  funext α θ
-  simp only [regularProjectorTwistedRegionMatrix, regularProjectorOpenRegionMatrix, hlabels]
 
 /-- The actual twisted canonical coefficients have the original local-average
 normalization and one translation label per vertex. Source: SCP10,
@@ -122,10 +202,10 @@ theorem regularProjectorTwistedRegionMatrix_apply (R : Finset V) (u : Edge Γ �
         ∑ η : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G,
           ∑ q : {w : V // w ∈ R} → G,
             if (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-                  η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = θ ∧
+                  η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = θ ∧
                 (∀ w : {w : V // w ∈ R}, α w = q w •
-                  regularTwistedLabels u w.1
-                    (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩))
+                  regularTwistedLabels u w.val
+                    (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩))
             then 1 else 0 := by
   have h := regularProjectorWeightedTwistedRegionMatrix_apply R u (fun _ => 1) α θ
   rw [Fintype.sum_prod_type] at h
@@ -133,6 +213,20 @@ theorem regularProjectorTwistedRegionMatrix_apply (R : Finset V) (u : Edge Γ �
     one_mul, funext_iff, Pi.smul_apply, smul_eq_mul] using h
 
 variable {d : ℕ}
+
+omit [Fintype V] [DecidableEq G] in
+/-- Encoding the group labels does not alter the prescribed boundary condition. -/
+theorem regionIncidentBoundaryLabel_regularGroup_iff
+    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
+    (R : Finset V) (η : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G)
+    (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G) :
+    regionIncidentBoundaryLabel (groupBondTensor a) R
+        (regularRegionIncidentConfigEquiv a R η) =
+          (fun f => Fintype.equivFin G (θ f)) ↔
+      (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
+        η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = θ :=
+  (Equiv.piCongrRight (fun _ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
+    Fintype.equivFin G)).injective.eq_iff
 
 /-- The original local physical inverse exposes canonical projector coordinates
 for every twist assignment, without any condition on crossing bonds.
@@ -160,9 +254,25 @@ theorem regionPhysicalMap_eq_regularProjectorTwistedRegionMatrix
     intro w _
     simpa only [groupBondTensor, regularRegionIncidentConfigEquiv,
       Equiv.piCongrRight_apply, Pi.map_apply, Equiv.symm_apply_apply, regularTwistedSite] using
-      hF w.1 (α w) (regularTwistedLabels u w.1
-        (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩))
+      hF w.val (α w) (regularTwistedLabels u w.val
+        (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩))
   · rfl
+
+/-- In an enumeration of the crossing bonds, the product of the local physical
+matrices with the actual ordered twisted open-region matrix is the canonical
+twisted projector matrix. -/
+theorem regionPhysicalProductMatrix_mul_regularTwistedOpenRegionMatrix
+    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
+    (F : (v : V) → Matrix (IncidentEdge Γ v → G) (Fin d) ℂ)
+    (hF : ∀ v α η, (∑ s : Fin d, F v α s * a v η s) =
+      regularLegProjector (IncidentEdge Γ v) α η)
+    (R : Finset V) (u : Edge Γ → G) {b : ℕ}
+    (e : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} ≃ Fin b) :
+    regionPhysicalProductMatrix R F * regularTwistedOpenRegionMatrix a u R e =
+      fun α x => regularProjectorTwistedRegionMatrix R u α (fun f => x (e f)) := by
+  ext α x
+  change regionPhysicalMap R F (fun σ => regularTwistedOpenRegionMatrix a u R e σ x) α = _
+  exact regionPhysicalMap_eq_regularProjectorTwistedRegionMatrix a F hF R u α (fun f => x (e f))
 
 /-- Recovering the original physical coefficients reverses the canonical
 coordinate map for every twist. Source: SCP10, lines 1515–1525 and 1765–1820.
@@ -207,9 +317,9 @@ theorem regionPhysicalMap_regularProjectorTwistedRegionMatrix
   · unfold regionIncidentWeight
     apply Finset.prod_congr rfl
     intro w _
-    change ((A w.1 * F w.1) * A w.1) (σ w)
-      (regularTwistedLabels u w.1 (fun f => (Fintype.equivFin G).symm
-        (η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩))) = _
+    change ((A w.val * F w.val) * A w.val) (σ w)
+      (regularTwistedLabels u w.val (fun f => (Fintype.equivFin G).symm
+        (η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩))) = _
     rw [hAFA]
     rfl
   · rfl

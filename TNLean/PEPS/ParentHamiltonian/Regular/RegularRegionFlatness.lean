@@ -171,11 +171,12 @@ theorem regularProjectorOpenRegionRange_apply_eq_zero_of_cycle_ne_one
     (R : Finset V) (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
     {φ : RegionHalfEdgeConfig (Γ := Γ) G R → ℂ}
-    (hφ : φ ∈ (Matrix.mulVecLin (regularProjectorOpenRegionMatrix (G := G) R)).range)
+    (hφ : φ ∈ (Matrix.mulVecLin
+      (regularProjectorTwistedRegionMatrix (G := G) R (fun _ => 1))).range)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) (hc : c.2.2.2 ≠ 1) :
     φ ((regularRegionCoordinatesEquiv R T hT htree o).symm c) = 0 := by
   obtain ⟨x, hx⟩ := hφ
-  have hzero : regularProjectorOpenRegionMatrix (G := G) R
+  have hzero : regularProjectorTwistedRegionMatrix (G := G) R (fun _ => 1)
       ((regularRegionCoordinatesEquiv R T hT htree o).symm c) = 0 := by
     funext θ
     rw [regularProjectorOpenRegionMatrix_coordinates]
@@ -206,7 +207,6 @@ theorem regionPhysicalMap_apply_eq_zero_of_mem_regularGroundSpace_of_cycle_ne_on
     simpa only [regularTwistedSite_one] using hψ
   have hφ := regionPhysicalMap_mem_regularProjectorTwistedRange a F hF R
     (fun _ => 1) hψone
-  rw [regularProjectorTwistedRegionMatrix_one] at hφ
   exact regularProjectorOpenRegionRange_apply_eq_zero_of_cycle_ne_one R T hT htree o hφ c hc
 
 /-- Every complementary slice of an arbitrary vector satisfying the
@@ -239,7 +239,8 @@ theorem disjoint_regularProjectorRegion_ranges_of_cycleResidual_ne_one
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
     (u : Edge Γ → G)
     (hu : regularRegionTreeCycleResidual R T hT htree o u ≠ 1) :
-    Disjoint (Matrix.mulVecLin (regularProjectorOpenRegionMatrix (G := G) R)).range
+    Disjoint (Matrix.mulVecLin
+        (regularProjectorTwistedRegionMatrix (G := G) R (fun _ => 1))).range
       (Matrix.mulVecLin (regularProjectorTwistedRegionMatrix R u)).range := by
   apply Submodule.disjoint_def.mpr
   intro φ hφ hφu
@@ -267,7 +268,7 @@ theorem disjoint_regularProjectorRegion_ranges_of_cycleResidual_ne_one
     have h := congrFun hy α
     simpa only [Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct, hzero,
       Pi.zero_apply, zero_mul, Finset.sum_const_zero] using h.symm
-  · have hzero : regularProjectorOpenRegionMatrix (G := G) R α = 0 := by
+  · have hzero : regularProjectorTwistedRegionMatrix (G := G) R (fun _ => 1) α = 0 := by
       funext θ
       rw [← hα, regularProjectorOpenRegionMatrix_coordinates]
       simp only [hc, ↓reduceIte, mul_zero, Pi.zero_apply]
@@ -299,7 +300,6 @@ theorem disjoint_regionGroundSpace_regularTwisted_of_cycleResidual_ne_one
     simpa only [regularTwistedSite_one] using hψ
   have hφ := regionPhysicalMap_mem_regularProjectorTwistedRange a F hF R
     (fun _ => 1) hψone
-  rw [regularProjectorTwistedRegionMatrix_one] at hφ
   have hφu := regionPhysicalMap_mem_regularProjectorTwistedRange a F hF R u hψu
   have hzero := Submodule.disjoint_def.mp
     (disjoint_regularProjectorRegion_ranges_of_cycleResidual_ne_one R T hT htree o u hu)
@@ -357,16 +357,16 @@ theorem regularWalkHolonomy_eq_one_of_regionParent_annihilates_twistedState
     regularWalkHolonomy (regularRegionInternalOperators R u) p = 1 := by
   classical
   obtain ⟨σ, hσ⟩ := Function.ne_iff.mp hne
-  let τ : RegionPhysicalConfig (d := d) (Finset.univ \ R) := fun w => σ w.1
+  let τ : RegionPhysicalConfig (d := d) (Finset.univ \ R) := fun w => σ w.val
   let φ := fun ν => stateCoeff (groupBondTensor (regularTwistedSite a u))
     (assembleRegionσ R ν τ)
-  have hrec : assembleRegionσ R (fun w => σ w.1) τ = σ := by
+  have hrec : assembleRegionσ R (fun w => σ w.val) τ = σ := by
     funext v
     simp [assembleRegionσ, τ]
   have hφne : φ ≠ 0 := by
     intro hz
     apply hσ
-    have he := congrFun hz (fun w => σ w.1)
+    have he := congrFun hz (fun w => σ w.val)
     simpa only [φ, hrec, Pi.zero_apply] using he
   have hφ := (place_mulVec_eq_zero_iff (groupBondTensor a) R hQ _).mp hground τ
   exact regularWalkHolonomy_eq_one_of_mem_regionGroundSpace_of_mem_twisted
@@ -439,7 +439,7 @@ private theorem identityDetector_twistedRegion (R : Finset V)
   apply Finset.sum_congr rfl
   intro x _
   by_cases h : c.1 = x • regularRegionBoundaryTransport R
-      (regularRegionTreeGauge R T hT htree o u).1 u θ ∧
+      (regularRegionTreeGauge R T hT htree o u).val u θ ∧
       c.2.2.2 = (fun e => x * regularRegionTreeCycleResidual R T hT htree o u e * x⁻¹)
   · have hk : f c.2.2.2 = 1 ↔
         f (regularRegionTreeCycleResidual R T hT htree o u) = 1 := by
