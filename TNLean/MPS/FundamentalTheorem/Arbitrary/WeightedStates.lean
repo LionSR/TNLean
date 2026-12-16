@@ -206,7 +206,7 @@ private theorem trace_pow_mul_mpv_eq_sum {ι K : Type*} [DecidableEq ι] [Fintyp
     (hμ : Finset.univ.val.map μ = nonzeroSpectrum V) {N : ℕ} (hN : 0 < N)
     (σ : Fin N → Fin d) :
     Matrix.trace (V ^ N) * mpv A σ =
-      ∑ x : {s // s ∈ S} × K, μ x.2 ^ N * mpv (C x.1.1) σ := by
+      ∑ x : {s // s ∈ S} × K, μ x.2 ^ N * mpv (C x.1.val) σ := by
   rw [trace_pow_eq_sum_nonzeroSpectrum V hN, ← hμ, Multiset.map_map,
     mpv_eq_sum_coe_sort_of_multiBlockCompression P hN σ]
   change (∑ k, μ k ^ N) * _ = _
@@ -229,14 +229,16 @@ theorem forall_trace_pow_mul_mpv_eq_iff_exists_equiv_isGaugeRelated
     (∀ N, 0 < N → ∀ σ : Fin N → Fin d,
         Matrix.trace (V ^ N) * mpv A σ = Matrix.trace (U ^ N) * mpv B σ) ↔
       ∃ τ : {s // s ∈ S} × K ≃ {t // t ∈ T} × L, ∀ x,
-        IsGaugeRelated (μ x.2 • C x.1.1) (ν (τ x).2 • C' (τ x).1.1) := by
+        IsGaugeRelated (μ x.2 • C x.1.val) (ν (τ x).2 • C' (τ x).1.val) := by
   obtain ⟨P⟩ := hP
   obtain ⟨Q⟩ := hQ
   rw [← forall_sum_pow_mul_mpv_eq_iff_exists_equiv_isGaugeRelated
-    (C := fun x : {s // s ∈ S} × K => C x.1.1) (C' := fun y : {t // t ∈ T} × L => C' y.1.1)
+    (C := fun x : {s // s ∈ S} × K => C x.1.val)
+    (C' := fun y : {t // t ∈ T} × L => C' y.1.val)
     (μ := fun x => μ x.2) (ν := fun y => ν y.2)
-    (fun x => hirr _ x.1.2) (fun x => hlet _ x.1.2) (fun y => hirr' _ y.1.2)
-    (fun y => hlet' _ y.1.2) (fun x => ne_zero_of_map_eq_nonzeroSpectrum hμ x.2)
+    (fun x => hirr _ x.1.property) (fun x => hlet _ x.1.property)
+    (fun y => hirr' _ y.1.property) (fun y => hlet' _ y.1.property)
+    (fun x => ne_zero_of_map_eq_nonzeroSpectrum hμ x.2)
     (fun y => ne_zero_of_map_eq_nonzeroSpectrum hν y.2)]
   refine forall₂_congr fun N hN => forall_congr' fun σ => ?_
   rw [trace_pow_mul_mpv_eq_sum P hμ hN σ, trace_pow_mul_mpv_eq_sum Q hν hN σ]
@@ -360,7 +362,7 @@ theorem eventually_mpv_eq_pow_mul_iff_exists_equiv_isGaugeRelated_smul
     (hirr' : ∀ t ∈ T, Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t ∈ T, ∃ i, C' t i ≠ 0)
     {lam : ℂ} (hlam : lam ≠ 0) :
     (∀ᶠ N in atTop, ∀ σ : Fin N → Fin d, mpv A σ = lam ^ N * mpv B σ) ↔
-      ∃ τ : {s // s ∈ S} ≃ {t // t ∈ T}, ∀ s, IsGaugeRelated (C s.1) (lam • C' (τ s).1) := by
+      ∃ τ : {s // s ∈ S} ≃ {t // t ∈ T}, ∀ s, IsGaugeRelated (C s.val) (lam • C' (τ s).val) := by
   refine ⟨exists_equiv_isGaugeRelated_smul_of_eventually_mpv_eq_pow_mul hP hQ hirr hlet hirr'
     hlet' hlam, ?_⟩
   rintro ⟨τ, hτ⟩
@@ -370,7 +372,7 @@ theorem eventually_mpv_eq_pow_mul_iff_exists_equiv_isGaugeRelated_smul
   have hN' : 0 < N := hN
   rw [mpv_eq_sum_coe_sort_of_multiBlockCompression P hN' σ,
     mpv_eq_sum_coe_sort_of_multiBlockCompression Q hN' σ, Finset.mul_sum,
-    ← Equiv.sum_comp τ (fun t => lam ^ N * mpv (C' t.1) σ)]
+    ← Equiv.sum_comp τ (fun t => lam ^ N * mpv (C' t.val) σ)]
   refine Finset.sum_congr rfl fun s _ => ?_
   have h1 := (hτ s).trace_evalWord_eq (List.ofFn σ)
   rw [trace_evalWord_smul, List.length_ofFn] at h1
@@ -385,16 +387,16 @@ private theorem exists_mpv_ne_zero_of_multiBlockCompression {κ : Type*} [Decida
   by_contra hno
   push Not at hno
   have hE : (∀ N, 0 < N → ∀ σ : Fin N → Fin d,
-      ∑ t : {t // t ∈ T}, (1 : ℂ) ^ N * mpv (C' t.1) σ =
+      ∑ t : {t // t ∈ T}, (1 : ℂ) ^ N * mpv (C' t.val) σ =
         ∑ e : Empty, (1 : ℂ) ^ N * mpv (e.elim : MPSTensor d 0) σ) := by
     intro N hN σ
     simp only [one_pow, one_mul, Finset.univ_eq_empty, Finset.sum_empty]
     rw [← mpv_eq_sum_coe_sort_of_multiBlockCompression Q hN σ]
     exact hno N σ hN
   obtain ⟨τ, -⟩ := (forall_sum_pow_mul_mpv_eq_iff_exists_equiv_isGaugeRelated
-    (C := fun t : {t // t ∈ T} => C' t.1) (C' := fun e : Empty => e.elim) (μ := fun _ => 1)
-    (ν := fun _ => 1) (fun t => hirr' _ t.2) (fun t => hlet' _ t.2) (fun e => e.elim)
-    (fun e => e.elim) (fun _ => one_ne_zero) (fun e => e.elim)).1 hE
+    (C := fun t : {t // t ∈ T} => C' t.val) (C' := fun e : Empty => e.elim) (μ := fun _ => 1)
+    (ν := fun _ => 1) (fun t => hirr' _ t.property) (fun t => hlet' _ t.property) (fun e => e.elim)
+    (fun e => e.elim) (fun _ => one_ne_zero) (fun e => e.elim)).mp hE
   obtain ⟨t, ht⟩ := hT
   exact (τ ⟨t, ht⟩).elim
 
@@ -455,7 +457,7 @@ theorem forall_exists_isGaugeRelated_smul_of_eventually_statesDependentAt
     rcases hτx : τ (⟨s, hs⟩, k₀) with ⟨t, l⟩
     have hg := hτ (⟨s, hs⟩, k₀)
     rw [hτx] at hg
-    refine ⟨t.1, t.2, (μ k₀)⁻¹ * ν l, mul_ne_zero (inv_ne_zero (hμ0 k₀)) (hν0 l), ?_⟩
+    refine ⟨t.val, t.property, (μ k₀)⁻¹ * ν l, mul_ne_zero (inv_ne_zero (hμ0 k₀)) (hν0 l), ?_⟩
     have := hg.smul (μ k₀)⁻¹
     simpa [smul_smul, inv_mul_cancel₀ (hμ0 k₀)] using this
   · intro t ht
@@ -463,7 +465,7 @@ theorem forall_exists_isGaugeRelated_smul_of_eventually_statesDependentAt
     have hg := hτ (s, k)
     have he : τ (s, k) = (⟨t, ht⟩, l₀) := by rw [← hτx, Equiv.apply_symm_apply]
     rw [he] at hg
-    refine ⟨s.1, s.2, (ν l₀)⁻¹ * μ k, mul_ne_zero (inv_ne_zero (hν0 l₀)) (hμ0 _), ?_⟩
+    refine ⟨s.val, s.property, (ν l₀)⁻¹ * μ k, mul_ne_zero (inv_ne_zero (hν0 l₀)) (hμ0 _), ?_⟩
     have := hg.symm.smul (ν l₀)⁻¹
     simpa [smul_smul, inv_mul_cancel₀ (hν0 l₀)] using this
 
@@ -512,7 +514,7 @@ private theorem exists_ne_zero_of_spectralRadius_eq_one {n : ℕ} {C : MPSTensor
     refine LinearMap.ext fun Z => ?_
     rw [Kraus.transferMap_apply]
     simp [hcon]
-  rw [h0, map_zero, spectrum.spectralRadius_zero] at hC
+  rw [h0, map_zero, spectralRadius_zero] at hC
   exact zero_ne_one hC
 
 /-- A sector decomposition with nonzero irreducible basis blocks reduces onto its weighted
@@ -541,24 +543,13 @@ private theorem hetRepeatedBlocks_of_isGaugeRelated_smul {D₁ D₂ : ℕ} {A : 
     HetRepeatedBlocks A B := by
   have hdim : D₁ = D₂ := h.dim_eq
   subst hdim
-  obtain ⟨G, hG⟩ := isGaugeRelated_iff_gaugeEquiv.1 h
-  refine ⟨rfl, c, G⁻¹, hc, fun i => ?_⟩
-  simp only [cast_eq, inv_inv]
-  have hgi : ((G⁻¹ : GL (Fin D₁) ℂ) : Matrix (Fin D₁) (Fin D₁) ℂ) *
-      (G : Matrix (Fin D₁) (Fin D₁) ℂ) = 1 := Units.inv_mul G
-  have hi : (c • B) i = (G : Matrix (Fin D₁) (Fin D₁) ℂ) * A i *
+  obtain ⟨G, hG⟩ := isGaugeRelated_iff_gaugeEquiv.mp h
+  have hc0 : c ≠ 0 := Complex.ne_zero_of_norm_eq_one hc
+  refine ⟨rfl, UnitGaugePhaseEquiv.of_norm_eq_one G (by rw [norm_inv, hc, inv_one]) fun i => ?_⟩
+  simp only [cast_eq]
+  have hi : c • B i = (G : Matrix (Fin D₁) (Fin D₁) ℂ) * A i *
       ((G⁻¹ : GL (Fin D₁) ℂ) : Matrix (Fin D₁) (Fin D₁) ℂ) := hG i
-  calc A i = (((G⁻¹ : GL (Fin D₁) ℂ) : Matrix (Fin D₁) (Fin D₁) ℂ) *
-        (G : Matrix (Fin D₁) (Fin D₁) ℂ)) * A i *
-        (((G⁻¹ : GL (Fin D₁) ℂ) : Matrix (Fin D₁) (Fin D₁) ℂ) *
-          (G : Matrix (Fin D₁) (Fin D₁) ℂ)) := by
-        rw [hgi, Matrix.one_mul, Matrix.mul_one]
-    _ = ((G⁻¹ : GL (Fin D₁) ℂ) : Matrix (Fin D₁) (Fin D₁) ℂ) * ((c • B) i) *
-        (G : Matrix (Fin D₁) (Fin D₁) ℂ) := by
-        rw [hi]
-        simp only [Matrix.mul_assoc]
-    _ = _ := by
-        rw [Pi.smul_apply, Matrix.mul_smul, Matrix.smul_mul]
+  rw [← hi, inv_smul_smul₀ hc0]
 
 /-- Under dependent states, every basis block of one decomposition is a repeated block of a basis
 block of the other, when all gauge scalars between basis blocks have modulus one. -/

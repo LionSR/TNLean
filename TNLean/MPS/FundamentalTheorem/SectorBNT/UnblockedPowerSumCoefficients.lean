@@ -50,6 +50,102 @@ namespace MPSTensor
 
 variable {β : Type*} [Fintype β]
 
+omit [Fintype β] in
+/-- At any positive length `L` where the combined family of unmatched periodic blocks and
+normalized targets is linearly independent, the power-sum coefficient of every unmatched block
+vanishes. -/
+private lemma unmatched_powerSum_eq_zero_of_linearIndependent
+    {DB : ℕ} {B : MPTensor β (Fin DB)} {Γ : Type*} [Fintype Γ] {DM : Γ → ℕ}
+    {M C : ∀ γ, MPTensor β (Fin (DM γ))} {τ0 : Γ → ℂ}
+    (hτ0 : ∀ γ, τ0 γ ≠ 0)
+    (hmpvC : ∀ γ (N : ℕ) (σ : Fin N → β), mpv (C γ) σ = τ0 γ ^ N * mpv (M γ) σ)
+    {g : ℕ} {dimRep : Fin g → ℕ} {A : (j : Fin g) → MPTensor β (Fin (dimRep j))}
+    {copies : Fin g → ℕ} {α : (j : Fin g) → Fin (copies j) → ℂ}
+    {lab : Fin g → Option Γ} {θ : Fin g → ℂ} (hθne : ∀ j, θ j ≠ 0)
+    (hθmpv : ∀ j γ, lab j = some γ → ∀ N, 0 < N → ∀ σ : Fin N → β,
+      mpv (C γ) σ = θ j ^ N * mpv (A j) σ)
+    {L : ℕ} (hL : 0 < L)
+    (hBeq : ∀ σ : Fin L → β,
+      mpv B σ = ∑ j : Fin g, (∑ q : Fin (copies j), (α j q) ^ L) * mpv (A j) σ)
+    {c : Γ → ℂ} (hc : ∀ σ : Fin L → β, mpv B σ = ∑ γ, c γ * mpv (M γ) σ)
+    (hLI : LinearIndependent ℂ (fun x : {j : Fin g // lab j = none} ⊕ Γ ↦
+      mpvState (α := β) (Sum.rec (motive := fun x =>
+        MPTensor β (Fin (Sum.elim (fun u : {j : Fin g // lab j = none} => dimRep u.val) DM x)))
+        (fun u => A u.val) C x) L))
+    (u : {j : Fin g // lab j = none}) :
+    (∑ q : Fin (copies u.val), (α u.val q) ^ L) = 0 := by
+  classical
+  let U := {j : Fin g // lab j = none}
+  let dimF : U ⊕ Γ → ℕ := Sum.elim (fun u' => dimRep u'.val) DM
+  let F : (x : U ⊕ Γ) → MPTensor β (Fin (dimF x)) := Sum.rec (fun u' => A u'.val) C
+  let gW : U ⊕ Γ → ℂ := Sum.elim
+    (fun u' => ∑ q : Fin (copies u'.val), (α u'.val q) ^ L)
+    (fun γ => (∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
+        (∑ q : Fin (copies j), (α j q) ^ L) * (θ j)⁻¹ ^ L)
+      - c γ * (τ0 γ)⁻¹ ^ L)
+  have hzero : ∑ x : U ⊕ Γ, gW x • mpvState (α := β) (F x) L = 0 := by
+    apply sum_smul_mpvState_eq_zero
+    intro σ
+    have hBσ := hBeq σ
+    have hcσ := hc σ
+    have hsplit : ∑ j : Fin g, (∑ q : Fin (copies j), (α j q) ^ L) * mpv (A j) σ =
+        ∑ u' : U, (∑ q : Fin (copies u'.val), (α u'.val q) ^ L) * mpv (A u'.val) σ +
+          ∑ γ : Γ, ∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
+            (∑ q : Fin (copies j), (α j q) ^ L) * mpv (A j) σ := by
+      have hfw :
+          ∑ j : Fin g, (∑ q : Fin (copies j), (α j q) ^ L) * mpv (A j) σ =
+            ∑ o : Option Γ, ∑ j ∈ Finset.univ.filter (fun j => lab j = o),
+              (∑ q : Fin (copies j), (α j q) ^ L) * mpv (A j) σ :=
+        (Finset.sum_fiberwise Finset.univ lab
+          (fun j => (∑ q : Fin (copies j), (α j q) ^ L) * mpv (A j) σ)).symm
+      rw [hfw, Fintype.sum_option]
+      congr 1
+      exact Finset.sum_subtype (Finset.univ.filter (fun j => lab j = none))
+        (fun j => by simp)
+        (fun j => (∑ q : Fin (copies j), (α j q) ^ L) * mpv (A j) σ)
+    have hmatchTerm : ∀ γ : Γ,
+        ∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
+            (∑ q : Fin (copies j), (α j q) ^ L) * mpv (A j) σ =
+          (∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
+            (∑ q : Fin (copies j), (α j q) ^ L) * (θ j)⁻¹ ^ L) *
+            mpv (C γ) σ := by
+      intro γ
+      rw [Finset.sum_mul]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      have hlabj : lab j = some γ := (Finset.mem_filter.mp hj).right
+      have hθmpvj := hθmpv j γ hlabj L hL σ
+      have hθLne : (θ j) ^ L ≠ 0 := pow_ne_zero _ (hθne j)
+      have hmulboth := congrArg (fun x => ((θ j) ^ L)⁻¹ * x) hθmpvj
+      simp only [← mul_assoc, inv_mul_cancel₀ hθLne, one_mul] at hmulboth
+      rw [inv_pow, mul_assoc, hmulboth]
+    have hcC : ∀ γ : Γ, c γ * mpv (M γ) σ = c γ * (τ0 γ)⁻¹ ^ L * mpv (C γ) σ := by
+      intro γ
+      have hτLne : (τ0 γ) ^ L ≠ 0 := pow_ne_zero _ (hτ0 γ)
+      have hmulboth := congrArg (fun x => ((τ0 γ) ^ L)⁻¹ * x) (hmpvC γ L σ)
+      simp only [← mul_assoc, inv_mul_cancel₀ hτLne, one_mul] at hmulboth
+      rw [inv_pow, mul_assoc, hmulboth]
+    have hgoal :
+        (∑ u' : U, gW (Sum.inl u') * mpv (F (Sum.inl u')) σ) +
+          ∑ γ : Γ, gW (Sum.inr γ) * mpv (F (Sum.inr γ)) σ = 0 := by
+      have hexpand :
+          ∑ γ : Γ, ((∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
+              (∑ q : Fin (copies j), (α j q) ^ L) * (θ j)⁻¹ ^ L)
+            - c γ * (τ0 γ)⁻¹ ^ L) * mpv (C γ) σ =
+          (∑ γ : Γ, ∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
+            (∑ q : Fin (copies j), (α j q) ^ L) * mpv (A j) σ) -
+            ∑ γ : Γ, c γ * mpv (M γ) σ := by
+        simp only [sub_mul]
+        rw [Finset.sum_sub_distrib]
+        rw [Finset.sum_congr rfl fun γ _ => (hmatchTerm γ).symm,
+          Finset.sum_congr rfl fun γ _ => (hcC γ).symm]
+      change (∑ u' : U, (∑ q : Fin (copies u'.val), (α u'.val q) ^ L) * mpv (A u'.val) σ) +
+          ∑ γ : Γ, ((∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
+              (∑ q : Fin (copies j), (α j q) ^ L) * (θ j)⁻¹ ^ L)
+            - c γ * (τ0 γ)⁻¹ ^ L) * mpv (C γ) σ = 0
+      rw [hexpand, ← add_sub_assoc, ← hsplit, ← hBσ, hcσ, sub_self]
+    simpa [Fintype.sum_sum_type] using hgoal
+  simpa [gW] using Fintype.linearIndependent_iff.mp hLI gW hzero (Sum.inl u)
+
 /-- **Matching before blocking** (exclusion of unmatched periodic classes).
 
 Under the spanning hypothesis, every representative class `A j` of
@@ -118,10 +214,10 @@ theorem exists_matching_of_span
       exact absurd hnone (Option.some_ne_none _)
   -- Combined family of unmatched representatives and normal targets.
   set U : Type := {j : Fin g // lab j = none} with hU_def
-  set dimF : U ⊕ Γ → ℕ := Sum.elim (fun u => dimRep u.1) DM with hdimF_def
-  set F : (x : U ⊕ Γ) → MPTensor β (Fin (dimF x)) := Sum.rec (fun u => A u.1) C with hF_def
-  set perF : U ⊕ Γ → ℕ := Sum.elim (fun u => per u.1) (fun _ => 1) with hperF_def
-  have hPerF : ∀ x, IsPeriodic (perF x) (F x) := by rintro (u | γ); exacts [hPer u.1, hPerC γ]
+  set dimF : U ⊕ Γ → ℕ := Sum.elim (fun u => dimRep u.val) DM with hdimF_def
+  set F : (x : U ⊕ Γ) → MPTensor β (Fin (dimF x)) := Sum.rec (fun u => A u.val) C with hF_def
+  set perF : U ⊕ Γ → ℕ := Sum.elim (fun u => per u.val) (fun _ => 1) with hperF_def
+  have hPerF : ∀ x, IsPeriodic (perF x) (F x) := by rintro (u | γ); exacts [hPer u.val, hPerC γ]
   set p : ℕ := Finset.univ.lcm per with hp_def
   have hp0 : p ≠ 0 := by
     intro h0
@@ -131,19 +227,24 @@ theorem exists_matching_of_span
   have : NeZero p := ⟨hp0⟩
   have hDivF : ∀ x, perF x ∣ p := by
     rintro (u | γ)
-    · exact Finset.dvd_lcm (Finset.mem_univ u.1)
+    · exact Finset.dvd_lcm (Finset.mem_univ u.val)
     · exact one_dvd p
   have hNonrepF : ∀ x y : U ⊕ Γ, x ≠ y → ∀ h : dimF x = dimF y,
-      ¬ RepeatedBlocks (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (F x)) (F y) := by
+      ¬ UnitGaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (F x)) (F y) := by
     rintro (u | γ) (u' | γ') hxy h
-    · exact not_repeatedBlocks_of_not_gaugePhaseEquiv
-        (hRepDistinct u.1 u'.1 (fun heq => hxy (by rw [Subtype.ext heq])) h)
-    · exact not_repeatedBlocks_of_not_gaugePhaseEquiv (hUnmatched u.1 u.2 γ' h)
+    · exact fun hRep => hRepDistinct u.val u'.val
+        (fun heq => hxy (by rw [Subtype.ext heq])) h hRep.toGaugePhaseEquiv
+    · exact fun hRep => hUnmatched u.val u.property γ' h hRep.toGaugePhaseEquiv
     · intro hRep
-      exact hUnmatched u'.1 u'.2 γ h.symm
-        (gaugePhaseEquiv_cast_symm_of_repeatedBlocks h hRep)
-    · exact not_repeatedBlocks_of_not_gaugePhaseEquiv
-        (hdistinctC γ γ' (fun heq => hxy (by rw [heq])) h)
+      have hSymm : ∀ {D₁ D₂ : ℕ} {X : MPTensor β (Fin D₁)} {Y : MPTensor β (Fin D₂)}
+          (h' : D₁ = D₂),
+          UnitGaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h') X) Y →
+          GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h'.symm) Y) X := by
+        rintro _ _ _ _ rfl hR
+        exact hR.symm.toGaugePhaseEquiv
+      exact hUnmatched u'.val u'.property γ h.symm (hSymm h hRep)
+    · exact fun hRep =>
+        hdistinctC γ γ' (fun heq => hxy (by rw [heq])) h hRep.toGaugePhaseEquiv
   obtain ⟨N₀, hLI⟩ :=
     exists_eventually_linearIndependent_of_periodic_blocks_not_repeated F perF hPerF p hDivF
       hNonrepF
@@ -169,108 +270,18 @@ theorem exists_matching_of_span
     rw [not_isEmpty_iff] at hne
     obtain ⟨u⟩ := hne
     have hcontra : ∀ n : ℕ, N₀ ≤ n → 1 ≤ n →
-        (∑ q : Fin (copies u.1), (α u.1 q) ^ (p * n)) = 0 := by
+        (∑ q : Fin (copies u.val), (α u.val q) ^ (p * n)) = 0 := by
       intro n hn hn1
       have hpn_pos : 0 < p * n := Nat.mul_pos (Nat.pos_of_ne_zero hp0) hn1
       obtain ⟨c, hc⟩ := hspan (p * n) hpn_pos
-      set gW : U ⊕ Γ → ℂ := Sum.elim
-        (fun u' => ∑ q : Fin (copies u'.1), (α u'.1 q) ^ (p * n))
-        (fun γ => (∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
-            (∑ q : Fin (copies j), (α j q) ^ (p * n)) * (θ j)⁻¹ ^ (p * n))
-          - c γ * (τ0 γ)⁻¹ ^ (p * n)) with hgW_def
-      have hzero : ∑ x : U ⊕ Γ, gW x • mpvState (α := β) (F x) (p * n) = 0 := by
-        apply sum_smul_mpvState_eq_zero
-        intro σ
-        have hBσ := hBeq (p * n) hpn_pos σ
-        have hcσ := hc σ
-        have hsplit : ∑ j : Fin g, (∑ q : Fin (copies j), (α j q) ^ (p * n)) * mpv (A j) σ =
-            ∑ u' : U, (∑ q : Fin (copies u'.1), (α u'.1 q) ^ (p * n)) * mpv (A u'.1) σ +
-              ∑ γ : Γ, ∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
-                (∑ q : Fin (copies j), (α j q) ^ (p * n)) * mpv (A j) σ := by
-          have hfw :
-              ∑ j : Fin g, (∑ q : Fin (copies j), (α j q) ^ (p * n)) * mpv (A j) σ =
-                ∑ o : Option Γ, ∑ j ∈ Finset.univ.filter (fun j => lab j = o),
-                  (∑ q : Fin (copies j), (α j q) ^ (p * n)) * mpv (A j) σ :=
-            (Finset.sum_fiberwise Finset.univ lab
-              (fun j => (∑ q : Fin (copies j), (α j q) ^ (p * n)) * mpv (A j) σ)).symm
-          rw [hfw, Fintype.sum_option]
-          congr 1
-          exact Finset.sum_subtype (Finset.univ.filter (fun j => lab j = none))
-            (fun j => by simp)
-            (fun j => (∑ q : Fin (copies j), (α j q) ^ (p * n)) * mpv (A j) σ)
-        have hmatchTerm : ∀ γ : Γ,
-            ∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
-                (∑ q : Fin (copies j), (α j q) ^ (p * n)) * mpv (A j) σ =
-              (∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
-                (∑ q : Fin (copies j), (α j q) ^ (p * n)) * (θ j)⁻¹ ^ (p * n)) *
-                mpv (C γ) σ := by
-          intro γ
-          rw [Finset.sum_mul]
-          refine Finset.sum_congr rfl fun j hj => ?_
-          have hlabj : lab j = some γ := (Finset.mem_filter.mp hj).2
-          have hθmpvj := hθmpv j γ hlabj (p * n) hpn_pos σ
-          have hθLne : (θ j) ^ (p * n) ≠ 0 := pow_ne_zero _ (hθne j)
-          have hmulboth := congrArg (fun x => ((θ j) ^ (p * n))⁻¹ * x) hθmpvj
-          simp only [← mul_assoc, inv_mul_cancel₀ hθLne, one_mul] at hmulboth
-          rw [inv_pow, mul_assoc, hmulboth]
-        have hcC : ∀ γ : Γ, c γ * mpv (M γ) σ = c γ * (τ0 γ)⁻¹ ^ (p * n) * mpv (C γ) σ := by
-          intro γ
-          have hτLne : (τ0 γ) ^ (p * n) ≠ 0 := pow_ne_zero _ (hτ0 γ)
-          have hmulboth := congrArg (fun x => ((τ0 γ) ^ (p * n))⁻¹ * x) (hmpvC γ (p * n) σ)
-          simp only [← mul_assoc, inv_mul_cancel₀ hτLne, one_mul] at hmulboth
-          rw [inv_pow, mul_assoc, hmulboth]
-        have hgoal :
-            (∑ u' : U, gW (Sum.inl u') * mpv (F (Sum.inl u')) σ) +
-              ∑ γ : Γ, gW (Sum.inr γ) * mpv (F (Sum.inr γ)) σ = 0 := by
-          have hUeq : ∑ u' : U, gW (Sum.inl u') * mpv (F (Sum.inl u')) σ
-              = ∑ u' : U, (∑ q : Fin (copies u'.1), (α u'.1 q) ^ (p * n)) * mpv (A u'.1) σ :=
-            Finset.sum_congr rfl fun u' _ => by
-              rw [hgW_def, hF_def]; rfl
-          have hΓeq : ∑ γ : Γ, gW (Sum.inr γ) * mpv (F (Sum.inr γ)) σ
-              = ∑ γ : Γ, ((∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
-                  (∑ q : Fin (copies j), (α j q) ^ (p * n)) * (θ j)⁻¹ ^ (p * n))
-                - c γ * (τ0 γ)⁻¹ ^ (p * n)) * mpv (C γ) σ :=
-            Finset.sum_congr rfl fun γ _ => by
-              rw [hgW_def, hF_def]; rfl
-          rw [hUeq, hΓeq]
-          have hexpand :
-              ∑ γ : Γ, ((∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
-                  (∑ q : Fin (copies j), (α j q) ^ (p * n)) * (θ j)⁻¹ ^ (p * n))
-                - c γ * (τ0 γ)⁻¹ ^ (p * n)) * mpv (C γ) σ =
-              (∑ γ : Γ, ∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
-                (∑ q : Fin (copies j), (α j q) ^ (p * n)) * mpv (A j) σ) -
-                ∑ γ : Γ, c γ * mpv (M γ) σ := by
-            simp only [sub_mul]
-            rw [Finset.sum_sub_distrib]
-            have e1 : ∑ γ : Γ, (∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
-                  (∑ q : Fin (copies j), (α j q) ^ (p * n)) * (θ j)⁻¹ ^ (p * n)) * mpv (C γ) σ
-                = ∑ γ : Γ, ∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
-                    (∑ q : Fin (copies j), (α j q) ^ (p * n)) * mpv (A j) σ :=
-              Finset.sum_congr rfl fun γ _ => (hmatchTerm γ).symm
-            have e2 : ∑ γ : Γ, c γ * (τ0 γ)⁻¹ ^ (p * n) * mpv (C γ) σ =
-                ∑ γ : Γ, c γ * mpv (M γ) σ :=
-              Finset.sum_congr rfl fun γ _ => (hcC γ).symm
-            rw [e1, e2]
-          rw [hexpand]
-          rw [show ∑ u' : U, (∑ q : Fin (copies u'.1), (α u'.1 q) ^ (p * n)) * mpv (A u'.1) σ +
-                ((∑ γ : Γ, ∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
-                    (∑ q : Fin (copies j), (α j q) ^ (p * n)) * mpv (A j) σ) -
-                  ∑ γ : Γ, c γ * mpv (M γ) σ)
-              = ((∑ u' : U, (∑ q : Fin (copies u'.1), (α u'.1 q) ^ (p * n)) * mpv (A u'.1) σ) +
-                  ∑ γ : Γ, ∑ j ∈ Finset.univ.filter (fun j => lab j = some γ),
-                    (∑ q : Fin (copies j), (α j q) ^ (p * n)) * mpv (A j) σ) -
-                ∑ γ : Γ, c γ * mpv (M γ) σ from by ring]
-          rw [← hsplit, ← hBσ, hcσ]
-          ring
-        simpa [Fintype.sum_sum_type] using hgoal
-      have hcoef := Fintype.linearIndependent_iff.1 (hLI n hn) gW hzero (Sum.inl u)
-      simpa [hgW_def] using hcoef
+      exact unmatched_powerSum_eq_zero_of_linearIndependent hτ0 hmpvC hθne hθmpv
+        hpn_pos (hBeq (p * n) hpn_pos) hc (hLI n hn) u
     have hΛ : (0 : ℂ) ∉
-        (↑(List.ofFn (fun q : Fin (copies u.1) => (α u.1 q) ^ p)) : Multiset ℂ) := by
+        (↑(List.ofFn (fun q : Fin (copies u.val) => (α u.val q) ^ p)) : Multiset ℂ) := by
       rw [Multiset.mem_coe]
       rw [List.mem_ofFn']
       rintro ⟨q, hq⟩
-      exact pow_ne_zero p (hα u.1 q) hq
+      exact pow_ne_zero p (hα u.val q) hq
     have hΛzero := Multiset.eq_zero_of_notMem_zero_of_forall_sum_map_pow_eq_zero hΛ
       ⟨max N₀ 1, fun n hn => by
         have hle : N₀ ≤ n := le_trans (le_max_left N₀ 1) hn
@@ -285,7 +296,7 @@ theorem exists_matching_of_span
         rw [← pow_mul, Nat.mul_comm]⟩
     have hcard := congrArg Multiset.card hΛzero
     rw [Multiset.coe_card, List.length_ofFn, Multiset.card_zero] at hcard
-    exact (hCopiesPos u.1).ne' hcard
+    exact (hCopiesPos u.val).ne' hcard
   intro j
   by_contra hj
   push Not at hj
@@ -375,7 +386,7 @@ theorem exists_unblocked_powerSum_coeff [Finite β]
     intro γ
     obtain ⟨μ, hμne, hμsum⟩ := exists_fin_weights_of_sum_pow_card
       (ι := {x : (Σ j : Fin g, Fin (copies j)) // labFn x.1 = γ})
-      (fun x => lamW x.1.1 x.1.2) (fun x => hlamWne x.1.1 x.1.2)
+      (fun x => lamW x.val.1 x.val.2) (fun x => hlamWne x.val.1 x.val.2)
     refine ⟨_, μ, ?_, hμne, fun m => ?_⟩
     · rw [Fintype.card_subtype, Finset.card_filter, ← Finset.univ_sigma_univ,
         Finset.sum_sigma]

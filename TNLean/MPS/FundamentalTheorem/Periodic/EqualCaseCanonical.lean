@@ -56,7 +56,7 @@ theorem ScalarGaugeEquiv.toHetRepeatedBlocks {D₁ D₂ : ℕ} {ζ : ℂ}
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} (hζ : ‖ζ‖ = 1)
     (h : ScalarGaugeEquiv ζ A B) : HetRepeatedBlocks A B := by
   obtain ⟨hd, Y, hY⟩ := h
-  exact ⟨hd, ζ, Y, hζ, hY⟩
+  exact ⟨hd, (UnitGaugePhaseEquiv.of_norm_eq_one Y hζ hY).symm⟩
 
 omit [Fintype α] in
 /-- Replacing the first tensor by a purely similar one keeps the scalar. -/
@@ -107,7 +107,7 @@ theorem IsPeriodic.period_eq_of_hetRepeatedBlocks
     (h : HetRepeatedBlocks A B) : m = n := by
   obtain ⟨hDim, hRep⟩ := h
   subst hDim
-  exact IsPeriodic.period_eq_of_repeatedBlocks hA hB hRep
+  exact hA.period_eq_of_peripheralEigenvalues_eq hB
     hRep.peripheralEigenvalues_transferMap_eq
 
 /-- For repeated periodic blocks with trace-preserving maps, the gauge of
@@ -215,7 +215,19 @@ theorem fundamentalTheorem_periodic_equalCase_sectorDecomposition
     fundamentalTheorem_periodic_proportional P.basis Q.basis hNonRepP hNonRepQ
       (PeriodicOverlapHypothesis.ofSectorDecompositions P Q periodP periodQ
         hPerP hPerQ hNonRepP hNonRepQ hSame.toNonzeroProportionalMPV₂)
-  choose hDimJ ξ Xb hξ hConjRaw using hMatch
+  have hMatchData : ∀ j, ∃ (hdim : P.basisDim j = Q.basisDim (perm j))
+      (ξ : ℂ) (X : GL (Fin (Q.basisDim (perm j))) ℂ),
+      ‖ξ‖ = 1 ∧ ∀ i,
+        (cast (congrArg (fun n ↦ MPTensor α (Fin n)) hdim) (P.basis j)) i =
+          ξ • ((X : Matrix (Fin (Q.basisDim (perm j))) (Fin (Q.basisDim (perm j))) ℂ) *
+            Q.basis (perm j) i *
+            ((X⁻¹ : GL (Fin (Q.basisDim (perm j))) ℂ) :
+              Matrix (Fin (Q.basisDim (perm j))) (Fin (Q.basisDim (perm j))) ℂ)) := by
+    intro j
+    obtain ⟨hdim, hrep⟩ := hMatch j
+    obtain ⟨X, ξ, hξ, hrel⟩ := hrep.symm.exists_norm_eq_one
+    exact ⟨hdim, ξ, X, hξ, hrel⟩
+  choose hDimJ ξ Xb hξ hConjRaw using hMatchData
   have hξ0 : ∀ j, ξ j ≠ 0 := fun j => Complex.ne_zero_of_norm_eq_one (hξ j)
   have hUnitaryMatch : ∀ j, ∃ U : Matrix.unitaryGroup (Fin (Q.basisDim (perm j))) ℂ,
       ∀ i, (cast (congrArg (fun n ↦ MPTensor α (Fin n)) (hDimJ j)) (P.basis j)) i =
@@ -230,8 +242,7 @@ theorem fundamentalTheorem_periodic_equalCase_sectorDecomposition
       ξ j • ((Yb' j : Matrix (Fin (Q.basisDim (perm j))) (Fin (Q.basisDim (perm j))) ℂ) *
         Q.basis (perm j) i *
         ((Yb' j)⁻¹ : GL (Fin (Q.basisDim (perm j))) ℂ)) := hU j i
-  have hMatch' : ∀ j, HetRepeatedBlocks (P.basis j) (Q.basis (perm j)) :=
-    fun j => ⟨hDimJ j, ξ j, Yb' j, hξ j, hConj' j⟩
+  have hMatch' : ∀ j, HetRepeatedBlocks (P.basis j) (Q.basis (perm j)) := hMatch
   have hPeriodEq : ∀ j, periodP j = periodQ (perm j) := fun j =>
     IsPeriodic.period_eq_of_hetRepeatedBlocks (hPerP j) (hPerQ (perm j)) (hMatch' j)
   -- the matched matrix-product vectors differ by a power of the matched scalar

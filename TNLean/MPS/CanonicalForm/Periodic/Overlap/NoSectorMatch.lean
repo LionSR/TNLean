@@ -102,8 +102,6 @@ private theorem period_eq_of_gaugePhaseEquiv_of_isPeriodic
   have h_eig_eq : ‖ζ‖ ^ 2 = 1 := by
     rw [hζ_norm]
     norm_num
-  have hRepeated : RepeatedBlocks A B :=
-    repeatedBlocks_of_gaugePhaseData_norm_one X hζ_norm hBi
   -- Peripheral eigenvalue equality via conjugation
   have hSpec : peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) =
       peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) B) := by
@@ -124,7 +122,7 @@ private theorem period_eq_of_gaugePhaseEquiv_of_isPeriodic
     rw [hEB_is_conj]
     exact (peripheralEigenvalues_conj (glConjEquiv X)
       (Kraus.mapLM (ι := α) (n := Fin D) A)).symm
-  exact IsPeriodic.period_eq_of_repeatedBlocks hA hB hRepeated hSpec
+  exact hA.period_eq_of_peripheralEigenvalues_eq hB hSpec
 
 /-- If two periodic tensors have different periods `m_a ≠ m_b`, their overlap
 decays to zero.

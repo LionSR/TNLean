@@ -127,7 +127,7 @@ theorem exists_hasClassWeights (A : MPSTensor d DA) (B : MPSTensor d DB) :
       (a b : Fin g → Multiset ℂ),
       (∀ j, IsPeriodic (per j) (R j)) ∧
       (∀ i j, i ≠ j → ∀ hdim : dim i = dim j,
-        ¬ RepeatedBlocks (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j)) ∧
+        ¬ UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j)) ∧
       HasClassWeights R A a ∧ HasClassWeights R B b := by
   classical
   obtain ⟨r, dimA, blocksA, hIrrA, hletA, -, hsameA, -⟩ :=
@@ -163,7 +163,7 @@ private theorem forall_sum_mul_mpv_eq_iff_classWeights {s t : Multiset ℂ}
     (hs : (0 : ℂ) ∉ s) (ht : (0 : ℂ) ∉ t)
     (hR : ∀ j, IsPeriodic (per j) (R j))
     (hnr : ∀ i j, i ≠ j → ∀ hdim : dim i = dim j,
-      ¬ RepeatedBlocks (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j))
+      ¬ UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j))
     (ha : HasClassWeights R A a) (hb : HasClassWeights R B b) :
     (∀ N, 0 < N → ∀ σ : Fin N → Fin d,
         (s.map (· ^ N)).sum * mpv A σ = (t.map (· ^ N)).sum * mpv B σ) ↔
@@ -208,7 +208,7 @@ theorem forall_trace_pow_mul_mpv_eq_iff_classWeights {m n : ℕ}
     {V : Matrix (Fin m) (Fin m) ℂ} {U : Matrix (Fin n) (Fin n) ℂ}
     (hR : ∀ j, IsPeriodic (per j) (R j))
     (hnr : ∀ i j, i ≠ j → ∀ hdim : dim i = dim j,
-      ¬ RepeatedBlocks (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j))
+      ¬ UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j))
     (ha : HasClassWeights R A a) (hb : HasClassWeights R B b) :
     (∀ N, 0 < N → ∀ σ : Fin N → Fin d,
         Matrix.trace (V ^ N) * mpv A σ = Matrix.trace (U ^ N) * mpv B σ) ↔
@@ -225,7 +225,7 @@ theorem forall_trace_pow_mul_mpv_eq_iff_classWeights {m n : ℕ}
 theorem eventually_mpv_eq_pow_mul_iff_classWeights {lam : ℂ} (hlam : lam ≠ 0)
     (hR : ∀ j, IsPeriodic (per j) (R j))
     (hnr : ∀ i j, i ≠ j → ∀ hdim : dim i = dim j,
-      ¬ RepeatedBlocks (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j))
+      ¬ UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j))
     (ha : HasClassWeights R A a) (hb : HasClassWeights R B b) :
     (∀ᶠ N in atTop, ∀ σ : Fin N → Fin d, mpv A σ = lam ^ N * mpv B σ) ↔
       ∀ j, (a j).map (· ^ per j) = (b j).map (fun β => (lam * β) ^ per j) := by
@@ -248,7 +248,7 @@ large lengths says `a_i^L b_j^L = a_j^L b_i^L` for all `i`, `j`, with `L = lcm(m
 theorem eventually_statesDependentAt_iff_classWeights
     (hR : ∀ j, IsPeriodic (per j) (R j))
     (hnr : ∀ i j, i ≠ j → ∀ hdim : dim i = dim j,
-      ¬ RepeatedBlocks (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j))
+      ¬ UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j))
     (ha : HasClassWeights R A a) (hb : HasClassWeights R B b) :
     (∀ᶠ N in atTop, StatesDependentAt A B N) ↔
       ∀ i j, weightProduct ((a i).map (· ^ Nat.lcm (per i) (per j)))
@@ -443,7 +443,7 @@ every `N ≥ 1`. -/
 theorem exists_pow_of_card_classWeights_eq_one
     (hR : ∀ j, IsPeriodic (per j) (R j))
     (hnr : ∀ i j, i ≠ j → ∀ hdim : dim i = dim j,
-      ¬ RepeatedBlocks (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j))
+      ¬ UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j))
     (ha : HasClassWeights R A a) (hb : HasClassWeights R B b)
     (ha1 : ∀ j, Multiset.card (a j) = 1) (hb1 : ∀ j, Multiset.card (b j) = 1)
     (h : ∀ᶠ N in atTop, StatesDependentAt A B N) :

@@ -61,7 +61,7 @@ theorem periodicOverlapDichotomy
     (hA : IsPeriodic m_a A) (hB : IsPeriodic m_b B) :
     Tendsto (fun N => mpvOverlap A B N) atTop (nhds 0)
       ∨ ∃ (hdim : D₁ = D₂),
-          RepeatedBlocks (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B := by
+          UnitGaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B := by
   -- APPENDIX CASE SPLIT (arXiv:1708.00029 lines 915--1117):
   --   * m_a ≠ m_b            → `periodicOverlap_tendsto_zero_of_ne_period`
   --   * m_a = m_b, D₁ ≠ D₂ → `periodicOverlap_tendsto_zero_of_ne_dim`
@@ -232,7 +232,7 @@ theorem periodicBasis_eventuallyLinearlyIndependent
     (hDiv : ∀ k, period k ∣ p)
     (hNonrep : ∀ i j, i ≠ j →
       ∀ (hdim : dim i = dim j),
-        ¬ RepeatedBlocks (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) (A i)) (A j)) :
+        ¬ UnitGaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) (A i)) (A j)) :
     ∃ N₀ : ℕ, ∀ N ≥ N₀,
       LinearIndependent ℂ (fun k => mpvState (A k) (p * N)) := by
   refine periodicFamily_eventuallyLinearlyIndependent_of_cross_overlap_tendsto_zero
@@ -308,7 +308,7 @@ theorem periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent
     (hPer : ∀ j, IsPeriodic (period j) (A j))
     (hNonrep : ∀ i j, i ≠ j →
       ∀ (hdim : dim i = dim j),
-        ¬ RepeatedBlocks (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) (A i)) (A j)) :
+        ¬ UnitGaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) (A i)) (A j)) :
     ∃ N₀ : ℕ, ∀ N ≥ N₀,
       LinearIndependent ℂ
         (fun j : {j : Fin g // period j ∣ N} => mpvState (α := α) (A ↑j) N) := by

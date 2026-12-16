@@ -21,7 +21,7 @@ in its equal-case strengthening:
 
 * **Conditional block matching** (`fundamentalTheorem_periodic_proportional`):
   if two non-repeated block families satisfy a supplied periodic-overlap
-  hypothesis, their blocks match bijectively up to `RepeatedBlocks`. Source
+  hypothesis, their blocks match bijectively up to `UnitGaugePhaseEquiv`. Source
   theorem `thm:bd` instead assumes proportionality of the assembled MPV
   families. The companion module `ProportionalOverlap` proves the deduction
   for literal multiplicity-bearing families of spectrally periodic blocks,
@@ -74,13 +74,13 @@ variable {α : Type*} [Fintype α]
 
 /-! ## Repeated blocks for different bond dimensions -/
 
-/-- Version of `RepeatedBlocks` for blocks with different ambient bond dimensions.
+/-- Version of `UnitGaugePhaseEquiv` for blocks with different ambient bond dimensions.
 
 The witness includes equality of the two bond dimensions, avoiding explicit
 `cast` manipulation in theorems involving families of varying-dimension blocks
 (for example, `IsIrreducibleForm`). -/
 def HetRepeatedBlocks {D₁ D₂ : ℕ} (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) : Prop :=
-  ∃ (h : D₁ = D₂), RepeatedBlocks (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) h) A) B
+  ∃ (h : D₁ = D₂), UnitGaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) h) A) B
 
 omit [Fintype α] in
 theorem HetRepeatedBlocks.dim_eq {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
@@ -104,11 +104,6 @@ theorem HetRepeatedBlocks.trans {D₁ D₂ D₃ : ℕ}
   exact ⟨rfl, hrep₁.trans hrep₂⟩
 
 omit [Fintype α] in
-theorem HetRepeatedBlocks.of_repeatedBlocks {D : ℕ} {A B : MPTensor α (Fin D)}
-    (h : RepeatedBlocks A B) : HetRepeatedBlocks A B :=
-  ⟨rfl, h⟩
-
-omit [Fintype α] in
 /-- A pure bond-space similarity is a repeated-block relation with unit phase,
 also in the heterogeneous-dimension formulation.
 
@@ -116,10 +111,8 @@ Source: arXiv:1708.00029, definition `def:repeated` and equation `eq:rep`,
 lines 276--284; the pure normalization similarities used here occur at
 lines 313--332. -/
 theorem _root_.MPTensor.GaugeEquiv.toHetRepeatedBlocks [Finite α] {D : ℕ} {A B : MPTensor α (Fin D)}
-    (h : GaugeEquiv A B) : HetRepeatedBlocks A B := by
-  have : Fintype α := Fintype.ofFinite α
-  exact HetRepeatedBlocks.of_repeatedBlocks
-      ((equivalentBlocks_iff_gaugeEquiv.mpr h).to_repeatedBlocks)
+    (h : GaugeEquiv A B) : HetRepeatedBlocks A B :=
+  ⟨rfl, h.toUnitGaugePhaseEquiv⟩
 
 /-! ## Phase powers carried by a repeated-block relation -/
 
@@ -140,7 +133,8 @@ hypothesis of theorem `thm:bd`, lines 613--623. -/
 theorem HetRepeatedBlocks.exists_unit_phase_power_mpv {D₁ D₂ : ℕ}
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} (h : HetRepeatedBlocks A B) :
     ∃ ζ : ℂ, ‖ζ‖ = 1 ∧ ∀ (N : ℕ) (σ : Fin N → α), mpv A σ = ζ ^ N * mpv B σ := by
-  obtain ⟨hDim, ξ, Y, hξ, hGauge⟩ := h
+  obtain ⟨hDim, hRep⟩ := h
+  obtain ⟨Y, ξ, hξ, hGauge⟩ := hRep.symm.exists_norm_eq_one
   refine ⟨ξ, hξ, fun N σ => ?_⟩
   rw [← mpv_cast_dim hDim A N σ]
   exact mpv_eq_pow_mul_of_gaugePhase B
@@ -182,11 +176,11 @@ Neither operation moves the unit-circle eigenvalues.
 Source: arXiv:1708.00029, definition `def:repeated` and equation `eq:rep`,
 lines 276--284; the spectral invariance supports the last clause of proposition
 `equal-or-orthogonal-generalized`, lines 602--604. -/
-theorem RepeatedBlocks.peripheralEigenvalues_transferMap_eq {D : ℕ}
-    {A B : MPTensor α (Fin D)} (h : RepeatedBlocks A B) :
+theorem _root_.MPTensor.UnitGaugePhaseEquiv.peripheralEigenvalues_transferMap_eq {D : ℕ}
+    {A B : MPTensor α (Fin D)} (h : UnitGaugePhaseEquiv A B) :
     peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) =
       peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) B) := by
-  obtain ⟨ξ, Y, hξ, hRel⟩ := h
+  obtain ⟨Y, ξ, hξ, hRel⟩ := h.symm.exists_norm_eq_one
   have hGauge : GaugeEquiv B (fun i =>
       (Y : Matrix (Fin D) (Fin D) ℂ) * B i *
         (((Y⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) :=
@@ -220,7 +214,7 @@ theorem IsSpectrallyPeriodic.period_eq_of_hetRepeatedBlocks
 /-! ## Periodic block matching witness -/
 
 /-- Witness for periodic block matching: equal block counts, a bijection, and per-block
-`RepeatedBlocks` equivalence after matching bond dimensions. This is the periodic analogue of
+`UnitGaugePhaseEquiv` equivalence after matching bond dimensions. This is the periodic analogue of
 `BlockPermutationGaugePhaseConclusion`. -/
 abbrev PeriodicBlockMatchingWitness
     {rA rB : ℕ}
