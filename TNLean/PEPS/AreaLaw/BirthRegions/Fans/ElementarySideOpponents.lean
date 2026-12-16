@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
 import QICLean.ManyBody.Sites.Dyadic.LayerPartition
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.DummyCorners
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
 import QICLean.ManyBody.Sites.Dyadic.DyadicClosure

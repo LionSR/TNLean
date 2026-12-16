@@ -7,11 +7,11 @@ import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationNormalizat
 import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationRepair
 import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInduction
 import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationAtoms
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanFrontiers
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
 import QICLean.ManyBody.Sites.Template.Polygons
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanSideContacts
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideReciprocity
 import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
 import QICLean.ManyBody.Sites.Template.Rows
 import TNLean.PEPS.AreaLaw.BirthRegions.Stars.InitialStars

@@ -13,6 +13,3 @@ import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialActiveRays
 import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegionBoundaries
 import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
 import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialSectorAssignment
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialSectorComponents
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialStarFrontiers
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.PrimaryFineCellCover

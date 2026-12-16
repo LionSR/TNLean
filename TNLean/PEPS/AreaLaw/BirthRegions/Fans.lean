@@ -13,16 +13,9 @@ import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanCycle
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanRays
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.DummyCorners
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideOpponents
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideReciprocity
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanFrontiers
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanInactiveSeams
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRadialConvexity
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRadialPieces
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunConnectedness
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanSideContacts
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask

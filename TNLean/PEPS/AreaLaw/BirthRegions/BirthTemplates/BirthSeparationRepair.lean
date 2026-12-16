@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationStar
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionStatement
+import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInduction
 import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
 
 /-!

@@ -7,8 +7,6 @@ import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideReciprocity
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.NonbeltPrimaries
 import Mathlib.Order.Prod.Lex.Basic
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanSideContacts
-import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.PrimaryFineCellCover
 import Mathlib.Data.Set.Finite.Lattice
 import Mathlib.Order.Interval.Set.Infinite
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts

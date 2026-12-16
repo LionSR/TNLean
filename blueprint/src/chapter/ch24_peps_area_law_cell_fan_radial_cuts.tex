@@ -1,4 +1,4 @@
-\section{Radial incidence and convexity in an elementary fan}
+\section{Radial incidence and affine coordinates in an elementary fan}
 \label{sec:area_law_fan_radial_incidence_convexity}
 
 Let $o\in\R^2$, $\ell\in\N$, and $z\in\Z^2$, and let
@@ -67,59 +67,4 @@ $b_i-c$ for $i\in\mathcal E$ are pairwise distinct.
     \uses{thm:area_law_cell_fan_regularity}
     Since $P_i$ has nonempty interior, its affine span is $\R^2$, so its three
     vertices $(c,a_i,b_i)$ are affinely independent and span $\R^2$.
-\end{proof}
-
-\begin{lemma}[Convexity after removing a radial segment]
-    \label{thm:area_law_fan_radial_deletion_convex}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.cellFanPolygon_sdiff_radial_convex}
-    \leanok
-    \uses{def:area_law_cell_fan}
-    For every $i,t\in\mathcal E$, the set $P_i\setminus R_t$ is convex.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:area_law_fan_noncentral_radial_incidence,thm:area_law_fan_triangle_affine_basis}
-    Since $c\in R_t$, (\ref{eq:fan_radial_incidence}) implies
-    \begin{align}
-        P_i\cap R_t & =
-        \begin{cases}
-            [c,b_i], & t=i,                         \\
-            [c,a_i], & t\ne i\ \text{and}\ b_t=a_i, \\
-            \{c\},   & \text{otherwise}.
-        \end{cases}
-        \label{eq:fan_radial_face_cases}
-    \end{align}
-    Let $\lambda_0,\lambda_1,\lambda_2$ be the barycentric coordinates on
-    $\R^2$ with respect to the affine basis $(c,a_i,b_i)$. On $P_i$ these
-    coordinates are nonnegative and sum to $1$, so
-    \begin{align}
-        P_i\setminus[c,b_i]
-         & =P_i\cap\{x:\lambda_1(x)>0\},              \\
-        P_i\setminus[c,a_i]
-         & =P_i\cap\{x:\lambda_2(x)>0\},              \\
-        P_i\setminus\{c\}
-         & =P_i\cap\{x:\lambda_1(x)+\lambda_2(x)>0\}.
-        \label{eq:fan_radial_convex_deletions}
-    \end{align}
-    Each set in~(\ref{eq:fan_radial_convex_deletions}) is the intersection of
-    $P_i$ with an open half-plane and is therefore convex; by~(\ref{eq:fan_radial_face_cases}),
-    $P_i\setminus R_t$ is convex.
-\end{proof}
-
-\begin{lemma}[Convexity after removing a family of radial segments]
-    \label{thm:area_law_fan_radial_union_deletion_convex}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.cellFanPolygon_sdiff_radials_convex}
-    \leanok
-    \uses{def:area_law_cell_fan}
-    For every $i\in\mathcal E$ and every subset $A\subseteq\mathcal E$,
-    the set $P_i\setminus\bigcup_{t\in A}R_t$ is convex.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:area_law_fan_radial_deletion_convex}
-    Write
-    \begin{align}
-        P_i\setminus\bigcup_{t\in A}R_t
-         & =P_i\cap\bigcap_{t\in A}(P_i\setminus R_t).
-    \end{align}
-    Since $P_i$ and each $P_i\setminus R_t$ are convex, their intersection is
-    convex.
 \end{proof}
