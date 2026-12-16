@@ -72,6 +72,149 @@ private lemma finalSharpScannerExponents_margin :
     Exponents.scannerEll, Exponents.scannerMu]
 
 open Classical in
+/-- Existence of one truncated target ground state, nonempty typical set `E`, and global
+Schmidt--Bell label sequence `ell` with unit-bounded prevectors and asymptotic label-dimension
+rate at the final rounded collar scales, extended by `P hm hM e Ωt E z hd Sent ell`.
+Source: `08-scanner.tex`, lines 400--533 and 839--911. -/
+abbrev HasSharpSourceWitness {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} [NeZero q]
+    (h : PlaneInteraction Λ q R) (J Δ C_T Ctarget CB : ℝ)
+    (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
+    (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
+    (P : 0 < S.m → 0 < S.M → ℝ → EuclideanSpace ℂ (↥Λ → Fin q) →
+      ∀ (E : Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q) (S.A.filter fun x ↦ x.val ∈ T))),
+      ℝ → 0 < E.card → ℝ → ((k : ℕ) → IrrepLabel (Equiv.Perm (Fin k))) → Prop) : Prop :=
+  ∃ (hm : 0 < S.m) (hM : 0 < S.M),
+    let L := finalSharpScannerExponents.L S.n
+    let X := S.A.filter fun x ↦ x.val ∈ T
+    let β := fun _ : ↥Λ ↦ Fin q
+    let B := CB * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
+    1 ≤ S.K ∧ 8 * S.K * S.m ≤ L ∧ 1 ≤ B ∧
+    ((S.truncationSet L).card : ℝ) ≤ (C_T + 1) * (S.n : ℝ) ^ 2 ∧ X ⊆ S.truncationSet L ∧
+    HasTruncatedTargetWitness h J Δ Ctarget S Ω T L fun e Ωt E z ↦
+      ∃ hd : 0 < E.card, letI : NeZero E.card := ⟨Nat.ne_of_gt hd⟩
+      let d := E.card
+      let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
+      let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
+        compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
+      let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
+        (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+      ∃ ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)),
+        (∀ k : ℕ, 0 < k → let ξ := WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
+          globalReplicaCopiesEquiv β (Fin d) (Fin d) k); ξ ≠ 0 ∧ ‖ξ‖ ≤ 1) ∧
+        Asymptotics.IsLittleO atTop (fun k : ℕ ↦ Real.log (ell k).dim - (k : ℝ) * Sent)
+          (fun k : ℕ ↦ (k : ℝ)) ∧
+        P hm hM e Ωt E z hd Sent ell
+
+open Classical in
+/-- Existence of nonnegative logarithmic transport error `b`, vanishing energy remainder `rem`,
+and Bell-overlap, sharp-lower, and rough-endpoint remainder constants, extended by `P`.
+Source: `08-scanner.tex`, lines 400--533 and 839--911. -/
+abbrev HasSharpReplicaRemainders (n m K d : ℕ) (a Sent : ℝ)
+    (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)))
+    (P : (ℕ → ℝ) → (ℕ → ℝ) → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → Prop) : Prop :=
+  ∃ (b rem : ℕ → ℝ) (Cb cU cL Cf cR Ci : ℝ),
+    0 ≤ Cb ∧ 0 ≤ cU ∧ 0 ≤ cL ∧ 0 ≤ Cf ∧ 0 ≤ cR ∧ 0 ≤ Ci ∧
+    (∀ k, 0 ≤ b k) ∧ (∀ k, b k ≤ Cb * Real.log (k + 2)) ∧ (∀ k, 0 ≤ rem k) ∧
+    Tendsto rem atTop (𝓝 0) ∧ Tendsto (Real.bellOverlapRemainder d cU K) atTop (𝓝 0) ∧
+    Tendsto (sharpLowerRemainder a cL Cf ell Sent) atTop (𝓝 0) ∧
+    Tendsto (roughEndpointRemainder d cR K (Ci + (2 * n * m : ℕ) * Cb)) atTop (𝓝 0) ∧
+    P b rem Cb cU cL Cf cR Ci
+
+open Classical in
+/-- The sharp terminal-entropy comparison inequality at stage `s`, parameter `p`, smoothing
+parameter `τ`, and normalized energy-defect bound `u`, for the actual terminal partition of `S`
+and truncated state `Ωt` with typical set `E` and label sequence `ell`.
+Source: `08-scanner.tex`, lines 839--911. -/
+abbrev SharpTerminalComparisonBound {Λ T : Finset (ℤ × ℤ)} {q R : ℕ}
+    [LinearOrder (AdmissibleSupport Λ R)]
+    (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (hm : 0 < S.m) (hM : 0 < S.M)
+    (Ωt : EuclideanSpace ℂ (↥Λ → Fin q))
+    (E : Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q) (S.A.filter fun x ↦ x.val ∈ T)))
+    (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)))
+    (C₀ B W cU cL Cf : ℝ) (k : ℕ) (s : Fin (S.n * S.m)) (p u τ : ℝ) : Prop :=
+  let X := S.A.filter fun x ↦ x.val ∈ T
+  let β := fun _ : ↥Λ ↦ Fin q
+  let d := E.card
+  let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
+  let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
+  let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
+    compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
+  let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
+    (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+  let σ := terminalPartition S (S.n * S.m)
+  let near := fun j band ↦ receiving (σ j band) false
+  let middleRegion := fun j band ↦ middle (σ j band)
+  let gpre := fun j band ↦ ManyBody.regionEntropy Ωt (near j band) +
+    ManyBody.regionEntropy Ωt (near j band ∪ middleRegion j band)ᶜ -
+    ManyBody.regionEntropy Ωt (middleRegion j band)
+  let gpost := fun j band ↦ ManyBody.regionEntropy Ωt (positiveNear S.depth (σ j band)) +
+    ManyBody.regionEntropy Ωt (positiveNearMiddle S.depth (σ j band)) -
+    ManyBody.regionEntropy Ωt (middle (σ j band))
+  let gaps := (Finset.univ : Finset (terminalFamily S.K S.m S.M (S.n * S.m) ×
+    Fin S.K)).image (fun j ↦ gpre j.1 j.2)
+  let gmax := (insert (0 : ℝ) gaps).max' (Finset.insert_nonempty _ _)
+  let tree := ((S.actualChargeData hm hM s.val).tree
+    (Set.projIcc (0 : ℝ) 1 zero_le_one p)).map
+    (chargeTerminalIndex S.K S.m S.M (S.n * S.m) s)
+  let Gpre := (∑ band, ∑ j, tree.weight j * gpre j band) / (S.K : ℝ)
+  let Gpost := (∑ band, ∑ j, tree.weight j * gpost j band) / (S.K : ℝ)
+  let a := W / (S.K : ℝ)
+  2 * Sent + Gpre - Gpost ≤
+    2 * (2 * Real.log (d : ℝ) - Real.log z) / W + τ * Gpre +
+      2 * τ * Real.log (d : ℝ) + (3 + 1 / a) * Real.binEntropy τ +
+      37 * (C₀ * B) * a - Real.log z / a + u / τ *
+      max 0 (2 * Sent + gmax) + 2 * Real.bellOverlapRemainder d cU S.K k / W +
+      sharpLowerRemainder a cL Cf ell Sent k
+
+open Classical in
+/-- Selected actual sharp comparison conclusion at the literal final scales, size threshold `N`,
+target and status budget constants `Ctarget, CB`, transport constants `ct, Cent, eent`, and
+energy-cap constants `C, Cl`. Source: `08-scanner.tex`, lines 400--533 and 839--911. -/
+abbrev SourceSelectedSharpComparisonAt (q R : ℕ) [NeZero q]
+    (J Δ C_T C₁ P Ctr Ctarget CB ct Cent eent C Cl : ℝ) (multiplicity N : ℕ) : Prop :=
+  let F := finalSharpScannerExponents
+  ForallSourceChargeScan q R J Δ C_T C₁ Ctr multiplicity N F (fun n m ↦ F.L n / (8 * m))
+    fun Λ T _ h S Ω ↦
+      ∀ Ce η : ℝ, (∀ j : ℕ, j ≤ F.L S.n →
+        ManyBody.regionEntropy Ω (positiveDepthPrefix S.A S.depth (j : ℤ)) ≤
+          Ce * ((S.n : ℝ) * ((F.L S.n : ℕ) : ℝ) ^ η + S.n)) →
+      2 * S.r₀ ≤ S.D → ∀ (_hDpos : 1 ≤ S.D) (_hDm : 4 * S.D ≤ S.m),
+      let L := F.L S.n; let g := Δ / positiveNormalization 1 (Δ / 2) J
+      let C₀ := 512 * Real.exp 1 * (2 / g)
+      let B := CB * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
+      let Bsh := Ce * ((S.n : ℝ) * (L : ℝ) ^ η + S.n) + (S.n : ℝ) ^ (-247 : ℝ)
+      HasSharpSourceWitness h J Δ C_T Ctarget CB S Ω fun hm hM e Ωt E z hd Sent ell ↦
+        letI : NeZero E.card := ⟨Nat.ne_of_gt hd⟩
+        let d := E.card
+        let dims := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
+        let energy := S.actualEnergyTerms h Ω J Δ L (fun _ ↦ d)
+        let pre : (k : ℕ) → Config k (fun v ↦ Fin (dims v)) → ℂ := fun k ↦
+          replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
+        ∀ W : ℝ, 0 < W → W ≤ (S.n : ℝ) ^ (Exponents.scannerOmega : ℝ) →
+          let a := W / (S.K : ℝ); let ℓ := transportLogDimBound q S.r₀; a * ℓ ≤ ct →
+          let Brough := 2 * Real.log (d : ℝ) - Real.log z + W *
+            (Bsh / z + (1 + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log (q : ℝ)))
+          let rate := Cent * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent
+          HasSharpReplicaRemainders S.n S.m S.K d a Sent ell fun _ rem Cb cU cL Cf cR Ci ↦
+            ∀ p₀ p₁ : ℝ, 0 < p₀ → p₀ < p₁ → p₁ < 1 → ∀ᶠ k : ℕ in atTop,
+              ∃ s : Fin (S.n * S.m), ∃ p ∈ Set.Icc p₀ p₁,
+                let Q := S.actualChargeEntropyDefect hm hM s.val dims energy (a / 2) k (pre k) p
+                let defect := ((S.actualChargeScanRound hm hM s.val dims energy a pre).meanEnergy
+                  k p - e) / (g / 2)
+                let cap := C * W ^ 2 * (S.n : ℝ) ^ (Exponents.scannerEll : ℝ) * (S.D : ℝ) ^ 2 *
+                  (Real.log S.n) ^ Cl *
+                    ((1 - p) * (Q / (S.K * S.n * S.D : ℝ)) ^ (1 / 8 : ℝ) +
+                      (1 - p) * (S.n : ℝ) ^ (-P) + p)
+                Q / (S.K * S.n * S.D : ℝ) ≤
+                  (2 * (S.C₁ + 1) / (W * ((S.n * S.m : ℕ) : ℝ) * (p₁ - p₀))) *
+                    (Brough + (2 * S.n * S.m : ℕ) * rate +
+                      roughEndpointRemainder d cR S.K (Ci + (2 * S.n * S.m : ℕ) * Cb) k) ∧
+                0 ≤ defect ∧ defect ≤ (e + cap + rem k) / (g / 2) ∧
+                ∀ τ : ℝ, 0 < τ → τ ≤ 1 / 2 →
+                  SharpTerminalComparisonBound (T := T) S hm hM Ωt E ell C₀ B W cU cL Cf k s p
+                    ((e + cap + rem k) / (g / 2)) τ
+
+open Classical in
 /-- The selected actual sharp comparison of
 `exists_sourceTarget_selected_actualCharge_sharp_comparison_of_finiteFamilyTransportBound` at
 the named truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which
@@ -83,124 +226,12 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
     {ct Cent eent Cen een : ℝ} (htransport : FiniteFamilyTransportBound ct Cent eent Cen een)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
-    ∀ (Λ T : Finset (ℤ × ℤ)) [LinearOrder (AdmissibleSupport Λ R)] (hT : T.Nonempty)
-      (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-      (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-      ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-      groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-      S.graph = planeDomainGraph Λ → (∀ i, S.anchor i ∈ i.val) →
-      sourceSelectedSharpThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J) C₁ C_T
-        multiplicity P ≤ S.n → S.r₀ = ⌈Ctr * Real.log (S.n : ℝ) ^ 2⌉₊ →
-      S.m = ⌊(S.n : ℝ) ^ (Exponents.scannerMu : ℝ)⌋₊ →
-      S.D = ⌈(S.n : ℝ) ^ (Exponents.scannerKappa : ℝ)⌉₊ →
-      S.K = ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ / (8 * S.m) → S.C₁ = C₁ →
-      (T.card : ℝ) ≤ C_T * (S.n : ℝ) ^ 2 → S.depth = (fun x ↦ ambientDepth T hT x.val) →
-      (∀ r : ℕ, 1 ≤ r → r ≤ ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ →
-        (ambientDilation T r \ ambientDilation T (r - 1)).card ≤ S.n) →
-      (∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ multiplicity) →
-      (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-        ((2 * ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ + 10 * S.r₀ : ℕ) : ℤ) <
-          (supDist t z : ℤ)) →
-      ∀ Ce η : ℝ, (∀ j : ℕ, j ≤ ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ →
-        ManyBody.regionEntropy Ω (positiveDepthPrefix S.A S.depth (j : ℤ)) ≤
-          Ce * ((S.n : ℝ) *
-            ((⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ : ℕ) : ℝ) ^ η + S.n)) →
-      2 * S.r₀ ≤ S.D → ∀ (_hDpos : 1 ≤ S.D) (_hDm : 4 * S.D ≤ S.m),
-      ∃ (hm : 0 < S.m) (hM : 0 < S.M),
-      let L := ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊
-      let X := S.A.filter fun x ↦ x.val ∈ T; let β := fun _ : ↥Λ ↦ Fin q
-      let g := Δ / positiveNormalization 1 (Δ / 2) J
-      let ε := min ((S.n : ℝ) ^ (-1000 : ℝ)) (g / 4); let w := (S.n : ℝ) ^ ((3 : ℝ) / 5)
-      let δtail := (S.n : ℝ) ^ (-100 : ℝ); let C₀ := 512 * Real.exp 1 * (2 / g)
-      let B := statusMarginalBudgetConstant q R Ctr * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
-      let Bsh := Ce * ((S.n : ℝ) * (L : ℝ) ^ η + S.n) + (S.n : ℝ) ^ (-247 : ℝ)
-      1 ≤ S.K ∧ 8 * S.K * S.m ≤ L ∧ 1 ≤ B ∧
-      ((S.truncationSet L).card : ℝ) ≤ (C_T + 1) * (S.n : ℝ) ^ 2 ∧ X ⊆ S.truncationSet L ∧
-      ∃ (e : ℝ) (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)),
-        (‖Ωt‖ = 1 ∧ IsGapped (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e (g / 2) ∧
-          groundSpace (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e = Submodule.span ℂ {Ωt}) ∧
-        0 ≤ e ∧ e ≤ ε ∧
-        Matrix.traceDistance (Matrix.vecMulVec Ωt.ofLp (star Ωt.ofLp))
-          (Matrix.vecMulVec Ω.ofLp (star Ω.ofLp)) ≤ Real.sqrt (2 * ε / g) ∧
-        ManyBody.cutLogBudget
-          (fun i ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i))
-          (fun _ ↦ q) X ≤ targetBudgetConstant q R Ctr * (S.n : ℝ) * Real.log (S.n : ℝ) ^ 12 ∧
-        Entropy.surprisalTail (ManyBody.regionState_isHermitian X Ωt).eigenvalues
-          (ManyBody.regionEntropy Ωt X) w ≤ δtail ∧
-        let E := Entropy.typicalSet (ManyBody.regionState_isHermitian X Ωt).eigenvalues
-          (ManyBody.regionEntropy Ωt X) w
-        let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
-        (0 < 1 - δtail ∧ 1 - δtail ≤ z ∧ 0 < z ∧ z ≤ 1 ∧ E.Nonempty ∧
-          ∀ i ∈ E, 0 < (ManyBody.regionState_isHermitian X Ωt).eigenvalues i ∧
-            Real.exp (-ManyBody.regionEntropy Ωt X - w) ≤
-              (ManyBody.regionState_isHermitian X Ωt).eigenvalues i ∧
-            (ManyBody.regionState_isHermitian X Ωt).eigenvalues i ≤
-              Real.exp (-ManyBody.regionEntropy Ωt X + w)) ∧
-        ∃ hd : 0 < E.card, letI : NeZero E.card := ⟨Nat.ne_of_gt hd⟩
-        let d := E.card; let σ := terminalPartition S (S.n * S.m)
-        let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
-        let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
-          compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-        let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-          (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
-        let dims := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
-        let energy := S.actualEnergyTerms h Ω J Δ L (fun _ ↦ d)
-        let near := fun j band ↦ receiving (σ j band) false
-        let middleRegion := fun j band ↦ middle (σ j band)
-        let gpre := fun j band ↦ ManyBody.regionEntropy Ωt (near j band) +
-          ManyBody.regionEntropy Ωt (near j band ∪ middleRegion j band)ᶜ -
-          ManyBody.regionEntropy Ωt (middleRegion j band)
-        let gpost := fun j band ↦ ManyBody.regionEntropy Ωt (positiveNear S.depth (σ j band)) +
-          ManyBody.regionEntropy Ωt (positiveNearMiddle S.depth (σ j band)) -
-          ManyBody.regionEntropy Ωt (middle (σ j band))
-        let gaps := (Finset.univ : Finset (terminalFamily S.K S.m S.M (S.n * S.m) ×
-          Fin S.K)).image (fun j ↦ gpre j.1 j.2)
-        let gmax := (insert (0 : ℝ) gaps).max' (Finset.insert_nonempty _ _)
-        let tree := fun (s : Fin (S.n * S.m)) (p : ℝ) ↦
-          ((S.actualChargeData hm hM s.val).tree (Set.projIcc (0 : ℝ) 1 zero_le_one p)).map
-            (chargeTerminalIndex S.K S.m S.M (S.n * S.m) s)
-        let Gpre := fun s p ↦ (∑ band, ∑ j, (tree s p).weight j * gpre j band) / (S.K : ℝ)
-        let Gpost := fun s p ↦ (∑ band, ∑ j, (tree s p).weight j * gpost j band) / (S.K : ℝ)
-        ∃ ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)),
-          let pre : (k : ℕ) → Config k (fun v ↦ Fin (dims v)) → ℂ := fun k ↦
-            replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
-          (∀ k : ℕ, 0 < k → let ξ := WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
-            globalReplicaCopiesEquiv β (Fin d) (Fin d) k); ξ ≠ 0 ∧ ‖ξ‖ ≤ 1) ∧
-          Asymptotics.IsLittleO atTop (fun k : ℕ ↦ Real.log (ell k).dim - (k : ℝ) * Sent)
-            (fun k : ℕ ↦ (k : ℝ)) ∧
-          ∀ W : ℝ, 0 < W → W ≤ (S.n : ℝ) ^ (Exponents.scannerOmega : ℝ) →
-            let a := W / (S.K : ℝ); let ℓ := transportLogDimBound q S.r₀; a * ℓ ≤ ct →
-            let Brough := 2 * Real.log (d : ℝ) - Real.log z + W *
-              (Bsh / z + (1 + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log (q : ℝ)))
-            let rate := Cent * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent
-            ∃ (b rem : ℕ → ℝ) (Cb cU cL Cf cR Ci : ℝ),
-              0 ≤ Cb ∧ 0 ≤ cU ∧ 0 ≤ cL ∧ 0 ≤ Cf ∧ 0 ≤ cR ∧ 0 ≤ Ci ∧
-              (∀ k, 0 ≤ b k) ∧ (∀ k, b k ≤ Cb * Real.log (k + 2)) ∧ (∀ k, 0 ≤ rem k) ∧
-              Tendsto rem atTop (𝓝 0) ∧ Tendsto (Real.bellOverlapRemainder d cU S.K) atTop (𝓝 0) ∧
-              Tendsto (sharpLowerRemainder a cL Cf ell Sent) atTop (𝓝 0) ∧
-              Tendsto (roughEndpointRemainder d cR S.K (Ci + (2 * S.n * S.m : ℕ) * Cb))
-                atTop (𝓝 0) ∧
-              ∀ p₀ p₁ : ℝ, 0 < p₀ → p₀ < p₁ → p₁ < 1 → ∀ᶠ k : ℕ in atTop,
-                ∃ s : Fin (S.n * S.m), ∃ p ∈ Set.Icc p₀ p₁,
-                  let Q := S.actualChargeEntropyDefect hm hM s.val dims energy (a / 2) k (pre k) p
-                  let defect := ((S.actualChargeScanRound hm hM s.val dims energy a pre).meanEnergy
-                    k p - e) / (g / 2)
-                  let cap := actualChargeEnergyCoefficient q Ctr multiplicity Cen een * W ^ 2 *
-                    (S.n : ℝ) ^ (Exponents.scannerEll : ℝ) * (S.D : ℝ) ^ 2 *
-                    (Real.log S.n) ^ transportLogExponent een (een + 1 / 8) *
-                      ((1 - p) * (Q / (S.K * S.n * S.D : ℝ)) ^ (1 / 8 : ℝ) +
-                        (1 - p) * (S.n : ℝ) ^ (-P) + p)
-                  Q / (S.K * S.n * S.D : ℝ) ≤
-                    (2 * (S.C₁ + 1) / (W * ((S.n * S.m : ℕ) : ℝ) * (p₁ - p₀))) *
-                      (Brough + (2 * S.n * S.m : ℕ) * rate +
-                        roughEndpointRemainder d cR S.K (Ci + (2 * S.n * S.m : ℕ) * Cb) k) ∧
-                  0 ≤ defect ∧ defect ≤ (e + cap + rem k) / (g / 2) ∧
-                  ∀ τ : ℝ, 0 < τ → τ ≤ 1 / 2 → 2 * Sent + Gpre s p - Gpost s p ≤
-                    2 * (2 * Real.log (d : ℝ) - Real.log z) / W + τ * Gpre s p +
-                      2 * τ * Real.log (d : ℝ) + (3 + 1 / a) * Real.binEntropy τ +
-                      37 * (C₀ * B) * a - Real.log z / a + ((e + cap + rem k) / (g / 2)) / τ *
-                      max 0 (2 * Sent + gmax) + 2 * Real.bellOverlapRemainder d cU S.K k / W +
-                      sharpLowerRemainder a cL Cf ell Sent k := by
+    SourceSelectedSharpComparisonAt q R J Δ C_T C₁ P Ctr (targetBudgetConstant q R Ctr)
+      (statusMarginalBudgetConstant q R Ctr) ct Cent eent
+      (actualChargeEnergyCoefficient q Ctr multiplicity Cen een)
+      (transportLogExponent een (een + 1 / 8)) multiplicity
+      (sourceSelectedSharpThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J) C₁ C_T
+        multiplicity P) := by
   classical
   have ht := truncated_target_sharp_moments_explicit hq R hJ hΔ hC_T hCtrEq
     finalSharpScannerExponents (Exponents.scannerOmega : ℝ) finalSharpScannerExponents_margin
@@ -211,7 +242,11 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
   have hCm : 3 * (multiplicity : ℝ) ≤ S.C₁ := hCeq.symm ▸ hmultiplicity
   let hm : 0 < S.m := by omega
   let hM : 0 < S.M := chargeSlotCount_pos hCp (by omega) hDpos
-  refine ⟨hm, hM, ?_⟩; intro L X β g ε w δtail C₀ B Bsh
+  let L := ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊
+  let X := S.A.filter fun x ↦ x.val ∈ T; let β := fun _ : ↥Λ ↦ Fin q
+  let g := Δ / positiveNormalization 1 (Δ / 2) J
+  let w := (S.n : ℝ) ^ ((3 : ℝ) / 5); let C₀ := 512 * Real.exp 1 * (2 / g)
+  let B := statusMarginalBudgetConstant q R Ctr * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
   obtain ⟨hK, _, hKL, hB, hC₀, _, hcard, hX, _, e, Ωt, htrgs, he0, he, _, htrace, _, _, hBX,
       htail, hwindow, hmom, hsmall⟩ := ht Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor
     hnT hr hmScale hDScale hKScale hsize hdepth hrows hclear
@@ -220,10 +255,28 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
       (hCtrEq ▸ latticeTruncationRadiusConstant_pos R hΔ (by positivity)) hC₁ hC_T multiplicity P
       Cen een hnC Λ T hT R S rfl hmScale hKScale hDScale hr hCeq hsize hgraph hdepth hclear hrows
       hmult
-  refine ⟨hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail, ?_⟩; intro E z
+  refine ⟨hm, hM, hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail, ?_⟩
+  let E := Entropy.typicalSet (ManyBody.regionState_isHermitian X Ωt).eigenvalues
+    (ManyBody.regionEntropy Ωt X) w
+  let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
   have hd : 0 < E.card := Finset.card_pos.mpr hwindow.2.2.2.2.1; refine ⟨hwindow, hd, ?_⟩
   have : NeZero E.card := NeZero.of_pos hd
-  intro d σ ΩX ψ Sent dims energy near middleRegion gpre gpost gaps gmax tree Gpre Gpost
+  let d := E.card
+  let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
+  let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
+    compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
+  let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
+    (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+  let dims := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
+  let σ := terminalPartition S (S.n * S.m)
+  let near := fun j band ↦ receiving (σ j band) false
+  let middleRegion := fun j band ↦ middle (σ j band)
+  let gpre := fun j band ↦ ManyBody.regionEntropy Ωt (near j band) +
+    ManyBody.regionEntropy Ωt (near j band ∪ middleRegion j band)ᶜ -
+    ManyBody.regionEntropy Ωt (middleRegion j band)
+  let gaps := (Finset.univ : Finset (terminalFamily S.K S.m S.M (S.n * S.m) ×
+    Fin S.K)).image (fun j ↦ gpre j.1 j.2)
+  let gmax := (insert (0 : ℝ) gaps).max' (Finset.insert_nonempty _ _)
   have hρ : ManyBody.regionState Ωt X = Matrix.partialTraceRight (Matrix.vecMulVec ΩX (star ΩX)) :=
     ManyBody.regionState_eq_partialTraceRight_cutVector X Ωt
   have hzEq : Matrix.IsHermitian.spectralRestrictionMass
@@ -232,11 +285,12 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
   obtain ⟨ell, hphysical, hmass, hdim⟩ := exists_global_schmidtBellPrevector
     (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) Ωt e htrgs.1
     (ManyBody.mulVec_eq_of_groundSpace_eq_span htrgs.2.2) X E (hzEq.symm ▸ hwindow.2.2.1)
-  refine ⟨ell, ?_⟩; intro pre
+  let pre : (k : ℕ) → Config k (fun v ↦ Fin (dims v)) → ℂ := fun k ↦
+    replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
   have hpre : ∀ k : ℕ, 0 < k → let ξ := WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
       globalReplicaCopiesEquiv β (Fin d) (Fin d) k); ξ ≠ 0 ∧ ‖ξ‖ ≤ 1 :=
     fun k hk ↦ ⟨(hphysical k hk).1, (hphysical k hk).2.1⟩
-  refine ⟨hpre, hdim, ?_⟩; intro W hW hWle a ℓ hasmall Brough rate
+  refine ⟨ell, hpre, hdim, ?_⟩; intro W hW hWle a ℓ hasmall Brough rate
   obtain ⟨ha, har, haone, _, _⟩ := hsmall W hW hWle
   have hWa : a * (S.K : ℝ) = W := div_mul_cancel₀ W (Nat.cast_ne_zero.mpr (by omega))
   obtain ⟨b, rem, Cb, hCb, hb0, hb, hrem0, hrem, hselect⟩ :=
@@ -299,156 +353,8 @@ theorem exists_sourceTarget_selected_actualCharge_sharp_comparison
     ∃ Ctr Ctarget CB ct Cent eent _Cen _een C Cl : ℝ,
       0 < Ctr ∧ 0 < Ctarget ∧ 0 < CB ∧ 0 < ct ∧ 1 ≤ C ∧ 0 ≤ Cl ∧
       ∃ N : ℕ, 2 ≤ N ∧
-        ∀ (Λ T : Finset (ℤ × ℤ)) [LinearOrder (AdmissibleSupport Λ R)]
-          (hT : T.Nonempty) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-              (_ : ∀ X, ‖h.term X‖ ≤ J)
-          (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (E₀ : ℝ)
-          (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-          ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-          groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          S.graph = planeDomainGraph Λ → (∀ i, S.anchor i ∈ i.val) → N ≤ S.n →
-          S.r₀ = ⌈Ctr * Real.log (S.n : ℝ) ^ 2⌉₊ →
-          S.m = ⌊(S.n : ℝ) ^ (Exponents.scannerMu : ℝ)⌋₊ →
-          S.D = ⌈(S.n : ℝ) ^ (Exponents.scannerKappa : ℝ)⌉₊ →
-          S.K = ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ / (8 * S.m) →
-          S.C₁ = C₁ → (T.card : ℝ) ≤ C_T * (S.n : ℝ) ^ 2 →
-          S.depth = (fun x ↦ ambientDepth T hT x.val) →
-          (∀ r : ℕ, 1 ≤ r →
-            r ≤ ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ →
-            (ambientDilation T r \ ambientDilation T (r - 1)).card ≤ S.n) →
-          (∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ multiplicity) →
-          (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-            ((2 * ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ +
-              10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-          ∀ Ce η : ℝ,
-          (∀ j : ℕ, j ≤ ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ →
-            ManyBody.regionEntropy Ω (positiveDepthPrefix S.A S.depth (j : ℤ)) ≤
-              Ce * ((S.n : ℝ) *
-                ((⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ : ℕ) : ℝ) ^ η + S.n)) →
-          2 * S.r₀ ≤ S.D → ∀ (_hDpos : 1 ≤ S.D) (_hDm : 4 * S.D ≤ S.m),
-          ∃ (hm : 0 < S.m) (hM : 0 < S.M),
-          let L := ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊
-          let X := S.A.filter fun x ↦ x.val ∈ T
-          let β := fun _ : ↥Λ ↦ Fin q
-          let g := Δ / positiveNormalization 1 (Δ / 2) J
-          let ε := min ((S.n : ℝ) ^ (-1000 : ℝ)) (g / 4)
-          let w := (S.n : ℝ) ^ ((3 : ℝ) / 5)
-          let δtail := (S.n : ℝ) ^ (-100 : ℝ)
-          let B := CB * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
-          let C₀ := 512 * Real.exp 1 * (2 / g)
-          let Bsh := Ce * ((S.n : ℝ) * (L : ℝ) ^ η + S.n) +
-            (S.n : ℝ) ^ (-247 : ℝ)
-          1 ≤ S.K ∧ 8 * S.K * S.m ≤ L ∧ 1 ≤ B ∧
-          ((S.truncationSet L).card : ℝ) ≤ (C_T + 1) * (S.n : ℝ) ^ 2 ∧
-          X ⊆ S.truncationSet L ∧
-          ∃ (e : ℝ) (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)),
-            (‖Ωt‖ = 1 ∧ IsGapped (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e (g / 2) ∧
-              groundSpace (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e = Submodule.span ℂ {Ωt}) ∧
-            0 ≤ e ∧ e ≤ ε ∧
-            Matrix.traceDistance
-                (Matrix.vecMulVec Ωt.ofLp (star Ωt.ofLp))
-                (Matrix.vecMulVec Ω.ofLp (star Ω.ofLp)) ≤ Real.sqrt (2 * ε / g) ∧
-            ManyBody.cutLogBudget
-                (fun i ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i))
-                (fun _ ↦ q) X ≤
-              Ctarget * (S.n : ℝ) * Real.log (S.n : ℝ) ^ 12 ∧
-            Entropy.surprisalTail (ManyBody.regionState_isHermitian X Ωt).eigenvalues
-              (ManyBody.regionEntropy Ωt X) w ≤ δtail ∧
-            let E := Entropy.typicalSet (ManyBody.regionState_isHermitian X Ωt).eigenvalues
-              (ManyBody.regionEntropy Ωt X) w
-            let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
-            (0 < 1 - δtail ∧ 1 - δtail ≤ z ∧ 0 < z ∧ z ≤ 1 ∧ E.Nonempty ∧
-              ∀ i ∈ E, 0 < (ManyBody.regionState_isHermitian X Ωt).eigenvalues i ∧
-                Real.exp (-ManyBody.regionEntropy Ωt X - w) ≤
-                  (ManyBody.regionState_isHermitian X Ωt).eigenvalues i ∧
-                (ManyBody.regionState_isHermitian X Ωt).eigenvalues i ≤
-                  Real.exp (-ManyBody.regionEntropy Ωt X + w)) ∧
-            ∃ hd : 0 < E.card,
-            letI : NeZero E.card := ⟨Nat.ne_of_gt hd⟩
-            let d := E.card
-            let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-              (ManyBody.cutEquiv β X) Ωt
-            let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
-              compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-            let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-              (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
-            let dims := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
-            let energy := S.actualEnergyTerms h Ω J Δ L (fun _ ↦ d)
-            let σ := terminalPartition S (S.n * S.m)
-            let near := fun j band ↦ receiving (σ j band) false
-            let middleRegion := fun j band ↦ middle (σ j band)
-            let gpre := fun j band ↦ ManyBody.regionEntropy Ωt (near j band) +
-              ManyBody.regionEntropy Ωt (near j band ∪ middleRegion j band)ᶜ -
-              ManyBody.regionEntropy Ωt (middleRegion j band)
-            let gpost := fun j band ↦
-              ManyBody.regionEntropy Ωt (positiveNear S.depth (σ j band)) +
-                ManyBody.regionEntropy Ωt (positiveNearMiddle S.depth (σ j band)) -
-                ManyBody.regionEntropy Ωt (middle (σ j band))
-            let gaps := (Finset.univ :
-              Finset (terminalFamily S.K S.m S.M (S.n * S.m) × Fin S.K)).image
-                (fun j ↦ gpre j.1 j.2)
-            let gmax := (insert (0 : ℝ) gaps).max' (Finset.insert_nonempty _ _)
-            let tree := fun (s : Fin (S.n * S.m)) (p : ℝ) ↦
-              ((S.actualChargeData hm hM s.val).tree
-                (Set.projIcc (0 : ℝ) 1 zero_le_one p)).map
-                (chargeTerminalIndex S.K S.m S.M (S.n * S.m) s)
-            let Gpre := fun s p ↦
-              (∑ band, ∑ j, (tree s p).weight j * gpre j band) / (S.K : ℝ)
-            let Gpost := fun s p ↦
-              (∑ band, ∑ j, (tree s p).weight j * gpost j band) / (S.K : ℝ)
-            ∃ ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)),
-              let pre : (k : ℕ) → Config k (fun v ↦ Fin (dims v)) → ℂ := fun k ↦
-                replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
-              (∀ k : ℕ, 0 < k →
-                let ξ := WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
-                  globalReplicaCopiesEquiv β (Fin d) (Fin d) k)
-                ξ ≠ 0 ∧ ‖ξ‖ ≤ 1) ∧
-              Asymptotics.IsLittleO atTop
-                (fun k : ℕ ↦ Real.log (ell k).dim - (k : ℝ) * Sent)
-                (fun k : ℕ ↦ (k : ℝ)) ∧
-              ∀ W : ℝ, 0 < W → W ≤ (S.n : ℝ) ^ (Exponents.scannerOmega : ℝ) →
-                let a := W / (S.K : ℝ)
-                let ℓ := transportLogDimBound q S.r₀
-                a * ℓ ≤ ct →
-                let Brough := 2 * Real.log (d : ℝ) - Real.log z + W *
-                  (Bsh / z + (1 + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log (q : ℝ)))
-                let rate := Cent * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent
-                ∃ (b rem : ℕ → ℝ) (Cb cU cL Cf cR Ci : ℝ),
-                  0 ≤ Cb ∧ 0 ≤ cU ∧ 0 ≤ cL ∧ 0 ≤ Cf ∧ 0 ≤ cR ∧ 0 ≤ Ci ∧
-                  (∀ k, 0 ≤ b k) ∧ (∀ k, b k ≤ Cb * Real.log (k + 2)) ∧
-                  (∀ k, 0 ≤ rem k) ∧ Tendsto rem atTop (𝓝 0) ∧
-                  Tendsto (Real.bellOverlapRemainder d cU S.K) atTop (𝓝 0) ∧
-                  Tendsto (sharpLowerRemainder a cL Cf ell Sent) atTop (𝓝 0) ∧
-                  Tendsto (roughEndpointRemainder d cR S.K
-                    (Ci + (2 * S.n * S.m : ℕ) * Cb)) atTop (𝓝 0) ∧
-                  ∀ p₀ p₁ : ℝ, 0 < p₀ → p₀ < p₁ → p₁ < 1 →
-                    ∀ᶠ k : ℕ in atTop,
-                      ∃ s : Fin (S.n * S.m), ∃ p ∈ Set.Icc p₀ p₁,
-                        let Q := S.actualChargeEntropyDefect hm hM s.val dims energy
-                          (a / 2) k (pre k) p
-                        let defect :=
-                          ((S.actualChargeScanRound hm hM s.val dims energy a pre).meanEnergy k p -
-                            e) /
-                            (g / 2)
-                        let cap := C * W ^ 2 * (S.n : ℝ) ^ (Exponents.scannerEll : ℝ) *
-                          (S.D : ℝ) ^ 2 * (Real.log S.n) ^ Cl *
-                            ((1 - p) * (Q / (S.K * S.n * S.D : ℝ)) ^ (1 / 8 : ℝ) +
-                              (1 - p) * (S.n : ℝ) ^ (-P) + p)
-                        Q / (S.K * S.n * S.D : ℝ) ≤
-                          (2 * (S.C₁ + 1) / (W * ((S.n * S.m : ℕ) : ℝ) * (p₁ - p₀))) *
-                            (Brough + (2 * S.n * S.m : ℕ) * rate +
-                              roughEndpointRemainder d cR S.K
-                                (Ci + (2 * S.n * S.m : ℕ) * Cb) k) ∧
-                        0 ≤ defect ∧ defect ≤ (e + cap + rem k) / (g / 2) ∧
-                        ∀ τ : ℝ, 0 < τ → τ ≤ 1 / 2 →
-                          2 * Sent + Gpre s p - Gpost s p ≤
-                            2 * (2 * Real.log (d : ℝ) - Real.log z) / W +
-                              τ * Gpre s p + 2 * τ * Real.log (d : ℝ) +
-                              (3 + 1 / a) * Real.binEntropy τ + 37 * (C₀ * B) * a -
-                              Real.log z / a + ((e + cap + rem k) / (g / 2)) / τ *
-                                max 0 (2 * Sent + gmax) +
-                              2 * Real.bellOverlapRemainder d cU S.K k / W +
-                                sharpLowerRemainder a cL Cf ell Sent k := by
+        SourceSelectedSharpComparisonAt q R J Δ C_T C₁ P Ctr Ctarget CB ct Cent eent C Cl
+          multiplicity N := by
   obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
   let Ctr := latticeTruncationRadiusConstant R J Δ (C_T + 1)
   have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by positivity)

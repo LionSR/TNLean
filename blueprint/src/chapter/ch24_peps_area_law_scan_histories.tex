@@ -1700,7 +1700,13 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
     \label{thm:al_scan_target_typical_window}
     \lean{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.one_le_L_le,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.source_target_geometry,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.target_typicalSet_bounds,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.HasFullTruncatedTargetWindow,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowAt,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.HasTruncatedTargetWitness,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceChargeScan,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.targetTypicalWindowThreshold,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_typical_window}
     \leanok
     \uses{thm:al_scan_exists_marginal_tails,thm:al_scan_prefix_boundary}
@@ -1742,7 +1748,9 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
 
 \begin{lemma}[A truncation coefficient uniform in the local dimension]
     \label{thm:al_scan_target_typical_window_uniform_dimension}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_typical_window_uniform_in_q}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_target_typical_window_explicit,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_typical_window_of_targetTypicalWindowThreshold_le,
+        TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_typical_window_uniform_in_q}
     \leanok
     \uses{thm:al_scan_exists_marginal_tails,thm:al_scan_target_typical_window}
     In Lemma~\ref{thm:al_scan_target_typical_window}, $C_{\mathrm{tr}}>0$ may
