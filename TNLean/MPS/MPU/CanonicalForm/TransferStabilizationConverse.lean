@@ -240,7 +240,7 @@ noncomputable def IsMPU.canonicalFormIIOfTransferPower
     (hpower : transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ J =
       Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec) :
     IsMPUCanonicalFormII U :=
-  (hU.canonicalFormIIOfTransferPowerWithRho ρ hρpd hρdiag hρtrace J hJ hpower).1
+  (hU.canonicalFormIIOfTransferPowerWithRho ρ hρpd hρdiag hρtrace J hJ hpower).val
 
 /-- A supplied positive diagonal fixed-pair power for a nonempty MPU has
 trace-one weight, including when the supplied exponent is zero or one.
@@ -360,7 +360,7 @@ noncomputable def IsMPU.canonicalFormIIOfSuppliedTransferPower [Nonempty α]
     (hpower : transferMatrix (Kraus.mapLM (normalizedFlattening U)) ^ K =
       Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec) :
     IsMPUCanonicalFormII U :=
-  (hU.canonicalFormIIOfSuppliedTransferPowerWithRho ρ hρpd hρdiag K hpower).1
+  (hU.canonicalFormIIOfSuppliedTransferPowerWithRho ρ hρpd hρdiag K hpower).val
 
 /-- A supplied positive diagonal transfer-power factor determines a
 canonical-form-II presentation of the original MPU tensor, with that same
@@ -375,6 +375,6 @@ theorem IsMPU.exists_canonicalFormII_of_supplied_transfer_power [Nonempty α]
       Matrix.vecMulVec ρ.vec (1 : Matrix (Fin D) (Fin D) ℂ).vec) :
     ∃ hcfii : IsMPUCanonicalFormII U, hcfii.ρ = ρ := by
   let h := hU.canonicalFormIIOfSuppliedTransferPowerWithRho ρ hρpd hρdiag K hpower
-  exact ⟨h.1, h.2⟩
+  exact ⟨h.val, h.property⟩
 
 end MPOTensor

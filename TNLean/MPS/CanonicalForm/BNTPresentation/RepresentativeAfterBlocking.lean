@@ -189,7 +189,7 @@ theorem exists_block_normal_sectors_fixedPoints (A : MPTensor α (Fin D)) :
   have hfixed : ∀ j, ∃ σ : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ,
       σ.PosDef ∧ σ.trace = 1 ∧ Kraus.mapLM (P.basis j) σ = σ := by
     intro j
-    haveI : NeZero (P.basisDim j) := ⟨(hdim j).ne'⟩
+    have : NeZero (P.basisDim j) := ⟨(hdim j).ne'⟩
     obtain ⟨σ, hmem, hpos, hfix, _⟩ :=
       IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible
         (Kraus.mapLM (P.basis j))

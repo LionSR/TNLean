@@ -542,8 +542,8 @@ theorem injective_mpo_phase_sufficiency_of_fusion_lMatrix
         have hM_e : sliceAdjointM (H₁ a) (WA₁' a) (VA₁' (dual a)) μ ν =
             ue * sliceAdjointM (H₁ a) (WA₁t a) (VA₁' (dual a)) μ ν := by
           rw [huniq_e μ]
-          simp only [sliceAdjointM, WA₁t, ↓reduceDIte, hWA₁'_e, Matrix.smul_apply, smul_eq_mul,
-            star_mul', star_star]
+          simp only [sliceAdjointM, blockSliceAdjointM, WA₁t, ↓reduceDIte, hWA₁'_e,
+            Matrix.smul_apply, smul_eq_mul, star_mul', star_star]
           rw [mul_left_comm]; congr 1; simp only [Finset.mul_sum]
           exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
             Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring

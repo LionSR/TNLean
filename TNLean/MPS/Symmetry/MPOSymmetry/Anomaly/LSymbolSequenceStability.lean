@@ -453,6 +453,337 @@ end MatrixLimits
 
 section SequenceStability
 
+private theorem exists_limit_fixed_and_conv
+    {G : Type} [Group G] {d D k : ℕ} [NeZero k]
+    {F : GroupFamily G (Fin d)} (B : ℕ → MPSTensor d k) (b : MPSTensor d k)
+    (hB : Tendsto B atTop (𝓝 b)) (hinvb : ∀ g, FixesMPV (F.tensor g) b)
+    (hbsimple : (Kraus.mapLM b).charpoly.rootMultiplicity 1 = 1)
+    (C : MPSTensor d D) (K : Matrix (Fin k) (Fin D) ℂ) (hKK : Kᴴ * K = 1)
+    (hinter : ∀ i, Kᴴ * b i = C i * Kᴴ) (hinterAdj : ∀ i, (b i)ᴴ * K = K * (C i)ᴴ)
+    (τC : Matrix (Fin D) (Fin D) ℂ) (cdTilde : ActionData F C)
+    (hcdTilde : ∀ g, Kraus.mixedMapLM (actTensor (F.tensor g) C) C (cdTilde.W g) = cdTilde.W g ∧
+      mixedAdjMapLM (actTensor (F.tensor g) C) C (τC * cdTilde.V g) = τC * cdTilde.V g ∧
+      Matrix.trace ((τC * cdTilde.V g) * cdTilde.W g) = 1)
+    (σ : ℕ → Matrix (Fin k) (Fin k) ℂ) (adTilde : ∀ n, ActionData F (B n))
+    (hadTilde : ∀ n g,
+      Kraus.mixedMapLM (actTensor (F.tensor g) (B n)) (B n) ((adTilde n).W g) = (adTilde n).W g ∧
+      mixedAdjMapLM (actTensor (F.tensor g) (B n)) (B n) (σ n * (adTilde n).V g) =
+        σ n * (adTilde n).V g ∧
+      Matrix.trace ((σ n * (adTilde n).V g) * (adTilde n).W g) = 1) :
+    let Lsupp : ∀ g : G, Matrix (Fin k) (Fin (F.bondDim g * k)) ℂ := fun g ↦
+      K * (τC * cdTilde.V g) * idKron (F.bondDim g) Kᴴ
+    ∃ w₀ : ∀ g : G, Matrix (Fin (F.bondDim g * k)) (Fin k) ℂ,
+      ∀ g : G,
+        let cg : ℕ → ℂ := fun n ↦ Matrix.trace (Lsupp g * (adTilde n).W g)
+        Kraus.mixedMapLM (actTensor (F.tensor g) b) b (w₀ g) = w₀ g ∧
+        Matrix.trace (Lsupp g * w₀ g) = 1 ∧
+        (∀ᶠ n in atTop, cg n ≠ 0) ∧
+        Tendsto (fun n ↦ (cg n)⁻¹ • (adTilde n).W g) atTop (𝓝 (w₀ g)) ∧
+        Tendsto (fun n ↦ cg n • (σ n * (adTilde n).V g)) atTop (𝓝 (Lsupp g)) := by
+  intro Lsupp
+  have hLsupp_fix : ∀ g : G, mixedAdjMapLM (actTensor (F.tensor g) b) b (Lsupp g) = Lsupp g := by
+    intro g
+    simp only [mixedAdjMapLM_apply, Lsupp]
+    have hidK : ∀ i, idKron (F.bondDim g) Kᴴ * actTensor (F.tensor g) b i =
+        actTensor (F.tensor g) C i * idKron (F.bondDim g) Kᴴ := fun i ↦ by
+      rw [actTensor_apply, actTensor_apply, idKron_mul_submatrix_sum, submatrix_sum_mul_idKron]
+      simp only [hinter]
+    calc ∑ i, (b i)ᴴ * (K * (τC * cdTilde.V g) * idKron (F.bondDim g) Kᴴ) *
+            actTensor (F.tensor g) b i
+        = ∑ i, K * ((C i)ᴴ * (τC * cdTilde.V g) * actTensor (F.tensor g) C i) *
+            idKron (F.bondDim g) Kᴴ := by
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          calc (b i)ᴴ * (K * (τC * cdTilde.V g) * idKron (F.bondDim g) Kᴴ) *
+                actTensor (F.tensor g) b i
+              = ((b i)ᴴ * K) * (τC * cdTilde.V g) *
+                (idKron (F.bondDim g) Kᴴ * actTensor (F.tensor g) b i) := by
+                  simp only [Matrix.mul_assoc]
+            _ = (K * (C i)ᴴ) * (τC * cdTilde.V g) *
+                (actTensor (F.tensor g) C i * idKron (F.bondDim g) Kᴴ) := by
+                  rw [hinterAdj i, hidK i]
+            _ = K * ((C i)ᴴ * (τC * cdTilde.V g) * actTensor (F.tensor g) C i) *
+                idKron (F.bondDim g) Kᴴ := by simp only [Matrix.mul_assoc]
+      _ = K * (∑ i, (C i)ᴴ * (τC * cdTilde.V g) * actTensor (F.tensor g) C i) *
+            idKron (F.bondDim g) Kᴴ := by simp only [Matrix.mul_sum, Matrix.sum_mul]
+      _ = K * (τC * cdTilde.V g) * idKron (F.bondDim g) Kᴴ := by
+          rw [← mixedAdjMapLM_apply, (hcdTilde g).2.1]
+  have hLsupp_ne : ∀ g : G, Lsupp g ≠ 0 := fun g h0 ↦ by
+    have htr : Matrix.trace ((τC * cdTilde.V g) * cdTilde.W g) = 1 := (hcdTilde g).2.2
+    have hLV0 : τC * cdTilde.V g = 0 := by
+      calc τC * cdTilde.V g
+          = (Kᴴ * K) * (τC * cdTilde.V g) * idKron (F.bondDim g) (Kᴴ * K) := by
+            rw [hKK, idKron_one, Matrix.one_mul, Matrix.mul_one]
+        _ = Kᴴ * (Lsupp g) * idKron (F.bondDim g) K := by
+            simp only [Lsupp, ← idKron_mul, Matrix.mul_assoc]
+        _ = 0 := by rw [h0, Matrix.mul_zero, Matrix.zero_mul]
+    rw [hLV0, Matrix.zero_mul, Matrix.trace_zero] at htr
+    exact zero_ne_one htr
+  have hex : ∀ g : G, ∃ w₀ : Matrix (Fin (F.bondDim g * k)) (Fin k) ℂ,
+      let cg : ℕ → ℂ := fun n ↦ Matrix.trace (Lsupp g * (adTilde n).W g)
+      Kraus.mixedMapLM (actTensor (F.tensor g) b) b w₀ = w₀ ∧
+      Matrix.trace (Lsupp g * w₀) = 1 ∧
+      (∀ᶠ n in atTop, cg n ≠ 0) ∧
+      Tendsto (fun n ↦ (cg n)⁻¹ • (adTilde n).W g) atTop (𝓝 w₀) ∧
+      Tendsto (fun n ↦ cg n • (σ n * (adTilde n).V g)) atTop (𝓝 (Lsupp g)) := by
+    intro g
+    let _ : NeZero (F.bondDim g) := ⟨(F.bondDim_pos g).ne'⟩
+    let Mg := Kraus.mixedMapLM (actTensor (F.tensor g) b) b
+    have hMg_simple : Mg.charpoly.rootMultiplicity 1 = 1 := by
+      rw [mixedMapLM_actTensor_charpoly_rootMultiplicity_eq (F.tensor g) b (hinvb g) one_ne_zero,
+        hbsimple]
+    have hMg_ev1 : Module.End.HasEigenvalue Mg 1 := by
+      rw [Module.End.hasEigenvalue_iff_isRoot_charpoly,
+        ← Polynomial.rootMultiplicity_pos Mg.charpoly_monic.ne_zero, hMg_simple]
+      exact Nat.zero_lt_one
+    obtain ⟨R0, hR0_mem, hR0_ne⟩ := Module.End.HasEigenvalue.exists_hasEigenvector hMg_ev1
+    have hMgR0 : Mg R0 = R0 := by
+      simpa only [one_smul] using Module.End.mem_eigenspace_iff.mp hR0_mem
+    let φg : Matrix (Fin (F.bondDim g * k)) (Fin k) ℂ →ₗ[ℂ] ℂ :=
+      { toFun := fun X ↦ Matrix.trace (Lsupp g * X)
+        map_add' := fun X Y ↦ by rw [Matrix.mul_add, Matrix.trace_add]
+        map_smul' := fun c X ↦ by rw [Matrix.mul_smul, Matrix.trace_smul]; rfl }
+    have hφg_ne : φg ≠ 0 := fun h0 ↦ by
+      have htr : Matrix.trace (Lsupp g * (Lsupp g)ᴴ) = 0 := by
+        simpa only [φg, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.zero_apply] using
+          DFunLike.congr_fun h0 (Lsupp g)ᴴ
+      have hsq : ∑ i, ∑ j, ‖Lsupp g i j‖ ^ 2 = 0 := by
+        simpa only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
+          Complex.re_sum, Complex.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im,
+          Complex.normSq_apply, Complex.norm_mul_self_eq_normSq, pow_two, mul_neg,
+          sub_neg_eq_add, Complex.zero_re] using congrArg Complex.re htr
+      apply hLsupp_ne g; ext i j
+      have hi : ∑ j', ‖Lsupp g i j'‖ ^ 2 = 0 :=
+        (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)).mp
+          hsq i (Finset.mem_univ i)
+      exact norm_eq_zero.mp (sq_eq_zero_iff.mp
+        ((Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ sq_nonneg _)).mp hi j (Finset.mem_univ j)))
+    have hφgM : φg.comp Mg = φg := by
+      ext X; change Matrix.trace (Lsupp g * Mg X) = Matrix.trace (Lsupp g * X)
+      rw [trace_mul_mixedMapLM, hLsupp_fix g]
+    have hpair0 : Matrix.trace (Lsupp g * R0) ≠ 0 :=
+      simpleEigenvalue_one_pairing_ne_zero Mg hMg_simple hR0_ne hMgR0 hφg_ne hφgM
+    let w₀ := (Matrix.trace (Lsupp g * R0))⁻¹ • R0
+    have hw₀_fix : Mg w₀ = w₀ := by change Mg (_ • R0) = _; rw [map_smul, hMgR0]
+    have hw₀_pair : Matrix.trace (Lsupp g * w₀) = 1 := by
+      rw [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ hpair0]
+    have hMadj_simple : (mixedAdjMapLM (actTensor (F.tensor g) b) b).charpoly.rootMultiplicity 1 =
+        1 := by rw [mixedAdjMapLM_charpoly_eq, hMg_simple]
+    have hBact_tend := tendsto_actTensor (F.tensor g) hB
+    let ψg : Matrix (Fin k) (Fin (F.bondDim g * k)) ℂ →ₗ[ℂ] ℂ :=
+      { toFun := fun Y ↦ Matrix.trace (Y * w₀)
+        map_add' := fun X Y ↦ by rw [Matrix.add_mul, Matrix.trace_add]
+        map_smul' := fun c X ↦ by rw [Matrix.smul_mul, Matrix.trace_smul]; rfl }
+    have hψgM : ψg.comp (mixedAdjMapLM (actTensor (F.tensor g) b) b) = ψg := by
+      ext Y; change Matrix.trace (mixedAdjMapLM (actTensor (F.tensor g) b) b Y * w₀) =
+        Matrix.trace (Y * w₀)
+      rw [← trace_mul_mixedMapLM, hw₀_fix]
+    have hWne : ∀ n, (adTilde n).W g ≠ 0 := fun n h0 ↦ by
+      have htr := (hadTilde n g).2.2; rw [h0, Matrix.mul_zero, Matrix.trace_zero] at htr
+      exact zero_ne_one htr
+    have hLne : ∀ n, σ n * (adTilde n).V g ≠ 0 := fun n h0 ↦ by
+      have htr := (hadTilde n g).2.2; rw [h0, Matrix.zero_mul, Matrix.trace_zero] at htr
+      exact zero_ne_one htr
+    have hWconv := tendsto_normalized_fixedPoint_matrix_entrywise
+      (fun n ↦ Kraus.mixedMapLM (actTensor (F.tensor g) (B n)) (B n)) Mg
+      (fun X i j ↦ tendsto_mixedMapLM_entry hBact_tend hB X i j)
+      hMg_simple hw₀_fix hφgM hw₀_pair (fun n ↦ (adTilde n).W g) hWne (fun n ↦ (hadTilde n g).1)
+    have hLconv := tendsto_normalized_fixedPoint_matrix_entrywise
+      (fun n ↦ mixedAdjMapLM (actTensor (F.tensor g) (B n)) (B n))
+      (mixedAdjMapLM (actTensor (F.tensor g) b) b)
+      (fun Y i j ↦ tendsto_mixedAdjMapLM_entry hBact_tend hB Y i j)
+      hMadj_simple (hLsupp_fix g) hψgM hw₀_pair
+      (fun n ↦ σ n * (adTilde n).V g) hLne (fun n ↦ (hadTilde n g).2.1)
+    let cg : ℕ → ℂ := fun n ↦ Matrix.trace (Lsupp g * (adTilde n).W g)
+    have hWpi : Tendsto (fun n ↦ (cg n)⁻¹ • (adTilde n).W g) atTop (𝓝 w₀) :=
+      tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ hWconv.2 i j
+    have hLpi : Tendsto (fun n ↦ (ψg (σ n * (adTilde n).V g))⁻¹ • (σ n * (adTilde n).V g))
+        atTop (𝓝 (Lsupp g)) :=
+      tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ hLconv.2 i j
+    have hprod_tr : Tendsto (fun n ↦ Matrix.trace
+        (((ψg (σ n * (adTilde n).V g))⁻¹ • (σ n * (adTilde n).V g)) *
+          ((cg n)⁻¹ • (adTilde n).W g))) atTop (𝓝 1) := by
+      rw [← hw₀_pair]; exact tendsto_matrix_trace (tendsto_matrix_mul hLpi hWpi)
+    have hinv_tend : Tendsto (fun n ↦ (ψg (σ n * (adTilde n).V g))⁻¹ * (cg n)⁻¹)
+        atTop (𝓝 (1 : ℂ)) := hprod_tr.congr fun n ↦ by
+      rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, Matrix.trace_smul,
+        smul_eq_mul, smul_eq_mul, (hadTilde n g).2.2, mul_one, mul_comm]
+    have hcd_tend : Tendsto (fun n ↦ cg n * ψg (σ n * (adTilde n).V g)) atTop (𝓝 (1 : ℂ)) := by
+      have hinv2 := hinv_tend.inv₀ one_ne_zero; rw [inv_one] at hinv2
+      exact hinv2.congr fun n ↦ by rw [mul_inv, inv_inv, inv_inv, mul_comm]
+    have hLscaled : Tendsto (fun n ↦ cg n • (σ n * (adTilde n).V g)) atTop (𝓝 (Lsupp g)) := by
+      have h1 := hcd_tend.smul hLpi; rw [one_smul] at h1
+      refine h1.congr' ?_
+      filter_upwards [hLconv.1] with n hdn
+      rw [smul_smul, mul_assoc, mul_inv_cancel₀ hdn, mul_one]
+    exact ⟨w₀, hw₀_fix, hw₀_pair, hWconv.1, hWpi, hLscaled⟩
+  choose w₀ hw₀ using hex
+  exact ⟨w₀, hw₀⟩
+
+private theorem tendsto_relative_lSymbol_one_of_limit_reduction
+    {G : Type} [Group G] {d D k : ℕ} (hDpos : 0 < D) (hkpos : 0 < k)
+    {F : GroupFamily G (Fin d)} (fd : FusionData F)
+    (B : ℕ → MPSTensor d k) (b : MPSTensor d k) (hB : Tendsto B atTop (𝓝 b))
+    (hBnorm : ∀ n, Kraus.IsNormal (B n)) (hinvB : ∀ n g, FixesMPV (F.tensor g) (B n))
+    (C : MPSTensor d D) (hCnorm : Kraus.IsNormal C) (hinvC : ∀ g, FixesMPV (F.tensor g) C)
+    (K : Matrix (Fin k) (Fin D) ℂ) (hKK : Kᴴ * K = 1) (hinter : ∀ i, Kᴴ * b i = C i * Kᴴ)
+    (cdTilde : ActionData F C) (adHat : ∀ n, ActionData F (B n))
+    (w₀ : ∀ g : G, Matrix (Fin (F.bondDim g * k)) (Fin k) ℂ)
+    (hadHat_W : ∀ g : G, Tendsto (fun n ↦ (adHat n).W g) atTop (𝓝 (w₀ g)))
+    (hlim_red : ∀ (g : G) (u : List (Fin d)),
+      cdTilde.V g * Kraus.evalWord (actTensor (F.tensor g) C) u *
+        (idKron (F.bondDim g) Kᴴ * w₀ g) = Kraus.evalWord C u * Kᴴ)
+    (g h : G) :
+    Tendsto (fun n ↦
+      (PermutationCochains.twoCochainEquiv.symm ((adHat n).lSymbol fd) () g h /
+        PermutationCochains.twoCochainEquiv.symm (cdTilde.lSymbol fd) () g h : ℂˣ).val)
+      atTop (𝓝 (1 : ℂ)) := by
+  classical
+  let lCd : ℂˣ := PermutationCochains.twoCochainEquiv.symm (cdTilde.lSymbol fd) () g h
+  let χg := F.bondDim g
+  let χh := F.bondDim h
+  obtain ⟨L₀, hL₀pos, hL₀inj⟩ := id hCnorm
+  let m : ℕ := 2 * (χg * χh * k) + 2 * (χg * χh * D) + 1
+  have hm_pos : 0 < m := by omega
+  have htotal := isNBlkInjective_mul_of_isNBlkInjective C hm_pos hL₀inj
+  obtain ⟨s, hs_ne⟩ := exists_evalWord_ne_zero_of_isNBlkInjective hDpos.ne' htotal
+  let w : List (Fin d) := List.ofFn s
+  have hw_len : w.length = m * L₀ := List.length_ofFn
+  have hm_le : m ≤ w.length := hw_len ▸ Nat.le_mul_of_pos_right m hL₀pos
+  have hw_gt_k : 2 * (χg * χh * k) < w.length := by dsimp only [m] at hm_le; omega
+  have hw_gt_D : 2 * (χg * χh * D) < w.length := by dsimp only [m] at hm_le; omega
+  obtain ⟨i₀, j₀, hij₀⟩ : ∃ i₀ j₀, Kraus.evalWord C w i₀ j₀ ≠ 0 := by
+    by_contra hall; push Not at hall; exact hs_ne (Matrix.ext fun i j ↦ hall i j)
+  let Lproj : Matrix (Fin D) (Fin (χg * χh * k)) ℂ := cdTilde.actV g h * idKron (χg * χh) Kᴴ
+  let actW₀ : Matrix (Fin (χg * χh * k)) (Fin k) ℂ :=
+    mulTensorAssocMatrix χg χh k * (idKron χg (w₀ h) * w₀ g)
+  let fuseW₀ : Matrix (Fin (χg * χh * k)) (Fin k) ℂ := kronId (fd.W g h) k * w₀ (g * h)
+  have hactW_tend : Tendsto (fun n ↦ actW (adHat n) g h) atTop (𝓝 actW₀) :=
+    tendsto_matrix_mul tendsto_const_nhds
+      (tendsto_matrix_mul (tendsto_idKron (hadHat_W h)) (hadHat_W g))
+  have hfuseW_tend : Tendsto (fun n ↦ fuseW fd (adHat n) g h) atTop (𝓝 fuseW₀) :=
+    tendsto_matrix_mul tendsto_const_nhds (hadHat_W (g * h))
+  have hLHS_lim : Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) b) w *
+      actW₀ * K = Kraus.evalWord C w := by
+    have hinner : idKron χg (cdTilde.V h) *
+        Kraus.evalWord (actTensor (F.tensor g) (actTensor (F.tensor h) C)) w *
+        idKron χg (idKron χh Kᴴ * w₀ h) =
+        Kraus.evalWord (actTensor (F.tensor g) C) w * idKron χg Kᴴ := by
+      rw [show w = List.ofFn s from rfl, evalWord_actTensor, evalWord_actTensor,
+        idKron_mul_submatrix_sum, submatrix_sum_mul_idKron, submatrix_sum_mul_idKron]
+      congr 1; refine Finset.sum_congr rfl fun t _ ↦ ?_; congr 1; exact hlim_red h (List.ofFn t)
+    have hassoc : mulTensorAssocInvMatrix χg χh D * idKron (χg * χh) Kᴴ *
+        mulTensorAssocMatrix χg χh k = idKron χg (idKron χh Kᴴ) := by
+      rw [assocInv_mul_idKron, Matrix.mul_assoc, mulTensorAssocInvMatrix_mul_matrix, Matrix.mul_one]
+    calc Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) b) w * actW₀ * K
+        = cdTilde.actV g h *
+            (idKron (χg * χh) Kᴴ *
+              Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) b) w) *
+            actW₀ * K := by simp only [Lproj, Matrix.mul_assoc]
+      _ = cdTilde.V g * idKron χg (cdTilde.V h) *
+            (mulTensorAssocInvMatrix χg χh D *
+              Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) C) w) *
+            idKron (χg * χh) Kᴴ *
+            mulTensorAssocMatrix χg χh k * idKron χg (w₀ h) * w₀ g * K := by
+          rw [idKron_mul_evalWord_actTensor_of_intertwine
+            (mulTensor (F.tensor g) (F.tensor h)) b C K hinter w]
+          simp only [ActionData.actV, actW₀, χg, χh, Matrix.mul_assoc]
+      _ = cdTilde.V g * idKron χg (cdTilde.V h) *
+            Kraus.evalWord (actTensor (F.tensor g) (actTensor (F.tensor h) C)) w *
+            (mulTensorAssocInvMatrix χg χh D * idKron (χg * χh) Kᴴ *
+              mulTensorAssocMatrix χg χh k) *
+            idKron χg (w₀ h) * w₀ g * K := by
+          rw [assocInvMatrix_mul_evalWord_actTensor_mulTensor (F.tensor g) (F.tensor h) C w]
+          simp only [χg, χh, Matrix.mul_assoc]
+      _ = cdTilde.V g * (idKron χg (cdTilde.V h) *
+            Kraus.evalWord (actTensor (F.tensor g) (actTensor (F.tensor h) C)) w *
+            idKron χg (idKron χh Kᴴ * w₀ h)) * w₀ g * K := by
+          rw [hassoc, Matrix.mul_assoc, Matrix.mul_assoc, ← idKron_mul]
+          simp only [Matrix.mul_assoc]
+      _ = (cdTilde.V g * Kraus.evalWord (actTensor (F.tensor g) C) w *
+            (idKron χg Kᴴ * w₀ g)) * K := by rw [hinner]; simp only [Matrix.mul_assoc]
+      _ = Kraus.evalWord C w * (Kᴴ * K) := by rw [hlim_red g w, Matrix.mul_assoc]
+      _ = Kraus.evalWord C w := by rw [hKK, Matrix.mul_one]
+  have hRHS_lim : Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) b) w *
+      fuseW₀ * K = (lCd : ℂ) • Kraus.evalWord C w := by
+    have hdress : cdTilde.actV g h *
+        Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) C) w =
+        (lCd : ℂ) • (cdTilde.fuseV fd g h *
+          Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) C) w) := by
+      have hSameC : MPTensor.SameMPV₂Pos (actTensor (mulTensor (F.tensor g) (F.tensor h)) C) C :=
+        ((hinvC g).mulTensor (hinvC h)).sameMPV₂Pos_actTensor (MPTensor.SameMPV₂Pos.refl C)
+      simpa only [lCd, ActionData.twoCochainEquiv_symm_lSymbol] using
+        (isReduction_actV_actW cdTilde g h).mul_evalWord_eq_dressedScalar_smul
+          (isReduction_fuseV_fuseW fd cdTilde g h) hCnorm hDpos hSameC w hw_gt_D
+    calc Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) b) w * fuseW₀ * K
+        = (cdTilde.actV g h *
+            Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) C) w) *
+            (idKron (χg * χh) Kᴴ * kronId (fd.W g h) k) * w₀ (g * h) * K := by
+          simp only [Lproj, fuseW₀, χg, χh, Matrix.mul_assoc]
+          rw [← Matrix.mul_assoc (idKron (F.bondDim g * F.bondDim h) Kᴴ)
+              (Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) b) w),
+            idKron_mul_evalWord_actTensor_of_intertwine
+              (mulTensor (F.tensor g) (F.tensor h)) b C K hinter w]
+          simp only [Matrix.mul_assoc]
+      _ = (lCd : ℂ) • (cdTilde.V (g * h) *
+            (kronId (fd.V g h) D *
+              Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) C) w *
+              kronId (fd.W g h) D) *
+            (idKron (F.bondDim (g * h)) Kᴴ * w₀ (g * h)) * K) := by
+          rw [hdress, ← kronId_mul_idKron (fd.W g h) Kᴴ]
+          simp only [ActionData.fuseV, Matrix.smul_mul, Matrix.mul_assoc]
+      _ = (lCd : ℂ) • (cdTilde.V (g * h) *
+            Kraus.evalWord (actTensor (F.tensor (g * h)) C) w *
+            (idKron (F.bondDim (g * h)) Kᴴ * w₀ (g * h)) * K) := by
+          rw [((fd.isReduction g h).actTensor_kronId C).evalWord w]
+      _ = (lCd : ℂ) • (Kraus.evalWord C w * (Kᴴ * K)) := by
+            rw [hlim_red (g * h) w, Matrix.mul_assoc]
+      _ = (lCd : ℂ) • Kraus.evalWord C w := by rw [hKK, Matrix.mul_one]
+  have hEvalW := tendsto_evalWord (tendsto_actTensor (mulTensor (F.tensor g) (F.tensor h)) hB) w
+  have hLHS_tend : Tendsto (fun n ↦
+      (Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (B n)) w *
+        actW (adHat n) g h * K) i₀ j₀) atTop (𝓝 (Kraus.evalWord C w i₀ j₀)) := by
+    have hm := tendsto_matrix_mul
+      (tendsto_matrix_mul (tendsto_matrix_mul (tendsto_const_nhds (x := Lproj)) hEvalW) hactW_tend)
+      (tendsto_const_nhds (x := K))
+    simpa only [hLHS_lim] using tendsto_matrix_entry hm i₀ j₀
+  have hRHS_tend : Tendsto (fun n ↦
+      (Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (B n)) w *
+        fuseW fd (adHat n) g h * K) i₀ j₀) atTop (𝓝 ((lCd : ℂ) * Kraus.evalWord C w i₀ j₀)) := by
+    have hm := tendsto_matrix_mul
+      (tendsto_matrix_mul (tendsto_matrix_mul (tendsto_const_nhds (x := Lproj)) hEvalW) hfuseW_tend)
+      (tendsto_const_nhds (x := K))
+    simpa only [hRHS_lim, Matrix.smul_apply, smul_eq_mul] using tendsto_matrix_entry hm i₀ j₀
+  have hdiv_tend : Tendsto (fun n ↦
+      (Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (B n)) w *
+        fuseW fd (adHat n) g h * K) i₀ j₀ /
+      ((Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (B n)) w *
+        actW (adHat n) g h * K) i₀ j₀ * (lCd : ℂ))) atTop (𝓝 (1 : ℂ)) := by
+    have hden_ne : Kraus.evalWord C w i₀ j₀ * (lCd : ℂ) ≠ 0 := mul_ne_zero hij₀ lCd.ne_zero
+    have h1 := hRHS_tend.div (hLHS_tend.mul tendsto_const_nhds) hden_ne
+    have hval : (lCd : ℂ) * Kraus.evalWord C w i₀ j₀ /
+        (Kraus.evalWord C w i₀ j₀ * (lCd : ℂ)) = 1 := by rw [mul_comm, div_self hden_ne]
+    rwa [hval] at h1
+  refine hdiv_tend.congr' ?_
+  filter_upwards [hLHS_tend.eventually_ne hij₀] with n hLn
+  have hrel := evalWord_mul_actW_eq_inv_lSymbol_smul fd (adHat n) (hBnorm n) hkpos (hinvB n)
+    g h w hw_gt_k
+  let lAd : ℂˣ := PermutationCochains.twoCochainEquiv.symm ((adHat n).lSymbol fd) () g h
+  have hrel_ij : (Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (B n)) w *
+      actW (adHat n) g h * K) i₀ j₀ =
+      (lAd : ℂ)⁻¹ *
+        (Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (B n)) w *
+          fuseW fd (adHat n) g h * K) i₀ j₀ := by
+    simpa only [lAd, Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_apply, smul_eq_mul,
+      Matrix.mul_assoc] using congrArg (fun M ↦ (Lproj * M * K) i₀ j₀) hrel
+  have hLn_ne : (lAd : ℂ) ≠ 0 := lAd.ne_zero
+  have hCd_ne : (lCd : ℂ) ≠ 0 := lCd.ne_zero
+  rw [hrel_ij] at hLn ⊢
+  change _ = (lAd / lCd : ℂˣ).val
+  rw [Units.val_div_eq_div_val]
+  have hRne : (Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (B n)) w *
+      fuseW fd (adHat n) g h * K) i₀ j₀ ≠ 0 := fun h0 ↦ by rw [h0, mul_zero] at hLn; exact hLn rfl
+  field_simp
+
 /-- Sequence stability of relative `L`-symbols across changing minimal bond dimensions:
 if `B n → b` is a convergent sequence of unital normal `F`-invariant tensors with faithful
 stationary densities `σ n → τ`, the limiting transfer operator has simple fixed eigenvalue one
@@ -522,178 +853,14 @@ theorem eventually_relative_lSymbol_isMulCoboundary₂_of_tendsto_unital
       (Kraus.isPositiveMap_mapLM b) (Kraus.map_one_of_isUnital b hbU) hbDim
   let Lsupp : ∀ g : G, Matrix (Fin k) (Fin (F.bondDim g * k)) ℂ := fun g ↦
     K * (τC * cdTilde.V g) * idKron (F.bondDim g) Kᴴ
-  have hLsupp_fix : ∀ g : G, mixedAdjMapLM (actTensor (F.tensor g) b) b (Lsupp g) = Lsupp g := by
-    intro g
-    simp only [mixedAdjMapLM_apply, Lsupp]
-    have hidK : ∀ i, idKron (F.bondDim g) Kᴴ * actTensor (F.tensor g) b i =
-        actTensor (F.tensor g) C i * idKron (F.bondDim g) Kᴴ := fun i ↦ by
-      rw [actTensor_apply, actTensor_apply, idKron_mul_submatrix_sum, submatrix_sum_mul_idKron]
-      simp only [hinter]
-    calc ∑ i, (b i)ᴴ * (K * (τC * cdTilde.V g) * idKron (F.bondDim g) Kᴴ) *
-            actTensor (F.tensor g) b i
-        = ∑ i, K * ((C i)ᴴ * (τC * cdTilde.V g) * actTensor (F.tensor g) C i) *
-            idKron (F.bondDim g) Kᴴ := by
-          refine Finset.sum_congr rfl fun i _ ↦ ?_
-          calc (b i)ᴴ * (K * (τC * cdTilde.V g) * idKron (F.bondDim g) Kᴴ) *
-                actTensor (F.tensor g) b i
-              = ((b i)ᴴ * K) * (τC * cdTilde.V g) *
-                (idKron (F.bondDim g) Kᴴ * actTensor (F.tensor g) b i) := by
-                  simp only [Matrix.mul_assoc]
-            _ = (K * (C i)ᴴ) * (τC * cdTilde.V g) *
-                (actTensor (F.tensor g) C i * idKron (F.bondDim g) Kᴴ) := by
-                  rw [hinterAdj i, hidK i]
-            _ = K * ((C i)ᴴ * (τC * cdTilde.V g) * actTensor (F.tensor g) C i) *
-                idKron (F.bondDim g) Kᴴ := by simp only [Matrix.mul_assoc]
-      _ = K * (∑ i, (C i)ᴴ * (τC * cdTilde.V g) * actTensor (F.tensor g) C i) *
-            idKron (F.bondDim g) Kᴴ := by simp only [Matrix.mul_sum, Matrix.sum_mul]
-      _ = K * (τC * cdTilde.V g) * idKron (F.bondDim g) Kᴴ := by
-          rw [← mixedAdjMapLM_apply, (hcdTilde g).2.1]
-  have hLsupp_ne : ∀ g : G, Lsupp g ≠ 0 := by
-    intro g h0
-    have htr : Matrix.trace ((τC * cdTilde.V g) * cdTilde.W g) = 1 := (hcdTilde g).2.2
-    have hLV0 : τC * cdTilde.V g = 0 := by
-      calc τC * cdTilde.V g
-          = (Kᴴ * K) * (τC * cdTilde.V g) * idKron (F.bondDim g) (Kᴴ * K) := by
-            rw [hKK, idKron_one, Matrix.one_mul, Matrix.mul_one]
-        _ = Kᴴ * (Lsupp g) * idKron (F.bondDim g) K := by
-            simp only [Lsupp, ← idKron_mul, Matrix.mul_assoc]
-        _ = 0 := by rw [h0, Matrix.mul_zero, Matrix.zero_mul]
-    rw [hLV0, Matrix.zero_mul, Matrix.trace_zero] at htr
-    exact zero_ne_one htr
-  have hex_w0 : ∀ g : G, ∃ w0 : Matrix (Fin (F.bondDim g * k)) (Fin k) ℂ,
-      Kraus.mixedMapLM (actTensor (F.tensor g) b) b w0 = w0 ∧
-      Matrix.trace (Lsupp g * w0) = 1 := by
-    intro g
-    let _ : NeZero (F.bondDim g) := ⟨(F.bondDim_pos g).ne'⟩
-    let Mg := Kraus.mixedMapLM (actTensor (F.tensor g) b) b
-    have hMg_simple : Mg.charpoly.rootMultiplicity 1 = 1 := by
-      rw [mixedMapLM_actTensor_charpoly_rootMultiplicity_eq (F.tensor g) b (hinvb g) one_ne_zero,
-        hbsimple]
-    have hMg_ev1 : Module.End.HasEigenvalue Mg 1 := by
-      rw [Module.End.hasEigenvalue_iff_isRoot_charpoly,
-        ← Polynomial.rootMultiplicity_pos Mg.charpoly_monic.ne_zero, hMg_simple]
-      exact Nat.zero_lt_one
-    obtain ⟨R0, hR0_mem, hR0_ne⟩ := Module.End.HasEigenvalue.exists_hasEigenvector hMg_ev1
-    have hMgR0 : Mg R0 = R0 := by
-      simpa only [one_smul] using Module.End.mem_eigenspace_iff.mp hR0_mem
-    let φ0 : Matrix (Fin (F.bondDim g * k)) (Fin k) ℂ →ₗ[ℂ] ℂ :=
-      { toFun := fun X ↦ Matrix.trace (Lsupp g * X)
-        map_add' := fun X Y ↦ by rw [Matrix.mul_add, Matrix.trace_add]
-        map_smul' := fun c X ↦ by rw [Matrix.mul_smul, Matrix.trace_smul]; rfl }
-    have hφ0_ne : φ0 ≠ 0 := by
-      intro h0
-      have htr : Matrix.trace (Lsupp g * (Lsupp g)ᴴ) = 0 := by
-        simpa only [φ0, LinearMap.coe_mk, AddHom.coe_mk, LinearMap.zero_apply] using
-          DFunLike.congr_fun h0 (Lsupp g)ᴴ
-      have hsq : ∑ i, ∑ j, ‖Lsupp g i j‖ ^ 2 = 0 := by
-        have hre := congrArg Complex.re htr
-        simpa only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
-          Complex.re_sum, Complex.star_def, Complex.mul_re, Complex.conj_re, Complex.conj_im,
-          Complex.normSq_apply, Complex.norm_mul_self_eq_normSq, pow_two, mul_neg,
-          sub_neg_eq_add, Complex.zero_re] using hre
-      apply hLsupp_ne g
-      ext i j
-      have hi : ∑ j', ‖Lsupp g i j'‖ ^ 2 = 0 :=
-        (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)).mp
-          hsq i (Finset.mem_univ i)
-      have hij : ‖Lsupp g i j‖ ^ 2 = 0 :=
-        (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ sq_nonneg _)).mp hi j (Finset.mem_univ j)
-      exact norm_eq_zero.mp (sq_eq_zero_iff.mp hij)
-    have hφ0Mg : φ0.comp Mg = φ0 := by
-      ext X
-      change Matrix.trace (Lsupp g * Mg X) = Matrix.trace (Lsupp g * X)
-      rw [trace_mul_mixedMapLM, hLsupp_fix g]
-    have hpair0 : Matrix.trace (Lsupp g * R0) ≠ 0 :=
-      simpleEigenvalue_one_pairing_ne_zero Mg hMg_simple hR0_ne hMgR0 hφ0_ne hφ0Mg
-    refine ⟨(Matrix.trace (Lsupp g * R0))⁻¹ • R0, ?_, ?_⟩
-    · change Mg ((Matrix.trace (Lsupp g * R0))⁻¹ • R0) = _
-      rw [map_smul, hMgR0]
-    · rw [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ hpair0]
-  choose w₀ hw₀_fix hw₀_pair using hex_w0
+  obtain ⟨w₀, hw₀_all⟩ := exists_limit_fixed_and_conv B b hB hinvb hbsimple C K hKK hinter
+    hinterAdj τC cdTilde hcdTilde σ adTilde hadTilde
   let cg : G → ℕ → ℂ := fun g n ↦ Matrix.trace (Lsupp g * (adTilde n).W g)
   have hconv_g : ∀ g : G,
       (∀ᶠ n in atTop, cg g n ≠ 0) ∧
       Tendsto (fun n ↦ (cg g n)⁻¹ • (adTilde n).W g) atTop (𝓝 (w₀ g)) ∧
-      Tendsto (fun n ↦ cg g n • (σ n * (adTilde n).V g)) atTop (𝓝 (Lsupp g)) := by
-    intro g
-    let _ : NeZero (F.bondDim g) := ⟨(F.bondDim_pos g).ne'⟩
-    have hMg_simple : (Kraus.mixedMapLM (actTensor (F.tensor g) b) b).charpoly.rootMultiplicity 1 =
-        1 := by
-      rw [mixedMapLM_actTensor_charpoly_rootMultiplicity_eq (F.tensor g) b (hinvb g) one_ne_zero,
-        hbsimple]
-    have hMadj_simple : (mixedAdjMapLM (actTensor (F.tensor g) b) b).charpoly.rootMultiplicity 1 =
-        1 := by
-      rw [mixedAdjMapLM_charpoly_eq, hMg_simple]
-    have hBact_tend : Tendsto (fun n ↦ actTensor (F.tensor g) (B n)) atTop
-        (𝓝 (actTensor (F.tensor g) b)) := tendsto_actTensor (F.tensor g) hB
-    let φg : Matrix (Fin (F.bondDim g * k)) (Fin k) ℂ →ₗ[ℂ] ℂ :=
-      { toFun := fun X ↦ Matrix.trace (Lsupp g * X)
-        map_add' := fun X Y ↦ by rw [Matrix.mul_add, Matrix.trace_add]
-        map_smul' := fun c X ↦ by rw [Matrix.mul_smul, Matrix.trace_smul]; rfl }
-    have hφgM : φg.comp (Kraus.mixedMapLM (actTensor (F.tensor g) b) b) = φg := by
-      ext X
-      change Matrix.trace (Lsupp g * Kraus.mixedMapLM (actTensor (F.tensor g) b) b X) =
-        Matrix.trace (Lsupp g * X)
-      rw [trace_mul_mixedMapLM, hLsupp_fix g]
-    let ψg : Matrix (Fin k) (Fin (F.bondDim g * k)) ℂ →ₗ[ℂ] ℂ :=
-      { toFun := fun Y ↦ Matrix.trace (Y * w₀ g)
-        map_add' := fun X Y ↦ by rw [Matrix.add_mul, Matrix.trace_add]
-        map_smul' := fun c X ↦ by rw [Matrix.smul_mul, Matrix.trace_smul]; rfl }
-    have hψgM : ψg.comp (mixedAdjMapLM (actTensor (F.tensor g) b) b) = ψg := by
-      ext Y
-      change Matrix.trace (mixedAdjMapLM (actTensor (F.tensor g) b) b Y * w₀ g) =
-        Matrix.trace (Y * w₀ g)
-      rw [← trace_mul_mixedMapLM, hw₀_fix g]
-    have hWne : ∀ n, (adTilde n).W g ≠ 0 := fun n h0 ↦ by
-      have htr := (hadTilde n g).2.2
-      rw [h0, Matrix.mul_zero, Matrix.trace_zero] at htr
-      exact zero_ne_one htr
-    have hLne : ∀ n, σ n * (adTilde n).V g ≠ 0 := fun n h0 ↦ by
-      have htr := (hadTilde n g).2.2
-      rw [h0, Matrix.zero_mul, Matrix.trace_zero] at htr
-      exact zero_ne_one htr
-    have hWconv := tendsto_normalized_fixedPoint_matrix_entrywise
-      (fun n ↦ Kraus.mixedMapLM (actTensor (F.tensor g) (B n)) (B n))
-      (Kraus.mixedMapLM (actTensor (F.tensor g) b) b)
-      (fun X i j ↦ tendsto_mixedMapLM_entry hBact_tend hB X i j)
-      hMg_simple (hw₀_fix g) hφgM (hw₀_pair g)
-      (fun n ↦ (adTilde n).W g) hWne (fun n ↦ (hadTilde n g).1)
-    have hLconv := tendsto_normalized_fixedPoint_matrix_entrywise
-      (fun n ↦ mixedAdjMapLM (actTensor (F.tensor g) (B n)) (B n))
-      (mixedAdjMapLM (actTensor (F.tensor g) b) b)
-      (fun Y i j ↦ tendsto_mixedAdjMapLM_entry hBact_tend hB Y i j)
-      hMadj_simple (hLsupp_fix g) hψgM (hw₀_pair g)
-      (fun n ↦ σ n * (adTilde n).V g) hLne (fun n ↦ (hadTilde n g).2.1)
-    have hWpi : Tendsto (fun n ↦ (cg g n)⁻¹ • (adTilde n).W g) atTop (𝓝 (w₀ g)) :=
-      tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ hWconv.2 i j
-    have hLpi : Tendsto (fun n ↦ (ψg (σ n * (adTilde n).V g))⁻¹ • (σ n * (adTilde n).V g))
-        atTop (𝓝 (Lsupp g)) :=
-      tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ hLconv.2 i j
-    have hprod_tr : Tendsto (fun n ↦ Matrix.trace
-        (((ψg (σ n * (adTilde n).V g))⁻¹ • (σ n * (adTilde n).V g)) *
-          ((cg g n)⁻¹ • (adTilde n).W g)))
-        atTop (𝓝 (Matrix.trace (Lsupp g * w₀ g))) :=
-      tendsto_matrix_trace (tendsto_matrix_mul hLpi hWpi)
-    rw [hw₀_pair g] at hprod_tr
-    have hinv_tend : Tendsto (fun n ↦ (ψg (σ n * (adTilde n).V g))⁻¹ * (cg g n)⁻¹)
-        atTop (𝓝 (1 : ℂ)) := by
-      refine hprod_tr.congr fun n ↦ ?_
-      rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, Matrix.trace_smul,
-        smul_eq_mul, smul_eq_mul, (hadTilde n g).2.2, mul_one, mul_comm]
-    have hcd_tend : Tendsto (fun n ↦ cg g n * ψg (σ n * (adTilde n).V g)) atTop (𝓝 (1 : ℂ)) := by
-      have hinv2 := hinv_tend.inv₀ one_ne_zero
-      rw [inv_one] at hinv2
-      refine hinv2.congr fun n ↦ ?_
-      rw [mul_inv, inv_inv, inv_inv, mul_comm]
-    have hLscaled : Tendsto (fun n ↦ cg g n • (σ n * (adTilde n).V g)) atTop (𝓝 (Lsupp g)) := by
-      have h1 : Tendsto (fun n ↦ (cg g n * ψg (σ n * (adTilde n).V g)) •
-          ((ψg (σ n * (adTilde n).V g))⁻¹ • (σ n * (adTilde n).V g)))
-          atTop (𝓝 ((1 : ℂ) • Lsupp g)) := hcd_tend.smul hLpi
-      rw [one_smul] at h1
-      refine h1.congr' ?_
-      filter_upwards [hLconv.1] with n hdn
-      rw [smul_smul, mul_assoc, mul_inv_cancel₀ hdn, mul_one]
-    exact ⟨hWconv.1, hWpi, hLscaled⟩
+      Tendsto (fun n ↦ cg g n • (σ n * (adTilde n).V g)) atTop (𝓝 (Lsupp g)) := fun g ↦
+    ⟨(hw₀_all g).2.2.1, (hw₀_all g).2.2.2.1, (hw₀_all g).2.2.2.2⟩
   have hlim_red : ∀ (g : G) (u : List (Fin d)),
       cdTilde.V g * Kraus.evalWord (actTensor (F.tensor g) C) u *
         (idKron (F.bondDim g) Kᴴ * w₀ g) = Kraus.evalWord C u * Kᴴ := by
@@ -763,179 +930,9 @@ theorem eventually_relative_lSymbol_isMulCoboundary₂_of_tendsto_unital
       Tendsto (fun n ↦
         (PermutationCochains.twoCochainEquiv.symm ((adHat n).lSymbol fd) () g h /
           PermutationCochains.twoCochainEquiv.symm (cdTilde.lSymbol fd) () g h : ℂˣ).val)
-        atTop (𝓝 (1 : ℂ)) := by
-    intro g h
-    let lCd : ℂˣ := PermutationCochains.twoCochainEquiv.symm (cdTilde.lSymbol fd) () g h
-    let χg := F.bondDim g
-    let χh := F.bondDim h
-    obtain ⟨L₀, hL₀pos, hL₀inj⟩ := id hCnorm
-    let m : ℕ := 2 * (χg * χh * k) + 2 * (χg * χh * D) + 1
-    have hm_pos : 0 < m := by omega
-    have htotal := isNBlkInjective_mul_of_isNBlkInjective C hm_pos hL₀inj
-    obtain ⟨s, hs_ne⟩ := exists_evalWord_ne_zero_of_isNBlkInjective hDpos.ne' htotal
-    let w : List (Fin d) := List.ofFn s
-    have hw_len : w.length = m * L₀ := List.length_ofFn
-    have hm_le : m ≤ w.length := hw_len ▸ Nat.le_mul_of_pos_right m hL₀pos
-    have hw_gt_k : 2 * (χg * χh * k) < w.length := by dsimp only [m] at hm_le; omega
-    have hw_gt_D : 2 * (χg * χh * D) < w.length := by dsimp only [m] at hm_le; omega
-    obtain ⟨i₀, j₀, hij₀⟩ : ∃ i₀ j₀, Kraus.evalWord C w i₀ j₀ ≠ 0 := by
-      by_contra hall
-      push Not at hall
-      exact hs_ne (Matrix.ext fun i j ↦ hall i j)
-    let Lproj : Matrix (Fin D) (Fin (χg * χh * k)) ℂ :=
-      cdTilde.actV g h * idKron (χg * χh) Kᴴ
-    let actW₀ : Matrix (Fin (χg * χh * k)) (Fin k) ℂ :=
-      mulTensorAssocMatrix χg χh k * (idKron χg (w₀ h) * w₀ g)
-    let fuseW₀ : Matrix (Fin (χg * χh * k)) (Fin k) ℂ :=
-      kronId (fd.W g h) k * w₀ (g * h)
-    have hactW_tend : Tendsto (fun n ↦ actW (adHat n) g h) atTop (𝓝 actW₀) :=
-      tendsto_matrix_mul tendsto_const_nhds
-        (tendsto_matrix_mul (tendsto_idKron (hadHat_W h)) (hadHat_W g))
-    have hfuseW_tend : Tendsto (fun n ↦ fuseW fd (adHat n) g h) atTop (𝓝 fuseW₀) :=
-      tendsto_matrix_mul tendsto_const_nhds (hadHat_W (g * h))
-    have hLHS_lim : Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) b) w *
-        actW₀ * K = Kraus.evalWord C w := by
-      have hinner : idKron χg (cdTilde.V h) *
-          Kraus.evalWord (actTensor (F.tensor g) (actTensor (F.tensor h) C)) w *
-          idKron χg (idKron χh Kᴴ * w₀ h) =
-          Kraus.evalWord (actTensor (F.tensor g) C) w * idKron χg Kᴴ := by
-        rw [show w = List.ofFn s from rfl, evalWord_actTensor, evalWord_actTensor,
-          idKron_mul_submatrix_sum, submatrix_sum_mul_idKron, submatrix_sum_mul_idKron]
-        congr 1
-        refine Finset.sum_congr rfl fun t _ ↦ ?_
-        congr 1
-        exact hlim_red h (List.ofFn t)
-      have hassoc : mulTensorAssocInvMatrix χg χh D * idKron (χg * χh) Kᴴ *
-          mulTensorAssocMatrix χg χh k = idKron χg (idKron χh Kᴴ) := by
-        rw [assocInv_mul_idKron, Matrix.mul_assoc, mulTensorAssocInvMatrix_mul_matrix,
-          Matrix.mul_one]
-      calc Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) b) w *
-              actW₀ * K
-          = cdTilde.actV g h *
-              (idKron (χg * χh) Kᴴ *
-                Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) b) w) *
-              actW₀ * K := by simp only [Lproj, Matrix.mul_assoc]
-        _ = cdTilde.V g * idKron χg (cdTilde.V h) *
-              (mulTensorAssocInvMatrix χg χh D *
-                Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) C) w) *
-              idKron (χg * χh) Kᴴ *
-              mulTensorAssocMatrix χg χh k * idKron χg (w₀ h) * w₀ g * K := by
-            rw [idKron_mul_evalWord_actTensor_of_intertwine
-              (mulTensor (F.tensor g) (F.tensor h)) b C K hinter w]
-            simp only [ActionData.actV, actW₀, χg, χh, Matrix.mul_assoc]
-        _ = cdTilde.V g * idKron χg (cdTilde.V h) *
-              Kraus.evalWord (actTensor (F.tensor g) (actTensor (F.tensor h) C)) w *
-              (mulTensorAssocInvMatrix χg χh D * idKron (χg * χh) Kᴴ *
-                mulTensorAssocMatrix χg χh k) *
-              idKron χg (w₀ h) * w₀ g * K := by
-            rw [assocInvMatrix_mul_evalWord_actTensor_mulTensor (F.tensor g) (F.tensor h) C w]
-            simp only [χg, χh, Matrix.mul_assoc]
-        _ = cdTilde.V g * (idKron χg (cdTilde.V h) *
-              Kraus.evalWord (actTensor (F.tensor g) (actTensor (F.tensor h) C)) w *
-              idKron χg (idKron χh Kᴴ * w₀ h)) * w₀ g * K := by
-            rw [hassoc, Matrix.mul_assoc, Matrix.mul_assoc, ← idKron_mul]
-            simp only [Matrix.mul_assoc]
-        _ = (cdTilde.V g * Kraus.evalWord (actTensor (F.tensor g) C) w *
-              (idKron χg Kᴴ * w₀ g)) * K := by
-            rw [hinner]; simp only [Matrix.mul_assoc]
-        _ = Kraus.evalWord C w * (Kᴴ * K) := by rw [hlim_red g w, Matrix.mul_assoc]
-        _ = Kraus.evalWord C w := by rw [hKK, Matrix.mul_one]
-    have hRHS_lim : Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) b) w *
-        fuseW₀ * K = (lCd : ℂ) • Kraus.evalWord C w := by
-      have hdress : cdTilde.actV g h *
-          Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) C) w =
-          (lCd : ℂ) • (cdTilde.fuseV fd g h *
-            Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) C) w) := by
-        have hSameC : MPTensor.SameMPV₂Pos
-            (actTensor (mulTensor (F.tensor g) (F.tensor h)) C) C :=
-          ((hinvC g).mulTensor (hinvC h)).sameMPV₂Pos_actTensor (MPTensor.SameMPV₂Pos.refl C)
-        simpa only [lCd, ActionData.twoCochainEquiv_symm_lSymbol] using
-          (isReduction_actV_actW cdTilde g h).mul_evalWord_eq_dressedScalar_smul
-            (isReduction_fuseV_fuseW fd cdTilde g h) hCnorm hDpos hSameC w hw_gt_D
-      calc Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) b) w *
-              fuseW₀ * K
-          = (cdTilde.actV g h *
-              Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) C) w) *
-              (idKron (χg * χh) Kᴴ * kronId (fd.W g h) k) * w₀ (g * h) * K := by
-            simp only [Lproj, fuseW₀, χg, χh, Matrix.mul_assoc]
-            rw [← Matrix.mul_assoc (idKron (F.bondDim g * F.bondDim h) Kᴴ)
-                (Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) b) w),
-              idKron_mul_evalWord_actTensor_of_intertwine
-                (mulTensor (F.tensor g) (F.tensor h)) b C K hinter w]
-            simp only [Matrix.mul_assoc]
-        _ = (lCd : ℂ) • (cdTilde.V (g * h) *
-              (kronId (fd.V g h) D *
-                Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) C) w *
-                kronId (fd.W g h) D) *
-              (idKron (F.bondDim (g * h)) Kᴴ * w₀ (g * h)) * K) := by
-            rw [hdress, ← kronId_mul_idKron (fd.W g h) Kᴴ]
-            simp only [ActionData.fuseV, Matrix.smul_mul, Matrix.mul_assoc]
-        _ = (lCd : ℂ) • (cdTilde.V (g * h) *
-              Kraus.evalWord (actTensor (F.tensor (g * h)) C) w *
-              (idKron (F.bondDim (g * h)) Kᴴ * w₀ (g * h)) * K) := by
-            rw [((fd.isReduction g h).actTensor_kronId C).evalWord w]
-        _ = (lCd : ℂ) • (Kraus.evalWord C w * (Kᴴ * K)) := by
-            rw [hlim_red (g * h) w, Matrix.mul_assoc]
-        _ = (lCd : ℂ) • Kraus.evalWord C w := by
-            rw [hKK, Matrix.mul_one]
-    have hEvalW : Tendsto (fun n ↦
-        Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (B n)) w)
-        atTop (𝓝 (Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) b) w)) :=
-      tendsto_evalWord (tendsto_actTensor (mulTensor (F.tensor g) (F.tensor h)) hB) w
-    have hLHS_tend : Tendsto (fun n ↦
-        (Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (B n)) w *
-          actW (adHat n) g h * K) i₀ j₀) atTop (𝓝 (Kraus.evalWord C w i₀ j₀)) := by
-      have hm := tendsto_matrix_mul
-        (tendsto_matrix_mul (tendsto_matrix_mul (tendsto_const_nhds (x := Lproj)) hEvalW)
-          hactW_tend)
-        (tendsto_const_nhds (x := K))
-      simpa only [hLHS_lim] using tendsto_matrix_entry hm i₀ j₀
-    have hRHS_tend : Tendsto (fun n ↦
-        (Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (B n)) w *
-          fuseW fd (adHat n) g h * K) i₀ j₀)
-        atTop (𝓝 ((lCd : ℂ) * Kraus.evalWord C w i₀ j₀)) := by
-      have hm := tendsto_matrix_mul
-        (tendsto_matrix_mul (tendsto_matrix_mul (tendsto_const_nhds (x := Lproj)) hEvalW)
-          hfuseW_tend)
-        (tendsto_const_nhds (x := K))
-      simpa only [hRHS_lim, Matrix.smul_apply, smul_eq_mul] using tendsto_matrix_entry hm i₀ j₀
-    have hdiv_tend : Tendsto (fun n ↦
-        (Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (B n)) w *
-          fuseW fd (adHat n) g h * K) i₀ j₀ /
-        ((Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (B n)) w *
-          actW (adHat n) g h * K) i₀ j₀ * (lCd : ℂ)))
-        atTop (𝓝 (1 : ℂ)) := by
-      have hden_ne : Kraus.evalWord C w i₀ j₀ * (lCd : ℂ) ≠ 0 :=
-        mul_ne_zero hij₀ lCd.ne_zero
-      have h1 := hRHS_tend.div (hLHS_tend.mul tendsto_const_nhds) hden_ne
-      have hval : (lCd : ℂ) * Kraus.evalWord C w i₀ j₀ /
-          (Kraus.evalWord C w i₀ j₀ * (lCd : ℂ)) = 1 := by
-        rw [mul_comm, div_self hden_ne]
-      rwa [hval] at h1
-    refine hdiv_tend.congr' ?_
-    filter_upwards [hLHS_tend.eventually_ne hij₀] with n hLn
-    have hrel := evalWord_mul_actW_eq_inv_lSymbol_smul fd (adHat n) (hBnorm n) hkpos (hinvB n)
-      g h w hw_gt_k
-    let lAd : ℂˣ := PermutationCochains.twoCochainEquiv.symm ((adHat n).lSymbol fd) () g h
-    have hrel_ij : (Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (B n)) w
-        * actW (adHat n) g h * K) i₀ j₀ =
-        (lAd : ℂ)⁻¹ *
-          (Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (B n)) w *
-            fuseW fd (adHat n) g h * K) i₀ j₀ := by
-      have hm := congrArg (fun M ↦ (Lproj * M * K) i₀ j₀) hrel
-      simpa only [lAd, Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_apply, smul_eq_mul,
-        Matrix.mul_assoc] using hm
-    have hLn_ne : (lAd : ℂ) ≠ 0 := lAd.ne_zero
-    have hCd_ne : (lCd : ℂ) ≠ 0 := lCd.ne_zero
-    rw [hrel_ij] at hLn ⊢
-    change _ = (lAd / lCd : ℂˣ).val
-    rw [Units.val_div_eq_div_val]
-    have hRne : (Lproj * Kraus.evalWord (actTensor (mulTensor (F.tensor g) (F.tensor h)) (B n)) w *
-        fuseW fd (adHat n) g h * K) i₀ j₀ ≠ 0 := by
-      intro h0
-      rw [h0, mul_zero] at hLn
-      exact hLn rfl
-    field_simp
+        atTop (𝓝 (1 : ℂ)) :=
+    tendsto_relative_lSymbol_one_of_limit_reduction hDpos hkpos fd B b hB hBnorm hinvB C hCnorm
+      hinvC K hKK hinter cdTilde adHat w₀ hadHat_W hlim_red
   have hcoc_hat : ∀ n, groupCohomology.IsMulCocycle₂
       (fun p : G × G ↦
         PermutationCochains.twoCochainEquiv.symm ((adHat n).lSymbol fd) () p.1 p.2 /

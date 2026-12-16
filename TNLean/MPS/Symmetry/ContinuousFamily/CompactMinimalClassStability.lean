@@ -694,7 +694,7 @@ private theorem isUnital_block_of_isUnital {α : Type*} [Fintype α] {D : ℕ}
     (A : MPTensor α (Fin D)) (hA : Kraus.IsUnital A) (L : ℕ) :
     Kraus.IsUnital (Kraus.block A L) := by
   have h : Kraus.mapLM (Kraus.block A L) 1 = 1 := by
-    rw [Kraus.transferMap_block, Module.End.pow_apply_eq_iterate,
+    rw [Kraus.transferMap_block, pow_apply_eq_iterate,
       Function.iterate_fixed
         (show Kraus.mapLM A 1 = 1 from Kraus.map_one_of_isUnital A hA)]
   change ∑ i, Kraus.block A L i * (Kraus.block A L i)ᴴ = 1

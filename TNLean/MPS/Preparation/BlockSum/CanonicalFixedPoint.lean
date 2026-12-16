@@ -36,7 +36,7 @@ private theorem exists_basisFixedPoint (h : IsLeftCanonicalBNTPresentation P)
       ∀ τ, τ ∈ densityMatrices (P.basisDim j) →
         Kraus.mapLM (P.basis j) τ = τ → τ = σ :=
 by
-  haveI : NeZero (P.basisDim j) := ⟨(h.basis_dim_pos j).ne'⟩
+  have : NeZero (P.basisDim j) := ⟨(h.basis_dim_pos j).ne'⟩
   exact IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible
     (Kraus.mapLM (P.basis j))
     (Kraus.isPositiveMap_mapLM (P.basis j))

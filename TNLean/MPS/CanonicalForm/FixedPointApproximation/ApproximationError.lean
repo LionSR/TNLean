@@ -180,7 +180,7 @@ theorem exists_norm_trace_prod_range_transferMatrix_sub_one_le (A : MPSTensor d 
     exact (hΨ _).trans (mul_le_mul_of_nonneg_left (hpos L) hK₃)
   set x := Real.exp (-γ / correlationLength lam₂)
   have hxq : Real.exp (-γ * q / correlationLength lam₂) = x ^ q := by
-    rw [← Real.exp_nat_mul]; congr 1; ring
+    rw [← Real.exp_natCast_mul]; congr 1; ring
   rw [hxq]
   set u := (M : ℝ) * x ^ q
   have hu : 0 ≤ u := by positivity
