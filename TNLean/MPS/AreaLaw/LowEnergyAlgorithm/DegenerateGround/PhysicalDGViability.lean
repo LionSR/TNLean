@@ -8,6 +8,11 @@ import QICLean.Spectral.LowEnergy.Coordinates
 import QICLean.Probability.Sampling.ViableSubspaceBootstrap
 import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
 import QICLean.Analysis.Subspace.ViableSubspace
+import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
+import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
+import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
 import QICLean.ManyBody.Sites.Lattice.Chain
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
@@ -32,7 +37,7 @@ open ManyBody (card_interval_le interval)
 
 section
 
-open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace
+open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace Matrix
 
 namespace TNLean.MPS.AreaLaw
 
@@ -137,7 +142,7 @@ section
 
 section
 
-open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace
+open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace Matrix
 
 namespace TNLean.MPS.AreaLaw
 
@@ -254,7 +259,7 @@ end
 
 section
 
-open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace
+open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace Matrix
 
 namespace TNLean.MPS.AreaLaw
 
@@ -350,7 +355,7 @@ end
 
 section
 
-open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace
+open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace Matrix
 
 namespace TNLean.MPS.AreaLaw
 
@@ -463,5 +468,184 @@ theorem exists_accuracy_physical_interval_family_and_bootstrap :
   · intro m hqm um ellm Dm
     convert hfamily L q m p r hqm hpr hrL Φ h0 h1 mu nu gamma
       hgamma hmu hnu hmunu hgap using 0
+
+/-- Absorb the finite dyadic entropy remainder into a uniform gap-dependent
+coefficient. Auxiliary to ALVV, arXiv:1602.08828v2, entropy conclusion of
+`thm:al-dg`, lines 1085–1087. -/
+theorem dg_entropy_coefficient_bound
+    (A g u S : ℝ) (r : ℕ) (hg : 0 < g) (hg1 : g ≤ 1) (hu : 1 ≤ u)
+    (hS : S ≤ Real.log (r : ℝ) +
+      676 * (22 * (A + 1) * (6 + 2 * Real.log (A + 1)) / g) * u ^ 3 +
+        54 * Real.log 2) :
+    S ≤ Real.log (r : ℝ) +
+      ((14872 * (A + 1) * (6 + 2 * Real.log (A + 1)) + 54) / g) * u ^ 3 := by
+  have hlog2 : Real.log 2 ≤ 1 := by
+    have h := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
+    norm_num at h ⊢
+    exact h
+  have hu3 : 1 ≤ u ^ 3 := by
+    simpa using pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1) hu 3
+  have hscale : 1 ≤ u ^ 3 / g := (le_div_iff₀ hg).2 (by linarith)
+  have hsmall : 54 * Real.log 2 ≤ (54 : ℝ) / g * u ^ 3 := by
+    calc
+      54 * Real.log 2 ≤ 54 * 1 := mul_le_mul_of_nonneg_left hlog2 (by norm_num)
+      _ ≤ 54 * (u ^ 3 / g) := mul_le_mul_of_nonneg_left hscale (by norm_num)
+      _ = 54 / g * u ^ 3 := by ring
+  calc
+    S ≤ Real.log (r : ℝ) +
+        676 * (22 * (A + 1) * (6 + 2 * Real.log (A + 1)) / g) * u ^ 3 +
+          54 * Real.log 2 := hS
+    _ ≤ Real.log (r : ℝ) +
+        676 * (22 * (A + 1) * (6 + 2 * Real.log (A + 1)) / g) * u ^ 3 +
+          54 / g * u ^ 3 := add_le_add_right hsmall _
+    _ = Real.log (r : ℝ) +
+        ((14872 * (A + 1) * (6 + 2 * Real.log (A + 1)) + 54) / g) * u ^ 3 := by ring
+
+/-- Every unit vector in the full original ground space has a uniform entropy
+bound at every actual interval. One universal constant is chosen before the
+chain, Hamiltonian, gap, interval and vector. The entropy is that of the
+original physical regional state; the proof uses its Schmidt coefficient
+matrix in the fixed actual tensor coordinates.
+Supporting the entropy conclusion of ALVV, arXiv:1602.08828v2,
+`thm:al-dg`, lines 1048–1099. The accuracy-dependent families and the bootstrap
+base use the same universal scale. No algorithmic or efficient matrix product
+representation is asserted.
+
+**Local fix (ground-space cutoff):** The original full ground space follows
+the proof of `t:ais`; the cutoff and viability boundary are documented at
+https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf. -/
+theorem exists_physical_dg_interval_entropy_bound :
+    ∃ Cbound : ℝ, 0 < Cbound ∧
+      ∀ (L q p r : ℕ), p ≤ r → r ≤ L →
+      ∀ (Φ : ManyBody.BondInteraction L q)
+        (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1) (mu nu gamma : ℝ),
+      0 < gamma →
+      let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
+      let hH : H.IsHermitian :=
+        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+      mu ∈ spectrum ℝ H → nu ∈ spectrum ℝ H → mu < nu →
+      (∀ z ∈ spectrum ℝ H, z = mu ∨ mu + gamma ≤ z) →
+      let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
+      let g := min gamma 1
+      let J := interval L p r
+      ∀ (ψ : EuclideanSpace ℂ (Fin L → Fin q)), ψ ∈ G → ‖ψ‖ = 1 →
+      ManyBody.regionEntropy ψ J ≤ Real.log (Module.finrank ℂ G : ℝ) +
+        Cbound / g * (1 + Real.log (q : ℝ) + Real.log (1 / g)) ^ 3 := by
+  classical
+  obtain ⟨A, hA, _hA21, hphysical⟩ :=
+    exists_accuracy_physical_interval_family_and_bootstrap
+  let cA : ℝ := 6 + 2 * Real.log (A + 1)
+  let Cbound : ℝ := 14872 * (A + 1) * cA + 54
+  have hA1 : 1 ≤ A + 1 := by linarith only [hA]
+  have hcA : 0 < cA := by
+    have hlog := Real.log_nonneg hA1
+    dsimp only [cA]
+    linarith only [hlog]
+  have hAp : 0 < A + 1 := lt_of_lt_of_le zero_lt_one hA1
+  have hC : 0 < Cbound := by
+    dsimp only [Cbound]
+    positivity
+  refine ⟨Cbound, hC, ?_⟩
+  intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH
+    hmu hnu hmunu hgap G g J ψ hψG hψ
+  let beta := fun _ : Fin L ↦ Fin q
+  let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
+  let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
+  let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
+    (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
+  let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
+    (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
+    (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+  let w := (Submodule.euclideanTensorEquiv (J → Fin q) ({v // v ∉ J} → Fin q)).symm (Tm ψ)
+  let Cψ := Matrix.schmidtCoeffMatrix (WithLp.ofLp w)
+  let hρ := Matrix.posSemidef_self_mul_conjTranspose Cψ
+  let u : ℝ := 1 + Real.log (q : ℝ) + Real.log (1 / g)
+  let ellq : ℕ := ⌈A * u ^ 2 / g⌉₊
+  let Dq : ℕ := (q * ellq ^ 2) ^ (22 * ellq)
+  obtain ⟨_hDq, _hlogDq, W0, hWdim, hW0, haccuracy⟩ :=
+    hphysical L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
+  have hq : 2 ≤ q :=
+    hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu)
+  have hq1 : 1 ≤ q := Nat.le_trans (by decide : 1 ≤ 2) hq
+  have hqR : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq1
+  have hg : 0 < g := lt_min hgamma (by norm_num)
+  have hg1 : g ≤ 1 := min_le_right gamma 1
+  have hu : 1 ≤ u := by
+    have hlogq := Real.log_nonneg hqR
+    have hlogg := Real.log_nonneg ((one_le_div hg).2 hg1)
+    dsimp only [u]
+    linarith only [hlogq, hlogg]
+  have hGne : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl
+  have hrG : 1 ≤ Module.finrank ℂ G := Submodule.one_le_finrank_iff.mpr hGne
+  let D : ℕ → ℕ := fun i ↦
+    let m := q * 2 ^ i
+    let ui : ℝ := 1 + Real.log (m : ℝ) + Real.log (1 / g)
+    let elli : ℕ := ⌈A * ui ^ 2 / g⌉₊
+    (m * elli ^ 2) ^ (22 * elli)
+  have hDzero : D 0 = Dq := by
+    simp only [D, pow_zero, mul_one, Dq, ellq, u]
+  have hqm (i : ℕ) : q ≤ q * 2 ^ i :=
+    Nat.le_mul_of_pos_right q (pow_pos (by decide : 0 < (2 : ℕ)) i)
+  have hD (i : ℕ) : 1 ≤ D i := by
+    obtain ⟨_hell, _hmD, hDi, _hlog, _hfamily⟩ := haccuracy (q * 2 ^ i) (hqm i)
+    exact Nat.le_trans (by decide : 1 ≤ 2) hDi
+  let K : ℝ := 22 * (A + 1) * cA / g
+  have hK : 0 ≤ K := by
+    dsimp only [K]
+    positivity
+  have hlogD (i : ℕ) : Real.log (D i : ℝ) ≤
+      K * (1 + Real.log ((q * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g)) ^ 3 := by
+    obtain ⟨_hell, _hmD, _hDi, hlog, _hfamily⟩ := haccuracy (q * 2 ^ i) (hqm i)
+    exact hlog
+  obtain ⟨hp, hsum, hentropy, htail_of_viable⟩ :=
+    Submodule.unit_cut_spectral_probability
+      (σ := J → Fin q) (β := {v // v ∉ J} → Fin q) Tm G ψ hψG hψ
+  let probability := hρ.isHermitian.eigenvalues₀
+  have htail (i : ℕ) (_hi : i < Fintype.card (J → Fin q)) :
+      (∑ a ∈ Finset.univ.filter (fun a : Fin (Fintype.card (J → Fin q)) ↦
+        Module.finrank ℂ G * D 0 ^ 24 * D i ^ 2 ≤ a.val), probability a) ≤
+          1 / (2 : ℝ) ^ (i + 1) := by
+    let m := q * 2 ^ i
+    obtain ⟨_hell, hmD, _hDi, _hlog, Fops, T, Delta, hTG, hGT,
+      _hdimT, _hDelta, hbudget, himprove⟩ := haccuracy m (hqm i)
+    have hbase : Module.finrank ℂ W0 ≤ Module.finrank ℂ G * D 0 ^ 24 := by
+      rw [hDzero]
+      convert hWdim.le using 0
+    have hbudget' : (D i : ℝ) ^ 12 * Delta ≤ 0.00001 := by
+      simpa only [show (0.00001 : ℝ) = 1 / 100000 by norm_num] using hbudget
+    have hspan := Submodule.viable_enlargement_of_close_improving_target
+      Tm G T W0 (Module.finrank ℂ G * D 0 ^ 24) m (D i) Delta
+      (hq1.trans (hqm i)) hmD hW0 hbase hGT hTG Fops hbudget'
+      (fun delta hdelta S hS ↦ himprove S delta hS hdelta)
+    obtain ⟨hspanDim, hspanViable⟩ := hspan
+    have hmR : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast (hq1.trans (hqm i))
+    have hdelta : (1 / (2 * (m : ℝ)) : ℝ) < 1 := by
+      apply (div_lt_one (by positivity : (0 : ℝ) < 2 * (m : ℝ))).2
+      linarith only [hmR]
+    have hmass := htail_of_viable (1 / (2 * (m : ℝ)))
+      (⨆ j : Fin (D i ^ 2), W0.map (Fops j).toLinearMap)
+      (Module.finrank ℂ G * D 0 ^ 24 * D i ^ 2) hdelta hspanDim hspanViable
+    have hdenomNat : 2 ^ (i + 1) ≤ 2 * (q * 2 ^ i) := by
+      rw [pow_succ]
+      have hmul := Nat.mul_le_mul_right (2 ^ i) hq1
+      nlinarith only [hmul]
+    have hdenom : (2 : ℝ) ^ (i + 1) ≤ 2 * (m : ℝ) := by
+      exact_mod_cast hdenomNat
+    exact hmass.trans (div_le_div_of_nonneg_left (by norm_num)
+      (pow_pos (by norm_num) (i + 1)) hdenom)
+  have hraw := Entropy.probabilityEntropy_le_of_logarithmic_rank_tail_bounds
+    q (Module.finrank ℂ G) g K D hq hrG hg hg1 hK hD hlogD probability hp hsum htail
+  have hrawEntropy : vonNeumannEntropy (Cψ * Cψᴴ) hρ.isHermitian ≤
+      Real.log (Module.finrank ℂ G : ℝ) + 676 * K * u ^ 3 + 54 * Real.log 2 := by
+    rw [hentropy]
+    exact hraw
+  have hcanonical := dg_entropy_coefficient_bound A g u
+    (vonNeumannEntropy (Cψ * Cψᴴ) hρ.isHermitian) (Module.finrank ℂ G)
+    hg hg1 hu hrawEntropy
+  have hactual : vonNeumannEntropy (Cψ * Cψᴴ) hρ.isHermitian =
+      ManyBody.regionEntropy ψ J :=
+    (Submodule.actualRegionSplit_marginal_and_entropy (n := fun _ : Fin L ↦ q) J ψ).2
+  rw [← hactual]
+  exact hcanonical
 end TNLean.MPS.AreaLaw
 end

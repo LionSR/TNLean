@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpRegionalLowDensityFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 import TNLean.MPS.Tensor.OpenMPS.NormalizedSequentialApproximation
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
@@ -21,7 +21,7 @@ import QICLean.Analysis.Subspace.ViableSubspace
 Combining the universal-constant capped-width viable subspace from
 `UniformBandwidthLowDensity` with the bandwidth-uniform independent approximation scales from
 `UniformBandwidthLowDensityParameters` and the budget-parameterized sharp regional family from
-`SharpRegionalLowDensityFamily`, one universal constant quantified before `etaLD > 0` controls
+`ChebyshevNestedViability`, one universal constant quantified before `etaLD > 0` controls
 fixed-cut Schmidt rank, global open-boundary MPS bond dimension, simultaneous designated-cut
 and global approximation by a single vector, and an approximate orthonormal MPS basis in every
 positive local dimension.
