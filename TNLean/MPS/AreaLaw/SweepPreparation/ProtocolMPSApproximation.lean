@@ -9,7 +9,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Fintype.BigOperators
 import QICLean.ManyBody.Hamiltonian.GroundSpace
 import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPlacement
-import TNLean.Network.SampledApproximation.SeparateArityCompression
+import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
 import TNLean.Network.DistributedContraction.IdentityBondCutRank
 import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 import Mathlib.Algebra.Order.BigOperators.Group.Finset

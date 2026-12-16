@@ -14,7 +14,6 @@ import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorCircuit
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorClock
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorConstruction
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorCorrected
-import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorDomainWall
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorFBC25
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorForward
 import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorPhase
