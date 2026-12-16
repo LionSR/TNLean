@@ -24,7 +24,6 @@ import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveSkewReduction
 import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockRootObstructions
-import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
 import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.LowRankRootRank

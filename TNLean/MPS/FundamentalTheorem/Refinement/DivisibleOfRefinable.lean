@@ -620,6 +620,55 @@ theorem isPDivisibleChannel_of_isPRefinable_toTensorFromBlocks
     exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable B μ hμ period hPer hp hRefine
   exact ⟨Kraus.mapLM R, Kraus.isChannel_mapLM R hR, hRoot⟩
 
+/-- **Single-block forward direction of Theorem 4.1 for periodic tensors.**
+If a left-canonical periodic tensor `B` is `p`-refinable (`p > 0`), then its transfer map is a
+`p`-divisible channel. Source: arXiv:1708.00029, Thm. 4.1, lines 715--818. -/
+theorem isPDivisibleChannel_of_isPRefinable_of_isPeriodic
+    {d D m p : ℕ} (B : MPSTensor d D) (hPer : IsPeriodic m B) (hp : 0 < p)
+    (hRef : IsPRefinable B p) : IsPDivisibleChannel (Kraus.mapLM B) p := by
+  classical
+  let B₁ : MPSTensor d (∑ _ : Fin 1, D) := MPTensor.toTensorFromBlocks (fun _ : Fin 1 => (1 : ℂ))
+    (fun _ : Fin 1 => B)
+  obtain ⟨R', hR'LC, hR'pow⟩ := exists_isLeftCanonical_transferMap_eq_pow_of_isPRefinable
+    (fun _ : Fin 1 => B) (fun _ : Fin 1 => (1 : ℂ)) (fun _ => by simp)
+    (fun _ : Fin 1 => m) (fun _ => hPer) hp (by
+      obtain ⟨A, W, hW, hcoeff⟩ := hRef
+      refine ⟨A, W, hW, fun N τ => (hcoeff N τ).trans (Finset.sum_congr rfl fun σ _ => ?_)⟩
+      congr 1; change mpv B σ = mpv B₁ σ
+      rw [show mpv B₁ σ = ∑ _ : Fin 1, (1 : ℂ) ^ N * mpv B σ from
+        mpv_toTensorFromBlocks_eq_sum _ _ σ]; simp)
+  let V : Matrix (Fin (∑ _ : Fin 1, D)) (Fin D) ℂ := MPSTensor.blockInclusion (fun _ => D) 0
+  have hVhV : (Vᴴ * V : Matrix (Fin D) (Fin D) ℂ) = 1 :=
+    MPSTensor.blockInclusion_conjTranspose_mul_self _ _
+  have hVVh : (V * Vᴴ : Matrix (Fin (∑ _ : Fin 1, D)) (Fin (∑ _ : Fin 1, D)) ℂ) = 1 :=
+    (Matrix.mul_eq_one_comm_of_card_eq _ _ ℂ (A := Vᴴ) (B := V) (by simp)).mp hVhV
+  have hConjT (T : MPSTensor d (∑ _ : Fin 1, D)) (X : Matrix (Fin D) (Fin D) ℂ) :
+      Kraus.mapLM (fun i => Vᴴ * T i * V) X = Vᴴ * Kraus.mapLM T (V * X * Vᴴ) * V := by
+    simp only [Kraus.transferMap_apply, Matrix.mul_sum, Matrix.sum_mul]
+    exact Finset.sum_congr rfl fun i _ => by simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+  let R : MPSTensor d D := fun i => Vᴴ * R' i * V
+  have hRLC : IsLeftCanonical R := by
+    unfold IsLeftCanonical Kraus.IsTP at hR'LC ⊢
+    rw [show ∑ i, (R i)ᴴ * R i = Vᴴ * (∑ i, (R' i)ᴴ * R' i) * V by
+      rw [Matrix.mul_sum, Matrix.sum_mul]; refine Finset.sum_congr rfl fun i _ => ?_
+      simp only [R, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+      rw [← Matrix.mul_assoc V Vᴴ, hVVh, Matrix.one_mul], hR'LC, Matrix.mul_one, hVhV]
+  have hBeq : B = fun i => Vᴴ * B₁ i * V := funext fun i => by
+    have hBi : B₁ i * V = V * B i := by simpa only [B₁, one_smul] using
+      MPSTensor.toTensorFromBlocks_mul_blockInclusion (fun _ : Fin 1 => (1 : ℂ)) (fun _ => B) 0 i
+    rw [Matrix.mul_assoc, hBi, ← Matrix.mul_assoc, hVhV, Matrix.one_mul]
+  have hRConj (n : ℕ) (X : Matrix (Fin D) (Fin D) ℂ) :
+      ((Kraus.mapLM R) ^ n) X = Vᴴ * (((Kraus.mapLM R') ^ n) (V * X * Vᴴ)) * V :=
+    Nat.rec (by simp only [pow_zero, one_apply_eq_self, ← Matrix.mul_assoc]
+                rw [hVhV, Matrix.one_mul, Matrix.mul_assoc, hVhV, Matrix.mul_one])
+      (fun n ih => by
+        rw [pow_succ', pow_succ', mul_apply_eq_comp, mul_apply_eq_comp, ih, hConjT R']
+        congr 3; simp only [← Matrix.mul_assoc]
+        rw [hVVh, Matrix.one_mul, Matrix.mul_assoc, hVVh, Matrix.mul_one]) n
+  exact ⟨Kraus.mapLM R, Kraus.isChannel_mapLM R hRLC, LinearMap.ext fun X => by
+    conv_lhs => rw [hBeq]
+    rw [hConjT B₁ X, hR'pow, hRConj p X]⟩
+
 end MPSTensor
 
 end DivisibleOfRefinable

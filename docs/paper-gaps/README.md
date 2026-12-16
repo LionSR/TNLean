@@ -1045,36 +1045,34 @@ note.
   positivity, and the primitive `(1, 3, 3, 1, 1)` self-loop rank-18/16/≤14
   family) are formalized in
   `TNLean/MPS/FundamentalTheorem/Refinement/NilpotentDeletionObstruction.lean`,
-  the irreducible qutrit (`D = 3`) root-rank bound is formalized in
-  `TNLean/MPS/FundamentalTheorem/Refinement/QutritRootRank.lean`, the
-  faithful complete-reducibility and general block-lifting root-rank theorems
-  closing the full unconditional multi-block `D = 3` Theorem 4.1 equivalence
-  and all reducible faithful `D = 4` roots are formalized in
-  `TNLean/MPS/FundamentalTheorem/Refinement/FaithfulBlockRootRank.lean`, and
-  the sharp minimal supplied-root obstructions (non-faithful `D = 3` with
+  the `M_3(ℂ)` all-singular classification and `d ≤ 3` / matrix-rank-`≤ 2`
+  word-expansion bounds are formalized in
+  `TNLean/MPS/FundamentalTheorem/Refinement/QutritRootRank.lean`, faithful
+  complete reducibility and `d ≤ 2` simultaneous block lifting are formalized
+  in `TNLean/MPS/FundamentalTheorem/Refinement/FaithfulBlockDecomp.lean`, the
+  sharp minimal supplied-root obstructions (non-faithful `D = 3` with
   rank `4 > 3`, and faithful multi-block irreducible-form-II `D = 6` with
   rank `9 > 8` and an alternative rank-`6` root) are formalized in
   `TNLean/MPS/FundamentalTheorem/Refinement/FaithfulBlockRootObstructions.lean`,
-  and the unrestricted multi-block lifting removing `hUnique3` across arbitrary
-  bond dimension `D` for all block-preserving roots with block dimensions `≤ 3`
-  (plus `(m - 1, 1)`-compressed irreducible single-block expansion for all `m ≥ 3`)
-  is formalized in
-  `TNLean/MPS/FundamentalTheorem/Refinement/MultiThreeBlockRootRank.lean`, and
+  the `(m - 1, 1)`-compressed irreducible single-block expansion for all
+  `m ≥ 3` and block-invariance/rank-nullity helpers are formalized in
+  `TNLean/MPS/FundamentalTheorem/Refinement/MultiThreeBlockRootRank.lean`,
   the complete `M_4(ℂ)` all-singular classification, linearized word expansion
   (`Matrix.wordExpand` / `Matrix.HasWordExpansion`), unconditional single- and
-  multi-block `D = 4` Theorem 4.1 equivalence, unrestricted arbitrary-`D`
-  multi-four-block lifting, and reducible faithful `D = 5` root-rank theorems
-  are formalized across
+  multi-block `D ≤ 4` Theorem 4.1 equivalence (covering all `D = 3` and `D = 4`
+  targets uniformly), unrestricted arbitrary-`D` multi-four-block lifting, and
+  reducible faithful `D = 5` root-rank theorems are formalized across
   `TNLean/MPS/FundamentalTheorem/Refinement/Quartic*.lean` (culminating in
-  `QuarticRootRank.lean`), and the arbitrary-dimension rectangular
+  `QuarticRootRank.lean`), the arbitrary-dimension rectangular
   matrix-rank-`≤ 2` `(n - 1, 1)`-compression, universal `dim S ≤ 4` and full
   left-right skew-symmetric (`S = P⁻¹ Skew_m(ℂ) Q⁻¹`, `m ≥ 3`) word expansion,
-  arbitrary-`D` faithful `choiRank ≤ 4` / target `choiRank ≤ 3` / irreducible
-  matrix-rank-`≤ 2` operator-span root-rank bounds, and unconditional single-
-  and multi-block qubit/qutrit (`d ≤ 3`) Theorem 4.1 equivalence across all
-  bond dimensions `D ∈ ℕ` are formalized in
+  and arbitrary-`D` faithful `choiRank ≤ 4` / irreducible matrix-rank-`≤ 2`
+  operator-span root-rank bounds are formalized in
   `TNLean/MPS/FundamentalTheorem/Refinement/RectRankTwoCompression.lean`,
-  `LowDimWordExpansion.lean`, and `LowRankRootRank.lean`, and the
+  `LowDimWordExpansion.lean`, and `LowRankRootRank.lean`, the unconditional
+  single- and multi-block qubit/qutrit/ququart (`d ≤ 4`) Theorem 4.1 equivalence
+  across all bond dimensions `D ∈ ℕ` is formalized in
+  `TNLean/MPS/FundamentalTheorem/Refinement/QuquartRootRank.lean`, and the
   general-dimension rectangular/square matrix-rank-`≤ 3` compression (`m, n ≥ 5`),
   codimension-two `(d - 2, 1)`-compressed normal form, step-two expansion, and
   `dim â ∈ {1, d - 2, d - 1}` word expansion (`d ≥ 5`), plus full quintic (`D = 5`)

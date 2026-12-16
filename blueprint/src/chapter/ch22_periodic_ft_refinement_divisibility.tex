@@ -1045,20 +1045,19 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    If every $M\in S$ has rank at most one, fix $A\in S$ and $w\in\C^3$ with
-    $a=Aw\neq 0$. If $\range B\subseteq\C a$ for all $B\in S$, any nonzero
-    $y\in\C^3$ orthogonal to $a$ under the bilinear pairing satisfies
-    $B^{\mathsf T}y=0$ for all $B\in S$. Otherwise some $B_0\in S$ satisfies
-    $\range B_0\not\subseteq\C a$. For any $B\in S$ with
-    $\range B\not\subseteq\C a$, the rank-at-most-one condition on $A+B$
-    forces $\ker A\subseteq\ker B$; for any $C\in S$ with
-    $\range C\subseteq\C a$, the sum $B_0+C$ has range outside $\C a$, whence
-    $\ker A\subseteq\ker B_0\cap\ker(B_0+C)\subseteq\ker C$. Thus any nonzero
-    $x\in\ker A$ is a common right kernel vector of $S$.
+    \uses{lem:periodic_rect_rank_two_compression,lem:periodic_quartic_algebraic_preliminaries}
+    If every $M\in S$ has rank at most one,
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) yields either a
+    nonzero $a\in\C^3$ with $\range B\subseteq\C a$ for all $B\in S$ (whence
+    any nonzero $y\in\C^3$ orthogonal to $a$ under the bilinear pairing
+    satisfies $B^{\mathsf T}y=0$ for all $B\in S$), or a two-dimensional
+    subspace $V\subseteq\C^3$ annihilated by every $B\in S$ (giving a nonzero
+    common right kernel vector $x\in V$).
 
-    Otherwise choose $A\in S$ of rank two and invertible $P,Q\in M_3(\C)$ with
-    $PAQ=E=\diag(1,1,0)$, and pass to $S'=PSQ$. For every $B\in S'$, expanding
-    $\det(tE+B)=0$ at $t=0,\pm 1$ gives $B_{22}=0$,
+    Otherwise choose $A\in S$ of rank two;
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) gives invertible
+    $P,Q\in M_3(\C)$ with $PAQ=E=\diag(1,1,0)$, and we pass to $S'=PSQ$. For
+    every $B\in S'$, expanding $\det(tE+B)=0$ at $t=0,\pm 1$ gives $B_{22}=0$,
     $v(B)^{\mathsf T}u(B)=0$, and
     \begin{align}
         B_{20}B_{01}B_{12}-B_{20}B_{11}B_{02}
@@ -1070,161 +1069,19 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $\dim\range u=1$ and $v\not\equiv 0$, choosing invertible $P_2,Q_2$ acting
     on $\C^2\oplus\C$ puts every $M\in P_2S'Q_2$ into the form
     $M_{22}=M_{12}=M_{20}=0$, so $\det M=M_{02}M_{21}M_{10}=0$ with $M_{02}$
-    and $M_{21}$ not identically zero forces $M_{10}=0$ identically; hence
-    every $M\in P_2S'Q_2$ maps $\{x\in\C^3:x_1=0\}$ into $\C e_0$. Finally,
-    if $\dim\range u=2$, polarizing $v^{\mathsf T}u=0$ on preimages $A_0,A_1$
-    of the standard basis of $\C^2$ gives
+    and $M_{21}$ not identically zero forces $M_{10}=0$ identically by
+    Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1); hence every
+    $M\in P_2S'Q_2$ maps $\{x\in\C^3:x_1=0\}$ into $\C e_0$. Finally, if
+    $\dim\range u=2$, polarizing $v^{\mathsf T}u=0$ on preimages $A_0,A_1$ of
+    the standard basis of $\C^2$ gives
     $v(B)=(-\kappa B_{12},\kappa B_{02})^{\mathsf T}$ with $\kappa\neq 0$.
     Substituting into the cubic identity gives
     $B_{10}B_{02}^2+(B_{11}-B_{00})B_{02}B_{12}-B_{01}B_{12}^2=0$ on $S'$.
     Normalizing $M_0=A_0-(A_0)_{00}E$ and $M_1=A_1-(A_1)_{11}E$ and testing
     $K+sM_0+tM_1$ for $K\in\ker u$ determines $M_0,M_1$ and shows
     $S'=\spn\{E,M_0,M_1\}$, after which an explicit invertible $P_1$ sends
-    $S'$ onto $\{K\in M_3(\C):K^{\mathsf T}=-K\}$. Pulling back along
-    $P,Q$ yields the four cases for $S$.
-\end{proof}
-
-\begin{lemma}[Square surjectivity for skew-equivalent qutrit subspaces]
-    \label{lem:periodic_qutrit_skew_square}
-    \lean{Matrix.mul_self_eq_top_of_equiv_skew_fin_three}
-    \leanok
-    If $S\subseteq M_3(\C)$ and invertible $P,Q\in M_3(\C)$ satisfy
-    $PSQ=\{K\in M_3(\C):K^{\mathsf T}=-K\}$, then $S^2=M_3(\C)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Suppose a linear functional $\varphi(X)=\tr(C_0X)$ vanishes on $S^2$. Put
-    $R=Q^{-1}P^{-1}$ and $C=Q^{-1}C_0P^{-1}$. For all skew-symmetric
-    $A,B\in M_3(\C)$, the matrices $P^{-1}AQ^{-1}$ and $P^{-1}BQ^{-1}$ lie in
-    $S$, so
-    \begin{align}
-        0=\tr\bigl(C_0(P^{-1}AQ^{-1})(P^{-1}BQ^{-1})\bigr)
-        =\tr\bigl((RBC)A\bigr). \notag
-    \end{align}
-    Testing $A=E_{ji}-E_{ij}$ shows that $RBC$ is symmetric for every
-    skew-symmetric $B$. Setting $D=C(R^{-1})^{\mathsf T}$ and multiplying on
-    the left by $R^{-1}$ and on the right by $(R^{-1})^{\mathsf T}$ yields
-    $BD+D^{\mathsf T}B=0$ for every skew-symmetric $B$. Evaluating on the
-    basis $E_{01}-E_{10}$, $E_{02}-E_{20}$, $E_{12}-E_{21}$ forces $D=0$,
-    whence $C=0$, $C_0=0$, and $\varphi=0$. Thus $S^2=M_3(\C)$.
-\end{proof}
-
-\begin{lemma}[Word-span dimension growth for irreducible qutrit subspaces]
-    \label{lem:periodic_qutrit_irreducible_word_span}
-    \lean{Matrix.exists_isUnit_mem_sq_and_finrank_le_sq_of_irreducible_fin_three,
-        Matrix.finrank_le_pow_of_irreducible_fin_three}
-    \leanok
-    Let $S\subseteq M_3(\C)$ be a complex linear subspace acting irreducibly
-    on $\C^3$ (the only subspaces $W\subseteq\C^3$ with $SW\subseteq W$ are
-    $\{0\}$ and $\C^3$). Then $\dim S\le\dim S^2$, the square $S^2$ contains
-    an invertible matrix, and consequently $\dim S\le\dim S^p$ for every $p>0$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:periodic_qutrit_all_singular_classification,lem:periodic_qutrit_skew_square}
-    If $S$ contains an invertible matrix $X$, left multiplication by $X^{p-1}$
-    maps $S$ injectively into $S^p$, so $\dim S\le\dim S^p$. Otherwise every
-    matrix in $S$ is singular and
-    Lemma~\ref{lem:periodic_qutrit_all_singular_classification} applies.
-    Irreducibility excludes nonzero common right or left kernel vectors, since
-    a common right kernel is $S$-invariant and the bilinear orthogonal
-    complement of a common left kernel is an $S$-invariant hyperplane. If $S$
-    is left-right equivalent to the skew-symmetric matrices,
-    Lemma~\ref{lem:periodic_qutrit_skew_square} gives $S^2=M_3(\C)$, so
-    $\dim S\le\dim S^2$ and $\Id\in S^2$.
-
-    In the remaining $(2,1)$-compression case $SV_2\subseteq W_1$ with
-    $\dim V_2=2$ and $\dim W_1=1$, irreducibility forces $V_2\cap W_1=\{0\}$,
-    for otherwise $W_1\subseteq V_2$ would make $V_2$ a nontrivial
-    $S$-invariant subspace. Conjugating $S$ by a basis matrix adapted to
-    $V_2\oplus W_1$ yields a conjugate irreducible subspace $S_0\subseteq M_3(\C)$
-    whose elements all have vanishing upper-left $2\times 2$ block, hence
-    $\dim S_0\le 5$. Irreducibility forces both $(M_{02},M_{12})$ and
-    $(M_{20},M_{21})$ to surject onto $\C^2$ on $S_0$, supplying
-    $A_0,A_1,B_0,B_1\in S_0$ realizing the standard basis vectors in the last
-    column and last row. The four products $A_iB_j\in S_0^2$ have the four
-    standard $2\times 2$ matrix units as their upper-left blocks and are
-    therefore linearly independent, giving $\dim S_0^2\ge 4$. If
-    $\dim S_0=5$, then $S_0$ contains all five matrix units $E_{i2}$ and
-    $E_{2j}$, so $S_0^2$ contains every $E_{ij}=E_{i2}E_{2j}$ and
-    $S_0^2=M_3(\C)$; hence $\dim S_0\le\dim S_0^2$ in all cases.
-
-    Moreover $S_0^2$ contains an invertible matrix. Suppose for contradiction
-    that $\det P=0$ for every $P\in S_0^2$, and set
-    $H_0=A_0B_0+A_1B_1\in S_0^2$. Its upper-left $2\times 2$ block is the
-    identity, $(H_0)_{02}=(B_0)_{22}$, $(H_0)_{12}=(B_1)_{22}$,
-    $(H_0)_{20}=(A_0)_{22}$, and $(H_0)_{21}=(A_1)_{22}$, so $\det H_0=0$
-    forces $(H_0)_{22}=a_0b_0+a_1b_1$ where $a_i=(A_i)_{22}$ and
-    $b_j=(B_j)_{22}$. Expanding $\det(H_0+Z)+\det(-H_0+Z)-2\det Z=0$ for
-    $Z\in S_0^2$ yields the linear relation
-    \begin{align}
-        Z_{22}-a_0Z_{02}-a_1Z_{12}-b_0Z_{20}-b_1Z_{21}
-        +\sum_{i,j\in\{0,1\}}a_ib_jZ_{ij}=0. \notag
-    \end{align}
-    Evaluating at $Z=B_0A_0$, $B_0A_1$, and $B_1A_1$ gives
-    $\alpha_0\beta_0+1=0$, $\alpha_0\beta_1=0$, and $\alpha_1\beta_1+1=0$,
-    where $\alpha_i=(B_i)_{22}-a_0(B_i)_{02}-a_1(B_i)_{12}$ and
-    $\beta_j=(A_j)_{22}-b_0(A_j)_{20}-b_1(A_j)_{21}$, a contradiction.
-
-    Conjugating back gives $\dim S\le\dim S^2$ and an invertible element
-    $G\in S^2$. For odd $p=2k+1$, left multiplication by $G^k\in S^{2k}$
-    injects $S$ into $S^p$; for even $p=2k+2$, left multiplication by
-    $G^k\in S^{2k}$ injects $S^2$ into $S^p$, giving
-    $\dim S\le\dim S^2\le\dim S^p$.
-\end{proof}
-
-\begin{lemma}[Unconditional root Choi-rank bound for irreducible qutrit maps]
-    \label{lem:periodic_qutrit_root_rank}
-    \lean{Channel.choiRank_le_pow_of_irreducible_fin_three,
-        Channel.choiRank_le_pow_of_irreducible_pow_fin_three}
-    \leanok
-    Let $\mathcal F$ be a completely positive linear endomorphism of $M_3(\C)$
-    and let $p>0$. If $\mathcal F$ is irreducible, or if $\mathcal F^p$ is
-    irreducible, then
-    \begin{align}
-        \operatorname{rank}C_{\mathcal F}\le
-        \operatorname{rank}C_{\mathcal F^p}. \notag
-    \end{align}
-    Neither unitality nor invertibility of $\mathcal F^p$ is required.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:periodic_qutrit_irreducible_word_span,thm:periodic_choi_rank_kraus_span,thm:periodic_irreducible_root_constraints}
-    Choose a minimal Kraus family $K$ for $\mathcal F$, so that
-    $\mathcal F=\E_K$ and $\mathcal F^p=\E_{K^{(p)}}$. If $\mathcal F^p$ is
-    irreducible, Lemma~\ref{thm:periodic_irreducible_root_constraints} implies
-    that $K$---and hence $\mathcal F$---is irreducible. The Kraus span
-    $S=\spn\{K_i\}\subseteq M_3(\C)$ therefore acts irreducibly on $\C^3$, and
-    its $p$-th product $S^p$ is the Kraus span of $K^{(p)}$. Applying
-    Theorem~\ref{thm:periodic_choi_rank_kraus_span} and
-    Lemma~\ref{lem:periodic_qutrit_irreducible_word_span} yields
-    \begin{align}
-        \operatorname{rank}C_{\mathcal F}
-        =\dim S
-        \le\dim S^p
-        =\operatorname{rank}C_{\mathcal F^p}. \notag
-    \end{align}
-\end{proof}
-
-\begin{lemma}[Unconditional refinement for irreducible qutrit tensors]
-    \label{lem:periodic_qutrit_refinement}
-    \lean{MPSTensor.isPRefinable_of_cp_root_of_irreducible_fin_three,
-        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_irreducible_fin_three}
-    \leanok
-    \uses{def:p_refinable,def:p_divisible_channel}
-    Let $B$ have physical dimension $d$ and bond dimension three, with
-    irreducible transfer map $\E_B$, and let $p>0$. If $\E_B=\mathcal F^p$ for
-    a completely positive map $\mathcal F$ on $M_3(\C)$---and in particular if
-    $\E_B$ is $p$-divisible---then $B$ is $p$-refinable, without unitality,
-    invertibility, or root-rank assumptions.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:periodic_qutrit_root_rank,lem:periodic_refinement_from_choi_rank_bound}
-    By Lemma~\ref{lem:periodic_qutrit_root_rank},
-    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}=\operatorname{rank}C_{\E_B}$.
-    Lemma~\ref{lem:periodic_refinement_from_choi_rank_bound} then yields that
-    $B$ is $p$-refinable.
+    $S'$ onto $\{K\in M_3(\C):K^{\mathsf T}=-K\}$. Pulling back along $P,Q$
+    yields the four cases for $S$.
 \end{proof}
 
 \begin{lemma}[Refinement from a root bounded by the target Choi rank]
@@ -1353,77 +1210,24 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $S$ into $S^p$.
 \end{proof}
 
-\begin{lemma}[Root Choi-rank bounds for faithful qutrit and reducible faithful quartic channels]
-    \label{lem:periodic_faithful_qutrit_and_quartic_root_rank}
-    \lean{Channel.choiRank_le_pow_of_faithful_fin_three,
-        Channel.choiRank_le_pow_of_faithful_pow_fin_three,
-        Channel.choiRank_le_pow_of_faithful_not_irreducible_fin_four,
-        Channel.choiRank_le_pow_of_faithful_pow_not_irreducible_fin_four,
-        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_faithful_fin_three,
-        MPSTensor.isPRefinable_of_reducible_channel_root_of_faithful_fin_four}
-    \leanok
-    \uses{def:p_divisible_channel,def:p_refinable}
-    Let $p>0$.
-    \begin{enumerate}
-        \item Every channel $\mathcal F$ on $M_3(\C)$ such that $\mathcal F$ or
-              $\mathcal F^p$ fixes a positive definite matrix satisfies
-              $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
-              In particular, for every qutrit tensor $B$ whose transfer map
-              fixes a positive definite matrix, $p$-divisibility of $\E_B$
-              implies $p$-refinability of $B$.
-        \item Every reducible channel $\mathcal F$ on $M_4(\C)$ such that
-              $\mathcal F$ or $\mathcal F^p$ fixes a positive definite matrix
-              satisfies
-              $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
-              In particular, for every tensor $B$ of bond dimension four whose
-              transfer map fixes a positive definite matrix, the existence of
-              any reducible channel root $\mathcal F$ with $\E_B=\mathcal F^p$
-              implies that $B$ is $p$-refinable, narrowing the $D=4$ converse
-              strictly to irreducible channel roots.
-    \end{enumerate}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:periodic_faithful_complete_reducibility,lem:periodic_unrestricted_multi_three_block_lifting,lem:periodic_refinement_from_choi_rank_bound}
-    Choose a minimal left-canonical Kraus family $K$ for $\mathcal F$ and apply
-    Lemma~\ref{lem:periodic_faithful_complete_reducibility} to obtain
-    irreducible left-canonical blocks of positive dimensions summing to $D$.
-    For $D=3$, every positive partition is $(3)$, $(2,1)$, or $(1,1,1)$, so
-    every block has $d_k\le 3$. For $D=4$
-    with $\mathcal F$ reducible, the decomposition must have $r\ge 2$ blocks
-    (since a single isometric block would make $\mathcal F$ irreducible), so
-    the partition is $(3,1)$, $(2,2)$, $(2,1,1)$, or $(1,1,1,1)$, again with
-    every $d_k\le 3$. In both cases
-    Lemma~\ref{lem:periodic_unrestricted_multi_three_block_lifting} gives
-    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$,
-    and Lemma~\ref{lem:periodic_refinement_from_choi_rank_bound} concludes
-    $p$-refinability of $B$.
-\end{proof}
-
-\begin{lemma}[Single-block subspace-product expansion for $(d-1,1)$-compressed and $d\le 3$ irreducible subspaces]
+\begin{lemma}[Single-block subspace-product expansion for $(d-1,1)$-compressed irreducible subspaces]
     \label{lem:periodic_single_block_subspace_product_expansion}
     \lean{Matrix.exists_isUnit_mem_sq_of_compressed_pred_one,
-        Matrix.finrank_le_finrank_mul_add_mul_of_compressed_pred_one,
-        Matrix.finrank_le_finrank_mul_add_mul_of_irreducible_le_three}
+        Matrix.finrank_le_finrank_mul_add_mul_of_compressed_pred_one}
     \leanok
-    Let $S_0\subseteq M_d(\C)$ be an irreducible complex matrix subspace.
-    \begin{enumerate}
-        \item Suppose $d\ge 3$ and $S_0$ is $(d-1,1)$-compressed, meaning there
-              exist subspaces $V,W\subseteq\C^d$ with $\dim V=d-1$, $\dim W=1$,
-              and $MV\subseteq W$ for all $M\in S_0$. Then $S_0^2$ contains an
-              invertible matrix, and every linear subspace $K\subseteq S_0$
-              satisfies
-              \begin{align}
-                  \dim K \le \dim(S_0 K + K S_0). \notag
-              \end{align}
-        \item Suppose $d\le 3$. Then every linear subspace $K\subseteq S_0$
-              satisfies $\dim K\le\dim(S_0 K + K S_0)$.
-    \end{enumerate}
+    Let $d\ge 3$ and let $S_0\subseteq M_d(\C)$ be an irreducible
+    $(d-1,1)$-compressed complex matrix subspace, meaning there exist
+    subspaces $V,W\subseteq\C^d$ with $\dim V=d-1$, $\dim W=1$, and
+    $MV\subseteq W$ for all $M\in S_0$. Then $S_0^2$ contains an invertible
+    matrix, and every linear subspace $K\subseteq S_0$ satisfies
+    \begin{align}
+        \dim K \le \dim(S_0 K + K S_0). \notag
+    \end{align}
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_block_lifting_word_span,lem:periodic_qutrit_all_singular_classification}
-    For~(1), write $d=m+1$ with $m\ge 2$. Irreducibility forces $V\cap W=\{0\}$
+    \uses{lem:periodic_word_expansion_invariances}
+    Write $d=m+1$ with $m\ge 2$. Irreducibility forces $V\cap W=\{0\}$
     (otherwise $W\subseteq V$ makes $V$ a proper nonzero $S_0$-invariant
     subspace), so choosing a basis of $V$ followed by a nonzero vector in $W$
     conjugates $S_0$ by an invertible matrix to a standardized irreducible
@@ -1462,16 +1266,17 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $1+p(B_0)q(A_0)=0$, $p(B_0)q(A_1)=0$, and $1+p(B_1)q(A_1)=0$, a
     contradiction.
 
-    For the expansion bound in~(1), set $U_K=u(K)$, $V_K=v(K)$,
+    For the expansion bound, set $U_K=u(K)$, $V_K=v(K)$,
     $r_u=\dim U_K$, $r_v=\dim V_K$, and $K_{00}=K\cap\ker u\cap\ker v$. The
     bottom-right entry injects $K_{00}$ into $\C$, so $r_c=\dim K_{00}\le 1$,
-    and two applications of rank-nullity yield $\dim K\le r_u+r_v+r_c$. Let
-    $\pi_{\mathrm{TL}}\colon M_{m+1}(\C)\to M_m(\C)$ extract the upper-left
-    $m\times m$ block, and let $P$ (resp.\ $Q$) be the space of $m\times m$
-    matrices whose columns lie in $U_K$ (resp.\ rows lie in $V_K$). Because
-    $u(S_0)=v(S_0)=\C^m$ and the upper-left block of $XY$ is $u(X)v(Y)^T$, both
-    $P$ and $Q$ lie in $\pi_{\mathrm{TL}}(S_0 K + K S_0)$. Moreover
-    $\dim P=m r_u$, $\dim Q=m r_v$, and expanding each column of
+    and two applications of rank-nullity
+    (Lemma~\ref{lem:periodic_word_expansion_invariances}(1)) yield
+    $\dim K\le r_u+r_v+r_c$. Let $\pi_{\mathrm{TL}}\colon M_{m+1}(\C)\to M_m(\C)$
+    extract the upper-left $m\times m$ block, and let $P$ (resp.\ $Q$) be the
+    space of $m\times m$ matrices whose columns lie in $U_K$ (resp.\ rows lie
+    in $V_K$). Because $u(S_0)=v(S_0)=\C^m$ and the upper-left block of $XY$
+    is $u(X)v(Y)^T$, both $P$ and $Q$ lie in $\pi_{\mathrm{TL}}(S_0 K + K S_0)$.
+    Moreover $\dim P=m r_u$, $\dim Q=m r_v$, and expanding each column of
     $M\in P\cap Q$ in a basis of $U_K$ gives an injection into $V_K^{r_u}$, so
     $\dim(P\cap Q)\le r_u r_v$. Since $m\ge 2$ and $r_u,r_v\le m$, we obtain
     \begin{align}
@@ -1484,142 +1289,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     pick a nonzero $E\in K_{00}$ and $X\in S_0$ with $u(X)=e_0$; then
     $XE\in(S_0 K + K S_0)\cap\ker\pi_{\mathrm{TL}}$ has $(0,m)$-entry equal to
     $c(E)\neq 0$, contributing at least one additional dimension to
-    $\ker(\pi_{\mathrm{TL}}|_{S_0 K + K S_0})$ and completing~(1).
-
-    For~(2), if $S_0=\{0\}$ or $d=0$ the claim is trivial; if $S_0$ contains an
-    invertible matrix $X$ then $Y\mapsto XY$ injects $K$ into $S_0 K$. By
-    Lemma~\ref{lem:periodic_block_lifting_word_span}, this covers all $d\le 2$.
-    When $d=3$ and every matrix in $S_0$ is singular,
-    Lemma~\ref{lem:periodic_qutrit_all_singular_classification} yields four
-    cases: a common right or left null vector violates irreducibility, the
-    $(2,1)$-compressed case is part~(1), and in the skew-equivalent case
-    $PS_0 Q=\mathrm{Skew}_3$ (with $P,Q$ invertible) any nonzero $A\in K$ makes
-    $M\mapsto MA$ injective on $S_0$: if $X=P(M_1-M_2)Q\in\mathrm{Skew}_3$ is
-    nonzero and $B=PAQ\in\mathrm{Skew}_3$ satisfies $X(Q^{-1}P^{-1}B)=0$, then
-    every column of $Q^{-1}P^{-1}B$ is a scalar multiple of the cross-product
-    kernel vector $v=(X_{12},-X_{02},X_{01})^T$, forcing $B$ to have rank at
-    most one and hence $B_{ij}^2=-B_{ij}B_{ji}=-B_{ii}B_{jj}=0$, contradicting
-    $A\neq 0$. Thus $\dim K\le\dim S_0\le\dim(S_0 K)\le\dim(S_0 K + K S_0)$.
-\end{proof}
-
-\begin{lemma}[Unrestricted multi-block subspace-product lifting across arbitrary bond dimension]
-    \label{lem:periodic_unrestricted_multi_three_block_lifting}
-    \lean{Matrix.finrank_le_finrank_mul_add_mul_pi,
-        Matrix.finrank_le_pow_pi_of_irreducible_le_three,
-        Channel.choiRank_le_pow_of_irreducible_blockDecomp_le_three}
-    \leanok
-    Let $r\ge 0$, let $d_1,\ldots,d_r\in\mathbb{N}$, and let
-    $S\subseteq\prod_{j=1}^r M_{d_j}(\C)$ be a linear subspace with block
-    projections $S_j=\pi_j(S)$.
-    \begin{enumerate}
-        \item If every block $j$ satisfies
-              $\dim K_0\le\dim(S_j K_0 + K_0 S_j)$ for all linear subspaces
-              $K_0\subseteq S_j$, then every linear subspace $K\subseteq S$
-              satisfies $\dim K\le\dim(SK+KS)$.
-        \item If $0<d_j\le 3$ and $S_j$ is nonzero and irreducible for every
-              $j$ (with no bound on the number of blocks of dimension three),
-              then $\dim S\le\dim S^2$, $S^2$ contains an invertible element,
-              and $\dim S\le\dim S^p$ for every $p>0$.
-        \item Consequently, if a finite Kraus family $K$ on $\MD$ admits an
-              orthogonal isometric block decomposition into irreducible
-              left-canonical blocks of positive dimensions $d_k\le 3$ (with
-              arbitrarily many three-dimensional blocks), then
-              $\operatorname{rank}C_{\E_K}\le\operatorname{rank}C_{\E_K^p}$ for
-              every $p>0$.
-    \end{enumerate}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:periodic_single_block_subspace_product_expansion,lem:periodic_block_lifting_word_span,lem:periodic_qutrit_irreducible_word_span,thm:periodic_choi_rank_kraus_span}
-    For~(1), induct on $r$. For $r=0$ the empty product is the zero algebra, so
-    the inequality is immediate. For
-    $r+1$ blocks, let $\pi_0$ project onto block~$0$, let $\pi_{\mathrm{tail}}$
-    project onto the remaining $r$ blocks, and set $T=SK+KS$,
-    $K_0=K\cap\ker\pi_0$, and $T_0=T\cap\ker\pi_0$. Because $\pi_0$ is an
-    algebra homomorphism, $\pi_0(T)=S_0\pi_0(K)+\pi_0(K)S_0$, so the single-block
-    hypothesis on block~$0$ gives $\dim\pi_0(K)\le\dim\pi_0(T)$. Meanwhile
-    $SK_0+K_0S\subseteq T_0$, and $\pi_{\mathrm{tail}}$ is injective on $K_0$,
-    so applying the induction hypothesis to $\pi_{\mathrm{tail}}(K_0)\subseteq\pi_{\mathrm{tail}}(S)$
-    yields
-    \begin{align}
-        \dim K_0
-        = \dim\pi_{\mathrm{tail}}(K_0)
-        \le \dim\bigl(\pi_{\mathrm{tail}}(S)\pi_{\mathrm{tail}}(K_0)
-        + \pi_{\mathrm{tail}}(K_0)\pi_{\mathrm{tail}}(S)\bigr)
-        = \dim\pi_{\mathrm{tail}}(SK_0+K_0S)
-        \le \dim T_0. \notag
-    \end{align}
-    Adding the two inequalities via rank-nullity on $\pi_0$ yields
-    $\dim K=\dim\pi_0(K)+\dim K_0\le\dim\pi_0(T)+\dim T_0=\dim T$.
-
-    For~(2), combining part~(1) at $K=S$ with
-    Lemma~\ref{lem:periodic_single_block_subspace_product_expansion} gives
-    $\dim S\le\dim(S^2+S^2)=\dim S^2$. On each block $j$,
-    Lemma~\ref{lem:periodic_block_lifting_word_span} (for $d_j\le 2$) or
-    Lemma~\ref{lem:periodic_qutrit_irreducible_word_span} (for $d_j=3$)
-    supplies an invertible matrix in $S_j^2=\pi_j(S^2)$; simultaneous block
-    invertibility from Lemma~\ref{lem:periodic_block_lifting_word_span}
-    therefore yields an invertible $G\in S^2$. Left multiplication by
-    $G^m\in S^{2m}$ injects $S$ into $S^{2m+1}$ and $S^2$ into $S^{2m+2}$, so
-    $\dim S\le\dim S^p$ for every $p>0$. Part~(3) follows from~(2) and
-    Theorem~\ref{thm:periodic_choi_rank_kraus_span} via the injective algebra
-    homomorphism $\Phi(X)=\sum_k V_k X_k V_k^\dagger$, exactly as in
-    Lemma~\ref{lem:periodic_block_lifting_word_span}.
-\end{proof}
-
-\begin{theorem}[Multi-three-block faithful root-rank bound and Theorem~4.1 $p$-refinability across arbitrary bond dimension]
-    \label{thm:periodic_multi_three_block_root_rank_refinement}
-    \lean{Channel.choiRank_le_pow_of_faithful_pow_blocks_le_three,
-        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_blocks_le_three,
-        MPSTensor.isPRefinable_toTensorFromBlocks_of_blocks_le_three}
-    \leanok
-    \uses{def:p_divisible_channel,def:p_refinable,def:periodic_tensor,def:block_diagonal_tensor}
-    Let $D,p\in\mathbb{N}$ with $p>0$.
-    \begin{enumerate}
-        \item Let $\mathcal F$ be a channel on $\MD$ such that $\mathcal F^p$
-              fixes a positive definite matrix $\rho>0$, and suppose $\mathcal F$
-              preserves an orthogonal isometric resolution of the identity
-              $V_1,\ldots,V_r$ of block dimensions $d_k\le 3$ (meaning
-              $(\Id-P_k)\mathcal F(P_k)(\Id-P_k)=0$ for $P_k=V_k V_k^\dagger$,
-              with arbitrarily many blocks of dimension three). Then
-              $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
-        \item If $B$ is a tensor on $\MD$ whose transfer map fixes a positive
-              definite matrix and is $p$-divisible, and every channel root
-              $\mathcal F$ with $\E_B=\mathcal F^p$ preserves such an
-              orthogonal block decomposition with dimensions at most three,
-              then $B$ is $p$-refinable.
-        \item In particular, for every unit-weight direct sum
-              $B=\bigoplus_{k=1}^r\mu_k B_k$ of left-canonical periodic tensors
-              with $d_k\le 3$ (including the sharp two-block $(3,3)$ case at
-              $D=6$ and arbitrary multi-three-block sums at arbitrary $D$), the
-              existence of any block-preserving channel root $\mathcal F$ with
-              $\E_B=\mathcal F^p$ implies that $B$ is $p$-refinable.
-    \end{enumerate}
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{lem:periodic_faithful_complete_reducibility,lem:periodic_unrestricted_multi_three_block_lifting,lem:periodic_refinement_from_choi_rank_bound,lem:periodic_block_sum_posdef_fixed_point}
-    For~(1), choose a minimal left-canonical Kraus family $K$ for $\mathcal F$.
-    For each $k$, $(\Id-P_k)\E_K(P_k)(\Id-P_k)=0$ implies
-    $\sum_i\bigl((\Id-P_k)K_i P_k\bigr)\bigl((\Id-P_k)K_i P_k\bigr)^\dagger=0$
-    and hence $K_i P_k = P_k K_i P_k$ for all $i$. Using orthogonality and
-    completeness $\sum_l P_l=\Id$, we obtain $K_i P_k=P_k K_i$ for every $k,i$.
-    Apply Lemma~\ref{lem:periodic_faithful_complete_reducibility} to $K$ and
-    $\rho$ to decompose $K$ via orthogonal isometries $W_\alpha$ into
-    irreducible left-canonical blocks $C_\alpha$ of positive dimensions
-    $c_\alpha$. For each $\alpha$, completeness gives some $k$ with
-    $V_k^\dagger W_\alpha\neq 0$. Commutation $K_i P_k=P_k K_i$ together with
-    intertwining $K_i W_\alpha=W_\alpha C_\alpha^i$ makes
-    $\ker(V_k^\dagger W_\alpha)$ invariant under $C_\alpha$; irreducibility of
-    $C_\alpha$ and $V_k^\dagger W_\alpha\neq 0$ force
-    $\ker(V_k^\dagger W_\alpha)=\{0\}$, so $c_\alpha\le d_k\le 3$.
-    Lemma~\ref{lem:periodic_unrestricted_multi_three_block_lifting} then yields
-    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
-    Part~(2) follows immediately from~(1) and
-    Lemma~\ref{lem:periodic_refinement_from_choi_rank_bound}, and part~(3)
-    applies~(1) to the coordinate block inclusions together with the positive
-    definite fixed point supplied by
-    Lemma~\ref{lem:periodic_block_sum_posdef_fixed_point}.
+    $\ker(\pi_{\mathrm{TL}}|_{S_0 K + K S_0})$ and completing the proof.
 \end{proof}
 
 \begin{lemma}[Refinement from a unital channel root]
@@ -2031,8 +1701,8 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     with $\operatorname{rank}C_{\mathcal F}=4>3=\operatorname{rank}C_{\E_B}$,
     so $\mathcal F$ admits no Kraus representation with at most three
     operators, and neither $\mathcal F$ nor $\E_B$ fixes any positive definite
-    matrix. Thus faithfulness is strictly necessary for the qutrit root-rank
-    inequality of Lemma~\ref{lem:periodic_faithful_qutrit_and_quartic_root_rank}
+    matrix. Thus faithfulness is strictly necessary for the $D\le 4$ root-rank
+    inequality of Lemma~\ref{lem:periodic_quartic_and_reducible_quintic_root_rank}
     (whereas $D\le 2$ holds without faithfulness). Nevertheless $\E_B^2=\E_B$,
     so $B$ is $2$-refinable via its own transfer channel.
 \end{lemma}
@@ -2132,24 +1802,21 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 
 \begin{remark}
     Lemmas~\ref{lem:periodic_qubit_refinement},
-    \ref{lem:periodic_qutrit_refinement},
-    \ref{lem:periodic_faithful_qutrit_and_quartic_root_rank},
     \ref{lem:periodic_single_block_subspace_product_expansion},
-    \ref{lem:periodic_unrestricted_multi_three_block_lifting},
+    \ref{lem:periodic_quartic_and_reducible_quintic_root_rank},
     \ref{lem:periodic_refinement_unital_root},
     \ref{lem:periodic_refinement_irreducible_unital_transfer},
     \ref{lem:periodic_refinement_projected_semigroup}, and
     \ref{lem:periodic_refinement_supported_choi_direction}, together with
-    Theorems~\ref{thm:periodic_multi_three_block_root_rank_refinement},
-    \ref{thm:periodic_qutrit_thm_4_1_equivalence}, and
-    \ref{thm:periodic_multiblock_qutrit_thm_4_1_equivalence}, establish the
-    converse (and for all single- and multi-block qutrit targets, the full
-    unconditional equivalence) of \cite[Theorem~4.1]{DeLasCuevas2017Irreducible}
-    across all qubit targets, all faithful qutrit targets, all reducible
-    faithful quartic roots, all faithful multi-block roots of arbitrary bond
-    dimension whose irreducible blocks each have dimension at most three
-    (completely removing the at-most-one-three-block restriction and showing
-    that block-mixing irreducibility of the root in
+    Theorem~\ref{thm:periodic_quartic_refinement_equivalence} and
+    Corollary~\ref{cor:periodic_multiblock_quartic_and_reducible_quintic_refinement},
+    establish the converse (and for all single- and multi-block targets of
+    bond dimension $D\le 4$, the full unconditional equivalence) of
+    \cite[Theorem~4.1]{DeLasCuevas2017Irreducible} across all qubit targets,
+    all faithful $D\le 4$ targets, all reducible faithful quintic roots, all
+    faithful multi-block roots of arbitrary bond dimension whose irreducible
+    blocks each have dimension at most four (showing that block-mixing
+    irreducibility of the root in
     Lemma~\ref{lem:periodic_multiblock_dim_six_obstruction} is essential), and
     explicit structural classes in higher dimension.
     In the opposite direction,
@@ -2581,36 +2248,9 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     Lemma~\ref{thm:periodic_trace_preserving_root} gives a left-canonical
     $R$ with $R^{[p]}=\bigoplus_k\mu_kC_k$. Hence
     $\E_B=\E_{\bigoplus_k\mu_kC_k}=\E_{R^{[p]}}=\E_R^p$, and $\E_R$ is a
-    channel.
-\end{proof}
-
-\begin{theorem}[Unconditional Theorem~4.1 equivalence for irreducible qutrit tensors]
-    \label{thm:periodic_qutrit_thm_4_1_equivalence}
-    \lean{MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_fin_three,
-        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_fin_three}
-    \leanok
-    \uses{def:p_divisible_channel,def:p_refinable,def:periodic_tensor,def:irreducible_form_ii_block}
-    Let $B$ be a left-canonical periodic tensor of bond dimension three---in
-    particular, any single-block irreducible-form-II tensor of bond dimension
-    three---and let $p>0$. Then $\E_B$ is $p$-divisible if and only if $B$ is
-    $p$-refinable. This establishes \cite[Theorem~4.1]{DeLasCuevas2017Irreducible}
-    unconditionally for irreducible qutrit targets without invertibility,
-    unitality, or root-rank hypotheses.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{lem:periodic_qutrit_refinement,thm:thm_4_1_p_refinement_forward_unit_weights,lem:irreducible_form_ii_block_properties}
-    For a left-canonical periodic qutrit tensor $B$, its transfer map $\E_B$ is
-    irreducible, so Lemma~\ref{lem:periodic_qutrit_refinement} yields that
-    $p$-divisibility of $\E_B$ implies $p$-refinability of $B$. Conversely,
-    embedding $B$ as a one-block unit-weight direct sum $B_1$ and applying
-    Theorem~\ref{thm:thm_4_1_p_refinement_forward_unit_weights} yields a
-    left-canonical tensor $R'$ with $\E_{B_1}=\E_{R'}^p$; conjugating $R'$ back
-    by the unitary block inclusion $V$ gives a left-canonical tensor
-    $R^i=V^\dagger(R')^iV$ with $\E_B=\E_R^p$, proving $p$-divisibility of
-    $\E_B$. If $B$ is a single-block irreducible-form-II qutrit tensor,
-    Lemma~\ref{lem:irreducible_form_ii_block_properties} supplies a period $m$
-    making $B$ left-canonical periodic, reducing to the periodic statement.
+    channel. The single-block statement embeds $B$ as a one-block unit-weight
+    direct sum and conjugates the resulting root back by the unitary block
+    inclusion.
 \end{proof}
 
 \begin{lemma}[Positive-definite fixed point of periodic tensors and unit-weight periodic block sums]
@@ -2649,35 +2289,6 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
         =\sum_k J_k\rho_k J_k^\dagger
         =\rho. \notag
     \end{align}
-\end{proof}
-
-\begin{theorem}[Unconditional Theorem~4.1 equivalence for multi-block qutrit tensors]
-    \label{thm:periodic_multiblock_qutrit_thm_4_1_equivalence}
-    \lean{MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_sum_dim_eq_three,
-        MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_isIrreducibleFormIIBlock_eq_three}
-    \leanok
-    \uses{def:p_divisible_channel,def:p_refinable,def:periodic_tensor,def:irreducible_form_ii_block,def:block_diagonal_tensor}
-    Let $B=\bigoplus_k\mu_k B_k$ be a unit-weight ($|\mu_k|=1$) direct sum of
-    left-canonical periodic tensors---or of irreducible-form-II blocks---whose
-    bond dimensions satisfy $\sum_k D_k=3$, and let $p>0$. Then $\E_B$ is
-    $p$-divisible if and only if $B$ is $p$-refinable. This closes
-    \cite[Theorem~4.1]{DeLasCuevas2017Irreducible} unconditionally for all
-    single- and multi-block qutrit targets (partitions $(3)$, $(2,1)$, and
-    $(1,1,1)$) without irreducibility, invertibility, unitality, or root-rank
-    hypotheses.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{lem:periodic_block_sum_posdef_fixed_point,lem:periodic_faithful_qutrit_and_quartic_root_rank,thm:thm_4_1_p_refinement_forward_unit_weights,lem:irreducible_form_ii_block_properties}
-    The backward direction ($p$-refinability implies $p$-divisibility) is
-    Theorem~\ref{thm:thm_4_1_p_refinement_forward_unit_weights}. For the
-    forward direction, Lemma~\ref{lem:periodic_block_sum_posdef_fixed_point}
-    supplies a positive definite fixed point $\rho$ of $\E_B$, and
-    Lemma~\ref{lem:periodic_faithful_qutrit_and_quartic_root_rank} then yields
-    $p$-refinability of $B$ from $p$-divisibility of $\E_B$. When the blocks
-    are given in irreducible form~II,
-    Lemma~\ref{lem:irreducible_form_ii_block_properties} equips each block with a
-    period, reducing to the periodic case.
 \end{proof}
 
 \begin{definition}[Linearized word expansion and word-expanding subspaces]
@@ -2795,11 +2406,10 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $3\times 3$ submatrices and the adjugate.
 \end{proof}
 
-\begin{lemma}[Finite-period, transpose, low-dimension, and $(d-1,1)$-compressed word-expansion criteria]
+\begin{lemma}[Finite-period, transpose, and $(d-1,1)$-compressed word-expansion criteria]
     \label{lem:periodic_word_expansion_criteria}
     \lean{Matrix.hasWordExpansion_of_unit_mem_pow,
         Matrix.hasWordExpansion_iff_transpose,
-        Matrix.hasWordExpansion_of_irreducible_le_three,
         Matrix.hasWordExpansion_of_compressed_pred_one}
     \leanok
     \uses{def:periodic_word_expand_and_has_word_expansion}
@@ -2810,30 +2420,27 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
               $1\le m\le q$ and all $K\subseteq S$, then $S$ is word-expanding.
         \item \emph{Transpose invariance:} $S$ is word-expanding if and only if $S^T$ is
               word-expanding.
-        \item \emph{Dimension at most three and $(d-1,1)$-compressed blocks:} Every
-              irreducible subspace $S\subseteq M_d(\C)$ with $d\le 3$, and every irreducible
-              $(d-1,1)$-compressed subspace with $d\ge 3$, is word-expanding.
+        \item \emph{$(d-1,1)$-compressed blocks:} Every irreducible $(d-1,1)$-compressed
+              subspace $S\subseteq M_d(\C)$ with $d\ge 3$ is word-expanding.
     \end{enumerate}
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_single_block_subspace_product_expansion,lem:periodic_block_lifting_word_span,lem:periodic_qutrit_irreducible_word_span}
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_single_block_subspace_product_expansion}
     For~(1), write any $p>0$ as $p=kq+m$ with $1\le m\le q$. Left multiplication by the
     invertible element $G^k\in S^{kq}$ injects $W_m(S,K)$ into
     $S^{kq}W_m(S,K)\subseteq W_p(S,K)$, giving $\dim K\le\dim W_m(S,K)\le\dim W_p(S,K)$.
     Part~(2) holds because transposition is a linear anti-automorphism sending
     $S^a K S^b$ to $(S^T)^b K^T (S^T)^a$, hence $W_p(S,K)^T=W_p(S^T,K^T)$.
 
-    For~(3), when $S=\{0\}$ or $d=0$ the inequality is trivial, and when $S$ contains an
-    invertible matrix part~(1) at $q=1$ applies; this covers $1\le d\le 2$ by
-    Lemma~\ref{lem:periodic_block_lifting_word_span}. For $d=3$ or irreducible
-    $(d-1,1)$-compressed subspaces at $d\ge 3$ (a class invariant under transposition),
+    For~(3), for an irreducible $(d-1,1)$-compressed subspace at $d\ge 3$ (a class
+    invariant under transposition),
     Lemma~\ref{lem:periodic_single_block_subspace_product_expansion} supplies both an
     invertible element of $S^2$ and $\dim K\le\dim(SK+KS)=\dim W_2(S,K)$, so part~(1)
     at $q=2$ applies.
 \end{proof}
 
-\begin{lemma}[Rectangular rank-at-most-two compression and rank-two word expansion]
+\begin{lemma}[Rectangular rank-at-most-two compression]
     \label{lem:periodic_rect_rank_two_compression}
     \lean{Matrix.rank_le_one_dichotomy_linearMap,
         Matrix.rank_le_one_dichotomy_rect,
@@ -2841,10 +2448,8 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
         Matrix.exists_units_mul_eq_diag11_rect,
         Matrix.submatrix_three_det_eq_zero_of_rank_le_two_rect,
         Matrix.rank_le_two_compressed_pred_one_rect,
-        Matrix.allSingular_rank_le_two_compressed_pred_one,
-        Matrix.hasWordExpansion_of_irreducible_rank_le_two}
+        Matrix.allSingular_rank_le_two_compressed_pred_one}
     \leanok
-    \uses{def:periodic_word_expand_and_has_word_expansion}
     \begin{enumerate}
         \item \emph{Rank-$\le 1$ dichotomy:} Let $U,W$ be finite-dimensional complex vector
               spaces, and let $S\subseteq\operatorname{Hom}_{\C}(U,W)$ be a linear subspace
@@ -2869,14 +2474,11 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
               that $M(V)\subseteq W$ for all $M\in S$. Setting $m=n=d\ge 4$ yields the
               square $(d-1,1)$-compression of every kernel-free rank-$\le 2$ subspace of
               $M_d(\C)$.
-        \item \emph{Arbitrary-dimension rank-$\le 2$ word expansion:} For every $d\in\N$,
-              every irreducible subspace $S\subseteq M_d(\C)$ whose elements all have rank
-              at most $2$ is word-expanding.
     \end{enumerate}
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_word_expansion_criteria}
+    \uses{lem:periodic_quartic_algebraic_preliminaries}
     For~(1), if $S=\{0\}$ choose any hyperplane of $U$ (or $\{0\}$ when $\dim U=0$).
     Otherwise choose $A\in S$ and $w\in U$ with $a=Aw\neq 0$. If not every $B\in S$ maps
     into $\C a$, pick $B_0\in S$ with $\operatorname{im} B_0\not\subseteq\C a$. Whenever
@@ -2924,12 +2526,6 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     all $B\in S'$.
     Consequently the hyperplane $\{v\in\C^n : v_1=0\}$ maps into $\C e_0$, and pulling
     back through the left-right equivalences gives the desired $(n-1,1)$-compression.
-
-    For~(4), if $d\le 3$ then Lemma~\ref{lem:periodic_word_expansion_criteria}(3) applies;
-    if $d\ge 4$, irreducibility yields trivial right and left kernels by
-    Lemma~\ref{lem:periodic_word_expansion_invariances}(3), part~(3) provides
-    $(d-1,1)$-compression, and Lemma~\ref{lem:periodic_word_expansion_criteria}(3)
-    concludes.
 \end{proof}
 
 \begin{lemma}[Codimension-two compressed normal form, outer-product bound, and step-two expansion]
@@ -3220,7 +2816,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_rect_rank_two_compression,lem:periodic_codim_two_step_two,lem:periodic_quartic_all_singular_classification,lem:periodic_quartic_branch_word_expansion}
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_rect_rank_two_compression,lem:periodic_codim_two_step_two,lem:periodic_quartic_all_singular_classification,lem:periodic_quartic_branch_word_expansion,lem:periodic_qutrit_and_rank_two_word_expansion}
     For~(1), each class reduces via similarity invariance
     (Lemma~\ref{lem:periodic_word_expansion_invariances}(2)) to
     Lemma~\ref{lem:periodic_quartic_branch_word_expansion} and
@@ -3280,15 +2876,15 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     rank-$3$ element in $S$ (and by rank-transpose invariance in $S^T$), and
     Lemma~\ref{lem:periodic_quartic_all_singular_classification}(2) together with
     Lemma~\ref{lem:periodic_word_expansion_criteria}(2) reduces all remaining cases to
-    part~(1). Combining $d=4$ with Lemma~\ref{lem:periodic_word_expansion_criteria}(3) gives
-    $d\le 4$.
+    part~(1). Combining $d=4$ with
+    Lemma~\ref{lem:periodic_qutrit_and_rank_two_word_expansion}(1) gives $d\le 4$.
 \end{proof}
 
 \begin{lemma}[Unrestricted multi-four-block word-expansion lifting]
     \label{lem:periodic_multiblock_word_expansion_lifting}
     \lean{Matrix.finrank_le_wordExpand_pi,
         Matrix.finrank_le_pow_pi_of_irreducible_le_four,
-        Matrix.finrank_le_pow_of_irreducible_fin_four}
+        Matrix.finrank_le_pow_of_irreducible_le_four}
     \leanok
     \uses{def:periodic_word_expand_and_has_word_expansion}
     Let $r\ge 0$, let $d_0,\ldots,d_{r-1}\in\N$, and let
@@ -3301,7 +2897,8 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
         \item If $d_j\le 4$ and $S_j$ is irreducible for every $j\in\{0,\ldots,r-1\}$ (with
               arbitrarily many blocks of dimensions three and four), then
               $\dim S\le\dim S^p$ for every $p>0$. In particular, every irreducible
-              subspace $S\subseteq M_4(\C)$ satisfies $\dim S\le\dim S^p$ for every $p>0$.
+              subspace $S\subseteq M_D(\C)$ with $D\le 4$ satisfies $\dim S\le\dim S^p$
+              for every $p>0$.
     \end{enumerate}
 \end{lemma}
 
@@ -3329,8 +2926,8 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 
     For~(2), Lemma~\ref{lem:periodic_quartic_word_expansion} shows that every $S_j$ is
     word-expanding, and applying~(1) at $K=S$ yields
-    $\dim S\le\dim W_p(S,S)=\dim S^p$. The single-block $M_4(\C)$ bound is the special
-    case $r=1$.
+    $\dim S\le\dim W_p(S,S)=\dim S^p$. The single-block $D\le 4$ bound follows directly
+    from Lemma~\ref{lem:periodic_quartic_word_expansion}(2) at $K=S$.
 \end{proof}
 
 \begin{lemma}[Projection invariance, power fixed points, and unitary irreducibility]
@@ -3360,24 +2957,30 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     which is a nontrivial $B$-invariant orthogonal projection.
 \end{proof}
 
-\begin{lemma}[Quartic, multi-four-block, and reducible quintic root-channel Choi-rank bounds]
+\begin{lemma}[Low-bond-dimension ($D\le 4$), multi-four-block, and reducible quintic root-channel Choi-rank bounds]
     \label{lem:periodic_quartic_and_reducible_quintic_root_rank}
-    \lean{Channel.choiRank_le_pow_of_irreducible_fin_four,
-        Channel.choiRank_le_pow_of_irreducible_pow_fin_four,
+    \lean{Channel.isIrreducible_wordSpan_one,
+        Channel.choiRank_le_pow_of_hasWordExpansion,
+        Channel.choiRank_le_pow_of_irreducible_le_four,
+        Channel.choiRank_le_pow_of_irreducible_pow_le_four,
         Channel.choiRank_le_pow_of_blockDecomp_hasWordExpansion,
         Channel.choiRank_le_pow_of_irreducible_blockDecomp_le_four,
         Channel.choiRank_le_pow_of_faithful_pow_blocks_le_four,
-        Channel.choiRank_le_pow_of_faithful_pow_fin_four,
-        Channel.choiRank_le_pow_of_faithful_fin_four,
+        Channel.choiRank_le_pow_of_faithful_pow_le_four,
+        Channel.choiRank_le_pow_of_faithful_le_four,
         Channel.choiRank_le_pow_of_faithful_pow_not_irreducible_fin_five,
         Channel.choiRank_le_pow_of_faithful_not_irreducible_fin_five}
     \leanok
     \uses{def:periodic_word_expand_and_has_word_expansion}
     Let $D,p\in\N$ with $p>0$.
     \begin{enumerate}
-        \item Every completely positive linear endomorphism $\mathcal F$ of $M_4(\C)$
-              such that $\mathcal F$ is irreducible, or $\mathcal F^p$ is irreducible,
-              satisfies $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
+        \item Every irreducible Kraus family has an irreducible one-step operator span, and
+              any finite Kraus family $K$ whose one-step operator span is word-expanding
+              satisfies $\operatorname{rank}C_{\E_K}\le\operatorname{rank}C_{\E_K^p}$. In
+              particular, every completely positive linear endomorphism $\mathcal F$ of
+              $\MD$ with $D\le 4$ such that $\mathcal F$ is irreducible, or $\mathcal F^p$
+              is irreducible, satisfies
+              $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
         \item If a finite Kraus family $K$ on $\MD$ admits an orthogonal isometric block
               decomposition into blocks whose operator spans are word-expanding---in particular,
               into irreducible blocks of dimensions $d_k\le 4$---then
@@ -3388,8 +2991,8 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
               $d_k\le 4$, in the sense that $(\Id-P_k)\mathcal F(P_k)(\Id-P_k)=0$ with
               $P_k=V_k V_k^\dagger$ for every $k\in\{0,\ldots,r-1\}$, then
               $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
-        \item Every channel $\mathcal F$ on $M_4(\C)$ such that $\mathcal F$ or
-              $\mathcal F^p$ fixes a positive definite matrix satisfies
+        \item For every $D\le 4$, every channel $\mathcal F$ on $\MD$ such that $\mathcal F$
+              or $\mathcal F^p$ fixes a positive definite matrix satisfies
               $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
         \item Every non-irreducible channel $\mathcal F$ on $M_5(\C)$ such that
               $\mathcal F$ or $\mathcal F^p$ fixes a positive definite matrix satisfies
@@ -3399,13 +3002,15 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 
 \begin{proof}\leanok
     \uses{def:periodic_word_expand_and_has_word_expansion,lem:periodic_word_expansion_invariances,lem:periodic_quartic_word_expansion,lem:periodic_multiblock_word_expansion_lifting,lem:periodic_faithful_complete_reducibility,thm:periodic_choi_rank_kraus_span,thm:periodic_irreducible_root_constraints,lem:periodic_root_channel_invariance}
-    For~(1), represent $\mathcal F=\E_K$ with Kraus operators $K_i\in M_4(\C)$ and let
-    $S=\spn_{\C}\{K_i\}$. If $\mathcal F^p$ is irreducible then $\mathcal F$ is
-    irreducible by Lemma~\ref{thm:periodic_irreducible_root_constraints}, so $S$ is
-    irreducible, and Lemma~\ref{lem:periodic_multiblock_word_expansion_lifting} together with
+    For~(1), irreducibility of a Kraus family implies irreducibility of its linear span
+    $S=\spn_{\C}\{K_i\}$, and word expansion of $S$ together with
     Lemma~\ref{thm:periodic_choi_rank_kraus_span} and
     Lemma~\ref{lem:periodic_word_expansion_invariances}(5) gives
-    $\operatorname{rank}C_{\mathcal F}=\dim S\le\dim S^p=\operatorname{rank}C_{\mathcal F^p}$.
+    $\operatorname{rank}C_{\E_K}=\dim S\le\dim W_p(S,S)=\dim S^p=\operatorname{rank}C_{\E_K^p}$.
+    For $\mathcal F=\E_K$ on $\MD$ ($D\le 4$), if $\mathcal F^p$ is irreducible then
+    $\mathcal F$ is irreducible by Lemma~\ref{thm:periodic_irreducible_root_constraints}, so
+    $S$ is irreducible and hence word-expanding by
+    Lemma~\ref{lem:periodic_quartic_word_expansion}(2).
 
     For~(2), let $V_k$ be orthogonal isometries intertwining $K_i V_k=V_k B_k^i$ on
     blocks $B_k$ of dimensions $d_k$ whose operator spans are word-expanding, and let
@@ -3443,41 +3048,40 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     For~(4) and~(5), Lemma~\ref{lem:periodic_root_channel_invariance}(2) lifts a
     fixed point of $\mathcal F$ to $\mathcal F^p$, and
     Lemma~\ref{lem:periodic_faithful_complete_reducibility} decomposes $\mathcal F$ into
-    irreducible blocks of positive dimensions summing to $D$. When $D=4$, every summand
-    satisfies $d_k\le 4$. When $D=5$ and $\mathcal F$ is not irreducible,
+    irreducible blocks of positive dimensions summing to $D$. When $D\le 4$, every summand
+    satisfies $d_k\le D\le 4$. When $D=5$ and $\mathcal F$ is not irreducible,
     Lemma~\ref{lem:periodic_root_channel_invariance}(3) rules out a single block of
     dimension $5$, so every summand satisfies $d_k\le 4$. In both cases part~(2) gives
     $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
 \end{proof}
 
-\begin{theorem}[Unconditional refinement equivalence for single- and multi-block quartic tensors]
+\begin{theorem}[Unconditional refinement equivalence for single- and multi-block $D\le 4$ tensors]
     \label{thm:periodic_quartic_refinement_equivalence}
-    \lean{MPSTensor.isPRefinable_of_cp_root_of_irreducible_fin_four,
-        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_irreducible_fin_four,
-        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_faithful_fin_four,
-        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_fin_four,
-        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_fin_four,
-        MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_sum_dim_eq_four,
-        MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_isIrreducibleFormIIBlock_eq_four}
+    \lean{MPSTensor.isPRefinable_of_cp_root_of_irreducible_le_four,
+        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_irreducible_le_four,
+        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_faithful_le_four,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_le_four,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_le_four,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_sum_dim_le_four,
+        MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_isIrreducibleFormIIBlock_le_four}
     \leanok
     \uses{def:p_divisible_channel,def:p_refinable,def:periodic_tensor,def:irreducible_form_ii_block,def:block_diagonal_tensor}
     Let $p>0$.
     \begin{enumerate}
-        \item Let $B$ be a tensor of bond dimension $4$. If $\E_B$ is irreducible and
+        \item Let $B$ be a tensor of bond dimension $D\le 4$. If $\E_B$ is irreducible and
               admits a completely positive $p$-th root, or if $\E_B$ fixes a positive
               definite matrix and is $p$-divisible, then $B$ is $p$-refinable.
-        \item If $B$ is a left-canonical periodic tensor of bond dimension $4$, or a
-              single-block irreducible-form-II tensor of bond dimension $4$, then $\E_B$
+        \item If $B$ is a left-canonical periodic tensor of bond dimension $D\le 4$, or a
+              single-block irreducible-form-II tensor of bond dimension $D\le 4$, then $\E_B$
               is $p$-divisible if and only if $B$ is $p$-refinable.
         \item If $B=\bigoplus_{k=0}^{r-1}\mu_k B_k$ is a unit-weight ($|\mu_k|=1$) direct sum
               of left-canonical periodic tensors---or of irreducible-form-II blocks---whose
-              bond dimensions satisfy $\sum_{k=0}^{r-1} D_k=4$, then $\E_B$ is $p$-divisible
-              if and only if $B$ is $p$-refinable.
+              bond dimensions satisfy $\sum_{k=0}^{r-1} D_k\le 4$, then $\E_B$ is
+              $p$-divisible if and only if $B$ is $p$-refinable.
     \end{enumerate}
     This establishes~\cite[Theorem~4.1]{DeLasCuevas2017Irreducible} unconditionally for
-    all single- and multi-block quartic targets (partitions $(4)$, $(3,1)$, $(2,2)$,
-    $(2,1,1)$, and $(1,1,1,1)$) without invertibility, unitality, or root-rank
-    hypotheses.
+    all single- and multi-block targets of total bond dimension $D\le 4$ (all partitions of
+    $1$, $2$, $3$, and $4$) without invertibility, unitality, or root-rank hypotheses.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -3633,9 +3237,9 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $0=X_a(YX_\star)=c_a CX_\star$ for every coordinate $c_a$ of $Y$) and hence surjective
     because $\dim V\ge 3=\dim T$. Therefore $S^{q+2}=ST=S(VX_\star)\subseteq\C(CX_\star)$
     has dimension at most $1$, contradicting part~(2). Finally, for an irreducible subspace
-    $S$ with $\dim S\le 4$, if $d\le 3$ then
-    Lemma~\ref{lem:periodic_word_expansion_criteria}(3) applies; if $d\ge 4$, every
-    $K\subseteq S$ has $\dim K\in\{0,1,2,3,4\}$, handled respectively trivially, by
+    $S$ with $\dim S\le 4$, if $d=0$ the claim is trivial and if $d=1$ any nonzero element
+    is invertible (Lemma~\ref{lem:periodic_word_expansion_invariances}(2)); if $d\ge 2$,
+    every $K\subseteq S$ has $\dim K\in\{0,1,2,3,4\}$, handled respectively trivially, by
     part~(1), by part~(2), and at $\dim K=\dim S=4$ by $W_p(S,S)=S^p$ and the dimension-$4$
     power bound.
 
@@ -3662,12 +3266,45 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     word expansion.
 \end{proof}
 
+\begin{lemma}[Word expansion for $d\le 3$ and arbitrary-dimension rank-at-most-two irreducible subspaces]
+    \label{lem:periodic_qutrit_and_rank_two_word_expansion}
+    \lean{Matrix.hasWordExpansion_of_irreducible_le_three,
+        Matrix.hasWordExpansion_of_irreducible_rank_le_two}
+    \leanok
+    \uses{def:periodic_word_expand_and_has_word_expansion}
+    Let $d\in\N$ and let $S\subseteq M_d(\C)$ be an irreducible complex linear subspace.
+    \begin{enumerate}
+        \item If $d\le 3$, then $S$ is word-expanding.
+        \item For arbitrary $d\in\N$, if every matrix in $S$ has rank at most $2$, then $S$
+              is word-expanding.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_block_lifting_word_span,lem:periodic_qutrit_all_singular_classification,lem:periodic_rect_rank_two_compression,lem:periodic_low_dim_and_skew_word_expansion}
+    For~(1), if $S=\{0\}$ or $d=0$ the claim is trivial; if $1\le d\le 2$,
+    Lemma~\ref{lem:periodic_block_lifting_word_span}(1) supplies an invertible matrix in $S$
+    and Lemma~\ref{lem:periodic_word_expansion_invariances}(2) concludes. When $d=3$, if $S$
+    contains an invertible matrix then
+    Lemma~\ref{lem:periodic_word_expansion_invariances}(2) applies; otherwise
+    Lemma~\ref{lem:periodic_qutrit_all_singular_classification} applies, irreducibility
+    rules out common right or left kernels
+    (Lemma~\ref{lem:periodic_word_expansion_invariances}(3)), the $(2,1)$-compressed case is
+    resolved by Lemma~\ref{lem:periodic_word_expansion_criteria}(3), and the
+    skew-equivalent case is resolved by
+    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(4).
+
+    For~(2), if $d\le 3$ then part~(1) applies; if $d\ge 4$, irreducibility yields trivial
+    right and left kernels (Lemma~\ref{lem:periodic_word_expansion_invariances}(3)),
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) provides $(d-1,1)$-compression,
+    and Lemma~\ref{lem:periodic_word_expansion_criteria}(3) concludes.
+\end{proof}
+
 \begin{lemma}[Arbitrary-bond-dimension low-rank root-channel Choi-rank bounds]
     \label{lem:periodic_low_rank_root_channel_bounds}
     \lean{Channel.choiRank_le_pow_of_faithful_pow_choiRank_le_four,
         Channel.choiRank_le_pow_of_faithful_choiRank_le_four,
-        Channel.choiRank_le_pow_of_faithful_pow_target_choiRank_le_three,
-        Channel.choiRank_le_pow_of_faithful_target_choiRank_le_three,
+        Channel.finrank_block_wordSpan_pow_le,
         Channel.choiRank_le_pow_of_irreducible_wordSpan_rank_le_two}
     \leanok
     Let $D,p\in\N$ with $p>0$.
@@ -3676,11 +3313,10 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
               $\mathcal F$ on $\MD$ such that $\mathcal F$ or $\mathcal F^p$ fixes a
               positive definite matrix and $\operatorname{rank}C_{\mathcal F}\le 4$
               satisfies $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
-        \item \emph{Faithful channels whose $p$-th power has Choi rank at most three:}
-              Every channel $\mathcal F$ on $\MD$ such that $\mathcal F$ or $\mathcal F^p$
-              fixes a positive definite matrix and
-              $\operatorname{rank}C_{\mathcal F^p}\le 3$ satisfies
-              $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
+        \item \emph{Block word-span power bound:} If a Kraus family $K$ on $\MD$ intertwines
+              with a block family $B$ on $M_d(\C)$ via an isometry $V\in M_{D\times d}(\C)$
+              ($V^\dagger V=\Id$ and $K_i V=V B_i$ for all $i$), then
+              $\dim(\spn\{B_i\}^n)\le\dim(\spn\{K_i\}^n)$ for every $n\in\N$.
         \item \emph{Irreducible Kraus families with matrix-rank-$\le 2$ operator spans:}
               Every irreducible finite Kraus family $K$ on $\MD$ whose linear operator span
               consists of matrices of rank at most $2$ satisfies
@@ -3689,7 +3325,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:periodic_word_expand_and_has_word_expansion,lem:periodic_word_expansion_invariances,lem:periodic_faithful_complete_reducibility,thm:periodic_choi_rank_kraus_span,lem:periodic_root_channel_invariance,lem:periodic_quartic_and_reducible_quintic_root_rank,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_rect_rank_two_compression}
+    \uses{def:periodic_word_expand_and_has_word_expansion,lem:periodic_word_expansion_invariances,lem:periodic_faithful_complete_reducibility,thm:periodic_choi_rank_kraus_span,lem:periodic_root_channel_invariance,lem:periodic_quartic_and_reducible_quintic_root_rank,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_qutrit_and_rank_two_word_expansion}
     For~(1), Lemma~\ref{lem:periodic_root_channel_invariance}(2) reduces a fixed point of
     $\mathcal F$ to one of $\mathcal F^p$. Representing $\mathcal F=\E_K$ with a minimal
     left-canonical Kraus family $K$ of cardinality $r_0=\operatorname{rank}C_{\mathcal F}\le 4$
@@ -3700,81 +3336,13 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     word-expanding by Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3), and
     Lemma~\ref{lem:periodic_quartic_and_reducible_quintic_root_rank}(2) concludes.
 
-    For~(2), Lemma~\ref{lem:periodic_root_channel_invariance}(2) again reduces a fixed
-    point of $\mathcal F$ to one of $\mathcal F^p$. Decomposing a minimal left-canonical
-    Kraus family $K$ for $\mathcal F$ (with operator span $S=\spn_{\C}\{K_i\}$) via
-    Lemma~\ref{lem:periodic_faithful_complete_reducibility} yields orthogonal isometries
-    $V_k$ ($V_k^\dagger V_k=\Id$) and irreducible blocks $B_k$ with $K_i V_k=V_k B_k^i$
-    and operator spans $S_k$. By induction on word length, every $Y\in S_k^p$ admits
-    $X\in S^p$ with $X V_k=V_k Y$ and hence $Y=V_k^\dagger X V_k$, giving
-    \begin{align}
-        S_k^p \subseteq V_k^\dagger S^p V_k. \notag
-    \end{align}
-    Consequently
-    $\dim S_k^p\le\dim(V_k^\dagger S^p V_k)\le\dim S^p=\operatorname{rank}C_{\mathcal F^p}\le 3$
-    by Lemma~\ref{thm:periodic_choi_rank_kraus_span} and
-    Lemma~\ref{lem:periodic_word_expansion_invariances}(5). Contraposition of
-    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3) forces $\dim S_k\le 3$
-    (hence $\dim S_k\le 4$) for every block $k$, so every $S_k$ is word-expanding by
-    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3), and
-    Lemma~\ref{lem:periodic_quartic_and_reducible_quintic_root_rank}(2) yields
-    $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$.
+    For~(2), induction on $n$ shows that every $Y\in\spn\{B_i\}^n$ admits
+    $X\in\spn\{K_i\}^n$ with $XV=VY$, whence $Y=V^\dagger XV$ lies in the linear image
+    $V^\dagger(\spn\{K_i\}^n)V$ of dimension at most $\dim(\spn\{K_i\}^n)$.
 
-    For~(3), Lemma~\ref{lem:periodic_rect_rank_two_compression}(4) shows that the operator
-    span $S$ of $K$ is word-expanding, so $\dim S\le\dim W_p(S,S)=\dim S^p$, and
-    Lemma~\ref{thm:periodic_choi_rank_kraus_span} together with
-    Lemma~\ref{lem:periodic_word_expansion_invariances}(5) concludes.
-\end{proof}
-
-\begin{theorem}[Unconditional refinement equivalence for qubit and qutrit tensors across arbitrary bond dimension]
-    \label{thm:periodic_qutrit_physdim_refinement_equivalence}
-    \lean{MPSTensor.isPRefinable_of_isPDivisibleChannel_of_faithful_of_choiRank_le_three,
-        MPSTensor.isPRefinable_of_isPDivisibleChannel_of_faithful_of_physDim_le_three,
-        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isPeriodic_of_physDim_le_three,
-        MPSTensor.isPDivisibleChannel_iff_isPRefinable_of_isIrreducibleFormIIBlock_of_physDim_le_three,
-        MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_physDim_le_three,
-        MPSTensor.isPDivisibleChannel_iff_isPRefinable_toTensorFromBlocks_of_isIrreducibleFormIIBlock_of_physDim_le_three}
-    \leanok
-    \uses{def:p_divisible_channel,def:p_refinable,def:periodic_tensor,def:irreducible_form_ii_block,def:block_diagonal_tensor}
-    Let $D,p\in\N$ with $p>0$.
-    \begin{enumerate}
-        \item Let $B$ be a tensor on $\MD$ whose transfer map $\E_B$ fixes a positive
-              definite matrix and is $p$-divisible. If
-              $\operatorname{rank}C_{\E_B}\le 3$---in particular, for every qubit or qutrit
-              tensor ($d\le 3$)---then $B$ is $p$-refinable.
-        \item If $B$ is a left-canonical periodic tensor or a single-block
-              irreducible-form-II tensor of physical dimension $d\le 3$ and arbitrary bond
-              dimension $D$, then $\E_B$ is $p$-divisible if and only if $B$ is
-              $p$-refinable.
-        \item If $B=\bigoplus_{k=0}^{r-1}\mu_k B_k$ is a unit-weight ($|\mu_k|=1$) direct
-              sum of arbitrarily many left-canonical periodic tensors---or of
-              irreducible-form-II blocks---of physical dimension $d\le 3$ and arbitrary
-              bond dimensions $D_0,\ldots,D_{r-1}\in\N$, then $\E_B$ is $p$-divisible if
-              and only if $B$ is $p$-refinable.
-    \end{enumerate}
-    This establishes~\cite[Theorem~4.1]{DeLasCuevas2017Irreducible} unconditionally for
-    all qubit ($d\le 2$) and qutrit ($d\le 3$) single- and multi-block periodic and
-    irreducible-form-II matrix product states across all bond dimensions $D\in\N$, without
-    invertibility, unitality, or root-rank hypotheses.
-\end{theorem}
-
-\begin{proof}\leanok
-    \uses{lem:periodic_low_rank_root_channel_bounds,lem:periodic_refinement_from_choi_rank_bound,lem:periodic_block_sum_posdef_fixed_point,thm:thm_4_1_p_refinement_forward_unit_weights,lem:irreducible_form_ii_block_properties}
-    For~(1), if $B$ has physical dimension $d\le 3$ then
-    $\operatorname{rank}C_{\E_B}\le d\le 3$. For any channel $p$-th root $\mathcal F$
-    with $\mathcal F^p=\E_B$, Lemma~\ref{lem:periodic_low_rank_root_channel_bounds}(2)
-    yields $\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\E_B}$, and
-    Lemma~\ref{lem:periodic_refinement_from_choi_rank_bound} constructs a $p$-refinement of
-    $B$.
-
-    For~(2) and~(3), in the forward direction ($p$-divisibility implies $p$-refinability),
-    every left-canonical periodic tensor and every unit-weight periodic block sum admits a
-    positive definite fixed point by Lemma~\ref{lem:periodic_block_sum_posdef_fixed_point},
-    so part~(1) yields $p$-refinability. The backward direction ($p$-refinability implies
-    $p$-divisibility) is Theorem~\ref{thm:thm_4_1_p_refinement_forward_unit_weights}. When
-    the blocks are given in irreducible form~II,
-    Lemma~\ref{lem:irreducible_form_ii_block_properties} supplies a period for each block,
-    reducing to the periodic statements.
+    For~(3), Lemma~\ref{lem:periodic_qutrit_and_rank_two_word_expansion}(2) shows that the
+    operator span of $K$ is word-expanding, and
+    Lemma~\ref{lem:periodic_quartic_and_reducible_quintic_root_rank}(1) concludes.
 \end{proof}
 
 \begin{lemma}[Rectangular and square rank-at-most-three compression]
@@ -4364,15 +3932,15 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_dim_five_power_bound,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_faithful_complete_reducibility,thm:periodic_choi_rank_kraus_span,lem:periodic_word_expansion_invariances,lem:periodic_root_channel_invariance,lem:periodic_quartic_and_reducible_quintic_root_rank,lem:periodic_refinement_from_choi_rank_bound,lem:periodic_block_sum_posdef_fixed_point,thm:thm_4_1_p_refinement_forward_unit_weights,lem:irreducible_form_ii_block_properties}
+    \uses{lem:periodic_dim_five_power_bound,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_low_rank_root_channel_bounds,lem:periodic_faithful_complete_reducibility,thm:periodic_choi_rank_kraus_span,lem:periodic_word_expansion_invariances,lem:periodic_root_channel_invariance,lem:periodic_quartic_and_reducible_quintic_root_rank,lem:periodic_refinement_from_choi_rank_bound,lem:periodic_block_sum_posdef_fixed_point,thm:thm_4_1_p_refinement_forward_unit_weights,lem:irreducible_form_ii_block_properties}
     For~(1), Lemma~\ref{lem:periodic_root_channel_invariance}(2) reduces a fixed point of
     $\mathcal F$ to one of $\mathcal F^p$. Decomposing a minimal left-canonical Kraus
     family $K$ for $\mathcal F$ (with operator span $S$) via
     Lemma~\ref{lem:periodic_faithful_complete_reducibility} yields orthogonal isometries
     $V_k$ and irreducible blocks $B_k$ with operator spans $S_k$ obeying
-    $S_k^p\subseteq V_k^\dagger S^p V_k$, so
     $\dim S_k^p\le\dim S^p=\operatorname{rank}C_{\mathcal F^p}\le 4$ by
-    Lemma~\ref{thm:periodic_choi_rank_kraus_span} and
+    Lemma~\ref{lem:periodic_low_rank_root_channel_bounds}(2),
+    Lemma~\ref{thm:periodic_choi_rank_kraus_span}, and
     Lemma~\ref{lem:periodic_word_expansion_invariances}(5). Contraposition of
     Lemma~\ref{lem:periodic_dim_five_power_bound}(2) forces $\dim S_k\le 4$ for every block
     $k$, whence every $S_k$ is word-expanding by

@@ -7,12 +7,11 @@ import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
 
 /-!
-# Rectangular rank-at-most-two compression and arbitrary-dimension rank-two word expansion
+# Rectangular rank-at-most-two compression
 
 Proves the arbitrary-size rectangular rank-`≤ 1` dichotomy, left-right diagonal normalization,
 and `(n - 1, 1)`-compression for kernel-free rank-`≤ 2` subspaces of `M_{m × n}(ℂ)` (`m ≥ 3`,
-`n ≥ 4`), together with arbitrary-dimension `HasWordExpansion` for irreducible rank-`≤ 2` matrix
-subspaces, advancing de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1,
+`n ≥ 4`), advancing de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1,
 lines 715--818:
 
 1. `Matrix.rank_le_one_dichotomy_linearMap` and `Matrix.rank_le_one_dichotomy_rect`: every complex
@@ -25,12 +24,10 @@ lines 715--818:
 4. `Matrix.rank_le_two_compressed_pred_one_rect` (`m ≥ 3`, `n ≥ 4`) and
    `Matrix.allSingular_rank_le_two_compressed_pred_one` (`d ≥ 4`): every kernel-free subspace of
    rank-`≤ 2` matrices is `(n - 1, 1)`-compressed.
-5. `Matrix.hasWordExpansion_of_irreducible_rank_le_two` (all `d ∈ ℕ`): every irreducible subspace
-   of `M_d(ℂ)` whose elements all have rank at most `2` satisfies `HasWordExpansion`.
 
-**Scope restriction (rank-`≤ 2` rectangular compression and word expansion):** Supplies the
-arbitrary-dimension rank-`≤ 2` compression and word-expansion foundation for arXiv:1708.00029,
-Theorem 4.1; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
+**Scope restriction (rank-`≤ 2` rectangular compression):** Supplies the arbitrary-dimension
+rank-`≤ 2` compression foundation for arXiv:1708.00029, Theorem 4.1; see
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
 open Module (finrank)
@@ -184,19 +181,19 @@ theorem exists_units_mul_eq_diag_rect {m n r : ℕ} {A : Matrix (Fin m) (Fin n) 
   let em : Fin r ⊕ Fin (m - r) ≃ Fin m := finSumFinEquiv.trans (finCongr hrs_m)
   let Q : Matrix (Fin n) (Fin n) ℂ := Matrix.of fun i j => Sum.elim u k (en.symm j) i
   have hQ : IsUnit Q := isUnit_of_isCompl_cols_gen hrs_n hKU.symm.inf_eq_bot
-    (fun i => (bU i).2) (fun j => (bK j).2) huLi hkLi
+    (fun i => (bU i).property) (fun j => (bK j).property) huLi hkLi
   have hAuLi : LinearIndependent ℂ (fun i => A *ᵥ u i) :=
     Fintype.linearIndependent_iff.mpr fun c hc => Fintype.linearIndependent_iff.mp huLi c <|
       (Submodule.mem_bot (R := ℂ)).mp <| hKU.inf_eq_bot ▸
         ⟨mem_ker.mpr (by simpa [Matrix.mulVec_sum, Matrix.mulVec_smul] using hc),
-        Submodule.sum_mem _ fun i _ => U.smul_mem _ (bU i).2⟩
+        Submodule.sum_mem _ fun i _ => U.smul_mem _ (bU i).property⟩
   obtain ⟨W, hRW⟩ := Submodule.exists_isCompl (range A.mulVecLin)
   have hWdim : finrank ℂ W = m - r := by
     have h := Submodule.finrank_add_eq_of_isCompl hRW
     rw [hRank, Module.finrank_fin_fun] at h; omega
   let bW := Module.finBasisOfFinrankEq ℂ W hWdim
   obtain ⟨⟨P₀, P₀i, hP₀P₀i, hP₀iP₀⟩, hP₀eq⟩ := isUnit_of_isCompl_cols_gen hrs_m hRW.inf_eq_bot
-    (fun i => (⟨u i, rfl⟩ : A *ᵥ u i ∈ range A.mulVecLin)) (fun j => (bW j).2) hAuLi
+    (fun i => (⟨u i, rfl⟩ : A *ᵥ u i ∈ range A.mulVecLin)) (fun j => (bW j).property) hAuLi
     (bW.linearIndependent.map' W.subtype (Submodule.ker_subtype W))
   change P₀ = Matrix.of
     (fun i j => Sum.elim (fun i => A *ᵥ u i) (fun j => (bW j : Fin m → ℂ)) (em.symm j) i) at hP₀eq
@@ -214,10 +211,10 @@ theorem exists_units_mul_eq_diag_rect {m n r : ℕ} {A : Matrix (Fin m) (Fin n) 
         have hne : (l : ℕ) ≠ (j : ℕ) := fun heq => hl <| Fin.ext <| by simp [em, hjv, heq]
         simp [hne]) (fun hmem => absurd (Finset.mem_univ _) hmem)]
       have hemv : ((em (.inl a) : Fin m) : ℕ) = (a : ℕ) := by simp [em]
-      simp [Er, hP₀eq, hemv, hjv, a.2]
+      simp [Er, hP₀eq, hemv, hjv, a.isLt]
     · have hge : ¬ (j : ℕ) < r := by
         simp [show j = en (.inr b) by rw [← h, en.apply_symm_apply], en]
-      have hk0 : (A *ᵥ k b) i = 0 := congrFun (mem_ker.mp (bK b).2) i
+      have hk0 : (A *ᵥ k b) i = 0 := congrFun (mem_ker.mp (bK b).property) i
       have hAQ : (A * Q) i j = 0 := by
         simpa [Matrix.mul_apply, Q, h, Matrix.mulVec, dotProduct] using hk0
       rw [hAQ, Matrix.mul_apply]; symm
@@ -363,19 +360,19 @@ private theorem blockDiag2Id_one (d : ℕ) :
 
 private def uBlkRect {m n : ℕ} (hm : 3 ≤ m) (hn : 4 ≤ n) :
     Matrix (Fin m) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin 2) (Fin (n - 2)) ℂ :=
-  ⟨⟨fun B a b => B ⟨a.1, by omega⟩ ⟨2 + b.1, by omega⟩, fun _ _ => rfl⟩, fun _ _ => rfl⟩
+  ⟨⟨fun B a b => B ⟨a.val, by omega⟩ ⟨2 + b.val, by omega⟩, fun _ _ => rfl⟩, fun _ _ => rfl⟩
 
 private def vBlkRect {m n : ℕ} (hm : 3 ≤ m) (hn : 4 ≤ n) :
     Matrix (Fin m) (Fin n) ℂ →ₗ[ℂ] Matrix (Fin (m - 2)) (Fin 2) ℂ :=
-  ⟨⟨fun B a b => B ⟨2 + a.1, by omega⟩ ⟨b.1, by omega⟩, fun _ _ => rfl⟩, fun _ _ => rfl⟩
+  ⟨⟨fun B a b => B ⟨2 + a.val, by omega⟩ ⟨b.val, by omega⟩, fun _ _ => rfl⟩, fun _ _ => rfl⟩
 
 private lemma uBlkRect_apply {m n : ℕ} (hm : 3 ≤ m) (hn : 4 ≤ n) (B : Matrix (Fin m) (Fin n) ℂ)
     (a : Fin 2) (b : Fin (n - 2)) :
-    uBlkRect hm hn B a b = B ⟨a.1, by omega⟩ ⟨2 + b.1, by omega⟩ := rfl
+    uBlkRect hm hn B a b = B ⟨a.val, by omega⟩ ⟨2 + b.val, by omega⟩ := rfl
 
 private lemma vBlkRect_apply {m n : ℕ} (hm : 3 ≤ m) (hn : 4 ≤ n) (B : Matrix (Fin m) (Fin n) ℂ)
     (a : Fin (m - 2)) (b : Fin 2) :
-    vBlkRect hm hn B a b = B ⟨2 + a.1, by omega⟩ ⟨b.1, by omega⟩ := rfl
+    vBlkRect hm hn B a b = B ⟨2 + a.val, by omega⟩ ⟨b.val, by omega⟩ := rfl
 
 private theorem rank_le_two_diag11_rect_factor {m n : ℕ} (hm : 3 ≤ m) (hn : 4 ≤ n)
     (S' : Submodule ℂ (Matrix (Fin m) (Fin n) ℂ))
@@ -427,65 +424,65 @@ private theorem rank_le_two_diag11_rect_factor {m n : ℕ} (hm : 3 ≤ m) (hn : 
     have h0 := hNoL' (Pi.single r2 1) fun B hB => funext fun j => by
       simp only [Matrix.mulVec_single_one, Matrix.col_apply, Matrix.transpose_apply, Pi.zero_apply]
       by_cases hj : (j : ℕ) < 2
-      · have hv := h B hB ⟨j.1, hj⟩; rw [vBlkRect_apply] at hv
-        rwa [show (⟨j.1, by omega⟩ : Fin n) = j from Fin.ext rfl,
-          show (⟨2 + (⟨0, by omega⟩ : Fin (m - 2)).1, by omega⟩ : Fin m) = r2 from
+      · have hv := h B hB ⟨j.val, hj⟩; rw [vBlkRect_apply] at hv
+        rwa [show (⟨j.val, by omega⟩ : Fin n) = j from Fin.ext rfl,
+          show (⟨2 + (⟨0, by omega⟩ : Fin (m - 2)).val, by omega⟩ : Fin m) = r2 from
             Fin.ext (by simp [r2])] at hv
       · exact hY0 B hB r2 (by simp [r2]) j (by omega)
     exact (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h0 r2)
   have hUNoR (z : Fin (n - 2) → ℂ) (hz : ∀ B ∈ S', uBlk B *ᵥ z = 0) : z = 0 := by
-    let x : Fin n → ℂ := fun j => if hj : 2 ≤ (j : ℕ) then z ⟨j.1 - 2, by omega⟩ else 0
+    let x : Fin n → ℂ := fun j => if hj : 2 ≤ (j : ℕ) then z ⟨j.val - 2, by omega⟩ else 0
     have hx0 : x = 0 := hNoR' x fun B hB => funext fun r => by
       by_cases hr : (r : ℕ) < 2
-      · have hsum : (B *ᵥ x) r = (uBlk B *ᵥ z) ⟨r.1, hr⟩ := by
+      · have hsum : (B *ᵥ x) r = (uBlk B *ᵥ z) ⟨r.val, hr⟩ := by
           simp only [Matrix.mulVec, dotProduct]
           let S2 : Finset (Fin n) := Finset.univ.filter fun j : Fin n => 2 ≤ (j : ℕ)
           rw [← Finset.sum_subset (Finset.subset_univ S2) (fun j _ hj => by
             have hlt : ¬ 2 ≤ (j : ℕ) := fun h2 => hj (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h2⟩)
             simp [x, hlt])]
-          refine Finset.sum_bij (fun j hj => (⟨j.1 - 2, by
+          refine Finset.sum_bij (fun j hj => (⟨j.val - 2, by
               have := (Finset.mem_filter.mp hj).2; omega⟩ : Fin (n - 2)))
             (fun _ _ => Finset.mem_univ _)
             (fun a ha b hb hab => Fin.ext <| by
               have := (Finset.mem_filter.mp ha).2; have := (Finset.mem_filter.mp hb).2
               have := congrArg Fin.val hab; dsimp at this; omega)
-            (fun b _ => ⟨⟨2 + b.1, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp⟩,
+            (fun b _ => ⟨⟨2 + b.val, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp⟩,
               Fin.ext (by simp)⟩)
             (fun j hj => by
               have hj2 := (Finset.mem_filter.mp hj).2; rw [uBlkRect_apply]
               simp only [x, hj2, ↓reduceDIte,
-                show (⟨r.1, by omega⟩ : Fin m) = r from Fin.ext rfl,
-                show (⟨2 + (j.1 - 2), by omega⟩ : Fin n) = j from Fin.ext (by dsimp; omega)])
+                show (⟨r.val, by omega⟩ : Fin m) = r from Fin.ext rfl,
+                show (⟨2 + (j.val - 2), by omega⟩ : Fin n) = j from Fin.ext (by dsimp; omega)])
         simp [hsum, hz B hB]
       · simp only [Matrix.mulVec, dotProduct, Pi.zero_apply]
         exact Finset.sum_eq_zero fun j _ => by
           by_cases hj : 2 ≤ (j : ℕ)
           · rw [hY0 B hB r (by omega) j hj, zero_mul]
           · simp [x, hj]
-    exact funext fun b => by simpa [x] using congrFun hx0 ⟨2 + b.1, by omega⟩
+    exact funext fun b => by simpa [x] using congrFun hx0 ⟨2 + b.val, by omega⟩
   have hURank (B : Matrix (Fin m) (Fin n) ℂ) (hB : B ∈ S') :
       finrank ℂ (range (uBlk B).mulVecLin) ≤ 1 := by
     refine finrank_range_le_one_of_two_rows_minor_zero fun j₁ j₂ => ?_
     obtain ⟨BV, hBVS, c, hVc⟩ := hVnot0
-    let fV : S' →ₗ[ℂ] ℂ := ⟨⟨fun M => vBlk M.1 ⟨0, by omega⟩ c, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-    let q : S' → ℂ := fun M => uBlk M.1 0 j₁ * uBlk M.1 1 j₂ - uBlk M.1 0 j₂ * uBlk M.1 1 j₁
+    let fV : S' →ₗ[ℂ] ℂ := ⟨⟨fun M => vBlk M.val ⟨0, by omega⟩ c, fun _ _ => rfl⟩, fun _ _ => rfl⟩
+    let q : S' → ℂ := fun M => uBlk M.val 0 j₁ * uBlk M.val 1 j₂ - uBlk M.val 0 j₂ * uBlk M.val 1 j₁
     exact eq_zero_of_lin_mul_cubic_eq_zero fV ⟨⟨BV, hBVS⟩, hVc⟩ q
       (fun X Y => ⟨q X,
-        uBlk X.1 0 j₁ * uBlk Y.1 1 j₂ + uBlk Y.1 0 j₁ * uBlk X.1 1 j₂ -
-          uBlk X.1 0 j₂ * uBlk Y.1 1 j₁ - uBlk Y.1 0 j₂ * uBlk X.1 1 j₁,
+        uBlk X.val 0 j₁ * uBlk Y.val 1 j₂ + uBlk Y.val 0 j₁ * uBlk X.val 1 j₂ -
+          uBlk X.val 0 j₂ * uBlk Y.val 1 j₁ - uBlk Y.val 0 j₂ * uBlk X.val 1 j₁,
         q Y, 0, fun t => by
           simp only [q, Submodule.coe_add, SetLike.val_smul, map_add, map_smul,
             Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; ring⟩)
       (fun M => by
-        let r2 : Fin m := ⟨2, by omega⟩; let cc : Fin n := ⟨c.1, by omega⟩
-        let cj1 : Fin n := ⟨2 + j₁.1, by omega⟩; let cj2 : Fin n := ⟨2 + j₂.1, by omega⟩
-        have hm' := hMinor M.1 M.2 ![r0, r1, r2] ![cc, cj1, cj2]
+        let r2 : Fin m := ⟨2, by omega⟩; let cc : Fin n := ⟨c.val, by omega⟩
+        let cj1 : Fin n := ⟨2 + j₁.val, by omega⟩; let cj2 : Fin n := ⟨2 + j₂.val, by omega⟩
+        have hm' := hMinor M.val M.property ![r0, r1, r2] ![cc, cj1, cj2]
         rw [Matrix.det_fin_three] at hm'
-        have hz1 := hY0 M.1 M.2 r2 (by simp [r2]) cj1 (by simp [cj1])
-        have hz2 := hY0 M.1 M.2 r2 (by simp [r2]) cj2 (by simp [cj2])
+        have hz1 := hY0 M.val M.property r2 (by simp [r2]) cj1 (by simp [cj1])
+        have hz2 := hY0 M.val M.property r2 (by simp [r2]) cj2 (by simp [cj2])
         simp only [Matrix.submatrix_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
           Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, hz1, hz2] at hm'
-        change M.1 r2 cc * (M.1 r0 cj1 * M.1 r1 cj2 - M.1 r0 cj2 * M.1 r1 cj1) = 0
+        change M.val r2 cc * (M.val r0 cj1 * M.val r1 cj2 - M.val r0 cj2 * M.val r1 cj1) = 0
         linear_combination hm') ⟨B, hB⟩
   obtain ⟨a, ha0, haImg⟩ : ∃ a : Fin 2 → ℂ, a ≠ 0 ∧ ∀ B ∈ S', range (uBlk B).mulVecLin ≤ ℂ ∙ a := by
     rcases rank_le_one_dichotomy_rect (S'.map uBlk)
@@ -519,19 +516,20 @@ private theorem rank_le_two_diag11_rect_factor {m n : ℕ} (hm : 3 ≤ m) (hn : 
   have hVa (B : Matrix (Fin m) (Fin n) ℂ) (hB : B ∈ S') (i : Fin (m - 2)) :
       vBlk B i 0 * a 0 + vBlk B i 1 * a 1 = 0 := by
     let fp : S' →ₗ[ℂ] ℂ :=
-      ⟨⟨fun M => ((uBlk M.1)ᵀ *ᵥ s) ⟨0, by omega⟩, fun _ _ => by simp [Matrix.add_mulVec]⟩,
+      ⟨⟨fun M => ((uBlk M.val)ᵀ *ᵥ s) ⟨0, by omega⟩, fun _ _ => by simp [Matrix.add_mulVec]⟩,
         fun _ _ => by simp [Matrix.smul_mulVec]⟩
     let fv : S' →ₗ[ℂ] ℂ :=
-      ⟨⟨fun M => vBlk M.1 i 0 * a 0 + vBlk M.1 i 1 * a 1, fun _ _ => by simp; ring⟩,
+      ⟨⟨fun M => vBlk M.val i 0 * a 0 + vBlk M.val i 1 * a 1, fun _ _ => by simp; ring⟩,
         fun _ _ => by simp; ring⟩
     obtain ⟨B₁, hB₁, hp₁⟩ := hp0nz
     exact mul_three_lin_force_third fp fp fv (fun M => by
-      have hvu := (hYVU M.1 M.2 (a := ⟨2 + i.1, by omega⟩) (b := ⟨2, by omega⟩)
+      have hvu := (hYVU M.val M.property (a := ⟨2 + i.val, by omega⟩) (b := ⟨2, by omega⟩)
         (by dsimp; omega) (by dsimp; omega)).2
-      rw [show M.1 r0 ⟨2, by omega⟩ = a 0 * fp M from hUfact M.1 M.2 0 ⟨0, by omega⟩,
-        show M.1 r1 ⟨2, by omega⟩ = a 1 * fp M from hUfact M.1 M.2 1 ⟨0, by omega⟩] at hvu
+      rw [show M.val r0 ⟨2, by omega⟩ = a 0 * fp M from hUfact M.val M.property 0 ⟨0, by omega⟩,
+        show M.val r1 ⟨2, by omega⟩ = a 1 * fp M from
+          hUfact M.val M.property 1 ⟨0, by omega⟩] at hvu
       change fp M * fp M *
-        (M.1 ⟨2 + i.1, by omega⟩ c0 * a 0 + M.1 ⟨2 + i.1, by omega⟩ c1 * a 1) = 0
+        (M.val ⟨2 + i.val, by omega⟩ c0 * a 0 + M.val ⟨2 + i.val, by omega⟩ c1 * a 1) = 0
       linear_combination fp M * hvu) ⟨⟨B₁, hB₁⟩, hp₁⟩ ⟨⟨B₁, hB₁⟩, hp₁⟩ ⟨B, hB⟩
   have hVfact (B : Matrix (Fin m) (Fin n) ℂ) (hB : B ∈ S') (i : Fin (m - 2)) (c : Fin 2) :
       vBlk B i c = (vBlk B *ᵥ ![-s 1, s 0]) i * (![-a 1, a 0] : Fin 2 → ℂ) c := by
@@ -586,10 +584,10 @@ private theorem rank_le_two_diag11_rect_finish {m n : ℕ} (hm : 3 ≤ m) (hn : 
   let r0 : Fin m := ⟨0, by omega⟩; let r1 : Fin m := ⟨1, by omega⟩; let r2 : Fin m := ⟨2, by omega⟩
   let c0 : Fin n := ⟨0, by omega⟩; let c1 : Fin n := ⟨1, by omega⟩; let c2 : Fin n := ⟨2, by omega⟩
   have hS''form (B : Matrix (Fin m) (Fin n) ℂ) (hB : B ∈ S') : let M := Tm * B * Tin
-      (∀ c : Fin n, 2 ≤ (c : ℕ) → M r0 c = ((uBlkRect hm hn B)ᵀ *ᵥ s) ⟨c.1 - 2, by omega⟩ ∧
+      (∀ c : Fin n, 2 ≤ (c : ℕ) → M r0 c = ((uBlkRect hm hn B)ᵀ *ᵥ s) ⟨c.val - 2, by omega⟩ ∧
         M r1 c = 0 ∧ ∀ r : Fin m, 2 ≤ (r : ℕ) → M r c = 0) ∧
       (∀ r : Fin m, 2 ≤ (r : ℕ) →
-        M r c0 = 0 ∧ M r c1 = (vBlkRect hm hn B *ᵥ ![-s 1, s 0]) ⟨r.1 - 2, by omega⟩) := by
+        M r c0 = 0 ∧ M r c1 = (vBlkRect hm hn B *ᵥ ![-s 1, s 0]) ⟨r.val - 2, by omega⟩) := by
     intro M
     have hTinc (c : Fin n) (hc : 2 ≤ (c : ℕ)) : Tin *ᵥ Pi.single c 1 = Pi.single c 1 :=
       funext fun l => by
@@ -603,21 +601,21 @@ private theorem rank_le_two_diag11_rect_finish {m n : ℕ} (hm : 3 ≤ m) (hn : 
         rw [Matrix.mulVec_single_one, Matrix.col_apply, Matrix.transpose_apply]; dsimp only [Tm]
         rw [blockDiag2Id_apply_ge _ (by omega)]; simp [Pi.single_apply, eq_comm]
     constructor
-    · intro c hc; let j : Fin (n - 2) := ⟨c.1 - 2, by omega⟩
-      have hcj : (⟨2 + j.1, by omega⟩ : Fin n) = c := Fin.ext (by simp [j]; omega)
+    · intro c hc; let j : Fin (n - 2) := ⟨c.val - 2, by omega⟩
+      have hcj : (⟨2 + j.val, by omega⟩ : Fin n) = c := Fin.ext (by simp [j]; omega)
       have hBc : B *ᵥ Pi.single c 1 = fun (i : Fin m) =>
-          if hi : (i : ℕ) < 2 then a ⟨i.1, hi⟩ * ((uBlkRect hm hn B)ᵀ *ᵥ s) j else 0 :=
+          if hi : (i : ℕ) < 2 then a ⟨i.val, hi⟩ * ((uBlkRect hm hn B)ᵀ *ᵥ s) j else 0 :=
         funext fun i => by
           rw [Matrix.mulVec_single_one, Matrix.col_apply]
           by_cases hi : (i : ℕ) < 2
-          · simp only [hi, ↓reduceDIte]; simpa [uBlkRect_apply, hcj] using hUfact B hB ⟨i.1, hi⟩ j
+          · simp only [hi, ↓reduceDIte]; simpa [uBlkRect_apply, hcj] using hUfact B hB ⟨i.val, hi⟩ j
           · simp only [hi, ↓reduceDIte]; exact hY0 B hB i (by omega) c hc
       have hMc (r : Fin m) : M r c = (Tm *ᵥ (B *ᵥ Pi.single c 1)) r := by
         simpa [Matrix.mulVec_single_one] using congrFun (show M *ᵥ Pi.single c 1 =
           Tm *ᵥ (B *ᵥ Pi.single c 1) by rw [show M = Tm * B * Tin from rfl, Matrix.mul_assoc,
             ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hTinc c hc]) r
       have hSum2 (r : Fin m) (hr : (r : ℕ) < 2) : (Tm *ᵥ (B *ᵥ Pi.single c 1)) r =
-          (T2 ⟨r.1, hr⟩ 0 * a 0 + T2 ⟨r.1, hr⟩ 1 * a 1) * ((uBlkRect hm hn B)ᵀ *ᵥ s) j := by
+          (T2 ⟨r.val, hr⟩ 0 * a 0 + T2 ⟨r.val, hr⟩ 1 * a 1) * ((uBlkRect hm hn B)ᵀ *ᵥ s) j := by
         rw [hBc]; simp only [Matrix.mulVec, dotProduct]
         rw [sum_fin_two_of_eq_zero_ge (by omega) _ (fun l hl => by
           have hlt : ¬ (l : ℕ) < 2 := by omega
@@ -635,15 +633,15 @@ private theorem rank_le_two_diag11_rect_finish {m n : ℕ} (hm : 3 ≤ m) (hn : 
             · dsimp only [Tm]
               rw [blockDiag2Id_apply_ge _ (show ¬ (r : ℕ) < 2 by omega)]; simp [show r ≠ l by omega]
             · simp only [hl, ↓reduceDIte, mul_zero]⟩
-    · intro r hr; let i : Fin (m - 2) := ⟨r.1 - 2, by omega⟩
-      have hri : (⟨2 + i.1, by omega⟩ : Fin m) = r := Fin.ext (by simp [i]; omega)
+    · intro r hr; let i : Fin (m - 2) := ⟨r.val - 2, by omega⟩
+      have hri : (⟨2 + i.val, by omega⟩ : Fin m) = r := Fin.ext (by simp [i]; omega)
       have hBr : Bᵀ *ᵥ Pi.single r 1 = fun (j : Fin n) =>
           if hj : (j : ℕ) < 2 then
-            (vBlkRect hm hn B *ᵥ ![-s 1, s 0]) i * (![-a 1, a 0] : Fin 2 → ℂ) ⟨j.1, hj⟩
+            (vBlkRect hm hn B *ᵥ ![-s 1, s 0]) i * (![-a 1, a 0] : Fin 2 → ℂ) ⟨j.val, hj⟩
           else 0 := funext fun j => by
         rw [Matrix.mulVec_single_one, Matrix.col_apply, Matrix.transpose_apply]
         by_cases hj : (j : ℕ) < 2
-        · simp only [hj, ↓reduceDIte]; simpa [vBlkRect_apply, hri] using hVfact B hB i ⟨j.1, hj⟩
+        · simp only [hj, ↓reduceDIte]; simpa [vBlkRect_apply, hri] using hVfact B hB i ⟨j.val, hj⟩
         · simp only [hj, ↓reduceDIte]; exact hY0 B hB r hr j (by omega)
       have hMr (c : Fin n) : M r c = (Tinᵀ *ᵥ (Bᵀ *ᵥ Pi.single r 1)) c := by
         simpa [Matrix.mulVec_single_one, Matrix.transpose_apply] using congrFun (show
@@ -652,7 +650,7 @@ private theorem rank_le_two_diag11_rect_finish {m n : ℕ} (hm : 3 ≤ m) (hn : 
               Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hTmr r hr]) c
       have hSum2 (c : Fin n) (hc : (c : ℕ) < 2) : (Tinᵀ *ᵥ (Bᵀ *ᵥ Pi.single r 1)) c =
           (vBlkRect hm hn B *ᵥ ![-s 1, s 0]) i *
-            (T2i 0 ⟨c.1, hc⟩ * (-a 1) + T2i 1 ⟨c.1, hc⟩ * a 0) := by
+            (T2i 0 ⟨c.val, hc⟩ * (-a 1) + T2i 1 ⟨c.val, hc⟩ * a 0) := by
         rw [hBr]; simp only [Matrix.mulVec, dotProduct]
         rw [sum_fin_two_of_eq_zero_ge (by omega) _ (fun l hl => by
           have hlt : ¬ (l : ℕ) < 2 := by omega
@@ -672,22 +670,22 @@ private theorem rank_le_two_diag11_rect_finish {m n : ℕ} (hm : 3 ≤ m) (hn : 
       by rintro _ ⟨v, rfl⟩; exact ⟨B *ᵥ (Tin *ᵥ v), ⟨Tin *ᵥ v, rfl⟩, by
         simp [Matrix.mulVec_mulVec, Matrix.mul_assoc]⟩)).trans
       ((Submodule.finrank_map_le _ _).trans (hRank' B hB))
-  have hM10 (M : S'') : M.1 r1 c0 = 0 := by
-    let e02 : S'' →ₗ[ℂ] ℂ := ⟨⟨fun Z => Z.1 r0 c2, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-    let e21 : S'' →ₗ[ℂ] ℂ := ⟨⟨fun Z => Z.1 r2 c1, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-    let e10 : S'' →ₗ[ℂ] ℂ := ⟨⟨fun Z => Z.1 r1 c0, fun _ _ => rfl⟩, fun _ _ => rfl⟩
+  have hM10 (M : S'') : M.val r1 c0 = 0 := by
+    let e02 : S'' →ₗ[ℂ] ℂ := ⟨⟨fun Z => Z.val r0 c2, fun _ _ => rfl⟩, fun _ _ => rfl⟩
+    let e21 : S'' →ₗ[ℂ] ℂ := ⟨⟨fun Z => Z.val r2 c1, fun _ _ => rfl⟩, fun _ _ => rfl⟩
+    let e10 : S'' →ₗ[ℂ] ℂ := ⟨⟨fun Z => Z.val r1 c0, fun _ _ => rfl⟩, fun _ _ => rfl⟩
     obtain ⟨Bp, hBp, hp0⟩ := hp0nz; obtain ⟨Bq, hBq, hq0⟩ := hq0nz
     exact mul_three_lin_force_third e02 e21 e10 (fun Z => by
-      obtain ⟨B, hB, hZeq⟩ := Z.2; obtain ⟨hC, hR⟩ := hS''form B hB
+      obtain ⟨B, hB, hZeq⟩ := Z.property; obtain ⟨hC, hR⟩ := hS''form B hB
       have h12 := (hC c2 (by simp [c2])).2.1; have h20 := (hR r2 (by simp [r2])).1
       have h22 := (hC c2 (by simp [c2])).2.2 r2 (by simp [r2])
-      have hm' := submatrix_three_det_eq_zero_of_rank_le_two_rect (hRank'' Z.1 Z.2)
+      have hm' := submatrix_three_det_eq_zero_of_rank_le_two_rect (hRank'' Z.val Z.property)
         ![r0, r1, r2] ![c0, c1, c2]
       rw [Matrix.det_fin_three] at hm'
       simp only [Matrix.submatrix_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
         Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, ← hZeq, lrT,
         LinearMap.coe_mk, AddHom.coe_mk] at hm'
-      change Z.1 r0 c2 * Z.1 r2 c1 * Z.1 r1 c0 = 0; rw [← hZeq]
+      change Z.val r0 c2 * Z.val r2 c1 * Z.val r1 c0 = 0; rw [← hZeq]
       change (Tm * B * Tin) r0 c2 * (Tm * B * Tin) r2 c1 * (Tm * B * Tin) r1 c0 = 0
       rw [h12, h20, h22] at hm'; linear_combination hm')
       ⟨⟨Tm * Bp * Tin, ⟨Bp, hBp, rfl⟩⟩, by
@@ -820,22 +818,5 @@ theorem allSingular_rank_le_two_compressed_pred_one {d : ℕ} (hd : 4 ≤ d)
     ∃ V W : Submodule ℂ (Fin d → ℂ),
       finrank ℂ V = d - 1 ∧ finrank ℂ W = 1 ∧ ∀ M ∈ S, ∀ v ∈ V, M *ᵥ v ∈ W :=
   rank_le_two_compressed_pred_one_rect (by omega) hd S hNoR hNoL hRank
-
-/-- **Arbitrary-dimension word expansion for irreducible rank-`≤ 2` subspaces.** Every irreducible
-complex subspace `S ≤ M_d(ℂ)` (`d ∈ ℕ`) whose elements all have rank at most `2` satisfies
-`HasWordExpansion S`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
-theorem hasWordExpansion_of_irreducible_rank_le_two {d : ℕ}
-    (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
-    (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
-      (∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤)
-    (hRank : ∀ M ∈ S, finrank ℂ (range M.mulVecLin) ≤ 2) :
-    HasWordExpansion S := by
-  by_cases hd : d ≤ 3
-  · exact hasWordExpansion_of_irreducible_le_three hd S hIrr
-  · obtain ⟨V, W, hV, hW, hComp⟩ := allSingular_rank_le_two_compressed_pred_one (by omega) S
-      (no_right_ker_of_irreducible (by omega) hIrr)
-      (no_left_ker_of_irreducible (by omega) hIrr) hRank
-    exact hasWordExpansion_of_compressed_pred_one (by omega) S hIrr V W hV hW hComp
 
 end Matrix

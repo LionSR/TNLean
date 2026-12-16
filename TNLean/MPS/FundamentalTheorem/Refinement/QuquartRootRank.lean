@@ -320,63 +320,6 @@ end Matrix
 
 namespace Channel
 
-private theorem isIrreducible_wordSpan_one_ququart {ι : Type*} {D : ℕ}
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (hIrr : Kraus.IsIrreducibleFamily K) :
-    ∀ W : Submodule ℂ (Fin D → ℂ),
-      (∀ M ∈ Kraus.wordSpan K 1, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤ :=
-  fun W hW =>
-    Kraus.isIrreducibleAction_of_isIrreducibleFamily K hIrr W fun i v hv =>
-      hW (K i) (by rw [Kraus.wordSpan_one]; exact Submodule.subset_span ⟨i, rfl⟩) v hv
-
-private def conjVLMQuquart {D d : ℕ} (V : Matrix (Fin D) (Fin d) ℂ) :
-    Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin d) (Fin d) ℂ :=
-  ⟨⟨fun X => Vᴴ * X * V, fun _ _ => by simp [Matrix.mul_add, Matrix.add_mul]⟩,
-    fun _ _ => by simp⟩
-
-private theorem block_wordSpan_pow_le_map_ququart {ι : Type*} {D d : ℕ}
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (B : MPTensor ι (Fin d))
-    (V : Matrix (Fin D) (Fin d) ℂ) (hiso : Vᴴ * V = 1) (hint : ∀ i, K i * V = V * B i) :
-    ∀ n : ℕ, (Kraus.wordSpan B 1) ^ n ≤
-      ((Kraus.wordSpan K 1) ^ n).map (conjVLMQuquart V) := by
-  have hInter : ∀ n : ℕ, (Kraus.wordSpan B 1) ^ n ≤
-      ⟨⟨⟨{Y | ∃ X ∈ (Kraus.wordSpan K 1) ^ n, X * V = V * Y},
-        fun ⟨X₁, hX₁, h1⟩ ⟨X₂, hX₂, h2⟩ =>
-          ⟨X₁ + X₂, ((Kraus.wordSpan K 1) ^ n).add_mem hX₁ hX₂,
-            by rw [Matrix.add_mul, Matrix.mul_add, h1, h2]⟩⟩,
-        ⟨0, ((Kraus.wordSpan K 1) ^ n).zero_mem, by simp⟩⟩,
-        fun c _ ⟨X, hX, h1⟩ => ⟨c • X, ((Kraus.wordSpan K 1) ^ n).smul_mem c hX,
-          by rw [Matrix.smul_mul, Matrix.mul_smul, h1]⟩⟩ := by
-    intro n; induction n with
-    | zero =>
-        rw [pow_zero, Submodule.one_eq_span, Submodule.span_le]
-        rintro _ rfl
-        exact ⟨1, by rw [pow_zero, Submodule.one_eq_span]; exact Submodule.subset_span rfl,
-          by simp⟩
-    | succ n ih =>
-        rw [pow_succ]
-        refine Submodule.mul_le.mpr fun Y₁ hY₁ Y₂ hY₂ => ?_
-        obtain ⟨X₁, hX₁, h1⟩ := ih hY₁
-        have hOne : Kraus.wordSpan B 1 ≤
-            ⟨⟨⟨{Y | ∃ X ∈ Kraus.wordSpan K 1, X * V = V * Y},
-              fun ⟨A₁, hA₁, h1'⟩ ⟨A₂, hA₂, h2'⟩ =>
-                ⟨A₁ + A₂, (Kraus.wordSpan K 1).add_mem hA₁ hA₂,
-                  by rw [Matrix.add_mul, Matrix.mul_add, h1', h2']⟩⟩,
-              ⟨0, (Kraus.wordSpan K 1).zero_mem, by simp⟩⟩,
-              fun c _ ⟨A, hA, h1'⟩ => ⟨c • A, (Kraus.wordSpan K 1).smul_mem c hA,
-                by rw [Matrix.smul_mul, Matrix.mul_smul, h1']⟩⟩ := by
-          rw [Kraus.wordSpan_one, Submodule.span_le]
-          rintro _ ⟨i, rfl⟩
-          exact ⟨K i, by rw [Kraus.wordSpan_one]; exact Submodule.subset_span ⟨i, rfl⟩,
-            hint i⟩
-        obtain ⟨X₂, hX₂, h2⟩ := hOne hY₂
-        exact ⟨X₁ * X₂, by rw [pow_succ]; exact mul_mem_mul hX₁ hX₂, by
-          rw [Matrix.mul_assoc, h2, ← Matrix.mul_assoc, h1, Matrix.mul_assoc]⟩
-  intro n Y hY
-  obtain ⟨X, hX, hXV⟩ := hInter n hY
-  exact ⟨X, hX, by
-    change Vᴴ * X * V = Y
-    rw [Matrix.mul_assoc, hXV, ← Matrix.mul_assoc, hiso, Matrix.one_mul]⟩
-
 /-- **Arbitrary-`D` faithful-power channel root-rank bound for target Choi rank `≤ 4`.**
 Every channel `F` on `M_D(ℂ)` (`D ∈ ℕ`) whose `p`-th power (`p > 0`) fixes a positive-definite
 matrix and satisfies `choiRank (F ^ p) ≤ 4` obeys `choiRank F ≤ choiRank (F ^ p)`.
@@ -395,16 +338,13 @@ theorem choiRank_le_pow_of_faithful_pow_target_choiRank_le_four {D p : ℕ}
   have hPowFin :
       finrank ℂ ((Kraus.wordSpan K 1) ^ p : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) ≤ 4 := by
     rw [← Kraus.wordSpan_eq_pow_one K p, ← Kraus.wordSpan_block_one,
-      ← choiRank_mapLM_eq_finrank_wordSpan_one]
-    change choiRank (Kraus.mapLM (Kraus.block K p)) ≤ 4
-    rw [Kraus.transferMap_block, hMap]
+      ← choiRank_mapLM_eq_finrank_wordSpan_one, Kraus.transferMap_block, hMap]
     exact hTarget
   have hWE (k : Fin r) : Matrix.HasWordExpansion (Kraus.wordSpan (blocks k) 1) := by
-    have hIrrk := isIrreducible_wordSpan_one_ququart (blocks k) (hirr k)
+    have hIrrk := isIrreducible_wordSpan_one (blocks k) (hirr k)
     have hBlkPowLe4 : finrank ℂ ((Kraus.wordSpan (blocks k) 1) ^ p :
         Submodule ℂ (Matrix (Fin (dim k)) (Fin (dim k)) ℂ)) ≤ 4 :=
-      (finrank_mono (block_wordSpan_pow_le_map_ququart K (blocks k) (V k) (hiso k) (hint k)
-        p)).trans ((Submodule.finrank_map_le _ _).trans hPowFin)
+      (finrank_block_wordSpan_pow_le K (blocks k) (V k) (hiso k) (hint k) p).trans hPowFin
     have hBlkLe4 : finrank ℂ (Kraus.wordSpan (blocks k) 1) ≤ 4 := by
       by_contra hgt; push Not at hgt
       have hge5 := Matrix.five_le_finrank_pow_of_irreducible _ hIrrk (by omega) hp

@@ -16,7 +16,7 @@ import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 # Faithful complete reducibility and small-block invertibility
 
 Foundational decomposition and block-invertibility lemmas shared by `MultiThreeBlockRootRank` and
-`FaithfulBlockRootRank` for de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029,
+`QuarticRootRank` for de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029,
 Theorem 4.1, lines 715--818:
 
 1. **Faithful complete reducibility (arbitrary `D`):** Averaging a positive-definite fixed point
@@ -58,6 +58,46 @@ theorem exists_posDef_fixedPoint_of_pow {D p : ℕ}
     simp_rw [show ∀ k, F ((F ^ k) ρ) = (F ^ (k + 1)) ρ from fun _ => by
       rw [pow_succ', mul_apply_eq_comp]]
     rw [Finset.sum_range_succ, Finset.sum_range_succ', hFix, pow_zero, one_apply_eq_self]
+
+/-- Any fixed point `F ρ = ρ` of a linear endomorphism `F` is fixed by every power `F ^ n`. -/
+theorem fixedPoint_pow_of_fixedPoint {D : ℕ}
+    {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    (hFix : F ρ = ρ) : ∀ n : ℕ, (F ^ n) ρ = ρ
+  | 0 => by simp
+  | n + 1 => by rw [pow_succ', mul_apply_eq_comp, fixedPoint_pow_of_fixedPoint hFix n, hFix]
+
+/-- If a Kraus family `K` is unitarily intertwined with an irreducible Kraus family `B` via a
+unitary matrix `V`, then `K` is irreducible. -/
+theorem isIrreducibleFamily_of_single_isometry {ι : Type*} {D n : ℕ}
+    (K : ι → Matrix (Fin D) (Fin D) ℂ) (B : ι → Matrix (Fin n) (Fin n) ℂ)
+    (V : Matrix (Fin D) (Fin n) ℂ) (hiso : Vᴴ * V = 1) (hco : V * Vᴴ = 1)
+    (hint : ∀ i, K i * V = V * B i) (hIrr : Kraus.IsIrreducibleFamily B) :
+    Kraus.IsIrreducibleFamily K := by
+  intro ⟨P, hP, hP0, hP1, hLower⟩
+  obtain ⟨hPh, hPsq⟩ := hP
+  let Q : Matrix (Fin n) (Fin n) ℂ := Vᴴ * P * V
+  have hQproj : IsOrthogonalProjection Q := ⟨by
+    change (Vᴴ * P * V)ᴴ = Vᴴ * P * V
+    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+      hPh.eq, Matrix.mul_assoc], by
+    calc (Vᴴ * P * V) * (Vᴴ * P * V) = Vᴴ * P * (V * Vᴴ) * P * V := by
+          simp only [Matrix.mul_assoc]
+      _ = Vᴴ * (P * P) * V := by rw [hco, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+      _ = Vᴴ * P * V := by rw [hPsq]⟩
+  have hVQV : V * Q * Vᴴ = P := by
+    calc V * (Vᴴ * P * V) * Vᴴ = (V * Vᴴ) * P * (V * Vᴴ) := by simp only [Matrix.mul_assoc]
+      _ = P := by rw [hco, Matrix.one_mul, Matrix.mul_one]
+  refine hIrr ⟨Q, hQproj, fun h0 => hP0 (by rw [← hVQV, h0, Matrix.mul_zero, Matrix.zero_mul]),
+    fun h1 => hP1 (by rw [← hVQV, h1, Matrix.mul_one, hco]), fun i => ?_⟩
+  have hBi : B i = Vᴴ * K i * V := by
+    rw [Matrix.mul_assoc, hint i, ← Matrix.mul_assoc, hiso, Matrix.one_mul]
+  have h1Q : (1 : Matrix (Fin n) (Fin n) ℂ) - Q = Vᴴ * (1 - P) * V := by
+    rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_one, hiso]
+  calc (1 - Q) * B i * Q = Vᴴ * (1 - P) * (V * Vᴴ) * K i * (V * Vᴴ) * P * V := by
+        rw [h1Q, hBi]; dsimp only [Q]; simp only [Matrix.mul_assoc]
+    _ = Vᴴ * ((1 - P) * K i * P) * V := by
+        rw [hco, Matrix.mul_one, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+    _ = 0 := by rw [hLower i, Matrix.mul_zero, Matrix.zero_mul]
 
 end Channel
 

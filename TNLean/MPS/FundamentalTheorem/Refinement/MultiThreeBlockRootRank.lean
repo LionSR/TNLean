@@ -3,38 +3,36 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import Mathlib.Algebra.Algebra.Operations
+import Mathlib.LinearAlgebra.Dual.Defs
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import QICLean.Kraus.ChoiRankSpan
-import QICLean.Kraus.IrreducibleAction
 import QICLean.Kraus.WordSpan
-import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
 import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
-import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
-import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
-import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 
 /-!
-# Multi-three-block faithful root-rank lifting across arbitrary bond dimension
+# Single-block `(d - 1, 1)`-compressed expansion and projection invariance
 
-Proves unrestricted `d_j ≤ 3` block-lifting across arbitrary `D` for arXiv:1708.00029, Thm. 4.1,
-lines 715--818: single-block expansion (`d ≤ 3` and `(d - 1, 1)`-compressed `d ≥ 3`),
-unrestricted multi-block lifting (`∀ j, 0 < dim j ≤ 3`), and channel / Thm. 4.1 consequences
-across arbitrary bond dimension `D` (including the sharp `D = 6` `(3, 3)` case).
+Provides the foundational single-block `(d - 1, 1)`-compressed expansion machinery (`d ≥ 3`),
+subspace rank-nullity (`Submodule.finrank_map_add_finrank_inf_ker`), and projection invariance
+(`Channel.lower_eq_zero_of_proj_invariant`) feeding `QuarticWordExpansion` and `QuarticRootRank`
+for de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818.
+Multi-block lifting and faithful channel bounds for block dimensions `≤ 4` (including `≤ 3`) are
+established in `QuarticRootRank`.
 
-**Scope restriction (block-dimension bound `≤ 3` on channel roots):** Covers arbitrary multi-block
-faithful roots with all irreducible blocks of dimension `≤ 3` in arbitrary `D`, and irreducible
-`(d - 1, 1)`-compressed blocks (`d ≥ 3`). Irreducible singular nonunital roots at `D ≥ 4`
-outside the `(d - 1, 1)`-compressed class (and multi-block roots with a block of dimension `≥ 4`)
-remain open; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
+**Scope restriction (single-block `(d - 1, 1)`-compressed subspaces):** Proves square
+invertibility (`Matrix.exists_isUnit_mem_sq_of_compressed_pred_one`) and step-two subspace-product
+expansion (`Matrix.finrank_le_finrank_mul_add_mul_of_compressed_pred_one`) for irreducible
+`(d - 1, 1)`-compressed matrix subspaces (`d ≥ 3`); see
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
-open MPTensor
 open Module (finrank)
 open Submodule (finrank_mono mem_map mem_map_of_mem mul_mem_mul mem_sup_left mem_sup_right)
 open LinearMap (ker range mem_ker)
-open scoped Matrix BigOperators Pointwise ComplexOrder
+open scoped Matrix BigOperators Pointwise
 
 /-! ## Section 1: Single-block subspace-product expansion -/
 
@@ -471,249 +469,10 @@ theorem finrank_le_finrank_mul_add_mul_of_compressed_pred_one {d : ℕ} (hd : 3 
         ← Submodule.add_eq_sup]]
   exact compressed_std_finrank_le_mul_add_mul (by omega) hS₀Irr hBlk (Submodule.map_mono hKS)
 
-private theorem finrank_le_finrank_mul_add_mul_of_equiv_skew_fin_three
-    {S : Submodule ℂ (Mat 3)} {P Q : Mat 3} (hP : IsUnit P) (hQ : IsUnit Q)
-    (hSkew : ∀ X : Mat 3, Xᵀ = -X ↔ ∃ M ∈ S, P * M * Q = X)
-    {K : Submodule ℂ (Mat 3)} (hKS : K ≤ S) :
-    finrank ℂ K ≤ finrank ℂ (S * K + K * S : Submodule ℂ (Mat 3)) := by
-  by_cases hKbot : K = ⊥
-  · subst hKbot; simp
-  obtain ⟨A, hAK, hAne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hKbot
-  obtain ⟨uP, rfl⟩ := hP; obtain ⟨uQ, rfl⟩ := hQ
-  let R : Mat 3 := ↑uQ⁻¹ * ↑uP⁻¹; let B : Mat 3 := uP * A * uQ
-  have hBne : B ≠ 0 := fun h0 => hAne <| by
-    simpa [B, mul_assoc] using congrArg (fun M => (↑uP⁻¹ : Mat 3) * M * ↑uQ⁻¹) h0
-  let f : S →ₗ[ℂ] (S * K + K * S : Submodule ℂ (Mat 3)) :=
-    ⟨⟨fun M => ⟨M.val * A, mem_sup_left (mul_mem_mul M.property hAK)⟩,
-      fun _ _ => Subtype.ext (add_mul _ _ _)⟩, fun _ _ => Subtype.ext (smul_mul _ _ _)⟩
-  refine (finrank_mono hKS).trans (LinearMap.finrank_le_finrank_of_injective (f := f) ?_)
-  intro M₁ M₂ hEq
-  have hMA : (M₁.val - M₂.val) * A = 0 := by
-    rw [sub_mul, sub_eq_zero]; exact congrArg (·.val) hEq
-  let X : Mat 3 := uP * (M₁.val - M₂.val) * uQ
-  have hdiag {Y : Mat 3} (hY : Yᵀ = -Y) (i) : Y i i = 0 := by
-    have h : (2 : ℂ) * Y i i = 0 := by
-      have := congrFun (congrFun hY i) i; simp only [transpose_apply, Matrix.neg_apply] at this
-      linear_combination this
-    exact (mul_eq_zero.mp h).resolve_left two_ne_zero
-  have hoff {Y : Mat 3} (hY : Yᵀ = -Y) (i j) : Y j i = -Y i j := congrFun (congrFun hY i) j
-  have hX0 : X = 0 := by_contra fun hXne => by
-    have hXsk : Xᵀ = -X :=
-      (hSkew X).mpr ⟨M₁.val - M₂.val, S.sub_mem M₁.property M₂.property, rfl⟩
-    have hBsk : Bᵀ = -B := (hSkew B).mpr ⟨A, hKS hAK, rfl⟩
-    have hXRB : X * (R * B) = 0 := by
-      simp only [X, R, B, mul_assoc, Units.mul_inv_cancel_left, Units.inv_mul_cancel_left]
-      rw [← mul_assoc (M₁.val - M₂.val), hMA, zero_mul, mul_zero]
-    let v : Vec 3 := ![X 1 2, -X 0 2, X 0 1]
-    obtain ⟨k, hvk⟩ : ∃ k : Fin 3, v k ≠ 0 := by_contra fun h => hXne <| ext fun i j => by
-      push Not at h
-      have c0 : X 1 2 = 0 := h 0; have c1 : X 0 2 = 0 := neg_eq_zero.mp (h 1)
-      have c2 : X 0 1 = 0 := h 2
-      fin_cases i <;> fin_cases j <;>
-        simp [hdiag hXsk, hoff hXsk 0 1, hoff hXsk 0 2, hoff hXsk 1 2, c0, c1, c2]
-    have hker (w : Vec 3) (hw : X *ᵥ w = 0) : w = (w k / v k) • v := by
-      have h0 := congrFun hw 0; have h1 := congrFun hw 1; have h2 := congrFun hw 2
-      simp only [mulVec, dotProduct, Fin.sum_univ_three, hdiag hXsk, hoff hXsk 0 1, hoff hXsk 0 2,
-        hoff hXsk 1 2, zero_mul, zero_add, add_zero, Pi.zero_apply] at h0 h1 h2
-      have hcross (a b : Fin 3) : v a * w b = v b * w a := by
-        fin_cases a <;> fin_cases b <;>
-          simp only [v, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue, cons_val_zero,
-            cons_val_one, cons_val_two, head_cons, tail_cons] <;>
-          first | linear_combination h0 | linear_combination -h0 | linear_combination h1
-                | linear_combination -h1 | linear_combination h2 | linear_combination -h2
-      exact funext fun i => mul_left_cancel₀ hvk (by
-        change v k * w i = v k * (w k / v k * v i)
-        rw [← mul_assoc, mul_div_cancel₀ _ hvk, hcross k i, mul_comm])
-    let PQ : Mat 3 := ↑uP * ↑uQ; let u : Vec 3 := PQ *ᵥ v; let lam (c) := (R * B) k c / v k
-    have hBrc (r c : Fin 3) : B r c = lam c * u r := by
-      have h := congrFun (congrArg (PQ *ᵥ ·) (hker (fun i => (R * B) i c) <| funext fun i => by
-        simpa [mulVec, dotProduct, Matrix.mul_apply] using congrFun (congrFun hXRB i) c)) r
-      rw [mulVec_smul] at h; rw [← show PQ * (R * B) = B by simp [PQ, R, mul_assoc]]
-      simpa [mulVec, dotProduct, Matrix.mul_apply, u, lam] using h
-    exact hBne <| ext fun i j => mul_self_eq_zero.mp <| by
-      rw [show B i j * B i j = -(B i j * B j i) by rw [hoff hBsk i j]; ring,
-        show -(B i j * B j i) = -(B i i * B j j) by simp only [hBrc]; ring,
-        hdiag hBsk i, zero_mul, neg_zero]
-  exact Subtype.ext <| sub_eq_zero.mp <| by
-    simpa [X, mul_assoc] using congrArg (fun M => (↑uP⁻¹ : Mat 3) * M * ↑uQ⁻¹) hX0
-
-/-- **Single-block subspace-product expansion for irreducible subspaces (`d ≤ 3`).**
-Source: arXiv:1708.00029, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
-theorem finrank_le_finrank_mul_add_mul_of_irreducible_le_three {d : ℕ} (hd : d ≤ 3)
-    (S₀ : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
-    (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
-      (∀ M ∈ S₀, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤)
-    {K : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)} (hKS : K ≤ S₀) :
-    finrank ℂ K ≤
-      finrank ℂ (S₀ * K + K * S₀ : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) := by
-  by_cases hBot : S₀ = ⊥
-  · have hK : K = ⊥ := le_bot_iff.mp (hBot ▸ hKS); subst hK; simp
-  by_cases hUnit : ∃ X ∈ S₀, IsUnit X
-  · obtain ⟨X, hXS, hXu⟩ := hUnit
-    exact (Submodule.equivMapOfInjective (LinearMap.mulLeft ℂ X)
-      (fun _ _ h => hXu.mul_right_injective (by simpa using h)) K).finrank_eq.le.trans <|
-      finrank_mono fun _ ⟨Y, hY, hEq⟩ => hEq ▸ mem_sup_left (mul_mem_mul hXS hY)
-  rcases (by omega : d = 0 ∨ (0 < d ∧ d ≤ 2) ∨ d = 3) with rfl | ⟨hd1, hd2⟩ | rfl
-  · simp [Module.finrank_zero_of_subsingleton]
-  · exact (hUnit (exists_isUnit_mem_of_irreducible_le_two hd1 hd2 S₀ hBot hIrr)).elim
-  · push Not at hUnit
-    rcases allSingular_classification_fin_three S₀ (fun M hM => by
-        have h := hUnit M hM; rwa [isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not] at h)
-      with ⟨x, hx0, hx⟩ | ⟨y, hy0, hy⟩ | ⟨V, W, hV, hW, hComp⟩ | ⟨P, Q, hP, hQ, hSk⟩
-    · have h1 := finrank_span_singleton (K := ℂ) hx0
-      rcases hIrr (ℂ ∙ x) (fun M hM _ hv => by
-        obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hv
-        rw [mulVec_smul, hx M hM, smul_zero]; exact Submodule.zero_mem _) with h | h <;>
-        (rw [h] at h1; simp [finrank_bot, finrank_top] at h1)
-    · let f : Vec 3 →ₗ[ℂ] ℂ :=
-        ⟨⟨(y ⬝ᵥ ·), dotProduct_add y⟩, fun c v => dotProduct_smul c y v⟩
-      rcases hIrr (ker f) (fun M hM v _ => by
-        rw [mem_ker]; change y ⬝ᵥ (M *ᵥ v) = 0
-        rw [dotProduct_mulVec, ← mulVec_transpose, hy M hM, zero_dotProduct]) with hbot | htop
-      · have hrk := LinearMap.finrank_range_add_finrank_ker f
-        have := Submodule.finrank_le (range f)
-        rw [hbot, finrank_bot, Module.finrank_fin_fun] at hrk; simp at this; omega
-      · exact (hy0 <| funext fun i => by
-          simpa [f] using
-            mem_ker.mp (htop ▸ Submodule.mem_top : Pi.single i (1 : ℂ) ∈ ker f)).elim
-    · exact finrank_le_finrank_mul_add_mul_of_compressed_pred_one (by norm_num) S₀ hIrr V W
-        hV hW hComp hKS
-    · exact finrank_le_finrank_mul_add_mul_of_equiv_skew_fin_three hP hQ hSk hKS
-
 end Matrix
 end SingleBlockExpansion
 
-/-! ## Section 2: Unrestricted multi-block lifting -/
-
-section MultiBlockLifting
-namespace Matrix
-
-/-- **Inductive multi-block subspace-product lifting.**
-Source: arXiv:1708.00029, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
-theorem finrank_le_finrank_mul_add_mul_pi : ∀ {r : ℕ} {dim : Fin r → ℕ}
-    (S : Submodule ℂ (∀ j : Fin r, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)),
-    (∀ j (K₀ : Submodule ℂ (Matrix (Fin (dim j)) (Fin (dim j)) ℂ)),
-      K₀ ≤ S.map (Pi.evalAlgHom ℂ _ j).toLinearMap →
-      finrank ℂ K₀ ≤ finrank ℂ (S.map (Pi.evalAlgHom ℂ _ j).toLinearMap * K₀ +
-        K₀ * S.map (Pi.evalAlgHom ℂ _ j).toLinearMap)) →
-    ∀ {K : Submodule ℂ (∀ j : Fin r, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)}, K ≤ S →
-      finrank ℂ K ≤ finrank ℂ (S * K + K * S)
-  | 0, _, _, _, _, _ => by simp [Module.finrank_zero_of_subsingleton]
-  | r + 1, dim, S, hBlock, K, hKS => by
-      let R := ∀ j : Fin (r + 1), Matrix (Fin (dim j)) (Fin (dim j)) ℂ
-      let R' := ∀ j : Fin r, Matrix (Fin (dim j.succ)) (Fin (dim j.succ)) ℂ
-      let π₀ : R →ₐ[ℂ] Matrix (Fin (dim 0)) (Fin (dim 0)) ℂ := Pi.evalAlgHom ℂ _ 0
-      let πTail : R →ₐ[ℂ] R' :=
-        { toFun := fun X j => X j.succ, map_one' := rfl, map_mul' := fun _ _ => rfl,
-          map_zero' := rfl, map_add' := fun _ _ => rfl, commutes' := fun _ => rfl }
-      set T : Submodule ℂ R := S * K + K * S
-      set K₀ : Submodule ℂ R := K ⊓ ker π₀.toLinearMap
-      set T₀ : Submodule ℂ R := T ⊓ ker π₀.toLinearMap
-      have hRangeLe : finrank ℂ (K.map π₀.toLinearMap) ≤
-          finrank ℂ (T.map π₀.toLinearMap) := by
-        rw [show T = S * K + K * S from rfl, Submodule.add_eq_sup, Submodule.map_sup,
-          Submodule.map_mul, Submodule.map_mul, ← Submodule.add_eq_sup]
-        exact hBlock 0 (K.map π₀.toLinearMap) (Submodule.map_mono hKS)
-      have hSK₀_le : S * K₀ + K₀ * S ≤ T₀ := sup_le
-        (Submodule.mul_le.mpr fun a ha b hb => ⟨mem_sup_left (mul_mem_mul ha hb.1),
-          mem_ker.mpr <| by change π₀ (a * b) = 0; rw [map_mul,
-            show π₀ b = 0 from mem_ker.mp hb.2, mul_zero]⟩)
-        (Submodule.mul_le.mpr fun a ha b hb => ⟨mem_sup_right (mul_mem_mul ha.1 hb),
-          mem_ker.mpr <| by change π₀ (a * b) = 0; rw [map_mul,
-            show π₀ a = 0 from mem_ker.mp ha.2, zero_mul]⟩)
-      let S' := S.map πTail.toLinearMap; let K' := K₀.map πTail.toLinearMap
-      have hProj' (j : Fin r) : S'.map (Pi.evalAlgHom ℂ _ j).toLinearMap =
-          S.map (Pi.evalAlgHom ℂ _ j.succ).toLinearMap := by
-        ext X; simp only [S', mem_map]
-        exact ⟨fun ⟨_, ⟨a, ha, rfl⟩, h⟩ => ⟨a, ha, h⟩,
-          fun ⟨a, ha, h⟩ => ⟨_, ⟨a, ha, rfl⟩, h⟩⟩
-      have hIH : finrank ℂ K' ≤ finrank ℂ (S' * K' + K' * S') :=
-        finrank_le_finrank_mul_add_mul_pi S'
-          (fun j K₁ hK₁ => by rw [hProj' j] at hK₁ ⊢; exact hBlock j.succ K₁ hK₁)
-          (Submodule.map_mono (inf_le_left.trans hKS))
-      have hK₀_eq : finrank ℂ K₀ = finrank ℂ K' := by
-        rw [show K' = range (πTail.toLinearMap.comp K₀.subtype) by
-          rw [LinearMap.range_comp, K₀.range_subtype]]
-        exact (LinearMap.finrank_range_of_inj fun X Y hEq => Subtype.ext <| funext <| Fin.cases
-          ((mem_ker.mp X.property.2).trans (mem_ker.mp Y.property.2).symm)
-          (fun i => congrFun hEq i)).symm
-      have hT'_le : finrank ℂ (S' * K' + K' * S') ≤ finrank ℂ T₀ := by
-        rw [← show (S * K₀ + K₀ * S).map πTail.toLinearMap = S' * K' + K' * S' by
-          rw [Submodule.add_eq_sup, Submodule.map_sup, Submodule.map_mul, Submodule.map_mul,
-            ← Submodule.add_eq_sup]]
-        exact (Submodule.finrank_map_le _ _).trans (finrank_mono hSK₀_le)
-      have h1 := Submodule.finrank_map_add_finrank_inf_ker π₀.toLinearMap K
-      have h2 := Submodule.finrank_map_add_finrank_inf_ker π₀.toLinearMap T
-      change _ + finrank ℂ K₀ = finrank ℂ K at h1
-      change _ + finrank ℂ T₀ = finrank ℂ T at h2
-      change finrank ℂ K ≤ finrank ℂ T; omega
-
-private theorem finrank_le_pow_of_sq_le_and_unit {R : Type*} [Ring R] [Algebra ℂ R]
-    [FiniteDimensional ℂ R] {S : Submodule ℂ R}
-    (h2 : finrank ℂ S ≤ finrank ℂ (S * S : Submodule ℂ R))
-    {G : R} (hG : G ∈ S * S) (hU : IsUnit G) {p : ℕ} (hp : 0 < p) :
-    finrank ℂ S ≤ finrank ℂ (S ^ p : Submodule ℂ R) := by
-  have hStep {k m : ℕ} (hm : m ≠ 0) {X : R} (hX : X ∈ S ^ k) (hXu : IsUnit X) :
-      finrank ℂ (S ^ m : Submodule ℂ R) ≤ finrank ℂ (S ^ (k + m) : Submodule ℂ R) :=
-    (Submodule.equivMapOfInjective (LinearMap.mulLeft ℂ X)
-      (fun _ _ h => hXu.mul_right_injective (by simpa using h)) _).finrank_eq.le.trans <|
-      finrank_mono fun _ ⟨Y, hY, hEq⟩ => hEq ▸ (Submodule.pow_add S hm ▸ mul_mem_mul hX hY)
-  have hSq : S ^ 2 = S * S := by rw [Submodule.pow_succ, Submodule.pow_one]
-  have hG2 (m : ℕ) : G ^ m ∈ S ^ (2 * m) := Nat.rec (by simp [Submodule.one_eq_span])
-    (fun m ih => by rw [pow_succ, show 2 * (m + 1) = 2 * m + 2 by omega,
-      Submodule.pow_add S two_ne_zero, hSq]; exact mul_mem_mul ih hG) m
-  rcases Nat.even_or_odd p with ⟨k, rfl⟩ | ⟨k, rfl⟩
-  · obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-    have h := hStep two_ne_zero (hG2 m) (hU.pow m)
-    rw [show 2 * m + 2 = (m + 1) + (m + 1) by omega, hSq] at h; exact h2.trans h
-  · have h := hStep one_ne_zero (hG2 k) (hU.pow k); rwa [Submodule.pow_one] at h
-
-/-- **Unrestricted multi-three-block word-span lifting theorem.**
-Source: arXiv:1708.00029, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
-theorem finrank_le_pow_pi_of_irreducible_le_three {r : ℕ} {dim : Fin r → ℕ}
-    (hpos : ∀ j, 0 < dim j) (hle3 : ∀ j, dim j ≤ 3)
-    (S : Submodule ℂ (∀ j : Fin r, Matrix (Fin (dim j)) (Fin (dim j)) ℂ))
-    (hNeBot : ∀ j, S.map (Pi.evalAlgHom ℂ _ j).toLinearMap ≠ ⊥)
-    (hIrr : ∀ j (W : Submodule ℂ (Fin (dim j) → ℂ)),
-      (∀ M ∈ S.map (Pi.evalAlgHom ℂ _ j).toLinearMap, ∀ v ∈ W, M *ᵥ v ∈ W) →
-        W = ⊥ ∨ W = ⊤) :
-    finrank ℂ S ≤ finrank ℂ
-        (S * S : Submodule ℂ (∀ j : Fin r, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)) ∧
-      (∃ G ∈ (S * S : Submodule ℂ (∀ j : Fin r, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)),
-        IsUnit G) ∧
-      ∀ {p : ℕ}, 0 < p → finrank ℂ S ≤ finrank ℂ
-        (S ^ p : Submodule ℂ (∀ j : Fin r, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)) := by
-  have hSqLe : finrank ℂ S ≤ finrank ℂ
-      (S * S : Submodule ℂ (∀ j : Fin r, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)) := by
-    have h := finrank_le_finrank_mul_add_mul_pi S (fun j K₀ hK₀ =>
-      finrank_le_finrank_mul_add_mul_of_irreducible_le_three (hle3 j) _ (hIrr j) hK₀) le_rfl
-    rwa [Submodule.add_eq_sup, sup_idem] at h
-  obtain ⟨G, hGSq, hGu⟩ := exists_mem_forall_isUnit_pi (S * S) Finset.univ fun j _ => by
-    let πj := Pi.evalAlgHom ℂ (fun k : Fin r => Matrix (Fin (dim k)) (Fin (dim k)) ℂ) j
-    have hEx : ∃ G₀ ∈ S.map πj.toLinearMap * S.map πj.toLinearMap, IsUnit G₀ := by
-      rcases (by have := hpos j; have := hle3 j; omega : dim j ≤ 2 ∨ dim j = 3) with h2 | h3
-      · obtain ⟨M, hM, hMu⟩ :=
-          exists_isUnit_mem_of_irreducible_le_two (hpos j) h2 _ (hNeBot j) (hIrr j)
-        exact ⟨M * M, mul_mem_mul hM hM, hMu.mul hMu⟩
-      · have h3u : ∀ {n : ℕ}, n = 3 → ∀ (U : Submodule ℂ (Mat n)), IsIrrSub U →
-            ∃ G₀ ∈ U * U, IsUnit G₀ := by
-          rintro _ rfl U hU
-          exact (exists_isUnit_mem_sq_and_finrank_le_sq_of_irreducible_fin_three U hU).2
-        exact h3u h3 (S.map πj.toLinearMap) (hIrr j)
-    obtain ⟨G₀, hG₀, hG₀u⟩ := hEx
-    obtain ⟨Y, hYSq, hYj⟩ := mem_map.mp ((Submodule.map_mul S S πj).symm ▸ hG₀)
-    exact ⟨Y, hYSq, by change IsUnit (πj.toLinearMap Y); rwa [hYj]⟩
-  have hGunit : IsUnit G := Pi.isUnit_iff.mpr fun j => hGu j (Finset.mem_univ j)
-  exact ⟨hSqLe, ⟨G, hGSq, hGunit⟩, fun {p} hp =>
-    finrank_le_pow_of_sq_le_and_unit hSqLe hGSq hGunit hp⟩
-
-end Matrix
-end MultiBlockLifting
-
-/-! ## Section 3: Channel and Theorem 4.1 consequences across arbitrary bond dimension -/
-
-section MultiThreeChannelAndMPS
-open Matrix (mulVec_mulVec conjTranspose_mul mulVec_zero zero_mulVec one_mulVec)
+/-! ## Section 2: Projection invariance for Kraus families -/
 
 namespace Channel
 
@@ -726,177 +485,8 @@ theorem lower_eq_zero_of_proj_invariant {ι : Type*} [Fintype ι] {D : ℕ}
   Matrix.eq_zero_of_sum_mul_conjTranspose_eq_zero (fun m => (1 - P) * K m * P) <| by
     rw [Finset.sum_congr rfl fun m _ => show ((1 - P) * K m * P) * ((1 - P) * K m * P)ᴴ =
         (1 - P) * (K m * P * (K m)ᴴ) * (1 - P) by
-      rw [conjTranspose_mul, conjTranspose_mul, Matrix.conjTranspose_sub,
+      rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_sub,
         Matrix.conjTranspose_one, hPh]; simp only [mul_assoc]; rw [← mul_assoc P P, hPsq],
       ← Matrix.sum_mul, ← Matrix.mul_sum]; exact hInv
 
-/-- **Unrestricted multi-three-block channel Choi-rank lift.**
-Source: arXiv:1708.00029, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
-theorem choiRank_le_pow_of_irreducible_blockDecomp_le_three
-    {ι : Type*} [Fintype ι] {D r : ℕ} {dim : Fin r → ℕ}
-    (K : ι → Matrix (Fin D) (Fin D) ℂ) (blocks : (k : Fin r) → MPTensor ι (Fin (dim k)))
-    (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ)
-    (hpos : ∀ k, 0 < dim k) (hle3 : ∀ k, dim k ≤ 3)
-    (hirr : ∀ k, Kraus.IsIrreducibleFamily (blocks k)) (hTP : ∀ k, IsLeftCanonical (blocks k))
-    (hiso : ∀ k, (V k)ᴴ * V k = 1) (hsum : ∑ k, V k * (V k)ᴴ = 1)
-    (horth : ∀ k l, k ≠ l → (V k)ᴴ * V l = 0)
-    (hint : ∀ k i, K i * V k = V k * blocks k i) {p : ℕ} (hp : 0 < p) :
-    choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p) := by
-  let emb : (∀ k : Fin r, Matrix (Fin (dim k)) (Fin (dim k)) ℂ) →ₐ[ℂ]
-      Matrix (Fin D) (Fin D) ℂ :=
-    { toFun := fun X => ∑ k : Fin r, V k * X k * (V k)ᴴ, map_one' := by simpa using hsum
-      map_mul' := fun X Y => by
-        rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun k _ => ?_
-        rw [Finset.mul_sum, Finset.sum_eq_single k (fun l _ h => by
-          simp only [Matrix.mul_assoc]; rw [← Matrix.mul_assoc (V k)ᴴ (V l), horth k l h.symm]
-          simp) (fun h => absurd (Finset.mem_univ k) h)]
-        simp only [Pi.mul_apply, Matrix.mul_assoc]
-        rw [← Matrix.mul_assoc (V k)ᴴ (V k), hiso k, Matrix.one_mul]
-      map_zero' := by simp
-      map_add' := fun _ _ => by simp [Matrix.mul_add, Matrix.add_mul, Finset.sum_add_distrib]
-      commutes' := fun _ => by simp [Algebra.algebraMap_eq_smul_one, ← Finset.smul_sum, hsum] }
-  have hembInj : Function.Injective emb := fun X Y hXY => funext fun k => by
-    have hcomp (Z) : (V k)ᴴ * emb Z * V k = Z k := by
-      simp only [emb, AlgHom.coe_mk, RingHom.coe_mk, MonoidHom.coe_mk, OneHom.coe_mk,
-        Matrix.mul_sum, Matrix.sum_mul]
-      rw [Finset.sum_eq_single k (fun l _ h => by simp [← Matrix.mul_assoc, horth k l h.symm])
-        (fun h => absurd (Finset.mem_univ k) h), ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-        hiso k, Matrix.one_mul, Matrix.mul_assoc, hiso k, Matrix.mul_one]
-    simpa only [hcomp] using congrArg (fun M => (V k)ᴴ * M * V k) hXY
-  let S : Submodule ℂ (∀ k : Fin r, Matrix (Fin (dim k)) (Fin (dim k)) ℂ) :=
-    Submodule.span ℂ (Set.range fun i k => blocks k i)
-  have hMapOne : S.map emb.toLinearMap = Kraus.wordSpan K 1 := by
-    rw [Kraus.wordSpan_one, Submodule.map_span, ← Set.range_comp]; congr 1; congr 1; funext i
-    change ∑ k : Fin r, V k * blocks k i * (V k)ᴴ = K i
-    rw [Finset.sum_congr rfl fun k _ => by rw [← hint k i, Matrix.mul_assoc],
-      ← Matrix.mul_sum, hsum, mul_one]
-  have hWordPow : ∀ n, Kraus.wordSpan K n = (Kraus.wordSpan K 1) ^ n := Nat.rec
-    (by rw [Submodule.pow_zero, Kraus.wordSpan_zero, Submodule.one_eq_span])
-    (fun _ ih => by rw [Kraus.wordSpan_succ, Submodule.pow_succ, ih])
-  have hProj (k) : S.map (Pi.evalAlgHom ℂ _ k).toLinearMap = Kraus.wordSpan (blocks k) 1 := by
-    rw [Kraus.wordSpan_one, Submodule.map_span, ← Set.range_comp]; rfl
-  have hNeBot (k) : S.map (Pi.evalAlgHom ℂ _ k).toLinearMap ≠ ⊥ := fun hbot => by
-    have h0 (i) : blocks k i = 0 := (Submodule.mem_bot (R := ℂ)).mp
-      ((hProj k ▸ hbot) ▸ by rw [Kraus.wordSpan_one]; exact Submodule.subset_span ⟨i, rfl⟩)
-    have htp := hTP k; unfold IsLeftCanonical Kraus.IsTP at htp
-    simp only [h0, Matrix.conjTranspose_zero, mul_zero, Finset.sum_const_zero] at htp
-    simpa using congrFun (congrFun htp ⟨0, hpos k⟩) ⟨0, hpos k⟩
-  have hFin := (Matrix.finrank_le_pow_pi_of_irreducible_le_three hpos hle3 S hNeBot fun k W hW =>
-    Kraus.isIrreducibleAction_of_isIrreducibleFamily (blocks k) (hirr k) W fun i v hv =>
-      hW (blocks k i) (by rw [hProj k, Kraus.wordSpan_one]
-                          exact Submodule.subset_span ⟨i, rfl⟩) v hv).2.2 hp
-  rw [choiRank_mapLM_eq_finrank_wordSpan_one, ← Kraus.transferMap_block K p,
-    choiRank_mapLM_eq_finrank_wordSpan_one, Kraus.wordSpan_block_one, hWordPow p, ← hMapOne,
-    ← Submodule.map_pow S emb p,
-    (Submodule.equivMapOfInjective emb.toLinearMap hembInj S).symm.finrank_eq,
-    (Submodule.equivMapOfInjective emb.toLinearMap hembInj (S ^ p)).symm.finrank_eq]
-  exact hFin
-
-/-- **Faithful-power channel root-rank inequality for block dimensions `≤ 3` (arbitrary `D`).**
-Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
-theorem choiRank_le_pow_of_faithful_pow_blocks_le_three {D r p : ℕ} {dim : Fin r → ℕ}
-    {F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)} (hF : IsChannel F) (hp : 0 < p)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hFix : (F ^ p) ρ = ρ)
-    (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ)
-    (hle3 : ∀ k, dim k ≤ 3) (hiso : ∀ k, (V k)ᴴ * V k = 1)
-    (hsum : ∑ k, V k * (V k)ᴴ = 1) (horth : ∀ k l, k ≠ l → (V k)ᴴ * V l = 0)
-    (hInv : ∀ k, (1 - V k * (V k)ᴴ) * F (V k * (V k)ᴴ) * (1 - V k * (V k)ᴴ) = 0) :
-    choiRank F ≤ choiRank (F ^ p) := by
-  obtain ⟨K, hK⟩ := Channel.hasKrausCard_choiRank_of_cp hF.cp
-  have hMap : Kraus.mapLM K = F := LinearMap.ext fun X => (hK X).symm
-  have hTP : IsLeftCanonical K := kraus_sum_conjTranspose_mul_of_tp K F hK hF.tp
-  have hComm (k : Fin r) (i : Fin (choiRank F)) :
-      K i * (V k * (V k)ᴴ) = (V k * (V k)ᴴ) * K i := by
-    let P (l : Fin r) := V l * (V l)ᴴ
-    have hKP (l) : K i * P l = P l * K i * P l := by
-      have h := lower_eq_zero_of_proj_invariant K (P := P l) (by simp [P, conjTranspose_mul])
-        (by simp only [P, Matrix.mul_assoc]; rw [← Matrix.mul_assoc (V l)ᴴ (V l), hiso l,
-          Matrix.one_mul]) (hMap.symm ▸ hInv l) i
-      rwa [sub_mul, one_mul, sub_mul, sub_eq_zero] at h
-    calc K i * P k = ∑ l : Fin r, P k * K i * P l := by
-          rw [hKP k, Finset.sum_eq_single k (fun l _ h => by
-            rw [mul_assoc, hKP l, show P k * (P l * K i * P l) =
-              V k * ((V k)ᴴ * V l) * (V l)ᴴ * K i * P l by simp only [P, Matrix.mul_assoc],
-              horth k l h.symm]; simp) (fun h => absurd (Finset.mem_univ k) h)]
-      _ = P k * K i := by rw [← Matrix.mul_sum, hsum, mul_one]
-  obtain ⟨s, cdim, blocks, W, _, hpos, _, hirr, hblkTP, hWiso, hWsum, hWorth, hWint,
-      _, _, _, _⟩ :=
-    MPSTensor.exists_unitary_irreducible_blockDecomp_of_leftCanonical_of_pow_posDef_fixedPoint
-      K hTP hp hρ (by rwa [hMap])
-  have hcle3 (α : Fin s) : cdim α ≤ 3 := by
-    obtain ⟨k, hk⟩ : ∃ k : Fin r, (V k)ᴴ * W α ≠ 0 := by_contra fun h => by
-      push Not at h
-      have hW0 : W α = 0 := by
-        rw [← Matrix.one_mul (W α), ← hsum, Matrix.sum_mul]
-        exact Finset.sum_eq_zero fun k _ => by rw [Matrix.mul_assoc, h k, Matrix.mul_zero]
-      simpa [hW0] using congrFun (congrFun (hWiso α) ⟨0, hpos α⟩) ⟨0, hpos α⟩
-    let L : (Fin (cdim α) → ℂ) →ₗ[ℂ] (Fin (dim k) → ℂ) := ((V k)ᴴ * W α).mulVecLin
-    rcases Kraus.isIrreducibleAction_of_isIrreducibleFamily (blocks α) (hirr α) (ker L)
-        (fun i v hv => by
-          rw [mem_ker] at hv ⊢
-          have hPWv : (V k * (V k)ᴴ * W α) *ᵥ v = 0 := by
-            rw [Matrix.mul_assoc, ← mulVec_mulVec]; simpa [L] using congrArg (V k *ᵥ ·) hv
-          have h1 : (V k * (V k)ᴴ * W α) *ᵥ (blocks α i *ᵥ v) = 0 := by
-            rw [mulVec_mulVec, Matrix.mul_assoc (V k * (V k)ᴴ), ← hWint α i,
-              ← Matrix.mul_assoc (V k * (V k)ᴴ), ← hComm k i, Matrix.mul_assoc (K i),
-              ← mulVec_mulVec, hPWv, mulVec_zero]
-          simpa [L, mulVec_mulVec, ← Matrix.mul_assoc, hiso k] using
-            congrArg ((V k)ᴴ *ᵥ ·) h1) with hbot | htop
-    · have hle := LinearMap.finrank_le_finrank_of_injective (LinearMap.ker_eq_bot.mp hbot)
-      simp only [Module.finrank_fin_fun] at hle; exact hle.trans (hle3 k)
-    · exact (hk <| Matrix.ext fun a b => by
-        have h : ((V k)ᴴ * W α) *ᵥ (Pi.single b (1 : ℂ) : Fin (cdim α) → ℂ) = 0 :=
-          mem_ker.mp (htop ▸ Submodule.mem_top)
-        simpa [Matrix.mulVec_single_one] using congrFun h a).elim
-  rw [← hMap]
-  exact choiRank_le_pow_of_irreducible_blockDecomp_le_three K blocks W hpos hcle3 hirr hblkTP
-    hWiso hWsum hWorth hWint hp
-
 end Channel
-
-namespace MPSTensor
-
-/-- **Theorem 4.1 converse for faithful tensors whose channel roots have blocks `≤ 3` (arbitrary
-`D`).** Source: arXiv:1708.00029, Thm. 4.1, lines 812--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
-theorem isPRefinable_of_isPDivisibleChannel_of_blocks_le_three {d D p : ℕ} (B : MPSTensor d D)
-    (hp : 0 < p) {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
-    (hFix : Kraus.mapLM B ρ = ρ) (hDiv : IsPDivisibleChannel (Kraus.mapLM B) p)
-    (hRootBlocks : ∀ F : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ),
-      IsChannel F → Kraus.mapLM B = F ^ p →
-      ∃ (r : ℕ) (dim : Fin r → ℕ) (V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ),
-        (∀ k, dim k ≤ 3) ∧ (∀ k, (V k)ᴴ * V k = 1) ∧ (∑ k, V k * (V k)ᴴ = 1) ∧
-        (∀ k l, k ≠ l → (V k)ᴴ * V l = 0) ∧
-        ∀ k, (1 - V k * (V k)ᴴ) * F (V k * (V k)ᴴ) * (1 - V k * (V k)ᴴ) = 0) :
-    IsPRefinable B p := by
-  obtain ⟨F, hF, hpow⟩ := hDiv
-  obtain ⟨r, dim, V, hle3, hiso, hsum, horth, hInv⟩ := hRootBlocks F hF hpow
-  exact isPRefinable_of_cp_root_choiRank_le_transferMap B hp hF.cp hpow
-    (hpow ▸ Channel.choiRank_le_pow_of_faithful_pow_blocks_le_three hF hp hρ (hpow ▸ hFix)
-      V hle3 hiso hsum horth hInv)
-
-/-- **Theorem 4.1 `p`-refinability for multi-block periodic tensors (`dim k ≤ 3`) under a
-block-preserving channel root (arbitrary `D`).** Covers arbitrary multi-three-block periodic
-targets including the sharp `D = 6` `(3, 3)` case under block-preserving roots. Source:
-arXiv:1708.00029, Thm. 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
-theorem isPRefinable_toTensorFromBlocks_of_blocks_le_three {d r p : ℕ} {dim : Fin r → ℕ}
-    (B : (k : Fin r) → MPSTensor d (dim k)) (μ : Fin r → ℂ) (hμ : ∀ k, ‖μ k‖ = 1)
-    (period : Fin r → ℕ) (hPer : ∀ k, IsPeriodic (period k) (B k)) (hle3 : ∀ k, dim k ≤ 3)
-    (hp : 0 < p) {F : Module.End ℂ (Matrix (Fin (∑ k, dim k)) (Fin (∑ k, dim k)) ℂ)}
-    (hF : IsChannel F) (hpow : Kraus.mapLM (toTensorFromBlocks μ B) = F ^ p)
-    (hInv : ∀ k, (1 - blockInclusion dim k * (blockInclusion dim k)ᴴ) *
-      F (blockInclusion dim k * (blockInclusion dim k)ᴴ) *
-      (1 - blockInclusion dim k * (blockInclusion dim k)ᴴ) = 0) :
-    IsPRefinable (toTensorFromBlocks μ B) p := by
-  obtain ⟨ρ, hρ, hFix⟩ :=
-    exists_posDef_fixedPoint_toTensorFromBlocks_of_isPeriodic B μ hμ period hPer
-  exact isPRefinable_of_cp_root_choiRank_le_transferMap _ hp hF.cp hpow
-    (hpow ▸ Channel.choiRank_le_pow_of_faithful_pow_blocks_le_three hF hp hρ (hpow ▸ hFix)
-      (blockInclusion dim) hle3 (blockInclusion_conjTranspose_mul_self dim)
-      (sum_blockInclusion_mul_conjTranspose dim)
-      (fun _ _ h => blockInclusion_conjTranspose_mul_eq_zero dim h) hInv)
-
-end MPSTensor
-end MultiThreeChannelAndMPS
