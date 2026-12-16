@@ -58,7 +58,7 @@ changing the physical size.  No sharp marginal-moment estimate is used.
 
 \begin{lemma}[One physical rough comparison source]
     \label{thm:arealaw-source-rough-comparison}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_rough_comparison,TNLean.PEPS.AreaLaw.Scan.ScannerExponents.sourceRoughSelectionThreshold,TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_rough_comparison_of_threshold_le}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceTarget_selected_actualCharge_rough_comparison,TNLean.PEPS.AreaLaw.Scan.ScannerExponents.sourceRoughSelectionThreshold}
     \leanok
     Fix $q\geq1$, range $R$, $J\geq0$, $\Delta>0$, target-volume and charge constants,
     anchor multiplicity, and tail exponent $P$; choose truncation and round-energy constants
@@ -153,7 +153,7 @@ changing the physical size.  No sharp marginal-moment estimate is used.
 
 \begin{lemma}[Original-state scanner entropy improvement]
     \label{thm:arealaw-source-bootstrap-entropy}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceBootstrap_entropy_improvement,TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceBootstrapEntropyThreshold,TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceBootstrap_entropy_improvement_of_threshold_le}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_sourceBootstrap_entropy_improvement,TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceBootstrapEntropyThreshold}
     \leanok
     Fix $e_*<e_0<1$, $C_e\geq0$, and the constants of Lemma~\ref{thm:arealaw-source-rough-comparison}.
     There exist $C_r,C_{\rm out}>0$ and $N\geq2$ uniform in $e\in(e_*,e_0]$ and the finite system
@@ -254,7 +254,7 @@ changing the physical size.  No sharp marginal-moment estimate is used.
 
 \begin{lemma}[Uniform physical one-step improvement]
     \label{thm:arealaw-physical-box-step}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_uniform_boxEntropy_improvement,TNLean.PEPS.AreaLaw.Scan.boxImprovementThreshold,TNLean.PEPS.AreaLaw.Scan.boxImprovementConstant,TNLean.PEPS.AreaLaw.Scan.exists_uniform_boxEntropy_improvement_of_threshold_le,TNLean.PEPS.AreaLaw.Scan.boxImprovementConstant_pos}
+    \lean{TNLean.PEPS.AreaLaw.Scan.exists_uniform_boxEntropy_improvement,TNLean.PEPS.AreaLaw.Scan.boxImprovementThreshold,TNLean.PEPS.AreaLaw.Scan.boxImprovementConstant,TNLean.PEPS.AreaLaw.Scan.boxImprovementConstant_pos}
     \leanok
     Fix $q\geq1$, $R$, $J\geq0$, $\Delta>0$, $e_*<e_0<1$, and $C_{\rm box}\geq0$.
     There exists $C>0$ uniform in $e\in(e_*,e_0]$ and $D_0\geq1$ such that
