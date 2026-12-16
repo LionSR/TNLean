@@ -1590,14 +1590,13 @@ For the log-depth preparation of matrix product states in arXiv:2307.01696:
 - `mswc24_tree_measurement_scope.tex` records that the tree circuit with
   measurements (paragraph "Tree-RG circuit with measurements") is formalized
   as a sequence of measurement rounds, with teleportation along chains of hops
-  in one round of depth `2`, layers of two-site gates between distant sites in
-  depth `5`, and binary trees of two-site gates with `k` levels in depth `5k`;
-  with registers of `s` sites, the approximating state with blocks of
-  `s 2^{k+1}` sites is prepared in depth `C (k + 1)`; trees on leaves of
-  unequal widths remove the former restriction to chain lengths divisible by
-  `s 2^{k+1}`, giving the bound `O(log log(N/ε))` for normal tensors and every
-  chain length (resolved); two-site gates between distant sites are covered
-  only at odd separation, on disjoint stretches, which the trees do not need.
+  in one round of depth `2` and layers of distant register gates in depth
+  `4 s + K`; trees on leaves of unequal widths remove the former restriction to
+  chain lengths divisible by `s 2^{k+1}` (whose one-site and equal-block
+  precursors were retired in Wave T-13a), giving the bound
+  `O(log log(N/ε))` for normal tensors and every chain length (resolved);
+  two-site gates between distant sites are covered only at odd separation, on
+  disjoint stretches, which the trees do not need.
 - `mswc24_inhomogeneous_scope.tex` records that the preparation of
   inhomogeneous short-range correlated states (paragraph "Inhomogeneous
   short-range correlated MPS") is formalized for a ring with bond dimensions
@@ -1651,14 +1650,13 @@ For the log-depth preparation of matrix product states in arXiv:2307.01696:
   polar factors, common mixed-transfer rate, and explicit nonvanishing
   periodic state). The note also records the history of the canonical-form
   layers and the sparse-register constant-depth GHZ construction.
-- `mswc24_tree_mera_scope.tex` records that the reading of the tree circuit
-  of eq. (16) as a finite-range MERA with `O(log log(N/ε))` layers
-  (paragraph "Connection to MERA") was first formalized for tensors whose
-  two-site blocked tensor is injective and chain lengths `N = M 2^{k+1}`;
-  finest isometries writing registers of `s` sites, with the tensor blocked
-  over `s` sites injective, cover every normal tensor for the chain lengths
-  `N = M s 2^{k+1}`; open: trees on leaves of unequal widths for every chain
-  length.
+- `mswc24_tree_mera_scope.tex` (scope restriction, resolved) records that the
+  reading of the tree circuit of eq. (16) as a finite-range MERA with
+  `O(log log(N/ε))` layers (paragraph "Connection to MERA") is formalized at
+  every positive chain length by unequal-block polar-merge trees with uniform
+  physical leaf bound (`UnequalMERA`, `exists_unequalMERA_every_length`,
+  `exists_unequalMERA_of_normal`), retiring the earlier equal-block
+  `N = M 2^{k+1}` and `N = M s 2^{k+1}` precursors in Wave T-13a.
 - `mswc24_same_phase_compatible_seed.tex` records the sufficient coherent
   seed condition for the non-normal chosen-vector conversion in #8469.
   It gives a mathematical (not Lean-checked) covariance obstruction to

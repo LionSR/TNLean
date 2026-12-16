@@ -3,18 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Preparation.Circuit.RegisterTree
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+import QICLean.Circuit.Protocol.Teleportation.RegisterGates
 
 /-!
 # Trees of register gates on blocks of any length
 
 The tree-RG circuit of arXiv:2307.01696, eq. (16), applies to every block a binary tree of
 isometries, and the paragraph "Tree-RG circuit with measurements" applies each level of the tree
-in constant depth by teleportation. `TNLean.MPS.Preparation.RegisterTree` places such trees on
-blocks of `s 2^{k+1}` sites, cut into registers of `s` sites. The Supplemental Material, proof of
-Theorem 1, cuts a chain whose length is not a multiple of the block length into blocks "all of
-the same size, `q_N`, except for the last one, which may be larger". This file places trees on
-blocks of any length.
+in constant depth by teleportation. The Supplemental Material, proof of Theorem 1, cuts a chain
+whose length is not a multiple of the block length into blocks "all of the same size, `q_N`,
+except for the last one, which may be larger". This file places trees on blocks of any length.
 
 ## The tree of a block
 
@@ -770,4 +769,67 @@ theorem isUnitaryCircuitOn_blockLayerOp_treeLeafOp {K : ℕ}
 
 end Ring
 
+/-! ### Pair-layer scratch sites and register-pair outputs -/
+
+/-- The layer of pairs applied to the all-`|0⟩` state leaves `|0⟩` at every site of every block
+other than its first and its last `s` sites. -/
+theorem isZeroOn_pairLayerOp_mulVec_productVector {d s M N : ℕ} [NeZero d] {ℓ : Fin M → ℕ}
+    (hN : ∑ b, ℓ b = N) (hr : ∀ b, s + s ≤ ℓ b)
+    (W : Fin M → Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ) :
+    IsZeroOn {x | ∃ b y, s ≤ y.val ∧ y.val + s < ℓ b ∧ x = blockSite hN b y}
+      (pairLayerOp hN hr W *ᵥ fun σ : Cfg d N =>
+        ∏ i, (Pi.single (⟨0, NeZero.pos d⟩ : Fin d) (1 : ℂ) : Fin d → ℂ) (σ i)) := by
+  intro x hx i hi
+  rw [pairLayerOp_mulVec_apply] at hx
+  split_ifs at hx with h
+  · obtain ⟨b, y, hy1, hy2, rfl⟩ := (Finset.mem_filter.mp hi).right
+    have hx0 := h (blockSite hN b y) fun b' j hj => by
+      have := (blockSite_mem_pairSite hN hr b y).mp ⟨b', j, hj⟩
+      omega
+    rw [hx0]
+    exact Fin.ext (by simp)
+  · exact absurd rfl hx
+
+/-- The two registers written by an isometry `ℂ^χ → ℂ^χ ⊗ ℂ^χ`. -/
+noncomputable def coarseOutput {d s χ : ℕ} (enc : Fin χ → Cfg d s)
+    (e : Fin 2 → Fin χ) : Cfg d (s + s) :=
+  Fin.append (enc (e 0)) (enc (e 1))
+
+/-- Injectivity of the paired register output encoding `coarseOutput`. -/
+theorem coarseOutput_injective {d s χ : ℕ} {enc : Fin χ → Cfg d s}
+    (henc : Function.Injective enc) :
+    Function.Injective (coarseOutput (s := s) enc) := fun _ _ h => by
+  funext i
+  fin_cases i
+  · exact henc (funext fun j => by
+      have hj := congrFun h (Fin.castAdd s j)
+      rwa [coarseOutput, coarseOutput, Fin.append_left, Fin.append_left] at hj)
+  · exact henc (funext fun j => by
+      have hj := congrFun h (Fin.natAdd s j)
+      rwa [coarseOutput, coarseOutput, Fin.append_right, Fin.append_right] at hj)
+
 end MPSPreparation
+
+namespace MPSTensor
+
+/-- A family of `2^j` binary-child pairs read as `2^{j+1}` child indices: indices `2p` and
+`2p + 1` are the two children of node `p`. -/
+noncomputable def unpair {j : ℕ} {β : Type*} (e : Fin (2 ^ j) → Fin 2 → β) :
+    Fin (2 ^ (j + 1)) → β :=
+  fun u => (e ⟨u.val / 2, by
+    have := u.isLt; have : 2 ^ (j + 1) = 2 ^ j * 2 := pow_succ 2 j; omega⟩)
+    ⟨u.val % 2, Nat.mod_lt _ two_pos⟩
+
+/-- Index bound `2 * p + i < 2^{j+1}` for child `i : Fin 2` of node `p : Fin (2 ^ j)`. -/
+theorem two_mul_add_lt_two_pow {j : ℕ} (p : Fin (2 ^ j)) (i : Fin 2) :
+    2 * p.val + i.val < 2 ^ (j + 1) := by
+  have := p.isLt; have := i.isLt; rw [pow_succ]; omega
+
+/-- Evaluation of `unpair` at child `2 * p + i`. -/
+theorem unpair_apply {j : ℕ} {β : Type*} (e : Fin (2 ^ j) → Fin 2 → β) (p : Fin (2 ^ j))
+    (i : Fin 2) : unpair e ⟨2 * p.val + i.val, two_mul_add_lt_two_pow p i⟩ = e p i := by
+  have h1 : (2 * p.val + i.val) / 2 = p.val := by omega
+  have h2 : (2 * p.val + i.val) % 2 = i.val := by omega
+  simp only [unpair, h1, h2]
+
+end MPSTensor

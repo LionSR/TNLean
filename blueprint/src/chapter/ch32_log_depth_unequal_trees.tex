@@ -9,9 +9,10 @@
 \section{Trees on blocks of any length}
 \label{sec:ldp_unequal_trees}
 
-The trees of Section~\ref{sec:ldp_register_tree} cover blocks of $s2^{k+1}$
-sites, so they prepare the approximating state only for chain lengths divisible
-by $s2^{k+1}$. The Supplemental Material of~\cite{Malz2024Preparation}, proof
+In the tree circuit (\ref{eq:ldp_tree_factorization}), every register above the
+lowest level carries $\C^{D^2}$, which is a block of $s$ consecutive sites once
+$D^2>d$; Lemma~\ref{thm:qc_register_layer} teleports distant registers in
+constant depth. The Supplemental Material of~\cite{Malz2024Preparation}, proof
 of Theorem~1, cuts a chain of any length into blocks ``all of the same size,
 $q_N$, except for the last one, which may be larger''. This section places trees
 on blocks of any length, with leaves of unequal widths, and obtains the depth
@@ -142,7 +143,10 @@ configurations of the $n$ sites.
 
 \begin{lemma}[Trees on blocks of any length with measurements]
     \label{thm:ldp_unequal_tree_rounds}
-    \lean{MPSPreparation.treeLevelOp, MPSPreparation.treeLevelsOp,
+    \lean{MPSPreparation.blockSite_add_natCast,
+        MPSPreparation.blockLayerOp_mul, MPSPreparation.blockLayerOp_one,
+        MPSPreparation.blockLayerOp_eq_list_prod,
+        MPSPreparation.treeLevelOp, MPSPreparation.treeLevelsOp,
         MPSPreparation.treeLeafOp, MPSPreparation.treeLevelsOp_succ',
         MPSPreparation.treeRegGate,
         MPSPreparation.two_mul_treeRegGate_L,
@@ -158,7 +162,7 @@ configurations of the $n$ sites.
         MPSPreparation.exists_rounds_blockLayerOp_treeLevelsOp,
         MPSPreparation.isUnitaryCircuitOn_blockLayerOp_treeLeafOp}
     \leanok
-    \uses{def:ldp_tree_layout,thm:ldp_register_layers,thm:ldp_register_tree_rounds,def:qc_local_circuit,lem:qc_parallel_circuits}
+    \uses{def:ldp_tree_layout,thm:ldp_register_layers,lem:qc_placed_operators,def:qc_local_circuit,lem:qc_parallel_circuits}
     Cut a ring into blocks, each with a tree layout with $h+1$ coarse depths, and
     let a unitary $X_{j,p}$ on $2s$ sites act on the two registers of the node
     $p$ of depth $j\le h$ of every block. If every $X_{j,p}$ is a product of at
@@ -183,7 +187,13 @@ configurations of the $n$ sites.
 
 \begin{lemma}[The tree of a block of any length implements its isometry]
     \label{thm:ldp_unequal_tree_isometry}
-    \lean{MPSPreparation.treeInput, MPSPreparation.treeInput_injective,
+    \lean{MPSPreparation.exists_unitary_apply_eq_extend,
+        MPSPreparation.extUnitary, MPSPreparation.extUnitary_mem_unitary,
+        MPSPreparation.extUnitary_apply,
+        MPSPreparation.coarseOutput, MPSPreparation.coarseOutput_injective,
+        MPSTensor.unpair, MPSTensor.two_mul_add_lt_two_pow,
+        MPSTensor.unpair_apply,
+        MPSPreparation.treeInput, MPSPreparation.treeInput_injective,
         MPSPreparation.nodeCfg, MPSPreparation.segCfg,
         MPSPreparation.leafRegWindow, MPSPreparation.leafRegWindow_val,
         MPSPreparation.leafRegWindow_injective₂, MPSPreparation.leafInput,
@@ -221,15 +231,15 @@ configurations of the $n$ sites.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ldp_unitary_implementing_isometry,lem:ldp_tree_amplitudes}
+    \uses{thm:ldp_unitary_implementing_isometry,lem:qc_placed_configurations}
     By induction from the leaves: after the leaves and the depths $h,\dots,j$,
     the amplitude of $\tau$ on the inputs $x_p$ of the nodes of depth $j$ is
     $\prod_p\bra{\tau_{j,p}}V_{\ell_{j,p}}\ket{x_p}$, with $\tau_{j,p}$ the part
     of $\tau$ on the node. At the leaves this is the definition of their
     unitaries, since the leaves cover the block. A unitary of depth $j$ maps its
     input to its two registers with the amplitudes of $W$, and the registers it
-    writes are the inputs of the two nodes below it, by the second item of
-    Lemma~\ref{lem:ldp_tree_amplitudes}; summing over these inputs and
+    writes are the inputs of the two nodes below it, by
+    Definition~\ref{def:ldp_tree_layout}; summing over these inputs and
     applying $V_{l+r}=(V_l\otimes V_r)W_{l,r}$ at every node gives the claim for
     depth $j$. The root covers the block.
 \end{proof}
@@ -346,7 +356,8 @@ configurations of the $n$ sites.
 
 \begin{lemma}[Preparation with measurements in depth $O(\log\log(N/\varepsilon))$, every chain length]
     \label{thm:ldp_loglog_depth_every_length}
-    \lean{MPSPreparation.exists_isMeasurementConversion_le_log_log_of_mpvState_ne_zero,
+    \lean{MPSPreparation.natCast_le_add_div_mul_log_of_le_or_le,
+        MPSPreparation.exists_isMeasurementConversion_le_log_log_of_mpvState_ne_zero,
         MPSPreparation.exists_isMeasurementConversion_le_log_log}
     \leanok
     \uses{def:qc_measurement_rounds}

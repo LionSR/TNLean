@@ -61,6 +61,13 @@ It also contains the following results.
 
 * `MPSPreparation.blockLayerOp_mulVec_eq_comp`, `MPSPreparation.pairLayerOp_mulVec_eq_comp`: the
   layers of the depth count act by configuration maps.
+* `MPSPreparation.blockSite_add_natCast`, `MPSPreparation.blockLayerOp_mul`,
+  `MPSPreparation.blockLayerOp_one`, `MPSPreparation.blockLayerOp_eq_list_prod`: algebraic laws
+  for block-layer operators.
+* `MPSPreparation.mul_self_le_pow_of_isInjective_block`: dimension bound `D² ≤ d^m` for an
+  injective `m`-site blocked tensor.
+* `MPSPreparation.extUnitary`: a unitary extending an isometry between placed input and output
+  configurations.
 
 ## References
 
@@ -595,6 +602,110 @@ theorem blockConfigEquiv_symm_eq_blockCfgEquiv (q : ℕ) (hN : ∑ _ : Fin M, q 
   funext j
   conv_rhs => rw [← (Kraus.blockConfigEquiv (Fin d) M q).apply_symm_apply s]
   rw [Function.comp_apply, blockSite_const, Kraus.blockConfigEquiv_apply, Equiv.symm_apply_apply]
+
+/-! ### Block-layer algebra and unitary extensions of isometries -/
+
+section BlockLayerAlgebra
+
+open Fin.NatCast
+
+/-- Moving along a block. -/
+theorem blockSite_add_natCast [NeZero N] (hN : ∑ k, ℓ k = N) (b : Fin M) (y : Fin (ℓ b))
+    (m : ℕ) (h : y.val + m < ℓ b) :
+    blockSite hN b y + (m : Fin N) = blockSite hN b ⟨y.val + m, h⟩ := by
+  have hlt := blockOffset_add_lt hN b ⟨y.val + m, h⟩
+  apply Fin.ext
+  rw [Fin.val_add, blockSite_val, blockSite_val, Fin.val_natCast, Nat.add_mod_mod,
+    Nat.mod_eq_of_lt (by simpa [Nat.add_assoc] using hlt)]
+  simp [Nat.add_assoc]
+
+/-- The layer of the products `U k * V k` on the blocks is the product of the layers. -/
+theorem blockLayerOp_mul (hN : ∑ k, ℓ k = N) (U V : ∀ k, Matrix (Cfg d (ℓ k)) (Cfg d (ℓ k)) ℂ) :
+    blockLayerOp hN (fun k => U k * V k) = blockLayerOp hN U * blockLayerOp hN V := by
+  unfold blockLayerOp
+  rw [← Finset.noncommProd_mul_distrib (fun k => ManyBody.placeAlong (X := fun _ : Fin N ↦ Fin d)
+      ⟨blockSite hN k, blockSite_injective hN k⟩ (U k))
+    (fun k => ManyBody.placeAlong (X := fun _ : Fin N ↦ Fin d)
+      ⟨blockSite hN k, blockSite_injective hN k⟩ (V k)) _ _ fun k _ k' _ h =>
+      ManyBody.commute_placeAlong_of_disjoint _
+        (Finset.disjoint_coe.mp (by simpa using disjoint_range_blockSite hN h)) _ _]
+  exact Finset.noncommProd_congr rfl (fun k _ => ManyBody.placeAlong_mul _ _ _) _
+
+/-- The layer of identity matrices on all blocks is the identity. -/
+theorem blockLayerOp_one (hN : ∑ k, ℓ k = N) :
+    blockLayerOp (d := d) hN (fun _ => 1) = 1 := by
+  unfold blockLayerOp
+  rw [Finset.noncommProd_eq_pow_card _ _ _ 1 fun k _ => ManyBody.placeAlong_one _, one_pow]
+
+/-- The layer on the blocks as a product along the list of the blocks. -/
+theorem blockLayerOp_eq_list_prod (hN : ∑ k, ℓ k = N)
+    (U : ∀ k, Matrix (Cfg d (ℓ k)) (Cfg d (ℓ k)) ℂ) :
+    blockLayerOp hN U = ((List.finRange M).map fun k => ManyBody.placeAlong
+      (X := fun _ : Fin N ↦ Fin d) ⟨blockSite hN k, blockSite_injective hN k⟩ (U k)).prod := by
+  unfold blockLayerOp
+  rw [← Finset.noncommProd_toFinset (List.finRange M) _ _ (List.nodup_finRange M)]
+  exact Finset.noncommProd_congr (List.toFinset_finRange M).symm (fun _ _ => rfl) _
+
+/-- An injective tensor on the alphabet of `m`-site words has `D² ≤ d^m`: its matrices span the
+`D²`-dimensional matrix algebra. -/
+theorem mul_self_le_pow_of_isInjective_block {m : ℕ} {A : MPSTensor d D}
+    (h : Kraus.IsInjective (Kraus.block A m)) : D * D ≤ d ^ m := by
+  have h1 := finrank_range_le_card (R := ℂ) (Kraus.block A m)
+  rw [Set.finrank, h, finrank_top, Module.finrank_matrix, Fintype.card_fin,
+    Module.finrank_self, mul_one] at h1
+  simpa using h1
+
+end BlockLayerAlgebra
+
+section Extend
+
+variable {H α β : Type*} [Fintype H] [DecidableEq H] [DecidableEq α] [Fintype β]
+
+/-- An isometry `V`, read from the inputs `ι c` to the outputs `o b` of a finite-dimensional
+space, extends to a unitary. -/
+theorem exists_unitary_apply_eq_extend {V : Matrix β α ℂ} (hV : V.IsIsometry) {ι : α → H}
+    (hι : Function.Injective ι) {o : β → H} (ho : Function.Injective o) :
+    ∃ U ∈ unitary (Matrix H H ℂ), ∀ c z, U z (ι c) = Function.extend o (fun b => V b c) 0 z := by
+  classical
+  let V' : Matrix H α ℂ := Matrix.of fun z c => Function.extend o (fun b => V b c) 0 z
+  have hV' : V'.IsIsometry := by
+    ext c c'
+    rw [Matrix.mul_apply]
+    simp only [conjTranspose_apply, V', of_apply]
+    rw [sum_extend_zero ho (fun b => V b c')
+      (fun z v => star (Function.extend o (fun b => V b c) 0 z) * v) fun _ => mul_zero _]
+    simp only [ho.extend_apply]
+    have := congrFun (congrFun hV c) c'
+    rwa [Matrix.mul_apply] at this
+  obtain ⟨U, hU, hUV⟩ := Matrix.exists_mem_unitaryGroup_apply_embedding_eq hV' ⟨ι, hι⟩
+  exact ⟨U, hU, fun c z => hUV z c⟩
+
+/-- A unitary extending the isometry `V` from the inputs `ι c` to the outputs `o b` (the identity
+if `V` is not an isometry or `ι`, `o` are not injective). -/
+noncomputable def extUnitary (V : Matrix β α ℂ) (ι : α → H) (o : β → H) : Matrix H H ℂ := by
+  classical
+  exact if h : V.IsIsometry ∧ Function.Injective ι ∧ Function.Injective o then
+    (exists_unitary_apply_eq_extend h.left h.right.left h.right.right).choose else 1
+
+/-- `extUnitary` is always unitary. -/
+theorem extUnitary_mem_unitary (V : Matrix β α ℂ) (ι : α → H) (o : β → H) :
+    extUnitary V ι o ∈ unitary (Matrix H H ℂ) := by
+  classical
+  unfold extUnitary
+  split_ifs with h
+  · exact (exists_unitary_apply_eq_extend h.left h.right.left h.right.right).choose_spec.left
+  · exact Submonoid.one_mem _
+
+/-- Action of `extUnitary` on the encoded inputs `ι c`. -/
+theorem extUnitary_apply {V : Matrix β α ℂ} (hV : V.IsIsometry) {ι : α → H}
+    (hι : Function.Injective ι) {o : β → H} (ho : Function.Injective o) (c : α) (z : H) :
+    extUnitary V ι o z (ι c) = Function.extend o (fun b => V b c) 0 z := by
+  classical
+  unfold extUnitary
+  rw [dite_eq_left_of_eq_true (eq_true ⟨hV, hι, ho⟩)]
+  exact (exists_unitary_apply_eq_extend hV hι ho).choose_spec.right c z
+
+end Extend
 
 end MPSPreparation
 
