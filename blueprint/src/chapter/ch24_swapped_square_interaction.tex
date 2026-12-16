@@ -1,6 +1,37 @@
 \section{Local interactions after a partial swap}
 \label{sec:swapped_square_interaction}
 
+\begin{lemma}[Support and norm bounds for paired doubled partial swaps]
+    \label{lem:peps_paired_doubled_swap_bounds}
+    \lean{TNLean.PEPS.Approximation.pairedDoubled_mem_supportedOperators,
+        TNLean.PEPS.Approximation.pairSwapOp_conj_pairedDoubled_mem_supportedOperators,
+        TNLean.PEPS.Approximation.norm_pairSwapOp_conj_pairedDoubled_sub_le,
+        TNLean.PEPS.Approximation.norm_sum_pairSwapOp_conj_pairedDoubled_sub_le}
+    \leanok
+    \uses{def:qc_site_pair_coordinates,def:peps_frame_sheet_swap}
+    Let $\iota$ be a finite site set, $q\ge0$, $R,S\subseteq\iota$, and let
+    $A$ act on $(\mathbb C^q)^{\otimes\iota}$. Writing $\widehat{D(A)}$ for
+    the doubled operator $D(A)=A\otimes I+I\otimes A$ in paired-site
+    coordinates and $F_R$ for the regional sheet swap on $R$ in those
+    coordinates:
+    \begin{enumerate}
+        \item If $A$ is supported on $S$, then both $\widehat{D(A)}$ and
+              $F_R\widehat{D(A)}F_R^*$ are supported on $S$.
+        \item Always $\|F_R\widehat{D(A)}F_R^*-\widehat{D(A)}\|\le 4\|A\|$.
+        \item For any finite family $(A_x)_{x\in T}$ with $\|A_x\|\le J$,
+              $\bigl\|\sum_{x\in T}\bigl(F_R\widehat{D(A_x)}F_R^*-\widehat{D(A_x)}\bigr)\bigr\|\le 4|T|J$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_sheet_swap_conjugate_support}
+    Item~1 transports the replica-pair support stability of $D(A)$ and its
+    conjugation by the sheet swap through the site-wise pairing bijection
+    $[q]\times[q]\simeq[q^2]$. Item~2 follows from unitary invariance of the
+    operator norm under reindexing together with the two-sheet swap
+    commutator bound $\|F_RD(A)F_R^*-D(A)\|\le 4\|A\|$, and item~3 follows by
+    the triangle inequality.
+\end{proof}
+
 \begin{lemma}[Local interactions after a partial swap]
     \label{thm:swapped_square_hamiltonian_interaction}
     \lean{ManyBody.SquareInteraction.exists_swapped_doubled_planeInteraction}

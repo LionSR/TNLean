@@ -92,7 +92,7 @@ theorem card_admissibleSupport_le (Λ : Finset (ℤ × ℤ)) (R : ℕ) :
   classical
   have h := ManyBody.card_le_card_mul_of_forall_exists_mem (R := R)
     (N := (Finset.univ : Finset ↥Λ)) (S := Finset.univ) fun X _ ↦ by
-      obtain ⟨v, hv⟩ := X.2.1
+      obtain ⟨v, hv⟩ := X.property.1
       exact ⟨v, Finset.mem_univ v, hv⟩
   rwa [Finset.card_univ, Finset.card_univ, Fintype.card_coe, mul_comm] at h
 
@@ -130,71 +130,23 @@ theorem swapped_doubled_boundary_bound (h : PlaneInteraction Λ q R)
       ‖F * K * Fᴴ - K‖ ≤ swapBoundaryCoefficient R * J * (Λ.card : ℝ) := by
   classical
   intro pr p K F
-  let g := ManyBody.siteConfigurationEquiv (X' := fun _ : ↥Λ ↦ Fin (q * q)) (Equiv.refl ↥Λ)
-    fun _ ↦ finProdFinEquiv
-  set T := ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1) A
+  set T := ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A
   have hsum := congrArg (Matrix.reindex p p)
     (h.pairSwapOp_conj_doubled_hamiltonian_sub_eq_sum_crossing A)
   simp only [← Matrix.coe_reindexRingEquiv, map_sum, map_sub, map_mul] at hsum
   change F * K * Fᴴ - K = ∑ X ∈ T,
     (F * Matrix.reindex p p (doubledHamiltonian (h.term X)) * Fᴴ -
       Matrix.reindex p p (doubledHamiltonian (h.term X))) at hsum
-  have hnorm (M : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ) :
-      ‖F * Matrix.reindex p p (doubledHamiltonian M) * Fᴴ -
-        Matrix.reindex p p (doubledHamiltonian M)‖ ≤ 4 * ‖M‖ := by
-    simpa only [Matrix.reindex_apply, Matrix.submatrix_sub, Pi.sub_apply,
-      ← Matrix.submatrix_mul_equiv (e₂ := p.symm), ← Matrix.conjTranspose_submatrix] using!
-      (Matrix.l2_opNorm_reindex_equiv p
-        (Matrix.reindex pr pr (ManyBody.pairSwapOp A) * doubledHamiltonian M *
-          (Matrix.reindex pr pr (ManyBody.pairSwapOp A))ᴴ - doubledHamiltonian M)).trans_le
-        (TNLean.PEPS.EncodedFrame.norm_pairSwapOp_conj_doubledHamiltonian_sub_le A M)
-  have hplain (S : Finset ↥Λ)
-      {M : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ}
-      (hM : M ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) S) :
-      Matrix.reindex p p (doubledHamiltonian M) ∈
-        ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) S := by
-    have hs := ManyBody.reindex_siteConfigurationEquiv_mem_supportedOperators (Equiv.refl _)
-      (X' := fun _ ↦ Fin (q * q)) (fun _ ↦ finProdFinEquiv) (fun _ ↦ Iff.rfl)
-      (ManyBody.reindex_doubledHamiltonian_mem_supportedOperators hM)
-    convert hs using 1
-    ext x y
-    rfl
-  -- in the paired coordinates `F` is the exchange on `A`, which keeps supports
-  have hswap (S : Finset ↥Λ)
-      {M : Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ}
-      (hM : M ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) S) :
-      F * Matrix.reindex p p (doubledHamiltonian M) * Fᴴ ∈
-        ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) S := by
-    have hs := ManyBody.reindex_siteConfigurationEquiv_mem_supportedOperators (Equiv.refl _)
-      (X' := fun _ ↦ Fin (q * q)) (fun _ ↦ finProdFinEquiv) (fun _ ↦ Iff.rfl)
-      (ManyBody.pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators A
-        (ManyBody.reindex_doubledHamiltonian_mem_supportedOperators hM))
-    convert hs using 1
-    have hF : F = Matrix.reindex g g (ManyBody.pairSwapOp A) := rfl
-    have hY : Matrix.reindex p p (doubledHamiltonian M) =
-        Matrix.reindex g g (Matrix.reindex pr.symm pr.symm (doubledHamiltonian M)) := by
-      ext x y
-      rfl
-    rw [hF, hY]
-    simp only [Matrix.reindex_apply, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
-    ext x y
-    rfl
   have hsupport : F * K * Fᴴ - K ∈
       ManyBody.supportedOperators (fun _ ↦ Fin (q * q))
         (ManyBody.crossingSites Λ R A : Finset ↥Λ) :=
-    hsum.symm ▸ sum_mem
-      fun X hX ↦ ManyBody.supportedOperators_mono
-        (Finset.coe_subset.mpr (Finset.subset_biUnion_of_mem
-          (fun X : AdmissibleSupport Λ R ↦ X.1) hX))
-        (sub_mem (hswap X.1 (h.mem X)) (hplain X.1 (h.mem X)))
-  have hbound : ‖F * K * Fᴴ - K‖ ≤ (T.card : ℝ) * (4 * J) := by
-    simpa only [hsum, nsmul_eq_mul] using
-      (norm_sum_le T fun X ↦
-        F * Matrix.reindex p p (doubledHamiltonian (h.term X)) * Fᴴ -
-          Matrix.reindex p p (doubledHamiltonian (h.term X))).trans
-        (Finset.sum_le_card_nsmul T _ (4 * J) fun X _ ↦
-          (hnorm (h.term X)).trans
-            (mul_le_mul_of_nonneg_left (hhJ X) (by norm_num)))
+    hsum.symm ▸ sum_mem fun X hX ↦ ManyBody.supportedOperators_mono
+      (Finset.coe_subset.mpr (Finset.subset_biUnion_of_mem
+        (fun X : AdmissibleSupport Λ R ↦ X.val) hX))
+      (sub_mem (pairSwapOp_conj_pairedDoubled_mem_supportedOperators A (h.mem X))
+        (pairedDoubled_mem_supportedOperators (h.mem X)))
+  have hbound : ‖F * K * Fᴴ - K‖ ≤ (T.card : ℝ) * (4 * J) :=
+    hsum.symm ▸ norm_sum_pairSwapOp_conj_pairedDoubled_sub_le A T h.term fun X _ ↦ hhJ X
   have hcard : (T.card : ℝ) ≤
       ((2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) * Λ.card := by
     exact_mod_cast ((Finset.card_le_univ _).trans (card_admissibleSupport_le Λ R))
@@ -262,13 +214,11 @@ theorem supported_buffer_gaussian_integral (hq : 1 ≤ q) (hJ : 0 ≤ J)
                       1 / 2 * l) := by
   classical
   intro Q P s g pr p K F K' Z W V l B
-  have hC : 0 < 2 * ManyBody.graphBallLocalizationPrefactor R :=
-    mul_pos two_pos (ManyBody.graphBallLocalizationPrefactor_pos R)
   let gH : PlaneInteraction Λ (q * q) R :=
     (h.doubled.conj (ManyBody.pairSwapOp (X := fun _ ↦ Fin q) A) fun X ↦
         ManyBody.pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators A
           (h.doubled.mem X)).relabel (X' := fun _ ↦ Fin (q * q)) (Equiv.refl _)
-      (fun _ ↦ finProdFinEquiv) (fun X : AdmissibleSupport Λ R ↦ X.1) fun _ _ ↦ Iff.rfl
+      (fun _ ↦ finProdFinEquiv) (fun X : AdmissibleSupport Λ R ↦ X.val) fun _ _ ↦ Iff.rfl
   have hK' : gH.hamiltonian = K' :=
     ManyBody.Interaction.hamiltonian_relabel_conj_pairSwapOp_doubled (X' := fun _ ↦ Fin (q * q))
       h A _ (Equiv.refl _) (fun _ ↦ finProdFinEquiv) _ fun _ _ ↦ Iff.rfl
@@ -281,34 +231,25 @@ theorem supported_buffer_gaussian_integral (hq : 1 ≤ q) (hJ : 0 ≤ J)
       (ManyBody.Interaction.norm_conj_term _ (ManyBody.pairSwapOp_mem_unitaryGroup A) _
         X)).trans_le ((ManyBody.Interaction.norm_doubled_term_le h X).trans
           (by linarith [hhJ X]))
-  have hDK : K.IsHermitian :=
-    (doubledHamiltonian_isHermitian (ManyBody.Interaction.isHermitian_hamiltonian hh)).reindex p
   have hV : V ∈ ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) Q := by
-    obtain ⟨M, hM⟩ : ∃ M, V = ManyBody.place (X := fun _ ↦ Fin (q * q)) Q M :=
-      ⟨_, reindex_physicalBuffer_eq_place q A C hAC W⟩
-    rw [hM]
-    exact ManyBody.place_mem_supportedOperators M
+    dsimp only [V]
+    rw [reindex_physicalBuffer_eq_place q A C hAC W]
+    exact ManyBody.place_mem_supportedOperators _
   obtain ⟨hDs, hDn⟩ := h.swapped_doubled_boundary_bound hhJ hJ A
-  have hD : gH.hamiltonian - K ∈ ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) Z := by
-    rw [hK']; exact hDs
   have hVn : ‖V‖ ≤ ‖W‖ :=
     (Matrix.l2_opNorm_reindex_equiv (g.symm.trans p) _).trans_le
       (Matrix.l2_opNorm_one_kronecker_le W)
   obtain ⟨U, hU0, hU, hunit, hsupport, hM⟩ :=
     ManyBody.supported_gaussian_integral (q * q) (Nat.mul_le_mul hq hq) R
-      (by linarith : (0 : ℝ) ≤ 2 * J) Λ gH hgHh hgHn K V hDK Q Z hV hD l
+      (by linarith : (0 : ℝ) ≤ 2 * J) Λ gH hgHh hgHn K V
+      ((doubledHamiltonian_isHermitian (ManyBody.Interaction.isHermitian_hamiltonian hh)).reindex p)
+      Q Z hV (hK'.symm ▸ hDs) l
   rw [hK'] at hU hM
   refine ⟨U, hU0, hU, hunit, hsupport, fun η T hT ↦ ?_⟩
   obtain ⟨hMs, hMn, hMe⟩ := hM η T hT
+  have hC := ManyBody.graphBallLocalizationPrefactor_pos R
   refine ⟨hMs, hMn.trans hVn, hMe.trans ?_⟩
-  have hcard : (0 : ℝ) ≤ Λ.card := Nat.cast_nonneg _
-  exact mul_le_mul_of_nonneg_right
-    (mul_le_mul
-      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hVn hC.le) hcard)
-      (add_le_add_right (mul_le_mul_of_nonneg_right hDn hT) 1)
-      (add_nonneg zero_le_one (mul_nonneg (norm_nonneg (K' - K)) hT))
-      (mul_nonneg (mul_nonneg (norm_nonneg W) hC.le) hcard))
-    (Real.exp_pos _).le
+  gcongr
 
 end ManyBody.PlaneInteraction
 end
@@ -344,32 +285,21 @@ theorem swapped_doubled_boundary_bound_edgeBoundary
         J * ((edgeBoundary (planeDomainGraph Λ) A).card : ℝ) := by
   intro pr p K F
   classical
-  have hsum := h.pairSwapOp_conj_doubled_hamiltonian_sub_eq_sum_crossing A
-  have hpaired : ‖F * K * Fᴴ - K‖ =
-      ‖Matrix.reindex pr pr (ManyBody.pairSwapOp A) * doubledHamiltonian h.hamiltonian *
-          (Matrix.reindex pr pr (ManyBody.pairSwapOp A))ᴴ -
-        doubledHamiltonian h.hamiltonian‖ := by
-    simpa only [Matrix.reindex_apply, Matrix.submatrix_sub, Pi.sub_apply,
-      ← Matrix.submatrix_mul_equiv (e₂ := p.symm), ← Matrix.conjTranspose_submatrix] using!
-      Matrix.l2_opNorm_reindex_equiv p
-        (Matrix.reindex pr pr (ManyBody.pairSwapOp A) * doubledHamiltonian h.hamiltonian *
-          (Matrix.reindex pr pr (ManyBody.pairSwapOp A))ᴴ - doubledHamiltonian h.hamiltonian)
-  rw [hpaired, hsum]
-  refine (norm_sum_le _ _).trans ?_
-  have hterm (X : AdmissibleSupport Λ R) :
-      ‖Matrix.reindex pr pr (ManyBody.pairSwapOp A) * doubledHamiltonian (h.term X) *
-          (Matrix.reindex pr pr (ManyBody.pairSwapOp A))ᴴ - doubledHamiltonian (h.term X)‖ ≤
-        4 * J :=
-    (TNLean.PEPS.EncodedFrame.norm_pairSwapOp_conj_doubledHamiltonian_sub_le A (h.term X)).trans
-      (mul_le_mul_of_nonneg_left (hhJ X) (by norm_num))
-  refine (Finset.sum_le_card_nsmul _ _ (4 * J) (fun X _ ↦ hterm X)).trans ?_
-  have hcard : ((ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1) A).card : ℝ) ≤
+  have hsum := congrArg (Matrix.reindex p p)
+    (h.pairSwapOp_conj_doubled_hamiltonian_sub_eq_sum_crossing A)
+  simp only [← Matrix.coe_reindexRingEquiv, map_sum, map_sub, map_mul] at hsum
+  change F * K * Fᴴ - K = ∑ X ∈ ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A,
+    (F * Matrix.reindex p p (doubledHamiltonian (h.term X)) * Fᴴ -
+      Matrix.reindex p p (doubledHamiltonian (h.term X))) at hsum
+  have hbound : ‖F * K * Fᴴ - K‖ ≤
+      ((ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A).card : ℝ) * (4 * J) :=
+    hsum.symm ▸ norm_sum_pairSwapOp_conj_pairedDoubled_sub_le A _ h.term fun X _ ↦ hhJ X
+  have hcard : ((ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) A).card : ℝ) ≤
       ((edgeBoundary (planeDomainGraph Λ) A).card : ℝ) *
         (((1 + 2 * R * (R + 1)) * 2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ) := by
     exact_mod_cast TNLean.PEPS.AreaLaw.card_crossingTerms_le_edgeBoundary Λ R A
+  refine hbound.trans ?_
   calc
-    _ = ((ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1) A).card : ℝ) * (4 * J) :=
-      nsmul_eq_mul _ _
     _ ≤ (((edgeBoundary (planeDomainGraph Λ) A).card : ℝ) *
         (((1 + 2 * R * (R + 1)) * 2 ^ ((1 + 2 * R * (R + 1)) - 1) : ℕ) : ℝ)) * (4 * J) :=
       mul_le_mul_of_nonneg_right hcard (by positivity)

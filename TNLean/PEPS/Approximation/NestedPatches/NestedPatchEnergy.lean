@@ -67,6 +67,69 @@ open scoped BigOperators ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 namespace TNLean.PEPS.Approximation
 
 open Classical in
+/-- Any feasible minimum of the regularized patch objective on a monotone chain `D 0 ⊆ … ⊆ D (m-1)`
+with equal weights `κ / m` (`0 < κ ≤ 1`) has excitation energy bounded by the single-crossing
+chain budget for any Hermitian local decomposition whose terms cross at most one `D j`. -/
+theorem regularizedPatch_minimizer_energy_le_crossingSum
+    {V : Type*} [Fintype V] [LinearOrder V] {q m : ℕ} (hm : 0 < m)
+    {ι : Type*} [Fintype ι]
+    (T : ι → Matrix (V → Fin q) (V → Fin q) ℂ) (S : ι → Finset V)
+    (hsupp : ∀ i, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (T i) (S i))
+    (hherm : ∀ i, (T i).IsHermitian) {J E₀ : ℝ} (hTnorm : ∀ i, ‖T i‖ ≤ J)
+    (Ψ : EuclideanSpace ℂ (V → Fin q)) (hΨ : ‖Ψ‖ = 1)
+    (heig₀ : Matrix.toEuclideanLin (∑ i, T i) Ψ = (E₀ : ℂ) • Ψ)
+    (D : ℕ → Finset V) (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
+    (hsingle : ∀ i, ∀ j ∈ Entropy.splitIndices (S i) D m,
+      ∀ k ∈ Entropy.splitIndices (S i) D m, j = k)
+    {κ b : ℝ} (hκ : 0 < κ) (hκ₁ : κ ≤ 1) (hb : 0 < b)
+    (x : ∀ j : Fin m, Matrix ((v : D j) → Fin q) ((v : D j) → Fin q) ℂ)
+    (hx : x ∈ regularizedPatchDomain (Out := fun _ : V ↦ Fin q) (fun j : Fin m ↦ D j))
+    (hmin : IsMinOn
+      (regularizedPatchObjective (Out := fun _ : V ↦ Fin q)
+        (fun j : Fin m ↦ D j) (fun _ ↦ κ / (m : ℝ)) b Ψ)
+      (regularizedPatchDomain (Out := fun _ : V ↦ Fin q) (fun j : Fin m ↦ D j)) x) :
+    let φ : EuclideanSpace ℂ (V → Fin q) :=
+      normalizedRegularizedPatchOutput (Out := fun _ : V ↦ Fin q)
+        (fun j : Fin m ↦ D j) (fun _ ↦ κ / (m : ℝ)) b Ψ x
+    (inner ℂ φ (Matrix.toEuclideanLin (∑ i, T i) φ)).re - E₀ ≤
+      ∑ j : Fin m, (κ / (m : ℝ)) ^ 2 *
+        ∑ i ∈ ManyBody.crossingTerms S (D j),
+          (Fintype.card (ManyBody.InnerConfig (fun _ : V ↦ q) (D j) (S i)) : ℝ) ^ 2 * J := by
+  intro φ
+  let regions : Fin m → Finset V := fun j ↦ D j
+  let a : Fin m → ℝ := fun _ ↦ κ / (m : ℝ)
+  have ha : ∀ j, 0 < a j := fun _ ↦ div_pos hκ (Nat.cast_pos.mpr hm)
+  have hφ : ‖φ‖ = 1 := norm_normalizedRegularizedPatchOutput
+    (Out := fun _ : V ↦ Fin q) regions a (fun j ↦ (ha j).le) hb Ψ hΨ hx
+  have hcl := exists_clipped_filter_of_isMinOn_regularizedPatchObjective
+    (n := fun _ : V ↦ q) regions hD a ha hb Ψ hΨ x hx hmin
+  let K : (j : Fin m) → Matrix (ManyBody.RegionConfig (fun _ ↦ Fin q) (D j))
+      (ManyBody.RegionConfig (fun _ ↦ Fin q) (D j)) ℂ :=
+    fun j ↦ (x j + b • 1) ^ (-(a j) / 2)
+  have hunit : ∀ j, IsUnit (K j).det := fun j ↦
+    (Matrix.isUnit_iff_isUnit_det _).mp (((hx j).1.add_smul_one_posDef hb).rpow _).isUnit
+  have ha₁ : ∀ j, a j ≤ 1 := fun _ ↦ (div_nat_le_self_of_nonneg hκ.le m).trans hκ₁
+  have hφpatch := normalizedRegularizedPatchOutput_eq_patchState
+    (n := fun _ : V ↦ q) (fun j : Fin m ↦ D j) a b Ψ x
+  change φ = Entropy.patchState b
+    (regularizedPatchFactorList (fun j : Fin m ↦ D j) a x) Ψ at hφpatch
+  simp only [Entropy.patchState, Entropy.patchOutput,
+    map_filter_regularizedPatchFactorList_eq_chainList] at hφpatch
+  have hinv : Entropy.liftProdInv (Entropy.chainList D K fun _ ↦ True) *
+      Entropy.liftProd (Entropy.chainList D K fun _ ↦ True) = 1 :=
+    Entropy.liftProdInv_mul_liftProd_of_isUnit fun p hp ↦
+      (List.mem_map.mp hp).elim fun i hi ↦ hi.2 ▸ hunit i
+  have heig := Entropy.toEuclideanLin_conj_apply_eq heig₀ hinv
+    (((‖Matrix.toEuclideanLin (Entropy.liftProd (Entropy.chainList D K fun _ ↦ True))
+      Ψ‖⁻¹ : ℝ) : ℂ))
+  rw [← hφpatch] at heig
+  have hφne : φ ≠ 0 := norm_ne_zero_iff.mp (hφ.trans_ne one_ne_zero)
+  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp (show (φ : _ → ℂ) ≠ 0 from fun hzero ↦
+    hφne (by simpa using congrArg (WithLp.toLp 2) hzero))
+  exact Entropy.re_inner_sub_le_of_chain_sharp D hD K hunit hφ a ha₁ hcl
+    T S hsupp hherm σ₀ hTnorm hsingle heig
+
+open Classical in
 /-- The actual normalized regularized output of every feasible patch minimum
 has excitation energy at most `36 * q ^ 2 * J * κ ^ 2` for the original square Hamiltonian.
 The interaction terms need only have a Hermitian total. Their Hermitian parts
@@ -111,76 +174,22 @@ theorem _root_.ManyBody.SquareInteraction.nestedPatch_minimizer_energy_le
             φ)).re - E₀ ≤
         36 * (q : ℝ) ^ 2 * J * κ ^ 2 := by
   intro Λ m regions a Ωᵤ x hx hmin φ
-  have hm : (0 : ℝ) < m := Nat.cast_pos.mpr (ManyBody.nestedPatchCount_pos u)
-  have ha : ∀ j, 0 < a j := fun _ ↦ div_pos hκ hm
-  have hΩᵤ : ‖Ωᵤ‖ = 1 :=
-    ((ManyBody.norm_rectangleAreaLawState Ω).trans hΩ)
   let : LinearOrder ↥Λ := (Fintype.equivFin ↥Λ).linearOrder
-  have hnorm := norm_normalizedRegularizedPatchOutput
-    (Out := fun _ : ↥Λ ↦ Fin q) regions a (fun j ↦ (ha j).le) hb Ωᵤ hΩᵤ hx
-  have hφ : ‖φ‖ = 1 := hnorm
-  have hregions : Monotone regions := fun i j hij ↦
-    ManyBody.nestedPatch_mono Λ center u hij
-  have hcl := exists_clipped_filter_of_isMinOn_regularizedPatchObjective
-    (n := fun _ : ↥Λ ↦ q) regions hregions a ha hb Ωᵤ hΩᵤ x hx hmin
   obtain ⟨T, hsupp, hherm, hTnorm, hTsum⟩ := h.exists_nearestNeighbor_terms hh hhJ
   let D : ℕ → Finset ↥Λ := ManyBody.nestedPatch Λ center u
-  let K : (j : Fin m) → Matrix (ManyBody.RegionConfig (fun _ ↦ Fin q) (D j))
-      (ManyBody.RegionConfig (fun _ ↦ Fin q) (D j)) ℂ :=
-    fun j ↦ (x j + b • 1) ^ (-(a j) / 2)
-  have hunit : ∀ j, IsUnit (K j).det := fun j ↦
-    (Matrix.isUnit_iff_isUnit_det _).mp (((hx j).1.add_smul_one_posDef hb).rpow _).isUnit
-  have ha₁ : ∀ j, a j ≤ 1 := fun _ ↦
-    (div_nat_le_self_of_nonneg hκ.le m).trans hκ₁
-  have hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j := fun _ _ hij ↦ hregions hij
-  have hφpatch := normalizedRegularizedPatchOutput_eq_patchState
-    (n := fun _ : ↥Λ ↦ q) (fun j : Fin m ↦ D j) a b Ωᵤ x
-  change φ = Entropy.patchState b (regularizedPatchFactorList (fun j : Fin m ↦ D j) a x)
-    (ManyBody.rectangleAreaLawState Ω) at hφpatch
-  simp only [Entropy.patchState, Entropy.patchOutput,
-    map_filter_regularizedPatchFactorList_eq_chainList] at hφpatch
-  have hinv : Entropy.liftProdInv (Entropy.chainList D K fun _ ↦ True) *
-      Entropy.liftProd (Entropy.chainList D K fun _ ↦ True) = 1 :=
-    Entropy.liftProdInv_mul_liftProd_of_isUnit fun p hp ↦
-      (List.mem_map.mp hp).elim fun i hi ↦ hi.2 ▸ hunit i
-  have heig := Entropy.toEuclideanLin_conj_apply_eq
-    (ManyBody.mem_groundSpace_iff.mp
+  have heig₀ : Matrix.toEuclideanLin (∑ i, T i) Ωᵤ = (E₀ : ℂ) • Ωᵤ := by
+    rw [hTsum]
+    exact ManyBody.mem_groundSpace_iff.mp
       ((h.isGapped_toPlaneInteraction_hermitianPart hh hΩ hgap hspan).2.2 ▸
-        Submodule.mem_span_singleton_self _)) hinv
-    (((‖Matrix.toEuclideanLin (Entropy.liftProd (Entropy.chainList D K fun _ ↦ True))
-      (ManyBody.rectangleAreaLawState Ω)‖⁻¹ : ℝ) : ℂ))
-  rw [← hφpatch, ← hTsum] at heig
-  have hφne : φ ≠ 0 := norm_ne_zero_iff.mp (hφ.trans_ne one_ne_zero)
-  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp (show (φ : _ → ℂ) ≠ 0 from by
-    intro hzero; apply hφne; simpa using congrArg (WithLp.toLp 2) hzero)
-  have hsingle : ∀ (i : ↥Λ ⊕ Edge (ManyBody.planeDomainGraph Λ)),
-      ∀ j ∈ Entropy.splitIndices (ManyBody.nearestNeighborSupport (Λ := Λ) i) D m,
-      ∀ k ∈ Entropy.splitIndices (ManyBody.nearestNeighborSupport (Λ := Λ) i) D m,
-        j = k := by
-    intro i j hj k hk
-    have hc (l : Fin m) (hl : l ∈ Entropy.splitIndices
-        (ManyBody.nearestNeighborSupport (Λ := Λ) i) D m) :
-        i ∈ ManyBody.crossingTerms (ManyBody.nearestNeighborSupport (Λ := Λ)) (D l) :=
-      by
-        simp only [ManyBody.crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact Entropy.mem_splitIndices.mp hl
-    cases i with
-    | inl v => exact False.elim (ManyBody.inl_not_mem_crossingTerms (D j) v (hc j hj))
-    | inr e =>
-        exact Fin.ext (ManyBody.nestedPatch_crossing_unique
-          (Λ := Λ) (c := center) (u := u) (i := (j : ℕ)) (j := (k : ℕ))
-          ((ManyBody.inr_mem_crossingTerms_iff (D j) e).mp (hc j hj))
-          ((ManyBody.inr_mem_crossingTerms_iff (D k) e).mp (hc k hk)))
-  have henergy := Entropy.re_inner_sub_le_of_chain_sharp D hD K hunit hφ a ha₁ hcl
-    T (ManyBody.nearestNeighborSupport (Λ := Λ)) hsupp hherm σ₀ hTnorm hsingle heig
-  have hcard (A S : Finset ↥Λ) :
-      Fintype.card (ManyBody.InnerConfig (fun _ : ↥Λ ↦ q) A S) =
-        Fintype.card (↥(S ∩ A) → Fin q) := by
-    rw [ManyBody.card_innerConfig]
-    simp only [Finset.prod_const, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe]
-  simp only [hcard, hTsum] at henergy
-  rw [ManyBody.nearestNeighbor_crossing_budget (Λ := Λ) q J
-    (fun j : Fin m ↦ D j) a] at henergy
+        Submodule.mem_span_singleton_self _)
+  have henergy := regularizedPatch_minimizer_energy_le_crossingSum
+    (ManyBody.nestedPatchCount_pos u) T (ManyBody.nearestNeighborSupport (Λ := Λ)) hsupp hherm
+    hTnorm Ωᵤ ((ManyBody.norm_rectangleAreaLawState Ω).trans hΩ) heig₀ D
+    (fun _ _ hij ↦ ManyBody.nestedPatch_mono Λ center u hij)
+    (splitIndices_nearestNeighborSupport_unique D fun e i j hi hj ↦
+      Fin.ext (ManyBody.nestedPatch_crossing_unique (Λ := Λ) (c := center) (u := u) hi hj))
+    hκ hκ₁ hb x hx hmin
+  rw [hTsum, sum_crossingTerms_nearestNeighborSupport_eq J D a] at henergy
   have hboundary : (∑ j : Fin m, a j ^ 2 *
       (ManyBody.edgeBoundary (ManyBody.planeDomainGraph Λ) (D j)).card) ≤ 36 * κ ^ 2 := by
     simpa only [D, a, m, mul_comm] using
@@ -202,6 +211,36 @@ open ManyBody (IsGapped groundSpace SquareInteraction)
 open scoped ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 namespace TNLean.PEPS.Approximation
+
+open Classical in
+/-- For any Hermitian gapped Hamiltonian `H` with unique unit ground state `Ψ`, if a feasible
+regularized patch output has excitation energy at most `Δ / 1024`, then every regional marginal of
+the normalized output is within trace distance `1 / 16` of the ground marginal. -/
+theorem normalizedRegularizedPatchMarginal_sub_regionState_le_one_sixteenth
+    {V : Type*} [Fintype V] [LinearOrder V] {q m : ℕ}
+    {H : Matrix (V → Fin q) (V → Fin q) ℂ} (hH : H.IsHermitian)
+    {E₀ Δ : ℝ} (hΔ : 0 < Δ)
+    {Ψ : EuclideanSpace ℂ (V → Fin q)} (hΨ : ‖Ψ‖ = 1)
+    (hgap : IsGapped H E₀ Δ) (hspan : groundSpace H E₀ = Submodule.span ℂ {Ψ})
+    (regions : Fin m → Finset V) (a : Fin m → ℝ) (ha : ∀ j, 0 ≤ a j) {b : ℝ} (hb : 0 < b)
+    (x : ∀ j, Matrix ((v : regions j) → Fin q) ((v : regions j) → Fin q) ℂ)
+    (hx : x ∈ regularizedPatchDomain (Out := fun _ : V ↦ Fin q) regions)
+    (henergy :
+      let φ := normalizedRegularizedPatchOutput (Out := fun _ : V ↦ Fin q) regions a b Ψ x
+      (inner ℂ φ (Matrix.toEuclideanLin H φ)).re - E₀ ≤ Δ / 1024)
+    (R : Finset V) :
+    (CFC.abs
+      (normalizedRegularizedPatchMarginal (Out := fun _ : V ↦ Fin q) regions a b Ψ x R -
+        ManyBody.regionState (X := fun _ ↦ Fin q) Ψ R)).trace.re ≤ (1 / 16 : ℝ) := by
+  have hnorm := norm_normalizedRegularizedPatchOutput
+    (Out := fun _ : V ↦ Fin q) regions a ha hb Ψ hΨ hx
+  have hgap' := ManyBody.re_trace_abs_regionState_sub_le_one_sixteenth_of_energy
+    (fun _ : V ↦ Fin q) hH hΨ hgap hspan hΔ hnorm henergy R
+  have hρ := reindex_reducedPure_eq_regionState (fun _ : V ↦ Equiv.refl (Fin q)) R Ψ
+  simp only [dependentRegionFinEquiv, Equiv.piCongrRight_refl, Matrix.reindex_refl_refl] at hρ
+  have hU : dependentGlobalFinIsometry (fun _ : V ↦ Equiv.refl (Fin q)) Ψ = Ψ := rfl
+  rw [hU] at hρ
+  simpa only [normalizedRegularizedPatchMarginal, hρ] using hgap'
 
 open Classical in
 /-- At every parameter `0 < κ ≤ 1 / 2` with `36 q² J κ² ≤ Δ / 1024`, the full
@@ -245,28 +284,13 @@ theorem nestedPatch_minimizer_marginal_closeness
                   R)).trace.re ≤ (1 / 16 : ℝ) := by
   intro L h hh hhJ E₀ Ω hΩ hgap hspan center u b hu hb Λ m regions a Ωᵤ x hx hmin R
   let : LinearOrder ↥Λ := (Fintype.equivFin ↥Λ).linearOrder
-  have henergy := (h.nestedPatch_minimizer_energy_le hh hhJ hJ hΔ Ω hΩ hgap hspan center u κ b
-    hu hκ (hκhalf.trans (by norm_num)) hb x hx hmin).trans hsmall
-  have hnorm := norm_normalizedRegularizedPatchOutput
-    (Out := fun _ : ↥Λ ↦ Fin q) regions a
-    (fun _ ↦ div_nonneg hκ.le (Nat.cast_nonneg m)) hb Ωᵤ
-    ((ManyBody.norm_rectangleAreaLawState Ω).trans hΩ) hx
   obtain ⟨hΩ', hgap', hspan'⟩ := h.isGapped_toPlaneInteraction_hermitianPart hh hΩ hgap hspan
-  have hgap := ManyBody.re_trace_abs_regionState_sub_le_one_sixteenth_of_energy
-    (fun _ : ↥Λ ↦ Fin q)
-        (ManyBody.Interaction.isHermitian_hamiltonian
-          h.isHermitian_toPlaneInteraction_hermitianPart_term) hΩ'
-        hgap' hspan' hΔ
-    (hnorm) henergy R
-  have hρ := reindex_reducedPure_eq_regionState
-    (fun _ : ↥Λ ↦ Equiv.refl (Fin q)) R Ωᵤ
-  simp only [dependentRegionFinEquiv, Equiv.piCongrRight_refl,
-    Matrix.reindex_refl_refl] at hρ
-  have hU : dependentGlobalFinIsometry
-      (fun _ : ↥Λ ↦ Equiv.refl (Fin q)) Ωᵤ = Ωᵤ := rfl
-  have hΩeq : Ωᵤ = ManyBody.rectangleAreaLawState Ω := rfl
-  rw [hU, hΩeq] at hρ
-  simpa only [normalizedRegularizedPatchMarginal, hρ] using hgap
+  exact normalizedRegularizedPatchMarginal_sub_regionState_le_one_sixteenth
+    (ManyBody.Interaction.isHermitian_hamiltonian
+      h.isHermitian_toPlaneInteraction_hermitianPart_term)
+    hΔ hΩ' hgap' hspan' regions a (fun _ ↦ div_nonneg hκ.le (Nat.cast_nonneg m)) hb x hx
+    ((h.nestedPatch_minimizer_energy_le hh hhJ hJ hΔ Ω hΩ hgap hspan center u κ b
+      hu hκ (hκhalf.trans (by norm_num)) hb x hx hmin).trans hsmall) R
 
 open Classical in
 /-- One choice of the patch parameter gives full marginal trace norm at most

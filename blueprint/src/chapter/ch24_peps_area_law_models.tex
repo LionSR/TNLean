@@ -502,6 +502,33 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
         =UHU^*=H_{\mathrm{int}}$.
 \end{proof}
 
+\begin{lemma}[Single-crossing indices and crossing-term budget on the integer rectangle]
+    \label{lem:square_nearest_neighbor_crossing_budget}
+    \lean{TNLean.PEPS.Approximation.splitIndices_nearestNeighborSupport_unique,
+        TNLean.PEPS.Approximation.sum_crossingTerms_nearestNeighborSupport_eq}
+    \leanok
+    \uses{def:area_law_nearest_neighbor_support,thm:area_law_nearest_neighbor_budget}
+    Fix $L,q,m\in\mathbb N$, a family of subsets $D_0,\ldots,D_{m-1}$ of the
+    $L\times L$ integer rectangle $\Lambda$, and real weights $a_0,\ldots,a_{m-1}$.
+    \begin{enumerate}
+        \item If every nearest-neighbour edge of $\Lambda$ lies in the edge
+              boundary of at most one $D_j$, then every on-site or
+              nearest-neighbour support is split by at most one $D_j$.
+        \item For every $J\in\mathbb R$, the inner-configuration crossing
+              budget satisfies
+              $\sum_{j=0}^{m-1}a_j^2\sum_{i\text{ crossing }D_j}q^{2|S_i\cap D_j|}J
+                  =q^2J\sum_{j=0}^{m-1}a_j^2|\partial_\Lambda D_j|$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:area_law_nearest_neighbor_budget}
+    Single-site supports never cross any subset $D_j$, while an edge support
+    crosses $D_j$ precisely when the unordered edge lies in
+    $\partial_\Lambda D_j$, giving item~1. Item~2 evaluates the cardinality of
+    each inner configuration space as $q^{|S_i\cap D_j|}$ and applies
+    Lemma~\ref{thm:area_law_nearest_neighbor_budget}.
+\end{proof}
+
 \begin{lemma}[Regional entropy under relabeling of sites]
     \label{thm:finite_product_entropy_relabel}
     \lean{TNLean.PEPS.Approximation.finiteProductEntropy_relabel}

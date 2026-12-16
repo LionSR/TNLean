@@ -3,14 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Analysis.Parameter.LocalizationParameters
 import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedPlaneInteraction
-import QICLean.ManyBody.Hamiltonian.PlaneLocalization
 import TNLean.PEPS.Approximation.DoubledHamiltonian.SupportedPhysicalBufferGaussian
-import QICLean.Spectral.Perturbation.ResidualComparison
-import QICLean.ManyBody.Entropy.RegionalReset
 import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 import QICLean.ManyBody.Sites.SupportedUnitary
 
 /-!
@@ -57,9 +52,9 @@ Independently formalized from the manuscript; no upstream Lean proof text is reu
 open Matrix QuantumCircuit
 
 open ManyBody (IsGapped groundSpace PlaneInteraction)
-open scoped Kronecker Matrix.Norms.L2Operator
+open scoped Matrix.Norms.L2Operator
 
-open GaussianFilter (resetCutoff resetCutoff_pos resetVariance)
+open GaussianFilter (resetCutoff resetCutoff_pos)
 
 noncomputable section
 
@@ -146,75 +141,17 @@ theorem reset_localized_filter (hq : 1 ≤ q) (hJ : 0 ≤ J) {Δ r : ℝ} (hΔ :
       ‖WithLp.toLp 2 (Mᴴ *ᵥ (F *ᵥ ψ)) - (z : ℂ) • WithLp.toLp 2 ψ‖ ≤
         rangeResetFilterPrefactor R J Δ r * Real.exp (-10 * b) * (L : ℝ) ^ (-r) := by
   intro pr p F ψ B
-  have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast hL
-  set Cg := 2 * ManyBody.graphBallLocalizationPrefactor R with hCgdef
-  set v := ManyBody.graphBallLocalizationVelocity R (2 * J) with hvdef
-  set T₀ := resetCutoff Δ r with hT₀def
-  set K := rangeResetRadius R J Δ r with hKdef
-  set c := swapBoundaryCoefficient R with hcdef
-  have hcoef : v * T₀ + 15 + r ≤ 1 / 2 * K := by
-    rw [hKdef, rangeResetRadius]; apply le_of_eq; ring
-  have hCg : 0 < Cg := mul_pos two_pos (ManyBody.graphBallLocalizationPrefactor_pos R)
-  have hT₀ : 0 < T₀ := resetCutoff_pos hΔ hr
-  have hc : 0 ≤ c := swapBoundaryCoefficient_nonneg R
-  have hcJ : 0 ≤ c * J := mul_nonneg hc hJ
-  obtain ⟨hψn, hφn, W, z, hW, hz, hfil⟩ :=
-    regional_physicalBuffer_filter_twoSheet.{0, 0} hΔ hr q A C hAC p h.hamiltonian E₀ Ω b
-      (ManyBody.Interaction.isHermitian_hamiltonian hh) hΩ hgap hspan hb hI
-  obtain ⟨hT, hfwd, hrev⟩ := hfil L hL1
-  obtain ⟨U, -, -, -, -, hM⟩ :=
-    h.supported_buffer_gaussian_integral hq hJ hh hhJ A C hAC W ⌈K * (1 + b + Real.log L)⌉₊
-  obtain ⟨hMsupp, hMnorm, hMerr⟩ := hM (Real.toNNReal (resetVariance Δ r * (1 + b + Real.log L)))
-    (T₀ * (1 + b + Real.log L)) hT
-  have hlocb := GaussianFilter.localization_error_bound_of_parameter_constant (L := (L : ℝ))
-    (C := Cg * (1 + c * J)) hT₀.le (by norm_num : (0 : ℝ) ≤ 1 / 2) hr hcoef hb hL1
-    (by positivity)
-  have hT₀B : 0 ≤ 1 + b + Real.log L := by
-    have := Real.log_nonneg hL1
-    linarith
-  have hcard : (Λ.card : ℝ) ≤ (L : ℝ) ^ 2 := by exact_mod_cast hΛ
-  have hδ : ‖W‖ * Cg * (Λ.card : ℝ) * (1 + c * J * (Λ.card : ℝ) * (T₀ * (1 + b + Real.log L))) *
-      Real.exp (v * (T₀ * (1 + b + Real.log L)) - 1 / 2 * ⌈K * (1 + b + Real.log L)⌉₊) ≤
-      Cg * (1 + c * J) * (1 + T₀) * Real.exp (-10 * b) * (L : ℝ) ^ (-r) := by
-    refine le_trans ?_ hlocb
-    set T' := T₀ * (1 + b + Real.log L)
-    have hTB : 0 ≤ T' := mul_nonneg hT₀.le hT₀B
-    have hL2 : (1 : ℝ) ≤ (L : ℝ) ^ 2 := one_le_pow₀ hL1
-    have hpoly : (Λ.card : ℝ) * (1 + c * J * (Λ.card : ℝ) * T') ≤
-        (1 + c * J) * (L : ℝ) ^ 4 * (1 + T') := by
-      have hn : (0 : ℝ) ≤ Λ.card := Nat.cast_nonneg _
-      have hsq : (Λ.card : ℝ) * Λ.card ≤ (L : ℝ) ^ 4 := by
-        rw [show (L : ℝ) ^ 4 = (L : ℝ) ^ 2 * (L : ℝ) ^ 2 by ring]
-        exact mul_le_mul hcard hcard hn (by positivity)
-      have h₁ : (Λ.card : ℝ) ≤ (L : ℝ) ^ 4 * (1 + T') := by
-        have : (L : ℝ) ^ 2 ≤ (L : ℝ) ^ 4 := by
-          rw [show (L : ℝ) ^ 4 = (L : ℝ) ^ 2 * (L : ℝ) ^ 2 by ring]
-          exact le_mul_of_one_le_right (by positivity) hL2
-        exact hcard.trans (this.trans (le_mul_of_one_le_right (by positivity) (by linarith)))
-      have h₂ : c * J * ((Λ.card : ℝ) * Λ.card) * T' ≤ c * J * (L : ℝ) ^ 4 * (1 + T') := by
-        have := mul_le_mul_of_nonneg_left hsq hcJ
-        nlinarith
-      calc (Λ.card : ℝ) * (1 + c * J * (Λ.card : ℝ) * T')
-          = (Λ.card : ℝ) + c * J * ((Λ.card : ℝ) * Λ.card) * T' := by ring
-        _ ≤ (L : ℝ) ^ 4 * (1 + T') + c * J * (L : ℝ) ^ 4 * (1 + T') := add_le_add h₁ h₂
-        _ = (1 + c * J) * (L : ℝ) ^ 4 * (1 + T') := by ring
-    rw [show v * T' = v * T₀ * (1 + b + Real.log L) by ring]
-    calc ‖W‖ * Cg * (Λ.card : ℝ) * (1 + c * J * (Λ.card : ℝ) * T') *
-          Real.exp (v * T₀ * (1 + b + Real.log L) - 1 / 2 * ⌈K * (1 + b + Real.log L)⌉₊)
-        = ‖W‖ * Cg * ((Λ.card : ℝ) * (1 + c * J * (Λ.card : ℝ) * T')) *
-          Real.exp (v * T₀ * (1 + b + Real.log L) - 1 / 2 * ⌈K * (1 + b + Real.log L)⌉₊) := by
-          ring
-      _ ≤ 1 * Cg * ((1 + c * J) * (L : ℝ) ^ 4 * (1 + T')) *
-          Real.exp (v * T₀ * (1 + b + Real.log L) - 1 / 2 * ⌈K * (1 + b + Real.log L)⌉₊) := by
-          gcongr
-      _ = Cg * (1 + c * J) * (L : ℝ) ^ 4 * (1 + T₀ * (1 + b + Real.log L)) *
-          Real.exp (v * T₀ * (1 + b + Real.log L) - 1 / 2 * ⌈K * (1 + b + Real.log L)⌉₊) := by
-          ring
-  obtain ⟨h₁, h₂⟩ :=
-    Matrix.norm_two_sided_le_of_norm_sub_le (ψ := WithLp.toLp 2 ψ) (φ := WithLp.toLp 2 (F *ᵥ ψ))
-      hψn hφn (hMerr.trans hδ) hfwd hrev
-  refine ⟨hψn, hφn, z, _, hz, hMsupp, hMnorm.trans hW, h₁.trans_eq ?_, h₂.trans_eq ?_⟩ <;>
-    rw [rangeResetFilterPrefactor, ← hCgdef, ← hT₀def, ← hcdef] <;> ring
+  refine reset_localized_filter_of_supported_gaussian.{0, 0}
+    (v := ManyBody.graphBallLocalizationVelocity R (2 * J)) (K := rangeResetRadius R J Δ r)
+    hΔ hr (mul_pos two_pos (ManyBody.graphBallLocalizationPrefactor_pos R)).le
+    (mul_nonneg (swapBoundaryCoefficient_nonneg R) hJ) (Nat.cast_nonneg _)
+    (by exact_mod_cast hΛ) hL (by rw [rangeResetRadius]; apply le_of_eq; ring)
+    A C hAC p h.hamiltonian E₀ Ω (ManyBody.Interaction.isHermitian_hamiltonian hh)
+    hΩ hgap hspan b hb hI (· ∈ ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) B)
+    fun W hT ↦ ?_
+  obtain ⟨_, -, -, -, -, hM⟩ := h.supported_buffer_gaussian_integral hq hJ hh hhJ A C hAC W
+    ⌈rangeResetRadius R J Δ r * (1 + b + Real.log L)⌉₊
+  exact ⟨_, hM _ _ hT⟩
 
 /-- **The unitary of the information reset at range `R`, with explicit constants.** In the
 setting of `reset_localized_filter`, there is a unitary `U` acting on the graph neighbourhood

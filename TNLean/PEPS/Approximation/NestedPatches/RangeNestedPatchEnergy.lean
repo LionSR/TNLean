@@ -7,7 +7,6 @@ import TNLean.PEPS.Approximation.NestedPatches.NestedPatchEnergy
 import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 import QICLean.ManyBody.Sites.Lattice.RangeNestedPatches
 import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.ManyBody.Entropy.MutualInformationPerturbation
 
 /-!
 # Energy of minimizing nested patch filters at interaction range `R`
@@ -61,12 +60,8 @@ range `R` as in *A two-dimensional area law from a global spectral gap*,
 Independently formalized from the manuscripts; no upstream Lean text is reused.
 -/
 
-open ManyBody (dependentGlobalFinIsometry dependentRegionFinEquiv
-  exists_clipped_filter_of_isMinOn_regularizedPatchObjective
-  map_filter_regularizedPatchFactorList_eq_chainList norm_normalizedRegularizedPatchOutput
-  normalizedRegularizedPatchMarginal normalizedRegularizedPatchOutput
-  normalizedRegularizedPatchOutput_eq_patchState regularizedPatchDomain regularizedPatchFactorList
-  regularizedPatchObjective reindex_reducedPure_eq_regionState)
+open ManyBody (normalizedRegularizedPatchMarginal normalizedRegularizedPatchOutput
+  regularizedPatchDomain regularizedPatchObjective)
 
 section
 
@@ -109,35 +104,35 @@ The weighted crossing sum of one square is therefore at most
 theorem sum_crossingTerms_rangeNestedPatch_le {Λ : Finset (ℤ × ℤ)} (q R : ℕ) {J : ℝ}
     (hJ : 0 ≤ J) (c : ℝ × ℝ) {u : ℝ} (hu : 0 ≤ u) {j : ℕ}
     (hj : j < ManyBody.rangeNestedPatchCount R u) :
-    ∑ X ∈ ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1)
+    ∑ X ∈ ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val)
         (ManyBody.rangeNestedPatch Λ c R u j),
       (Fintype.card (ManyBody.InnerConfig (fun _ : ↥Λ ↦ q)
-        (ManyBody.rangeNestedPatch Λ c R u j) X.1) : ℝ) ^ 2 * J ≤
+        (ManyBody.rangeNestedPatch Λ c R u j) X.val) : ℝ) ^ 2 * J ≤
       R * (16 * u + 4) * 2 ^ (2 * R * (R + 1)) * (q : ℝ) ^ (2 * (2 * R * (R + 1))) * J := by
   classical
   set D := ManyBody.rangeNestedPatch Λ c R u j
-  set C := ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.1) D
+  set C := ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) D
   set N := ManyBody.squareLayer Λ c (ManyBody.rangeNestedPatchRadius R u j) R
-  have hmemC : ∀ X ∈ C, (∃ v ∈ X.1, v ∈ D) ∧ ∃ v ∈ X.1, v ∉ D := fun X hX ↦ by
+  have hmemC : ∀ X ∈ C, (∃ v ∈ X.val, v ∈ D) ∧ ∃ v ∈ X.val, v ∉ D := fun X hX ↦ by
     simp only [C, ManyBody.crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and] at hX
     exact hX
   -- Each split support has an inside dimension at most `q ^ (v_R - 1)`.
-  have hdim : ∀ X ∈ C, (Fintype.card (ManyBody.InnerConfig (fun _ : ↥Λ ↦ q) D X.1) : ℝ)
+  have hdim : ∀ X ∈ C, (Fintype.card (ManyBody.InnerConfig (fun _ : ↥Λ ↦ q) D X.val) : ℝ)
       ≤ (q : ℝ) ^ (2 * R * (R + 1)) := by
     intro X hX
     obtain ⟨⟨v, hvX, hvD⟩, ⟨w, hwX, hwD⟩⟩ := hmemC X hX
-    have hcard : Fintype.card (ManyBody.InnerConfig (fun _ : ↥Λ ↦ q) D X.1) =
-        q ^ (X.1 ∩ D).card := by
+    have hcard : Fintype.card (ManyBody.InnerConfig (fun _ : ↥Λ ↦ q) D X.val) =
+        q ^ (X.val ∩ D).card := by
       rw [ManyBody.card_innerConfig, Finset.prod_const]
-    have hpos : 1 ≤ (X.1 ∩ D).card :=
+    have hpos : 1 ≤ (X.val ∩ D).card :=
       Finset.card_pos.mpr ⟨v, Finset.mem_inter.mpr ⟨hvX, hvD⟩⟩
-    have hlt : (X.1 ∩ D).card < X.1.card :=
+    have hlt : (X.val ∩ D).card < X.val.card :=
       Finset.card_lt_card ⟨Finset.inter_subset_left, fun h ↦ hwD
         (Finset.mem_inter.mp (h hwX)).2⟩
     have hdiam := ManyBody.card_support_le_diamond (G := planeDomainGraph Λ) Subtype.val
       Subtype.val_injective (fun _ _ ↦ ManyBody.latticeL1Distance_le_one_of_planeDomainGraph_adj)
-      X.1 R X.2.2
-    have hle : (X.1 ∩ D).card ≤ 2 * R * (R + 1) := by omega
+      X.val R X.property.2
+    have hle : (X.val ∩ D).card ≤ 2 * R * (R + 1) := by omega
     rw [hcard, Nat.cast_pow]
     rcases Nat.eq_zero_or_pos q with hq | hq
     · subst hq
@@ -148,7 +143,7 @@ theorem sum_crossingTerms_rangeNestedPatch_le {Λ : Finset (ℤ × ℤ)} (q R : 
     have h := ManyBody.card_le_card_mul_of_forall_exists_mem (N := N) (S := C) fun X hX ↦ by
       obtain ⟨⟨v, hvX, hvD⟩, ⟨w, hwX, hwD⟩⟩ := hmemC X hX
       exact ⟨v, ManyBody.mem_squareLayer_of_split
-        (fun x hx y hy ↦ ManyBody.abs_squareRadius_sub_le_of_isAdmissibleSupport c X.2
+        (fun x hx y hy ↦ ManyBody.abs_squareRadius_sub_le_of_isAdmissibleSupport c X.property
           hx hy) hvX hvD hwX hwD, hvX⟩
     have hN := ManyBody.card_squareLayer_rangeNestedPatch_le Λ c hu hj
     have hexp : 1 + 2 * R * (R + 1) - 1 = 2 * R * (R + 1) := by omega
@@ -204,66 +199,22 @@ theorem _root_.ManyBody.PlaneInteraction.rangeNestedPatch_minimizer_energy_le
       (inner ℂ φ (Matrix.toEuclideanLin H.hamiltonian φ)).re - E₀ ≤
         rangePatchEnergyConstant q R J * κ ^ 2 := by
   intro m regions a Ψᵤ x hx hmin φ
-  have hm : (0 : ℝ) < m :=
-    Nat.cast_pos.mpr (ManyBody.rangeNestedPatchCount_pos R u)
-  have ha : ∀ j, 0 < a j := fun _ ↦ div_pos hκ hm
-  have hΨᵤ : ‖Ψᵤ‖ = 1 := hΩ
   let : LinearOrder ↥Λ := (Fintype.equivFin ↥Λ).linearOrder
-  have hnorm := norm_normalizedRegularizedPatchOutput
-    (Out := fun _ : ↥Λ ↦ Fin q) regions a (fun j ↦ (ha j).le) hb Ψᵤ hΨᵤ hx
-  have hφ : ‖φ‖ = 1 := hnorm
-  have hregions : Monotone regions := fun i j hij ↦
-    ManyBody.rangeNestedPatch_mono Λ center R u hij
-  have hcl := exists_clipped_filter_of_isMinOn_regularizedPatchObjective
-    (n := fun _ : ↥Λ ↦ q) regions hregions a ha hb Ψᵤ hΨᵤ x hx hmin
-  let T : AdmissibleSupport Λ R →
-      Matrix (↥Λ → Fin q) (↥Λ → Fin q) ℂ := H.term
-  let S : AdmissibleSupport Λ R → Finset ↥Λ := fun X ↦ X.1
-  have hsupp : ∀ X, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (T X) (S X) :=
-    fun X ↦ (H.mem X)
   let D : ℕ → Finset ↥Λ := ManyBody.rangeNestedPatch Λ center R u
-  let K : (j : Fin m) → Matrix (ManyBody.RegionConfig (fun _ ↦ Fin q) (D j))
-      (ManyBody.RegionConfig (fun _ ↦ Fin q) (D j)) ℂ :=
-    fun j ↦ (x j + b • 1) ^ (-(a j) / 2)
-  have hunit : ∀ j, IsUnit (K j).det := fun j ↦
-    (Matrix.isUnit_iff_isUnit_det _).mp (((hx j).1.add_smul_one_posDef hb).rpow _).isUnit
-  have ha₁ : ∀ j, a j ≤ 1 := fun _ ↦
-    (div_nat_le_self_of_nonneg hκ.le m).trans hκ₁
-  have hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j := fun _ _ hij ↦ hregions hij
-  have hφpatch := normalizedRegularizedPatchOutput_eq_patchState
-    (n := fun _ : ↥Λ ↦ q) (fun j : Fin m ↦ D j) a b Ψᵤ x
-  change φ = Entropy.patchState b (regularizedPatchFactorList (fun j : Fin m ↦ D j) a x)
-    (Ψ) at hφpatch
-  simp only [Entropy.patchState, Entropy.patchOutput,
-    map_filter_regularizedPatchFactorList_eq_chainList] at hφpatch
-  have hinv : Entropy.liftProdInv (Entropy.chainList D K fun _ ↦ True) *
-      Entropy.liftProd (Entropy.chainList D K fun _ ↦ True) = 1 :=
-    Entropy.liftProdInv_mul_liftProd_of_isUnit fun p hp ↦
-      (List.mem_map.mp hp).elim fun i hi ↦ hi.2 ▸ hunit i
-  have hop : H.hamiltonian = ∑ X, T X := rfl
-  have heig₀ : Matrix.toEuclideanLin (∑ X, T X) Ψ = (E₀ : ℂ) • Ψ := by
-    rw [← hop]
-    exact ManyBody.mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self Ψ)
-  have heig := Entropy.toEuclideanLin_conj_apply_eq heig₀ hinv
-    (((‖Matrix.toEuclideanLin (Entropy.liftProd (Entropy.chainList D K fun _ ↦ True))
-      Ψ‖⁻¹ : ℝ) : ℂ))
-  rw [← hφpatch] at heig
-  have hφne : φ ≠ 0 := norm_ne_zero_iff.mp (hφ.trans_ne one_ne_zero)
-  obtain ⟨σ₀, _⟩ := Function.ne_iff.mp (show (φ : _ → ℂ) ≠ 0 from by
-    intro hzero; apply hφne; simpa using congrArg (WithLp.toLp 2) hzero)
-  have hsingle : ∀ X : AdmissibleSupport Λ R,
-      ∀ j ∈ Entropy.splitIndices (S X) D m, ∀ k ∈ Entropy.splitIndices (S X) D m,
-        j = k := fun X j hj k hk ↦
-    Fin.ext (ManyBody.rangeNestedPatch_split_unique
+  have heig₀ : Matrix.toEuclideanLin (∑ X : AdmissibleSupport Λ R, H.term X) Ψᵤ = (E₀ : ℂ) • Ψᵤ :=
+    ManyBody.mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self Ψ)
+  have henergy := regularizedPatch_minimizer_energy_le_crossingSum
+    (ManyBody.rangeNestedPatchCount_pos R u) H.term (fun X : AdmissibleSupport Λ R ↦ X.val)
+    H.mem hH hHJ Ψᵤ hΩ heig₀ D (fun _ _ hij ↦ ManyBody.rangeNestedPatch_mono Λ center R u hij)
+    (fun X j hj k hk ↦ Fin.ext (ManyBody.rangeNestedPatch_split_unique
       (fun y hy z hz ↦
-        ManyBody.abs_squareRadius_sub_le_of_isAdmissibleSupport center X.2 hy hz)
-      (Entropy.mem_splitIndices.mp hj) (Entropy.mem_splitIndices.mp hk))
-  have henergy := Entropy.re_inner_sub_le_of_chain_sharp D hD K hunit hφ a ha₁ hcl
-    T S hsupp hH σ₀ hHJ hsingle heig
+        ManyBody.abs_squareRadius_sub_le_of_isAdmissibleSupport center X.property hy hz)
+      (Entropy.mem_splitIndices.mp hj) (Entropy.mem_splitIndices.mp hk)))
+    hκ hκ₁ hb x hx hmin
   have hbudget : ∀ j : Fin m,
-      a j ^ 2 * ∑ X ∈ ManyBody.crossingTerms S (D j),
-        (Fintype.card (ManyBody.InnerConfig (fun _ : ↥Λ ↦ q) (D j) (S X)) : ℝ) ^ 2 *
-          J ≤
+      (κ / (m : ℝ)) ^ 2 *
+        ∑ X ∈ ManyBody.crossingTerms (fun X : AdmissibleSupport Λ R ↦ X.val) (D j),
+        (Fintype.card (ManyBody.InnerConfig (fun _ : ↥Λ ↦ q) (D j) X.val) : ℝ) ^ 2 * J ≤
       (κ / m) ^ 2 * (R * (16 * u + 4) * 2 ^ (2 * R * (R + 1)) *
         (q : ℝ) ^ (2 * (2 * R * (R + 1))) * J) := fun j ↦
     mul_le_mul_of_nonneg_left
@@ -271,12 +222,12 @@ theorem _root_.ManyBody.PlaneInteraction.rangeNestedPatch_minimizer_energy_le
   have hquad := ManyBody.rangeNestedPatch_quadratic_budget hR u κ
   have hP : (0 : ℝ) ≤ R * 2 ^ (2 * R * (R + 1)) * (q : ℝ) ^ (2 * (2 * R * (R + 1))) * J := by
     positivity
-  rw [hop]
+  change (inner ℂ φ (Matrix.toEuclideanLin (∑ X : AdmissibleSupport Λ R, H.term X) φ)).re - E₀ ≤ _
   calc
     _ ≤ _ := henergy
     _ ≤ ∑ _j : Fin m, (κ / m) ^ 2 * (R * (16 * u + 4) * 2 ^ (2 * R * (R + 1)) *
-        (q : ℝ) ^ (2 * (2 * R * (R + 1))) * J) := by
-      exact Finset.sum_le_sum fun j _ ↦ hbudget j
+        (q : ℝ) ^ (2 * (2 * R * (R + 1))) * J) :=
+      Finset.sum_le_sum fun j _ ↦ hbudget j
     _ = ((16 * u + 4) * ∑ _j : Fin m, (κ / m) ^ 2) *
         (R * 2 ^ (2 * R * (R + 1)) * (q : ℝ) ^ (2 * (2 * R * (R + 1))) * J) := by
       rw [Finset.mul_sum, Finset.sum_mul]
@@ -379,25 +330,11 @@ theorem rangeNestedPatch_minimizer_marginal_closeness
               (1 / 16 : ℝ) := by
   intro Λ H hH hHJ E₀ Ψ hΩ hgap hspan center u b hu hb m regions a Ψᵤ x hx hmin X
   let : LinearOrder ↥Λ := (Fintype.equivFin ↥Λ).linearOrder
-  have henergy := (H.rangeNestedPatch_minimizer_energy_le hH hHJ hR hJ Ψ hΩ hspan center u κ b
-    hu hκ (hκhalf.trans (by norm_num)) hb x hx hmin).trans hsmall
-  have hnorm := norm_normalizedRegularizedPatchOutput
-    (Out := fun _ : ↥Λ ↦ Fin q) regions a
-    (fun _ ↦ div_nonneg hκ.le (Nat.cast_nonneg m)) hb Ψᵤ
-    (hΩ) hx
-  have hgap := ManyBody.re_trace_abs_regionState_sub_le_one_sixteenth_of_energy
-    (fun _ : ↥Λ ↦ Fin q) (ManyBody.Interaction.isHermitian_hamiltonian hH)
-        hΩ hgap hspan hΔ
-    (hnorm) henergy X
-  have hρ := reindex_reducedPure_eq_regionState
-    (fun _ : ↥Λ ↦ Equiv.refl (Fin q)) X Ψᵤ
-  simp only [dependentRegionFinEquiv, Equiv.piCongrRight_refl,
-    Matrix.reindex_refl_refl] at hρ
-  have hU : dependentGlobalFinIsometry
-      (fun _ : ↥Λ ↦ Equiv.refl (Fin q)) Ψᵤ = Ψᵤ := rfl
-  have hΨeq : Ψᵤ = Ψ := rfl
-  rw [hU, hΨeq] at hρ
-  simpa only [normalizedRegularizedPatchMarginal, hρ] using hgap
+  exact normalizedRegularizedPatchMarginal_sub_regionState_le_one_sixteenth
+    (ManyBody.Interaction.isHermitian_hamiltonian hH) hΔ hΩ hgap hspan regions a
+    (fun _ ↦ div_nonneg hκ.le (Nat.cast_nonneg m)) hb x hx
+    ((H.rangeNestedPatch_minimizer_energy_le hH hHJ hR hJ Ψ hΩ hspan center u κ b
+      hu hκ (hκhalf.trans (by norm_num)) hb x hx hmin).trans hsmall) X
 
 open Classical in
 /-- One choice of the patch parameter, depending only on `q`, `R`, `J` and `Δ`, gives full

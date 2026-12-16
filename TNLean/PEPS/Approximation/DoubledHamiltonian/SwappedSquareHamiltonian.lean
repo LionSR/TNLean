@@ -17,6 +17,7 @@ import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
 import QICLean.Analysis.Norm.L2OpNormReindex
 import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 import QICLean.ManyBody.Sites.ConfigurationMap
 
 /-!
@@ -213,6 +214,84 @@ open scoped Matrix.Norms.L2Operator
 
 namespace TNLean.PEPS.Approximation
 
+/-- Doubling a matrix supported on `S` and pairing the two local indices at every site remains
+supported on `S`. -/
+theorem pairedDoubled_mem_supportedOperators
+    {ι : Type*} [Fintype ι] [DecidableEq ι] {q : ℕ} {S : Finset ι}
+    {A : Matrix (ι → Fin q) (ι → Fin q) ℂ}
+    (hA : A ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) S) :
+    let pr := Equiv.arrowProdEquivProdArrow ι (fun _ ↦ Fin q) fun _ ↦ Fin q
+    let p := pr.symm.trans (Equiv.arrowCongr (Equiv.refl ι) finProdFinEquiv)
+    Matrix.reindex p p (doubledHamiltonian A) ∈
+      ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) S := by
+  have hs := ManyBody.reindex_siteConfigurationEquiv_mem_supportedOperators (Equiv.refl ι)
+    (X' := fun _ ↦ Fin (q * q)) (fun _ ↦ finProdFinEquiv) (fun _ ↦ Iff.rfl)
+    (ManyBody.reindex_doubledHamiltonian_mem_supportedOperators hA)
+  convert hs using 1
+  ext x y
+  rfl
+
+/-- Conjugating a paired doubled operator supported on `S` by the regional sheet swap on `R`
+remains supported on `S`. -/
+theorem pairSwapOp_conj_pairedDoubled_mem_supportedOperators
+    {ι : Type*} [Fintype ι] [DecidableEq ι] {q : ℕ} (R : Finset ι) {S : Finset ι}
+    {A : Matrix (ι → Fin q) (ι → Fin q) ℂ}
+    (hA : A ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) S) :
+    let pr := Equiv.arrowProdEquivProdArrow ι (fun _ ↦ Fin q) fun _ ↦ Fin q
+    let p := pr.symm.trans (Equiv.arrowCongr (Equiv.refl ι) finProdFinEquiv)
+    let F := Matrix.reindex p p (Matrix.reindex pr pr (ManyBody.pairSwapOp R))
+    F * Matrix.reindex p p (doubledHamiltonian A) * Fᴴ ∈
+      ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) S := by
+  intro pr p F
+  let g := ManyBody.siteConfigurationEquiv (X' := fun _ : ι ↦ Fin (q * q)) (Equiv.refl ι)
+    fun _ ↦ finProdFinEquiv
+  have hs := ManyBody.reindex_siteConfigurationEquiv_mem_supportedOperators (Equiv.refl ι)
+    (X' := fun _ ↦ Fin (q * q)) (fun _ ↦ finProdFinEquiv) (fun _ ↦ Iff.rfl)
+    (ManyBody.pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators R
+      (ManyBody.reindex_doubledHamiltonian_mem_supportedOperators hA))
+  convert hs using 1
+  have hF : F = Matrix.reindex g g (ManyBody.pairSwapOp R) := rfl
+  have hY : Matrix.reindex p p (doubledHamiltonian A) =
+      Matrix.reindex g g (Matrix.reindex pr.symm pr.symm (doubledHamiltonian A)) := by
+    ext x y; rfl
+  rw [hF, hY]
+  simp only [Matrix.reindex_apply, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
+  ext x y; rfl
+
+/-- In paired-site coordinates, conjugating a doubled operator by the regional sheet swap changes
+it by at most four times the original operator norm. -/
+theorem norm_pairSwapOp_conj_pairedDoubled_sub_le
+    {ι : Type*} [Fintype ι] [DecidableEq ι] {q : ℕ} (R : Finset ι)
+    (A : Matrix (ι → Fin q) (ι → Fin q) ℂ) :
+    let pr := Equiv.arrowProdEquivProdArrow ι (fun _ ↦ Fin q) fun _ ↦ Fin q
+    let p := pr.symm.trans (Equiv.arrowCongr (Equiv.refl ι) finProdFinEquiv)
+    let F := Matrix.reindex p p (Matrix.reindex pr pr (ManyBody.pairSwapOp R))
+    ‖F * Matrix.reindex p p (doubledHamiltonian A) * Fᴴ -
+      Matrix.reindex p p (doubledHamiltonian A)‖ ≤ 4 * ‖A‖ := by
+  intro pr p F
+  simpa only [Matrix.reindex_apply, Matrix.submatrix_sub, Pi.sub_apply,
+    ← Matrix.submatrix_mul_equiv (e₂ := p.symm), ← Matrix.conjTranspose_submatrix] using!
+    (Matrix.l2_opNorm_reindex_equiv p
+      (Matrix.reindex pr pr (ManyBody.pairSwapOp R) * doubledHamiltonian A *
+        (Matrix.reindex pr pr (ManyBody.pairSwapOp R))ᴴ - doubledHamiltonian A)).trans_le
+      (EncodedFrame.norm_pairSwapOp_conj_doubledHamiltonian_sub_le R A)
+
+/-- The paired-site partial-swap perturbation of a finite sum of bounded terms has norm at most
+`4 J` times the number of terms. -/
+theorem norm_sum_pairSwapOp_conj_pairedDoubled_sub_le
+    {ι α : Type*} [Fintype ι] [DecidableEq ι] {q : ℕ} {J : ℝ} (R : Finset ι) (T : Finset α)
+    (term : α → Matrix (ι → Fin q) (ι → Fin q) ℂ) (hterm : ∀ x ∈ T, ‖term x‖ ≤ J) :
+    let pr := Equiv.arrowProdEquivProdArrow ι (fun _ ↦ Fin q) fun _ ↦ Fin q
+    let p := pr.symm.trans (Equiv.arrowCongr (Equiv.refl ι) finProdFinEquiv)
+    let F := Matrix.reindex p p (Matrix.reindex pr pr (ManyBody.pairSwapOp R))
+    ‖∑ x ∈ T, (F * Matrix.reindex p p (doubledHamiltonian (term x)) * Fᴴ -
+      Matrix.reindex p p (doubledHamiltonian (term x)))‖ ≤ (T.card : ℝ) * (4 * J) := by
+  intro pr p F
+  simpa only [nsmul_eq_mul] using (norm_sum_le T _).trans
+    (Finset.sum_le_card_nsmul T _ (4 * J) fun x hx ↦
+      (norm_pairSwapOp_conj_pairedDoubled_sub_le R (term x)).trans
+        (mul_le_mul_of_nonneg_left (hterm x hx) (by norm_num)))
+
 /-- The actual partial-swap perturbation is supported on the endpoints of
 the original crossing edges and has norm at most `8 J L²`. Empty grids and
 zero local dimension are included, and the original individual interactions
@@ -228,81 +307,28 @@ theorem _root_.ManyBody.SquareInteraction.swapped_doubled_boundary_bound
     let F := Matrix.reindex p p (Matrix.reindex pr pr (ManyBody.pairSwapOp R))
     let boundary : Finset (Edge (squareLatticeGraph L L)) :=
       Finset.univ.filter (ManyBody.IsRegionBoundaryEdge R)
-    let Z := boundary.biUnion fun e ↦ ({e.1.1, e.1.2} : Finset (SquareLatticeVertex L L))
+    let Z := boundary.biUnion fun e ↦ ({e.val.1, e.val.2} : Finset (SquareLatticeVertex L L))
     F * K * Fᴴ - K ∈ ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) Z ∧
       ‖F * K * Fᴴ - K‖ ≤ 8 * J * (L : ℝ) ^ 2 := by
   classical
   intro pr p K F boundary Z
-  let g := ManyBody.siteConfigurationEquiv (X' := fun _ : SquareLatticeVertex L L ↦ Fin (q * q))
-    (Equiv.refl (SquareLatticeVertex L L)) fun _ ↦ finProdFinEquiv
   have hsum := congrArg (Matrix.reindex p p)
     (h.pairSwapOp_conj_doubled_operator_sub_eq_sum_crossing R)
   simp only [← Matrix.coe_reindexRingEquiv, map_sum, map_sub, map_mul] at hsum
   change F * K * Fᴴ - K = ∑ e ∈ boundary,
     (F * Matrix.reindex p p (doubledHamiltonian (h.term (.inr e))) * Fᴴ -
       Matrix.reindex p p (doubledHamiltonian (h.term (.inr e)))) at hsum
-  have hnorm (A : Matrix (Config (Qudits (SquareLatticeVertex L L) q))
-      (Config (Qudits (SquareLatticeVertex L L) q)) ℂ) :
-      ‖F * Matrix.reindex p p (doubledHamiltonian A) * Fᴴ -
-        Matrix.reindex p p (doubledHamiltonian A)‖ ≤ 4 * ‖A‖ := by
-    simpa only [Matrix.reindex_apply, Matrix.submatrix_sub, Pi.sub_apply,
-      ← Matrix.submatrix_mul_equiv (e₂ := p.symm), ← Matrix.conjTranspose_submatrix] using!
-      (Matrix.l2_opNorm_reindex_equiv p
-        (Matrix.reindex pr pr (ManyBody.pairSwapOp R) * doubledHamiltonian A *
-          (Matrix.reindex pr pr (ManyBody.pairSwapOp R))ᴴ - doubledHamiltonian A)).trans_le
-        (EncodedFrame.norm_pairSwapOp_conj_doubledHamiltonian_sub_le R A)
-  have hplain (S : Finset (SquareLatticeVertex L L))
-      {A : Matrix (Config (Qudits (SquareLatticeVertex L L) q))
-        (Config (Qudits (SquareLatticeVertex L L) q)) ℂ}
-      (hA : A ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) S) :
-      Matrix.reindex p p (doubledHamiltonian A) ∈
-        ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) S := by
-    have hs := ManyBody.reindex_siteConfigurationEquiv_mem_supportedOperators (Equiv.refl _)
-      (X' := fun _ ↦ Fin (q * q)) (fun _ ↦ finProdFinEquiv) (fun _ ↦ Iff.rfl)
-      (ManyBody.reindex_doubledHamiltonian_mem_supportedOperators hA)
-    convert hs using 1
-    ext x y
-    rfl
-  have hlocal (S : Finset (SquareLatticeVertex L L))
-      {A : Matrix (Config (Qudits (SquareLatticeVertex L L) q))
-        (Config (Qudits (SquareLatticeVertex L L) q)) ℂ}
-      (hA : A ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) S) :
-      F * Matrix.reindex p p (doubledHamiltonian A) * Fᴴ -
-          Matrix.reindex p p (doubledHamiltonian A) ∈
-        ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) S := by
-    refine sub_mem ?_ (hplain S hA)
-    -- in the paired coordinates `F` is the exchange on `R`, which keeps supports
-    have h := ManyBody.reindex_siteConfigurationEquiv_mem_supportedOperators (Equiv.refl _)
-      (X' := fun _ ↦ Fin (q * q)) (fun _ ↦ finProdFinEquiv) (fun _ ↦ Iff.rfl)
-      (ManyBody.pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators R
-        (ManyBody.reindex_doubledHamiltonian_mem_supportedOperators hA))
-    convert h using 1
-    have hF : F = Matrix.reindex g g (ManyBody.pairSwapOp R) := rfl
-    have hY : Matrix.reindex p p (doubledHamiltonian A) =
-        Matrix.reindex g g (Matrix.reindex pr.symm pr.symm (doubledHamiltonian A)) := by
-      ext x y
-      rfl
-    rw [hF, hY]
-    simp only [Matrix.reindex_apply, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
-    ext x y
-    rfl
   have hsupport : F * K * Fᴴ - K ∈
       ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) Z :=
-    hsum.symm ▸ sum_mem
-      (fun e he ↦ ManyBody.supportedOperators_mono
-        (Finset.coe_subset.mpr (Finset.subset_biUnion_of_mem
-          (fun e : Edge (squareLatticeGraph L L) ↦
-            ({e.1.1, e.1.2} : Finset (SquareLatticeVertex L L))) he))
-        (hlocal {e.1.1, e.1.2}
-          (h.mem (.inr e))))
-  have hbound : ‖F * K * Fᴴ - K‖ ≤ (boundary.card : ℝ) * (4 * J) := by
-    simpa only [hsum, nsmul_eq_mul] using
-      (norm_sum_le boundary (fun e ↦
-        F * Matrix.reindex p p (doubledHamiltonian (h.term (.inr e))) * Fᴴ -
-          Matrix.reindex p p (doubledHamiltonian (h.term (.inr e))))).trans
-        (Finset.sum_le_card_nsmul boundary _ (4 * J) (fun e _ ↦
-          (hnorm (h.term (.inr e))).trans
-            (mul_le_mul_of_nonneg_left (hhJ (.inr e)) (by norm_num))))
+    hsum.symm ▸ sum_mem fun e he ↦ ManyBody.supportedOperators_mono
+      (Finset.coe_subset.mpr (Finset.subset_biUnion_of_mem
+        (fun e : Edge (squareLatticeGraph L L) ↦
+          ({e.val.1, e.val.2} : Finset (SquareLatticeVertex L L))) he))
+      (sub_mem (pairSwapOp_conj_pairedDoubled_mem_supportedOperators R (h.mem (.inr e)))
+        (pairedDoubled_mem_supportedOperators (h.mem (.inr e))))
+  have hbound : ‖F * K * Fᴴ - K‖ ≤ (boundary.card : ℝ) * (4 * J) :=
+    hsum.symm ▸ norm_sum_pairSwapOp_conj_pairedDoubled_sub_le R boundary
+      (fun e ↦ h.term (.inr e)) fun e _ ↦ hhJ (.inr e)
   have hbcard : boundary.card ≤ 2 * L ^ 2 :=
     (Finset.card_le_univ boundary).trans (TNLean.PEPS.card_squareLatticeEdges_le L)
   have hJ (hL : L ≠ 0) : 0 ≤ J :=
@@ -360,134 +386,87 @@ theorem _root_.ManyBody.SquareInteraction.exists_swapped_doubled_planeInteractio
       g.hamiltonian = Matrix.reindex e e (F * K * Fᴴ) := by
   classical
   intro pr p e F K
-  let g := ManyBody.siteConfigurationEquiv (X' := fun _ : SquareLatticeVertex L L ↦ Fin (q * q))
-    (Equiv.refl (SquareLatticeVertex L L)) fun _ ↦ finProdFinEquiv
+  let g₀ := (h.hermitianPart.doubled.conj (ManyBody.pairSwapOp (X := fun _ ↦ Fin q) R) fun i ↦
+      ManyBody.pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators R
+        (h.hermitianPart.doubled.mem i)).relabel (X' := fun _ ↦ Fin (q * q))
+    (ManyBody.rectangleSiteEquiv L L) (fun _ ↦ finProdFinEquiv)
+    (fun i ↦ (ManyBody.rectangleSupport i).val)
+    fun i v ↦ (ManyBody.mem_rectangleSupport_iff i v).symm
   let B (i : SquareLatticeSiteOrEdge L L) :=
     F * Matrix.reindex p p (Matrix.doubledHamiltonian (h.hermitianPart.term i)) * Fᴴ
-  have hBsupport (i : SquareLatticeSiteOrEdge L L) : B i ∈
-      ManyBody.supportedOperators (fun _ ↦ Fin (q * q))
-          (squareLatticeSiteOrEdgeSupport i : Finset (SquareLatticeVertex L L)) := by
-    -- in the paired coordinates `F` is the exchange on `R`, which keeps supports
-    have hs := ManyBody.reindex_siteConfigurationEquiv_mem_supportedOperators (Equiv.refl _)
-      (X' := fun _ ↦ Fin (q * q)) (fun _ ↦ finProdFinEquiv) (fun _ ↦ Iff.rfl)
-      (ManyBody.pairSwapOp_mul_mul_conjTranspose_mem_supportedOperators R
-        (ManyBody.reindex_doubledHamiltonian_mem_supportedOperators (h.hermitianPart.mem i)))
-    convert hs using 1
-    have hF : F = Matrix.reindex g g (ManyBody.pairSwapOp R) := rfl
-    have hY : Matrix.reindex p p (Matrix.doubledHamiltonian (h.hermitianPart.term i)) =
-        Matrix.reindex g g (Matrix.reindex pr.symm pr.symm
-          (Matrix.doubledHamiltonian (h.hermitianPart.term i))) := by
-      ext x y
-      rfl
-    simp only [B]
-    rw [hF, hY]
-    simp only [Matrix.reindex_apply, Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
-    ext x y
-    rfl
-  have hFn : ‖F‖ ≤ 1 :=
-    (Matrix.l2_opNorm_reindex_equiv p _).le.trans ((Matrix.l2_opNorm_reindex_equiv pr _).le.trans
-      (ManyBody.norm_pairSwapOp_le_one R))
-  have hDn (i : SquareLatticeSiteOrEdge L L) : ‖Matrix.doubledHamiltonian
-      (h.hermitianPart.term i)‖ ≤
-      J + J :=
-    (norm_add_le _ _).trans (add_le_add
-      ((Matrix.l2_opNorm_kronecker_one_le _).trans
-          ((h.norm_hermitianPart_term_le i).trans (hhJ i)))
-      ((Matrix.l2_opNorm_one_kronecker_le _).trans
-          ((h.norm_hermitianPart_term_le i).trans (hhJ i))))
-  have hBn (i : SquareLatticeSiteOrEdge L L) : ‖B i‖ ≤ 2 * J := by
-    simpa only [B, one_mul, mul_one, two_mul] using
-      norm_mul_le_of_le
-        (norm_mul_le_of_le hFn ((Matrix.l2_opNorm_reindex_equiv p _).le.trans (hDn i)))
-        ((Matrix.l2_opNorm_conjTranspose F).trans_le hFn)
-  have hDH (i : SquareLatticeSiteOrEdge L L) :
-      (Matrix.doubledHamiltonian (h.hermitianPart.term i)).IsHermitian := by
-    simp only [Matrix.IsHermitian, Matrix.doubledHamiltonian, Matrix.conjTranspose_add,
-      Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
-      (h.isHermitian_hermitianPart_term i).eq]
-  have hBH (i : SquareLatticeSiteOrEdge L L) : (B i).IsHermitian :=
-    Matrix.isHermitian_mul_mul_conjTranspose F ((hDH i).reindex p)
-  -- The doubled map is additive in its argument, so summing the doubled Hermitian
-  -- parts recovers the doubled total.
-  let D : Matrix (Config (Qudits (SquareLatticeVertex L L) q))
-      (Config (Qudits (SquareLatticeVertex L L) q)) ℂ →ₗ[ℂ]
-      Matrix (Config (Qudits (SquareLatticeVertex L L) q) ×
-          Config (Qudits (SquareLatticeVertex L L) q))
-        (Config (Qudits (SquareLatticeVertex L L) q) ×
-          Config (Qudits (SquareLatticeVertex L L) q)) ℂ :=
-    (Matrix.kroneckerBilinear (R := ℂ)).flip
-        (1 : Matrix (Config (Qudits (SquareLatticeVertex L L) q))
-          (Config (Qudits (SquareLatticeVertex L L) q)) ℂ) +
-      Matrix.kroneckerBilinear (R := ℂ)
-        (1 : Matrix (Config (Qudits (SquareLatticeVertex L L) q))
-          (Config (Qudits (SquareLatticeVertex L L) q)) ℂ)
-  have hDsum : (∑ i : SquareLatticeSiteOrEdge L L,
-      Matrix.doubledHamiltonian (h.hermitianPart.term i)) =
-      Matrix.doubledHamiltonian h.hamiltonian := by
-    change (∑ i : SquareLatticeSiteOrEdge L L, D (h.hermitianPart.term i)) = D h.hamiltonian
-    rw [← map_sum D, ← h.hamiltonian_hermitianPart hh]; rfl
-  -- The actual interaction family sums exactly to the swapped doubled total, since
-  -- the conjugation and the bond reindexing are additive.
-  have key : (∑ i : SquareLatticeSiteOrEdge L L, B i) = F * K * Fᴴ := by
-    have hreindex : (∑ i : SquareLatticeSiteOrEdge L L,
-        Matrix.reindex p p (Matrix.doubledHamiltonian (h.hermitianPart.term i))) = K := by
-      change (∑ i : SquareLatticeSiteOrEdge L L,
-        (Matrix.reindexAlgEquiv ℂ ℂ p) (Matrix.doubledHamiltonian (h.hermitianPart.term i))) = K
-      rw [← map_sum (Matrix.reindexAlgEquiv ℂ ℂ p), hDsum]
-      rfl
-    calc (∑ i : SquareLatticeSiteOrEdge L L, B i)
-        = F * (∑ i : SquareLatticeSiteOrEdge L L,
-            Matrix.reindex p p (Matrix.doubledHamiltonian (h.hermitianPart.term i))) * Fᴴ := by
-          simp only [B, Finset.mul_sum, Finset.sum_mul]
-      _ = F * K * Fᴴ := by rw [hreindex]
+  let s := ManyBody.siteConfigurationEquiv (X' := fun _ ↦ Fin (q * q))
+    (ManyBody.rectangleSiteEquiv L L) (fun _ ↦ finProdFinEquiv)
+  have hF_eq : Matrix.reindex s s (ManyBody.pairSwapOp R) = Matrix.reindex e e F := by
+    ext x y; rfl
+  have hM_eq (M : Matrix (Config (Qudits (SquareLatticeVertex L L) q))
+      (Config (Qudits (SquareLatticeVertex L L) q)) ℂ) :
+      Matrix.reindex (pr.symm.trans s) (pr.symm.trans s) (doubledHamiltonian M) =
+        Matrix.reindex e e (Matrix.reindex p p (doubledHamiltonian M)) := by
+    ext x y; rfl
+  have hg₀_term (i : SquareLatticeSiteOrEdge L L) : g₀.term i = Matrix.reindex e e (B i) := by
+    change Matrix.reindex s s (ManyBody.pairSwapOp R *
+        Matrix.reindex pr.symm pr.symm (doubledHamiltonian (h.hermitianPart.term i)) *
+        (ManyBody.pairSwapOp R)ᴴ) = Matrix.reindex e e (B i)
+    simp only [← Matrix.coe_reindexRingEquiv, map_mul, B]
+    rw [Matrix.coe_reindexRingEquiv, Matrix.coe_reindexRingEquiv, hF_eq]
+    congr 1
+  have hg₀H (i : SquareLatticeSiteOrEdge L L) : (g₀.term i).IsHermitian :=
+    ManyBody.Interaction.isHermitian_relabel_term _ _ _ _
+      (ManyBody.Interaction.isHermitian_conj_term _ _
+        (ManyBody.Interaction.isHermitian_doubled_term (h.isHermitian_hermitianPart_term i)))
+  have hg₀n (i : SquareLatticeSiteOrEdge L L) : ‖g₀.term i‖ ≤ 2 * J :=
+    ((ManyBody.Interaction.norm_relabel_term _ _ _ _ _ i).trans
+      (ManyBody.Interaction.norm_conj_term _ (ManyBody.pairSwapOp_mem_unitaryGroup R) _ i)).trans_le
+      ((ManyBody.Interaction.norm_doubled_term_le h.hermitianPart i).trans
+        (mul_le_mul_of_nonneg_left ((h.norm_hermitianPart_term_le i).trans (hhJ i)) (by norm_num)))
+  have hg₀sum : g₀.hamiltonian = Matrix.reindex e e (F * K * Fᴴ) := by
+    rw [ManyBody.Interaction.hamiltonian_relabel_conj_pairSwapOp_doubled,
+      h.hamiltonian_hermitianPart hh]
+    change Matrix.reindex s s (ManyBody.pairSwapOp R) *
+        Matrix.reindex (pr.symm.trans s) (pr.symm.trans s) (doubledHamiltonian h.hamiltonian) *
+        (Matrix.reindex s s (ManyBody.pairSwapOp R))ᴴ = _
+    rw [hF_eq, hM_eq h.hamiltonian]
+    simp only [← Matrix.coe_reindexRingEquiv, map_mul, K]
+    congr 1
+  have hext : Function.extend (ManyBody.rectangleSupport (width := L) (height := L)) g₀.term 0 =
+      Function.extend (ManyBody.rectangleSupport (width := L) (height := L))
+        (fun i : SquareLatticeSiteOrEdge L L ↦ Matrix.reindex e e (B i)) 0 :=
+    congrArg (fun f ↦ Function.extend (ManyBody.rectangleSupport (width := L) (height := L)) f 0)
+      (funext hg₀_term)
   refine ⟨{ term := Function.extend (ManyBody.rectangleSupport (width := L) (height := L))
-              (fun i : SquareLatticeSiteOrEdge L L => Matrix.reindex e e (B i)) 0
-            mem := ?_ }, ?_, ?_, rfl, ?_⟩
-  · intro X
-    by_cases hx : ∃ i, ManyBody.rectangleSupport i = X
+              g₀.term 0
+            mem := fun X ↦ ?_ }, fun X ↦ ?_, fun X ↦ ?_, hext, ?_⟩
+  · by_cases hx : ∃ i, ManyBody.rectangleSupport i = X
     · obtain ⟨i, rfl⟩ := hx
       rw [(ManyBody.rectangleSupport_injective L L).extend_apply]
-      have hs := ManyBody.reindex_siteConfigurationEquiv_mem_supportedOperators
-        (X := fun _ : SquareLatticeVertex L L ↦ Fin (q * q))
-        (X' := fun _ : ↥(ManyBody.rectangularDomain L L) ↦ Fin (q * q))
-        (ManyBody.rectangleSiteEquiv L L) (fun _ ↦ Equiv.refl (Fin (q * q)))
-        (D' := (ManyBody.rectangleSupport i).val)
-        (fun v ↦ (ManyBody.mem_rectangleSupport_iff i v).symm) (hBsupport i)
-      rw [ManyBody.siteConfigurationEquiv_rectangleSiteEquiv] at hs
-      exact hs
+      exact g₀.mem i
     · rw [Function.extend_apply' _ _ _ hx]
       exact zero_mem _
-  · intro X
-    dsimp only
+  · dsimp only
     by_cases hx : ∃ i, ManyBody.rectangleSupport i = X
     · obtain ⟨i, rfl⟩ := hx
       rw [(ManyBody.rectangleSupport_injective L L).extend_apply]
-      exact (hBH i).submatrix e.symm
+      exact hg₀H i
     · rw [Function.extend_apply' _ _ _ hx]
       exact Matrix.isHermitian_zero
-  · intro X
-    dsimp only
+  · dsimp only
     by_cases hx : ∃ i, ManyBody.rectangleSupport i = X
     · obtain ⟨i, rfl⟩ := hx
       rw [(ManyBody.rectangleSupport_injective L L).extend_apply]
-      exact (Matrix.l2_opNorm_reindex_equiv e (B i)).le.trans (hBn i)
+      exact hg₀n i
     · rw [Function.extend_apply' _ _ _ hx]
       simpa only [Pi.zero_apply, norm_zero] using mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) hJ
-  · let T := fun i : SquareLatticeSiteOrEdge L L => Matrix.reindex e e (B i)
-    have hsum : (∑ i : SquareLatticeSiteOrEdge L L, T i) =
+  · have hsum : (∑ i : SquareLatticeSiteOrEdge L L, g₀.term i) =
         ∑ X : ManyBody.AdmissibleSupport (ManyBody.rectangularDomain L L) 1,
-          Function.extend (ManyBody.rectangleSupport (width := L) (height := L)) T 0 X := by
-      apply Finset.sum_of_injOn (ManyBody.rectangleSupport (width := L) (height := L))
-        (ManyBody.rectangleSupport_injective L L).injOn (fun _ _ => Finset.mem_univ _)
-      · intro X _ hX
-        exact Function.extend_apply' _ _ _ (by simpa using hX)
-      · intro i _
-        exact ((ManyBody.rectangleSupport_injective L L).extend_apply T 0 i).symm
-    change (∑ X, Function.extend (ManyBody.rectangleSupport (width := L) (height := L)) T 0 X) = _
+          Function.extend (ManyBody.rectangleSupport (width := L) (height := L)) g₀.term 0 X :=
+      Finset.sum_of_injOn (ManyBody.rectangleSupport (width := L) (height := L))
+        (ManyBody.rectangleSupport_injective L L).injOn (fun _ _ ↦ Finset.mem_univ _)
+        (fun X _ hX ↦ Function.extend_apply' _ _ _ (by simpa using hX))
+        (fun i _ ↦ ((ManyBody.rectangleSupport_injective L L).extend_apply g₀.term 0 i).symm)
+    change (∑ X, Function.extend (ManyBody.rectangleSupport (width := L) (height := L))
+        g₀.term 0 X) = _
     rw [← hsum]
-    change (∑ i : SquareLatticeSiteOrEdge L L, (Matrix.reindexAlgEquiv ℂ ℂ e) (B i)) = _
-    rw [← map_sum (Matrix.reindexAlgEquiv ℂ ℂ e), key]
-    rfl
+    exact hg₀sum
 
 end TNLean.PEPS.Approximation
 end

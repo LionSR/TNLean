@@ -3,10 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Analysis.Parameter.LocalizationParameters
 import QICLean.ManyBody.Entropy.RegionalReset
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
 import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedSquareHamiltonian
 import QICLean.ManyBody.Hamiltonian.PlaneLocalization
+import QICLean.Spectral.Perturbation.ResidualComparison
 import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 
 /-!
@@ -123,64 +125,42 @@ theorem _root_.ManyBody.SquareInteraction.supported_buffer_gaussian_integral
                   Real.exp (squareLocalizationVelocity J * T - 1 / 2 * l) := by
   classical
   intro L h hh hhJ R C₀ hRC Q P s g pr p Λ a e K F K' boundary Z W V l B
-  have hC : 0 < squareLocalizationPrefactor := squareLocalizationPrefactor_pos
   obtain ⟨gH, hgH, hgHJ, _, hgOperator⟩ := h.exists_swapped_doubled_planeInteraction hh hhJ hJ R
   have hconj (A B : Matrix (SquareLatticeVertex L L → Fin (q * q))
       (SquareLatticeVertex L L → Fin (q * q)) ℂ) :
       reindex e e (A * B * Aᴴ) = reindex e e A * reindex e e B * (reindex e e A)ᴴ := by
     simp only [reindex_apply, conjTranspose_submatrix, submatrix_mul_equiv]
-  have hFe : F = reindex e e (reindex p p (reindex pr pr (ManyBody.pairSwapOp R))) := by
-    ext x y
-    rfl
-  have hKe : K = reindex e e (reindex p p (doubledHamiltonian h.hamiltonian)) := by
-    ext x y
-    rfl
   have hK' : gH.hamiltonian = K' := by
-    rw [hgOperator, hconj]
-    change _ = F * K * Fᴴ
-    rw [hFe, hKe]
+    rw [hgOperator, hconj]; rfl
   have hKK : K' - K = reindex e e (reindex p p (reindex pr pr (ManyBody.pairSwapOp R)) *
       reindex p p (doubledHamiltonian h.hamiltonian) *
         (reindex p p (reindex pr pr (ManyBody.pairSwapOp R)))ᴴ -
         reindex p p (doubledHamiltonian h.hamiltonian)) := by
+    change F * K * Fᴴ - K = _
     rw [show ∀ A B : Matrix (SquareLatticeVertex L L → Fin (q * q))
         (SquareLatticeVertex L L → Fin (q * q)) ℂ,
         reindex e e (A - B) = reindex e e A - reindex e e B from fun _ _ ↦ rfl, hconj]
-    change F * K * Fᴴ - K = _
-    rw [hFe, hKe]
-  have hDK : (doubledHamiltonian h.hamiltonian).IsHermitian := by
-    simp only [Matrix.IsHermitian, doubledHamiltonian, Matrix.conjTranspose_add,
-      Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
-      (show h.hamiltonian.IsHermitian from hh).eq]
+    rfl
   have hV₀ : reindex (g.symm.trans p) (g.symm.trans p)
       ((1 : Matrix (P × P) (P × P) ℂ) ⊗ₖ W) ∈
         ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) Q := by
-    obtain ⟨A, hA⟩ : ∃ A, reindex (g.symm.trans p) (g.symm.trans p)
-        ((1 : Matrix (P × P) (P × P) ℂ) ⊗ₖ W) = ManyBody.place (X := fun _ ↦ Fin (q * q)) Q A :=
-      ⟨_, ManyBody.reindex_physicalBuffer_eq_place q R C₀ hRC W⟩
-    rw [hA]
-    exact ManyBody.place_mem_supportedOperators A
-  have hV : V ∈ ManyBody.supportedOperators (fun _ ↦ Fin (q * q))
-      (Q.image a : Finset ↥Λ) := by
+    rw [ManyBody.reindex_physicalBuffer_eq_place q R C₀ hRC W]
+    exact ManyBody.place_mem_supportedOperators _
+  have hV : V ∈ ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) (Q.image a : Finset ↥Λ) := by
     have hs := ManyBody.reindex_siteConfigurationEquiv_mem_supportedOperators
       (X := fun _ : SquareLatticeVertex L L ↦ Fin (q * q))
-      (X' := fun _ : ↥(ManyBody.rectangularDomain L L) ↦ Fin (q * q))
-      (ManyBody.rectangleSiteEquiv L L) (fun _ ↦ Equiv.refl (Fin (q * q)))
-      (D := Q) (D' := Q.image (ManyBody.rectangleSiteEquiv L L))
-      (fun _ ↦ (ManyBody.rectangleSiteEquiv L L).injective.mem_finset_image.symm) hV₀
+      (X' := fun _ : ↥Λ ↦ Fin (q * q)) a (fun _ ↦ Equiv.refl (Fin (q * q)))
+      (D := Q) (D' := Q.image a) (fun _ ↦ a.injective.mem_finset_image.symm) hV₀
     rw [ManyBody.siteConfigurationEquiv_rectangleSiteEquiv] at hs
-    simpa only [a, V, Matrix.reindex_apply, Matrix.submatrix_submatrix] using! hs
+    simpa only [V, Matrix.reindex_apply, Matrix.submatrix_submatrix] using! hs
   have hD : gH.hamiltonian - K ∈
       ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) (Z.image a : Finset ↥Λ) := by
     have hs := ManyBody.reindex_siteConfigurationEquiv_mem_supportedOperators
       (X := fun _ : SquareLatticeVertex L L ↦ Fin (q * q))
-      (X' := fun _ : ↥(ManyBody.rectangularDomain L L) ↦ Fin (q * q))
-      (ManyBody.rectangleSiteEquiv L L) (fun _ ↦ Equiv.refl (Fin (q * q)))
-      (fun _ ↦ (ManyBody.rectangleSiteEquiv L L).injective.mem_finset_image.symm)
-      (h.swapped_doubled_boundary_bound hhJ R).1
+      (X' := fun _ : ↥Λ ↦ Fin (q * q)) a (fun _ ↦ Equiv.refl (Fin (q * q)))
+      (fun _ ↦ a.injective.mem_finset_image.symm) (h.swapped_doubled_boundary_bound hhJ R).1
     rw [ManyBody.siteConfigurationEquiv_rectangleSiteEquiv] at hs
-    rw [hK', hKK]
-    exact hs
+    rwa [hK', hKK]
   have hDn : ‖K' - K‖ ≤ 8 * J * (L : ℝ) ^ 2 := by
     rw [hKK, Matrix.l2_opNorm_reindex_equiv]
     exact (h.swapped_doubled_boundary_bound hhJ R).2
@@ -188,25 +168,21 @@ theorem _root_.ManyBody.SquareInteraction.supported_buffer_gaussian_integral
     (Matrix.l2_opNorm_reindex_equiv (g.symm.trans (p.trans e)) _).trans_le
       (Matrix.l2_opNorm_one_kronecker_le W)
   have hcard : (Λ.card : ℝ) = (L : ℝ) ^ 2 := by
-    simpa only [Λ,SquareLatticeVertex, Fintype.card_coe,
+    simpa only [Λ, SquareLatticeVertex, Fintype.card_coe,
       Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, pow_two] using
       congrArg (fun n : ℕ ↦ (n : ℝ)) (Fintype.card_congr a).symm
   obtain ⟨U, hU0, hU, hunit, hsupport, hM⟩ :=
     ManyBody.supported_gaussian_integral (q * q) (Nat.mul_le_mul hq hq) 1
-      (by linarith : (0 : ℝ) ≤ 2 * J) Λ gH hgH hgHJ K V (hDK.reindex (p.trans e))
+      (by linarith : (0 : ℝ) ≤ 2 * J) Λ gH hgH hgHJ K V
+      ((ManyBody.PlaneInteraction.doubledHamiltonian_isHermitian hh).reindex (p.trans e))
       (Q.image a) (Z.image a) hV hD l
   rw [hK'] at hU hM
   refine ⟨U, hU0, hU, hunit, hsupport, fun η T hT ↦ ?_⟩
-  refine ⟨(hM η T hT).1, (hM η T hT).2.1.trans hVn, (hM η T hT).2.2.trans ?_⟩
-  simpa only [hcard, squareLocalizationPrefactor, squareLocalizationVelocity] using
-    mul_le_mul_of_nonneg_right
-      (mul_le_mul
-        (mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right hVn hC.le) (sq_nonneg (L : ℝ)))
-        (add_le_add_right (mul_le_mul_of_nonneg_right hDn hT) 1)
-        (add_nonneg zero_le_one (mul_nonneg (norm_nonneg (K' - K)) hT))
-        (mul_nonneg (mul_nonneg (norm_nonneg W) hC.le) (sq_nonneg (L : ℝ))))
-      (Real.exp_pos _).le
+  obtain ⟨hMs, hMn, hMe⟩ := hM η T hT
+  have hC := squareLocalizationPrefactor_pos
+  refine ⟨hMs, hMn.trans hVn, hMe.trans ?_⟩
+  rw [hcard, ← squareLocalizationPrefactor, ← squareLocalizationVelocity]
+  gcongr
 
 
 /-- The actual square Hamiltonian and grouped buffer matrix construct a
@@ -423,6 +399,90 @@ theorem regional_physicalBuffer_filter_twoSheet.{u, v} {Δ r : ℝ} (hΔ : 0 < �
       ← Pi.smul_comp, ← Pi.sub_comp, hnorm', WithLp.toLp_sub, WithLp.toLp_smul, WithLp.toLp_ofLp,
       WithLp.toLp_ofLp]
     exact hrev
+
+/-- Combine the two-sided Gaussian buffer filter with any supported localized approximation
+whose error is bounded by `‖W‖ Cg n (1 + cJ n T) exp (v T - ℓ / 2)` for `n ≤ L²`. -/
+theorem reset_localized_filter_of_supported_gaussian.{u, v}
+    {ι : Type u} [Fintype ι] [DecidableEq ι] {N : Type v} [Fintype N] [DecidableEq N]
+    {q L : ℕ} {Δ r Cg v cJ n K : ℝ}
+    (hΔ : 0 < Δ) (hr : 0 ≤ r) (hCg : 0 ≤ Cg) (hcJ : 0 ≤ cJ)
+    (hn0 : 0 ≤ n) (hnL : n ≤ (L : ℝ) ^ 2) (hL : 1 ≤ L)
+    (hcoef : v * resetCutoff Δ r + 15 + r ≤ 1 / 2 * K)
+    (R C : Finset ι) (hRC : Disjoint R C) (t : (ι → Fin q) × (ι → Fin q) ≃ N)
+    (H : Matrix (ι → Fin q) (ι → Fin q) ℂ) (E₀ : ℝ) (Ω : EuclideanSpace ℂ (ι → Fin q))
+    (hH : H.IsHermitian) (hΩ : ‖Ω‖ = 1) (hgap : IsGapped H E₀ Δ)
+    (hspan : groundSpace H E₀ = Submodule.span ℂ {Ω})
+    (b : ℝ) (hb : 0 ≤ b) (hI : ManyBody.regionMutualInformation Ω R C ≤ b)
+    (P_M : Matrix N N ℂ → Prop)
+    (happrox :
+      let P := Fin (Fintype.card (R → Fin q)) × Fin (Fintype.card (C → Fin q))
+      let s := ManyBody.splitTwoRegionsEquiv (fun _ : ι ↦ Fin q) R C hRC
+      let g := (s.prodCongr s).trans (Equiv.doubledRegroup P ({v // v ∉ R ∪ C} → Fin q))
+      let pr := Equiv.arrowProdEquivProdArrow ι (fun _ ↦ Fin q) fun _ ↦ Fin q
+      let KH := reindex t t (doubledHamiltonian H)
+      let F := reindex t t (reindex pr pr (ManyBody.pairSwapOp R))
+      let B := 1 + b + Real.log L
+      let η := Real.toNNReal (resetVariance Δ r * B)
+      let T := resetCutoff Δ r * B
+      ∀ W : Matrix (({v // v ∉ R ∪ C} → Fin q) × ({v // v ∉ R ∪ C} → Fin q))
+          (({v // v ∉ R ∪ C} → Fin q) × ({v // v ∉ R ∪ C} → Fin q)) ℂ,
+        0 ≤ T →
+        let V := reindex (g.symm.trans t) (g.symm.trans t)
+          ((1 : Matrix (P × P) (P × P) ℂ) ⊗ₖ W)
+        ∃ M : Matrix N N ℂ, P_M M ∧ ‖M‖ ≤ ‖W‖ ∧
+          ‖M - GaussianFilter.gaussianIntertwinerTruncated η T (F * KH * Fᴴ) KH V‖ ≤
+            ‖W‖ * Cg * n * (1 + cJ * n * T) * Real.exp (v * T - 1 / 2 * ⌈K * B⌉₊)) :
+    let pr := Equiv.arrowProdEquivProdArrow ι (fun _ ↦ Fin q) fun _ ↦ Fin q
+    let F := reindex t t (reindex pr pr (ManyBody.pairSwapOp R))
+    let ψ : N → ℂ := fun c ↦ Ω (t.symm c).1 * Ω (t.symm c).2
+    let Cf := Cg * (1 + cJ) * (1 + resetCutoff Δ r) + 3
+    ‖WithLp.toLp 2 ψ‖ = 1 ∧ ‖WithLp.toLp 2 (F *ᵥ ψ)‖ = 1 ∧
+    ∃ (z : ℝ) (M : Matrix N N ℂ), Real.exp (-2 * b) ≤ z ∧ P_M M ∧ ‖M‖ ≤ 1 ∧
+      ‖WithLp.toLp 2 (M *ᵥ ψ) - (z : ℂ) • WithLp.toLp 2 (F *ᵥ ψ)‖ ≤
+        Cf * Real.exp (-10 * b) * (L : ℝ) ^ (-r) ∧
+      ‖WithLp.toLp 2 (Mᴴ *ᵥ (F *ᵥ ψ)) - (z : ℂ) • WithLp.toLp 2 ψ‖ ≤
+        Cf * Real.exp (-10 * b) * (L : ℝ) ^ (-r) := by
+  intro pr F ψ Cf
+  have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast hL
+  have hT₀ : 0 < resetCutoff Δ r := GaussianFilter.resetCutoff_pos hΔ hr
+  obtain ⟨hψn, hφn, W, z, hW, hz, hfil⟩ :=
+    regional_physicalBuffer_filter_twoSheet.{u, v} hΔ hr q R C hRC t H E₀ Ω b
+      hH hΩ hgap hspan hb hI
+  obtain ⟨hT, hfwd, hrev⟩ := hfil L hL1
+  obtain ⟨M, hMsupp, hMnorm, hMerr⟩ := happrox W hT
+  have hlocb := GaussianFilter.localization_error_bound_of_parameter_constant (L := (L : ℝ))
+    (C := Cg * (1 + cJ)) hT₀.le (by norm_num : (0 : ℝ) ≤ 1 / 2) hr hcoef hb hL1
+    (by positivity)
+  have hδ : ‖W‖ * Cg * n * (1 + cJ * n * (resetCutoff Δ r * (1 + b + Real.log L))) *
+      Real.exp (v * (resetCutoff Δ r * (1 + b + Real.log L)) -
+        1 / 2 * ⌈K * (1 + b + Real.log L)⌉₊) ≤
+      Cg * (1 + cJ) * (1 + resetCutoff Δ r) * Real.exp (-10 * b) * (L : ℝ) ^ (-r) := by
+    refine le_trans ?_ hlocb
+    set B := 1 + b + Real.log L
+    set T' := resetCutoff Δ r * B
+    have hL2 : (1 : ℝ) ≤ (L : ℝ) ^ 2 := one_le_pow₀ hL1
+    have hL4 : (L : ℝ) ^ 2 ≤ (L : ℝ) ^ 4 := by
+      nlinarith [show (L : ℝ) ^ 4 = ((L : ℝ) ^ 2) ^ 2 by ring]
+    have hpoly : n * (1 + cJ * n * T') ≤ (1 + cJ) * (L : ℝ) ^ 4 * (1 + T') := by
+      have hsq : n * n ≤ (L : ℝ) ^ 4 := by
+        nlinarith [show (L : ℝ) ^ 4 = ((L : ℝ) ^ 2) ^ 2 by ring]
+      have h₁ : n ≤ (L : ℝ) ^ 4 * (1 + T') := by nlinarith
+      have h₂ : cJ * (n * n) * T' ≤ cJ * (L : ℝ) ^ 4 * (1 + T') := by
+        have := mul_le_mul_of_nonneg_left hsq hcJ
+        nlinarith
+      linarith
+    rw [show v * T' = v * resetCutoff Δ r * B by ring]
+    calc ‖W‖ * Cg * n * (1 + cJ * n * T') * Real.exp (v * resetCutoff Δ r * B - 1 / 2 * ⌈K * B⌉₊)
+        = ‖W‖ * Cg * (n * (1 + cJ * n * T')) *
+          Real.exp (v * resetCutoff Δ r * B - 1 / 2 * ⌈K * B⌉₊) := by ring
+      _ ≤ 1 * Cg * ((1 + cJ) * (L : ℝ) ^ 4 * (1 + T')) *
+          Real.exp (v * resetCutoff Δ r * B - 1 / 2 * ⌈K * B⌉₊) := by gcongr
+      _ = _ := by ring
+  obtain ⟨h₁, h₂⟩ := Matrix.norm_two_sided_le_of_norm_sub_le (ψ := WithLp.toLp 2 ψ)
+    (φ := WithLp.toLp 2 (F *ᵥ ψ)) hψn hφn (hMerr.trans hδ) hfwd hrev
+  simp only [Matrix.toEuclideanLin, Matrix.toLpLin_apply] at h₁ h₂
+  refine ⟨hψn, hφn, z, M, hz, hMsupp, hMnorm.trans hW,
+    h₁.trans_eq (by dsimp only [Cf]; ring), h₂.trans_eq (by dsimp only [Cf]; ring)⟩
 
 end TwoSheetBufferFilter
 
