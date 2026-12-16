@@ -3610,15 +3610,11 @@ involve no boundary.
   virtual path or a finiteness assumption on the group.
   `ProjectiveRepresentation.exists_unitary_compression`
   preserves the factor system on a supplied invariant nonzero bond subspace.
-  `MPSTensor.ExactMPSGroundPath.exists_rephasing_endpoint_cohomology_of_isInjective`
-  proves the physical converse when the continuous ambient tensors are all
-  one-site injective: it derives a common scalar character from the ground
-  lines, removes it from the physical action, and compares arbitrary endpoint
-  projective representatives. Exact tensor symmetry is a conclusion here.
-  `MPSTensor.ExactMPSGroundPath.exists_exact_symmetry` derives the common
-  physical character and exact rephased symmetry without fixing the minimal
-  bond dimension. This removes scalar rephasing from the remaining
-  varying-dimension problem.
+  `MPSTensor.IsSameExactMPSGappedPhase.toPointwise` forgets the continuous
+  ambient tensor realization into `MPSTensor.IsSamePointwiseExactMPSGappedPhase`,
+  and `MPSTensor.IsSameExactMPSGappedPhase.cohomologousTo` delegates directly
+  to `MPSTensor.IsSamePointwiseExactMPSGappedPhase.cohomologousTo` without
+  passing through fixed-bond or continuous-realization stepping stones.
   `MPSTensor.eventually_cohomologousTo_of_continuous_unital_supported_family`
   proves local cohomology invariance for a supplied continuous unital ambient
   tensor family with one-dimensional adjoint fixed space at the base parameter.

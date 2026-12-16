@@ -257,16 +257,9 @@ The proved forward construction is distinct from the separation argument
 of Appendix~C, which derives compatible continuous balanced canonical data and
 surviving invariant single-bond subspaces from an independent physical exact
 MPS ground-state path. The formal converse takes a different route, described
-below. The local
-dimension-direction assertion can already be justified without canonical
-coordinates. The coefficient matrix of the periodic two-site vector has
-rank $D^2$ for a one-site injective representative of dimension $D$.
-Its continuity and rank lower semicontinuity prove
-\leanid{MPSTensor.ExactMPSGroundPath.eventually_minimalBondDimension_ge}:
-near a parameter with representative dimension $D_0$, every representative
-has dimension at least $D_0$. This concerns a physical two-boundary Schmidt
-space; it does not identify an invariant subspace of the single virtual
-bond or its projective factor.
+below, via variational closedness of continuous Hermitian ground lines and
+compact subsequences of pointwise unital injective representatives, bypassing
+Appendix~C's continuous change-of-support coordinate construction altogether.
 
 Local continuous frames
 for supplied continuous fixed-rank orthogonal projections, compression of
@@ -308,13 +301,13 @@ family from the independent physical exact MPS path; the converse described
 below does not require it.
 
 The declaration
-\leanid{MPSTensor.exists_local_continuous_canonicalNormalization_of_isInjective}
-now supplies local continuous Perron data, an explicit unital normalization,
-and a unique normalized adjoint stationary density for any supplied continuous
-tensor family in a fixed positive bond dimension, with injectivity only at the
-base point. No stationary-space hypothesis is added. This completes the
-normalization once a continuous realization is available; no such
-realization is chosen through a change of minimal bond dimension.
+\leanid{MPSTensor.exists_local_continuous_adjointStationaryDensity_of_unital}
+supplies a unique local continuous normalized adjoint stationary density for a
+supplied continuous unital tensor family whose adjoint fixed space at the base
+point is one-dimensional. The formal converse does not pass through local
+continuous Perron normalizations or continuous minimal realizations; it handles
+changes of minimal bond dimension directly via the pointwise compact-sequence
+argument below.
 
 Finite-ring reconstruction is now proved for already injective realizations.
 The declaration
@@ -334,13 +327,9 @@ $(C^\dagger C)^{-1}C^\dagger R$, where $C=GF$ is a fixed section of the
 two-site trace form and $R$ contains contracted three-site traces. Minimal
 injective tensors and their scalar normalizations are required only
 pointwise. The trace form is complex bilinear; only $C^\dagger C$ is positive
-Hermitian. The local continuous realization is now supplied by
-\leanid{MPSTensor.exists_local_continuous_unitalTensor_of_samePositiveMpvRay}:
-it constructs an injective unital tensor for the same full periodic-ray family,
-and a continuous unique normalized adjoint stationary density, without a
-continuous choice of the pointwise minimal representatives. Changes of minimal
-bond dimension are handled by the compact-sequence argument rather than by a
-continuous realization.
+Hermitian. Changes of minimal bond dimension are handled directly by the
+pointwise compact-sequence argument rather than by constructing a local
+continuous minimal realization.
 
 The projective class is now locally constant for a supplied continuous
 injective tensor family on an arbitrary topological parameter space.
@@ -476,10 +465,12 @@ argument built on the propagation estimate
 (\ref{eq:spc11_spt_interpolation_upper_range_lieb_robinson}). Pointwise
 transfer convergence and a trace-preserving bond gauge then give a common
 transfer spectral bound below one, and the compact-sequence argument above
-yields one virtual class along the whole exact MPS path.\footnote{Formal
-    declaration: \leanid{MPSTensor.ExactMPSGroundPath.exists_constant_virtual_class}.}
-This requires no continuous choice of minimal representatives or virtual
-matrices.
+yields one virtual class along any pointwise bounded-bond exact MPS ground
+path.\footnote{Formal declaration:
+    \leanid{MPSTensor.PointwiseExactMPSGroundPath.exists_constant_virtual_class}.}
+This requires no continuous ambient tensor family and no continuous choice of
+minimal representatives or virtual matrices; continuous exact MPS paths forget
+to pointwise ones via \leanid{MPSTensor.ExactMPSGroundPath.toPointwise}.
 
 Transporting that class to prescribed endpoint representations shows that two
 endpoints are joined by such a path exactly when their virtual factor systems

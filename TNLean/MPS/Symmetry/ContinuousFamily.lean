@@ -9,7 +9,6 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.Symmetry.ContinuousFamily
 
 import TNLean.MPS.Symmetry.ContinuousFamily.CompactMinimalClassStability
-import TNLean.MPS.Symmetry.ContinuousFamily.ContinuousCanonicalNormalization
 import TNLean.MPS.Symmetry.ContinuousFamily.ContinuousStationaryDensity
 import TNLean.MPS.Symmetry.ContinuousFamily.GlobalVirtualGauge
 import TNLean.MPS.Symmetry.ContinuousFamily.LocalInvariantCompression

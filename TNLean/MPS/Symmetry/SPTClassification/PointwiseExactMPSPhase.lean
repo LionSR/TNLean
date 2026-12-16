@@ -5,8 +5,16 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
 import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathTransferClass
-import TNLean.MPS.Symmetry.SPTClassification.ExactMPSPhaseCohomologyObstruction
+import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalExactPhase
 import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
+import TNLean.MPS.Symmetry.ContinuousFamily.CompactMinimalClassStability
+import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayVirtualCohomology
+import TNLean.MPS.Symmetry.OnSite.PositiveLengthSymmetryCharacter
+import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
+import QICLean.Algebra.Unitary.IsometricFrameEmbedding
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 
 /-!
@@ -430,8 +438,9 @@ private theorem exists_chain_character_pointwise {G : Type} [Group G] {d : ℕ}
   have h := congrArg (fun x : EuclideanSpace ℂ (Fin N → Fin d) ↦ x σ) (hcEig t g)
   change ((Matrix.piKronecker fun _ : Fin N ↦
     (U g : Matrix (Fin d) (Fin d) ℂ)) *ᵥ mpv (Bγ t)) σ = c g * mpv (Bγ t) σ at h
-  rw [mpv_twistedTensor_eq_piKronecker_mulVec]
-  exact h
+  change mpv (rotatePhysical (U g : Matrix (Fin d) (Fin d) ℂ) (Bγ t)) σ = _
+  rw [mpv_rotatePhysical]
+  simpa only [Matrix.mulVec, dotProduct, Matrix.piKronecker_apply] using h
 
 /-- A one-site injective unital tensor has a positive definite fixed point of trace one
 of its adjoint transfer map. -/
