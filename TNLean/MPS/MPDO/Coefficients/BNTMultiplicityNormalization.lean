@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
-import TNLean.MPS.MPDO.Coefficients.BNTTheoremData
+import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!

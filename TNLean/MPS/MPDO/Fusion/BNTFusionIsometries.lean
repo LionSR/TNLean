@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
 import TNLean.MPS.Operator.Product.OperatorProduct
-import TNLean.MPS.MPDO.Coefficients.BNTTheoremData
+import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
 import QICLean.Algebra.Matrix.DependentBlockDiagonal
 
 /-!

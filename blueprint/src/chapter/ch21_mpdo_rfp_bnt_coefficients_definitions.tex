@@ -174,45 +174,6 @@
     the trace-power formula.
 \end{definition}
 
-\begin{definition}[Assignment of BNT labels to blocked bases]%
-    \label{def:mpdo_bnt_blocked_basis_label_assignment}
-    \lean{MPOTensor.BNTBlockedBasisLabelAssignment}
-    \lean{MPOTensor.BNTBlockedBasisLabelAssignment.blockedLabel}
-    \leanok
-    \uses{def:mpdo_blocked_structure_coefficients}
-    An assignment of BNT labels consists, for every positive blocking length
-    $n$, of a map $\sigma_n$ from the chosen basis indices of
-    $\mathcal A_n$ and a map $\tau_n$ from the chosen basis indices of
-    $\mathcal A_{2n}$ to the fixed set of BNT labels. The combined
-    map $\sigma_n \sqcup \tau_n$ is defined on the disjoint union of these
-    two index sets.
-\end{definition}
-
-\begin{definition}[Comparison of BNT structure coefficients with blocked coefficients]%
-    \label{def:mpdo_bnt_blocked_basis_coefficient_comparison}
-    \lean{MPOTensor.BNTBlockedBasisCoefficientComparison}
-    \lean{MPOTensor.BNTBlockedBasisCoefficientComparison.sourceLabel}
-    \lean{MPOTensor.BNTBlockedBasisCoefficientComparison.targetLabel}
-    \lean{MPOTensor.BNTBlockedBasisCoefficientComparison.blocked_coeff_eq}
-    \leanok
-    \uses{def:mpdo_bnt_label_coefficient_family,def:mpdo_blocked_structure_coefficients,def:mpdo_bnt_blocked_basis_label_assignment}
-    A comparison between the BNT structure coefficients and the chosen
-    blocked-basis coefficients consists of an assignment of BNT labels
-    together with the equality
-    \begin{align}
-        c^{(n)}_{i,j,k}
-         & =
-        c^{(n)}_{\sigma_n(i),\sigma_n(j),\tau_n(k)}
-        \notag
-    \end{align}
-    for every $n>0$ and all basis indices $i,j$ of $\mathcal A_n$ and $k$
-    of $\mathcal A_{2n}$.
-    On the left, $c^{(n)}_{i,j,k}$ is the coefficient of the $k$-th basis
-    element of $\mathcal A_{2n}$ in the blocked product. This comparison is
-    an additional hypothesis, not the product identity for BNT operators
-    at the same length.
-\end{definition}
-
 \begin{definition}[Trace-power formula at positive lengths]%
     \label{def:mpdo_bnt_label_positive_length_chi_trace_power_form}
     \lean{MPOTensor.BNTLabelCoefficientFamily.HasPositiveLengthChiTracePowerForm}
@@ -381,36 +342,6 @@
     coefficient identity gives the result.
 \end{proof}
 
-\begin{lemma}[Blocked coefficients inherit BNT trace powers]%
-    \label{lem:mpdo_bnt_blocked_basis_coefficient_eq_trace_pow}
-    \lean{MPOTensor.BNTBlockedBasisCoefficientComparison.blocked_coeff_eq_trace_pow}
-    \lean{MPOTensor.BNTBlockedBasisCoefficientComparison.%
-        blocked_coeff_eq_ofChi_trace_pow}
-    \lean{MPOTensor.BNTBlockedBasisCoefficientComparison.%
-        blocked_coeff_eq_pulledBlockedChi_trace_pow}
-    \leanok
-    \uses{def:mpdo_bnt_blocked_basis_coefficient_comparison,def:mpdo_positive_bnt_label_chi_trace_power_form,lem:mpdo_positive_bnt_label_chi_eq_trace_matrix_pow}
-    Suppose the chosen blocked-basis coefficients satisfy the comparison
-    equality with the BNT structure coefficients, and the latter have a
-    trace-power representation by positive diagonal matrices
-    $\chi_{\alpha,\beta,\gamma}$ independent of length. Then, for every
-    $n>0$ and every multiplication triple $(i,j,k)$,
-    \begin{align}
-        c^{(n)}_{i,j,k}
-         & =
-        \tr\!\left(\chi_{\sigma_n(i),\sigma_n(j),\tau_n(k)}^{\,n}\right).
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    The comparison equality replaces the blocked-basis coefficient by the
-    corresponding BNT structure coefficient, and the trace-power formula then
-    gives the displayed trace.
-    In the special case where the compared BNT coefficients are
-    defined by traces of powers of $\chi$, the same conclusion
-    follows directly from their definition.
-\end{proof}
-
 \begin{definition}[Diagonal matrices for blocked multiplication coefficients]%
     \label{def:mpdo_blocked_structure_chi_family}
     \lean{MPOTensor.AlgebraStructureData.BlockedStructureChiFamily}
@@ -497,37 +428,6 @@
 \end{definition}
 % The uniformity gap is documented in
 % docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex.
-
-\begin{lemma}[Positive BNT diagonal matrices give positive blocked diagonal matrices]%
-    \label{thm:mpdo_bnt_blocked_basis_to_positive_blocked_chi_trace_power_form}
-    \lean{MPOTensor.BNTBlockedBasisCoefficientComparison.blockedLabel}
-    \lean{MPOTensor.BNTBlockedBasisCoefficientComparison.pulledBlockedChiFamily}
-    \lean{MPOTensor.BNTBlockedBasisCoefficientComparison.pulledBlockedChiFamily_toDiagonal_of_pos}
-    \lean{MPOTensor.BNTBlockedBasisCoefficientComparison.%
-        pulledBlockedChiFamily_toDiagonal_posEntries}
-    \lean{MPOTensor.BNTBlockedBasisCoefficientComparison.pulledBlockedChi_tracePowerCoeff_of_pos}
-    \lean{MPOTensor.BNTBlockedBasisCoefficientComparison.pulledBlockedChi_dim_of_pos}
-    \lean{MPOTensor.BNTBlockedBasisCoefficientComparison.pulledBlockedChi_trace_matrix_pow_of_pos}
-    \lean{MPOTensor.BNTBlockedBasisCoefficientComparison.%
-        toPositiveBlockedStructureChiTracePowerForm}
-    \leanok
-    \uses{def:mpdo_bnt_blocked_basis_coefficient_comparison,def:mpdo_positive_bnt_label_chi_trace_power_form,def:mpdo_positive_blocked_structure_chi_trace_power_form}
-    Suppose the chosen blocked-basis coefficients satisfy the comparison
-    equality with the BNT structure coefficients, and the latter have a
-    trace-power representation by positive diagonal matrices
-    $\chi_{\alpha,\beta,\gamma}$ independent of length. Then there are
-    positive blocked diagonal matrices giving the blocked coefficients by
-    the trace-power formula.
-    They are obtained by reindexing the BNT diagonal matrices along
-    $\sigma_n\sqcup\tau_n$; on multiplication triples this gives
-    $\chi_{n,i,j,k}=\chi_{\sigma_n(i),\sigma_n(j),\tau_n(k)}$.
-\end{lemma}
-\begin{proof}\leanok
-    Reindexing the positive diagonal matrices along the blocked-basis
-    label map preserves positivity, and the trace-power
-    identity follows by substituting the blocked-basis comparison into the
-    BNT trace-power formula.
-\end{proof}
 
 \begin{lemma}[Constant power sums have entries zero or one]%
     \label{lem:constant_power_sum_dichotomy}
