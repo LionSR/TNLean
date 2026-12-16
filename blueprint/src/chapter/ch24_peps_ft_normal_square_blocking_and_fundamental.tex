@@ -309,7 +309,15 @@
     \lean{TNLean.PEPS.normalTorusEdgeBlockingHypotheses_singleCrossing}
     \lean{TNLean.PEPS.normalTorusEdgeBlockingToInjectiveChain}
     \leanok
-    \uses{lem:peps_injectiveRegion_union,def:peps_normalSquareBlockingRegions,def:peps_normalEdgeBlockingHypotheses,thm:peps_normalEdgeBlockingHypotheses_injectiveChain,thm:peps_edgeBlockedInsertionAlgebraIsomorphism,def:peps_torus_translation_invariant,def:peps_normalTorusRectanglePEPS,lem:peps_torusRectangleReferenceBlockingData,thm:peps_bondDim_eq_of_normalTorusRectangularInjectivity}
+    \uses{lem:peps_injectiveRegion_union_pos,
+        def:peps_normalSquareBlockingRegions,
+        def:peps_normalEdgeBlockingHypotheses,
+        thm:peps_normalEdgeBlockingHypotheses_injectiveChain,
+        thm:peps_edgeBlockedInsertionAlgebraIsomorphism,
+        def:peps_torus_translation_invariant,
+        def:peps_normalTorusRectanglePEPS,
+        lem:peps_torusRectangleReferenceBlockingData,
+        thm:peps_bondDim_eq_of_normalTorusRectangularInjectivity}
     Let $A$ and $B$ be translationally invariant normal PEPS tensors on the
     periodic $n\times m$ square lattice with $n,m\ge 7$ whose $2\times 3$ and
     $3\times 2$ rectangles are injective with positive virtual bond dimensions

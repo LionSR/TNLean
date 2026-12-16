@@ -12,7 +12,6 @@ import TNLean.PEPS.Examples.Cluster.Cluster
 import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
 import TNLean.PEPS.Examples.Cluster.HoneycombBlockedPEPS
 import TNLean.PEPS.Examples.Cluster.HoneycombCluster
-import TNLean.PEPS.Examples.Cluster.HoneycombFacePartition
 import TNLean.PEPS.Examples.Cluster.HoneycombHexFace
 import TNLean.PEPS.Examples.Cluster.HoneycombPlaquette
 import TNLean.PEPS.Examples.Cluster.HoneycombPlaquettePartition
@@ -54,7 +53,6 @@ and use no general PEPS theorem.
 * `TNLean.PEPS.IsVertexInjective` (injectivity tensor by tensor, arXiv:2011.12127, line 1929):
   the honeycomb vertex tensor has rank two, so the honeycomb cluster PEPS is not vertex
   injective, contrary to arXiv:2011.12127, line 1445; blocking over hexagonal plaquettes restores
-  injectivity across all compatible tori `6 ∣ width, 2 ∣ height` (`HoneycombPlaquettePartition`,
-  `HoneycombFacePartition`) and yields a vertex-injective PEPS obeying the Fundamental Theorem
-  (`HoneycombBlockedPEPS`).
+  injectivity across all compatible tori `6 ∣ width, 2 ∣ height` (`HoneycombPlaquettePartition`)
+  and yields a vertex-injective PEPS obeying the Fundamental Theorem (`HoneycombBlockedPEPS`).
 -/

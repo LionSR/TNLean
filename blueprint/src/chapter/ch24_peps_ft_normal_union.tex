@@ -25,7 +25,7 @@ every finite union of injective regions.
     \lean{TNLean.PEPS.regionUnionPart}
     \leanok
     For $A,B\subseteq V$, define the indexed four-region family
-    $(P_i)_{i=0}^3$ used in Lemma~\ref{lem:peps_injectiveRegion_union} by
+    $(P_i)_{i=0}^3$ used in Lemma~\ref{lem:peps_injectiveRegion_union_pos} by
     \begin{align}
         P_0 & = A\setminus B,        &
         P_1 & = A\cap B,             &
@@ -111,59 +111,47 @@ every finite union of injective regions.
     Lemma~\ref{lem:peps_regionUnionDecomposition_identities}.
 \end{proof}
 
-\begin{definition}[Contraction maps for the union injectivity proof]%
-    \label{def:peps_injectiveUnionContractionMaps}
-    \lean{TNLean.PEPS.InjectiveUnionContractionMaps}
+\begin{lemma}[Union of the edge-centred blocks]%
+    \label{lem:peps_injectiveRegion_union_edgeBlocked}
+    \lean{TNLean.PEPS.regionBlockedTensorInjective_union}
     \leanok
-    For complex vector spaces $K,E_{012},E_2,E_{12}$, a contraction-map family
-    for \cite[Section~4]{Molnar2018NormalPEPS} is a triple of linear maps
-    $\mathcal C_{\{0,1,2\}}:K\to E_{012}$,
-    $\mathcal C_{\{2\}}:K\to E_2$, and
-    $\mathcal C_{\{1,2\}}:K\to E_{12}$.
-\end{definition}
-
-\begin{definition}[Contraction chain for the union injectivity proof]%
-    \label{def:peps_injectiveUnionContractionChain}
-    \lean{TNLean.PEPS.InjectiveUnionContractionChain}
-    \leanok
-    \uses{def:peps_injectiveUnionContractionMaps}
-    A contraction chain is a contraction-map family
-    $(\mathcal C_{\{0,1,2\}},\mathcal C_{\{2\}},\mathcal C_{\{1,2\}})$
-    (Definition~\ref{def:peps_injectiveUnionContractionMaps}) satisfying
-    \begin{align}
-        \mathcal C_{\{0,1,2\}}(X)=0
-        \Longrightarrow \mathcal C_{\{2\}}(X)=0
-        \Longrightarrow \mathcal C_{\{1,2\}}(X)=0
-        \Longrightarrow X=0
-        \qquad (X\in K).
-        \label{eq:peps_union_contraction_chain}
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Kernel criterion for the union contraction chain]%
-    \label{lem:peps_injectiveRegion_union_contractionChain}
-    \lean{TNLean.PEPS.InjectiveUnionContractionChain.union_contraction_ker_eq_bot}
-    \lean{TNLean.PEPS.InjectiveUnionContractionChain.union_contraction_injective}
-    \leanok
-    \uses{def:peps_injectiveUnionContractionChain}
-    For any contraction chain
-    (Definition~\ref{def:peps_injectiveUnionContractionChain}) in
-    \cite[Section~4]{Molnar2018NormalPEPS},
-    $\ker \mathcal C_{\{0,1,2\}}=\{0\}$, so $\mathcal C_{\{0,1,2\}}$ is injective.
+    \uses{def:peps_regionInjectivityDataOf}
+    For an edge $e$ and an edge-centred partition $V=R\sqcup B\sqcup C$ with
+    $\inj(B)$, $\inj(C)$, and $D_f>0$ on every bond $f$, the union
+    $B\cup C=V\setminus R$ satisfies $\inj(B\cup C)$.
 \end{lemma}
 \begin{proof}\leanok
-    Chaining the three implications in (\ref{eq:peps_union_contraction_chain})
-    gives $\mathcal C_{\{0,1,2\}}(X)=0\Longrightarrow X=0$.
+    Suppose $\sum_\rho c_\rho T_{A,V\setminus R}^\rho=0$. Applying the left
+    inverse of $\inj(B)$ strips the $B$-block, so the coupling of $c_\rho$ with
+    $T_{A,C}$ vanishes for every $\partial B$ configuration. Applying $\inj(C)$
+    then forces $c_\rho=0$ on every boundary configuration $\rho$ realized by a
+    global virtual configuration; since $D_f>0$ makes the restriction to
+    $\partial(V\setminus R)$ surjective, $c_\rho=0$ for all $\rho$.
 \end{proof}
 
-\begin{lemma}[Union of injective regions]%
-    \label{lem:peps_injectiveRegion_union}
-    \lean{TNLean.PEPS.injectiveUnionContractionMaps}
-    \lean{TNLean.PEPS.injectiveUnionContractionChain}
-    \lean{TNLean.PEPS.regionBlockedTensorMap_union_ker_eq_bot}
-    \lean{TNLean.PEPS.injectiveRegion_union}
+\begin{lemma}[Union of two disjoint injective regions]%
+    \label{lem:peps_injectiveRegion_union_disjoint}
+    \lean{TNLean.PEPS.regionBlockedTensorInjective_union_disjoint}
     \leanok
-    \uses{def:peps_regionInjectivityDataOf,lem:peps_regionUnionDecomposition_identities,lem:peps_regionUnionDecomposition_disjoint,lem:peps_injectiveRegion_union_contractionChain}
+    \uses{lem:peps_injectiveRegion_union_edgeBlocked}
+    If $S,T\subseteq V$ satisfy $S\cap T=\varnothing$, $\inj(S)$, $\inj(T)$,
+    and $D_f>0$ for all $f$, then $\inj(S\cup T)$.
+\end{lemma}
+\begin{proof}\leanok
+    Since $S\cap T=\varnothing$, setting $R=(S\cup T)^c$, $B=S$, and $C=T$
+    forms a three-part partition $V=R\sqcup B\sqcup C$, and the two-step
+    inversion proof of Lemma~\ref{lem:peps_injectiveRegion_union_edgeBlocked}
+    gives $\inj(S\cup T)$.
+\end{proof}
+
+\begin{lemma}[Union of two injective regions with positive bonds]%
+    \label{lem:peps_injectiveRegion_union_pos}
+    \lean{TNLean.PEPS.regionBlockedTensorInjective_union_overlap}
+    \leanok
+    \uses{def:peps_regionInjectivityDataOf,
+        lem:peps_regionUnionDecomposition_identities,
+        lem:peps_regionUnionDecomposition_disjoint,
+        lem:peps_injectiveRegion_union_edgeBlocked}
     Let $V$ be a finite vertex set of a PEPS network with positive virtual bond
     dimensions $D_f>0$ on every bond $f$
     \cite{gap:peps_injective_ft_section3_route}. Write $\inj(R)$ for the
@@ -296,63 +284,6 @@ every finite union of injective regions.
         \end{tenkz}
         \,$=0$.
     \end{center}
-\end{lemma}
-\begin{proof}\leanok
-    With $(P_i)_{i=0}^3$ as in (\ref{eq:peps_four_region_parts}),
-    $P_0\cup P_1=A$, $P_1\cup P_2=B$, and $P_0\cup P_1\cup P_2=A\cup B$
-    (Lemma~\ref{lem:peps_regionUnionDecomposition_identities}). Writing
-    $\mathcal C_I$ for contraction over $\bigcup_{i\in I}P_i$, left-inverting
-    the injective region $A=P_0\cup P_1$ gives
-    $\mathcal C_{\{0,1,2\}}(X)=0\Longrightarrow\mathcal C_{\{2\}}(X)=0$;
-    contracting with $P_1$ gives
-    $\mathcal C_{\{2\}}(X)=0\Longrightarrow\mathcal C_{\{1,2\}}(X)=0$; and
-    left-inverting $B=P_1\cup P_2$ gives
-    $\mathcal C_{\{1,2\}}(X)=0\Longrightarrow X=0$ (using $D_f>0$ to extend any
-    boundary configuration on $\partial(A\cup B)$ across the interior bonds).
-    By Lemma~\ref{lem:peps_injectiveRegion_union_contractionChain},
-    $\ker\mathcal C_{\{0,1,2\}}=\{0\}$, so $\inj(A\cup B)$.
-\end{proof}
-
-\begin{lemma}[Union of the edge-centred blocks]%
-    \label{lem:peps_injectiveRegion_union_edgeBlocked}
-    \lean{TNLean.PEPS.regionBlockedTensorInjective_union}
-    \leanok
-    \uses{def:peps_regionInjectivityDataOf}
-    For an edge $e$ and an edge-centred partition $V=R\sqcup B\sqcup C$ with
-    $\inj(B)$, $\inj(C)$, and $D_f>0$ on every bond $f$, the union
-    $B\cup C=V\setminus R$ satisfies $\inj(B\cup C)$.
-\end{lemma}
-\begin{proof}\leanok
-    Suppose $\sum_\rho c_\rho T_{A,V\setminus R}^\rho=0$. Applying the left
-    inverse of $\inj(B)$ strips the $B$-block, so the coupling of $c_\rho$ with
-    $T_{A,C}$ vanishes for every $\partial B$ configuration. Applying $\inj(C)$
-    then forces $c_\rho=0$ on every boundary configuration $\rho$ realized by a
-    global virtual configuration; since $D_f>0$ makes the restriction to
-    $\partial(V\setminus R)$ surjective, $c_\rho=0$ for all $\rho$.
-\end{proof}
-
-\begin{lemma}[Union of two disjoint injective regions]%
-    \label{lem:peps_injectiveRegion_union_disjoint}
-    \lean{TNLean.PEPS.regionBlockedTensorInjective_union_disjoint}
-    \leanok
-    \uses{lem:peps_injectiveRegion_union_edgeBlocked}
-    If $S,T\subseteq V$ satisfy $S\cap T=\varnothing$, $\inj(S)$, $\inj(T)$,
-    and $D_f>0$ for all $f$, then $\inj(S\cup T)$.
-\end{lemma}
-\begin{proof}\leanok
-    Since $S\cap T=\varnothing$, setting $R=(S\cup T)^c$, $B=S$, and $C=T$
-    forms a three-part partition $V=R\sqcup B\sqcup C$, and the two-step
-    inversion proof of Lemma~\ref{lem:peps_injectiveRegion_union_edgeBlocked}
-    gives $\inj(S\cup T)$.
-\end{proof}
-
-\begin{lemma}[Union of two injective regions with positive bonds]%
-    \label{lem:peps_injectiveRegion_union_pos}
-    \lean{TNLean.PEPS.regionBlockedTensorInjective_union_overlap}
-    \leanok
-    \uses{lem:peps_injectiveRegion_union_edgeBlocked}
-    If $A,B\subseteq V$ satisfy $\inj(A)$, $\inj(B)$, and $D_f>0$ for all $f$,
-    then $\inj(A\cup B)$.
 \end{lemma}
 \begin{proof}\leanok
     Set $(P_i)_{i=0}^3$ as in (\ref{eq:peps_four_region_parts}) and suppose
