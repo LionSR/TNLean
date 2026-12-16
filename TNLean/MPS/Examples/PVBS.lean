@@ -13,7 +13,6 @@ import TNLean.MPS.Examples.PVBS.PVBSComplexPhaseGap
 import TNLean.MPS.Examples.PVBS.PVBSCriticalGap
 import TNLean.MPS.Examples.PVBS.PVBSCriticalMagnon
 import TNLean.MPS.Examples.PVBS.PVBSEnergyGap
-import TNLean.MPS.Examples.PVBS.PVBSGapAttainment
 import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
 import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 import TNLean.MPS.Examples.PVBS.PVBSLocalization
@@ -36,12 +35,9 @@ import TNLean.MPS.Examples.PVBS.PVBSPeriodicGroundSpace
 import TNLean.MPS.Examples.PVBS.PVBSPureWindowHamiltonian
 import TNLean.MPS.Examples.PVBS.PVBSPureWindowMatchingVolume
 import TNLean.MPS.Examples.PVBS.WState
-import TNLean.MPS.Examples.PVBS.WStateBlocking
 import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
-import TNLean.MPS.Examples.PVBS.WStateDivisorBound
 import TNLean.MPS.Examples.PVBS.WStatePeriodic
 import TNLean.MPS.Examples.PVBS.WStatePolynomialBound
-import TNLean.MPS.Examples.PVBS.WStateUnconditionalBound
 
 /-!
 # Product vacua with boundary states and the W state

@@ -6,7 +6,7 @@
 \setlength{\emergencystretch}{2em}
 \title{PVBS Periodic, Open-Chain, and Multi-Species Spectral Gaps}
 \author{}
-\date{2026-12-07}
+\date{2026-12-07, revised 2026-12-16}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{resolved}
@@ -323,81 +323,40 @@ fails to telescope at the endpoints, leaving the boundary deficit
     \label{eq:bn12_open_boundary_deficit}
 \end{align}
 whose diagonal weight turns negative on boundary two-particle states for
-$\frac12<\mu<1$ and $1<\mu<2$. The full multi-particle open-chain uniform gap
-is therefore established by three ingredients rather than periodic telescoping:
+$\frac12<\mu<1$ and $1<\mu<2$. On the open chain the one-species spectral
+analysis therefore combines:
 \begin{enumerate}
     \item \emph{Exact diagonal case ($q=0$).} At $q=0$, every bond projector
           collapses to $h_0=n_R$, so $H^{\mathrm{open}}_{0,N}=\sum_{j=1}^{N-1}n_j$
           acts diagonally with exact spectral gap~$1$ for every $N\ge2$.
-    \item \emph{Right-localized regime ($|q|>1$) via the martingale method~\cite{Nachtergaele1996Spectral}.}
-          For every $m\ge1$, denote the vacuum and geometric one-particle
-          vectors on $m$ sites by $|\Omega_m\rangle=|0\cdots0\rangle$ and
-          $|\psi_m\rangle=\sum_{j=0}^{m-1}q^j|0\cdots1_j\cdots0\rangle$, with
-          squared norm $\||\psi_m\rangle\|^2=S_m(q):=\sum_{j=0}^{m-1}|q|^{2j}$,
-          and write $\mathcal G_m(q):=\operatorname{span}\{|\Omega_m\rangle,|\psi_m\rangle\}$
-          for the two-dimensional open ground space of $H^{\mathrm{open}}_{q,m}$.
-          For any $K,l\ge1$ and $n:=K+l$, the active martingale difference
-          subspace
-          $(\mathcal G_n(q)\otimes\mathbb C^2)\cap\mathcal G_{n+1}(q)^\perp$
-          is spanned by the two orthogonal vectors
-          \begin{align}
-              e_1 & =\bar q^n|\psi_n\rangle\otimes|0\rangle
-              -S_n(q)|\Omega_n\rangle\otimes|1\rangle,
-                  & e_2                                     & =|\psi_n\rangle\otimes|1\rangle,
-              \label{eq:bn12_open_martingale_basis}
-          \end{align}
-          lying in the one-particle and two-particle sectors respectively.
-          Projecting $e_1$ and $e_2$ onto the tail ground space
-          $\mathbb C^{2^K}\otimes\mathcal G_{l+1}(q)$ yields orthogonal images
-          with common squared-norm ratio $c$; using the geometric-sum splitting
-          $S_{K+l}(q)=S_l(q)+|q|^{2l}S_K(q)\ge|q|^{2l}S_K(q)$ and
-          $S_{l+1}(q)=\sum_{j=0}^l|q|^{2j}\ge|q|^{2l}$, this ratio satisfies
-          \begin{align}
-              c & =\frac{|q|^{2l}S_K(q)}{S_{K+l}(q)\,S_{l+1}(q)}
-              \le\frac{1}{S_{l+1}(q)}
-              \le|q|^{-2l}.
-              \label{eq:bn12_open_martingale_ratio}
-          \end{align}
-          Together with right-spectator transport and the range-$R$ open kernel
-          identities ($R\ge2$), this verifies Nachtergaele's fixed-volume
-          condition~C3~\cite{Nachtergaele1996Spectral} with $\varepsilon=|q|^{-l}$ uniformly in~$N$. For
-          $|q|>1$, choosing $l\ge1$ with $|q|^{-l}\sqrt{l+1}<1$ gives the
-          range-$(l+1)$ uniform gap $(1-|q|^{-l}\sqrt{l+1})^2$; finite-interval
-          comparison $\kappa P_{\mathcal G_{l+1}(q)^\perp}\le H^{\mathrm{open}}_{q,l+1}$
-          transfers this to the explicit nearest-neighbour gap
-          $\kappa(1-|q|^{-l}\sqrt{l+1})^2/l$ for all $N\ge l+1$, and taking the
-          minimum with the finitely many positive gaps for $2\le N\le l$ yields
-          a uniform positive gap for all $N\ge2$.
-    \item \emph{Left-localized regime ($0<|q|<1$) via site reversal.} For every
-          nonzero $q\in\mathbb C$, the unitary site-reversal involution
+    \item \emph{Spatial site-reversal duality ($q\ne0$).} For every nonzero
+          $q\in\mathbb C$, the unitary site-reversal involution
           $(U_{\mathrm{rev}}v)(\sigma)=v(\sigma\circ\mathrm{rev})$ conjugates
           $H^{\mathrm{open}}_{q,N}$ directly to $H^{\mathrm{open}}_{q^{-1},N}$,
-          preserving the entire multi-particle spectrum and reducing
-          $0<|q|<1$ to $|q^{-1}|>1$.
+          preserving the entire multi-particle spectrum and identifying the
+          left-localized ($0<|q|<1$) and right-localized ($|q|>1$) regimes.
+    \item \emph{Uniform gap and complete phase-diagram dichotomy ($|q|\ne1$).}
+          At $n=1$ with bosonic exchange phase $\eta=1$,
+          \leanid{MPSTensor.pvbsMultiLocalMatrix_one_eq_parentInteraction}
+          identifies $H^{\mathrm{open}}_{(q),1,N}$ identically with
+          $H^{\mathrm{open}}_{q,N}$ for every chain length $N$. Specializing
+          the general $n$-species open-chain martingale proof and dichotomy of
+          Section~\ref{subsec:bn12_multi_open_gap} directly to $n=1$ therefore
+          shows that the one-species open-chain PVBS parent Hamiltonian admits
+          a uniform positive multi-particle spectral gap across all $N\ge2$ if
+          and only if $|q|\ne1$.\footnote{Formal declarations:
+              \leanid{MPSTensor.toEuclideanLin_parentChainInteraction_term_pvbs_complex_apply},
+              \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_zero_apply},
+              \leanid{MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_zero},
+              \leanid{MPSTensor.hamiltonian_parentChainInteraction_pvbs_zero_gap_exact},
+              \leanid{MPSTensor.pvbsSiteReverseEquiv},
+              \leanid{MPSTensor.pvbsSiteReverseEquiv_conj_hamiltonian_parentChainInteraction},
+              \leanid{MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_inv_iff},
+              \leanid{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_one_lt_norm},
+              \leanid{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs},
+              \leanid{MPSTensor.not_exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_norm_eq_one},
+              and \leanid{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_iff}.}
 \end{enumerate}
-Conversely, whenever $|q|=1$, the Dirichlet one-particle upper bound
-(\ref{eq:bn12_open_one_particle_gap}) reduces to $1-\cos(\pi/N)\to0$, ruling
-out any positive uniform gap. Hence the one-species open-chain PVBS parent
-Hamiltonian admits a uniform positive multi-particle spectral gap across all
-$N\ge2$ if and only if $|q|\ne1$.\footnote{Formal declarations:
-    \leanid{MPSTensor.toEuclideanLin_parentChainInteraction_term_pvbs_complex_apply},
-    \leanid{MPSTensor.toEuclideanLin_hamiltonian_parentChainInteraction_pvbs_zero_apply},
-    \leanid{MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_zero},
-    \leanid{MPSTensor.hamiltonian_parentChainInteraction_pvbs_zero_gap_exact},
-    \leanid{MPSTensor.pvbsSiteReverseEquiv},
-    \leanid{MPSTensor.pvbsSiteReverseEquiv_conj_hamiltonian_parentChainInteraction},
-    \leanid{MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_inv_iff},
-    \leanid{MPSTensor.pvbsGeomSum},
-    \leanid{MPSTensor.norm_openChainTail_comp_martingaleDifference_pvbs_le},
-    \leanid{MPSTensor.ker_hamiltonian_parentChainInteraction_pvbs_of_two_le},
-    \leanid{MPSTensor.pvbs_fixedAmbient_c3_bound},
-    \leanid{MPSTensor.exists_pvbs_martingale_overlap},
-    \leanid{MPSTensor.hamiltonian_parentChainInteraction_pvbs_long_gap},
-    \leanid{MPSTensor.isGapped_hamiltonian_parentChainInteraction_pvbs_of_local_comparison},
-    \leanid{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_one_lt_norm},
-    \leanid{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs},
-    \leanid{MPSTensor.not_exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_of_norm_eq_one},
-    and \leanid{MPSTensor.exists_pos_isGapped_hamiltonian_parentChainInteraction_pvbs_iff}.}
 
 \section{Multi-species PVBS model, ground space, and periodic obstructions}
 For an arbitrary number of species $n\ge1$, parameters
