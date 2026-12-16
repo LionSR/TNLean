@@ -25,7 +25,7 @@ basis and therefore contributes zero to off-diagonal two-site entries, while the
 `T_g = mixedMPO` has asymmetric off-diagonal corner entries `2` and `-4` for the same boundary
 coefficient `Y 1 0`. Consequently neither `mixedMPO` nor `blockSum ![T_e, T_g]` has an
 adjoint-closed two-site boundary range, showing that the star / `DualEndpointGaugeData` input in
-`MixedActiveWeakHopfRealization` is genuinely necessary on the active space itself.
+`JointActiveSingleBlockWeakHopf` is genuinely necessary on the active space itself.
 
 Documented in `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
 

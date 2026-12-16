@@ -220,23 +220,27 @@ Under these hypotheses:
           label $a$), and the uniform $[0,1]$ spectral gap, all from fusion
           data alone.\footnote{
               Formalized in
-              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedActiveWeakHopfRealization}:
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointBlockSum}
+              and
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointActiveSingleBlockWeakHopf}:
+              the one-site-span multiplicity-one constructor is
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.ofOneSiteSpan},
               the bundled realization is
-              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.weakHopfRepresentation}
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakHopfRepresentation}
               with tensor identification
-              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.weakHopfRepresentation_tensor};
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakHopfRepresentation_tensor};
               simultaneous spanning criteria are
               \leanid{MPSTensor.MPOSymmetry.wordTupleSpanTop_mixedEndpointMPO_singleton}
               and
               \leanid{MPSTensor.MPOSymmetry.wordTupleSpanTop_mixedEndpointMPO_of_sliceSpan};
               and the discharged parent-path results are
-              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.completedParent_eq},
-              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.continuousOn_completedParent},
-              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.completedParent_posSemidef},
-              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.hamiltonian_completedParent_commute_total},
-              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.hamiltonian_completedParent_commute_label},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.completedParent_eq},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.continuousOn_completedParent},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.completedParent_posSemidef},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.hamiltonian_completedParent_commute_total},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.hamiltonian_completedParent_commute_label},
               and
-              \leanid{MPSTensor.MPOSymmetry.MixedActiveFusionData.exists_uniform_completedParent_gap}.}
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.exists_uniform_completedParent_gap}.}
 \end{enumerate}
 
 \section{Multi-block realization and $C^*$-weak-Hopf antipode analysis}
@@ -263,12 +267,12 @@ questions on the active space:
           no one-site spanning or action-slice spanning hypotheses.\footnote{
               Formalized in
               \doclink{TNLean/MPS/Operator/Boundary/PreBialgebraDualWordSpan},
-              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedActiveMultiBlockSpan},
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointMPONormality},
               and
-              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedActiveMultiplicityRealization}:
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointActiveSingleBlockWeakHopf}:
               \leanid{MPSTensor.MPOSymmetry.not_wordTupleSpanTop_one_mixedEndpointMPO_of_lt},
               \leanid{MPSTensor.MPOSymmetry.not_wordTupleSpanTop_one_mixedEndpointMPO_two_blocks},
-              \leanid{MPSTensor.MPOSymmetry.exists_positive_wordTupleSpanTop_mixedEndpointMPO_of_left},
+              \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.exists_positive_wordTupleSpanTop},
               \leanid{MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentationOfWordUnitBlock},
               \leanid{MPOTensor.CompleteZipperFusionFamily.toWeakHopfRepresentationOfWordUnitBlock_tensor},
               \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.ofScalarGramMultOne},
@@ -358,10 +362,9 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
           discharging all six completed enlarged parent-path results without
           the $m=1$ restriction.\footnote{
               Formalized in
-              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedActiveMultiBlockSpan},
-              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointBlockSum},
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointBlockSum}
               and
-              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedActiveMultiplicityRealization}:
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointActiveSingleBlockWeakHopf}:
               \leanid{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_actTensor_blockSum_multiplicity},
               \leanid{MPSTensor.MPOSymmetry.reindex_blockDiagonal_mixedEndpointMPO_multiplicity},
               \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData},
@@ -399,8 +402,9 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
               Formalized in
               \doclink{TNLean/MPS/Operator/Boundary/WeakHopfRepresentation},
               \doclink{TNLean/MPS/Operator/Boundary/NonunitalWeakHopfRepresentation},
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/NonunitalEnlargedWeakHopf},
               and
-              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/NonunitalEnlargedWeakHopf}:
+              \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointActiveSingleBlockWeakHopf}:
               \leanid{MPOTensor.NonunitalWeakHopfRepresentation},
               \leanid{MPOTensor.WeakHopfRepresentation.isometricLift},
               \leanid{MPOTensor.WeakHopfRepresentation.isometricLift_tensor},
@@ -489,20 +493,22 @@ and the direct enlarged-space realization on $\mathbb C^{a+d_0+d_1}$:
                     bond gauges establish all B\"ohm--Nill--Szlach\'anyi
                     $C^*$-weak-Hopf algebra axioms on $(H,T,\Omega)$.\footnote{
                         Formalized in
-                        \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedActiveWeakHopfAxioms}:
+                        \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfAxioms}
+                        and
+                        \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointActiveSingleBlockWeakHopf}:
                         \leanid{MPSTensor.MPOSymmetry.IsWeakUnitComul},
                         \leanid{MPSTensor.MPOSymmetry.IsWeakCounitMul},
                         \leanid{MPSTensor.MPOSymmetry.IsBNSWeakHopfData},
                         \leanid{MPSTensor.MPOSymmetry.mixedSectorProj},
-                        \leanid{MPSTensor.MPOSymmetry.IsMixedWordRowIsometry},
-                        \leanid{MPSTensor.MPOSymmetry.IsMixedWordColIsometry},
+                        \leanid{MPSTensor.MPOSymmetry.IsJointWordRowIsometry},
+                        \leanid{MPSTensor.MPOSymmetry.IsJointWordColIsometry},
                         \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakUnit_comul},
                         \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.comul_one_ne_tmul},
                         \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakCounit_mul_of_completeFusion},
                         \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakCounit_mul_of_fusionDim_eq},
                         \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.pullThrough_and_integral_unconditional},
                         \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.pullThrough_star_involutive_and_mul},
-                        \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.thirdAntipode_of_isMixedWordColIsometry},
+                        \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.thirdAntipode_of_isJointWordColIsometry},
                         \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.dualGauge_unitaryBondGauge},
                         and
                         \leanid{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakHopfAxioms}.}

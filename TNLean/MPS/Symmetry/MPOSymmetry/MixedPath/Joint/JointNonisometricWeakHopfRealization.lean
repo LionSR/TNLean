@@ -157,7 +157,9 @@ theorem exists_weightedBNSWeakHopf_of_whitened_actionLMatrixGaugeEquiv
           hA₀ := hA₀', hA₁ := hA₁', hL := hL', dual, unit,
           hχ₀_unit, hχ₁_unit, hO₀_unit, hO₁_unit, hM_unit,
           hVA₀_unit := hVA₀'_unit, hWA₀_unit := hWA₀'_unit,
-          hVA₁_unit := hVA₁'_unit, hWA₁_unit := hWA₁'_unit, hDistinct₀ }
+          hVA₁_unit := hVA₁'_unit, hWA₁_unit := hWA₁'_unit,
+          hDistinct := blocksNotGaugePhaseEquiv_jointMixedMPO_of_left _ _ _ _ _ _
+            hNorm₀ hDistinct₀ }
       (∀ a b c μ, VF₀' a b c μ = (WF₀' a b c μ)ᴴ) ∧
       (∀ a b c μ, VF₁' a b c μ = (WF₁' a b c μ)ᴴ) ∧
       (∀ a x y μ, VA₀' a x y μ = (WA₀' a x y μ)ᴴ) ∧
@@ -291,7 +293,9 @@ theorem exists_weightedBNSWeakHopf_of_nonisometric_fusion_and_action
           hF₀ := hF₀', hF₁ := hF₁', hA₀ := hA₀', hA₁ := hA₁', hL := hL', dual, unit,
           hχ₀_unit, hχ₁_unit, hO₀_unit, hO₁_unit, hM_unit,
           hVA₀_unit := hVA₀'_unit, hWA₀_unit := hWA₀'_unit,
-          hVA₁_unit := hVA₁'_unit, hWA₁_unit := hWA₁'_unit, hDistinct₀ }
+          hVA₁_unit := hVA₁'_unit, hWA₁_unit := hWA₁'_unit,
+          hDistinct := blocksNotGaugePhaseEquiv_jointMixedMPO_of_left _ _ _ _ _ _
+            hNorm₀ hDistinct₀ }
       (∀ a b c μ, VF₀' a b c μ = (WF₀' a b c μ)ᴴ) ∧
       (∀ a b c μ, VF₁' a b c μ = (WF₁' a b c μ)ᴴ) ∧
       (∀ a x y μ, VA₀' a x y μ = (WA₀' a x y μ)ᴴ) ∧
@@ -422,7 +426,7 @@ private def JointMixedFusionBase.replaceFusion
   dual := B.dual; unit := B.unit; hχ₀_unit := B.hχ₀_unit; hχ₁_unit := B.hχ₁_unit
   hO₀_unit := B.hO₀_unit; hO₁_unit := B.hO₁_unit; hM_unit := B.hM_unit
   hVA₀_unit := B.hVA₀_unit; hWA₀_unit := B.hWA₀_unit
-  hVA₁_unit := B.hVA₁_unit; hWA₁_unit := B.hWA₁_unit; hDistinct₀ := B.hDistinct₀
+  hVA₁_unit := B.hVA₁_unit; hWA₁_unit := B.hWA₁_unit; hDistinct := B.hDistinct
 
 /-- **Automatic fusion-Gram matching and non-isometric fusion elimination on
 `JointMixedFusionBase`.**
@@ -434,7 +438,8 @@ and all 15 Böhm--Nill--Szlachányi `C*`-weak-Hopf axioms without `hIsoF₀`, `h
 `IsPeriodicAdjointFamily`. Source: Böhm--Nill--Szlachányi Defs. 2.1, 3.1; GLM23, Section 5. -/
 theorem exists_weightedBNSWeakHopf_of_nonisometric_fusion
     (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {γ₀ γ₁ : Fin s → ℝ}
-    (hDim₁ : ∀ a, 0 < B.χ₁ a) (hDistinct₁ : BlocksNotGaugePhaseEquiv B.O₁)
+    (hDim₁ : ∀ a, 0 < B.χ₁ a)
+    (hDistinct₀ : BlocksNotGaugePhaseEquiv B.O₀) (hDistinct₁ : BlocksNotGaugePhaseEquiv B.O₁)
     (hN : MPOTensor.IsFusionRing B.N B.unit B.dual)
     (hO₀_col : ∀ a i j, ∑ k, (B.O₀ a (k, i))ᴴ * B.O₀ a (k, j) = if i = j then 1 else 0)
     (hO₁_col : ∀ a i j, ∑ k, (B.O₁ a (k, i))ᴴ * B.O₁ a (k, j) = if i = j then 1 else 0)
@@ -480,28 +485,28 @@ theorem exists_weightedBNSWeakHopf_of_nonisometric_fusion
   have hGramEq (a b c : Fin r) : fusionGramMatrix B.WF₀ a b c = fusionGramMatrix B.WF₁ a b c := by
     obtain ⟨x, y, hMxy⟩ := B.hM_pos c
     ext μ₁ μ₂
-    rw [fusionGramMatrix_eq_actionLMatrix_gram hd₀ B.hDim₀ B.hD₀ B.hNorm₀ B.hDistinct₀ hO₀_col
+    rw [fusionGramMatrix_eq_actionLMatrix_gram hd₀ B.hDim₀ B.hD₀ B.hNorm₀ hDistinct₀ hO₀_col
         hGram₀ B.hF₀ B.hA₀ hIsoA₀ a b c x y ⟨0, hMxy⟩ μ₁ μ₂,
       fusionGramMatrix_eq_actionLMatrix_gram hd₁ hDim₁ B.hD₁ B.hNorm₁ hDistinct₁ hO₁_col
         hGram₁ B.hF₁ B.hA₁ hIsoA₁ a b c x y ⟨0, hMxy⟩ μ₁ μ₂,
       B.hL a b x y]
-  let F₀ := fusionWhiteningGauge hd₀ B.hDim₀ B.hNorm₀ B.hDistinct₀ hO₀_col B.hF₀
+  let F₀ := fusionWhiteningGauge hd₀ B.hDim₀ B.hNorm₀ hDistinct₀ hO₀_col B.hF₀
   let F₁ := fusionWhiteningGauge hd₁ hDim₁ B.hNorm₁ hDistinct₁ hO₁_col B.hF₁
   let Fi₀ (a b c : Fin r) : Matrix (Fin (B.N a b c)) (Fin (B.N a b c)) ℂ := (F₀ a b c)⁻¹.val
   let Fi₁ (a b c : Fin r) : Matrix (Fin (B.N a b c)) (Fin (B.N a b c)) ℂ := (F₁ a b c)⁻¹.val
   have hF_inv_eq (a b c : Fin r) : Fi₁ a b c = Fi₀ a b c := by
     have h1 : Fi₁ a b c = (((1 : ℝ)⁻¹ : ℝ) : ℂ) • Fi₀ a b c :=
       supportWhitening_smul_sq
-        ((fusionGram_and_inversion_of_unitary hd₀ B.hDim₀ B.hNorm₀ B.hDistinct₀ hO₀_col B.hF₀).1
+        ((fusionGram_and_inversion_of_unitary hd₀ B.hDim₀ B.hNorm₀ hDistinct₀ hO₀_col B.hF₀).1
           a b c)
         ((fusionGram_and_inversion_of_unitary hd₁ hDim₁ B.hNorm₁ hDistinct₁ hO₁_col B.hF₁).1
           a b c)
         one_pos (by simp [hGramEq a b c])
     simpa only [inv_one, Complex.ofReal_one, one_smul] using h1
-  obtain ⟨hF₀', hIsoF₀'⟩ := orthonormalizeFusion hd₀ B.hDim₀ B.hNorm₀ B.hDistinct₀ hO₀_col B.hF₀
+  obtain ⟨hF₀', hIsoF₀'⟩ := orthonormalizeFusion hd₀ B.hDim₀ B.hNorm₀ hDistinct₀ hO₀_col B.hF₀
   obtain ⟨hF₁', hIsoF₁'⟩ := orthonormalizeFusion hd₁ hDim₁ B.hNorm₁ hDistinct₁ hO₁_col B.hF₁
   have hL' : ∀ a b x y,
-      actionLMatrix (orthonormalizeFusionWF hd₀ B.hDim₀ B.hNorm₀ B.hDistinct₀ hO₀_col B.hF₀)
+      actionLMatrix (orthonormalizeFusionWF hd₀ B.hDim₀ B.hNorm₀ hDistinct₀ hO₀_col B.hF₀)
         B.VA₀ B.WA₀ a b x y =
       actionLMatrix (orthonormalizeFusionWF hd₁ hDim₁ B.hNorm₁ hDistinct₁ hO₁_col B.hF₁)
         B.VA₁ B.WA₁ a b x y := by
@@ -512,8 +517,8 @@ theorem exists_weightedBNSWeakHopf_of_nonisometric_fusion
       ∑ ν, Fi₁ a b c ν μ * actionLMatrix B.WF₁ B.VA₁ B.WA₁ a b x y ⟨z, i, j⟩ ⟨c, k, ν⟩
     exact Finset.sum_congr rfl fun ν _ ↦ by rw [hF_inv_eq a b c, B.hL a b x y]
   let B' := B.replaceFusion
-    (orthonormalizeFusionVF hd₀ B.hDim₀ B.hNorm₀ B.hDistinct₀ hO₀_col B.hF₀)
-    (orthonormalizeFusionWF hd₀ B.hDim₀ B.hNorm₀ B.hDistinct₀ hO₀_col B.hF₀)
+    (orthonormalizeFusionVF hd₀ B.hDim₀ B.hNorm₀ hDistinct₀ hO₀_col B.hF₀)
+    (orthonormalizeFusionWF hd₀ B.hDim₀ B.hNorm₀ hDistinct₀ hO₀_col B.hF₀)
     (orthonormalizeFusionVF hd₁ hDim₁ B.hNorm₁ hDistinct₁ hO₁_col B.hF₁)
     (orthonormalizeFusionWF hd₁ hDim₁ B.hNorm₁ hDistinct₁ hO₁_col B.hF₁)
     hF₀' hF₁' hL'

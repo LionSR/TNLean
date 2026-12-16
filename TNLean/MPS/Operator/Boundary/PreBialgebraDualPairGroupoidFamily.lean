@@ -12,10 +12,10 @@ We construct the parameterized `r = 1`, `d = 4`, `bondDim 0 = 2` fusion family
 `pairGroupoidFamily U V` with conjugated matrix-unit letters `U * E_{ab} * V` (`U * V = V * U = 1`),
 its counit `pairGroupoidCounit`, and the boundary star `pairGroupoidStar` induced by the gauge
 `G = conj U * V`, `H = U * conj V`. At `U = V = 1` the family is the unit block of
-`MixedActiveFusionData` at `D₀ = D₁ = 1`. The matrix units, the fusion isometry, and the block
-lift of the model are `PairGroupoid.unit`, `PairGroupoid.embed`, and `PairGroupoid.lift`. The
-weak-Hopf structure at `U = V = 1` and the sharpness counterexamples at non-unitary and
-non-isometric gauges are in `PreBialgebraDualPairGroupoid`.
+`MixedActiveMultiplicityFusionData` at `D₀ = D₁ = 1`. The matrix units, the fusion isometry,
+and the block lift of the model are `PairGroupoid.unit`, `PairGroupoid.embed`, and
+`PairGroupoid.lift`. The weak-Hopf structure at `U = V = 1` and the sharpness counterexamples
+at non-unitary and non-isometric gauges are in `PreBialgebraDualPairGroupoid`.
 
 ## References
 
@@ -125,8 +125,8 @@ private theorem pgConj_rec {U V : Matrix (Fin 2) (Fin 2) ℂ} (hVU : V * U = 1) 
     _ = _ := by simp only [lift_mul, Matrix.mul_assoc]
 
 /-- Parameterized conjugated pair-groupoid fusion family (`r = 1`, `d = 4`, `bondDim 0 = 2`)
-with letters `U * E_{ab} * V`. At `U = V = 1` this is the unit block of `MixedActiveFusionData`
-for `D₀ = D₁ = 1`. -/
+with letters `U * E_{ab} * V`. At `U = V = 1` this is the unit block of
+`MixedActiveMultiplicityFusionData` for `D₀ = D₁ = 1`. -/
 def pairGroupoidFamily (U V : Matrix (Fin 2) (Fin 2) ℂ) (hUV : U * V = 1) (hVU : V * U = 1) :
     CompleteZipperFusionFamily (Fin 1) (Fin 4) where
   bondDim _ := 2

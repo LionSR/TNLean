@@ -15,8 +15,8 @@ On the parameterized `r = 1`, `d = 4`, `bondDim 0 = 2` fusion family
 constructed in `PreBialgebraDualPairGroupoidFamily`, we separate all hypotheses of
 `PreBialgebraDualAntipode` and `PreBialgebraDualHaar`:
 
-* At `U = V = 1` (the unit block of `MixedActiveFusionData` at `D₀ = D₁ = 1`), the dual
-  `PreBialgebraDual σ` is a genuine non-Hopf C\*-weak-Hopf algebra obeying all
+* At `U = V = 1` (the unit block of `MixedActiveMultiplicityFusionData` at `D₀ = D₁ = 1`),
+  the dual `PreBialgebraDual σ` is a genuine non-Hopf C\*-weak-Hopf algebra obeying all
   Böhm--Nill--Szlachányi axioms: weak comultiplicativity of `1_H` (both forms), weak
   multiplicativity of `ε_H` (both forms), every antipode axiom (`T` is an involutive
   `*`-commuting algebra and coalgebra anti-homomorphism with `m(id⊗T)Δ = ε_t`,

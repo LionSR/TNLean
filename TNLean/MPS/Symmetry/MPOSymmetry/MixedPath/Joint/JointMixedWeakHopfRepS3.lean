@@ -341,7 +341,8 @@ private theorem repS3MPO_isNormal (a : Fin 3) : Kraus.IsNormal (repS3MPO a) := b
   exact Submodule.sum_mem _ fun i _ ↦ Submodule.sum_mem _ fun j _ ↦
     Submodule.smul_mem _ _ (hmem i j)
 
-private theorem repS3MPO_blocksNotGaugePhaseEquiv :
+/-- Pairwise gauge-phase inequivalence of the three `Rep(S₃)` regular-module MPO blocks. -/
+theorem repS3MPO_blocksNotGaugePhaseEquiv :
     MPSTensor.BlocksNotGaugePhaseEquiv repS3MPO := by
   intro a b hab hdim ⟨X, ζ, _, hX⟩
   have h02 : (a = 0 ∧ b = 2) ∨ (a = 2 ∧ b = 0) := by
@@ -729,7 +730,8 @@ def repS3RegularFusionBase : JointMixedFusionBase 3 3 6 6 repS3Dim repS3Dim wher
       fin_cases r'; fin_cases k; fin_cases α; simp only [fp_mk]; simp [repS3CG, Matrix.one_apply]
     | 1 => fin_cases r' <;> fin_cases k <;> fin_cases α <;>
         (simp only [fp_mk]; simp [repS3CG, Matrix.one_apply])
-  hDistinct₀ := repS3MPO_blocksNotGaugePhaseEquiv
+  hDistinct := blocksNotGaugePhaseEquiv_jointMixedMPO_of_left _ _ _ _ _ _
+    repS3MPO_isNormal repS3MPO_blocksNotGaugePhaseEquiv
 
 private theorem repS3MPO_row (a : Fin 3) (i j : Fin 6) :
     ∑ k, repS3MPO a (i, k) * (repS3MPO a (j, k))ᴴ = if i = j then 1 else 0 := by

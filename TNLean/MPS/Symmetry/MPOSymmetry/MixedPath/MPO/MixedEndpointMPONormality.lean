@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
 import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 import Mathlib.LinearAlgebra.Dual.Lemmas
@@ -701,5 +702,96 @@ theorem isInjective_mixedEndpointMPO_groupFamily {G : Type*}
   isInjective_mixedEndpointMPO_of_multiplicity_one (F₀.tensor g) (F₁.tensor g) A₀ A₁
     (fun _ => V₀ g) (fun _ => V₁ g) (fun _ => W₀ g) (fun _ => W₁ g)
     (hF₀ g) (hF₁ g) hA₀ hA₁ (h₀ g) (h₁ g)
+
+/-! ### Exact dimension obstruction for one-site simultaneous spanning -/
+
+section OneSiteObstruction
+
+/-- Whenever the total off-diagonal bond dimension `∑ a, χ₀ a * χ₁ a` exceeds
+the number `D₀ ^ 2 * D₁ ^ 2` of `(inl, inr)` physical letters, simultaneous
+one-site spanning of `mixedEndpointMPO` is impossible (for any dependent
+multiplicities `m : Fin r → ℕ`). Source: GLM23, Section 5;
+`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`. -/
+theorem not_wordTupleSpanTop_one_mixedEndpointMPO_of_lt {r D₀ D₁ : ℕ}
+    {χ₀ χ₁ m : Fin r → ℕ}
+    (T₀ : ∀ a : Fin r, MPOTensor (D₀ * D₀) (χ₀ a))
+    (T₁ : ∀ a : Fin r, MPOTensor (D₁ * D₁) (χ₁ a))
+    (VA₀ : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₀) (Fin (χ₀ a * D₀)) ℂ)
+    (VA₁ : ∀ a : Fin r, Fin (m a) → Matrix (Fin D₁) (Fin (χ₁ a * D₁)) ℂ)
+    (WA₀ : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ₀ a * D₀)) (Fin D₀) ℂ)
+    (WA₁ : ∀ a : Fin r, Fin (m a) → Matrix (Fin (χ₁ a * D₁)) (Fin D₁) ℂ)
+    (hlt : D₀ ^ 2 * D₁ ^ 2 < ∑ a : Fin r, χ₀ a * χ₁ a) :
+    ¬ MPSTensor.WordTupleSpanTop
+      (fun a ↦ mixedEndpointMPO (T₀ a) (T₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)) 1 := by
+  classical
+  intro hSpan
+  let M : ∀ a : Fin r, MPOTensor ((D₀ + D₁) * (D₀ + D₁)) (χ₀ a + χ₁ a) :=
+    fun a ↦ mixedEndpointMPO (T₀ a) (T₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)
+  let V := ∀ a : Fin r, Matrix (Fin (χ₀ a)) (Fin (χ₁ a)) ℂ
+  let π : (∀ a : Fin r, Matrix (Fin (χ₀ a + χ₁ a)) (Fin (χ₀ a + χ₁ a)) ℂ) →ₗ[ℂ] V :=
+    { toFun := fun X a α β ↦ X a (finSumFinEquiv (.inl α)) (finSumFinEquiv (.inr β))
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
+  have hπ (X) (a : Fin r) (α : Fin (χ₀ a)) (β : Fin (χ₁ a)) :
+      π X a α β = X a (finSumFinEquiv (.inl α)) (finSumFinEquiv (.inr β)) := rfl
+  have hπ_surj : Function.Surjective π := fun Y ↦
+    ⟨fun a ↦ (Matrix.fromBlocks (0 : Matrix (Fin (χ₀ a)) (Fin (χ₀ a)) ℂ) (Y a)
+        (0 : Matrix (Fin (χ₁ a)) (Fin (χ₀ a)) ℂ) 0).submatrix
+        finSumFinEquiv.symm finSumFinEquiv.symm,
+      funext fun a ↦ Matrix.ext fun α β ↦ by simp [hπ]⟩
+  let P := Fin D₀ × Fin D₁ × Fin D₀ × Fin D₁
+  let g : P → V := fun ⟨r₀, s₁, k₀, l₁⟩ ↦
+    π (fun a ↦ M a (mixedEndpointPhysicalEquiv D₀ D₁ (.inl r₀, .inr s₁),
+      mixedEndpointPhysicalEquiv D₀ D₁ (.inl k₀, .inr l₁)))
+  have hspan_g : Submodule.span ℂ (Set.range g) = ⊤ := by
+    have htop : Submodule.map π (Submodule.span ℂ (Set.range (MPSTensor.wordTuple M 1))) = ⊤ := by
+      rw [hSpan, Submodule.map_top, LinearMap.range_eq_top.2 hπ_surj]
+    rw [Submodule.map_span] at htop
+    refine top_unique ?_
+    rw [← htop, Submodule.span_le]
+    rintro _ ⟨_, ⟨w, rfl⟩, rfl⟩
+    obtain ⟨⟨r', s⟩, hr⟩ := (mixedEndpointPhysicalEquiv D₀ D₁).surjective (w 0).fst
+    obtain ⟨⟨k, l⟩, hk⟩ := (mixedEndpointPhysicalEquiv D₀ D₁).surjective (w 0).snd
+    have hw : π (MPSTensor.wordTuple M 1 w) =
+        π (fun a ↦ M a (mixedEndpointPhysicalEquiv D₀ D₁ (r', s),
+          mixedEndpointPhysicalEquiv D₀ D₁ (k, l))) := by
+      funext a; ext α β
+      simp [hπ, MPSTensor.wordTuple, List.ofFn_succ, hr, hk]
+    rw [hw]
+    have hz_mem {x : V} (hx : ∀ a α β, x a α β = 0) : x ∈ Submodule.span ℂ (Set.range g) := by
+      rw [show x = 0 from funext fun a ↦ Matrix.ext fun α β ↦ hx a α β]
+      exact Submodule.zero_mem _
+    rcases r' with r₀ | r₁ <;> rcases s with s₀ | s₁ <;>
+      rcases k with k₀ | k₁ <;> rcases l with l₀ | l₁
+    all_goals first
+      | exact Submodule.subset_span ⟨(r₀, s₁, k₀, l₁), rfl⟩
+      | exact hz_mem fun a α β ↦ by simp [hπ, M, mixedEndpointMPOLetter]
+  have hsurj : Function.Surjective (Fintype.linearCombination ℂ g) := by
+    rw [← LinearMap.range_eq_top, Fintype.range_linearCombination, hspan_g]
+  have hle : Module.finrank ℂ V ≤ Module.finrank ℂ (P → ℂ) :=
+    LinearMap.finrank_le_finrank_of_surjective hsurj
+  have hfinV : Module.finrank ℂ V = ∑ a : Fin r, χ₀ a * χ₁ a := by
+    simp [V, Module.finrank_pi_fintype, Module.finrank_matrix]
+  have hfinP : Module.finrank ℂ (P → ℂ) = D₀ ^ 2 * D₁ ^ 2 := by
+    simp only [Module.finrank_pi_fintype, Module.finrank_self, Finset.sum_const, smul_eq_mul,
+      mul_one, Finset.card_univ, P, Fintype.card_prod, Fintype.card_fin]
+    ring
+  rw [hfinV, hfinP] at hle
+  omega
+
+/-- Concrete two-block obstruction (`r = 2`, `D₀ = D₁ = 1`, `χ₀ = χ₁ = 1`, `m = 1`):
+simultaneous one-site spanning of `mixedEndpointMPO` fails because `1 < 2`. -/
+theorem not_wordTupleSpanTop_one_mixedEndpointMPO_two_blocks
+    (T₀ : ∀ _ : Fin 2, MPOTensor (1 * 1) 1)
+    (T₁ : ∀ _ : Fin 2, MPOTensor (1 * 1) 1)
+    (VA₀ : ∀ _ : Fin 2, Fin 1 → Matrix (Fin 1) (Fin (1 * 1)) ℂ)
+    (VA₁ : ∀ _ : Fin 2, Fin 1 → Matrix (Fin 1) (Fin (1 * 1)) ℂ)
+    (WA₀ : ∀ _ : Fin 2, Fin 1 → Matrix (Fin (1 * 1)) (Fin 1) ℂ)
+    (WA₁ : ∀ _ : Fin 2, Fin 1 → Matrix (Fin (1 * 1)) (Fin 1) ℂ) :
+    ¬ MPSTensor.WordTupleSpanTop
+      (fun a ↦ mixedEndpointMPO (T₀ a) (T₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)) 1 :=
+  not_wordTupleSpanTop_one_mixedEndpointMPO_of_lt T₀ T₁ VA₀ VA₁ WA₀ WA₁ (by decide)
+
+end OneSiteObstruction
 
 end MPSTensor.MPOSymmetry

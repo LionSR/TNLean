@@ -550,7 +550,9 @@ theorem exists_weightedBNSWeakHopf_of_actionLMatrixGaugeEquiv
           hF₀, hF₁, hA₀ := hA₀', hA₁ := hA₁', hL := hL', dual, unit,
           hχ₀_unit, hχ₁_unit, hO₀_unit, hO₁_unit, hM_unit,
           hVA₀_unit := hVA₀'_unit, hWA₀_unit := hWA₀'_unit,
-          hVA₁_unit := hVA₁'_unit, hWA₁_unit := hWA₁'_unit, hDistinct₀ }
+          hVA₁_unit := hVA₁'_unit, hWA₁_unit := hWA₁'_unit,
+          hDistinct := blocksNotGaugePhaseEquiv_jointMixedMPO_of_left _ _ _ _ _ _
+            hNorm₀ hDistinct₀ }
       (∀ a x y μ, VA₀' a x y μ = (WA₀' a x y μ)ᴴ) ∧
       (∀ a x y μ, VA₁' a x y μ = (WA₁' a x y μ)ᴴ) ∧
       ActionLMatrixGaugeEquiv WF₀ VA₀' WA₀' WF₀ VA₀ WA₀ ∧
@@ -649,7 +651,9 @@ theorem exists_weightedBNSWeakHopf_of_actionLMatrixGaugeEquiv
       hF₀, hF₁, hA₀ := hA₀', hA₁ := hA₁'', hL := hL', dual, unit,
       hχ₀_unit, hχ₁_unit, hO₀_unit, hO₁_unit, hM_unit,
       hVA₀_unit := hVA₀'_unit, hWA₀_unit := hWA₀'_unit,
-      hVA₁_unit := hVA₁''_unit, hWA₁_unit := hWA₁''_unit, hDistinct₀ }
+      hVA₁_unit := hVA₁''_unit, hWA₁_unit := hWA₁''_unit,
+      hDistinct := blocksNotGaugePhaseEquiv_jointMixedMPO_of_left _ _ _ _ _ _
+        hNorm₀ hDistinct₀ }
   let F : WeightedFrobeniusReciprocity B (multiBlockNimVec N M) :=
     WeightedFrobeniusReciprocity.ofFusionRingPeriodicAdjoint B hN hO₀_row hO₀_col hO₁_row hO₁_col
       hIsoF₀ hIsoF₁ hIsoA₀' hIsoA₁'' hGram₀ hGram₁ hPer₀ hPer₁

@@ -343,7 +343,8 @@ theorem exists_positive_wordTupleSpanTop_jointMixedMPO (hD₀ : ∀ x, 0 < D₀ 
     (hret₁ : ∀ a x y μ, VA₁ a x y μ * WA₁ a x y μ = 1)
     (horth₀ : ∀ a x y μ ν, μ ≠ ν → VA₀ a x y μ * WA₀ a x y ν = 0)
     (horth₁ : ∀ a x y μ ν, μ ≠ ν → VA₁ a x y μ * WA₁ a x y ν = 0)
-    (hDistinct₀ : BlocksNotGaugePhaseEquiv O₀) : ∃ L : ℕ, 0 < L ∧
+    (hDistinct : BlocksNotGaugePhaseEquiv
+      (fun a ↦ jointMixedMPO (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a))) : ∃ L : ℕ, 0 < L ∧
       WordTupleSpanTop (fun a ↦ jointMixedMPO (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)) L := by
   have hDim (a) : 0 < χ₀ a + χ₁ a := Nat.add_pos_left (hDim₀ a) _
   choose scale hscale hNormal using fun a ↦ show ∃ ζ : ℂ, ζ ≠ 0 ∧ IsNormalTensor
@@ -354,9 +355,8 @@ theorem exists_positive_wordTupleSpanTop_jointMixedMPO (hD₀ : ∀ x, 0 < D₀ 
         hD₀ hD₁ (hM a) (hO₀ a) (hO₁ a) (hret₀ a) (hret₁ a) (horth₀ a) (horth₁ a))
     exact ⟨ζ, hζ, IsNormalTensor.of_gaugeEquiv hB hG⟩
   obtain ⟨L, hL, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hNormal hDim
-    (fun j k hjk hdim hGPE ↦ blocksNotGaugePhaseEquiv_jointMixedMPO_of_left O₀ O₁ VA₀ VA₁ WA₀ WA₁
-      hO₀ hDistinct₀ j k hjk hdim (MPSTensor.gaugePhaseEquiv_of_smul_smul_cast hdim (hscale j)
-        (hscale k) hGPE))
+    (fun j k hjk hdim hGPE ↦ hDistinct j k hjk hdim
+      (MPSTensor.gaugePhaseEquiv_of_smul_smul_cast hdim (hscale j) (hscale k) hGPE))
   exact ⟨L, hL, MPSTensor.wordTupleSpanTop_of_smul hscale hSpan⟩
 end JointMixedNormalityAndSpan
 section JointChainCompatibility
@@ -458,7 +458,8 @@ structure JointMixedFusionBase (r s d₀ d₁ : ℕ) (D₀ D₁ : Fin s → ℕ)
   hWA₀_unit : ∀ x μ α k r', WA₀ unit x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0
   hVA₁_unit : ∀ x μ r' k α, VA₁ unit x x μ r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0
   hWA₁_unit : ∀ x μ α k r', WA₁ unit x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0
-  hDistinct₀ : BlocksNotGaugePhaseEquiv O₀
+  hDistinct : BlocksNotGaugePhaseEquiv
+    (fun a ↦ jointMixedMPO (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a))
 section WeightedJointMixedMPO
 variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
 
@@ -542,8 +543,7 @@ theorem blocksNotGaugePhaseEquiv_weightedJointMixedMPO (B : JointMixedFusionBase
   have gen {n m : ℕ} (h : n = m) (c : P → ℂ) (T : MPTensor P (Fin n)) (i : P) :
       cast (congr_arg (fun k ↦ MPTensor P (Fin k)) h) (fun j ↦ c j • T j) i =
         c i • cast (congr_arg (fun k ↦ MPTensor P (Fin k)) h) T i := by subst h; rfl
-  refine blocksNotGaugePhaseEquiv_jointMixedMPO_of_left B.O₀ B.O₁ B.VA₀ B.VA₁ B.WA₀ B.WA₁
-    B.hNorm₀ B.hDistinct₀ a b hab hdim ⟨X, ζ, hζ, fun ⟨p, q⟩ ↦ ?_⟩
+  refine B.hDistinct a b hab hdim ⟨X, ζ, hζ, fun ⟨p, q⟩ ↦ ?_⟩
   have h := hX (p, q)
   rw [weightedJointMixedMPO, show cast (congr_arg (fun k ↦ MPTensor P (Fin k)) hdim)
       (weightedJointMixedMPO B w a) (p, q) = _ from gen hdim (fun pq : P ↦
@@ -559,7 +559,7 @@ theorem exists_positive_wordTupleSpanTop_weightedJointMixedMPO
     B.WA₀ B.WA₁ B.hD₀ B.hD₁ B.hM_pos B.hDim₀ B.hNorm₀ B.hNorm₁
     (fun a x y μ ↦ (B.hA₀ a x).retract ⟨y, μ⟩) (fun a x y μ ↦ (B.hA₁ a x).retract ⟨y, μ⟩)
     (fun a x y μ ν h ↦ (B.hA₀ a x).orthogonal ⟨y, μ⟩ ⟨y, ν⟩ (by simpa using h))
-    (fun a x y μ ν h ↦ (B.hA₁ a x).orthogonal ⟨y, μ⟩ ⟨y, ν⟩ (by simpa using h)) B.hDistinct₀
+    (fun a x y μ ν h ↦ (B.hA₁ a x).orthogonal ⟨y, μ⟩ ⟨y, ν⟩ (by simpa using h)) B.hDistinct
   exact ⟨L, hL, span_top_of_nonzero_rescaling (fun _ ↦ Finset.prod_ne_zero_iff.mpr fun _ _ ↦
       jointWeightScale_ne_zero hw _ _) (fun f ↦ funext fun a ↦
       weightedJointMixedMPO_blockOp B w a (fun t ↦ (f t).1) (fun t ↦ (f t).2)) hS⟩

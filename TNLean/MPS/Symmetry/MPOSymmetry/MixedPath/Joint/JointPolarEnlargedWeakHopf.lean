@@ -531,7 +531,7 @@ def JointMixedFusionData.ofJointPolar {r : ℕ}
   hM_unit := hM_unit
   hVA₀_unit := hVA₀_unit; hWA₀_unit := hWA₀_unit
   hVA₁_unit := hVA₁_unit; hWA₁_unit := hWA₁_unit
-  hDistinct₀ := hDistinctPol₀
+  hDistinct := blocksNotGaugePhaseEquiv_jointMixedMPO_of_left _ _ _ _ _ _ hNormPol₀ hDistinctPol₀
   w := w; hw := hw
   dualGauge := fun a ↦ (dualGauge a).jointPolar A₀ A₁
 

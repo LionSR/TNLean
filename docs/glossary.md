@@ -3667,7 +3667,7 @@ involve no boundary.
     `MPOTensor.WeakHopfRepresentation`, with isometric lifting in
     `TNLean/MPS/Operator/Boundary/NonunitalWeakHopfRepresentation.lean`),
     `MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData` in
-    `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedActiveMultiplicityRealization.lean`, and
+    `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointActiveSingleBlockWeakHopf.lean`, and
     `MPSTensor.MPOSymmetry.BlockMPOSymmetricGappedPath` in
     `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/BlockInjectivePhaseCapstone.lean`.
 - **Meaning:**
