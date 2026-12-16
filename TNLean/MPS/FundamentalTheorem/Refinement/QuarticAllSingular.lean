@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSurjective
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 
 /-!
 # Complete classification of kernel-free all-singular subspaces of `M_4(ℂ)`
@@ -59,7 +60,7 @@ theorem allSingular_rank_three_dim_v_eq_three_fin_four
       S.map (⟨⟨fun B j => B 3 j.castSucc, fun _ _ => rfl⟩,
         fun _ _ => rfl⟩ : Mat4 →ₗ[ℂ] Vec3) := by
     ext w; simp only [ST, Submodule.mem_map, LinearMap.coe_mk,
-      LinearEquiv.coe_coe, Matrix.transposeLinearEquiv_apply]
+      LinearEquiv.coe_toLinearMap, Matrix.transposeLinearEquiv_apply]
     constructor
     · rintro ⟨_, ⟨M, hM, rfl⟩, rfl⟩; exact ⟨M, hM, rfl⟩
     · rintro ⟨M, hM, rfl⟩; exact ⟨Mᵀ, ⟨M, hM, rfl⟩, rfl⟩
@@ -220,7 +221,7 @@ theorem allSingular_classification_fin_four
                 (isRowBorderedSkewThree_transpose_of_mul_left_right hP' hQ' h)))))))
   · push Not at hRk3
     exact Or.inr (Or.inr (Or.inl
-      (allSingular_rank_le_two_compressed_three_one_fin_four S hNoR hNoL
+      (allSingular_rank_le_two_compressed_pred_one (le_refl 4) S hNoR hNoL
         (allSingular_rank_le_two_of_no_rank_three_fin_four S hDet hRk3))))
 
 end Matrix

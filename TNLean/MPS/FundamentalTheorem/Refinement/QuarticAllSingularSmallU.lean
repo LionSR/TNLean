@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularRankTwo
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 
 /-!
 # Rank-3 all-singular subspaces of `M_4(ℂ)` with 1D border column or row
@@ -243,9 +243,9 @@ private theorem comp21_of_zero_cols03 {U : Submodule ℂ Mat4}
 private theorem allSingular_dim_u_eq_one_v_eq_one
     (S1 : Submodule ℂ Mat4)
     (hu12 : ∀ M ∈ S1, M 1 3 = 0 ∧ M 2 3 = 0 ∧ M 3 3 = 0) (hv30 : ∀ M ∈ S1, M 3 0 = 0)
-    (hI3' : ∀ M : S1, M.1 3 1 * M.1 1 0 + M.1 3 2 * M.1 2 0 = 0)
-    (hI4' : ∀ M : S1, M.1 3 1 * (M.1 1 1 * M.1 1 0 + M.1 1 2 * M.1 2 0) +
-      M.1 3 2 * (M.1 2 1 * M.1 1 0 + M.1 2 2 * M.1 2 0) = 0)
+    (hI3' : ∀ M : S1, M.val 3 1 * M.val 1 0 + M.val 3 2 * M.val 2 0 = 0)
+    (hI4' : ∀ M : S1, M.val 3 1 * (M.val 1 1 * M.val 1 0 + M.val 1 2 * M.val 2 0) +
+      M.val 3 2 * (M.val 2 1 * M.val 1 0 + M.val 2 2 * M.val 2 0) = 0)
     {Bv : Mat4} (hBvS : Bv ∈ S1) (hBvne : (![Bv 3 1, Bv 3 2] : Fin 2 → ℂ) ≠ 0)
     (hVprop : ∀ B ∈ S1, ∃ c : ℂ, B 3 1 = c * Bv 3 1 ∧ B 3 2 = c * Bv 3 2) :
     (∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
@@ -353,7 +353,7 @@ private theorem allSingular_dim_u_eq_one_v_eq_one
       by simp only [Matrix.mul_apply, Fin.sum_univ_four]; simp [P2, Q2, b13, b23],
       by simp only [Matrix.mul_apply, Fin.sum_univ_four]; simp [P2, Q2, b33],
       by simp only [Matrix.mul_apply, Fin.sum_univ_four]; simp [P2, Q2, b30], hM31, hI3_2, hI4_2⟩
-  have hmuNz : ∃ M : S2, M.1 3 2 ≠ 0 := by
+  have hmuNz : ∃ M : S2, M.val 3 2 ≠ 0 := by
     refine ⟨⟨P2 * Bv * Q2, ⟨Bv, hBvS, rfl⟩⟩, ?_⟩
     have h11 := congrFun (congrFun hT2T2i 1) 1
     simp only [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_two, Fin.isValue, ↓reduceIte] at h11
@@ -365,19 +365,20 @@ private theorem allSingular_dim_u_eq_one_v_eq_one
         zero_mul, one_mul, mul_zero, zero_add, add_zero]
       change a1 * T2i 0 1 + a2 * T2i 1 1 = 1; rw [← ha1eq, ← ha2eq]; exact h11]
     exact one_ne_zero
-  let muLM : S2 →ₗ[ℂ] ℂ := ⟨⟨fun M => M.1 3 2, fun _ _ => rfl⟩, fun _ _ => rfl⟩
-  have hM20 (M : S2) : M.1 2 0 = 0 := eq_zero_of_lin_mul_cubic_eq_zero muLM hmuNz
-    (fun Z => Z.1 2 0) (fun X Y => ⟨X.1 2 0, Y.1 2 0, 0, 0, fun t => by simp; ring⟩)
-    (fun Z => (hS2z Z.1 Z.2).2.2.2.2.2.1) M
-  have hM21_10 (M : S2) : M.1 2 1 * M.1 1 0 = 0 := eq_zero_of_lin_mul_cubic_eq_zero muLM hmuNz
-    (fun Z => Z.1 2 1 * Z.1 1 0)
-    (fun X Y => ⟨X.1 2 1 * X.1 1 0, X.1 2 1 * Y.1 1 0 + Y.1 2 1 * X.1 1 0,
-      Y.1 2 1 * Y.1 1 0, 0, fun t => by simp; ring⟩)
+  let muLM : S2 →ₗ[ℂ] ℂ := ⟨⟨fun M => M.val 3 2, fun _ _ => rfl⟩, fun _ _ => rfl⟩
+  have hM20 (M : S2) : M.val 2 0 = 0 := eq_zero_of_lin_mul_cubic_eq_zero muLM hmuNz
+    (fun Z => Z.val 2 0) (fun X Y => ⟨X.val 2 0, Y.val 2 0, 0, 0, fun t => by simp; ring⟩)
+    (fun Z => (hS2z Z.val Z.property).2.2.2.2.2.1) M
+  have hM21_10 (M : S2) : M.val 2 1 * M.val 1 0 = 0 := eq_zero_of_lin_mul_cubic_eq_zero muLM hmuNz
+    (fun Z => Z.val 2 1 * Z.val 1 0)
+    (fun X Y => ⟨X.val 2 1 * X.val 1 0, X.val 2 1 * Y.val 1 0 + Y.val 2 1 * X.val 1 0,
+      Y.val 2 1 * Y.val 1 0, 0, fun t => by simp; ring⟩)
     (fun Z => by
-      have h := (hS2z Z.1 Z.2).2.2.2.2.2.2; rw [hM20 Z, mul_zero, add_zero] at h; exact h) M
-  rcases eq_zero_or_eq_zero_of_quad_mul_quad (fun Z : S2 => Z.1 1 0) (fun Z : S2 => Z.1 2 1)
-    (fun X Y => ⟨X.1 1 0, Y.1 1 0, 0, fun t => by simp; ring⟩)
-    (fun X Y => ⟨X.1 2 1, Y.1 2 1, 0, fun t => by simp; ring⟩)
+      have h := (hS2z Z.val Z.property).2.2.2.2.2.2
+      rw [hM20 Z, mul_zero, add_zero] at h; exact h) M
+  rcases eq_zero_or_eq_zero_of_quad_mul_quad (fun Z : S2 => Z.val 1 0) (fun Z : S2 => Z.val 2 1)
+    (fun X Y => ⟨X.val 1 0, Y.val 1 0, 0, fun t => by simp; ring⟩)
+    (fun X Y => ⟨X.val 2 1, Y.val 2 1, 0, fun t => by simp; ring⟩)
     (fun Z => by rw [mul_comm]; exact hM21_10 Z) with h10 | h21
   · refine Or.inl (compressed_two_one_of_mul_left_right hP2u hQ2u
       (comp21_of_zero_cols03 fun M hM => ?_))
@@ -415,9 +416,9 @@ private theorem allSingular_dim_u_eq_one_v_eq_two
     (S1 : Submodule ℂ Mat4) (hES1 : Matrix.diagonal ![1, 1, 1, 0] ∈ S1)
     {B₀' : Mat4} (hB₀'S : B₀' ∈ S1) (hB01 : B₀' 0 3 = 1)
     (hu12 : ∀ M ∈ S1, M 1 3 = 0 ∧ M 2 3 = 0 ∧ M 3 3 = 0) (hv30 : ∀ M ∈ S1, M 3 0 = 0)
-    (hI3' : ∀ M : S1, M.1 3 1 * M.1 1 0 + M.1 3 2 * M.1 2 0 = 0)
-    (hI4' : ∀ M : S1, M.1 3 1 * (M.1 1 1 * M.1 1 0 + M.1 1 2 * M.1 2 0) +
-      M.1 3 2 * (M.1 2 1 * M.1 1 0 + M.1 2 2 * M.1 2 0) = 0)
+    (hI3' : ∀ M : S1, M.val 3 1 * M.val 1 0 + M.val 3 2 * M.val 2 0 = 0)
+    (hI4' : ∀ M : S1, M.val 3 1 * (M.val 1 1 * M.val 1 0 + M.val 1 2 * M.val 2 0) +
+      M.val 3 2 * (M.val 2 1 * M.val 1 0 + M.val 2 2 * M.val 2 0) = 0)
     {A1 A2 : Mat4} (hA1S : A1 ∈ S1) (hA2S : A2 ∈ S1)
     (hA1v : A1 3 1 = 1 ∧ A1 3 2 = 0) (hA2v : A2 3 1 = 0 ∧ A2 3 2 = 1) :
     (∃ V W : Submodule ℂ Vec4, finrank ℂ V = 2 ∧ finrank ℂ W = 1 ∧
@@ -454,11 +455,11 @@ private theorem allSingular_dim_u_eq_one_v_eq_two
     obtain ⟨h10, h20⟩ := hwForm M hM; obtain ⟨h13, h23, h33⟩ := hu12 M hM
     exact ⟨by simp [h10, hκ0], by simp [h20, hκ0], hv30 M hM, h13, h23, h33⟩
   · have hCub (B : S1) :
-        B.1 1 2 * (B.1 3 1) ^ 2 + (B.1 2 2 - B.1 1 1) * B.1 3 1 * B.1 3 2 -
-          B.1 2 1 * (B.1 3 2) ^ 2 = 0 := by
-      have h := hI4' B; obtain ⟨h10, h20⟩ := hwForm B.1 B.2; rw [h10, h20] at h
+        B.val 1 2 * (B.val 3 1) ^ 2 + (B.val 2 2 - B.val 1 1) * B.val 3 1 * B.val 3 2 -
+          B.val 2 1 * (B.val 3 2) ^ 2 = 0 := by
+      have h := hI4' B; obtain ⟨h10, h20⟩ := hwForm B.val B.property; rw [h10, h20] at h
       exact (mul_eq_zero.mp (show κ * _ = 0 by linear_combination h)).resolve_left hκ0
-    let ent (i j : Fin 4) : S1 →ₗ[ℂ] ℂ := ⟨⟨fun Z => Z.1 i j, fun _ _ => rfl⟩, fun _ _ => rfl⟩
+    let ent (i j : Fin 4) : S1 →ₗ[ℂ] ℂ := ⟨⟨fun Z => Z.val i j, fun _ _ => rfl⟩, fun _ _ => rfl⟩
     obtain ⟨⟨hM1_12, hM2_21, hC1, hC2⟩, hKer⟩ := cubic_skew_two_var
       (ent 1 1) (ent 2 1) (ent 1 2) (ent 2 2) (ent 3 1) (ent 3 2)
       (M₀ := ⟨M1, hM1S⟩) (M₁ := ⟨M2, hM2S⟩) hM1v hM2v hCub
@@ -601,38 +602,40 @@ theorem allSingular_rank_three_dim_u_eq_one_fin_four
     simp only [dotProduct, Fin.sum_univ_three, Fin.isValue, Fin.castSucc_zero, Fin.castSucc_one,
       Fin.reduceCastSucc, Matrix.add_apply, m13, m23, b13, b23, hB01] at h12 h1 h2
     linear_combination h12 - h1 - (M 0 3 + 1) * h2
-  let lam : S1 →ₗ[ℂ] ℂ := ⟨⟨fun M => M.1 0 3, fun _ _ => rfl⟩, fun _ _ => rfl⟩
+  let lam : S1 →ₗ[ℂ] ℂ := ⟨⟨fun M => M.val 0 3, fun _ _ => rfl⟩, fun _ _ => rfl⟩
   have hlamNz : ∃ M : S1, lam M ≠ 0 := ⟨⟨P0 * B₀ * Q0, hB₀'S⟩, by
     change (P0 * B₀ * Q0) 0 3 ≠ 0; rw [hB01]; exact one_ne_zero⟩
-  have hI3' (M : S1) : M.1 3 1 * M.1 1 0 + M.1 3 2 * M.1 2 0 = 0 :=
+  have hI3' (M : S1) : M.val 3 1 * M.val 1 0 + M.val 3 2 * M.val 2 0 = 0 :=
     eq_zero_of_lin_mul_cubic_eq_zero lam hlamNz
-      (fun Z => Z.1 3 1 * Z.1 1 0 + Z.1 3 2 * Z.1 2 0)
-      (fun X Y => ⟨X.1 3 1 * X.1 1 0 + X.1 3 2 * X.1 2 0,
-        X.1 3 1 * Y.1 1 0 + Y.1 3 1 * X.1 1 0 + X.1 3 2 * Y.1 2 0 + Y.1 3 2 * X.1 2 0,
-        Y.1 3 1 * Y.1 1 0 + Y.1 3 2 * Y.1 2 0, 0, fun t => by simp; ring⟩)
+      (fun Z => Z.val 3 1 * Z.val 1 0 + Z.val 3 2 * Z.val 2 0)
+      (fun X Y => ⟨X.val 3 1 * X.val 1 0 + X.val 3 2 * X.val 2 0,
+        X.val 3 1 * Y.val 1 0 + Y.val 3 1 * X.val 1 0 +
+          X.val 3 2 * Y.val 2 0 + Y.val 3 2 * X.val 2 0,
+        Y.val 3 1 * Y.val 1 0 + Y.val 3 2 * Y.val 2 0, 0, fun t => by simp; ring⟩)
       (fun Z => by
-        have h := (hIds1 Z.1 Z.2).2.2.1; obtain ⟨z13, z23, _⟩ := hu12 Z.1 Z.2
-        have z30 := hv30 Z.1 Z.2
+        have h := (hIds1 Z.val Z.property).2.2.1; obtain ⟨z13, z23, _⟩ := hu12 Z.val Z.property
+        have z30 := hv30 Z.val Z.property
         simp only [dotProduct, Matrix.mulVec, Matrix.of_apply, Fin.sum_univ_three, Fin.isValue,
           Fin.castSucc_zero, Fin.castSucc_one, Fin.reduceCastSucc, z13, z23, z30] at h
-        change Z.1 0 3 * (Z.1 3 1 * Z.1 1 0 + Z.1 3 2 * Z.1 2 0) = 0; linear_combination h) M
+        change Z.val 0 3 * (Z.val 3 1 * Z.val 1 0 + Z.val 3 2 * Z.val 2 0) = 0
+        linear_combination h) M
   have hI4' (M : S1) :
-      M.1 3 1 * (M.1 1 1 * M.1 1 0 + M.1 1 2 * M.1 2 0) +
-        M.1 3 2 * (M.1 2 1 * M.1 1 0 + M.1 2 2 * M.1 2 0) = 0 :=
+      M.val 3 1 * (M.val 1 1 * M.val 1 0 + M.val 1 2 * M.val 2 0) +
+        M.val 3 2 * (M.val 2 1 * M.val 1 0 + M.val 2 2 * M.val 2 0) = 0 :=
     eq_zero_of_lin_mul_cubic_eq_zero lam hlamNz
-      (fun Z => Z.1 3 1 * (Z.1 1 1 * Z.1 1 0 + Z.1 1 2 * Z.1 2 0) +
-        Z.1 3 2 * (Z.1 2 1 * Z.1 1 0 + Z.1 2 2 * Z.1 2 0))
+      (fun Z => Z.val 3 1 * (Z.val 1 1 * Z.val 1 0 + Z.val 1 2 * Z.val 2 0) +
+        Z.val 3 2 * (Z.val 2 1 * Z.val 1 0 + Z.val 2 2 * Z.val 2 0))
       (fun X Y =>
-        let p (A B C : S1) : ℂ := A.1 3 1 * (B.1 1 1 * C.1 1 0 + B.1 1 2 * C.1 2 0) +
-          A.1 3 2 * (B.1 2 1 * C.1 1 0 + B.1 2 2 * C.1 2 0)
+        let p (A B C : S1) : ℂ := A.val 3 1 * (B.val 1 1 * C.val 1 0 + B.val 1 2 * C.val 2 0) +
+          A.val 3 2 * (B.val 2 1 * C.val 1 0 + B.val 2 2 * C.val 2 0)
         ⟨p X X X, p X X Y + p X Y X + p Y X X, p X Y Y + p Y X Y + p Y Y X, p Y Y Y,
           fun t => by simp [p]; ring⟩)
       (fun Z => by
-        have h := (hIds1 Z.1 Z.2).2.2.2; obtain ⟨z13, z23, _⟩ := hu12 Z.1 Z.2
-        have z30 := hv30 Z.1 Z.2; have hi3 := hI3' Z
+        have h := (hIds1 Z.val Z.property).2.2.2; obtain ⟨z13, z23, _⟩ := hu12 Z.val Z.property
+        have z30 := hv30 Z.val Z.property; have hi3 := hI3' Z
         simp only [dotProduct, Matrix.mulVec, Matrix.mul_apply, Matrix.of_apply, Fin.sum_univ_three,
           Fin.isValue, Fin.castSucc_zero, Fin.castSucc_one, Fin.reduceCastSucc, z13, z23, z30] at h
-        change Z.1 0 3 * _ = 0; linear_combination h - Z.1 0 0 * Z.1 0 3 * hi3) M
+        change Z.val 0 3 * _ = 0; linear_combination h - Z.val 0 0 * Z.val 0 3 * hi3) M
   let vTilde : Mat4 →ₗ[ℂ] (Fin 2 → ℂ) :=
     ⟨⟨fun M => ![M 3 1, M 3 2], fun _ _ => by ext i; fin_cases i <;> rfl⟩,
      fun _ _ => by ext i; fin_cases i <;> rfl⟩
