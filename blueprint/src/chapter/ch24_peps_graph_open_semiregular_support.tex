@@ -25,8 +25,7 @@ They give support consequences of the bond transformation in
     \lean{Matrix.coordinateInclusion_mulVec_image,
         Matrix.coordinateInclusion_mulVec_eq_zero_of_notMem_range,
         Matrix.mem_range_coordinateInclusion_iff,
-        TNLean.PEPS.physicalProductMatrix_coordinateInclusion,
-        TNLean.PEPS.apply_eq_zero_of_mem_product_matchingSectorRange}
+        TNLean.PEPS.physicalProductMatrix_coordinateInclusion}
     \leanok
     Let $j:B\hookrightarrow A$ be an injection with $B$ finite, and
     let $E_j(a,b)=\delta_{a,j(b)}$.
@@ -53,30 +52,13 @@ They give support consequences of the bond transformation in
     annihilates $\psi\in\operatorname{im}\bigotimes_{f\in E}E_X$.
 \end{proof}
 
-\begin{definition}[Internal slices and retained boundary coefficients]%
+\begin{definition}[Internal bond slices]%
     \label{def:peps_open_sector_slice}
-    \lean{TNLean.PEPS.graphOpenAveragingBoundaryCoefficient,
-        TNLean.PEPS.graphRegionInternalBondSlice,
+    \lean{TNLean.PEPS.graphRegionInternalBondSlice,
         TNLean.PEPS.regionInternalBondSlice}
     \leanok
     \uses{def:peps_region_half_edge_label_equiv}
-    Let $X$ and $G$ be finite, $G$ a group,
-    $U:G\to\operatorname{Mat}_X(\mathbb C)$ a representation,
-    and $W\in\operatorname{Mat}_X(\mathbb C)$.
-    Fix virtual labels $\theta:\partial E_R\to X$ and physical
-    labels $\sigma:\partial E_R\to X$.
-    For $q:R\to G$, define
-    \begin{align}
-        c_R(\theta,\sigma;q)
-         & =|G|^{-|R|}\prod_{f\in\partial E_R}b_f(\theta,\sigma;q),
-        \label{eq:peps_open_sector_boundary_coefficient}            \\
-        b_f(\theta,\sigma;q)
-         & =\begin{cases}
-                (WU(q_t^{-1}))_{\theta_f,\sigma_f}, & t\in R, \\
-                (U(q_h)W)_{\sigma_f,\theta_f},      & h\in R.
-            \end{cases}
-        \label{eq:peps_open_sector_boundary_factors}
-    \end{align}
+    Let $X$ be a set and fix physical crossing labels $\sigma:\partial E_R\to X$.
     For a regional physical vector $\psi$, its internal slice
     $\mathcal S_{R,\sigma}\psi$ fixes the crossing physical labels $\sigma$ and
     regards the remaining coordinates via Definition~\ref{def:peps_region_half_edge_label_equiv}
@@ -85,141 +67,9 @@ They give support consequences of the bond transformation in
     numbered physical coordinates).
 \end{definition}
 
-\begin{lemma}[Internal weighted products with arbitrary boundary labels]%
-    \label{thm:peps_open_sector_weighted_slice}
-    \lean{TNLean.PEPS.graphRegionInternalBondSlice_dressedAveragingSite}
-    \leanok
-    Suppose $W$ commutes with $U(g)$ for every $g\in G$.
-    Let $A$ be the weighted averaging-site family and let
-    $\mathcal C_R(A)\ket{\theta}$ denote its open contraction
-    with fixed virtual boundary labels $\theta$. Then
-    \begin{align}
-        (\mathcal S_{R,\sigma}\mathcal C_R(A)\ket{\theta})(\beta)
-        =\sum_{q:R\to G}c_R(\theta,\sigma;q)
-        \prod_{f=(t,h)\in E_R}
-        (W^2U(q_hq_t^{-1}))_{\beta_{h,f},\beta_{t,f}}.
-        \label{eq:peps_open_sector_weighted_slice}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_graph_open_averaging_bond_state}
-    By Lemma~\ref{thm:peps_graph_open_averaging_bond_state}, regrouping the
-    open contraction into $\partial E_R$ and $E_R$ contracts each internal bond
-    $f=(t,h)\in E_R$ to $(U(q_h)W)(WU(q_t^{-1}))=W^2U(q_hq_t^{-1})$ while
-    retaining~(\ref{eq:peps_open_sector_boundary_coefficient})--(\ref{eq:peps_open_sector_boundary_factors})
-    on $\partial E_R$, yielding~(\ref{eq:peps_open_sector_weighted_slice}).
-    % Formula: (U(q_h)W)(WU(q_t^{-1})) = W^2 U(q_h q_t^{-1}).
-    % Source: SCP10 Section 7 endpoint-pair contraction; the open-boundary
-    % version keeps the single crossing factors of the preceding definition.
-    % Ink-to-index: left open leg is beta_h; right open leg is beta_t.
-    % The joined virtual leg is summed. Both panels have two open physical
-    % endpoint indices; neither panel includes or sums a crossing label.
-    \begin{tenkzequation}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=3, bonds=none]
-            \tn[at=(1,1), name=openHeadFactor,
-                ports={180:physical:$\beta_h$,0:virtual}]{$U(q_h)W$}
-            \tn[at=(1,3), name=openTailFactor,
-                ports={180:virtual,0:physical:$\beta_t$}]{$WU(q_t^{-1})$}
-            \tnwire{openHeadFactor.0}{openTailFactor.180}
-        \end{tenkz}
-        $=$
-        \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-            \tn[at=(1,1), name=openInternalFactor,
-                ports={180:physical:$\beta_h$,0:physical:$\beta_t$}]
-            {$W^2U(q_hq_t^{-1})$}
-        \end{tenkz}
-    \end{tenkzequation}
-\end{proof}
-
-\begin{lemma}[Internal multiplicity restoration]%
-    \label{thm:peps_open_sector_internal_restoration}
-    \lean{TNLean.PEPS.graphRegionInternalBondSlice_blockFourthRootWeight}
-    \leanok
-    \uses{def:peps_open_sector_embedding,thm:peps_full_multiplicity_bond_map}
-    Let $I$ be finite, $d_i>0$, and let
-    $D_i:G\to\operatorname{Mat}_{d_i}(\mathbb C)$ be representations.
-    Put $X=\coprod_i\{0,\ldots,d_i-1\}$,
-    $U(g)=\bigoplus_iD_i(g)$ and $W=\bigoplus_i d_i^{1/4}I_{d_i}$.
-    Let $A$ be the weighted averaging-site family, and set
-    $\psi=\mathcal S_{R,\sigma}\mathcal C_R(A)\ket{\theta}$.
-    For arbitrary $R,\theta,\sigma$,
-    \begin{align}
-        \psi & \in\operatorname{im}\bigotimes_{f\in E_R}E_X, \\
-        \left[\left(\bigotimes_{f\in E_R}F\right)\psi\right](\beta')
-             & =\sum_{q:R\to G}c_R(\theta,\sigma;q)
-        \prod_{f=(t,h)\in E_R}
-        U'(q_hq_t^{-1})_{\beta'_{h,f},\beta'_{t,f}},
-        \label{eq:peps_open_sector_internal_restoration}
-    \end{align}
-    where $F$ is the full endpoint multiplicity-restoring map with
-    multiplicity $d_i$ in sector $i$, and
-    $U'(g)=\bigoplus_i(D_i(g)\otimes I_{d_i})$.
-    The coefficients $c_R$ still use the original $U,W,\theta,\sigma$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_open_sector_weighted_slice,thm:peps_coherent_multiplicity_transport}
-    Since $WU(g)=U(g)W$ and $W^2U(g)=\bigoplus_i\sqrt{d_i}\,D_i(g)$, applying
-    Lemma~\ref{thm:peps_coherent_multiplicity_transport} to
-    Lemma~\ref{thm:peps_open_sector_weighted_slice} with coefficients
-    $c_R(\theta,\sigma;q)$ and internal bond labels $q_hq_t^{-1}$ yields both
-    $\psi\in\operatorname{im}\bigotimes_{f\in E_R}E_X$ and~(\ref{eq:peps_open_sector_internal_restoration}).
-\end{proof}
-
-\begin{lemma}[Matching sectors throughout a regional range]%
-    \label{thm:peps_open_sector_regional_support}
-    \lean{TNLean.PEPS.regionInternalBondSlice_mem_matchingSectorRange,
-        TNLean.PEPS.regionGroundSpace_apply_eq_zero_of_internal_sector_ne}
-    \leanok
-    With $U,W,X$ as in Lemma~\ref{thm:peps_open_sector_internal_restoration}
-    and site enumerations $e_v:X^{\operatorname{Inc}(v)}\cong\{0,\ldots,p-1\}$,
-    let $A$ be the resulting numbered weighted averaging tensor. For any region
-    $R$, crossing labels $\sigma$, and $\psi\in\mathcal G_R(A)$,
-    \begin{align}
-        \mathcal S_{R,\sigma}\psi
-        \in\operatorname{im}\bigotimes_{f\in E_R}E_X,
-        \label{eq:peps_open_sector_regional_support}
-    \end{align}
-    so $\psi$ vanishes whenever the two endpoints of some $f\in E_R$ lie in
-    different sectors.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_open_sector_internal_restoration,thm:peps_open_sector_coordinate_support}
-    Since $\mathcal G_R(A)=\spn\{\mathcal C_R(A)\ket{\theta}:\theta\}$,
-    linearity of $\mathcal S_{R,\sigma}$ and
-    Lemma~\ref{thm:peps_open_sector_internal_restoration} yield~(\ref{eq:peps_open_sector_regional_support});
-    Lemma~\ref{thm:peps_open_sector_coordinate_support} then gives vanishing
-    at any configuration with a mismatched internal bond $f\in E_R$.
-\end{proof}
-
-\begin{lemma}[Product bond support of every parent ground vector]%
-    \label{thm:peps_open_sector_parent_support}
-    \lean{TNLean.PEPS.regionParentGroundSpace_apply_eq_zero_of_sector_ne,
-        TNLean.PEPS.regionParentGroundSpace_mem_product_matchingSectorRange}
-    \leanok
-    Let $A$ and $e_v$ be as in Lemma~\ref{thm:peps_open_sector_regional_support},
-    and suppose every $f=(t,h)\in E$ has $\{t,h\}\subseteq R_i$ for some
-    $R_i\in\mathcal R$. Then every $\psi\in\mathcal P_{\mathcal R}(A)$ vanishes
-    whenever any bond $f\in E$ has mismatched endpoint sectors; equivalently,
-    the bond-regrouped vector $\widetilde\psi$ satisfies
-    \begin{align}
-        \widetilde\psi\in\operatorname{im}
-        \bigotimes_{f\in E}E_X,
-        \label{eq:peps_open_sector_parent_support}
-    \end{align}
-    without assuming irreducibility or completeness of the $D_i$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_open_sector_regional_support,thm:peps_open_sector_coordinate_support}
-    If $f\in E$ has mismatched endpoint sectors, pick $R_i\in\mathcal R$ with
-    $f\in E_{R_i}$; the exterior slice of $\psi\in\mathcal P_{\mathcal R}(A)$
-    lies in $\mathcal G_{R_i}(A)$ and hence vanishes at that configuration by
-    Lemma~\ref{thm:peps_open_sector_regional_support}. By~(\ref{eq:peps_open_sector_inclusion_support})
-    in Lemma~\ref{thm:peps_open_sector_coordinate_support}, this vanishing is
-    equivalent to~(\ref{eq:peps_open_sector_parent_support}).
-\end{proof}
-% The product-support conclusion permits the supported multiplicity map to
-% agree with its ambient isometric extension on every source parent vector.
-% It does not compare the source and target regional constraints across a
-% boundary. That comparison must retain the factors in
-% eq:peps_open_sector_boundary_factors and is not claimed here.
+The internal-slice factorization and product-support consequences for regional
+and parent ground spaces are established in full native edge-orientation
+generality in Section~\ref{sec:peps_oriented_open_contractions}
+(Lemma~\ref{thm:peps_oriented_parent_support}) and
+Section~\ref{sec:peps_oriented_copy_parent_transport}
+(Lemma~\ref{thm:peps_oriented_copy_parent_inverses}).

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondRegionBlocks
+import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
 
 /-!
 # Whole-graph physical bond coordinates

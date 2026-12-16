@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
-import TNLean.PEPS.ParentHamiltonian.GInjective.GraphOpenCopyTransport
 import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBoundaryTransport
 import TNLean.PEPS.ParentHamiltonian.GInjective.MixedPhysicalProductMap
 import TNLean.PEPS.Injectivity.SemiRegular.BlockMultiplicityRepresentation
@@ -72,11 +71,24 @@ end Transpose
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}
+private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
-variable {G : Type*} [Group G] [Fintype G]
-
 variable {I : Type*} [Fintype I] [DecidableEq I]
+
+/-- The actual regional multiplicity matrix: full maps on internal bonds and
+one-ended filters on crossing bonds, with their exterior coordinates fixed. -/
+def graphRegionCopyMatrix (d m : I → ℕ) (R : Finset V)
+    (γ : RB (Γ := Γ) R → Σ i, Fin (d i) × Fin (m i)) :
+    Matrix ((RB (Γ := Γ) R → Σ i, Fin (d i) × Fin (m i)) ×
+        (RI (Γ := Γ) R → (Σ i, Fin (d i) × Fin (m i)) × (Σ i, Fin (d i) × Fin (m i))))
+      ((RB (Γ := Γ) R → Σ i, Fin (d i)) ×
+        (RI (Γ := Γ) R → (Σ i, Fin (d i)) × (Σ i, Fin (d i)))) ℂ :=
+  mixedPhysicalProductMatrix
+    (fun e => multiplicityBoundaryMap (fun i => Fin (d i)) (fun i => Fin (m i))
+      (fun _ => 1) (γ e))
+    (fun _ => fullMultiplicityBondMap (fun i => Fin (d i)) (fun i => Fin (m i)))
+
+variable {G : Type*} [Group G] [Fintype G]
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] in
 /-- An internal repeated factor is pulled back to the original weighted one. -/
@@ -89,18 +101,18 @@ theorem graphOrientedOpenInternalFactor_copy_adjoint
         (blockMultiplicityRootWeight d m) o R q e := by
   let : ∀ i, Nonempty (Fin (m i)) := fun i => ⟨⟨0, hm i⟩⟩
   unfold graphOrientedOpenInternalFactor
-  cases o e.1
+  cases o e.val
   · simp only [Bool.false_eq_true, ↓reduceIte, one_pow, Matrix.one_mul,
       blockMultiplicityRootWeight_sq_mul]
     simpa [blockMultiplicityRepresentation] using fullMultiplicityBondMap_adjoint_mulVec_repeated
       (fun i => Fin (d i)) (fun i => Fin (m i))
-      (fun i => D i (q ⟨e.1.1.2, e.2.2⟩ * (q ⟨e.1.1.1, e.2.1⟩)⁻¹))
+      (fun i => D i (q ⟨e.val.val.2, e.property.2⟩ * (q ⟨e.val.val.1, e.property.1⟩)⁻¹))
   · simp only [↓reduceIte, one_pow, Matrix.one_mul,
       blockMultiplicityRootWeight_sq_mul]
     simpa [blockMultiplicityRepresentation] using
       fullMultiplicityBondMap_adjoint_mulVec_repeated_transpose
       (fun i => Fin (d i)) (fun i => Fin (m i))
-      (fun i => D i (q ⟨e.1.1.1, e.2.1⟩ * (q ⟨e.1.1.2, e.2.2⟩)⁻¹))
+      (fun i => D i (q ⟨e.val.val.1, e.property.1⟩ * (q ⟨e.val.val.2, e.property.2⟩)⁻¹))
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] in
 /-- The adjoint of a crossing filter preserves the actual weighted boundary
@@ -121,29 +133,31 @@ theorem graphOrientedOpenBoundaryFactor_copy_adjoint
     exact_mod_cast (Real.sqrt_pos.mpr (Real.sqrt_pos.mpr (by exact_mod_cast hm i))).ne'
   funext x
   unfold graphOrientedOpenBoundaryFactor
-  by_cases ht : e.1.1.1 ∈ R
-  · cases o e.1
+  by_cases ht : e.val.val.1 ∈ R
+  · cases o e.val
     · simp only [dite_eq_left ht, Bool.false_eq_true, ↓reduceIte, Matrix.one_mul,
       Pi.smul_apply, smul_eq_mul, blockMultiplicityRootWeight_mul]
       exact multiplicityBoundaryMap_adjoint_tail (fun i => Fin (d i)) (fun i => Fin (m i))
         (fun i => (Real.sqrt (Real.sqrt (m i : ℝ)) : ℂ)) hc
-        (fun i => D i (q ⟨e.1.1.1, ht⟩)⁻¹) γ θ x
+        (fun i => D i (q ⟨e.val.val.1, ht⟩)⁻¹) γ θ x
     · simp only [dite_eq_left ht, ↓reduceIte, Matrix.mul_one, Pi.smul_apply, smul_eq_mul,
       mul_blockMultiplicityRootWeight]
       exact multiplicityBoundaryMap_adjoint_head (fun i => Fin (d i)) (fun i => Fin (m i))
         (fun i => (Real.sqrt (Real.sqrt (m i : ℝ)) : ℂ)) hc
-        (fun i => D i (q ⟨e.1.1.1, ht⟩)) γ θ x
-  · cases o e.1
+        (fun i => D i (q ⟨e.val.val.1, ht⟩)) γ θ x
+  · cases o e.val
     · simp only [dite_eq_right ht, Bool.false_eq_true, ↓reduceIte, Matrix.mul_one,
       Pi.smul_apply, smul_eq_mul, mul_blockMultiplicityRootWeight]
       exact multiplicityBoundaryMap_adjoint_head (fun i => Fin (d i)) (fun i => Fin (m i))
         (fun i => (Real.sqrt (Real.sqrt (m i : ℝ)) : ℂ)) hc
-        (fun i => D i (q ⟨e.1.1.2, (e.2.resolve_left (fun h' => ht h'.1)).2⟩)) γ θ x
+        (fun i => D i (q ⟨e.val.val.2, (e.property.resolve_left (fun h' => ht h'.1)).2⟩))
+        γ θ x
     · simp only [dite_eq_right ht, ↓reduceIte, Matrix.one_mul, Pi.smul_apply, smul_eq_mul,
       blockMultiplicityRootWeight_mul]
       exact multiplicityBoundaryMap_adjoint_tail (fun i => Fin (d i)) (fun i => Fin (m i))
         (fun i => (Real.sqrt (Real.sqrt (m i : ℝ)) : ℂ)) hc
-        (fun i => D i (q ⟨e.1.1.2, (e.2.resolve_left (fun h' => ht h'.1)).2⟩)⁻¹) γ θ x
+        (fun i => D i (q ⟨e.val.val.2, (e.property.resolve_left (fun h' => ht h'.1)).2⟩)⁻¹)
+        γ θ x
 
 /-- The adjoint regional bond transformation sends every actual repeated
 open-region generator to a scalar multiple of an actual weighted generator.
@@ -188,18 +202,18 @@ theorem graphOrientedOpenInternalFactor_copy
       graphOrientedOpenInternalFactor (blockMultiplicityRepresentation d m D) 1 o R q e := by
   let : ∀ i, Nonempty (Fin (m i)) := fun i => ⟨⟨0, hm i⟩⟩
   unfold graphOrientedOpenInternalFactor
-  cases o e.1
+  cases o e.val
   · simp only [Bool.false_eq_true, ↓reduceIte, one_pow, Matrix.one_mul,
       blockMultiplicityRootWeight_sq_mul]
     simpa [blockMultiplicityRepresentation] using fullMultiplicityBondMap_mulVec_sqrt_blockDiagonal
       (fun i => Fin (d i)) (fun i => Fin (m i))
-      (fun i => D i (q ⟨e.1.1.2, e.2.2⟩ * (q ⟨e.1.1.1, e.2.1⟩)⁻¹))
+      (fun i => D i (q ⟨e.val.val.2, e.property.2⟩ * (q ⟨e.val.val.1, e.property.1⟩)⁻¹))
   · simp only [↓reduceIte, one_pow, Matrix.one_mul,
       blockMultiplicityRootWeight_sq_mul]
     simpa [blockMultiplicityRepresentation] using
       fullMultiplicityBondMap_mulVec_sqrt_blockDiagonal_transpose
       (fun i => Fin (d i)) (fun i => Fin (m i))
-      (fun i => D i (q ⟨e.1.1.1, e.2.1⟩ * (q ⟨e.1.1.2, e.2.2⟩)⁻¹))
+      (fun i => D i (q ⟨e.val.val.1, e.property.1⟩ * (q ⟨e.val.val.2, e.property.2⟩)⁻¹))
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] in
 /-- Each crossing filter sends the weighted one-ended physical factor to
@@ -218,29 +232,31 @@ theorem graphOrientedOpenBoundaryFactor_copy
   funext y
   rw [multiplicityBoundaryMap_mulVec, one_mul]
   unfold graphOrientedOpenBoundaryFactor
-  by_cases ht : e.1.1.1 ∈ R
-  · cases o e.1
+  by_cases ht : e.val.val.1 ∈ R
+  · cases o e.val
     · simp only [dite_eq_left ht, Bool.false_eq_true, ↓reduceIte, Matrix.one_mul,
       blockMultiplicityRootWeight_mul]
       exact (multiplicityBoundaryMap_tail (fun i => Fin (d i)) (fun i => Fin (m i))
         (fun i => (Real.sqrt (Real.sqrt (m i : ℝ)) : ℂ))
-        (fun i => D i (q ⟨e.1.1.1, ht⟩)⁻¹) γ y θ).symm
+        (fun i => D i (q ⟨e.val.val.1, ht⟩)⁻¹) γ y θ).symm
     · simp only [dite_eq_left ht, ↓reduceIte, Matrix.mul_one, mul_blockMultiplicityRootWeight]
       simpa [blockMultiplicityRepresentation, mul_comm] using
         (multiplicityBoundaryMap_head (fun i => Fin (d i)) (fun i => Fin (m i))
           (fun i => (Real.sqrt (Real.sqrt (m i : ℝ)) : ℂ))
-          (fun i => D i (q ⟨e.1.1.1, ht⟩)) γ y θ).symm
-  · cases o e.1
+          (fun i => D i (q ⟨e.val.val.1, ht⟩)) γ y θ).symm
+  · cases o e.val
     · simp only [dite_eq_right ht, Bool.false_eq_true, ↓reduceIte, Matrix.mul_one,
       mul_blockMultiplicityRootWeight]
       simpa [blockMultiplicityRepresentation, mul_comm] using
         (multiplicityBoundaryMap_head (fun i => Fin (d i)) (fun i => Fin (m i))
           (fun i => (Real.sqrt (Real.sqrt (m i : ℝ)) : ℂ))
-          (fun i => D i (q ⟨e.1.1.2, (e.2.resolve_left (fun h' => ht h'.1)).2⟩)) γ y θ).symm
+          (fun i => D i (q ⟨e.val.val.2, (e.property.resolve_left (fun h' => ht h'.1)).2⟩))
+          γ y θ).symm
     · simp only [dite_eq_right ht, ↓reduceIte, Matrix.one_mul, blockMultiplicityRootWeight_mul]
       exact (multiplicityBoundaryMap_tail (fun i => Fin (d i)) (fun i => Fin (m i))
         (fun i => (Real.sqrt (Real.sqrt (m i : ℝ)) : ℂ))
-        (fun i => D i (q ⟨e.1.1.2, (e.2.resolve_left (fun h' => ht h'.1)).2⟩)⁻¹) γ y θ).symm
+        (fun i => D i (q ⟨e.val.val.2, (e.property.resolve_left (fun h' => ht h'.1)).2⟩)⁻¹)
+        γ y θ).symm
 
 /-- The actual regional bond map sends a weighted open-region generator to
 an explicit superposition of actual repeated open-region generators. All
