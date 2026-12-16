@@ -29,6 +29,46 @@ and polar correction were proved in Chapter~\ref{ch:finite_site_reset}.
     all positive when $J\geq0$, $\Delta>0$, and $r\geq0$.
 \end{definition}
 
+\begin{lemma}[Site-generic two-sheet Gaussian filter and localized reset core]
+    \label{lem:peps_reset_localized_filter_core}
+    \lean{TNLean.PEPS.Approximation.regional_physicalBuffer_filter_twoSheet,
+        TNLean.PEPS.Approximation.reset_localized_filter_of_supported_gaussian}
+    \leanok
+    \uses{thm:peps_reset_regional_filter_explicit,def:lattice_reset_constants,def:peps_frame_sheet_swap}
+    Let $\iota$ be a finite site set, $q\ge0$, $H$ a Hermitian Hamiltonian on
+    $(\mathbb C^q)^{\otimes\iota}$ with unique unit ground state $\Omega$ and
+    spectral gap $\Delta>0$, $R,C_0\subseteq\iota$ disjoint with
+    $I_\Omega(R:C_0)\le b$ ($b\ge0$), $r\ge0$, and $t:\mathcal X_\iota\times\mathcal X_\iota\simeq N$
+    any two-sheet coordinate bijection. Write $K,F$ for the doubled
+    Hamiltonian and regional swap $F_R$ in $t$-coordinates, and
+    $\Psi=\Omega\otimes\Omega$, $\Phi=F\Psi$.
+    \begin{enumerate}
+        \item There exist a buffer contraction $W$ on the two copies of
+              $Q=(R\cup C_0)^c$ and $z\ge e^{-2b}$ such that for every
+              $L\ge1$, with $B_*=1+b+\log L$, variance
+              $\eta=A(\Delta,r)B_*$, and cutoff $T=T_0(\Delta,r)B_*$, the
+              truncated Gaussian intertwiner $M_{\mathrm{tr}}$ between
+              $FKF^*$ and $K$ applied to $I\otimes W$ obeys
+              $\|M_{\mathrm{tr}}\Psi-z\Phi\|,\|M_{\mathrm{tr}}^*\Phi-z\Psi\|\le 3e^{-10b}L^{-r}$.
+        \item If $L\ge1$, $C_g,c_J\ge0$, $0\le n\le L^2$, and
+              $vT_0(\Delta,r)+15+r\le K_0/2$, and for every buffer operator
+              $W$ some operator $M$ satisfying a predicate $\mathcal P$ obeys
+              $\|M\|\le\|W\|$ and
+              $\|M-M_{\mathrm{tr}}\|\le\|W\|C_gn(1+c_JnT)\exp(vT-\tfrac12\lceil K_0B_*\rceil)$,
+              then there exist $z\ge e^{-2b}$ and a contraction $M$ satisfying
+              $\mathcal P$ with
+              $\|M\Psi-z\Phi\|,\|M^*\Phi-z\Psi\|\le\bigl(C_g(1+c_J)(1+T_0(\Delta,r))+3\bigr)e^{-10b}L^{-r}$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_reset_regional_filter_explicit}
+    Item~1 transports Theorem~\ref{thm:peps_reset_regional_filter_explicit}
+    from replica coordinates $\iota\sqcup\iota$ along the bijection $t$,
+    rewriting the placed buffer operator as $I\otimes W$ in the splitting
+    coordinates. Item~2 combines item~1 with the localization error bound at
+    $\ell=\lceil K_0B_*\rceil$ and $\mu=1/2$ via the triangle inequality.
+\end{proof}
+
 \begin{lemma}[The localized filter, with explicit constants]
     \label{thm:peps_reset_localized_filter_explicit}
     \lean{ManyBody.SquareInteraction.reset_localized_filter}

@@ -477,6 +477,43 @@ with marginals taken in the final normalized vector of
     $l_{j,i}=(s_{j,i}+b)^{-a_j/2}=\max\{p_{j,i}/\lambda_j,b\}^{-a_j/2}>0$, so $[K_j,\rho_j]=0$. Since $t\mapsto\log\max\{t/\lambda_j,b\}$ is $1$-Lipschitz in $\log t$ on $(0,\infty)$, multiplying by $a_j/2$ gives (\ref{eq:peps_patch_filter_log_ratio}).
 \end{proof}
 
+\begin{lemma}[Site-generic regularized patch minimizer energy and marginal closeness]
+    \label{lem:peps_regularized_patch_minimizer_core}
+    \lean{TNLean.PEPS.Approximation.regularizedPatch_minimizer_energy_le_crossingSum,
+        TNLean.PEPS.Approximation.normalizedRegularizedPatchMarginal_sub_regionState_le_one_sixteenth}
+    \leanok
+    \uses{def:peps_regularized_patch_objective,def:peps_regularized_patch_minimum,def:peps_patch_canonical_marginal,thm:peps_gap_marginal_one_sixteenth}
+    Let $V$ be a finite linearly ordered site set, $q\in\mathbb N$, and
+    $\Psi\in(\mathbb C^q)^{\otimes V}$ a unit vector.
+    \begin{enumerate}
+        \item Let $H=\sum_i T_i$ be a finite sum of Hermitian operators
+              supported on $S_i\subseteq V$ with $\|T_i\|\le J$ and
+              $H\Psi=E_0\Psi$. Given a monotone chain $D_0\subseteq\cdots\subseteq D_{m-1}$
+              ($m\ge1$) such that each $S_i$ crosses at most one $D_j$, weights
+              $a_j=\kappa/m$ ($0<\kappa\le1$), and $b>0$, every feasible
+              minimizer $x\in\mathcal D$ of the regularized patch objective
+              produces a normalized output $\phi=\widehat\Psi(x)$ satisfying
+              $\operatorname{Re}\langle\phi,H\phi\rangle-E_0\le
+                  \sum_{j=0}^{m-1}(\kappa/m)^2\sum_{S_i\text{ crossing }D_j}q^{2|S_i\cap D_j|}J$.
+        \item If $H$ is Hermitian with unique unit ground state $\Psi$ and
+              spectral gap $\Delta>0$, and a feasible regularized output
+              $\phi=\widehat\Psi(x)$ (for any non-negative weights $a_j\ge0$
+              and $b>0$) satisfies
+              $\operatorname{Re}\langle\phi,H\phi\rangle-E_0\le\Delta/1024$,
+              then for every $R\subseteq V$ the reduced marginal satisfies
+              $\|\rho_R^{\phi}-\rho_R^{\Psi}\|_1\le 1/16$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_patch_minimum_filter_log_ratio,thm:peps_ordered_patch_normalized_coordinates,thm:peps_patch_factor_chain_list,thm:peps_gap_marginal_one_sixteenth,thm:peps_regional_basis_relabelling}
+    Item~1 converts the minimizing patch output into the ordered chain filter
+    state, invokes the log-ratio bound of Lemma~\ref{thm:peps_patch_minimum_filter_log_ratio},
+    and applies the sharp single-crossing chain energy inequality. Item~2
+    combines unit normalization of $\widehat\Psi(x)$ with
+    Lemma~\ref{thm:peps_gap_marginal_one_sixteenth} and the identity-relabelling
+    marginal identification.
+\end{proof}
+
 \begin{lemma}[Energy of a minimizing nested patch output]
     \label{thm:peps_nested_patch_minimizer_energy}
     \lean{ManyBody.SquareInteraction.nestedPatch_minimizer_energy_le}
