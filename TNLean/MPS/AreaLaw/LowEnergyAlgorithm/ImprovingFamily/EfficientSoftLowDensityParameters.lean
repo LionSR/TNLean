@@ -305,4 +305,89 @@ theorem soft_low_density_calibrated_losses {w eta mu E t T Msoft xi tau g Cc D R
   refine ⟨hhwin, by linarith, by linarith, by linarith, hrho1, by linarith, by linarith,
     by linarith, hDD⟩
 
+/-- A precision `ξ ≤ w⁴ / (80000 (M + 8))` makes the perturbation loss at most `1 / 1000` for
+every declared band ceiling `η_max ≥ 0`, norm ceiling `M ≥ η_max + 34`, cutoff
+`|c| ≤ η_max + 34`, and norm `R ≤ M + 2`. Numerical auxiliary to ALVV, arXiv:1602.08828v2,
+`t:aisgaplessefficient`, lines 1446–1457. -/
+theorem softWindowPerturbationLoss_le_of_band {R xi w c M etaMax : ℝ}
+    (hw : 0 < w) (hw1 : w ≤ 1) (hetaMax : 0 ≤ etaMax) (hM : etaMax + 34 ≤ M)
+    (hR : R ≤ M + 2) (hc : |c| ≤ etaMax + 34) (hxi : 0 < xi) (hxi1 : xi ≤ 1)
+    (hxiw : xi ≤ w ^ 4 / (80000 * (M + 8))) :
+    softWindowPerturbationLoss R xi w c ≤ 1 / 1000 := by
+  unfold softWindowPerturbationLoss
+  set X := c - min (c - 1) (-(R + xi)) with hX
+  have hcabs := abs_le.mp hc
+  have hX1 : X ≤ M + etaMax + 37 := by
+    rcases min_choice (c - 1) (-(R + xi)) with h | h <;> rw [hX, h] <;>
+      linarith only [hcabs.2, hR, hxi1, hM, hetaMax]
+  have hX0 : 0 ≤ X := by
+    have hmin := min_le_left (c - 1) (-(R + xi))
+    rw [hX]
+    linarith only [hmin]
+  have hceil : (⌈X / (2 * xi)⌉₊ : ℝ) ≤ X / (2 * xi) + 1 :=
+    (Nat.ceil_lt_add_one (by positivity)).le
+  have hdenw : w ^ 2 / 4 ≤ (w / 2 + xi) ^ 2 := by nlinarith only [hw, hxi]
+  have hw2 : 0 < w ^ 2 / 4 := by positivity
+  calc (⌈X / (2 * xi)⌉₊ : ℝ) * (2 * xi) ^ 2 / (w / 2 + xi) ^ 2
+      ≤ (X / (2 * xi) + 1) * (2 * xi) ^ 2 / (w ^ 2 / 4) :=
+        div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_right hceil (by positivity))
+          hw2 hdenw
+    _ = (8 * X * xi + 16 * xi ^ 2) / w ^ 2 := by
+        field_simp [hw.ne', hxi.ne']
+        ring
+    _ ≤ 8 * (M + etaMax + 39) * xi / w ^ 2 := by
+        apply div_le_div_of_nonneg_right _ (by positivity)
+        nlinarith only [hX1, hxi, hxi1]
+    _ ≤ 8 * (M + etaMax + 39) * (w ^ 4 / (80000 * (M + 8))) / w ^ 2 := by
+        apply div_le_div_of_nonneg_right _ (by positivity)
+        exact mul_le_mul_of_nonneg_left hxiw (by linarith only [hM, hetaMax])
+    _ = (M + etaMax + 39) * w ^ 2 / (10000 * (M + 8)) := by
+        have hM8 : M + 8 ≠ 0 := by linarith only [hM, hetaMax]
+        field_simp [hw.ne', hM8]
+        ring
+    _ ≤ 1 / 1000 := by
+        rw [div_le_div_iff₀ (by linarith only [hM, hetaMax]) (by norm_num)]
+        have hw2' : w ^ 2 ≤ 1 := by nlinarith only [hw, hw1]
+        have hpos : 0 ≤ M + etaMax + 39 := by linarith only [hM, hetaMax]
+        nlinarith only [hw2', hpos, hM, hetaMax]
+
+/-- The shrinking buffer `w(N) = min 1 (μ / (3 log (N + 2)))` matching the `μ / log n` window
+shift of ALVV, arXiv:1602.08828v2, `t:aisgaplessefficient`, lines 1424–1437. -/
+noncomputable def shrinkingBuffer (mu : ℝ) (N : ℕ) : ℝ :=
+  min 1 (mu / (3 * Real.log ((N : ℝ) + 2)))
+
+private lemma half_le_log_add_two (N : ℕ) : (1 / 2 : ℝ) ≤ Real.log ((N : ℝ) + 2) :=
+  (by linarith only [Real.log_two_gt_d9] : (1 / 2 : ℝ) ≤ Real.log 2).trans
+    (Real.log_le_log (by norm_num) (by linarith only [Nat.cast_nonneg (α := ℝ) N]))
+
+/-- Positivity, unit ceiling, window-shift bound, exact asymptotic window width, and linear
+inverse-buffer bound for `shrinkingBuffer mu N`. Numerical auxiliary to ALVV,
+arXiv:1602.08828v2, `t:aisgaplessefficient`, lines 1424–1437. -/
+theorem shrinkingBuffer_bounds {mu : ℝ} (hmu : 0 < mu) (N : ℕ) :
+    0 < shrinkingBuffer mu N ∧ shrinkingBuffer mu N ≤ 1 ∧
+      3 * shrinkingBuffer mu N ≤ mu / Real.log ((N : ℝ) + 2) ∧
+      (mu ≤ 3 * Real.log ((N : ℝ) + 2) →
+        3 * shrinkingBuffer mu N = mu / Real.log ((N : ℝ) + 2)) ∧
+      1 + (shrinkingBuffer mu N)⁻¹ ≤ (4 + 3 / mu) * Real.log ((N : ℝ) + 2) := by
+  set L := Real.log ((N : ℝ) + 2)
+  have hL : (1 / 2 : ℝ) ≤ L := half_le_log_add_two N
+  have hL0 : 0 < L := by linarith only [hL]
+  refine ⟨lt_min zero_lt_one (div_pos hmu (by positivity)), min_le_left _ _, ?_, ?_, ?_⟩
+  · have hmul : 3 * shrinkingBuffer mu N ≤ 3 * (mu / (3 * L)) :=
+      mul_le_mul_of_nonneg_left (min_le_right _ _) (by norm_num)
+    have hsimp : 3 * (mu / (3 * L)) = mu / L := by field_simp [hL0.ne']
+    linarith only [hmul, hsimp]
+  · intro hle
+    have heq : shrinkingBuffer mu N = mu / (3 * L) :=
+      min_eq_right ((div_le_one (by positivity)).mpr hle)
+    rw [heq]; field_simp [hL0.ne']
+  · rcases min_choice 1 (mu / (3 * L)) with h | h
+    · change 1 + (min 1 (mu / (3 * L)))⁻¹ ≤ (4 + 3 / mu) * L
+      rw [h, inv_one]
+      have hpos : 0 ≤ (3 / mu) * L := by positivity
+      nlinarith only [hL, hpos]
+    · change 1 + (min 1 (mu / (3 * L)))⁻¹ ≤ (4 + 3 / mu) * L
+      rw [h, inv_div, show 3 * L / mu = (3 / mu) * L by ring]
+      linarith only [hL]
+
 end TNLean.MPS.AreaLaw.ALVV
