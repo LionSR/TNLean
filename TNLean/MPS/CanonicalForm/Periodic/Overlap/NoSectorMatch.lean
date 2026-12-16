@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
-import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.GaugePhase
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import Mathlib.Algebra.Module.Equiv.Basic
 
 /-!

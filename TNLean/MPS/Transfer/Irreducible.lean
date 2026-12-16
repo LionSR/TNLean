@@ -13,9 +13,7 @@ import TNLean.MPS.Transfer.Irreducible.BlockingViaAdjoint
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import TNLean.MPS.Transfer.Irreducible.FixedPointProjection
 import TNLean.MPS.Transfer.Irreducible.Periodic
-import TNLean.MPS.Transfer.Irreducible.PeriodicBlocking
 import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 import TNLean.MPS.Transfer.Irreducible.PerronGauge
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-import TNLean.MPS.Transfer.Irreducible.TransferPeripheral
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge

@@ -12,7 +12,6 @@ import TNLean.MPS.CanonicalForm.Periodic.Overlap.CornerContraction
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.GlobalGauge
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.NoSectorMatch
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.NormalizedSelfOverlap
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicMPSNormLowerBound
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicRayUnitOverlap
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorContraction

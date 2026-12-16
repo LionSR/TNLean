@@ -8,7 +8,6 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.Transfer.Spectrum
 
-import TNLean.MPS.Transfer.Spectrum.AsymptoticDecomposition
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap

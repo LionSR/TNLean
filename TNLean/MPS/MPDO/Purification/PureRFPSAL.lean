@@ -9,7 +9,7 @@ import QICLean.Kraus.Transfer
 import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
 import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-import TNLean.MPS.Transfer.TransferMatrix
+import TNLean.MPS.Transfer.ObservableTransfer
 
 /-!
 # Renormalization fixed points saturate the area law

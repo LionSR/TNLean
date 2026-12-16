@@ -5,12 +5,19 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicSectorExpectations
 import TNLean.MPS.Tensor.Defs
-import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulPeriodicGroundSpace
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
 
 /-!
 # Ground states of parent interactions for faithful stationary generators
 
+A trace-preserving tensor with a positive-definite stationary matrix has a
+finite reducing decomposition into irreducible periodic corners whose isometric
+resolution identifies every finite MPS boundary space, including at length zero
+(`exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint`).
 A positive interaction with eventual exact open kernels contains the generated
 stationary state in its zero-energy face. For faithful normalized stationary
 generators, a positive blocking length and a nonempty finite family of faithful
@@ -19,16 +26,19 @@ combination of their states transported to the original lattice, and every pure
 zero-energy state is one such constituent. No translation invariance of a
 competing state or purity of the generated state is assumed.
 
-**Scope restriction (supplied stationary generators):** The theorems in this
-module take a normalized tensor and a faithful stationary matrix as input.
+**Scope restriction (supplied faithful stationary generators):**
+`exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint`
+and `exists_parentGroundStateFace_classification_of_leftCanonical_of_posDef_fixedPoint`
+take a normalized tensor and a faithful stationary matrix as input.
 Constructing minimal faithful generators from an arbitrary raw GVBS
 boundary-limit presentation is formalized in `BoundaryLimitNormalization`,
 `MinimalAuxiliaryAlgebra`, and `GVBSMinimalGenerators`; see
-docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
+`docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex`.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.1,
-lines 907--925, Theorem 1.2, lines 933--947, and Section 3,
-lines 1394--1483.
+lines 907--925, Theorem 1.2, lines 933--947, Section 3, lines 1394--1483, and
+the finite support spaces at lines 1724--1738; Wolf, Proposition 6.11 and
+Theorem 6.13; DCCSP17, arXiv:1708.00029, Section 2.1.
 -/
 
 open MPTensor
@@ -38,6 +48,73 @@ open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
+
+section FaithfulPeriodicGroundSpace
+
+variable {α : Type*} [Fintype α] {D E : ℕ}
+
+/-- Left-canonical normalization passes through an isometric intertwiner.
+This is the trace-preserving compression identity used in DCCSP17,
+arXiv:1708.00029, Section 2.1, equation eq:unital. -/
+theorem _root_.MPTensor.IsLeftCanonical.of_isometry_intertwine
+    {A : MPTensor α (Fin D)} (hA : IsLeftCanonical A)
+    (B : MPTensor α (Fin E)) (V : Matrix (Fin D) (Fin E) ℂ)
+    (hV : Vᴴ * V = 1) (hInt : ∀ i, A i * V = V * B i) :
+    IsLeftCanonical B := by
+  change (∑ i : α, (B i)ᴴ * B i) = 1
+  have hGram (i : α) : (B i)ᴴ * B i = Vᴴ * ((A i)ᴴ * A i) * V := by
+    have h := congrArg (fun T => Tᴴ * T) (hInt i)
+    simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc,
+      ← Matrix.mul_assoc Vᴴ V (B i), hV, Matrix.one_mul] at h
+    simpa only [Matrix.mul_assoc] using h.symm
+  simp_rw [hGram]
+  rw [← Matrix.sum_mul, ← Matrix.mul_sum, hA, Matrix.mul_one, hV]
+
+/-- Normalized generators with a faithful stationary matrix have a literal
+periodic-sector presentation of every finite MPS support space. The isometries
+and both intertwining directions are retained. No sector separation or
+minimality is assumed. This is a consequence for supplied generating data in
+Nachtergaele, arXiv:cond-mat/9410110, Section 3, lines 1394--1483, and the finite
+support spaces at lines 1724--1738; it does not construct generators from a
+GVBS boundary limit. -/
+theorem exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint
+    [NeZero D] (A : MPTensor α (Fin D)) (hA : IsLeftCanonical A)
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
+    (hFix : Kraus.mapLM A ρ = ρ) :
+    ∃ r : ℕ, 0 < r ∧ ∃ (dim : Fin r → ℕ), (∀ j, 0 < dim j) ∧
+      ∃ (B : ∀ j, MPTensor α (Fin (dim j)))
+        (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ) (period : Fin r → ℕ),
+        (∀ j, IsPeriodic (period j) (B j)) ∧
+        (∀ j, (V j)ᴴ * V j = 1) ∧ (∑ j, V j * (V j)ᴴ) = 1 ∧
+        (∀ i j, i ≠ j → (V i)ᴴ * V j = 0) ∧
+        (∀ j i, A i * V j = V j * B j i) ∧
+        (∀ j i, (V j)ᴴ * A i = B j i * (V j)ᴴ) ∧
+        (∀ j i, B j i = (V j)ᴴ * A i * V j) ∧
+        ∀ N, ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
+          ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
+              _).symm.toLinearMap) := by
+  classical
+  obtain ⟨r, dim, B, V, hdim, hiso, hsum, horth, hint, hco, hcorner, hirr, _hmpv⟩ :=
+    exists_irreducible_blockDecomp_with_isometry_of_hasInvariantProjectorClosure A
+      (hasInvariantProjectorClosure_of_leftCanonical_of_posDef_fixedPoint A hA hρ hFix)
+  have hr : 0 < r := by
+    by_contra hr
+    have hzero : r = 0 := Nat.eq_zero_of_not_pos hr
+    subst r
+    simp at hsum
+  let _ : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
+  have hperiod : ∀ j, ∃ m, IsPeriodic m (B j) := fun j =>
+    exists_isPeriodic_of_irreducible_of_isLeftCanonical (B j) (hirr j)
+      (hA.of_isometry_intertwine (B j) (V j) (hiso j) (hint j))
+  choose period hperiod using hperiod
+  refine ⟨r, hr, dim, hdim, B, V, period, hperiod, hiso, hsum, horth,
+    hint, hco, hcorner, ?_⟩
+  intro N
+  rw [map_groundSpace_toTensorFromBlocks_eq_iSup _ B (fun _ => one_ne_zero)]
+  exact map_groundSpace_eq_iSup_of_isometric_sector_resolution A B V hiso hsum hint N
+
+end FaithfulPeriodicGroundSpace
+
 variable {d D R : ℕ}
 
 /-- Eventual exact open kernels imply zero local energy for the generated

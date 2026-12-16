@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.Transfer.TransferMatrix
+import TNLean.MPS.Transfer.ObservableTransfer
 import TNLean.MPS.Tensor.Words.CyclicTrace
 import TNLean.MPS.Operator.Periodic.LPDO
 import TNLean.MPS.MPDO.Purification.PRFP

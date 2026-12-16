@@ -10,7 +10,6 @@ import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSumSelectors
 import TNLean.MPS.CanonicalForm.BlockSeparation.TraceSeparation
 import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteBlocking
 import TNLean.MPS.CanonicalForm.BlockSeparation.RepresentativeGroupedLemmaL
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.NormalizedSelfOverlap
 import TNLean.MPS.Tensor.Words.WordSpan
 import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 import TNLean.MPS.Transfer.Primitivity.Definitions

@@ -255,7 +255,7 @@ mathematical obstruction.
 
 ### Supported compression preserves positive lengths, not length zero
 
-- Location: `TNLean/MPS/CanonicalForm/Periodic/CyclicSectors/Compression.lean`
+- Location: `TNLean/MPS/CanonicalForm/Periodic/CyclicSectors/FixedAdjoint.lean`
 - Statement refuted: supported-projection compression gives heterogeneous
   `SameMPV₂` at all lengths.
 - Witness: the length-zero coefficient changes from `trace 1 = D` to

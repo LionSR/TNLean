@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import TNLean.MPS.CanonicalForm.BNT.Construction
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSumUniqueness
 import TNLean.MPS.CanonicalForm.BlockSeparation.Selectors
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.NormalizedSelfOverlap
 import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 
 /-!

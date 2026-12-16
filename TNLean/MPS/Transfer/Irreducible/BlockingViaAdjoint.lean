@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Tensor.Physical.BlockingTransfer
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import TNLean.MPS.Transfer.Irreducible.TransferPeripheral
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Channel.Peripheral.Irreducible.LetterShift
+import QICLean.Kraus.Transfer
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import QICLean.Channel.Peripheral.Spectrum.Spectrum
 
@@ -17,13 +19,56 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 The general adjoint-eigenvalue and primitivity lemmas live in
 `TNLean.Channel.Peripheral.AdjointSpectrum`. This file specializes them to
 `Matrix (Fin D) (Fin D) ℂ` equipped with the Frobenius inner product
-(induced by the identity matrix) and to MPS transfer maps.
+(induced by the identity matrix) and to MPS transfer maps, and records the
+word-level cyclic projection shift (`evalWord_mul_cyclicProj`).
 -/
 open scoped Matrix ComplexOrder MatrixOrder BigOperators
 
 namespace MPSTensor
 
 open Matrix Finset Complex
+
+section CyclicProjShift
+
+open scoped Fin.NatCast
+
+/-- **Word-level cyclic shift**: a word $A^w=K_{w_1}\cdots K_{w_\ell}$ of
+length $\ell$ moves each cyclic projection back by $\ell$ steps,
+$A^wP_k=P_{k-\ell}A^w$.  In particular a word of length $m$ commutes with
+every cyclic projection. -/
+theorem evalWord_mul_cyclicProj {r n m : ℕ} [NeZero m]
+    (K : Fin r → MatrixAlg n) (P : Fin m → MatrixAlg n)
+    (hproj : ∀ k, IsOrthogonalProjection (P k))
+    (hsum : ∑ k : Fin m, P k = 1)
+    (hcyclic : ∀ k : Fin m, Kraus.mapLM (ι := Fin r) (n := Fin n) K (P (k + 1)) = P k) :
+    ∀ (w : List (Fin r)) (k : Fin m),
+      Kraus.evalWord K w * P k = P (k - (w.length : Fin m)) * Kraus.evalWord K w := by
+  have hcyclicLM : ∀ k : Fin m, Kraus.mapLM K (P (k + 1)) = P k := fun k => hcyclic k
+  intro w
+  induction w with
+  | nil =>
+    intro k
+    simp
+  | cons v w ih =>
+    intro k
+    have hstep : K v * P (k - (w.length : Fin m)) =
+        P (k - (w.length : Fin m) - 1) * K v := by
+      have := Kraus.kraus_mul_cyclicProj K P hproj hsum hcyclicLM v
+        (k - (w.length : Fin m) - 1)
+      rwa [sub_add_cancel] at this
+    calc Kraus.evalWord K (v :: w) * P k
+        = K v * (Kraus.evalWord K w * P k) := by rw [Kraus.evalWord_cons, Matrix.mul_assoc]
+      _ = K v * (P (k - (w.length : Fin m)) * Kraus.evalWord K w) := by rw [ih k]
+      _ = (K v * P (k - (w.length : Fin m))) * Kraus.evalWord K w := by
+          rw [Matrix.mul_assoc]
+      _ = P (k - (w.length : Fin m) - 1) * (K v * Kraus.evalWord K w) := by
+          rw [hstep, Matrix.mul_assoc]
+      _ = P (k - ((v :: w).length : Fin m)) * Kraus.evalWord K (v :: w) := by
+          rw [Kraus.evalWord_cons]
+          congr 2
+          rw [List.length_cons, Nat.cast_add, Nat.cast_one, sub_sub]
+
+end CyclicProjShift
 
 /-!
 ## Frobenius adjoint of the transfer map

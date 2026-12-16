@@ -14,7 +14,6 @@ import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockDiagonalCommutant
 import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
 import TNLean.MPS.FundamentalTheorem.Arbitrary.ClassWeights
 import TNLean.MPS.FundamentalTheorem.Arbitrary.CompletelyReducible
-import TNLean.MPS.FundamentalTheorem.Arbitrary.EventualEquality
 import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
 import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
 import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeScalars
@@ -22,4 +21,3 @@ import TNLean.MPS.FundamentalTheorem.Arbitrary.Proportional
 import TNLean.MPS.FundamentalTheorem.Arbitrary.ReductionPair
 import TNLean.MPS.FundamentalTheorem.Arbitrary.ReductionPairOneBlock
 import TNLean.MPS.FundamentalTheorem.Arbitrary.WeightedStates
-import TNLean.MPS.FundamentalTheorem.Arbitrary.WeightedSums
