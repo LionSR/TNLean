@@ -26,9 +26,9 @@ For any rectangular matrix $P$ and supplied unitaries $U,X$ satisfying
 $UP=PX$, one has $[U,PP^*]=0$. Let $E$ project onto $\operatorname{ran}P$.
 The positive factor used on the original physical space is
 \begin{align}
-    Q&=(PP^*)^{1/2}+I-E,
-    \label{eq:symmetric_polar_factor}\\
-    P&=QW.
+    Q & =(PP^*)^{1/2}+I-E,
+    \label{eq:symmetric_polar_factor} \\
+    P & =QW.
     \label{eq:symmetric_polar_identity}
 \end{align}
 Functional calculus gives $[U,(PP^*)^{1/2}]=[U,E]=0$, hence $[U,Q]=0$.
@@ -48,7 +48,7 @@ parent projection then commutes with $U\otimes U$. The source's positive
 interaction
 \begin{align}
     h_\gamma
-        &=(Q_\gamma^{-1})^{\otimes2}h_0(Q_\gamma^{-1})^{\otimes2}
+     & =(Q_\gamma^{-1})^{\otimes2}h_0(Q_\gamma^{-1})^{\otimes2}
     \label{eq:symmetric_polar_interaction}
 \end{align}
 has the same commutation property. Each embedded local interaction
@@ -62,10 +62,9 @@ An arbitrary virtual unitary $X$ satisfying $UP=PX$ need not preserve the
 virtual contractions defining an MPS. Thus the rectangular covariance
 identity by itself is not substituted for the original MPS symmetry.
 
-\section{The proved single-block case}
-For a single already-injective block $A$, assume either the trace-preserving
-canonical normalization $\sum_i A_i^*A_i=I$ or its unital counterpart
-$\sum_i A_iA_i^*=I$, and exact invariance of its periodic
+\section{The proved single-block unital case}
+For a single already-injective block $A$ in the unital canonical normalization
+$\sum_i A_iA_i^*=I$, assume exact invariance of its periodic
 matrix product vectors under a unitary on-site representation. Then
 the fundamental theorem supplies a virtual similarity, and uniqueness of
 the canonical fixed point makes that similarity unitary up to a scalar.
@@ -75,18 +74,19 @@ a virtual unitary as an additional hypothesis. State symmetry also gives
 invariance of the original two-site boundary space. Hence both canonical
 parent projections and the positive interactions in
 (\ref{eq:symmetric_polar_interaction}) preserve the symmetry throughout
-the deformation. The derivation is proved in
-\path{TNLean/MPS/ParentHamiltonian/Deformation/InjectiveIsometricDeformationSymmetry.lean},
-and its parent-Hamiltonian consequences in the preceding symmetry module.
+the deformation. Both the virtual-unitary covariance derivation and its
+parent-Hamiltonian consequences are proved in
+\path{TNLean/MPS/ParentHamiltonian/Deformation/IsometricDeformationSymmetry.lean}.
 
 The normalization convention requires a coordinate qualification.
 For $P_{i,(a,b)}=A_i(a,b)$, the source's
 $\operatorname{tr}_{\mathrm{left}}(P^*P)=I_{\mathrm{right}}$ at line 653
-is $\sum_i A_i^*A_i=I$. The two proved cases are stated separately in their
-respective canonical orientations; the trace-preserving case matches this
-source convention. Both assume exact vector symmetry; invariance up to a
-phase is treated below for one or several blocks in the trace-preserving
-convention.
+is the dual trace-preserving condition $\sum_i A_i^*A_i=I$. That printed
+orientation is handled uniformly below for one or several blocks, including
+invariance up to a phase, in
+\path{TNLean/MPS/ParentHamiltonian/Deformation/BlockIsometricDeformationSymmetry.lean};
+the single-block unital statements above retain the dual orientation under
+exact vector symmetry.
 
 \section{The several-block case}
 Let $A^1,\dots,A^r$ be blocks of positive bond dimensions whose one-site
@@ -100,7 +100,7 @@ the original blocks to the twisted one. Such an automorphism permutes the
 blocks and is inner on each block. Hence the twist of block $\sigma(k)$
 is gauge equivalent to block $k$ for a permutation $\sigma$ preserving
 the bond dimensions. If every block satisfies $\sum_i A^{k\dagger}_i
-A^k_i=I$, which is the printed condition
+    A^k_i=I$, which is the printed condition
 $\operatorname{tr}_{\mathrm{left}}(P^\dagger P)=I$ for the
 block-diagonal $P$, each gauge may be taken unitary. The resulting joint
 virtual action, a block permutation composed with blockwise unitary
@@ -127,11 +127,11 @@ $\phi(y_w)=c_{|w|}\phi(x_w)$ for words $w$ of those lengths. Nondegeneracy
 against the spanning family $y$ makes the assignment $x_i\mapsto y_i$ a
 well-defined linear map $L$, and then
 \begin{align}
-    \phi(LX)&=c_1\phi(X),
-    \label{eq:spc11_phase_linear}\\
-    \phi(LX\,LY)&=c_2\phi(XY),
-    \label{eq:spc11_phase_quadratic}\\
-    \phi(LX\,LY\,LZ)&=c_3\phi(XYZ)
+    \phi(LX)         & =c_1\phi(X),
+    \label{eq:spc11_phase_linear}    \\
+    \phi(LX\,LY)     & =c_2\phi(XY),
+    \label{eq:spc11_phase_quadratic} \\
+    \phi(LX\,LY\,LZ) & =c_3\phi(XYZ)
     \label{eq:spc11_phase_cubic}
 \end{align}
 for all $X,Y,Z$. Pairing against $LZ$, which ranges over the whole algebra,

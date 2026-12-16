@@ -25,6 +25,5 @@ import TNLean.MPS.MPU.QuasiLocal.TwoSiteFiniteInverse
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteLocalAction
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteOutputSupport
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteQuasiLocalAction
-import TNLean.MPS.MPU.QuasiLocal.TwoSiteSuppliedWindow
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteSurjectivity
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteTranslationCovariance

@@ -9,7 +9,8 @@ import QICLean.Channel.KrausMap.KrausSupportAbsorption
 import QICLean.Kraus.Word
 import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.MPU.Index.FactorFreeSandwich
-import TNLean.MPS.MPU.Index.IndexContinuity
+import QICLean.Analysis.Topology.MatrixRankClosed
+import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.MPU.Index.IndexOfCanonicalForm
 import TNLean.MPS.MPU.Index.ReducedToHatTransport
 import TNLean.MPS.MPU.Simple.RectangularSourceRanks
@@ -327,6 +328,56 @@ theorem IsMPU.sourceRanks_blockOp_eq_factorFreeSandwich [Nonempty α]
   obtain ⟨hr', hℓ'⟩ := (hU.blockOp k hk0).sourceRanks_eq_of_mpo_eq hB hEq
   rw [factorFreeSandwich_eq_of_trace_pair _ L R hT]
   exact ⟨hr'.symm.trans hr, hℓ'.symm.trans hℓ⟩
+
+/-! ### Lower semicontinuity of source ranks -/
+
+omit [Fintype α] [DecidableEq α] in
+private theorem continuous_sourceCutM₁ :
+    Continuous (sourceCutM₁ : MPTensor (α × α) (Fin D) →
+      Matrix (α × Fin D) (Fin D × α) ℂ) := by
+  unfold sourceCutM₁
+  fun_prop
+
+omit [Fintype α] [DecidableEq α] in
+private theorem continuous_sourceCutM₂ :
+    Continuous (sourceCutM₂ : MPTensor (α × α) (Fin D) →
+      Matrix (Fin D × α) (α × Fin D) ℂ) := by
+  unfold sourceCutM₂
+  fun_prop
+
+omit [Fintype α] [DecidableEq α] in
+/-- The right source rank is lower semicontinuous along a continuous family of
+tensors. Source: arXiv:1703.09188, Proposition `prop:continuity-index`,
+lines 813--814. -/
+theorem lowerSemicontinuous_rightRank [Finite α]
+    {X : Type*} [TopologicalSpace X] {V : X → MPTensor (α × α) (Fin D)} (hV : Continuous V) :
+    LowerSemicontinuous (fun x => r[V x]) := by
+  have : Fintype α := Fintype.ofFinite α
+  change LowerSemicontinuous (fun x => (sourceCutM₁ (V x)).rank)
+  exact (continuous_sourceCutM₁.comp hV).lowerSemicontinuous_matrix_rank
+
+omit [Fintype α] [DecidableEq α] in
+/-- The left source rank is lower semicontinuous along a continuous family of
+tensors. Source: arXiv:1703.09188, Proposition `prop:continuity-index`,
+lines 813--814. -/
+theorem lowerSemicontinuous_leftRank [Finite α]
+    {X : Type*} [TopologicalSpace X] {V : X → MPTensor (α × α) (Fin D)} (hV : Continuous V) :
+    LowerSemicontinuous (fun x => ℓ[V x]) := by
+  have : Fintype α := Fintype.ofFinite α
+  change LowerSemicontinuous (fun x => (sourceCutM₂ (V x)).rank)
+  exact (continuous_sourceCutM₂.comp hV).lowerSemicontinuous_matrix_rank
+
+omit [Fintype α] [DecidableEq α] in
+/-- A continuous path of tensors has constant source ranks when their product
+is a fixed positive number. Source: arXiv:1703.09188,
+Proposition `prop:continuity-index`, lines 813--818. -/
+theorem sourceRanks_const_of_fixed_product [Finite α]
+    {V : unitInterval → MPTensor (α × α) (Fin D)} (hV : Continuous V)
+    (c : ℕ) (hc : 0 < c) (hprod : ∀ x, r[V x] * ℓ[V x] = c)
+    (x y : unitInterval) :
+    r[V x] = r[V y] ∧ ℓ[V x] = ℓ[V y] :=
+  eq_of_lowerSemicontinuous_nat_mul_eq
+    (lowerSemicontinuous_rightRank hV) (lowerSemicontinuous_leftRank hV) hc hprod x y
 
 /-! ### Constancy along continuous paths -/
 

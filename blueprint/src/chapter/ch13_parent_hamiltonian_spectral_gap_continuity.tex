@@ -910,48 +910,6 @@ is recorded in
     the physical support.
 \end{proof}
 
-\begin{lemma}[Derived polar covariance in the trace-preserving orientation]
-    \label{thm:injective_isometric_deformation_tp_covariance}
-    \lean{MPSTensor.exists_unitary_virtual_of_isOnSiteSymmetric_of_isTP,
-        MPSTensor.exists_blockPhysicalMatrix_unitary_covariance_of_isOnSiteSymmetric_of_isTP,
-        MPSTensor.commute_leftPolarPhysicalFactor_of_isOnSiteSymmetric_of_isTP,
-        MPSTensor.exists_isometricDeformationBlocks_unitary_covariance_of_isOnSiteSymmetric_of_isTP}
-    \leanok
-    Let $A$ be one-site injective, of positive bond dimension, with
-    $\sum_iA_i^\dagger A_i=I$. Let $g\mapsto U_g$ be a unitary
-    representation of a monoid, and suppose that $U_g^{\otimes N}$
-    fixes the matrix product vector of $A$ for every $g$ and $N$.
-    For each $g$ there is a virtual unitary $V_g$ such that
-    $\sum_l(U_g)_{il}A_l=V_gA_iV_g^\dagger$ for every $i$.
-    For $P_{i,(a,b)}=A_i(a,b)$, the induced unitary
-    $X_g=V_g^T\otimes V_g^\dagger$ satisfies $U_gP=PX_g$.
-    Hence $U_g$ commutes with the identity-extended positive polar
-    factor $Q$, and the same $X_g$ intertwines $U_g$ with every
-    $P_\gamma=Q_\gamma W$ in the constructed deformation.
-
-    The normalization here is exactly
-    $\operatorname{tr}_{\mathrm{left}}(P^\dagger P)=I$ in
-    \cite[line~653]{Schuch2011Phases}. These conclusions cover the
-    already-blocked single injective block with exact vector symmetry.
-    Symmetry up to a phase, for one or several blocks, is treated in
-    Lemma~\ref{thm:block_isometric_deformation_covariance}; see
-    \cite{gap:spc11_isometric_symmetry_unitary_virtual}.
-\end{lemma}
-
-\begin{proof}
-    \uses{lem:gauge_equiv_twisted,lem:left_canonical_irreducible_same_phase_unitary_gauge,thm:left_canonical_rotate_physical,thm:irreducible_tensor_rotate_physical,thm:parent_polar_unitary_covariance,thm:isometric_deformation_unitary_covariance}
-    \leanok
-    The fundamental theorem gives an invertible virtual gauge with
-    phase one. Injectivity implies irreducibility, while unitary
-    physical rotation preserves irreducibility and the trace-preserving
-    normalization. The unitary replacement lemma therefore gives a
-    unitary virtual gauge with the same phase one. Its action on the
-    matrix-entry pairs is $X_g$, a tensor product of unitaries.
-    The polar covariance theorem gives $[U_g,Q]=0$, including the
-    identity extension off support, and the affine covariance theorem
-    preserves the same intertwiner throughout the path.
-\end{proof}
-
 \begin{lemma}[Derived parent symmetry for one injective canonical block]
     \label{thm:injective_isometric_deformation_parent_symmetry}
     \lean{MPSTensor.map_groundSpace_singletonBlocks_invariant_of_isOnSiteSymmetric,
@@ -997,46 +955,6 @@ is recorded in
     $[U_g,Q]=0$. The assumed-invariance parent-symmetry theorem now
     applies, proving the local and global conclusions throughout the
     deformation.
-\end{proof}
-
-\begin{lemma}[Derived parent symmetry in trace-preserving normalization]
-    \label{thm:injective_isometric_deformation_parent_symmetry_tp}
-    \lean{MPSTensor.toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymmetric_of_isTP,
-        MPSTensor.isometricDeformationInteraction_commute_of_isOnSiteSymmetric_of_isTP,
-        MPSTensor.hamiltonian_parentRingInteraction_isometricDeformation_commute_of_isOnSiteSymmetric_of_isTP,
-        MPSTensor.hamiltonian_parentChainInteraction_isometricDeformation_commute_of_isOnSiteSymmetric_of_isTP,
-        MPSTensor.isometricDeformation_hamiltonian_translationInvariant_commute_of_isOnSiteSymmetric_of_isTP,
-        MPSTensor.isometricDeformation_hamiltonian_chainTranslates_commute_of_isOnSiteSymmetric_of_isTP}
-    \leanok
-    Let $A$ be a one-site injective tensor of positive bond dimension,
-    with $\sum_i A_i^\dagger A_i=I$. Let $g\mapsto U_g$ be a unitary
-    representation of a monoid, and suppose that $U_g^{\otimes N}$
-    fixes the matrix product vector of $A$ for every $g$ and $N$.
-    For its constructed single-block polar deformation $P_\gamma=Q_\gamma W$,
-    both the canonical two-site parent projection and the positive interaction
-    \begin{align*}
-        h_\gamma=(Q_\gamma^{-1})^{\otimes2}
-        h_2(W)(Q_\gamma^{-1})^{\otimes2}
-    \end{align*}
-    commute with $U_g^{\otimes2}$. Their open and periodic sums
-    commute with $U_g^{\otimes N}$ for every $N\geq2$.
-    In the coordinates $P_{i,(a,b)}=A_i(a,b)$, the normalization is
-    precisely $\operatorname{tr}_{\mathrm{left}}(P^\dagger P)=I$.
-    This is the already-blocked single-block parent-symmetry conclusion
-    of \cite[lines~645--676]{Schuch2011Phases} in the printed canonical
-    orientation. Several blocks are treated in
-    Lemma~\ref{thm:block_isometric_deformation_parent_symmetry}.
-\end{lemma}
-
-\begin{proof}
-    \uses{lem:gauge_equiv_twisted,thm:injective_isometric_deformation_tp_covariance,thm:isometric_deformation_supplied_parent_symmetry}
-    \leanok
-    The fundamental theorem gives gauge equivalence between $A$ and
-    its physical twist by $U_g$, hence
-    $U_g^{\otimes L}G_L(A)=G_L(A)$ at every length $L$.
-    The trace-preserving covariance theorem gives $[U_g,Q]=0$.
-    Applying the assumed-invariance parent-symmetry theorem proves
-    commutation of both local interactions and their open and periodic sums.
 \end{proof}
 
 \begin{lemma}[Algebra automorphism from equal word traces]
