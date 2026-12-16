@@ -28,7 +28,6 @@ import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairCrossing
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndWindowCoupling
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.Family
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.FamilyCrossing
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.GaugeUniqueness
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.PhysicalOperation
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.SingleBondPeeling
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.SingleCrossingObstruction
@@ -37,4 +36,3 @@ import TNLean.PEPS.FundamentalTheorem.Torus.Window.VirtualOperationFamily
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowExtension
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowRegion
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.Witness

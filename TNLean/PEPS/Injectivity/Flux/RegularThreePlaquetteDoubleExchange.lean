@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Flux.RegularCycleGlobalPermutation
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
 import QICLean.Algebra.MonoidAux
 
 /-!
@@ -305,9 +305,9 @@ theorem regularOrientedThreePlaquetteDoubleExchange_apply_other (reversed : Bool
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ} [Fintype G]
 private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}
+private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩}
+  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
 variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
 
 /-- One original physical unitary implements the oriented double exchange on all

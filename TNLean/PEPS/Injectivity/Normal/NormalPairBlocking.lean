@@ -37,14 +37,18 @@ one-edge blocking datum over the conjunction projects to a datum over either
 single-tensor predicate with the same three regions.  It also proves the two
 small geometric facts the assembly needs: a region that is neither empty nor
 the full vertex set has a boundary edge on a connected graph, and the
-one-site-different region pair is an `insert`.
+one-site-different region pair is an `insert`.  Finally, when the gauge-absorbed
+second tensor is read over the first tensor's bonds (`reindexTensor`), this file
+records that the bond-dimension reindex preserves blocked-region linear
+independence (`regionBoundaryConfigCastEquiv`,
+`regionBlockedTensorInjective_reindexTensor`).
 
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected
   entangled pair states generating the same state*, arXiv:1804.04964,
-  Section 3, theorem labelled `normal`, lines 1576--1583 of
-  `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
+  Section 3, proof of Theorem 3 and theorem labelled `normal`, lines
+  1519--1583 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
 open ManyBody (Edge)
@@ -137,6 +141,36 @@ theorem NormalOneSiteSeparationHypotheses.withSite_eq_insert
     h.withSite v = insert v (h.withoutSite v) := by
   ext w
   rw [h.mem_withSite_iff v w, Finset.mem_insert]
+
+/-! ### Blocked-region injectivity under bond-dimension reindexing -/
+
+/-- The boundary configurations of a reindexed tensor correspond to those of the original tensor
+by casting every open leg across the bond-dimension equality. -/
+noncomputable def regionBoundaryConfigCastEquiv (T : Tensor G d) {bd : Edge G → ℕ}
+    (h : bd = T.bondDim) (R : Finset V) :
+    RegionBoundaryConfig (G := G) (reindexTensor (G := G) T h) R ≃
+      RegionBoundaryConfig (G := G) T R :=
+  Equiv.piCongrRight (fun f => finCongr (congr_fun h f.val))
+
+/-- **A bond-dimension reindex preserves blocked-region linear independence.**
+
+If the blocked family of `T` over `R` is linearly independent, so is the blocked family of the
+reindexed tensor: the latter is the former precomposed with the boundary-configuration cast
+bijection.
+
+Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+`Papers/1804.04964/paper_normal.tex`. -/
+theorem regionBlockedTensorInjective_reindexTensor (T : Tensor G d) {bd : Edge G → ℕ}
+    (h : bd = T.bondDim) (R : Finset V)
+    (hT : RegionBlockedTensorInjective (G := G) T R) :
+    RegionBlockedTensorInjective (G := G) (reindexTensor (G := G) T h) R := by
+  rw [RegionBlockedTensorInjective] at hT ⊢
+  have hfam : regionBlockedTensorFamily (G := G) (reindexTensor (G := G) T h) R =
+      regionBlockedTensorFamily (G := G) T R ∘ (regionBoundaryConfigCastEquiv T h R) := by
+    funext bdry τ
+    exact regionBlockedWeight_reindexTensor (G := G) T h R bdry τ
+  rw [hfam]
+  exact (linearIndependent_equiv (regionBoundaryConfigCastEquiv T h R)).mpr hT
 
 end PEPS
 end TNLean

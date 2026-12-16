@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
 import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
-import TNLean.PEPS.Injectivity.GInjective.GIsometricCoordinateTransport
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
@@ -239,8 +239,8 @@ theorem isGIsometric_twoByTwoSeparatedTensor
     (show 0 < (Fintype.card G : ℝ) * ∏ i, c i from
       mul_pos (Nat.cast_pos.mpr Fintype.card_pos) (Finset.prod_pos fun i _ => hc i))
   apply LinearMap.toMatrix'.injective
-  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, LinearMap.toMatrix'_toLin',
-    toMatrix_regularSiteMap, map_smul]
+  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin, toMatrix_regularSiteMap, map_smul]
   ext η θ
   change (∑ σ : Fin 4 → P,
     star (twoByTwoTensor a (twoByTwoBoundaryEquiv.symm η) σ) *

@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
+import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
 /-!
 # Charge parameter transport in actual accessible block coordinates
 
@@ -12,13 +13,17 @@ A selected reference register is multiplied by a selected cycle register.
 Independent vertex translations commute with this permutation. On the literal
 character-weighted contraction the charge parameter changes by right
 multiplication with the inverse flux label, while the character is retained.
+One unitary on the original physical region implements this controlled
+reference-cycle operation on the actual incident-label contraction, selected
+before the character, charge parameter, all actual bond operators and every
+open boundary configuration.
 Source: SCP10, arXiv:1001.3807, lines 2569–2581, using the accessible coordinates
 of lines 1765–1920.
 
 **Scope restriction (chosen finite block):** A spanning tree, one internal
-charge bond and one non-tree flux bond are chosen. These auxiliary identities
-are not the full geometric charge–flux braid; see
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+charge bond and one non-tree flux bond are chosen. These auxiliary coordinate
+identities and the local original-spin unitary are not the full geometric
+charge–flux braid; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
 open ManyBody (Edge)
@@ -29,9 +34,10 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}
+private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩}
+  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
+section
 variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
 /-- Multiply one reference coordinate by the selected cycle coordinate.
 Source: SCP10, charge–flux action, lines 2569–2581. -/
@@ -90,9 +96,9 @@ actual tree gauge and cycle residual. Source: SCP10, lines 2569–2581. -/
 def regularChargeFluxParameter
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
     (e : RI (Γ := Γ) R) (b : RC (Γ := Γ) R T) (u : Edge Γ → G) (p : G) : G :=
-  let k := (regularRegionTreeGauge R T hT htree o u).1
-  p * k ⟨e.1.1.1, e.2.1⟩ *
-    (regularRegionTreeCycleResidual R T hT htree o u b)⁻¹ * (k ⟨e.1.1.1, e.2.1⟩)⁻¹
+  let k := (regularRegionTreeGauge R T hT htree o u).val
+  p * k ⟨e.val.val.1, e.property.1⟩ *
+    (regularRegionTreeCycleResidual R T hT htree o u b)⁻¹ * (k ⟨e.val.val.1, e.property.1⟩)⁻¹
 
 /-- A literal internal diagonal weight is evaluated on the reconstructed tail
 label, including its actual tree background. Source: SCP10, lines 1765–1920
@@ -102,17 +108,17 @@ theorem regularProjectorWeightedTwistedRegionMatrix_internalCharge_coordinates
     (u : Edge Γ → G) (χ : G → ℂ) (p : G) (e : RI (Γ := Γ) R)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
-    let k := (regularRegionTreeGauge R T hT htree o u).1
+    let k := (regularRegionTreeGauge R T hT htree o u).val
     regularProjectorWeightedTwistedRegionMatrix R u
-        (fun η => χ (p * η ⟨e.1, Or.inl e.2.1⟩))
+        (fun η => χ (p * η ⟨e.val, Or.inl e.property.1⟩))
         ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ =
       (Fintype.card G : ℂ)⁻¹ ^ R.card * ∑ x : G,
         if c.1 = x • regularRegionBoundaryTransport R k u θ ∧
           c.2.2.2 = (fun f => x * regularRegionTreeCycleResidual R T hT htree o u f * x⁻¹)
-        then χ (p * (k ⟨e.1.1.1, e.2.1⟩ * x⁻¹ * c.2.1 e)) else 0 := by
+        then χ (p * (k ⟨e.val.val.1, e.property.1⟩ * x⁻¹ * c.2.1 e)) else 0 := by
   dsimp only
   rw [regularProjectorWeightedTwistedRegionMatrix_coordinates]
-  simp only [regularRegionTreeReferenceLabels, dite_eq_left e.2.1, dite_eq_left e.2.2]
+  simp only [regularRegionTreeReferenceLabels, dite_eq_left e.property.1, dite_eq_left e.property.2]
 
 /-- The literal weighted canonical contraction changes its parameter by the
 actual transported residual, retaining every operator and boundary column.
@@ -125,11 +131,11 @@ theorem regularProjectorWeightedTwistedRegionMatrix_chargeFlux_coordinates
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularProjectorWeightedTwistedRegionMatrix R u
         (fun η => χ (regularChargeFluxParameter R T hT htree o e b u p *
-          η ⟨e.1, Or.inl e.2.1⟩))
+          η ⟨e.val, Or.inl e.property.1⟩))
         ((regularRegionCoordinatesEquiv R T hT htree o).symm
           (regularChargeFluxCoordinatePermutation R T o e b c)) θ =
       regularProjectorWeightedTwistedRegionMatrix R u
-        (fun η => χ (p * η ⟨e.1, Or.inl e.2.1⟩))
+        (fun η => χ (p * η ⟨e.val, Or.inl e.property.1⟩))
         ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ := by
   rw [regularProjectorWeightedTwistedRegionMatrix_internalCharge_coordinates,
     regularProjectorWeightedTwistedRegionMatrix_internalCharge_coordinates]
@@ -138,7 +144,7 @@ theorem regularProjectorWeightedTwistedRegionMatrix_chargeFlux_coordinates
   intro x _
   simp only [coordinate_boundary, coordinate_cycle, coordinate_reference]
   by_cases h : c.1 = x • regularRegionBoundaryTransport R
-      (regularRegionTreeGauge R T hT htree o u).1 u θ ∧
+      (regularRegionTreeGauge R T hT htree o u).val u θ ∧
       c.2.2.2 = (fun f => x * regularRegionTreeCycleResidual R T hT htree o u f * x⁻¹)
   · simp only [h, regularChargeFluxParameter]
     exact charge_cancel χ p _ x _ _ _ rfl
@@ -154,10 +160,10 @@ theorem regularProjectorWeightedTwistedRegionMatrix_chargeFlux_mulVec
     Matrix.permMatrixHom (R := ℂ)
         (regularChargeFluxPhysicalPermutation R T hT htree o e b) *ᵥ
       (fun α => regularProjectorWeightedTwistedRegionMatrix R u
-        (fun η => χ (p * η ⟨e.1, Or.inl e.2.1⟩)) α θ) =
+        (fun η => χ (p * η ⟨e.val, Or.inl e.property.1⟩)) α θ) =
       (fun α => regularProjectorWeightedTwistedRegionMatrix R u
         (fun η => χ (regularChargeFluxParameter R T hT htree o e b u p *
-          η ⟨e.1, Or.inl e.2.1⟩)) α θ) := by
+          η ⟨e.val, Or.inl e.property.1⟩)) α θ) := by
   funext α
   rw [Matrix.permMatrixHom_apply, Matrix.permMatrix_mulVec]
   have h := regularProjectorWeightedTwistedRegionMatrix_chargeFlux_coordinates
@@ -198,5 +204,47 @@ theorem regularChargeFluxPhysicalPermutation_commute_localProjector
   exact regularRegionCoordinatePhysicalPermutation_commute_localProjector R T hT htree o
     (regularChargeFluxCoordinatePermutation R T o e b)
     (fun ℓ c => regularChargeFluxCoordinatePermutation_coordinateTranslation R T o e b ℓ c)
+
+end
+
+/-- One original-spin unitary changes the literal diagonal charge parameter by
+right multiplication with the inverse transported residual, uniformly in every
+actual bond assignment and weighted column.
+Source: SCP10, lines 2569–2581; chosen finite-block specialization. -/
+theorem exists_unitary_regularChargeFluxPhysicalTransport {d : ℕ}
+    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
+    (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
+      (regularSiteMap (a v)))
+    (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
+    (e : RI (Γ := Γ) R) (b : RC (Γ := Γ) R T) :
+    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+      ∀ (u : Edge Γ → G) (χ : G → ℂ) (p : G)
+        (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G),
+        W *ᵥ regularWeightedOpenRegionWeight a R u
+          (fun η => χ (p * η ⟨e.val, Or.inl e.property.1⟩)) θ =
+        regularWeightedOpenRegionWeight a R u
+          (fun η => χ (regularChargeFluxParameter R T hT htree o e b u p *
+            η ⟨e.val, Or.inl e.property.1⟩)) θ := by
+  classical
+  let Q := Matrix.permMatrixHom (R := ℂ)
+    (regularChargeFluxPhysicalPermutation (G := G) R T hT htree o e b)
+  have hQ : Q ∈ Matrix.unitaryGroup (RegionHalfEdgeConfig (Γ := Γ) G R) ℂ :=
+    (regularChargeFluxPhysicalPermutation (G := G) R T hT htree o e b)⁻¹
+      |>.permMatrix_mem_unitaryGroup
+  obtain ⟨W, hW, hWA⟩ := exists_unitary_regionPhysicalProductMatrix_mul_of_projector_commute
+    a ha R Q hQ
+    (regularChargeFluxPhysicalPermutation_commute_localProjector R T hT htree o e b).eq
+  refine ⟨W, hW, ?_⟩
+  intro u χ p θ
+  have hcan := regularProjectorWeightedTwistedRegionMatrix_chargeFlux_mulVec
+    R T hT htree o e b u χ p θ
+  rw [← regionPhysicalMap_regularProjectorWeightedTwistedRegionMatrix a
+      (fun v => (ha v).toIsGInjective),
+    ← regionPhysicalMap_regularProjectorWeightedTwistedRegionMatrix a
+      (fun v => (ha v).toIsGInjective)]
+  change W *ᵥ (_ *ᵥ _) = _ *ᵥ _
+  rw [Matrix.mulVec_mulVec, hWA, ← Matrix.mulVec_mulVec, hcan]
 
 end TNLean.PEPS

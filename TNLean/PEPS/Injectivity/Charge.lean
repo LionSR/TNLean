@@ -13,7 +13,6 @@ import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
 import TNLean.PEPS.Injectivity.Charge.RegularChargeCoordinates
 import TNLean.PEPS.Injectivity.Charge.RegularChargeDetectorMatrix
 import TNLean.PEPS.Injectivity.Charge.RegularChargeFluxCoordinateTransport
-import TNLean.PEPS.Injectivity.Charge.RegularChargeFluxPhysicalTransport
 import TNLean.PEPS.Injectivity.Charge.RegularChargeLabels
 import TNLean.PEPS.Injectivity.Charge.RegularChargePair
 import TNLean.PEPS.Injectivity.Charge.RegularChargePairPreparation
@@ -26,7 +25,6 @@ import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargeMotion
 import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
 import TNLean.PEPS.Injectivity.Charge.RegularRegionChargePairCreation
 import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
-import TNLean.PEPS.Injectivity.Charge.RegularTwoPartChargeMotion
 import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeCoordinates
 import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeDetector
 import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeNonzero

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Injectivity.Flux.RegularTwoCyclePhysicalFluxMove
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleConjugation
 import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
 import TNLean.PEPS.Tensor.Region.RegionConfigSplit
 import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
@@ -28,11 +29,14 @@ The region/complement factorization and boundary transport are derived from
 the actual finite contractions; no coefficient or Gram identity is assumed.
 
 Source: SCP10, arXiv:1001.3807, Theorem 6.16, `thm:anyons:move-fluxons`,
-lines 2270–2301, with the finite cut contraction in lines 1935–1957.
+lines 2270–2301, accessible-coordinate construction, lines 1765–1920,
+`eq:anyons:fluxon-braiding-lazy`, lines 2360–2395, with the finite cut
+contraction in lines 1935–1957.
 
-**Scope restriction (chosen two-cycle block):** The region has a supplied
-spanning tree and two distinct non-tree internal bonds. The concrete six-vertex
-geometry and broader open-string statement are separate. No energy or
+**Scope restriction (chosen finite cycle block):** The region has a supplied
+spanning tree and selected non-tree internal bonds. The concrete six-vertex
+geometry, broader open-string statement, and identification of a prescribed
+native string crossing or anyon braid are separate. No energy or
 parent-Hamiltonian membership assertion is made; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
@@ -54,9 +58,9 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
 variable {G : Type*} [Group G] [Fintype G]
 private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}
+private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩}
+  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
 
 /-- Keep the prescribed sites in a region and arbitrary common site coefficients
 outside it. Source: SCP10, the exterior contraction in Theorem 6.16, lines 2270–2301. -/
@@ -91,7 +95,7 @@ private theorem openWeight_congr (R : Finset V)
   unfold regionIncidentWeight
   apply Finset.prod_congr rfl
   intro v _
-  exact congrFun (congrFun (hab v v.2) _) _
+  exact congrFun (congrFun (hab v v.property) _) _
 
 variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
 /-- One identity-extended unitary maps the actual one-insertion state to the
@@ -152,11 +156,11 @@ private theorem boundary_bondExtension (s u : Edge Γ → G) :
   apply Equiv.ext
   intro θ
   funext e
-  have hn : ¬ (e.1.1.1 ∈ R ∧ e.1.1.2 ∈ R) := by
-    rcases e.2 with h | h
+  have hn : ¬ (e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R) := by
+    rcases e.property with h | h
     · exact fun he => h.2 he.2
     · exact fun he => h.1 he.1
-  have hu : regularRegionBondExtension R s u e.1 = u e.1 := by
+  have hu : regularRegionBondExtension R s u e.val = u e.val := by
     simp only [regularRegionBondExtension, ite_eq_right hn]
   simp only [regularRegionBoundaryTransport, Equiv.piCongrRight_apply, Pi.map_apply,
     Equiv.mulLeft, hu]
@@ -173,8 +177,8 @@ theorem regularTwistedSite_regularRegionBondExtension_eq_outside
   unfold regularTwistedSite
   congr 1
   funext e
-  have hn : ¬ (e.1.1.1 ∈ R ∧ e.1.1.2 ∈ R) := by
-    rcases e.2 with h | h
+  have hn : ¬ (e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R) := by
+    rcases e.property with h | h
     · exact fun he => hv (h ▸ he.1)
     · exact fun he => hv (h ▸ he.2)
   simp only [regularTwistedLabels, regularRegionBondExtension, ite_eq_right hn]
@@ -237,6 +241,72 @@ theorem exists_unitary_regularTwoCycleGlobalFluxMove_bondOperators
     exact hmove g (regularRegionBoundaryTransport R (fun _ => 1) u θ)
   · exact regularTwistedSite_regularRegionBondExtension_eq_outside R a _ _ u
 
+/-- One identity-extended unitary implements the cycle permutation in actual
+global states for every cycle assignment and arbitrary common exterior and
+crossing operators. Source: SCP10, lines 1765–1920 and 2360–2395. -/
+theorem exists_unitary_regularCycleGlobalPermutation
+    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
+    (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
+      (regularSiteMap (a v)))
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
+    (φ : Equiv.Perm (RC (Γ := Γ) R T → G))
+    (hφ : ∀ z x, φ (fun e => x * z e * x⁻¹) = fun e => x * φ z e * x⁻¹) :
+    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+      ManyBody.place (X := fun _ ↦ Fin _) R W ∈ Matrix.unitaryGroup (V → Fin d) ℂ ∧
+      (∀ (ω : RC (Γ := Γ) R T → G)
+        (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G),
+        W *ᵥ openRegionWeight (groupBondTensor (regularTwistedSite a
+          (regularTreeCycleAssignment R T ω))) R
+          (fun f => Fintype.equivFin G (θ f)) =
+        openRegionWeight (groupBondTensor (regularTwistedSite a
+          (regularTreeCycleAssignment R T (φ ω)))) R
+          (fun f => Fintype.equivFin G (θ f))) ∧
+      ∀ (ω : RC (Γ := Γ) R T → G) (u : Edge Γ → G),
+        ManyBody.place (X := fun _ ↦ Fin _) R W *ᵥ stateCoeff (groupBondTensor (regularTwistedSite a
+          (regularRegionBondExtension R (regularTreeCycleAssignment R T ω) u))) =
+        stateCoeff (groupBondTensor (regularTwistedSite a
+          (regularRegionBondExtension R (regularTreeCycleAssignment R T (φ ω)) u))) := by
+  classical
+  obtain ⟨W, hW, hperm⟩ :=
+    exists_unitary_regularCyclePhysicalPermutation R T a ha hT htree o φ hφ
+  have hinv : ∀ g v η s, a v (fun e => g * η e) s = a v η s := by
+    intro g v η s
+    exact (ha v).toIsGInjective.regularSiteMap_translation g η s
+  refine ⟨W, hW, place_mem_unitaryGroup R W hW, hperm, ?_⟩
+  intro ω u
+  apply place_mulVec_stateCoeff_of_openColumns
+  · intro μ
+    let θ := fun f => (Fintype.equivFin G).symm (μ f)
+    have h := hperm ω (regularRegionBoundaryTransport R (fun _ => 1) u θ)
+    rw [← openRegionWeight_regularTreeCycleBondExtension R T a hinv ω u θ,
+      ← openRegionWeight_regularTreeCycleBondExtension R T a hinv (φ ω) u θ] at h
+    simpa only [θ, Equiv.apply_symm_apply] using h
+  · exact regularTwistedSite_regularRegionBondExtension_eq_outside R a _ _ u
+
+/-- One fixed global physical unitary conjugates the selected cycle by the
+retained controlling cycle, for all inserted labels and common exterior data.
+Source: SCP10, `eq:anyons:fluxon-braiding-lazy`, lines 2360–2388. -/
+theorem exists_unitary_regularTwoCycleGlobalConjugation
+    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
+    (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
+      (regularSiteMap (a v)))
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
+    (e₀ e₁ : RC (Γ := Γ) R T) (hne : e₀ ≠ e₁) :
+    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+      ManyBody.place (X := fun _ ↦ Fin _) R W ∈ Matrix.unitaryGroup (V → Fin d) ℂ ∧
+      ∀ (ω : RC (Γ := Γ) R T → G) (u : Edge Γ → G),
+        ManyBody.place (X := fun _ ↦ Fin _) R W *ᵥ stateCoeff (groupBondTensor (regularTwistedSite a
+          (regularRegionBondExtension R (regularTreeCycleAssignment R T ω) u))) =
+        stateCoeff (groupBondTensor (regularTwistedSite a
+          (regularRegionBondExtension R (regularTreeCycleAssignment R T
+            (regularTwoCycleConjugation e₀ e₁ hne ω)) u))) := by
+  obtain ⟨W, hW, hglobal, _, hact⟩ := exists_unitary_regularCycleGlobalPermutation
+    R T a ha hT htree o (regularTwoCycleConjugation e₀ e₁ hne)
+    (regularTwoCycleConjugation_conjugation e₀ e₁ hne)
+  exact ⟨W, hW, hglobal, hact⟩
+
 end TNLean.PEPS
 end
 
@@ -256,7 +326,7 @@ theorem regularRegionInternalOperators_bondExtension (R : Finset V)
     regularRegionInternalOperators R (regularRegionBondExtension R u w) =
       regularRegionInternalOperators R u := by
   funext e
-  exact ite_eq_left (inducedRegionEdgeEquiv R e).2
+  exact ite_eq_left (inducedRegionEdgeEquiv R e).property
 /-- Every induced-region walk reads the original internal operators after
 extension by arbitrary exterior coefficients. Auxiliary to SCP10,
 closed-walk flux measurement, lines 2380–2415. -/

@@ -11,8 +11,6 @@ Authors: TNLean contributors
 import TNLean.PEPS.Injectivity.Flux.RegularActualCyclePhysicalPermutation
 import TNLean.PEPS.Injectivity.Flux.RegularActualCycleTransport
 import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-import TNLean.PEPS.Injectivity.Flux.RegularCycleGlobalFluxCreation
-import TNLean.PEPS.Injectivity.Flux.RegularCycleGlobalPermutation
 import TNLean.PEPS.Injectivity.Flux.RegularCyclePermutation
 import TNLean.PEPS.Injectivity.Flux.RegularCyclePhysicalFluxCreation
 import TNLean.PEPS.Injectivity.Flux.RegularFluxCreationState

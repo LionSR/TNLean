@@ -23,7 +23,6 @@ import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondState
 import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
 import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBoundaryTransport
 import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
-import TNLean.PEPS.Injectivity.Multiplicity.TorusBondCoordinateTransport
 import TNLean.PEPS.Injectivity.Multiplicity.TorusMultiplicityBondState
 import TNLean.PEPS.Injectivity.Multiplicity.TorusPhysicalBondRegrouping
 import TNLean.PEPS.Injectivity.Multiplicity.TorusPhysicalCoherentMap

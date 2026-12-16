@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Graph.Plaquette.VerticalTwoPlaquetteGeometry
-import TNLean.PEPS.Injectivity.Flux.RegularCycleGlobalPermutation
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
 import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
 import QICLean.Algebra.Combinatorics.ZModIntCast

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
-import TNLean.PEPS.Injectivity.Region.ReindexInjectivity
+import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
 
 /-!
 # Translation covariance of the gauge-absorbed blocked weights
@@ -69,7 +69,7 @@ theorem regionBlockedWeight_congrTensor {T₁ T₂ : Tensor G d} (h : T₁ = T�
     (τ : RegionPhysicalConfig (V := V) (d := d) R) :
     regionBlockedWeight (G := G) T₁ R bdry τ =
       regionBlockedWeight (G := G) T₂ R
-        (fun f => Fin.cast (congrFun (congrArg Tensor.bondDim h) f.1) (bdry f)) τ := by
+        (fun f => Fin.cast (congrFun (congrArg Tensor.bondDim h) f.val) (bdry f)) τ := by
   subst h
   rfl
 
@@ -98,7 +98,7 @@ noncomputable def tiBoundaryConfigMap (T : Tensor (torusGraph width height) d)
     (R : Finset (TorusVertex width height))
     (bdry : RegionBoundaryConfig (G := torusGraph width height) T R) :
     RegionBoundaryConfig (G := torusGraph width height) T (Region.map (translate a b) R) :=
-  fun f => Fin.cast (congrFun (congrArg Tensor.bondDim (hT a b)) f.1)
+  fun f => Fin.cast (congrFun (congrArg Tensor.bondDim (hT a b)) f.val)
     (regionBoundaryConfigMap T (translate a b) R bdry f)
 
 /-- The transported boundary configuration as a bijection. -/
@@ -109,7 +109,7 @@ noncomputable def tiBoundaryConfigEquiv (T : Tensor (torusGraph width height) d)
       RegionBoundaryConfig (G := torusGraph width height) T (Region.map (translate a b) R) :=
   (regionBoundaryConfigMapEquiv T (translate a b) R).trans
     (Equiv.piCongrRight fun f =>
-      finCongr (congrFun (congrArg Tensor.bondDim (hT a b)) f.1))
+      finCongr (congrFun (congrArg Tensor.bondDim (hT a b)) f.val))
 
 @[simp] theorem tiBoundaryConfigEquiv_apply (T : Tensor (torusGraph width height) d)
     (hT : IsTorusTranslationInvariant T) (a : ZMod width) (b : ZMod height)
@@ -179,66 +179,67 @@ theorem regionBoundaryGauge_translate {B : Tensor (torusGraph width height) d}
     (a : ZMod width) (b : ZMod height) (R : Finset (TorusVertex width height))
     (f : {f : Edge (torusGraph width height) //
       ManyBody.IsRegionBoundaryEdge (G := torusGraph width height) R f})
-    (h : B.bondDim f.1 = B.bondDim (boundaryEdgeMap (translate a b) R f).1) :
+    (h : B.bondDim f.val = B.bondDim (boundaryEdgeMap (translate a b) R f).val) :
     regionBoundaryGauge (G := torusGraph width height) B X (Region.map (translate a b) R)
         (boundaryEdgeMap (translate a b) R f) =
       Matrix.reindexAlgEquiv ℂ ℂ (finCongr h)
         (regionBoundaryGauge (G := torusGraph width height) B X R f) := by
   classical
-  have hGL : X (boundaryEdgeMap (translate a b) R f).1 =
-      if (boundaryEdgeMap (translate a b) R f).1.1.1 = translate a b f.1.1.1 then
-        glReindex h (X f.1)
-      else glReindex h ((glTranspose (X f.1))⁻¹) := hX a b f.1 h
-  have hne : f.1.1.1 ≠ f.1.1.2 := ne_of_lt f.1.2.1
+  have hGL : X (boundaryEdgeMap (translate a b) R f).val =
+      if (boundaryEdgeMap (translate a b) R f).val.val.1 = translate a b f.val.val.1 then
+        glReindex h (X f.val)
+      else glReindex h ((glTranspose (X f.val))⁻¹) := hX a b f.val h
+  have hne : f.val.val.1 ≠ f.val.val.2 := ne_of_lt f.val.property.1
   have hor := boundaryEdgeMap_translate_fst_or R f a b
   rw [regionBoundaryGauge, regionBoundaryGauge]
   rcases hor with hfst | hfst
   · -- The translation preserves the stored endpoint order.
     rw [ite_eq_left hfst] at hGL
-    have hmem : (boundaryEdgeMap (translate a b) R f).1.1.1 ∈ Region.map (translate a b) R ↔
-        f.1.1.1 ∈ R := by
+    have hmem : (boundaryEdgeMap (translate a b) R f).val.val.1 ∈ Region.map (translate a b) R ↔
+        f.val.val.1 ∈ R := by
       rw [hfst]
-      exact mem_Region_map_apply (translate a b) R f.1.1.1
-    by_cases hPf : f.1.1.1 ∈ R
+      exact mem_Region_map_apply (translate a b) R f.val.val.1
+    by_cases hPf : f.val.val.1 ∈ R
     · rw [ite_eq_left (hmem.mpr hPf), ite_eq_left hPf, hGL, glReindex_coe]
-    · have hX' : (X (boundaryEdgeMap (translate a b) R f).1)⁻¹ =
-          glReindex h ((X f.1)⁻¹) := by
+    · have hX' : (X (boundaryEdgeMap (translate a b) R f).val)⁻¹ =
+          glReindex h ((X f.val)⁻¹) := by
         rw [hGL]
-        exact (map_inv (glReindex h) (X f.1)).symm
+        exact (map_inv (glReindex h) (X f.val)).symm
       rw [ite_eq_right (fun hcon => hPf (hmem.mp hcon)), ite_eq_right hPf, hX',
         glReindex_coe]
       simpa only [Matrix.coe_reindexAlgEquiv] using
         (Matrix.transpose_reindex (finCongr h) (finCongr h)
-          (↑((X f.1)⁻¹) : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ))
+          (↑((X f.val)⁻¹) : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ))
   · -- The translation swaps the stored endpoint order.
-    have hQ : ¬((boundaryEdgeMap (translate a b) R f).1.1.1 = translate a b f.1.1.1) := by
+    have hQ : ¬((boundaryEdgeMap (translate a b) R f).val.val.1 = translate a b f.val.val.1) := by
       rw [hfst]
       intro hcon
       exact hne ((translate a b).toEquiv.injective hcon).symm
     rw [ite_eq_right hQ] at hGL
-    have hmem : (boundaryEdgeMap (translate a b) R f).1.1.1 ∈ Region.map (translate a b) R ↔
-        f.1.1.2 ∈ R := by
+    have hmem : (boundaryEdgeMap (translate a b) R f).val.val.1 ∈ Region.map (translate a b) R ↔
+        f.val.val.2 ∈ R := by
       rw [hfst]
-      exact mem_Region_map_apply (translate a b) R f.1.1.2
-    have hexcl : (f.1.1.1 ∈ R ∧ f.1.1.2 ∉ R) ∨ (f.1.1.1 ∉ R ∧ f.1.1.2 ∈ R) := f.2
-    by_cases hPf : f.1.1.1 ∈ R
+      exact mem_Region_map_apply (translate a b) R f.val.val.2
+    have hexcl : (f.val.val.1 ∈ R ∧ f.val.val.2 ∉ R) ∨
+        (f.val.val.1 ∉ R ∧ f.val.val.2 ∈ R) := f.property
+    by_cases hPf : f.val.val.1 ∈ R
     · -- First endpoint in: the translated first endpoint is the second, hence outside.
-      have hv : f.1.1.2 ∉ R := by
+      have hv : f.val.val.2 ∉ R := by
         rcases hexcl with ⟨_, hv⟩ | ⟨hcon, _⟩
         · exact hv
         · exact absurd hPf hcon
-      have hX' : (X (boundaryEdgeMap (translate a b) R f).1)⁻¹ =
-          glReindex h (glTranspose (X f.1)) := by
-        rw [hGL, (map_inv (glReindex h) ((glTranspose (X f.1))⁻¹)).symm]
-        exact congrArg (glReindex h) (inv_inv (glTranspose (X f.1)))
+      have hX' : (X (boundaryEdgeMap (translate a b) R f).val)⁻¹ =
+          glReindex h (glTranspose (X f.val)) := by
+        rw [hGL, (map_inv (glReindex h) ((glTranspose (X f.val))⁻¹)).symm]
+        exact congrArg (glReindex h) (inv_inv (glTranspose (X f.val)))
       rw [ite_eq_right (fun hcon => hv (hmem.mp hcon)), ite_eq_left hPf, hX',
         glReindex_coe, glTranspose_coe]
       change ((Matrix.reindex (finCongr h) (finCongr h))
-          (↑(X f.1) : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)ᵀ)ᵀ =
+          (↑(X f.val) : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)ᵀ)ᵀ =
         (Matrix.reindex (finCongr h) (finCongr h))
-          (↑(X f.1) : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)
+          (↑(X f.val) : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)
       rw [Matrix.transpose_reindex, Matrix.transpose_transpose]
-    · have hv : f.1.1.2 ∈ R := by
+    · have hv : f.val.val.2 ∈ R := by
         rcases hexcl with ⟨hcon, _⟩ | ⟨_, hv⟩
         · exact absurd hcon hPf
         · exact hv
@@ -316,10 +317,10 @@ theorem regionBlockedWeight_reindexTensor_translate {A B : Tensor (torusGraph wi
         (regionPhysicalConfigMap (translate a b) R τ) =
       regionBlockedWeight (G := torusGraph width height)
         (reindexTensor (G := torusGraph width height) (applyGauge B X) hbd) R bdry τ := by
-  have hswap : (fun f => (Fin.cast (congr_fun hbd f.1)
+  have hswap : (fun f => (Fin.cast (congr_fun hbd f.val)
       (tiBoundaryConfigMap A hA a b R bdry f) :
-        Fin ((applyGauge B X).bondDim f.1))) =
-      tiBoundaryConfigMap B hB a b R (fun f => Fin.cast (congr_fun hbd f.1) (bdry f)) := by
+        Fin ((applyGauge B X).bondDim f.val))) =
+      tiBoundaryConfigMap B hB a b R (fun f => Fin.cast (congr_fun hbd f.val) (bdry f)) := by
     funext f
     apply Fin.eq_of_val_eq
     rfl
@@ -327,7 +328,7 @@ theorem regionBlockedWeight_reindexTensor_translate {A B : Tensor (torusGraph wi
     (applyGauge B X) hbd (Region.map (translate a b) R)
     (tiBoundaryConfigMap A hA a b R bdry) (regionPhysicalConfigMap (translate a b) R τ)
   have h3 := regionBlockedWeight_applyGauge_translate hB hX a b R
-    (fun f => Fin.cast (congr_fun hbd f.1) (bdry f)) τ
+    (fun f => Fin.cast (congr_fun hbd f.val) (bdry f)) τ
   have h4 := regionBlockedWeight_reindexTensor (G := torusGraph width height)
     (applyGauge B X) hbd R bdry τ
   exact (h1.trans ((congrArg (fun β => regionBlockedWeight (G := torusGraph width height)
@@ -418,10 +419,10 @@ theorem component_eq_gaugeVertex_of_translatedProportional
         (reindexTensor (G := torusGraph width height) (applyGauge B X) hbond)
         (insert v₀ R)) cS)
     (v : TorusVertex width height)
-    (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.1))
+    (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.val))
     (σ : Fin d) :
     A.component v η σ =
-      (cS / cR) * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ := by
+      (cS / cR) * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ := by
   let a := v.1 - v₀.1
   let b := v.2 - v₀.2
   have hvmap : translate a b v₀ = v := by

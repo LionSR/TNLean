@@ -22,7 +22,6 @@ import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugedWeightCovariance
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusNativeEdgeKernels
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusRectangleReferenceData
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusReferenceAbsorbedFamily
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusRowColumnReductionObstruction
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusStateTranslationInvariant
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusUnconditionalFundamentalTheorem

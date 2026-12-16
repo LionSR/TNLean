@@ -5,14 +5,21 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Injectivity.Flux.TorusTranslatedFluxMove
 import TNLean.PEPS.Injectivity.Flux.RegularCyclePhysicalFluxCreation
-import TNLean.PEPS.Injectivity.Flux.RegularCycleGlobalFluxCreation
+import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
 /-!
 # Creating an opposite flux pair at every torus position
 
-The shared upward side of two adjacent plaquettes carries g, so the actual
-counterclockwise holonomies are (g, g⁻¹). Its ordered coefficient is inverted
-at the vertical seam. The translated six-site geometry derives this shared
-bond as the middle chord of its spanning tree.
+First, on a chosen finite cycle block in a finite simple graph, the local
+original-spin creation unitary extends by the complementary identity, giving
+the normalized conjugacy-class sum of actual global insertions for arbitrary
+common exterior and crossing bond operators
+(`exists_unitary_regularCycleGlobalFluxCreation_bondOperators`).
+
+On the torus, the shared upward side of two adjacent plaquettes carries g, so
+the actual counterclockwise holonomies are (g, g⁻¹). Its ordered coefficient
+is inverted at the vertical seam. The translated six-site geometry derives
+this shared bond as the middle chord of its spanning tree.
 
 For each conjugacy class, one unitary on the six original spins creates the
 normalized sum of actual conjugate insertions. It is chosen before every
@@ -21,18 +28,110 @@ actual global contractions for arbitrary common exterior and crossing operators.
 The centralizer of g⁻¹ equals that of g, so the seam changes no normalization.
 
 Source: SCP10, arXiv:1001.3807, Theorem 6.17,
-`eq:anyons:make-chargeless-fluxon`, lines 2304–2340.
+`eq:anyons:make-chargeless-fluxon`, lines 2304–2340, and the actual cut
+contraction, lines 1935–1957.
 
 **Local fix (conjugacy-sum normalization):** The printed sum is multiplied by
 (|G| |C_G(g)|)^(-1/2), as derived from its exact norm; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
-**Scope restriction (finite-torus regular creation):** The horizontal period
-is at least four and the vertical period at least three, and the virtual action
-is regular. Every translated position, including both seams, is covered.
-The statements concern actual contractions; the parent-Hamiltonian interpretation
-and unrestricted geometry remain separate, as recorded in the same paper-gap note.
+**Scope restriction (chosen cycle block and finite-torus regular creation):**
+For `exists_unitary_regularCycleGlobalFluxCreation_bondOperators`, a spanning
+tree and one internal non-tree bond are supplied in a finite simple graph with
+G-isometric regular sites. For the torus creation theorems below, the
+horizontal period is at least four and the vertical period at least three,
+covering every translated position including both seams. All statements
+concern actual contractions without an energy or parent-Hamiltonian
+membership assertion, as recorded in the same paper-gap note.
 -/
+
+section
+
+open ManyBody (Edge)
+
+noncomputable section
+open scoped BigOperators Matrix
+namespace TNLean.PEPS
+variable {V : Type*} [Fintype V] [LinearOrder V]
+variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
+variable {G : Type*} [Group G] [Fintype G]
+private abbrev RV (R : Finset V) := {v : V // v ∈ R}
+private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
+private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
+  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
+
+private theorem global_creation_of_columns
+    (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
+    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
+    (hinv : ∀ g v η s, a v (fun e => g * η e) s = a v η s)
+    (e : RC (Γ := Γ) R T) (g : G) (γ : ℂ)
+    (W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ)
+    (hcreate : ∀ θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G,
+      W *ᵥ openRegionWeight (groupBondTensor (regularTwistedSite a
+        (regularTreeCycleAssignment R T (fun _ => 1)))) R
+        (fun f => Fintype.equivFin G (θ f)) =
+      γ • ∑ z : G, openRegionWeight (groupBondTensor (regularTwistedSite a
+        (regularTreeCycleAssignment R T (fun f => if f = e then z * g * z⁻¹ else 1)))) R
+        (fun f => Fintype.equivFin G (θ f))) (u : Edge Γ → G) :
+    ManyBody.place (X := fun _ ↦ Fin _) R W *ᵥ stateCoeff (groupBondTensor (regularTwistedSite a
+      (regularRegionBondExtension R (regularTreeCycleAssignment R T (fun _ => 1)) u))) =
+    γ • ∑ z : G, stateCoeff (groupBondTensor (regularTwistedSite a
+      (regularRegionBondExtension R (regularTreeCycleAssignment R T
+        (fun f => if f = e then z * g * z⁻¹ else 1)) u))) := by
+  rw [Finset.smul_sum]
+  apply place_mulVec_stateCoeff_sum_of_openColumns R
+    (regularTwistedSite a (regularRegionBondExtension R
+      (regularTreeCycleAssignment R T (fun _ => 1)) u))
+    (fun z : G => regularTwistedSite a (regularRegionBondExtension R
+      (regularTreeCycleAssignment R T (fun f => if f = e then z * g * z⁻¹ else 1)) u))
+    (fun _ => γ) W
+  · intro μ
+    let θ := fun f => (Fintype.equivFin G).symm (μ f)
+    have hμ : μ = fun f => Fintype.equivFin G (θ f) := by
+      funext f
+      exact (Fintype.equivFin G).apply_symm_apply (μ f) |>.symm
+    rw [hμ]
+    simp_rw [openRegionWeight_regularTreeCycleBondExtension R T a hinv]
+    simpa only [Finset.smul_sum] using
+      hcreate (regularRegionBoundaryTransport R (fun _ => 1) u θ)
+  · intro z v hv
+    exact regularTwistedSite_regularRegionBondExtension_eq_outside R a _ _ u v hv
+
+/-- One identity-extended original-spin unitary creates the normalized coherent
+conjugacy-class insertion for every common exterior and crossing bond assignment.
+Its local action and the global finite cut identity are derived. Source: SCP10,
+Theorem 6.17, lines 2304–2340, in the stated chosen finite cycle block. -/
+theorem exists_unitary_regularCycleGlobalFluxCreation_bondOperators
+    (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
+    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
+    (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
+      (regularSiteMap (a v)))
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
+    (e : RC (Γ := Γ) R T) (g : G) :
+    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+      ManyBody.place (X := fun _ ↦ Fin _) R W ∈ Matrix.unitaryGroup (V → Fin d) ℂ ∧
+      ∀ u : Edge Γ → G,
+        ManyBody.place (X := fun _ ↦ Fin _) R W *ᵥ stateCoeff (groupBondTensor (regularTwistedSite a
+          (regularRegionBondExtension R (regularTreeCycleAssignment R T (fun _ => 1)) u))) =
+        (Real.sqrt ((Fintype.card G : ℝ) *
+          Nat.card (Subgroup.centralizer ({g} : Set G))) : ℂ)⁻¹ •
+          ∑ z : G, stateCoeff (groupBondTensor (regularTwistedSite a
+            (regularRegionBondExtension R (regularTreeCycleAssignment R T
+              (fun f => if f = e then z * g * z⁻¹ else 1)) u))) := by
+  obtain ⟨W, hW, hcreate⟩ :=
+    exists_unitary_regularCyclePhysicalFluxCreation R T a ha hT htree o e g
+  have hinv : ∀ x v η s, a v (fun f => x * η f) s = a v η s := by
+    intro x v η s
+    exact (ha v).toIsGInjective.regularSiteMap_translation x η s
+  exact ⟨W, hW, place_mem_unitaryGroup R W hW,
+    global_creation_of_columns R T a hinv e g _ W hcreate⟩
+end TNLean.PEPS
+end
+
+end
+
+section
 
 open ManyBody (Edge)
 
@@ -86,12 +185,12 @@ private theorem treeCycleAssignment_single
     (F : SimpleGraph {v : V // v ∈ S}) [DecidableRel F.Adj]
     (e₁ : RegionCycleEdge (Γ := Γ) S F) (g : G) :
     regularTreeCycleAssignment S F (fun e => if e = e₁ then g else 1) =
-      (fun e => if e = e₁.1.1 then g else 1) := by
+      (fun e => if e = e₁.val.val then g else 1) := by
   classical
   funext e
-  by_cases h : e = e₁.1.1
+  by_cases h : e = e₁.val.val
   · subst e
-    simp [regularTreeCycleAssignment, e₁.1.2.1, e₁.1.2.2, e₁.2]
+    simp [regularTreeCycleAssignment, e₁.val.property.1, e₁.val.property.2, e₁.property]
   · simp only [regularTreeCycleAssignment]
     split_ifs <;> simp_all [Subtype.ext_iff]
 
@@ -237,3 +336,6 @@ theorem IsGIsometric.exists_unitary_torusTranslatedGlobalFluxCreation
       (regularRegionBondExtension (R v) w u)))) (hi z)
 
 end TNLean.PEPS
+end
+
+end

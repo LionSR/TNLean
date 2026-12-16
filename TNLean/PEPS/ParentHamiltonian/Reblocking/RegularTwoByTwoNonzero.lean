@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
-import TNLean.PEPS.Injectivity.GInjective.GIsometricCoordinateTransport
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import TNLean.PEPS.Injectivity.TorusSector.RegularTorusSectors
 
