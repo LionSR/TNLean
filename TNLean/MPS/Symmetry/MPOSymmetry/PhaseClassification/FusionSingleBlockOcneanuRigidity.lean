@@ -7,6 +7,7 @@ import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHaarCointegral
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseInvariance
 
 /-!
 # General fusion-category local Ocneanu rigidity on the Haar coupled-pentagon locus

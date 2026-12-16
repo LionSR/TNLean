@@ -745,6 +745,22 @@ def singleBlockActionLMatrix {r D : ℕ} {χ : Fin r → ℕ} {Nf : Fin r → Fi
   fun a b ↦ actionLMatrix (D := fun _ : Fin 1 ↦ D) (M := fun c _ _ ↦ m c)
     WF (fun c _ _ ↦ VA c) (fun c _ _ ↦ WA c) a b 0 0
 
+/-- The `GL`-invariant set of single-block action `L`-symbols realized by positive-dimensional
+normal MPS tensors carrying exact biorthogonal action decompositions under `O` of multiplicity `m`.
+Source: GLM23, `arXiv:2203.12563v3`, §§3 and 5. -/
+def RealizedSingleBlockLSymbols {r d : ℕ} {χ : Fin r → ℕ}
+    {Nf : Fin r → Fin r → Fin r → ℕ}
+    (O : ∀ a : Fin r, MPOTensor d (χ a))
+    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
+    (m : Fin r → ℕ) : Set (SingleBlockLSymbols Nf m) :=
+  { L | ∃ (D : ℕ) (_ : 0 < D) (A : MPSTensor d D)
+      (VA : ∀ a, Fin (m a) → Matrix (Fin D) (Fin (χ a * D)) ℂ)
+      (WA : ∀ a, Fin (m a) → Matrix (Fin (χ a * D)) (Fin D) ℂ),
+      Kraus.IsNormal A ∧
+      (∀ a, IsBiorthogonalDecomposition (actTensor (O a) A) (fun _ : Fin (m a) ↦ A)
+        (VA a) (WA a)) ∧
+      L = singleBlockActionLMatrix WF VA WA }
+
 /-- Action of an invertible single-block multiplicity gauge `G : ∀ a, GL (Fin (m a)) ℂ` on
 `SingleBlockLSymbols Nf m`. Source: GLM23, `arXiv:2203.12563v3`, lines 593–605. -/
 def regaugeSingleBlockLSymbols {r : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
