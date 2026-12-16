@@ -852,7 +852,7 @@ Source: GLM23, `arXiv:2203.12563v3`, §§2 & 5. -/
 theorem satisfiesFusionSynthesisFMove_repS3CG :
     SatisfiesFusionSynthesisFMove repS3CG repS3RegularFSymbols :=
   satisfiesFusionSynthesisFMove_of_isNormal_separated repS3RegularFusionBase.hNorm₀
-    repS3RegularFusionBase.hDim₀ repS3RegularFusionBase.hDistinct₀ _ _
+    repS3RegularFusionBase.hDim₀ repS3MPO_blocksNotGaugePhaseEquiv _ _
     repS3RegularFusionBase.hF₀
 
 /-- **Sharp separation from the equal-bond theorem:** the `Rep(S₃)` regular module
@@ -902,7 +902,7 @@ theorem repS3Regular_isSamePhase_iff_actionLMatrixPermGaugeEquiv
   exact isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_permGauge_of_isometricFusion
     (by decide : 0 < 3) repS3RegularFusionBase.hD₀ hD₁ hχ₀ hχ₁
     isFusionRing_repS3Mult repS3Irrep A₁ repS3Irrep_isBlockScalarPhysicalGram hGram₁ repS3MPO O₁
-    repS3RegularFusionBase.hNorm₀ hNorm₁ repS3RegularFusionBase.hDistinct₀ hDistinct₁
+    repS3RegularFusionBase.hNorm₀ hNorm₁ repS3MPO_blocksNotGaugePhaseEquiv hDistinct₁
     repS3RegularFusionBase.hχ₀_unit hχ₁_unit repS3RegularFusionBase.hO₀_unit hO₁_unit
     (fun a b c μ ↦ (repS3CG a b c μ)ᴴ) repS3CG (fun a x y μ ↦ (repS3CG a x y μ)ᴴ) repS3CG
     VF₁ WF₁ VA₁ WA₁ repS3RegularFusionBase.hF₀ repS3RegularFusionBase.hA₀ hF₁ hA₁

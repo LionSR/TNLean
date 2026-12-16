@@ -871,9 +871,10 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
               family $\{T_{0,a}\}_{a=0}^{r-1}$ has no gauge-phase-equivalent
               distinct blocks, then $\{T^{\mathrm{joint}}_a\}_{a=0}^{r-1}$ has
               no gauge-phase-equivalent distinct blocks.
-        \item Under the hypotheses of~(2) and~(3) for every label
-              $a\in\Fin{r}$, there exists a positive word length $L>0$ such
-              that the length-$L$ word tuples
+        \item Under the hypotheses of~(2) for every label $a\in\Fin{r}$ and
+              pairwise gauge-phase inequivalence of $\{T^{\mathrm{joint}}_a\}_{a=0}^{r-1}$
+              (in particular under~(3)), there exists a positive word length
+              $L>0$ such that the length-$L$ word tuples
               $\bigl((T^{\mathrm{joint}}_0)^w,\dots,(T^{\mathrm{joint}}_{r-1})^w\bigr)$
               span $\bigoplus_{a=0}^{r-1}\MN{\chi_0(a)+\chi_1(a)}$.
     \end{enumerate}
@@ -989,7 +990,10 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
               one-site spanning;
         \item normal endpoint operator families $\{T_{0,a}\}_{a=0}^{r-1}$ and
               $\{T_{1,a}\}_{a=0}^{r-1}$ with $\chi_0(a)>0$, pairwise
-              gauge-phase-inequivalent left blocks $\{T_{0,a}\}$, exact
+              gauge-phase-inequivalent common blocks $\{T^{\mathrm{joint}}_a\}$
+              (automatic whenever $\{T_{0,a}\}$ is pairwise
+              gauge-phase-inequivalent by
+              Lemma~\ref{lem:mpo_joint_block_sum_and_spanning}(3)), exact
               biorthogonal fusion decompositions with common multiplicities
               $N_{ab}^c$, exact biorthogonal block actions on $A^0$ and $A^1$
               with common multiplicities $M_{a,x,y}$ obeying

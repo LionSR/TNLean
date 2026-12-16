@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Operator.Boundary.NonunitalWeakHopfRepresentation
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedActiveMultiplicityRealization
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedWeakHopfParent
 
 /-!
 # Nonunital enlarged-space weak-Hopf realization of `arbitraryPhysicalMixedMPO`
@@ -24,10 +24,9 @@ module specializes `WeakHopfRepresentation.isometricLift` along
    `E_nonunital(h_γ) + (1 - Q_2) = 1 - E_nonunital(1 - h_γ)` recovers
    `arbitraryPhysicalMixedInteraction` **verbatim** on `[0, 1]`, and whose periodic
    Hamiltonian commutes with `mpo W_enl.tensor N` with a uniform `[0, 1]` spectral gap.
-2. **Unconditional fusion-data realization:** instantiating on
-   `MixedActiveMultiplicityFusionData` constructs an explicit enlarged-space
-   `NonunitalWeakHopfRepresentation` from fusion data alone for arbitrary `r ≥ 1` and
-   arbitrary positive dependent action multiplicities `m : Fin r → ℕ` (`m unit = 1`),
+2. **Unconditional fusion-data instantiation:** the constructive instantiation on
+   `MixedActiveMultiplicityFusionData` (`r ≥ 1`, arbitrary positive dependent action
+   multiplicities `m : Fin r → ℕ`, `m unit = 1`) lives in `JointActiveSingleBlockWeakHopf`,
    resolving the nonunital enlarged-space restriction of
    `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
 
@@ -171,68 +170,5 @@ theorem exists_uniform_enlargedNonunitalWeakHopfRep_gap :
   exact hg γ N hN
 
 end EnlargedLift
-
-/-! ### Unconditional instantiation on arbitrary-multiplicity fusion data -/
-
-namespace MixedActiveMultiplicityFusionData
-
-variable {r d₀ d₁ D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁]
-variable (D : MixedActiveMultiplicityFusionData r d₀ d₁ D₀ D₁)
-
-/-- Constructive enlarged-space `NonunitalWeakHopfRepresentation` built directly from
-arbitrary-multiplicity fusion data (`r ≥ 1`, `∀ a, 0 < m a`, `m unit = 1`). -/
-def enlargedNonunitalWeakHopfRep :
-    MPOTensor.NonunitalWeakHopfRepresentation (MPOTensor.PreBialgebraDual D.boundaryStar)
-      ((((D₀ + D₁) * (D₀ + D₁)) + d₀) + d₁) ((∑ a, D.χ₀ a) + (∑ a, D.χ₁ a)) :=
-  MPSTensor.MPOSymmetry.enlargedNonunitalWeakHopfRep d₀ d₁ D₀ D₁ D.weakHopfRepresentation
-
-/-- Its operator tensor equals `arbitraryPhysicalMixedMPO` of the total block-sum endpoint
-family **verbatim**. -/
-theorem enlargedNonunitalWeakHopfRep_tensor :
-    D.enlargedNonunitalWeakHopfRep.tensor =
-      arbitraryPhysicalMixedMPO D.A₀ D.A₁
-        (MPOTensor.blockSum D.O₀) (MPOTensor.blockSum D.O₁)
-        (blockSumMultiplicityAnalysis D.VA₀) (blockSumMultiplicityAnalysis D.VA₁)
-        (blockSumMultiplicitySynthesis D.WA₀) (blockSumMultiplicitySynthesis D.WA₁) :=
-  MPSTensor.MPOSymmetry.enlargedNonunitalWeakHopfRep_tensor
-    D.A₀ D.A₁ _ _ _ _ _ _ D.weakHopfRepresentation D.weakHopfRepresentation_tensor
-
-/-- Its completed nonunital average recovers `arbitraryPhysicalMixedInteraction` **verbatim**
-throughout `[0, 1]`. -/
-theorem enlargedNonunitalWeakHopfRep_completedParent_eq {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
-    D.enlargedNonunitalWeakHopfRep.completedParentMatrix 2
-        (arbitraryPhysicalMixedInteraction D.A₀ D.A₁ γ) =
-      arbitraryPhysicalMixedInteraction D.A₀ D.A₁ γ :=
-  MPSTensor.MPOSymmetry.enlargedNonunitalWeakHopfRep_completedParent_eq
-    D.A₀ D.A₁ _ _ _ _ _ _ D.weakHopfRepresentation D.hInj₀ D.hInj₁
-    D.act_blockSum₀ D.act_blockSum₁ D.weakHopfRepresentation_tensor hγ
-
-/-- Periodic commutation of the completed nonunital parent Hamiltonian with
-`mpo D.enlargedNonunitalWeakHopfRep.tensor N` at every `γ ∈ [0, 1]` and `N ≥ 2`. -/
-theorem hamiltonian_enlargedNonunitalWeakHopfRep_commute_total
-    {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) {N : ℕ} (hN : 2 ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
-    Commute (Interaction.translationInvariant N
-        (D.enlargedNonunitalWeakHopfRep.completedParentMatrix 2
-          (arbitraryPhysicalMixedInteraction D.A₀ D.A₁ γ))).hamiltonian
-      (MPOTensor.mpo D.enlargedNonunitalWeakHopfRep.tensor N) :=
-  MPSTensor.MPOSymmetry.hamiltonian_enlargedNonunitalWeakHopfRep_commute
-    D.A₀ D.A₁ _ _ _ _ _ _ D.weakHopfRepresentation D.hInj₀ D.hInj₁
-    D.act_blockSum₀ D.act_blockSum₁ D.weakHopfRepresentation_tensor hγ hN
-
-/-- Uniform `[0, 1]` spectral gap (`0 < δ ≤ 1`) of the completed nonunital parent Hamiltonian
-at every periodic length `N ≥ 2`. -/
-theorem exists_uniform_enlargedNonunitalWeakHopfRep_gap :
-    ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 ∧ ∀ γ : unitInterval, ∀ N : ℕ, ∀ hN : 2 ≤ N,
-      haveI : NeZero N := ⟨by omega⟩;
-      IsGapped (Interaction.translationInvariant N
-        (D.enlargedNonunitalWeakHopfRep.completedParentMatrix 2
-          (arbitraryPhysicalMixedInteraction D.A₀ D.A₁ γ))).hamiltonian
-        0 δ :=
-  MPSTensor.MPOSymmetry.exists_uniform_enlargedNonunitalWeakHopfRep_gap
-    D.A₀ D.A₁ _ _ _ _ _ _ D.weakHopfRepresentation D.hInj₀ D.hInj₁
-    D.act_blockSum₀ D.act_blockSum₁ D.weakHopfRepresentation_tensor
-
-end MixedActiveMultiplicityFusionData
 
 end MPSTensor.MPOSymmetry

@@ -1120,13 +1120,14 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   mixed operator whenever `d₀ + d₁ > 0`, constructs the active-space weak-Hopf
   realization from fusion data for arbitrary block counts `r ≥ 1` and arbitrary
   dependent action multiplicities `m : Fin r → ℕ` (`∀ a, 0 < m a`, `m unit = 1`,
-  `MixedActiveMultiplicityRealization.lean`), lifts it via an isometry to a
+  `JointActiveSingleBlockWeakHopf.lean`), lifts it via an isometry to a
   nonunital enlarged-space weak-Hopf representation (`NonunitalWeakHopfRepresentation.lean`,
   `NonunitalEnlargedWeakHopf.lean`) whose operator tensor equals
   `arbitraryPhysicalMixedMPO` verbatim and whose completed average recovers
   `arbitraryPhysicalMixedInteraction`, upgrades `MixedActiveMultiplicityFusionData`
   (including its multiplicity-one specialization `ofScalarGramMultOne`) to the full Böhm–Nill–Szlachányi
-  `C*`-weak-Hopf algebra axioms and antipode (`MixedActiveWeakHopfAxioms.lean`,
+  `C*`-weak-Hopf algebra axioms and antipode (`JointActiveSingleBlockWeakHopf.lean`,
+  `JointMixedWeakHopfAxioms.lean`,
   including unconditional weak-unit comultiplication, strict non-unitality
   `Δ(1) ≠ 1 ⊗ 1`, weak-counit multiplication under complete endpoint fusion or
   fusion-dimension equality, and the third antipode axiom from blocked-word

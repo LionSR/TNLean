@@ -225,7 +225,9 @@ def projectorFusionBase : JointMixedFusionBase 2 1 2 2 (fun _ ↦ 1) (fun _ ↦ 
     rw [fin1_eq_zero r', fin1_eq_zero k, fin1_eq_zero α]; rfl
   hWA₁_unit := fun _ _ α k r' ↦ by
     rw [fin1_eq_zero r', fin1_eq_zero k, fin1_eq_zero α]; rfl
-  hDistinct₀ := fun a b hab _ hGP ↦ by
+  hDistinct := blocksNotGaugePhaseEquiv_jointMixedMPO_of_left _ _ _ _ _ _
+    (fun a ↦ isNormal_bondOne_of_eq_one (0, 0) (by fin_cases a <;> simp [projectorMPO]))
+    fun a b hab _ hGP ↦ by
     obtain ⟨X, ζ, _, hζ⟩ := hGP
     have h00 := congrFun (congrFun (hζ (0, 0)) 0) 0
     have h11 := congrFun (congrFun (hζ (1, 1)) 0) 0

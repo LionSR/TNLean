@@ -578,7 +578,9 @@ theorem exists_weightedBNSWeakHopf_of_virtualGauge_unitary
             split_ifs <;> simp,
           hM_unit, hVA₀_unit := hVA₀'_unit, hWA₀_unit := hWA₀'_unit,
           hVA₁_unit := hVA₁'_unit, hWA₁_unit := hWA₁'_unit,
-          hDistinct₀ := blocksNotGaugePhaseEquiv_virtualBondGaugeMPO hDistinct₀ X₀ }
+          hDistinct := blocksNotGaugePhaseEquiv_jointMixedMPO_of_left _ _ _ _ _ _
+            (fun a ↦ isNormal_virtualBondGaugeMPO (X₀ a) (hNorm₀ a))
+            (blocksNotGaugePhaseEquiv_virtualBondGaugeMPO hDistinct₀ X₀) }
       (∀ a b c μ, VF₀' a b c μ = (WF₀' a b c μ)ᴴ) ∧
       (∀ a b c μ, VF₁' a b c μ = (WF₁' a b c μ)ᴴ) ∧
       (∀ a x y μ, VA₀' a x y μ = (WA₀' a x y μ)ᴴ) ∧

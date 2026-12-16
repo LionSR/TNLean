@@ -3,8 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.MPS.Operator.Boundary.PreBialgebraDualWeakHopfAxioms
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRealization
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedActiveWeakHopfAxioms
 
 /-!
 # Böhm–Nill–Szlachányi C*-weak-Hopf axioms for multi-block `JointMixedFusionData`
@@ -53,6 +53,54 @@ open MPOTensor.PreBialgebraDual (comul₂ mul₃ targetCounitMap sourceCounitMap
 noncomputable section
 
 namespace MPSTensor.MPOSymmetry
+
+/-! ### Böhm–Nill–Szlachányi C*-weak-Hopf predicates and sector projectors -/
+
+/-- Both weak-unit comultiplication laws on `PreBialgebraDual σ`.
+Source: Böhm--Nill--Szlachányi, J. Algebra 221 (1999), Definition 2.1 (2.4). -/
+def IsWeakUnitComul {B : Type*} [Ring B] [Algebra ℂ B] [PreBialgebra ℂ B]
+    [FiniteDimensional ℂ B] (σ : PreBialgebraBoundaryStar B) : Prop :=
+  let Δ1 := Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ)
+  let L := Δ1 ⊗ₜ[ℂ] (1 : PreBialgebraDual σ)
+  let R := (TensorProduct.assoc ℂ _ _ _).symm ((1 : PreBialgebraDual σ) ⊗ₜ[ℂ] Δ1)
+  L * R = comul₂ (PreBialgebraDual σ) 1 ∧ R * L = comul₂ (PreBialgebraDual σ) 1
+
+/-- Both weak-counit multiplication laws on `PreBialgebraDual σ`.
+Source: Böhm--Nill--Szlachányi, J. Algebra 221 (1999), Definition 2.1 (2.3). -/
+def IsWeakCounitMul {B : Type*} [Ring B] [Algebra ℂ B] [PreBialgebra ℂ B]
+    [FiniteDimensional ℂ B] (σ : PreBialgebraBoundaryStar B) : Prop :=
+  let ε := Coalgebra.counit (R := ℂ) (A := PreBialgebraDual σ)
+  (∀ f g h, LinearMap.mul' ℂ ℂ (TensorProduct.map (ε ∘ₗ LinearMap.mulLeft ℂ f)
+      (ε ∘ₗ LinearMap.mulRight ℂ h) (Coalgebra.comul g)) = ε (f * g * h)) ∧
+  (∀ f g h, LinearMap.mul' ℂ ℂ (TensorProduct.map (ε ∘ₗ LinearMap.mulRight ℂ h)
+      (ε ∘ₗ LinearMap.mulLeft ℂ f) (Coalgebra.comul g)) = ε (f * g * h))
+
+/-- Full Böhm--Nill--Szlachányi C\*-weak-Hopf algebra axioms on `PreBialgebraDual σ` with
+antipode `T`, two-sided convolution-normalized functional `Ω`, C\*-positivity
+`star f * f = 0 → f = 0`, and strict non-unitality `Δ(1) ≠ 1 ⊗ 1`.
+Source: Böhm--Nill--Szlachányi, J. Algebra 221 (1999), Definitions 2.1 and 3.1. -/
+def IsBNSWeakHopfData {B : Type*} [Ring B] [Algebra ℂ B] [PreBialgebra ℂ B]
+    [FiniteDimensional ℂ B] (σ : PreBialgebraBoundaryStar B)
+    (T : PreBialgebraDual σ →ₗ[ℂ] PreBialgebraDual σ) (Ω : PreBialgebraDual σ) : Prop :=
+  let Δ := Coalgebra.comul (R := ℂ) (A := PreBialgebraDual σ)
+  let ε := Coalgebra.counit (R := ℂ) (A := PreBialgebraDual σ)
+  IsWeakUnitComul σ ∧ IsWeakCounitMul σ ∧ (Δ 1 ≠ 1 ⊗ₜ[ℂ] 1) ∧
+  (∀ f : PreBialgebraDual σ, star f * f = 0 → f = 0) ∧
+  (∀ f g, T (f * g) = T g * T f) ∧ T 1 = 1 ∧
+  (∀ f, Δ (T f) = TensorProduct.comm ℂ _ _ (TensorProduct.map T T (Δ f))) ∧
+  (∀ f, ε (T f) = ε f) ∧ (∀ f, T (T f) = f) ∧ (∀ f, T (star f) = star (T f)) ∧
+  (∀ f, LinearMap.mul' ℂ _ (TensorProduct.map LinearMap.id T (Δ f)) = targetCounitMap _ f) ∧
+  (∀ f, LinearMap.mul' ℂ _ (TensorProduct.map T LinearMap.id (Δ f)) = sourceCounitMap _ f) ∧
+  (∀ f, mul₃ _ (TensorProduct.map (TensorProduct.map T LinearMap.id) T (comul₂ _ f)) = T f) ∧
+  (LinearMap.mul' ℂ _ (TensorProduct.map LinearMap.id T (Δ Ω)) = 1) ∧
+  (LinearMap.mul' ℂ _ (TensorProduct.map T LinearMap.id (Δ Ω)) = 1)
+
+/-- Blockwise endpoint sector projector (`false` for endpoint 0, `true` for endpoint 1). -/
+def mixedSectorProj {r : ℕ} (χ₀ χ₁ : Fin r → ℕ) (b : Bool) (a : Fin r) :
+    Matrix (Fin (χ₀ a + χ₁ a)) (Fin (χ₀ a + χ₁ a)) ℂ :=
+  (if b then Matrix.fromBlocks (0 : Matrix (Fin (χ₀ a)) (Fin (χ₀ a)) ℂ) 0 0 1
+    else Matrix.fromBlocks (1 : Matrix (Fin (χ₀ a)) (Fin (χ₀ a)) ℂ) 0 0 0).submatrix
+      finSumFinEquiv.symm finSumFinEquiv.symm
 
 /-! ### Blocked-word sector isometry predicates on `JointMixedPhysical` -/
 

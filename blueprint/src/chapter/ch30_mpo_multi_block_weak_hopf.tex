@@ -314,90 +314,57 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     gives $1<2$.
 \end{proof}
 
-\begin{lemma}[Normality, single-endpoint separation, and finite-length simultaneous spanning]
+\begin{lemma}[Single-block physical identification, normality, and finite-length spanning]
     \label{lem:mpo_mixed_multi_block_span}
     \leanok
-    \lean{MPSTensor.MPOSymmetry.isNormal_mixedEndpointMPO_of_isNormal,
-        MPSTensor.MPOSymmetry.blocksNotGaugePhaseEquiv_mixedEndpointMPO_of_left,
-        MPSTensor.MPOSymmetry.blocksNotGaugePhaseEquiv_mixedEndpointMPO_of_right,
-        MPSTensor.MPOSymmetry.exists_positive_wordTupleSpanTop_mixedEndpointMPO,
-        MPSTensor.MPOSymmetry.exists_positive_wordTupleSpanTop_mixedEndpointMPO_of_left}
-    \uses{def:mpo_mixed_action_tensor,def:blocks_not_gauge_phase_equiv,def:blockwise_product_word_span,thm:mpo_mixed_normality,thm:mpdo_complete_zipper_of_compression_blocked}
-    Let $\{M_a\}_{a=0}^{r-1}$ be active mixed endpoint operator tensors built
-    from compressed endpoint families $\{T_0^{(a)}\}$ and $\{T_1^{(a)}\}$ with
-    positive dimensions $D_0,D_1>0$, positive bond dimensions
-    $\chi_0(a),\chi_1(a)>0$, and biorthogonal action maps
-    $(V_{s}^{(a)},W_{s}^{(a)})$ of positive block-dependent multiplicities
-    $m(a)>0$.
+    \lean{MPSTensor.MPOSymmetry.singleBlockJointPhysEquiv,
+        MPSTensor.MPOSymmetry.mixedEndpointMPO_eq_jointMixedMPO_reindex}
+    \uses{def:mpo_mixed_action_tensor,lem:mpo_joint_block_sum_and_spanning}
+    At $s=1$ with endpoint alphabets $\Fin{D_0^2}$ and $\Fin{D_1^2}$, there is
+    a canonical physical bijection between the four-summand joint space
+    $\mathcal H_{\mathrm{joint}}$ and $\Fin{(D_0+D_1)^2}$ under which each
+    active mixed endpoint operator $M_a$ agrees entrywise with the $s=1$
+    unweighted joint mixed operator $T^{\mathrm{joint}}_a$. Consequently, by
+    Lemma~\ref{lem:mpo_joint_block_sum_and_spanning}:
     \begin{enumerate}
-        \item If $T_0^{(a)}$ and $T_1^{(a)}$ are normal, then $M_a$ is normal:
-              whenever $T_0^{(a)}$ is block-injective at length $L_0>0$ and
-              $T_1^{(a)}$ at length $L_1>0$, $M_a$ is block-injective at length
-              $2\max(L_0,L_1)+1$.
-        \item If every $T_0^{(a)}$ and $T_1^{(a)}$ is normal and either
-              $\{T_0^{(a)}\}$ or $\{T_1^{(a)}\}$ has no gauge-phase-equivalent
-              distinct blocks, then $\{M_a\}$ has no gauge-phase-equivalent
-              distinct blocks.
-        \item Under the hypotheses of~(2), there exists $L>0$ such that the
-              length-$L$ word tuples $(M_0^w,\dots,M_{r-1}^w)$ span
+        \item if $T_0^{(a)}$ and $T_1^{(a)}$ are normal with $D_0,D_1,m(a)>0$
+              and biorthogonal action maps, then $M_a$ is normal;
+        \item if every $T_0^{(a)}$ is normal and $\{T_0^{(a)}\}$ has no
+              gauge-phase-equivalent distinct blocks, then $\{M_a\}$ has no
+              gauge-phase-equivalent distinct blocks;
+        \item under normality of $T_0^{(a)},T_1^{(a)}$ and pairwise
+              gauge-phase inequivalence of $\{M_a\}$ (with $\chi_0(a)>0$),
+              there exists $L>0$ such that the length-$L$ word tuples
+              $(M_0^w,\dots,M_{r-1}^w)$ span
               $\bigoplus_{a=0}^{r-1} M_{\chi_0(a)+\chi_1(a)}(\C)$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:mpo_mixed_action_tensor,thm:mpdo_complete_zipper_of_compression_blocked}
-    For~(1), set $L=\max(L_0,L_1)>0$. Monotonicity of block-injectivity gives
-    block-injectivity of both $T_0^{(a)}$ and $T_1^{(a)}$ at lengths $L$ and
-    $2L+1$. Words restricted to the two diagonal sectors immediately generate
-    every matrix unit in the diagonal blocks at length $2L+1$. Biorthogonality
-    of $(V_s^{(a)},W_s^{(a)})$ with $D_0,D_1,m(a)>0$ guarantees at least one
-    nonzero entry in each of the two off-diagonal cross-sector letters;
-    sandwiching such a letter on the left and right by length-$L$ diagonal
-    matrix units generates every off-diagonal matrix unit at length $2L+1$.
-
-    For~(2), suppose $M_b = \zeta X M_a X^{-1}$ with $\zeta\neq 0$ and
-    $X\in\GL_{\chi_0(b)+\chi_1(b)}(\C)$. Passing to block coordinates on
-    $\C^{\chi_0}\oplus\C^{\chi_1}$ gives mutually inverse matrices $Y,Z$ such
-    that restricting to the first diagonal sector yields
-    $T_0^{(b),ik}\oplus 0 = \zeta Y(T_0^{(a),ik}\oplus 0)Z$ for all $i,k$.
-    Using normality of $T_0^{(a)}$, choose a linear combination of words of
-    length $n>0$ in $T_0^{(a)}$ equal to $I_{\chi_0(a)}$. The same linear
-    combination in $T_0^{(b)}$ yields a matrix $B_{\mathrm{sum}}$ with
-    $(B_{\mathrm{sum}}\oplus 0)Y=\zeta^n Y(I_{\chi_0(a)}\oplus 0)$, whose
-    lower-left block forces $Y_{10}=0$. Applying the symmetric argument to the
-    second diagonal sector and to the inverse conjugation $Z=Y^{-1}$ shows
-    $Y_{01}=Z_{10}=Z_{01}=0$. Hence $Y_0 Z_0=I_{\chi_0(b)}$ and
-    $Z_0 Y_0=I_{\chi_0(a)}$, forcing $\chi_0(a)=\chi_0(b)$ by comparing traces
-    and yielding gauge-phase equivalence of $T_0^{(a)}$ with $T_0^{(b)}$ (and
-    symmetrically of $T_1^{(a)}$ with $T_1^{(b)}$).
-
-    Part~(3) follows directly by applying
-    Lemma~\ref{thm:mpdo_complete_zipper_of_compression_blocked} to the normal,
-    pairwise gauge-phase-inequivalent family $\{M_a\}$ from~(1) and~(2).
+    \uses{def:mpo_mixed_action_tensor,lem:mpo_joint_block_sum_and_spanning}
+    Identifying the four summands of $\mathcal H_{\mathrm{joint}}$ at $s=1$
+    with the four ordered sector pairs in $(\Fin{D_0}\sqcup\Fin{D_1})^2$ gives
+    a bijection under which $M_a$ and $T^{\mathrm{joint}}_a$ coincide entry by
+    entry. Parts~(1)--(3) then follow directly from
+    Lemma~\ref{lem:mpo_joint_block_sum_and_spanning}(2)--(4).
 \end{proof}
 
 \begin{lemma}[Sector-chain compatibility and multi-site unit-block matrix units]
     \label{lem:mpo_mixed_chain_compatibility}
     \leanok
-    \lean{MPSTensor.MPOSymmetry.physLeftSide,
-        MPSTensor.MPOSymmetry.physRightSide,
-        MPSTensor.MPOSymmetry.IsMixedChainCompatible,
-        MPSTensor.MPOSymmetry.mixedEndpointMPO_blockOp_eq_zero_of_not_compatible_left,
-        MPSTensor.MPOSymmetry.mixedEndpointMPO_blockOp_eq_zero_of_not_compatible_right,
-        MPSTensor.MPOSymmetry.unitSideBond,
-        MPSTensor.MPOSymmetry.mixedEndpointMPO_unitBlock_blockOp_apply}
-    \uses{def:mpo_mixed_action_tensor,lem:mpo_mixed_unit_and_span}
-    For an active physical index $i$ corresponding to a pair
-    $(r',s)\in(\Fin{D_0}\sqcup\Fin{D_1})^2$, write
-    $\mathrm{side}_L(i),\mathrm{side}_R(i)\in\{0,1\}$ for the endpoint
-    summands of $r'$ and $s$. Call a length-$L$ word $u=(u_0,\dots,u_{L-1})$
-    \emph{sector-chain compatible} if
-    $\mathrm{side}_R(u_t)=\mathrm{side}_L(u_{t+1})$ for every $0\le t<L-1$.
+    \uses{def:mpo_mixed_action_tensor,lem:mpo_mixed_multi_block_span,def:mpo_joint_mixed_fusion_data,thm:mpo_joint_unital_weak_hopf_realization}
+    Under the single-block physical bijection of
+    Lemma~\ref{lem:mpo_mixed_multi_block_span}, the left and right endpoint
+    sectors $\mathrm{side}_L(i),\mathrm{side}_R(i)\in\{0,1\}$ and
+    sector-chain compatibility coincide with the $s=1$ joint-chain
+    compatibility (\ref{eq:mpo_joint_chain_compat}) of
+    Definition~\ref{def:mpo_joint_mixed_fusion_data}. Consequently, by
+    Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization}(1):
     \begin{enumerate}
-        \item For any active mixed operator tensor $M$, the blocked letter
+        \item for any active mixed operator tensor $M$, the blocked letter
               $M^{[L],(u,v)}$ vanishes whenever either $u$ or $v$ fails
-              sector-chain compatibility.
-        \item For a unit block ($\chi_0=\chi_1=1$, identity endpoint operators,
+              sector-chain compatibility;
+        \item for a unit block ($\chi_0=\chi_1=1$, identity endpoint operators,
               identity action maps) and every $L>0$,
               \begin{align}
                   M_{\mathrm{unit}}^{[L],(u,v)}
@@ -409,17 +376,10 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:mpo_mixed_action_tensor,lem:mpo_mixed_unit_and_span}
-    By Definition~\ref{def:mpo_mixed_action_tensor}, every nonzero entry
-    $(M^{ik})_{\alpha\beta}$ satisfies
-    $\mathrm{side}(\alpha)=\mathrm{side}_L(i)=\mathrm{side}_L(k)$ and
-    $\mathrm{side}(\beta)=\mathrm{side}_R(i)=\mathrm{side}_R(k)$. Hence the
-    product of two consecutive letters vanishes whenever the adjacent endpoint
-    sides mismatch on either $u$ or $v$, proving~(1). Part~(2) follows by
-    induction on $L>0$ from the length-$1$ matrix-unit formula
-    (\ref{eq:mpo_active_unit_matrix_unit}) in
-    Lemma~\ref{lem:mpo_mixed_unit_and_span} and the matrix-unit product rule
-    $E_{ab}E_{cd}=\delta_{bc}E_{ad}$.
+    \uses{lem:mpo_mixed_multi_block_span,def:mpo_joint_mixed_fusion_data,thm:mpo_joint_unital_weak_hopf_realization}
+    Immediate from Theorem~\ref{thm:mpo_joint_unital_weak_hopf_realization}(1)
+    transported along the physical bijection of
+    Lemma~\ref{lem:mpo_mixed_multi_block_span}.
 \end{proof}
 
 \begin{lemma}[Dependent-multiplicity block sum of active mixed operators]
@@ -469,30 +429,25 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \begin{theorem}[Arbitrary-multiplicity active-space weak-Hopf realization]
     \label{thm:mpo_mixed_multiplicity_weak_hopf}
     \leanok
-    \lean{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData,
+    \lean{MPOTensor.WeakHopfRepresentation.reindexPhysical,
+        MPOTensor.WeakHopfRepresentation.reindexPhysical_tensor,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.ofLeftEndpointDistinct,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.ofFusionLMatrix,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.ofScalarGramMultOne,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.toJoint,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.activeMixedMPO,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.exists_positive_wordTupleSpanTop,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.spanLength,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.spanLength_pos,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.wordTupleSpanTop,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.blockedFusionFamily,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.counitWitness,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.activeMixedMPO_unit_blockOp_apply,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.counitWitness_wordLetter,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.counitWitness_word_left,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.counitWitness_word_right,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.counitWitness_singleLetter,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.unitBlock_wordRowOrthonormal,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.boundaryStar,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakHopfRepresentation,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakHopfRepresentation_tensor,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.mpoWithBoundary_total_mixedBlockSelector,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.act_blockSum₀,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.act_blockSum₁}
-    \uses{thm:mpo_word_span_weak_hopf_realization,lem:mpo_mixed_multi_block_span,lem:mpo_mixed_chain_compatibility,lem:mpo_mixed_block_sum_multiplicity,thm:mpo_mixed_fusion_exact,lem:mpo_mixed_endpoint_fusion_adjoint_commutation,lem:mpo_mixed_endpoint_slice_adjoint_derivation}
+    \uses{thm:mpo_joint_unital_weak_hopf_realization,lem:mpo_mixed_multi_block_span,lem:mpo_mixed_block_sum_multiplicity,lem:mpo_mixed_endpoint_fusion_adjoint_commutation,lem:mpo_mixed_endpoint_slice_adjoint_derivation}
     Let $A_0,A_1$ be injective endpoint tensors of positive bond dimensions
     $D_0,D_1$, and let $\{O_0^{(a)}\}_{a=0}^{r-1}$, $\{O_1^{(a)}\}_{a=0}^{r-1}$
     be endpoint operator families of positive bond dimensions equipped with:
@@ -586,16 +541,14 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     Lemma~\ref{lem:mpo_mixed_endpoint_fusion_adjoint_commutation}.
 \end{proof}
 
-\begin{definition}[Weak-Hopf algebra axioms, endpoint sector projectors, and blocked-word sector isometries]
+\begin{definition}[Weak-Hopf algebra axioms and endpoint sector projectors]
     \label{def:mpo_mixed_bns_weak_hopf_predicates}
     \leanok
     \lean{MPSTensor.MPOSymmetry.IsWeakUnitComul,
         MPSTensor.MPOSymmetry.IsWeakCounitMul,
         MPSTensor.MPOSymmetry.IsBNSWeakHopfData,
-        MPSTensor.MPOSymmetry.mixedSectorProj,
-        MPSTensor.MPOSymmetry.IsMixedWordRowIsometry,
-        MPSTensor.MPOSymmetry.IsMixedWordColIsometry}
-    \uses{def:mpo_prebialgebra_dual,def:mpo_dual_antipode_counits,def:mpo_dual_triple_maps,lem:mpo_mixed_chain_compatibility}
+        MPSTensor.MPOSymmetry.mixedSectorProj}
+    \uses{def:mpo_prebialgebra_dual,def:mpo_dual_antipode_counits,def:mpo_dual_triple_maps}
     Let $B$ be a finite-dimensional complex pre-bialgebra with boundary star
     involution $\sigma$ and dual convolution pre-bialgebra $H=B^*$.
     \begin{enumerate}
@@ -643,24 +596,6 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
               $\bigoplus_{a=0}^{r-1}M_{\chi_0(a)+\chi_1(a)}(\C)$ onto the
               $\C^{\chi_0(a)}$ and $\C^{\chi_1(a)}$ direct summands,
               respectively.
-        \item For $L>0$, blockwise matrices $P_0,P_1$, and word-indexed
-              operator families $\{T_a^{(u,v)}\}_{a=0}^{r-1}$ on the active
-              physical alphabet $\Fin{(D_0+D_1)^2}$, the family satisfies
-              \emph{blocked-word sector row-isometry} or \emph{blocked-word
-                  sector column-isometry} at length $L$ if, respectively,
-              \begin{align}
-                  \sum_{w}T_a^{(u,w)}(T_a^{(v,w)})^\dagger  & =\begin{cases}
-                                                                   (P_{\mathrm{side}_L(u_0)})_a, & u=v\text{ and }u\text{ is compatible}, \\
-                                                                   0,                            & \text{otherwise},
-                                                               \end{cases}
-                  \label{eq:mpo_mb_word_row_isometry}                                                                                                                              \\
-                  \sum_{w}(T_a^{(w,u)})^\dagger T_a^{(w,v)} & =\begin{cases}
-                                                                   (P_{\mathrm{side}_R(u_{L-1})})_a, & u=v\text{ and }u\text{ is compatible}, \\
-                                                                   0,                                & \text{otherwise},
-                                                               \end{cases}
-                  \label{eq:mpo_mb_word_col_isometry}
-              \end{align}
-              for every $a\in\Fin{r}$ and all length-$L$ words $u,v$.
     \end{enumerate}
 \end{definition}
 
@@ -669,14 +604,15 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     \leanok
     \lean{MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakUnit_comul,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.comul_one_ne_tmul,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.cstar_positivity,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakCounit_mul_of_completeFusion,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakCounit_mul_of_fusionDim_eq,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.pullThrough_and_integral_unconditional,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.pullThrough_star_involutive_and_mul,
-        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.thirdAntipode_of_isMixedWordColIsometry,
+        MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.thirdAntipode_of_isJointWordColIsometry,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.dualGauge_unitaryBondGauge,
         MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData.weakHopfAxioms}
-    \uses{def:mpo_mixed_bns_weak_hopf_predicates,thm:mpo_mixed_multiplicity_weak_hopf,lem:mpo_dual_weak_hopf_axioms,lem:mpo_dual_antipode_duality,lem:mpo_mixed_chain_compatibility}
+    \uses{def:mpo_mixed_bns_weak_hopf_predicates,def:mpo_joint_word_isometry,thm:mpo_mixed_multiplicity_weak_hopf,thm:mpo_joint_bns_weak_hopf}
     Under the hypotheses of Theorem~\ref{thm:mpo_mixed_multiplicity_weak_hopf},
     let $H=B^*$ be the dual boundary pre-bialgebra with candidate antipode
     $T=S^*$ (for $S(X)=\sigma(X)^\dagger$), unit-block trace integral
