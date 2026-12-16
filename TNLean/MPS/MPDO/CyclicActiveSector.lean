@@ -18,7 +18,6 @@ import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveMarkovDecomposition
 import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
 import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveSectorRestriction
 import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveThreeBoundaryTrace
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveTraceProductIdentities
 import TNLean.MPS.MPDO.CyclicActiveSector.InverseMapLemmaC5CaseI
 import TNLean.MPS.MPDO.CyclicActiveSector.LemmaC5CaseI
 import TNLean.MPS.MPDO.CyclicActiveSector.SelectedFixedProductSectorVisibility

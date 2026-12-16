@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
 import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
-import TNLean.MPS.MPDO.AmbientSectorMaps.BNTAlgebraTensorClauseSpectrum
+import TNLean.MPS.MPDO.AmbientSectorMaps.BNTAlgebraTensorClauseAmbientSectorCoordinates
 import TNLean.MPS.MPDO.SectorMaps.VerticalSectorRetractions
 
 /-!
@@ -58,14 +58,6 @@ namespace BNTAlgebraTensorClause.TwoSiteExactSectorGauge
 
 variable {d D : ℕ} {M : MPOTensor d D} {H : BNTAlgebraTensorClause M}
 
-/-- The two-site simple-sector algebra after relabelling its summands by the
-paired one-site labels.
-
-Source: arXiv:1606.00608, Appendix C.4, lines 2048--2069. -/
-abbrev RelabeledTwoSiteSectorAlgebra (S : TwoSiteExactSectorGauge H) :=
-  VerticalSectorAlgebra
-    (fun γ ↦ S.decomposition.bondDim (S.relabel γ))
-
 /-- Unitary conjugacies between the paired one-site and two-site BNT sectors.
 
 **Scope restriction (supplied unitary sector conjugacies):** The structure
@@ -110,7 +102,7 @@ Source: arXiv:1606.00608, Appendix C.4, lines 2069 and 2080. -/
 noncomputable def UnitarySectorConjugacy.sectorLinearEquiv
     {S : TwoSiteExactSectorGauge H} (C : UnitarySectorConjugacy S) :
     VerticalSectorAlgebra H.bondDim ≃ₗ[ℂ]
-      RelabeledTwoSiteSectorAlgebra S :=
+      S.toTwoSiteMultiplicitySpectrum.RelabeledTwoSiteSectorAlgebra :=
   LinearEquiv.piCongrRight fun γ ↦
     (Matrix.unitaryReindexLinearEquiv
       (finCongr (S.bondDim_eq γ)) (C.unitary γ) (C.unitary γ).property).symm
@@ -122,7 +114,7 @@ Source: arXiv:1606.00608, Appendix C.4, line 2069. -/
 noncomputable def UnitarySectorConjugacy.directSumUnitaryT
     {S : TwoSiteExactSectorGauge H} (C : UnitarySectorConjugacy S) :
     VerticalSectorAlgebra H.bondDim →ₗ[ℂ]
-      RelabeledTwoSiteSectorAlgebra S :=
+      S.toTwoSiteMultiplicitySpectrum.RelabeledTwoSiteSectorAlgebra :=
   C.sectorLinearEquiv.toLinearMap
 
 /-- The direct-sum map \(\widetilde S\), given sectorwise by conjugation with
@@ -131,7 +123,7 @@ noncomputable def UnitarySectorConjugacy.directSumUnitaryT
 Source: arXiv:1606.00608, Appendix C.4, line 2080. -/
 noncomputable def UnitarySectorConjugacy.directSumUnitaryS
     {S : TwoSiteExactSectorGauge H} (C : UnitarySectorConjugacy S) :
-    RelabeledTwoSiteSectorAlgebra S →ₗ[ℂ]
+    S.toTwoSiteMultiplicitySpectrum.RelabeledTwoSiteSectorAlgebra →ₗ[ℂ]
       VerticalSectorAlgebra H.bondDim :=
   C.sectorLinearEquiv.symm.toLinearMap
 
@@ -161,7 +153,8 @@ Source: arXiv:1606.00608, Appendix C.4, line 2080. -/
 @[simp]
 theorem UnitarySectorConjugacy.directSumUnitaryS_apply
     {S : TwoSiteExactSectorGauge H} (C : UnitarySectorConjugacy S)
-    (Y : RelabeledTwoSiteSectorAlgebra S) (γ : Fin H.labelCount) :
+    (Y : S.toTwoSiteMultiplicitySpectrum.RelabeledTwoSiteSectorAlgebra)
+    (γ : Fin H.labelCount) :
     C.directSumUnitaryS Y γ =
       (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (S.bondDim_eq γ))).symm
         ((C.unitary γ : Matrix

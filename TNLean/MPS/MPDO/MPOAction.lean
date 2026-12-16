@@ -14,7 +14,6 @@ import TNLean.MPS.MPDO.MPOAction.BoundaryGroupSpecialization
 import TNLean.MPS.MPDO.MPOAction.BoundarySingleBlockObstruction
 import TNLean.MPS.MPDO.MPOAction.BoundaryZipperBlocked
 import TNLean.MPS.MPDO.MPOAction.MixedPentagon
-import TNLean.MPS.MPDO.MPOAction.OperatorClosurePowerSum
 import TNLean.MPS.MPDO.MPOAction.RingTreeData
 import TNLean.MPS.MPDO.MPOAction.TriangularBoundaryBlocked
 import TNLean.MPS.MPDO.MPOAction.TriangularBoundaryDecomposition

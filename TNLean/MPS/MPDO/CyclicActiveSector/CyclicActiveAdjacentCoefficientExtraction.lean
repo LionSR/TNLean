@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Algebra.PerronFrobenius.Idempotent
 import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionContraction
 import TNLean.MPS.MPDO.CyclicActiveSector.SelectedFixedProductSectorVisibility
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveTraceProductIdentities
+import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
 
 /-!
 # Coefficients of adjacent cyclic-active suffix marginals
@@ -64,8 +64,8 @@ private def cyclicActiveSectorSubtypeEquiv
     (F : PhysicalSectorFactorization K) :
     {q : Fin F.sectorCount // F.IsCyclicActiveSector q} ≃
       F.CyclicActiveSector where
-  toFun q := ⟨q, (F.cyclicActiveWeight_ne_zero_iff q).2 q.2⟩
-  invFun q := ⟨q, (F.cyclicActiveWeight_ne_zero_iff q).1 q.2⟩
+  toFun q := ⟨q, (F.cyclicActiveWeight_ne_zero_iff q).2 q.property⟩
+  invFun q := ⟨q, (F.cyclicActiveWeight_ne_zero_iff q).1 q.property⟩
   left_inv q := by ext; rfl
   right_inv q := by ext; rfl
 
@@ -491,21 +491,21 @@ private theorem exists_retainedTraceProduct_ne_zero_of_reflTransGen
   obtain ⟨l, hchain, hlast⟩ :=
     List.exists_isChain_cons_of_relationReflTransGen hreachRaw
   let n := l.length
-  let k : Fin (n + 1) → Fin F.sectorCount := fun i ↦ (h.1 :: l).get i
+  let k : Fin (n + 1) → Fin F.sectorCount := fun i ↦ (h.val :: l).get i
   have hk0 : k 0 = h := by simp [k]
   have hklast : k (Fin.last n) = q := by
-    change (h.1 :: l).get (Fin.last n) = q
+    change (h.val :: l).get (Fin.last n) = q
     simpa [n, List.get_eq_getElem, List.getLast_eq_getElem] using hlast
   have hedge : ∀ j : Fin n,
       F.neighboringOperator (k j.castSucc) (k j.succ) ≠ 0 := by
     intro j
-    have hj1 : (j : ℕ) + 1 < (h.1 :: l).length := by
+    have hj1 : (j : ℕ) + 1 < (h.val :: l).length := by
       simp [n]
-    have hj0 : (j : ℕ) < (h.1 :: l).length := by omega
+    have hj0 : (j : ℕ) < (h.val :: l).length := by omega
     have hj := (List.isChain_iff_getElem.mp hchain) (j : ℕ) hj1
-    have hleft : k j.castSucc = (h.1 :: l)[(j : ℕ)]'hj0 := by
+    have hleft : k j.castSucc = (h.val :: l)[(j : ℕ)]'hj0 := by
       simp [k, List.get_eq_getElem]
-    have hright : k j.succ = (h.1 :: l)[(j : ℕ) + 1]'hj1 := by
+    have hright : k j.succ = (h.val :: l)[(j : ℕ) + 1]'hj1 := by
       simp [k, List.get_eq_getElem]
     rw [hleft, hright]
     exact hj
@@ -540,7 +540,7 @@ private theorem cyclicActiveSectorTraceMatrix_isIrreducible_of_reflTransGen
   | inr hnonempty =>
       let q : F.CyclicActiveSector := Classical.choice hnonempty
       have hqactive : F.IsCyclicActiveSector q :=
-        (F.cyclicActiveWeight_ne_zero_iff q).1 q.2
+        (F.cyclicActiveWeight_ne_zero_iff q).1 q.property
       obtain ⟨h, hqh, hhq⟩ := hqactive
       have hhactive : F.IsCyclicActiveSector h := by
         obtain ⟨l, hchain, hlast⟩ :=
@@ -704,7 +704,7 @@ theorem exists_normalized_cyclicActiveSectorTraceMatrix_pow_two_eq_pow_three_of_
       pos_of_mul_pos_left hprod (hirr.nonneg r q)
     have hrq : 0 < T r q :=
       pos_of_mul_pos_right hprod (hirr.nonneg h r)
-    let k : Fin 3 → Fin F.sectorCount := ![h.1, r.1, q.1]
+    let k : Fin 3 → Fin F.sectorCount := ![h.val, r.val, q.val]
     have hk0 : k 0 = h := by simp [k]
     have hklast : k (Fin.last 2) = q := by simp [k]
     have hkne : F.retainedTraceProduct k ≠ 0 := by

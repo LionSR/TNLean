@@ -8,14 +8,12 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.MPDO.SectorMaps
 
-import TNLean.MPS.MPDO.SectorMaps.BNTAlgebraTensorClausePositivity
 import TNLean.MPS.MPDO.SectorMaps.VerticalBlockedOperatorRepresentations
 import TNLean.MPS.MPDO.SectorMaps.VerticalBoundaryContraction
 import TNLean.MPS.MPDO.SectorMaps.VerticalMapTransport
 import TNLean.MPS.MPDO.SectorMaps.VerticalSectorAmbientMaps
 import TNLean.MPS.MPDO.SectorMaps.VerticalSectorCompletePositivity
 import TNLean.MPS.MPDO.SectorMaps.VerticalSectorCoordinates
-import TNLean.MPS.MPDO.SectorMaps.VerticalSectorDensityBlocks
 import TNLean.MPS.MPDO.SectorMaps.VerticalSectorGeneration
 import TNLean.MPS.MPDO.SectorMaps.VerticalSectorIdentity
 import TNLean.MPS.MPDO.SectorMaps.VerticalSectorImagePreservation

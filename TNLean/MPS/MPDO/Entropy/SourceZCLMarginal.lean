@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.MPS.Operator.DensityOperator.AreaLaw
 import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
 
@@ -24,11 +25,13 @@ at source line 1613 and does not construct a quantum Markov decomposition.
 * `MPOTensor.reducedBlockState_apply_eq_trace_evalWord_mul_physTraceTransfer_pow`
 * `MPOTensor.reducedBlockState_succ_succ_eq_succ_of_isSourceZCL`
 * `MPOTensor.reducedBlockState_add_three_eq_succ_of_isSourceZCL`
+* `MPOTensor.IsSAL.physTraceTransfer_ne_zero`
+* `MPOTensor.IsSAL.isSourceZCL_of_physTraceTransfer_sq`
 
 ## Reference
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
-  Appendix C.2, line 1613
+  Definition 4.6 and Appendix C.2, lines 1406--1497 and line 1613
 -/
 
 open scoped Matrix BigOperators
@@ -149,5 +152,28 @@ theorem reducedBlockState_add_three_eq_succ_of_isSourceZCL
     exact Finset.sum_congr rfl fun y _ ↦ congr_fun (congr_fun hstep (Fin.append u y))
       (Fin.append v y)
   exact htrace.trans (reducedBlockState_succ_succ_eq_succ_of_isSourceZCL M hZCL L)
+
+/-- Saturation of the area law forces the physical-trace transfer to be
+nonzero: its vanishing would make the one-site periodic operator have zero
+trace, contrary to the normalization clause in SAL.
+
+Source: arXiv:1606.00608, Definition 4.6 (line 811), together with the
+one-site vertical-loop trace identity used in Appendix C.2. -/
+theorem IsSAL.physTraceTransfer_ne_zero {M : MPOTensor d D} (hSAL : IsSAL M) :
+    physTraceTransfer M ≠ 0 := by
+  intro hZero
+  exact (Classical.choose_spec hSAL).1 1 Nat.zero_lt_one (by
+    rw [trace_mpo_eq_trace_physTraceTransfer_pow, hZero]
+    simp)
+
+/-- Under saturation of the area law, literal idempotence of the
+physical-trace transfer implies source zero correlation length.
+
+Source: arXiv:1606.00608, Definition 4.2 (lines 735--739) and Definition 4.6
+(line 811). -/
+theorem IsSAL.isSourceZCL_of_physTraceTransfer_sq {M : MPOTensor d D} (hSAL : IsSAL M)
+    (hSq : physTraceTransfer M * physTraceTransfer M = physTraceTransfer M) :
+    IsSourceZCL M :=
+  MPOTensor.isSourceZCL_of_physTraceTransfer_sq M hSAL.physTraceTransfer_ne_zero hSq
 
 end MPOTensor

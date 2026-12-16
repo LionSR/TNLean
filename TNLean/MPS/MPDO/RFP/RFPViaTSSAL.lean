@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing
 import TNLean.MPS.Operator.DensityOperator.AreaLaw
 import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
-import TNLean.MPS.MPDO.Entropy.SALTraceTransfer
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 
 /-!
 # Saturation of the area law for MPDO renormalization fixed points

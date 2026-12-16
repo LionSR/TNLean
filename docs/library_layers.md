@@ -1068,9 +1068,9 @@ BNTSectors; MPOAction; CZX; Examples last. No two siblings import each other.
 | `MPS/MPDO/Examples/NonCartesianSectors` | non-Cartesian four-sector tensor: rigidity, neighbouring-trace obstruction, ambient five-letter embedding, blocking-channel counterexamples | 9 | Entropy, Purification, Coefficients, PhysicalSector, CyclicActiveSector, BNTSectors |
 | `MPS/MPDO/Examples/SpanningSectors` | four-sector classical tensor with spanning sector matrices: inverse maps, SAL, fixed-point maps | 4 | Entropy, RFP, PhysicalSector |
 
-Top level of `MPS/MPDO`: one module, `CPSVBNTTheoremEquivalence` (Thm. 4.14,
-(i) ⇔ (ii) and the active-support variant); it imports Fusion and
-AmbientSectorMaps.
+Top level of `MPS/MPDO`: no standalone content modules (the Theorem 4.14
+equivalences live in `AmbientSectorMaps/BNTAlgebraTensorClauseReflectedTarget`,
+which imports `Fusion` and `AmbientSectorMaps`).
 
 `Examples` inside a consumer follows the repository convention for explicit
 tensors. Every importer of `MPS/MPDO/Examples/**` is inside it or in
@@ -1094,7 +1094,7 @@ Applied by commit `3203f27710`; the list of this batch is in the history of this
 | `TopologicalForm/TopologicalProjectors` | base / MPDO | `isStarProjection_blockDiagonal'_one_kronecker` | same |
 | `Purification/Symmetry` | base / MPDO | `Matrix.mul_mul_conjTranspose_eq_smul_iff` | same |
 | `MPOAction/BoundaryZipperBlocked` | Operator statements, PH import | `CompleteZipperFusionFamily.ofBiorthogonalBlocked`, `IsBiorthogonalDecomposition.blockMPO` use `MPS.MPDO.BoundarySourceDecomposition` (assigned to PH) | move with `BoundarySourceDecomposition` once that module is placed by its statements |
-| `MPOAction/OperatorClosurePowerSum` | Operator statements, FT import | `exists_operatorProduct_powerSum_coeff_unique` uses `FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients` | stays above the fundamental theorem; the import is needed |
+| `Coefficients/LengthIndependentCoefficients` | Operator statements, FT import | `exists_operatorProduct_powerSum_coeff_unique` uses `FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients` | stays above the fundamental theorem; the import is needed |
 | `MPOAction/BoundaryActionLMatrixGauge`, `MPOAction/MixedPentagon` (`TriangularActionLIdentification`) | symmetry statements, PH import | `actionLMatrix` from `MPS.MPDO.BoundaryActionLMatrix` (assigned to PH) | none needed for the layer order; belongs to `MPS/Symmetry` with the rest of `MPOAction` |
 | `CZX/CZXPermutedBlocks` | symmetry statements, PH imports | `MPS.Symmetry.MPOSymmetry.{AssociatorCohomology, AssociatorOrderTwo, PermutedBlocks}` (assigned to PH) | as above |
 | `Examples/Fibonacci/FibonacciBoundaryRank` | Tensor statements (MPS tensors only) | whole module | kept with its example |

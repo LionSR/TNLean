@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Kraus.NormalCommutant
 import QICLean.Algebra.Matrix.MatrixSingleSpan
-import TNLean.MPS.MPDO.SectorMaps.BNTAlgebraTensorClausePositivity
+import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
 import TNLean.MPS.MPDO.Vertical.FigureEightPairwise
 import TNLean.MPS.Tensor.Tactic
 
@@ -339,8 +339,7 @@ lemma physTraceTransfer_gaugedTensor :
       !![1, 0; 1 / 2, 1] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [MPOTensor.physTraceTransfer, Fin.sum_univ_two,
-      Matrix.add_apply]
+    simp [MPOTensor.physTraceTransfer, Fin.sum_univ_two]
 
 /-- The gauged tensor in the minimal-realization counterexample has a
 non-Hermitian terminal physical-trace transfer, hence it is not positive

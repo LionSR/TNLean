@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
-import TNLean.MPS.MPDO.Entropy.SALTraceTransfer
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 
 /-!
 # Physical-sector factorization at virtual bond dimension one

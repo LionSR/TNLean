@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Algebra.Word.OrderedProduct
 import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.MPDO.SectorMaps.BNTAlgebraTensorClausePositivity
+import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
 import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClauseFromRFP
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import TNLean.MPS.MPDO.TopologicalForm.TopologicalProjectorRecursion

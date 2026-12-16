@@ -10,7 +10,6 @@ Authors: TNLean contributors
 
 import TNLean.MPS.MPDO.AmbientSectorMaps
 import TNLean.MPS.MPDO.BNTSectors
-import TNLean.MPS.MPDO.CPSVBNTTheoremEquivalence
 import TNLean.MPS.MPDO.Coefficients
 import TNLean.MPS.MPDO.CommutingForm
 import TNLean.MPS.MPDO.ConcreteDefectGaugingCovariance

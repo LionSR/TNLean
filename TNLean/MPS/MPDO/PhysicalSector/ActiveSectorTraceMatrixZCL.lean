@@ -7,7 +7,7 @@ import QICLean.Channel.Schmidt.MaximalOverlap
 import QICLean.Algebra.Combinatorics.FinSum
 import TNLean.MPS.MPDO.PhysicalSector.NeighboringTraceObstruction
 import TNLean.MPS.MPDO.PhysicalSector.InverseMapActiveSectorPrimitivity
-import TNLean.MPS.MPDO.Entropy.SALTraceTransfer
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 import TNLean.MPS.Operator.PairAlphabet
 
 /-!

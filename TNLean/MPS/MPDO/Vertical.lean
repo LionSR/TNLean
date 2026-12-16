@@ -14,12 +14,10 @@ import TNLean.MPS.MPDO.Vertical.CPSVRepresentativeGroupedLemmaL
 import TNLean.MPS.MPDO.Vertical.CyclicProjector
 import TNLean.MPS.MPDO.Vertical.FigureEightPairwise
 import TNLean.MPS.MPDO.Vertical.GroupedSectorGram
-import TNLean.MPS.MPDO.Vertical.HorizontalBlocking
 import TNLean.MPS.MPDO.Vertical.LinearMarkedTensor
 import TNLean.MPS.MPDO.Vertical.NormalizedGroupedSectorMaps
 import TNLean.MPS.MPDO.Vertical.ReflectedMarkedChain
 import TNLean.MPS.MPDO.Vertical.RepresentativeGroupedMarkedLemmaL
 import TNLean.MPS.MPDO.Vertical.VerticalBNT
-import TNLean.MPS.MPDO.Vertical.VerticalBNTConstruction
 import TNLean.MPS.MPDO.Vertical.VerticalCanonicalForm
 import TNLean.MPS.MPDO.Vertical.VerticalReduction

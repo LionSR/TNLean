@@ -7,7 +7,7 @@ import QICLean.Algebra.Combinatorics.FinSum
 import TNLean.MPS.MPDO.BNTSectors.BNTSectorAnalyticProperties
 import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
-import TNLean.MPS.MPDO.Entropy.SALTraceTransfer
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 import TNLean.MPS.Operator.Simple.SimpleLocalStructure
 import TNLean.MPS.Operator.PairAlphabet
 

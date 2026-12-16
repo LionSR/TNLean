@@ -14,7 +14,7 @@ import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.MPDO.PhysicalSector.ActiveSectorTraceMatrixZCL
 import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveAdjacentCoefficientExtraction
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveTraceProductIdentities
+import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
@@ -54,7 +54,7 @@ The overlap formula combines the doubled-index self-overlap identity
 (`Purity`) with the physical-sector product realization
 (`PhysicalSectorProductRealization`) via a physical basis change with
 `Uᴴ * U = 1` (`trace_mpo_conjugatePhysical_mul_self`), the cyclic trace factorization
-(`CyclicActiveTraceProductIdentities`), the reduction from the full sector
+(`CyclicActiveRetainedCoordinates`), the reduction from the full sector
 index to the active sector (`sum_prod_traceSq_eq_sum_active`), and the
 cyclic-product expansion of `tr(S^N)` (`trace_pow_eq_sum_cyclic_product`).
 
@@ -450,7 +450,7 @@ theorem sum_prod_traceSq_eq_sum_active
     case hj =>
       intro k' _
       simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact fun i => (k' i).2
+      exact fun i => (k' i).property
     case left_inv => intro k _; rfl
     case right_inv => intro k' _; rfl
     case h => intro k _; rfl
