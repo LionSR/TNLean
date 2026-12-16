@@ -10,7 +10,6 @@ Authors: TNLean contributors
 
 import TNLean.QCA.Automorphism.BlockingQCA
 import TNLean.QCA.Automorphism.CompatibleLocalAutomorphism
-import TNLean.QCA.Automorphism.FiniteInverseLocality
 import TNLean.QCA.Automorphism.FiniteLocalRestriction
 import TNLean.QCA.Automorphism.FinitePropagation
 import TNLean.QCA.Automorphism.InversePropagation

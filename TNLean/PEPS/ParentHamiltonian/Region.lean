@@ -8,7 +8,6 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.PEPS.ParentHamiltonian.Region
 
-import TNLean.PEPS.ParentHamiltonian.Region.GraphDependentRegionSupport
 import TNLean.PEPS.ParentHamiltonian.Region.PaddedPhysicalParent
 import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
 import TNLean.PEPS.ParentHamiltonian.Region.RegionGroundSpaceNesting

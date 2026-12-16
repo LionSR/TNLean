@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.GraphState.RegularClosedGauge
+import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 
 /-!
@@ -51,17 +51,17 @@ def regularHalfEdgeLeftMul (k : V → G) (α : RegularHalfEdgeConfig Γ G) :
 /-- The same right translation on the two ends of each edge.
 Source: SCP10, shared regular reference labels, lines 1765–1920. -/
 def regularHalfEdgeRightMul (r : Edge Γ → G) (α : RegularHalfEdgeConfig Γ G) :
-    RegularHalfEdgeConfig Γ G := fun v e => α v e * r e.1
+    RegularHalfEdgeConfig Γ G := fun v e => α v e * r e.val
 
 /-- The oriented quotient of the head and tail half-edge labels.
 Source: SCP10, group-valued closure constraints, lines 1470–1514. -/
 def regularHalfEdgeOperators (α : RegularHalfEdgeConfig Γ G) : Edge Γ → G :=
-  fun e => α e.1.2 ⟨e, Or.inr rfl⟩ * (α e.1.1 ⟨e, Or.inl rfl⟩)⁻¹
+  fun e => α e.val.2 ⟨e, Or.inr rfl⟩ * (α e.val.1 ⟨e, Or.inl rfl⟩)⁻¹
 
 /-- The labels obtained from an inserted operator and a shared bond label.
 Source: SCP10, inserted regular operators, lines 1515–1525. -/
 def regularHalfEdgeOfBonds (u η : Edge Γ → G) : RegularHalfEdgeConfig Γ G :=
-  fun v => regularTwistedLabels u v (fun e => η e.1)
+  fun v => regularTwistedLabels u v (fun e => η e.val)
 
 /-- The canonical representative has identity tail labels.
 Source: SCP10, regular reference coordinates, lines 1765–1920. -/
@@ -70,12 +70,12 @@ def regularHalfEdgeOfOperators (u : Edge Γ → G) : RegularHalfEdgeConfig Γ G 
 
 @[simp]
 theorem regularHalfEdgeOfBonds_tail (u η : Edge Γ → G) (e : Edge Γ) :
-    regularHalfEdgeOfBonds u η e.1.1 ⟨e, Or.inl rfl⟩ = η e := by
-  simp [regularHalfEdgeOfBonds, regularTwistedLabels, ne_of_lt e.2.1]
+    regularHalfEdgeOfBonds u η e.val.1 ⟨e, Or.inl rfl⟩ = η e := by
+  simp [regularHalfEdgeOfBonds, regularTwistedLabels, ne_of_lt e.property.1]
 
 @[simp]
 theorem regularHalfEdgeOfBonds_head (u η : Edge Γ → G) (e : Edge Γ) :
-    regularHalfEdgeOfBonds u η e.1.2 ⟨e, Or.inr rfl⟩ = u e * η e := by
+    regularHalfEdgeOfBonds u η e.val.2 ⟨e, Or.inr rfl⟩ = u e * η e := by
   simp [regularHalfEdgeOfBonds, regularTwistedLabels]
 
 @[simp]
@@ -94,7 +94,7 @@ bijectively. Source: SCP10, regular coordinates, lines 1765–1920. -/
 def regularHalfEdgeConfigEquivOperatorsBonds :
     ((Edge Γ → G) × (Edge Γ → G)) ≃ RegularHalfEdgeConfig Γ G where
   toFun p := regularHalfEdgeOfBonds p.1 p.2
-  invFun α := (regularHalfEdgeOperators α, fun e => α e.1.1 ⟨e, Or.inl rfl⟩)
+  invFun α := (regularHalfEdgeOperators α, fun e => α e.val.1 ⟨e, Or.inl rfl⟩)
   left_inv p := by
     apply Prod.ext
     · exact regularHalfEdgeOperators_ofBonds p.1 p.2
@@ -105,7 +105,7 @@ def regularHalfEdgeConfigEquivOperatorsBonds :
     simp only [regularHalfEdgeOfBonds, regularTwistedLabels, regularHalfEdgeOperators]
     rcases e with ⟨e, h | h⟩
     · subst v
-      simp [ne_of_lt e.2.1]
+      simp [ne_of_lt e.property.1]
     · subst v
       simp
 
@@ -143,7 +143,7 @@ proofs. Source: SCP10, full regular contraction, lines 1515–1525. -/
 def fullRegionHalfEdgeConfigEquiv :
     RegionHalfEdgeConfig (Γ := Γ) G Finset.univ ≃ RegularHalfEdgeConfig Γ G where
   toFun α v := α ⟨v, Finset.mem_univ v⟩
-  invFun α w := α w.1
+  invFun α w := α w.val
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -269,7 +269,7 @@ theorem eq_sum_supported_regularProjectorClosedState_of_invariant
     (hright : ∀ r α, f (regularHalfEdgeRightMul r α) = f α)
     (hsupport : ∀ α, ¬ P (regularHalfEdgeOperators α) → f α = 0) :
     f = ∑ u : {u : Edge Γ → G // P u},
-      f (regularHalfEdgeOfOperators u.1) • regularProjectorClosedState u.1 := by
+      f (regularHalfEdgeOfOperators u.val) • regularProjectorClosedState u.val := by
   classical
   trans ∑ u : Edge Γ → G,
     f (regularHalfEdgeOfOperators u) • regularProjectorClosedState u
@@ -290,7 +290,7 @@ theorem mem_span_supported_regularProjectorClosedState_of_invariant
     (hright : ∀ r α, f (regularHalfEdgeRightMul r α) = f α)
     (hsupport : ∀ α, ¬ P (regularHalfEdgeOperators α) → f α = 0) :
     f ∈ Submodule.span ℂ
-      (Set.range (fun u : {u : Edge Γ → G // P u} => regularProjectorClosedState u.1)) := by
+      (Set.range (fun u : {u : Edge Γ → G // P u} => regularProjectorClosedState u.val)) := by
   classical
   rw [eq_sum_supported_regularProjectorClosedState_of_invariant P f hleft hright hsupport]
   apply Submodule.sum_mem
@@ -309,7 +309,7 @@ theorem regularProjectorClosedState_eq_twistedRegionMatrix
   classical
   let E : (Edge Γ → G) ≃
       ({e : Edge Γ // ManyBody.IsRegionIncidentEdge (Finset.univ : Finset V) e} → G) :=
-    { toFun := fun η e => η e.1
+    { toFun := fun η e => η e.val
       invFun := fun η e => η ⟨e, Or.inl (Finset.mem_univ _)⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
@@ -317,9 +317,9 @@ theorem regularProjectorClosedState_eq_twistedRegionMatrix
   refine Fintype.sum_equiv E _ _ ?_
   intro η
   have hb : (fun e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge (Finset.univ : Finset V) e} =>
-      E η ⟨e.1, ManyBody.isRegionBoundaryEdge_touches _ e.2⟩) = θ := by
+      E η ⟨e.val, ManyBody.isRegionBoundaryEdge_touches _ e.property⟩) = θ := by
     funext e
-    exact False.elim (by simpa [ManyBody.IsRegionBoundaryEdge] using e.2)
+    exact False.elim (by simpa [ManyBody.IsRegionBoundaryEdge] using e.property)
   rw [ite_eq_left hb]
   exact Finset.prod_subtype Finset.univ (fun _ => Iff.rfl)
     (fun v => regularLegProjector (IncidentEdge Γ v) (α v) (regularHalfEdgeOfBonds u η v))

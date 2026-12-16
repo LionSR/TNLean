@@ -15,4 +15,3 @@ import TNLean.PEPS.Approximation.NestedPatches.NestedPatchApproximation
 import TNLean.PEPS.Approximation.NestedPatches.NestedPatchEnergy
 import TNLean.PEPS.Approximation.NestedPatches.RangeNestedPatchApproximation
 import TNLean.PEPS.Approximation.NestedPatches.RangeNestedPatchEnergy
-import TNLean.PEPS.Approximation.NestedPatches.SquarePatchRelabel
