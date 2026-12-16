@@ -1,7 +1,7 @@
 \section{A sampled merge tree for a low-density spectrum}
 \label{sec:physical_ld_tree}
 
-The interval families of Lemma~\ref{lem:dyadic_long_interval_low_energy_family}
+The interval families of Theorem~\ref{thm:ld_unif_regional_family}
 compare two different low-energy windows: viability for the upper window
 of width $\eta$ is carried to viability for the lower window of width
 $\eta-3w$. The merge of~\cite[Theorem~\texttt{t:alg1}, lines
@@ -46,29 +46,6 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     $K=\sum_iA_i\otimes M_i$ is the sum over words of
     $A_{i_1}\cdots A_{i_a}\otimes M_{i_1}\cdots M_{i_a}$. Apply the
     nested error-reduction step to $K^a$.
-\end{proof}
-
-\begin{lemma}[Word families on long intervals]
-    \label{lem:dyadic_long_interval_low_energy_word_family}
-    \lean{TNLean.MPS.AreaLaw.exists_fixed_bandwidth_regional_dyadic_low_energy_family_of_clause,
-        TNLean.MPS.AreaLaw.exists_fixed_bandwidth_regional_dyadic_low_energy_word_family,
-        TNLean.MPS.AreaLaw.exists_fixed_bandwidth_long_interval_dyadic_low_energy_word_family}
-    \leanok
-    \uses{lem:chebyshev_nested_word_family,lem:dyadic_regional_low_energy_family,lem:dyadic_long_interval_low_energy_family}
-    In the setting of Lemmas~\ref{lem:dyadic_regional_low_energy_family}
-    and~\ref{lem:dyadic_long_interval_low_energy_family}, the family on a
-    long interval consists of $N\le D_i^2$ operators, chosen before the
-    window, and for every $a\ge0$ the words of length $a$ carry
-    $\delta$-viability for the upper target to
-    $\Delta^a/(1-\delta)^2$-viability for the lower target, with dimension
-    at most $N^a\dim S$. The targets, comparisons and suppression are those
-    of the single-word statements, which are the case $a=1$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:chebyshev_nested_word_family}
-    Repeat the proofs of the single-word statements with
-    Lemma~\ref{lem:chebyshev_nested_word_family} in place of
-    Lemma~\ref{lem:chebyshev_nested_polynomial_family}.
 \end{proof}
 
 \begin{lemma}[Midpoint induction for the interval recursion]

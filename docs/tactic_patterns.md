@@ -44,7 +44,7 @@ candidates are listed.
 - **Seen:** three identical private definitions across
   `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/ChebyshevNestedViability.lean`,
   `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/FrustrationFree/FrustrationFreeImprovingFamily.lean`, and
-  `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/LowDensity/DyadicRegionalLowDensityWordFamily.lean`.
+  `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/ChebyshevNestedViability.lean`.
 - **Abstraction:** `TNLean.MPS.AreaLaw.spectralSpanLE_eigenvectorBasis_congr` in
   `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/ImprovingFamily/ChebyshevNestedViability.lean`, reused
   across all three modules.
