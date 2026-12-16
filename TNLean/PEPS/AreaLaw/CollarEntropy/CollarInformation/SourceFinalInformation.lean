@@ -108,6 +108,141 @@ namespace TNLean.PEPS.AreaLaw.Scan.CollarScan
 open SpectralFilter ActualTerminals
 
 open Classical in
+private theorem actual_mutualInformation_le_of_selected_sharp_points
+    {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} [NeZero q] (hq : 1 ≤ q)
+    [LinearOrder (AdmissibleSupport Λ R)] (hT : T.Nonempty)
+    {C_T Ce g W τ C₀ B : ℝ} (hg : 0 < g) (hCe : 0 ≤ Ce) (hW : 1 ≤ W) (hτ : 0 < τ)
+    (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
+    (hgraph : S.graph = planeDomainGraph Λ)
+    (hdepth : S.depth = (fun x ↦ ambientDepth T hT x.val))
+    (hnpos : 0 < S.n) (hm : 0 < S.m) (hM : 0 < S.M) (hK : 1 ≤ S.K)
+    (hrD : S.r₀ ≤ S.D) (hDpos : 1 ≤ S.D) (hDm : 4 * S.D ≤ S.m)
+    (hKL : 8 * S.K * S.m ≤ ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊)
+    (hrows : ∀ r : ℕ, 1 ≤ r →
+      r ≤ ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ →
+      (ambientDilation T r \ ambientDilation T (r - 1)).card ≤ S.n)
+    (hnT : truncationEntropyThreshold q g (C_T + 1) ≤ S.n)
+    (Ω Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩ : ‖Ω‖ = 1) (hΩt : ‖Ωt‖ = 1)
+    (hcard : ((S.truncationSet ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊).card : ℝ) ≤
+      (C_T + 1) * (S.n : ℝ) ^ 2)
+    (htrace : Matrix.traceDistance
+      (Matrix.vecMulVec Ωt.ofLp (star Ωt.ofLp))
+      (Matrix.vecMulVec Ω.ofLp (star Ω.ofLp)) ≤
+        Real.sqrt (2 * min ((S.n : ℝ) ^ (-1000 : ℝ)) (g / 4) / g))
+    (hprefix : ∀ j : ℕ, j ≤ ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ →
+      ManyBody.regionEntropy Ω (positiveDepthPrefix S.A S.depth (j : ℤ)) ≤
+        Ce * ((S.n : ℝ) *
+          ((⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊ : ℕ) : ℝ) ^
+            (Exponents.boxError : ℝ) + S.n))
+    (rem : ℕ → ℝ) (cU cL Cf : ℝ)
+    (hrem0 : ∀ k, 0 ≤ rem k) (hrem : Tendsto rem atTop (𝓝 0))
+    (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k))) :
+    let L := ⌊(S.n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ))⌋₊
+    let X := S.A.filter fun x ↦ x.val ∈ T
+    let β := fun _ : ↥Λ ↦ Fin q
+    let w := (S.n : ℝ) ^ ((3 : ℝ) / 5)
+    let Bsh := Ce * ((S.n : ℝ) * (L : ℝ) ^ (Exponents.boxError : ℝ) + S.n) +
+      (S.n : ℝ) ^ (-247 : ℝ)
+    let E := Entropy.typicalSet (ManyBody.regionState_isHermitian X Ωt).eigenvalues
+      (ManyBody.regionEntropy Ωt X) w
+    let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
+    ∀ hd : 0 < E.card,
+    letI : NeZero E.card := ⟨Nat.ne_of_gt hd⟩
+    let d := E.card
+    let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
+    let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
+      compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
+    let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
+      (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+    let σ := terminalPartition S (S.n * S.m)
+    let near := fun j band ↦ receiving (σ j band) false
+    let middleRegion := fun j band ↦ middle (σ j band)
+    let gpre := fun j band ↦ ManyBody.regionEntropy Ωt (near j band) +
+      ManyBody.regionEntropy Ωt (near j band ∪ middleRegion j band)ᶜ -
+      ManyBody.regionEntropy Ωt (middleRegion j band)
+    let gpost := fun j band ↦
+      ManyBody.regionEntropy Ωt (positiveNear S.depth (σ j band)) +
+        ManyBody.regionEntropy Ωt (positiveNearMiddle S.depth (σ j band)) -
+        ManyBody.regionEntropy Ωt (middle (σ j band))
+    let gaps := (Finset.univ :
+      Finset (terminalFamily S.K S.m S.M (S.n * S.m) × Fin S.K)).image
+        (fun j ↦ gpre j.1 j.2)
+    let gmax := (insert (0 : ℝ) gaps).max' (Finset.insert_nonempty _ _)
+    let tree := fun (s : Fin (S.n * S.m)) (p : ℝ) ↦
+      ((S.actualChargeData hm hM s.val).tree
+        (Set.projIcc (0 : ℝ) 1 zero_le_one p)).map
+        (chargeTerminalIndex S.K S.m S.M (S.n * S.m) s)
+    let Gpre := fun s p ↦ (∑ band, ∑ j, (tree s p).weight j * gpre j band) / (S.K : ℝ)
+    let Gpost := fun s p ↦ (∑ band, ∑ j, (tree s p).weight j * gpost j band) / (S.K : ℝ)
+    let a := W / (S.K : ℝ)
+    let St := ManyBody.regionEntropy Ωt X
+    let c := w - Real.log z
+    let Bpre := 2 * St + 2 * Bsh + 6 * (S.n : ℝ) * (S.D : ℝ) * Real.log q
+    let continuity := 16 * Real.sqrt (Matrix.traceDistance
+      (Matrix.vecMulVec Ωt.ofLp (star Ωt.ofLp))
+      (Matrix.vecMulVec Ω.ofLp (star Ω.ofLp))) *
+        Real.log (Real.exp 1 * Fintype.card (ManyBody.RegionConfig β X))
+    0 < z →
+    (∀ i ∈ E,
+      Real.exp (-ManyBody.regionEntropy Ωt X - w) ≤
+        (ManyBody.regionState_isHermitian X Ωt).eigenvalues i ∧
+      (ManyBody.regionState_isHermitian X Ωt).eigenvalues i ≤
+        Real.exp (-ManyBody.regionEntropy Ωt X + w)) →
+    Tendsto (Real.bellOverlapRemainder d cU S.K) atTop (𝓝 0) →
+    Tendsto (sharpLowerRemainder a cL Cf ell Sent) atTop (𝓝 0) →
+    (∀ᶠ k : ℕ in atTop,
+      ∃ s : Fin (S.n * S.m), ∃ p : ℝ,
+        2 * Sent + Gpre s p - Gpost s p ≤
+          2 * (2 * Real.log (d : ℝ) - Real.log z) / W +
+            τ * Gpre s p + 2 * τ * Real.log (d : ℝ) +
+            (3 + 1 / a) * Real.binEntropy τ + 37 * (C₀ * B) * a -
+            Real.log z / a +
+              ((S.n : ℝ) ^ (-(1 / 2000 : ℝ)) + rem k / (g / 2)) / τ *
+              max 0 (2 * Sent + gmax) +
+            2 * Real.bellOverlapRemainder d cU S.K k / W +
+              sharpLowerRemainder a cL Cf ell Sent k) →
+    2 * ManyBody.regionMutualInformation Ω X (S.truncationSet L)ᶜ ≤
+      sharpInformationBound St c Bpre (Real.log z) W τ
+        ((S.n : ℝ) ^ (-(1 / 2000 : ℝ)))
+        ((3 + 1 / a) * Real.binEntropy τ + 37 * (C₀ * B) * a - Real.log z / a)
+        continuity := by
+  classical
+  intro L X β w Bsh E z hd d ΩX ψ Sent σ near middleRegion gpre gpost gaps gmax tree Gpre Gpost
+    a St c Bpre continuity hzPos hEeigs hlimU hlimL hpoints
+  have hKpos : 0 < S.K := by omega
+  have hSt : 0 ≤ St := regionEntropy_nonneg hΩt X
+  have hselected := abs_log_card_and_selectedSchmidtEntropy_sub_le Ωt hΩt X E w hzPos hEeigs
+  change |Real.log (d : ℝ) - St| ≤ c ∧ |Sent - St| ≤ c at hselected
+  have hc : 0 ≤ c := (abs_nonneg _).trans hselected.1
+  have hlogd : Real.log (d : ℝ) ≤ St + c := by linarith only [(abs_le.mp hselected.1).2]
+  have hSent : Sent ≤ St + c := by linarith only [(abs_le.mp hselected.2).2]
+  have hpreBounds := source_actualTerminal_preEntropy_bounds_of_truncationEntropyThreshold_le q hq g
+    (C_T + 1) hg hnT (AdmissibleSupport Λ R) Λ T hT S rfl hgraph hdepth hnpos hKpos hrD
+    hDpos hDm L hKL hrows Ω Ωt hΩ hΩt hcard htrace Ce (Exponents.boxError : ℝ) hprefix
+  change 0 ≤ gmax ∧ gmax ≤ max 0 Bpre ∧
+    ∀ tree : MeanTree (terminalFamily S.K S.m S.M (S.n * S.m)),
+      0 ≤ (∑ band, ∑ j, tree.weight j * gpre j band) / (S.K : ℝ) ∧
+        (∑ band, ∑ j, tree.weight j * gpre j band) / (S.K : ℝ) ≤ Bpre at hpreBounds
+  have hBsh : 0 ≤ Bsh := by dsimp only [Bsh]; positivity
+  have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
+  have hBpre : 0 ≤ Bpre := by dsimp only [Bpre]; positivity
+  have hgmax : gmax ≤ Bpre := by simpa only [max_eq_right hBpre] using hpreBounds.2.1
+  have hWpos : 0 < W := zero_lt_one.trans_le hW
+  apply information_le_of_eventually_sharpInformationBound (g := g) hrem hlimU hlimL
+  filter_upwards [hpoints] with k hk
+  obtain ⟨s, p, hsharpτ⟩ := hk
+  have hMI := (actualCharge_two_mutualInformation_le_selectedSharpExpression hT S hdepth
+    hm hM hKpos L hKL Ωt hΩt E w hzPos hEeigs s p).2 Ω hΩ
+  have hGpre : Gpre s p ≤ Bpre := (hpreBounds.2.2 (tree s p)).2
+  have hδ : 0 ≤ (S.n : ℝ) ^ (-(1 / 2000 : ℝ)) + rem k / (g / 2) :=
+    add_nonneg (Real.rpow_nonneg (Nat.cast_nonneg S.n) _)
+      (div_nonneg (hrem0 k) (le_of_lt (div_pos hg (by norm_num))))
+  apply two_information_le_sharpInformationBound
+    hWpos hτ hδ hSt hc hBpre hlogd hSent hGpre hgmax
+  · simpa only [add_assoc, sub_eq_add_neg] using hsharpτ
+  · exact hMI
+
+open Classical in
 /-- The actual physical collar information bound of
 `exists_sourceTarget_actual_mutualInformation_bound` at the named truncation
 constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only on
@@ -251,87 +386,29 @@ theorem sourceTarget_actual_mutualInformation_bound_explicit
                       ((3 + 1 / a) * Real.binEntropy τ + 37 * (C₀ * B) * a -
                         Real.log z / a) continuity := by
   classical
-  have hsource := sourceTarget_selected_actualCharge_sharp_energy_explicit hq R hJ hΔ hC_T
-    hC₁ multiplicity hmultiplicity P hP htransport hCtrEq
-  have hg : 0 < Δ / positiveNormalization 1 (Δ / 2) J :=
-    div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)
-  have hterminal := fun n (hn : truncationEntropyThreshold q
-      (Δ / positiveNormalization 1 (Δ / 2) J) (C_T + 1) ≤ n) =>
-    source_actualTerminal_preEntropy_bounds_of_truncationEntropyThreshold_le q hq _ (C_T + 1) hg hn
-  intro Ce hCe Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn hr hmScale hDScale hKScale
-    hCeq hsize hdepth hrows hmult hclear htargetEntropy hprefix hrD hDpos hDm
+  intro Ce hCe Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn hr hmScale hDScale
+    hKScale hCeq hsize hdepth hrows hmult hclear htargetEntropy hprefix hrD hDpos hDm
   have hnT := hn
   simp only [sourceSelectedSharpEnergyThreshold, max_le_iff] at hnT
-  replace hnT := hnT.2.2.2.1
   have hnpos : 0 < S.n := lt_of_lt_of_le two_pos
     ((two_le_sourceSelectedSharpEnergyThreshold _ _ _ _ _ _ _ _ _ _ _ _ _).trans hn)
-  obtain ⟨hm, hM, hdata⟩ := hsource Ce hCe Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn
-    hr hmScale hDScale hKScale hCeq hsize hdepth hrows hmult hclear
-    htargetEntropy hprefix hrD hDpos hDm
-  refine ⟨hm, hM, ?_⟩
-  intro L X β g ε w δtail B C₀ Bsh
-  obtain ⟨hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail, hwdata⟩ :=
-    hdata
-  refine ⟨hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail, ?_⟩
-  intro E z
-  obtain ⟨hwindow, hd, hpdata⟩ := hwdata
-  refine ⟨hwindow, hd, ?_⟩
-  have : NeZero E.card := NeZero.of_pos hd
-  intro d ΩX ψ Sent dims energy σ near middleRegion gpre gpost gaps gmax tree Gpre Gpost
-    St c Bpre continuity
-  have hΩt : ‖Ωt‖ = 1 := htrgs.1
-  have hKpos : 0 < S.K := by omega
-  have hSt : 0 ≤ St := regionEntropy_nonneg hΩt X
-  have hselected := abs_log_card_and_selectedSchmidtEntropy_sub_le
-    Ωt hΩt X E w hwindow.2.2.1 (fun i hi ↦ (hwindow.2.2.2.2.2 i hi).2)
-  change |Real.log (d : ℝ) - St| ≤ c ∧ |Sent - St| ≤ c at hselected
-  have hc : 0 ≤ c := (abs_nonneg _).trans hselected.1
-  have hlogd : Real.log (d : ℝ) ≤ St + c := by
-    linarith only [(abs_le.mp hselected.1).2]
-  have hSent : Sent ≤ St + c := by linarith only [(abs_le.mp hselected.2).2]
-  have hpreBounds := hterminal S.n hnT (AdmissibleSupport Λ R) Λ T hT S
-    rfl hgraph hdepth hnpos hKpos (by omega) hDpos hDm L hKL hrows
-    Ω Ωt hΩ hΩt hcard htrace Ce (Exponents.boxError : ℝ) hprefix
-  change 0 ≤ gmax ∧ gmax ≤ max 0 Bpre ∧
-    ∀ tree : MeanTree (terminalFamily S.K S.m S.M (S.n * S.m)),
-      0 ≤ (∑ band, ∑ j, tree.weight j * gpre j band) / (S.K : ℝ) ∧
-        (∑ band, ∑ j, tree.weight j * gpre j band) / (S.K : ℝ) ≤ Bpre at hpreBounds
-  have hBsh : 0 ≤ Bsh := by dsimp only [Bsh]; positivity
-  have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
-  have hBpre : 0 ≤ Bpre := by dsimp only [Bpre]; positivity
-  have hgmax : gmax ≤ Bpre := by
-    simpa only [max_eq_right hBpre] using hpreBounds.2.1
-  obtain ⟨ell, hpre, hdim, hweights⟩ := hpdata
-  refine ⟨ell, hpre, hdim, ?_⟩
-  intro W hW hWupper a ℓ hasmall τ hτ hτhalf
-  have hWpos : 0 < W := zero_lt_one.trans_le hW
-  obtain ⟨b, rem, Cb, cU, cL, Cf, cR, Ci,
-      hCb, hcU, hcL, hCf, hcR, hCi, hb0, hb, hrem0, hrem, hlimU, hlimL,
-      hlimR, hpoints⟩ := hweights W hW hWupper hasmall
-  apply information_le_of_eventually_sharpInformationBound (g := g) hrem hlimU hlimL
+  obtain ⟨hm, hM, hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
+    hwindow, hd, ell, hpre, hdim, hweights⟩ :=
+    sourceTarget_selected_actualCharge_sharp_energy_explicit hq R hJ hΔ hC_T hC₁ multiplicity
+      hmultiplicity P hP htransport hCtrEq Ce hCe Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph
+      hanchor hn hr hmScale hDScale hKScale hCeq hsize hdepth hrows hmult hclear htargetEntropy
+      hprefix hrD hDpos hDm
+  refine ⟨hm, hM, hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
+    hwindow, hd, ell, hpre, hdim, fun W hW hWupper hasmall τ hτ hτhalf ↦ ?_⟩
+  obtain ⟨b, rem, Cb, cU, cL, Cf, cR, Ci, _, _, _, _, _, _, _, _, hrem0, hrem, hlimU, hlimL,
+    _, hpoints⟩ := hweights W hW hWupper hasmall
+  refine actual_mutualInformation_le_of_selected_sharp_points hq hT
+    (div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)) hCe hW hτ S hgraph hdepth hnpos
+    hm hM hK (by omega) hDpos hDm hKL hrows hnT.2.2.2.1 Ω Ωt hΩ htrgs.1 hcard htrace hprefix rem
+    cU cL Cf hrem0 hrem ell hd hwindow.2.2.1 (fun i hi ↦ (hwindow.2.2.2.2.2 i hi).2) hlimU hlimL ?_
   filter_upwards [hpoints] with k hk
-  obtain ⟨s, p, hp, hQ0, hQ, hδ0, hδcap, hδpower, hsharp⟩ := hk
-  have hMI := (actualCharge_two_mutualInformation_le_selectedSharpExpression hT S hdepth
-    hm hM hKpos L hKL Ωt hΩt E w hwindow.2.2.1
-    (fun i hi ↦ (hwindow.2.2.2.2.2 i hi).2) s p).2 Ω hΩ
-  have hGpre : Gpre s p ≤ Bpre := (hpreBounds.2.2 (tree s p)).2
-  have hδ : 0 ≤ (S.n : ℝ) ^ (-(1 / 2000 : ℝ)) + rem k / (g / 2) :=
-    add_nonneg (Real.rpow_nonneg (Nat.cast_nonneg S.n) _)
-      (div_nonneg (hrem0 k) (le_of_lt (div_pos hg (by norm_num))))
-  have hsharpτ := hsharp τ hτ hτhalf
-  change 2 * Sent + Gpre s p - Gpost s p ≤
-    2 * (2 * Real.log (d : ℝ) - Real.log z) / W +
-      τ * Gpre s p + 2 * τ * Real.log (d : ℝ) +
-      (3 + 1 / a) * Real.binEntropy τ + 37 * (C₀ * B) * a -
-      Real.log z / a +
-      ((S.n : ℝ) ^ (-(1 / 2000 : ℝ)) + rem k / (g / 2)) / τ *
-        max 0 (2 * Sent + gmax) +
-      2 * Real.bellOverlapRemainder d cU S.K k / W +
-      sharpLowerRemainder a cL Cf ell Sent k at hsharpτ
-  apply two_information_le_sharpInformationBound
-    hWpos hτ hδ hSt hc hBpre hlogd hSent hGpre hgmax
-  · simpa only [add_assoc, sub_eq_add_neg] using hsharpτ
-  · exact hMI
+  obtain ⟨s, p, _, _, _, _, _, _, hsharp⟩ := hk
+  exact ⟨s, p, hsharp τ hτ hτhalf⟩
 
 
 open Classical in
