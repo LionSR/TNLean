@@ -15,8 +15,7 @@ source and physical input coordinates, following
 
 \begin{definition}[Bases of source and input registers]
     \label{def:peps_source_slot_basis}
-    \lean{QuantumCircuit.Party.SourceInventory.slotColumnEquiv,
-        QuantumCircuit.Party.Word.slotVector_single}
+    \lean{QuantumCircuit.Party.SourceInventory.slotColumnEquiv}
     \leanok
     \uses{def:peps_joint_source_vector}
     For finite orthonormal bases $(u_{e,r})_{r\in I_e}$ of $U_e$ and
@@ -49,24 +48,6 @@ source and physical input coordinates, following
     tensoring with $(f_j)_{j\in N}$ and applying
     Lemma~\ref{thm:peps_source_preparation_sums} yields~(\ref{eq:peps_source_input_basis}).
 \end{proof}
-
-\begin{definition}[The complete free-input matrix]
-    \label{def:peps_free_source_matrix}
-    \lean{QuantumCircuit.Party.Word.freeSourceMatrix}
-    \lean{QuantumCircuit.Party.Word.freeSourceMatrix_apply}
-    \leanok
-    \uses{def:peps_source_slot_basis,def:peps_prepared_matrix,def:peps_prepared_density_coefficient}
-    For a composition operator $T:\mathcal S\otimes\mathcal H\to\mathcal K$ and
-    an orthonormal output basis $(g_k)_{k\in M}$, the complete matrix
-    $A_T\in\C^{M\times(\mathcal A\times N)}$ has entries
-    \begin{align}
-        A_T(k,(a,j)) & =\langle g_k,T(s_a\otimes f_j)\rangle
-        =K_T(a)_{kj},
-        \label{eq:peps_free_source_matrix}
-    \end{align}
-    where $K_T(a)$ is the prepared matrix of
-    Definition~\ref{def:peps_prepared_density_coefficient}.
-\end{definition}
 
 \begin{definition}[Source columns on a prescribed pure input]
     \label{def:peps_pure_source_matrix}
@@ -102,7 +83,6 @@ source and physical input coordinates, following
     $K_T(a)[\psi]=[T(s_a\otimes\psi)]=A_{T,\psi}(:,a)$, so
     Lemma~\ref{thm:peps_prepared_vector_density} yields~(\ref{eq:peps_pure_source_density_coefficient}).
 \end{proof}
-
 
 For index sets $K_e$ at the ordered source positions, $\mathcal A_K=\prod_e K_e$,
 and matrices $X_e\in\C^{K_e\times K_e}$, write
@@ -164,29 +144,6 @@ product (Definition~\ref{def:finite_kronecker_product}):
     \uses{thm:peps_pure_source_density_coefficient,thm:peps_source_column_contraction}
     Substitute (\ref{eq:peps_pure_source_density_coefficient}) into $H(\alpha,\beta)$
     and apply (\ref{eq:peps_source_column_contraction}).
-\end{proof}
-
-\begin{lemma}[Physical entries of a pure prepared coefficient]
-    \label{thm:peps_pure_source_physical}
-    \lean{QuantumCircuit.Party.Word.preparedDensityCoefficient_pure_partialTrace_apply}
-    \leanok
-    \uses{def:peps_pure_source_matrix,def:peps_prepared_density_coefficient}
-    In a product orthonormal basis $(h_r\otimes t_z)_{(r,z)\in X\times D}$ of a
-    physical and a discarded output memory, for $\alpha,\beta\in\mathcal A$ and
-    $H_{\alpha,\beta}=K_T(\alpha)|\psi\rangle\langle\psi|K_{T'}(\beta)^\dagger$,
-    \begin{align}
-        \bigl(\tr_D H_{\alpha,\beta}\bigr)(r,s)
-         & =\sum_{z\in D}
-        A_{T,\psi}((r,z),\alpha)
-        \overline{A_{T',\psi}((s,z),\beta)}.
-        \label{eq:peps_pure_source_physical}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_pure_source_density_coefficient}
-    Sum the $((r,z),(s,z))$ entry of (\ref{eq:peps_pure_source_density_coefficient})
-    over $z\in D$.
 \end{proof}
 
 \begin{lemma}[Mixed products of party matrices]
@@ -269,66 +226,6 @@ product (Definition~\ref{def:finite_kronecker_product}):
     Entrywise, $\prod_p c_pM_p(x_p,y_p)=(\prod_p c_p)\prod_p M_p(x_p,y_p)=\mu\prod_p M_p(x_p,y_p)$.
 \end{proof}
 
-\begin{lemma}[Joint contraction of all source inputs]
-    \label{thm:peps_free_source_contraction}
-    \lean{QuantumCircuit.Party.Word.norm_freeSourceMatrix_le_one}
-    \leanok
-    \uses{def:peps_free_source_matrix}
-    If $T$ is an allowed composition, then $\|A_T\|\le1$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:peps_party_layout,def:peps_source_slot_basis}
-    Since $A_T$ represents $T$ in orthonormal bases
-    (Definition~\ref{def:peps_source_slot_basis}), $\|A_T\|=\|T\|\le 1$.
-\end{proof}
-
-\begin{lemma}[The bra-adjoint--ket contraction]
-    \label{thm:peps_free_source_overlap}
-    \lean{QuantumCircuit.Party.Word.freeSourceMatrix_conjTranspose_mul_apply}
-    \lean{QuantumCircuit.Party.Word.norm_freeSourceMatrix_conjTranspose_mul_le_one}
-    \leanok
-    \uses{def:peps_free_source_matrix}
-    For compositions $T,T'$ sharing an output memory and orthonormal output
-    basis, let $A=A_T$, $B=A_{T'}$, and $O=B^\dagger A$. Then
-    \begin{align}
-        O_{(b,j),(a,i)} & =(K_{T'}(b)^\dagger K_T(a))_{ji},
-        \label{eq:peps_free_source_overlap}
-    \end{align}
-    and if $T,T'$ are allowed, then $\|O\|\le1$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_free_source_contraction}
-    Multiplying (\ref{eq:peps_free_source_matrix}) gives
-    (\ref{eq:peps_free_source_overlap}), and Lemma~\ref{thm:peps_free_source_contraction}
-    gives $\|O\|\le\|B^\dagger\|\|A\|=\|B\|\|A\|\le1$.
-\end{proof}
-
-\begin{lemma}[Tracing a prepared density coefficient]
-    \label{thm:peps_free_source_trace}
-    \lean{QuantumCircuit.Party.Word.trace_preparedMatrix_mul_conjTranspose_eq}
-    \lean{QuantumCircuit.Party.Word.trace_preparedDensityCoefficient_eq_freeSourceMatrix}
-    \leanok
-    \uses{def:peps_free_source_matrix,def:peps_prepared_density_coefficient}
-    In the setting of Lemma~\ref{thm:peps_free_source_overlap}, for any
-    $\rho\in\C^{N\times N'}$ (where $C_{T,T'}(\rho;a,b)=K_T(a)\rho K_{T'}(b)^\dagger$
-    is the coefficient of Definition~\ref{def:peps_prepared_density_coefficient}),
-    \begin{align}
-        \tr\bigl(K_T(a)\rho K_{T'}(b)^\dagger\bigr)
-         & =\sum_{i\in N}\sum_{j\in N'}
-        \rho_{ij}\,O_{(b,j),(a,i)}.
-        \label{eq:peps_free_source_trace}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_free_source_overlap}
-    By trace cyclicity and (\ref{eq:peps_free_source_overlap}),
-    $\tr(K_T(a)\rho K_{T'}(b)^\dagger)=\tr(\rho K_{T'}(b)^\dagger K_T(a))
-        =\sum_{i,j}\rho_{ij}O_{(b,j),(a,i)}$.
-\end{proof}
-
 \begin{definition}[Pair labels of the source slots]
     \label{def:peps_source_pair_index}
     \lean{QuantumCircuit.Party.SourceInventory.pairIndexEquiv}
@@ -357,90 +254,6 @@ product (Definition~\ref{def:finite_kronecker_product}):
     \uses{def:peps_source_pair_index}
     The bijection of Definition~\ref{def:peps_source_pair_index} gives
     $|R|=|\{\{p,q\}:p\neq q\in P\}|=\binom{|P|}{2}\le|P|^2$.
-\end{proof}
-
-\begin{definition}[Local maps on source slots]
-    \label{def:peps_source_slot_maps}
-    \lean{QuantumCircuit.Party.Word.mapSourceSlots}
-    \leanok
-    \uses{def:peps_source_slots,def:peps_party_layout}
-    For continuous linear maps $L_e:U_e\to U'_e$ and $M_e:V_e\to V'_e$ at each
-    slot $e$, let $F_{L,M}$ denote the composition applying $L_e,M_e$ to the
-    source registers while acting as $\Id_{\mathcal H}$ on the original input
-    memory $\mathcal H$.
-\end{definition}
-
-\begin{lemma}[Action of the local source maps]
-    \label{thm:peps_source_slot_maps}
-    \lean{QuantumCircuit.Party.Word.mapSourceSlots_spec}
-    \lean{QuantumCircuit.Party.Word.op_mapSourceSlots_prepareSlots}
-    \leanok
-    \uses{def:peps_source_slot_maps,def:peps_source_slots}
-    For every family $\eta_e\in U_e\otimes V_e$,
-    \begin{align}
-        F_{L,M}Q_{\eta,\mathcal H}
-         & =Q_{((L_e\otimes M_e)\eta_e)_e,\mathcal H}.
-        \label{eq:peps_source_slot_maps}
-    \end{align}
-    If $\|L_e\|,\|M_e\|\le1$ for all $e$, then $F_{L,M}$ is allowed and
-    source-free.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_map_source_pair,thm:peps_source_preparation}
-    Induction on the ordered slots using Lemma~\ref{thm:peps_map_source_pair}
-    and Lemma~\ref{thm:peps_source_preparation} gives
-    (\ref{eq:peps_source_slot_maps}); contractivity of each $L_e,M_e$ makes
-    $F_{L,M}$ allowed.
-\end{proof}
-
-\begin{definition}[The complete matrix in source frames]
-    \label{def:peps_source_frame_matrix}
-    \lean{QuantumCircuit.Party.Word.sourceFrameMatrix}
-    \lean{QuantumCircuit.Party.Word.sourceFrameMatrix_eq_freeSourceMatrix}
-    \leanok
-    \uses{def:peps_source_slot_maps,def:peps_free_source_matrix}
-    For a composition $T:\mathcal S'\otimes\mathcal H\to\mathcal K$ on target
-    halfspaces $U'_e,V'_e$ and the bases of
-    Definitions~\ref{def:peps_source_slot_basis} and~\ref{def:peps_free_source_matrix},
-    define
-    \begin{align}
-        A_T^{L,M}(k,(a,j))
-         & =\left\langle g_k,
-        TQ_{(L_eu_{e,a_e^{(1)}}\otimes
-                M_ev_{e,a_e^{(2)}})_e,\mathcal H}f_j\right\rangle,
-        \label{eq:peps_source_frame_matrix}
-    \end{align}
-    so that
-    \begin{align}
-        A_T^{L,M} & =A_{TF_{L,M}}.
-        \label{eq:peps_source_frame_matrix_composition}
-    \end{align}
-\end{definition}
-
-\begin{proof}\leanok
-    \uses{thm:peps_source_slot_maps}
-    Applying (\ref{eq:peps_source_slot_maps}) to
-    $\eta_e=u_{e,a_e^{(1)}}\otimes v_{e,a_e^{(2)}}$ on $f_j$ identifies
-    (\ref{eq:peps_source_frame_matrix}) with (\ref{eq:peps_free_source_matrix})
-    for $TF_{L,M}$.
-\end{proof}
-
-\begin{lemma}[Joint contraction in source frames]
-    \label{thm:peps_source_frame_contraction}
-    \lean{QuantumCircuit.Party.Word.norm_sourceFrameMatrix_le_one}
-    \leanok
-    \uses{def:peps_source_frame_matrix}
-    If $T$ is allowed and $\|L_e\|,\|M_e\|\le 1$ for all $e$, then
-    $\|A_T^{L,M}\|\le1$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_source_slot_maps,thm:peps_free_source_contraction}
-    By Lemma~\ref{thm:peps_source_slot_maps}, $TF_{L,M}$ is allowed, so
-    (\ref{eq:peps_source_frame_matrix_composition}) and
-    Lemma~\ref{thm:peps_free_source_contraction} give
-    $\|A_T^{L,M}\|=\|A_{TF_{L,M}}\|\le1$.
 \end{proof}
 
 \begin{lemma}[Contraction through the source columns]
@@ -502,7 +315,6 @@ product (Definition~\ref{def:finite_kronecker_product}):
     % Source: 04-compression.tex, lines 568--588.
 \end{definition}
 
-
 \begin{lemma}[Incidence of original sample positions]
     \label{thm:peps_original_source_sample_incidence}
     \lean{QuantumCircuit.Party.SourceCircuit.mem_sourceSampleEquiv_iff}
@@ -532,7 +344,6 @@ product (Definition~\ref{def:finite_kronecker_product}):
     $J$ correspond to maps $\{0,\ldots,r_p-1\}\to J$.
     % Source: 04-compression.tex, lines 253--267, 383--417 and 568--579.
 \end{definition}
-
 
 \begin{definition}[Common sample assignments in the original source order]
     \label{def:peps_source_sample_assignment_indices}
@@ -597,7 +408,6 @@ product (Definition~\ref{def:finite_kronecker_product}):
     Reindex the finite sum along the bijection $T^{-1}$ of
     Definition~\ref{def:peps_source_sample_assignment_indices}.
 \end{proof}
-
 
 \begin{lemma}[Number of the original shared samples]
     \label{thm:peps_original_source_sample_count}

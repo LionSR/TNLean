@@ -21,7 +21,6 @@ import TNLean.PEPS.Approximation.HoleEncoder
 import TNLean.PEPS.Approximation.Information
 import TNLean.PEPS.Approximation.Local
 import TNLean.PEPS.Approximation.NestedPatches
-import TNLean.PEPS.Approximation.PartyCircuit
 import TNLean.PEPS.Approximation.PatchRewrite
 import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteCircuit
 import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteExpansion

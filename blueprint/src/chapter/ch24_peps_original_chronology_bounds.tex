@@ -47,33 +47,6 @@ monomial expansion \cite[Proposition~7.1]{OpenAI2026PolynomialPEPS}.
     and preserving all occurrence-wise bounds.
 \end{proof}
 
-\begin{definition}[Recorded local operators]
-    \label{def:peps_original_recorded_gate_maps}
-    \leanok
-    \lean{QuantumCircuit.Party.OriginalCircuit.canonicalGateMaps}
-    For an original distributed circuit $W$, let $\widehat W$ be the evaluation
-    of the chronology of $W$ when each nonprivate occurrence with monomial list
-    $L$ is assigned its recorded sum $\sum_{m\in L}m$.
-\end{definition}
-
-\begin{lemma}[Exact local operator sums]
-    \label{thm:peps_original_exact_gate_maps}
-    \leanok
-    \uses{def:peps_original_recorded_gate_maps}
-    \lean{QuantumCircuit.Party.OriginalCircuit.evalWithGateMaps_canonicalGateMaps}
-    \lean{QuantumCircuit.Party.OriginalCircuit.isGateApproximation_zero_canonicalGateMaps}
-    For every original distributed circuit $W$, $\widehat W=W$ (including
-    private operations), with zero local approximation error and unchanged
-    contraction and pair-effect conditions.
-\end{lemma}
-\begin{proof}\leanok
-    At a nonprivate occurrence with monomial list $L$, the prescribed gate is
-    $\sum_{m\in L}m$ (error $\bigl\|\sum_{m\in L}m-\sum_{m\in L}m\bigr\|=0$),
-    while $\widehat{VU}=\widehat V\,\widehat U$,
-    $\widehat{1\otimes U}=1\otimes\widehat U$, and private/exchange steps are
-    unchanged; induction on $W$ gives $\widehat W=W$.
-\end{proof}
-
 \begin{lemma}[Original monomial and expansion bounds]
     \label{thm:peps_original_produced_resource_bounds}
     \leanok

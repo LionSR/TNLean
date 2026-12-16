@@ -129,6 +129,7 @@ the subsequent separation and second-moment arguments.
     \lean{QuantumCircuit.Party.SourceCircuit.expandedEval_comp}
     \lean{QuantumCircuit.Party.SourceCircuit.expandedEval_frame}
     \lean{QuantumCircuit.Party.SourceCircuit.expandedEval_eq_reindex_op}
+    \lean{QuantumCircuit.Party.SourceCircuit.sum_coefficient_smul_op_partialWord}
     \leanok
     \uses{def:peps_partial_source_choices}
     With $I_a,I_b$ the isometries identifying the input and output memories with
@@ -200,35 +201,6 @@ the subsequent separation and second-moment arguments.
     Induction via Lemma~\ref{thm:peps_partial_source_local_cost} yields
     (\ref{eq:peps_partial_source_product_cost}), and bounding each of the $t$
     factors by $B$ gives $B^t$ and $B^{2t}$.
-\end{proof}
-
-\begin{lemma}[The density expansion in orthonormal coordinates]
-    \label{thm:peps_partial_source_density}
-    \lean{QuantumCircuit.Party.SourceCircuit.sum_coefficient_smul_op_partialWord}
-    \lean{QuantumCircuit.Party.SourceCircuit.matrix_eval_eq_sum_partialWord}
-    \lean{QuantumCircuit.Party.SourceCircuit.density_eval_eq_sum_partialWord}
-    \leanok
-    \uses{thm:peps_partial_source_evaluation}
-    In finite orthonormal bases of the grouped input and output memories, let
-    $M$ and $K_\xi$ be the matrices of $I_bWI_a^{-1}$ and $W_\xi$. For every
-    input matrix $\rho$,
-    \begin{align}
-        M & =\sum_{\xi\in\Xi_{\mathcal A}}c_\xi K_\xi,
-        \label{eq:peps_partial_source_matrix}          \\
-        M\rho M^\dagger
-          & =\sum_{\xi,\zeta\in\Xi_{\mathcal A}}
-        c_\xi\overline{c_\zeta}\,
-        K_\xi\rho K_\zeta^\dagger.
-        \label{eq:peps_partial_source_density}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:peps_partial_source_evaluation}
-    Right-multiplying (\ref{eq:peps_partial_source_evaluation}) by $I_a^{-1}$
-    gives (\ref{eq:peps_partial_source_matrix}), and expanding $M\rho M^\dagger$
-    gives (\ref{eq:peps_partial_source_density}).
 \end{proof}
 
 \begin{lemma}[Fixed positions for every partial source inventory]

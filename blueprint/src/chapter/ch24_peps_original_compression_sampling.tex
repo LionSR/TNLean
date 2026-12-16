@@ -104,27 +104,6 @@ contraction of local tensors is proved separately.
     $\|G_g-\widetilde G_g\|\le\delta_2$ by transitivity and~(\ref{eq:peps_fixed_power_gate_budget}).
 \end{proof}
 
-\begin{lemma}[A positive polynomial coefficient bound]
-    \label{thm:peps_original_coefficient_majorant}
-    \lean{QuantumCircuit.Party.OriginalCircuit.exists_one_le_isExpansionBounded_of_termwise_power_bounds}
-    \leanok
-    Let $L\geq1$, $C_K,C_C\geq0$, and $u,v\in\mathbb N$. If every nonprivate gate
-    of an original circuit has at most $K\leq C_KL^u$ monomials, each with at
-    most $r$ pair effects and coefficient modulus $|c_\xi|\le C_CL^v$, then the
-    absolute coefficient sum at every gate is bounded by $B\ge 1$ with
-    \begin{align}
-        B=(1+C_KC_C)L^{u+v}.
-        \label{eq:peps_original_coefficient_majorant}
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_original_coefficient_sum}
-    Since $L\ge 1$, $B\ge 1$, and by Lemma~\ref{thm:peps_original_coefficient_sum}
-    each gate's coefficient sum satisfies
-    $\sum_\xi|c_\xi|\le K C_CL^v\le C_KC_CL^{u+v}\le B$.
-\end{proof}
-
 \begin{lemma}[Finite expansion bounds and replacement coefficients]
     \label{thm:peps_original_finite_expansion_bound}
     \lean{QuantumCircuit.Party.OriginalCircuit.isMonomialBounded_mono}
@@ -192,7 +171,6 @@ contraction of local tensors is proved separately.
     while Lemma~\ref{thm:peps_physical_first_exact_sources} gives
     $\|\rho_R-\rho_W\|_1\le\varepsilon/2$. The triangle inequality yields~(\ref{eq:peps_original_sample_error}).
 \end{proof}
-
 
 \begin{lemma}[Sampling from approximate original gates]
     \label{thm:peps_approximate_source_sample}
