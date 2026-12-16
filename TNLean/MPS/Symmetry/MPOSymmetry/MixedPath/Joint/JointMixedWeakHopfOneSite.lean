@@ -125,6 +125,34 @@ theorem mixedSectorProj_mul_jointMixedMPO {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin
   · simp [h0]
   · rw [(jointMixedMPOLetter_side_of_ne_zero h0).2.2.1]; split_ifs <;> simp
 
+/-- Single-site `weightedJointMixedMPO` letters automatically respect right-side
+`mixedSectorProj`. -/
+theorem weightedJointMixedMPO_mul_mixedSectorProj {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
+    (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) (w : Fin s → ℝ) (a : Fin r)
+    (i j : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) (b : Bool) :
+    weightedJointMixedMPO B w a (i, j) * mixedSectorProj B.χ₀ B.χ₁ b a =
+      if jointPhysRightSide ((Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).symm i) = b then
+        weightedJointMixedMPO B w a (i, j)
+      else 0 := by
+  change (jointWeightScale w i j • jointMixedMPO (B.O₀ a) (B.O₁ a) (B.VA₀ a) (B.VA₁ a) (B.WA₀ a)
+      (B.WA₁ a) (i, j)) * mixedSectorProj B.χ₀ B.χ₁ b a = _
+  rw [Matrix.smul_mul, jointMixedMPO_mul_mixedSectorProj]
+  split_ifs <;> simp [weightedJointMixedMPO]
+
+/-- Single-site `weightedJointMixedMPO` letters automatically respect left-side
+`mixedSectorProj`. -/
+theorem mixedSectorProj_mul_weightedJointMixedMPO {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
+    (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) (w : Fin s → ℝ) (a : Fin r)
+    (i j : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) (b : Bool) :
+    mixedSectorProj B.χ₀ B.χ₁ b a * weightedJointMixedMPO B w a (i, j) =
+      if jointPhysLeftSide ((Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).symm j) = b then
+        weightedJointMixedMPO B w a (i, j)
+      else 0 := by
+  change mixedSectorProj B.χ₀ B.χ₁ b a * (jointWeightScale w i j •
+      jointMixedMPO (B.O₀ a) (B.O₁ a) (B.VA₀ a) (B.VA₁ a) (B.WA₀ a) (B.WA₁ a) (i, j)) = _
+  rw [Matrix.mul_smul, mixedSectorProj_mul_jointMixedMPO]
+  split_ifs <;> simp [weightedJointMixedMPO]
+
 /-- **Inductive one-site reduction for blocked-word sector row-isometry:**
 single-site right-sector compatibility and one-site sector row-isometry imply
 `IsJointWordRowIsometry` at every positive block length `L > 0`.
@@ -306,9 +334,9 @@ theorem weakHopfAxioms_of_oneSiteIsometry
       D.weakHopfRepresentation.integral :=
   D.weakHopfAxioms hComp₀ hComp₁ U hUnit hAdjU hIsoF₀ hIsoF₁
     (isJointWordRowIsometry_blockOp_of_oneSite D.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
-      D.jointMPO (jointMixedMPO_mul_mixedSectorProj D.O₀ D.O₁ D.VA₀ D.VA₁ D.WA₀ D.WA₁) hRow1)
+      D.jointMPO (weightedJointMixedMPO_mul_mixedSectorProj D.toJointMixedFusionBase D.w) hRow1)
     (isJointWordColIsometry_blockOp_of_oneSite D.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
-      D.jointMPO (mixedSectorProj_mul_jointMixedMPO D.O₀ D.O₁ D.VA₀ D.VA₁ D.WA₀ D.WA₁) hCol1)
+      D.jointMPO (mixedSectorProj_mul_weightedJointMixedMPO D.toJointMixedFusionBase D.w) hCol1)
 
 end JointMixedFusionData
 

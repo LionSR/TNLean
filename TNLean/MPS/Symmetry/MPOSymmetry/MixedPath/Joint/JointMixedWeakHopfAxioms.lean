@@ -723,15 +723,6 @@ end JointWordCoreProofs
 /-! ### Böhm–Nill–Szlachányi weak-Hopf axioms for `JointMixedFusionData` -/
 namespace JointMixedFusionData
 variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ} (D : JointMixedFusionData r s d₀ d₁ D₀ D₁)
-private theorem jointMPO_unit_blockOp {L : ℕ} (hL : 0 < L)
-    (u v : Fin L → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
-    (D.jointMPO D.unit).blockOp L (u, v) =
-      if u = v ∧ IsJointChainCompatible d₀ d₁ D₀ D₁ u then Matrix.single
-        (jointUnitSideBond D.hχ₀_unit D.hχ₁_unit
-          (jointPhysLeftSide ((Fintype.equivFin _).symm (u ⟨0, hL⟩))))
-        (jointUnitSideBond D.hχ₀_unit D.hχ₁_unit (jointPhysRightSide
-          ((Fintype.equivFin _).symm (u ⟨L - 1, Nat.sub_lt hL Nat.one_pos⟩)))) 1 else 0 := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'; exact D.jointMPO_unit_blockOp_succ k u v
 private def wordCore : JointWordCore D.blockedFusionFamily
     (D.blockedFusionFamily.tracePairing D.counitWitness)
     D.counitWitness_word_left D.counitWitness_word_right D.boundaryStar :=
@@ -875,7 +866,7 @@ theorem dualGauge_unitaryBondGauge
     simpa only [inv_inv] using mixedEndpointBondGauge_mul g.H₀ g.H₁ g.G₀ g.G₁ (inv_ne_zero g.hc)
       g.hHG₀ g.hHG₁
   · let g := D.dualGauge a; rw [← hUH a]
-    exact physicalAdjointTensor_jointMixedMPO_of_gauge g i k
+    exact physicalAdjointTensor_weightedJointMixedMPO_of_gauge D.toJointMixedFusionBase D.hw a g i k
 /-- **Full multi-block (`s ≥ 1`) Böhm--Nill--Szlachányi C\*-weak-Hopf axioms** on
 `PreBialgebraDual D.boundaryStar` with `T = D.weakHopfRepresentation.pullThrough` and
 `Ω = D.weakHopfRepresentation.integral`.

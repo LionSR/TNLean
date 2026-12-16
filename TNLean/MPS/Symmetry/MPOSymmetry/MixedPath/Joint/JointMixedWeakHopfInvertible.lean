@@ -181,6 +181,88 @@ private theorem right_inv_of_dim_eq {n m : ℕ} (hnm : n = m)
     {V : Matrix (Fin n) (Fin m) ℂ} {W : Matrix (Fin m) (Fin n) ℂ} (hVW : V * W = 1) :
     W * V = 1 := by subst hnm; exact mul_eq_one_comm.mp hVW
 
+private theorem fusionSynthesis_norm_eq_actionL_norm {d' : ℕ} {D' : Fin s → ℕ} {χ' : Fin r → ℕ}
+    {A' : ∀ x, MPSTensor d' (D' x)} {O' : ∀ a, MPOTensor d' (χ' a)}
+    {VF' : ∀ a b c, Fin (D.N a b c) → Matrix (Fin (χ' c)) (Fin (χ' a * χ' b)) ℂ}
+    {WF' : ∀ a b c, Fin (D.N a b c) → Matrix (Fin (χ' a * χ' b)) (Fin (χ' c)) ℂ}
+    {VA' : ∀ a x y, Fin (D.M a x y) → Matrix (Fin (D' y)) (Fin (χ' a * D' x)) ℂ}
+    {WA' : ∀ a x y, Fin (D.M a x y) → Matrix (Fin (χ' a * D' x)) (Fin (D' y)) ℂ}
+    (a b c₀ : Fin r) (μ₀ : Fin (D.N a b c₀)) (x₀ y : Fin s) (hM_c : 0 < D.M c₀ x₀ y)
+    (p : SequentialActionMultiplicity D.M a b x₀ y)
+    (hSpan' : MPSTensor.WordTupleSpanTop A' 1) (hD' : ∀ x, 0 < D' x)
+    (hF' : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O' a) (O' b))
+      (fun q : Σ c, Fin (D.N a b c) ↦ O' q.1) (fun q ↦ VF' a b q.1 q.2)
+      (fun q ↦ WF' a b q.1 q.2))
+    (hA' : ∀ a x, IsBiorthogonalDecomposition (actTensor (O' a) (A' x))
+      (fun q : Σ y, Fin (D.M a x y) ↦ A' q.1) (fun q ↦ VA' a x q.1 q.2)
+      (fun q ↦ WA' a x q.1 q.2))
+    (hIso' : ∀ a x y μ, VA' a x y μ = (WA' a x y μ)ᴴ)
+    (hχ' : ∀ a, χ' a = 1) (hd_eq : D' y = D' x₀) :
+    let q₀ : FusionActionMultiplicity D.N D.M a b x₀ y := ⟨c₀, ⟨0, hM_c⟩, μ₀⟩
+    let w' := WF' a b c₀ μ₀ (finProdFinEquiv (⟨0, hχ' a ▸ one_pos⟩,
+      ⟨0, hχ' b ▸ one_pos⟩)) ⟨0, hχ' c₀ ▸ one_pos⟩
+    star w' * w' = star (actionLMatrix WF' VA' WA' a b x₀ y p q₀) *
+      actionLMatrix WF' VA' WA' a b x₀ y p q₀ := by
+  intro q₀ w'
+  have hcross := MPOTensor.actionLMatrix_cross VF' WF' VA' WA' hF' hA'
+    (isNormal_of_wordTupleSpanTop_one hSpan') hD' a b x₀ y p q₀
+  set SA := sequentialActionAnalysis VA' a b x₀ (sequentialActionPathEquiv a b x₀ ⟨y, p⟩)
+  set SS := sequentialActionSynthesis WA' a b x₀ (sequentialActionPathEquiv a b x₀ ⟨y, p⟩)
+  set FS := fusionThenActionSynthesis WF' WA' a b x₀ (fusionActionPathEquiv a b x₀ ⟨y, q₀⟩)
+  have hSS : SS = SAᴴ := by
+    have hIdK {m n k : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) : (idKron k M)ᴴ = idKron k Mᴴ := by
+      ext i j; simp [idKron, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
+        Matrix.one_apply, eq_comm]; split_ifs <;> simp
+    have hAss {n₁ n₂ n₃ : ℕ} :
+        (mulTensorAssocInvMatrix n₁ n₂ n₃)ᴴ = mulTensorAssocMatrix n₁ n₂ n₃ := by
+      ext i j; simp [mulTensorAssocInvMatrix, mulTensorAssocMatrix, PEquiv.toMatrix_apply,
+        Matrix.conjTranspose_apply, eq_comm, Equiv.eq_symm_apply]
+    simp only [SA, SS, sequentialActionAnalysis, sequentialActionSynthesis,
+      Matrix.conjTranspose_mul, hAss, hIdK, hIso', Matrix.conjTranspose_conjTranspose,
+      Matrix.mul_assoc]
+  have hSA_unit : SAᴴ * SA = 1 := right_inv_of_dim_eq
+    (show D' y = χ' a * χ' b * D' x₀ by rw [hχ' a, hχ' b, one_mul, one_mul, hd_eq])
+    (by rw [← hSS]
+        exact (MPOTensor.sequentialAction_isBiorthogonal VA' WA' hA' a b x₀).retract _)
+  have hK_sq : (kronId (WF' a b c₀ μ₀) (D' x₀))ᴴ * kronId (WF' a b c₀ μ₀) (D' x₀) =
+      (star w' * w') • 1 := by
+    have hWF_sq : (WF' a b c₀ μ₀)ᴴ * WF' a b c₀ μ₀ = (star w' * w') • 1 := by
+      ext i j
+      have hi : i = ⟨0, hχ' c₀ ▸ one_pos⟩ := Fin.ext (by have := hχ' c₀; omega)
+      have hj : j = ⟨0, hχ' c₀ ▸ one_pos⟩ := Fin.ext (by have := hχ' c₀; omega)
+      subst hi; subst hj; rw [Matrix.mul_apply, Fintype.sum_eq_single
+        (finProdFinEquiv (⟨0, hχ' a ▸ one_pos⟩, ⟨0, hχ' b ▸ one_pos⟩)) fun u hu ↦ by
+          obtain ⟨⟨r₁, r₂⟩, rfl⟩ := finProdFinEquiv.surjective u
+          exact absurd (congrArg finProdFinEquiv (Prod.ext (Fin.ext (by have := hχ' a; omega))
+            (Fin.ext (by have := hχ' b; omega)))) hu]; simp [w', Matrix.conjTranspose_apply]
+    have hKh : (kronId (WF' a b c₀ μ₀) (D' x₀))ᴴ = kronId (WF' a b c₀ μ₀)ᴴ (D' x₀) := by
+      ext i j; simp [kronId, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
+        Matrix.one_apply, eq_comm]; split_ifs <;> simp
+    rw [hKh, MPOTensor.kronId_mul, hWF_sq]; ext i j
+    obtain ⟨⟨a₁, b₁⟩, rfl⟩ := finProdFinEquiv.surjective i
+    obtain ⟨⟨a₂, b₂⟩, rfl⟩ := finProdFinEquiv.surjective j
+    simp only [kronId, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
+      finProdFinEquiv.injective.eq_iff, Prod.mk.injEq]
+    by_cases h1 : a₁ = a₂ <;> by_cases h2 : b₁ = b₂ <;> simp [h1, h2]
+  have hFS_sq : FSᴴ * FS = (star w' * w') • 1 := by
+    change (kronId (WF' a b c₀ μ₀) (D' x₀) * WA' c₀ x₀ y ⟨0, hM_c⟩)ᴴ *
+      (kronId (WF' a b c₀ μ₀) (D' x₀) * WA' c₀ x₀ y ⟨0, hM_c⟩) = _
+    rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (kronId _ _)ᴴ, hK_sq,
+      Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul, ← hIso',
+      (hA' c₀ x₀).retract ⟨y, ⟨0, hM_c⟩⟩]; rfl
+  set L : ℂ := actionLMatrix WF' VA' WA' a b x₀ y p q₀
+  let M : Matrix (Fin (D' y)) (Fin (D' y)) ℂ := SA * FS
+  have hEq : (star w' * w') • (1 : Matrix (Fin (D' y)) (Fin (D' y)) ℂ) = (star L * L) • 1 := by
+    calc _ = Mᴴ * M := by
+          change _ = (SA * FS)ᴴ * (SA * FS)
+          rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc SAᴴ SA, hSA_unit,
+            Matrix.one_mul, hFS_sq]; rfl
+      _ = (L • 1)ᴴ * (L • 1) := by rw [show M = L • 1 from hcross]
+      _ = (star L * L) • 1 := by
+          rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_one, Matrix.smul_mul,
+            Matrix.mul_smul, Matrix.one_mul, smul_smul]
+  simpa using congrFun (congrFun hEq ⟨0, hD' y⟩) ⟨0, hD' y⟩
+
 /-- For bond-dimension-1 unitary endpoint MPOs with isometric action maps and permutation
 multiplicities, cross-endpoint consistency of the action-L matrices (`D.hL`) forces the mixed
 coproduct to commute with conjugate transpose: `Δ(Xᴴ) = Δ(X)ᴴ`.
@@ -234,86 +316,10 @@ theorem coproduct_conjTranspose_of_bondDim_one (hχ₀ : ∀ a, D.χ₀ a = 1) (
     let q₀ : FusionActionMultiplicity D.N D.M a b x₀ y := ⟨c₀, ⟨0, hM_c⟩, μ₀⟩
     have hdz := D.dim_eq_of_perm_bondDim_one hχ₀ hχ₁ hM_col hM_row b x₀ z (by omega)
     have hdy := D.dim_eq_of_perm_bondDim_one hχ₀ hχ₁ hM_col hM_row a z y (by omega)
-    have hnorm {d' : ℕ} {D' : Fin s → ℕ} {χ' : Fin r → ℕ} {A' : ∀ x, MPSTensor d' (D' x)}
-        {O' : ∀ a, MPOTensor d' (χ' a)}
-        {VF' : ∀ a b c, Fin (D.N a b c) → Matrix (Fin (χ' c)) (Fin (χ' a * χ' b)) ℂ}
-        {WF' : ∀ a b c, Fin (D.N a b c) → Matrix (Fin (χ' a * χ' b)) (Fin (χ' c)) ℂ}
-        {VA' : ∀ a x y, Fin (D.M a x y) → Matrix (Fin (D' y)) (Fin (χ' a * D' x)) ℂ}
-        {WA' : ∀ a x y, Fin (D.M a x y) → Matrix (Fin (χ' a * D' x)) (Fin (D' y)) ℂ}
-        (hSpan' : MPSTensor.WordTupleSpanTop A' 1) (hD' : ∀ x, 0 < D' x)
-        (hF' : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O' a) (O' b))
-          (fun q : Σ c, Fin (D.N a b c) ↦ O' q.1) (fun q ↦ VF' a b q.1 q.2)
-          (fun q ↦ WF' a b q.1 q.2))
-        (hA' : ∀ a x, IsBiorthogonalDecomposition (actTensor (O' a) (A' x))
-          (fun q : Σ y, Fin (D.M a x y) ↦ A' q.1) (fun q ↦ VA' a x q.1 q.2)
-          (fun q ↦ WA' a x q.1 q.2))
-        (hIso' : ∀ a x y μ, VA' a x y μ = (WA' a x y μ)ᴴ)
-        (hχ' : ∀ a, χ' a = 1) (hd_eq : D' y = D' x₀) :
-        let w' := WF' a b c₀ μ₀ (finProdFinEquiv (⟨0, hχ' a ▸ one_pos⟩,
-          ⟨0, hχ' b ▸ one_pos⟩)) ⟨0, hχ' c₀ ▸ one_pos⟩
-        star w' * w' = star (actionLMatrix WF' VA' WA' a b x₀ y p q₀) *
-          actionLMatrix WF' VA' WA' a b x₀ y p q₀ := by
-      intro w'
-      have hcross := MPOTensor.actionLMatrix_cross VF' WF' VA' WA' hF' hA'
-        (isNormal_of_wordTupleSpanTop_one hSpan') hD' a b x₀ y p q₀
-      set SA := sequentialActionAnalysis VA' a b x₀ (sequentialActionPathEquiv a b x₀ ⟨y, p⟩)
-      set SS := sequentialActionSynthesis WA' a b x₀ (sequentialActionPathEquiv a b x₀ ⟨y, p⟩)
-      set FS := fusionThenActionSynthesis WF' WA' a b x₀ (fusionActionPathEquiv a b x₀ ⟨y, q₀⟩)
-      have hSS : SS = SAᴴ := by
-        have hIdK {m n k : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) : (idKron k M)ᴴ = idKron k Mᴴ := by
-          ext i j; simp [idKron, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
-            Matrix.one_apply, eq_comm]; split_ifs <;> simp
-        have hAss {n₁ n₂ n₃ : ℕ} :
-            (mulTensorAssocInvMatrix n₁ n₂ n₃)ᴴ = mulTensorAssocMatrix n₁ n₂ n₃ := by
-          ext i j; simp [mulTensorAssocInvMatrix, mulTensorAssocMatrix, PEquiv.toMatrix_apply,
-            Matrix.conjTranspose_apply, eq_comm, Equiv.eq_symm_apply]
-        simp only [SA, SS, sequentialActionAnalysis, sequentialActionSynthesis,
-          Matrix.conjTranspose_mul, hAss, hIdK, hIso', Matrix.conjTranspose_conjTranspose,
-          Matrix.mul_assoc]
-      have hSA_unit : SAᴴ * SA = 1 := right_inv_of_dim_eq
-        (show D' y = χ' a * χ' b * D' x₀ by rw [hχ' a, hχ' b, one_mul, one_mul, hd_eq])
-        (by rw [← hSS]
-            exact (MPOTensor.sequentialAction_isBiorthogonal VA' WA' hA' a b x₀).retract _)
-      have hK_sq : (kronId (WF' a b c₀ μ₀) (D' x₀))ᴴ * kronId (WF' a b c₀ μ₀) (D' x₀) =
-          (star w' * w') • 1 := by
-        have hWF_sq : (WF' a b c₀ μ₀)ᴴ * WF' a b c₀ μ₀ = (star w' * w') • 1 := by
-          ext i j
-          have hi : i = ⟨0, hχ' c₀ ▸ one_pos⟩ := Fin.ext (by have := hχ' c₀; omega)
-          have hj : j = ⟨0, hχ' c₀ ▸ one_pos⟩ := Fin.ext (by have := hχ' c₀; omega)
-          subst hi; subst hj; rw [Matrix.mul_apply, Fintype.sum_eq_single
-            (finProdFinEquiv (⟨0, hχ' a ▸ one_pos⟩, ⟨0, hχ' b ▸ one_pos⟩)) fun u hu ↦ by
-              obtain ⟨⟨r₁, r₂⟩, rfl⟩ := finProdFinEquiv.surjective u
-              exact absurd (congrArg finProdFinEquiv (Prod.ext (Fin.ext (by have := hχ' a; omega))
-                (Fin.ext (by have := hχ' b; omega)))) hu]; simp [w', Matrix.conjTranspose_apply]
-        have hKh : (kronId (WF' a b c₀ μ₀) (D' x₀))ᴴ = kronId (WF' a b c₀ μ₀)ᴴ (D' x₀) := by
-          ext i j; simp [kronId, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
-            Matrix.one_apply, eq_comm]; split_ifs <;> simp
-        rw [hKh, MPOTensor.kronId_mul, hWF_sq]; ext i j
-        obtain ⟨⟨a₁, b₁⟩, rfl⟩ := finProdFinEquiv.surjective i
-        obtain ⟨⟨a₂, b₂⟩, rfl⟩ := finProdFinEquiv.surjective j
-        simp only [kronId, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
-          finProdFinEquiv.injective.eq_iff, Prod.mk.injEq]
-        by_cases h1 : a₁ = a₂ <;> by_cases h2 : b₁ = b₂ <;> simp [h1, h2]
-      have hFS_sq : FSᴴ * FS = (star w' * w') • 1 := by
-        change (kronId (WF' a b c₀ μ₀) (D' x₀) * WA' c₀ x₀ y ⟨0, hM_c⟩)ᴴ *
-          (kronId (WF' a b c₀ μ₀) (D' x₀) * WA' c₀ x₀ y ⟨0, hM_c⟩) = _
-        rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (kronId _ _)ᴴ, hK_sq,
-          Matrix.smul_mul, Matrix.one_mul, Matrix.mul_smul, ← hIso',
-          (hA' c₀ x₀).retract ⟨y, ⟨0, hM_c⟩⟩]; rfl
-      set L : ℂ := actionLMatrix WF' VA' WA' a b x₀ y p q₀
-      let M : Matrix (Fin (D' y)) (Fin (D' y)) ℂ := SA * FS
-      have hEq : (star w' * w') • (1 : Matrix (Fin (D' y)) (Fin (D' y)) ℂ) = (star L * L) • 1 := by
-        calc _ = Mᴴ * M := by
-              change _ = (SA * FS)ᴴ * (SA * FS)
-              rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc SAᴴ SA, hSA_unit,
-                Matrix.one_mul, hFS_sq]; rfl
-          _ = (L • 1)ᴴ * (L • 1) := by rw [show M = L • 1 from hcross]
-          _ = (star L * L) • 1 := by
-              rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_one, Matrix.smul_mul,
-                Matrix.mul_smul, Matrix.one_mul, smul_smul]
-      simpa using congrFun (congrFun hEq ⟨0, hD' y⟩) ⟨0, hD' y⟩
-    rw [hnorm D.hSpan₀ D.hD₀ D.hF₀ D.hA₀ hIsoA₀ hχ₀ (hdy.1.trans hdz.1),
-      hnorm D.hSpan₁ D.hD₁ D.hF₁ D.hA₁ hIsoA₁ hχ₁ (hdy.2.trans hdz.2), D.hL a b x₀ y]
+    rw [D.fusionSynthesis_norm_eq_actionL_norm a b c₀ μ₀ x₀ y hM_c p D.hSpan₀ D.hD₀ D.hF₀ D.hA₀
+        hIsoA₀ hχ₀ (hdy.1.trans hdz.1),
+      D.fusionSynthesis_norm_eq_actionL_norm a b c₀ μ₀ x₀ y hM_c p D.hSpan₁ D.hD₁ D.hF₁ D.hA₁
+        hIsoA₁ hχ₁ (hdy.2.trans hdz.2), D.hL a b x₀ y]
   have hratio : w₀ * v₁ = star (w₁ * v₀) := calc
     w₀ * v₁ = (w₀ * v₁) * (star w₀ * star v₀) := by
         rw [← star_mul, hv₀w₀, star_one, mul_one]
@@ -389,7 +395,8 @@ theorem coproduct_conjTranspose_of_bondDim_one (hχ₀ : ∀ a, D.χ₀ a = 1) (
 /-- For bond-dimension-1 multi-block data with isometric action maps and permutation multiplicities,
 the dual bond gauge can be chosen unitary (`(U a)ᴴ * U a = 1`).
 Source: GLM23, Section 5 and Appendix B. -/
-theorem exists_unitaryBondGauge_of_bondDim_one (hχ₀ : ∀ a, D.χ₀ a = 1) (hχ₁ : ∀ a, D.χ₁ a = 1)
+theorem exists_unitaryBondGauge_of_bondDim_one (hw1 : D.w = fun _ ↦ 1) (hχ₀ : ∀ a, D.χ₀ a = 1)
+    (hχ₁ : ∀ a, D.χ₁ a = 1)
     (hIsoA₀ : ∀ a x y μ, D.VA₀ a x y μ = (D.WA₀ a x y μ)ᴴ)
     (hIsoA₁ : ∀ a x y μ, D.VA₁ a x y μ = (D.WA₁ a x y μ)ᴴ)
     (hM_col : ∀ a y, ∑ x, D.M a x y = 1) (hM_row : ∀ a x, ∑ y, D.M a x y = 1) :
@@ -413,7 +420,10 @@ theorem exists_unitaryBondGauge_of_bondDim_one (hχ₀ : ∀ a, D.χ₀ a = 1) (
           lam a * ∑ ν : Fin (D.M (D.dual a) y x₀),
             D.WA₀ (D.dual a) y x₀ ν (finProdFinEquiv (z0 (D.dual a), r')) k *
             D.VA₁ (D.dual a) y x₀ ν l (finProdFinEquiv (z1 (D.dual a), s')) := by
-      have h := congrFun (congrFun (physicalAdjointTensor_jointMixedMPO_of_gauge g
+      have hAdj := physicalAdjointTensor_weightedJointMixedMPO_of_gauge D.toJointMixedFusionBase
+        D.hw a g
+      simp only [hw1, weightedJointMixedMPO_one] at hAdj
+      have h := congrFun (congrFun (hAdj
         (Fintype.equivFin _ (.inr (.inl ⟨x₀, k, l⟩)))
         (Fintype.equivFin _ (.inr (.inl ⟨y, r', s'⟩))))
         (finSumFinEquiv (.inl (z0 a)))) (finSumFinEquiv (.inr (z1 a)))
@@ -516,7 +526,11 @@ theorem exists_unitaryBondGauge_of_bondDim_one (hχ₀ : ∀ a, D.χ₀ a = 1) (
     · simp
     · simp
     · rw [hz1 _ x, hz1 _ y]; simp
-  · dsimp only [jointMPO]; rw [physicalAdjointTensor_jointMixedMPO_of_gauge (D.dualGauge a) i k]
+  · dsimp only [jointMPO]; simp only [hw1, weightedJointMixedMPO_one]
+    have hAdj := physicalAdjointTensor_weightedJointMixedMPO_of_gauge D.toJointMixedFusionBase
+      D.hw a (D.dualGauge a) i k
+    simp only [hw1, weightedJointMixedMPO_one] at hAdj
+    rw [hAdj]
     let g := D.dualGauge a
     have hg0h0 : g.G₀ (z0 a) (z0 (D.dual a)) * g.H₀ (z0 (D.dual a)) (z0 a) = 1 := by
       have h := congrFun (congrFun g.hGH₀ (z0 a)) (z0 a)
@@ -738,7 +752,8 @@ private theorem conjTranspose_submatrix_mul_submatrix {m n : ℕ}
 
 /-- One-site sector row and column isometry for `D.jointMPO` in the bond-dimension-1 permutation
 regime. Source: GLM23, Section 5; Böhm--Nill--Szlachányi Def. 2.1. -/
-theorem oneSiteIsometry_of_bondDim_one (hχ₀ : ∀ a, D.χ₀ a = 1) (hχ₁ : ∀ a, D.χ₁ a = 1)
+theorem oneSiteIsometry_of_bondDim_one (hw1 : D.w = fun _ ↦ 1) (hχ₀ : ∀ a, D.χ₀ a = 1)
+    (hχ₁ : ∀ a, D.χ₁ a = 1)
     (hO₀ : ∀ a i j, ∑ k, D.O₀ a (i, k) * (D.O₀ a (j, k))ᴴ = if i = j then 1 else 0)
     (hO₁ : ∀ a i j, ∑ k, D.O₁ a (i, k) * (D.O₁ a (j, k))ᴴ = if i = j then 1 else 0)
     (hIsoA₀ : ∀ a x y μ, D.VA₀ a x y μ = (D.WA₀ a x y μ)ᴴ)
@@ -764,8 +779,8 @@ theorem oneSiteIsometry_of_bondDim_one (hχ₀ : ∀ a, D.χ₀ a = 1) (hχ₁ :
     obtain ⟨p, rfl⟩ := (Fintype.equivFin _).surjective i
     obtain ⟨q, rfl⟩ := (Fintype.equivFin _).surjective j
     rw [← (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).sum_comp]
-    simp only [jointMPO, jointMixedMPO_equivFin, submatrix_mul_conjTranspose_submatrix,
-      Equiv.symm_apply_apply, Equiv.apply_eq_iff_eq]
+    simp only [jointMPO, hw1, weightedJointMixedMPO_one, jointMixedMPO_equivFin,
+      submatrix_mul_conjTranspose_submatrix, Equiv.symm_apply_apply, Equiv.apply_eq_iff_eq]
     by_cases hsec : jointSector p = jointSector q
     · ext α β; obtain ⟨α, rfl⟩ := finSumFinEquiv.surjective α
       obtain ⟨β, rfl⟩ := finSumFinEquiv.surjective β
@@ -806,8 +821,8 @@ theorem oneSiteIsometry_of_bondDim_one (hχ₀ : ∀ a, D.χ₀ a = 1) (hχ₁ :
     obtain ⟨p, rfl⟩ := (Fintype.equivFin _).surjective i
     obtain ⟨q, rfl⟩ := (Fintype.equivFin _).surjective j
     rw [← (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).sum_comp]
-    simp only [jointMPO, jointMixedMPO_equivFin, conjTranspose_submatrix_mul_submatrix,
-      Equiv.symm_apply_apply, Equiv.apply_eq_iff_eq]
+    simp only [jointMPO, hw1, weightedJointMixedMPO_one, jointMixedMPO_equivFin,
+      conjTranspose_submatrix_mul_submatrix, Equiv.symm_apply_apply, Equiv.apply_eq_iff_eq]
     by_cases hsec : jointSector p = jointSector q
     · ext α β; obtain ⟨α, rfl⟩ := finSumFinEquiv.surjective α
       obtain ⟨β, rfl⟩ := finSumFinEquiv.surjective β
@@ -849,7 +864,8 @@ isometric action maps (`VA = WAᴴ`) and permutation action multiplicities
 (`∀ a y, ∑ x, M a x y = 1` and `∀ a x, ∑ y, M a x y = 1`), **all 15 Böhm--Nill--Szlachányi
 C\*-weak-Hopf axioms hold unconditionally**.
 Source: Böhm--Nill--Szlachányi Defs. 2.1, 3.1; GLM23, Section 5 and Appendix B. -/
-theorem weakHopfAxioms_of_bondDim_one (hχ₀ : ∀ a, D.χ₀ a = 1) (hχ₁ : ∀ a, D.χ₁ a = 1)
+theorem weakHopfAxioms_of_bondDim_one (hw1 : D.w = fun _ ↦ 1) (hχ₀ : ∀ a, D.χ₀ a = 1)
+    (hχ₁ : ∀ a, D.χ₁ a = 1)
     (hO₀ : ∀ a i j, ∑ k, D.O₀ a (i, k) * (D.O₀ a (j, k))ᴴ = if i = j then 1 else 0)
     (hO₁ : ∀ a i j, ∑ k, D.O₁ a (i, k) * (D.O₁ a (j, k))ᴴ = if i = j then 1 else 0)
     (hIsoA₀ : ∀ a x y μ, D.VA₀ a x y μ = (D.WA₀ a x y μ)ᴴ)
@@ -873,15 +889,15 @@ theorem weakHopfAxioms_of_bondDim_one (hχ₀ : ∀ a, D.χ₀ a = 1) (hχ₁ : 
       exact right_inv_of_dim_eq (by rw [hχ' c₀, hχ' a, hχ' b, one_mul]) (hF.retract ⟨c₀, μ₀⟩)
     exact ⟨hcard (D.hF₀ a b) hχ₀, hcard (D.hF₁ a b) hχ₁⟩
   obtain ⟨U, hUnit, hAdjU⟩ :=
-    D.exists_unitaryBondGauge_of_bondDim_one hχ₀ hχ₁ hIsoA₀ hIsoA₁ hM_col hM_row
+    D.exists_unitaryBondGauge_of_bondDim_one hw1 hχ₀ hχ₁ hIsoA₀ hIsoA₁ hM_col hM_row
   obtain ⟨hRow1, hCol1⟩ :=
-    D.oneSiteIsometry_of_bondDim_one hχ₀ hχ₁ hO₀ hO₁ hIsoA₀ hIsoA₁ hM_col hM_row
+    D.oneSiteIsometry_of_bondDim_one hw1 hχ₀ hχ₁ hO₀ hO₁ hIsoA₀ hIsoA₁ hM_col hM_row
   have hRow := isJointWordRowIsometry_blockOp_of_oneSite D.spanLength_pos
     (mixedSectorProj D.χ₀ D.χ₁) D.jointMPO
-    (jointMixedMPO_mul_mixedSectorProj D.O₀ D.O₁ D.VA₀ D.VA₁ D.WA₀ D.WA₁) hRow1
+    (weightedJointMixedMPO_mul_mixedSectorProj D.toJointMixedFusionBase D.w) hRow1
   have hCol := isJointWordColIsometry_blockOp_of_oneSite D.spanLength_pos
     (mixedSectorProj D.χ₀ D.χ₁) D.jointMPO
-    (mixedSectorProj_mul_jointMixedMPO D.O₀ D.O₁ D.VA₀ D.VA₁ D.WA₀ D.WA₁) hCol1
+    (mixedSectorProj_mul_weightedJointMixedMPO D.toJointMixedFusionBase D.w) hCol1
   have hU := D.pullThrough_and_integral_unconditional
   have hSI := D.pullThrough_star_involutive U hUnit hAdjU
   have hFS := D.first_second_antipode_iff_wordIsometry (fun a b ↦ (hComp a b).1)

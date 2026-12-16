@@ -3,16 +3,16 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeighted
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfOneSite
 
 /-!
 # Weighted unitary Frobenius reciprocity and unconditional BNS C*-weak-Hopf axioms
 
 Packages weighted unitary Frobenius reciprocity (`WeightedFrobeniusReciprocity`) on a multi-block
 `JointMixedFusionBase` with positive block weights `w : Fin s → ℝ`, proves the weighted
-Perron--Frobenius multiplicity-sum identities, constructs `WeightedJointMixedFusionData`,
-establishes one-site sector row and column isometry, and discharges all 15 Böhm--Nill--Szlachányi
-C\*-weak-Hopf axioms via `JointWordCore.isBNSWeakHopfData`.
+Perron--Frobenius multiplicity-sum identities, constructs `JointMixedFusionData`, establishes
+one-site sector row and column isometry, and discharges all 15 Böhm--Nill--Szlachányi
+C\*-weak-Hopf axioms via `JointMixedFusionData.weakHopfAxioms_of_oneSiteIsometry`.
 
 ## References
 * Böhm--Nill--Szlachányi, J. Algebra 221 (1999), 385--438, Definitions 2.1 and 3.1.
@@ -23,8 +23,7 @@ set_option maxSynthPendingDepth 3
 
 open scoped Matrix BigOperators Kronecker TensorProduct ComplexOrder
 open MPTensor
-open MPOTensor (physicalAdjointTensor CompleteZipperFusionFamily)
-open MPOTensor.CompleteZipperFusionFamily (boundaryStarOfWordGauge_wordLetter)
+open MPOTensor (physicalAdjointTensor)
 
 noncomputable section
 
@@ -64,7 +63,7 @@ private theorem weightedMPO_entry' {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → 
       (finSumFinEquiv α) (finSumFinEquiv β) = ((Real.sqrt (jointPhysWeight w q /
         jointPhysWeight w p) : ℝ) : ℂ) * jointMixedMPOLetter (B.O₀ a) (B.O₁ a) (B.VA₀ a) (B.VA₁ a)
         (B.WA₀ a) (B.WA₁ a) p q α β := by
-  simp [weightedJointMixedMPO, jointMixedMPO_equivFin]
+  simp [weightedJointMixedMPO, jointWeightScale, jointMixedMPO_equivFin]
 
 private theorem weightedMPO_zero_of_sector_ne' {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
     (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) (w : Fin s → ℝ) (a : Fin r)
@@ -284,13 +283,13 @@ theorem sum_M_mul_weight_right (F : WeightedFrobeniusReciprocity B w) (a : Fin r
   simp_rw [hM, hχ]; exact (F.side1 (B.dual a)).sum_M_mul_weight B.hD₁ x
 end WeightedFrobeniusReciprocity
 
-namespace WeightedJointMixedFusionData
+namespace JointMixedFusionData
 variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ} {B : JointMixedFusionBase r s d₀ d₁ D₀ D₁}
 variable {w : Fin s → ℝ}
 
-/-- Construct `WeightedJointMixedFusionData` directly from `WeightedFrobeniusReciprocity`. -/
+/-- Construct `JointMixedFusionData` directly from `WeightedFrobeniusReciprocity`. -/
 def ofWeightedFrobeniusReciprocity (F : WeightedFrobeniusReciprocity B w) :
-    WeightedJointMixedFusionData r s d₀ d₁ D₀ D₁ :=
+    JointMixedFusionData r s d₀ d₁ D₀ D₁ :=
   let sc (y x : Fin s) : ℂ := ((Real.sqrt (w x / w y) : ℝ) : ℂ)
   have hV {χ χ' m m' dy dx : ℕ} {κ : ℝ} {V : Fin m → Matrix (Fin dx) (Fin (χ * dy)) ℂ}
       {W : Fin m → Matrix (Fin (χ * dy)) (Fin dx) ℂ}
@@ -526,71 +525,13 @@ theorem weakHopfAxioms_of_weightedFrobeniusReciprocity (F : WeightedFrobeniusRec
     let W := ofWeightedFrobeniusReciprocity F
     IsBNSWeakHopfData W.boundaryStar W.weakHopfRepresentation.pullThrough
       W.weakHopfRepresentation.integral := by
-  dsimp only; set W := ofWeightedFrobeniusReciprocity F with hW
-  let U a := mixedEndpointBondGauge (F.U₀ a) (F.U₁ a) (F.c a); let P := mixedSectorProj W.χ₀ W.χ₁
-  have hP (b a x y) : P b a (finSumFinEquiv x) (finSumFinEquiv y) =
-      if x.isRight = b ∧ x = y then 1 else 0 := by
-    cases b <;> cases x <;> cases y <;> simp [P, mixedSectorProj, Matrix.one_apply]
+  dsimp only; set W := ofWeightedFrobeniusReciprocity F
+  have hU := W.dualGauge_unitaryBondGauge (fun _ ↦ rfl) (fun _ ↦ rfl)
+    (fun a ↦ (F.star_c_eq_inv a).symm)
   have hIso := oneSiteIsometry_of_weightedFrobeniusReciprocity F
-  let core : JointWordCore W.blockedFusionFamily
-      (W.blockedFusionFamily.tracePairing W.counitWitness)
-      W.counitWitness_word_left W.counitWitness_word_right W.boundaryStar :=
-    { hL := W.spanLength_pos, unit := W.unit, sideBond := jointUnitSideBond W.hχ₀_unit W.hχ₁_unit
-      hSideInj := fun b₁ b₂ h ↦ by
-        have h' := finSumFinEquiv.injective h; cases b₁ <;> cases b₂ <;> simp at h' ⊢
-      P := P, hUnitLetter := W.weightedMPO_unit_blockOp W.spanLength_pos
-      hσ_word := boundaryStarOfWordGauge_wordLetter _ _ _ _ _ _ _ _ _ _ _ _ _ _
-      hP_add := funext fun a ↦ by
-        ext x y; obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective x
-        obtain ⟨y, rfl⟩ := finSumFinEquiv.surjective y
-        rw [Pi.add_apply, Matrix.add_apply, hP, hP, Pi.one_apply, Matrix.one_apply]
-        simp only [finSumFinEquiv.apply_eq_iff_eq]
-        cases x <;> cases y <;> simp
-      hP_mul := fun b₁ b₂ ↦ funext fun _ ↦ by
-        cases b₁ <;> cases b₂ <;>
-          simp [P, mixedSectorProj, Matrix.submatrix_mul_equiv, Matrix.fromBlocks_multiply]
-      hP_star := fun b _ ↦ by
-        cases b <;> simp [P, mixedSectorProj, Matrix.conjTranspose_submatrix,
-          Matrix.fromBlocks_conjTranspose]
-      hP_unit := fun b ↦ by
-        have h1 {m : ℕ} (hm : m = 1) (i : Fin m) : i = ⟨0, hm ▸ Nat.zero_lt_one⟩ :=
-          Fin.ext (by omega)
-        ext x y; obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective x
-        obtain ⟨y, rfl⟩ := finSumFinEquiv.surjective y
-        rw [hP, Matrix.single_apply]
-        cases b <;> cases x <;> cases y <;>
-          simp [jointUnitSideBond, h1 W.hχ₀_unit, h1 W.hχ₁_unit, W.hχ₀_unit]
-      hε_eq := fun _ ↦ by
-        rw [CompleteZipperFusionFamily.tracePairing_apply, Finset.sum_eq_single W.unit
-          (fun _ _ hc ↦ by simp [counitWitness, hc]) (by simp)]; simp [counitWitness] }
-  exact core.isBNSWeakHopfData (dual := W.dual) U
-    (fun c u v ↦ blockOp_unitaryGauge U (fun a ↦ by
-        rw [← gauge_conjTranspose F a]; simpa only [inv_inv] using mixedEndpointBondGauge_mul
-          (F.U₀ a)ᴴ (F.U₁ a)ᴴ (F.U₀ a) (F.U₁ a) (inv_ne_zero (F.hc_ne_zero a))
-          (F.hU₀_hmul a) (F.hU₁_hmul a))
-      (fun a i k ↦ by
-        change physicalAdjointTensor (weightedJointMixedMPO B w a) (i, k) =
-          U a * weightedJointMixedMPO B w (B.dual a) (i, k) * (U a)ᴴ
-        rw [← gauge_conjTranspose F a]
-        exact physicalAdjointTensor_weightedJointMixedMPO_of_gauge B F.hw a (W.dualGauge a) i k)
-      W.spanLength_pos c u v)
-    (fun b a b' ↦ biorthogonal_coproduct_sectorProj F.hCompF₀ F.hCompF₁ b a b')
-    (fun X a b ↦ by
-      rw [CompleteZipperFusionFamily.coproduct_apply, CompleteZipperFusionFamily.coproduct_apply,
-        show W.blockedFusionFamily.fusionAnalysis a b = (W.blockedFusionFamily.fusionSynthesis a b)ᴴ
-          from isometricFusion_of_biorthogonal F.hIsoF₀ F.hIsoF₁ a b,
-        show W.blockedFusionFamily.directSum a b (fun c ↦ (X c)ᴴ) =
-          (W.blockedFusionFamily.directSum a b X)ᴴ by
-          simp only [CompleteZipperFusionFamily.directSum, Matrix.blockDiagonal'_conjTranspose]
-          congr 1; funext _; ext ⟨_, _⟩ ⟨_, _⟩
-          simp [Matrix.one_apply, eq_comm]; split_ifs <;> simp,
-        Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-        Matrix.mul_assoc])
-    (isJointWordRowIsometry_blockOp_of_oneSite W.spanLength_pos P W.weightedMPO
-      W.weightedMPO_mul_mixedSectorProj hIso.1)
-    (isJointWordColIsometry_blockOp_of_oneSite W.spanLength_pos P W.weightedMPO
-      W.mixedSectorProj_mul_weightedMPO hIso.2)
+  exact W.weakHopfAxioms_of_oneSiteIsometry F.hCompF₀ F.hCompF₁ _ hU.1 hU.2
+    F.hIsoF₀ F.hIsoF₁ hIso.1 hIso.2
 
-end WeightedJointMixedFusionData
+end JointMixedFusionData
 
 end MPSTensor.MPOSymmetry

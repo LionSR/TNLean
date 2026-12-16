@@ -1029,8 +1029,8 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
         MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_bondDim_one}
     \uses{thm:mpo_joint_bns_weak_hopf,lem:mpo_joint_one_site_sector_isometry,def:mpo_joint_mixed_fusion_data,def:glm_boundary_action_l_matrix}
     Let a multi-block joint fusion datum of
-    Definition~\ref{def:mpo_joint_mixed_fusion_data} with arbitrary $s\ge 1$
-    blocks and $r\ge 1$ labels satisfy:
+    Definition~\ref{def:mpo_joint_mixed_fusion_data} with unit block weights
+    $w\equiv 1$ and arbitrary $s\ge 1$ blocks and $r\ge 1$ labels satisfy:
     \begin{itemize}
         \item unit virtual bond dimensions $\chi_0(a)=\chi_1(a)=1$ for all
               $a\in\Fin{r}$;
@@ -1115,8 +1115,9 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
         MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim}
     \uses{thm:mpo_joint_bns_weak_hopf,def:mpo_joint_word_isometry,lem:mpo_joint_one_site_sector_isometry}
     Let a multi-block joint fusion datum of
-    Definition~\ref{def:mpo_joint_mixed_fusion_data} be given with spanning
-    length $L_*>0$, fix a label $a\in\Fin{r}$, and assume isometric action maps
+    Definition~\ref{def:mpo_joint_mixed_fusion_data} with unit block weights
+    $w\equiv 1$ be given with spanning length $L_*>0$, fix a label $a\in\Fin{r}$,
+    and assume isometric action maps
     $V^A_{p,a;x,y,\mu}=(W^A_{p,a;x,y,\mu})^\dagger$ for $p\in\{0,1\}$ and all
     $x,y,\mu$.
     \begin{enumerate}
@@ -1274,7 +1275,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
         MPOTensor.PreBialgebraDual.antipode_unique}
     \uses{def:mpo_joint_mixed_fusion_data,def:mpo_prebialgebra_dual,def:mpo_mixed_bns_weak_hopf_predicates}
     \begin{enumerate}
-        \item For any unweighted multi-block joint fusion datum of
+        \item For any unweighted ($w\equiv 1$) multi-block joint fusion datum of
               Definition~\ref{def:mpo_joint_mixed_fusion_data}, every label
               $a\in\Fin{r}$ and all blocks $x,y\in\Fin{s}$ satisfy
               \begin{align}
@@ -1328,15 +1329,10 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     \lean{MPSTensor.MPOSymmetry.jointPhysWeight,
         MPSTensor.MPOSymmetry.jointWeightScale,
         MPSTensor.MPOSymmetry.weightedJointMixedMPO,
-        MPSTensor.MPOSymmetry.WeightedDualBlockEndpointGaugeData,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weightedMPO,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.unweightedMPO,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.spanLength,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.blockedFusionFamily,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.counitWitness,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.boundaryStar,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfRepresentation}
+        MPSTensor.MPOSymmetry.DualBlockEndpointGaugeData.ofUnweighted,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.ofUnweighted,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.unweightedMPO,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.jointMPO_eq_unweightedMPO_of_one}
     \uses{def:mpo_joint_mixed_fusion_data,lem:mpo_joint_mixed_mpo,lem:mpo_word_counit_prebialgebra,thm:mpo_word_span_weak_hopf_realization}
     Let a base multi-block fusion datum of
     Definition~\ref{def:mpo_joint_mixed_fusion_data} and positive block weights
@@ -1396,21 +1392,13 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
         MPSTensor.MPOSymmetry.isNormal_weightedJointMixedMPO,
         MPSTensor.MPOSymmetry.blocksNotGaugePhaseEquiv_weightedJointMixedMPO,
         MPSTensor.MPOSymmetry.exists_positive_wordTupleSpanTop_weightedJointMixedMPO,
+        MPSTensor.MPOSymmetry.physicalAdjointTensor_weighted_jointMixedMPO_of_gauge,
         MPSTensor.MPOSymmetry.physicalAdjointTensor_weightedJointMixedMPO_of_gauge,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weightedMPO_fusion,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_positive_wordTupleSpanTop,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.spanLength_pos,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.wordTupleSpanTop,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weightedMPO_mul_mixedSectorProj,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.mixedSectorProj_mul_weightedMPO,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weightedMPO_unit_blockOp,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.counitWitness_blockOp,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.counitWitness_word_left,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.counitWitness_word_right,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.counitWitness_singleLetter,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.unitBlock_wordRowOrthonormal,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.boundaryStar_unweightedLetter,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.boundaryAntipode_unweightedLetter}
+        MPSTensor.MPOSymmetry.weightedJointMixedMPO_mul_mixedSectorProj,
+        MPSTensor.MPOSymmetry.mixedSectorProj_mul_weightedJointMixedMPO,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.jointMPO_unit_blockOp,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.boundaryStar_unweightedLetter,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.boundaryAntipode_unweightedLetter}
     \uses{def:mpo_joint_weighted_fusion_data,lem:mpo_joint_mixed_mpo,lem:mpo_joint_one_site_sector_isometry,thm:mpo_joint_unital_weak_hopf_realization}
     For any weighted multi-block joint fusion datum of
     Definition~\ref{def:mpo_joint_weighted_fusion_data}:
@@ -1479,7 +1467,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     \leanok
     \discussion{11245}
     \lean{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofWeightedFrobeniusReciprocity}
+        MPSTensor.MPOSymmetry.JointMixedFusionData.ofWeightedFrobeniusReciprocity}
     \uses{def:mpo_joint_mixed_fusion_data,def:mpo_joint_weighted_fusion_data}
     Let a base multi-block fusion datum of
     Definition~\ref{def:mpo_joint_mixed_fusion_data} and weights
@@ -1525,8 +1513,8 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     \discussion{11245}
     \lean{MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.sum_M_mul_weight_left,
         MPSTensor.MPOSymmetry.WeightedFrobeniusReciprocity.sum_M_mul_weight_right,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.oneSiteIsometry_of_weightedFrobeniusReciprocity,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity}
+        MPSTensor.MPOSymmetry.JointMixedFusionData.oneSiteIsometry_of_weightedFrobeniusReciprocity,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity}
     \uses{def:mpo_joint_weighted_frobenius_reciprocity,def:mpo_mixed_bns_weak_hopf_predicates,lem:mpo_joint_one_site_sector_isometry,lem:mpo_joint_word_core_bns}
     Let a weighted unitary Frobenius reciprocity structure of
     Definition~\ref{def:mpo_joint_weighted_frobenius_reciprocity} be given on a
@@ -2797,22 +2785,11 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     \discussion{10762}
     \lean{MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_weightedJointMixedMPO_action,
         MPSTensor.MPOSymmetry.isBoundaryCompatible_weightedJointMixedMPO_interpolation,
+        MPSTensor.MPOSymmetry.conjTranspose_mpoWithBoundary_weighted_jointMixedMPO_of_gauge,
         MPSTensor.MPOSymmetry.conjTranspose_mpoWithBoundary_weightedJointMixedMPO_of_gauge,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfRepresentation_tensor,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.isBoundaryCompatible_weakHopfRepresentation,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfRepresentation_rep_two_one,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.weakHopfRepresentation_rep_two_one_fixes_groundSpace,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent_eq,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent_zero,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent_one,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.continuous_completedParent,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.completedParent_posSemidef,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_completedParent_commute_total,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_completedParent_commute_label,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ker_hamiltonian_completedParent,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_completedParent_gap}
-    \uses{def:mpo_joint_weighted_fusion_data,def:mpo_joint_mixed_fusion_data,lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_weighted_mixed_path_gap,def:glm_wha_average,def:mpo_mixed_wha_completion,def:glm_boundary_closedness}
+        MPSTensor.MPOSymmetry.JointMixedFusionData.completedParent_zero,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.completedParent_one}
+    \uses{def:mpo_joint_weighted_fusion_data,def:mpo_joint_mixed_fusion_data,lem:mpo_joint_weighted_prebialgebra,lem:mpo_joint_weighted_mixed_path_gap,thm:mpo_joint_completed_parent_recovery,def:glm_wha_average,def:mpo_mixed_wha_completion,def:glm_boundary_closedness}
     Let a weighted multi-block joint fusion datum of
     Definition~\ref{def:mpo_joint_weighted_fusion_data} be given with positive
     weights $w:\Fin{s}\to(0,\infty)$, weighted operators $\{T_{w,a}\}_{a=0}^{r-1}$,
@@ -2966,36 +2943,11 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     \label{thm:mpo_joint_weighted_enlarged_nonunital_wha}
     \leanok
     \discussion{10762}
-    \lean{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.active_averageMatrix_support_eq,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedWeightedMPO,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedWeightedInterpolation,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedWeightedParentInteraction,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_phys_one,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_rep,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_rep_two_one_fixes_groundSpace,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.mpoWithBoundary_enlargedNonunitalWeakHopfRep_selector,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_mpo_eq_sum,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor_ne_unital,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor_ne_unital_of_lt,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedWeightedMPO_action,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedWeightedMPO_fusion,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedWeightedMPO_mpo_mulVec,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_eq,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_zero,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_one,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedNonunitalWeakHopfRep_one_sub_averageMatrix_support_eq,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.continuous_enlargedWeightedCompletedParent,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.enlargedWeightedCompletedParent_posSemidef,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_enlargedWeightedCompletedParent_commute_total,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_enlargedWeightedCompletedParent_commute_label,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ker_hamiltonian_enlargedWeightedCompletedParent,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.blockPeriodicMpvMapES_enlargedWeightedInterpolation_injective,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.finrank_ker_hamiltonian_enlargedWeightedCompletedParent,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.continuous_ker_hamiltonian_enlargedWeightedCompletedParent_starProjection,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_enlargedWeightedCompletedParent_gap}
-    \uses{def:mpo_joint_weighted_fusion_data,def:glm_wha_representation,def:glm_wha_average,thm:mpo_nonunital_wha_isometric_lift,lem:mpo_joint_weighted_mixed_path_gap}
+    \lean{MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_tensor_ne_unital_of_lt,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_zero,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.enlargedNonunitalWeakHopfRep_completedParent_one,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.blockPeriodicMpvMapES_enlargedInterpolation_injective}
+    \uses{def:mpo_joint_weighted_fusion_data,def:glm_wha_representation,def:glm_wha_average,thm:mpo_nonunital_wha_isometric_lift,lem:mpo_joint_weighted_mixed_path_gap,thm:mpo_joint_enlarged_nonunital_wha}
     Let a weighted multi-block joint fusion datum of
     Definition~\ref{def:mpo_joint_weighted_fusion_data} be given with positive
     block weights $w:\Fin{s}\to(0,\infty)$, fusion multiplicities $N_{a,b}^c$,
@@ -3124,17 +3076,9 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     \label{cor:mpo_joint_weighted_padded_nonunital_wha}
     \leanok
     \discussion{10762}
-    \lean{MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.paddedNonunitalWeakHopfRep,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.paddedNonunitalWeakHopfRep_tensor,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.paddedNonunitalWeakHopfRep_tensor_ne_unital,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.paddedNonunitalWeakHopfRep_completedParent_eq,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.paddedNonunitalWeakHopfRep_completedParent_zero,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.paddedNonunitalWeakHopfRep_completedParent_one,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_paddedWeightedCompletedParent_commute_total,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.hamiltonian_paddedWeightedCompletedParent_commute_label,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ker_hamiltonian_paddedWeightedCompletedParent,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.exists_uniform_paddedWeightedCompletedParent_gap}
-    \uses{def:mpo_joint_weighted_fusion_data,def:spt_common_physical_endpoints,thm:mpo_joint_weighted_enlarged_nonunital_wha}
+    \lean{MPSTensor.MPOSymmetry.JointMixedFusionData.paddedNonunitalWeakHopfRep_completedParent_zero,
+        MPSTensor.MPOSymmetry.JointMixedFusionData.paddedNonunitalWeakHopfRep_completedParent_one}
+    \uses{def:mpo_joint_weighted_fusion_data,def:spt_common_physical_endpoints,thm:mpo_joint_weighted_enlarged_nonunital_wha,cor:mpo_joint_padded_nonunital_wha}
     For any spectator dimensions $e_0,e_1\in\N$, specializing
     Theorem~\ref{thm:mpo_joint_weighted_enlarged_nonunital_wha} to the
     canonical zero-padded spectator inclusion
@@ -3167,13 +3111,7 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
         MPSTensor.MPOSymmetry.rotatePhysical_jointPolarEnlargedInclusion_weightedBase,
         MPSTensor.MPOSymmetry.rotatePhysical_jointPolarEnlargedInclusion_weightedInterpolation,
         MPSTensor.MPOSymmetry.isometricInteractionExtension_jointPolarEnlargedInclusion_weightedParentInteraction,
-        MPSTensor.MPOSymmetry.changePhysicalBasis_jointPolarEnlargedInclusion_weightedMPO,
-        MPSTensor.MPOSymmetry.WeightedDualBlockEndpointGaugeData.jointPolar,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofJointPolar,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_tensor_ne_unital,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.polarEnlargedNonunitalWeakHopfRep_summary,
-        MPSTensor.MPOSymmetry.WeightedJointMixedFusionData.ofJointPolar_polarEnlarged_tensor}
+        MPSTensor.MPOSymmetry.changePhysicalBasis_jointPolarEnlargedInclusion_weightedMPO}
     \uses{lem:mpo_joint_polar_support,def:mpo_joint_weighted_fusion_data,def:glm_wha_representation,thm:mpo_joint_polar_enlarged_nonunital_wha,lem:mpo_joint_weighted_mixed_path_gap}
     Let $(A_0,A_1)$ be arbitrary-alphabet simultaneously one-site spanning
     endpoint block families on $(\C^{d_0},\C^{d_1})$ with positive block bond

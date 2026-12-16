@@ -1000,18 +1000,21 @@ recovers the continuous extended joint interaction verbatim on $[0,1]$
               $T_{p,e_0}^{ij}=\delta_{ij}\Id_1$, diagonal multiplicities
               $M_{e_0,x,y}=\delta_{x,y}$, and identity action maps on every
               block $x\in\Fin{s}$;
-        \item a label duality map $a\mapsto\bar a$ equipped with multi-block
+        \item positive block weights $w:\Fin{s}\to(0,\infty)$ (with $w\equiv 1$
+              recovering the unweighted case) together with a label duality map
+              $a\mapsto\bar a$ equipped with multi-block weighted
               gauge-covariant dual-pair data
               (\ref{eq:mpo_cap_block_gauge_adjoint}) of
               Lemma~\ref{lem:mpo_cap_joint_dual_gauge} for every $a\in\Fin{r}$
-              (constructed automatically from the joint scalar-Gram,
-              bond-dimension-preserving, proportional-to-adjoint, and
-              unit-channel fusion-cap hypotheses of
+              (constructed automatically at $w\equiv 1$ from the joint
+              scalar-Gram, bond-dimension-preserving, proportional-to-adjoint,
+              and unit-channel fusion-cap hypotheses of
               Lemma~\ref{lem:mpo_cap_joint_slice_adjoint} together with
               $L_0=L_1$).
     \end{enumerate}
-    From such a datum, write $T^{\mathrm{joint}}_a$ for the common operator
-    family, $L_*>0$ for a positive simultaneous word-spanning length guaranteed
+    From such a datum, write $T^{\mathrm{joint}}_a$ for the weighted common
+    operator family (reducing to the unweighted common operator at $w\equiv 1$),
+    $L_*>0$ for a positive simultaneous word-spanning length guaranteed
     by Lemma~\ref{lem:mpo_joint_block_sum_and_spanning}(4),
     $B=\bigoplus_{a=0}^{r-1}\MN{\chi_0(a)+\chi_1(a)}$ for the boundary algebra
     of the length-$L_*$ blocked complete zipper fusion family of

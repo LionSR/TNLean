@@ -22,9 +22,9 @@ weights `w = (1, 2, 1)`), and proves the sharp separation against the unweighted
 * `repS3RegularFrobeniusReciprocity`: `WeightedFrobeniusReciprocity repS3RegularFusionBase
   repS3Weight`, derived directly from `WeightedFrobeniusReciprocity.ofBlockScalarGram`.
 * `repS3Regular_isBNSWeakHopfData`: all 15 BNS C\*-weak-Hopf axioms hold on the regular module of
-  `Rep(S₃)` via `WeightedJointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity`.
-* `not_exists_jointMixedFusionData_repS3Regular`: no unweighted `JointMixedFusionData` extends
-  `repS3RegularFusionBase`, regardless of the dual involution or endpoint gauge data.
+  `Rep(S₃)` via `JointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity`.
+* `not_exists_jointMixedFusionData_repS3Regular`: no unweighted (`w ≡ 1`) `JointMixedFusionData`
+  extends `repS3RegularFusionBase`, regardless of the dual involution or endpoint gauge data.
 
 ## References
 * Böhm--Nill--Szlachányi, J. Algebra 221 (1999), 385--438, Definitions 2.1 and 3.1.
@@ -776,8 +776,8 @@ def repS3RegularFrobeniusReciprocity :
 
 /-- Weighted multi-block weak-Hopf realization data on the `Rep(S₃)` regular module.
 Source: Böhm--Nill--Szlachányi Defs. 2.1, 3.1; GLM23, Section 5. -/
-def repS3RegularWeightedData : WeightedJointMixedFusionData 3 3 6 6 repS3Dim repS3Dim :=
-  WeightedJointMixedFusionData.ofWeightedFrobeniusReciprocity repS3RegularFrobeniusReciprocity
+def repS3RegularWeightedData : JointMixedFusionData 3 3 6 6 repS3Dim repS3Dim :=
+  JointMixedFusionData.ofWeightedFrobeniusReciprocity repS3RegularFrobeniusReciprocity
 
 /-- **All 15 Böhm--Nill--Szlachányi C\*-weak-Hopf axioms on the `Rep(S₃)` regular module:**
 the weighted realization `repS3RegularWeightedData` satisfies every axiom of `IsBNSWeakHopfData`
@@ -787,20 +787,20 @@ theorem repS3Regular_isBNSWeakHopfData :
     IsBNSWeakHopfData repS3RegularWeightedData.boundaryStar
       repS3RegularWeightedData.weakHopfRepresentation.pullThrough
       repS3RegularWeightedData.weakHopfRepresentation.integral :=
-  WeightedJointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity
+  JointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity
     repS3RegularFrobeniusReciprocity
 
-/-- **Sharp separation against the unweighted path:** no unweighted `JointMixedFusionData`
-extends `repS3RegularFusionBase`, regardless of the dual involution or endpoint dual-gauge data,
-because `D.mul_D₀_D₁_eq_of_dualGauge 1 0 1` forces `1 = 4 * D.M (D.dual 1) 0 1`.
-In contrast, `repS3Regular_isBNSWeakHopfData` satisfies all 15 BNS C\*-weak-Hopf axioms on the
-same boundary pre-bialgebra using block weights `w = (1, 2, 1)`.
+/-- **Sharp separation against the unweighted path:** no unweighted (`D.w = fun _ ↦ 1`)
+`JointMixedFusionData` extends `repS3RegularFusionBase`, regardless of the dual involution or
+endpoint dual-gauge data, because `D.mul_D₀_D₁_eq_of_dualGauge hw1 1 0 1` forces
+`1 = 4 * D.M (D.dual 1) 0 1`. In contrast, `repS3Regular_isBNSWeakHopfData` satisfies all 15 BNS
+C\*-weak-Hopf axioms on the same boundary pre-bialgebra using block weights `w = (1, 2, 1)`.
 Source: GLM23, Section 5. -/
 theorem not_exists_jointMixedFusionData_repS3Regular :
     ¬ ∃ D : JointMixedFusionData 3 3 6 6 repS3Dim repS3Dim,
-        D.toJointMixedFusionBase = repS3RegularFusionBase := by
-  rintro ⟨D, hD⟩
-  have h := D.mul_D₀_D₁_eq_of_dualGauge 1 0 1
+        D.w = (fun _ ↦ 1) ∧ D.toJointMixedFusionBase = repS3RegularFusionBase := by
+  rintro ⟨D, hw1, hD⟩
+  have h := D.mul_D₀_D₁_eq_of_dualGauge hw1 1 0 1
   have hM : D.M 1 1 0 = 1 := by rw [congrArg JointMixedFusionBase.M hD]; rfl
   rw [hM] at h; dsimp [repS3Dim] at h; omega
 

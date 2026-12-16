@@ -31,12 +31,15 @@ without any physical sector-separation assumption:
    `γ ∈ [0, 1]`, via interior equality and continuity) commute with every periodic
    `mpo (J a) N` at every ring length `N ≥ 2`.
 3. **Multi-block gauge-covariant dual-pair adjoint criterion:**
-   `DualBlockEndpointGaugeData` generalizes `DualEndpointGaugeData` to block-permuting
-   multiplicity matrices `M y x, M' x y`, proving
-   `physicalAdjointTensor_jointMixedMPO_of_gauge` and
-   `conjTranspose_mpoWithBoundary_jointMixedMPO_of_gauge`. This yields union adjoint
-   closure and periodic MPO–Hamiltonian commutation for both the un-compressed and
-   joint-polar-compressed (`jointPolarSupportMPO`) block-injective mixed paths.
+   `DualBlockEndpointGaugeData` generalizes `DualEndpointGaugeData` to positive
+   block weights `w : Fin s → ℝ` and block-permuting multiplicity matrices
+   `M y x, M' x y`, proving `physicalAdjointTensor_weighted_jointMixedMPO_of_gauge`,
+   `conjTranspose_mpoWithBoundary_weighted_jointMixedMPO_of_gauge`, and their
+   unit-weight specializations `physicalAdjointTensor_jointMixedMPO_of_gauge` and
+   `conjTranspose_mpoWithBoundary_jointMixedMPO_of_gauge`. This yields union
+   adjoint closure and periodic MPO–Hamiltonian commutation for both the
+   un-compressed and joint-polar-compressed (`jointPolarSupportMPO`)
+   block-injective mixed paths.
 
 **Scope restriction (explicit adjoint closure / slice-adjoint gauge data):**
 as documented in `docs/paper-gaps/glm23_block_injective_mixed_path.tex` and
@@ -284,6 +287,66 @@ theorem hamiltonian_jointMixedEndpointParentInteraction_commute_mpo_of_union
 
 end JointUnionCommutation
 
+/-! ### Positive physical block weights and scaling on `JointMixedPhysical` -/
+
+section JointPhysWeight
+
+variable {d₀ d₁ s : ℕ} {D₀ D₁ : Fin s → ℕ}
+
+/-- Positive physical weight on `JointMixedPhysical`: `1` on `00`/`11`, `w x` on `01`/`10`.
+Source: GLM23, `arXiv:2203.12563v3`, §5. -/
+def jointPhysWeight (w : Fin s → ℝ) : JointMixedPhysical d₀ d₁ D₀ D₁ → ℝ
+  | .inl _ | .inr (.inr (.inr _)) => 1
+  | .inr (.inl ⟨x, _, _⟩) | .inr (.inr (.inl ⟨x, _, _⟩)) => w x
+
+/-- Positivity of `jointPhysWeight w` from positivity of the block weights `w`. -/
+theorem jointPhysWeight_pos {w : Fin s → ℝ} (hw : ∀ x, 0 < w x)
+    (p : JointMixedPhysical d₀ d₁ D₀ D₁) : 0 < jointPhysWeight w p := by
+  rcases p with _ | ⟨x, _, _⟩ | ⟨x, _, _⟩ | _ <;> simp [jointPhysWeight, hw]
+
+/-- For constant unit block weights `w ≡ 1`, `jointPhysWeight` is identically `1`. -/
+@[simp] theorem jointPhysWeight_one (p : JointMixedPhysical d₀ d₁ D₀ D₁) :
+    jointPhysWeight (d₀ := d₀) (d₁ := d₁) (D₀ := D₀) (D₁ := D₁) (fun _ ↦ 1) p = 1 := by
+  rcases p with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;> rfl
+
+/-- Diagonal physical rescaling factor `√(w(q) / w(p))` for `weightedJointMixedMPO`.
+Source: GLM23, `arXiv:2203.12563v3`, Section 5. -/
+noncomputable abbrev jointWeightScale (w : Fin s → ℝ)
+    (p q : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) : ℂ :=
+  ((Real.sqrt (jointPhysWeight w ((Fintype.equivFin _).symm q) /
+    jointPhysWeight w ((Fintype.equivFin _).symm p)) : ℝ) : ℂ)
+
+/-- For constant unit block weights `w ≡ 1`, `jointWeightScale` is identically `1`. -/
+@[simp] theorem jointWeightScale_one (p q : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
+    jointWeightScale (d₀ := d₀) (d₁ := d₁) (D₀ := D₀) (D₁ := D₁) (fun _ ↦ 1) p q = 1 := by
+  simp [jointWeightScale]
+
+/-- Multiplicative cocycle law for `jointWeightScale` under positive block weights. -/
+theorem jointWeightScale_mul {w : Fin s → ℝ} (hw : ∀ x, 0 < w x)
+    (p k q : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
+    jointWeightScale (d₀ := d₀) (d₁ := d₁) (D₀ := D₀) (D₁ := D₁) w p k *
+      jointWeightScale w k q = jointWeightScale w p q := by
+  have hp := jointPhysWeight_pos hw ((Fintype.equivFin _).symm p)
+  have hk := jointPhysWeight_pos hw ((Fintype.equivFin _).symm k)
+  simp only [jointWeightScale, ← Complex.ofReal_mul, ← Real.sqrt_mul (div_nonneg hk.le hp.le)]
+  congr 2; field_simp [hp.ne', hk.ne']
+
+/-- Nonvanishing of `jointWeightScale` under positive block weights. -/
+theorem jointWeightScale_ne_zero {w : Fin s → ℝ} (hw : ∀ x, 0 < w x)
+    (p q : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
+    jointWeightScale (d₀ := d₀) (d₁ := d₁) (D₀ := D₀) (D₁ := D₁) w p q ≠ 0 :=
+  Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr
+    (div_pos (jointPhysWeight_pos hw _) (jointPhysWeight_pos hw _))).ne'
+
+private theorem sqrt_div_mul_self {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    ((Real.sqrt (a / b) : ℝ) : ℂ) * ((Real.sqrt (a / b) : ℝ) : ℂ) = ((a / b : ℝ) : ℂ) := by
+  rw [← Complex.ofReal_mul, Real.mul_self_sqrt (div_nonneg ha.le hb.le)]
+
+private def jointPhysSector : JointMixedPhysical d₀ d₁ D₀ D₁ → Fin 4
+  | .inl _ => 0 | .inr (.inl _) => 1 | .inr (.inr (.inl _)) => 2 | .inr (.inr (.inr _)) => 3
+
+end JointPhysWeight
+
 /-! ### Multi-block gauge-covariant dual-pair adjoint criterion for `jointMixedMPO` -/
 
 section DualBlockGaugeAdjoint
@@ -294,12 +357,15 @@ variable {d₀ d₁ s χ₀ χ₀' χ₁ χ₁' : ℕ} {D₀ D₁ : Fin s → �
   {M M' : Fin s → Fin s → ℕ}
 
 /-- Multi-block gauge-covariant slice-adjoint data witnessing that the physical
-adjoint of `jointMixedMPO T₀ T₁ V₀ V₁ W₀ W₁` is bond-similar to
-`jointMixedMPO T₀' T₁' V₀' V₁' W₀' W₁'`. Notice the transposed block indices
-`(y, x)` versus `(x, y)`, which naturally accommodate non-involutive block
-permutations (such as group actions with `g⁻¹` dual to `g`).
+adjoint of the diagonally `w`-weighted `jointMixedMPO T₀ T₁ V₀ V₁ W₀ W₁` is
+bond-similar to the `w`-weighted `jointMixedMPO T₀' T₁' V₀' V₁' W₀' W₁'`. For
+constant unit weights `w = fun _ ↦ 1`, this specializes to the unweighted
+`jointMixedMPO` dual-gauge data (see `DualBlockEndpointGaugeData.ofUnweighted`).
+Notice the transposed block indices `(y, x)` versus `(x, y)`, which naturally
+accommodate non-involutive block permutations (such as group actions with `g⁻¹`
+dual to `g`).
 Source: GLM23, `arXiv:2203.12563v3`, Section 5, lines 1600–1631 and 1708–1724. -/
-structure DualBlockEndpointGaugeData
+structure DualBlockEndpointGaugeData (w : Fin s → ℝ)
     (T₀ : MPOTensor d₀ χ₀) (T₀' : MPOTensor d₀ χ₀')
     (T₁ : MPOTensor d₁ χ₁) (T₁' : MPOTensor d₁ χ₁')
     (V₀ : ∀ x y, Fin (M x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ * D₀ x)) ℂ)
@@ -338,13 +404,57 @@ structure DualBlockEndpointGaugeData
   hV₁ : ∀ y x μ β l s', star (V₁ y x μ l (finProdFinEquiv (β, s'))) =
     ∑ ν : Fin (M' x y), N₁ y x μ ν *
       ∑ β', V₁' x y ν s' (finProdFinEquiv (β', l)) * H₁ β' β
-  hMN₀₁ : ∀ y x, (M₀ y x)ᵀ * N₁ y x = c⁻¹ • (1 : Matrix (Fin (M' x y)) (Fin (M' x y)) ℂ)
-  hMN₁₀ : ∀ y x, (M₁ y x)ᵀ * N₀ y x = c • (1 : Matrix (Fin (M' x y)) (Fin (M' x y)) ℂ)
+  hMN₀₁ : ∀ y x, (M₀ y x)ᵀ * N₁ y x =
+    (((w x / w y : ℝ) : ℂ) * c⁻¹) • (1 : Matrix (Fin (M' x y)) (Fin (M' x y)) ℂ)
+  hMN₁₀ : ∀ y x, (M₁ y x)ᵀ * N₀ y x =
+    (((w x / w y : ℝ) : ℂ) * c) • (1 : Matrix (Fin (M' x y)) (Fin (M' x y)) ℂ)
 
-/-- Joint polar compression preserves `DualBlockEndpointGaugeData` automatically, since
-`jointPolarSupportMPO` is an isometric physical basis change commuting with virtual bond
-similarities. -/
-noncomputable def DualBlockEndpointGaugeData.jointPolar
+/-- Construct unit-weight `DualBlockEndpointGaugeData (fun _ ↦ 1)` from unweighted
+`(M₀ y x)ᵀ * N₁ y x = c⁻¹ • 1` and `(M₁ y x)ᵀ * N₀ y x = c • 1` identities. -/
+def DualBlockEndpointGaugeData.ofUnweighted
+    {T₀ : MPOTensor d₀ χ₀} {T₀' : MPOTensor d₀ χ₀'}
+    {T₁ : MPOTensor d₁ χ₁} {T₁' : MPOTensor d₁ χ₁'}
+    {V₀ : ∀ x y, Fin (M x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ * D₀ x)) ℂ}
+    {V₀' : ∀ x y, Fin (M' x y) → Matrix (Fin (D₀ y)) (Fin (χ₀' * D₀ x)) ℂ}
+    {V₁ : ∀ x y, Fin (M x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ * D₁ x)) ℂ}
+    {V₁' : ∀ x y, Fin (M' x y) → Matrix (Fin (D₁ y)) (Fin (χ₁' * D₁ x)) ℂ}
+    {W₀ : ∀ x y, Fin (M x y) → Matrix (Fin (χ₀ * D₀ x)) (Fin (D₀ y)) ℂ}
+    {W₀' : ∀ x y, Fin (M' x y) → Matrix (Fin (χ₀' * D₀ x)) (Fin (D₀ y)) ℂ}
+    {W₁ : ∀ x y, Fin (M x y) → Matrix (Fin (χ₁ * D₁ x)) (Fin (D₁ y)) ℂ}
+    {W₁' : ∀ x y, Fin (M' x y) → Matrix (Fin (χ₁' * D₁ x)) (Fin (D₁ y)) ℂ}
+    (G₀ : Matrix (Fin χ₀) (Fin χ₀') ℂ) (H₀ : Matrix (Fin χ₀') (Fin χ₀) ℂ)
+    (G₁ : Matrix (Fin χ₁) (Fin χ₁') ℂ) (H₁ : Matrix (Fin χ₁') (Fin χ₁) ℂ)
+    (M₀ N₀ M₁ N₁ : ∀ y x, Matrix (Fin (M y x)) (Fin (M' x y)) ℂ)
+    (c : ℂ) (hc : c ≠ 0)
+    (hGH₀ : G₀ * H₀ = 1) (hHG₀ : H₀ * G₀ = 1) (hGH₁ : G₁ * H₁ = 1) (hHG₁ : H₁ * G₁ = 1)
+    (hT₀ : ∀ i j, physicalAdjointTensor T₀ (i, j) = G₀ * T₀' (i, j) * H₀)
+    (hT₁ : ∀ i j, physicalAdjointTensor T₁ (i, j) = G₁ * T₁' (i, j) * H₁)
+    (hW₀ : ∀ y x μ α r k, star (W₀ y x μ (finProdFinEquiv (α, r)) k) =
+      ∑ ν : Fin (M' x y), M₀ y x μ ν *
+        ∑ α', G₀ α α' * W₀' x y ν (finProdFinEquiv (α', k)) r)
+    (hW₁ : ∀ y x μ α r k, star (W₁ y x μ (finProdFinEquiv (α, r)) k) =
+      ∑ ν : Fin (M' x y), M₁ y x μ ν *
+        ∑ α', G₁ α α' * W₁' x y ν (finProdFinEquiv (α', k)) r)
+    (hV₀ : ∀ y x μ β l s', star (V₀ y x μ l (finProdFinEquiv (β, s'))) =
+      ∑ ν : Fin (M' x y), N₀ y x μ ν *
+        ∑ β', V₀' x y ν s' (finProdFinEquiv (β', l)) * H₀ β' β)
+    (hV₁ : ∀ y x μ β l s', star (V₁ y x μ l (finProdFinEquiv (β, s'))) =
+      ∑ ν : Fin (M' x y), N₁ y x μ ν *
+        ∑ β', V₁' x y ν s' (finProdFinEquiv (β', l)) * H₁ β' β)
+    (hMN₀₁ : ∀ y x, (M₀ y x)ᵀ * N₁ y x = c⁻¹ • (1 : Matrix (Fin (M' x y)) (Fin (M' x y)) ℂ))
+    (hMN₁₀ : ∀ y x, (M₁ y x)ᵀ * N₀ y x = c • (1 : Matrix (Fin (M' x y)) (Fin (M' x y)) ℂ)) :
+    DualBlockEndpointGaugeData (fun _ ↦ 1) T₀ T₀' T₁ T₁' V₀ V₀' V₁ V₁' W₀ W₀' W₁ W₁' where
+  G₀ := G₀; H₀ := H₀; G₁ := G₁; H₁ := H₁
+  M₀ := M₀; N₀ := N₀; M₁ := M₁; N₁ := N₁; c := c; hc := hc
+  hGH₀ := hGH₀; hHG₀ := hHG₀; hGH₁ := hGH₁; hHG₁ := hHG₁
+  hT₀ := hT₀; hT₁ := hT₁; hW₀ := hW₀; hW₁ := hW₁; hV₀ := hV₀; hV₁ := hV₁
+  hMN₀₁ y x := by simpa using hMN₀₁ y x
+  hMN₁₀ y x := by simpa using hMN₁₀ y x
+
+/-- Joint polar compression preserves `DualBlockEndpointGaugeData` automatically for any
+block weight function `w : Fin s → ℝ`, since `jointPolarSupportMPO` is a physical basis
+change commuting with virtual bond similarities. -/
+noncomputable def DualBlockEndpointGaugeData.jointPolar {w : Fin s → ℝ}
     {T₀ : MPOTensor d₀ χ₀} {T₀' : MPOTensor d₀ χ₀'}
     {T₁ : MPOTensor d₁ χ₁} {T₁' : MPOTensor d₁ χ₁'}
     {V₀ : ∀ x y, Fin (M x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ * D₀ x)) ℂ}
@@ -356,8 +466,8 @@ noncomputable def DualBlockEndpointGaugeData.jointPolar
     {W₁ : ∀ x y, Fin (M x y) → Matrix (Fin (χ₁ * D₁ x)) (Fin (D₁ y)) ℂ}
     {W₁' : ∀ x y, Fin (M' x y) → Matrix (Fin (χ₁' * D₁ x)) (Fin (D₁ y)) ℂ}
     (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
-    (g : DualBlockEndpointGaugeData T₀ T₀' T₁ T₁' V₀ V₀' V₁ V₁' W₀ W₀' W₁ W₁') :
-    DualBlockEndpointGaugeData
+    (g : DualBlockEndpointGaugeData w T₀ T₀' T₁ T₁' V₀ V₀' V₁ V₁' W₀ W₀' W₁ W₁') :
+    DualBlockEndpointGaugeData w
       (jointPolarSupportMPO A₀ T₀) (jointPolarSupportMPO A₀ T₀')
       (jointPolarSupportMPO A₁ T₁) (jointPolarSupportMPO A₁ T₁')
       V₀ V₀' V₁ V₁' W₀ W₀' W₁ W₁' where
@@ -389,93 +499,120 @@ noncomputable def DualBlockEndpointGaugeData.jointPolar
   hMN₁₀ := g.hMN₁₀
 
 private theorem cross_sum_gauge_block {m m' n₀ n₁ n₀' n₁' : ℕ}
-    (f : Fin m' → Fin n₀' → ℂ) (g : Fin m' → Fin n₁' → ℂ)
-    (P : Matrix (Fin n₀) (Fin n₀') ℂ) (Q : Matrix (Fin n₁') (Fin n₁) ℂ)
-    (M N : Matrix (Fin m) (Fin m') ℂ) (κ : ℂ)
-    (hMN : Mᵀ * N = κ • (1 : Matrix (Fin m') (Fin m') ℂ))
-    (α : Fin n₀) (β : Fin n₁) :
+    {f : Fin m' → Fin n₀' → ℂ} {g' : Fin m' → Fin n₁' → ℂ}
+    {P : Matrix (Fin n₀) (Fin n₀') ℂ} {Q : Matrix (Fin n₁') (Fin n₁) ℂ}
+    {M N : Matrix (Fin m) (Fin m') ℂ} {κ : ℂ}
+    (hMN : Mᵀ * N = κ • (1 : Matrix (Fin m') (Fin m') ℂ)) (α : Fin n₀) (β : Fin n₁) :
     ∑ μ : Fin m,
         (∑ ν : Fin m', M μ ν * ∑ α' : Fin n₀', P α α' * f ν α') *
-        (∑ ν' : Fin m', N μ ν' * ∑ β' : Fin n₁', g ν' β' * Q β' β) =
-      ∑ β' : Fin n₁', ∑ α' : Fin n₀',
-        P α α' * (∑ ν : Fin m', f ν α' * g ν β') * (κ * Q β' β) := by
-  calc
-    ∑ μ : Fin m,
-        (∑ ν : Fin m', M μ ν * ∑ α' : Fin n₀', P α α' * f ν α') *
-        (∑ ν' : Fin m', N μ ν' * ∑ β' : Fin n₁', g ν' β' * Q β' β)
-      = ∑ μ : Fin m, ∑ ν : Fin m', ∑ ν' : Fin m',
-          (M μ ν * N μ ν') *
-            ((∑ α' : Fin n₀', P α α' * f ν α') *
-              (∑ β' : Fin n₁', g ν' β' * Q β' β)) := by
-        refine Finset.sum_congr rfl fun μ _ ↦ ?_
-        rw [Finset.sum_mul]
-        refine Finset.sum_congr rfl fun ν _ ↦ ?_
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun ν' _ ↦ by ring
-    _ = ∑ ν : Fin m', ∑ ν' : Fin m',
-          (∑ μ : Fin m, M μ ν * N μ ν') *
-            ((∑ α' : Fin n₀', P α α' * f ν α') *
-              (∑ β' : Fin n₁', g ν' β' * Q β' β)) := by
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun ν _ ↦ ?_
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun ν' _ ↦ by rw [← Finset.sum_mul]
-    _ = ∑ ν : Fin m', κ *
-          ((∑ α' : Fin n₀', P α α' * f ν α') *
-            (∑ β' : Fin n₁', g ν β' * Q β' β)) := by
-        refine Finset.sum_congr rfl fun ν _ ↦ ?_
-        rw [Finset.sum_eq_single ν]
-        · have hdiag := congrFun (congrFun hMN ν) ν
-          simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.smul_apply,
-            Matrix.one_apply_eq, smul_eq_mul, mul_one] at hdiag
-          rw [hdiag]
-        · intro ν' _ hν'
-          have hoff := congrFun (congrFun hMN ν) ν'
-          simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.smul_apply,
-            Matrix.one_apply_ne (Ne.symm hν'), smul_eq_mul, mul_zero] at hoff
-          rw [hoff, zero_mul]
-        · intro hmem; exact (hmem (Finset.mem_univ _)).elim
-    _ = ∑ ν : Fin m', ∑ β' : Fin n₁', ∑ α' : Fin n₀',
-          P α α' * (f ν α' * g ν β') * (κ * Q β' β) := by
-        refine Finset.sum_congr rfl fun ν _ ↦ ?_
-        rw [Finset.mul_sum, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun β' _ ↦ ?_
-        rw [Finset.sum_mul, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun α' _ ↦ by ring
-    _ = ∑ β' : Fin n₁', ∑ α' : Fin n₀',
-          P α α' * (∑ ν : Fin m', f ν α' * g ν β') * (κ * Q β' β) := by
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun β' _ ↦ ?_
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun α' _ ↦ ?_
-        rw [Finset.mul_sum, Finset.sum_mul]
+        (∑ ν' : Fin m', N μ ν' * ∑ β' : Fin n₁', g' ν' β' * Q β' β) =
+      κ * ∑ β' : Fin n₁', ∑ α' : Fin n₀', ∑ ν : Fin m',
+        P α α' * (f ν α' * g' ν β') * Q β' β := by
+  change (M *ᵥ fun ν ↦ ∑ α', P α α' * f ν α') ⬝ᵥ (N *ᵥ fun ν ↦ ∑ β', g' ν β' * Q β' β) = _
+  rw [Matrix.dotProduct_mulVec, ← Matrix.vecMul_transpose, Matrix.vecMul_vecMul, hMN,
+    Matrix.vecMul_smul, Matrix.vecMul_one, smul_dotProduct, smul_eq_mul]
+  congr 1
+  simp only [dotProduct, Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans <|
+    Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
-private theorem fromBlocks_conj_apply
-    (G₀ : Matrix (Fin χ₀) (Fin χ₀') ℂ) (G₁ : Matrix (Fin χ₁) (Fin χ₁') ℂ)
-    (H₀ : Matrix (Fin χ₀') (Fin χ₀) ℂ) (H₁ : Matrix (Fin χ₁') (Fin χ₁) ℂ)
-    (c : ℂ) (B : Matrix (Fin χ₀' ⊕ Fin χ₁') (Fin χ₀' ⊕ Fin χ₁') ℂ)
-    (α β : Fin χ₀ ⊕ Fin χ₁) :
-    (Matrix.fromBlocks G₀ 0 0 (c • G₁) * B * Matrix.fromBlocks H₀ 0 0 (c⁻¹ • H₁)) α β =
-      match α, β with
-      | .inl α, .inl β => ∑ β', ∑ α', G₀ α α' * B (.inl α') (.inl β') * H₀ β' β
-      | .inl α, .inr β => ∑ β', ∑ α', G₀ α α' * B (.inl α') (.inr β') * (c⁻¹ * H₁ β' β)
-      | .inr α, .inl β => ∑ β', ∑ α', (c * G₁ α α') * B (.inr α') (.inl β') * H₀ β' β
-      | .inr α, .inr β => ∑ β', ∑ α', (c * G₁ α α') * B (.inr α') (.inr β') * (c⁻¹ * H₁ β' β) := by
-  have hmul :
-      (Matrix.fromBlocks G₀ 0 0 (c • G₁) * B * Matrix.fromBlocks H₀ 0 0 (c⁻¹ • H₁)) α β =
-        ∑ β' : Fin χ₀' ⊕ Fin χ₁', ∑ α' : Fin χ₀' ⊕ Fin χ₁',
-          Matrix.fromBlocks G₀ 0 0 (c • G₁) α α' * B α' β' *
-            Matrix.fromBlocks H₀ 0 0 (c⁻¹ • H₁) β' β := by
-    simp only [Matrix.mul_apply, Finset.sum_mul]
-  rw [hmul]
-  rcases α with α | α <;> rcases β with β | β <;>
-    simp only [Fintype.sum_sum_type, Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂,
-      Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.smul_apply,
-      smul_eq_mul, zero_mul, mul_zero, Finset.sum_const_zero, add_zero, zero_add]
+private theorem jointMixedMPO_zero_of_sector_ne
+    (T₀ : MPOTensor d₀ χ₀) (T₁ : MPOTensor d₁ χ₁)
+    (V₀ : ∀ x y, Fin (M x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ * D₀ x)) ℂ)
+    (V₁ : ∀ x y, Fin (M x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ * D₁ x)) ℂ)
+    (W₀ : ∀ x y, Fin (M x y) → Matrix (Fin (χ₀ * D₀ x)) (Fin (D₀ y)) ℂ)
+    (W₁ : ∀ x y, Fin (M x y) → Matrix (Fin (χ₁ * D₁ x)) (Fin (D₁ y)) ℂ)
+    {p q : JointMixedPhysical d₀ d₁ D₀ D₁} (hne : jointPhysSector p ≠ jointPhysSector q) :
+    jointMixedMPO T₀ T₁ V₀ V₁ W₀ W₁ (Fintype.equivFin _ p, Fintype.equivFin _ q) = 0 := by
+  ext x y
+  obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective x
+  obtain ⟨y, rfl⟩ := finSumFinEquiv.surjective y
+  simp only [jointMixedMPO_equivFin, Matrix.submatrix_apply, Equiv.symm_apply_apply,
+    Matrix.zero_apply]
+  rcases p with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;> rcases q with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
+    first | exact (hne rfl).elim | simp [jointMixedMPOLetter]
+
+/-- **Weighted multi-block gauge-covariant physical-adjoint similarity for `jointMixedMPO`.**
+Under `DualBlockEndpointGaugeData w` with positive block weights `w`, the physical adjoint
+of the diagonally `w`-weighted `jointMixedMPO` equals the dual `w`-weighted `jointMixedMPO`
+conjugated by `G₀ ⊕ (c • G₁)` and `H₀ ⊕ (c⁻¹ • H₁)`.
+Source: GLM23, `arXiv:2203.12563v3`, Section 5, lines 1600–1631 and 1708–1724. -/
+theorem physicalAdjointTensor_weighted_jointMixedMPO_of_gauge
+    {w : Fin s → ℝ} (hw : ∀ x, 0 < w x)
+    {T₀ : MPOTensor d₀ χ₀} {T₀' : MPOTensor d₀ χ₀'}
+    {T₁ : MPOTensor d₁ χ₁} {T₁' : MPOTensor d₁ χ₁'}
+    {V₀ : ∀ x y, Fin (M x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ * D₀ x)) ℂ}
+    {V₀' : ∀ x y, Fin (M' x y) → Matrix (Fin (D₀ y)) (Fin (χ₀' * D₀ x)) ℂ}
+    {V₁ : ∀ x y, Fin (M x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ * D₁ x)) ℂ}
+    {V₁' : ∀ x y, Fin (M' x y) → Matrix (Fin (D₁ y)) (Fin (χ₁' * D₁ x)) ℂ}
+    {W₀ : ∀ x y, Fin (M x y) → Matrix (Fin (χ₀ * D₀ x)) (Fin (D₀ y)) ℂ}
+    {W₀' : ∀ x y, Fin (M' x y) → Matrix (Fin (χ₀' * D₀ x)) (Fin (D₀ y)) ℂ}
+    {W₁ : ∀ x y, Fin (M x y) → Matrix (Fin (χ₁ * D₁ x)) (Fin (D₁ y)) ℂ}
+    {W₁' : ∀ x y, Fin (M' x y) → Matrix (Fin (χ₁' * D₁ x)) (Fin (D₁ y)) ℂ}
+    (g : DualBlockEndpointGaugeData w T₀ T₀' T₁ T₁' V₀ V₀' V₁ V₁' W₀ W₀' W₁ W₁')
+    (i j : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
+    physicalAdjointTensor
+        (fun pq ↦ jointWeightScale w pq.1 pq.2 • jointMixedMPO T₀ T₁ V₀ V₁ W₀ W₁ pq) (i, j) =
+      mixedEndpointBondGauge g.G₀ g.G₁ g.c *
+        (jointWeightScale w i j • jointMixedMPO T₀' T₁' V₀' V₁' W₀' W₁' (i, j)) *
+        mixedEndpointBondGauge g.H₀ g.H₁ g.c⁻¹ := by
+  obtain ⟨p, rfl⟩ := (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).surjective i
+  obtain ⟨q, rfl⟩ := (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).surjective j
+  by_cases hsec : jointPhysSector p = jointPhysSector q
+  · ext α β
+    obtain ⟨α, rfl⟩ := finSumFinEquiv.surjective α
+    obtain ⟨β, rfl⟩ := finSumFinEquiv.surjective β
+    have hrt (x y : Fin s) : ((Real.sqrt (w y / w x) : ℝ) : ℂ) * ((w x / w y : ℝ) : ℂ) =
+        ((Real.sqrt (w x / w y) : ℝ) : ℂ) := by
+      rw [← sqrt_div_mul_self (hw x) (hw y), ← mul_assoc, ← Complex.ofReal_mul,
+        ← Real.sqrt_mul (div_nonneg (hw y).le (hw x).le),
+        show w y / w x * (w x / w y) = 1 by field_simp [(hw x).ne', (hw y).ne'],
+        Real.sqrt_one, Complex.ofReal_one, one_mul]
+    rw [physicalAdjointTensor_apply, mixedEndpointBondGauge, mixedEndpointBondGauge,
+      Matrix.mul_smul, Matrix.smul_mul, jointMixedMPO_equivFin, jointMixedMPO_equivFin,
+      Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv]
+    simp only [Matrix.smul_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply, smul_eq_mul,
+      star_mul', Complex.star_def, Complex.conj_ofReal, jointWeightScale, Matrix.mul_apply,
+      Fintype.sum_sum_type]
+    rcases p with p₀ | ⟨y, r', s'⟩ | ⟨y, r', s'⟩ | p₁ <;>
+      rcases q with q₀ | ⟨x, k, l⟩ | ⟨x, k, l⟩ | q₁ <;>
+      first | (simp [jointPhysSector] at hsec; done) |
+        (rcases α with α | α <;> rcases β with β | β <;> simp only [jointMixedMPOLetter,
+          jointPhysWeight, div_one, Real.sqrt_one, Complex.ofReal_one, one_mul, map_zero, mul_zero,
+          zero_mul, Finset.sum_const_zero, add_zero, zero_add, Matrix.fromBlocks_apply₁₁,
+          Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
+          Matrix.zero_apply, Matrix.smul_apply, smul_eq_mul, Finset.sum_mul, Finset.mul_sum])
+    · simpa only [physicalAdjointTensor, Matrix.map_apply, Matrix.mul_apply, Finset.sum_mul,
+        Complex.star_def] using congrFun (congrFun (g.hT₀ p₀ q₀) α) β
+    · rw [map_sum]; simp_rw [map_mul, ← Complex.star_def, g.hW₀, g.hV₁]
+      rw [cross_sum_gauge_block (g.hMN₀₁ y x) α β, ← mul_assoc, ← mul_assoc, hrt x y,
+        Finset.mul_sum]
+      exact Finset.sum_congr rfl fun _ _ ↦ (Finset.mul_sum _ _ _).trans <|
+        Finset.sum_congr rfl fun _ _ ↦ (Finset.mul_sum _ _ _).trans <|
+          Finset.sum_congr rfl fun _ _ ↦ by ring
+    · rw [map_sum]; simp_rw [map_mul, ← Complex.star_def, g.hW₁, g.hV₀]
+      rw [cross_sum_gauge_block (g.hMN₁₀ y x) α β, ← mul_assoc, ← mul_assoc, hrt x y,
+        Finset.mul_sum]
+      exact Finset.sum_congr rfl fun _ _ ↦ (Finset.mul_sum _ _ _).trans <|
+        Finset.sum_congr rfl fun _ _ ↦ (Finset.mul_sum _ _ _).trans <|
+          Finset.sum_congr rfl fun _ _ ↦ by ring
+    · have h1 := congrFun (congrFun (g.hT₁ p₁ q₁) α) β
+      simp only [physicalAdjointTensor, Matrix.mul_apply, Finset.sum_mul, Complex.star_def] at h1
+      rw [h1]
+      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
+        linear_combination (g.G₁ α _ * T₁' (p₁, q₁) _ _ * g.H₁ _ β) * (mul_inv_cancel₀ g.hc).symm
+  · change (jointWeightScale w (Fintype.equivFin _ q) (Fintype.equivFin _ p) •
+        jointMixedMPO T₀ T₁ V₀ V₁ W₀ W₁ (Fintype.equivFin _ q, Fintype.equivFin _ p)).map
+      (starRingEnd ℂ) = _
+    rw [jointMixedMPO_zero_of_sector_ne T₀ T₁ V₀ V₁ W₀ W₁ (Ne.symm hsec),
+      jointMixedMPO_zero_of_sector_ne T₀' T₁' V₀' V₁' W₀' W₁' hsec]
+    simp
 
 /-- **Multi-block gauge-covariant physical-adjoint similarity for `jointMixedMPO`.**
-Under `DualBlockEndpointGaugeData`, the physical adjoint of `jointMixedMPO` equals
-the dual `jointMixedMPO` conjugated by `G₀ ⊕ (c • G₁)` and `H₀ ⊕ (c⁻¹ • H₁)`.
+Under unit-weight `DualBlockEndpointGaugeData (fun _ ↦ 1)`, the physical adjoint of
+`jointMixedMPO` equals the dual `jointMixedMPO` conjugated by `G₀ ⊕ (c • G₁)` and
+`H₀ ⊕ (c⁻¹ • H₁)`.
 Source: GLM23, `arXiv:2203.12563v3`, Section 5, lines 1600–1631 and 1708–1724. -/
 theorem physicalAdjointTensor_jointMixedMPO_of_gauge
     {T₀ : MPOTensor d₀ χ₀} {T₀' : MPOTensor d₀ χ₀'}
@@ -488,108 +625,19 @@ theorem physicalAdjointTensor_jointMixedMPO_of_gauge
     {W₀' : ∀ x y, Fin (M' x y) → Matrix (Fin (χ₀' * D₀ x)) (Fin (D₀ y)) ℂ}
     {W₁ : ∀ x y, Fin (M x y) → Matrix (Fin (χ₁ * D₁ x)) (Fin (D₁ y)) ℂ}
     {W₁' : ∀ x y, Fin (M' x y) → Matrix (Fin (χ₁' * D₁ x)) (Fin (D₁ y)) ℂ}
-    (g : DualBlockEndpointGaugeData T₀ T₀' T₁ T₁' V₀ V₀' V₁ V₁' W₀ W₀' W₁ W₁')
+    (g : DualBlockEndpointGaugeData (fun _ ↦ 1) T₀ T₀' T₁ T₁' V₀ V₀' V₁ V₁' W₀ W₀' W₁ W₁')
     (i j : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) :
     physicalAdjointTensor (jointMixedMPO T₀ T₁ V₀ V₁ W₀ W₁) (i, j) =
       mixedEndpointBondGauge g.G₀ g.G₁ g.c *
         jointMixedMPO T₀' T₁' V₀' V₁' W₀' W₁' (i, j) *
         mixedEndpointBondGauge g.H₀ g.H₁ g.c⁻¹ := by
-  obtain ⟨p, rfl⟩ := (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).surjective i
-  obtain ⟨q, rfl⟩ := (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).surjective j
-  ext α β
-  obtain ⟨α, rfl⟩ := finSumFinEquiv.surjective α
-  obtain ⟨β, rfl⟩ := finSumFinEquiv.surjective β
-  rw [mixedEndpointBondGauge, mixedEndpointBondGauge, jointMixedMPO_equivFin,
-    Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv]
-  simp only [physicalAdjointTensor_apply, jointMixedMPO_equivFin, Matrix.submatrix_apply,
-    Equiv.symm_apply_apply]
-  rw [fromBlocks_conj_apply]
-  rcases α with α | α <;> rcases β with β | β
-  · cases p with
-    | inl p₀ =>
-      cases q with
-      | inl q₀ =>
-        have ht := congrFun (congrFun (g.hT₀ p₀ q₀) α) β
-        simpa only [jointMixedMPOLetter, physicalAdjointTensor_apply, Matrix.mul_apply,
-          Finset.sum_mul] using ht
-      | inr q => simp [jointMixedMPOLetter]
-    | inr p => simp [jointMixedMPOLetter]
-  · cases p with
-    | inl p₀ => simp [jointMixedMPOLetter]
-    | inr p =>
-      cases p with
-      | inl p₀₁ =>
-        rcases p₀₁ with ⟨y, r, s'⟩
-        cases q with
-        | inl q₀ => simp [jointMixedMPOLetter]
-        | inr q =>
-          cases q with
-          | inl q₀₁ =>
-            rcases q₀₁ with ⟨x, k, l⟩
-            simp only [jointMixedMPOLetter, star_sum]
-            simp_rw [star_mul', g.hW₀, g.hV₁]
-            exact cross_sum_gauge_block
-              (fun ν α' ↦ W₀' x y ν (finProdFinEquiv (α', k)) r)
-              (fun ν β' ↦ V₁' x y ν s' (finProdFinEquiv (β', l)))
-              g.G₀ g.H₁ (g.M₀ y x) (g.N₁ y x) g.c⁻¹ (g.hMN₀₁ y x) α β
-          | inr q => simp [jointMixedMPOLetter]
-      | inr p => simp [jointMixedMPOLetter]
-  · cases p with
-    | inl p₀ => simp [jointMixedMPOLetter]
-    | inr p =>
-      cases p with
-      | inl p₀₁ => simp [jointMixedMPOLetter]
-      | inr p =>
-        cases p with
-        | inl p₁₀ =>
-          rcases p₁₀ with ⟨y, r, s'⟩
-          cases q with
-          | inl q₀ => simp [jointMixedMPOLetter]
-          | inr q =>
-            cases q with
-            | inl q₀₁ => simp [jointMixedMPOLetter]
-            | inr q =>
-              cases q with
-              | inl q₁₀ =>
-                rcases q₁₀ with ⟨x, k, l⟩
-                simp only [jointMixedMPOLetter, star_sum]
-                simp_rw [star_mul', g.hW₁, g.hV₀]
-                refine (cross_sum_gauge_block
-                  (fun ν α' ↦ W₁' x y ν (finProdFinEquiv (α', k)) r)
-                  (fun ν β' ↦ V₀' x y ν s' (finProdFinEquiv (β', l)))
-                  g.G₁ g.H₀ (g.M₁ y x) (g.N₀ y x) g.c (g.hMN₁₀ y x) α β).trans ?_
-                refine Finset.sum_congr rfl fun β' _ ↦ Finset.sum_congr rfl fun α' _ ↦ by ring
-              | inr q₁ => simp [jointMixedMPOLetter]
-        | inr p₁ => simp [jointMixedMPOLetter]
-  · cases p with
-    | inl p₀ => simp [jointMixedMPOLetter]
-    | inr p =>
-      cases p with
-      | inl p₀₁ => simp [jointMixedMPOLetter]
-      | inr p =>
-        cases p with
-        | inl p₁₀ => simp [jointMixedMPOLetter]
-        | inr p₁ =>
-          cases q with
-          | inl q₀ => simp [jointMixedMPOLetter]
-          | inr q =>
-            cases q with
-            | inl q₀₁ => simp [jointMixedMPOLetter]
-            | inr q =>
-              cases q with
-              | inl q₁₀ => simp [jointMixedMPOLetter]
-              | inr q₁ =>
-                have ht := congrFun (congrFun (g.hT₁ p₁ q₁) α) β
-                simp only [jointMixedMPOLetter, physicalAdjointTensor_apply, Matrix.mul_apply,
-                  Finset.sum_mul] at ht ⊢
-                rw [ht]
-                refine Finset.sum_congr rfl fun β' _ ↦ Finset.sum_congr rfl fun α' _ ↦ ?_
-                have hcc : g.c * g.c⁻¹ = 1 := mul_inv_cancel₀ g.hc
-                linear_combination (g.G₁ α α' * T₁' (p₁, q₁) α' β' * g.H₁ β' β) * hcc.symm
+  simpa only [jointWeightScale_one, one_smul] using
+    physicalAdjointTensor_weighted_jointMixedMPO_of_gauge (fun _ ↦ zero_lt_one) g i j
 
-/-- Boundary transport of the physical adjoint of `jointMixedMPO` at every chain length
-`N : ℕ` under `DualBlockEndpointGaugeData`. -/
-theorem conjTranspose_mpoWithBoundary_jointMixedMPO_of_gauge
+/-- Boundary transport of the physical adjoint of the diagonally `w`-weighted
+`jointMixedMPO` at every chain length `N : ℕ` under `DualBlockEndpointGaugeData w`. -/
+theorem conjTranspose_mpoWithBoundary_weighted_jointMixedMPO_of_gauge
+    {w : Fin s → ℝ} (hw : ∀ x, 0 < w x)
     {T₀ : MPOTensor d₀ χ₀} {T₀' : MPOTensor d₀ χ₀'}
     {T₁ : MPOTensor d₁ χ₁} {T₁' : MPOTensor d₁ χ₁'}
     {V₀ : ∀ x y, Fin (M x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ * D₀ x)) ℂ}
@@ -600,10 +648,12 @@ theorem conjTranspose_mpoWithBoundary_jointMixedMPO_of_gauge
     {W₀' : ∀ x y, Fin (M' x y) → Matrix (Fin (χ₀' * D₀ x)) (Fin (D₀ y)) ℂ}
     {W₁ : ∀ x y, Fin (M x y) → Matrix (Fin (χ₁ * D₁ x)) (Fin (D₁ y)) ℂ}
     {W₁' : ∀ x y, Fin (M' x y) → Matrix (Fin (χ₁' * D₁ x)) (Fin (D₁ y)) ℂ}
-    (g : DualBlockEndpointGaugeData T₀ T₀' T₁ T₁' V₀ V₀' V₁ V₁' W₀ W₀' W₁ W₁')
+    (g : DualBlockEndpointGaugeData w T₀ T₀' T₁ T₁' V₀ V₀' V₁ V₁' W₀ W₀' W₁ W₁')
     (X : Matrix (Fin (χ₀ + χ₁)) (Fin (χ₀ + χ₁)) ℂ) (N : ℕ) :
-    (mpoWithBoundary (jointMixedMPO T₀ T₁ V₀ V₁ W₀ W₁) X N)ᴴ =
-      mpoWithBoundary (jointMixedMPO T₀' T₁' V₀' V₁' W₀' W₁')
+    (mpoWithBoundary
+        (fun pq ↦ jointWeightScale w pq.1 pq.2 • jointMixedMPO T₀ T₁ V₀ V₁ W₀ W₁ pq) X N)ᴴ =
+      mpoWithBoundary
+        (fun pq ↦ jointWeightScale w pq.1 pq.2 • jointMixedMPO T₀' T₁' V₀' V₁' W₀' W₁' pq)
         (mixedEndpointBondGauge g.H₀ g.H₁ g.c⁻¹ * X.map (starRingEnd ℂ) *
           mixedEndpointBondGauge g.G₀ g.G₁ g.c) N := by
   have hGH : mixedEndpointBondGauge g.G₀ g.G₁ g.c *
@@ -615,9 +665,31 @@ theorem conjTranspose_mpoWithBoundary_jointMixedMPO_of_gauge
       mixedEndpointBondGauge_mul g.H₀ g.H₁ g.G₀ g.G₁ (inv_ne_zero g.hc) g.hHG₀ g.hHG₁
   rw [conjTranspose_mpoWithBoundary]
   refine mpoWithBoundary_eq_of_conj hHG hGH (fun i j ↦ ?_) _ N
-  rw [physicalAdjointTensor_jointMixedMPO_of_gauge g i j]
+  rw [physicalAdjointTensor_weighted_jointMixedMPO_of_gauge hw g i j]
   simp only [← Matrix.mul_assoc, hHG, Matrix.one_mul]
   rw [Matrix.mul_assoc, hHG, Matrix.mul_one]
+
+/-- Boundary transport of the physical adjoint of `jointMixedMPO` at every chain length
+`N : ℕ` under unit-weight `DualBlockEndpointGaugeData (fun _ ↦ 1)`. -/
+theorem conjTranspose_mpoWithBoundary_jointMixedMPO_of_gauge
+    {T₀ : MPOTensor d₀ χ₀} {T₀' : MPOTensor d₀ χ₀'}
+    {T₁ : MPOTensor d₁ χ₁} {T₁' : MPOTensor d₁ χ₁'}
+    {V₀ : ∀ x y, Fin (M x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ * D₀ x)) ℂ}
+    {V₀' : ∀ x y, Fin (M' x y) → Matrix (Fin (D₀ y)) (Fin (χ₀' * D₀ x)) ℂ}
+    {V₁ : ∀ x y, Fin (M x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ * D₁ x)) ℂ}
+    {V₁' : ∀ x y, Fin (M' x y) → Matrix (Fin (D₁ y)) (Fin (χ₁' * D₁ x)) ℂ}
+    {W₀ : ∀ x y, Fin (M x y) → Matrix (Fin (χ₀ * D₀ x)) (Fin (D₀ y)) ℂ}
+    {W₀' : ∀ x y, Fin (M' x y) → Matrix (Fin (χ₀' * D₀ x)) (Fin (D₀ y)) ℂ}
+    {W₁ : ∀ x y, Fin (M x y) → Matrix (Fin (χ₁ * D₁ x)) (Fin (D₁ y)) ℂ}
+    {W₁' : ∀ x y, Fin (M' x y) → Matrix (Fin (χ₁' * D₁ x)) (Fin (D₁ y)) ℂ}
+    (g : DualBlockEndpointGaugeData (fun _ ↦ 1) T₀ T₀' T₁ T₁' V₀ V₀' V₁ V₁' W₀ W₀' W₁ W₁')
+    (X : Matrix (Fin (χ₀ + χ₁)) (Fin (χ₀ + χ₁)) ℂ) (N : ℕ) :
+    (mpoWithBoundary (jointMixedMPO T₀ T₁ V₀ V₁ W₀ W₁) X N)ᴴ =
+      mpoWithBoundary (jointMixedMPO T₀' T₁' V₀' V₁' W₀' W₁')
+        (mixedEndpointBondGauge g.H₀ g.H₁ g.c⁻¹ * X.map (starRingEnd ℂ) *
+          mixedEndpointBondGauge g.G₀ g.G₁ g.c) N := by
+  simpa only [jointWeightScale_one, one_smul] using
+    conjTranspose_mpoWithBoundary_weighted_jointMixedMPO_of_gauge (fun _ ↦ zero_lt_one) g X N
 
 /-- Under a dual-label family of `DualBlockEndpointGaugeData`, the literal canonical
 periodic parent Hamiltonian of `toTensorFromBlocks (fun _ ↦ 1)
@@ -638,7 +710,7 @@ theorem hamiltonian_jointMixed_parentRingInteraction_commute_mpo_of_dual_gauge
     (h₁ : ∀ a x, IsBiorthogonalDecomposition (actTensor (O₁ a) (A₁ x))
       (fun q : (y : Fin s) × Fin (M a x y) ↦ A₁ q.1)
       (fun q ↦ VA₁ a x q.1 q.2) (fun q ↦ WA₁ a x q.1 q.2))
-    (hg : ∀ a : ι, DualBlockEndpointGaugeData
+    (hg : ∀ a : ι, DualBlockEndpointGaugeData (fun _ ↦ 1)
       (O₀ a) (O₀ (dual a)) (O₁ a) (O₁ (dual a))
       (VA₀ a) (VA₀ (dual a)) (VA₁ a) (VA₁ (dual a))
       (WA₀ a) (WA₀ (dual a)) (WA₁ a) (WA₁ (dual a)))
@@ -673,7 +745,7 @@ theorem hamiltonian_jointMixedEndpointParentInteraction_commute_mpo_of_dual_gaug
     (h₁ : ∀ a x, IsBiorthogonalDecomposition (actTensor (O₁ a) (A₁ x))
       (fun q : (y : Fin s) × Fin (M a x y) ↦ A₁ q.1)
       (fun q ↦ VA₁ a x q.1 q.2) (fun q ↦ WA₁ a x q.1 q.2))
-    (hg : ∀ a : ι, DualBlockEndpointGaugeData
+    (hg : ∀ a : ι, DualBlockEndpointGaugeData (fun _ ↦ 1)
       (O₀ a) (O₀ (dual a)) (O₁ a) (O₁ (dual a))
       (VA₀ a) (VA₀ (dual a)) (VA₁ a) (VA₁ (dual a))
       (WA₀ a) (WA₀ (dual a)) (WA₁ a) (WA₁ (dual a)))
@@ -710,7 +782,7 @@ theorem jointPolar_mixedPath_commute_mpo_of_dual_gauge
       (fun q ↦ VA₁ a x q.1 q.2) (fun q ↦ WA₁ a x q.1 q.2))
     (hSpan₀ : WordTupleSpanTop A₀ 1) (hSpan₁ : WordTupleSpanTop A₁ 1)
     (hD₀ : ∀ x, 0 < D₀ x) (hD₁ : ∀ x, 0 < D₁ x)
-    (hg : ∀ a : Fin r, DualBlockEndpointGaugeData
+    (hg : ∀ a : Fin r, DualBlockEndpointGaugeData (fun _ ↦ 1)
       (O₀ a) (O₀ (dual a)) (O₁ a) (O₁ (dual a))
       (VA₀ a) (VA₀ (dual a)) (VA₁ a) (VA₁ (dual a))
       (WA₀ a) (WA₀ (dual a)) (WA₁ a) (WA₁ (dual a))) :

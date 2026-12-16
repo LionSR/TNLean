@@ -18,7 +18,7 @@ bond-dimension-1 closure theorem without `IsFusionRing`:
   `not_isBNSWeakHopfData_of_projector_mpo`): `O(0) = I₂`, `O(1) = diag(1, 0)` on `d = 2`,
   `χ = (1, 1)`, `D = (1)` satisfies normality, pairwise distinctness, `IsPeriodicAdjointFamily`,
   `IsBlockScalarPhysicalGram`, complete isometric fusion and action intertwiners, and
-  `WeightedDualBlockEndpointGaugeData` for every positive block weight `w : Fin 1 → ℝ`, yet admits
+  `DualBlockEndpointGaugeData` for every positive block weight `w : Fin 1 → ℝ`, yet admits
   NO `IsBNSWeakHopfData` for ANY positive `w`, ANY antipode candidate `T`, and ANY integral `Ω`.
 * **Physically non-unitary `ℤ₂` fusion-ring obstruction** (`nonunitaryZ2FamilyMPO`,
   `nonunitaryZ2FamilyMPO_fusion_and_action`,
@@ -239,7 +239,7 @@ def projectorFusionBase : JointMixedFusionBase 2 1 2 2 (fun _ ↦ 1) (fun _ ↦ 
     · exact hab rfl
 
 private def projectorDualGauge (w : Fin 1 → ℝ) (hw : ∀ x, 0 < w x) (a : Fin 2) :
-    WeightedDualBlockEndpointGaugeData (d₀ := 2) (d₁ := 2) (s := 1)
+    DualBlockEndpointGaugeData (d₀ := 2) (d₁ := 2) (s := 1)
       (χ₀ := 1) (χ₀' := 1) (χ₁ := 1) (χ₁' := 1) (D₀ := fun _ ↦ 1) (D₁ := fun _ ↦ 1)
       (M := fun _ _ ↦ 1) (M' := fun _ _ ↦ 1) w
       (projectorMPO a) (projectorMPO a) (projectorMPO a) (projectorMPO a)
@@ -273,10 +273,10 @@ private def projectorDualGauge (w : Fin 1 → ℝ) (hw : ∀ x, 0 < w x) (a : Fi
     rw [fin1_eq_zero x, fin1_eq_zero y, div_self (hw 0).ne']
     simp [Matrix.transpose_one]
 
-/-- `WeightedJointMixedFusionData` on `projectorFusionBase` for any positive weight
+/-- `JointMixedFusionData` on `projectorFusionBase` for any positive weight
 `w : Fin 1 → ℝ`. -/
 def projectorWeightedData (w : Fin 1 → ℝ) (hw : ∀ x, 0 < w x) :
-    WeightedJointMixedFusionData 2 1 2 2 (fun _ ↦ 1) (fun _ ↦ 1) where
+    JointMixedFusionData 2 1 2 2 (fun _ ↦ 1) (fun _ ↦ 1) where
   toJointMixedFusionBase := projectorFusionBase
   w := w
   hw := hw
@@ -306,7 +306,7 @@ private theorem exists_dualMapOfEnd_eq {B : Type*} [Ring B] [Algebra ℂ B] [Pre
   exact h
 
 private theorem targetCounitMap_letter_eq_false {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
-    (W : WeightedJointMixedFusionData r s d₀ d₁ D₀ D₁)
+    (W : JointMixedFusionData r s d₀ d₁ D₀ D₁)
     (hCompF₀ : ∀ a b, ∑ c, ∑ μ, W.WF₀ a b c μ * W.VF₀ a b c μ = 1)
     (hCompF₁ : ∀ a b, ∑ c, ∑ μ, W.WF₁ a b c μ * W.VF₁ a b c μ = 1)
     (u : Fin W.spanLength → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁))
@@ -354,11 +354,11 @@ private theorem targetCounitMap_letter_eq_false {r s d₀ d₁ : ℕ} {D₀ D₁
   have hεP (b : Bool) : Coalgebra.counit (R := ℂ) (eB.symm (P b) * letter u u) =
       if b = false then 1 else 0 := by
     rw [counit_apply, CompleteZipperFusionFamily.tracePairing_apply,
-      Finset.sum_eq_single W.unit (fun c _ hc ↦ by simp [WeightedJointMixedFusionData.counitWitness,
+      Finset.sum_eq_single W.unit (fun c _ hc ↦ by simp [JointMixedFusionData.counitWitness,
         hc]) (by simp)]
-    simp only [WeightedJointMixedFusionData.counitWitness, ↓reduceIte, map_mul, Pi.mul_apply,
+    simp only [JointMixedFusionData.counitWitness, ↓reduceIte, map_mul, Pi.mul_apply,
       toBoundarySpaceAlgEquiv_letter, CompleteZipperFusionFamily.letter,
-      W.weightedMPO_unit_blockOp W.spanLength_pos, hu, and_self, ↓reduceIte, hl, hr]
+      W.jointMPO_unit_blockOp W.spanLength_pos, hu, and_self, ↓reduceIte, hl, hr]
     have hPB : eB (eB.symm (P b)) W.unit = P b W.unit :=
       congrFun (AlgEquiv.apply_symm_apply eB (P b)) W.unit
     rw [hPB]
@@ -398,7 +398,7 @@ private theorem targetCounitMap_letter_eq_false {r s d₀ d₁ : ℕ} {D₀ D₁
 /-- **Sharp physical non-unitarity obstruction (rules out ALL weights `w`, ALL antipodes `T`, and
 ALL integrals `Ω`):** although `projectorWeightedData w hw` satisfies normality, distinctness,
 `IsBlockScalarPhysicalGram`, `IsPeriodicAdjointFamily`, complete isometric fusion and action
-intertwiners, and `WeightedDualBlockEndpointGaugeData` for every positive weight `w : Fin 1 → ℝ`,
+intertwiners, and `DualBlockEndpointGaugeData` for every positive weight `w : Fin 1 → ℝ`,
 it admits NO `IsBNSWeakHopfData` for ANY `w`, ANY `T`, and ANY `Ω`.
 Source: Böhm--Nill--Szlachányi Defs. 2.1, 3.1; GLM23, Section 5. -/
 theorem not_isBNSWeakHopfData_of_projector_mpo (w : Fin 1 → ℝ) (hw : ∀ x, 0 < w x)
@@ -446,13 +446,13 @@ theorem not_isBNSWeakHopfData_of_projector_mpo (w : Fin 1 → ℝ) (hw : ∀ x, 
       (by simp [u, p₁, ePhys, jointPhysRightSide])
   have hZero1 (v : Fin W.spanLength →
       Fin (jointMixedPhysicalDim 2 2 (fun _ : Fin 1 ↦ 1) (fun _ : Fin 1 ↦ 1))) :
-      (W.weightedMPO 1).blockOp W.spanLength (u, v) = 0 := by
+      (W.jointMPO 1).blockOp W.spanLength (u, v) = 0 := by
     have hstep0 (q : Fin (jointMixedPhysicalDim 2 2 (fun _ : Fin 1 ↦ 1) (fun _ : Fin 1 ↦ 1))) :
-        W.weightedMPO 1 (p₁, q) = 0 := by
+        W.jointMPO 1 (p₁, q) = 0 := by
       obtain ⟨q', rfl⟩ := ePhys.surjective q
       ext α β; obtain ⟨α, rfl⟩ := finSumFinEquiv.surjective α
       obtain ⟨β, rfl⟩ := finSumFinEquiv.surjective β
-      simp only [WeightedJointMixedFusionData.weightedMPO, weightedJointMixedMPO, p₁, ePhys,
+      simp only [JointMixedFusionData.jointMPO, weightedJointMixedMPO, p₁, ePhys,
         jointMixedMPO_equivFin, Matrix.smul_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
         Matrix.zero_apply]
       rcases q' with j | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
@@ -461,12 +461,12 @@ theorem not_isBNSWeakHopfData_of_projector_mpo (w : Fin 1 → ℝ) (hw : ∀ x, 
     obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero W.spanLength_pos.ne'
     have heq : ∀ (L : ℕ) (hL : L = n + 1)
         (u' v' : Fin L → Fin (jointMixedPhysicalDim 2 2 (fun _ : Fin 1 ↦ 1) (fun _ : Fin 1 ↦ 1))),
-        (W.weightedMPO 1).blockOp L (u', v') =
-          W.weightedMPO 1 (u' ⟨0, by omega⟩, v' ⟨0, by omega⟩) *
-            (W.weightedMPO 1).blockOp n (fun k ↦ u' ⟨k.val + 1, by omega⟩,
+        (W.jointMPO 1).blockOp L (u', v') =
+          W.jointMPO 1 (u' ⟨0, by omega⟩, v' ⟨0, by omega⟩) *
+            (W.jointMPO 1).blockOp n (fun k ↦ u' ⟨k.val + 1, by omega⟩,
               fun k ↦ v' ⟨k.val + 1, by omega⟩) := by
       intro L hL u' v'; subst hL
-      exact blockOp_succ_apply (W.weightedMPO 1) n u' v'
+      exact blockOp_succ_apply (W.jointMPO 1) n u' v'
     rw [heq W.spanLength hn u v, hstep0, Matrix.zero_mul]
   have hLHS : eB (LinearMap.mul' ℂ _
       (TensorProduct.map LinearMap.id S (Coalgebra.comul (letter u u)))) 1 = 0 := by
@@ -474,7 +474,7 @@ theorem not_isBNSWeakHopfData_of_projector_mpo (w : Fin 1 → ℝ) (hw : ∀ x, 
     refine Finset.sum_eq_zero fun v _ ↦ ?_
     simp only [TensorProduct.map_tmul, LinearMap.id_apply, LinearMap.mul'_apply, map_mul,
       Pi.mul_apply]
-    change (W.weightedMPO 1).blockOp W.spanLength (u, v) * eB (S (letter v u)) 1 = 0
+    change (W.jointMPO 1).blockOp W.spanLength (u, v) * eB (S (letter v u)) 1 = 0
     rw [hZero1 v, Matrix.zero_mul]
   have hEq := congrFun (congrFun (congrArg (fun X ↦ eB X 1) (hAnt₁ (letter u u)))
     (finSumFinEquiv (.inl ⟨0, W.hDim₀ 1⟩))) (finSumFinEquiv (.inl ⟨0, W.hDim₀ 1⟩))

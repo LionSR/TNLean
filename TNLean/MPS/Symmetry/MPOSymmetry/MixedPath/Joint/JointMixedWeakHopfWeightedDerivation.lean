@@ -762,10 +762,10 @@ theorem isBNSWeakHopfData_ofFusionRingPeriodicAdjoint
     (hPer₁ : MPOTensor.IsPeriodicAdjointFamily B.O₁ B.dual) :
     let F := WeightedFrobeniusReciprocity.ofFusionRingPeriodicAdjoint B hN hO₀_row hO₀_col
       hO₁_row hO₁_col hIsoF₀ hIsoF₁ hIsoA₀ hIsoA₁ hGram₀ hGram₁ hPer₀ hPer₁
-    let W := WeightedJointMixedFusionData.ofWeightedFrobeniusReciprocity F
+    let W := JointMixedFusionData.ofWeightedFrobeniusReciprocity F
     IsBNSWeakHopfData W.boundaryStar W.weakHopfRepresentation.pullThrough
       W.weakHopfRepresentation.integral :=
-  WeightedJointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity
+  JointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity
     (WeightedFrobeniusReciprocity.ofFusionRingPeriodicAdjoint B hN hO₀_row hO₀_col
       hO₁_row hO₁_col hIsoF₀ hIsoF₁ hIsoA₀ hIsoA₁ hGram₀ hGram₁ hPer₀ hPer₁)
 

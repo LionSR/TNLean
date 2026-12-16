@@ -10,7 +10,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockUncondition
 /-!
 # Weighted three-stage canonical parent path and endpoint gauge pullback on `JointMixedPhysical`
 
-Lifts the weighted weak-Hopf completed parent-Hamiltonian theory of `WeightedJointMixedFusionData`
+Lifts the weighted weak-Hopf completed parent-Hamiltonian theory of `JointMixedFusionData`
 (`JointWeightedMixedPathGap`, `JointWeightedWeakHopfParent`) to a full fixed-`F` multi-block phase
 witness `IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF` together with virtual-bond gauge and
 coboundary pullback:
@@ -27,11 +27,11 @@ coboundary pullback:
    `MultiBlockMixedCanonicalParentPath` with the middle weighted parent interaction
    `weightedJointMixedEndpointParentInteraction W.w W.A₀ W.A₁` (which agrees verbatim with
    `jointMixedEndpointParentInteraction W.A₀ W.A₁` at `γ = 0, 1`, has a uniform `[0, 1]` gap, and
-   commutes periodically with every individual label `W.weightedMPO a`), then upgrades the path to
+   commutes periodically with every individual label `W.jointMPO a`), then upgrades the path to
    a `MultiBlockFusionPointwiseNormalMPSGroundPath s` via periodic-adjoint unitalization.
 3. **Weighted phase-equivalence theorem
    (`exists_multiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_weightedJointMixedFusionData`):**
-   packages any `WeightedJointMixedFusionData` with bijective label duality `W.dual` and shared
+   packages any `JointMixedFusionData` with bijective label duality `W.dual` and shared
    `F`-symbols into `IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF F`.
 4. **Virtual-bond gauge, coboundary pullback, and endpoint normalization
    (`satisfiesFusionSynthesisFMove_virtualBondGauge_coboundaryScale`,
@@ -49,7 +49,7 @@ coboundary pullback:
 `exists_multiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_weightedJointMixedFusionData`, the
 constructed phase witness targets fixed-`F` phase equivalence along pointwise bounded-bond
 exact-MPS interior ground spaces (`IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF`) and
-requires supplied `WeightedJointMixedFusionData` with bijective label duality (whereas the
+requires supplied `JointMixedFusionData` with bijective label duality (whereas the
 general source statement in GLM23 §5 does not restrict interior ground spaces to exact MPS or
 require pre-packaged weighted dual-gauge data). Documented in
 `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
@@ -191,21 +191,21 @@ def multiBlockFusionEndpointEmbedding_weightedJointMixedMPO_right {r s d₀ d₁
 /-- **Weighted three-stage `MPOSymmetricGappedPath` joining literal embedded canonical
 two-site parents on `JointMixedPhysical`:** glues the reversed left canonical-parent attachment,
 the weighted middle path `weightedJointMixedEndpointParentInteraction W.w W.A₀ W.A₁`, and the
-right canonical-parent attachment, commuting periodically with every label `W.weightedMPO a`.
+right canonical-parent attachment, commuting periodically with every label `W.jointMPO a`.
 Source: GLM23, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1240–1331, 1690–1777) and Appendix B. -/
 def weightedJointMixedCanonicalParentAttachmentPath {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
-    (hs : 0 < s) (W : WeightedJointMixedFusionData r s d₀ d₁ D₀ D₁) :
-    MPOSymmetricGappedPath W.weightedMPO
+    (hs : 0 < s) (W : JointMixedFusionData r s d₀ d₁ D₀ D₁) :
+    MPOSymmetricGappedPath W.jointMPO
       (LinearMap.toMatrix' (parentInteraction (toTensorFromBlocks (μ := fun _ ↦ 1)
         (fun x ↦ rotatePhysical (jointMixedPhysicalEmbeddingLeft d₀ d₁ D₀ D₁) (W.A₀ x))) 2))
       (LinearMap.toMatrix' (parentInteraction (toTensorFromBlocks (μ := fun _ ↦ 1)
         (fun x ↦ rotatePhysical (jointMixedPhysicalEmbeddingRight d₀ d₁ D₀ D₁) (W.A₁ x))) 2)) := by
   have hstar : ∀ a (X : Matrix (Fin (W.χ₀ a + W.χ₁ a)) (Fin (W.χ₀ a + W.χ₁ a)) ℂ),
       ∃ b, ∃ Y : Matrix (Fin (W.χ₀ b + W.χ₁ b)) (Fin (W.χ₀ b + W.χ₁ b)) ℂ,
-        (mpoWithBoundary (W.weightedMPO a) X 2)ᴴ = mpoWithBoundary (W.weightedMPO b) Y 2 :=
+        (mpoWithBoundary (W.jointMPO a) X 2)ᴴ = mpoWithBoundary (W.jointMPO b) Y 2 :=
     fun a X ↦ ⟨W.dual a, _, conjTranspose_mpoWithBoundary_weightedJointMixedMPO_of_gauge
       W.toJointMixedFusionBase W.hw a (W.dualGauge a) X 2⟩
-  have hStageL := jointMixedEndpointAttachmentLeftPath W.weightedMPO hs W.A₀ W.A₁
+  have hStageL := jointMixedEndpointAttachmentLeftPath W.jointMPO hs W.A₀ W.A₁
     W.hSpan₀ W.hSpan₁ W.hD₀ W.hD₁
     (fun a _ hN ↦ by
       have h0 := W.hamiltonian_completedParent_commute_label (Set.left_mem_Icc.mpr zero_le_one) hN a
@@ -214,8 +214,8 @@ def weightedJointMixedCanonicalParentAttachmentPath {r s d₀ d₁ : ℕ} {D₀ 
       obtain ⟨VL, WL, hActL, -⟩ := (multiBlockFusionEndpointEmbedding_weightedJointMixedMPO_left
         W.toJointMixedFusionBase W.w).exists_exact_action_lMatrix_eq W.hA₀
       exact hamiltonian_parentInteraction_toTensorFromBlocks_commute_mpo_of_biorthogonal
-        W.weightedMPO hstar _ VL WL hActL a hN)
-  have hStageM : MPOSymmetricGappedPath W.weightedMPO
+        W.jointMPO hstar _ VL WL hActL a hN)
+  have hStageM : MPOSymmetricGappedPath W.jointMPO
       (jointMixedEndpointParentInteraction W.A₀ W.A₁ 0)
       (jointMixedEndpointParentInteraction W.A₀ W.A₁ 1) :=
     { interaction := weightedJointMixedEndpointParentInteraction W.w W.A₀ W.A₁
@@ -236,7 +236,7 @@ def weightedJointMixedCanonicalParentAttachmentPath {r s d₀ d₁ : ℕ} {D₀ 
       symmetric := fun γ hγ a N hN ↦ by
         have h := W.hamiltonian_completedParent_commute_label hγ hN a
         rwa [W.completedParent_eq hγ] at h }
-  have hStageR := jointMixedEndpointAttachmentRightPath W.weightedMPO hs W.A₀ W.A₁
+  have hStageR := jointMixedEndpointAttachmentRightPath W.jointMPO hs W.A₀ W.A₁
     W.hSpan₀ W.hSpan₁ W.hD₀ W.hD₁
     (fun a _ hN ↦ by
       have h1 := W.hamiltonian_completedParent_commute_label
@@ -246,7 +246,7 @@ def weightedJointMixedCanonicalParentAttachmentPath {r s d₀ d₁ : ℕ} {D₀ 
       obtain ⟨VR, WR, hActR, -⟩ := (multiBlockFusionEndpointEmbedding_weightedJointMixedMPO_right
         W.toJointMixedFusionBase W.w).exists_exact_action_lMatrix_eq W.hA₁
       exact hamiltonian_parentInteraction_toTensorFromBlocks_commute_mpo_of_biorthogonal
-        W.weightedMPO hstar _ VR WR hActR a hN)
+        W.jointMPO hstar _ VR WR hActR a hN)
   exact hStageL.reverse.trans (hStageM.trans hStageR)
 
 /-- **Pointwise unital-normal multi-block realization of
@@ -256,11 +256,11 @@ the weighted three-stage canonical parent path as a
 `max 1 (Finset.univ.sup fun x ↦ D₀ x + D₁ x)`.
 Source: GLM23, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1240–1331, 1690–1777) and Appendix B. -/
 def weightedJointMixedCanonicalParentAttachmentPath_toMultiBlockPointwise {r s d₀ d₁ : ℕ}
-    {D₀ D₁ : Fin s → ℕ} (hs : 0 < s) (W : WeightedJointMixedFusionData r s d₀ d₁ D₀ D₁)
+    {D₀ D₁ : Fin s → ℕ} (hs : 0 < s) (W : JointMixedFusionData r s d₀ d₁ D₀ D₁)
     (hdual : Function.Bijective W.dual) :
     MultiBlockFusionPointwiseNormalMPSGroundPath s
       (weightedJointMixedCanonicalParentAttachmentPath hs W) := by
-  have hAdjJ : ∀ a (N : ℕ), 2 ≤ N → (mpo (W.weightedMPO a) N)ᴴ = mpo (W.weightedMPO (W.dual a)) N :=
+  have hAdjJ : ∀ a (N : ℕ), 2 ≤ N → (mpo (W.jointMPO a) N)ᴴ = mpo (W.jointMPO (W.dual a)) N :=
     fun a N _ ↦ by
       have h1 := conjTranspose_mpoWithBoundary_weightedJointMixedMPO_of_gauge
         W.toJointMixedFusionBase W.hw a (W.dualGauge a) 1 N
@@ -269,7 +269,7 @@ def weightedJointMixedCanonicalParentAttachmentPath_toMultiBlockPointwise {r s d
         simpa only [inv_inv] using mixedEndpointBondGauge_mul (W.dualGauge a).H₀ (W.dualGauge a).H₁
           (W.dualGauge a).G₀ (W.dualGauge a).G₁ (inv_ne_zero (W.dualGauge a).hc)
           (W.dualGauge a).hHG₀ (W.dualGauge a).hHG₁
-      simpa only [WeightedJointMixedFusionData.weightedMPO, mpoWithBoundary_one,
+      simpa only [JointMixedFusionData.jointMPO, mpoWithBoundary_one,
         Matrix.map_one (starRingEnd ℂ) (map_zero _) (map_one _), Matrix.mul_one, hHG] using h1
   have hDualM : ∀ a x y, 0 < W.M a x y → 0 < W.M (W.dual a) y x := fun a x y hm ↦ by
     rwa [dual_mult_eq_of_transpose_mul_smul_one W.dual hdual
@@ -329,25 +329,25 @@ def weightedJointMixedCanonicalParentAttachmentPath_toMultiBlockPointwise {r s d
               W.toJointMixedFusionBase W.hw a x t⟩)
     · exact Or.inr (Or.inl ⟨t, ht, heq'⟩)
 
-/-- **Weighted phase-equivalence theorem from `WeightedJointMixedFusionData`:** any
-`WeightedJointMixedFusionData W` with `0 < s`, bijective label duality `W.dual`, and shared
+/-- **Weighted phase-equivalence theorem from `JointMixedFusionData`:** any
+`JointMixedFusionData W` with `0 < s`, bijective label duality `W.dual`, and shared
 `F`-symbols `F : FusionFSymbols W.N` yields
 `IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF F W.A₀ W.A₁ W.O₀ W.O₁ W.WF₀ W.WF₁` directly
-via `W.weightedMPO` and `weightedJointMixedCanonicalParentAttachmentPath`.
+via `W.jointMPO` and `weightedJointMixedCanonicalParentAttachmentPath`.
 Source: GLM23, `arXiv:2203.12563v3`, §5 (`defphase`, lines 1240–1331, 1690–1777) and Appendix B. -/
 theorem exists_multiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_weightedJointMixedFusionData
     {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ} (hs : 0 < s)
-    (W : WeightedJointMixedFusionData r s d₀ d₁ D₀ D₁)
+    (W : JointMixedFusionData r s d₀ d₁ D₀ D₁)
     (hdual : Function.Bijective W.dual) {F : FusionFSymbols W.N}
     (hFmove₀ : SatisfiesFusionSynthesisFMove W.WF₀ F)
     (hFmove₁ : SatisfiesFusionSynthesisFMove W.WF₁ F) :
     IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF F W.A₀ W.A₁ W.O₀ W.O₁ W.WF₀ W.WF₁ :=
   ⟨jointMixedPhysicalDim d₀ d₁ D₀ D₁, fun a ↦ W.χ₀ a + W.χ₁ a,
     fun a ↦ Nat.add_pos_left (W.hDim₀ a) (W.χ₁ a),
-    W.weightedMPO,
+    W.jointMPO,
     fun a b c μ ↦ mixedEndpointMPOFusionAnalysis (W.VF₀ a b c μ) (W.VF₁ a b c μ),
     fun a b c μ ↦ mixedEndpointMPOFusionSynthesis (W.WF₀ a b c μ) (W.WF₁ a b c μ),
-    fun a b ↦ W.weightedMPO_fusion a b,
+    fun a b ↦ W.jointMPO_fusion a b,
     satisfiesFusionSynthesisFMove_mixedEndpointMPOFusionSynthesis hFmove₀ hFmove₁,
     jointMixedPhysicalEmbeddingLeft d₀ d₁ D₀ D₁,
     jointMixedPhysicalEmbeddingRight d₀ d₁ D₀ D₁,

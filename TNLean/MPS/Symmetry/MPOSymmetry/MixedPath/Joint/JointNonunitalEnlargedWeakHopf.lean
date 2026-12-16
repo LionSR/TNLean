@@ -6,14 +6,16 @@ Authors: TNLean contributors
 import TNLean.MPS.Operator.Boundary.NonunitalWeakHopfRepresentation
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
 import TNLean.MPS.Symmetry.GappedPath.PhysicalIsometricGapTransport
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRealization
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedWeakHopfParent
 import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
 
 /-!
 # Nonunital enlarged-space weak-Hopf realization for multi-block `jointMixedMPO`
 
-Lifts the unblocked unital weak-Hopf realization of `JointMixedFusionData` (constructed on
-`JointMixedPhysical d₀ d₁ D₀ D₁` in `JointMixedWeakHopfRealization`) along any physical isometry
+Lifts the unblocked unital weak-Hopf realization of unified `JointMixedFusionData` (arbitrary
+positive block weights `w : Fin s → ℝ`, reducing to unweighted `jointMixedMPO` at `w ≡ 1`,
+constructed on `JointMixedPhysical d₀ d₁ D₀ D₁` in `JointMixedWeakHopfRealization` and
+`JointWeightedWeakHopfParent`) along any physical isometry
 `J : Matrix (Fin d_enl) (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) ℂ` (`Jᴴ * J = 1`) to a
 `NonunitalWeakHopfRepresentation` on the enlarged multi-block physical space `ℂ^{d_enl}`,
 paralleling `NonunitalEnlargedWeakHopf` for multi-block `jointMixedMPO` (`s ≥ 1`, `r ≥ 1`):
@@ -27,26 +29,30 @@ paralleling `NonunitalEnlargedWeakHopf` for multi-block `jointMixedMPO` (`s ≥ 
    - exact nonunital unit action `phys 1 = J * Jᴴ`, exact `n`-site represented coproduct
      `rep n x = singleKrausMap J_n (W.rep n x)`, and `rep 2 1` fixing every enlarged two-site
      ground-space vector;
-   - exact operator-tensor identification with `changePhysicalBasis J` of the block-sum
-     `jointMixedMPO`, central boundary-selector recovery of every individual lifted label
+   - exact operator-tensor identification with `changePhysicalBasis J` of the diagonally weighted
+     block-sum `jointMixedMPO`, central boundary-selector recovery of every individual lifted label
      `enlargedJointMPO J a`, total periodic MPO sum decomposition, exact block action on
      `enlargedInterpolation J γ`, and exact `IsMPOFusionAlgebra`;
    - verbatim completed parent recovery
      `completedParentMatrix 2 (enlargedParentInteraction J γ) = enlargedParentInteraction J γ`
-     (equivalently `1 - averageMatrix 2 (1 - h_enl) = h_enl`) across `[0, 1]`, continuity on `ℝ`,
-     positive semidefiniteness, periodic commutation with both the total weak-Hopf MPO and every
-     individual label `a : Fin r`, exact periodic ground space of constant dimension `s` with
-     continuous ground-space projection, and a uniform `[0, 1]` spectral gap `0 < δ ≤ 1`.
+     (equivalently `1 - averageMatrix 2 (1 - h_enl) = h_enl`) across `[0, 1]` with verbatim lifted
+     unweighted endpoint recovery at `γ = 0, 1`, continuity on `ℝ`, positive semidefiniteness,
+     periodic commutation with both the total weak-Hopf MPO and every individual label `a : Fin r`,
+     exact periodic ground space of constant dimension `s` with continuous ground-space projection,
+     and a uniform `[0, 1]` spectral gap `0 < δ ≤ 1`.
 3. **Zero-padded spectator enlargement (`paddedNonunitalWeakHopfRep`):** lifts along
    `commonFixedPointInclusion (jointMixedPhysicalDim d₀ d₁ D₀ D₁) e₀ e₁` onto
    `ℂ^{(d_joint + e₀) + e₁}` (direct multi-block analogue of `NonunitalEnlargedWeakHopf`).
-   The polar-to-original ambient enlargement is developed in `JointPolarEnlargedWeakHopf`.
+   The polar-to-original ambient enlargement is developed in `JointPolarEnlargedWeakHopf`, and the
+   concrete unequal-bond `Rep(S₃)` regular-module instantiation lives in `JointRepS3WeakHopfParent`.
 
 **Scope restriction (inherited dual-block gauge, normality, and left separation):** constructing
-the active `JointMixedFusionData` uses `DualBlockEndpointGaugeData` (or shared left-invertible
-multiplicity Gram matrices and matching unit-channel `actionLMatrix` from `JointBlockSliceAdjoint`),
-endpoint normality, pairwise left-endpoint gauge-phase separation, and nonvanishing per-label
-multiplicities (`docs/paper-gaps/glm23_block_injective_mixed_path.tex`).
+the active `JointMixedFusionData` uses positive block weights `w` and `DualBlockEndpointGaugeData w`
+(or weighted Frobenius reciprocity / shared left-invertible multiplicity Gram matrices and matching
+unit-channel `actionLMatrix` from `JointBlockSliceAdjoint`), endpoint normality, pairwise
+left-endpoint gauge-phase separation, and nonvanishing per-label multiplicities
+(`docs/paper-gaps/glm23_block_injective_mixed_path.tex`,
+`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`).
 
 Source: Garre-Rubio--Lootens--Molnár, `arXiv:2203.12563v3`, Section 5 (`REsubmission.tex`,
 lines 1584--1777) and Appendix B (lines 2463--2466); Molnár et al., `arXiv:2204.05940v1`.
@@ -266,15 +272,15 @@ variable {r s d₀ d₁ d_enl : ℕ} {D₀ D₁ : Fin s → ℕ}
 variable (D : JointMixedFusionData r s d₀ d₁ D₀ D₁)
 
 /-- On `[0, 1]`, the unital weak-Hopf average of `D` fixes the active two-site support projection
-`1 - jointMixedEndpointParentInteraction D.A₀ D.A₁ γ`. -/
+`1 - weightedJointMixedEndpointParentInteraction D.w D.A₀ D.A₁ γ`. -/
 theorem active_averageMatrix_support_eq {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
     D.weakHopfRepresentation.averageMatrix 2
-        (1 - jointMixedEndpointParentInteraction D.A₀ D.A₁ γ) =
-      1 - jointMixedEndpointParentInteraction D.A₀ D.A₁ γ := by
+        (1 - weightedJointMixedEndpointParentInteraction D.w D.A₀ D.A₁ γ) =
+      1 - weightedJointMixedEndpointParentInteraction D.w D.A₀ D.A₁ γ := by
   set A := D.weakHopfRepresentation.averageMatrix 2
-    (jointMixedEndpointParentInteraction D.A₀ D.A₁ γ)
+    (weightedJointMixedEndpointParentInteraction D.w D.A₀ D.A₁ γ)
   set Q := D.weakHopfRepresentation.rep 2 1
-  set H := jointMixedEndpointParentInteraction D.A₀ D.A₁ γ
+  set H := weightedJointMixedEndpointParentInteraction D.w D.A₀ D.A₁ γ
   have h : A + (1 - Q) = H := D.completedParent_eq hγ
   rw [D.weakHopfRepresentation.averageMatrix_sub,
     D.weakHopfRepresentation.averageMatrix_one two_pos]
@@ -297,17 +303,17 @@ def enlargedJointMPO
     MPOTensor d_enl (D.χ₀ a + D.χ₁ a) :=
   changePhysicalBasis J (D.jointMPO a)
 
-/-- The `J`-lifted interpolating block tensor on the enlarged physical space `ℂ^{d_enl}`. -/
+/-- The `J`-lifted weighted interpolating block tensor on `ℂ^{d_enl}`. -/
 def enlargedInterpolation
     (J : Matrix (Fin d_enl) (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) ℂ) (γ : ℝ) (x : Fin s) :
     MPSTensor d_enl (D₀ x + D₁ x) :=
-  rotatePhysical J (jointMixedEndpointInterpolation D.A₀ D.A₁ γ x)
+  rotatePhysical J (weightedJointMixedEndpointInterpolation D.w D.A₀ D.A₁ γ x)
 
 /-- The `J`-extended continuous two-site parent interaction on `ℂ^{d_enl}`. -/
 def enlargedParentInteraction
     (J : Matrix (Fin d_enl) (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) ℂ) (γ : ℝ) :
     ChainOperator d_enl 2 :=
-  isometricInteractionExtension J (jointMixedEndpointParentInteraction D.A₀ D.A₁ γ)
+  isometricInteractionExtension J (weightedJointMixedEndpointParentInteraction D.w D.A₀ D.A₁ γ)
 
 /-- On one site, the nonunital unit action of `D.enlargedNonunitalWeakHopfRep J hJ` is the exact
 active-subspace orthogonal projection `J * Jᴴ`. -/
@@ -335,7 +341,7 @@ theorem enlargedNonunitalWeakHopfRep_rep_two_one_fixes_groundSpace
     (D.enlargedNonunitalWeakHopfRep J hJ).rep 2 1 *ᵥ v = v := by
   have hrot : toTensorFromBlocks (μ := fun _ ↦ 1) (D.enlargedInterpolation J γ) =
       rotatePhysical J (toTensorFromBlocks (μ := fun _ ↦ 1)
-        (jointMixedEndpointInterpolation D.A₀ D.A₁ γ)) := by
+        (weightedJointMixedEndpointInterpolation D.w D.A₀ D.A₁ γ)) := by
     funext i
     simp only [toTensorFromBlocks, rotatePhysical_apply, enlargedInterpolation, one_smul]
     ext a b
@@ -356,14 +362,15 @@ theorem enlargedNonunitalWeakHopfRep_rep_two_one_fixes_groundSpace
     ← Matrix.mulVec_mulVec, D.weakHopfRepresentation_rep_two_one_fixes_groundSpace γ hu]
 
 /-- The operator tensor of `D.enlargedNonunitalWeakHopfRep J hJ` equals `changePhysicalBasis J`
-of the block-sum `jointMixedMPO` **verbatim**. -/
+of the diagonally weighted block-sum `jointMixedMPO` **verbatim**. -/
 theorem enlargedNonunitalWeakHopfRep_tensor
     (J : Matrix (Fin d_enl) (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) ℂ) (hJ : Jᴴ * J = 1) :
     (D.enlargedNonunitalWeakHopfRep J hJ).tensor =
-      changePhysicalBasis J (jointMixedMPO
-        (MPOTensor.blockSum D.O₀) (MPOTensor.blockSum D.O₁)
-        (jointBlockSumAnalysis D.VA₀) (jointBlockSumAnalysis D.VA₁)
-        (jointBlockSumSynthesis D.WA₀) (jointBlockSumSynthesis D.WA₁)) := by
+      changePhysicalBasis J (fun pq ↦
+        jointWeightScale (d₀ := d₀) (d₁ := d₁) (D₀ := D₀) (D₁ := D₁) D.w pq.1 pq.2 •
+          jointMixedMPO (MPOTensor.blockSum D.O₀) (MPOTensor.blockSum D.O₁)
+            (jointBlockSumAnalysis D.VA₀) (jointBlockSumAnalysis D.VA₁)
+            (jointBlockSumSynthesis D.WA₀) (jointBlockSumSynthesis D.WA₁) pq) := by
   rw [enlargedNonunitalWeakHopfRep, D.weakHopfRepresentation.isometricLift_tensor J hJ,
     D.weakHopfRepresentation_tensor]
 
@@ -377,9 +384,21 @@ theorem mpoWithBoundary_enlargedNonunitalWeakHopfRep_selector
         (mixedBlockSelector D.χ₀ D.χ₁ a) N =
       mpo (D.enlargedJointMPO J a) N := by
   have hdiag : D.weakHopfRepresentation.tensor =
-      fun ik ↦ Matrix.reindex (mixedBlockSumEquiv D.χ₀ D.χ₁) (mixedBlockSumEquiv D.χ₀ D.χ₁)
-        (Matrix.blockDiagonal' fun b ↦ D.jointMPO b ik) :=
-    D.weakHopfRepresentation_tensor.trans (reindex_blockDiagonal_jointMixedMPO ..).symm
+      fun pq ↦
+        Matrix.reindex (mixedBlockSumEquiv D.χ₀ D.χ₁) (mixedBlockSumEquiv D.χ₀ D.χ₁)
+          (Matrix.blockDiagonal' fun b ↦ D.jointMPO b pq) := by
+    rw [D.weakHopfRepresentation_tensor]
+    funext pq
+    rw [← reindex_blockDiagonal_jointMixedMPO D.O₀ D.O₁ D.VA₀ D.VA₁ D.WA₀ D.WA₁]
+    ext i j
+    obtain ⟨⟨b₁, u⟩, rfl⟩ := (mixedBlockSumEquiv D.χ₀ D.χ₁).surjective i
+    obtain ⟨⟨b₂, v⟩, rfl⟩ := (mixedBlockSumEquiv D.χ₀ D.χ₁).surjective j
+    simp only [Matrix.smul_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
+      Equiv.symm_apply_apply, smul_eq_mul]
+    by_cases hb : b₁ = b₂
+    · subst hb; rw [Matrix.blockDiagonal'_apply_eq, Matrix.blockDiagonal'_apply_eq]; rfl
+    · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hb, Matrix.blockDiagonal'_apply_ne _ _ _ hb,
+        mul_zero]
   rw [enlargedNonunitalWeakHopfRep, D.weakHopfRepresentation.isometricLift_tensor J hJ,
     mpoWithBoundary_changePhysicalBasis, hdiag,
     mpoWithBoundary_mixedBlockSelector D.jointMPO a N, ← mpo_changePhysicalBasis,
@@ -394,25 +413,17 @@ theorem enlargedNonunitalWeakHopfRep_mpo_eq_sum
     mpo (D.enlargedNonunitalWeakHopfRep J hJ).tensor N =
       ∑ a : Fin r, mpo (D.enlargedJointMPO J a) N := by
   have hsumSel : ∑ a : Fin r, mixedBlockSelector D.χ₀ D.χ₁ a = 1 := by
-    have h1 : (∑ a : Fin r,
-        Matrix.sigmaBlockInclusion (fun b ↦ Fin (D.χ₀ b + D.χ₁ b)) a *
-          (Matrix.sigmaBlockInclusion (fun b ↦ Fin (D.χ₀ b + D.χ₁ b)) a)ᴴ) = 1 := by
-      ext ⟨a, α⟩ ⟨b, β⟩
-      simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-        Matrix.sigmaBlockInclusion, Matrix.one_apply]
-      rw [Finset.sum_eq_single a]
-      · by_cases hab : a = b
-        · subst hab; simp
-        · simp [Ne.symm hab, hab]
-      · intro c _ hca
-        exact Finset.sum_eq_zero fun x _ ↦ by simp [Ne.symm hca]
-      · intro hm; exact (hm (Finset.mem_univ _)).elim
     ext u v
-    obtain ⟨u, rfl⟩ := (mixedBlockSumEquiv D.χ₀ D.χ₁).surjective u
-    obtain ⟨v, rfl⟩ := (mixedBlockSumEquiv D.χ₀ D.χ₁).surjective v
-    have huv := congrFun (congrFun h1 u) v
-    simpa only [mixedBlockSelector, Matrix.sum_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
-      Equiv.symm_apply_apply, Matrix.one_apply, Equiv.apply_eq_iff_eq] using huv
+    obtain ⟨⟨a, α⟩, rfl⟩ := (mixedBlockSumEquiv D.χ₀ D.χ₁).surjective u
+    obtain ⟨⟨b, β⟩, rfl⟩ := (mixedBlockSumEquiv D.χ₀ D.χ₁).surjective v
+    simp only [mixedBlockSelector, Matrix.sum_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
+      Equiv.symm_apply_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
+      Matrix.sigmaBlockInclusion, Matrix.one_apply, Equiv.apply_eq_iff_eq]
+    rw [Finset.sum_eq_single a
+      (fun c _ hca ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm hca]) (by simp)]
+    by_cases hab : a = b
+    · subst hab; simp
+    · simp [hab, Ne.symm hab]
   rw [← MPOTensor.mpoWithBoundary_one, ← hsumSel]
   have hlin : ∀ (S : Finset (Fin r))
       (X : Fin r → Matrix (Fin ((∑ a, D.χ₀ a) + (∑ a, D.χ₁ a)))
@@ -437,6 +448,17 @@ theorem enlargedNonunitalWeakHopfRep_tensor_ne_unital
   rw [enlargedNonunitalWeakHopfRep, D.weakHopfRepresentation.isometricLift_tensor J hJ]
   exact W.changePhysicalBasis_ne_tensor_of_proj_ne_one J hJ hProj D.weakHopfRepresentation.tensor
 
+/-- Whenever `jointMixedPhysicalDim d₀ d₁ D₀ D₁ < d_enl`, no unital `WeakHopfRepresentation`
+can have the lifted enlarged operator tensor `(D.enlargedNonunitalWeakHopfRep J hJ).tensor`. -/
+theorem enlargedNonunitalWeakHopfRep_tensor_ne_unital_of_lt
+    {H' : Type*} [Ring H'] [Algebra ℂ H'] [Coalgebra ℂ H'] [StarRing H'] [StarModule ℂ H']
+    (J : Matrix (Fin d_enl) (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) ℂ) (hJ : Jᴴ * J = 1)
+    (hlt : jointMixedPhysicalDim d₀ d₁ D₀ D₁ < d_enl)
+    (W : WeakHopfRepresentation H' d_enl ((∑ a, D.χ₀ a) + (∑ a, D.χ₁ a))) :
+    (D.enlargedNonunitalWeakHopfRep J hJ).tensor ≠ W.tensor := by
+  rw [enlargedNonunitalWeakHopfRep, D.weakHopfRepresentation.isometricLift_tensor J hJ]
+  exact W.changePhysicalBasis_ne_tensor_of_lt J hJ hlt D.weakHopfRepresentation.tensor
+
 /-- Each lifted label MPO `D.enlargedJointMPO J a` acts on `D.enlargedInterpolation J γ x` by an
 exact biorthogonal decomposition for every `γ : ℝ`. -/
 theorem enlargedJointMPO_action
@@ -447,14 +469,15 @@ theorem enlargedJointMPO_action
       (fun q : (y : Fin s) × Fin (D.M a x y) ↦ D.enlargedInterpolation J γ q.1)
       (fun q ↦ blockMixedMPOAnalysis (D.VA₀ a x q.1 q.2) (D.VA₁ a x q.1 q.2))
       (fun q ↦ blockMixedMPOSynthesis (D.WA₀ a x q.1 q.2) (D.WA₁ a x q.1 q.2)) := by
-  have hact := isBiorthogonalDecomposition_jointMixedMPO_action (D.O₀ a) (D.O₁ a) D.A₀ D.A₁
-    (D.VA₀ a) (D.VA₁ a) (D.WA₀ a) (D.WA₁ a) x (D.hA₀ a x) (D.hA₁ a x) γ
+  have hact := isBiorthogonalDecomposition_weightedJointMixedMPO_action
+    D.toJointMixedFusionBase D.hw a x γ
   have hJpull : rotatePhysical Jᴴ (D.enlargedInterpolation J γ x) =
-      jointMixedEndpointInterpolation D.A₀ D.A₁ γ x := by
+      weightedJointMixedEndpointInterpolation D.w D.A₀ D.A₁ γ x := by
     rw [enlargedInterpolation, rotatePhysical_rotatePhysical, hJ, rotatePhysical_one]
   have hact' : IsBiorthogonalDecomposition
       (actTensor (D.jointMPO a) (rotatePhysical Jᴴ (D.enlargedInterpolation J γ x)))
-      (fun q : (y : Fin s) × Fin (D.M a x y) ↦ jointMixedEndpointInterpolation D.A₀ D.A₁ γ q.1)
+      (fun q : (y : Fin s) × Fin (D.M a x y) ↦
+        weightedJointMixedEndpointInterpolation D.w D.A₀ D.A₁ γ q.1)
       (fun q ↦ blockMixedMPOAnalysis (D.VA₀ a x q.1 q.2) (D.VA₁ a x q.1 q.2))
       (fun q ↦ blockMixedMPOSynthesis (D.WA₀ a x q.1 q.2) (D.WA₁ a x q.1 q.2)) := by
     rw [hJpull]; exact hact
@@ -508,6 +531,24 @@ theorem enlargedNonunitalWeakHopfRep_completedParent_eq
   D.weakHopfRepresentation.isometricLift_completedParentMatrix_eq_self J hJ two_pos
     (D.active_averageMatrix_support_eq hγ)
 
+/-- Verbatim lifted unweighted endpoint parent recovery at `γ = 0`. -/
+theorem enlargedNonunitalWeakHopfRep_completedParent_zero
+    (J : Matrix (Fin d_enl) (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) ℂ) (hJ : Jᴴ * J = 1) :
+    (D.enlargedNonunitalWeakHopfRep J hJ).completedParentMatrix 2
+        (D.enlargedParentInteraction J 0) =
+      isometricInteractionExtension J (jointMixedEndpointParentInteraction D.A₀ D.A₁ 0) := by
+  rw [D.enlargedNonunitalWeakHopfRep_completedParent_eq J hJ ⟨le_rfl, zero_le_one⟩,
+    enlargedParentInteraction, weightedJointMixedEndpointParentInteraction_zero D.A₀ D.A₁ D.hw]
+
+/-- Verbatim lifted unweighted endpoint parent recovery at `γ = 1`. -/
+theorem enlargedNonunitalWeakHopfRep_completedParent_one
+    (J : Matrix (Fin d_enl) (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) ℂ) (hJ : Jᴴ * J = 1) :
+    (D.enlargedNonunitalWeakHopfRep J hJ).completedParentMatrix 2
+        (D.enlargedParentInteraction J 1) =
+      isometricInteractionExtension J (jointMixedEndpointParentInteraction D.A₀ D.A₁ 1) := by
+  rw [D.enlargedNonunitalWeakHopfRep_completedParent_eq J hJ ⟨zero_le_one, le_rfl⟩,
+    enlargedParentInteraction, weightedJointMixedEndpointParentInteraction_one D.A₀ D.A₁ D.hw]
+
 /-- **Ambient complement of the nonunital averaged support projection:** for every `γ ∈ [0, 1]`,
 `1 - E_nonunital(1 - h_enl) = h_enl` verbatim on `ℂ^{d_enl}`. -/
 theorem enlargedNonunitalWeakHopfRep_one_sub_averageMatrix_support_eq
@@ -526,8 +567,8 @@ theorem continuous_enlargedCompletedParent
     Continuous fun γ : ℝ ↦
       (D.enlargedNonunitalWeakHopfRep J hJ).completedParentMatrix 2
         (D.enlargedParentInteraction J γ) := by
-  have hc_base := continuous_jointMixedEndpointParentInteraction D.A₀ D.A₁
-    D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁
+  have hc_base := continuous_weightedJointMixedEndpointParentInteraction D.A₀ D.A₁
+    D.hw D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁
   have hc_enl : Continuous (D.enlargedParentInteraction J) := by
     unfold enlargedParentInteraction isometricInteractionExtension
     simp only [singleKrausMap_apply]
@@ -544,7 +585,7 @@ theorem enlargedCompletedParent_posSemidef
       (D.enlargedParentInteraction J γ)).PosSemidef := by
   rw [D.enlargedNonunitalWeakHopfRep_completedParent_eq J hJ hγ]
   exact isometricInteractionExtension_posSemidef J hJ
-    (posSemidef_jointMixedEndpointParentInteraction D.A₀ D.A₁ γ)
+    (posSemidef_weightedJointMixedEndpointParentInteraction D.w D.A₀ D.A₁ γ)
 
 /-- Periodic commutation of the enlarged nonunital completed parent Hamiltonian with the total
 weak-Hopf operator `mpo (D.enlargedNonunitalWeakHopfRep J hJ).tensor N` across `[0, 1]` and
@@ -563,7 +604,7 @@ theorem hamiltonian_enlargedCompletedParent_commute_total
   have hcomm := D.hamiltonian_completedParent_commute_total hγ hN
   rw [D.completedParent_eq hγ] at hcomm
   exact commute_hamiltonian_isometricInteractionExtension_mpo_changePhysicalBasis J hJ
-    (posSemidef_jointMixedEndpointParentInteraction D.A₀ D.A₁ γ)
+    (posSemidef_weightedJointMixedEndpointParentInteraction D.w D.A₀ D.A₁ γ)
     D.weakHopfRepresentation.tensor hN hcomm
 
 /-- Periodic commutation of the enlarged nonunital completed parent Hamiltonian with every
@@ -581,7 +622,7 @@ theorem hamiltonian_enlargedCompletedParent_commute_label
   have hcomm := D.hamiltonian_completedParent_commute_label hγ hN a
   rw [D.completedParent_eq hγ] at hcomm
   exact commute_hamiltonian_isometricInteractionExtension_mpo_changePhysicalBasis J hJ
-    (posSemidef_jointMixedEndpointParentInteraction D.A₀ D.A₁ γ) (D.jointMPO a) hN hcomm
+    (posSemidef_weightedJointMixedEndpointParentInteraction D.w D.A₀ D.A₁ γ) (D.jointMPO a) hN hcomm
 
 /-- Exact periodic ground space of the enlarged nonunital completed parent Hamiltonian across
 `[0, 1]` and all `N ≥ 2`: it equals the span of the `s` lifted periodic block states. -/
@@ -597,10 +638,32 @@ theorem ker_hamiltonian_enlargedCompletedParent
   rw [D.enlargedNonunitalWeakHopfRep_completedParent_eq J hJ γ.property,
     enlargedParentInteraction,
     isometricInteractionExtension_ker_eq_map_of_posSemidef J hJ
-      (posSemidef_jointMixedEndpointParentInteraction D.A₀ D.A₁ γ) hN,
-    ker_hamiltonian_translationInvariant_jointMixedEndpointParentInteraction D.A₀ D.A₁
-      D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁ γ hN,
+      (posSemidef_weightedJointMixedEndpointParentInteraction D.w D.A₀ D.A₁ γ) hN,
+    ker_hamiltonian_translationInvariant_weightedJointMixedEndpointParentInteraction D.A₀ D.A₁
+      D.hw D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁ γ hN,
     ← range_blockPeriodicMpvMapES_rotatePhysical]; rfl
+
+/-- Injectivity of the lifted periodic block-state map across `[0, 1]` and all `N ≥ 1`. -/
+theorem blockPeriodicMpvMapES_enlargedInterpolation_injective
+    (J : Matrix (Fin d_enl) (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) ℂ) (hJ : Jᴴ * J = 1)
+    (γ : unitInterval) {N : ℕ} (hN : 1 ≤ N) :
+    Function.Injective (blockPeriodicMpvMapES (D.enlargedInterpolation J γ) N) := by
+  have hJN_inj : Function.Injective
+      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ J)) := by
+    intro u v huv
+    have h1 := congrArg (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ J)ᴴ) huv
+    have hIso : (Matrix.piKronecker fun _ : Fin N ↦ J)ᴴ *
+        (Matrix.piKronecker fun _ : Fin N ↦ J) = 1 := Matrix.IsIsometry.piKronecker fun _ ↦ hJ
+    simpa only [← LinearMap.comp_apply, Matrix.toEuclideanLin, ← Matrix.toLpLin_mul_same,
+      hIso, Matrix.toLpLin_one, LinearMap.id_apply] using h1
+  intro c₁ c₂ hc
+  change blockPeriodicMpvMapES (fun x ↦
+      rotatePhysical J (weightedJointMixedEndpointInterpolation D.w D.A₀ D.A₁ γ x)) N c₁ =
+    blockPeriodicMpvMapES (fun x ↦
+      rotatePhysical J (weightedJointMixedEndpointInterpolation D.w D.A₀ D.A₁ γ x)) N c₂ at hc
+  rw [blockPeriodicMpvMapES_rotatePhysical, blockPeriodicMpvMapES_rotatePhysical] at hc
+  exact blockPeriodicMpvMapES_weightedJointMixedEndpointInterpolation_injective D.A₀ D.A₁
+    D.hw D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁ γ hN (hJN_inj hc)
 
 /-- Constant `s`-fold periodic ground-space degeneracy of the enlarged nonunital completed parent
 Hamiltonian across `[0, 1]` and all `N ≥ 2`. -/
@@ -613,26 +676,11 @@ theorem finrank_ker_hamiltonian_enlargedCompletedParent
           (D.enlargedParentInteraction J γ))).hamiltonian)) = s := by
   have : NeZero N := ⟨by omega⟩
   rw [D.ker_hamiltonian_enlargedCompletedParent J hJ γ hN]
-  have hJN_inj : Function.Injective
-      (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ J)) := by
-    intro u v huv
-    have h1 := congrArg (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ J)ᴴ) huv
-    have hIso : (Matrix.piKronecker fun _ : Fin N ↦ J)ᴴ *
-        (Matrix.piKronecker fun _ : Fin N ↦ J) = 1 := Matrix.IsIsometry.piKronecker fun _ ↦ hJ
-    simpa only [← LinearMap.comp_apply, Matrix.toEuclideanLin, ← Matrix.toLpLin_mul_same,
-      hIso, Matrix.toLpLin_one, LinearMap.id_apply] using h1
-  have hinj : Function.Injective (blockPeriodicMpvMapES (D.enlargedInterpolation J γ) N) := by
-    intro c₁ c₂ hc
-    change blockPeriodicMpvMapES
-        (fun x ↦ rotatePhysical J (jointMixedEndpointInterpolation D.A₀ D.A₁ γ x)) N c₁ =
-      blockPeriodicMpvMapES
-        (fun x ↦ rotatePhysical J (jointMixedEndpointInterpolation D.A₀ D.A₁ γ x)) N c₂ at hc
-    rw [blockPeriodicMpvMapES_rotatePhysical, blockPeriodicMpvMapES_rotatePhysical] at hc
-    exact blockPeriodicMpvMapES_jointMixedEndpointInterpolation_injective D.A₀ D.A₁
-      D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁ γ (by omega) (hJN_inj hc)
   change Module.finrank ℂ
     (LinearMap.range (blockPeriodicMpvMapES (D.enlargedInterpolation J γ) N).toLinearMap) = s
-  rw [LinearMap.finrank_range_of_inj hinj]; simp
+  rw [LinearMap.finrank_range_of_inj
+    (D.blockPeriodicMpvMapES_enlargedInterpolation_injective J hJ γ (by omega))]
+  simp
 
 /-- Continuity of the periodic ground-space orthogonal projection of the enlarged nonunital
 completed parent Hamiltonian across `[0, 1]` for every `N ≥ 2`. -/
@@ -645,40 +693,23 @@ theorem continuous_ker_hamiltonian_enlargedCompletedParent_starProjection
         ((D.enlargedNonunitalWeakHopfRep J hJ).completedParentMatrix 2
           (D.enlargedParentInteraction J γ))).hamiltonian)).starProjection := by
   have : NeZero N := ⟨by omega⟩
-  have hbase := continuous_jointMixedEndpointParentInteraction_groundSpace_starProjection
-    D.A₀ D.A₁ D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁ hN
-  have hfun :
-      (fun γ : unitInterval ↦ (LinearMap.ker (Matrix.toEuclideanLin (translationInvariant N
-          ((D.enlargedNonunitalWeakHopfRep J hJ).completedParentMatrix 2
-            (D.enlargedParentInteraction J γ))).hamiltonian)).starProjection) =
-        fun γ : unitInterval ↦
-          (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ J)).toContinuousLinearMap.comp
-            (((LinearMap.ker (Matrix.toEuclideanLin (translationInvariant N
-              (jointMixedEndpointParentInteraction D.A₀ D.A₁ γ)).hamiltonian)).starProjection).comp
-              (Matrix.toEuclideanLin
-                (Matrix.piKronecker fun _ : Fin N ↦ J)).adjoint.toContinuousLinearMap) := by
-    funext γ
-    rw [D.enlargedNonunitalWeakHopfRep_completedParent_eq J hJ γ.property,
-      enlargedParentInteraction,
-      isometricInteractionExtension_ker_eq_map_of_posSemidef J hJ
-        (posSemidef_jointMixedEndpointParentInteraction D.A₀ D.A₁ γ) hN,
-      starProjection_map_piKronecker_isometry J hJ N]
-  rw [hfun]
-  let L := (Matrix.toEuclideanLin (Matrix.piKronecker fun _ : Fin N ↦ J)).toContinuousLinearMap
-  let R := (Matrix.toEuclideanLin
-    (Matrix.piKronecker fun _ : Fin N ↦ J)).adjoint.toContinuousLinearMap
-  have hcontR : Continuous fun P :
-      EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) N) →L[ℂ]
-        EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) N) ↦ L.comp (P.comp R) :=
-    (ContinuousLinearMap.compL ℂ
-      (EuclideanSpace ℂ (Cfg d_enl N))
-      (EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) N))
-      (EuclideanSpace ℂ (Cfg d_enl N)) L).continuous.comp
-      (((ContinuousLinearMap.compL ℂ
-        (EuclideanSpace ℂ (Cfg d_enl N))
-        (EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) N))
-        (EuclideanSpace ℂ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) N))).flip R).continuous)
-  exact hcontR.comp hbase
+  have hcontA (x : Fin s) :
+      Continuous fun γ : unitInterval ↦ D.enlargedInterpolation J γ x := by
+    have hq (q) : Continuous fun γ : unitInterval ↦
+        weightedJointMixedEndpointInterpolation D.w D.A₀ D.A₁ γ x q :=
+      (continuous_apply q).comp ((continuous_apply x).comp
+        ((continuous_weightedJointMixedEndpointInterpolation D.A₀ D.A₁ D.w).comp
+          continuous_subtypeVal))
+    refine continuous_pi fun i ↦ ?_
+    simp only [enlargedInterpolation, rotatePhysical_apply]
+    fun_prop
+  refine (ContinuousLinearMap.continuous_injectiveRangeProjector
+    (fun γ : unitInterval ↦ blockPeriodicMpvMapES (D.enlargedInterpolation J γ) N)
+    (continuous_blockPeriodicMpvMapES_family _ hcontA N)
+    (fun γ ↦ D.blockPeriodicMpvMapES_enlargedInterpolation_injective J hJ γ
+      (by omega))).congr fun γ ↦ ?_
+  rw [ContinuousLinearMap.injectiveRangeProjector_eq_starProjection,
+    D.ker_hamiltonian_enlargedCompletedParent J hJ γ hN]
 
 /-- **Uniform `[0, 1]` spectral gap (`0 < δ ≤ 1`)** of the enlarged nonunital completed parent
 Hamiltonian above ground energy `0` for all ring lengths `N ≥ 2`. -/
@@ -689,8 +720,8 @@ theorem exists_uniform_enlargedCompletedParent_gap
       IsGapped (translationInvariant N
         ((D.enlargedNonunitalWeakHopfRep J hJ).completedParentMatrix 2
           (D.enlargedParentInteraction J γ))).hamiltonian 0 δ := by
-  obtain ⟨δ, hδ, hGap⟩ := exists_uniform_jointMixedEndpointParentInteraction_gap
-    D.A₀ D.A₁ D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁
+  obtain ⟨δ, hδ, hGap⟩ := exists_uniform_weightedJointMixedEndpointParentInteraction_gap
+    D.A₀ D.A₁ D.hw D.hSpan₀ D.hSpan₁ D.hD₀ D.hD₁
   obtain ⟨x₀, _, _⟩ := D.hM_pos D.unit
   refine ⟨min δ 1, lt_min hδ one_pos, min_le_right δ 1, fun γ N hN ↦ ⟨?_, fun μ hμ ↦ ?_⟩⟩
   · have : NeZero N := ⟨by omega⟩
@@ -705,7 +736,8 @@ theorem exists_uniform_enlargedCompletedParent_gap
       enlargedParentInteraction] at hμ
     simpa only [zero_add, Complex.ofReal_zero] using
       isometricInteractionExtension_eigenvalue_gap J hJ
-        (posSemidef_jointMixedEndpointParentInteraction D.A₀ D.A₁ γ) hN (hGap γ N hN) μ hμ
+        (posSemidef_weightedJointMixedEndpointParentInteraction D.w D.A₀ D.A₁ γ) hN
+        (hGap γ N hN) μ hμ
 
 /-! ### Canonical enlargement 1: zero-padded spectator physical space -/
 
@@ -721,14 +753,16 @@ def paddedNonunitalWeakHopfRep (e₀ e₁ : ℕ) :
     (commonFixedPointInclusion_isometry (jointMixedPhysicalDim d₀ d₁ D₀ D₁) e₀ e₁)
 
 /-- Its operator tensor equals `changePhysicalBasis (commonFixedPointInclusion _ e₀ e₁)` of the
-block-sum `jointMixedMPO` verbatim. -/
+diagonally weighted block-sum `jointMixedMPO` verbatim. -/
 theorem paddedNonunitalWeakHopfRep_tensor (e₀ e₁ : ℕ) :
     (D.paddedNonunitalWeakHopfRep e₀ e₁).tensor =
       changePhysicalBasis
         (commonFixedPointInclusion (jointMixedPhysicalDim d₀ d₁ D₀ D₁) e₀ e₁)
-        (jointMixedMPO (MPOTensor.blockSum D.O₀) (MPOTensor.blockSum D.O₁)
-          (jointBlockSumAnalysis D.VA₀) (jointBlockSumAnalysis D.VA₁)
-          (jointBlockSumSynthesis D.WA₀) (jointBlockSumSynthesis D.WA₁)) :=
+        (fun pq ↦
+          jointWeightScale (d₀ := d₀) (d₁ := d₁) (D₀ := D₀) (D₁ := D₁) D.w pq.1 pq.2 •
+            jointMixedMPO (MPOTensor.blockSum D.O₀) (MPOTensor.blockSum D.O₁)
+              (jointBlockSumAnalysis D.VA₀) (jointBlockSumAnalysis D.VA₁)
+              (jointBlockSumSynthesis D.WA₀) (jointBlockSumSynthesis D.WA₁) pq) :=
   D.enlargedNonunitalWeakHopfRep_tensor _ _
 
 /-- Whenever either spectator summand is nonempty (`0 < e₀ ∨ 0 < e₁`), no unital
@@ -738,11 +772,9 @@ theorem paddedNonunitalWeakHopfRep_tensor_ne_unital
     (e₀ e₁ : ℕ) (he : 0 < e₀ ∨ 0 < e₁)
     (W : WeakHopfRepresentation H' ((jointMixedPhysicalDim d₀ d₁ D₀ D₁ + e₀) + e₁)
       ((∑ a, D.χ₀ a) + (∑ a, D.χ₁ a))) :
-    (D.paddedNonunitalWeakHopfRep e₀ e₁).tensor ≠ W.tensor := by
-  rw [paddedNonunitalWeakHopfRep, enlargedNonunitalWeakHopfRep,
-    D.weakHopfRepresentation.isometricLift_tensor]
-  exact W.changePhysicalBasis_ne_tensor_of_lt _ (commonFixedPointInclusion_isometry ..)
-    (by omega) D.weakHopfRepresentation.tensor
+    (D.paddedNonunitalWeakHopfRep e₀ e₁).tensor ≠ W.tensor :=
+  D.enlargedNonunitalWeakHopfRep_tensor_ne_unital_of_lt _
+    (commonFixedPointInclusion_isometry ..) (by omega) W
 
 /-- Verbatim `[0, 1]` completed parent recovery on the zero-padded spectator space. -/
 theorem paddedNonunitalWeakHopfRep_completedParent_eq (e₀ e₁ : ℕ)
@@ -753,6 +785,26 @@ theorem paddedNonunitalWeakHopfRep_completedParent_eq (e₀ e₁ : ℕ)
       D.enlargedParentInteraction
         (commonFixedPointInclusion (jointMixedPhysicalDim d₀ d₁ D₀ D₁) e₀ e₁) γ :=
   D.enlargedNonunitalWeakHopfRep_completedParent_eq _ _ hγ
+
+/-- Verbatim lifted unweighted endpoint parent recovery at `γ = 0` on the zero-padded space. -/
+theorem paddedNonunitalWeakHopfRep_completedParent_zero (e₀ e₁ : ℕ) :
+    (D.paddedNonunitalWeakHopfRep e₀ e₁).completedParentMatrix 2
+        (D.enlargedParentInteraction
+          (commonFixedPointInclusion (jointMixedPhysicalDim d₀ d₁ D₀ D₁) e₀ e₁) 0) =
+      isometricInteractionExtension
+        (commonFixedPointInclusion (jointMixedPhysicalDim d₀ d₁ D₀ D₁) e₀ e₁)
+        (jointMixedEndpointParentInteraction D.A₀ D.A₁ 0) :=
+  D.enlargedNonunitalWeakHopfRep_completedParent_zero _ _
+
+/-- Verbatim lifted unweighted endpoint parent recovery at `γ = 1` on the zero-padded space. -/
+theorem paddedNonunitalWeakHopfRep_completedParent_one (e₀ e₁ : ℕ) :
+    (D.paddedNonunitalWeakHopfRep e₀ e₁).completedParentMatrix 2
+        (D.enlargedParentInteraction
+          (commonFixedPointInclusion (jointMixedPhysicalDim d₀ d₁ D₀ D₁) e₀ e₁) 1) =
+      isometricInteractionExtension
+        (commonFixedPointInclusion (jointMixedPhysicalDim d₀ d₁ D₀ D₁) e₀ e₁)
+        (jointMixedEndpointParentInteraction D.A₀ D.A₁ 1) :=
+  D.enlargedNonunitalWeakHopfRep_completedParent_one _ _
 
 /-- Periodic commutation on the zero-padded spectator space with the total weak-Hopf MPO. -/
 theorem hamiltonian_paddedCompletedParent_commute_total (e₀ e₁ : ℕ)

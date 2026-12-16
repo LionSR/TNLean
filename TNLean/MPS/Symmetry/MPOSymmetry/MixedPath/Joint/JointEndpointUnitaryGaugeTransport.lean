@@ -395,6 +395,52 @@ section VirtualGaugeWeakHopfRescue
 variable {d₀ d₁ r s : ℕ} {χ₀ χ₁ : Fin r → ℕ} {D₀ D₁ : Fin s → ℕ}
   {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
 
+private theorem exists_unitChannel_actionGauge {D' : Fin s → ℕ} {χ : Fin r → ℕ} {unit : Fin r}
+    (hχu : χ unit = 1) (X : ∀ a, GL (Fin (χ a)) ℂ)
+    (VA : ∀ a x y, Fin (M a x y) → Matrix (Fin (D' y)) (Fin (χ a * D' x)) ℂ)
+    (WA : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ a * D' x)) (Fin (D' y)) ℂ)
+    (hVA_unit : ∀ x μ r' k α,
+      VA unit x x μ r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0)
+    (hWA_unit : ∀ x μ α k r',
+      WA unit x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0) :
+    ∃ G : ∀ a x y, GL (Fin (M a x y)) ℂ,
+      (∀ x μ r' k α, blockMultGaugeAnalysis G (virtualBondGaugeActionAnalysis X VA)
+          unit x x μ r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0) ∧
+      (∀ x μ α k r', blockMultGaugeSynthesis G (virtualBondGaugeActionSynthesis X WA)
+          unit x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0) := by
+  let u₀ : Fin (χ unit) := ⟨0, by omega⟩
+  have hu : ∀ u : Fin (χ unit), u = u₀ := fun u ↦ Fin.ext (by omega)
+  have hmul : (X unit).val u₀ u₀ * (X unit)⁻¹.val u₀ u₀ = 1 := by
+    have h1 := congrFun (congrFun (X unit).mul_inv u₀) u₀
+    rw [Matrix.mul_apply, Matrix.one_apply_eq,
+      Finset.sum_eq_single u₀ (fun u _ hne ↦ absurd (hu u) hne) (by simp)] at h1
+    exact h1
+  set z : ℂ := (X unit).val u₀ u₀
+  have hz : z ≠ 0 := left_ne_zero_of_mul_eq_one hmul
+  have hinv : (X unit)⁻¹.val u₀ u₀ = z⁻¹ := (inv_eq_of_mul_eq_one_right hmul).symm
+  have hX_u : (X unit).val = z • 1 := Matrix.ext fun u v ↦ by rw [hu u, hu v]; simp [z]
+  have hXi_u : (X unit)⁻¹.val = z⁻¹ • 1 := Matrix.ext fun u v ↦ by rw [hu u, hu v]; simp [hinv]
+  let G : ∀ a x y, GL (Fin (M a x y)) ℂ := fun a x y ↦
+    if a = unit then Units.mk (z⁻¹ • 1) (z • 1)
+      (by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hz, one_smul,
+        Matrix.one_mul])
+      (by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hz, one_smul,
+        Matrix.one_mul])
+    else 1
+  refine ⟨G, fun x μ r' k α ↦ ?_, fun x μ α k r' ↦ ?_⟩
+  · have h1 : blockMultGaugeAnalysis G (virtualBondGaugeActionAnalysis X VA) unit x x μ =
+        z⁻¹ • (VA unit x x μ * kronId (X unit).val (D' x)) := by
+      simp [blockMultGaugeAnalysis, G, Matrix.one_apply, virtualBondGaugeActionAnalysis]
+    rw [h1, hX_u, kronId_smul_one, Matrix.mul_smul, Matrix.mul_one, smul_smul,
+      inv_mul_cancel₀ hz, one_smul]
+    exact hVA_unit x μ r' k α
+  · have h1 : blockMultGaugeSynthesis G (virtualBondGaugeActionSynthesis X WA) unit x x μ =
+        z • (kronId (X unit)⁻¹.val (D' x) * WA unit x x μ) := by
+      simp [blockMultGaugeSynthesis, G, Matrix.one_apply, virtualBondGaugeActionSynthesis]
+    rw [h1, hXi_u, kronId_smul_one, Matrix.smul_mul, Matrix.one_mul, smul_smul,
+      mul_inv_cancel₀ hz, one_smul]
+    exact hWA_unit x μ α k r'
+
 /-- **Virtual-bond non-unitarity rescue for weighted `C*`-weak-Hopf realizations.**
 Given raw non-unitary endpoint MPOs `O₀, O₁` that are virtually gauge-equivalent (`X₀, X₁`) to
 column-unitary MPOs, raw non-isometric fusion and action maps, `IsBlockScalarPhysicalGram` on
@@ -538,7 +584,7 @@ theorem exists_weightedBNSWeakHopf_of_virtualGauge_unitary
       (∀ a x y μ, VA₀' a x y μ = (WA₀' a x y μ)ᴴ) ∧
       (∀ a x y μ, VA₁' a x y μ = (WA₁' a x y μ)ᴴ) ∧
       ∃ F : WeightedFrobeniusReciprocity B (multiBlockNimVec N M),
-        let W := WeightedJointMixedFusionData.ofWeightedFrobeniusReciprocity F
+        let W := JointMixedFusionData.ofWeightedFrobeniusReciprocity F
         IsBNSWeakHopfData W.boundaryStar W.weakHopfRepresentation.pullThrough
           W.weakHopfRepresentation.integral := by
   have hk_e : ∀ a : Fin r, Fin (N a (dual a) unit) :=
@@ -549,83 +595,23 @@ theorem exists_weightedBNSWeakHopf_of_virtualGauge_unitary
   have hPer₁ : MPOTensor.IsPeriodicAdjointFamily O₁ dual :=
     exists_isPeriodicAdjointFamily_of_virtualGauge_unitary hN.dual_dual hNorm₁ hχ₁_unit hO₁_unit
       hF₁ hk_e X₁ hO₁_col
-  -- Normalize `VA` and `WA` on the unit channel via a scalar action-multiplicity gauge on `unit`,
-  -- keeping `O₀'`, `O₁'`, and whitened fusion maps unchanged while restoring `hVA_unit/hWA_unit`.
-  have hX_scalar {χu : ℕ} (hχu : χu = 1) (X : GL (Fin χu) ℂ) :
-      ∃ z : ℂ, z ≠ 0 ∧ X.val = z • 1 ∧ X⁻¹.val = z⁻¹ • 1 := by
-    let u₀ : Fin χu := ⟨0, by omega⟩
-    have hu : ∀ u : Fin χu, u = u₀ := fun u ↦ Fin.ext (by omega)
-    have hmul : X.val u₀ u₀ * X⁻¹.val u₀ u₀ = 1 := by
-      have h1 := congrFun (congrFun X.mul_inv u₀) u₀
-      rw [Matrix.mul_apply, Matrix.one_apply_eq,
-        Finset.sum_eq_single u₀ (fun u _ hne ↦ absurd (hu u) hne) (by simp)] at h1
-      exact h1
-    have hz : X.val u₀ u₀ ≠ 0 := left_ne_zero_of_mul_eq_one hmul
-    have hinv : X⁻¹.val u₀ u₀ = (X.val u₀ u₀)⁻¹ := (inv_eq_of_mul_eq_one_right hmul).symm
-    refine ⟨X.val u₀ u₀, hz, Matrix.ext fun u v ↦ ?_, Matrix.ext fun u v ↦ ?_⟩
-    · rw [hu u, hu v]; simp
-    · rw [hu u, hu v]; simp [hinv]
-  obtain ⟨z₀, hz₀, hX₀_u, hX₀i_u⟩ := hX_scalar hχ₀_unit (X₀ unit)
-  obtain ⟨z₁, hz₁, hX₁_u, hX₁i_u⟩ := hX_scalar hχ₁_unit (X₁ unit)
-  let G₀u : ∀ a x y, GL (Fin (M a x y)) ℂ := fun a x y ↦
-    if a = unit then Units.mk (z₀⁻¹ • 1) (z₀ • 1)
-      (by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hz₀, one_smul,
-        Matrix.one_mul])
-      (by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hz₀, one_smul,
-        Matrix.one_mul])
-    else 1
-  let G₁u : ∀ a x y, GL (Fin (M a x y)) ℂ := fun a x y ↦
-    if a = unit then Units.mk (z₁⁻¹ • 1) (z₁ • 1)
-      (by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ hz₁, one_smul,
-        Matrix.one_mul])
-      (by rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ hz₁, one_smul,
-        Matrix.one_mul])
-    else 1
+  obtain ⟨G₀u, hVA₀u_unit, hWA₀u_unit⟩ :=
+    exists_unitChannel_actionGauge hχ₀_unit X₀ VA₀ WA₀ hVA₀_unit hWA₀_unit
+  obtain ⟨G₁u, hVA₁u_unit, hWA₁u_unit⟩ :=
+    exists_unitChannel_actionGauge hχ₁_unit X₁ VA₁ WA₁ hVA₁_unit hWA₁_unit
+  have hNorm₀' := fun a ↦ isNormal_virtualBondGaugeMPO (X₀ a) (hNorm₀ a)
+  have hNorm₁' := fun a ↦ isNormal_virtualBondGaugeMPO (X₁ a) (hNorm₁ a)
+  have hDist₀' := blocksNotGaugePhaseEquiv_virtualBondGaugeMPO hDistinct₀ X₀
+  have hDist₁' := blocksNotGaugePhaseEquiv_virtualBondGaugeMPO hDistinct₁ X₁
+  have hF₀t := isBiorthogonalDecomposition_virtualBondGaugeFusion hF₀ X₀
+  have hF₁t := isBiorthogonalDecomposition_virtualBondGaugeFusion hF₁ X₁
   let VA₀u := blockMultGaugeAnalysis G₀u (virtualBondGaugeActionAnalysis X₀ VA₀)
   let WA₀u := blockMultGaugeSynthesis G₀u (virtualBondGaugeActionSynthesis X₀ WA₀)
   let VA₁u := blockMultGaugeAnalysis G₁u (virtualBondGaugeActionAnalysis X₁ VA₁)
   let WA₁u := blockMultGaugeSynthesis G₁u (virtualBondGaugeActionSynthesis X₁ WA₁)
-  have hVA₀u_unit : ∀ x μ r' k α,
-      VA₀u unit x x μ r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0 := by
-    intro x μ r' k α
-    have h1 : VA₀u unit x x μ = z₀⁻¹ • (VA₀ unit x x μ * kronId (X₀ unit).val (D₀ x)) := by
-      simp [VA₀u, blockMultGaugeAnalysis, G₀u, Matrix.one_apply, virtualBondGaugeActionAnalysis]
-    rw [h1, hX₀_u, kronId_smul_one, Matrix.mul_smul, Matrix.mul_one, smul_smul,
-      inv_mul_cancel₀ hz₀, one_smul]
-    exact hVA₀_unit x μ r' k α
-  have hWA₀u_unit : ∀ x μ α k r',
-      WA₀u unit x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0 := by
-    intro x μ α k r'
-    have h1 : WA₀u unit x x μ = z₀ • (kronId (X₀ unit)⁻¹.val (D₀ x) * WA₀ unit x x μ) := by
-      simp [WA₀u, blockMultGaugeSynthesis, G₀u, Matrix.one_apply, virtualBondGaugeActionSynthesis]
-    rw [h1, hX₀i_u, kronId_smul_one, Matrix.smul_mul, Matrix.one_mul, smul_smul,
-      mul_inv_cancel₀ hz₀, one_smul]
-    exact hWA₀_unit x μ α k r'
-  have hVA₁u_unit : ∀ x μ r' k α,
-      VA₁u unit x x μ r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0 := by
-    intro x μ r' k α
-    have h1 : VA₁u unit x x μ = z₁⁻¹ • (VA₁ unit x x μ * kronId (X₁ unit).val (D₁ x)) := by
-      simp [VA₁u, blockMultGaugeAnalysis, G₁u, Matrix.one_apply, virtualBondGaugeActionAnalysis]
-    rw [h1, hX₁_u, kronId_smul_one, Matrix.mul_smul, Matrix.mul_one, smul_smul,
-      inv_mul_cancel₀ hz₁, one_smul]
-    exact hVA₁_unit x μ r' k α
-  have hWA₁u_unit : ∀ x μ α k r',
-      WA₁u unit x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0 := by
-    intro x μ α k r'
-    have h1 : WA₁u unit x x μ = z₁ • (kronId (X₁ unit)⁻¹.val (D₁ x) * WA₁ unit x x μ) := by
-      simp [WA₁u, blockMultGaugeSynthesis, G₁u, Matrix.one_apply, virtualBondGaugeActionSynthesis]
-    rw [h1, hX₁i_u, kronId_smul_one, Matrix.smul_mul, Matrix.one_mul, smul_smul,
-      mul_inv_cancel₀ hz₁, one_smul]
-    exact hWA₁_unit x μ α k r'
   have hEq'' : ActionLMatrixGaugeEquiv
-      (orthonormalizeFusionWF hd₀ hDim₀
-        (fun a ↦ isNormal_virtualBondGaugeMPO (X₀ a) (hNorm₀ a))
-        (blocksNotGaugePhaseEquiv_virtualBondGaugeMPO hDistinct₀ X₀) hO₀_col
-        (isBiorthogonalDecomposition_virtualBondGaugeFusion hF₀ X₀)) VA₀u WA₀u
-      (orthonormalizeFusionWF hd₁ hDim₁
-        (fun a ↦ isNormal_virtualBondGaugeMPO (X₁ a) (hNorm₁ a))
-        (blocksNotGaugePhaseEquiv_virtualBondGaugeMPO hDistinct₁ X₁) hO₁_col
-        (isBiorthogonalDecomposition_virtualBondGaugeFusion hF₁ X₁)) VA₁u WA₁u :=
+      (orthonormalizeFusionWF hd₀ hDim₀ hNorm₀' hDist₀' hO₀_col hF₀t) VA₀u WA₀u
+      (orthonormalizeFusionWF hd₁ hDim₁ hNorm₁' hDist₁' hO₁_col hF₁t) VA₁u WA₁u :=
     ActionLMatrixGaugeEquiv.trans
       ⟨G₀u, fun a b c x y z i j k μ ↦ MPOTensor.actionLMatrix_actionRegauge _ _ _ G₀u
         a b c x y z i j k μ⟩
@@ -635,19 +621,13 @@ theorem exists_weightedBNSWeakHopf_of_virtualGauge_unitary
   obtain ⟨VA₀', WA₀', VA₁', WA₁', hA₀', hA₁', hL', hVA₀'_unit, hWA₀'_unit, hVA₁'_unit, hWA₁'_unit,
       hIsoF₀', hIsoF₁', hIsoA₀', hIsoA₁', F, hBNS⟩ :=
     exists_weightedBNSWeakHopf_of_whitened_actionLMatrixGaugeEquiv hd₀ hd₁ hD₀ hD₁ hDim₀ hDim₁
-      (fun a ↦ isNormal_virtualBondGaugeMPO (X₀ a) (hNorm₀ a))
-      (fun a ↦ isNormal_virtualBondGaugeMPO (X₁ a) (hNorm₁ a))
-      (blocksNotGaugePhaseEquiv_virtualBondGaugeMPO hDistinct₀ X₀)
-      (blocksNotGaugePhaseEquiv_virtualBondGaugeMPO hDistinct₁ X₁)
-      hM_pos hN hχ₀_unit hχ₁_unit
+      hNorm₀' hNorm₁' hDist₀' hDist₁' hM_pos hN hχ₀_unit hχ₁_unit
       (fun i j ↦ by simp only [virtualBondGaugeMPO, hO₀_unit i j]; split_ifs <;> simp)
       (fun i j ↦ by simp only [virtualBondGaugeMPO, hO₁_unit i j]; split_ifs <;> simp)
       hM_unit
       (virtualBondGaugeFusionAnalysis X₀ VF₀) (virtualBondGaugeFusionSynthesis X₀ WF₀)
       (virtualBondGaugeFusionAnalysis X₁ VF₁) (virtualBondGaugeFusionSynthesis X₁ WF₁)
-      VA₀u WA₀u VA₁u WA₁u hVA₀u_unit hWA₀u_unit hVA₁u_unit hWA₁u_unit
-      (isBiorthogonalDecomposition_virtualBondGaugeFusion hF₀ X₀)
-      (isBiorthogonalDecomposition_virtualBondGaugeFusion hF₁ X₁)
+      VA₀u WA₀u VA₁u WA₁u hVA₀u_unit hWA₀u_unit hVA₁u_unit hWA₁u_unit hF₀t hF₁t
       (fun a x ↦ IsBiorthogonalDecomposition.blockMultGauge
         (isBiorthogonalDecomposition_virtualBondGaugeAction hA₀ X₀) G₀u a x)
       (fun a x ↦ IsBiorthogonalDecomposition.blockMultGauge
@@ -656,14 +636,8 @@ theorem exists_weightedBNSWeakHopf_of_virtualGauge_unitary
   exact ⟨fun a L ↦ mpo_virtualBondGaugeMPO (X₀ a) (O₀ a) L,
     fun a L ↦ mpo_virtualBondGaugeMPO (X₁ a) (O₁ a) L, hPer₀, hPer₁,
     _, _, _, _, VA₀', WA₀', VA₁', WA₁',
-    (orthonormalizeFusion hd₀ hDim₀
-      (fun a ↦ isNormal_virtualBondGaugeMPO (X₀ a) (hNorm₀ a))
-      (blocksNotGaugePhaseEquiv_virtualBondGaugeMPO hDistinct₀ X₀) hO₀_col
-      (isBiorthogonalDecomposition_virtualBondGaugeFusion hF₀ X₀)).1,
-    (orthonormalizeFusion hd₁ hDim₁
-      (fun a ↦ isNormal_virtualBondGaugeMPO (X₁ a) (hNorm₁ a))
-      (blocksNotGaugePhaseEquiv_virtualBondGaugeMPO hDistinct₁ X₁) hO₁_col
-      (isBiorthogonalDecomposition_virtualBondGaugeFusion hF₁ X₁)).1,
+    (orthonormalizeFusion hd₀ hDim₀ hNorm₀' hDist₀' hO₀_col hF₀t).1,
+    (orthonormalizeFusion hd₁ hDim₁ hNorm₁' hDist₁' hO₁_col hF₁t).1,
     hA₀', hA₁', hL', hVA₀'_unit, hWA₀'_unit, hVA₁'_unit, hWA₁'_unit,
     hIsoF₀', hIsoF₁', hIsoA₀', hIsoA₁', F, hBNS⟩
 

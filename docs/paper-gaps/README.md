@@ -1141,7 +1141,8 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   `S(X) = (σ X)†` when `∑_x M_{a,x,y} ≠ χ₀(a)` or `∑_y M_{a,x,y} ≠ χ₁(a)`
   (`JointMixedWeakHopfObstruction.lean`), and constructs the weighted BNS
   `C*`-weak-Hopf antipode `S_w(T^{(p,q)}) = (w(p)/w(q)) (T^{(q,p)})†` via
-  diagonal physical-letter rescaling (`JointMixedWeakHopfWeighted.lean`),
+  diagonal physical-letter rescaling in unified `JointMixedFusionData`
+  (`JointMixedWeakHopfRealization.lean`),
   deriving all 15 BNS axioms automatically from weighted unitary Frobenius
   reciprocity (`JointMixedWeakHopfWeightedAxioms.lean`), derives all weighted
   Frobenius reciprocity data, completeness, unitary bond gauges, unit fusion
@@ -1166,8 +1167,8 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   isometries, zero-padded spectator inclusions, polar-to-original ambient
   inclusions, and enlarged `Rep(S₃)` regular-module spaces with
   strict-enlargement unital obstruction and uniform `[0, 1]` gap `0 < δ ≤ 1`
-  (`JointWeightedNonunitalEnlargedWeakHopf.lean`,
-  `JointWeightedPolarEnlargedWeakHopf.lean`). Non-scalar endpoint physical Gram matrices
+  (`JointNonunitalEnlargedWeakHopf.lean`,
+  `JointPolarEnlargedWeakHopf.lean`, `JointRepS3WeakHopfParent.lean`). Non-scalar endpoint physical Gram matrices
   remain genuinely obstructed for the literal mixed MPO.
 
 - `glm23_reps3_z3_table.tex` records that the printed action of `ψ` in the
@@ -1273,15 +1274,16 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   `C*`-weak-Hopf antipode and automatic derivation of weighted Frobenius
   reciprocity and Perron–Frobenius weights from raw gauge-equivalent `L`-matrices
   under block-scalar physical Gram and unitary normal periodic-adjoint MPOs
-  (`JointMixedWeakHopfWeighted*.lean`, `JointBlockActionGram.lean`,
+  (`JointMixedWeakHopfRealization.lean`, `JointMixedWeakHopfWeightedAxioms.lean`,
+  `JointMixedWeakHopfWeightedDerivation.lean`, `JointBlockActionGram.lean`,
   `JointWeightedSliceAdjoint.lean`, `JointMixedWeakHopfRepS3.lean`,
   `FusionWeightedWeakHopfRealization.lean`), and weighted parent paths, completed
   weighted weak-Hopf parent recovery, and nonunital enlarged-space weighted
   realizations along arbitrary physical isometries, zero-padded spectators,
   polar-to-original ambient inclusions, and enlarged `Rep(S₃)` regular-module
   spaces (`JointWeightedMixedPathGap.lean`, `JointWeightedWeakHopfParent.lean`,
-  `JointWeightedNonunitalEnlargedWeakHopf.lean`,
-  `JointWeightedPolarEnlargedWeakHopf.lean`). The unrestricted
+  `JointNonunitalEnlargedWeakHopf.lean`,
+  `JointPolarEnlargedWeakHopf.lean`, `JointRepS3WeakHopfParent.lean`). The unrestricted
   adjoint-closure-free commutation statement remains open.
 - `glm23_fibonacci_module_rank_scope.tex` records that the source's claim that
   the Fibonacci algebra has only the two-block invariant subspace is
