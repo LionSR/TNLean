@@ -10,7 +10,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionUnconditionalPh
 # Unconditional Haar cointegral and local Ocneanu rigidity on every fusion ring
 
 Eliminates the unitarizability and `HasHaarCointegral` restrictions of
-`FusionSingleBlockOcneanuRigidity` and `FusionUnconditionalPhaseClassification` for every fusion
+`FusionHaarCointegral` and `FusionUnconditionalPhaseClassification` for every fusion
 ring `MPOTensor.IsFusionRing Nf e dual`, arbitrary action multiplicities `m : Fin r → ℕ`,
 arbitrary fusion `F`-symbols `F : FusionFSymbols Nf` (no unitarity or normalization), and arbitrary
 `L ∈ SingleBlockCoupledPentagonLocus (m := m) F` (no unitarity or unitarizability) via the `s = 1`
@@ -172,65 +172,62 @@ private theorem trace_S2_comp_PR_eq_int_single
     exact hz
   have hdual_m : ∀ a, m (dual a) = m a :=
     (eq_one_and_dual_eq_of_isFusionRing_pos hd.hN hm (fun a b ↦ hd.mem_locus.1 a b 0 0)).2
+  have hDpos : 0 < singleBlockDimSq m := singleBlockDimSq_pos (hm e)
   have hτ_coprod : ∀ X, hd.dualConv τ τ X = τ X := fun X ↦ by
     have hL : hd.dualConv τ τ X =
-        singleBlockPairTraceState
-          (singleBlockCoprod L (fun a b ↦ K a b 0 0) (mbSingleToAlg X)) := by
+        weightedPairBlockTrace (singleBlockWeight m) 0
+          (multiBlockExtCoprod (toMultiBlockLSymbols L) K (mbSingleToExtAlg X)) := by
       dsimp only [dualConv, τ]
       simp_rw [mbSingleTraceState_unit]
       rw [Fintype.sum_sigma]; simp only [Fintype.sum_prod_type]
-      simp only [singleBlockPairTraceState, mul_inv, Finset.mul_sum]
+      simp only [weightedPairBlockTrace, Fin.sum_univ_one, singleBlockWeight,
+        Complex.ofReal_natCast, Complex.ofReal_mul, Complex.ofReal_inv, div_eq_inv_mul]
       refine Finset.sum_congr rfl fun a _ ↦ ?_
-      have hinner : (∑ p₁ : MultiBlockWeakHopfIdx (singleMBMult m) a,
-          ∑ p₂ : MultiBlockWeakHopfIdx (singleMBMult m) a,
-          ∑ q : MultiBlockWeakHopfBasisIdx (singleMBMult m),
-            hd.coprodCoeff X ⟨a, p₁, p₂⟩ q *
-              ((singleBlockDimSq m : ℂ)⁻¹ * if p₁ = p₂ then (m a : ℂ) else 0) *
-              ((singleBlockDimSq m : ℂ)⁻¹ * if q.2.1 = q.2.2 then (m q.1 : ℂ) else 0)) =
-          ∑ b : Fin r, (singleBlockDimSq m : ℂ)⁻¹ * (singleBlockDimSq m : ℂ)⁻¹ *
-            ((m a : ℂ) * (m b : ℂ) *
-              (singleBlockCoprod L (fun a b ↦ K a b 0 0) (mbSingleToAlg X) a b).trace) := by
-        have hdiag1 : ∀ p₁ : MultiBlockWeakHopfIdx (singleMBMult m) a,
-            (∑ p₂ : MultiBlockWeakHopfIdx (singleMBMult m) a,
-              ∑ q : MultiBlockWeakHopfBasisIdx (singleMBMult m),
-                hd.coprodCoeff X ⟨a, p₁, p₂⟩ q *
-                  ((singleBlockDimSq m : ℂ)⁻¹ * if p₁ = p₂ then (m a : ℂ) else 0) *
-                  ((singleBlockDimSq m : ℂ)⁻¹ * if q.2.1 = q.2.2 then (m q.1 : ℂ) else 0)) =
-            ∑ b : Fin r, ∑ q₁ : MultiBlockWeakHopfIdx (singleMBMult m) b,
-              hd.coprod X a b (p₁, q₁) (p₁, q₁) *
-                ((singleBlockDimSq m : ℂ)⁻¹ * (m a : ℂ)) *
-                ((singleBlockDimSq m : ℂ)⁻¹ * (m b : ℂ)) := fun p₁ ↦ by
-          rw [Finset.sum_eq_single p₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-            simp [Ne.symm h]) (by simp)]
-          simp only [↓reduceIte]
-          rw [Fintype.sum_sigma]
-          refine Finset.sum_congr rfl fun b _ ↦ ?_
-          rw [Fintype.sum_prod_type]
-          refine Finset.sum_congr rfl fun q₁ _ ↦ ?_
-          rw [Finset.sum_eq_single q₁ (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)]
-          simp [coprodCoeff]
-        simp_rw [hdiag1]
-        rw [Finset.sum_comm]
+      have hdiag1 : ∀ p₁ : MultiBlockWeakHopfIdx (singleMBMult m) a,
+          (∑ p₂ : MultiBlockWeakHopfIdx (singleMBMult m) a,
+            ∑ q : MultiBlockWeakHopfBasisIdx (singleMBMult m),
+              hd.coprodCoeff X ⟨a, p₁, p₂⟩ q *
+                ((singleBlockDimSq m : ℂ)⁻¹ * if p₁ = p₂ then (m a : ℂ) else 0) *
+                ((singleBlockDimSq m : ℂ)⁻¹ * if q.2.1 = q.2.2 then (m q.1 : ℂ) else 0)) =
+          ∑ b : Fin r, ∑ q₁ : MultiBlockWeakHopfIdx (singleMBMult m) b,
+            hd.coprod X a b (p₁, q₁) (p₁, q₁) *
+              ((singleBlockDimSq m : ℂ)⁻¹ * (m a : ℂ)) *
+              ((singleBlockDimSq m : ℂ)⁻¹ * (m b : ℂ)) := fun p₁ ↦ by
+        rw [Finset.sum_eq_single p₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
+          simp [Ne.symm h]) (by simp)]
+        simp only [↓reduceIte]
+        rw [Fintype.sum_sigma]
         refine Finset.sum_congr rfl fun b _ ↦ ?_
-        simp only [Matrix.trace, Matrix.diag_apply, Fintype.sum_sigma, Fin.sum_univ_one,
-          Fintype.sum_prod_type, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-        rw [hd.coprod_eq_singleBlockCoprod]; ring
-      exact hinner
+        rw [Fintype.sum_prod_type]
+        refine Finset.sum_congr rfl fun q₁ _ ↦ ?_
+        rw [Finset.sum_eq_single q₁ (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)]
+        simp [coprodCoeff]
+      simp_rw [hdiag1]
+      rw [Finset.sum_comm, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun b _ ↦ ?_
+      simp only [Fintype.sum_sigma, Fin.sum_univ_one, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [hd.coprod_eq_multiBlockExtCoprod]; ring
     rw [hL]
-    exact singleBlockPairTraceState_coprod hd.hN.frobenius_left hdual_m
-      (fun a b ↦ hd.hLK a b 0 0) (fun a b ↦ hd.hKL a b 0 0) (mbSingleToAlg X)
+    exact weightedPairBlockTrace_coprod
+      (singleBlockWeight_coprod_hyp hDpos hd.hN.frobenius_left hdual_m
+        (fun a b ↦ hd.mem_locus.1 a b 0 0)) hd.hKL 0 (mbSingleToExtAlg X)
   have hτS2 : ∀ X, τ (S2 X) = τ X := fun X ↦ by
-    change singleBlockBlockTraceState (mbSingleToAlg (hd.antipode (hd.antipode X))) =
-      singleBlockBlockTraceState (mbSingleToAlg X)
-    simp only [singleBlockBlockTraceState]; congr 1
+    change weightedBlockTrace (singleBlockWeight m) 0
+        (mbSingleToExtAlg (hd.antipode (hd.antipode X))) =
+      weightedBlockTrace (singleBlockWeight m) 0 (mbSingleToExtAlg X)
+    simp only [weightedBlockTrace, Fin.sum_univ_one]
     refine Finset.sum_congr rfl fun a _ ↦ congrArg _ ?_
-    have hblk : mbSingleToAlg (hd.antipode (hd.antipode X)) a =
-        hd.pivotalMat a 0 0 * mbSingleToAlg X a * hd.pivotalMatInv a 0 0 := by
+    let Xa : Matrix (Fin (m a)) (Fin (m a)) ℂ := fun i j ↦ X a ⟨0, 0, i⟩ ⟨0, 0, j⟩
+    have hblk : (fun i j ↦ mbSingleToExtAlg (hd.antipode (hd.antipode X)) a 0 ⟨0, i⟩ ⟨0, j⟩) =
+        hd.pivotalMat a 0 0 * Xa * hd.pivotalMatInv a 0 0 := by
       ext i j
-      simp only [mbSingleToAlg, hd.antipode_sq, Pi.mul_apply, Matrix.mul_apply, Fintype.sum_sigma,
-        Fin.sum_univ_one, pivotalElem, pivotalElemInv, ↓reduceDIte]
-    rw [hblk, Matrix.trace_mul_cycle, hd.pivotalMatInv_mul, Matrix.one_mul]
+      simp [mbSingleToExtAlg, hd.antipode_sq, pivotalElem, pivotalElemInv, Matrix.mul_apply,
+        Fintype.sum_sigma]
+      rfl
+    have htr := (congrArg Matrix.trace hblk).trans
+      (by rw [Matrix.trace_mul_cycle, hd.pivotalMatInv_mul, Matrix.one_mul])
+    simpa only [Matrix.trace, Matrix.diag, Xa, mbSingleToExtAlg] using htr
   have hPR2 : PR.comp PR = PR := LinearMap.ext fun X ↦ funext fun a ↦ Matrix.ext fun p₁ p₂ ↦ by
     let δ : MultiBlockWeakHopfAlg (singleMBMult m) →ₗ[ℂ] ℂ :=
       { toFun := mbWeakHopfDual ⟨a, p₁, p₂⟩
@@ -450,12 +447,13 @@ private theorem trace_S2_comp_PR_eq_rightCoint_one_single
     rw [mbSingleLinear_apply_eq_sum τ hd.weakHopfIntegral, Finset.sum_mul]
     exact Finset.sum_congr rfl fun _ _ ↦ by simp [smul_eq_mul]; ring
   rw [hsumΛ]; congr 1
-  change singleBlockBlockTraceState (mbSingleToAlg hd.weakHopfIntegral) = _
-  simp only [singleBlockBlockTraceState, Matrix.trace, Matrix.diag_apply]
+  change weightedBlockTrace (singleBlockWeight m) 0 (mbSingleToExtAlg hd.weakHopfIntegral) = _
+  simp only [weightedBlockTrace, Fin.sum_univ_one, singleBlockWeight, Complex.ofReal_div,
+    Complex.ofReal_natCast]
   rw [Finset.sum_eq_single e (fun c _ hc ↦ mul_eq_zero_of_right _ (Finset.sum_eq_zero fun _ _ ↦ by
-    simp [mbSingleToAlg, weakHopfIntegral, hc])) (by simp)]
+    simp [mbSingleToExtAlg, weakHopfIntegral, hc])) (by simp)]
   have hme : m e = 1 := by simpa [singleMBMult] using hd.hMe 0 0
-  simp [mbSingleToAlg, weakHopfIntegral, hme, mul_inv_cancel₀ (hd.hlam 0)]
+  simp [mbSingleToExtAlg, weakHopfIntegral, hme, mul_inv_cancel₀ (hd.hlam 0)]
 
 /-- **Unconditional Haar cointegral for every positive-multiplicity fusion-ring solution**
 (Larson–Radford 1988 trace collapse on `MultiBlockWeakHopfData` at `s = 1`): `hd` yields
@@ -575,58 +573,67 @@ theorem hasSingleBlockHaarCointegral_of_pos
     change (∑ a, ∑ k₁, ∑ k₂,
         canonicalMultiBlockCointegralWeight hd.hN hd.hMe (fun a b _ _ ↦ L a b) a 0 0 k₂ k₁ *
           X a ⟨0, 0, k₁⟩ ⟨0, 0, k₂⟩) =
-      (singleBlockDimSq m : ℂ) * singleBlockBlockTraceState (mbSingleToAlg X)
-    simp only [singleBlockBlockTraceState]
-    rw [← mul_assoc, mul_inv_cancel₀ hDne, one_mul]
+      (singleBlockDimSq m : ℂ) *
+        weightedBlockTrace (singleBlockWeight m) 0 (mbSingleToExtAlg X)
+    simp only [weightedBlockTrace, Fin.sum_univ_one, singleBlockWeight, Complex.ofReal_div,
+      Complex.ofReal_natCast]
+    rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [← mul_assoc, mul_div_cancel₀ _ hDne]
     simp_rw [hd.canonicalMultiBlockCointegralWeight_eq_pivotalMat, hg_scalar a,
       Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
-      Matrix.trace, Matrix.diag_apply, Finset.mul_sum]
+      Finset.mul_sum]
     refine Finset.sum_congr rfl fun k₁ _ ↦ ?_
     rw [Finset.sum_eq_single k₁ (fun _ _ h ↦ by simp [h]) (by simp)]
-    simp only [↓reduceIte, mbSingleToAlg]
-  refine ⟨fun a b ↦ K a b 0 0, fun a b ↦ hd.hLK a b 0 0, fun a b ↦ hd.hKL a b 0 0,
-    fun X ↦ funext fun a ↦ Matrix.ext fun i i' ↦ ?_⟩
-  let Xmb : MultiBlockWeakHopfAlg (singleMBMult m) := fun c p₁ p₂ ↦ X c p₁.2.2 p₂.2.2
-  have hXmb : mbSingleToAlg Xmb = X := rfl
+    simp only [↓reduceIte, mbSingleToExtAlg]
+  refine ⟨K, fun a b ↦ hd.hLK a b 0 0, fun a b ↦ hd.hKL a b 0 0,
+    fun X ↦ funext fun a ↦ funext fun t ↦ Matrix.ext fun ⟨z₁, i⟩ ⟨z₂, i'⟩ ↦ ?_⟩
+  obtain rfl := Fin.eq_zero t; obtain rfl := Fin.eq_zero z₁; obtain rfl := Fin.eq_zero z₂
+  let Xmb : MultiBlockWeakHopfAlg (singleMBMult m) := fun c p₁ p₂ ↦ X c 0 ⟨0, p₁.2.2⟩ ⟨0, p₂.2.2⟩
+  have hXmb : mbSingleToExtAlg Xmb = X :=
+    funext fun c ↦ funext fun u ↦ Matrix.ext fun ⟨v₁, l₁⟩ ⟨v₂, l₂⟩ ↦ by
+      obtain rfl := Fin.eq_zero u; obtain rfl := Fin.eq_zero v₁; obtain rfl := Fin.eq_zero v₂; rfl
   let p : MultiBlockWeakHopfBasisIdx (singleMBMult m) := ⟨a, ⟨0, 0, i⟩, ⟨0, 0, i'⟩⟩
   have h1 := hd.dualConv_rightCoint (mbSingleDual_linear p) 0 0 Xmb
   simp only [Fin.sum_univ_one, mbSingleBlockProj_eq_one, hrc_eq_τ] at h1
   have hL : hd.dualConv (mbWeakHopfDual p) (hd.rightCoint 0 0) Xmb =
       (singleBlockDimSq m : ℂ) *
-        singleBlockPartialTraceRight (singleBlockCoprod L (fun a b ↦ K a b 0 0) X) a i i' := by
+        weightedPartialTraceRight (singleBlockWeight m)
+          (multiBlockExtCoprod (toMultiBlockLSymbols L) K X) a 0 ⟨0, i⟩ ⟨0, i'⟩ := by
     dsimp only [dualConv]
     rw [Finset.sum_eq_single p (fun u _ hu ↦ Finset.sum_eq_zero fun _ _ ↦ by
       simp [mbWeakHopfDual, mbWeakHopfUnit_apply, hu]) (by simp)]
     simp only [mbWeakHopfDual, mbWeakHopfUnit_apply, ↓reduceIte, mul_one, hrc_eq_τ,
-      mbSingleTraceState_unit, singleBlockPartialTraceRight]
-    rw [← mul_assoc, mul_inv_cancel₀ hDne, one_mul, Fintype.sum_sigma]
-    simp only [Fintype.sum_prod_type]
+      mbSingleTraceState_unit, weightedPartialTraceRight, Fin.sum_univ_one, singleBlockWeight,
+      Complex.ofReal_div, Complex.ofReal_natCast]
+    rw [Fintype.sum_sigma, Finset.mul_sum]
     refine Finset.sum_congr rfl fun b _ ↦ ?_
-    simp only [Fintype.sum_sigma, Fin.sum_univ_one, Finset.mul_sum]
+    rw [← mul_assoc, mul_div_cancel₀ _ hDne]
+    simp only [Fintype.sum_prod_type, Fintype.sum_sigma, Fin.sum_univ_one, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [Finset.sum_eq_single j (fun j' _ hj' ↦ by simp [Ne.symm hj']) (by simp)]
-    simp only [↓reduceIte, coprodCoeff, p, hd.coprod_eq_singleBlockCoprod, hXmb]
+    simp only [↓reduceIte, coprodCoeff, p, hd.coprod_eq_multiBlockExtCoprod, hXmb]
     have hDc : (singleBlockDimSq m : ℂ) * (singleBlockDimSq m : ℂ)⁻¹ = 1 :=
       mul_inv_cancel₀ hDne
-    linear_combination singleBlockCoprod L (fun a b ↦ K a b 0 0) X a b ⟨0, i, j⟩ ⟨0, i', j⟩ *
-      (m b : ℂ) * hDc
+    linear_combination multiBlockExtCoprod (toMultiBlockLSymbols L) K X a b 0
+      ⟨0, ⟨0, i, j⟩⟩ ⟨0, ⟨0, i', j⟩⟩ * (m b : ℂ) * hDc
   rw [hL] at h1
   have h2 : (singleBlockDimSq m : ℂ) *
-      singleBlockPartialTraceRight (singleBlockCoprod L (fun a b ↦ K a b 0 0) X) a i i' =
+      weightedPartialTraceRight (singleBlockWeight m)
+        (multiBlockExtCoprod (toMultiBlockLSymbols L) K X) a 0 ⟨0, i⟩ ⟨0, i'⟩ =
       (singleBlockDimSq m : ℂ) *
-        ((singleBlockBlockTraceState X • 1 : SingleBlockBlockAlg m) a i i') := by
+        multiBlockDiagScalar (M := singleMBMult m)
+          (fun z ↦ weightedBlockTrace (singleBlockWeight m) z X) a 0 ⟨0, i⟩ ⟨0, i'⟩ := by
     rw [h1]
-    change _ = (singleBlockDimSq m : ℂ) *
-      (singleBlockBlockTraceState X * (1 : Matrix (Fin (m a)) (Fin (m a)) ℂ) i i')
-    have h1p : mbWeakHopfDual p 1 = (1 : Matrix (Fin (m a)) (Fin (m a)) ℂ) i i' := by
+    have h1p : mbWeakHopfDual p 1 = if i = i' then (1 : ℂ) else 0 := by
       simp [p, mbWeakHopfDual, Matrix.one_apply]
     rw [h1p]
-    change (1 : Matrix (Fin (m a)) (Fin (m a)) ℂ) i i' *
-        ((singleBlockDimSq m : ℂ) * singleBlockBlockTraceState X) =
+    change (if i = i' then (1 : ℂ) else 0) *
+        ((singleBlockDimSq m : ℂ) *
+          weightedBlockTrace (singleBlockWeight m) 0 (mbSingleToExtAlg Xmb)) =
       (singleBlockDimSq m : ℂ) *
-        (singleBlockBlockTraceState X * (1 : Matrix (Fin (m a)) (Fin (m a)) ℂ) i i')
-    ring
+        (if i = i' then weightedBlockTrace (singleBlockWeight m) 0 X else 0)
+    rw [hXmb]; split_ifs <;> ring
   exact mul_left_cancel₀ hDne h2
 
 end MultiBlockWeakHopfData
@@ -647,7 +654,8 @@ theorem hasHaarCointegral_of_isFusionRing {r : ℕ} {Nf : Fin r → Fin r → Fi
   rcases hL with ⟨hInv, hPent⟩
   rcases eq_zero_or_forall_pos_of_isFusionRing hN hInv with hm0 | hm
   · choose K hLK hKL using hInv
-    exact ⟨K, hLK, hKL, fun _ ↦ funext fun a ↦ Matrix.ext fun i ↦ (hm0 a ▸ i).elim0⟩
+    exact ⟨fun a b _ _ ↦ K a b, hLK, hKL, fun _ ↦ funext fun b ↦ funext fun _ ↦
+      Matrix.ext fun ⟨_, i⟩ _ ↦ absurd i.isLt (by simp [hm0 b])⟩
   · have ⟨hme, _⟩ := eq_one_and_dual_eq_of_isFusionRing_pos hN hm hInv
     have hMe : ∀ x y : Fin 1, singleMBMult m e x y = if x = y then 1 else 0 := fun x y ↦ by
       rw [Fin.eq_zero x, Fin.eq_zero y]; simpa [singleMBMult] using hme

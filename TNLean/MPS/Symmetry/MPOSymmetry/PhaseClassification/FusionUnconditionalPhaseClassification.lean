@@ -4,14 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHaarCointegral
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionLocalOcneanuRigidity
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionSingleBlockOcneanuRigidity
 
 /-!
 # Unconditional fusion-category phase invariance and arbitrary-multiplicity classification
 
 Combines general single-block local Ocneanu rigidity on `HaarCoupledPentagonLocus F`
-(`FusionSingleBlockOcneanuRigidity`) with varying-bond regauged-subsequence convergence
+(`FusionHaarCointegral`) with varying-bond regauged-subsequence convergence
 (`FusionPointwisePhaseInvariance`) and the arbitrary-multiplicity mixed-endpoint parent-Hamiltonian
 construction (`InjectivePhaseCapstone`, `FusionPointwisePhaseClassification`):
 
@@ -87,26 +87,7 @@ theorem isInvertibleSingleBlockLSymbol_of_isUnitarizable {r : ℕ}
     (hU : IsUnitarizableSingleBlockLSymbol L) :
     IsInvertibleSingleBlockLSymbol L := by
   rcases hU with ⟨L₀, hU₀, G, rfl⟩
-  let GM : SingleBlockBlockAlg m := fun c ↦ (G c).val
-  let Ginv : SingleBlockBlockAlg m := fun c ↦ ((G c)⁻¹).val
-  have hGGinv : GM * Ginv = 1 := funext fun c ↦ Units.mul_inv (G c)
-  have hGinvG : Ginv * GM = 1 := funext fun c ↦ Units.inv_mul (G c)
-  intro a b
-  refine ⟨singleBlockFusDiag Nf GM a b *ₘ (L₀ a b)ᴴ *ₘ singleBlockSeqKron Ginv Ginv a b, ?_, ?_⟩
-  · rw [regaugeSingleBlockLSymbols_eq_kron_mul_diag]
-    calc _ = singleBlockSeqKron GM GM a b *ₘ
-          (L₀ a b *ₘ (singleBlockFusDiag Nf Ginv a b *ₘ singleBlockFusDiag Nf GM a b) *ₘ
-            (L₀ a b)ᴴ) *ₘ singleBlockSeqKron Ginv Ginv a b := by simp only [Matrix.mul_assoc]; rfl
-      _ = 1 := by
-          rw [← singleBlockFusDiag_mul, hGinvG, singleBlockFusDiag_one, Matrix.mul_one,
-            (hU₀ a b).2, Matrix.mul_one, singleBlockSeqKron_mul, hGGinv, singleBlockSeqKron_one]
-  · rw [regaugeSingleBlockLSymbols_eq_kron_mul_diag]
-    calc _ = singleBlockFusDiag Nf GM a b *ₘ
-          ((L₀ a b)ᴴ *ₘ (singleBlockSeqKron Ginv Ginv a b *ₘ singleBlockSeqKron GM GM a b) *ₘ
-            L₀ a b) *ₘ singleBlockFusDiag Nf Ginv a b := by simp only [Matrix.mul_assoc]; rfl
-      _ = 1 := by
-          rw [singleBlockSeqKron_mul, hGinvG, singleBlockSeqKron_one, Matrix.mul_one, (hU₀ a b).1,
-            Matrix.mul_one, ← singleBlockFusDiag_mul, hGGinv, singleBlockFusDiag_one]
+  exact isInvertibleSingleBlockLSymbol_regauge G (isInvertibleSingleBlockLSymbol_of_isUnitary hU₀)
 
 /-- Every unitarizable coupled-pentagon solution for a fusion ring with strictly positive action
 multiplicities `∀ a, 0 < m a` satisfies `HasHaarCointegral`. -/
@@ -130,81 +111,15 @@ theorem exists_unitaryGauge_of_isUnitary_of_hasHaarCointegral {r : ℕ}
     (hHaar₀ : HasHaarCointegral L₀) (hU₁ : IsUnitarySingleBlockLSymbol L₁)
     (G : ∀ a : Fin r, GL (Fin (m a)) ℂ) (hreg : L₁ = regaugeSingleBlockLSymbols G L₀) :
     ∀ a : Fin r, (G a).val ∈ Matrix.unitaryGroup (Fin (m a)) ℂ := by
-  let GM : SingleBlockBlockAlg m := fun c ↦ (G c).val
-  let M : SingleBlockBlockAlg m := fun c ↦ ((G c)⁻¹).val
-  let H : SingleBlockBlockAlg m := fun c ↦ M c * (M c)ᴴ
-  have hMG : M * GM = 1 := funext fun c ↦ Units.inv_mul (G c)
-  have hGM_H : (fun c ↦ (GM c)ᴴ) * (fun c ↦ (M c)ᴴ) = 1 := funext fun c ↦ by
-    change (GM c)ᴴ * (M c)ᴴ = 1
-    rw [← Matrix.conjTranspose_mul, show M c * GM c = 1 from Units.inv_mul (G c),
-      Matrix.conjTranspose_one]
-  have hCop : singleBlockCoprod L₀ (fun a b ↦ (L₀ a b)ᴴ) H = singleBlockSeqKron H H := by
-    funext a b
-    have h1 : L₁ a b *ₘ (L₁ a b)ᴴ = 1 := (hU₁ a b).2
-    rw [hreg, regaugeSingleBlockLSymbols_eq_kron_mul_diag] at h1
-    have hL1H : (singleBlockSeqKron GM GM a b *ₘ L₀ a b *ₘ singleBlockFusDiag Nf M a b)ᴴ =
-        singleBlockFusDiag Nf (fun c ↦ (M c)ᴴ) a b *ₘ (L₀ a b)ᴴ *ₘ
-          singleBlockSeqKron (fun c ↦ (GM c)ᴴ) (fun c ↦ (GM c)ᴴ) a b := by
-      rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, singleBlockSeqKron_conjTranspose,
-        singleBlockFusDiag_conjTranspose, Matrix.mul_assoc]
-    rw [hL1H] at h1
-    have h2 : singleBlockSeqKron M M a b *ₘ
-        ((singleBlockSeqKron GM GM a b *ₘ L₀ a b *ₘ singleBlockFusDiag Nf M a b) *ₘ
-          (singleBlockFusDiag Nf (fun c ↦ (M c)ᴴ) a b *ₘ (L₀ a b)ᴴ *ₘ
-            singleBlockSeqKron (fun c ↦ (GM c)ᴴ) (fun c ↦ (GM c)ᴴ) a b)) *ₘ
-        singleBlockSeqKron (fun c ↦ (M c)ᴴ) (fun c ↦ (M c)ᴴ) a b =
-        singleBlockSeqKron H H a b := by
-      rw [h1, Matrix.mul_one, singleBlockSeqKron_mul]; rfl
-    calc singleBlockCoprod L₀ (fun a b ↦ (L₀ a b)ᴴ) H a b
-        = (singleBlockSeqKron M M a b *ₘ singleBlockSeqKron GM GM a b) *ₘ
-          (L₀ a b *ₘ (singleBlockFusDiag Nf M a b *ₘ singleBlockFusDiag Nf (fun c ↦ (M c)ᴴ) a b) *ₘ
-            (L₀ a b)ᴴ) *ₘ
-          (singleBlockSeqKron (fun c ↦ (GM c)ᴴ) (fun c ↦ (GM c)ᴴ) a b *ₘ
-            singleBlockSeqKron (fun c ↦ (M c)ᴴ) (fun c ↦ (M c)ᴴ) a b) := by
-          rw [singleBlockSeqKron_mul, hMG, singleBlockSeqKron_one, Matrix.one_mul,
-            singleBlockSeqKron_mul, hGM_H, singleBlockSeqKron_one, Matrix.mul_one,
-            ← singleBlockFusDiag_mul]; rfl
-      _ = singleBlockSeqKron H H a b := by simp only [Matrix.mul_assoc] at h2 ⊢; exact h2
-  have hpt := congrArg singleBlockPartialTraceRight hCop
-  rw [hHaar₀.partialTraceRight_coprod (fun a b ↦ (hU₀ a b).2) H] at hpt
-  have hptR : singleBlockPartialTraceRight (singleBlockSeqKron H H) =
-      singleBlockBlockTraceState H • H := by
-    funext a; ext i i'
-    simp only [singleBlockPartialTraceRight, singleBlockSeqKron, singleBlockBlockTraceState,
-      Pi.smul_apply, Matrix.smul_apply, smul_eq_mul, Matrix.trace, Matrix.diag]
-    simp_rw [← Finset.mul_sum]
-    have houter : (∑ b : Fin r, (m b : ℂ) * (H a i i' * ∑ j : Fin (m b), H b j j)) =
-        (∑ b : Fin r, (m b : ℂ) * ∑ j : Fin (m b), H b j j) * H a i i' := by
-      rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
-    rw [houter, mul_assoc]
-  rw [hptR] at hpt
-  have hτne : singleBlockBlockTraceState H ≠ 0 := fun h0 ↦ by
-    have hM0 : (fun c ↦ (M c)ᴴ) = (0 : SingleBlockBlockAlg m) :=
-      singleBlockBlockTraceState_faithful hDpos
-        (by rwa [show (fun c ↦ ((M c)ᴴ)ᴴ * (M c)ᴴ) = H from
-          funext fun c ↦ by simp [H, Matrix.conjTranspose_conjTranspose]])
-    obtain ⟨a₀, ha₀⟩ : ∃ a : Fin r, 0 < m a := by
-      by_contra hall; push Not at hall
-      have hz : singleBlockDimSq m = 0 := Finset.sum_eq_zero fun a _ ↦ by
-        simp [Nat.eq_zero_of_le_zero (hall a)]
-      omega
-    have hMa : M a₀ = 0 := by
-      rw [← Matrix.conjTranspose_conjTranspose (M a₀), show (M a₀)ᴴ = 0 from congrFun hM0 a₀,
-        Matrix.conjTranspose_zero]
-    have h01 : (0 : Matrix (Fin (m a₀)) (Fin (m a₀)) ℂ) = 1 := by
-      rw [← Matrix.zero_mul (GM a₀), ← hMa]; exact Units.inv_mul (G a₀)
-    simpa using congrFun (congrFun h01 ⟨0, ha₀⟩) ⟨0, ha₀⟩
-  have hH1 : H = 1 := by
-    have h1 := congrArg ((singleBlockBlockTraceState H)⁻¹ • ·) hpt
-    simp only [smul_smul, inv_mul_cancel₀ hτne, one_smul] at h1; exact h1.symm
+  obtain ⟨ρ, hρ_pos, hUmem⟩ :=
+    exists_coboundary_unitaryGauge_of_isUnitary_of_hasWeightedMultiBlockHaarCointegral
+      (w := singleBlockWeight m) singleBlockWeight_nonneg
+      ((isUnitarySingleBlockLSymbol_iff_multiBlock L₀).mp hU₀)
+      ((isUnitarySingleBlockLSymbol_iff_multiBlock L₁).mp hU₁)
+      ((hasHaarCointegral_iff_hasWeightedMultiBlockHaarCointegral hDpos L₀).mp hHaar₀)
+      (fun a _ _ ↦ G a) (by rw [← toMultiBlockLSymbols_regauge, hreg])
   intro a
-  have hMH : (M a)ᴴ = (G a).val := by
-    rw [← Matrix.one_mul (M a)ᴴ, ← Units.mul_inv (G a), Matrix.mul_assoc,
-      show M a * (M a)ᴴ = 1 from congrFun hH1 a, Matrix.mul_one]
-  rw [Matrix.mem_unitaryGroup_iff']
-  calc (G a).valᴴ * (G a).val = M a * (G a).val := by
-        rw [← hMH, Matrix.conjTranspose_conjTranspose]
-    _ = 1 := Units.inv_mul (G a)
+  simpa [div_self (hρ_pos 0).ne'] using hUmem a 0 0
 
 /-- Upgrades `ActionLMatrixGaugeEquiv` to `UnitaryActionLMatrixGaugeEquiv` between two unitary
 single-block `L`-symbols whenever the first carries `HasHaarCointegral` and
@@ -227,37 +142,27 @@ theorem unitaryActionLMatrixGaugeEquiv_of_actionLMatrixGaugeEquiv_of_isUnitary
     UnitaryActionLMatrixGaugeEquiv (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁)
       (M := fun a _ _ ↦ m a) WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
       WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) := by
-  obtain ⟨G, hG⟩ := ((singleBlockLSymbolGaugeEquiv_iff_actionLMatrixGaugeEquiv WF₀ VA₀ WA₀
-    WF₁ VA₁ WA₁).mpr hEq).symm
-  have hUnitG := exists_unitaryGauge_of_isUnitary_of_hasHaarCointegral hDpos hU₀ hHaar₀ hU₁ G hG
-  have hGinv_eq_H : ∀ a : Fin r, ((G a)⁻¹).val = (G a).valᴴ := fun a ↦ by
-    have hmul : (G a).val * (G a).valᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp (hUnitG a)
-    rw [← Matrix.mul_one ((G a)⁻¹).val, ← hmul, ← Matrix.mul_assoc, Units.inv_mul (G a),
-      Matrix.one_mul]
-  let U : ∀ a (_ _ : Fin 1), Matrix.unitaryGroup (Fin (m a)) ℂ := fun a _ _ ↦
-    ⟨((G a)⁻¹).val, by
-      rw [hGinv_eq_H a, Matrix.mem_unitaryGroup_iff]
-      change (G a).valᴴ * ((G a).valᴴ)ᴴ = 1
-      rw [Matrix.conjTranspose_conjTranspose]; exact Matrix.mem_unitaryGroup_iff'.mp (hUnitG a)⟩
-  have hGinvEq : singleBlockActionLMatrix WF₀ VA₀ WA₀ =
-      regaugeSingleBlockLSymbols (fun a ↦ (G a)⁻¹) (singleBlockActionLMatrix WF₁ VA₁ WA₁) := by
-    have hGinvG : (fun c ↦ ((G c)⁻¹).val) * (fun c ↦ (G c).val) = (1 : SingleBlockBlockAlg m) :=
-      funext fun c ↦ Units.inv_mul (G c)
-    funext a b
-    rw [hG, regaugeSingleBlockLSymbols_eq_kron_mul_diag,
-      regaugeSingleBlockLSymbols_eq_kron_mul_diag,
-      show (fun c ↦ (((G c)⁻¹)⁻¹).val) = fun c ↦ (G c).val from funext fun c ↦ by simp]
-    simp only [Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (singleBlockSeqKron _ _ a b) (singleBlockSeqKron _ _ a b),
-      singleBlockSeqKron_mul, hGinvG, singleBlockSeqKron_one, Matrix.one_mul,
-      ← singleBlockFusDiag_mul, hGinvG, singleBlockFusDiag_one, Matrix.mul_one]
-  refine ⟨U, fun a b c x y z i j k μ ↦ ?_⟩
-  obtain rfl : x = 0 := Fin.eq_zero x; obtain rfl : y = 0 := Fin.eq_zero y
-  obtain rfl : z = 0 := Fin.eq_zero z
-  refine (congrFun (congrFun (congrFun (congrFun hGinvEq a) b) ⟨0, i, j⟩) ⟨c, k, μ⟩).trans
-    (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun k' _ ↦
-      by rw [show ((((G c)⁻¹)⁻¹).val) k' k = star ((U c 0 0 : Matrix _ _ ℂ) k k') by
-          simp only [inv_inv, U, hGinv_eq_H c, Matrix.conjTranspose_apply, star_star]]; rfl)
+  have hto₀ : toMultiBlockLSymbols (singleBlockActionLMatrix WF₀ VA₀ WA₀) =
+      actionLMatrix (D := fun _ : Fin 1 ↦ D₀) (M := fun a _ _ ↦ m a)
+        WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a) :=
+    funext fun _ ↦ funext fun _ ↦ funext fun x ↦ funext fun y ↦ by
+      obtain rfl := Fin.eq_zero x; obtain rfl := Fin.eq_zero y; rfl
+  have hto₁ : toMultiBlockLSymbols (singleBlockActionLMatrix WF₁ VA₁ WA₁) =
+      actionLMatrix (D := fun _ : Fin 1 ↦ D₁) (M := fun a _ _ ↦ m a)
+        WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a) :=
+    funext fun _ ↦ funext fun _ ↦ funext fun x ↦ funext fun y ↦ by
+      obtain rfl := Fin.eq_zero x; obtain rfl := Fin.eq_zero y; rfl
+  obtain ⟨G, hG⟩ := ((multiBlockLSymbolGaugeEquiv_iff_actionLMatrixGaugeEquiv
+    (D₀ := fun _ : Fin 1 ↦ D₀) (D₁ := fun _ : Fin 1 ↦ D₁) (M := fun a _ _ ↦ m a)
+    WF₀ (fun a _ _ ↦ VA₀ a) (fun a _ _ ↦ WA₀ a)
+    WF₁ (fun a _ _ ↦ VA₁ a) (fun a _ _ ↦ WA₁ a)).mpr hEq).symm
+  have hUeq := exists_unitaryGauge_of_isUnitary_of_hasWeightedMultiBlockHaarCointegral
+    (w := singleBlockWeight m) singleBlockWeight_nonneg
+    (hto₀ ▸ (isUnitarySingleBlockLSymbol_iff_multiBlock _).mp hU₀)
+    (hto₁ ▸ (isUnitarySingleBlockLSymbol_iff_multiBlock _).mp hU₁)
+    (hto₀ ▸ (hasHaarCointegral_iff_hasWeightedMultiBlockHaarCointegral hDpos _).mp hHaar₀)
+    G hG
+  exact (unitaryMultiBlockLSymbolGaugeEquiv_iff_unitaryActionLMatrixGaugeEquiv ..).mp hUeq.symm
 
 /-- Any fusion ring `MPOTensor.IsFusionRing Nf e dual` with `∀ a, m a = 1` admitting an invertible
 single-block `L`-symbol is automatically left-cancellative on support. -/
@@ -497,10 +402,7 @@ private theorem isUniqueGroundLine_parent_isometry' {d₀ d D : ℕ} [NeZero D]
 private theorem isUnitarizable_of_isUnitary {r : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
     {m : Fin r → ℕ} {L : SingleBlockLSymbols Nf m} (hU : IsUnitarySingleBlockLSymbol L) :
     IsUnitarizableSingleBlockLSymbol L :=
-  ⟨L, hU, fun _ ↦ 1, funext fun a ↦ funext fun b ↦ by
-    rw [regaugeSingleBlockLSymbols_eq_kron_mul_diag]
-    change _ = singleBlockSeqKron 1 1 a b *ₘ L a b *ₘ singleBlockFusDiag Nf 1 a b
-    rw [singleBlockSeqKron_one, singleBlockFusDiag_one, Matrix.one_mul, Matrix.mul_one]⟩
+  ⟨L, hU, SingleBlockLSymbolGaugeEquiv.refl L⟩
 
 namespace IsSameFusionMPOPointwiseExactMPSPhaseWithF
 

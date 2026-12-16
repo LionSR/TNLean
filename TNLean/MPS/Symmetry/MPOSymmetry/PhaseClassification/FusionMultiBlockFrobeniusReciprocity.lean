@@ -15,9 +15,8 @@ Haar-cointegral assumption:
 
 1. `multiBlockIntegral`, `multiBlockDualCast`, `multiBlockPairC`, `multiBlockPairB`,
    `canonicalMultiBlockInv`, `canonicalMultiBlockGram`, `canonicalMultiBlockCointegralWeight`,
-   `canonicalMultiBlockGlobalDim`, and matrix-weighted partial/block traces
-   `multiBlockMatPartialTraceRight`, `multiBlockMatTriplePartialTraceRight`,
-   `multiBlockMatBlockTrace`.
+   and `canonicalMultiBlockGlobalDim` (paired with the matrix-weighted traces from
+   `FusionMultiBlockWeightedHaar`).
 2. `canonicalMultiBlockInv_eq` and `multiBlockExtCoprod_integral_apply`: rank-one factorization of
    `Δ^{ext}_{L,K}(Λ)` into `C_{a,x,t}` and `B_{a,x,t'}`.
 3. `isTransposeDual_of_mem_multiBlockCoupledPentagonLocus`, `exists_multiBlockPairC_inv`, and
@@ -106,27 +105,6 @@ def canonicalMultiBlockGlobalDim (hN : IsFusionRing Nf e dual)
     (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0)
     (L : MultiBlockLSymbols Nf M) (t : Fin s) : ℂ :=
   ∑ c : Fin r, ∑ x : Fin s, (canonicalMultiBlockCointegralWeight hN hMe L c x t).trace
-
-/-- Matrix-weighted right partial trace `P_R^U` from `MultiBlockExtPairAlg M` to
-`MultiBlockExtAlg M`. -/
-def multiBlockMatPartialTraceRight (U : MultiBlockBlockAlg M) (P : MultiBlockExtPairAlg M) :
-    MultiBlockExtAlg M :=
-  fun b t p q ↦ ∑ c, ∑ x, ∑ k₁ : Fin (M c x t), ∑ k₂ : Fin (M c x t),
-    U c x t k₂ k₁ * P b c x ⟨p.1, ⟨t, p.2, k₁⟩⟩ ⟨q.1, ⟨t, q.2, k₂⟩⟩
-
-/-- Matrix-weighted third-leg partial trace `P_R^{(3),U}` from `MultiBlockExtTripleAlg M` to
-`MultiBlockExtPairAlg M`. -/
-def multiBlockMatTriplePartialTraceRight (U : MultiBlockBlockAlg M)
-    (T : MultiBlockExtTripleAlg M) : MultiBlockExtPairAlg M :=
-  fun a b x p q ↦ ∑ c, ∑ w, ∑ k₁ : Fin (M c w x), ∑ k₂ : Fin (M c w x),
-    U c w x k₂ k₁ * T a b c w ⟨p.1, ⟨p.2.1, x, p.2.2.1, p.2.2.2, k₁⟩⟩
-      ⟨q.1, ⟨q.2.1, x, q.2.2.1, q.2.2.2, k₂⟩⟩
-
-/-- Matrix-weighted block trace `λ_z^U(X) = ∑_{f,x} Tr(U_{f,x,z} X_{f,x;z,z})`. -/
-def multiBlockMatBlockTrace (U : MultiBlockBlockAlg M) (z : Fin s)
-    (X : MultiBlockExtAlg M) : ℂ :=
-  ∑ f, ∑ x, ∑ l₁ : Fin (M f x z), ∑ l₂ : Fin (M f x z),
-    U f x z l₂ l₁ * X f x ⟨z, l₁⟩ ⟨z, l₂⟩
 end MultiBlockPairingDefs
 
 section FrobeniusAndPairingInvertibility

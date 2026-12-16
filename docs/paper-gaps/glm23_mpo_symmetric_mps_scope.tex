@@ -884,13 +884,14 @@ restrictions completely):
 \end{enumerate}%
 \footnote{
     \leanid{MPSTensor.MPOSymmetry.FusionFSymbols},
+    \leanid{MPSTensor.MPOSymmetry.SatisfiesFusionSynthesisFMove},
+    and \leanid{MPSTensor.MPOSymmetry.satisfiesFusionSynthesisFMove_of_isNormal_separated},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionFSymbols};
     \leanid{MPSTensor.MPOSymmetry.IsInvertibleSingleBlockLSymbol},
     \leanid{MPSTensor.MPOSymmetry.SingleBlockCoupledPentagon},
     \leanid{MPSTensor.MPOSymmetry.SingleBlockCoupledPentagonLocus},
-    \leanid{MPSTensor.MPOSymmetry.SatisfiesFusionSynthesisFMove},
     \leanid{MPSTensor.MPOSymmetry.coupledPentagon_regauge_invariant},
     \leanid{MPSTensor.MPOSymmetry.isInvertibleSingleBlockLSymbol_of_exact_action},
-    \leanid{MPSTensor.MPOSymmetry.satisfiesFusionSynthesisFMove_of_isNormal_separated},
     \leanid{MPSTensor.MPOSymmetry.singleBlockCoupledPentagon_of_exact_action},
     \leanid{MPSTensor.MPOSymmetry.realizedSingleBlockLSymbols_subset_coupledPentagon},
     and \leanid{MPSTensor.MPOSymmetry.realizedSingleBlockLSymbols_subset_coupledPentagon_of_isNormal},
@@ -916,11 +917,6 @@ restrictions completely):
     \leanid{MPSTensor.MPOSymmetry.actionLMatrixGaugeEquiv_endpoints_repS3},
     and \leanid{MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF.actionLMatrixGaugeEquiv_repS3},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/RepS3LocalOcneanuRigidity};
-    \leanid{MPSTensor.MPOSymmetry.singleBlockCoprod},
-    \leanid{MPSTensor.MPOSymmetry.singleBlockCoprod_coassoc},
-    \leanid{MPSTensor.MPOSymmetry.singleBlockCoprod_counit_left},
-    and \leanid{MPSTensor.MPOSymmetry.singleBlockCoprod_counit_right},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionSingleBlockCoproduct};
     \leanid{MPSTensor.MPOSymmetry.IsUnitarySingleBlockLSymbol},
     \leanid{MPSTensor.MPOSymmetry.IsUnitarizableSingleBlockLSymbol},
     \leanid{MPSTensor.MPOSymmetry.HasHaarCointegral},
@@ -928,13 +924,11 @@ restrictions completely):
     \leanid{MPSTensor.MPOSymmetry.hasHaarCointegral_of_isUnitary},
     \leanid{MPSTensor.MPOSymmetry.haarCoupledPentagon_regauge_invariant},
     \leanid{MPSTensor.MPOSymmetry.hasHaarCointegral_of_isUnitarizable},
-    and \leanid{MPSTensor.MPOSymmetry.closure_haarCoupledPentagonLocus_inter_coupledPentagon},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionHaarCointegral};
-    \leanid{MPSTensor.MPOSymmetry.ker_singleBlockCoupledPentagonDeriv_eq_range_orbitDeriv},
+    \leanid{MPSTensor.MPOSymmetry.closure_haarCoupledPentagonLocus_inter_coupledPentagon},
     \leanid{MPSTensor.MPOSymmetry.exists_open_nhds_gaugeEquiv_of_mem_haarCoupledPentagon},
     \leanid{MPSTensor.MPOSymmetry.locallyRigidSingleBlockLSymbols_haarCoupledPentagonLocus},
     and \leanid{MPSTensor.MPOSymmetry.closure_orbit_inter_coupledPentagon_eq_of_mem_haar},
-    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionSingleBlockOcneanuRigidity};
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionHaarCointegral};
     \leanid{MPSTensor.MPOSymmetry.eq_one_and_dual_eq_of_isFusionRing_pos},
     \leanid{MPSTensor.MPOSymmetry.hasHaarCointegral_of_isFusionRing_pos_unitarizable},
     \leanid{MPSTensor.MPOSymmetry.exists_unitaryGauge_of_isUnitary_of_hasHaarCointegral},
@@ -972,6 +966,12 @@ restrictions completely):
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockCoproduct};
     \leanid{MPSTensor.MPOSymmetry.IsUnitaryMultiBlockLSymbol},
     \leanid{MPSTensor.MPOSymmetry.IsUnitarizableMultiBlockLSymbol},
+    \leanid{MPSTensor.MPOSymmetry.HasWeightedMultiBlockHaarCointegral},
+    \leanid{MPSTensor.MPOSymmetry.MultiBlockWeightedHaarCoupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.hasWeightedMultiBlockHaarCointegral_of_isUnitary},
+    \leanid{MPSTensor.MPOSymmetry.exists_coboundary_unitaryGauge_of_isUnitary_of_hasWeightedMultiBlockHaarCointegral},
+    and \leanid{MPSTensor.MPOSymmetry.exists_unitaryGauge_of_isUnitary_of_hasWeightedMultiBlockHaarCointegral},
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockWeightedHaar};
     \leanid{MPSTensor.MPOSymmetry.HasMultiBlockHaarCointegral},
     \leanid{MPSTensor.MPOSymmetry.MultiBlockHaarCoupledPentagonLocus},
     \leanid{MPSTensor.MPOSymmetry.hasMultiBlockHaarCointegral_of_isUnitary},
@@ -980,6 +980,8 @@ restrictions completely):
     \leanid{MPSTensor.MPOSymmetry.unitaryMultiBlockLSymbolGaugeEquiv_iff_multiBlockLSymbolGaugeEquiv_of_isUnitary},
     and \leanid{MPSTensor.MPOSymmetry.unitaryActionLMatrixGaugeEquiv_iff_actionLMatrixGaugeEquiv_of_isUnitary},
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockHaarCointegral};
+    \leanid{MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_matCointegral},
+    \leanid{MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_weightedHaar},
     \leanid{MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv},
     \leanid{MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_haarCoupledPentagonLocus},
     \leanid{MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_haar},

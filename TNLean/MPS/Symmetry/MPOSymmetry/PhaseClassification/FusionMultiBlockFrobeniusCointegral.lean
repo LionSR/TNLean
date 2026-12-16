@@ -20,8 +20,7 @@ positivity, or Haar-cointegral assumption:
    `continuousAt_canonicalMultiBlockGlobalDim`, and `continuousOn_canonicalMultiBlockGlobalDim`:
    continuity of the canonical inverse, weight matrices, and block global dimensions on all of
    `MultiBlockCoupledPentagonLocus F`.
-3. `multiBlockMatTriplePartialTraceRight_coprodLeft`,
-   `multiBlockMatPartialTraceRight_coprod_integral_canonical`,
+3. `multiBlockMatPartialTraceRight_coprod_integral_canonical`,
    `multiBlockMatPartialTraceRight_coprod_canonical`, and `canonicalMultiBlockGlobalDim_eq_of_pos`:
    the exact unnormalized matrix cointegral identity
    `P_R^{\widetilde U(L)}(Δ^{ext}_{L,K}(X)) = multiBlockDiagScalar (z ↦ λ_z^{\widetilde U(L)}(X))`
@@ -243,33 +242,6 @@ theorem continuousOn_canonicalMultiBlockGlobalDim (hN : IsFusionRing Nf e dual)
     ContinuousOn (fun L : MultiBlockLSymbols Nf M ↦ canonicalMultiBlockGlobalDim hN hMe L t)
       (MultiBlockCoupledPentagonLocus F) :=
   fun _ hL ↦ (continuousAt_canonicalMultiBlockGlobalDim hN hMe hL t).continuousWithinAt
-
-/-- Intertwining of the matrix-weighted third-leg partial trace with `(Δ^{ext} ⊗ id)` for every
-weight matrix family `U : MultiBlockBlockAlg M`. -/
-theorem multiBlockMatTriplePartialTraceRight_coprodLeft (U : MultiBlockBlockAlg M)
-    (L : MultiBlockLSymbols Nf M) (K : MultiBlockLSymbolInv Nf M) (P : MultiBlockExtPairAlg M) :
-    multiBlockMatTriplePartialTraceRight U (multiBlockExtCoprodLeft L K P) =
-      multiBlockExtCoprod L K (multiBlockMatPartialTraceRight U P) := by
-  have hpull4 : ∀ {κ α : Type} {β γ δ : α → Type} [Fintype κ] [Fintype α]
-      [∀ a, Fintype (β a)] [∀ a, Fintype (γ a)] [∀ a, Fintype (δ a)]
-      (f : κ → (a : α) → β a → γ a → δ a → ℂ),
-      (∑ k, ∑ a, ∑ b, ∑ c, ∑ d, f k a b c d) = ∑ a, ∑ b, ∑ c, ∑ d, ∑ k, f k a b c d :=
-    fun _ ↦ Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
-      (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
-        (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm)))
-  funext a b x; ext ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩
-  rw [multiBlockExtCoprod_apply]
-  simp only [multiBlockMatTriplePartialTraceRight, multiBlockExtCoprodLeft,
-    multiBlockMatPartialTraceRight]
-  simp_rw [Finset.mul_sum]
-  rw [Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-    (Finset.sum_congr rfl fun _ _ ↦ hpull4 _).trans (hpull4 _)]
-  rw [Finset.sum_congr rfl fun _ _ ↦ hpull4 _, hpull4]
-  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-    Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
-      simp only [Finset.sum_mul]
-      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- Exact Fourier inversion at the integral: `P_R^{\widetilde U(L)}(Δ^{ext}_{L,K}(Λ)) = 1`. -/
 theorem multiBlockMatPartialTraceRight_coprod_integral_canonical (hN : IsFusionRing Nf e dual)

@@ -7,7 +7,7 @@ import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Topology.UnitInterval
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockHaarCointegral
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockPentagonDeriv
 
 /-!
 # Multi-block fusion-category local Ocneanu rigidity on the Haar coupled-pentagon locus
@@ -43,9 +43,6 @@ local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
 private theorem sum_single_rig {α : Type*} [Fintype α] (a : α) (f : α → ℂ)
     (h : ∀ b, b ≠ a → f b = 0) : (∑ b, f b) = f a :=
   Finset.sum_eq_single a (fun b _ hb ↦ h b hb) (by simp)
-private theorem sum2_comm_rig {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
-    (f : α → β → γ → ℂ) : (∑ x, ∑ y, ∑ z, f x y z) = ∑ z, ∑ x, ∑ y, f x y z :=
-  (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans Finset.sum_comm
 private theorem hasStrictFDerivAt_congr_deriv_mb {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F]
     {f g : E → F} {f' g' : E →L[ℂ] F} {x : E}
@@ -149,425 +146,6 @@ private theorem exists_open_nhds_subset_range_of_ker_eq_range
   exact ⟨a.val, by change Φ a.val = Θ (a, w); simp [Θ, hw0]⟩
 end AbstractIFT
 
-private local instance instFintypeMBTripleSeq {r s : ℕ} (M : Fin r → Fin s → Fin s → ℕ)
-    (a b c : Fin r) (x y : Fin s) : Fintype (MultiBlockTripleSeqIdx M a b c x y) :=
-  @Sigma.instFintype _ _ (fun _ ↦ @Sigma.instFintype _ _ (fun _ ↦ inferInstance) inferInstance)
-    inferInstance
-private local instance instFintypeMBLeftTree {r s : ℕ} (Nf : Fin r → Fin r → Fin r → ℕ)
-    (M : Fin r → Fin s → Fin s → ℕ) (a b c : Fin r) (x y : Fin s) :
-    Fintype (MultiBlockLeftTree Nf M a b c x y) :=
-  @Sigma.instFintype _ _ (fun _ ↦ @instFintypeProd _ _ _ inferInstance) inferInstance
-private local instance instFintypeMBRightTree {r s : ℕ} (Nf : Fin r → Fin r → Fin r → ℕ)
-    (M : Fin r → Fin s → Fin s → ℕ) (a b c : Fin r) (x y : Fin s) :
-    Fintype (MultiBlockRightTree Nf M a b c x y) :=
-  @Sigma.instFintype _ _ (fun _ ↦ @instFintypeProd _ _ _ inferInstance) inferInstance
-
-section AlgebraicContractingHomotopy
-variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
-/-- Codomain space of the multi-block coupled-pentagon residual map `P`. -/
-abbrev MultiBlockPentagonSpace (Nf : Fin r → Fin r → Fin r → ℕ) (M : Fin r → Fin s → Fin s → ℕ) :=
-  ∀ idx : Fin r × Fin r × Fin r × Fin s × Fin s,
-    Matrix (MultiBlockTripleSeqIdx M idx.1 idx.2.1 idx.2.2.1 idx.2.2.2.1 idx.2.2.2.2)
-      (MultiBlockRightTree Nf M idx.1 idx.2.1 idx.2.2.1 idx.2.2.2.1 idx.2.2.2.2) ℂ
-/-- Multi-block coupled-pentagon residual `LeftCompose * FBlock - RightCompose`. -/
-def multiBlockCoupledPentagonResidual (F : FusionFSymbols Nf) (L : MultiBlockLSymbols Nf M) :
-    MultiBlockPentagonSpace Nf M := fun ⟨a, b, c, x, y⟩ ↦
-  multiBlockLeftCompose L a b c x y *ₘ multiBlockFBlock F a b c x y -
-    multiBlockRightCompose L a b c x y
-theorem multiBlockCoupledPentagonResidual_eq_zero_iff (F : FusionFSymbols Nf)
-    (L : MultiBlockLSymbols Nf M) :
-    multiBlockCoupledPentagonResidual F L = 0 ↔ MultiBlockCoupledPentagon F L := by
-  rw [multiBlockCoupledPentagon_iff_leftCompose_mul_fBlock]
-  exact ⟨fun h a b c x y ↦ sub_eq_zero.mp (congrFun h (a, b, c, x, y)),
-    fun h ↦ by funext ⟨a, b, c, x, y⟩; exact sub_eq_zero.mpr (h a b c x y)⟩
-private def mbOrbitDerivLM (L : MultiBlockLSymbols Nf M) :
-    MultiBlockBlockAlg M →ₗ[ℂ] MultiBlockLSymbols Nf M :=
-  { toFun := fun g a b x y ↦
-      (multiBlockSeqGauge g 1 a b x y + multiBlockSeqGauge 1 g a b x y) *ₘ L a b x y -
-        L a b x y *ₘ multiBlockFusDiag Nf g a b x y
-    map_add' := fun g₁ g₂ ↦ funext fun a ↦ funext fun b ↦ funext fun x ↦ funext fun y ↦ by
-      rw [show multiBlockSeqGauge (g₁ + g₂) 1 a b x y = multiBlockSeqGauge g₁ 1 a b x y +
-            multiBlockSeqGauge g₂ 1 a b x y from Matrix.ext fun ⟨_, _, _⟩ ⟨_, _, _⟩ ↦ by
-              simp only [multiBlockSeqGauge, Matrix.add_apply, Pi.add_apply]; split_ifs <;> ring,
-        show multiBlockSeqGauge 1 (g₁ + g₂) a b x y = multiBlockSeqGauge 1 g₁ a b x y +
-            multiBlockSeqGauge 1 g₂ a b x y from Matrix.ext fun ⟨_, _, _⟩ ⟨_, _, _⟩ ↦ by
-              simp only [multiBlockSeqGauge, Matrix.add_apply, Pi.add_apply]; split_ifs <;> ring,
-        show multiBlockFusDiag Nf (g₁ + g₂) a b x y = multiBlockFusDiag Nf g₁ a b x y +
-            multiBlockFusDiag Nf g₂ a b x y from Matrix.ext fun ⟨_, _, _⟩ ⟨_, _, _⟩ ↦ by
-              simp only [multiBlockFusDiag, Matrix.add_apply, Pi.add_apply]; split_ifs <;> ring]
-      simp only [Pi.add_apply, Matrix.add_mul, Matrix.mul_add]; abel
-    map_smul' := fun c g ↦ funext fun a ↦ funext fun b ↦ funext fun x ↦ funext fun y ↦ by
-      rw [show multiBlockSeqGauge (c • g) 1 a b x y = c • multiBlockSeqGauge g 1 a b x y from
-            Matrix.ext fun ⟨_, _, _⟩ ⟨_, _, _⟩ ↦ by
-              simp only [multiBlockSeqGauge, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul]
-              split_ifs <;> ring,
-        show multiBlockSeqGauge 1 (c • g) a b x y = c • multiBlockSeqGauge 1 g a b x y from
-            Matrix.ext fun ⟨_, _, _⟩ ⟨_, _, _⟩ ↦ by
-              simp only [multiBlockSeqGauge, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul]
-              split_ifs <;> ring,
-        show multiBlockFusDiag Nf (c • g) a b x y = c • multiBlockFusDiag Nf g a b x y from
-            Matrix.ext fun ⟨_, _, _⟩ ⟨_, _, _⟩ ↦ by
-              simp only [multiBlockFusDiag, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul]
-              split_ifs <;> ring]
-      simp only [Pi.smul_apply, RingHom.id_apply, ← smul_add, Matrix.smul_mul, Matrix.mul_smul,
-        smul_sub] }
-private def mbPentDerivFun (F : FusionFSymbols Nf) (L δL : MultiBlockLSymbols Nf M) :
-    MultiBlockPentagonSpace Nf M := fun ⟨a, b, c, x, y⟩ p q ↦
-  (∑ v : Fin r, ∑ n : Fin (M v p.2.1 y), ∑ η : Fin (Nf a b v), ∑ χ' : Fin (Nf v c q.1),
-    (δL a b p.2.1 y ⟨p.1, p.2.2.1, p.2.2.2.1⟩ ⟨v, n, η⟩ *
-        L v c x y ⟨p.2.1, n, p.2.2.2.2⟩ ⟨q.1, q.2.1, χ'⟩ +
-      L a b p.2.1 y ⟨p.1, p.2.2.1, p.2.2.2.1⟩ ⟨v, n, η⟩ *
-        δL v c x y ⟨p.2.1, n, p.2.2.2.2⟩ ⟨q.1, q.2.1, χ'⟩) *
-      F a b c q.1 ⟨v, η, χ'⟩ q.2.2) -
-  ∑ l : Fin (M q.2.2.1 x p.1),
-    (δL b c x p.1 ⟨p.2.1, p.2.2.2.1, p.2.2.2.2⟩ ⟨q.2.2.1, l, q.2.2.2.1⟩ *
-        L a q.2.2.1 x y ⟨p.1, p.2.2.1, l⟩ ⟨q.1, q.2.1, q.2.2.2.2⟩ +
-      L b c x p.1 ⟨p.2.1, p.2.2.2.1, p.2.2.2.2⟩ ⟨q.2.2.1, l, q.2.2.2.1⟩ *
-        δL a q.2.2.1 x y ⟨p.1, p.2.2.1, l⟩ ⟨q.1, q.2.1, q.2.2.2.2⟩)
-private def mbPentDerivLM (F : FusionFSymbols Nf) (L : MultiBlockLSymbols Nf M) :
-    MultiBlockLSymbols Nf M →ₗ[ℂ] MultiBlockPentagonSpace Nf M :=
-  { toFun := mbPentDerivFun F L
-    map_add' := fun δ₁ δ₂ ↦ by
-      funext ⟨a, b, c, x, y⟩; ext p q
-      simp only [mbPentDerivFun, Pi.add_apply, Matrix.add_apply, add_mul, mul_add,
-        Finset.sum_add_distrib]
-      ring
-    map_smul' := fun c₀ δ ↦ by
-      funext ⟨a, b, c, x, y⟩; ext p q
-      simp only [mbPentDerivFun, Pi.smul_apply, Matrix.smul_apply, RingHom.id_apply, smul_eq_mul,
-        mul_sub, Finset.mul_sum]
-      refine congrArg₂ (· - ·) (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring)
-        (Finset.sum_congr rfl fun _ _ ↦ by ring) }
-private theorem leftCompose_mul_fBlock_of_sum_mb (F : FusionFSymbols Nf) (a b c : Fin r)
-    (x y : Fin s) (P Q : MultiBlockLSymbols Nf M)
-    (A : Matrix (MultiBlockTripleSeqIdx M a b c x y) (MultiBlockLeftTree Nf M a b c x y) ℂ)
-    (hA : ∀ p q, A p q = ∑ n : Fin (M q.2.2.1 p.2.1 y),
-      P a b p.2.1 y ⟨p.1, p.2.2.1, p.2.2.2.1⟩ ⟨q.2.2.1, n, q.2.2.2.1⟩ *
-        Q q.2.2.1 c x y ⟨p.2.1, n, p.2.2.2.2⟩ ⟨q.1, q.2.1, q.2.2.2.2⟩)
-    (p : MultiBlockTripleSeqIdx M a b c x y) (q : MultiBlockRightTree Nf M a b c x y) :
-    (A *ₘ multiBlockFBlock F a b c x y) p q =
-      ∑ v : Fin r, ∑ n : Fin (M v p.2.1 y), ∑ η : Fin (Nf a b v), ∑ χ' : Fin (Nf v c q.1),
-        P a b p.2.1 y ⟨p.1, p.2.2.1, p.2.2.2.1⟩ ⟨v, n, η⟩ *
-          Q v c x y ⟨p.2.1, n, p.2.2.2.2⟩ ⟨q.1, q.2.1, χ'⟩ *
-          F a b c q.1 ⟨v, η, χ'⟩ q.2.2 := by
-  simp only [Matrix.mul_apply, multiBlockFBlock, Fintype.sum_sigma, Fintype.sum_prod_type]
-  rw [sum_single_rig q.1 _ fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
-      Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp only [h, ↓reduceDIte, mul_zero]]
-  simp only [↓reduceDIte]
-  rw [sum_single_rig q.2.1 _ fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
-      Finset.sum_eq_zero fun _ _ ↦ by simp only [h, ↓reduceIte, mul_zero]]
-  simp only [↓reduceIte]
-  refine Finset.sum_congr rfl fun v _ ↦ (Finset.sum_congr rfl fun η _ ↦
-    Finset.sum_congr rfl fun χ' _ ↦ by rw [hA, Finset.sum_mul]).trans (sum2_comm_rig _)
-/-- Left-two-leg embedding `P ↦ P ⊗ 1` from `MultiBlockExtPairAlg M` into
-`MultiBlockExtTripleAlg M`. -/
-def multiBlockTripleLeftEmbed (P : MultiBlockExtPairAlg M) : MultiBlockExtTripleAlg M :=
-  fun a b c x ⟨y₁, z₁, w₁, i₁, j₁, k₁⟩ ⟨y₂, z₂, w₂, i₂, j₂, k₂⟩ ↦
-    if hw : w₁ = w₂ then
-      if cast (congrArg (fun u ↦ Fin (M c x u)) hw) k₁ = k₂ then
-        P a b w₁ ⟨y₁, ⟨z₁, i₁, j₁⟩⟩
-          ⟨y₂, ⟨z₂, i₂, cast (congrArg (fun u ↦ Fin (M b u z₂)) hw.symm) j₂⟩⟩
-      else 0 else 0
-/-- Right-two-leg embedding `P ↦ 1 ⊗ P` from `MultiBlockExtPairAlg M` into
-`MultiBlockExtTripleAlg M`. -/
-def multiBlockTripleRightEmbed (P : MultiBlockExtPairAlg M) : MultiBlockExtTripleAlg M :=
-  fun a b c x ⟨y₁, z₁, w₁, i₁, j₁, k₁⟩ ⟨y₂, z₂, w₂, i₂, j₂, k₂⟩ ↦
-    if hy : y₁ = y₂ then if hz : z₁ = z₂ then
-      if cast (congrArg (fun u ↦ Fin (M a u y₂)) hz)
-          (cast (congrArg (fun u ↦ Fin (M a z₁ u)) hy) i₁) = i₂ then
-        P b c x ⟨z₁, ⟨w₁, j₁, k₁⟩⟩ ⟨z₂, ⟨w₂, j₂, k₂⟩⟩
-      else 0 else 0 else 0
-private def tripleBlockY (T : MultiBlockExtTripleAlg M) (a b c : Fin r) (x y : Fin s) :
-    Matrix (MultiBlockTripleSeqIdx M a b c x y) (MultiBlockTripleSeqIdx M a b c x y) ℂ :=
-  fun p q ↦ T a b c x ⟨y, p⟩ ⟨y, q⟩
-private theorem sum_contract_kl_mb {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}
-    (hKL : ∀ a b x y, K a b x y *ₘ L a b x y = 1) (a b : Fin r) (x y : Fin s)
-    (v₀ : Fin r) (η₀ : Fin (Nf a b v₀))
-    (A : (v : Fin r) → Fin (Nf a b v) → Fin (M v x y) → ℂ) (B : Fin (M v₀ x y) → ℂ) :
-    (∑ z : Fin s, ∑ i : Fin (M a z y), ∑ j : Fin (M b x z),
-      (∑ v, ∑ η, ∑ n', A v η n' * K a b x y ⟨v, n', η⟩ ⟨z, i, j⟩) *
-      (∑ n₂ : Fin (M v₀ x y), L a b x y ⟨z, i, j⟩ ⟨v₀, n₂, η₀⟩ * B n₂)) =
-    ∑ n' : Fin (M v₀ x y), A v₀ η₀ n' * B n' := by
-  let AR : Matrix (Fin 1) (FusionActionMultiplicity Nf M a b x y) ℂ := fun _ q ↦ A q.1 q.2.2 q.2.1
-  let BC : Matrix (FusionActionMultiplicity Nf M a b x y) (Fin 1) ℂ := fun q _ ↦
-    if hv : q.1 = v₀ then if q.2.2 = hv ▸ η₀ then B (hv ▸ q.2.1) else 0 else 0
-  have hmat0 : (AR *ₘ K a b x y) *ₘ (L a b x y *ₘ BC) = AR *ₘ BC := by
-    rw [Matrix.mul_assoc, ← Matrix.mul_assoc (K a b x y), hKL, Matrix.one_mul]
-  have hLHS : ((AR *ₘ K a b x y) *ₘ (L a b x y *ₘ BC)) 0 0 =
-      ∑ z, ∑ i, ∑ j, (∑ v, ∑ η, ∑ n', A v η n' * K a b x y ⟨v, n', η⟩ ⟨z, i, j⟩) *
-        (∑ n₂, L a b x y ⟨z, i, j⟩ ⟨v₀, n₂, η₀⟩ * B n₂) := by
-    simp only [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-      Finset.sum_congr rfl fun _ _ ↦ congrArg₂ (· * ·)
-        (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm) ?_
-    rw [sum_single_rig v₀ _ fun _ hv ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-      simp only [BC, hv, ↓reduceDIte, mul_zero]]; simp only [BC, ↓reduceDIte]
-    exact Finset.sum_congr rfl fun _ _ ↦ by
-      rw [sum_single_rig η₀ _ fun _ hη ↦ by simp only [hη, ↓reduceIte, mul_zero]]
-      simp only [↓reduceIte]
-  have hRHS : (AR *ₘ BC) 0 0 = ∑ n', A v₀ η₀ n' * B n' := by
-    simp only [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_prod_type]
-    rw [sum_single_rig v₀ _ fun _ hv ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-      simp only [BC, hv, ↓reduceDIte, mul_zero]]; simp only [BC, ↓reduceDIte]
-    exact Finset.sum_congr rfl fun _ _ ↦ by
-      rw [sum_single_rig η₀ _ fun _ hη ↦ by simp only [hη, ↓reduceIte, mul_zero]]
-      simp only [AR, ↓reduceIte]
-  exact hLHS.symm.trans ((congrFun (congrFun hmat0 0) 0).trans hRHS)
-private theorem coupledPentagonDeriv_eq_cocycle_mul_rightCompose_mb {F : FusionFSymbols Nf}
-    {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}
-    (hKL : ∀ a b x y, K a b x y *ₘ L a b x y = 1) (hPent : MultiBlockCoupledPentagon F L)
-    (δL : MultiBlockLSymbols Nf M) (a b c : Fin r) (x y : Fin s) :
-    let Ψ : MultiBlockExtPairAlg M := fun d e u p q ↦
-      if hy : p.1 = q.1 then (δL d e u p.1 *ₘ K d e u p.1) p.2 (hy ▸ q.2) else 0
-    mbPentDerivFun F L δL (a, b, c, x, y) =
-      tripleBlockY (multiBlockTripleLeftEmbed Ψ + multiBlockExtCoprodLeft L K Ψ -
-        multiBlockTripleRightEmbed Ψ - multiBlockExtCoprodRight L K Ψ) a b c x y *ₘ
-          multiBlockRightCompose L a b c x y := by
-  intro Ψ
-  have hΨL : ∀ d e u v, (δL d e u v *ₘ K d e u v) *ₘ L d e u v = δL d e u v := fun d e u v ↦ by
-    rw [Matrix.mul_assoc, hKL, Matrix.mul_one]
-  have hPentMat := (multiBlockCoupledPentagon_iff_leftCompose_mul_fBlock F L).mp hPent a b c x y
-  have hL1 : ∀ p q, (tripleBlockY (multiBlockTripleLeftEmbed Ψ) a b c x y *ₘ
-        multiBlockLeftCompose L a b c x y) p q =
-      ∑ n : Fin (M q.2.2.1 p.2.1 y),
-        δL a b p.2.1 y ⟨p.1, p.2.2.1, p.2.2.2.1⟩ ⟨q.2.2.1, n, q.2.2.2.1⟩ *
-          L q.2.2.1 c x y ⟨p.2.1, n, p.2.2.2.2⟩ ⟨q.1, q.2.1, q.2.2.2.2⟩ := by
-    rintro ⟨z₀, w₀, i₀, j₀, k₀⟩ ⟨e₀, l₀, ⟨v₀, η₀, χ₀⟩⟩
-    simp only [Matrix.mul_apply, tripleBlockY, multiBlockTripleLeftEmbed, multiBlockLeftCompose,
-      Fintype.sum_sigma, Fintype.sum_prod_type]
-    conv_lhs =>
-      arg 2; ext z₁
-      rw [sum_single_rig w₀ _ fun _ hw ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
-        Finset.sum_eq_zero fun _ _ ↦ by simp only [Ne.symm hw, ↓reduceDIte, zero_mul]]
-      simp only [↓reduceDIte]
-      arg 2; ext i₁; arg 2; ext j₁
-      rw [sum_single_rig k₀ _ fun _ hk ↦ by simp only [cast_eq, Ne.symm hk, ↓reduceIte, zero_mul]]
-      simp only [cast_eq, ↓reduceIte, Ψ, ↓reduceDIte, Finset.mul_sum]
-    refine ((Finset.sum_congr rfl fun _ _ ↦ sum2_comm_rig _).trans Finset.sum_comm).trans
-      (Finset.sum_congr rfl fun n _ ↦ ?_)
-    conv_rhs => rw [← hΨL a b w₀ y]
-    simp only [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_prod_type, Finset.sum_mul,
-      mul_assoc]
-  have hL2 : ∀ p q, (tripleBlockY (multiBlockExtCoprodLeft L K Ψ) a b c x y *ₘ
-        multiBlockLeftCompose L a b c x y) p q =
-      ∑ n : Fin (M q.2.2.1 p.2.1 y),
-        L a b p.2.1 y ⟨p.1, p.2.2.1, p.2.2.2.1⟩ ⟨q.2.2.1, n, q.2.2.2.1⟩ *
-          δL q.2.2.1 c x y ⟨p.2.1, n, p.2.2.2.2⟩ ⟨q.1, q.2.1, q.2.2.2.2⟩ := by
-    rintro ⟨z₀, w₀, i₀, j₀, k₀⟩ ⟨e₀, l₀, ⟨v₀, η₀, χ₀⟩⟩
-    simp only [Matrix.mul_apply, tripleBlockY, multiBlockExtCoprodLeft, multiBlockLeftCompose,
-      Fintype.sum_sigma, Fintype.sum_prod_type]
-    rw [Finset.sum_comm]
-    conv_lhs =>
-      arg 2; ext w₁
-      rw [Finset.sum_congr rfl fun _ _ ↦ sum2_comm_rig _, Finset.sum_comm]
-      arg 2; ext k₁
-      conv =>
-        arg 2; ext z₁; arg 2; ext i₁; arg 2; ext j₁; arg 1; arg 2; ext v; arg 2; ext η
-        rw [Finset.sum_comm]
-        arg 2; ext n'
-        simp only [Ψ, ↓reduceDIte, ← Finset.sum_mul]
-      rw [sum_contract_kl_mb hKL a b w₁ y v₀ η₀]
-    simp_rw [Finset.sum_mul]
-    refine ((Finset.sum_congr rfl fun _ _ ↦ (sum2_comm_rig _).trans
-      (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm)).trans Finset.sum_comm).trans
-      (Finset.sum_congr rfl fun n _ ↦ ?_)
-    conv_rhs =>
-      rw [← hΨL v₀ c x y, Matrix.mul_apply]
-      simp only [Fintype.sum_sigma, Fintype.sum_prod_type, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-      Finset.sum_congr rfl fun _ _ ↦ by ring
-  ext ⟨z, w, i, j, k⟩ ⟨e, l', ⟨f, μ, ν⟩⟩
-  have hFmul : ∀ (A : Matrix (MultiBlockTripleSeqIdx M a b c x y)
-        (MultiBlockTripleSeqIdx M a b c x y) ℂ),
-      A *ₘ multiBlockRightCompose L a b c x y =
-        (A *ₘ multiBlockLeftCompose L a b c x y) *ₘ multiBlockFBlock F a b c x y := fun _ ↦ by
-    rw [← hPentMat, ← Matrix.mul_assoc]
-  have hT1 := (congrFun (congrFun (hFmul (tripleBlockY (multiBlockTripleLeftEmbed Ψ) a b c x y))
-      ⟨z, w, i, j, k⟩) ⟨e, l', ⟨f, μ, ν⟩⟩).trans
-    (leftCompose_mul_fBlock_of_sum_mb F a b c x y δL L _ hL1 ⟨z, w, i, j, k⟩ ⟨e, l', ⟨f, μ, ν⟩⟩)
-  have hT2 := (congrFun (congrFun (hFmul (tripleBlockY (multiBlockExtCoprodLeft L K Ψ) a b c x y))
-      ⟨z, w, i, j, k⟩) ⟨e, l', ⟨f, μ, ν⟩⟩).trans
-    (leftCompose_mul_fBlock_of_sum_mb F a b c x y L δL _ hL2 ⟨z, w, i, j, k⟩ ⟨e, l', ⟨f, μ, ν⟩⟩)
-  have hT3 : (tripleBlockY (multiBlockTripleRightEmbed Ψ) a b c x y *ₘ
-        multiBlockRightCompose L a b c x y)
-        ⟨z, w, i, j, k⟩ ⟨e, l', ⟨f, μ, ν⟩⟩ =
-      ∑ l : Fin (M f x z), δL b c x z ⟨w, j, k⟩ ⟨f, l, μ⟩ * L a f x y ⟨z, i, l⟩ ⟨e, l', ν⟩ := by
-    simp only [Matrix.mul_apply, tripleBlockY, multiBlockTripleRightEmbed, multiBlockRightCompose,
-      Fintype.sum_sigma, Fintype.sum_prod_type]
-    rw [sum_single_rig z _ fun _ hz ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
-      Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp only [↓reduceDIte, Ne.symm hz, zero_mul]]
-    simp only [↓reduceDIte, cast_eq]
-    conv_lhs =>
-      arg 2; ext w₁
-      rw [sum_single_rig i _ fun _ hi ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp only [Ne.symm hi, ↓reduceIte, zero_mul]]
-      simp only [↓reduceIte, Ψ, ↓reduceDIte, Finset.mul_sum]
-    refine ((Finset.sum_congr rfl fun _ _ ↦ sum2_comm_rig _).trans Finset.sum_comm).trans
-      (Finset.sum_congr rfl fun l _ ↦ ?_)
-    conv_rhs => rw [← hΨL b c x z]
-    simp only [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_prod_type, Finset.sum_mul,
-      mul_assoc]
-  have hT4 : (tripleBlockY (multiBlockExtCoprodRight L K Ψ) a b c x y *ₘ
-        multiBlockRightCompose L a b c x y) ⟨z, w, i, j, k⟩ ⟨e, l', ⟨f, μ, ν⟩⟩ =
-      ∑ l : Fin (M f x z), L b c x z ⟨w, j, k⟩ ⟨f, l, μ⟩ * δL a f x y ⟨z, i, l⟩ ⟨e, l', ν⟩ := by
-    simp only [Matrix.mul_apply, tripleBlockY, multiBlockExtCoprodRight, multiBlockRightCompose,
-      Fintype.sum_sigma, Fintype.sum_prod_type]
-    conv_lhs =>
-      arg 2; ext z₁
-      rw [Finset.sum_comm]
-      arg 2; ext i₁
-      conv =>
-        arg 2; ext w₁; arg 2; ext j₁; arg 2; ext k₁; arg 1; arg 2; ext f₁; arg 2; ext μ₁
-        rw [Finset.sum_comm]
-        arg 2; ext l₁
-        simp only [Ψ, ↓reduceDIte, ← Finset.sum_mul]
-      rw [sum_contract_kl_mb hKL b c x z₁ f μ]
-    simp_rw [Finset.sum_mul]
-    refine ((Finset.sum_congr rfl fun _ _ ↦ sum2_comm_rig _).trans Finset.sum_comm).trans
-      (Finset.sum_congr rfl fun l _ ↦ ?_)
-    conv_rhs =>
-      rw [← hΨL a f x y, Matrix.mul_apply]
-      simp only [Fintype.sum_sigma, Fintype.sum_prod_type, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-      Finset.sum_congr rfl fun _ _ ↦ by ring
-  dsimp only at hT1 hT2
-  change mbPentDerivFun F L δL (a, b, c, x, y) ⟨z, w, i, j, k⟩ ⟨e, l', ⟨f, μ, ν⟩⟩ =
-    ((tripleBlockY (multiBlockTripleLeftEmbed Ψ) a b c x y +
-        tripleBlockY (multiBlockExtCoprodLeft L K Ψ) a b c x y -
-        tripleBlockY (multiBlockTripleRightEmbed Ψ) a b c x y -
-        tripleBlockY (multiBlockExtCoprodRight L K Ψ) a b c x y) *ₘ
-      multiBlockRightCompose L a b c x y) ⟨z, w, i, j, k⟩ ⟨e, l', ⟨f, μ, ν⟩⟩
-  rw [mbPentDerivFun]
-  simp only [Matrix.sub_mul, Matrix.add_mul, Matrix.sub_apply, Matrix.add_apply, hT1, hT2, hT3, hT4,
-    add_mul, Finset.sum_add_distrib]
-  ring
-private theorem multiBlockExtCocycle_of_mbPentDerivFun_eq_zero {F : FusionFSymbols Nf}
-    {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}
-    (hLK : ∀ a b x y, L a b x y *ₘ K a b x y = 1)
-    (hKL : ∀ a b x y, K a b x y *ₘ L a b x y = 1)
-    (hPent : MultiBlockCoupledPentagon F L) {δL : MultiBlockLSymbols Nf M}
-    (hker : mbPentDerivFun F L δL = 0) :
-    let Ψ : MultiBlockExtPairAlg M := fun d e u p q ↦
-      if hy : p.1 = q.1 then (δL d e u p.1 *ₘ K d e u p.1) p.2 (hy ▸ q.2) else 0
-    multiBlockTripleLeftEmbed Ψ + multiBlockExtCoprodLeft L K Ψ =
-      multiBlockTripleRightEmbed Ψ + multiBlockExtCoprodRight L K Ψ := by
-  intro Ψ; funext a b c x; ext ⟨y, p₀⟩ ⟨y', q₀⟩
-  by_cases hy : y = y'
-  · subst hy
-    have h0 : mbPentDerivFun F L δL (a, b, c, x, y) = 0 := congrFun hker (a, b, c, x, y)
-    rw [coupledPentagonDeriv_eq_cocycle_mul_rightCompose_mb hKL hPent δL a b c x y] at h0
-    have hmul := congrArg (fun A ↦ A *ₘ multiBlockRightComposeInv K a b c x y) h0
-    rw [Matrix.zero_mul, Matrix.mul_assoc, multiBlockRightCompose_mul_inv hLK,
-      Matrix.mul_one] at hmul
-    have hent := congrFun (congrFun hmul p₀) q₀
-    simp only [tripleBlockY, Pi.sub_apply, Pi.add_apply, Matrix.sub_apply, Matrix.add_apply,
-      Matrix.zero_apply] at hent
-    exact sub_eq_zero.mp ((sub_add_eq_sub_sub ..).trans hent)
-  · rcases p₀ with ⟨z₁, w₁, i₁, j₁, k₁⟩; rcases q₀ with ⟨z₂, w₂, i₂, j₂, k₂⟩
-    simp only [Pi.add_apply, Matrix.add_apply, multiBlockTripleLeftEmbed, multiBlockExtCoprodLeft,
-      multiBlockTripleRightEmbed, multiBlockExtCoprodRight, Ψ, hy, ↓reduceDIte, mul_zero, zero_mul,
-      Finset.sum_const_zero, ite_self, add_zero]; split_ifs <;> rfl
-private theorem exists_gauge_of_mbPentDerivFun_eq_zero {F : FusionFSymbols Nf}
-    {L : MultiBlockLSymbols Nf M} (hL : L ∈ MultiBlockHaarCoupledPentagonLocus F)
-    {δL : MultiBlockLSymbols Nf M} (hker : mbPentDerivFun F L δL = 0) :
-    ∃ g : MultiBlockBlockAlg M, mbOrbitDerivLM L g = δL := by
-  obtain ⟨htr1, K, hLK, hKL, hHaar⟩ := hL.2
-  let Ψ : MultiBlockExtPairAlg M := fun d e u p q ↦
-    if hy : p.1 = q.1 then (δL d e u p.1 *ₘ K d e u p.1) p.2 (hy ▸ q.2) else 0
-  have hcoc : multiBlockTripleLeftEmbed Ψ + multiBlockExtCoprodLeft L K Ψ =
-      multiBlockTripleRightEmbed Ψ + multiBlockExtCoprodRight L K Ψ :=
-    multiBlockExtCocycle_of_mbPentDerivFun_eq_zero hLK hKL hL.1.2 hker
-  let gExt : MultiBlockExtAlg M := multiBlockPartialTraceRight Nf Ψ
-  let g : MultiBlockBlockAlg M := fun a x y i i' ↦ gExt a x ⟨y, i⟩ ⟨y, i'⟩
-  have hgExt : gExt = multiBlockExtEmbed g := funext fun a ↦ funext fun x ↦ by
-    ext ⟨y, i⟩ ⟨y', i'⟩; rcases eq_or_ne y y' with rfl | hy
-    · simp only [multiBlockExtEmbed, g, ↓reduceDIte]
-    · simp only [multiBlockExtEmbed, gExt, multiBlockPartialTraceRight, Ψ, hy, ↓reduceDIte,
-        Finset.sum_const_zero, mul_zero]
-  have hpt := congrArg (multiBlockTriplePartialTraceRight Nf) hcoc
-  have hlin : ∀ A B : MultiBlockExtTripleAlg M,
-      multiBlockTriplePartialTraceRight Nf (A + B) =
-        multiBlockTriplePartialTraceRight Nf A + multiBlockTriplePartialTraceRight Nf B :=
-    fun _ _ ↦ funext fun _ ↦ funext fun _ ↦ funext fun _ ↦ by
-      ext p q; simp only [multiBlockTriplePartialTraceRight, Pi.add_apply, Matrix.add_apply,
-        Finset.sum_add_distrib, mul_add]
-  have hT1 : multiBlockTriplePartialTraceRight Nf (multiBlockTripleLeftEmbed Ψ) = Ψ := by
-    funext a b x; ext ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩
-    have hnorm : (∑ c, ∑ w, (multiBlockWeight Nf M c w x : ℂ) * (M c w x : ℂ)) = 1 := by
-      simpa only [multiBlockBlockTrace, Pi.one_apply, Matrix.one_apply_eq, Finset.sum_const,
-        Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one] using htr1 x
-    simp only [multiBlockTriplePartialTraceRight, multiBlockTripleLeftEmbed, ↓reduceDIte, cast_eq,
-      ↓reduceIte, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    simp_rw [← mul_assoc, ← Finset.sum_mul, hnorm, one_mul]
-  have hT2 : multiBlockTriplePartialTraceRight Nf (multiBlockExtCoprodLeft L K Ψ) =
-      multiBlockExtCoprod L K (multiBlockExtEmbed g) := by
-    rw [multiBlockTriplePartialTraceRight_coprodLeft, ← hgExt]
-  have hT3 : multiBlockTriplePartialTraceRight Nf (multiBlockTripleRightEmbed Ψ) =
-      multiBlockExtSeqGauge 1 g := by
-    funext a b x; ext ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩
-    rcases eq_or_ne y y' with rfl | hy
-    · rcases eq_or_ne z z' with rfl | hz
-      · rcases eq_or_ne i i' with rfl | hi
-        · simp only [multiBlockTriplePartialTraceRight, multiBlockTripleRightEmbed,
-            multiBlockExtSeqGauge, multiBlockSeqGauge, g, gExt, multiBlockPartialTraceRight,
-            ↓reduceDIte, cast_eq, ↓reduceIte, Pi.one_apply, Matrix.one_apply_eq, one_mul]
-        · simp only [multiBlockTriplePartialTraceRight, multiBlockTripleRightEmbed,
-            multiBlockExtSeqGauge, multiBlockSeqGauge, ↓reduceDIte, cast_eq, hi, ↓reduceIte,
-            Finset.sum_const_zero, mul_zero, Pi.one_apply, Matrix.one_apply_ne hi, zero_mul]
-      · simp only [multiBlockTriplePartialTraceRight, multiBlockTripleRightEmbed,
-          multiBlockExtSeqGauge, multiBlockSeqGauge, ↓reduceDIte, hz, Finset.sum_const_zero,
-          mul_zero]
-    · simp only [multiBlockTriplePartialTraceRight, multiBlockTripleRightEmbed,
-        multiBlockExtSeqGauge, hy, ↓reduceDIte, Finset.sum_const_zero, mul_zero]
-  have hT4 : multiBlockTriplePartialTraceRight Nf (multiBlockExtCoprodRight L K Ψ) =
-      multiBlockExtSeqGauge g 1 := by
-    funext a b x; ext ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩
-    let X : MultiBlockExtAlg M := fun f w p q ↦ if hp : p.1 = z then
-      if hq : q.1 = z' then Ψ a f w ⟨y, ⟨z, i, hp ▸ p.2⟩⟩ ⟨y', ⟨z', i', hq ▸ q.2⟩⟩ else 0 else 0
-    rw [show multiBlockTriplePartialTraceRight Nf (multiBlockExtCoprodRight L K Ψ)
-          a b x ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩ =
-        multiBlockPartialTraceRight Nf (multiBlockExtCoprod L K X) b x ⟨z, j⟩ ⟨z', j'⟩ from
-      Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ congrArg _
-        (Finset.sum_congr rfl fun _ _ ↦ by
-          rw [multiBlockExtCoprod_apply]; simp only [multiBlockExtCoprodRight, X, ↓reduceDIte]),
-      hHaar X]
-    rcases eq_or_ne z z' with rfl | hz
-    · rcases eq_or_ne j j' with rfl | hj
-      · rcases eq_or_ne y y' with rfl | hy
-        · simp only [multiBlockDiagScalar, multiBlockBlockTrace, multiBlockExtSeqGauge,
-            multiBlockSeqGauge, X, g, gExt, multiBlockPartialTraceRight, ↓reduceDIte, ↓reduceIte,
-            Pi.one_apply, Matrix.one_apply_eq, mul_one]
-        · simp only [multiBlockDiagScalar, multiBlockBlockTrace, multiBlockExtSeqGauge, X, Ψ, hy,
-            ↓reduceDIte, ↓reduceIte, Finset.sum_const_zero, mul_zero]
-      · rcases eq_or_ne y y' with rfl | hy
-        · simp only [multiBlockDiagScalar, multiBlockExtSeqGauge, multiBlockSeqGauge, ↓reduceDIte,
-            hj, ↓reduceIte, Pi.one_apply, Matrix.one_apply_ne hj, mul_zero]
-        · simp only [multiBlockDiagScalar, multiBlockExtSeqGauge, hy, ↓reduceDIte, hj, ↓reduceIte]
-    · rcases eq_or_ne y y' with rfl | hy
-      · simp only [multiBlockDiagScalar, multiBlockExtSeqGauge, multiBlockSeqGauge, ↓reduceDIte,
-          hz]
-      · simp only [multiBlockDiagScalar, multiBlockExtSeqGauge, hy, ↓reduceDIte, hz]
-  rw [hlin, hlin, hT1, hT2, hT3, hT4] at hpt
-  refine ⟨g, funext fun a ↦ funext fun b ↦ funext fun x ↦ funext fun y ↦ ?_⟩
-  have hΨeq : δL a b x y *ₘ K a b x y = multiBlockSeqGauge g 1 a b x y +
-      multiBlockSeqGauge 1 g a b x y -
-      L a b x y *ₘ multiBlockFusDiag Nf g a b x y *ₘ K a b x y := by
-    ext p q
-    have h1 := congrFun (congrFun (congrFun (congrFun (congrFun hpt a) b) x) ⟨y, p⟩) ⟨y, q⟩
-    simp only [Pi.add_apply, Matrix.add_apply] at h1
-    simp only [multiBlockExtCoprod_embed, Ψ, multiBlockExtSeqGauge, ↓reduceDIte] at h1
-    simp only [Matrix.sub_apply, Matrix.add_apply]; linear_combination h1
-  calc mbOrbitDerivLM L g a b x y
-      = (multiBlockSeqGauge g 1 a b x y + multiBlockSeqGauge 1 g a b x y -
-          L a b x y *ₘ multiBlockFusDiag Nf g a b x y *ₘ K a b x y) *ₘ L a b x y := by
-        rw [Matrix.sub_mul, Matrix.mul_assoc, hKL, Matrix.mul_one]; rfl
-    _ = (δL a b x y *ₘ K a b x y) *ₘ L a b x y := by rw [← hΨeq]
-    _ = δL a b x y := by rw [Matrix.mul_assoc, hKL, Matrix.mul_one]
-end AlgebraicContractingHomotopy
-
 section RigidityCalculus
 open scoped Matrix.Norms.Frobenius
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
@@ -609,10 +187,11 @@ private theorem evalMBLSymCLM_apply (a b : Fin r) (x y : Fin s)
 /-- Infinitesimal multi-block gauge orbit derivative
 `dΦ_L(g)_{a,b,x,y} = (seqGauge g 1 + seqGauge 1 g) L - L fusDiag(g)`. -/
 def multiBlockOrbitDeriv (L : MultiBlockLSymbols Nf M) :
-    MultiBlockBlockAlg M →L[ℂ] MultiBlockLSymbols Nf M := toCLM_MB (mbOrbitDerivLM L)
+    MultiBlockBlockAlg M →L[ℂ] MultiBlockLSymbols Nf M := toCLM_MB (multiBlockOrbitDerivLM L)
 /-- Linearization `dP_L` of the multi-block coupled-pentagon residual map at `L`. -/
 def multiBlockCoupledPentagonDeriv (F : FusionFSymbols Nf) (L : MultiBlockLSymbols Nf M) :
-    MultiBlockLSymbols Nf M →L[ℂ] MultiBlockPentagonSpace Nf M := toCLM_MB (mbPentDerivLM F L)
+    MultiBlockLSymbols Nf M →L[ℂ] MultiBlockPentagonSpace Nf M :=
+  toCLM_MB (multiBlockPentDerivLM F L)
 private theorem hasStrictFDerivAt_univ_sum_mb {E ι : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] [Fintype ι]
     {f : ι → E → ℂ} {f' : ι → E →L[ℂ] ℂ} {x : E}
@@ -753,14 +332,14 @@ theorem hasStrictFDerivAt_multiBlockCoupledPentagonResidual (F : FusionFSymbols 
     (fun l ↦ evalMBLSymCLM b c x p.1 ⟨p.2.1, p.2.2.2.1, p.2.2.2.2⟩ ⟨q.2.2.1, l, q.2.2.2.1⟩)
     (fun l ↦ evalMBLSymCLM a q.2.2.1 x y ⟨p.1, p.2.2.1, l⟩ ⟨q.1, q.2.1, q.2.2.2.2⟩) L
   refine hasStrictFDerivAt_congr_deriv_mb hD (funext fun L' ↦ by
-    have hL := leftCompose_mul_fBlock_of_sum_mb F a b c x y L' L'
+    have hL := multiBlockLeftCompose_mul_fBlock_of_sum F a b c x y L' L'
       (multiBlockLeftCompose L' a b c x y) (fun _ _ ↦ rfl) p q
     change _ = multiBlockCoupledPentagonResidual F L' (a, b, c, x, y) p q
     simp only [evalMBLSymCLM_apply, multiBlockCoupledPentagonResidual, Matrix.sub_apply, hL,
       multiBlockRightCompose]) fun δL ↦ ?_
   simp only [sub_apply, sum_apply, add_apply, smul_apply, smul_eq_mul, evalMBLSymCLM_apply]
-  change _ = mbPentDerivFun F L δL (a, b, c, x, y) p q
-  rw [mbPentDerivFun]
+  change _ = multiBlockPentDerivFun F L δL (a, b, c, x, y) p q
+  rw [multiBlockPentDerivFun]
   refine congrArg₂ (· - ·) (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
     Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring)
     (Finset.sum_congr rfl fun _ _ ↦ by ring)
@@ -782,7 +361,7 @@ theorem multiBlockExtCocycle_of_coupledPentagonDeriv_eq_zero {F : FusionFSymbols
       if hy : p.1 = q.1 then (δL d e u p.1 *ₘ K d e u p.1) p.2 (hy ▸ q.2) else 0
     multiBlockTripleLeftEmbed Ψ + multiBlockExtCoprodLeft L K Ψ =
       multiBlockTripleRightEmbed Ψ + multiBlockExtCoprodRight L K Ψ :=
-  multiBlockExtCocycle_of_mbPentDerivFun_eq_zero hLK hKL hPent hker
+  multiBlockExtCocycle_of_pentDeriv_eq_zero hLK hKL hPent hker
 /-- Gauge orbit tangents always lie in the linearized coupled-pentagon kernel. -/
 theorem range_multiBlockOrbitDeriv_le_ker_coupledPentagonDeriv {F : FusionFSymbols Nf}
     {L : MultiBlockLSymbols Nf M} (hL : L ∈ MultiBlockCoupledPentagonLocus F) :
@@ -804,14 +383,135 @@ theorem range_multiBlockOrbitDeriv_le_ker_coupledPentagonDeriv {F : FusionFSymbo
     simpa only [hcomp] using
       hasStrictFDerivAt_const (0 : MultiBlockPentagonSpace Nf M) (0 : MultiBlockBlockAlg M)
   exact congrArg (fun f ↦ f g) (hd.hasFDerivAt.unique hd0.hasFDerivAt)
+/-- **Unified matrix-weighted contracting homotopy:** for any normalized matrix cointegral weight
+`W : MultiBlockBlockAlg M` satisfying `λ_t^W(1) = 1` and
+`P_R^W(Δ^{ext}_{L,K}(X)) = multiBlockDiagScalar (z ↦ λ_z^W(X))`, `ker (dP_L) = range (dΦ_L)`. -/
+theorem ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_matCointegral
+    {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}
+    (hLK : ∀ a b x y, L a b x y *ₘ K a b x y = 1)
+    (hKL : ∀ a b x y, K a b x y *ₘ L a b x y = 1)
+    (hPent : MultiBlockCoupledPentagon F L) (W : MultiBlockBlockAlg M)
+    (hW1 : ∀ t : Fin s, multiBlockMatBlockTrace W t 1 = 1)
+    (hWcop : ∀ X : MultiBlockExtAlg M,
+      multiBlockMatPartialTraceRight W (multiBlockExtCoprod L K X) =
+        multiBlockDiagScalar (fun z ↦ multiBlockMatBlockTrace W z X)) :
+    LinearMap.ker (multiBlockCoupledPentagonDeriv F L).toLinearMap =
+      LinearMap.range (multiBlockOrbitDeriv L).toLinearMap := by
+  refine le_antisymm ?_ (range_multiBlockOrbitDeriv_le_ker_coupledPentagonDeriv
+    ⟨fun a b x y ↦ ⟨K a b x y, hLK a b x y, hKL a b x y⟩, hPent⟩)
+  intro δL hker
+  let Ψ : MultiBlockExtPairAlg M := fun d e u p q ↦
+    if hy : p.1 = q.1 then (δL d e u p.1 *ₘ K d e u p.1) p.2 (hy ▸ q.2) else 0
+  have hcoc := multiBlockExtCocycle_of_coupledPentagonDeriv_eq_zero hLK hKL hPent hker
+  let gExt : MultiBlockExtAlg M := multiBlockMatPartialTraceRight W Ψ
+  let g : MultiBlockBlockAlg M := fun a x y i i' ↦ gExt a x ⟨y, i⟩ ⟨y, i'⟩
+  have hgExt : gExt = multiBlockExtEmbed g := funext fun a ↦ funext fun x ↦ by
+    ext ⟨y, i⟩ ⟨y', i'⟩; rcases eq_or_ne y y' with rfl | hy
+    · simp only [multiBlockExtEmbed, g, ↓reduceDIte]
+    · simp only [multiBlockExtEmbed, gExt, multiBlockMatPartialTraceRight, Ψ, hy, ↓reduceDIte,
+        Finset.sum_const_zero, mul_zero]
+  have hpt := congrArg (multiBlockMatTriplePartialTraceRight W) hcoc
+  have hlin : ∀ A B : MultiBlockExtTripleAlg M, multiBlockMatTriplePartialTraceRight W (A + B) =
+      multiBlockMatTriplePartialTraceRight W A + multiBlockMatTriplePartialTraceRight W B :=
+    fun _ _ ↦ funext fun _ ↦ funext fun _ ↦ funext fun _ ↦ Matrix.ext fun _ _ ↦ by
+      simp only [multiBlockMatTriplePartialTraceRight, Pi.add_apply, Matrix.add_apply,
+        Finset.sum_add_distrib, mul_add]
+  have hT1 : multiBlockMatTriplePartialTraceRight W (multiBlockTripleLeftEmbed Ψ) = Ψ := by
+    funext a b x; ext ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩
+    have hnorm : (∑ c, ∑ w, ∑ k : Fin (M c w x), W c w x k k) = 1 := by
+      have h1 := hW1 x; simp only [multiBlockMatBlockTrace, Pi.one_apply, Matrix.one_apply] at h1
+      refine (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+        Finset.sum_congr rfl fun k₁ _ ↦ ?_).symm.trans h1
+      rw [sum_single_rig k₁ _ fun k₂ hk ↦ by simp [Ne.symm hk]]; simp
+    simp only [multiBlockMatTriplePartialTraceRight, multiBlockTripleLeftEmbed, ↓reduceDIte,
+      cast_eq]
+    trans (∑ c, ∑ w, ∑ k₁ : Fin (M c w x),
+      W c w x k₁ k₁ * Ψ a b x ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩)
+    · exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+        Finset.sum_congr rfl fun k₁ _ ↦ by
+          rw [sum_single_rig k₁ _ fun k₂ hk ↦ by simp [Ne.symm hk]]; simp
+    · simp_rw [← Finset.sum_mul, hnorm, one_mul]
+  have hT2 : multiBlockMatTriplePartialTraceRight W (multiBlockExtCoprodLeft L K Ψ) =
+      multiBlockExtCoprod L K (multiBlockExtEmbed g) := by
+    rw [multiBlockMatTriplePartialTraceRight_coprodLeft, ← hgExt]
+  have hT3 : multiBlockMatTriplePartialTraceRight W (multiBlockTripleRightEmbed Ψ) =
+      multiBlockExtSeqGauge 1 g := by
+    funext a b x; ext ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩
+    by_cases hy : y = y'
+    · subst hy; by_cases hz : z = z'
+      · subst hz; by_cases hi : i = i'
+        · subst hi; simp [multiBlockMatTriplePartialTraceRight, multiBlockTripleRightEmbed,
+            multiBlockExtSeqGauge, multiBlockSeqGauge, g, gExt, multiBlockMatPartialTraceRight]
+        · simp [multiBlockMatTriplePartialTraceRight, multiBlockTripleRightEmbed,
+            multiBlockExtSeqGauge, multiBlockSeqGauge, hi]
+      · simp [multiBlockMatTriplePartialTraceRight, multiBlockTripleRightEmbed,
+          multiBlockExtSeqGauge, multiBlockSeqGauge, hz]
+    · simp [multiBlockMatTriplePartialTraceRight, multiBlockTripleRightEmbed,
+        multiBlockExtSeqGauge, hy]
+  have hT4 : multiBlockMatTriplePartialTraceRight W (multiBlockExtCoprodRight L K Ψ) =
+      multiBlockExtSeqGauge g 1 := by
+    funext a b x; ext ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩
+    let X : MultiBlockExtAlg M := fun f w p q ↦ if hp : p.1 = z then
+      if hq : q.1 = z' then Ψ a f w ⟨y, ⟨z, i, hp ▸ p.2⟩⟩ ⟨y', ⟨z', i', hq ▸ q.2⟩⟩ else 0 else 0
+    rw [show multiBlockMatTriplePartialTraceRight W (multiBlockExtCoprodRight L K Ψ)
+          a b x ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩ =
+        multiBlockMatPartialTraceRight W (multiBlockExtCoprod L K X) b x ⟨z, j⟩ ⟨z', j'⟩ from
+      Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ congrArg _ (by
+          rw [multiBlockExtCoprod_apply]; simp only [multiBlockExtCoprodRight, X, ↓reduceDIte]),
+      hWcop X]
+    rcases eq_or_ne z z' with rfl | hz
+    · rcases eq_or_ne j j' with rfl | hj
+      · rcases eq_or_ne y y' with rfl | hy
+        · simp only [multiBlockDiagScalar, multiBlockMatBlockTrace, multiBlockExtSeqGauge,
+            multiBlockSeqGauge, X, g, gExt, multiBlockMatPartialTraceRight, ↓reduceDIte,
+            ↓reduceIte, Pi.one_apply, Matrix.one_apply_eq, mul_one]
+        · simp only [multiBlockDiagScalar, multiBlockMatBlockTrace, multiBlockExtSeqGauge, X, Ψ, hy,
+            ↓reduceDIte, ↓reduceIte, Finset.sum_const_zero, mul_zero]
+      · rcases eq_or_ne y y' with rfl | hy
+        · simp [multiBlockDiagScalar, multiBlockExtSeqGauge, multiBlockSeqGauge, hj]
+        · simp [multiBlockDiagScalar, multiBlockExtSeqGauge, hj, hy]
+    · rcases eq_or_ne y y' with rfl | hy
+      · simp [multiBlockDiagScalar, multiBlockExtSeqGauge, multiBlockSeqGauge, hz]
+      · simp [multiBlockDiagScalar, multiBlockExtSeqGauge, hz, hy]
+  rw [hlin, hlin, hT1, hT2, hT3, hT4] at hpt
+  refine ⟨g, funext fun a ↦ funext fun b ↦ funext fun x ↦ funext fun y ↦ ?_⟩
+  have hΨeq : δL a b x y *ₘ K a b x y = multiBlockSeqGauge g 1 a b x y +
+      multiBlockSeqGauge 1 g a b x y -
+      L a b x y *ₘ multiBlockFusDiag Nf g a b x y *ₘ K a b x y := by
+    ext p q
+    have h1 := congrFun (congrFun (congrFun (congrFun (congrFun hpt a) b) x) ⟨y, p⟩) ⟨y, q⟩
+    simp only [Pi.add_apply, Matrix.add_apply] at h1
+    simp only [multiBlockExtCoprod_embed, Ψ, multiBlockExtSeqGauge, ↓reduceDIte] at h1
+    simp only [Matrix.sub_apply, Matrix.add_apply]; linear_combination h1
+  calc multiBlockOrbitDeriv L g a b x y
+      = (multiBlockSeqGauge g 1 a b x y + multiBlockSeqGauge 1 g a b x y -
+          L a b x y *ₘ multiBlockFusDiag Nf g a b x y *ₘ K a b x y) *ₘ L a b x y := by
+        rw [multiBlockOrbitDeriv_apply, Matrix.sub_mul, Matrix.mul_assoc, hKL, Matrix.mul_one]
+    _ = (δL a b x y *ₘ K a b x y) *ₘ L a b x y := by rw [← hΨeq]
+    _ = δL a b x y := by rw [Matrix.mul_assoc, hKL, Matrix.mul_one]
+/-- **Weighted Haar contracting homotopy:** at `L ∈ MultiBlockWeightedHaarCoupledPentagonLocus w F`,
+`ker (dP_L) = range (dΦ_L)`. -/
+theorem ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_weightedHaar
+    {w : Fin r → Fin s → Fin s → ℝ} {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
+    (hL : L ∈ MultiBlockWeightedHaarCoupledPentagonLocus w F) :
+    LinearMap.ker (multiBlockCoupledPentagonDeriv F L).toLinearMap =
+      LinearMap.range (multiBlockOrbitDeriv L).toLinearMap := by
+  obtain ⟨htr1, K, hLK, hKL, hHaar⟩ := hL.2
+  exact ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_matCointegral
+    hLK hKL hL.1.2 (scalarBlockWeight w)
+    (fun t ↦ by rw [multiBlockMatBlockTrace_scalarBlockWeight]; exact htr1 t)
+    (fun X ↦ by
+      simp_rw [multiBlockMatPartialTraceRight_scalarBlockWeight,
+        multiBlockMatBlockTrace_scalarBlockWeight]
+      exact hHaar X)
 /-- **4-line multi-block contracting homotopy:** at `L ∈ MultiBlockHaarCoupledPentagonLocus F`,
 the coupled-pentagon tangent space `ker (dP_L)` equals `range (dΦ_L)`. -/
 theorem ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv {F : FusionFSymbols Nf}
     {L : MultiBlockLSymbols Nf M} (hL : L ∈ MultiBlockHaarCoupledPentagonLocus F) :
     LinearMap.ker (multiBlockCoupledPentagonDeriv F L).toLinearMap =
       LinearMap.range (multiBlockOrbitDeriv L).toLinearMap :=
-  le_antisymm (fun _ hker ↦ exists_gauge_of_mbPentDerivFun_eq_zero hL hker)
-    (range_multiBlockOrbitDeriv_le_ker_coupledPentagonDeriv hL.1)
+  ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_weightedHaar hL
 /-- **Abstract strict-IFT local orbit openness:** whenever `ker (dP_L) = range (dΦ_L)` at
 `L ∈ MultiBlockCoupledPentagonLocus F`, `L` admits an open neighbourhood whose coupled-pentagon
 solutions all lie in the `GL`-orbit of `L`. -/
@@ -838,14 +538,40 @@ end RigidityCalculus
 section LocalRigidityTheorems
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
 
+/-- Weighted multi-block local Ocneanu rigidity at
+`L ∈ MultiBlockWeightedHaarCoupledPentagonLocus w F`. -/
+theorem exists_open_nhds_multiBlockGaugeEquiv_of_mem_weightedHaarCoupledPentagon
+    {w : Fin r → Fin s → Fin s → ℝ} {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
+    (hL : L ∈ MultiBlockWeightedHaarCoupledPentagonLocus w F) :
+    ∃ U : Set (MultiBlockLSymbols Nf M), IsOpen U ∧ L ∈ U ∧
+      ∀ L' ∈ U, MultiBlockCoupledPentagon F L' → MultiBlockLSymbolGaugeEquiv L' L :=
+  exists_open_nhds_multiBlockGaugeEquiv_of_ker_eq_range hL.1
+    (ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_weightedHaar hL)
+/-- Orbit clopenness in `MultiBlockCoupledPentagonLocus F` for weighted Haar solutions. -/
+theorem closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_weightedHaar
+    {w : Fin r → Fin s → Fin s → ℝ} {F : FusionFSymbols Nf} {L₀ : MultiBlockLSymbols Nf M}
+    (hL₀ : L₀ ∈ MultiBlockWeightedHaarCoupledPentagonLocus w F) :
+    closure { L : MultiBlockLSymbols Nf M | MultiBlockLSymbolGaugeEquiv L L₀ } ∩
+      MultiBlockCoupledPentagonLocus F =
+      { L : MultiBlockLSymbols Nf M | MultiBlockLSymbolGaugeEquiv L L₀ } := by
+  let O : Set (MultiBlockLSymbols Nf M) := { L | MultiBlockLSymbolGaugeEquiv L L₀ }
+  have hO_sub : O ⊆ MultiBlockWeightedHaarCoupledPentagonLocus w F := by
+    rintro L ⟨G, rfl⟩; exact multiBlockWeightedHaarCoupledPentagon_regauge_invariant w F G hL₀
+  refine Set.Subset.antisymm ?_ fun L hLO ↦ ⟨subset_closure hLO, (hO_sub hLO).1⟩
+  rintro L ⟨hCl, hPentL⟩
+  obtain ⟨U, hUopen, hLU, hUsub⟩ :=
+    exists_open_nhds_multiBlockGaugeEquiv_of_mem_weightedHaarCoupledPentagon
+      (closure_weightedHaarCoupledPentagonLocus_inter_coupledPentagon M w F
+        ⟨closure_mono hO_sub hCl, hPentL⟩)
+  obtain ⟨L', hL'U, hL'O⟩ := mem_closure_iff.mp hCl U hUopen hLU
+  exact (hUsub L' hL'U (hO_sub hL'O).1.2).symm.trans hL'O
 /-- Multi-block local Ocneanu rigidity at `L ∈ MultiBlockHaarCoupledPentagonLocus F`. -/
 theorem exists_open_nhds_multiBlockGaugeEquiv_of_mem_haarCoupledPentagon
     {F : FusionFSymbols Nf} {L : MultiBlockLSymbols Nf M}
     (hL : L ∈ MultiBlockHaarCoupledPentagonLocus F) :
     ∃ U : Set (MultiBlockLSymbols Nf M), IsOpen U ∧ L ∈ U ∧
       ∀ L' ∈ U, MultiBlockCoupledPentagon F L' → MultiBlockLSymbolGaugeEquiv L' L :=
-  exists_open_nhds_multiBlockGaugeEquiv_of_ker_eq_range hL.1
-    (ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv hL)
+  exists_open_nhds_multiBlockGaugeEquiv_of_mem_weightedHaarCoupledPentagon hL
 /-- Local Ocneanu rigidity on `MultiBlockHaarCoupledPentagonLocus F`. -/
 theorem locallyRigidMultiBlockLSymbols_haarCoupledPentagonLocus
     (M : Fin r → Fin s → Fin s → ℕ) (F : FusionFSymbols Nf) :
@@ -860,17 +586,8 @@ theorem closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_haar
     (hL₀ : L₀ ∈ MultiBlockHaarCoupledPentagonLocus F) :
     closure { L : MultiBlockLSymbols Nf M | MultiBlockLSymbolGaugeEquiv L L₀ } ∩
       MultiBlockCoupledPentagonLocus F =
-      { L : MultiBlockLSymbols Nf M | MultiBlockLSymbolGaugeEquiv L L₀ } := by
-  let O : Set (MultiBlockLSymbols Nf M) := { L | MultiBlockLSymbolGaugeEquiv L L₀ }
-  have hO_sub : O ⊆ MultiBlockHaarCoupledPentagonLocus F := by
-    rintro L ⟨G, rfl⟩; exact multiBlockHaarCoupledPentagon_regauge_invariant F G hL₀
-  refine Set.Subset.antisymm ?_ fun L hLO ↦ ⟨subset_closure hLO, (hO_sub hLO).1⟩
-  rintro L ⟨hCl, hPentL⟩
-  obtain ⟨U, hUopen, hLU, hUsub⟩ := exists_open_nhds_multiBlockGaugeEquiv_of_mem_haarCoupledPentagon
-    (closure_multiBlockHaarCoupledPentagonLocus_inter_coupledPentagon M F
-      ⟨closure_mono hO_sub hCl, hPentL⟩)
-  obtain ⟨L', hL'U, hL'O⟩ := mem_closure_iff.mp hCl U hUopen hLU
-  exact (hUsub L' hL'U (hO_sub hL'O).1.2).symm.trans hL'O
+      { L : MultiBlockLSymbols Nf M | MultiBlockLSymbolGaugeEquiv L L₀ } :=
+  closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_weightedHaar hL₀
 /-- Regauged-subsequence path gauge invariance in `MultiBlockCoupledPentagonLocus F`. -/
 theorem multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path
     {F : FusionFSymbols Nf} (γ : unitInterval → MultiBlockLSymbols Nf M)
