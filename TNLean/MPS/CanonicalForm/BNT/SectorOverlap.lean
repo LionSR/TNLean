@@ -11,11 +11,9 @@ import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 # Auxiliary lemmas for the BNT canonical-form predicate `IsLeftCanonicalBNTPresentation`
 
 Elementary lemmas for the predicate `IsLeftCanonicalBNTPresentation` introduced in
-`SectorBNT/Basic.lean`.  All lemmas here use the **raw** sector coefficients
-`P.weight j q` and `P.coeff N j = ∑_q (P.weight j q)^N`; no equal-modulus
-factorisation is assumed.  The optional `HasEqualModulusWeightLayer`
-specialisation lives in `SectorBNT/EqualModulus.lean` and is intentionally
-not imported here.
+`BNTPresentation/LeftCanonical.lean`. All lemmas here use the **raw** sector
+coefficients `P.weight j q` and `P.coeff N j = ∑_q (P.weight j q)^N`; no
+equal-modulus factorisation is assumed.
 
 ## Contents
 

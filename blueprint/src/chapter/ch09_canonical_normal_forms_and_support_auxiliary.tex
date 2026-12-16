@@ -246,8 +246,8 @@
 \section{Normal canonical form}\label{sec:normal_canonical_form}
 
 The spectral normal canonical form equips each irreducible block with
-left-canonical normalization and primitivity. Sections~\ref{sec:app_canonical_prepared_consequences}
-and~\ref{sec:bnt_overlap_rigidity} collect the supporting overlap consequences.
+left-canonical normalization and primitivity. Section~\ref{sec:bnt_overlap_rigidity}
+collects the supporting overlap consequences.
 
 From Definition~\ref{def:mpv_overlap} and
 Lemma~\ref{thm:overlap_trace}, the bilinear overlap is
@@ -259,7 +259,7 @@ Lemma~\ref{thm:overlap_trace}, the bilinear overlap is
     =\Tr(F_{AB}^N).
     \label{eq:canonical_overlap_trace}
 \end{align}
-This notation enters the self-overlap clause of the canonical-form conditions
+This notation enters the overlap-decay and basis-of-normal-tensors criteria
 below.
 
 
@@ -270,27 +270,6 @@ below.
     a positive-definite fixed point of the adjoint transfer map provides the
     change of gauge between the two.
 \end{remark}
-
-\begin{definition}[Normal canonical form conditions]
-    \label{def:is_normal_canonical_form}
-    \lean{MPSTensor.HasOrderedNonzeroWeights, IsPrimitive}
-    \leanok
-    \uses{def:irreducible_tensor}
-    Scaling factors $(\mu_k)_{k=1}^r$ and block tensors $(A_k)_{k=1}^r$
-    satisfy the \emph{normal canonical form conditions} if:
-    \begin{enumerate}
-        \item each $A_k$ is irreducible,
-        \item each $A_k$ satisfies $\sum_i(A_k^i)^\dagger A_k^i=\Id$,
-        \item each $\E_{A_k}$ is primitive
-              (equivalently, $\sigma_\partial(\E_{A_k})=\{1\}$),
-        \item $|\mu_1|\ge|\mu_2|\ge\cdots\ge|\mu_r|$,
-        \item all $\mu_k\neq0$,
-        \item all bond dimensions are positive.
-    \end{enumerate}
-    By~\cite[Proposition~3]{Sanz2010Quantum} and Definition~\ref{def:normal},
-    this spectral sense of ``normal'' from~\cite{Cirac2016MPDO_arXiv} is
-    equivalent to eventual block injectivity.
-\end{definition}
 
 \subsection{Separated one-copy normal canonical forms}
 \label{subsec:normal_canonical_form_bnt_separation}
@@ -308,27 +287,6 @@ records repeated representatives and their power-sum coefficients.
     for any two distinct indices with the same bond dimension, the corresponding
     blocks are not gauge-phase equivalent.
 \end{definition}
-
-The off-diagonal decay needed for the BNT criterion follows from the separation
-condition together with the overlap-decay theorems of the preceding chapter.
-
-\begin{lemma}[Cross-overlap decay from explicit BNT hypotheses]
-    \label{thm:cross_overlap_zero_split}
-    \lean{MPSTensor.cross_overlap_tendsto_zero_of_separated_bnt_data}
-    \leanok
-    \uses{def:mpv_overlap,def:gauge_phase_equiv}
-    Let $(A_j)_{j=1}^r$ be a family in which each $A_j$ is injective and
-    left-canonical, $\sum_i (A_j^i)^\dagger A_j^i = \Id$, and distinct
-    equal-dimension blocks are not gauge-phase equivalent. Then
-    $O_{A_jA_k}(N) \to 0$ for every pair $j \neq k$.
-\end{lemma}
-
-\begin{proof}\leanok\uses{thm:overlap_decay,thm:overlap_decay_rect}
-    If the bond dimensions differ, Lemma~\ref{thm:overlap_decay_rect}
-    gives the decay. If the bond dimensions agree, the non-equivalence
-    hypothesis excludes gauge-phase equivalence, so
-    Theorem~\ref{thm:overlap_decay} gives the decay.
-\end{proof}
 
 \begin{lemma}[Bases of normal tensors of a weighted direct sum]
     \label{lem:cf_bnt_is_bnt_split}

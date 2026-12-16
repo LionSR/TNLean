@@ -95,27 +95,6 @@ lemma of_gaugePhaseEquiv_cast {DA DB : ℕ} (A : MPTensor α (Fin DA)) (B : MPTe
 
 end MPVBlockPhaseEquiv
 
-/-- Common MPV-phase cover for two block families.
-
-The data consist of the finite common family, the class maps from the two block
-families to it, the MPV-phase equivalences between each block and its chosen
-common block, and surjectivity of both class maps.  These are the CPSV comparison
-data needed by the span comparison result; constructing them from the full
-structural `SameMPV` data is a separate comparison step. -/
-structure MPVCommonPhaseCover {rA rB : ℕ}
-    {dimA : Fin rA → ℕ} {dimB : Fin rB → ℕ}
-    (blocksA : (j : Fin rA) → MPTensor α (Fin (dimA j)))
-    (blocksB : (k : Fin rB) → MPTensor α (Fin (dimB k))) where
-  rC : ℕ
-  dimC : Fin rC → ℕ
-  common : (c : Fin rC) → MPTensor α (Fin (dimC c))
-  classA : Fin rA → Fin rC
-  classB : Fin rB → Fin rC
-  phaseA : ∀ j : Fin rA, MPVBlockPhaseEquiv (common (classA j)) (blocksA j)
-  phaseB : ∀ k : Fin rB, MPVBlockPhaseEquiv (common (classB k)) (blocksB k)
-  surjA : Function.Surjective classA
-  surjB : Function.Surjective classB
-
 /-- MPV phase equivalence for a dependent block family.
 
 `MPVPhaseEquiv blocks j k` means that block `k` has the same MPV family as
