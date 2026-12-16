@@ -1,7 +1,7 @@
 Let $I=\{0,\ldots,d-1\}$ be the physical index set, $\MN{D}$ the bond algebra,
 and $G$ a group. All sums below are finite, and the sections below establish
-permutation symmetries on $I$, gauge scalar uniqueness for injective tensors,
-and factor-system cocycle relations.
+permutation symmetries on $I$, physical-index rotations, and factor-system
+cocycle relations.
 
 \section{Permutation reindexing and identity bookkeeping}
 \label{sec:app_symmetry_permutations}
@@ -182,117 +182,6 @@ The same bookkeeping applies to a general matrix acting on the physical index.
     words by the blocked index gives the right-hand side of
     (\ref{eq:app_block_tensor_rotate_physical}), whose coefficients are the
     entries of $W^{\otimes L}$.
-\end{proof}
-
-\section{Gauge ratios and scalar uniqueness}
-\label{sec:app_symmetry_gauge_ratios}
-
-For injective tensors, any two similarity transformations yielding the same
-target tensor differ by a scalar multiple.
-
-\begin{lemma}[Gauge ratio commutes with tensor matrices]%
-    \label{lem:gauge_ratio_commutes}
-    \lean{MPSTensor.gauge_ratio_commutes}
-    \leanok
-    \uses{def:gauge_equiv}
-    Diagrammatically, the hypothesis is that the two local gauges
-    \begin{center}
-        \tenkzkernel
-        % B^i = X A^i X^{-1}: the red capsules act on the west and east
-        % virtual indices of A^i; the upper leg is the free index i.
-        % Both sides have boundary signature (1,1,1,0).
-        \begin{tenkz}[cols=1, boundary=open]
-            \tn[ports={90:physical:$i$}]{B}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[boundary=open]
-            \tn[skin=ring]{X} & \tn[ports={90:physical:$i$}]{A} &
-            \tn[skin=ring]{X^{-1}}
-        \end{tenkz}
-
-        \qquad\text{and}\qquad
-
-        % B^i = Y A^i Y^{-1}: this second gauge has the same source,
-        % target, and free physical index as the X-gauge above.  Both
-        % sides again have boundary signature (1,1,1,0).
-        \begin{tenkz}[cols=1, boundary=open]
-            \tn[ports={90:physical:$i$}]{B}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[boundary=open]
-            \tn[skin=ring]{Y} & \tn[ports={90:physical:$i$}]{A} &
-            \tn[skin=ring]{Y^{-1}}
-        \end{tenkz}
-    \end{center}
-    produce the same target tensor $B^i$ from the same source tensor
-    $A^i$.
-    If $X, Y \in \GL_D(\C)$ both conjugate an MPS tensor $A$ to the same
-    tensor $B$ (i.e.\ $B^i = X A^i X^{-1} = Y A^i Y^{-1}$ for all $i$),
-    then $Y^{-1} X$ commutes with every $A^i$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Conjugating both gauge relations and composing give
-    $(Y^{-1} X) A^i = A^i (Y^{-1} X)$.
-\end{proof}
-
-\begin{lemma}[Gauge ratio is scalar for injective tensors]%
-    \label{lem:gauge_ratio_isScalar}
-    \lean{MPSTensor.gauge_ratio_isScalar}
-    \leanok
-    \uses{lem:gauge_ratio_commutes,def:injective,lem:center_scalar}
-    Under the same hypotheses, if $A$ is also injective, then
-    $Y^{-1} X = \lambda \Id_D$ for some scalar $\lambda \in \C$.
-\end{lemma}
-
-\begin{proof}\leanok\uses{lem:gauge_ratio_commutes,lem:center_scalar}
-    By Lemma~\ref{lem:gauge_ratio_commutes}, $Y^{-1}X$ commutes with
-    all $A^i$.
-    Since $\{A^i\}$ spans $\MN{D}$, the matrix $Y^{-1}X$ commutes
-    with all of $\MN{D}$.
-    By Lemma~\ref{lem:center_scalar}, it is a scalar matrix.
-\end{proof}
-
-\begin{lemma}[Projective multiplication law for gauge matrices]%
-    \label{thm:gaugeMatrix_projective_mul}
-    \lean{MPSTensor.gaugeMatrix_projective_mul}
-    \leanok
-    \uses{lem:gauge_ratio_isScalar,def:injective,def:on_site_symmetric,lem:twisted_tensor_mul}
-    Let $A$ be an injective MPS tensor with on-site symmetry under a
-    group representation $U : G \to \GL_d(\C)$.
-    For each $g \in G$, let $X(g) \in \GL_D(\C)$ satisfy
-    $\widetilde{A}_g^i = X(g)\, A^i\, X(g)^{-1}$ for all~$i$.
-    Then for all $g, h \in G$, there exists $c(g,h) \in \C$ such that
-    $X(h)\, X(g) = c(g,h)\, X(g \cdot h)$.
-    Invertibility of both sides forces $c(g,h) \in \C^{\times}$.
-    Diagrammatically, both candidate gauges realize the twisted tensor
-    $\widetilde{A}_{gh}^i$:
-    \begin{center}
-        \tenkzkernel
-        % (X(h)X(g)) A^i (X(h)X(g))^{-1}
-        %   = X(gh) A^i X(gh)^{-1}: the two candidate gauges act on
-        % the same virtual indices of A^i and produce the same twisted
-        % tensor.  The upper leg is i; both terms have signature (1,1,1,0).
-        \begin{tenkz}[boundary=open]
-            \tn[skin=ring]{X(h)X(g)} & \tn[ports={90:physical:$i$}]{A} &
-            \tn[skin=ring]{(X(h)X(g))^{-1}}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[boundary=open]
-            \tn[skin=ring]{X(gh)} & \tn[ports={90:physical:$i$}]{A} &
-            \tn[skin=ring]{X(gh)^{-1}}
-        \end{tenkz}
-    \end{center}
-    and both sides conjugate $A^i$ to the same twisted tensor
-    $\widetilde{A}_{gh}^i$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:gauge_ratio_isScalar,lem:twisted_tensor_mul}
-    By the composition law $\widetilde{A}_{gh} = \widetilde{(\widetilde{A}_h)}_g$
-    (Lemma~\ref{lem:twisted_tensor_mul}), both $X(h)\,X(g)$ and $X(gh)$
-    conjugate $A$ to $\widetilde{A}_{gh}$.
-    Lemma~\ref{lem:gauge_ratio_isScalar} then gives the scalar factor.
 \end{proof}
 
 \section{Cocycle equivalence and coboundaries}

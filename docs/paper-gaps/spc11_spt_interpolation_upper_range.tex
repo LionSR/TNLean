@@ -147,8 +147,8 @@ minimal canonical support. For example, let $X,Y,Z$ be the Pauli matrices
 and consider the four-letter tensor
 \begin{align}
     A_0(t) & =\mathbf{1}_2, &
-    A_1(t) & =tX,          &
-    A_2(t) & =tY,          &
+    A_1(t) & =tX,           &
+    A_2(t) & =tY,           &
     A_3(t) & =tZ.
     \label{eq:spc11_spt_interpolation_upper_range_pauli_tensor}
 \end{align}
@@ -317,19 +317,9 @@ the whole positive-length ray family. Two-site traces identify the physical
 coefficient quotient, and three-site traces recover multiplication on it;
 Skolem--Noether then gives the scalar and bond conjugation. The trace form
 is complex bilinear, so its inverse is not a positive spectral-support
-construction. Continuous canonical coordinates through a change of quotient
-dimension are not constructed.
-
-At constant minimal dimension,
-\leanid{TNLean.MPS.CanonicalForm.exists_local_continuous_traceQuotientUnit}
-constructs local continuous quotient multiplication and its unit from
-$(C^\dagger C)^{-1}C^\dagger R$, where $C=GF$ is a fixed section of the
-two-site trace form and $R$ contains contracted three-site traces. Minimal
-injective tensors and their scalar normalizations are required only
-pointwise. The trace form is complex bilinear; only $C^\dagger C$ is positive
-Hermitian. Changes of minimal bond dimension are handled directly by the
-pointwise compact-sequence argument rather than by constructing a local
-continuous minimal realization.
+construction. Continuous canonical coordinates and changes of minimal bond
+dimension are handled directly by the pointwise compact-sequence argument
+below rather than by constructing a local continuous minimal realization.
 
 The projective class is now locally constant for a supplied continuous
 injective tensor family on an arbitrary topological parameter space.
@@ -485,10 +475,12 @@ Endpoint covariance with a scalar character is not a further case
 (decision of 2026-11-04). The source allows such a character and removes it
 by the endpoint phase gauge. Appendix~B,
 \path{Papers/1010.3732/paper_v3.tex}, lines~2596--2599, writes the symmetry
-of an injective tensor as $U_g\mathcal P=\mathcal P(e^{i\phi_g}V_g\otimes\bar
-V_g)$, and lines~2618--2632 remove $e^{i\phi_g}$ by replacing $U_g$ with
-$e^{-i\phi_g}U_g$. This is the phase freedom $U_g^p\leftrightarrow
-e^{i\phi_g^p}U_g^p$ of the definition in Section~II.C.2, lines~440--453.
+of an injective tensor as
+$U_g\mathcal P=\mathcal P(e^{i\phi_g}V_g\otimes\bar{V}_g)$, and
+lines~2618--2632 remove $e^{i\phi_g}$ by replacing $U_g$ with
+$e^{-i\phi_g}U_g$. This is the phase freedom
+$U_g^p\leftrightarrow e^{i\phi_g^p}U_g^p$ of the definition in
+Section~II.C.2, lines~440--453.
 Section~II.F then states the classification in that gauge: lines~836--842
 choose ``a standard form for $\mathcal P$ and a phase gauge for $U_g$'' with
 no character. The phase condition carries the same freedom. Multiplying the
