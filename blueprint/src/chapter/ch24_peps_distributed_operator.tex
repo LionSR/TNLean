@@ -418,19 +418,6 @@ and $Y_p,X_p$ the physical input and output alphabets at $p\in P$.
     Substitute Definition~\ref{def:compression_operator_density_coefficient} into (\ref{eq:compression_operator_matrix_sum}).
 \end{proof}
 
-\begin{lemma}[A scalar in one vertex tensor]
-    \label{thm:peps_dependent_network_scalar}
-    \lean{TNLean.PEPS.DependentBondNetwork.network_mul_at_vertex}
-    \leanok
-    \uses{def:peps_dependent_network}
-    Replacing $A_p$ at a single vertex $p$ by $sA_p$ ($s\in\C$) multiplies the contraction $\mathcal N_A(B)(\sigma)$ of Definition~\ref{def:peps_dependent_network} by $s$ while preserving all links and virtual dimensions.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Each product in the contraction sum of Definition~\ref{def:peps_dependent_network} contains $A_p$ once.
-\end{proof}
-
 \subsection{Finite coordinates for the distributed network}
 
 \begin{definition}[Enumerated virtual alphabets]

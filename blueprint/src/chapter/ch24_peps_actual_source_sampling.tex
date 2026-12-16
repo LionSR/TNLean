@@ -232,38 +232,6 @@ and discarded registers; its tensor-network representation is proved separately.
     substituting $Q=B^{4b}D^4\le C_B^{4b}C_D^4L^{4bm+4r}$ gives the second bound.
 \end{proof}
 
-\begin{lemma}[Polynomial sampling for real accuracy exponents]
-    \label{thm:peps_actual_source_polynomial}
-    \lean{QuantumCircuit.Party.SourceCircuit.exists_sourceSample_polynomial_error_le}
-    \leanok
-    Under the hypotheses of Lemma~\ref{thm:peps_actual_source_sampling}, if
-    $L\geq1$, $n,m,r\in\N$, $C_N\geq1$, $C_B\geq0$, and
-    \begin{align}
-        N & \leq C_N L^n,
-          & B             & \leq C_B L^m,
-          & D             & \leq C_D L^r,
-        \label{eq:peps_actual_resource_powers}
-    \end{align}
-    then for any $p\in\R$ and $q=\max(0,\lceil p\rceil)$, setting $k$ by
-    (\ref{eq:peps_actual_sample_count}) at $\varepsilon=L^{-q}$ gives
-    \begin{align}
-        k & < \left[64C_N^2\bigl(C_B^{4b}C_D^4\bigr)^2+2\right]
-        L^{2(n+4bm+4r+q)},
-        \label{eq:peps_actual_polynomial_count}
-    \end{align}
-    and there exist Schmidt decompositions and a size-$k$ sample with
-    $\|\widehat\rho-\rho\|_1\leq L^{-p}/4$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_actual_source_sampling,thm:peps_source_sampling_polynomial,def:peps_source_sample_count}
-    Since $L\ge 1$ and $q\ge\max(0,p)$, $\varepsilon=L^{-q}\in(0,1]$ and
-    $L^{-q}\le L^{-p}$; applying Lemmas~\ref{thm:peps_actual_source_sampling}
-    and~\ref{thm:peps_source_sampling_polynomial} with
-    (\ref{eq:peps_actual_resource_powers}) yields
-    (\ref{eq:peps_actual_polynomial_count}) and $\|\widehat\rho-\rho\|_1\le L^{-q}/4\le L^{-p}/4$.
-\end{proof}
-
 \begin{lemma}[Polynomial stack length at the per-gate error]
     \label{thm:peps_effect_stack_polynomial}
     \lean{QuantumCircuit.Party.stackLength_sourceGateBudget_eq}

@@ -92,34 +92,6 @@ The two separated contractions in \cite[proof of Theorem~5.2]{OpenAI2026Polynomi
     By Lemma~\ref{thm:peps_source_circuit_incidence}, $e_i\in\mathcal E_{\mathcal A}$ implies $C_{g_i}\cap\mathcal A\ne\varnothing$, and comparing the ordered source inventory (Lemma~\ref{thm:peps_partial_source_order}) with the common layout (Lemma~\ref{thm:peps_partial_fixed_layout}) identifies the $i$th prepared vector in (\ref{eq:peps_partial_fixed_preparation}) with $\eta^{\mathrm{orig}}_{\xi,i}$.
 \end{proof}
 
-\begin{lemma}[Two contractions for the prepared sources]
-    \label{thm:peps_actual_source_selective_partition}
-    \lean{QuantumCircuit.Party.Word.exists_selective_partition_of_word}
-    \leanok
-    \uses{thm:peps_source_preparation,thm:peps_selective_partition}
-    For an allowed composition $W$, a bipartition of its parties, and a set of free source positions containing all cut-crossing sources, let $P_{\mathrm{fix}}$ prepare the original vectors at the remaining (fixed) positions. Then there exist source-free allowed compositions $V,A_+,A_-$ (chosen independently of the free vectors) such that
-    \begin{align}
-        \|A_+\|\leq1,\qquad \|A_-\|\leq1,
-        \qquad
-        J_{\mathrm{out}}VP_{\mathrm{fix}}
-        =(A_+\otimes A_-)J_{\mathrm{free}},
-        \label{eq:peps_actual_source_selective_partition}
-    \end{align}
-    where $J_{\mathrm{free}},J_{\mathrm{out}}$ group registers by side. For any family $\zeta$ of free source vectors with preparation $P_\zeta^{\mathrm{free}}$ and full preparation $P_{\mathrm{fill}(\zeta)}=P_{\mathrm{fix}}P_\zeta^{\mathrm{free}}$,
-    \begin{align}
-        J_{\mathrm{out}}VP_{\mathrm{fill}(\zeta)}
-        =(A_+\otimes A_-)J_{\mathrm{free}}
-        P_\zeta^{\mathrm{free}},
-        \notag
-    \end{align}
-    and taking the original free vectors recovers $VP_{\mathrm{fill}(\zeta)}=W$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_source_preparation,thm:peps_prepared_reordered_vector,thm:peps_selective_partition}
-    Write $W=VP_\eta$ by Lemma~\ref{thm:peps_source_preparation} and apply Lemma~\ref{thm:peps_selective_partition} and Lemma~\ref{thm:peps_prepared_reordered_vector} to the internal unit vectors prepared by $P_{\mathrm{fix}}$.
-\end{proof}
-
 \begin{definition}[Choices as labels at touched occurrences]
     \label{def:peps_touched_labels}
     \lean{QuantumCircuit.Party.SourceCircuit.projectAllChoices}

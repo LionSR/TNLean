@@ -262,36 +262,6 @@ retain every party, and write $p_{\rm all}=g_{\rm all}(p)$.
     substituting into~(\ref{eq:peps_incident_sampled_physical_factor}) gives~(\ref{eq:peps_incident_sampled_physical_factor_comparison}).
 \end{proof}
 
-
-\begin{lemma}[Restricting samples to the original incident slots]
-    \label{thm:peps_incident_source_sample_compatibility}
-    \lean{QuantumCircuit.Party.SourceCircuit.restrict_sourceSampleAssignment_eq}
-    \leanok
-    \uses{def:peps_original_source_sample_indices,def:peps_local_source_sample_indices,def:peps_partial_fixed_positions}
-    Let $\tau:\mathcal E\to\mathcal S$ be the canonical bijection between original
-    source positions $\mathcal E$ and distributed sample positions $\mathcal S$
-    (Definition~\ref{def:peps_original_source_sample_indices}), and let
-    $\tau_p:\{0,\ldots,n_p-1\}\to\mathcal S_p$ be the local bijection on sample
-    positions incident to $p$ (Definition~\ref{def:peps_local_source_sample_indices}
-    and Definition~\ref{def:peps_partial_fixed_positions}). For any
-    $j:\mathcal E\to\{0,\ldots,k-1\}$, $j^{\rm samp}(s)=j(\tau^{-1}(s))$ and
-    $j_p(i)=j(e_i)$ satisfy
-    \begin{align}
-        (j^{\rm samp}|_{\mathcal S_p})\circ\tau_p & =j_p.
-        \label{eq:peps_incident_source_sample_compatibility}
-    \end{align}
-    % Source: 04-compression.tex, lines 342--417 and 568--579.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:peps_original_source_sample_indices,def:peps_local_source_sample_indices}
-    By Definition~\ref{def:peps_original_source_sample_indices} and
-    Definition~\ref{def:peps_local_source_sample_indices}, $\tau_p(i)=\tau(e_i)$,
-    so $j^{\rm samp}(\tau_p(i))=j(\tau^{-1}(\tau(e_i)))=j(e_i)=j_p(i)$,
-    giving~(\ref{eq:peps_incident_source_sample_compatibility}).
-\end{proof}
-
 \begin{lemma}[The original physical sum in incident factors]
     \label{thm:peps_incident_pure_sampled_physical_sum}
     \lean{QuantumCircuit.Party.SourceCircuit.physicalSourceReplacedDensity_pure_sampled_eq_scalar_smul_incidentPhysicalSum}
