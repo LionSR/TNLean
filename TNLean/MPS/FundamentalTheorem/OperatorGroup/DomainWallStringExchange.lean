@@ -9,58 +9,28 @@ import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallString
 # Exchange of domain-wall strings and of their left endpoints
 
 Garre-Rubio and Schuch (arXiv:2405.00439, Section III.F, `Papers/2405.00439/MPU-DW.tex` lines
-1427--1672) compare products of the domain-wall string operators `O^{[i,j]}` of `eq:DWophys` on
-the symmetry-broken ground state `|ψ_A⟩`. Two products are compared in this file.
+1427--1672, and Section IV.B, lines 1934--2005) compare nested and crossed products of domain-wall
+string operators `O^{[i,j]}` on a symmetry-broken ground state `|ψ_A⟩`.
 
-* **Two strings** (`signphysop`, lines 1667--1672): for strings on sites `i₂ < i₁ < j₁ < j₂`, the
-  two orders differ by `c_{AB} c_{BA}`.
-* **Two left endpoints** (`eq:z2int`, lines 1427--1659): the source cuts a string in the middle
-  into the half-chain operators `O^{[i]}_x`, which carry the left endpoint at `i` and leave the
-  bond of the operator string open with the value `x` at a right cut, and proves, for `i > j`,
+This module develops the endpoint-agnostic exchange engine for `MPOTensor.stringOperator` on a
+periodic chain with four domain walls (`MPOTensor.nestedWallCoeff`), and specializes it to the
+two-block (`ℤ₂`) string operators `wallString`:
 
-  `O^{[j]}_x O^{[i]}_y |ψ_A⟩ = c_{AB} O^{[i]}_x O^{[j]}_y |ψ_A⟩`.
+* **Two strings** (`signphysop`, lines 1667--1672): for `i₂ < i₁ < j₁ < j₂`, the two orders differ
+  by `c_{AB} c_{BA}`.
+* **Two left endpoints** (`eq:z2int`, lines 1427--1659): gluing `O^{[j]}_x`, `O^{[i]}_y` (`j < i`)
+  with right endpoints at `r₁`, `r₂ > i` gives
+  `O^{[j,r₁]} O^{[i,r₂]} |ψ_A⟩ = c_{AB} O^{[i,r₁]} O^{[j,r₂]} |ψ_A⟩` for both orders of `r₁, r₂`.
 
-  The two sides differ only in which left endpoint carries which label at the right cut, and the
-  source notes that the open legs `x`, `y` are left untouched (line 1492). Here the
-  half-chain operators are glued back with the other halves of their strings, as the source
-  requires to obtain a state (line 1489): the labels `x` and `y` are the bonds closed by
-  right endpoints at the sites `r₁` and `r₂`, both to the right of `i`, so that the relation reads
-
-  `O^{[j,r₁]} O^{[i,r₂]} |ψ_A⟩ = c_{AB} O^{[i,r₁]} O^{[j,r₂]} |ψ_A⟩`.
-
-  Both orders of the two right endpoints are proved. For `r₂ < r₁` the left side is a nested pair
-  whose outer string acts second and acquires `c_{AB} c_{BA}`, and the right side is a crossed
-  pair whose second string passes over the wall `e_{BA}` and acquires `c_{BA}`; for `r₁ < r₂`
-  the left side is a crossed pair whose second string passes over the wall `e_{AB}` and acquires
-  `c_{AB}`, and the right side is a nested pair whose inner string acts second.
-
-All four products are multiples of the periodic state with the domain walls `e_{AB}`, `e_{BA}`,
-`e_{AB}`, `e_{BA}` at the four endpoint sites (`MPOTensor.fourWallCoeff`).
-
-The open-leg half-chain exchange identity (`eq:z2int`) and triple-exchange statistics
-(`DWstat`), together with gluing recovery of the periodic identities below, are formalized in
-`TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallHalfChain` and
-`DomainWallHalfChainStatistics` (resolving
+The finite-group strings of Section IV.B delegate to the same engine in `DomainWallStringGroup`.
+Open-leg half-chain exchange (`eq:z2int`, `DWstat`) and gluing recovery are in
+`DomainWallHalfChain` and `DomainWallHalfChainStatistics` (resolving
 `docs/paper-gaps/gs24_domain_wall_half_string_gluing.tex`).
 
 **Local fix (nondegenerate domain walls, blocked local action):** the results of this module are
 stated for `IsDomainWallAction`, whose walls and phase are nonzero and whose local relation holds
 against regions longer than a buffer, so the regions between the walls are long; documented in
 `docs/paper-gaps/gs24_domain_wall_nondegenerate.tex`.
-
-## Main definitions
-
-* `MPOTensor.fourWallCoeff`: the coefficient of the periodic state with four domain walls.
-
-## Main results
-
-* `MPOTensor.GroupFamily.BlockActionData.wallString_mul_wallString_mulVec_mpv`: `signphysop`,
-  with the phase on the side it is acquired, and
-  `...wallString_mul_wallString_mulVec_mpv_of_mpo_mul_self_eq_one` in the printed orientation,
-  under `U² = 1`.
-* `MPOTensor.GroupFamily.BlockActionData.wallString_mul_wallString_mulVec_mpv_swap_left_far`,
-  `MPOTensor.GroupFamily.BlockActionData.wallString_mul_wallString_mulVec_mpv_swap_left_near`:
-  `eq:z2int`, for the two orders of the right endpoints.
 
 ## References
 - [arXiv:2405.00439](https://arxiv.org/abs/2405.00439) -- Garre-Rubio, Schuch,
@@ -97,23 +67,30 @@ theorem twoWallMPV_wallConfig_comp_cast {D D' k l n L : ℕ} (B : MPSTensor d D)
   rw [wallConfig_comp_cast]
   exact twoWallMPV_append B e C f p a μ b q
 
-/-- **The periodic state with four domain walls**: the coefficient
-`tr(B^p e^a C^{μ₁} f^i B^ν e^j C^{μ₃} f^b B^q)` of the state with the domain walls `e`, `f`, `e`,
-`f` between alternating `B` and `C` regions.
+/-- **Periodic four-wall coefficient between three blocks** (arXiv:2405.00439,
+`Papers/2405.00439/MPU-DW.tex` lines 1990--2002):
+`tr(B^p e₁^a C^{μ₁} e₂^i E^ν f₂^j C^{μ₃} f₁^b B^q)`. -/
+noncomputable def nestedWallCoeff {D D' D'' u u' v w' w : ℕ} (B : MPSTensor d D)
+    (e₁ : Fin d → Matrix (Fin D) (Fin D') ℂ) (C : MPSTensor d D')
+    (e₂ : Fin d → Matrix (Fin D') (Fin D'') ℂ) (E : MPSTensor d D'')
+    (f₂ : Fin d → Matrix (Fin D'') (Fin D') ℂ) (f₁ : Fin d → Matrix (Fin D') (Fin D) ℂ)
+    (p : Fin u → Fin d) (a : Fin d) (μ₁ : Fin u' → Fin d) (i : Fin d) (ν : Fin v → Fin d)
+    (j : Fin d) (μ₃ : Fin w' → Fin d) (b : Fin d) (q : Fin w → Fin d) : ℂ :=
+  (Kraus.evalWord B (List.ofFn p) * e₁ a * Kraus.evalWord C (List.ofFn μ₁) * e₂ i *
+    Kraus.evalWord E (List.ofFn ν) * f₂ j * Kraus.evalWord C (List.ofFn μ₃) * f₁ b *
+      Kraus.evalWord B (List.ofFn q)).trace
 
-Source: arXiv:2405.00439, `Papers/2405.00439/MPU-DW.tex` lines 1427--1659 (the states compared
-in `eq:z2int`) and lines 1667--1672 (`signphysop`). -/
+/-- **Periodic four-wall coefficient between two blocks** (arXiv:2405.00439,
+`Papers/2405.00439/MPU-DW.tex` lines 1427--1659 (`eq:z2int`), lines 1667--1672 (`signphysop`)):
+`tr(B^p e^a C^{μ₁} f^i B^ν e^j C^{μ₃} f^b B^q)`. -/
 noncomputable def fourWallCoeff {D D' u u' v w' w : ℕ} (B : MPSTensor d D)
     (e : Fin d → Matrix (Fin D) (Fin D') ℂ) (C : MPSTensor d D')
     (f : Fin d → Matrix (Fin D') (Fin D) ℂ) (p : Fin u → Fin d) (a : Fin d)
     (μ₁ : Fin u' → Fin d) (i : Fin d) (ν : Fin v → Fin d) (j : Fin d) (μ₃ : Fin w' → Fin d)
     (b : Fin d) (q : Fin w → Fin d) : ℂ :=
-  (Kraus.evalWord B (List.ofFn p) * e a * Kraus.evalWord C (List.ofFn μ₁) * f i *
-    Kraus.evalWord B (List.ofFn ν) * e j * Kraus.evalWord C (List.ofFn μ₃) * f b *
-      Kraus.evalWord B (List.ofFn q)).trace
+  nestedWallCoeff B e C f B e f p a μ₁ i ν j μ₃ b q
 
-/-- A configuration split at one pair of sites splits further at a second pair inside the middle
-region. -/
+/-- A configuration split at one pair of sites splits further inside the middle region. -/
 theorem exists_wallConfig_wallSplit {u w L : ℕ} (u' v w' : ℕ)
     (h : u + 1 + (u' + 1 + v + 1 + w') + 1 + w = L) (τ : Fin L → Fin d) :
     ∃ (p : Fin u → Fin d) (a : Fin d) (μ₁ : Fin u' → Fin d) (i : Fin d) (ν : Fin v → Fin d)
@@ -123,7 +100,28 @@ theorem exists_wallConfig_wallSplit {u w L : ℕ} (u' v w' : ℕ)
   obtain ⟨⟨μ₁, i, ν, j, μ₃⟩, rfl⟩ := (wallSplit u' v w').surjective μ
   exact ⟨p, a, μ₁, i, ν, j, μ₃, b, q, rfl⟩
 
-/-! ### Products of two domain-wall strings -/
+private theorem wallSplit_apply {k l n : ℕ} (p : Fin k → Fin d) (a : Fin d) (μ : Fin l → Fin d)
+    (b : Fin d) (q : Fin n → Fin d) :
+    wallSplit k l n (p, a, μ, b, q) =
+      Fin.append (Fin.append (Fin.append (Fin.append p ![a]) μ) ![b]) q := rfl
+
+private theorem exists_append_append {k l : ℕ} (τ : Fin (k + 1 + l) → Fin d) :
+    ∃ (p : Fin k → Fin d) (a : Fin d) (q : Fin l → Fin d),
+      τ = Fin.append (Fin.append p ![a]) q :=
+  ⟨_, _, _, eq_append_append τ⟩
+
+private theorem trace_wall_mid {a b b' c c' d' e' f g₁ : ℕ} {X : Matrix (Fin a) (Fin b) ℂ}
+    {eL : Matrix (Fin b) (Fin c) ℂ} {c₁ : Matrix (Fin c) (Fin c') ℂ}
+    {V : Matrix (Fin c') (Fin d') ℂ} {M : Matrix (Fin d') (Fin e') ℂ}
+    {W : Matrix (Fin e') (Fin f) ℂ} {c₂ : Matrix (Fin f) (Fin g₁) ℂ}
+    {eR : Matrix (Fin g₁) (Fin b') ℂ} {Y : Matrix (Fin b') (Fin a) ℂ}
+    {M' : Matrix (Fin c) (Fin g₁) ℂ} {α : ℂ} (h : c₁ * (V * M * W) * c₂ = α • M') :
+    (X * (eL * (c₁ * V)) * M * (W * c₂ * eR) * Y).trace = α * (X * eL * M' * eR * Y).trace := by
+  rw [show X * (eL * (c₁ * V)) * M * (W * c₂ * eR) * Y =
+      X * eL * (c₁ * (V * M * W) * c₂) * eR * Y by simp only [Matrix.mul_assoc], h]
+  simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
+
+/-! ### Endpoint-agnostic string-operator exchange engine -/
 
 namespace GroupFamily
 
@@ -132,19 +130,130 @@ variable {G X : Type*} [Group G] {F : GroupFamily G (Fin d)} [MulAction G X] {D 
 
 namespace BlockActionData
 
+section StringOperatorExchange
+
+variable (ad : BlockActionData F A) {g : G} {x y z : X} {hxy : g • x = y} {hyz : g • y = z}
+  {E : Fin d → Fin d → Matrix (Fin 1) (Fin (F.bondDim g)) ℂ}
+  {R : Fin d → Fin d → Matrix (Fin (F.bondDim g)) (Fin 1) ℂ}
+  {e₁ : Fin d → Matrix (Fin (D x)) (Fin (D y)) ℂ} {f₁ : Fin d → Matrix (Fin (D y)) (Fin (D x)) ℂ}
+  {e₂ : Fin d → Matrix (Fin (D y)) (Fin (D z)) ℂ} {f₂ : Fin d → Matrix (Fin (D z)) (Fin (D y)) ℂ}
+  (hELx : ∀ a, leftAct E (A x) a = e₁ a * (castIndex D hxy * ad.V g x))
+  (hERx : ∀ b, rightAct R (A x) b = ad.W g x * castIndex D hxy.symm * f₁ b)
+  (hELy : ∀ a, leftAct E (A y) a = e₂ a * (castIndex D hyz * ad.V g y))
+  (hERy : ∀ b, rightAct R (A y) b = ad.W g y * castIndex D hyz.symm * f₂ b)
+
+include hELx hERx in
+/-- A string operator whose endpoints map `A x` to `e₁ V_{g,x}` and `W_{g,x} f₁` creates
+`twoWallMPV (A x) e₁ (A y) f₁` on `|ψ_{A_x}⟩`. -/
+theorem stringOperator_mulVec_mpv {k l n L : ℕ} (h : k + 1 + l + 1 + n = L) :
+    stringOperator (F.tensor g) E R k l n h *ᵥ (fun σ ↦ MPTensor.mpv (A x) σ) =
+      fun τ ↦ twoWallMPV (A x) e₁ (A y) f₁ (τ ∘ Fin.cast h) := by
+  funext τ
+  obtain ⟨⟨p, a, μ, b, q⟩, rfl⟩ := (wallConfig h).surjective τ
+  rw [stringOperator_mulVec_trace _ _ _ h (fun p ↦ Kraus.evalWord (A x) (List.ofFn p)) (A x)
+    (fun μ ↦ Kraus.evalWord (A x) (List.ofFn μ)) (A x)
+    (fun q ↦ Kraus.evalWord (A x) (List.ofFn q)) _ (mpv_wallConfig _ h),
+    hELx, hERx, physAct_evalWord, twoWallMPV_wallConfig_comp_cast,
+    ← (isReduction_castIndex (ad.isReduction g x) hxy).evalWord (List.ofFn μ)]
+  simp only [Matrix.mul_assoc]
+
+include hELx hERx in
+/-- Endpoint-agnostic nested product, outer string second: acquires `c₁ * c₂` times
+`nestedWallCoeff`. -/
+theorem stringOperator_outer_mul_inner_mulVec_mpv_apply
+    (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) {c₁ c₂ : ℂ}
+    (h₁₂ : ad.IsDomainWallAction g hxy hyz e₁ e₂ c₁)
+    (h₂₁ : ad.IsDomainWallAction g hyz hxy f₁ f₂ c₂) :
+    ∃ N : ℕ, ∀ (u u' v w' w L : ℕ) (h₁ : u + 1 + u' + 1 + v + 1 + (w' + 1 + w) = L)
+      (h₂ : u + 1 + (u' + 1 + v + 1 + w') + 1 + w = L), N ≤ u' → N ≤ v → N ≤ w' →
+      ∀ p a μ₁ i ν j μ₃ b q,
+      ((stringOperator (F.tensor g) E R u (u' + 1 + v + 1 + w') w h₂ *
+          stringOperator (F.tensor g) E R (u + 1 + u') v (w' + 1 + w) h₁) *ᵥ
+          (fun σ ↦ MPTensor.mpv (A x) σ))
+          (wallConfig h₂ (p, a, wallSplit u' v w' (μ₁, i, ν, j, μ₃), b, q)) =
+        (c₁ * c₂) * nestedWallCoeff (A x) e₁ (A y) e₂ (A z) f₂ f₁ p a μ₁ i ν j μ₃ b q := by
+  obtain ⟨N, hN⟩ := BlockActionData.IsDomainWallAction.pair hperm h₁₂ h₂₁
+  refine ⟨N, fun u u' v w' w L h₁ h₂ hu' hv hw' p a μ₁ i ν j μ₃ b q ↦ ?_⟩
+  rw [← Matrix.mulVec_mulVec, ad.stringOperator_mulVec_mpv hELx hERx h₁,
+    stringOperator_mulVec_trace _ _ _ h₂ (fun p ↦ Kraus.evalWord (A x) (List.ofFn p)) (A x)
+      (twoWallChain (A x) e₁ (A y) f₁) (A x) (fun q ↦ Kraus.evalWord (A x) (List.ofFn q)) _
+      (fun p a μ b q ↦ by
+        obtain ⟨⟨μ₁, i, ν, j, μ₃⟩, rfl⟩ := (wallSplit u' v w').surjective μ
+        rw [← wallConfig_resplit h₁ h₂, twoWallMPV_wallConfig_comp_cast, wallSplit_apply,
+          twoWallChain_append]
+        simp only [List.ofFn_fin_append]
+        simp [Kraus.evalWord_append, Kraus.evalWord_cons, Matrix.mul_assoc]),
+    hELx, hERx, wallSplit_apply, physAct_twoWallChain,
+    trace_wall_mid (h := hN (List.ofFn μ₁) (List.ofFn ν) (List.ofFn μ₃) i j
+      (by simpa using hu') (by simpa using hv) (by simpa using hw'))]
+  simp only [nestedWallCoeff, Matrix.mul_assoc]
+
+include hELx hERx hELy hERy in
+/-- Endpoint-agnostic nested product, inner string second: produces `nestedWallCoeff`. -/
+theorem stringOperator_inner_mul_outer_mulVec_mpv_apply {u u' v w' w L : ℕ}
+    (h₁ : u + 1 + u' + 1 + v + 1 + (w' + 1 + w) = L)
+    (h₂ : u + 1 + (u' + 1 + v + 1 + w') + 1 + w = L) p a μ₁ i ν j μ₃ b q :
+    ((stringOperator (F.tensor g) E R (u + 1 + u') v (w' + 1 + w) h₁ *
+        stringOperator (F.tensor g) E R u (u' + 1 + v + 1 + w') w h₂) *ᵥ
+        (fun σ ↦ MPTensor.mpv (A x) σ))
+        (wallConfig h₂ (p, a, wallSplit u' v w' (μ₁, i, ν, j, μ₃), b, q)) =
+      nestedWallCoeff (A x) e₁ (A y) e₂ (A z) f₂ f₁ p a μ₁ i ν j μ₃ b q := by
+  rw [← Matrix.mulVec_mulVec, ad.stringOperator_mulVec_mpv hELx hERx h₂, ← wallConfig_resplit h₁ h₂,
+    stringOperator_mulVec_trace _ _ _ h₁ (wallChain (A x) e₁ (A y)) (A y)
+      (fun ν ↦ Kraus.evalWord (A y) (List.ofFn ν)) (A y) (wallChain (A y) f₁ (A x)) _
+      (fun P' a' ν' b' Q' ↦ by
+        rw [eq_append_append P', eq_append_append Q', wallConfig_resplit h₁ h₂,
+          twoWallMPV_wallConfig_comp_cast, wallSplit_apply, wallChain_append, wallChain_append]
+        simp only [List.ofFn_fin_append]
+        simp [Kraus.evalWord_append, Kraus.evalWord_cons, Matrix.mul_assoc]),
+    hELy, hERy, physAct_evalWord, wallChain_append, wallChain_append, nestedWallCoeff,
+    ← (isReduction_castIndex (ad.isReduction g y) hyz).evalWord (List.ofFn ν)]
+  simp only [Matrix.mul_assoc]
+
+include hELx hERx hELy in
+/-- Endpoint-agnostic crossed product, second string over the right wall `f₁`: acquires `c₂`
+times `nestedWallCoeff`. -/
+theorem stringOperator_cross_over_right_mulVec_mpv_apply {c₂ : ℂ}
+    (h₂₁ : ad.IsDomainWallAction g hyz hxy f₁ f₂ c₂) :
+    ∃ N : ℕ, ∀ (u u' v w' w L : ℕ) (h₂ : u + 1 + (u' + 1 + v + 1 + w') + 1 + w = L)
+      (h₃ : u + 1 + (u' + 1 + v) + 1 + (w' + 1 + w) = L)
+      (h₄ : u + 1 + u' + 1 + (v + 1 + w') + 1 + w = L), N ≤ v → N ≤ w' →
+      ∀ p a μ₁ i ν j μ₃ b q,
+      ((stringOperator (F.tensor g) E R (u + 1 + u') (v + 1 + w') w h₄ *
+          stringOperator (F.tensor g) E R u (u' + 1 + v) (w' + 1 + w) h₃) *ᵥ
+          (fun σ ↦ MPTensor.mpv (A x) σ))
+          (wallConfig h₂ (p, a, wallSplit u' v w' (μ₁, i, ν, j, μ₃), b, q)) =
+        c₂ * nestedWallCoeff (A x) e₁ (A y) e₂ (A z) f₂ f₁ p a μ₁ i ν j μ₃ b q := by
+  obtain ⟨N, hN⟩ := h₂₁.physAct_eq
+  refine ⟨N, fun u u' v w' w L h₂ h₃ h₄ hv hw' p a μ₁ i ν j μ₃ b q ↦ ?_⟩
+  rw [← Matrix.mulVec_mulVec, ad.stringOperator_mulVec_mpv hELx hERx h₃,
+    wallConfig_eq_wallConfig h₂ h₄ _ (Fin.append (Fin.append p ![a]) μ₁, i,
+      Fin.append (Fin.append ν ![j]) μ₃, b, q)
+      (by simp only [wallSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]; simp),
+    stringOperator_mulVec_trace _ _ _ h₄ (wallChain (A x) e₁ (A y)) (A y)
+      (wallChain (A y) f₁ (A x)) (A x) (fun q ↦ Kraus.evalWord (A x) (List.ofFn q)) _
+      (fun P a' M b' q' ↦ by
+        obtain ⟨P₁, P₂, P₃, rfl⟩ := exists_append_append P
+        obtain ⟨M₁, M₂, M₃, rfl⟩ := exists_append_append M
+        rw [wallConfig_eq_wallConfig h₄ h₃ _
+            (P₁, P₂, Fin.append (Fin.append P₃ ![a']) M₁, M₂, Fin.append (Fin.append M₃ ![b']) q')
+            (by simp only [List.ofFn_fin_append]; simp),
+          twoWallMPV_wallConfig_comp_cast, wallChain_append, wallChain_append]
+        simp only [List.ofFn_fin_append]
+        simp [Kraus.evalWord_append, Kraus.evalWord_cons, Matrix.mul_assoc]),
+    hELy, hERx, trace_wall_mid (h := hN v w' hv hw' (Fin.append (Fin.append ν ![j]) μ₃))]
+  simp only [nestedWallCoeff, wallChain_append, Matrix.mul_assoc]
+
+end StringOperatorExchange
+
+/-! ### Products of two two-block domain-wall strings -/
+
 variable (ad : BlockActionData F A) {g : G} {x y : X} {hxy : g • x = y} {hyx : g • y = x}
   {Âx : Fin d → Matrix (Fin (D x)) (Fin (D x)) ℂ} {Ây : Fin d → Matrix (Fin (D y)) (Fin (D y)) ℂ}
   {eAB : Fin d → Matrix (Fin (D x)) (Fin (D y)) ℂ} {eBA : Fin d → Matrix (Fin (D y)) (Fin (D x)) ℂ}
 
-/-- **A nested pair of strings, outer string second.** For strings on sites
-`i₂ < i₁ < j₁ < j₂`, here at `u`, `u + 1 + u'`, `u + 1 + u' + 1 + v` and
-`u + 1 + u' + 1 + v + 1 + w'`, the outer string acting second passes over the two walls created by
-the inner one and acquires `c_{AB} c_{BA}`: `O^{[i₂,j₂]} O^{[i₁,j₁]} |ψ_A⟩` is `c_{AB} c_{BA}`
-times the state with four domain walls, whenever the three inner regions are longer than a fixed
-buffer.
-
-Source: arXiv:2405.00439, `signphysop`, `Papers/2405.00439/MPU-DW.tex` lines 1667--1672, and
-`eq:z2int`, lines 1427--1659. -/
+/-- **Nested strings, outer second** (arXiv:2405.00439, `signphysop`, lines 1667--1672; `eq:z2int`,
+lines 1427--1659): `O^{[i₂,j₂]} O^{[i₁,j₁]} |ψ_A⟩` is `c_{AB} c_{BA}` times `fourWallCoeff`. -/
 theorem wallString_outer_mul_inner_mulVec_mpv_apply
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x)))
     (hÂ : IsSeparatingLeftInverse Âx Ây (A x) (A y)) {cAB cBA : ℂ}
@@ -157,84 +266,28 @@ theorem wallString_outer_mul_inner_mulVec_mpv_apply
           ad.wallString g hxy hyx Âx Ây eAB eBA (u + 1 + u') v (w' + 1 + w) h₁) *ᵥ
           (fun σ ↦ MPTensor.mpv (A x) σ))
           (wallConfig h₂ (p, a, wallSplit u' v w' (μ₁, i, ν, j, μ₃), b, q)) =
-        (cAB * cBA) * fourWallCoeff (A x) eAB (A y) eBA p a μ₁ i ν j μ₃ b q := by
-  obtain ⟨N, hN⟩ := BlockActionData.IsDomainWallAction.pair hperm hAB hBA
-  refine ⟨N, fun u u' v w' w L h₁ h₂ hu' hv hw' p a μ₁ i ν j μ₃ b q ↦ ?_⟩
-  rw [← Matrix.mulVec_mulVec, wallString_mulVec_mpv_left ad hÂ h₁]
-  -- the outer string passes over the two walls created by the inner one
-  have hψ : ∀ p a μ b q, twoWallMPV (A x) eAB (A y) eBA (wallConfig h₂ (p, a, μ, b, q) ∘
-      Fin.cast h₁) = (Kraus.evalWord (A x) (List.ofFn p) * A x a *
-        twoWallChain (A x) eAB (A y) eBA μ * A x b * Kraus.evalWord (A x) (List.ofFn q)).trace := by
-    intro p a μ b q
-    obtain ⟨⟨μ₁, i, ν, j, μ₃⟩, rfl⟩ := (wallSplit u' v w').surjective μ
-    rw [← wallConfig_resplit h₁ h₂, twoWallMPV_wallConfig_comp_cast,
-      show ∀ s, wallSplit (d := d) u' v w' s = Fin.append (Fin.append (Fin.append
-      (Fin.append s.1 ![s.2.1]) s.2.2.1) ![s.2.2.2.1]) s.2.2.2.2 from fun _ ↦ rfl,
-      twoWallChain_append]
-    simp only [List.ofFn_fin_append]
-    simp [Kraus.evalWord_append, Kraus.evalWord_cons, Matrix.mul_assoc]
-  rw [wallString, stringOperator_mulVec_trace _ _ _ h₂
-    (fun p ↦ Kraus.evalWord (A x) (List.ofFn p)) (A x) (twoWallChain (A x) eAB (A y) eBA) (A x)
-    (fun q ↦ Kraus.evalWord (A x) (List.ofFn q)) _ hψ, leftAct_wallLeftEndpoint_left ad hÂ,
-    rightAct_wallRightEndpoint_left ad hÂ,
-    show wallSplit (d := d) u' v w' (μ₁, i, ν, j, μ₃) = Fin.append (Fin.append (Fin.append
-      (Fin.append μ₁ ![i]) ν) ![j]) μ₃ from rfl, physAct_twoWallChain]
-  have hpair := hN (List.ofFn μ₁) (List.ofFn ν) (List.ofFn μ₃) i j (by simpa using hu')
-    (by simpa using hv) (by simpa using hw')
-  have key := congrArg (fun M ↦ Kraus.evalWord (A x) (List.ofFn p) * eAB a * M *
-    (eBA b * Kraus.evalWord (A x) (List.ofFn q))) hpair
-  simp only [Matrix.mul_assoc, Matrix.mul_smul, Matrix.smul_mul] at key
-  simp only [Matrix.mul_assoc]
-  rw [key, Matrix.trace_smul, smul_eq_mul, fourWallCoeff]
-  simp only [Matrix.mul_assoc]
+        (cAB * cBA) * fourWallCoeff (A x) eAB (A y) eBA p a μ₁ i ν j μ₃ b q :=
+  ad.stringOperator_outer_mul_inner_mulVec_mpv_apply
+    (ad.leftAct_wallLeftEndpoint_left hÂ) (ad.rightAct_wallRightEndpoint_left hÂ) hperm hAB hBA
 
-/-- **A nested pair of strings, inner string second.** For strings on sites
-`i₂ < i₁ < j₁ < j₂`, the inner string acting second meets only the `B` region created by the outer
-one: `O^{[i₁,j₁]} O^{[i₂,j₂]} |ψ_A⟩` is the state with four domain walls.
-
-Source: arXiv:2405.00439, `signphysop`, `Papers/2405.00439/MPU-DW.tex` lines 1667--1672, and
-`eq:z2int`, lines 1427--1659. -/
+/-- **Nested strings, inner second** (arXiv:2405.00439, `signphysop`, lines 1667--1672; `eq:z2int`,
+lines 1427--1659): `O^{[i₁,j₁]} O^{[i₂,j₂]} |ψ_A⟩` equals `fourWallCoeff`. -/
 theorem wallString_inner_mul_outer_mulVec_mpv_apply
     (hÂ : IsSeparatingLeftInverse Âx Ây (A x) (A y)) {u u' v w' w L : ℕ}
     (h₁ : u + 1 + u' + 1 + v + 1 + (w' + 1 + w) = L)
-    (h₂ : u + 1 + (u' + 1 + v + 1 + w') + 1 + w = L) (p : Fin u → Fin d) (a : Fin d)
-    (μ₁ : Fin u' → Fin d) (i : Fin d) (ν : Fin v → Fin d) (j : Fin d) (μ₃ : Fin w' → Fin d)
-    (b : Fin d) (q : Fin w → Fin d) :
+    (h₂ : u + 1 + (u' + 1 + v + 1 + w') + 1 + w = L) p a μ₁ i ν j μ₃ b q :
     ((ad.wallString g hxy hyx Âx Ây eAB eBA (u + 1 + u') v (w' + 1 + w) h₁ *
         ad.wallString g hxy hyx Âx Ây eAB eBA u (u' + 1 + v + 1 + w') w h₂) *ᵥ
         (fun σ ↦ MPTensor.mpv (A x) σ))
           (wallConfig h₂ (p, a, wallSplit u' v w' (μ₁, i, ν, j, μ₃), b, q)) =
-      fourWallCoeff (A x) eAB (A y) eBA p a μ₁ i ν j μ₃ b q := by
-  rw [← Matrix.mulVec_mulVec, wallString_mulVec_mpv_left ad hÂ h₂]
-  have hψ : ∀ P' a' ν' b' Q', twoWallMPV (A x) eAB (A y) eBA
-      (wallConfig h₁ (P', a', ν', b', Q') ∘ Fin.cast h₂) =
-        (wallChain (A x) eAB (A y) P' * A y a' * Kraus.evalWord (A y) (List.ofFn ν') * A y b' *
-          wallChain (A y) eBA (A x) Q').trace := by
-    intro P' a' ν' b' Q'
-    rw [eq_append_append P', eq_append_append Q', wallConfig_resplit h₁ h₂,
-      twoWallMPV_wallConfig_comp_cast,
-      show ∀ s, wallSplit (d := d) u' v w' s = Fin.append (Fin.append (Fin.append
-      (Fin.append s.1 ![s.2.1]) s.2.2.1) ![s.2.2.2.1]) s.2.2.2.2 from fun _ ↦ rfl,
-      wallChain_append, wallChain_append]
-    simp only [List.ofFn_fin_append]
-    simp [Kraus.evalWord_append, Kraus.evalWord_cons, Matrix.mul_assoc]
-  rw [← wallConfig_resplit h₁ h₂, wallString,
-    stringOperator_mulVec_trace _ _ _ h₁
-    (wallChain (A x) eAB (A y)) (A y) (fun ν ↦ Kraus.evalWord (A y) (List.ofFn ν)) (A y)
-    (wallChain (A y) eBA (A x)) _ hψ, leftAct_wallLeftEndpoint_right ad hÂ,
-    rightAct_wallRightEndpoint_right ad hÂ, physAct_evalWord, wallChain_append, wallChain_append]
-  have hr := (isReduction_castIndex (ad.isReduction g y) hyx).evalWord (List.ofFn ν)
-  rw [fourWallCoeff, ← hr]
-  simp only [Matrix.mul_assoc]
+      fourWallCoeff (A x) eAB (A y) eBA p a μ₁ i ν j μ₃ b q :=
+  ad.stringOperator_inner_mul_outer_mulVec_mpv_apply
+    (ad.leftAct_wallLeftEndpoint_left hÂ) (ad.rightAct_wallRightEndpoint_left hÂ)
+    (ad.leftAct_wallLeftEndpoint_right hÂ) (ad.rightAct_wallRightEndpoint_right hÂ)
+    h₁ h₂ p a μ₁ i ν j μ₃ b q
 
-/-- **A crossed pair of strings, the second string over the wall `e_{BA}`.** For strings on
-`[j, r₂]` and `[i, r₁]` with `j < i < r₂ < r₁`, here at `u`, `u + 1 + u' + 1 + v`,
-`u + 1 + u'` and `u + 1 + u' + 1 + v + 1 + w'`, the string on `[i, r₁]` acting second starts in
-the `B` region, passes over the wall `e_{BA}` at `r₂` and ends in the `A` region:
-`O^{[i,r₁]} O^{[j,r₂]} |ψ_A⟩` is `c_{BA}` times the state with four domain walls, whenever the
-regions on both sides of `r₂` are longer than a fixed buffer.
-
-Source: arXiv:2405.00439, `eq:z2int`, `Papers/2405.00439/MPU-DW.tex` lines 1427--1659. -/
+/-- **Crossed strings, second over `e_{BA}`** (arXiv:2405.00439, `eq:z2int`, lines 1427--1659):
+for `j < i < r₂ < r₁`, `O^{[i,r₁]} O^{[j,r₂]} |ψ_A⟩` is `c_{BA}` times `fourWallCoeff`. -/
 theorem wallString_cross_over_right_mulVec_mpv_apply
     (hÂ : IsSeparatingLeftInverse Âx Ây (A x) (A y)) {cBA : ℂ}
     (hBA : ad.IsDomainWallAction g hyx hxy eBA eAB cBA) :
@@ -246,47 +299,13 @@ theorem wallString_cross_over_right_mulVec_mpv_apply
           ad.wallString g hxy hyx Âx Ây eAB eBA u (u' + 1 + v) (w' + 1 + w) h₃) *ᵥ
           (fun σ ↦ MPTensor.mpv (A x) σ))
           (wallConfig h₂ (p, a, wallSplit u' v w' (μ₁, i, ν, j, μ₃), b, q)) =
-        cBA * fourWallCoeff (A x) eAB (A y) eBA p a μ₁ i ν j μ₃ b q := by
-  obtain ⟨N, hN⟩ := hBA.physAct_eq
-  refine ⟨N, fun u u' v w' w L h₂ h₃ h₄ hv hw' p a μ₁ i ν j μ₃ b q ↦ ?_⟩
-  rw [← Matrix.mulVec_mulVec, wallString_mulVec_mpv_left ad hÂ h₃]
-  have hψ : ∀ P a' M b' q', twoWallMPV (A x) eAB (A y) eBA
-      (wallConfig h₄ (P, a', M, b', q') ∘ Fin.cast h₃) =
-        (wallChain (A x) eAB (A y) P * A y a' * wallChain (A y) eBA (A x) M * A x b' *
-          Kraus.evalWord (A x) (List.ofFn q')).trace := by
-    intro P a' M b' q'
-    obtain ⟨P₁, P₂, P₃, rfl⟩ : ∃ P₁ P₂ P₃, P = Fin.append (Fin.append P₁ ![P₂]) P₃ :=
-      ⟨_, _, _, eq_append_append P⟩
-    obtain ⟨M₁, M₂, M₃, rfl⟩ : ∃ M₁ M₂ M₃, M = Fin.append (Fin.append M₁ ![M₂]) M₃ :=
-      ⟨_, _, _, eq_append_append M⟩
-    rw [wallConfig_eq_wallConfig h₄ h₃ _
-      (P₁, P₂, Fin.append (Fin.append P₃ ![a']) M₁, M₂, Fin.append (Fin.append M₃ ![b']) q')
-      (by simp only [List.ofFn_fin_append]; simp), twoWallMPV_wallConfig_comp_cast,
-      wallChain_append, wallChain_append]
-    simp only [List.ofFn_fin_append]
-    simp [Kraus.evalWord_append, Kraus.evalWord_cons, Matrix.mul_assoc]
-  rw [wallConfig_eq_wallConfig h₂ h₄ _
-      (Fin.append (Fin.append p ![a]) μ₁, i, Fin.append (Fin.append ν ![j]) μ₃, b, q)
-      (by simp only [wallSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]; simp),
-    wallString, stringOperator_mulVec_trace _ _ _ h₄ (wallChain (A x) eAB (A y)) (A y)
-      (wallChain (A y) eBA (A x)) (A x) (fun q ↦ Kraus.evalWord (A x) (List.ofFn q)) _ hψ,
-    leftAct_wallLeftEndpoint_right ad hÂ, rightAct_wallRightEndpoint_left ad hÂ]
-  have hrel := hN v w' hv hw' (Fin.append (Fin.append ν ![j]) μ₃)
-  have key := congrArg (fun M ↦ wallChain (A x) eAB (A y) (Fin.append (Fin.append p ![a]) μ₁) *
-    eBA i * M * (eBA b * Kraus.evalWord (A x) (List.ofFn q))) hrel
-  simp only [Matrix.mul_assoc, Matrix.mul_smul, Matrix.smul_mul] at key
-  simp only [Matrix.mul_assoc]
-  rw [key, Matrix.trace_smul, smul_eq_mul, fourWallCoeff, wallChain_append, wallChain_append]
-  simp only [Matrix.mul_assoc]
+        cBA * fourWallCoeff (A x) eAB (A y) eBA p a μ₁ i ν j μ₃ b q :=
+  ad.stringOperator_cross_over_right_mulVec_mpv_apply
+    (ad.leftAct_wallLeftEndpoint_left hÂ) (ad.rightAct_wallRightEndpoint_left hÂ)
+    (ad.leftAct_wallLeftEndpoint_right hÂ) hBA
 
-/-- **A crossed pair of strings, the second string over the wall `e_{AB}`.** For strings on
-`[i, r₂]` and `[j, r₁]` with `j < i < r₁ < r₂`, here at `u + 1 + u'`,
-`u + 1 + u' + 1 + v + 1 + w'`, `u` and `u + 1 + u' + 1 + v`, the string on `[j, r₁]` acting second
-starts in the `A` region, passes over the wall `e_{AB}` at `i` and ends in the `B` region:
-`O^{[j,r₁]} O^{[i,r₂]} |ψ_A⟩` is `c_{AB}` times the state with four domain walls, whenever the
-regions on both sides of `i` are longer than a fixed buffer.
-
-Source: arXiv:2405.00439, `eq:z2int`, `Papers/2405.00439/MPU-DW.tex` lines 1427--1659. -/
+/-- **Crossed strings, second over `e_{AB}`** (arXiv:2405.00439, `eq:z2int`, lines 1427--1659):
+for `j < i < r₁ < r₂`, `O^{[j,r₁]} O^{[i,r₂]} |ψ_A⟩` is `c_{AB}` times `fourWallCoeff`. -/
 theorem wallString_cross_over_left_mulVec_mpv_apply
     (hÂ : IsSeparatingLeftInverse Âx Ây (A x) (A y)) {cAB : ℂ}
     (hAB : ad.IsDomainWallAction g hxy hyx eAB eBA cAB) :
@@ -301,50 +320,28 @@ theorem wallString_cross_over_left_mulVec_mpv_apply
         cAB * fourWallCoeff (A x) eAB (A y) eBA p a μ₁ i ν j μ₃ b q := by
   obtain ⟨N, hN⟩ := hAB.physAct_eq
   refine ⟨N, fun u u' v w' w L h₂ h₃ h₄ hu' hv p a μ₁ i ν j μ₃ b q ↦ ?_⟩
-  rw [← Matrix.mulVec_mulVec, wallString_mulVec_mpv_left ad hÂ h₄]
-  have hψ : ∀ p' a' M b' Q, twoWallMPV (A x) eAB (A y) eBA
-      (wallConfig h₃ (p', a', M, b', Q) ∘ Fin.cast h₄) =
-        (Kraus.evalWord (A x) (List.ofFn p') * A x a' * wallChain (A x) eAB (A y) M * A y b' *
-          wallChain (A y) eBA (A x) Q).trace := by
-    intro p' a' M b' Q
-    obtain ⟨M₁, M₂, M₃, rfl⟩ : ∃ M₁ M₂ M₃, M = Fin.append (Fin.append M₁ ![M₂]) M₃ :=
-      ⟨_, _, _, eq_append_append M⟩
-    obtain ⟨Q₁, Q₂, Q₃, rfl⟩ : ∃ Q₁ Q₂ Q₃, Q = Fin.append (Fin.append Q₁ ![Q₂]) Q₃ :=
-      ⟨_, _, _, eq_append_append Q⟩
-    rw [wallConfig_eq_wallConfig h₃ h₄ _
-      (Fin.append (Fin.append p' ![a']) M₁, M₂, Fin.append (Fin.append M₃ ![b']) Q₁, Q₂, Q₃)
-      (by simp only [List.ofFn_fin_append]; simp), twoWallMPV_wallConfig_comp_cast,
-      wallChain_append, wallChain_append]
-    simp only [List.ofFn_fin_append]
-    simp [Kraus.evalWord_append, Kraus.evalWord_cons, Matrix.mul_assoc]
-  rw [wallConfig_eq_wallConfig h₂ h₃ _
-      (p, a, Fin.append (Fin.append μ₁ ![i]) ν, j, Fin.append (Fin.append μ₃ ![b]) q)
+  rw [← Matrix.mulVec_mulVec, wallString_mulVec_mpv_left ad hÂ h₄,
+    wallConfig_eq_wallConfig h₂ h₃ _ (p, a, Fin.append (Fin.append μ₁ ![i]) ν, j,
+      Fin.append (Fin.append μ₃ ![b]) q)
       (by simp only [wallSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]; simp),
     wallString, stringOperator_mulVec_trace _ _ _ h₃ (fun p ↦ Kraus.evalWord (A x) (List.ofFn p))
-      (A x) (wallChain (A x) eAB (A y)) (A y) (wallChain (A y) eBA (A x)) _ hψ,
-    leftAct_wallLeftEndpoint_left ad hÂ, rightAct_wallRightEndpoint_right ad hÂ]
-  have hrel := hN u' v hu' hv (Fin.append (Fin.append μ₁ ![i]) ν)
-  have key := congrArg (fun M ↦ Kraus.evalWord (A x) (List.ofFn p) * eAB a * M *
-    (eAB j * wallChain (A y) eBA (A x) (Fin.append (Fin.append μ₃ ![b]) q))) hrel
-  simp only [Matrix.mul_assoc, Matrix.mul_smul, Matrix.smul_mul] at key
-  simp only [Matrix.mul_assoc]
-  rw [key, Matrix.trace_smul, smul_eq_mul, fourWallCoeff, wallChain_append, wallChain_append]
-  simp only [Matrix.mul_assoc]
+      (A x) (wallChain (A x) eAB (A y)) (A y) (wallChain (A y) eBA (A x)) _
+      (fun p' a' M b' Q ↦ by
+        obtain ⟨M₁, M₂, M₃, rfl⟩ := exists_append_append M
+        obtain ⟨Q₁, Q₂, Q₃, rfl⟩ := exists_append_append Q
+        rw [wallConfig_eq_wallConfig h₃ h₄ _
+            (Fin.append (Fin.append p' ![a']) M₁, M₂, Fin.append (Fin.append M₃ ![b']) Q₁, Q₂, Q₃)
+            (by simp only [List.ofFn_fin_append]; simp),
+          twoWallMPV_wallConfig_comp_cast, wallChain_append, wallChain_append]
+        simp only [List.ofFn_fin_append]
+        simp [Kraus.evalWord_append, Kraus.evalWord_cons, Matrix.mul_assoc]),
+    leftAct_wallLeftEndpoint_left ad hÂ, rightAct_wallRightEndpoint_right ad hÂ,
+    trace_wall_mid (h := hN u' v hu' hv (Fin.append (Fin.append μ₁ ![i]) ν))]
+  simp only [fourWallCoeff, nestedWallCoeff, wallChain_append, Matrix.mul_assoc]
 
 /-- **Exchange of two domain-wall strings** (arXiv:2405.00439, `signphysop`,
-`Papers/2405.00439/MPU-DW.tex` lines 1667--1672): for strings on sites `i₂ < i₁ < j₁ < j₂`,
-here `O^{[i₂,j₂]}` with endpoints at `u` and `u + 1 + u' + 1 + v + 1 + w'` and
-`O^{[i₁,j₁]}` with endpoints at `u + 1 + u'` and `u + 1 + u' + 1 + v`,
-
-`O^{[i₂,j₂]} O^{[i₁,j₁]} |ψ_A⟩ = c_{AB} c_{BA} O^{[i₁,j₁]} O^{[i₂,j₂]} |ψ_A⟩`
-
-whenever the three regions between the walls are longer than a fixed buffer. Both sides are
-multiples of the state with the four domain walls `e_{AB}`, `e_{BA}`, `e_{AB}`, `e_{BA}` at
-`i₂, i₁, j₁, j₂`: the outer string acting second passes over the walls of the inner one and
-acquires `c_{AB} c_{BA}` (`IsDomainWallAction.pair`), while the inner string acting second meets
-only the `B` region. The source prints the phase on the other side; that form is
-`wallString_mul_wallString_mulVec_mpv_of_mpo_mul_self_eq_one`, under `U² = 1`
-(lines 835--839). -/
+`Papers/2405.00439/MPU-DW.tex` lines 1667--1672): for `i₂ < i₁ < j₁ < j₂` with long inner regions,
+`O^{[i₂,j₂]} O^{[i₁,j₁]} |ψ_A⟩ = c_{AB} c_{BA} O^{[i₁,j₁]} O^{[i₂,j₂]} |ψ_A⟩`. -/
 theorem wallString_mul_wallString_mulVec_mpv
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x)))
     (hÂ : IsSeparatingLeftInverse Âx Ây (A x) (A y)) {cAB cBA : ℂ}
@@ -364,14 +361,9 @@ theorem wallString_mul_wallString_mulVec_mpv
   rw [Pi.smul_apply, smul_eq_mul, hN u u' v w' w L h₁ h₂ hu' hv hw',
     ad.wallString_inner_mul_outer_mulVec_mpv_apply hÂ h₁ h₂]
 
-/-- **Exchange of two domain-wall strings, in the printed orientation** (arXiv:2405.00439,
-`signphysop`, `Papers/2405.00439/MPU-DW.tex` lines 1667--1672): if `U = O_g` squares to the
-identity on every nonempty chain, then
-`O^{[i₁,j₁]} O^{[i₂,j₂]} |ψ_A⟩ = c_{AB} c_{BA} O^{[i₂,j₂]} O^{[i₁,j₁]} |ψ_A⟩`.
-The two orientations agree because `(c_{AB} c_{BA})² = 1`, which follows from `U² = 1` as in the
-source (lines 835--839,
-`MPOTensor.GroupFamily.BlockActionData.IsDomainWallAction.mul_sq_eq_one_of_mpo_mul_self_eq_one`);
-the blocks are normal because they have left inverses. -/
+/-- **Exchange of two domain-wall strings, printed orientation** (arXiv:2405.00439, `signphysop`,
+lines 1667--1672; `U² = 1`, lines 835--839):
+`O^{[i₁,j₁]} O^{[i₂,j₂]} |ψ_A⟩ = c_{AB} c_{BA} O^{[i₂,j₂]} O^{[i₁,j₁]} |ψ_A⟩`. -/
 theorem wallString_mul_wallString_mulVec_mpv_of_mpo_mul_self_eq_one
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x)))
     (hU : ∀ L, 0 < L → mpo (F.tensor g) L * mpo (F.tensor g) L = 1)
@@ -395,18 +387,9 @@ theorem wallString_mul_wallString_mulVec_mpv_of_mpo_mul_self_eq_one
 
 /-! ### Exchange of two left endpoints -/
 
-/-- **Exchange of two left endpoints, glued at the far right endpoint** (arXiv:2405.00439,
-`eq:z2int`, `Papers/2405.00439/MPU-DW.tex` lines 1427--1659): for `j < i`, the half-chain
-operators `O^{[j]}_x` and `O^{[i]}_y` glued with right endpoints at `r₁` and `r₂`, here with
-`j`, `i`, `r₂`, `r₁` at `u`, `u + 1 + u'`, `u + 1 + u' + 1 + v` and
-`u + 1 + u' + 1 + v + 1 + w'`, satisfy
-
-`O^{[j,r₁]} O^{[i,r₂]} |ψ_A⟩ = c_{AB} O^{[i,r₁]} O^{[j,r₂]} |ψ_A⟩`
-
-whenever the three regions between the four endpoints are longer than a fixed buffer. The left
-side is `c_{AB} c_{BA}` times the state with four domain walls
-(`wallString_outer_mul_inner_mulVec_mpv_apply`), and the right side is `c_{BA}` times the same
-state (`wallString_cross_over_right_mulVec_mpv_apply`). -/
+/-- **Exchange of two left endpoints, far right endpoint** (arXiv:2405.00439, `eq:z2int`,
+lines 1427--1659): for `j < i < r₂ < r₁`,
+`O^{[j,r₁]} O^{[i,r₂]} |ψ_A⟩ = c_{AB} O^{[i,r₁]} O^{[j,r₂]} |ψ_A⟩`. -/
 theorem wallString_mul_wallString_mulVec_mpv_swap_left_far
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x)))
     (hÂ : IsSeparatingLeftInverse Âx Ây (A x) (A y)) {cAB cBA : ℂ}
@@ -429,18 +412,9 @@ theorem wallString_mul_wallString_mulVec_mpv_swap_left_far
   rw [Pi.smul_apply, smul_eq_mul, hN₁ u u' v w' w L h₁ h₂ (by omega) (by omega) (by omega),
     hN₂ u u' v w' w L h₂ h₃ h₄ (by omega) (by omega), mul_assoc]
 
-/-- **Exchange of two left endpoints, glued at the near right endpoint** (arXiv:2405.00439,
-`eq:z2int`, `Papers/2405.00439/MPU-DW.tex` lines 1427--1659): for `j < i`, the half-chain
-operators `O^{[j]}_x` and `O^{[i]}_y` glued with right endpoints at `r₁` and `r₂`, here with
-`j`, `i`, `r₁`, `r₂` at `u`, `u + 1 + u'`, `u + 1 + u' + 1 + v` and
-`u + 1 + u' + 1 + v + 1 + w'`, satisfy
-
-`O^{[j,r₁]} O^{[i,r₂]} |ψ_A⟩ = c_{AB} O^{[i,r₁]} O^{[j,r₂]} |ψ_A⟩`
-
-whenever the two regions on both sides of `i` are longer than a fixed buffer. The left side is
-`c_{AB}` times the state with four domain walls
-(`wallString_cross_over_left_mulVec_mpv_apply`), and the right side is that state
-(`wallString_inner_mul_outer_mulVec_mpv_apply`). -/
+/-- **Exchange of two left endpoints, near right endpoint** (arXiv:2405.00439, `eq:z2int`,
+lines 1427--1659): for `j < i < r₁ < r₂`,
+`O^{[j,r₁]} O^{[i,r₂]} |ψ_A⟩ = c_{AB} O^{[i,r₁]} O^{[j,r₂]} |ψ_A⟩`. -/
 theorem wallString_mul_wallString_mulVec_mpv_swap_left_near
     (hÂ : IsSeparatingLeftInverse Âx Ây (A x) (A y)) {cAB : ℂ}
     (hAB : ad.IsDomainWallAction g hxy hyx eAB eBA cAB) :
