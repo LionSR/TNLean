@@ -1649,21 +1649,20 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_action_gram_complete_block_scalar,lem:mpo_cap_joint_slice_adjoint}
-    Comparing the two evaluations of
-    $\sum_j\overline{(T\cdot A_y)^j_{(\alpha,k),(\beta,l)}}(A_x^j)_{u,v}$ via
-    (\ref{eq:mpo_block_scalar_gram}) and using $\gamma_y/\gamma_x=D_x/D_y$ from
+    \uses{thm:mpo_action_gram_complete_block_scalar,lem:mpo_cap_joint_slice_adjoint,lem:mpo_multi_block_slice_adjoint_derivation}
+    Applying Lemma~\ref{lem:mpo_multi_block_slice_adjoint_derivation}(1) with
+    $\lambda_x=\gamma_x$ and substituting $\gamma_y/\gamma_x=D_x/D_y$ from
     Theorem~\ref{thm:mpo_action_gram_complete_block_scalar}(1) on nonempty
     transitions (and $0=0$ when both multiplicities vanish) yields the
-    weighted slice-adjoint sum identity
-    $\sum_\mu\overline{W_{y,x,\mu;(\alpha,k),u}V_{y,x,\mu;v,(\beta,l)}}
-        =(D_x/D_y)\sum_\nu(UW'_{x,y,\nu})_{(\alpha,u),k}(V'_{x,y,\nu}U^\dagger)_{l,(\beta,v)}$.
-    Contracting against $\overline{W_{y,x,\mu_0;(\beta,l),v}}$ and using
-    biorthogonality proves~(1). Substituting the same weighted sum identity into
-    $(M^{\mathrm{wt}}_{y,x})^\dagger M^{\mathrm{wt}}_{y,x}$ under isometric
-    actions gives column isometry; applying the symmetric identity to
-    $(T',T,U^T)$ shows $M^{\mathrm{wt}}_{x,y}(U^T,W',V)=(M^{\mathrm{wt}}_{y,x})^T$,
-    yielding row isometry and equality of dimensions
+    scaled bilinear sum identity with factor $c=D_x/D_y$.
+    Lemma~\ref{lem:mpo_multi_block_slice_adjoint_derivation}(2) then gives~(1)
+    directly after rescaling by $\sqrt{D_x/D_y}$. Under isometric actions
+    ($V=W^\dagger$ and $V'=(W')^\dagger$), entrywise conjugation shows
+    $(M^{\mathrm{slice}}_{y,x}(U^\dagger,W,V'))^\dagger
+        =(N_{y,x}(U,V,W'))^{\mathsf T}$, so the scaled left- and
+    right-invertibility identities of
+    Lemma~\ref{lem:mpo_multi_block_slice_adjoint_derivation}(2) yield both
+    row and column isometry of $M^{\mathrm{wt}}_{y,x}$, whence
     $M_{y,x}=\tr(\Id_{M_{y,x}})=\tr(\Id_{M'_{x,y}})=M'_{x,y}$.
 \end{proof}
 
