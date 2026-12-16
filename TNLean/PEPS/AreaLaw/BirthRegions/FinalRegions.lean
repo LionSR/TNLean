@@ -9,7 +9,6 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions
 
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairFinalLatticePartition
-import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairFinalRegion
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairFinalRegionTransport
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairNonprimaryRetainedCount
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairReplacementLatticeCoverage

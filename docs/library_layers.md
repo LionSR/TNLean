@@ -1730,7 +1730,6 @@ Applied by commit `3203f27710`; the list of this batch is in the history of this
   `PEPS.Approximation.SquareGridContraction` (computed layer `PEPS/Tensor`); same remark.
 * Statements generic, imports from the argument: `IsolatedStars` (stated for labelled
   open regions, but its statements use `RepairStage` and `RepairReplacementRegions`) and
-  the fan modules stated in the plane with the maximum norm (`FanRadialConvexity`,
-  `FanRadialPieces`, `FanAffineCoordinates`) use `CellFans` of the actual cells; split
+  `FanAffineCoordinates` use `CellFans` of the actual cells; split
   only if a second use appears.
 

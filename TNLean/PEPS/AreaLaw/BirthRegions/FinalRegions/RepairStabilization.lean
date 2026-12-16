@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import Mathlib.Data.Set.Lattice.Bounded
 import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
 import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTermination
+import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationRepair
 
 /-!
 # Retained current regions after an empty repair generation
@@ -65,4 +66,24 @@ theorem repairStage_current_oldInclusion_of_isEmpty (j n : ℕ)
     exact (repairStage_current_oldInclusion_one_of_isEmpty o Λ A C k₀ hC h₀ Sstar
       (j + n) (repairStageOldInclusion o Λ A C k₀ hC h₀ Sstar j n i)).trans ih
 
+/-- The retention map in the final-region intersection is the canonical
+inclusion of old identifiers.
+Source: area-law Section 11, lines 398–409 and 558–561. -/
+theorem repairRegionLift_eq_oldInclusion (j n : ℕ) (i : (𝔇 j).regionIndex) :
+    repairRegionLift o Λ A C k₀ hC h₀ Sstar j n i =
+      repairStageOldInclusion o Λ A C k₀ hC h₀ Sstar j n i := by
+  induction n with
+  | zero => rfl
+  | succ n ih => exact congrArg Sum.inl ih
+
+/-- At a generation with no remaining repair marks, every final region equals
+its current region. Source: area-law Section 11, lines 398–409, 558–561 and 584–591. -/
+theorem repairFinalRegion_eq_current_of_isEmpty (j : ℕ)
+    [IsEmpty (𝔇 j).markIndex] (i : (𝔇 j).regionIndex) :
+    repairFinalRegion o Λ A C k₀ hC h₀ Sstar j i = (𝔇 j).current i := by
+  simp only [repairFinalRegion, repairRegionLift_eq_oldInclusion,
+    repairStage_current_oldInclusion_of_isEmpty, Set.iInter_const]
+
 end TNLean.PEPS.AreaLaw.Geometry
+
+end

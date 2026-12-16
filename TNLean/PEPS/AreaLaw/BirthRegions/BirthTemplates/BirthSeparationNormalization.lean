@@ -4,11 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationAtoms
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanFrontiers
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
 import QICLean.ManyBody.Sites.Template.Polygons
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanSideContacts
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideReciprocity
 import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
 import QICLean.ManyBody.Sites.Template.Rows
 

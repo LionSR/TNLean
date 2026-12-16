@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialSectorAssignment
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanRays
-import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanFrontiers
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
 import Mathlib.Topology.NhdsWithin
 
 /-!

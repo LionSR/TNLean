@@ -16,6 +16,5 @@ import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairChildStars
 import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairFanCones
 import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInduction
 import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
-import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionStatement
 import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairStageStars
 import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairStarModel
