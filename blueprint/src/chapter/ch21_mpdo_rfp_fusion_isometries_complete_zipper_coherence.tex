@@ -441,6 +441,45 @@ $B_{ab}^{ik}$ on the vertical bond between $B_a$ and $B_b$.
     \label{fig:mpdo_complete_zipper_printed_fmove}
 \end{figure}
 
+\begin{lemma}[Unitarity of the F-matrix for adjoint analysis maps]%
+    \label{thm:mpdo_complete_zipper_printed_fmove_unitary}
+    \lean{MPOTensor.BNTFusionIsometryFamily.%
+        blockedFusionAnalysis_eq_conjTranspose_synthesis}
+    \lean{MPOTensor.CompleteZipperFusionFamily.%
+        inversePrintedFMatrix_eq_conjTranspose}
+    \lean{MPOTensor.CompleteZipperFusionFamily.%
+        printedFMatrix_mul_conjTranspose_eq_one}
+    \lean{MPOTensor.CompleteZipperFusionFamily.%
+        conjTranspose_mul_printedFMatrix_eq_one}
+    \leanok
+    \uses{def:mpdo_complete_zipper_fusion_family,thm:mpdo_blocked_bnt_complete_zipper,thm:mpdo_complete_zipper_printed_fmove}
+    Suppose that every analysis matrix of a complete zipper fusion family is
+    the adjoint of the corresponding synthesis matrix,
+    $X^{c+}_{ab,\mu}=(X^c_{ab,\mu})^{\dagger}$ (which holds for the blocked
+    BNT family of Lemma~\ref{thm:mpdo_blocked_bnt_complete_zipper}). Then, for
+    all labels $a,b,c,d\in\Lambda$,
+    \begin{align}
+        (F^{abc}_d)^{-1}
+         & =(F^{abc}_d)^{\dagger}, \notag \\
+        F^{abc}_d(F^{abc}_d)^{\dagger}
+         & =\Id, \notag                   \\
+        (F^{abc}_d)^{\dagger}F^{abc}_d
+         & =\Id. \notag
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    When $X^{c+}_{ab,\mu}=(X^c_{ab,\mu})^{\dagger}$, the triple analysis maps
+    satisfy $L_d^+=L_d^{\dagger}$ and $R_d^+=R_d^{\dagger}$. Taking the
+    adjoint of the fixed-final contraction
+    $(R_d^+)_{q}(L_d)_{t}=(F^{abc}_d)_{q,t}\Id_{D_d}$ gives
+    $(L_d^+)_{t}(R_d)_{q}=\overline{(F^{abc}_d)_{q,t}}\Id_{D_d}$. Comparing
+    with $(L_d^+)_{t}(R_d)_{q}=((F^{abc}_d)^{-1})_{t,q}\Id_{D_d}$ on the
+    nonempty final bond space yields $(F^{abc}_d)^{-1}=(F^{abc}_d)^{\dagger}$.
+    The two-sided inverse identities of
+    Lemma~\ref{thm:mpdo_complete_zipper_printed_fmove} then become the two
+    unitarity equations.
+\end{proof}
+
 \begin{lemma}[Gauge covariance of the F-matrices]%
     \label{thm:mpdo_complete_zipper_fmatrix_gauge}
     \lean{MPOTensor.CompleteZipperFusionFamily.regauge}
@@ -667,75 +706,3 @@ $B_{ab}^{ik}$ on the vertical bond between $B_a$ and $B_b$.
     this common matrix, hence they coincide; taking a matrix entry gives
     (\ref{eq:rfp_fusion_pentagon}).
 \end{proof}
-
-\begin{lemma}[Coherence of four bond-coordinate reassociations]%
-    \label{thm:mpdo_fourfold_bond_coordinate_coherence}
-    \lean{MPOTensor.BNTFusionIsometryFamily.%
-        fourfoldBondReassociation_threeEdge_eq_twoEdge}
-    \lean{MPOTensor.BNTFusionIsometryFamily.%
-        fourfoldBondMatrix_threeEdge_eq_twoEdge}
-    \leanok
-    \uses{def:mpdo_operator_product_associator,def:mpdo_bnt_fusion_isometry_family}
-    Fix four labels $\alpha,\beta,\gamma,\delta$ in a BNT fusion-isometry
-    family, and write $A=\{0,\ldots,D_\alpha-1\}$,
-    $B=\{0,\ldots,D_\beta-1\}$, $C=\{0,\ldots,D_\gamma-1\}$, and
-    $D=\{0,\ldots,D_\delta-1\}$ for their bond-coordinate sets. Let
-    \begin{align}
-        r_{X,Y,Z}:((X\times Y)\times Z)
-         & \longrightarrow X\times(Y\times Z) \notag
-    \end{align}
-    denote the canonical reassociation. Define
-    \begin{align}
-        r_1 & =r_{A,B,C}\times\Id_D, \notag  \\
-        r_2 & =r_{A,B\times C,D}, \notag     \\
-        r_3 & =\Id_A\times r_{B,C,D}, \notag \\
-        s_1 & =r_{A\times B,C,D}, \notag     \\
-        s_2 & =r_{A,B,C\times D}. \notag
-    \end{align}
-    The three-edge and two-edge reassociations from
-    $(((A\times B)\times C)\times D)$ to
-    $A\times(B\times(C\times D))$ coincide:
-    \begin{align}
-        r_3\circ r_2\circ r_1
-         & =s_2\circ s_1.
-        \label{eq:rfp_bond_reassociation}
-    \end{align}
-    If $P(r)_{x,y}=1$ when $r(x)=y$ and is zero otherwise, then the
-    corresponding coordinate-permutation matrices satisfy
-    \begin{align}
-        P(r_1)P(r_2)P(r_3)
-         & =P(s_1)P(s_2).
-        \label{eq:rfp_bond_permutation}
-    \end{align}
-    These are equalities of Cartesian bond-coordinate identifications only;
-    they are distinct from the fusion-multiplicity identity in
-    Lemma~\ref{thm:mpdo_complete_zipper_fusion_pentagon}.
-\end{lemma}
-\begin{proof}\leanok
-    Every element $(((a,b),c),d)$ is sent by either composite to
-    $(a,(b,(c,d)))$. This proves (\ref{eq:rfp_bond_reassociation}). The
-    identity $P(v\circ u)=P(u)P(v)$ then turns
-    (\ref{eq:rfp_bond_reassociation}) into
-    (\ref{eq:rfp_bond_permutation}).
-\end{proof}
-
-\begin{figure}[ht]
-    \centering
-    % M sits on top, LI and R in the middle row, L and P on the bottom;
-    % r_1,r_2,r_3 trace the three-edge route L -> LI -> M -> R, while
-    % s_1,s_2 trace L -> P -> R.  The vertices are Cartesian
-    % parenthesizations, not fusion trees.
-    \begin{tikzcd}[column sep=small]
-        & (A\times((B\times C)\times D)) \arrow[dr, "r_3"] & \\
-        ((A\times(B\times C))\times D) \arrow[ur, "r_2"] & &
-        (A\times(B\times(C\times D))) \\
-        (((A\times B)\times C)\times D) \arrow[u, "r_1"] \arrow[rr, "s_1"'] & &
-        ((A\times B)\times(C\times D)) \arrow[u, "s_2"']
-    \end{tikzcd}
-    \caption{The five parenthesizations of four bond-coordinate factors.
-        The upper path is the three-edge composite
-        $r_3\circ r_2\circ r_1$, and the lower path is the two-edge composite
-        $s_2\circ s_1$, depicting canonical Cartesian reassociation of the
-        bond coordinates.}
-    \label{fig:mpdo_fourfold_bond_coordinate_reassociation}
-\end{figure}

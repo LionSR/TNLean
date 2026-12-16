@@ -2680,8 +2680,7 @@ three-plaquette output measurement, and the routed reunion measurement.
   `TNLean/MPS/MPU/Simple/SourceFactorsTensorProduct.lean`, private copies in
   `TNLean/MPS/FundamentalTheorem/PhysicalSupport/PhysicalSupportBondCommutativity.lean` and
   `TNLean/MPS/Examples/CorrelatedFlip/Spectrum.lean`, and reindexed hand proofs in
-  `TNLean/MPS/MPDO/Fusion/BNTRightTripleFusion.lean` and
-  `TNLean/MPS/MPDO/Fusion/BNTLeftTripleFusion.lean` before promotion (2026-08-24).
+  the retired `BNT{Left,Right}TripleFusion.lean` modules before promotion (2026-08-24).
 - **Abstraction:** `Matrix.IsIsometry.kronecker` in
   `TNLean/Algebra/MatrixIsometryKronecker.lean`.
 
@@ -2712,7 +2711,7 @@ three-plaquette output measurement, and the routed reunion measurement.
   identity matrix.
 - **Seen:** eight entry extractions across seven TNLean files before promotion
   (2026-08-29): `MPU/MatchingContractions.lean`,
-  `MPU/SourceFactorContraction.lean`, `MPDO/BNTFixedFinalUnitarity.lean`,
+  `MPU/SourceFactorContraction.lean`, the retired `BNTFixedFinalUnitarity.lean`,
   `MPDO/PhysicalSectorCoordinateTransport.lean`,
   `MPDO/NonCartesianActiveSectorObstruction.lean`,
   `MPDO/NonCartesianActiveSectorRigidity.lean` (two extractions), and
@@ -3116,14 +3115,13 @@ three-plaquette output measurement, and the routed reunion measurement.
   The original proofs used `rw`, `simp_rw`, or `simp only` with
   `Finset.mul_sum`, a `Finset.sum_congr` binder (tactic, functional, or
   semicolon form), and `ring`.
-- **Seen:** 25 current call sites across 20 files. The promotion pass
+- **Seen:** 23 current call sites across 18 files (2 sites retired with
+  `BNT{Left,Right}TripleFusion.lean` in Wave T-13c). The promotion pass
   recorded 37 sites across 27 files; of those, eight moved to QICLean with
   the quantum-channel extraction and two were deleted as dead weight, while
   three further files adopted the lemma afterwards. Current consumers:
   `TNLean/MPS/MPDO/Fusion/BNTFusionTensorClauseFromRFP.lean`,
-  `TNLean/MPS/MPDO/Fusion/BNTLeftTripleFusion.lean`,
   `TNLean/MPS/CanonicalForm/SimpleMPO/BNTProjectorSelection.lean`,
-  `TNLean/MPS/MPDO/Fusion/BNTRightTripleFusion.lean`,
   `TNLean/MPS/MPDO/BNTSectors/BNTSectorAreaLaw.lean`,
   `TNLean/MPS/CanonicalForm/SimpleMPO/BNTThreeSiteReducedClosure.lean`,
   `TNLean/MPS/Operator/Fusion/CompleteZipperFusionPentagon.lean`,
