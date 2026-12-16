@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
 import TNLean.MPS.Preparation.SectorEncoder.SectorEncoder
 import TNLean.MPS.Preparation.SectorEncoder.ExactSectorEncoder
-import TNLean.MPS.Preparation.BlockSum.SectorSpectralGap
 import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import TNLean.MPS.Preparation.Circuit.RemainderBlocks
@@ -296,7 +295,7 @@ theorem exists_sectorEncoder_preparation_bounds
   have hr : 0 < r := by have := Real.log_neg ht0 ht1; dsimp [r]; linarith
   have hexp : ∀ n : ℕ, Real.exp (-(1 / 2) / correlationLength (t : ℂ)) ^ n =
       Real.exp (-(r * n)) := fun n => by
-    rw [← Real.exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
     congr 1
     rw [neg_div_correlationLength, hnorm]
     dsimp [r]

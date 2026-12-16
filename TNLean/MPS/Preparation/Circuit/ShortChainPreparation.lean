@@ -121,6 +121,18 @@ theorem blockIsometryState_normalizedTracePair (A : MPSTensor d D) (N : ℕ)
     Equiv.apply_symm_apply]
   ring
 
+/-- The normalized trace pair is a unit vector when the `N`-site blocked tensor is injective
+and the periodic state does not vanish. -/
+theorem sum_star_normalizedTracePair_mul (A : MPSTensor d D) (N : ℕ)
+    (hinj : Kraus.IsInjective (Kraus.block A N)) (h0 : mpvState A N ≠ 0) :
+    ∑ p, star (normalizedTracePair A N p) * normalizedTracePair A N p = 1 := by
+  have hN : ∑ _ : Fin 1, N = N := by simp
+  have h := sum_star_blockIsometryState A (normalizedTracePair A N) hN fun _ => hinj
+  rw [pow_one, blockIsometryState_normalizedTracePair, sum_star_mul_self_eq_norm_sq,
+    norm_normalizedMPVState h0] at h
+  rw [← h]
+  simp
+
 /-- **Exact preparation on one block.** There is `C`, depending only on `d` and `D`, such that
 for every tensor `A` and every ring of `N ≥ 3D` sites whose `N`-site blocked tensor is injective
 and whose periodic state does not vanish, the normalized periodic state `|φ_N⟩` is prepared
@@ -137,10 +149,7 @@ theorem exists_isPreparedInDepth_normalizedMPVState (d D : ℕ) :
   refine ⟨C, fun A N _ hN3 hinj h0 => ?_⟩
   have hN : ∑ _ : Fin 1, N = N := by simp
   have hid := blockIsometryState_normalizedTracePair A N hN
-  have hω : ∑ p, star (normalizedTracePair A N p) * normalizedTracePair A N p = 1 := by
-    have h := sum_star_blockIsometryState A (normalizedTracePair A N) hN fun _ => hinj
-    rw [pow_one, hid, sum_star_mul_self_eq_norm_sq, norm_normalizedMPVState h0] at h
-    rw [← h]; simp
+  have hω := sum_star_normalizedTracePair_mul A N hinj h0
   rw [← hid]
   exact hC A _ hω (fun _ : Fin 1 => N) hN N (fun _ => hN3) (fun _ => le_rfl) fun _ => hinj
 

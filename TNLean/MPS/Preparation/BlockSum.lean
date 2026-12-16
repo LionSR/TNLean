@@ -23,7 +23,6 @@ import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockCounterexample
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockInjectivity
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
 import TNLean.MPS.Preparation.BlockSum.PhaseWeightCounterexample
@@ -37,7 +36,6 @@ import TNLean.MPS.Preparation.BlockSum.RepeatedSecondOrderBlockError
 import TNLean.MPS.Preparation.BlockSum.SecondOrderBlockError
 import TNLean.MPS.Preparation.BlockSum.SecondOrderBlockOverlap
 import TNLean.MPS.Preparation.BlockSum.SectorCopyCoordinates
-import TNLean.MPS.Preparation.BlockSum.SectorSpectralGap
 import TNLean.MPS.Preparation.BlockSum.ShortRangeGaplessCounterexample
 import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergGap
 import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergTensor

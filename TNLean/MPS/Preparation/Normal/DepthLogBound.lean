@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PrimitiveGaugeExistence
-import TNLean.MPS.Preparation.Normal.DepthUpperBound
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 import TNLean.MPS.Preparation.Normal.BlockApproximationError
 import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
@@ -80,6 +81,40 @@ namespace MPSPreparation
 
 variable {d N : ℕ}
 
+/-- For blocks of equal length `q` and the pair of the fixed point, the state
+`(⊗ₖ V_k) ⊗ₖ |ω⟩` is the approximating state `|φ'_N⟩` of eq. (10) of arXiv:2307.01696. -/
+theorem approximatingMPVState_eq_blockIsometryState {D : ℕ} (A : MPSTensor d D) {q : ℕ}
+    (hB : Kraus.IsInjective (Kraus.block A q)) {σ : Matrix (Fin D) (Fin D) ℂ}
+    (hσ : σ.PosSemidef) (htr : σ.trace = 1) (M : ℕ) [NeZero M]
+    (hN : ∑ _ : Fin M, q = M * q) :
+    approximatingMPVState A σ q M = blockIsometryState A (fixedPointPair σ) hN := by
+  rw [(inner_approximatingMPVState_mpvState A hB hσ htr M).1]
+  ext s
+  rw [approximatingMPVStateRaw_apply, blockIsometryState_apply, mpv_approximatingTensor,
+    blockConfigEquiv_symm_eq_blockCfgEquiv q hN]
+
+/-- **The approximating state is prepared in depth `O(q)`.** There is `C`, depending only on
+`d` and `D`, such that for every tensor `A`, every `σ ≥ 0` with `Tr σ = 1`, every block length
+`q ≥ 3D` for which the `q`-site blocked tensor is injective and every number of blocks `M ≥ 1`,
+the approximating state `|φ'_N⟩` on `N = M q` sites is prepared in depth at most `C q` from a
+product state.
+
+arXiv:2307.01696, paragraph "The sequential-RG circuit" and Fig. 1; this is
+`MPSPreparation.exists_isPreparedInDepth_blockIsometryState` for blocks of equal length. -/
+theorem exists_isPreparedInDepth_approximatingMPVState (d D : ℕ) :
+    ∃ C : ℕ, ∀ (A : MPSTensor d D) (σ : Matrix (Fin D) (Fin D) ℂ), σ.PosSemidef →
+      σ.trace = 1 → ∀ q, 3 * D ≤ q → Kraus.IsInjective (Kraus.block A q) →
+        ∀ (M : ℕ) [NeZero (M * q)],
+          IsPreparedInDepth (Geometry.ring (M * q)) (C * q)
+            fun s => approximatingMPVState A σ q M s := by
+  obtain ⟨C, hC⟩ := exists_isPreparedInDepth_blockIsometryState d D
+  refine ⟨C, fun A σ hσ htr q hq hinj M _ => ?_⟩
+  have : NeZero M := ⟨fun h => NeZero.ne (M * q) (by rw [h, zero_mul])⟩
+  have hN : ∑ _ : Fin M, q = M * q := by simp
+  rw [approximatingMPVState_eq_blockIsometryState A hinj hσ htr M hN]
+  exact hC A (fixedPointPair σ) (by rw [fixedPointPair_norm_sq hσ, htr]) (fun _ => q) hN q
+    (fun _ => hq) (fun _ => le_rfl) (fun _ => hinj)
+
 /-- Rescaling the periodic vector by `ζ^N ≠ 0` changes the normalized state `|φ_N⟩` by a phase,
 so the error `1 - |⟨ψ|φ_N⟩|` is unchanged. -/
 theorem norm_inner_normalizedMPVState_of_mpv_eq {D D' : ℕ} {A : MPSTensor d D}
@@ -95,6 +130,18 @@ theorem norm_inner_normalizedMPVState_of_mpv_eq {D D' : ℕ} {A : MPSTensor d D}
   rcases eq_or_ne ‖mpvState A N‖ 0 with h0 | h0
   · simp [h0]
   · field_simp
+
+/-- Rescaling the periodic vector by `ζ^N ≠ 0` preserves nonvanishing of `mpvState`. -/
+theorem mpvState_ne_zero_of_mpv_eq {D D' : ℕ} {A : MPSTensor d D}
+    {B : MPSTensor d D'} {ζ : ℂ} (hζ : ζ ≠ 0)
+    (h : ∀ σ : Cfg d N, mpv B σ = ζ ^ N * mpv A σ) (hA : mpvState A N ≠ 0) :
+    mpvState B N ≠ 0 := by
+  intro hB
+  apply hA
+  ext σ
+  have := congrArg (fun v : MPVSpace (Fin d) N => v σ) hB
+  simp only [mpvState_apply, h, PiLp.zero_apply] at this
+  simpa [pow_ne_zero N hζ] using this
 
 /-! ### The gauge of eq. (5) -/
 
