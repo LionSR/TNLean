@@ -97,7 +97,7 @@ injective proof route can be invoked.
 The present blueprint nodes are the following.
 
 \begin{itemize}
-    \item \path{lem:peps_injectiveRegion_union} states the union-of-injective
+    \item \path{lem:peps_injectiveRegion_union_pos} states the union-of-injective
           regions lemma. It is tracked by \ghissue{1374}. It records the
           four-region decomposition and the two successive inverse applications
           used in the source proof.
@@ -412,14 +412,13 @@ The following part of the formalization is already present.
           \(A\setminus B\), \(A\cap B\), \(B\setminus A\), and
           \((A\cup B)^c\), including the reconstruction, disjointness, and
           selected-complement identities used by the two inverse applications.
-    \item The three contraction maps for Lemma \path{injective_union} are
-          separated as
-          \leanid{TNLean.PEPS.InjectiveUnionContractionMaps}.
-    \item The abstract contraction-chain criterion for Lemma
-          \path{injective_union} is formalized by
-          \leanid{TNLean.PEPS.InjectiveUnionContractionChain}. For a boundary
-          tensor $X$, write $\mathcal C_I(X)$ for the contraction over the
-          indexed subfamily $I$. The criterion assumes
+    \item The overlapping union-of-injective-regions lemma (Lemma
+          \path{injective_union}) is formalized directly on the blocked PEPS
+          tensor maps by
+          \leanid{TNLean.PEPS.regionBlockedTensorInjective_union_overlap}. For
+          a boundary tensor $X$, writing $\mathcal C_I(X)$ for the contraction
+          over the indexed subfamily $I$, the proof realizes the three-step
+          implication chain
           \begin{align}
               \mathcal C_{\{0,1,2\}}(X)=0
                & \Longrightarrow \mathcal C_{\{2\}}(X)=0,
@@ -428,15 +427,16 @@ The following part of the formalization is already present.
                & \Longrightarrow \mathcal C_{\{1,2\}}(X)=0,
               \label{eq:peps_normal_ft_section3_route_union_contraction_second_step} \\
               \mathcal C_{\{1,2\}}(X)=0
-               & \Longrightarrow X=0.
+               & \Longrightarrow X=0,
               \label{eq:peps_normal_ft_section3_route_union_contraction_third_step}
           \end{align}
-          The implications
+          where
           (\ref{eq:peps_normal_ft_section3_route_union_contraction_first_step}),
           (\ref{eq:peps_normal_ft_section3_route_union_contraction_second_step}),
           and
           (\ref{eq:peps_normal_ft_section3_route_union_contraction_third_step})
-          imply that the union contraction has trivial kernel.
+          show that the union contraction has trivial kernel under positive
+          bond dimensions.
     \item The square-lattice coordinate model, contiguous \(2\times3\) and
           \(3\times2\) rectangles, and the coordinate rectangular-injectivity
           hypotheses are present.
@@ -1820,15 +1820,10 @@ The remaining obligations are the following.
 
 \begin{itemize}
     \item Lemma \path{injective_union}: blueprint
-          \path{lem:peps_injectiveRegion_union}, issue \#1374, formalized via
-          the concrete four-region contraction chain
-          (\leanid{TNLean.PEPS.injectiveUnionContractionMaps},
-          \leanid{TNLean.PEPS.injectiveUnionContractionChain},
-          \leanid{TNLean.PEPS.regionBlockedTensorMap_union_ker_eq_bot},
-          \leanid{TNLean.PEPS.injectiveRegion_union}) under the standing
-          nonzero virtual-space convention $D_f>0$, alongside the sibling node
-          \path{lem:peps_injectiveRegion_union_pos}
-          (\leanid{TNLean.PEPS.regionBlockedTensorInjective_union_overlap}).
+          \path{lem:peps_injectiveRegion_union_pos}, issue \#1374, formalized
+          directly on the blocked PEPS tensor maps by
+          \leanid{TNLean.PEPS.regionBlockedTensorInjective_union_overlap} under
+          the standing nonzero virtual-space convention $D_f>0$.
     \item Finite iteration of Lemma \path{injective_union}: blueprint
           \path{lem:peps_regionInjectivityUnionClosure_finite}, issue \#1374.
     \item Regions $R$, $S$, and $T$: blueprint
@@ -2917,17 +2912,14 @@ convention ($D_f>0$, recorded in
 \path{docs/paper-gaps/peps_injective_ft_section3_route.tex}):
 
 \begin{enumerate}
-    \item \path{lem:peps_injectiveRegion_union}
-          (\path{TNLean/PEPS/FundamentalTheorem/Normal/InjectiveRegionUnion.lean}):
-          \leanid{TNLean.PEPS.injectiveUnionContractionMaps} and
-          \leanid{TNLean.PEPS.injectiveUnionContractionChain} instantiate the
-          abstract four-region contraction chain
+    \item \path{lem:peps_injectiveRegion_union_pos}
+          (\path{TNLean/PEPS/Injectivity/Region/OverlapUnion.lean}):
+          \leanid{TNLean.PEPS.regionBlockedTensorInjective_union_overlap}
+          realizes the four-region contraction chain
           $\mathcal C_{\{0,1,2\}}(X)=0 \Rightarrow \mathcal C_{\{2\}}(X)=0 \Rightarrow
           \mathcal C_{\{1,2\}}(X)=0 \Rightarrow X=0$ directly on the blocked
-          PEPS tensor maps for $R_1\cup R_2$, proving
-          \leanid{TNLean.PEPS.regionBlockedTensorMap_union_ker_eq_bot} and
-          \leanid{TNLean.PEPS.injectiveRegion_union} under positive bond
-          dimensions alone.
+          PEPS tensor maps for $R_1\cup R_2$ under positive bond dimensions
+          alone.
     \item \path{thm:peps_normalEdgeBlockingToInjectiveChain}
           (\path{TNLean/PEPS/FundamentalTheorem/Normal/SquareBlockingRoute.lean}):
           \leanid{TNLean.PEPS.normalTorusEdgeBlockingHypotheses} transports the

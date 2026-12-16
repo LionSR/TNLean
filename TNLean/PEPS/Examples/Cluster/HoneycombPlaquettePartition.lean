@@ -13,8 +13,7 @@ import TNLean.PEPS.Injectivity.Region.UnionClosure
 The honeycomb cluster PEPS of arXiv:2011.12127 (Section IV, line 1445) is not injective
 site-by-site or under two-site blocking (`not_isVertexInjective_honeycombClusterPEPS`),
 because each site tensor maps an eight-dimensional virtual space into a qubit. Blocking over
-six-site hexagonal plaquettes restores injectivity, and `HoneycombFacePartition` checked the
-concrete `6 × 4` torus by finite enumeration.
+six-site hexagonal plaquettes restores injectivity.
 
 Building on the graph-generic `HexFace` injectivity of `HoneycombHexFace`, this module proves the
 general brick-wall torus results algebraically:

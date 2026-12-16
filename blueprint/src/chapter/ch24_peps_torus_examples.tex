@@ -369,8 +369,6 @@ over all sites applied to the cluster state. The parent Hamiltonian below is
 $-\sum_iX_iZ_jZ_kZ_l$ \cite{gap:rmp_honeycomb_cluster_peps}. The claim that the PEPS is injective is false as printed: the vertex tensor
 maps a virtual space of dimension eight to a qubit, and the tensor of two
 blocked sites maps a space of dimension sixteen to one of dimension four.
-Lemma~\ref{lem:peps_honeycomb_concrete_partition} checks hexagonal-plaquette
-blocking on the $6\times4$ torus;
 Lemma~\ref{lem:peps_honeycomb_general_partition} characterizes all compatible
 torus dimensions ($6\mid w$, $2\mid h$, $w\ge 6$, $h\ge 4$) and proves
 open-region and blocked-region injectivity for every hexagonal face and every
@@ -469,41 +467,6 @@ The brick wall is the honeycomb on tori of even width and height
     $(x-1,y)$ differ. The origin has the two neighbours $(1,0)$ and $(0,1)$.
 \end{proof}
 
-\begin{lemma}[Injective hexagonal blocks on the $6\times4$ torus]
-    \label{lem:peps_honeycomb_concrete_partition}
-    \lean{TNLean.PEPS.HoneycombFace.cellPartition,
-        TNLean.PEPS.HoneycombFace.Cell.actual_columnGram,
-        TNLean.PEPS.HoneycombFace.Cell.injective_partition}
-    \leanok
-    \uses{def:peps_honeycomb_cluster, def:peps_open_region_contraction}
-    The translates $R_k$ ($k\in\{0,1,2,3\}$) of the six-site face by $(0,0)$,
-    $(0,2)$, $(3,1)$ and $(3,3)$ partition the sites of the $6\times4$
-    brick-wall torus. For each cell $R_k$, the open-region matrix $T_{R_k}$
-    has physical assignments $\sigma$ as rows and crossing-bond assignments
-    $\mu,\nu$ as columns. Its Gram matrix satisfies
-    \begin{align}
-        T_{R_k}^\dagger T_{R_k} & = \frac{1}{64}I_{64}.
-        \label{eq:peps_honeycomb_concrete_gram}
-    \end{align}
-    In particular, each open-region map is injective.
-\end{lemma}
-
-\begin{proof}\leanok
-    The checked cell and site indices enumerate the torus bijectively.
-    Regrouping the vertex factors of $T_{R_k}(\mu;\sigma)$ by edge gives one
-    normalized Hadamard entry $H_{ab}$ per internal bond and one crossing-leg
-    entry $L_u(\mu_u,\sigma_u)$ (an identity or Hadamard column according to
-    the ordered endpoints) per site $u\in R_k$. Each internal bond satisfies
-    $\overline{H_{ab}}\,H_{ab}=\frac{1}{2}$, so the six internal bonds
-    contribute $2^{-6}=\frac{1}{64}$ independently of $\sigma$. Each crossing
-    leg satisfies
-    $\sum_{s\in\{0,1\}}\overline{L_u(\mu_u,s)}\,L_u(\nu_u,s)=\delta_{\mu_u,\nu_u}$,
-    so summing over the six physical bits $\sigma$ gives
-    $(T_{R_k}^\dagger T_{R_k})_{\mu,\nu}=2^{-6}\prod_{u\in R_k}\delta_{\mu_u,\nu_u}=2^{-6}\delta_{\mu,\nu}$,
-    establishing (\ref{eq:peps_honeycomb_concrete_gram}) and hence injectivity
-    of each open-region map.
-\end{proof}
-
 \begin{lemma}[General hexagonal-plaquette partition and brick injectivity]
     \label{lem:peps_honeycomb_general_partition}
     \lean{TNLean.PEPS.HexFace, TNLean.PEPS.HexFace.region,
@@ -573,8 +536,11 @@ The brick wall is the honeycomb on tori of even width and height
     \uses{thm:peps_honeycomb_cluster_state, thm:peps_regionInjectivityUnionClosure_of_overlap}
     For any six-site hexagonal face $R$, regrouping the eighteen vertex-edge
     factors of $T_R(\mu;\sigma)$ into the six internal bonds and six crossing
-    legs gives $2^{-6}\delta_{\mu,\nu}$ for $(T_R^\dagger T_R)_{\mu,\nu}$
-    exactly as in Lemma~\ref{lem:peps_honeycomb_concrete_partition}; since
+    legs gives one normalized Hadamard entry $H_{ab}$ per internal bond
+    ($\overline{H_{ab}}\,H_{ab}=1/2$) and one crossing-leg entry
+    $L_u(\mu_u,\sigma_u)$ per site $u\in R$
+    ($\sum_{s\in\{0,1\}}\overline{L_u(\mu_u,s)}\,L_u(\nu_u,s)=\delta_{\mu_u,\nu_u}$),
+    so $(T_R^\dagger T_R)_{\mu,\nu}=2^{-6}\delta_{\mu,\nu}$. Since
     every bond dimension equals $2>0$, the exterior multiplicity relating
     blocked-region weights to open-region weights is nonzero, yielding
     blocked-region injectivity. On the brick wall with $w,h\ge 4$ even,

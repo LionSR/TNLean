@@ -12,6 +12,5 @@ import TNLean.PEPS.Graph.Region.CycleArcRegion
 import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 import TNLean.PEPS.Graph.Region.EdgeScalarSolve
 import TNLean.PEPS.Graph.Region.InjectiveRegion
-import TNLean.PEPS.Graph.Region.InjectiveRegionContraction
 import TNLean.PEPS.Graph.Region.OnSiteOperator
 import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount

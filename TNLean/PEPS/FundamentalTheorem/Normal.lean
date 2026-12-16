@@ -11,7 +11,6 @@ Authors: TNLean contributors
 import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
 import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite
 import TNLean.PEPS.FundamentalTheorem.Normal.CoherentFrameInstance
-import TNLean.PEPS.FundamentalTheorem.Normal.InjectiveRegionUnion
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalComparisonScalar
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
