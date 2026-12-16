@@ -1190,8 +1190,9 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   Ocneanu rigidity of the single-block coupled pentagon locus for every
   `m ≤ 1` left-cancellative fusion action (including all finite-group,
   Fibonacci, Ising, and Tambara–Yamagami single-block actions) and for the
-  multiplicity-2 regular `Rep(S₃)` action (`SingleBlockCoupledPentagon.lean`,
-  `FusionLocalOcneanuRigidity.lean`, `RepS3LocalOcneanuRigidity.lean`), as well
+  multiplicity-2 regular `Rep(S₃)` action (`FusionFSymbols.lean`,
+  `SingleBlockCoupledPentagon.lean`, `FusionLocalOcneanuRigidity.lean`,
+  `RepS3LocalOcneanuRigidity.lean`), as well
   as general arbitrary-multiplicity ($m_a \ge 1$) local Ocneanu rigidity on the
   entire single-block coupled-pentagon locus for any fusion ring — proving
   `HasHaarCointegral` unconditionally without unitarity or unitarizability by
@@ -1199,14 +1200,14 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   positivity theorem (`FusionMultiBlockGlobalDimPos.lean`) at `s = 1` and
   applying the Larson–Radford trace collapse (`FusionHopfCointegral.lean`,
   alongside an explicit non-unitarizable `ℤ₂` witness) — and unconditional varying-bond phase
-  classification (`FusionSingleBlockCoproduct.lean`,
-  `FusionHaarCointegral.lean`, `FusionSingleBlockOcneanuRigidity.lean`,
+  classification (`FusionHaarCointegral.lean`,
   `FusionUnconditionalPhaseClassification.lean`), as well as multi-block
   ($s \ge 1$) coupled-pentagon realization, extended module-endomorphism
-  coproduct, automatic-NIM-eigenvector Haar cointegral, coboundary-rescaled
-  unitary gauge upgrade, local Ocneanu rigidity, relative orbit clopenness, and
-  regauged-subsequence/continuous path gauge invariance on the multi-block Haar
-  locus (`MultiBlockCoupledPentagon.lean`, `FusionMultiBlockCoproduct.lean`,
+  coproduct, weight-parameterized and automatic-NIM-eigenvector Haar cointegral,
+  coboundary-rescaled unitary gauge upgrade, local Ocneanu rigidity, relative
+  orbit clopenness, and regauged-subsequence/continuous path gauge invariance on
+  the multi-block Haar locus (`MultiBlockCoupledPentagon.lean`,
+  `FusionMultiBlockCoproduct.lean`, `FusionMultiBlockWeightedHaar.lean`,
   `FusionMultiBlockHaarCointegral.lean`, `FusionMultiBlockOcneanuRigidity.lean`),
   unconditional varying-bond multi-block pointwise exact-MPS phase invariance,
   bidirectional fixed-`F` multi-block phase classification via isometric

@@ -11,6 +11,7 @@ Authors: TNLean contributors
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.BlockInjectivePhaseCapstone
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.EndpointAttachmentCommutation
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionFSymbols
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHaarCointegral
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHopfCointegral
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionLocalOcneanuRigidity
@@ -30,12 +31,11 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockUncon
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfAntipode
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfAntipodeAxioms
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfCoproduct
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeightedHaar
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockZigzag
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseClassification
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseInvariance
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwiseSpectralBasis
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionSingleBlockCoproduct
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionSingleBlockOcneanuRigidity
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionSingleBlockWeakHopf
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionUnconditionalPhaseClassification
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionWeightedWeakHopfRealization

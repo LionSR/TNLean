@@ -472,7 +472,159 @@ pentagon locus of every fusion ring
     $\widetilde\Delta_{L,K}(Z)_{ec,x}$, giving (\ref{eq:mpo_cap_mb_counit_left}).
 \end{proof}
 
-\begin{definition}[Automatic NIM-rep eigenvector, weighted partial traces, unitarity, and multi-block Haar locus]
+\begin{definition}[Weight-parameterized multi-block partial traces, states, and Haar cointegral]
+    \label{def:mpo_cap_multi_block_weighted_haar}
+    \lean{MPSTensor.MPOSymmetry.scalarBlockWeight,
+        MPSTensor.MPOSymmetry.multiBlockDiagScalar,
+        MPSTensor.MPOSymmetry.IsUnitaryMultiBlockLSymbol,
+        MPSTensor.MPOSymmetry.IsUnitarizableMultiBlockLSymbol,
+        MPSTensor.MPOSymmetry.weightedPartialTraceRight,
+        MPSTensor.MPOSymmetry.weightedTriplePartialTraceRight,
+        MPSTensor.MPOSymmetry.weightedBlockTrace,
+        MPSTensor.MPOSymmetry.weightedPairBlockTrace,
+        MPSTensor.MPOSymmetry.weightedGlobalState,
+        MPSTensor.MPOSymmetry.weightedPairGlobalState,
+        MPSTensor.MPOSymmetry.HasWeightedMultiBlockHaarCointegral,
+        MPSTensor.MPOSymmetry.MultiBlockWeightedHaarCoupledPentagonLocus}
+    \leanok
+    \uses{def:mpo_cap_multi_block_coprod}
+    Fix fusion multiplicities $N^c_{ab}$, multi-block action multiplicities
+    $M_{a,x}^y\in\N$, and an arbitrary real weight family
+    $w:\Fin{r}\times\Fin{s}\times\Fin{s}\to\R$.
+    \begin{enumerate}
+        \item For $c:\Fin{s}\to\C$, write $\diag_{\mathrm{blk}}(c)\in\widetilde{\mathcal A}_M$
+              for the diagonal element acting as $c_z\Id$ on final block $z$,
+              and write $U(w)\in\mathcal A_M$ for the scalar block-matrix family
+              $U(w)_{c,x,t}=w(c,x,t)\Id_{M_{c,x}^t}$.
+        \item Define the \emph{$w$-weighted right partial traces}
+              $P_{\mathrm R}^w:\widetilde{\mathcal A}_M^{(2)}\to\widetilde{\mathcal A}_M$
+              and $P_{\mathrm R}^{(3),w}:\widetilde{\mathcal A}_M^{(3)}\to\widetilde{\mathcal A}_M^{(2)}$,
+              the \emph{$w$-weighted block traces}
+              $\tau_z^w:\widetilde{\mathcal A}_M\to\C$ and
+              $\tau_z^{(2),w}:\widetilde{\mathcal A}_M^{(2)}\to\C$, and for a
+              positive block weight vector $v:\Fin{s}\to\R$ the \emph{global
+                  states} $\Phi^{v,w}:\widetilde{\mathcal A}_M\to\C$ and
+              $\Phi^{(2),v,w}:\widetilde{\mathcal A}_M^{(2)}\to\C$ by
+              \begin{align}
+                  P_{\mathrm R}^w(P)_{b,t;(z,j),(z',j')}
+                   & = \sum_{c,x} w(c,x,t)\sum_{k} P_{bc,x;(z,t,j,k),(z',t,j',k)},
+                  \label{eq:mpo_cap_mb_weighted_partial_trace}                         \\
+                  P_{\mathrm R}^{(3),w}(T)_{ab,x;(y,z,i,j),(y',z',i',j')}
+                   & = \sum_{c,w'} w(c,w',x)\sum_{k}
+                  T_{abc,w';(y,z,x,i,j,k),(y',z',x,i',j',k)},
+                  \notag                                                               \\
+                  \tau_z^w(Z)
+                   & = \sum_{f,x} w(f,x,z)\sum_{l} Z_{f,x;(z,l),(z,l)},              &
+                  \tau_z^{(2),w}(P)
+                   & = \tau_z^w\bigl(P_{\mathrm R}^w(P)\bigr),
+                  \label{eq:mpo_cap_mb_weighted_block_trace}                           \\
+                  \Phi^{v,w}(Z)
+                   & = \Bigl(\sum_u v_u^2\Bigr)^{-1}\sum_z v_z^2\,\tau_z^w(Z),       &
+                  \Phi^{(2),v,w}(P)
+                   & = \Bigl(\sum_u v_u^2\Bigr)^{-1}\sum_z v_z^2\,\tau_z^{(2),w}(P).
+                  \notag
+              \end{align}
+        \item A family $L\in\mathcal L(N,M)$ is \emph{unitary} if
+              $(L^{ab}_{xy})^\dagger L^{ab}_{xy}=\Id$ and
+              $L^{ab}_{xy}(L^{ab}_{xy})^\dagger=\Id$ for all $a,b,x,y$, and
+              \emph{unitarizable} if $L\sim_{\GL} L_0$ for some unitary
+              $L_0\in\mathcal L(N,M)$.
+        \item A family $L\in\mathcal L(N,M)$ \emph{carries a $w$-weighted
+                  multi-block Haar cointegral} if $\tau_t^w(\mathbf 1)=1$ for
+              every $t\in\Fin{s}$ and $L$ admits a two-sided inverse $K$ such
+              that
+              \begin{align}
+                  P_{\mathrm R}^w\bigl(\widetilde\Delta_{L,K}(Z)\bigr)
+                   & = \diag_{\mathrm{blk}}\bigl(z\mapsto\tau_z^w(Z)\bigr)
+                  \label{eq:mpo_cap_mb_weighted_haar_cointegral}
+              \end{align}
+              for all $Z\in\widetilde{\mathcal A}_M$. The \emph{$w$-weighted
+                  multi-block Haar coupled pentagon locus} is
+              $\mathcal P_{\mathrm{Haar}}^w(F,M)=\{L\in\mathcal P(F,M)\mid L\text{ carries a }w\text{-weighted Haar cointegral}\}$.
+    \end{enumerate}
+\end{definition}
+
+\begin{theorem}[Weight-parameterized Kadison--Schwarz Haar cointegral, gauge invariance, closedness, and coboundary unitary upgrade]
+    \label{thm:mpo_cap_multi_block_weighted_haar}
+    \lean{MPSTensor.MPOSymmetry.multiBlockMatPartialTraceRight_scalarBlockWeight,
+        MPSTensor.MPOSymmetry.multiBlockMatBlockTrace_scalarBlockWeight,
+        MPSTensor.MPOSymmetry.multiBlockLSymbolInv_unique,
+        MPSTensor.MPOSymmetry.isInvertibleMultiBlockLSymbol_of_isUnitary,
+        MPSTensor.MPOSymmetry.HasWeightedMultiBlockHaarCointegral.partialTraceRight_coprod,
+        MPSTensor.MPOSymmetry.weightedBlockTrace_one,
+        MPSTensor.MPOSymmetry.weightedBlockTrace_partialTraceRight,
+        MPSTensor.MPOSymmetry.weightedGlobalState_partialTraceRight,
+        MPSTensor.MPOSymmetry.weightedPairBlockTrace_coprod,
+        MPSTensor.MPOSymmetry.weightedPairGlobalState_faithful,
+        MPSTensor.MPOSymmetry.weightedTriplePartialTraceRight_coprodLeft,
+        MPSTensor.MPOSymmetry.weightedPartialTraceRight_triplePartialTraceRight_coprodRight,
+        MPSTensor.MPOSymmetry.hasWeightedMultiBlockHaarCointegral_of_isUnitary,
+        MPSTensor.MPOSymmetry.hasWeightedMultiBlockHaarCointegral_regauge,
+        MPSTensor.MPOSymmetry.multiBlockWeightedHaarCoupledPentagon_regauge_invariant,
+        MPSTensor.MPOSymmetry.hasWeightedMultiBlockHaarCointegral_of_isUnitarizable,
+        MPSTensor.MPOSymmetry.closure_weightedHaarCoupledPentagonLocus_inter_coupledPentagon,
+        MPSTensor.MPOSymmetry.exists_coboundary_unitaryGauge_of_isUnitary_of_hasWeightedMultiBlockHaarCointegral,
+        MPSTensor.MPOSymmetry.exists_unitaryGauge_of_isUnitary_of_hasWeightedMultiBlockHaarCointegral}
+    \leanok
+    \uses{def:mpo_cap_multi_block_weighted_haar,def:mpo_cap_multi_block_canonical_cointegral,lem:mpo_cap_multi_block_coprod_props,lem:mpo_cap_multi_block_gauge_invariance}
+    Fix fusion multiplicities $N^c_{ab}$, multi-block multiplicities $M_{a,x}^y$,
+    fusion $F$-symbols $F$, and weights $w:\Fin{r}\times\Fin{s}\times\Fin{s}\to\R$.
+    \begin{enumerate}
+        \item (\emph{Specialization and invariance}) Two-sided inverses in
+              $\mathcal L(N,M)$ are unique, every unitary $L$ is invertible, and
+              $P_{\mathrm R}^w$, $\tau_z^w$ coincide with the matrix-weighted
+              partial trace and block trace at $U(w)$. Whenever $w$ is
+              trace-preserving under $\widetilde\Delta_{L,K}$ (i.e.\
+              $w(b,t,z)w(c,x,t)$ is independent of $t$ and
+              $\sum_{b,c} w(b,t_0,z)w(c,x,t_0)N^f_{bc}=w(f,x,z)$ on active
+              sectors), $\tau_z^{(2),w}(\widetilde\Delta_{L,K}(Z))=\tau_z^w(Z)$
+              and $P_{\mathrm R}^w(P_{\mathrm R}^{(3),w}((\Id\otimes\widetilde\Delta_{L,K})(P)))=P_{\mathrm R}^w(P)$.
+              If in addition $v_z>0$, $w\ge 0$, and $w(c,x,t)>0$ whenever
+              $M_{c,x}^t>0$, then $\Phi^{(2),v,w}$ is faithful:
+              $\Phi^{(2),v,w}(P^\dagger P)=0\Rightarrow P=0$.
+        \item (\emph{Kadison--Schwarz unitary and unitarizable inclusion}) Under
+              the weight hypotheses of~(1) together with $\tau_t^w(\mathbf 1)=1$
+              and a fusion unit $e$ with $M_{e,x}^y=\delta_{x,y}$, every unitary
+              (and hence every unitarizable) solution $L\in\mathcal P(F,M)$
+              belongs to $\mathcal P_{\mathrm{Haar}}^w(F,M)$.
+        \item (\emph{Gauge invariance, relative closedness, and coboundary
+                  unitary upgrade}) For arbitrary $w$, $\mathcal P_{\mathrm{Haar}}^w(F,M)$
+              is $\GL$-invariant and relatively closed inside $\mathcal P(F,M)$.
+              If $w\ge 0$, $L_0,L_1\in\mathcal L(N,M)$ are unitary with
+              $L_1=G\cdot L_0$, and $L_0$ carries a $w$-weighted Haar cointegral,
+              then there exist positive scalars $\rho_t>0$ ($t\in\Fin{s}$) such
+              that $(\rho_x/\rho_y)G_{a,x,y}$ is unitary for all $a,x,y$ and
+              satisfies $L_1=((\rho_x/\rho_y)G_{a,x,y})\cdot L_0$; in
+              particular $L_1\sim_{\mathrm U} L_0$.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_cap_multi_block_coprod_props,lem:mpo_cap_multi_block_gauge_invariance}
+    Uniqueness of two-sided inverses, scalar-weight matching, and the three-leg
+    intertwining identities follow directly from the definitions and trace
+    cyclicity. Under the weight-invariance condition, factoring the
+    $t$-independent product $w(b,t,z)w(c,x,t)$ outside the $(t,j,k)$-trace sum
+    collapses $\tau_z^{(2),w}(\widetilde\Delta_{L,K}(Z))$ to $\tau_z^w(Z)$.
+    Expanding $(P^\dagger P)_{bc,x;(z,t,j,k),(z,t,j,k)}=\sum|P_{bc,x;(z',t',j',k'),(z,t,j,k)}|^2$
+    with strictly positive active weights $v_z^2 w(b,t,z)w(c,x,t)>0$ gives
+    faithfulness of $\Phi^{(2),v,w}$. For~(2), the six-step Kadison--Schwarz
+    argument with $E(X)=P_{\mathrm R}^w(\widetilde\Delta_{L,L^\dagger}(X))$,
+    $Z=E(X)$, and $D=\widetilde\Delta_{L,L^\dagger}(Z)-Z\otimes\mathbf 1$ yields
+    $\Phi^{(2),v,w}(D^\dagger D)=0$, hence $\widetilde\Delta_{L,L^\dagger}(Z)=Z\otimes\mathbf 1$;
+    the automatic left counit (\ref{eq:mpo_cap_mb_counit_left}) forces
+    $Z=\diag_{\mathrm{blk}}(z\mapsto\alpha_z)$ and applying $\tau_z^w$ fixes
+    $\alpha_z=\tau_z^w(X)$. For~(3), $\GL$-invariance follows from trace
+    cyclicity on the right leg, relative closedness follows from continuity of
+    matrix inversion on invertible matrices, and for $L_1=G\cdot L_0$ with both
+    unitary, setting $H_{a,x,y}=G_{a,x,y}^\dagger G_{a,x,y}$ and applying
+    $P_{\mathrm R}^w$ to $\widetilde S(H,H)=\widetilde\Delta_{L_0,L_0^\dagger}(\iota(H))$
+    gives $r_t H_{b,t,z}=r_z\Id$ with $r_t=\tau_t^w(\iota(H))>0$; setting
+    $\rho_t=\sqrt{r_t}$ makes $(\rho_x/\rho_y)G_{a,x,y}$ unitary while
+    telescoping in (\ref{eq:mpo_cap_mb_regauge}).
+\end{proof}
+
+\begin{definition}[Automatic NIM-rep eigenvector, canonical partial traces, and multi-block Haar locus]
     \label{def:mpo_cap_multi_block_haar_cointegral}
     \lean{MPSTensor.MPOSymmetry.fusionGlobalDimSq,
         MPSTensor.MPOSymmetry.multiBlockNimVec,
@@ -483,13 +635,10 @@ pentagon locus of every fusion ring
         MPSTensor.MPOSymmetry.multiBlockPairBlockTrace,
         MPSTensor.MPOSymmetry.multiBlockGlobalState,
         MPSTensor.MPOSymmetry.multiBlockPairGlobalState,
-        MPSTensor.MPOSymmetry.multiBlockDiagScalar,
-        MPSTensor.MPOSymmetry.IsUnitaryMultiBlockLSymbol,
-        MPSTensor.MPOSymmetry.IsUnitarizableMultiBlockLSymbol,
         MPSTensor.MPOSymmetry.HasMultiBlockHaarCointegral,
         MPSTensor.MPOSymmetry.MultiBlockHaarCoupledPentagonLocus}
     \leanok
-    \uses{def:mpo_cap_multi_block_coprod,def:mposym_pf_dimension}
+    \uses{def:mpo_cap_multi_block_weighted_haar,def:mposym_pf_dimension}
     Let $d_c$ denote the Perron--Frobenius dimension of label $c\in\Fin{r}$ for
     fusion multiplicities $N^c_{ab}$, and set $D_{\mathcal C}=\sum_{c} d_c^2$.
     \begin{enumerate}
@@ -551,9 +700,7 @@ pentagon locus of every fusion ring
 
 \begin{lemma}[Automatic positive NIM-rep eigenvector, trace invariance, and faithful global state]
     \label{lem:mpo_cap_multi_block_nim_trace}
-    \lean{MPSTensor.MPOSymmetry.multiBlockLSymbolInv_unique,
-        MPSTensor.MPOSymmetry.isInvertibleMultiBlockLSymbol_of_isUnitary,
-        MPSTensor.MPOSymmetry.HasMultiBlockHaarCointegral.partialTraceRight_coprod,
+    \lean{MPSTensor.MPOSymmetry.HasMultiBlockHaarCointegral.partialTraceRight_coprod,
         MPSTensor.MPOSymmetry.fusionGlobalDimSq_pos,
         MPSTensor.MPOSymmetry.multiBlockNimVec_nonneg,
         MPSTensor.MPOSymmetry.multiBlockWeight_nonneg,
@@ -569,7 +716,7 @@ pentagon locus of every fusion ring
         MPSTensor.MPOSymmetry.multiBlockTriplePartialTraceRight_coprodLeft,
         MPSTensor.MPOSymmetry.multiBlockPartialTraceRight_triplePartialTraceRight_coprodRight}
     \leanok
-    \uses{def:mpo_cap_multi_block_haar_cointegral,def:mposym_fusion_ring}
+    \uses{def:mpo_cap_multi_block_haar_cointegral,thm:mpo_cap_multi_block_weighted_haar,def:mposym_fusion_ring}
     Let $(N,e,\overline{\cdot})$ be a fusion ring with $M_{e,x}^y=\delta_{x,y}$
     and suppose $\mathcal L(N,M)$ admits an invertible element $L$ with
     two-sided inverse $K$.
@@ -777,9 +924,11 @@ pentagon locus of every fusion ring
         MPSTensor.MPOSymmetry.hasStrictFDerivAt_multiBlockCoupledPentagonResidual,
         MPSTensor.MPOSymmetry.multiBlockExtCocycle_of_coupledPentagonDeriv_eq_zero,
         MPSTensor.MPOSymmetry.range_multiBlockOrbitDeriv_le_ker_coupledPentagonDeriv,
+        MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_matCointegral,
+        MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_weightedHaar,
         MPSTensor.MPOSymmetry.ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv}
     \leanok
-    \uses{def:mpo_cap_multi_block_haar_cointegral,def:mpo_cap_multi_block_coprod}
+    \uses{def:mpo_cap_multi_block_haar_cointegral,def:mpo_cap_multi_block_weighted_haar,def:mpo_cap_multi_block_canonical_cointegral,def:mpo_cap_multi_block_coprod}
     Fix fusion $F$-symbols $F$ and $L\in\mathcal L(N,M)$. Define the
     exponential gauge orbit map $\Phi_L:\mathcal A_M\to\mathcal L(N,M)$ by
     $\Phi_L(X)=\exp(X)\cdot L$ and the quadratic coupled-pentagon residual map
@@ -795,8 +944,12 @@ pentagon locus of every fusion ring
               differentiable at every $L$ with derivative $dP_L$ given by the
               Leibniz expansion of
               $L_{\mathrm L}\mathbf F-L_{\mathrm R}$.
-        \item (\emph{Multi-block contracting homotopy}) For every
-              $L\in\mathcal P_{\mathrm{Haar}}(F,M)$,
+        \item (\emph{Multi-block contracting homotopy}) Whenever $L\in\mathcal P(F,M)$
+              admits a normalized matrix-weighted cointegral $U\in\mathcal A_M$
+              with $\lambda_t^U(\mathbf 1)=1$ and
+              $P_{\mathrm R}^U(\widetilde\Delta_{L,K}(X))=\diag_{\mathrm{blk}}(z\mapsto\lambda_z^U(X))$
+              (in particular, for every $L\in\mathcal P_{\mathrm{Haar}}^w(F,M)$
+              and every $L\in\mathcal P_{\mathrm{Haar}}(F,M)$),
               \begin{align}
                   \ker(dP_L)
                    & = \operatorname{im}(d\Phi_L).
@@ -848,6 +1001,8 @@ pentagon locus of every fusion ring
 \begin{theorem}[Multi-block local Ocneanu rigidity, orbit clopenness, and path gauge invariance]
     \label{thm:mpo_cap_multi_block_local_ocneanu_rigidity}
     \lean{MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_ker_eq_range,
+        MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_mem_weightedHaarCoupledPentagon,
+        MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_weightedHaar,
         MPSTensor.MPOSymmetry.exists_open_nhds_multiBlockGaugeEquiv_of_mem_haarCoupledPentagon,
         MPSTensor.MPOSymmetry.locallyRigidMultiBlockLSymbols_haarCoupledPentagonLocus,
         MPSTensor.MPOSymmetry.closure_orbit_inter_multiBlockCoupledPentagon_eq_of_mem_haar,
@@ -857,7 +1012,7 @@ pentagon locus of every fusion ring
         MPSTensor.MPOSymmetry.unitaryMultiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path_of_isUnitary,
         MPSTensor.MPOSymmetry.unitaryActionLMatrixGaugeEquiv_endpoints_of_continuous_path_of_isUnitary}
     \leanok
-    \uses{def:mpo_cap_multi_block_haar_cointegral,def:mpo_cap_multi_block_coupled_pentagon,def:mpo_action_l_matrix_gauge_equiv}
+    \uses{def:mpo_cap_multi_block_weighted_haar,def:mpo_cap_multi_block_haar_cointegral,def:mpo_cap_multi_block_coupled_pentagon,def:mpo_action_l_matrix_gauge_equiv}
     Let $N^c_{ab}$ be arbitrary fusion multiplicities, $F$ arbitrary fusion
     $F$-symbols, and $M_{a,x}^y\in\N$ arbitrary multi-block action
     multiplicities.

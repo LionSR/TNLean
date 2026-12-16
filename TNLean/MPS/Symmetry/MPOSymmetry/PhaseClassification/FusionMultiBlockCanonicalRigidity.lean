@@ -260,109 +260,11 @@ theorem ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_nonzeroDim
     (hL : L ∈ MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F) :
     LinearMap.ker (multiBlockCoupledPentagonDeriv F L).toLinearMap =
       LinearMap.range (multiBlockOrbitDeriv L).toLinearMap := by
-  refine le_antisymm ?_ (range_multiBlockOrbitDeriv_le_ker_coupledPentagonDeriv hL.1)
-  intro δL hker
   choose K hLK hKL using hL.1.1
-  let W := normalizedMultiBlockCointegralWeight hN hMe L
-  let Ψ : MultiBlockExtPairAlg M := fun d f u p q ↦
-    if hy : p.1 = q.1 then (δL d f u p.1 *ₘ K d f u p.1) p.2 (hy ▸ q.2) else 0
-  have hcoc : multiBlockTripleLeftEmbed Ψ + multiBlockExtCoprodLeft L K Ψ =
-      multiBlockTripleRightEmbed Ψ + multiBlockExtCoprodRight L K Ψ :=
-    multiBlockExtCocycle_of_coupledPentagonDeriv_eq_zero hLK hKL hL.1.2 hker
-  let gExt : MultiBlockExtAlg M := multiBlockMatPartialTraceRight W Ψ
-  let g : MultiBlockBlockAlg M := fun a x y i i' ↦ gExt a x ⟨y, i⟩ ⟨y, i'⟩
-  have hgExt : gExt = multiBlockExtEmbed g := funext fun a ↦ funext fun x ↦ by
-    ext ⟨y, i⟩ ⟨y', i'⟩; rcases eq_or_ne y y' with rfl | hy
-    · simp only [multiBlockExtEmbed, g, ↓reduceDIte]
-    · simp only [multiBlockExtEmbed, gExt, multiBlockMatPartialTraceRight, Ψ, hy, ↓reduceDIte,
-        Finset.sum_const_zero, mul_zero]
-  have hpt := congrArg (multiBlockMatTriplePartialTraceRight W) hcoc
-  have hlin : ∀ A B : MultiBlockExtTripleAlg M,
-      multiBlockMatTriplePartialTraceRight W (A + B) =
-        multiBlockMatTriplePartialTraceRight W A + multiBlockMatTriplePartialTraceRight W B :=
-    fun _ _ ↦ funext fun _ ↦ funext fun _ ↦ funext fun _ ↦ by
-      ext p q; simp only [multiBlockMatTriplePartialTraceRight, Pi.add_apply, Matrix.add_apply,
-        Finset.sum_add_distrib, mul_add]
-  have hT1 : multiBlockMatTriplePartialTraceRight W (multiBlockTripleLeftEmbed Ψ) = Ψ := by
-    funext a b x; ext ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩
-    have hnorm : (∑ c, ∑ w, ∑ k : Fin (M c w x), W c w x k k) = 1 := by
-      have h1 := multiBlockMatBlockTrace_normalized_one hN hMe hL.2 x
-      simp only [multiBlockMatBlockTrace, Pi.one_apply, Matrix.one_apply] at h1
-      refine (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-        Finset.sum_congr rfl fun k₁ _ ↦ ?_).symm.trans h1
-      rw [Finset.sum_eq_single k₁ (fun k₂ _ hk ↦ by simp [Ne.symm hk]) (by simp)]; simp [W]
-    simp only [multiBlockMatTriplePartialTraceRight, multiBlockTripleLeftEmbed, ↓reduceDIte,
-      cast_eq]
-    calc _ = (∑ c, ∑ w, ∑ k : Fin (M c w x), W c w x k k) *
-            Ψ a b x ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩ := by
-          simp only [Finset.sum_mul]
-          refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-            Finset.sum_congr rfl fun k₁ _ ↦ ?_
-          rw [Finset.sum_eq_single k₁ (fun k₂ _ hk ↦ by simp [Ne.symm hk]) (by simp)]; simp
-      _ = _ := by rw [hnorm, one_mul]
-  have hT2 : multiBlockMatTriplePartialTraceRight W (multiBlockExtCoprodLeft L K Ψ) =
-      multiBlockExtCoprod L K (multiBlockExtEmbed g) := by
-    rw [multiBlockMatTriplePartialTraceRight_coprodLeft, ← hgExt]
-  have hT3 : multiBlockMatTriplePartialTraceRight W (multiBlockTripleRightEmbed Ψ) =
-      multiBlockExtSeqGauge 1 g := by
-    funext a b x; ext ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩
-    rcases eq_or_ne y y' with rfl | hy
-    · rcases eq_or_ne z z' with rfl | hz
-      · rcases eq_or_ne i i' with rfl | hi
-        · simp only [multiBlockMatTriplePartialTraceRight, multiBlockTripleRightEmbed,
-            multiBlockExtSeqGauge, multiBlockSeqGauge, g, gExt, multiBlockMatPartialTraceRight,
-            ↓reduceDIte, cast_eq, ↓reduceIte, Pi.one_apply, Matrix.one_apply_eq, one_mul]
-        · simp only [multiBlockMatTriplePartialTraceRight, multiBlockTripleRightEmbed,
-            multiBlockExtSeqGauge, multiBlockSeqGauge, ↓reduceDIte, cast_eq, hi, ↓reduceIte,
-            Finset.sum_const_zero, mul_zero, Pi.one_apply, Matrix.one_apply_ne hi, zero_mul]
-      · simp only [multiBlockMatTriplePartialTraceRight, multiBlockTripleRightEmbed,
-          multiBlockExtSeqGauge, multiBlockSeqGauge, ↓reduceDIte, hz, Finset.sum_const_zero,
-          mul_zero]
-    · simp only [multiBlockMatTriplePartialTraceRight, multiBlockTripleRightEmbed,
-        multiBlockExtSeqGauge, hy, ↓reduceDIte, Finset.sum_const_zero, mul_zero]
-  have hT4 : multiBlockMatTriplePartialTraceRight W (multiBlockExtCoprodRight L K Ψ) =
-      multiBlockExtSeqGauge g 1 := by
-    funext a b x; ext ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩
-    let X : MultiBlockExtAlg M := fun f w p q ↦ if hp : p.1 = z then
-      if hq : q.1 = z' then Ψ a f w ⟨y, ⟨z, i, hp ▸ p.2⟩⟩ ⟨y', ⟨z', i', hq ▸ q.2⟩⟩ else 0 else 0
-    rw [show multiBlockMatTriplePartialTraceRight W (multiBlockExtCoprodRight L K Ψ)
-          a b x ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩ =
-        multiBlockMatPartialTraceRight W (multiBlockExtCoprod L K X) b x ⟨z, j⟩ ⟨z', j'⟩ from
-      Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
-        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ congrArg _ (by
-          rw [multiBlockExtCoprod_apply]; simp only [multiBlockExtCoprodRight, X, ↓reduceDIte]),
-      multiBlockMatPartialTraceRight_coprod_normalized hN hMe hLK hKL hL.1.2 X]
-    rcases eq_or_ne z z' with rfl | hz
-    · rcases eq_or_ne j j' with rfl | hj
-      · rcases eq_or_ne y y' with rfl | hy
-        · simp only [multiBlockDiagScalar, multiBlockMatBlockTrace, multiBlockExtSeqGauge,
-            multiBlockSeqGauge, X, g, gExt, multiBlockMatPartialTraceRight, W, ↓reduceDIte,
-            ↓reduceIte, Pi.one_apply, Matrix.one_apply_eq, mul_one]
-        · simp only [multiBlockDiagScalar, multiBlockMatBlockTrace, multiBlockExtSeqGauge, X, Ψ, hy,
-            ↓reduceDIte, ↓reduceIte, Finset.sum_const_zero, mul_zero]
-      · rcases eq_or_ne y y' with rfl | hy
-        · simp only [multiBlockDiagScalar, multiBlockExtSeqGauge, multiBlockSeqGauge, ↓reduceDIte,
-            hj, ↓reduceIte, Pi.one_apply, Matrix.one_apply_ne hj, mul_zero]
-        · simp only [multiBlockDiagScalar, multiBlockExtSeqGauge, hy, ↓reduceDIte, hj, ↓reduceIte]
-    · rcases eq_or_ne y y' with rfl | hy
-      · simp only [multiBlockDiagScalar, multiBlockExtSeqGauge, multiBlockSeqGauge, ↓reduceDIte, hz]
-      · simp only [multiBlockDiagScalar, multiBlockExtSeqGauge, hy, ↓reduceDIte, hz]
-  rw [hlin, hlin, hT1, hT2, hT3, hT4] at hpt
-  refine ⟨g, funext fun a ↦ funext fun b ↦ funext fun x ↦ funext fun y ↦ ?_⟩
-  have hΨeq : δL a b x y *ₘ K a b x y = multiBlockSeqGauge g 1 a b x y +
-      multiBlockSeqGauge 1 g a b x y -
-      L a b x y *ₘ multiBlockFusDiag Nf g a b x y *ₘ K a b x y := by
-    ext p q
-    have h1 := congrFun (congrFun (congrFun (congrFun (congrFun hpt a) b) x) ⟨y, p⟩) ⟨y, q⟩
-    simp only [Pi.add_apply, Matrix.add_apply] at h1
-    simp only [multiBlockExtCoprod_embed, Ψ, multiBlockExtSeqGauge, ↓reduceDIte] at h1
-    simp only [Matrix.sub_apply, Matrix.add_apply]; linear_combination h1
-  calc multiBlockOrbitDeriv L g a b x y
-      = (multiBlockSeqGauge g 1 a b x y + multiBlockSeqGauge 1 g a b x y -
-          L a b x y *ₘ multiBlockFusDiag Nf g a b x y *ₘ K a b x y) *ₘ L a b x y := by
-        rw [multiBlockOrbitDeriv_apply, Matrix.sub_mul, Matrix.mul_assoc, hKL, Matrix.mul_one]
-    _ = (δL a b x y *ₘ K a b x y) *ₘ L a b x y := by rw [← hΨeq]
-    _ = δL a b x y := by rw [Matrix.mul_assoc, hKL, Matrix.mul_one]
+  exact ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_matCointegral
+    hLK hKL hL.1.2 (normalizedMultiBlockCointegralWeight hN hMe L)
+    (multiBlockMatBlockTrace_normalized_one hN hMe hL.2)
+    (multiBlockMatPartialTraceRight_coprod_normalized hN hMe hLK hKL hL.1.2)
 end NormalizedContractingHomotopy
 
 /-! ### Off-Haar local Ocneanu rigidity, orbit clopenness, and unitary inclusion -/

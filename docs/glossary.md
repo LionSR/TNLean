@@ -3918,7 +3918,8 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.IsLeftCancellativeOnSupport`, and
   `MPSTensor.MPOSymmetry.IsSameFusionMPOPointwiseExactMPSPhaseWithF`.
 - **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/SingleBlockCoupledPentagon.lean`
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionFSymbols.lean`,
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/SingleBlockCoupledPentagon.lean`,
   and `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionLocalOcneanuRigidity.lean`.
 - **Meaning:**
   - `IsInvertibleSingleBlockLSymbol L` asserts that every two-operator block
@@ -3966,9 +3967,11 @@ involve no boundary.
     equivalent (`regaugeSingleBlockLSymbols G L₀`) to a unitary single-block
     `L`-symbol `L₀`.
   - `HasHaarCointegral L` asserts that `L` admits a two-sided block inverse `K`
-    whose block-algebra coproduct satisfies the right-partial-trace Haar
-    cointegral identity `(id ⊗ τ)(Δ_{L,K}(X)) = τ(X) • 1` for every element `X`
-    of the block algebra `SingleBlockBlockAlg m`.
+    whose extended block-algebra coproduct at `s = 1` satisfies the
+    right-partial-trace Haar cointegral identity
+    `P_R^{ω_m}(Δ̃_{L,K}(X)) = τ_0^{ω_m}(X) • 1` for every element `X` of the
+    extended block algebra at `s = 1` (equivalent when `∑ m_a^2 > 0` to
+    `HasWeightedMultiBlockHaarCointegral (singleBlockWeight m)`).
 - **Source:** GLM23, arXiv:2203.12563v3, Section 5 (`#8050`); blueprint
   Section `sec:mpo_cap_general_ocneanu_rigidity`.
 - **Sanctioned bridges:**
@@ -4002,7 +4005,8 @@ involve no boundary.
   `MPSTensor.MPOSymmetry.MultiBlockCoupledPentagonLocus` and
   `MPSTensor.MPOSymmetry.MultiBlockHaarCoupledPentagonLocus`).
 - **Defined in:**
-  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockCoupledPentagon.lean`
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/MultiBlockCoupledPentagon.lean`,
+  `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockWeightedHaar.lean`,
   and `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionMultiBlockHaarCointegral.lean`.
 - **Meaning:**
   - `IsInvertibleMultiBlockLSymbol L` asserts that for every `(a, b, x, y)`, the

@@ -15,15 +15,15 @@ cointegrals, Fourier transform, and modular element (`MultiBlockWeakHopfData`) t
 trace collapse directly from ENO Theorem 2.3 global-dimension positivity
 (`FusionMultiBlockGlobalDimPos`):
 
-* `singleMBMult`, `mbSingleToAlg`, `mbSingleWeakHopfBasis`, `mbSingleTraceStateLM`: single-block
-  multiplicity table, algebra identification, matrix-unit basis, and tracial state.
+* `singleMBMult`, `mbSingleToExtAlg`, `mbSingleWeakHopfBasis`, `mbSingleTraceStateLM`: single-block
+  multiplicity table, extended-algebra identification, matrix-unit basis, and tracial state.
 * `MultiBlockWeakHopfData.leftCoint_eq_rightCoint_single`: unimodularity `ρ^L_{0,0} = ρ^R_{0,0}`
   directly from `hasNonzeroMultiBlockGlobalDim_of_isFusionRing`.
-* `MultiBlockWeakHopfData.pivotalMat_sq_single`, `antipode_pow_four_single`: modular triviality
+* `MultiBlockWeakHopfData.pivotalMat_sq_and_antipode_pow_four_single`: modular triviality
   `A_{0 → 0} = 1`, `G_{a,0,0}² = (γ_a / γ_{ā}) • 1`, and `S⁴ = id`.
 * `MultiBlockWeakHopfData.thetaR_rightCoint_mul_single`, `antipode_weakHopfIntegral_single`,
-  `coprod_eq_singleBlockCoprod`: Fourier right-cointegral identity, antipode invariance of `Λ_e`,
-  and exact bridge to `singleBlockCoprod`.
+  `coprod_eq_multiBlockExtCoprod`: Fourier right-cointegral identity, antipode invariance of
+  `Λ_e`, and exact bridge to `multiBlockExtCoprod`.
 
 Source: Etingof–Nikshych–Ostrik 2005, Thm. 2.3; Larson–Radford 1988, §§2–3;
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3.
@@ -51,10 +51,11 @@ variable {r : ℕ} {m : Fin r → ℕ}
 abbrev singleMBMult (m : Fin r → ℕ) : Fin r → Fin 1 → Fin 1 → ℕ :=
   fun c _ _ ↦ m c
 
-/-- Coordinate projection from `MultiBlockWeakHopfAlg (singleMBMult m)` to
-`SingleBlockBlockAlg m`. -/
-def mbSingleToAlg (X : MultiBlockWeakHopfAlg (singleMBMult m)) : SingleBlockBlockAlg m :=
-  fun a i j ↦ X a ⟨0, 0, i⟩ ⟨0, 0, j⟩
+/-- Coordinate identification from `MultiBlockWeakHopfAlg (singleMBMult m)` to
+`MultiBlockExtAlg (singleMBMult m)`. -/
+def mbSingleToExtAlg (X : MultiBlockWeakHopfAlg (singleMBMult m)) :
+    MultiBlockExtAlg (singleMBMult m) :=
+  fun a _ p q ↦ X a ⟨0, p.1, p.2⟩ ⟨0, q.1, q.2⟩
 
 /-- Standard matrix-unit basis of `MultiBlockWeakHopfAlg (singleMBMult m)`. -/
 def mbSingleWeakHopfBasis (m : Fin r → ℕ) :
@@ -71,14 +72,15 @@ def mbSingleWeakHopfBasis (m : Fin r → ℕ) :
 /-- Faithful tracial state `τ` on `MultiBlockWeakHopfAlg (singleMBMult m)` as a linear map. -/
 def mbSingleTraceStateLM (m : Fin r → ℕ) :
     MultiBlockWeakHopfAlg (singleMBMult m) →ₗ[ℂ] ℂ where
-  toFun X := singleBlockBlockTraceState (mbSingleToAlg X)
+  toFun X := weightedBlockTrace (singleBlockWeight m) 0 (mbSingleToExtAlg X)
   map_add' _ _ := by
-    simp only [singleBlockBlockTraceState, Matrix.trace, Matrix.diag_apply, mbSingleToAlg,
-      Pi.add_apply, Matrix.add_apply, Finset.sum_add_distrib, mul_add]
+    simp only [weightedBlockTrace, mbSingleToExtAlg, Pi.add_apply, Matrix.add_apply,
+      Finset.sum_add_distrib, mul_add]
   map_smul' _ _ := by
-    simp only [singleBlockBlockTraceState, Matrix.trace, Matrix.diag_apply, mbSingleToAlg,
-      Pi.smul_apply, Matrix.smul_apply, RingHom.id_apply, smul_eq_mul, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+    simp only [weightedBlockTrace, mbSingleToExtAlg, Pi.smul_apply, Matrix.smul_apply,
+      RingHom.id_apply, smul_eq_mul, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
+      Finset.sum_congr rfl fun _ _ ↦ by ring
 
 theorem mbSingleBlockProj_eq_one :
     mbWeakHopfBlockProj (singleMBMult m) 0 0 = 1 := by
@@ -123,15 +125,15 @@ theorem mbSingleTraceState_unit (p : MultiBlockWeakHopfBasisIdx (singleMBMult m)
   rcases p with ⟨b, ⟨x₁, y₁, j₁⟩, ⟨x₂, y₂, j₂⟩⟩
   obtain rfl := Fin.eq_zero x₁; obtain rfl := Fin.eq_zero y₁
   obtain rfl := Fin.eq_zero x₂; obtain rfl := Fin.eq_zero y₂
-  change singleBlockBlockTraceState
-    (mbSingleToAlg (mbWeakHopfUnit ⟨b, ⟨0, 0, j₁⟩, ⟨0, 0, j₂⟩⟩)) = _
-  simp only [singleBlockBlockTraceState, Matrix.trace, Matrix.diag_apply, mbSingleToAlg]
-  congr 1
+  change weightedBlockTrace (singleBlockWeight m) 0
+    (mbSingleToExtAlg (mbWeakHopfUnit ⟨b, ⟨0, 0, j₁⟩, ⟨0, 0, j₂⟩⟩)) = _
+  simp only [weightedBlockTrace, Fin.sum_univ_one, singleBlockWeight, Complex.ofReal_div,
+    Complex.ofReal_natCast, mbSingleToExtAlg]
   rw [Finset.sum_eq_single b (fun c _ hc ↦ mul_eq_zero_of_right _ (Finset.sum_eq_zero fun i _ ↦ by
     simp [mbWeakHopfUnit_apply, Ne.symm hc])) (by simp)]
   simp only [mbWeakHopfUnit_apply, Sigma.mk.inj_iff, heq_eq_eq, true_and, Prod.mk.injEq]
   by_cases hj : j₁ = j₂
-  · subst hj; simp [Finset.sum_ite_eq]
+  · subst hj; simp [Finset.sum_ite_eq, div_eq_inv_mul]
   · simp [hj, Ne.symm hj]
 
 end SingleBlockWeakHopfHelpers
@@ -392,32 +394,16 @@ theorem antipode_weakHopfIntegral_single
     simp [ha, hda]
 
 /-- Exact entrywise identification of `MultiBlockWeakHopfData.coprod` at `s = 1` with
-`singleBlockCoprod`. -/
-theorem coprod_eq_singleBlockCoprod
+`multiBlockExtCoprod`. -/
+theorem coprod_eq_multiBlockExtCoprod
     (hd : MultiBlockWeakHopfData Nf (singleMBMult m) e dual F (fun a b _ _ ↦ L a b) K)
     (X : MultiBlockWeakHopfAlg (singleMBMult m)) (a b : Fin r)
     (i₁ i₂ : Fin (m a)) (j₁ j₂ : Fin (m b)) :
     hd.coprod X a b (⟨0, 0, i₁⟩, ⟨0, 0, j₁⟩) (⟨0, 0, i₂⟩, ⟨0, 0, j₂⟩) =
-      singleBlockCoprod L (fun a b ↦ K a b 0 0) (mbSingleToAlg X) a b ⟨0, i₁, j₁⟩ ⟨0, i₂, j₂⟩ := by
-  simp only [coprod, ↓reduceDIte, singleBlockCoprod, Matrix.mul_apply, singleBlockFusDiag,
-    mbSingleToAlg, Fintype.sum_sigma, Fintype.sum_prod_type]
-  have h1 : ∀ (c : Fin r) (l₂ : Fin (m c)) (μ : Fin (Nf a b c)),
-      (∑ d : Fin r, ∑ l₁ : Fin (m d), ∑ ν : Fin (Nf a b d),
-        L a b ⟨0, i₁, j₁⟩ ⟨d, l₁, ν⟩ *
-          (if hc : d = c then if ν = hc ▸ μ then X d ⟨0, 0, l₁⟩ ⟨0, 0, hc ▸ l₂⟩ else 0 else 0)) *
-        K a b 0 0 ⟨c, l₂, μ⟩ ⟨0, i₂, j₂⟩ =
-      ∑ l₁ : Fin (m c),
-        L a b ⟨0, i₁, j₁⟩ ⟨c, l₁, μ⟩ * X c ⟨0, 0, l₁⟩ ⟨0, 0, l₂⟩ *
-          K a b 0 0 ⟨c, l₂, μ⟩ ⟨0, i₂, j₂⟩ := fun c l₂ μ ↦ by
-    rw [Finset.sum_eq_single c (fun d _ hd' ↦ Finset.sum_eq_zero fun _ _ ↦
-      Finset.sum_eq_zero fun _ _ ↦ by simp [hd']) (by simp)]
-    simp only [↓reduceDIte, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun l₁ _ ↦ ?_
-    rw [Finset.sum_eq_single μ (fun ν _ hν ↦ by simp [hν]) (by simp)]
-    simp
-  simp_rw [h1]
-  refine Finset.sum_congr rfl fun c _ ↦ ?_
-  exact (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans Finset.sum_comm
+      multiBlockExtCoprod (toMultiBlockLSymbols L) K (mbSingleToExtAlg X)
+        a b 0 ⟨0, ⟨0, i₁, j₁⟩⟩ ⟨0, ⟨0, i₂, j₂⟩⟩ := by
+  rw [multiBlockExtCoprod_apply]
+  simp only [coprod, ↓reduceDIte, toMultiBlockLSymbols, mbSingleToExtAlg]
 
 end MultiBlockWeakHopfData
 end MPSTensor.MPOSymmetry
