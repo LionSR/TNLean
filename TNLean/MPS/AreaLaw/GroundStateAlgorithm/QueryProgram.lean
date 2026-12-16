@@ -16,6 +16,4 @@ import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.SampledProgram
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.SweepProgram
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.TheoremOne
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.ValidOracle
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.ValidOracleCost
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.ValidOracleSampled
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.ValidOracleSampledCost

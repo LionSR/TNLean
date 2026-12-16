@@ -4,42 +4,46 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Combinatorics.NatPolynomialBound
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.GroundStateProgram
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.ValidOracle
 
 /-!
 # The polynomial cost of the ground-state program
 
-With the declared costs of the queries, the ground-state program run with the honest oracle
-has total cost at most `P (L + 2 R² + 1) ^ d`, where `P` and `d` depend only on the local
-dimension and the gap parameter. This is the running-time part of Theorem 1 of Landau,
-Vazirani and Vidick, `n^{c(d, ε)} poly(n / η)`, in the cost model of the query type: the
-step at every cut issues polynomially many queries on data of polynomial dimension, because
-the families of the sweep have polynomial cardinality and bond dimension.
-
-The bound is stated for the honest oracle. The cardinalities of the families, and with them
-the number of queries, are guaranteed only when every query is answered correctly; against
-an arbitrary oracle the enumerated net or the family of filter factors could be anything.
-A bound over all oracles, as in the upper bounds of CSLib, would require the program to
-truncate every answer to its declared size, which the algorithm does not do.
+With the declared costs of the queries, the ground-state program run with any valid oracle (in
+particular, the honest oracle) has total cost at most `P (L + 2 R² + 1) ^ d`, where `P` and `d`
+depend only on the local dimension and the gap parameter. This is the running-time part of
+Theorem 1 of Landau, Vazirani and Vidick, `n^{c(d, ε)} poly(n / η)`, quantified over all solvers
+of the convex programs, in the cost model of the query type: the step at every cut issues
+polynomially many queries on data of polynomial dimension, because the nets of a valid oracle have
+the standard point bound, its filter factors have the standard count, and its sweep families have
+the polynomial cardinality and bond-dimension budgets of the sweep.
 
 **Scope restriction (cost model):** the bounds are on the declared oracle cost
 `FreeM.cost o queryCost`, not on a proved running time of an implementation: each query is
 charged a declared polynomial cost in the dimensions of its arguments, arithmetic is exact, and
 nothing is proved about how a query is answered; see `docs/paper-gaps/lvv13_cost_model.tex`.
 
+**Scope restriction (quantitative constants):** the step budgets use the library constant-cut
+bond `constantCutBond`, the corrected net exponent and the size-trimming budget built from them,
+not the printed quantitative bounds; see `docs/paper-gaps/lvv13_constant_bond.tex`.
+
+**Local fix (trimming radius):** the bond-trimming budget uses the corrected quadratic radius
+`bondTrimmingRadius` recorded at
+<https://sirui-lu.com/QICLean/paper-gaps/lvv13_trimming_radius.pdf>.
+
 Source: LVV13, arXiv:1307.5143v1, `algo53.tex`, lines 213--219 (Theorem 1) and 652--668
 (the polynomial number of steps); the cost model is recorded in
 `docs/paper-gaps/lvv13_cost_model.tex`.
 -/
 
-open ManyBody (interval ChainInteraction)
+open ManyBody (interval ChainInteraction ChainSupport)
 
 open Matrix Cslib
 open scoped ComplexOrder MatrixOrder
 
 namespace TNLean.MPS.AreaLaw
 
-variable {q : ℕ}
+variable {q : ℕ} {o : {ι : Type} → LinearAlgebraQuery q ι → ι}
 
 open LinearAlgebraQuery
 
@@ -73,21 +77,25 @@ theorem energyMinimizerCost_mono {L L' : ℕ} (hL : L ≤ L') (q b : ℕ) {s s' 
     (Nat.mul_le_mul (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hL)) (Nat.pow_le_pow_left hs 3))
     1
 
-/-! ## The cost of each step -/
+/-! ## The cost of each step under every valid oracle -/
 
-/-- Step 1 issues `q` extension queries per member of the family. -/
-theorem cost_extensionProgram_le (L i b : ℕ) (S : Finset (LeftBlockVector L q (i - 1))) :
-    FreeM.cost honestOracle queryCost (extensionProgram L i b S) ≤
-      S.card * (q * extensionCost q b) := by
-  rw [extensionProgram, cost_unionOver]
-  refine (List.sum_le_length_nsmul _ (q * extensionCost q b) fun x hx ↦ ?_).trans_eq ?_
-  · obtain ⟨v, -, rfl⟩ := List.mem_map.mp hx
-    rw [cost_unionOver]
-    refine (List.sum_le_length_nsmul _ (extensionCost q b) fun y hy ↦ ?_).trans_eq ?_
-    · obtain ⟨k, -, rfl⟩ := List.mem_map.mp hy
-      simp only [FreeM.cost_liftBind, FreeM.cost_pure, add_zero, queryCost_extendSite, le_refl]
-    · rw [List.length_map, List.length_finRange, smul_eq_mul]
-  · rw [List.length_map, Finset.length_toList, smul_eq_mul]
+private theorem cost_feasible_ite_le_of_oracle (o : {ι : Type} → LinearAlgebraQuery q ι → ι)
+    (L k b m : ℕ) (S : Finset (LeftBlockVector L q k))
+    (HL : Matrix (CutLeft L q k × CutSite L q k) (CutLeft L q k × CutSite L q k) ℂ) (η : ℝ)
+    (X : Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ) :
+    queryCost (LinearAlgebraQuery.feasible L k b S m η X) +
+      FreeM.cost o queryCost
+        (if o (LinearAlgebraQuery.feasible L k b S m η X) = true then do
+          let u ← FreeM.lift (LinearAlgebraQuery.leadingVector L k b S HL m η X)
+          pure (leftColumnsOf u)
+        else pure (∅ : Finset (LeftBlockVector L q k))) ≤
+      2 * convexProgramCost L q b S.card m := by
+  rw [queryCost_feasible]
+  split_ifs
+  · simp only [FreeM.cost_liftBind, FreeM.cost_pure, add_zero, queryCost_leadingVector]
+    omega
+  · simp only [FreeM.cost_pure, add_zero]
+    omega
 
 /-- At one net point, step 2 issues the feasibility query and at most one leading-vector
 query. -/
@@ -100,13 +108,57 @@ theorem cost_feasible_ite_le (L k b m : ℕ) (S : Finset (LeftBlockVector L q k)
           let u ← FreeM.lift (LinearAlgebraQuery.leadingVector L k b S HL m η X)
           pure (leftColumnsOf u)
         else pure (∅ : Finset (LeftBlockVector L q k))) ≤
-      2 * convexProgramCost L q b S.card m := by
-  rw [queryCost_feasible]
-  split_ifs
-  · simp only [FreeM.cost_liftBind, FreeM.cost_pure, add_zero, queryCost_leadingVector]
-    omega
-  · simp only [FreeM.cost_pure, add_zero]
-    omega
+      2 * convexProgramCost L q b S.card m :=
+  cost_feasible_ite_le_of_oracle honestOracle L k b m S HL η X
+
+/-- Step 1 under a valid oracle costs at most the honest budget. -/
+theorem cost_extensionProgram_le_of_valid (L i b : ℕ) (S : Finset (LeftBlockVector L q (i - 1))) :
+    FreeM.cost o queryCost (extensionProgram L i b S) ≤ S.card * (q * extensionCost q b) := by
+  rw [extensionProgram, cost_unionOver]
+  refine (List.sum_le_length_nsmul _ (q * extensionCost q b) fun x hx ↦ ?_).trans_eq ?_
+  · obtain ⟨v, -, rfl⟩ := List.mem_map.mp hx
+    rw [cost_unionOver]
+    refine (List.sum_le_length_nsmul _ (extensionCost q b) fun y hy ↦ ?_).trans_eq ?_
+    · obtain ⟨k, -, rfl⟩ := List.mem_map.mp hy
+      simp only [FreeM.cost_liftBind, FreeM.cost_pure, add_zero, queryCost_extendSite, le_refl]
+    · rw [List.length_map, List.length_finRange, smul_eq_mul]
+  · rw [List.length_map, Finset.length_toList, smul_eq_mul]
+
+/-- Step 1 issues `q` extension queries per member of the family. -/
+theorem cost_extensionProgram_le (L i b : ℕ) (S : Finset (LeftBlockVector L q (i - 1))) :
+    FreeM.cost honestOracle queryCost (extensionProgram L i b S) ≤
+      S.card * (q * extensionCost q b) :=
+  cost_extensionProgram_le_of_valid L i b S
+
+/-- Step 2 under a valid oracle costs at most the honest budget. -/
+theorem cost_sizeTrimmingProgram_le_of_valid (hv : IsValidOracle o) (L k b : ℕ)
+    (h : ChainInteraction L q 1) (hL : 0 < L) (hq : 2 ≤ q) {Δ : ℝ} (hΔ : 0 < Δ)
+    (S : Finset (LeftBlockVector L q k)) :
+    let c : ℝ := (Δ / 169) ^ 2
+    let D := constantCutBond q 1 1 Δ c
+    let K : ℕ := (2 * ⌈((q * D : ℕ) : ℝ) ^ 2 / (c / (2 * L))⌉₊ + 1) ^ (2 * (q * D) ^ 2)
+    FreeM.cost o queryCost (sizeTrimmingProgram L k b h hq Δ S) ≤
+      (D + 1) * (netCost q D (c / (2 * L)) + K * (2 * convexProgramCost L q b S.card D)) := by
+  intro c D K
+  let : NeZero q := ⟨by omega⟩
+  have hη : 0 < c / (2 * L) :=
+    div_pos (sq_pos_of_pos (div_pos hΔ (by norm_num))) (by positivity)
+  simp only [sizeTrimmingProgram, cost_unionOver, FreeM.cost_liftBind, queryCost_boundaryNet]
+  refine (List.sum_le_length_nsmul _
+    (netCost q D (c / (2 * L)) + K * (2 * convexProgramCost L q b S.card D))
+    fun x hx ↦ ?_).trans_eq ?_
+  · obtain ⟨m, -, rfl⟩ := List.mem_map.mp hx
+    refine Nat.add_le_add (netCost_mono (Nat.le_of_lt_succ m.isLt) hη.le) ?_
+    refine (List.sum_le_length_nsmul _ (2 * convexProgramCost L q b S.card D)
+      fun y hy ↦ ?_).trans ?_
+    · obtain ⟨X, -, rfl⟩ := List.mem_map.mp hy
+      exact (cost_feasible_ite_le_of_oracle o L k b m.val S _ _ X).trans
+        (Nat.mul_le_mul_left 2 (convexProgramCost_mono L q b le_rfl (Nat.le_of_lt_succ m.isLt)))
+    · rw [List.length_map, Finset.length_toList, smul_eq_mul]
+      exact Nat.mul_le_mul_right _
+        ((hv.boundaryNet_card (by omega) L k m.val _ hη).trans
+          (netPointBound_mono (Nat.le_of_lt_succ m.isLt) hη.le))
+  · rw [List.length_map, List.length_finRange, smul_eq_mul]
 
 /-- Step 2 issues, for every bond dimension up to the uniform cut bound, one net query and
 at most two convex-program queries per net point. -/
@@ -116,43 +168,30 @@ theorem cost_sizeTrimmingProgram_le (L k b : ℕ) (h : ChainInteraction L q 1) (
     let D := constantCutBond q 1 1 Δ c
     let K : ℕ := (2 * ⌈((q * D : ℕ) : ℝ) ^ 2 / (c / (2 * L))⌉₊ + 1) ^ (2 * (q * D) ^ 2)
     FreeM.cost honestOracle queryCost (sizeTrimmingProgram L k b h hq Δ S) ≤
-      (D + 1) * (netCost q D (c / (2 * L)) + K * (2 * convexProgramCost L q b S.card D)) := by
-  intro c D K
-  let : NeZero q := ⟨by omega⟩
-  have hη : 0 < c / (2 * L) :=
-    div_pos (sq_pos_of_pos (div_pos hΔ (by norm_num))) (by positivity)
-  simp only [sizeTrimmingProgram, cost_unionOver, FreeM.cost_liftBind, queryCost_boundaryNet,
-    honestOracle_boundaryNet]
-  refine (List.sum_le_length_nsmul _
-    (netCost q D (c / (2 * L)) + K * (2 * convexProgramCost L q b S.card D))
-    fun x hx ↦ ?_).trans_eq ?_
-  · obtain ⟨m, -, rfl⟩ := List.mem_map.mp hx
-    refine Nat.add_le_add (netCost_mono (Nat.le_of_lt_succ m.isLt) hη.le) ?_
-    refine (List.sum_le_length_nsmul _ (2 * convexProgramCost L q b S.card D)
-      fun y hy ↦ ?_).trans ?_
-    · obtain ⟨X, -, rfl⟩ := List.mem_map.mp hy
-      exact (cost_feasible_ite_le L k b m.val S _ _ X).trans
-        (Nat.mul_le_mul_left 2 (convexProgramCost_mono L q b le_rfl (Nat.le_of_lt_succ m.isLt)))
-    · rw [List.length_map, Finset.length_toList, smul_eq_mul]
-      exact Nat.mul_le_mul_right _
-        (card_boundary_traceNormNet_le (by omega) hη (Nat.le_of_lt_succ m.isLt))
-  · rw [List.length_map, List.length_finRange, smul_eq_mul]
+      (D + 1) * (netCost q D (c / (2 * L)) + K * (2 * convexProgramCost L q b S.card D)) :=
+  cost_sizeTrimmingProgram_le_of_valid isValidOracle_honestOracle L k b h hL hq hΔ S
 
-/-- Step 3 issues one trimming query per member of the family. -/
-theorem cost_bondTrimmingProgram_le (L i : ℕ) (hi : i ≤ L) (b m : ℕ)
+/-- Step 3 under a valid oracle costs at most the honest budget. -/
+theorem cost_bondTrimmingProgram_le_of_valid (L i : ℕ) (hi : i ≤ L) (b m : ℕ)
     (S : Finset (LeftBlockVector L q i)) :
-    FreeM.cost honestOracle queryCost (bondTrimmingProgram L i hi b m S) ≤
-      S.card * schmidtTrimCost L q b := by
+    FreeM.cost o queryCost (bondTrimmingProgram L i hi b m S) ≤ S.card * schmidtTrimCost L q b := by
   rw [bondTrimmingProgram, cost_unionOver]
   refine (List.sum_le_length_nsmul _ (schmidtTrimCost L q b) fun x hx ↦ ?_).trans_eq ?_
   · obtain ⟨u, -, rfl⟩ := List.mem_map.mp hx
     simp only [FreeM.cost_liftBind, FreeM.cost_pure, add_zero, queryCost_schmidtTrim, le_refl]
   · rw [List.length_map, Finset.length_toList, smul_eq_mul]
 
-/-- Step 4 issues one application query per factor and member. -/
-theorem cost_errorReductionProgram_le (L i r b : ℕ) (F : Finset (LeftBlockMatrix L q i))
+/-- Step 3 issues one trimming query per member of the family. -/
+theorem cost_bondTrimmingProgram_le (L i : ℕ) (hi : i ≤ L) (b m : ℕ)
+    (S : Finset (LeftBlockVector L q i)) :
+    FreeM.cost honestOracle queryCost (bondTrimmingProgram L i hi b m S) ≤
+      S.card * schmidtTrimCost L q b :=
+  cost_bondTrimmingProgram_le_of_valid L i hi b m S
+
+/-- Step 4 under a valid oracle costs at most the honest budget. -/
+theorem cost_errorReductionProgram_le_of_valid (L i r b : ℕ) (F : Finset (LeftBlockMatrix L q i))
     (T : Finset (LeftBlockVector L q i)) :
-    FreeM.cost honestOracle queryCost (errorReductionProgram L i r b F T) ≤
+    FreeM.cost o queryCost (errorReductionProgram L i r b F T) ≤
       F.card * (T.card * applyFactorCost L q r b) := by
   rw [errorReductionProgram, cost_unionOver]
   refine (List.sum_le_length_nsmul _ (T.card * applyFactorCost L q r b)
@@ -164,6 +203,13 @@ theorem cost_errorReductionProgram_le (L i r b : ℕ) (F : Finset (LeftBlockMatr
       simp only [FreeM.cost_liftBind, FreeM.cost_pure, add_zero, queryCost_applyFactor, le_refl]
     · rw [List.length_map, Finset.length_toList, smul_eq_mul]
   · rw [List.length_map, Finset.length_toList, smul_eq_mul]
+
+/-- Step 4 issues one application query per factor and member. -/
+theorem cost_errorReductionProgram_le (L i r b : ℕ) (F : Finset (LeftBlockMatrix L q i))
+    (T : Finset (LeftBlockVector L q i)) :
+    FreeM.cost honestOracle queryCost (errorReductionProgram L i r b F T) ≤
+      F.card * (T.card * applyFactorCost L q r b) :=
+  cost_errorReductionProgram_le_of_valid L i r b F T
 
 /-! ## The cost of one step of the sweep -/
 
@@ -198,41 +244,48 @@ theorem sweepStepCostBound_mono (q : ℕ) (Delta : ℝ) (L : ℕ) {s s' : ℕ} (
     (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left 2 h2)) _))
     (Nat.add_le_add (Nat.mul_le_mul_left _ h3) le_rfl))
 
-/-- One step of the sweep on a family `S` costs at most the budget at `|S|`. -/
-theorem cost_sweepStepProgram_le {L : ℕ} (hL : 0 < L) (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q)
+/-- One step of the sweep under a valid oracle costs at most the honest step budget. -/
+theorem cost_sweepStepProgram_le_of_valid (hv : IsValidOracle o) {L : ℕ} (hL : 0 < L)
+    (hq : 2 ≤ q) (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ j, 0 ≤ Φ.term j) (h1 : ∀ j, Φ.term j ≤ 1)
     {Delta : ℝ} (hDelta : 0 < Delta) {i : ℕ} (hi : i + 1 ≤ L)
     (S : Finset (LeftBlockVector L q i)) :
-    FreeM.cost honestOracle queryCost (sweepStepProgram hq Φ h0 Delta hi S) ≤
+    FreeM.cost o queryCost (sweepStepProgram hq Φ h0 Delta hi S) ≤
       sweepStepCostBound q Delta L S.card := by
   classical
+  let : NeZero q := ⟨by omega⟩
   have hc : 0 < lvvSuccessiveError Delta := lvvSuccessiveError_pos hDelta
-  simp only [sweepStepProgram, FreeM.cost_bind, FreeM.eval_lift, eval_extensionProgram,
-    eval_sizeTrimmingProgram, eval_bondTrimmingProgram, honestOracle_gaussianFilterFactors,
-    sweepStepCostBound]
+  simp only [sweepStepProgram, FreeM.cost_bind, FreeM.eval_lift, eval_extensionProgram_of_valid hv,
+    eval_sizeTrimmingProgram_of_valid hv, eval_bondTrimmingProgram_of_valid hv, FreeM.cost_lift,
+    queryCost_gaussianFilterFactors, sweepStepCostBound]
   set chain := ManyBody.BondInteraction.toChainInteraction Φ with hchain
   set b := lvvSuccessiveBondBound q Delta L with hb
   set m := bondTrimmingRadius L (lvvReferenceBond q Delta L) with hm
   set c := lvvSuccessiveError Delta with hcdef
   set D := constantCutBond q 1 1 Delta c with hD
   set S₁ := AreaLaw.extend (i + 1) S with hS₁
-  set S₂ := chain.sizeTrimmingSelection hq Delta S₁ with hS₂
+  set S₂ := chain.sizeTrimmingSelectionWith hq Delta S₁
+    (oracleNets o L (i + 1) ((Delta / 169) ^ 2 / (2 * L)))
+    (oracleSolver o L (i + 1) b S₁ (leftCutOperator (i + 1) (chain.partialHamiltonian
+        (Finset.univ.filter fun X : ChainSupport L 1 ↦ X.val ⊆ interval L 0 (i + 1))))
+      ((Delta / 169) ^ 2 / (2 * L))) with hS₂
   set S₃ := bondTrimSet hi m S₂ with hS₃
-  set F := gaussianFilterFactors Φ h0 c Delta (i + 1) with hF
+  set F := o (LinearAlgebraQuery.gaussianFilterFactors L (i + 1) (Nat.le_of_lt hq) Φ h0 c Delta)
+    with hF
   set E := huangEnergyCount c Delta L with hE
   set Rk := huangFilterRankBound q c Delta L with hRk
   set size := lvvSizeTrimmingCoefficient q Delta * L ^ lvvSizeTrimmingDegree q Delta with hsize
   have hcard₁ : S₁.card ≤ q * S.card := card_extend_le (i + 1) S
   have hcard₂ : S₂.card ≤ size :=
-    ManyBody.ChainInteraction.card_sizeTrimmingSelection_le_polynomial chain hL hq hDelta S₁
+    chain.card_sizeTrimmingSelectionWith_le_polynomial hL hq hDelta S₁ _
+      (card_oracleNets_le hv hL hq hDelta)
   have hcard₃ : S₃.card ≤ S₂.card := card_bondTrimSet_le hi m S₂
   have hcardF : F.card ≤ E * Rk :=
-    card_gaussianFilterFactors_le (Nat.le_of_lt hq) Φ h0 h1 hc hDelta
-  have h₁ := cost_extensionProgram_le L (i + 1) b S
-  have h₂ := cost_sizeTrimmingProgram_le L (i + 1) b chain hL hq hDelta S₁
-  have h₃ := cost_bondTrimmingProgram_le L (i + 1) hi (S₁.card * max 1 b) m S₂
-  have h₅ := cost_errorReductionProgram_le L (i + 1) Rk (max 1 m) F S₃
+    hv.gaussianFilterFactors_card L (i + 1) (Nat.le_of_lt hq) Φ h0 h1 _ _ hc hDelta
+  have h₁ := cost_extensionProgram_le_of_valid (o := o) L (i + 1) b S
+  have h₂ := cost_sizeTrimmingProgram_le_of_valid hv L (i + 1) b chain hL hq hDelta S₁
+  have h₃ := cost_bondTrimmingProgram_le_of_valid (o := o) L (i + 1) hi (S₁.card * max 1 b) m S₂
+  have h₅ := cost_errorReductionProgram_le_of_valid (o := o) L (i + 1) Rk (max 1 m) F S₃
   dsimp only at h₂
   have h₂' := h₂.trans (Nat.mul_le_mul_left (D + 1) (Nat.add_le_add_left (Nat.mul_le_mul_left _
     (Nat.mul_le_mul_left 2 (convexProgramCost_mono L q b hcard₁ le_rfl))) _))
@@ -241,7 +294,38 @@ theorem cost_sweepStepProgram_le {L : ℕ} (hL : 0 < L) (hq : 2 ≤ q)
   have h₅' := h₅.trans (Nat.mul_le_mul hcardF (Nat.mul_le_mul_right _ (hcard₃.trans hcard₂)))
   exact Nat.add_le_add h₁ (Nat.add_le_add h₂' (Nat.add_le_add h₃' (Nat.add_le_add le_rfl h₅')))
 
+/-- One step of the sweep on a family `S` costs at most the budget at `|S|`. -/
+theorem cost_sweepStepProgram_le {L : ℕ} (hL : 0 < L) (hq : 2 ≤ q)
+    (Φ : ManyBody.BondInteraction L q)
+    (h0 : ∀ j, 0 ≤ Φ.term j) (h1 : ∀ j, Φ.term j ≤ 1)
+    {Delta : ℝ} (hDelta : 0 < Delta) {i : ℕ} (hi : i + 1 ≤ L)
+    (S : Finset (LeftBlockVector L q i)) :
+    FreeM.cost honestOracle queryCost (sweepStepProgram hq Φ h0 Delta hi S) ≤
+      sweepStepCostBound q Delta L S.card :=
+  cost_sweepStepProgram_le_of_valid isValidOracle_honestOracle hL hq Φ h0 h1 hDelta hi S
+
 /-! ## The cost of the sweep and of the ground-state program -/
+
+/-- The sweep under a valid oracle costs at most `i` honest step budgets. -/
+theorem cost_sweepProgram_le_of_valid (hv : IsValidOracle o) {L : ℕ} (hL : 0 < L) (hq : 2 ≤ q)
+    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ j, 0 ≤ Φ.term j) (h1 : ∀ j, Φ.term j ≤ 1)
+    {Delta : ℝ} (hDelta : 0 < Delta) (i : ℕ) (hi : i ≤ L) :
+    FreeM.cost o queryCost (sweepProgram hq Φ h0 h1 Delta i) ≤
+      i * sweepStepCostBound q Delta L (max 1 (lvvSuccessiveCardBound q Delta L)) := by
+  induction i with
+  | zero => simp [sweepProgram]
+  | succ i ih =>
+    have hi' : i + 1 ≤ L := hi
+    simp only [sweepProgram, hi', ↓reduceDIte, FreeM.cost_bind]
+    have hstep := cost_sweepStepProgram_le_of_valid hv hL hq Φ h0 h1 hDelta hi'
+      (FreeM.eval o (sweepProgram hq Φ h0 h1 Delta i))
+    have hcard : (FreeM.eval o (sweepProgram hq Φ h0 h1 Delta i)).card ≤
+        max 1 (lvvSuccessiveCardBound q Delta L) := by
+      refine (sweepProgram_spec_of_valid hv hq Φ h0 h1 hDelta i (by omega)).1.trans ?_
+      split_ifs <;> simp
+    have hstep' := hstep.trans (sweepStepCostBound_mono q Delta L hcard)
+    rw [Nat.succ_mul]
+    exact Nat.add_le_add (ih (by omega)) hstep'
 
 /-- The sweep up to cut `i ≤ L` costs at most `i` steps at the uniform size budget. -/
 theorem cost_sweepProgram_le {L : ℕ} (hL : 0 < L) (hq : 2 ≤ q)
@@ -249,21 +333,8 @@ theorem cost_sweepProgram_le {L : ℕ} (hL : 0 < L) (hq : 2 ≤ q)
     (h0 : ∀ j, 0 ≤ Φ.term j) (h1 : ∀ j, Φ.term j ≤ 1)
     {Delta : ℝ} (hDelta : 0 < Delta) (i : ℕ) (hi : i ≤ L) :
     FreeM.cost honestOracle queryCost (sweepProgram hq Φ h0 h1 Delta i) ≤
-      i * sweepStepCostBound q Delta L (max 1 (lvvSuccessiveCardBound q Delta L)) := by
-  induction i with
-  | zero => simp [sweepProgram]
-  | succ i ih =>
-    have hi' : i + 1 ≤ L := hi
-    simp only [sweepProgram, hi', ↓reduceDIte, FreeM.cost_bind, eval_sweepProgram]
-    have hstep := cost_sweepStepProgram_le hL hq Φ h0 h1 hDelta hi'
-      (lvvSweep hq Φ h0 h1 Delta i)
-    have hcard : (lvvSweep hq Φ h0 h1 Delta i).card ≤
-        max 1 (lvvSuccessiveCardBound q Delta L) := by
-      refine (lvvSweep_spec hq Φ h0 h1 hDelta i (by omega)).1.trans ?_
-      split_ifs <;> simp
-    have hstep' := hstep.trans (sweepStepCostBound_mono q Delta L hcard)
-    rw [Nat.succ_mul]
-    exact Nat.add_le_add (ih (by omega)) hstep'
+      i * sweepStepCostBound q Delta L (max 1 (lvvSuccessiveCardBound q Delta L)) :=
+  cost_sweepProgram_le_of_valid isValidOracle_honestOracle hL hq Φ h0 h1 hDelta i hi
 
 /-- **The cost budget of the ground-state program** on the padded chain of `N` sites. -/
 noncomputable def groundStateCostBound (q : ℕ) (Delta : ℝ) (N : ℕ) : ℕ :=
@@ -271,31 +342,31 @@ noncomputable def groundStateCostBound (q : ℕ) (Delta : ℝ) (N : ℕ) : ℕ :
     energyMinimizerCost N q (lvvSuccessiveBondBound q (min Delta 1) N)
       (max 1 (lvvSuccessiveCardBound q (min Delta 1) N))
 
-/-- The ground-state program costs at most the budget on the padded chain. -/
-theorem cost_groundStateProgram_le {L : ℕ} (hL : 1 ≤ L) (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q)
+/-- The ground-state program under a valid oracle costs at most the honest budget. -/
+theorem cost_groundStateProgram_le_of_valid (hv : IsValidOracle o) {L : ℕ} (hL : 1 ≤ L)
+    (hq : 2 ≤ q) (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ j, 0 ≤ Φ.term j) (h1 : ∀ j, Φ.term j ≤ 1)
     {Delta : ℝ} (hDelta : 0 < Delta) (R : ℕ) :
-    FreeM.cost honestOracle queryCost (groundStateProgram hq Φ h0 h1 Delta R) ≤
+    FreeM.cost o queryCost (groundStateProgram hq Φ h0 h1 Delta R) ≤
       groundStateCostBound q Delta (L + 2 * R ^ 2) := by
   classical
   have hg : 0 < min Delta 1 := lt_min hDelta zero_lt_one
-  simp only [groundStateProgram, FreeM.cost_bind, FreeM.cost_lift, eval_sweepProgram,
-    queryCost_energyMinimizer, groundStateCostBound]
+  simp only [groundStateProgram, FreeM.cost_bind, FreeM.cost_lift, queryCost_energyMinimizer,
+    groundStateCostBound]
   set N := L + 2 * R ^ 2 with hN
   have hi : L ≤ N := Nat.le_add_right _ _
   set z : Fin q := ⟨0, by omega⟩ with hz
   set e := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (leftConfigOfFinEquiv (q := q) hi) with he
-  set Ψ : ManyBody.BondInteraction N q :=
-    Φ.padded hi (fun _ ↦ ManyBody.siteBasisPenalty z) with hΨ
-  set S := lvvSweep hq Ψ
+  set S := FreeM.eval o (sweepProgram hq
+    (Φ.padded hi (fun _ ↦ ManyBody.siteBasisPenalty z))
     (ManyBody.BondInteraction.padded_term_nonneg (hi := hi) h0
       fun _ ↦ (ManyBody.siteBasisPenalty_posSemidef z).nonneg)
     (ManyBody.BondInteraction.padded_term_le_one (hi := hi) h1
-      fun _ ↦ ManyBody.siteBasisPenalty_le_one z) (min Delta 1) L with hS
+      fun _ ↦ ManyBody.siteBasisPenalty_le_one z) (min Delta 1) L) with hS
   set B := sweepStepCostBound q (min Delta 1) N (max 1 (lvvSuccessiveCardBound q (min Delta 1) N))
     with hB
-  have hsweep := cost_sweepProgram_le (by omega) hq Ψ
+  have hsweep := cost_sweepProgram_le_of_valid hv (by omega) hq
+    (Φ.padded hi (fun _ ↦ ManyBody.siteBasisPenalty z))
     (ManyBody.BondInteraction.padded_term_nonneg (hi := hi) h0
       fun _ ↦ (ManyBody.siteBasisPenalty_posSemidef z).nonneg)
     (ManyBody.BondInteraction.padded_term_le_one (hi := hi) h1
@@ -303,7 +374,8 @@ theorem cost_groundStateProgram_le {L : ℕ} (hL : 1 ≤ L) (hq : 2 ≤ q)
   have hcard : (S.image fun w ↦ e.symm w).card ≤
       max 1 (lvvSuccessiveCardBound q (min Delta 1) N) := by
     refine Finset.card_image_le.trans ?_
-    refine (lvvSweep_spec hq Ψ
+    refine (sweepProgram_spec_of_valid hv hq
+      (Φ.padded hi (fun _ ↦ ManyBody.siteBasisPenalty z))
       (ManyBody.BondInteraction.padded_term_nonneg (hi := hi) h0
         fun _ ↦ (ManyBody.siteBasisPenalty_posSemidef z).nonneg)
       (ManyBody.BondInteraction.padded_term_le_one (hi := hi) h1
@@ -311,6 +383,15 @@ theorem cost_groundStateProgram_le {L : ℕ} (hL : 1 ≤ L) (hq : 2 ≤ q)
     split_ifs <;> simp
   have hmin := energyMinimizerCost_mono hi q (lvvSuccessiveBondBound q (min Delta 1) N) hcard
   exact Nat.add_le_add (hsweep.trans (Nat.mul_le_mul_right B hi)) hmin
+
+/-- The ground-state program costs at most the budget on the padded chain. -/
+theorem cost_groundStateProgram_le {L : ℕ} (hL : 1 ≤ L) (hq : 2 ≤ q)
+    (Φ : ManyBody.BondInteraction L q)
+    (h0 : ∀ j, 0 ≤ Φ.term j) (h1 : ∀ j, Φ.term j ≤ 1)
+    {Delta : ℝ} (hDelta : 0 < Delta) (R : ℕ) :
+    FreeM.cost honestOracle queryCost (groundStateProgram hq Φ h0 h1 Delta R) ≤
+      groundStateCostBound q Delta (L + 2 * R ^ 2) :=
+  cost_groundStateProgram_le_of_valid isValidOracle_honestOracle hL hq Φ h0 h1 hDelta R
 
 /-! ## Polynomial bounds -/
 
@@ -410,6 +491,26 @@ theorem isNatPolynomialBounded_groundStateCostBound (hq : 2 ≤ q) {Delta : ℝ}
       (((IsNatPolynomialBounded.id.mul (IsNatPolynomialBounded.const q)).mul (hb.pow 2)).mul
         (hs.pow 3)))
 
+/-- **The ground-state program has polynomial cost under every valid oracle** (LVV13,
+Theorem 1, the running-time part, quantified over all solvers of the convex programs). The
+constants are those of the honest oracle. -/
+theorem exists_groundStateProgram_cost_polynomial_of_valid (hq : 2 ≤ q) {Delta : ℝ}
+    (hDelta : 0 < Delta) :
+    ∃ P d : ℕ, 1 ≤ P ∧ ∀ (o : {ι : Type} → LinearAlgebraQuery q ι → ι), IsValidOracle o →
+      ∀ (L R : ℕ), 1 ≤ L →
+      ∀ (Φ : ManyBody.BondInteraction L q)
+        (h0 : ∀ j, 0 ≤ Φ.term j) (h1 : ∀ j, Φ.term j ≤ 1),
+      FreeM.countQueries o (groundStateProgram hq Φ h0 h1 Delta R) ≤
+        FreeM.cost o queryCost (groundStateProgram hq Φ h0 h1 Delta R) ∧
+      FreeM.cost o queryCost (groundStateProgram hq Φ h0 h1 Delta R) ≤
+        P * (L + 2 * R ^ 2 + 1) ^ d := by
+  obtain ⟨P, d, hP, hbound⟩ :=
+    (isNatPolynomialBounded_groundStateCostBound hq hDelta).exists_one_le
+  refine ⟨P, d, hP, fun o hv L R hL Φ h0 h1 ↦ ⟨?_, ?_⟩⟩
+  · exact countQueries_le_cost o queryCost one_le_queryCost _
+  · exact (cost_groundStateProgram_le_of_valid hv hL hq Φ h0 h1 hDelta R).trans
+      (hbound (L + 2 * R ^ 2) (by omega))
+
 /-- **The ground-state program has polynomial cost** (LVV13, Theorem 1, the running-time
 part, in the cost model of the query type). There are `P ≥ 1` and `d`, depending only on
 the local dimension and the gap parameter, such that for every chain of `L ≥ 1` sites and
@@ -425,11 +526,7 @@ theorem exists_groundStateProgram_cost_polynomial (hq : 2 ≤ q) {Delta : ℝ}
         FreeM.cost honestOracle queryCost (groundStateProgram hq Φ h0 h1 Delta R) ∧
       FreeM.cost honestOracle queryCost (groundStateProgram hq Φ h0 h1 Delta R) ≤
         P * (L + 2 * R ^ 2 + 1) ^ d := by
-  obtain ⟨P, d, hP, hbound⟩ :=
-    (isNatPolynomialBounded_groundStateCostBound hq hDelta).exists_one_le
-  refine ⟨P, d, hP, fun L R hL Φ h0 h1 ↦ ⟨?_, ?_⟩⟩
-  · exact countQueries_le_cost honestOracle queryCost one_le_queryCost _
-  · exact (cost_groundStateProgram_le hL hq Φ h0 h1 hDelta R).trans
-      (hbound (L + 2 * R ^ 2) (by omega))
+  obtain ⟨P, d, hP, h⟩ := exists_groundStateProgram_cost_polynomial_of_valid (q := q) hq hDelta
+  exact ⟨P, d, hP, fun L R hL Φ h0 h1 ↦ h honestOracle isValidOracle_honestOracle L R hL Φ h0 h1⟩
 
 end TNLean.MPS.AreaLaw
