@@ -380,18 +380,20 @@ theorem IsMPUSimple.exists_printedBlocking_of_blockOp_two_even_mpo_eq_adjoint
               (staircaseMiddle (A := Fin d) (E := Fin d) v₀)ᴴ) ∧
         (∀ k (hk : 0 < k),
           Nonempty (TwoSiteStandardFormData
-            (MPOTensor.reindexPhysical (printedBlockedPhysicalEquiv d k) ((V.blockOp 2).blockOp k))
-            (printedBlockedInputGate k hk u₀ v₀) (printedBlockedOutputGate k hk v₀)) ∧
+            (MPOTensor.reindexPhysical (rectangularPrintedBlockedPhysicalEquiv (Fin d) k)
+              ((V.blockOp 2).blockOp k))
+            (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+            (rectangularPrintedBlockedOutputGate k hk v₀)) ∧
           (∀ N : ℕ, 0 < N →
             mpo ((V.blockOp 2).blockOp k) N = mpo ((U.blockOp 2).blockOp k) N) ∧
-          timeReversalSign (printedBlockedInputGate k hk u₀ v₀)
-              (printedBlockedOutputGate k hk v₀) =
+          timeReversalSign (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+              (rectangularPrintedBlockedOutputGate k hk v₀) =
             intrinsicTimeReversalSign ((U.blockOp 2).blockOp k) ∧
-          (Odd k → timeReversalSign (printedBlockedInputGate k hk u₀ v₀)
-              (printedBlockedOutputGate k hk v₀) =
+          (Odd k → timeReversalSign (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+              (rectangularPrintedBlockedOutputGate k hk v₀) =
                 intrinsicTimeReversalSign (U.blockOp 2)) ∧
-          (Even k → timeReversalSign (printedBlockedInputGate k hk u₀ v₀)
-              (printedBlockedOutputGate k hk v₀) =
+          (Even k → timeReversalSign (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+              (rectangularPrintedBlockedOutputGate k hk v₀) =
                 intrinsicTimeReversalSign ((U.blockOp 2).blockOp 2))) ∧
         (∃ x : Matrix.unitaryGroup (Fin d × Fin d) ℂ,
           (timeReversalSign u₀ v₀ *
@@ -448,11 +450,11 @@ theorem IsMPUSimple.exists_printedBlocking_of_blockOp_two_even_mpo_eq_adjoint
       (timeReversalSign u₀ v₀)
       (timeReversalSign u₀ v₀ *
         timeReversalSign (twoBlockInputGate u₀ v₀) (twoBlockOutputGate v₀)) hx⟩⟩
-  obtain ⟨ho, he⟩ := S₀.printed_blocking_trace_parity hTRV k hk
-  refine ⟨⟨S₀.printedBlock k hk⟩, hblockK k hk,
-    (S₀.printedBlocking_trace_eq_intrinsic k hk).trans (hsignVk k hk),
+  obtain ⟨ho, he⟩ := S₀.rectangularPrintedBlocking_trace_parity hTRV k hk
+  refine ⟨⟨S₀.rectangularPrintedBlock k hk⟩, hblockK k hk,
+    (S₀.rectangularPrintedBlocking_trace_eq_intrinsic k hk).trans (hsignVk k hk),
     fun hodd ↦ (ho hodd).trans (S₀.timeReversalSign_eq_intrinsic.trans hsignV),
-    fun heven ↦ (he heven).trans (S₀.blockOp_two.timeReversalSign_eq_intrinsic.trans hsignV₂)⟩
+    fun heven ↦ (he heven).trans (S₀.doubled.timeReversalSign_eq_intrinsic.trans hsignV₂)⟩
 
 /-- **Bare simple-MPU entry point under single-site even-ring self-adjointness.**
 Specializes `IsMPUSimple.exists_printedBlocking_of_blockOp_two_even_mpo_eq_adjoint` to
@@ -480,18 +482,20 @@ theorem IsMPUSimple.exists_printedBlocking_of_even_mpo_eq_adjoint
               (staircaseMiddle (A := Fin d) (E := Fin d) v₀)ᴴ) ∧
         (∀ k (hk : 0 < k),
           Nonempty (TwoSiteStandardFormData
-            (MPOTensor.reindexPhysical (printedBlockedPhysicalEquiv d k) ((V.blockOp 2).blockOp k))
-            (printedBlockedInputGate k hk u₀ v₀) (printedBlockedOutputGate k hk v₀)) ∧
+            (MPOTensor.reindexPhysical (rectangularPrintedBlockedPhysicalEquiv (Fin d) k)
+              ((V.blockOp 2).blockOp k))
+            (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+            (rectangularPrintedBlockedOutputGate k hk v₀)) ∧
           (∀ N : ℕ, 0 < N →
             mpo ((V.blockOp 2).blockOp k) N = mpo ((U.blockOp 2).blockOp k) N) ∧
-          timeReversalSign (printedBlockedInputGate k hk u₀ v₀)
-              (printedBlockedOutputGate k hk v₀) =
+          timeReversalSign (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+              (rectangularPrintedBlockedOutputGate k hk v₀) =
             intrinsicTimeReversalSign ((U.blockOp 2).blockOp k) ∧
-          (Odd k → timeReversalSign (printedBlockedInputGate k hk u₀ v₀)
-              (printedBlockedOutputGate k hk v₀) =
+          (Odd k → timeReversalSign (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+              (rectangularPrintedBlockedOutputGate k hk v₀) =
                 intrinsicTimeReversalSign (U.blockOp 2)) ∧
-          (Even k → timeReversalSign (printedBlockedInputGate k hk u₀ v₀)
-              (printedBlockedOutputGate k hk v₀) =
+          (Even k → timeReversalSign (rectangularPrintedBlockedInputGate k hk u₀ v₀)
+              (rectangularPrintedBlockedOutputGate k hk v₀) =
                 intrinsicTimeReversalSign ((U.blockOp 2).blockOp 2))) ∧
         (∃ x : Matrix.unitaryGroup (Fin d × Fin d) ℂ,
           (timeReversalSign u₀ v₀ *
