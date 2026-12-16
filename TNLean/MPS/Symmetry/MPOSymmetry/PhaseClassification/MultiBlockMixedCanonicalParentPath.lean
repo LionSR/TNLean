@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.BlockInjectivePhaseCapstone
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockFusionEndpointEmbedding
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPeriodicAdjointUnitalization
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwisePhaseInvariance
 
 /-!
 # Three-stage canonical parent path on `JointMixedPhysical`

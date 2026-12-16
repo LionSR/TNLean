@@ -8,7 +8,6 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.Symmetry.OnSite
 
-import TNLean.MPS.Symmetry.OnSite.BlockingVirtualCovariance
 import TNLean.MPS.Symmetry.OnSite.CompactSupportVirtualTransport
 import TNLean.MPS.Symmetry.OnSite.GInjective
 import TNLean.MPS.Symmetry.OnSite.MixedSymmetry

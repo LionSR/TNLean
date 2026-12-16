@@ -26,5 +26,4 @@ import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.IntegerNIMRep
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3Classification
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SU24Classification
-import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Similarity
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SymmetricBoundary
