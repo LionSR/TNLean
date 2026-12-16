@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Transfer.Correlation.StringOrderAux
 import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import QICLean.Channel.Peripheral.Irreducible.PeripheralUnitary
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
-import QICLean.Channel.Irreducible.FromSpectral
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import TNLean.MPS.Transfer.Correlation.StationaryPhysicalOverlap
 import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
@@ -48,39 +48,11 @@ theorem isIrreducibleMap_of_canonical_fixedSpace
     (hFix : ∀ X : Matrix (Fin D) (Fin D) ℂ,
       Kraus.mapLM A X = X → ∃ c : ℂ, X = c • 1) :
     IsIrreducibleMap (Kraus.mapLM A) := by
-  have hpos : IsPositiveMap (Kraus.mapLM A) := Kraus.isPositiveMap_mapLM A
-  apply isIrreducibleMap_of_hasSpectralProperties
-  refine ⟨{
-    n := d
-    K := A
-    map_eq := rfl
-    ρ := 1
-    σ := Λ
-    r := 1
-    ρ_posDef := Matrix.PosDef.one
-    σ_posDef := hΛpos
-    hr_pos := zero_lt_one
-    right_eig := by simpa using hNorm
-    left_eig := by simpa using hΛfix
-    unique_psd_eigenvector := ?_
-    spectralRadius_eq := ?_ }⟩
-  · intro X _ hX
-    exact hFix X (by simpa using hX)
-  · simp only [ENNReal.ofReal_one]
-    apply le_antisymm
-    · exact spectralRadius_le_one_of_forall_eigenvalue_norm_le_one
-        (Kraus.mapLM A)
-        (hpos.eigenvalue_norm_le_one_of_map_one_eq_one hNorm)
-    · have hOne : (1 : ℂ) ∈ spectrum ℂ
-          (Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
-            (Kraus.mapLM A)) := by
-        rw [AlgEquiv.spectrum_eq]
-        exact (eigenvalue_one_of_map_one_eq_one hNorm).mem_spectrum
-      rw [spectralRadius_eq_of_unital]
-      simpa using (@le_iSup₂ ENNReal ℂ
-        (· ∈ spectrum ℂ (Module.End.toContinuousLinearMap
-          (Matrix (Fin D) (Fin D) ℂ) (Kraus.mapLM A))) _
-        (fun z _ => ‖z‖ₑ) 1 hOne)
+  exact isIrreducibleMap_of_positive_posDef_eigenvectors_unique
+    (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) zero_lt_one
+    Matrix.PosDef.one (by simpa using hNorm)
+    hΛpos (by rw [Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose]; simpa using hΛfix)
+    (fun X _ hX => hFix X (by simpa using hX))
 
 
 /-- The actual spectral radius of a physical-unitary twisted transfer map is at
@@ -206,8 +178,8 @@ theorem twistedTransfer_peripheral_eq_of_primitive
     simpa [← mul_assoc, hμne] using h
   have hFix : Kraus.mapLM A (Vᴴ * X) = Vᴴ * X := by
     simpa [hPhase] using hY
-  obtain ⟨c, hc⟩ := Kraus.fixed_eq_scalar_of_irreducible_unital A
-    (by simpa [Kraus.IsUnital] using hNorm) hIrr (Vᴴ * X) hFix
+  obtain ⟨c, hc⟩ := SchwarzMap.fixed_eq_scalar_of_irreducible_unital
+    (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) hNorm hIrr hFix
   have hcne : c ≠ 0 := by
     intro hc0
     exact hYne (by simpa [hc0] using hc)

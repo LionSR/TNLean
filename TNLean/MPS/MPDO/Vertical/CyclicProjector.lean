@@ -123,8 +123,9 @@ theorem spectralUnitalGauge_schwarz_setup [NeZero D]
   have hCh : IsChannel (Kraus.mapLM (ι := Fin d) (n := Fin D) (fun v => (K v)ᴴ)) :=
     Kraus.isChannel_mapLM (fun v => (K v)ᴴ) hTPadj
   obtain ⟨σ, hσ_psd, hσ_ne, hσ_fix⟩ :=
-    hCh.exists_posSemidef_fixedPoint
-      (E := Kraus.mapLM (ι := Fin d) (n := Fin D) (fun v => (K v)ᴴ)) (NeZero.pos D)
+    IsPositiveMap.exists_posSemidef_fixedPoint
+      (E := Kraus.mapLM (ι := Fin d) (n := Fin D) (fun v => (K v)ᴴ))
+      hCh.pos hCh.tp (NeZero.pos D)
   have hIrrAdj :
       IsIrreducibleMap (Kraus.mapLM (ι := Fin d) (n := Fin D) (fun v => (K v)ᴴ)) :=
     Kraus.isIrreducibleMap_mapLM_conjTranspose K
@@ -325,6 +326,20 @@ private lemma zero_sub_one_ne_zero {m : ℕ} [NeZero m] (hm : 1 < m) : ((0 : Fin
   rw [Nat.mod_eq_of_lt hm] at hv
   exact absurd hv (by omega)
 
+/-- Left cancellation for an isometry multiplied on the right by an invertible matrix. -/
+private theorem left_cancel_isometry_mul_unit {D n : ℕ}
+    {V : Matrix (Fin D) (Fin n) ℂ} {S : Matrix (Fin n) (Fin n) ℂ}
+    (hV : Vᴴ * V = 1) (hSdet : IsUnit S.det)
+    {Z Z' : Matrix (Fin n) (Fin n) ℂ} (hZZ : V * S * Z = V * S * Z') : Z = Z' := by
+  have h1 : ∀ W : Matrix (Fin n) (Fin n) ℂ, S⁻¹ * (Vᴴ * (V * S * W)) = W := fun W => by
+    calc S⁻¹ * (Vᴴ * (V * S * W))
+        = S⁻¹ * ((Vᴴ * V) * (S * W)) := by simp only [Matrix.mul_assoc]
+      _ = S⁻¹ * (S * W) := by rw [hV, Matrix.one_mul]
+      _ = W := Matrix.nonsing_inv_mul_cancel_left S W hSdet
+  calc Z = S⁻¹ * (Vᴴ * (V * S * Z)) := (h1 Z).symm
+    _ = S⁻¹ * (Vᴴ * (V * S * Z')) := by rw [hZZ]
+    _ = Z' := h1 Z'
+
 open MPSTensor in
 /-- **The displaced invariant projector of a nontrivial periodic vector**
 (arXiv:1606.00608, lines 1888--1891, from Wolf 2012, Theorem 6.6).
@@ -384,14 +399,15 @@ theorem exists_displaced_invariant_projector_of_periodic_vector
   have hmapK' : Kraus.mapLM K' = Kraus.mapLM K := Kraus.transferMap_reindexPhysical_equiv e K
   have hfix' : Kraus.mapLM B' ρ = (rad : ℂ) • ρ := by
     rw [Kraus.transferMap_reindexPhysical_equiv]; exact hfix
-  obtain ⟨hUnital', -, hIrrMap', σ, hσ, hσfix'⟩ :=
+  obtain ⟨hUnital', -, hIrrMap', -, -, -⟩ :=
     spectralUnitalGauge_schwarz_setup B' ((Kraus.isIrreducibleFamily_reindexPhysical_equiv e B).2
       hirr) ρ rad hρ hrad hfix'
   have hIrrMapLM' : IsIrreducibleMap (Kraus.mapLM K') := hIrrMap'
-  obtain ⟨m, γ, hm_pos, hγprim, hset⟩ :=
-    PeripheralSpectrum.peripheral_eigenvalues_cyclic_structure K' hUnital' σ hσ hσfix'
-      hIrrMapLM'
-  rw [hmapK'] at hset
+  obtain ⟨m, hm_pos, -, hperiph, -, -, P, -, -, hPproj, -, hPsum, -, hcyclicLM⟩ :=
+    SchwarzMap.wolf_theorem_6_6 (Kraus.mapLM K') (Kraus.isPositiveMap_mapLM K')
+      (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital K' hUnital')
+      (Kraus.mapLM_isSchwarzMap K' hUnital') hIrrMapLM'
+  rw [hmapK'] at hperiph
   have : NeZero m := ⟨hm_pos.ne'⟩
   -- `μ / r` is a peripheral eigenvalue of the gauged transfer map, and it is
   -- not `1`, so the peripheral cyclic group has order at least two.
@@ -413,25 +429,13 @@ theorem exists_displaced_invariant_projector_of_periodic_vector
     have hμ'mem : μ / (rad : ℂ) ∈
         peripheralEigenvalues (Kraus.mapLM (ι := Fin D × Fin D) (n := Fin n) K) :=
       ⟨hμ'val, hμ'norm⟩
-    rw [hset] at hμ'mem
+    rw [hperiph] at hμ'mem
     obtain ⟨k, hk⟩ := hμ'mem
     apply hμ'ne1
-    rw [hk]
+    rw [← hk]
     subst hm1
     rw [Fin.eq_zero k]
     simp
-  -- The cyclic family of Wolf Theorem 6.6 for the gauged corner map.
-  have hperiph : peripheralEigenvalues (Kraus.mapLM (ι := Fin D × Fin D) (n := Fin n) K) =
-      Set.range (fun j : Fin m => γ ^ (j : ℕ)) := by
-    rw [hset]
-    ext z
-    simp [Set.mem_range, eq_comm]
-  have hperiphLM : peripheralEigenvalues (Kraus.mapLM K) =
-      Set.range (fun j : Fin m => γ ^ (j : ℕ)) := by
-    exact hperiph
-  obtain ⟨U, P, _, _, _, hPproj, hPsum, _, hcyclicLM⟩ :=
-    Kraus.exists_cyclic_decomposition_of_irreducible_schwarz
-      (K := K') hUnital' σ hσ hσfix' hIrrMapLM' hγprim (hmapK' ▸ hperiphLM)
   have hcyclicLM' := hcyclicLM
   simp only [hmapK'] at hcyclicLM
   have hcyclic : ∀ k : Fin m,
@@ -461,17 +465,8 @@ theorem exists_displaced_invariant_projector_of_periodic_vector
   have hQproj : IsOrthogonalProjection (1 - π) := hπproj.one_sub
   -- Left cancellation of `V * S`.
   have hVScancel : ∀ {Z Z' : Matrix (Fin n) (Fin n) ℂ},
-      V * S * Z = V * S * Z' → Z = Z' := by
-    intro Z Z' hZZ
-    have h1 : ∀ W : Matrix (Fin n) (Fin n) ℂ, S⁻¹ * (Vᴴ * (V * S * W)) = W := by
-      intro W
-      calc S⁻¹ * (Vᴴ * (V * S * W))
-          = S⁻¹ * ((Vᴴ * V) * (S * W)) := by simp only [Matrix.mul_assoc]
-        _ = S⁻¹ * (S * W) := by rw [hV, Matrix.one_mul]
-        _ = W := Matrix.nonsing_inv_mul_cancel_left S W hSdet
-    calc Z = S⁻¹ * (Vᴴ * (V * S * Z)) := (h1 Z).symm
-      _ = S⁻¹ * (Vᴴ * (V * S * Z')) := by rw [hZZ]
-      _ = Z' := h1 Z'
+      V * S * Z = V * S * Z' → Z = Z' :=
+    fun hZZ => left_cancel_isometry_mul_unit hV hSdet hZZ
   -- The nonzero displaced sector index `0 - 1` in `Fin m`.
   have h01 : ((0 : Fin m) - 1) ≠ 0 := zero_sub_one_ne_zero hm2
   refine ⟨m, 1 - π, hm_pos.ne', hQproj.1, hQproj.2, ?_, ?_⟩

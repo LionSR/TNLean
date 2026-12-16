@@ -77,10 +77,9 @@ theorem isMPUCanonicalForm_of_isIrreducibleFamily [NeZero D] {α : Type*} [Finty
   have hblock : IsMPUCanonicalBlock (fun i => c⁻¹ • A i) := by
     refine ⟨hIrrScaled, ?_⟩
     simpa using
-      (spectralRadius_eq_of_posDef_eigenvector_of_irreducible_cp
+      (spectralRadius_eq_of_posDef_eigenvector_of_positive
         (Kraus.mapLM (ι := α) (n := Fin D) (fun i => c⁻¹ • A i))
-        (Kraus.isCPMap_mapLM _)
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _ hIrrScaled)
+        (Kraus.isPositiveMap_mapLM _)
         ρ 1 hρ (by norm_num) (by simpa using hfix))
   obtain ⟨data⟩ := hblock.isMPUCanonicalForm
   have hA' : (fun i => c • (c⁻¹ • A i)) = A := by

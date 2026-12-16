@@ -12,7 +12,6 @@ import QICLean.Kraus.Transfer
 import QICLean.Kraus.PrimitiveFixedPoint.Assembly
 import Mathlib.LinearAlgebra.Matrix.IsDiag
 import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.Schwarz.KadisonSchwarz
 import QICLean.Channel.Schwarz.Basic
 
 /-!
@@ -157,14 +156,15 @@ theorem exists_unitary_diag_posDef_fixedPoint_of_TP_of_isIrreducibleFamily
     Kraus.isChannel_mapLM A (by unfold Kraus.IsTP; convert hTP)
   -- Step 2: Get a PSD fixed point ρ ≠ 0 from the channel.
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
-    hCh.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := α) (n := Fin D) A) hD
+    IsPositiveMap.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := α) (n := Fin D) A)
+      hCh.pos hCh.tp hD
   -- Step 3: Convert irreducibility: tensor → CP map.
   have hIrrCP : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr
   -- Step 4: Upgrade PSD to PD via quantum Perron–Frobenius.
   have hρ_pd : ρ.PosDef :=
-    posDef_of_posSemidef_fixedPoint_irreducible_cp _ (Kraus.isCPMap_mapLM A)
-      hIrrCP ρ hρ_psd hρ_ne hρ_fix
+    posDef_of_posSemidef_eigenvector_irreducible _ (Kraus.isPositiveMap_mapLM A)
+      hIrrCP ρ 1 hρ_psd hρ_ne (by simpa using hρ_fix)
   -- Step 5: Diagonalize ρ via the spectral theorem for Hermitian matrices.
   have hH : ρ.IsHermitian := hρ_pd.isHermitian
   set U_raw := hH.eigenvectorUnitary with hU_raw_def
@@ -293,7 +293,6 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPSTensor
 
-open KadisonSchwarz
 
 /-- From an irreducible TP tensor, derive the conjugate-transposed Kraus family `K`,
 its unitality and irreducibility, and a `PosDef` fixed point `ρ` of `Kraus.adjointMap K`.
@@ -323,7 +322,8 @@ theorem conjTranspose_kraus_setup
   have hCh : IsChannel (Kraus.mapLM (ι := α) (n := Fin D) A) :=
     Kraus.isChannel_mapLM A (by unfold Kraus.IsTP; convert hTP)
   obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
-    hCh.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := α) (n := Fin D) A) hDpos
+    IsPositiveMap.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := α) (n := Fin D) A)
+      hCh.pos hCh.tp hDpos
   have hIrrAmap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily (ι := α) (D := D) A hIrr
   have hρ_pd : ρ.PosDef :=

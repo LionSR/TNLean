@@ -90,24 +90,11 @@ theorem exists_faithful_adjoint_density_of_isNormal_unital
     ∃ σ : Matrix (Fin D) (Fin D) ℂ,
       σ.PosDef ∧ σ.trace = 1 ∧ Kraus.adjointMap A σ = σ := by
   have hIrr : Kraus.IsIrreducibleFamily A := isIrreducibleFamily_of_isNormal A hA
-  have hLetter : ∃ i, A i ≠ 0 := by
-    by_contra! hZero
-    have hOne := Kraus.map_one_of_isUnital A hAU
-    simp only [Kraus.map_apply, hZero, Matrix.zero_mul, Finset.sum_const_zero] at hOne
-    exact one_ne_zero hOne.symm
-  obtain ⟨Λ, r, hΛ, _, hEig⟩ := Kraus.exists_posDef_adjoint_eigenvector A
-    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr) hLetter
-  have hTrace := Kraus.trace_mul_mapLM_adjoint A rfl Λ 1
-  have hNorm : Kraus.mapLM A 1 = 1 := Kraus.map_one_of_isUnital A hAU
-  have hPos : 0 < Λ.trace := hΛ.trace_pos
-  have hr : (r : ℂ) = 1 := mul_right_cancel₀ hPos.ne' (by
-    simpa [hNorm, hEig, Matrix.trace_smul, smul_eq_mul] using hTrace.symm)
-  have hFix : Kraus.adjointMap A Λ = Λ := by
-    simpa only [Kraus.mapLM_apply, Kraus.map_apply, Kraus.adjointMap_apply,
-      Matrix.conjTranspose_conjTranspose, hr, one_smul] using hEig
-  refine ⟨(Λ.trace)⁻¹ • Λ, hΛ.smul (inv_pos.mpr hPos), ?_, ?_⟩
-  · rw [Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ hPos.ne']
-  · rw [Kraus.adjointMap_smul, hFix]
+  obtain ⟨Λ, hΛ, htr, hEig⟩ := SchwarzMap.exists_posDef_traceAdjoint_stationaryState
+    (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) (Kraus.map_one_of_isUnital A hAU)
+    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
+  rw [Kraus.traceAdjointMap_mapLM] at hEig
+  exact ⟨Λ, hΛ, htr, hEig⟩
 
 /-- A unital normal tensor admits a trace-preserving gauge with a derived positive
 injectivity length, a normalized positive-definite stationary density, the same

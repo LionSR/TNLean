@@ -422,22 +422,13 @@ private theorem exists_tpGauge_of_isNormal_unital' {d D : ℕ} [NeZero D] {A : M
       ρ.PosDef ∧ Kraus.mapLM B ρ = ρ ∧ Matrix.trace ρ = 1 ∧
       GaugeEquiv A B ∧ (∀ N σ, mpv A (N := N) σ = mpv B σ) ∧
       spectrum ℂ (Kraus.mapLM A) = spectrum ℂ (Kraus.mapLM B) := by
-  have hLetter : ∃ i, A i ≠ 0 := by
-    by_contra! hZero
-    have h1 := Kraus.map_one_of_isUnital A hAU
-    simp only [Kraus.map_apply, hZero, Matrix.zero_mul, Finset.sum_const_zero] at h1
-    exact one_ne_zero h1.symm
-  obtain ⟨Λ, r, hΛ, _, hEig⟩ := Kraus.exists_posDef_adjoint_eigenvector A
+  obtain ⟨Λ, hΛ, hEig⟩ := SchwarzMap.exists_posDef_traceAdjoint_fixedPoint (Kraus.mapLM A)
+    (Kraus.isPositiveMap_mapLM A) (Kraus.map_one_of_isUnital A hAU)
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A (isIrreducibleFamily_of_isNormal A hA))
-    hLetter
-  have hr : (r : ℂ) = 1 := mul_right_cancel₀ hΛ.trace_pos.ne' (by
-    have htr := (Kraus.trace_mul_mapLM_adjoint A rfl Λ 1).symm
-    have h1 : Kraus.mapLM A 1 = 1 := Kraus.map_one_of_isUnital A hAU
-    rw [h1, hEig, Matrix.mul_one, Matrix.mul_one, Matrix.trace_smul, smul_eq_mul] at htr
-    simpa only [one_mul] using htr)
+  rw [Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose] at hEig
   have hTP : ∑ i, (Kraus.tpGauge A Λ i)ᴴ * Kraus.tpGauge A Λ i = 1 :=
     Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint A Λ hΛ
-      (by simpa only [Kraus.mapLM_apply, hr, one_smul] using hEig)
+      (by simpa only [Kraus.mapLM_apply] using hEig)
   have hGauge : GaugeEquiv A (Kraus.tpGauge A Λ) := gaugeEquiv_tpGauge A Λ hΛ
   have hB : Kraus.IsNormal (Kraus.tpGauge A Λ) := isNormal_of_gaugeEquiv hA hGauge
   obtain ⟨N₀, hN₀⟩ :=

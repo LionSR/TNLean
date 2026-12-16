@@ -493,10 +493,10 @@ theorem pgvwc07_unital_stateVector_decomposition {d D : ℕ} [NeZero D]
   let : NeZero p := ⟨hpPos.ne'⟩
   have hIrr := isIrreducible_transferMap_of_unital_canonical A hU Λ hΛ hΛfix hUnique
   obtain ⟨_, Q, _, _, _, hQproj, hQsum, _, hcyclic⟩ :=
-    Kraus.exists_cyclic_decomposition_of_irreducible_schwarz
-      A hU Λ hΛ
-        (by simpa only [Kraus.adjointMap_apply, Kraus.transferMap_apply,
-          Matrix.conjTranspose_conjTranspose] using hΛfix) hIrr hγ hper
+    SchwarzMap.exists_cyclic_decomposition
+      (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A)
+      (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital A hU)
+      (Kraus.mapLM_isSchwarzMap A hU) hIrr hγ hper
   have hshift : ∀ k i, Q k * A i = A i * Q (k + 1) := by
     intro k i
     exact (Kraus.kraus_mul_cyclicProj A Q hQproj hQsum hcyclic i k).symm

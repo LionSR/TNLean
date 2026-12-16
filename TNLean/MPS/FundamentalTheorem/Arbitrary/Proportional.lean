@@ -128,7 +128,7 @@ private theorem spectralRadius_transferMap_smul_of_ne_zero {D : ℕ} (hD : D ≠
   · subst hc
     have h0 : Kraus.mapLM (ι := Fin d) (n := Fin D) ((0 : ℂ) • A) = 0 :=
       LinearMap.ext fun X => by simp
-    rw [h0, map_zero, spectrum.spectralRadius_zero]
+    rw [h0, map_zero, spectralRadius_zero]
     simp
   · exact spectralRadius_transferMap_smul c hc A
 
@@ -137,7 +137,7 @@ private theorem norm_eq_one_of_coe_nnnorm_sq_eq_one {c : ℂ} (h : (‖c‖₊ :
     ‖c‖ = 1 := by
   have h' : ‖c‖₊ ^ 2 = 1 := by exact_mod_cast h
   have h'' : ‖c‖ ^ 2 = 1 := by
-    rw [← coe_nnnorm, ← NNReal.coe_pow, h', NNReal.coe_one]
+    rw [← coe_nnNorm, ← NNReal.coe_pow, h', NNReal.coe_one]
   exact (pow_eq_one_iff_of_nonneg (norm_nonneg c) two_ne_zero).mp h''
 
 /-- A repeated-block relation, read across an equality of bond dimensions, is a gauge relation
@@ -197,7 +197,7 @@ theorem exists_periodic_class_decomposition {U : Type*} [Finite U] {DU : U → �
     have hNZ : NeZero (DU (rep j)) := by
       refine ⟨fun h0 => ?_⟩
       obtain ⟨i, hi⟩ := hlet (rep j)
-      exact hi (Matrix.ext fun a _ => absurd a.2 (by omega))
+      exact hi (Matrix.ext fun a _ => absurd a.isLt (by omega))
     exact exists_leftCanonical_periodic_scale_of_irreducible
       (Kraus.isIrreducibleFamily_of_isIrreducibleAction _ (hirr (rep j))) (hlet (rep j))
   choose R ζ per hζ hgauge hmpvR hper using hfam
@@ -284,7 +284,7 @@ reduction, summed over the subtype of the block set. -/
 theorem mpv_eq_sum_coe_sort_of_multiBlockCompression {ι : Type*} [DecidableEq ι]
     {DB : ℕ} {D : ι → ℕ} {S : Finset ι} {C : ∀ s, MPSTensor d (D s)} {B : MPSTensor d DB}
     (P : MultiBlockCompression B S C) {N : ℕ} (hN : 0 < N) (σ : Fin N → Fin d) :
-    mpv B σ = ∑ s : {s // s ∈ S}, mpv (C s.1) σ := by
+    mpv B σ = ∑ s : {s // s ∈ S}, mpv (C s.val) σ := by
   have hne : List.ofFn σ ≠ [] := by
     intro h0
     have h1 := congrArg List.length h0
@@ -312,17 +312,17 @@ private theorem forall_exists_isGaugeRelated_smul_of_eventually_core {DA DB : �
   push Not at hno
   -- All blocks of both tensors in one finite family.
   let U := {s // s ∈ S} ⊕ {t // t ∈ T}
-  let DU : U → ℕ := Sum.elim (fun s => D s.1) (fun t => D' t.1)
+  let DU : U → ℕ := Sum.elim (fun s => D s.val) (fun t => D' t.val)
   let CU : ∀ u, MPSTensor d (DU u) := fun u =>
     match u with
-    | Sum.inl s => C s.1
-    | Sum.inr t => C' t.1
+    | Sum.inl s => C s.val
+    | Sum.inr t => C' t.val
   have hirrU : ∀ u, Matrix.IsIrreducibleAction (CU u) := by
     rintro (s | t)
-    exacts [hirr s.1 s.2, hirr' t.1 t.2]
+    exacts [hirr s.val s.property, hirr' t.val t.property]
   have hletU : ∀ u, ∃ i, CU u i ≠ 0 := by
     rintro (s | t)
-    exacts [hlet s.1 s.2, hlet' t.1 t.2]
+    exacts [hlet s.val s.property, hlet' t.val t.property]
   obtain ⟨g, dim, R, per, cls, lam, hper, hnonrep, hlam, hmpv, hcls⟩ :=
     exists_periodic_class_decomposition CU hirrU hletU
   obtain ⟨N₁, hN₁⟩ := periodicBasis_nonzero_subfamily_eventuallyLinearlyIndependent R per hper
@@ -335,7 +335,7 @@ private theorem forall_exists_isGaugeRelated_smul_of_eventually_core {DA DB : �
   have hnoT : ∀ t : {t // t ∈ T}, cls (Sum.inr t) ≠ j0 := by
     intro t ht
     obtain ⟨c, hc, hg⟩ := hcls (Sum.inl ⟨s0, hs0⟩) (Sum.inr t) ht.symm
-    exact hno t.1 t.2 c hc hg
+    exact hno t.val t.property c hc hg
   -- The class coefficient of `C s0` vanishes along the multiples of the period.
   have hF : ∀ m, N₀ + N₁ + 1 ≤ m →
       ∑ s ∈ Finset.univ.filter (fun s : {s // s ∈ S} => cls (Sum.inl s) = j0),
@@ -352,9 +352,9 @@ private theorem forall_exists_isGaugeRelated_smul_of_eventually_core {DA DB : �
         lam (Sum.inr t) ^ N
     have hcomb : ∀ σ : Fin N → Fin d, ∑ j, (F j - c * G j) * mpv (R j) σ = 0 := by
       intro σ
-      have hA' := sum_fiber_pow_mul_mpv_eq_sum R (fun s : {s // s ∈ S} => C s.1)
+      have hA' := sum_fiber_pow_mul_mpv_eq_sum R (fun s : {s // s ∈ S} => C s.val)
         (fun s => cls (Sum.inl s)) (fun s => lam (Sum.inl s)) (fun s => hmpv (Sum.inl s)) σ
-      have hB' := sum_fiber_pow_mul_mpv_eq_sum R (fun t : {t // t ∈ T} => C' t.1)
+      have hB' := sum_fiber_pow_mul_mpv_eq_sum R (fun t : {t // t ∈ T} => C' t.val)
         (fun t => cls (Sum.inr t)) (fun t => lam (Sum.inr t)) (fun t => hmpv (Sum.inr t)) σ
       have hNpos : 0 < N := by omega
       rw [← mpv_eq_sum_coe_sort_of_multiBlockCompression P hNpos] at hA'
@@ -438,7 +438,7 @@ theorem IsSpectrallyPeriodic.period_eq_of_isGaugeRelated_smul {D₁ D₂ m m' : 
   rw [← he, spectralRadius_transferMap_smul_of_ne_zero hD₂, hC'.spectral_radius_one,
     hC.spectral_radius_one, mul_one] at hr
   have hb := norm_eq_one_of_coe_nnnorm_sq_eq_one hr
-  have hper := peripheralEigenvalues_conj_cross e (Kraus.mapLM (a • C))
+  have hper := peripheralEigenvalues_conj e (Kraus.mapLM (a • C))
   rw [← he, show Kraus.mapLM (ι := Fin d) (n := Fin D₂) ((a * c / a') • (a' • C')) =
       Kraus.mapLM (ι := Fin d) (n := Fin D₂) (a' • C') from
       transferMap_smul_eq_of_norm_eq_one _ _ hb, hC'.peripheral_eq, hC.peripheral_eq] at hper
@@ -473,7 +473,7 @@ theorem exists_equiv_isGaugeRelated_smul_of_eventually_mpv_eq_pow_mul {DA DB : �
     (hirr' : ∀ t ∈ T, Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t ∈ T, ∃ i, C' t i ≠ 0)
     {lam : ℂ} (hlam : lam ≠ 0)
     (h : ∀ᶠ N in Filter.atTop, ∀ σ : Fin N → Fin d, mpv A σ = lam ^ N * mpv B σ) :
-    ∃ τ : {s // s ∈ S} ≃ {t // t ∈ T}, ∀ s, IsGaugeRelated (C s.1) (lam • C' (τ s).1) := by
+    ∃ τ : {s // s ∈ S} ≃ {t // t ∈ T}, ∀ s, IsGaugeRelated (C s.val) (lam • C' (τ s).val) := by
   classical
   obtain ⟨P⟩ := hP
   obtain ⟨Q⟩ := hQ

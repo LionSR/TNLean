@@ -24,7 +24,7 @@ import Mathlib.Analysis.Normed.Ring.Units
 import TNLean.MPS.Symmetry.ContinuousFamily.ContinuousStationaryDensity
 import TNLean.MPS.Symmetry.OnSite.StationaryDensitySymmetry
 import QICLean.Analysis.Support.Compression
-import QICLean.Channel.Irreducible.FromSpectral
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.KoashiImoto.MeanErgodicProjection
 import Mathlib.Tactic.Abel
@@ -106,9 +106,9 @@ theorem adjointMap_compression_lift
   have hInv := Kraus.lowerZero_of_posSemidef_fixedPoint
     (fun i => (B i)ᴴ) σ hσ hfix'
   have hP : IsOrthogonalProjection (K * Kᴴ) := by
-    simpa only [Kraus.stationaryProj, ← hsupport] using hInv.1
+    simpa only [← hsupport] using hInv.1
   have hLower : ∀ i, (1 - K * Kᴴ) * (B i)ᴴ * (K * Kᴴ) = 0 := by
-    simpa only [Kraus.stationaryProj, ← hsupport] using hInv.2
+    simpa only [← hsupport] using hInv.2
   have hCorner := Kraus.lowerZero_implies_invariance
     (fun i => (B i)ᴴ) (K * Kᴴ) hP hLower (K * Z * Kᴴ)
   have hC : Kraus.adjointMap A Z = Kᴴ * Kraus.adjointMap B (K * Z * Kᴴ) * K := by
@@ -608,8 +608,9 @@ theorem MPSTensor.isIrreducibleMap_of_unital_support_compression
       Matrix.conjTranspose_conjTranspose, Kraus.adjointMapLM_apply, Kraus.adjointMap_apply]
   have hIrr : IsIrreducibleMap (Kraus.adjointMapLM A) := by
     rw [← hAdj]
-    apply isIrreducibleMap_of_channel_posDef_fixedPoint_unique _
-      (Kraus.isChannel_mapLM _ hTP) ρ hρpd (by rw [hAdj]; exact hρfix)
+    have hChAdj := Kraus.isChannel_mapLM _ hTP
+    apply isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique _
+      hChAdj.pos hChAdj.tp ρ hρpd (by rw [hAdj]; exact hρfix)
     intro Z _ hZ
     have hNorm : Kraus.adjointMap A (Z + (1 - Z.trace) • ρ) =
         Z + (1 - Z.trace) • ρ := by

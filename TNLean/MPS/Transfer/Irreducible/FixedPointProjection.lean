@@ -202,7 +202,7 @@ theorem exists_twoBlock_decomp_of_posSemidef_fixedPoint_strict
   have hρ_fix' : Kraus.map A ρ = ρ := by
     simpa [Kraus.map, Kraus.transferMap_apply] using hρ_fix
   have hP_inv : IsOrthogonalProjection P ∧ (∀ i : Fin d, (1 - P) * A i * P = 0) := by
-    simpa [P, Kraus.stationaryProj] using
+    simpa [P] using
       (Kraus.lowerZero_of_posSemidef_fixedPoint A ρ hρ_psd hρ_fix')
   -- Step 2: P ≠ 0 from ρ ≠ 0
   have hP0 : P ≠ 0 := hρ_psd.supportProj_ne_zero_of_ne_zero hρ_ne

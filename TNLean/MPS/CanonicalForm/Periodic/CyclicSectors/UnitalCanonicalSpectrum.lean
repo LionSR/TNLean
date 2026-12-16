@@ -3,8 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.FromSpectral
-import QICLean.Channel.Peripheral.Irreducible.GroupStructure
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import QICLean.Channel.Peripheral.Projection.JordanBlocks
 import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
 import TNLean.MPS.Tensor.Defs
@@ -56,33 +56,11 @@ theorem isIrreducible_transferMap_of_unital_canonical
     IsIrreducibleMap (Kraus.mapLM A) := by
   have hOne : Kraus.mapLM A 1 = 1 := by
     simpa only [Kraus.transferMap_apply, Matrix.mul_one] using hU
-  -- The Kraus witness of the spectral criterion is numbered by `Fintype.equivFin`.
-  let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  apply isIrreducibleMap_of_hasSpectralProperties
-  refine ⟨{
-    n := Fintype.card α
-    K := Kraus.reindexPhysical e A
-    map_eq := (Kraus.transferMap_reindexPhysical_equiv e A).symm
-    ρ := 1
-    σ := Λ
-    r := 1
-    ρ_posDef := Matrix.PosDef.one
-    σ_posDef := hΛ
-    hr_pos := zero_lt_one
-    right_eig := ?_
-    left_eig := ?_
-    unique_psd_eigenvector := ?_
-    spectralRadius_eq := ?_ }⟩
-  · simpa only [Complex.ofReal_one, one_smul] using hOne
-  · have h : Kraus.mapLM (Kraus.reindexPhysical e fun i => (A i)ᴴ) Λ = Λ := by
-      rw [Kraus.transferMap_reindexPhysical_equiv]
-      exact hΛfix
-    rw [Complex.ofReal_one, one_smul]
-    exact h
-  · intro X _ hX
-    exact hUnique X (by simpa only [Complex.ofReal_one, one_smul] using hX)
-  · simpa only [spectralRadius_eq_of_unital, AlgEquiv.spectrum_eq,
-      ENNReal.ofReal_one] using unital_spectralSup_eq_one A hOne
+  exact isIrreducibleMap_of_positive_posDef_eigenvectors_unique
+    (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) zero_lt_one
+    Matrix.PosDef.one (by simpa only [Complex.ofReal_one, one_smul] using hOne)
+    hΛ (by rw [Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose]; simpa using hΛfix)
+    (fun X _ hX => hUnique X (by simpa only [Complex.ofReal_one, one_smul] using hX))
 
 /-- The peripheral eigenvalue count in PGVWC07 Theorem 5 supplies a positive
 period and a primitive generator of the actual unital transfer spectrum.
@@ -98,15 +76,12 @@ theorem exists_peripheral_generator_of_unital_canonical
       peripheralEigenvalues (Kraus.mapLM A) =
         Set.range (fun k : Fin p => γ ^ k.val) := by
   have hIrr := isIrreducible_transferMap_of_unital_canonical A hU Λ hΛ hΛfix hUnique
-  obtain ⟨m, γ, hm, hγ, hper⟩ :=
-    PeripheralSpectrum.peripheral_eigenvalues_cyclic_structure A hU Λ hΛ
-      (by simpa only [Kraus.adjointMap_apply, Kraus.transferMap_apply,
-        Matrix.conjTranspose_conjTranspose] using hΛfix) hIrr
-  have hper' : peripheralEigenvalues (Kraus.mapLM A) =
-      Set.range (fun k : Fin m => γ ^ k.val) := by
-    rw [hper]
-    ext z
-    simp only [Set.mem_ofPred_eq, Set.mem_range, eq_comm]
+  obtain ⟨m, hm, -, hper', -⟩ := SchwarzMap.wolf_theorem_6_6
+    (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A)
+    (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital A hU)
+    (Kraus.mapLM_isSchwarzMap A hU) hIrr
+  let γ : ℂ := Complex.exp (2 * ↑Real.pi * Complex.I / ↑m)
+  have hγ : IsPrimitiveRoot γ m := Complex.isPrimitiveRoot_exp m hm.ne'
   have hinj : Function.Injective (fun k : Fin m => γ ^ k.val) := by
     intro i j hij
     exact Fin.ext (hγ.pow_inj i.isLt j.isLt hij)
@@ -140,9 +115,8 @@ theorem peripheral_genEigenspace_finrank_eq_one_of_unital_canonical
       exact Module.End.mem_eigenspace_iff.mpr (sub_eq_zero.mp (by simpa using h))
     · exact Module.End.eigenspace_le_maxGenEigenspace
   rw [hSpace]
-  exact PeripheralSpectrum.peripheral_eigenvalue_multiplicity_one A hU Λ hΛ
-    (by simpa only [Kraus.adjointMap_apply, Kraus.transferMap_apply,
-      Matrix.conjTranspose_conjTranspose] using hΛfix)
+  exact SchwarzMap.peripheral_eigenspace_finrank_eq_one
+    (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) hOne (Kraus.mapLM_isSchwarzMap A hU)
     (isIrreducible_transferMap_of_unital_canonical A hU Λ hΛ hΛfix hUnique) hμ
 
 end MPSTensor

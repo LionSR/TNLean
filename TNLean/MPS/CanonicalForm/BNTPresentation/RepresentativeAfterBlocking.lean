@@ -189,12 +189,14 @@ theorem exists_block_normal_sectors_fixedPoints (A : MPTensor α (Fin D)) :
   have hfixed : ∀ j, ∃ σ : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ,
       σ.PosDef ∧ σ.trace = 1 ∧ Kraus.mapLM (P.basis j) σ = σ := by
     intro j
+    have : NeZero (P.basisDim j) := ⟨(hdim j).ne'⟩
     obtain ⟨σ, hmem, hpos, hfix, _⟩ :=
-      IsChannel.exists_unique_density_fixedPoint_of_irreducible
+      IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible
         (Kraus.mapLM (P.basis j))
-        (Kraus.isChannel_mapLM (P.basis j) (hleft j))
+        (Kraus.isPositiveMap_mapLM (P.basis j))
+        (Kraus.isTracePreservingMap_mapLM_of_isTP (P.basis j) (hleft j))
         (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily (P.basis j)
-          (hnormal j).no_invariant_proj) (hdim j)
+          (hnormal j).no_invariant_proj)
     exact ⟨σ, hpos, hmem.2, hfix⟩
   choose σ hpos htr hfix using hfixed
   refine ⟨p, hp, P, σ, heq, fun j => (hnormal j).isNormal, hleft, hpos, htr, hfix, ?_⟩

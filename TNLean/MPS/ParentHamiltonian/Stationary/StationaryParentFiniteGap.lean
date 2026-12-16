@@ -223,8 +223,8 @@ theorem exists_stationary_density_tensorOfPhysicalIsometry
   have hChannel := Kraus.isChannel_mapLM (tensorOfPhysicalIsometry V)
     (isLeftCanonical_tensorOfPhysicalIsometry V hV)
   obtain ⟨ρ, ⟨hρ, htr⟩, _hSupport, hFix⟩ :=
-    hChannel.exists_fixed_density_of_preserves_compression
-      (E := Kraus.mapLM (tensorOfPhysicalIsometry V)) (P := 1)
+    IsPositiveMap.exists_fixed_density_of_preserves_compression
+      (E := Kraus.mapLM (tensorOfPhysicalIsometry V)) hChannel.pos hChannel.tp (P := 1)
       ⟨Matrix.isHermitian_one, one_mul _⟩ one_ne_zero (fun X => by simp)
   exact ⟨ρ, hρ, htr, hFix⟩
 

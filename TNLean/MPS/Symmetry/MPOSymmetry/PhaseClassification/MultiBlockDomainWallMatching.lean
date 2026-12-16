@@ -316,8 +316,8 @@ private theorem supportProj_invariant_of_adjointMap_fixed {d k E : ℕ} {b : MPS
   have h0 := Kraus.lowerZero_of_posSemidef_fixedPoint (fun i ↦ (b i)ᴴ) τ hτPSD
     (by simpa only [Kraus.map_apply, Matrix.conjTranspose_conjTranspose,
       Kraus.adjointMap_apply] using hτFix)
-  refine ⟨by simpa only [Kraus.stationaryProj, ← hSupp] using h0.1, fun i ↦ by
-    simpa only [Kraus.stationaryProj, ← hSupp, Matrix.conjTranspose_mul, Matrix.conjTranspose_sub,
+  refine ⟨by simpa only [← hSupp] using h0.1, fun i ↦ by
+    simpa only [← hSupp, Matrix.conjTranspose_mul, Matrix.conjTranspose_sub,
       Matrix.conjTranspose_one, Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_zero,
       Matrix.mul_assoc] using congrArg Matrix.conjTranspose (h0.2 i),
     by rw [hSupp]; exact hτPSD.supportProj_mul_self,

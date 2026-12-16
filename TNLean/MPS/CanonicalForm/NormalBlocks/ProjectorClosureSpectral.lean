@@ -10,7 +10,7 @@ import QICLean.Channel.Irreducible.InvariantProjection
 import QICLean.Kraus.Transfer
 import TNLean.MPS.Transfer.Scaling
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import QICLean.Channel.Irreducible.PerronFrobenius
+import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Channel.Irreducible.SpectralRadius
 
 /-!
@@ -67,7 +67,7 @@ tensor `B` is irreducible.
 Accordingly, `A` has no nontrivial `p`-periodic vectors if for every such
 corner `B` and every positive eigenvalue `r` of `Kraus.mapLM B` with
 positive-definite eigenvector — by Wolf Theorem 6.3(4)
-(`spectralRadius_eq_of_posDef_eigenvector_of_irreducible_cp`) this `r` is the
+(`spectralRadius_eq_of_posDef_eigenvector_of_positive`) this `r` is the
 spectral radius of `Kraus.mapLM B` — every eigenvalue of `Kraus.mapLM B` of
 modulus `r` equals `r`.  After rescaling by `r^{-1/2}` this says the corner
 transfer map has no peripheral eigenvalue besides `1`, which is the source's
@@ -299,9 +299,9 @@ theorem exists_posDef_transferMap_eigenvector_of_irreducible {n : ℕ}
   have hne : Kraus.mapLM (ι := α) (n := Fin n) B ≠ 0 := by
     simpa only using
       Kraus.mapLM_ne_zero_of_exists_ne_zero B hB
-  obtain ⟨ρ, r, hρ, hr, hEig⟩ :=
-    exists_posDef_eigenvector_of_irreducible_cp (Kraus.mapLM (ι := α) (n := Fin n) B)
-      (Kraus.isCPMap_mapLM B)
+  obtain ⟨ρ, r, -, hr, hρ, hEig, -⟩ :=
+    exists_posDef_eigenvector_of_irreducible_positive_of_ne_zero
+      (Kraus.mapLM (ι := α) (n := Fin n) B) (Kraus.isPositiveMap_mapLM B)
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hIrr) hne
   exact ⟨ρ, r, hρ, hr, hEig⟩
 
@@ -313,7 +313,7 @@ different from, that eigenvalue.
 
 Rescaling the tensor by `r^{-1/2}` rescales the transfer map by `r⁻¹`, so the
 positive-definite eigenvector becomes a fixed point. Irreducibility and Wolf
-Theorem 6.3(4) (`spectralRadius_eq_of_posDef_eigenvector_of_irreducible_cp`)
+Theorem 6.3(4) (`spectralRadius_eq_of_posDef_eigenvector_of_positive`)
 then identify its eigenvalue `1` with the spectral radius. The peripheral
 eigenvalues are therefore the eigenvalues of modulus one; the uniqueness
 hypothesis forces this set to be `{1}`. Together with irreducibility, these are
@@ -348,11 +348,10 @@ theorem isNormalTensor_invSqrt_smul_of_unique_peripheral {n : ℕ} [NeZero n]
     isIrreducibleFamily_smul hc_ne B hIrr
   refine ⟨hIrrScaled, ?_, ?_⟩
   · simpa using
-      (spectralRadius_eq_of_posDef_eigenvector_of_irreducible_cp
+      (spectralRadius_eq_of_posDef_eigenvector_of_positive
         (Kraus.mapLM (ι := α) (n := Fin n)
           (fun i => (((Real.sqrt r : ℝ) : ℂ))⁻¹ • B i))
-        (Kraus.isCPMap_mapLM _)
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _ hIrrScaled)
+        (Kraus.isPositiveMap_mapLM _)
         ρ 1 hρ (by norm_num) (by simpa using hfix))
   · refine isPrimitive_of_unique_norm_one _ ρ hfix hρ_ne ?_
     intro μ hμ hμnorm

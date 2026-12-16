@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.StationarySupport
+import QICLean.Channel.Irreducible.Ergodicity
 import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
 import TNLean.MPS.RFP.PhysicalObservableRealization
 import QICLean.Algebra.Combinatorics.FinSumPermutation
@@ -201,7 +201,7 @@ theorem directSumSectorCompression_transferMap_pow
   induction n generalizing X with
   | zero => simp
   | succ n ih =>
-      rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply,
+      rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp,
         ih, directSumSectorCompression_transferMap]
 
 /-- The operator trace of a sector-supported rank-one map is the matrix trace
@@ -230,7 +230,7 @@ private theorem trace_mul_pow_apply_of_traceAdjointMap_hasEigenvector
   induction n with
   | zero => simp
   | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply, ← Matrix.trace_traceAdjointMap_mul,
+      rw [pow_succ', mul_apply_eq_comp, ← Matrix.trace_traceAdjointMap_mul,
         hl.apply_eq_smul, Matrix.smul_mul, Matrix.trace_smul, ih,
         pow_succ]
       ring
@@ -271,10 +271,10 @@ theorem not_isPositiveGapPhysicalCID_basisDirectSum_of_basis_spectral_pair
   have hIrr : IsIrreducibleMap E :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily
       (P.basis j) (hCF.basis_irreducible j)
-  let ρ := Channel.stationaryState E hCh hIrr (hCF.basis_dim_pos j)
-  have hρ := Channel.stationaryState_spec hCh hIrr (hCF.basis_dim_pos j)
-  have hρ_trace : Matrix.trace ρ = 1 := hρ.1.2
-  have hρ_fixed : E ρ = ρ := hρ.2.2
+  obtain ⟨ρ, hρ_mem, -, hρ_fixed, -⟩ :=
+    IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible E
+      hCh.pos hCh.tp hIrr
+  have hρ_trace : Matrix.trace ρ = 1 := hρ_mem.2
   obtain ⟨L, hL_pos, _, hObs⟩ :=
     hCF.exists_basis_physicalObservableTransfer_rankOne_le_three_totalDim_pow_five
   obtain ⟨O₁, hO₁⟩ := hObs j ρ l
@@ -317,7 +317,7 @@ theorem not_isPositiveGapPhysicalCID_basisDirectSum_of_basis_spectral_pair
               (B := P.basis) (j := j) n₁ X]
         exact trace_mul_pow_apply_of_traceAdjointMap_hasEigenvector E hl n₁ _
       have hρ_pow : (E ^ n₂) ρ = ρ := by
-        rw [Module.End.pow_apply]
+        rw [pow_apply_eq_iterate]
         exact Function.IsFixedPt.iterate hρ_fixed n₂
       have hmid : directSumSectorCompression P.basisDim j
           (((Kraus.mapLM (directSumTensor P.basis)) ^ n₂)
@@ -379,10 +379,10 @@ theorem exists_basis_physicalObservables_expectation_eq_trace_mul_transferMap_po
   have hIrr : IsIrreducibleMap E :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily
       (P.basis j) (hCF.basis_irreducible j)
-  let ρ := Channel.stationaryState E hCh hIrr (hCF.basis_dim_pos j)
-  have hρ := Channel.stationaryState_spec hCh hIrr (hCF.basis_dim_pos j)
-  have hρ_trace : Matrix.trace ρ = 1 := hρ.1.2
-  have hρ_fixed : E ρ = ρ := hρ.2.2
+  obtain ⟨ρ, hρ_mem, -, hρ_fixed, -⟩ :=
+    IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible E
+      hCh.pos hCh.tp hIrr
+  have hρ_trace : Matrix.trace ρ = 1 := hρ_mem.2
   obtain ⟨L, hL_pos, _, hObs⟩ :=
     hCF.exists_basis_physicalObservableTransfer_rankOne_le_three_totalDim_pow_five
   obtain ⟨O₁, hO₁⟩ := hObs j ρ u
@@ -423,7 +423,7 @@ theorem exists_basis_physicalObservables_expectation_eq_trace_mul_transferMap_po
             (B := P.basis) (j := j) n₁ X]
       exact (Matrix.trace_traceAdjointMap_mul (E ^ n₁) u _).symm
     have hρ_pow : (E ^ n₂) ρ = ρ := by
-      rw [Module.End.pow_apply]
+      rw [pow_apply_eq_iterate]
       exact Function.IsFixedPt.iterate hρ_fixed n₂
     have hmid : directSumSectorCompression P.basisDim j
         (((Kraus.mapLM (directSumTensor P.basis)) ^ n₂)
@@ -484,7 +484,7 @@ theorem isTransferIdempotent_basisDirectSum_of_isPositiveGapBNTZCL
     have hEq := hZCL.2.1 L L O₁ O₂ 1 2 2 1 hL_pos hL_pos
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     rw [hExpectation 1 2, hExpectation 2 1] at hEq
-    simpa [pow_one, pow_two, Module.End.mul_apply] using hEq.symm
+    simpa [pow_one, pow_two, mul_apply_eq_comp] using hEq.symm
   · rw [hZCL.2.2 j j' hEq]
     exact IsIdempotentElem.zero
 

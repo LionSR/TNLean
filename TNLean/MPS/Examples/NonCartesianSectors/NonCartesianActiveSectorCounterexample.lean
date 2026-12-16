@@ -294,9 +294,8 @@ private theorem exists_scalar_and_leftCanonical_normalTensor_representations :
           ((Module.End.toContinuousLinearMap (Matrix (Fin 2) (Fin 2) ℂ))
             (Kraus.mapLM A)) = 1 := by
     simpa using
-      (spectralRadius_eq_of_posDef_eigenvector_of_irreducible_cp
-        (Kraus.mapLM A) (Kraus.isCPMap_mapLM A)
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hAIrr)
+      (spectralRadius_eq_of_posDef_eigenvector_of_positive
+        (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A)
         rho 1 hrho (by norm_num) (by simpa using hfix))
   obtain ⟨sigma, _, _, hLeft, hGauge, _⟩ :=
     MPSTensor.exists_tpGauge_of_irreducible_spectralRadius_one hAIrr hRadius

@@ -164,7 +164,8 @@ theorem exists_normalGauge_of_isNormal {A : MPSTensor d D} (hA : Kraus.IsNormal 
   have h1 : Module.End.HasEigenvalue (Kraus.mapLM B') 1 :=
     hasEigenvalue_of_eigenvector_eq _ 1 ρ (by rw [one_smul, hfix]) (Matrix.PosDef.isUnit hρ).ne_zero
   have hle1 : ∀ ν, Module.End.HasEigenvalue (Kraus.mapLM B') ν → ‖ν‖ ≤ 1 :=
-    fun ν hν => Kraus.eigenvalue_norm_le_one_of_isTP B' hTP ν hν
+    fun ν hν => (Kraus.isPositiveMap_mapLM B').eigenvalue_norm_le_one_of_tracePreserving
+      (Kraus.isTracePreservingMap_mapLM_of_isTP B' hTP) ν hν
   have hcl : c * lam₁ = 1 := by
     have hmem := (heig lam₁).1 hlam₁
     refine hNB'.primitive_transfer.unique_peripheral _ hmem (le_antisymm (hle1 _ hmem) ?_)

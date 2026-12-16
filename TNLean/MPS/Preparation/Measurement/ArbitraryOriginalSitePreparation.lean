@@ -122,10 +122,12 @@ theorem exists_divisor_normal_sectors_fixedPoints {d D : ℕ} [NeZero d]
   have hfixed : ∀ j, ∃ σ : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ,
       σ.PosDef ∧ σ.trace = 1 ∧ Kraus.mapLM (P.basis j) σ = σ := fun j ↦ by
     let : NeZero (P.basisDim j) := ⟨(hPdim j).ne'⟩
-    obtain ⟨σ, hmem, hpos, hfix, _⟩ := IsChannel.exists_unique_density_fixedPoint_of_irreducible
-      (Kraus.mapLM (P.basis j)) (Kraus.isChannel_mapLM (P.basis j) (hPleft j))
-      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily (P.basis j)
-        (hPnorm j).no_invariant_proj) (hPdim j)
+    obtain ⟨σ, hmem, hpos, hfix, _⟩ :=
+      IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible
+        (Kraus.mapLM (P.basis j)) (Kraus.isPositiveMap_mapLM (P.basis j))
+        (Kraus.isTracePreservingMap_mapLM_of_isTP (P.basis j) (hPleft j))
+        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily (P.basis j)
+          (hPnorm j).no_invariant_proj)
     exact ⟨σ, hpos, hmem.2, hfix⟩
   choose σ hpos htr hfix using hfixed
   have hSameP : SameMPV₂Pos (toTensorFromBlocks μ' C) P.toTensor :=

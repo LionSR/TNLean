@@ -5,6 +5,8 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
 
 /-!
@@ -323,21 +325,13 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_multiBlock
 private theorem tendsto_inner_mpvState_self_of_isNormal_isUnital {d D : ℕ} [NeZero D]
     {A : MPSTensor d D} (hNorm : Kraus.IsNormal A) (hU : Kraus.IsUnital A) :
     Tendsto (fun N ↦ ⟪mpvState A N, mpvState A N⟫_ℂ) atTop (𝓝 1) := by
-  have hLetter : ∃ i, A i ≠ 0 := by
-    by_contra! h0; have h1 := Kraus.map_one_of_isUnital A hU
-    simp only [Kraus.map_apply, h0, Matrix.zero_mul, Finset.sum_const_zero] at h1
-    exact one_ne_zero h1.symm
-  obtain ⟨Λ, r, hΛ, _, hEig⟩ := Kraus.exists_posDef_adjoint_eigenvector A
+  obtain ⟨Λ, hΛ, hEig⟩ := SchwarzMap.exists_posDef_traceAdjoint_fixedPoint (Kraus.mapLM A)
+    (Kraus.isPositiveMap_mapLM A) (Kraus.map_one_of_isUnital _ hU)
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
-      (isIrreducibleFamily_of_isNormal _ hNorm)) hLetter
-  have hr : (r : ℂ) = 1 := mul_right_cancel₀ hΛ.trace_pos.ne' (by
-    have htr := (Kraus.trace_mul_mapLM_adjoint A rfl Λ 1).symm
-    have h1 : Kraus.mapLM A 1 = 1 := Kraus.map_one_of_isUnital _ hU
-    rw [h1, hEig, Matrix.mul_one, Matrix.mul_one, Matrix.trace_smul, smul_eq_mul] at htr
-    simpa only [one_mul] using htr)
+      (isIrreducibleFamily_of_isNormal _ hNorm))
+  rw [Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose] at hEig
   have hTP : ∑ i, (Kraus.tpGauge A Λ i)ᴴ * Kraus.tpGauge A Λ i = 1 :=
-    Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint A Λ hΛ
-      (by simpa only [hr, one_smul] using hEig)
+    Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint A Λ hΛ hEig
   have hG := gaugeEquiv_tpGauge A Λ hΛ
   have hNT : IsNormalTensor A := IsNormalTensor.of_gaugeEquiv
     (isNormalTensor_of_isNormal_leftCanonical _ (isNormal_of_gaugeEquiv hNorm hG) hTP) hG

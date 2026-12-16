@@ -10,7 +10,8 @@ import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 import TNLean.MPS.Transfer.Correlation.StringOrderAux
 import TNLean.Tactic.MatrixReciprocalSmul
 import TNLean.MPS.Tensor.Physical.PhysicalRotation
-import QICLean.Channel.Irreducible.KrausSetup
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 
 /-!
 # Degeneracy of the entanglement spectrum in a symmetry-protected phase
@@ -297,14 +298,10 @@ theorem exists_posDef_adjoint_fixedPoint_of_isInjective_unital
     (hA : Kraus.IsInjective A) (hNorm : Kraus.mapLM A 1 = 1) :
     ∃ Λ : Matrix (Fin D) (Fin D) ℂ,
       Λ.PosDef ∧ Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ := by
-  obtain ⟨Λ, r, hΛ, _, hEig⟩ := Kraus.exists_posDef_adjoint_eigenvector A
-    (Kraus.injective_implies_irreducibleCP A hA)
-    (exists_apply_ne_zero_of_isNormal hA.isNormal)
-  have hTrace := Kraus.trace_mul_mapLM_adjoint A rfl Λ 1
-  have htr : Λ.trace ≠ 0 := hΛ.trace_pos.ne'
-  have hr : (r : ℂ) = 1 := mul_right_cancel₀ htr (by
-    simpa [hNorm, hEig, Matrix.trace_smul, smul_eq_mul] using hTrace.symm)
-  exact ⟨Λ, hΛ, by simpa [hr] using hEig⟩
+  obtain ⟨Λ, hΛ, hEig⟩ := SchwarzMap.exists_posDef_traceAdjoint_fixedPoint (Kraus.mapLM A)
+    (Kraus.isPositiveMap_mapLM A) hNorm (Kraus.injective_implies_irreducibleCP A hA)
+  rw [Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose] at hEig
+  exact ⟨Λ, hΛ, hEig⟩
 
 /-- A unitary physical rotation of a unital injective tensor, when it is a
 virtual gauge change, is implemented by a unitary bond matrix. Source:
