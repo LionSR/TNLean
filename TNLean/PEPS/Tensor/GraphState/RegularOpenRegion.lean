@@ -3,6 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import TNLean.PEPS.Tensor.Region.OpenRegionContraction
 import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
 
@@ -95,7 +97,7 @@ theorem regionIncidentWeight_translation
   apply Finset.prod_congr rfl
   intro w _
   simp only [regularLabelTranslation_apply, Equiv.symm_apply_apply]
-  exact ha g w.1 _ (σ w)
+  exact ha g w.val _ (σ w)
 
 /-- Source: SCP10, region contraction in the proof of Theorem 6.9, lines 1935–1980.
 The genuine open-region tensor is invariant under simultaneous left translation of
@@ -163,8 +165,8 @@ theorem matrix_mul_regularBoundaryProjector_of_translation
     simpa only [regularBoundaryRepresentation_apply] using hM g⁻¹ σ y
   have hid := (regularBoundaryRepresentation (G := G) (n + 1)).averageMap_id _ hi
   have hvec : regularBoundaryProjector (n + 1) *ᵥ (fun y => M σ y) = fun y => M σ y := by
-    simpa only [regularBoundaryProjector, ← Matrix.toLin'_apply,
-      Matrix.toLin'_toMatrix'] using hid
+    simpa only [regularBoundaryProjector, ← Matrix.mulVecLin_apply,
+      LinearMap.mulVecLin_toMatrix'] using hid
   rw [Matrix.mul_apply]
   calc
     _ = ∑ y, regularBoundaryProjector (n + 1) x y * M σ y := by
@@ -307,3 +309,96 @@ theorem mul_regularPhysicalCutMatrix_eq_ite_of_openRegion_eigen
 end TNLean.PEPS
 
 end
+
+section LocalGramExpansion
+
+open ManyBody (Edge)
+
+open scoped BigOperators Matrix
+
+namespace TNLean.PEPS
+
+variable {V : Type*} [Fintype V] [LinearOrder V]
+variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
+
+/-- The local physical pairing of two virtual configurations at one vertex.
+Source: SCP10, local isometric contraction in the proof of Theorem 6.9,
+lines 2062–2072. -/
+noncomputable def tensorSiteGram (A : Tensor Γ d) (v : V)
+    (η θ : (e : IncidentEdge Γ v) → Fin (A.bondDim e.val)) : ℂ :=
+  ∑ s : Fin d, star (A.component v η s) * A.component v θ s
+
+omit [Fintype V] in
+/-- Summing the physical configurations factors the pairing of the region vertex
+products into their individual site Gram kernels. -/
+theorem sum_star_regionIncidentWeight_mul
+    (A : Tensor Γ d) (R : Finset V) (η θ : RegionIncidentConfig A R) :
+    (∑ σ : RegionPhysicalConfig (d := d) R,
+      star (regionIncidentWeight A R η σ) * regionIncidentWeight A R θ σ) =
+      ∏ w : {w : V // w ∈ R}, tensorSiteGram A w.val
+        (fun e => η ⟨e.val, isRegionIncidentEdge_of_regionVertex R w e⟩)
+        (fun e => θ ⟨e.val, isRegionIncidentEdge_of_regionVertex R w e⟩) := by
+  classical
+  simp only [regionIncidentWeight, star_prod, ← Finset.prod_mul_distrib, tensorSiteGram]
+  exact (Fintype.prod_sum (fun (w : {w : V // w ∈ R}) (s : Fin d) =>
+    star (A.component w.val
+      (fun e => η ⟨e.val, isRegionIncidentEdge_of_regionVertex R w e⟩) s) *
+    A.component w.val (fun e => θ ⟨e.val, isRegionIncidentEdge_of_regionVertex R w e⟩) s)).symm
+
+/-- Source: SCP10, proof of Theorem 6.9, lines 1935–1957 and 2062–2072.
+The Gram matrix of the actual open-region map is the double contraction of its
+incident bond labels, with each physical sum replaced by a site Gram kernel. -/
+theorem openRegionCoefficientMatrix_gram_apply
+    (A : Tensor Γ d) (R : Finset V) (μ ν : RegionBoundaryConfig A R) :
+    ((openRegionCoefficientMatrix A R).conjTranspose *
+        openRegionCoefficientMatrix A R) μ ν =
+      ∑ η : RegionIncidentConfig A R, ∑ θ : RegionIncidentConfig A R,
+        if regionIncidentBoundaryLabel A R η = μ ∧
+            regionIncidentBoundaryLabel A R θ = ν then
+          ∏ w : {w : V // w ∈ R}, tensorSiteGram A w.val
+            (fun e => η ⟨e.val, isRegionIncidentEdge_of_regionVertex R w e⟩)
+            (fun e => θ ⟨e.val, isRegionIncidentEdge_of_regionVertex R w e⟩)
+        else 0 := by
+  classical
+  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply,
+    openRegionCoefficientMatrix, openRegionWeight, star_sum,
+    Finset.sum_mul, Finset.mul_sum]
+  rw [Fintype.sum_reverse_three]
+  apply Finset.sum_congr₂
+  intro η _ θ _
+  by_cases hη : regionIncidentBoundaryLabel A R η = μ <;>
+    by_cases hθ : regionIncidentBoundaryLabel A R θ = ν <;>
+    simp only [hη, hθ, true_and, false_and, and_false, ite_true, ite_false,
+      star_zero, mul_zero, zero_mul, Finset.sum_const_zero]
+  exact sum_star_regionIncidentWeight_mul A R η θ
+
+/-- Group coordinates for the configurations of the edges touching a region. -/
+noncomputable def regularRegionIncidentConfigEquiv
+    {G : Type*} [Group G] [Fintype G]
+    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (R : Finset V) :
+    ({f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G) ≃
+      RegionIncidentConfig (groupBondTensor a) R :=
+  Equiv.piCongrRight fun _ => Fintype.equivFin G
+
+omit [Fintype V] in
+/-- Decoding the fixed boundary in an incident configuration gives its group restriction. -/
+theorem regionIncidentBoundaryLabel_regular_iff
+    {G : Type*} [Group G] [Fintype G]
+    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (R : Finset V)
+    {b : ℕ} (e : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} ≃ Fin b)
+    (η : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G) (x : Fin b → G) :
+    regionIncidentBoundaryLabel (groupBondTensor a) R
+        (regularRegionIncidentConfigEquiv a R η) = regularRegionBoundaryConfigEquiv a R e x ↔
+      (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
+        η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = fun f => x (e f) := by
+  constructor
+  · intro h
+    funext f
+    exact (Fintype.equivFin G).injective (congrFun h f)
+  · intro h
+    funext f
+    exact congrArg (Fintype.equivFin G) (congrFun h f)
+
+end TNLean.PEPS
+
+end LocalGramExpansion

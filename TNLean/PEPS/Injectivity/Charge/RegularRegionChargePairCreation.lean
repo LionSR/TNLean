@@ -7,7 +7,7 @@ import TNLean.PEPS.Injectivity.Charge.RegularChargePair
 import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargeMotion
-import TNLean.PEPS.Injectivity.Regular.RegularRegionProjectorCoordinates
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 
 /-!
 # Charge-pair preparation in the actual internal references of a regular block
@@ -56,16 +56,16 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 /-- The literal two-bond correlated diagonal insertion in the original canonical
 open-region contraction. Source: SCP10, charge-pair equation, lines 2505–2558. -/
 def regularProjectorChargePairOpenRegionMatrix (R : Finset V)
-    (e₀ e₁ : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}) (χ : G → ℂ) (p : G) :
+    (e₀ e₁ : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}) (χ : G → ℂ) (p : G) :
     Matrix (RegionHalfEdgeConfig (Γ := Γ) G R)
       ({e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) ℂ :=
   fun α θ => ∑ η : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G,
     if (fun f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} =>
-        η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = θ then
-      χ (p * (η ⟨e₁.1, Or.inl e₁.2.1⟩)⁻¹ * η ⟨e₀.1, Or.inl e₀.2.1⟩) *
+        η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = θ then
+      χ (p * (η ⟨e₁.val, Or.inl e₁.property.1⟩)⁻¹ * η ⟨e₀.val, Or.inl e₀.property.1⟩) *
       ∏ w : {w : V // w ∈ R},
-        regularLegProjector (IncidentEdge Γ w.1) (α w)
-          (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩)
+        regularLegProjector (IncidentEdge Γ w.val) (α w)
+          (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩)
     else 0
 
 private theorem reference_weight_of_nonzero_product (R : Finset V)
@@ -74,46 +74,46 @@ private theorem reference_weight_of_nonzero_product (R : Finset V)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
     (η : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G)
     (hne : (∏ w : {w : V // w ∈ R},
-      regularLegProjector (IncidentEdge Γ w.1)
+      regularLegProjector (IncidentEdge Γ w.val)
         ((regularRegionCoordinatesEquiv R T hT htree o).symm c w)
-        (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩)) ≠ 0) :
-    ∃ x : G, ∀ e : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R},
-      c.2.1 e = x * η ⟨e.1, Or.inl e.2.1⟩ := by
+        (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩)) ≠ 0) :
+    ∃ x : G, ∀ e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R},
+      c.2.1 e = x * η ⟨e.val, Or.inl e.property.1⟩ := by
   classical
   have hex (w : {w : V // w ∈ R}) : ∃ q : G,
       (regularRegionCoordinatesEquiv R T hT htree o).symm c w =
-        q • (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩) := by
-    have hp : regularLegProjector (IncidentEdge Γ w.1)
+        q • (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩) := by
+    have hp : regularLegProjector (IncidentEdge Γ w.val)
         ((regularRegionCoordinatesEquiv R T hT htree o).symm c w)
-        (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩) ≠ 0 := by
+        (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩) ≠ 0 := by
       intro hz
       exact hne (Finset.prod_eq_zero (Finset.mem_univ w) hz)
     rw [regularLegProjector_apply] at hp
     have hs : (∑ g : G, if
         (regularRegionCoordinatesEquiv R T hT htree o).symm c w =
-          g • (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩)
+          g • (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩)
         then (1 : ℂ) else 0) ≠ 0 := fun hz => hp (by rw [hz, mul_zero])
     obtain ⟨q, _, hq⟩ := Finset.exists_ne_zero_of_sum_ne_zero hs
     refine ⟨q, ?_⟩
     by_contra hq'
     exact hq (by rw [ite_eq_right hq'])
   choose q hq using hex
-  have ht (e : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}) :
-      c.2.2.1.1 ⟨e.1.1.1,e.2.1⟩ * c.2.1 e =
-        q ⟨e.1.1.1,e.2.1⟩ * η ⟨e.1, Or.inl e.2.1⟩ := by
-    have h := congrFun (hq ⟨e.1.1.1,e.2.1⟩)
-      (⟨e.1, Or.inl rfl⟩ : IncidentEdge Γ e.1.1.1)
+  have ht (e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}) :
+      c.2.2.1.val ⟨e.val.val.1,e.property.1⟩ * c.2.1 e =
+        q ⟨e.val.val.1,e.property.1⟩ * η ⟨e.val, Or.inl e.property.1⟩ := by
+    have h := congrFun (hq ⟨e.val.val.1,e.property.1⟩)
+      (⟨e.val, Or.inl rfl⟩ : IncidentEdge Γ e.val.val.1)
     rw [regularRegionCoordinatesEquiv_symm_internal_tail R T hT htree o c e] at h
     exact h
-  have hα (e : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R})
-      (he : T.Adj ⟨e.1.1.1,e.2.1⟩ ⟨e.1.1.2,e.2.2⟩) :
-      c.2.2.1.1 ⟨e.1.1.1,e.2.1⟩ * c.2.1 e =
-        q ⟨e.1.1.1,e.2.1⟩ * η ⟨e.1, Or.inl e.2.1⟩ ∧
-      c.2.2.1.1 ⟨e.1.1.2,e.2.2⟩ * c.2.1 e =
-        q ⟨e.1.1.2,e.2.2⟩ * η ⟨e.1, Or.inl e.2.1⟩ := by
+  have hα (e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R})
+      (he : T.Adj ⟨e.val.val.1,e.property.1⟩ ⟨e.val.val.2,e.property.2⟩) :
+      c.2.2.1.val ⟨e.val.val.1,e.property.1⟩ * c.2.1 e =
+        q ⟨e.val.val.1,e.property.1⟩ * η ⟨e.val, Or.inl e.property.1⟩ ∧
+      c.2.2.1.val ⟨e.val.val.2,e.property.2⟩ * c.2.1 e =
+        q ⟨e.val.val.2,e.property.2⟩ * η ⟨e.val, Or.inl e.property.1⟩ := by
     refine ⟨ht e, ?_⟩
-    have h := congrFun (hq ⟨e.1.1.2,e.2.2⟩)
-      (⟨e.1, Or.inr rfl⟩ : IncidentEdge Γ e.1.1.2)
+    have h := congrFun (hq ⟨e.val.val.2,e.property.2⟩)
+      (⟨e.val, Or.inr rfl⟩ : IncidentEdge Γ e.val.val.2)
     rw [regularRegionCoordinatesEquiv_symm_internal_head R T hT htree o c e] at h
     simpa only [he, dite_eq_left trivial, mul_one, Pi.smul_apply, smul_eq_mul] using h
   have hroot := regularRegionCoordinates_rootLabels_of_tree_compatibility
@@ -129,24 +129,29 @@ coordinate. Source: SCP10, charge creation, lines 2505–2558. -/
 theorem regularProjectorChargePairOpenRegionMatrix_coordinates (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v // v ∈ R})
-    (e₀ e₁ : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}) (χ : G → ℂ) (p : G)
+    (e₀ e₁ : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}) (χ : G → ℂ) (p : G)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularProjectorChargePairOpenRegionMatrix R e₀ e₁ χ p
         ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ =
       χ (p * (c.2.1 e₁)⁻¹ * c.2.1 e₀) *
-        regularProjectorOpenRegionMatrix R
+        regularProjectorTwistedRegionMatrix R (fun _ => 1)
           ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ := by
   classical
-  rw [regularProjectorChargePairOpenRegionMatrix, regularProjectorOpenRegionMatrix,
+  have hlabels (v : V) (η : IncidentEdge Γ v → G) :
+      regularTwistedLabels (fun _ => 1) v η = η := by
+    funext f
+    simp only [regularTwistedLabels, one_mul, ite_self]
+  rw [regularProjectorChargePairOpenRegionMatrix, regularProjectorTwistedRegionMatrix,
     Finset.mul_sum]
+  simp only [hlabels]
   apply Finset.sum_congr rfl
   intro η _
   split_ifs
   · by_cases hz : (∏ w : {w : V // w ∈ R},
-        regularLegProjector (IncidentEdge Γ w.1)
+        regularLegProjector (IncidentEdge Γ w.val)
           ((regularRegionCoordinatesEquiv R T hT htree o).symm c w)
-          (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩)) = 0
+          (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩)) = 0
     · rw [hz, mul_zero, mul_zero]
     · obtain ⟨x, hx⟩ := reference_weight_of_nonzero_product R T hT htree o c η hz
       rw [hx e₀, hx e₁]
@@ -168,7 +173,7 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-private abbrev Internal (R : Finset V) := {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}
+private abbrev Internal (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 private abbrev Vertex (R : Finset V) := {v : V // v ∈ R}
 variable (R : Finset V) (T : SimpleGraph (Vertex R)) [DecidableRel T.Adj]
 private abbrev OtherReferences (e₀ e₁ : Internal (Γ := Γ) R) (hne : e₀ ≠ e₁) :=
@@ -343,7 +348,7 @@ theorem regularRegionChargeReferenceMatrix_mulVec
     (hact : Q *ᵥ (fun _ : G × G => (1 : ℂ)) = regularChargePairCoefficient χ p)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne Q *ᵥ
-        (fun α => regularProjectorOpenRegionMatrix R α θ) =
+        (fun α => regularProjectorTwistedRegionMatrix R (fun _ => 1) α θ) =
       fun α => regularProjectorChargePairOpenRegionMatrix R e₀ e₁ χ p α θ := by
   classical
   let := Fintype.ofFinite (RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
@@ -355,7 +360,7 @@ theorem regularRegionChargeReferenceMatrix_mulVec
       regularLegProjector {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} b.1 θ *
       (if b.2.2.2 = 1 then 1 else 0)
   have hcol (s : G × G) (b : Rest (G := G) R T o e₀ e₁ hne) :
-      regularProjectorOpenRegionMatrix R (E.symm (S.symm (s,b))) θ = F b := by
+      regularProjectorTwistedRegionMatrix R (fun _ => 1) (E.symm (S.symm (s,b))) θ = F b := by
     rw [regularProjectorOpenRegionMatrix_coordinates R T hT htree o]
     rfl
   funext α
@@ -365,7 +370,7 @@ theorem regularRegionChargeReferenceMatrix_mulVec
       R T hT htree o e₀ e₁ χ p (E α) θ
     rw [E.symm_apply_apply] at h
     rw [h]
-    rw [show regularProjectorOpenRegionMatrix R α θ = F (S (E α)).2 from by
+    rw [show regularProjectorTwistedRegionMatrix R (fun _ => 1) α θ = F (S (E α)).2 from by
       simpa only [S.symm_apply_apply, E.symm_apply_apply] using
         hcol (S (E α)).1 (S (E α)).2]
     rfl
@@ -445,8 +450,8 @@ private theorem braided_column_coordinates
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularProjectorWeightedTwistedRegionMatrix R (fun _ => 1)
-        (fun η => χ (p * (η ⟨e₁.1,Or.inl e₁.2.1⟩)⁻¹ * k⁻¹ *
-          η ⟨e₀.1,Or.inl e₀.2.1⟩))
+        (fun η => χ (p * (η ⟨e₁.val,Or.inl e₁.property.1⟩)⁻¹ * k⁻¹ *
+          η ⟨e₀.val,Or.inl e₀.property.1⟩))
         ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ =
       (Fintype.card G : ℂ)⁻¹ ^ R.card * ∑ x : G,
         if c.1 = x • θ ∧ c.2.2.2 = 1 then
@@ -463,8 +468,8 @@ private theorem braided_column_coordinates
   apply Finset.sum_congr rfl
   intro x _
   split_ifs
-  · simp only [regularRegionTreeReferenceLabels, dite_eq_left e₀.2.1,
-      dite_eq_left e₀.2.2, dite_eq_left e₁.2.1, dite_eq_left e₁.2.2,
+  · simp only [regularRegionTreeReferenceLabels, dite_eq_left e₀.property.1,
+      dite_eq_left e₀.property.2, dite_eq_left e₁.property.1, dite_eq_left e₁.property.2,
       one_mul, mul_inv_rev, inv_inv, regularBraidedChargePairCoefficient,
       mul_assoc]
   · rfl
@@ -473,8 +478,8 @@ private theorem initial_weighted_column (e₀ e₁ : Internal (Γ := Γ) R)
     (χ : G → ℂ) (p : G) (α : RegionHalfEdgeConfig (Γ := Γ) G R)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     regularProjectorWeightedTwistedRegionMatrix R (fun _ => 1)
-        (fun η => χ (p * (η ⟨e₁.1,Or.inl e₁.2.1⟩)⁻¹ * (1 : G)⁻¹ *
-          η ⟨e₀.1,Or.inl e₀.2.1⟩)) α θ =
+        (fun η => χ (p * (η ⟨e₁.val,Or.inl e₁.property.1⟩)⁻¹ * (1 : G)⁻¹ *
+          η ⟨e₀.val,Or.inl e₀.property.1⟩)) α θ =
       regularProjectorChargePairOpenRegionMatrix R e₀ e₁ χ p α θ := by
   classical
   unfold regularProjectorWeightedTwistedRegionMatrix
@@ -483,9 +488,9 @@ private theorem initial_weighted_column (e₀ e₁ : Internal (Γ := Γ) R)
   intro η _
   split_ifs
   · have hlabels (w : Vertex R) :
-        regularTwistedLabels (fun _ : Edge Γ => (1 : G)) w.1
-          (fun f => η ⟨f.1,isRegionIncidentEdge_of_regionVertex R w f⟩) =
-        (fun f => η ⟨f.1,isRegionIncidentEdge_of_regionVertex R w f⟩) := by
+        regularTwistedLabels (fun _ : Edge Γ => (1 : G)) w.val
+          (fun f => η ⟨f.val,isRegionIncidentEdge_of_regionVertex R w f⟩) =
+        (fun f => η ⟨f.val,isRegionIncidentEdge_of_regionVertex R w f⟩) := by
       funext f
       simp [regularTwistedLabels]
     simp_rw [hlabels]
@@ -505,8 +510,8 @@ theorem regularRegionChargeReferenceMatrix_mulVec_braided
     regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne
         (regularChargePairReturnProjection σ.character p) *ᵥ
         (fun α => regularProjectorWeightedTwistedRegionMatrix R (fun _ => 1)
-          (fun η => σ.character (p * (η ⟨e₁.1,Or.inl e₁.2.1⟩)⁻¹ * k⁻¹ *
-            η ⟨e₀.1,Or.inl e₀.2.1⟩)) α θ) =
+          (fun η => σ.character (p * (η ⟨e₁.val,Or.inl e₁.property.1⟩)⁻¹ * k⁻¹ *
+            η ⟨e₀.val,Or.inl e₀.property.1⟩)) α θ) =
       (σ.character k⁻¹ / Module.finrank ℂ H) •
         (fun α => regularProjectorChargePairOpenRegionMatrix R e₀ e₁
           σ.character p α θ) := by
@@ -521,8 +526,8 @@ theorem regularRegionChargeReferenceMatrix_mulVec_braided
     b.1 = x • θ ∧ b.2.2.2 = 1
   let col (l : G) (α : RegionHalfEdgeConfig (Γ := Γ) G R) : ℂ :=
     regularProjectorWeightedTwistedRegionMatrix R (fun _ => 1)
-      (fun η => σ.character (p * (η ⟨e₁.1,Or.inl e₁.2.1⟩)⁻¹ * l⁻¹ *
-        η ⟨e₀.1,Or.inl e₀.2.1⟩)) α θ
+      (fun η => σ.character (p * (η ⟨e₁.val,Or.inl e₁.property.1⟩)⁻¹ * l⁻¹ *
+        η ⟨e₀.val,Or.inl e₀.property.1⟩)) α θ
   have hcol (l : G) (s : G × G) (b : Rest (G := G) R T o e₀ e₁ hne) :
       col l (E.symm (S.symm (s,b))) = n * ∑ x : G,
         if B b x then regularBraidedChargePairCoefficient σ.character p l x s else 0 := by

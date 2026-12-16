@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
 import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
-import TNLean.PEPS.Injectivity.Boundary.RegularRegionEntropy
+import TNLean.PEPS.Injectivity.Boundary.RegularTwistedRegionEntropy
 
 /-!
 # Graph contraction of actual regular torus closures
@@ -91,7 +91,7 @@ theorem torusClosureBondConfigEquiv_up (h : G)
 theorem torusClosureTwistedLabels_top (g h : G)
     (hb vb : TorusVertex width height → G) (v : TorusVertex width height) :
     regularTwistedLabels (torusClosureEdgeAssignment g h) v
-        (fun f => torusClosureBondConfigEquiv h (hb, vb) f.1) (torusTopLeg v) =
+        (fun f => torusClosureBondConfigEquiv h (hb, vb) f.val) (torusTopLeg v) =
       torusVerticalClosureElement g v * vb v := by
   simp only [regularTwistedLabels, torusTopLeg, torusClosureEdgeAssignment_up,
     torusClosureBondConfigEquiv_up]
@@ -103,7 +103,7 @@ theorem torusClosureTwistedLabels_top (g h : G)
 theorem torusClosureTwistedLabels_right (g h : G)
     (hb vb : TorusVertex width height → G) (v : TorusVertex width height) :
     regularTwistedLabels (torusClosureEdgeAssignment g h) v
-        (fun f => torusClosureBondConfigEquiv h (hb, vb) f.1) (torusRightLeg v) = hb v := by
+        (fun f => torusClosureBondConfigEquiv h (hb, vb) f.val) (torusRightLeg v) = hb v := by
   simp only [regularTwistedLabels, torusRightLeg, torusClosureEdgeAssignment_right,
     torusClosureBondConfigEquiv_right]
   by_cases hv : v.1 + 1 = 0
@@ -114,7 +114,7 @@ theorem torusClosureTwistedLabels_right (g h : G)
 theorem torusClosureTwistedLabels_down (g h : G)
     (hb vb : TorusVertex width height → G) (v : TorusVertex width height) :
     regularTwistedLabels (torusClosureEdgeAssignment g h) v
-        (fun f => torusClosureBondConfigEquiv h (hb, vb) f.1) (torusDownLeg v) =
+        (fun f => torusClosureBondConfigEquiv h (hb, vb) f.val) (torusDownLeg v) =
       vb (v.1, v.2 - 1) := by
   simp only [regularTwistedLabels, torusDownLeg, torusDownEdge,
     torusClosureEdgeAssignment_up, torusClosureBondConfigEquiv_up]
@@ -130,7 +130,7 @@ theorem torusClosureTwistedLabels_down (g h : G)
 theorem torusClosureTwistedLabels_left (g h : G)
     (hb vb : TorusVertex width height → G) (v : TorusVertex width height) :
     regularTwistedLabels (torusClosureEdgeAssignment g h) v
-        (fun f => torusClosureBondConfigEquiv h (hb, vb) f.1) (torusLeftLeg v) =
+        (fun f => torusClosureBondConfigEquiv h (hb, vb) f.val) (torusLeftLeg v) =
       torusHorizontalClosureElement h (v.1 - 1, v.2) * hb (v.1 - 1, v.2) := by
   simp only [regularTwistedLabels, torusLeftLeg, torusLeftEdge,
     torusClosureEdgeAssignment_right, torusClosureBondConfigEquiv_right]

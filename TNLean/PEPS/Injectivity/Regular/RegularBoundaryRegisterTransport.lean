@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
-import TNLean.PEPS.Injectivity.Regular.RegularRegionProjectorCoordinates
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 
 /-!
 # Independent physical transport of accessible boundary registers
@@ -63,10 +63,10 @@ private theorem canonical_boundaryPermutation (R : Finset V)
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
     (τ : Equiv.Perm (RB (Γ := Γ) R))
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) (θ : RB (Γ := Γ) R → G) :
-    regularProjectorOpenRegionMatrix R
+    regularProjectorTwistedRegionMatrix R (fun _ => 1)
         ((regularRegionCoordinatesEquiv R T hT htree o).symm
           (regularBoundaryRegisterPermutation R T o τ c)) (fun b => θ (τ b)) =
-      regularProjectorOpenRegionMatrix R
+      regularProjectorTwistedRegionMatrix R (fun _ => 1)
         ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ := by
   have hp : regularLegProjector (RB (Γ := Γ) R) (fun b => c.1 (τ b))
       (fun b => θ (τ b)) = regularLegProjector (RB (Γ := Γ) R) c.1 θ := by
@@ -123,8 +123,8 @@ theorem exists_unitary_regularBoundaryRegisterTransport {d : ℕ}
     a ha R Q hQ hcomm.eq
   refine ⟨W,hW,?_⟩
   intro θ
-  have hcan : Q *ᵥ (fun α => regularProjectorOpenRegionMatrix R α θ) =
-      (fun α => regularProjectorOpenRegionMatrix R α (fun b => θ (τ b))) := by
+  have hcan : Q *ᵥ (fun α => regularProjectorTwistedRegionMatrix R (fun _ => 1) α θ) =
+      (fun α => regularProjectorTwistedRegionMatrix R (fun _ => 1) α (fun b => θ (τ b))) := by
     funext α
     dsimp only [Q]
     rw [Matrix.permMatrixHom_apply, Matrix.permMatrix_mulVec]
@@ -133,10 +133,14 @@ theorem exists_unitary_regularBoundaryRegisterTransport {d : ℕ}
     simpa only [Q, C, regularRegionCoordinatePhysicalPermutation, Equiv.trans_apply,
       Equiv.symm_trans_apply, Equiv.Perm.inv_def, Function.comp_apply,
       Equiv.apply_symm_apply, Equiv.symm_apply_apply, Equiv.symm_symm] using h.symm
-  rw [← regionPhysicalMap_regularProjectorOpenRegionMatrix a
-      (fun v => (ha v).toIsGInjective),
-    ← regionPhysicalMap_regularProjectorOpenRegionMatrix a
-      (fun v => (ha v).toIsGInjective)]
+  have hrec (ϑ : RB (Γ := Γ) R → G) :
+      regionPhysicalMap R (fun v => Matrix.of (fun s α => a v α s))
+        (fun α => regularProjectorTwistedRegionMatrix R (fun _ => 1) α ϑ) =
+        openRegionWeight (groupBondTensor a) R (fun b => Fintype.equivFin G (ϑ b)) := by
+    have h := regionPhysicalMap_regularProjectorTwistedRegionMatrix a
+      (fun v => (ha v).toIsGInjective) R (fun _ => 1) ϑ
+    rwa [regularTwistedSite_one] at h
+  rw [← hrec θ, ← hrec (fun b => θ (τ b))]
   change W *ᵥ (_ *ᵥ _) = _ *ᵥ _
   rw [Matrix.mulVec_mulVec, hWA, ← Matrix.mulVec_mulVec, hcan]
 end TNLean.PEPS

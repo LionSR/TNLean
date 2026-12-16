@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Tensor.GraphState.RegularRegionGram
+import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+import TNLean.PEPS.Graph.Holonomy.RegularRegionConnectivity
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 
 /-!
 # Regular-bond operators in an actual open-region contraction
@@ -71,9 +74,9 @@ theorem regularOpenRegionMatrix_apply_group
     regularOpenRegionMatrix a R e σ x =
       ∑ η : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G,
         if (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-            η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = (fun f => x (e f)) then
+            η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = (fun f => x (e f)) then
           ∏ v : {v : V // v ∈ R},
-            a v.1 (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R v f⟩) (σ v)
+            a v.val (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R v f⟩) (σ v)
         else 0 := by
   classical
   unfold regularOpenRegionMatrix openRegionWeight
@@ -95,13 +98,15 @@ theorem regularOpenRegionMatrix_crossGram_apply_group
       ∑ η : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G,
         ∑ θ : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G,
           if (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-                η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = (fun f => x (e f)) ∧
+                η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) =
+                (fun f => x (e f)) ∧
               (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-                θ ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = (fun f => y (e f)) then
+                θ ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) =
+                (fun f => y (e f)) then
             ∏ v : {v : V // v ∈ R}, ∑ s : Fin d,
-              star (a v.1
-                (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R v f⟩) s) *
-              a' v.1 (fun f => θ ⟨f.1, isRegionIncidentEdge_of_regionVertex R v f⟩) s
+              star (a v.val
+                (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R v f⟩) s) *
+              a' v.val (fun f => θ ⟨f.val, isRegionIncidentEdge_of_regionVertex R v f⟩) s
           else 0 := by
   classical
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply,
@@ -110,15 +115,15 @@ theorem regularOpenRegionMatrix_crossGram_apply_group
   apply Finset.sum_congr₂
   intro η _ θ _
   by_cases hη : (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-    η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = (fun f => x (e f)) <;>
+    η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = (fun f => x (e f)) <;>
     by_cases hθ : (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-      θ ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = (fun f => y (e f)) <;>
+      θ ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) = (fun f => y (e f)) <;>
     simp only [hη, hθ, true_and, false_and, and_false, ite_true, ite_false,
       star_zero, mul_zero, zero_mul, Finset.sum_const_zero]
   simp only [star_prod, ← Finset.prod_mul_distrib]
   exact (Fintype.prod_sum (fun (v : {v : V // v ∈ R}) (s : Fin d) =>
-    star (a v.1 (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R v f⟩) s) *
-      a' v.1 (fun f => θ ⟨f.1, isRegionIncidentEdge_of_regionVertex R v f⟩) s)).symm
+    star (a v.val (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R v f⟩) s) *
+      a' v.val (fun f => θ ⟨f.val, isRegionIncidentEdge_of_regionVertex R v f⟩) s)).symm
 
 open scoped Classical in
 /-- Expanding the original local group-average kernels after bond insertion
@@ -126,17 +131,17 @@ retains their exact normalization. Source: SCP10, lines 1935–1990 and 2062–2
 theorem prod_twistedSiteGram_eq_sum_compatible
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (c : V → ℂ)
     (R : Finset V) (u w : Edge Γ → G)
-    (hlocal : ∀ (v : {v : V // v ∈ R}) (η θ : IncidentEdge Γ v.1 → G),
-      (∑ s : Fin d, star (a v.1 η s) * a v.1 θ s) =
-        (c v.1 / (Fintype.card G : ℂ)) *
+    (hlocal : ∀ (v : {v : V // v ∈ R}) (η θ : IncidentEdge Γ v.val → G),
+      (∑ s : Fin d, star (a v.val η s) * a v.val θ s) =
+        (c v.val / (Fintype.card G : ℂ)) *
           ∑ g : G, if η = (fun f => g * θ f) then (1 : ℂ) else 0)
     (η θ : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G) :
     (∏ v : {v : V // v ∈ R}, ∑ s : Fin d,
-      star (regularTwistedSite a u v.1
-        (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R v f⟩) s) *
-      regularTwistedSite a w v.1
-        (fun f => θ ⟨f.1, isRegionIncidentEdge_of_regionVertex R v f⟩) s) =
-      ((∏ v : {v : V // v ∈ R}, c v.1) / (Fintype.card G : ℂ) ^ R.card) *
+      star (regularTwistedSite a u v.val
+        (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R v f⟩) s) *
+      regularTwistedSite a w v.val
+        (fun f => θ ⟨f.val, isRegionIncidentEdge_of_regionVertex R v f⟩) s) =
+      ((∏ v : {v : V // v ∈ R}, c v.val) / (Fintype.card G : ℂ) ^ R.card) *
         ∑ q : {v : V // v ∈ R} → G,
           if IsTwistedRegionLabelCompatible R u w q η θ then (1 : ℂ) else 0 := by
   classical
@@ -158,9 +163,9 @@ theorem regularTwistedOpenRegionMatrix_crossGram_eq_sum_compatible
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (c : V → ℂ)
     (R : Finset V) (u w : Edge Γ → G) {b : ℕ}
     (e : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} ≃ Fin b)
-    (hlocal : ∀ (v : {v : V // v ∈ R}) (η θ : IncidentEdge Γ v.1 → G),
-      (∑ s : Fin d, star (a v.1 η s) * a v.1 θ s) =
-        (c v.1 / (Fintype.card G : ℂ)) *
+    (hlocal : ∀ (v : {v : V // v ∈ R}) (η θ : IncidentEdge Γ v.val → G),
+      (∑ s : Fin d, star (a v.val η s) * a v.val θ s) =
+        (c v.val / (Fintype.card G : ℂ)) *
           ∑ g : G, if η = (fun f => g * θ f) then (1 : ℂ) else 0)
     (x y : Fin b → G) :
     ((regularTwistedOpenRegionMatrix a u R e).conjTranspose *
@@ -168,10 +173,12 @@ theorem regularTwistedOpenRegionMatrix_crossGram_eq_sum_compatible
       ∑ η : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G,
         ∑ θ : {f : Edge Γ // ManyBody.IsRegionIncidentEdge R f} → G,
           if (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-                η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = (fun f => x (e f)) ∧
+                η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) =
+                (fun f => x (e f)) ∧
               (fun f : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
-                θ ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) = (fun f => y (e f)) then
-            ((∏ v : {v : V // v ∈ R}, c v.1) / (Fintype.card G : ℂ) ^ R.card) *
+                θ ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) =
+                (fun f => y (e f)) then
+            ((∏ v : {v : V // v ∈ R}, c v.val) / (Fintype.card G : ℂ) ^ R.card) *
               ∑ q : {v : V // v ∈ R} → G,
                 if IsTwistedRegionLabelCompatible R u w q η θ then (1 : ℂ) else 0
           else 0 := by

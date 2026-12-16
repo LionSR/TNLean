@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Injectivity.Boundary.RegularBoundarySupportedGram
-import TNLean.PEPS.Injectivity.Boundary.RegularRegionEntropy
+import TNLean.PEPS.Injectivity.Boundary.RegularTwistedRegionEntropy
 
 /-!
 # Supported boundary Hamiltonians of actual regular PEPS regions
@@ -78,7 +78,7 @@ theorem regularOpenRegionMatrix_gram_eq_compressed_exp_of_connected
         NormedSpace.exp (-regularRegionBoundaryHamiltonian a R e) *
           (LinearMap.toMatrix' (regularBoundarySupportEmbedding (G := G) n)).conjTranspose := by
   have hT := isGInjective_regularOpenRegionMatrix_of_connected a ha R hR e
-  simpa only [regularRegionBoundaryHamiltonian, ← Matrix.toLin'_apply',
-    LinearMap.toMatrix'_toLin'] using hT.regularBoundaryGram_eq_compressed_exp n
+  simpa only [regularRegionBoundaryHamiltonian, Matrix.toMatrix'_mulVecLin] using
+    hT.regularBoundaryGram_eq_compressed_exp n
 
 end TNLean.PEPS
