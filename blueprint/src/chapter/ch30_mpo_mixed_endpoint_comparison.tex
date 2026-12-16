@@ -127,6 +127,46 @@
     (\ref{eq:mpo_mixed_second_endpoint_comparison}).
 \end{proof}
 
+\begin{lemma}[Periodic three-term comparison from local diagonal bounds]
+    \label{lem:mpo_mixed_periodic_three_comparison}
+    \lean{MPSTensor.MPOSymmetry.parentRingInteraction_term_le_three_of_diagonal_bounds,
+        MPSTensor.MPOSymmetry.hamiltonian_translationInvariant_three_comparison,
+        MPSTensor.MPOSymmetry.exists_uniform_isGapped_hamiltonian_translationInvariant_of_three_comparison}
+    \leanok
+    \uses{def:periodic-fixed-interaction,def:parent_hamiltonian,def:injective}
+    Let $B$ be a matrix product state tensor with canonical two-site parent
+    interaction $h$, and let $h'$ be a positive-semidefinite two-site
+    interaction satisfying $h'\leq h$. Suppose there exist one-site diagonal
+    operators $R_s=\mathrm{diag}(\sigma\mapsto f(\sigma_s))$ and
+    $C_s=\mathrm{diag}(\sigma\mapsto g(\sigma_s))$ ($s\in\{0,1\}$) such that
+    $h\leq h'+R_0+C_1$, $R_1\leq h'$, and $C_0\leq h'$. Then on every periodic
+    chain of length $N\geq 2$, letting $H'_N$ be the periodic sum of
+    translates of $h'$ and $K_N$ the periodic parent Hamiltonian of $B$:
+    \begin{enumerate}
+        \item each periodic parent term satisfies
+              $h_i\leq h'_i+h'_{i-1}+h'_{i+1}$, and summing yields
+              $H'_N\leq K_N\leq 3H'_N$;
+        \item $\ker H'_N=\ker K_N$, and any spectral gap $\delta$ of $K_N$
+              transfers to a spectral gap $\delta/3$ of $H'_N$;
+        \item if $B$ is injective with positive bond dimension, then there
+              exists $\delta>0$ such that $H'_N$ is gapped at energy $0$ with
+              gap $\delta$ for every $N\geq 2$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:periodic-fixed-interaction,thm:periodic-fixed-interaction-order,thm:periodic-fixed-interaction-canonical,lem:local_term_es_average,lem:transported_es_positive,lem:positive-comparison-kernel-gap,thm:compact_parent_gap}
+    On a ring of length $N\geq 2$, translating $R_0$ to bond $i$ equals
+    translating $R_1$ to bond $i-1$, and translating $C_1$ to bond $i$ equals
+    translating $C_0$ to bond $i+1$. Order preservation of cyclic extension
+    gives $h_i\leq h'_i+h'_{i-1}+h'_{i+1}$, and summing over $i$ yields
+    $H'_N\leq K_N\leq 3H'_N$. Positivity and
+    Lemma~\ref{lem:positive-comparison-kernel-gap} give equal kernels and
+    factor-$1/3$ gap transfer. When $B$ is injective with positive bond
+    dimension, Theorem~\ref{thm:compact_parent_gap} applied to the constant
+    family $B$ supplies a uniform canonical gap, which transfers to $H'_N$.
+\end{proof}
+
 \begin{lemma}[Periodic endpoint comparison, ground lines, and gaps]
     \label{thm:mpo_mixed_periodic_endpoint_gaps}
     \lean{ManyBody.Interaction.translationInvariant_term_add,
@@ -148,7 +188,7 @@
         MPSTensor.MPOSymmetry.exists_uniform_isGapped_mixedEndpoint_hamiltonian_translationInvariant_one,
         MPSTensor.MPOSymmetry.exists_uniform_isGapped_mixedEndpoint_hamiltonian_translationInvariant_endpoints}
     \leanok
-    \uses{def:mpo_mixed_extended_support,def:mpo_mixed_endpoint_swap,def:periodic-fixed-interaction,def:parent_hamiltonian,def:injective,def:mpv}
+    \uses{def:mpo_mixed_extended_support,def:mpo_mixed_endpoint_swap,def:periodic-fixed-interaction,def:parent_hamiltonian,def:injective,def:mpv,lem:mpo_mixed_periodic_three_comparison}
     Let $H'_{p,N}$ be the periodic sum of the extended interaction
     at $p\in\{0,1\}$, and let $K_{p,N}$ be the canonical nearest-neighbor
     parent Hamiltonian of the embedded tensor $B_p$. For every $N\geq2$,

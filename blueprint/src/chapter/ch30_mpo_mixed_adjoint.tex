@@ -311,6 +311,67 @@ without reversing the virtual order.
     the invertible endpoint bond gauges for every label.
 \end{proof}
 
+\begin{lemma}[Per-block and scaled multi-block slice-adjoint derivation]
+    \label{lem:mpo_multi_block_slice_adjoint_derivation}
+    \lean{MPSTensor.MPOSymmetry.blockSliceAdjoint_mul_sum_eq_of_blockGramSum,
+        MPSTensor.MPOSymmetry.blockSliceAdjoint_sum_eq_of_gramSum,
+        MPSTensor.MPOSymmetry.star_blockActionSynthesis_eq_blockSliceAdjointM_of_sum_eq,
+        MPSTensor.MPOSymmetry.star_blockActionSynthesis_eq_blockSliceAdjointM_of_gramSum,
+        MPSTensor.MPOSymmetry.star_blockActionAnalysis_eq_blockSliceAdjointN_of_gramSum,
+        MPSTensor.MPOSymmetry.blockSliceAdjointN_mul_blockSliceAdjointM_transpose_of_sum_eq,
+        MPSTensor.MPOSymmetry.blockSliceAdjointN_mul_blockSliceAdjointM_transpose_of_gramSum,
+        MPSTensor.MPOSymmetry.blockSliceAdjointM_transpose_mul_blockSliceAdjointN_of_sum_eq,
+        MPSTensor.MPOSymmetry.blockSliceAdjointM_transpose_mul_blockSliceAdjointN_of_gramSum}
+    \leanok
+    \uses{def:glm_boundary_decomposition,lem:mpo_mixed_endpoint_gauge_adjoint}
+    Let $\{A_x\}_{x=0}^{s-1}$ be a multi-block state family with bond
+    dimensions $D_x$, and let $T$ and $T'$ be operator tensors related by
+    $T^\dagger = G T' H$, with exact biorthogonal action decompositions
+    $(V,W)$ and $(V',W')$ of multiplicities $M$ and $M'$.
+    \begin{enumerate}
+        \item If $\{A_x\}$ satisfies the per-block scalar physical Gram
+              orthogonality relation
+              $\sum_i \overline{(A_x^i)_{a,b}}(A_y^i)_{u,v}
+                  = \delta_{x,y}\delta_{a,u}\delta_{b,v}\,\lambda_x$ for weights
+              $\lambda_x\in\C$, then for all blocks $y,x$ and virtual indices,
+              \begin{align}
+                  \lambda_x \sum_\mu
+                  \overline{(W_{y,x,\mu})_{(\alpha,k),u}}
+                  \overline{(V_{y,x,\mu})_{v,(\beta,l)}}
+                   & = \lambda_y \sum_\nu
+                  (G W'_{x,y,\nu})_{(\alpha,u),k}\,
+                  (V'_{x,y,\nu} H)_{l,(\beta,v)}.
+              \end{align}
+        \item Whenever the normalized bilinear sum identity holds on $(y,x)$
+              with scalar factor $c\in\C$ (in particular with $c=1$ when
+              $\lambda_x=\lambda\ne 0$ is constant), the normalized
+              virtual-trace coupling matrices $M_{y,x}$ and $N_{y,x}$ satisfy
+              the scaled synthesis slice-adjoint identity with factor $c$
+              (for $D_x>0$), the scaled left invertibility relation
+              $c\,N_{y,x}M_{y,x}^{\mathsf T}=\Id_{M_{y,x}}$, and when
+              $HG=\Id$ the scaled right invertibility relation
+              $M_{y,x}^{\mathsf T}N_{y,x}=c(D_y/D_x)^2\,\Id_{M'_{x,y}}$
+              (which reduces to $M_{y,x}^{\mathsf T}N_{y,x}=\Id_{M'_{x,y}}$
+              when $c=1$ and every nonempty transition obeys $D_y=D_x$).
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{def:glm_boundary_decomposition}
+    Evaluating
+    $\sum_j \overline{(T\cdot A_y)^j_{(\alpha,k),(\beta,l)}}(A_x^j)_{u,v}$
+    both from the action decomposition of $T$ on $A_y$ and by substituting
+    $T^\dagger=G T' H$ together with the action decomposition of $T'$ on $A_x$
+    applies the per-block physical Gram orthogonality on block $x$ on the left
+    and on block $y$ on the right, yielding~(1). Contracting a scaled bilinear
+    identity against $\overline{W_{y,x,\mu_0}}$ (or $\overline{V_{y,x,\mu_0}}$)
+    and invoking biorthogonality of $(V,W)$ yields the synthesis (respectively
+    analysis) slice-adjoint identity and $c\,N_{y,x}M_{y,x}^{\mathsf T}=\Id$.
+    Expanding $(M_{y,x}^{\mathsf T}N_{y,x})_{\sigma\tau}$, substituting the
+    scaled bilinear identity, and contracting $HG=\Id$ with biorthogonality of
+    $(V',W')$ yields $M_{y,x}^{\mathsf T}N_{y,x}=c(D_y/D_x)^2\,\Id$.
+\end{proof}
+
 \begin{lemma}[Constructive slice-adjoint derivation from a scalar physical Gram matrix]
     \label{lem:mpo_mixed_endpoint_slice_adjoint_derivation}
     \lean{MPSTensor.MPOSymmetry.physicalMatrix_conjTranspose_mul_self_polarIsometricTensor,
@@ -322,7 +383,7 @@ without reversing the virtual order.
         MPSTensor.MPOSymmetry.sliceAdjointN_mul_sliceAdjointM_transpose,
         MPSTensor.MPOSymmetry.sliceAdjointM_transpose_mul_sliceAdjointN}
     \leanok
-    \uses{def:glm_boundary_decomposition,def:spt_polar_deformation,lem:mpo_mixed_endpoint_gauge_adjoint}
+    \uses{def:glm_boundary_decomposition,def:spt_polar_deformation,lem:mpo_mixed_endpoint_gauge_adjoint,lem:mpo_multi_block_slice_adjoint_derivation}
     Let $A$ be a positive-bond tensor whose physical matrix satisfies the
     scalar Gram identity $M_A^\dagger M_A=\lambda\,\Id$ with $\lambda\ne 0$
     (which holds with $\lambda=1$ for every polar isometric tensor of a
