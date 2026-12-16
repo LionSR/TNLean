@@ -19,7 +19,6 @@ import TNLean.PEPS.Injectivity.GInjective.GInjectiveStripIntersection
 import TNLean.PEPS.Injectivity.GInjective.GInjectiveVirtualComparison
 import TNLean.PEPS.Injectivity.GInjective.GIsometric
 import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
-import TNLean.PEPS.Injectivity.GInjective.GIsometricCoordinateTransport
 import TNLean.PEPS.Injectivity.GInjective.GIsometricLinkContraction
 import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 import TNLean.PEPS.Injectivity.GInjective.TorusIncidentGInjectivity

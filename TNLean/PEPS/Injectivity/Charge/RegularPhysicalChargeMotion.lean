@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Charge.RegularChargeFluxPhysicalTransport
+import TNLean.PEPS.Injectivity.Charge.RegularChargeFluxCoordinateTransport
 import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
 
 /-!
@@ -34,7 +34,7 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}
+private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
 
 /-- Exchange the two selected reference registers, retaining every other register.
@@ -65,8 +65,8 @@ Source: SCP10, lines 2489–2507 and accessible coordinates, lines 1765–1920. 
 def regularChargeMoveParameter
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
     (e f : RI (Γ := Γ) R) (u : Edge Γ → G) (p : G) : G :=
-  let k := (regularRegionTreeGauge R T hT htree o u).1
-  p * k ⟨e.1.1.1, e.2.1⟩ * (k ⟨f.1.1.1, f.2.1⟩)⁻¹
+  let k := (regularRegionTreeGauge R T hT htree o u).val
+  p * k ⟨e.val.val.1, e.property.1⟩ * (k ⟨f.val.val.1, f.property.1⟩)⁻¹
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G]
   [DecidableRel T.Adj] in
@@ -93,11 +93,11 @@ private theorem weighted_coordinates
     (θ : {b : Edge Γ // ManyBody.IsRegionBoundaryEdge R b} → G) :
     regularProjectorWeightedTwistedRegionMatrix R u
         (fun η => χ (regularChargeMoveParameter R T hT htree o e f u p *
-          η ⟨f.1, Or.inl f.2.1⟩))
+          η ⟨f.val, Or.inl f.property.1⟩))
         ((regularRegionCoordinatesEquiv R T hT htree o).symm
           (regularChargeMoveCoordinatePermutation R T o e f c)) θ =
       regularProjectorWeightedTwistedRegionMatrix R u
-        (fun η => χ (p * η ⟨e.1, Or.inl e.2.1⟩))
+        (fun η => χ (p * η ⟨e.val, Or.inl e.property.1⟩))
         ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ := by
   rw [regularProjectorWeightedTwistedRegionMatrix_internalCharge_coordinates,
     regularProjectorWeightedTwistedRegionMatrix_internalCharge_coordinates]
@@ -118,10 +118,10 @@ private theorem weighted_mulVec
         (regularRegionCoordinatePhysicalPermutation R T hT htree o
           (regularChargeMoveCoordinatePermutation R T o e f)) *ᵥ
       (fun α => regularProjectorWeightedTwistedRegionMatrix R u
-        (fun η => χ (p * η ⟨e.1, Or.inl e.2.1⟩)) α θ) =
+        (fun η => χ (p * η ⟨e.val, Or.inl e.property.1⟩)) α θ) =
       (fun α => regularProjectorWeightedTwistedRegionMatrix R u
         (fun η => χ (regularChargeMoveParameter R T hT htree o e f u p *
-          η ⟨f.1, Or.inl f.2.1⟩)) α θ) := by
+          η ⟨f.val, Or.inl f.property.1⟩)) α θ) := by
   funext α
   rw [Matrix.permMatrixHom_apply, Matrix.permMatrix_mulVec]
   have h := weighted_coordinates R T hT htree o e f u χ p
@@ -145,10 +145,10 @@ theorem exists_unitary_regularPhysicalChargeMotion {d : ℕ}
       ∀ (u : Edge Γ → G) (χ : G → ℂ) (p : G)
         (θ : {b : Edge Γ // ManyBody.IsRegionBoundaryEdge R b} → G),
         W *ᵥ regularWeightedOpenRegionWeight a R u
-          (fun η => χ (p * η ⟨e.1, Or.inl e.2.1⟩)) θ =
+          (fun η => χ (p * η ⟨e.val, Or.inl e.property.1⟩)) θ =
         regularWeightedOpenRegionWeight a R u
           (fun η => χ (regularChargeMoveParameter R T hT htree o e f u p *
-            η ⟨f.1, Or.inl f.2.1⟩)) θ := by
+            η ⟨f.val, Or.inl f.property.1⟩)) θ := by
   classical
   let C := regularChargeMoveCoordinatePermutation (G := G) R T o e f
   let Q := Matrix.permMatrixHom (R := ℂ)
@@ -197,9 +197,9 @@ theorem exists_unitary_regularPhysicalChargeMotion_of_connected {d : ℕ}
       W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
       ∀ (χ : G → ℂ) (p : G)
         (θ : {b : Edge Γ // ManyBody.IsRegionBoundaryEdge R b} → G),
-        W *ᵥ openRegionWeight (groupBondTensor (regularEdgeCharacterSite a e.1 χ p)) R
+        W *ᵥ openRegionWeight (groupBondTensor (regularEdgeCharacterSite a e.val χ p)) R
           (fun b => Fintype.equivFin G (θ b)) =
-        openRegionWeight (groupBondTensor (regularEdgeCharacterSite a f.1 χ p)) R
+        openRegionWeight (groupBondTensor (regularEdgeCharacterSite a f.val χ p)) R
           (fun b => Fintype.equivFin G (θ b)) := by
   classical
   obtain ⟨S,hS,htree⟩ := hR.exists_isTree_le

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.Witness
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockEndpointInversion
 
 /-!
@@ -47,6 +49,9 @@ unconditionally, which is the §5.2 packaging.
 
 It also contains the following results.
 
+* `TNLean.PEPS.windowEdgeCoeffIdentityWitness`,
+  `TNLean.PEPS.windowEdgeCoeffIdentityWitness_of_hypotheses`: the window-region witness
+  packaging at the minimal torus size $(2L+1)\times(2K+1)$.
 * `TNLean.PEPS.windowRegionInsertedCoeff_injective`,
   `TNLean.PEPS.exists_windowEdgeCoeffIdentityWitness_of_realizes`: a conditional window-region
   witness from single-vertex realization.
@@ -63,6 +68,128 @@ open ManyBody (Edge)
 open scoped BigOperators Matrix
 
 namespace TNLean
+
+section WindowWitness
+
+namespace PEPS
+
+variable {width height d : ℕ} [NeZero width] [NeZero height]
+  [Fact (1 < width)] [Fact (1 < height)]
+
+/-- **The window-region coefficient-identity witness.**
+
+For two torus tensors `A`, `B` with the left end window of the staircase around the reference edge
+`e` injective for `B` (`hRB`) and its host injective for `B` (`hCB`, available at the minimal size
+by `regionBlockedTensorInjective_windowComplement`), positive bonds for `B`, and the single-bond
+conjugation coefficient identity on `e` realized by a gauge `Z` (`hid`, the §5.1 peeling supplied
+as a hypothesis), the data assemble into an `EdgeCoeffIdentityWitness` whose region is the left end
+window.  The reference gauge is taken to be `Z` as well, so both witness identities are `hid`.
+
+This is the form described in §5.2 of the gap note: the witness fields other than the conjugation
+identity are the established window geometry and host injectivity at the minimal size; the identity
+itself is the single-bond peeling of `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, §5.1.  The
+window region's host injectivity is what makes a single window a valid witness region at the
+corollary's minimal size, in place of the rectangle red block whose host fails there.
+
+Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1572 of
+`Papers/1804.04964/paper_normal.tex`; the corollary at lines 2297--2318;
+`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, §5.2. -/
+noncomputable def windowEdgeCoeffIdentityWitness
+    {A B : Tensor (torusGraph width height) d} {L K a b : ℕ}
+    (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
+    (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height)
+    (Z : GL (Fin (B.bondDim (horizontalStaircaseReferenceEdge
+        ((a : ZMod width), (b : ZMod height)) L K))) ℂ)
+    (hE : A.bondDim (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K) =
+      B.bondDim (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K))
+    (hRB : RegionBlockedTensorInjective (G := torusGraph width height) B
+      (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K))
+    (hCB : RegionBlockedTensorInjective (G := torusGraph width height) B
+      (Finset.univ \ horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K))
+    (hposB : ∀ g : Edge (torusGraph width height), 0 < B.bondDim g)
+    (hid : ∀ (M : Matrix (Fin (A.bondDim (horizontalStaircaseReferenceEdge
+        ((a : ZMod width), (b : ZMod height)) L K)))
+        (Fin (A.bondDim (horizontalStaircaseReferenceEdge
+          ((a : ZMod width), (b : ZMod height)) L K))) ℂ)
+      (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d)
+        (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K))
+      (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d)
+        (Finset.univ \ horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)),
+      regionInsertedCoeff (G := torusGraph width height) A
+          (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
+          ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A hL hK ha0 haw hbh⟩
+          M σ τ =
+        regionInsertedCoeff (G := torusGraph width height) B
+          (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
+          ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A hL hK ha0 haw hbh⟩
+          ((Z : Matrix _ _ ℂ) * Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) M *
+            (↑Z⁻¹ : Matrix _ _ ℂ)) σ τ) :
+    EdgeCoeffIdentityWitness A B
+      (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K) Z Z hE where
+  region := horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K
+  isBoundary := isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A hL hK ha0 haw hbh
+  hRB := hRB
+  hCB := hCB
+  hposB := hposB
+  hidZ := hid
+  hidZref := hid
+
+/-- **The window-region witness from the window injectivity hypotheses.**
+
+The specialization of `windowEdgeCoeffIdentityWitness` under the one-orientation window injectivity
+hypotheses for `B`, with union closure derived from the positive bonds.  The declaration also
+assumes positive `L` and `K`, the placement bounds for the staircase, the minimal torus bounds
+$2L+1\le\mathrm{width}$ and $2K+1\le\mathrm{height}$, positive bond dimensions for `B`, an
+identification `hE` of the reference bond dimensions of `A` and `B`, and the single-bond
+conjugation coefficient identity `hid` (the §5.1 peeling).  The window and host injectivity
+conditions required by `windowEdgeCoeffIdentityWitness` then follow from the window hypotheses and
+`regionBlockedTensorInjective_windowComplement`.
+
+Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1572 of
+`Papers/1804.04964/paper_normal.tex`; the corollary at lines 2297--2318;
+`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, §5.2. -/
+noncomputable def windowEdgeCoeffIdentityWitness_of_hypotheses
+    {A B : Tensor (torusGraph width height) d} {L K a b : ℕ}
+    (hB : NormalTorusArcWindowInjectivityHypotheses L K
+      (regionInjectivityDataOf (G := torusGraph width height) B))
+    (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
+    (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height)
+    (hxw : 2 * L + 1 ≤ width) (hyh : 2 * K + 1 ≤ height)
+    (Z : GL (Fin (B.bondDim (horizontalStaircaseReferenceEdge
+        ((a : ZMod width), (b : ZMod height)) L K))) ℂ)
+    (hE : A.bondDim (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K) =
+      B.bondDim (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K))
+    (hposB : ∀ g : Edge (torusGraph width height), 0 < B.bondDim g)
+    (hid : ∀ (M : Matrix (Fin (A.bondDim (horizontalStaircaseReferenceEdge
+        ((a : ZMod width), (b : ZMod height)) L K)))
+        (Fin (A.bondDim (horizontalStaircaseReferenceEdge
+          ((a : ZMod width), (b : ZMod height)) L K))) ℂ)
+      (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d)
+        (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K))
+      (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d)
+        (Finset.univ \ horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)),
+      regionInsertedCoeff (G := torusGraph width height) A
+          (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
+          ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A (by omega)
+            (by omega) ha0 haw hbh⟩ M σ τ =
+        regionInsertedCoeff (G := torusGraph width height) B
+          (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
+          ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A (by omega)
+            (by omega) ha0 haw hbh⟩
+          ((Z : Matrix _ _ ℂ) * Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) M *
+            (↑Z⁻¹ : Matrix _ _ ℂ)) σ τ) :
+    EdgeCoeffIdentityWitness A B
+      (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K) Z Z hE :=
+  windowEdgeCoeffIdentityWitness (by omega) (by omega) ha0 haw hbh Z hE
+    (by
+      have hi := hB.horizontalStaircaseLeftWindow_injective ((a : ZMod width), (b : ZMod height))
+      rwa [regionInjectivityDataOf_isInjective] at hi)
+    (hB.regionBlockedTensorInjective_windowComplement hposB hL hK hxw hyh _)
+    hposB hid
+
+end PEPS
+
+end WindowWitness
 
 section ConjugationCoefficient
 
@@ -106,31 +233,31 @@ theorem exists_regionConjCoeffIdentity_of_coeffTransfer (A B : Tensor G d) (R : 
     (hCB : RegionBlockedTensorInjective (G := G) B (Finset.univ \ R))
     (hAB : SameState A B) (hposA : ∀ e : Edge G, 0 < A.bondDim e)
     (hposB : ∀ e : Edge G, 0 < B.bondDim e) (hDim : A.bondDim = B.bondDim)
-    (htransferAB : ∀ M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
-      ∃ N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
+    (htransferAB : ∀ M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
+      ∃ N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
         ∀ (σ : RegionPhysicalConfig (V := V) (d := d) R)
           (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
           regionInsertedCoeff (G := G) A R f M σ τ =
             regionInsertedCoeff (G := G) B R f N σ τ)
-    (htransferBA : ∀ N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
-      ∃ M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
+    (htransferBA : ∀ N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
+      ∃ M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
         ∀ (σ : RegionPhysicalConfig (V := V) (d := d) R)
           (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
           regionInsertedCoeff (G := G) B R f N σ τ =
             regionInsertedCoeff (G := G) A R f M σ τ)
-    (hmul : ∀ M M' : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
+    (hmul : ∀ M M' : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
       coeffTransferMap (G := G) A B R f htransferAB (M * M') =
         coeffTransferMap (G := G) A B R f htransferAB M *
           coeffTransferMap (G := G) A B R f htransferAB M') :
-    ∃ (hE : A.bondDim f.1 = B.bondDim f.1) (Z : GL (Fin (B.bondDim f.1)) ℂ),
-      ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    ∃ (hE : A.bondDim f.val = B.bondDim f.val) (Z : GL (Fin (B.bondDim f.val)) ℂ),
+      ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
         (σ : RegionPhysicalConfig (V := V) (d := d) R)
         (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
         regionInsertedCoeff (G := G) A R f M σ τ =
           regionInsertedCoeff (G := G) B R f
-            ((Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+            ((Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
                 Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) M *
-              (↑Z⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ := by
+              (↑Z⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ := by
   obtain ⟨hE, Z, hZ⟩ := exists_regionEdgeGauge_of_coeffTransfer A B R f hRA hCA hRB hCB hAB
     hposA hposB hDim htransferAB htransferBA hmul
   refine ⟨hE, Z, fun M σ τ => ?_⟩
@@ -166,15 +293,15 @@ theorem exists_regionConjCoeffIdentity_of_transfer (A B : Tensor G d) (R : Finse
     (hCB : RegionBlockedTensorInjective (G := G) B (Finset.univ \ R))
     (hposA : ∀ e : Edge G, 0 < A.bondDim e)
     (hposB : ∀ e : Edge G, 0 < B.bondDim e) :
-    ∃ (hE : A.bondDim f.1 = B.bondDim f.1) (Z : GL (Fin (B.bondDim f.1)) ℂ),
-      ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    ∃ (hE : A.bondDim f.val = B.bondDim f.val) (Z : GL (Fin (B.bondDim f.val)) ℂ),
+      ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
         (σ : RegionPhysicalConfig (V := V) (d := d) R)
         (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
         regionInsertedCoeff (G := G) A R f M σ τ =
           regionInsertedCoeff (G := G) B R f
-            ((Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+            ((Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
                 Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) M *
-              (↑Z⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ := by
+              (↑Z⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ := by
   obtain ⟨hE, Z, hZ⟩ := exists_regionEdgeGauge_of_transfer A B R f T hRA hCA hposA hRB hCB hposB
   refine ⟨hE, Z, fun M σ τ => ?_⟩
   have hfwd := T.fwd_coeff M σ τ

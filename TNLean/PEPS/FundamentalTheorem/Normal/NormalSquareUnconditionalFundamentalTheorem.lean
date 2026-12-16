@@ -8,7 +8,7 @@ import TNLean.PEPS.Injectivity.Normal.NormalSquareComparisonRegion
 import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ScalarExtraction
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
-import TNLean.PEPS.Injectivity.Region.ReindexInjectivity
+import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
 
@@ -147,19 +147,19 @@ theorem bondDim_apply_eq_of_normalSquareInteriorEdge
   rcases he with ⟨hEdge, hMargins⟩ | ⟨hEdge, hMargins⟩
   · -- Horizontal interior edge
     obtain ⟨hx3, hx7, hy4, hy6⟩ := hMargins
-    have hx_margin : (e.1.1.1.1 - 1) + 3 ≤ width := by omega
-    have hy_margin : (e.1.1.2.1 - 2) + 3 ≤ height := by omega
+    have hx_margin : (e.val.1.1.val - 1) + 3 ≤ width := by omega
+    have hy_margin : (e.val.1.2.val - 2) + 3 ≤ height := by omega
     -- The translated edge equals `e`
     have heq : e = normalSquareHorizontalTranslatedEdge
-        (e.1.1.1.1 - 1) (e.1.1.2.1 - 2) hx_margin hy_margin := by
+        (e.val.1.1.val - 1) (e.val.1.2.val - 2) hx_margin hy_margin := by
       rw [normalSquareHorizontalTranslatedEdge_sub_eq_rightEdge
         (by omega) (by omega) (by omega) (by omega)]
       exact horizontalSquareLatticeEdge_eq_rightEdge e hEdge
     -- Build blocking data at the translated edge
-    have hxL : 2 ≤ e.1.1.1.1 - 1 := by omega
-    have hyB : 2 ≤ e.1.1.2.1 - 2 := by omega
-    have hxR : (e.1.1.1.1 - 1) + 8 ≤ width := by omega
-    have hyT : (e.1.1.2.1 - 2) + 8 ≤ height := by omega
+    have hxL : 2 ≤ e.val.1.1.val - 1 := by omega
+    have hyB : 2 ≤ e.val.1.2.val - 2 := by omega
+    have hxR : (e.val.1.1.val - 1) + 8 ≤ width := by omega
+    have hyT : (e.val.1.2.val - 2) + 8 ≤ height := by omega
     let DA := normalSquareHorizontalTranslatedEdge_blockingDatum_interior
       (κ := regionInjectivityDataOf A) hAr hUA hxL hyB hxR hyT
     let DB := normalSquareHorizontalTranslatedEdge_blockingDatum_interior
@@ -168,31 +168,31 @@ theorem bondDim_apply_eq_of_normalSquareInteriorEdge
     have hblue : DA.blue = DB.blue := rfl
     have hsingle : ∀ g : Edge (squareLatticeGraph width height),
         IsCrossingEdge (G := squareLatticeGraph width height) A DA.red DA.blue g ↔
-          g = normalSquareHorizontalTranslatedEdge (e.1.1.1.1 - 1) (e.1.1.2.1 - 2)
+          g = normalSquareHorizontalTranslatedEdge (e.val.1.1.val - 1) (e.val.1.2.val - 2)
             hx_margin hy_margin :=
       isCrossingEdge_normalSquareHorizontalTranslatedEdge A hx_margin hy_margin
     -- Get bond dimension equality at the translated edge
     have hbd_translated : A.bondDim
-        (normalSquareHorizontalTranslatedEdge (e.1.1.1.1 - 1) (e.1.1.2.1 - 2)
+        (normalSquareHorizontalTranslatedEdge (e.val.1.1.val - 1) (e.val.1.2.val - 2)
           hx_margin hy_margin) =
-        B.bondDim (normalSquareHorizontalTranslatedEdge (e.1.1.1.1 - 1) (e.1.1.2.1 - 2)
+        B.bondDim (normalSquareHorizontalTranslatedEdge (e.val.1.1.val - 1) (e.val.1.2.val - 2)
           hx_margin hy_margin) :=
       bondDim_apply_eq_of_blockingData DA DB hred hblue hAB hd hposA hposB hsingle
     -- Rewrite to `e`
     simpa [← heq] using hbd_translated
   · -- Vertical interior edge
     obtain ⟨hx4, hx6, hy3, hy7⟩ := hMargins
-    have hx_margin : (e.1.1.1.1 - 2) + 3 ≤ width := by omega
-    have hy_margin : (e.1.1.2.1 - 1) + 3 ≤ height := by omega
+    have hx_margin : (e.val.1.1.val - 2) + 3 ≤ width := by omega
+    have hy_margin : (e.val.1.2.val - 1) + 3 ≤ height := by omega
     have heq : e = normalSquareVerticalTranslatedEdge
-        (e.1.1.1.1 - 2) (e.1.1.2.1 - 1) hx_margin hy_margin := by
+        (e.val.1.1.val - 2) (e.val.1.2.val - 1) hx_margin hy_margin := by
       rw [normalSquareVerticalTranslatedEdge_sub_eq_upEdge
         (by omega) (by omega) (by omega) (by omega)]
       exact verticalSquareLatticeEdge_eq_upEdge e hEdge
-    have hxL : 2 ≤ e.1.1.1.1 - 2 := by omega
-    have hyB : 2 ≤ e.1.1.2.1 - 1 := by omega
-    have hxR : (e.1.1.1.1 - 2) + 8 ≤ width := by omega
-    have hyT : (e.1.1.2.1 - 1) + 8 ≤ height := by omega
+    have hxL : 2 ≤ e.val.1.1.val - 2 := by omega
+    have hyB : 2 ≤ e.val.1.2.val - 1 := by omega
+    have hxR : (e.val.1.1.val - 2) + 8 ≤ width := by omega
+    have hyT : (e.val.1.2.val - 1) + 8 ≤ height := by omega
     let DA := normalSquareVerticalTranslatedEdge_blockingDatum_interior
       (κ := regionInjectivityDataOf A) hAr hUA hxL hyB hxR hyT
     let DB := normalSquareVerticalTranslatedEdge_blockingDatum_interior
@@ -201,13 +201,13 @@ theorem bondDim_apply_eq_of_normalSquareInteriorEdge
     have hblue : DA.blue = DB.blue := rfl
     have hsingle : ∀ g : Edge (squareLatticeGraph width height),
         IsCrossingEdge (G := squareLatticeGraph width height) A DA.red DA.blue g ↔
-          g = normalSquareVerticalTranslatedEdge (e.1.1.1.1 - 2) (e.1.1.2.1 - 1)
+          g = normalSquareVerticalTranslatedEdge (e.val.1.1.val - 2) (e.val.1.2.val - 1)
             hx_margin hy_margin :=
       isCrossingEdge_normalSquareVerticalTranslatedEdge A hx_margin hy_margin
     have hbd_translated : A.bondDim
-        (normalSquareVerticalTranslatedEdge (e.1.1.1.1 - 2) (e.1.1.2.1 - 1)
+        (normalSquareVerticalTranslatedEdge (e.val.1.1.val - 2) (e.val.1.2.val - 1)
           hx_margin hy_margin) =
-        B.bondDim (normalSquareVerticalTranslatedEdge (e.1.1.1.1 - 2) (e.1.1.2.1 - 1)
+        B.bondDim (normalSquareVerticalTranslatedEdge (e.val.1.1.val - 2) (e.val.1.2.val - 1)
           hx_margin hy_margin) :=
       bondDim_apply_eq_of_blockingData DA DB hred hblue hAB hd hposA hposB hsingle
     simpa [← heq] using hbd_translated
@@ -239,49 +239,49 @@ theorem comparisonRegionProportional_of_interiorAbsorbed
           edgeInsertedCoeff (G := squareLatticeGraph width height) (applyGauge B X) e σ
             (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N))
     (v : SquareLatticeVertex width height)
-    (hwin : IsNormalSquareComparisonWindow width height v.1.1 v.2.1) :
+    (hwin : IsNormalSquareComparisonWindow width height v.1.val v.2.val) :
     ∃ c : ℂ, c ≠ 0 ∧
       TwoBlockScalarProportional.{0, 0, 0, 0}
         (regionTwoBlock (G := squareLatticeGraph width height) A
-          (normalSquareComparisonRegion v.1.1 v.2.1))
+          (normalSquareComparisonRegion v.1.val v.2.val))
         (regionTwoBlock (G := squareLatticeGraph width height)
           (reindexTensor (G := squareLatticeGraph width height) (applyGauge B X) hbond)
-          (normalSquareComparisonRegion v.1.1 v.2.1)) c := by
+          (normalSquareComparisonRegion v.1.val v.2.val)) c := by
   classical
   have hUA := regionInjectivityUnionClosure_of_overlap A hposA
   have hUB := regionInjectivityUnionClosure_of_overlap B
     (fun g ↦ congr_fun hbond g ▸ hposA g)
   obtain ⟨ha4, haw, hb4, hbh⟩ := hwin
   have hRA : RegionBlockedTensorInjective (G := squareLatticeGraph width height) A
-      (normalSquareComparisonRegion v.1.1 v.2.1) :=
-    hAr.comparisonRegion_injective hUA (a := v.1.1) (b := v.2.1)
+      (normalSquareComparisonRegion v.1.val v.2.val) :=
+    hAr.comparisonRegion_injective hUA (a := v.1.val) (b := v.2.val)
       (by omega) (by omega)
   have hCRA : RegionBlockedTensorInjective (G := squareLatticeGraph width height) A
-      (Finset.univ \ normalSquareComparisonRegion v.1.1 v.2.1) :=
-    hAr.compl_comparisonRegion_injective hUA (a := v.1.1) (b := v.2.1)
+      (Finset.univ \ normalSquareComparisonRegion v.1.val v.2.val) :=
+    hAr.compl_comparisonRegion_injective hUA (a := v.1.val) (b := v.2.val)
       (by omega) (by omega) (by omega) (by omega)
   have hRB : RegionBlockedTensorInjective (G := squareLatticeGraph width height) B
-      (normalSquareComparisonRegion v.1.1 v.2.1) :=
-    hBr.comparisonRegion_injective hUB (a := v.1.1) (b := v.2.1)
+      (normalSquareComparisonRegion v.1.val v.2.val) :=
+    hBr.comparisonRegion_injective hUB (a := v.1.val) (b := v.2.val)
       (by omega) (by omega)
   have hCRB : RegionBlockedTensorInjective (G := squareLatticeGraph width height) B
-      (Finset.univ \ normalSquareComparisonRegion v.1.1 v.2.1) :=
-    hBr.compl_comparisonRegion_injective hUB (a := v.1.1) (b := v.2.1)
+      (Finset.univ \ normalSquareComparisonRegion v.1.val v.2.val) :=
+    hBr.compl_comparisonRegion_injective hUB (a := v.1.val) (b := v.2.val)
       (by omega) (by omega) (by omega) (by omega)
   have hNeR : Nonempty {f : Edge (squareLatticeGraph width height) //
       ManyBody.IsRegionBoundaryEdge (G := squareLatticeGraph width height)
-        (normalSquareComparisonRegion v.1.1 v.2.1) f} :=
-    ⟨⟨squareLatticeUpEdge v.1.1 v.2.1 (by omega) (by omega),
+        (normalSquareComparisonRegion v.1.val v.2.val) f} :=
+    ⟨⟨squareLatticeUpEdge v.1.val v.2.val (by omega) (by omega),
       isRegionBoundaryEdge_normalSquareComparisonRegion (by omega) (by omega)⟩⟩
   exact twoBlockProportional_of_boundaryEdgeAbsorbed A B hbond X
-    (normalSquareComparisonRegion v.1.1 v.2.1) hRA hCRA
+    (normalSquareComparisonRegion v.1.val v.2.val) hRA hCRA
     (regionBlockedTensorInjective_reindexTensor (applyGauge B X) hbond _
       (regionBlockedTensorInjective_applyGauge B X _ hRB))
     (regionBlockedTensorInjective_reindexTensor (applyGauge B X) hbond _
       (regionBlockedTensorInjective_applyGauge B X _ hCRB))
-    (fun f σ N => hedge f.1
+    (fun f σ N => hedge f.val
       (normalSquareInteriorEdgeDatum_of_boundary_comparisonRegion
-        ⟨ha4, haw, hb4, hbh⟩ f.2) σ N)
+        ⟨ha4, haw, hb4, hbh⟩ f.property) σ N)
 
 /-- **The completed-square proportionality at a window vertex.**
 
@@ -309,14 +309,14 @@ theorem comparisonSquareProportional_of_interiorAbsorbed
           edgeInsertedCoeff (G := squareLatticeGraph width height) (applyGauge B X) e σ
             (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N))
     (v : SquareLatticeVertex width height)
-    (hwin : IsNormalSquareComparisonWindow width height v.1.1 v.2.1) :
+    (hwin : IsNormalSquareComparisonWindow width height v.1.val v.2.val) :
     ∃ c : ℂ, c ≠ 0 ∧
       TwoBlockScalarProportional.{0, 0, 0, 0}
         (regionTwoBlock (G := squareLatticeGraph width height) A
-          (insert v (normalSquareComparisonRegion v.1.1 v.2.1)))
+          (insert v (normalSquareComparisonRegion v.1.val v.2.val)))
         (regionTwoBlock (G := squareLatticeGraph width height)
           (reindexTensor (G := squareLatticeGraph width height) (applyGauge B X) hbond)
-          (insert v (normalSquareComparisonRegion v.1.1 v.2.1))) c := by
+          (insert v (normalSquareComparisonRegion v.1.val v.2.val))) c := by
   classical
   have hUA := regionInjectivityUnionClosure_of_overlap A hposA
   have hUB := regionInjectivityUnionClosure_of_overlap B
@@ -324,35 +324,35 @@ theorem comparisonSquareProportional_of_interiorAbsorbed
   obtain ⟨ha4, haw, hb4, hbh⟩ := hwin
   rw [insert_normalSquareComparisonRegion v]
   have hSA : RegionBlockedTensorInjective (G := squareLatticeGraph width height) A
-      (normalSquareComparisonSquare v.1.1 v.2.1) :=
-    hAr.comparisonSquare_injective hUA (a := v.1.1) (b := v.2.1)
+      (normalSquareComparisonSquare v.1.val v.2.val) :=
+    hAr.comparisonSquare_injective hUA (a := v.1.val) (b := v.2.val)
       (by omega) (by omega)
   have hCSA : RegionBlockedTensorInjective (G := squareLatticeGraph width height) A
-      (Finset.univ \ normalSquareComparisonSquare v.1.1 v.2.1) :=
-    hAr.compl_comparisonSquare_injective hUA (a := v.1.1) (b := v.2.1)
+      (Finset.univ \ normalSquareComparisonSquare v.1.val v.2.val) :=
+    hAr.compl_comparisonSquare_injective hUA (a := v.1.val) (b := v.2.val)
       (by omega) (by omega) (by omega) (by omega)
   have hSB : RegionBlockedTensorInjective (G := squareLatticeGraph width height) B
-      (normalSquareComparisonSquare v.1.1 v.2.1) :=
-    hBr.comparisonSquare_injective hUB (a := v.1.1) (b := v.2.1)
+      (normalSquareComparisonSquare v.1.val v.2.val) :=
+    hBr.comparisonSquare_injective hUB (a := v.1.val) (b := v.2.val)
       (by omega) (by omega)
   have hCSB : RegionBlockedTensorInjective (G := squareLatticeGraph width height) B
-      (Finset.univ \ normalSquareComparisonSquare v.1.1 v.2.1) :=
-    hBr.compl_comparisonSquare_injective hUB (a := v.1.1) (b := v.2.1)
+      (Finset.univ \ normalSquareComparisonSquare v.1.val v.2.val) :=
+    hBr.compl_comparisonSquare_injective hUB (a := v.1.val) (b := v.2.val)
       (by omega) (by omega) (by omega) (by omega)
   have hNeS : Nonempty {f : Edge (squareLatticeGraph width height) //
       ManyBody.IsRegionBoundaryEdge (G := squareLatticeGraph width height)
-        (normalSquareComparisonSquare v.1.1 v.2.1) f} :=
-    ⟨⟨squareLatticeUpEdge v.1.1 (v.2.1 - 1) (by omega) (by omega),
+        (normalSquareComparisonSquare v.1.val v.2.val) f} :=
+    ⟨⟨squareLatticeUpEdge v.1.val (v.2.val - 1) (by omega) (by omega),
       isRegionBoundaryEdge_normalSquareComparisonSquare (by omega) (by omega) (by omega)⟩⟩
   exact twoBlockProportional_of_boundaryEdgeAbsorbed A B hbond X
-    (normalSquareComparisonSquare v.1.1 v.2.1) hSA hCSA
+    (normalSquareComparisonSquare v.1.val v.2.val) hSA hCSA
     (regionBlockedTensorInjective_reindexTensor (applyGauge B X) hbond _
       (regionBlockedTensorInjective_applyGauge B X _ hSB))
     (regionBlockedTensorInjective_reindexTensor (applyGauge B X) hbond _
       (regionBlockedTensorInjective_applyGauge B X _ hCSB))
-    (fun f σ N => hedge f.1
+    (fun f σ N => hedge f.val
       (normalSquareInteriorEdgeDatum_of_boundary_comparisonSquare
-        ⟨ha4, haw, hb4, hbh⟩ f.2) σ N)
+        ⟨ha4, haw, hb4, hbh⟩ f.property) σ N)
 
 /-- **The window scalar from the interior absorbed equality.**
 
@@ -381,13 +381,13 @@ theorem exists_windowScalar_of_interiorAbsorbed
           edgeInsertedCoeff (G := squareLatticeGraph width height) (applyGauge B X) e σ
             (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N))
     (v : SquareLatticeVertex width height)
-    (hwin : IsNormalSquareComparisonWindow width height v.1.1 v.2.1) :
+    (hwin : IsNormalSquareComparisonWindow width height v.1.val v.2.val) :
     ∃ lam : ℂ, lam ≠ 0 ∧
       ∀ (η : (ie : IncidentEdge (squareLatticeGraph width height) v) →
-          Fin (A.bondDim ie.1))
+          Fin (A.bondDim ie.val))
         (σ : Fin d),
         A.component v η σ =
-          lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ := by
+          lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ := by
   have hUB := regionInjectivityUnionClosure_of_overlap B
     (fun g ↦ congr_fun hbond g ▸ hposA g)
   classical
@@ -398,16 +398,16 @@ theorem exists_windowScalar_of_interiorAbsorbed
   obtain ⟨ha4, haw, hb4, hbh⟩ := hwin
   have hRC : RegionBlockedTensorInjective (G := squareLatticeGraph width height)
       (reindexTensor (G := squareLatticeGraph width height) (applyGauge B X) hbond)
-      (normalSquareComparisonRegion v.1.1 v.2.1) := by
+      (normalSquareComparisonRegion v.1.val v.2.val) := by
     have hRB : RegionBlockedTensorInjective (G := squareLatticeGraph width height) B
-        (normalSquareComparisonRegion v.1.1 v.2.1) :=
-      hBr.comparisonRegion_injective hUB (a := v.1.1) (b := v.2.1)
+        (normalSquareComparisonRegion v.1.val v.2.val) :=
+      hBr.comparisonRegion_injective hUB (a := v.1.val) (b := v.2.val)
         (by omega) (by omega)
     exact regionBlockedTensorInjective_reindexTensor (applyGauge B X) hbond _
       (regionBlockedTensorInjective_applyGauge B X _ hRB)
   exact ⟨cS / cR, div_ne_zero hcS0 hcR0,
     component_eq_gaugeVertex_of_twoBlockProportional A B
-      (normalSquareComparisonRegion v.1.1 v.2.1)
+      (normalSquareComparisonRegion v.1.val v.2.val)
       (notMem_normalSquareComparisonRegion v) hbond X cR cS hcR0 hposA
       hRC hcRprop hcSprop⟩
 
@@ -453,13 +453,13 @@ theorem fundamentalTheorem_normalSquarePEPS_unconditional
             edgeInsertedCoeff (G := squareLatticeGraph width height) (applyGauge B X) e σ
               (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N)) ∧
       ∀ v : SquareLatticeVertex width height,
-        IsNormalSquareComparisonWindow width height v.1.1 v.2.1 →
+        IsNormalSquareComparisonWindow width height v.1.val v.2.val →
         ∃ lam : ℂ, lam ≠ 0 ∧
           ∀ (η : (ie : IncidentEdge (squareLatticeGraph width height) v) →
-              Fin (A.bondDim ie.1))
+              Fin (A.bondDim ie.val))
             (σ : Fin d),
             A.component v η σ =
-              lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ := by
+              lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ := by
   classical
   have hAr := hA.toNormalSquareLatticeRectangleInjectivityHypotheses
   have hBr := hB.toNormalSquareLatticeRectangleInjectivityHypotheses

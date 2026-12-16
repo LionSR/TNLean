@@ -11,7 +11,7 @@ import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularRegularComparison
 import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
 import TNLean.PEPS.Injectivity.Multiplicity.TorusThetaBondState
 import TNLean.PEPS.Injectivity.GInjective.TorusIncidentGInjectivity
-import TNLean.PEPS.Injectivity.GInjective.GIsometricCoordinateTransport
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 
 /-!
 # Semi-regular closed-torus charge–flux braiding protocol
@@ -152,18 +152,18 @@ theorem bondConjugate_piKronecker_place_mulVec_of_mem_range {Site : Type*} [Fint
     {ψ : ManyBody.Config X → ℂ}
     (hψ : ψ ∈ LinearMap.range (Matrix.piKronecker J).mulVecLin) :
     bondConjugate (Matrix.piKronecker m) (ManyBody.place S B) *ᵥ ψ =
-      ManyBody.place S (bondConjugate (Matrix.piKronecker (ι := fun w : {v // v ∈ S} => Y w.1)
-        (κ := fun w => X w.1) (fun w => m w.1)) B) *ᵥ ψ := by
+      ManyBody.place S (bondConjugate (Matrix.piKronecker (ι := fun w : {v // v ∈ S} => Y w.val)
+        (κ := fun w => X w.val) (fun w => m w.val)) B) *ᵥ ψ := by
   obtain ⟨φ, rfl⟩ := hψ; simp only [Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
   let eX := ManyBody.cutEquiv X S; let eY := ManyBody.cutEquiv Y S; let eZ := ManyBody.cutEquiv Z S
   refine congrArg (· *ᵥ φ) ((Matrix.reindex eX eZ).injective ?_)
-  let mOut := Matrix.piKronecker (ι := fun w : {v // v ∉ S} => Y w.1) (κ := fun w => X w.1)
-    (fun w => m w.1)
-  let JOut := Matrix.piKronecker (ι := fun w : {v // v ∉ S} => X w.1) (κ := fun w => Z w.1)
-    (fun w => J w.1)
+  let mOut := Matrix.piKronecker (ι := fun w : {v // v ∉ S} => Y w.val) (κ := fun w => X w.val)
+    (fun w => m w.val)
+  let JOut := Matrix.piKronecker (ι := fun w : {v // v ∉ S} => X w.val) (κ := fun w => Z w.val)
+    (fun w => J w.val)
   have hcompl : mOutᴴ * mOut * JOut = JOut := by
     rw [Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul, Matrix.piKronecker_mul]
-    congr 1; funext w; rw [hgram w.1 w.2, Matrix.mul_assoc, hJ w.1 w.2, Matrix.mul_one]
+    congr 1; funext ⟨w, hw⟩; rw [hgram w hw, Matrix.mul_assoc, hJ w hw, Matrix.mul_one]
   simp only [bondConjugate]
   rw [reindex_mul _ eX _, reindex_mul _ eX _, reindex_mul _ eY _, reindex_mul _ eY _,
     ← Matrix.conjTranspose_reindex, ManyBody.reindex_cutEquiv_piKronecker,
@@ -182,8 +182,8 @@ theorem bondConjugate_piKronecker_place {Site : Type*} [Fintype Site] [Decidable
     (hm : ∀ v ∉ S, (m v).IsIsometry)
     (B : Matrix (ManyBody.RegionConfig Y S) (ManyBody.RegionConfig Y S) ℂ) :
     bondConjugate (Matrix.piKronecker m) (ManyBody.place S B) =
-      ManyBody.place S (bondConjugate (Matrix.piKronecker (ι := fun w : {v // v ∈ S} => Y w.1)
-        (κ := fun w => X w.1) (fun w => m w.1)) B) := by
+      ManyBody.place S (bondConjugate (Matrix.piKronecker (ι := fun w : {v // v ∈ S} => Y w.val)
+        (κ := fun w => X w.val) (fun w => m w.val)) B) := by
   let := fun v => Fintype.ofFinite (X v); ext x y
   simpa only [Matrix.mulVec_single_one, Matrix.col_apply] using congrFun
     (bondConjugate_piKronecker_place_mulVec_of_mem_range S m (fun v => (1 : Matrix (X v) (X v) ℂ))
@@ -470,23 +470,23 @@ theorem exists_semiRegularGraphBondTransport (U : G →* Matrix X X ℂ)
     physicalProductMap_dotProduct_of_initialProjection (J_d * J_mᴴ) J_m hJm hgram₁ ψ φ hφ⟩
   let w : (V → G) → ℂ := fun _ => (Fintype.card G : ℂ)⁻¹ ^ Fintype.card V
   let x_u : Edge Γ → (V → G) → (Σ i, Fin (d i) × Fin (d i)) → ℂ :=
-    fun e q => xvec (q e.1.2 * u e * (q e.1.1)⁻¹)
+    fun e q => xvec (q e.val.2 * u e * (q e.val.1)⁻¹)
   let χ_u : (Edge Γ → (Σ i, Fin (d i) × Fin (d i))) → ℂ :=
     fun β => ∑ q, w q * ∏ e, x_u e q (β e)
   intro Ψ_semi Ψ_reg
   have hmem : physicalProductMap (Edge Γ) J_m χ_u = Ψ_semi := by
     rw [show Ψ_semi = fun β => ∑ q, w q * ∏ e,
-        (thetaMatrix U ^ 2 * U (q e.1.2 * u e * (q e.1.1)⁻¹)) (β e).1 (β e).2 from
+        (thetaMatrix U ^ 2 * U (q e.val.2 * u e * (q e.val.1)⁻¹)) (β e).1 (β e).2 from
       funext (graphInsertedBondNetwork_dressedAveragingSite_group U (thetaMatrix U) hcomm u)]
     exact physicalProductMap_sum_prod_eq J_m w x_u
-      (fun e q a => (thetaMatrix U ^ 2 * U (q e.1.2 * u e * (q e.1.1)⁻¹)) a.1 a.2)
+      (fun e q a => (thetaMatrix U ^ 2 * U (q e.val.2 * u e * (q e.val.1)⁻¹)) a.1 a.2)
       fun _ _ => hJm_act _
   have hreg_eq : physicalProductMap (Edge Γ) J_d χ_u = Ψ_reg := by
     rw [show Ψ_reg = fun β => ∑ q, w q * ∏ e,
-        leftRegularMatrix G (q e.1.2 * u e * (q e.1.1)⁻¹) (β e).1 (β e).2 from
+        leftRegularMatrix G (q e.val.2 * u e * (q e.val.1)⁻¹) (β e).1 (β e).2 from
       funext (graphInsertedBondNetwork_averagingSite_group (leftRegularMatrix G) u)]
     exact physicalProductMap_sum_prod_eq J_d w x_u
-      (fun e q a => leftRegularMatrix G (q e.1.2 * u e * (q e.1.1)⁻¹) a.1 a.2)
+      (fun e q a => leftRegularMatrix G (q e.val.2 * u e * (q e.val.1)⁻¹) a.1 a.2)
       fun _ _ => hJd_act _
   refine ⟨⟨χ_u, hmem⟩, by rw [← hmem, ← hreg_eq, physicalProductMap_comp_apply, hBm,
       physicalProductMap, physicalProductMatrix_eq_piKronecker, Matrix.mulVecLin_apply],
@@ -507,7 +507,7 @@ local notation "Γₜ" => torusGraph width height
 
 /-- All torus edges incident to at least one vertex of `R`. -/
 def regionIncidentEdges (R : Finset TV) : Finset (Edge Γₜ) :=
-  Finset.univ.filter fun e => e.1.1 ∈ R ∨ e.1.2 ∈ R
+  Finset.univ.filter fun e => e.val.1 ∈ R ∨ e.val.2 ∈ R
 
 /-- Regular physical dimension `|G|⁴` of the canonical four-leg averaging site. -/
 abbrev torusRegPhysicalDim (G : Type*) [Fintype G] : ℕ := Fintype.card (G × G × G × G)
@@ -557,9 +557,9 @@ theorem torusChargeBraidInitialState_regularNumbered_reindex
     graphAveragingSite, torusLegMatrix_leftRegularMatrix_apply,
     torusIncidentCoordinatesEquiv_apply, torusIncidentCoordinates]
   congr 1; refine Finset.sum_congr rfl fun g _ => ?_
-  have hf (f : IncidentEdge Γₜ w) : (if f.1.1.1 = w then leftRegularMatrix G g⁻¹ (η f) (σ f)
+  have hf (f : IncidentEdge Γₜ w) : (if f.val.val.1 = w then leftRegularMatrix G g⁻¹ (η f) (σ f)
       else leftRegularMatrix G g (σ f) (η f)) = if σ f = g * η f then 1 else 0 := by
-    by_cases hw : f.1.1.1 = w <;> simp only [hw, ↓reduceIte, leftRegularMatrix_apply]
+    by_cases hw : f.val.val.1 = w <;> simp only [hw, ↓reduceIte, leftRegularMatrix_apply]
     exact if_congr (by rw [eq_inv_mul_iff_mul_eq, eq_comm]) rfl rfl
   rw [Finset.prod_congr rfl fun f _ => hf f, Fintype.prod_boole]
   refine if_congr (by
@@ -584,30 +584,30 @@ theorem reindex_torusRegularBondEquiv_place_mem_supportedOperators
     rw [(Fintype.equivFin _).injective.eq_iff, (torusIncidentCoordinatesEquiv v).injective.eq_iff,
       funext_iff]
   have hcoord {σ τ : Edge Γₜ → G × G} {v : TV} (f : IncidentEdge Γₜ v)
-      (h : σ f.1 = τ f.1) :
+      (h : σ f.val = τ f.val) :
       graphSiteBondEndpointEquiv.symm σ v f = graphSiteBondEndpointEquiv.symm τ v f := by
     simp only [graphSiteBondEndpointEquiv, Equiv.coe_fn_symm_mk, h]
   have hR (a b : Edge Γₜ → G × G) (hab : ∀ e ∈ regionIncidentEdges R, a e = b e) :
-      (fun v : {v // v ∈ R} => (torusRegularBondEquiv G).symm a v.1) =
-        fun v : {v // v ∈ R} => (torusRegularBondEquiv G).symm b v.1 :=
-    funext fun v => (hsite_eq a b v.1).mpr fun f => hcoord f (hab f.1 (by
+      (fun v : {v // v ∈ R} => (torusRegularBondEquiv G).symm a v.val) =
+        fun v : {v // v ∈ R} => (torusRegularBondEquiv G).symm b v.val :=
+    funext fun v => (hsite_eq a b v.val).mpr fun f => hcoord f (hab f.val (by
       simp only [regionIncidentEdges, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact f.2.imp (fun h => by rw [h]; exact v.2) (fun h => by rw [h]; exact v.2)))
+      rcases f.property with h | h <;> simp [h, v.property]))
   refine ⟨fun σ τ ⟨e, he, hne⟩ => ?_, fun σ τ σ' τ' h1 h2 h3 h4 => ?_⟩
   · simp only [regionIncidentEdges, Finset.mem_filter, Finset.mem_univ, true_and, not_or] at he
     simp only [Matrix.reindex_apply, Matrix.submatrix_apply, ManyBody.place_apply]
     refine ite_eq_right fun hall => hne (Prod.ext ?_ ?_)
-    · have hne' : ¬ e.1.1 = e.1.2 := ne_of_lt e.2.1
+    · have hne' : ¬ e.val.1 = e.val.2 := ne_of_lt e.property.1
       simpa only [graphSiteBondEndpointEquiv, Equiv.coe_fn_symm_mk, edgeRightIncident, hne',
-        ↓reduceIte] using (hsite_eq σ τ e.1.2).mp (hall e.1.2 he.2) (edgeRightIncident e)
+        ↓reduceIte] using (hsite_eq σ τ e.val.2).mp (hall e.val.2 he.2) (edgeRightIncident e)
     · simpa only [graphSiteBondEndpointEquiv, Equiv.coe_fn_symm_mk, edgeLeftIncident,
-        ↓reduceIte] using (hsite_eq σ τ e.1.1).mp (hall e.1.1 he.1) (edgeLeftIncident e)
+        ↓reduceIte] using (hsite_eq σ τ e.val.1).mp (hall e.val.1 he.1) (edgeLeftIncident e)
   · simp only [Matrix.reindex_apply, Matrix.submatrix_apply, ManyBody.place_apply]
     rw [hR σ σ' h1, hR τ τ' h2]; refine if_congr (forall₂_congr fun v _ => ?_) rfl rfl
     rw [hsite_eq σ τ v, hsite_eq σ' τ' v]; refine forall_congr' fun f => ?_
-    by_cases hf : f.1 ∈ regionIncidentEdges R
-    · rw [hcoord f (h1 f.1 hf), hcoord f (h2 f.1 hf)]
-    · exact iff_of_true (hcoord f (h3 f.1 hf)) (hcoord f (h4 f.1 hf))
+    by_cases hf : f.val ∈ regionIncidentEdges R
+    · rw [hcoord f (h1 f.val hf), hcoord f (h2 f.val hf)]
+    · exact iff_of_true (hcoord f (h3 f.val hf)) (hcoord f (h4 f.val hf))
 
 /-- The fixed finite union of torus sites touched by the four chronological braid stages at `v`. -/
 def torusChargeBraidSiteFootprint (v : TV) : Finset TV :=

@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
 import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusReferenceAbsorbedFamily
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusWitnessCapstone
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugedWeightCovariance
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusCornerRegion
-import TNLean.PEPS.Injectivity.Region.ReindexInjectivity
+import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
 
 /-!
@@ -113,10 +113,10 @@ theorem component_eq_gaugeVertex_of_cornerProportional
         (reindexTensor (G := torusGraph width height) (applyGauge B X) hbond)
         (insert (cornerVertex : TorusVertex width height) cornerRegion)) cS)
     (v : TorusVertex width height)
-    (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.1))
+    (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.val))
     (σ : Fin d) :
     A.component v η σ =
-      (cS / cR) * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ := by
+      (cS / cR) * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ := by
   -- The translation carrying the corner vertex to `v`.
   set a := v.1 - ((2 : ℕ) : ZMod width) with hadef
   set b := v.2 - ((2 : ℕ) : ZMod height) with hbdef
@@ -306,10 +306,10 @@ theorem fundamentalTheorem_normalTorusPEPS_unconditional
             (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N)) ∧
       ∃ lam : ℂ,
         (∀ (v : TorusVertex width height)
-          (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.1))
+          (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.val))
           (σ : Fin d),
           A.component v η σ =
-            lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ) ∧
+            lam * gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ) ∧
         lam ^ (width * height) = 1 := by
   classical
   have hAr := hAn.toNormalTorusRectangleInjectivityHypotheses
