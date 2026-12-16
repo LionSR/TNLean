@@ -6,8 +6,10 @@ Authors: TNLean contributors
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.NormalizedSelfOverlap
 import TNLean.MPS.MPDO.Coefficients.BNTTheoremData
+import TNLean.MPS.MPDO.SectorMaps.VerticalSectorCoordinates
 import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
 import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # The BNT algebra clause attached to an MPO tensor
@@ -28,6 +30,9 @@ multiplicity-spectrum comparison, fusion isometries, or renormalization maps.
   source basis-of-normal-tensors predicate.
 * `BNTAlgebraTensorClause`: such a decomposition together with the algebra
   conditions of Theorem 4.14(ii).
+* `BNTAlgebraTensorClause.physTraceTransfer_tensor_posSemidef`: one-site MPDO
+  positivity forces every retained vertical BNT tensor to have positive
+  semidefinite terminal physical-trace transfer.
 
 ## References
 
@@ -244,3 +249,92 @@ def HasBNTAlgebraTensorClause (M : MPTensor (α × α) (Fin D)) : Prop :=
   Nonempty (BNTAlgebraTensorClause M)
 
 end MPOTensor
+
+section
+
+namespace MPOTensor.BNTAlgebraTensorClause
+
+open MPOTensor.PhysicalSectorFactorization
+
+variable {d D : ℕ} {M : MPOTensor d D}
+
+private abbrev retainedDim (H : BNTAlgebraTensorClause M) : ℕ :=
+  ∑ q : Fin (∑ α : Fin H.labelCount, H.multiplicity α),
+    verticalCopyDim H.bondDim H.multiplicity q
+
+private def retainedAssembledMPO (H : BNTAlgebraTensorClause M) :
+    MPOTensor H.retainedDim D :=
+  fun (i, j) a b ↦ verticalAssembledTensor H.bondDim H.multiplicity H.weight H.tensor
+    (a, b) i j
+
+private theorem changePhysicalBasis_verticalCoisometry_eq_retainedAssembledMPO
+    (H : BNTAlgebraTensorClause M) :
+    changePhysicalBasis H.verticalCoisometry M = H.retainedAssembledMPO := by
+  ext ⟨i, j⟩ a b
+  unfold changePhysicalBasis retainedAssembledMPO
+  have hs : physicalSlice M a b = verticalTensor M (a, b) := by
+    ext s t
+    simp [physicalSlice]
+  rw [hs, H.forward]
+
+private def verticalCopyLetter (H : BNTAlgebraTensorClause M)
+    (p : (α : Fin H.labelCount) × Fin (H.multiplicity α))
+    (x y : Fin (H.bondDim p.1)) : Matrix (Fin D) (Fin D) ℂ :=
+  fun a b ↦ H.tensor p.1 (a, b) x y
+
+private theorem changePhysicalBasis_verticalCoisometry_copy_same
+    (H : BNTAlgebraTensorClause M) (γ : Fin H.labelCount)
+    (q : Fin (H.multiplicity γ)) (x y : Fin (H.bondDim γ)) :
+    changePhysicalBasis H.verticalCoisometry M
+        (verticalSectorFinEquiv H.bondDim H.multiplicity ⟨γ, (q, x)⟩,
+            verticalSectorFinEquiv H.bondDim H.multiplicity ⟨γ, (q, y)⟩) =
+      H.weight γ q • H.verticalCopyLetter ⟨γ, q⟩ x y := by
+  rw [H.changePhysicalBasis_verticalCoisometry_eq_retainedAssembledMPO]
+  ext a b
+  exact verticalAssembledTensor_apply_copy_same H.bondDim H.multiplicity H.weight
+    H.tensor γ q (a, b) x y
+
+/-- Every retained vertical BNT tensor in a tensor-attached algebra clause has
+positive-semidefinite terminal physical-trace transfer.
+
+The result is a necessary one-site consequence of the clause and MPDO
+positivity.  In particular, a proposed normal representative whose terminal
+transfer is not positive semidefinite cannot occur as one of these retained
+sectors.
+
+Derived from arXiv:1606.00608, Proposition 4.13, and one-site MPDO
+positivity; compare the terminal matrices at lines 1010--1012. -/
+theorem physTraceTransfer_tensor_posSemidef
+    (H : BNTAlgebraTensorClause M) (hM : IsMPDO M) (γ : Fin H.labelCount) :
+    (physTraceTransfer (H.tensor γ)).PosSemidef := by
+  classical
+  let q : Fin (H.multiplicity γ) := ⟨0, H.multiplicity_pos γ⟩
+  let e : Fin (H.bondDim γ) → (Fin 1 → Fin H.retainedDim) :=
+    fun x _ ↦ verticalSectorFinEquiv H.bondDim H.multiplicity ⟨γ, (q, x)⟩
+  have hRetained :
+      (mpo (changePhysicalBasis H.verticalCoisometry M) 1).PosSemidef := by
+    rw [← singleKrausMap_piKronecker_mpo]
+    exact (singleKrausMap_isCPMap _).map_posSemidef (hM 1 zero_lt_one)
+  have hPrincipalEq :
+      (mpo (changePhysicalBasis H.verticalCoisometry M) 1).submatrix e e =
+        H.weight γ q • physTraceTransfer (H.tensor γ) := by
+    ext x y
+    simp only [Matrix.submatrix_apply, mpo_apply, mpoMatrixEntry, List.ofFn_succ,
+      List.ofFn_zero, evalWord_cons, evalWord_nil, Matrix.mul_one, e]
+    rw [H.changePhysicalBasis_verticalCoisometry_copy_same γ q]
+    rw [Matrix.trace_smul, Matrix.smul_apply]
+    congr 1
+    simp [Matrix.trace, physTraceTransfer, Matrix.sum_apply, verticalCopyLetter]
+  have hScaled :
+      (H.weight γ q • physTraceTransfer (H.tensor γ)).PosSemidef := by
+    rw [← hPrincipalEq]
+    exact hRetained.submatrix e
+  have hUnscaled :
+      ((H.weight γ q)⁻¹ •
+        (H.weight γ q • physTraceTransfer (H.tensor γ))).PosSemidef :=
+    hScaled.smul (inv_nonneg_of_nonneg (H.weight_pos γ q).le)
+  simpa only [inv_smul_smul₀ (H.weight_pos γ q).ne'] using hUnscaled
+
+end MPOTensor.BNTAlgebraTensorClause
+
+end

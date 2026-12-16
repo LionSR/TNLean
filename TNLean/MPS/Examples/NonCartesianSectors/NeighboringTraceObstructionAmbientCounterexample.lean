@@ -10,7 +10,7 @@ import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
 import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientBlocks
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveNeighboring
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorGaugeTransport
-import TNLean.MPS.MPDO.Entropy.SALTraceTransfer
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
 
 /-!

@@ -4,8 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
+import TNLean.MPS.Operator.PhysicalSector.InverseMapPhysicalSectorFactorization
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorChainDecomposition
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRephasing
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
+import TNLean.MPS.Operator.Simple.SectorEtaPositivity
 import TNLean.MPS.Operator.PairAlphabet
 
 /-!
@@ -22,7 +25,12 @@ Source: arXiv:1606.00608, Appendix C.2, Lemma C.4 (`propSN`), lines
 
 **Local fix (inactive sectors):** the physical factorization retains every zero-weight sector.
 The active matrix and its spanning family use only the nonzero-weight Hayashi sectors. See
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
+`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`. Applies to
+`zeroWeightReparameterized_sectorVirtualMatrix_eq_zero`,
+`rephase_zeroWeightReparameterized_neighboringOperator_eq_zero_of_incident`,
+`exists_rephased_inverseMap_activeSectorTraceMatrix_primitivity_witnesses`,
+`exists_rephased_inverseMap_activeSectorTraceMatrix_isPrimitive`,
+`exists_positive_physicalSectorFactorization_activeSectorTraceMatrix_isPrimitive_of_isSAL`.
 
 **Local fix (periodicity):** the returned triangle witness gives closed walks of lengths two and
 three in place of the source's blocking of periodic components. See
@@ -159,9 +167,9 @@ theorem exists_rephased_inverseMap_activeSectorTraceMatrix_primitivity_witnesses
         F.activeSectorOneSiteMatrixFamily hη.p := by
     funext q
     unfold PhysicalSectorFactorization.activeSectorOneSiteMatrixFamily
-    exact ((F.rephase z).oneSiteSectorMatrix_eq_sectorVirtualMatrix q.1.1 q.2.1 q.2.2).trans
-      ((F.rephase_sectorVirtualMatrix z q.1.1 q.2.1 q.2.2).trans
-        (F.oneSiteSectorMatrix_eq_sectorVirtualMatrix q.1.1 q.2.1 q.2.2).symm)
+    exact ((F.rephase z).oneSiteSectorMatrix_eq_sectorVirtualMatrix q.1.val q.2.1 q.2.2).trans
+      ((F.rephase_sectorVirtualMatrix z q.1.val q.2.1 q.2.2).trans
+        (F.oneSiteSectorMatrix_eq_sectorVirtualMatrix q.1.val q.2.1 q.2.2).symm)
   have hspan : Submodule.span ℂ
       (Set.range ((F.rephase z).activeSectorOneSiteMatrixFamily hη.p)) = ⊤ := by
     rw [hfamily]
@@ -171,9 +179,9 @@ theorem exists_rephased_inverseMap_activeSectorTraceMatrix_primitivity_witnesses
         (F.rephase z).sectorVirtualMatrix k x y ≠ 0 := by
     intro k
     obtain ⟨x, y, hxy⟩ := exists_active_sectorVirtualMatrix_ne_zero
-      K hK R hρ hη alpha beta hm k.1 k.property
+      K hK R hρ hη alpha beta hm k.val k.property
     refine ⟨x, y, fun hz => ?_⟩
-    exact hxy ((F.rephase_sectorVirtualMatrix z k.1 x y).symm.trans hz)
+    exact hxy ((F.rephase_sectorVirtualMatrix z k.val x y).symm.trans hz)
   have hedgeNonzero : ∀ {k h}, F.neighboringOperator k h ≠ 0 →
       (∃ x y : F.SectorIndex k, F.sectorVirtualMatrix k x y ≠ 0) ∧
         ∃ x y : F.SectorIndex h, F.sectorVirtualMatrix h x y ≠ 0 := by
@@ -191,8 +199,8 @@ theorem exists_rephased_inverseMap_activeSectorTraceMatrix_primitivity_witnesses
           (F.rephase z).neighboringOperator h j ≠ 0 ∧
             (F.rephase z).neighboringOperator j k ≠ 0 := by
     intro k h hkh
-    have hkhF : F.neighboringOperator k.1 h.1 ≠ 0 :=
-      (F.rephase_neighboringOperator_ne_zero_iff z k.1 h.1).1 hkh
+    have hkhF : F.neighboringOperator k.val h.val ≠ 0 :=
+      (F.rephase_neighboringOperator_ne_zero_iff z k.val h.val).1 hkh
     obtain ⟨j, hhj, hjk⟩ :=
       F.exists_two_edge_return_of_neighboringOperator_ne_zero
         hspanAll hedgeNonzero hkhF
@@ -200,8 +208,8 @@ theorem exists_rephased_inverseMap_activeSectorTraceMatrix_primitivity_witnesses
       (probability_ne_zero_of_reparameterized_neighboringOperator_ne_zero
         K hK R hρ hη alpha beta hm hhj).2
     exact ⟨⟨j, hj⟩,
-      (F.rephase_neighboringOperator_ne_zero_iff z h.1 j).2 hhj,
-      (F.rephase_neighboringOperator_ne_zero_iff z j k.1).2 hjk⟩
+      (F.rephase_neighboringOperator_ne_zero_iff z h.val j).2 hhj,
+      (F.rephase_neighboringOperator_ne_zero_iff z j k.val).2 hjk⟩
   have hinactive : ∀ k, hη.p k = 0 →
       ∀ gamma, (F.rephase z).leftTensor k gamma = 0 := by
     intro k hk gamma
@@ -275,5 +283,29 @@ theorem exists_positive_physicalSectorFactorization_activeSectorTraceMatrix_isPr
         (isThreeSiteClosure_reducedBlockState K) hη alpha beta hm
           (Classical.choose hSAL)
   exact ⟨F₀.rephase z, hη.p, hη.hp_nonneg, hη.hp_sum, hpos, hprim⟩
+
+/-- An injective MPO tensor satisfying SAL admits a physical-sector
+factorization for which every complete nonempty cyclic product of neighboring
+operators is positive semidefinite.
+
+The product is a diagonal sector compression of the physically conjugated
+finite-chain MPO. This does not give a single coherent positive choice for
+the individual neighboring operators.
+
+Source: arXiv:1606.00608, Appendix C.2, Lemma C.4 (`propSN`), lines
+1406--1450. -/
+theorem
+    exists_physicalSectorFactorization_with_cyclicNeighboringProduct_posSemidef_of_isSAL
+    (K : MPOTensor d D) (hK : Kraus.IsInjective K) (hSAL : IsSAL K) :
+    ∃ F : PhysicalSectorFactorization K,
+      ∀ {N : ℕ} [NeZero N] (k : Fin N → Fin F.sectorCount),
+        (F.cyclicNeighboringProduct k).PosSemidef := by
+  obtain ⟨F⟩ := nonempty_physicalSectorFactorization_of_isSAL K
+    hK hSAL
+  refine ⟨F, ?_⟩
+  intro N _ k
+  rw [← F.mpo_submatrix_sector_eq_cyclicNeighboringProduct k]
+  exact (mpo_conjugatePhysical_posSemidef K F.physicalIsometry
+    (Classical.choose hSAL N (NeZero.pos N))).submatrix _
 
 end MPOTensor

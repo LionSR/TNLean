@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.MPDO.SectorMaps.VerticalBlockedOperatorRepresentations
 import TNLean.MPS.MPDO.Vertical.VerticalCanonicalForm
-import TNLean.MPS.MPDO.Vertical.HorizontalBlocking
 import TNLean.MPS.CanonicalForm.BNT.Transport
 import TNLean.MPS.MPDO.Fusion.BNTFusionCoisometries
 import TNLean.MPS.MPDO.Vertical.NormalizedGroupedSectorMaps
-import TNLean.MPS.MPDO.Vertical.VerticalBNTConstruction
 
 /-!
 # Coisometric reconstruction of retained vertical products

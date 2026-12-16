@@ -7,6 +7,7 @@ import QICLean.Kraus.NormalCommutant
 import TNLean.MPS.MPDO.AmbientSectorMaps.BNTAlgebraTensorClauseConditionalPhysicalMaps
 import TNLean.MPS.MPDO.AmbientSectorMaps.BNTAlgebraTensorClauseSpectrum
 import TNLean.MPS.MPDO.AmbientSectorMaps.BNTAlgebraTensorClauseCorner
+import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClauseFromRFP
 import TNLean.MPS.MPDO.Vertical.CPSVOriginalSpaceLemmaL
 import TNLean.MPS.MPDO.Vertical.FigureEightPairwise
 
@@ -26,11 +27,13 @@ multiple of the identity, so scalar normalization gives the unitary sector gauge
 * `TwoSiteExactSectorGauge.gauge_gram_eq_pos_smul_one`
 * `TwoSiteExactSectorGauge.exists_unitary_sector_conjugacy`
 * `BNTAlgebraTensorClause.isRFPViaTS`
+* `isRFPViaTS_iff_hasBNTAlgebraTensorClause`
+* `isRFPViaTS_iff_hasBNTFusionTensorClause`
 
 ## References
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
-  Proposition 4.13 and Appendix C.4, lines 2048--2085
+  Theorem 4.14, Proposition 4.13, and Appendix C.4, lines 1929--2085
 
 **Local fix (mixed one-site/two-site prefix):** Appendix C.4 invokes Proposition 4.13 after
 independently choosing the one-site and two-site vertical forms. The formal proof compares their
@@ -38,9 +41,11 @@ marked chains by compressing one physical site in the first form and two physica
 second, while retaining the same unblocked tail. This fills the omitted common-space comparison
 recorded in `docs/paper-gaps/cpsv16_two_site_sector_unitary_gauge_gap.tex`.
 
-**Local fix (zero-sector complement):** The physical maps are completed on the discarded
-complements as documented in `docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`.
-Applies to `isRFPViaTS`.
+**Local fix (zero-sector complement):** The physical maps in the reverse implication are completed
+on the discarded complements as documented in
+`docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`. Applies to
+`BNTAlgebraTensorClause.isRFPViaTS`, `HasBNTAlgebraTensorClause.isRFPViaTS`,
+`isRFPViaTS_iff_hasBNTAlgebraTensorClause`, and `isRFPViaTS_iff_hasBNTFusionTensorClause`.
 -/
 
 open scoped Matrix BigOperators ComplexOrder
@@ -258,5 +263,45 @@ theorem isRFPViaTS {d D : ℕ} {M : MPOTensor d D} (h : HasBNTAlgebraTensorClaus
   exact H.isRFPViaTS hCanonical hM
 
 end HasBNTAlgebraTensorClause
+
+/-- **Theorem 4.14(i) if and only if (ii).** For an MPDO in literal CPSV
+canonical form, the renormalization fixed-point condition is equivalent to
+the tensor-attached BNT algebra clause.
+
+Source: arXiv:1606.00608, Theorem 4.14(i)--(ii), lines 972--985, and
+Appendix C.4, lines 1929--2085. -/
+theorem isRFPViaTS_iff_hasBNTAlgebraTensorClause {d D : ℕ}
+    (M : MPOTensor d D)
+    (hCanonical : MPTensor.IsCanonicalForm M)
+    (hM : IsMPDO M) :
+    IsRFPViaTS M ↔ HasBNTAlgebraTensorClause M := by
+  constructor
+  · intro hRFP
+    exact (HasBNTFusionTensorClause.of_isRFPViaTS
+      M hCanonical hM hRFP).to_hasBNTAlgebraTensorClause
+  · intro hAlgebra
+    exact hAlgebra.isRFPViaTS hCanonical hM
+
+/-- **Corrected active-support form of Theorem 4.14(i) if and only if (iii).**
+For an MPDO in literal CPSV canonical form, the renormalization fixed-point
+condition is equivalent to the active-support BNT fusion clause.  This is the
+active-support variant rather than the unrestricted printed statement (iii).
+
+**Local fix (Figure-11 fixed-pair support and coisometry):** A fixed pair may
+have empty active support, and the retained-row fusion map is a coisometry.
+Documented in `docs/paper-gaps/cpsv16_figure11_per_pair_support.tex` and
+`docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`.
+
+Source: arXiv:1606.00608, Theorem 4.14(i),(iii), lines 972--993, and
+Appendix C.4, lines 1929--2085. -/
+theorem isRFPViaTS_iff_hasBNTFusionTensorClause {d D : ℕ}
+    (M : MPOTensor d D)
+    (hCanonical : MPTensor.IsCanonicalForm M)
+    (hM : IsMPDO M) :
+    IsRFPViaTS M ↔ HasBNTFusionTensorClause M := by
+  constructor
+  · exact HasBNTFusionTensorClause.of_isRFPViaTS M hCanonical hM
+  · intro hFusion
+    exact hFusion.to_hasBNTAlgebraTensorClause.isRFPViaTS hCanonical hM
 
 end MPOTensor

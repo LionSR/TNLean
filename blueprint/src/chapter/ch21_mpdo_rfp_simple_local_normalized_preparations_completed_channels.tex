@@ -16,15 +16,15 @@
 
 \begin{definition}[Rank-one factorization of neighboring-operator traces]
     \label{def:mpdo_eta_rank_one_trace_factorization}
-    \lean{MPOTensor.ExplicitEtaOperators.RankOneTraceFactorization}
+    \lean{Matrix.EtaRankOneTraceFactorization}
     \leanok
-    \uses{def:mpdo_explicit_eta_operators}
-    Following \cite[Appendix~C.2, lines~1395--1402]{Cirac2016MPDO_arXiv}, let
-    $(\eta_{k,h})$ be a positive neighboring-operator family. A rank-one
-    trace factorization consists of real families $(a_k)$ and $(b_h)$ such that
+    Following \cite[Appendix~C.2, lines~1395--1402 and~1613]{Cirac2016MPDO_arXiv},
+    let $(\eta_{q,h})$ be a neighboring-operator family on
+    $H_{q,r}\otimes H_{h,l}$. A rank-one trace factorization consists of real
+    families $(a_q)$ and $(b_h)$ such that
     \begin{align}
-        \tr(\eta_{k,h}) & = a_kb_h, \notag \\
-        \sum_l a_lb_l   & = 1. \notag
+        \tr(\eta_{q,h}) & = a_qb_h, \notag \\
+        \sum_q a_qb_q   & = 1. \notag
     \end{align}
 \end{definition}
 

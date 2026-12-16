@@ -21,11 +21,8 @@ import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveSupportData
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorDirectedCut
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorGaugeTransport
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorPairPreservingObstruction
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorPhysicalTransport
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorVirtualTransport
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSupportRestrictionComparison
 import TNLean.MPS.MPDO.PhysicalSector.RFPSubspinMaps
-import TNLean.MPS.MPDO.PhysicalSector.SALPhysicalSectorCyclicPositivity
-import TNLean.MPS.MPDO.PhysicalSector.SectorChainFiberContraction
 import TNLean.MPS.MPDO.PhysicalSector.SectorPairingTransfer

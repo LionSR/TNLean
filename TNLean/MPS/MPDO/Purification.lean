@@ -14,5 +14,4 @@ import TNLean.MPS.MPDO.Purification.NormalPurification
 import TNLean.MPS.MPDO.Purification.PRFP
 import TNLean.MPS.MPDO.Purification.PureRFPSAL
 import TNLean.MPS.MPDO.Purification.PureRecovery
-import TNLean.MPS.MPDO.Purification.PureStateRFPEquivalence
 import TNLean.MPS.MPDO.Purification.Symmetry

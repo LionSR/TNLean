@@ -9,7 +9,7 @@ MPS/AreaLaw             1
 MPS/CanonicalForm       14
 MPS/Examples            4
 MPS/FundamentalTheorem  14
-MPS/MPDO                13
+MPS/MPDO                1
 MPS/MPU                 11
 MPS/ParentHamiltonian   12
 MPS/Symmetry            13

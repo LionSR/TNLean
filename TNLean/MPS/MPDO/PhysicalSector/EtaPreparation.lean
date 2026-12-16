@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Channel.KrausMap.KrausCPTP
+import TNLean.MPS.MPDO.CommutingForm.CommutingBondEtaBoundaryTrace
 import TNLean.MPS.Operator.Simple.SimpleLocalStructure
 import QICLean.Algebra.Matrix.MatrixAux
 
@@ -34,19 +35,6 @@ variable {dA dB dC : ℕ}
 variable {rhoABC : Matrix (Fin dA × Fin dB × Fin dC)
   (Fin dA × Fin dB × Fin dC) ℂ}
 variable {hη : EtaStructure rhoABC}
-
-/-- The rank-one trace factorization of the neighboring operators:
-$\operatorname{tr}(\eta_{k,h})=a_kb_h$ and $\sum_l a_lb_l=1$.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1395--1402. -/
-structure RankOneTraceFactorization (data : ExplicitEtaOperators hη) where
-  a : Fin hη.m → ℝ
-  b : Fin hη.m → ℝ
-  trace_eta : ∀ k h, (data.eta k h).trace = ((a k * b h : ℝ) : ℂ)
-  sum_mul : ∑ l, a l * b l = 1
-
-/-- The index space of the neighboring operator $\eta_{k,h}$. -/
-abbrev EtaIndex (k h : Fin hη.m) := Fin (hη.dR k) × Fin (hη.dL h)
 
 /-- The index space of
 $\Omega_{k,h}=\bigoplus_l(\eta_{k,l}\otimes\eta_{l,h})$.
@@ -84,7 +72,7 @@ lemma sector_nonempty (hη : EtaStructure rhoABC) : Nonempty (Fin hη.m) := by
 
 /-- The neighboring-operator space is nonempty for every sector pair. -/
 lemma etaIndex_nonempty (hη : EtaStructure rhoABC) (k h : Fin hη.m) :
-    Nonempty (EtaIndex (hη := hη) k h) := by
+    Nonempty (Matrix.EtaEdgeIndex hη.dL hη.dR k h) := by
   let := dR_nonempty hη k
   let := dL_nonempty hη h
   infer_instance
@@ -140,7 +128,7 @@ $\operatorname{tr}(\Omega_{k,h})=a_kb_h$.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1395--1402 and 1531--1535. -/
 theorem trace_omega_eq_mul (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m) :
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m) :
     (data.omega k h).trace = ((factor.a k * factor.b h : ℝ) : ℂ) := by
   rw [data.trace_omega]
   simp_rw [factor.trace_eta]
@@ -157,7 +145,7 @@ theorem trace_omega_eq_mul (data : ExplicitEtaOperators hη)
 /-- Every sector weight $a_kb_h$ is nonnegative, as it is the trace of the
 positive semidefinite operator $\eta_{k,h}$. -/
 theorem weight_nonneg (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m) :
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m) :
     0 ≤ factor.a k * factor.b h := by
   have htrace := (data.eta_pos k h).trace_nonneg
   rw [factor.trace_eta] at htrace
@@ -166,7 +154,7 @@ theorem weight_nonneg (data : ExplicitEtaOperators hη)
 /-- If $a_kb_h=0$, then the corresponding positive operator
 $\eta_{k,h}$ vanishes. -/
 theorem eta_eq_zero_of_mul_eq_zero (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m)
     (hzero : factor.a k * factor.b h = 0) :
     data.eta k h = 0 := by
   apply (Matrix.PosSemidef.trace_eq_zero_iff (data.eta_pos k h)).mp
@@ -176,7 +164,7 @@ theorem eta_eq_zero_of_mul_eq_zero (data : ExplicitEtaOperators hη)
 /-- If $a_kb_h=0$, then the corresponding positive direct-sum operator
 $\Omega_{k,h}$ vanishes. -/
 theorem omega_eq_zero_of_mul_eq_zero (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m)
     (hzero : factor.a k * factor.b h = 0) :
     data.omega k h = 0 := by
   apply (Matrix.PosSemidef.trace_eq_zero_iff (data.omega_pos k h)).mp
@@ -187,14 +175,14 @@ theorem omega_eq_zero_of_mul_eq_zero (data : ExplicitEtaOperators hη)
 The definition is also meaningful on a zero pair, but it is used only with an
 active-pair hypothesis. -/
 noncomputable def normalizedEta (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m) :=
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m) :=
   (((factor.a k * factor.b h)⁻¹ : ℝ) : ℂ) • data.eta k h
 
 /-- The normalized direct-sum operator on an active pair $a_kb_h\ne0$.
 The definition is also meaningful on a zero pair, but it is used only with an
 active-pair hypothesis. -/
 noncomputable def normalizedOmega (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m) :=
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m) :=
   (((factor.a k * factor.b h)⁻¹ : ℝ) : ℂ) • data.omega k h
 
 /-- The normalized neighboring operator is positive semidefinite. On a zero
@@ -203,7 +191,7 @@ active pairs.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1551--1555. -/
 theorem normalizedEta_pos (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m) :
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m) :
     (data.normalizedEta factor k h).PosSemidef := by
   apply (data.eta_pos k h).smul
   exact_mod_cast inv_nonneg.mpr (data.weight_nonneg factor k h)
@@ -212,7 +200,7 @@ theorem normalizedEta_pos (data : ExplicitEtaOperators hη)
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1551--1555. -/
 theorem trace_normalizedEta (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m)
     (hactive : factor.a k * factor.b h ≠ 0) :
     (data.normalizedEta factor k h).trace = 1 := by
   simp only [normalizedEta, Matrix.trace_smul, factor.trace_eta, smul_eq_mul]
@@ -225,7 +213,7 @@ active pairs.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1527--1535. -/
 theorem normalizedOmega_pos (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m) :
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m) :
     (data.normalizedOmega factor k h).PosSemidef := by
   apply (data.omega_pos k h).smul
   exact_mod_cast inv_nonneg.mpr (data.weight_nonneg factor k h)
@@ -234,7 +222,7 @@ theorem normalizedOmega_pos (data : ExplicitEtaOperators hη)
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1527--1535. -/
 theorem trace_normalizedOmega (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m)
     (hactive : factor.a k * factor.b h ≠ 0) :
     (data.normalizedOmega factor k h).trace = 1 := by
   simp only [normalizedOmega, Matrix.trace_smul,
@@ -248,7 +236,8 @@ $\mathcal S_{k,h}$ preparation from arXiv:1606.00608, Appendix C.2,
 lines 1551--1555. -/
 theorem normalizedEta_preparationMap_isChannel
     {α : Type*} [Fintype α] [DecidableEq α]
-    (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data)
+    (data : ExplicitEtaOperators hη)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta)
     (k h : Fin hη.m) (hactive : factor.a k * factor.b h ≠ 0) :
     IsChannel (Matrix.preparationMap (α := α)
       (data.normalizedEta factor k h)) :=
@@ -261,7 +250,8 @@ $\mathcal T_{k,h}$ preparation from arXiv:1606.00608, Appendix C.2,
 lines 1527--1535. -/
 theorem normalizedOmega_preparationMap_isChannel
     {α : Type*} [Fintype α] [DecidableEq α]
-    (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data)
+    (data : ExplicitEtaOperators hη)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta)
     (k h : Fin hη.m) (hactive : factor.a k * factor.b h ≠ 0) :
     IsChannel (Matrix.preparationMap (α := α)
       (data.normalizedOmega factor k h)) :=
@@ -274,7 +264,8 @@ theorem normalizedOmega_preparationMap_isChannel
 neighboring sector. The nonemptiness of its space follows from the trace-one
 Hayashi density matrices. -/
 noncomputable def inactiveEtaDensity (hη : EtaStructure rhoABC) (k h : Fin hη.m) :
-    Matrix (EtaIndex (hη := hη) k h) (EtaIndex (hη := hη) k h) ℂ :=
+    Matrix (Matrix.EtaEdgeIndex hη.dL hη.dR k h)
+      (Matrix.EtaEdgeIndex hη.dL hη.dR k h) ℂ :=
   letI := etaIndex_nonempty hη k h
   Matrix.faithfulDensity _
 
@@ -317,8 +308,9 @@ On active pairs this is the state adjoined by $\mathcal S_{k,h}$ in
 arXiv:1606.00608, Appendix C.2, lines 1551--1555. The inactive branch is a
 trace-preserving extension where the source quotient is undefined. -/
 noncomputable def completedEta (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m) :
-    Matrix (EtaIndex (hη := hη) k h) (EtaIndex (hη := hη) k h) ℂ :=
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m) :
+    Matrix (Matrix.EtaEdgeIndex hη.dL hη.dR k h)
+      (Matrix.EtaEdgeIndex hη.dL hη.dR k h) ℂ :=
   if factor.a k * factor.b h ≠ 0 then data.normalizedEta factor k h
   else inactiveEtaDensity hη k h
 
@@ -329,7 +321,7 @@ On active pairs this is the state adjoined by $\mathcal T_{k,h}$ in
 arXiv:1606.00608, Appendix C.2, lines 1527--1535. The inactive branch is a
 trace-preserving extension where the source quotient is undefined. -/
 noncomputable def completedOmega (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m) :
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m) :
     Matrix (OmegaIndex (hη := hη) k h) (OmegaIndex (hη := hη) k h) ℂ :=
   if factor.a k * factor.b h ≠ 0 then data.normalizedOmega factor k h
   else inactiveOmegaDensity hη k h
@@ -337,7 +329,7 @@ noncomputable def completedOmega (data : ExplicitEtaOperators hη)
 /-- The completed neighboring density is positive semidefinite on every
 sector pair. -/
 theorem completedEta_pos (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m) :
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m) :
     (data.completedEta factor k h).PosSemidef := by
   rw [completedEta]
   split_ifs
@@ -346,7 +338,7 @@ theorem completedEta_pos (data : ExplicitEtaOperators hη)
 
 /-- The completed neighboring density has trace one on every sector pair. -/
 theorem trace_completedEta (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m) :
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m) :
     (data.completedEta factor k h).trace = 1 := by
   rw [completedEta]
   split_ifs with hactive
@@ -356,7 +348,7 @@ theorem trace_completedEta (data : ExplicitEtaOperators hη)
 /-- The completed direct-sum density is positive semidefinite on every sector
 pair. -/
 theorem completedOmega_pos (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m) :
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m) :
     (data.completedOmega factor k h).PosSemidef := by
   rw [completedOmega]
   split_ifs
@@ -365,7 +357,7 @@ theorem completedOmega_pos (data : ExplicitEtaOperators hη)
 
 /-- The completed direct-sum density has trace one on every sector pair. -/
 theorem trace_completedOmega (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m) :
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m) :
     (data.completedOmega factor k h).trace = 1 := by
   rw [completedOmega]
   split_ifs with hactive
@@ -375,7 +367,7 @@ theorem trace_completedOmega (data : ExplicitEtaOperators hη)
 /-- On an active pair, the completed neighboring density is the normalized
 neighboring operator from the source formula. -/
 theorem completedEta_eq_normalizedEta (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m)
     (hactive : factor.a k * factor.b h ≠ 0) :
     data.completedEta factor k h = data.normalizedEta factor k h := by
   simp [completedEta, hactive]
@@ -383,7 +375,7 @@ theorem completedEta_eq_normalizedEta (data : ExplicitEtaOperators hη)
 /-- On an active pair, the completed direct-sum density is the normalized
 direct-sum operator from the source formula. -/
 theorem completedOmega_eq_normalizedOmega (data : ExplicitEtaOperators hη)
-    (factor : RankOneTraceFactorization data) (k h : Fin hη.m)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) (k h : Fin hη.m)
     (hactive : factor.a k * factor.b h ≠ 0) :
     data.completedOmega factor k h = data.normalizedOmega factor k h := by
   simp [completedOmega, hactive]
@@ -392,17 +384,20 @@ theorem completedOmega_eq_normalizedOmega (data : ExplicitEtaOperators hη)
 density. -/
 noncomputable def completedEtaPreparationMap
     {α : Type*} [Fintype α] [DecidableEq α]
-    (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data)
+    (data : ExplicitEtaOperators hη)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta)
     (k h : Fin hη.m) :
     Matrix α α ℂ →ₗ[ℂ]
-      Matrix (α × EtaIndex (hη := hη) k h) (α × EtaIndex (hη := hη) k h) ℂ :=
+      Matrix (α × Matrix.EtaEdgeIndex hη.dL hη.dR k h)
+        (α × Matrix.EtaEdgeIndex hη.dL hη.dR k h) ℂ :=
   Matrix.preparationMap (data.completedEta factor k h)
 
 /-- The sectorwise preparation which adjoins the completed direct-sum
 density. -/
 noncomputable def completedOmegaPreparationMap
     {α : Type*} [Fintype α] [DecidableEq α]
-    (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data)
+    (data : ExplicitEtaOperators hη)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta)
     (k h : Fin hη.m) :
     Matrix α α ℂ →ₗ[ℂ]
       Matrix (α × OmegaIndex (hη := hη) k h) (α × OmegaIndex (hη := hη) k h) ℂ :=
@@ -413,7 +408,8 @@ completely positive on every sector pair. It agrees with $\mathcal S_{k,h}$
 of arXiv:1606.00608, Appendix C.2, lines 1551--1555, on active pairs. -/
 theorem completedEta_preparationMap_isChannel
     {α : Type*} [Fintype α] [DecidableEq α]
-    (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data)
+    (data : ExplicitEtaOperators hη)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta)
     (k h : Fin hη.m) :
     IsChannel (data.completedEtaPreparationMap factor (α := α) k h) := by
   simpa [completedEtaPreparationMap] using Matrix.preparationMap_isChannel _
@@ -424,7 +420,8 @@ completely positive on every sector pair. It agrees with $\mathcal T_{k,h}$
 of arXiv:1606.00608, Appendix C.2, lines 1527--1535, on active pairs. -/
 theorem completedOmega_preparationMap_isChannel
     {α : Type*} [Fintype α] [DecidableEq α]
-    (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data)
+    (data : ExplicitEtaOperators hη)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta)
     (k h : Fin hη.m) :
     IsChannel (data.completedOmegaPreparationMap factor (α := α) k h) := by
   simpa [completedOmegaPreparationMap] using Matrix.preparationMap_isChannel _
@@ -434,7 +431,8 @@ theorem completedOmega_preparationMap_isChannel
 preparation. -/
 theorem completedEtaPreparationMap_eq_normalized
     {α : Type*} [Fintype α] [DecidableEq α]
-    (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data)
+    (data : ExplicitEtaOperators hη)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta)
     (k h : Fin hη.m) (hactive : factor.a k * factor.b h ≠ 0) :
     data.completedEtaPreparationMap factor (α := α) k h =
       Matrix.preparationMap (data.normalizedEta factor k h) := by
@@ -444,7 +442,8 @@ theorem completedEtaPreparationMap_eq_normalized
 preparation. -/
 theorem completedOmegaPreparationMap_eq_normalized
     {α : Type*} [Fintype α] [DecidableEq α]
-    (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data)
+    (data : ExplicitEtaOperators hη)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta)
     (k h : Fin hη.m) (hactive : factor.a k * factor.b h ≠ 0) :
     data.completedOmegaPreparationMap factor (α := α) k h =
       Matrix.preparationMap (data.normalizedOmega factor k h) := by
@@ -466,31 +465,33 @@ arXiv:1606.00608, Appendix C.2, lines 1548--1555. The inactive sectors give a
 trace-preserving extension and are not identified with the undefined source
 quotient. -/
 noncomputable def completedEtaControlledMap
-    (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data) :
+    (data : ExplicitEtaOperators hη)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) :
     Matrix (Σ p, α p) (Σ p, α p) ℂ →ₗ[ℂ]
-      Matrix (Σ p, α p × EtaIndex (hη := hη) p.1 p.2)
-        (Σ p, α p × EtaIndex (hη := hη) p.1 p.2) ℂ :=
+      Matrix (Σ p, α p × Matrix.EtaEdgeIndex hη.dL hη.dR p.1 p.2)
+        (Σ p, α p × Matrix.EtaEdgeIndex hη.dL hη.dR p.1 p.2) ℂ :=
   Matrix.controlledKrausMap
-    (fun p => Fintype.card (EtaIndex (hη := hη) p.1 p.2))
+    (fun p => Fintype.card (Matrix.EtaEdgeIndex hη.dL hη.dR p.1 p.2))
     (fun p j => Matrix.preparationKraus (data.completedEta factor p.1 p.2)
       (data.completedEta_pos factor p.1 p.2)
-      ((Fintype.equivFin (EtaIndex (hη := hη) p.1 p.2)).symm j))
+      ((Fintype.equivFin (Matrix.EtaEdgeIndex hη.dL hη.dR p.1 p.2)).symm j))
 
 /-- On each diagonal sector pair, the completed neighboring-state control is
 the preparation map for the completed neighboring density.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1548--1555. -/
 theorem completedEtaControlledMap_sameBlock_apply
-    (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data)
+    (data : ExplicitEtaOperators hη)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta)
     (X : Matrix (Σ p, α p) (Σ p, α p) ℂ) (p : Fin hη.m × Fin hη.m)
-    (a b : α p) (u v : EtaIndex (hη := hη) p.1 p.2) :
+    (a b : α p) (u v : Matrix.EtaEdgeIndex hη.dL hη.dR p.1 p.2) :
     data.completedEtaControlledMap factor X ⟨p, (a, u)⟩ ⟨p, (b, v)⟩ =
       data.completedEtaPreparationMap factor p.1 p.2
         (X.submatrix (Sigma.mk p) (Sigma.mk p)) (a, u) (b, v) := by
   classical
   rw [completedEtaControlledMap, Matrix.controlledKrausMap_sameBlock_apply,
     Kraus.mapLM_equiv
-      (Fintype.equivFin (EtaIndex (hη := hη) p.1 p.2)),
+      (Fintype.equivFin (Matrix.EtaEdgeIndex hη.dL hη.dR p.1 p.2)),
     Matrix.mapLM_preparationKraus_eq]
   rfl
 
@@ -501,7 +502,8 @@ This is the completed sector-control part of $\mathcal S_1$ in
 arXiv:1606.00608, Appendix C.2, lines 1548--1555. It does not include the
 regrouping and shift maps surrounding $\mathcal S_1$ in the full construction. -/
 theorem completedEtaControlledMap_isChannel
-    (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data) :
+    (data : ExplicitEtaOperators hη)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) :
     IsChannel (data.completedEtaControlledMap factor (α := α)) := by
   apply Matrix.controlledKrausMap_isChannel
   intro p
@@ -517,7 +519,8 @@ arXiv:1606.00608, Appendix C.2, lines 1523--1535. The inactive sectors give a
 trace-preserving extension and are not identified with the undefined source
 quotient. -/
 noncomputable def completedOmegaControlledMap
-    (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data) :
+    (data : ExplicitEtaOperators hη)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) :
     Matrix (Σ p, α p) (Σ p, α p) ℂ →ₗ[ℂ]
       Matrix (Σ p, α p × OmegaIndex (hη := hη) p.1 p.2)
         (Σ p, α p × OmegaIndex (hη := hη) p.1 p.2) ℂ :=
@@ -532,7 +535,8 @@ preparation map for the completed direct-sum density.
 
 Source: arXiv:1606.00608, Appendix C.2, lines 1523--1535. -/
 theorem completedOmegaControlledMap_sameBlock_apply
-    (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data)
+    (data : ExplicitEtaOperators hη)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta)
     (X : Matrix (Σ p, α p) (Σ p, α p) ℂ) (p : Fin hη.m × Fin hη.m)
     (a b : α p) (u v : OmegaIndex (hη := hη) p.1 p.2) :
     data.completedOmegaControlledMap factor X ⟨p, (a, u)⟩ ⟨p, (b, v)⟩ =
@@ -552,7 +556,8 @@ This is the completed sector-control part of $\mathcal T_1$ in
 arXiv:1606.00608, Appendix C.2, lines 1523--1535. It does not include the
 regrouping and shift maps surrounding $\mathcal T_1$ in the full construction. -/
 theorem completedOmegaControlledMap_isChannel
-    (data : ExplicitEtaOperators hη) (factor : RankOneTraceFactorization data) :
+    (data : ExplicitEtaOperators hη)
+    (factor : Matrix.EtaRankOneTraceFactorization hη.dL hη.dR data.eta) :
     IsChannel (data.completedOmegaControlledMap factor (α := α)) := by
   apply Matrix.controlledKrausMap_isChannel
   intro p

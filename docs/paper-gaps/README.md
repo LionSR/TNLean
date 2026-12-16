@@ -643,7 +643,7 @@ For MPDO renormalization fixed points:
   (i)--(iii) equivalence is formalized for the documented active-support
   correction of the printed fusion clause. See
   `cpsv16_two_site_sector_unitary_gauge_gap.tex` and
-  `TNLean/MPS/MPDO/CPSVBNTTheoremEquivalence.lean`. The unrestricted printed
+  `TNLean/MPS/MPDO/AmbientSectorMaps/BNTAlgebraTensorClauseReflectedTarget.lean`. The unrestricted printed
   statement (iii), including inactive product sectors, is not claimed.
 - [cpsv16_simple_tensor_nilpotency.tex](https://sirui-lu.com/QICLean/paper-gaps/cpsv16_simple_tensor_nilpotency.pdf) identifies the source's nilpotent BNT
   elements with nilpotent physical-trace transfer matrices. The formal
