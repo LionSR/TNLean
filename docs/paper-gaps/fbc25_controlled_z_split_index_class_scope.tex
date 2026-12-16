@@ -183,7 +183,7 @@ supported in balls of radius $(2T+2)r$ around $L$ and $R$
 \leanid{ControlledZGauging.exists_boundaryOperators_truncZ_mul_op}.
 Combining commutator-phase classification of
 $H^2(\mathbb{Z}_2\times\mathbb{Z}_2,\C^\times)$
-\leanid{ControlledZGauging.H2π_eq_iff_commPhase_eq}
+\leanid{MPSTensor.MPOSymmetry.H2π_eq_iff_commPhase_klein_eq}
 with edge-operator charge rigidity
 \leanid{ControlledZGauging.commPhase_eq_of_truncZ_endpoint_action}
 and charged edge-operator construction for uniformly boundary-spanning
@@ -286,7 +286,7 @@ $O_g^{(N)}$---its canonical bond-$2D_S$ lifting $B=(B^0,B^1)$ is defined for
 $i,a,b\in\{0,1\}$ and $\alpha,\beta\in\{0,\ldots,D_S-1\}$ by
 \begin{align}
     B^i_{(a,\alpha),(b,\beta)}
-    & = \delta_{a,i}\,S^{a,b}_{\alpha,\beta},
+     & = \delta_{a,i}\,S^{a,b}_{\alpha,\beta},
     \label{eq:fbc25_simps_lifting}
 \end{align}
 and reproduces, at every ring length $N\ge 1$, the periodic split-index state
@@ -297,17 +297,17 @@ with combined-symmetry bond dimension $D_g\in\{1,2\}$ and
 $l\in\{0,\ldots,D_g-1\}$, the explicit action caps
 \begin{align}
     (V_g)_{(a,\alpha),(l,b,\beta)}
-    & = \delta_{l,0}\delta_{a,b}\,\bigl(\rho(g)^{-1}\bigr)_{\alpha,\beta},
-    \label{eq:fbc25_simps_action_v} \\
+     & = \delta_{l,0}\delta_{a,b}\,\bigl(\rho(g)^{-1}\bigr)_{\alpha,\beta},
+    \label{eq:fbc25_simps_action_v}                                         \\
     (W_g)_{(l,a,\alpha),(b,\beta)}
-    & = \delta_{a,b}\,(-1)^{la}\,\bigl(\rho(g)\bigr)_{\alpha,\beta}
+     & = \delta_{a,b}\,(-1)^{la}\,\bigl(\rho(g)\bigr)_{\alpha,\beta}
     \label{eq:fbc25_simps_action_w}
 \end{align}
 satisfy $V_gW_g=I_{2D_S}$, exact right pulling-through
 $(O_g\cdot B)^iW_g=W_gB^i$, and the exact double-action tree identity
 \begin{align}
     V_g\,(I_{D_g}\otimes V_h)\,\alpha^{-1}
-    & = \omega(h,g)^{-1}\,V_{gh}\,(F^<_{g,h}\otimes I_{2D_S})
+     & = \omega(h,g)^{-1}\,V_{gh}\,(F^<_{g,h}\otimes I_{2D_S})
     \label{eq:fbc25_simps_tree_identity}
 \end{align}
 against the explicit fusion caps $F^<_{g,h}$ of the combined family, where
@@ -323,7 +323,7 @@ identity~(\ref{eq:fbc25_simps_tree_identity}) produces scalars
 $\gamma(g)\in\C^\times$ such that
 \begin{align}
     L_{\widetilde{A}}(g,h)
-    & = \gamma(g)\gamma(h)\gamma(gh)^{-1}\,\omega(h,g)^{-1}.
+     & = \gamma(g)\gamma(h)\gamma(gh)^{-1}\,\omega(h,g)^{-1}.
     \label{eq:fbc25_simps_l_transport}
 \end{align}
 In the commutator phase on the generators of $\mathbb{Z}_2\times\mathbb{Z}_2$,

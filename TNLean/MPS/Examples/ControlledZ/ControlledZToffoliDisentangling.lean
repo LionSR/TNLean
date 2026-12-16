@@ -638,7 +638,7 @@ theorem exists_disentangled_injective_rep {D_S D_A D_B L₀ : ℕ} (hDS : 0 < D_
     refine ActionData.eq_lSymbol_of_isDressedProportional (onsiteFusionData U₀) adB
       hB_inj.isNormal hDB hBL_inv g h ⟨0, fun w _ ↦ by
         rw [onsiteActionData_actV_eq U₀ ρ' hρ'_norm g h, Units.smul_def, Matrix.smul_mul]⟩
-  rw [H2π_eq_iff_commPhase_eq]; apply Units.ext
+  rw [MPSTensor.MPOSymmetry.H2π_eq_iff_commPhase_klein_eq]; apply Units.ext
   have h1 := congrArg Units.val ((hB_l zmod2SqGenZ zmod2SqGenCZ).symm.trans
     (hγ zmod2SqGenZ zmod2SqGenCZ))
   have h2 := congrArg Units.val ((hB_l zmod2SqGenCZ zmod2SqGenZ).symm.trans
