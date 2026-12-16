@@ -56,35 +56,26 @@ identity at every blocked length and agrees with $O(A)$ on the boundary
     \lean{TNLean.PEPS.czxBoundaryFamily,
         TNLean.PEPS.czxBoundaryPairing,
         TNLean.PEPS.mpo_reviewCZXTensor_eq_reindex,
-        TNLean.PEPS.regionPhysicalProductMatrix_czxRectangleBoundaryMatrix_czxBoundaryFamily,
-        TNLean.PEPS.regionPhysicalProductMatrix_czxWrappingRectangleBoundaryMatrix_czxBoundaryFamily,
         TNLean.PEPS.czxBoundaryFamily_isNormalRepresentation,
         TNLean.PEPS.not_isMulCoboundary₃_omega_czxBoundaryFamily,
         TNLean.PEPS.czxBoundaryFamily_anomalyClass_ne_zero}
     \leanok
-    \uses{thm:czx_rectangle_review_mpo,thm:czx_wrapping_boundary,def:asymex_czx_review_tensor,lem:czx_boundary_anomaly_transport,thm:mpug_czx_anomaly_class,def:mpug_anomaly_class}
-    Let $R$ be a positive proper bounded or cyclic coordinate rectangle of the
-    torus, with faithful boundary map $F_R$ and physical symmetry
-    $U_R=\bigotimes_{v\in R}U_{CZX}$. Let $B$ be the printed CZX tensor $A$
-    of Definition~\ref{def:asymex_czx_review_tensor} blocked over two sites,
-    and let $\mathbb Z_2=\{e,g\}$ act by the bond-one identity tensor for $e$
-    and by $B$ for $g$. Pairing consecutive boundary spins,
-    \begin{align}
-        U_RF_R & =F_RO_{w+h}(B).
-        \label{eq:czx_boundary_anomaly}
-    \end{align}
-    The operators $\Id$ and $O_N(B)$ represent $\mathbb Z_2$ on every nonempty
-    chain with normal tensors, and for every choice of fusion tensors the
-    anomaly three-cocycle is not a three-coboundary: its class in
-    $H^3(\mathbb Z_2,\C^\times)$ is nonzero.
+    \uses{def:asymex_czx_review_tensor,lem:czx_boundary_anomaly_transport,thm:mpug_czx_anomaly_class,def:mpug_anomaly_class}
+    Let $B$ be the printed CZX tensor $A$ of
+    Definition~\ref{def:asymex_czx_review_tensor} blocked over two sites, and
+    let $\mathbb Z_2=\{e,g\}$ act by the bond-one identity tensor for $e$ and
+    by $B$ for $g$. Pairing $2n$ consecutive boundary spins into $n$ blocked
+    sites identifies $O_{2n}(A)$ with $O_n(B)$. The operators $\Id$ and
+    $O_N(B)$ represent $\mathbb Z_2$ on every nonempty chain with normal
+    tensors, and for every choice of fusion tensors the anomaly three-cocycle
+    is not a three-coboundary: its class in $H^3(\mathbb Z_2,\C^\times)$ is
+    nonzero.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:czx_rectangle_review_mpo,thm:czx_wrapping_boundary,lem:czx_boundary_anomaly_transport,thm:mpug_czx_anomaly_class}
-    Blocking two sites identifies $O_{2n}(A)$ with $O_n(B)$, so
-    (\ref{eq:czx_boundary_anomaly}) is $U_RF_R=F_RO_P(A)$ of
-    Lemmas~\ref{thm:czx_rectangle_review_mpo} and
-    \ref{thm:czx_wrapping_boundary}. Let $S=\operatorname{diag}(1,i)$.
+    \uses{lem:czx_boundary_anomaly_transport,thm:mpug_czx_anomaly_class}
+    Blocking two sites identifies $O_{2n}(A)$ with $O_n(B)$ under the
+    consecutive spin pairing. Let $S=\operatorname{diag}(1,i)$.
     The physical change of basis by $S$ multiplies the letter $A^{ij}$ by
     $S_{ii}\overline{S_{jj}}=-i(-1)^i$ when $i\neq j$, and $A^{ij}=0$
     otherwise, so the change of basis by $S\otimes S$ takes $B$ to $-C$, where
@@ -349,7 +340,7 @@ corners.
         TNLean.PEPS.czxRegionBoundaryIsometry_conjTranspose_mul_onSite_mul,
         TNLean.PEPS.regionPhysicalProductMatrix_conj_czxNormalizedRegionReducedDensity}
     \leanok
-    \uses{def:czx_plaquette_partition,thm:peps_czx_plaquette_product,thm:czx_rectangle_density_support,thm:peps_flat_density_entropy,thm:peps_flat_density_renyi_entropy,thm:czx_region_physical_pullthrough}
+    \uses{def:czx_plaquette_partition,thm:peps_czx_plaquette_product,lem:czx_plaquette_witness,thm:peps_flat_density_entropy,thm:peps_flat_density_renyi_entropy,thm:czx_region_physical_pullthrough}
     For any subset $R$ of a $W\times H$ torus ($W,H\ge 3$) in the CZX PEPS
     \cite{ChenLiuWen2011CZX,Cirac2021Matrix}:
     \begin{enumerate}
@@ -406,7 +397,7 @@ corners.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:czx_rectangle_density_support, def:czx_plaquette_partition,thm:peps_czx_plaquette_product,thm:peps_flat_density_entropy,thm:peps_flat_density_renyi_entropy,thm:czx_region_physical_pullthrough}
+    \uses{lem:czx_plaquette_witness, def:czx_plaquette_partition,thm:peps_czx_plaquette_product,thm:peps_flat_density_entropy,thm:peps_flat_density_renyi_entropy,thm:czx_region_physical_pullthrough}
     By Lemma~\ref{thm:peps_czx_plaquette_product}, the global state coefficient
     is the indicator of copied torus plaquette configurations. Fixing the
     complement configuration from a global extension of $c$ leaves precisely

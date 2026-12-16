@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
+import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 
 /-!
 # Nonrectangular L-shape witness for the CZX PEPS simple-dual-boundary theorem
@@ -180,7 +181,7 @@ private theorem czxLShapeEdge_injective :
 private theorem czxLShapeEdge_surjective
     (e : {e : Edge (torusGraph width height) //
       ManyBody.IsRegionBoundaryEdge (czxLShape (width := width) (height := height)) e}) :
-    ∃ i : Fin 8, czxLShapeEdge i = e.1 := by
+    ∃ i : Fin 8, czxLShapeEdge i = e.val := by
   rcases e with ⟨e, he⟩
   dsimp only
   obtain ⟨c, rfl⟩ := torusEdgeEquiv.surjective e

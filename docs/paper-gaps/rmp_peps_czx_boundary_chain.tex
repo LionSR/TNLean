@@ -117,17 +117,17 @@ Division by that trace preserves the proved support and rank.
 
 \section{Cyclic coordinate rectangles}
 The bounded-region restriction is removed for positive proper cyclic
-coordinate intervals by \leanid{TNLean.PEPS.openRegionWeight_czxWrappingRectangle}.
+coordinate intervals by \leanid{TNLean.PEPS.torusArcRectangle_eq_map_origin},
+\leanid{TNLean.PEPS.SimpleDualBoundary.translate}, and
+\leanid{TNLean.PEPS.czxWrappingRectangleSimpleDualBoundary}.
 For an arbitrary torus start $s$, the region is
 $R_s=\{s+(i,j):0\le i<w,\ 0\le j<h\}$, with $0<w<W$ and $0<h<H$.
-Both intervals may cross their coordinate seams. The translation bijects
-the actual crossing bonds and all incident labels, preserves the four
-directional legs and bottom/left pair reversal, and reindexes the actual
-contraction without exterior-label multiplicities. Thus the bounded
-faithful boundary map and its printed MPO intertwiner transport to $R_s$.
-Translated plaquette extensions also give the actual reduced-density
-support and rank $2^{2w+2h}$. The corresponding statements are
-\leanid{TNLean.PEPS.regionPhysicalProductMatrix_czxWrappingRectangleBoundaryMatrix_review},
+Both intervals may cross their coordinate seams. Translating the simple dual
+boundary of the origin rectangle equips $R_s$ with a simple dual boundary of
+perimeter $2w+2h$, so the general simple-dual-boundary theorems specialize
+directly to $R_s$ without repeating the boundary-support or translation
+contraction proofs. The corresponding statements are
+\leanid{TNLean.PEPS.regionPhysicalProductMatrix_czxWrappingRectangle_review},
 \leanid{TNLean.PEPS.range_regionReducedDensity_czxWrappingRectangle}, and
 \leanid{TNLean.PEPS.rank_regionReducedDensity_czxWrappingRectangle}.
 Full-width cylinders are excluded: their boundary topology differs.
@@ -167,8 +167,8 @@ $S\otimes S$ takes $B$ to $-C$, where $C$ is the decorated blocked tensor of
 $x\mapsto(-1)^x$. Neither operation changes the anomaly three-cochain of a
 choice of fusion tensors, so the anomaly class of the boundary family is that
 of $C$, which is nonzero. The statements are
-\leanid{TNLean.PEPS.regionPhysicalProductMatrix_czxRectangleBoundaryMatrix_czxBoundaryFamily},
-\leanid{TNLean.PEPS.regionPhysicalProductMatrix_czxWrappingRectangleBoundaryMatrix_czxBoundaryFamily},
+\leanid{TNLean.PEPS.regionPhysicalProductMatrix_czxRectangle_czxBoundaryFamily},
+\leanid{TNLean.PEPS.regionPhysicalProductMatrix_czxWrappingRectangle_czxBoundaryFamily},
 \leanid{TNLean.PEPS.czxBoundaryFamily_isNormalRepresentation},
 \leanid{TNLean.PEPS.not_isMulCoboundary₃_omega_czxBoundaryFamily} and
 \leanid{TNLean.PEPS.czxBoundaryFamily_anomalyClass_ne_zero}. They inherit the
@@ -350,14 +350,16 @@ this note.
 
 \section{Formal statements}
 \begin{enumerate}
-    \item \leanid{TNLean.PEPS.czxRectangleBoundaryLabels_mem_range_of_openRegionWeight_ne_zero}.
-    \item \leanid{TNLean.PEPS.exists_czxRectangleBoundaryMatrix_selector},
-          \leanid{TNLean.PEPS.czxRectangleBoundaryMatrix_mulVec_injective},
+    \item \leanid{TNLean.PEPS.czxRectangleSimpleDualBoundary},
+          \leanid{TNLean.PEPS.czxWrappingRectangleSimpleDualBoundary},
+          \leanid{TNLean.PEPS.SimpleDualBoundary.boundaryLabels_mem_range_of_openRegionWeight_ne_zero}.
+    \item \leanid{TNLean.PEPS.SimpleDualBoundary.exists_boundaryMatrix_selector},
+          \leanid{TNLean.PEPS.SimpleDualBoundary.boundaryMatrix_mulVec_injective},
           \leanid{TNLean.PEPS.range_openRegionMap_czxRectangle},
           \leanid{TNLean.PEPS.finrank_range_openRegionMap_czxRectangle}.
     \item \leanid{TNLean.PEPS.regionPhysicalMap_czxOnSite_openRegionWeight},
-          \leanid{TNLean.PEPS.regionPhysicalMap_czxRectangleBoundaryMatrix_column},
-          \leanid{TNLean.PEPS.regionPhysicalProductMatrix_czxRectangleBoundaryMatrix_review}.
+          \leanid{TNLean.PEPS.SimpleDualBoundary.regionPhysicalMap_boundaryMatrix_column},
+          \leanid{TNLean.PEPS.regionPhysicalProductMatrix_czxRectangle_review}.
     \item \leanid{TNLean.PEPS.range_regionReducedDensity_czxRectangle},
           \leanid{TNLean.PEPS.rank_regionReducedDensity_czxRectangle},
           \leanid{TNLean.PEPS.trace_regionReducedDensity_czxRectangle_ne_zero},

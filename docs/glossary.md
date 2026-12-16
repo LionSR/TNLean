@@ -1009,36 +1009,44 @@ out.
   Recorded in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex` and
   `docs/paper-gaps/rmp_peps_examples_small_torus.tex`.
 
-#### Actual CZX rectangle boundary coordinates
+#### Actual CZX simple dual-boundary and rectangle coordinates
 
-- **Declarations:** `TNLean.PEPS.czxRectangleCoordinatesEquiv`,
-  `czxRectangleEffectiveBoundaryConfig`, and `czxRectangleBoundaryMatrix`.
-- **Defined in:** `TNLean/PEPS/Examples/CZX/CZXRectangleMap.lean`, using the explicit
-  clockwise `torusRectanglePerimeterEquiv` in `CZXRectangleBoundary.lean`.
+- **Declarations:** `TNLean.PEPS.SimpleDualBoundary`,
+  `TNLean.PEPS.SimpleDualBoundary.coordinatesEquiv`,
+  `TNLean.PEPS.SimpleDualBoundary.effectiveBoundaryConfig`,
+  `TNLean.PEPS.SimpleDualBoundary.boundaryMatrix`,
+  `TNLean.PEPS.czxRectangleSimpleDualBoundary`, and
+  `TNLean.PEPS.czxWrappingRectangleSimpleDualBoundary`.
+- **Defined in:** `TNLean/PEPS/Examples/CZX/CZXSimpleRegionBoundary.lean` and
+  `TNLean/PEPS/Examples/CZX/CZXSimpleRegionSupport.lean`, specialized to
+  bounded and cyclic coordinate rectangles in
+  `TNLean/PEPS/Examples/CZXRectangleBoundary.lean`.
 - **Meaning:** clockwise crossing-bond coordinates reverse the native
-  bottom/left pairs. Effective bits `c` impose the adjacent-pair constraint
-  `(c_i,c_(i+1))`; the matrix column is the actual incident-only open-region
-  contraction at that native boundary assignment, without an extra scalar.
+  bottom/left pairs (`czxBoundaryNeedsSwap`). Effective bits `c` impose the
+  adjacent-pair constraint `(c_i,c_(i+1))`; the matrix column is the actual
+  incident-only open-region contraction at that native boundary assignment,
+  without an extra scalar.
 - **Source:** Chen, Liu and Wen, arXiv:1106.4752, Section IV, boundary discussion
   lines 330–345 and 377–385; arXiv:2011.12127, Appendix A, printed CZX tensors.
-- **Sanctioned bridges:** `range_openRegionMap_czxRectangle` identifies the
-  exact span of the effective columns, and
-  `regionPhysicalProductMatrix_czxRectangleBoundaryMatrix_review` identifies
-  the physical symmetry with the printed boundary operator. The actual
-  reduced-density support equals this image by
-  `range_regionReducedDensity_czxRectangle`; its rank and the rank after
-  trace normalization are `2^(2*w+2*h)`.
-- **Caveats:** torus periods are at least three; both rectangle sides are
-  positive, strictly shorter than the periods and bounded within the chosen
-  coordinates. Seam endpoints and crossing bonds through a seam are allowed;
-  a coordinate interval that wraps around the torus is not covered. The
-  effective dimension is
-  `2^(2*w+2*h)`, not the full unconstrained virtual dimension `4^(2*w+2*h)`.
-  No flat nonzero spectrum, entropy, isometric normalization, nonrectangular
-  extension or parent-kernel spanning statement follows merely from these
-  support theorems. The printed operator's ordering sign disappears because
-  the rectangle perimeter is even; normalized bra-ket factors are not silently
-  substituted. See `docs/paper-gaps/rmp_peps_czx_boundary_chain.tex`.
+- **Sanctioned bridges:** `SimpleDualBoundary.range_openRegionMap` (specialized
+  to `range_openRegionMap_czxRectangle` and
+  `range_openRegionMap_czxWrappingRectangle`) identifies the exact span of the
+  effective columns; `SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_review`
+  (specialized to `regionPhysicalProductMatrix_czxRectangle_review` and
+  `regionPhysicalProductMatrix_czxWrappingRectangle_review`) identifies the
+  physical symmetry with the printed boundary operator; and
+  `SimpleDualBoundary.range_regionReducedDensity` (specialized to
+  `range_regionReducedDensity_czxRectangle` and
+  `range_regionReducedDensity_czxWrappingRectangle`) identifies the reduced
+  density support and rank `2^P` (both before and after trace normalization).
+- **Caveats:** torus periods are at least three (`width, height ≥ 3`); the
+  effective dimension is `2^P`, not the unconstrained virtual dimension `4^P`.
+  The printed operator's ordering sign disappears because every torus region
+  perimeter is even (`even_card_regionBoundaryEdges`); normalized bra-ket
+  factors are not silently substituted. Arbitrary regions (including
+  checkerboard corners and full-width cylinders) and exact flat-spectrum
+  entropies are handled in `CZXArbitraryRegionDensity.lean` and
+  `CZXCylinderBoundary.lean`. See `docs/paper-gaps/rmp_peps_czx_boundary_chain.tex`.
 
 #### `TNLean.PEPS.IsFermionicCovariance`, `TNLean.PEPS.IsPureFermionicCovariance`, `TNLean.PEPS.IsMomentumFermionicCovariance`, and `TNLean.PEPS.IsPureMomentumCovariance`
 
