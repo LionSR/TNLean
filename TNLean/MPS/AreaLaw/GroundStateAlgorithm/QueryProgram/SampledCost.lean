@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Cost
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.ValidOracleSampled
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.SampledProgram
 import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!

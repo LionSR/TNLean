@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Combinatorics.NatPolynomialBound
-import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.ValidOracle
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.GroundStateProgram
 
 /-!
 # The polynomial cost of the ground-state program

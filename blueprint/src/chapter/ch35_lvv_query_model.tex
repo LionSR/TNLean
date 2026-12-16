@@ -119,7 +119,8 @@ declared costs of the operations performed along the way.
 
 \begin{lemma}[The computations compute the sweep]
     \label{thm:lvv_eval_sweep_program}
-    \lean{TNLean.MPS.AreaLaw.eval_extensionProgram,
+    \lean{TNLean.MPS.AreaLaw.eval_feasible_ite,
+        TNLean.MPS.AreaLaw.eval_extensionProgram,
         TNLean.MPS.AreaLaw.eval_sizeTrimmingProgram,
         TNLean.MPS.AreaLaw.eval_bondTrimmingProgram,
         TNLean.MPS.AreaLaw.eval_errorReductionProgram,
@@ -368,8 +369,10 @@ oracle of this kind.
         TNLean.MPS.AreaLaw.isAdmissibleNet_oracleNets,
         TNLean.MPS.AreaLaw.isAdmissibleSolver_oracleSolver,
         TNLean.MPS.AreaLaw.card_oracleNets_le,
+        TNLean.MPS.AreaLaw.isViableMPS_bondTrimSet_sizeTrimmingProgram_of_valid,
         TNLean.MPS.AreaLaw.sweepStepProgram_spec_of_valid,
         TNLean.MPS.AreaLaw.sweepProgram_spec_of_valid,
+        TNLean.MPS.AreaLaw.energyMinimizer_spec_of_valid,
         TNLean.MPS.AreaLaw.groundStateProgram_spec_of_valid}
     \leanok
     \uses{def:lvv_valid_oracle,thm:lvv_size_trimming_selection_with,thm:lvv_admissible_factors_viable,thm:lvv_ground_state_program_spec}
@@ -406,6 +409,7 @@ oracle of this kind.
         TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sweepProgram,
         TNLean.MPS.AreaLaw.forallQueries_isBondBounded_groundStateProgram,
         TNLean.MPS.AreaLaw.isLeftOpenMPS_of_mem_eval_sizeTrimmingProgram_of_valid,
+        TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sweepStep_of_valid,
         TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sweepStepProgram_of_valid,
         TNLean.MPS.AreaLaw.forallQueries_isBondBounded_sweepProgram_of_valid,
         TNLean.MPS.AreaLaw.forallQueries_isBondBounded_groundStateProgram_of_valid}
