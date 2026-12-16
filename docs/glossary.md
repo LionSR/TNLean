@@ -5097,6 +5097,35 @@ criterion and even-rank gate-path characterization, live in
 | `MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_exists_unblocked_gate_path_of_odd` | Unblocked (`k = 1`) path criterion holds for complex conjugation when `ℓ` or `r` is odd | arXiv:1703.09188, Lemma `lem:equivalent-symmetry` and Theorem `conjphs`. |
 | `MPOTensor.same_case_of_strictlyEquivalentUnderSymmetry_blockOp_two_conjugation`, `MPOTensor.exists_unblocked_conjugation_gate_path_iff_same_case_and_det_eq_of_even` | Strict conjugation equivalence of two-site blocks unconditionally preserves Case I/II; for even ranks, existence of an unblocked conjugation-invariant gate path is equivalent to same Case I/II plus `det u₁ = det u₂` and `det v₁ = det v₂` | Isolates the exact remaining open question for Theorem `prop:conjsym-strict-equiv` (`docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`). |
 
+### `MPOTensor.AntiInvPhase`
+
+- **Declaration:** `MPOTensor.AntiInvPhase (isConj : Bool) (c : ℂ) : Prop`.
+- **Defined in:** `TNLean/MPS/MPU/Symmetry/TimeReversal/TimeReversalGateCertificate.lean`.
+- **Meaning:** Unified local scalar phase constraint governing anti-involution
+  gate certificates for matrix product unitaries parameterized by
+  `isConj : Bool` via `MPOTensor.applyAntiInvolution` (`Mᴴ` when `true`,
+  `Mᵀ` when `false`):
+  - `isConj = true` (Hermitian adjoint / time-reversal): `c = 1 ∨ c = -1`,
+    matching the binary sign of the time-reversal certificate.
+  - `isConj = false` (transpose / transposition): `‖c‖ = 1`, allowing any
+    unit-modulus complex phase.
+- **Source:** Cirac--Perez-Garcia--Schuch--Verstraete 2017,
+  arXiv:1703.09188, `UUdaggertrick` and `UUtransposetrick`, lines 1214--1288.
+- **Sanctioned bridges:**
+  `MPOTensor.even_antiInv_iff_exists_certificate` gives the unified
+  even-length standard-form criterion parameterized by `isConj`, specializing
+  directly to `MPOTensor.even_timeReversal_iff_exists_certificate` at
+  `isConj = true` and `MPOTensor.even_transposition_iff_exists_certificate` at
+  `isConj = false`; companion algebraic operations are
+  `MPOTensor.applyAntiInvolution`, `MPOTensor.antiInvScalar`,
+  `MPOTensor.antiInvConj`, and `MPOTensor.physicalAntiInvTensor`.
+- **Conditional / missing equivalences:** The unified local gate criterion
+  characterizes even-length chain operators via a supplied two-site
+  standard-form decomposition; for `isConj = true` the local sign `±1` is
+  intrinsic and preserved along continuous symmetric paths, whereas for
+  `isConj = false` the phase is continuous on the unit circle and does not
+  split into discrete sign classes.
+
 ## Fixed-block local circuits with classical communication (QICLean)
 
 Fixed-block `QCcc` protocols, pure-output branch rigidity, cut Schmidt-rank
