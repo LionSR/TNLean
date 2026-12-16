@@ -125,15 +125,20 @@ boundary tensors on the original lattice.
     endpoint ratio, and every closed walk in $R$ has trivial holonomy.
     Moreover, for site-dependent finite physical alphabets $Y_v$, coordinate
     zero-extension $E_v:\C^{Y_v}\to\C^{\sum_w|Y_w|}$ with left inverse
-    $R_vE_v=I$ preserves $G$-injectivity for $B_v=E_vA_v$, intertwines cut
-    contractions with $\bigotimes_v E_v$ and $\bigotimes_v R_v$, and satisfies
-    $(\bigotimes_v E_v)(\bigotimes_v R_v)\Psi=\Psi$ on every regional parent
-    ground space.
+    $R_vE_v=I$ preserves $G$-injectivity for $B_v=E_vA_v$ and intertwines cut
+    contractions with $\bigotimes_v E_v$ and $\bigotimes_v R_v$; whenever every
+    bond dimension is nonzero ($N_e\ne 0$) and $\{R_i\}_{i\in\iota}$ is a
+    nonempty family of regions covering every vertex ($\forall v\,\exists i,\,v\in R_i$),
+    one has $(\bigotimes_v E_v)(\bigotimes_v R_v)\Psi=\Psi$ for every vector
+    $\Psi$ in the padded regional parent ground space.
 \end{lemma}
 \begin{proof}\leanok
     Telescoping $q_{h(e)}q_{t(e)}^{-1}$ along any walk in $R$ leaves the
     endpoint gauge ratio (which is $1$ on closed walks). Since $R_vE_v=I$, each
-    $E_v$ is injective, $B_v=E_vA_v$ inherits $G$-injectivity, cut contractions
-    intertwine with $\bigotimes_v E_v$ and $\bigotimes_v R_v$, and every parent
-    ground vector lies in $\bigotimes_v\operatorname{im}E_v$.
+    $E_v$ is injective, $B_v=E_vA_v$ inherits $G$-injectivity, and cut contractions
+    intertwine with $\bigotimes_v E_v$ and $\bigotimes_v R_v$. When $N_e\ne 0$
+    and the nonempty family $\{R_i\}$ covers every vertex, every padded parent
+    ground vector lies in the exterior cut space of any $R_{i_0}$, hence in
+    $\bigotimes_v\operatorname{im}E_v$, where $(\bigotimes_v E_v)(\bigotimes_v R_v)$
+    acts as the identity.
 \end{proof}
