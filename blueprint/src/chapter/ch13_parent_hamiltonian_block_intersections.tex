@@ -130,28 +130,17 @@ the degenerate parent-Hamiltonian ground space.
 
 \begin{definition}[Trace-dual pair product-span condition]
     \label{def:pair_trace_separation_words}
-    \lean{MPSTensor.pairAlgSpan}
     \lean{MPSTensor.pairWordTuple}
     \lean{MPSTensor.PairWordTupleSpanTop}
     \lean{MPSTensor.PairTraceSeparatingAt}
-    \lean{MPSTensor.pairEvalWordTuple}
-    \lean{MPSTensor.pairCumulativeSpan}
-    \lean{MPSTensor.PairCumulativeWordTupleSpanTop}
-    \lean{MPSTensor.PairTraceSeparatingUpTo}
-    \lean{MPSTensor.PairTraceSeparatingAll}
-    \lean{MPSTensor.pairAllWordsSpan}
-    \lean{MPSTensor.PairAllWordsSpanTop}
     \leanok
     For two blocks $A$ and $B$, the length-$S$ pair word tuple is
-    $w\mapsto(A^w,B^w)$, and the one-letter pairs $(A_i,B_i)$ generate a
-    subalgebra of $\MN{D_A}\times\MN{D_B}$.
+    $w\mapsto(A^w,B^w)$.
     The pair product-span condition says that the length-$S$ tuples span
     $\MN{D_A}\times\MN{D_B}$. Equivalently, in the trace-dual formulation of
     the same product-span condition, the only pair of test matrices
     $(\Delta_A,\Delta_B)$ whose trace pairing with every length-$S$ tuple
-    vanishes is $(0,0)$. The cumulative variant replaces one fixed length by
-    all word lengths at most $S$, and the all-length variant allows every
-    finite word.
+    vanishes is $(0,0)$.
 \end{definition}
 
 \begin{lemma}[Three-block trace reduction from a nonzero middle matrix]
@@ -378,176 +367,11 @@ the degenerate parent-Hamiltonian ground space.
     non-proportionality of the two MPS vectors.
 \end{proof}
 
-\begin{lemma}[All-length pair trace separation has finite cumulative length]
-    \label{lem:all_length_pair_trace_separation_finite_cutoff}
-    \lean{MPSTensor.pairEvalWordTuple_mem_pairCumulativeSpan}
-    \lean{MPSTensor.pairCumulativeSpan_mono}
-    \lean{MPSTensor.PairTraceSeparatingUpTo.mono}
-    \lean{MPSTensor.pairTraceSeparatingUpTo_of_pairTraceSeparatingAt}
-    \lean{MPSTensor.pairTraceSeparatingAt_of_pairWordTupleSpanTop}
-    \lean{MPSTensor.pairWordTupleSpanTop_iff_pairTraceSeparatingAt}
-    \lean{MPSTensor.pairCumulativeWordTupleSpanTop_of_pairTraceSeparatingUpTo}
-    \lean{MPSTensor.pairTraceSeparatingUpTo_of_pairCumulativeWordTupleSpanTop}
-    \lean{MPSTensor.pairCumulativeWordTupleSpanTop_iff_pairTraceSeparatingUpTo}
-    \lean{MPSTensor.pairCumulativeWordTupleSpanTop_of_pairWordTupleSpanTop}
-    \lean{MPSTensor.pairCumulativeWordTupleSpanTop_of_pairTraceSeparatingAt}
-    \lean{MPSTensor.pairAllWordsSpanTop_of_pairTraceSeparatingAll}
-    \lean{MPSTensor.pairTraceSeparatingAll_of_pairAllWordsSpanTop}
-    \lean{MPSTensor.pairAllWordsSpanTop_iff_pairTraceSeparatingAll}
-    \lean{MPSTensor.exists_pairCumulativeWordTupleSpanTop_of_pairAllWordsSpanTop}
-    \lean{MPSTensor.exists_pairTraceSeparatingUpTo_of_pairTraceSeparatingAll}
-    \lean{MPSTensor.exists_pairTraceSeparatingUpTo_iff_pairTraceSeparatingAll}
-    \lean{MPSTensor.exists_forall_pairTraceSeparatingUpTo_of_forall_pairTraceSeparatingAll}
-    \leanok
-    \uses{def:pair_trace_separation_words}
-    If no nonzero trace functional vanishes on all finite pair words, then
-    there is a finite $S$ such that vanishing on every word of length at most
-    $S$ already forces the test pair to be zero. For a finite family of ordered
-    block pairs, these bounds can be replaced by one common bound.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    With
-    \begin{align}
-        W_S(A,B)
-         & =
-        \spn\{(A^w,B^w):|w|\le S\},
-        \notag \\
-        W_\infty(A,B)
-         & =
-        \spn\{(A^w,B^w):w\text{ finite}\},
-        \notag
-    \end{align}
-    the equality $W_\infty(A,B)=\MN{D_A}\times\MN{D_B}$ holds if and only if
-    \begin{align}
-        \left[\forall w,
-            \tr(\Delta_AA^w)+\tr(\Delta_BB^w)=0\right]
-         & \Longrightarrow (\Delta_A,\Delta_B)=(0,0).
-        \notag
-    \end{align}
-    Since the product algebra is finite-dimensional and
-    \begin{align}
-        W_0(A,B)                & \subseteq W_1(A,B) \subseteq \cdots,
-        \notag                                                         \\
-        \bigvee_{S\ge0}W_S(A,B) & = W_\infty(A,B),
-        \notag
-    \end{align}
-    there is an index $S_0$ with
-    $W_{S_0}(A,B) = W_\infty(A,B) = \MN{D_A}\times\MN{D_B}$.
-    Applying the finite trace-duality criterion at $S_0$ gives
-    \begin{align}
-        \left[\forall w,
-            |w|\le S_0
-            \Longrightarrow
-            \tr(\Delta_AA^w)+\tr(\Delta_BB^w)=0\right]
-         & \Longrightarrow
-        (\Delta_A,\Delta_B)=(0,0).
-        \notag
-    \end{align}
-    For a finite family of ordered block pairs, choosing such an $S_{kj}$ for
-    each pair and setting $S=\max_{k\ne j}S_{kj}$ gives, by monotonicity of
-    $W_S$, the same finite cumulative trace separation for every pair.
-    This is the cumulative span at all lengths at most $S$, not a single
-    homogeneous length, since the length-zero word already contributes the
-    identity to the cumulative span.
-\end{proof}
-
-\begin{lemma}[Pair algebra projections are full]
-    \label{lem:pair_algebra_projection_fullness}
-    \lean{MPSTensor.pairAlgSpan_map_fst_eq_top_of_isInjective}
-    \lean{MPSTensor.pairAlgSpan_map_snd_eq_top_of_isInjective}
-    \lean{MPSTensor.pairEvalWordTuple_mem_pairAlgSpan}
-    \lean{MPSTensor.pair_mul_mem_pairAllWordsSpan}
-    \lean{MPSTensor.pairAlgSpan_toSubmodule_le_pairAllWordsSpan}
-    \lean{MPSTensor.pairAllWordsSpanTop_of_pairAlgSpan_eq_top}
-    \lean{MPSTensor.pairTraceSeparatingAll_of_pairAlgSpan_eq_top}
-    \lean{MPSTensor.gaugePhaseEquiv_of_pairAlgSpan_eq_graph_algEquiv}
-    \lean{MPSTensor.not_pairAlgSpan_eq_graph_algEquiv_of_not_gaugePhaseEquiv}
-    \lean{MPSTensor.subdirect_matrix_pair_eq_top_of_dim_ne}
-    \lean{MPSTensor.pairAlgSpan_eq_top_of_injective_dim_ne}
-    \lean{MPSTensor.matrixPairSubalgebra_eq_top_of_axes}
-    \lean{MPSTensor.matrixPairSubalgebra_eq_top_of_leftAxisIdeal_eq_top}
-    \lean{MPSTensor.matrixPairSubalgebra_eq_top_of_rightAxisIdeal_eq_top}
-    \lean{MPSTensor.matrixPairSubalgebra_eq_graph_algEquiv_of_axisIdeals_eq_bot}
-    \lean{MPSTensor.subdirect_matrix_pair_eq_top_or_eq_graph_algEquiv}
-    \lean{MPSTensor.pairTraceSeparatingAll_of_injective_dim_ne}
-    \leanok
-    \uses{def:pair_trace_separation_words}
-    If one of the two blocks is injective, then the corresponding coordinate
-    projection of the pair algebra generated by the simultaneous one-letter
-    pairs is the full matrix algebra. Every finite pair word lies in this pair
-    algebra, and the all-word linear span is the submodule generated by the
-    pair algebra. If the pair algebra is the graph of an algebra automorphism
-    of the matrix algebra, Skolem--Noether turns this graph case into
-    gauge-phase equivalence, so under non-gauge-equivalence the graph branch is
-    impossible. For two blocks of unequal bond dimensions, the graph branch is
-    also impossible because it would identify matrix algebras with different
-    finite dimensions over $\C$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Projecting the pair generators to one coordinate gives exactly the
-    one-block generator family. Injectivity says that the linear span of this
-    family is the full matrix algebra, and the linear span is contained in the
-    unital algebra it generates. The pair-word membership follows by induction
-    on the word, using closure of the generated algebra under multiplication.
-    Conversely, the all-word linear span is closed under componentwise
-    multiplication, so it contains the algebra generated by the pair generators.
-    In the graph case, each generator satisfies $B_i=\varphi(A_i)$; applying
-    Skolem--Noether to $\varphi$ gives an ordinary gauge, hence a gauge-phase
-    equivalence with scalar $1$.
-\end{proof}
-
-\begin{lemma}[Conditional padding from exact homogeneous identity decompositions]
-    \label{lem:pair_trace_separation_homogenization_with_padding}
-    \lean{MPSTensor.pairEvalWordTuple_mem_span_pairWordTuple_length}
-    \lean{MPSTensor.pair_mul_mem_span_pairWordTuple_add}
-    \lean{MPSTensor.pairIdentity_mem_pairWordTupleSpan_zero}
-    \lean{MPSTensor.pairIdentity_mem_pairWordTupleSpan_mul}
-    \lean{MPSTensor.pairIdentity_mem_pairWordTupleSpan_add}
-    \lean{MPSTensor.pairIdentity_mem_pairWordTupleSpan_add_mul}
-    \lean{MPSTensor.pairIdentity_mem_pairWordTupleSpan_eventually_of_period_window}
-    \lean{MPSTensor.pairIdentity_mem_pairWordTupleSpan_eventually_of_pairWordTupleSpanTop_period_window}
-    \lean{MPSTensor.pairWordTupleSpanTop_of_pairCumulativeWordTupleSpanTop_of_identity_padding}
-    \lean{MPSTensor.pairTraceSeparatingAt_of_pairTraceSeparatingUpTo_of_identity_padding}
-    \lean{MPSTensor.exists_pairTraceSeparatingAt_of_pairTraceSeparatingUpTo_of_eventual_identity_padding}
-    \lean{MPSTensor.exists_pairTraceSeparatingAt_of_pairAllWordsSpanTop_of_identity_padding}
-    \lean{MPSTensor.exists_forall_pairTraceSeparatingAt_of_pairTraceSeparatingAll_of_identity_padding}
-    \lean{MPSTensor.exists_forall_pairTraceSeparatingAt_of_pairTraceSeparatingAll_of_identity_period_windows}
-    \lean{MPSTensor.exists_forall_pairTraceSeparatingAt_of_pairSpanTop_period_windows}
-    \lean{MPSTensor.exists_pairTraceSeparatingAt_of_not_gaugePhaseEquiv_of_pairWordTupleSpanTop_period_window}
-    \lean{MPSTensor.exists_pairTraceSeparatingAt_of_injective_dim_ne_of_pairWordTupleSpanTop_period_window}
-    \lean{MPSTensor.pairAlgSpan_eq_top_of_injective_not_gaugePhaseEquiv}
-    \lean{MPSTensor.pairTraceSeparatingAll_of_injective_not_gaugePhaseEquiv}
-    \lean{MPSTensor.pairTraceSeparatingAll_of_injective_not_gaugePhaseEquiv_cast_left}
-    \lean{MPSTensor.pairTraceSeparatingAll_and_exists_pairTraceSeparatingUpTo_of_injective_not_gaugePhaseEquiv}
-    \lean{MPSTensor.exists_pairTraceSeparatingAt_of_pairTraceSeparatingUpTo_of_identity_period_window}
-    \leanok
-    \uses{def:pair_trace_separation_words,lem:all_length_pair_trace_separation_finite_cutoff}
-    Homogeneous identity-padding decompositions multiply by concatenation of words.
-    Therefore, if one has a positive period and a full residue window of
-    homogeneous pair spans, then the simultaneous identity pair lies in all
-    sufficiently large homogeneous pair spans. Combined with all-length pair
-    trace separation, this period-window input gives one homogeneous pair
-    trace-separation length.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The length-zero word gives the identity only at length zero, so it is not a
-    positive-length padding theorem. The useful padding facts are homogeneous:
-    if the identity pair is in the span at lengths $m$ and $n$, componentwise
-    multiplication puts it in the span at length $m+n$. A positive period and a
-    complete residue window therefore give homogeneous padding at every
-    sufficiently large length, which is the input needed by the
-    all-length-to-fixed-length implication.
-\end{proof}
-
 \begin{lemma}[Pair trace separation gives pairwise block separation]
     \label{lem:pair_trace_separation_to_pairwise_block_separation}
     \lean{MPSTensor.pairWordTupleSpanTop_of_pairTraceSeparatingAt}
+    \lean{MPSTensor.pairTraceSeparatingAt_of_pairWordTupleSpanTop}
+    \lean{MPSTensor.pairWordTupleSpanTop_iff_pairTraceSeparatingAt}
     \lean{MPSTensor.hasBlockSelectorOn_of_pairWordTupleSpanTop}
     \lean{MPSTensor.hasBlockSelectorOn_of_pairTraceSeparatingAt}
     \lean{MPSTensor.hasPairBlockSeparatingWords_of_forall_pairWordTupleSpanTop}

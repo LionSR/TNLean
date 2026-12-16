@@ -19,7 +19,6 @@ import TNLean.MPS.CanonicalForm.FixedPointApproximation
 import TNLean.MPS.CanonicalForm.HalfChainCanonicalSpectrum
 import TNLean.MPS.CanonicalForm.NormalBlocks
 import TNLean.MPS.CanonicalForm.OpenBoundary
-import TNLean.MPS.CanonicalForm.PairWordSpan
 import TNLean.MPS.CanonicalForm.Periodic
 import TNLean.MPS.CanonicalForm.PhysicalReindex
 import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint
