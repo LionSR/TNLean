@@ -138,8 +138,11 @@ Indeed, diagonal sectors use the endpoint identities. In a cross
 sector the conjugated coefficient is
 $\sum_\mu\overline{(W_0)_{(\alpha,r),k}}
     \overline{(V_1)_{l,(\beta,s)}}$, which is precisely the primed
-coefficient by (\ref{eq:mea_slices}).
-\footnote{\leanid{MPSTensor.MPOSymmetry.physicalAdjointTensor_mixedEndpointMPO}.}
+coefficient by (\ref{eq:mea_slices}).%
+\footnote{Formalized as the trivial-gauge specialization
+    ($G_p=H_p=\mathbb 1$, $M_p=N_p=\mathbb 1$, $c=1$) of
+    \leanid{MPSTensor.MPOSymmetry.physicalAdjointTensor_mixedEndpointMPO_of_gauge}
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointGaugeAdjoint}.}
 
 A rectangular physical change of coordinates preserves this identity,
 since $(FTF^\dagger)^\dagger=FT^\dagger F^\dagger$. In the self-adjoint
@@ -154,11 +157,13 @@ exact action decompositions, (\ref{eq:mea_boundary}) discharges the
 adjoint-closure hypothesis of the existing commutation theorem. The
 mixed interaction commutes with every two-site boundary operator for
 all $\gamma\in[0,1]$, and the periodic Hamiltonian commutes with the
-periodic common MPO at every length at least two.
-\footnote{\leanid{MPSTensor.MPOSymmetry.conjTranspose_mpoWithBoundary_arbitraryPhysicalMixedMPO},
-    \leanid{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInteraction_commute_of_endpoint_adjoint}
+periodic common MPO at every length at least two.%
+\footnote{Formalized as the trivial-gauge self-dual specialization of
+    \leanid{MPSTensor.MPOSymmetry.conjTranspose_mpoWithBoundary_arbitraryPhysicalMixedMPO_of_gauge},
+    \leanid{MPSTensor.MPOSymmetry.arbitraryPhysicalMixedInteraction_commute_mpoWithBoundary_of_dual_gauge},
     and
-    \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_of_endpoint_adjoint}.}
+    \leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_dual_gauge}
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/MixedEndpointGaugeAdjoint}.}
 
 This sufficient criterion adds conditions on the action maps, not
 merely on the endpoint boundary ranges. For on-site involutive unitary
@@ -188,11 +193,11 @@ Suppose their action maps of multiplicities $m$ and $m'$ obey the
 gauge-covariant slice-adjoint identities
 \begin{align}
     \overline{(W_{p,\mu})_{(\alpha,r),k}}
-    &=\sum_{\nu,\alpha'}(M_p)_{\mu\nu}(G_p)_{\alpha\alpha'}
-      (W'_{p,\nu})_{(\alpha',k),r},\nonumber\\
+     & =\sum_{\nu,\alpha'}(M_p)_{\mu\nu}(G_p)_{\alpha\alpha'}
+    (W'_{p,\nu})_{(\alpha',k),r},\nonumber                    \\
     \overline{(V_{p,\mu})_{l,(\beta,s)}}
-    &=\sum_{\nu,\beta'}(N_p)_{\mu\nu}
-      (V'_{p,\nu})_{s,(\beta',l)}(H_p)_{\beta'\beta},
+     & =\sum_{\nu,\beta'}(N_p)_{\mu\nu}
+    (V'_{p,\nu})_{s,(\beta',l)}(H_p)_{\beta'\beta},
     \label{eq:mea_gauge_slices}
 \end{align}
 where the multiplicity coupling matrices satisfy $M_0^{\mathsf T}N_1=c^{-1}\mathbb 1$
@@ -326,7 +331,7 @@ $c_m=t^{m+1}(1-t)^2$. The first $m$ letters select the scalar corner,
 and the last three letters contract to the $(j,k)$ entry of $B$:
 \begin{align}
     \psi_{t,N}[w_{jk}]
-    &=c_m\operatorname{tr}(E_{2j} B E_{k2})=c_m B_{jk},
+     & =c_m\operatorname{tr}(E_{2j} B E_{k2})=c_m B_{jk},
     \label{eq:mea_periodic_cross_entry}
 \end{align}
 where $B$ is embedded in the upper left corner for the trace.
@@ -336,20 +341,20 @@ Applying its adjoint to the coefficient array in
 (\ref{eq:mea_periodic_cross_entry}) therefore replaces $B$ by $Q^T B Q^T$.
 Using (\ref{eq:mea_virtual}) gives
 \begin{align}
-    B&=\begin{pmatrix}2&-2\\1&-1\end{pmatrix}, &
-    Q^T B&=\begin{pmatrix}8&-8\\-11&11\end{pmatrix},\notag\\
-    (Q^T B Q^T)_{00}&=8\cdot3+(-8)(-4)=56.
+    B                & =\begin{pmatrix}2&-2\\1&-1\end{pmatrix},         &
+    Q^T B            & =\begin{pmatrix}8&-8\\-11&11\end{pmatrix},\notag   \\
+    (Q^T B Q^T)_{00} & =8\cdot3+(-8)(-4)=56.
     \label{eq:mea_periodic_adjoint_entry}
 \end{align}
 For $w_{00}=8^m602$, (\ref{eq:mea_periodic_cross_entry}) and
 (\ref{eq:mea_periodic_adjoint_entry}) give the first pair of coefficients
 below. On the all-$8$ word the generator fixes the scalar sector:
 \begin{align}
-    \psi_{t,N}[8^m602]&=2c_m, &
-    (O_N^\dagger\psi_{t,N})[8^m602]&=56c_m,
-    \label{eq:mea_periodic_mixed_word}\\
-    \psi_{t,N}[8^{m+3}]&=t^{m+3}, &
-    (O_N^\dagger\psi_{t,N})[8^{m+3}]&=t^{m+3}.
+    \psi_{t,N}[8^m602]               & =2c_m,    &
+    (O_N^\dagger\psi_{t,N})[8^m602]  & =56c_m,
+    \label{eq:mea_periodic_mixed_word}             \\
+    \psi_{t,N}[8^{m+3}]              & =t^{m+3}, &
+    (O_N^\dagger\psi_{t,N})[8^{m+3}] & =t^{m+3}.
     \label{eq:mea_periodic_scalar_word}
 \end{align}
 For $0<t<1$, (\ref{eq:mea_periodic_scalar_word}) forces any
@@ -371,8 +376,8 @@ $0\leq\theta\leq\pi/2$, use the following unit vector on each bond joining
 a right register to the left register on the next site:
 \begin{align}
     \eta_\theta
-    &=\frac{\cos\theta}{\sqrt{2}}(\lvert00\rangle+\lvert11\rangle)
-      +\sin\theta\,\lvert22\rangle .
+     & =\frac{\cos\theta}{\sqrt{2}}(\lvert00\rangle+\lvert11\rangle)
+    +\sin\theta\,\lvert22\rangle .
     \label{eq:mea_alternative_bond}
 \end{align}
 The vector in (\ref{eq:mea_alternative_bond}) is fixed by $z\otimes z$.

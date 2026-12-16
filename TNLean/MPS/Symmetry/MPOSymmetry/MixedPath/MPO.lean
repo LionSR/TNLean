@@ -16,12 +16,9 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnita
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnitaryGaugeNecessity
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedWeakHopf
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedWeakHopfParent
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedEndpointGap
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedGroundSpace
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedMPO
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedMPOFusion
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.CanonicalNonunitaryGaugeCounterexample
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointAdjoint
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointAdjointObstruction
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointBlockSum
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
@@ -41,4 +38,3 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedPeriodicGroundLineObst
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedWeakHopfAverage
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedWeakHopfRealizationObstruction
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.NonunitalEnlargedWeakHopf
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.SectorBlockInteraction
