@@ -12,14 +12,11 @@ import TNLean.PEPS.ParentHamiltonian.Torus.Labelled
 import TNLean.PEPS.ParentHamiltonian.Torus.MixedGroundProjectorAreaLaw
 import TNLean.PEPS.ParentHamiltonian.Torus.RegularTorusRectangleEntropyBound
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusAnnularFluxObstruction
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusClosureKernelIntersection
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusClosureParentConstraint
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusEntanglementBound
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxCollarAvoidance
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxVacuumDensity
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeGInjectiveSupport
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusParentFlatness
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusParentGroundStateObservables
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusRegularRegionSupport
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorLocalGroundSpace

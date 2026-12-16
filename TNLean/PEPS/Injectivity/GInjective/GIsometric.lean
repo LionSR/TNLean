@@ -41,8 +41,9 @@ with the regular representation on the contracted link, the left inverse of the 
 the plain composition (contraction) of the left inverses. The identity `(B^j)†(A^i)† = (A^i B^j)†`
 is `concatLeftInverse_mpsAdjointSiteMap`, and Lemma 6.2 is `IsGIsometricMPS.concatTensor`, with
 the factors multiplying. The two-dimensional case of Lemma 6.2, the contraction of one link of
-two `G`-isometric PEPS tensors, is `TNLean.PEPS.IsGIsometric.linkContraction` in
-`TNLean.PEPS.GIsometricLinkContraction`.
+two `G`-isometric PEPS tensors, is `TNLean.PEPS.IsGIsometric.linkContraction_basis` (and its
+four-leg specialization `TNLean.PEPS.IsGIsometric.linkContraction_fourLeg`) in
+`TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation`.
 
 Lemma 6.3 is stated for the general predicate `TNLean.PEPS.IsGIsometric` on coordinate spaces.
 Its proof uses the isometry of `𝒫(A)` on the invariant subspace and no property of the
@@ -455,7 +456,7 @@ theorem IsGIsometric.exists_unitary_comp_eq [Finite G] (hT : IsGIsometric ρ T)
   -- `V` preserves the invariant subspace.
   have hVinv : ∀ x ∈ ρ.invariants, V *ᵥ x ∈ ρ.invariants := fun x hx g => by
     have := LinearMap.congr_fun (hVρ g) x
-    simp only [LinearMap.comp_apply, Matrix.toLin'_apply] at this
+    simp only [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
     rw [← this, hx g]
   -- On the range, `U (T x) = T (V x)` for invariant `x`.
   have hU : ∀ x ∈ ρ.invariants, T (V *ᵥ L (T x)) = T (V *ᵥ x) := fun x hx => by
@@ -464,18 +465,19 @@ theorem IsGIsometric.exists_unitary_comp_eq [Finite G] (hT : IsGIsometric ρ T)
   · refine mem_unitaryGroup_of_dotProduct fun y y' => ?_
     obtain ⟨hy, hTy⟩ := hT.toIsGInjective.leftInverse_mem_invariants_of_surjective hsurj hL y
     obtain ⟨hy', hTy'⟩ := hT.toIsGInjective.leftInverse_mem_invariants_of_surjective hsurj hL y'
-    simp only [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix', LinearMap.comp_apply]
-    simp only [Matrix.toLin'_apply]
+    simp only [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix', LinearMap.comp_apply]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hcT _ (hVinv _ hy) _ (hVinv _ hy'), Matrix.star_mulVec_dotProduct_mulVec_of_mem_unitary hV,
       ← hcT _ hy _ hy', hTy, hTy']
   · refine LinearMap.ext fun x => ?_
     have hx : T x = T (ρ.averageMap x) := (apply_averageMap_of_forall_comp_eq hT.invariant x).symm
-    simp only [Matrix.toLin'_toMatrix', LinearMap.comp_apply, Matrix.toLin'_apply]
+    simp only [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix', LinearMap.comp_apply,
+      Matrix.mulVecLin_apply]
     rw [hx, hU _ (ρ.averageMap_invariant x), averageMap_apply_eq_sum, Matrix.mulVec_smul,
       Matrix.mulVec_sum, map_smul, map_sum]
     have hg : ∀ g, T (V *ᵥ ρ g x) = T (V *ᵥ x) := fun g => by
       have h1 := LinearMap.congr_fun (hVρ g) x
-      simp only [LinearMap.comp_apply, Matrix.toLin'_apply] at h1
+      simp only [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h1
       rw [h1]
       exact LinearMap.congr_fun (hT.invariant g) _
     simp only [hg, Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul,
@@ -504,8 +506,9 @@ theorem IsGIsometric.exists_comp_eq_of_unitary [Finite G] (hT : IsGIsometric ρ 
   · exact LinearMap.ext fun x => (hLy _).1 g
   · refine mul_left_cancel₀ hc' ?_
     simp only [LinearMap.comp_apply]
-    rw [← hcT _ (hLy _).1 _ (hLy _).1, (hLy _).2, (hLy _).2, Matrix.toLin'_apply,
-      Matrix.toLin'_apply, Matrix.star_mulVec_dotProduct_mulVec_of_mem_unitary hU, hcT _ ‹_› _ ‹_›]
+    rw [← hcT _ (hLy _).1 _ (hLy _).1, (hLy _).2, (hLy _).2, Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      Matrix.star_mulVec_dotProduct_mulVec_of_mem_unitary hU, hcT _ ‹_› _ ‹_›]
   · exact LinearMap.ext fun x => (hLy _).2
 
 end VirtualUnitary

@@ -7,40 +7,6 @@ modulo balanced edge scalars.
 Corollaries specialize the result to closed chains, translation-invariant matrix
 product states, and the square lattice.
 
-\begin{lemma}[Square-lattice normal blocking hypotheses from margin covers]%
-    \label{thm:peps_normalSquarePEPSBlockingHypotheses_of_marginCovers}
-    \lean{TNLean.PEPS.normalSquarePEPSBlockingHypotheses_of_marginCovers}
-    \lean{TNLean.PEPS.normalSquarePEPSBlockingHypotheses_edgeBlocking_of_marginCovers}
-    \lean{TNLean.PEPS.normalSquarePEPSBlockingHypotheses_blockingData_of_marginCovers}
-    \lean{TNLean.PEPS.%
-        normalSquarePEPSBlockingHypotheses_oneSiteSeparation_of_marginCovers}
-    \lean{TNLean.PEPS.%
-        normalSquarePEPSBlockingHypotheses_injective_chain_of_marginCovers}
-    \lean{TNLean.PEPS.%
-        normalSquarePEPSBlockingHypotheses_endpoint_disjoint_cover_of_marginCovers}
-    \lean{TNLean.PEPS.%
-        normalSquarePEPSBlockingHypotheses_endpoint_injective_disjoint_cover_of_marginCovers}
-    \lean{TNLean.PEPS.%
-        normalSquarePEPSBlockingHypotheses_mem_withSite_iff_of_marginCovers}
-    \leanok
-    \uses{thm:peps_normalSquareTranslatedEdgeBlockingHypotheses_of_windows,def:peps_normalPEPSBlockingHypotheses,def:peps_normalOneSiteSeparationHypotheses}
-    Given rectangular injectivity hypotheses, finite union closure, oriented
-    margin-and-cover data at every edge $e$, and one-site separation
-    (Definition~\ref{def:peps_normalOneSiteSeparationHypotheses}), the finite
-    square lattice satisfies Definition~\ref{def:peps_normalPEPSBlockingHypotheses}:
-    at each edge $e=\{u_e,v_e\}$ the blocks $(R_e,B_e,C_e)$ satisfy
-    $\inj(R_e)$, $\inj(B_e)$, $\inj(C_e)$, $u_e\in R_e$, $v_e\in B_e$,
-    $R_e\cap B_e=R_e\cap C_e=B_e\cap C_e=\varnothing$, and
-    $R_e\cup B_e\cup C_e=V$; at each site $v$ the regions $R_v,S_v$ satisfy
-    $w\in S_v\Longleftrightarrow w=v\lor w\in R_v$.
-\end{lemma}
-\begin{proof}\leanok
-    Pair the edge-blocking hypotheses of
-    Lemma~\ref{thm:peps_normalSquareTranslatedEdgeBlockingHypotheses_of_windows}
-    with the given one-site separation hypotheses
-    (Definition~\ref{def:peps_normalOneSiteSeparationHypotheses}).
-\end{proof}
-
 \begin{theorem}[Fundamental Theorem for normal PEPS]%
     \label{thm:fundamentalTheorem_normalPEPS}
     \notready
