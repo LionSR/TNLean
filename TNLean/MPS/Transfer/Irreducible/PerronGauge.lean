@@ -87,7 +87,7 @@ theorem exists_posDef_adjoint_eigenvector {α : Type*} [Fintype α]
       (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
   have hne : Kraus.mapLM (fun i => (A i)ᴴ) ≠ 0 := by
     obtain ⟨i, hi⟩ := hA
-    exact Kraus.mapLM_ne_zero_of_exists_ne_zero _ ⟨i, Matrix.conjTranspose_ne_zero.mpr hi⟩
+    exact Kraus.mapLM_ne_zero_of_exists_ne_zero _ ⟨i, mt Matrix.conjTranspose_eq_zero.mp hi⟩
   obtain ⟨σ, r, -, hr_pos, hσ_pd, hσ_eig, -⟩ :=
     exists_posDef_eigenvector_of_irreducible_positive_of_ne_zero
       (Kraus.mapLM (fun i => (A i)ᴴ)) (Kraus.isPositiveMap_mapLM _) hIrrAdj hne

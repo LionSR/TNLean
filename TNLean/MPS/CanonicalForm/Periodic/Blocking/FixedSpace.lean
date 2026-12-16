@@ -46,7 +46,7 @@ private theorem pow_fixed_of_peripheral_roots {M : Type*} [AddCommGroup M] [Modu
   have hS : ∀ y ∈ S, f y ∈ S := by
     intro y hy
     simp only [S, Module.End.mem_eigenspace_iff, one_smul] at hy ⊢
-    rw [← Module.End.mul_apply, ← pow_succ, pow_succ', Module.End.mul_apply, hy]
+    rw [← Module.End.mul_apply_eq_comp, ← pow_succ, pow_succ', Module.End.mul_apply_eq_comp, hy]
   let g := f.restrict hS
   have hg : g ^ p = 1 := by
     apply LinearMap.ext
@@ -70,7 +70,7 @@ private theorem pow_fixed_of_peripheral_roots {M : Type*} [AddCommGroup M] [Modu
       Module.End.hasEigenvector_iff.mpr ⟨hy, hy0⟩
     have hzp : z ^ p = 1 := by
       have he := hv.pow_apply p
-      rw [hg, Module.End.one_apply] at he
+      rw [hg, Module.End.one_apply_eq_self] at he
       exact smul_left_injective ℂ hy0 (he.symm.trans (one_smul ℂ y).symm)
     have hnorm : ‖z‖ = 1 := by
       apply (pow_eq_one_iff_of_nonneg (norm_nonneg z) (Nat.ne_of_gt hp)).mp
@@ -120,16 +120,18 @@ theorem IsPeriodic.adjoint_pow_fixed_iff_gcd {α : Type*} [Fintype α] {D m : �
   constructor
   · intro hX
     have hm : Function.IsPeriodicPt f m X := by
-      simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, Module.End.pow_apply]
+      simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, Module.End.pow_apply_eq_iterate]
         using hA.adjoint_pow_fixed_of_pow_fixed hp hX
     have hpX : Function.IsPeriodicPt f p X := by
-      simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, Module.End.pow_apply] using hX
-    simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, Module.End.pow_apply]
+      simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, Module.End.pow_apply_eq_iterate]
+        using hX
+    simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, Module.End.pow_apply_eq_iterate]
       using hm.gcd hpX
   · intro hX
     have hg : Function.IsPeriodicPt f (m.gcd p) X := by
-      simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, Module.End.pow_apply] using hX
-    simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, Module.End.pow_apply]
+      simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, Module.End.pow_apply_eq_iterate]
+        using hX
+    simpa only [Function.IsPeriodicPt, Function.IsFixedPt, f, Module.End.pow_apply_eq_iterate]
       using hg.trans_dvd (Nat.gcd_dvd_right m p)
 
 /-- Averaging one grouped projection over gcd(m,p) consecutive adjoint iterates
@@ -152,7 +154,7 @@ theorem sum_adjoint_pow_stepOrbitProjection {α : Type*} [Fintype α] {D m : ℕ
     induction j with
     | zero => simp
     | succ j ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, hstep]
+      rw [pow_succ', Module.End.mul_apply_eq_comp, ih, hstep]
       simp only [Nat.cast_add, Nat.cast_one, add_assoc]
   have hcoord (j : Fin (m.gcd p)) (k : Fin (m / m.gcd p)) :
       e (a, k) + (j.val : Fin m) = e (j, k) + (a.val : Fin m) := by
@@ -204,7 +206,7 @@ theorem IsPeriodic.adjoint_pow_fixed_eq_smul_stepOrbitProjection
     induction j with
     | zero => simp
     | succ j ih =>
-      simp only [pow_succ', Module.End.mul_apply, ih, hmulstep, Nat.cast_add,
+      simp only [pow_succ', Module.End.mul_apply_eq_comp, ih, hmulstep, Nat.cast_add,
         Nat.cast_one, add_assoc]
   have hf1 : f 1 = 1 := by
     simpa only [f, Kraus.transferMap_apply, Matrix.conjTranspose_conjTranspose,
@@ -212,7 +214,7 @@ theorem IsPeriodic.adjoint_pow_fixed_eq_smul_stepOrbitProjection
   have hpow1 (j : ℕ) : (f ^ j) 1 = 1 := by
     induction j with
     | zero => rfl
-    | succ j ih => rw [pow_succ', Module.End.mul_apply, ih, hf1]
+    | succ j ih => rw [pow_succ', Module.End.mul_apply_eq_comp, ih, hf1]
   have hPj (j : ℕ) (u : Fin m) : (f ^ j) (P u) = P (u + (j : Fin m)) := by
     simpa only [Matrix.mul_one, hpow1] using hiter j u 1
   have hR (j : Fin (m.gcd p)) : (f ^ j.val) Q = R j := by
@@ -228,7 +230,7 @@ theorem IsPeriodic.adjoint_pow_fixed_eq_smul_stepOrbitProjection
     simpa only [← hR] using
       sum_adjoint_pow_stepOrbitProjection P hsum A hA.leftCanonical hshift p a
   have hR0 : R 0 = Q := by
-    simpa only [Fin.val_zero, pow_zero, Module.End.one_apply] using (hR 0).symm
+    simpa only [Fin.val_zero, pow_zero, Module.End.one_apply_eq_self] using (hR 0).symm
   have hsupport (j : Fin (m.gcd p)) : R j * (f ^ j.val) X = (f ^ j.val) X := by
     have ht : (f ^ j.val) (Q * X) = R j * (f ^ j.val) X := by
       simp only [Q, stepOrbitProjection, Matrix.sum_mul, map_sum, hiter, R, e]
@@ -249,7 +251,7 @@ theorem IsPeriodic.adjoint_pow_fixed_eq_smul_stepOrbitProjection
   have hrecover : Q * orbitSumProjection (m := m.gcd p) f X = X := by
     change Q * (∑ j : Fin (m.gcd p), (f ^ j.val) X) = X
     rw [Matrix.mul_sum, Finset.sum_eq_single 0]
-    · simpa only [Fin.val_zero, pow_zero, Module.End.one_apply] using hXQ
+    · simpa only [Fin.val_zero, pow_zero, Module.End.one_apply_eq_self] using hXQ
     · intro j _ hj
       rw [← hsupport j, ← Matrix.mul_assoc, ← hR0,
         orthogonalProjection_mul_eq_zero_of_sum_eq_one R hRproj hRsum (Ne.symm hj),

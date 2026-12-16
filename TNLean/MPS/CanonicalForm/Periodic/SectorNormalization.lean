@@ -336,48 +336,16 @@ theorem exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one
     (Matrix.PosDef.isUnit_det_cfc_sqrt hσ).ne_zero
   have hSinvDet : ((CFC.sqrt σ)⁻¹).det ≠ 0 := by
     simpa [Matrix.det_nonsing_inv] using inv_ne_zero hSdet
-  -- The normalization is a similarity, so it changes neither the spectral
-  -- radius nor the peripheral spectrum.
-  have hRadB :
-      spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin D) B)) = 1 := by
-    rw [hBdef, Kraus.mapLM_tpGauge_eq_similarityMap A σ hσ,
-      spectralRadius_similarityMap_eq (D := D) (CFC.sqrt σ)⁻¹ hSinvDet]
-    exact hRadius
+  -- The normalization is a similarity, so it preserves the peripheral spectrum.
   have hPerB :
       peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) B) =
         peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) := by
     rw [hBdef, Kraus.mapLM_tpGauge_eq_similarityMap A σ hσ]
     exact peripheralEigenvalues_similarityMap_eq
       (CFC.sqrt σ)⁻¹ hSinvDet (Kraus.mapLM (ι := α) (n := Fin D) A)
-  -- The normalized block is nonzero, being trace preserving.
   have hLeft' : ∑ i : α, (B i)ᴴ * B i = 1 := hLeft
-  have hBne : ∃ i, B i ≠ 0 := by
-    by_contra hzero
-    push Not at hzero
-    have hone : (1 : Matrix (Fin D) (Fin D) ℂ) = 0 := by
-      rw [← hLeft']
-      exact Finset.sum_eq_zero fun i _ => by rw [hzero i]; simp
-    exact one_ne_zero hone
   have hIrrMapB : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) B) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hIrrB
-  -- Its forward Perron eigenvector is a fixed point, since the spectral radius is one.
-  obtain ⟨ρ, r, hρ, hr, hρeig⟩ :=
-    exists_posDef_transferMap_eigenvector_of_irreducible (n := D) B hIrrB hBne
-  have hrRad :
-      (spectralRadius ℂ
-        ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin D) B))).toReal = r := by
-    rw [spectralRadius_eq_of_posDef_eigenvector_of_positive
-      (Kraus.mapLM (ι := α) (n := Fin D) B) (Kraus.isPositiveMap_mapLM B) ρ r hρ hr hρeig,
-      ENNReal.toReal_ofReal hr.le]
-  have hr_one : r = 1 := by
-    rw [hRadB, ENNReal.toReal_one] at hrRad
-    exact hrRad.symm
-  have hρfix : Kraus.mapLM (ι := α) (n := Fin D) B ρ = ρ := by
-    rw [hρeig, hr_one]
-    simp
   -- The conjugate-transposed family of the normalized block is unital, and its
   -- map is the trace adjoint of the transfer map.
   have hUnital : Kraus.IsUnital (ι := α) (n := Fin D) (fun i => (B i)ᴴ) := by
@@ -385,9 +353,6 @@ theorem exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one
     simpa using hLeft'
   have hIrrAdj : IsIrreducibleMap (Kraus.mapLM (fun i => (B i)ᴴ)) :=
     Kraus.isIrreducibleMap_mapLM_conjTranspose B hIrrMapB
-  have hAdjFix : Kraus.adjointMap (fun i => (B i)ᴴ) ρ = ρ := by
-    rw [Kraus.adjointMap_conjTranspose_eq_map]
-    exact hρfix
   obtain ⟨m, hm, -, hrange, -⟩ := SchwarzMap.wolf_theorem_6_6
     (Kraus.mapLM (fun i => (B i)ᴴ)) (Kraus.isPositiveMap_mapLM _)
     (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital _ hUnital)
@@ -543,8 +508,6 @@ theorem exists_leftCanonical_periodic_scale_of_irreducible
       IsPeriodic m B := by
   classical
   obtain ⟨ρ, r, hρ, hr, hEig⟩ := exists_posDef_transferMap_eigenvector_of_irreducible A hIrr hA
-  have hIrrMap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
-    Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr
   have hRad :
       spectralRadius ℂ
           ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))

@@ -62,7 +62,7 @@ theorem isPrimitive_and_isNormal_of_irreducible_leftCanonical_selfOverlap_tendst
     (hSelf : Tendsto (fun N : ℕ ↦ mpvOverlap (α := α) A A N) atTop (nhds 1)) :
     _root_.IsPrimitive (Kraus.mapLM (ι := α) (n := Fin D) A) ∧ Kraus.IsNormal A := by
   classical
-  obtain ⟨K, hUnital, hIrrK, ρ, hρpd, hρfix, rfl⟩ :=
+  obtain ⟨K, hUnital, hIrrK, -, -, -, rfl⟩ :=
     conjTranspose_kraus_setup A hLeft hIrr
   obtain ⟨m, hm', -, hPeriphK', -⟩ := SchwarzMap.wolf_theorem_6_6
     (Kraus.mapLM (ι := α) (n := Fin D) (fun i ↦ (A i)ᴴ)) (Kraus.isPositiveMap_mapLM _)

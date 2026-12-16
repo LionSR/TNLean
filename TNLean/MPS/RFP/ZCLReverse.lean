@@ -201,7 +201,7 @@ theorem directSumSectorCompression_transferMap_pow
   induction n generalizing X with
   | zero => simp
   | succ n ih =>
-      rw [pow_succ, pow_succ, Module.End.mul_apply, Module.End.mul_apply,
+      rw [pow_succ, pow_succ, Module.End.mul_apply_eq_comp, Module.End.mul_apply_eq_comp,
         ih, directSumSectorCompression_transferMap]
 
 /-- The operator trace of a sector-supported rank-one map is the matrix trace
@@ -230,7 +230,7 @@ private theorem trace_mul_pow_apply_of_traceAdjointMap_hasEigenvector
   induction n with
   | zero => simp
   | succ n ih =>
-      rw [pow_succ', Module.End.mul_apply, ← Matrix.trace_traceAdjointMap_mul,
+      rw [pow_succ', Module.End.mul_apply_eq_comp, ← Matrix.trace_traceAdjointMap_mul,
         hl.apply_eq_smul, Matrix.smul_mul, Matrix.trace_smul, ih,
         pow_succ]
       ring
@@ -317,7 +317,7 @@ theorem not_isPositiveGapPhysicalCID_basisDirectSum_of_basis_spectral_pair
               (B := P.basis) (j := j) n₁ X]
         exact trace_mul_pow_apply_of_traceAdjointMap_hasEigenvector E hl n₁ _
       have hρ_pow : (E ^ n₂) ρ = ρ := by
-        rw [Module.End.pow_apply]
+        rw [Module.End.pow_apply_eq_iterate]
         exact Function.IsFixedPt.iterate hρ_fixed n₂
       have hmid : directSumSectorCompression P.basisDim j
           (((Kraus.mapLM (directSumTensor P.basis)) ^ n₂)
@@ -423,7 +423,7 @@ theorem exists_basis_physicalObservables_expectation_eq_trace_mul_transferMap_po
             (B := P.basis) (j := j) n₁ X]
       exact (Matrix.trace_traceAdjointMap_mul (E ^ n₁) u _).symm
     have hρ_pow : (E ^ n₂) ρ = ρ := by
-      rw [Module.End.pow_apply]
+      rw [Module.End.pow_apply_eq_iterate]
       exact Function.IsFixedPt.iterate hρ_fixed n₂
     have hmid : directSumSectorCompression P.basisDim j
         (((Kraus.mapLM (directSumTensor P.basis)) ^ n₂)
@@ -484,7 +484,7 @@ theorem isTransferIdempotent_basisDirectSum_of_isPositiveGapBNTZCL
     have hEq := hZCL.2.1 L L O₁ O₂ 1 2 2 1 hL_pos hL_pos
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     rw [hExpectation 1 2, hExpectation 2 1] at hEq
-    simpa [pow_one, pow_two, Module.End.mul_apply] using hEq.symm
+    simpa [pow_one, pow_two, Module.End.mul_apply_eq_comp] using hEq.symm
   · rw [hZCL.2.2 j j' hEq]
     exact IsIdempotentElem.zero
 

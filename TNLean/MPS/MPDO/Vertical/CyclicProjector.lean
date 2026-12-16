@@ -385,11 +385,11 @@ theorem exists_displaced_invariant_projector_of_periodic_vector
   have hmapK' : Kraus.mapLM K' = Kraus.mapLM K := Kraus.transferMap_reindexPhysical_equiv e K
   have hfix' : Kraus.mapLM B' ρ = (rad : ℂ) • ρ := by
     rw [Kraus.transferMap_reindexPhysical_equiv]; exact hfix
-  obtain ⟨hUnital', -, hIrrMap', σ, hσ, hσfix'⟩ :=
+  obtain ⟨hUnital', -, hIrrMap', -, -, -⟩ :=
     spectralUnitalGauge_schwarz_setup B' ((Kraus.isIrreducibleFamily_reindexPhysical_equiv e B).2
       hirr) ρ rad hρ hrad hfix'
   have hIrrMapLM' : IsIrreducibleMap (Kraus.mapLM K') := hIrrMap'
-  obtain ⟨m, hm_pos, -, hperiph, -, U, P, -, -, -, hPproj, hPsum, -, -, hcyclicLM⟩ :=
+  obtain ⟨m, hm_pos, -, hperiph, -, -, P, -, -, -, hPproj, hPsum, -, -, hcyclicLM⟩ :=
     SchwarzMap.wolf_theorem_6_6 (Kraus.mapLM K') (Kraus.isPositiveMap_mapLM K')
       (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital K' hUnital')
       (Kraus.mapLM_isSchwarzMap K' hUnital') hIrrMapLM'
