@@ -110,6 +110,78 @@ private def rotateSixEquiv (ι : Type) :
   left_inv := by rintro ⟨a, b, c, d, e, f⟩; rfl
   right_inv := by rintro ⟨a, b, c, d, e, f⟩; rfl }
 
+/-- **Six-index conjugation expansion of an outer contraction.** Conjugating an outer contraction of
+a tripartite operator `ρ` by `U` on the middle site commutes with the four-index outer sum. -/
+private theorem conj_outerContraction_apply {d : ℕ}
+    (A B : Fin d → Fin d → ℂ)
+    (ρ : Matrix (Fin d × Fin d × Fin d) (Fin d × Fin d × Fin d) ℂ)
+    (U : Matrix (Fin d) (Fin d) ℂ) (b b' : Fin d) :
+    (U * (Matrix.of fun i₂ j₂ ↦
+        ∑ i₁ : Fin d, ∑ j₁ : Fin d, ∑ i₃ : Fin d, ∑ j₃ : Fin d,
+          A i₁ j₁ * B i₃ j₃ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) * Uᴴ) b b' =
+      ∑ i₁ : Fin d, ∑ j₁ : Fin d, ∑ i₃ : Fin d, ∑ j₃ : Fin d,
+        A i₁ j₁ * B i₃ j₃ *
+          (∑ i₂ : Fin d, ∑ j₂ : Fin d,
+            U b i₂ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃) * (starRingEnd ℂ) (U b' j₂)) := by
+  classical
+  let G : Fin d × Fin d × Fin d × Fin d × Fin d × Fin d → ℂ :=
+    fun ⟨i₂, j₂, i₁, j₁, i₃, j₃⟩ ↦
+      U b i₂ * (A i₁ j₁ * B i₃ j₃ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) * (starRingEnd ℂ) (U b' j₂)
+  simp_rw [Matrix.mul_apply, Matrix.of_apply, Matrix.conjTranspose_apply, Complex.star_def,
+    Finset.sum_mul, Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  trans ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃, ∑ i₂, ∑ j₂,
+      U b i₂ * (A i₁ j₁ * B i₃ j₃ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) * (starRingEnd ℂ) (U b' j₂)
+  · simpa [Fintype.sum_prod_type, G, rotateSixEquiv] using
+      (Equiv.sum_comp (rotateSixEquiv (Fin d)).symm G).symm
+  · refine Finset.sum_congr rfl fun i₁ _ => Finset.sum_congr rfl fun j₁ _ =>
+      Finset.sum_congr rfl fun i₃ _ => Finset.sum_congr rfl fun j₃ _ =>
+        Finset.sum_congr rfl fun i₂ _ => Finset.sum_congr rfl fun j₂ _ => by ring
+
+/-- **Quantum-Markov block factorization of an outer contraction.** In the middle-site coordinates
+of a quantum-Markov decomposition `hη`, any outer contraction vanishes between distinct Markov
+sectors and factors within sector `k` into `p_k` times the left and right sector contractions. -/
+theorem reindex_conj_outerContraction_markov_block {d : ℕ}
+    (A B : Fin d → Fin d → ℂ)
+    {ρ : Matrix (Fin d × Fin d × Fin d) (Fin d × Fin d × Fin d) ℂ}
+    (hη : EtaStructure ρ) (k k' : Fin hη.m)
+    (l : Fin (hη.dL k)) (r : Fin (hη.dR k))
+    (l' : Fin (hη.dL k')) (r' : Fin (hη.dR k')) :
+    Matrix.reindex hη.decompB hη.decompB
+        ((hη.U_B : Matrix (Fin d) (Fin d) ℂ) *
+          (Matrix.of fun i₂ j₂ ↦
+            ∑ i₁ : Fin d, ∑ j₁ : Fin d, ∑ i₃ : Fin d, ∑ j₃ : Fin d,
+              A i₁ j₁ * B i₃ j₃ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) *
+          (hη.U_B : Matrix (Fin d) (Fin d) ℂ)ᴴ)
+        ⟨k, (l, r)⟩ ⟨k', (l', r')⟩ =
+      if h : k = k' then
+        (hη.p k : ℂ) *
+          (∑ i : Fin d, ∑ j : Fin d, A i j * hη.ρ_left k (i, l) (j, h ▸ l')) *
+          (∑ i : Fin d, ∑ j : Fin d, B i j * hη.ρ_right k (r, i) (h ▸ r', j))
+      else 0 := by
+  classical
+  let b : Fin d := hη.decompB.symm ⟨k, (l, r)⟩
+  let b' : Fin d := hη.decompB.symm ⟨k', (l', r')⟩
+  let U : Matrix (Fin d) (Fin d) ℂ := hη.U_B
+  have hsector (i₁ j₁ i₃ j₃ : Fin d) :
+      (∑ i₂ : Fin d, ∑ j₂ : Fin d,
+        U b i₂ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃) * (starRingEnd ℂ) (U b' j₂)) =
+        if h : k = k' then
+          (hη.p k : ℂ) * hη.ρ_left k (i₁, l) (j₁, h ▸ l') *
+            hη.ρ_right k (r, i₃) (h ▸ r', j₃)
+        else 0 := by
+    simpa [b, b', U] using hη.h_state_apply_middle_sector i₁ j₁ i₃ j₃ k k' l r l' r'
+  rw [Matrix.reindex_apply, Matrix.submatrix_apply, conj_outerContraction_apply A B ρ U b b']
+  simp_rw [hsector]
+  by_cases hkk : k = k'
+  · subst k'
+    simp only [reduceDIte]
+    rw [mul_right_comm]
+    simp_rw [Finset.mul_sum, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun i₁ _ => Finset.sum_congr rfl fun j₁ _ =>
+      Finset.sum_congr rfl fun i₃ _ => Finset.sum_congr rfl fun j₃ _ => by ring
+  · simp [hkk]
+
 /-- **Collapse of the outer inverse-map contraction of a closure.** Applying
 the inverse tensor at the two outer sites of a three-site closure leaves one
 entry of the middle physical slice and one entry of the virtual tail:
@@ -146,6 +218,21 @@ theorem inverseMap_threeSite_closure_collapse {d D : ℕ}
       simpa using inverseMapThreeSiteContraction_eq
         K hK R α₁ β₁ α₃ β₃ (i₂, j₂)
 
+/-- Matrix form of `inverseMap_threeSite_closure_collapse`. -/
+private lemma outerContraction_threeSiteClosure_eq {d D : ℕ}
+    (K : MPOTensor d D) (hK : Kraus.IsInjective K)
+    (R : Matrix (Fin D) (Fin D) ℂ)
+    (ρ : Matrix (Fin d × Fin d × Fin d) (Fin d × Fin d × Fin d) ℂ)
+    (hρ : IsThreeSiteClosure K R ρ) (α₁ β₁ α₃ β₃ : Fin D) :
+    (Matrix.of fun i₂ j₂ ↦
+      ∑ i₁ : Fin d, ∑ j₁ : Fin d, ∑ i₃ : Fin d, ∑ j₃ : Fin d,
+        inverseTensor K hK (i₁, j₁) α₁ β₁ * inverseTensor K hK (i₃, j₃) α₃ β₃ *
+          ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) =
+      R β₃ α₁ • physicalSlice K β₁ α₃ := by
+  ext i₂ j₂
+  rw [Matrix.of_apply, inverseMap_threeSite_closure_collapse K hK R ρ hρ α₁ β₁ α₃ β₃ i₂ j₂,
+    Matrix.smul_apply, smul_eq_mul, physicalSlice, mul_comm]
+
 /-- **Expansion of the conjugated physical slice against a closure.** For any
 matrix $U$ on the middle site, one tail entry times an entry of the conjugated
 physical slice expands into the outer inverse-map contraction of the state
@@ -172,87 +259,11 @@ theorem inverseMap_conj_physicalSlice_expansion {d D : ℕ}
             (∑ i₂ : Fin d, ∑ j₂ : Fin d,
               U b i₂ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃) *
                 (starRingEnd ℂ) (U b' j₂)) := by
-  classical
-  let A : Fin d → Fin d → ℂ := fun i j ↦
-    inverseTensor K hK (i, j) α₁ β₁
-  let B : Fin d → Fin d → ℂ := fun i j ↦
-    inverseTensor K hK (i, j) α₃ β₃
-  have hcollapse (i₂ j₂ : Fin d) :
-      ∑ i₁ : Fin d, ∑ j₁ : Fin d, ∑ i₃ : Fin d, ∑ j₃ : Fin d,
-        A i₁ j₁ * B i₃ j₃ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃) =
-        K (i₂, j₂) β₁ α₃ * R β₃ α₁ :=
-    inverseMap_threeSite_closure_collapse K hK R ρ hρ α₁ β₁ α₃ β₃ i₂ j₂
-  simp_rw [Matrix.mul_apply]
-  simp only [Matrix.conjTranspose_apply, Complex.star_def]
-  simp_rw [Finset.sum_mul]
-  change R β₃ α₁ * (∑ j₂, ∑ i₂, U b i₂ * physicalSlice K β₁ α₃ i₂ j₂ *
-    (starRingEnd ℂ) (U b' j₂)) = _
-  rw [Finset.sum_comm]
-  let rotate := rotateSixEquiv (Fin d)
-  let G : Fin d × Fin d × Fin d × Fin d × Fin d × Fin d → ℂ := fun x ↦
-    U b x.1 * (A x.2.2.1 x.2.2.2.1 * B x.2.2.2.2.1 x.2.2.2.2.2 *
-      ρ (x.2.2.1, x.1, x.2.2.2.2.1) (x.2.2.2.1, x.2.1, x.2.2.2.2.2)) *
-        (starRingEnd ℂ) (U b' x.2.1)
-  have hperm :
-      (∑ i₂, ∑ j₂, ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃,
-        U b i₂ * (A i₁ j₁ * B i₃ j₃ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) *
-          (starRingEnd ℂ) (U b' j₂)) =
-      ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃, ∑ i₂, ∑ j₂,
-        U b i₂ * (A i₁ j₁ * B i₃ j₃ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) *
-          (starRingEnd ℂ) (U b' j₂) := by
-    have hflat : (∑ x, G x) =
-        ∑ i₂, ∑ j₂, ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃,
-          U b i₂ * (A i₁ j₁ * B i₃ j₃ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) *
-            (starRingEnd ℂ) (U b' j₂) := by
-      simp only [Fintype.sum_prod_type, G]
-    have hflat' : (∑ x, G (rotate.symm x)) =
-        ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃, ∑ i₂, ∑ j₂,
-          U b i₂ * (A i₁ j₁ * B i₃ j₃ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) *
-            (starRingEnd ℂ) (U b' j₂) := by
-      simp [Fintype.sum_prod_type, G, rotate, rotateSixEquiv]
-    rw [← hflat, ← hflat']
-    exact (Equiv.sum_comp rotate.symm G).symm
-  calc
-    R β₃ α₁ * (∑ i₂, ∑ j₂, U b i₂ * physicalSlice K β₁ α₃ i₂ j₂ *
-        (starRingEnd ℂ) (U b' j₂)) =
-      ∑ i₂, ∑ j₂, U b i₂ *
-        (∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃,
-          A i₁ j₁ * B i₃ j₃ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) *
-        (starRingEnd ℂ) (U b' j₂) := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun i₂ _ => ?_
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun j₂ _ => ?_
-          calc
-            R β₃ α₁ * (U b i₂ * physicalSlice K β₁ α₃ i₂ j₂ *
-                (starRingEnd ℂ) (U b' j₂)) =
-              U b i₂ * (K (i₂, j₂) β₁ α₃ * R β₃ α₁) *
-                (starRingEnd ℂ) (U b' j₂) := by simp [physicalSlice]; ring
-            _ = _ := by rw [← hcollapse]
-    _ = ∑ i₂, ∑ j₂, ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃,
-        U b i₂ * (A i₁ j₁ * B i₃ j₃ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) *
-          (starRingEnd ℂ) (U b' j₂) := by
-      refine Finset.sum_congr rfl fun i₂ _ => Finset.sum_congr rfl fun j₂ _ => ?_
-      rw [Finset.mul_sum, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i₁ _ => ?_
-      rw [Finset.mul_sum, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun j₁ _ => ?_
-      rw [Finset.mul_sum, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i₃ _ => ?_
-      rw [Finset.mul_sum, Finset.sum_mul]
-    _ = ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃, ∑ i₂, ∑ j₂,
-        U b i₂ * (A i₁ j₁ * B i₃ j₃ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) *
-          (starRingEnd ℂ) (U b' j₂) := hperm
-    _ = ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃, A i₁ j₁ * B i₃ j₃ *
-        (∑ i₂, ∑ j₂, U b i₂ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃) *
-          (starRingEnd ℂ) (U b' j₂)) := by
-      refine Finset.sum_congr rfl fun i₁ _ => Finset.sum_congr rfl fun j₁ _ =>
-        Finset.sum_congr rfl fun i₃ _ => Finset.sum_congr rfl fun j₃ _ => ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i₂ _ => ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j₂ _ => ?_
-      ring
+  simpa [outerContraction_threeSiteClosure_eq K hK R ρ hρ α₁ β₁ α₃ β₃,
+    Matrix.mul_smul, Matrix.smul_mul] using
+    conj_outerContraction_apply
+      (fun i j ↦ inverseTensor K hK (i, j) α₁ β₁)
+      (fun i j ↦ inverseTensor K hK (i, j) α₃ β₃) ρ U b b'
 
 /-- Applying the inverse tensor at the two outer sites of a three-site closure
 identifies each diagonal Hayashi sector with a transformed physical slice of
@@ -290,39 +301,10 @@ theorem inverseMap_hayashi_sector_comparison {d D : ℕ}
         ⟨k, (l, r)⟩ ⟨k, (l', r')⟩ =
       (hη.p k : ℂ) * hayashiInverseLeft K hK hη α₁ β₁ k l l' *
         hayashiInverseRight K hK hη α₃ β₃ k r r' := by
-  classical
-  let b : Fin d := hη.decompB.symm ⟨k, (l, r)⟩
-  let b' : Fin d := hη.decompB.symm ⟨k, (l', r')⟩
-  let U : Matrix (Fin d) (Fin d) ℂ := hη.U_B
-  have hsector (i₁ j₁ i₃ j₃ : Fin d) :
-      ∑ i₂ : Fin d, ∑ j₂ : Fin d,
-        U b i₂ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃) *
-          (starRingEnd ℂ) (U b' j₂) =
-        (hη.p k : ℂ) * hη.ρ_left k (i₁, l) (j₁, l') *
-          hη.ρ_right k (r, i₃) (r', j₃) := by
-    simpa [b, b', U] using
-      hη.h_state_apply_middle_sector i₁ j₁ i₃ j₃ k k l r l' r'
-  rw [Matrix.reindex_apply, Matrix.submatrix_apply]
-  change R β₃ α₁ * (U * physicalSlice K β₁ α₃ * Uᴴ) b b' = _
-  rw [inverseMap_conj_physicalSlice_expansion K hK R ρ hρ α₁ β₁ α₃ β₃ U b b']
-  simp_rw [hsector]
-  simp only [hayashiInverseLeft, hayashiInverseRight]
-  rw [show (hη.p k : ℂ) *
-      (∑ i₁, ∑ j₁, inverseTensor K hK (i₁, j₁) α₁ β₁ *
-        hη.ρ_left k (i₁, l) (j₁, l')) *
-      (∑ i₃, ∑ j₃, inverseTensor K hK (i₃, j₃) α₃ β₃ *
-        hη.ρ_right k (r, i₃) (r', j₃)) =
-    (hη.p k : ℂ) *
-      (∑ i₃, ∑ j₃, inverseTensor K hK (i₃, j₃) α₃ β₃ *
-        hη.ρ_right k (r, i₃) (r', j₃)) *
-      (∑ i₁, ∑ j₁, inverseTensor K hK (i₁, j₁) α₁ β₁ *
-        hη.ρ_left k (i₁, l) (j₁, l')) by ring]
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i₁ _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j₁ _ => ?_
-  simp_rw [Finset.mul_sum, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun i₃ _ => Finset.sum_congr rfl fun j₃ _ => ?_
-  ring
+  simpa [outerContraction_threeSiteClosure_eq K hK R ρ hρ α₁ β₁ α₃ β₃,
+    Matrix.mul_smul, Matrix.smul_mul, hayashiInverseLeft, hayashiInverseRight] using
+    reindex_conj_outerContraction_markov_block
+      (fun i j ↦ inverseTensor K hK (i, j) α₁ β₁)
+      (fun i j ↦ inverseTensor K hK (i, j) α₃ β₃) hη k k l r l' r'
 
 end MPOTensor

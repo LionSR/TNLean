@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Algebra.Unitary.IsometricFrameEmbedding
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedReconstruction
+import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
 import TNLean.MPS.Tensor.BondReindex
 import TNLean.MPS.Tensor.Gauge.CoisometryGauge
 import TNLean.MPS.FundamentalTheorem.Sectors.Fundamental
@@ -174,22 +176,22 @@ private lemma matched_p_basis_eq_cast_flatBasis
         (P.flatBasis (SectorDecomposition.sectorFlatEquiv
           (P := P) (Q := Q) β τ s)) := by
   classical
-  set k : Fin Q.basisCount := (Q.flatIndexEquiv.symm s).1 with hk_def
+  set k : Fin Q.basisCount := (Q.flatIndexEquiv.symm s).fst with hk_def
   -- `matched_p_basis β hDim s` reduces to `cast (hDim k) (P.basis (β k))`.
   have hMatched :
       matched_p_basis (P := P) (Q := Q) β hDim s =
         cast (congr_arg (MPSTensor d) (hDim k)) (P.basis (β k)) := rfl
-  -- `P.flatBasis (sectorFlatEquiv β τ s)` reduces to `P.basis (...).1`, where
-  -- `(...).1 = β k` via `hsym`.
+  -- `P.flatBasis (sectorFlatEquiv β τ s)` reduces to `P.basis (...).fst`, where
+  -- `(...).fst = β k` via `hsym`.
   have hsym :
       P.flatIndexEquiv.symm
           (SectorDecomposition.sectorFlatEquiv (P := P) (Q := Q) β τ s) =
-        ⟨β k, τ k (Q.flatIndexEquiv.symm s).2⟩ := by
+        ⟨β k, τ k (Q.flatIndexEquiv.symm s).snd⟩ := by
     rw [SectorDecomposition.sectorFlatEquiv_apply, Equiv.symm_apply_apply]
-  -- The dependent index `(P.flatIndexEquiv.symm (sectorFlatEquiv β τ s)).1` equals `β k`.
+  -- The dependent index `(P.flatIndexEquiv.symm (sectorFlatEquiv β τ s)).fst` equals `β k`.
   have hk1 :
       (P.flatIndexEquiv.symm
-          (SectorDecomposition.sectorFlatEquiv (P := P) (Q := Q) β τ s)).1 =
+          (SectorDecomposition.sectorFlatEquiv (P := P) (Q := Q) β τ s)).fst =
         β k := congrArg Sigma.fst hsym
   rw [hMatched]
   -- Use HEq-elimination: both sides are casts of `P.basis (...)` at indices
@@ -198,14 +200,14 @@ private lemma matched_p_basis_eq_cast_flatBasis
   refine HEq.trans (cast_heq _ _) ?_
   refine HEq.trans ?_ (HEq.symm (cast_heq _ _))
   -- Goal: HEq (P.basis (β k)) (P.flatBasis (sectorFlatEquiv β τ s))
-  -- which unfolds to HEq (P.basis (β k)) (P.basis ((P.flatIndexEquiv.symm _).1))
+  -- which unfolds to HEq (P.basis (β k)) (P.basis ((P.flatIndexEquiv.symm _).fst))
   change HEq (P.basis (β k))
     (P.basis (P.flatIndexEquiv.symm
-      (SectorDecomposition.sectorFlatEquiv (P := P) (Q := Q) β τ s)).1)
+      (SectorDecomposition.sectorFlatEquiv (P := P) (Q := Q) β τ s)).fst)
   -- Generalize the dependent index so we can perform `subst`.
   set k' : Fin P.basisCount :=
     (P.flatIndexEquiv.symm
-      (SectorDecomposition.sectorFlatEquiv (P := P) (Q := Q) β τ s)).1
+      (SectorDecomposition.sectorFlatEquiv (P := P) (Q := Q) β τ s)).fst
     with hk'_def
   have hk1' : k' = β k := hk1
   clear_value k'
@@ -243,11 +245,11 @@ private lemma matched_p_weight_eq_flatWeight
     (s : Fin Q.totalCopies) :
     matched_p_weight (P := P) (Q := Q) β τ s =
       P.flatWeight (SectorDecomposition.sectorFlatEquiv (P := P) (Q := Q) β τ s) := by
-  set k : Fin Q.basisCount := (Q.flatIndexEquiv.symm s).1
+  set k : Fin Q.basisCount := (Q.flatIndexEquiv.symm s).fst
   have hsym :
       P.flatIndexEquiv.symm
           (SectorDecomposition.sectorFlatEquiv (P := P) (Q := Q) β τ s) =
-        ⟨β k, τ k (Q.flatIndexEquiv.symm s).2⟩ := by
+        ⟨β k, τ k (Q.flatIndexEquiv.symm s).snd⟩ := by
     rw [SectorDecomposition.sectorFlatEquiv_apply, Equiv.symm_apply_apply]
   change P.weight (β k) (τ k _) = P.weight _ _
   rw [hsym]
@@ -310,7 +312,7 @@ private lemma matched_toTensor_eq_submatrix
   -- abstract and split on the .fst components.
   set xs : (s : Fin Q.totalCopies) × Fin (Q.flatDim s) := finSigmaFinEquiv.symm j₁
   set xs' : (s : Fin Q.totalCopies) × Fin (Q.flatDim s) := finSigmaFinEquiv.symm j₂
-  by_cases hss : xs.1 = xs'.1
+  by_cases hss : xs.fst = xs'.fst
   · -- Diagonal case: identify the matched data with the P-data at the matched sector.
     rcases xs with ⟨s₀, m₀⟩
     rcases xs' with ⟨s₀', m₀'⟩
@@ -374,131 +376,6 @@ lemma permMatrix_conj_eq_submatrix {n : Type*}
     Matrix.submatrix_submatrix]
   simp
 
-/-- **BNT equal-MPV literal global-gauge form.**
-
-If two BNT sector decompositions satisfying `IsLeftCanonicalBNTPresentation` generate the
-same MPV family at every positive length, then their total bond dimensions
-agree, and there exists an explicit
-$Y \in \mathrm{GL}(Q.\mathrm{totalDim},\mathbb{C})$ realizing the global gauge
-equation
-$$V_Q^i \;=\; Y \,\bigl(\mathrm{cast}\;V_P^i\bigr)\, Y^{-1}$$
-at every physical site $i$, where the inner factor is the bond-dim cast of the
-literal $P$-tensor along the total-dimension equality.
-
-This reformulates the matched-coordinate gauge equation
-`ft_sector_bnt_equal_mps_gaugeEquiv_witnesses` (CPSV16 Appendix MPV proof,
-lines 1189–1192) into the equal-MPV corollary labelled II_cor2 in CPSV16
-§II.C lines 354–361 by composing the matched-coordinate global gauge with the
-sector permutation.
-
-CPSV16 §II.C lines 354–361. -/
-theorem ft_sector_bnt_equal_mps_gaugeEquiv_literal
-    {P Q : SectorDecomposition (Fin d)}
-    (hP : IsLeftCanonicalBNTPresentation P) (hQ : IsLeftCanonicalBNTPresentation Q)
-    (hEqual : SameMPV₂Pos P.toTensor Q.toTensor) :
-    ∃ (hTotal : P.totalDim = Q.totalDim) (Y : GL (Fin Q.totalDim) ℂ),
-      ∀ i : Fin d,
-        Q.toTensor i =
-          (Y : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
-            cast (by rw [hTotal] :
-                Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
-                Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)
-              (P.toTensor i) *
-            (((Y)⁻¹ : GL (Fin Q.totalDim) ℂ) :
-              Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) := by
-  classical
-  obtain ⟨β, hDim, _hCopies, τ, _ζ, _Xblock, _hTotal, X, _, _, _, hGauge⟩ :=
-    ft_sector_bnt_equal_mps_gaugeEquiv_witnesses hP hQ hEqual
-  -- Total bond dimensions agree.
-  have hTotal : P.totalDim = Q.totalDim :=
-    SectorDecomposition.totalDim_eq_of_match (P := P) (Q := Q) β hDim τ
-  refine ⟨hTotal, ?_⟩
-  -- Sector-permutation `ρ := sectorFlatDimEquiv ∘ finCongr hTotal` on
-  -- `Fin Q.totalDim`.
-  set ρ : Equiv.Perm (Fin Q.totalDim) :=
-    (SectorDecomposition.sectorFlatDimEquiv (P := P) (Q := Q) β hDim τ).trans
-      (finCongr hTotal) with hρ_def
-  -- The witness `X` has type `GL (Fin (∑ s, Q.flatDim s)) ℂ`, which is
-  -- definitionally equal to `GL (Fin Q.totalDim) ℂ` since `totalDim` is a
-  -- reducible def.  Bind `X'` to the same value at the `Q.totalDim` form via
-  -- `let` so that `X' = X` definitionally.
-  let X' : GL (Fin Q.totalDim) ℂ := X
-  refine ⟨X' * permGL ρ, ?_⟩
-  intro i
-  -- (i) `matched_tensor i = (P.toTensor i).submatrix sectorFlatDimEquiv ...`
-  have hsubm := matched_toTensor_eq_submatrix (P := P) (Q := Q) β hDim τ i
-  -- (ii) cast of `P.toTensor i` equals submatrix along `finCongr hTotal.symm`.
-  have hCast :
-      cast (by rw [hTotal] :
-          Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
-          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)
-        (P.toTensor i) =
-        (P.toTensor i).submatrix (finCongr hTotal.symm) (finCongr hTotal.symm) := by
-    -- The cast of a `Matrix (Fin n) (Fin n) ℂ` along a bond-dim equality
-    -- equals the `submatrix` by `finCongr` of the inverse.
-    have hgen : ∀ (n m : ℕ) (h : n = m) (M : Matrix (Fin n) (Fin n) ℂ),
-        cast (by rw [h] :
-            Matrix (Fin n) (Fin n) ℂ = Matrix (Fin m) (Fin m) ℂ) M =
-          M.submatrix (finCongr h.symm) (finCongr h.symm) := by
-      intro n m h M
-      subst h
-      simp [finCongr]
-    exact hgen P.totalDim Q.totalDim hTotal (P.toTensor i)
-  -- (iii) connect `matched_tensor` to cast via `permMatrix ρ` conjugation.
-  have hPerm :
-      (permGL ρ : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
-          cast (by rw [hTotal] :
-              Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
-              Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)
-            (P.toTensor i) *
-          (((permGL ρ)⁻¹ : GL (Fin Q.totalDim) ℂ) :
-            Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) =
-        toTensorFromBlocks (α := Fin d)
-            (μ := matched_p_weight (P := P) (Q := Q) β τ)
-            (matched_p_basis (P := P) (Q := Q) β hDim) i := by
-    rw [permGL_val, permGL_inv_val, hCast,
-      permMatrix_conj_eq_submatrix ρ
-        ((P.toTensor i).submatrix (finCongr hTotal.symm) (finCongr hTotal.symm)),
-      Matrix.submatrix_submatrix, hsubm]
-    -- The composition `(finCongr hTotal.symm) ∘ ρ` reduces to
-    -- `sectorFlatDimEquiv`; both sides of the equation are then identical
-    -- submatrices of `P.toTensor i`.
-    rfl
-  -- (iv) combine the matched-coord gauge with the sector permutation.
-  -- We have: Q.toTensor i = X * matched * X⁻¹ from hGauge.  Substituting in the
-  -- conjugation `hPerm` gives the desired equation.  Use that `X'` (resp.
-  -- `X'⁻¹`) coerces to the same matrix as `X` (resp. `X⁻¹`).
-  rw [hGauge i, ← hPerm]
-  have hY_inv :
-      (((X' * permGL ρ)⁻¹ : GL (Fin Q.totalDim) ℂ) :
-        Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) =
-        (((permGL ρ)⁻¹ : GL (Fin Q.totalDim) ℂ) :
-          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
-        ((X'⁻¹ : GL (Fin Q.totalDim) ℂ) :
-          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) := by
-    rw [mul_inv_rev]; rfl
-  rw [hY_inv]
-  -- `X` and `X'` are definitionally equal (`X' := X` via `let`); reformulate
-  -- the goal entirely in terms of `X'` before invoking matrix associativity.
-  change (X' : Matrix _ _ ℂ) *
-      ((permGL ρ : Matrix _ _ ℂ) *
-        cast (by rw [hTotal] :
-            Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
-            Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) (P.toTensor i) *
-        (((permGL ρ)⁻¹ : GL (Fin Q.totalDim) ℂ) :
-          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)) *
-      ((X'⁻¹ : GL (Fin Q.totalDim) ℂ) :
-        Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) =
-    ((X' : Matrix _ _ ℂ) * (permGL ρ : Matrix _ _ ℂ)) *
-      cast (by rw [hTotal] :
-          Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
-          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) (P.toTensor i) *
-      ((((permGL ρ)⁻¹ : GL (Fin Q.totalDim) ℂ) :
-          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
-        ((X'⁻¹ : GL (Fin Q.totalDim) ℂ) :
-          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ))
-  simp only [Matrix.mul_assoc]
-
 /-- **Canonical Form II unitary refinement, equal case** (CPSV16 Corollary A.6,
 lines 1197--1199).
 
@@ -534,17 +411,12 @@ theorem fundamentalTheorem_equal_canonicalForm_unitary
     (SectorDecomposition.sectorFlatDimEquiv (P := P) (Q := Q) β hDim τ).trans
       (finCongr hTotal) with hρ_def
   let X' : GL (Fin Q.totalDim) ℂ := X
-  have hX'unitary :
-      (X' : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) ∈
-        Matrix.unitaryGroup (Fin Q.totalDim) ℂ := hXunitary
   have hYunitary :
       (X' * permGL ρ : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) ∈
         Matrix.unitaryGroup (Fin Q.totalDim) ℂ :=
-    (Matrix.unitaryGroup (Fin Q.totalDim) ℂ).mul_mem hX'unitary (by
+    (Matrix.unitaryGroup (Fin Q.totalDim) ℂ).mul_mem hXunitary (by
       simpa only [permGL_val] using Equiv.Perm.permMatrix_mem_unitaryGroup ρ)
-  refine ⟨X' * permGL ρ, hYunitary, ?_⟩
-  intro i
-  have hsubm := matched_toTensor_eq_submatrix (P := P) (Q := Q) β hDim τ i
+  refine ⟨X' * permGL ρ, hYunitary, fun i => ?_⟩
   have hCast :
       cast (by rw [hTotal] :
           Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
@@ -552,12 +424,9 @@ theorem fundamentalTheorem_equal_canonicalForm_unitary
         (P.toTensor i) =
         (P.toTensor i).submatrix (finCongr hTotal.symm) (finCongr hTotal.symm) := by
     have hgen : ∀ (n m : ℕ) (h : n = m) (M : Matrix (Fin n) (Fin n) ℂ),
-        cast (by rw [h] :
-            Matrix (Fin n) (Fin n) ℂ = Matrix (Fin m) (Fin m) ℂ) M =
+        cast (by rw [h] : Matrix (Fin n) (Fin n) ℂ = Matrix (Fin m) (Fin m) ℂ) M =
           M.submatrix (finCongr h.symm) (finCongr h.symm) := by
-      intro n m h M
-      subst h
-      simp [finCongr]
+      intro n m h M; subst h; simp [finCongr]
     exact hgen P.totalDim Q.totalDim hTotal (P.toTensor i)
   have hPerm :
       (permGL ρ : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
@@ -570,41 +439,48 @@ theorem fundamentalTheorem_equal_canonicalForm_unitary
         toTensorFromBlocks (α := Fin d)
             (μ := matched_p_weight (P := P) (Q := Q) β τ)
             (matched_p_basis (P := P) (Q := Q) β hDim) i := by
-    rw [permGL_val, permGL_inv_val, hCast,
-      permMatrix_conj_eq_submatrix ρ
-        ((P.toTensor i).submatrix (finCongr hTotal.symm) (finCongr hTotal.symm)),
-      Matrix.submatrix_submatrix, hsubm]
+    rw [permGL_val, permGL_inv_val, hCast, permMatrix_conj_eq_submatrix,
+      Matrix.submatrix_submatrix, matched_toTensor_eq_submatrix (P := P) (Q := Q) β hDim τ i]
     rfl
   change toTensorFromBlocks (α := Fin d) (μ := Q.flatWeight) Q.flatBasis i = _
   rw [hGauge i, ← hPerm]
-  have hY_inv :
-      (((X' * permGL ρ)⁻¹ : GL (Fin Q.totalDim) ℂ) :
-        Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) =
-        (((permGL ρ)⁻¹ : GL (Fin Q.totalDim) ℂ) :
-          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
-        ((X'⁻¹ : GL (Fin Q.totalDim) ℂ) :
-          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) := by
-    rw [mul_inv_rev]
-    rfl
-  rw [hY_inv]
-  change (X' : Matrix _ _ ℂ) *
-      ((permGL ρ : Matrix _ _ ℂ) *
-        cast (by rw [hTotal] :
-            Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
-            Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) (P.toTensor i) *
-        (((permGL ρ)⁻¹ : GL (Fin Q.totalDim) ℂ) :
-          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)) *
-      ((X'⁻¹ : GL (Fin Q.totalDim) ℂ) :
-        Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) =
-    ((X' : Matrix _ _ ℂ) * (permGL ρ : Matrix _ _ ℂ)) *
-      cast (by rw [hTotal] :
-          Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
-          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) (P.toTensor i) *
-      ((((permGL ρ)⁻¹ : GL (Fin Q.totalDim) ℂ) :
-          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
-        ((X'⁻¹ : GL (Fin Q.totalDim) ℂ) :
-          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ))
-  simp only [Matrix.mul_assoc]
+  simp only [Units.val_mul, mul_inv_rev, Matrix.mul_assoc]
+  rfl
+
+/-- **BNT equal-MPV literal global-gauge form.**
+
+If two BNT sector decompositions satisfying `IsLeftCanonicalBNTPresentation` generate the
+same MPV family at every positive length, then their total bond dimensions
+agree, and there exists an explicit
+$Y \in \mathrm{GL}(Q.\mathrm{totalDim},\mathbb{C})$ realizing the global gauge
+equation
+$$V_Q^i \;=\; Y \,\bigl(\mathrm{cast}\;V_P^i\bigr)\, Y^{-1}$$
+at every physical site $i$, where the inner factor is the bond-dim cast of the
+literal $P$-tensor along the total-dimension equality.
+
+This reformulates the matched-coordinate gauge equation
+`ft_sector_bnt_equal_mps_gaugeEquiv_witnesses` (CPSV16 Appendix MPV proof,
+lines 1189–1192) into the equal-MPV corollary labelled II_cor2 in CPSV16
+§II.C lines 354–361 by composing the matched-coordinate global gauge with the
+sector permutation.
+
+CPSV16 §II.C lines 354–361. -/
+theorem ft_sector_bnt_equal_mps_gaugeEquiv_literal
+    {P Q : SectorDecomposition (Fin d)}
+    (hP : IsLeftCanonicalBNTPresentation P) (hQ : IsLeftCanonicalBNTPresentation Q)
+    (hEqual : SameMPV₂Pos P.toTensor Q.toTensor) :
+    ∃ (hTotal : P.totalDim = Q.totalDim) (Y : GL (Fin Q.totalDim) ℂ),
+      ∀ i : Fin d,
+        Q.toTensor i =
+          (Y : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
+            cast (by rw [hTotal] :
+                Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
+                Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)
+              (P.toTensor i) *
+            (((Y)⁻¹ : GL (Fin Q.totalDim) ℂ) :
+              Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) := by
+  obtain ⟨hTotal, Y, _, hConj⟩ := fundamentalTheorem_equal_canonicalForm_unitary hP hQ hEqual
+  exact ⟨hTotal, Y, hConj⟩
 
 /-- **Equal-case fundamental theorem** (CPSV16 Corollary 2.11, lines 354--361;
 CPSV21 Corollary 4.5).
@@ -658,6 +534,139 @@ theorem fundamentalTheorem_proportional_canonicalForm
     ft_sector_bnt_proportional_sector_match_witnesses
       (P := P) (Q := Q) hP hQ hProp
   exact ⟨β, hDim, ζ, Y, hζ_norm, hConj⟩
+
+/-! ## Finite-alphabet unitary BNT transports -/
+
+section FintypeTransport
+
+variable {α : Type*}
+
+/-- Unwind a reindexed phase-unitary conjugation identity across `e : Fin m ≃ α`. -/
+private lemma unreindex_phase_conj {m D₁ D₂ : ℕ} (e : Fin m ≃ α) (hDim : D₁ = D₂)
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} {ζ : ℂ}
+    {U : Matrix.unitaryGroup (Fin D₂) ℂ}
+    (hConj : ∀ i : Fin m, B (e i) =
+      ζ • ((U : Matrix _ _ ℂ) * (cast (congr_arg (fun n => MPTensor (Fin m) (Fin n)) hDim)
+        (Kraus.reindexPhysical e A)) i * (U : Matrix _ _ ℂ)ᴴ)) (w : α) :
+    B w = ζ • ((U : Matrix _ _ ℂ) * (cast (congr_arg (fun n => MPTensor α (Fin n)) hDim) A) w *
+      (U : Matrix _ _ ℂ)ᴴ) := by
+  have hraw := hConj (e.symm w)
+  rw [← reindexPhysical_cast_dim e hDim A] at hraw
+  simpa only [Kraus.reindexPhysical, Equiv.apply_symm_apply] using hraw
+
+/-- Transport proportional unitary sector matching, MPV phase identities, and the
+scalar-threaded coefficient identity from `Fin d` to any finite physical alphabet `α`. -/
+theorem ft_sector_bnt_proportional_unitary_sector_match_fintype [Fintype α]
+    {P Q : SectorDecomposition α}
+    (hP : IsLeftCanonicalBNTPresentation P) (hQ : IsLeftCanonicalBNTPresentation Q)
+    (hProp : EventuallyNonzeroProportionalMPV₂ P.toTensor Q.toTensor) :
+    ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount)
+      (hDim : ∀ k : Fin Q.basisCount, P.basisDim (β k) = Q.basisDim k)
+      (ζ : Fin Q.basisCount → ℂ)
+      (U : (k : Fin Q.basisCount) → Matrix.unitaryGroup (Fin (Q.basisDim k)) ℂ),
+      (∀ k : Fin Q.basisCount, ‖ζ k‖ = 1) ∧
+      (∀ (k : Fin Q.basisCount) (i : α),
+        Q.basis k i =
+          ζ k • ((U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
+            (cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k))) i *
+            (U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ)ᴴ)) ∧
+      (∀ (k : Fin Q.basisCount) (N : ℕ) (σ : Fin N → α),
+        mpv (Q.basis k) σ = (ζ k) ^ N * mpv (P.basis (β k)) σ) ∧
+      ∃ c : ℕ → ℂ, (∀ᶠ N in atTop, c N ≠ 0) ∧
+        ∃ N₀ : ℕ, ∀ N > N₀, ∀ k : Fin Q.basisCount,
+          P.coeff N (β k) = c N * (ζ k) ^ N * Q.coeff N k := by
+  classical
+  let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
+  have hP' := SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical hP e
+  have hQ' := SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical hQ e
+  have hProp' : EventuallyNonzeroProportionalMPV₂
+      (P.reindexPhysical e).toTensor (Q.reindexPhysical e).toTensor :=
+    hProp.mono fun _ ⟨c, hc, hEq⟩ => ⟨c, hc, fun σ => by
+      change mpv (Kraus.reindexPhysical e P.toTensor) σ =
+        c * mpv (Kraus.reindexPhysical e Q.toTensor) σ
+      rw [mpv_reindexPhysical, mpv_reindexPhysical]; exact hEq fun n => e (σ n)⟩
+  obtain ⟨β', hDim', ζ', U', hζ', hConj'⟩ :=
+    ft_sector_bnt_proportional_unitary_sector_match_witnesses hP' hQ' hProp'
+  let β : Fin Q.basisCount ≃ Fin P.basisCount := β'
+  have hDim : ∀ k : Fin Q.basisCount, P.basisDim (β k) = Q.basisDim k := hDim'
+  let U : (k : Fin Q.basisCount) → Matrix.unitaryGroup (Fin (Q.basisDim k)) ℂ := U'
+  have hConj : ∀ (k : Fin Q.basisCount) (i : α),
+      Q.basis k i =
+        ζ' k • ((U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
+          (cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k))) i *
+          (U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ)ᴴ) :=
+    fun k => unreindex_phase_conj e (hDim k) (hConj' k)
+  have hMpv : ∀ (k : Fin Q.basisCount) (N : ℕ) (σ : Fin N → α),
+      mpv (Q.basis k) σ = (ζ' k) ^ N * mpv (P.basis (β k)) σ := fun k N σ => by
+    rw [mpv_eq_pow_mul_of_gaugePhase
+      (A := cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k)))
+      (B := Q.basis k) (unitaryGL (U k)) (ζ' k) (hConj k) N σ,
+      mpv_cast_dim (hDim k) (P.basis (β k)) N σ]
+  obtain ⟨c, hc_ne, N₀, hCoeff'⟩ :=
+    coeff_identity_via_matched_mpv_phase_proportional hP' hProp' β' ζ' fun k N σ => by
+      change mpv (Kraus.reindexPhysical e (Q.basis k)) σ =
+        (ζ' k) ^ N * mpv (Kraus.reindexPhysical e (P.basis (β k))) σ
+      rw [mpv_reindexPhysical, mpv_reindexPhysical]; exact hMpv k N fun n => e (σ n)
+  exact ⟨β, hDim, ζ', U, hζ', hConj, hMpv, c, hc_ne, N₀, hCoeff'⟩
+
+/-- Transport the equal-case unitary BNT sector matching, copy weights, and global unitary gauge
+from `Fin d` to any finite physical alphabet `α`. -/
+theorem fundamentalTheorem_equal_canonicalForm_unitary_fintype [Fintype α]
+    {P Q : SectorDecomposition α}
+    (hP : IsLeftCanonicalBNTPresentation P) (hQ : IsLeftCanonicalBNTPresentation Q)
+    (hEqual : SameMPV₂Pos P.toTensor Q.toTensor) :
+    ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount)
+      (hDim : ∀ k : Fin Q.basisCount, P.basisDim (β k) = Q.basisDim k)
+      (τ : (k : Fin Q.basisCount) → Fin (Q.copies k) ≃ Fin (P.copies (β k)))
+      (ζ : Fin Q.basisCount → ℂ)
+      (Ublock : (k : Fin Q.basisCount) → Matrix.unitaryGroup (Fin (Q.basisDim k)) ℂ)
+      (hTotal : P.totalDim = Q.totalDim)
+      (U : Matrix.unitaryGroup (Fin Q.totalDim) ℂ),
+      (∀ k : Fin Q.basisCount, P.copies (β k) = Q.copies k) ∧
+      (∀ k : Fin Q.basisCount, ‖ζ k‖ = 1) ∧
+      (∀ (k : Fin Q.basisCount) (i : α), Q.basis k i =
+        ζ k • ((Ublock k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
+          (cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k))) i *
+          (Ublock k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ)ᴴ)) ∧
+      (∀ (k : Fin Q.basisCount) (q : Fin (Q.copies k)),
+        Q.weight k q = (ζ k)⁻¹ * P.weight (β k) (τ k q)) ∧
+      (∀ i : α, Q.toTensor i =
+        (U : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
+          cast (by rw [hTotal] :
+            Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
+            Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) (P.toTensor i) *
+          (U : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)ᴴ) := by
+  classical
+  let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
+  have hP' := SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical hP e
+  have hQ' := SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical hQ e
+  have hEq' : SameMPV₂Pos (P.reindexPhysical e).toTensor (Q.reindexPhysical e).toTensor :=
+    fun N hN σ => by
+      change mpv (Kraus.reindexPhysical e P.toTensor) σ =
+        mpv (Kraus.reindexPhysical e Q.toTensor) σ
+      rw [mpv_reindexPhysical, mpv_reindexPhysical]; exact hEqual N hN fun n => e (σ n)
+  obtain ⟨β', hDim', hCopies', τ', ζ', Ublock', _, hζ', hConj', hWeight', _, _⟩ :=
+    ft_sector_bnt_equal_unitary_global_gauge_witnesses hP' hQ' hEq'
+  obtain ⟨hTotal', Y', hYunit', hGlobalGL⟩ :=
+    fundamentalTheorem_equal_canonicalForm_unitary hP' hQ' hEq'
+  let β : Fin Q.basisCount ≃ Fin P.basisCount := β'
+  let hDim : ∀ k, P.basisDim (β k) = Q.basisDim k := hDim'
+  let τ : (k : Fin Q.basisCount) → Fin (Q.copies k) ≃ Fin (P.copies (β k)) := τ'
+  let Ublock : (k : Fin Q.basisCount) → Matrix.unitaryGroup (Fin (Q.basisDim k)) ℂ := Ublock'
+  let hTotal : P.totalDim = Q.totalDim := hTotal'
+  let Y : GL (Fin Q.totalDim) ℂ := Y'
+  have hYunit : (Y : Matrix _ _ ℂ) ∈ Matrix.unitaryGroup (Fin Q.totalDim) ℂ := hYunit'
+  refine ⟨β, hDim, τ, ζ', Ublock, hTotal, ⟨_, hYunit⟩, hCopies', hζ',
+    fun k => unreindex_phase_conj e (hDim k) (hConj' k), hWeight', fun w => ?_⟩
+  have hg : Q.toTensor (e (e.symm w)) =
+      (Y : Matrix _ _ ℂ) * cast (by rw [hTotal] :
+          Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
+          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) (P.toTensor (e (e.symm w))) *
+        ((Y⁻¹ : GL (Fin Q.totalDim) ℂ) : Matrix _ _ ℂ) := hGlobalGL (e.symm w)
+  rw [Matrix.coe_gl_inv_eq_conjTranspose_of_mem_unitaryGroup Y hYunit] at hg
+  simpa only [Equiv.apply_symm_apply] using hg
+
+end FintypeTransport
 
 /-! ## Equal-ambient fundamental theorem for CPSV canonical forms -/
 

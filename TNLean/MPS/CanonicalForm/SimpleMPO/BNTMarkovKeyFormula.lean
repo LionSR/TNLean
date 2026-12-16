@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
 import TNLean.MPS.CanonicalForm.BlockSeparation.TraceSeparation
 import TNLean.MPS.Operator.Defs
-import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+import TNLean.MPS.Operator.Simple.HayashiSectorComparison
 
 /-!
 # Comparison of BNT and quantum-Markov sectors
@@ -78,111 +78,9 @@ theorem outerInverseContraction_markov_block
       if h : k = k' then
         (hη.p k : ℂ) * bntMarkovLeftFactor C hη x k l (h ▸ l') *
           bntMarkovRightFactor C hη y k r (h ▸ r')
-      else 0 := by
-  classical
-  let b : Fin d := hη.decompB.symm ⟨k, (l, r)⟩
-  let b' : Fin d := hη.decompB.symm ⟨k', (l', r')⟩
-  let U : Matrix (Fin d) (Fin d) ℂ := hη.U_B
-  have hsector (i₁ j₁ i₃ j₃ : Fin d) :
-      (∑ i₂ : Fin d, ∑ j₂ : Fin d,
-        U b i₂ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃) *
-          (starRingEnd ℂ) (U b' j₂)) =
-        if h : k = k' then
-          (hη.p k : ℂ) * hη.ρ_left k (i₁, l) (j₁, h ▸ l') *
-            hη.ρ_right k (r, i₃) (h ▸ r', j₃)
-        else 0 := by
-    simpa [b, b', U] using
-      hη.h_state_apply_middle_sector i₁ j₁ i₃ j₃ k k' l r l' r'
-  rw [Matrix.reindex_apply, Matrix.submatrix_apply]
-  change (U * outerInverseContraction C ρ x y * Uᴴ) b b' = _
-  have hExpand :
-      (U * outerInverseContraction C ρ x y * Uᴴ) b b' =
-        ∑ i₁ : Fin d, ∑ j₁ : Fin d, ∑ i₃ : Fin d, ∑ j₃ : Fin d,
-          C x (i₁, j₁) * C y (i₃, j₃) *
-            (∑ i₂ : Fin d, ∑ j₂ : Fin d,
-              U b i₂ * ρ (i₁, i₂, i₃) (j₁, j₂, j₃) *
-                (starRingEnd ℂ) (U b' j₂)) := by
-    simp_rw [Matrix.mul_apply]
-    simp only [Matrix.conjTranspose_apply, Complex.star_def]
-    simp_rw [Finset.sum_mul]
-    rw [Finset.sum_comm]
-    simp only [outerInverseContraction]
-    let rotate :
-        (Fin d × Fin d × Fin d × Fin d × Fin d × Fin d) ≃
-          (Fin d × Fin d × Fin d × Fin d × Fin d × Fin d) := {
-      toFun := fun ⟨i₂, j₂, i₁, j₁, i₃, j₃⟩ ↦ (i₁, j₁, i₃, j₃, i₂, j₂)
-      invFun := fun ⟨i₁, j₁, i₃, j₃, i₂, j₂⟩ ↦
-        (i₂, j₂, i₁, j₁, i₃, j₃)
-      left_inv := by rintro ⟨i₂, j₂, i₁, j₁, i₃, j₃⟩; rfl
-      right_inv := by rintro ⟨i₁, j₁, i₃, j₃, i₂, j₂⟩; rfl }
-    let G : Fin d × Fin d × Fin d × Fin d × Fin d × Fin d → ℂ :=
-      fun ⟨i₂, j₂, i₁, j₁, i₃, j₃⟩ ↦
-        U b i₂ * (C x (i₁, j₁) * C y (i₃, j₃) *
-          ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) * (starRingEnd ℂ) (U b' j₂)
-    have hperm :
-        (∑ i₂, ∑ j₂, ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃,
-          U b i₂ * (C x (i₁, j₁) * C y (i₃, j₃) *
-            ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) * (starRingEnd ℂ) (U b' j₂)) =
-        ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃, ∑ i₂, ∑ j₂,
-          U b i₂ * (C x (i₁, j₁) * C y (i₃, j₃) *
-            ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) * (starRingEnd ℂ) (U b' j₂) := by
-      have hflat : (∑ z, G z) =
-          ∑ i₂, ∑ j₂, ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃,
-            U b i₂ * (C x (i₁, j₁) * C y (i₃, j₃) *
-              ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) * (starRingEnd ℂ) (U b' j₂) := by
-        simp only [Fintype.sum_prod_type, G]
-      have hflat' : (∑ z, G (rotate.symm z)) =
-          ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃, ∑ i₂, ∑ j₂,
-            U b i₂ * (C x (i₁, j₁) * C y (i₃, j₃) *
-              ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) * (starRingEnd ℂ) (U b' j₂) := by
-        simp [Fintype.sum_prod_type, G, rotate]
-      rw [← hflat, ← hflat']
-      exact (Equiv.sum_comp rotate.symm G).symm
-    calc
-      _ = ∑ i₂, ∑ j₂, ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃,
-          U b i₂ * (C x (i₁, j₁) * C y (i₃, j₃) *
-            ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) * (starRingEnd ℂ) (U b' j₂) := by
-        refine Finset.sum_congr rfl fun i₂ _ => Finset.sum_congr rfl fun j₂ _ => ?_
-        rw [Finset.mul_sum, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun i₁ _ => ?_
-        rw [Finset.mul_sum, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun j₁ _ => ?_
-        rw [Finset.mul_sum, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun i₃ _ => ?_
-        rw [Finset.mul_sum, Finset.sum_mul]
-      _ = ∑ i₁, ∑ j₁, ∑ i₃, ∑ j₃, ∑ i₂, ∑ j₂,
-          U b i₂ * (C x (i₁, j₁) * C y (i₃, j₃) *
-            ρ (i₁, i₂, i₃) (j₁, j₂, j₃)) * (starRingEnd ℂ) (U b' j₂) := hperm
-      _ = _ := by
-        refine Finset.sum_congr rfl fun i₁ _ => ?_
-        refine Finset.sum_congr rfl fun j₁ _ => Finset.sum_congr rfl fun i₃ _ =>
-          Finset.sum_congr rfl fun j₃ _ => ?_
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i₂ _ => ?_
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun j₂ _ => ?_
-        ring
-  rw [hExpand]
-  simp_rw [hsector]
-  by_cases hkk : k = k'
-  · subst k'
-    simp only [reduceDIte]
-    simp only [bntMarkovLeftFactor, bntMarkovRightFactor]
-    rw [show (hη.p k : ℂ) *
-        (∑ i, ∑ j, C x (i, j) * hη.ρ_left k (i, l) (j, l')) *
-        (∑ i, ∑ j, C y (i, j) * hη.ρ_right k (r, i) (r', j)) =
-      (hη.p k : ℂ) *
-        (∑ i, ∑ j, C y (i, j) * hη.ρ_right k (r, i) (r', j)) *
-        (∑ i, ∑ j, C x (i, j) * hη.ρ_left k (i, l) (j, l')) by ring]
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i₁ _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j₁ _ => ?_
-    simp_rw [Finset.mul_sum, Finset.sum_mul]
-    refine Finset.sum_congr rfl fun i₃ _ => ?_
-    refine Finset.sum_congr rfl fun j₃ _ => ?_
-    ring
-  · simp [hkk]
+      else 0 :=
+  reindex_conj_outerContraction_markov_block
+    (fun i j ↦ C x (i, j)) (fun i j ↦ C y (i, j)) hη k k' l r l' r'
 
 /-- The entrywise identity obtained by comparing the quantum-Markov and
 basis-of-normal-tensors expressions for the same outer inverse contraction.
@@ -205,11 +103,11 @@ theorem isMPOBlockLeftInverse_bnt_markov_key_formula
         (hη.p k : ℂ) * bntMarkovLeftFactor C hη x k l (h ▸ l') *
           bntMarkovRightFactor C hη y k r (h ▸ r')
       else 0) =
-      if h : x.1 = y.1 then
-        R x.1 (h.symm ▸ y.2.2) x.2.1 *
+      if h : x.fst = y.fst then
+        R x.fst (h.symm ▸ y.snd.snd) x.snd.fst *
           Matrix.reindex hη.decompB hη.decompB
             ((hη.U_B : Matrix (Fin d) (Fin d) ℂ) *
-              physicalSlice (K x.1) x.2.2 (h.symm ▸ y.2.1) *
+              physicalSlice (K x.fst) x.snd.snd (h.symm ▸ y.snd.fst) *
               (hη.U_B : Matrix (Fin d) (Fin d) ℂ)ᴴ)
             ⟨k, (l, r)⟩ ⟨k', (l', r')⟩
       else 0 := by
@@ -217,18 +115,18 @@ theorem isMPOBlockLeftInverse_bnt_markov_key_formula
   rw [← outerInverseContraction_markov_block C hη x y k k' l r l' r']
   have hcollapse :
       outerInverseContraction C ρ x y =
-        if h : x.1 = y.1 then
-          R x.1 (h.symm ▸ y.2.2) x.2.1 •
-            physicalSlice (K x.1) x.2.2 (h.symm ▸ y.2.1)
+        if h : x.fst = y.fst then
+          R x.fst (h.symm ▸ y.snd.snd) x.snd.fst •
+            physicalSlice (K x.fst) x.snd.snd (h.symm ▸ y.snd.fst)
         else 0 := by
     ext i₂ j₂
     rw [isMPOBlockLeftInverse_outer_inverse_threeSite_collapse hC hρ]
-    by_cases hxy : x.1 = y.1
+    by_cases hxy : x.fst = y.fst
     · simp [hxy, physicalSlice]
       ring
     · simp [hxy]
   rw [hcollapse]
-  by_cases hxy : x.1 = y.1
+  by_cases hxy : x.fst = y.fst
   · simp [hxy, smul_eq_mul]
   · simp [hxy]
 

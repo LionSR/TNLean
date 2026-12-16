@@ -191,139 +191,7 @@ theorem norm_scale_eq_one_of_normalized_matched_weights {α : Type*}
       _ = ‖γ‖ := mul_one _
   exact le_antisymm hLe hGe
 
-/-- Physical blocking preserves eventual nonzero MPV proportionality. -/
-private lemma eventuallyNonzeroProportionalMPV₂_block {α : Type*}
-    {DA DB : ℕ} (A : MPTensor α (Fin DA)) (B : MPTensor α (Fin DB))
-    (hProp : EventuallyNonzeroProportionalMPV₂ A B) {p : ℕ} (hp : 0 < p) :
-    EventuallyNonzeroProportionalMPV₂ (Kraus.block A p) (Kraus.block B p) := by
-  rw [EventuallyNonzeroProportionalMPV₂, Filter.eventually_atTop] at hProp ⊢
-  obtain ⟨N₀, hN₀⟩ := hProp
-  refine ⟨N₀, fun N hN => ?_⟩
-  obtain ⟨c, hc, hEq⟩ := hN₀ (N * p) (hN.trans (Nat.le_mul_of_pos_right N hp))
-  exact ⟨c, hc, fun σ => by
-    rw [mpv_block_eq_mpv_blockConfig, mpv_block_eq_mpv_blockConfig]; exact hEq _⟩
-
 variable {α : Type*} [Fintype α]
-
-/-- Transport proportional unitary sector matching, MPV phase identities, and
-the scalar-threaded coefficient identity from `Fin d` to any finite alphabet. -/
-private lemma unitary_sector_match_of_eventuallyProportional
-    {P Q : SectorDecomposition α}
-    (hP : IsLeftCanonicalBNTPresentation P) (hQ : IsLeftCanonicalBNTPresentation Q)
-    (hProp : EventuallyNonzeroProportionalMPV₂ P.toTensor Q.toTensor) :
-    ∃ (β : Fin Q.basisCount ≃ Fin P.basisCount)
-      (hDim : ∀ k : Fin Q.basisCount, P.basisDim (β k) = Q.basisDim k)
-      (ζ : Fin Q.basisCount → ℂ)
-      (U : (k : Fin Q.basisCount) → Matrix.unitaryGroup (Fin (Q.basisDim k)) ℂ),
-      (∀ k : Fin Q.basisCount, ‖ζ k‖ = 1) ∧
-      (∀ (k : Fin Q.basisCount) (i : α),
-        Q.basis k i =
-          ζ k • ((U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
-            (cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k))) i *
-            (U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ)ᴴ)) ∧
-      (∀ (k : Fin Q.basisCount) (N : ℕ) (σ : Fin N → α),
-        mpv (Q.basis k) σ = (ζ k) ^ N * mpv (P.basis (β k)) σ) ∧
-      ∃ c : ℕ → ℂ, (∀ᶠ N in atTop, c N ≠ 0) ∧
-        ∃ N₀ : ℕ, ∀ N > N₀, ∀ k : Fin Q.basisCount,
-          P.coeff N (β k) = c N * (ζ k) ^ N * Q.coeff N k := by
-  classical
-  let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  have hP' := SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical hP e
-  have hQ' := SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical hQ e
-  have hProp' : EventuallyNonzeroProportionalMPV₂
-      (P.reindexPhysical e).toTensor (Q.reindexPhysical e).toTensor :=
-    hProp.mono fun N ⟨c, hc, hEq⟩ => ⟨c, hc, fun σ => by
-      change mpv (Kraus.reindexPhysical e P.toTensor) σ =
-        c * mpv (Kraus.reindexPhysical e Q.toTensor) σ
-      rw [mpv_reindexPhysical, mpv_reindexPhysical]; exact hEq fun n => e (σ n)⟩
-  obtain ⟨β', hDim', ζ', U', hζ', hConj'⟩ :=
-    ft_sector_bnt_proportional_unitary_sector_match_witnesses hP' hQ' hProp'
-  let β : Fin Q.basisCount ≃ Fin P.basisCount := β'
-  have hDim : ∀ k : Fin Q.basisCount, P.basisDim (β k) = Q.basisDim k := hDim'
-  let ζ : Fin Q.basisCount → ℂ := ζ'
-  let U : (k : Fin Q.basisCount) → Matrix.unitaryGroup (Fin (Q.basisDim k)) ℂ := U'
-  have hCastReindex : ∀ {n m : ℕ} (h : n = m) (T : MPTensor α (Fin n))
-      (i : Fin (Fintype.card α)),
-      (cast (congr_arg (MPSTensor (Fintype.card α)) h) (Kraus.reindexPhysical e T)) i =
-        (cast (congr_arg (fun d => MPTensor α (Fin d)) h) T) (e i) := by
-    intro n m h T i; subst h; rfl
-  have hConj : ∀ (k : Fin Q.basisCount) (i : α),
-      Q.basis k i =
-        ζ k • ((U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
-          (cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k))) i *
-          (U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ)ᴴ) := fun k i => by
-    have hi : Q.basis k (e (e.symm i)) =
-        ζ k • ((U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ) *
-          (cast (congr_arg (MPSTensor (Fintype.card α)) (hDim k))
-            (Kraus.reindexPhysical e (P.basis (β k)))) (e.symm i) *
-          (U k : Matrix (Fin (Q.basisDim k)) (Fin (Q.basisDim k)) ℂ)ᴴ) := hConj' k (e.symm i)
-    rw [hCastReindex (hDim k) (P.basis (β k)) (e.symm i), e.apply_symm_apply] at hi
-    exact hi
-  have hMpv : ∀ (k : Fin Q.basisCount) (N : ℕ) (σ : Fin N → α),
-      mpv (Q.basis k) σ = (ζ k) ^ N * mpv (P.basis (β k)) σ := fun k N σ => by
-    rw [mpv_eq_pow_mul_of_gaugePhase
-      (A := cast (congr_arg (fun n => MPTensor α (Fin n)) (hDim k)) (P.basis (β k)))
-      (B := Q.basis k) (unitaryGL (U k)) (ζ k) (fun i => hConj k i) N σ,
-      mpv_cast_dim (hDim k) (P.basis (β k)) N σ]
-  obtain ⟨c, hc_ne, N₀, hCoeff'⟩ :=
-    coeff_identity_via_matched_mpv_phase_proportional hP' hProp' β' ζ' fun k N σ => by
-      change mpv (Kraus.reindexPhysical e (Q.basis k)) σ =
-        (ζ k) ^ N * mpv (Kraus.reindexPhysical e (P.basis (β k))) σ
-      rw [mpv_reindexPhysical, mpv_reindexPhysical]; exact hMpv k N fun n => e (σ n)
-  exact ⟨β, hDim, ζ, U, hζ', hConj, hMpv, c, hc_ne, N₀, hCoeff'⟩
-
-/-- Transport the equal-MPV global unitary gauge from `Fin d` to any finite
-physical alphabet `α`. -/
-private lemma unitary_global_gauge_of_sameMPV₂Pos
-    {P Q : SectorDecomposition α}
-    (hP : IsLeftCanonicalBNTPresentation P) (hQ : IsLeftCanonicalBNTPresentation Q)
-    (hEqual : SameMPV₂Pos P.toTensor Q.toTensor) :
-    ∃ (hTotal : P.totalDim = Q.totalDim)
-      (Uglob : Matrix.unitaryGroup (Fin Q.totalDim) ℂ),
-      ∀ i : α,
-        (Uglob : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
-            cast (by rw [hTotal] :
-              Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
-              Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) (P.toTensor i) *
-            (Uglob : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)ᴴ =
-          Q.toTensor i := by
-  classical
-  let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  obtain ⟨hTotal', Y', hYunitary', hConj'⟩ :=
-    fundamentalTheorem_equal_canonicalForm_unitary
-      (SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical hP e)
-      (SectorDecomposition.IsLeftCanonicalBNTPresentation.reindexPhysical hQ e) fun N hN σ => by
-        change mpv (Kraus.reindexPhysical e P.toTensor) σ =
-          mpv (Kraus.reindexPhysical e Q.toTensor) σ
-        rw [mpv_reindexPhysical, mpv_reindexPhysical]; exact hEqual N hN fun n => e (σ n)
-  have hTotal : P.totalDim = Q.totalDim := hTotal'
-  let Y : GL (Fin Q.totalDim) ℂ := Y'
-  have hYunitary : (Y : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) ∈
-      Matrix.unitaryGroup (Fin Q.totalDim) ℂ := hYunitary'
-  let Uglob : Matrix.unitaryGroup (Fin Q.totalDim) ℂ := ⟨_, hYunitary⟩
-  have hYinv : ((Y⁻¹ : GL (Fin Q.totalDim) ℂ) : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) =
-      (Uglob : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)ᴴ := by
-    have hMul : (Uglob : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)ᴴ *
-        (Y : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) = 1 :=
-      Matrix.mem_unitaryGroup_iff'.mp hYunitary
-    have hYY : (Y : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
-        ((Y⁻¹ : GL (Fin Q.totalDim) ℂ) : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) = 1 := by
-      exact_mod_cast Y.mul_inv
-    calc ((Y⁻¹ : GL (Fin Q.totalDim) ℂ) : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ)
-        = (Uglob : Matrix _ _ ℂ)ᴴ * ((Y : Matrix _ _ ℂ) *
-            ((Y⁻¹ : GL (Fin Q.totalDim) ℂ) : Matrix _ _ ℂ)) := by
-          rw [← Matrix.mul_assoc, hMul, Matrix.one_mul]
-      _ = (Uglob : Matrix _ _ ℂ)ᴴ := by rw [hYY, Matrix.mul_one]
-  refine ⟨hTotal, Uglob, fun i => ?_⟩
-  have hi : Q.toTensor (e (e.symm i)) =
-      (Y : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) *
-        cast (by rw [hTotal] :
-          Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ =
-          Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) (P.toTensor (e (e.symm i))) *
-        ((Y⁻¹ : GL (Fin Q.totalDim) ℂ) : Matrix (Fin Q.totalDim) (Fin Q.totalDim) ℂ) :=
-    hConj' (e.symm i)
-  rw [e.apply_symm_apply, hYinv] at hi
-  exact hi.symm
 
 /-- Reblock a single line-246 normalized presentation from `p₁` to `p = p₁ * q`. -/
 private lemma reblock_normalized_presentation
@@ -425,7 +293,7 @@ theorem normalized_bnt_proportional_comparison_afterBlocking
               P.coeff N (β k) = c N * (ζ k) ^ N * Q.coeff N k := by
   obtain ⟨p, hp, mA, mB, hmA, hmB, P, Q, hP, hQ, hP_le, hP_unit, hQ_le, hQ_unit, hEqA, hEqB⟩ :=
     exists_common_blocking_normalized_isLeftCanonicalBNTPresentation_pair A B hNZA hNZB
-  have hPropBlk := eventuallyNonzeroProportionalMPV₂_block A B hProp hp
+  have hPropBlk := hProp.block p hp
   have hmA_ne : (mA : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hmA.ne'
   have hmB_ne : (mB : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hmB.ne'
   have hPropPQ : EventuallyNonzeroProportionalMPV₂ P.toTensor Q.toTensor := by
@@ -439,7 +307,7 @@ theorem normalized_bnt_proportional_comparison_afterBlocking
       _ = (mA : ℂ) ^ N * (c * (mB : ℂ) ^ N / (mA : ℂ) ^ N * mpv Q.toTensor σ) := by
           field_simp [hmaN]
   obtain ⟨β, hDim, ζ, U, hζ, hConj, _hMpv, c, hc_ne, N₀, hCoeff⟩ :=
-    unitary_sector_match_of_eventuallyProportional hP hQ hPropPQ
+    ft_sector_bnt_proportional_unitary_sector_match_fintype hP hQ hPropPQ
   exact ⟨p, hp, mA, mB, hmA, hmB, P, Q, hP, hQ, hP_le, hP_unit, hQ_le, hQ_unit, hEqA, hEqB,
     β, hDim, ζ, U, hζ, hConj, c, hc_ne, N₀, hCoeff⟩
 
@@ -486,7 +354,7 @@ theorem normalized_bnt_geometric_proportional_comparison
         _ = (mA : ℂ) ^ N * (γ ^ N * mpv Q.toTensor σ) := by
             rw [hγ_def, div_pow, mul_pow]; field_simp [hmaN]
   obtain ⟨β, hDim, ζ, U, hζ, hConj, hMpv, _, _, _, _⟩ :=
-    unitary_sector_match_of_eventuallyProportional hP hQ
+    ft_sector_bnt_proportional_unitary_sector_match_fintype hP hQ
       (hPQ.mono fun N hN => ⟨γ ^ N, pow_ne_zero N hγ_ne, hN⟩)
   obtain ⟨N₁, hN₁⟩ := Filter.eventually_atTop.mp hPQ
   obtain ⟨N₂, hN₂⟩ := hP.eventually_li
@@ -632,9 +500,11 @@ theorem normalized_bnt_equal_comparison_afterBlocking
     have hBlk := sameMPV₂Pos_block A B hEqual p hp N hN σ
     rw [hEqA N hN σ, hEqB N hN σ, hmAB] at hBlk
     exact mul_left_cancel₀ (pow_ne_zero N (Complex.ofReal_ne_zero.mpr hmB.ne')) hBlk
-  obtain ⟨hTotal, Uglob, hGlob⟩ := unitary_global_gauge_of_sameMPV₂Pos hP hQ hSamePQ
+  obtain ⟨_, _, _, _, _, hTotal, Uglob, _, _, _, _, hGlob⟩ :=
+    fundamentalTheorem_equal_canonicalForm_unitary_fintype hP hQ hSamePQ
   exact ⟨p, hp, mA, mB, hmA, hmB, hmAB, P, Q, hP, hQ, hP_le, hP_unit, hQ_le, hQ_unit,
-    hEqA, hEqB, ⟨β, hDim, hCopies, τ, ζ, U, hζ, hConj, hWeightClean⟩, hTotal, Uglob, hGlob⟩
+    hEqA, hEqB, ⟨β, hDim, hCopies, τ, ζ, U, hζ, hConj, hWeightClean⟩, hTotal, Uglob,
+    fun i => (hGlob i).symm⟩
 
 end NormalizedComparison
 
