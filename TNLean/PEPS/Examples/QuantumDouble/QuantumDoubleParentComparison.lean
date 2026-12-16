@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusSemiRegularParentGroundSpace
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusParentGroundStateObservables
 import QICLean.Representation.Character.SemiRegularGroupAlgebra
 
@@ -287,7 +287,7 @@ theorem ker_quantumDoubleKHamiltonianFin_eq_span_commutingClosure :
     (Matrix.mulVecLin (quantumDoubleKHamiltonianFin G width height)).ker =
       Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} =>
         torusGClosure (width := width) (height := height)
-          (rightRegularMatrix G) (quantumDoubleKSiteTensor G) p.1.1 p.1.2)) := by
+          (rightRegularMatrix G) (quantumDoubleKSiteTensor G) p.val.1 p.val.2)) := by
   let e := quantumDoubleKConfigEquiv G width height
   let E : (QuantumDoubleKLatticeConfig width height G → ℂ) ≃ₗ[ℂ]
       ((TV → Fin (Fintype.card (G × G × G × G))) → ℂ) :=
@@ -335,7 +335,7 @@ theorem ker_quantumDoubleKHamiltonianFin_eq_torusParentKernel
   have ha := isGInjective_quantumDoubleKSiteTensor (G := G)
   rw [ker_quantumDoubleKHamiltonianFin_eq_span_commutingClosure,
     ha.torusParentKernel_eq_commutingClosureSpan_of_isSemiRegular
-      rightRegularMatrix_mem_unitaryGroup isSemiRegular_rightRegularMatrix P hP]
+      isSemiRegular_rightRegularMatrix P hP]
 
 /-- **Exact region-parent ground-space equality:**
 the common kernel of the explicit three-family quantum-double Hamiltonian equals
@@ -350,7 +350,7 @@ theorem ker_quantumDoubleKHamiltonianFin_eq_regionParentGroundSpace :
   have ha := isGInjective_quantumDoubleKSiteTensor (G := G)
   rw [ker_quantumDoubleKHamiltonianFin_eq_span_commutingClosure,
     ha.torusParentGroundSpace_eq_commutingClosureSpan_of_isSemiRegular
-      rightRegularMatrix_mem_unitaryGroup isSemiRegular_rightRegularMatrix]
+      isSemiRegular_rightRegularMatrix]
 
 /-- **Exact PEPS parent-Hamiltonian equality (left-regular presentation of `K`):**
 the explicit quantum-double common kernel also equals the kernel of every

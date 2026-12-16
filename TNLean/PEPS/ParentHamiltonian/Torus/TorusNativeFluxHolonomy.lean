@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.Reblocking.TorusInsertedGraphNetwork
 import TNLean.PEPS.Injectivity.TorusSector.TorusBondFlatConnection
+import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
 import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
 
 /-!
@@ -86,6 +87,45 @@ theorem torusBondPlaquetteHolonomy_torusBondGauge_eq_one_iff (k : X → G)
     torusBondPlaquetteHolonomy (torusBondGauge k p) q = 1 ↔
       torusBondPlaquetteHolonomy p q = 1 := by
   rw [torusBondPlaquetteHolonomy_torusBondGauge, mul_inv_eq_one, mul_eq_left]
+
+/-- The clockwise flux of any finite native dual string is the signed pair
+of endpoint labels. Source: SCP10, Definition 6.13 and Lemma 6.14. -/
+theorem torusBondPlaquetteHolonomy_torusDualFluxLabels
+    (g : G) {a b : X} (p : TorusDualPath a b) (q : X) :
+    torusBondPlaquetteHolonomy (torusDualFluxLabels g p) q =
+      g ^ (torusPointMass a q - torusPointMass b q) := by
+  rw [torusDualFluxLabels, torusFluxPowerLabels, torusBondPlaquetteHolonomy_zpow]
+  change g ^ torusFluxCurl (torusDualPathCrossings p) q = _
+  rw [p.fluxCurl]
+
+/-- In the clockwise native convention the source of an open string carries
+`g`, as specified by SCP10, Definition 6.13. -/
+theorem torusBondPlaquetteHolonomy_torusDualFluxLabels_source
+    (g : G) {a b : X} (p : TorusDualPath a b) (hab : a ≠ b) :
+    torusBondPlaquetteHolonomy (torusDualFluxLabels g p) a = g := by
+  simp [torusBondPlaquetteHolonomy_torusDualFluxLabels, torusPointMass, hab]
+
+/-- The target of an open string carries the inverse clockwise label.
+Source: SCP10, Definition 6.13. -/
+theorem torusBondPlaquetteHolonomy_torusDualFluxLabels_target
+    (g : G) {a b : X} (p : TorusDualPath a b) (hab : a ≠ b) :
+    torusBondPlaquetteHolonomy (torusDualFluxLabels g p) b = g⁻¹ := by
+  simp [torusBondPlaquetteHolonomy_torusDualFluxLabels, torusPointMass, hab.symm]
+
+/-- Every plaquette away from both string endpoints has trivial holonomy.
+Source: SCP10, Lemma 6.14 and Theorem 6.15. -/
+theorem torusBondPlaquetteHolonomy_torusDualFluxLabels_of_ne
+    (g : G) {a b : X} (p : TorusDualPath a b) (q : X) (hqa : q ≠ a) (hqb : q ≠ b) :
+    torusBondPlaquetteHolonomy (torusDualFluxLabels g p) q = 1 := by
+  simp [torusBondPlaquetteHolonomy_torusDualFluxLabels, torusPointMass, hqa, hqb]
+
+/-- Closed dual loops are locally flux-free, including winding loops. This
+assertion does not identify their global physical states with the vacuum.
+Source: SCP10, Definition 6.13 and the torus closures in Definition 5.6. -/
+theorem torusBondPlaquetteHolonomy_torusDualFluxLabels_loop
+    (g : G) {a : X} (p : TorusDualPath a a) (q : X) :
+    torusBondPlaquetteHolonomy (torusDualFluxLabels g p) q = 1 := by
+  simp [torusBondPlaquetteHolonomy_torusDualFluxLabels]
 
 variable [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
 import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
 import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 import QICLean.ManyBody.Hamiltonian.FrustrationFree
@@ -187,7 +188,7 @@ theorem IsGInjective.torusLabelledRegular_cutMatrix_ne_zero {d : ℕ}
     (p : TorusBondLabels width height G) (R : Finset TV) :
     torusLabelledRegularPhysicalCutMatrix a p R ≠ 0 := by
   intro hz; apply ha.torusLabelledRegular_state_ne_zero p; funext η
-  have h := congrFun (congrFun hz (fun w ↦ η w.1)) (fun w ↦ η w.1)
+  have h := congrFun (congrFun hz (fun w ↦ η w.val)) (fun w ↦ η w.val)
   simpa only [torusLabelledRegularPhysicalCutMatrix, assembleRegionσ_restrict,
     Matrix.zero_apply, Pi.zero_apply] using h
 
@@ -357,13 +358,13 @@ private theorem torusLabelledRegularPhysicalCutMatrix_factor
   classical
   let B := torusLabelledBondMatrix (leftRegularMatrix G) p
   let cornerTuple (β : EndpointConfig (fun _ : TB ↦ G)) (i : Fin 4) : G × G × G × G :=
-    torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).1
+    torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).val
       (endpointSiteEquiv torusLabelledBondTail torusLabelledBondHead (fun _ ↦ G) β
-        (torusLabelledPlaquetteCorner q i).1)
+        (torusLabelledPlaquetteCorner q i).val)
   let extProd (β : EndpointConfig (fun _ : TB ↦ G)) (τ : RP (Finset.univ \ PR q)) : ℂ :=
-    ∏ v : {v : TV // v ∉ PR q}, torusLabelledSiteTensor a v.1
-      (endpointSiteEquiv torusLabelledBondTail torusLabelledBondHead (fun _ ↦ G) β v.1)
-      (τ ⟨v.1, by simp [v.2]⟩)
+    ∏ v : {v : TV // v ∉ PR q}, torusLabelledSiteTensor a v.val
+      (endpointSiteEquiv torusLabelledBondTail torusLabelledBondHead (fun _ ↦ G) β v.val)
+      (τ ⟨v.val, by simp [v.property]⟩)
   let W : Matrix (Fin 4 → G × G × G × G) (RP (Finset.univ \ PR q)) ℂ :=
     fun α τ ↦ ∑ β : EndpointConfig (fun _ : TB ↦ G),
       (if cornerTuple β = α then (1 : ℂ) else 0) * bondWeight (fun _ : TB ↦ G) B β *
@@ -382,7 +383,7 @@ private theorem torusLabelledRegularPhysicalCutMatrix_factor
           ← (torusLabelledPlaquetteCorner q).prod_comp]
         exact Finset.prod_congr rfl fun i _ ↦ by rw [assembleRegionσ_mem (PR q) σ τ _]; rfl
       · exact Finset.prod_congr rfl fun v _ ↦ by
-          rw [assembleRegionσ_notMem (PR q) σ τ ⟨v.1, by simp [v.2]⟩]
+          rw [assembleRegionσ_notMem (PR q) σ τ ⟨v.val, by simp [v.property]⟩]
     rw [hsplit]
     have hite (α : Fin 4 → G × G × G × G) : plaquetteSiteMatrix a q σ α *
         ((if cornerTuple β = α then (1 : ℂ) else 0) * bondWeight (fun _ : TB ↦ G) B β *

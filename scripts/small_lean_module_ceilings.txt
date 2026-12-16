@@ -21,7 +21,7 @@ PEPS/Approximation      15
 PEPS/AreaLaw            31
 PEPS/FundamentalTheorem 6
 PEPS/Graph              1
-PEPS/Injectivity        8
+PEPS/Injectivity        7
 PEPS/ParentHamiltonian  1
 PEPS/Tensor             1
 QCA                     1

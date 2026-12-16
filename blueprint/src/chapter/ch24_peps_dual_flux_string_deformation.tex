@@ -344,16 +344,13 @@ of bonds incident to $s=(x+1,y+1)$.
         TNLean.PEPS.regularWalkHolonomy_torusGraphRegularLabels_reverse,
         TNLean.PEPS.regularWalkHolonomy_torusGraphRegularLabels,
         TNLean.PEPS.regularWalkHolonomy_torusGraphRegularLabels_zpow_reverse,
-        TNLean.PEPS.regularWalkHolonomy_torusGraphRegularLabels_zpow,
-        TNLean.PEPS.regularWalkHolonomy_torusDualFluxLabels_reverse,
-        TNLean.PEPS.regularWalkHolonomy_torusDualFluxLabels}
+        TNLean.PEPS.regularWalkHolonomy_torusGraphRegularLabels_zpow}
     \leanok
     \uses{def:peps_dual_flux_curl,thm:peps_dual_flux_endpoints}
     For $w,h\ge3$, passing from native bonds to ordered torus-graph edges gives
     rightward label $u_h(v)$ and upward label $u_v(v)^{-1}$ (including at seams),
     so the counterclockwise plaquette walk at $z$ has holonomy $H_u(z)^{-1}$
-    (exponent $\delta_b(z)-\delta_a(z)$ for $p:a\to b$) and its reverse has
-    holonomy $H_u(z)$.
+    and its reverse has holonomy $H_u(z)$.
 \end{lemma}
 \begin{proof}\leanok
     Comparing ordered-edge and native orientations cancels the double inverse on
@@ -380,106 +377,32 @@ of bonds incident to $s=(x+1,y+1)$.
     giving entrywise agreement across $(S,S^c)$.
 \end{proof}
 
-\begin{lemma}[Nonvanishing of native regular flux strings]%
-    \label{thm:peps_dual_flux_nonzero}
-    \lean{TNLean.PEPS.IsGIsometric.torusDualFlux_state_ne_zero,
-        TNLean.PEPS.IsGIsometric.torusDualFlux_cutMatrix_ne_zero}
-    \leanok
-    \uses{def:peps_dual_flux_cut}
-    If $A$ is regular $G$-isometric, then $\Psi_p\ne0$ and $M_{u^p,S}\ne0$ for
-    every dual path $p$ and cut $S\subseteq X$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:peps_dual_flux_cut,thm:peps_regular_twisted_state_nonzero}
-    By Definition~\ref{def:peps_dual_flux_cut} and
-    Lemma~\ref{thm:peps_regular_twisted_state_nonzero}, $\Psi_p\ne0$; since
-    $\Psi_p(\sigma)=M_{u^p,S}(\sigma_S,\sigma_{S^c})$, $M_{u^p,S}\ne0$.
-\end{proof}
-
 \begin{lemma}[Four-spin detection of native flux labels]%
     \label{thm:peps_dual_flux_detection}
     \lean{TNLean.PEPS.IsGIsometric.exists_torusNative_plaquette_cutMeasurement,
-        TNLean.PEPS.IsGIsometric.exists_torusNativePower_plaquette_cutMeasurement,
-        TNLean.PEPS.IsGIsometric.exists_torusDualFlux_counterclockwise_cutMeasurement,
-        TNLean.PEPS.conjClassesInvEquiv,
-        TNLean.PEPS.conjClassesInvEquiv_mk,
-        TNLean.PEPS.IsGIsometric.exists_torusDualFlux_clockwise_cutMeasurement}
+        TNLean.PEPS.IsGIsometric.exists_torusNativePower_plaquette_cutMeasurement}
     \leanok
-    \uses{def:peps_dual_flux_cut,thm:peps_dual_flux_orientation,thm:peps_dual_flux_nonzero}
-    Let $A$ be regular $G$-isometric \cite[Theorem~6.15]{Schuch2010PEPS}. On
-    $S_z$ there is a complete orthogonal projective measurement
+    \uses{def:peps_dual_flux_cut,thm:peps_dual_flux_orientation,lem:peps_torus_labelled_regular_nonzero}
+    Let $A$ be regular $G$-isometric on $w,h\ge3$ \cite[Theorem~6.15]{Schuch2010PEPS}.
+    On $S_z$ there is a complete orthogonal projective measurement
     $(\{Q_C^{\rm ccw}\}_C,Q_\perp^{\rm ccw})$ such that for every native
-    assignment $u$,
+    assignment $u$ (and in particular for signed group powers $u=(g^{n_h},g^{n_v})$),
     \begin{align}
         Q_C^{\rm ccw}M_{u,S_z}                   & =
         \mathbf1_{\{C=[H_u(z)^{-1}]\}}M_{u,S_z}, &
         Q_\perp^{\rm ccw}M_{u,S_z}               & =0.
         \label{eq:peps_dual_ccw_measurement}
     \end{align}
-    Setting $\iota([s])=[s^{-1}]$, $Q_C^{\rm cw}=Q_{\iota(C)}^{\rm ccw}$, and
-    $Q_\perp^{\rm cw}=Q_\perp^{\rm ccw}$ gives, for every $g\in G$ and finite
-    dual path $p:a\to b$,
-    \begin{align}
-        Q_C^{\rm cw}M_{u^p,S_z}                                    & =
-        \mathbf1_{\{C=[g^{\delta_a(z)-\delta_b(z)}]\}}M_{u^p,S_z}, &
-        Q_\perp^{\rm cw}M_{u^p,S_z}                                & =0,
-        \label{eq:peps_dual_cw_measurement}
-    \end{align}
-    detecting $[g]$ at $a$ and $[g^{-1}]$ at $b$ when $a\ne b$.
+    For the clockwise relabelling and all-period ($w,h\ge2$) dual-string
+    detection and local parent annihilation, see
+    Lemma~\ref{lem:peps_torus_labelled_four_spin_measurement} and
+    Theorem~\ref{thm:peps_torus_labelled_local_parent}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_torus_plaquette_holonomy_measurement,def:peps_dual_flux_cut,thm:peps_dual_flux_orientation,thm:peps_dual_flux_endpoints}
     Lemma~\ref{thm:peps_torus_plaquette_holonomy_measurement},
     Definition~\ref{def:peps_dual_flux_cut}, and
-    Lemma~\ref{thm:peps_dual_flux_orientation} yield~(\ref{eq:peps_dual_ccw_measurement});
-    since $\iota$ is an involution on conjugacy classes, substituting~(\ref{eq:peps_dual_endpoint_flux})
-    into~(\ref{eq:peps_dual_ccw_measurement}) gives~(\ref{eq:peps_dual_cw_measurement}).
-\end{proof}
-
-\begin{lemma}[Local parent constraints at identity-flux plaquettes]%
-    \label{thm:peps_dual_flux_local_parent}
-    \lean{TNLean.PEPS.exists_torusBondGauge_plaquette_internal_eq_one,
-        TNLean.PEPS.torusBondNetwork_slice_mem_plaquetteGroundSpace_of_holonomy_eq_one,
-        TNLean.PEPS.torusParent_annihilates_torusBondNetwork_of_holonomy_eq_one,
-        TNLean.PEPS.canonicalTorusParent_annihilates_torusBondNetwork_of_holonomy_eq_one,
-        TNLean.PEPS.torusParent_annihilates_torusBondNetwork_zpow_of_curl_eq_zero}
-    \leanok
-    \uses{def:peps_dual_flux_curl,def:peps_dual_flux_matrices}
-    For $w,h\ge3$ and homogeneous virtually $G$-invariant $A$, if $H_u(z)=1$ (in
-    particular if $(\operatorname{curl}n)(z)=0$ for $u=(g^{n_h},g^{n_v})$),
-    then every $S_z^c$-slice of $\Psi_u$ lies in the plaquette ground space
-    $\mathcal G_{S_z}$, so every $P_z\ge0$ with $\ker P_z=\mathcal G_{S_z}$
-    (including the orthogonal projector onto $\mathcal G_{S_z}^\perp$) satisfies
-    \begin{align}
-        (P_z\otimes I_{S_z^c})\Psi_u & =0.
-        \label{eq:peps_dual_parent_constraint}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_dual_flux_gauge_absorption}
-    For $z=(x,y)$, setting $k(z)=1$, $k(x+1,y)=u_h(z)^{-1}$,
-    $k(x,y+1)=u_v(z)$, $k(x+1,y+1)=u_v(z)u_h(x,y+1)^{-1}$, and $k=1$ elsewhere
-    trivializes all four internal bonds of $S_z$ when $H_u(z)=1$;
-    Lemma~\ref{thm:peps_dual_flux_gauge_absorption} then places every
-    $S_z^c$-slice of $\Psi_u$ in $\mathcal G_{S_z}=\ker P_z$.
-\end{proof}
-
-\begin{lemma}[Parent interactions away from dual-string endpoints]%
-    \label{thm:peps_dual_flux_endpoint_parent}
-    \lean{TNLean.PEPS.torusDualFluxState_parent_annihilates_of_ne,
-        TNLean.PEPS.torusDualFluxState_canonicalParent_annihilates_of_ne,
-        TNLean.PEPS.torusDualFluxState_canonicalParent_annihilates_loop}
-    \leanok
-    \uses{thm:peps_dual_flux_endpoints,thm:peps_dual_flux_local_parent}
-    Under the hypotheses of Lemma~\ref{thm:peps_dual_flux_local_parent}, for
-    any finite dual path $p:a\to b$ and $z\notin\{a,b\}$ (or every $z\in X$
-    when $a=b$), every $P_z\ge0$ with $\ker P_z=\mathcal G_{S_z}$ satisfies
-    $(P_z\otimes I_{S_z^c})\Psi_p=0$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_dual_flux_endpoints,thm:peps_dual_flux_local_parent}
-    By~(\ref{eq:peps_dual_endpoint_flux}), $H_{u^p}(z)=1$, so
-    Lemma~\ref{thm:peps_dual_flux_local_parent} gives~(\ref{eq:peps_dual_parent_constraint}).
+    Lemma~\ref{thm:peps_dual_flux_orientation} yield~(\ref{eq:peps_dual_ccw_measurement}).
 \end{proof}
 
 \input{chapter/ch24_peps_dual_rectangle}
@@ -1046,43 +969,28 @@ of bonds incident to $s=(x+1,y+1)$.
     (\ref{eq:peps_dual_homotopy_decision_correct}).
 \end{proof}
 
-\begin{theorem}[Gauge conjugation and endpoint immobility on the torus]%
+\begin{theorem}[Gauge conjugation of clockwise plaquette holonomy on the torus]%
     \label{thm:peps_dual_flux_endpoint_immobility}
     \lean{TNLean.PEPS.torusBondPlaquetteHolonomy_torusBondGauge,
         TNLean.PEPS.conjClasses_torusBondPlaquetteHolonomy_torusBondGauge,
-        TNLean.PEPS.torusBondPlaquetteHolonomy_torusBondGauge_eq_one_iff,
-        TNLean.PEPS.IsGIsometric.torusDualFlux_plaquette_density_ne_of_holonomy_class_ne,
-        TNLean.PEPS.IsGIsometric.torusDualFlux_endpoint_immobile}
+        TNLean.PEPS.torusBondPlaquetteHolonomy_torusBondGauge_eq_one_iff}
     \leanok
-    \uses{def:peps_dual_flux_curl,thm:peps_dual_flux_detection,thm:peps_dual_flux_nonzero}
+    \uses{def:peps_dual_flux_curl}
     For any native vertex gauge $k:X\to G$, bond labels $u$, and plaquette
     $z\in X$, the clockwise plaquette holonomy transforms by conjugation,
     \begin{align}
         H_{k\cdot u}(z) & =k(z)H_u(z)k(z)^{-1}, \notag
     \end{align}
     so native vertex gauges preserve every plaquette's holonomy conjugacy class
-    and triviality. For $w,h\ge3$, any finite group $G$, any regular
-    $G$-isometric torus tensor $A$, and any two dual flux paths $p:a\to b$
-    (with $g\in G$) and $p':a'\to b'$ (with $g'\in G$), whenever $H_{u^p}(z)$
-    and $H_{u^{p'}}(z)$ lie in distinct conjugacy classes, the four-spin
-    plaquette cuts at $S_z$ are nonzero, have unequal normalized reduced
-    densities, and are not scalar multiples of each other. In particular, when
-    $g\ne1$ and $a\ne b$, moving an endpoint away from $z\in\{a,b\}$ (either to
-    a closed loop $a'=b'$ or to endpoints $a',b'\ne z$) changes both the
-    four-spin reduced density at $S_z$ and the global physical PEPS ray
-    \cite[Lemma~6.14 and Theorem~6.15]{Schuch2010PEPS}.
+    and triviality \cite[Lemma~6.14]{Schuch2010PEPS}. For the resulting
+    four-spin reduced-density separation and endpoint immobility across all
+    torus periods $w,h\ge2$, see
+    Theorem~\ref{thm:peps_torus_labelled_detection_degeneracy}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:peps_dual_flux_detection,thm:peps_dual_flux_nonzero,thm:peps_dual_flux_endpoints}
     Direct multiplication cancels the intermediate gauge factors around
-    plaquette $z$, giving $H_{k\cdot u}(z)=k(z)H_u(z)k(z)^{-1}$. On $S_z$,
-    Lemma~\ref{thm:peps_dual_flux_detection} supplies a projector $Q_C^{\rm cw}$
-    fixing the nonzero cut $M_{u^p,S_z}$ and annihilating $M_{u^{p'},S_z}$
-    whenever their clockwise holonomy classes differ; left-multiplying by
-    $Q_C^{\rm cw}$ refutes both equal normalized reduced densities and
-    proportionality of the global physical states. When $g\ne1$, $a\ne b$, and
-    $z\in\{a,b\}\setminus\{a',b'\}$ (or $a'=b'$), $H_{u^p}(z)\in\{g,g^{-1}\}$
-    is nontrivial while $H_{u^{p'}}(z)=1$.
+    plaquette $z$, giving $H_{k\cdot u}(z)=k(z)H_u(z)k(z)^{-1}$, which
+    preserves conjugacy class and triviality.
 \end{proof}
 
 \section{Open-boundary finite square-lattice flux strings}%

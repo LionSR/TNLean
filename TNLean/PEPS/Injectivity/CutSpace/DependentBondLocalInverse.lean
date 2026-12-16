@@ -89,6 +89,8 @@ theorem physicalMap_network [∀ v, Fintype (Phys v)]
   simp only [Finset.prod_mul_distrib]
   ring
 
+section FintypeG
+
 variable {G : Type*} [Group G] [Fintype G]
 attribute [local instance] Representation.invertibleFintypeCardComplex
 
@@ -108,8 +110,8 @@ theorem exists_physicalMap_to_representationAveragingSite [∀ v, Fintype (Phys 
   apply localSiteMap_family_injective tail head D
   intro v
   rw [localSiteMap_physicalMapSite, localSiteMap_representationAveragingSite]
-  change Matrix.toLin' (LinearMap.toMatrix' (L v)) ∘ₗ _ = _
-  rw [Matrix.toLin'_toMatrix', hL]
+  change (LinearMap.toMatrix' (L v)).mulVecLin ∘ₗ _ = _
+  rw [LinearMap.mulVecLin_toMatrix', hL]
 
 omit [Fintype Vertex] in
 /-- The original invariant tensors recover their coefficients from the local
@@ -123,8 +125,8 @@ theorem physicalMap_recover_representationAveragingSite
   apply localSiteMap_family_injective tail head D
   intro v
   rw [localSiteMap_physicalMapSite, localSiteMap_representationAveragingSite]
-  change Matrix.toLin' (LinearMap.toMatrix' (localSiteMap tail head D A v)) ∘ₗ _ = _
-  rw [Matrix.toLin'_toMatrix']
+  change (LinearMap.toMatrix' (localSiteMap tail head D A v)).mulVecLin ∘ₗ _ = _
+  rw [LinearMap.mulVecLin_toMatrix']
   exact LinearMap.ext (apply_averageMap_of_forall_comp_eq (hA v))
 
 /-- One product of local inverses transports every cut with exactly the same boundary. -/
@@ -231,5 +233,27 @@ theorem averagingProjector_network_identitySite
     funext v η s
     simp [physicalMapSite, identitySite, representationAveragingSite]
   rw [averagingProjector, physicalMap_network, hid]
+
+end FintypeG
+
+/-- Local invariant tensors identify vertex-gauge-related inserted networks,
+with each edge's own representation and each site's own physical alphabet.
+Source: SCP10, Definition 5.1(i) and equation `eq:2d:move-strings`. -/
+theorem network_vertexGauge_of_invariant {G : Type*} [Group G] [Finite G]
+    (U : (e : Edge) → G →* Matrix (D e) (D e) ℂ)
+    (A : (v : Vertex) → LocalConfig tail head D v → Phys v → ℂ)
+    (hA : ∀ v g, localSiteMap tail head D A v ∘ₗ
+      incidentRepresentation tail head D U v g = localSiteMap tail head D A v)
+    (p : Edge → G) (q : Vertex → G) :
+    network tail head D A (fun e ↦ U e (q (head e) * p e * (q (tail e))⁻¹)) =
+      network tail head D A (fun e ↦ U e (p e)) := by
+  let _ := Fintype.ofFinite G
+  let F := fun v ↦ LinearMap.toMatrix' (localSiteMap tail head D A v)
+  have hrec : physicalMapSite tail head D F (averagingSite tail head D U) = A :=
+    physicalMap_recover_representationAveragingSite tail head D _ A hA
+  rw [← hrec, ← physicalMap_network, ← physicalMap_network]
+  apply congrArg (Matrix.piKronecker F).mulVecLin
+  funext σ
+  exact network_averagingSite_vertexGauge tail head D U p q σ
 
 end TNLean.PEPS.DependentBondNetwork

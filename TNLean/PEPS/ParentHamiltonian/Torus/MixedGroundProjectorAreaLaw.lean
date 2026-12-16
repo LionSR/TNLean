@@ -10,7 +10,7 @@ import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
 import QICLean.Channel.Twirl.ComplementaryWeylTwirl
 import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
 import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusRegularParentGroundSpace
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorSupport
 
 /-!

@@ -15,14 +15,12 @@ import TNLean.PEPS.Injectivity.TorusSector.RegularGInjectiveTorus
 import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
 import TNLean.PEPS.Injectivity.TorusSector.RegularTorusSectors
-import TNLean.PEPS.Injectivity.TorusSector.TorusAveragingGInjectiveSite
 import TNLean.PEPS.Injectivity.TorusSector.TorusBondClosureSeamMovement
 import TNLean.PEPS.Injectivity.TorusSector.TorusBondFlatConnection
 import TNLean.PEPS.Injectivity.TorusSector.TorusDualCollar
 import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
 import TNLean.PEPS.Injectivity.TorusSector.TorusDualOpenDeformation
 import TNLean.PEPS.Injectivity.TorusSector.TorusFlatConnectionGauge
-import TNLean.PEPS.Injectivity.TorusSector.TorusGraphSeamGauge
 import TNLean.PEPS.Injectivity.TorusSector.TorusGroupGaugeContraction
 import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExpansion
 import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExtraction

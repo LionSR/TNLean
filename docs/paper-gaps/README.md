@@ -1866,7 +1866,7 @@ deciders for arbitrary finite supports on positive-period tori, physical
 Wilson-loop and annular reduced-density obstructions
 (`TorusRestrictedHomotopyObstruction.lean`, `TorusDualPresentation.lean`,
 `TorusDualHomotopyDecision.lean`, `TorusAnnularFluxObstruction.lean`),
-endpoint immobility on periodic tori (`TorusDualFluxDetection.lean`), and
+endpoint immobility on periodic tori (`Labelled/TorusLabelledFluxDetection.lean`), and
 genuine open-boundary square-lattice dual-string homotopy, deformation
 invariance with arbitrary correlated boundary tensors, endpoint immobility,
 explicit open `7 × 7` annular obstruction, planar avoiding-detour existence

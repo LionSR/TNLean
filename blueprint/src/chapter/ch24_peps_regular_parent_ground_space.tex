@@ -27,11 +27,10 @@
 
 \begin{lemma}[Full regular torus parent ground space]%
     \label{thm:peps_regular_torus_parent_ground_space}
-    \lean{TNLean.PEPS.IsGInjective.commutingClosureSpan_le_torusParentKernel,
-        TNLean.PEPS.IsGInjective.torusParentKernel_eq_commutingClosureSpan,
+    \lean{TNLean.PEPS.IsGInjective.torusParentKernel_eq_commutingClosureSpan,
         TNLean.PEPS.IsGInjective.finrank_torusParentKernel}
     \leanok
-    \uses{thm:peps_torus_plaquette_realization,thm:peps_regular_closure_parent_constraint,thm:peps_regular_torus_parent_spanning,thm:peps_g_injective_closure_dimension}
+    \uses{thm:peps_torus_labelled_parent_ground_space,lem:peps_torus_labelled_plaquette_projector}
     Let $A$ be regular $G$-injective on a native torus with both
     periods at least three. For each native plaquette $R_v$, let
     $P_v\ge0$ have kernel equal to the image of the regional PEPS map,

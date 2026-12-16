@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusDualFluxDetection
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
 import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxCollarAvoidance
 import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity
 import TNLean.PEPS.Injectivity.Regular.RegularFluxTwistDensity
@@ -172,8 +172,14 @@ theorem IsGIsometric.torusClosedFlux_normalized_density_eq_vacuum
       simp [torusClosureSuperpositionCut, pairs, μ]
     have hne : torusClosureSuperpositionCut A pairs μ R ≠ 0 := by
       intro hz
-      apply hA.torusDualFlux_cutMatrix_ne_zero s q R
-      rw [← hM, hz]
+      have hEq : torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels s q) R =
+          torusLabelledRegularPhysicalCutMatrix A (torusDualFluxLabels s q) R := by
+        ext σ τ
+        exact (torusLabelledNetworkState_eq_torusBondNetwork A
+          (torusLabelledBondMatrix (leftRegularMatrix G) (torusDualFluxLabels s q))
+          (assembleRegionσ R σ τ)).symm
+      apply hA.toIsGInjective.torusLabelledRegular_cutMatrix_ne_zero (torusDualFluxLabels s q) R
+      rw [← hEq, ← hM, hz]
       rfl
     have hd := hρ pairs (fun _ ↦ huv) μ hne
     simpa only [hM] using hd.2.1
@@ -196,10 +202,10 @@ private theorem graph_labels_central (t : TorusBondLabels width height G)
   unfold torusGraphRegularLabels
   cases he : torusEdgeEquiv.symm f with
   | inl v =>
-    change Commute (if f.1.1 = v then t.1 v else (t.1 v)⁻¹) x
+    change Commute (if f.val.1 = v then t.1 v else (t.1 v)⁻¹) x
     split_ifs <;> first | exact hh v x | exact (hh v x).inv_left
   | inr v =>
-    change Commute (if f.1.1 = v then (t.2 v)⁻¹ else t.2 v) x
+    change Commute (if f.val.1 = v then (t.2 v)⁻¹ else t.2 v) x
     split_ifs <;> first | exact hv v x | exact (hv v x).inv_left
 
 private theorem graph_labels_incident (R : Finset X) (t : TorusBondLabels width height G)
@@ -274,9 +280,20 @@ theorem IsGIsometric.torusCentralFlux_normalized_density_eq_vacuum
   rw [hcut] at hn
   have hnil : torusDualFluxLabels (1 : G) (.nil : TorusDualPath a a) = 1 := by
     ext v <;> simp [torusDualFluxLabels, torusFluxPowerLabels]
-  have hzero := hA.torusDualFlux_cutMatrix_ne_zero 1 (.nil : TorusDualPath a a) R
+  have hnz : ∀ (s : G) {c e : X} (r : TorusDualPath c e),
+      torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels s r) R ≠ 0 := by
+    intro s c e r
+    have hEq : torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels s r) R =
+        torusLabelledRegularPhysicalCutMatrix A (torusDualFluxLabels s r) R := by
+      ext σ τ
+      exact (torusLabelledNetworkState_eq_torusBondNetwork A
+        (torusLabelledBondMatrix (leftRegularMatrix G) (torusDualFluxLabels s r))
+        (assembleRegionσ R σ τ)).symm
+    rw [hEq]
+    exact hA.toIsGInjective.torusLabelledRegular_cutMatrix_ne_zero (torusDualFluxLabels s r) R
+  have hzero := hnz 1 (.nil : TorusDualPath a a)
   rw [hnil] at hzero
-  refine ⟨hA.torusDualFlux_cutMatrix_ne_zero g p R, hzero, hn, ?_⟩
+  refine ⟨hnz g p, hzero, hn, ?_⟩
   rw [hn]
 
 end CentralFluxDensity
@@ -502,7 +519,7 @@ theorem IsGIsometric.torusFlux_normalized_density_eq_vacuum_of_zero_crossing_con
       ((v ∈ R ∨ (v.1 + 1, v.2) ∈ R) → (torusDualPathCrossings p).1 v = 0) ∧
       ((v ∈ R ∨ (v.1, v.2 + 1) ∈ R) → (torusDualPathCrossings p).2 v = 0))
     (hc : ∃ o : {v : X // v ∈ Finset.univ \ R},
-      ∀ v : {v : X // v ∈ Finset.univ \ R}, (∃ w ∈ R, (Γₜ).Adj v.1 w) →
+      ∀ v : {v : X // v ∈ Finset.univ \ R}, (∃ w ∈ R, (Γₜ).Adj v.val w) →
         ((torusDualZeroCrossingGraph p).induce
           ((Finset.univ \ R : Finset X) : Set X)).Reachable o v) :
     let M := torusBondRegularPhysicalCutMatrix A (torusDualFluxLabels g p) R

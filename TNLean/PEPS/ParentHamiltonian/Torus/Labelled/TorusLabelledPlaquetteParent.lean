@@ -6,8 +6,8 @@ Authors: TNLean contributors
 import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
 import TNLean.PEPS.Injectivity.TorusSector.TorusDualOpenDeformation
 import TNLean.PEPS.Graph.Walk.TorusDualHomotopyAvoidance
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxStringLocalParent
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusDualFluxDetection
+import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
+import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
 import TNLean.PEPS.Injectivity.Closure.TorusGClosure
 import TNLean.PEPS.Injectivity.TorusSector.TorusBondClosureSeamMovement
 import QICLean.Analysis.Projection.MatrixStarProjection
@@ -176,8 +176,8 @@ def torusLabelledPlaquetteCorner (q : TV) :
         | 1 => ⟨(q.1 + 1, q.2), by simp [torusLabelledPlaquetteRegion]⟩
         | 2 => ⟨(q.1 + 1, q.2 + 1), by simp [torusLabelledPlaquetteRegion]⟩
         | 3 => ⟨(q.1, q.2 + 1), by simp [torusLabelledPlaquetteRegion]⟩
-  invFun v := if v.1.1 = q.1 then (if v.1.2 = q.2 then 0 else 3)
-    else (if v.1.2 = q.2 then 1 else 2)
+  invFun v := if v.val.1 = q.1 then (if v.val.2 = q.2 then 0 else 3)
+    else (if v.val.2 = q.2 then 1 else 2)
   left_inv i := by fin_cases i <;> simp
   right_inv v := by
     obtain ⟨⟨vx, vy⟩, hv⟩ := v
@@ -202,8 +202,8 @@ def torusLabelledPlaquetteBondEquiv (q : TV) :
         | 1 => ⟨((q.1 + 1, q.2), true), by simp [torusLabelledPlaquetteBonds]⟩
         | 2 => ⟨((q.1, q.2 + 1), false), by simp [torusLabelledPlaquetteBonds]⟩
         | 3 => ⟨((q.1, q.2), true), by simp [torusLabelledPlaquetteBonds]⟩
-  invFun e := if e.1.2 then (if e.1.1.1 = q.1 then 3 else 1)
-    else (if e.1.1.2 = q.2 then 0 else 2)
+  invFun e := if e.val.2 then (if e.val.1.1 = q.1 then 3 else 1)
+    else (if e.val.1.2 = q.2 then 0 else 2)
   left_inv i := by fin_cases i <;> simp
   right_inv e := by
     obtain ⟨e, he⟩ := e
@@ -377,10 +377,10 @@ private theorem zmod_add_two_ne {n : ℕ} [NeZero n] [Fact (2 < n)] (a : ZMod n)
   fun h ↦ zmod_sub_one_ne_add_one (a + 1) (by rw [add_sub_cancel_right]; exact h.symm)
 
 private theorem bondToSimpleEdge_endpoints (e : TB) :
-    ((bondToSimpleEdge e).1.1 = torusLabelledBondTail e ∧
-      (bondToSimpleEdge e).1.2 = torusLabelledBondHead e) ∨
-    ((bondToSimpleEdge e).1.1 = torusLabelledBondHead e ∧
-      (bondToSimpleEdge e).1.2 = torusLabelledBondTail e) := by
+    ((bondToSimpleEdge e).val.1 = torusLabelledBondTail e ∧
+      (bondToSimpleEdge e).val.2 = torusLabelledBondHead e) ∨
+    ((bondToSimpleEdge e).val.1 = torusLabelledBondHead e ∧
+      (bondToSimpleEdge e).val.2 = torusLabelledBondTail e) := by
   rcases e with ⟨⟨x, y⟩, b⟩; cases b
   · exact ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right x y)
   · exact (ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up x y)).symm
@@ -393,11 +393,11 @@ private theorem mem_plaq_iff (qx : ZMod width) (qy : ZMod height) (u : ZMod widt
     mem_torusLabelledPlaquetteRegion_iff]
 
 private theorem bondToSimpleEdge_internal_iff (q : TV) (e : TB) :
-    ((bondToSimpleEdge e).1.1 ∈ torusPlaquetteRegion q ∧
-        (bondToSimpleEdge e).1.2 ∈ torusPlaquetteRegion q) ↔
+    ((bondToSimpleEdge e).val.1 ∈ torusPlaquetteRegion q ∧
+        (bondToSimpleEdge e).val.2 ∈ torusPlaquetteRegion q) ↔
       e ∈ torusLabelledPlaquetteBonds q := by
-  rw [show ((bondToSimpleEdge e).1.1 ∈ torusPlaquetteRegion q ∧
-      (bondToSimpleEdge e).1.2 ∈ torusPlaquetteRegion q) ↔
+  rw [show ((bondToSimpleEdge e).val.1 ∈ torusPlaquetteRegion q ∧
+      (bondToSimpleEdge e).val.2 ∈ torusPlaquetteRegion q) ↔
       (torusLabelledBondTail e ∈ torusPlaquetteRegion q ∧
       torusLabelledBondHead e ∈ torusPlaquetteRegion q) by
     rcases bondToSimpleEdge_endpoints e with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
@@ -422,7 +422,7 @@ private theorem bondToSimpleEdge_internal_iff (q : TV) (e : TB) :
 
 private theorem bondToSimpleEdge_boundary_iff (q : TV) (e : TB) :
     ManyBody.IsRegionBoundaryEdge (torusPlaquetteRegion q) (bondToSimpleEdge e) ↔
-      ∃ p : Fin 4 × Fin 2, (labelledOuterBond q p).1 = e := by
+      ∃ p : Fin 4 × Fin 2, (labelledOuterBond q p).val = e := by
   rw [show ManyBody.IsRegionBoundaryEdge (torusPlaquetteRegion q) (bondToSimpleEdge e) ↔
       (torusLabelledBondTail e ∈ torusPlaquetteRegion q ∧
         torusLabelledBondHead e ∉ torusPlaquetteRegion q) ∨
@@ -458,15 +458,15 @@ private theorem bondToSimpleEdge_boundary_iff (q : TV) (e : TB) :
           hx0, hy0, zmod_sub_one_ne_add_one, zmod_add_two_ne]
 
 private def simplePlaquetteInternalEquiv (q : TV) :
-    Fin 4 ≃ {e : ManyBody.Edge Γₜ // e.1.1 ∈ torusPlaquetteRegion q ∧
-      e.1.2 ∈ torusPlaquetteRegion q} :=
+    Fin 4 ≃ {e : ManyBody.Edge Γₜ // e.val.1 ∈ torusPlaquetteRegion q ∧
+      e.val.2 ∈ torusPlaquetteRegion q} :=
   (torusLabelledPlaquetteBondEquiv q).trans
     (Equiv.subtypeEquiv bondToSimpleEdge fun e ↦ (bondToSimpleEdge_internal_iff q e).symm)
 
 private def simplePlaquetteBoundaryEquiv (q : TV) :
     Fin 4 × Fin 2 ≃ {e : ManyBody.Edge Γₜ //
       ManyBody.IsRegionBoundaryEdge (torusPlaquetteRegion q) e} := by
-  refine Equiv.ofBijective (fun p ↦ ⟨bondToSimpleEdge (labelledOuterBond q p).1,
+  refine Equiv.ofBijective (fun p ↦ ⟨bondToSimpleEdge (labelledOuterBond q p).val,
     (bondToSimpleEdge_boundary_iff q _).mpr ⟨p, rfl⟩⟩) ⟨?_, fun ⟨e, he⟩ ↦ ?_⟩
   · rintro ⟨i1, i2⟩ ⟨j1, j2⟩ h
     have hij := bondToSimpleEdge.injective (Subtype.ext_iff.mp h); rcases q with ⟨qx, qy⟩
@@ -483,8 +483,8 @@ theorem mem_torusLabelledPlaquetteGroundSpace_iff_mem_regionGroundSpace
     {V : Type*} [Fintype V] {d : ℕ}
     (a : V → V → V → V → Fin d → ℂ) (q : TV)
     (ψ : RegionPhysicalConfig (d := d) (torusPlaquetteRegion q) → ℂ) :
-    (fun σ ↦ ψ (fun v ↦ σ ⟨v.1,
-        (torusLabelledPlaquetteRegion_eq_torusPlaquetteRegion q).symm ▸ v.2⟩)) ∈
+    (fun σ ↦ ψ (fun v ↦ σ ⟨v.val,
+        (torusLabelledPlaquetteRegion_eq_torusPlaquetteRegion q).symm ▸ v.property⟩)) ∈
         torusLabelledPlaquetteGroundSpace a q ↔
       ψ ∈ regionGroundSpace (groupBondTensor (torusNativeIncidentSite a))
         (torusPlaquetteRegion q) := by
@@ -506,30 +506,30 @@ theorem mem_torusLabelledPlaquetteGroundSpace_iff_mem_regionGroundSpace
     rw [graphOpenRegionNetwork_eq_sum_internal]; unfold torusLabelledPlaquetteOpenWeight
     refine Fintype.sum_equiv (eInt.arrowCongr (Equiv.refl V)) _ _ fun x ↦
       Fintype.prod_equiv ((torusLabelledPlaquetteCorner q).trans eSub.symm) _ _ fun i ↦ ?_
-    have hI {j : Fin 4} {e : ManyBody.Edge Γₜ} (he : (eInt j).1 = e)
+    have hI {j : Fin 4} {e : ManyBody.Edge Γₜ} (he : (eInt j).val = e)
         (h : ManyBody.IsRegionIncidentEdge (torusPlaquetteRegion q) e) :
         (graphRegionIncidentConfigEquiv (torusPlaquetteRegion q)).symm
             ((eInt.arrowCongr (Equiv.refl V)) x, θ) ⟨e, h⟩ = x j := by
       subst he; simpa [eInt] using (graphRegionIncidentConfigEquiv_apply_internal _
         ((graphRegionIncidentConfigEquiv _).symm ((eInt.arrowCongr (Equiv.refl V)) x, θ))
         (eInt j)).symm
-    have hB {p : Fin 4 × Fin 2} {e : ManyBody.Edge Γₜ} (he : (eBdy p).1 = e)
+    have hB {p : Fin 4 × Fin 2} {e : ManyBody.Edge Γₜ} (he : (eBdy p).val = e)
         (h : ManyBody.IsRegionIncidentEdge (torusPlaquetteRegion q) e) :
         (graphRegionIncidentConfigEquiv (torusPlaquetteRegion q)).symm
             ((eInt.arrowCongr (Equiv.refl V)) x, θ) ⟨e, h⟩ = θ (eBdy p) := by
       subst he; simpa using (graphRegionIncidentConfigEquiv_apply_boundary _
         ((graphRegionIncidentConfigEquiv _).symm ((eInt.arrowCongr (Equiv.refl V)) x, θ))
         (eBdy p)).symm
-    have hL0 : (eInt 0).1 = torusLeftEdge (q.1 + 1, q.2) := by
+    have hL0 : (eInt 0).val = torusLeftEdge (q.1 + 1, q.2) := by
       change torusRightEdge (q.1, q.2) = torusRightEdge (q.1 + 1 - 1, q.2)
       rw [add_sub_cancel_right]
-    have hD1 : (eInt 1).1 = torusDownEdge (q.1 + 1, q.2 + 1) := by
+    have hD1 : (eInt 1).val = torusDownEdge (q.1 + 1, q.2 + 1) := by
       change torusUpEdge (q.1 + 1, q.2) = torusUpEdge (q.1 + 1, q.2 + 1 - 1)
       rw [add_sub_cancel_right]
-    have hL2 : (eInt 2).1 = torusLeftEdge (q.1 + 1, q.2 + 1) := by
+    have hL2 : (eInt 2).val = torusLeftEdge (q.1 + 1, q.2 + 1) := by
       change torusRightEdge (q.1, q.2 + 1) = torusRightEdge (q.1 + 1 - 1, q.2 + 1)
       rw [add_sub_cancel_right]
-    have hD3 : (eInt 3).1 = torusDownEdge (q.1, q.2 + 1) := by
+    have hD3 : (eInt 3).val = torusDownEdge (q.1, q.2 + 1) := by
       change torusUpEdge (q.1, q.2) = torusUpEdge (q.1, q.2 + 1 - 1); rw [add_sub_cancel_right]
     rw [show eReg σ (((torusLabelledPlaquetteCorner q).trans eSub.symm) i) =
       σ (torusLabelledPlaquetteCorner q i) by simp [eReg, Equiv.piCongrLeft']]
@@ -568,7 +568,7 @@ private theorem place_eq_of_region_eq {d : ℕ} {R₁ R₂ : Finset TV} (hR : R�
     (S₁ : Submodule ℂ (RegionPhysicalConfig (d := d) R₁ → ℂ))
     (S₂ : Submodule ℂ (RegionPhysicalConfig (d := d) R₂ → ℂ))
     (hS : ∀ ψ : RegionPhysicalConfig (d := d) R₂ → ℂ,
-      (fun σ ↦ ψ (fun v ↦ σ ⟨v.1, hR.symm ▸ v.2⟩)) ∈ S₁ ↔ ψ ∈ S₂) :
+      (fun σ ↦ ψ (fun v ↦ σ ⟨v.val, hR.symm ▸ v.property⟩)) ∈ S₁ ↔ ψ ∈ S₂) :
     ManyBody.place (X := fun _ ↦ Fin _) R₁
       ((S₁.map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)ᗮ.starProjectionMatrix) =
     ManyBody.place (X := fun _ ↦ Fin _) R₂
@@ -642,8 +642,8 @@ omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
 private theorem outside_bond_not_mem_plaquette (q v : TV)
     (hv : v ∉ torusLabelledPlaquetteRegion q)
     (p : IncidentEndpoint (torusLabelledBondTail (width := width) (height := height))
-      torusLabelledBondHead v) : p.1.1 ∉ torusLabelledPlaquetteBonds q := by
-  intro he; apply hv; rw [← p.2]; rcases p with ⟨⟨e, b⟩, _⟩
+      torusLabelledBondHead v) : p.val.1 ∉ torusLabelledPlaquetteBonds q := by
+  intro he; apply hv; rw [← p.property]; rcases p with ⟨⟨e, b⟩, _⟩
   simp only [torusLabelledPlaquetteBonds, Finset.mem_insert, Finset.mem_singleton] at he
   rcases he with rfl | rfl | rfl | rfl <;> cases b <;>
     simp [endpointVertex, torusLabelledBondHead, torusLabelledBondTail,
@@ -671,14 +671,14 @@ theorem torusLabelledNetworkState_slice_mem_plaquetteGroundSpace_of_internal_eq_
   let extVal (ζ : {e : TB // e ∉ torusLabelledPlaquetteBonds q} → V × V)
       (v : {v : TV // v ∉ torusLabelledPlaquetteRegion q})
       (p : IncidentEndpoint (torusLabelledBondTail (width := width) (height := height))
-        torusLabelledBondHead v.1) : V :=
-    let pr := ζ ⟨p.1.1, outside_bond_not_mem_plaquette q v.1 v.2 p⟩
-    if p.1.2 then pr.1 else pr.2
+        torusLabelledBondHead v.val) : V :=
+    let pr := ζ ⟨p.val.1, outside_bond_not_mem_plaquette q v.val v.property p⟩
+    if p.val.2 then pr.1 else pr.2
   let coeff (ζ : {e : TB // e ∉ torusLabelledPlaquetteBonds q} → V × V) : ℂ :=
-    (∏ e : {e : TB // e ∉ torusLabelledPlaquetteBonds q}, O e.1 (ζ e).1 (ζ e).2) *
+    (∏ e : {e : TB // e ∉ torusLabelledPlaquetteBonds q}, O e.val (ζ e).1 (ζ e).2) *
       ∏ v : {v : TV // v ∉ torusLabelledPlaquetteRegion q},
-        let c := torusLocalTupleEquiv v.1 (extVal ζ v)
-        a c.1 c.2.1 c.2.2.1 c.2.2.2 (τ ⟨v.1, by simp [v.2]⟩)
+        let c := torusLocalTupleEquiv v.val (extVal ζ v)
+        a c.1 c.2.1 c.2.2.1 c.2.2.2 (τ ⟨v.val, by simp [v.property]⟩)
   suffices heq : (fun σ ↦ torusLabelledNetworkState a O
         (assembleRegionσ (torusLabelledPlaquetteRegion q) σ τ)) =
       ∑ ζ, coeff ζ • torusLabelledPlaquetteOpenWeight a q (labelledOuterBoundary q ζ) by
@@ -690,17 +690,17 @@ theorem torusLabelledNetworkState_slice_mem_plaquetteGroundSpace_of_internal_eq_
   refine Finset.sum_congr rfl fun ζ _ ↦ ?_
   have hbw (ξ : Fin 4 → V × V) : bondWeight (fun _ : TB ↦ V) O (eSplit.symm (ξ, ζ)) =
       (∏ i : Fin 4, (1 : Matrix V V ℂ) (ξ i).1 (ξ i).2) *
-        ∏ e : {e : TB // e ∉ torusLabelledPlaquetteBonds q}, O e.1 (ζ e).1 (ζ e).2 := by
+        ∏ e : {e : TB // e ∉ torusLabelledPlaquetteBonds q}, O e.val (ζ e).1 (ζ e).2 := by
     unfold bondWeight
     rw [← Fintype.prod_subtype_mul_prod_subtype (· ∈ torusLabelledPlaquetteBonds q)]; congr 1
     · rw [Subsingleton.elim (Subtype.fintype _) (Finset.Subtype.fintype _), ← eInt.prod_comp]
       refine Finset.prod_congr rfl fun i _ ↦ ?_
-      rw [hO (eInt i).1 (eInt i).2,
-        show eSplit.symm (ξ, ζ) ((eInt i).1, true) = (ξ i).1 by
-          simp [eSplit, endpointPairEquiv, (eInt i).2],
-        show eSplit.symm (ξ, ζ) ((eInt i).1, false) = (ξ i).2 by
-          simp [eSplit, endpointPairEquiv, (eInt i).2]]
-    · exact Finset.prod_congr rfl fun e _ ↦ by simp [eSplit, endpointPairEquiv, e.2]
+      rw [hO (eInt i).val (eInt i).property,
+        show eSplit.symm (ξ, ζ) ((eInt i).val, true) = (ξ i).1 by
+          simp [eSplit, endpointPairEquiv, (eInt i).property],
+        show eSplit.symm (ξ, ζ) ((eInt i).val, false) = (ξ i).2 by
+          simp [eSplit, endpointPairEquiv, (eInt i).property]]
+    · exact Finset.prod_congr rfl fun e _ ↦ by simp [eSplit, endpointPairEquiv, e.property]
   simp_rw [hbw]; let ePair := Equiv.arrowProdEquivProdArrow (Fin 4) (fun _ ↦ V) (fun _ ↦ V)
   rw [← ePair.symm.sum_comp, Fintype.sum_prod_type]
   simp only [ePair, Equiv.arrowProdEquivProdArrow, Equiv.coe_fn_symm_mk, Matrix.one_apply,
@@ -715,19 +715,19 @@ theorem torusLabelledNetworkState_slice_mem_plaquetteGroundSpace_of_internal_eq_
     (∏ i : Fin 4, let c := plaquetteCornerTuple (labelledOuterBoundary q ζ) x i
       a c.1 c.2.1 c.2.2.1 c.2.2.2 (σ (torusLabelledPlaquetteCorner q i))) *
     ∏ v : {v : TV // v ∉ torusLabelledPlaquetteRegion q},
-      let c := torusLocalTupleEquiv v.1 (extVal ζ v)
-      a c.1 c.2.1 c.2.2.1 c.2.2.2 (τ ⟨v.1, by simp [v.2]⟩) by
+      let c := torusLocalTupleEquiv v.val (extVal ζ v)
+      a c.1 c.2.1 c.2.2.1 c.2.2.2 (τ ⟨v.val, by simp [v.property]⟩) by
     rw [← Fintype.prod_subtype_mul_prod_subtype (· ∈ torusLabelledPlaquetteRegion q)]; congr 1
     · rw [Subsingleton.elim (Subtype.fintype _) (Finset.Subtype.fintype _),
         ← (torusLabelledPlaquetteCorner q).prod_comp]
       refine Finset.prod_congr rfl fun i _ ↦ ?_
       rw [assembleRegionσ_mem (torusLabelledPlaquetteRegion q) σ τ _,
         torusLabelledSiteTensor_endpointSiteEquiv]
-      have hIn (j : Fin 4) (b : Bool) : βx ((eInt j).1, b) = x j := by
-        cases b <;> simp [βx, eSplit, endpointPairEquiv, (eInt j).2]
-      have hOut (p : Fin 4 × Fin 2) (b : Bool) : βx ((labelledOuterBond q p).1, b) =
+      have hIn (j : Fin 4) (b : Bool) : βx ((eInt j).val, b) = x j := by
+        cases b <;> simp [βx, eSplit, endpointPairEquiv, (eInt j).property]
+      have hOut (p : Fin 4 × Fin 2) (b : Bool) : βx ((labelledOuterBond q p).val, b) =
           if b then (ζ (labelledOuterBond q p)).1 else (ζ (labelledOuterBond q p)).2 := by
-        cases b <;> simp [βx, eSplit, endpointPairEquiv, (labelledOuterBond q p).2]
+        cases b <;> simp [βx, eSplit, endpointPairEquiv, (labelledOuterBond q p).property]
       have hsx : q.1 + 1 - 1 = q.1 := add_sub_cancel_right q.1 1
       have hsy : q.2 + 1 - 1 = q.2 := add_sub_cancel_right q.2 1
       fin_cases i <;> dsimp only [torusLabelledPlaquetteCorner, Equiv.coe_fn_mk,
@@ -740,11 +740,11 @@ theorem torusLabelledNetworkState_slice_mem_plaquetteGroundSpace_of_internal_eq_
       · rw [hsy]
         exact congr_site4 a (hOut (3, 0) true) (hIn 2 false) (hIn 3 false) (hOut (3, 1) true)
     · refine Finset.prod_congr rfl fun v _ ↦ ?_
-      rw [assembleRegionσ_notMem (torusLabelledPlaquetteRegion q) σ τ ⟨v.1, by simp [v.2]⟩]
+      rw [assembleRegionσ_notMem (torusLabelledPlaquetteRegion q) σ τ ⟨v.val, by simp [v.property]⟩]
       have hcfg : endpointSiteEquiv torusLabelledBondTail torusLabelledBondHead (fun _ ↦ V)
-          βx v.1 = extVal ζ v := by
+          βx v.val = extVal ζ v := by
         funext ⟨⟨e, b⟩, he⟩
-        have hp := outside_bond_not_mem_plaquette q v.1 v.2 ⟨(e, b), he⟩
+        have hp := outside_bond_not_mem_plaquette q v.val v.property ⟨(e, b), he⟩
         cases b <;> simp [endpointSiteEquiv, βx, eSplit, endpointPairEquiv, extVal, hp]
       simp only [torusLabelledSiteTensor, hcfg]]; dsimp only [coeff]; ring
 
