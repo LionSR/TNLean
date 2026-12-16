@@ -103,9 +103,8 @@ sector weights $\mu_{j,q}$ and coefficients $c_N^{(j)} = \sum_q \mu_{j,q}^{\,N}$
 \end{proof}
 
 Two blocks are identified for canonical-form purposes when their MPV families
-differ by a scalar power. The next three definitions formalize this relation,
-the common cover it generates between two families, and the phase classes of a
-single family.
+differ by a scalar power. The next two definitions formalize this relation and
+the phase classes of a single family.
 
 \begin{definition}[MPV phase equivalence for nonzero-weight blocks]
     \label{def:mpv_block_phase_equiv}
@@ -116,18 +115,6 @@ single family.
     scalar $\zeta$ such that, for every positive system size~$N$ and every
     physical word, $V^{(N)}(B)_\sigma=\zeta^N V^{(N)}(A)_\sigma$.
     The two bond dimensions are allowed to differ.
-\end{definition}
-
-\begin{definition}[Common MPV phase cover]
-    \label{def:mpv_common_phase_cover}
-    \lean{MPSTensor.MPVCommonPhaseCover}
-    \leanok
-    \uses{def:mpv_block_phase_equiv}
-    For two finite nonzero-weight block families, a common MPV phase cover consists of a third
-    finite family of blocks, a map from each nonzero-weight block family onto that common
-    family, and MPV-phase equivalences between each block and its common
-    representative. Both maps are required to be surjective, so the common family
-    contains no unused representative.
 \end{definition}
 
 \begin{definition}[MPV phase classes]%

@@ -85,11 +85,12 @@ powers, without invoking the convergence of any quantity indexed by $N$.
 
 The auxiliary one-copy counterpart used in the separated-block route was the
 normal canonical form structure with BNT separation.\footnote{%
-    Former formal structure: \texttt{MPSTensor.IsNormalCanonicalFormBNT}, now
-    deleted; separated-block statements take gauge-phase separation of normal
-    blocks as an explicit hypothesis. The ordering condition is the field
-    \leanid{MPSTensor.HasOrderedNonzeroWeights.mu_antitone} in
-    \path{TNLean/MPS/CanonicalForm/BNT/Construction.lean}.}
+    Former formal structures: \texttt{MPSTensor.IsNormalCanonicalFormBNT} and
+    \texttt{MPSTensor.HasOrderedNonzeroWeights} (including its field
+    \texttt{MPSTensor.HasOrderedNonzeroWeights.mu\_antitone}), both now
+    deleted from \path{TNLean/MPS/CanonicalForm/BNT/Construction.lean};
+    separated-block statements take gauge-phase separation of normal blocks as
+    an explicit hypothesis.}
 Its data include a weight family $\mu:\mathrm{Fin}\,r\to\C$ whose moduli are
 non-increasing, nonzero weights $\mu_k\neq 0$, and blockwise normality inherited
 from the underlying normal canonical form. Equal-modulus weights are allowed.
@@ -119,10 +120,11 @@ decomposition
 with $\eta_k$ on the unit circle. The one-copy separated structure does not
 combine this decomposition with the source's global weight normalization.
 The paper-faithful sector structure records that normalization separately.\footnote{%
-    The active one-copy definitions are \texttt{def:is\_normal\_canonical\_form}
+    The former one-copy definitions \texttt{def:is\_normal\_canonical\_form}
     and \texttt{def:normal\_cf\_bnt} in
-    \path{blueprint/src/chapter/ch09_canonical_normal_forms_and_support_auxiliary.tex},
-    lines 273--329. The phase--modulus decomposition appears in
+    \path{blueprint/src/chapter/ch09_canonical_normal_forms_and_support_auxiliary.tex}
+    have been retired in favor of \texttt{def:cpsv\_canonical\_form}. The
+    phase--modulus decomposition appears in
     \path{blueprint/src/chapter/ch09_canonical_forms_and_projectors_auxiliary.tex},
     lines 862--882. The normalized sector definition is
     \texttt{def:sector\_bnt\_cf} in
