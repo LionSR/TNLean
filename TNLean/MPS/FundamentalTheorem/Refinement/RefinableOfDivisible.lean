@@ -208,7 +208,7 @@ theorem isPRefinable_of_isPDivisibleChannel_of_injective
     obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hp.ne'
     intro X Y hXY
     apply hPowInjective
-    simp only [pow_succ, Module.End.mul_apply, hXY]
+    simp only [pow_succ, mul_apply_eq_comp, hXY]
   have hRank : Channel.choiRank F ≤ d := by
     calc
       Channel.choiRank F ≤ Channel.choiRank (F ^ p) :=
@@ -271,7 +271,7 @@ theorem _root_.TNLean.MPS.FundamentalTheorem.choiRank_le_pow_fin_two
       obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hp.ne'
       intro X Y hXY
       apply hPowInj
-      simp only [pow_succ, Module.End.mul_apply, hXY]
+      simp only [pow_succ, mul_apply_eq_comp, hXY]
     exact choiRank_le_pow_of_injective hF.cp hInj hp
   by_cases hRank : choiRank F ≤ 2
   · omega
@@ -317,6 +317,79 @@ theorem isPRefinable_of_isPDivisibleChannel_fin_two
       _ ≤ d := Channel.choiRank_le_of_hasKrausCard ⟨B, by intro X; simp⟩
   exact isPRefinable_of_channel_root_hasKrausRankLE B hp F hpow
     ⟨Channel.choiRank F, hRank, Channel.hasKrausCard_choiRank_of_cp hF.cp⟩
+
+end MPSTensor
+
+end
+
+section
+
+/-!
+## Refinement from an invertible element in a root word span
+
+An invertible element of the length-\(p-1\) word span of a tensor root
+forces its Kraus rank to be at most the Kraus rank of its \(p\)-th power.
+This gives a sufficient condition for the reverse direction of
+arXiv:1708.00029, Theorem 4.1, converse paragraph, lines 812--818.
+-/
+
+open scoped Matrix
+
+namespace MPSTensor
+
+variable {d r D : ℕ}
+
+/-- An invertible element of a selected root's length-\(p-1\) word span
+bounds the root's Choi rank by the Choi rank of the target transfer map.
+Source context: arXiv:1708.00029, Theorem 4.1, converse, lines 812--818. -/
+theorem choiRank_transferMap_le_of_isUnit_mem_root_wordSpan_pred
+    (B : MPSTensor d D) (A : MPSTensor r D) {p : ℕ} (hp : 0 < p)
+    (hpow : Kraus.mapLM B = (Kraus.mapLM A) ^ p)
+    {X : Matrix (Fin D) (Fin D) ℂ}
+    (hX : X ∈ Kraus.wordSpan A (p - 1)) (hUnit : IsUnit X) :
+    Channel.choiRank (Kraus.mapLM A) ≤
+      Channel.choiRank (Kraus.mapLM B) := by
+  have hBblock : Kraus.mapLM B = Kraus.mapLM (Kraus.block A p) := by
+    rw [Kraus.transferMap_block]
+    exact hpow
+  calc
+    Channel.choiRank (Kraus.mapLM A) =
+        Module.finrank ℂ (Kraus.wordSpan A 1) :=
+      Channel.choiRank_mapLM_eq_finrank_wordSpan_one A
+    _ ≤ Module.finrank ℂ (Kraus.wordSpan A p) :=
+      Kraus.wordSpan_one_finrank_le_of_isUnit_mem_wordSpan_pred A hp hX hUnit
+    _ = Channel.choiRank (Kraus.mapLM (Kraus.block A p)) := by
+      rw [Channel.choiRank_mapLM_eq_finrank_wordSpan_one, Kraus.wordSpan_block_one]
+    _ = Channel.choiRank (Kraus.mapLM B) := by
+      rw [hBblock]
+
+/-- A tensor root on any finite alphabet gives a \(p\)-refinement when its
+length-\(p-1\) word span contains an invertible matrix.
+
+**Scope restriction (selected root):** The chosen root has an invertible
+element in its length-\(p-1\) word span. The existence of such a root is
+not asserted by channel divisibility alone; see
+`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
+
+Source context: arXiv:1708.00029, Theorem 4.1, converse, lines 812--818. -/
+theorem isPRefinable_of_root_isUnit_mem_wordSpan_pred
+    (B : MPSTensor d D) (A : MPSTensor r D) {p : ℕ} (hp : 0 < p)
+    (hpow : Kraus.mapLM B = (Kraus.mapLM A) ^ p)
+    {X : Matrix (Fin D) (Fin D) ℂ}
+    (hX : X ∈ Kraus.wordSpan A (p - 1)) (hUnit : IsUnit X) :
+    IsPRefinable B p := by
+  have hRankA : Channel.choiRank (Kraus.mapLM A) ≤ d :=
+    (choiRank_transferMap_le_of_isUnit_mem_root_wordSpan_pred B A hp hpow hX hUnit).trans
+      (Channel.choiRank_le_of_hasKrausCard
+        (T := Kraus.mapLM B) (r := d)
+        ⟨B, by intro Y; simp⟩)
+  have hCP : IsCPMap (Kraus.mapLM A) :=
+    ⟨r, A, by intro Y; simp⟩
+  have hBound : Channel.HasKrausRankLE (Kraus.mapLM A) d :=
+    ⟨Channel.choiRank (Kraus.mapLM A), hRankA,
+      Channel.hasKrausCard_choiRank_of_cp hCP⟩
+  exact isPRefinable_of_channel_root_hasKrausRankLE
+    B hp (Kraus.mapLM A) hpow hBound
 
 end MPSTensor
 

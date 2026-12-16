@@ -7,7 +7,7 @@ import TNLean.MPS.Tensor.GroundSpace.BoundaryOverlap
 import Mathlib.GroupTheory.OrderOfElement
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BNTBlockDiagonalBoundaryClosing
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-import TNLean.MPS.CanonicalForm.BlockSeparation.BlockWordSpanPropagation
+import TNLean.MPS.CanonicalForm.BlockSeparation.Selectors
 import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockWordSpanNormalization
 import QICLean.Spectral.Gap.WeightedPositiveKernel

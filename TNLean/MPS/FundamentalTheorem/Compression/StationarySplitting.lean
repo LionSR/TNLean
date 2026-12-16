@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.NormalBlocks.FaithfulStationaryClosure
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
 import TNLean.MPS.FundamentalTheorem.Compression.Splitting
 import QICLean.Analysis.Projection.MatrixStarProjection
 
@@ -139,11 +139,11 @@ theorem exists_fusionTensors_of_leftCanonical_of_posDef_fixedPoint
       Matrix.trace (Kraus.evalWord B w) = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w))
     (hB : IsLeftCanonical B) {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
     (hFix : Kraus.map B ρ = ρ) :
-    ∃ (left : ∀ s : {s // s ∈ S}, Matrix (Fin (dim s.1)) (Fin D) ℂ)
-      (right : ∀ s : {s // s ∈ S}, Matrix (Fin D) (Fin (dim s.1)) ℂ),
-      (∀ s, MPTensor.IsReduction B (C s.1) (left s) (right s)) ∧
-      (∀ (i : Fin d) (s : {s // s ∈ S}), B i * right s = right s * C s.1 i) ∧
-      (∀ (i : Fin d) (s : {s // s ∈ S}), left s * B i = C s.1 i * left s) ∧
+    ∃ (left : ∀ s : {s // s ∈ S}, Matrix (Fin (dim s.val)) (Fin D) ℂ)
+      (right : ∀ s : {s // s ∈ S}, Matrix (Fin D) (Fin (dim s.val)) ℂ),
+      (∀ s, MPTensor.IsReduction B (C s.val) (left s) (right s)) ∧
+      (∀ (i : Fin d) (s : {s // s ∈ S}), B i * right s = right s * C s.val i) ∧
+      (∀ (i : Fin d) (s : {s // s ∈ S}), left s * B i = C s.val i * left s) ∧
       (∀ s t : {s // s ∈ S}, s ≠ t → left s * right t = 0) := by
   classical
   obtain ⟨P, hP⟩ :=

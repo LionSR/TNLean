@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.BNT.Construction
-import TNLean.MPS.CanonicalForm.BNT.Grouping
 import TNLean.MPS.CanonicalForm.BNT.PhaseCover
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import TNLean.MPS.Tensor.BondReindex
@@ -16,9 +15,10 @@ import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 # Phase-class BNT sector data
 
 This file builds BNT sector decompositions by quotienting a family of primitive
-irreducible blocks by MPV phase equivalence.  It proves the representative
-overlap data and transports finite-length MPV span identities through the chosen
-phase classes.
+irreducible blocks by MPV phase equivalence, and also provides the granular
+one-sector-per-block decomposition `trivialSectorDecomp`.  It proves the
+representative overlap data and transports finite-length MPV span identities
+through the chosen phase classes.
 -/
 
 open MPTensor
@@ -28,6 +28,57 @@ open Filter
 namespace MPSTensor
 
 variable {α : Type*} [Fintype α]
+
+/-! ### Granular one-sector-per-block decomposition -/
+
+/-- **One-sector-per-block `SectorDecomposition`.**
+
+Forms from a block family `(μ, blocks)` a `SectorDecomposition` with `copies j = 1`
+for every `j`.  Each input block becomes its own sector basis tensor with sector
+weight `μ j`.  This construction is deliberately only a structural form: by itself
+it does **not** assert the basis-of-normal-tensors linear-independence condition
+`HasBNTSectorData` from `TNLean.MPS.SharedInfra.SectorDecomposition`, and it is
+not the paper's minimal BNT representative construction. -/
+def trivialSectorDecomp {r : ℕ} {dim : Fin r → ℕ}
+    (μ : Fin r → ℂ) (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
+    (hμne : ∀ k, μ k ≠ 0) : SectorDecomposition α where
+  basisCount := r
+  basisDim   := dim
+  basis      := blocks
+  sectors    := {
+    copies         := fun _ => 1
+    copies_pos     := fun _ => Nat.one_pos
+    weight         := fun j _ => μ j
+    weight_ne_zero := fun j _ => hμne j
+  }
+
+omit [Fintype α] in
+/-- **MPV identity for `trivialSectorDecomp`.**
+
+The tensor of `trivialSectorDecomp μ blocks hμne` has the same MPV family
+as `toTensorFromBlocks μ blocks`.  The proof expands both sides using the
+sector-decomposition formula and the block-sum formula, together with the identity
+`coeff N j = (μ j)^N` because `copies j = 1`. -/
+lemma sameMPV_trivialSectorDecomp {r : ℕ} {dim : Fin r → ℕ}
+    (μ : Fin r → ℂ) (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
+    (hμne : ∀ k, μ k ≠ 0) :
+    SameMPV (trivialSectorDecomp μ blocks hμne).toTensor
+      (toTensorFromBlocks (α := α) (μ := μ) blocks) := by
+  intro N σ
+  set P := trivialSectorDecomp μ blocks hμne
+  calc mpv P.toTensor σ
+      = ∑ j : Fin r, P.coeff N j * mpv (P.basis j) σ :=
+          P.mpv_toTensor_eq_sum_coeff σ
+    _ = ∑ j : Fin r, (μ j) ^ N * mpv (blocks j) σ := by
+          refine Finset.sum_congr rfl fun j _ => ?_
+          have hcoeff : P.coeff N j = (μ j) ^ N := by
+            change (∑ _q : Fin 1, μ j ^ N) = μ j ^ N
+            exact Fin.sum_univ_one (fun _q : Fin 1 => μ j ^ N)
+          rw [hcoeff]
+          rfl
+    _ = mpv (toTensorFromBlocks (α := α) (μ := μ) blocks) σ := by
+          symm
+          simpa [smul_eq_mul] using mpv_toTensorFromBlocks_eq_sum μ blocks σ
 
 /-! ### Phase-class quotient construction -/
 
@@ -193,9 +244,5 @@ theorem collapsedBntSectorDecomp_hasBNT
         (fun j => hTP (classes.repr j))
         classes.blocks_not_equiv i j hij
   exact hLI
-
-
-
-
 
 end MPSTensor

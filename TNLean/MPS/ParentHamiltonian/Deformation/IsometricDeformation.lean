@@ -11,7 +11,7 @@ import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 import QICLean.Analysis.FunctionalCalculus.LeftPolar
-import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalBlockInjectiveBlocking
+import TNLean.MPS.CanonicalForm.BlockSeparation.SharpBlocking
 import TNLean.MPS.ParentHamiltonian.Deformation.PositivePhysicalDeformationGap
 
 /-!

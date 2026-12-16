@@ -243,3 +243,24 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_biCF_after_blocking_le_three_
     wordTupleSpanTop_block_one B hSpan⟩
 
 end MPSTensor
+
+/-! ## Bounded simultaneous injective blocking of normal blocks -/
+
+namespace MPSTensor
+
+/-- Pairwise gauge-phase inequivalent normalized normal blocks have a
+simultaneous one-site span after blocking at a positive length
+\(L\) satisfying \(L+1\leq3\max(\sum_jD_j,1)^5\).
+Source: arXiv:1606.00608, lines 317--345; arXiv:1010.3732, lines 575--597. -/
+theorem exists_positive_block_wordTupleSpanTop_one_of_isNormalTensor
+    {α : Type*} [Fintype α] {r : ℕ} {dim : Fin r → ℕ}
+    (A : (j : Fin r) → MPTensor α (Fin (dim j)))
+    (hNormal : ∀ j, IsNormalTensor (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
+    ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * (max (∑ j, dim j) 1) ^ 5 ∧
+      WordTupleSpanTop (fun j => Kraus.block (A j) L) 1 := by
+  obtain ⟨L, hL, hBound, hSpan⟩ :=
+    exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five_of_isNormalTensor
+      A (lt_of_lt_of_le zero_lt_one (le_max_right _ _)) (le_max_left _ _) hNormal hDistinct
+  exact ⟨L, hL, hBound, wordTupleSpanTop_block_one A hSpan⟩
+
+end MPSTensor

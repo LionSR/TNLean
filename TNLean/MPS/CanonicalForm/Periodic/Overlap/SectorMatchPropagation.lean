@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
 import QICLean.Algebra.Combinatorics.IndexInduction
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchContraction
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchCyclicTransport
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.NoSectorMatch
 
 /-!

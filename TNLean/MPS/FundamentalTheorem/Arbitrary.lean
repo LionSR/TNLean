@@ -9,7 +9,6 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.FundamentalTheorem.Arbitrary
 
 import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
-import TNLean.MPS.FundamentalTheorem.Arbitrary.AsymmetricCorollary
 import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
 import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockDiagonalCommutant
 import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
