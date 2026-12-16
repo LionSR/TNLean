@@ -3701,7 +3701,7 @@ three-plaquette output measurement, and the routed reunion measurement.
 
 - **Seen:** Slow `MPS/AreaLaw` proofs: `PhysicalLDTree`,
   `DyadicRegionalLowDensityFamily`, `CanonicalLowDensityFamily`,
-  `PhysicalDGSampleOnceOutput`, `PhysicalLowEnergyFamily`,
+  `PhysicalDGSampleOnceOutput`,
   `SharpRegionalScalarBudgets` and `SharpRegionalLowDensityFamily`.
 - **Pattern:** `obtain ⟨...⟩ := f args` on a family whose statement has many `let`
   binders type-checks the instantiated statement, and inside a large dependent goal
