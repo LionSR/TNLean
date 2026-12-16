@@ -79,7 +79,7 @@ theorem IsInjective.mapStar {A : MPTensor α (Fin D)} (hA : IsInjective A) :
     | add Y Z _ _ hY hZ =>
         rw [show (Y + Z).map (starRingEnd ℂ) =
           Y.map (starRingEnd ℂ) + Z.map (starRingEnd ℂ) by
-            exact Matrix.map_add _ (map_add (starRingEnd ℂ)) Y Z]
+            ext i j; simp]
         exact Submodule.add_mem _ hY hZ
     | smul c Y _ hY =>
         rw [Matrix.map_smul_starRingEnd]
