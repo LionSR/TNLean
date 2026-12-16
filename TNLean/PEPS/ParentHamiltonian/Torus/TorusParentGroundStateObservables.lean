@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.ParentHamiltonian.Torus.TorusRegularParentGroundSpace
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
 import TNLean.PEPS.Injectivity.Entropy.TorusStripeLocalEquivalence
 import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
 
@@ -63,7 +63,7 @@ theorem IsGInjective.exists_torusGClosure_sum_of_mem_parentKernel
     (hψ : ψ ∈ (Matrix.mulVecLin (ManyBody.Interaction.ofPlace («X» := fun _ ↦ Fin d)
       torusPlaquetteRegion P).hamiltonian).ker) :
     ∃ μ : {p : G × G // Commute p.1 p.2} → ℂ,
-      ∑ p, μ p • torusGClosure (leftRegularMatrix G) a p.1.1 p.1.2 = ψ := by
+      ∑ p, μ p • torusGClosure (leftRegularMatrix G) a p.val.1 p.val.2 = ψ := by
   classical
   rw [ha.torusParentKernel_eq_commutingClosureSpan P hP] at hψ
   exact (Submodule.mem_span_range_iff_exists_fun ℂ).mp hψ
@@ -79,8 +79,8 @@ private theorem torusClosureSuperpositionCut_ne_zero_of_sum_ne_zero
   intro hzero
   apply hne
   funext σ
-  have h := congrFun hzero ((fun v => σ v.1), (fun v => σ v.1))
-  have hglue : assembleRegionσ R (fun v => σ v.1) (fun v => σ v.1) = σ := by
+  have h := congrFun hzero ((fun v => σ v.val), (fun v => σ v.val))
+  have hglue : assembleRegionσ R (fun v => σ v.val) (fun v => σ v.val) = σ := by
     funext v
     simp only [assembleRegionσ]
     split_ifs <;> rfl

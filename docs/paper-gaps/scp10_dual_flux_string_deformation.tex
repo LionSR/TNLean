@@ -129,7 +129,8 @@ orthogonal outcome is unchanged. All outcomes remain positive,
 orthogonal and complete; the projectors are independent of $p$ and $g$.
 
 The source-oriented measurement is
-\leanid{TNLean.PEPS.IsGIsometric.exists_torusDualFlux_clockwise_cutMeasurement}.
+\leanid{TNLean.PEPS.IsGIsometric.exists_torusLabelledDualFlux_clockwise_cutMeasurement}
+(valid for all periods $w,h\ge 2$).
 It acts on the cut matrix formed from the actual inserted contraction.
 Regular G-isometry also implies that every such native string state and
 every physical cut matrix are nonzero, by the nonvanishing theorem for
@@ -483,14 +484,14 @@ Theorem~6.15 under \ghissue{8703} are now formalized:
           \leanid{TNLean.PEPS.conjClasses_torusBondPlaquetteHolonomy_torusBondGauge},
           \leanid{TNLean.PEPS.torusBondPlaquetteHolonomy_torusBondGauge_eq_one_iff}
           in \path{TNLean/PEPS/ParentHamiltonian/Torus/TorusNativeFluxHolonomy.lean}).
-          On regular $G$-isometric tori ($w,h\ge 3$), distinct clockwise
+          On regular $G$-isometric tori ($w,h\ge 2$), distinct clockwise
           holonomy conjugacy classes at $q$ force distinct four-spin normalized
           reduced densities and non-proportional physical states
-          (\leanid{TNLean.PEPS.IsGIsometric.torusDualFlux_plaquette_density_ne_of_holonomy_class_ne});
+          (\leanid{TNLean.PEPS.IsGIsometric.torusLabelledDualFlux_plaquette_density_ne_of_holonomy_class_ne});
           in particular, for $g\ne 1$ and $a\ne b$, no operation preserving the
           physical state can move an endpoint plaquette away
-          (\leanid{TNLean.PEPS.IsGIsometric.torusDualFlux_endpoint_immobile} in
-          \path{TNLean/PEPS/ParentHamiltonian/Torus/TorusDualFluxDetection.lean}).
+          (\leanid{TNLean.PEPS.IsGIsometric.torusLabelledDualFlux_endpoint_immobile} in
+          \path{TNLean/PEPS/ParentHamiltonian/Torus/Labelled/TorusLabelledFluxDetection.lean}).
     \item \emph{Open-boundary finite square-lattice geometry.}
           On the finite open $(W+1)\times(H+1)$ square lattice (no periodic
           wraparound), any two same-endpoint dual paths

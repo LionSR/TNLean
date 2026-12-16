@@ -873,8 +873,8 @@ assumed.
 This proves the regular-representation, native-torus specialization of
 \cite[Theorems~5.7 and~5.9]{Schuch2010PEPS} when both periods are at least
 three. The same full-kernel equality and dimension formula now also hold
-for any uniform unitary semi-regular virtual representation and any one
-$G$-injective site tensor repeated at every vertex.\footnote{Results:
+for any uniform semi-regular virtual representation (without assuming unitarity)
+and any one $G$-injective site tensor repeated at every vertex.\footnote{Results:
     \leanid{TNLean.PEPS.IsGInjective.torusParentKernel_eq_commutingClosureSpan_of_isSemiRegular};
     \leanid{TNLean.PEPS.IsGInjective.finrank_torusParentKernel_of_isSemiRegular}.}
 The representation blocks and their actual multiplicities are derived.
@@ -1376,24 +1376,9 @@ cut results. They do not enlarge the region, period, tensor or entropy-order
 hypotheses.
 
 \section{Independent-dimensional native parent classification}
-For native torus periods at least three, each edge may now carry its own
-finite-dimensional semi-regular representation and each site its own
-$G$-injective tensor. The complete positive microscopic plaquette-parent
-kernel equals the actual commuting-closure span, and its dimension is the
-number of simultaneous conjugacy classes of commuting pairs:
-\leanid{TNLean.PEPS.ker_torusPlaquetteParentHamiltonian_eq_nativeCommutingClosureSpan}
-and
-\leanid{TNLean.PEPS.finrank_ker_torusPlaquetteParentHamiltonian}.
-Independent finite physical alphabets are faithfully zero-extended into the
-existing parent framework. Every ambient kernel vector is reconstructed by
-product restriction; no local-image assumption is imposed.
-\leanid{TNLean.PEPS.nonuniformNativeParentEquiv}
-is the explicit original-closure-span equivalence, with dimension given by
-\leanid{TNLean.PEPS.finrank_ker_nonuniformTorusPlaquetteParentHamiltonian}.
-The proof derives a coherent bond expansion, flatness and seam holonomies
-from microscopic parent membership. It does not assume a four-cut or
-closure expansion. Periods $w,h\ge 2$ (including $2\times 2$, $2\times h$,
-and $w\times 2$, where wraparound bonds form parallel pairs) are now covered
+Periods $w,h\ge 2$ (including $2\times 2$, $2\times h$,
+and $w\times 2$, where wraparound bonds form parallel pairs, as well as all
+$w,h\ge 3$) are covered
 natively in the labelled-bond incidence model directly on the dependent
 product Hilbert space $\mathbb{C}^{\prod_{v} Y_v}$ without physical
 zero-padding, unitarity, or $G$-isometry: for bond-dependent semi-regular

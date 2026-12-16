@@ -20,6 +20,3 @@ import TNLean.PEPS.Injectivity.CutSpace.DependentOpenBondSupport
 import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
 import TNLean.PEPS.Injectivity.CutSpace.DependentPartialAverageSupport
 import TNLean.PEPS.Injectivity.CutSpace.GraphPhysicalPadding
-import TNLean.PEPS.Injectivity.CutSpace.NativeTorusClosureDimension
-import TNLean.PEPS.Injectivity.CutSpace.NativeTorusClosureIndependence
-import TNLean.PEPS.Injectivity.CutSpace.NativeTorusClosures

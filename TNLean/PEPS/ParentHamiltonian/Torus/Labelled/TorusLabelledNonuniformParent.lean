@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
-import TNLean.PEPS.ParentHamiltonian.Torus.NativeTorusClosureMembership
+import TNLean.Network.DependentBond.DependentDiagonalContraction
 import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
 import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
 import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer

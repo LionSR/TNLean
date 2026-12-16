@@ -33,6 +33,8 @@ open TNLean.Network.DependentBondNetwork TNLean.PEPS.DependentBondNetwork
 
 namespace TNLean.PEPS
 
+section LabelledMain
+
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {G V : Type*} [Group G] [Fintype V] {d : ℕ}
@@ -364,6 +366,8 @@ theorem IsGInjective.torusLabelledPlaquetteHamiltonian_commutingClosure_iff
   ha.torusLabelledPlaquetteHamiltonian_commutingClosure_iff_of_isSemiRegular
     (isSemiRegular_leftRegularMatrix (G := G)) P hP g h
 
+end LabelledMain
+
 /-! ### Euclidean-space kernel formulation (`width, height ≥ 2`) -/
 
 section EuclideanKernel
@@ -410,5 +414,174 @@ theorem ker_torusLabelledPlaquetteHamiltonian_of_isSemiRegular
        exact haInj.finrank_torusLabelledPlaquetteParentKernel_of_isSemiRegular hSemi P hP⟩
 
 end EuclideanKernel
+
+/-! ### Simple-graph torus specializations (`width, height ≥ 3`)
+
+For `width, height ≥ 3`, the simple-graph plaquette parent `IsRegionParentInteraction` on
+`torusPlaquetteRegion` coincides with `IsTorusLabelledPlaquetteParent`, specializing the
+all-period (`width, height ≥ 2`) labelled-bond classification above with no unitarity hypothesis
+on `U`. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. -/
+
+section SimpleGraphSpecialization
+
+variable {width height : ℕ} [NeZero width] [NeZero height]
+variable [Fact (2 < width)] [Fact (2 < height)]
+local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
+local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
+local notation "TV" => TorusVertex width height
+local notation "PR" => torusLabelledPlaquetteRegion (width := width) (height := height)
+
+omit [Fact (2 < width)] [Fact (2 < height)] in
+private theorem exists_labelledPlaquetteParent_eq_place {d : ℕ} {R₁ R₂ : Finset TV} (hR : R₁ = R₂)
+    (S₁ : Submodule ℂ (RegionPhysicalConfig (d := d) R₁ → ℂ))
+    (S₂ : Submodule ℂ (RegionPhysicalConfig (d := d) R₂ → ℂ))
+    (hS : ∀ ψ : RegionPhysicalConfig (d := d) R₂ → ℂ,
+      (fun σ ↦ ψ (fun v ↦ σ ⟨v.val, hR.symm ▸ v.property⟩)) ∈ S₁ ↔ ψ ∈ S₂)
+    (P : Matrix (RegionPhysicalConfig (d := d) R₂) (RegionPhysicalConfig (d := d) R₂) ℂ)
+    (hPos : P.PosSemidef) (hKer : (Matrix.mulVecLin P).ker = S₂) :
+    ∃ Q : Matrix (RegionPhysicalConfig (d := d) R₁) (RegionPhysicalConfig (d := d) R₁) ℂ,
+      (Q.PosSemidef ∧ (Matrix.mulVecLin Q).ker = S₁) ∧
+      ManyBody.place (X := fun _ ↦ Fin d) R₁ Q = ManyBody.place (X := fun _ ↦ Fin d) R₂ P := by
+  subst hR
+  exact ⟨P, ⟨hPos, hKer.trans (Submodule.ext hS).symm⟩, rfl⟩
+
+private theorem exists_labelledPlaquetteParent_hamiltonian_eq {V : Type*} [Fintype V] {d : ℕ}
+    (a : V → V → V → V → Fin d → ℂ)
+    (P : (q : TV) → Matrix (RegionPhysicalConfig (d := d) (torusPlaquetteRegion q))
+      (RegionPhysicalConfig (d := d) (torusPlaquetteRegion q)) ℂ)
+    (hP : ∀ q, IsRegionParentInteraction (groupBondTensor (torusNativeIncidentSite a))
+      (torusPlaquetteRegion q) (P q)) :
+    ∃ Q : (q : TV) → Matrix (RegionPhysicalConfig (d := d) (PR q))
+        (RegionPhysicalConfig (d := d) (PR q)) ℂ,
+      (∀ q, IsTorusLabelledPlaquetteParent a q (Q q)) ∧
+      (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d) PR Q).hamiltonian =
+        (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+          torusPlaquetteRegion P).hamiltonian := by
+  have hterm : ∀ q : TV, ∃ Q : Matrix (RegionPhysicalConfig (d := d) (PR q))
+        (RegionPhysicalConfig (d := d) (PR q)) ℂ,
+      IsTorusLabelledPlaquetteParent a q Q ∧
+      ManyBody.place (X := fun _ ↦ Fin d) (PR q) Q =
+        ManyBody.place (X := fun _ ↦ Fin d) (torusPlaquetteRegion q) (P q) := fun q ↦
+    exists_labelledPlaquetteParent_eq_place
+      (torusLabelledPlaquetteRegion_eq_torusPlaquetteRegion q)
+      (torusLabelledPlaquetteGroundSpace a q)
+      (regionGroundSpace (groupBondTensor (torusNativeIncidentSite a)) (torusPlaquetteRegion q))
+      (mem_torusLabelledPlaquetteGroundSpace_iff_mem_regionGroundSpace a q)
+      (P q) (hP q).1 (hP q).2
+  refine ⟨fun q ↦ (hterm q).choose, fun q ↦ (hterm q).choose_spec.1, ?_⟩
+  simp only [ManyBody.Interaction.hamiltonian, ManyBody.Interaction.ofPlace]
+  exact Finset.sum_congr rfl fun q _ ↦ (hterm q).choose_spec.2
+
+/-- **Simple-graph torus parent kernel (`width, height ≥ 3`, arbitrary semi-regular `U`):**
+the native positive plaquette parent kernel equals the span of the commuting torus closures,
+with no unitarity or `G`-isometry hypothesis. Source: SCP10, Theorem 5.7. -/
+theorem IsGInjective.torusParentKernel_eq_commutingClosureSpan_of_isSemiRegular
+    {G X : Type*} [Group G] [Finite G] [Fintype X] [DecidableEq X] {d : ℕ}
+    {U : G →* Matrix X X ℂ} {a : X → X → X → X → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep U) (siteMap a))
+    (hSemi : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U))
+    (P : (v : TV) → Matrix (RegionPhysicalConfig (d := d) (torusPlaquetteRegion v))
+      (RegionPhysicalConfig (d := d) (torusPlaquetteRegion v)) ℂ)
+    (hP : ∀ v, IsRegionParentInteraction (groupBondTensor (torusNativeIncidentSite a))
+      (torusPlaquetteRegion v) (P v)) :
+    (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+        torusPlaquetteRegion P).hamiltonian).ker =
+      Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
+        torusGClosure (width := width) (height := height) U a p.val.1 p.val.2)) := by
+  let _ := Fintype.ofFinite G
+  obtain ⟨Q, hQ, hH⟩ := exists_labelledPlaquetteParent_hamiltonian_eq a P hP
+  rw [← hH]
+  exact ha.torusLabelledPlaquetteParentKernel_eq_commutingClosureSpan_of_isSemiRegular hSemi Q hQ
+
+/-- **Simple-graph torus parent ground-space dimension (`width, height ≥ 3`, semi-regular `U`):**
+the kernel dimension equals the number of simultaneous conjugacy classes of commuting pairs in
+`G × G`, with no unitarity hypothesis. Source: SCP10, Theorem 5.9. -/
+theorem IsGInjective.finrank_torusParentKernel_of_isSemiRegular
+    {G X : Type*} [Group G] [Finite G] [Fintype X] [DecidableEq X] {d : ℕ}
+    {U : G →* Matrix X X ℂ} {a : X → X → X → X → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep U) (siteMap a))
+    (hSemi : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U))
+    (P : (v : TV) → Matrix (RegionPhysicalConfig (d := d) (torusPlaquetteRegion v))
+      (RegionPhysicalConfig (d := d) (torusPlaquetteRegion v)) ℂ)
+    (hP : ∀ v, IsRegionParentInteraction (groupBondTensor (torusNativeIncidentSite a))
+      (torusPlaquetteRegion v) (P v)) :
+    Module.finrank ℂ (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+        torusPlaquetteRegion P).hamiltonian).ker =
+      Nat.card (CommutingPairConjugacyClass G) := by
+  let _ := Fintype.ofFinite G
+  obtain ⟨Q, hQ, hH⟩ := exists_labelledPlaquetteParent_hamiltonian_eq a P hP
+  rw [← hH]
+  exact ha.finrank_torusLabelledPlaquetteParentKernel_of_isSemiRegular hSemi Q hQ
+
+/-- Equivalently, all simultaneous canonical plaquette boundary conditions on a `width, height ≥ 3`
+simple-graph torus are exhausted by the commuting native closures. Source: SCP10, Theorem 5.7. -/
+theorem IsGInjective.torusParentGroundSpace_eq_commutingClosureSpan_of_isSemiRegular
+    {G X : Type*} [Group G] [Finite G] [Fintype X] [DecidableEq X] {d : ℕ}
+    {U : G →* Matrix X X ℂ} {a : X → X → X → X → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep U) (siteMap a))
+    (hSemi : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U)) :
+    regionParentGroundSpace
+      (groupBondTensor (torusNativeIncidentSite (width := width) (height := height) a))
+      torusPlaquetteRegion =
+      Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
+        torusGClosure (width := width) (height := height) U a p.val.1 p.val.2)) := by
+  let A := groupBondTensor (torusNativeIncidentSite (width := width) (height := height) a)
+  have h := ha.torusParentKernel_eq_commutingClosureSpan_of_isSemiRegular hSemi
+    (fun v ↦ canonicalRegionParentInteraction A (torusPlaquetteRegion v))
+    (fun v ↦ isRegionParentInteraction_canonical A (torusPlaquetteRegion v))
+  rwa [ker_hamiltonian_ofPlace A torusPlaquetteRegion _
+    (fun v ↦ isRegionParentInteraction_canonical A (torusPlaquetteRegion v))] at h
+
+/-- **Simple-graph torus canonical parent ground-space dimension (`width, height ≥ 3`):**
+equals the number of simultaneous conjugacy classes of commuting pairs in `G × G`.
+Source: SCP10, Theorem 5.9. -/
+theorem IsGInjective.finrank_torusParentGroundSpace_of_isSemiRegular
+    {G X : Type*} [Group G] [Finite G] [Fintype X] [DecidableEq X] {d : ℕ}
+    {U : G →* Matrix X X ℂ} {a : X → X → X → X → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep U) (siteMap a))
+    (hSemi : Representation.IsSemiRegular (Matrix.toLinAlgEquiv'.toMonoidHom.comp U)) :
+    Module.finrank ℂ (regionParentGroundSpace
+      (groupBondTensor (torusNativeIncidentSite (width := width) (height := height) a))
+      torusPlaquetteRegion) = Nat.card (CommutingPairConjugacyClass G) := by
+  let A := groupBondTensor (torusNativeIncidentSite (width := width) (height := height) a)
+  rw [← ker_hamiltonian_ofPlace A torusPlaquetteRegion _
+    (fun v ↦ isRegionParentInteraction_canonical A (torusPlaquetteRegion v))]
+  exact ha.finrank_torusParentKernel_of_isSemiRegular hSemi _
+    (fun v ↦ isRegionParentInteraction_canonical A (torusPlaquetteRegion v))
+
+/-- Regular-representation specialization of the simple-graph torus parent kernel equality
+(`width, height ≥ 3`). Source: SCP10, Theorem 5.7. -/
+theorem IsGInjective.torusParentKernel_eq_commutingClosureSpan
+    {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
+    {a : G → G → G → G → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep (leftRegularMatrix G)) (siteMap a))
+    (P : (v : TV) → Matrix (RegionPhysicalConfig (d := d) (torusPlaquetteRegion v))
+      (RegionPhysicalConfig (d := d) (torusPlaquetteRegion v)) ℂ)
+    (hP : ∀ v, IsRegionParentInteraction (groupBondTensor (torusIncidentSite a))
+      (torusPlaquetteRegion v) (P v)) :
+    (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+        torusPlaquetteRegion P).hamiltonian).ker =
+      Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
+        torusGClosure (width := width) (height := height)
+          (leftRegularMatrix G) a p.val.1 p.val.2)) :=
+  ha.torusParentKernel_eq_commutingClosureSpan_of_isSemiRegular
+    (isSemiRegular_leftRegularMatrix (G := G)) P hP
+
+/-- Regular-representation specialization of the simple-graph torus parent kernel dimension
+(`width, height ≥ 3`). Source: SCP10, Theorem 5.9. -/
+theorem IsGInjective.finrank_torusParentKernel
+    {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
+    {a : G → G → G → G → Fin d → ℂ}
+    (ha : IsGInjective (torusLegRep (leftRegularMatrix G)) (siteMap a))
+    (P : (v : TV) → Matrix (RegionPhysicalConfig (d := d) (torusPlaquetteRegion v))
+      (RegionPhysicalConfig (d := d) (torusPlaquetteRegion v)) ℂ)
+    (hP : ∀ v, IsRegionParentInteraction (groupBondTensor (torusIncidentSite a))
+      (torusPlaquetteRegion v) (P v)) :
+    Module.finrank ℂ (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
+        torusPlaquetteRegion P).hamiltonian).ker =
+      Nat.card (CommutingPairConjugacyClass G) :=
+  ha.finrank_torusParentKernel_of_isSemiRegular (isSemiRegular_leftRegularMatrix (G := G)) P hP
+
+end SimpleGraphSpecialization
 
 end TNLean.PEPS

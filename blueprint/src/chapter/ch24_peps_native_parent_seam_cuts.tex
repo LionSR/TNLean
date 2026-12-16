@@ -22,7 +22,7 @@ boundary tensors on the original lattice.
     Let $\Gamma=(V,E)$ be a finite simple graph with ordered vertices, where
     each $e\in E$ has tail $t(e)<h(e)$ and alphabet $X_e=\{0,\ldots,D_e-1\}$,
     and each site has tensor $A_v$ with physical codomain $\C^d$ (until
-    Lemma~\ref{thm:peps_nonuniform_parent_seam_boundary}). For $R\subseteq V$,
+    Lemma~\ref{thm:peps_nonuniform_parent_padding}). For $R\subseteq V$,
     define $C_R=\{e\in E:\{t(e),h(e)\}\not\subseteq R\}=E\setminus E_R$.
     Identifying each incident edge at $v$ with its endpoint label matches the
     original tensor coordinates with independent endpoint coordinates, so
@@ -103,50 +103,13 @@ boundary tensors on the original lattice.
     $E_{R_i}=E\setminus C_{R_i}$ whenever $c_p(\xi)\ne 0$.
 \end{proof}
 
-\begin{definition}[Native graph seams]%
-    \label{def:peps_native_graph_seams}
-    \lean{TNLean.PEPS.torusGraphSeamCut,
-        TNLean.PEPS.torusRightEdge_mem_graphSeamCut,
-        TNLean.PEPS.torusUpEdge_mem_graphSeamCut}
-    \leanok
-    On $V=\Z_w\times\Z_h$ with $w,h\geq3$, the seam cut $C_{c,r}$ consists of
-    all horizontal bonds $(x,y)\to(x+1,y)$ with $x+1=c$ and all vertical bonds
-    $(x,y)\to(x,y+1)$ with $y+1=r$.
-\end{definition}
-
-\begin{lemma}[Microscopic plaquette parents have every native seam boundary]%
-    \label{thm:peps_native_parent_seam_boundary}
-    \lean{TNLean.PEPS.torusPlaquetteParentGroundSpace_le_graphSeamCut,
-        TNLean.PEPS.exists_graphSeamBoundary_of_mem_torusPlaquetteParentKernel,
-        TNLean.PEPS.regularWalkHolonomy_eq_relative_of_region,
-        TNLean.PEPS.regularWalkHolonomy_eq_one_of_region,TNLean.PEPS.IsTorusFlat.translate,
-        TNLean.PEPS.exists_vertexGauge_off_torusGraphSeamCut,
-        TNLean.PEPS.averagingProjector_bondProduct_mem_graphSeamCut}
-    \leanok
-    \uses{thm:peps_native_parent_coefficients,def:peps_native_graph_seams}
-    On $V=\Z_w\times\Z_h$ ($w,h\ge 3$) with semi-regular $U_e$ and
-    independently $G$-injective $A_v$, any positive microscopic plaquette
-    parent $H$ with exact open-plaquette kernels satisfies
-    $\ker H\subseteq\mathcal S_{A,C_{c,r}}$ for every $(c,r)\in V$.
-\end{lemma}
-\begin{proof}\leanok
-    Elementary plaquettes cover $V$ and $E$. For each $p$ with $c_p(\xi)\ne 0$
-    in~(\ref{eq:peps_native_parent_coefficients}), the local coboundary relations
-    $p_e=q_i(h(e))q_i(t(e))^{-1}$ telescope around each plaquette to give
-    trivial plaquette holonomy. Translating the spanning-tree gauge to origin
-    $(c,r)$ yields $g:V\to G$ with $g_{h(e)}p_eg_{t(e)}^{-1}=1$ for all
-    $e\notin C_{c,r}$. Applying the product of local group averages converts
-    each $b_p$ (and hence $\xi$) into a $C_{c,r}$-cut contraction, and
-    $\bigotimes_v A_v$ maps it to $\psi\in\mathcal S_{A,C_{c,r}}$.
-\end{proof}
-
-\begin{lemma}[Independent physical dimensions and the entire ambient kernel]%
-    \label{thm:peps_nonuniform_parent_seam_boundary}
-    \lean{TNLean.PEPS.exists_nonuniform_seamBoundaries_of_mem_torusPlaquetteParentKernel,
+\begin{lemma}[Relative closed-walk holonomy and physical zero-padding]%
+    \label{thm:peps_nonuniform_parent_padding}
+    \lean{TNLean.PEPS.regularWalkHolonomy_eq_relative_of_region,
+        TNLean.PEPS.regularWalkHolonomy_eq_one_of_region,
         TNLean.PEPS.physicalPaddingEmbedding,TNLean.PEPS.graphPhysicalPaddingTensor,
         TNLean.PEPS.physicalRestrictionProduct_padding,
         TNLean.PEPS.padding_restriction_eq_self_of_mem_regionParentGroundSpace,
-        TNLean.PEPS.nonuniform_physicalRepresentative_unique,
         TNLean.PEPS.physicalPaddingDimension,TNLean.PEPS.physicalPaddingMatrix,
         TNLean.PEPS.physicalRestrictionMatrix,TNLean.PEPS.physicalRestrictionMatrix_mul_padding,
         TNLean.PEPS.physicalPaddingMatrix_injective,TNLean.PEPS.physicalPaddingProduct_injective,
@@ -156,25 +119,26 @@ boundary tensors on the original lattice.
         TNLean.PEPS.cutSpace_graphPhysicalPaddingTensor,
         TNLean.PEPS.restriction_cutMap_graphPhysicalPaddingTensor}
     \leanok
-    \uses{thm:peps_native_parent_seam_boundary}
-    For site-dependent finite physical alphabets $Y_v$, let
-    $E_v:\C^{Y_v}\to\C^{\sum_w|Y_w|}$ be coordinate zero-extension with left
-    inverse $R_vE_v=I$, and form $B_v=E_vA_v$ with positive plaquette parent
-    $H_B$. Every $\Psi\in\ker H_B$ (without prior restriction to
-    $\bigotimes_v\operatorname{im}E_v$) has a unique $\psi\in\bigotimes_v\C^{Y_v}$
-    satisfying
-    \begin{align}
-        \Psi & =(\bigotimes_v E_v)\psi,
-             & \psi                                    & =(\bigotimes_v R_v)\Psi,\nonumber \\
-        \psi & \in\bigcap_{c,r}\mathcal S_{A,C_{c,r}}.
-        \label{eq:peps_nonuniform_parent_recovery}
-    \end{align}
+    \uses{thm:peps_native_parent_coefficients}
+    If edge labels $p$ satisfy $p_e=q_{h(e)}q_{t(e)}^{-1}$ on every edge of a
+    region $R$, then every walk in $R$ has relative holonomy equal to the
+    endpoint ratio, and every closed walk in $R$ has trivial holonomy.
+    Moreover, for site-dependent finite physical alphabets $Y_v$, coordinate
+    zero-extension $E_v:\C^{Y_v}\to\C^{\sum_w|Y_w|}$ with left inverse
+    $R_vE_v=I$ preserves $G$-injectivity for $B_v=E_vA_v$ and intertwines cut
+    contractions with $\bigotimes_v E_v$ and $\bigotimes_v R_v$; whenever every
+    bond dimension is nonzero ($N_e\ne 0$) and $\{R_i\}_{i\in\iota}$ is a
+    nonempty family of regions covering every vertex ($\forall v\,\exists i,\,v\in R_i$),
+    one has $(\bigotimes_v E_v)(\bigotimes_v R_v)\Psi=\Psi$ for every vector
+    $\Psi$ in the padded regional parent ground space.
 \end{lemma}
 \begin{proof}\leanok
-    Since $R_vE_v=I$, each $E_v$ is injective, $B_v=E_vA_v$ remains
-    $G$-injective, and cut contractions intertwine with $\bigotimes_v E_v$ and
-    $\bigotimes_v R_v$. By Lemma~\ref{thm:peps_native_parent_seam_boundary}
-    applied to $B$, every $\Psi\in\ker H_B$ lies in
-    $\bigcap_{c,r}\mathcal S_{B,C_{c,r}}=(\bigotimes_v E_v)(\bigcap_{c,r}\mathcal S_{A,C_{c,r}})$,
-    and $(\bigotimes_v R_v)(\bigotimes_v E_v)=I$ gives uniqueness and~(\ref{eq:peps_nonuniform_parent_recovery}).
+    Telescoping $q_{h(e)}q_{t(e)}^{-1}$ along any walk in $R$ leaves the
+    endpoint gauge ratio (which is $1$ on closed walks). Since $R_vE_v=I$, each
+    $E_v$ is injective, $B_v=E_vA_v$ inherits $G$-injectivity, and cut contractions
+    intertwine with $\bigotimes_v E_v$ and $\bigotimes_v R_v$. When $N_e\ne 0$
+    and the nonempty family $\{R_i\}$ covers every vertex, every padded parent
+    ground vector lies in the exterior cut space of any $R_{i_0}$, hence in
+    $\bigotimes_v\operatorname{im}E_v$, where $(\bigotimes_v E_v)(\bigotimes_v R_v)$
+    acts as the identity.
 \end{proof}
