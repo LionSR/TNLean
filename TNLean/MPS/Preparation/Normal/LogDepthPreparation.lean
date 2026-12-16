@@ -192,13 +192,7 @@ theorem exists_isPreparedInDepth_le_log_of_mpvState_ne_zero {D : ℕ} (A : MPSTe
         _ ≤ ε := mul_mul_exp_neg_le_of_log_le hK hN0 hε hrq
   · -- Short chains: `N < a log(N/ε) + b`, and `|φ_N⟩` is prepared exactly.
     have hNQ : (N : ℝ) < Q := Nat.lt_ceil.mp (not_le.mp hqN)
-    have hB0 : mpvState B N ≠ 0 := by
-      intro h
-      apply h0
-      ext s
-      have := congrArg (fun v : MPVSpace (Fin d) N => v s) h
-      simp only [mpvState_apply, hmpv, PiLp.zero_apply] at this
-      simpa [pow_ne_zero N hζ] using this
+    have hB0 : mpvState B N ≠ 0 := mpvState_ne_zero_of_mpv_eq hζ (hmpv N) h0
     by_cases hNL : L + 3 * D ≤ N
     · refine ⟨normalizedMPVState B N, Ce * N, norm_normalizedMPVState hB0,
         hc _ (Or.inr (Or.inl ?_)), hCe B N (by omega) (hinj N (by omega)) hB0, ?_⟩

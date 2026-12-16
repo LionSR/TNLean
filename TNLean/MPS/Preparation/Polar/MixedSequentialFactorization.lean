@@ -262,21 +262,16 @@ theorem mixedConfigurationEquiv_apply {l r : ℕ}
       Fin.append σ.1 (Fin.cons σ.2.1 (fun p => σ.2.2 (Fin.rev p))) :=
   rfl
 
-private theorem eval_append {l r : ℕ} (L : MPSChainTensor (Fin d) (Fin D) l)
-    (R : MPSChainTensor (Fin d) (Fin D) r) (σ : Fin l → Fin d) (τ : Fin r → Fin d) :
-    eval (Fin.append L R) (Fin.append σ τ) = eval L σ * eval R τ := by
-  have h : (fun k => Fin.append L R k (Fin.append σ τ k)) =
-      Fin.append (fun k => L k (σ k)) (fun k => R k (τ k)) := by
-    funext k
-    refine Fin.addCases (fun i => ?_) (fun i => ?_) k <;> simp
-  simp only [MPSChainTensor.eval_eq_prod_ofFn, h, List.ofFn_fin_append, List.prod_append]
-
 /-- Evaluation of the split chain is the product of its left, central and right factors. -/
 theorem eval_mixedChain {l r : ℕ} (L : MPSChainTensor (Fin d) (Fin D) l) (A : MPSTensor d D)
     (R : MPSChainTensor (Fin d) (Fin D) r) (σ : (Fin l → Fin d) × Fin d × (Fin r → Fin d)) :
     eval (mixedChain L A R) (mixedConfigurationEquiv d l r σ) =
       eval L σ.1 * A σ.2.1 * (eval R σ.2.2)ᵀ := by
-  rw [mixedChain, mixedConfigurationEquiv_apply, eval_append, MPSChainTensor.eval_succ]
+  rw [mixedChain, mixedConfigurationEquiv_apply, eval, Kraus.Chain.eval_append]
+  simp only [Fin.append_left, Fin.append_right]
+  change eval L σ.1 * eval (Fin.cons A (reverseTransposeChain R))
+    (Fin.cons σ.2.1 (fun p => σ.2.2 (Fin.rev p))) = _
+  rw [MPSChainTensor.eval_succ]
   simp only [Fin.cons_zero, Fin.cons_succ, eval_reverseTransposeChain, Fin.rev_rev,
     Matrix.mul_assoc]
 

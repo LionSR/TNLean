@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
 import TNLean.MPS.Preparation.BlockSum.CanonicalFixedPoint
 import TNLean.MPS.Preparation.BlockSum.SectorCopyCoordinates
-import TNLean.MPS.Preparation.BlockSum.SectorSpectralGap
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 
 /-!

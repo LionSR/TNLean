@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockInjectivity
 import QICLean.Analysis.Norm.NormedRingTelescoping
 
 /-!

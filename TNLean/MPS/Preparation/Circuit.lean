@@ -9,10 +9,8 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.Preparation.Circuit
 
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
-import TNLean.MPS.Preparation.Circuit.GHZSectorObstruction
 import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
 import TNLean.MPS.Preparation.Circuit.GHZSeedRegisters
-import TNLean.MPS.Preparation.Circuit.LogLogDepthBound
 import TNLean.MPS.Preparation.Circuit.PairLayer
 import TNLean.MPS.Preparation.Circuit.RegisterTree
 import TNLean.MPS.Preparation.Circuit.RegisterTreeState

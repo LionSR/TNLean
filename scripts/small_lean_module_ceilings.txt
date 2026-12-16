@@ -12,7 +12,6 @@ MPS/FundamentalTheorem  14
 MPS/MPDO                13
 MPS/MPU                 11
 MPS/ParentHamiltonian   12
-MPS/Preparation         11
 MPS/Symmetry            13
 MPS/Tensor              1
 MPS/Transfer            4

@@ -15,11 +15,7 @@ import TNLean.MPS.Preparation.Normal.DepthLogBound
 import TNLean.MPS.Preparation.Normal.DepthLowerBound
 import TNLean.MPS.Preparation.Normal.DepthLowerBoundConstant
 import TNLean.MPS.Preparation.Normal.DepthLowerBoundCore
-import TNLean.MPS.Preparation.Normal.DepthUpperBound
 import TNLean.MPS.Preparation.Normal.LogDepthPreparation
-import TNLean.MPS.Preparation.Normal.LogLogDepthEveryLength
 import TNLean.MPS.Preparation.Normal.LogLogDepthPreparation
-import TNLean.MPS.Preparation.Normal.PolynomialAccuracy
 import TNLean.MPS.Preparation.Normal.TreeMERARegisters
-import TNLean.MPS.Preparation.Normal.UnequalTreeMERA
 import TNLean.MPS.Preparation.Normal.ZeroSubleadingPreparation
