@@ -9,7 +9,6 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.PEPS.FundamentalTheorem.Torus.Window
 
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondLocalWitness
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondTransport
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain

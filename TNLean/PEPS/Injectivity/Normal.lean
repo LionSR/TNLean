@@ -19,4 +19,3 @@ import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
 import TNLean.PEPS.Injectivity.Normal.NormalRectangleTiling
 import TNLean.PEPS.Injectivity.Normal.NormalSquareComparisonRegion
 import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
-import TNLean.PEPS.Injectivity.Normal.NormalSquarePEPSBlocking
