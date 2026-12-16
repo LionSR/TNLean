@@ -3,14 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.ClippedHamiltonian
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.PhysicalRobustness
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Spectral.Gap.PositiveGapUniqueness
 import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.FavorableParameters
 import QICLean.ManyBody.Hamiltonian.GroundSpace
 import QICLean.Analysis.Norm.SquaredTriangle
 import QICLean.Channel.Schmidt.ProductOverlapBootstrap
@@ -360,7 +359,7 @@ theorem exists_aklv_physical_favorable_filter :
   have hDeltaEq :
       (2 * Real.exp (-2 * (ell : ℝ) * Real.sqrt ((9 * g / 10) / R))) ^ 2 = delta := by
     dsimp only [delta]
-    rw [mul_pow, ← Real.exp_nat_mul]
+    rw [mul_pow, ← Real.exp_natCast_mul]
     norm_num only [Nat.cast_ofNat, show (2 : ℝ) ^ 2 = 4 by norm_num]
     congr 1
     congr 1

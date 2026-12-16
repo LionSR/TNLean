@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedCoefficientDecomposition
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedMiddleData
 import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
 import QICLean.Algebra.Word.TwoMarkerMiddleWords
@@ -125,7 +125,7 @@ private theorem map_twoMarkerMiddleFactor
   congr 3
   funext h
   rw [Function.comp_apply, map_mul, map_pow]
-  cases w.1.1 h <;> rfl
+  cases w.val.1 h <;> rfl
 
 /-- When the ordinary middle operator has cut rank at most `R ≥ 1` and every
 crossing marker has cut rank at most one, every ordered middle word of total
@@ -170,11 +170,11 @@ private theorem operatorSchmidtRank_cutOperator_twoMarkerMiddleFactor_le
         (Nat.mul_le_mul (hf 0) (ih (fun h ↦ f h.succ) (fun h ↦ e h.succ) fun h ↦ hf h.succ))
   have hchunk (h : Fin (i + j)) :
       Matrix.operatorSchmidtRank
-          (φ (A ^ (w.1.2 h.castSucc).val * Sum.elim U W (w.1.1 h))) ≤
-        R ^ (w.1.2 h.castSucc).val := by
+          (φ (A ^ (w.val.2 h.castSucc).val * Sum.elim U W (w.val.1 h))) ≤
+        R ^ (w.val.2 h.castSucc).val := by
     rw [map_mul]
-    have hm : Matrix.operatorSchmidtRank (φ (Sum.elim U W (w.1.1 h))) ≤ 1 := by
-      cases hval : w.1.1 h with
+    have hm : Matrix.operatorSchmidtRank (φ (Sum.elim U W (w.val.1 h))) ≤ 1 := by
+      cases hval : w.val.1 h with
       | inl t => exact hU t
       | inr t => exact hW t
     simpa only [Nat.mul_one] using
@@ -183,23 +183,23 @@ private theorem operatorSchmidtRank_cutOperator_twoMarkerMiddleFactor_le
   unfold twoMarkerMiddleFactor
   rw [map_mul]
   have hprod := hlist
-    (fun h : Fin (i + j) ↦ A ^ (w.1.2 h.castSucc).val * Sum.elim U W (w.1.1 h))
-    (fun h : Fin (i + j) ↦ (w.1.2 h.castSucc).val) hchunk
-  have hsum : ∑ h : Fin (i + j + 1), (w.1.2 h).val ≤ k := by
-    have hw := w.2.2.2
+    (fun h : Fin (i + j) ↦ A ^ (w.val.2 h.castSucc).val * Sum.elim U W (w.val.1 h))
+    (fun h : Fin (i + j) ↦ (w.val.2 h.castSucc).val) hchunk
+  have hsum : ∑ h : Fin (i + j + 1), (w.val.2 h).val ≤ k := by
+    have hw := w.property.2.2
     omega
   calc
     Matrix.operatorSchmidtRank
         (φ ((List.ofFn fun h : Fin (i + j) ↦
-          A ^ (w.1.2 h.castSucc).val * Sum.elim U W (w.1.1 h)).prod) *
-          φ (A ^ (w.1.2 (Fin.last (i + j))).val))
-      ≤ R ^ (∑ h : Fin (i + j), (w.1.2 h.castSucc).val) *
-          R ^ (w.1.2 (Fin.last (i + j))).val :=
+          A ^ (w.val.2 h.castSucc).val * Sum.elim U W (w.val.1 h)).prod) *
+          φ (A ^ (w.val.2 (Fin.last (i + j))).val))
+      ≤ R ^ (∑ h : Fin (i + j), (w.val.2 h.castSucc).val) *
+          R ^ (w.val.2 (Fin.last (i + j))).val :=
         (Matrix.operatorSchmidtRank_mul_le _ _).trans (Nat.mul_le_mul hprod (hpow _))
-    _ = R ^ (∑ h : Fin (i + j + 1), (w.1.2 h).val) := by
+    _ = R ^ (∑ h : Fin (i + j + 1), (w.val.2 h).val) := by
         rw [← pow_add]
         congr 1
-        exact (Fin.sum_univ_castSucc (fun h : Fin (i + j + 1) ↦ (w.1.2 h).val)).symm
+        exact (Fin.sum_univ_castSucc (fun h : Fin (i + j + 1) ↦ (w.val.2 h).val)).symm
     _ ≤ R ^ k := Nat.pow_le_pow_right hR hsum
 
 /-- Restriction of a chain configuration to the retained collar sites outside
@@ -479,6 +479,161 @@ private theorem operatorSchmidtRank_cutOperator_collarBlock_right_le_one
     hfac]
   exact Matrix.operatorSchmidtRank_kronecker_le_one _ _
 
+/-- Bond-dimension bound for each collar-projected middle word operator. -/
+private theorem isOpenMPS_collarBlock_twoMarkerMiddleFactor
+    {Nnat Lnat q aNat aK Lcore B k i j rU rV : ℕ}
+    (hpad : aK + Lcore ≤ Nnat)
+    (haNat : aK ≤ aNat) (hcoreEnd : aNat + Lnat ≤ aK + Lcore)
+    (CLnat CRnat : Finset (Fin Nnat))
+    (hCL : ∀ v ∈ CLnat, v.val < aNat)
+    (hCR : 0 < Lnat → ∀ v ∈ CRnat, aNat + Lnat ≤ v.val)
+    (Mcore : Matrix (Fin Lcore → Fin q) (Fin Lcore → Fin q) ℂ)
+    (hMcoreRank : ∀ cut : ℕ, 0 < cut → cut < Lcore →
+      Matrix.operatorSchmidtRank
+        (ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval Lcore 0 cut) Mcore) ≤ B)
+    (zmid : ℂ) (KL KR : Matrix (Fin Nnat → Fin q) (Fin Nnat → Fin q) ℂ)
+    (hKLnat : ManyBody.IsSupportedOn KL CLnat)
+    (hKRnat : ManyBody.IsSupportedOn KR CRnat)
+    (U : Fin rU → Matrix (Fin Nnat → Fin q) (Fin Nnat → Fin q) ℂ)
+    (W : Fin rV → Matrix (Fin Nnat → Fin q) (Fin Nnat → Fin q) ℂ)
+    (hU : ∀ t, ManyBody.IsSupportedOn (U t) CLnat)
+    (hW : ∀ t, ManyBody.IsSupportedOn (W t) CRnat)
+    (w : TwoMarkerMiddleIndex k i j rU rV)
+    (η θ : MPOTensor.actualAffineRetainedConfig Nnat Lnat q aNat) :
+    let Hnat := ManyBody.placeAlong (X := fun _ ↦ Fin q) (ManyBody.chainWindow aK hpad) Mcore
+    let Amat := zmid • Hnat + KL + KR
+    let M := collarBlock (L := Lnat) aNat (twoMarkerMiddleFactor Amat U W w) η θ
+    IsOpenMPS Nnat (q * q) ((B + 2) ^ k) (fun x ↦ M
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (x v)).1)
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (x v)).2)) := by
+  classical
+  intro Hnat Amat M
+  rw [MPOTensor.isOpenMPS_paired_iff_internal_operatorSchmidtRank_le]
+  intro cut hcut0 hcutN
+  have hone : 1 ≤ (B + 2) ^ k := one_le_pow₀ (by omega)
+  by_cases hL : cut ≤ aNat
+  · exact (operatorSchmidtRank_cutOperator_collarBlock_left_le_one
+      (L := Lnat) aNat cut hL _ η θ).trans hone
+  · by_cases hR : aNat + Lnat ≤ cut
+    · exact (operatorSchmidtRank_cutOperator_collarBlock_right_le_one
+        (L := Lnat) aNat cut hR _ η θ).trans hone
+    · let S := interval Nnat 0 cut
+      have hcutCore : 0 < cut - aK ∧ cut - aK < Lcore := by omega
+      have hwin : ∀ u : Fin Lcore,
+          ManyBody.chainWindow aK hpad u ∈ S ↔ u ∈ interval Lcore 0 (cut - aK) := by
+        intro u
+        simp only [S, ManyBody.chainWindow, mem_interval]
+        change 0 ≤ aK + u.val ∧ aK + u.val < cut ↔ 0 ≤ u.val ∧ u.val < cut - aK
+        omega
+      have hHrank : Matrix.operatorSchmidtRank
+          (ManyBody.cutOperator (X := fun _ ↦ Fin q) S Hnat) ≤ B :=
+        (MPOTensor.operatorSchmidtRank_cutOperator_placeAlong_le
+          (ManyBody.chainWindow aK hpad) (interval Lcore 0 (cut - aK)) S hwin Mcore).trans
+          (hMcoreRank (cut - aK) hcutCore.1 hcutCore.2)
+      have hCLsub : CLnat ⊆ S := by
+        intro v hv
+        exact mem_interval.mpr ⟨Nat.zero_le _, lt_of_lt_of_le (hCL v hv) (by omega)⟩
+      have hCRdisj : Disjoint CRnat S := by
+        rw [Finset.disjoint_left]
+        intro v hv hvS
+        have hvlt : v.val < cut := (mem_interval.mp hvS).2
+        have hvge : aNat + Lnat ≤ v.val := hCR (by omega) v hv
+        omega
+      have hArank : Matrix.operatorSchmidtRank
+          (ManyBody.cutOperator (X := fun _ ↦ Fin q) S Amat) ≤ B + 2 := by
+        let φ := Matrix.reindexAlgEquiv ℂ ℂ (ManyBody.cutEquiv (fun _ : Fin Nnat ↦ Fin q) S)
+        change Matrix.operatorSchmidtRank (φ (zmid • Hnat + KL + KR)) ≤ B + 2
+        rw [map_add, map_add, map_smul]
+        have h1 : Matrix.operatorSchmidtRank (zmid • φ Hnat) ≤ B :=
+          (Matrix.operatorSchmidtRank_smul_le _ _).trans hHrank
+        have h2 : Matrix.operatorSchmidtRank (φ KL) ≤ 1 :=
+          hKLnat.operatorSchmidtRank_cutOperator_le_one (Or.inl hCLsub)
+        have h3 : Matrix.operatorSchmidtRank (φ KR) ≤ 1 :=
+          hKRnat.operatorSchmidtRank_cutOperator_le_one (Or.inr hCRdisj)
+        have h12 : Matrix.operatorSchmidtRank (zmid • φ Hnat + φ KL) ≤ B + 1 :=
+          (Matrix.operatorSchmidtRank_add_le _ _).trans (Nat.add_le_add h1 h2)
+        exact ((Matrix.operatorSchmidtRank_add_le _ _).trans
+          (Nat.add_le_add h12 h3)).trans_eq (by omega)
+      have hPsirank : Matrix.operatorSchmidtRank
+          (ManyBody.cutOperator (X := fun _ ↦ Fin q) S (twoMarkerMiddleFactor Amat U W w)) ≤
+          (B + 2) ^ k :=
+        operatorSchmidtRank_cutOperator_twoMarkerMiddleFactor_le S Amat U W (by omega) hArank
+          (fun t ↦ (hU t).operatorSchmidtRank_cutOperator_le_one (Or.inl hCLsub))
+          (fun t ↦ (hW t).operatorSchmidtRank_cutOperator_le_one (Or.inr hCRdisj)) w
+      exact (operatorSchmidtRank_cutOperator_collarBlock_le
+        (L := Lnat) aNat S _ η θ).trans hPsirank
+
+/-- Pulling back the placed core operator along the middle interval equivalence recovers
+the shifted chain window placement. -/
+private theorem natPull_placeAlong_middleCore
+    {L q ell a b : ℕ} (hab : a + 2 * ell ≤ b) (hb : b + 2 * ell ≤ L - 1)
+    (p s : Fin (2 * ell))
+    (Mcore : Matrix (Fin ((b + 1) - (a + 2 * ell)) → Fin q)
+      (Fin ((b + 1) - (a + 2 * ell)) → Fin q) ℂ) :
+    let T := interval L 0 (a + p.val + 1)
+    let E := interval L (a + p.val + 1) (b + s.val + 1)
+    let hTE : Disjoint T E := disjoint_interval_interval (L := L) 0 _ _
+    let Mid := (T ∪ E) \ T
+    let Nnat := (b + s.val + 1) - (a + p.val + 1)
+    let eM : Fin Nnat ≃ ↥Mid := (intervalShiftOrderIso
+      (show a + p.val + 1 ≤ b + s.val + 1 by have hp := p.isLt; omega)
+      (show b + s.val + 1 ≤ L by have hs := s.isLt; omega)).toEquiv.trans
+      (Equiv.subtypeEquivRight fun x ↦ by
+        change x ∈ E ↔ x ∈ (T ∪ E) \ T
+        rw [Finset.union_sdiff_cancel_left hTE])
+    let eK := intervalShiftOrderIso (show a + 2 * ell ≤ b + 1 by omega)
+      (show b + 1 ≤ L by have hs := s.isLt; omega)
+    let aK := (a + 2 * ell) - (a + p.val + 1)
+    let Lcore := (b + 1) - (a + 2 * ell)
+    let hpad : aK + Lcore ≤ Nnat := by have hp := p.isLt; omega
+    let inc : ↥(interval L (a + 2 * ell) (b + 1)) ↪ Mid :=
+      ⟨fun x ↦ ⟨x.val, by
+          change x.val ∈ (T ∪ E) \ T
+          rw [Finset.union_sdiff_cancel_left hTE]
+          exact mem_interval.mpr (by
+            have hx := mem_interval.mp x.property; have hp := p.isLt
+            constructor <;> omega)⟩,
+        fun _ _ hxy ↦ Subtype.ext (by simpa using congrArg Subtype.val hxy)⟩
+    Matrix.reindexAlgEquiv ℂ ℂ (Equiv.arrowCongr eM.symm (Equiv.refl (Fin q)))
+        (ManyBody.placeAlong (X := fun _ ↦ Fin q) inc
+          (ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding Mcore)) =
+      ManyBody.placeAlong (X := fun _ ↦ Fin q) (ManyBody.chainWindow aK hpad) Mcore := by
+  intro T E hTE Mid Nnat eM eK aK Lcore hpad inc
+  have hp := p.isLt; have hs := s.isLt
+  have hemb : eK.toEquiv.toEmbedding.trans inc =
+      (ManyBody.chainWindow aK hpad).trans eM.toEmbedding := by
+    refine Function.Embedding.ext fun u ↦ Subtype.ext (Fin.ext ?_)
+    change a + 2 * ell + u.val = a + p.val + 1 + (aK + u.val)
+    dsimp only [aK]; omega
+  rw [ManyBody.placeAlong_placeAlong, hemb]
+  exact submatrix_placeAlong_trans_equiv (ManyBody.chainWindow aK hpad) eM Mcore
+
+/-- Factoring a Kronecker-summed pulled-back operator through a spanning middle family. -/
+private theorem exists_left_factors_of_kronecker_span
+    {Ext MidConf NatConf Widx : Type*} [Fintype Widx] {n : ℕ}
+    (eM : NatConf → MidConf)
+    (X : Matrix (Ext × MidConf) (Ext × MidConf) ℂ)
+    (Bword : Widx → Matrix Ext Ext ℂ)
+    (Psi : Widx → Matrix MidConf MidConf ℂ)
+    (V : Fin n → Matrix NatConf NatConf ℂ)
+    (hX : X = ∑ w : Widx, Bword w ⊗ₖ Psi w)
+    (hspan : ∀ w : Widx, (Psi w).submatrix eM eM ∈ Submodule.span ℂ (Set.range V)) :
+    ∃ B_out : Fin n → Matrix Ext Ext ℂ,
+      X.submatrix (fun x : Ext × NatConf ↦ (x.1, eM x.2))
+        (fun x : Ext × NatConf ↦ (x.1, eM x.2)) = ∑ r, B_out r ⊗ₖ V r := by
+  let readMiddle : Ext × NatConf → Ext × MidConf := fun x ↦ (x.1, eM x.2)
+  let Xnat := X.submatrix readMiddle readMiddle
+  have hXnat : Xnat = ∑ w : Widx, Bword w ⊗ₖ (Psi w).submatrix eM eM := by
+    change X.submatrix readMiddle readMiddle = _
+    rw [hX]
+    ext x y
+    simp only [Matrix.submatrix_apply, Matrix.sum_apply, Matrix.kroneckerMap_apply, readMiddle]
+  have hblocks (x y : Ext) : Matrix.operatorBlock Xnat x y ∈ Submodule.span ℂ (Set.range V) := by
+    rw [hXnat, operatorBlock_sum]
+    simp_rw [operatorBlock_kronecker_eq_smul]
+    exact Submodule.sum_mem _ fun w _ ↦ Submodule.smul_mem _ (Bword w x y) (hspan w)
+  exact Matrix.exists_left_factors_of_operatorBlock_mem_span Xnat V hblocks
+
 /-- One finite family of open-boundary MPOs with bond `(B + 2) ^ k` suffices for
 every supported exterior Hamiltonian and every polynomial weight at the fixed
 degree and crossing frequencies. The selected crossings remain unweighted.
@@ -604,30 +759,7 @@ theorem exists_common_physical_twoMarkerCoefficient_mpo_family
       fun x y hxy ↦ Subtype.ext (by simpa using congrArg Subtype.val hxy)⟩
   let ME := ManyBody.placeAlong (X := fun _ ↦ Fin q) inc Mphys
   let Hnat := ManyBody.placeAlong (X := fun _ ↦ Fin q) (ManyBody.chainWindow aK hpad) Mcore
-  have hME : natPull ME = Hnat := by
-    have hemb : eK.toEquiv.toEmbedding.trans inc =
-        (ManyBody.chainWindow aK hpad).trans eM.toEmbedding := by
-      refine Function.Embedding.ext fun u ↦ ?_
-      apply Subtype.ext
-      apply Fin.ext
-      change a + 2 * ell + u.val = cE + (aK + u.val)
-      dsimp only [aK, cE]
-      omega
-    calc
-      natPull ME =
-          (ManyBody.placeAlong (X := fun _ ↦ Fin q)
-            (eK.toEquiv.toEmbedding.trans inc) Mcore).submatrix
-              (fun σ : Fin Nnat → Fin q ↦ σ ∘ eM.symm)
-              (fun σ : Fin Nnat → Fin q ↦ σ ∘ eM.symm) := by
-            rw [show ME = ManyBody.placeAlong (X := fun _ ↦ Fin q)
-              (eK.toEquiv.toEmbedding.trans inc) Mcore from
-              ManyBody.placeAlong_placeAlong _ _ _]
-            rfl
-      _ = (ManyBody.placeAlong (X := fun _ ↦ Fin q)
-            ((ManyBody.chainWindow aK hpad).trans eM.toEmbedding) Mcore).submatrix
-              (fun σ : Fin Nnat → Fin q ↦ σ ∘ eM.symm)
-              (fun σ : Fin Nnat → Fin q ↦ σ ∘ eM.symm) := by rw [hemb]
-      _ = Hnat := submatrix_placeAlong_trans_equiv (ManyBody.chainWindow aK hpad) eM Mcore
+  have hME : natPull ME = Hnat := natPull_placeAlong_middleCore hab hb p s Mcore
   let CL : Finset Mid := Finset.univ.filter (fun x : Mid ↦ x.val.val < a + 2 * ell + 1)
   let CR : Finset Mid := Finset.univ.filter (fun x : Mid ↦ b ≤ x.val.val)
   let CLnat : Finset (Fin Nnat) := Finset.univ.filter (fun v : Fin Nnat ↦ eM v ∈ CL)
@@ -668,74 +800,25 @@ theorem exists_common_physical_twoMarkerCoefficient_mpo_family
       (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
       (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)) := by
     intro r
-    rw [MPOTensor.isOpenMPS_paired_iff_internal_operatorSchmidtRank_le]
-    intro cut hcut0 hcutN
-    let w := (enum.symm r).1
-    let η := (enum.symm r).2.1
-    let θ := (enum.symm r).2.2
-    have hone : 1 ≤ (B + 2) ^ k := one_le_pow₀ (by omega)
-    by_cases hL : cut ≤ aNat
-    · exact (operatorSchmidtRank_cutOperator_collarBlock_left_le_one
-        (L := Lnat) aNat cut hL (natPsi w) η θ).trans hone
-    · by_cases hR : aNat + Lnat ≤ cut
-      · exact (operatorSchmidtRank_cutOperator_collarBlock_right_le_one
-          (L := Lnat) aNat cut hR (natPsi w) η θ).trans hone
-      · let S := interval Nnat 0 cut
-        have hcutCore : 0 < cut - aK ∧ cut - aK < Lcore := by
-          dsimp only [aK, Lcore, aNat, Lnat, cE] at hL hR ⊢
-          omega
-        have hwin : ∀ u : Fin Lcore,
-            ManyBody.chainWindow aK hpad u ∈ S ↔ u ∈ interval Lcore 0 (cut - aK) := by
-          intro u
-          simp only [S, ManyBody.chainWindow, mem_interval]
-          change 0 ≤ aK + u.val ∧ aK + u.val < cut ↔ 0 ≤ u.val ∧ u.val < cut - aK
-          dsimp only [aK, aNat, cE] at hL ⊢
-          omega
-        have hHrank : Matrix.operatorSchmidtRank
-            (ManyBody.cutOperator (X := fun _ ↦ Fin q) S Hnat) ≤ B :=
-          (MPOTensor.operatorSchmidtRank_cutOperator_placeAlong_le
-            (ManyBody.chainWindow aK hpad) (interval Lcore 0 (cut - aK)) S hwin Mcore).trans
-            (hMcoreRank (cut - aK) hcutCore.1 hcutCore.2)
-        have hCLsub : CLnat ⊆ S := by
-          intro v hv
-          have hv' : cE + v.val < a + 2 * ell + 1 := by
-            simpa [CLnat, CL, eM, ρ, eE, intervalShiftOrderIso] using hv
-          refine mem_interval.mpr ⟨Nat.zero_le _, ?_⟩
-          dsimp only [aNat, cE] at hL hv' ⊢
-          omega
-        have hCRdisj : Disjoint CRnat S := by
-          rw [Finset.disjoint_left]
-          intro v hv hvS
-          have hv' : b ≤ cE + v.val := by
-            simpa [CRnat, CR, eM, ρ, eE, intervalShiftOrderIso] using hv
-          have hvlt : v.val < cut := (mem_interval.mp hvS).2
-          dsimp only [aNat, Lnat, cE] at hL hR hv' ⊢
-          omega
-        have hArank : Matrix.operatorSchmidtRank
-            (ManyBody.cutOperator (X := fun _ ↦ Fin q) S (natPull A)) ≤ B + 2 := by
-          let φ := Matrix.reindexAlgEquiv ℂ ℂ (ManyBody.cutEquiv (fun _ : Fin Nnat ↦ Fin q) S)
-          change Matrix.operatorSchmidtRank (φ (natPull A)) ≤ B + 2
-          rw [hAnat, map_add, map_add, map_smul]
-          have h1 : Matrix.operatorSchmidtRank (z (Sum.inr 1) • φ Hnat) ≤ B :=
-            (Matrix.operatorSchmidtRank_smul_le _ _).trans hHrank
-          have h2 : Matrix.operatorSchmidtRank (φ (natPull KL)) ≤ 1 :=
-            hKLnat.operatorSchmidtRank_cutOperator_le_one (Or.inl hCLsub)
-          have h3 : Matrix.operatorSchmidtRank (φ (natPull KR)) ≤ 1 :=
-            hKRnat.operatorSchmidtRank_cutOperator_le_one (Or.inr hCRdisj)
-          have h12 : Matrix.operatorSchmidtRank
-              (z (Sum.inr 1) • φ Hnat + φ (natPull KL)) ≤ B + 1 :=
-            (Matrix.operatorSchmidtRank_add_le _ _).trans (Nat.add_le_add h1 h2)
-          exact ((Matrix.operatorSchmidtRank_add_le _ _).trans
-            (Nat.add_le_add h12 h3)).trans_eq (by omega)
-        have hPsirank : Matrix.operatorSchmidtRank
-            (ManyBody.cutOperator (X := fun _ ↦ Fin q) S (natPsi w)) ≤ (B + 2) ^ k := by
-          rw [hnatPsi_eq w]
-          exact operatorSchmidtRank_cutOperator_twoMarkerMiddleFactor_le S
-            (natPull A) (natPull ∘ Nmid eL) (natPull ∘ Nmid eR) (by omega) hArank
-            (fun t ↦ (hNLnat t).operatorSchmidtRank_cutOperator_le_one (Or.inl hCLsub))
-            (fun t ↦ (hNRnat t).operatorSchmidtRank_cutOperator_le_one (Or.inr hCRdisj)) w
-        exact (operatorSchmidtRank_cutOperator_collarBlock_le
-          (L := Lnat) aNat S (natPsi w) η θ).trans hPsirank
+    have hCL : ∀ v ∈ CLnat, v.val < aNat := by
+      intro v hv
+      have hv' : cE + v.val < a + 2 * ell + 1 := by
+        simpa [CLnat, CL, eM, ρ, eE, intervalShiftOrderIso] using hv
+      dsimp only [aNat, cE] at hv' ⊢
+      omega
+    have hCR : 0 < Lnat → ∀ v ∈ CRnat, aNat + Lnat ≤ v.val := by
+      intro hLpos v hv
+      have hv' : b ≤ cE + v.val := by
+        simpa [CRnat, CR, eM, ρ, eE, intervalShiftOrderIso] using hv
+      dsimp only [aNat, Lnat, cE] at hLpos hv' ⊢
+      omega
+    have hbase := isOpenMPS_collarBlock_twoMarkerMiddleFactor (Lnat := Lnat) (aNat := aNat)
+      (aK := aK) (Lcore := Lcore) hpad
+      (by dsimp only [aK, aNat, cE]; omega) (by dsimp only [aK, Lcore, aNat, Lnat, cE]; omega)
+      CLnat CRnat hCL hCR Mcore hMcoreRank (z (Sum.inr 1)) (natPull KL) (natPull KR)
+      hKLnat hKRnat (natPull ∘ Nmid eL) (natPull ∘ Nmid eR) hNLnat hNRnat
+      (enum.symm r).1 (enum.symm r).2.1 (enum.symm r).2.2
+    simpa only [V, hnatPsi_eq, hAnat] using hbase
   let Span : Submodule ℂ (Matrix (Fin Nnat → Fin q) (Fin Nnat → Fin q) ℂ) :=
     Submodule.span ℂ (Set.range V)
   have hPsiSpan (w : Widx) : natPsi w ∈ Span := by
@@ -747,27 +830,11 @@ theorem exists_common_physical_twoMarkerCoefficient_mpo_family
   refine ⟨n, V, hcount, hV, ?_⟩
   intro PL PR hPL hPR F Dphys cPoly
   obtain ⟨Bword, hBword⟩ := hphysical PL PR hPL hPR cPoly
-  let Ext := (T → Fin q) × ({v // v ∉ T ∪ E} → Fin q)
-  let readMiddle : Ext × (Fin Nnat → Fin q) → Ext × (Mid → Fin q) :=
-    fun x ↦ (x.1, x.2 ∘ eM.symm)
-  let Xnat : Matrix (Ext × (Fin Nnat → Fin q)) (Ext × (Fin Nnat → Fin q)) ℂ :=
+  exact exists_left_factors_of_kronecker_span (fun σ : Fin Nnat → Fin q ↦ σ ∘ eM.symm)
     ((∑ r : Fin (k + 1),
       cPoly r • twoMarkerCoefficient Dphys (WL p) (WR s) r.val i j).reindex
-        (g.trans e) (g.trans e)).submatrix readMiddle readMiddle
-  have hXnat : Xnat = ∑ w : Widx, Bword w ⊗ₖ natPsi w := by
-    change ((∑ r : Fin (k + 1),
-      cPoly r • twoMarkerCoefficient Dphys (WL p) (WR s) r.val i j).reindex
-        (g.trans e) (g.trans e)).submatrix readMiddle readMiddle = _
-    rw [hBword]
-    ext x y
-    simp only [Matrix.submatrix_apply, Matrix.sum_apply, Matrix.kroneckerMap_apply,
-      readMiddle, natPsi, natPull, Psi, Nmid]
-    rfl
-  have hblocks (x y : Ext) : Matrix.operatorBlock Xnat x y ∈ Span := by
-    rw [hXnat, operatorBlock_sum]
-    simp_rw [operatorBlock_kronecker_eq_smul]
-    exact Span.sum_mem fun w _ ↦ Span.smul_mem (Bword w x y) (hPsiSpan w)
-  exact Matrix.exists_left_factors_of_operatorBlock_mem_span Xnat V hblocks
+        (g.trans e) (g.trans e))
+    Bword Psi V hBword hPsiSpan
 
 /-- The common-family count has a single explicit polynomial base under the
 positive local-dimension and degree assumptions. This is a coarse supporting

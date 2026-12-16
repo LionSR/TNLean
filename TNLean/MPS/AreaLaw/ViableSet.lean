@@ -14,7 +14,6 @@ import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
 import TNLean.MPS.AreaLaw.ViableSet.Endpoints
 import TNLean.MPS.AreaLaw.ViableSet.FinalMPS
 import TNLean.MPS.AreaLaw.ViableSet.LeftColumns
-import TNLean.MPS.AreaLaw.ViableSet.LeftCoordinates
 import TNLean.MPS.AreaLaw.ViableSet.PrefixColumn
 import TNLean.MPS.AreaLaw.ViableSet.Span
 import TNLean.MPS.AreaLaw.ViableSet.SuccessiveTrimming

@@ -10,7 +10,6 @@ import Mathlib.Analysis.Matrix.Hermitian
 import QICLean.Channel.Schmidt.Rank
 import QICLean.Analysis.Norm.ExpectationOverlap
 import QICLean.Analysis.Norm.MatrixToEuclidean
-import TNLean.MPS.AreaLaw.ViableSet.LeftCoordinates
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!

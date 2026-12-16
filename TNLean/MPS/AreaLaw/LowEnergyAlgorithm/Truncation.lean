@@ -13,7 +13,3 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.RegionalBarrierResidual
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.RegionalEnergyMergePhysical
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.RegionalExponentialMoment
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.SpectralProjector

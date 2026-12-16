@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.ViableSet.PrefixColumn
 import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
-import TNLean.MPS.AreaLaw.ViableSet.LeftCoordinates
+import TNLean.MPS.AreaLaw.ViableSet.Basic
 import QICLean.Spectral.Gap.DoubledSystemGap
 import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
@@ -61,7 +61,7 @@ theorem hamiltonian_padded_siteBasisPenalty {L N q : ℕ} (hL : 1 ≤ L) (hi : L
     (Φ.padded hi fun _ ↦ ManyBody.siteBasisPenalty z).hamiltonian =
       ManyBody.placeAlong (X := fun _ ↦ Fin q) (Fin.castLEEmb hi) Φ.hamiltonian +
       ∑ v : {v : Fin N // v ∉ interval N 0 L},
-        ManyBody.placeAt (X := fun _ ↦ Fin q) v.1 (ManyBody.siteBasisPenalty z) := by
+        ManyBody.placeAt (X := fun _ ↦ Fin q) v.val (ManyBody.siteBasisPenalty z) := by
   classical
   rw [ManyBody.BondInteraction.hamiltonian_padded, max_eq_left hL]
   congr 1

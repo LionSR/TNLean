@@ -7,7 +7,7 @@ import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
 import QICLean.Channel.BoundarySDP.SemidefiniteRepair
 import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
 import TNLean.MPS.AreaLaw.ViableSet.Span
-import TNLean.MPS.AreaLaw.ViableSet.LeftCoordinates
+import TNLean.MPS.AreaLaw.ViableSet.Basic
 import TNLean.MPS.AreaLaw.ViableSet.Endpoints
 import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 
@@ -54,13 +54,13 @@ by at most the support cardinality times the coefficient error and the uniform n
 bound on the retained vectors. -/
 theorem norm_boundarySupportCoordinate_sum_sub_le
     (S : Finset (LeftBlockVector L q k)) (c qc : S → ℂ) {R δ : ℝ}
-    (hδ : 0 ≤ δ) (hS : ∀ s : S, ‖s.1‖ ≤ R)
+    (hδ : 0 ≤ δ) (hS : ∀ s : S, ‖s.val‖ ≤ R)
     (hclose : ∀ s : S, ‖c s - qc s‖ ≤ δ) :
-    ‖(∑ s : S, c s • s.1) - ∑ s : S, qc s • s.1‖ ≤ S.card * δ * R := by
+    ‖(∑ s : S, c s • s.val) - ∑ s : S, qc s • s.val‖ ≤ S.card * δ * R := by
   rw [← Finset.sum_sub_distrib]
   calc
-    ‖∑ s : S, (c s • s.1 - qc s • s.1)‖ ≤
-        ∑ s : S, ‖c s • s.1 - qc s • s.1‖ := norm_sum_le _ _
+    ‖∑ s : S, (c s • s.val - qc s • s.val)‖ ≤
+        ∑ s : S, ‖c s • s.val - qc s • s.val‖ := norm_sum_le _ _
     _ ≤ ∑ _s : S, δ * R := by
       apply Finset.sum_le_sum
       intro s _hs
@@ -76,12 +76,12 @@ of the retained vectors. -/
 theorem exists_rational_boundarySupportCoordinateApproximation
     (S : Finset (LeftBlockVector L q k)) {m n : ℕ}
     (c : Fin n → Fin m → S → ℂ) {R δ : ℝ} (hR : 0 ≤ R) (hδ : 0 < δ)
-    (hc : ∀ j a s, ‖c j a s‖ ≤ R) (hS : ∀ s : S, ‖s.1‖ ≤ R) :
+    (hc : ∀ j a s, ‖c j a s‖ ≤ R) (hS : ∀ s : S, ‖s.val‖ ≤ R) :
     ∃ qc : Fin n → Fin m → S → ℂ,
       (∀ j a s, HasRationalComplexCoordinatesOfHeight
         (rationalBoundedMatrixGridHeight R δ) (qc j a s)) ∧
       ∀ j a,
-        ‖(∑ s : S, c j a s • s.1) - ∑ s : S, qc j a s • s.1‖ ≤
+        ‖(∑ s : S, c j a s • s.val) - ∑ s : S, qc j a s • s.val‖ ≤
           S.card * δ * R := by
   obtain ⟨qc, hqc, hclose⟩ :=
     exists_rational_boundarySupportCoordinateCoefficientApproximation S c hR hδ hc
@@ -114,18 +114,18 @@ theorem exists_rational_boundarySupportCoordinates
       ∀ j a,
         ‖WithLp.toLp 2 (fun x ↦
             gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) -
-          ∑ s : S, qc j a s • s.1‖ ≤ S.card * δ * R := by
+          ∑ s : S, qc j a s • s.val‖ ≤ S.card * δ * R := by
   classical
   obtain ⟨c, hc⟩ := exists_boundarySupportCoordinateCoefficients S m Z hZ hZZ
   obtain ⟨Rc, hRc⟩ :=
     Finite.exists_le (fun x : Fin n × Fin m × S ↦ ‖c x.1 x.2.1 x.2.2‖)
-  obtain ⟨Rs, hRs⟩ := Finite.exists_le (fun s : S ↦ ‖s.1‖)
+  obtain ⟨Rs, hRs⟩ := Finite.exists_le (fun s : S ↦ ‖s.val‖)
   let R := max 0 (max Rc Rs)
   have hR : 0 ≤ R := le_max_left _ _
   have hcR : ∀ j a s, ‖c j a s‖ ≤ R := by
     intro j a s
     exact (hRc (j, a, s)).trans <| (le_max_left _ _).trans (le_max_right _ _)
-  have hSR : ∀ s : S, ‖s.1‖ ≤ R := by
+  have hSR : ∀ s : S, ‖s.val‖ ≤ R := by
     intro s
     exact (hRs s).trans <| (le_max_right _ _).trans (le_max_right _ _)
   obtain ⟨qc, hqc, hclose⟩ :=
@@ -157,18 +157,18 @@ theorem exists_boundarySupportCoordinateRadius
         ∀ j a,
           ‖WithLp.toLp 2 (fun x ↦
               gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) -
-            ∑ s : S, qc j a s • s.1‖ ≤ S.card * mesh * R := by
+            ∑ s : S, qc j a s • s.val‖ ≤ S.card * mesh * R := by
   classical
   obtain ⟨c, hc⟩ := exists_boundarySupportCoordinateCoefficients S m Z hZ hZZ
   obtain ⟨Rc, hRc⟩ :=
     Finite.exists_le (fun x : Fin n × Fin m × S ↦ ‖c x.1 x.2.1 x.2.2‖)
-  obtain ⟨Rs, hRs⟩ := Finite.exists_le (fun s : S ↦ ‖s.1‖)
+  obtain ⟨Rs, hRs⟩ := Finite.exists_le (fun s : S ↦ ‖s.val‖)
   let R := max 0 (max Rc Rs)
   have hR : 0 ≤ R := le_max_left _ _
   have hcR : ∀ j a s, ‖c j a s‖ ≤ R := by
     intro j a s
     exact (hRc (j, a, s)).trans <| (le_max_left _ _).trans (le_max_right _ _)
-  have hSR : ∀ s : S, ‖s.1‖ ≤ R := by
+  have hSR : ∀ s : S, ‖s.val‖ ≤ R := by
     intro s
     exact (hRs s).trans <| (le_max_right _ _).trans (le_max_right _ _)
   refine ⟨R, hR, ?_⟩
@@ -187,7 +187,7 @@ noncomputable def boundarySupportMatrixOfCoordinates
     (S : Finset (LeftBlockVector L q k)) (m : ℕ) {n : ℕ}
     (c : Fin n → Fin m → S → ℂ) :
     Matrix ((CutLeft L q k × CutSite L q k) × Fin m) (Fin n) ℂ :=
-  fun p j ↦ ∑ s : S, c j p.2 s * s.1
+  fun p j ↦ ∑ s : S, c j p.2 s * s.val
     ((ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
       (interval_mono (le_refl 0) (Nat.sub_le k 1))).symm p.1)
 
@@ -200,7 +200,7 @@ theorem norm_boundarySupportMatrixOfCoordinates_sub_apply_le
     (h : ∀ j a,
       ‖WithLp.toLp 2 (fun x ↦
           gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (x, a)) -
-        ∑ s : S, c j a s • s.1‖ ≤ θ) :
+        ∑ s : S, c j a s • s.val‖ ≤ θ) :
     ∀ p j, ‖(Z - boundarySupportMatrixOfCoordinates S m c) p j‖ ≤ θ := by
   intro p j
   let x := (ManyBody.subsetSplitEquiv (fun _ : Fin L ↦ Fin q)
@@ -208,7 +208,7 @@ theorem norm_boundarySupportMatrixOfCoordinates_sub_apply_le
   let e : LeftBlockVector L q k :=
     WithLp.toLp 2 (fun y ↦
         gluingLeftCoordinates L q k m (WithLp.toLp 2 (Z.col j)) (y, p.2)) -
-      ∑ s : S, c j p.2 s • s.1
+      ∑ s : S, c j p.2 s • s.val
   calc
     ‖(Z - boundarySupportMatrixOfCoordinates S m c) p j‖ = ‖e x‖ := by
       simp [e, x, boundarySupportMatrixOfCoordinates, gluingLeftCoordinates,

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import TNLean.MPS.AreaLaw.EntropyScaling.EfficientApproximation
+import TNLean.MPS.AreaLaw.EntropyScaling.VonNeumannObstruction
 import TNLean.MPS.Tensor.OpenMPS.CutReducedState
 import QICLean.Entropy.Renyi.Tail
 import QICLean.ManyBody.Entropy.Filter.Optimizer

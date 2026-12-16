@@ -19,7 +19,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyClosene
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 import QICLean.Analysis.Parameter.PolynomialFilterParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGLongMiddleFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
 
 /-!
 # A common viable-space enlargement for a gapped chain
@@ -30,7 +30,19 @@ space, and the family improves every viable subspace with error below one. Long 
 a clipped spectral cluster; short intervals use configuration matrix units.
 
 These results support ALVV, arXiv:1602.08828v2,
-`def:hard-trunc`, lines 873–886, and Theorem `t:ais`, lines 1010–1024.
+`def:hard-trunc`, lines 873–886, Theorem `t:ais`, lines 1010–1024, and
+`thm:al-dg`, lines 1048–1099.
+
+**Local fix (ground-space cutoff and viability boundary):** The original
+comparison space is the full ground space, following the proof of `t:ais`,
+line 1020 (its statement at line 1012 prints an extra ground-energy shift),
+and the improvement formula is used for viability error below one. Both
+readings are documented at
+https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf.
+Applies to `exists_physical_dg_viable_family`,
+`exists_physical_interval_viable_subspace`,
+`exists_accuracy_physical_interval_family_and_bootstrap`, and
+`exists_physical_dg_interval_entropy_bound`.
 -/
 
 open ManyBody (card_interval_le interval)
@@ -50,13 +62,6 @@ operator-family assertion of Theorem `t:ais`, lines 1010–1024, with an
 explicit logarithmic bound. The gap is normalized internally by its minimum
 with one. No upper bound on the original gap, on-site dimension condition,
 trace core, canonical spectral basis or boundary margin is assumed.
-
-**Local fix (ground-space cutoff and viability boundary):** The original
-comparison space is the full ground space, following the proof of `t:ais`,
-line 1020. Its statement at line 1012 prints an extra ground-energy shift.
-The improvement formula is used for viability error below one. Both readings
-are documented in the companion note
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf.
 This assertion concerns existence and the viability estimate; the efficient
 MPO construction is a separate result of the source. -/
 theorem exists_physical_dg_viable_family :
@@ -509,11 +514,7 @@ matrix in the fixed actual tensor coordinates.
 Supporting the entropy conclusion of ALVV, arXiv:1602.08828v2,
 `thm:al-dg`, lines 1048–1099. The accuracy-dependent families and the bootstrap
 base use the same universal scale. No algorithmic or efficient matrix product
-representation is asserted.
-
-**Local fix (ground-space cutoff):** The original full ground space follows
-the proof of `t:ais`; the cutoff and viability boundary are documented at
-https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf. -/
+representation is asserted. -/
 theorem exists_physical_dg_interval_entropy_bound :
     ∃ Cbound : ℝ, 0 < Cbound ∧
       ∀ (L q p r : ℕ), p ≤ r → r ≤ L →

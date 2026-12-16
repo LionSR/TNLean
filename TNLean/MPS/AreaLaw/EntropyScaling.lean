@@ -11,7 +11,6 @@ Authors: TNLean contributors
 import TNLean.MPS.AreaLaw.EntropyScaling.CopyErrorAmplification
 import TNLean.MPS.AreaLaw.EntropyScaling.CopyProduct
 import TNLean.MPS.AreaLaw.EntropyScaling.CopyRegionEntropy
-import TNLean.MPS.AreaLaw.EntropyScaling.EfficientApproximation
 import TNLean.MPS.AreaLaw.EntropyScaling.QutritApproximation
 import TNLean.MPS.AreaLaw.EntropyScaling.QutritCopies
 import TNLean.MPS.AreaLaw.EntropyScaling.QutritEntropy
@@ -19,5 +18,4 @@ import TNLean.MPS.AreaLaw.EntropyScaling.QutritFamily
 import TNLean.MPS.AreaLaw.EntropyScaling.QutritMiddleTail
 import TNLean.MPS.AreaLaw.EntropyScaling.RenyiApproximation
 import TNLean.MPS.AreaLaw.EntropyScaling.RenyiObstruction
-import TNLean.MPS.AreaLaw.EntropyScaling.SpectralTailLowerBound
 import TNLean.MPS.AreaLaw.EntropyScaling.VonNeumannObstruction

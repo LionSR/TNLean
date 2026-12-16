@@ -9,8 +9,5 @@ Authors: TNLean contributors
 -- Generated aggregator module: TNLean.MPS.AreaLaw.ChebyshevAGSP.FrustrationFree
 
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.FrustrationFree.FrustrationFreeAccuracyParameters
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.FrustrationFree.FrustrationFreeEntropy
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.FrustrationFree.FrustrationFreeFilter
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.FrustrationFree.FrustrationFreeGapBounds
 import TNLean.MPS.AreaLaw.ChebyshevAGSP.FrustrationFree.FrustrationFreeMPSApproximation
-import TNLean.MPS.AreaLaw.ChebyshevAGSP.FrustrationFree.FrustrationFreeParameters

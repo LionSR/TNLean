@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.ViableSet.LeftCoordinates
+import TNLean.MPS.AreaLaw.ViableSet.Basic
 
 /-!
 # Initial and final cuts of a viable-set construction
@@ -37,7 +37,7 @@ theorem mem_leftSupportSubmodule_emptyLeftVector
     ψ ∈ leftSupportSubmodule {emptyLeftVector L q} := by
   classical
   have : IsEmpty {v : Fin L // v ∈ interval L 0 0} :=
-    ⟨fun v ↦ absurd (ManyBody.mem_interval.mp v.2).2 (Nat.not_lt_zero _)⟩
+    ⟨fun v ↦ absurd (ManyBody.mem_interval.mp v.property).2 (Nat.not_lt_zero _)⟩
   intro b
   apply Submodule.mem_span_singleton.mpr
   refine ⟨cutColumn ψ 0 b default, ?_⟩
@@ -88,7 +88,7 @@ theorem IsViable.exists_fullLeftVector {Γ : EuclideanSpace ℂ (Fin L → Fin q
       1 - δ ≤ ‖⟪v, fullLeftEquiv L q Γ⟫_ℂ‖ := by
   obtain ⟨φ, hφ, hoverlap, hsupport⟩ := h
   let b : (v : {v : Fin L // v ∉ interval L 0 L}) → Fin q :=
-    fun v ↦ False.elim (v.2 (mem_interval.mpr ⟨Nat.zero_le _, v.1.isLt⟩))
+    fun v ↦ False.elim (v.property (mem_interval.mpr ⟨Nat.zero_le _, v.val.isLt⟩))
   refine ⟨fullLeftEquiv L q φ, ?_, ?_, ?_⟩
   · simpa only [cutColumn_full] using hsupport b
   · simpa only [LinearIsometryEquiv.norm_map] using hφ
