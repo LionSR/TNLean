@@ -3,8 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 import TNLean.MPS.CanonicalForm.SimpleMPO.StackedLayers
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+import TNLean.MPS.Operator.ActionTensorReduction
 
 /-!
 # L-symbols of blocks permuted by a group of matrix product operators
@@ -101,7 +103,7 @@ theorem actTensor_idTensor_apply {d D₀ : ℕ} (B : MPSTensor d D₀) (i : Fin 
   have hx : ∀ z : Fin (1 * D₀), (finProdFinEquiv.symm z).2 = finCongr (one_mul D₀) z := by
     intro z
     ext
-    simp [Fin.modNat, Nat.mod_eq_of_lt (show (z : ℕ) < D₀ by simpa using z.2)]
+    simp [Fin.modNat, Nat.mod_eq_of_lt (show (z : ℕ) < D₀ by simpa using z.isLt)]
   have h1 : ∀ z : Fin (1 * D₀), (finProdFinEquiv.symm z).1 = 0 := fun _ ↦ Subsingleton.elim _ _
   simp only [actTensor_apply, Matrix.submatrix_apply, Matrix.sum_apply,
     Matrix.kroneckerMap_apply, MPOTensor.idTensor, hx, h1]
@@ -339,7 +341,7 @@ private theorem fuseV_mul_left :
 
 set_option maxHeartbeats 800000 in
 -- The target-block identifications `castIndex D …` make elaborating this statement and its
--- siblings heavier than the invariant-block analogues in `AnomalyObstruction`.
+-- siblings heavier than the single-block specialization.
 /-- Fusing `g` with `hk` after fusing `h` with `k` is the fusion tree `rightV` of the
 associator, followed by the action of `ghk`. -/
 private theorem fuseV_mul_right :
@@ -354,8 +356,7 @@ end Triple
 
 set_option maxHeartbeats 800000 in
 -- The permuted-block reductions carry extra target-block identifications `castIndex D …`
--- throughout, so the pullback bookkeeping is heavier than the invariant-block analogue
--- `MPOTensor.GroupFamily.ActionData.d₂₃_lSymbol` in `AnomalyObstruction`.
+-- throughout, making the pullback bookkeeping heavier than the single-block specialization.
 /-- **Compatibility of the L-symbols of permuted blocks with the anomaly three-cocycle**
 (arXiv:2502.20257, `eq:omega_and_Ls`, `main.tex` lines 1920--1923; arXiv:2203.12563,
 `pentagongroups` and line 1129): `d₂₃ L = constCochain ω`, that is,
