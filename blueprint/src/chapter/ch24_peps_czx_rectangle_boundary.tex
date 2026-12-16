@@ -4,8 +4,10 @@
 Let $R=\lbrack x_0,x_0+w)\times\lbrack y_0,y_0+h)$ be a coordinate rectangle in a
 $W\times H$ torus with $W,H\ge3$, $0<w<W$, $0<h<H$, $x_0+w\le W$, and
 $y_0+h\le H$, and write $P=2w+2h$. Using the open-region map $A_R$ (summing
-only internal bonds and leaving crossing bonds free), we identify the
-plaquette spins in \cite[lines~330--345]{ChenLiuWen2011CZX} with $\operatorname{im}A_R$.
+only internal bonds and leaving crossing bonds free), we equip $R$ with a
+simple dual boundary (Definition~\ref{def:czx_simple_dual_boundary}) and
+specialize Lemma~\ref{lem:czx_simple_region_boundary} to identify the plaquette
+spins in \cite[lines~330--345]{ChenLiuWen2011CZX} with $\operatorname{im}A_R$.
 
 \begin{definition}[Clockwise native rectangle boundary]%
     \label{def:czx_rectangle_perimeter}
@@ -74,6 +76,42 @@ plaquette spins in \cite[lines~330--345]{ChenLiuWen2011CZX} with $\operatorname{
     with weight $1$ when compatible with $\mu$ and $0$ otherwise.
 \end{proof}
 
+\begin{definition}[Plaquette-bit configurations]%
+    \label{def:czx_plaquette_witness}
+    \lean{TNLean.PEPS.czxPlaquettePhysical,TNLean.PEPS.czxPlaquetteBondConfig}
+    \leanok
+    \uses{def:peps_czx_tensor}
+    Given plaquette-corner bits $q$, assign site $(x,y)$ the physical qubits
+    $(q_{x,y+1},q_{x+1,y+1},q_{x+1,y},q_{x,y})$ and each native bond the
+    corresponding adjacent pair.
+\end{definition}
+
+\begin{lemma}[Plaquette witnesses and complement slices]%
+    \label{lem:czx_plaquette_witness}
+    \lean{TNLean.PEPS.czxPlaquetteBondConfig_right,
+        TNLean.PEPS.czxPlaquetteBondConfig_up,
+        TNLean.PEPS.component_czxPlaquettePhysical,
+        TNLean.PEPS.openRegionWeight_czxPlaquettePhysical,
+        TNLean.PEPS.openRegionWeight_czxPlaquetteComplement,
+        TNLean.PEPS.stateCoeff_czxPlaquetteComplement}
+    \leanok
+    \uses{def:czx_plaquette_witness,def:peps_open_region_contraction}
+    For any finite region $R$ and plaquette-bit assignment $q$, every local
+    tensor and open-region coefficient on the copied physical configuration
+    equals $1$. On the complement $R^c$, the copied physical configuration has
+    open-region weight $1$ on the bond configuration of $q$ and $0$ on all
+    other crossing-bond configurations, so fixing $R^c$ to that configuration
+    reduces the closed-state contraction to the open-region column of $q$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:czx_open_region_coefficients,thm:peps_open_region_cut_unconditional}
+    Each site tensor evaluates to $1$ by Definition~\ref{def:czx_plaquette_witness},
+    and Lemma~\ref{thm:czx_open_region_coefficients} makes the complement
+    open-region weight vanish on every other boundary configuration.
+    Substituting into Lemma~\ref{thm:peps_open_region_cut_unconditional}
+    isolates the single boundary term determined by $q$.
+\end{proof}
+
 \begin{definition}[Crossing-bond symmetry]%
     \label{def:czx_region_boundary_symmetry}
     \lean{TNLean.PEPS.czxRegionBoundaryFlip,
@@ -111,160 +149,73 @@ plaquette spins in \cite[lines~330--345]{ChenLiuWen2011CZX} with $\operatorname{
     bit flips gives (\ref{eq:czx_region_physical_pullthrough}).
 \end{proof}
 
-\begin{definition}[Oriented rectangle boundary labels]%
-    \label{def:czx_rectangle_boundary_labels}
-    \lean{TNLean.PEPS.czxRectangleBoundaryLabels,
-        TNLean.PEPS.czxRectangleCoordinatesEquiv,
-        TNLean.PEPS.czxRectangleCoordinatesEquiv_apply,
-        TNLean.PEPS.czxRectangleEffectiveBoundaryConfig,
-        TNLean.PEPS.czxRectangleBoundaryMatrix}
+\begin{definition}[Simple dual boundary of a bounded rectangle]%
+    \label{def:czx_rectangle_simple_dual_boundary}
+    \lean{TNLean.PEPS.czxBoundaryNeedsSwap_torusRectanglePerimeterEdge,
+        TNLean.PEPS.czxRectangleSimpleDualBoundary}
     \leanok
-    \uses{def:czx_rectangle_perimeter,def:peps_czx_boundary_embedding,def:peps_open_region_contraction}
-    Let $E_R\mu$ be the bijective clockwise label sequence of
-    Definition~\ref{def:czx_rectangle_perimeter} with bottom and left pairs
-    reversed. For $c\in\{0,1\}^P$, set $\iota(c)_i=(c_i,c_{i+1})$,
-    $\mu(c)=E_R^{-1}\iota(c)$, and $F_R|c\rangle=A_R|\mu(c)\rangle$.
+    \uses{def:czx_rectangle_perimeter,thm:czx_rectangle_perimeter,def:czx_simple_dual_boundary}
+    The clockwise crossing-bond enumeration and distinct perimeter plaquettes
+    of Definition~\ref{def:czx_rectangle_perimeter} equip $R$ with a simple
+    dual boundary (Definition~\ref{def:czx_simple_dual_boundary}) of perimeter
+    $P=2w+2h$, whose general orientation-reversal flag coincides with
+    bottom/left pair reversal. Let $F_R$ denote the resulting effective
+    boundary map.
 \end{definition}
-
-\begin{lemma}[The contraction imposes the cyclic plaquette constraint]%
-    \label{thm:czx_rectangle_boundary_support}
-    \lean{TNLean.PEPS.czxRectangleBoundaryLabels_mem_range_of_openRegionWeight_ne_zero}
-    \leanok
-    \uses{def:czx_rectangle_boundary_labels}
-    If $A_R|\mu\rangle\ne0$, then $E_R\mu=\iota(c)$ for some $c\in\{0,1\}^P$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:czx_rectangle_perimeter,thm:czx_open_region_coefficients}
-    By Lemmas~\ref{thm:czx_rectangle_perimeter} and
-    \ref{thm:czx_open_region_coefficients}, the unique nonzero incident-bond
-    assignment equates adjacent physical qubits across each shared internal
-    bond along straight sides and within one site tensor at each corner,
-    enforcing $E_R\mu=\iota(c)$.
-\end{proof}
-
-\begin{definition}[Plaquette-bit configurations]%
-    \label{def:czx_plaquette_witness}
-    \lean{TNLean.PEPS.czxPlaquettePhysical,TNLean.PEPS.czxPlaquetteBondConfig}
-    \leanok
-    \uses{def:peps_czx_tensor}
-    Given plaquette-corner bits $q$, assign site $(x,y)$ the physical qubits
-    $(q_{x,y+1},q_{x+1,y+1},q_{x+1,y},q_{x,y})$ and each native bond the
-    corresponding adjacent pair.
-\end{definition}
-
-\begin{lemma}[Plaquette-bit configurations and a faithful effective boundary]%
-    \label{thm:czx_rectangle_boundary_faithful}
-    \lean{TNLean.PEPS.czxPlaquetteBondConfig_right,
-        TNLean.PEPS.czxPlaquetteBondConfig_up,
-        TNLean.PEPS.component_czxPlaquettePhysical,
-        TNLean.PEPS.openRegionWeight_czxPlaquettePhysical,
-        TNLean.PEPS.czxRectangleBoundaryLabels_plaquette,
-        TNLean.PEPS.czxRectangleEffectiveBoundaryConfig_injective,
-        TNLean.PEPS.exists_czxRectanglePlaquetteBoundary,
-        TNLean.PEPS.exists_czxRectangleBoundaryMatrix_selector,
-        TNLean.PEPS.czxRectangleBoundaryMatrix_mulVec_injective}
-    \leanok
-    \uses{def:czx_rectangle_boundary_labels,def:czx_plaquette_witness}
-    For Definition~\ref{def:czx_plaquette_witness}, each local tensor and
-    region configuration coefficient equals $1$, and for every $c\in\{0,1\}^P$
-    there exists $\sigma_c$ with $F_R(\sigma_c,c')=\delta_{c,c'}$; in
-    particular, $F_R$ is injective.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:czx_rectangle_perimeter,thm:czx_open_region_coefficients}
-    Extending $c\in\{0,1\}^P$ from the distinct perimeter corners
-    (Lemma~\ref{thm:czx_rectangle_perimeter}) by $0$ elsewhere produces
-    $\sigma_c$ with $F_R(\sigma_c,c')=\delta_{c,c'}$ by
-    Lemma~\ref{thm:czx_open_region_coefficients}.
-\end{proof}
 
 \begin{lemma}[Exact physical image and its dimension]%
     \label{thm:czx_rectangle_physical_image}
     \lean{TNLean.PEPS.range_openRegionMap_czxRectangle,
         TNLean.PEPS.finrank_range_openRegionMap_czxRectangle}
     \leanok
-    \uses{def:czx_rectangle_boundary_labels}
+    \uses{def:czx_rectangle_simple_dual_boundary}
     One has $\operatorname{im}A_R=\operatorname{im}F_R$ and
     $\dim\operatorname{im}A_R=2^P$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:czx_rectangle_boundary_support,thm:czx_rectangle_boundary_faithful}
-    Lemma~\ref{thm:czx_rectangle_boundary_support} gives
-    $\operatorname{im}A_R=\operatorname{im}F_R$, and the selectors $\sigma_c$
-    of Lemma~\ref{thm:czx_rectangle_boundary_faithful} show that the $2^P$
-    columns of $F_R$ are linearly independent.
+    \uses{def:czx_rectangle_simple_dual_boundary,lem:czx_simple_region_boundary}
+    Specialize Lemma~\ref{lem:czx_simple_region_boundary} to the simple dual
+    boundary of Definition~\ref{def:czx_rectangle_simple_dual_boundary}.
 \end{proof}
 
-\begin{lemma}[Physical action on the effective plaquette spins]%
-    \label{thm:czx_rectangle_effective_symmetry}
-    \lean{TNLean.PEPS.regionPhysicalMap_czxRectangleBoundaryMatrix_column,
-        TNLean.PEPS.regionPhysicalProductMatrix_czxRectangleBoundaryMatrix_monomial}
-    \leanok
-    \uses{def:czx_rectangle_boundary_labels}
-    On the effective boundary coordinates of
-    Definition~\ref{def:czx_rectangle_boundary_labels},
-    \begin{align}
-        U_RF_R|c\rangle
-         & =(-1)^{\sum_i c_ic_{i+1}}F_R|\bar c\rangle.
-        \label{eq:czx_rectangle_effective_symmetry}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:czx_region_physical_pullthrough,thm:czx_rectangle_boundary_faithful}
-    Applying (\ref{eq:czx_region_physical_pullthrough}) of
-    Lemma~\ref{thm:czx_region_physical_pullthrough} to $\mu(c)$ and using
-    $\phi_R(\mu(c))=(-1)^{\sum_i c_ic_{i+1}}$ and $f_R\mu(c)=\mu(\bar c)$ gives
-    (\ref{eq:czx_rectangle_effective_symmetry}).
-\end{proof}
-
-\begin{lemma}[The printed matrix product operator on the physical rectangle image]%
+\begin{lemma}[The printed and blocked boundary operators on a bounded rectangle]%
     \label{thm:czx_rectangle_review_mpo}
-    \lean{TNLean.PEPS.regionPhysicalProductMatrix_czxRectangleBoundaryMatrix_review}
+    \lean{TNLean.PEPS.regionPhysicalProductMatrix_czxRectangle_review,
+        TNLean.PEPS.regionPhysicalProductMatrix_czxRectangle_czxBoundaryFamily}
     \leanok
-    \uses{def:czx_rectangle_boundary_labels,def:asymex_czx_review_tensor}
-    The printed CZX matrix product operator $O(A)$ of
-    Definition~\ref{def:asymex_czx_review_tensor} satisfies $U_RF_R=F_RO(A)$.
+    \uses{def:czx_rectangle_simple_dual_boundary,def:asymex_czx_review_tensor,thm:czx_boundary_anomaly}
+    The printed CZX matrix product operator $O_P(A)$ of
+    Definition~\ref{def:asymex_czx_review_tensor} satisfies $U_RF_R=F_RO_P(A)$,
+    and under two-site boundary pairing $U_RF_R=F_RO_{w+h}(B)$ for the
+    anomalous $\mathbb Z_2$ boundary family of
+    Lemma~\ref{thm:czx_boundary_anomaly}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:czx_rectangle_effective_symmetry,thm:czx_rectangle_perimeter,thm:asymex_czx_kernel,thm:asymex_czx_review_kernel}
-    By Lemmas~\ref{thm:asymex_czx_kernel} and
-    \ref{thm:asymex_czx_review_kernel}, $D_PX^{\otimes P}=(-1)^PX^{\otimes P}D_P$;
-    since $P$ is even by Lemma~\ref{thm:czx_rectangle_perimeter}, combining
-    with (\ref{eq:czx_rectangle_effective_symmetry}) gives $U_RF_R=F_RO(A)$
-    (without substituting the normalized bra-ket display for the printed matrices).
+    \uses{def:czx_rectangle_simple_dual_boundary,lem:czx_simple_region_boundary,thm:czx_boundary_anomaly}
+    Specialize Lemma~\ref{lem:czx_simple_region_boundary} to
+    Definition~\ref{def:czx_rectangle_simple_dual_boundary}, using $P=2(w+h)$
+    for the two-site boundary pairing.
 \end{proof}
 
-\begin{lemma}[Closed-state slices and reduced-density support]%
+\begin{lemma}[Reduced-density support and rank on a bounded rectangle]%
     \label{thm:czx_rectangle_density_support}
-    \lean{TNLean.PEPS.openRegionWeight_czxPlaquetteComplement,
-        TNLean.PEPS.stateCoeff_czxPlaquetteComplement,
-        TNLean.PEPS.range_regionReducedDensity_czxRectangle,
+    \lean{TNLean.PEPS.range_regionReducedDensity_czxRectangle,
         TNLean.PEPS.rank_regionReducedDensity_czxRectangle}
     \leanok
-    \uses{def:czx_rectangle_boundary_labels,def:czx_plaquette_witness,def:peps_region_reduced_density}
-    For every $c\in\{0,1\}^P$ there exists a complement physical configuration
-    whose closed-state slice equals $F_R|c\rangle$. Consequently the
-    unnormalized reduced density $\rho_R$ of
+    \uses{def:czx_rectangle_simple_dual_boundary,def:peps_region_reduced_density}
+    The unnormalized reduced density $\rho_R$ of
     Definition~\ref{def:peps_region_reduced_density} satisfies
     \begin{align}
         \operatorname{ran}\rho_R
-         & =\operatorname{im}F_R=\operatorname{ran}\Gamma_R,
-         & \operatorname{rank}\rho_R                         & =2^P.
+         & =\operatorname{im}A_R,
+         & \operatorname{rank}\rho_R & =2^P.
         \label{eq:czx_rectangle_density_support}
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:czx_open_region_coefficients,thm:czx_rectangle_boundary_faithful,thm:czx_rectangle_physical_image,thm:peps_open_region_cut_unconditional,thm:peps_region_reduced_density_support}
-    Extending $c\in\{0,1\}^P$ to global plaquette bits
-    (Definition~\ref{def:czx_plaquette_witness}), the complement configuration
-    has weight $1$ on $\mu(c)$ and $0$ on all $\mu\ne\mu(c)$ by
-    Lemma~\ref{thm:czx_open_region_coefficients}, so
-    Lemma~\ref{thm:peps_open_region_cut_unconditional} reduces the cut
-    contraction to $F_R|c\rangle$. Combining with
-    Lemmas~\ref{thm:czx_rectangle_boundary_faithful},
-    \ref{thm:czx_rectangle_physical_image}, and
-    \ref{thm:peps_region_reduced_density_support} yields
-    (\ref{eq:czx_rectangle_density_support}).
+    \uses{def:czx_rectangle_simple_dual_boundary,lem:czx_simple_region_boundary}
+    Specialize Lemma~\ref{lem:czx_simple_region_boundary} to
+    Definition~\ref{def:czx_rectangle_simple_dual_boundary}.
 \end{proof}
 
 \begin{lemma}[Trace normalization preserves the physical support]%
@@ -273,18 +224,15 @@ plaquette spins in \cite[lines~330--345]{ChenLiuWen2011CZX} with $\operatorname{
         TNLean.PEPS.range_normalizedRegionReducedDensity_czxRectangle,
         TNLean.PEPS.rank_normalizedRegionReducedDensity_czxRectangle}
     \leanok
-    \uses{def:peps_region_reduced_density,def:czx_rectangle_boundary_labels}
+    \uses{def:peps_region_reduced_density,def:czx_rectangle_simple_dual_boundary}
     One has $\operatorname{Tr}\rho_R\ne0$, and $\rho_R/\operatorname{Tr}\rho_R$
-    has range $\operatorname{im}F_R$ and rank $2^P$.
+    has range $\operatorname{im}A_R$ and rank $2^P$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:czx_rectangle_density_support,thm:peps_region_reduced_density_support}
-    By Lemmas~\ref{thm:czx_rectangle_density_support} and
-    \ref{thm:peps_region_reduced_density_support}, $\rho_R\ge0$ has rank
-    $2^P>0$, so $\operatorname{Tr}\rho_R\ne0$ and rescaling by
-    $(\operatorname{Tr}\rho_R)^{-1}$ preserves its range and rank.
+    \uses{def:czx_rectangle_simple_dual_boundary,lem:czx_simple_region_boundary}
+    Specialize Lemma~\ref{lem:czx_simple_region_boundary} to
+    Definition~\ref{def:czx_rectangle_simple_dual_boundary}.
 \end{proof}
 
-No formula for the nonzero eigenvalues, flatness, or entropy is asserted here,
-nor is $F_R$ asserted to be an isometry; nonrectangular regions remain outside
-the perimeter construction.
+Nonrectangular regions, arbitrary-region flat spectra, entropies, and cylinders
+are treated in Section~\ref{sec:czx_boundary_anomaly}.

@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Examples.CZX.CZXOpenRegion
 import TNLean.PEPS.Graph.Region.EdgeScalarSolve
+import TNLean.PEPS.Tensor.Region.RegionTransport
 
 /-!
 # Simple dual boundaries on the discrete torus for the CZX PEPS
@@ -32,6 +33,8 @@ pairs; see `docs/paper-gaps/rmp_peps_czx_bond_orientation.tex`.
 * `TNLean.PEPS.czxBoundaryNeedsSwap`, `TNLean.PEPS.czxBoundaryTailPlaquette`,
   `TNLean.PEPS.czxBoundaryHeadPlaquette`: clockwise dual-edge orientation of a crossing edge.
 * `TNLean.PEPS.SimpleDualBoundary`: a simple closed dual-lattice boundary of a torus region `R`.
+* `TNLean.PEPS.SimpleDualBoundary.congr`, `TNLean.PEPS.SimpleDualBoundary.translate`: transport
+  of simple dual boundaries along region equalities and torus translations.
 
 ## Main results
 
@@ -65,22 +68,22 @@ local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); 
 
 private theorem card_incVertex_mem_eq (R : Finset (TorusVertex width height))
     (e : Edge (torusGraph width height)) :
-    (∑ v : incVertex e, if v.1 ∈ R then (1 : ℕ) else 0) =
+    (∑ v : incVertex e, if v.val ∈ R then (1 : ℕ) else 0) =
       if ManyBody.IsRegionBoundaryEdge R e then 1
-      else if e.1.1 ∈ R ∧ e.1.2 ∈ R then 2
+      else if e.val.1 ∈ R ∧ e.val.2 ∈ R then 2
       else 0 := by
   classical
-  let v₁ : incVertex e := ⟨e.1.1, Or.inl rfl⟩
-  let v₂ : incVertex e := ⟨e.1.2, Or.inr rfl⟩
-  have hv : v₁ ≠ v₂ := fun h ↦ (ne_of_lt e.2.1) (congrArg Subtype.val h)
+  let v₁ : incVertex e := ⟨e.val.1, Or.inl rfl⟩
+  let v₂ : incVertex e := ⟨e.val.2, Or.inr rfl⟩
+  have hv : v₁ ≠ v₂ := fun h ↦ (ne_of_lt e.property.1) (congrArg Subtype.val h)
   have hu : (Finset.univ : Finset (incVertex e)) = {v₁, v₂} := by
     ext v
     simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-    rcases v.2 with h | h
+    rcases v.property with h | h
     · exact Or.inl (Subtype.ext h.symm)
     · exact Or.inr (Subtype.ext h.symm)
   rw [hu, Finset.sum_pair hv]
-  by_cases h₁ : e.1.1 ∈ R <;> by_cases h₂ : e.1.2 ∈ R <;>
+  by_cases h₁ : e.val.1 ∈ R <;> by_cases h₂ : e.val.2 ∈ R <;>
     simp [v₁, v₂, ManyBody.IsRegionBoundaryEdge, h₁, h₂]
 
 /-- **Handshaking on the four-regular torus:** every finite region `R` has an even number of
@@ -97,7 +100,7 @@ theorem even_card_regionBoundaryEdges (R : Finset (TorusVertex width height)) :
       (∑ v : TorusVertex width height, ∑ _e : IncidentEdge (torusGraph width height) v,
         if v ∈ R then (1 : ℕ) else 0) =
       ∑ e : Edge (torusGraph width height),
-        ∑ v : incVertex e, if v.1 ∈ R then (1 : ℕ) else 0 := by
+        ∑ v : incVertex e, if v.val ∈ R then (1 : ℕ) else 0 := by
     rw [← Fintype.sum_sigma (fun p : (Σ v, IncidentEdge (torusGraph width height) v) ↦
         if p.1 ∈ R then (1 : ℕ) else 0),
       ← Equiv.sum_comp (sigmaSwap (G := torusGraph width height)).symm, Fintype.sum_sigma]
@@ -109,17 +112,17 @@ theorem even_card_regionBoundaryEdges (R : Finset (TorusVertex width height)) :
     rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, smul_eq_mul, mul_comm]
   have hrhs :
       (∑ e : Edge (torusGraph width height),
-        ∑ v : incVertex e, if v.1 ∈ R then (1 : ℕ) else 0) =
+        ∑ v : incVertex e, if v.val ∈ R then (1 : ℕ) else 0) =
       Fintype.card {e : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge R e} +
         2 * (Finset.univ.filter fun e : Edge (torusGraph width height) ↦
-          e.1.1 ∈ R ∧ e.1.2 ∈ R).card := by
+          e.val.1 ∈ R ∧ e.val.2 ∈ R).card := by
     simp_rw [card_incVertex_mem_eq]
     have hsplit : ∀ e : Edge (torusGraph width height),
         (if ManyBody.IsRegionBoundaryEdge R e then (1 : ℕ)
-          else if e.1.1 ∈ R ∧ e.1.2 ∈ R then 2 else 0) =
+          else if e.val.1 ∈ R ∧ e.val.2 ∈ R then 2 else 0) =
         (if ManyBody.IsRegionBoundaryEdge R e then 1 else 0) +
-          (if e.1.1 ∈ R ∧ e.1.2 ∈ R then 2 else 0) := fun e ↦ by
-      by_cases h₁ : e.1.1 ∈ R <;> by_cases h₂ : e.1.2 ∈ R <;>
+          (if e.val.1 ∈ R ∧ e.val.2 ∈ R then 2 else 0) := fun e ↦ by
+      by_cases h₁ : e.val.1 ∈ R <;> by_cases h₂ : e.val.2 ∈ R <;>
         simp [ManyBody.IsRegionBoundaryEdge, h₁, h₂]
     simp_rw [hsplit, Finset.sum_add_distrib]
     congr 1
@@ -127,7 +130,7 @@ theorem even_card_regionBoundaryEdges (R : Finset (TorusVertex width height)) :
     · rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const_zero, add_zero, smul_eq_mul, mul_comm]
   rw [hlhs, hrhs] at hdouble
   refine ⟨2 * R.card - (Finset.univ.filter fun e : Edge (torusGraph width height) ↦
-      e.1.1 ∈ R ∧ e.1.2 ∈ R).card, ?_⟩
+      e.val.1 ∈ R ∧ e.val.2 ∈ R).card, ?_⟩
   omega
 
 /-! ### Clockwise dual-edge orientation of torus crossing edges -/
@@ -238,10 +241,10 @@ theorem isRegionBoundaryEdge_torusRightEdge_iff (R : Finset (TorusVertex width h
     (v : TorusVertex width height) :
     ManyBody.IsRegionBoundaryEdge R (torusRightEdge v) ↔
       (v ∈ R ∧ (v.1 + 1, v.2) ∉ R) ∨ (v ∉ R ∧ (v.1 + 1, v.2) ∈ R) := by
-  have hv_in : (torusRightEdge v).1.1 = v ∨ (torusRightEdge v).1.2 = v :=
+  have hv_in : (torusRightEdge v).val.1 = v ∨ (torusRightEdge v).val.2 = v :=
     torusRightEdge_incident v
-  have hw_in : (torusRightEdge v).1.1 = (v.1 + 1, v.2) ∨
-      (torusRightEdge v).1.2 = (v.1 + 1, v.2) := by
+  have hw_in : (torusRightEdge v).val.1 = (v.1 + 1, v.2) ∨
+      (torusRightEdge v).val.2 = (v.1 + 1, v.2) := by
     have h := torusLeftEdge_incident (v.1 + 1, v.2)
     rwa [torusLeftEdge_add_one] at h
   have hne : v ≠ (v.1 + 1, v.2) := fun h ↦ by
@@ -251,8 +254,8 @@ theorem isRegionBoundaryEdge_torusRightEdge_iff (R : Finset (TorusVertex width h
       simp at this
     exact zero_ne_one h0
   have hpair :
-      ((torusRightEdge v).1.1 = v ∧ (torusRightEdge v).1.2 = (v.1 + 1, v.2)) ∨
-      ((torusRightEdge v).1.1 = (v.1 + 1, v.2) ∧ (torusRightEdge v).1.2 = v) := by
+      ((torusRightEdge v).val.1 = v ∧ (torusRightEdge v).val.2 = (v.1 + 1, v.2)) ∨
+      ((torusRightEdge v).val.1 = (v.1 + 1, v.2) ∧ (torusRightEdge v).val.2 = v) := by
     rcases hv_in with h1 | h1 <;> rcases hw_in with h2 | h2
     · exact absurd (h1.symm.trans h2) hne
     · exact Or.inl ⟨h1, h2⟩
@@ -267,10 +270,10 @@ theorem isRegionBoundaryEdge_torusUpEdge_iff (R : Finset (TorusVertex width heig
     (v : TorusVertex width height) :
     ManyBody.IsRegionBoundaryEdge R (torusUpEdge v) ↔
       (v ∈ R ∧ (v.1, v.2 + 1) ∉ R) ∨ (v ∉ R ∧ (v.1, v.2 + 1) ∈ R) := by
-  have hv_in : (torusUpEdge v).1.1 = v ∨ (torusUpEdge v).1.2 = v :=
+  have hv_in : (torusUpEdge v).val.1 = v ∨ (torusUpEdge v).val.2 = v :=
     torusUpEdge_incident v
-  have hw_in : (torusUpEdge v).1.1 = (v.1, v.2 + 1) ∨
-      (torusUpEdge v).1.2 = (v.1, v.2 + 1) := by
+  have hw_in : (torusUpEdge v).val.1 = (v.1, v.2 + 1) ∨
+      (torusUpEdge v).val.2 = (v.1, v.2 + 1) := by
     have h := torusDownEdge_incident (v.1, v.2 + 1)
     rwa [torusDownEdge_add_one] at h
   have hne : v ≠ (v.1, v.2 + 1) := fun h ↦ by
@@ -280,8 +283,8 @@ theorem isRegionBoundaryEdge_torusUpEdge_iff (R : Finset (TorusVertex width heig
       simp at this
     exact zero_ne_one h0
   have hpair :
-      ((torusUpEdge v).1.1 = v ∧ (torusUpEdge v).1.2 = (v.1, v.2 + 1)) ∨
-      ((torusUpEdge v).1.1 = (v.1, v.2 + 1) ∧ (torusUpEdge v).1.2 = v) := by
+      ((torusUpEdge v).val.1 = v ∧ (torusUpEdge v).val.2 = (v.1, v.2 + 1)) ∨
+      ((torusUpEdge v).val.1 = (v.1, v.2 + 1) ∧ (torusUpEdge v).val.2 = v) := by
     rcases hv_in with h1 | h1 <;> rcases hw_in with h2 | h2
     · exact absurd (h1.symm.trans h2) hne
     · exact Or.inl ⟨h1, h2⟩
@@ -303,9 +306,9 @@ structure SimpleDualBoundary (R : Finset (TorusVertex width height)) (P : ℕ) [
   /-- The `P` distinct boundary plaquettes in clockwise order. -/
   plaquette : Fin P ↪ TorusVertex width height
   /-- Edge `i` leaves `plaquette i`. -/
-  tail_eq : ∀ i, czxBoundaryTailPlaquette R (edgeEquiv i).1 = plaquette i
+  tail_eq : ∀ i, czxBoundaryTailPlaquette R (edgeEquiv i).val = plaquette i
   /-- Edge `i` enters `plaquette (i + 1)`. -/
-  head_eq : ∀ i, czxBoundaryHeadPlaquette R (edgeEquiv i).1 = plaquette (i + 1)
+  head_eq : ∀ i, czxBoundaryHeadPlaquette R (edgeEquiv i).val = plaquette (i + 1)
 
 namespace SimpleDualBoundary
 
@@ -374,6 +377,74 @@ theorem not_checkerboard (B : SimpleDualBoundary R P) (i : Fin P) :
       have := congrArg (fun x ↦ x - p.2) hy
       simp at this
     exact (neg_ne_zero.mpr one_ne_zero) h0.symm
+
+/-- Transport a `SimpleDualBoundary` along an equality of regions. -/
+def congr {S : Finset (TorusVertex width height)} (h : R = S)
+    (B : SimpleDualBoundary R P) : SimpleDualBoundary S P where
+  edgeEquiv := B.edgeEquiv.trans
+    (Equiv.subtypeEquivRight fun e ↦ ManyBody.isRegionBoundaryEdge_congr h e)
+  plaquette := B.plaquette
+  tail_eq i := by subst h; exact B.tail_eq i
+  head_eq i := by subst h; exact B.head_eq i
+
+private theorem czxBoundaryTailPlaquette_translate (a : ZMod width) (b : ZMod height)
+    (R : Finset (TorusVertex width height)) (e : Edge (torusGraph width height)) :
+    czxBoundaryTailPlaquette (Region.map (PEPS.translate a b) R)
+        (ManyBody.Edge.map (PEPS.translate a b) e) =
+      PEPS.translate a b (czxBoundaryTailPlaquette R e) := by
+  obtain ⟨v | v, rfl⟩ := torusEdgeEquiv.surjective e
+  · have hmap : ManyBody.Edge.map (PEPS.translate a b) (torusRightEdge v) =
+        torusRightEdge (PEPS.translate a b v) := translateEdge_torusRightEdge a b v
+    change czxBoundaryTailPlaquette (Region.map (PEPS.translate a b) R)
+        (ManyBody.Edge.map (PEPS.translate a b) (torusRightEdge v)) =
+      PEPS.translate a b (czxBoundaryTailPlaquette R (torusRightEdge v))
+    rw [hmap, czxBoundaryTailPlaquette_right, czxBoundaryTailPlaquette_right]
+    by_cases hv : v ∈ R <;> simp [hv, PEPS.translate, translateEquiv, add_right_comm]
+  · have hmap : ManyBody.Edge.map (PEPS.translate a b) (torusUpEdge v) =
+        torusUpEdge (PEPS.translate a b v) := translateEdge_torusUpEdge a b v
+    change czxBoundaryTailPlaquette (Region.map (PEPS.translate a b) R)
+        (ManyBody.Edge.map (PEPS.translate a b) (torusUpEdge v)) =
+      PEPS.translate a b (czxBoundaryTailPlaquette R (torusUpEdge v))
+    rw [hmap, czxBoundaryTailPlaquette_up, czxBoundaryTailPlaquette_up]
+    by_cases hv : v ∈ R <;> simp [hv, PEPS.translate, translateEquiv, add_right_comm]
+
+private theorem czxBoundaryHeadPlaquette_translate (a : ZMod width) (b : ZMod height)
+    (R : Finset (TorusVertex width height)) (e : Edge (torusGraph width height)) :
+    czxBoundaryHeadPlaquette (Region.map (PEPS.translate a b) R)
+        (ManyBody.Edge.map (PEPS.translate a b) e) =
+      PEPS.translate a b (czxBoundaryHeadPlaquette R e) := by
+  obtain ⟨v | v, rfl⟩ := torusEdgeEquiv.surjective e
+  · have hmap : ManyBody.Edge.map (PEPS.translate a b) (torusRightEdge v) =
+        torusRightEdge (PEPS.translate a b v) := translateEdge_torusRightEdge a b v
+    change czxBoundaryHeadPlaquette (Region.map (PEPS.translate a b) R)
+        (ManyBody.Edge.map (PEPS.translate a b) (torusRightEdge v)) =
+      PEPS.translate a b (czxBoundaryHeadPlaquette R (torusRightEdge v))
+    rw [hmap, czxBoundaryHeadPlaquette_right, czxBoundaryHeadPlaquette_right]
+    by_cases hv : v ∈ R <;> simp [hv, PEPS.translate, translateEquiv, add_right_comm]
+  · have hmap : ManyBody.Edge.map (PEPS.translate a b) (torusUpEdge v) =
+        torusUpEdge (PEPS.translate a b v) := translateEdge_torusUpEdge a b v
+    change czxBoundaryHeadPlaquette (Region.map (PEPS.translate a b) R)
+        (ManyBody.Edge.map (PEPS.translate a b) (torusUpEdge v)) =
+      PEPS.translate a b (czxBoundaryHeadPlaquette R (torusUpEdge v))
+    rw [hmap, czxBoundaryHeadPlaquette_up, czxBoundaryHeadPlaquette_up]
+    by_cases hv : v ∈ R <;> simp [hv, PEPS.translate, translateEquiv, add_right_comm]
+
+/-- Torus translation transports any `SimpleDualBoundary` without changing its perimeter. -/
+noncomputable def translate (a : ZMod width) (b : ZMod height)
+    (B : SimpleDualBoundary R P) :
+    SimpleDualBoundary (Region.map (PEPS.translate a b) R) P where
+  edgeEquiv := B.edgeEquiv.trans (regionBoundaryEdgeMapEquiv (PEPS.translate a b) R).symm
+  plaquette := B.plaquette.trans (PEPS.translate a b).toEquiv.toEmbedding
+  tail_eq i := by
+    change czxBoundaryTailPlaquette (Region.map (PEPS.translate a b) R)
+        (ManyBody.Edge.map (PEPS.translate a b) (B.edgeEquiv i).val) =
+      PEPS.translate a b (B.plaquette i)
+    rw [czxBoundaryTailPlaquette_translate, B.tail_eq]
+  head_eq i := by
+    change czxBoundaryHeadPlaquette (Region.map (PEPS.translate a b) R)
+        (ManyBody.Edge.map (PEPS.translate a b) (B.edgeEquiv i).val) =
+      PEPS.translate a b (B.plaquette (i + 1))
+    rw [czxBoundaryHeadPlaquette_translate, B.head_eq]
 
 end SimpleDualBoundary
 

@@ -3,9 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.MPS.Examples.CZX.CZXReviewTensor
 import TNLean.MPS.Examples.CZX.Gauging.CZXPermutedBlocks
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.PhysicalTwistAnomaly
-import TNLean.PEPS.Examples.CZX.CZXWrappingRectangle
 
 /-!
 # CZX: the boundary symmetry of the CZX PEPS carries the nontrivial three-cocycle
@@ -22,12 +22,14 @@ representation of the group $G$: $O_g.O_h=O_{gh}$."
 Lines 2600--2601: "we arrive at the following canonical form for the MPO
 $B^{ij}= (-1)\delta_{ij}$, which globally means ${O}(A)^2=(-1)^N I$."
 
-**Formalized here.** On every positive proper bounded or cyclic coordinate rectangle of the
-torus, the physical CZX symmetry acts on the faithful boundary image as the periodic matrix
-product operator, on `w + h` blocked boundary sites, of the generator of a `ℤ₂` family
-`czxBoundaryFamily` (`e ↦ 1`, `g ↦` the review's tensor blocked over two sites). This family is
-a normal representation of `ℤ₂`, and for every choice of its fusion tensors the anomaly
-three-cocycle is not cohomologous to the trivial one; its class in `H³(ℤ₂, ℂˣ)` is nonzero.
+**Formalized here.** Blocking the review's printed CZX matrix product operator tensor over two
+sites defines a `ℤ₂` family `czxBoundaryFamily` (`e ↦ 1`, `g ↦` the two-site-blocked review
+tensor) whose generator on `n` blocked sites agrees with the review's operator on `2 n` spins
+(`mpo_reviewCZXTensor_eq_reindex`). This family is a normal representation of `ℤ₂`, and for
+every choice of its fusion tensors the anomaly three-cocycle is not cohomologous to the trivial
+one; its class in `H³(ℤ₂, ℂˣ)` is nonzero. Region-level realizations on simple dual-boundary
+regions, rectangles, L-shapes, and cylinders live in `CZXSimpleRegionDensity`,
+`CZXRectangleBoundary`, `CZXSimpleRegionLShape`, and `CZXCylinderBoundary`.
 
 The anomaly is transported from the once-blocked decorated CZX tensor
 `MPOTensor.CZX.tensor`, whose anomaly is `MPOTensor.CZX.not_isMulCoboundary₃_omega`. With
@@ -39,16 +41,10 @@ character `x ↦ (-1)^x` of `ℤ₂`. Both operations leave the anomaly three-co
 
 **Local fix (two-site blocking):** the review's operator `O(A)` satisfies `O(A)^2 = (-1)^N I`
 (line 2601), so on a chain of odd length `e ↦ 1`, `g ↦ O(A)` is not the representation that
-line 1464 requires and its three-cocycle is not defined there. The boundary of a rectangle has
-even length `2 w + 2 h`, and the statements here pair consecutive boundary sites into `w + h`
-blocked sites, as the review blocks sites to make a symmetric PEPS uniform (line 1451) and to
-define the CZX tensor itself (line 2508); at every blocked length the square is the identity,
-and on the boundary the blocked operator is exactly `O(A)`. Documented in
-`docs/paper-gaps/rmp_peps_czx_boundary_chain.tex`.
-
-**Scope restriction (boundary region):** the boundary identification is the one already proved
-for positive proper bounded and cyclic coordinate rectangles; general regions are not covered.
-Documented in `docs/paper-gaps/rmp_peps_czx_boundary_chain.tex`.
+line 1464 requires and its three-cocycle is not defined there. Pairing consecutive boundary
+spins into blocked sites (as the review blocks sites at lines 1451 and 2508) yields an operator
+that squares to the identity at every blocked length and equals `O(A)` on any even-perimeter
+boundary. Documented in `docs/paper-gaps/rmp_peps_czx_boundary_chain.tex`.
 
 ## Main definitions
 
@@ -60,9 +56,8 @@ Documented in `docs/paper-gaps/rmp_peps_czx_boundary_chain.tex`.
 * `TNLean.PEPS.czxBoundaryFamily_isNormalRepresentation`: the family represents `ℤ₂`.
 * `TNLean.PEPS.not_isMulCoboundary₃_omega_czxBoundaryFamily`,
   `TNLean.PEPS.czxBoundaryFamily_anomalyClass_ne_zero`: the anomaly class is nontrivial.
-* `TNLean.PEPS.regionPhysicalProductMatrix_czxRectangleBoundaryMatrix_czxBoundaryFamily`,
-  `TNLean.PEPS.regionPhysicalProductMatrix_czxWrappingRectangleBoundaryMatrix_czxBoundaryFamily`:
-  the physical boundary action is the operator of the generator of the family.
+* `TNLean.PEPS.mpo_reviewCZXTensor_eq_reindex`: identification of `O_{2n}(A)` with the `n`-site
+  blocked generator.
 -/
 
 noncomputable section
@@ -240,56 +235,5 @@ theorem mpo_reviewCZXTensor_eq_reindex (n m : ℕ) (hm : n * 2 = m) :
     reindexPhysicalConfigEquiv, Equiv.symm_trans_apply, Equiv.symm_symm,
     Equiv.apply_symm_apply]
   rfl
-
-variable {width height : ℕ} [NeZero width] [NeZero height]
-variable [Fact (2 < width)] [Fact (2 < height)]
-
-section Bounded
-
-variable (xStart yStart w h : ℕ) (hw : 0 < w) (hh : 0 < h)
-variable (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
-variable (hwp : w < width) (hhp : h < height) [NeZero (2 * w + 2 * h)]
-
-/-- **The physical CZX symmetry on a bounded rectangle is the anomalous `ℤ₂` boundary
-operator**: on the faithful boundary image of the rectangle, the physical action is the
-operator of the generator of `czxBoundaryFamily` on the `w + h` blocked boundary sites.
-
-Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2584--2591. -/
-theorem regionPhysicalProductMatrix_czxRectangleBoundaryMatrix_czxBoundaryFamily :
-    regionPhysicalProductMatrix (torusContiguousRectangle xStart yStart w h)
-        (fun _ => czxOnSite) *
-      czxRectangleBoundaryMatrix xStart yStart w h hw hh hx hy hwp hhp =
-    czxRectangleBoundaryMatrix xStart yStart w h hw hh hx hy hwp hhp *
-      Matrix.reindex (czxBoundaryPairing (w + h) (2 * w + 2 * h) (by ring))
-        (czxBoundaryPairing (w + h) (2 * w + 2 * h) (by ring))
-        (mpo (czxBoundaryFamily.tensor orderTwoGen) (w + h)) := by
-  rw [← mpo_reviewCZXTensor_eq_reindex]
-  exact regionPhysicalProductMatrix_czxRectangleBoundaryMatrix_review
-    xStart yStart w h hw hh hx hy hwp hhp
-
-end Bounded
-
-section Wrapping
-
-variable (s : TorusVertex width height) (w h : ℕ)
-variable (hw : 0 < w) (hh : 0 < h) (hwp : w < width) (hhp : h < height)
-variable [NeZero (2 * w + 2 * h)]
-
-/-- **The physical CZX symmetry on a cyclic coordinate rectangle is the anomalous `ℤ₂`
-boundary operator**, on the `w + h` blocked boundary sites of its faithful boundary image.
-
-Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2584--2591. -/
-theorem regionPhysicalProductMatrix_czxWrappingRectangleBoundaryMatrix_czxBoundaryFamily :
-    regionPhysicalProductMatrix (torusArcRectangle s w h) (fun _ => czxOnSite) *
-        czxWrappingRectangleBoundaryMatrix s w h hw hh hwp hhp =
-      czxWrappingRectangleBoundaryMatrix s w h hw hh hwp hhp *
-        Matrix.reindex (czxBoundaryPairing (w + h) (2 * w + 2 * h) (by ring))
-          (czxBoundaryPairing (w + h) (2 * w + 2 * h) (by ring))
-          (mpo (czxBoundaryFamily.tensor orderTwoGen) (w + h)) := by
-  rw [← mpo_reviewCZXTensor_eq_reindex]
-  exact regionPhysicalProductMatrix_czxWrappingRectangleBoundaryMatrix_review
-    s w h hw hh hwp hhp
-
-end Wrapping
 
 end TNLean.PEPS

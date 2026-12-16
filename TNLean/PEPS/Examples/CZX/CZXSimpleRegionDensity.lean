@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
-import TNLean.PEPS.Examples.CZX.CZXRectangleDensity
 import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
 
 /-!

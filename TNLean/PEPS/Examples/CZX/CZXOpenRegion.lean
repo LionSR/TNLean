@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
 import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
 import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
+import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
 
 /-!
 # Actual open-region coefficients of the CZX tensor
@@ -64,15 +65,15 @@ theorem czx_regionIncidentConfig_unique (R : Finset (TorusVertex width height))
     (hη : regionIncidentWeight (czxPEPS width height) R η σ ≠ 0)
     (hθ : regionIncidentWeight (czxPEPS width height) R θ σ ≠ 0) : η = θ := by
   classical
-  have hlocal (w : {w // w ∈ R}) := czx_component_labels_unique w.1
-    (fun e => η ⟨e.1, isRegionIncidentEdge_of_regionVertex R w e⟩)
-    (fun e => θ ⟨e.1, isRegionIncidentEdge_of_regionVertex R w e⟩) (σ w)
+  have hlocal (w : {w // w ∈ R}) := czx_component_labels_unique w.val
+    (fun e => η ⟨e.val, isRegionIncidentEdge_of_regionVertex R w e⟩)
+    (fun e => θ ⟨e.val, isRegionIncidentEdge_of_regionVertex R w e⟩) (σ w)
     ((Finset.prod_ne_zero_iff.mp hη) w (Finset.mem_univ _))
     ((Finset.prod_ne_zero_iff.mp hθ) w (Finset.mem_univ _))
   funext e
-  rcases e.2 with he | he
-  · exact congrFun (hlocal ⟨e.1.1.1, he⟩) ⟨e.1, Or.inl rfl⟩
-  · exact congrFun (hlocal ⟨e.1.1.2, he⟩) ⟨e.1, Or.inr rfl⟩
+  rcases e.property with he | he
+  · exact congrFun (hlocal ⟨e.val.val.1, he⟩) ⟨e.val, Or.inl rfl⟩
+  · exact congrFun (hlocal ⟨e.val.val.2, he⟩) ⟨e.val, Or.inr rfl⟩
 
 private theorem czx_regionIncidentWeight_eq_one (R : Finset (TorusVertex width height))
     (σ : RegionPhysicalConfig (d := 16) R)
@@ -82,7 +83,7 @@ private theorem czx_regionIncidentWeight_eq_one (R : Finset (TorusVertex width h
   classical
   apply Finset.prod_eq_one
   intro w _
-  exact czx_component_eq_one_of_ne_zero w.1 _ (σ w)
+  exact czx_component_eq_one_of_ne_zero w.val _ (σ w)
     ((Finset.prod_ne_zero_iff.mp hη) w (Finset.mem_univ _))
 
 open scoped Classical in
@@ -172,7 +173,7 @@ noncomputable def czxPlaquetteBondConfig (q : TorusVertex width height → Fin 2
 /-- Every site tensor takes value one on its plaquette-copying configuration. -/
 theorem component_czxPlaquettePhysical (q : TorusVertex width height → Fin 2)
     (v : TorusVertex width height) :
-    (czxPEPS width height).component v (fun e => czxPlaquetteBondConfig q e.1)
+    (czxPEPS width height).component v (fun e => czxPlaquetteBondConfig q e.val)
       (czxPlaquettePhysical q v) = 1 := by
   change czxSiteTensor (czxPlaquetteBondConfig q (torusUpEdge v))
     (czxPlaquetteBondConfig q (torusRightEdge v))
@@ -186,12 +187,70 @@ This also fixes its normalization: the selected coefficient is exactly one. -/
 theorem openRegionWeight_czxPlaquettePhysical (R : Finset (TorusVertex width height))
     (q : TorusVertex width height → Fin 2) :
     openRegionWeight (czxPEPS width height) R
-      (fun e => czxPlaquetteBondConfig q e.1) (fun v => czxPlaquettePhysical q v.1) = 1 := by
+      (fun e => czxPlaquetteBondConfig q e.val) (fun v => czxPlaquettePhysical q v.val) = 1 := by
   classical
   apply (openRegionWeight_czxPEPS R
-    (fun e => czxPlaquetteBondConfig q e.1) (fun v => czxPlaquettePhysical q v.1)).trans
+    (fun e => czxPlaquetteBondConfig q e.val) (fun v => czxPlaquettePhysical q v.val)).trans
   apply ite_eq_left
-  refine ⟨fun e => czxPlaquetteBondConfig q e.1, rfl, ?_⟩
+  refine ⟨fun e => czxPlaquetteBondConfig q e.val, rfl, ?_⟩
   simp [regionIncidentWeight, component_czxPlaquettePhysical]
+
+open Classical in
+/-- A global plaquette configuration on the complement selects exactly its
+crossing-bond labels in the actual incident-only open contraction. -/
+theorem openRegionWeight_czxPlaquetteComplement
+    (R : Finset (TorusVertex width height)) (q : TorusVertex width height → Fin 2)
+    (μ : RegionBoundaryConfig (czxPEPS width height) R) :
+    openRegionWeight (czxPEPS width height) (Finset.univ \ R)
+      (regionComplementBoundaryConfig (czxPEPS width height) R μ)
+      (fun v ↦ czxPlaquettePhysical q v.val) =
+      if μ = (fun e ↦ czxPlaquetteBondConfig q e.val) then 1 else 0 := by
+  classical
+  let ν : RegionBoundaryConfig (czxPEPS width height) R :=
+    fun e ↦ czxPlaquetteBondConfig q e.val
+  have hself := openRegionWeight_czxPlaquettePhysical (Finset.univ \ R) q
+  have hν : regionComplementBoundaryConfig (czxPEPS width height) R ν =
+      (fun e ↦ czxPlaquetteBondConfig q e.val) := rfl
+  rw [← hν] at hself
+  by_cases he : μ = ν
+  · simpa only [show (fun e ↦ czxPlaquetteBondConfig q e.val) = ν from rfl,
+      he, ite_true] using hself
+  · have hne : regionComplementBoundaryConfig (czxPEPS width height) R ν ≠
+        regionComplementBoundaryConfig (czxPEPS width height) R μ := by
+      intro hh
+      apply he
+      funext e
+      have heq := congrFun hh (regionBoundaryEdgeToCompl R e)
+      change μ e = ν e
+      exact heq.symm
+    have hz := openRegionWeight_czxPEPS_disjoint (Finset.univ \ R) _ _ hne
+      (fun v ↦ czxPlaquettePhysical q v.val)
+    rw [hself, star_one, one_mul] at hz
+    simpa only [show (fun e ↦ czxPlaquetteBondConfig q e.val) = ν from rfl,
+      he, ite_false] using hz
+
+/-- A fixed complement plaquette configuration turns the actual closed-state
+cut into the corresponding open-region boundary column. -/
+theorem stateCoeff_czxPlaquetteComplement
+    (R : Finset (TorusVertex width height)) (q : TorusVertex width height → Fin 2)
+    (σ : RegionPhysicalConfig (d := 16) R) :
+    stateCoeff (czxPEPS width height)
+      (assembleRegionσ R σ (fun v ↦ czxPlaquettePhysical q v.val)) =
+      openRegionWeight (czxPEPS width height) R
+        (fun e ↦ czxPlaquetteBondConfig q e.val) σ := by
+  classical
+  let ν : RegionBoundaryConfig (czxPEPS width height) R :=
+    fun e ↦ czxPlaquetteBondConfig q e.val
+  rw [stateCoeff_eq_openRegionComplement_unconditional, Finset.sum_eq_single ν]
+  · have h := openRegionWeight_czxPlaquetteComplement R q ν
+    have he : ν = (fun e ↦ czxPlaquetteBondConfig q e.val) := rfl
+    rw [ite_eq_left he] at h
+    rw [h, mul_one]
+  · intro μ _ hμ
+    have h := openRegionWeight_czxPlaquetteComplement R q μ
+    have he : μ ≠ (fun e ↦ czxPlaquetteBondConfig q e.val) := hμ
+    rw [ite_eq_right he] at h
+    rw [h, mul_zero]
+  · simp
 
 end TNLean.PEPS
