@@ -3017,8 +3017,8 @@ three-plaquette output measurement, and the routed reunion measurement.
 
 ### pure gauge to heterogeneous repeated blocks — promoted
 - **Pattern:** convert `GaugeEquiv A B` to `HetRepeatedBlocks A B` by passing
-  through `EquivalentBlocks`, choosing unit phase, and embedding the
-  equal-dimension repeated-block relation.
+  through `UnitGaugePhaseEquiv` (formerly `EquivalentBlocks`/`RepeatedBlocks`),
+  choosing unit phase, and embedding the equal-dimension relation.
 - **Seen:** four occurrences across
   `TNLean/MPS/FundamentalTheorem/Periodic/RepeatedBlocks.lean` and
   `TNLean/MPS/FundamentalTheorem/Periodic/ProportionalOverlap.lean` in the sectorwise-normalization

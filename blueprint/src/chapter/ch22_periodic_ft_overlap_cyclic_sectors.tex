@@ -486,23 +486,23 @@
     $\sum_uP_uU_{u+q}Q_{u+q}$ into $\sum_vU_v$.
 \end{proof}
 
-\begin{lemma}[Unit-phase gauge relation gives repeated blocks]
+\begin{lemma}[Unit-phase gauge relation is symmetric]
     \label{lem:gauge_phase_data_repeated_blocks}
-    \lean{MPSTensor.repeatedBlocks_of_gaugePhaseData_norm_one}
+    \lean{MPTensor.UnitGaugePhaseEquiv.symm}
     \leanok
+    \uses{def:unit_gauge_phase_equiv}
     Suppose $B^i=\zeta XA^iX^{-1}$ and $|\zeta|=1$, with $X$ invertible.
-    Then $A$ and $B$ satisfy the repeated-block relation
-    $A^i=\zeta^{-1}X^{-1}B^iX$.
+    Then $A$ and $B$ satisfy the reversed unit gauge-phase relation
+    $A^i=\bar{\zeta}X^{-1}B^iX$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $|\zeta|=1$, the scalar is nonzero. Multiplication by $X^{-1}$ on
-    the left and by $X$ on the right gives
-    $X^{-1}B^iX=\zeta A^i$; multiplication by $\zeta^{-1}$ proves the claim.
+    Since $|\zeta|=1$, we have $\zeta\bar{\zeta}=1$. Multiplication by $X^{-1}$
+    on the left, by $X$ on the right, and by $\bar{\zeta}$ proves the claim.
 \end{proof}
 
 \begin{lemma}[Global-gauge construction]
     \label{lem:periodic_global_gauge_assembly}
-    \lean{MPSTensor.repeatedBlocks_of_globalGauge}
+    \lean{MPSTensor.exists_unitary_globalGauge}
     \leanok
     \uses{def:cyclic_sector_decomp,def:periodic_global_gauge,lem:periodic_global_gauge_eq_sum,lem:left_canonical_irreducible_unitary_gauge}
     Let $m\ge1$, and let $A$ and $B$ carry the cyclic off-diagonal structure

@@ -172,6 +172,67 @@ theorem IsCyclicSectorDecomp.eq_sum_offDiag {m : ℕ} [NeZero m]
 def cyclicNextOfPos {m : ℕ} (hm : 0 < m) (k : Fin m) : Fin m :=
   ⟨(k.val + 1) % m, Nat.mod_lt _ hm⟩
 
+/-- The peripheral eigenvalues of the adjoint transfer map of a periodic tensor
+are the powers of any primitive `m`-th root of unity. -/
+private lemma peripheralEigenvalues_adjoint_eq_range_of_isPeriodic
+    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero D] [NeZero m]
+    (hP : IsPeriodic m A) {ω : ℂ} (hωprim : IsPrimitiveRoot ω m) :
+    peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
+      Set.range (fun j : Fin m => ω ^ (j : ℕ)) := by
+  have hM : (1 : Matrix (Fin D) (Fin D) ℂ).PosDef := Matrix.PosDef.one
+  let : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
+    Matrix.toMatrixNormedAddCommGroup (n := Fin D) (𝕜 := ℂ) (Fin D) 1 hM
+  let : SeminormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
+    Matrix.toMatrixSeminormedAddCommGroup (n := Fin D) (𝕜 := ℂ) (Fin D) 1 hM.posSemidef
+  let : InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
+    Matrix.toMatrixInnerProductSpace (n := Fin D) (𝕜 := ℂ) (Fin D) 1 hM.posSemidef
+  have hAdj :
+      Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) =
+        (Kraus.mapLM (ι := α) (n := Fin D) A).adjoint := by
+    simpa using Kraus.mapLM_conjTranspose_eq_adjoint (K := A)
+  have hperiph_roots :
+      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
+        {μ : ℂ | μ ^ m = 1} := by
+    ext μ
+    constructor
+    · rintro ⟨hEigAdj, hNorm⟩
+      have hEigAdj' :
+          Module.End.HasEigenvalue ((Kraus.mapLM (ι := α) (n := Fin D) A).adjoint) μ := by
+        simpa [hAdj] using hEigAdj
+      have hEig :
+          Module.End.HasEigenvalue (Kraus.mapLM (ι := α) (n := Fin D) A) (star μ) :=
+        (Module.End.hasEigenvalue_adjoint_iff
+          (E := Kraus.mapLM (ι := α) (n := Fin D) A) (μ := star μ)).mpr <| by
+            simpa [star_star] using hEigAdj'
+      have hStarMem :
+          star μ ∈ peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) :=
+        ⟨hEig, by simpa [norm_star] using hNorm⟩
+      have hpowStar : (star μ) ^ m = 1 := by
+        simpa [hP.peripheral_eq] using hStarMem
+      simpa using congrArg star hpowStar
+    · intro hμ
+      have hpowStar : (star μ) ^ m = 1 := by
+        simpa using congrArg star hμ
+      have hStarMem :
+          star μ ∈ peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) := by
+        simpa [hP.peripheral_eq] using hpowStar
+      obtain ⟨hStarEig, hStarNorm⟩ := hStarMem
+      have hEigAdj :
+          Module.End.HasEigenvalue ((Kraus.mapLM (ι := α) (n := Fin D) A).adjoint) μ := by
+        simpa [star_star] using
+          (Module.End.hasEigenvalue_adjoint_iff
+            (E := Kraus.mapLM (ι := α) (n := Fin D) A) (μ := star μ)).mp hStarEig
+      exact ⟨by simpa [hAdj] using hEigAdj, by simpa [norm_star] using hStarNorm⟩
+  ext μ
+  constructor
+  · intro hμ
+    obtain ⟨i, hi, hωi⟩ := hωprim.eq_pow_of_pow_eq_one (by simpa [hperiph_roots] using hμ)
+    exact ⟨⟨i, hi⟩, by simpa using hωi⟩
+  · rintro ⟨j, rfl⟩
+    have hpow : (ω ^ (j : ℕ)) ^ m = 1 := by
+      rw [← pow_mul, Nat.mul_comm, pow_mul, hωprim.pow_eq_one, one_pow]
+    simpa [hperiph_roots] using hpow
+
 /-- A periodic tensor of period `m`, after blocking by `m`, admits a cyclic-sector
 decomposition with support isometries, whose compression maps send each sector
 letter to the corresponding ambient corner.
@@ -224,75 +285,7 @@ theorem exists_cyclic_sector_decomp_with_letter_and_isometry_after_blocking_of_i
   obtain ⟨K, h_unitalK, hIrrK, ρ, hρ_pd, h_adjfix, rfl⟩ :=
     conjTranspose_kraus_setup A hP.leftCanonical hP.irreducible
   obtain ⟨ω, hωprim⟩ := hP.primitiveRoot
-  have hM : (1 : Matrix (Fin D) (Fin D) ℂ).PosDef := Matrix.PosDef.one
-  let : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup (n := Fin D) (𝕜 := ℂ) (Fin D) 1 hM
-  let : SeminormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixSeminormedAddCommGroup (n := Fin D) (𝕜 := ℂ) (Fin D) 1 hM.posSemidef
-  let : InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixInnerProductSpace (n := Fin D) (𝕜 := ℂ) (Fin D) 1 hM.posSemidef
-  have hAdj :
-      Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) =
-        (Kraus.mapLM (ι := α) (n := Fin D) A).adjoint := by
-    simpa using Kraus.mapLM_conjTranspose_eq_adjoint (K := A)
-  have hperiph_roots :
-      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
-        {μ : ℂ | μ ^ m = 1} := by
-    ext μ
-    constructor
-    · intro hμ
-      have hEigAdj :
-          Module.End.HasEigenvalue ((Kraus.mapLM (ι := α) (n := Fin D) A).adjoint) μ := by
-        simpa [hAdj] using hμ.1
-      have hEig :
-          Module.End.HasEigenvalue (Kraus.mapLM (ι := α) (n := Fin D) A) (star μ) :=
-        (Module.End.hasEigenvalue_adjoint_iff
-          (E := Kraus.mapLM (ι := α) (n := Fin D) A) (μ := star μ)).2 <| by
-            simpa [star_star] using hEigAdj
-      have hNorm : ‖star μ‖ = 1 := by
-        simpa [norm_star] using hμ.2
-      have hStarMem :
-          star μ ∈ peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) :=
-        ⟨hEig, hNorm⟩
-      have hpowStar : (star μ) ^ m = 1 := by
-        simpa [hP.peripheral_eq] using hStarMem
-      have hpow : μ ^ m = 1 := by
-        have := congrArg star hpowStar
-        simpa using this
-      exact hpow
-    · intro hμ
-      have hpowStar : (star μ) ^ m = 1 := by
-        have := congrArg star hμ
-        simpa using this
-      have hStarMem :
-          star μ ∈ peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) := by
-        simpa [hP.peripheral_eq] using hpowStar
-      have hEigAdj :
-          Module.End.HasEigenvalue ((Kraus.mapLM (ι := α) (n := Fin D) A).adjoint) μ := by
-          simpa [star_star] using
-            (Module.End.hasEigenvalue_adjoint_iff
-              (E := Kraus.mapLM (ι := α) (n := Fin D) A) (μ := star μ)).1 hStarMem.1
-      have hNorm : ‖μ‖ = 1 := by
-        simpa [norm_star] using hStarMem.2
-      exact ⟨by simpa [hAdj] using hEigAdj, hNorm⟩
-  have hperiph_range :
-      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
-        Set.range (fun j : Fin m => ω ^ (j : ℕ)) := by
-    ext μ
-    constructor
-    · intro hμ
-      have hpow : μ ^ m = 1 := by
-        simpa [hperiph_roots] using hμ
-      obtain ⟨i, hi, hωi⟩ := hωprim.eq_pow_of_pow_eq_one hpow
-      exact ⟨⟨i, hi⟩, by simpa using hωi⟩
-    · rintro ⟨j, rfl⟩
-      have hpow : (ω ^ (j : ℕ)) ^ m = 1 := by
-        calc
-          (ω ^ (j : ℕ)) ^ m = ω ^ ((j : ℕ) * m) := by rw [pow_mul]
-          _ = ω ^ (m * (j : ℕ)) := by rw [Nat.mul_comm]
-          _ = (ω ^ m) ^ (j : ℕ) := by rw [pow_mul]
-          _ = 1 := by simp [hωprim.pow_eq_one]
-      simpa [hperiph_roots] using hpow
+  have hperiph_range := peripheralEigenvalues_adjoint_eq_range_of_isPeriodic A hP hωprim
   obtain ⟨dim, blocks, P, φ, V, hLC, hMPV, hPproj, hPsum, hCyclic, hComm, hTrace,
     hIntertwine, hMul, hStar, hLetter, hV_iso, hV_range, hEmbed, hNondeg⟩ :=
     exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry
@@ -375,240 +368,15 @@ theorem exists_cyclic_sector_decomp_after_blocking_of_isPeriodic
     ⟨P, φ, hPproj, hPsum, hCyclic', hComm, hTrace, hIntertwine, hMul, hStar⟩,
     hNondeg⟩
 
-/-- Corner primitivity and irreducibility for a cyclic sector.
-
-This isolates the channel-level input behind
-`primitive_and_irreducible_sectorBlocks_of_cyclicDecomp`: on each cyclic corner,
-the `m`-step adjoint transfer map is primitive and irreducible. The later
-compression identification converts these corner statements into the
-corresponding statements for the compressed sector tensor. -/
-private lemma cornerRestriction_primitive_and_irreducible_of_cyclicDecomp
-    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
-    (hP : IsPeriodic m A)
-    {dim : Fin m → ℕ}
-    (blocks :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
-    (_hBlocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocks k i)ᴴ * blocks k i = 1)
-    (_hBlocks_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocks))
-    {P : Fin m → MatrixAlg D}
-    (hPproj : ∀ k, IsOrthogonalProjection (P k))
-    (hPsum : ∑ k : Fin m, P k = 1)
-    (hCyclic :
-      ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
-    (_hComm :
-      ∀ k (i : Fin m → α),
-        P k * (Kraus.block A m) i = (Kraus.block A m) i * P k)
-    (_hTrace :
-      ∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
-        mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace)
-    (u : Fin m) (_hNonzero : dim u ≠ 0) :
-    ∃ hInv :
-        PreservesCorner (P u)
-          ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m),
-      _root_.IsPrimitive
-        (cornerRestriction (P u)
-          ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) hInv) ∧
-      IsIrreducibleOnCorner (P u)
-        ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) := by
-  have : NeZero D := ⟨hP.bondDim_ne_zero⟩
-  let T : MatrixEnd D := Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
-  have hTP : ∑ i : α, (A i)ᴴ * A i = 1 := hP.leftCanonical
-  have hMulLeft := cyclic_projection_mul_left (A := A) (m := m) hTP P hPproj hCyclic
-  have hMulRight := cyclic_projection_mul_right (A := A) (m := m) hTP P hPproj hCyclic
-  obtain ⟨ω, hωprim⟩ := hP.primitiveRoot
-  have hM : (1 : MatrixAlg D).PosDef := Matrix.PosDef.one
-  let : NormedAddCommGroup (MatrixAlg D) :=
-    Matrix.toMatrixNormedAddCommGroup (n := Fin D) (𝕜 := ℂ) (Fin D) 1 hM
-  let : SeminormedAddCommGroup (MatrixAlg D) :=
-    Matrix.toMatrixSeminormedAddCommGroup (n := Fin D) (𝕜 := ℂ) (Fin D) 1 hM.posSemidef
-  let : InnerProductSpace ℂ (MatrixAlg D) :=
-    Matrix.toMatrixInnerProductSpace (n := Fin D) (𝕜 := ℂ) (Fin D) 1 hM.posSemidef
-  have hAdj :
-      T = (Kraus.mapLM (ι := α) (n := Fin D) A).adjoint := by
-    simpa [T] using Kraus.mapLM_conjTranspose_eq_adjoint (K := A)
-  have hperiph_roots : peripheralEigenvalues T = {μ : ℂ | μ ^ m = 1} := by
-    ext μ
-    constructor
-    · intro hμ
-      have hEigAdj :
-          Module.End.HasEigenvalue ((Kraus.mapLM (ι := α) (n := Fin D) A).adjoint) μ := by
-        simpa [hAdj] using hμ.1
-      have hEig :
-          Module.End.HasEigenvalue (Kraus.mapLM (ι := α) (n := Fin D) A) (star μ) :=
-        (Module.End.hasEigenvalue_adjoint_iff
-          (E := Kraus.mapLM (ι := α) (n := Fin D) A) (μ := star μ)).2 <| by
-            simpa [star_star] using hEigAdj
-      have hNorm : ‖star μ‖ = 1 := by
-        simpa [norm_star] using hμ.2
-      have hStarMem :
-          star μ ∈ peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) :=
-        ⟨hEig, hNorm⟩
-      have hpowStar : (star μ) ^ m = 1 := by
-        simpa [hP.peripheral_eq] using hStarMem
-      have hpow : μ ^ m = 1 := by
-        have := congrArg star hpowStar
-        simpa using this
-      exact hpow
-    · intro hμ
-      have hpowStar : (star μ) ^ m = 1 := by
-        have := congrArg star hμ
-        simpa using this
-      have hStarMem :
-          star μ ∈ peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) := by
-        simpa [hP.peripheral_eq] using hpowStar
-      have hEigAdj :
-          Module.End.HasEigenvalue ((Kraus.mapLM (ι := α) (n := Fin D) A).adjoint) μ := by
-        simpa [star_star] using
-          (Module.End.hasEigenvalue_adjoint_iff
-            (E := Kraus.mapLM (ι := α) (n := Fin D) A) (μ := star μ)).1 hStarMem.1
-      have hNorm : ‖μ‖ = 1 := by
-        simpa [norm_star] using hStarMem.2
-      exact ⟨by simpa [hAdj] using hEigAdj, hNorm⟩
-  have hperiph_range : peripheralEigenvalues T = Set.range (fun j : Fin m => ω ^ (j : ℕ)) := by
-    ext μ
-    constructor
-    · intro hμ
-      have hpow : μ ^ m = 1 := by
-        simpa [hperiph_roots] using hμ
-      obtain ⟨i, hi, hωi⟩ := hωprim.eq_pow_of_pow_eq_one hpow
-      exact ⟨⟨i, hi⟩, by simpa using hωi⟩
-    · rintro ⟨j, rfl⟩
-      have hpow : (ω ^ (j : ℕ)) ^ m = 1 := by
-        calc
-          (ω ^ (j : ℕ)) ^ m = ω ^ ((j : ℕ) * m) := by rw [pow_mul]
-          _ = ω ^ (m * (j : ℕ)) := by rw [Nat.mul_comm]
-          _ = (ω ^ m) ^ (j : ℕ) := by rw [pow_mul]
-          _ = 1 := by simp [hωprim.pow_eq_one]
-      simpa [hperiph_roots] using hpow
-  have hPne : ∀ k, P k ≠ 0 :=
-    cyclic_projection_ne_zero_of_sum_one (T := T) hPsum (by simpa [T] using hCyclic)
-  let hInv : PreservesCorner (P u) (T ^ m) :=
-    preserves_corner_pow_of_cyclic_decomp (T := T) P hPproj hPsum
-      (by simpa [T] using hCyclic) hMulLeft hMulRight u
-  have hCornerPrim :
-      _root_.IsPrimitive (cornerRestriction (P u) (T ^ m) hInv) :=
-    isPrimitive_restriction_of_cyclic_decomp (T := T)
-      hωprim hperiph_range P hPproj hPsum (by simpa [T] using hCyclic)
-      hMulLeft hMulRight hPne u
-  have hIrr : IsIrreducibleMap T := by
-    simpa [T] using
-      Kraus.isIrreducibleMap_mapLM_conjTranspose A
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hP.irreducible)
-  have hLift :=
-    hLift_cyclicDecomp_mps
-      (A := A) (m := m) hIrr hP.leftCanonical P hPproj hPsum hCyclic hMulLeft hMulRight
-  have hCornerIrr : IsIrreducibleOnCorner (P u) (T ^ m) :=
-    isIrreducible_restriction_of_cyclic_decomp (T := T)
-      hIrr P hPproj hPsum (by simpa [T] using hCyclic) (by simpa [T] using hLift) u
-  exact ⟨hInv, by simpa [T] using hCornerPrim, by simpa [T] using hCornerIrr⟩
-
-/-- **Per-sector compressed-block comparison theorem.**
-
-For a cyclic sector decomposition with per-sector ∗-algebra compression
-equivalences φ k from the compressed matrix algebra to the corner of P k,
-which are multiplicative, adjoint-preserving, and intertwine the compressed
-adjoint transfer map with the restriction of the ambient adjoint transfer map
-to that corner: primitivity and irreducibility on the corner of P u for the
-ambient m-step adjoint transfer map transport along φ u to primitivity and
-irreducibility of the compressed block `blocks u`. -/
-private lemma compressedSector_adjointTransferMap_cornerBridge_of_cyclicDecomp
-    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
-    {dim : Fin m → ℕ}
-    (blocks :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
-    {P : Fin m → MatrixAlg D}
-    {φ : (k : Fin m) →
-      Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)}
-    (hPproj : ∀ k, IsOrthogonalProjection (P k))
-    (hIntertwine :
-      ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
-            (fun i => (blocks k i)ᴴ) X)).val =
-          Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
-            (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val))
-    (hMul :
-      ∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (X * Y)).val = (φ k X).val * (φ k Y).val)
-    (hStar :
-      ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k Xᴴ).val = ((φ k X).val)ᴴ)
-    (u : Fin m) (hNonzero : dim u ≠ 0)
-    (hInv :
-      PreservesCorner (P u)
-        ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m))
-    (hCornerPrim :
-      _root_.IsPrimitive
-        (cornerRestriction (P u)
-          ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m) hInv))
-    (hCornerIrr :
-      IsIrreducibleOnCorner (P u)
-        ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m)) :
-    _root_.IsPrimitive
-      (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim u))
-        (fun i => (blocks u i)ᴴ)) ∧
-      IsIrreducibleMap
-        (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim u))
-          (fun i => (blocks u i)ᴴ)) := by
-  have : NeZero (dim u) := ⟨hNonzero⟩
-  let T : MatrixEnd D :=
-    (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m
-  have hT :
-      Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
-          (fun i => (Kraus.block A m i)ᴴ) =
-        T := by
-    ext X : 1
-    exact transferMap_adjoint_blocked_eq_pow A m X
-  exact
-    compressedTensor_adjointTransferMap_cornerBridge
-      (B := Kraus.block A m) (C := blocks u) (P := P u) (T := T) (φ := φ u)
-      hT (hPproj u) (hIntertwine u) (hMul u) (hStar u)
-      hInv hCornerPrim hCornerIrr
-
-private lemma adjointTransferMap_primitive_and_irreducible_sectorBlock_of_cyclicDecomp
-    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
-    (hP : IsPeriodic m A)
-    {dim : Fin m → ℕ}
-    (blocks :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
-    (hBlocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocks k i)ᴴ * blocks k i = 1)
-    (hBlocks_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocks))
-    (hCyclic : IsCyclicSectorDecomp A blocks)
-    (u : Fin m) (hNonzero : dim u ≠ 0) :
-    _root_.IsPrimitive
-        (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim u))
-          (fun i => (blocks u i)ᴴ))
-      ∧ IsIrreducibleMap
-        (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim u))
-          (fun i => (blocks u i)ᴴ)) := by
-  obtain ⟨P, φ, hPproj, hPsum, hCyclicP, hComm, hTrace, hIntertwine, hMul, hStar⟩ := hCyclic
-  obtain ⟨hInv, hCornerPrim, hCornerIrr⟩ :=
-    cornerRestriction_primitive_and_irreducible_of_cyclicDecomp
-      A hP blocks hBlocks_lc hBlocks_mpv hPproj hPsum hCyclicP hComm hTrace u hNonzero
-  exact
-    compressedSector_adjointTransferMap_cornerBridge_of_cyclicDecomp
-      A blocks (φ := φ) hPproj hIntertwine hMul hStar u hNonzero
-      hInv hCornerPrim hCornerIrr
-
 /-- **Structural step** for Case 3 of the source proposition
 `equal-or-orthogonal-generalized` (arXiv:1708.00029):
 each nonzero compressed sector block `blocks u` arising from a cyclic sector
 decomposition of a periodic irreducible tensor has both a primitive transfer
 map and is tensor-irreducible.
 
-The proof first establishes primitivity and irreducibility for the m-step
-adjoint transfer map restricted to the corner P_u, using the
-cyclic-decomposition spectral argument. It then transports these corner-level
-properties to the compressed block C_u through the compression equivalence
-φ_u; irreducibility of the adjoint transfer map then gives
-irreducibility of the ordinary transfer map.
+The proof delegates to `primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking`
+after recovering nonvanishing of every sector dimension from the cyclic-projection
+sum and the corner equivalences.
 
 This lemma is invoked by the Case 2 and Case 3 arguments of the periodic
 overlap dichotomy. -/
@@ -629,33 +397,27 @@ lemma primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
     _root_.IsPrimitive
         (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim u)) (blocks u))
       ∧ Kraus.IsIrreducibleFamily (blocks u) := by
-  obtain ⟨hPrimAdj, hIrrAdj⟩ :=
-    adjointTransferMap_primitive_and_irreducible_sectorBlock_of_cyclicDecomp
-      A hP blocks hBlocks_lc hBlocks_mpv hCyclic u hNonzero
-  have : NeZero (dim u) := ⟨hNonzero⟩
-  have hM : (1 : Matrix (Fin (dim u)) (Fin (dim u)) ℂ).PosDef := by
-    classical
-    simpa only using (Matrix.PosDef.one (n := Fin (dim u)) (R := ℂ))
-  let : NormedAddCommGroup (Matrix (Fin (dim u)) (Fin (dim u)) ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup (n := Fin (dim u)) (𝕜 := ℂ) (Fin (dim u)) 1 hM
-  let : SeminormedAddCommGroup (Matrix (Fin (dim u)) (Fin (dim u)) ℂ) :=
-    Matrix.toMatrixSeminormedAddCommGroup (n := Fin (dim u)) (𝕜 := ℂ) (Fin (dim u)) 1
-      hM.posSemidef
-  let : InnerProductSpace ℂ (Matrix (Fin (dim u)) (Fin (dim u)) ℂ) :=
-    Matrix.toMatrixInnerProductSpace (n := Fin (dim u)) (𝕜 := ℂ) (Fin (dim u)) 1 hM.posSemidef
-  have hAdj :
-      Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim u)) (fun i => (blocks u i)ᴴ) =
-        (Kraus.mapLM (blocks u)).adjoint := by
-    simpa only using
-      (Kraus.mapLM_conjTranspose_eq_adjoint (K := blocks u))
-  have hPrimAdj' :
-      _root_.IsPrimitive
-        ((Kraus.mapLM (blocks u)).adjoint) := by
-    simpa only [hAdj] using hPrimAdj
-  refine ⟨(IsPrimitive.adjoint_iff
-    (E := Kraus.mapLM (blocks u))).1 hPrimAdj', ?_⟩
-  exact Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM (blocks u)
-    ((Kraus.isIrreducibleMap_mapLM_conjTranspose_iff (blocks u)).mp hIrrAdj)
+  have _ := hBlocks_lc
+  have _ := hBlocks_mpv
+  have _ := hNonzero
+  have : NeZero D := ⟨hP.bondDim_ne_zero⟩
+  obtain ⟨P, φ, hPproj, hPsum, hCyclicP, _hComm, _hTrace, hIntertwine, hMul, hStar⟩ := hCyclic
+  obtain ⟨ω, hωprim⟩ := hP.primitiveRoot
+  have hperiph_range := peripheralEigenvalues_adjoint_eq_range_of_isPeriodic A hP hωprim
+  have hPne : ∀ k, P k ≠ 0 := cyclic_projection_ne_zero_of_sum_one hPsum hCyclicP
+  have hNondeg : ∀ k, dim k ≠ 0 := by
+    intro k hk
+    obtain ⟨_, hPidem⟩ := hPproj k
+    have hPmem : P k * P k * P k = P k := by rw [hPidem, hPidem]
+    have hzero : (φ k).symm ⟨P k, hPmem⟩ = 0 := by
+      ext i _
+      exact Fin.elim0 (hk ▸ i)
+    have hval := congrArg (fun X => (φ k X).val) hzero
+    simp only [LinearEquiv.apply_symm_apply, map_zero, Submodule.coe_zero] at hval
+    exact hPne k hval
+  exact primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking
+    A hP.leftCanonical hP.irreducible hωprim hperiph_range blocks P φ
+    hPproj hPsum hCyclicP hIntertwine hMul hStar hNondeg u
 
 /-! ## Self-overlap (first paragraph of Appendix A) -/
 

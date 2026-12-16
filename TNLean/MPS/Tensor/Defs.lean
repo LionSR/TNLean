@@ -238,12 +238,44 @@ theorem UnitGaugePhaseEquiv.toGaugePhaseEquiv {A B : MPTensor α β}
   rw [hzero, zero_mul] at hζ
   exact zero_ne_one hζ
 
+/-- Gauge equivalence gives unit gauge-phase equivalence with scalar `1`. -/
+theorem GaugeEquiv.toUnitGaugePhaseEquiv {A B : MPTensor α β} (h : GaugeEquiv A B) :
+    UnitGaugePhaseEquiv A B := by
+  rcases h with ⟨X, hX⟩
+  exact ⟨X, 1, by simp, fun i => by simpa using hX i⟩
+
+/-- `UnitGaugePhaseEquiv` is reflexive. -/
+theorem UnitGaugePhaseEquiv.refl (A : MPTensor α β) : UnitGaugePhaseEquiv A A :=
+  ⟨1, 1, by simp, fun i => by simp⟩
+
+/-- `UnitGaugePhaseEquiv` is symmetric. -/
+theorem UnitGaugePhaseEquiv.symm {A B : MPTensor α β} (h : UnitGaugePhaseEquiv A B) :
+    UnitGaugePhaseEquiv B A := by
+  rcases h with ⟨X, ζ, hζ, hX⟩
+  refine ⟨X⁻¹, star ζ, by simpa [mul_comm] using hζ, fun i => ?_⟩
+  have hXi := congrArg (fun M => star ζ •
+      (((X⁻¹ : GL β ℂ) : Matrix β β ℂ) * M * (X : Matrix β β ℂ))) (hX i)
+  simp only [Matrix.mul_smul, Matrix.smul_mul, smul_smul, Matrix.mul_assoc,
+    Units.inv_mul, Matrix.mul_one] at hXi
+  rw [mul_comm (star ζ) ζ, hζ, one_smul] at hXi
+  simpa [inv_inv, Matrix.mul_assoc] using hXi.symm
+
+/-- `UnitGaugePhaseEquiv` is transitive. -/
+theorem UnitGaugePhaseEquiv.trans {A B C : MPTensor α β}
+    (hAB : UnitGaugePhaseEquiv A B) (hBC : UnitGaugePhaseEquiv B C) :
+    UnitGaugePhaseEquiv A C := by
+  rcases hAB with ⟨X, ζ, hζ, hX⟩
+  rcases hBC with ⟨Y, η, hη, hY⟩
+  refine ⟨Y * X, η * ζ, ?_, fun i => ?_⟩
+  · calc (η * ζ) * star (η * ζ) = (η * star η) * (ζ * star ζ) := by rw [star_mul']; ring
+      _ = 1 := by rw [hη, hζ, mul_one]
+  · rw [hY i, hX i]
+    simp [mul_smul, Matrix.mul_assoc, mul_inv_rev]
+
 /-- Gauge equivalence gives gauge-phase equivalence with scalar `1`. -/
 theorem GaugeEquiv.toGaugePhaseEquiv {A B : MPTensor α β} (h : GaugeEquiv A B) :
-    GaugePhaseEquiv A B := by
-  rcases h with ⟨X, hX⟩
-  refine ⟨X, 1, one_ne_zero, fun i => ?_⟩
-  simpa using hX i
+    GaugePhaseEquiv A B :=
+  h.toUnitGaugePhaseEquiv.toGaugePhaseEquiv
 
 /-! ### Gauge invariance -/
 

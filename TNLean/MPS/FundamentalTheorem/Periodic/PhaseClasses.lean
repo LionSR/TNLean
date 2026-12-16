@@ -81,7 +81,8 @@ theorem exists_unitary_conj_of_isPeriodic_of_hetRepeatedBlocks {α : Type*} [Fin
     ∃ hd : D = E, ∃ ξ : ℂ, ∃ U : Matrix.unitaryGroup (Fin E) ℂ,
       ‖ξ‖ = 1 ∧ ∀ i, (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hd) A) i =
         ξ • ((U : Matrix (Fin E) (Fin E) ℂ) * B i * (U : Matrix (Fin E) (Fin E) ℂ)ᴴ) := by
-  obtain ⟨hd, ξ, X, hξ, hrel⟩ := h
+  obtain ⟨hd, hrep⟩ := h
+  obtain ⟨X, ξ, hξ, hrel⟩ := hrep.symm.exists_norm_eq_one
   subst E
   let : NeZero D := ⟨hA.bondDim_ne_zero⟩
   obtain ⟨U, _, hU⟩ :=
@@ -98,9 +99,7 @@ theorem MPVPhaseClassData.not_hetRepeatedBlocks {α : Type*} [Finite α] {r : �
     ¬ HetRepeatedBlocks (blocks (classes.repr i)) (blocks (classes.repr j)) := by
   have : Fintype α := Fintype.ofFinite α
   rintro ⟨hd, hrep⟩
-  obtain ⟨ξ, Y, hξ, hrel⟩ := hrep
-  exact classes.blocks_not_equiv i j hij hd
-    (gaugePhaseEquiv_symm_same_dim ⟨Y, ξ, Complex.ne_zero_of_norm_eq_one hξ, hrel⟩)
+  exact classes.blocks_not_equiv i j hij hd hrep.toGaugePhaseEquiv
 
 /-- Every enumerated periodic block has the dimension and period of its
 representative and is a unit phase times a unitary conjugate of it. The original

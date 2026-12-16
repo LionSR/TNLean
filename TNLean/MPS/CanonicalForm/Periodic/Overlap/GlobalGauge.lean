@@ -31,8 +31,8 @@ a per-site proportionality of the form of eq:result with a unit-modulus scalar
   arXiv:1708.00029, eq:result.
 * `globalGauge_eq_sum` — the corner relation collapses the global gauge to
   `∑ v, U v`.
-* `repeatedBlocks_of_globalGauge` — the global gauge is unitary and conjugates
-  `B` into `A` up to the phase `ζ`, giving a `RepeatedBlocks` relation.
+* `exists_unitary_globalGauge` — the global gauge is unitary and conjugates
+  `B` into `A` up to the unit-modulus phase `ζ`.
 
 ## References
 
@@ -217,31 +217,5 @@ theorem exists_unitary_globalGauge [NeZero m]
       Finset.sum_congr rfl (fun u (_ : u ∈ Finset.univ) => hprop u i), ← Finset.smul_sum]
     exact congrArg (ζ • ·) (Equiv.sum_comp (Equiv.addRight q)
       (fun v => U v * (Q v * B i * Q (v + 1)) * (U (v + 1))ᴴ))
-
-/-- A unitary global gauge in particular gives the invertible gauge recorded by
-`RepeatedBlocks`. -/
-theorem repeatedBlocks_of_globalGauge [Finite α] [NeZero m]
-    {A B : MPTensor α (Fin D)}
-    {P Q U : Fin m → Matrix (Fin D) (Fin D) ℂ}
-    {q : Fin m} {ζ : ℂ}
-    (hP_proj : ∀ u, IsOrthogonalProjection (P u))
-    (hP_sum : ∑ u : Fin m, P u = 1)
-    (hQ_proj : ∀ v, IsOrthogonalProjection (Q v))
-    (hQ_sum : ∑ v : Fin m, Q v = 1)
-    (hU_corner : ∀ v, U v = P (v - q) * U v * Q v)
-    (hU_isoQ : ∀ v, (U v)ᴴ * U v = Q v)
-    (hU_isoP : ∀ v, U v * (U v)ᴴ = P (v - q))
-    (hA_cyclic : ∀ i, A i = ∑ u : Fin m, P u * A i * P (u + 1))
-    (hB_cyclic : ∀ i, B i = ∑ v : Fin m, Q v * B i * Q (v + 1))
-    (hprop : ∀ (u : Fin m) (i : α),
-      P u * A i * P (u + 1)
-        = ζ • (U (u + q) * (Q (u + q) * B i * Q (u + q + 1)) * (U (u + q + 1))ᴴ))
-    (hζ : ‖ζ‖ = 1) :
-    RepeatedBlocks A B := by
-  have : Fintype α := Fintype.ofFinite α
-  obtain ⟨Uglob, hζ, hUUstar, hUstarU, hconj⟩ :=
-    exists_unitary_globalGauge hP_proj hP_sum hQ_proj hQ_sum
-      hU_corner hU_isoQ hU_isoP hA_cyclic hB_cyclic hprop hζ
-  exact ⟨ζ, ⟨Uglob, Uglobᴴ, hUUstar, hUstarU⟩, hζ, hconj⟩
 
 end MPSTensor

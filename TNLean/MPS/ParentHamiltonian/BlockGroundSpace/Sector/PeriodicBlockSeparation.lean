@@ -390,9 +390,8 @@ private theorem false_of_groundSpace_succ_le {α : Type*} [Fintype α]
     (fun i j hij hdim ↦ by
       fin_cases i <;> fin_cases j
       · exact (hij rfl).elim
-      · exact not_repeatedBlocks_of_not_gaugePhaseEquiv (hNe hdim)
-      · intro hrep
-        exact hNe hdim.symm (gaugePhaseEquiv_cast_symm_of_repeatedBlocks hdim hrep)
+      · exact fun hrep => hNe hdim hrep.toGaugePhaseEquiv
+      · exact fun hrep => hNe hdim.symm (by cases hdim; exact hrep.symm.toGaugePhaseEquiv)
       · exact (hij rfl).elim)
   obtain ⟨N₀, hN₀⟩ := hLI
   let N : ℕ := p * max N₀ (L₀ + 2)

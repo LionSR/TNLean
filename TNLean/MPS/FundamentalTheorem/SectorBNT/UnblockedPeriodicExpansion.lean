@@ -38,7 +38,7 @@ namespace MPSTensor
 
 variable {β : Type*} [Fintype β]
 
-/-! ### Small bridges between `GaugePhaseEquiv` and `RepeatedBlocks` -/
+/-! ### Small helpers for `GaugePhaseEquiv` -/
 
 omit [Fintype β] in
 /-- Transitivity of gauge-phase equivalence. -/
@@ -60,33 +60,6 @@ theorem gaugePhaseEquiv_of_gaugePhaseEquiv_smul_right {D : ℕ} {A B : MPTensor 
       (((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) := hX i
   have hBi : B i = c⁻¹ • (c • B i) := (inv_smul_smul₀ hc (B i)).symm
   rw [hBi, hXi, smul_smul, div_eq_inv_mul]
-
-omit [Fintype β] in
-/-- A `RepeatedBlocks` relation gives a (reversed) gauge-phase equivalence. -/
-theorem gaugePhaseEquiv_of_repeatedBlocks {D : ℕ} {A B : MPTensor β (Fin D)}
-    (h : RepeatedBlocks A B) : GaugePhaseEquiv B A := by
-  obtain ⟨ξ, Y, hξ, hrel⟩ := h
-  exact ⟨Y, ξ, Complex.ne_zero_of_norm_eq_one hξ, hrel⟩
-
-omit [Fintype β] in
-/-- Non-gauge-phase-equivalence (in either order) rules out `RepeatedBlocks`. -/
-theorem not_repeatedBlocks_of_not_gaugePhaseEquiv [Finite β] {D : ℕ} {A B : MPTensor β (Fin D)}
-    (h : ¬ GaugePhaseEquiv A B) : ¬ RepeatedBlocks A B := by
-  have : Fintype β := Fintype.ofFinite β
-  intro hRep
-  exact h (gaugePhaseEquiv_symm_same_dim (gaugePhaseEquiv_of_repeatedBlocks hRep))
-
-omit [Fintype β] in
-/-- A `RepeatedBlocks` relation across a dimension cast gives a gauge-phase
-equivalence with the cast transported to the other side. -/
-theorem gaugePhaseEquiv_cast_symm_of_repeatedBlocks [Finite β] {D₁ D₂ : ℕ}
-    {X : MPTensor β (Fin D₁)} {Y : MPTensor β (Fin D₂)} (h : D₁ = D₂)
-    (hRep : RepeatedBlocks (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) X) Y) :
-    GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h.symm) Y) X := by
-  have : Fintype β := Fintype.ofFinite β
-  subst h
-  simp only [cast_eq] at hRep ⊢
-  exact gaugePhaseEquiv_of_repeatedBlocks hRep
 
 /-! ### Dimension preserved by proportional periodic vectors -/
 
@@ -259,7 +232,7 @@ theorem exists_eventually_linearIndependent_of_periodic_blocks_not_repeated
     (hPer : ∀ k, IsPeriodic (period k) (A k))
     (p : ℕ) [NeZero p] (hDiv : ∀ k, period k ∣ p)
     (hNonrep : ∀ j k : ι, j ≠ k → ∀ h : dim j = dim k,
-      ¬ RepeatedBlocks (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (A j)) (A k)) :
+      ¬ UnitGaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (A j)) (A k)) :
     ∃ N₀ : ℕ, ∀ N ≥ N₀,
       LinearIndependent ℂ (fun k : ι ↦
         (EuclideanSpace.equiv (ι := Fin (p * N) → β) (𝕜 := ℂ)).symm fun σ ↦ mpv (A k) σ) := by

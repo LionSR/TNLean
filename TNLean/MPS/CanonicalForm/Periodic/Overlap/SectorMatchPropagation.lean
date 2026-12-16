@@ -713,7 +713,7 @@ theorem periodicOverlap_gaugeEquiv_of_sector_match
           (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim)
           (blocksA u₀))
         (blocksB v₀)) :
-    RepeatedBlocks A B := by
+    UnitGaugePhaseEquiv A B := by
   -- APPENDIX TWO-STAGE STRUCTURE (arXiv:1708.00029 lines 961--1117):
   --   1. `sectorMatch_propagation`: iterate the single match around the cycle
   --      (translation operator + thm:cf, lines 985--1008), reindexed to the
@@ -753,9 +753,10 @@ theorem periodicOverlap_gaugeEquiv_of_sector_match
         have eB : v₀ + (u - u₀) = u + (v₀ - u₀) := by abel
         rw [eA, eB] at key
         exact key) hNondegA hNormal
-  exact ⟨ξ, ⟨Uglob, Uglobᴴ, hUUstar, hUstarU⟩, hξ, hconj⟩
+  exact (UnitGaugePhaseEquiv.of_norm_eq_one
+    ⟨Uglob, Uglobᴴ, hUUstar, hUstarU⟩ hξ hconj).symm
 
-/-- When `D₁ ≠ D₂`, no `RepeatedBlocks` relation can hold (the types don't
+/-- When `D₁ ≠ D₂`, no `UnitGaugePhaseEquiv` relation can hold (the types don't
 match), so the overlap must decay. This covers the `D₁ ≠ D₂` subcase of
 the main dichotomy regardless of period matching. -/
 theorem periodicOverlap_tendsto_zero_of_ne_dim

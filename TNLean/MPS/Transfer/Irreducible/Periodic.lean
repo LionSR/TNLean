@@ -21,12 +21,10 @@ The predicate `IsSpectrallyPeriodic` describes irreducible spectral-radius-one
 blocks before trace-preserving normalization, whereas `IsPeriodic` also includes
 left-canonical normalization.
 
-It also contains the following results.
+It also contains the following result.
 
 * `MPSTensor.IsPeriodic.physDim_ne_zero`: positive physical dimension of a normalized periodic
   tensor.
-* `MPSTensor.repeatedBlocks_of_gaugePhaseData_norm_one`: unit-modulus gauge-phase relation gives
-  a repeated-block relation.
 -/
 
 open MPTensor
@@ -120,20 +118,6 @@ theorem IsPeriodic.bondDim_ne_zero {m : ℕ} {A : MPTensor α (Fin D)}
     simp
   exact hOne.1 (Subsingleton.elim _ _)
 
-/-- Repeated blocks: gauge equivalence up to a unit-modulus phase. -/
-def RepeatedBlocks (A B : MPTensor α (Fin D)) : Prop :=
-  ∃ (ξ : ℂ) (Y : GL (Fin D) ℂ), ‖ξ‖ = 1 ∧
-    ∀ i : α,
-      A i = ξ • ((Y : Matrix (Fin D) (Fin D) ℂ) * B i *
-        (((Y⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)))
-
-/-- Equivalent blocks: pure gauge equivalence (phase fixed to `1`). -/
-def EquivalentBlocks (A B : MPTensor α (Fin D)) : Prop :=
-  ∃ Y : GL (Fin D) ℂ,
-    ∀ i : α,
-      A i = (Y : Matrix (Fin D) (Fin D) ℂ) * B i *
-        (((Y⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))
-
 /-- An MPV-equivalent scalar-weight representation by normalized periodic blocks.
 
 The `sameMPV` field records equality of matrix-product-vector families with the
@@ -209,67 +193,6 @@ theorem IsPeriodic.one_iff_primitive (A : MPTensor α (Fin D)) :
       _ = {μ : ℂ | μ ^ 1 = 1} := by
         ext μ
         simp
-
-omit [Fintype α] in
-/-- Every equivalent block pair is a repeated block pair. -/
-theorem EquivalentBlocks.to_repeatedBlocks {A B : MPTensor α (Fin D)}
-    (h : EquivalentBlocks A B) :
-    RepeatedBlocks A B := by
-  rcases h with ⟨Y, hY⟩
-  refine ⟨1, Y, by simp, ?_⟩
-  intro i
-  simp [hY i]
-
-omit [Fintype α] in
-/-- `EquivalentBlocks` is equivalent to ordinary `GaugeEquiv`. -/
-theorem equivalentBlocks_iff_gaugeEquiv {A B : MPTensor α (Fin D)} :
-    EquivalentBlocks A B ↔ GaugeEquiv A B := by
-  constructor
-  · intro h
-    rcases h with ⟨Y, hY⟩
-    refine ⟨Y⁻¹, ?_⟩
-    intro i
-    have hYi := hY i
-    apply_fun (fun M =>
-      (((Y⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * M *
-        (Y : Matrix (Fin D) (Fin D) ℂ))) at hYi
-    simpa [Matrix.mul_assoc] using hYi.symm
-  · intro h
-    rcases h with ⟨X, hX⟩
-    refine ⟨X⁻¹, ?_⟩
-    intro i
-    have hXi := hX i
-    apply_fun (fun M =>
-      (((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * M *
-        (X : Matrix (Fin D) (Fin D) ℂ))) at hXi
-    simpa [Matrix.mul_assoc] using hXi.symm
-
-omit [Fintype α] in
-/-- Symmetry of repeated blocks. -/
-theorem RepeatedBlocks.symm {A B : MPTensor α (Fin D)}
-    (h : RepeatedBlocks A B) : RepeatedBlocks B A := by
-  rcases h with ⟨ξ, Y, hξ, hY⟩
-  have hξ_ne : ξ ≠ 0 := Complex.ne_zero_of_norm_eq_one hξ
-  refine ⟨ξ⁻¹, Y⁻¹, by simp [norm_inv, hξ], ?_⟩
-  intro i
-  have hYi := hY i
-  apply_fun fun M => (ξ⁻¹ : ℂ) •
-      (((Y⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * M *
-        (Y : Matrix (Fin D) (Fin D) ℂ)) at hYi
-  simp [Matrix.mul_assoc, hξ_ne] at hYi
-  simpa [Matrix.mul_assoc] using hYi.symm
-
-omit [Fintype α] in
-/-- Transitivity of repeated blocks. -/
-theorem RepeatedBlocks.trans {A B C : MPTensor α (Fin D)}
-    (hAB : RepeatedBlocks A B) (hBC : RepeatedBlocks B C) :
-    RepeatedBlocks A C := by
-  rcases hAB with ⟨ξ, Y, hξ, hAB⟩
-  rcases hBC with ⟨ζ, Z, hζ, hBC⟩
-  refine ⟨ξ * ζ, Y * Z, by simp [hξ, hζ], ?_⟩
-  intro i
-  rw [hAB i, hBC i]
-  simp [Matrix.mul_assoc, smul_smul]
 
 /-- Period-1 `ℤ`-gauge equivalence reduces to ordinary gauge equivalence. -/
 theorem ZGaugeEquiv.of_period_one {A B : MPSTensor d D}
@@ -369,14 +292,10 @@ theorem period_eq_of_setOf_pow_eq_one {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     exact hmem
   exact Nat.dvd_antisymm (hω.dvd_of_pow_eq_one _ hωn) (hη.dvd_of_pow_eq_one _ hηm)
 
-/-- Periodic blocks with the same peripheral transfer spectrum have equal periods.
-
-The repeated-block premise records the intended application, but the common
-peripheral spectrum is the sufficient hypothesis. -/
-theorem IsPeriodic.period_eq_of_repeatedBlocks
+/-- Periodic blocks with the same peripheral transfer spectrum have equal periods. -/
+theorem IsPeriodic.period_eq_of_peripheralEigenvalues_eq
     {m n : ℕ} {A B : MPTensor α (Fin D)}
     (hA : IsPeriodic m A) (hB : IsPeriodic n B)
-    (_hRep : RepeatedBlocks A B)
     (hSpec : peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) =
       peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) B)) :
     m = n :=
@@ -428,26 +347,6 @@ theorem isPeriodic_reindexPhysical_iff {m : ℕ} (e : α' ≃ α) (A : MPTensor 
     simp [Kraus.reindexPhysical]
   simpa only [hback] using h.reindexPhysical e.symm
 
-omit [Fintype α] [Fintype α'] in
-/-- Relabelling both tensors by the same bijection of the physical alphabet preserves repeated
-blocks. -/
-theorem RepeatedBlocks.reindexPhysical {A B : MPTensor α (Fin D)} (h : RepeatedBlocks A B)
-    (e : α' ≃ α) : RepeatedBlocks (Kraus.reindexPhysical e A) (Kraus.reindexPhysical e B) := by
-  obtain ⟨ξ, Y, hξ, hY⟩ := h
-  exact ⟨ξ, Y, hξ, fun i ↦ hY (e i)⟩
-
-omit [Fintype α] [Fintype α'] in
-/-- Repeated blocks are invariant under relabelling both tensors by the same bijection of the
-physical alphabet. -/
-theorem repeatedBlocks_reindexPhysical_iff [Finite α] [Finite α'] (e : α' ≃ α)
-    (A B : MPTensor α (Fin D)) :
-    RepeatedBlocks (Kraus.reindexPhysical e A) (Kraus.reindexPhysical e B) ↔
-      RepeatedBlocks A B := by
-  have := Fintype.ofFinite α
-  have := Fintype.ofFinite α'
-  refine ⟨fun ⟨ξ, Y, hξ, hY⟩ ↦ ⟨ξ, Y, hξ, fun i ↦ ?_⟩, fun h ↦ h.reindexPhysical e⟩
-  simpa [Kraus.reindexPhysical] using hY (e.symm i)
-
 end ReindexPhysical
 
 end MPSTensor
@@ -483,45 +382,34 @@ end MPSTensor
 
 end PeriodicPhysicalDimension
 
-section GaugePhase
+section UnitGaugePhaseNorm
 
-open scoped Matrix BigOperators ComplexOrder
+open scoped Matrix
 
-namespace MPSTensor
+namespace MPTensor
 
-variable {α : Type*} {D : ℕ}
+variable {α β : Type*} [Fintype β] [DecidableEq β]
 
-/-- A unit-modulus gauge-phase relation gives a repeated-block relation.
+/-- Construct a `UnitGaugePhaseEquiv` relation from a norm-one complex phase. -/
+theorem UnitGaugePhaseEquiv.of_norm_eq_one {A B : MPTensor α β} (X : GL β ℂ) {ζ : ℂ}
+    (hζ : ‖ζ‖ = 1)
+    (hB : ∀ i : α, B i = ζ • ((X : Matrix β β ℂ) * A i *
+      (((X⁻¹ : GL β ℂ) : Matrix β β ℂ)))) :
+    UnitGaugePhaseEquiv A B :=
+  ⟨X, ζ, by rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, hζ]; simp, hB⟩
 
-If \(B^i=\zeta X A^i X^{-1}\) and \(|\zeta|=1\), then
-\(A^i=\zeta^{-1}X^{-1}B^iX\), which is the `RepeatedBlocks A B`
-relation. This is the final algebraic conversion used after the phase
-normalization step in arXiv:1708.00029, Appendix A, lines 1082--1117. -/
-theorem repeatedBlocks_of_gaugePhaseData_norm_one
-    {A B : MPTensor α (Fin D)} (X : GL (Fin D) ℂ) {ζ : ℂ}
-    (hζ_norm : ‖ζ‖ = 1)
-    (hB :
-      ∀ i : α,
-        B i =
-          ζ • ((X : Matrix (Fin D) (Fin D) ℂ) * A i *
-            ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) :
-    RepeatedBlocks A B := by
-  have hζ_ne : ζ ≠ 0 := Complex.ne_zero_of_norm_eq_one hζ_norm
-  refine ⟨ζ⁻¹, X⁻¹, by rw [norm_inv, hζ_norm, inv_one], ?_⟩
-  intro i
-  simp only [inv_inv]
-  have hconj :
-      X⁻¹.val * B i * X.val = ζ • A i := by
-    rw [hB i, mul_smul_comm, smul_mul_assoc]
-    congr 1
-    calc
-      X⁻¹.val * (X.val * A i * X⁻¹.val) * X.val
-          = X⁻¹.val * X.val * A i * (X⁻¹.val * X.val) := by
-              simp only [Matrix.mul_assoc]
-      _ = 1 * A i * 1 := by rw [Units.inv_mul]
-      _ = A i := by simp
-  rw [hconj, smul_smul, inv_mul_cancel₀ hζ_ne, one_smul]
+/-- Extract a norm-one complex phase witness from `UnitGaugePhaseEquiv`. -/
+theorem UnitGaugePhaseEquiv.exists_norm_eq_one {A B : MPTensor α β}
+    (h : UnitGaugePhaseEquiv A B) :
+    ∃ (X : GL β ℂ) (ζ : ℂ), ‖ζ‖ = 1 ∧ ∀ i : α,
+      B i = ζ • ((X : Matrix β β ℂ) * A i * (((X⁻¹ : GL β ℂ) : Matrix β β ℂ))) := by
+  rcases h with ⟨X, ζ, hζ, hX⟩
+  have hsq : ‖ζ‖ ^ 2 = 1 := by
+    have h1 : (↑(‖ζ‖ ^ 2) : ℂ) = 1 := by
+      simpa [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq] using hζ
+    exact_mod_cast h1
+  exact ⟨X, ζ, (pow_eq_one_iff_of_nonneg (norm_nonneg ζ) two_ne_zero).mp hsq, hX⟩
 
-end MPSTensor
+end MPTensor
 
-end GaugePhase
+end UnitGaugePhaseNorm

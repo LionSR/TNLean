@@ -88,8 +88,7 @@ theorem MPVBlockPhaseEquiv.dim_eq_and_gaugePhaseEquiv_of_isPeriodic
     omega
   · refine ⟨e, ?_⟩
     cases e
-    simpa only [cast_eq] using
-      gaugePhaseEquiv_symm_same_dim (gaugePhaseEquiv_of_repeatedBlocks hRep)
+    simpa only [cast_eq] using hRep.toGaugePhaseEquiv
 
 omit [DecidableEq α] in
 /-- Phase-related periodic tensors have identical open-boundary spaces at

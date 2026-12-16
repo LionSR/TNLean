@@ -252,20 +252,17 @@ private theorem norm_eq_one_of_coe_nnnorm_sq_eq_one {c : ℂ} (h : (‖c‖₊ :
     rw [← coe_nnNorm, ← NNReal.coe_pow, h', NNReal.coe_one]
   exact (pow_eq_one_iff_of_nonneg (norm_nonneg c) two_ne_zero).mp h''
 
-/-- A repeated-block relation, read across an equality of bond dimensions, is a gauge relation
+/-- A unit gauge-phase relation, read across an equality of bond dimensions, is a gauge relation
 with a nonzero scalar. -/
-theorem exists_ne_zero_isGaugeRelated_smul_of_repeatedBlocks_cast {D₁ D₂ : ℕ}
+private theorem exists_ne_zero_isGaugeRelated_smul_of_unitGaugePhaseEquiv_cast {D₁ D₂ : ℕ}
     (hdim : D₁ = D₂) {A : MPSTensor d D₁} {B : MPSTensor d D₂}
-    (h : RepeatedBlocks (cast (congr_arg (MPSTensor d) hdim) A) B) :
+    (h : UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) A) B) :
     ∃ ξ : ℂ, ξ ≠ 0 ∧ IsGaugeRelated A (ξ • B) := by
   subst hdim
-  obtain ⟨ξ, Y, hξ, hY⟩ := h
-  simp only [cast_eq] at hY
-  refine ⟨ξ, fun h0 => by rw [h0, norm_zero] at hξ; exact zero_ne_one hξ,
-    (Y : Matrix (Fin D₁) (Fin D₁) ℂ), ((Y⁻¹ : GL (Fin D₁) ℂ) : Matrix (Fin D₁) (Fin D₁) ℂ),
-    by simp, by simp, fun i => ?_⟩
-  rw [hY i, Pi.smul_apply, Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_assoc,
-    Units.inv_mul, Matrix.mul_one]
+  obtain ⟨X, ζ, hζ, hX⟩ := h.toGaugePhaseEquiv
+  simp only [cast_eq] at hX
+  refine ⟨ζ⁻¹, inv_ne_zero hζ, isGaugeRelated_iff_gaugeEquiv.mpr ⟨X, fun i => ?_⟩⟩
+  rw [Pi.smul_apply, hX i, inv_smul_smul₀ hζ]
 
 /-- **Class decomposition.** A finite family of admissible blocks is written, up to gauge and a
 nonzero scalar for each block, over a pairwise non-repeated family of periodic blocks; blocks
@@ -277,7 +274,7 @@ theorem exists_periodic_class_decomposition {U : Type*} [Finite U] {DU : U → �
       (cls : U → Fin g) (lam : U → ℂ),
       (∀ j, IsPeriodic (per j) (R j)) ∧
       (∀ i j, i ≠ j → ∀ hdim : dim i = dim j,
-        ¬ RepeatedBlocks (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j)) ∧
+        ¬ UnitGaugePhaseEquiv (cast (congr_arg (MPSTensor d) hdim) (R i)) (R j)) ∧
       (∀ u, lam u ≠ 0) ∧
       (∀ u N (σ : Fin N → Fin d), mpv (CU u) σ = lam u ^ N * mpv (R (cls u)) σ) ∧
       (∀ u v, cls u = cls v → ∃ c : ℂ, c ≠ 0 ∧ IsGaugeRelated (CU u) (c • CU v)) := by
@@ -323,7 +320,8 @@ theorem exists_periodic_class_decomposition {U : Type*} [Finite U] {DU : U → �
   refine ⟨_, fun j => DU (rep j), R, per, cls, fun u => c u / ζ (cls u), hper, ?_,
     fun u => div_ne_zero (hc u) (hζ _), ?_, ?_⟩
   · intro i j hij hdim hrep
-    obtain ⟨ξ, hξ, hRR⟩ := exists_ne_zero_isGaugeRelated_smul_of_repeatedBlocks_cast hdim hrep
+    obtain ⟨ξ, hξ, hRR⟩ :=
+      exists_ne_zero_isGaugeRelated_smul_of_unitGaugePhaseEquiv_cast hdim hrep
     have hi : IsGaugeRelated (ζ i • CU (rep i)) (R i) :=
       isGaugeRelated_iff_gaugeEquiv.mpr (hgauge i)
     have hj : IsGaugeRelated (R j) (ζ j • CU (rep j)) :=
