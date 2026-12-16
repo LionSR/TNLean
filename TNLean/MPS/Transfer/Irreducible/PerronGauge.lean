@@ -4,12 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Channel.KrausMap.KrausGauge
-import QICLean.Channel.Irreducible.KrausSetup
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.Irreducible.InvariantProjection
 import QICLean.Kraus.Transfer
 import TNLean.MPS.Tensor.Gauge.TPGauge
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-import QICLean.Channel.Peripheral.Irreducible.PeripheralUnitary
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 
 /-!
 # Perron–Frobenius gauges for irreducible MPS tensors
@@ -72,7 +73,7 @@ For an irreducible MPS tensor `A` with `D > 0` and some `A i ≠ 0`, there exist
 positive definite matrix `σ` and a positive real `r` with
 `∑ (A i)ᴴ * σ * A i = r • σ` (the adjoint eigenvector equation).
 
-This is the transfer-map form of `Kraus.exists_posDef_adjoint_eigenvector`. -/
+This is the transfer-map form of the irreducible Perron–Frobenius eigenvector theorem. -/
 theorem exists_posDef_adjoint_eigenvector {α : Type*} [Fintype α]
     [NeZero D]
     (A : MPTensor α (Fin D))
@@ -81,9 +82,15 @@ theorem exists_posDef_adjoint_eigenvector {α : Type*} [Fintype α]
     ∃ (σ : Matrix (Fin D) (Fin D) ℂ) (r : ℝ),
       σ.PosDef ∧ 0 < r ∧
       Kraus.mapLM (fun i => (A i)ᴴ) σ = (r : ℂ) • σ := by
-  obtain ⟨σ, r, hσ_pd, hr_pos, hσ_eig⟩ :=
-    Kraus.exists_posDef_adjoint_eigenvector (K := A)
-      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr) hA
+  have hIrrAdj : IsIrreducibleMap (Kraus.mapLM (fun i => (A i)ᴴ)) :=
+    Kraus.isIrreducibleMap_mapLM_conjTranspose A
+      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
+  have hne : Kraus.mapLM (fun i => (A i)ᴴ) ≠ 0 := by
+    obtain ⟨i, hi⟩ := hA
+    exact Kraus.mapLM_ne_zero_of_exists_ne_zero _ ⟨i, Matrix.conjTranspose_ne_zero.mpr hi⟩
+  obtain ⟨σ, r, -, hr_pos, hσ_pd, hσ_eig, -⟩ :=
+    exists_posDef_eigenvector_of_irreducible_positive_of_ne_zero
+      (Kraus.mapLM (fun i => (A i)ᴴ)) (Kraus.isPositiveMap_mapLM _) hIrrAdj hne
   exact ⟨σ, r, hσ_pd, hr_pos, hσ_eig⟩
 
 /-- **TP / left-canonical gauge data for an irreducible MPS tensor.**
@@ -196,7 +203,7 @@ PGVWC07 Theorem `Th:TIcanonical`, lines 816--826: after all invariant
 subspace splittings have been exhausted, a further non-scalar fixed point
 would give another split, so the fixed-point space of the unital block is the
 scalar line.  The channel-theoretic input is Wolf Theorem 6.6, formalized as
-`Kraus.fixed_eq_scalar_of_irreducible_unital`. -/
+`SchwarzMap.fixed_eq_scalar_of_irreducible_unital`. -/
 theorem fixed_eq_scalar_of_isIrreducibleFamily_unital
     {d D : ℕ}
     (A : MPSTensor d D)
@@ -215,7 +222,10 @@ theorem fixed_eq_scalar_of_isIrreducibleFamily_unital
   have hIrrMap : IsIrreducibleMap (Kraus.mapLM A) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr
   have hfix_map : Kraus.mapLM A X = X := hfix
-  exact Kraus.fixed_eq_scalar_of_irreducible_unital A hUnitalKraus hIrrMap X hfix_map
+  exact SchwarzMap.fixed_eq_scalar_of_irreducible_unital (Kraus.mapLM A)
+    (Kraus.isPositiveMap_mapLM A)
+    (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital A hUnitalKraus)
+    hIrrMap hfix_map
 
 end MPSTensor
 

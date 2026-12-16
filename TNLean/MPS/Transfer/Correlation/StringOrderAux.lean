@@ -12,9 +12,8 @@ import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import QICLean.Kraus.Transfer
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import TNLean.MPS.Transfer.Scaling
-import QICLean.Channel.FixedPoint.Weighted.CanonicalGauge
 import QICLean.Channel.Irreducible.Ergodicity
-import QICLean.Channel.Irreducible.PerronFrobenius
+import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Channel.Irreducible.KrausGauge
 import QICLean.Channel.Irreducible.SpectralRadius
 import QICLean.Channel.KrausMap.KrausRepresentation
@@ -110,9 +109,9 @@ noncomputable def twistedTPGaugeSetup_of_irreducible [NeZero D]
   have hChAdj : IsChannel (Kraus.mapLM (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ) :=
     Kraus.isChannel_mapLM (fun i => (A i)ᴴ) hAadjNorm
   let hσ_exists :=
-    IsChannel.exists_unique_density_fixedPoint_of_irreducible
-      (E := Kraus.mapLM (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ) hChAdj hIrrAdj
-      (NeZero.pos D)
+    IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible
+      (E := Kraus.mapLM (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ)
+      hChAdj.pos hChAdj.tp hIrrAdj
   let σ := Classical.choose hσ_exists
   have hσ_spec := Classical.choose_spec hσ_exists
   have hσ_pd : σ.PosDef := hσ_spec.2.1
@@ -433,12 +432,9 @@ theorem virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible
   have hζ_sq_eq_one : Complex.normSq ζ = 1 := by
     have hone_eig : Kraus.mapLM A 1 = ((1 : ℝ) : ℂ) • (1 : Matrix (Fin D) (Fin D) ℂ) := by
       simpa using hNorm
-    exact
-      eigenvalue_unique_of_irreducible_cp
-        (E := Kraus.mapLM (ι := Fin d) (n := Fin D) A) hCPA hIrrA
-        (1 : Matrix (Fin D) (Fin D) ℂ) Q 1 (Complex.normSq ζ)
-        hone_psd one_ne_zero (by norm_num) hQ_psd hQ_ne
-        (Complex.normSq_pos.2 hζ) hone_eig hQ_eigA |>.symm
+    exact positive_eigenvalue_eq_perron_of_irreducible_positive
+      (Kraus.mapLM (ι := Fin d) (n := Fin D) A) hCPA.isPositiveMap hIrrA
+      one_pos Matrix.PosDef.one hone_eig (Complex.normSq_pos.2 hζ) hQ_psd hQ_ne hQ_eigA
   have hQ_fix : Kraus.mapLM A Q = Q := by
     simpa [hζ_sq_eq_one] using hQ_eigA
   rcases Kraus.posSemidef_fixedPoint_unique_of_irreducible (A := A) hIrrA

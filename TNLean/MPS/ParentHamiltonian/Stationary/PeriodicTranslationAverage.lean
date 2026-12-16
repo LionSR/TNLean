@@ -126,9 +126,10 @@ theorem IsPeriodic.exists_unique_posDef_trace_one_fixedPoint {m : ℕ}
   have hChan : IsChannel (Kraus.mapLM A) := Kraus.isChannel_mapLM A hA.leftCanonical
   have hIrrMap : IsIrreducibleMap (Kraus.mapLM A) :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hA.irreducible
+  haveI : NeZero D := ⟨hDpos.ne'⟩
   obtain ⟨ρ, hmem, hpd, hfix, huniq⟩ :=
-    IsChannel.exists_unique_density_fixedPoint_of_irreducible (E := Kraus.mapLM A)
-      hChan hIrrMap hDpos
+    IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible (E := Kraus.mapLM A)
+      hChan.pos hChan.tp hIrrMap
   exact ⟨ρ, hpd, hmem.2, hfix, fun τ hτpsd hτtr hτfix => huniq τ ⟨hτpsd, hτtr⟩ hτfix⟩
 
 private theorem evalWord_block_eq_blockConfigEquiv {L N : ℕ} (A : MPSTensor d D)

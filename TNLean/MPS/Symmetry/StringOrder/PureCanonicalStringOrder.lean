@@ -128,8 +128,8 @@ theorem IsPureCanonical.of_isNormal (A : MPSTensor d D) (Λ : Mat)
   have hev1 : ev = 1 := hPrimA.unique_peripheral ev
     (Module.End.hasEigenvalue_of_hasEigenvector
       ⟨Module.End.mem_eigenspace_iff.mpr hEig, hX⟩) hev
-  refine ⟨hev1, Kraus.fixed_eq_scalar_of_irreducible_unital A
-    (by simpa [Kraus.IsUnital] using hNorm) hIrrA X ?_⟩
+  refine ⟨hev1, SchwarzMap.fixed_eq_scalar_of_irreducible_unital
+    (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) hNorm hIrrA ?_⟩
   simpa only [hev1, one_smul] using hEig
 
 /-- For a unital tensor with a faithful normalized stationary dual density,

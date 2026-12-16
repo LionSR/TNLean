@@ -123,8 +123,9 @@ theorem spectralUnitalGauge_schwarz_setup [NeZero D]
   have hCh : IsChannel (Kraus.mapLM (ι := Fin d) (n := Fin D) (fun v => (K v)ᴴ)) :=
     Kraus.isChannel_mapLM (fun v => (K v)ᴴ) hTPadj
   obtain ⟨σ, hσ_psd, hσ_ne, hσ_fix⟩ :=
-    hCh.exists_posSemidef_fixedPoint
-      (E := Kraus.mapLM (ι := Fin d) (n := Fin D) (fun v => (K v)ᴴ)) (NeZero.pos D)
+    IsPositiveMap.exists_posSemidef_fixedPoint
+      (E := Kraus.mapLM (ι := Fin d) (n := Fin D) (fun v => (K v)ᴴ))
+      hCh.pos hCh.tp (NeZero.pos D)
   have hIrrAdj :
       IsIrreducibleMap (Kraus.mapLM (ι := Fin d) (n := Fin D) (fun v => (K v)ᴴ)) :=
     Kraus.isIrreducibleMap_mapLM_conjTranspose K
@@ -388,10 +389,11 @@ theorem exists_displaced_invariant_projector_of_periodic_vector
     spectralUnitalGauge_schwarz_setup B' ((Kraus.isIrreducibleFamily_reindexPhysical_equiv e B).2
       hirr) ρ rad hρ hrad hfix'
   have hIrrMapLM' : IsIrreducibleMap (Kraus.mapLM K') := hIrrMap'
-  obtain ⟨m, γ, hm_pos, hγprim, hset⟩ :=
-    PeripheralSpectrum.peripheral_eigenvalues_cyclic_structure K' hUnital' σ hσ hσfix'
-      hIrrMapLM'
-  rw [hmapK'] at hset
+  obtain ⟨m, hm_pos, -, hperiph, -, U, P, -, -, -, hPproj, hPsum, -, -, hcyclicLM⟩ :=
+    SchwarzMap.wolf_theorem_6_6 (Kraus.mapLM K') (Kraus.isPositiveMap_mapLM K')
+      (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital K' hUnital')
+      (Kraus.mapLM_isSchwarzMap K' hUnital') hIrrMapLM'
+  rw [hmapK'] at hperiph
   have : NeZero m := ⟨hm_pos.ne'⟩
   -- `μ / r` is a peripheral eigenvalue of the gauged transfer map, and it is
   -- not `1`, so the peripheral cyclic group has order at least two.
@@ -413,25 +415,13 @@ theorem exists_displaced_invariant_projector_of_periodic_vector
     have hμ'mem : μ / (rad : ℂ) ∈
         peripheralEigenvalues (Kraus.mapLM (ι := Fin D × Fin D) (n := Fin n) K) :=
       ⟨hμ'val, hμ'norm⟩
-    rw [hset] at hμ'mem
+    rw [hperiph] at hμ'mem
     obtain ⟨k, hk⟩ := hμ'mem
     apply hμ'ne1
-    rw [hk]
+    rw [← hk]
     subst hm1
     rw [Fin.eq_zero k]
     simp
-  -- The cyclic family of Wolf Theorem 6.6 for the gauged corner map.
-  have hperiph : peripheralEigenvalues (Kraus.mapLM (ι := Fin D × Fin D) (n := Fin n) K) =
-      Set.range (fun j : Fin m => γ ^ (j : ℕ)) := by
-    rw [hset]
-    ext z
-    simp [Set.mem_range, eq_comm]
-  have hperiphLM : peripheralEigenvalues (Kraus.mapLM K) =
-      Set.range (fun j : Fin m => γ ^ (j : ℕ)) := by
-    exact hperiph
-  obtain ⟨U, P, _, _, _, hPproj, hPsum, _, hcyclicLM⟩ :=
-    Kraus.exists_cyclic_decomposition_of_irreducible_schwarz
-      (K := K') hUnital' σ hσ hσfix' hIrrMapLM' hγprim (hmapK' ▸ hperiphLM)
   have hcyclicLM' := hcyclicLM
   simp only [hmapK'] at hcyclicLM
   have hcyclic : ∀ k : Fin m,

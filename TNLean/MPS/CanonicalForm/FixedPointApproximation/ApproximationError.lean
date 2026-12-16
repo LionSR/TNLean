@@ -337,7 +337,7 @@ theorem exists_eigenvalue_norm_le_of_isNormal [NeZero D] (A : MPSTensor d D)
   have hCh := Kraus.isChannel_mapLM A hA
   obtain ⟨δ, hδ, hgap⟩ := uniform_eigenvalue_gap_of_finite_lt_one
     (Module.End.finite_hasEigenvalue (Kraus.mapLM A)) fun μ hμ hne =>
-      lt_of_le_of_ne (hCh.eigenvalue_norm_le_one μ hμ)
+      lt_of_le_of_ne (hCh.pos.eigenvalue_norm_le_one_of_tracePreserving hCh.tp μ hμ)
         fun h => hne (hNT.primitive_transfer.unique_peripheral μ hμ h)
   exact ⟨max (1 - δ) (1 / 2), lt_max_of_lt_right (by norm_num),
     max_lt (by linarith) (by norm_num), fun μ hμ hne => (hgap μ hμ hne).trans (le_max_left _ _)⟩

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
-import QICLean.Channel.Peripheral.Irreducible.PeripheralUnitary
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 
 /-!
 # Cyclic-sector relations for blocked tensors
@@ -43,7 +43,6 @@ namespace MPSTensor
 
 section CyclicSectorRelation
 
-open KadisonSchwarz
 
 /-- Cyclic shift: `(k + n) % m` as a `Fin m`. -/
 private def cyclicShift {m : ℕ} [NeZero m] (k : Fin m) (n : ℕ) : Fin m :=
@@ -213,8 +212,10 @@ theorem exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry
       Set.range (fun j : Fin m => γ ^ (j : ℕ)) := by
     exact hperiph
   obtain ⟨U, P, hU, hPow, hUm, hPproj, hPsum, hUspec, hcyclic'⟩ :=
-    Kraus.exists_cyclic_decomposition_of_irreducible_schwarz
-      (K := K) hUnital ρ hρ hρfix hIrrMap' hγprim hperiph'
+    SchwarzMap.exists_cyclic_decomposition
+      (Kraus.mapLM (ι := α) (n := Fin D) K) (Kraus.isPositiveMap_mapLM K)
+      (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital K hUnital)
+      (Kraus.mapLM_isSchwarzMap K hUnital) hIrrMap' hγprim hperiph'
   have hcyclic : ∀ k, Kraus.mapLM (ι := α) (n := Fin D) K (P (k + 1)) = P k := by
     intro k; exact hcyclic' k
   -- Step 2: (E†)^m fixes each P_k

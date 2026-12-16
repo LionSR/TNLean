@@ -135,7 +135,8 @@ theorem norm_le_of_hasEigenvalue_transferMap_sub_fixedPointProj (A : MPSTensor d
     rw [hPX, add_zero] at hEX
     refine hlam z (hasEigenvalue_of_eigenvector_eq _ z X hEX hX.2) fun hz1 => hX.2 ?_
     rw [hz1, one_smul] at hEX
-    exact fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible_channel hCh hIrr X hEX htrX
+    exact IsPositiveMap.fixedPoint_eq_zero_of_trace_eq_zero_of_irreducible
+      hCh.pos hCh.tp hIrr X hEX htrX
   · have htp := hCh.tp X
     rw [hEX, Matrix.trace_add, Matrix.trace_smul] at htp
     have hPtr : (fixedPointProj σ htr X).trace = X.trace := by

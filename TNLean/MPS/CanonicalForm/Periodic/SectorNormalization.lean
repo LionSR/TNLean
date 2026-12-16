@@ -19,7 +19,7 @@ import TNLean.MPS.Transfer.Irreducible.Periodic
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.Irreducible.KrausGauge
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
-import QICLean.Channel.Peripheral.Irreducible.GroupStructure
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import TNLean.MPS.Transfer.Scaling
 import QICLean.Algebra.Combinatorics.ZModCyclicSums
@@ -368,10 +368,10 @@ theorem exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one
   have hrRad :
       (spectralRadius ℂ
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin D) B))).toReal = r :=
-    spectralRadius_toReal_eq_of_posDef_eigenvector_of_irreducible_cp
-      (Kraus.mapLM (ι := α) (n := Fin D) B) (Kraus.isCPMap_mapLM B) hIrrMapB
-      ρ r hρ hr hρeig
+          (Kraus.mapLM (ι := α) (n := Fin D) B))).toReal = r := by
+    rw [spectralRadius_eq_of_posDef_eigenvector_of_positive
+      (Kraus.mapLM (ι := α) (n := Fin D) B) (Kraus.isPositiveMap_mapLM B) ρ r hρ hr hρeig,
+      ENNReal.toReal_ofReal hr.le]
   have hr_one : r = 1 := by
     rw [hRadB, ENNReal.toReal_one] at hrRad
     exact hrRad.symm
@@ -388,14 +388,19 @@ theorem exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one
   have hAdjFix : Kraus.adjointMap (fun i => (B i)ᴴ) ρ = ρ := by
     rw [Kraus.adjointMap_conjTranspose_eq_map]
     exact hρfix
-  obtain ⟨m, γ, hm, hγ, hset⟩ :=
-    PeripheralSpectrum.peripheral_eigenvalues_cyclic_structure
-      (fun i => (B i)ᴴ) hUnital ρ hρ hAdjFix hIrrAdj
+  obtain ⟨m, hm, -, hrange, -⟩ := SchwarzMap.wolf_theorem_6_6
+    (Kraus.mapLM (fun i => (B i)ᴴ)) (Kraus.isPositiveMap_mapLM _)
+    (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital _ hUnital)
+    (Kraus.mapLM_isSchwarzMap _ hUnital) hIrrAdj
+  let γ : ℂ := Complex.exp (2 * ↑Real.pi * Complex.I / ↑m)
+  have hγ : IsPrimitiveRoot γ m := Complex.isPrimitiveRoot_exp m hm.ne'
   have : NeZero m := ⟨hm.ne'⟩
   -- Transport the peripheral spectrum across the conjugation.
   have hStarB :
       star '' peripheralEigenvalues (Kraus.mapLM B) = {μ : ℂ | μ ^ m = 1} := by
-    rw [← Kraus.peripheralEigenvalues_mapLM_conjTranspose B, hset]
+    rw [← Kraus.peripheralEigenvalues_mapLM_conjTranspose B, hrange,
+      show Set.range (fun j : Fin m => γ ^ (j : ℕ)) = {z : ℂ | ∃ k : Fin m, z = γ ^ (k : ℕ)} by
+        ext z; simp [Set.mem_range, eq_comm]]
     exact hγ.powRange_eq_setOf_pow_eq_one
   have hPerBset :
       peripheralEigenvalues (Kraus.mapLM B) = {μ : ℂ | μ ^ m = 1} := by
@@ -545,8 +550,8 @@ theorem exists_leftCanonical_periodic_scale_of_irreducible
           ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
             (Kraus.mapLM (ι := α) (n := Fin D) A)) =
         ENNReal.ofReal r :=
-    spectralRadius_eq_of_posDef_eigenvector_of_irreducible_cp
-      (Kraus.mapLM A) (Kraus.isCPMap_mapLM A) hIrrMap ρ r hρ hr hEig
+    spectralRadius_eq_of_posDef_eigenvector_of_positive
+      (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) ρ r hρ hr hEig
   set ζ : ℂ := (↑((Real.sqrt r)⁻¹) : ℂ) with hζ_def
   have hsqrt_pos : 0 < Real.sqrt r := Real.sqrt_pos.2 hr
   have hζ : ζ ≠ 0 := by

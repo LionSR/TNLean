@@ -438,7 +438,7 @@ theorem IsSpectrallyPeriodic.period_eq_of_isGaugeRelated_smul {D₁ D₂ m m' : 
   rw [← he, spectralRadius_transferMap_smul_of_ne_zero hD₂, hC'.spectral_radius_one,
     hC.spectral_radius_one, mul_one] at hr
   have hb := norm_eq_one_of_coe_nnnorm_sq_eq_one hr
-  have hper := peripheralEigenvalues_conj_cross e (Kraus.mapLM (a • C))
+  have hper := peripheralEigenvalues_conj e (Kraus.mapLM (a • C))
   rw [← he, show Kraus.mapLM (ι := Fin d) (n := Fin D₂) ((a * c / a') • (a' • C')) =
       Kraus.mapLM (ι := Fin d) (n := Fin D₂) (a' • C') from
       transferMap_smul_eq_of_norm_eq_one _ _ hb, hC'.peripheral_eq, hC.peripheral_eq] at hper

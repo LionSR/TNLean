@@ -162,8 +162,8 @@ theorem stringPhaseTensor_pure (ev : ℂ) (X : Matrix (Fin 2) (Fin 2) ℂ)
     (Module.End.hasEigenvalue_of_hasEigenvector
       ⟨Module.End.mem_eigenspace_iff.mpr hEig, hX⟩) hev
   refine ⟨hev1, ?_⟩
-  apply Kraus.fixed_eq_scalar_of_irreducible_unital stringPhaseTensor
-    (by simpa [Kraus.IsUnital] using stringPhaseTensor_unital) hIrr X
+  apply SchwarzMap.fixed_eq_scalar_of_irreducible_unital (Kraus.mapLM stringPhaseTensor)
+    (Kraus.isPositiveMap_mapLM stringPhaseTensor) stringPhaseTensor_unital hIrr
   simpa [hev1] using hEig
 
 private def stringPhaseBloch : Matrix (Fin 3) (Fin 3) ℂ :=

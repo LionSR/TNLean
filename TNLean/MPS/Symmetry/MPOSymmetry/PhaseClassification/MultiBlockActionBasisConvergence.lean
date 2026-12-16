@@ -104,9 +104,9 @@ theorem tendsto_norm_mpvState_sub_compression_zero {d k E : ℕ} [NeZero k]
     (by simpa only [Kraus.map_apply, Matrix.conjTranspose_conjTranspose,
       Kraus.adjointMap_apply] using hτFix)
   have hP : IsOrthogonalProjection (K * Kᴴ) := by
-    simpa only [Kraus.stationaryProj, ← hSupport] using hInv.1
+    simpa only [← hSupport] using hInv.1
   have hUpper : ∀ i, (K * Kᴴ) * b i * (1 - K * Kᴴ) = 0 := fun i ↦ by
-    simpa only [Kraus.stationaryProj, ← hSupport, Matrix.conjTranspose_mul,
+    simpa only [← hSupport, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_sub, Matrix.conjTranspose_one, Matrix.conjTranspose_conjTranspose,
       Matrix.conjTranspose_zero, Matrix.mul_assoc] using congrArg Matrix.conjTranspose (hInv.2 i)
   have hPne : K * Kᴴ ≠ 0 := by

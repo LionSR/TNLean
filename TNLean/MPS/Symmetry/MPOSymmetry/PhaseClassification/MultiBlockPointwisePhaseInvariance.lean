@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseInvariance
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSameGroundSpaceInvariance
 
 /-!
@@ -138,24 +140,11 @@ private theorem mb_exists_faithful_adjoint_density' {d D : ℕ} [NeZero D] {A : 
     (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A) :
     ∃ σ : Matrix (Fin D) (Fin D) ℂ,
       σ.PosDef ∧ Kraus.adjointMap A σ = σ ∧ σ.trace = 1 := by
-  have hLetter : ∃ i, A i ≠ 0 := by
-    by_contra! hZero; have h1 := Kraus.map_one_of_isUnital A hAU
-    simp only [Kraus.map_apply, hZero, Matrix.zero_mul, Finset.sum_const_zero] at h1
-    exact one_ne_zero h1.symm
-  obtain ⟨Λ, r, hΛ, _, hEig⟩ := Kraus.exists_posDef_adjoint_eigenvector A
+  obtain ⟨Λ, hΛ, htr, hEig⟩ := SchwarzMap.exists_posDef_traceAdjoint_stationaryState
+    (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A) (Kraus.map_one_of_isUnital A hAU)
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A (isIrreducibleFamily_of_isNormal A hA))
-    hLetter
-  have htr : 0 < Λ.trace := hΛ.trace_pos
-  have hr : (r : ℂ) = 1 := mul_right_cancel₀ htr.ne' (by
-    have h1 := (Kraus.trace_mul_mapLM_adjoint A rfl Λ 1).symm
-    have hU1 : Kraus.mapLM A 1 = 1 := Kraus.map_one_of_isUnital A hAU
-    rw [hU1, hEig, Matrix.mul_one, Matrix.mul_one, Matrix.trace_smul, smul_eq_mul] at h1
-    simpa only [one_mul] using h1)
-  have hFix : Kraus.adjointMap A Λ = Λ := by
-    simpa only [Kraus.mapLM_apply, Kraus.map_apply, Matrix.conjTranspose_conjTranspose,
-      Kraus.adjointMap_apply, hr, one_smul] using hEig
-  exact ⟨Λ.trace⁻¹ • Λ, hΛ.smul (inv_pos.mpr htr), by rw [Kraus.adjointMap_smul, hFix],
-    by rw [Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ htr.ne']⟩
+  rw [Kraus.traceAdjointMap_mapLM] at hEig
+  exact ⟨Λ, hΛ, hEig, htr⟩
 
 private theorem exists_simultaneous_subseq_unital_stationary {d s : ℕ} {k : Fin s → ℕ}
     (B : ℕ → ∀ x : Fin s, MPSTensor d (k x))

@@ -116,15 +116,13 @@ private theorem _root_.MPTensor.IsNormalTensor.exists_pgvwc07_unital_dualFixedPo
   obtain ⟨ρ, r, hρ, hr, hρeig⟩ :=
     exists_posDef_transferMap_eigenvector_of_irreducible
       A hIrr hA.exists_apply_ne_zero
-  have hIrrMap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
-    Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr
   have hradius :
       (spectralRadius ℂ
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
-          (Kraus.mapLM (ι := α) (n := Fin D) A))).toReal = r :=
-    spectralRadius_toReal_eq_of_posDef_eigenvector_of_irreducible_cp
-      (Kraus.mapLM (ι := α) (n := Fin D) A) (Kraus.isCPMap_mapLM A)
-      hIrrMap ρ r hρ hr hρeig
+          (Kraus.mapLM (ι := α) (n := Fin D) A))).toReal = r := by
+    rw [spectralRadius_eq_of_posDef_eigenvector_of_positive
+      (Kraus.mapLM (ι := α) (n := Fin D) A) (Kraus.isPositiveMap_mapLM A)
+      ρ r hρ hr hρeig, ENNReal.toReal_ofReal hr.le]
   have hradius_one :
       (spectralRadius ℂ
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))

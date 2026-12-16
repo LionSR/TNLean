@@ -42,27 +42,15 @@ private theorem exists_faithful_adjoint_fixed_of_isNormal_unital {d D : ℕ} [Ne
     {A : MPSTensor d D} (hNorm : Kraus.IsNormal A) (hU : Kraus.IsUnital A) :
     ∃ τ : Matrix (Fin D) (Fin D) ℂ,
       τ.PosDef ∧ Kraus.adjointMap A τ = τ ∧ τ.trace = 1 := by
-  have hLetter : ∃ i, A i ≠ 0 := by
-    by_contra! hZero
-    have h1 := Kraus.map_one_of_isUnital A hU
-    simp only [Kraus.map_apply, hZero, Matrix.zero_mul, Finset.sum_const_zero] at h1
-    exact one_ne_zero h1.symm
-  obtain ⟨Λ, r, hΛ, _, hEig⟩ := Kraus.exists_posDef_adjoint_eigenvector A
+  obtain ⟨τ, hτ, htr, hfix⟩ := SchwarzMap.exists_posDef_traceAdjoint_stationaryState
+    (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A)
+    (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital A hU)
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A
-      (isIrreducibleFamily_of_isNormal A hNorm)) hLetter
-  have hr : (r : ℂ) = 1 := mul_right_cancel₀ hΛ.trace_pos.ne' (by
-    have htr := (Kraus.trace_mul_mapLM_adjoint A rfl Λ 1).symm
-    have h1 : Kraus.mapLM A 1 = 1 := Kraus.map_one_of_isUnital A hU
-    rw [h1, hEig, Matrix.mul_one, Matrix.mul_one, Matrix.trace_smul, smul_eq_mul] at htr
-    simpa only [one_mul] using htr)
-  have hFix : Kraus.adjointMap A Λ = Λ := by
-    simpa only [Kraus.mapLM_apply, Kraus.map_apply, Matrix.conjTranspose_conjTranspose,
-      Kraus.adjointMap_apply, hr, one_smul] using hEig
-  have htr : 0 < Λ.trace := hΛ.trace_pos
-  refine ⟨Λ.trace⁻¹ • Λ, hΛ.smul (inv_pos.mpr htr), ?_, ?_⟩
-  · simpa only [Kraus.adjointMap_apply, Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum] using
-      congrArg (Λ.trace⁻¹ • ·) hFix
-  · rw [Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ htr.ne']
+      (isIrreducibleFamily_of_isNormal A hNorm))
+  rw [Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose] at hfix
+  refine ⟨τ, hτ, ?_, htr⟩
+  simpa only [Kraus.mapLM_apply, Kraus.map_apply, Matrix.conjTranspose_conjTranspose,
+    Kraus.adjointMap_apply] using hfix
 
 private theorem finrank_transferFixed_eq_one_of_isNormal_unital {d D : ℕ} [NeZero D]
     {A : MPSTensor d D} (hN : Kraus.IsNormal A) (hU : Kraus.IsUnital A) :
@@ -523,9 +511,9 @@ theorem exists_limit_block_match_of_groundSpace {d s : ℕ} {D₀ k E : Fin s �
         (by simpa only [Kraus.map_apply, Matrix.conjTranspose_conjTranspose,
           Kraus.adjointMap_apply] using hτFix)
       have hP : IsOrthogonalProjection (K x * (K x)ᴴ) := by
-        simpa only [Kraus.stationaryProj, ← hSupport x] using hInv.1
+        simpa only [← hSupport x] using hInv.1
       have hUpper : ∀ i, (K x * (K x)ᴴ) * b x i * (1 - K x * (K x)ᴴ) = 0 := fun i ↦ by
-        simpa only [Kraus.stationaryProj, ← hSupport x, Matrix.conjTranspose_mul,
+        simpa only [← hSupport x, Matrix.conjTranspose_mul,
           Matrix.conjTranspose_sub, Matrix.conjTranspose_one, Matrix.conjTranspose_conjTranspose,
           Matrix.conjTranspose_zero, Matrix.mul_assoc] using
             congrArg Matrix.conjTranspose (hInv.2 i)

@@ -270,7 +270,7 @@ end CommutingProj
 
 section FixedAdjoint
 
-open Matrix Finset Complex KadisonSchwarz
+open Matrix Finset Complex
 
 namespace MPSTensor
 
@@ -302,7 +302,7 @@ theorem commutes_letters_of_adjoint_fixed_projection
       _ = (Kraus.map K P)ᴴ * Kraus.map K P := by
         rw [hKFix]
   intro i
-  have hComm := KadisonSchwarz.kraus_commute_of_ks_equality (K := K) hUnitalK P hEq i
+  have hComm := Kraus.kraus_commute_of_ks_equality (K := K) hUnitalK P hEq i
   rw [hKFix] at hComm
   simpa [K] using hComm
 
@@ -406,7 +406,7 @@ theorem offDiag_shift_of_adjoint_cyclic_shift [NeZero m]
       _ = (Kraus.map K (P (k + 1)))ᴴ * Kraus.map K (P (k + 1)) := by
         rw [hKshift]
   have hComm :=
-    KadisonSchwarz.kraus_commute_of_ks_equality (K := K) hUnitalK (P (k + 1)) hEq i
+    Kraus.kraus_commute_of_ks_equality (K := K) hUnitalK (P (k + 1)) hEq i
   -- `kraus_commute_of_ks_equality` yields `P (k+1) * (Aᵢ)ᴴ ᴴ = (Aᵢ)ᴴ ᴴ * 𝓔^*(P (k+1))`.
   rw [hKshift] at hComm
   simpa [K] using hComm

@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.FromSpectral
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 import QICLean.Kraus.PrimitiveFixedPoint.Blocking
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 import TNLean.MPS.Transfer.Primitivity.Definitions
@@ -31,7 +31,7 @@ The three implications closing the cycle are **(b) → (a)**
 (`exists_vectorSpreadSpan_eq_top_of_isNormal`), **(a) → (c)** (the finite-Kraus
 results of `QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive`), and
 **(c) → (b)** (`Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive`, after
-`isIrreducibleMap_of_channel_posDef_fixedPoint_unique` derives irreducibility
+`isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique` derives irreducibility
 from the literal clause).
 
 ## Main results
@@ -119,8 +119,9 @@ theorem primitivity_tfae [Fintype α] [NeZero D]
   tfae_have 3 → 2 := by
     rintro ⟨ρ, hρ, hfix, hunique, hPrim⟩
     exact Kraus.isNormal_of_isIrreducibleMap_of_isPrimitive A hNorm
-      (isIrreducibleMap_of_channel_posDef_fixedPoint_unique
-        (Kraus.mapLM A) (Kraus.isChannel_mapLM A hNorm) ρ hρ hfix
+      (isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique
+        (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A)
+        (Kraus.isTracePreservingMap_mapLM_of_isTP A hNorm) ρ hρ hfix
         (fun σ _ hσ ↦ hunique σ hσ)) hPrim
   tfae_finish
 

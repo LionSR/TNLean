@@ -124,7 +124,7 @@ transport to primitivity and irreducibility of `Kraus.mapLM Cᴴ`.
 The proof uses `hMul` / `hStar` to lift orthogonal projections on
 `M_n(ℂ)` to corner projections `Q = (φ Q').1 ≤ P`, transports
 `PreservesCorner` across `φ` via the intertwining identity, and applies
-`IsPrimitive.conj_iff_cross` to move primitivity across the cross-space
+`IsPrimitive.conj_iff` to move primitivity across the cross-space
 conjugation `cornerRestriction P T = φ.conj (Kraus.mapLM Cᴴ)`.
 -/
 theorem compressedTensor_adjointTransferMap_cornerBridge
@@ -191,7 +191,7 @@ theorem compressedTensor_adjointTransferMap_cornerBridge
     exact (hTeq Y.val Y.property).symm
   -- Primitivity: transport from the corner via cross-space conjugation.
   have hPrim_F_C : _root_.IsPrimitive F_C :=
-    (IsPrimitive.conj_iff_cross (e := φ) (f := F_C)).mp (hConj ▸ hCornerPrim)
+    (IsPrimitive.conj_iff φ F_C).mp (hConj ▸ hCornerPrim)
   -- Irreducibility: map orthogonal projections `Q'` in `M_n(ℂ)` to corner projections.
   -- `(φ 1).1 = P` since `(φ 1).1` is the identity of `cornerSubmodule P`.
   have hφ1_eq_P : (φ 1).val = P := by
@@ -528,15 +528,12 @@ private theorem exists_cyclic_sector_decomp_with_peripheral_data_of_TP_of_irredu
     conjTranspose_kraus_setup A hTP hIrr
   have hIrrKLM : IsIrreducibleMap (Kraus.mapLM (fun i => (A i)ᴴ)) := by
     exact hIrrK
-  obtain ⟨m, γ, hm_pos, hγ_prim, hperiph_set⟩ :=
-    PeripheralSpectrum.peripheral_eigenvalues_cyclic_structure _ h_unitalK ρ hρ_pd h_adjfix
-      hIrrKLM
-  have hperiph_range :
-      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
-        Set.range (fun j : Fin m => γ ^ (j : ℕ)) := by
-    rw [hperiph_set]
-    ext x
-    simp [Set.mem_range, eq_comm]
+  obtain ⟨m, hm_pos, -, hperiph_range, -⟩ := SchwarzMap.wolf_theorem_6_6
+    (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) (Kraus.isPositiveMap_mapLM _)
+    (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital _ h_unitalK)
+    (Kraus.mapLM_isSchwarzMap _ h_unitalK) hIrrKLM
+  let γ : ℂ := Complex.exp (2 * ↑Real.pi * Complex.I / ↑m)
+  have hγ_prim : IsPrimitiveRoot γ m := Complex.isPrimitiveRoot_exp m hm_pos.ne'
   let hne : NeZero m := ⟨Nat.ne_of_gt hm_pos⟩
   have : NeZero m := hne
   obtain ⟨dim, blocks, P, φ, _V, hTP_blocks, hSame, hPproj, hPsum, hcyclic, hComm,

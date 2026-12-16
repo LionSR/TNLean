@@ -64,17 +64,12 @@ theorem isPrimitive_and_isNormal_of_irreducible_leftCanonical_selfOverlap_tendst
   classical
   obtain ⟨K, hUnital, hIrrK, ρ, hρpd, hρfix, rfl⟩ :=
     conjTranspose_kraus_setup A hLeft hIrr
-  obtain ⟨hm, γ, hγroot, hPeriphK⟩ :=
-    Kraus.peripheralEigenvalues_eq_range_primitiveRoot
-      (fun i ↦ (A i)ᴴ) hUnital ρ hρpd hρfix hIrrK
-  let m : ℕ := (peripheralEigenvalues_finite
-    (f := Kraus.mapLM (ι := α) (n := Fin D) (fun i ↦ (A i)ᴴ))).toFinset.card
-  have hm' : 0 < m := by simpa [m] using hm
-  have hγroot' : IsPrimitiveRoot γ m := by simpa [m] using hγroot
-  have hPeriphK' :
-      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i ↦ (A i)ᴴ)) =
-        Set.range (fun j : Fin m ↦ γ ^ (j : ℕ)) := by
-    simpa [m] using hPeriphK
+  obtain ⟨m, hm', -, hPeriphK', -⟩ := SchwarzMap.wolf_theorem_6_6
+    (Kraus.mapLM (ι := α) (n := Fin D) (fun i ↦ (A i)ᴴ)) (Kraus.isPositiveMap_mapLM _)
+    (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital _ hUnital)
+    (Kraus.mapLM_isSchwarzMap _ hUnital) hIrrK
+  let γ : ℂ := Complex.exp (2 * ↑Real.pi * Complex.I / ↑m)
+  have hγroot' : IsPrimitiveRoot γ m := Complex.isPrimitiveRoot_exp m hm'.ne'
   have : NeZero m := ⟨hm'.ne'⟩
   have hKRoots :
       peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i ↦ (A i)ᴴ)) =

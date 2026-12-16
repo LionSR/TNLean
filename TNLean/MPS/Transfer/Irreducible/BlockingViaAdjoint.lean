@@ -88,31 +88,16 @@ theorem exists_block_isPrimitive_of_TP_of_isIrreducibleFamily
         (Kraus.isPositiveMap_mapLM A)
     rw [Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose] at hIrrAdj
     exact hIrrAdj
-  -- A positive definite fixed point for `Kraus.mapLM A`, hence for `Kraus.adjointMap K`.
-  have hCh : IsChannel (Kraus.mapLM (ι := α) (n := Fin D) A) :=
-    Kraus.isChannel_mapLM A (by unfold Kraus.IsTP; convert hTP)
-  obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix⟩ :=
-    hCh.exists_posSemidef_fixedPoint (E := Kraus.mapLM (ι := α) (n := Fin D) A) hDpos
-  have hIrrAmap : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) A) :=
-    Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily (ι := α) (D := D) A hIrrT
-  have hρ_pd : ρ.PosDef :=
-    Kraus.posSemidef_fixedPoint_isPosDef_of_irreducible (A := A) (ι := α) (D := D)
-      hIrrAmap ρ hρ_psd hρ_ne hρ_fix
-  have h_adjfix : Kraus.adjointMap K ρ = ρ := by
-    -- `Kraus.adjointMap K = Kraus.mapLM A` when `K i = (A i)ᴴ`.
-    simpa only [K, Kraus.adjointMap, conjTranspose_conjTranspose, Matrix.mul_assoc,
-      Kraus.transferMap_apply] using hρ_fix
   -- Root-of-unity peripheral eigenvalues for `Kraus.mapLM K`.
   let E : Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ :=
     Kraus.mapLM (ι := α) (n := Fin D) K
+  have hOneE : E 1 = 1 := by
+    simpa only [E, Kraus.mapLM_apply] using Kraus.map_one_of_isUnital K h_unitalK
   have hfin : (peripheralEigenvalues E).Finite := peripheralEigenvalues_finite (f := E)
   have hroot : ∀ μ ∈ hfin.toFinset, ∃ q : ℕ, 0 < q ∧ μ ^ q = 1 := by
     intro μ hμ
-    have hμ' : μ ∈ peripheralEigenvalues E := hfin.mem_toFinset.mp hμ
-    simpa only using
-      (Kraus.peripheral_isRootOfUnity_of_irreducible_unital_of_adjoint_fixedPoint
-        (K := K) (ι := α) (D := D) h_unitalK ρ hρ_pd h_adjfix hIrrK μ
-          (by simpa only [E] using hμ'))
+    exact SchwarzMap.peripheral_isRootOfUnity E (Kraus.isPositiveMap_mapLM K) hOneE
+      (Kraus.mapLM_isSchwarzMap K h_unitalK) hIrrK (hfin.mem_toFinset.mp hμ)
   obtain ⟨p, hp_pos, hp_all⟩ :=
     exists_common_power_eq_one_of_finite (s := hfin.toFinset) hroot
   have hper : ∀ μ : ℂ, μ ∈ peripheralEigenvalues E → μ ^ p = 1 := by

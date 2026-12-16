@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Channel.Irreducible.StationarySupport
+import QICLean.Channel.Irreducible.Ergodicity
 import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
 import TNLean.MPS.RFP.PhysicalObservableRealization
 import QICLean.Algebra.Combinatorics.FinSumPermutation
@@ -271,10 +271,10 @@ theorem not_isPositiveGapPhysicalCID_basisDirectSum_of_basis_spectral_pair
   have hIrr : IsIrreducibleMap E :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily
       (P.basis j) (hCF.basis_irreducible j)
-  let ρ := Channel.stationaryState E hCh hIrr (hCF.basis_dim_pos j)
-  have hρ := Channel.stationaryState_spec hCh hIrr (hCF.basis_dim_pos j)
-  have hρ_trace : Matrix.trace ρ = 1 := hρ.1.2
-  have hρ_fixed : E ρ = ρ := hρ.2.2
+  obtain ⟨ρ, hρ_mem, -, hρ_fixed, -⟩ :=
+    IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible E
+      hCh.pos hCh.tp hIrr
+  have hρ_trace : Matrix.trace ρ = 1 := hρ_mem.2
   obtain ⟨L, hL_pos, _, hObs⟩ :=
     hCF.exists_basis_physicalObservableTransfer_rankOne_le_three_totalDim_pow_five
   obtain ⟨O₁, hO₁⟩ := hObs j ρ l
@@ -379,10 +379,10 @@ theorem exists_basis_physicalObservables_expectation_eq_trace_mul_transferMap_po
   have hIrr : IsIrreducibleMap E :=
     Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily
       (P.basis j) (hCF.basis_irreducible j)
-  let ρ := Channel.stationaryState E hCh hIrr (hCF.basis_dim_pos j)
-  have hρ := Channel.stationaryState_spec hCh hIrr (hCF.basis_dim_pos j)
-  have hρ_trace : Matrix.trace ρ = 1 := hρ.1.2
-  have hρ_fixed : E ρ = ρ := hρ.2.2
+  obtain ⟨ρ, hρ_mem, -, hρ_fixed, -⟩ :=
+    IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible E
+      hCh.pos hCh.tp hIrr
+  have hρ_trace : Matrix.trace ρ = 1 := hρ_mem.2
   obtain ⟨L, hL_pos, _, hObs⟩ :=
     hCF.exists_basis_physicalObservableTransfer_rankOne_le_three_totalDim_pow_five
   obtain ⟨O₁, hO₁⟩ := hObs j ρ u

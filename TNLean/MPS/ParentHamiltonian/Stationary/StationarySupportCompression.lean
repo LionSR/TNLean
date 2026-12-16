@@ -137,16 +137,16 @@ theorem exists_faithful_stationary_supportCompression
     calc
       V * σ * Vᴴ = (V * Vᴴ) * ρ * (V * Vᴴ) := by
         simp only [σ, Matrix.mul_assoc]
-      _ = ρ := by rw [hVrange, Kraus.stationaryProj_mul hρ, Kraus.mul_stationaryProj hρ]
+      _ = ρ := by rw [hVrange, hρ.supportProj_mul_self, hρ.mul_supportProj_self]
   have hTrace : Matrix.trace σ = Matrix.trace ρ := by
     change Matrix.trace (Vᴴ * ρ * V) = Matrix.trace ρ
-    rw [Matrix.trace_mul_cycle, hVrange, Kraus.stationaryProj_mul hρ]
+    rw [Matrix.trace_mul_cycle, hVrange, hρ.supportProj_mul_self]
   have hE : 0 < E := by
     by_contra hE
     have hZero : E = 0 := Nat.eq_zero_of_not_pos hE
     subst E
     exact htr (by simpa [σ] using hTrace.symm)
-  have hPV : Kraus.stationaryProj hρ * V = V := by
+  have hPV : hρ.supportProj * V = V := by
     rw [← hVrange, Matrix.mul_assoc, hV, Matrix.mul_one]
   have hInt : ∀ i, A i * V = V * B i := by
     intro i
@@ -158,12 +158,12 @@ theorem exists_faithful_stationary_supportCompression
     simpa only [σ, Matrix.conjTranspose_conjTranspose] using
       hρ.compression_on_support_posDef (V := Vᴴ)
         (by simpa only [Matrix.conjTranspose_conjTranspose] using hV)
-        (by simpa only [Kraus.stationaryProj, Matrix.conjTranspose_conjTranspose]
+        (by simpa only [Matrix.conjTranspose_conjTranspose]
           using hVrange)
   have hσFix : Kraus.map B σ = σ :=
-    Kraus.map_compressed_fixedPoint A B V (Kraus.stationaryProj hρ) ρ
+    Kraus.map_compressed_fixedPoint A B V hρ.supportProj ρ
       (fun _ => rfl) hVrange
-      (by rw [Kraus.stationaryProj_mul hρ, Kraus.mul_stationaryProj hρ]) hFix
+      (by rw [hρ.supportProj_mul_self, hρ.mul_supportProj_self]) hFix
   refine ⟨E, hE, V, B, σ, hV, hVrange, (fun _ => rfl), rfl, hσ, hInt, hσFix, hTrace, ?_⟩
   exact fun _ X => observableInsertionExpectation_eq_of_isometric_intertwine
     A B V hV hInt ρ σ hExpand.symm X

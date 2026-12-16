@@ -242,8 +242,10 @@ theorem IsPeriodic.adjoint_pow_fixed_eq_smul_stepOrbitProjection
       using (show (∑ i, (A i)ᴴ * A i) = 1 from hA.leftCanonical)
   have hIrr : IsIrreducibleMap f := Kraus.isIrreducibleMap_mapLM_conjTranspose A
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hA.irreducible)
-  obtain ⟨c, hc⟩ := Kraus.fixed_eq_scalar_of_irreducible_unital
-    (fun i => (A i)ᴴ) hUnital hIrr (orbitSumProjection (m := m.gcd p) f X) hfix
+  obtain ⟨c, hc⟩ := SchwarzMap.fixed_eq_scalar_of_irreducible_unital
+    f (Kraus.isPositiveMap_mapLM _)
+    (by simpa only [f, Kraus.mapLM_apply] using Kraus.map_one_of_isUnital _ hUnital)
+    hIrr hfix
   have hrecover : Q * orbitSumProjection (m := m.gcd p) f X = X := by
     change Q * (∑ j : Fin (m.gcd p), (f ^ j.val) X) = X
     rw [Matrix.mul_sum, Finset.sum_eq_single 0]

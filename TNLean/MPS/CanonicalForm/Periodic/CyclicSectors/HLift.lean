@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.OrbitSum
-import QICLean.Channel.Schwarz.KadisonSchwarz
+import QICLean.Channel.Schwarz.Basic
 import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
 
 /-!
@@ -245,7 +245,7 @@ theorem hProjStep_of_sectorFixedPointAlgebraRigidity
 sector is a scalar multiple of the corresponding sector projection.
 
 The orbit sum `∑ l, T^[l](X)` is `T`-fixed, hence scalar by
-`Kraus.fixed_eq_scalar_of_irreducible_unital`; compressing that scalar orbit sum back to the
+`SchwarzMap.fixed_eq_scalar_of_irreducible_unital`; compressing that scalar orbit sum back to the
 original
 sector recovers `X`. -/
 private theorem sector_supported_pow_fixed_eq_smul_projection
@@ -286,9 +286,10 @@ private theorem sector_supported_pow_fixed_eq_smul_projection
         orbitSumProjection (D := D) (m := m) T X :=
     orbitSumProjection_fixed_of_pow_fix (T := T) (Q := X) (m := m) (by simpa [T] using hXfix)
   obtain ⟨c, hOrbitScalar⟩ :=
-    Kraus.fixed_eq_scalar_of_irreducible_unital
-      (K := K) hUnital hIrrAdjLM (orbitSumProjection (D := D) (m := m) T X)
-      (by simpa [T, K] using hOrbitFix)
+    SchwarzMap.fixed_eq_scalar_of_irreducible_unital
+      (Kraus.mapLM K) (Kraus.isPositiveMap_mapLM K)
+      (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital K hUnital)
+      hIrrAdjLM (by simpa [T, K] using hOrbitFix)
   have hRecover :
       P k * orbitSumProjection (D := D) (m := m) T X * P k = X :=
     recover_supported_from_orbitSumProjection
@@ -624,7 +625,7 @@ theorem cyclic_projection_mem_multiplicativeDomain
     simpa [Kraus.IsUnital] using hTP
   have hSchwarz :
       IsSchwarzMap (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) :=
-    KadisonSchwarz.mapLM_isSchwarzMap (fun i => (A i)ᴴ) hUnital
+    Kraus.mapLM_isSchwarzMap (fun i => (A i)ᴴ) hUnital
   intro k
   have hPk_star : (P k)ᴴ = P k := (hPproj k).1.eq
   have hTPk_eq :

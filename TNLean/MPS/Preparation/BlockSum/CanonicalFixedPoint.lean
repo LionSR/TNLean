@@ -35,11 +35,14 @@ private theorem exists_basisFixedPoint (h : IsLeftCanonicalBNTPresentation P)
       Kraus.mapLM (P.basis j) σ = σ ∧
       ∀ τ, τ ∈ densityMatrices (P.basisDim j) →
         Kraus.mapLM (P.basis j) τ = τ → τ = σ :=
-  IsChannel.exists_unique_density_fixedPoint_of_irreducible
+by
+  haveI : NeZero (P.basisDim j) := ⟨(h.basis_dim_pos j).ne'⟩
+  exact IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible
     (Kraus.mapLM (P.basis j))
-    (Kraus.isChannel_mapLM (P.basis j) (h.basis_left_canonical j))
+    (Kraus.isPositiveMap_mapLM (P.basis j))
+    (Kraus.isTracePreservingMap_mapLM_of_isTP (P.basis j) (h.basis_left_canonical j))
     (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily (P.basis j)
-      (h.basis_irreducible j)) (h.basis_dim_pos j)
+      (h.basis_irreducible j))
 
 /-- The unique trace-one right fixed point of the normal block `A_j` in left-canonical
 form, used in arXiv:2307.01696, eqs. (8) and (S7). Existence and faithfulness follow from

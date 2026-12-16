@@ -287,7 +287,7 @@ theorem prepare_stationary_support_compression
   have hInv := Kraus.lowerZero_of_posSemidef_fixedPoint
     (fun i => (B i)ᴴ) σ hσ hfix'
   have hUpper : ∀ i, (K * Kᴴ) * B i * (1 - K * Kᴴ) = 0 := fun i => by
-    simpa only [Kraus.stationaryProj, ← hsupport, Matrix.conjTranspose_mul,
+    simpa only [← hsupport, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
       Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_zero, Matrix.mul_assoc]
       using congrArg Matrix.conjTranspose (hInv.2 i)
@@ -756,9 +756,9 @@ theorem exists_dim_eq_gaugePhase_of_unital_stationary_support_overlap
   have hInv := Kraus.lowerZero_of_posSemidef_fixedPoint
     (fun i => (B i)ᴴ) σ hσ hfix'
   have hP : IsOrthogonalProjection (K * Kᴴ) := by
-    simpa only [Kraus.stationaryProj, ← hsupport] using hInv.1
+    simpa only [← hsupport] using hInv.1
   have hUpper : ∀ i, (K * Kᴴ) * B i * (1 - K * Kᴴ) = 0 := fun i => by
-    simpa only [Kraus.stationaryProj, ← hsupport, Matrix.conjTranspose_mul,
+    simpa only [← hsupport, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
       Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_zero, Matrix.mul_assoc]
       using congrArg Matrix.conjTranspose (hInv.2 i)

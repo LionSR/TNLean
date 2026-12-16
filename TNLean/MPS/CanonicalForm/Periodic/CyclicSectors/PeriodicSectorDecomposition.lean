@@ -14,7 +14,7 @@ import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.GaugePhase
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-import QICLean.Channel.Irreducible.PerronFrobenius
+import QICLean.Kraus.PrimitiveFixedPoint.Assembly
 import QICLean.Analysis.Topology.GramMatrixLI
 import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
 import Mathlib.Analysis.InnerProductSpace.l2Space

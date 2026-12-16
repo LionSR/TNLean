@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Algebra.Matrix.RankOneSandwich
 import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
 import QICLean.Channel.Irreducible.AdjointFamily
-import QICLean.Channel.Irreducible.FromSpectral
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
 import TNLean.MPS.CanonicalForm.Definitions
 
@@ -207,7 +207,8 @@ private noncomputable def IsMPU.canonicalFormIIOfTransferPowerWithRho
     simpa only [Matrix.vec_smul] using hσeq
   have hCh : IsChannel T := Kraus.isChannel_mapLM A hTP
   have hIrrMap : IsIrreducibleMap T :=
-    isIrreducibleMap_of_channel_posDef_fixedPoint_unique T hCh ρ hρpd hρfix huniq
+    isIrreducibleMap_of_positive_tracePreserving_posDef_fixedPoint_unique T hCh.pos hCh.tp ρ hρpd
+      hρfix huniq
   have hIrr : Kraus.IsIrreducibleFamily A :=
     Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A hIrrMap
   have ⟨hrad, hprim⟩ :=

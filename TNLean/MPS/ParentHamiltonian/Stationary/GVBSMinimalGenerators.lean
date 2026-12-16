@@ -121,7 +121,7 @@ private lemma isPeriodic_one_of_unitary_intertwine [NeZero D] {D₀ : ℕ} [NeZe
       rw [← h1, hPinv s, Matrix.mul_zero, Matrix.zero_mul]
     exact hB.irreducible ⟨Q, hQproj, hQ0, hQ1, hQinv⟩
   refine ⟨hIrr, hA_TP, by decide, ?_⟩
-  rw [hConj, peripheralEigenvalues_conj_cross]
+  rw [hConj, peripheralEigenvalues_conj]
   exact hB.peripheral_eq
 
 private lemma exists_unitary_isometry_of_gaugePhaseEquiv_eq {D₁ D₂ : ℕ}

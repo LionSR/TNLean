@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Unitary.MatrixGramUnitary
-import QICLean.Channel.Irreducible.PerronFrobenius
+import QICLean.Channel.Irreducible.CollatzWielandt
 import TNLean.MPS.Tensor.Defs
 import QICLean.Kraus.Transfer
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
@@ -138,11 +138,15 @@ theorem gaugePhase_scalar_norm_eq_one_of_leftCanonical_irreducible
   have hζζ_pos : (0 : ℝ) < ‖ζ‖ ^ 2 := by
     have hnorm_ne : ‖ζ‖ ≠ 0 := norm_ne_zero_iff.mpr hζ_ne
     exact sq_pos_of_ne_zero hnorm_ne
+  have hτ_pd : τ.PosDef :=
+    posDef_of_posSemidef_eigenvector_irreducible
+      (Kraus.mapLM (ι := α) (n := Fin D) B) hB_cp.isPositiveMap hB_irrMap τ 1
+      hτ_psd hτ_ne (by simp [hτ_fix])
   have h_eig_eq : ‖ζ‖ ^ 2 = 1 :=
-    (eigenvalue_unique_of_irreducible_cp
-      (Kraus.mapLM (ι := α) (n := Fin D) B) hB_cp hB_irrMap
-      τ σ 1 (‖ζ‖ ^ 2) hτ_psd hτ_ne one_pos hσ_psd hσ_ne hζζ_pos
-      (by simp [hτ_fix]) (by rw [hEB_σ, hζζ_real])).symm
+    positive_eigenvalue_eq_perron_of_irreducible_positive
+      (Kraus.mapLM (ι := α) (n := Fin D) B) hB_cp.isPositiveMap hB_irrMap
+      one_pos hτ_pd (by simp [hτ_fix]) hζζ_pos hσ_psd hσ_ne
+      (by rw [hEB_σ, hζζ_real])
   nlinarith [norm_nonneg ζ]
 
 /-- **Unitarity of a specified canonical-form gauge and phase.**
@@ -230,9 +234,8 @@ theorem exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
   have h1_ne : (1 : Matrix (Fin D) (Fin D) ℂ) ≠ 0 := one_ne_zero
   -- Uniqueness of the PSD fixed point: `W = c • 1`.
   obtain ⟨c, hc⟩ :=
-    posSemidef_fixedPoint_unique_of_irreducible_cp _
-      (Kraus.isCPMap_mapLM (fun i => (A i)ᴴ)) hIrrAdj 1 W h1_psd h1_ne hW_psd h1_fix
-      hWfix
+    Kraus.posSemidef_fixedPoint_unique_of_irreducible (fun i => (A i)ᴴ)
+      hIrrAdj 1 W h1_psd h1_ne hW_psd h1_fix hWfix
   -- `X` is nonzero, hence so is `W`, hence `c ≠ 0`.
   have hXval_ne : (↑X : Matrix (Fin D) (Fin D) ℂ) ≠ 0 := by
     intro h0

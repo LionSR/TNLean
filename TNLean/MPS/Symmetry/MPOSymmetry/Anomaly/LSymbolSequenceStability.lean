@@ -294,7 +294,7 @@ theorem support_compression_properties {d k D : ℕ} [NeZero D]
       using hτFix
   have hInv := Kraus.lowerZero_of_posSemidef_fixedPoint (fun i ↦ (b i)ᴴ) τ hτ hτFix'
   have hUpper : ∀ i, (K * Kᴴ) * b i * (1 - K * Kᴴ) = 0 := fun i ↦ by
-    simpa only [Kraus.stationaryProj, ← hSupport, Matrix.conjTranspose_mul,
+    simpa only [← hSupport, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
       Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_zero, Matrix.mul_assoc]
       using congrArg Matrix.conjTranspose (hInv.2 i)

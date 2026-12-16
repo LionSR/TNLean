@@ -144,7 +144,7 @@ theorem IsIrreducibleFormIIBlock.exists_unique_diagonal_fixedPoint {D : ℕ}
   refine ⟨d, hd_pos, hd_sum, by rwa [← hρ_mat], ?_⟩
   intro σ hσ_psd hσ_tr hσ_fix
   obtain ⟨c, hc⟩ :=
-    posSemidef_fixedPoint_unique_of_irreducible_cp _ (Kraus.isCPMap_mapLM A)
+    Kraus.posSemidef_fixedPoint_unique_of_irreducible A
       hIrrMap ρ σ hρ_pd.posSemidef hρ_ne hσ_psd hρ_fix hσ_fix
   have hc1 : c = 1 := by
     have htr := congrArg Matrix.trace hc
