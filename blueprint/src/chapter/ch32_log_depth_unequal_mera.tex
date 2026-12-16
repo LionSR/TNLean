@@ -1,10 +1,14 @@
 \section{Bounded physical leaves and arbitrary chain lengths}
 \label{sec:ldp_unequal_mera}
 
-The isometries in the network need not be equal within a layer.
-Allowing unequal positive block lengths removes the divisibility restriction,
-while a uniform bound on the physical leaves keeps every local dimension
-independent of the chain length and the requested accuracy.
+The paragraph ``Connection to MERA'' of~\cite{Malz2024Preparation} reads the
+tree circuit of Lemma~\ref{thm:ldp_tree_factorization} as a finite-range
+multiscale entanglement renormalization ansatz with $O(\log\log N)$ layers,
+whose disentanglers are identities below the top layer. The isometries in the
+network need not be equal within a layer: allowing unequal positive block
+lengths removes the divisibility restriction of complete binary trees, while a
+uniform bound on the physical leaves keeps every local dimension independent of
+the chain length and the requested accuracy~\cite{gap:mswc24_tree_mera_scope}.
 
 \begin{definition}[Isometry trees with bounded leaves]
     \label{def:ldp_bounded_isometry_tree}
@@ -231,7 +235,10 @@ independent of the chain length and the requested accuracy.
 
 \begin{lemma}[Uniform finite-range networks at every positive length]
     \label{thm:ldp_every_length_mera}
-    \lean{MPSPreparation.exists_unequalMERA_every_length}
+    \lean{MPSPreparation.exists_power_mul_bounds,
+        MPSPreparation.tree_height_bound,
+        MPSPreparation.exists_polarForest,
+        MPSPreparation.exists_unequalMERA_every_length}
     \leanok
     \uses{def:ldp_unequal_mera,def:normal}
     Let $A$ be a normal tensor of physical dimension $d$ and bond

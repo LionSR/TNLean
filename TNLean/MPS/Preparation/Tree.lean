@@ -8,11 +8,8 @@ Authors: TNLean contributors
 -- Import architecture: docs/import_structure.md.
 -- Generated aggregator module: TNLean.MPS.Preparation.Tree
 
-import TNLean.MPS.Preparation.Tree.BinaryMERA
 import TNLean.MPS.Preparation.Tree.IsometryTree
 import TNLean.MPS.Preparation.Tree.PolarMerge
 import TNLean.MPS.Preparation.Tree.SupportedPolarTree
-import TNLean.MPS.Preparation.Tree.TreeAmplitude
 import TNLean.MPS.Preparation.Tree.TreeFactorization
-import TNLean.MPS.Preparation.Tree.TreeMERA
 import TNLean.MPS.Preparation.Tree.UnequalMERA

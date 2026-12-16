@@ -2485,9 +2485,11 @@ in `MPS/Preparation/` uses it.
 - **Sanctioned bridges:** `QuantumCircuit.IsMeasurementConversion.trans` (depths add),
   `QuantumCircuit.IsMeasurementConversion.mono`, `QuantumCircuit.IsMeasurementConversion.ne_zero`,
   `QuantumCircuit.Circuit.IsImplementationOn.isMeasurementConversion`,
-  `QuantumCircuit.IsMeasurementConversion.isAdaptiveConversion`, and
-  `MPSPreparation.exists_isMeasurementConversion_treeOp` (binary trees
-  of two-site gates with `k` levels in depth `5k`).
+  `QuantumCircuit.IsMeasurementConversion.isAdaptiveConversion`,
+  `MPSPreparation.exists_isMeasurementConversion_blockIsometryState` (unequal-block
+  register trees in depth `O(h)`), and
+  `MPSPreparation.exists_isMeasurementConversion_le_log_log` (all-length normal MPS
+  in depth `O(log log(N/ε))`).
 - **Caveat:** the depth counts the layers with a cell of positive cost;
   measurements, classical processing and single-site corrections are free.
   The number of rounds of measurements (`QuantumCircuit.Circuit.rounds`) is not bounded (the
@@ -2511,7 +2513,7 @@ in `MPS/Preparation/` uses it.
   (teleportation along chains of hops in one round of depth at most `2`),
   `QuantumCircuit.LongRangeGate.isImplementationOn_rounds` (a layer of two-site
   gates between distant sites in depth at most `5`), and
-  `MPSPreparation.isImplementationOn_treeRounds`.
+  `MPSPreparation.exists_rounds_blockLayerOp_treeLevelsOp`.
 - **Caveat:** the scalar may depend on the branch and on `v`, and is not
   normalized; zero outputs, of probability zero, are allowed.
 
