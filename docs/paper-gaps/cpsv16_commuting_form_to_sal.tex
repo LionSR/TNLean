@@ -410,16 +410,17 @@ coordinates, the middle operator $\eta_{q,h}$ is then fully traced, while the
 adjacent operators retain their right and left partial traces. The source
 formula at line~1616 suppresses these partial-trace symbols.
 
-The conditional algebraic identity after this replacement is
-\leanid{Matrix.eta_fourth_region_trace_formula}. It assumes
+Under the rank-one assumption
 \begin{align}
     \tr(\eta_{q,h})
-        &=a_qb_h
+        &=a_qb_h,
     \label{eq:cpsv16_commuting_form_to_sal_rank_one_eta_trace_assumption}
 \end{align}
-and separates the two boundary sums. It does not prove the ZCL marginal
-replacement, derive rank-one factorization, construct a quantum Markov
-decomposition, or prove SAL.
+the two-boundary sum separates algebraically into a product of left and right
+boundary sums. That algebraic step by itself neither proves the ZCL marginal
+replacement, derives
+(\ref{eq:cpsv16_commuting_form_to_sal_rank_one_eta_trace_assumption}),
+constructs a quantum Markov decomposition, nor proves SAL.
 
 The ZCL replacement is formalized separately. Let $E$ be the physical-trace
 transfer and suppose
@@ -617,10 +618,8 @@ Substituting the admissible entropy-cut lengths, applying the all-cut Markov
 criterion, and transporting through the physical isometry gives
 \leanid{MPOTensor.PhysicalSectorFactorization.isSAL_of_isSourceZCL}.
 The cut calculation and basis transport are complete under an explicit
-positive physical-sector factorization. The older conditional theorem
-\leanid{Matrix.eta_fourth_region_trace_formula} remains a coordinate model for
-a one-step rank-one coefficient; it is not used to identify $T_C$ with
-$T_C^2$.
+positive physical-sector factorization; the proof uses the two-step coefficient
+$(\lambda^{-1}T_C)^2$ rather than identifying $T_C$ with $T_C^2$.
 
 \subsection{Transfer from the selected representative}
 

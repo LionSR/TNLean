@@ -10,7 +10,6 @@ Authors: TNLean contributors
 
 import TNLean.MPS.MPDO.PhysicalSector.ActiveSectorTraceMatrixZCL
 import TNLean.MPS.MPDO.PhysicalSector.BondOnePhysicalSectorFactorization
-import TNLean.MPS.MPDO.PhysicalSector.EtaPreparation
 import TNLean.MPS.MPDO.PhysicalSector.InverseMapActiveSectorPrimitivity
 import TNLean.MPS.MPDO.PhysicalSector.NeighboringTraceObstruction
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveCoordinates
@@ -24,5 +23,4 @@ import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorPairPreservingObstruction
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorVirtualTransport
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSupportRestrictionComparison
-import TNLean.MPS.MPDO.PhysicalSector.RFPSubspinMaps
 import TNLean.MPS.MPDO.PhysicalSector.SectorPairingTransfer
