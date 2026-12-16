@@ -19,6 +19,5 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrim
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingIteration
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingMeasurable
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalGenerators
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalSampledImage
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.MPSReferenceSpace
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.PrintedFilterGainCounterexample

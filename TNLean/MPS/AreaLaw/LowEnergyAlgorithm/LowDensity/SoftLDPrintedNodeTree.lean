@@ -5,14 +5,15 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDCanonicalTreeOutput
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrimTargetTree
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
 
 /-!
 # Low-density `D s²`-bounded merge tree with fourth-order soft-truncated `Generate` MPO families
 
-This module replaces the hard-clipped improving families in the `D s²`-bounded low-density
-canonical merge tree (`LDPrintedNodeTree`, `UniformBandwidthLDTreeOutput`) by the literal
+This module builds the `D s²`-bounded low-density canonical merge tree directly from the literal
 fourth-order soft-truncated `Generate` MPO family (`m = 4`, `t = 3 ℓ`, `k = ℓ²`) constructed in
 `SoftLDTreeFamily`.
 

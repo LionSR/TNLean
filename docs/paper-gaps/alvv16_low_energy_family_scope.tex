@@ -266,7 +266,8 @@ $r=\mathrm{poly}(n)$.'' The remark after the theorem, line 1880, justifies the
 energy bound by noting that ``the closest vectors to
 $H_{[\varepsilon_0,\varepsilon_0+\eta-\mu]}$ in $W$ will have this property''.
 The formalized output is compared with this clause as
-follows.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_low_density_tree_algorithm_output}.}
+follows.\footnote{\leanid{Matrix.low_density_output_accuracy} and
+\leanid{Matrix.exists_orthonormal_ritz_energy_le}.}
 Write $x=\eta_{\rm LD}-3w(\lceil\log_2L\rceil+1)$ for the top of the shortened
 window $G(x)$ and $A=\|H-E_0\|$. For every $0<\delta<1$ choose
 $\rho=3x/\delta+1$ and the refinement accuracy
@@ -293,7 +294,7 @@ $x=\eta_{\rm LD}-\mu$ identically and outputs $\dim G(\eta_{\rm LD}-\mu)$
 orthonormal matrix product states of energy at most
 $E_0+\eta_{\rm LD}-\mu+\delta$, matching the subspace
 $H_{[\varepsilon_0,\varepsilon_0+\eta-\mu]}$ cited in the remark of
-line~1880.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_low_density_tree_algorithm_output_exact_margin}.}
+line~1880.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_raw_chebyshev_high_prob}.}
 
 By contrast, the printed state count $r=\dim G(\eta_{\rm LD})$ in the statement
 of Theorem~6.3 is \emph{false-source} for general local Hamiltonians satisfying
@@ -322,16 +323,18 @@ The sampled tree can be run with fresh samples: every interval receives one
 independent coordinate, a Haar unitary of every possible rank of its space,
 fixed before any retained space is known, and a long parent samples the
 range of the projection onto its merged space through the coordinate of its
-rank, applies all words of length $\lceil\log_D(D^2s)\rceil$ of its family
-and trims once. For fixed children of dimension at most $D^6s^3$, viable for
-their own windows, Lemma~\texttt{l:rs} with its rank-dependent overlap
-bounds the failure of one merge by $e^{-s/64}\le\beta$ for the sample size
-$s=\lceil4096r(1+\log r+\log D+\log(1/\beta))\rceil$. Every node has
-dimension at most $D^6s^3$ for every sample, so a union bound over the $L-1$
-internal nodes shows that the root and every internal node $[p,r)$ are
+rank, applies all words of length $c=\lceil\log_D s\rceil$ of its single-base
+family and trims once. For fixed children of dimension at most $D^c s\le Ds^2$,
+viable for their own windows, Lemma~\texttt{l:rs} with its rank-dependent
+overlap bounds the failure of one merge by $e^{-s/64}\le\beta$ for the sample
+size $s=\lceil4096r(1+\log r+\log D+\log(1/\beta))\rceil$. Every node has
+dimension at most $D^c s\le Ds^2$ for every sample, so a union bound over the
+$L-1$ internal nodes shows that the root and every internal node $[p,r)$ are
 $3/200$-viable for their windows $G(\eta_{\rm LD}-3w\lceil\log_2(r-p)\rceil)$
 outside a Borel
-set\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_failure_le}.}
+set\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base},
+\leanid{TNLean.MPS.AreaLaw.ALVV.merge_single_base_printed_node_bounds}, and
+\leanid{TNLean.MPS.AreaLaw.ALVV.exists_soft_ld_printed_node_tree_failure_le}.}
 of probability at most
 \begin{align}
     (L-1)\beta.
@@ -347,141 +350,13 @@ $s=\lceil4096 r(1+\log r+\log D+\log(1/\beta))\rceil$ are a sufficient
 parametrization chosen by the formalization, not the source's formula.
 For $L\ge2$ and $0<\beta'<1$, a failure probability at most $\beta'$ for the
 whole tree follows with $\beta=\beta'/(L-1)$; the choice $\beta=1/L^2$ is
-the source's per-merge bound and gives overall failure $(L-1)/L^2<1/L$.
+the source's per-merge bound and gives overall failure $(L-1)/L^2<1/L$, hence
+success probability $\mathbb P(S)\ge 1-(L-1)/L^2>1-1/L$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.one_sub_le_probMeasure_of_compl_le}
+and \leanid{TNLean.MPS.AreaLaw.ALVV.one_sub_inv_lt_probMeasure_of_inv_sq_compl_le}.}
 For $L\le1$ every interval is a single short leaf, the tree has no internal
 node, and it fails with probability $0$. At a fixed overall failure
 probability $s$ grows like $\log L$, so the node bound is uniform in $L$
 only for fixed $\beta$.
-
-\paragraph{Reference-bond bounds and Borel-event Ritz output.}
-Under the depth condition $3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$, the
-previously unquantified tree reference bond and the gap between the Borel
-viability event and root Ritz output are now closed. Setting
-$E(K,L,q,r_{\rm in},\eta_{\rm LD},v,\varepsilon)=K(u^3/g+g^{-1/4}a^{3/4}u)(1+\log a)$
-with $g=\min\{\min\{v,\eta_{\rm LD}/2\}/6,1\}$,
-$u=1+\log q+\log(1/g)$, and
-$a=16+\log(1/g)+\log(1024(L+1)(r_{\rm in}+1)/\varepsilon)$, the uniform
-reference bond $D_{\rm ref}=r^2\lfloor\exp E_{\rm tree}\rfloor$ (with
-$E_{\rm tree}=E(K,L,q,r,\eta_{\rm LD},3w,10^{-4})$) supplies a
-$10^{-4}$-accurate open-MPS reference subspace at every level
-$1\le K_{\rm lev}\le\lceil\log_2L\rceil$ and satisfies
-\begin{align}
-    \log D_{\rm ref} \le 2\log r + E(K,L,q,r,\eta_{\rm LD},3w,10^{-4}).
-    \label{eq:ld_scope_tree_ref_bond}
-\end{align}
-On the complement Borel success event $S$ of product Haar probability
-$\mathbb P(S)\ge1-(L-1)\beta$ (outside the failure event of probability at
-most~(\ref{eq:ld_scope_tree_failure})), put $\eta=\eta_{\rm LD}-3w\lceil\log_2L\rceil$,
-$x=\eta-3w=\eta_{\rm LD}-3w(\lceil\log_2L\rceil+1)$, and $r_{\rm in}=\dim G(x)$.
-For every $0<\delta<1$, root refinement at accuracy
-$\delta'=\min\{1/2,\delta/(3((1+\rho)\|H-E_0\|+x+\delta+1))\}$
-($\rho=3x/\delta+1$) carries deterministic (sample-independent) bounds
-$D_{\rm ref,R}=r_{\rm in}r\lfloor\exp E_{\rm ref}\rfloor$ (with
-$E_{\rm ref}=E(K,L,q,r_{\rm in},\eta_{\rm LD},\eta_{\rm LD}-x,\delta'/48)$)
-and $B_{\rm out}=M\lceil256D_{\rm ref,R}^2(L+1)M/(\delta')^2\rceil$ (with
-$M_0=D^6s^3$ and generator envelope
-$M=\max\{q^{4\ell_{\delta'}},D_{\delta'}^{2\lceil\log_2\lceil32/\delta'\rceil\rceil}M_0\}$)
-obeying $\log D_{\rm ref,R}\le\log r_{\rm in}+\log r+E_{\rm ref}$ and
-\begin{align}
-    B_{\rm out} &\le \frac{257\,D_{\rm ref,R}^2(L+1)M^2}{(\delta')^2},
-    \label{eq:ld_scope_refined_bond_poly}\\
-    \log B_{\rm out} &\le \log 257 + 2\log D_{\rm ref,R} + \log(L+1)
-    + 2\log M + 2\log(1/\delta'),
-    \label{eq:ld_scope_refined_bond_log}
-\end{align}
-and for every sample $\omega\in S$, literal root refinement and Ritz
-extraction yield $\dim G(x)$ pairwise orthonormal open-MPS Ritz
-vectors\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ld_tree_reference_bond_log_bound},
-\leanid{TNLean.MPS.AreaLaw.ALVV.refined_bond_polynomial_and_log_le},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ld_root_refinement_orthonormal_ritz_output},
-and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_output}.}
-$\psi_1(\omega),\dots,\psi_{\dim G(x)}(\omega)$ of bond at most $B_{\rm out}$
-satisfying
-\begin{align}
-    \langle\psi_j(\omega),H\psi_j(\omega)\rangle \le E_0 + x + \delta.
-    \label{eq:ld_scope_borel_ritz_energy}
-\end{align}
-With the exact-margin buffer $w=\mu/(3(\lceil\log_2L\rceil+1))$ (under
-$0<\mu\le\eta_{\rm LD}$), one has
-$x=\eta_{\rm LD}-\mu$, yielding $\dim G(\eta_{\rm LD}-\mu)$ orthonormal
-open-MPS Ritz states of energy at most $E_0+\eta_{\rm LD}-\mu+\delta$ for
-every $\omega\in S$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_output_exact_margin}.}
-Specializing $\beta=1/L^2$ for $L\ge2$ yields the strict Borel high-probability
-threshold
-\begin{align}
-    \mathbb P(S^{\mathrm c}) \le \frac{L-1}{L^2} < \frac{1}{L},
-    \qquad
-    \mathbb P(S) \ge 1 - \frac{L-1}{L^2} > 1 - \frac{1}{L},
-    \label{eq:ld_scope_high_prob}
-\end{align}
-both for the exact-margin buffer (giving $\dim G(\eta_{\rm LD}-\mu)$
-orthonormal open-MPS Ritz states of energy at most
-$E_0+\eta_{\rm LD}-\mu+\delta$) and for the source buffer $w=\mu/(3\log L)$
-under $\mu(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}\log L$ (giving $\dim G(x)$
-orthonormal open-MPS Ritz states of energy at most
-$E_0+\eta_{\rm LD}-\mu+\delta$).\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_output_high_prob}
-and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_tree_output_source_buffer_high_prob}.}
-A running-time (or query-complexity) bound and identification of this modified
-tree with the printed algorithm of~\cite[Theorem~\texttt{t:alg2}, lines
-1869--1878]{Arad2016RigorousRG} remain open.
-
-\paragraph{Eliminating the cubic node overhead: the printed $Ds^2$ bound.}
-The cubic node-dimension envelope $D^6s^3$ of the two preceding paragraphs is
-eliminated without duplicating any five-region physical construction. At dyadic
-index $i=2$ ($m'=4m$, $g=\min\{w,1\}$, $u=1+\log m'+\log(1/g)$,
-$\ell=\lceil Cu^2/g\rceil\ge21$, and comparison loss $\nu=1/51200$), write
-$D'=(m'\ell^2)^{22\ell}$ for the inner count base and set the single-base
-count
-\begin{align}
-    D = (D')^2 = (m'\ell^2)^{44\ell}.
-    \label{eq:ld_scope_single_base_D}
-\end{align}
-Every long interval $[p_0,r_0)$ ($4\ell<r_0-p_0$) then carries an improving
-family of $N\le(D')^2=D$ operators whose suppression parameter $\Delta>0$
-satisfies $D^6\Delta=(D')^{12}\Delta\le10^{-5}$, while
-$\log D=2\log D'\le44(C+1)(6+2\log(C+1))u^3/g$ retains the $O(u^3/g)$ scaling.
-For $r=\dim G(\eta_{\rm LD})$ and any $0<\beta<1$, put
-$s=\lceil4096r(1+\log r+\log D+\log(1/\beta))\rceil\ge4096$ and
-$c=\lceil\log_D s\rceil\ge1$. Then $s\le D^c\le Ds$, so running $c$ rounds of
-this single-base family at every long merge produces a canonical tree whose
-subspace $S_{[p_0,r_0)}(\omega)$ on every interval $[p_0,r_0)$ and every sample
-$\omega$ obeys the printed node bound
-\begin{align}
-    \dim S_{[p_0,r_0)}(\omega) \le D^c s \le D s^2
-    \label{eq:ld_scope_printed_node_bound}
-\end{align}
-for all $c\ge1$ (even and odd, including $c=1$), matching the printed node
-dimension of~\cite[Theorem~\texttt{t:alg1}, line~1797]{Arad2016RigorousRG}.
-For fixed children of dimension at most $D^c s$, the merged space has dimension
-$Q\le(D^c s)^2=D^{2c}s^2\le D^2s^4\le D^{12}s^6$, so the sample overlap
-$\alpha=(3/4)\min(s,Q)/(8Q)$ satisfies
-$\alpha\ge3/(32D^{2c}s)\ge3/(32D^{3c})$ and the filtered error obeys
-$\Delta^c/\alpha^2\le(1024/9)(D^6\Delta)^c\le(1024/9)\cdot10^{-5}$. Transfer
-across the $\nu=1/51200$ original-to-clipped comparisons gives pre-trim error
-$2((1024/9)\cdot10^{-5}+1/51200)<1/400$, and collective trimming against the
-level reference space of explicit bond $D_{\rm ref}=r^2\lfloor\exp E_{\rm tree}\rfloor$
-from~(\ref{eq:ld_scope_tree_ref_bond}) gives $3/200$-viability. Because
-$Q\le D^{12}s^6$, the sampling failure envelope still beats $e^{-s/64}\le\beta$;
-hence under $3w\lceil\log_2L\rceil\le\eta_{\rm LD}$ the Borel viability
-event $S$ obeys $\mathbb P(S^{\mathrm c})\le(L-1)\beta$ and
-$\mathbb P(S)\ge1-(L-1)\beta$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base},
-\leanid{TNLean.MPS.AreaLaw.ALVV.ld_printed_node_round_bounds}, and
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_canonical_printed_node_tree_failure_le}.}
-Under $3w(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}$, composing this
-$Ds^2$-bounded tree with the root-refinement and Ritz-extraction bridge lowers
-the deterministic root-dimension envelope in~(\ref{eq:ld_scope_refined_bond_poly})--(\ref{eq:ld_scope_refined_bond_log})
-from $M_0=(D')^6s^3$ to $M_0=Ds^2$. At $\beta=1/L^2$ ($L\ge2$), the strict
-high-probability bound~(\ref{eq:ld_scope_high_prob}) yields $\mathbb P(S)>1-1/L$,
-with every $\omega\in S$ producing $\dim G(\eta_{\rm LD}-\mu)$ orthonormal
-open-MPS Ritz states of energy at most $E_0+\eta_{\rm LD}-\mu+\delta$ under
-the exact-margin buffer $w=\mu/(3(\lceil\log_2L\rceil+1))$ (and $\dim G(x)$
-states meeting $E_0+\eta_{\rm LD}-\mu+\delta$ under the source buffer
-$w=\mu/(3\log L)$, where $x=\eta_{\rm LD}-3w(\lceil\log_2L\rceil+1)$), all with
-sample-independent refined bond $B_{\rm out}$ evaluated at
-$M_0=Ds^2$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_printed_node_tree_output},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_printed_node_tree_output_exact_margin},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_printed_node_tree_output_high_prob}, and
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_physical_ld_printed_node_tree_output_source_buffer_high_prob}.}
 
 \paragraph{Bandwidth-uniform universal constants.}
 The fixed-bandwidth quantifier $\forall\eta_{\rm LD}>0\ \exists K_{\eta_{\rm LD}}$
@@ -558,15 +433,8 @@ orthonormal MPS basis approximation of $G(\eta_{\rm LD}-v)$
 \leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_single_vector_approximation},
 \leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_mps_approximation},
 and \leanid{TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_orthonormal_mps_basis}.}
-The same universal quantifier order now lifts into the sampled merge tree and
-whole-chain root refinement for Theorem~\texttt{t:alg2}. One universal pair
-$(A,K)$ ($A\ge100$, $K>0$) quantified before $\eta_{\rm LD}>0$ simultaneously
-governs the additive-bandwidth tree window
-$\ell=\lceil Av^2/g_w+\eta_{\rm LD}\rceil$ with $g_w=\min\{w,1\}$ and
-$v=1+\log(4m)+\log(1/g_w)+\log(1+\eta_{\rm LD})$, the tree operator envelope
-($D=(4m\ell^2)^{22\ell}$ in the canonical $D^6s^3$ tree and
-$D=(4m\ell^2)^{44\ell}$ in the single-base $D^cs\le Ds^2$ printed-node tree),
-the explicit uniform tree reference bond
+The same universal quantifier order supplies the explicit uniform tree
+reference bond
 \begin{align}
     \log D_{\rm ref} &\le 2\log r
     + E_{\rm unif}(K,L,q,r,\eta_{\rm LD},3w,10^{-4}),
@@ -575,31 +443,8 @@ the explicit uniform tree reference bond
 where $D_{\rm ref}=r^2\lfloor\exp E_{\rm unif}\rfloor$ and
 $E_{\rm unif}(K,L,q,r_{\rm in},\eta_{\rm LD},v,\varepsilon)=K F_{\eta_{\rm LD}}(a)$
 is evaluated at $g=\min\{\min\{v,\eta_{\rm LD}/2\}/6,1\}$ and
-$a=16+\log(1/g)+\log(1024(L+1)(r_{\rm in}+1)/\varepsilon)+\log(1+\eta_{\rm LD})$,
-the deterministic root-refinement bond
-$B_{\rm out}=M\lceil 256 D_{\rm ref,R}^2(L+1)M/(\delta')^2\rceil$ obeying
-(\ref{eq:ld_scope_refined_bond_poly})--(\ref{eq:ld_scope_refined_bond_log}),
-where $D_{\rm ref,R}=r_{\rm in}r\lfloor\exp E_{\rm ref}\rfloor$ with
-\begin{align}
-    E_{\rm ref} &= E_{\rm unif}(K,L,q,r_{\rm in},\eta_{\rm LD},\eta_{\rm LD}-x,\delta'/48),
-    \label{eq:ld_scope_uniform_ref_E} \\
-    M &= \max\bigl\{q^{4\ell_{\delta'}},
-        D_{\delta'}^{2\lceil\log_2\lceil 32/\delta'\rceil\rceil}M_0\bigr\},
-    \label{eq:ld_scope_uniform_ref_M}
-\end{align}
-and, on the Borel viability event $S$ of probability at least $1-(L-1)\beta$
-(strictly greater than $1-1/L$ at $\beta=1/L^2$ for $L\ge2$), per-sample
-literal root refinement and extraction of $\dim G(\eta_{\rm LD}-\mu)$
-orthonormal open-MPS Ritz states of bond at most $B_{\rm out}$ and energy at
-most $E_0+\eta_{\rm LD}-\mu+\delta$ under the exact-margin buffer
-$w=\mu/(3(\lceil\log_2 L\rceil+1))$ (and $\dim G(x)$ states of energy at most
-$E_0+\eta_{\rm LD}-\mu+\delta$ under the source buffer $w=\mu/(3\log L)$), for
-both $M_0=D^6s^3$ and the printed root envelope $M_0=Ds^2$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_tree_reference_bond_log_bound},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_root_refinement_orthonormal_ritz_output},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_canonical_tree_output_high_prob},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_output},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_output_high_prob}, and
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_output_source_buffer_high_prob}.}
+$a=16+\log(1/g)+\log(1024(L+1)(r_{\rm in}+1)/\varepsilon)+\log(1+\eta_{\rm LD})$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_tree_reference_bond_log_bound}
+and \leanid{TNLean.MPS.AreaLaw.ALVV.refined_bond_polynomial_and_log_le}.}
 
 \paragraph{Whole-chain raw Chebyshev root refinement with zero generator blowup.}
 On the full chain $[0,L)$, the exterior is empty, so five-region clipping is
@@ -632,27 +477,8 @@ sample-independent bond
     \le \frac{257\,D_{\rm ref,R}^2(L+1)M_0^2}{(\delta')^2},
     \label{eq:ld_scope_raw_cheby_bond}
 \end{align}
-eliminating both the quasi-polynomial
-$D_{\delta'}^{2\lceil\log_2\lceil 32/\delta'\rceil\rceil}$ generator
-blowup~(\ref{eq:ld_scope_uniform_ref_M}) and the short-chain
-$L\le4\ell_{\delta'}$ fallback. Composing this single-operator refinement with
-the bandwidth-uniform $Ds^2$-bounded printed-node merge tree yields one
-universal pair $(A,K)$ before $\eta_{\rm LD}>0$ and, under the sharp tree
-condition $3w\lceil\log_2L\rceil\le\eta_{\rm LD}$ and any target
-$0\le c_0<\eta_{\rm LD}-3w\lceil\log_2L\rceil$, a Borel event $S$ of
-probability at least $1-(L-1)\beta$ ($>1-1/L$ at $\beta=1/L^2$, $L\ge2$) on
-which every sample produces $\dim G(c_0)$ orthonormal open-MPS Ritz states of
-bond at most~(\ref{eq:ld_scope_raw_cheby_bond}) evaluated directly at the
-printed root envelope $M_0=Ds^2$. Specializing to
-$w=\mu/(3(\lceil\log_2L\rceil+1))$ gives $\dim G(\eta_{\rm LD}-\mu)$ states of
-energy at most $E_0+\eta_{\rm LD}-\mu+\delta$ for every $0<\mu\le\eta_{\rm LD}$,
-and specializing to $w=\mu/(3\log L)$ gives $\dim G(x)$ states of energy at
-most $E_0+\eta_{\rm LD}-\mu+\delta$ whenever
-$\mu(\lceil\log_2L\rceil+1)\le\eta_{\rm LD}\log L$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.rawChebyshev_single_operator_root_closeness},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_output},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_output},
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_high_prob}, and
-\leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_ld_printed_node_tree_raw_chebyshev_source_buffer_high_prob}.}
+with no generator blowup and no short-chain fallback.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.rawChebyshev_single_operator_root_closeness}
+and \leanid{TNLean.MPS.AreaLaw.ALVV.exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_output}.}
 
 \paragraph{Soft-truncated fourth-order MPO node families in the merge tree.}
 The hard-clipped improving families in the $Ds^2$-bounded low-density merge

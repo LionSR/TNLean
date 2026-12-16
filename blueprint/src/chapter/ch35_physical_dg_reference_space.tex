@@ -195,40 +195,6 @@
 \end{proof}
 
 
-\begin{lemma}[One sampled interval word-image event]
-    \label{thm:physical_dg_sampled_node}
-    \lean{TNLean.MPS.AreaLaw.exists_measurable_interval_word_image_event}
-    \leanok
-    \uses{thm:actual_adjacent_interval_merge}
-    Let $p\le k\le r\le L$, let $G$ and $T$ be subspaces of the chain with
-    $G\neq 0$ and $\varepsilon$-close in both directions ($\varepsilon\le 10^{-4}$),
-    and let $F$ be an improving family of size at most $D^2$ on $[p,r)$ with
-    $D\ge 2$ and $D^{12}\Delta\le 10^{-5}$. Let both adjacent children on
-    $[p,k)$ and $[k,r)$ be $3/200$-viable for $G$ and have dimension at most
-    $D^6s^3$. Form their actual tensor merge $W$ in $[p,r)$, and write
-    $Q=\dim W$ and $a=\lceil\log_D(D^2s)\rceil$. There is a measurable event
-    of Haar unitaries in $U(Q)$ whose failure measure is at most
-    \[
-        \eta=\begin{cases}
-            0,                                                   & Q\le s, \\
-            \bigl(1+2/\sqrt{3s/(32Q)}\bigr)^{2\dim T}Qe^{-s/16}, & s<Q,
-        \end{cases}
-    \]
-    such that for every unitary in this event, sampling $\min\{s,Q\}$ basis
-    vectors and applying all length-$a$ words of $F$ yields a subspace of
-    dimension at most $D^6s^3$ that is
-    $2\bigl((1024/9)\cdot 10^{-5}s^{-2}+\varepsilon\bigr)$-viable for $G$.
-\end{lemma}
-\begin{proof}\leanok
-    The merge is $3/100$-viable for $G$, so transferring to $T$ gives
-    $1/4$-viability. The random-sampling failure bound yields a measurable
-    event of $U(Q)$ of failure measure at most $\eta$ on which the sample has
-    overlap at least $3s/(32Q)$, and $a$ applications of $F$ reduce the error
-    for $T$ to at most $(1024/9)\cdot 10^{-5}s^{-2}$. Transferring back to $G$
-    gives the stated bound.
-\end{proof}
-
-
 \begin{definition}[Balanced recursive interval spaces]
     \label{def:balanced_interval_spaces}
     \lean{TNLean.MPS.AreaLaw.LongIntervalIndex,
@@ -794,17 +760,13 @@ finite product of samples; the same estimate applies.
     \lean{TNLean.MPS.AreaLaw.IsIntervalSpanWithRankBound,
         TNLean.MPS.AreaLaw.IsIntervalSpanWithRankBound.finrank_le,
         TNLean.MPS.AreaLaw.isIntervalSpanWithRankBound_intervalTrimSubspace,
-        TNLean.MPS.AreaLaw.isIntervalSpanWithRankBound_top,
-        TNLean.MPS.AreaLaw.sampledIntervalTrim,
-        TNLean.MPS.AreaLaw.isIntervalSpanWithRankBound_sampledIntervalTrim}
+        TNLean.MPS.AreaLaw.isIntervalSpanWithRankBound_top}
     \leanok
     \uses{thm:interval_trimming_reference}
     A space spanned by at most $M$ recorded vectors has dimension at most
     $M$. Collective trimming of an orthonormal family of at most $M$
     vectors produces a spanning family of at most $M$ vectors satisfying
     $\xi^2\operatorname{SR}(u_i)\le M$ at every internal interval cut.
-    In particular this applies to the literal sampled-word image at the
-    cubic count $M=D^6s^3$.
     The full local space also admits this bound whenever its dimension
     is at most $M$ and $0<\xi\le1$.
     These rank bounds concern the recorded vectors; the same bound is
@@ -815,82 +777,6 @@ finite product of samples; the same estimate applies.
     family and apply the collective rank estimate at each cut.
     For the full local space, every vector has rank at most its local
     dimension, and an orthonormal basis spans it.
-\end{proof}
-
-\begin{lemma}[A recursive witness tree with prescribed word length and node count]
-    % Preserve the published label despite its legacy prefix.
-    \label{thm:sampled_interval_witness_tree}
-    \lean{TNLean.MPS.AreaLaw.exists_balanced_sampled_interval_tree_of_power_bound,
-        TNLean.MPS.AreaLaw.exists_balanced_sampled_interval_tree_of_power,
-        TNLean.MPS.AreaLaw.exists_balanced_sampled_interval_tree}
-    \leanok
-    \uses{lem:balanced_interval_invariant,lem:interval_recorded_generator_bounds}
-    Let $L\ge0$, $q,w,r_G\ge1$ and $D\ge2$ be integers, let $0<\beta<1$
-    and $0<\xi\le1$, and fix an arbitrary global subspace
-    $G\subseteq(\mathbb C^q)^{\otimes L}$. Set
-    \begin{align}
-        A & =1+\log r_G+\log D+\log(1/\beta),\nonumber \\
-        s & =\lceil4096r_GA\rceil.
-        \label{eq:sampled_tree_sample_size}
-    \end{align}
-    At each interval $J=[p,r)\subseteq[0,L)$ with $r-p>w$, fix
-    $N_J\le B$ operators $F_{J,j}$ on its local space (for a family-size
-    bound $B\ge1$, in particular $B=D^2$), independently of the child spaces.
-    Let $a,M\ge0$ be integers satisfying
-    \begin{align}
-        M^2  & \le D^{12}s^6,\nonumber \\
-        B^as & \le M,\nonumber         \\
-        q^w  & \le M.
-        \label{eq:sampled_tree_count_hypotheses}
-    \end{align}
-    For every split $p\le k\le r$ and every pair of $3/200$-viable child
-    spaces for the regional images of $G$, each of dimension at most $M$,
-    let $W$ be their adjacent tensor product and $Q=\dim W$. Suppose there
-    is a set $\mathcal E\subseteq U(Q)$ such that its complement has Haar
-    measure at most $f(Q)$, where
-    \begin{align}
-        f(Q) & =\begin{cases}
-                    0,          & Q\le s, \\
-                    \left(1+\dfrac{2}{\sqrt{3s/(32Q)}}\right)^{2r_G}
-                    Qe^{-s/16}, & Q>s,
-                \end{cases}
-        \label{eq:sampled_tree_failure}
-    \end{align}
-    and every $U\in\mathcal E$ gives a $3/200$-viable space after sampling
-    $\min(s,Q)$ vectors in $W$, applying all words of length $a$ in
-    $F_{J,j}$, and collectively trimming at threshold $\xi$.
-    Then one operation can be selected whose values on all such inputs
-    are these sampled and trimmed spaces for actual unitaries. Its balanced
-    recursion, with full spaces on leaves of width at most $w$, is
-    $3/200$-viable for the same $G$ on every interval $[p,r)$ with
-    $0\le p\le r\le L$. Each resulting space has dimension at most $M$
-    and is spanned by at most $M$ vectors $u_i$ satisfying
-    $\xi^2\operatorname{SR}(u_i)\le M$ at every internal cut.
-    No dimension bound on $G$ is an additional hypothesis: the fixed-input
-    event estimate is assumed explicitly. The conclusion asserts existence,
-    not measurable selection or an adaptive success probability.
-
-    The cubic-count case takes
-    $a=\lceil\log_D(D^2s)\rceil$ and $M=D^6s^3$; then the first two
-    inequalities in~(\ref{eq:sampled_tree_count_hypotheses}) hold automatically.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:balanced_interval_invariant,lem:interval_recorded_generator_bounds}
-    The sample-size estimate gives $f(Q)<1$ for $Q\le D^{12}s^6$.
-    The merged dimension obeys $Q\le M^2\le D^{12}s^6$, so every assumed
-    good set contains a unitary. Choose one for each admissible input.
-    Before trimming, the word image has dimension at most
-    \begin{align}
-        N_J^a\min(s,Q) & \le D^{2a}s\le M.
-        \label{eq:sampled_tree_word_count}
-    \end{align}
-    Lemma~\ref{lem:interval_recorded_generator_bounds} gives the retained
-    generator and rank bounds after trimming. At a short leaf the full
-    space has dimension at most $q^w\le M$; it is viable and satisfies
-    the same rank bound since $\xi\le1$. Apply
-    Lemma~\ref{lem:balanced_interval_invariant} to these three properties.
-    For the cubic-count case, $D^a\le D^3s$, whence
-    $D^{2a}s\le D^6s^3=M$ and $M^2=D^{12}s^6$.
 \end{proof}
 
 
