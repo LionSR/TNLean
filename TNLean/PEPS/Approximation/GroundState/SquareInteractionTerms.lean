@@ -129,6 +129,52 @@ open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator
 
 namespace TNLean.PEPS.Approximation
 
+/-- If every nearest-neighbour edge crosses at most one member of `D`, then every site or edge
+support of `nearestNeighborSupport` is split by at most one index `j < m`. -/
+theorem splitIndices_nearestNeighborSupport_unique {L m : ℕ}
+    [LinearOrder ↥(ManyBody.rectangularDomain L L)]
+    (D : ℕ → Finset ↥(ManyBody.rectangularDomain L L))
+    (hsingle : ∀ e : Edge (ManyBody.planeDomainGraph (ManyBody.rectangularDomain L L)),
+      ∀ i j : Fin m,
+        s(e.val.1, e.val.2) ∈ edgeBoundary
+          (planeDomainGraph (ManyBody.rectangularDomain L L)) (D i) →
+        s(e.val.1, e.val.2) ∈ edgeBoundary
+          (planeDomainGraph (ManyBody.rectangularDomain L L)) (D j) →
+        i = j) :
+    ∀ i : ↥(ManyBody.rectangularDomain L L) ⊕
+        Edge (ManyBody.planeDomainGraph (ManyBody.rectangularDomain L L)),
+      ∀ j ∈ Entropy.splitIndices (ManyBody.nearestNeighborSupport i) D m,
+      ∀ k ∈ Entropy.splitIndices (ManyBody.nearestNeighborSupport i) D m, j = k := by
+  intro i j hj k hk
+  have hc (l : Fin m)
+      (hl : l ∈ Entropy.splitIndices (ManyBody.nearestNeighborSupport i) D m) :
+      i ∈ ManyBody.crossingTerms ManyBody.nearestNeighborSupport (D l) := by
+    simp only [ManyBody.crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact Entropy.mem_splitIndices.mp hl
+  cases i with
+  | inl v => exact False.elim (ManyBody.inl_not_mem_crossingTerms (D j) v (hc j hj))
+  | inr e =>
+    exact hsingle e j k
+      ((ManyBody.inr_mem_crossingTerms_iff (D j) e).mp (hc j hj))
+      ((ManyBody.inr_mem_crossingTerms_iff (D k) e).mp (hc k hk))
+
+/-- Rewrites the `InnerConfig` crossing-term energy budget for nearest-neighbour supports on the
+`L × L` integer rectangle in terms of the edge boundaries of `D j`. -/
+theorem sum_crossingTerms_nearestNeighborSupport_eq {L q m : ℕ} (J : ℝ)
+    [LinearOrder ↥(ManyBody.rectangularDomain L L)]
+    (D : ℕ → Finset ↥(ManyBody.rectangularDomain L L)) (a : Fin m → ℝ) :
+    (∑ j : Fin m, a j ^ 2 *
+      ∑ i ∈ ManyBody.crossingTerms ManyBody.nearestNeighborSupport (D j),
+        (Fintype.card (ManyBody.InnerConfig
+          (fun _ : ↥(ManyBody.rectangularDomain L L) ↦ q)
+          (D j) (ManyBody.nearestNeighborSupport i)) : ℝ) ^ 2 * J) =
+      (q : ℝ) ^ 2 * J * ∑ j : Fin m,
+        a j ^ 2 *
+          (edgeBoundary (planeDomainGraph (ManyBody.rectangularDomain L L)) (D j)).card := by
+  simp_rw [ManyBody.card_innerConfig]
+  simpa only [Finset.prod_const, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe] using
+    ManyBody.nearestNeighbor_crossing_budget q J (fun j : Fin m ↦ D j) a
+
 /-- One zero-floor norm maximizer has the sharp physical energy and full-gap
 fidelity estimates, simultaneously with nonvanishing and unit normalization.
 Only the total original Hamiltonian must be Hermitian. The regions and the
@@ -158,8 +204,10 @@ theorem _root_.ManyBody.SquareInteraction.exists_zero_floor_maximizer_energy_fid
     (hD : ∀ i j : Fin m, i ≤ j → D i ⊆ D j)
     (hsingle : ∀ e : Edge (ManyBody.planeDomainGraph (ManyBody.rectangularDomain L L)),
       ∀ i j : Fin m,
-        s(e.1.1, e.1.2) ∈ edgeBoundary (planeDomainGraph (ManyBody.rectangularDomain L L)) (D i) →
-        s(e.1.1, e.1.2) ∈ edgeBoundary (planeDomainGraph (ManyBody.rectangularDomain L L)) (D j) →
+        s(e.val.1, e.val.2) ∈
+          edgeBoundary (planeDomainGraph (ManyBody.rectangularDomain L L)) (D i) →
+        s(e.val.1, e.val.2) ∈
+          edgeBoundary (planeDomainGraph (ManyBody.rectangularDomain L L)) (D j) →
         i = j)
     (a : Fin m → ℝ) (ha : ∀ j, 0 < a j) (ha1 : ∀ j, a j ≤ 1) :
     ∃ K : (j : Fin m) → Matrix
@@ -194,23 +242,7 @@ theorem _root_.ManyBody.SquareInteraction.exists_zero_floor_maximizer_energy_fid
   have hΩ0 : ManyBody.rectangleAreaLawState Ω ≠ 0 := fun h0 ↦ by
     have hnorm := hΩ
     simp [h0] at hnorm
-  have hsplit : ∀ i : ↥(ManyBody.rectangularDomain L L) ⊕
-      Edge (ManyBody.planeDomainGraph (ManyBody.rectangularDomain L L)),
-      ∀ j ∈ Entropy.splitIndices (ManyBody.nearestNeighborSupport i) D m,
-      ∀ k ∈ Entropy.splitIndices (ManyBody.nearestNeighborSupport i) D m, j = k := by
-    intro i j hj k hk
-    have hc (l : Fin m)
-        (hl : l ∈ Entropy.splitIndices (ManyBody.nearestNeighborSupport i) D m) :
-        i ∈ ManyBody.crossingTerms ManyBody.nearestNeighborSupport (D l) :=
-      by
-        simp only [ManyBody.crossingTerms, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact Entropy.mem_splitIndices.mp hl
-    cases i with
-    | inl v => exact False.elim (ManyBody.inl_not_mem_crossingTerms (D j) v (hc j hj))
-    | inr e =>
-      exact hsingle e j k
-        ((ManyBody.inr_mem_crossingTerms_iff (D j) e).mp (hc j hj))
-        ((ManyBody.inr_mem_crossingTerms_iff (D k) e).mp (hc k hk))
+  have hsplit := splitIndices_nearestNeighborSupport_unique D hsingle
   have heig : toEuclideanLin (∑ i, T i) (ManyBody.rectangleAreaLawState Ω) =
       (E₀ : ℂ) • ManyBody.rectangleAreaLawState Ω := by
     rw [hsum]
@@ -218,19 +250,7 @@ theorem _root_.ManyBody.SquareInteraction.exists_zero_floor_maximizer_energy_fid
   obtain ⟨K, hK, hmax, hpos, hunit, henergy⟩ :=
     Entropy.exists_max_feasible_chain_zero_floor_normalized_abs_energy_sharp
       D hD a ha ha1 hΩ0 T ManyBody.nearestNeighborSupport hT hTH hTJ hsplit heig
-  have hbudget :
-      (∑ j : Fin m, a j ^ 2 *
-        ∑ i ∈ ManyBody.crossingTerms ManyBody.nearestNeighborSupport (D j),
-          (Fintype.card (ManyBody.InnerConfig
-            (fun _ : ↥(ManyBody.rectangularDomain L L) ↦ q)
-            (D j) (ManyBody.nearestNeighborSupport i)) : ℝ) ^ 2 * J) =
-        (q : ℝ) ^ 2 * J * ∑ j : Fin m,
-          a j ^ 2 *
-            (edgeBoundary (planeDomainGraph (ManyBody.rectangularDomain L L)) (D j)).card := by
-    simp_rw [ManyBody.card_innerConfig]
-    simpa only [Finset.prod_const, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe] using
-      ManyBody.nearestNeighbor_crossing_budget q J (fun j : Fin m ↦ D j) a
-  rw [hsum, hbudget] at henergy
+  rw [hsum, sum_crossingTerms_nearestNeighborSupport_eq J D a] at henergy
   refine ⟨K, hK, hmax, hpos, hunit, henergy, ?_⟩
   have hgap := Matrix.PosSemidef.gap_le (Ω := ManyBody.rectangleAreaLawState Ω)
     (hgs.posSemidef_sub_smul_one

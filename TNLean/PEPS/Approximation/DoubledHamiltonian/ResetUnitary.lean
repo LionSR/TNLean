@@ -3,16 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import QICLean.Entropy.MutualInformation.PhysicalBuffer
-import QICLean.Analysis.Parameter.LocalizationParameters
-import QICLean.Spectral.Filter.Gaussian.Reindex
-import QICLean.ManyBody.Entropy.RegionPurificationSplitting
-import QICLean.Entropy.MutualInformation.ProductMarginals
 import TNLean.PEPS.Approximation.DoubledHamiltonian.SupportedPhysicalBufferGaussian
-import QICLean.Spectral.Perturbation.ResidualComparison
-import QICLean.ManyBody.Entropy.RegionalReset
 import QICLean.ManyBody.Hamiltonian.GroundSpace
-import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 import QICLean.ManyBody.Sites.SupportedUnitary
 
 /-!
@@ -73,12 +65,12 @@ Independently formalized from the manuscript; no upstream Lean proof text is reu
 open ManyBody (Config Qudits)
 open ManyBody (Edge SquareLatticeVertex squareLatticeGraph SquareInteraction)
 
-open Matrix MeasureTheory ProbabilityTheory QuantumCircuit
-open scoped BigOperators Kronecker Matrix.Norms.L2Operator NNReal ComplexOrder
+open Matrix QuantumCircuit
+open scoped BigOperators Matrix.Norms.L2Operator ComplexOrder
 
 open ManyBody (IsGapped groundSpace)
 
-open GaussianFilter (resetCutoff resetCutoff_pos resetVariance)
+open GaussianFilter (resetCutoff resetCutoff_pos)
 
 namespace TNLean.PEPS.Approximation
 
@@ -178,67 +170,15 @@ theorem _root_.ManyBody.SquareInteraction.reset_localized_filter (q : ℕ) (hq :
         ‖WithLp.toLp 2 (Mᴴ *ᵥ (F *ᵥ ψ)) - (z : ℂ) • WithLp.toLp 2 ψ‖ ≤
           resetFilterPrefactor J Δ r * Real.exp (-10 * b) * (L : ℝ) ^ (-r) := by
   intro L hL h hh hhJ E₀ Ω hΩ hgap hspan R C₀ hRC b hb hI Q pr p Λ a e F ψ boundary Z B
-  have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast hL
-  have hcoef : squareLocalizationVelocity J * resetCutoff Δ r + 15 + r ≤
-      1 / 2 * resetRadius J Δ r := by
-    rw [resetRadius]; apply le_of_eq; ring
-  set Cg := squareLocalizationPrefactor with hCgdef
-  set v := squareLocalizationVelocity J with hvdef
-  set T₀ := resetCutoff Δ r with hT₀def
-  set K := resetRadius J Δ r with hKdef
-  have hCg : 0 < Cg := squareLocalizationPrefactor_pos
-  have hT₀ : 0 < T₀ := resetCutoff_pos hΔ hr
-  obtain ⟨hψn, hφn, W, z, hW, hz, hfil⟩ :=
-    regional_physicalBuffer_filter_twoSheet.{0, 0} hΔ hr q R C₀ hRC (p.trans e) h.hamiltonian E₀ Ω b
-      hh hΩ hgap hspan hb hI
-  obtain ⟨hT, hfwd, hrev⟩ := hfil L hL1
-  obtain ⟨U, -, -, -, -, hM⟩ :=
-      ManyBody.SquareInteraction.supported_buffer_gaussian_integral q hq J hJ
-    L h hh hhJ R C₀ hRC W ⌈K * (1 + b + Real.log L)⌉₊
-  obtain ⟨hMsupp, hMnorm, hMerr⟩ := hM (Real.toNNReal (resetVariance Δ r * (1 + b + Real.log L)))
-    (T₀ * (1 + b + Real.log L)) hT
-  have hlocb := GaussianFilter.localization_error_bound_of_parameter_constant (L := (L : ℝ))
-    (C := Cg * (1 + 8 * J)) hT₀.le (by norm_num : (0 : ℝ) ≤ 1 / 2) hr hcoef hb hL1
-    (by positivity)
-  have hT₀B : 0 ≤ 1 + b + Real.log L := by
-    have := Real.log_nonneg hL1
-    linarith
-  have hδ : ‖W‖ * Cg * (L : ℝ) ^ 2 * (1 + 8 * J * (L : ℝ) ^ 2 * (T₀ * (1 + b + Real.log L))) *
-      Real.exp (v * (T₀ * (1 + b + Real.log L)) - 1 / 2 * ⌈K * (1 + b + Real.log L)⌉₊) ≤
-      Cg * (1 + 8 * J) * (1 + T₀) * Real.exp (-10 * b) * (L : ℝ) ^ (-r) := by
-    refine le_trans ?_ hlocb
-    have hTB : 0 ≤ T₀ * (1 + b + Real.log L) := mul_nonneg hT₀.le hT₀B
-    have hL2 : (1 : ℝ) ≤ (L : ℝ) ^ 2 := one_le_pow₀ hL1
-    have hpoly : (L : ℝ) ^ 2 * (1 + 8 * J * (L : ℝ) ^ 2 * (T₀ * (1 + b + Real.log L))) ≤
-        (1 + 8 * J) * (L : ℝ) ^ 4 * (1 + T₀ * (1 + b + Real.log L)) := by
-      set T' := T₀ * (1 + b + Real.log L)
-      have hL4 : (L : ℝ) ^ 2 ≤ (L : ℝ) ^ 4 * (1 + T') := by
-        have h₁ : (L : ℝ) ^ 2 ≤ (L : ℝ) ^ 4 := by
-          rw [show (L : ℝ) ^ 4 = (L : ℝ) ^ 2 * (L : ℝ) ^ 2 by ring]
-          exact le_mul_of_one_le_right (by positivity) hL2
-        exact h₁.trans (le_mul_of_one_le_right (by positivity) (by linarith))
-      have h8 : 8 * J * (L : ℝ) ^ 4 * T' ≤ 8 * J * (L : ℝ) ^ 4 * (1 + T') :=
-        mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-      calc (L : ℝ) ^ 2 * (1 + 8 * J * (L : ℝ) ^ 2 * T')
-          = (L : ℝ) ^ 2 + 8 * J * (L : ℝ) ^ 4 * T' := by ring
-        _ ≤ (L : ℝ) ^ 4 * (1 + T') + 8 * J * (L : ℝ) ^ 4 * (1 + T') := add_le_add hL4 h8
-        _ = (1 + 8 * J) * (L : ℝ) ^ 4 * (1 + T') := by ring
-    rw [show v * (T₀ * (1 + b + Real.log L)) = v * T₀ * (1 + b + Real.log L) by ring]
-    calc ‖W‖ * Cg * (L : ℝ) ^ 2 * (1 + 8 * J * (L : ℝ) ^ 2 * (T₀ * (1 + b + Real.log L))) *
-          Real.exp (v * T₀ * (1 + b + Real.log L) - 1 / 2 * ⌈K * (1 + b + Real.log L)⌉₊)
-        = ‖W‖ * Cg * ((L : ℝ) ^ 2 * (1 + 8 * J * (L : ℝ) ^ 2 * (T₀ * (1 + b + Real.log L)))) *
-          Real.exp (v * T₀ * (1 + b + Real.log L) - 1 / 2 * ⌈K * (1 + b + Real.log L)⌉₊) := by ring
-      _ ≤ 1 * Cg * ((1 + 8 * J) * (L : ℝ) ^ 4 * (1 + T₀ * (1 + b + Real.log L))) *
-          Real.exp (v * T₀ * (1 + b + Real.log L) - 1 / 2 * ⌈K * (1 + b + Real.log L)⌉₊) := by
-          gcongr
-      _ = Cg * (1 + 8 * J) * (L : ℝ) ^ 4 * (1 + T₀ * (1 + b + Real.log L)) *
-          Real.exp (v * T₀ * (1 + b + Real.log L) - 1 / 2 * ⌈K * (1 + b + Real.log L)⌉₊) := by
-          ring
-  obtain ⟨h₁, h₂⟩ := Matrix.norm_two_sided_le_of_norm_sub_le (ψ := WithLp.toLp 2 ψ)
-    (φ := WithLp.toLp 2 (F *ᵥ ψ)) hψn hφn (hMerr.trans hδ) hfwd hrev
-  simp only [Matrix.toEuclideanLin, Matrix.toLpLin_apply] at h₁ h₂
-  refine ⟨hψn, hφn, z, _, hz, hMsupp, hMnorm.trans hW, h₁.trans_eq ?_, h₂.trans_eq ?_⟩ <;>
-    rw [resetFilterPrefactor, ← hCgdef, ← hT₀def] <;> ring
+  refine reset_localized_filter_of_supported_gaussian.{0, 0}
+    (v := squareLocalizationVelocity J) (K := resetRadius J Δ r) hΔ hr
+    squareLocalizationPrefactor_pos.le (by positivity) (by positivity) le_rfl hL
+    (by rw [resetRadius]; apply le_of_eq; ring) R C₀ hRC (p.trans e) h.hamiltonian E₀ Ω
+    hh hΩ hgap hspan b hb hI (· ∈ ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) B)
+    fun W hT ↦ ?_
+  obtain ⟨_, -, -, -, -, hM⟩ := ManyBody.SquareInteraction.supported_buffer_gaussian_integral
+    q hq J hJ L h hh hhJ R C₀ hRC W ⌈resetRadius J Δ r * (1 + b + Real.log L)⌉₊
+  exact ⟨_, hM _ _ hT⟩
 
 /-- **The localized two-sided filter of the information reset.** For a gap `Δ > 0` and an
 exponent `r ≥ 0` there are constants `C, K` with the following property. Let `Ω` be a gapped
