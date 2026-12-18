@@ -42,7 +42,7 @@ axiom \path{strong_subadditivity}. It now derives the result as
 \leanid{strong_subadditivity_general} in
 \doclink{TNLean/Channel/Schwarz/StrongSubadditivityPosDef}. The former axiom has
 been removed from \doclink{TNLean/Entropy/SSAEqualityCharacterization}, and its
-single re-export, \leanid{Entropy.strongSubadditivity}, now points to the
+single re-export, \leanid{Entropy.strongSubadditivity_of_posSemidef}, now points to the
 derived theorem.\footnote{The formal entropy in
 \doclink{TNLean/Analysis/Entropy} is defined from the eigenvalues by
 $S(\rho)=\sum_i\eta(\lambda_i)$, where $\eta(x)=-x\log x$.}
@@ -52,7 +52,7 @@ The derivation uses Lieb's joint concavity theorem
 \leanid{lieb_concavity_posDef} in
 \doclink{TNLean/Analysis/LiebConcavity}
 (\path{TNLean/Analysis/LiebConcavity.lean}). It is consumed through
-\leanid{lieb_concavity} in
+\leanid{lieb_concavity_id} in
 \doclink{TNLean/Channel/Schwarz/AndoLieb}.}
 The only entropy-side dependency of
 \leanid{strong_subadditivity_general} that replaces the former axiom is the
@@ -168,7 +168,7 @@ and records its formal implementation.
     \leanid{TNLean.RelativeEntropyConvexity.convexOn_relativeEntropyApprox}, which consumes
     \leanid{lieb_concavity_posDef}, and their convergence is
     \leanid{TNLean.RelativeEntropyConvexity.tendsto_relativeEntropyApprox}. The double-sum identity
-    \leanid{TNLean.Klein.re_trace_cfc_mul_cfc_eq_double_sum} used in the limit requires no
+    \leanid{Matrix.re_trace_cfc_mul_cfc_eq_double_sum} used in the limit requires no
     Lieb input.
 
     The theorem
@@ -526,7 +526,7 @@ The only entropy-side dependency of this route that replaces the former axiom
 is the proved theorem \leanid{lieb_concavity_posDef}. The theorem
 \leanid{strong_subadditivity_general} has exactly the hypotheses of the former
 standalone axiom. Consequently, that axiom has been removed, and
-\leanid{Entropy.strongSubadditivity} now re-exports the derived theorem.
+\leanid{Entropy.strongSubadditivity_of_posSemidef} now re-exports the derived theorem.
 
 \begin{thebibliography}{9}
 

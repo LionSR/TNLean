@@ -1028,14 +1028,14 @@ out.
   without an extra scalar.
 - **Source:** Chen, Liu and Wen, arXiv:1106.4752, Section IV, boundary discussion
   lines 330–345 and 377–385; arXiv:2011.12127, Appendix A, printed CZX tensors.
-- **Sanctioned bridges:** `SimpleDualBoundary.range_openRegionMap` (specialized
+- **Sanctioned bridges:** `TNLean.PEPS.SimpleDualBoundary.range_openRegionMap` (specialized
   to `range_openRegionMap_czxRectangle` and
   `range_openRegionMap_czxWrappingRectangle`) identifies the exact span of the
-  effective columns; `SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_review`
+  effective columns; `TNLean.PEPS.SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_review`
   (specialized to `regionPhysicalProductMatrix_czxRectangle_review` and
   `regionPhysicalProductMatrix_czxWrappingRectangle_review`) identifies the
   physical symmetry with the printed boundary operator; and
-  `SimpleDualBoundary.range_regionReducedDensity` (specialized to
+  `TNLean.PEPS.SimpleDualBoundary.range_regionReducedDensity` (specialized to
   `range_regionReducedDensity_czxRectangle` and
   `range_regionReducedDensity_czxWrappingRectangle`) identifies the reduced
   density support and rank `2^P` (both before and after trace normalization).
@@ -1234,29 +1234,25 @@ out.
   not a statement about ground spaces. They hold for every circumference,
   including one.
 
-#### `TNLean.PEPS.IsRegionLabelCompatible` and `TNLean.PEPS.IsTwistedRegionLabelCompatible`
+#### `TNLean.PEPS.IsTwistedRegionLabelCompatible`
 
 - **Declarations:**
-  `TNLean.PEPS.IsRegionLabelCompatible (R : Finset V) (q : {v // v ∈ R} → G) (η θ) : Prop`
-  and
   `TNLean.PEPS.IsTwistedRegionLabelCompatible (R : Finset V) (u w : Edge Γ → G) (q) (η θ) : Prop`.
-- **Defined in:** `TNLean/PEPS/Graph/Holonomy/RegularRegionConnectivity.lean` and
-  `TNLean/PEPS/Tensor/GraphState/RegularTwistedRegion.lean`.
+- **Defined in:** `TNLean/PEPS/Graph/Holonomy/RegularRegionConnectivity.lean`.
 - **Meaning:** in the regular-basis expansion of the Gram matrix of an open
   region, `η` (bra) and `θ` (ket) are group labels on the bonds incident to `R`. The
-  untwisted predicate says that at every vertex `v ∈ R` each incident label of
-  `η` is `q v` times the corresponding label of `θ`. The twisted predicate says
-  the same after the bond operators `u` (bra) and `w` (ket) are inserted at the
-  head of each oriented bond.
+  predicate says that at every vertex `v ∈ R` each incident label of `η` is `q v`
+  times the corresponding label of `θ`, after the bond operators `u` (bra) and
+  `w` (ket) are inserted at the head of each oriented bond; at `u = w = 1` this is
+  the plain regular-basis label condition.
 - **Source:** arXiv:1001.3807, regular-basis contraction in the proof of
   Theorem 6.9, `Papers/1001.3807/paper_v3.tex:1935-1990`.
-- **Sanctioned bridges:** `TNLean.PEPS.IsRegionLabelCompatible.exists_common_label`
-  and `TNLean.PEPS.isRegionLabelCompatible_iff_exists_translation` (on a
+- **Sanctioned bridges:** `TNLean.PEPS.IsTwistedRegionLabelCompatible.exists_common_label`
+  and `TNLean.PEPS.isTwistedRegionLabelCompatible_iff_exists_translation` (on a
   connected region the labels are one simultaneous translation);
-  `TNLean.PEPS.IsTwistedRegionLabelCompatible.internalEdge_intertwining` and
-  `TNLean.PEPS.IsTwistedRegionLabelCompatible.exists_common_label` (a connected
+  `TNLean.PEPS.IsTwistedRegionLabelCompatible.internalEdge_intertwining` (a connected
   subgraph of untwisted bonds forces one common translation).
-- **Caveat:** both are local equations of a proof calculation and carry no
+- **Caveat:** the predicate is a local equation of a proof calculation and carries no
   connectivity; every bridge to a common translation assumes a connected
   induced region or a connected untwisted subgraph.
 
@@ -3651,10 +3647,12 @@ involve no boundary.
 - **Declarations:**
   - `MPSTensor.GappedMPSGroundLinePath` in
     `TNLean/MPS/Symmetry/GroundPath/ExactGroundPathGaussianFilter.lean`;
-  - `TNLean.MPS.MPOExactGroundPathClass.MPOSymmetricGappedInteractionPath` and
+  - `MPSTensor.MPOSymmetricGappedPath` in
+    `TNLean/MPS/Operator/Interaction/GappedInteractionPath.lean`, and
     `TNLean.MPS.MPOExactGroundPathClass.MPOExactMPSGroundPath` in
     `TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MPOExactGroundPathClass.lean`;
-  - `TNLean.MPS.MPOPointwiseGroundPathClass.IsUniqueGroundLine` and
+  - `MPSTensor.IsUniqueGroundLine` in
+    `TNLean/MPS/Operator/Interaction/GappedInteractionPath.lean`, and
     `TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath` in
     `TNLean/MPS/Symmetry/MPOSymmetry/Anomaly/MPOPointwiseGroundPathClass.lean`;
   - `MPOTensor.GroupFamily.ActionData.exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos` in
@@ -5139,10 +5137,10 @@ criterion and even-rank gate-path characterization, live in
 - **Source:** Cirac--Perez-Garcia--Schuch--Verstraete 2017,
   arXiv:1703.09188, `UUdaggertrick` and `UUtransposetrick`, lines 1214--1288.
 - **Sanctioned bridges:**
-  `MPOTensor.even_antiInv_iff_exists_certificate` gives the unified
+  `MPOTensor.TwoSiteStandardFormData.even_antiInv_iff_exists_certificate` gives the unified
   even-length standard-form criterion parameterized by `isConj`, specializing
-  directly to `MPOTensor.even_timeReversal_iff_exists_certificate` at
-  `isConj = true` and `MPOTensor.even_transposition_iff_exists_certificate` at
+  directly to `MPOTensor.TwoSiteStandardFormData.even_timeReversal_iff_exists_certificate` at
+  `isConj = true` and `MPOTensor.TwoSiteStandardFormData.even_transposition_iff_exists_certificate` at
   `isConj = false`; companion algebraic operations are
   `MPOTensor.applyAntiInvolution`, `MPOTensor.antiInvScalar`,
   `MPOTensor.antiInvConj`, and `MPOTensor.physicalAntiInvTensor`.
