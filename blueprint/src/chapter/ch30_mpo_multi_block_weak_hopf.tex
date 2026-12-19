@@ -649,13 +649,13 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
               $f,g\in H$.
         \item \emph{Third antipode axiom.} If the length-$L$ blocked active
               mixed family $\{M_a^{[L]}\}$ satisfies blocked-word sector
-              column-isometry~(\ref{eq:mpo_mb_word_col_isometry}), then $T$
+              column-isometry~(\ref{eq:mpo_joint_word_col_isometry}), then $T$
               satisfies the third antipode
               identity~(\ref{eq:mpo_mb_bns_antipode_3}).
         \item \emph{Full $C^*$-weak-Hopf algebra axioms.} Combining complete
               isometric endpoint fusion, unitary bond gauges $U_a$, and both
-              blocked-word sector row-isometry~(\ref{eq:mpo_mb_word_row_isometry})
-              and column-isometry~(\ref{eq:mpo_mb_word_col_isometry}) at length
+              blocked-word sector row-isometry~(\ref{eq:mpo_joint_word_row_isometry})
+              and column-isometry~(\ref{eq:mpo_joint_word_col_isometry}) at length
               $L$ establishes all Böhm--Nill--Szlachányi $C^*$-weak-Hopf
               algebra axioms of
               Definition~\ref{def:mpo_mixed_bns_weak_hopf_predicates}(3) for
@@ -711,13 +711,13 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     For~(5), evaluating $m_B^{(3)}\circ(S\otimes\id_B\otimes S)\circ\Delta_B^{(2)}$
     on a spanning word letter $T^{(u,v)}$ produces
     $\sum_{w_2}(\sum_{w_1}(M_a^{(w_1,u)})^\dagger M_a^{(w_1,w_2)})(M_a^{(v,w_2)})^\dagger$
-    on each block $a$. By column-isometry~(\ref{eq:mpo_mb_word_col_isometry}),
+    on each block $a$. By column-isometry~(\ref{eq:mpo_joint_word_col_isometry}),
     for incompatible $u$ we obtain
     $\sum_w (M_a^{(w,u)})^\dagger M_a^{(w,u)}=0$, whence positivity implies
     $M_a^{(v,u)}=0$ for every $v$; for compatible $u$ with right sector
     $s=\mathrm{side}_R(u_{L-1})$, expanding
     $\sum_w (M_a^{(w,u)}(I-(P_s)_a))^\dagger (M_a^{(w,u)}(I-(P_s)_a))=0$ via
-    (\ref{eq:mpo_mb_word_col_isometry}) and $(P_s)_a^2=(P_s)_a=(P_s)_a^\dagger$
+    (\ref{eq:mpo_joint_word_col_isometry}) and $(P_s)_a^2=(P_s)_a=(P_s)_a^\dagger$
     forces $M_a^{(v,u)}(P_s)_a=M_a^{(v,u)}$ and hence
     $(P_s)_a (M_a^{(v,u)})^\dagger=(M_a^{(v,u)})^\dagger$. Applying
     Lemma~\ref{lem:mpo_dual_weak_hopf_axioms}(4) establishes
@@ -733,8 +733,8 @@ interpolation of~\cite[Section~5 and Appendix~B]{GarreRubio2023MPOSym}.
     identifies $\varepsilon_t(T^{(u,v)})$ and $\varepsilon_s(T^{(u,v)})$ with
     $\delta_{u,v}\mathbf{1}_{\mathrm{compat}(u)}P_{\mathrm{side}_L(u_0)}$ and
     $\delta_{u,v}\mathbf{1}_{\mathrm{compat}(u)}P_{\mathrm{side}_R(u_{L-1})}$,
-    matching (\ref{eq:mpo_mb_word_row_isometry}) and
-    (\ref{eq:mpo_mb_word_col_isometry}) to give
+    matching (\ref{eq:mpo_joint_word_row_isometry}) and
+    (\ref{eq:mpo_joint_word_col_isometry}) to give
     (\ref{eq:mpo_mb_bns_antipode_1})--(\ref{eq:mpo_mb_bns_antipode_2}) via
     Lemma~\ref{lem:mpo_dual_antipode_duality}; combining with (1)--(5) yields
     the full Böhm--Nill--Szlachányi $C^*$-weak-Hopf axioms.
