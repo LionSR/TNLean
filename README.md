@@ -164,6 +164,7 @@ The standalone FT-MPS volume is built by `scripts/blueprint/build_blueprint_ch01
 | Document | Covers |
 | --- | --- |
 | [`docs/getting_started.md`](docs/getting_started.md) | Setup, source tour, and making a first contribution |
+| [`docs/open_problems.md`](docs/open_problems.md) | Open problems on tensor networks and many-body systems, with sources and status |
 | [`docs/library_layers.md`](docs/library_layers.md) · [`docs/import_structure.md`](docs/import_structure.md) | Acyclic layer map, import rules, and Archive policy |
 | [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) · [`docs/project_conventions.md`](docs/project_conventions.md) | Contributor workflow, proof standards, and local addenda |
 | [`AGENTS.md`](AGENTS.md) · [`CLAUDE.md`](CLAUDE.md) | Agent conventions, cache rules, and CI workflows |
