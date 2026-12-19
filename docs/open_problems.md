@@ -149,23 +149,39 @@ Open in this direction:
 - question 9, the approximation of local properties;
 - the area law in dimension three and higher;
 - an area law from exponential decay of correlations alone in two dimensions;
-- the Mathlib-only statement of the two-dimensional area law under
-  `verification/area-law-2d/` has no accepted solution.
+- an accepted solution of the Mathlib-only statement of the two-dimensional
+  area law under `verification/area-law-2d/`.
 
 ## Spectral gaps of specific models
 
-| Problem | Source | Status |
+| Problem | Reference | Status |
 |---|---|---|
-| Uniform gap of the spin-$1$ Heisenberg chain (Haldane) | F. D. M. Haldane, *Phys. Lett. A* 93 (1983) 464 | Announced on even periodic rings (`openai/math`, 24 September 2026); re-derived with certified constants in arXiv:2611.11049. Not in the library. Open for higher integer spin. |
-| Gap of the spin-$2$ AKLT model on the square lattice | I. Affleck, T. Kennedy, E. H. Lieb, H. Tasaki, *Comm. Math. Phys.* 115 (1988) 477; arXiv:1903.09439, line 976 | Announced in November 2026 without an explicit constant of physical size; not checked here. |
-| Gap of the spin-$2$ AKLT model on the kagome lattice and on the diamond lattice | N. Pomata, T.-C. Wei and coauthors, arXiv:2010.03137 | Open. |
+| Uniform gap of the spin-$1$ Heisenberg chain (Haldane) | F. D. M. Haldane, *Phys. Lett. A* 93 (1983) 464 | Announced on even periodic rings (`openai/math`, 24 September 2026); re-derived with sharper constants in arXiv:2611.11049. Not in the library. Open for higher integer spin, for odd rings and for open chains without a boundary field. |
+| Gap of the spin-$2$ AKLT model on the square lattice | arXiv:1903.09439, line 976 | Announced in November 2026 without a constant of physical size; not checked here. |
+| Gap of the spin-$2$ AKLT model on the kagome lattice and on the diamond lattice | W. Guo, N. Pomata, T.-C. Wei, arXiv:2010.03137 | Open. |
 | Exact gap of the multi-species product vacua with boundary states | S. Bachmann, B. Nachtergaele, arXiv:1112.4097 | Refuted on open chains and proved on periodic rings in the thermodynamic limit, in the library (`TNLean/MPS/Examples/PVBS/`). |
+| Gap of the coloured Motzkin chains for every area weight $t<1$ | arXiv:2612.00117 | Proof announced. |
 
 The gaps of the AKLT models on the hexagonal lattice and on decorated
 lattices were proved by reduction to a finite-size criterion checked in
 floating-point arithmetic (arXiv:1910.11810, arXiv:1911.01410,
 arXiv:2010.03137). No proof of these gaps with a kernel-checked finite part
 is known to the maintainers.
+
+## Further problems on quantum many-body systems
+
+QICLean provides finite systems of sites, interactions, ground spaces, gaps
+and entropies of regions under `QICLean/ManyBody/`. None of the following
+statements is in either library.
+
+| Problem | Reference | Status |
+|---|---|---|
+| Néel order in the ground state of the spin-$\tfrac12$ Heisenberg antiferromagnet on the square lattice | arXiv:2611.03241 | Proof announced, resting on an exact dual certificate of a semidefinite program and certified variational energies. |
+| Spontaneous magnetization of the quantum Heisenberg ferromagnet in dimension $d\ge3$ at low temperature | `openai/math`, manuscript of 24 September 2026 | Proof announced. |
+| Area law for the Rényi entropies of order $\alpha<1$ of gapped ground states in dimension $d\ge2$ | arXiv:2610.15199 | Refutation announced. |
+| Stability of the gap of a gapped local Hamiltonian with a unique ground state under small local perturbations, without frustration-freeness | arXiv:2611.06528 | Counterexamples announced in every dimension. |
+| Decay of the conditional mutual information of Gibbs states at every temperature | arXiv:2612.29166 | Proof announced. |
+| Gap of the Heisenberg chain of integer spin $S\ge2$ | F. D. M. Haldane, *Phys. Lett. A* 93 (1983) 464 | Open. |
 
 ## Problems suited to a finite certificate
 
@@ -183,3 +199,9 @@ check once the data are exact.
    bond dimension two, towards questions 4 and 5.
 5. An accepted solution of the Mathlib-only statement of the two-dimensional
    area law.
+6. The finite inputs of the announced gap bounds for the spin-$1$ Heisenberg
+   chain: enclosures of thermal traces of small rings and variational energy
+   bounds. In arXiv:2611.39275, for instance, the deduction from these
+   inputs is formalized and the inputs are certified separately.
+7. The dual certificate of arXiv:2611.03241 for Néel order: positive
+   semidefinite blocks with rational entries.
