@@ -33,6 +33,7 @@ requirements.
 - `counterexamples.md`
 - `deploy.md`
 - `getting_started.md`
+- `open_problems.md`
 - `paper-gaps/`
 - `pr_review_management.md`
 - `project_conventions.md`
