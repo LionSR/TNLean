@@ -204,7 +204,8 @@ theorem block_actionLMatrix_relations (a b : Fin r) (x y : Fin s) :
         hF hA (fun y ↦ (hInj y).isNormal) hD a b x hL hSpan)
     rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single y
       (fun y' _ hy' => Finset.sum_eq_zero fun w _ => by
-        rw [Matrix.blockDiagonal'_apply_ne _ _ _ (Ne.symm hy'), zero_mul]) (absurd (Finset.mem_univ _))] at h
+        rw [Matrix.blockDiagonal'_apply_ne _ _ _ (Ne.symm hy'), zero_mul])
+      (absurd (Finset.mem_univ _))] at h
     simp only [Matrix.blockDiagonal'_apply_eq, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
       Matrix.one_apply, mul_ite, ite_mul, mul_one, mul_zero, zero_mul, Finset.sum_ite_eq,
       Finset.mem_univ, ite_true, Matrix.submatrix_apply,
@@ -221,7 +222,8 @@ theorem block_actionLMatrix_relations (a b : Fin r) (x y : Fin s) :
         hF hA (fun y ↦ (hInj y).isNormal) hD a b x hL hSpan)
     rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single y
       (fun y' _ hy' => Finset.sum_eq_zero fun w _ => by
-        rw [Matrix.blockDiagonal'_apply_ne _ _ _ hy', mul_zero]) (absurd (Finset.mem_univ _))] at h
+        rw [Matrix.blockDiagonal'_apply_ne _ _ _ hy', mul_zero])
+      (absurd (Finset.mem_univ _))] at h
     simp only [Matrix.blockDiagonal'_apply_eq, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
       Matrix.one_apply, mul_ite, mul_one, mul_zero,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true, Matrix.submatrix_apply,

@@ -121,7 +121,8 @@ theorem mixedEndpointMPOLetter_fusion (a b : Fin r)
     simp only [sum_mixedEndpointMPOLetter_inl_inl_mul, sum_mixedEndpointMPOLetter_inl_inr_mul,
       sum_mixedEndpointMPOLetter_inr_inl_mul, sum_mixedEndpointMPOLetter_inr_inr_mul,
       mixedEndpointMPOLetter_inl_inl, mixedEndpointMPOLetter_inl_inr,
-      mixedEndpointMPOLetter_inr_inl, mixedEndpointMPOLetter_inr_inr, mixedEndpointFusion_fromBlocks_sandwich_apply]
+      mixedEndpointMPOLetter_inr_inl, mixedEndpointMPOLetter_inr_inr,
+      mixedEndpointFusion_fromBlocks_sandwich_apply]
     rcases α with α | α <;> rcases β with β | β <;> rcases γ with γ | γ <;>
     rcases δ with δ | δ <;>
     simp only [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
