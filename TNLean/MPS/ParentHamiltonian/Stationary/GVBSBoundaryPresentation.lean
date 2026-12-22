@@ -794,8 +794,7 @@ private theorem finiteChainNumerator_eq_observableInsertionExpectation_of_simila
     observableInsertionExpectation, hTr, div_one, physicalObservableTransfer_apply]
   simp_rw [Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
   rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun τ _ => ?_
-  congr 1
+  refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun τ _ => congrArg (_ * ·) ?_
   rw [Matrix.mul_one, hEval, hEval, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
     hHerm, hInvHerm, ← Matrix.mul_assoc S]
   exact trace_similarity_cancel hInvL hInvR hSq

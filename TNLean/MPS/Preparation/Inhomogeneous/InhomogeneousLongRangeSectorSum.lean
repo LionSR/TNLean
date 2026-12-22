@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Channel.Choi.OperatorNormFrobenius
+import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
 import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
 import TNLean.MPS.Tensor.Chain.Interval

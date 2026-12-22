@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import QICLean.Analysis.Norm.FrobeniusHilbert
 import QICLean.Kraus.Transfer
 import QICLean.Algebra.Word.OrderedProduct
+import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWBoundaryConvention
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
 import QICLean.Algebra.Combinatorics.FinSumPermutation

@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Spectral.Radius.PowerDecay
+import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationJordan
 import TNLean.MPS.Preparation.Correlations.PhysicalObservableGauge
 

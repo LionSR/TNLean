@@ -524,7 +524,7 @@ theorem IsPeriodic.not_gaugePhaseEquiv_of_primitive_corners
   rw [U.inner_map_map, U.norm_map] at h
   simp only [inner_self_eq_norm_sq_to_K, norm_pow, RCLike.norm_ofReal,
     abs_of_nonneg (norm_nonneg x)] at h
-  nlinarith [norm_pos_iff.mpr hxne]
+  nlinarith only [h, norm_pos_iff.mpr hxne]
 
 end MPSTensor
 
