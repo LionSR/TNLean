@@ -67,10 +67,10 @@ theorem placeAlong_ringWindow_three_zero_toMatrix'
         (ManyBody.ringWindow (by decide : 2 ≤ 3) (0 : Fin 3)) (LinearMap.toMatrix' Q) =
       LinearMap.toMatrix' (leftPairLift Q) := by
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
+  rw [Matrix.toLin'_apply' (LinearMap.toMatrix' _), LinearMap.mulVecLin_toMatrix']
   apply LinearMap.ext; intro ψ; funext σ
-  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ManyBody.placeAlong_mulVec_apply_of (X :=
-    fun _ : Fin 3 ↦ α) _ _ ψ σ
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+    ManyBody.placeAlong_mulVec_apply_of (X := fun _ : Fin 3 ↦ α) _ _ ψ σ
     (replaceAXCfg σ) (fun a u ↦ by fin_cases u <;> rfl) (fun a v hv ↦ by
       fin_cases v
       · exact absurd rfl (hv 0)
@@ -94,10 +94,10 @@ theorem placeAlong_ringWindow_three_one_toMatrix'
         (ManyBody.ringWindow (by decide : 2 ≤ 3) (1 : Fin 3)) (LinearMap.toMatrix' Q) =
       LinearMap.toMatrix' (rightPairLift Q) := by
   apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
+  rw [Matrix.toLin'_apply' (LinearMap.toMatrix' _), LinearMap.mulVecLin_toMatrix']
   apply LinearMap.ext; intro ψ; funext σ
-  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ManyBody.placeAlong_mulVec_apply_of (X :=
-    fun _ : Fin 3 ↦ α) _ _ ψ σ
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+    ManyBody.placeAlong_mulVec_apply_of (X := fun _ : Fin 3 ↦ α) _ _ ψ σ
     (replaceXBCfg σ) (fun a u ↦ by fin_cases u <;> rfl) (fun a v hv ↦ by
       fin_cases v
       · rfl
