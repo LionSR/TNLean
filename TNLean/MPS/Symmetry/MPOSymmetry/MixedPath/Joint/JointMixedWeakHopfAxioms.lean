@@ -54,6 +54,9 @@ noncomputable section
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 /-! ### Böhm–Nill–Szlachányi C*-weak-Hopf predicates and sector projectors -/
 
 /-- Both weak-unit comultiplication laws on `PreBialgebraDual σ`.
