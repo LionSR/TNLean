@@ -473,10 +473,11 @@ theorem exists_long_frustrationFree_family
   let slice : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ := fun r ↦
     regionalSlice J P (e r).1 (e r).2
   have hconj := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum tau M slice P hdec
-  have hKdec : Polynomial.aeval Hm Qc = ∑ r, TensorProduct.mapL
-      (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (slice r))
-      (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := {v // v ∉ J} → Fin q) (M r)) :=
-    (aeval_toEuclideanCLM_conj Ht Tm Qc).trans hconj
+  with_reducible_and_instances
+    have hKdec : Polynomial.aeval Hm Qc = ∑ r, TensorProduct.mapL
+        (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (slice r))
+        (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := {v // v ∉ J} → Fin q) (M r)) :=
+      (aeval_toEuclideanCLM_conj Ht Tm Qc).trans hconj
   have hNle : N ≤ D ^ 2 := by
     rw [hN]
     exact operatorSchmidtRank_aeval_threeRegion_region_le hq1 Φ.mem hell hab hb Qc hQdeg J hsub
@@ -490,7 +491,7 @@ theorem exists_long_frustrationFree_family
         (2 * Real.exp (-2 * ((ℓ ^ 2 : ℕ) : ℝ) * Real.sqrt ((g / 20 - 0) / (10 * ℓ - 0)))) ^ 2 :=
       (chebyshev_contraction_eq ℓ g hell).symm
     rw [hΔeq]
-    exact hvia N _ _ hKdec k S δ hS hδ
+    with_reducible_and_instances exact hvia N _ _ hKdec k S δ hS hδ
 
 /-- On a regional space of dimension at most one, a viable subspace for a nonzero target is the
 whole space, so it is viable at every nonnegative error. Auxiliary to ALVV, arXiv:1602.08828v2,
@@ -695,11 +696,12 @@ private theorem exists_improving_family_core :
       exact h2.trans h1
     obtain ⟨N, W, hN, hrank, himprove⟩ := exists_long_frustrationFree_family L q p r ℓ
       _ _ d hdq.symm hq (by omega) hab hb hsub hcollar Φ hh g hg hg1 hgapC G₀ hG₀
-    exact ⟨N, W, 4 * Real.exp (-(4 * (ℓ : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (160 * ℓ)))),
-      hN, by positivity,
-      htrade (160 * ℓ) (mul_pos (by norm_num) (by exact_mod_cast (show 0 < ℓ by omega)))
-        (le_of_eq (by ring)),
-      hrank, himprove⟩
+    with_reducible_and_instances
+      exact ⟨N, W, 4 * Real.exp (-(4 * (ℓ : ℝ) ^ 2 * Real.sqrt ((4 * g / 5) / (160 * ℓ)))),
+        hN, by positivity,
+        htrade (160 * ℓ) (mul_pos (by norm_num) (by exact_mod_cast (show 0 < ℓ by omega)))
+          (le_of_eq (by ring)),
+        hrank, himprove⟩
 
 /-- **Words in the frustration-free improving family.** Arad, Landau, Vazirani and Vidick,
 arXiv:1602.08828v2, Theorem `t:aisff`, lines 1580–1609, in the form used by the merge,
@@ -881,7 +883,7 @@ theorem exists_frustrationFree_improving_family :
         ⟨Fin.elim0, Fin.elim0, by simp only [Pi.zero_apply, Finset.univ_eq_empty,
             Finset.sum_empty]⟩).trans (Nat.zero_le _)
   · intro S δ hS hδ
-    have hone := himprove 1 S δ hS hδ
+    with_reducible_and_instances have hone := himprove 1 S δ hS hδ
     have hwordspan : (⨆ w : Fin 1 → Fin N, S.map ((List.ofFn fun j ↦
         Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W (w j))).prod : EM →ₗ[ℂ] EM)) =
         ⨆ i : Fin N, S.map (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W i) :

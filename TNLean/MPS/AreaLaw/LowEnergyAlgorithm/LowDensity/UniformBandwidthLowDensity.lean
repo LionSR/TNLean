@@ -346,7 +346,8 @@ lemma exists_uniform_bandwidth_low_density_minimum_dimension_capped :
         Submodule.IsViable (F := EE) (3 / 200) W
           ((G (etaLD - v)).map Tm.toLinearEquiv.toLinearMap) := by
   classical
-  obtain ⟨A, hA100, hfamily⟩ := exists_uniform_bandwidth_regional_low_density_family
+  with_reducible_and_instances
+    obtain ⟨A, hA100, hfamily⟩ := exists_uniform_bandwidth_regional_low_density_family
   let cA : ℝ := 6 + 2 * Real.log (A + 2)
   let K : ℝ := 66 * cA * (A + 1) * 102 ^ 3
   have hcA : 0 < cA := by
@@ -444,8 +445,9 @@ lemma exists_uniform_bandwidth_low_density_minimum_dimension_capped :
     have hupcut : etaLD - 3 * w j = etaLD - 6 * w (j + 1) := by rw [hhalf]; ring
     have hlocut : minEigenvalue hRaw + (etaLD - 3 * w j) - 3 * w j =
         minEigenvalue hRaw + (etaLD - 6 * w j) := by ring
-    refine ⟨Fops, Tlo.map Tm.toLinearEquiv.toLinearMap, Thi.map Tm.toLinearEquiv.toLinearMap,
-      Delta, ?_, ?_, hDelta.le, htrade, fun delta hdelta S hS ↦ (himprove S delta hS hdelta).2⟩
+    with_reducible_and_instances
+      refine ⟨Fops, Tlo.map Tm.toLinearEquiv.toLinearMap, Thi.map Tm.toLinearEquiv.toLinearMap,
+        Delta, ?_, ?_, hDelta.le, htrade, fun delta hdelta S hS ↦ (himprove S delta hS hdelta).2⟩
     · apply (Submodule.isCloseTo_map_iff Tm).mpr
       change Submodule.IsCloseTo (1 / 200) (G (etaLD - 6 * w (j + 1))) Thi
       rw [← hupcut]; exact hupper
@@ -534,7 +536,7 @@ theorem exists_uniform_bandwidth_low_density_minimum_dimension :
       have hconv := (Real.uniform_bandwidth_capped_width_to_deficit hLD hv hveta hq2).2.2.2.2
       have hmul := mul_le_mul_of_nonneg_left hconv hKc.le
       rw [← mul_assoc, mul_comm Kc 1500] at hmul
-      refine ⟨W, ?_, hW⟩
+      with_reducible_and_instances refine ⟨W, ?_, hW⟩
       convert hWdim.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hmul)
         (Nat.cast_nonneg _)) using 2
     · have hzero : G (etaLD - v) = ⊥ := by
@@ -804,7 +806,8 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
           K * ((1 + 1 / v) * V ^ 3 + etaLD * V) := by
   classical
   obtain ⟨Kc, hKc, hcapped⟩ := exists_uniform_bandwidth_low_density_minimum_dimension_capped
-  obtain ⟨A, hA100, hfamily⟩ := exists_uniform_bandwidth_regional_low_density_family
+  with_reducible_and_instances
+    obtain ⟨A, hA100, hfamily⟩ := exists_uniform_bandwidth_regional_low_density_family
   let cA : ℝ := 6 + 2 * Real.log (A + 2)
   have hcA : 0 < cA := by
     have hl : 0 ≤ Real.log (A + 2) := Real.log_nonneg (by linarith only [hA100])
@@ -846,8 +849,9 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
         refine (Submodule.ne_bot_iff _).mpr ⟨Tm ψ, ⟨ψ, hψupper, rfl⟩, fun hz ↦ ?_⟩
         have hn : ‖Tm ψ‖ = 1 := by simpa only [LinearIsometryEquiv.norm_map] using hψ
         rw [hz, norm_zero] at hn; norm_num at hn
-      have hr0 : 1 ≤ Module.finrank ℂ W0 := Submodule.one_le_finrank_iff.mpr
-        (Submodule.isViable_ne_bot_of_target_ne_bot hW0 (by norm_num) hupperne)
+      with_reducible_and_instances
+        have hr0 : 1 ≤ Module.finrank ℂ W0 := Submodule.one_le_finrank_iff.mpr
+          (Submodule.isViable_ne_bot_of_target_ne_bot hW0 (by norm_num) hupperne)
       have hGne : G etaLD ≠ ⊥ := (Submodule.ne_bot_iff _).mpr
         ⟨ψ, hG (by linarith only [hv]) hψG, fun hz ↦ by rw [hz, norm_zero] at hψ; norm_num at hψ⟩
       have hr0R : (0 : ℝ) < Module.finrank ℂ W0 := Nat.cast_pos.mpr (by omega)
@@ -907,8 +911,9 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
             (Tlo.map Tm.toLinearEquiv.toLinearMap)
             ((G (etaLD - b)).map Tm.toLinearEquiv.toLinearMap) :=
           (Submodule.isCloseTo_map_iff Tm).mpr (by simpa only [G, hshift] using hlower)
-        obtain ⟨hdim, hVb⟩ := uniform_bandwidth_dyadic_viability_step (hcounts i).2.1
-          hW0 hupperMap hlowerMap hbudget himprove
+        with_reducible_and_instances
+          obtain ⟨hdim, hVb⟩ := uniform_bandwidth_dyadic_viability_step (hcounts i).2.1
+            hW0 hupperMap hlowerMap hbudget himprove
         have hle : etaLD - v ≤ etaLD - b := by linarith only [hbv]
         have hVinner := hVb.of_target_le (Submodule.map_mono (hG hle))
         have hdim' : Module.finrank ℂ ↥(⨆ j : Fin (D i ^ 2), W0.map (Fops j).toLinearMap) ≤
