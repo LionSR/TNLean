@@ -80,7 +80,7 @@ private theorem prod_fin4_ite {R : Type} [CommMonoid R] (s : Leg4) (a b : R) :
     => ¬s k = 1).card = 4 - legWeight s by
       simp only [Finset.card_univ, Fintype.card_fin] at h; rw [legWeight]; omega]; rfl
 theorem card_legWeight_eq (m : Fin 5) : (Finset.univ.filter fun s : Leg4 =>
-    legWeight s = m.val).card = Nat.choose 4 m.val := by revert m; decide
+    legWeight s = m.val).card = Nat.choose 4 m.val := by revert m; decide +kernel
 private theorem legWeight_lt_five (s : Leg4) : legWeight s < 5 :=
   Nat.lt_succ_of_le ((Finset.card_le_univ _).trans (by simp))
 /-- Source: arXiv:2011.12127, Appendix A, lines 2432–2437.
@@ -285,9 +285,9 @@ theorem spinTwoSPlus_apply (m n : Fin 5) : spinTwoSPlus m n = if m.val + 1 = n.v
     (Real.sqrt (((m.val + 1) * (4 - m.val) : ℕ) : ℝ) : ℂ) else 0 := by
   have hcnt : ∀ i j : Fin 5, (∑ k : Fin 4, ∑ s : Leg4, if legWeight s = i.val ∧ s k = 0 ∧
       legWeight (Function.update s k 1) = j.val then (1 : ℕ) else 0) =
-      if i.val + 1 = j.val then Nat.choose 4 i.val * (4 - i.val) else 0 := by decide
+      if i.val + 1 = j.val then Nat.choose 4 i.val * (4 - i.val) else 0 := by decide +kernel
   have hrel : ∀ i j : Fin 5, i.val + 1 = j.val →
-      Nat.choose 4 i.val * (4 - i.val) = Nat.choose 4 j.val * (i.val + 1) := by decide
+      Nat.choose 4 i.val * (4 - i.val) = Nat.choose 4 j.val * (i.val + 1) := by decide +kernel
   have hrow : ∀ s, (fourQubitSum !![0, 1; 0, 0] * spinTwoIsometry) s n =
       ∑ k : Fin 4, if s k = 0 then spinTwoIsometry (Function.update s k 1) n else 0 := fun s => by
     rw [Matrix.mul_apply]; simp_rw [fourQubitSum, Matrix.sum_apply, legKronecker_update_apply,
@@ -390,7 +390,7 @@ theorem spinTwo_casimir : spinTwoSx * spinTwoSx + spinTwoSy * spinTwoSy + spinTw
   congr 1; ext m; fin_cases m <;> simp <;> norm_num
 private theorem spinTwoRepMatrix_zero_ne_zero {U : M2} (h0 : U 0 0 ≠ 0) (h1 : U 0 1 ≠ 0)
     (m : Fin 5) : spinTwoRepMatrix U 0 m ≠ 0 := by
-  have hz : ∀ s : Leg4, legWeight s = 0 ↔ s = 0 := by decide
+  have hz : ∀ s : Leg4, legWeight s = 0 ↔ s = 0 := by decide +kernel
   have hrow : ∀ t, (spinTwoIsometryᴴ * legKronecker (fun _ => U)) 0 t =
       U 0 1 ^ legWeight t * U 0 0 ^ (4 - legWeight t) := fun t => by
     rw [Matrix.mul_apply]
@@ -468,7 +468,7 @@ def pairWeight (p : Leg4 × Leg4) : ℕ := legWeight p.1 + legWeight p.2
 private theorem pairWeight_lt_nine (p : Leg8) : pairWeight p < 9 := by
   have := legWeight_lt_five p.1; have := legWeight_lt_five p.2; rw [pairWeight]; omega
 theorem card_pairWeight_eq (k : Fin 9) : (Finset.univ.filter fun p : Leg4 × Leg4 =>
-    pairWeight p = k.val).card = Nat.choose 8 k.val := by revert k; decide
+    pairWeight p = k.val).card = Nat.choose 8 k.val := by revert k; decide +kernel
 noncomputable def symProjectorEight : Matrix Leg8 Leg8 ℂ := Matrix.of fun p q =>
   if pairWeight p = pairWeight q then (Nat.choose 8 (pairWeight q) : ℂ)⁻¹ else 0
 private theorem symProjectorEight_eq_weightIsometry : symProjectorEight =
@@ -630,7 +630,7 @@ private theorem torus_up_ne {w h : ℕ} [Fact (1 < h)] (u : TorusVertex w h) :
     u ≠ (u.1, u.2 + 1) := fun e => zmod_ne_add_one u.2 (congrArg Prod.snd e)
 private theorem legWeight_update (s : Leg4) (j : Fin 4) (b : Fin 2) :
     legWeight (Function.update s j b) + (if s j = 1 then 1 else 0) =
-      legWeight s + (if b = 1 then 1 else 0) := by revert s j b; decide
+      legWeight s + (if b = 1 then 1 else 0) := by revert s j b; decide +kernel
 private theorem singletY_antisymm (a b : Fin 2) : singletY b a = -singletY a b := by
   fin_cases a <;> fin_cases b <;> simp [singletY]
 private def swapTwoBits {V : Type*} [DecidableEq V] (u v : V) (j₁ j₂ : Fin 4) (τ : V → Leg4) :
