@@ -307,6 +307,35 @@ private theorem aeval_conj_linearIsometryEquiv {E F : Type*} [NormedAddCommGroup
   Polynomial.aeval_algHom_apply
     Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom X Q
 
+/-- The Chebyshev filter of a symmetric operator on a tensor product: every tensor decomposition
+of this one polynomial gives left factors whose ordered words improve viable subspaces for the
+lowest cluster. The two spaces are arbitrary, so no regional configuration enters. Auxiliary to
+ALVV, arXiv:1602.08828v2, proof of Theorem `t:aisff`, lines 1592–1607. -/
+private theorem exists_polynomial_word_viability {EM EE : Type*} [NormedAddCommGroup EM]
+    [InnerProductSpace ℂ EM] [FiniteDimensional ℂ EM] [NormedAddCommGroup EE]
+    [InnerProductSpace ℂ EE] [FiniteDimensional ℂ EE]
+    (H : EM ⊗[ℂ] EE →L[ℂ] EM ⊗[ℂ] EE) (hH : H.toLinearMap.IsSymmetric) (degree : ℕ)
+    {η upper : ℝ} (hη : 0 < η) (hηu : η ≤ upper)
+    (hupper : ∀ j, hH.eigenvalues rfl j ≤ upper)
+    (hgap : ∀ j, hH.eigenvalues rfl j ≤ 0 ∨ η ≤ hH.eigenvalues rfl j)
+    (T : Submodule ℂ (EM ⊗[ℂ] EE))
+    (hT : Submodule.span ℂ (hH.eigenvectorBasis rfl '' {j | hH.eigenvalues rfl j ≤ 0}) = T) :
+    ∃ Q : Polynomial ℂ, Q.natDegree ≤ degree ∧
+      ∀ (N : ℕ) (A : Fin N → EM →L[ℂ] EM) (R : Fin N → EE →L[ℂ] EE),
+        Polynomial.aeval H Q = ∑ r, TensorProduct.mapL (A r) (R r) →
+        ∀ (k : ℕ) (S : Submodule ℂ EM) (δ : ℝ), Submodule.IsViable (F := EE) δ S T → δ < 1 →
+          Submodule.IsViable (F := EE)
+            (((2 * Real.exp (-2 * (degree : ℝ) *
+              Real.sqrt ((η - 0) / (upper - 0)))) ^ 2) ^ k / (1 - δ) ^ 2)
+            (⨆ w : Fin k → Fin N, S.map ((List.ofFn fun j ↦ A (w j)).prod : EM →ₗ[ℂ] EM)) T := by
+  subst hT
+  obtain ⟨p₀, hpdeg, -, hproj⟩ := Submodule.exists_isSpectralProjector_chebyshev H hH rfl
+    degree (a := 0) (b := η) (u := upper) hη hηu hupper
+  obtain ⟨hKT, hKTo, hlow, hhigh⟩ := hproj.contract hgap
+  exact ⟨p₀.map (algebraMap ℝ ℂ), Polynomial.natDegree_map_le.trans hpdeg.le,
+    fun N A R hdec k S δ hS hδ ↦ (Submodule.IsViable.word_power_of_tensor_decomposition
+      _ A R hdec (sq_nonneg _) hKT hKTo hlow hhigh k S δ hS hδ).2⟩
+
 /-- The squared Chebyshev contraction of the long-interval family, in the form of the scalar
 parameter budget. -/
 private theorem chebyshev_contraction_eq (ℓ : ℕ) (g : ℝ) (hℓ : 1 ≤ ℓ) :
@@ -320,8 +349,6 @@ private theorem chebyshev_contraction_eq (ℓ : ℕ) (g : ℝ) (hℓ : 1 ≤ ℓ
   push_cast
   ring_nf
 
-set_option maxHeartbeats 400000 in
--- The long case unfolds the tensor coordinates of the middle region several times.
 /-- The improving family on an interval longer than `4ℓ`, with explicit Chebyshev contraction
 `Δ = 4 exp(-4 ℓ² √((4 g / 5) / (160 ℓ)))`. ALVV, arXiv:1602.08828v2, proof of Theorem `t:aisff`,
 lines 1592–1607: the three-region replacement, its Chebyshev filter of degree `ℓ²`, and the slices
@@ -445,18 +472,13 @@ theorem exists_long_frustrationFree_family
     Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L C Ht ∘L
       Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap
   have hHm : (Hm : EM ⊗[ℂ] EE →ₗ[ℂ] EM ⊗[ℂ] EE).IsSymmetric := hK
-  obtain ⟨p₀, hpdeg, -, hproj⟩ := Submodule.exists_isSpectralProjector_chebyshev Hm hHm rfl
-    (ℓ ^ 2) (a := 0) (b := g / 20) (u := 10 * ℓ) (by positivity) (by linarith only [hg1,
-        hℓR]) hupperK
-  obtain ⟨hKT, hKTo, hlow, hhigh⟩ := hproj.contract hgapK
   have hT : Submodule.span ℂ (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ 0}) =
       G := by
     have h0 := (hmapK 0).symm
     rw [hspan0] at h0
     exact (spectralSpanLE_eigenvectorBasis_congr hHm hK rfl rfl 0).trans h0
-  rw [hT] at hKT hKTo hlow hhigh
-  set Qc := p₀.map (algebraMap ℝ ℂ)
-  have hQdeg : Qc.natDegree ≤ ℓ ^ 2 := Polynomial.natDegree_map_le.trans hpdeg.le
+  obtain ⟨Qc, hQdeg, hvia⟩ := exists_polynomial_word_viability Hm hHm (ℓ ^ 2) (η := g / 20)
+    (upper := 10 * ℓ) (by positivity) (by linarith only [hg1, hℓR]) hupperK hgapK G hT
   set P := Polynomial.aeval Ht Qc
   have hfilter : Polynomial.aeval Hm Qc =
       Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L C P ∘L
@@ -482,11 +504,7 @@ theorem exists_long_frustrationFree_family
         (2 * Real.exp (-2 * ((ℓ ^ 2 : ℕ) : ℝ) * Real.sqrt ((g / 20 - 0) / (10 * ℓ - 0)))) ^ 2 :=
       (chebyshev_contraction_eq ℓ g hell).symm
     rw [hΔeq]
-    exact (Submodule.IsViable.word_power_of_tensor_decomposition (M := EM) (R := EE)
-      (T := G) (Polynomial.aeval Hm Qc)
-      (fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (slice r))
-      (fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := {v // v ∉ J} → Fin q) (M r))
-      hKdec (sq_nonneg _) hKT hKTo hlow hhigh k S δ hS hδ).2
+    exact hvia N _ _ hKdec k S δ hS hδ
 
 /-- On a regional space of dimension at most one, a viable subspace for a nonzero target is the
 whole space, so it is viable at every nonnegative error. Auxiliary to ALVV, arXiv:1602.08828v2,
