@@ -362,14 +362,12 @@ private theorem plaquetteEnergy_ge_five_of_two_ne_zero {w h d : ℕ} [NeZero w] 
         exact zmod_natCast_ne_zero (n := n) (k := 2) (by decide) (Fact.out (p := 2 < n)) h2
   have hneP : plaquettesOf p₁ ≠ plaquettesOf p₂ := by
     intro heq; rw [plaquettesOf_eq, plaquettesOf_eq] at heq
-    have hx : ({p₁.1, p₁.1 - 1} : Finset (ZMod w)) = {p₂.1, p₂.1 - 1} := by
-      ext a; have := Finset.ext_iff.mp heq (a, p₁.2); have := Finset.ext_iff.mp heq (a, p₂.2)
-      simp only [Finset.mem_product, Finset.mem_insert, Finset.mem_singleton, true_or,
-        and_true] at *; tauto
-    have hy : ({p₁.2, p₁.2 - 1} : Finset (ZMod h)) = {p₂.2, p₂.2 - 1} := by
-      ext b; have := Finset.ext_iff.mp heq (p₁.1, b); have := Finset.ext_iff.mp heq (p₂.1, b)
-      simp only [Finset.mem_product, Finset.mem_insert, Finset.mem_singleton, true_or,
-        true_and] at *; tauto
+    have hx := congrArg (Finset.image Prod.fst) heq
+    have hy := congrArg (Finset.image Prod.snd) heq
+    rw [Finset.product_image_fst (Finset.insert_nonempty _ _),
+      Finset.product_image_fst (Finset.insert_nonempty _ _)] at hx
+    rw [Finset.product_image_snd (Finset.insert_nonempty _ _),
+      Finset.product_image_snd (Finset.insert_nonempty _ _)] at hy
     exact hne (Prod.ext (hpair_inj p₁.1 p₂.1 hx) (hpair_inj p₁.2 p₂.2 hy))
   obtain ⟨q₂, hq₂, hq₂_not⟩ := Finset.not_subset.mp fun hsub ↦
     hneP (Finset.eq_of_subset_of_card_le hsub (by rw [card_plaquettesOf, card_plaquettesOf])).symm
@@ -409,13 +407,17 @@ private theorem plaquetteEnergy_two_adj_horiz {w h d : ℕ} [NeZero w] [NeZero h
     have hq1 : (∃ v ∈ torusLabelledPlaquetteRegion q, σ v ≠ 0) ↔
         q ∈ plaquettesOf u ∪ plaquettesOf u' := by
       simp only [Finset.mem_union, plaquettesOf, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨fun ⟨v, hv, hne⟩ ↦ by rcases (hsupp v).mp hne with rfl | rfl <;> tauto,
+      exact ⟨fun ⟨v, hv, hne⟩ ↦ by
+          rcases (hsupp v).mp hne with rfl | rfl
+          · exact Or.inl hv
+          · exact Or.inr hv,
         fun hq ↦ by rcases hq with hu | hu'
                     · exact ⟨u, hu, (hsupp u).mpr (Or.inl rfl)⟩
                     · exact ⟨u', hu', (hsupp u').mpr (Or.inr rfl)⟩⟩
     rw [hq1, plaquettesOf_eq, plaquettesOf_eq]
     simp only [u', Finset.mem_union, Finset.mem_product, Finset.mem_insert, Finset.mem_singleton,
-      add_sub_cancel_right]; tauto
+      add_sub_cancel_right, ← or_and_right]
+    exact and_congr_left fun _ ↦ by tauto
   have hcard_eq : plaquetteEnergy w h σ =
       ({u.1 - 1, u.1, u.1 + 1} : Finset (ZMod w)).card * 2 := by
     unfold plaquetteEnergy; rw [hfilt, Finset.card_product, Finset.card_pair (zmod_ne_sub_one u.2)]
@@ -626,9 +628,12 @@ theorem not_exists_unitary_conj_plaquetteProjector_two_by_two
       _ = 16 * (d - 1) := by
           rw [Finset.card_univ, Fintype.card_prod, Fintype.card_subtype_compl, Fintype.card_fin]
           simp [TorusVertex, ZMod.card]
-  have hd2 : 9 ≤ d * d := by nlinarith
-  have hd4 : d ^ 4 = (d * d) * (d * d) := by ring
-  have h16 : 16 * d < d ^ 4 := by nlinarith
+  have hd2 : 9 ≤ d * d := Nat.mul_le_mul hd hd
+  have hd3 : 3 * d ≤ d * d := Nat.mul_le_mul_right d hd
+  have h16 : 16 * d < d ^ 4 := by
+    have hd4 := Nat.mul_le_mul_right (d * d) hd2
+    rw [show d ^ 4 = (d * d) * (d * d) by ring]
+    omega
   omega
 
 end ArbitraryUnitaryNoGo
@@ -869,7 +874,8 @@ theorem not_exists_depthOne_conj_plaquetteProjector {d : ℕ} [NeZero d] (hd : 2
       by_contra hnot
       have hbad : (kitaevCornerEquiv i₁).1 = 0 ∨ (kitaevCornerEquiv i₂).1 = 1 := by
         have h1 := fin2_eq_zero_or_one (kitaevCornerEquiv i₁).1
-        have h2 := fin2_eq_zero_or_one (kitaevCornerEquiv i₂).1; tauto
+        have h2 := fin2_eq_zero_or_one (kitaevCornerEquiv i₂).1
+        exact h1.imp_right fun h1 ↦ h2.resolve_left fun h2 ↦ hnot ⟨h1, h2⟩
       have hdisj := disjoint_plaquettesOf_tiled_horiz hw3 u i₁ i₂ hbad
       have h8 : 8 ≤ plaquetteEnergy (w * 2) (h * 2) (twoCfg u τ₁ τ₂) := by
         calc 8 = (plaquettesOf (tile (u, i₁))).card +

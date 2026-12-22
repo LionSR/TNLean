@@ -191,7 +191,10 @@ private theorem multRegTwoByTwoSiteLegs_compatible_iff
       funext (fun | 0 => h' 0 3 | 1 => h' 0 2 | 2 => h' 1 3 | 3 => h' 2 0)⟩
   · rintro ⟨hq, rfl, rfl⟩ i; funext j
     have hq_at (k : Fin 4) : q k = q 0 := congrFun hq k
-    fin_cases i <;> fin_cases j <;> simp [twoByTwoSiteLegs, multRegPairAct, hq_at]
+    fin_cases i <;> fin_cases j <;> simp only [twoByTwoSiteLegs, multRegPairAct, Fin.isValue,
+      Fin.zero_eta, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_fin_one, hq_at,
+      Fin.mk_one, Matrix.cons_val_one, Fin.reduceFinMk,
+      Matrix.cons_val]
 
 omit [NeZero r] in
 private theorem multRegTwoByTwoBlockMatrix_gram [DecidableEq G] [Fintype P]
@@ -228,9 +231,9 @@ private theorem multRegTwoByTwoBlockMatrix_gram [DecidableEq G] [Fintype P]
           then (1 : ℂ) else 0) =
           if q = (fun _ ↦ q 0) ∧ α = (fun i ↦ multRegPairAct (q 0) (β i)) then 1 else 0 := by
         rw [Finset.sum_eq_single (fun i ↦ multRegAct (q 0) (y i))]
-        · simp
+        · simp only [and_true]
         · exact fun _ _ hx ↦ ite_eq_right fun h ↦ hx h.2.2
-        · simp
+        · exact fun h ↦ (h (Finset.mem_univ _)).elim
       simp_rw [hx]
       have hq (q : Fin 4 → G) :
           (if q = (fun _ ↦ q 0) ∧ α = (fun i ↦ multRegPairAct (q 0) (β i)) then (1 : ℂ) else 0) =
@@ -240,7 +243,8 @@ private theorem multRegTwoByTwoBlockMatrix_gram [DecidableEq G] [Fintype P]
       simp_rw [hq]; rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun g _ ↦ by
         by_cases hg : α = (fun i ↦ multRegPairAct g (β i)) <;> simp [hg]
-    simp_rw [hy]; simp [Fintype.card_prod]
+    simp only [hy, Finset.sum_const, Finset.card_univ, Fintype.card_fun,
+      Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow, Nat.cast_mul]
   rw [hcount]; change ((c : ℂ) ^ 4 / (Fintype.card G : ℂ) ^ 4) * _ =
     (c : ℂ) ^ 4 * (r : ℂ) ^ 4 * ∑ g : G, if α = (fun i ↦ multRegPairAct g (β i)) then 1 else 0
   rw [mul_pow]
@@ -566,7 +570,7 @@ theorem isGIsometric_torusLegRep_of_multRegFourLeg [Fintype P] {a : (Fin 4 → G
       simp only [mul_eq_zero, not_or, ite_eq_right_iff, one_ne_zero, imp_false, not_not,
         hcond] at hne
       simp [θ₀, hne]
-    · simp
+    · exact fun h ↦ (h (Finset.mem_univ _)).elim
   · change (∑ c, a ![c.1, c.2.1, c.2.2.1, c.2.2.2] s * x c) = ∑ η, a η s * x (E.symm η)
     rw [← E.sum_comp]
     exact Finset.sum_congr rfl fun c _ ↦ by simp [E, finFourArrowEquiv]
@@ -617,7 +621,7 @@ theorem torusGClosure_multReg_eq_openNet {w h : ℕ} [NeZero w] [NeZero h]
           if (β v).2.1 = multRegAct (torusClosedTwist w h g h' (v, false)) (β v).1 ∧
               (β v).2.2.2 = multRegAct (torusClosedTwist w h g h' (v, true)) (β v).2.2.1
           then 1 else 0 := by
-      rw [h1 v, h2 v]; split_ifs <;> simp_all
+      rw [h1 v, h2 v, ite_zero_mul_ite_zero, one_mul]
     simp_rw [hpair, Fintype.prod_boole]
   unfold torusBondNetwork; simp_rw [hterm, ite_mul, one_mul, zero_mul, ← Finset.sum_filter]
   refine Finset.sum_bij (fun β _ ↦ fun e ↦ if e.2 then (β e.1).2.2.1 else (β e.1).1)
@@ -871,7 +875,8 @@ theorem isGIsometric_multRegOneSite [Group G] [Fintype G] [Fintype P] {a : (Fin 
     ((Equiv.refl (Fin 4)).arrowCongr (multRegOneEquiv G)).symm
   refine ha.of_coordinateEquiv E (Equiv.refl P) (fun g x ↦ funext fun η ↦ ?_)
     (fun x ↦ funext fun s ↦ ?_)
-  · simp [E, multRegOneEquiv, multRegLegRep, regularLegRepresentation_apply]; rfl
+  · simp only [Function.comp_apply, regularLegRepresentation_apply]
+    rfl
   · exact (E.symm.sum_comp fun η : Fin 4 → G × Fin 1 ↦ a (fun i ↦ (η i).1) s * x η).symm
 
 /-- Canonical ancilla embedding `(Fin 4 → G) ↪ (Fin 3 → P)` via `r = 1`. SCP10, Obs. 6.6. -/

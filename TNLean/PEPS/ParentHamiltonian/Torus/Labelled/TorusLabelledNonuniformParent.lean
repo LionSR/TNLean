@@ -461,7 +461,7 @@ private theorem network_slice_mem_depPlaquetteGroundSpace_of_internal_eq_one
           ManyBody.cutEquiv_symm_apply_not_mem σ τ v.property]
     rw [hInt, hCut, hIn, hOut]; dsimp only [cutFactor]; ac_rfl
   simp_rw [hbw]; rw [sum_int_identity_collapse D q, ← Finset.mul_sum]
-  congr 1; unfold torusLabelledDependentPlaquetteOpenWeight
+  refine congrArg (_ * ·) ?_; unfold torusLabelledDependentPlaquetteOpenWeight
   exact Finset.sum_congr rfl fun x _ ↦ Finset.prod_congr rfl fun v _ ↦ by
     rw [endpointSiteEquiv_plaquetteSplit_inside]
 

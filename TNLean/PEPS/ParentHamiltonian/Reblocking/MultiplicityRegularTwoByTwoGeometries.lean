@@ -289,7 +289,8 @@ private theorem multRegOpenNetState_inner [DecidableEq G] [Fintype P]
             · simp only [true_and]
             · exact fun _ _ hne ↦ ite_eq_right fun hc ↦ (hne hc.1).elim
             · exact fun h ↦ (h (Finset.mem_univ _)).elim
-      _ = _ := by simp [Fintype.card_prod]
+      _ = _ := by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun,
+          Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow, Nat.cast_mul]
   rw [hsum]; simp only [Q, Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_div,
     Complex.ofReal_natCast]; ring
 
