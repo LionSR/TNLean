@@ -60,7 +60,10 @@ theorem isingOne_mul_isingOne {N : ℕ} (hN : 0 < N) :
     isingOneZ_eq_smul_single isingOneZ_eq_smul_single isingOneNext isingOneNext_nodup
     isingOneCoef_eq_zero isingOneZ_eq_zero_of_rho_ne isingOneZ_eq_zero_of_rho_ne
     isingOneZ_eq_zero_of_rho_ne (z := 6) isingGaugeOneOneZ
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) hN
+    (signedPermMatrix_mul_transpose (by decide +kernel) (by decide +kernel))
+    (signedPermMatrix_transpose_mul (by decide +kernel) (by decide +kernel))
+    (signedPerm_stackedLetter_eq ![0, 3, 4, 5, 1, 6, 7, 8, 2]
+      (fun _ => 1) (by decide +kernel) (by decide +kernel)) hN
 
 /-- **`O_1 O_ψ = O_ψ`.** Source: arXiv:1511.08090, lines 1308–1312 and 1323: the fusion rule
 `1 × ψ = ψ` for the periodic operators of the tensors built as in lines 1257–1268, at every positive
@@ -72,7 +75,10 @@ theorem isingOne_mul_isingPsi {N : ℕ} (hN : 0 < N) :
     isingPsiZ_eq_smul_single isingPsiZ_eq_smul_single isingOneNext isingOneNext_nodup
     isingOneCoef_eq_zero isingOneZ_eq_zero_of_rho_ne isingPsiZ_eq_zero_of_rho_ne
     isingPsiZ_eq_zero_of_rho_ne (z := 6) isingGaugePsiPsiZ
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) hN
+    (signedPermMatrix_mul_transpose (by decide +kernel) (by decide +kernel))
+    (signedPermMatrix_transpose_mul (by decide +kernel) (by decide +kernel))
+    (signedPerm_stackedLetter_eq ![3, 1, 4, 0, 5, 6, 7, 8, 2]
+      (fun _ => 1) (by decide +kernel) (by decide +kernel)) hN
 
 /-- **`O_ψ O_1 = O_ψ`.** Source: arXiv:1511.08090, lines 1308–1312 and 1323: the fusion rule
 `ψ × 1 = ψ` for the periodic operators of the tensors built as in lines 1257–1268, at every positive
@@ -84,7 +90,10 @@ theorem isingPsi_mul_isingOne {N : ℕ} (hN : 0 < N) :
     isingOneZ_eq_smul_single isingPsiZ_eq_smul_single isingPsiNext isingPsiNext_nodup
     isingPsiCoef_eq_zero isingPsiZ_eq_zero_of_rho_ne isingOneZ_eq_zero_of_rho_ne
     isingPsiZ_eq_zero_of_rho_ne (z := 6) isingGaugeOneOneZ
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) hN
+    (signedPermMatrix_mul_transpose (by decide +kernel) (by decide +kernel))
+    (signedPermMatrix_transpose_mul (by decide +kernel) (by decide +kernel))
+    (signedPerm_stackedLetter_eq ![0, 3, 4, 5, 1, 6, 7, 8, 2]
+      (fun _ => 1) (by decide +kernel) (by decide +kernel)) hN
 
 /-- **`O_ψ O_ψ = O_1`.** Source: arXiv:1511.08090, lines 1308–1312 and 1323: the fusion rule
 `ψ × ψ = 1` for the periodic operators of the tensors built as in lines 1257–1268, at every positive
@@ -96,7 +105,10 @@ theorem isingPsi_mul_isingPsi {N : ℕ} (hN : 0 < N) :
     isingPsiZ_eq_smul_single isingOneZ_eq_smul_single isingPsiNext isingPsiNext_nodup
     isingPsiCoef_eq_zero isingPsiZ_eq_zero_of_rho_ne isingPsiZ_eq_zero_of_rho_ne
     isingOneZ_eq_zero_of_rho_ne (z := 6) isingGaugePsiPsiZ
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) hN
+    (signedPermMatrix_mul_transpose (by decide +kernel) (by decide +kernel))
+    (signedPermMatrix_transpose_mul (by decide +kernel) (by decide +kernel))
+    (signedPerm_stackedLetter_eq ![3, 1, 4, 0, 5, 6, 7, 8, 2]
+      (fun _ => 1) (by decide +kernel) (by decide +kernel)) hN
 
 /-- **`O_ψ` is a partial isometry onto the closed paths.** Project result, from
 `mpo_isingPsi_conjTranspose` and `isingPsi_mul_isingPsi`: at every positive length

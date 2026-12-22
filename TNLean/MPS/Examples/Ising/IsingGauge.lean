@@ -62,6 +62,26 @@ theorem signedPermMatrix_mul_mul_transpose {R : Type*} [CommRing R] {n : Type*} 
   ext x y
   simp [signedPermMatrix, Matrix.mul_apply, Finset.sum_ite_eq', mul_assoc]
 
+/-- A signed permutation matrix with signs of square one is orthogonal. -/
+theorem signedPermMatrix_mul_transpose {R : Type*} [CommRing R] {n : Type*} [Fintype n]
+    [DecidableEq n] {π : n → n} {s : n → R} (hπ : Function.Injective π)
+    (hs : ∀ x, s x * s x = 1) : signedPermMatrix π s * (signedPermMatrix π s)ᵀ = 1 := by
+  have h := signedPermMatrix_mul_mul_transpose π s (1 : Matrix n n R)
+  rw [Matrix.mul_one] at h
+  rw [h]
+  ext x y
+  by_cases hxy : x = y
+  · subst hxy
+    rw [Matrix.of_apply, Matrix.one_apply_eq, Matrix.one_apply_eq, mul_one, hs]
+  · rw [Matrix.of_apply, Matrix.one_apply_ne hxy, Matrix.one_apply_ne (hπ.ne hxy), mul_zero,
+      zero_mul]
+
+/-- The transpose of a signed permutation matrix with signs of square one is its inverse. -/
+theorem signedPermMatrix_transpose_mul {R : Type*} [CommRing R] {n : Type*} [Fintype n]
+    [DecidableEq n] {π : n → n} {s : n → R} (hπ : Function.Injective π)
+    (hs : ∀ x, s x * s x = 1) : (signedPermMatrix π s)ᵀ * signedPermMatrix π s = 1 :=
+  mul_eq_one_comm.mp (signedPermMatrix_mul_transpose hπ hs)
+
 /-- The matrix with at most two nonzero entries in each row: `s x` in the column `π x` and
 `s' x` in the column `π' x`. With `s' = 0` it is the signed permutation matrix of `π` and `s`. -/
 def twoTermMatrix {R : Type*} [Add R] [Zero R] {n : Type*} [DecidableEq n] (π π' : n → n)

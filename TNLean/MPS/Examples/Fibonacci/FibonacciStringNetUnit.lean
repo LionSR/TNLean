@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import TNLean.MPS.Examples.Fibonacci.FibonacciGSymbol
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Fibonacci string-net: the unit compressions on both edge labels
@@ -123,32 +124,32 @@ theorem fibOneOneFullStack_eq (a : Fin 4 × Fin 4) :
     fibOneOneFullStackGolden a =
       fibConjFull fibOneOneStackGolden fibOneOneEdgeOneStackGolden a := by
   revert a
-  decide +kernel
+  decide_sparse
 
 theorem fibOneOneFullStack_mul_gaugeInv (a : Fin 4 × Fin 4) :
     fibOneOneFullStackGolden a * fibOneOneGaugeInvGolden =
       fibOneOneGaugeInvGolden * fibOneOneFullConjGolden a := by
   rw [fibOneOneFullStack_eq]
-  exact fibConjFull_mul_eq fibOneOneStack_mul_gaugeInv (by decide +kernel) _
+  exact fibConjFull_mul_eq fibOneOneStack_mul_gaugeInv (by decide_sparse) _
 
 private theorem fibOneOneFull_triangular (a : Fin 4 × Fin 4)
     (x y : BlockSpace (fun _ : Unit => 2) oneSlot 2) (h : unitOrd 2 y.1 < unitOrd 2 x.1) :
     fibOneOneFullConjGolden a (unitCoord 2 2 x) (unitCoord 2 2 y) = 0 := by
   revert a x y
-  decide +kernel
+  decide_sparse
 
 private theorem fibOneOneFull_matched (a : Fin 4 × Fin 4) (p q : Fin 2) :
     fibOneOneFullConjGolden a (unitCoord 2 2 ⟨Sum.inl oneSlotMem, p⟩)
       (unitCoord 2 2 ⟨Sum.inl oneSlotMem, q⟩) = fibOneFullGolden a p q := by
   revert a
   revert p q
-  decide +kernel
+  decide_sparse
 
 private theorem fibOneOneFull_unmatched (a : Fin 4 × Fin 4) (t : Fin 2) (p q : Fin 1) :
     fibOneOneFullConjGolden a (unitCoord 2 2 ⟨Sum.inr t, p⟩)
       (unitCoord 2 2 ⟨Sum.inr t, q⟩) = 0 := by
   revert a t p q
-  decide +kernel
+  decide_sparse
 
 /-- The compression datum of `1 ⊗ 1` on the four physical letters: the gauge of the compression
 on edge label `τ`, with a nonzero nilpotent remainder at edge label `1`. -/
@@ -184,32 +185,32 @@ theorem fibOneTauFullStack_eq (a : Fin 4 × Fin 4) :
     fibOneTauFullStackGolden a =
       fibConjFull fibOneTauStackGolden fibOneTauEdgeOneStackGolden a := by
   revert a
-  decide +kernel
+  decide_sparse
 
 theorem fibOneTauFullStack_mul_gaugeInv (a : Fin 4 × Fin 4) :
     fibOneTauFullStackGolden a * fibOneTauGaugeInvGolden =
       fibOneTauGaugeInvGolden * fibOneTauFullConjGolden a := by
   rw [fibOneTauFullStack_eq]
-  exact fibConjFull_mul_eq fibOneTauStack_mul_gaugeInv (by decide +kernel) _
+  exact fibConjFull_mul_eq fibOneTauStack_mul_gaugeInv (by decide_sparse) _
 
 private theorem fibOneTauFull_triangular (a : Fin 4 × Fin 4)
     (x y : BlockSpace (fun _ : Unit => 3) oneSlot 3) (h : unitOrd 3 y.1 < unitOrd 3 x.1) :
     fibOneTauFullConjGolden a (unitCoord 3 3 x) (unitCoord 3 3 y) = 0 := by
   revert a x y
-  decide +kernel
+  decide_sparse
 
 private theorem fibOneTauFull_matched (a : Fin 4 × Fin 4) (p q : Fin 3) :
     fibOneTauFullConjGolden a (unitCoord 3 3 ⟨Sum.inl oneSlotMem, p⟩)
       (unitCoord 3 3 ⟨Sum.inl oneSlotMem, q⟩) = fibTauFullGolden a p q := by
   revert a
   revert p q
-  decide +kernel
+  decide_sparse
 
 private theorem fibOneTauFull_unmatched (a : Fin 4 × Fin 4) (t : Fin 3) (p q : Fin 1) :
     fibOneTauFullConjGolden a (unitCoord 3 3 ⟨Sum.inr t, p⟩)
       (unitCoord 3 3 ⟨Sum.inr t, q⟩) = 0 := by
   revert a t p q
-  decide +kernel
+  decide_sparse
 
 /-- The compression datum of `1 ⊗ τ` on the four physical letters: the gauge of the compression
 on edge label `τ`, with a nonzero nilpotent remainder at edge label `1`. -/
@@ -245,32 +246,32 @@ theorem fibTauOneFullStack_eq (a : Fin 4 × Fin 4) :
     fibTauOneFullStackGolden a =
       fibConjFull fibTauOneStackGolden fibTauOneEdgeOneStackGolden a := by
   revert a
-  decide +kernel
+  decide_sparse
 
 theorem fibTauOneFullStack_mul_gaugeInv (a : Fin 4 × Fin 4) :
     fibTauOneFullStackGolden a * fibTauOneGaugeInvGolden =
       fibTauOneGaugeInvGolden * fibTauOneFullConjGolden a := by
   rw [fibTauOneFullStack_eq]
-  exact fibConjFull_mul_eq fibTauOneStack_mul_gaugeInv (by decide +kernel) _
+  exact fibConjFull_mul_eq fibTauOneStack_mul_gaugeInv (by decide_sparse) _
 
 private theorem fibTauOneFull_triangular (a : Fin 4 × Fin 4)
     (x y : BlockSpace (fun _ : Unit => 3) oneSlot 3) (h : unitOrd 3 y.1 < unitOrd 3 x.1) :
     fibTauOneFullConjGolden a (unitCoord 3 3 x) (unitCoord 3 3 y) = 0 := by
   revert a x y
-  decide +kernel
+  decide_sparse
 
 private theorem fibTauOneFull_matched (a : Fin 4 × Fin 4) (p q : Fin 3) :
     fibTauOneFullConjGolden a (unitCoord 3 3 ⟨Sum.inl oneSlotMem, p⟩)
       (unitCoord 3 3 ⟨Sum.inl oneSlotMem, q⟩) = fibTauFullGolden a p q := by
   revert a
   revert p q
-  decide +kernel
+  decide_sparse
 
 private theorem fibTauOneFull_unmatched (a : Fin 4 × Fin 4) (t : Fin 3) (p q : Fin 1) :
     fibTauOneFullConjGolden a (unitCoord 3 3 ⟨Sum.inr t, p⟩)
       (unitCoord 3 3 ⟨Sum.inr t, q⟩) = 0 := by
   revert a t p q
-  decide +kernel
+  decide_sparse
 
 /-- The compression datum of `τ ⊗ 1` on the four physical letters: the gauge of the compression
 on edge label `τ`, with a nonzero nilpotent remainder at edge label `1`. -/
