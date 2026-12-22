@@ -11,10 +11,12 @@
 - Unused local facts, deprecated names, numeric projections and long lines flagged by the
   linters were fixed.
 - Every proof longer than 200 lines of code was split into private lemmas.
+- Net change in Lean sources: 790 files, +14,976/−15,360 lines, a reduction of 384.
 
 ## Weakened hypotheses
 
-No surviving theorem gained a hypothesis. These lost one that the proof never used:
+The statements of all surviving declarations were compared with the previous ones: none
+gained a hypothesis. These lost one that the proof never used:
 
 - `spectralRadius_transferMap_smul` no longer assumes `c ≠ 0`.
 - `ControlledZGauging.commPhase_eq_of_truncZ_endpoint_action` no longer assumes `1 ≤ W`;

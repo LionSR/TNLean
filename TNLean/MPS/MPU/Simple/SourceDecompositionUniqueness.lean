@@ -42,8 +42,7 @@ namespace MPOTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
 
-omit [DecidableEq α] in
-omit [Fintype α] in
+omit [Fintype α] [DecidableEq α] in
 /-- Transport of the raw source $u$ contraction under left multiplication of
 its two factors (FBC25, `lem:deco`, lines 1052--1066). The row order is
 $\ell\times r$, so the comparison operator is $K_2\otimes K_1$. -/

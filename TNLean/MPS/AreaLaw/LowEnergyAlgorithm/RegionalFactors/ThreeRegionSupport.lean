@@ -208,7 +208,7 @@ private theorem exists_threeCut_left_crossing_factors {L q ℓ a b : ℕ}
     (F : Fin (2 * ℓ) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
     (hleft : ∀ r, F r ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
       (interval L (a + r.val) (a + r.val + 2) : Finset (Fin L)))
-    (hab : a + 2 * ℓ ≤ b) (hb : b + 2 * ℓ ≤ L - 1) (p s : Fin (2 * ℓ)) :
+    (hab : a + 2 * ℓ ≤ b) (p s : Fin (2 * ℓ)) :
     let T := interval L 0 ((a + p.val) + 1)
     let E := interval L ((a + p.val) + 1) ((b + s.val) + 1)
     let M := (T ∪ E) \ T
@@ -280,7 +280,7 @@ private theorem exists_threeCut_right_crossing_factors {L q ℓ a b : ℕ}
     (F : Fin (2 * ℓ) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
     (hright : ∀ r, F r ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
       (interval L (b + r.val) (b + r.val + 2) : Finset (Fin L)))
-    (hab : a + 2 * ℓ ≤ b) (hb : b + 2 * ℓ ≤ L - 1) (p s : Fin (2 * ℓ)) :
+    (hab : a + 2 * ℓ ≤ b) (p s : Fin (2 * ℓ)) :
     let T := interval L 0 ((a + p.val) + 1)
     let E := interval L ((a + p.val) + 1) ((b + s.val) + 1)
     let M := (T ∪ E) \ T
@@ -453,7 +453,7 @@ theorem exists_threeCut_two_window_factors_with_collars
             ((1 : Matrix (T → Fin q) (T → Fin q) ℂ) ⊗ₖ W) ⊗ₖ
               (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ)) ∧
         (r ≤ p → W = 0) ∧ ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) W CL :=
-    exists_threeCut_left_crossing_factors (fun r ↦ F (Sum.inl (Sum.inl r))) hleft hab hb p s
+    exists_threeCut_left_crossing_factors (fun r ↦ F (Sum.inl (Sum.inl r))) hleft hab p s
   have hRight : ∀ r : Fin (2 * ℓ),
       ∃ (W : Matrix (M → Fin q) (M → Fin q) ℂ)
         (B : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ),
@@ -463,7 +463,7 @@ theorem exists_threeCut_two_window_factors_with_collars
             (1 : Matrix ((T → Fin q) × (M → Fin q))
               ((T → Fin q) × (M → Fin q)) ℂ) ⊗ₖ B) ∧
         (s ≤ r → W = 0) ∧ ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) W CR :=
-    exists_threeCut_right_crossing_factors (fun r ↦ F (Sum.inl (Sum.inr r))) hright hab hb p s
+    exists_threeCut_right_crossing_factors (fun r ↦ F (Sum.inl (Sum.inr r))) hright hab p s
   choose LL LM hLeftData using hLeft
   choose RM RR hRightData using hRight
   have hbulkL : F (Sum.inr 0) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) T :=

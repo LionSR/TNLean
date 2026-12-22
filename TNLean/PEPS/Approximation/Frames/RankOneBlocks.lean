@@ -462,12 +462,6 @@ theorem usesOnly_privateKet (S : Finset P) (p : ↥(Finset.univ : Finset P))
     (hp : p.val ∈ S) : Monomial.UsesOnly S (privateKet p hZ e v) :=
   hp
 
-omit [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [Fintype α] [DecidableEq α] [Fintype β]
-  [DecidableEq β] in
-
-omit [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [Fintype α] [DecidableEq α] [Fintype β]
-  [DecidableEq β] in
-
 end Ops
 
 end RankOneMonomials
