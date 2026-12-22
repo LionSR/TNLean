@@ -7,7 +7,13 @@ import QICLean.ManyBody.Sites.Lattice.Square
 import TNLean.PEPS.Tensor.Network.Defs
 import QICLean.ManyBody.Hamiltonian.Models
 import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
-import QICLean.Circuit.Geometry
+import QICLean.Circuit.Geometry.Basic
+import QICLean.Circuit.Geometry.Graph
+import QICLean.Circuit.Geometry.Hom
+import QICLean.Circuit.Geometry.Port
+import QICLean.Circuit.Geometry.Ring
+import QICLean.Circuit.Geometry.RingArcScheduling
+import QICLean.Circuit.Geometry.Subsets
 import Mathlib.Data.Finset.NoncommProd
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.SpecialFunctions.Pow.Real

@@ -80,9 +80,7 @@ amsmath/amssymb, `\ket`, `\bra`, `\C`, `\spn`, and its own label macros.
 - **Using a figure in a chapter.** Write the literal
   `\input{figures/<name>}` on its own line where the display stood, inside the
   entry. Never put it inside a `tenkzequation` and never wrap it in a macro: the
-  web build, the tenkz sweep and the diagram tests (through
-  `scripts/blueprint_tex_tree.py`) see only the literal form. Keep a whole
-  display, its panels and joiners in one figure file.
+  web build sees only the literal form. Keep a whole display, its panels and joiners in one figure file.
 - **Label macros.** Where a note needs other letters, a figure routes a label
   through `\tnl<Tag><Role>` and declares the blueprint's literal as the default
   with `\providecommand` at the top of each picture body that uses it (the web
@@ -94,8 +92,5 @@ amsmath/amssymb, `\ket`, `\bra`, `\C`, `\spn`, and its own label macros.
   centred `tenkzequation`, and the four label macros with the meanings in
   `macros/common.tex`. Do not load `macros/common.tex` in a note: it clashes
   on `\theorem` and `\Tr`.
-- **Checks.** `python3 scripts/test_shared_figures_diagram.py` checks the file
-  contract, every `\input{figures/...}` in the chapters and appendices, the
-  sync of `tnleanfigures.sty` with `macros/common.tex`, and compiles every
-  figure through `tnleanfigures.sty` with pdflatex. CI also runs `tenkz_lint`
-  on `src/figures/*.tex`.
+- **Checks.** CI runs `tenkz_lint` on `src/figures/*.tex`; the web build compiles
+  every figure that a chapter uses.

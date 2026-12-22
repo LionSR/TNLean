@@ -10,9 +10,8 @@ The canonical convention documents (Mathlib style, naming, documentation,
 PR review, proof integrity, prose style) are the references of the
 `lean-conventions` skill in
 [texra-ai/texra-lean-skills](https://github.com/texra-ai/texra-lean-skills),
-installed automatically through `.claude/settings.json`. Consult the skill
-for the shared rules; edits to them belong upstream, and this directory
-keeps no copy of the canonical text.
+installed automatically through `.claude/settings.json`; edits to them belong
+upstream.
 
 TNLean-specific additions to the shared conventions go only in
 [`project_conventions.md`](project_conventions.md), one section per shared
@@ -37,8 +36,9 @@ requirements.
 - `paper-gaps/`
 - `pr_review_management.md`
 - `project_conventions.md`
+- `proof_debt.md`
+- `shared_lemmas.md`
 - `tactic_development.md`
-- `tactic_patterns.md`
 
 When a TNLean rule concerns Lean docstrings or blueprint prose, put it in
 the prose section of [`project_conventions.md`](project_conventions.md) or
@@ -53,5 +53,5 @@ git history keeps them. Name a new memo `<YYYY-MM-DD>_<topic>.md` and cite it
 by its `docs/audits/...` path.
 
 `formalization/` holds the scope notes that the glossary, a paper-gap note or
-a module docstring cites. `campaign/` holds the data of the hourly campaign
+a module docstring cites. `campaign/` holds the data of the daily campaign
 boards (see `campaign/README.md`).

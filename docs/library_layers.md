@@ -4,7 +4,7 @@ Status: applied by commit `3203f27710`. The module map was computed on commit
 `e8f8dd3202` and applied by a one-off script; the map and the script were
 removed once the map was applied, and both remain in the history of that
 commit. The layers and the allowed imports are now enforced by
-`scripts/check_import_layers.py` (`LAYERS`, `ALLOWED` and `UPWARD_IMPORTS`).
+`scripts/check_import_layers.py` (`LAYERS` and `ALLOWED`); no exception is recorded any more.
 
 This document carries out follow-ons F1 and F2, and the layering part of F4, of
 `many_body_circuit_architecture.md`, for the whole of TNLean. It applies the
@@ -675,13 +675,8 @@ Applied by commit `3203f27710`; the list of this batch is in the history of this
    *Recommendation:* keep the statement placement. Make the declaration moves
    in follow-up changes grouped by host module, in the order of the list
    above. Each one deletes recorded entries.
-2. **Extend `check_import_layers.py`.** Should it take the layers of this
-   document (`LAYERS` and `ALLOWED` of the application script), with the
-   52 recorded imports as its `UPWARD_IMPORTS`?
-   *Recommendation:* yes, in the change that applies the map. That change also
-   replaces `MUTUAL_LAYER_DIRECTORIES` wholesale, since the directory names change.
-   The comparison with the base revision will report the renamed pairs as
-   added, so this one change needs an exemption from that rule.
+2. **Extend `check_import_layers.py` (done).** The check takes the layers of this
+   document. The 52 imports recorded when the map was applied have all been removed.
 3. **The area laws (decided).** The area laws of `MPS/AreaLaw` and
    `PEPS/AreaLaw` mention no tensor network in their statements; only the MPS
    approximation statements of `MPS/AreaLaw` do. They are nevertheless kept in
@@ -833,7 +828,7 @@ Applied by commit `3203f27710`; the list of this batch is in the history of this
 | `Core.MultiBlock` | dual system | `MPSTensor.CanonicalForm` (block-diagonal tensor with injective blocks) beside `toTensorFromBlocks`, `SectorDecomposition`, `IsLeftCanonicalBNTPresentation` | one structure (F4) |
 
 Pass-through candidates (bodies that only apply a `Kraus` declaration to the
-tensor; check with `scripts/check_pass_through_declarations.py`):
+tensor):
 `Irreducible.FormII`, `PerronGauge`, `ScalarFixedPoint`, `KrausAdjointSetup`,
 `TransferPeripheral`, `Wielandt.RectangularSpan.Universality`,
 `Inequality.Bounds`, `Primitivity.ImpliesStronglyIrreducible`,

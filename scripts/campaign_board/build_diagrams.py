@@ -11,7 +11,7 @@ the board places these inside sentences. Every source is compiled in a
 standalone document with the pinned tenkz package and quantikz (fetch it
 with `python3 scripts/tenkz/fetch_tenkz.py`) along the blueprint's route, xelatex
 to PDF and pdftocairo to SVG, and written to CAMPAIGN_DIR/diagrams/NAME.svg.
-The SVGs are committed, so the hourly board job needs no TeX installation;
+The SVGs are committed, so the board job needs no TeX installation;
 rerun this script after editing a source.
 """
 from __future__ import annotations

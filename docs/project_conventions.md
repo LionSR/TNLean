@@ -67,8 +67,7 @@ history in its own addendum.
 Do not write Lean test fixtures: no `TNLeanTest/` directory, no per-theorem
 `#print axioms` files pinned with `#guard_msgs`, no standalone Lean check files
 under `scripts/`, and no example files whose only purpose is to show that a
-theorem's hypotheses can hold together. The
-module-policy job in `pr-ci.yml` rejects any file under `TNLeanTest/`. Check a
+theorem's hypotheses can hold together. Check a
 new theorem's axioms locally with `#print axioms` while writing it, and delete
 the command before committing. A worked example that is itself mathematics
 belongs in the library (for instance under `TNLean/MPS/Examples/`) with a

@@ -100,7 +100,7 @@ Concrete verified models under `TNLean/MPS/Examples` and `TNLean/PEPS/Examples`,
 
 ## Organization of the source
 
-TNLean is organized into acyclic layers enforced by `scripts/check_import_layers.py` (see [`docs/library_layers.md`](docs/library_layers.md) and [`docs/import_structure.md`](docs/import_structure.md)). `TNLean.lean` and directory aggregators are generated; legacy code in `TNLean/Archive/` is excluded.
+TNLean is organized into acyclic layers enforced by `scripts/check_import_layers.py` (see [`docs/library_layers.md`](docs/library_layers.md) and [`docs/import_structure.md`](docs/import_structure.md)). `TNLean.lean` imports every module; legacy code in `TNLean/Archive/` is excluded.
 
 | Path | Contents |
 | --- | --- |
@@ -118,12 +118,7 @@ TNLean is organized into acyclic layers enforced by `scripts/check_import_layers
 | `TNLean/Network`, `TNLean/Algebra` | Contractions of tensor networks whose links carry their own alphabets (on multigraphs and on parties), the distributed operator contraction and its sampled approximation built on the QICLean party calculus, and shared base utilities (generic non-tensor modules migrate to QICLean). |
 | `blueprint/`, `docs/` | Mathematical companion text, layer architecture, conventions, and paper-gap notes (`docs/paper-gaps/`). |
 
-After adding, moving, or removing a production `.lean` file, regenerate and verify import aggregators:
-
-```bash
-python3 scripts/generate_import_aggregators.py
-python3 scripts/generate_import_aggregators.py --check
-```
+After adding, moving, or removing a `.lean` file, run `scripts/check_policies.sh --fix` to update `TNLean.lean`.
 
 ## Building, blueprint, and documentation
 

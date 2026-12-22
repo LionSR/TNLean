@@ -1,6 +1,6 @@
 name: Campaign Board
 
-# Hourly progress pages for the formalization campaigns, one per directory of
+# Daily progress pages for the formalization campaigns, one per directory of
 # docs/campaign/ (see docs/campaign/README.md): the two-dimensional area law and
 # polynomial PEPS approximation (tracker #8733) and the one-dimensional area law
 # and matrix product state approximation (tracker #9547), both under the label
@@ -14,7 +14,7 @@ name: Campaign Board
 
 on:
   schedule:
-    - cron: '23 * * * *'
+    - cron: '23 5 * * *'
   workflow_dispatch:
 
 concurrency:

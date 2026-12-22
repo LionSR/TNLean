@@ -15,7 +15,7 @@ the predicate name. Preserve a paper's established terminology when a declaratio
 is deliberately source-faithful.
 
 Cite declarations by their full names. The nightly workflow passes every backticked
-qualified name of this file to `checkdecls` (`scripts/paper_gap_leanid_sync.py`),
+qualified name of this file to `checkdecls` (`scripts/blueprint_decls.py`),
 so a renamed or deleted declaration must be updated here in the same change.
 
 ## Two-site matrix product unitaries

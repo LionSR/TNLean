@@ -1075,8 +1075,7 @@ Four scans over the HEAD extraction (`TNLean/`, without `Archive/`):
    nothing. The real duplicates are S1 (`IsZCL`), S4 (`HasBoundedChange`,
    `HasSourceBoundedChange`) and S5 (`HasPEPSApproximation`). `IsWeightNormalized` (canonical form
    and sector suppliers) belongs to family 1.
-4. `PASS_THROUGH` of `scripts/check_pass_through_declarations.py` lists six lemma pass-throughs and
-   no predicate.
+4. Six lemma pass-throughs remained at the time of this sweep, and no predicate.
 
 Counts are modules (files) containing the name as a whole word, and occurrences, in the HEAD
 extraction, measured with `fam7_sweep/cnt.sh`.
