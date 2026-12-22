@@ -417,8 +417,8 @@ private theorem weightedPartialTraceRight_mul_leftEmbed (w : Fin r → Fin s →
       ∑ z', ∑ j', P b c x ⟨z₁, ⟨t, j₁, k⟩⟩ ⟨z', ⟨t, j', k⟩⟩ * Z b t ⟨z', j'⟩ ⟨z₂, j₂⟩ from
     fun _ _ k ↦ Finset.sum_congr rfl fun _ _ ↦ by
       rw [Fintype.sum_eq_single t fun _ h ↦ by simp [h]]; simp only [↓reduceDIte]
-      exact Finset.sum_congr rfl fun _ _ ↦ by rw [Fintype.sum_eq_single k fun _ h ↦
-        by simp [h]]; simp,
+      exact Finset.sum_congr rfl fun _ _ ↦ by
+        rw [Fintype.sum_eq_single k fun _ h ↦ by simp [h]]; simp,
     show ∀ (c : Fin r) (x : Fin s),
       (w c x t : ℂ) * ∑ k : Fin (M c x t), ∑ z', ∑ j',
         P b c x ⟨z₁, ⟨t, j₁, k⟩⟩ ⟨z', ⟨t, j', k⟩⟩ * Z b t ⟨z', j'⟩ ⟨z₂, j₂⟩ =
