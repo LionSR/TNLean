@@ -284,8 +284,13 @@ private theorem repS3Irrep_schur_entry (x y : Fin 3) (i j : Fin (repS3Dim x))
   | 1, 1 =>
     have h1' : (1 / 3 : ℂ) + omega3 * (1 / 3) + omega3 ^ 2 * (1 / 3) = 0 := by
       linear_combination (1 / 3) * h1
+    have h0l (c z : ℂ) : c * star 0 * z = 0 := by rw [star_zero, mul_zero, zero_mul]
+    -- Entries with disjoint supports vanish term by term.
     fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-      simp [repS3Irrep, repS3Std, diag2, anti2, Fin.sum_univ_six, conj_omega3]
+      first
+      | (refine Finset.sum_eq_zero fun g _ ↦ ?_
+         fin_cases g <;> first | exact mul_zero _ | exact h0l _ _)
+      | simp [repS3Irrep, repS3Std, diag2, anti2, Fin.sum_univ_six, conj_omega3]
     all_goals
       ring_nf
       simp only [omega3_cube, omega3_pow4, omega3_pow5, omega3_pow6, h1']
@@ -423,18 +428,32 @@ private theorem repS3CG_orth (a b c₁ c₂ : Fin 3) (μ₁ : Fin (repS3Mult a b
 
 private theorem repS3CG_complete (a b : Fin 3) :
     ∑ c : Fin 3, ∑ μ : Fin (repS3Mult a b c), repS3CG a b c μ * (repS3CG a b c μ)ᴴ = 1 := by
-  match a, b with
-  | 0, 0 | 0, 1 | 0, 2 | 1, 0 | 2, 0 | 2, 2 => simp [Fin.sum_univ_three, repS3CG]
-  | 1, 2 | 2, 1 =>
-    ext i j
-    simp only [Matrix.sum_apply, Fin.sum_univ_three, Fin.sum_univ_one, Matrix.mul_apply,
-      Matrix.conjTranspose_apply, Fin.sum_univ_two]
-    fin_cases i <;> fin_cases j <;> simp [repS3CG]
-  | 1, 1 =>
-    ext i j
-    simp only [Matrix.sum_apply, Fin.sum_univ_three, Fin.sum_univ_one, Matrix.mul_apply,
-      Matrix.conjTranspose_apply, Fin.sum_univ_two]
-    fin_cases i <;> fin_cases j <;> simp [repS3CG, invSqrtTwo_mul_add_self]
+  -- The isometries are the columns of a square matrix, so its left inverse is a right inverse.
+  let Z : Matrix (Fin (repS3Dim a * repS3Dim b))
+      ((c : Fin 3) × (Fin (repS3Mult a b c) × Fin (repS3Dim c))) ℂ :=
+    fun i p ↦ repS3CG a b p.1 p.2.1 i p.2.2
+  have hZ : Zᴴ * Z = 1 := by
+    ext ⟨c₁, μ₁, k⟩ ⟨c₂, μ₂, l⟩
+    change ((repS3CG a b c₁ μ₁)ᴴ * repS3CG a b c₂ μ₂) k l = _
+    by_cases h : (⟨c₁, μ₁⟩ : Σ c, Fin (repS3Mult a b c)) = ⟨c₂, μ₂⟩
+    · obtain ⟨rfl, h⟩ := Sigma.mk.inj h
+      obtain rfl := eq_of_heq h
+      rw [repS3CG_retract, Matrix.one_apply, Matrix.one_apply]
+      exact if_congr ⟨fun h ↦ by rw [h], fun h ↦ (Prod.mk.inj (eq_of_heq (Sigma.mk.inj h).2)).2⟩
+        rfl rfl
+    · rw [repS3CG_orth a b c₁ c₂ μ₁ μ₂ h, Matrix.zero_apply, Matrix.one_apply_ne]
+      rintro ⟨⟩
+      exact h rfl
+  have hcard : Fintype.card ((c : Fin 3) × (Fin (repS3Mult a b c) × Fin (repS3Dim c))) =
+      Fintype.card (Fin (repS3Dim a * repS3Dim b)) := by
+    simp only [Fintype.card_sigma, Fintype.card_prod, Fintype.card_fin]
+    exact (by decide : ∀ a b : Fin 3,
+      ∑ c, repS3Mult a b c * repS3Dim c = repS3Dim a * repS3Dim b) a b
+  have hZ' : Z * Zᴴ = 1 := (Matrix.mul_eq_one_comm_of_equiv (Fintype.card_eq.1 hcard).some).1 hZ
+  ext i j
+  refine Eq.trans ?_ (congrFun (congrFun hZ' i) j)
+  simp only [Matrix.sum_apply, Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_prod_type]
+  rfl
 
 private theorem kron_diag2_intertwine_110 {u v : ℂ} (huv : u * v = 1) :
     ((diag2 u v) ⊗ₖ (diag2 u v)).submatrix finProdFinEquiv.symm finProdFinEquiv.symm *
