@@ -349,8 +349,11 @@ private theorem physicalMapSite_averaging_plaquetteHalfAvgSite (U : G →* Matri
     rw [localSiteMap_representationAveragingSite] at hinv
     exact LinearMap.ext fun x ↦ apply_averageMap_of_forall_comp_eq hinv x
   · ext x s
-    simp [localSiteMap_apply, DependentBondNetwork.physicalMapSite, plaquetteHalfAvgSite, hv,
-      identitySite, LinearMap.toMatrix'_apply, Pi.single_apply]
+    simp only [localSiteMap_representationAveragingSite, Representation.averageMap,
+      LinearMap.coe_comp, LinearMap.coe_single, Function.comp_apply, localSiteMap_apply,
+      DependentBondNetwork.physicalMapSite, LinearMap.toMatrix'_apply, plaquetteHalfAvgSite, hv,
+      ↓reduceIte, identitySite, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
+      Pi.single_apply, Finset.sum_ite_eq']
 
 private theorem plaquetteHalfAvgSite_cut_eq_exposed
     (U : G →* Matrix V V ℂ) (a : V → V → V → V → Fin d → ℂ)

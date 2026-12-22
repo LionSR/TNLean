@@ -129,7 +129,9 @@ theorem hamiltonian_trivialProduct_eq_diagonal {w h d : ℕ} [NeZero w] [NeZero 
     by_cases hστ : σ = τ
     · subst hστ; simp only [Matrix.diagonal_apply_eq]
       have hiff : (fun v : {v // v ∈ torusLabelledPlaquetteRegion q} ↦ σ v.1) = 0 ↔
-          ¬ ∃ v ∈ torusLabelledPlaquetteRegion q, σ v ≠ 0 := by simp [funext_iff]
+          ¬ ∃ v ∈ torusLabelledPlaquetteRegion q, σ v ≠ 0 := by simp only [funext_iff,
+            Pi.zero_apply, Subtype.forall, Prod.forall, ne_eq, Prod.exists, not_exists, not_and,
+            Decidable.not_not]
       by_cases h : ∃ v ∈ torusLabelledPlaquetteRegion q, σ v ≠ 0 <;> simp [hiff, h]
     · rw [Matrix.diagonal_apply_ne _ hστ]; split_ifs with hout
       · exact Matrix.diagonal_apply_ne _ fun heq ↦ hστ (funext fun v ↦
@@ -250,8 +252,9 @@ theorem exists_ancillaGroundState_of_unitary_conj_tensorSum
     rwa [hAψ₀, zero_add] at hsum_zero
   have hψ₀_vanish (c : C) (hc : c ≠ c₀) (r : Anc) : ψ₀ (c, r) = 0 :=
     hkerC (fun c' ↦ ψ₀ (c', r)) (funext fun c' ↦ by
-      simpa [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
-        Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul] using
+      simpa only [Matrix.mulVec, dotProduct, Pi.zero_apply, Matrix.kroneckerMap_apply,
+        Matrix.one_apply, mul_ite, mul_one, mul_zero, ite_mul, zero_mul, Fintype.sum_prod_type,
+        Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] using
         congrFun hAψ₀ (c', r)) c hc
   let Ω : EuclideanSpace ℂ Anc := WithLp.toLp 2 (fun r ↦ ψ₀ (c₀, r))
   have hψ₀_prod :
@@ -609,7 +612,8 @@ theorem not_exists_unitary_conj_plaquetteProjector_two_by_two
             Matrix.smul_mulVec, Matrix.one_mulVec, Pi.smul_apply, smul_eq_mul] at h0
           exact (mul_eq_zero.mp (by simpa [sub_mul] using h0)).resolve_left
             (sub_ne_zero.mpr (by exact_mod_cast h4))
-    simpa [Module.finrank_pi, Fintype.card_coe] using LinearMap.finrank_le_finrank_of_injective hinj
+    simpa only [ge_iff_le, Module.finrank_fintype_fun_eq_card,
+      Fintype.card_coe] using LinearMap.finrank_le_finrank_of_injective hinj
   have hS1_le : S1.card ≤ 16 * (d - 1) := by
     let f : TorusVertex 4 4 × {s : Fin d // s ≠ 0} → (TorusVertex 4 4 → Fin d) :=
       fun p ↦ Function.update 0 p.1 p.2.1

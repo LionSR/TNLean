@@ -411,9 +411,10 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from
     · push_cast
       have hCb0 : (0 : ℝ) ≤ Cb := Nat.cast_nonneg _
       have hCe : 0 ≤ Ce * c₀ * Real.log (N / ε) := by positivity
-      calc (Cb : ℝ) * (2 * q) ≤ 4 * Cb * Q := by nlinarith
+      calc (Cb : ℝ) * (2 * q) ≤ Cb * (2 * (2 * Q)) := by gcongr; linarith
+        _ = 4 * Cb * Q := by ring
         _ ≤ 4 * Cb * (c₀ * Real.log (N / ε)) := by gcongr
-        _ ≤ (4 * Cb * c₀ + Ce * c₀) * Real.log (N / ε) := by nlinarith
+        _ ≤ (4 * Cb * c₀ + Ce * c₀) * Real.log (N / ε) := by linarith
     · exact mul_pow_mul_exp_neg_le_of_le hK hr (by linarith) hε hε1
         (le_refl a) (by dsimp [b]; have := Nat.cast_nonneg (α := ℝ) D; linarith) hQq
   · obtain ⟨T, hT, hprep⟩ := hCe N (zeroPad (A N)) (by
@@ -427,7 +428,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from
       calc (T : ℝ) ≤ Ce * N := hT'
         _ ≤ Ce * Q := by gcongr
         _ ≤ Ce * (c₀ * Real.log (N / ε)) := by gcongr
-        _ ≤ (4 * Cb * c₀ + Ce * c₀) * Real.log (N / ε) := by nlinarith
+        _ ≤ (4 * Cb * c₀ + Ce * c₀) * Real.log (N / ε) := by linarith
     · simpa only [← state_eq_chainState] using hprep
 
 /-- **Depth `O(log(N/ε))` under a uniform exponential pair-approximation rate.**
