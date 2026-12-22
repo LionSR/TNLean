@@ -99,6 +99,7 @@ theorem mulTensor_eq_of_groupBiorthogonal
       WF (eG g) (eG h) (eG (g * h)) (exactGroupFusionIdx eG hN g h) *
         O (eG (g * h)) ij *
         VF (eG g) (eG h) (eG (g * h)) (exactGroupFusionIdx eG hN g h) := by
+  have := subsingleton_exactGroupFusion eG hN
   rw [(hF (eG g) (eG h)).letter ij, Fintype.sum_sigma, Finset.sum_eq_single (eG (g * h))]
   · exact Fintype.sum_subsingleton _ (exactGroupFusionIdx eG hN g h)
   · intro c _ hc
@@ -492,6 +493,7 @@ theorem actTensor_eq_of_groupBiorthogonal
       WA (eG g) (eX x) (eX (g • x)) (exactGroupActionIdx eG eX hM g x) *
         A (eX (g • x)) p *
         VA (eG g) (eX x) (eX (g • x)) (exactGroupActionIdx eG eX hM g x) := by
+  have := subsingleton_exactGroupAction eG eX hM
   rw [(hA (eG g) (eX x)).letter p, Fintype.sum_sigma, Finset.sum_eq_single (eX (g • x))]
   · exact Fintype.sum_subsingleton _ (exactGroupActionIdx eG eX hM g x)
   · intro y _ hy

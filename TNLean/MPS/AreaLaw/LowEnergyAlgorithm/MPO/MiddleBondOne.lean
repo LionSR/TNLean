@@ -179,6 +179,16 @@ theorem isOpenMPS_one_singleSiteProductOp {N q : ℕ}
   · intro h
     exact absurd (Finset.mem_univ p₀) h
 
+/-- Every single-site product operator on a set of sites enumerated by `Fin N` has open-boundary
+matrix product bond dimension `1`. -/
+private theorem isOpenMPS_one_singleSiteProductOp_equiv {N q : ℕ} {V : Type*} [Fintype V]
+    (e : Fin N ≃ V) (O : V → Matrix (Fin q) (Fin q) ℂ) :
+    IsOpenMPS N (q * q) 1 (fun w ↦ singleSiteProductOp O
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (e.symm v))).1)
+      (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (e.symm v))).2)) := by
+  convert isOpenMPS_one_singleSiteProductOp fun u ↦ O (e u) using 2 with w
+  exact (Fintype.prod_equiv e _ _ fun u ↦ by simp).symm
+
 /-! ## Polynomial expansion of `A ⊗ 1 + B ⊗ C` -/
 
 private theorem pow_kronecker_one_add_kronecker {α β : Type*}
@@ -358,6 +368,150 @@ private theorem bond_one_family_card_le_square {q ell k : ℕ}
     _ = ((q * k) ^ (18 * ell + 2 * (k / ell))) ^ 2 := by
           rw [pow_mul]
 
+/-- Placing a scalar multiple of a single-site product operator on a set of sites gives the product
+operator with identity factors at the other sites. -/
+private theorem place_placeAlong_smul_singleSiteProductOp {L m q : ℕ} {S : Finset (Fin L)}
+    (e : Fin m ≃ S) (c : ℂ) (O : Fin m → Matrix (Fin q) (Fin q) ℂ) :
+    ManyBody.place (X := fun _ ↦ Fin q) S
+        (ManyBody.placeAlong (X := fun _ ↦ Fin q) e.toEmbedding (c • singleSiteProductOp O)) =
+      c • singleSiteProductOp fun v ↦ if hv : v ∈ S then O (e.symm ⟨v, hv⟩) else 1 := by
+  let Ofull : Fin L → Matrix (Fin q) (Fin q) ℂ := fun v ↦
+    if hv : v ∈ S then O (e.symm ⟨v, hv⟩) else 1
+  change _ = c • singleSiteProductOp Ofull
+  ext σ τ
+  simp only [Matrix.smul_apply, smul_eq_mul, singleSiteProductOp]
+  rw [ManyBody.place_apply]
+  by_cases hmatch : ∀ v : Fin L, v ∉ S → σ v = τ v
+  · rw [ite_eq_left hmatch]
+    have hplace : ManyBody.placeAlong (X := fun _ : ↥S ↦ Fin q)
+        e.toEmbedding (c • singleSiteProductOp O)
+        (fun v : S ↦ σ v.val) (fun v : S ↦ τ v.val) =
+        (c • singleSiteProductOp O) (fun u ↦ σ (e u)) (fun u ↦ τ (e u)) := by
+      rw [ManyBody.placeAlong_apply]
+      have hall : ∀ v : S,
+          (∀ u, e.toEmbedding u ≠ v) → σ v.val = τ v.val :=
+        fun v hv ↦ absurd (e.apply_symm_apply v) (hv (e.symm v))
+      rw [ite_eq_left hall]
+      rfl
+    rw [hplace, Matrix.smul_apply, smul_eq_mul, singleSiteProductOp]
+    congr 1
+    rw [← Finset.prod_mul_prod_compl S (fun v : Fin L ↦ Ofull v (σ v) (τ v))]
+    have hout : ∏ v ∈ Sᶜ, Ofull v (σ v) (τ v) = 1 := by
+      refine Finset.prod_eq_one fun v hv ↦ ?_
+      have hv' : v ∉ S := Finset.mem_compl.mp hv
+      simp [Ofull, hv', hmatch v hv']
+    rw [hout, mul_one, ← Finset.prod_coe_sort S (fun v : Fin L ↦ Ofull v (σ v) (τ v))]
+    refine Fintype.prod_equiv e _ _ fun u ↦ ?_
+    simp [Ofull]
+  · rw [ite_eq_right hmatch]
+    push Not at hmatch
+    obtain ⟨v₀, hv₀, hne⟩ := hmatch
+    have hzero : ∏ v : Fin L, Ofull v (σ v) (τ v) = 0 :=
+      Finset.prod_eq_zero (Finset.mem_univ v₀) (by simp [Ofull, hv₀, hne])
+    rw [hzero, mul_zero]
+
+/-- The coordinates of a configuration outside and inside the set `Z`. -/
+private abbrev outInEquiv {L : ℕ} (q : ℕ) (Z : Finset (Fin L)) :
+    (Fin L → Fin q) ≃ (({v : Fin L // v ∉ Z} → Fin q) × (Z → Fin q)) :=
+  (ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) Z).trans (Equiv.prodComm _ _)
+
+/-- An operator supported outside `Z` acts as the identity on the sites of `Z`. -/
+private theorem exists_reindex_eq_kronecker_one {L q : ℕ} (q0 : Fin q) {Z : Finset (Fin L)}
+    {H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ} (hH : ManyBody.IsSupportedOn H Zᶜ) :
+    ∃ A : Matrix ({v : Fin L // v ∉ Z} → Fin q) ({v : Fin L // v ∉ Z} → Fin q) ℂ,
+      H.reindex (outInEquiv q Z) (outInEquiv q Z) =
+        A ⊗ₖ (1 : Matrix (Z → Fin q) (Z → Fin q) ℂ) := by
+  let eZ := outInEquiv q Z
+  let Aext : Matrix ({v : Fin L // v ∉ Z} → Fin q) ({v : Fin L // v ∉ Z} → Fin q) ℂ :=
+    fun σL τL ↦ H (eZ.symm (σL, fun _ ↦ q0)) (eZ.symm (τL, fun _ ↦ q0))
+  refine ⟨Aext, ?_⟩
+  ext ⟨σL, σZ⟩ ⟨τL, τZ⟩
+  change H (eZ.symm (σL, σZ)) (eZ.symm (τL, τZ)) =
+    Aext σL τL * (1 : Matrix (Z → Fin q) (Z → Fin q) ℂ) σZ τZ
+  rw [Matrix.one_apply]
+  by_cases hσZ : σZ = τZ
+  · subst hσZ
+    rw [ite_eq_left rfl, mul_one]
+    refine hH.2 _ _ _ _ ?_ ?_ ?_ ?_
+    · intro v hv
+      have hvZ : v ∉ Z := Finset.mem_compl.mp hv
+      simp [eZ, ManyBody.cutEquiv, hvZ]
+    · intro v hv
+      have hvZ : v ∉ Z := Finset.mem_compl.mp hv
+      simp [eZ, ManyBody.cutEquiv, hvZ]
+    · intro v hv
+      have hvZ : v ∈ Z := by simpa using hv
+      simp [eZ, ManyBody.cutEquiv, hvZ]
+    · intro v hv
+      have hvZ : v ∈ Z := by simpa using hv
+      simp [eZ, ManyBody.cutEquiv, hvZ]
+  · rw [ite_eq_right hσZ, mul_zero]
+    obtain ⟨v, hvne⟩ := Function.ne_iff.mp hσZ
+    refine hH.1 _ _ ⟨v.val, by simp [v.property], ?_⟩
+    simpa [eZ, ManyBody.cutEquiv, v.property] using hvne
+
+/-- A single-site product operator factors across the cut between `Z` and its complement. -/
+private theorem reindex_smul_singleSiteProductOp {L q : ℕ} (c : ℂ)
+    (O : Fin L → Matrix (Fin q) (Fin q) ℂ) (Z : Finset (Fin L)) :
+    (c • singleSiteProductOp O).reindex (outInEquiv q Z) (outInEquiv q Z) =
+      (c • singleSiteProductOp fun v : {v : Fin L // v ∉ Z} ↦ O v.val) ⊗ₖ
+        singleSiteProductOp fun v : Z ↦ O v.val := by
+  ext ⟨σL, σZ⟩ ⟨τL, τZ⟩
+  simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
+    Matrix.smul_apply, smul_eq_mul, singleSiteProductOp]
+  rw [mul_assoc]
+  congr 1
+  rw [← Finset.prod_mul_prod_compl Z, mul_comm, ← Finset.prod_coe_sort Z,
+    ← Finset.prod_coe_sort Zᶜ]
+  congr 1
+  · refine Fintype.prod_equiv (Equiv.subtypeEquivRight fun v ↦ Finset.mem_compl)
+      _ _ fun v ↦ ?_
+    have hv : v.val ∉ Z := Finset.mem_compl.mp v.property
+    simp [outInEquiv, ManyBody.cutEquiv, hv]
+    rfl
+  · refine Finset.prod_congr rfl fun v _ ↦ ?_
+    simp [outInEquiv, ManyBody.cutEquiv, v.property]
+
+/-- The product operator on `J` with factors `O v` at the sites of `Z` and matrix units at the
+collar sites `J \ Z`. -/
+private def collarOp {L q : ℕ} (J Z : Finset (Fin L)) (O : Fin L → Matrix (Fin q) (Fin q) ℂ)
+    (η θ : ↥(J \ Z) → Fin q) : Matrix (J → Fin q) (J → Fin q) ℂ :=
+  singleSiteProductOp fun v : J ↦
+    if hv : v.val ∈ Z then O v.val
+    else Matrix.single (η ⟨v.val, Finset.mem_sdiff.mpr ⟨v.property, hv⟩⟩)
+      (θ ⟨v.val, Finset.mem_sdiff.mpr ⟨v.property, hv⟩⟩) (1 : ℂ)
+
+private theorem collarOp_apply {L q : ℕ} {J Z : Finset (Fin L)} (hZJ : Z ⊆ J)
+    (O : Fin L → Matrix (Fin q) (Fin q) ℂ) (η θ : ↥(J \ Z) → Fin q) (σ τ : Fin L → Fin q) :
+    collarOp J Z O η θ (fun v ↦ σ v.val) (fun v ↦ τ v.val) =
+      (if η = (fun v ↦ σ v.val) ∧ θ = (fun v ↦ τ v.val) then 1 else 0) *
+        ∏ v : Z, O v.val (σ v.val) (τ v.val) := by
+  simp only [collarOp, singleSiteProductOp]
+  rw [← Fintype.prod_subtype_mul_prod_subtype (fun v : J ↦ v.val ∈ Z), mul_comm]
+  congr 1
+  · by_cases hmatch : η = (fun v ↦ σ v.val) ∧ θ = (fun v ↦ τ v.val)
+    · obtain ⟨rfl, rfl⟩ := hmatch
+      rw [ite_eq_left ⟨rfl, rfl⟩]
+      refine Finset.prod_eq_one fun v _ ↦ ?_
+      simp [v.property]
+    · rw [ite_eq_right hmatch]
+      have hex : ∃ v : ↥(J \ Z), ¬(η v = σ v.val ∧ θ v = τ v.val) := by
+        by_contra hall
+        push Not at hall
+        exact hmatch ⟨funext fun v ↦ (hall v).1, funext fun v ↦ (hall v).2⟩
+      obtain ⟨v, hv⟩ := hex
+      have hvJ : v.val ∈ J := (Finset.mem_sdiff.mp v.property).1
+      have hvZ : v.val ∉ Z := (Finset.mem_sdiff.mp v.property).2
+      refine Finset.prod_eq_zero (Finset.mem_univ ⟨⟨v.val, hvJ⟩, hvZ⟩) ?_
+      simp [hvZ, hv]
+  · let eJZ : {v : J // v.val ∈ Z} ≃ ↥Z :=
+      { toFun := fun v ↦ ⟨v.val.val, v.property⟩
+        invFun := fun z ↦ ⟨⟨z.val, hZJ z.property⟩, z.property⟩
+        left_inv := fun _ ↦ rfl
+        right_inv := fun _ ↦ rfl }
+    refine Fintype.prod_equiv eJZ _ _ fun v ↦ ?_
+    simp [v.property, eJZ]
+
 /-- **Positive side (`B = 1`) of the sharp dichotomy for ALVV Proposition 5.7:** under the exact
 hypotheses of `exists_common_physical_aeval_mpo_family_fin` with `B = 1`, there exists a common
 middle family of size `N ≤ D ^ 2` (in fact `N ≤ (k + 1) * q ^ (4 * ell + 4)`) whose members all
@@ -429,46 +583,14 @@ theorem exists_common_physical_aeval_mpo_family_fin_bond_one
   let Ofull : Fin L → Matrix (Fin q) (Fin q) ℂ := fun v ↦
     if hv : v ∈ Ksites then Ocore (eK.symm ⟨v, hv⟩) else 1
   have hPmid_eq : Pmid = c₀ • singleSiteProductOp Ofull := by
-    ext σ τ
-    simp only [Pmid, Mphys, Matrix.smul_apply, smul_eq_mul, singleSiteProductOp]
-    rw [ManyBody.place_apply]
-    by_cases hmatch : ∀ v : Fin L, v ∉ Ksites → σ v = τ v
-    · rw [ite_eq_left hmatch]
-      have hplace : ManyBody.placeAlong (X := fun _ : ↥Ksites ↦ Fin q)
-          eK.toEquiv.toEmbedding Mcore
-          (fun v : Ksites ↦ σ v.val) (fun v : Ksites ↦ τ v.val) =
-          Mcore (fun u ↦ σ (eK u)) (fun u ↦ τ (eK u)) := by
-        rw [ManyBody.placeAlong_apply]
-        have hall : ∀ v : Ksites,
-            (∀ u, eK.toEquiv.toEmbedding u ≠ v) → σ v.val = τ v.val :=
-          fun v hv ↦ absurd (eK.apply_symm_apply v) (hv (eK.symm v))
-        rw [ite_eq_left hall]
-        rfl
-      rw [hplace, hMcore_eq, Matrix.smul_apply, smul_eq_mul, singleSiteProductOp]
-      congr 1
-      rw [← Finset.prod_mul_prod_compl Ksites (fun v : Fin L ↦ Ofull v (σ v) (τ v))]
-      have hout : ∏ v ∈ Ksitesᶜ, Ofull v (σ v) (τ v) = 1 := by
-        refine Finset.prod_eq_one fun v hv ↦ ?_
-        have hv' : v ∉ Ksites := Finset.mem_compl.mp hv
-        simp [Ofull, hv', hmatch v hv']
-      rw [hout, mul_one, ← Finset.prod_coe_sort Ksites (fun v : Fin L ↦ Ofull v (σ v) (τ v))]
-      refine Fintype.prod_equiv eK.toEquiv _ _ fun u ↦ ?_
-      simp [Ofull]
-    · rw [ite_eq_right hmatch]
-      push Not at hmatch
-      obtain ⟨v₀, hv₀, hne⟩ := hmatch
-      have hzero : ∏ v : Fin L, Ofull v (σ v) (τ v) = 0 :=
-        Finset.prod_eq_zero (Finset.mem_univ v₀) (by simp [Ofull, hv₀, hne])
-      rw [hzero, mul_zero]
+    simp only [Pmid, Mphys, hMcore_eq]
+    exact place_placeAlong_smul_singleSiteProductOp eK.toEquiv c₀ Ocore
   let Collar : Finset (Fin L) := J \ Z
   let I := Fin (k + 1) × (↥Collar → Fin q) × (↥Collar → Fin q)
   let N := Fintype.card I
   let enum : I ≃ Fin N := Fintype.equivFin I
   let Widx : I → Matrix (J → Fin q) (J → Fin q) ℂ := fun ⟨r, η, θ⟩ ↦
-    singleSiteProductOp fun v : J ↦
-      if hv : v.val ∈ Z then Ofull v.val ^ r.val
-      else Matrix.single (η ⟨v.val, Finset.mem_sdiff.mpr ⟨v.property, hv⟩⟩)
-        (θ ⟨v.val, Finset.mem_sdiff.mpr ⟨v.property, hv⟩⟩) (1 : ℂ)
+    collarOp J Z (fun v ↦ Ofull v ^ r.val) η θ
   let W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ := fun idx ↦ Widx (enum.symm idx)
   have hcardN : N ≤ D ^ 2 := by
     have hcardI : N = (k + 1) * q ^ (2 * Collar.card) := by
@@ -485,28 +607,11 @@ theorem exists_common_physical_aeval_mpo_family_fin_bond_one
       (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2)) := by
     intro idx
     rcases hidx : enum.symm idx with ⟨r, η, θ⟩
-    let Osite : Fin ((b + ell + 1) - (a + ell)) → Matrix (Fin q) (Fin q) ℂ := fun u ↦
-      if hv : (eJ u).val ∈ Z then Ofull (eJ u).val ^ r.val
-      else Matrix.single (η ⟨(eJ u).val, Finset.mem_sdiff.mpr ⟨(eJ u).property, hv⟩⟩)
-        (θ ⟨(eJ u).val, Finset.mem_sdiff.mpr ⟨(eJ u).property, hv⟩⟩) (1 : ℂ)
-    have hfun :
-        (fun w : Fin ((b + ell + 1) - (a + ell)) → Fin (q * q) ↦ W idx
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).1)
-          (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w (eJ.symm v))).2)) =
-        (fun w ↦ singleSiteProductOp Osite
-          (fun u ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w u)).1)
-          (fun u ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w u)).2)) := by
-      funext w
-      simp only [W, hidx, Widx, singleSiteProductOp]
-      refine (Equiv.prod_comp eJ.toEquiv _).symm.trans ?_
-      refine Finset.prod_congr rfl fun u _ ↦ ?_
-      simp [Osite]
-    rw [hfun]
-    exact isOpenMPS_one_singleSiteProductOp Osite
+    simp only [W, hidx, Widx, collarOp]
+    exact isOpenMPS_one_singleSiteProductOp_equiv eJ.toEquiv _
   refine ⟨N, W, hcardN, hWbond, ?_⟩
   intro PL PR hPL hPR F P hP
-  let eZ : (Fin L → Fin q) ≃ (({v : Fin L // v ∉ Z} → Fin q) × (Z → Fin q)) :=
-    (ManyBody.cutEquiv β Z).trans (Equiv.prodComm _ _)
+  let eZ := outInEquiv q Z
   let Hext : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
     PL + PR + (∑ r : Fin (2 * ell), WL r) + (∑ r : Fin (2 * ell), WR r)
   have hsumF : ∑ t, F t = Hext + Pmid := by
@@ -529,55 +634,14 @@ theorem exists_common_physical_aeval_mpo_family_fin_bond_one
       sum_mem fun r _ ↦ (hright r).mono fun v hv ↦ by
         rw [Finset.mem_compl, mem_interval]; rw [mem_interval] at hv; omega
     exact add_mem (add_mem (add_mem hPL' hPR') hWL') hWR'
-  let q0 : Fin q := ⟨0, by omega⟩
-  let Aext : Matrix ({v : Fin L // v ∉ Z} → Fin q) ({v : Fin L // v ∉ Z} → Fin q) ℂ :=
-    fun σL τL ↦ Hext (eZ.symm (σL, fun _ ↦ q0)) (eZ.symm (τL, fun _ ↦ q0))
-  have hHext_cut :
-      Hext.reindex eZ eZ = Aext ⊗ₖ (1 : Matrix (Z → Fin q) (Z → Fin q) ℂ) := by
-    ext ⟨σL, σZ⟩ ⟨τL, τZ⟩
-    change Hext (eZ.symm (σL, σZ)) (eZ.symm (τL, τZ)) =
-      Aext σL τL * (1 : Matrix (Z → Fin q) (Z → Fin q) ℂ) σZ τZ
-    rw [Matrix.one_apply]
-    by_cases hσZ : σZ = τZ
-    · subst hσZ
-      rw [ite_eq_left rfl, mul_one]
-      refine hHext_supp.2 _ _ _ _ ?_ ?_ ?_ ?_
-      · intro v hv
-        have hvZ : v ∉ Z := Finset.mem_compl.mp hv
-        simp [eZ, ManyBody.cutEquiv, hvZ]
-      · intro v hv
-        have hvZ : v ∉ Z := Finset.mem_compl.mp hv
-        simp [eZ, ManyBody.cutEquiv, hvZ]
-      · intro v hv
-        have hvZ : v ∈ Z := by simpa using hv
-        simp [eZ, ManyBody.cutEquiv, hvZ]
-      · intro v hv
-        have hvZ : v ∈ Z := by simpa using hv
-        simp [eZ, ManyBody.cutEquiv, hvZ]
-    · rw [ite_eq_right hσZ, mul_zero]
-      obtain ⟨v, hvne⟩ := Function.ne_iff.mp hσZ
-      refine hHext_supp.1 _ _ ⟨v.val, by simp [v.property], ?_⟩
-      simpa [eZ, ManyBody.cutEquiv, v.property] using hvne
+  obtain ⟨Aext, hHext_cut⟩ := exists_reindex_eq_kronecker_one ⟨0, by omega⟩ hHext_supp
   let Bmid : Matrix ({v : Fin L // v ∉ Z} → Fin q) ({v : Fin L // v ∉ Z} → Fin q) ℂ :=
     c₀ • singleSiteProductOp (fun v : {v : Fin L // v ∉ Z} ↦ Ofull v.val)
   let PZ : Matrix (Z → Fin q) (Z → Fin q) ℂ :=
     singleSiteProductOp (fun v : Z ↦ Ofull v.val)
   have hPmid_cut : Pmid.reindex eZ eZ = Bmid ⊗ₖ PZ := by
-    ext ⟨σL, σZ⟩ ⟨τL, τZ⟩
-    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
-      Bmid, PZ, hPmid_eq, Matrix.smul_apply, smul_eq_mul, singleSiteProductOp]
-    rw [mul_assoc]
-    congr 1
-    rw [← Finset.prod_mul_prod_compl Z, mul_comm, ← Finset.prod_coe_sort Z,
-      ← Finset.prod_coe_sort Zᶜ]
-    congr 1
-    · refine Fintype.prod_equiv (Equiv.subtypeEquivRight fun v ↦ Finset.mem_compl)
-        _ _ fun v ↦ ?_
-      have hv : v.val ∉ Z := Finset.mem_compl.mp v.property
-      simp [eZ, ManyBody.cutEquiv, hv]
-      rfl
-    · refine Finset.prod_congr rfl fun v _ ↦ ?_
-      simp [eZ, ManyBody.cutEquiv, v.property]
+    rw [hPmid_eq]
+    exact reindex_smul_singleSiteProductOp c₀ Ofull Z
   let φ := Matrix.reindexAlgEquiv ℂ ℂ eZ
   have hH_cut :
       φ (∑ t, F t) =
@@ -626,32 +690,8 @@ theorem exists_common_physical_aeval_mpo_family_fin_bond_one
   have hWsplit (η θ : ↥Collar → Fin q) :
       Widx (r, η, θ) (fun v : J ↦ σ v.val) (fun v : J ↦ τ v.val) =
         (if η = η₀ ∧ θ = θ₀ then 1 else 0) *
-          ∏ v : Z, (Ofull v.val ^ r.val) (σ v.val) (τ v.val) := by
-    simp only [Widx, singleSiteProductOp]
-    rw [← Fintype.prod_subtype_mul_prod_subtype (fun v : J ↦ v.val ∈ Z), mul_comm]
-    congr 1
-    · by_cases hmatch : η = η₀ ∧ θ = θ₀
-      · rcases hmatch with ⟨rfl, rfl⟩
-        rw [ite_eq_left ⟨rfl, rfl⟩]
-        refine Finset.prod_eq_one fun v _ ↦ ?_
-        simp [v.property, η₀, θ₀]
-      · rw [ite_eq_right hmatch]
-        have hex : ∃ v : ↥Collar, ¬(η v = σ v.val ∧ θ v = τ v.val) := by
-          by_contra hall
-          push Not at hall
-          exact hmatch ⟨funext fun v ↦ (hall v).1, funext fun v ↦ (hall v).2⟩
-        obtain ⟨v, hv⟩ := hex
-        have hvJ : v.val ∈ J := (Finset.mem_sdiff.mp v.property).1
-        have hvZ : v.val ∉ Z := (Finset.mem_sdiff.mp v.property).2
-        refine Finset.prod_eq_zero (Finset.mem_univ ⟨⟨v.val, hvJ⟩, hvZ⟩) ?_
-        simp [hvZ, hv]
-    · let eJZ : {v : J // v.val ∈ Z} ≃ ↥Z :=
-        { toFun := fun v ↦ ⟨v.val.val, v.property⟩
-          invFun := fun z ↦ ⟨⟨z.val, hZJ z.property⟩, z.property⟩
-          left_inv := fun _ ↦ rfl
-          right_inv := fun _ ↦ rfl }
-      refine Fintype.prod_equiv eJZ _ _ fun v ↦ ?_
-      simp [v.property, eJZ]
+          ∏ v : Z, (Ofull v.val ^ r.val) (σ v.val) (τ v.val) :=
+    collarOp_apply hZJ (fun v ↦ Ofull v ^ r.val) η θ σ τ
   have hglueσ :
       glueZc (fun v : {v : Fin L // v ∉ J} ↦ σ v.val) η₀ = fun v ↦ σ v.val := by
     funext v

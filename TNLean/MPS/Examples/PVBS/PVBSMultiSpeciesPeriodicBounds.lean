@@ -247,13 +247,11 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
           ManyBody.IsGapped (Hring q η N).hamiltonian 0 (min 1 γ'))) := by
   classical
   intro NZ m e q' η'
-  refine ⟨(Fintype.card_subtype_le _).trans_eq (Fintype.card_fin n), fun j => (e j).property,
-    fun _ => rfl,
-    ⟨fun _ _ => hη.norm_eq_one _ _, fun _ _ => hη.conj_symm _ _, fun _ => hη.diag_eq_one _⟩,
-    fun N hN => ?_⟩
-  let : NeZero N := ⟨by omega⟩
   have hη' : IsPVBSExchangePhase η' :=
     ⟨fun _ _ => hη.norm_eq_one _ _, fun _ _ => hη.conj_symm _ _, fun _ => hη.diag_eq_one _⟩
+  refine ⟨(Fintype.card_subtype_le _).trans_eq (Fintype.card_fin n), fun j => (e j).property,
+    fun _ => rfl, hη', fun N hN => ?_⟩
+  let : NeZero N := ⟨by omega⟩
   let lift : Fin (m + 1) → Fin (n + 1) := pvbsNonzeroLift e
   have hlift_inj : Function.Injective lift := pvbsNonzeroLift_injective e
   have hlift_extP (a : Fin (m + 1)) : extP q (lift a) = extP q' a := extParam_pvbsNonzeroLift e a
@@ -404,11 +402,9 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
     · rw [dite_eq_left hσ]
       have h0eq : (hliftCfg_surj σ hσ).choose = 0 ↔ σ = 0 :=
         ⟨fun h0 => by
-            rw [← (hliftCfg_surj σ hσ).choose_spec, h0]; funext x; simp [liftCfg, lift,
-              pvbsNonzeroLift],
+            rw [← (hliftCfg_surj σ hσ).choose_spec, h0]; funext x; rfl,
          fun h0 => hliftCfg_inj (by
-            rw [(hliftCfg_surj σ hσ).choose_spec, h0]; funext x; simp [liftCfg, lift,
-              pvbsNonzeroLift])⟩
+            rw [(hliftCfg_surj σ hσ).choose_spec, h0]; funext x; rfl)⟩
       by_cases hs0 : σ = 0
       · rw [h0eq.mpr hs0, hs0]; simp
       · simp [hs0, mt h0eq.mp hs0]

@@ -457,7 +457,7 @@ private theorem mulVec_blockCfg_eq_sum {N W ℓ : ℕ} (hN : 4 * W + 2 * ℓ + 6
             hkL (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
           have h2 : ¬ (2 * W + 4 + ℓ ≤ k.val ∧ k.val ≤ 4 * W + 4 + ℓ) := fun h ↦
             hkR (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-          dsimp only [emb, p0, blockCfg]; split_ifs <;> omega
+          dsimp only [emb, p0, τ₀, blockCfg]; split_ifs <;> omega
         rw [hsame, hall k hkU]
   obtain ⟨k, hk, hne⟩ := hdiff
   rw [apply_eq_zero_of_mem_supportedOperators hM hk hne, zero_mul]
@@ -541,7 +541,7 @@ private theorem truncZOp_mulVec_simpsState_blockCfg {D N W ℓ : ℕ} [NeZero N]
       have h2 : ¬ (2 * W + 3 ≤ k.val ∧ k.val ≤ 2 * W + 2 + ℓ) := fun h ↦
         hkNot (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
       have hzero : blockCfg N W ℓ (fun _ ↦ 0) (fun _ ↦ 0) vT vB k = 0 := by
-        dsimp only [blockCfg]; split_ifs <;> first | omega | rfl
+        dsimp only [blockCfg]; split_ifs <;> omega
       rw [hzero]; simp [zSign]
   rw [hZprod]
   have hconj := simpsWordProd_conj_Z hS 0 vT 0
@@ -555,7 +555,7 @@ private theorem truncZOp_mulVec_simpsState_blockCfg {D N W ℓ : ℕ} [NeZero N]
       _ = (Z * simpsWordProd S 0 vT 0) * Zinv := by rw [← hconj]
   rw [← smul_eq_mul, ← Matrix.trace_smul, ← Matrix.smul_mul, ← Matrix.smul_mul,
     ← Matrix.mul_smul, hZ_pull]
-  simp only [Matrix.mul_assoc]
+  simp only [Z, Zinv, Matrix.mul_assoc]
 
 /-- The `CZ` phase of a configuration supported on the left endpoint arc is that of its word. -/
 private theorem czPhase_blockCfg_left {N W ℓ : ℕ} [NeZero N] (hN : 4 * W + 2 * ℓ + 6 ≤ N)
@@ -585,19 +585,19 @@ private theorem czPhase_blockCfg_left {N W ℓ : ℕ} [NeZero N] (hN : 4 * W + 2
     have hk' : ¬ (0 ≤ k.val ∧ k.val ≤ 2 * W + 1) := fun h ↦
       hkNot (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
     have h1 : blockCfg N W ℓ uL (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0) k = 0 := by
-      dsimp only [blockCfg]; split_ifs <;> first | omega | rfl
+      dsimp only [blockCfg]; split_ifs <;> omega
     rw [h1]; simp [czSign]
 
 /-- **Split-index charge rigidity.** Let `S` be a pinned-zero-spanning split-index tensor of
 length `ℓ` symmetric under `combinedFamily` with projective representation `ρ` of factor system
-`ω`. On a ring of `N ≥ 4 * W + 2 * ℓ + 6` sites (`W ≥ 1`), suppose `O_L` and `O_R` are supported
-on the disjoint endpoint arcs `ringArc N 1 (2 * W + 1)` and
+`ω`. On a ring of `N ≥ 4 * W + 2 * ℓ + 6` sites, suppose `O_L` and `O_R` are supported on
+the disjoint endpoint arcs `ringArc N 1 (2 * W + 1)` and
 `ringArc N (2 * W + 4 + ℓ) (4 * W + 4 + ℓ)` around `L = W + 1` and `R = 3 * W + 4 + ℓ`, satisfy
 `(O_L * O_R) *ᵥ simpsState S N = truncZOp N (ringArc N L R) *ᵥ simpsState S N`, and `O_L` has
 definite `∏ CZ` conjugation charge `U₂ * O_L = β • (O_L * U₂)`. Then `β` is rigidly equal to
 the commutator phase `ScalarCocycle.commPhase ω zmod2SqGenZ zmod2SqGenCZ`.
 Source: `arXiv:2404.15883`, Sections 3.4 and 3.4.4. -/
-theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N] (hD : 0 < D) (hW : 1 ≤ W)
+theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N] (hD : 0 < D)
     (hN : 4 * W + 2 * ℓ + 6 ≤ N)
     {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ}
     {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
@@ -674,6 +674,9 @@ theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N] (hD 
           simp only [hk, ↓reduceIte, mkCfg, blockCfg]; split_ifs <;> omega
       rw [hmid, hOR_indep uL uR vT vB]
       exact congrArg (· * cR uR) (apply_blockCfg_left_eq hOL uL vT vB)
+    change ∑ p : (Fin (2 * W + 1) → Fin 2) × (Fin (2 * W + 1) → Fin 2),
+      (O_L * O_R) (mkCfg s0 s0 vT vB) (mkCfg p.1 p.2 vT vB) *
+        simpsState S N (mkCfg p.1 p.2 vT vB) = _
     simp only [hprod_entry, hstate_fac, Fintype.sum_prod_type]
     simp only [Q_L, Q_R, Finset.sum_mul, Finset.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
       Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]

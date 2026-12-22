@@ -71,6 +71,7 @@ theorem leftRank_rectangularSandwich_le [Finite α]
     (B : Matrix (Fin D) (Fin E) ℂ) :
     ℓ[fun ij => A * U ij * B] ≤ ℓ[U] := by
   classical
+  cases nonempty_fintype α
   rw [leftRank, sourceCutM₂_rectangularSandwich]
   exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
 
@@ -100,6 +101,7 @@ theorem rightRank_rectangularSandwich_le [Finite α]
     (B : Matrix (Fin D) (Fin E) ℂ) :
     r[fun ij => A * U ij * B] ≤ r[U] := by
   classical
+  cases nonempty_fintype α
   rw [rightRank, sourceCutM₁_rectangularSandwich]
   exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
 

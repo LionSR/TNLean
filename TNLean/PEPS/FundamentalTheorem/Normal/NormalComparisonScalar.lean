@@ -191,13 +191,6 @@ theorem exists_normalAbsorbedGaugeFamily
   choose X hX using hsel
   exact ⟨X, fun e σ N => hX e X rfl σ N⟩
 
-/-! ### The two degenerate comparison regions
-
-The empty region and the full vertex set have no boundary edges, so their
-blocked tensors are a counting constant and the closed state coefficient
-respectively; in both cases the comparison proportionality holds with
-scalar `1`. -/
-
 /-! ### The per-vertex scalar from the one-site comparison -/
 
 open scoped Classical in

@@ -257,6 +257,127 @@ theorem nonneg_of_sum_map_natCast_le_mul {α : Type*} {l : List α} {f : α → 
     obtain ⟨a, -, rfl⟩ := List.mem_map.1 hy
     positivity).trans h) hx
 
+/-- The event of the change `t` of a protocol whose changes `1, …, n` follow the schedule; the
+root square is assigned to the other changes. -/
+private def eventAt (large : DyadicSquare k → Bool) (t : ℕ) : ProtocolEvent k :=
+  if h : 0 < t ∧ t - 1 < (protocolSchedule k large).length then
+    ((protocolSchedule k large)[t - 1]'h.2).1 else .inl (rootSquare k)
+
+/-- The square repainted by the change `t` of such a protocol, if there is one. -/
+private def repaintedSquareAt (large : DyadicSquare k → Bool) (t : ℕ) : Option (ℕ × ℕ × ℕ) :=
+  if 0 < t ∧ t - 1 < (protocolSchedule k large).length then
+    Sum.elim (fun S => some S.toTriple) (fun _ => none) (eventAt large t) else none
+
+private theorem eventAt_eq {large : DyadicSquare k → Bool} {t : ℕ}
+    (h : 0 < t ∧ t - 1 < (protocolSchedule k large).length) :
+    eventAt large t = ((protocolSchedule k large)[t - 1]'h.2).1 := by
+  rw [eventAt, dite_eq_left h]
+
+private theorem repaintedSquareAt_eq_some_iff {large : DyadicSquare k → Bool} {t : ℕ}
+    {S : ℕ × ℕ × ℕ} : repaintedSquareAt large t = some S ↔
+      (0 < t ∧ t - 1 < (protocolSchedule k large).length) ∧
+        ∃ T : DyadicSquare k, eventAt large t = .inl T ∧ T.toTriple = S := by
+  unfold repaintedSquareAt
+  split_ifs with h
+  · rcases eventAt large t with T | J <;> simp [h]
+  · simp [h]
+
+private theorem exists_hierarchySquare_of_repaintedSquareAt {L : ℕ} (hN : paddedSide L = 2 ^ k)
+    {large : DyadicSquare k → Bool} {t : ℕ} {S : ℕ × ℕ × ℕ}
+    (hS : repaintedSquareAt large t = some S) :
+    ∃ S' : HierarchySquare (paddedSide L), S'.val = S ∧ 2 ^ S.1 < paddedSide L := by
+  obtain ⟨h, T, hT, rfl⟩ := repaintedSquareAt_eq_some_iff.1 hS
+  have hsch : (.inl T : ProtocolEvent k) ∈ eventSchedule k := by
+    rw [← hT, eventAt_eq h]
+    obtain ⟨a, ha, hx⟩ := List.mem_flatMap.1 (List.getElem_mem (l := protocolSchedule k large) h.2)
+    obtain ⟨_, -, hx⟩ := List.mem_map.1 hx
+    rw [← hx]
+    exact ha
+  have hTk : (T.1 : ℕ) < k := mem_eventSchedule.1 hsch
+  refine ⟨⟨T.toTriple, by rw [hN]; exact (protocolPlacement_inGrid k) (.inl T)⟩, rfl, ?_⟩
+  change 2 ^ (T.1 : ℕ) < paddedSide L
+  rw [hN]
+  exact Nat.pow_lt_pow_right (by norm_num) hTk
+
+/-- The changes that repaint a square form a segment. -/
+private theorem repaintedSquareAt_eq_some_of_le {large : DyadicSquare k → Bool} {t₁ t t₂ : ℕ}
+    {S : ℕ × ℕ × ℕ} (h₁ : t₁ ≤ t) (h₂ : t ≤ t₂) (hS₁ : repaintedSquareAt large t₁ = some S)
+    (hS₂ : repaintedSquareAt large t₂ = some S) : repaintedSquareAt large t = some S := by
+  obtain ⟨g₁, T, hT, rfl⟩ := repaintedSquareAt_eq_some_iff.1 hS₁
+  obtain ⟨g₂, T', hT', hTT⟩ := repaintedSquareAt_eq_some_iff.1 hS₂
+  obtain rfl := DyadicSquare.toTriple_injective k hTT
+  have ht : 0 < t ∧ t - 1 < (protocolSchedule k large).length := ⟨by omega, by omega⟩
+  rw [eventAt_eq g₁] at hT
+  rw [eventAt_eq g₂] at hT'
+  exact repaintedSquareAt_eq_some_iff.2 ⟨ht, _, (eventAt_eq ht).trans
+    (protocolSchedule_fst_eq_of_le large (by omega) (by omega) g₂.2 hT hT'), rfl⟩
+
+/-- If the middle circuits of a chain have at most one nonprivate gate, with participants in `S`,
+and are bounded, and its first and last circuits have no nonprivate gate, then every stage has
+these properties. -/
+private theorem chainStep_bounds {P : Type} [DecidableEq P] {A Z : P → Type} {B : ℕ → P → Type}
+    [∀ p, Fintype (A p)] [∀ p, DecidableEq (A p)] [∀ t p, Fintype (B t p)]
+    [∀ t p, DecidableEq (B t p)] [∀ p, Fintype (Z p)] [∀ p, DecidableEq (Z p)] {n r K : ℕ}
+    {c₀ : OriginalCircuit A (B 0)} {c : ∀ t, OriginalCircuit (B t) (B (t + 1))}
+    {e : OriginalCircuit (B n) Z} (S : ℕ → Set P) (h₀ : c₀.nonprivateCount = 0)
+    (hc : ∀ t < n, (c t).nonprivateCount ≤ 1 ∧
+      (∀ g, (↑((c t).participants g) : Set P) ⊆ S (t + 1)) ∧
+      (c t).IsExpansionBounded r K ∧ (c t).IsMonomialBounded K ∧ (c t).IsSourceBounded r)
+    (he : e.nonprivateCount = 0) (t : ℕ) :
+    (chainStep c₀ c e t).nonprivateCount ≤ 1 ∧
+      (¬(0 < t ∧ t ≤ n) → (chainStep c₀ c e t).nonprivateCount = 0) ∧
+      (∀ g, (↑((chainStep c₀ c e t).participants g) : Set P) ⊆ S t) ∧
+      (chainStep c₀ c e t).IsExpansionBounded r K ∧ (chainStep c₀ c e t).IsMonomialBounded K ∧
+      (chainStep c₀ c e t).IsSourceBounded r := by
+  let Q : ℕ → ∀ (X Y : P → Type) [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
+      [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)], OriginalCircuit X Y → Prop :=
+    fun t _ _ _ _ _ _ w => w.nonprivateCount ≤ 1 ∧
+      (¬(0 < t ∧ t ≤ n) → w.nonprivateCount = 0) ∧
+      (∀ g, (↑(w.participants g) : Set P) ⊆ S t) ∧
+      w.IsExpansionBounded r K ∧ w.IsMonomialBounded K ∧ w.IsSourceBounded r
+  have hzero : ∀ t (X Y : P → Type) [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
+      [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] (w : OriginalCircuit X Y),
+      w.nonprivateCount = 0 → Q t X Y w := fun t X Y _ _ _ _ w hw =>
+    ⟨hw.trans_le zero_le_one, fun _ => hw,
+      fun g ↦ ((isEmpty_nonprivateLocations_of_nonprivateCount_eq_zero hw).false g).elim,
+      isExpansionBounded_of_nonprivateCount_eq_zero hw _ _,
+      isMonomialBounded_of_nonprivateCount_eq_zero hw _,
+      isSourceBounded_of_nonprivateCount_eq_zero hw _⟩
+  exact chainStep_induction Q
+    (fun t _ _ _ _ _ _ _ _ _ _ _ _ w hX hY h => ⟨by simpa using h.1, fun ht => by
+        simpa using h.2.1 ht,
+      forall_participants_castSystems (Q := fun D ↦ (↑D : Set P) ⊆ S t) w hX hY h.2.2.1,
+      (isExpansionBounded_castSystems w hX hY).mpr h.2.2.2.1,
+      (isMonomialBounded_castSystems w hX hY).mpr h.2.2.2.2.1,
+      (isSourceBounded_castSystems w hX hY).mpr h.2.2.2.2.2⟩)
+    (hzero 0 _ _ c₀ h₀)
+    (fun t ht => ⟨(hc t ht).1, fun h => absurd ⟨Nat.succ_pos t, ht⟩ h, (hc t ht).2⟩)
+    (hzero _ _ _ e he) (fun t _ => hzero _ _ _ _ rfl) t
+
+/-- When every stage has at most one gate, at most one gate belongs to each change. -/
+private theorem card_sigma_fiber_le_one {m n : ℕ} {Γ : Fin m → Type*} [Fintype (Σ i, Γ i)]
+    (hΓ : ∀ i, Subsingleton (Γ i)) (hpos : ∀ γ : Σ i, Γ i, 0 < (γ.1 : ℕ))
+    (f : (Σ i, Γ i) → Fin n) (hf : ∀ γ, (f γ : ℕ) = γ.1 - 1) (t : Fin n) :
+    #{γ | f γ = t} ≤ 1 := by
+  refine card_le_one.2 fun γ hγ γ' hγ' => ?_
+  simp only [mem_filter, mem_univ, true_and, Fin.ext_iff, hf] at hγ hγ'
+  have h1 := hpos γ
+  have h2 := hpos γ'
+  obtain ⟨i, g⟩ := γ
+  obtain ⟨i', g'⟩ := γ'
+  obtain rfl : i = i' := Fin.ext (by dsimp only at hγ hγ' h1 h2; omega)
+  rw [(hΓ i).elim g g']
+
+/-- The reference vectors of equal lists of frames agree along the identification of their
+registers. -/
+private theorem castVector_framesRef {L q : ℕ} [NeZero q]
+    (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)))
+    {Fs₁ Fs₂ : List (Frame (cellCenterPos L) q (ProtocolParty k))} (h : Fs₁ = Fs₂) :
+    castVector (congrArg (framesSystem q (cellCenterPos L) · fun _ ↦ Unit) h) (framesRef Ω Fs₁) =
+      framesRef Ω Fs₂ := by
+  subst h
+  rfl
+
 set_option maxHeartbeats 400000 in
 -- The assembled protocol is compared with its chain of stages field by field.
 /-- **A protocol from a bounded trajectory of sheets.** Let `L ≥ 2` and `L ≤ 2 ^ k < 2 L`, let
@@ -308,8 +429,7 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
     ∃ D : DyadicProtocol L q (ProtocolParty k),
       D.IsDistributionProtocol Ω C_N C_K C_E (64 * 189) kK r := by
   classical
-  set sch := protocolSchedule k large with hsch
-  set n := sch.length with hn
+  set n := (protocolSchedule k large).length with hn
   -- the initial reference vector is the product of the vectors of the copies held by the parties
   have hcard : ∀ F ∈ st 0, ∀ p ≠ holder F, Fintype.card (F.system p) = 1 := fun F hF p hp ↦
     Frame.card_system_eq_one_of_holes_eq_nil (hraw F hF) (hown F hF) hp
@@ -317,10 +437,9 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
     fun p ↦ heldRef Ω holder p (st 0)
   have hφ1 : ∀ p, ‖φ p‖ = 1 := fun p ↦ norm_heldRef Ω holder p (st 0) hcard fun F hF ↦ by
     rw [F.norm_regRef, F.norm_refVec_of_holes_eq_nil (hraw F hF), hΩ]
-  have hφ : (WithLp.toLp 2 (productVector fun p x ↦ φ p x) :
-      EuclideanSpace ℂ (Config (framesSystem q (cellCenterPos L) (st 0) fun _ ↦ Unit))) =
-      framesRef Ω (st 0) :=
-    toLp_productVector_heldRef Ω holder (st 0) hcard
+  let x₀ : EuclideanSpace ℂ (Config (framesSystem q (cellCenterPos L) (st 0) fun _ ↦ Unit)) :=
+    WithLp.toLp 2 (productVector fun p x ↦ φ p x)
+  have hφ : x₀ = framesRef Ω (st 0) := toLp_productVector_heldRef Ω holder (st 0) hcard
   have hinj : Function.Injective M.owner := fun v w h => by
     rw [hMown, hMown] at h
     exact unitSquare_injective hkL (Sum.inl_injective h)
@@ -338,8 +457,6 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
   have hN : paddedSide L = 2 ^ k :=
     le_antisymm (paddedSide_le_of_le_pow hkL) (pow_le_paddedSide hk2)
   let c₀ := OriginalCircuit.done (framesSystem q (cellCenterPos L) (st 0) fun _ ↦ Unit)
-  let x₀ : EuclideanSpace ℂ (Config (framesSystem q (cellCenterPos L) (st 0) fun _ ↦ Unit)) :=
-    WithLp.toLp 2 (productVector fun p x ↦ φ p x)
   let D : DyadicProtocol L q (ProtocolParty k) :=
     { placement := protocolPlacement k
       changes := n + 2
@@ -366,49 +483,21 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
       finalSystemEquiv := fun p ↦
         Equiv.cast (congrFun (chainSystem_succ_of_lt (Nat.lt_succ_self n)) p)
       squareParty := protocolSquareParty hN
-      repaintingSquare := fun t => if h : 0 < t ∧ t - 1 < n then
-        Sum.elim (fun S => some S.toTriple) (fun _ => none) (sch[t - 1]'h.2).1 else none
+      repaintingSquare := repaintedSquareAt large
       frames := fun t => st (t - 1) }
   let _ : ∀ t p, Fintype (D.system t p) := D.fintype_system
   let _ : ∀ t p, DecidableEq (D.system t p) := D.decidableEq_system
-  -- the event of each change of the protocol
-  let ev : ℕ → ProtocolEvent k := fun t =>
-    if h : 0 < t ∧ t - 1 < n then (sch[t - 1]'h.2).1 else .inl (rootSquare k)
-  have hev : ∀ t (ht : t < n), ev (t + 1) = (sch[t]'ht).1 := fun t ht => by
-    simp only [ev, Nat.add_sub_cancel, Nat.succ_pos, ht, and_self, dite_true]
   -- the properties of every change
-  have hQ := chainStep_induction (c₀ := c₀) (c := c) (e := e)
-    (fun t _ _ _ _ _ _ w => w.nonprivateCount ≤ 1 ∧
-      (¬(0 < t ∧ t ≤ n) → w.nonprivateCount = 0) ∧
-      (∀ g, (↑(w.participants g) : Set (ProtocolParty k)) ⊆ {p | EventUses (ev t) p}) ∧
-      w.IsExpansionBounded r K ∧ w.IsMonomialBounded K ∧ w.IsSourceBounded r)
-    (fun t _ _ _ _ _ _ _ _ _ _ _ _ w hX hY h => ⟨by simpa using h.1, fun ht => by
-        simpa using h.2.1 ht,
-      forall_participants_castSystems
-        (Q := fun D ↦ (↑D : Set (ProtocolParty k)) ⊆ {p | EventUses (ev t) p}) w hX hY h.2.2.1,
-      (isExpansionBounded_castSystems w hX hY).mpr h.2.2.2.1,
-      (isMonomialBounded_castSystems w hX hY).mpr h.2.2.2.2.1,
-      (isSourceBounded_castSystems w hX hY).mpr h.2.2.2.2.2⟩)
-    ⟨zero_le_one, fun _ => rfl,
-      fun g ↦ ((isEmpty_nonprivateLocations_of_nonprivateCount_eq_zero (w := c₀) rfl).false g).elim,
-      isExpansionBounded_of_nonprivateCount_eq_zero rfl _ _,
-      isMonomialBounded_of_nonprivateCount_eq_zero rfl _,
-      isSourceBounded_of_nonprivateCount_eq_zero rfl _⟩
-    (fun t ht => ⟨(hc t ht).nonprivateCount_le, fun h => absurd ⟨Nat.succ_pos t, ht⟩ h,
-      fun g => by rw [hev t ht]; exact (hc t ht).participants_subset g,
-      (hc t ht).isExpansionBounded, (hc t ht).isMonomialBounded, hsrc t ht⟩)
-    ⟨he0.trans_le zero_le_one, fun _ => he0,
-      fun g ↦ ((isEmpty_nonprivateLocations_of_nonprivateCount_eq_zero he0).false g).elim,
-      isExpansionBounded_of_nonprivateCount_eq_zero he0 _ _,
-      isMonomialBounded_of_nonprivateCount_eq_zero he0 _,
-      isSourceBounded_of_nonprivateCount_eq_zero he0 _⟩
-    (fun t _ => ⟨zero_le_one, fun _ => rfl,
-      fun g ↦ ((isEmpty_nonprivateLocations_of_nonprivateCount_eq_zero
-        (w := OriginalCircuit.done (physicalSystem d (readoutPrivate M Fs fun _ ↦ Unit)))
-        rfl).false g).elim,
-      isExpansionBounded_of_nonprivateCount_eq_zero rfl _ _,
-      isMonomialBounded_of_nonprivateCount_eq_zero rfl _,
-      isSourceBounded_of_nonprivateCount_eq_zero rfl _⟩)
+  have hQ := chainStep_bounds (c₀ := c₀) (c := c) (e := e) (r := r) (K := K)
+    (fun t => {p | EventUses (eventAt large t) p}) rfl
+    (fun t ht => ⟨(hc t ht).nonprivateCount_le,
+      fun g => by rw [eventAt_eq ⟨Nat.succ_pos t, ht⟩]; exact (hc t ht).participants_subset g,
+      (hc t ht).isExpansionBounded, (hc t ht).isMonomialBounded, hsrc t ht⟩) he0
+  -- the gates of the protocol belong to the changes of the schedule
+  have hgate : ∀ t, (D.step t).nonprivateLocations → 0 < t ∧ t - 1 < n := fun t g => by
+    by_contra h
+    have h' : ¬(0 < t ∧ t ≤ n) := fun h' => h ⟨h'.1, by omega⟩
+    exact (isEmpty_nonprivateLocations_of_nonprivateCount_eq_zero ((hQ t).2.1 h')).false g
   -- an additional party is the placeholder of a non-root square, used only by its repainting
   have hadd : ∀ p, p ∉ Set.range D.squareParty → ∃ S : HierarchySquare (paddedSide L),
       2 ^ S.val.1 < paddedSide L ∧
@@ -422,63 +511,16 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
     · change 2 ^ (R.val.1 : ℕ) < paddedSide L
       rw [hN]
       exact Nat.pow_lt_pow_right (by norm_num) R.property
-    · have hu : ev t = .inl R.val := (hQ t).2.2.1 g (mem_coe.2 hg)
-      have ht : 0 < t ∧ t - 1 < n := by
-        by_contra h
-        have h' : ¬(0 < t ∧ t ≤ n) := fun h' => h ⟨h'.1, by omega⟩
-        exact (isEmpty_nonprivateLocations_of_nonprivateCount_eq_zero ((hQ t).2.1 h')).false g
-      simp only [ev, ht, and_self, dite_true] at hu
-      change (if h : 0 < t ∧ t - 1 < n then _ else none) = _
-      simp only [ht, and_self, dite_true, hu, Sum.elim_inl]
-  -- a change recorded as a repainting change of `S` is a change of the repainting event of `S`
-  have hrs : ∀ t S, D.repaintingSquare t = some S → ∃ h : 0 < t ∧ t - 1 < n,
-      ∃ T : DyadicSquare k, (sch[t - 1]'h.2).1 = .inl T ∧ T.toTriple = S := by
-    intro t S hS
-    change (if h : 0 < t ∧ t - 1 < n then _ else none) = _ at hS
-    split_ifs at hS with h
-    refine ⟨h, ?_⟩
-    rcases he : (sch[t - 1]'h.2).1 with T | J
-    · rw [he] at hS
-      exact ⟨T, rfl, Option.some_injective _ hS⟩
-    · rw [he] at hS
-      exact absurd hS (by simp)
-  have hrs_mem : ∀ t S, D.repaintingSquare t = some S →
-      ∃ S' : HierarchySquare (paddedSide L), S'.val = S ∧ 2 ^ S.1 < paddedSide L := by
-    intro t S hS
-    obtain ⟨h, T, hT, rfl⟩ := hrs t S hS
-    have hsch : (.inl T : ProtocolEvent k) ∈ eventSchedule k := by
-      rw [← hT]
-      obtain ⟨a, ha, hx⟩ := List.mem_flatMap.1 (List.getElem_mem (l := sch) h.2)
-      obtain ⟨_, -, hx⟩ := List.mem_map.1 hx
-      rw [← hx]
-      exact ha
-    have hTk : (T.1 : ℕ) < k := mem_eventSchedule.1 hsch
-    refine ⟨⟨T.toTriple, by rw [hN]; exact (protocolPlacement_inGrid k) (.inl T)⟩, rfl, ?_⟩
-    change 2 ^ (T.1 : ℕ) < paddedSide L
-    rw [hN]
-    exact Nat.pow_lt_pow_right (by norm_num) hTk
-  have hrs_segment : ∀ S t₁ t t₂, t₁ ≤ t → t ≤ t₂ → D.repaintingSquare t₁ = some S →
-      D.repaintingSquare t₂ = some S → D.repaintingSquare t = some S := by
-    intro S t₁ t t₂ h₁ h₂ hS₁ hS₂
-    obtain ⟨g₁, T, hT, rfl⟩ := hrs t₁ S hS₁
-    obtain ⟨g₂, T', hT', hTT⟩ := hrs t₂ _ hS₂
-    obtain rfl := DyadicSquare.toTriple_injective k hTT
-    have ht : 0 < t ∧ t - 1 < n := ⟨by omega, by omega⟩
-    have hm := protocolSchedule_fst_eq_of_le large (i := t₁ - 1) (m := t - 1) (by omega)
-      (by omega) g₂.2 hT hT'
-    change (if h : 0 < t ∧ t - 1 < n then _ else none) = _
-    simp only [ht, and_self, dite_true]
-    rw [hm]
-    rfl
+    · exact repaintedSquareAt_eq_some_iff.2 ⟨hgate t g, R.val, (hQ t).2.2.1 g (mem_coe.2 hg), rfl⟩
   have hrs_near : ∀ t < D.changes, ∀ S, D.repaintingSquare t = some S →
       ∀ g, ∀ p ∈ (D.step t).participants g,
         S.1 ≤ D.placement.scale p + 1 ∧ D.placement.scale p ≤ S.1 + 1 ∧
           Nat.dist (D.placement.anchor p).1 (dyadicAnchor S.1 S.2.1) ≤ 64 * 189 * 2 ^ S.1 ∧
           Nat.dist (D.placement.anchor p).2 (dyadicAnchor S.1 S.2.2) ≤ 64 * 189 * 2 ^ S.1 := by
     intro t _ S hS g p hp
-    obtain ⟨h, T, hT, rfl⟩ := hrs t S hS
-    have hu : EventUses (ev t) p := (hQ t).2.2.1 g (mem_coe.2 hp)
-    simp only [ev, h, and_self, dite_true, hT] at hu
+    obtain ⟨-, T, hT, rfl⟩ := repaintedSquareAt_eq_some_iff.1 hS
+    have hu : EventUses (eventAt large t) p := (hQ t).2.2.1 g (mem_coe.2 hp)
+    rw [hT] at hu
     obtain ⟨h1, h2, h3, h4⟩ := near_of_eventUses_repaint hu
     have hpow : 6 * 2 ^ (T.1 : ℕ) ≤ 64 * 189 * 2 ^ (T.1 : ℕ) :=
       Nat.mul_le_mul_right _ (by norm_num)
@@ -518,27 +560,15 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
   have hL0 : (0 : ℝ) < L := by linarith
   have hC0 : 0 ≤ C_N := by linarith
   have hCE : 0 ≤ C_E := nonneg_of_sum_map_natCast_le_mul hholes (by positivity)
-  -- the gates of the protocol belong to the changes of the schedule
-  have hgate : ∀ γ : D.Gate, 0 < (γ.1 : ℕ) ∧ (γ.1 : ℕ) - 1 < n := fun γ => by
-    by_contra h
-    have h' : ¬(0 < (γ.1 : ℕ) ∧ (γ.1 : ℕ) ≤ n) := fun h' => h ⟨h'.1, by omega⟩
-    exact (isEmpty_nonprivateLocations_of_nonprivateCount_eq_zero ((hQ γ.1).2.1 h')).false γ.2
-  let chg : D.Gate → Fin n := fun γ => ⟨(γ.1 : ℕ) - 1, (hgate γ).2⟩
-  have hchg : ∀ t, #{γ | chg γ = t} ≤ 1 := fun t => by
-    refine card_le_one.2 fun γ hγ γ' hγ' => ?_
-    simp only [mem_filter, mem_univ, true_and, chg, Fin.ext_iff] at hγ hγ'
-    obtain ⟨⟨i, hi⟩, g⟩ := γ
-    obtain ⟨⟨i', hi'⟩, g'⟩ := γ'
-    have h1 := (hgate ⟨⟨i, hi⟩, g⟩).1
-    have h2 := (hgate ⟨⟨i', hi'⟩, g'⟩).1
-    dsimp only at hγ hγ' h1 h2
-    obtain rfl : i = i' := by omega
-    have hsub : Subsingleton (D.step i).nonprivateLocations :=
-      Fintype.card_le_one_iff_subsingleton.1
-        ((card_nonprivateLocations _).trans_le (hQ i).1)
-    rw [Subsingleton.elim g g']
+  let chg : D.Gate → Fin n := fun γ => ⟨(γ.1 : ℕ) - 1, (hgate γ.1 γ.2).2⟩
+  have hchg : ∀ t, #{γ | chg γ = t} ≤ 1 :=
+    card_sigma_fiber_le_one (fun i => Fintype.card_le_one_iff_subsingleton.1
+      ((card_nonprivateLocations _).trans_le (hQ i).1)) (fun γ => (hgate γ.1 γ.2).1) chg
+      fun _ => rfl
   refine ⟨D, ⟨?_, ?_, fun j r s => (protocolPlacement_blockBounded k j r s).trans (by norm_num),
-    protocolSquareParty_injective hN, fun _ => rfl, hadd, hrs_mem, hrs_segment, hrs_near, hinit,
+    protocolSquareParty_injective hN, fun _ => rfl, hadd,
+    fun _ _ hS => exists_hierarchySquare_of_repaintedSquareAt hN hS,
+    fun _ _ _ _ h₁ h₂ hS₁ hS₂ => repaintedSquareAt_eq_some_of_le h₁ h₂ hS₁ hS₂, hrs_near, hinit,
     ?_, fun t _ => (hQ t).1.trans (by norm_num), fun t _ g => ?_,
     fun t _ => isMonomialBounded_mono _ (hQ t).2.2.2.2.1 (Nat.le_floor (by exact_mod_cast hK)),
     fun t _ => isExpansionBounded_mono _ (hQ t).2.2.2.1 le_rfl hK, fun p => ?_,
@@ -556,52 +586,29 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
     push_cast
     nlinarith
   · exact (card_le_card fun p hp => by
-      simpa using (hQ t).2.2.1 g (mem_coe.2 hp)).trans ((card_eventUses_le (ev t)).trans
+      simpa using (hQ t).2.2.1 g (mem_coe.2 hp)).trans ((card_eventUses_le (eventAt large t)).trans
         (by norm_num))
   · rw [DyadicProtocol.participation_eq_card]
     exact participation_le_of_schedule chg hchg p _ fun γ hγ => by
       have h := (hQ γ.1).2.2.1 γ.2 hγ
-      have hg := hgate γ
-      have : ev γ.1 = (sch[chg γ]).1 := by
-        simp only [ev, chg, hg, and_self, dite_true, Fin.getElem_fin]
-      rwa [this] at h
+      rwa [eventAt_eq (hgate γ.1 γ.2)] at h
   · have h := EventUses.anchor_dist_le ((hQ t).2.2.1 g hp) ((hQ t).2.2.1 g hp')
     exact ⟨h.1.trans (Nat.mul_le_mul_right _ (by norm_num)),
       h.2.trans (Nat.mul_le_mul_right _ (by norm_num))⟩
-  · have h₀ : ‖toEuclideanLin c₀.op x₀ - framesRef Ω (st 0)‖ ≤
-        (fun t => if 0 < t ∧ t ≤ n then ε else 0) 0 := by
-      have hx : x₀ = framesRef Ω (st 0) := hφ
-      simp only [c₀, OriginalCircuit.op_done, Matrix.toLpLin_one, LinearMap.id_apply, hx,
-        sub_self, norm_zero, lt_irrefl, false_and, ite_false, le_refl]
-    have hc' : ∀ t < n, ‖toEuclideanLin (c t).op (framesRef Ω (st t)) - framesRef Ω (st (t + 1))‖
-        ≤ (fun t => if 0 < t ∧ t ≤ n then ε else 0) (t + 1) := fun t ht => by
-      simp only [Nat.succ_pos, true_and, show t + 1 ≤ n from ht, ite_true]
-      exact (hc t ht).norm_op_sub_le
-    have he' : ‖toEuclideanLin e.op (framesRef Ω (st n)) - toEuclideanLin e.op (framesRef Ω (st n))‖
-        ≤ (fun t => if 0 < t ∧ t ≤ n then ε else 0) (n + 1) := by
-      simp
-    have hid : ∀ t, n < t → 0 ≤ (fun t => if 0 < t ∧ t ≤ n then ε else 0) (t + 1) :=
-      fun t ht => by simp [show ¬t + 1 ≤ n by omega]
-    have key := norm_chainStep_op_sub_le (c₀ := c₀) (c := c) (e := e) (x₀ := x₀)
+  · have hδ : 0 ≤ C_E / (L : ℝ) ^ 20 := div_nonneg hCE (by positivity)
+    refine norm_chainStep_op_sub_le (c₀ := c₀) (c := c) (e := e) (x₀ := x₀)
       (y := fun t => framesRef Ω (st t)) (z := toEuclideanLin e.op (framesRef Ω (st n)))
-      (fun t => if 0 < t ∧ t ≤ n then ε else 0) h₀ hc' he' hid t
-    have hb : (fun t => if 0 < t ∧ t ≤ n then ε else 0) t ≤ C_E / (L : ℝ) ^ 20 := by
-      dsimp only
-      split_ifs
-      exacts [hεC, div_nonneg hCE (by positivity)]
-    exact key.trans hb
+      (fun _ => C_E / (L : ℝ) ^ 20) ?_ (fun t ht => (hc t ht).norm_op_sub_le.trans hεC)
+      (by simpa using hδ) (fun _ _ => hδ) t
+    simpa only [c₀, OriginalCircuit.op_done, Matrix.toLpLin_one, LinearMap.id_apply, hφ, sub_self,
+      norm_zero] using hδ
   · refine D.exists_reference_changes_of_readoutCircuit M Fs (fun _ ↦ Unit) hinj hM
       (fun v => (hMown v).symm) (fun _ ↦ Equiv.refl _) hΩ (by omega) hε hholes
       (ξ := EuclideanSpace.single (fun _ ↦ ()) 1) (by simp) ?_
     have hz : D.reference D.changes = _ :=
       chainVec_succ_of_lt x₀ (fun t => framesRef Ω (st t))
         (toEuclideanLin e.op (framesRef Ω (st n))) (Nat.lt_succ_self n)
-    have hcastRef : ∀ {Fs₁ Fs₂ : List (Frame (cellCenterPos L) q (ProtocolParty k))}
-        (h : Fs₁ = Fs₂), castVector (congrArg (framesSystem q (cellCenterPos L) · fun _ ↦ Unit) h)
-          (framesRef Ω Fs₁) = framesRef Ω Fs₂ := by
-      rintro _ _ rfl
-      rfl
-    rw [hz, ← hcastRef hfin.symm, toEuclideanLin_op_castSystems]
+    rw [hz, ← castVector_framesRef Ω hfin.symm, toEuclideanLin_op_castSystems]
     rfl
 
 end Approximation

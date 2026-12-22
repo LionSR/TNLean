@@ -188,6 +188,8 @@ theorem groupFScalar_mul_groupLScalar
       groupLScalar eG eX hN hM WF VA WA x h k *
         groupLScalar eG eX hN hM WF VA WA x g (h * k) := by
   classical
+  have := subsingleton_fin_action_of_group eG eX hM
+  have := subsingleton_fin_fusion_of_group eG hN
   have hp := actionLMatrix_mixed_pentagon O A hInjO hInjA hχ hD hneO hneA VF WF VA WA hF hA
     (eG g) (eG h) (eG k) (eG (g * h * k)) (eG (h * k)) (eX x) (eX ((g * h * k) • x))
     (eX ((h * k) • x)) (eX (k • x))
