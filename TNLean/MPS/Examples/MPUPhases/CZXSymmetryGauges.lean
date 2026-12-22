@@ -123,10 +123,19 @@ theorem reviewCZXTensor_isMPUSimple : IsMPUSimple CZXCompression.reviewCZXTensor
     ext p q
     obtain ⟨⟨l₁, l₂⟩, rfl⟩ := finProdFinEquiv.surjective p
     obtain ⟨⟨r₁, r₂⟩, rfl⟩ := finProdFinEquiv.surjective q
-    fin_cases i <;> fin_cases k <;> fin_cases l₁ <;> fin_cases l₂ <;>
-      simp [X, Y, doubleLayerTensor_apply, physicalAdjointTensor_apply,
-        CZXCompression.reviewCZXTensor_apply, Matrix.kroneckerMap_apply,
-        Matrix.vecMulVec_apply, Fin.sum_univ_two, Fin.rev]
+    simp only [doubleLayerTensor_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
+      Matrix.sum_apply, Matrix.kroneckerMap_apply, physicalAdjointTensor_apply,
+      CZXCompression.reviewCZXTensor_apply]
+    rw [Finset.sum_eq_single i.rev (fun j _ hj ↦ by simp [hj])
+      (fun h ↦ absurd (Finset.mem_univ _) h)]
+    by_cases hik : i = k
+    · subst hik
+      rw [ite_eq_left rfl]
+      simp only [X, Y, Matrix.vecMulVec_apply, Equiv.symm_apply_apply, Prod.mk.injEq, true_and,
+        apply_ite (star : ℂ → ℂ), star_zero, star_pow, star_neg, star_one, ite_and, ite_mul,
+        mul_ite, one_mul, zero_mul, mul_zero]
+      split_ifs <;> rfl
+    · simp [hik]
   · intro i k
     simp only [dotProduct, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Fin.sum_univ_two,
       X, Y, a, b, Equiv.symm_apply_apply]
@@ -152,18 +161,33 @@ private theorem transferMap_normalized_reviewCZXTensor (X : Matrix (Fin 2) (Fin 
     simpa [Nat.cast_ofNat] using Complex.ofReal_sqrt_inv_mul_self (2 : ℝ) (by norm_num)
   rw [hsqrt]
   ext l r
-  fin_cases l <;> fin_cases r <;>
-    simp [Matrix.smul_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Fintype.sum_prod_type, Fin.sum_univ_two, CZXCompression.reviewCZXTensor_apply, Fin.rev] <;>
-    ring
+  rw [Matrix.smul_apply, Matrix.sum_apply, Fintype.sum_prod_type, Finset.sum_eq_single l,
+    Finset.sum_eq_single l.rev]
+  · by_cases h : l = r
+    · subst h
+      simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, CZXCompression.reviewCZXTensor_apply,
+        Fin.rev_rev, and_self, ite_true, star_pow, star_neg, star_one, Matrix.diagonal_apply_eq,
+        smul_eq_mul, Finset.sum_mul]
+      rw [Finset.sum_comm]
+    · simp [Matrix.mul_apply, CZXCompression.reviewCZXTensor_apply, h, Ne.symm h]
+  · intro j _ hj
+    have hj' : l ≠ j.rev := fun h ↦ hj (by rw [h, Fin.rev_rev])
+    simp [Matrix.mul_apply, CZXCompression.reviewCZXTensor_apply, hj']
+  · simp
+  · intro i _ hi
+    refine Finset.sum_eq_zero fun j _ ↦ ?_
+    simp [Matrix.mul_apply, CZXCompression.reviewCZXTensor_apply, hi.symm]
+  · simp
 
 private theorem transferMap_normalized_reviewCZXTensor_sq (X : Matrix (Fin 2) (Fin 2) ℂ) :
     Kraus.mapLM (normalizedFlattening CZXCompression.reviewCZXTensor)
       (Kraus.mapLM (normalizedFlattening CZXCompression.reviewCZXTensor) X) =
       X.trace • ((2 : ℂ)⁻¹ • (1 : Matrix (Fin 2) (Fin 2) ℂ)) := by
   rw [transferMap_normalized_reviewCZXTensor, transferMap_normalized_reviewCZXTensor]
-  ext l r
-  fin_cases l <;> fin_cases r <;>
+  rw [smul_smul, Matrix.smul_one_eq_diagonal]
+  congr 1
+  ext i
+  fin_cases i <;>
     simp [Matrix.diagonal_apply, Matrix.trace, Matrix.diag, Fin.sum_univ_two] <;>
     ring
 
@@ -254,8 +278,11 @@ def reviewCZXBlockTwoStandardForm :
     rw [MPTensor.blockOp_two_apply, Matrix.mul_apply]
     simp only [CZXCompression.reviewCZXTensor_apply, czxGateU_apply,
       mul_ite, ite_mul, zero_mul, mul_zero, one_mul]
-    by_cases ha : a = i 0 <;> by_cases h0 : i 0 = (j 0).rev <;> by_cases h1 : i 1 = (j 1).rev <;>
-      simp [ha, h0, h1]
+    simp only [ite_and, Finset.sum_ite_irrel, Finset.sum_ite_eq, Finset.sum_ite_eq',
+      Finset.mem_univ, ite_true, Finset.sum_const_zero]
+    split_ifs with h₁ h₀ ha
+    · rw [h₀]
+    all_goals rfl
 
 /-- At every positive length `N`, the two-site block of `CZXCompression.reviewCZXTensor`
 generates the exact same periodic operator as the standard-form tensor built from `u` and `v`.
@@ -294,10 +321,26 @@ theorem reviewCZXTensor_timeReversal_gauge (a b : Fin 2) :
     (CZXCompression.reviewCZXTensor (b, a)).map (starRingEnd ℂ) =
       (-1 : ℂ) • (MPSTensor.pauliYᴴ * CZXCompression.reviewCZXTensor (a, b) *
         MPSTensor.pauliY) := by
-  ext l r
-  fin_cases a <;> fin_cases b <;> fin_cases l <;> fin_cases r <;>
-    simp [CZXCompression.reviewCZXTensor_apply, MPSTensor.pauliY, Matrix.mul_apply,
-      Fin.sum_univ_two, Fin.rev, Complex.I_mul_I]
+  have hY : MPSTensor.pauliY = Complex.I • MPSTensor.complexOfInt !![0, -1; 1, 0] := by
+    ext l r
+    fin_cases l <;> fin_cases r <;> simp [MPSTensor.pauliY]
+  have hstar (M : Matrix (Fin 2) (Fin 2) ℤ) :
+      (MPSTensor.complexOfInt M)ᴴ = MPSTensor.complexOfInt Mᵀ := by
+    ext l r
+    simp
+  have hmap (M : Matrix (Fin 2) (Fin 2) ℤ) :
+      (MPSTensor.complexOfInt M).map (starRingEnd ℂ) = MPSTensor.complexOfInt M := by
+    ext l r
+    simp
+  have hI : (-1 : ℂ) * star Complex.I * Complex.I = -1 := by simp
+  have hint : ∀ a b : Fin 2, CZXCompression.reviewCZXIntTensor (b, a) =
+      -((!![0, -1; 1, 0] : Matrix (Fin 2) (Fin 2) ℤ)ᵀ *
+        CZXCompression.reviewCZXIntTensor (a, b) * !![0, -1; 1, 0]) := by
+    decide +kernel
+  rw [CZXCompression.reviewCZXTensor, hmap, hint a b, MPSTensor.complexOfInt_neg,
+    MPSTensor.complexOfInt_mul, MPSTensor.complexOfInt_mul, hY, conjTranspose_smul, hstar,
+    smul_mul_assoc, smul_mul_assoc, mul_smul_comm, smul_smul, smul_smul, hI, neg_one_smul]
+  rfl
 
 /-- Two-site blocked virtual time-reversal gauge relation for CZX:
 `conj((A₂)^{ba}) = σ_y† (A₂)^{ab} σ_y`.

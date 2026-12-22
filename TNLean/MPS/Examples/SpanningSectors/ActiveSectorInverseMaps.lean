@@ -98,11 +98,27 @@ private lemma inverseTensor_diagonal_eq_dualCoefficient (i : Fin 4) :
   have hdual :
       (∑ j : Fin 4, dualCoefficient j alpha beta • sectorMatrix j) =
         Matrix.single alpha beta (1 : ℂ) := by
+    have hd (j : Fin 4) (a b : Fin 2) : dualCoefficient j a b =
+        ((![!![4, 32; 1, 8], !![4, 32; -1, -8], !![4, -32; 1, -8], !![4, -32; -1, 8]] j a b : ℤ) :
+          ℂ) / 4 := by
+      fin_cases j <;> fin_cases a <;> fin_cases b <;> simp [dualCoefficient] <;> norm_num
+    have hL (a : Fin 2) (j : Fin 4) : leftPairing a j =
+        ((!![1, 1, 1, 1; 4, -4, 4, -4] a j : ℤ) : ℂ) / 4 := by
+      fin_cases a <;> fin_cases j <;> simp [leftPairing]
+    have hR (j : Fin 4) (b : Fin 2) : rightPairing j b =
+        ((!![8, 1; 8, 1; 8, -1; 8, -1] j b : ℤ) : ℂ) / 8 := by
+      fin_cases j <;> fin_cases b <;> simp [rightPairing]
+    have hZ : ∀ a b x y : Fin 2,
+        ∑ j : Fin 4, (![!![4, 32; 1, 8], !![4, 32; -1, -8], !![4, -32; 1, -8],
+            !![4, -32; -1, 8]] j a b : ℤ) *
+          (!![1, 1, 1, 1; 4, -4, 4, -4] x j * !![8, 1; 8, 1; 8, -1; 8, -1] j y) =
+        if a = x ∧ b = y then 128 else 0 := by
+      decide +kernel
     ext x y
-    simp only [Matrix.sum_apply, Matrix.smul_apply]
-    fin_cases alpha <;> fin_cases beta <;> fin_cases x <;> fin_cases y <;>
-      simp [dualCoefficient, sectorMatrix, leftPairing, rightPairing,
-        Fin.sum_univ_four, Matrix.single] <;> norm_num
+    simp only [Matrix.sum_apply, Matrix.smul_apply, sectorMatrix, Matrix.vecMulVec_apply,
+      smul_eq_mul, hd, hL, hR, div_mul_div_comm, ← Int.cast_mul]
+    rw [← Finset.sum_div, ← Int.cast_sum, hZ, Matrix.single_apply]
+    split_ifs <;> norm_num
   simp only [sub_smul]
   rw [Finset.sum_sub_distrib, hinv, hdual, sub_self]
 
@@ -170,13 +186,20 @@ private noncomputable def hayashiRightDensity (k : Fin 4) :
     Matrix (Fin 1 × Fin 4) (Fin 1 × Fin 4) ℂ :=
   Matrix.diagonal fun x => (rightPairing * leftPairing) k x.2
 
+private lemma rightPairing_mul_leftPairing_nonneg (k h : Fin 4) :
+    0 ≤ (rightPairing * leftPairing) k h := by
+  have hval : (rightPairing * leftPairing) k h = 3 / 8 ∨
+      (rightPairing * leftPairing) k h = 1 / 8 := by
+    rw [rightPairing_mul_leftPairing]
+    fin_cases k <;> fin_cases h <;> first | exact Or.inl rfl | exact Or.inr rfl
+  rcases hval with h' | h' <;> rw [h'] <;> norm_num [Complex.nonneg_iff]
+
 private lemma hayashiLeftDensity_posSemidef (k : Fin 4) :
     (hayashiLeftDensity k).PosSemidef := by
   apply Matrix.PosSemidef.diagonal
   rintro ⟨i, u⟩
   fin_cases u
-  rw [rightPairing_mul_leftPairing]
-  fin_cases i <;> fin_cases k <;> norm_num [Complex.nonneg_iff]
+  exact rightPairing_mul_leftPairing_nonneg i k
 
 private lemma trace_hayashiLeftDensity (k : Fin 4) :
     (hayashiLeftDensity k).trace = 1 := by
@@ -192,8 +215,7 @@ private lemma hayashiRightDensity_posSemidef (k : Fin 4) :
   apply Matrix.PosSemidef.diagonal
   rintro ⟨u, i⟩
   fin_cases u
-  rw [rightPairing_mul_leftPairing]
-  fin_cases k <;> fin_cases i <;> norm_num [Complex.nonneg_iff]
+  exact rightPairing_mul_leftPairing_nonneg k i
 
 private lemma trace_hayashiRightDensity (k : Fin 4) :
     (hayashiRightDensity k).trace = 1 := by
@@ -237,10 +259,9 @@ Source: arXiv:1606.00608, Appendix C.2, lines 1413--1455. -/
 lemma crossSectorMatrix_mul (i j k h : Fin 4) :
     crossSectorMatrix i j * crossSectorMatrix k h =
       (rightPairing * leftPairing) j k • crossSectorMatrix i h := by
-  ext x y
-  fin_cases x <;> fin_cases y <;>
-    simp [crossSectorMatrix, Matrix.vecMulVec_apply, Matrix.mul_apply,
-      Fin.sum_univ_two] <;> ring
+  rw [crossSectorMatrix, crossSectorMatrix, crossSectorMatrix, Matrix.vecMulVec_mul_vecMulVec,
+    Matrix.vecMulVec_smul]
+  rfl
 
 /-- Closing an open sector matrix against the normalized physical-trace
 transfer gives the uniform sector weight `1 / 4`.
@@ -248,9 +269,11 @@ transfer gives the uniform sector weight `1 / 4`.
 Source: arXiv:1606.00608, Appendix C.2, lines 1413--1455. -/
 lemma trace_crossSectorMatrix_mul_transfer (i k : Fin 4) :
     Matrix.trace (crossSectorMatrix i k * (leftPairing * rightPairing)) = 1 / 4 := by
-  fin_cases i <;> fin_cases k <;>
-    norm_num [crossSectorMatrix, leftPairing, rightPairing, Matrix.trace,
-      Matrix.mul_apply, Fin.sum_univ_two]
+  have hL : leftPairing 0 i = 1 / 4 := by fin_cases i <;> rfl
+  have hR : rightPairing k 0 = 1 := by fin_cases k <;> rfl
+  rw [leftPairing_mul_rightPairing]
+  simp [crossSectorMatrix, Matrix.trace, Matrix.mul_apply, Matrix.vecMulVec_apply,
+    Fin.sum_univ_two, hL, hR]
 
 private lemma trace_three_sectorMatrices_mul_transfer (i j k : Fin 4) :
     Matrix.trace

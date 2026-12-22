@@ -412,11 +412,11 @@ theorem sourceU_rightShiftPaperSourceFactors_apply (d : ℕ) [NeZero d]
   have hscale : (d : ℂ) *
       ((Real.sqrt d : ℂ)⁻¹ * (Real.sqrt d : ℂ)⁻¹) = 1 := by
     simpa only [sourceSqrt] using nat_mul_sourceSqrt_inv_mul_inv d
+  simp [SourceFactors.sourceU_apply, rightShiftPaperSourceFactors, rightShiftSourceFactors,
+    normalizedIdentityColumn, normalizedIdentityVec, Matrix.reindex_apply, Matrix.one_apply,
+    sourceSqrt]
   by_cases ha : a = i₁ <;> by_cases hb : b = i₂ <;>
-    simp [SourceFactors.sourceU_apply, rightShiftPaperSourceFactors,
-      rightShiftSourceFactors, normalizedIdentityColumn, normalizedIdentityVec,
-      Matrix.reindex_apply, Matrix.one_apply, sourceSqrt, ha, hb,
-      hscale, mul_comm, mul_left_comm]
+    simp [ha, hb, hscale, mul_comm, mul_left_comm]
 
 /-- The trace-one right-shift source gate has identity Gram matrix.
 This is the normalization and orientation specialization for the complete-network
@@ -565,11 +565,10 @@ theorem sourceU_rightShiftSourceFactors_apply (d : ℕ) [NeZero d]
     SourceFactors.sourceU (rightShiftTensor d) (rightShiftSourceFactors d)
         (rightShiftLeftRankEquiv d 0, rightShiftRightRankEquiv d (a, b)) (i₁, i₂) =
       if a = i₁ ∧ b = i₂ then (d : ℂ) * (Real.sqrt d : ℂ)⁻¹ else 0 := by
+  simp [SourceFactors.sourceU_apply, rightShiftSourceFactors, normalizedIdentityColumn,
+    normalizedIdentityVec, Matrix.reindex_apply, Matrix.one_apply, sourceSqrt]
   by_cases ha : a = i₁ <;> by_cases hb : b = i₂ <;>
-    simp [SourceFactors.sourceU_apply, rightShiftSourceFactors,
-      normalizedIdentityColumn, normalizedIdentityVec, Matrix.reindex_apply,
-      Matrix.one_apply, sourceSqrt, ha, hb,
-      mul_comm, mul_left_comm]
+    simp [ha, hb]
 
 /-- Entry formula for the paper gate $v=X_1\mathbin{-}X_2$ of the right shift.
 
@@ -580,10 +579,10 @@ theorem sourceV_rightShiftSourceFactors_apply (d : ℕ) [NeZero d]
     SourceFactors.sourceV (rightShiftTensor d) (rightShiftSourceFactors d)
         (j₁, j₂) (rightShiftRightRankEquiv d (a, b), rightShiftLeftRankEquiv d 0) =
       if a = j₁ ∧ b = j₂ then (Real.sqrt d : ℂ)⁻¹ else 0 := by
+  simp [SourceFactors.sourceV_apply, rightShiftSourceFactors, normalizedIdentityColumn,
+    normalizedIdentityVec, Matrix.reindex_apply, Matrix.one_apply, sourceSqrt]
   by_cases ha : j₁ = a <;> by_cases hb : j₂ = b <;>
-    simp [SourceFactors.sourceV_apply, rightShiftSourceFactors,
-      normalizedIdentityColumn, normalizedIdentityVec, Matrix.reindex_apply,
-      Matrix.one_apply, sourceSqrt, ha, hb, eq_comm]
+    simp [ha, hb, eq_comm]
 
 /-- Entry formula for the paper gate $u=Y_2\mathbin{-}Y_1$ of the left shift.
 
@@ -594,11 +593,8 @@ theorem sourceU_leftShiftSourceFactors_apply (d : ℕ) [NeZero d]
     SourceFactors.sourceU (leftShiftTensor d) (leftShiftSourceFactors d)
         (leftShiftLeftRankEquiv d (a, b), leftShiftRightRankEquiv d 0) (i₁, i₂) =
       if a = i₁ ∧ b = i₂ then (d : ℂ) * (Real.sqrt d : ℂ)⁻¹ else 0 := by
-  by_cases ha : a = i₁ <;> by_cases hb : b = i₂ <;>
-    simp [SourceFactors.sourceU_apply, leftShiftSourceFactors,
-      normalizedIdentityColumn, normalizedIdentityVec, Matrix.reindex_apply,
-      Matrix.one_apply, sourceSqrt, ha, hb,
-      mul_comm, mul_left_comm]
+  simp [SourceFactors.sourceU_apply, leftShiftSourceFactors, normalizedIdentityColumn,
+    normalizedIdentityVec, Matrix.reindex_apply, Matrix.one_apply, sourceSqrt]
 
 /-- Entry formula for the paper gate $v=X_1\mathbin{-}X_2$ of the left shift.
 
@@ -609,10 +605,10 @@ theorem sourceV_leftShiftSourceFactors_apply (d : ℕ) [NeZero d]
     SourceFactors.sourceV (leftShiftTensor d) (leftShiftSourceFactors d)
         (j₁, j₂) (leftShiftRightRankEquiv d 0, leftShiftLeftRankEquiv d (a, b)) =
       if a = j₁ ∧ b = j₂ then (Real.sqrt d : ℂ)⁻¹ else 0 := by
+  simp [SourceFactors.sourceV_apply, leftShiftSourceFactors, normalizedIdentityColumn,
+    normalizedIdentityVec, Matrix.reindex_apply, Matrix.one_apply, sourceSqrt]
   by_cases ha : j₁ = a <;> by_cases hb : j₂ = b <;>
-    simp [SourceFactors.sourceV_apply, leftShiftSourceFactors,
-      normalizedIdentityColumn, normalizedIdentityVec, Matrix.reindex_apply,
-      Matrix.one_apply, sourceSqrt, ha, hb, eq_comm]
+    simp [ha, hb, eq_comm]
 
 /-! ### Supplied source factors and four-spin matrices of the three shift MPUs -/
 

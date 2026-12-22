@@ -34,7 +34,7 @@ open TNLean.MPS.LSymbolBlocking
 open scoped BigOperators Matrix MatrixOrder ComplexOrder Kronecker ScalarCohomology
 
 namespace ControlledZGauging
-
+attribute [-simp] Finset.univ_eq_empty -- it searches for an `IsEmpty` instance at every sum
 /-! ### Isometric MPO-intertwining embeddings and normality transport -/
 
 /-- Isometric physical embedding `E : Fin d₀ → Fin d` intertwining `(F₀, fd₀)` and `(F, fd)`
