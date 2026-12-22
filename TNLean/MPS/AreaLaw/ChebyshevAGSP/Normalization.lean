@@ -87,7 +87,9 @@ private theorem aklv_normalization_bond_data {L q a s : ℕ}
     change v ∈ interval L (p i).1 (p i).2 at hvi
     change v ∈ interval L (p j).1 (p j).2 at hvj
     rw [mem_interval] at hvi hvj
-    fin_cases i <;> fin_cases j <;> simp_all [p, aklvNormalizationEndpoints] <;> omega
+    fin_cases i <;> fin_cases j <;> first
+      | exact absurd rfl hij
+      | (dsimp [p, aklvNormalizationEndpoints] at hvi hvj; omega)
   have hA (j : Fin 3) :
       ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (A j) (R j) := by
     exact ManyBody.BondInteraction.isSupportedOn_sum_internal_bonds L q (p j).1 (p j).2 Φ
@@ -114,7 +116,7 @@ private theorem aklv_normalization_bond_data {L q a s : ℕ}
   apply Finset.sum_congr rfl
   intro i _
   have hi := i.isLt
-  split_ifs <;> simp_all <;> omega
+  split_ifs <;> first | (exfalso; omega) | simp only [add_zero, zero_add]
 
 open Classical in
 /-- The original three disjoint bulk minima and a normalized ground vector of the
@@ -254,7 +256,8 @@ theorem aklv_normalization_le_two_block_regions {L q a s : ℕ}
     have hi' := (Finset.mem_filter.mp hi).2
     apply Finset.mem_filter.mpr
     refine ⟨Finset.mem_univ i, ?_⟩
-    fin_cases j <;> simp_all [aklvNormalizationEndpoints] <;> omega
+    clear he
+    fin_cases j <;> dsimp [aklvNormalizationEndpoints] at hi' ⊢ <;> omega
   · intro i _ _
     exact h0 i
 
@@ -276,8 +279,8 @@ theorem aklv_normalization_le_reference_regions {L q a s : ℕ}
     have hi' := (Finset.mem_filter.mp hi).2
     apply Finset.mem_filter.mpr
     refine ⟨Finset.mem_univ i, ?_⟩
-    fin_cases j <;> simp_all [aklvNormalizationEndpoints]
-    omega
+    clear he
+    fin_cases j <;> dsimp [aklvNormalizationEndpoints] at hi' ⊢ <;> omega
   · intro i _ _
     exact h0 i
 
@@ -601,7 +604,7 @@ private theorem aklv_clipped_hamiltonian_formula {L q a s : ℕ}
       ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro i _
-    split_ifs <;> simp_all <;> omega
+    split_ifs <;> first | (exfalso; omega) | simp only [add_zero, zero_add]
   change (∑ j, ((if j ∈ (Finset.univ : Finset (Fin 2)).image
       (fun j ↦ (⟨2 * j.val, by omega⟩ : Fin 3)) then F j else C j) -
       (e j : ℂ) • 1)) + _ = _

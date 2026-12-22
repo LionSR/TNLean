@@ -220,7 +220,7 @@ theorem operatorSchmidtRank_aeval_threeRegion_region_le
   have hsymm : symmDiff J0 J = J \ J0 := by
     rw [symmDiff_def, Finset.sdiff_eq_empty_iff_subset.mpr hsub, Finset.empty_union]
   rw [hsymm] at hchange
-  have hdiv : ℓ ^ 2 / (2 * ℓ) ≤ ℓ := Nat.div_le_of_le_mul (by nlinarith)
+  have hdiv : ℓ ^ 2 / (2 * ℓ) ≤ ℓ := Nat.div_le_of_le_mul (by nlinarith only [hk])
   set B := q * ℓ ^ 2 with hB
   have hqB : q ≤ B := by simpa only [hB, mul_one] using Nat.mul_le_mul_left q hk
   have hB1 : 1 ≤ B := hq.trans hqB
@@ -265,11 +265,11 @@ private theorem log_bond_le (A : ℝ) (hA : 1 ≤ A) (d : ℕ) (hd : 2 ≤ d) (g
       4 * (A + 1) ^ 2 / g ^ 2 * (1 + Real.log d + Real.log (1 / g)) ^ 5 := by
   set u := 1 + Real.log d + Real.log (1 / g) with hu
   have hdR : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  have hlogd : 0 ≤ Real.log d := Real.log_nonneg (by linarith)
+  have hlogd : 0 ≤ Real.log d := Real.log_nonneg (by linarith only [hdR])
   have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).2 hg1)
-  have hu1 : 1 ≤ u := by rw [hu]; linarith
+  have hu1 : 1 ≤ u := by rw [hu]; linarith only [hlogd, hlogg]
   have hlog : Real.log ((d : ℝ) ^ 2 + 4) ≤ 2 * u := by
-    have h4 : (d : ℝ) ^ 2 + 4 ≤ 2 * (d : ℝ) ^ 2 := by nlinarith
+    have h4 : (d : ℝ) ^ 2 + 4 ≤ 2 * (d : ℝ) ^ 2 := by nlinarith only [hdR]
     have hpos : (0 : ℝ) < (d : ℝ) ^ 2 + 4 := by positivity
     calc Real.log ((d : ℝ) ^ 2 + 4) ≤ Real.log (2 * (d : ℝ) ^ 2) := Real.log_le_log hpos h4
       _ = Real.log 2 + 2 * Real.log d := by
@@ -279,15 +279,15 @@ private theorem log_bond_le (A : ℝ) (hA : 1 ≤ A) (d : ℕ) (hd : 2 ≤ d) (g
       _ ≤ 2 * u := by
         have := Real.log_two_lt_d9
         rw [hu]
-        linarith
+        linarith only [hlogg, this]
   have hℓR : (1 : ℝ) ≤ ℓ := by exact_mod_cast hℓ
   set X := (A + 1) * u ^ 2 / g with hX
-  have hsq : ((ℓ : ℝ) ^ 2 + 1) ≤ 2 * X ^ 2 := by nlinarith
+  have hsq : ((ℓ : ℝ) ^ 2 + 1) ≤ 2 * X ^ 2 := by nlinarith only [hℓR, hupper]
   have hcast : (((d ^ 2 + 4) ^ (ℓ ^ 2 + 1) : ℕ) : ℝ) = ((d : ℝ) ^ 2 + 4) ^ (ℓ ^ 2 + 1) := by
     push_cast
     ring
   rw [hcast, Real.log_pow]
-  have hlog0 : 0 ≤ Real.log ((d : ℝ) ^ 2 + 4) := Real.log_nonneg (by nlinarith)
+  have hlog0 : 0 ≤ Real.log ((d : ℝ) ^ 2 + 4) := Real.log_nonneg (by nlinarith only)
   calc ((ℓ ^ 2 + 1 : ℕ) : ℝ) * Real.log ((d : ℝ) ^ 2 + 4) ≤ (2 * X ^ 2) * (2 * u) := by
         push_cast
         exact mul_le_mul hsq hlog hlog0 (by positivity)
@@ -411,7 +411,7 @@ theorem exists_long_frustrationFree_family
     · intro hx j hj
       exact hx j (lt_trans (by positivity) hj)
     · intro hx j hj
-      exact hx j (by linarith [hlam_gap j hj])
+      exact hx j (by linarith only [hlam_gap j hj, hlam_gap, hj])
   have hspan0 : Submodule.spectralSpanLE v lam 0 =
       LinearMap.ker (C Φ.hamiltonian).toLinearMap := by
     rw [← hker]
@@ -436,7 +436,8 @@ theorem exists_long_frustrationFree_family
       have hne : (lam j : ℂ) ≠ 0 := by exact_mod_cast hj.ne'
       exact (mul_eq_zero.mp h0).resolve_left hne
   have hℓR : (1 : ℝ) ≤ ℓ := by exact_mod_cast hell
-  have hnorm : ‖Ht‖ ≤ 10 * (ℓ : ℝ) := (norm_threeRegion_le hh Φ.mem a b ℓ).trans (by linarith)
+  have hnorm : ‖Ht‖ ≤ 10 * (ℓ : ℝ) := (norm_threeRegion_le hh Φ.mem a b ℓ).trans (by linarith only [
+      hℓR])
   obtain ⟨hK, hgapK, hupperK, hmapK⟩ :=
     exists_canonical_isometric_spectral_data Ht hHerm v lam hv 0 (g / 20) (10 * ℓ)
       hcluster hnorm Tm
@@ -445,7 +446,8 @@ theorem exists_long_frustrationFree_family
       Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap
   have hHm : (Hm : EM ⊗[ℂ] EE →ₗ[ℂ] EM ⊗[ℂ] EE).IsSymmetric := hK
   obtain ⟨p₀, hpdeg, -, hproj⟩ := Submodule.exists_isSpectralProjector_chebyshev Hm hHm rfl
-    (ℓ ^ 2) (a := 0) (b := g / 20) (u := 10 * ℓ) (by positivity) (by linarith) hupperK
+    (ℓ ^ 2) (a := 0) (b := g / 20) (u := 10 * ℓ) (by positivity) (by linarith only [hg1,
+        hℓR]) hupperK
   obtain ⟨hKT, hKTo, hlow, hhigh⟩ := hproj.contract hgapK
   have hT : Submodule.span ℂ (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ 0}) =
       G := by
@@ -612,7 +614,7 @@ private theorem exists_improving_family_core :
     refine ⟨1, fun _ ↦ 1, 1 / (100000 * (D : ℝ) ^ 12), Nat.one_le_pow _ _ hDpos,
       by positivity, ?_, ?_, ?_⟩
     · rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
-      linarith
+      linarith only
     · intro j c
       refine (hsmall _ c).trans (le_trans ?_ hbond1)
       exact pow_le_one₀ (Nat.zero_le _) (pow_le_one₀ (Nat.zero_le _) hq1)
@@ -636,7 +638,7 @@ private theorem exists_improving_family_core :
     refine ⟨_, fun j ↦ (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q)).symm (Af j),
       1 / (100000 * (D : ℝ) ^ 12), by simp only [D, hdq, le_refl], by positivity, ?_, ?_, ?_⟩
     · rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
-      linarith
+      linarith only
     · intro j c
       refine (hsmall _ c).trans ?_
       calc (q ^ (cut c).card) ^ 2 ≤ (q ^ (4 * ℓ)) ^ 2 :=
@@ -663,10 +665,10 @@ private theorem exists_improving_family_core :
         rw [pow_zero]
         by_cases hδ0 : δ ≤ 0
         · exact hδ0.trans (by positivity)
-        · have h1 : (1 - δ) ^ 2 ≤ 1 := by nlinarith
-          have h2 : 0 < (1 - δ) ^ 2 := by nlinarith
+        · have h1 : (1 - δ) ^ 2 ≤ 1 := by nlinarith only [hδ, hδ0]
+          have h2 : 0 < (1 - δ) ^ 2 := by nlinarith only [hδ]
           rw [le_div_iff₀ h2]
-          nlinarith
+          nlinarith only [hδ, h1]
       · have htop := iSup_map_word_eq_top Af S (hAf δ S G hS hδ hG).1
           (hAf 0 ⊤ G (Submodule.isViable_top 0 le_rfl G) (by norm_num) hG).1 k
         rw [htop]
@@ -784,7 +786,7 @@ theorem exists_frustrationFree_improving_family_words :
     simp only [_root_.sub_apply, inner_sub_right, map_sub] at this
     change 0 ≤ RCLike.re _ - RCLike.re _ at this
     simp only [RCLike.re_to_complex] at this
-    linarith
+    linarith only [this]
   exact hcore L q p r hpr hrL ⟨P, hPs⟩ hPp γ (LinearMap.ker H.toLinearMap) hγ hker
     (fun y hy ↦ (hgap y hy).trans (hform y))
 

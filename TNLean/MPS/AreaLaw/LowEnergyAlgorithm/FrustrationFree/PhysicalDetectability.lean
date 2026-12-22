@@ -278,13 +278,19 @@ theorem physicalParityProduct_partition
     t (L - 1)
   have hu : (fun k ↦ if t k then parityTerm Φ p k else 0) = parityTerm (Φ.restrict s) p := by
     funext k
-    unfold parityTerm
-    split_ifs <;> simp_all [t]
+    by_cases hk : k < L - 1
+    · by_cases hsk : s ⟨k, hk⟩ <;>
+        simp only [parityTerm, t, dite_eq_left hk, ManyBody.Interaction.restrict_term, hsk,
+          ite_true, ite_false, map_zero, ite_self]
+    · simp only [parityTerm, dite_eq_right hk, ite_self]
   have hv : (fun k ↦ if t k then 0 else parityTerm Φ p k) =
       parityTerm (Φ.restrict (¬ s ·)) p := by
     funext k
-    unfold parityTerm
-    split_ifs <;> simp_all [t]
+    by_cases hk : k < L - 1
+    · by_cases hsk : s ⟨k, hk⟩ <;>
+        simp only [parityTerm, t, dite_eq_left hk, ManyBody.Interaction.restrict_term, hsk,
+          ite_true, ite_false, not_true, not_false_iff, map_zero, ite_self]
+    · simp only [parityTerm, dite_eq_right hk, ite_self]
   simpa only [physicalParityProduct, hu, hv] using heq
 
 /-- The actual product on one parity is an orthogonal projection. Its

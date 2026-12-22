@@ -351,7 +351,7 @@ private theorem exists_supportProj_interaction {L q : ℕ}
     simp only [_root_.sub_apply, inner_sub_right, map_sub] at this
     change 0 ≤ RCLike.re _ - RCLike.re _ at this
     simp only [RCLike.re_to_complex] at this
-    linarith
+    linarith only [this]
   exact ((mul_le_mul_of_nonneg_right (min_le_left γ 1) (sq_nonneg _)).trans (hgapQ y hy)).trans
     hform
 

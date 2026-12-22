@@ -160,12 +160,12 @@ theorem coarse_mutualInformation_le_of_sublinearCollarBoundAt {q R : ℕ}
   have hA1 : 1 ≤ A := le_max_right _ _
   set c₁ : ℝ := (max Ctpl 0 + 1) * (N₀ + 1) with hc₁
   have hc₁1 : 1 ≤ c₁ := by
-    have h1 : 1 ≤ max Ctpl 0 + 1 := by linarith [le_max_right Ctpl 0]
-    have h2 : (1 : ℝ) ≤ N₀ + 1 := by linarith [(Nat.cast_nonneg N₀ : (0 : ℝ) ≤ N₀)]
+    have h1 : 1 ≤ max Ctpl 0 + 1 := by linarith only [le_max_right Ctpl 0]
+    have h2 : (1 : ℝ) ≤ N₀ + 1 := by linarith only [(Nat.cast_nonneg N₀ : (0 : ℝ) ≤ N₀)]
     nlinarith
   set K : ℝ := c₁ * (A + 4) with hK
-  have hK1 : 1 ≤ K := by nlinarith
-  have hK0 : 0 < K := by linarith
+  have hK1 : 1 ≤ K := by nlinarith only [hA1, hc₁1]
+  have hK0 : 0 < K := by linarith only [hK1]
   set η : ℝ := (K ^ β₀)⁻¹ with hη
   have hηpos : 0 < η := inv_pos.mpr (Real.rpow_pos_of_pos hK0 _)
   set N₃ := Exponents.collarRadiusThreshold Ca η
@@ -179,7 +179,7 @@ theorem coarse_mutualInformation_le_of_sublinearCollarBoundAt {q R : ℕ}
   have huK : K ^ ε⁻¹ ≤ u := (le_max_right _ _).trans hu
   have hu2 : (2 : ℝ) ≤ u := le_trans (by exact_mod_cast (by omega :
     2 ≤ max (max N Na) (max N₃ 2))) huN
-  have hu0 : 0 ≤ u := by linarith
+  have hu0 : 0 ≤ u := by linarith only [hu2]
   have hnorm : ‖Ω‖ = 1 := hΩ
   -- An empty target forces an empty first system.
   rcases T.eq_empty_or_nonempty with rfl | hTne
@@ -192,32 +192,32 @@ theorem coarse_mutualInformation_le_of_sublinearCollarBoundAt {q R : ℕ}
   set n : ℕ := ⌈c₁ * (A * u + 3)⌉₊ with hn
   have hAu : 0 ≤ A * u := by positivity
   have hs₀lo : A * u + 1 ≤ s₀ := by
-    rw [hs₀]; push_cast; linarith [Nat.le_ceil (A * u)]
+    rw [hs₀]; push_cast; linarith only [Nat.le_ceil (A * u)]
   have hs₀hi : (s₀ : ℝ) ≤ A * u + 2 := by
-    rw [hs₀]; push_cast; linarith [Nat.ceil_lt_add_one hAu]
+    rw [hs₀]; push_cast; linarith only [Nat.ceil_lt_add_one hAu, hAu]
   have hnlo : c₁ * (A * u + 3) ≤ n := Nat.le_ceil _
   have hnhi : (n : ℝ) ≤ K * u := by
     have := Nat.ceil_lt_add_one (show 0 ≤ c₁ * (A * u + 3) by positivity)
     rw [← hn] at this
-    have : c₁ * (A * u + 3) + 1 ≤ c₁ * (A * u + 4) := by nlinarith
+    have : c₁ * (A * u + 3) + 1 ≤ c₁ * (A * u + 4) := by nlinarith only [hc₁1]
     rw [hK]; nlinarith
-  have hnu : u ≤ n := by nlinarith
-  have hn0 : 0 < n := by exact_mod_cast (show (0 : ℝ) < n by linarith)
-  have hn2 : 2 ≤ n := by exact_mod_cast (show (2 : ℝ) ≤ n by linarith)
+  have hnu : u ≤ n := by nlinarith only [hA1, hc₁1, huN, hnlo, hnhi]
+  have hn0 : 0 < n := by exact_mod_cast (show (0 : ℝ) < n by linarith only [hu2, hnu])
+  have hn2 : 2 ≤ n := by exact_mod_cast (show (2 : ℝ) ≤ n by linarith only [hu2, hnu])
   have hnN : max (max N Na) (max N₃ 2) ≤ n := by exact_mod_cast huN.trans hnu
   -- The template with point set `T`.
   obtain ⟨Tt, hTt⟩ := hT.exists_template hTne (Ctpl := Ctpl) (n := n) (s₀ := s₀)
     (D := A * u)
     (fun x hx y hy ↦ (hdiam x hx y hy).trans
       (mul_le_mul_of_nonneg_right (le_max_left _ _) hu0))
-    hs₀lo (by nlinarith) hn0 (by
+    hs₀lo (by nlinarith only [hc₁1, hAu, hnlo]) hn0 (by
       have h1 : max Ctpl 0 * N₀ ≤ c₁ := by
         rw [hc₁]
-        nlinarith [le_max_right Ctpl 0, (Nat.cast_nonneg N₀ : (0 : ℝ) ≤ N₀)]
+        nlinarith only [le_max_right Ctpl 0, (Nat.cast_nonneg N₀ : (0 : ℝ) ≤ N₀)]
       have h2 : (0 : ℝ) ≤ max Ctpl 0 * N₀ := by positivity
-      have h3 : (s₀ + 1 : ℝ) ≤ A * u + 3 := by linarith
+      have h3 : (s₀ + 1 : ℝ) ≤ A * u + 3 := by linarith only [hs₀hi]
       calc max Ctpl 0 * N₀ * (s₀ + 1 : ℝ) ≤ c₁ * (A * u + 3) :=
-            mul_le_mul h1 h3 (by positivity) (by linarith)
+            mul_le_mul h1 h3 (by positivity) (by linarith only [hc₁1])
         _ ≤ n := hnlo)
   subst hTt
   -- The collar width is at most `s₀`.
@@ -226,18 +226,18 @@ theorem coarse_mutualInformation_le_of_sublinearCollarBoundAt {q R : ℕ}
       calc K = (K ^ ε⁻¹) ^ ε := (Real.rpow_inv_rpow hK0.le hε0.ne').symm
         _ ≤ u ^ ε := Real.rpow_le_rpow (by positivity) huK hε0.le
     calc (n : ℝ) ^ (1 - ε) ≤ (K * u) ^ (1 - ε) :=
-          Real.rpow_le_rpow (Nat.cast_nonneg n) hnhi (by linarith)
+          Real.rpow_le_rpow (Nat.cast_nonneg n) hnhi (by linarith only [hε1])
       _ = K ^ (1 - ε) * u ^ (1 - ε) := Real.mul_rpow hK0.le hu0
       _ ≤ K * u ^ (1 - ε) := by
           gcongr
           simpa only [Real.rpow_one] using
-            Real.rpow_le_rpow_of_exponent_le hK1 (show 1 - ε ≤ 1 by linarith)
+            Real.rpow_le_rpow_of_exponent_le hK1 (show 1 - ε ≤ 1 by linarith only [hε0])
       _ ≤ u ^ ε * u ^ (1 - ε) := by gcongr
       _ = u := by
-          rw [← Real.rpow_add (by linarith), add_sub_cancel, Real.rpow_one]
+          rw [← Real.rpow_add (by linarith only [hu2]), add_sub_cancel, Real.rpow_one]
   have hℓ : ⌊(n : ℝ) ^ (1 - ε)⌋₊ ≤ s₀ := by
     apply Nat.floor_le_of_le
-    nlinarith
+    nlinarith only [hA1, huN, hs₀lo, hpow]
   -- The collar bound with the cut `A = Λ`.
   have hsep : Tt.IsSeparated D₀ (ManyBody.boundaryEndpoints Λ Finset.univ) := by
     intro x _ z hz
@@ -276,11 +276,11 @@ theorem coarse_mutualInformation_le_of_sublinearCollarBoundAt {q R : ℕ}
     have hdist' : ((supDist t y.val : ℤ) : ℝ) ≤
         (⌊(n : ℝ) ^ (1 - ε)⌋₊ : ℝ) + 2 * r := by
       exact_mod_cast hdist
-    linarith [hE t ht y hyE]
+    linarith only [hE t ht y hyE, hE, hrad, hyE, ht, hdist']
   have hfinal := hout X hX E hdisj
   have hninv : 0 ≤ ((n : ℝ) ^ (1 : ℕ))⁻¹ ∧ ((n : ℝ) ^ (1 : ℕ))⁻¹ ≤ 1 := by
     rw [pow_one]
-    exact ⟨inv_nonneg.mpr hn0', inv_le_one_of_one_le₀ (by linarith)⟩
+    exact ⟨inv_nonneg.mpr hn0', inv_le_one_of_one_le₀ (by linarith only [hu2, hnu])⟩
   calc ManyBody.regionMutualInformation Ω X E
       ≤ Ca * ((n : ℝ) ^ (1 : ℕ))⁻¹ := hfinal
     _ ≤ max Ca 0 * ((n : ℝ) ^ (1 : ℕ))⁻¹ :=

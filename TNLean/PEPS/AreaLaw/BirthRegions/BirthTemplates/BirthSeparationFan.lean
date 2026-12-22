@@ -140,14 +140,19 @@ theorem repairNormTriangle_inter_exteriorTrapezoid {s t : RepairFanSlot} (hst : 
     simp [repairSlotFacets] at hst h₁ h₂ h₃ g₁ g₂ g₃ g₄ <;>
     first
     | (exfalso; linarith)
-    | exact intPoint_of 1 0 (by norm_num; linarith) (by norm_num; linarith)
-    | exact intPoint_of 1 1 (by norm_num; linarith) (by norm_num; linarith)
-    | exact intPoint_of 0 1 (by norm_num; linarith) (by norm_num; linarith)
-    | exact intPoint_of (-1) 1 (by norm_num; linarith) (by norm_num; linarith)
-    | exact intPoint_of (-1) 0 (by norm_num; linarith) (by norm_num; linarith)
-    | exact intPoint_of (-1) (-1) (by norm_num; linarith) (by norm_num; linarith)
-    | exact intPoint_of 0 (-1) (by norm_num; linarith) (by norm_num; linarith)
-    | exact intPoint_of 1 (-1) (by norm_num; linarith) (by norm_num; linarith)
+    | exact intPoint_of 1 0 (by norm_num; linarith) (by norm_num; linarith only [h₂, g₂])
+    | exact intPoint_of 1 1 (by norm_num; linarith only [h₁, h₃,
+        g₄]) (by norm_num; linarith only [h₁, h₃, g₄])
+    | exact intPoint_of 0 1 (by norm_num; linarith only [h₂,
+        g₂]) (by norm_num; linarith only [h₁, g₄])
+    | exact intPoint_of (-1) 1 (by norm_num; linarith) (by norm_num; linarith only [h₁, h₃, g₄])
+    | exact intPoint_of (-1) 0 (by norm_num; linarith) (by norm_num; linarith only [h₂, g₂])
+    | exact intPoint_of (-1) (-1) (by norm_num; linarith only [h₁, h₃,
+        g₄]) (by norm_num; linarith only [h₁, h₃, g₄])
+    | exact intPoint_of 0 (-1) (by norm_num; linarith only [h₂,
+        g₂]) (by norm_num; linarith only [h₁, g₄])
+    | exact intPoint_of 1 (-1) (by norm_num; linarith only [h₁, h₃,
+        g₄]) (by norm_num; linarith only [h₁, h₃, g₄])
 
 /-- Two elementary fan triangles of the normalized replacement fan are
 *consecutive* when an endpoint of one outer segment is the opposite endpoint

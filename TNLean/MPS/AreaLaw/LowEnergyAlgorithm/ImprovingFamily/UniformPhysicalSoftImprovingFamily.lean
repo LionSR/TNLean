@@ -708,7 +708,7 @@ theorem exists_uniform_soft_parameters (q : ℕ) (hq : 2 ≤ q)
     ring
   have hBstep : (B + 2) ^ k ≤ B ^ (2 * k) := by
     calc
-      (B + 2) ^ k ≤ (B * B) ^ k := Nat.pow_le_pow_left (by nlinarith) k
+      (B + 2) ^ k ≤ (B * B) ^ k := Nat.pow_le_pow_left (by nlinarith only [hB2]) k
       _ = (B ^ 2) ^ k := by rw [pow_two]
       _ = B ^ (2 * k) := (pow_mul B 2 k).symm
   exact hBstep.trans (hBform ▸ hGeomN)
