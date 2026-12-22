@@ -394,7 +394,8 @@ private theorem evalWord_eq_rectangularOpenGateContraction {m : ℕ}
   | zero =>
     ext a c
     simp [rectangularOpenGateContraction, Matrix.sum_fin_cons, List.ofFn_succ,
-      evalWord_cons, evalWord_nil, Fintype.sum_prod_type, S.W_apply, finTwoArrowEquiv_symm_apply]
+      evalWord_cons, evalWord_nil, Fintype.sum_prod_type, S.W_apply, finTwoArrowEquiv_symm_apply,
+      Finset.univ_eq_empty]
   | succ m ih =>
     have hi : (List.ofFn fun p ↦ (finTwoArrowEquiv α).symm (i p)) =
         (finTwoArrowEquiv α).symm (i 0) ::

@@ -352,6 +352,7 @@ theorem mem_range_minimalIntervalInputEmbedding_iff {d D N : ℕ} [NeZero d]
         exact dite_eq_left hs
       · exact (hx (Sum.inr a) ⟨hs, ⟨a, rfl⟩⟩).symm
     · rw [placedConfigEquiv_snd]
+      rfl
 
 /-- The canonical initialized interval input and the concrete zero-flag inclusion have the same
 range. This identifies the actual selected input subspace.

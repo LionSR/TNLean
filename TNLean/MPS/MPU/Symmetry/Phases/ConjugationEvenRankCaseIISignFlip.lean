@@ -707,10 +707,12 @@ theorem exists_caseIICommutatorPath [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (h
       rw [hw_fl]
       have hsat : (if cOf (σ x) then (e (σ x)).2.2 else (e (σ x)).2.1) =
           (e (swapBit0 hℓ hr (σ x))).2.1 := by
-        dsimp only [e, cOf]; rw [swapBit0_eval]; split_ifs <;> simp_all
+        dsimp only [e, cOf]; rw [swapBit0_eval]; simp only [decide_eq_true_eq]
+        split_ifs <;> rfl
       have hsbt : (if cOf (σ x) then (e (σ x)).2.1 else (e (σ x)).2.2) =
           (e (swapBit0 hℓ hr (σ x))).2.2 := by
-        dsimp only [e, cOf]; rw [swapBit0_eval]; split_ifs <;> simp_all
+        dsimp only [e, cOf]; rw [swapBit0_eval]; simp only [decide_eq_true_eq]
+        split_ifs <;> rfl
       have h3 := (caseIIWeight_props (cOf (σ x)) (e (σ x)).2.1 (e (σ x)).2.2
         (e (σ (x + 1))).2.1 (e (swapBit0 hℓ hr (σ (x + 1)))).2.1).2.2
       simp only [w, idx, Equiv.symm_apply_apply]; rw [h3, hsat, hsbt]
