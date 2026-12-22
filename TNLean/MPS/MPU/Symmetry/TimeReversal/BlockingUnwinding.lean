@@ -27,6 +27,11 @@ Reduction from a general rectangular standard form is separate; see
 open scoped Matrix Kronecker BigOperators
 open Matrix
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 namespace MPOTensor
 
 private theorem adjoint_factor_of_kronecker
