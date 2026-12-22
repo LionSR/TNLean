@@ -1,0 +1,30 @@
+name: Set up Lean
+description: Installs Lean, Mathlib's prebuilt cache and the last nightly build of main.
+
+# Only nightly.yml saves this cache; one entry per pull request would evict it
+# from the repository's 10 GB. Mathlib is left out: `lake exe cache get` is faster.
+outputs:
+  cache-key:
+    description: The key under which nightly.yml saves the build of this commit.
+    value: ${{ steps.cache.outputs.cache-primary-key }}
+runs:
+  using: composite
+  steps:
+    - id: cache
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          .lake/build
+          .lake/packages/Gametheory/.lake/build
+          .lake/packages/checkdecls/.lake/build
+          .lake/packages/qiclean/.lake/build
+          .lake/packages/cslib/.lake/build
+        key: tnlean-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}
+        restore-keys: tnlean-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
+    - uses: leanprover/lean-action@v1
+      with:
+        build: false
+        use-github-cache: false
+    # Never build Mathlib from source.
+    - run: test -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
+      shell: bash

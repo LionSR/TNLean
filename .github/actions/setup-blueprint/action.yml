@@ -1,0 +1,23 @@
+name: Set up the blueprint tools
+description: Installs TeX, leanblueprint, texra-blueprint and the pinned tenkz package. Needs ubuntu-24.04.
+
+runs:
+  using: composite
+  steps:
+    # Azure's Ubuntu mirror regularly slows to a crawl.
+    - name: Use the main Ubuntu archive
+      shell: bash
+      run: |
+        grep -rl azure.archive.ubuntu.com /etc/apt |
+          xargs -r sudo sed -i 's#azure\.archive\.ubuntu\.com#archive.ubuntu.com#g'
+        printf 'Acquire::Retries "3";\nAcquire::http::Timeout "60";\n' |
+          sudo tee /etc/apt/apt.conf.d/80-ci-retries
+    - uses: texra-ai/lean-env-action/blueprint-system-deps@v1
+      with:
+        cache-suffix: web-v3
+        extra-packages: texlive-fonts-extra texlive-publishers
+    - uses: texra-ai/lean-env-action/leanblueprint@v1
+      with:
+        extra-pip-packages: 'git+https://github.com/LionSR/texra-blueprint@v0.3.8'
+    - run: python3 scripts/tenkz/fetch_tenkz.py
+      shell: bash

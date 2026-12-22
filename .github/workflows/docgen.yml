@@ -1,75 +1,42 @@
 name: API documentation
 
-# The weekly doc-gen4 build. The blueprint, the paper-gap PDFs and the badges
-# are built and published by the nightly pipeline (blueprint.yml).
+# The weekly doc-gen4 build; nightly.yml publishes the rest of the site.
 
 on:
   schedule:
-    # Run weekly on Sunday at 06:00 UTC
     - cron: '0 6 * * 0'
   workflow_dispatch:
 
 concurrency:
   group: docgen-build
-  cancel-in-progress: false
 
 permissions:
   contents: read
 
-env:
-  BUILD_CACHE_PATHS: |
-    .lake/build
-    .lake/packages/Gametheory/.lake/build
-    .lake/packages/checkdecls/.lake/build
-    .lake/packages/qiclean/.lake/build
-    .lake/packages/cslib/.lake/build
-
 jobs:
   docs:
-    runs-on: ubuntu-latest
     name: Build API docs
+    runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
-      - name: Cleanup to free disk space
-        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
-        with:
-          tool-cache: false
-          android: true
-          dotnet: false
-          haskell: false
-          large-packages: false
-          docker-images: false
-          swap-storage: false
+      - name: Free disk space
+        run: sudo rm -rf /usr/local/lib/android
 
       - uses: actions/checkout@v7
 
-      # Read only: the nightly build of main saves this cache (nightly.yml).
-      - name: Restore Lean build cache
-        uses: actions/cache/restore@v6
-        with:
-          path: ${{ env.BUILD_CACHE_PATHS }}
-          key: tnlean-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}
-          restore-keys: |
-            tnlean-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
+      - uses: ./.github/actions/setup-lean
 
-      - name: Build project
-        uses: leanprover/lean-action@v1
-        with:
-          build: true
-          # Per-run lake caches would evict the main build cache.
-          use-github-cache: false
-
-      - name: Generate API docs
-        working-directory: docbuild
-        run: lake build TNLean:docs
+      - name: Build
+        run: |
+          lake build
+          cd docbuild && lake build TNLean:docs
 
       - name: Package docs
         run: |
-          mkdir -p site-docs
-          cp -r docbuild/.lake/build/doc site-docs/docs
+          mkdir site-docs
+          mv docbuild/.lake/build/doc site-docs/docs
 
-      # deploy-pages.yml fetches the newest artifact of each name, so only
-      # main may publish site components.
+      # deploy-pages.yml publishes the newest artifact of each name from main.
       - name: Upload docs component
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7
