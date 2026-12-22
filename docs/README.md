@@ -39,7 +39,6 @@ requirements.
 - `proof_debt.md`
 - `shared_lemmas.md`
 - `tactic_development.md`
-- `tactic_patterns.md`
 
 When a TNLean rule concerns Lean docstrings or blueprint prose, put it in
 the prose section of [`project_conventions.md`](project_conventions.md) or

@@ -49,9 +49,9 @@ seam is not.
   strong candidate.
 - `TNLean.lean`, which lists every module. "Imported only there" is evidence of
   dead weight, not of use.
-- The promoted tactics and simp sets in `TNLean/MPS/Tactic/Basic.lean` and the
-  ledger in `docs/tactic_patterns.md`. Repetition below the rule of three is a
-  *candidate* for that ledger, not a reason to add a tactic.
+- The tactics and simp sets in `TNLean/MPS/Tactic/Basic.lean` and the lemmas of
+  `docs/shared_lemmas.md`. Repetition below the rule of three is not a reason to
+  add another.
 - `Archive/`: excluded from root imports; neither a consumer nor a deletion
   target unless the user asks.
 - Blueprint-cited declarations under `blueprint/src/`, until the entry is
@@ -99,8 +99,7 @@ deliberately deferred.
   `SameStateBridgeHyp` is the precedent for a hypothesis
   that condemns its whole route.
 - Inline re-derivations (`Matrix.mul_assoc` shuffles, `Finset.sum` reindexing,
-  `Fin` case splits): the candidate is the missing lemma; tactic-shaped
-  repetition goes to `docs/tactic_patterns.md`.
+  `Fin` case splits): the candidate is the missing lemma.
 - Layering: `Algebra/` holds tensor-network-facing compatibility results, so a
   generic matrix lemma parked there becomes the next QICLean shadow — upstream
   it to QICLean, or leave it where it is and record why. A lemma in `Algebra/`

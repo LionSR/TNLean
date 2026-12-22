@@ -1,9 +1,8 @@
 # Shared lemmas and tactics
 
 What to use in place of a proof block that has already been written several times. Paths
-marked "QICLean dependency" are in the companion library. The patterns these replace, and the
-candidates not yet abstracted, are in [`tactic_patterns.md`](tactic_patterns.md); how to add
-one is in [`tactic_development.md`](tactic_development.md).
+marked "QICLean dependency" are in the companion library. How to add one is in
+[`tactic_development.md`](tactic_development.md).
 
 | Name | Kind | Use when | Defined in |
 |---|---|---|---|

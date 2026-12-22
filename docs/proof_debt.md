@@ -4,7 +4,7 @@ Proof debt is anything that makes the next theorem more expensive than it should
 tracked as issues with the label `proof-debt`, sub-issues of
 [#4529](https://github.com/LionSR/TNLean/issues/4529). The `find-simplification` skill, with
 its TNLean addendum in `.claude/skills/find-simplification/SKILL.md`, is the way to look for
-it; repeated tactic text belongs in [`tactic_patterns.md`](tactic_patterns.md).
+it; [`tactic_development.md`](tactic_development.md) says what to do with repeated tactic text.
 
 | Category | Meaning |
 |----------|---------|

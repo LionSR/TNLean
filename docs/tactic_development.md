@@ -2,17 +2,16 @@
 
 A pattern paid for three times is stated once, not copied a fourth time. The shared lemmas,
 simp sets and tactics that came out of this are listed in
-[`shared_lemmas.md`](shared_lemmas.md), by when to use them, and in
-[`tactic_patterns.md`](tactic_patterns.md), with the pattern each one replaces and the
-candidates still open. MPS-specific tactics (`mpv_ext`, `transfer_simp`) live in
-`TNLean/MPS/Tensor/Tactic.lean`, general ones in `TNLean/Tactic/`.
+[`shared_lemmas.md`](shared_lemmas.md), by when to use them. MPS-specific tactics
+(`mpv_ext`, `transfer_simp`) live in `TNLean/MPS/Tensor/Tactic.lean`, general ones in
+`TNLean/Tactic/`.
 
 - Look there before writing out a proof block by hand.
 - Abstract a pattern once it occurs three times in at least two files, or twice when it is
   five lines or longer and more uses are clearly coming. Below that, leave it: a premature
   abstraction has its own cost.
 - Rewrite the known call sites in the same change, without changing theorem statements, and
-  add the result to both lists.
+  add the result to the list.
 - Delete an abstraction that has lost its call sites.
 
 ## Choosing the abstraction
@@ -39,7 +38,7 @@ Prefer the weakest mechanism that removes the duplication, in this order:
    away if it ages badly.
 5. **An elab tactic** (`elab "name" : tactic => ...`). Only when the pattern
    needs goal inspection or branching (like `mpv_ext`). These cost the most
-   to review and maintain; the ledger entry must say why a macro is not
+   to review and maintain; the docstring must say why a macro is not
    enough.
 
 ## Using `grind`
@@ -67,7 +66,7 @@ Where it fits in this project:
 - **Annotate theories, not proofs.** The sustainable win is tagging the
   project's characterizing lemmas (`@[grind =]` for defining equations,
   `@[grind →]` for implications) in the file that proves them, exactly as
-  simp-set membership is declared. A candidate ledger entry whose block is
+  simp-set membership is declared. A repeated block that says
   "combine these three lemmas and split cases" is often better discharged by
   annotating those lemmas than by a macro.
 - **Known limits.** Binder-heavy goals (`Finset.sum`/`prod` congruence with
@@ -80,9 +79,6 @@ Where it fits in this project:
   the explicit proof instead. When an explicit 2-3 line proof is stable and
   fast, prefer it; `grind` earns its keep on goals whose explicit proofs are
   long, brittle, or repeated.
-- **Record it.** When `grind` closes a ledger candidate outright, resolve
-  the entry as *promoted* with abstraction "`grind` (+ the annotations
-  added)" so the pattern is not re-proposed as a macro later.
 
 ## Design rules for promoted tactics
 

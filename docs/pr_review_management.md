@@ -41,10 +41,3 @@ A pull request that adds or renames a declaration updates its blueprint entry in
 change. Blueprint prose follows [`blueprint_style_guide.md`](blueprint_style_guide.md);
 generated entries tend to leak Lean names, Lean types and implementation vocabulary into
 the text.
-
-## Asking the agent
-
-`@claude` in an issue, a comment or a review starts a one-off task
-([`ci-automation.md`](ci-automation.md)). In an issue it starts from `main` and opens its own
-pull request. Editing an existing issue body does not start a task; post a comment. A
-question that needs a mathematical decision goes to a person.

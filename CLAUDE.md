@@ -108,7 +108,6 @@ before working in that area:
 | [`docs/many_body_circuit_architecture.md`](docs/many_body_circuit_architecture.md) | Layers between channel theory and tensor networks (sites, dynamics, Hamiltonians, gates, circuits, party calculus), where a declaration goes, the import-layer check, and the move of `TNLean/Circuit` and `TNLean/Lattice` to QICLean |
 | [`docs/shared_lemmas.md`](docs/shared_lemmas.md) | Shared lemmas, simp sets and tactics, by when to use them |
 | [`docs/tactic_development.md`](docs/tactic_development.md) | When and how to abstract a repeated proof pattern; design rules for tactics and simp sets; `grind` |
-| [`docs/tactic_patterns.md`](docs/tactic_patterns.md) | Living pattern ledger: promoted tactics, candidate patterns awaiting abstraction |
 | [`docs/proof_debt.md`](docs/proof_debt.md) | What counts as proof debt and the rules for removing it; the texra-lean-skills `find-simplification` skill, with its TNLean addendum in `.claude/skills/`, is the audit |
 
 ### Quick Reference (from the docs above)
@@ -136,8 +135,7 @@ before working in that area:
 
 - Search Mathlib (`.lake/packages/mathlib/Mathlib/`, `exact?`, `rw?`), QICLean
   (`.lake/packages/`) and this library before proving a lemma from scratch.
-- [`docs/shared_lemmas.md`](docs/shared_lemmas.md) and
-  [`docs/tactic_patterns.md`](docs/tactic_patterns.md) list the shared lemmas, simp sets and
+- [`docs/shared_lemmas.md`](docs/shared_lemmas.md) lists the shared lemmas, simp sets and
   tactics that replace proof patterns already met; use them.
 - When the same block turns up a third time, state it once as a lemma (a simp set or a
   tactic only if no lemma does it), rewrite the call sites, and add it to the list.
