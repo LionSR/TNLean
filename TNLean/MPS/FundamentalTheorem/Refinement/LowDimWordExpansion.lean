@@ -40,6 +40,11 @@ open Submodule (finrank_mono mem_map mul_mem_mul mem_sup_left mem_sup_right)
 open LinearMap (ker range mem_ker)
 open scoped Matrix BigOperators
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 namespace Matrix
 
 /-! ## Section 1: Recursive `wordExpand` and irreducibility non-annihilation -/

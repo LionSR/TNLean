@@ -132,7 +132,7 @@ private theorem isReduction_of_section_of_extension
     rw [← Matrix.mulVec_mulVec, ← hu, hP u, hqu, Matrix.one_mulVec]
   · obtain ⟨u, hu, hqu⟩ := hE v
     have h1 := hP ((ofWord w : WordAlgebra (Fin d)) • u)
-    rw [Submodule.coe_smul, asModuleEquiv_ofWord_smul, hu, Submodule.Quotient.mk_smul, map_smul,
+    rw [Submodule.coe_smul, asModuleEquiv_ofWord_smul, hu, Submodule.Quotient.mk_smul, q.map_smul,
       asModuleEquiv_ofWord_smul, hqu] at h1
     simpa only [← Matrix.mulVec_mulVec] using h1
 
@@ -149,7 +149,7 @@ private theorem exists_section_and_extension {K U : Submodule (WordAlgebra (Fin 
   let π : p →ₗ[ℂ] (Fin c → ℂ) :=
     { toFun := fun u => C.wordRep.asModuleEquiv (q (Submodule.Quotient.mk ⟨u.1, u.2⟩))
       map_add' := fun u u' => by
-        rw [← map_add, ← map_add, ← Submodule.Quotient.mk_add]
+        rw [← LinearEquiv.map_add, ← LinearEquiv.map_add, ← Submodule.Quotient.mk_add]
         rfl
       map_smul' := fun a u => by
         have hsm : (⟨(a • u).1, (a • u).2⟩ : U) =
@@ -158,7 +158,7 @@ private theorem exists_section_and_extension {K U : Submodule (WordAlgebra (Fin 
           change a • (u : B.WordModule) = (algebraMap ℂ (WordAlgebra (Fin d)) a)
               • (u : B.WordModule)
           rw [algebraMap_smul]
-        rw [hsm, Submodule.Quotient.mk_smul, map_smul, algebraMap_smul, map_smul,
+        rw [hsm, Submodule.Quotient.mk_smul, q.map_smul, algebraMap_smul, LinearEquiv.map_smul,
           RingHom.id_apply] }
   have hπ : Function.Surjective π := by
     intro v

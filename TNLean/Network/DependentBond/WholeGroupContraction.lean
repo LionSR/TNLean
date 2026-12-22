@@ -42,6 +42,11 @@ open scoped BigOperators Matrix Matrix.Norms.Frobenius
 
 noncomputable section
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 namespace TNLean.Network.WholeGroup
 
 /-! ### Configurations on subtypes -/
