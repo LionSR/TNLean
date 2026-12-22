@@ -89,11 +89,7 @@ theorem adjoint_groundSpaceMapES_comp_tendsto_zero
       tendsto_pi_nhds.mp (tendsto_pi_nhds.mp (hdecay (Matrix.single c a 1)) e) b
   have h := (Φ.toLinearMap.continuous_of_finiteDimensional.tendsto 0).comp hM
   rw [map_zero] at h
-  change Filter.Tendsto (fun n ↦
-    (Matrix.toEuclideanLin (fun (b, a) (e, c) ↦
-      ((Kraus.mixedMapLM B A) ^ n) (Matrix.single c a 1) e b)).toContinuousLinearMap)
-      Filter.atTop (nhds 0) at h
-  simpa only [← adjoint_groundSpaceMapES_comp_eq_mixedTransfer] using h
+  exact h.congr fun n ↦ (adjoint_groundSpaceMapES_comp_eq_mixedTransfer A B n).symm
 
 private theorem norm_le_sqrt_inverseGram_mul_norm
     {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]

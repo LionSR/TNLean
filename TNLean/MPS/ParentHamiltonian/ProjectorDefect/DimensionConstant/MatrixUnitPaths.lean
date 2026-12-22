@@ -87,8 +87,11 @@ theorem inner_pathVector (t z z' : Matrix (Fin k) (Fin k) ℝ) (a f : Fin k) :
     ⟪pathVector t z a f, pathVector t z' a f⟫_ℂ =
       ((∑ b, ∑ c, ∑ e, z b e * z' b e *
         (t a b * t b c * t c e * t e f) ^ 2 : ℝ) : ℂ) := by
-  simp [pathVector, sum_inner, inner_sum, EuclideanSpace.inner_single_left,
-    pathConfig_eq_iff, ite_and, pow_two, mul_left_comm, mul_comm]
+  simp only [pathVector, mul_comm, mul_left_comm, Complex.ofReal_mul, inner_sum, sum_inner,
+    EuclideanSpace.inner_single_left, map_mul, Complex.conj_ofReal, PiLp.single_apply,
+    pathConfig_eq_iff, and_true, true_and, ite_and, mul_ite, mul_zero, Finset.sum_ite_irrel,
+    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Finset.sum_const_zero, pow_two,
+    Complex.ofReal_sum]
 
 /-- Evaluation of an open-boundary vector on a consistent physical path. -/
 theorem groundSpaceMap_pathConfig (t : Matrix (Fin k) (Fin k) ℝ)
@@ -108,7 +111,8 @@ theorem inner_pathVector_groundSpaceMap (t z : Matrix (Fin k) (Fin k) ℝ)
         (t a b * t b c * t c e * t e f) ^ 2 : ℝ) : ℂ) * X f a := by
   simp only [pathVector, sum_inner, EuclideanSpace.inner_single_left,
     groundSpaceMap_pathConfig]
-  simp [pow_two, Finset.sum_mul, mul_assoc]
+  simp only [mul_assoc, Complex.ofReal_mul, map_mul, Complex.conj_ofReal, pow_two,
+    Complex.ofReal_sum, Finset.sum_mul]
 
 /-- A mark at the first internal vertex is a physical-coordinate multiplier
 on the first edge. -/
