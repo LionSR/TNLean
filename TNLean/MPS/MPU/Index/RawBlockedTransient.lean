@@ -655,6 +655,18 @@ private def asymBorderedIdentity : MPOTensor 2 4 :=
     (if a = 1 ∧ b = 2 ∧ i = 0 ∧ j = 0 then 1 else 0) +
     (if a = 1 ∧ b = 3 ∧ i = 1 ∧ j = 0 then 1 else 0)
 
+/-- The entries of `asymBorderedIdentity` as integers, on which the finite identities are
+decided. -/
+private def asymBorderedEntry (i j : Fin 2) (a b : Fin 4) : ℤ :=
+  (if a = 0 ∧ b = 0 ∧ i = j then 1 else 0) +
+    (if a = 1 ∧ b = 2 ∧ i = 0 ∧ j = 0 then 1 else 0) +
+    (if a = 1 ∧ b = 3 ∧ i = 1 ∧ j = 0 then 1 else 0)
+
+private theorem asymBorderedIdentity_apply (i j : Fin 2) (a b : Fin 4) :
+    asymBorderedIdentity (i, j) a b = asymBorderedEntry i j a b := by
+  simp only [asymBorderedIdentity, asymBorderedEntry, Int.cast_add, Int.cast_ite, Int.cast_one,
+    Int.cast_zero]
+
 private theorem asymBorderedIdentity_mul (i₁ j₁ i₂ j₂ : Fin 2) :
     asymBorderedIdentity (i₁, j₁) * asymBorderedIdentity (i₂, j₂) =
       if i₁ = j₁ ∧ i₂ = j₂ then Matrix.single 0 0 1 else 0 := by
@@ -696,8 +708,9 @@ private theorem evalWord_asymBorderedIdentity_length_ge_two (is js : List (Fin 2
                       · simp only [htail, ite_true]
                         ext a b
                         rw [Matrix.mul_apply, Fin.sum_univ_four]
-                        fin_cases a <;> fin_cases b <;> fin_cases i₁ <;> fin_cases j₁ <;>
-                          simp [asymBorderedIdentity, Matrix.single]
+                        simp only [asymBorderedIdentity, Matrix.single]
+                        by_cases ha0 : a = 0 <;> by_cases hb0 : b = 0 <;>
+                          by_cases h1 : i₁ = j₁ <;> simp [ha0, hb0, h1, eq_comm]
                       · simp [htail]
 
 private theorem mpo_asymBorderedIdentity (N : ℕ) (hN : 0 < N) :
@@ -738,11 +751,14 @@ private theorem rightRank_asymBorderedIdentity : r[asymBorderedIdentity] = 3 := 
     (![((0 : Fin 2), (0 : Fin 4)), (1, 0), (0, 2)])
     (![((0 : Fin 4), (0 : Fin 2)), (0, 1), (1, 0)])
     (fun ⟨i, b⟩ ⟨a, j⟩ => by
-      rw [sourceCutM₁_apply, Fin.sum_univ_three]
-      simp only [asymBorderedIdentity]
-      fin_cases i <;> fin_cases j <;> fin_cases a <;>
-        (by_cases hb0 : b = 0 <;> by_cases hb2 : b = 2 <;> by_cases hb3 : b = 3 <;>
-          simp [hb0, hb2, hb3]))
+      have h : ∀ (i : Fin 2) (b a : Fin 4) (j : Fin 2), asymBorderedEntry i j a b =
+          (if i = 0 ∧ b = 0 then 1 else 0) * (if a = 0 ∧ j = 0 then 1 else 0) +
+          (if i = 1 ∧ b = 0 then 1 else 0) * (if a = 0 ∧ j = 1 then 1 else 0) +
+          (if (i = 0 ∧ b = 2) ∨ (i = 1 ∧ b = 3) then 1 else 0) *
+            (if a = 1 ∧ j = 0 then 1 else 0) := by decide +kernel
+      rw [sourceCutM₁_apply, Fin.sum_univ_three, asymBorderedIdentity_apply, h]
+      push_cast
+      rfl)
     (fun p q => by
       fin_cases p <;> fin_cases q <;> simp [sourceCutM₁_apply, asymBorderedIdentity])
   simpa [rightRank] using hr
@@ -756,11 +772,12 @@ private theorem leftRank_asymBorderedIdentity : ℓ[asymBorderedIdentity] = 4 :=
     intro p q h; fin_cases p <;> fin_cases q <;> simp [colFn] at h ⊢
   have hℓ := rank_partialPerm (sourceCutM₂ asymBorderedIdentity) rowFn colFn hrow hcol
     (fun ⟨a, i⟩ ⟨j, b⟩ => by
-      rw [sourceCutM₂_apply, Fin.sum_univ_four]
-      simp only [rowFn, colFn, asymBorderedIdentity]
-      fin_cases i <;> fin_cases j <;> fin_cases a <;>
-        (by_cases hb0 : b = 0 <;> by_cases hb2 : b = 2 <;> by_cases hb3 : b = 3 <;>
-          simp [hb0, hb2, hb3]))
+      have h : ∀ (a : Fin 4) (i j : Fin 2) (b : Fin 4), asymBorderedEntry i j a b =
+          ∑ p, (if (a, i) = rowFn p then 1 else 0) * (if (j, b) = colFn p then 1 else 0) := by
+        decide +kernel
+      rw [sourceCutM₂_apply, asymBorderedIdentity_apply, h]
+      push_cast
+      rfl)
   simpa [leftRank] using hℓ
 
 /-! ### Public counterexample theorems -/
