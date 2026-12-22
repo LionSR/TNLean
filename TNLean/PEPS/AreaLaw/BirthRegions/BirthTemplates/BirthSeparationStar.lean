@@ -109,12 +109,17 @@ theorem interior_repairNormTriangle_inter_eq_empty {s t : RepairFanSlot} (hst : 
     interior (repairNormTriangle 1 s) ∩ repairNormTriangle 1 t = ∅ := by
   refine Set.eq_empty_iff_forall_notMem.mpr fun x ⟨hx, hy⟩ ↦ ?_
   obtain ⟨h₂, h₃⟩ := interior_repairNormTriangle_strict hx
-  obtain ⟨⟨-, g₂⟩, g₃⟩ := hy
+  rw [mem_repairNormTriangle_iff] at hy
   rcases s with ⟨k, a⟩
   rcases t with ⟨l, b⟩
-  simp only [intHalfPlane, Set.mem_ofPred_eq] at g₂ g₃
-  fin_cases k <;> fin_cases a <;> fin_cases l <;> fin_cases b <;>
-    simp [repairSlotFacets] at hst h₂ h₃ g₂ g₃ <;> linarith
+  fin_cases k <;> fin_cases a <;>
+    simp only [repairSlotFacets, Int.cast_one, Int.cast_zero, Int.cast_neg, one_mul, zero_mul,
+      neg_mul, zero_add, add_zero] at h₂ h₃ <;>
+    fin_cases l <;> fin_cases b <;>
+    first
+    | exact absurd rfl hst
+    | (obtain ⟨-, g₂, g₃⟩ := hy
+       linarith only [h₂, h₃, g₂, g₃])
 
 /-! ### Actual fan triangles about a mark -/
 

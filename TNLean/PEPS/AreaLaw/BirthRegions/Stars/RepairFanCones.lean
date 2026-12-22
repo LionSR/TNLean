@@ -195,13 +195,29 @@ theorem mem_repairFanCone_inter_next_iff (s : RepairFanSlot) (y : ℝ × ℝ) :
       rw [this, h2, mul_one]
       exact hpos
 
+/-- The two inequalities of a closed cone, written out wedge by wedge. -/
+private theorem mem_repairFanCone_iff {s : RepairFanSlot} {y : ℝ × ℝ} :
+    y ∈ repairFanCone s ↔
+      match s.1.val, s.2.val with
+      | 0, 0 => 0 ≤ y.1 + y.2 ∧ y.2 ≤ 0
+      | 0, _ => 0 ≤ y.2 ∧ y.2 ≤ y.1
+      | 1, 0 => y.1 ≤ y.2 ∧ 0 ≤ y.1
+      | 1, _ => y.1 ≤ 0 ∧ 0 ≤ y.1 + y.2
+      | 2, 0 => y.1 + y.2 ≤ 0 ∧ 0 ≤ y.2
+      | 2, _ => y.2 ≤ 0 ∧ y.1 ≤ y.2
+      | 3, 0 => y.2 ≤ y.1 ∧ y.1 ≤ 0
+      | _, _ => 0 ≤ y.1 ∧ y.1 + y.2 ≤ 0 := by
+  simp only [repairFanCone, Set.mem_ofPred_eq, repairFanStart_eq, repairFanDirection_eq]
+  rcases s with ⟨i, j⟩
+  fin_cases i <;> fin_cases j <;> simp only [cellFanSideVector, repairCross] <;>
+    refine and_congr ?_ ?_ <;> norm_num <;> constructor <;> intro h <;> linarith only [h]
+
 /-- Cones that are neither equal nor consecutive meet only at the origin.
 Auxiliary to area-law Section 11, lines 340–348 and 497–504. -/
 theorem eq_zero_of_mem_repairFanCone {s u : RepairFanSlot} {y : ℝ × ℝ} (hsu : s ≠ u)
     (h₁ : u ≠ cellFanNext s) (h₂ : s ≠ cellFanNext u)
     (hs : y ∈ repairFanCone s) (hu : y ∈ repairFanCone u) : y = 0 := by
-  simp only [repairFanCone, Set.mem_ofPred_eq, repairFanStart_eq, repairFanDirection_eq]
-    at hs hu
+  rw [mem_repairFanCone_iff] at hs hu
   rcases s with ⟨i, j⟩
   rcases u with ⟨i', j'⟩
   fin_cases i <;> fin_cases j <;> fin_cases i' <;> fin_cases j' <;>
@@ -209,43 +225,28 @@ theorem eq_zero_of_mem_repairFanCone {s u : RepairFanSlot} {y : ℝ × ℝ} (hsu
     | exact absurd rfl hsu
     | exact absurd rfl h₁
     | exact absurd rfl h₂
-    | (simp only [cellFanSideVector, repairCross] at hs hu
-       norm_num at hs hu
-       ext <;> simp <;> linarith [hs.1, hs.2, hu.1, hu.2])
+    | (obtain ⟨a₁, a₂⟩ := hs
+       obtain ⟨b₁, b₂⟩ := hu
+       apply Prod.ext <;> simp only [Prod.fst_zero, Prod.snd_zero] <;>
+         linarith only [a₁, a₂, b₁, b₂])
 
 /-- Every plane vector lies in one of the eight closed cones.
 Auxiliary to area-law Section 11, lines 340–348. -/
 theorem exists_mem_repairFanCone (y : ℝ × ℝ) : ∃ s, y ∈ repairFanCone s := by
-  simp only [repairFanCone, Set.mem_ofPred_eq, repairFanStart_eq, repairFanDirection_eq]
+  simp only [mem_repairFanCone_iff]
   rcases le_total 0 y.2 with h2 | h2 <;> rcases le_total 0 y.1 with h1 | h1
   · rcases le_total y.2 y.1 with h | h
-    · exact ⟨⟨0, 1⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
-    · exact ⟨⟨1, 0⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
+    · exact ⟨⟨0, 1⟩, h2, h⟩
+    · exact ⟨⟨1, 0⟩, h, h1⟩
   · rcases le_total y.2 (-y.1) with h | h
-    · exact ⟨⟨2, 0⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
-    · exact ⟨⟨1, 1⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
+    · exact ⟨⟨2, 0⟩, by linarith only [h], h2⟩
+    · exact ⟨⟨1, 1⟩, h1, by linarith only [h]⟩
   · rcases le_total (-y.1) y.2 with h | h
-    · exact ⟨⟨0, 0⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
-    · exact ⟨⟨3, 1⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
+    · exact ⟨⟨0, 0⟩, by linarith only [h], h2⟩
+    · exact ⟨⟨3, 1⟩, h1, by linarith only [h]⟩
   · rcases le_total y.1 y.2 with h | h
-    · exact ⟨⟨2, 1⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
-    · exact ⟨⟨3, 0⟩, by
-        norm_num [cellFanSideVector, repairCross, repairFanSplit]
-        constructor <;> linarith⟩
+    · exact ⟨⟨2, 1⟩, h2, h⟩
+    · exact ⟨⟨3, 0⟩, h, h1⟩
 
 /-- On a closed cone the sup norm is the linear functional `y × b + a × y`.
 Auxiliary to area-law Section 11, lines 340–348. -/

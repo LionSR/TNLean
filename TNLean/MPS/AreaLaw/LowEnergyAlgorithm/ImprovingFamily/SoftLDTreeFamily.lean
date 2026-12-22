@@ -398,9 +398,10 @@ theorem exists_long_interval_fourthOrder_soft_ld_word_family
     have hpc : p0 ≤ a + ell := hpc0.trans_eq haEnd.symm
     have hcd : a + ell ≤ b + ell + 1 := by omega
     have hdr : b + ell + 1 ≤ r0 := hbEnd.trans_le hrd0
-    obtain ⟨e, x, E, hx, hxe, he, hE0, hE4, hground, bH, aH, hEigH, Acore, C, hrest⟩ :=
-      exists_soft_low_density_polynomial_core q ell m k t xi hq hell1 (by decide) hk1 hscale
-        hxi_pos N a b hab hb Φ h0 h1
+    with_reducible_and_instances
+      obtain ⟨e, x, E, hx, hxe, he, hE0, hE4, hground, bH, aH, hEigH, Acore, C, hrest⟩ :=
+        exists_soft_low_density_polynomial_core q ell m k t xi hq hell1 (by decide) hk1 hscale
+          hxi_pos N a b hab hb Φ h0 h1
     obtain ⟨n0, W0, hn0, hW0bond, hcenter0⟩ := hrest
     obtain ⟨n, W, hn, hWbond_max, hTransfer⟩ := exists_common_collar_mpo_tensor_family
       (L := N + 1) (q := q) (c := a + ell) (d := b + ell + 1)

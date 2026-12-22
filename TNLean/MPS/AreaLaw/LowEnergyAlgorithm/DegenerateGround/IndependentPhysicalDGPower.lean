@@ -117,13 +117,14 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
   obtain ⟨_haEnd, _hbEnd, hab, hb, _hpp, _hpq, _hqq, _hlen,
     _hleft, _hright, _htotal, hsub, hcollar⟩ :=
     inward_effective_cuts L ell p r hell hpr hrL hlong
-  obtain ⟨e, E0, _hground, _horigin, hE0, hE4, hnorm,
-    v, lam, heigen, hclosed, _hband, hdim, hTG, hGT, _hnewgap⟩ :=
-    exists_five_region_independent_scaled_low_cluster L q a b ell t
-      (by omega) hell ht
-      (hab.trans (Nat.le_succ b)) (hb.trans (Nat.sub_le L 1))
-      Φ h0 h1 mu g (epsilon * g / 1000000) epsilon hg hg1 hepsilon hepsilon1
-      htail le_rfl hmu hgap
+  with_reducible_and_instances
+    obtain ⟨e, E0, _hground, _horigin, hE0, hE4, hnorm,
+      v, lam, heigen, hclosed, _hband, hdim, hTG, hGT, _hnewgap⟩ :=
+      exists_five_region_independent_scaled_low_cluster L q a b ell t
+        (by omega) hell ht
+        (hab.trans (Nat.le_succ b)) (hb.trans (Nat.sub_le L 1))
+        Φ h0 h1 mu g (epsilon * g / 1000000) epsilon hg hg1 hepsilon hepsilon1
+        htail le_rfl hmu hgap
   let k : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, L]
   let Areg : Fin 5 → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun j ↦
     ∑ i ∈ Finset.univ.filter
@@ -156,15 +157,16 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
   have hcontract := hfilter (upper - eta0) hR0 hRbudget
   rw [← hwidth] at hcontract
   have hB : B.IsHermitian := by
-    have hterm (j : Fin 5) : IsSelfAdjoint
-        ((if j ∈ K then
-          cfc (fun x : ℝ ↦ min x (e j + t)) (Areg j) else Areg j) -
-            (e j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)) := by
-      apply IsSelfAdjoint.sub
-      · split_ifs
-        · exact IsSelfAdjoint.cfc
-        · exact IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)
-      · exact IsSelfAdjoint.smul (by simp [IsSelfAdjoint]) (by simp [IsSelfAdjoint])
+    with_reducible_and_instances
+      have hterm (j : Fin 5) : IsSelfAdjoint
+          ((if j ∈ K then
+            cfc (fun x : ℝ ↦ min x (e j + t)) (Areg j) else Areg j) -
+              (e j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)) := by
+        apply IsSelfAdjoint.sub
+        · split_ifs
+          · exact IsSelfAdjoint.cfc
+          · exact IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)
+        · exact IsSelfAdjoint.smul (by simp [IsSelfAdjoint]) (by simp [IsSelfAdjoint])
     exact ((isSelfAdjoint_sum Finset.univ fun j _ ↦ hterm j).add
       (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i))).isHermitian
   have hdegree : 1 ≤ ell ^ 2 := by
@@ -172,9 +174,10 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
     simpa only [Nat.one_mul] using Nat.mul_le_mul hell hell
   let J0 := interval L (a + ell) (b + ell + 1)
   let D0 := (q * ell ^ 2) ^ (18 * ell + 2 * (ell ^ 2 / ell))
-  obtain ⟨N, W, hNraw, hdecomp⟩ :=
-    exists_actual_regional_clipped_polynomial_family_fin
-      L q a b ell (ell ^ 2) hell hq hdegree hab hb Φ e t Jtarget
+  with_reducible_and_instances
+    obtain ⟨N, W, hNraw, hdecomp⟩ :=
+      exists_actual_regional_clipped_polynomial_family_fin
+        L q a b ell (ell ^ 2) hell hq hdegree hab hb Φ e t Jtarget
   change N ≤ D0 ^ 2 * q ^
     (2 * (J0 \ Jtarget).card + 2 * (Jtarget \ J0).card) at hNraw
   have hdiff : J0 \ Jtarget = ∅ := Finset.sdiff_eq_empty_iff_subset.mpr hsub
@@ -198,8 +201,9 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
       (2 * Real.exp (-2 * ((ell ^ 2 : ℕ) : ℝ) *
         Real.sqrt ((eta1 - eta0) / (upper - eta0)))) ^ 2 ≤ Delta := by
     simpa only [Nat.cast_pow] using hcontract
-  refine ⟨T, N, CW, hN, hTG, hGT, by convert hdim using 0, Kphys, Rop,
-    hdecK, hKT, hKTo, hlow, ?_, ?_⟩
+  with_reducible_and_instances
+    refine ⟨T, N, CW, hN, hTG, hGT, by convert hdim using 0, Kphys, Rop,
+      hdecK, hKT, hKTo, hlow, ?_, ?_⟩
   · intro z hz
     exact (hhigh z hz).trans (mul_le_mul_of_nonneg_right hcontract' (sq_nonneg ‖z‖))
   intro power S δ hS hδ grow
@@ -266,12 +270,13 @@ theorem exists_independent_long_middle_actual_dg_word_family :
   intro m q ell t g epsilon Delta hq hqm hell ht hg hg1 hepsilon hepsilon1
     htail hfilter D L p r hpr hrL hlong Jtarget β tau U Phi Tcoord Tm
     Φ h0 h1 mu H hH G hmu hgap
-  obtain ⟨T, N, F, hN, hTG, hGT, hdim, _Kphys, _Rop,
-    _hdec, _hKT, _hKTo, _hlow, _hhigh, hwords⟩ :=
-    exists_independent_long_middle_actual_dg_filter_family m q ell t g epsilon Delta
-      hq hqm hell ht hg hg1 hepsilon hepsilon1 htail hfilter
-      L p r hpr hrL hlong Φ h0 h1 mu hmu hgap
-  exact ⟨T, N, F, hN, hTG, hGT, by convert hdim using 0, hwords⟩
+  with_reducible_and_instances
+    obtain ⟨T, N, F, hN, hTG, hGT, hdim, _Kphys, _Rop,
+      _hdec, _hKT, _hKTo, _hlow, _hhigh, hwords⟩ :=
+      exists_independent_long_middle_actual_dg_filter_family m q ell t g epsilon Delta
+        hq hqm hell ht hg hg1 hepsilon hepsilon1 htail hfilter
+        L p r hpr hrL hlong Φ h0 h1 mu hmu hgap
+  with_reducible_and_instances exact ⟨T, N, F, hN, hTG, hGT, by convert hdim using 0, hwords⟩
 
 end TNLean.MPS.AreaLaw
 
@@ -350,7 +355,7 @@ theorem exists_independent_long_middle_actual_dg_family :
       (by simpa only [Fintype.card_fin] using hN) CW
   refine ⟨T, F, hTG, hGT, by convert hdim using 0, ?_⟩
   intro S δ hS hδ grow
-  obtain ⟨hdimension, hviable⟩ := hpower 1 S δ hS hδ
+  with_reducible_and_instances obtain ⟨hdimension, hviable⟩ := hpower 1 S δ hS hδ
   have hwordspan :
       (⨆ w : Fin 1 → Fin N,
         S.map (List.ofFn (fun j ↦ CW (w j))).prod.toLinearMap) =
@@ -476,11 +481,12 @@ theorem exists_long_middle_actual_dg_family :
   obtain ⟨_haEnd, _hbEnd, hab, hb, _hpp, _hpq, _hqq, _hlen,
     _hleft, _hright, _htotal, hsub, hcollar⟩ :=
     inward_effective_cuts L ell p r hell1 hpr hrL hlong
-  obtain ⟨e, E0, _hground, _horigin, _hE0, _hE4, hnorm, hsep, hendpoint,
-    _hR0, _hR8, hDelta0, hsmall, v, lam, heigen, hclosed,
-    _hband, _hdim, hTG, hGT, _hnewgap⟩ :=
-    hphysical L a b (hab.trans (Nat.le_succ b)) (hb.trans (Nat.sub_le L 1))
-      Φ h0 h1 mu hmu hgap
+  with_reducible_and_instances
+    obtain ⟨e, E0, _hground, _horigin, _hE0, _hE4, hnorm, hsep, hendpoint,
+      _hR0, _hR8, hDelta0, hsmall, v, lam, heigen, hclosed,
+      _hband, _hdim, hTG, hGT, _hnewgap⟩ :=
+      hphysical L a b (hab.trans (Nat.le_succ b)) (hb.trans (Nat.sub_le L 1))
+        Φ h0 h1 mu hmu hgap
   let k : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, L]
   let Areg : Fin 5 → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun j ↦
     ∑ i ∈ Finset.univ.filter
@@ -500,26 +506,28 @@ theorem exists_long_middle_actual_dg_family :
   let Delta : ℝ := (2 * Real.exp
     (-2 * (ell : ℝ) ^ 2 * Real.sqrt ((eta1 - eta0) / (upper - eta0)))) ^ 2
   let T := Submodule.spectralSpanLE v lam eta0
-  have hB : B.IsHermitian := by
-    have hterm (j : Fin 5) : IsSelfAdjoint
-        ((if j ∈ K then
-          cfc (fun x : ℝ ↦ min x (e j + (ell : ℝ))) (Areg j) else Areg j) -
-            (e j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)) := by
-      apply IsSelfAdjoint.sub
-      · split_ifs
-        · exact IsSelfAdjoint.cfc
-        · exact IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)
-      · exact IsSelfAdjoint.smul (by simp [IsSelfAdjoint]) (by simp [IsSelfAdjoint])
-    exact ((isSelfAdjoint_sum Finset.univ fun j _ ↦ hterm j).add
-      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i))).isHermitian
+  with_reducible_and_instances
+    have hB : B.IsHermitian := by
+      have hterm (j : Fin 5) : IsSelfAdjoint
+          ((if j ∈ K then
+            cfc (fun x : ℝ ↦ min x (e j + (ell : ℝ))) (Areg j) else Areg j) -
+              (e j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)) := by
+        apply IsSelfAdjoint.sub
+        · split_ifs
+          · exact IsSelfAdjoint.cfc
+          · exact IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)
+        · exact IsSelfAdjoint.smul (by simp [IsSelfAdjoint]) (by simp [IsSelfAdjoint])
+      exact ((isSelfAdjoint_sum Finset.univ fun j _ ↦ hterm j).add
+        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i))).isHermitian
   have hdegree : 1 ≤ ell ^ 2 := by
     rw [pow_two]
     simpa only [Nat.one_mul] using Nat.mul_le_mul hell1 hell1
   let J0 := interval L (a + ell) (b + ell + 1)
   let D0 := (q * ell ^ 2) ^ (18 * ell + 2 * (ell ^ 2 / ell))
-  obtain ⟨N, W, hNraw, hdecomp⟩ :=
-    exists_actual_regional_clipped_polynomial_family_fin
-      L q a b ell (ell ^ 2) hell1 hq hdegree hab hb Φ e (ell : ℝ) Jtarget
+  with_reducible_and_instances
+    obtain ⟨N, W, hNraw, hdecomp⟩ :=
+      exists_actual_regional_clipped_polynomial_family_fin
+        L q a b ell (ell ^ 2) hell1 hq hdegree hab hb Φ e (ell : ℝ) Jtarget
   change N ≤ D0 ^ 2 * q ^
     (2 * (J0 \ Jtarget).card + 2 * (Jtarget \ J0).card) at hNraw
   have hdiff : J0 \ Jtarget = ∅ := Finset.sdiff_eq_empty_iff_subset.mpr hsub
@@ -534,7 +542,7 @@ theorem exists_long_middle_actual_dg_family :
       obtain ⟨M, hmatrix, -⟩ := hdecomp Q hQ
       have hconj := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
         tau M W _ hmatrix
-      exact ⟨M, hconj⟩)
+      with_reducible_and_instances exact ⟨M, hconj⟩)
     (D ^ 2) hN eta0 eta1 upper hsep hendpoint hclosed hnorm
   let CW := fun i : Fin N ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
     (n := Jtarget → Fin q) (W i)
@@ -653,11 +661,12 @@ theorem exists_accuracy_long_middle_actual_dg_family :
   have hxi : xi = scale * g / 1000000 := by
     dsimp only [xi, scale]
     rw [div_mul_eq_mul_div, one_mul, div_div, mul_comm (m : ℝ) 1000000]
-  obtain ⟨e, E0, _hground, _horigin, hE0, hE4, hnorm,
-    v, lam, heigen, hclosed, _hband, hdim, hTG, hGT, _hnewgap⟩ :=
-    exists_five_region_physical_scaled_low_cluster L q a b ell (by omega) hell
-      (hab.trans (Nat.le_succ b)) (hb.trans (Nat.sub_le L 1))
-      Φ h0 h1 mu g xi scale hg hg1 hscale0 hscale1 htail hxi.le hmu hgap
+  with_reducible_and_instances
+    obtain ⟨e, E0, _hground, _horigin, hE0, hE4, hnorm,
+      v, lam, heigen, hclosed, _hband, hdim, hTG, hGT, _hnewgap⟩ :=
+      exists_five_region_physical_scaled_low_cluster L q a b ell (by omega) hell
+        (hab.trans (Nat.le_succ b)) (hb.trans (Nat.sub_le L 1))
+        Φ h0 h1 mu g xi scale hg hg1 hscale0 hscale1 htail hxi.le hmu hgap
   have herror : scale / 200 = 1 / (200 * (m : ℝ)) := by
     dsimp only [scale]
     rw [div_div, mul_comm (m : ℝ) 200]
@@ -692,26 +701,28 @@ theorem exists_accuracy_long_middle_actual_dg_family :
   have hsmall : (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 := by
     rw [hDelta]
     simpa only [neg_mul] using htrade (upper - eta0) hR0 hR8
-  have hB : B.IsHermitian := by
-    have hterm (j : Fin 5) : IsSelfAdjoint
-        ((if j ∈ K then
-          cfc (fun x : ℝ ↦ min x (e j + (ell : ℝ))) (Areg j) else Areg j) -
-            (e j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)) := by
-      apply IsSelfAdjoint.sub
-      · split_ifs
-        · exact IsSelfAdjoint.cfc
-        · exact IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)
-      · exact IsSelfAdjoint.smul (by simp [IsSelfAdjoint]) (by simp [IsSelfAdjoint])
-    exact ((isSelfAdjoint_sum Finset.univ fun j _ ↦ hterm j).add
-      (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i))).isHermitian
+  with_reducible_and_instances
+    have hB : B.IsHermitian := by
+      have hterm (j : Fin 5) : IsSelfAdjoint
+          ((if j ∈ K then
+            cfc (fun x : ℝ ↦ min x (e j + (ell : ℝ))) (Areg j) else Areg j) -
+              (e j : ℂ) • (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)) := by
+        apply IsSelfAdjoint.sub
+        · split_ifs
+          · exact IsSelfAdjoint.cfc
+          · exact IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)
+        · exact IsSelfAdjoint.smul (by simp [IsSelfAdjoint]) (by simp [IsSelfAdjoint])
+      exact ((isSelfAdjoint_sum Finset.univ fun j _ ↦ hterm j).add
+        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i))).isHermitian
   have hdegree : 1 ≤ ell ^ 2 := by
     rw [pow_two]
     simpa only [Nat.one_mul] using Nat.mul_le_mul hell1 hell1
   let J0 := interval L (a + ell) (b + ell + 1)
   let D0 := (q * ell ^ 2) ^ (18 * ell + 2 * (ell ^ 2 / ell))
-  obtain ⟨N, W, hNraw, hdecomp⟩ :=
-    exists_actual_regional_clipped_polynomial_family_fin
-      L q a b ell (ell ^ 2) hell1 hq hdegree hab hb Φ e (ell : ℝ) Jtarget
+  with_reducible_and_instances
+    obtain ⟨N, W, hNraw, hdecomp⟩ :=
+      exists_actual_regional_clipped_polynomial_family_fin
+        L q a b ell (ell ^ 2) hell1 hq hdegree hab hb Φ e (ell : ℝ) Jtarget
   change N ≤ D0 ^ 2 * q ^
     (2 * (J0 \ Jtarget).card + 2 * (Jtarget \ J0).card) at hNraw
   have hdiff : J0 \ Jtarget = ∅ := Finset.sdiff_eq_empty_iff_subset.mpr hsub
@@ -726,7 +737,7 @@ theorem exists_accuracy_long_middle_actual_dg_family :
       obtain ⟨M, hmatrix, -⟩ := hdecomp Q hQ
       have hconj := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
         tau M W _ hmatrix
-      exact ⟨M, hconj⟩)
+      with_reducible_and_instances exact ⟨M, hconj⟩)
     (D ^ 2) hN eta0 eta1 upper hsep hendpoint hclosed hnorm
   let CW := fun i : Fin N ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
     (n := Jtarget → Fin q) (W i)

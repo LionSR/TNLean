@@ -295,8 +295,9 @@ theorem exists_uniform_sampled_block_column
   obtain ⟨C_p, α, hC, hα, hfamily⟩ := hcompression
   refine ⟨C_p, α, hC, hα, fun L ↦ ?_⟩
   have hmember := hfamily L
-  obtain ⟨Gate, _, _, participants, root, hroot, Label, _, k, c, T,
-    hσ, herror, hlow, hhigh, hdim, hinc, hcommon⟩ := hmember
+  with_reducible_and_instances
+    obtain ⟨Gate, _, _, participants, root, hroot, Label, _, k, c, T,
+      hσ, herror, hlow, hhigh, hdim, hinc, hcommon⟩ := hmember
   have hdegree : ∀ j,
       (incidentDistributedLinks Finset.univ participants root j).card ≤ 2 * b * (a - 1) := by
     simpa using hinc
@@ -467,8 +468,9 @@ theorem exists_protocol_isOpenMPS_norm_sub_phase_le
                 (B : ℝ) ≤ C * (L : ℝ) ^ n ∧
                 ∃ θ : ℝ, ‖Φ - Complex.exp (θ * Complex.I) • Ω‖ ≤ 1 / (L : ℝ) := by
   classical
-  obtain ⟨D, K, s, L₀, hL₀, hD, _hK, hfamily⟩ :=
-    exists_uniform_preparation_family q hq R J Δ hΔ
+  with_reducible_and_instances
+    obtain ⟨D, K, s, L₀, hL₀, hD, _hK, hfamily⟩ :=
+      exists_uniform_preparation_family q hq R J Δ hΔ
   let ι := {a : Σ L : ℕ, ManyBody.ChainInteraction L q R ×
       EuclideanSpace ℂ (Fin L → Fin q) × ℝ //
     L₀ ≤ a.1 ∧ (∀ X, (a.2.1.term X).IsHermitian) ∧ (∀ X, ‖a.2.1.term X‖ ≤ J) ∧ ‖a.2.2.1‖ = 1 ∧
@@ -477,18 +479,20 @@ theorem exists_protocol_isOpenMPS_norm_sub_phase_le
   let length := fun i : ι ↦ i.val.1
   let width := fun i : ι ↦ ⌈D * Real.log (length i : ℝ)⌉₊
   let ground := fun i : ι ↦ i.val.2.2.1
-  obtain ⟨φ, hφ, circuits, hsize, _hinput, hcount, hphysical, harity, hlifetime,
-      hmonomial, hexpansion, htarget, hdensity, hgate, _houter, hwidths⟩ := hfamily
+  with_reducible_and_instances
+    obtain ⟨φ, hφ, circuits, hsize, _hinput, hcount, hphysical, harity, hlifetime,
+        hmonomial, hexpansion, htarget, hdensity, hgate, _houter, hwidths⟩ := hfamily
   let C₀ := fun i : ι ↦ preparationConstruction (φ i) (hφ i) (circuits i)
   let target := fun i : ι ↦ LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
     (mainConfigurationEquiv (length i) (width i) q) (ground i)
-  obtain ⟨Cp, α, hCp, hα, hnetwork⟩ := exists_uniform_sampled_block_column
-    (fun i : ι ↦ (length i : ℝ)) hsize length width _
-    (fun i ↦ physicalDimension (length i) (width i) q) _ C₀
-    3 40 1600 (by decide) (by decide)
-    1 s 1 0 0 2 K 1 1 hcount hphysical harity hlifetime hmonomial hexpansion
-    target htarget (fun i : ι ↦ 52 * (length i : ℝ) ^ (-11 : ℤ))
-    hdensity hgate 5 (by norm_num)
+  with_reducible_and_instances
+    obtain ⟨Cp, α, hCp, hα, hnetwork⟩ := exists_uniform_sampled_block_column
+      (fun i : ι ↦ (length i : ℝ)) hsize length width _
+      (fun i ↦ physicalDimension (length i) (width i) q) _ C₀
+      3 40 1600 (by decide) (by decide)
+      1 s 1 0 0 2 K 1 1 hcount hphysical harity hlifetime hmonomial hexpansion
+      target htarget (fun i : ι ↦ 52 * (length i : ℝ) ^ (-11 : ℤ))
+      hdensity hgate 5 (by norm_num)
   let n := max 1 (⌈40 * D * Real.log (q : ℝ)⌉₊ + 1600 * α)
   -- An opaque name for the large constant: unifying through `Real.lt` would otherwise unfold
   -- `(Cp + 1) ^ 1600` past the recursion depth.
@@ -507,10 +511,11 @@ theorem exists_protocol_isOpenMPS_norm_sub_phase_le
   · let i : ι := ⟨⟨L, h, Ω, E₀⟩, hlarge, hh, hhJ, hΩ, hgap, hspan⟩
     let w := ⌈D * Real.log (L : ℝ)⌉₊
     have herrors := protocol_error_bounds hL
-    obtain ⟨Gate, hGateFinite, hGateDecidable, participants, root, hroot,
-        Label, hLabelFinite, k, c, T, _hσ, _hσρ, _hρlow, _hρhigh,
-        _halphabetReal, _hdegree, _hcommonGate, _hcongestion, _halphabetNat,
-        hcolumn⟩ := hnetwork i
+    with_reducible_and_instances
+      obtain ⟨Gate, hGateFinite, hGateDecidable, participants, root, hroot,
+          Label, hLabelFinite, k, c, T, _hσ, _hσρ, _hρlow, _hρhigh,
+          _halphabetReal, _hdegree, _hcommonGate, _hcongestion, _halphabetNat,
+          hcolumn⟩ := hnetwork i
     let := hGateFinite
     let := hGateDecidable
     let := hLabelFinite

@@ -245,7 +245,10 @@ theorem exists_leading_eigenvector_chain_with_objective_slack [NeZero q] {k : �
     have h := hgap.submatrix E.symm
     convert h using 1
     ext i j
-    simp [reindex_apply, Γ', Matrix.one_apply, vecMulVec_apply, E.symm.injective.eq_iff]
+    simp only [reindex_apply, Complex.coe_smul, Matrix.sub_apply, submatrix_apply, Matrix.add_apply,
+      Matrix.smul_apply, Matrix.one_apply, smul_ite, Complex.real_smul, mul_one, smul_zero,
+      vecMulVec_apply, Function.comp_apply, Pi.star_apply, RCLike.star_def, E.symm.injective.eq_iff,
+      Γ']
   rw [hsplit] at hgap'
   have hw' : (vecMulVec (J *ᵥ x) (star (J *ᵥ x)) *
       (leftCutOperator k HL ⊗ₖ (1 : Matrix (CutRight L q k) (CutRight L q k) ℂ) +
@@ -353,7 +356,10 @@ theorem exists_leading_eigenvector_chain [NeZero q] {k : ℕ}
     have h := hgap.submatrix E.symm
     convert h using 1
     ext i j
-    simp [reindex_apply, Γ', Matrix.one_apply, vecMulVec_apply, E.symm.injective.eq_iff]
+    simp only [reindex_apply, Complex.coe_smul, Matrix.sub_apply, submatrix_apply, Matrix.add_apply,
+      Matrix.smul_apply, Matrix.one_apply, smul_ite, Complex.real_smul, mul_one, smul_zero,
+      vecMulVec_apply, Function.comp_apply, Pi.star_apply, RCLike.star_def, E.symm.injective.eq_iff,
+      Γ']
   rw [hsplit] at hgap'
   -- The energy of `w` in the cut coordinates.
   have hw' : (vecMulVec (J *ᵥ x) (star (J *ᵥ x)) *
@@ -696,7 +702,9 @@ theorem exists_trimmed_witness_chain {k : ℕ}
       rfl
     simp only [Function.comp_apply, hg, w, Equiv.apply_symm_apply]
     rw [h]
-    simp [mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply]
+    simp only [mulVec, dotProduct, kroneckerMap_apply, Matrix.one_apply, ite_mul, one_mul, zero_mul,
+      Fintype.sum_prod_type, Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq,
+      Finset.mem_univ, ↓reduceIte]
   · have h := congrArg (fun v ↦ schmidtCoeffMatrix (WithLp.ofLp v)) hxPV
     simp only [schmidtCoeffMatrix_ofLp_leftApply] at h
     funext ⟨p, j⟩
