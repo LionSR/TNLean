@@ -276,8 +276,8 @@ open scoped TNOperatorSpace in
 omit [DecidableEq α] in
 private theorem mixedMapSpectralRadius_eq_end (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b)) :
     Kraus.mixedMapSpectralRadius A B = spectralRadius ℂ (Kraus.mixedMapLM A B) := by
-  unfold Kraus.mixedMapSpectralRadius
-  simp only [spectralRadius_eq_of_unital, AlgEquiv.spectrum_eq]
+  rw [Kraus.mixedMapSpectralRadius, spectralRadius_eq_of_unital, spectralRadius_eq_of_unital,
+    AlgEquiv.spectrum_eq]
 
 section OperatorNorm
 

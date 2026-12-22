@@ -184,7 +184,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_varying_refe
         _ ≤ Kn * (K * Real.exp (-(r * N))) := mul_le_mul_of_nonneg_left ht hKn
         _ ≤ L * Real.exp (-(r * N)) := by
             dsimp only [L]
-            nlinarith [Real.exp_pos (-(r * N))]
+            linarith only [Real.exp_pos (-(r * N))]
         _ ≤ 1 / 2 := hsmall
     intro hz
     norm_num [hz] at hb
@@ -413,7 +413,7 @@ theorem exists_isPreparedInDepth_le_log_eventually_of_rectangular_mixing
         _ ≤ Kn * (K' * Real.exp (-(r * N))) := mul_le_mul_of_nonneg_left (hwhole N) hKn
         _ ≤ L * Real.exp (-(r * N)) := by
             dsimp only [L]
-            nlinarith [Real.exp_pos (-(r * N))]
+            linarith only [Real.exp_pos (-(r * N))]
         _ ≤ 1 / 2 := hsmall
     intro hz
     norm_num [hz] at hb

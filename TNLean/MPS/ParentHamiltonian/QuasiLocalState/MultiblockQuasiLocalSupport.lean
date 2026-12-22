@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import QICLean.Spectral.Gap.SupportedParentProjection
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
 import TNLean.QCA.State.StateSpace
 import QICLean.Analysis.Topology.MatrixRankClosed
@@ -113,13 +114,9 @@ theorem bulkObservable_iSup_groundSpace_column_tendsto_scalar
             _).symm.toLinearMap).starProjection =
           ((groundSpace (A s) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap).starProjection :=
-    ContinuousLinearMap.ext fun v => by
-      rw [ContinuousLinearMap.comp_apply]
-      exact Submodule.starProjection_eq_self_iff.mpr
-        ((le_iSup (fun i => ((groundSpace (A i) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap)) s)
-          (((groundSpace (A s) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
-              _).symm.toLinearMap).starProjection_apply_mem v))
+    ContinuousLinearMap.coe_injective
+      (Submodule.starProjection_comp_starProjection_eq_right_of_le (le_iSup (fun i =>
+        (groundSpace (A i) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) s))
   simpa only [hbulk, map_sub, map_smul, map_one,
     ContinuousLinearMap.sub_comp, ContinuousLinearMap.smul_comp,
     ContinuousLinearMap.comp_sub, ContinuousLinearMap.comp_smul,
