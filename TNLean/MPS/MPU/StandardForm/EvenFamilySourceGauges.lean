@@ -55,7 +55,7 @@ private theorem supplied_gate_gauges_of_eq_virtualSandwich
     (source_rank_virtual_unitary_sandwich U z).2, x, y, hu, hv⟩
 
 /-- Consecutive casts of the two row indices combine into one cast. -/
-private theorem reindex_finCongr_finCongr_row {β : Type*} {a a' a'' b b' b'' : ℕ}
+theorem reindex_finCongr_finCongr_row {β : Type*} {a a' a'' b b' b'' : ℕ}
     (h₁ : a = a') (h₂ : a' = a'') (k₁ : b = b') (k₂ : b' = b'') (h : a = a'') (k : b = b'')
     (M : Matrix (Fin a × Fin b) β ℂ) :
     Matrix.reindex (Equiv.prodCongr (finCongr h₂) (finCongr k₂)) (Equiv.refl _)
@@ -65,7 +65,7 @@ private theorem reindex_finCongr_finCongr_row {β : Type*} {a a' a'' b b' b'' : 
   rfl
 
 /-- Consecutive casts of the two column indices combine into one cast. -/
-private theorem reindex_finCongr_finCongr_col {β : Type*} {a a' a'' b b' b'' : ℕ}
+theorem reindex_finCongr_finCongr_col {β : Type*} {a a' a'' b b' b'' : ℕ}
     (h₁ : a = a') (h₂ : a' = a'') (k₁ : b = b') (k₂ : b' = b'') (h : a = a'') (k : b = b'')
     (M : Matrix β (Fin a × Fin b) ℂ) :
     Matrix.reindex (Equiv.refl _) (Equiv.prodCongr (finCongr h₂) (finCongr k₂))

@@ -249,10 +249,12 @@ theorem IsMPUCanonicalFormII.exists_supplied_source_antiInv_certificate (isConj 
     have h1 : Matrix.reindex (LA.prodCongr RA) (Equiv.refl _)
         (Matrix.reindex ((finCongr hlSwap.symm).prodCongr (finCongr hrSwap.symm)) (Equiv.refl _)
           (applyAntiInvolution isConj (SourceFactors.sourceV U S))) =
-        applyAntiInvolution isConj B := by rw [applyAntiInvolution_reindex]; ext ⟨i, j⟩ ⟨k, l⟩; rfl
+        applyAntiInvolution isConj B := by
+      rw [applyAntiInvolution_reindex]
+      exact reindex_finCongr_finCongr_row _ _ _ _ _ _ _
     have h2 : Matrix.reindex (LA.prodCongr RA) (Equiv.refl _)
         (Matrix.reindex ((finCongr hlFT.symm).prodCongr (finCongr hrFT.symm)) (Equiv.refl _)
-          (SourceFactors.sourceU U S)) = A := by ext ⟨i, j⟩ ⟨k, l⟩; rfl
+          (SourceFactors.sourceU U S)) = A := reindex_finCongr_finCongr_row _ _ _ _ _ _ _
     rwa [h1, h2] at h
   have hsecond : applyAntiInvolution isConj A =
       B * ((Y' : Matrix (Fin q) (Fin q) ℂ)ᴴ ⊗ₖ (X' : Matrix (Fin q) (Fin q) ℂ)ᴴ) := by
@@ -262,12 +264,15 @@ theorem IsMPUCanonicalFormII.exists_supplied_source_antiInv_certificate (isConj 
     have h1 : Matrix.reindex (Equiv.refl _) (RA.prodCongr LA)
         (Matrix.reindex (Equiv.refl _) ((finCongr hrSwap.symm).prodCongr (finCongr hlSwap.symm))
           (applyAntiInvolution isConj (SourceFactors.sourceU U S))) =
-        applyAntiInvolution isConj A := by rw [applyAntiInvolution_reindex]; ext ⟨i, j⟩ ⟨k, l⟩; rfl
+        applyAntiInvolution isConj A := by
+      rw [applyAntiInvolution_reindex]
+      exact reindex_finCongr_finCongr_col _ _ _ _ _ _ _
     have h2 : Matrix.reindex (Equiv.refl _) (RA.prodCongr LA)
         (Matrix.reindex (Equiv.refl _) ((finCongr hrFT.symm).prodCongr (finCongr hlFT.symm))
-          (SourceFactors.sourceV U S)) = B := by ext ⟨i, j⟩ ⟨k, l⟩; rfl
+          (SourceFactors.sourceV U S)) = B := reindex_finCongr_finCongr_col _ _ _ _ _ _ _
     rw [h1, h2] at h
-    simpa only [X', Y', Matrix.star_eq_conjTranspose, Matrix.conjTranspose_reindex] using h
+    simpa -implicitDefEqProofs only [X', Y', Matrix.star_eq_conjTranspose,
+      Matrix.conjTranspose_reindex] using h
   have hA : A.IsCoisometry :=
     (huS.reindex _ (Equiv.prodCongr (finCongr hl) (finCongr hr)) (Equiv.refl _)).right
   have : Nonempty (Fin q) := ⟨⟨0, Fintype.card_pos_iff.mpr hU.nonempty_phys⟩⟩

@@ -204,7 +204,7 @@ theorem exists_norm_trace_prod_range_transferMatrix_sub_one_le (A : MPSTensor d 
     _ = K₄ * c * K * u * Real.exp (K * u) := by
         simp only [u, K]; ring_nf
     _ ≤ (K₄ * c * K + K + 1) * u * Real.exp ((K₄ * c * K + K + 1) * u) := by
-        have hKC : K ≤ K₄ * c * K + K + 1 := by nlinarith [mul_nonneg (mul_nonneg hK₄ hc) hK]
+        have hKC : K ≤ K₄ * c * K + K + 1 := by linarith only [mul_nonneg (mul_nonneg hK₄ hc) hK]
         have hKC' : K₄ * c * K ≤ K₄ * c * K + K + 1 := by linarith
         gcongr
 
@@ -555,7 +555,8 @@ theorem one_sub_norm_inner_smul_inv_norm_le_two_mul {E : Type*} [NormedAddCommGr
       abs_of_pos hc, inv_mul_eq_div]
   have h2 : ‖⟪ψ, v⟫_ℂ‖ ≤ ‖v‖ :=
     (norm_inner_le_norm ψ v).trans (mul_le_of_le_one_left (norm_nonneg _) hψ)
-  have hW0 : 0 ≤ W := by nlinarith [norm_nonneg ⟪ψ, v⟫_ℂ]
+  have hW0 : 0 ≤ W := by
+    linarith only [hW, pow_le_pow_left₀ (norm_nonneg _) h2 2]
   rw [h1]
   set s := ‖⟪ψ, v⟫_ℂ‖
   have hs : 0 ≤ s := norm_nonneg _
@@ -606,12 +607,13 @@ theorem exists_approximationError_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
   set C := 1 + ((x ^ 2) ^ L)⁻¹ + 4 * K₅ ^ 2 + 2 * K₅ + 2 * K₁ + 4 * C₁
   have hL0 : 0 < ((x ^ 2) ^ L)⁻¹ := by positivity
   have hK₅2 : 0 ≤ 4 * K₅ ^ 2 := by positivity
-  have hCL : 1 + ((x ^ 2) ^ L)⁻¹ ≤ C := by simp only [C]; linarith
-  have hCa : 4 * K₅ ^ 2 ≤ C := by simp only [C]; linarith
-  have hCc : C₁ ≤ C := by simp only [C]; linarith
-  have hCd : 2 * K₅ + 4 * C₁ ≤ C := by simp only [C]; linarith
-  have hCe : 2 * K₁ ≤ C := by simp only [C]; linarith
-  have hCpos : 0 < C := by linarith
+  have hCL : 1 + ((x ^ 2) ^ L)⁻¹ ≤ C := by simp only [C]; linarith only [hL0, hK₅2, hK₅, hK₁, hC₁]
+  have hCa : 4 * K₅ ^ 2 ≤ C := by simp only [C]; linarith only [hL0, hK₅2, hK₅, hK₁, hC₁]
+  have hCc : C₁ ≤ C := by simp only [C]; linarith only [hL0, hK₅2, hK₅, hK₁, hC₁]
+  have hCd : 2 * K₅ + 4 * C₁ ≤ C := by simp only [C]; linarith only [hL0, hK₅2, hK₅, hK₁, hC₁]
+  have hCe : 2 * K₁ ≤ C := by simp only [C]; linarith only [hL0, hK₅2, hK₅, hK₁, hC₁]
+  have hCpos : 0 < C := by linarith only [hCL, hL0]
+  clear_value C
   refine ⟨C, hCpos, fun q M _ => ?_⟩
   have hxq : Real.exp (-(2 * γ) * q / correlationLength lam₂) = (x ^ 2) ^ q := by
     rw [Real.exp_neg_mul_div_eq_pow, exp_neg_two_mul_div_correlationLength]
@@ -623,13 +625,14 @@ theorem exists_approximationError_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
     (by simpa only [Finset.univ_unique, Finset.sum_singleton] using hCL) hM hε1
     fun hx1 hLq hsmall => ?_
   replace hLq := hLq ()
-  have hx1' : x ≤ 1 := by nlinarith
+  have hx1' : x ≤ 1 := by nlinarith only [hx1, hx]
   set δ := x ^ q with hδdef
   set y := (M : ℝ) * (x ^ 2) ^ q with hydef
   have hδ0 : 0 ≤ δ := by positivity
   have hδ2 : (x ^ 2) ^ q = δ ^ 2 := by rw [← pow_mul, ← pow_mul, mul_comm]
   have hy0 : 0 ≤ y := by positivity
   have hδy : δ ^ 2 ≤ y := by rw [← hδ2]; exact le_mul_of_one_le_left (by positivity) hM
+  clear_value δ
   have hexp : 1 ≤ Real.exp (C * y) := Real.one_le_exp (by positivity)
   have hB : Kraus.IsInjective (Kraus.block A q) :=
     (Kraus.isNBlkInjective_iff_isInjective_block A q).1 (Kraus.isNBlkInjective_of_le hLpos hL hLq)
@@ -652,7 +655,7 @@ theorem exists_approximationError_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
       have h5 : K₅ ^ 2 * δ ^ 2 ≤ K₅ ^ 2 * y := mul_le_mul_of_nonneg_left hδy (sq_nonneg _)
       have h6 : (K₅ * δ) ^ 2 < (1 / 2) ^ 2 := by rw [mul_pow]; linarith only [h4, h5]
       exact ((pow_lt_pow_iff_left₀ (by positivity) (by norm_num) two_ne_zero).1 h6).le
-    have hK5' : K₅ * x ^ q ≤ 1 / 2 := hK5
+    have hK5' : K₅ * x ^ q ≤ 1 / 2 := by rw [← hδdef]; exact hK5
     have hAq : ‖mpvState A (1 * q)‖ = ‖mpvState A q‖ := by rw [one_mul]
     have hvu : ‖mpvState A q‖ = ‖mpvState (polarPosTensor (Kraus.block A q)) 1‖ := by
       rw [norm_mpvState_polarPosTensor_block, mul_one]
@@ -669,11 +672,12 @@ theorem exists_approximationError_le (A : MPSTensor d D) (hN : Kraus.IsNormal A)
   have hlow := hover q M hM2 (lt_of_le_of_lt (mul_le_mul_of_nonneg_right hCc hy0) hsmall)
   have hcy : |‖mpvState A (M * q)‖ ^ 2 - 1| ≤ K₅ * y := by
     refine (hc (M * q)).trans (mul_le_mul_of_nonneg_left ?_ hK₅)
-    calc x ^ (M * q) ≤ x ^ (2 * q) := pow_le_pow_of_le_one hx.le hx1' (by nlinarith)
+    calc x ^ (M * q) ≤ x ^ (2 * q) := pow_le_pow_of_le_one hx.le hx1' (Nat.mul_le_mul_right q hM2)
       _ = δ ^ 2 := by rw [hδdef, ← pow_mul, mul_comm]
       _ ≤ y := hδy
   have hK5y : K₅ * y ≤ 1 / 2 := by
-    have h := lt_of_le_of_lt (mul_le_mul_of_nonneg_right (show 2 * K₅ ≤ C by linarith) hy0)
+    have h := lt_of_le_of_lt (mul_le_mul_of_nonneg_right (show 2 * K₅ ≤ C by
+      linarith only [hCd, hC₁]) hy0)
       hsmall
     linarith only [h]
   refine ⟨by linarith only [(abs_le.1 hcy).1, hK5y], ?_⟩
