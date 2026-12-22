@@ -488,8 +488,8 @@ private theorem z2_step3_solve {L₂ : MultiBlockLSymbols repS3Fusion repS3Z2}
     · exact (hU3R 1 x y _ _).trans (by simp [repS3Z2LSymbol, repS3Z2Int])
     · change z2E (regaugeMultiBlockLSymbols G₃ L₂) 1 1 x y z c hi hj hk hμ =
         (repS3Z2Int 1 1 x y z c : ℂ)
-      rw [z2_regauge, z2E_one_one_eq rfl rfl h00_10 h00_11 h01_01 h01_02 h01_11 h01_12 h10_01
-        h10_02 h10_11 h10_12 h11_00 h11_01 h11_10 h11_11, hab]
+      rw [z2_regauge, z2E_one_one_eq (a := a) (b := b) rfl rfl h00_10 h00_11 h01_01 h01_02 h01_11
+        h01_12 h10_01 h10_02 h10_11 h10_12 h11_00 h11_01 h11_10 h11_11, hab]
       by_cases hc : c = 1
       · subst hc; simp only [g₃, repS3Z2Int, ↓reduceIte, and_self]
         split_ifs <;> (field_simp [hb_ne]; norm_num)
