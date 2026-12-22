@@ -54,7 +54,16 @@ private theorem alternativeRoot_map_apply (X : Matrix (Fin 7) (Fin 7) ℂ)
       else if a = 3 ∧ b = 4 then X 1 2
       else if a = 4 ∧ b = 3 then X 2 1 else 0 := by
   rw [alternativeRoot_map_eq]
-  fin_cases a <;> fin_cases b <;> simp
+  simp only [Matrix.add_apply, Matrix.single_apply]
+  by_cases hab : a = b
+  · subst hab
+    fin_cases a <;> simp
+  · have hdiag (k : Fin 7) : ¬(k = a ∧ k = b) := fun h ↦ hab (h.1.symm.trans h.2)
+    simp only [hab, hdiag, ite_false, add_zero, zero_add]
+    by_cases h34 : a = 3 ∧ b = 4
+    · obtain ⟨rfl, rfl⟩ := h34
+      simp
+    · simp only [h34, ite_false, zero_add, eq_comm]
 
 /-- The seven-letter alternative root is trace preserving. -/
 theorem alternativeRoot_isTP : Kraus.IsTP alternativeRoot := by
@@ -62,7 +71,12 @@ theorem alternativeRoot_isTP : Kraus.IsTP alternativeRoot := by
       (Matrix.single 1 1 1 + Matrix.single 2 2 1) + Matrix.single 3 3 1 + Matrix.single 4 4 1 +
       Matrix.single 5 5 1 + Matrix.single 6 6 1 = (1 : Matrix (Fin 7) (Fin 7) ℂ) := by
     ext a b
-    fin_cases a <;> fin_cases b <;> norm_num
+    simp only [Matrix.add_apply, Matrix.single_apply]
+    by_cases hab : a = b
+    · subst hab
+      fin_cases a <;> norm_num
+    · have hdiag (k : Fin 7) : ¬(k = a ∧ k = b) := fun h ↦ hab (h.1.symm.trans h.2)
+      simp only [hdiag, ite_false, add_zero, Matrix.one_apply_ne hab]
   refine Eq.trans ?_ h
   simp [Fin.sum_univ_seven, alternativeRoot, Matrix.conjTranspose_single, Matrix.add_mul,
     Matrix.mul_add, Matrix.smul_single, Complex.invSqrtTwo_mul_self]
