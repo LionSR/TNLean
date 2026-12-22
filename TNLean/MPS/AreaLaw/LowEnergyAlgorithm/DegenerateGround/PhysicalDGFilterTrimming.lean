@@ -181,7 +181,9 @@ theorem flat_ground_same_root_ritz_exact {L q count : ℕ}
     calc
       Module.finrank ℂ S0 = Module.finrank ℂ W :=
         ((fullIntervalEquiv L q).toLinearEquiv.finrank_map_eq S0).symm
-      _ = Module.finrank ℂ (EuclideanSpace ℂ (Fin L → Fin q)) := by rw [hWtop]; simp
+      _ = Module.finrank ℂ (EuclideanSpace ℂ (Fin L → Fin q)) := by rw [hWtop]; simp only
+          [finrank_top, finrank_euclideanSpace, Fintype.card_pi, Fintype.card_fin,
+          Finset.prod_const, Finset.card_univ]
       _ = Module.finrank ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q)) :=
         (fullIntervalEquiv L q).toLinearEquiv.finrank_eq.symm
   have hdimW : Module.finrank ℂ W = r := by rw [hWG]
@@ -218,13 +220,15 @@ theorem flat_ground_same_root_ritz_exact {L q count : ℕ}
       (cutMatrix (interval L 0 k) v).rank ≤
           Fintype.card ((w : {w : Fin L // w ∈ interval L 0 k}) → Fin q) :=
         Matrix.rank_le_card_height _
-      _ = q ^ Fintype.card {w : Fin L // w ∈ interval L 0 k} := by simp
+      _ = q ^ Fintype.card {w : Fin L // w ∈ interval L 0 k} := by simp only [ManyBody.mem_interval,
+          zero_le, true_and, Fintype.card_pi, Fintype.card_fin, Finset.prod_const, Finset.card_univ]
       _ ≤ q ^ L := Nat.pow_le_pow_right hq (by
         simpa using Fintype.card_subtype_le (fun w : Fin L ↦ w ∈ interval L 0 k))
       _ = r := by
         change q ^ L = Module.finrank ℂ G
         rw [hGtop]
-        simp
+        simp only [finrank_top, finrank_euclideanSpace, Fintype.card_pi, Fintype.card_fin,
+          Finset.prod_const, Finset.card_univ]
   exact ⟨hv, hv.mono hrCount⟩
 
 end TNLean.MPS.AreaLaw

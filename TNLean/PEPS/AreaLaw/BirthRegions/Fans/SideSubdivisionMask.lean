@@ -688,7 +688,7 @@ private theorem mesh_segment_endpoints {o : ℝ × ℝ} {q : ℝ}
   have hax := affineMesh_dist_ge hq ha hx hne.1.symm
   have hxb := affineMesh_dist_ge hq hx hb hne.2
   have hsum := dist_add_dist_of_mem_segment hseg
-  linarith
+  linarith only [hq, hlen, hax, hxb, hsum]
 
 private theorem corner_mem_fullMesh (o : ℝ × ℝ) (ℓ j : ℕ)
     (w : ℤ × ℤ) (ε : Fin 2 × Fin 2) (hℓj : ℓ ≤ j) :

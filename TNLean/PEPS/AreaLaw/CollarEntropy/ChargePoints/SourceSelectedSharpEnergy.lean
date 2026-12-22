@@ -204,7 +204,7 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
   have hSt : ManyBody.regionEntropy Ωt X ≤
       Ce * (S.n : ℝ) ^ (1 + (Exponents.boxError : ℝ)) + (S.n : ℝ) ^ (-247 : ℝ) := by
     have hsub := le_abs_self (ManyBody.regionEntropy Ωt X - ManyBody.regionEntropy Ω X)
-    linarith
+    linarith only [htargetEntropy, hcont, hsub]
   have hlogd : |Real.log (d : ℝ) - ManyBody.regionEntropy Ωt X| ≤ w - Real.log z :=
     (abs_log_card_and_selectedSchmidtEntropy_sub_le Ωt htrgs.1 X E w hwindow.2.2.1
       (fun i hi ↦ (hwindow.2.2.2.2.2 i hi).2)).1
@@ -245,7 +245,7 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
     apply hclosure W hW hWupper (ManyBody.regionEntropy Ωt X) (Real.log (d : ℝ)) z Bsh
       (Cent * ℓ ^ eent) hwindow.2.2.1 hwindow.2.1 hSt hlogd le_rfl hG
       (roughEndpointRemainder d cR S.K (Ci + (2 * S.n * S.m : ℕ) * Cb)) hlimR
-    filter_upwards [hpoints εp (2 * εp) hεp (by linarith) hεp2] with k hk
+    filter_upwards [hpoints εp (2 * εp) hεp (by linarith only [hεp]) hεp2] with k hk
     obtain ⟨s, p, hp, hQ, hkeep⟩ := hk
     refine ⟨s, p, hp, ?_, hkeep⟩
     have hKr : (0 : ℝ) < S.K := by exact_mod_cast (show 0 < S.K by omega)

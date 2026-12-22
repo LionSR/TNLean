@@ -281,7 +281,8 @@ private theorem counterexampleTotalEnergy_ge_of_ne_zero (r : ℕ) {σ : Fin (2 *
     · have hmem : s ∈ Finset.univ.filter fun t : Fin (2 * r + 1) ↦ 0 < t.val ∧ t.val < 2 * r :=
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, Nat.pos_of_ne_zero fun h ↦ h0 (Fin.ext h),
           lt_of_le_of_ne (Nat.lt_succ_iff.mp s.isLt) fun h ↦ hlast (Fin.ext h)⟩
-      linarith [Finset.single_le_sum (fun t _ ↦ hnn t) hmem, hnn 0, hnn (Fin.last (2 * r))]
+      linarith only [Finset.single_le_sum (fun t _ ↦ hnn t) hmem, hnn 0, hnn (Fin.last (2 * r)),
+        hs1, hnn, hmem]
 
 /-- Ground space at energy `r / 2` is the line spanned by `|0 ⋯ 0⟩` (`§2`). -/
 theorem groundSpace_counterexampleInteraction (r : ℕ) (hr : 1 ≤ r) :
@@ -499,8 +500,10 @@ theorem counterexampleDecayFactor_sq_le (r : ℕ) (hr : 1 ≤ r) :
     nlinarith [show (1 / 16 : ℝ) ≤ (1 - 1 / Real.sqrt 2) ^ 2 by nlinarith]
   have hfrac : (1 / 96 : ℝ) ≤
       counterexampleOddRate r * (1 - counterexampleOddRate r) * (1 - 1 / Real.sqrt 2) ^ 2 /
-        (1 - counterexampleOddRate r / 2) := (le_div_iff₀ (by linarith)).mpr (by linarith)
-  linarith
+        (1 - counterexampleOddRate r / 2) := (le_div_iff₀ (by linarith only [hp_hi,
+            hp_lo])).mpr (by linarith only [
+            hp_hi, hp_lo, hnum])
+  linarith only [hfrac]
 
 /-- Non-concentration of `sampledProjector` on the counterexample: whenever `⟨Γ, A Γ⟩ = 1`,
 `P(‖K - A‖ ≤ 1 / (2 r + 1)) ≤ √(2 ℓ) (95 / 96)^{m / 2}` (`eq:lvv_sampling_failure`). -/
@@ -543,7 +546,7 @@ theorem measureReal_norm_sampledProjector_sub_le_counterexample (r ℓ m : ℕ) 
     have hhalf : 1 / ((2 * r + 1 : ℕ) : ℝ) ≤ 1 / 2 :=
       one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast (show 2 ≤ 2 * r + 1 by omega))
     rw [show (Real.sqrt 2)⁻¹ = Real.sqrt (1 / 2) by rw [one_div, Real.sqrt_inv]]
-    exact Real.sqrt_le_sqrt (by linarith [(abs_le.mp (hdiff.trans hω)).1])
+    exact Real.sqrt_le_sqrt (by linarith only [(abs_le.mp (hdiff.trans hω)).1, hω, hdiff, hhalf])
   have hint_le : ∫ ω, Real.sqrt (Y ω) ∂sampleMeasure ℓ m (2 * r + 1) ≤
       Real.sqrt (ℓ : ℝ) * counterexampleDecayFactor (counterexampleOddRate r) ^ m := by
     refine (integral_mono (g := fun ω ↦ (Real.sqrt (ℓ : ℝ))⁻¹ * ∑ t : Fin ℓ, Real.sqrt (Z (ω t)))
@@ -561,7 +564,8 @@ theorem measureReal_norm_sampledProjector_sub_le_counterexample (r ℓ m : ℕ) 
     field_simp; exact (Real.sq_sqrt hℓpos.le).symm
   have hα0 : 0 ≤ counterexampleDecayFactor (counterexampleOddRate r) := by
     obtain ⟨hp0, hph, _⟩ := counterexampleOddRate_bounds r
-    exact div_nonneg (by linarith [div_nonneg hp0 (Real.sqrt_nonneg 2)]) (Real.sqrt_nonneg _)
+    exact div_nonneg (by linarith only [div_nonneg hp0 (Real.sqrt_nonneg 2), hp0,
+        hph]) (Real.sqrt_nonneg _)
   have hα_pow : counterexampleDecayFactor (counterexampleOddRate r) ^ m ≤
       (95 / 96 : ℝ) ^ ((m : ℝ) / 2) :=
     (pow_le_pow_left₀ hα0 ((Real.le_sqrt hα0 (by norm_num)).mpr
@@ -637,11 +641,12 @@ theorem tendsto_measureReal_norm_sampledProjector_sub_counterexample_zero
     (Real.sqrt_le_sqrt (show 2 * (ℓ r : ℝ) ≤
       (2 * max C 0) * (((2 * r + 1 : ℕ) : ℝ) ^ d) ^ 2 by
         have := (hℓpoly r hr).trans (mul_le_mul_of_nonneg_right (le_max_left C 0) (by positivity))
-        nlinarith [le_max_right C 0])).trans_eq
+        nlinarith only [le_max_right C 0, hpow1, this])).trans_eq
       (by rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)])
   have hexp_le : (95 / 96 : ℝ) ^ ((m r : ℝ) / 2) ≤ Real.exp (-(a * ((2 * r + 1 : ℕ) : ℝ))) :=
     (Real.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num)
-      (show c * ((2 * r + 1 : ℕ) : ℝ) / 2 ≤ (m r : ℝ) / 2 by linarith [hmlin r hr])).trans_eq
+      (show c * ((2 * r + 1 : ℕ) : ℝ) / 2 ≤ (m r : ℝ) / 2 by
+          linarith only [hmlin r hr, hmlin, hr])).trans_eq
       (by rw [Real.rpow_def_of_pos (by norm_num)]; congr 1; dsimp only [a]; ring)
   refine (measureReal_norm_sampledProjector_sub_le_counterexample r (ℓ r) (m r) hr (A r)
     (hA r)).trans ((mul_le_mul hsqrt_le hexp_le (by positivity) (by positivity)).trans_eq ?_)
@@ -716,16 +721,17 @@ theorem exists_sampledProjector_joint_groundLine {L q : ℕ} [NeZero L] (hq : 1 
   intro m ℓ u
   obtain ⟨Γ, hΓ, hspan⟩ := finrank_groundSpace_eq_one_exists_unit_span hdim
   obtain ⟨hE₀, hE₀L⟩ := groundEnergy_nonneg_and_le Φ h0 h1 hΓ hspan
-  have hQpos : 0 < Q := by linarith
+  have hQpos : 0 < Q := by linarith only [hQ]
   have hη : 0 < 1 / Q := one_div_pos.mpr hQpos
   have hCm1 : 1 ≤ powerNormalization L E₀ ^ m :=
-    one_le_pow₀ (one_le_powerNormalization hE₀ (by linarith))
+    one_le_pow₀ (one_le_powerNormalization hE₀ (by linarith only [hE₀L]))
   have hCsq : (powerNormalization L E₀ ^ m) ^ 2 ≤ (L : ℝ) ^ 2 * Q ^ (2 * E₀ / Δ) := by
     simpa [← pow_mul, Nat.mul_comm] using powerNormalization_pow_two_mul_ceil_le hE₀ hE₀L hΔ hQ
   have hR_le : 2 * (powerNormalization L E₀ ^ m + 1) ^ 2 +
       2 * (powerNormalization L E₀ ^ m + 1) * (1 / Q) / 3 ≤
       10 * ((L : ℝ) ^ 2 * Q ^ (2 * E₀ / Δ)) := by
-    have h2 := mul_le_of_le_one_right (show 0 ≤ powerNormalization L E₀ ^ m + 1 by linarith)
+    have h2 := mul_le_of_le_one_right (show 0 ≤ powerNormalization L E₀ ^ m + 1 by
+        linarith only [hCm1])
       (div_le_one_of_le₀ hQ hQpos.le)
     nlinarith [show powerNormalization L E₀ ^ m ≤ (powerNormalization L E₀ ^ m) ^ 2 by nlinarith]
   have hL3 : (1 : ℝ) ≤ (L : ℝ) ^ 3 :=
@@ -734,14 +740,14 @@ theorem exists_sampledProjector_joint_groundLine {L q : ℕ} [NeZero L] (hq : 1 
       2 * (powerNormalization L E₀ ^ m + 1) * (1 / Q) / 3) / (1 / Q) ^ 2 *
         Real.log (8 * (q : ℝ) ^ L * (L : ℝ) ^ 3) ≤ ℓ := by
     have hlog0 : 0 ≤ Real.log (8 * (q : ℝ) ^ L * (L : ℝ) ^ 3) := Real.log_nonneg (by
-      nlinarith [one_le_pow₀ (show (1 : ℝ) ≤ q by exact_mod_cast hq) (n := L)])
+      nlinarith only [one_le_pow₀ (show (1 : ℝ) ≤ q by exact_mod_cast hq) (n := L), hq, hL3])
     rw [show (1 / Q) ^ 2 = (Q ^ 2)⁻¹ by rw [_root_.one_div_pow, one_div], div_inv_eq_mul]
     have hmul := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hR_le (sq_nonneg Q)) hlog0
     exact hmul.trans ((Nat.le_ceil _).trans (by simp [ℓ, sampledProjectorEnergyWordCount]))
   have hpos : 0 < (sampleMeasure ℓ m L).real
       {I | ‖sampledProjector Φ E₀ I - powerProjector Φ.hamiltonian L E₀ m‖ < 1 / Q ∧
         ∀ k j, letterCount (I k) j ≤ sampledProjectorLetterBound L ℓ m} :=
-    lt_of_lt_of_le (by rw [sub_pos, div_lt_one (by positivity)]; linarith)
+    lt_of_lt_of_le (by rw [sub_pos, div_lt_one (by positivity)]; linarith only [hL3])
       (one_sub_le_measureReal_sampledProjector Φ h0 h1 hΓ hgap hspan hΔ m hη
         (ℓ := ℓ) (κ := sampledProjectorLetterBound L ℓ m) hℓ_bound (Nat.le_ceil _))
   obtain ⟨I, hKA, hcount_le⟩ := nonempty_of_measureReal_ne_zero hpos.ne'
@@ -791,7 +797,7 @@ theorem exists_sampled_errorReduction_groundLine {L q : ℕ} [NeZero L] (hq : 1 
             IsViableMPS Ω (ℓ * D * s) (D * max 1 b) δ
               (errorReductionSet Finset.univ A S) := by
   intro Q m ℓ u D
-  have hQ : 1 ≤ Q := by dsimp only [Q]; rw [one_le_div hδ]; linarith
+  have hQ : 1 ≤ Q := by dsimp only [Q]; rw [one_le_div hδ]; linarith only [hδ1]
   obtain ⟨hℓpos, I, hKA, hcount, hosr, hline⟩ :=
     exists_sampledProjector_joint_groundLine hq Φ h0 h1 hgap hdim hΔ hQ
   refine ⟨hℓpos, I, (show 1 / Q = δ / 8 by dsimp only [Q]; field_simp) ▸ hKA, hcount, hosr,

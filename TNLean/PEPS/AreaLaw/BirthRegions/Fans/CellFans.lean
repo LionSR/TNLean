@@ -288,7 +288,7 @@ private theorem radial_join_inter (c : ℝ × ℝ) {r : ℝ} (hr : 0 < r)
         rw [hea', norm_smul, Real.norm_eq_abs, abs_of_nonneg ha.1, hS u hu]
       have hnb : ‖p - c‖ = b * r := by
         rw [heb', norm_smul, Real.norm_eq_abs, abs_of_nonneg hb.1, hT v hv]
-      have hab : a = b := by nlinarith
+      have hab : a = b := by nlinarith only [hr, hna, hnb]
       have ha0 : a ≠ 0 := by
         intro ha0
         apply hpc
@@ -564,10 +564,10 @@ private theorem radial_triangle_inter_closedBall (c a b : ℝ × ℝ) (r : ℝ)
       exact hd
     have hu' : 2 * u ≤ 1 := by
       apply (mul_le_mul_iff_left₀ hr).mp
-      nlinarith [hd]
+      nlinarith only [hd]
     refine ⟨AffineMap.lineMap c y (2 * u), ?_, ?_⟩
     · exact mem_convexJoin.mpr ⟨c, by simp, y, hy,
-        lineMap_mem_segment ℝ c y ⟨by linarith [hu.1], hu'⟩⟩
+        lineMap_mem_segment ℝ c y ⟨by linarith only [hu.1, hu], hu'⟩⟩
     · rw [AffineMap.homothety_eq_lineMap, AffineMap.lineMap_lineMap_right]
       congr 1
       ring

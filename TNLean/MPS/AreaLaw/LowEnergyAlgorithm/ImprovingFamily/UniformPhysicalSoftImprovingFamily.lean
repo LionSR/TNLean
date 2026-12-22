@@ -730,10 +730,10 @@ theorem exists_calibrated_uniform_physical_soft_improving_family
   (by
     exact (show Prop from
     let Msoft := 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 34
-    let xi := min 1 (tau * g ^ 2 / (20000 * (Msoft + g + 8)))
+    let xi := min 1 (tau * g ^ (2 : ℕ) / (20000 * (Msoft + g + 8)))
     let upper := Msoft + xi + 4 + g
     let D := (m * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell))
-    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / upper))) ^ 2
+    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / upper))) ^ (2 : ℕ)
     let Sbulk : Finset (Fin 5) := {0, 2, 4}
       let cuts : Fin 6 → ℕ := ![0, a + 1, a + 2 * ell, b + 1, b + 2 * ell, N + 1]
       let A : Fin 5 → Matrix (Fin (N + 1) → Fin q) (Fin (N + 1) → Fin q) ℂ :=
@@ -769,9 +769,9 @@ theorem exists_calibrated_uniform_physical_soft_improving_family
         (HM))
       let heatWeight := t * (2 : ℝ) ^ (m + 1)
       let clusterBase := 2 * (Real.exp (1 / 3 : ℝ) - 1)
-      let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
+      let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ (2 : ℕ))) -
         Real.log (Real.log (1 + xi / heatWeight))) / (-Real.log clusterBase)⌉₊
-      let bond := ((order ^ 2 * q ^ order) * 2) * (m + 1)
+      let bond := ((order ^ (2 : ℕ) * q ^ order) * 2) * (m + 1)
       ∃ (e : Fin 5 → ℝ) (x : (Fin (N + 1) → Fin q) → ℂ) (E : ℝ),
         star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
         (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧ 0 ≤ E ∧ E ≤ 4 ∧
@@ -827,25 +827,25 @@ theorem exists_calibrated_uniform_physical_soft_improving_family
                     K = ∑ i, TensorProduct.mapL (Fops i) (Rop i) ∧
                     (∀ v ∈ Tc, K v ∈ Tc) ∧ (∀ v ∈ Tcᗮ, K v ∈ Tcᗮ) ∧
                     (∀ v ∈ Tc, ‖v‖ ≤ ‖K v‖) ∧
-                    (∀ v ∈ Tcᗮ, ‖K v‖ ^ 2 ≤ Delta * ‖v‖ ^ 2) ∧
+                    (∀ v ∈ Tcᗮ, ‖K v‖ ^ (2 : ℕ) ≤ Delta * ‖v‖ ^ (2 : ℕ)) ∧
                     ∀ (r : ℕ) (S : Submodule ℂ HM) (delta : ℝ),
                       Submodule.IsViable delta S Tc → delta < 1 →
                       let grow := ⨆ w : Fin r → Fin n,
                         S.map ((List.ofFn (fun j ↦ Fops (w j))).prod : _ →ₗ[ℂ] _)
                       Module.finrank ℂ grow ≤ D ^ r * Module.finrank ℂ S ∧
-                        Submodule.IsViable (Delta ^ r / (1 - delta) ^ 2) grow Tc))
+                        Submodule.IsViable (Delta ^ r / (1 - delta) ^ (2 : ℕ)) grow Tc))
     ∃ u : ℕ, 2 ≤ u ∧
-      let ell := u ^ 8
-      let m := u ^ 10
+      let ell := u ^ (8 : ℕ)
+      let m := u ^ (10 : ℕ)
       let t := 3 * (m : ℝ)
-      let k := u ^ 16
-      let T := (u : ℝ) ^ 9
+      let k := u ^ (16 : ℕ)
+      let T := (u : ℝ) ^ (9 : ℕ)
       let D := (m * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell))
       let Msoft := 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 34
-      let tau := 1 / ((D : ℝ) ^ 24 * Msoft ^ 10)
-      let xi := min 1 (tau * g ^ 2 / (20000 * (Msoft + g + 8)))
+      let tau := 1 / ((D : ℝ) ^ (24 : ℕ) * Msoft ^ (10 : ℕ))
+      let xi := min 1 (tau * g ^ (2 : ℕ) / (20000 * (Msoft + g + 8)))
       let upper := Msoft + xi + 4 + g
-      let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / upper))) ^ 2
+      let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((g / 2) / upper))) ^ (2 : ℕ)
       ∃ Cpoly ppoly : ℕ, 1 ≤ Cpoly ∧
         156 + 2 * g ≤ t ∧ 156 + 2 * g ≤ T ∧ g / 40 + 24 ≤ T ∧
         3 * (32 * Real.exp (-(T - g / 40 - 24) / 8) +
@@ -853,12 +853,12 @@ theorem exists_calibrated_uniform_physical_soft_improving_family
         3 * (32 * Real.exp (-(T - 156 - 2 * g) / 8) +
           (t / m) * (T / t) ^ m) ≤ tau * g / 1000000 ∧
         2 ≤ D ∧ 34 ≤ Msoft ∧ 0 < tau ∧ tau ≤ 1 ∧ 0 < xi ∧ xi ≤ 1 ∧
-        Delta ≤ 1 / ((D : ℝ) ^ 12 * Msoft ^ 10) ∧
-        3 * tau / 200 ≤ (((3 / 100 : ℝ) / (D : ℝ) ^ 2) ^ 2) / 100 ∧
-        3 * tau / 200 ≤ 1 / 200 ∧ (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 ∧
+        Delta ≤ 1 / ((D : ℝ) ^ (12 : ℕ) * Msoft ^ (10 : ℕ)) ∧
+        3 * tau / 200 ≤ (((3 / 100 : ℝ) / (D : ℝ) ^ (2 : ℕ)) ^ (2 : ℕ)) / 100 ∧
+        3 * tau / 200 ≤ 1 / 200 ∧ (D : ℝ) ^ (12 : ℕ) * Delta ≤ 1 / 100000 ∧
         ∀ N : ℕ,
           let base := 2 * (Real.exp (1 / 3 : ℝ) - 1)
-          let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
+          let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ (2 : ℕ))) -
             Real.log (Real.log (1 + xi / (t * 2 ^ (m + 1))))) / (-Real.log base)⌉₊
           let B := ((order ^ 2 * q ^ order) * 2) * (m + 1)
           (B + 2) ^ k ≤ Cpoly * (N + 1) ^ ppoly ∧

@@ -185,7 +185,7 @@ private theorem sourceBootstrap_entropy_le_of_rough_points
     have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
     dsimp only [Cδ]; unfold roughSelectedDensityCoefficient; positivity
   have hSt : ManyBody.regionEntropy Ωt X ≤ Ce * (n : ℝ) ^ (1 + η) + (n : ℝ) ^ (-247 : ℝ) := by
-    linarith [(abs_le.mp hcont).2]
+    linarith only [(abs_le.mp hcont).2, htargetEntropy, hcont]
   have hlogd : |Real.log (E.card : ℝ) - ManyBody.regionEntropy Ωt X| ≤ w - Real.log z :=
     (abs_log_card_and_selectedSchmidtEntropy_sub_le Ωt hΩt X E w hzPos hEeigs).1
   let epsilon := (n : ℝ) ^ (-F.nu)
@@ -219,7 +219,7 @@ private theorem sourceBootstrap_entropy_le_of_rough_points
     simp only [← hmScale, ← hDScale, ← hKScale] at hclosure
     apply hclosure η hκη (ManyBody.regionEntropy Ωt X) (Real.log (E.card : ℝ)) z Bsh G
       hzPos hzLower hSt hlogd le_rfl hG rR hrR
-    filter_upwards [hpoints epsilon (2 * epsilon) hε (by linarith) hε2] with k hk
+    filter_upwards [hpoints epsilon (2 * epsilon) hε (by linarith only [hε]) hε2] with k hk
     obtain ⟨s, p, hp, hQ, hkeep⟩ := hk
     refine ⟨s, p, hp, ?_, hkeep⟩
     simpa only [epsilon, Brough, a, show 2 * epsilon - epsilon = epsilon by ring,
@@ -475,7 +475,8 @@ theorem exists_sourceBootstrap_entropy_improvement
   have hall := sourceBootstrap_entropy_improvement_explicit hq R hJ hΔ hC_T hC₁ multiplicity
     hmultiplicity he₀ he₀₁ hct htransport (Ctr := Ctr) rfl
   exact ⟨Ctr, _, hCtr, mul_pos (show (0 : ℝ) < 8 * Ce + 12 * Real.log q + 30 by
-      linarith [Real.log_nonneg (show (1 : ℝ) ≤ q by exact_mod_cast hq)]) (by positivity), _,
+      linarith only [Real.log_nonneg (show (1 : ℝ) ≤ q by exact_mod_cast hq), hq, he₀₁, hCe,
+        he₀pos]) (by positivity), _,
     (le_max_left _ _).trans ((le_max_left _ _).trans (le_max_left _ _)), hall Ce hCe⟩
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan

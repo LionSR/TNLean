@@ -87,11 +87,11 @@ private theorem interior_repairNormTriangle_strict {s : RepairFanSlot} {x : ℝ 
       calc t * ‖((a : ℝ), (b : ℝ))‖ ≤ t * (|(a : ℝ)| + |(b : ℝ)| + 1) :=
             mul_le_mul_of_nonneg_left hn ht.le
         _ = ε / 2 := by simp only [t]; field_simp
-        _ < ε := by linarith
+        _ < ε := by linarith only [hε]
     have := hsub (hball hmem)
     simp only [intHalfPlane, Set.mem_ofPred_eq, Prod.fst_add, Prod.snd_add, Prod.smul_fst,
       Prod.smul_snd, smul_eq_mul, Int.cast_zero] at this
-    nlinarith
+    nlinarith only [hab', ht, this]
   have h₂ : interior (repairNormTriangle 1 s) ⊆
       intHalfPlane (repairSlotFacets s).2.1.1 (repairSlotFacets s).2.1.2 0 :=
     interior_subset.trans fun _ h ↦ h.1.2
@@ -204,16 +204,17 @@ theorem IsIsolatedStar.exists_mem_repairExteriorTrapezoid {ι : Type*} [Nonempty
     ∃ t, repairCurrentSectorAssignment R v (6 * u) t = i ∧
       u⁻¹ • (w - v) ∈ repairExteriorTrapezoid t := by
   obtain ⟨σ', hdecomp, heq⟩ := h.exists_repairCurrentSectorAssignment_eq (by positivity) h6
-  have hρ : 0 < ρ := by linarith
+  have hρ : 0 < ρ := by linarith only [h6, hnear, hout]
   have hwb : w ∈ closure (R i) ∩ Metric.closedBall v ρ :=
-    ⟨subset_closure hw, by rw [Metric.mem_closedBall, dist_eq_norm]; linarith⟩
+    ⟨subset_closure hw, by rw [Metric.mem_closedBall, dist_eq_norm]; linarith only [h6, hnear,
+        hout]⟩
   rw [hdecomp] at hwb
   obtain ⟨⟨t, ht⟩, hwt⟩ := Set.mem_iUnion.mp hwb
   refine ⟨t, (heq t).trans ht, ?_⟩
   have hw2 : w ∈ repairCurrentFanTriangle v (2 * u) t := by
     rw [← repairCurrentFanTriangle_inter_closedBall v (ρ' := 2 * u) (ρ := ρ) (by positivity)
-      (by linarith) t]
-    exact ⟨hwt, by rw [Metric.mem_closedBall, dist_eq_norm]; linarith⟩
+      (by linarith only [h6, hnear, hout]) t]
+    exact ⟨hwt, by rw [Metric.mem_closedBall, dist_eq_norm]; linarith only [hnear]⟩
   obtain ⟨x, hx, rfl⟩ := hw2
   dsimp only at hout
   have hxT := cellFanPolygon_region_subset_repairNormTriangle t hx
@@ -228,8 +229,8 @@ theorem IsIsolatedStar.exists_mem_repairExteriorTrapezoid {ι : Type*} [Nonempty
   have hnorm : 1 < ‖(2 : ℝ) • x‖ := by
     rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg (by positivity)] at hout
     rw [norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
-    nlinarith
+    nlinarith only [hu, hout]
   simp only [intHalfPlane, Set.mem_ofPred_eq, Int.cast_neg, Int.cast_one] at hn ⊢
-  linarith
+  linarith only [hn, hnorm]
 
 end TNLean.PEPS.AreaLaw.Geometry

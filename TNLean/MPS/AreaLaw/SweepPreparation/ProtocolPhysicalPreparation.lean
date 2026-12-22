@@ -235,7 +235,7 @@ theorem exists_preparation_of_local_circuits (hL : 0 < L) (hΩ : ‖Ω‖ = 1) :
             (terminalStackReadout L w y) (terminalStackReadout L w y)) -
               euclideanOuterProduct Ω Ω) := by
       ext i j
-      simp [reindex_apply]
+      simp only [reindex_apply, Matrix.sub_apply, submatrix_apply, partialTraceRight_apply]
     rw [hρ, hsub, Matrix.traceNorm_reindex]
     exact traceNorm_terminalStackReadout_sub_le Ω hΩ y hM.1 hM.2
   exact ⟨φ, hφ, hφv, C, hpart, hcount, hsource, hexp, hmono, hnorm,
@@ -299,7 +299,7 @@ private theorem ceil_log_width_bounds (q : ℕ) (hq : 1 ≤ q) (D : ℝ) (hD : 1
     rw [← Real.rpow_natCast]
     apply Real.rpow_le_rpow_of_exponent_le hq1
     push_cast
-    nlinarith
+    nlinarith only [hceil]
   have hexp : (q : ℝ) ^ ((80 : ℝ) * (D * Real.log (L : ℝ) + 1)) =
       (q : ℝ) ^ 80 * (L : ℝ) ^ (80 * D * Real.log (q : ℝ)) := by
     rw [Real.rpow_def_of_pos hqpos, ← Real.rpow_natCast,

@@ -263,8 +263,8 @@ theorem exists_uniform_bandwidth_regional_low_density_family :
     obtain ⟨_p, _hpdeg, _hp0, _M, _hM, hwords⟩ :=
       exists_chebyshev_nested_word_viability_of_polynomial_family
         _ hClip hClip.eigenvectorBasis hClip.eigenvalues hClip.toEuclideanCLM_eigenvectorBasis
-        W Tm (fun Q hQ ↦ (hdecomp Q hQ).imp fun M hM ↦ by
-          have hconj := hM.2; with_reducible exact hconj)
+        W Tm (fun Q hQ ↦ (hdecomp Q hQ).imp fun M hM ↦
+          Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum tau M W _ hM.1)
         (E0 + eta - 2 * w) (E0 + eta - w) (7 * (ell : ℝ))
         (by linarith only [hw]) hupper hnorm
     have hbudget : (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 :=

@@ -394,9 +394,9 @@ private theorem protocol_error_bounds {L : ℕ} (hL : 2 ≤ L) :
     linarith
   have hε2 : 2 * (1 / x ^ (5 : ℕ) + 52 / x ^ (11 : ℕ)) ≤ 4 / x ^ (5 : ℕ) := by
     simp only [div_eq_mul_inv, one_mul] at hη ⊢
-    linarith
+    linarith only [hη]
   have hsmall : 2 / x ^ (5 : ℕ) < 1 :=
-    (div_lt_one (pow_pos hx0 _)).2 (by linarith)
+    (div_lt_one (pow_pos hx0 _)).2 (by linarith only [h5])
   have hfinal : 4 / x ^ (5 : ℕ) ≤ 1 / x := by
     apply (div_le_div_iff₀ (pow_pos hx0 _) hx0).2
     simpa only [one_mul, pow_succ] using mul_le_mul_of_nonneg_right h4 hx0.le

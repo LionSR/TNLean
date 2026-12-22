@@ -122,7 +122,7 @@ theorem directRepainting_hasSourceBoundedChange {K₀ ε₀ ν a D : ℝ}
   have hu : ∀ _ : ℝ × ℝ, 0 < patchRadius ν n ∧ patchRadius ν n ≤ B₀ * Real.log L := by
     obtain ⟨-, hu, -⟩ := hs.direct n hn
     have := hs.patch_le n hK
-    exact fun _ => ⟨hu, by linarith⟩
+    exact fun _ => ⟨hu, by linarith only [hu, this]⟩
   obtain ⟨hcH, hεH, -⟩ := suppliedPatch_data hρ P hΩ hL hC hC' hcc
   obtain ⟨hcP, hεP, -⟩ := suppliedPatch_data hu P hΩ hL hC hC' hcc
   rw [levelFrame_eq P rank R₀ (hdisj done), levelFrame_eq P rank R₀ (hdisj _),
@@ -315,7 +315,7 @@ theorem resize_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε
         split_ifs
         · rfl
         · rw [holeRadius, holeRadius, min_eq_right (not_lt.1 hnt),
-            min_eq_right (by linarith [not_lt.1 hnt])]
+            min_eq_right (by linarith only [not_lt.1 hnt, hn, hnt])]
       · simp only [resizeRadius, mem_insert_iff, hz₀, false_or]
     rw [heq]
     exact QuantumCircuit.Party.hasSourceBoundedChange_refl _ _ _ _ _ _ _ hε0
@@ -333,7 +333,7 @@ theorem resize_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε
     classical
     unfold resizeRadius
     split_ifs
-    · have := holeRadius_le_mul (n := n) (t := t) hε.le; nlinarith
+    · have := holeRadius_le_mul (n := n) (t := t) hε.le; nlinarith only [hε, hn, this]
     · exact holeRadius_le_mul hε.le
   have h4 : 4 * (ε₀ * (2 : ℝ) ^ (J.1 : ℕ)) < (2 : ℝ) ^ (J.1 : ℕ) := by
     have := hc.ε₀_lt
@@ -360,10 +360,11 @@ theorem resize_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε
     rw [← h2n]; exact hg
   have hc₀ : blockCorner (2 * n) J.index ∈ levelVertices k J.1 univ := by rw [← h2n]; exact hz₀V
   have hu : ∀ _ : ℝ × ℝ, 0 < ν * n ∧ ν * n ≤ B₀ * Real.log L := by
-    have hD : D ≤ B₀ := by nlinarith [hc.B₀_ge, hc.twenty_le_K₀, hc.D_pos]
+    have hD : D ≤ B₀ := by
+        nlinarith only [hc.B₀_ge, hc.twenty_le_K₀, hc.D_pos, hε, hε₀, hc, hn, hnt, hℓ]
     have hν1 := hc.ν_lt_one
     refine fun _ => ⟨by positivity, ?_⟩
-    calc ν * n ≤ n := by nlinarith
+    calc ν * n ≤ n := by nlinarith only [hε, hε₀, hn, hν1]
       _ ≤ t := hnt.le
       _ ≤ B₀ * Real.log L := mul_le_mul_of_nonneg_right hD hℓ.le
   have hscale : ∀ z, (resizeRadius ε₀ t n A z = holeRadius ε₀ n t ∨
@@ -383,7 +384,7 @@ theorem resize_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε₀) (hε
   have hb : (2 * (4 * ε₀ + ν) / ν + 1) ^ 2 ≤ (protocolPatchBound ε₀ ν : ℝ) := by
     refine sq_le_protocolPatchBound (by positivity) (add_le_add ?_ le_rfl)
     rw [div_le_div_iff_of_pos_right hν]
-    linarith
+    linarith only [hε, hε₀]
   obtain ⟨P', -, hP', w, h₁, h₂, h₃, h₄, h₅, h₆⟩ := H ν hν hνν' isGenericDisplacement_one_one hn
     hnt hg2 (resizeParty R₀ J) guidePlaceholder rank (fun z hz => mem_levelVertices.1 hz) hc₀
     (fun z _ hz => mem_levelVertices.2 hz) P hΩ hL hρ hρ' hu hscale hsame hpOld hpNew hC hC' hcc

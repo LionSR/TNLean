@@ -378,7 +378,7 @@ theorem pos_of_mem_interior_repairCross {a c x : ℝ × ℝ} (ha : a ≠ 0)
       smul_eq_mul]
     ring
   rw [hlin] at h
-  nlinarith
+  nlinarith only [hw, ht, h]
 
 /-- The interior of a closed triangle of half-side `r > 0` is the set of
 points `x` with `x - c` in the open cone and `‖x - c‖ < r`.
@@ -412,7 +412,7 @@ theorem interior_repairCurrentFanTriangle {c : ℝ × ℝ} {r : ℝ} (hr : 0 < r
     have p₂ := pos_of_mem_interior_repairCross (neg_ne_zero.mpr hs) h₂
     refine ⟨⟨p₁, ?_⟩, by simpa [dist_eq_norm] using h₃⟩
     simp only [repairCross, Prod.fst_neg, Prod.snd_neg] at p₂ ⊢
-    linarith
+    linarith only [p₂]
   · apply interior_maximal
     · intro x ⟨hx, hn⟩
       rw [mem_repairCurrentFanTriangle_iff hr]
@@ -440,9 +440,9 @@ theorem mem_closure_openCone_inter {c x : ℝ × ℝ} {s : RepairFanSlot} {N : S
   have hdist : dist x (x + t • m) < min ε δ := by
     rw [dist_eq_norm, sub_add_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg ht.le]
     have hpos : 0 < min ε δ := lt_min hε hδ
-    calc t * ‖m‖ ≤ t * (‖m‖ + 1) := by nlinarith [norm_nonneg m]
+    calc t * ‖m‖ ≤ t * (‖m‖ + 1) := by nlinarith only [norm_nonneg m, ht]
       _ = min ε δ / 2 := by simp only [t]; field_simp
-      _ < min ε δ := by linarith
+      _ < min ε δ := by linarith only [hpos]
   refine ⟨x + t • m, ⟨?_, hball ?_⟩, hdist.trans_le (min_le_left _ _)⟩
   · have h1 := repairCross_start_direction s
     obtain ⟨hx₁, hx₂⟩ := hx

@@ -253,8 +253,9 @@ private theorem exists_five_region_physical_low_cluster
     have hr := (hres Tcur eta heta0 (heta.trans hg1) w d hEigen).trans
       (htailEta eta heta)
     simpa only [map_sub] using hr
-  have hres0 := hsmall ∅ (g / 40) (by linarith) (by linarith) b0 a0 h0Eigen
-  have hresK := hsmall K (19 * g / 20) (by linarith) (by linarith) v lam hBEigen
+  have hres0 := hsmall ∅ (g / 40) (by linarith only [hg]) (by linarith only [hg]) b0 a0 h0Eigen
+  have hresK := hsmall K (19 * g / 20) (by linarith only [
+      hg]) (by linarith only [hg]) v lam hBEigen
   obtain ⟨_hUV, hdim, hUG, hGU, hwindow, hNewGap⟩ :=
     Submodule.low_spectral_cluster_of_restricted_residuals
       (ι (Bcur ∅)) (ι B) b0 v a0 lam h0Eigen hBEigen E0 g xi hg hxi0 hxi
@@ -269,17 +270,17 @@ private theorem exists_five_region_physical_low_cluster
     · intro hw j hj
       apply hw j
       change E0 < hH.eigenvalues j - S
-      linarith
+      linarith only [hH, hmuE, hj]
     · intro hw j hj
       apply hw j
       change E0 < hH.eigenvalues j - S at hj
-      linarith
+      linarith only [hH, hmuE, hj]
   let U := Submodule.spectralSpanLE v lam (E0 + g / 20)
   let Tlow := Submodule.spectralSpanLE v lam (E0 + g / 10)
   have hTU : Tlow = U :=
-    (hwindow (E0 + g / 10) (by linarith) (by linarith)).1
+    (hwindow (E0 + g / 10) (by linarith only [hg]) (by linarith only [hg])).1
   have hupper : Submodule.spectralSpanLE v lam (E0 + 9 * g / 10) = U :=
-    (hwindow (E0 + 9 * g / 10) (by linarith) (by linarith)).1
+    (hwindow (E0 + 9 * g / 10) (by linarith only [hg]) (by linarith only [hg])).1
   refine ⟨e, E0, ⟨x, hxunit, hx, hlo⟩, hmuE.symm, hE0ge, hE0le, hnorm,
     v, lam, hBEigen, hTU.trans hupper.symm, ?_, ?_, ?_, ?_, hNewGap⟩
   · intro tau htaulo htauhi

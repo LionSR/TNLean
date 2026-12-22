@@ -94,7 +94,7 @@ theorem boxEntropy_power_le_of_large_rectangles
     have hscale : (Q.size : ℝ) ^ p ≤ (r : ℝ) ^ p :=
       Real.rpow_le_rpow (Nat.cast_nonneg _) (Nat.cast_le.mpr hQr) hp
     exact hlarge.trans ((mul_le_mul_of_nonneg_left hscale hC).trans
-      (mul_le_mul_of_nonneg_right (by linarith : C ≤ C + V + 1)
+      (mul_le_mul_of_nonneg_right (by linarith only [hV] : C ≤ C + V + 1)
         (Real.rpow_nonneg (Nat.cast_nonneg r) p)))
   · have hsmall : (rectRegion A Q).card ≤ N ^ 2 :=
       (card_rectRegion_le A Q).trans (Nat.pow_le_pow_left (by omega) 2)
@@ -103,7 +103,7 @@ theorem boxEntropy_power_le_of_large_rectangles
       (ManyBody.regionEntropy_le_card_mul_log hΩ _).trans
         (mul_le_mul_of_nonneg_right hsmallR hlq)
     exact hbound.trans ((le_mul_of_one_le_right hV hpow).trans
-      (mul_le_mul_of_nonneg_right (by linarith : V ≤ C + V + 1)
+      (mul_le_mul_of_nonneg_right (by linarith only [hC] : V ≤ C + V + 1)
         (Real.rpow_nonneg (Nat.cast_nonneg r) p)))
 
 end TNLean.PEPS.AreaLaw
@@ -205,7 +205,8 @@ theorem uniform_boxEntropy_improvement_explicit
   have hCout : 0 ≤ Cout := mul_nonneg (by
     have := weakRectangleSourceEntropyCoefficient_nonneg hb hCbox
     have hlq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
-    unfold bootstrapRestoredBudgetBaseCoefficient; linarith) (by positivity)
+    unfold bootstrapRestoredBudgetBaseCoefficient; linarith only [he₀, he₀₁, hb, this,
+        hlq]) (by positivity)
   let Crect := 576 * Cout
   have hCrect : 0 ≤ Crect := by dsimp only [Crect]; positivity
   intro e he hee₀ D₀ hD₀ hbox
@@ -227,7 +228,7 @@ theorem uniform_boxEntropy_improvement_explicit
   have hnS : Ns ≤ S.n := hQNs.trans hsn
   have hphysical : ∀ Q' : IntRect, IsSafe Λ A D₀ Q' →
       ManyBody.regionEntropy Ω (rectRegion A Q') ≤ Cbox * (Q'.size : ℝ) ^ (1 + e) :=
-    fun Q' hsafe' ↦ regionEntropy_le_of_boxEntropy_power hq (by linarith)
+    fun Q' hsafe' ↦ regionEntropy_le_of_boxEntropy_power hq (by linarith only [he₀, he₀₁, hb, he])
       hbox h hh hhJ hΩ hgap hspan A Q' hsafe'
   obtain ⟨htarget, hprefix⟩ := hentropy Λ q D₀ Ω hΩ A Q hT hsafe
     S.n (F.L S.n) hsn hLpos hL hbudget e he.le hphysical
@@ -242,7 +243,7 @@ theorem uniform_boxEntropy_improvement_explicit
   rw [hregion] at hresult
   have hp2 : 1 + (1 - BootstrapParameters.ell e₀) * e ≤ 2 := by
     have hell : 0 ≤ BootstrapParameters.ell e₀ := F.ell_pos.le
-    nlinarith [mul_nonneg hell hepos.le]
+    nlinarith only [mul_nonneg hell hepos.le, he₀₁, hee₀, hepos, hell]
   have hbase : (24 : ℝ) ^ (1 + (1 - BootstrapParameters.ell e₀) * e) ≤ 576 := by
     have hb := Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 24) hp2
     norm_num at hb ⊢
@@ -605,7 +606,7 @@ theorem exists_regionEntropy_safe_rect_le_boxError
     (R := R) (D := d) (J := J) (Δ := Δ) (p := 1 + (Exponents.boxError : ℝ))
     hq hd hCb.le hp (hbox (d + 1) (by dsimp only [d]; omega))
   have hlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-  refine ⟨4 * Cb + 4 * Real.log q + 1, by linarith, ?_⟩
+  refine ⟨4 * Cb + 4 * Real.log q + 1, by linarith only [hCb, hlog], ?_⟩
   intro D₀ hD₀ Λ h hh hhJ E₀ Ω hΩ hgap hspan A Q hclear
   have hdreal : (d : ℝ) < D₀ := by
     simpa only [d, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] using hD₀

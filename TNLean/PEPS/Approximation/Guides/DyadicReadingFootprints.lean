@@ -199,8 +199,8 @@ theorem HasLineWalls.eventually_eq_of_sameSide {𝒩 : Set (ℝ × ℝ)} {ι : T
         have : α ≠ 0 := by rintro h; rw [h, zero_mul] at hαβ; exact lt_irrefl _ hαβ
         positivity
       rcases le_total (α * β) (α ^ 2) with h | h
-      · nlinarith [mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 h)]
-      · nlinarith [mul_nonneg h0 (sub_nonneg.2 h)]
+      · nlinarith only [mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 h), hαβ, h1, hsq, h]
+      · nlinarith only [mul_nonneg h0 (sub_nonneg.2 h), h0, hsq, hα, h]
     · exact (hε a ha).2 L hL hp hm
   let _ : TopologicalSpace ι := ⊥
   have _ : DiscreteTopology ι := ⟨rfl⟩
@@ -419,8 +419,8 @@ theorem IsDisplacedReading.blockCorner_mem_closure {ι : Type*} {s : ℝ} (hs : 
   intro ε hε
   set τ := min ε s / 2 with hτ
   have hτ0 : 0 < τ := by positivity
-  have hτε : τ < ε := by have := min_le_left ε s; linarith
-  have hτs : τ < s := by have := min_le_right ε s; linarith
+  have hτε : τ < ε := by have := min_le_left ε s; linarith only [hτ, hτ0, this]
+  have hτs : τ < s := by have := min_le_right ε s; linarith only [hτ, hτ0, this]
   have ha : a = A - 1 ∨ a = A := by omega
   have hb : b = B - 1 ∨ b = B := by omega
   set y : ℝ × ℝ := (s * A + ((a - A : ℤ) + 1 / 2) * τ, s * B + ((b - B : ℤ) + 1 / 2) * τ)
@@ -430,7 +430,7 @@ theorem IsDisplacedReading.blockCorner_mem_closure {ι : Type*} {s : ℝ} (hs : 
   · rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq]
     simp only [blockCorner, y]
     rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> push_cast <;>
-      refine max_lt ?_ ?_ <;> rw [abs_lt] <;> constructor <;> nlinarith
+      refine max_lt ?_ ?_ <;> rw [abs_lt] <;> constructor <;> nlinarith only [hτ0, hτε]
 
 
 /-- The block indices of two points closer than the side differ by at most one in each
@@ -504,8 +504,10 @@ theorem IsDisplacedReading.hasTwoOwnerFootprints_blockGuide {ι : Type*} {s : �
   obtain ⟨n12, n13, n23⟩ := hne
   set η := min (r - 2 * δ) (s - 2 * δ) / 4 with hη
   have hη0 : 0 < η := by have := lt_min (sub_pos.2 hδr) (sub_pos.2 hδs); positivity
-  have hηr : 3 * η < r - 2 * δ := by have := min_le_left (r - 2 * δ) (s - 2 * δ); linarith
-  have hηs : 3 * η < s - 2 * δ := by have := min_le_right (r - 2 * δ) (s - 2 * δ); linarith
+  have hηr : 3 * η < r - 2 * δ := by have := min_le_left (r - 2 * δ) (s - 2 * δ); linarith only [
+      hη, hη0, this]
+  have hηs : 3 * η < s - 2 * δ := by have := min_le_right (r - 2 * δ) (s - 2 * δ); linarith only [
+      hη, hη0, this]
   have hsmall : ∀ᶠ ε in 𝓝[>] (0 : ℝ), (0 : ℝ × ℝ) + ε • v ∈ ball 0 η :=
     tendsto_add_smul_nhdsGT 0 v (ball_mem_nhds 0 hη0)
   obtain ⟨ε, e₁, e₂, e₃, e₄⟩ := ((hg' p₁).and ((hg' p₂).and ((hg' p₃).and hsmall))).exists
@@ -516,8 +518,8 @@ theorem IsDisplacedReading.hasTwoOwnerFootprints_blockGuide {ι : Type*} {s : �
       (hp' : p' ∈ (closedBall x δ ∩ W) \ ⋃ h ∈ H, ball h r) :
       dist (p + ε • v) (p' + ε • v) ≤ 2 * δ := by
     rw [dist_add_right]
-    linarith [dist_triangle p x p', dist_comm x p', mem_closedBall.1 hp.1.1,
-      mem_closedBall.1 hp'.1.1]
+    linarith only [dist_triangle p x p', dist_comm x p', mem_closedBall.1 hp.1.1,
+      mem_closedBall.1 hp'.1.1, hp, hp']
   have hW {p : ℝ × ℝ} (hp : p ∈ (closedBall x δ ∩ W) \ ⋃ h ∈ H, ball h r) :
       ∀ c, dist c p ≤ s → IsTrueVertex g' c → c ∈ H := fun c hc => hH c p hp.1.2 hc
   rw [e₁, e₂] at n12; rw [e₁, e₃] at n13; rw [e₂, e₃] at n23
@@ -529,9 +531,9 @@ theorem IsDisplacedReading.hasTwoOwnerFootprints_blockGuide {ι : Type*} {s : �
   have d12 := hd h₁ h₂
   have d13 := hd h₁ h₃
   have d23 := hd h₂ h₃
-  have s12 : dist (p₁ + ε • v) (p₂ + ε • v) < s := by linarith
-  have s13 : dist (p₁ + ε • v) (p₃ + ε • v) < s := by linarith
-  have s23 : dist (p₂ + ε • v) (p₃ + ε • v) < s := by linarith
+  have s12 : dist (p₁ + ε • v) (p₂ + ε • v) < s := by linarith only [hη0, hηs, d12]
+  have s13 : dist (p₁ + ε • v) (p₃ + ε • v) < s := by linarith only [hη0, hηs, d13]
+  have s23 : dist (p₂ + ε • v) (p₃ + ε • v) < s := by linarith only [hη0, hηs, d23]
   obtain ⟨f12x, f12x', f12y, f12y'⟩ := floor_div_adjacent hs s12
   obtain ⟨f13x, f13x', f13y, f13y'⟩ := floor_div_adjacent hs s13
   obtain ⟨f23x, f23x', f23y, f23y'⟩ := floor_div_adjacent hs s23
@@ -548,13 +550,13 @@ theorem IsDisplacedReading.hasTwoOwnerFootprints_blockGuide {ι : Type*} {s : �
     (⌊(p₂ + ε • v).1 / s⌋ ≠ ⌊(p₃ + ε • v).1 / s⌋ ∧
       ⌊(p₂ + ε • v).2 / s⌋ ≠ ⌊(p₃ + ε • v).2 / s⌋)) with h | h | h
   · exact blockReading_diagonal_false hs hg' (hW h₁) h₁.2 s12 s13 s23 h.1 h.2 n12 n13 n23
-      (by linarith) (by linarith)
+      (by linarith only [hη0, hηr, d12, q₁]) (by linarith only [hη0, hηs, d12, q₁])
   · rw [dist_comm] at s23
     exact blockReading_diagonal_false hs hg' (hW h₁) h₁.2 s13 s12 s23 h.1 h.2 n13 n12
-      (Ne.symm n23) (by linarith) (by linarith)
+      (Ne.symm n23) (by linarith only [hη0, hηr, d13, q₁]) (by linarith only [hη0, hηs, d13, q₁])
   · rw [dist_comm] at s12 s13
     exact blockReading_diagonal_false hs hg' (hW h₂) h₂.2 s23 s12 s13 h.1 h.2 n23 (Ne.symm n12)
-      (Ne.symm n13) (by linarith) (by linarith)
+      (Ne.symm n13) (by linarith only [hη0, hηr, d23, q₂]) (by linarith only [hη0, hηs, d23, q₂])
 
 /-- **One footprint ratio for the readings of block guides.** Fix `ρ` and `0 < r₀`. There is a
 ratio `ν > 0` such that, for every generic displacement `v`, the conclusion of
@@ -594,7 +596,7 @@ theorem exists_blockGuide_footprintRatio_reading {ρ r₀ r₁ : ℝ} (hr₀ : 0
     blockGuide_eq_classRep hs lab Q M (ball_subset_ball (mul_le_mul_of_nonneg_left hM hs.le) hq)
   have hrs : r / s ∈ Icc r₀ r₁ := ⟨(le_div_iff₀ hs).2 hr.1, (div_le_iff₀ hs).2 hr.2⟩
   have key := HasTwoOwnerFootprints.of_template (ρ₁ := ρ) (ρ₂ := ρ + 1) (ρ₃ := ρ + 2) hinj hs
-    (by linarith) (by linarith) (hT'.eq_on_ball hs hf hg')
+    (by linarith only) (by linarith only) (hT'.eq_on_ball hs hf hg')
     (H ⟨classRep σ, T', v, hv, hT'⟩ σ (blockCorner s Q) hs (r / s) hrs)
   rwa [mul_div_cancel₀ r hs.ne'] at key
 
@@ -656,7 +658,7 @@ theorem exists_resizing_footprintRatio_mixed_reading {ε₀ : ℝ} (hε : 0 < ε
   obtain ⟨ν, hν, H⟩ := exists_resizing_footprintRatio_reading.{u} hε
   refine ⟨ν, hν, fun {v} hv {ι n t} hn hnt lab Q g' hg' ρ hρ x p₁ p₂ p₃ hp => ?_⟩
   have hle : holeRadius ε₀ n t ≤ holeRadius ε₀ (2 * n) t :=
-    mul_le_mul_of_nonneg_left (min_le_min (by linarith) le_rfl) hε.le
+    mul_le_mul_of_nonneg_left (min_le_min (by linarith only [hn]) le_rfl) hε.le
   exact (H hv hn hnt lab Q _ (Or.inl rfl) g' hg').of_le_radii
     (fun c _ => (hρ c).elim (fun h => h.ge) fun h => h ▸ hle) x p₁ p₂ p₃
     (hp p₁ (by simp)) (hp p₂ (by simp)) (hp p₃ (by simp))
@@ -717,9 +719,9 @@ theorem resizing_footprintRatio_mixed_reading_of_le {ε₀ ν : ℝ} (hε : 0 < 
     · intro c w hw hcw htv
       refine ⟨?_, htv⟩
       rw [mem_closedBall] at hw ⊢
-      linarith [dist_triangle c w (blockCorner (2 * n) Q)]
-    · rw [hh]; linarith
-    · linarith
+      linarith only [dist_triangle c w (blockCorner (2 * n) Q), hw, hcw]
+    · rw [hh]; linarith only [hν8, hεn]
+    · linarith only [hn, hν1]
   exact key.of_le_radii (fun c _ => (hρ c).elim (fun h => h.ge) fun h => h ▸ hle) x p₁ p₂ p₃
     (hp p₁ (by simp)) (hp p₂ (by simp)) (hp p₃ (by simp))
 

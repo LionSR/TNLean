@@ -569,10 +569,15 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
         TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) K)
           (1 : EuclideanSpace ℂ ({x // x ∉ J} → Fin q) →L[ℂ]
             EuclideanSpace ℂ ({x // x ∉ J} → Fin q)) (Tm v) := by
-    refine isometry_apply_of_conj_eq Tm _ _ ?_ v
-    rw [hAK]
-    have h := Entropy.localLift_middleFirst_conjugation J K
-    exact h
+    have hmatrix : A = (∑ _i : Unit, (1 : Matrix ({v // v ∉ J} → Fin q)
+        ({v // v ∉ J} → Fin q) ℂ) ⊗ₖ K).submatrix tau tau := by
+      rw [hAK, Fintype.sum_unique]
+      ext σ ρ
+      exact mul_comm (K _ _) _
+    have hconj := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
+      tau (fun _ : Unit ↦ 1) (fun _ : Unit ↦ K) A hmatrix
+    simp only [Fintype.sum_unique, map_one] at hconj
+    exact isometry_apply_of_conj_eq Tm _ _ hconj v
   refine ⟨K, hK, hAK, ?_⟩
   intro localConfig eChosen δ S hδ0 hδsmall hviable
   let V := (S.tensorProd (⊤ : Submodule ℂ (EuclideanSpace ℂ ({x // x ∉ J} → Fin q)))).comap
