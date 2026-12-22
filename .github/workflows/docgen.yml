@@ -17,7 +17,7 @@ jobs:
   docs:
     name: Build API docs
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 360
     steps:
       - name: Free disk space
         run: sudo rm -rf /usr/local/lib/android
