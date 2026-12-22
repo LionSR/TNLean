@@ -65,7 +65,7 @@ private lemma sin_half_pos {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) (2 * Real.pi))
 private lemma one_sub_cos_eq_two_sin_sq_half (θ : ℝ) :
     1 - Real.cos θ = 2 * Real.sin (θ / 2) ^ 2 := by
   have h1 : Real.cos θ = Real.cos (2 * (θ / 2)) := by ring_nf
-  rw [h1, Real.cos_two_mul]; nlinarith [Real.sin_sq_add_cos_sq (θ / 2)]
+  rw [h1, Real.cos_two_mul]; linarith [Real.sin_sq_add_cos_sq (θ / 2)]
 
 private lemma sin_eq_two_sin_half_cos_half (θ : ℝ) :
     Real.sin θ = 2 * Real.sin (θ / 2) * Real.cos (θ / 2) := by
@@ -169,7 +169,7 @@ theorem hasDerivAt_chiralStereoCoord {lam θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 
   have hquot : HasDerivAt (fun t : ℝ => Real.cos (t / 2) / Real.sin (t / 2))
       (-(1 / (2 * Real.sin (θ / 2) ^ 2))) θ := by
     convert (hhalf.cos).div (hhalf.sin) hs using 1
-    have hsc := Real.sin_sq_add_cos_sq (θ / 2); field_simp [hs]; nlinarith
+    have hsc := Real.sin_sq_add_cos_sq (θ / 2); field_simp [hs]; linarith
   change HasDerivAt
     (fun t : ℝ => chiralStereoScale lam * (Real.cos (t / 2) / Real.sin (t / 2))) _ θ
   convert hquot.const_mul (chiralStereoScale lam) using 1; ring
@@ -182,7 +182,7 @@ theorem chiralStereoCoord_deriv_eq_quad {lam θ : ℝ} (h0 : 0 < lam) (h1 : lam 
       (chiralStereoScale lam ^ 2 + chiralStereoCoord lam θ ^ 2) / (2 * chiralStereoScale lam) := by
   have hc := (chiralStereoScale_pos h0 h1).ne'; have hs := (sin_half_pos hθ).ne'
   have hsc := Real.sin_sq_add_cos_sq (θ / 2)
-  unfold chiralStereoCoord; field_simp [hc, hs]; nlinarith
+  unfold chiralStereoCoord; field_simp [hc, hs]; linear_combination -hsc
 
 /-- Partial derivatives of `(d_x, d_y, d_z)` with respect to `kx` on `(0, 2π)²`. -/
 theorem hasDerivAt_chiralBloch_kx {lam kx ky : ℝ} (h1 : lam < 1)
@@ -309,12 +309,14 @@ theorem chiralBerryCurvature_abs_le {lam kx ky : ℝ} (h0 : 0 < lam) (h1 : lam <
     field_simp [hc.ne', hR.ne']
   rw [hrew, div_le_div_iff₀ (by positivity) (by positivity)]
   have h1u : c ^ 2 + u ^ 2 ≤ (c ^ 2 + 1) * (1 + u ^ 2 + v ^ 2) := by
-    nlinarith [sq_nonneg u, sq_nonneg v, sq_nonneg c]
+    have : 0 ≤ c ^ 2 * u ^ 2 + c ^ 2 * v ^ 2 + 1 + v ^ 2 := by positivity
+    linarith
   have h1v : c ^ 2 + v ^ 2 ≤ (c ^ 2 + 1) * (1 + u ^ 2 + v ^ 2) := by
-    nlinarith [sq_nonneg u, sq_nonneg v, sq_nonneg c]
-  have hprod : (c ^ 2 + u ^ 2) * (c ^ 2 + v ^ 2) ≤ (c ^ 2 + 1) ^ 2 * (1 + u ^ 2 + v ^ 2) ^ 2 := by
-    nlinarith [mul_le_mul h1u h1v (by positivity) (by positivity)]
-  nlinarith [sq_pos_of_pos hc]
+    have : 0 ≤ c ^ 2 * u ^ 2 + c ^ 2 * v ^ 2 + 1 + u ^ 2 := by positivity
+    linarith
+  have hprod : (c ^ 2 + u ^ 2) * (c ^ 2 + v ^ 2) ≤ (c ^ 2 + 1) ^ 2 * (1 + u ^ 2 + v ^ 2) ^ 2 :=
+    (mul_le_mul h1u h1v (by positivity) (by positivity)).trans_eq (by ring)
+  exact (mul_le_mul_of_nonneg_right hprod (by positivity : 0 ≤ 2 * c ^ 2)).trans_eq (by ring)
 
 private lemma chiralBloch_periodic_left (lam ky : ℝ) :
     Function.Periodic (fun kx => chiralBlochDx lam kx ky) (2 * Real.pi) ∧
@@ -490,9 +492,8 @@ private lemma hasDerivAt_inner_antideriv {a : ℝ} (ha : 0 < a) (v : ℝ) :
   have h2 : HasDerivAt (fun t : ℝ => (1 / a ^ 3) * Real.arctan (t / a))
       (1 / (a ^ 2 * (a ^ 2 + v ^ 2))) v := by
     have harc : HasDerivAt (fun t : ℝ => Real.arctan (t / a))
-        (1 / (1 + (v / a) ^ 2) * (1 / a)) v := by
-      simpa [Function.comp_def] using
-        (Real.hasDerivAt_arctan (v / a)).comp v ((hasDerivAt_id' v).div_const a)
+        (1 / (1 + (v / a) ^ 2) * (1 / a)) v :=
+      ((hasDerivAt_id' v).div_const a).arctan
     convert harc.const_mul (1 / a ^ 3) using 1
     have h1v : 1 + (v / a) ^ 2 ≠ 0 := by positivity
     field_simp [ha_ne, hden_ne, h1v]
@@ -570,8 +571,8 @@ private lemma hasDerivAt_outer_antideriv (u : ℝ) :
     simpa using (hasDerivAt_id u).const_mul Real.pi
   have hden : HasDerivAt (fun t : ℝ => Real.sqrt (1 + t ^ 2)) (u / Real.sqrt (1 + u ^ 2)) u := by
     have h1 : HasDerivAt (fun t : ℝ => Real.sqrt (1 + t ^ 2))
-        (1 / (2 * Real.sqrt (1 + u ^ 2)) * (↑(2 : ℕ) * u ^ (2 - 1))) u :=
-      (Real.hasDerivAt_sqrt h1u_pos.ne').comp u ((hasDerivAt_pow 2 u).const_add (1 : ℝ))
+        (↑(2 : ℕ) * u ^ (2 - 1) / (2 * Real.sqrt (1 + u ^ 2))) u :=
+      ((hasDerivAt_pow 2 u).const_add (1 : ℝ)).sqrt h1u_pos.ne'
     convert h1 using 1; field_simp [hsq_pos.ne']; ring
   convert hnum.div hden hsq_pos.ne' using 1
   field_simp [hsq_pos.ne', h1u_pos.ne']; rw [Real.sq_sqrt h1u_pos.le]; ring

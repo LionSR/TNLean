@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.Algebra.ComplexOfInt
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.Examples.CZX.Gauging.CZXDaggerGauge
 import TNLean.MPS.Operator.Unitary.SourceFactors
@@ -70,7 +71,8 @@ private theorem displayedX₂_mul_displayedY₂_eq :
   ext ⟨α, i⟩ ⟨j, β⟩
   rw [Matrix.mul_apply, Finset.sum_eq_single i
     (fun k _ hk => by simp [displayedX₂, hk.symm]) (by simp), displayedX₂_mul_displayedY₂]
-  simp only [sourceCutM₂, tensor_apply, hc, edgeExponent, ← add_assoc]
+  change _ = tensor (i, j) α β
+  rw [tensor_apply, hc, edgeExponent, add_assoc _ (_ * _)]
   rfl
 
 /-- Both displayed decompositions recover the exact shared tensor,
@@ -140,14 +142,16 @@ theorem displayed_grams :
       · simp [displayedX₂, h]
     · simp
   have hY₂ : displayedY₂ * displayedY₂ᴴ = (2 : ℂ) • (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
-    let Y : Matrix (Fin 4) (Fin 4 × Fin 2) ℤ := fun k (j, β) ↦
-      if k = j.rev then
+    let Y : Matrix (Fin 4) (Fin 4 × Fin 2) ℤ := fun k p ↦
+      if k = p.1.rev then
         (-1) ^ ((Fin.divNat (m := 2) (n := 2) k).val *
-          (Fin.modNat (m := 2) (n := 2) k).val + (Fin.modNat (m := 2) (n := 2) k).val * β.val)
+          (Fin.modNat (m := 2) (n := 2) k).val + (Fin.modNat (m := 2) (n := 2) k).val * p.2.val)
       else 0
     have hY : displayedY₂ = MPSTensor.complexOfInt Y := by
       ext k ⟨j, β⟩
-      simp [displayedY₂, Y, apply_ite (Int.cast : ℤ → ℂ)]
+      change _ = ((Y k (j, β) : ℤ) : ℂ)
+      simp only [displayedY₂, Y]
+      split_ifs <;> push_cast <;> rfl
     have hYT : displayedY₂ᴴ = MPSTensor.complexOfInt Yᵀ := by
       rw [hY]
       ext
@@ -333,7 +337,8 @@ private theorem movement_entry (i r a j : Fin 4) :
     matterMatrix w ![i, r] ![a, j] =
       if i = a.rev ∧ r = j then (-1 : ℂ) ^ (eExponent (localBits ![a, j])).val else 0 := by
   have h : ∀ i r a j : Fin 4,
-      localBits ![i, r] = barFlip (localBits ![a, j]) ↔ i = a.rev ∧ r = j := by decide
+      localBits ![i, r] = barFlip (localBits ![a, j]) ↔ i = a.rev ∧ r = j := by
+    decide +kernel
   simp only [w_eq, matterMatrix, Matrix.reindex_apply, Matrix.submatrix_apply,
     Equiv.symm_symm, Matrix.monomial_apply, h]
 
@@ -346,7 +351,8 @@ private theorem movement_core (a i j r : Fin 4) :
         (Fin.divNat (m := 2) (n := 2) j).val) *
       (-1) ^ ((Fin.divNat (m := 2) (n := 2) j).val + (Fin.modNat (m := 2) (n := 2) j).val) =
         (-1) ^ (eExponent (localBits ![a, j])).val := by decide +kernel
-  have hr : a = i.rev ↔ i = a.rev := by rw [Fin.eq_rev_iff_rev_eq, eq_comm]
+  have hr : a = i.rev ↔ i = a.rev :=
+    ⟨fun h => by rw [h, Fin.rev_rev], fun h => by rw [h, Fin.rev_rev]⟩
   rw [Finset.sum_eq_single (Fin.divNat (m := 2) (n := 2) j)
     (fun b _ hb => by simp [displayedX₂, hb]) (by simp)]
   simp only [displayedX₂, displayedY₂, and_true, ite_zero_mul_ite_zero, hr, eq_comm (a := j)]
@@ -360,9 +366,10 @@ theorem displayedSourceFactors_sourceWR_coordinates (i r a j : Fin 4) :
         matterMatrix w ![i, r] ![a, j] := by
   simp only [SourceFactors.sourceWR, displayedSourceFactors, Matrix.submatrix_apply,
     Equiv.apply_symm_apply, Equiv.refl_apply, movement_entry]
-  have hY (t s : Fin 2) : ∑ b, daggerGauge b t * daggerGauge s b = if s = t then 1 else 0 := by
+  have hY (t s : Fin 2) : ∑ b, daggerGauge b t * daggerGauge s b =
+      (1 : Matrix (Fin 2) (Fin 2) ℂ) s t := by
     have h := congrFun (congrFun daggerGauge_mul_self s) t
-    rw [Matrix.mul_apply, Matrix.one_apply] at h
+    rw [Matrix.mul_apply] at h
     simpa only [mul_comm] using h
   rw [← movement_core]
   have hstar₁ : ∀ t, star (displayedX₂ (t, j) r) = displayedX₂ (t, j) r := by
@@ -370,7 +377,16 @@ theorem displayedSourceFactors_sourceWR_coordinates (i r a j : Fin 4) :
   have hstar₂ : ∀ t, star (displayedY₂ a (i, t)) = displayedY₂ a (i, t) := by
     intro t; simp only [displayedY₂]; split_ifs <;> simp
   simp only [displayedX₁, displayedY₁, hstar₁, hstar₂]
-  sorry
+  have h00 := hY 0 0
+  have h01 := hY 0 1
+  have h10 := hY 1 0
+  have h11 := hY 1 1
+  simp only [Fin.sum_univ_two, Matrix.one_apply_eq, Matrix.one_apply_ne zero_ne_one,
+    Matrix.one_apply_ne one_ne_zero] at h00 h01 h10 h11 ⊢
+  linear_combination displayedY₂ a (i, 0) * displayedX₂ (0, j) r * h00 +
+    displayedY₂ a (i, 0) * displayedX₂ (1, j) r * h01 +
+    displayedY₂ a (i, 1) * displayedX₂ (0, j) r * h10 +
+    displayedY₂ a (i, 1) * displayedX₂ (1, j) r * h11
 
 /-- The displayed left movement contraction is the adjoint of the same CZX
 circuit. Source: arXiv:2502.20257, lines 811–869, 4559–4659, 4860–4888. -/
