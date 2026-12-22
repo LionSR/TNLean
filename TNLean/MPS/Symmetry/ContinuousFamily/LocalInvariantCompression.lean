@@ -104,10 +104,6 @@ That remaining question is recorded in
 `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open scoped Matrix
 
 open scoped ScalarCohomology
@@ -176,10 +172,6 @@ end PointwiseInvariantCompression
 section LocalInvariantCompression
 
 section
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 open scoped Matrix Matrix.Norms.L2Operator ComplexOrder
 open Filter Topology
@@ -361,10 +353,6 @@ end
 
 section
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open scoped Matrix ComplexOrder Topology
 open Filter ScalarCohomology
 
@@ -480,9 +468,6 @@ and its exact covariance are supplied. Their derivation from a physical gap
 is not asserted here.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 open scoped ScalarCohomology
 open scoped Matrix Matrix.Norms.Frobenius Topology
 

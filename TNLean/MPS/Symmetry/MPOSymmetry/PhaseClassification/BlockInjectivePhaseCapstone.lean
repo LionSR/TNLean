@@ -166,7 +166,7 @@ section BlockPhaseCapstone
 
 open MPOTensor
 
-private theorem block_unit_mult_eq_one_and_offdiag_zero {d s χ : ℕ} {D : Fin s → ℕ}
+theorem block_unit_mult_eq_one_and_offdiag_zero {d s χ : ℕ} {D : Fin s → ℕ}
     {M : Fin s → Fin s → ℕ} {O : MPOTensor d χ} {A : ∀ x : Fin s, MPSTensor d (D x)}
     {V : ∀ x y, Fin (M x y) → Matrix (Fin (D y)) (Fin (χ * D x)) ℂ}
     {W : ∀ x y, Fin (M x y) → Matrix (Fin (χ * D x)) (Fin (D y)) ℂ}

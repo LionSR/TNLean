@@ -45,10 +45,6 @@ gapped paths remain open; see `docs/paper-gaps/fbc25_controlled_z_split_index_cl
 * Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, Section 4, lines 1361–1390.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open ManyBody MPOTensor MPOTensor.GroupFamily MPSTensor MPTensor ScalarCohomology
@@ -148,17 +144,6 @@ theorem sameMPV₂Pos_simpsToMPS {D_S D_A : ℕ}
   have : NeZero N := ⟨by omega⟩
   rw [congrFun (mpv_simpsToMPS S N) σ, congrFun (hEq N) σ]
 
-private theorem list_prod_conj_of_symm {D_S : ℕ} (U : Matrix (Fin D_S) (Fin D_S) ℂ)
-    {n : ℕ} (M : Fin n → Matrix (Fin D_S) (Fin D_S) ℂ) (c : Fin n → ℂ)
-    (hstep : ∀ k, U * M k = c k • (M k * U)) :
-    U * (List.ofFn M).prod = (∏ k, c k) • ((List.ofFn M).prod * U) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.ofFn_succ, List.prod_cons, Fin.prod_univ_succ, ← Matrix.mul_assoc, hstep 0,
-      Matrix.smul_mul, Matrix.mul_assoc, ih _ _ (fun k ↦ hstep k.succ),
-      Matrix.mul_smul, smul_smul, Matrix.mul_assoc]
-
 /-- Every split-index symmetric state `simpsToMPS S` is fixed by `combinedFamily` at every
 positive length. -/
 theorem fixesMPV_combinedFamily_of_isSplitIndexSymmetric {D_S : ℕ}
@@ -171,7 +156,7 @@ theorem fixesMPV_combinedFamily_of_isSplitIndexSymmetric {D_S : ℕ}
   rw [mpv_simpsToMPS S N, mpo_combinedFamily g]
   funext σ; rw [Matrix.mulVec_diagonal, simpsState]
   let P := (List.ofFn fun k : Fin N ↦ S (σ k) (σ (k + 1))).prod
-  have hconj := list_prod_conj_of_symm (ρ.X g : Matrix (Fin D_S) (Fin D_S) ℂ)
+  have hconj := list_prod_conj_of_step (ρ.X g : Matrix (Fin D_S) (Fin D_S) ℂ)
     (fun k : Fin N ↦ S (σ k) (σ (k + 1)))
     (fun k : Fin N ↦ splitLegPhase g (σ k) (σ (k + 1))) (fun k ↦ hS g _ _)
   have htr : ((ρ.X g : Matrix (Fin D_S) (Fin D_S) ℂ) * P *

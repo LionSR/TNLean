@@ -30,12 +30,6 @@ section ClassificationAndRefutations
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {d D₁ D₂ ℓ r : ℕ}
 
-private theorem det_sourceSkewForm_eq_one {n : ℕ} (hn : Even n) :
-    (Matrix.sourceSkewForm hn).det = 1 := by
-  rw [Matrix.sourceSkewForm, Matrix.det_reindex_self, Matrix.det_kronecker, Matrix.det_one,
-    one_pow, one_mul,
-    show Matrix.symplecticY.det = 1 by simp [Matrix.symplecticY, Matrix.det_fin_two], one_pow]
-
 private theorem map_star_mul_gen {γ β δ : Type*} [Fintype β]
     (A : Matrix γ β ℂ) (B : Matrix β δ ℂ) (C : Matrix γ δ ℂ)
     (hC : ∀ i j, C i j = ∑ k, A i k * B k j) :
@@ -237,7 +231,7 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq
           det_mul_swap_eq_of_same_mpo S₁' S₁, hdet, det_mul_swap_eq_of_same_mpo S₂ S₂']
       have hd1 : (((A₁ ⊗ₖ B₁) * u₁).submatrix id e).det = 1 ∨
           (((A₁ ⊗ₖ B₁) * u₁).submatrix id e).det = -1 := by
-        simpa [kronFactorDet, det_sourceSkewForm_eq_one] using
+        simpa [kronFactorDet, det_sourceSkewForm] using
           (kronFactorDet_mul_det_eq_one_or_neg_one hℓ hr S₁'.u_unitary S₁'.v_unitary
             (Matrix.sourceSkewForm_mem_unitaryGroup hℓ) (Matrix.sourceSkewForm_mem_unitaryGroup hr)
             (Or.inr ⟨Matrix.transpose_sourceSkewForm hℓ, Matrix.transpose_sourceSkewForm hr⟩)
@@ -245,7 +239,7 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq
             e f).1
       have hd2 : (((A₂ ⊗ₖ B₂) * u₂).submatrix id e).det = 1 ∨
           (((A₂ ⊗ₖ B₂) * u₂).submatrix id e).det = -1 := by
-        simpa [kronFactorDet, det_sourceSkewForm_eq_one] using
+        simpa [kronFactorDet, det_sourceSkewForm] using
           (kronFactorDet_mul_det_eq_one_or_neg_one hℓ hr S₂'.u_unitary S₂'.v_unitary
             (Matrix.sourceSkewForm_mem_unitaryGroup hℓ) (Matrix.sourceSkewForm_mem_unitaryGroup hr)
             (Or.inr ⟨Matrix.transpose_sourceSkewForm hℓ, Matrix.transpose_sourceSkewForm hr⟩)

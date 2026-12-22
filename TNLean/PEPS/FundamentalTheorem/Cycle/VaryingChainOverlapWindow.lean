@@ -273,7 +273,7 @@ theorem shiftSite_zero_val {n : ℕ} [NeZero n] (k : Fin n) : shiftSite (0 : Fin
 abbrev ArcWord {n : ℕ} (d : Fin n → ℕ) (s : Fin n) (m : ℕ) : Type :=
   (j : Fin m) → Fin (d (shiftSite s j.val))
 
-private theorem arcWord_val_congr {n : ℕ} {d : Fin n → ℕ} {s : Fin n} {m : ℕ}
+theorem arcWord_val_congr {n : ℕ} {d : Fin n → ℕ} {s : Fin n} {m : ℕ}
     (w : ArcWord d s m) {j₁ j₂ : Fin m} (h : j₁.val = j₂.val) :
     (w j₁).val = (w j₂).val :=
   congrArg (fun j => (w j).val) (Fin.ext h)

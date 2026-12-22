@@ -64,7 +64,6 @@ def combinedRationalActTree {D : ℕ}
       finProdFinEquiv.symm finProdFinEquiv.symm) *
     rationalAssocInv (combinedFamily.bondDim g) (combinedFamily.bondDim h) D
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The rational fusion-then-action tree. -/
 def combinedRationalFuseTree {D : ℕ}
     (V : (g : Multiplicative (ZMod 2 × ZMod 2)) →
@@ -208,7 +207,6 @@ def combinedLClassGauge (g : Multiplicative (ZMod 2 × ZMod 2)) : ℂˣ :=
   (-1) ^ (g.toAdd.1.val * g.toAdd.2.val) *
     (Units.mk0 (2 : ℂ) (by norm_num)) ^ g.toAdd.2.val
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The actual relative action factor system and the cluster factor system are cohomologous. -/
 theorem combinedRelativeCocycle_div_cluster_isMulCoboundary :
     groupCohomology.IsMulCoboundary₂ (combinedRelativeCocycle / clusterOmega) := by

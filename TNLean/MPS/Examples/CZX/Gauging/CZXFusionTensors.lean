@@ -157,8 +157,6 @@ private theorem fusion_letter_compression (ij : Fin 4 × Fin 4) :
     ring_nf <;>
     simp [Complex.I_sq]
 
-set_option maxHeartbeats 800000 in
--- The diagonal core is a finite 4-by-4 product-bond calculation with complex `I` entries.
 private theorem fusion_projection_insertion (ij kl : Fin 4 × Fin 4) :
     MPOTensor.mulTensor tensor tensor ij * fusionW * fusionV *
         MPOTensor.mulTensor tensor tensor kl =

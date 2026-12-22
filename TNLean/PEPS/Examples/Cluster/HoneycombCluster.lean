@@ -296,7 +296,7 @@ def honeycombVertical (v : TorusVertex width height) : TorusVertex width height 
   if honeycombUp width height v then (v.1, v.2 + 1) else (v.1, v.2 - 1)
 
 omit [NeZero width] [Fact (1 < width)] in
-private lemma honeycombUp_add_one [Fact (Even height)] (x : ZMod width) (y : ZMod height) :
+lemma honeycombUp_add_one [Fact (Even height)] (x : ZMod width) (y : ZMod height) :
     honeycombUp width height (x, y + 1) ↔ ¬ honeycombUp width height (x, y) := by
   have hdvd : 2 ∣ height := even_iff_two_dvd.mp (Fact.out : Even height)
   simp only [honeycombUp, ZMod.val_add, ZMod.val_one]

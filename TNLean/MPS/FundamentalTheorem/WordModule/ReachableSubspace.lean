@@ -83,7 +83,7 @@ theorem mulVec_mem_reachable (B : MPSTensor d D) (E : Matrix (Fin D) (Fin c) ℂ
   | smul a x _ hx => rw [Matrix.mulVec_smul]; exact Submodule.smul_mem _ a hx
 
 /-- A subspace invariant under every letter is invariant under every word. -/
-private theorem evalWord_mulVec_mem {B : MPSTensor d D} {V : Submodule ℂ (Fin D → ℂ)}
+theorem evalWord_mulVec_mem {B : MPSTensor d D} {V : Submodule ℂ (Fin D → ℂ)}
     (hV : ∀ i, ∀ x ∈ V, B i *ᵥ x ∈ V) (w : List (Fin d)) {x : Fin D → ℂ} (hx : x ∈ V) :
     Kraus.evalWord B w *ᵥ x ∈ V := by
   induction w with

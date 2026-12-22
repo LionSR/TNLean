@@ -48,10 +48,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (`defph
 1240–1331, and 1551–1777).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor
@@ -501,7 +497,7 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_unitaryPermGauge
     IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF F A₀ A₁ O₀ O₁ WF₀ WF₁ := by
   obtain ⟨σ, rfl, hU⟩ := hEq
   have hme₁σ : ∀ x, M₁ e (σ x) (σ x) = 1 :=
-    fun x ↦ (multiBlock_unit_mult_eq_one_and_offdiag_zero hD₁ he₁ m_e₁ (hA₁ e) (σ x)).1
+    fun x ↦ (block_unit_mult_eq_one_and_offdiag_zero hD₁ he₁ m_e₁ (hA₁ e) (σ x)).1
   have hmEq : ∀ x, m_e₁ (σ x) = m_e₀ x := fun x ↦ Fin.ext (by
     have h0 := hme₁σ x
     have h1 : (m_e₁ (σ x)).val < M₁ e (σ x) (σ x) := (m_e₁ (σ x)).isLt
@@ -533,9 +529,9 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_unitaryActionLM
       UnitaryActionLMatrixPermGaugeEquiv WF₀ VA₀ WA₀ WF₁ VA₁ WA₁ := by
   have hMe₀ : ∀ x y : Fin s, M₀ e x y = if x = y then 1 else 0 := fun x y ↦ by
     by_cases hxy : x = y
-    · subst hxy; simp [(multiBlock_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).1]
+    · subst hxy; simp [(block_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).1]
     · simp [hxy,
-        (multiBlock_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).2 y (Ne.symm hxy)]
+        (block_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).2 y (Ne.symm hxy)]
   exact ⟨fun hPhase ↦ hPhase.unitaryActionLMatrixPermGaugeEquiv_of_isFusionRing_isUnitary hs
       hD₀ hD₁ hSpan₀ hSpan₁ hA₀ hA₁ hN hMe₀ hU₀ hU₁,
     fun hEq ↦ isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_unitaryPermGauge hs
@@ -562,9 +558,9 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_actionLMatrixPe
       hCap₀ hCap₁ hN hU₀ hU₁
   have hMe₀ : ∀ x y : Fin s, M₀ e x y = if x = y then 1 else 0 := fun x y ↦ by
     by_cases hxy : x = y
-    · subst hxy; simp [(multiBlock_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).1]
+    · subst hxy; simp [(block_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).1]
     · simp [hxy,
-        (multiBlock_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).2 y (Ne.symm hxy)]
+        (block_unit_mult_eq_one_and_offdiag_zero hD₀ he₀ m_e₀ (hA₀ e) x).2 y (Ne.symm hxy)]
   have hPent₀ := multiBlockCoupledPentagon_of_exact_action VF₀ WF₀ hF₀ hA₀
     (fun x ↦ (hSpan₀.isInjective_one x).isNormal) hD₀ hFmove₀ one_pos hSpan₀
   have hH₀ := hasMultiBlockHaarCointegral_of_isUnitary hN hMe₀ hPent₀ hU₀

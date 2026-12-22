@@ -59,12 +59,12 @@ noncomputable def shiftSwapTransposeSymmetry (d : ℕ) :
     (Matrix.piKronecker fun _ : Fin N ↦ (shiftPhysicalSwap d)) * Xᵀ *
       (Matrix.piKronecker fun _ : Fin N ↦ (shiftPhysicalSwap d))
 
-private theorem shiftPhysicalSwap_conjTranspose (d : ℕ) :
+theorem shiftPhysicalSwap_conjTranspose (d : ℕ) :
     (shiftPhysicalSwap d)ᴴ = shiftPhysicalSwap d := by
   simp only [shiftPhysicalSwap, Matrix.conjTranspose_permMatrix,
     Equiv.Perm.inv_def, bondPairSwapEquiv_symm]
 
-private theorem shiftPhysicalSwap_transpose (d : ℕ) :
+theorem shiftPhysicalSwap_transpose (d : ℕ) :
     (shiftPhysicalSwap d)ᵀ = shiftPhysicalSwap d := by
   simp only [shiftPhysicalSwap, Matrix.transpose_permMatrix,
     Equiv.Perm.inv_def, bondPairSwapEquiv_symm]

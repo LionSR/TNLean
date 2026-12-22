@@ -24,7 +24,7 @@ and states behave under transposition.
 
 * `MPTensor.IsReduction.transpose`, `MPSTensor.sameMPV₂Pos_transpose_iff`: transposition.
 * `MPSTensor.tfae_sameMPV₂Pos_multiBlockCompression_isReduction`,
-  `MPTensor.IsReduction.evalWord_reductionResidual_eq_zero_of_sameMPV₂Pos`,
+  `MPSTensor.evalWord_reductionResidual_eq_zero_of_sameMPV₂Pos`,
   `IsReduction.exists_ne_zero_mul_evalWord_eq_smul_and_evalWord_mul_eq_inv_smul_of_sameMPV₂Pos`:
   the theorem on one block.
 -/
@@ -172,7 +172,7 @@ private theorem exists_add_eq_and_nilpotent (h : IsReduction B C P E) (hBC : Sam
 /-- **One block, the remainder**: a word of length `D - c + 1` splits as
 `a i b` with `R^b` mapping into `U`, `R^i` mapping `U` into `K` and `R^a = B^a` vanishing on
 `K`. -/
-private theorem evalWord_reductionResidual_eq_zero_aux (h : IsReduction B C P E)
+theorem evalWord_reductionResidual_eq_zero_of_sameMPV₂Pos (h : IsReduction B C P E)
     (hBC : SameMPV₂Pos B C) {w : List (Fin d)} (hw : w.length = D - c + 1) :
     Kraus.evalWord (reductionResidual B C P E) w = 0 := by
   obtain ⟨a, b, hab, hK, hU⟩ := exists_add_eq_and_nilpotent h hBC
@@ -352,7 +352,8 @@ theorem tfae_sameMPV₂Pos_multiBlockCompression_isReduction (hirr : Matrix.IsIr
     obtain ⟨Q, -⟩ := exists_multiBlockCompression_of_sameMPV₂Pos hirr hlet hBC
     have hred : IsReduction B C (Q.left ⟨(), Finset.mem_singleton_self ()⟩)
         (Q.right ⟨(), Finset.mem_singleton_self ()⟩) := Q.isReduction _
-    exact ⟨_, _, hred, D - c + 1, fun w hw => evalWord_reductionResidual_eq_zero_aux hred hBC hw⟩
+    exact ⟨_, _, hred, D - c + 1,
+      fun w hw => evalWord_reductionResidual_eq_zero_of_sameMPV₂Pos hred hBC hw⟩
   tfae_have 3 → 1 := fun ⟨P, E, hred, n, hn⟩ =>
     sameMPV₂Pos_iff_forall_trace_evalWord_eq.2 fun w hw => by
       rw [hred.trace_evalWord_eq_trace_evalWord_add_trace_reductionResidual w hw,
@@ -369,16 +370,6 @@ variable {d D c : ℕ} {B : MPSTensor d D} {C : MPSTensor d c}
 
 variable {P : Matrix (Fin c) (Fin D) ℂ} {E : Matrix (Fin D) (Fin c) ℂ}
 
-/-- **One block, the remainder**. If `B` and `C` have
-the same states, the remainder of every reduction pair from `B` to `C` vanishes on every word of
-length `D - c + 1`. Neither admissibility of `C` nor `c ≤ D` is needed. Equal
-states make the characters of the unseen parts `K` and `ℂ^D / U` (`reachableKer`, `reachable`) sum
-to zero, so both are nilpotent whatever `C` is, and the pair itself forces `c ≤ D`. -/
-theorem evalWord_reductionResidual_eq_zero_of_sameMPV₂Pos (h : IsReduction B C P E)
-    (hBC : SameMPV₂Pos B C) {w : List (Fin d)} (hw : w.length = D - c + 1) :
-    Kraus.evalWord (reductionResidual B C P E) w = 0 :=
-  evalWord_reductionResidual_eq_zero_aux h hBC hw
-
 /-- **One block, all pairs**. If `B` and the admissible
 `C` have the same states, any two reduction pairs `(P, E)`, `(P', E')` from `B` to `C` satisfy
 `P' B^w = μ P B^w` and `B^w E' = μ⁻¹ B^w E` for one `μ ≠ 0` and every word of length at least
@@ -392,7 +383,8 @@ theorem exists_ne_zero_mul_evalWord_eq_smul_and_evalWord_mul_eq_inv_smul_of_same
         Kraus.evalWord B w * E' = μ⁻¹ • (Kraus.evalWord B w * E) := by
   obtain ⟨l, hl, hP⟩ := exists_ne_zero_mul_evalWord_eq_smul_aux h h' hirr hlet hBC
   obtain ⟨m, -, hE⟩ := exists_ne_zero_mul_evalWord_eq_smul_aux h.transpose h'.transpose
-    (isIrreducibleAction_transpose hirr) (exists_transpose_ne_zero hlet)
+    (MPSTensor.isIrreducibleAction_transpose_of_isIrreducibleAction hirr)
+    (exists_transpose_ne_zero hlet)
     (sameMPV₂Pos_transpose_iff.2 hBC)
   have hE' : ∀ w : List (Fin d), D - c ≤ w.length →
       Kraus.evalWord B w * E' = m • (Kraus.evalWord B w * E) := fun w hw => by

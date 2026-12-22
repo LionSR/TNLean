@@ -36,8 +36,6 @@ and the first and second antipode axioms for unweighted `S(X) = (σ X)ᴴ` are e
 * Molnár et al., arXiv:2204.05940v1, Sections 4 and 6.
 -/
 
-set_option maxSynthPendingDepth 3
-
 open scoped Matrix BigOperators Kronecker TensorProduct ComplexOrder
 open MPOTensor (PreBialgebraBoundaryStar PreBialgebraDual CompleteZipperFusionFamily
   physicalAdjointTensor)

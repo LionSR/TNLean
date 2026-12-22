@@ -155,18 +155,5 @@ theorem regionBlockedTensorInjective_union
     (regionBlockedTensorInjective_blue (A := A) (e := e) D)
     (regionBlockedTensorInjective_complement (A := A) (e := e) D) hpos
 
-/-- **The host block is blocked-tensor injective.** The set complement of the red block
-of a `NormalEdgeBlockingData`, the union of the blue and complement blocks, is
-blocked-tensor injective: the union lemma applied to the injectivity of the blue and
-complement blocks individually.
-
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem regionBlockedTensorInjective_compl_red
-    (D : NormalEdgeBlockingData (regionInjectivityDataOf (G := G) A) G e)
-    (hpos : ∀ g : Edge G, 0 < A.bondDim g) :
-    RegionBlockedTensorInjective (G := G) A (Finset.univ \ D.red) :=
-  regionBlockedTensorInjective_union (A := A) (e := e) D hpos
-
 end PEPS
 end TNLean

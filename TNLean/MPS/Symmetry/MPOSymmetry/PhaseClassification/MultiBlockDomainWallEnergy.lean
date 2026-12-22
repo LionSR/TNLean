@@ -24,10 +24,6 @@ anti-translation-invariant domain-wall state to the `n → ∞` contradiction:
 Source: Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F & Appendix C.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor

@@ -46,7 +46,7 @@ private theorem bulkGap_eq_one_sub (μ : ℝ) :
   have hd : 1 + μ ^ 2 ≠ 0 := by positivity
   field_simp [hd]; ring
 
-private theorem mul_star_eq_norm_sq (q : ℂ) : q * star q = (‖q‖ : ℂ) ^ 2 := by
+theorem mul_star_eq_norm_sq (q : ℂ) : q * star q = (‖q‖ : ℂ) ^ 2 := by
   rw [RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]; push_cast; rfl
 
 private theorem norm_sq_ofReal_mul_exp (μ θ : ℝ) :

@@ -50,13 +50,6 @@ private lemma exists_conj_of_conj_of_gaugeEquiv {D : ℕ} {A A' B B' : MPSTensor
   rw [hV i, hAB i, hW i]
   simp only [mul_inv_rev, Units.val_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
 
-/-- Identifying equal bond dimensions preserves gauge equivalence. -/
-private lemma gaugeEquiv_cast {D₁ D₂ : ℕ} (h : D₁ = D₂) {A B : MPSTensor d D₁}
-    (hAB : GaugeEquiv A B) :
-    GaugeEquiv (cast (congr_arg (MPSTensor d) h) A) (cast (congr_arg (MPSTensor d) h) B) := by
-  subst h
-  exact hAB
-
 /-- A global conjugation `E = Y C Y⁻¹` across an identification of equal bond dimensions
 transports along gauges of `C` and of `E`. -/
 private lemma exists_conj_cast_of_conj_cast_of_gaugeEquiv {n m : ℕ} (h : n = m)
@@ -118,7 +111,7 @@ theorem fundamentalTheorem_proportional_of_isBNTSectorPresentation
   obtain ⟨β, hDim, ζ, Y, hζ, hConj⟩ :=
     fundamentalTheorem_proportional_canonicalForm hCFP hCFQ hProp'
   choose Z hZ using fun k => exists_conj_of_conj_of_gaugeEquiv (hConj k)
-    (gaugeEquiv_cast (hDim k) (hGP (β k))) (hGQ k).symm
+    (MPTensor.CanonicalFormData.gaugeEquiv_cast_dim (hDim k) (hGP (β k))) (hGQ k).symm
   exact ⟨β, hDim, ζ, Z, hζ, hZ⟩
 
 /-- **Fundamental Theorem of matrix product vectors, equal case**
@@ -177,7 +170,7 @@ theorem ft_sector_data_of_isBNTSectorPresentation
   refine ⟨β, fun k => ?_, hCopies, ζ, hζ, hWeight⟩
   obtain ⟨h, X, c, hc, hX⟩ := hMatch k
   obtain ⟨Z, hZ⟩ := exists_conj_of_conj_of_gaugeEquiv hX
-    (gaugeEquiv_cast h (hGP (β k))) (hGQ k).symm
+    (MPTensor.CanonicalFormData.gaugeEquiv_cast_dim h (hGP (β k))) (hGQ k).symm
   exact ⟨h, Z, c, hc, hZ⟩
 
 end MPSTensor

@@ -29,10 +29,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1.2
 (`Papers/2203.12563/REsubmission.tex`, lines 1845–1889).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open CategoryTheory groupCohomology ScalarCohomology
@@ -45,10 +41,6 @@ section KleinPhases
 local notation "ka" => (Multiplicative.ofAdd (1, 0) : Multiplicative (ZMod 2 × ZMod 2))
 local notation "kb" => (Multiplicative.ofAdd (0, 1) : Multiplicative (ZMod 2 × ZMod 2))
 local notation "kc" => (Multiplicative.ofAdd (1, 1) : Multiplicative (ZMod 2 × ZMod 2))
-
-private theorem klein_elem_cases (g : Multiplicative (ZMod 2 × ZMod 2)) :
-    g = 1 ∨ g = ka ∨ g = kb ∨ g = kc := by
-  revert g; decide
 
 private theorem fin5_cases : ∀ i : Fin 5, i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by decide
 
@@ -75,21 +67,21 @@ theorem subgroup_klein_cases (H : Subgroup (Multiplicative (ZMod 2 × ZMod 2))) 
   have hc2 : kc ^ 2 = 1 := by decide
   by_cases ha : ka ∈ H <;> by_cases hb : kb ∈ H
   · right; right; right; right; apply le_antisymm le_top; intro g _
-    rcases klein_elem_cases g with rfl | rfl | rfl | rfl
+    rcases klein_cases g with rfl | rfl | rfl | rfl
     · exact H.one_mem
     · exact ha
     · exact hb
     · exact show ka * kb ∈ H from H.mul_mem ha hb
   · right; left; apply le_antisymm ?_ (Subgroup.zpowers_le.mpr ha)
     intro g hg; rw [klein_mem_zpowers_iff ka g ha2]
-    rcases klein_elem_cases g with rfl | rfl | rfl | rfl
+    rcases klein_cases g with rfl | rfl | rfl | rfl
     · exact Or.inl rfl
     · exact Or.inr rfl
     · exact (hb hg).elim
     · exact (hb (show ka * kc ∈ H from H.mul_mem ha hg)).elim
   · right; right; left; apply le_antisymm ?_ (Subgroup.zpowers_le.mpr hb)
     intro g hg; rw [klein_mem_zpowers_iff kb g hb2]
-    rcases klein_elem_cases g with rfl | rfl | rfl | rfl
+    rcases klein_cases g with rfl | rfl | rfl | rfl
     · exact Or.inl rfl
     · exact (ha hg).elim
     · exact Or.inr rfl
@@ -97,13 +89,13 @@ theorem subgroup_klein_cases (H : Subgroup (Multiplicative (ZMod 2 × ZMod 2))) 
   · by_cases hc : kc ∈ H
     · right; right; right; left; apply le_antisymm ?_ (Subgroup.zpowers_le.mpr hc)
       intro g hg; rw [klein_mem_zpowers_iff kc g hc2]
-      rcases klein_elem_cases g with rfl | rfl | rfl | rfl
+      rcases klein_cases g with rfl | rfl | rfl | rfl
       · exact Or.inl rfl
       · exact (ha hg).elim
       · exact (hb hg).elim
       · exact Or.inr rfl
     · left; apply le_antisymm ?_ bot_le; intro g hg
-      rcases klein_elem_cases g with rfl | rfl | rfl | rfl
+      rcases klein_cases g with rfl | rfl | rfl | rfl
       · rfl
       · exact (ha hg).elim
       · exact (hb hg).elim

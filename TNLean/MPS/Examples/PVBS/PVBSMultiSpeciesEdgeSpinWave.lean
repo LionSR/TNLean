@@ -163,15 +163,6 @@ def pvbsMultiUnitWeight {N : ℕ} (q : Fin n → ℂ) (η : Fin n → Fin n → 
     (σ : Cfg (n + 1) N) : ℂ :=
   pvbsMultiWeight (fun i => q i / (‖q i‖ : ℂ)) η σ
 
-private theorem extE_mul_swap' {η : Fin n → Fin n → ℂ} (hη : IsPVBSExchangePhase η)
-    (a b : Fin (n + 1)) : extE η a b * extE η b a = 1 := by
-  have hc : extE η b a = star (extE η a b) :=
-    Fin.cases (Fin.cases (by simp [pvbsMultiExtPhase]) (fun _ => by simp [pvbsMultiExtPhase]) b)
-      (fun i => Fin.cases (by simp [pvbsMultiExtPhase]) (hη.conj_symm i) b) a
-  rw [hc, RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq,
-    norm_pvbsMultiExtPhase_eq_one hη]
-  norm_num
-
 private theorem norm_pvbsMultiUnitWeight {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
     (hq : ∀ i, q i ≠ 0) (hη : IsPVBSExchangePhase η) {N : ℕ} (σ : Cfg (n + 1) N) :
     ‖pvbsMultiUnitWeight q η σ‖ = 1 := by
@@ -224,7 +215,7 @@ private theorem pvbsMultiWeight_adjacent_swap {q : Fin n → ℂ} {η : Fin n �
       simp only [invF, Function.comp_apply, τ, Equiv.swap_apply_left, Equiv.swap_apply_right,
         show i0 < i1 by simp [Fin.lt_def, i0, i1], true_and]
       rcases lt_or_gt_of_ne hne with hab | hba
-      · rw [ite_eq_right (not_lt.mpr hab.le), ite_eq_left hab]; exact (extE_mul_swap' hη _ _).symm
+      · rw [ite_eq_right (not_lt.mpr hab.le), ite_eq_left hab]; exact (extE_mul_swap hη _ _).symm
       · rw [ite_eq_left hba, ite_eq_right (not_lt.mpr hba.le), mul_one]]; ring
   change extP q (σ i0) * ((∏ x, extP q (σ x) ^ x.val) * ∏ p, invF σ p) = extE η (σ i1) (σ i0) *
     extP q (σ i1) * ((∏ x, extP q (σ (τ x)) ^ x.val) * ∏ p, invF (σ ∘ τ) p)

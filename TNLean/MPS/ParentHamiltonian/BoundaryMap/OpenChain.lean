@@ -208,10 +208,6 @@ theorem openChainTailGroundProjection_comp_martingaleDifference [NeZero D]
   rw [openChainMartingaleDifferenceES, ContinuousLinearMap.comp_sub,
     openChainTailGroundProjection_comp_groundSpaceProjection]
 
-set_option maxHeartbeats 800000 in
--- The expanded finite-dimensional projector statement requires extra elaboration budget.
-set_option synthInstance.maxHeartbeats 100000 in
--- Finite-dimensional orthogonal-projection instances require additional synthesis budget.
 omit [DecidableEq α] in
 /-- Nachtergaele's open-chain ground-projector defect implies the
 anticommutator lower bound for the complementary excitation projections.

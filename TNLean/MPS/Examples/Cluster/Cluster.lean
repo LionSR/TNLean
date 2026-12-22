@@ -356,15 +356,6 @@ lemma clusterGaugeZ_inv_val :
   rw [Matrix.GeneralLinearGroup.coe_inv, clusterGaugeZ_val]
   exact Matrix.inv_eq_right_inv clusterGaugeZ_sq
 
-@[simp] lemma clusterGaugeX_val :
-    (clusterGaugeX : Matrix (Fin 2) (Fin 2) ℂ) = pauliX :=
-  Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
-
-lemma clusterGaugeX_inv_val :
-    ((clusterGaugeX⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = pauliX := by
-  rw [Matrix.GeneralLinearGroup.coe_inv, clusterGaugeX_val]
-  exact Matrix.inv_eq_right_inv pauliX_sq
-
 /-- The two virtual gauges `σz` and `σx` anticommute.  This is the projective
 phase that witnesses the non-trivial SPT order: the group elements commute on
 the physical level but their virtual representatives do not. -/
@@ -397,7 +388,7 @@ private lemma cluster_twist_X2 (i : Fin 4) :
       (clusterGaugeX : Matrix (Fin 2) (Fin 2) ℂ) * clusterBlocked i *
         ((clusterGaugeX⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) := by
   simp only [twistedTensor, clusterZ2Z2Action_01]
-  rw [clusterGaugeX_val, clusterGaugeX_inv_val]
+  rw [swapGL_val, swapGL_inv_val]
   fin_cases i <;>
     (simp only [Fin.sum_univ_four, clusterPhysX2, clusterBlocked_zero, clusterBlocked_one,
         clusterBlocked_two, clusterBlocked_three, Matrix.of_apply]
@@ -412,8 +403,8 @@ private lemma cluster_twist_X1X2 (i : Fin 4) :
         clusterBlocked i *
         (((clusterGaugeZ * clusterGaugeX)⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) := by
   simp only [twistedTensor, clusterZ2Z2Action_11]
-  rw [_root_.mul_inv_rev, Units.val_mul, Units.val_mul, clusterGaugeZ_val, clusterGaugeX_val,
-    clusterGaugeZ_inv_val, clusterGaugeX_inv_val]
+  rw [_root_.mul_inv_rev, Units.val_mul, Units.val_mul, clusterGaugeZ_val, swapGL_val,
+    clusterGaugeZ_inv_val, swapGL_inv_val]
   fin_cases i <;>
     (simp only [Fin.sum_univ_four, clusterPhysX1, clusterPhysX2, clusterBlocked_zero,
         clusterBlocked_one, clusterBlocked_two, clusterBlocked_three, Matrix.mul_apply,

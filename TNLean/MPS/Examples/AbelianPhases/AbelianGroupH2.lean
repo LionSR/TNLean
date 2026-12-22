@@ -32,10 +32,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§6.1.1–6.1.2
 (`Papers/2203.12563/REsubmission.tex`, lines 1819–1889).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open CategoryTheory groupCohomology ScalarCohomology ScalarCocycle
@@ -123,7 +119,7 @@ local notation "kc" => (Multiplicative.ofAdd (1, 1) : Multiplicative (ZMod 2 × 
 private theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
   revert a; decide
 
-private theorem klein_cases (g : Multiplicative (ZMod 2 × ZMod 2)) :
+theorem klein_cases (g : Multiplicative (ZMod 2 × ZMod 2)) :
     g = 1 ∨ g = ka ∨ g = kb ∨ g = kc := by
   revert g; decide
 

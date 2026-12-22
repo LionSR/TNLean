@@ -218,10 +218,6 @@ private theorem normalizedMPVState_ne_zero_fun {d D N : ℕ} {A : MPSTensor d D}
   rw [show normalizedMPVState A N = 0 from by ext s; exact congrFun h s] at h1
   simp at h1
 
-private theorem one_sub_norm_inner_self_le {d N : ℕ} (v : MPVSpace (Fin d) N) {ε : ℝ}
-    (hε : 0 < ε) (hv : ‖v‖ = 1) : 1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := by
-  rw [inner_self_eq_norm_sq_to_K, hv]; norm_num [hε.le]
-
 end Lift
 
 /-! ### Per-divisor preparation on original sites -/

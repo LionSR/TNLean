@@ -36,10 +36,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, Sections 3 and 5 
 1551); Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, Section II.F.2.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
@@ -182,54 +178,6 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_mul
   rw [hchar₁, hchar₂, hmult, charpoly_blockDiagonal_const,
     rootMultiplicity_pow_eq (Matrix.charpoly_monic M₂').ne_zero]
 
-private theorem trace_pow_eq_sum_finset_rootMultiplicity {p : Type*} [Fintype p] [DecidableEq p]
-    (N : Matrix p p ℂ) (S : Finset ℂ) (h0S : (0 : ℂ) ∉ S)
-    (hsub : ∀ z ∈ N.charpoly.roots.toFinset, z ≠ 0 → z ∈ S) {k : ℕ} (hk : 0 < k) :
-    Matrix.trace (N ^ k) = ∑ z ∈ S, (N.charpoly.rootMultiplicity z : ℂ) * z ^ k := by
-  classical
-  rw [trace_pow_eq_sum_charpoly_roots N hk]
-  have aux : ∀ s : Multiset ℂ, (s.map (fun z ↦ z ^ k)).sum =
-      ∑ z ∈ s.toFinset, (s.count z : ℂ) * z ^ k := by
-    intro s
-    induction s using Multiset.induction_on with
-    | empty => simp
-    | cons a s ih =>
-      rw [Multiset.map_cons, Multiset.sum_cons, ih]
-      by_cases ha : a ∈ s
-      · have hfin : (a ::ₘ s).toFinset = s.toFinset := by
-          ext x; simp only [Multiset.mem_toFinset, Multiset.mem_cons]
-          exact ⟨fun h ↦ h.elim (fun h' ↦ h' ▸ ha) id, Or.inr⟩
-        rw [hfin, ← Finset.add_sum_erase _ _ (Multiset.mem_toFinset.mpr ha),
-          ← Finset.add_sum_erase _ _ (Multiset.mem_toFinset.mpr ha)]
-        have hrest : ∑ x ∈ s.toFinset.erase a, ((a ::ₘ s).count x : ℂ) * x ^ k =
-            ∑ x ∈ s.toFinset.erase a, (s.count x : ℂ) * x ^ k :=
-          Finset.sum_congr rfl fun x hx ↦ by
-            rw [Multiset.count_cons_of_ne (Finset.ne_of_mem_erase hx)]
-        rw [hrest, Multiset.count_cons_self, Nat.cast_add, Nat.cast_one]; ring
-      · have hfin : (a ::ₘ s).toFinset = insert a s.toFinset := by ext x; simp
-        rw [hfin, Finset.sum_insert (by simp [ha]), Multiset.count_cons_self,
-          Multiset.count_eq_zero.mpr ha, Nat.zero_add, Nat.cast_one, one_mul]
-        congr 1
-        refine Finset.sum_congr rfl fun x hx ↦ ?_
-        rw [Multiset.count_cons_of_ne (by rintro rfl; exact ha (Multiset.mem_toFinset.mp hx))]
-  rw [aux N.charpoly.roots]
-  have h0erase : ∑ z ∈ N.charpoly.roots.toFinset, (N.charpoly.roots.count z : ℂ) * z ^ k =
-      ∑ z ∈ N.charpoly.roots.toFinset.erase 0, (N.charpoly.rootMultiplicity z : ℂ) * z ^ k := by
-    rw [← Finset.sum_congr rfl (fun z _ ↦ by rw [Polynomial.count_roots])]
-    by_cases h0 : (0 : ℂ) ∈ N.charpoly.roots.toFinset
-    · rw [← Finset.add_sum_erase _ _ h0, zero_pow hk.ne', mul_zero, zero_add]
-    · rw [Finset.erase_eq_of_notMem h0]
-  rw [h0erase]
-  refine Finset.sum_subset (fun z hz ↦ hsub z (Finset.mem_of_mem_erase hz)
-    (Finset.ne_of_mem_erase hz)) fun z hzS hz ↦ ?_
-  have hz0 : z ≠ 0 := fun h0 ↦ h0S (h0 ▸ hzS)
-  have hnot : z ∉ N.charpoly.roots := fun hmem ↦
-    hz (Finset.mem_erase.mpr ⟨hz0, Multiset.mem_toFinset.mpr hmem⟩)
-  have hmult0 : N.charpoly.rootMultiplicity z = 0 :=
-    Polynomial.rootMultiplicity_eq_zero_iff.mpr
-      (fun hr ↦ absurd ((Polynomial.mem_roots N.charpoly_monic.ne_zero).mpr hr) hnot)
-  simp [hmult0]
-
 /-- If `Kraus.mapLM A` has simple eigenvalue `1` and `mpo T N *ᵥ mpv A = c • mpv A` for all
 ring lengths `N ≥ 2` with `c : ℂ`, then `c` is a nonnegative integer equal to the algebraic
 multiplicity of eigenvalue `1` in `Kraus.mixedMapLM (actTensor T A) A`. -/
@@ -298,9 +246,9 @@ theorem exists_nat_eq_of_mpo_mulVec_mpv_eq_smul_ge_two
         (M₂.charpoly.rootMultiplicity x.val : ℂ) * x.val ^ (j.val + 2)) (fun _ ↦ rfl)).trans
         (Finset.sum_coe_sort S (fun z ↦ (M₂.charpoly.rootMultiplicity z : ℂ) * z ^ (j.val + 2)))
     rw [h1eq, h2eq,
-      ← trace_pow_eq_sum_finset_rootMultiplicity M₁ S h0S
+      ← TNLean.MPS.MixedTransferSpectrum.trace_pow_eq_sum_finset M₁ S h0S
         (fun z hz hz0 ↦ Finset.mem_erase.mpr ⟨hz0, Finset.mem_union_left _ hz⟩) (by omega),
-      ← trace_pow_eq_sum_finset_rootMultiplicity M₂ S h0S
+      ← TNLean.MPS.MixedTransferSpectrum.trace_pow_eq_sum_finset M₂ S h0S
         (fun z hz hz0 ↦ Finset.mem_erase.mpr ⟨hz0, Finset.mem_union_right _ hz⟩) (by omega),
       htr (j.val + 2) (by omega), sub_self]
   have hcoef0 := Matrix.eq_zero_of_vecMul_eq_zero

@@ -132,19 +132,6 @@ private lemma spectralSpanLE_eq_ground_of_gap {L q : ℕ}
         (not_le.mpr (by linarith only [hge, hetaγ]))
   · exact Submodule.spectralSpanLE_mono_cutoff _ _ (by linarith only [h0eta])
 
-/-- The trimming radius `1 / (1000 Dref √(L + 1))` of the factor-`D` tree is at most `1`.
-Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg1`, lines 1777–1818. -/
-private lemma dgTreeTrimRadius_le_one (L : ℕ) {Dref : ℕ} (hDref : 1 ≤ Dref) :
-    1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1)) ≤ 1 := by
-  have hDR : (1 : ℝ) ≤ Dref := by exact_mod_cast hDref
-  have hsq : (1 : ℝ) ≤ Real.sqrt ((L : ℝ) + 1) :=
-    calc (1 : ℝ) = Real.sqrt 1 := Real.sqrt_one.symm
-      _ ≤ Real.sqrt ((L : ℝ) + 1) :=
-          Real.sqrt_le_sqrt (by linarith only [Nat.cast_nonneg (α := ℝ) L])
-  have hden : (1 : ℝ) ≤ 1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1) := by
-    nlinarith only [hDR, hsq]
-  exact (div_le_one (by linarith only [hden])).mpr hden
-
 /-- The event that the root `[0, L)` and every internal node of the balanced merge list of an
 independent interval tree are `3 / 200`-viable for `G` is Borel. Supporting ALVV,
 arXiv:1602.08828v2, Theorem `t:alg1`, lines 1777–1818. -/
@@ -301,7 +288,7 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
     exact hq4.trans (by dsimp only [D, softLDGenerateCount]; nlinarith only [hDc2])
   have hxi : 0 < xi :=
     (Real.viable_node_trimming_radius_budget (L := L) (cuts := 0) (Nat.zero_le L) hDref).1
-  have hxi1 : xi ≤ 1 := dgTreeTrimRadius_le_one L hDref
+  have hxi1 : xi ≤ 1 := treeTrimRadius_le_one hDref
   have hN : ∀ J : LongIntervalIndex L width,
       oracleFamilyN width o hq Φ h0 w etaLD D Bop J ≤ D := fun J ↦
     (ho.generateMPOFamily J.val.1 J.val.2 J.property.1 J.property.2.1 hq Φ h0 w etaLD D Bop

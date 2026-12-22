@@ -41,10 +41,6 @@ unit fusion scalars, raw `ActionLMatrixGaugeEquiv` under coboundary-aligned fusi
   lines 517--605 and 1580--1777).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open scoped Matrix BigOperators ComplexOrder
 open MPTensor
 open MPSTensor (BlocksNotGaugePhaseEquiv)

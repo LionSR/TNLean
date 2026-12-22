@@ -80,23 +80,6 @@ theorem place_mem_unitaryGroup (R : Finset V)
   exact Matrix.reindex_mem_unitaryGroup (regionConfigEquiv (d := d) R).symm _
     (Matrix.kronecker_mem_unitary hW (one_mem _))
 
-omit [Group G] in
-private theorem openWeight_congr (R : Finset V)
-    (a b : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
-    (hab : ∀ v ∈ R, a v = b v)
-    (μ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → Fin (Fintype.card G)) :
-    openRegionWeight (groupBondTensor a) R μ =
-      openRegionWeight (groupBondTensor b) R μ := by
-  funext σ
-  unfold openRegionWeight
-  apply Finset.sum_congr rfl
-  intro η _
-  congr 1
-  unfold regionIncidentWeight
-  apply Finset.prod_congr rfl
-  intro v _
-  exact congrFun (congrFun (hab v v.property) _) _
-
 variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
 /-- One identity-extended unitary maps the actual one-insertion state to the
 two-insertion state for every flux element and arbitrary common exterior sites.
@@ -129,9 +112,9 @@ theorem exists_unitary_regularTwoCycleGlobalFluxMove
     (regularTreeCycleAssignment R T (fun e => if e = e₀ ∨ e = e₁ then g else 1))
   apply place_mulVec_stateCoeff_of_openColumns
   · intro μ
-    rw [openWeight_congr R (regularRegionSiteExtension R a₀ b) a₀
+    rw [openRegionWeight_groupBondTensor_congr_on R (regularRegionSiteExtension R a₀ b) a₀
       (fun v hv => by simp only [regularRegionSiteExtension, ite_eq_left hv]),
-      openWeight_congr R (regularRegionSiteExtension R a₁ b) a₁
+      openRegionWeight_groupBondTensor_congr_on R (regularRegionSiteExtension R a₁ b) a₁
       (fun v hv => by simp only [regularRegionSiteExtension, ite_eq_left hv])]
     simpa only [Equiv.apply_symm_apply] using
       hmove g (fun f => (Fintype.equivFin G).symm (μ f))

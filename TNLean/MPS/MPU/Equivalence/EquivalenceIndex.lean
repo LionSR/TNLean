@@ -49,7 +49,7 @@ private theorem IsMPU.index_congr [Fintype α] [DecidableEq α] [Nonempty α] [N
   subst h
   rfl
 
-private theorem blockOp_reindexPhysical {D : ℕ} (e : α ≃ β)
+theorem blockOp_reindexPhysical {D : ℕ} (e : α ≃ β)
     (U : MPTensor (β × β) (Fin D)) (k : ℕ) :
     (reindexPhysical e U).blockOp k =
       reindexPhysical (Equiv.arrowCongr (Equiv.refl (Fin k)) e) (U.blockOp k) := by

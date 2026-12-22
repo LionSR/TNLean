@@ -110,14 +110,14 @@ theorem operatorSchmidtRank_aeval_sum_le_pow_of_bulk
         (Nat.geomSum_lt (by omega) fun r hr ↦ Finset.mem_range.mp hr).le
 
 /-- Sites of `[x, y)` with `c ≤ x` lie to the right of the cut `[0, c)`. -/
-private theorem coe_interval_subset_compl {L c x y : ℕ} (hcx : c ≤ x) :
+theorem coe_interval_subset_compl {L c x y : ℕ} (hcx : c ≤ x) :
     (interval L x y : Set (Fin L)) ⊆ ((interval L 0 c)ᶜ : Finset (Fin L)) := by
   intro i hi
   simp only [Finset.coe_compl, Set.mem_compl_iff, Finset.mem_coe, mem_interval] at hi ⊢
   omega
 
 /-- Sites of `[x, y)` with `y ≤ c` lie to the left of the cut `[0, c)`. -/
-private theorem coe_interval_subset_left {L c x y : ℕ} (hyc : y ≤ c) :
+theorem coe_interval_subset_left {L c x y : ℕ} (hyc : y ≤ c) :
     (interval L x y : Set (Fin L)) ⊆ (interval L 0 c : Finset (Fin L)) :=
   Finset.coe_subset.mpr (interval_mono (Nat.zero_le x) hyc)
 

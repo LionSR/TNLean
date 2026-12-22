@@ -28,10 +28,6 @@ leaving only degenerate vanishing-dimension (`λ_t(L) = 0`) solutions open. Docu
 `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 open Filter Topology MPOTensor MPSTensor MPTensor
 open scoped BigOperators Matrix Kronecker

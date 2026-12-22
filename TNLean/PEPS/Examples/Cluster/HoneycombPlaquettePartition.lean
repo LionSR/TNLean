@@ -96,14 +96,6 @@ private lemma honeycombUp_add_x [Fact (Even width)] (x : ZMod width) (y : ZMod h
   dsimp only
   omega
 
-omit [NeZero width] [Fact (1 < width)] in
-private lemma honeycombUp_add_y [Fact (Even height)] (x : ZMod width) (y : ZMod height) :
-    honeycombUp width height (x, y + 1) ↔ ¬ honeycombUp width height (x, y) := by
-  have hy := zmod_add_one_val_mod_two y
-  unfold honeycombUp
-  dsimp only
-  omega
-
 omit [NeZero height] [Fact (1 < height)] in
 private lemma honeycombUp_add_two_x [Fact (Even width)] (x : ZMod width) (y : ZMod height) :
     honeycombUp width height (x + 2, y) ↔ honeycombUp width height (x, y) := by
@@ -167,11 +159,11 @@ def honeycombFace [Fact (Even width)] [Fact (Even height)]
     have hup2 : honeycombUp width height (s.1 + 2, s.2) :=
       (honeycombUp_add_two_x width height s.1 s.2).2 hup0
     have hup3 : ¬ honeycombUp width height (s.1 + 2, s.2 + 1) := by
-      rw [honeycombUp_add_y]; exact not_not.2 hup2
+      rw [honeycombUp_add_one]; exact not_not.2 hup2
     have hup4 : honeycombUp width height (s.1 + 1, s.2 + 1) := by
-      rw [honeycombUp_add_y]; exact hup1
+      rw [honeycombUp_add_one]; exact hup1
     have hup5 : ¬ honeycombUp width height (s.1, s.2 + 1) := by
-      rw [honeycombUp_add_y]; exact not_not.2 hup0
+      rw [honeycombUp_add_one]; exact not_not.2 hup0
     intro i w
     rw [← SimpleGraph.mem_neighborFinset, honeycombGraph_neighborFinset]
     fin_cases i

@@ -17,7 +17,9 @@
   names of two QICLean definitions; it compiles again, as do the other three archive modules.
 - Comments and notes were brought into line with the present modules; see the section on stale
   references.
-- Net change in Lean sources: 988 files, +16,095/−16,601 lines, a reduction of 506.
+- A second pass removed 102 more declarations, 91 further copies and 11 deprecated names, and
+  381 option lines.
+- Net change in Lean sources: 1,147 files, +16,395/−18,346 lines, a reduction of 1,951.
 
 ## Weakened hypotheses
 
@@ -159,6 +161,22 @@ Passages whose content was out of date were rewritten or removed:
   linter reports as a warning. They now carry the header of the neighbouring files.
 - `TNLean/PEPS/AreaLaw/Collar/Defs.lean` imported all of Mathlib and now imports the two modules
   it uses. `FiniteWordCompression.lean` no longer imports `Mathlib.Tactic`.
+
+## Second pass
+
+- **Copies.** 91 further declarations restated a lemma of the library or of Mathlib that the
+  module already imported, under another name or as a private copy. Their uses now call the shared statement. Blueprint entries
+  and paper-gap notes that cited a deleted copy cite the shared one, or drop the second citation.
+- **Deprecated names.** Eleven were deleted: `blockTransferSum_blockTransferSum`,
+  `baseMPO_hasBNTAlgebraTensorClause`, `wMat_mulVec_eigVecs`, `neighboringSupportInclusion_isometry`,
+  `finThreeArrowEquiv`, `swapPairMatrix_sandwich_kronecker_self`,
+  `bellPairChain_isTransferIdempotent_and_not_isPhysicalCID`, `not_crossing_rb_and_rc`,
+  `not_crossing_rb_and_bc`, `not_crossing_rc_and_bc` and `coherentFrameOfRegions_isPartition`.
+  The project keeps no deprecated aliases.
+- **Options.** 324 lines in 103 files set `maxSynthPendingDepth 3`, `relaxedAutoImplicit false`
+  or `linter.mathlibStandardSet true`, which the package configuration already does. 57 overrides
+  of heartbeats, recursion depth, synthesis depth, transparency or the line-length linter in 48
+  files were no longer needed. Each file was compiled without them.
 
 ## Kept although unused
 

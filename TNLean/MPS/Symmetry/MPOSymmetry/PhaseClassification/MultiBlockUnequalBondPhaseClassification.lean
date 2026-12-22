@@ -46,10 +46,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (`defph
 1240–1331, 1551–1777) and Appendix B (lines 2463–2466).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor

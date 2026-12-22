@@ -224,14 +224,6 @@ private theorem finProdFin_div_mod {m n : ℕ} (x : Fin (m * n)) :
     finProdFinEquiv (x.divNat, x.modNat) = x :=
   finProdFinEquiv.apply_symm_apply x
 
-private theorem divNat_finProdFin {m n : ℕ} (a : Fin m) (b : Fin n) :
-    (finProdFinEquiv (a, b)).divNat = a :=
-  congrArg Prod.fst (finProdFinEquiv.symm_apply_apply (a, b))
-
-private theorem modNat_finProdFin {m n : ℕ} (a : Fin m) (b : Fin n) :
-    (finProdFinEquiv (a, b)).modNat = b :=
-  congrArg Prod.snd (finProdFinEquiv.symm_apply_apply (a, b))
-
 private def tripleEquiv (d : ℕ) : (Fin d × Fin d) × Fin d ≃ Fin (d * d * d) :=
   (Equiv.prodCongr finProdFinEquiv (Equiv.refl (Fin d))).trans finProdFinEquiv
 
@@ -265,7 +257,7 @@ private def crossPairEquiv (N d : ℕ) :
     · simp [tripleEquiv]
     · dsimp only [tripleEquiv]
       simp only [Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_apply,
-        divNat_finProdFin, Equiv.symm_apply_apply]
+        MPSTensor.finProdFinEquiv_divNat, Equiv.symm_apply_apply]
 
 /-- The nearest-neighbor crossed two-spin gate layer acting on `(a_n, s₁_{n+1})` with `G` at
 every site `n` and the identity on the second physical species.
@@ -428,7 +420,7 @@ theorem mpo_ancillaCrossSandwich (d : ℕ) (G H : Matrix (Fin d × Fin d) (Fin d
     rw [mpo_apply_eq_prod_of_forced_bond _ σ τ g₀]
     · refine Finset.prod_congr rfl fun n _ ↦ ?_
       have hrot : n + 1 = finRotate N n := (finRotate_apply n).symm
-      simp only [ancillaCrossSandwich, g₀, hrot, divNat_finProdFin, modNat_finProdFin,
+      simp only [ancillaCrossSandwich, g₀, hrot, finProdFinEquiv_divNat, finProdFinEquiv_modNat,
         and_self, ↓reduceIte]
     · intro g hg
       obtain ⟨n, hn⟩ := Function.ne_iff.mp hg
@@ -655,7 +647,7 @@ private theorem joinedIn_sameMPOSet_ancillaEndpoint_zero (d : ℕ) [NeZero d] :
     simp only [ancillaCrossSandwich, hsum1, hp, hq]
     by_cases hpf : p = f (i, j)
     · subst hpf
-      simp only [f, modNat_finProdFin, true_and, and_self, ↓reduceIte]
+      simp only [f, MPSTensor.finProdFinEquiv_modNat, true_and, and_self, ↓reduceIte]
       by_cases h1 : i.divNat.divNat = j.divNat.modNat <;>
         by_cases h2 : i.divNat.modNat = j.divNat.divNat <;>
         by_cases h3 : i.modNat = j.modNat <;>
@@ -721,7 +713,8 @@ private theorem joinedIn_sameMPOSet_ancillaEndpoint_one (d : ℕ) [NeZero d] :
             j₁ = r.divNat ∧ i₁ = r.modNat ∧ i₂ = s.divNat ∧ j₂ = s.modNat then 1 else 0 := by
     intro i₁ i₂ ia j₁ j₂ ja p r q' s; rw [hW1_relabel]
     simp only [ancillaCrossSandwich, tripleEquiv, e, Equiv.trans_apply, Equiv.prodCongr_apply,
-      Equiv.refl_apply, Prod.map_apply, hsumS, divNat_finProdFin, modNat_finProdFin]
+      Equiv.refl_apply, Prod.map_apply, hsumS, finProdFinEquiv_divNat,
+      finProdFinEquiv_modNat]
     by_cases h1 : ia = p.divNat <;> by_cases h2 : ja = p.modNat <;>
       by_cases h3 : q'.divNat = q'.modNat <;> by_cases h4 : j₁ = r.divNat <;>
       by_cases h5 : i₁ = r.modNat <;> by_cases h6 : i₂ = s.divNat <;>
@@ -757,7 +750,7 @@ private theorem joinedIn_sameMPOSet_ancillaEndpoint_one (d : ℕ) [NeZero d] :
     have hmod : (tripleEquiv d ((i₁, i₂), ia)).modNat = ia := by simp [tripleEquiv]
     by_cases hpf : p = f (tripleEquiv d ((i₁, i₂), ia), tripleEquiv d ((j₁, j₂), ja))
     · subst hpf
-      simp only [f, hmod, divNat_finProdFin, modNat_finProdFin, true_and, hq, ↓reduceIte]
+      simp only [f, hmod, finProdFinEquiv_divNat, finProdFinEquiv_modNat, true_and, hq, ↓reduceIte]
       by_cases h2 : ia = ja <;> simp [h2, eq_comm]
     · rw [ite_eq_right (fun h ↦ absurd h hpf)]
       refine ite_eq_right fun hc ↦ hpf ?_

@@ -48,9 +48,6 @@ Documented in `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
 -/
 
 set_option autoImplicit false
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 noncomputable section
 

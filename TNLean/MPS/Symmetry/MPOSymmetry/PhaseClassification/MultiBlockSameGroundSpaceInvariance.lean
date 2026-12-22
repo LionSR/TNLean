@@ -30,10 +30,6 @@ invariance (`MultiBlockPointwisePhaseInvariance`) and multi-block phase classifi
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (lines 517–605, 1551–1650).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology MPOTensor MPSTensor MPTensor
@@ -61,18 +57,6 @@ private theorem mb_exists_unital_normal_of_normal {d D : ℕ} [NeZero D] {A : MP
   exact ⟨B, X, c, isNormal_of_gaugeEquiv ((isNormal_smul_iff hc A).2 hA) ⟨X, hX⟩, hBU, hc, hEq,
     samePositiveMpvRay_of_smul_gaugeEquiv c hc ⟨X, hX⟩⟩
 
-private theorem mb_mpvOverlap_tendsto_zero_unital {d D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂]
-    {A : MPSTensor d D₁} {B : MPSTensor d D₂}
-    (hNA : Kraus.IsNormal A) (hUA : Kraus.IsUnital A)
-    (hNB : Kraus.IsNormal B) (hUB : Kraus.IsUnital B)
-    (hne : ∀ h : D₁ = D₂, ¬ GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) A) B) :
-    Tendsto (fun N ↦ ⟪mpvState A N, mpvState B N⟫_ℂ) atTop (𝓝 0) := by
-  have hRad := mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital hNA hUA hNB hUB hne
-  have hOv := mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one B A hRad
-  refine hOv.congr fun N ↦ ?_
-  simp only [mpvOverlap, PiLp.inner_apply, mpvState_apply, RCLike.inner_apply]
-  exact Finset.sum_congr rfl fun _ _ ↦ by rw [Complex.star_def, mul_comm]
-
 private theorem mb_gram_tendsto_one_of_unital_normal {d s : ℕ} {D : Fin s → ℕ}
     (hD : ∀ x, 0 < D x) {A : ∀ x : Fin s, MPSTensor d (D x)}
     (hNorm : ∀ x, Kraus.IsNormal (A x)) (hU : ∀ x, Kraus.IsUnital (A x))
@@ -94,7 +78,7 @@ private theorem mb_gram_tendsto_one_of_unital_normal {d s : ℕ} {D : Fin s → 
       exact Finset.sum_congr rfl fun _ _ ↦ by rw [Complex.star_def, mul_comm]
   · have h0 : (1 : Matrix (Fin s) (Fin s) ℂ) y z = 0 := Matrix.one_apply_ne hyz
     rw [h0]
-    exact (mb_mpvOverlap_tendsto_zero_unital (hNorm y) (hU y) (hNorm z) (hU z)
+    exact (mpvOverlap_tendsto_zero_of_not_gaugePhase_unital (hNorm y) (hU y) (hNorm z) (hU z)
       fun hdim ↦ hSep y z hyz hdim).congr fun _ ↦ rfl
 
 private theorem mb_norm_tendsto_one_of_gram {d s : ℕ} {D : Fin s → ℕ}
@@ -127,13 +111,6 @@ private theorem mb_evalWord_conj_smul {d D : ℕ} {A B : MPSTensor d D}
     Kraus.evalWord B w = c ^ w.length • (X.val * Kraus.evalWord A w * ((X⁻¹ : GL _ ℂ).val)) := by
   rw [show B = fun i ↦ c • (X.val * A i * ((X⁻¹ : GL _ ℂ).val)) from funext hRel,
     Kraus.evalWord_smul, evalWord_gauge X (fun _ ↦ rfl)]
-
-private theorem mb_eq_inv_dim_trace_smul_one_of_commute {d D : ℕ} {A : MPSTensor d D}
-    (hA : Kraus.IsNormal A) (hD : 0 < D) (S : Matrix (Fin D) (Fin D) ℂ)
-    (hS : ∀ i, S * A i = A i * S) : S = ((D : ℂ)⁻¹ * S.trace) • 1 := by
-  obtain ⟨z, hz⟩ := hA.eq_smul_one_of_commute hS
-  rw [hz, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul, ← mul_assoc,
-    mul_comm _ z, mul_assoc, inv_mul_cancel₀ (Nat.cast_ne_zero.mpr hD.ne'), mul_one]
 
 /-- Any family of individually normal, positive-bond, pairwise gauge-phase-inequivalent MPS blocks
 admits a positive simultaneous word-span length `WordTupleSpanTop B L` (without assuming unitality
@@ -353,7 +330,7 @@ theorem multiBlockLSymbolGaugeEquiv_of_same_blocks {r s d : ℕ} {χ : Fin r →
       else 0 := fun a x y z μ ν ↦ by
     by_cases hyz : y = z
     · subst hyz; simpa only [↓reduceDIte] using
-        mb_eq_inv_dim_trace_smul_one_of_commute (hBNorm y) (hD y) _ fun i ↦
+        MPOTensor.eq_inv_dim_trace_smul_one_of_commute (hBNorm y) (hD y) _ fun i ↦
           ((hAct₁ a x).cross_intertwines (hAct₂ a x) ⟨y, μ⟩ ⟨y, ν⟩ i).symm
     · simpa only [hyz, ↓reduceDIte] using
         MPSTensor.rectangularIntertwiner_eq_zero_of_wordTupleSpanTop hSpanB y z hyz _ fun i ↦
@@ -363,7 +340,7 @@ theorem multiBlockLSymbolGaugeEquiv_of_same_blocks {r s d : ℕ} {χ : Fin r →
       else 0 := fun a x y z μ ν ↦ by
     by_cases hyz : y = z
     · subst hyz; simpa only [↓reduceDIte] using
-        mb_eq_inv_dim_trace_smul_one_of_commute (hBNorm y) (hD y) _ fun i ↦
+        MPOTensor.eq_inv_dim_trace_smul_one_of_commute (hBNorm y) (hD y) _ fun i ↦
           ((hAct₂ a x).cross_intertwines (hAct₁ a x) ⟨y, μ⟩ ⟨y, ν⟩ i).symm
     · simpa only [hyz, ↓reduceDIte] using
         MPSTensor.rectangularIntertwiner_eq_zero_of_wordTupleSpanTop hSpanB y z hyz _ fun i ↦
@@ -709,7 +686,7 @@ theorem actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace
       GaugePhaseEquiv (cast (congrArg (MPSTensor d) hdim) (B x)) (Au y) := fun x ↦ by
     by_contra! hno
     have hInner0 : ∀ y, Tendsto (fun N ↦ ⟪mpvState (Au y) N, mpvState (B x) N⟫_ℂ) atTop (𝓝 0) :=
-      fun y ↦ mb_mpvOverlap_tendsto_zero_unital (hAuN y) (hAuU y) (hBNorm x) (hBU x)
+      fun y ↦ mpvOverlap_tendsto_zero_of_not_gaugePhase_unital (hAuN y) (hAuU y) (hBNorm x) (hBU x)
         fun hdim hGP ↦ hno y hdim.symm (mb_gaugePhaseEquiv_cast_symm hdim hGP)
     let coeff : ℕ → Fin s → ℂ := fun N ↦ (GA N)⁻¹ *ᵥ fun z ↦ ⟪mpvState (Au z) N, mpvState (B x) N⟫_ℂ
     have hcoeff0 : ∀ y, Tendsto (fun N ↦ coeff N y) atTop (𝓝 0) := fun y ↦ by

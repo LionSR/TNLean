@@ -68,13 +68,6 @@ private theorem zmod_one_ne_two {n : ℕ} [Fact (2 < n)] : (1 : ZMod n) ≠ 2 :=
 private theorem zmod_neg_one_ne_zero {n : ℕ} [Fact (2 < n)] : (-1 : ZMod n) ≠ 0 :=
   neg_ne_zero.mpr (zmod_zero_ne_one.symm)
 
-private theorem zmod_neg_one_ne_one {n : ℕ} [Fact (2 < n)] : (-1 : ZMod n) ≠ 1 := by
-  intro h
-  have h2 : (2 : ZMod n) = 0 := by
-    have := congrArg (fun x : ZMod n ↦ x + 1) h
-    simpa [one_add_one_eq_two] using this.symm
-  exact zmod_zero_ne_two h2.symm
-
 /-- `czxLShape` is not a coordinate rectangle (neither bounded nor wrapping). -/
 theorem czxLShape_ne_torusArcRectangle (s : TorusVertex width height) (xLen yLen : ℕ) :
     czxLShape (width := width) (height := height) ≠ torusArcRectangle s xLen yLen := by
@@ -119,10 +112,10 @@ private theorem czxLShapeEdge_isBoundary (i : Fin 8) :
   fin_cases i
   · change ManyBody.IsRegionBoundaryEdge czxLShape (torusRightEdge (-1, 0))
     rw [isRegionBoundaryEdge_torusRightEdge_iff]
-    exact Or.inr ⟨by simp [czxLShape, zmod_neg_one_ne_one], by simp [czxLShape]⟩
+    exact Or.inr ⟨by simp [czxLShape, ZMod.neg_one_ne_one], by simp [czxLShape]⟩
   · change ManyBody.IsRegionBoundaryEdge czxLShape (torusRightEdge (-1, 1))
     rw [isRegionBoundaryEdge_torusRightEdge_iff]
-    exact Or.inr ⟨by simp [czxLShape, zmod_neg_one_ne_one], by simp [czxLShape]⟩
+    exact Or.inr ⟨by simp [czxLShape, ZMod.neg_one_ne_one], by simp [czxLShape]⟩
   · change ManyBody.IsRegionBoundaryEdge czxLShape (torusUpEdge (0, 1))
     rw [isRegionBoundaryEdge_torusUpEdge_iff]
     exact Or.inl ⟨by simp [czxLShape],
@@ -141,10 +134,10 @@ private theorem czxLShapeEdge_isBoundary (i : Fin 8) :
       by simp [czxLShape, one_add_one_eq_two, zmod_zero_ne_two.symm, zmod_one_ne_two.symm]⟩
   · change ManyBody.IsRegionBoundaryEdge czxLShape (torusUpEdge (1, -1))
     rw [isRegionBoundaryEdge_torusUpEdge_iff]
-    exact Or.inr ⟨by simp [czxLShape, zmod_neg_one_ne_one], by simp [czxLShape]⟩
+    exact Or.inr ⟨by simp [czxLShape, ZMod.neg_one_ne_one], by simp [czxLShape]⟩
   · change ManyBody.IsRegionBoundaryEdge czxLShape (torusUpEdge (0, -1))
     rw [isRegionBoundaryEdge_torusUpEdge_iff]
-    exact Or.inr ⟨by simp [czxLShape, zmod_neg_one_ne_one], by simp [czxLShape]⟩
+    exact Or.inr ⟨by simp [czxLShape, ZMod.neg_one_ne_one], by simp [czxLShape]⟩
 
 private theorem czxLShapeEdge_injective :
     Function.Injective (czxLShapeEdge (width := width) (height := height)) := by
@@ -160,9 +153,9 @@ private theorem czxLShapeEdge_injective :
        rcases hv with ⟨h1, h2⟩
        first
          | exact absurd h1 zmod_neg_one_ne_zero
-         | exact absurd h1 zmod_neg_one_ne_one
+         | exact absurd h1 ZMod.neg_one_ne_one
          | exact absurd h1.symm zmod_neg_one_ne_zero
-         | exact absurd h1.symm zmod_neg_one_ne_one
+         | exact absurd h1.symm ZMod.neg_one_ne_one
          | exact absurd h1 zmod_zero_ne_one
          | exact absurd h1.symm zmod_zero_ne_one
          | exact absurd h2 zmod_zero_ne_one
@@ -175,8 +168,8 @@ private theorem czxLShapeEdge_injective :
          | exact absurd h1.symm zmod_zero_ne_one
          | exact absurd h2 zmod_neg_one_ne_zero
          | exact absurd h2.symm zmod_neg_one_ne_zero
-         | exact absurd h2 zmod_neg_one_ne_one
-         | exact absurd h2.symm zmod_neg_one_ne_one)
+         | exact absurd h2 ZMod.neg_one_ne_one
+         | exact absurd h2.symm ZMod.neg_one_ne_one)
 
 private theorem czxLShapeEdge_surjective
     (e : {e : Edge (torusGraph width height) //
@@ -271,11 +264,11 @@ def czxLShapeSimpleDualBoundary :
   tail_eq i := by
     change czxBoundaryTailPlaquette czxLShape (czxLShapeEdge i) = czxLShapePlaquette i
     fin_cases i <;>
-      simp [czxLShapeEdge, czxLShapePlaquette, czxLShape, one_add_one_eq_two, zmod_neg_one_ne_one]
+      simp [czxLShapeEdge, czxLShapePlaquette, czxLShape, one_add_one_eq_two, ZMod.neg_one_ne_one]
   head_eq i := by
     change czxBoundaryHeadPlaquette czxLShape (czxLShapeEdge i) = czxLShapePlaquette (i + 1)
     fin_cases i <;>
-      simp [czxLShapeEdge, czxLShapePlaquette, czxLShape, one_add_one_eq_two, zmod_neg_one_ne_one]
+      simp [czxLShapeEdge, czxLShapePlaquette, czxLShape, one_add_one_eq_two, ZMod.neg_one_ne_one]
 
 /-- Instantiation of the anomalous boundary MPU theorem on the nonrectangular L-shape
 `czxLShape`: the physical on-site CZX symmetry acts on the `2 ^ 8`-dimensional reduced-density

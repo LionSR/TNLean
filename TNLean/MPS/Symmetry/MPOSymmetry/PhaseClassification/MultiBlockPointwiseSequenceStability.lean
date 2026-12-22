@@ -31,10 +31,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (lines 517–
 Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F.2.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
@@ -42,6 +38,9 @@ open TNLean.MPS.LSymbolSequenceStability (tendsto_matrix_entry)
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker Matrix.Norms.Operator
 
 namespace MPSTensor.MPOSymmetry
+
+open TNLean.MPS.LSymbolSequenceStability (tendsto_actTensor tendsto_evalWord tendsto_idKron
+  tendsto_matrix_mul tendsto_matrix_trace)
 
 /-! ### Block-multiplicity regauging identity and auxiliary lemmas -/
 
@@ -65,19 +64,6 @@ private theorem mb_mpoEvalWord_eq_zip {α : Type*} {D : ℕ} (M : MPTensor (α �
   | a :: u, b :: v, h => by
     simp only [MPOTensor.evalWord, List.zip_cons_cons, Kraus.evalWord_cons,
       mb_mpoEvalWord_eq_zip M u v (Nat.succ.inj h)]
-
-private theorem mb_tendsto_word {α : Type*} {D : ℕ} {A : ℕ → MPTensor α (Fin D)}
-    {A₀ : MPTensor α (Fin D)} (hA : Tendsto A atTop (𝓝 A₀)) :
-    ∀ w : List α, Tendsto (fun k ↦ Kraus.evalWord (A k) w) atTop (𝓝 (Kraus.evalWord A₀ w))
-  | [] => by simpa only [Kraus.evalWord_nil] using tendsto_const_nhds
-  | a :: w => by simpa only [Kraus.evalWord_cons] using
-      tendsto_mul (tendsto_pi_nhds.mp hA a) (mb_tendsto_word hA w)
-
-private theorem mb_tendsto_idKron {D₁ m n : ℕ} {A : ℕ → Matrix (Fin m) (Fin n) ℂ}
-    {A₀ : Matrix (Fin m) (Fin n) ℂ} (hA : Tendsto A atTop (𝓝 A₀)) :
-    Tendsto (fun k ↦ idKron D₁ (A k)) atTop (𝓝 (idKron D₁ A₀)) :=
-  tendsto_pi_nhds.mpr fun _ ↦ tendsto_pi_nhds.mpr fun _ ↦
-    tendsto_const_nhds.mul (tendsto_matrix_entry hA _ _)
 
 /-- An intertwiner of two tensors intertwines the words of their images under an operator tensor. -/
 private theorem idKron_mul_evalWord_actTensor {d D k E : ℕ} (T : MPOTensor d D)
@@ -543,16 +529,16 @@ theorem exists_regauged_tendsto_multiBlockActionLMatrix
       Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum] at hmul
     simp only [Ymat, Mmat, Matrix.mul_assoc] at hmul ⊢
     rw [hmul]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
-  have hWab_tend : Tendsto WabB atTop (𝓝 Wabb) := mb_tendsto_word (tendsto_act Oab (hB x₀)) w
+  have hWab_tend : Tendsto WabB atTop (𝓝 Wabb) := tendsto_evalWord (tendsto_actTensor Oab (hB x₀)) w
   have hM_tend : Tendsto Mmat atTop (𝓝 (1 : Matrix SeqIdx SeqIdx ℂ)) := by
     refine tendsto_pi_nhds.mpr fun ⟨z₀, i₀, j₀⟩ ↦ tendsto_pi_nhds.mpr fun ⟨z, i, j⟩ ↦ ?_
     let Sseq₀ := mulTensorAssocMatrix (χ a₀) (χ b₀) (k x₀) *
       (idKron (χ a₀) (w₀ b₀ x₀ z j) * w₀ a₀ z y₀ i)
     have hprod : Tendsto (fun n ↦ Lproj ⟨z₀, i₀, j₀⟩ * WabB n * Sseq_hat n ⟨z, i, j⟩ * K y₀)
         atTop (𝓝 (Lproj ⟨z₀, i₀, j₀⟩ * Wabb * Sseq₀ * K y₀)) :=
-      tendsto_mul (tendsto_mul (tendsto_mul tendsto_const_nhds hWab_tend)
-        (tendsto_mul tendsto_const_nhds
-          (tendsto_mul (mb_tendsto_idKron (hWhat_tend b₀ x₀ z j)) (hWhat_tend a₀ z y₀ i))))
+      tendsto_matrix_mul (tendsto_matrix_mul (tendsto_matrix_mul tendsto_const_nhds hWab_tend)
+        (tendsto_matrix_mul tendsto_const_nhds
+          (tendsto_matrix_mul (tendsto_idKron (hWhat_tend b₀ x₀ z j)) (hWhat_tend a₀ z y₀ i))))
         tendsto_const_nhds
     have hlim := sequentialAction_limit_sandwich (O := O) hKK hinter hlim_diag hlim_off a₀ b₀ x₀ y₀
       hw_ne_nil ⟨z₀, i₀, j₀⟩ ⟨z, i, j⟩
@@ -574,8 +560,8 @@ theorem exists_regauged_tendsto_multiBlockActionLMatrix
     let Sfus₀ := kronId (WF a₀ b₀ c μ) (k x₀) * w₀ c x₀ y₀ k'
     have hprod : Tendsto (fun n ↦ Lproj ⟨z₀, i₀, j₀⟩ * WabB n * Sfus_hat n ⟨c, k', μ⟩ * K y₀)
         atTop (𝓝 (Lproj ⟨z₀, i₀, j₀⟩ * Wabb * Sfus₀ * K y₀)) :=
-      tendsto_mul (tendsto_mul (tendsto_mul tendsto_const_nhds hWab_tend)
-        (tendsto_mul tendsto_const_nhds (hWhat_tend c x₀ y₀ k'))) tendsto_const_nhds
+      tendsto_matrix_mul (tendsto_matrix_mul (tendsto_matrix_mul tendsto_const_nhds hWab_tend)
+        (tendsto_matrix_mul tendsto_const_nhds (hWhat_tend c x₀ y₀ k'))) tendsto_const_nhds
     have hlim := fusionThenAction_limit_sandwich VF WF hF hCNT hEpos hCSep VC WC hActC hKK hinter
       hlim_diag a₀ b₀ x₀ y₀ hw_ne_nil ⟨z₀, i₀, j₀⟩ ⟨c, k', μ⟩
     change Lproj ⟨z₀, i₀, j₀⟩ * Wabb * Sfus₀ * K y₀ = _ at hlim
@@ -594,7 +580,7 @@ theorem exists_regauged_tendsto_multiBlockActionLMatrix
       (hMdet.inv₀ one_ne_zero).smul
         (continuous_id.matrix_adjugate.continuousAt.tendsto.comp hM_tend)
   have hprod_tend : Tendsto (fun n ↦ (Mmat n)⁻¹ * Ymat n) atTop (𝓝 Llim) := by
-    have h := tendsto_mul hMinv_tend hY_tend; rwa [Matrix.one_mul] at h
+    have h := tendsto_matrix_mul hMinv_tend hY_tend; rwa [Matrix.one_mul] at h
   refine tendsto_pi_nhds.mpr fun p ↦ tendsto_pi_nhds.mpr fun q ↦ ?_
   refine (tendsto_matrix_entry hprod_tend p q).congr' ?_
   filter_upwards [hMdet.eventually_ne one_ne_zero] with n hMdetn
@@ -719,12 +705,12 @@ theorem exists_perm_regauged_tendsto_multiBlockActionLMatrix_of_uniform_gap
         (𝓝 ((mpo (O a) N *ᵥ fun t ↦ mpv (b x) t) s₀)) := by
       simp only [Matrix.mulVec, dotProduct]
       exact tendsto_finsetSum _ fun t _ ↦
-        tendsto_const_nhds.mul (tendsto_tr (mb_tendsto_word (hbLim x) (List.ofFn t)))
+        tendsto_const_nhds.mul (tendsto_matrix_trace (tendsto_evalWord (hbLim x) (List.ofFn t)))
     have hR : Tendsto (fun n ↦ (∑ u : Fin s, (M' a x u : ℂ) • fun t ↦ mpv (B n u) t) s₀) atTop
         (𝓝 ((∑ u : Fin s, (M' a x u : ℂ) • fun t ↦ mpv (b u) t) s₀)) := by
       simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
       exact tendsto_finsetSum _ fun u _ ↦
-        tendsto_const_nhds.mul (tendsto_tr (mb_tendsto_word (hbLim u) (List.ofFn s₀)))
+        tendsto_const_nhds.mul (tendsto_matrix_trace (tendsto_evalWord (hbLim u) (List.ofFn s₀)))
     exact tendsto_nhds_unique
       (hL.congr fun n ↦ congrFun (mpo_mulVec_mpv_of_exact_action (hActB n) a x (by omega)) s₀) hR
   have hbSplit : ∀ x, Tendsto (fun N ↦ ‖mpvState (b x) N - mpvState (C x) N‖) atTop (𝓝 0) :=

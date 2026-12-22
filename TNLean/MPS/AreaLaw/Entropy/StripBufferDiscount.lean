@@ -44,8 +44,6 @@ theorem union_stripShell (L w R a b j : ℕ) :
       ManyBody.stripInterval L w (a - (j + 1) * R) (b + (j + 1) * R) :=
   Finset.union_sdiff_of_subset (ManyBody.stripInterval_mono (Nat.sub_le _ _) (Nat.le_add_right _ _))
 
-set_option maxHeartbeats 800000 in
--- The finite-site discount elaborates support and configuration indices for the same lattice.
 /-- The buffered discount with energy derived from the original interactions. -/
 theorem two_mul_condEntropy_stripInterval_le {L w q R : ℕ} {J Δ : ℝ}
     (hq : 1 ≤ q) (hw : 1 ≤ w) (hJ : 0 ≤ J) (hΔ : 0 < Δ)

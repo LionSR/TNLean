@@ -56,11 +56,6 @@ def IsConjugationCaseII {α : Type*} (u : Matrix (Fin ℓ × Fin r) (α × α) �
     x ∈ Matrix.unitaryGroup (Fin ℓ) ℂ ∧ y ∈ Matrix.unitaryGroup (Fin r) ℂ ∧ xᵀ = -x ∧
       yᵀ = -y ∧ u.map (starRingEnd ℂ) = (x ⊗ₖ y) * u ∧ v.map (starRingEnd ℂ) = v * (yᴴ ⊗ₖ xᴴ)
 
-theorem map_star_kronecker {m n m' n' : Type*} (A : Matrix m n ℂ) (B : Matrix m' n' ℂ) :
-    (A ⊗ₖ B).map (starRingEnd ℂ) = A.map (starRingEnd ℂ) ⊗ₖ B.map (starRingEnd ℂ) := by
-  ext i j
-  simp [Matrix.kroneckerMap_apply]
-
 private theorem map_star_reindex {m n m' n' : Type*} (e : m ≃ m') (f : n ≃ n')
     (A : Matrix m n ℂ) :
     (Matrix.reindex e f A).map (starRingEnd ℂ) = Matrix.reindex e f (A.map (starRingEnd ℂ)) :=
@@ -127,8 +122,9 @@ theorem doubledU_map_star_of_skew {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
       (X ⊗ₖ ((1 : Matrix (Fin r × Fin ℓ) (Fin r × Fin ℓ) ℂ) ⊗ₖ Y)) =
       Z * ((1 : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (v ⊗ₖ (1 : Matrix (Fin r) (Fin r) ℂ))) := by
     simp only [Z, ← Matrix.mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one]
-  rw [hZ, doubledU, map_star_reindex, Matrix.map_mul, map_star_reindex, map_star_kronecker,
-    map_star_kronecker, map_star_kronecker, hu, hv, Matrix.map_one _ (map_zero _) (map_one _),
+  rw [hZ, doubledU, map_star_reindex, Matrix.map_mul, map_star_reindex, Matrix.map_star_kronecker,
+    Matrix.map_star_kronecker, Matrix.map_star_kronecker, hu, hv,
+    Matrix.map_one _ (map_zero _) (map_one _),
     Matrix.map_one _ (map_zero _) (map_one _), hK, Matrix.mul_kronecker_mul,
     ← reindex_mul_reindex (doubledMidEquiv ℓ r) (doubledMidEquiv ℓ r) (Equiv.refl _),
     ← Matrix.mul_assoc, Matrix.mul_assoc _ _ (Matrix.reindex _ _ ((X ⊗ₖ Y) ⊗ₖ (X ⊗ₖ Y))), hW,
@@ -158,7 +154,7 @@ theorem doubledV_map_star_of_skew {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     obtain ⟨⟨b', s'⟩, rfl⟩ := finProdFinEquiv.surjective i'
     obtain ⟨⟨t', a'⟩, rfl⟩ := finProdFinEquiv.surjective j'
     simp [doubledShiftInEquiv, Matrix.kroneckerMap_apply, Matrix.one_apply]
-  rw [hZ, doubledV, map_star_reindex, map_star_kronecker, map_star_kronecker, hv,
+  rw [hZ, doubledV, map_star_reindex, Matrix.map_star_kronecker, Matrix.map_star_kronecker, hv,
     Matrix.map_one _ (map_zero _) (map_one _), reindex_mul_reindex]
   congr 1
   rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, Matrix.one_mul]

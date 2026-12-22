@@ -79,16 +79,6 @@ section Cuts
 
 variable {L q m : ℕ}
 
-private theorem coe_interval_subset_compl {c x y : ℕ} (hcx : c ≤ x) :
-    (interval L x y : Set (Fin L)) ⊆ ((interval L 0 c)ᶜ : Finset (Fin L)) := by
-  intro i hi
-  simp only [Finset.coe_compl, Set.mem_compl_iff, Finset.mem_coe, mem_interval] at hi ⊢
-  omega
-
-private theorem coe_interval_subset_left {c x y : ℕ} (hyc : y ≤ c) :
-    (interval L x y : Set (Fin L)) ⊆ (interval L 0 c : Finset (Fin L)) :=
-  Finset.coe_subset.mpr (interval_mono (Nat.zero_le x) hyc)
-
 /-- An operator supported on `[x, y)` lies on one side of the cut after the first `c` sites
 when the interval ends by `c` or starts at or after `c`. -/
 private theorem mem_supportedOperators_side {X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
@@ -320,8 +310,6 @@ private theorem chebyshev_contraction_eq (ℓ : ℕ) (g : ℝ) (hℓ : 1 ≤ ℓ
   push_cast
   ring_nf
 
-set_option maxHeartbeats 400000 in
--- The long case unfolds the tensor coordinates of the middle region several times.
 /-- The improving family on an interval longer than `4ℓ`, with explicit Chebyshev contraction
 `Δ = 4 exp(-4 ℓ² √((4 g / 5) / (160 ℓ)))`. ALVV, arXiv:1602.08828v2, proof of Theorem `t:aisff`,
 lines 1592–1607: the three-region replacement, its Chebyshev filter of degree `ℓ²`, and the slices

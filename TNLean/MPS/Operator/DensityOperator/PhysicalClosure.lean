@@ -202,8 +202,8 @@ configurations with triples of physical indices, the general length-three
 closure is `physClose3`. For $M=\mathcal K$, this identifies the two forms of
 $\mathcal K_3(X)$ in arXiv:1606.00608, Proposition C.7, lines 1510--1516. -/
 theorem physCloseN_three_eq_physClose3 (M : MPTensor (α × α) (Fin D)) :
-    (Matrix.reindexLinearEquiv ℂ ℂ (_root_.finThreeArrowEquiv α)
-        (_root_.finThreeArrowEquiv α)).toLinearMap ∘ₗ physCloseN M 3 =
+    (Matrix.reindexLinearEquiv ℂ ℂ (finThreeArrowEquiv α)
+        (finThreeArrowEquiv α)).toLinearMap ∘ₗ physCloseN M 3 =
       physClose3 M := by
   ext X i j
   simp [Matrix.coe_reindexLinearEquiv, Matrix.mul_assoc]

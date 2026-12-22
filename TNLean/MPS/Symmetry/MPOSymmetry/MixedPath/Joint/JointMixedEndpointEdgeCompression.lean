@@ -45,7 +45,7 @@ section SitePlacementLemmas
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-private theorem toEuclideanLin_mul_rect {m k n : Type*} [Fintype k] [Fintype n]
+theorem toEuclideanLin_mul_rect {m k n : Type*} [Fintype k] [Fintype n]
     [DecidableEq k] [DecidableEq n] (A : Matrix m k ℂ) (B : Matrix k n ℂ) :
     Matrix.toEuclideanLin (A * B) = (Matrix.toEuclideanLin A).comp (Matrix.toEuclideanLin B) := by
   ext x i

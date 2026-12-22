@@ -73,7 +73,7 @@ private theorem pvbsLocalStep_rel_zero {q : Fin n → ℂ} {η : Fin n → Fin n
   simp only [pvbsLocalStep, hab, ↓reduceIte, hd.ne'] at h0
   have hn := (div_eq_zero_iff.mp h0).resolve_right (Complex.ofReal_ne_zero.mpr hd.ne')
   apply mul_left_cancel₀ (star_ne_zero.mpr hqa); push_cast at hn
-  linear_combination hn + x * mul_star_norm_sq (extP q a)
+  linear_combination hn + x * mul_star_eq_norm_sq (extP q a)
 
 /-- Every vector in `ker H^{open}_{q, η, N}` vanishes on every configuration carrying a duplicate
 nonzero species, for arbitrary `q : Fin n → ℂ` and admissible `η`. -/
@@ -215,10 +215,10 @@ private theorem pvbsLocalStep_rev_eq (q : Fin n → ℂ) (η : Fin n → Fin n �
     have hna : (‖qa‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hna_pos.ne'
     have hnb : (‖qb‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hnb_pos.ne'
     have hqa_inv : (star qa)⁻¹ = qa / (‖qa‖ : ℂ) ^ 2 := by
-      rw [eq_div_iff (pow_ne_zero 2 hna), ← mul_star_norm_sq, mul_comm qa,
+      rw [eq_div_iff (pow_ne_zero 2 hna), ← mul_star_eq_norm_sq, mul_comm qa,
         inv_mul_cancel_left₀ (star_ne_zero.mpr ha)]
     have hqb_inv : qb⁻¹ = star qb / (‖qb‖ : ℂ) ^ 2 := by
-      rw [eq_div_iff (pow_ne_zero 2 hnb), ← mul_star_norm_sq, inv_mul_cancel_left₀ hb]
+      rw [eq_div_iff (pow_ne_zero 2 hnb), ← mul_star_eq_norm_sq, inv_mul_cancel_left₀ hb]
     have hc1 : ((‖qb‖ : ℂ) ^ 2 + (‖qa‖ : ℂ) ^ 2) ≠ 0 := by exact_mod_cast hd1
     have hc2 : (((‖qa‖ : ℂ) ^ 2)⁻¹ + ((‖qb‖ : ℂ) ^ 2)⁻¹) ≠ 0 := by exact_mod_cast hd2
     rw [hqa_inv, hqb_inv]; push_cast; field_simp [hc1, hc2, hna, hnb]
@@ -343,13 +343,13 @@ private theorem phase_mul_star (hη : IsPVBSExchangePhase η) {a b : Fin n} (hqa
     star u * u = 1 ∧ u * star u = 1 := by
   have hu : ‖pvbsEdgeTripletPhase q η a b‖ = 1 := by
     simp [pvbsEdgeTripletPhase, hη.norm_eq_one, norm_ne_zero_iff.mpr hqa, norm_ne_zero_iff.mpr hqb]
-  exact ⟨by rw [mul_comm, mul_star_norm_sq, hu]; norm_num,
-    by rw [mul_star_norm_sq, hu]; norm_num⟩
+  exact ⟨by rw [mul_comm, mul_star_eq_norm_sq, hu]; norm_num,
+    by rw [mul_star_eq_norm_sq, hu]; norm_num⟩
 private theorem unit_inv_eq_star {z : ℂ} (hz : z ≠ 0) :
     z⁻¹ / (‖z⁻¹‖ : ℂ) = star (z / (‖z‖ : ℂ)) := by
   have hn : (‖z‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hz)
   rw [norm_inv, Complex.ofReal_inv, div_inv_eq_mul, star_div₀, Complex.star_def,
-    Complex.conj_ofReal, eq_div_iff hn, mul_assoc, ← sq, ← mul_star_norm_sq,
+    Complex.conj_ofReal, eq_div_iff hn, mul_assoc, ← sq, ← mul_star_eq_norm_sq,
     inv_mul_cancel_left₀ hz]; rfl
 private theorem pvbsMultiSiteReverseEquiv_single (N : ℕ) (σ : Cfg (n + 1) N) (c : ℂ) :
     pvbsMultiSiteReverseEquiv n N (single σ c) = single (σ ∘ Fin.rev) c := by
@@ -457,9 +457,9 @@ private theorem inner_leftEdgeTriplet_bond_zero_add_one (hη : IsPVBSExchangePha
     have hna : (‖q a‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hqa)
     have hnb : (‖q b‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hqb)
     have hηba : η b a * η a b = 1 := by
-      rw [hη.conj_symm a b, mul_comm, mul_star_norm_sq, hη.norm_eq_one]; norm_num
+      rw [hη.conj_symm a b, mul_comm, mul_star_eq_norm_sq, hη.norm_eq_one]; norm_num
     dsimp only [u, pvbsEdgeTripletPhase]; field_simp [hna, hnb, hqb]
-    linear_combination q a * star (q a) * hηba + mul_star_norm_sq (q a)
+    linear_combination q a * star (q a) * hηba + mul_star_eq_norm_sq (q a)
   have hphase' : η a b * star (q b) * q a * star u = (‖q a‖ : ℂ) * (‖q b‖ : ℂ) := by
     have h := congrArg star hphase
     have hr (x : ℝ) : star (x : ℂ) = (x : ℂ) := Complex.conj_ofReal x

@@ -38,7 +38,7 @@ theorem tendsto_matrix_entry {l m : Type*}
     Tendsto (fun k ↦ A k i j) atTop (𝓝 (A₀ i j)) :=
   tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hA i) j
 
-private theorem tendsto_matrix_mul {l m n : Type*} [Fintype m]
+theorem tendsto_matrix_mul {l m n : Type*} [Fintype m]
     {A : ℕ → Matrix l m ℂ} {A₀ : Matrix l m ℂ}
     {B : ℕ → Matrix m n ℂ} {B₀ : Matrix m n ℂ}
     (hA : Tendsto A atTop (𝓝 A₀)) (hB : Tendsto B atTop (𝓝 B₀)) :
@@ -48,19 +48,19 @@ private theorem tendsto_matrix_mul {l m n : Type*} [Fintype m]
   exact tendsto_finsetSum _ fun r _ ↦
     (tendsto_matrix_entry hA i r).mul (tendsto_matrix_entry hB r j)
 
-private theorem tendsto_matrix_conjTranspose {l m : Type*}
+theorem tendsto_matrix_conjTranspose {l m : Type*}
     {A : ℕ → Matrix l m ℂ} {A₀ : Matrix l m ℂ} (hA : Tendsto A atTop (𝓝 A₀)) :
     Tendsto (fun k ↦ (A k)ᴴ) atTop (𝓝 A₀ᴴ) := by
   refine tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ ?_
   exact (continuous_star.tendsto (A₀ j i)).comp (tendsto_matrix_entry hA j i)
 
-private theorem tendsto_matrix_trace {m : Type*} [Fintype m]
+theorem tendsto_matrix_trace {m : Type*} [Fintype m]
     {A : ℕ → Matrix m m ℂ} {A₀ : Matrix m m ℂ} (hA : Tendsto A atTop (𝓝 A₀)) :
     Tendsto (fun k ↦ Matrix.trace (A k)) atTop (𝓝 (Matrix.trace A₀)) := by
   simp only [Matrix.trace, Matrix.diag]
   exact tendsto_finsetSum _ fun i _ ↦ tendsto_matrix_entry hA i i
 
-private theorem tendsto_evalWord {α : Type*} {D : ℕ}
+theorem tendsto_evalWord {α : Type*} {D : ℕ}
     {A : ℕ → MPTensor α (Fin D)} {A₀ : MPTensor α (Fin D)}
     (hA : Tendsto A atTop (𝓝 A₀)) (w : List α) :
     Tendsto (fun k ↦ Kraus.evalWord (A k) w) atTop (𝓝 (Kraus.evalWord A₀ w)) := by
@@ -69,7 +69,7 @@ private theorem tendsto_evalWord {α : Type*} {D : ℕ}
   | cons a w ih =>
     simpa only [Kraus.evalWord_cons] using tendsto_matrix_mul (tendsto_pi_nhds.mp hA a) ih
 
-private theorem tendsto_actTensor {α : Type*} [Fintype α] {D₁ D : ℕ}
+theorem tendsto_actTensor {α : Type*} [Fintype α] {D₁ D : ℕ}
     (T : MPTensor (α × α) (Fin D₁))
     {A : ℕ → MPTensor α (Fin D)} {A₀ : MPTensor α (Fin D)}
     (hA : Tendsto A atTop (𝓝 A₀)) :
@@ -79,7 +79,7 @@ private theorem tendsto_actTensor {α : Type*} [Fintype α] {D₁ D : ℕ}
   refine tendsto_finsetSum _ fun x _ ↦ tendsto_const_nhds.mul ?_
   exact tendsto_matrix_entry (tendsto_pi_nhds.mp hA x) _ _
 
-private theorem tendsto_idKron {D₁ m n : ℕ}
+theorem tendsto_idKron {D₁ m n : ℕ}
     {A : ℕ → Matrix (Fin m) (Fin n) ℂ} {A₀ : Matrix (Fin m) (Fin n) ℂ}
     (hA : Tendsto A atTop (𝓝 A₀)) :
     Tendsto (fun k ↦ idKron D₁ (A k)) atTop (𝓝 (idKron D₁ A₀)) := by

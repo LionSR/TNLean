@@ -48,10 +48,6 @@ transport. Documented in `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`
   lines 517--605 and 1580--1777).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open scoped Matrix BigOperators Kronecker
 open MPTensor
 open MPSTensor (BlocksNotGaugePhaseEquiv)

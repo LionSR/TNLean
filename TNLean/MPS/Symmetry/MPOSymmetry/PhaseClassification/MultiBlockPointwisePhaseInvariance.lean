@@ -46,10 +46,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (lines 
 1551–1650); Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F.2.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology MPOTensor MPSTensor MPTensor

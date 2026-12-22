@@ -214,14 +214,6 @@ private theorem sum_wtSq_zero_le_of_swap {q : Fin n → ℂ} {N : ℕ} (S : Fins
     · exact mul_nonneg (hcoeff x) (Finset.prod_nonneg fun _ _ => by positivity)
     · rw [mul_zero]
 
-private theorem geom_sum_le_inv_one_sub {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t < 1) (N : ℕ) :
-    (∑ x : Fin N, t ^ x.val) ≤ (1 - t)⁻¹ := by
-  rw [Fin.sum_univ_eq_sum_range (fun k => t ^ k), geom_sum_eq ht1.ne,
-    show (t ^ N - 1) / (t - 1) = (1 - t ^ N) / (1 - t) by
-      field_simp [sub_ne_zero.mpr ht1.ne, sub_ne_zero.mpr ht1.ne']; ring,
-    inv_eq_one_div, div_le_div_iff_of_pos_right (sub_pos.mpr ht1)]
-  linarith [pow_nonneg ht0 N]
-
 open Classical in
 private theorem sum_exists_at_site_le {N : ℕ} (S F : Finset (Fin n)) (x : Fin N)
     (w : Cfg (n + 1) N → ℝ) (hw : ∀ σ, 0 ≤ w σ) :
@@ -335,7 +327,7 @@ private theorem sum_inv_sq_pow_rev_le (q : Fin n → ℂ) {a : Fin n} (hqa1 : 1 
     have hne2 : ‖q a‖ ^ 2 ≠ 0 := by positivity
     rw [inv_pow]; field_simp [hne1, hne2]; ring
   rw [hrev]
-  exact (geom_sum_le_inv_one_sub (sq_nonneg _) hlt1 N).trans
+  exact (geom_sum_le_of_lt_one (sq_nonneg _) hlt1 N).trans
     (by rw [heq]; linarith [inv_sub_one_le_pvbsGapDenomSum q hqa1])
 
 open Classical in
@@ -485,7 +477,7 @@ theorem exists_closingBond_lower_bound_pvbsMultiOpenGroundState {q : Fin n → �
     have hM0_le : M0 ≤ D * Mlt :=
       (sum_wtSq_zero_le_of_swap S haS e0 (fun x => (‖q a‖ ^ 2) ^ x.val) (fun _ => by positivity)
         fun σ x h0 hx => by simpa [e0] using wtSq_comp_swap_zero h0 hx).trans
-      (mul_le_mul ((geom_sum_le_inv_one_sub (sq_nonneg _)
+      (mul_le_mul ((geom_sum_le_of_lt_one (sq_nonneg _)
           (by nlinarith [norm_nonneg (q a)]) N).trans (inv_one_sub_le_pvbsGapDenomSum q hqa1))
         (Finset.sum_le_sum fun σ _ => by
           by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ e0 = a.succ

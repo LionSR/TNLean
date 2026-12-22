@@ -23,10 +23,6 @@ See `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 Source: GLM23, `arXiv:2203.12563v3`, §§3, 5, `sec:examples` (`Rep(S₃)`, lines 554–605, 1933–1941).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
@@ -125,9 +121,9 @@ private theorem repS3PentInt_spec (a b c e f : Fin 3) (i j k l' : Fin 2)
     (not_not.mpr hl'))
 private theorem repS3M_le_two : ∀ a : Fin 3, repS3M a ≤ 2 := by decide
 private theorem repS3M_pos : ∀ a : Fin 3, 0 < repS3M a := by decide
-private theorem fin3_eq : ∀ a : Fin 3, a = 0 ∨ a = 1 ∨ a = 2 := by decide
-private theorem fin2_eq : ∀ a : Fin 2, a = 0 ∨ a = 1 := by decide
-private theorem repS3Fusion_le_one (a b c : Fin 3) : repS3Fusion a b c ≤ 1 := by
+theorem fin3_eq : ∀ a : Fin 3, a = 0 ∨ a = 1 ∨ a = 2 := by decide
+theorem fin2_eq : ∀ a : Fin 2, a = 0 ∨ a = 1 := by decide
+theorem repS3Fusion_le_one (a b c : Fin 3) : repS3Fusion a b c ≤ 1 := by
   have h : ((List.finRange 3).all fun a ↦ (List.finRange 3).all fun b ↦
       (List.finRange 3).all fun c ↦ decide (repS3Fusion a b c ≤ 1)) = true := by decide
   simp only [List.all_eq_true, List.mem_finRange, forall_true_left, decide_eq_true_eq] at h

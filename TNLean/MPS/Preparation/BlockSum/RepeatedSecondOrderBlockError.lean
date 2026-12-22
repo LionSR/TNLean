@@ -154,9 +154,6 @@ private lemma norm_sum_star_mul_sum_div_sub_one_le {b : ℕ} {β : Fin b → ℂ
         · exact hβle p.snd
     _ = bb := Real.mul_self_sqrt hbb.le
 
-set_option maxHeartbeats 800000 in
--- The quadratic-rate algebra adds a layer of `x ^ 2` manipulations over the linear-rate
--- assembly, pushing elaboration past the default heartbeat budget.
 /-- **Second-order normalized-state error for at least two blocks.** Under the hypotheses
 of `exists_approximationError_le_repeatedOverlappingBlockSum`, the corrected approximating
 state satisfies `ε ≤ C y exp(C y)`, `y = M exp(-2γ q/ξ)`, for every `M ≥ 2` and every

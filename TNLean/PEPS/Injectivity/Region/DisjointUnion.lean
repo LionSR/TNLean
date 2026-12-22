@@ -331,7 +331,7 @@ theorem ThreeBlockGeometry.blueRedCrossing_fiber_card
         funext f
         simp only [regionBoundaryLabel_apply]
         by_cases hcross : g.IsBlueRedCrossingEdge A f.val
-        · exact absurd (incident_of_boundary (G := G) g.complement f.property)
+        · exact absurd (ManyBody.isRegionBoundaryEdge_touches (G := G) g.complement f.property)
             (g.not_isRegionIncidentEdge_complement_of_blueRedCrossing hcross)
         · rw [dite_eq_right hcross]
           have := congrFun hq f
@@ -463,7 +463,7 @@ theorem ThreeBlockGeometry.regionBlockedWeight_complement_eq_smul_constrained
       rw [regionBoundaryLabel_apply, hproj]
       simp only
       by_cases hcross : g.IsBlueRedCrossingEdge A f.val
-      · exact absurd (incident_of_boundary (G := G) g.complement f.property)
+      · exact absurd (ManyBody.isRegionBoundaryEdge_touches (G := G) g.complement f.property)
           (g.not_isRegionIncidentEdge_complement_of_blueRedCrossing hcross)
       · rw [ite_eq_right hcross]
         have := congrFun hζ.2 f; rwa [regionBoundaryLabel_apply] at this

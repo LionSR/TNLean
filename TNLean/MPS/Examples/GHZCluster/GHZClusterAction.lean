@@ -117,8 +117,6 @@ theorem z4z2GHZClusterVirtual_adjoint (g : ZMod 4 × ZMod 2) (x : Fin 2) :
       simp [z4z2GHZClusterVirtual, z4z2GHZClusterPauliY, pauliX, pauliZ,
         Matrix.conjTranspose_apply])
 
-set_option maxHeartbeats 1600000 in
--- Check eight group elements, two block labels, and eight physical coordinates.
 /-- Exact covariance for all sixteen virtual matrices in the printed table.
 The physical index is transported forward by the onsite permutation.
 Source: arXiv:2502.20257, `example:z4z2`, lines 4481–4487. -/

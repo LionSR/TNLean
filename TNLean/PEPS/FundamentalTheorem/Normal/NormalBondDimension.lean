@@ -33,7 +33,7 @@ coarse super-site of each chain by the other chain's collapse constant
 (`scaleVertex`), which preserves the coarse injectivity and the coarse bond
 dimensions.  The injective-case algebra equivalence (`edgeTransferAlgEquiv`)
 then applies to the scaled chains, the finrank rigidity
-(`bondDim_eq_of_matrixAlgEquiv`) forces the coarse bond dimensions to agree,
+(`Matrix.matrixAlgEquiv_fin_eq`) forces the coarse bond dimensions to agree,
 and the single-crossing bridge (`bridgeEquiv`) reads the coarse `r-b` bond as
 the original bond on the distinguished edge for each tensor.
 
@@ -159,7 +159,7 @@ proportional with ratio the two merge-collapse constants
 the other's constant (`scaleVertex`) gives equal coarse states with the coarse
 injectivities preserved, the injective-case algebra equivalence
 (`edgeTransferAlgEquiv`) and the finrank rigidity
-(`bondDim_eq_of_matrixAlgEquiv`) force equal coarse `r-b` bond dimensions, and
+(`Matrix.matrixAlgEquiv_fin_eq`) force equal coarse `r-b` bond dimensions, and
 the single-crossing bridge (`bridgeEquiv`) reads them as the original bond
 dimensions on `e`.
 
@@ -229,7 +229,7 @@ theorem bondDim_apply_eq_of_coherentFrames
     (hBcInj.edgeBlockedThreeSiteInjective hposBc coarseEdgeRB)
     hsame hposAc hposBc
   have hcoarse : F.frame.coarseBondDim coarseEdgeRB = F'.frame.coarseBondDim coarseEdgeRB :=
-    bondDim_eq_of_matrixAlgEquiv hΦ
+    Matrix.matrixAlgEquiv_fin_eq hΦ
   -- The single-crossing bridges read the coarse `r-b` bond as the bond on `e`.
   have h1 : F.frame.coarseBondDim coarseEdgeRB = A.bondDim e :=
     Fin.equiv_iff_eq.mp ⟨bridgeEquiv (G := G) F e hsingle⟩

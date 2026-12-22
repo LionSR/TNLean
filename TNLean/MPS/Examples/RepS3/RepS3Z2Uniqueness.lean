@@ -25,10 +25,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1 (`sec:examp
 lines 1943–1957).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor
@@ -37,9 +33,6 @@ open scoped BigOperators Matrix
 namespace MPSTensor.MPOSymmetry
 
 section RepS3MFHelpers
-
-private theorem fin2_eq : ∀ x : Fin 2, x = 0 ∨ x = 1 := by decide
-private theorem fin3_eq : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := by decide
 
 /-- Simplified coupled-pentagon equation on a multiplicity-free `Rep(S₃)` module `M`
 (`∀ a x y, M a x y ≤ 1`), collapsing all multiplicity sums to a `Fin 3` sum over `v`. -/

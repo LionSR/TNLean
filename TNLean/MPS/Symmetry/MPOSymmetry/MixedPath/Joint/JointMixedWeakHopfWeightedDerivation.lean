@@ -34,10 +34,6 @@ matrices `M`, or endpoint phase factors `c`:
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open scoped Matrix BigOperators Kronecker ComplexOrder
 open MPTensor
 open MPOTensor (physicalAdjointTensor mulTensor actionLMatrix)

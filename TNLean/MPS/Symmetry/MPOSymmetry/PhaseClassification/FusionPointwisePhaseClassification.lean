@@ -61,10 +61,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (`defphase`, 
 1551–1692); Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F.2.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open ManyBody MPOTensor MPSTensor MPTensor
@@ -122,47 +118,6 @@ theorem MultiBlockFusionEndpointEmbedding.exists_exact_singleBlock_action_lMatri
 
 /-! ### Left and right fusion embeddings into `arbitraryPhysicalMixedMPO` -/
 
-private theorem mixedFusionSynthesis_restrict_left {χ₀a χ₀b χ₀c χ₁a χ₁b χ₁c : ℕ}
-    (W₀ : Matrix (Fin (χ₀a * χ₀b)) (Fin χ₀c) ℂ)
-    (W₁ : Matrix (Fin (χ₁a * χ₁b)) (Fin χ₁c) ℂ) :
-    stackedBondMap (Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀a) χ₁a))ᴴ
-        (Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀b) χ₁b))ᴴ *
-      mixedEndpointMPOFusionSynthesis W₀ W₁ *
-      Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀c) χ₁c) = W₀ := by
-  ext x r; obtain ⟨⟨a, b⟩, rfl⟩ := finProdFinEquiv.surjective x
-  simp only [Matrix.mul_apply]
-  rw [Finset.sum_eq_single (Fin.castAdd χ₁c r)
-    (fun _ _ hj ↦ by simp [Matrix.coordinateInclusion, hj]) (by simp)]
-  simp only [Matrix.coordinateInclusion, Fin.castAddEmb_apply, ↓reduceIte, mul_one,
-    ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, stackedBondMap]
-  rw [Finset.sum_eq_single (Fin.castAdd χ₁a a)
-    (fun _ _ h ↦ by simp [Matrix.coordinateInclusion, h]) (by simp)]
-  rw [Finset.sum_eq_single (Fin.castAdd χ₁b b)
-    (fun _ _ h ↦ by simp [Matrix.coordinateInclusion, h]) (by simp)]
-  simp [Matrix.coordinateInclusion, mixedEndpointMPOFusionSynthesis,
-    mixedEndpointFusionSynthesis, mixedEndpointActedEquiv, ← finSumFinEquiv_apply_left]
-
-private theorem mixedFusionSynthesis_restrict_right
-    {χ₀a χ₀b χ₀c χ₁a χ₁b χ₁c : ℕ}
-    (W₀ : Matrix (Fin (χ₀a * χ₀b)) (Fin χ₀c) ℂ)
-    (W₁ : Matrix (Fin (χ₁a * χ₁b)) (Fin χ₁c) ℂ) :
-    stackedBondMap (Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁a) χ₀a))ᴴ
-        (Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁b) χ₀b))ᴴ *
-      mixedEndpointMPOFusionSynthesis W₀ W₁ *
-      Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁c) χ₀c) = W₁ := by
-  ext x r; obtain ⟨⟨a, b⟩, rfl⟩ := finProdFinEquiv.surjective x
-  simp only [Matrix.mul_apply]
-  rw [Finset.sum_eq_single (Fin.natAdd χ₀c r)
-    (fun _ _ hj ↦ by simp [Matrix.coordinateInclusion, hj]) (by simp)]
-  simp only [Matrix.coordinateInclusion, Fin.natAddEmb_apply, ↓reduceIte, mul_one,
-    ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, stackedBondMap]
-  rw [Finset.sum_eq_single (Fin.natAdd χ₀a a)
-    (fun _ _ h ↦ by simp [Matrix.coordinateInclusion, h]) (by simp)]
-  rw [Finset.sum_eq_single (Fin.natAdd χ₀b b)
-    (fun _ _ h ↦ by simp [Matrix.coordinateInclusion, h]) (by simp)]
-  simp [Matrix.coordinateInclusion, mixedEndpointMPOFusionSynthesis,
-    mixedEndpointFusionSynthesis, mixedEndpointActedEquiv, ← finSumFinEquiv_apply_right]
-
 section MixedFusionEmbeddings
 
 variable {r d₀ d₁ D₀ D₁ : ℕ} {χ₀ χ₁ : Fin r → ℕ}
@@ -197,7 +152,7 @@ def fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_left (hInj₀ : Kraus.IsIn
     (rotatePhysical_mixedEndpointLeftTensor_polarPosTensor d₁ D₁ hInj₀)
     (mixedEndpointMPO_act_left (isBiorthogonalDecomposition_polarSupportMPO (hA₀ a)))
     (hA₀ a).letter i
-  fusion_restrict _ _ _ _ := mixedFusionSynthesis_restrict_left _ _
+  fusion_restrict _ _ _ _ := mb_mixedFusionSynthesis_restrict_left _ _
 
 /-- Right single-block `MultiBlockFusionEndpointEmbedding` of `(A₁, O₁, WF₁)` into
 `arbitraryPhysicalMixedMPO` for arbitrary fusion multiplicities `Nf` and action multiplicities `m`.
@@ -220,7 +175,7 @@ def fusionEndpointEmbedding_arbitraryPhysicalMixedMPO_right (hInj₁ : Kraus.IsI
     (rotatePhysical_mixedEndpointRightTensor_polarPosTensor d₀ D₀ hInj₁)
     (mixedEndpointMPO_act_right (isBiorthogonalDecomposition_polarSupportMPO (hA₁ a)))
     (hA₁ a).letter i
-  fusion_restrict _ _ _ _ := mixedFusionSynthesis_restrict_right _ _
+  fusion_restrict _ _ _ _ := mb_mixedFusionSynthesis_restrict_right _ _
 
 end MixedFusionEmbeddings
 

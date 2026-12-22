@@ -26,8 +26,6 @@ open scoped Matrix Kronecker
 namespace TNLean.PEPS
 variable {G n : Type*} [Group G] [Fintype G] [Fintype n] [DecidableEq n]
 
-set_option maxHeartbeats 400000 in
--- The inherited row bases require several dependent basis transports and matrix equivalences.
 private theorem exists_unitary_sector_representations
     (U : G →* Matrix n n ℂ) (hU : ∀ g, U g ∈ Matrix.unitaryGroup n ℂ) :
     ∃ (K : ℕ) (d m : Fin K → ℕ)

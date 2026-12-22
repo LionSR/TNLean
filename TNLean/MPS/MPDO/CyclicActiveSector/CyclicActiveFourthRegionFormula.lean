@@ -161,15 +161,15 @@ theorem reindex_threeSuffixSectorContraction_eq_cyclicActiveUnnormalized
     _ = ∑ qrh : F.CyclicActiveSector ×
           (F.CyclicActiveSector × F.CyclicActiveSector),
         ∑ z : F.SectorChainFiber
-            (fun i ↦ (((_root_.finThreeArrowEquiv F.CyclicActiveSector).symm qrh) i :
+            (fun i ↦ (((finThreeArrowEquiv F.CyclicActiveSector).symm qrh) i :
               Fin F.sectorCount)),
           F.cyclicNeighboringProduct
             (Fin.append k (fun i ↦
-              (((_root_.finThreeArrowEquiv F.CyclicActiveSector).symm qrh) i :
+              (((finThreeArrowEquiv F.CyclicActiveSector).symm qrh) i :
                 Fin F.sectorCount)))
             (F.appendSectorFiber ((F.retainedOpenEdgeEquiv k).symm x) z)
             (F.appendSectorFiber ((F.retainedOpenEdgeEquiv k).symm y) z) := by
-      apply Fintype.sum_equiv (_root_.finThreeArrowEquiv F.CyclicActiveSector)
+      apply Fintype.sum_equiv (finThreeArrowEquiv F.CyclicActiveSector)
       intro q
       rw [Equiv.symm_apply_apply]
     _ = ∑ q : F.CyclicActiveSector,
@@ -188,7 +188,7 @@ theorem reindex_threeSuffixSectorContraction_eq_cyclicActiveUnnormalized
       apply Finset.sum_congr rfl
       intro h hh
       have ht :
-          (fun i ↦ (((_root_.finThreeArrowEquiv F.CyclicActiveSector).symm
+          (fun i ↦ (((finThreeArrowEquiv F.CyclicActiveSector).symm
             (q, r, h)) i : Fin F.sectorCount)) =
             F.activeThreeSectorWord q r h := by
         funext i

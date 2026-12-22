@@ -327,14 +327,6 @@ section PairAux
 
 variable {P : Matrix (Fin c) (Fin D) ℂ} {E : Matrix (Fin D) (Fin c) ℂ}
 
-/-- A subspace invariant under every letter is invariant under every word. -/
-private theorem evalWord_mulVec_mem_of_invariant {V : Submodule ℂ (Fin D → ℂ)}
-    (hV : ∀ i, ∀ x ∈ V, B i *ᵥ x ∈ V) (w : List (Fin d)) {x : Fin D → ℂ} (hx : x ∈ V) :
-    Kraus.evalWord B w *ᵥ x ∈ V := by
-  induction w with
-  | nil => rwa [Kraus.evalWord_nil, Matrix.one_mulVec]
-  | cons i w ih => rw [Kraus.evalWord_cons, ← Matrix.mulVec_mulVec]; exact hV i _ ih
-
 /-- The remainder maps `U` into `K`. -/
 theorem reductionResidual_mulVec_mem_reachableKer (h : IsReduction B C P E) (i : Fin d)
     {x : Fin D → ℂ} (hx : x ∈ reachable B E) :
@@ -354,7 +346,7 @@ theorem evalWord_reductionResidual_mulVec_of_mem_reachableKer (h : IsReduction B
   | nil => rfl
   | cons i w ih =>
     have hw : Kraus.evalWord B w *ᵥ x ∈ reachableKer B P E :=
-      evalWord_mulVec_mem_of_invariant (fun j _ hy => h.mulVec_mem_reachableKer j hy) w hx
+      evalWord_mulVec_mem (fun j _ hy => h.mulVec_mem_reachableKer j hy) w hx
     rw [Kraus.evalWord_cons, Kraus.evalWord_cons, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
       ih]
     simp only [reductionResidual, Matrix.sub_mulVec, ← Matrix.mulVec_mulVec,

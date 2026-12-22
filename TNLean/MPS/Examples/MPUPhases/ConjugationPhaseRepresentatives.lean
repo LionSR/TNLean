@@ -226,7 +226,7 @@ theorem map_star_regroupedR (hℓ : Even ℓ) (hr : Even r) :
     rw [regroupedR]
     change reindex _ _ (((1 : Matrix (Fin (ℓ / 2) × Fin (r / 2)) _ ℂ) ⊗ₖ
       symplecticOrthogonalR).map (starRingEnd ℂ)) = _
-    rw [map_star_kronecker, Matrix.map_one (starRingEnd ℂ) (map_zero _) (map_one _)]
+    rw [Matrix.map_star_kronecker, Matrix.map_one (starRingEnd ℂ) (map_zero _) (map_one _)]
   obtain ⟨h₁, h₂⟩ := map_star_symplecticOrthogonalR
   refine ⟨?_, ?_⟩
   · rw [hmap, h₁, ← reindex_symm_one_kronecker_YY hℓ hr, regroupedR, ← one_mul (1 : Matrix _ _ ℂ),

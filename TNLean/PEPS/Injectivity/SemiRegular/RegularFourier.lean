@@ -90,8 +90,6 @@ theorem exists_unitary_leftRegular_matrix_blocks :
     Representation.char_one, hdim] at h
   exact Nat.cast_injective (h.symm : (m k : ℂ) = (d k : ℂ))
 
-set_option maxHeartbeats 400000 in
--- The inherited row bases require several dependent basis transports and matrix equivalences.
 private theorem exists_unitary_leftRegular_sector_representations :
     ∃ (K : ℕ) (d m : Fin K → ℕ)
       (b : OrthonormalBasis ((k : Fin K) × (Fin (m k) × Fin (d k))) ℂ

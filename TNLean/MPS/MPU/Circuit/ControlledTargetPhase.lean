@@ -63,25 +63,6 @@ private theorem cos_sin_componentAngle {x y : ℝ} (hx : 0 ≤ x)
     rw [one_div_div, div_div_div_cancel_right₀ hy'.ne']
     exact ⟨rfl, rfl⟩
 
-/-- The selected denominator is at least the complex modulus divided by
-the square root of two. -/
-theorem norm_le_sqrt_two_mul_max_components (z : ℂ) :
-    ‖z‖ ≤ Real.sqrt 2 * max |z.re| |z.im| := by
-  let m := max |z.re| |z.im|
-  have hm : 0 ≤ m := (abs_nonneg z.re).trans (le_max_left _ _)
-  have hr : z.re ^ 2 ≤ m ^ 2 := by
-    rw [← sq_abs z.re]
-    exact pow_le_pow_left₀ (abs_nonneg _) (le_max_left _ _) _
-  have hi : z.im ^ 2 ≤ m ^ 2 := by
-    rw [← sq_abs z.im]
-    exact pow_le_pow_left₀ (abs_nonneg _) (le_max_right _ _) _
-  change ‖z‖ ≤ Real.sqrt 2 * m
-  have hs : (Real.sqrt 2 * m) ^ 2 = 2 * m ^ 2 := by
-    rw [mul_pow, Real.sq_sqrt (by norm_num)]
-  have hn : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
-    rw [z.sq_norm, Complex.normSq_apply, sq, sq]
-  exact le_of_sq_le_sq (by nlinarith) (by positivity)
-
 /-- Quadrant selection recovers the unit complex phase. The statement
 uses the phase itself, so either sign at a zero component is allowed. -/
 theorem norm_mul_phaseOfAngle_componentPhaseAngle {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)

@@ -109,11 +109,11 @@ noncomputable def clusterGaugeX : GL (Fin 2) ℂ :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero pauliX (by
     simp only [Matrix.det_fin_two, pauliX, Matrix.of_apply]; norm_num)
 
-@[simp] private lemma swapGL_val :
+@[simp] lemma swapGL_val :
     (clusterGaugeX : Matrix (Fin 2) (Fin 2) ℂ) = pauliX :=
   Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
 
-private lemma swapGL_inv_val :
+lemma swapGL_inv_val :
     ((clusterGaugeX⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) = pauliX := by
   rw [Matrix.GeneralLinearGroup.coe_inv, swapGL_val]
   exact Matrix.inv_eq_right_inv pauliX_sq

@@ -31,10 +31,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1 (`sec:examp
 lines 1933–1989).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor
@@ -59,10 +55,6 @@ theorem repS3FSymbols_eq_int_div_two (a b c e : Fin 3)
     (q : FusionRightMultiplicity repS3Fusion a b c e) :
     repS3FSymbols a b c e p q = (repS3FInt a b c e p.1 q.1 : ℂ) / 2 :=
   rfl
-
-/-- Every multiplicity in `repS3Fusion` is at most `1`. -/
-theorem repS3Fusion_le_one (a b c : Fin 3) : repS3Fusion a b c ≤ 1 := by
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> decide
 
 /-- Unit normalization of `repS3FSymbols` at `(0, 0, c, c)`. -/
 theorem repS3FSymbols_unit_left (c : Fin 3)

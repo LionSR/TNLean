@@ -210,10 +210,6 @@ theorem isBeltArrangementPoint_of_mem_radial (hℓ : ℓ ≤ ℓ' + 1) (split : 
   · refine Or.inr (Or.inr (Or.inl ⟨2 ^ (ℓ' + 1 - ℓ) * (w.1 + w.2 + 1) - 2 * (z.1 + z.2), ?_⟩))
     rw [e₁, e₂, h]; push_cast; ring
 
-private theorem isClosed_cellFanPolygon_region (split : Fin 4 → Bool)
-    (i : CellFanSlot split) : IsClosed (cellFanPolygon o ℓ' w split i).region :=
-  (cellFanPolygon o ℓ' w split i).isCompact_region.isClosed
-
 /-- **Atoms in a fan triangle.** After normalization at a fine cell of scale
 `ℓ`, every point of a fan triangle of a cell of scale `ℓ' ≥ ℓ - 1` lies in an
 atom contained in the normalized triangle.
@@ -223,7 +219,7 @@ theorem exists_beltAtom_subset_cellFanPolygon (hℓ : ℓ ≤ ℓ' + 1) (split :
     ∃ c s, beltNormalize o ℓ z p ∈ beltAtom c s ∧
       beltAtom c s ⊆ beltNormalize o ℓ z '' (cellFanPolygon o ℓ' w split i).region := by
   refine exists_beltAtom_subset ((beltNormalize o ℓ z).isClosed_image.mpr
-    (isClosed_cellFanPolygon_region split i)) (convex_beltNormalize_image ?_) ?_ ?_
+    (fan_polygon_isClosed split i)) (convex_beltNormalize_image ?_) ?_ ?_
     (Set.mem_image_of_mem _ hp)
   · rw [ManyBody.TemplatePolygon.region_eq_convexHull_vertices]; exact convex_convexHull ℝ _
   · rw [← Homeomorph.image_interior]

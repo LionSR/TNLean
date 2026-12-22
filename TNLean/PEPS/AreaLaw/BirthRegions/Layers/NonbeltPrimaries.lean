@@ -74,7 +74,7 @@ private theorem cell_interior_nonempty (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × 
   rw [dyadicCell, interior_prod_eq, interior_Ico, interior_Ico]
   exact (Set.nonempty_Ioo.mpr (h o.1 z.1)).prod (Set.nonempty_Ioo.mpr (h o.2 z.2))
 
-private theorem closure_cell_interior (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ) :
+theorem closure_cell_interior (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ) :
     closure (interior (dyadicCell o ℓ z)) = closure (dyadicCell o ℓ z) := by
   have ht : 0 < (2 : ℝ) ^ ℓ := by positivity
   have h (v : ℝ) (j : ℤ) : v + (2 : ℝ) ^ ℓ * j ≠

@@ -41,10 +41,6 @@ Main results:
   Section 5, lines 1580--1777.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open scoped Matrix BigOperators ComplexOrder

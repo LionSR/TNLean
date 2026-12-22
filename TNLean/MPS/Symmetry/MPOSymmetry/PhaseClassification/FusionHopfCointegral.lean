@@ -28,10 +28,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5; Larson
 `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor

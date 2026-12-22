@@ -15,7 +15,7 @@ This file wires the union injectivity of the host block
 gauge of `TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockEndpointInversion`, for two
 tensors blocked around the same edge into the same red/blue/complement triple.
 
-The union lemma `regionBlockedTensorInjective_compl_red`
+The union lemma `TNLean.PEPS.regionBlockedTensorInjective_union`
 (`TNLean.PEPS.Injectivity.Region.UnionInjectivity`) supplies the host-block injectivity
 `RegionBlockedTensorInjective A (univ \ red)` that every backbone lemma of
 `TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockCoefficientTransfer` needs at the
@@ -115,7 +115,7 @@ Every backbone lemma of
 needs the four blocked-tensor injectivities `RegionBlockedTensorInjective A red`,
 `RegionBlockedTensorInjective A (univ \ red)`, `RegionBlockedTensorInjective B red`, and
 `RegionBlockedTensorInjective B (univ \ red)`. The region injectivities are the blocking-data
-fields; the host-block injectivities are the union lemma `regionBlockedTensorInjective_compl_red`.
+fields; the host-block injectivities are the union lemma `regionBlockedTensorInjective_union`.
 For the second tensor the shared region equalities transport the read-offs to the shared red region.
 -/
 
@@ -136,7 +136,7 @@ union lemma applied to the blue and complement blocks. -/
 theorem regionInjective_compl_red_A (D : SharedNormalEdgeBlockingData A B e)
     (hposA : ∀ g : Edge G, 0 < A.bondDim g) :
     RegionBlockedTensorInjective (G := G) A (Finset.univ \ D.red) :=
-  regionBlockedTensorInjective_compl_red (A := A) (e := e) D.dataA hposA
+  regionBlockedTensorInjective_union (A := A) (e := e) D.dataA hposA
 
 /-- The second tensor's host block `univ \ red` is blocked-tensor injective, by the
 union lemma applied to its blue and complement blocks, transported to the shared red
@@ -145,7 +145,7 @@ theorem regionInjective_compl_red_B (D : SharedNormalEdgeBlockingData A B e)
     (hposB : ∀ g : Edge G, 0 < B.bondDim g) :
     RegionBlockedTensorInjective (G := G) B (Finset.univ \ D.red) := by
   rw [SharedNormalEdgeBlockingData.red, ← D.red_eq]
-  exact regionBlockedTensorInjective_compl_red (A := B) (e := e) D.dataB hposB
+  exact regionBlockedTensorInjective_union (A := B) (e := e) D.dataB hposB
 
 end SharedNormalEdgeBlockingData
 

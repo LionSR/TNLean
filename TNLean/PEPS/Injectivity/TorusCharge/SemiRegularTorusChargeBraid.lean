@@ -730,14 +730,6 @@ theorem norm_character_eq_finrank_of_mem_center {G : Type*} [Group G]
   rw [norm_div, Complex.norm_natCast, div_pow, div_eq_one_iff_eq (pow_ne_zero 2 hd.ne')] at h1
   nlinarith [norm_nonneg (σ.character k)]
 
-private theorem reindex_mem_unitaryGroup {α β : Type*} [Fintype α] [Fintype β]
-    [DecidableEq α] [DecidableEq β] (e : α ≃ β) {U : Matrix α α ℂ}
-    (hU : U ∈ Matrix.unitaryGroup α ℂ) :
-    Matrix.reindex e e U ∈ Matrix.unitaryGroup β ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_reindex,
-    ← reindex_mul _ e, ← Matrix.star_eq_conjTranspose, Matrix.mem_unitaryGroup_iff.mp hU,
-    Matrix.reindex_apply, Matrix.submatrix_one_equiv]
-
 section MainBraidTheorems
 variable {G X : Type*} [Group G] [Fintype G] [DecidableEq G] [Fintype X] [DecidableEq X]
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
@@ -804,7 +796,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
       Matrix.conjTranspose_reindex]
     dsimp only [P]; rw [← reindex_mul _ eB, ← reindex_mul _ eB, ← reindex_mul _ eB]
   have hU_braid : P.braidOp ∈ Matrix.unitaryGroup _ ℂ :=
-    hbraid_re ▸ reindex_mem_unitaryGroup eB hU_b
+    hbraid_re ▸ Matrix.reindex_mem_unitaryGroup eB hU_b
   have hMhp (b : Bool) : (P.measOp b).IsHermitian ∧ (P.measOp b).PosSemidef :=
     have hP : (P.measOp b).PosSemidef := by
       simpa only [measOp, Matrix.reindex_apply] using (hM_hp b).2.submatrix eB.symm
@@ -825,8 +817,8 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
   have hrejP : P.rejectEffectOp.PosSemidef := by rw [rejectEffectOp, returnEffectOp]; exact hPOVM.2
   obtain ⟨K_ret, hK_ret⟩ :=
     ManyBody.exists_eq_place_of_mem_supportedOperators P.stage_mem_supportedOperators.2.2.2.2
-  refine ⟨P, reindex_mem_unitaryGroup eB hU_p, reindex_mem_unitaryGroup eB hU_f,
-    reindex_mem_unitaryGroup eB hU_c, hU_braid, hMhp, hMmul, hMsum, hretP.isHermitian, hretP,
+  refine ⟨P, Matrix.reindex_mem_unitaryGroup eB hU_p, Matrix.reindex_mem_unitaryGroup eB hU_f,
+    Matrix.reindex_mem_unitaryGroup eB hU_c, hU_braid, hMhp, hMmul, hMsum, hretP.isHermitian, hretP,
     hrejP.isHermitian, hrejP, by rw [rejectEffectOp]; exact add_sub_cancel ..,
     ⟨bondConjugate (Matrix.piKronecker (fun _ : {e : Edge Γₜ //
         e ∈ torusChargeBraidEdgeFootprint v} => B_tr)) K_ret, fun k => by

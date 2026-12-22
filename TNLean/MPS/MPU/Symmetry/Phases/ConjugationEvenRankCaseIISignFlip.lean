@@ -248,7 +248,7 @@ private theorem Usite_and_M₁_props (hℓ : Even ℓ) (hr : Even r) :
       Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, hUU', Matrix.one_kronecker_one,
       regroupLift_one]
   · rw [Usite, regroupLift_conjTranspose, regroupLift_map_star, regroupLift_mul,
-      Matrix.conjTranspose_kronecker, map_star_kronecker, ← Matrix.mul_kronecker_mul, hUs,
+      Matrix.conjTranspose_kronecker, Matrix.map_star_kronecker, ← Matrix.mul_kronecker_mul, hUs,
       regroupLift_pauliX]
   · rw [Usite, caseIIM₁, regroupLift_conjTranspose, regroupLift_mul, regroupLift_mul,
       Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, hUZ,

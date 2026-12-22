@@ -44,10 +44,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 and 5 (`cou
 `defphase`, lines 554–605, 1240–1692); Etingof–Nikshych–Ostrik 2005, Thm. 2.28.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor

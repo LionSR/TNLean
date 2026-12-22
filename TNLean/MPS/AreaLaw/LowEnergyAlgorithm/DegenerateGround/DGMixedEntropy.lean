@@ -319,46 +319,6 @@ theorem exists_physical_dg_maximallyMixed_mutualInformation_bound_of_isFrustrati
 end DGMixedStateEntropy
 section UniformBandwidthLDMixedStateEntropy
 
-private lemma ld_mixed_log_count_le_Keff_cube
-    {A cA etaLD g D : ℝ} {m i : ℕ} (hA100 : 100 ≤ A) (hcA : 0 < cA) (hLD : 0 < etaLD)
-    (hg : 0 < g) (hg1 : g ≤ 1) (hm : 2 ≤ m) (hlogm : 100 ≤ Real.log (m : ℝ)) :
-    let um := 1 + Real.log (m : ℝ) + Real.log (1 / g); let vm := um + Real.log (1 + etaLD)
-    let ui := 1 + Real.log ((m * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g)
-    let vi := ui + Real.log (1 + etaLD)
-    Real.log D ≤ 22 * cA * ((A + 1) * vi ^ 3 / g + etaLD * vi) →
-    Real.log D ≤ (22 * cA * ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3) * ui ^ 3 := by
-  intro um vm ui vi hraw
-  have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
-  have humpos : 0 < um := by
-    have := Real.log_nonneg ((one_le_div hg).mpr hg1); dsimp only [um]; linarith only [hlogm, this]
-  have hui_ge : um ≤ ui := by
-    dsimp only [um, ui]
-    linarith only [Real.log_le_log (by exact_mod_cast (by omega : 0 < m))
-      (by exact_mod_cast Nat.le_mul_of_pos_right m (pow_pos (by decide) i) :
-        (m : ℝ) ≤ ((m * 2 ^ i : ℕ) : ℝ))]
-  have huipos : 0 < ui := humpos.trans_le hui_ge
-  have hvi_ratio : vi ≤ (vm / um) * ui := by
-    rw [div_mul_eq_mul_div, le_div_iff₀ humpos]; dsimp only [vi, vm]
-    nlinarith only [hlogeta, hui_ge]
-  have hvinn : 0 ≤ vi := by dsimp only [vi]; linarith only [huipos, hlogeta]
-  have hvm0 : 0 ≤ vm / um := by dsimp only [vm]; positivity
-  clear_value um vm ui vi
-  have hsum : (A + 1) * vi ^ 3 / g + etaLD * vi ≤
-      ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3 * ui ^ 3 := by
-    have hcube : vi ^ 3 ≤ (vm ^ 3 / um ^ 3) * ui ^ 3 :=
-      (pow_le_pow_left₀ hvinn hvi_ratio 3).trans_eq (by rw [mul_pow, div_pow])
-    have h1 : ui ≤ ui ^ 3 / um ^ 2 := (le_div_iff₀ (pow_pos humpos 2)).mpr
-      (by nlinarith only [pow_le_pow_left₀ humpos.le hui_ge 2, huipos])
-    have hlin : vi ≤ (vm / um ^ 3) * ui ^ 3 :=
-      (hvi_ratio.trans (mul_le_mul_of_nonneg_left h1 hvm0)).trans_eq
-        (by rw [div_mul_div_comm, ← pow_succ', div_mul_eq_mul_div])
-    linarith only [div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hcube
-        (by linarith only [hA100] : 0 ≤ A + 1)) hg.le, mul_le_mul_of_nonneg_left hlin hLD.le,
-      show (A + 1) * ((vm ^ 3 / um ^ 3) * ui ^ 3) / g + etaLD * ((vm / um ^ 3) * ui ^ 3) =
-        ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3 * ui ^ 3 by simp only [div_eq_mul_inv]; ring]
-  exact hraw.trans ((mul_le_mul_of_nonneg_left hsum (by positivity : 0 ≤ 22 * cA)).trans_eq
-    (by rw [← mul_assoc, ← mul_div_assoc (22 * cA)]))
-
 private lemma ld_mixed_entropy_combine_capped
     {A Kc cA etaLD v um S rW0 rG : ℝ} {q : ℕ} (hA100 : 100 ≤ A) (hKc : 0 < Kc) (hcA : 0 < cA)
     (hLD : 0 < etaLD) (hv : 0 < v) (hveta : v ≤ etaLD) (hq2 : 2 ≤ q)
@@ -512,7 +472,7 @@ theorem exists_uniform_bandwidth_low_density_mixed_regional_entropy :
           exact (h1.trans (Nat.le_mul_of_pos_right _ (pow_pos ((by decide : 1 ≤ 21).trans hell')
             2))).trans (Nat.le_self_pow (by omega : 22 * ellD i ≠ 0) _)
         exact ⟨(Nat.one_le_pow i 2 (by decide)).trans htwoD, htwoD,
-          ld_mixed_log_count_le_Keff_cube hA100 hcA hLD hg hg1 hm hlogm hlog⟩
+          uniform_bandwidth_log_count_le_Keff_cube hA100 hcA hLD hg hg1 hm hlogm hlog⟩
       obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
         (ManyBody.cutEquiv beta J) Tm (actualRegionSplit_symm_eq beta J)
         (G (etaLD - v)) hρ hρ1 hsupp

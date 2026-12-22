@@ -40,10 +40,6 @@ simultaneous surjectivity directly into the product of cyclic matrix subspaces
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:2011.12127, line 2362 (TI W-state bound).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open scoped Matrix BigOperators ComplexOrder

@@ -39,8 +39,8 @@ SAL-to-Hayashi theorem.
 
 Source: arXiv:1606.00608, Appendix C.2, Lemma `Lsigma3`, lines 1351--1363. -/
 theorem reducedBlockState_four_reindex_eq_submatrix (M : MPOTensor d D) :
-    Matrix.reindex (_root_.finThreeArrowEquiv (Fin d))
-        (_root_.finThreeArrowEquiv (Fin d))
+    Matrix.reindex (finThreeArrowEquiv (Fin d))
+        (finThreeArrowEquiv (Fin d))
         (M.reducedBlockState 4 3 (by omega)) =
       (M.reducedBlockState 4 3 (by omega)).submatrix
         (fun p : Fin d × Fin d × Fin d ↦ ![p.1, p.2.1, p.2.2])
@@ -60,8 +60,8 @@ theorem exists_etaStructure_reducedBlockState_four_reindex_of_isSAL
     (M : MPOTensor d D) (hSAL : IsSAL M) :
     Nonempty
       (EtaStructure
-        (Matrix.reindex (_root_.finThreeArrowEquiv (Fin d))
-          (_root_.finThreeArrowEquiv (Fin d))
+        (Matrix.reindex (finThreeArrowEquiv (Fin d))
+          (finThreeArrowEquiv (Fin d))
           (M.reducedBlockState 4 3 (by omega)))) := by
   rw [reducedBlockState_four_reindex_eq_submatrix]
   exact exists_etaStructure_reducedBlockState_of_isSAL M hSAL
@@ -87,14 +87,14 @@ structure ThreeSiteClosureWitness (M : MPOTensor d D)
   representatives with the normalized three-site closing matrices. -/
   hρ : IsThreeSiteFamilyClosure (fun j ↦ S.basis j)
     (S.normalizedThreeSiteClosingMatrix M 1)
-    (Matrix.reindex (_root_.finThreeArrowEquiv (Fin d))
-      (_root_.finThreeArrowEquiv (Fin d))
+    (Matrix.reindex (finThreeArrowEquiv (Fin d))
+      (finThreeArrowEquiv (Fin d))
       (M.reducedBlockState 4 3 (by omega)))
   /-- Every normalized three-site closing matrix is nonzero. -/
   hR : ∀ j : Fin S.basisCount, S.normalizedThreeSiteClosingMatrix M 1 j ≠ 0
   /-- A Hayashi--Markov decomposition of the normalized three-site marginal. -/
-  hη : EtaStructure (Matrix.reindex (_root_.finThreeArrowEquiv (Fin d))
-    (_root_.finThreeArrowEquiv (Fin d))
+  hη : EtaStructure (Matrix.reindex (finThreeArrowEquiv (Fin d))
+    (finThreeArrowEquiv (Fin d))
     (M.reducedBlockState 4 3 (by omega)))
 
 /-- For the normalized four-site SAL marginal, every positive-weight

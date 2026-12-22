@@ -38,8 +38,6 @@ Establishes sharp necessary multiplicity-sum constraints forced by the Böhm--Ni
 * Molnár et al., arXiv:2204.05940v1, Sections 4 and 6.
 -/
 
-set_option maxSynthPendingDepth 3
-
 open scoped Matrix BigOperators Kronecker TensorProduct ComplexOrder
 
 noncomputable section

@@ -36,11 +36,6 @@ namespace VaryingChainTensor
 
 variable {n : ℕ} [NeZero n]
 
-omit [NeZero n] in
-private theorem arcWord_val_congr' {d : Fin n → ℕ} {s : Fin n} {m : ℕ}
-    (w : ArcWord d s m) {j₁ j₂ : Fin m} (h : j₁.val = j₂.val) : (w j₁).val = (w j₂).val :=
-  congrArg (fun j => (w j).val) (Fin.ext h)
-
 private abbrev glMat {m : ℕ} (g : GL (Fin m) ℂ) : Matrix (Fin m) (Fin m) ℂ := g
 private abbrev glInv {m : ℕ} (g : GL (Fin m) ℂ) : Matrix (Fin m) (Fin m) ℂ := (g⁻¹ : GL (Fin m) ℂ)
 
@@ -186,7 +181,7 @@ private theorem insertedArc_zero {d D : Fin n → ℕ} (A : VaryingChainTensor d
     (a : ArcWord d r L) : insertedArc A r (Nat.zero_le L) X a = arcEval A r L a * X := by
   unfold insertedArc; dsimp only
   have htake : arcWordTake (m₁ := L - 0) (m₂ := 0) (arcWordCast (by omega) a) = a :=
-    funext fun j => Fin.ext (arcWord_val_congr' a rfl)
+    funext fun j => Fin.ext (arcWord_val_congr a rfl)
   rw [htake, arcEval_zero, matReindex_one_eq, Matrix.mul_one, matReindex_refl]; rfl
 
 omit [NeZero n] in
@@ -200,7 +195,7 @@ private theorem insertedArc_self {d D : Fin n → ℕ} (A : VaryingChainTensor d
   have hdrop : arcWordDrop (m₁ := L - L) (m₂ := L) (arcWordCast (by omega) b) =
       arcWordRebase (by rw [Nat.sub_self, shiftSite_zero]) b := funext fun j => Fin.ext (by
     simp only [arcWordDrop, arcWordRebase, arcWordCast, Fin.val_cast]
-    exact arcWord_val_congr' b (by simp))
+    exact arcWord_val_congr b (by simp))
   have h0 : L - L = 0 := Nat.sub_self L
   let w0 := arcWordTake (m₁ := L - L) (m₂ := L) (arcWordCast (by omega) b)
   have hL0 : matReindex rfl (congrArg D (by rw [← shiftSite_add]; congr 1; omega))
@@ -235,7 +230,7 @@ private theorem insertedArc_step {d D : Fin n → ℕ} (A : VaryingChainTensor d
         rw [Fin.val_last, ← shiftSite_add, Nat.add_comm])) (u (Fin.last L))) = tgt := by
     unfold insertedArc tgt; dsimp only; rw [Matrix.mul_assoc]
     have htake : arcWordTake (m₁ := L - j) (m₂ := j) (arcWordCast (by omega) (arcWordInit u)) =
-        arcWordTake u' := funext fun i => Fin.ext (arcWord_val_congr' u rfl)
+        arcWordTake u' := funext fun i => Fin.ext (arcWord_val_congr u rfl)
     rw [htake]; congr 1
     have hsj : shiftSite (shiftSite (shiftSite r j) (L - j)) j = shiftSite r (L + j) := by
       rw [← shiftSite_add, ← shiftSite_add]; congr 1; omega
@@ -243,12 +238,12 @@ private theorem insertedArc_step {d D : Fin n → ℕ} (A : VaryingChainTensor d
         arcWordDrop (m₁ := L - j) (m₂ := j) (arcWordCast (by omega) (arcWordInit u)) :=
       funext fun i => Fin.ext (by
         simp only [arcWordInit, arcWordDrop, u', arcWordCast, Fin.val_cast]
-        exact arcWord_val_congr' u rfl)
+        exact arcWord_val_congr u rfl)
     have hdrop_last : Fin.cast (congrArg d hsj.symm)
         (Fin.cast (congrArg d (by rw [Fin.val_last, ← shiftSite_add, Nat.add_comm]))
           (u (Fin.last L))) = (arcWordDrop u') (Fin.last j) := by
       apply Fin.ext; simp only [arcWordDrop, u', arcWordCast, Fin.val_cast]
-      exact arcWord_val_congr' u (by simp; omega)
+      exact arcWord_val_congr u (by simp; omega)
     have hA_last : A (shiftSite r (L + j)) (Fin.cast (congrArg d (by
         rw [Fin.val_last, ← shiftSite_add, Nat.add_comm])) (u (Fin.last L))) =
         matReindex (congrArg D hsj) (congrArg D hs_end)
@@ -274,11 +269,11 @@ private theorem insertedArc_step {d D : Fin n → ℕ} (A : VaryingChainTensor d
         funext ⟨k, hk⟩; cases k with
         | zero =>
             apply Fin.ext; simp only [arcWordTake, u', arcWordCast, arcWordCons, u0]
-            exact arcWord_val_congr' u rfl
+            exact arcWord_val_congr u rfl
         | succ k =>
             apply Fin.ext
             simp only [arcWordTake, u', arcWordCast, arcWordCons, wtail, arcWordTail, Fin.val_cast]
-            exact arcWord_val_congr' u rfl
+            exact arcWord_val_congr u rfl
       rw [hcast, arcEval_cast, ← arcEval_cons A (shiftSite r j) u0 wtail, matReindex_trans]
     have hdrop_u : matReindex (congrArg D (by rw [← shiftSite_add]; congr 1; omega))
         (congrArg D (by rw [← shiftSite_add, ← shiftSite_add]; congr 1; omega))
@@ -294,7 +289,7 @@ private theorem insertedArc_step {d D : Fin n → ℕ} (A : VaryingChainTensor d
           (arcWordCast (by omega) (arcWordTail u)) = arcWordRebase hs_eq (arcWordDrop u') :=
         funext fun i => Fin.ext (by
           simp only [arcWordDrop, arcWordRebase, arcWordTail, u', arcWordCast, Fin.val_cast]
-          exact arcWord_val_congr' u (by simp; omega))
+          exact arcWord_val_congr u (by simp; omega))
       rw [hdw, arcEval_rebase, matReindex_trans]
     rw [htake_u, matReindex_trans, ← matReindex_mul_right, hdrop_u]
   rw [hLHS, hRHS]

@@ -438,17 +438,6 @@ theorem two_mul_condEntropy_interval_le (hq : 1 ≤ q) (hJ : 0 ≤ J) (hΔ : 0 <
     (chainEnergyThreshold_le_chainShellCount q R J Δ)
     (chainTailThreshold_le_chainShellCount q R J Δ) hΩ hgap hspan l r
 
-/-- The scalar logarithmic loss in the first norm comparison.
-Source: the note, `part1_arealaw.tex`, lines 565–576. -/
-private theorem neg_log_one_sub_le_two_mul {v : ℝ} (hv : 0 ≤ v) (hvhalf : v ≤ 1 / 2) :
-    -Real.log (1 - v) ≤ 2 * v := by
-  have hpos : 0 < 1 - v := by linarith
-  have hlog := Real.one_sub_inv_le_log_of_pos hpos
-  have hinv : (1 - v)⁻¹ ≤ 1 + 2 * v :=
-    (inv_le_iff_one_le_mul₀ hpos).mpr (by
-      nlinarith [mul_nonneg hv (show 0 ≤ 1 - 2 * v by linarith)])
-  linarith
-
 /-- Uniform coordinate shells with the four-entry shell count of `eq:CE` and the
 squared-dimension interaction-energy estimate.
 Source: one-dimensional note, part1_arealaw.tex, lines 355–645. -/
@@ -568,7 +557,7 @@ private theorem two_mul_condEntropy_interval_le_of_energy_estimate
   have hv0 : 0 ≤ C_E / (m : ℝ) / Δ :=
     div_nonneg (div_nonneg hCE hmpos.le) hΔ.le
   have hlog : -(m : ℝ) * Real.log (1 - C_E / (m : ℝ) / Δ) ≤ 2 * C_E / Δ := by
-    have hscalar := neg_log_one_sub_le_two_mul hv0
+    have hscalar := Entropy.neg_log_one_sub_le hv0
       (hquarter.trans (by norm_num : (1 : ℝ) / 4 ≤ 1 / 2))
     calc -(m : ℝ) * Real.log (1 - C_E / (m : ℝ) / Δ)
         = (m : ℝ) * (-Real.log (1 - C_E / (m : ℝ) / Δ)) := by ring

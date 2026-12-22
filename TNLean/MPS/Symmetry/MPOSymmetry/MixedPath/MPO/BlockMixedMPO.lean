@@ -138,8 +138,6 @@ theorem blockMixedAnalysis_mul_synthesis
     simpa only [Fintype.sum_prod_type] using
       (finProdFinEquiv.sum_comp (fun k => V₁ i k * W₁ k j))
 
-set_option maxHeartbeats 800000 in
--- The six independent sector indices give 64 finite cases in this coordinate identity.
 /-- Entrywise reconstruction of one block sector of the unweighted action.
 The input block has dimensions `D₀`, `D₁` and the output block `E₀`, `E₁`.
 The hypotheses are the corresponding sectors of the endpoint action

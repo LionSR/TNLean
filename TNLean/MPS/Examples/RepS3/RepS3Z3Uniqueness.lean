@@ -22,10 +22,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1 (`sec:examp
 lines 1959–1972).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor
@@ -34,12 +30,6 @@ open scoped BigOperators Matrix
 namespace MPSTensor.MPOSymmetry
 
 section RepS3Z3Uniqueness
-
-private theorem fin3_eq : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := by decide
-
-private theorem z3_d0 : ∀ x : Fin 3, 0 < repS3Z3 0 x x := by decide
-
-private theorem z3_d2 : ∀ x : Fin 3, 0 < repS3Z3 2 x x := by decide
 
 private theorem z3_sym {x y : Fin 3} (h : 0 < repS3Z3 1 x y) : 0 < repS3Z3 1 y x := by
   rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;>

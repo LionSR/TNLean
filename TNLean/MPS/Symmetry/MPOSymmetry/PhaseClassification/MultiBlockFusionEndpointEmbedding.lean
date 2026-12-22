@@ -36,10 +36,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (`defphase`, 
 1582–1777).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor
@@ -187,10 +183,6 @@ theorem MultiBlockFusionEndpointEmbedding.exists_exact_action_lMatrix_eq
 
 section JointMixedEmbeddings
 
-private lemma mb_castAdd_ne_natAdd {m n : ℕ} (a : Fin m) (b : Fin n) :
-    Fin.castAdd n a ≠ Fin.natAdd m b := fun h ↦ by
-  have := congrArg Fin.val h; simp at this; omega
-
 private lemma mb_kronId_coordIncl_mul {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)
     (M : Matrix (Fin (χ₀ * D)) (Fin n) ℂ) (α : Fin χ) (i : Fin D) (k : Fin n) :
     (kronId (Matrix.coordinateInclusion e) D * M) (finProdFinEquiv (α, i)) k =
@@ -267,7 +259,7 @@ theorem rotatePhysical_jointMixedPhysicalEmbeddingRight_eq_swap {s d₀ d₁ : �
         Matrix.coordinateInclusion, hji.symm]
     · intro hm; exact (hm (Finset.mem_univ _)).elim
 
-private theorem mb_mixedFusionSynthesis_restrict_left {χ₀a χ₀b χ₀c χ₁a χ₁b χ₁c : ℕ}
+theorem mb_mixedFusionSynthesis_restrict_left {χ₀a χ₀b χ₀c χ₁a χ₁b χ₁c : ℕ}
     (W₀ : Matrix (Fin (χ₀a * χ₀b)) (Fin χ₀c) ℂ) (W₁ : Matrix (Fin (χ₁a * χ₁b)) (Fin χ₁c) ℂ) :
     stackedBondMap (Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀a) χ₁a))ᴴ
         (Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀b) χ₁b))ᴴ *
@@ -286,7 +278,7 @@ private theorem mb_mixedFusionSynthesis_restrict_left {χ₀a χ₀b χ₀c χ�
   simp [Matrix.coordinateInclusion, mixedEndpointMPOFusionSynthesis,
     mixedEndpointFusionSynthesis, mixedEndpointActedEquiv, ← finSumFinEquiv_apply_left]
 
-private theorem mb_mixedFusionSynthesis_restrict_right {χ₀a χ₀b χ₀c χ₁a χ₁b χ₁c : ℕ}
+theorem mb_mixedFusionSynthesis_restrict_right {χ₀a χ₀b χ₀c χ₁a χ₁b χ₁c : ℕ}
     (W₀ : Matrix (Fin (χ₀a * χ₀b)) (Fin χ₀c) ℂ) (W₁ : Matrix (Fin (χ₁a * χ₁b)) (Fin χ₁c) ℂ) :
     stackedBondMap (Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁a) χ₀a))ᴴ
         (Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁b) χ₀b))ᴴ *
@@ -354,7 +346,7 @@ def multiBlockFusionEndpointEmbedding_jointMixedMPO_left {r s d₀ d₁ : ℕ} {
       · intro hm; exact (hm (Finset.mem_univ _)).elim
     all_goals
       simp [jointMixedMPOLetter, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
-        (mb_castAdd_ne_natAdd _ _).symm, rotatePhysical_apply, jointMixedPhysicalEmbeddingLeft,
+        (Fin.castAdd_ne_natAdd _ _).symm, rotatePhysical_apply, jointMixedPhysicalEmbeddingLeft,
         jointMixedLeftPhysicalEmb, Matrix.coordinateInclusion]
   fusion_restrict _ _ _ _ := mb_mixedFusionSynthesis_restrict_left _ _
 
@@ -408,7 +400,7 @@ def multiBlockFusionEndpointEmbedding_jointMixedMPO_right {r s d₀ d₁ : ℕ} 
       · intro hm; exact (hm (Finset.mem_univ _)).elim
     all_goals
       simp [jointMixedMPOLetter, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
-        mb_castAdd_ne_natAdd, rotatePhysical_apply, jointMixedPhysicalEmbeddingRight,
+        Fin.castAdd_ne_natAdd, rotatePhysical_apply, jointMixedPhysicalEmbeddingRight,
         jointMixedRightPhysicalEmb, Matrix.coordinateInclusion]
   fusion_restrict _ _ _ _ := mb_mixedFusionSynthesis_restrict_right _ _
 

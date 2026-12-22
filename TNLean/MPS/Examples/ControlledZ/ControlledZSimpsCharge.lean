@@ -131,7 +131,7 @@ lemma simpsWordProd_zero {D : ℕ} (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin 
     funext k; split_ifs <;> rfl
   rw [simpsWordProd, hfn, List.ofFn_const, List.prod_replicate]
 
-private theorem list_prod_conj_of_step {D : ℕ} (V : Matrix (Fin D) (Fin D) ℂ)
+theorem list_prod_conj_of_step {D : ℕ} (V : Matrix (Fin D) (Fin D) ℂ)
     {n : ℕ} (M : Fin n → Matrix (Fin D) (Fin D) ℂ) (c : Fin n → ℂ)
     (hstep : ∀ k, V * M k = c k • (M k * V)) :
     V * (List.ofFn M).prod = (∏ k, c k) • ((List.ofFn M).prod * V) := by

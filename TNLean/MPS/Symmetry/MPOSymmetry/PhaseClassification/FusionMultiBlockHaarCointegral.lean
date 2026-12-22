@@ -18,10 +18,6 @@ and the coboundary-rescaled unitary gauge upgrade.
 Source: GLM23, `arXiv:2203.12563v3`, §3 (lines 517–605); ENO05, Thm. 2.28.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology MPOTensor MPSTensor MPTensor

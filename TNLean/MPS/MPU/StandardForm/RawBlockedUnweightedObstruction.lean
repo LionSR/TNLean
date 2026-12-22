@@ -86,11 +86,6 @@ private def headTailEquiv (n : ℕ) : (Fin 2 × (Fin n → Fin 2)) ≃ (Fin (n +
     ext i
     refine Fin.cases rfl (fun j => rfl) i
 
-private theorem fin_two_eq_one_of_ne_zero {x : Fin 2} (hx : x ≠ 0) : x = 1 := by
-  fin_cases x
-  · exact absurd rfl hx
-  · rfl
-
 private theorem leftSingularBorderedIdentity_blockOp_succ_apply (n : ℕ)
     (σ τ : Fin (n + 1) → Fin 2) (a b : Fin 2) :
     leftSingularBorderedIdentity.blockOp (n + 1) (σ, τ) a b =
@@ -104,12 +99,12 @@ private theorem leftSingularBorderedIdentity_blockOp_succ_apply (n : ℕ)
       by_cases h2 : σ 0 = 0
       · by_cases h3 : τ 0 = 0
         · fin_cases a <;> fin_cases b <;> simp [leftSingularBorderedIdentity, hστ, h2, h3]
-        · have h3' := fin_two_eq_one_of_ne_zero h3
+        · have h3' := Fin.eq_one_of_ne_zero h3
           fin_cases a <;> fin_cases b <;> simp [leftSingularBorderedIdentity, hστ, h2, h3']
-      · have h2' := fin_two_eq_one_of_ne_zero h2
+      · have h2' := Fin.eq_one_of_ne_zero h2
         by_cases h3 : τ 0 = 0
         · fin_cases a <;> fin_cases b <;> simp [leftSingularBorderedIdentity, hστ, h2', h3]
-        · have h3' := fin_two_eq_one_of_ne_zero h3
+        · have h3' := Fin.eq_one_of_ne_zero h3
           fin_cases a <;> fin_cases b <;> simp [leftSingularBorderedIdentity, hστ, h2', h3']
   | succ n ih =>
       rw [MPTensor.blockOp_succ_apply, Matrix.mul_apply, Fin.sum_univ_two]
@@ -123,14 +118,14 @@ private theorem leftSingularBorderedIdentity_blockOp_succ_apply (n : ℕ)
       · by_cases h3 : τ 0 = 0
         · fin_cases a <;> fin_cases b <;> by_cases hs : σ ∘ Fin.succ = τ ∘ Fin.succ <;>
             simp [leftSingularBorderedIdentity, hστ, h2, h3, hs]
-        · have h3' := fin_two_eq_one_of_ne_zero h3
+        · have h3' := Fin.eq_one_of_ne_zero h3
           fin_cases a <;> fin_cases b <;> by_cases hs : σ ∘ Fin.succ = τ ∘ Fin.succ <;>
             simp [leftSingularBorderedIdentity, hστ, h2, h3', hs]
-      · have h2' := fin_two_eq_one_of_ne_zero h2
+      · have h2' := Fin.eq_one_of_ne_zero h2
         by_cases h3 : τ 0 = 0
         · fin_cases a <;> fin_cases b <;> by_cases hs : σ ∘ Fin.succ = τ ∘ Fin.succ <;>
             simp [leftSingularBorderedIdentity, hστ, h2', h3, hs]
-        · have h3' := fin_two_eq_one_of_ne_zero h3
+        · have h3' := Fin.eq_one_of_ne_zero h3
           fin_cases a <;> fin_cases b <;> by_cases hs : σ ∘ Fin.succ = τ ∘ Fin.succ <;>
             simp [leftSingularBorderedIdentity, hστ, h2', h3', hs]
 

@@ -259,7 +259,6 @@ private theorem physicalSpectatorBondInteraction_sector (K d₀ d₁ : ℕ)
       (Matrix.blockDiagonal' (spectatorBondBlocks K d₀ d₁ B)) using 1
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The sector construction of the physical spectator interaction agrees
 with the isometric extension through the actual common active-space
 inclusion. No condition on the virtual bond matrix is required.

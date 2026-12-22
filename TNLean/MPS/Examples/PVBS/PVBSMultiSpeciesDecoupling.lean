@@ -120,7 +120,7 @@ theorem geom_sum_le_of_one_lt {a : ℝ} (ha : 1 < a) (L : ℕ) :
   rw [Fin.sum_univ_eq_sum_range (fun k => a ^ k), geom_sum_eq ha.ne',
     div_le_div_iff_of_pos_right (sub_pos.mpr ha)]; linarith
 
-private theorem geom_sum_le_of_lt_one {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1) (L : ℕ) :
+theorem geom_sum_le_of_lt_one {a : ℝ} (ha0 : 0 ≤ a) (ha1 : a < 1) (L : ℕ) :
     (∑ x : Fin L, a ^ x.val) ≤ (1 - a)⁻¹ := by
   rw [Fin.sum_univ_eq_sum_range (fun k => a ^ k), geom_sum_eq ha1.ne,
     show (a ^ L - 1) / (a - 1) = (1 - a ^ L) / (1 - a) by

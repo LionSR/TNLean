@@ -810,8 +810,6 @@ Applied by commit `3203f27710`; the list of this batch is in the history of this
 | `Core.BlockingInfrastructure` | Tensor / Transfer | Tensor: `blockedFlatWord`, `blockedFlatConfig`, `sameMPV₂_blockTensor_*`, `sameMPV₂Pos_blockTensor*`, `iteratedBlockIndex`, `directIteratedBlockEquiv`, `blockTensor_blockTensor_*`, `flattenedIteratedBlockTensor*`, `*_cast_physDim` (except two); Transfer: `isPrimitive_transferMap_cast_physDim`, `isIrreducibleFamily_cast_physDim`, `isPrimitive_pow_of_isPrimitive`, `isPrimitive_transferMap_blockTensor_of_dvd`, `lcmPeriod*`, `exists_common_blocking_all_primitive*` | Tensor part to `Tensor/Physical` (e.g. `IteratedBlocking`, taking the `FundamentalTheorem.Multi` import), primitivity part stays in `Transfer/Irreducible`. Then `ReductionExistence`, which uses only `sameMPV₂Pos_blockTensor`, returns to `Tensor/Reduction`. |
 | `Core.ReductionExistence` | Tensor statements, Transfer by import | all six (`exists_isReduction_*`) | follows from the previous split |
 | `Core.PhysicalReindexTransport` | Tensor / Transfer | Tensor: `reindexPhysical_cast_dim`, `leftCanonical_`, `isInjective_`, `isNormal_`, `gaugePhaseEquiv_`, `mpvOverlap_reindexPhysical_equiv`, `linearIndependent_mpvState_*`; Transfer: `transferMap_`, `isPrimitive_transferMap_`, `hasInvariantProj_`, `isIrreducibleFamily_reindexPhysical_equiv` | Tensor part to `Tensor/Physical`; `Operator/Product/PhysicalBlocking` uses only `isInjective_reindexPhysical_equiv` and then no longer imports Transfer |
-| `ParentHamiltonian.Defs` | sites / Tensor | sites: `extractWindow`, `replaceWindow`, `ringWindow` lemmas, `offset_mod_eq`; Tensor: `groundSpaceES`, `parentInteraction`, `parentHamiltonian` | window functions to the QICLean Sites layer; `Simple/CommutingForm` and `PlaceAlongRingWindowMonomial` use only them |
-| `ParentHamiltonian.Basic` | sites / Tensor | `rotate_ofFn_replaceWindow` (sites; the only declaration `Boundary/BoundaryCut` uses) | that lemma to Sites |
 | `ParentHamiltonian.CyclicWindow`, `CyclicTranslation`, `RestrictTransport` | sites / Tensor | sites: `contiguousCfg`, `cyclicCfg`, `cyclicForwardSite`, `cyclicWindowSupport`, `cyclicWindowsOverlap`, `cyclicRestrictₗ`, `cyclicTranslateCfg/State`, `reindexSites` and their lemmas (36 of 38, 8 of 9, 4 of 6); Tensor: `contiguous_mem_groundSpace`, `contiguousRestrictₗ_groundSpaceMap_mem_groundSpace`, `cyclicTranslateState_mem_chainGroundSpace`, `reindexSites_groundSpaceMap`, `reindexSites_mem_groundSpace` | generic part to Sites; `Simple/CommutingForm`, `PhysicalSector/PhysicalSectorBondTransport`, `CommutingBondEtaCyclicCore` use only `cyclicWindowsOverlap`, `cyclicForwardSite`, `cyclicWindowSupport` |
 | `MPDO.PhysicalSectorCoordinateTransport` | Operator.Periodic / PhysicalSector | `changePhysicalBasis` and its composition lemmas (a physical change of basis of any `MPOTensor`) | move to `Operator/Periodic`; `SitewisePhysicalMatrix` (12 importers, uses only `changePhysicalBasis`) then returns to `Operator/Periodic` |
 | `MPDO.CommutingForm` | QICLean / Operator | `MPOTensor.ChainOperator` (a name for operators on `N` sites, used by `GappedInteractionPath`, `FiniteRingLiebRobinson`, `FiniteRingGaussianFilter`), `windowComplementEquiv` | `ChainOperator` replaced by the QICLean operator type (it is a second name for it); then the `Interaction` modules leave TNLean |
@@ -822,7 +820,6 @@ Applied by commit `3203f27710`; the list of this batch is in the history of this
 | `SharedInfra.CoisometryGauge` | QICLean / Tensor | `unitaryGL`, `coisometryExtendGL` and lemmas (8 of 9) | to QICLean matrix |
 | `Chain.VaryingBondOBC` (+ merged `MinimalCutRepresentationPadding`) | QICLean / Tensor | `Matrix.zeroPad`, `zeroPad_mul`, `zeroPad_mulVec` | to QICLean matrix |
 | `Preparation.CutRank` | sites / Tensor | `cutConfig`, `cutMatrix`, `cutRank` of a vector | to Sites; minimal bond dimension stays |
-| `AreaLaw.OpenMPS` | sites / Tensor | the cut after `k` sites, now QICLean's `ManyBody.interval L 0 k` | done |
 | `Symmetry.MPDO.Defs` | QICLean / Operator | `Matrix.IsStrongSymmetry`, `Matrix.IsWeakSymmetry` | to QICLean matrix |
 | `MPDO.MutualInfoMonotone` | QICLean / Operator | `tripartiteSplitEquiv`, `biSplitEquiv`, `ssa_cast_ineq` | to QICLean entropy |
 | `Core.MultiBlock` | dual system | `MPSTensor.CanonicalForm` (block-diagonal tensor with injective blocks) beside `toTensorFromBlocks`, `SectorDecomposition`, `IsLeftCanonicalBNTPresentation` | one structure (F4) |
@@ -1010,7 +1007,6 @@ Applied by commit `3203f27710`; the list of this batch is in the history of this
 | `BlockedFiniteGapTransport` (`Blocking`) | Interaction and Periodic | `openInteractionMatrix_gap_of_blocked_gap` versus `exists_aligned_openInteractionMatrix_gap_of_blocked_primitive_family`, `..._of_eventual_kernel` (import `PeriodicGroundStatePresentation`) | generic transfer to `Interaction`; periodic consequences stay |
 | `FaithfulPeriodicGroundSpace` (`Stationary`) | BlockGroundSpace | `of_isometry_intertwine`, used by `StationarySupportCompression` | move the intertwiner lemma to `BlockGroundSpace/Sector`; `StationarySupportCompression` and `StationaryLocalSupport` could then go to `LocalExpectation` |
 | `Martingale.OpenParentInteractionGap` (`Continuity`) | Interaction | imports `CompactParentInteractionGap` for `exists_uniform_pos_parentInteractionES_le_of_compact` | move that comparison lemma to `Interaction`; the module returns to `Interaction` |
-| `Martingale.NormalOpenGapAtWielandtRange` (`Continuity`) | Transfer and Gap | imports `CompactNormalParentGap` for `isNBlkInjective_pow_four_of_isNormal` | move that lemma to the Transfer layer (Wielandt); the module returns to `Gap` |
 | `FNWTransferConvention`, `FNWLimitMap`, `FNWTransferDecay`, `FNWTransferEigenvalueRate`, `WeightedVirtualHilbert` (`ProjectorDefect`) | Transfer | transfer map in the source convention, its limit map, weighted inner product | kept beside their only consumer (the projector-defect bound); move to the Transfer layer if a second use appears |
 | `BlockWordSpanSeparation` (`BlockGroundSpace`) | FundamentalTheorem | statement: full simultaneous word span excludes gauge-phase equivalence; proof uses `groundSpace_iSupIndep_of_wordTupleSpanTop` | none needed; single theorem with seven importers, kept as is |
 | `CyclicSubmoduleIteration`, `BoundaryBlockMatEq` (`BlockGroundSpace`) | Transfer | chain ground spaces; blocked matrix equality for boundary closing | belong beside `ChainGroundSpace` and `BoundaryClosing` in the Transfer layer (other map) |
@@ -1419,7 +1415,8 @@ Applied by commit `3203f27710`; the list of this batch is in the history of this
 #### Modules that mix two layers
 Each row gives the host module and its new place, the layers that mix, the
 declarations responsible, and the proposed split. After these moves no import of
-this part points upward.
+this part points upward. The rows whose declarations have moved are removed; they are in the
+history of this file.
 
 | host | layers | declarations | proposed split |
 |---|---|---|---|
@@ -1427,32 +1424,12 @@ this part points upward.
 | `IsoTransport` (`Tensor/Network`) | Graph, Tensor, Injectivity | `ManyBody.Edge.map`, `ManyBody.Edge.map_endpoints`, `ManyBody.Edge.equiv`, `IncidentEdge.equiv`; two `transport` lemmas for injectivity | the edge maps to QICLean beside `ManyBody.Edge` (or to `Graph/Region/EdgeMapSubgraph`); the transport of injectivity to `Injectivity/Region` |
 | `VirtualInsertion` (`Tensor/Network`) | Tensor, Injectivity | 8 lemmas on injective vertices (`localTensorMap_injective`, `localLeftInverse`, `localProjector`, …) | to `Injectivity/Region` |
 | `RegionBlock` (`Tensor/Region`) | Graph, Tensor, Injectivity | `ManyBody.IsRegionBoundaryEdge`, `ManyBody.IsRegionIncidentEdge`, `ManyBody.isRegionBoundaryEdge_touches`; `RegionBlockedTensorInjective` | the region boundary predicates to `Graph/Region`; the injectivity predicate to `Injectivity/Region` |
-| `OpenRegionContraction` (`Tensor/Region`) | Graph, Tensor | `isRegionIncidentEdge_of_regionVertex` | to `Graph/Region` |
 | `RegionTransport` (`Tensor/Region`) | Graph, Tensor, Injectivity | `Region.map`, `mem_Region_map`; `regionBlockedTensorInjective_transport` | `Region.map` to `Graph/Region`; the transport lemma to `Injectivity/Region` |
 | `TorusTranslationInvariant` (`Tensor/Torus`) | Graph, Tensor, Injectivity | `torusRightEdge`, `torusUpEdge`, and lemmas that they are injective and distinct; `regionBlockedTensorInjective_translate` | the edges to `Graph/Torus/TorusLatticeGraph`; the lemma to `Injectivity/Region` |
-| `TorusSiteTensor` (`Tensor/Torus`) | Graph, Tensor | `torusEdgeEquiv`, `torusVertex_apply_eq_apply_zero_of_shift` | to `Graph/Torus` |
-| `TorusIncidentCoordinates` (`Tensor/Torus`) | Graph, Tensor | `torusIncidentLegEquiv` | to `Graph/Torus` |
 | `TorusOperatorString` (`Tensor/Torus`) | Tensor, Injectivity | `torusBondNetwork_westSouthOperatorString_eq` (G-injective hypothesis) | to `Injectivity/Closure` |
-| `RegularClosedGauge` (`Tensor/GraphState`) | Graph, Tensor | `regularVertexGaugeOperators` | to `Graph/Holonomy` |
-| `RegularTwistedRegion` (`Tensor/GraphState`) | Graph, Tensor | `regularTwistedLabels`, `IsTwistedRegionLabelCompatible` | to `Graph/Holonomy` |
-| `RegularRegionCycleRank` (`Tensor/GraphState`) | Graph, Tensor | `inducedRegionEdgeEquiv`, `orderedEdgeEquivEdgeSet` | to `Graph/Region` |
 | `RegularSiteGram` (`Injectivity/Regular`) | Tensor, Injectivity | `regularLegProjector` and its two lemmas | to `Tensor/GraphState` |
-| `RegularTorusGramExpansion` (`Injectivity/Closure`) | Graph, Injectivity | `torusPermutationSiteLabels` | to `Graph/Holonomy` |
-| `TorusGClosure` (`Injectivity/Closure`) | Graph, Injectivity | `torusHorizontalClosure`, `torusVerticalClosure` (label maps) | to `Graph/Holonomy` |
-| `RegularTorusCut` (`Injectivity/TorusSector`) | Graph, Injectivity | `torusClosureEdgeAssignment` (with `_right` and `_up`), `torusRightEdge_head_of_wrap`, `torusUpEdge_head_of_wrap` | to `Graph/Holonomy` and `Graph/Torus` |
 | `TorusBondFlatConnection`, `TorusBondClosureSeamMovement` (`Injectivity/TorusSector`) | Graph, Injectivity | `isTorusFlat_iff_bond`, `torusBondGauge`, `torusBondClosureLabels(At)`, `exists_torusBondGauge_eq_closure(At)` | flat connections of bond labels to `Graph/Holonomy` |
-| `TorusPlaquetteFluxMeasurement` (`Injectivity/Flux`) | Graph, Injectivity | `torusPlaquetteRegion`, `torusPlaquetteWalk` | to `Graph/Plaquette` |
 | `TorusTranslatedFluxMove` (`Injectivity/Flux`) | Graph, Injectivity | `horizontal_ne_vertical`, `up_lt_iff` | to `Graph/Plaquette` |
-| `RegularTwoCycleGlobalFluxMove` (`Injectivity/Flux`) | Graph, Injectivity | `regularRegionBondExtension` | to `Graph/Holonomy` |
-| `NormalBlocking` (`Injectivity/Normal`) | Graph, Injectivity | `squareLatticeContiguousRectangle` and its membership lemma | to `Graph/Region` (beside QICLean's square lattice) |
-| `NormalPairBlocking` (`Injectivity/Normal`) | Graph, Injectivity | `nonempty_regionBoundaryEdge_of_connected` | to `Graph/Region` |
-| `RegionFibers` (formerly `RegionBlock/Recovery`) | Tensor, FundamentalTheorem | `regionInteriorBondProd`, `regionFiber`, `regionFiber_card` | to `Tensor/Region/RegionBlock`; done: the module is gone, its two remaining theorems are in `Normal/NormalFundamentalTheorem` |
-| `Insertion` (formerly `RegionBlock/Insertion`) | Graph, Tensor, FundamentalTheorem | `regionBoundaryEdgeComplEquiv`; `regionBlockedWeight_reindexTensor` | to `Graph/Region`; to `Tensor/Region/RegionBlock` |
-| `BlockRangeCoincidence` (`…/RegionInsertion`) | Tensor, FundamentalTheorem | `sum_regionBlockedWeight_mul_complement` | to `Tensor/Region/RegionBlock` |
-| `GaugeInjectivity` (`…/RegionInsertion`) | Graph, FundamentalTheorem | `prod_region_incident_eq_prod_edge` | to `Graph/Region` |
-| `NormalComparisonScalar` (`FundamentalTheorem/Normal`) | Tensor, FundamentalTheorem | `regionBlockedWeight_univ` | to `Tensor/Region/RegionBlock` |
-| `WindowComplement` (formerly `TorusWindowComplement`) | Graph, FundamentalTheorem | `torusArcRectangle`, `mem_torusArcRectangle` | to `Graph/Torus` |
-| `TorusCoordinateSwap` (`FundamentalTheorem/Torus`) | Graph, FundamentalTheorem | `torusCoordinateSwap` | to `Graph/Torus` |
 | `RegionPhysicalDeformation` (`ParentHamiltonian/Region`) | Tensor, ParentHamiltonian | `physicalDeform`, `openRegionWeight_physicalDeform`, `openRegionMap_physicalDeform` | to `Tensor/Region/RegionPhysicalMap` |
 
 `Algebra/GInjective` lies outside this part and the import graph assigned it to

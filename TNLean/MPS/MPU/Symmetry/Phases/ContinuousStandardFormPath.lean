@@ -159,16 +159,6 @@ private theorem twoSiteUnshiftedLayer_mul_conjTranspose {N : ℕ}
     simp only [hall, hh, ↓reduceIte]
 
 omit [Fintype α] [DecidableEq α] in
-/-- The entry of the shifted layer on two blocks at a configuration chosen to
-read off two given entries of the gate. -/
-private theorem twoSiteShiftedLayer_two_apply_pair
-    (v : Matrix (α × α) (Fin r × Fin ℓ) ℂ) (a a' : α × α)
-    (b b' : Fin r × Fin ℓ) :
-    twoSiteShiftedLayer (N := 2) v ![(a'.2, a.1), (a.2, a'.1)] ![(b'.2, b.1), (b.2, b'.1)] =
-      v a b * v a' b' := by
-  simp [twoSiteShiftedLayer, Fin.prod_univ_two]
-
-omit [Fintype α] [DecidableEq α] in
 /-- The entry of the shifted layer on three blocks at a configuration chosen to
 read off three given entries of the gate. -/
 private theorem twoSiteShiftedLayer_three_apply_triple
@@ -211,7 +201,7 @@ theorem continuousAt_of_twoSiteShiftedLayer {P : Type*} [TopologicalSpace P]
   have hden : ContinuousAt den p := hentry h₂
   have hnum : ContinuousAt num p := hentry h₃
   have hden_eq : ∀ q, den q = v q a₀ b₀ * v q a₀ b₀ := fun q ↦
-    twoSiteShiftedLayer_two_apply_pair (v q) a₀ a₀ b₀ b₀
+    twoSiteShiftedLayer_two_apply (v q) a₀ a₀ b₀ b₀
   have hnum_eq : ∀ q, num q = v q a b * v q a₀ b₀ * v q a₀ b₀ := fun q ↦
     twoSiteShiftedLayer_three_apply_triple (v q) a a₀ b b₀
   have hden0 : den p ≠ 0 := by rw [hden_eq]; exact mul_ne_zero h₀ h₀

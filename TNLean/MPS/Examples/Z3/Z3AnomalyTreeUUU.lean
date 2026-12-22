@@ -17,7 +17,6 @@ open MPSTensor EisensteinInt
 
 namespace Z3Anomalous
 
-set_option maxRecDepth 8000 in
 /-- The tree of `(g,g,g)` fusing the first two factors first intertwines two letters of the triple
 product with the identity tensor. -/
 theorem leftUUU_pair : ∀ a b : Fin 3 × Fin 3,
@@ -25,7 +24,6 @@ theorem leftUUU_pair : ∀ a b : Fin 3 × Fin 3,
       identityEis a * leftUUUEis * tripleUUUTable b := by
   decide +kernel
 
-set_option maxRecDepth 8000 in
 /-- The tree of `(g,g,g)` fusing the last two factors first intertwines two letters of the triple
 product with the identity tensor. -/
 theorem rightUUU_pair : ∀ a b : Fin 3 × Fin 3,
@@ -33,7 +31,6 @@ theorem rightUUU_pair : ∀ a b : Fin 3 × Fin 3,
       identityEis a * rightUUUEis * tripleUUUTable b := by
   decide +kernel
 
-set_option maxRecDepth 8000 in
 /-- On one letter of the triple product, the two trees of `(g,g,g)` differ by `-1 - ω`. -/
 theorem UUU_letter : ∀ a : Fin 3 × Fin 3,
     leftUUUEis * tripleUUUTable a =

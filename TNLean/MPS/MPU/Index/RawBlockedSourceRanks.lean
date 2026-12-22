@@ -96,14 +96,6 @@ def concat₃ (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
     concat₃ AL B AR ((iL, iM, iR), (jL, jM, jR)) =
       AL (iL, jL) * B (iM, jM) * AR (iR, jR) := rfl
 
-private lemma sourceCutSVD_factor_apply
-    {ι κ : Type*} [Fintype ι] [Fintype κ] {M : Matrix ι κ ℂ} {r : ℕ}
-    (S : SourceCutSVD M r) (row : ι) (col : κ) :
-    ∑ q, Matrix.conjTranspose S.V row q * (S.diagonal * S.U) q col = M row col := by
-  have hfactor : M = Matrix.conjTranspose S.V * (S.diagonal * S.U) := by
-    simpa only [Matrix.mul_assoc] using S.factorization
-  simpa only [Matrix.mul_apply] using (congrArg (fun A => A row col) hfactor).symm
-
 /-- The left factor for the first source cut of a three-factor concatenation. -/
 private noncomputable def concat₃RightLeft [Fintype αM] [DecidableEq αL] [DecidableEq αM]
     (B : MPTensor (αM × αM) (Fin E))
@@ -169,7 +161,7 @@ private theorem sourceCutM₁_concat₃_factorization
               refine Finset.sum_congr rfl fun δ _ => ?_
               rw [Finset.sum_mul]
               refine Finset.sum_congr rfl fun γ _ => ?_
-              rw [sourceCutSVD_factor_apply S (iM, δ) (γ, jM), sourceCutM₁_apply]
+              rw [sourceCutSVD_factorization_apply S (iM, δ) (γ, jM), sourceCutM₁_apply]
         _ = (AL (iL, jL) * B (iM, jM) * AR (iR, jR)) a b := by
               simp only [Matrix.mul_apply]
     · intro jR' hjR'

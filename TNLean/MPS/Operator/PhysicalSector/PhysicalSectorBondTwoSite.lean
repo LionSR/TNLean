@@ -89,10 +89,6 @@ theorem swapPairMatrix_singleKraus_kronecker_self
     Matrix.coe_reindexLinearEquiv, Matrix.coe_reindexLinearEquiv,
     Matrix.coe_reindexLinearEquiv, hA, hAH]
 
-@[deprecated swapPairMatrix_singleKraus_kronecker_self (since := "2026-07-16")]
-alias swapPairMatrix_sandwich_kronecker_self :=
-  swapPairMatrix_singleKraus_kronecker_self
-
 /-- Swapping the two sector sites exchanges their sector labels and exchanges
 the outer and neighboring pairs in the regrouped coordinates. -/
 @[simp] private theorem twoSiteGlobalRegroupEquiv_swap_symm

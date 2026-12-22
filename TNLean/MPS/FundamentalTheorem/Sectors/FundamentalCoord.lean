@@ -692,7 +692,8 @@ private lemma _root_.MPTensor.CanonicalFormData.reconstruction_cast_rows {n m : 
   subst h
   exact hRec
 
-private lemma _root_.MPTensor.CanonicalFormData.gaugeEquiv_cast_dim {n m : ℕ} (h : n = m)
+/-- Casting both tensors along an equality of bond dimensions preserves gauge equivalence. -/
+lemma _root_.MPTensor.CanonicalFormData.gaugeEquiv_cast_dim {n m : ℕ} (h : n = m)
     {S T : MPSTensor d n} (hGauge : GaugeEquiv S T) :
     GaugeEquiv (cast (congr_arg (MPSTensor d) h) S)
       (cast (congr_arg (MPSTensor d) h) T) := by

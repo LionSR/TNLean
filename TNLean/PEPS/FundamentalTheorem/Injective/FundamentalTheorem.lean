@@ -599,21 +599,6 @@ theorem fundamentalTheorem_PEPS_of_bondDim (A B : Tensor G d)
     hA.bondDim_pos hconn with ⟨X, hX⟩
   exact ⟨hDim, X, hX⟩
 
-/-- A matrix-algebra equivalence between full matrix algebras on `Fin m` and
-`Fin n` forces `m = n`, since each algebra has linear dimension equal to the
-square of its index size.
-
-Source: standard dimension count; used to discharge the bond-dimension equality
-hypothesis of `fundamentalTheorem_PEPS_of_bondDim`. -/
-theorem bondDim_eq_of_matrixAlgEquiv {m n : ℕ}
-    (Φ : Matrix (Fin m) (Fin m) ℂ ≃ₐ[ℂ] Matrix (Fin n) (Fin n) ℂ) : m = n := by
-  have hfr : Module.finrank ℂ (Matrix (Fin m) (Fin m) ℂ) =
-      Module.finrank ℂ (Matrix (Fin n) (Fin n) ℂ) :=
-    LinearEquiv.finrank_eq Φ.toLinearEquiv
-  rw [Module.finrank_matrix, Module.finrank_matrix] at hfr
-  simp only [Fintype.card_fin, Module.finrank_self, mul_one] at hfr
-  exact Nat.mul_self_inj.mp hfr
-
 /-- Injective PEPS tensors with the same state have the same bond dimension on
 every edge.
 
@@ -630,7 +615,7 @@ theorem bondDim_eq_of_isInjective_sameState (A B : Tensor G d)
     (hA : A.IsInjective) (hB : B.IsInjective) (hAB : SameState A B) :
     A.bondDim = B.bondDim := by
   funext e
-  exact bondDim_eq_of_matrixAlgEquiv
+  exact Matrix.matrixAlgEquiv_fin_eq
     (edgeTransferAlgEquiv A B e
       (hA.isVertexInjective.edgeBlockedThreeSiteInjective hA.bondDim_pos e)
       (hB.isVertexInjective.edgeBlockedThreeSiteInjective hB.bondDim_pos e)

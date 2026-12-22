@@ -98,10 +98,6 @@ private theorem isInv_realStandardForm {d ℓ r : ℕ} [NeZero d] [NeZero ℓ] [
   simpa only [reindexPhysical_refl] using
     isInvariantUnderSymmetry_conjugation_standardFormTensorOfGates (Equiv.refl _) hu hv 1 1
       (by simpa using hur) (by simpa using hvr)
-private theorem isMPU_mulTensor {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
-    {W₁ : MPTensor (α × α) (Fin D₁)} {W₂ : MPTensor (α × α) (Fin D₂)}
-    (h₁ : IsMPU W₁) (h₂ : IsMPU W₂) : IsMPU (mulTensor W₁ W₂) := fun N hN ↦ by
-  rw [mpo_mulTensor]; exact Submonoid.mul_mem _ (h₁ N hN) (h₂ N hN)
 private theorem isInv_mulTensor {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
     {W₁ : MPTensor (α × α) (Fin D₁)} {W₂ : MPTensor (α × α) (Fin D₂)}
     (h₁ : IsInvariantUnderSymmetry (conjugationSymmetry α) W₁)
@@ -254,18 +250,18 @@ theorem multiplicative_realMPU_invariant_eq_onSiteCZ_interSiteCZ {G : Type*} [Co
   have hin := isMPU_standardFormTensorOfGates 1 czGate isUnitaryBetween_one_mat czGate_props.1
   have hiin := isInv_realStandardForm isUnitaryBetween_one_mat czGate_props.1 map_star_one_mat
     czGate_props.2.1
-  have h1 := χ.map_eq_of_mpo_eq (isMPU_mulTensor (isMPU_mulTensor hS hS') hon)
+  have h1 := χ.map_eq_of_mpo_eq (IsMPU.mulTensor (IsMPU.mulTensor hS hS') hon)
     (isInv_mulTensor (isInv_mulTensor hiS hiS') hion) hon hion fun N hN ↦ by
       have : NeZero N := ⟨hN.ne'⟩
       rw [mpo_mulTensor, mpo_mulTensor, mpo_physicalAdjointTensor_eq_conjTranspose,
         mpo_firstQubitRightShiftTensor, ← Matrix.star_eq_conjTranspose,
         Matrix.mem_unitaryGroup_iff.mp (Equiv.Perm.permMatrix_mem_unitaryGroup _), Matrix.one_mul]
-  have h2 := χ.map_eq_of_mpo_eq (isMPU_mulTensor (isMPU_mulTensor hS hon) hS')
+  have h2 := χ.map_eq_of_mpo_eq (IsMPU.mulTensor (IsMPU.mulTensor hS hon) hS')
     (isInv_mulTensor (isInv_mulTensor hiS hion) hiS') hin hiin
     mpo_firstQubitRightShift_conj_onSiteCZ
-  rw [χ.map_mul (isMPU_mulTensor hS hS') (isInv_mulTensor hiS hiS') hon hion,
+  rw [χ.map_mul (IsMPU.mulTensor hS hS') (isInv_mulTensor hiS hiS') hon hion,
     χ.map_mul hS hiS hS' hiS'] at h1
-  rw [χ.map_mul (isMPU_mulTensor hS hon) (isInv_mulTensor hiS hion) hS' hiS',
+  rw [χ.map_mul (IsMPU.mulTensor hS hon) (isInv_mulTensor hiS hion) hS' hiS',
     χ.map_mul hS hiS hon hion] at h2; rw [← h1, ← h2]; ac_rfl
 
 /-- Corollary: no multiplicative `ℂˣ`-valued invariant agrees with `det u` or `det v` on real
@@ -444,7 +440,7 @@ theorem not_exists_real_threeLayer_circuit_path_id_cz
     have hV1 := (det_eq_of_real_twoSite_mpo_eq (hU₁u 1) (hVu 1) (hDu.mul _ _ czGate_props.1)
       ((hQu.kronecker _ _ hPu).mul _ _ czGate_props.1) (hU₁r 1) (hVr 1)
       (by rw [Matrix.map_mul, hDr, czGate_props.2.1])
-      (by rw [Matrix.map_mul, czGate_props.2.1, map_star_kronecker, hQr, hPr]) fun N _ ↦ by
+      (by rw [Matrix.map_mul, czGate_props.2.1, Matrix.map_star_kronecker, hQr, hPr]) fun N _ ↦ by
         have h := congrArg (twoSiteUnshiftedLayer (N := N) (U₂ 1)ᴴ * ·) (h1 N)
         simp only [← Matrix.mul_assoc, twoSiteUnshiftedLayer_mul] at h
         rw [show (U₂ 1)ᴴ * U₂ 1 = 1 from (hU₂u 1).1, twoSiteUnshiftedLayer_one, Matrix.one_mul] at h
@@ -481,7 +477,7 @@ theorem not_exists_real_singleSpin_threeLayer_path_id_cz
     simpa [Matrix.conjTranspose_apply] using congrArg (starRingEnd ℂ) (congrFun (congrFun hr j) i)
   not_exists_real_threeLayer_circuit_path_id_cz hVc hU₁u hVu
     (fun p ↦ (hAu p).kronecker _ _ (hBu p)) hU₁r hVr
-    (fun p ↦ by rw [map_star_kronecker, hAr p, hBr p])
+    (fun p ↦ by rw [Matrix.map_star_kronecker, hAr p, hBr p])
     ((hAu 1).conjTranspose _) ((hBu 1).conjTranspose _) isUnitaryBetween_one_mat
     (hArH (hAr 1)) (hArH (hBr 1)) map_star_one_mat (fun _ _ h ↦ by simp [h])
     (by rw [Matrix.conjTranspose_kronecker, Matrix.mul_one]) h0 h1

@@ -48,10 +48,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (`defphase`, 
 1551); Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F.2.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
@@ -288,17 +284,6 @@ def FusionPointwiseNormalMPSGroundPath.toMultiBlock {r d : ℕ} {χ : Fin r → 
         (hGL.of_samePositiveMpvRay hRay),
       fun a _ ↦ singleBlockBiorthogonal (hBAct a)⟩
 
-private theorem normal_unital_simple_fixed' {d D : ℕ} [NeZero D] {A : MPSTensor d D}
-    (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A) :
-    Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1 ∧
-      (Kraus.mapLM A).charpoly.rootMultiplicity 1 = 1 := by
-  have hdim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1 :=
-    finrank_eigenspace_eq_one_of_irreducible_positive (Kraus.mapLM A) (Kraus.isPositiveMap_mapLM A)
-      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A (isIrreducibleFamily_of_isNormal A hA))
-      (r := 1) zero_le_one Matrix.PosDef.one (by simpa using Kraus.map_one_of_isUnital A hAU)
-  exact ⟨hdim, simple_fixedEigenvalue_of_unital_positive _ (Kraus.isPositiveMap_mapLM _)
-    (Kraus.map_one_of_isUnital _ hAU) hdim⟩
-
 /-- If the initial normal endpoint `A₀` (`D₀ > 0`) of a `FusionPointwiseNormalMPSGroundPath` is
 an eigenvector of `mpo (O a) N` with scalar eigenvalue `c a : ℂ` for all `N ≥ 2` (`χ a > 0`),
 then `c a` is automatically a nonnegative integer `m a : ℕ` and every ground-line representative
@@ -318,7 +303,7 @@ theorem FusionPointwiseNormalMPSGroundPath.exists_nat_multiplicity_const_of_scal
           mpo (O a) N *ᵥ (fun s : Fin N → Fin d ↦ mpv A s) =
             (m a : ℂ) • fun s ↦ mpv A s := by
   obtain ⟨B₀, hB₀, hB₀U, _, hRay⟩ := exists_unital_normal_of_normal hA₀
-  obtain ⟨_, hSimple⟩ := normal_unital_simple_fixed' hB₀ hB₀U
+  obtain ⟨_, hSimple⟩ := TNLean.MPS.MPOPointwiseGroundPathClass.normal_unital_simple_fixed hB₀ hB₀U
   have hm_ex : ∀ a, ∃ m : ℕ, c a = (m : ℂ) := fun a ↦ by
     have : NeZero (χ a) := ⟨(hχ a).ne'⟩
     exact exists_nat_eq_of_mpo_mulVec_mpv_eq_smul_ge_two (O a) B₀ hSimple (c a) fun N hN ↦

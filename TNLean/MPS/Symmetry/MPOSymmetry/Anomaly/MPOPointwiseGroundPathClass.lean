@@ -50,10 +50,6 @@ the interior MPS hypothesis altogether remains open; see
 * Fechisin–Bultinck–Cirac, arXiv:2502.20257, Section `sec:CZ`, line 3970.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter ManyBody MPOTensor MPOTensor.GroupFamily MPSTensor MPTensor ScalarCohomology
@@ -85,7 +81,7 @@ structure MPOPointwiseNormalMPSGroundPath {ι : Type*} {d : ℕ} {χ : ι → �
 
 /-! ### Private spectral and gauge lemmas -/
 
-private theorem normal_unital_simple_fixed {d D : ℕ} [NeZero D]
+theorem normal_unital_simple_fixed {d D : ℕ} [NeZero D]
     {A : MPSTensor d D} (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A) :
     Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1 ∧
       (Kraus.mapLM A).charpoly.rootMultiplicity 1 = 1 := by

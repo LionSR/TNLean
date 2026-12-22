@@ -27,8 +27,6 @@ verify all axioms directly on matrix-unit generators.
 * Molnár et al., arXiv:2204.05940v1, Section 4.
 -/
 
-set_option maxSynthPendingDepth 3
-
 open scoped Matrix BigOperators Kronecker TensorProduct
 open WithConv
 

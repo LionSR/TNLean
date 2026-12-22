@@ -70,12 +70,6 @@ variable {d D : ℕ}
 
 /-! ### Auxiliary Frobenius-trace, sum, and spectral identities -/
 
-private theorem trace_mul_conjTranspose_eq_sum_normSq {n : Type*} [Fintype n]
-    (M : Matrix n n ℂ) :
-    (M * Mᴴ).trace = ((∑ i : n, ∑ j : n, Complex.normSq (M i j) : ℝ) : ℂ) := by
-  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    Complex.star_def, Complex.mul_conj, Complex.ofReal_sum]
-
 private theorem eq_zero_of_trace_mul_conjTranspose_re_eq_zero {n : Type*} [Fintype n]
     {M : Matrix n n ℂ} (hM : (M * Mᴴ).trace.re = 0) : M = 0 := by
   rw [trace_mul_conjTranspose_eq_sum_normSq, Complex.ofReal_re] at hM
@@ -114,10 +108,6 @@ private theorem trace_pow_conj_unitary {n : Type*} [Fintype n] [DecidableEq n]
 private theorem sum_kronecker_left {ι m n : Type*} [Fintype ι]
     (P : Matrix m m ℂ) (Q : ι → Matrix n n ℂ) : P ⊗ₖ (∑ i, Q i) = ∑ i, P ⊗ₖ Q i := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.mul_sum]
-
-private theorem list_ofFn_prod_const_local {n : Type*} [Fintype n] [DecidableEq n]
-    (N : ℕ) (M : Matrix n n ℂ) : (List.ofFn fun _ : Fin N ↦ M).prod = M ^ N := by
-  rw [List.ofFn_const, List.prod_replicate]
 
 private theorem sum_perm_blocking {α : Type*} [Fintype α] [DecidableEq α]
     (p q : α × α) (g : α → α → α → α → α → ℂ) :
@@ -798,7 +788,7 @@ theorem exists_isotropic_isPEPSBoundaryRFP_isRowTransferFixedPoint :
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.pos_iff_ne_zero.mp hN)
     have hdiag := congrFun (congrFun h0 (fun _ ↦ 0)) (fun _ ↦ 0)
     rw [MPOTensor.mpo_apply, MPOTensor.mpoMatrixEntry, MPOTensor.evalWord_ofFn,
-      list_ofFn_prod_const_local, hE0_pow, Matrix.trace_smul, smul_eq_mul, hE0_tr, mul_one] at hdiag
+      list_ofFn_prod_const, hE0_pow, Matrix.trace_smul, smul_eq_mul, hE0_tr, mul_one] at hdiag
     exact pow_ne_zero k (by norm_num : (1 / 2 : ℂ) ≠ 0) hdiag
   exact ⟨A, U, V, B, hswap, hRFP, hB_idem, fun N hN ↦ ⟨hfix.1 N hN, hmpo_ne N hN⟩, hfix.2⟩
 
@@ -886,7 +876,7 @@ theorem exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint :
     intro h0
     have hdiag := congrFun (congrFun h0 (fun _ ↦ 0)) (fun _ ↦ 0)
     rw [MPOTensor.mpo_apply, MPOTensor.mpoMatrixEntry, MPOTensor.evalWord_ofFn,
-      list_ofFn_prod_const_local, hE0, smul_pow, one_pow, Matrix.trace_smul, Matrix.trace_one,
+      list_ofFn_prod_const, hE0, smul_pow, one_pow, Matrix.trace_smul, Matrix.trace_one,
       Fintype.card_fin, smul_eq_mul] at hdiag
     exact mul_ne_zero (pow_ne_zero N (by norm_num : (1 / 2 : ℂ) ≠ 0))
       (by norm_num : ((4 : ℕ) : ℂ) ≠ 0) hdiag

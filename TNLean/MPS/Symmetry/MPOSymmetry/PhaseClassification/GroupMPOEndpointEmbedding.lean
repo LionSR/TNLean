@@ -24,10 +24,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, Sections 3 and 5 
 lines 538–548, 640–761, 1255–1264, and 1582–1689).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open ManyBody MPOTensor MPOTensor.GroupFamily MPTensor ScalarCohomology
@@ -341,9 +337,6 @@ theorem EndpointFusionEmbedding.exists_actionData_lSymbol_eq {G : Type} [Group G
 
 /-! ### Left and right endpoint embeddings into `arbitraryPhysicalMixedMPO` -/
 
-private lemma castAdd_ne_natAdd {m n : ℕ} (a : Fin m) (b : Fin n) :
-    Fin.castAdd n a ≠ Fin.natAdd m b := fun h => by have := congrArg Fin.val h; simp at this; omega
-
 private lemma kronId_coordIncl_mul {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)
     (M : Matrix (Fin (χ₀ * D)) (Fin n) ℂ) (α : Fin χ) (i : Fin D) (k : Fin n) :
     (kronId (Matrix.coordinateInclusion e) D * M) (finProdFinEquiv (α, i)) k =
@@ -405,7 +398,7 @@ theorem mixedEndpointMPO_act_left {B₀ : MPSTensor (D₀ * D₀) D₀}
     simpa only [Matrix.sum_apply, Matrix.mul_apply] using hlet
   all_goals simp only [mixedEndpointMPOLetter, Matrix.zero_apply, mul_zero, zero_mul,
     Finset.sum_const_zero, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
-    (castAdd_ne_natAdd _ _).symm, ↓reduceIte]
+    (Fin.castAdd_ne_natAdd _ _).symm, ↓reduceIte]
 
 /-- Action of `mixedEndpointMPO` on the right embedded tensor `mixedEndpointRightTensor B₁ D₀`
 restricts to the right virtual coordinate summand `Fin.natAddEmb`.
@@ -440,7 +433,7 @@ theorem mixedEndpointMPO_act_right {B₁ : MPSTensor (D₁ * D₁) D₁}
     simpa only [Matrix.sum_apply, Matrix.mul_apply] using hlet
   all_goals simp only [mixedEndpointMPOLetter, Matrix.zero_apply, mul_zero, zero_mul,
     Finset.sum_const_zero, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
-    castAdd_ne_natAdd, ↓reduceIte]
+    Fin.castAdd_ne_natAdd, ↓reduceIte]
 end
 
 private theorem mixedFusionAnalysis_restrict_left {χ₀a χ₀b χ₀c χ₁a χ₁b χ₁c : ℕ}
@@ -458,7 +451,7 @@ private theorem mixedFusionAnalysis_restrict_left {χ₀a χ₀b χ₀c χ₁a �
   rw [Finset.sum_eq_single (Fin.castAdd χ₁c r) (fun _ _ hj => by simp [hj]) (by simp)]
   simp only [↓reduceIte, star_one, one_mul, ← finSumFinEquiv_apply_left, Equiv.symm_apply_apply]
   rcases a with a | a <;> rcases b with b | b <;>
-    simp [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right, (castAdd_ne_natAdd _ _).symm]
+    simp [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right, (Fin.castAdd_ne_natAdd _ _).symm]
 
 private theorem mixedFusionAnalysis_restrict_right {χ₀a χ₀b χ₀c χ₁a χ₁b χ₁c : ℕ}
     (V₀ : Matrix (Fin χ₀c) (Fin (χ₀a * χ₀b)) ℂ) (V₁ : Matrix (Fin χ₁c) (Fin (χ₁a * χ₁b)) ℂ) :
@@ -475,7 +468,7 @@ private theorem mixedFusionAnalysis_restrict_right {χ₀a χ₀b χ₀c χ₁a 
   rw [Finset.sum_eq_single (Fin.natAdd χ₀c r) (fun _ _ hj => by simp [hj]) (by simp)]
   simp only [↓reduceIte, star_one, one_mul, ← finSumFinEquiv_apply_right, Equiv.symm_apply_apply]
   rcases a with a | a <;> rcases b with b | b <;>
-    simp [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right, castAdd_ne_natAdd]
+    simp [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right, Fin.castAdd_ne_natAdd]
 
 section MixedEndpointEmbeddings
 

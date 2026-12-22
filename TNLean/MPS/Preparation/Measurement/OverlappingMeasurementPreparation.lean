@@ -369,7 +369,7 @@ theorem exists_blockIsometryState_eq_smul {D b : ℕ} {Dj : Fin b → ℕ}
 
 /-! ### Error `ε` in depth `O(log(N/ε))` -/
 
-private lemma one_sub_norm_inner_self_le {N : ℕ} {v : MPVSpace (Fin d) N} {ε : ℝ}
+lemma one_sub_norm_inner_self_le {N : ℕ} {v : MPVSpace (Fin d) N} {ε : ℝ}
     (hε : 0 < ε) (hv : ‖v‖ = 1) : 1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := by
   rw [inner_self_eq_norm_sq_to_K, hv]
   norm_num [hε.le]

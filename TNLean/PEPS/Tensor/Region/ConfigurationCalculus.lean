@@ -517,12 +517,6 @@ theorem not_boundary_of_not_incident (R : Finset V) {e : Edge G}
       (G := G) R e :=
   fun hb => h (ManyBody.isRegionBoundaryEdge_touches (G := G) R hb)
 
-omit [Fintype V] [DecidableRel G.Adj] in
-/-- An edge crossing the boundary of `R` is incident to `R`. -/
-theorem incident_of_boundary (R : Finset V) {e : Edge G}
-    (h : ManyBody.IsRegionBoundaryEdge (G := G) R e) : ManyBody.IsRegionIncidentEdge (G := G) R e :=
-  ManyBody.isRegionBoundaryEdge_touches (G := G) R h
-
 /-- The free virtual indices of an agreeing pair: on a region-incident interior
 edge the complement value, on an edge away from `R` the region value. These are
 the indices left free once the merged configuration and the boundary agreement
@@ -570,7 +564,8 @@ theorem regionFiber_card (A : Tensor G d) (R : Finset V) (η : VirtualConfig A) 
       · -- The reconstructed pair agrees on every boundary edge.
         funext f
         simp only [regionBoundaryLabel_apply, regionFiberPair]
-        rw [dite_eq_left (incident_of_boundary (G := G) R f.property), dite_eq_left f.property]
+        rw [dite_eq_left (ManyBody.isRegionBoundaryEdge_touches (G := G) R f.property),
+          dite_eq_left f.property]
       · -- The reconstructed pair merges back to `η`.
         funext e
         by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) R e
@@ -602,7 +597,7 @@ theorem regionFiber_card (A : Tensor G d) (R : Finset V) (η : VirtualConfig A) 
         by_cases hb : ManyBody.IsRegionBoundaryEdge (G := G) R e
         · rw [dite_eq_left hb]
           -- On a boundary edge the agreement and the merge identity force `p.2 e = η e`.
-          have hinc := incident_of_boundary (G := G) R hb
+          have hinc := ManyBody.isRegionBoundaryEdge_touches (G := G) R hb
           have h1 := hmerge' e
           rw [regionMerge_of_incident (G := G) A R p hinc] at h1
           have h2 := hagree' ⟨e, hb⟩

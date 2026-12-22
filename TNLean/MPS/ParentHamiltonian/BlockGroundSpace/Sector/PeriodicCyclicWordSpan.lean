@@ -43,10 +43,6 @@ From this cyclic word-span equality and left-canonical normalization, we establi
   Cirac*, Annales Henri Poincaré (2026), DOI 10.1007/s00023-026-01728-6.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open scoped Matrix BigOperators

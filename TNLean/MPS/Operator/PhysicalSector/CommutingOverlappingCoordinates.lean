@@ -59,7 +59,7 @@ Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines 1599--1605;
 Beigi, J. Phys. A 45 (2012) 025306, Lemma 2.1 (`lem:comm`), pages 2--3. -/
 def threeSiteOverlappingEquiv (n : Type*) :
     (Fin 3 → n) ≃ ((n × n) × n) :=
-  (_root_.finThreeArrowEquiv n).trans (Equiv.prodAssoc n n n).symm
+  (finThreeArrowEquiv n).trans (Equiv.prodAssoc n n n).symm
 
 /-- A two-site bond written on the product of its two physical indices.
 

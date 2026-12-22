@@ -378,8 +378,6 @@ private theorem castVector_framesRef {L q : ℕ} [NeZero q]
   subst h
   rfl
 
-set_option maxHeartbeats 400000 in
--- The assembled protocol is compared with its chain of stages field by field.
 /-- **A protocol from a bounded trajectory of sheets.** Let `L ≥ 2` and `L ≤ 2 ^ k < 2 L`, let
 `‖Ω‖ = 1`, and let `st t` be lists of encoded frames on the parties of the hierarchy of
 `[0, 2 ^ k] ^ 2`, read at the cell centers, such that:

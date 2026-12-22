@@ -135,12 +135,10 @@ def tripleUDUTable : Fin 3 × Fin 3 → Matrix (Fin 8) (Fin 8) EisensteinInt
        ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 1⟩]
   | (2, 2) => 0
 
-set_option maxRecDepth 8000 in
 /-- The letters of `(U U) U` are the explicit table `tripleUUUTable`. -/
 theorem tripleUUUEis_eq_table : ∀ a, tripleUUUEis a = tripleUUUTable a := by
   decide +kernel
 
-set_option maxRecDepth 8000 in
 /-- The letters of `(U U†) U` are the explicit table `tripleUDUTable`. -/
 theorem tripleUDUEis_eq_table : ∀ a, tripleUDUEis a = tripleUDUTable a := by
   decide +kernel

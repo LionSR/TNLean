@@ -41,10 +41,6 @@ bond-dimension-1 closure theorem without `IsFusionRing`:
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open scoped Matrix BigOperators Kronecker TensorProduct
 open MPTensor
 open MPSTensor (BlocksNotGaugePhaseEquiv)
@@ -60,19 +56,17 @@ namespace MPSTensor.MPOSymmetry
 
 section BondOneProperties
 
-private theorem fin1_eq_zero (x : Fin 1) : x = 0 := Fin.ext (by omega)
-
 private theorem isNormal_bondOne_of_eq_one {α : Type*} {A : MPTensor α (Fin 1)}
     (i₀ : α) (hi₀ : A i₀ 0 0 = 1) : Kraus.IsNormal A := by
   refine Kraus.IsInjective.isNormal (Submodule.eq_top_of_forall_single_mem _ fun p q ↦ ?_)
   refine Submodule.subset_span ⟨i₀, ?_⟩
   ext u v
-  rw [fin1_eq_zero u, fin1_eq_zero v, fin1_eq_zero p, fin1_eq_zero q, hi₀,
+  rw [Fin.eq_zero u, Fin.eq_zero v, Fin.eq_zero p, Fin.eq_zero q, hi₀,
     Matrix.single_apply_same]
 
 private theorem conj_bondOne_apply (X : GL (Fin 1) ℂ) (M : Matrix (Fin 1) (Fin 1) ℂ) :
     X.val * M * X⁻¹.val = M := by
-  ext u v; rw [fin1_eq_zero u, fin1_eq_zero v]
+  ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]
   have hmul : X.val 0 0 * X⁻¹.val 0 0 = 1 := by
     simpa [Matrix.mul_apply] using congrFun (congrFun X.mul_inv 0) 0
   simp only [Matrix.mul_apply, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
@@ -113,8 +107,8 @@ def projectorFusionN (a b c : Fin 2) : ℕ :=
 theorem projectorState_isBlockScalarPhysicalGram :
     IsBlockScalarPhysicalGram projectorState (fun _ ↦ 1) := by
   refine ⟨fun _ ↦ one_pos, fun x y a b u v ↦ ?_⟩
-  rw [fin1_eq_zero x, fin1_eq_zero y, fin1_eq_zero a, fin1_eq_zero b, fin1_eq_zero u,
-    fin1_eq_zero v]
+  rw [Fin.eq_zero x, Fin.eq_zero y, Fin.eq_zero a, Fin.eq_zero b, Fin.eq_zero u,
+    Fin.eq_zero v]
   simp [projectorState]
 
 /-- `projectorMPO` obeys `IsPeriodicAdjointFamily projectorMPO id`. -/
@@ -123,7 +117,7 @@ theorem projectorMPO_isPeriodicAdjointFamily :
   intro a L _
   have hphys (i j : Fin 2) :
       physicalAdjointTensor (projectorMPO a) (i, j) = projectorMPO a (i, j) := by
-    ext u v; rw [fin1_eq_zero u, fin1_eq_zero v]
+    ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]
     fin_cases a <;> fin_cases i <;> fin_cases j <;> simp [physicalAdjointTensor, projectorMPO]
   have hm := MPOTensor.mpo_eq_of_conj (M := projectorMPO a)
     (N := physicalAdjointTensor (projectorMPO a))
@@ -164,7 +158,7 @@ private theorem projectorMPO_fusion (a b : Fin 2) :
     have hN0 : projectorFusionN a b c₀ = 1 := by simp [projectorFusionN, c₀]
     rw [Fintype.sum_sigma, Finset.sum_eq_single c₀]
     · rw [Finset.sum_eq_single (⟨0, by omega⟩ : Fin (projectorFusionN a b c₀))]
-      · ext u v; rw [fin1_eq_zero u, fin1_eq_zero v]
+      · ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]
         simp only [MPOTensor.mulTensor_apply, Matrix.submatrix_apply, Matrix.one_mul,
           Matrix.mul_one, Fin.sum_univ_two]
         fin_cases a <;> fin_cases b <;> fin_cases i <;> fin_cases j <;>
@@ -181,9 +175,9 @@ private theorem projectorMPO_action (a : Fin 2) (x : Fin 1) :
   retract _ := Matrix.one_mul 1
   orthogonal q₁ q₂ hq := by
     rcases q₁ with ⟨y₁, μ₁⟩; rcases q₂ with ⟨y₂, μ₂⟩
-    exact absurd (by rw [fin1_eq_zero y₁, fin1_eq_zero y₂, fin1_eq_zero μ₁, fin1_eq_zero μ₂]) hq
+    exact absurd (by rw [Fin.eq_zero y₁, Fin.eq_zero y₂, Fin.eq_zero μ₁, Fin.eq_zero μ₂]) hq
   letter i := by
-    ext u v; rw [fin1_eq_zero u, fin1_eq_zero v]
+    ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]
     simp only [Fintype.sum_sigma, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton,
       MPOTensor.actTensor_apply, Matrix.submatrix_apply, Matrix.one_mul, Matrix.mul_one,
       Fin.sum_univ_two]
@@ -211,20 +205,20 @@ def projectorFusionBase : JointMixedFusionBase 2 1 2 2 (fun _ ↦ 1) (fun _ ↦ 
   hL := fun _ _ _ _ ↦ rfl
   dual := id; unit := 0; hχ₀_unit := rfl; hχ₁_unit := rfl
   hO₀_unit := fun i j ↦ by
-    ext u v; rw [fin1_eq_zero u, fin1_eq_zero v]; fin_cases i <;> fin_cases j <;>
+    ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]; fin_cases i <;> fin_cases j <;>
       simp [projectorMPO]
   hO₁_unit := fun i j ↦ by
-    ext u v; rw [fin1_eq_zero u, fin1_eq_zero v]; fin_cases i <;> fin_cases j <;>
+    ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]; fin_cases i <;> fin_cases j <;>
       simp [projectorMPO]
-  hM_unit := fun x y ↦ by rw [fin1_eq_zero x, fin1_eq_zero y]; simp
+  hM_unit := fun x y ↦ by rw [Fin.eq_zero x, Fin.eq_zero y]; simp
   hVA₀_unit := fun _ _ r' k α ↦ by
-    rw [fin1_eq_zero r', fin1_eq_zero k, fin1_eq_zero α]; rfl
+    rw [Fin.eq_zero r', Fin.eq_zero k, Fin.eq_zero α]; rfl
   hWA₀_unit := fun _ _ α k r' ↦ by
-    rw [fin1_eq_zero r', fin1_eq_zero k, fin1_eq_zero α]; rfl
+    rw [Fin.eq_zero r', Fin.eq_zero k, Fin.eq_zero α]; rfl
   hVA₁_unit := fun _ _ r' k α ↦ by
-    rw [fin1_eq_zero r', fin1_eq_zero k, fin1_eq_zero α]; rfl
+    rw [Fin.eq_zero r', Fin.eq_zero k, Fin.eq_zero α]; rfl
   hWA₁_unit := fun _ _ α k r' ↦ by
-    rw [fin1_eq_zero r', fin1_eq_zero k, fin1_eq_zero α]; rfl
+    rw [Fin.eq_zero r', Fin.eq_zero k, Fin.eq_zero α]; rfl
   hDistinct := blocksNotGaugePhaseEquiv_jointMixedMPO_of_left _ _ _ _ _ _
     (fun a ↦ isNormal_bondOne_of_eq_one (0, 0) (by fin_cases a <;> simp [projectorMPO]))
     fun a b hab _ hGP ↦ by
@@ -254,25 +248,25 @@ private def projectorDualGauge (w : Fin 1 → ℝ) (hw : ∀ x, 0 < w x) (a : Fi
   hGH₁ := Matrix.one_mul 1; hHG₁ := Matrix.one_mul 1
   hT₀ := fun i j ↦ by
     rw [Matrix.one_mul, Matrix.mul_one]
-    ext u v; rw [fin1_eq_zero u, fin1_eq_zero v]
+    ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]
     fin_cases a <;> fin_cases i <;> fin_cases j <;> simp [physicalAdjointTensor, projectorMPO]
   hT₁ := fun i j ↦ by
     rw [Matrix.one_mul, Matrix.mul_one]
-    ext u v; rw [fin1_eq_zero u, fin1_eq_zero v]
+    ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]
     fin_cases a <;> fin_cases i <;> fin_cases j <;> simp [physicalAdjointTensor, projectorMPO]
   hW₀ := fun _ _ μ α r' k ↦ by
-    rw [fin1_eq_zero α, fin1_eq_zero r', fin1_eq_zero k, fin1_eq_zero μ]; simp [Matrix.one_apply]
+    rw [Fin.eq_zero α, Fin.eq_zero r', Fin.eq_zero k, Fin.eq_zero μ]; simp [Matrix.one_apply]
   hW₁ := fun _ _ μ α r' k ↦ by
-    rw [fin1_eq_zero α, fin1_eq_zero r', fin1_eq_zero k, fin1_eq_zero μ]; simp [Matrix.one_apply]
+    rw [Fin.eq_zero α, Fin.eq_zero r', Fin.eq_zero k, Fin.eq_zero μ]; simp [Matrix.one_apply]
   hV₀ := fun _ _ μ β l s' ↦ by
-    rw [fin1_eq_zero β, fin1_eq_zero l, fin1_eq_zero s', fin1_eq_zero μ]; simp [Matrix.one_apply]
+    rw [Fin.eq_zero β, Fin.eq_zero l, Fin.eq_zero s', Fin.eq_zero μ]; simp [Matrix.one_apply]
   hV₁ := fun _ _ μ β l s' ↦ by
-    rw [fin1_eq_zero β, fin1_eq_zero l, fin1_eq_zero s', fin1_eq_zero μ]; simp [Matrix.one_apply]
+    rw [Fin.eq_zero β, Fin.eq_zero l, Fin.eq_zero s', Fin.eq_zero μ]; simp [Matrix.one_apply]
   hMN₀₁ := fun y x ↦ by
-    rw [fin1_eq_zero x, fin1_eq_zero y, div_self (hw 0).ne']
+    rw [Fin.eq_zero x, Fin.eq_zero y, div_self (hw 0).ne']
     simp [Matrix.transpose_one]
   hMN₁₀ := fun y x ↦ by
-    rw [fin1_eq_zero x, fin1_eq_zero y, div_self (hw 0).ne']
+    rw [Fin.eq_zero x, Fin.eq_zero y, div_self (hw 0).ne']
     simp [Matrix.transpose_one]
 
 /-- `JointMixedFusionData` on `projectorFusionBase` for any positive weight
@@ -547,7 +541,7 @@ theorem nonunitaryZ2FamilyMPO_fusion_and_action :
     · have hN0 : z2FusionN a b (a + b) = 1 := by simp [z2FusionN]
       rw [Fintype.sum_sigma, Finset.sum_eq_single (a + b)]
       · rw [Finset.sum_eq_single (⟨0, by omega⟩ : Fin (z2FusionN a b (a + b)))]
-        · ext u v; rw [fin1_eq_zero u, fin1_eq_zero v]
+        · ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]
           simp only [MPOTensor.mulTensor_apply, Matrix.submatrix_apply, Matrix.one_mul,
             Matrix.mul_one, Fin.sum_univ_two]
           fin_cases a <;> fin_cases b <;> fin_cases i <;> fin_cases j <;>
@@ -560,9 +554,9 @@ theorem nonunitaryZ2FamilyMPO_fusion_and_action :
       · intro h; exact (h (Finset.mem_univ _)).elim
   · intro a x
     refine ⟨fun _ ↦ Matrix.one_mul 1, fun ⟨y₁, μ₁⟩ ⟨y₂, μ₂⟩ hq ↦
-      absurd (by rw [fin1_eq_zero y₁, fin1_eq_zero y₂, fin1_eq_zero μ₁, fin1_eq_zero μ₂]) hq,
+      absurd (by rw [Fin.eq_zero y₁, Fin.eq_zero y₂, Fin.eq_zero μ₁, Fin.eq_zero μ₂]) hq,
       fun i ↦ ?_⟩
-    ext u v; rw [fin1_eq_zero u, fin1_eq_zero v]
+    ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]
     simp only [Fintype.sum_sigma, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton,
       MPOTensor.actTensor_apply, Matrix.submatrix_apply, Matrix.one_mul, Matrix.mul_one,
       Fin.sum_univ_two]
@@ -604,7 +598,7 @@ theorem not_isPeriodicAdjointFamily_of_nonAdjointClosed_unitary_mpo :
       MPOTensor.IsPeriodicAdjointFamily nonAdjointClosedUnitaryMPO dual := by
   refine ⟨fun a i j ↦ ?_, fun a ↦ isNormal_bondOne_of_eq_one (0, 0)
     (by fin_cases a <;> simp [nonAdjointClosedUnitaryMPO]), ?_, ?_⟩
-  · ext u v; rw [fin1_eq_zero u, fin1_eq_zero v]
+  · ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]
     simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.univ_unique,
       Fin.default_eq_zero, Finset.sum_singleton, Fin.sum_univ_two]
     fin_cases a <;> fin_cases i <;> fin_cases j <;>

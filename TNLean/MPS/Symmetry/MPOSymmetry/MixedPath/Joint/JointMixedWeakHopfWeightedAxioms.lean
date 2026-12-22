@@ -19,8 +19,6 @@ C\*-weak-Hopf axioms via `JointMixedFusionData.weakHopfAxioms_of_oneSiteIsometry
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B.
 -/
 
-set_option maxSynthPendingDepth 3
-
 open scoped Matrix BigOperators Kronecker TensorProduct ComplexOrder
 open MPTensor
 open MPOTensor (physicalAdjointTensor)

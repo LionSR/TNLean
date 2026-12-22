@@ -236,7 +236,6 @@ def fibActSynthesis (a x y : Fin 2) (_ : Fin (fibMult a x y)) :
     Matrix (Fin (fibBlockDim a * fibNimDim x)) (Fin (fibNimDim y)) ℂ :=
   complexOfGolden (fibActSynthesisGolden a x y)
 
-set_option maxRecDepth 8000 in
 /-- **Exact fusion trees.** For every pair of labels, the product `O_a O_b` of Fibonacci
 operator blocks is the exact sum of its blocks `O_c`, with multiplicity `N_{ab}^c`.
 Source: arXiv:2203.12563, `fusiontensors`, `eq:orthoW`, lines 361–391. -/
@@ -260,7 +259,6 @@ theorem isBiorthogonalDecomposition_fibFusion (a b : Fin 2) :
     (fun q : (c : Fin 2) × Fin (fibMult a b c) ↦ fibFusionSynthesisGolden a b q.1)
     ?_ ?_ ?_ <;> fin_cases a <;> fin_cases b <;> decide +kernel
 
-set_option maxRecDepth 8000 in
 /-- **Exact action trees.** For every label `a` and every block `x`, the action `O_a · A_x`
 is the exact sum of the blocks `A_y`, with multiplicity `M_{a,x}^y = N_{ax}^y`: `1 · x = x`,
 `τ · x_1 = x_τ` and `τ · x_τ = x_1 + x_τ`. Source: arXiv:2203.12563, `fusiontensors2`,

@@ -11,7 +11,8 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.BlockInjectivePhaseCa
 
 Provides the three intermediate results supporting `MultiBlockUnconditionalPhaseClassification`:
 
-1. `multiBlock_unit_mult_eq_one_and_offdiag_zero`: for a bond-dimension-1 unit MPO channel
+1. `MPSTensor.MPOSymmetry.block_unit_mult_eq_one_and_offdiag_zero`: for a
+   bond-dimension-1 unit MPO channel
    (`χ = 1`) admitting a diagonal action index `m_e x : Fin (M x x)` on every block `x`, the
    action multiplicities satisfy `M x x = 1` and `M x y = 0` for `y ≠ x`.
 2. `isMultiBlockGroundSpace_parent_rotatePhysical_isometry`: isometric physical embedding `E`
@@ -26,10 +27,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (`defphase`, 
 1240–1331, 1582–1777).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open ManyBody ManyBody.Interaction MPOTensor MPSTensor MPTensor
@@ -38,41 +35,6 @@ open scoped BigOperators Matrix ComplexOrder
 namespace MPSTensor.MPOSymmetry
 
 section DualGaugeReduction
-
-/-- For a bond-dimension-`1` MPO channel (`χ = 1`) admitting at least one diagonal action channel
-`m_e x : Fin (M x x)` on every block `x : Fin s` with positive bond dimensions `∀ x, 0 < D x`,
-exact biorthogonal decomposition forces `M x x = 1` and `M x y = 0` for all `y ≠ x`. -/
-theorem multiBlock_unit_mult_eq_one_and_offdiag_zero {d s χ : ℕ} {D : Fin s → ℕ}
-    {M : Fin s → Fin s → ℕ} {O : MPOTensor d χ} {A : ∀ x : Fin s, MPSTensor d (D x)}
-    {V : ∀ x y, Fin (M x y) → Matrix (Fin (D y)) (Fin (χ * D x)) ℂ}
-    {W : ∀ x y, Fin (M x y) → Matrix (Fin (χ * D x)) (Fin (D y)) ℂ}
-    (hD : ∀ x, 0 < D x) (hχ : χ = 1) (m_e : ∀ x, Fin (M x x))
-    (h : ∀ x, IsBiorthogonalDecomposition (actTensor O (A x))
-      (fun q : (y : Fin s) × Fin (M x y) ↦ A q.1) (fun q ↦ V x q.1 q.2) (fun q ↦ W x q.1 q.2))
-    (x : Fin s) : M x x = 1 ∧ ∀ y : Fin s, y ≠ x → M x y = 0 := by
-  let f : (Fin (χ * D x) → ℂ) →ₗ[ℂ] ((q : (y : Fin s) × Fin (M x y)) → Fin (D q.1) → ℂ) :=
-    { toFun := fun v q r ↦ (V x q.1 q.2 *ᵥ v) r
-      map_add' := fun _ _ ↦ by ext q r; simp [Matrix.mulVec_add]
-      map_smul' := fun _ _ ↦ by ext q r; simp [Matrix.mulVec_smul] }
-  have hsurj : Function.Surjective f := fun w ↦
-    ⟨∑ q : (y : Fin s) × Fin (M x y), W x q.1 q.2 *ᵥ w q, by
-      ext ⟨y, μ⟩ r; change (V x y μ *ᵥ ∑ q, W x q.1 q.2 *ᵥ w q) r = w ⟨y, μ⟩ r
-      rw [Matrix.mulVec_sum, Finset.sum_apply, Finset.sum_eq_single ⟨y, μ⟩ (fun q _ hq ↦ by
-        rw [Matrix.mulVec_mulVec, (h x).orthogonal ⟨y, μ⟩ q hq.symm, Matrix.zero_mulVec]; rfl)
-        (by simp), Matrix.mulVec_mulVec, (h x).retract ⟨y, μ⟩, Matrix.one_mulVec]⟩
-  have hle := LinearMap.finrank_le_finrank_of_surjective hsurj
-  simp only [Module.finrank_pi, Module.finrank_pi_fintype, Fintype.card_fin,
-    Fintype.sum_sigma, Finset.sum_const, Finset.card_univ, smul_eq_mul] at hle
-  rw [hχ, one_mul, ← Finset.add_sum_erase Finset.univ (fun y ↦ M x y * D y) (Finset.mem_univ x)]
-    at hle
-  have hMxx : M x x = 1 := le_antisymm
-    (Nat.le_of_mul_le_mul_right (by simpa [one_mul] using le_trans (Nat.le_add_right _ _) hle)
-      (hD x)) (Nat.zero_lt_of_lt (m_e x).isLt)
-  refine ⟨hMxx, fun y hyx ↦ ?_⟩
-  rw [hMxx, one_mul] at hle
-  have hsum0 : ∑ z ∈ Finset.univ.erase x, M x z * D z = 0 := by omega
-  exact (Nat.mul_eq_zero.mp ((Finset.sum_eq_zero_iff.mp hsum0) y
-    (Finset.mem_erase.mpr ⟨hyx, Finset.mem_univ y⟩))).resolve_right (hD y).ne'
 
 /-- Under `0 < s`, positive bond dimensions `∀ x, 0 < D x`, simultaneous one-site spanning
 `WordTupleSpanTop A 1`, and an isometric physical embedding `E` (`Eᴴ * E = 1`), the embedded
@@ -285,7 +247,7 @@ theorem exists_dualBlockEndpointGaugeData_of_unitaryActionLMatrixGaugeEquiv
       (actionLMatrix_actionRegauge WF₁ VA₁ WA₁ Gg a b c x y z i j k μ).symm)
   refine ⟨VA₁', WA₁', hA₁', hL', ⟨fun a ↦ ?_⟩⟩
   have hme : ∀ x, M e x x = 1 ∧ ∀ y, y ≠ x → M e x y = 0 :=
-    fun x ↦ multiBlock_unit_mult_eq_one_and_offdiag_zero hD₁ he₁ m_e (hA₁ e) x
+    fun x ↦ block_unit_mult_eq_one_and_offdiag_zero hD₁ he₁ m_e (hA₁ e) x
   have huniq_e : ∀ x (ν : Fin (M e x x)), ν = m_e x :=
     fun x ν ↦ Fin.ext (by have := (hme x).1; omega)
   let ue_fn : Fin s → ℂ :=

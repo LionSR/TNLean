@@ -59,9 +59,6 @@ open MPTensor
 
 section SupportPeriodicDecomposition
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 open scoped Matrix
 
 namespace MPSTensor
@@ -153,9 +150,6 @@ Appendix C, lines 2653–2717. It does not derive a transfer spectral bound from
 a physical Hamiltonian gap.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 open scoped Matrix
 
 private theorem finrank_ker_traceAdjointMap_eq
@@ -224,9 +218,6 @@ auxiliary preparation and spectral consequences and does not derive stationary s
 from a physical Hamiltonian path.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 open scoped Matrix ComplexOrder
 
 namespace MPSTensor
@@ -406,10 +397,6 @@ arXiv:quant-ph/0608197, proof of the TI canonical-form theorem,
 estimates for the explicit triangular corner used in that trace decomposition.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open scoped Matrix BigOperators Matrix.Norms.Operator
 
 attribute [local instance]
@@ -581,9 +568,6 @@ assert exact equality of the full and retained finite-ring rays, or deduce
 transfer contraction from a physical Hamiltonian gap.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 open scoped Matrix ComplexOrder Topology
 open Filter
 
@@ -676,9 +660,6 @@ are explicit hypotheses. No physical-gap implication or exact equality of
 ambient and supported finite-ring rays is asserted.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 open scoped Matrix ComplexOrder Topology
 open Filter
 

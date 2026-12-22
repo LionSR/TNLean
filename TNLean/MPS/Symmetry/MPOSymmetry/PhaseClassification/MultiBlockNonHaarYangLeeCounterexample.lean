@@ -32,10 +32,6 @@ Source: Etingof–Nikshych–Ostrik, *On fusion categories* (2005), §2; Garre-R
 `arXiv:2203.12563v3`, §3 (lines 517–605).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor

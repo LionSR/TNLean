@@ -20,10 +20,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`coupledpent
 Etingof–Nikshych–Ostrik 2005, Thm. 2.28.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor
@@ -212,7 +208,7 @@ theorem sigmaBlockDiag_one {ι : Type*} [DecidableEq ι] {α : ι → Type*}
   · subst hi; simp
   · simp [hi]
 
-private theorem sigmaBlockDiag_mul {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem sigmaBlockDiag_mul {ι : Type*} [Fintype ι] [DecidableEq ι]
     {α β γ : ι → Type*} [∀ i, Fintype (β i)]
     (A : ∀ i, Matrix (α i) (β i) ℂ) (B : ∀ i, Matrix (β i) (γ i) ℂ) :
     sigmaBlockDiag A *ₘ sigmaBlockDiag B = sigmaBlockDiag (fun i ↦ A i *ₘ B i) := by
@@ -250,7 +246,7 @@ theorem fiberDiagMat_one {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
   · subst hc; by_cases hb : b₁ = b₂ <;> simp [hz, hb]
   · simp [hz, hc]
 
-private theorem fiberDiagMat_mul {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
+theorem fiberDiagMat_mul {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
     {α : ι → κ → Type*} {β : κ → Type*}
     [∀ z c, Fintype (α z c)] [∀ c, Fintype (β c)] [∀ c, DecidableEq (β c)]
     (A B : ∀ c : κ, Matrix ((z : ι) × α z c) ((z : ι) × α z c) ℂ) :

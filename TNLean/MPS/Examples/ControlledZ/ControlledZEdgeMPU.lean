@@ -32,10 +32,6 @@ The three-site-blocked conjugation of 2-local translation-invariant Hamiltonians
 * Franco Rubio–Bochniak–Cirac, arXiv:2502.20257, line 3970.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open ManyBody MPOTensor MPSTensor MPTensor

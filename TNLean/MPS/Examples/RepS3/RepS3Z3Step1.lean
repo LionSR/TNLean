@@ -27,10 +27,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1 (`sec:examp
 lines 1959–1972).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor
@@ -40,15 +36,13 @@ namespace MPSTensor.MPOSymmetry
 
 section RepS3Z3Step1
 
-private theorem fin3_eq : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := by decide
-
 /-- The unit object acts as the identity on the three-point module category. -/
 theorem z3_hMe : ∀ x y : Fin 3, repS3Z3 0 x y = if x = y then 1 else 0 := fun x y ↦ by
   rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;> decide
 
-private theorem z3_d0 : ∀ x : Fin 3, 0 < repS3Z3 0 x x := by decide
+theorem z3_d0 : ∀ x : Fin 3, 0 < repS3Z3 0 x x := by decide
 
-private theorem z3_d2 : ∀ x : Fin 3, 0 < repS3Z3 2 x x := by decide
+theorem z3_d2 : ∀ x : Fin 3, 0 < repS3Z3 2 x x := by decide
 
 private theorem z3_unique_z {x y z z' : Fin 3} (hxy : 0 < repS3Z3 1 x y)
     (hxz : 0 < repS3Z3 1 x z) (hzy : 0 < repS3Z3 1 z y)

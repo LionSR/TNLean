@@ -53,8 +53,6 @@ private theorem endpoint_action_entry {D χ : ℕ}
   rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type] at hh
   exact hh
 
-set_option maxHeartbeats 800000 in
--- The six independent sector indices give 64 finite cases in this coordinate identity.
 /-- Entrywise reconstruction of the unweighted mixed action. The two
 nonzero diagonal cases use the supplied endpoint reconstruction; the
 cross cases are precisely the defining synthesis-analysis contractions.

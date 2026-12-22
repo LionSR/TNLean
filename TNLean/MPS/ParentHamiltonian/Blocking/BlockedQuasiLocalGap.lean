@@ -151,7 +151,7 @@ theorem quasiLocalIntervalObservable_localCommutatorObservable_nonneg
     ((R - 1 + k) + (R - 1))
   let H := (chainTranslates R ((R - 1 + k) + (R - 1)) h).hamiltonian
   let Z := bulkObservable X (R - 1) (R - 1)
-  have hH : H.PosSemidef := hamiltonian_chainTranslates_posSemidef h hh _
+  have hH : H.PosSemidef := ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates h hh _
   have hz : f H = 0 :=
     apply_quasiLocalIntervalObservable_hamiltonian_chainTranslates_eq_zero φ.toLinearMap h
       hzero (a - ((R - 1 : ℕ) : ℤ)) ((R - 1 + k) + (R - 1))
@@ -189,9 +189,9 @@ theorem blocking_localCommutator_energy_le
   let C := Matrix.reindex (Kraus.blockConfigEquiv α N L) (Kraus.blockConfigEquiv α N L)
     ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)
   have hKN : K ≤ N := by dsimp [N, n]; omega
-  have hH : H.PosSemidef := hamiltonian_chainTranslates_posSemidef h hh (N * L)
+  have hH : H.PosSemidef := ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates h hh (N * L)
   have hC : C.PosSemidef :=
-    (hamiltonian_chainTranslates_posSemidef (blockedInteractionMatrix h L K)
+    (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates (blockedInteractionMatrix h L K)
       (blockedInteractionMatrix_posSemidef h hh L K) N).submatrix
         (Kraus.blockConfigEquiv α N L).symm
   have hfH : f H = 0 :=

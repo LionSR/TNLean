@@ -386,7 +386,6 @@ theorem fixesMPV_combinedFamilyWithSpectator_stabilizedZeroTensor :
       rw [mpo_combinedFamily, Matrix.diagonal_apply_ne _ h1ne, zero_mul]
     all_goals simp
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem mulTensor_combinedFamilyWithSpectator (g h : Multiplicative (ZMod 2 × ZMod 2))
     (p : Fin 4 × Fin 4) :
     mulTensor (combinedFamilyWithSpectator.tensor g)
@@ -433,7 +432,6 @@ private def combinedSpectatorFusionData : FusionData combinedFamilyWithSpectator
         evalWord_eq_zero_of_mem hpw (by simp only [combinedFamilyWithSpectator, hp, ↓reduceIte])
       rw [hB, hA, Matrix.mul_zero, Matrix.zero_mul]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem actTensor_stabilizedStateTensor (g : Multiplicative (ZMod 2 × ZMod 2))
     (x : Fin 4) :
     actTensor (combinedFamilyWithSpectator.tensor g) stabilizedStateTensor x =

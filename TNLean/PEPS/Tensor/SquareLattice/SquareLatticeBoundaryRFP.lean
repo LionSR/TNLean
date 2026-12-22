@@ -131,13 +131,13 @@ private theorem list_ofFn_prod_conj {n : Type*} [Fintype n] [DecidableEq n]
       simp only [Matrix.mul_assoc]
       rw [← Matrix.mul_assoc V U, hVU, Matrix.one_mul]
 
-private theorem list_ofFn_prod_const {n : Type*} [Fintype n] [DecidableEq n]
+theorem list_ofFn_prod_const {n : Type*} [Fintype n] [DecidableEq n]
     (N : ℕ) (M : Matrix n n ℂ) : (List.ofFn fun _ : Fin N ↦ M).prod = M ^ N := by
   induction N with
   | zero => simp
   | succ N ih => rw [List.ofFn_succ, List.prod_cons, ih, pow_succ']
 
-private theorem trace_mul_conjTranspose_eq_sum_normSq {n : Type*} [Fintype n] (B : Matrix n n ℂ) :
+theorem trace_mul_conjTranspose_eq_sum_normSq {n : Type*} [Fintype n] (B : Matrix n n ℂ) :
     (B * Bᴴ).trace = ((∑ u : n, ∑ b : n, Complex.normSq (B u b) : ℝ) : ℂ) := by
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
     Complex.star_def, Complex.mul_conj, Complex.ofReal_sum]

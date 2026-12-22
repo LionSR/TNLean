@@ -56,9 +56,6 @@ to every positive trace power. The complementary quotient contributes at most it
 dimension times the corresponding power of a uniform spectral bound.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 open scoped Matrix
 
 private theorem norm_multiset_sum_le_card_mul

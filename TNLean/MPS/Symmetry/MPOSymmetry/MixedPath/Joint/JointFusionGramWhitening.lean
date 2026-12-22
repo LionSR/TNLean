@@ -33,10 +33,6 @@ Eliminates the pre-isometric fusion hypothesis (`VF = WFᴴ`) from multi-block f
   lines 517--605 and 1580--1777).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open scoped Matrix BigOperators Kronecker ComplexOrder
 open MPTensor
 open MPSTensor (WordTupleSpanTop BlocksNotGaugePhaseEquiv)

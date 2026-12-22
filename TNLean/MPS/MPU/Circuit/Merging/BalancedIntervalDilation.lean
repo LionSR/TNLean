@@ -40,7 +40,6 @@ variable {o i o' i' l n ι : Type*}
   [Fintype o] [Fintype o'] [Fintype l] [Fintype n] [Fintype ι]
   [DecidableEq o] [DecidableEq o'] [DecidableEq l] [DecidableEq n] [DecidableEq ι]
 
-set_option maxSynthPendingDepth 8 in
 local instance : DecidableEq (((o × o') × (n × l)) × (ι × ι)) := inferInstance
 
 /-- The physical and outer bond outputs, followed by the joining bond pair. -/
@@ -239,12 +238,10 @@ theorem dilatedBalancedIntervalChildren_normalized_success
 
 variable [Fintype i] [Fintype i']
 
-set_option maxSynthPendingDepth 8 in
 local instance : Fintype
     ((((o × o') × (n × l)) × (ι × ι)) ⊕ (((o × o') × (n × l)) × (ι × ι))) :=
   inferInstance
 
-set_option maxSynthPendingDepth 8 in
 local instance : DecidableEq
     ((((o × o') × (n × l)) × (ι × ι)) ⊕ (((o × o') × (n × l)) × (ι × ι))) :=
   inferInstance

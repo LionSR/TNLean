@@ -29,8 +29,6 @@ Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5, lines 16
 compactness follows arXiv:1010.3732, Appendix A, lines 2575–2578.
 -/
 
-set_option maxSynthPendingDepth 3
-
 open MPTensor ManyBody ManyBody.Interaction
 
 open scoped BigOperators Topology ComplexOrder

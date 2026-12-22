@@ -33,10 +33,6 @@ Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F (lines 929–953);
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor MPSPreparation GaussianFilter

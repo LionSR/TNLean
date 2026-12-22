@@ -59,8 +59,6 @@ private theorem fusionActionLetter_coordinates (x : Fin 2) :
     else !![0, 0, 0, 0; 0, 0, 0, 0; -1, -1, 1, 1; 0, 0, 0, 0] :=
   mulTensor_diagonal_letter_coordinates x
 
-set_option maxHeartbeats 800000 in
--- The sparse letters reduce all four assertions to small complex coordinate calculations.
 private theorem fusionAction_finite_calculation (x : Fin 2) :
     fusionActionCoefficient x = (if x = 0 then 1 else -1) ∧
     (sequentialActionBra x * fusionActionLetter x * sequentialActionKet x) 0 0 = 1 ∧

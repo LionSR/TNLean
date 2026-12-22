@@ -77,10 +77,6 @@ open; see `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 
 section
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open scoped Matrix ComplexOrder Topology
 open Filter TNLean.Algebra ScalarCohomology
 
@@ -569,9 +565,6 @@ end
 
 section
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 open scoped Matrix ComplexOrder
 open Matrix
 

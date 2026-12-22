@@ -85,19 +85,17 @@ local notation "extP" => pvbsMultiExtParam
 local notation "extE" => pvbsMultiExtPhase
 section LocalAndConservation
 variable (q : Fin n → ℂ) {η : Fin n → Fin n → ℂ}
-/-- A complex number times its conjugate is its squared norm. -/
-theorem mul_star_norm_sq (z : ℂ) : z * star z = (‖z‖ : ℂ) ^ 2 := by
-  rw [RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]; push_cast; rfl
-private theorem extE_norm (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) : ‖extE η a b‖ = 1 :=
+theorem norm_pvbsMultiExtPhase_eq_one (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) :
+    ‖extE η a b‖ = 1 :=
   Fin.cases (by simp [pvbsMultiExtPhase])
     (fun i => Fin.cases (by simp [pvbsMultiExtPhase]) (hη.norm_eq_one i) b) a
-private theorem extE_conj (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) :
+theorem extE_conj (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) :
     extE η b a = star (extE η a b) :=
   Fin.cases (Fin.cases (by simp [pvbsMultiExtPhase]) (fun _ => by simp [pvbsMultiExtPhase]) b)
     (fun i => Fin.cases (by simp [pvbsMultiExtPhase]) (hη.conj_symm i) b) a
-private theorem extE_mul_swap (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) :
+theorem extE_mul_swap (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) :
     extE η a b * extE η b a = 1 := by
-  rw [extE_conj hη a b, mul_star_norm_sq, extE_norm hη]; norm_num
+  rw [extE_conj hη a b, mul_star_eq_norm_sq, norm_pvbsMultiExtPhase_eq_one hη]; norm_num
 /-- `pvbsMultiLocalMatrix q η` is a Hermitian orthogonal projection (`IsStarProjection`). -/
 theorem isStarProjection_pvbsMultiLocalMatrix (η : Fin n → Fin n → ℂ) :
     IsStarProjection (pvbsMultiLocalMatrix q η) :=
@@ -112,7 +110,7 @@ private theorem pvbsLocalStep_eq_zero_of_rel {q : Fin n → ℂ} {a b : Fin (n +
     {x y : ℂ} (hd : ‖extP q a‖ ^ 2 + ‖extP q b‖ ^ 2 ≠ 0)
     (hrel : extP q a * x = extE η b a * extP q b * y) : pvbsLocalStep q η a b x y = 0 := by
   simp only [pvbsLocalStep, hab, ↓reduceIte, hd, div_eq_zero_iff]; left; push_cast
-  linear_combination star (extP q a) * hrel - x * mul_star_norm_sq (extP q a)
+  linear_combination star (extP q a) * hrel - x * mul_star_eq_norm_sq (extP q a)
 private theorem pvbsLocalStep_rel_of_eq_zero {q : Fin n → ℂ} {a b : Fin (n + 1)} (hab : a ≠ b)
     (hqa : extP q a ≠ 0) {x y : ℂ} (h0 : pvbsLocalStep q η a b x y = 0) :
     extP q a * x = extE η b a * extP q b * y := by
@@ -120,7 +118,7 @@ private theorem pvbsLocalStep_rel_of_eq_zero {q : Fin n → ℂ} {a b : Fin (n +
   simp only [pvbsLocalStep, hab, ↓reduceIte, hd.ne'] at h0
   have hn := (div_eq_zero_iff.mp h0).resolve_right (Complex.ofReal_ne_zero.mpr hd.ne')
   apply mul_left_cancel₀ (star_ne_zero.mpr hqa); push_cast at hn
-  linear_combination hn + x * mul_star_norm_sq (extP q a)
+  linear_combination hn + x * mul_star_eq_norm_sq (extP q a)
 /-- Explicit closed-form action of `h_{q, η}` (arXiv:1112.4097, Section II, eqs. (4)–(7)). -/
 theorem pvbsMultiLocalMatrix_mulVec_apply (hη : IsPVBSExchangePhase η) (v : Cfg (n + 1) 2 → ℂ)
     (σ : Cfg (n + 1) 2) : (pvbsMultiLocalMatrix q η *ᵥ v) σ =
@@ -137,10 +135,11 @@ theorem pvbsMultiLocalMatrix_mulVec_apply (hη : IsPVBSExchangePhase η) (v : Cf
     simp only [hw, pvbsLocalStep, hab, hab.symm, ↓reduceIte, add_comm (‖extP q b‖ ^ 2), hd]
     set qa := extP q a; set qb := extP q b
     have hc : ((‖qa‖ : ℂ) ^ 2 + (‖qb‖ : ℂ) ^ 2) ≠ 0 := by exact_mod_cast hd
-    refine ⟨by push_cast; field_simp [hc]; linear_combination -v ![a, b] * mul_star_norm_sq qb, by
+    refine ⟨by
+      push_cast; field_simp [hc]; linear_combination -v ![a, b] * mul_star_eq_norm_sq qb, by
       push_cast; field_simp [hc]
       linear_combination -(v ![b, a] * (‖qa‖ : ℂ) ^ 2) * extE_mul_swap hη a b -
-        (v ![b, a] * extE η b a * extE η a b) * mul_star_norm_sq qa⟩
+        (v ![b, a] * extE η b a * extE η a b) * mul_star_eq_norm_sq qa⟩
   refine congrArg (fun u : MSpace n 2 => u σ) (show toEuclideanLin (pvbsMultiLocalMatrix q η)
       (WithLp.toLp 2 v) = w by
     rw [pvbsMultiLocalMatrix, Submodule.toEuclideanLin_starProjectionMatrix]
@@ -164,7 +163,7 @@ theorem pvbsMultiLocalMatrix_mulVec_apply (hη : IsPVBSExchangePhase η) (v : Cf
           have hc : ((‖qa‖ : ℂ) ^ 2 + (‖qb‖ : ℂ) ^ 2) ≠ 0 := by exact_mod_cast hd0
           push_cast; field_simp [hc]
           linear_combination -(star qb * v ![a, b] + extE η b a * star qa * v ![b, a]) *
-            (mul_star_norm_sq qb + extE η b a * extE η a b * mul_star_norm_sq qa +
+            (mul_star_eq_norm_sq qb + extE η b a * extE η a b * mul_star_eq_norm_sq qa +
               (‖qa‖ : ℂ) ^ 2 * extE_mul_swap hη a b)
     · let z : MSpace n 2 := WithLp.toLp 2 v - w
       have hp (a b : Fin (n + 1)) (hab : a < b) : z ![a, b] • single (![a, b] : Cfg (n + 1) 2) 1 +
@@ -483,7 +482,8 @@ private theorem wt_ne_zero {N : ℕ} (hq : ∀ i, q i ≠ 0) (hη : IsPVBSExchan
   mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun x _ =>
       pow_ne_zero _ (Fin.cases one_ne_zero hq (σ x)))
     (Finset.prod_ne_zero_iff.mpr fun _ _ => by
-      split_ifs; exacts [norm_pos_iff.mp (by rw [extE_norm hη]; exact zero_lt_one), one_ne_zero])
+      split_ifs; exacts [norm_pos_iff.mp (by
+        rw [norm_pvbsMultiExtPhase_eq_one hη]; exact zero_lt_one), one_ne_zero])
 /-- Two distinct factors split off a finite product. -/
 theorem prod_erase_two {ι : Type*} [Fintype ι] [DecidableEq ι] {a b : ι} (hab : a ≠ b)
     (f : ι → ℂ) : ∏ x : ι, f x = f a * (f b * ∏ x ∈ (univ.erase a).erase b, f x) := by
@@ -668,7 +668,7 @@ theorem ker_pvbsMultiOpenInteraction_eq_span (hq : ∀ i, q i ≠ 0) (hη : IsPV
       rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη (by omega)] at hk0; dsimp only [r]
       rw [div_eq_div_iff (wt_ne_zero hq hη _) (wt_ne_zero hq hη _)]
       have hηne : extE η (σ i1) (σ i0) ≠ 0 :=
-        norm_pos_iff.mp (by rw [extE_norm hη]; exact zero_lt_one)
+        norm_pos_iff.mp (by rw [norm_pvbsMultiExtPhase_eq_one hη]; exact zero_lt_one)
       apply mul_left_cancel₀ (mul_ne_zero hηne (hqext (σ i1)))
       linear_combination wt q η σ * (pvbsLocalStep_rel_of_eq_zero h01 (hqext (σ i0)) hk0).symm +
         v σ * wt_adjacent_swap hη σ hk h01
@@ -945,11 +945,5 @@ theorem posSemidef_pvbsMultiOpenInteraction_term (q : Fin n → ℂ) (η : Fin n
   Matrix.nonneg_iff_posSemidef.mp <|
     Interaction.ofPlaceAlong_term_nonneg _
       (fun _ => (posSemidef_pvbsMultiLocalMatrix q η).nonneg) k
-
-/-- The extended exchange phases are unimodular. -/
-theorem norm_pvbsMultiExtPhase_eq_one {η : Fin n → Fin n → ℂ} (hη : IsPVBSExchangePhase η)
-    (a b : Fin (n + 1)) : ‖extE η a b‖ = 1 :=
-  Fin.cases (by simp [pvbsMultiExtPhase])
-    (fun i => Fin.cases (by simp [pvbsMultiExtPhase]) (hη.norm_eq_one i) b) a
 
 end MPSTensor

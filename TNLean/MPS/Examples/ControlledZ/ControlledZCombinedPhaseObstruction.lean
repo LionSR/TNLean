@@ -38,10 +38,6 @@ Unrestricted non-MPS interior gapped paths remain open; see
 * Garre-Rubio–Lootens–Molnár, arXiv:2203.12563, Section 4, lines 1361–1390.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open scoped ScalarCohomology

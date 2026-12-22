@@ -44,10 +44,6 @@ physical periodic operators:
 * Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563`, `REsubmission.tex`, lines 641–658, 1211–1216.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open scoped Matrix BigOperators

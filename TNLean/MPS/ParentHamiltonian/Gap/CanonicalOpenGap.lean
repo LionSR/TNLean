@@ -75,7 +75,6 @@ theorem
   rw [data.parentChainInteraction_eq_representatives (by omega : 0 < R) N]
   exact hGap N hN
 
-set_option linter.style.longLine false in
 /-- A canonical tensor of positive bond dimension \(D\) has a uniform
 open-chain gap at every range \(R\geq3D^5\) and every length \(N\geq R\).
 The simultaneous injectivity length is derived from the canonical data.
@@ -114,7 +113,6 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_open_gap_of_wordTupleSpanTop
   exact fun {_S _R} hS hSpan hR ↦
     data.exists_hamiltonian_parentChainInteraction_gap_of_wordTupleSpanTop hS hSpan hR
 
-set_option linter.style.longLine false in
 /-- At an admissible simultaneous injectivity range, the kernel of the Hamiltonian of the parent
 interaction on the open chain of a canonical tensor is its full boundary-condition space,
 including multiplicities and ambient reconstruction. Source: CPGSV21, arXiv:2011.12127,

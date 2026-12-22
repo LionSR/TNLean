@@ -57,19 +57,6 @@ namespace TNLean.PEPS.AreaLaw.Geometry
 private def cellKey (k : ℕ) (z : ℤ × ℤ) : Lex (ℕ × Lex (ℤ × ℤ)) :=
   toLex (k, toLex z)
 
-private theorem elementary_subset_closed (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
-    (split : Fin 4 → Bool) (i : CellFanSlot split) :
-    segment ℝ (cellFanStart o ℓ z split i) (cellFanEnd o ℓ z split i) ⊆
-      closure (dyadicCell o ℓ z) := by
-  have htriangle : segment ℝ (cellFanStart o ℓ z split i) (cellFanEnd o ℓ z split i) ⊆
-      (cellFanPolygon o ℓ z split i).region :=
-    (convexHull_pair (𝕜 := ℝ) (cellFanStart o ℓ z split i)
-      (cellFanEnd o ℓ z split i)) ▸
-      convexHull_mono (Set.subset_insert (cellFanCenter o ℓ z)
-        {cellFanStart o ℓ z split i, cellFanEnd o ℓ z split i})
-  exact fun x hx ↦ (cellFanPolygons_cover o ℓ z split) ▸
-    (Set.mem_iUnion.mpr ⟨i, htriangle hx⟩)
-
 private theorem opponent_spec (o : ℝ × ℝ) (k₀ k : ℕ)
     (Z : Finset (ℤ × ℤ)) (C : ℕ) (z : ℤ × ℤ)
     (i : CellFanSlot (fineLayerSplitMask o k₀ k Z C z))
@@ -206,11 +193,11 @@ theorem beltCellFanColor_belt_contact (o : ℝ × ℝ) (k₀ : ℕ)
   have hzfine := Finset.mem_of_mem_filter z hz
   have he := (elementarySideOpponent_eq_some_iff_contact o k₀ k h Z C z w i
     hC (h₀.trans hk₀) hk₀ hh₀ hzfine (Finset.mem_of_mem_filter w hw)).mpr
-      ⟨hne, hcontact.mono (fun _ hx ↦ ⟨hx.1, elementary_subset_closed o
+      ⟨hne, hcontact.mono (fun _ hx ↦ ⟨hx.1, elementary_subset_closure o
         (fineScaleIndex h) w (fineLayerSplitMask o k₀ h Z C w) j hx.2⟩)⟩
   have he' := (elementarySideOpponent_eq_some_iff_contact o k₀ h k Z C w z j
     hC (h₀.trans hh₀) hh₀ hk₀ (Finset.mem_of_mem_filter w hw) hzfine).mpr
-      ⟨hne.symm, hcontact.mono (fun _ hx ↦ ⟨hx.2, elementary_subset_closed o
+      ⟨hne.symm, hcontact.mono (fun _ hx ↦ ⟨hx.2, elementary_subset_closure o
         (fineScaleIndex k) z (fineLayerSplitMask o k₀ k Z C z) i hx.1⟩)⟩
   have hkey : cellKey k z ≠ cellKey h w := by
     simpa only [Ne, cellKey, toLex_inj, Prod.mk.injEq] using hne

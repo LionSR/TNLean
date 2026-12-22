@@ -80,8 +80,6 @@ private lemma uniform_bandwidth_delta_budget {ell : ℕ} {w R X : ℝ}
     nlinarith only [mul_nonneg (sq_nonneg (ell : ℝ)) (sub_nonneg.mpr hsqrt)]
   exact (mul_le_mul_of_nonneg_left hDelta hX).trans htrade
 
-set_option maxHeartbeats 800000 in
--- The long and short cases share dependent finite configuration coordinates.
 /-- One universal constant, quantified before the bandwidth `etaLD > 0`, supplies dyadic
 improving families on every prescribed interval `J = interval L p r` (long, short, boundary,
 or empty), with additive-bandwidth scale `ell = ⌈A * v^2 / g + etaLD⌉₊`, count envelope
@@ -308,8 +306,6 @@ private lemma uniform_bandwidth_scaled_cubic_linear_le
     linarith only [hmul, hmul2]
   linarith only [h1, h2]
 
-set_option maxHeartbeats 800000 in
--- The bootstrap retains dependent finite configuration coordinates across dyadic scales.
 /-- Bandwidth-uniform capped-width viable-subspace dimension bound. One universal constant
 precedes `etaLD > 0`, the chain, interactions, interval, and deficit.
 Auxiliary to `exists_uniform_bandwidth_low_density_minimum_dimension` and sharp approximation. -/
@@ -682,7 +678,7 @@ private lemma uniform_bandwidth_initial_log_dim_le
     nlinarith only [hmul, mul_nonneg hLD.le (zero_le_one.trans hu1)]
   nlinarith only [h, hterm1, hterm2, hKc]
 
-private lemma uniform_bandwidth_log_count_le_Keff_cube
+lemma uniform_bandwidth_log_count_le_Keff_cube
     {A cA etaLD g D : ℝ} {m i : ℕ}
     (hA100 : 100 ≤ A) (hcA : 0 < cA) (hLD : 0 < etaLD) (hg : 0 < g) (hg1 : g ≤ 1)
     (hm : 2 ≤ m) (hlogm : 100 ≤ Real.log (m : ℝ)) :

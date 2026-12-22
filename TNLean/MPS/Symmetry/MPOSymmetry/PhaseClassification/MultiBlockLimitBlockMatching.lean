@@ -26,10 +26,6 @@ Source: Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F & Appendix C;
 Cirac–Pérez-García–Schuch–Verstraete, `arXiv:1606.00608`, Theorem `Th:FT`.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
@@ -292,7 +288,7 @@ theorem mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital {d D₁ D₂ : �
       quasispectrum_eq_spectrum_union_zero, AlgEquiv.spectrum_eq, hspec_eq]
   exact hradEq.trans_lt hRad'
 
-private theorem mpvOverlap_tendsto_zero_of_not_gaugePhase_unital {d D₁ D₂ : ℕ}
+theorem mpvOverlap_tendsto_zero_of_not_gaugePhase_unital {d D₁ D₂ : ℕ}
     [NeZero D₁] [NeZero D₂] {A : MPSTensor d D₁} {B : MPSTensor d D₂}
     (hNA : Kraus.IsNormal A) (hUA : Kraus.IsUnital A)
     (hNB : Kraus.IsNormal B) (hUB : Kraus.IsUnital B)
