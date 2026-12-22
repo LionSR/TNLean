@@ -257,9 +257,9 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
   have hlift_extP (a : Fin (m + 1)) : extP q (lift a) = extP q' a := extParam_pvbsNonzeroLift e a
   have hlift_step (a b : Fin (m + 1)) (x y : ℂ) :
       pvbsLocalStep q η (lift a) (lift b) x y = pvbsLocalStep q' η' a b x y :=
-    pvbsLocalStep_pvbsNonzeroLift η e a b x y
+    pvbsLocalStep_pvbsNonzeroLift e η a b x y
   have hlift_surj (c : Fin (n + 1)) : extP q c ≠ 0 → ∃ a : Fin (m + 1), lift a = c :=
-    exists_pvbsNonzeroLift_eq e
+    exists_pvbsNonzeroLift_eq e c
   let nzSet : Finset (Cfg (n + 1) N) := univ.filter fun σ => ∀ x : Fin N, extP q (σ x) ≠ 0
   let liftCfg : Cfg (m + 1) N → Cfg (n + 1) N := fun ρ => lift ∘ ρ
   have hliftCfg_inj : Function.Injective liftCfg := fun _ _ h =>

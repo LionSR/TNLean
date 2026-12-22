@@ -317,8 +317,12 @@ private lemma exists_isUnit_mem_sq_of_witness_eq_zero {k : ℕ}
   have hctA' : ∀ j : Fin m, c2ct1bLM r rf (A' j) = 0 :=
     (c2DimM_Z0_entries hStd₁ ha0₁ hA'S hA'nz hA'0a hA'0f hV'S hV'v).1
   have hV'v' (j : Fin m) : c2vLM m (V' j) = Pi.single j 1 := hV'v j
+  have hMb₁b0' : c2bLM m Mb₁ 0 = 1 := hMb₁b0
+  have ha0' : ∀ M ∈ S₁, c2aLM m M 0 = 0 := ha0₁
+  have hB1' : ∀ N ∈ S₁, c2bLM m N 0 + κ * (c2dLM m N -
+      ∑ j : Fin m, c2vLM m N j * c2dLM m (V' j)) = 0 := hB1
   have hVb0 (j : Fin m) : c2bLM m (V' j) 0 = 0 := by
-    have h := hB1 (V' j) (hV'S j)
+    have h := hB1' (V' j) (hV'S j)
     simp only [hV'v' j, Pi.single_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
       Finset.mem_univ, ↓reduceIte, sub_self, mul_zero, add_zero] at h
     exact h
@@ -331,9 +335,9 @@ private lemma exists_isUnit_mem_sq_of_witness_eq_zero {k : ℕ}
       Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, sub_self, Pi.zero_apply]
   have hMb'b0 : c2bLM m Mb' 0 = 1 := by
     simp only [Mb', map_sub, map_sum, map_smul, Pi.sub_apply, Finset.sum_apply,
-      Pi.smul_apply, smul_eq_mul, hVb0, mul_zero, Finset.sum_const_zero, sub_zero, hMb₁b0]
+      Pi.smul_apply, smul_eq_mul, hVb0, mul_zero, Finset.sum_const_zero, sub_zero, hMb₁b0']
   have hMb'd : c2dLM m Mb' ≠ 0 := fun h0 => by
-    have h := hB1 Mb' hMb'S; rw [hMb'b0, h0, hMb'v] at h; simp at h
+    have h := hB1' Mb' hMb'S; rw [hMb'b0, h0, hMb'v] at h; simp at h
   let V0' := V' 0 - (∑ j ∈ Finset.univ.erase (0 : Fin m), c2aLM m (V' 0) j • A' j) -
     c2fLM m (V' 0) • A' 0
   have hV0'S : V0' ∈ S₁ := S₁.sub_mem (S₁.sub_mem (hV'S 0)
@@ -343,8 +347,8 @@ private lemma exists_isUnit_mem_sq_of_witness_eq_zero {k : ℕ}
     by_cases hi : i = 0
     · subst hi
       simp only [Pi.sub_apply, Finset.sum_apply, map_smul, Pi.smul_apply, smul_eq_mul,
-        Pi.zero_apply, mul_zero, sub_zero, ha0₁ _ (hV'S 0)]
-      rw [Finset.sum_eq_zero fun j _ => by rw [ha0₁ _ (hA'S j), mul_zero], sub_self]
+        Pi.zero_apply, mul_zero, sub_zero, ha0' _ (hV'S 0)]
+      rw [Finset.sum_eq_zero fun j _ => by rw [ha0' _ (hA'S j), mul_zero], sub_self]
     · simp only [Pi.sub_apply, Finset.sum_apply, map_smul, Pi.smul_apply, smul_eq_mul,
         Pi.zero_apply, mul_zero, sub_zero]
       rw [Finset.sum_eq_single i (fun j hj hne => by
