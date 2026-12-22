@@ -127,6 +127,13 @@ private theorem sum_doubled_bond (f : Fin (D * D) → ℂ) :
     (∑ z, f z) = ∑ x : Fin D, ∑ y : Fin D, f (finProdFinEquiv (x, y)) := by
   rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
 
+omit [DecidableEq α] in
+private theorem doubleLayerTensor_entry (V : MPTensor (α × α) (Fin D)) (i k : α)
+    (x y m n : Fin D) :
+    doubleLayerTensor V (i, k) (finProdFinEquiv (x, y)) (finProdFinEquiv (m, n)) =
+      ∑ p : α, star (V (p, i) x m) * V (p, k) y n := by
+  simp [Matrix.sum_apply, physicalAdjointTensor]
+
 private theorem upper_boundary_entries
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
     (hadjoint : IsMPUSimple (MPOTensor.physicalAdjointTensor U))
@@ -138,9 +145,10 @@ private theorem upper_boundary_entries
         ∑ x : Fin D, ∑ q : α, U (k, q) x b * star (U (l, q) x r) := by
   have h := congrArg (fun v ↦ v (finProdFinEquiv (b, r)))
     ((hU.physicalAdjoint_doubleLayer_boundary_contractions hadjoint i j k l).1)
-  simpa [Matrix.vecMul, dotProduct, Matrix.mul_apply, sum_doubled_bond,
-    Matrix.vec, Matrix.one_apply, Matrix.sum_apply,
-    Finset.mul_sum, Finset.sum_mul] using h
+  simpa only [Matrix.vecMul, dotProduct, Matrix.mul_apply, sum_doubled_bond, Matrix.vec,
+    Matrix.one_apply, Equiv.symm_apply_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq',
+    Finset.sum_ite_eq, Finset.mem_univ, if_true, doubleLayerTensor_entry, Pi.smul_apply,
+    smul_eq_mul, physicalAdjointTensor_apply, star_star] using h
 
 private theorem lower_boundary_entries
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)
@@ -153,8 +161,9 @@ private theorem lower_boundary_entries
           (∑ p : α, star (U (p, i) x r) * U (p, j) a t) * hU.ρ t r := by
   have h := congrArg (fun v ↦ v (finProdFinEquiv (x, a)))
     ((hU.doubleLayer_boundary_contractions hsimple i j k l).2)
-  simpa [Matrix.mulVec, dotProduct, Matrix.mul_apply, sum_doubled_bond,
-    Matrix.vec, Matrix.sum_apply, Finset.mul_sum, Finset.sum_mul] using h
+  simpa only [Matrix.mulVec, dotProduct, Matrix.mul_apply, sum_doubled_bond, Matrix.vec,
+    Equiv.symm_apply_apply, doubleLayerTensor_entry, Pi.smul_apply, smul_eq_mul,
+    Finset.sum_mul] using h
 
 /-- The marked three-tensor contraction \(s\) in arXiv:2502.20257,
 lines 1190--1218. Its left open bond is on the bottom tensor and its right
@@ -228,6 +237,49 @@ private theorem sixTensorContraction_lower
   intro v _
   ring
 
+private theorem sum_five {β₁ β₂ β₃ β₄ β₅ : Type*} [Fintype β₁] [Fintype β₂] [Fintype β₃]
+    [Fintype β₄] [Fintype β₅] (g : β₁ × β₂ × β₃ × β₄ × β₅ → ℂ) :
+    ∑ t, g t = ∑ a, ∑ b, ∑ c, ∑ d, ∑ e, g (a, b, c, d, e) := by
+  simp only [Fintype.sum_prod_type]
+
+omit [DecidableEq α] in
+/-- Reordering of the ten sums in the six-tensor network, for arbitrary factors. -/
+private theorem sum_six_reorder (A : α → Fin D → Fin D → ℂ) (B : α → Fin D → ℂ)
+    (C : α → α → Fin D → Fin D → ℂ) (E : α → Fin D → ℂ) (F : α → Fin D → Fin D → ℂ)
+    (R : Fin D → Fin D → ℂ) :
+    (∑ p : α, ∑ x : Fin D, ∑ q : α, ∑ m : Fin D, (A p x m * B q m) *
+      (∑ r : Fin D, ∑ t : Fin D, ∑ n : Fin D, ∑ z : Fin D,
+        (∑ v : α, C v p x n * E v z) * (∑ w : α, C w q n r * F w z t) * R t r)) =
+      ∑ v : α, ∑ w : α, ∑ z : Fin D, ∑ t : Fin D, ∑ r : Fin D, (E v z * F w z t * R t r) *
+        (∑ x : Fin D, ∑ m : Fin D, ∑ n : Fin D,
+          (∑ p : α, A p x m * C v p x n) * (∑ q : α, B q m * C w q n r)) := by
+  have hperm (f : α → Fin D → α → Fin D → Fin D → Fin D → Fin D → Fin D → α → α → ℂ) :
+      (∑ p, ∑ x, ∑ q, ∑ m, ∑ r, ∑ t, ∑ n, ∑ z, ∑ w, ∑ v, f p x q m r t n z w v) =
+        ∑ v, ∑ w, ∑ z, ∑ t, ∑ r, ∑ x, ∑ m, ∑ n, ∑ q, ∑ p, f p x q m r t n z w v := by
+    let e :
+        ((α × Fin D × α × Fin D × Fin D) × (Fin D × Fin D × Fin D × α × α)) ≃
+        ((α × α × Fin D × Fin D × Fin D) × (Fin D × Fin D × Fin D × α × α)) :=
+      { toFun := fun ⟨⟨p, x, q, m, r⟩, ⟨t, n, z, w, v⟩⟩ ↦ ⟨⟨v, w, z, t, r⟩, ⟨x, m, n, q, p⟩⟩
+        invFun := fun ⟨⟨v, w, z, t, r⟩, ⟨x, m, n, q, p⟩⟩ ↦ ⟨⟨p, x, q, m, r⟩, ⟨t, n, z, w, v⟩⟩
+        left_inv := by rintro ⟨⟨p, x, q, m, r⟩, ⟨t, n, z, w, v⟩⟩; rfl
+        right_inv := by rintro ⟨⟨v, w, z, t, r⟩, ⟨x, m, n, q, p⟩⟩; rfl }
+    have h := Fintype.sum_equiv e
+      (fun ⟨⟨p, x, q, m, r⟩, ⟨t, n, z, w, v⟩⟩ ↦ f p x q m r t n z w v)
+      (fun ⟨⟨v, w, z, t, r⟩, ⟨x, m, n, q, p⟩⟩ ↦ f p x q m r t n z w v) (fun _ ↦ rfl)
+    refine Eq.trans ?_ (h.trans ?_)
+    · refine Eq.symm ((Fintype.sum_prod_type _).trans ((sum_five _).trans ?_))
+      exact Finset.sum_congr₂ fun _ _ _ _ ↦ Finset.sum_congr₂ fun _ _ _ _ ↦
+        Finset.sum_congr rfl fun _ _ ↦ sum_five _
+    · refine (Fintype.sum_prod_type _).trans ((sum_five _).trans ?_)
+      exact Finset.sum_congr₂ fun _ _ _ _ ↦ Finset.sum_congr₂ fun _ _ _ _ ↦
+        Finset.sum_congr rfl fun _ _ ↦ sum_five _
+  simp only [Finset.mul_sum, Finset.sum_mul]
+  rw [hperm]
+  refine Finset.sum_congr₂ fun v _ w _ ↦ Finset.sum_congr₂ fun z _ t _ ↦
+    Finset.sum_congr₂ fun r _ x _ ↦ Finset.sum_congr₂ fun m _ n _ ↦
+    Finset.sum_congr₂ fun q _ p _ ↦ ?_
+  ring
+
 omit [DecidableEq α] in
 private theorem sixTensorContraction_reorder (U : MPTensor (α × α) (Fin D))
     (ρ : Matrix (Fin D) (Fin D) ℂ) (i j k l : α) (a b : Fin D) :
@@ -236,25 +288,9 @@ private theorem sixTensorContraction_reorder (U : MPTensor (α × α) (Fin D))
         (U (v, j) a z * U (w, l) z t * ρ t r) *
           (∑ x : Fin D, ∑ m : Fin D, ∑ n : Fin D,
             (∑ p : α, U (i, p) x m * star (U (v, p) x n)) *
-              (∑ q : α, U (k, q) m b * star (U (w, q) n r))) := by
-  simp only [sixTensorContraction, Finset.mul_sum, Finset.sum_mul]
-  let e :
-      (α × Fin D × α × Fin D × Fin D × Fin D × Fin D × Fin D × α × α) ≃
-      (α × α × Fin D × Fin D × Fin D × Fin D × Fin D × Fin D × α × α) :=
-    { toFun := fun ⟨p, x, q, m, r, t, n, z, w, v⟩ ↦ ⟨v, w, z, t, r, x, m, n, q, p⟩
-      invFun := fun ⟨v, w, z, t, r, x, m, n, q, p⟩ ↦ ⟨p, x, q, m, r, t, n, z, w, v⟩
-      left_inv := by rintro ⟨p, x, q, m, r, t, n, z, w, v⟩; rfl
-      right_inv := by rintro ⟨v, w, z, t, r, x, m, n, q, p⟩; rfl }
-  have h := Fintype.sum_equiv e
-    (fun ⟨p, x, q, m, r, t, n, z, w, v⟩ ↦
-      (U (i, p) x m * U (k, q) m b) *
-        ((star (U (v, p) x n) * U (v, j) a z) *
-          (star (U (w, q) n r) * U (w, l) z t) * ρ t r))
-    (fun ⟨v, w, z, t, r, x, m, n, q, p⟩ ↦
-      (U (v, j) a z * U (w, l) z t * ρ t r) *
-        ((U (i, p) x m * star (U (v, p) x n)) * (U (k, q) m b * star (U (w, q) n r))))
-    (by rintro ⟨p, x, q, m, r, t, n, z, w, v⟩; dsimp [e]; ring)
-  simpa only [Fintype.sum_prod_type] using h
+              (∑ q : α, U (k, q) m b * star (U (w, q) n r))) :=
+  sum_six_reorder (fun p x m ↦ U (i, p) x m) (fun q m ↦ U (k, q) m b)
+    (fun v p x n ↦ star (U (v, p) x n)) (fun v z ↦ U (v, j) a z) (fun w z t ↦ U (w, l) z t) ρ
 
 private theorem sixTensorContraction_upper
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPUCanonicalFormII U)

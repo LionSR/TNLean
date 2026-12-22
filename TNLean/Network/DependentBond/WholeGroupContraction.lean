@@ -239,7 +239,7 @@ def cutSplitLeft (hd : ∀ v, v ∈ S₁ → v ∉ S₂) :=
   piSubtypeSplit D (IsCut tail head S₁) (IsLink tail head S₁ S₂) (IsExit tail head S₁ S₂)
     (fun e ↦ by
       have := hd (tail e); have := hd (head e)
-      simp only [IsExit, IsLink, IsCut]; tauto)
+      simp only [IsExit, IsLink, IsCut]; grind)
     (fun _ h h' ↦ h'.2 h)
 
 variable (D) in
@@ -249,8 +249,8 @@ def cutSplitRight (hd : ∀ v, v ∈ S₁ → v ∉ S₂) :=
   piSubtypeSplit D (IsCut tail head S₂) (IsLink tail head S₁ S₂) (IsExit tail head S₂ S₁)
     (fun e ↦ by
       have := hd (tail e); have := hd (head e)
-      simp only [IsExit, IsLink, IsCut]; tauto)
-    (fun _ h h' ↦ h'.2 (by unfold IsLink at h ⊢; tauto))
+      simp only [IsExit, IsLink, IsCut]; grind)
+    (fun _ h h' ↦ h'.2 (Or.symm h))
 
 variable (D) in
 /-- The boundary edges of `S = S₁ ∪ S₂` split into the exits of `S₁` and those of `S₂`. -/
@@ -314,7 +314,7 @@ theorem partialContraction_merge (hS : ∀ v, v ∈ S ↔ v ∈ S₁ ∨ v ∈ S
     (fun e ↦ by simp only [int12, IsInternal, IsLink]; grind)
     (fun e ↦ by simp only [int12, IsInternal, IsLink]; grind)
   let e12 := piSubtypeSplit D int12 (IsInternal tail head S₁) (IsInternal tail head S₂)
-    (fun _ ↦ Iff.rfl) (fun e ↦ by have := hd (tail e); unfold IsInternal; tauto)
+    (fun _ ↦ Iff.rfl) (fun e h₁ h₂ ↦ hd (tail e) h₁.1 h₂.1)
   unfold partialContraction
   rw [← eInt.symm.sum_comp, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun c _ ↦ ?_

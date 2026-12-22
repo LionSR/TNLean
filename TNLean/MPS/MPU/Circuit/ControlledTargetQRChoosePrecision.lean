@@ -99,7 +99,7 @@ theorem qrSynthesis_precision (N D q k : ℕ) (hq : 0 < q) :
       _ = _ := by ring
   have his : 4 / s ≤ 16 * (q : ℝ) := by
     rw [hs, div_inv_eq_mul]
-    linarith
+    linarith only [hsqrt]
   have hstage : qrStageErrorBound p s (1 / 2) E ≤ 600 * ((q : ℝ) + 1) ^ 2 * (2 ^ r : ℝ)⁻¹ := by
     unfold qrStageErrorBound
     rw [show 4 * E / s = (4 / s) * E by ring, show 2 * E / (1 / 2 : ℝ) = 4 * E by ring]
@@ -109,12 +109,12 @@ theorem qrSynthesis_precision (N D q k : ℕ) (hq : 0 < q) :
     have h₃ : (4 / s) * E ≤ (16 * (q : ℝ)) * (2 ^ r : ℝ)⁻¹ := by gcongr
     have h₄ := mul_le_mul_of_nonneg_left hE_bound (by norm_num : (0 : ℝ) ≤ 4)
     have hf : 4 + 2 * (8 * (q : ℝ) + 256 * (q : ℝ) ^ 2) + 16 * (q : ℝ) + (1 + 4) ≤
-        600 * ((q : ℝ) + 1) ^ 2 := by nlinarith
+        600 * ((q : ℝ) + 1) ^ 2 := by linarith only [hq₀, sq_nonneg (q : ℝ)]
     have h := mul_le_mul_of_nonneg_right hf (by positivity : 0 ≤ (2 ^ r : ℝ)⁻¹)
-    linarith
+    linarith only [h₁, h₂, h₃, h₄, h]
   have hcount : ((2 * q * q + 1 : ℕ) : ℝ) ≤ 3 * ((q : ℝ) + 1) ^ 2 := by
     push_cast
-    nlinarith
+    linarith only [hq₀, sq_nonneg (q : ℝ)]
   have hstage_total :
       ((2 * q * q + 1 : ℕ) : ℝ) * qrStageErrorBound p s (1 / 2) E ≤ (2 ^ (k + 1) : ℝ)⁻¹ := by
     have hqpow : ((q : ℝ) + 1) ≤ 2 ^ (q + 1) := by
@@ -135,7 +135,7 @@ theorem qrSynthesis_precision (N D q k : ℕ) (hq : 0 < q) :
   have hm : k + 3 + m ≤ P := le_max_right _ _
   have hδ₁ : δ ≤ 1 / 2 := by
     simpa using inv_two_pow_le_of_le (show 1 ≤ P by omega)
-  have hM : 1 ≤ M := by dsimp [M]; linarith
+  have hM : 1 ≤ M := by dsimp [M]; linarith only [hq₀]
   have hMp : M ≤ (2 : ℝ) ^ (4 * q + 2) := by
     have h := (Nat.lt_two_pow_self (n := 4 * q + 2)).le
     dsimp [M]
@@ -145,12 +145,12 @@ theorem qrSynthesis_precision (N D q k : ℕ) (hq : 0 < q) :
       rw [pow_succ, mul_comm (M ^ q)]
       gcongr
       dsimp [M]
-      linarith
+      linarith only [hq₀]
     have hMpow : 1 ≤ M ^ (q + 1) := one_le_pow₀ hM
     calc
       _ = (1 + 3 * ((q : ℝ) * M ^ q)) * δ := by ring
       _ ≤ 4 * M ^ (q + 1) * δ := by
-        exact mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+        exact mul_le_mul_of_nonneg_right (by linarith only [hb, hMpow]) (by positivity)
       _ ≤ (2 : ℝ) ^ 2 * ((2 : ℝ) ^ (4 * q + 2)) ^ (q + 1) * δ := by
         norm_num
         gcongr
