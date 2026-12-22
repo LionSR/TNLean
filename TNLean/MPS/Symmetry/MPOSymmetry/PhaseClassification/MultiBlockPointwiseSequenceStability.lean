@@ -399,8 +399,8 @@ private theorem fusionThenAction_limit_sandwich {r s d : ℕ} {χ : Fin r → �
           a₀ b₀ x₀ y₀ hw ⟨z₀, i₀, j₀⟩
         change SseqC ⟨⟨z₀, j₀⟩, ⟨y₀, i₀⟩⟩ * WabC = _ at hS
         rw [hS]
-        simp only [fusionThenActionAnalysis, Matrix.sum_mul, Matrix.smul_mul,
-          Matrix.mul_assoc]
+        simp only [fusionThenActionAnalysis, Matrix.sum_mul, Matrix.smul_mul, Matrix.mul_assoc]
+        rfl
     _ = actionLMatrix WF VC WC a₀ b₀ x₀ y₀ ⟨z₀, i₀, j₀⟩ ⟨c, k', μ⟩ •
           Kraus.evalWord (C y₀) (List.ofFn s₀) := by
         rw [Finset.sum_eq_single ⟨c, k', μ⟩]
