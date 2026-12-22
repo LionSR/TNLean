@@ -419,6 +419,7 @@ private theorem sum_prod_averagingSite_corner_eq
   refine Finset.sum_congr rfl fun σ _ ↦ ?_
   rw [torusLabelledPlaquetteOpenWeight, Finset.mul_sum]
 
+omit [DecidableEq V] in
 private theorem sum_cut_mul_sum_plaquette_eq (a : V → V → V → V → Fin d → ℂ)
     (F : (v : TV) → Matrix (LocalConfig tTail tHead (fun _ ↦ V) v) (Fin d) ℂ)
     (q : TV) (Ψ : (TV → Fin d) → ℂ)
