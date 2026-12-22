@@ -201,7 +201,8 @@ theorem exists_aklv_logarithmic_clipped_chebyshev_filter {L q a s : ℕ}
       Real.sqrt ((9 * g / 10) / (2 * t + s - hB.eigenvalues j0))) ≤
         2 * Real.exp (-2 * (ell : ℝ) * Real.sqrt ((9 * g / 10) / (2 * t + s))) := by
     apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num)
-    exact mul_le_mul_of_nonpos_left (Real.sqrt_le_sqrt hratio) (by nlinarith : -2 * (ell : ℝ) ≤ 0)
+    exact mul_le_mul_of_nonpos_left (Real.sqrt_le_sqrt hratio)
+      (mul_nonpos_of_nonpos_of_nonneg (by norm_num) (Nat.cast_nonneg ell))
   have hexponent : 16 * (ell / (s - 2) + Nat.sqrt ell + 1) ≤
       32 * (ell / s + Nat.sqrt ell + 1) := by
     have hh := shorter_window_div_le (ell := ell) hs

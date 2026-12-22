@@ -342,6 +342,18 @@ open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
+/-- The quadratic form of a shifted difference of matrices, for arbitrary indices. -/
+private theorem re_inner_toEuclideanCLM_add_smul_one_sub {n : Type*} [Fintype n] [DecidableEq n]
+    (A B : Matrix n n ℂ) (c : ℝ) (g : EuclideanSpace ℂ n) :
+    (inner ℂ (toEuclideanCLM (n := n) (𝕜 := ℂ) (A + (c : ℂ) • 1 - B) g) g).re =
+      (inner ℂ (toEuclideanCLM (n := n) (𝕜 := ℂ) A g) g).re + c * ‖g‖ ^ 2 -
+        (inner ℂ (toEuclideanCLM (n := n) (𝕜 := ℂ) B g) g).re := by
+  rw [map_sub, map_add, map_smul, map_one]
+  simp only [_root_.sub_apply, _root_.add_apply, _root_.smul_apply, one_apply_eq_self,
+    inner_sub_left, inner_add_left, inner_smul_left, Complex.conj_ofReal, Complex.sub_re,
+    Complex.add_re, Complex.re_ofReal_mul]
+  rw [show (inner ℂ g g).re = ‖g‖ ^ 2 from inner_self_eq_norm_sq (𝕜 := ℂ) g]
+
 /-- Original bonds construct a native positive centered soft
 operator, its true attained energy and a norm bound independent of the
 parent volume apart from the explicit collar lengths. The native matrix
@@ -494,17 +506,12 @@ theorem exists_native_soft_parent_energy_bound {L q l u v r ell : ℕ}
             rw [Complex.ofReal_add, Complex.ofReal_sub, add_smul, sub_smul]
             abel
       have hform := (le_iff.mp horder).isPositive_toEuclideanCLM.re_inner_nonneg_left g
-      simp only [map_sub, map_add, map_smul, map_one, _root_.sub_apply, _root_.add_apply,
-        _root_.smul_apply, one_apply_eq_self, inner_sub_left, inner_add_left,
-        inner_smul_left, RCLike.re_to_complex, Complex.conj_ofReal,
-        Complex.re_ofReal_mul] at hform
-      have hself : (inner ℂ g g).re = ‖g‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) g
-      rw [hself] at hform
+      rw [RCLike.re_to_complex, re_inner_toEuclideanCLM_add_smul_one_sub] at hform
       have horiginal : (inner ℂ (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
           (P - (eP : ℂ) • 1) g) g).re ≤ 2 * ‖g‖ ^ 2 := by
         rw [← heP]
         exact hGenergy g (by convert hg using 0)
-      rw [Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one P eP g] at horiginal
+      rw [Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one P eP g] at horiginal hform
       rw [← hLift]
       nlinarith only [hform, horiginal,
         mul_le_mul_of_nonneg_right hrho (sq_nonneg ‖g‖)]

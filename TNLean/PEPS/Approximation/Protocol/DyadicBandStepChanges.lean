@@ -391,7 +391,9 @@ theorem bandDeath_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
       (suppliedPatch P _ hr) hdb =
       (guideFrame (cellCenterPos L) q fa (labelParty R) guidePlaceholder rank Va
         (suppliedPatch P _ hr) hda).changeOwner T (labelParty R Q) :=
-    guideFrame_eq_changeOwner_of_ne (fun x => by simp [T, ne_comm]) hVV
+    guideFrame_eq_changeOwner_of_ne (fun x => by
+        rw [Finset.mem_filter]
+        exact (and_iff_right (Finset.mem_univ x)).trans ne_comm) hVV
       (fun x hx => (hkey _ (Ne.symm hx)).2) fun z hz => hinc z ((hV z).2 ((hma z).1 hz))
   rw [hFb, hFa, hbefore]
   obtain ⟨M, hM, hu, -, hn, herr⟩ := bandDeath_step_guideFrame (L := L)
