@@ -183,7 +183,7 @@ private theorem abs_norm_chainState_sq_sub_sum_weight_le {d D N b : ℕ} [NeZero
           rw [norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
             Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
           have h1 : ‖R j‖ ^ 2 ≤ 1 := by
-            nlinarith [hR j, norm_nonneg (R j)]
+            nlinarith only [hR j, norm_nonneg (R j)]
           have h2 : |‖chainState (Aj j)‖ ^ 2 - 1| ≤ (D : ℝ) ^ 2 * δ := by
             refine (abs_norm_chainState_sq_sub_one_le_transferMatrix (Aj j) (σ j)
               (hσ j) (htr j)).trans ?_
@@ -243,7 +243,7 @@ theorem chainState_ne_zero_of_isInhomogeneousLongRangeSectorMixing {d D N : ℕ}
   intro hz
   rw [hz, norm_zero, zero_pow two_ne_zero, zero_sub, abs_neg,
     abs_of_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _)] at hwhole
-  linarith
+  linarith only [hc₀, hsmall, hc₀_le, hwhole]
 
 /-- **Uniform coherent-pair approximation rate for the intrinsic multi-sector class.**
 Given ambient bond dimension `D` and total-weight lower bound `c₀ > 0`, there is a constant
@@ -344,8 +344,8 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
   change 1 - ‖⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ‖ ≤ C * (M * Real.sqrt δ)
   rcases le_or_gt (M * Real.sqrt δ) 1 with hy | hy
   · have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne M)
-    have hs1 : Real.sqrt δ ≤ 1 := by nlinarith [Real.sqrt_nonneg δ]
-    have hδs : δ ≤ Real.sqrt δ := by nlinarith [Real.sq_sqrt hδ, Real.sqrt_nonneg δ]
+    have hs1 : Real.sqrt δ ≤ 1 := by nlinarith only [hy, hM1]
+    have hδs : δ ≤ Real.sqrt δ := by nlinarith only [hs1, Real.sq_sqrt hδ, Real.sqrt_nonneg δ]
     have hqN : q ≤ N := (hℓq 0).trans (by
       rw [← hN]
       exact Finset.single_le_sum (fun m _ => Nat.zero_le (ℓ m)) (Finset.mem_univ 0))
@@ -473,12 +473,14 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
     refine hcomb.trans ?_
     have hnn : 0 ≤ M * Real.sqrt δ := by positivity
     dsimp [C]
-    nlinarith
+    linarith only [hnn]
   · have htriv : 1 - ‖⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ‖ ≤ 1 := by
       linarith only [norm_nonneg ⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ]
-    have hC1 : 1 ≤ C := by dsimp [C]; linarith [show (0 : ℝ) ≤
-      ((D : ℝ) / c₀) * C₁ * Real.exp C₁ + (D : ℝ) ^ 4 / c₀ by positivity]
-    nlinarith
+    have hC1 : 1 ≤ C := by
+      dsimp [C]
+      linarith only [show (0 : ℝ) ≤ ((D : ℝ) / c₀) * C₁ * Real.exp C₁ + (D : ℝ) ^ 4 / c₀ by
+        positivity]
+    nlinarith only [hy, htriv, hC1]
 
 /-- Uniform coherent-pair approximation rate on remainder-absorbing partitions `q ≤ ℓ_m ≤ 2q`
 for every nonzero chain sequence in `IsInhomogeneousLongRangeSectorMixing`. This directly
@@ -579,10 +581,11 @@ private theorem isInhomogeneousLongRangeSectorMixing_trivialProductChain
   refine ⟨1, fun _ => 1, fun _ => B, fun _ _ => ⟨0, hD⟩, fun _ _ => 1, fun _ _ => 1, rfl,
     fun _ _ _ _ => Subsingleton.elim _ _,
     fun j j' h => absurd (Subsingleton.elim j j') h,
-    fun _ _ => by simp,
+    fun _ _ => by simp only [norm_one, Std.le_refl],
     by simpa using hc₀1,
     fun _ _ => Matrix.PosSemidef.one,
-    fun _ _ => by simp, ?_, fun j j' h => absurd (Subsingleton.elim j j') h⟩
+    fun _ _ => by simp only [trace_one, Fintype.card_unique,
+      Nat.cast_one], ?_, fun j j' h => absurd (Subsingleton.elim j j') h⟩
   intro _ a n h _
   have heq : Kraus.mapLM (MPSChainTensor.eval (B.interval a n h)) =
       Kraus.mapLM (fixedPointTensor (1 : Matrix (Fin 1) (Fin 1) ℂ)) := by
@@ -608,7 +611,7 @@ private theorem isInhomogeneousLongRangeSectorMixing_trivialProductChain
       simp [Subsingleton.elim x 0, Subsingleton.elim y 0, Matrix.trace, Matrix.diag]
     · intro σ _ hσ
       rw [hprod, ite_eq_right hσ, Matrix.zero_mul, Matrix.zero_mul]
-    · simp
+    · simp only [Finset.mem_univ, not_true_eq_false, IsEmpty.forall_iff]
   rw [heq, sub_self, norm_zero]
   positivity
 
@@ -626,7 +629,7 @@ private theorem exists_eventual_cutoff_of_sectorMixing (D : ℕ) {K r c₀ : ℝ
   calc (D : ℝ) ^ 4 * (K * Real.exp (-(r * N)))
       = ((D : ℝ) ^ 4 * K) * Real.exp (-(r * N)) := by ring
     _ ≤ L * Real.exp (-(r * N)) := by
-        dsimp [L]; nlinarith [Real.exp_pos (-(r * N))]
+        dsimp [L]; linarith only [Real.exp_pos (-(r * N))]
     _ ≤ c₀ / 2 := hsmall
 
 /-- **Eventual one-round `O(1 + log(N / ε))` preparation with no short-ring nonvanishing

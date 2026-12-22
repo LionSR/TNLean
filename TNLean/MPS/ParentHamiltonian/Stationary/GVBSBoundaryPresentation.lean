@@ -227,8 +227,8 @@ theorem heisenbergSiteMap_eq_kraus (G : GVBSData d k)
     have hK : ∀ u : Fin d, ∀ c x : Fin k,
         G.heisenbergTensor u c x = ∑ b : Fin k, G.bondVec (b, c) * star (G.siteSlice u x b) := by
       intro u c x
-      simp [heisenbergTensor, Matrix.mul_apply, Matrix.transpose_apply,
-        Matrix.conjTranspose_apply, bondMatrix]
+      simp only [heisenbergTensor, Matrix.mul_apply, Matrix.transpose_apply, bondMatrix,
+        Matrix.conjTranspose_apply, RCLike.star_def]
     have hR : ((G.heisenbergTensor s)ᴴ * B * G.heisenbergTensor t) a a' =
         ∑ c' : Fin k, ∑ b' : Fin k, ∑ c : Fin k, ∑ b : Fin k,
           star (G.bondVec (b, c)) * (G.siteSlice s a b * star (G.siteSlice t a' b')) *
@@ -522,7 +522,8 @@ theorem finiteChainNumerator_conjTranspose_mul_self_eq_zero (G : GVBSData d k)
             (Kraus.evalWord G.forwardTensor (List.ofFn q.2.1))ᴴ))
       (fun ⟨_, _, _⟩ => rfl)
   rw [hfactor]
-  simp [hC]
+  simp only [hC, mul_zero, zero_mul, Matrix.conjTranspose_zero, Matrix.trace_zero,
+    Finset.sum_const_zero]
 
 /-- Every nondegenerate finite-chain GVBS expectation assigns expectation one
 to the open-boundary support projection of `G.forwardTensor`. -/

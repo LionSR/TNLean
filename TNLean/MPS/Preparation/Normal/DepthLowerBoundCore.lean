@@ -101,7 +101,7 @@ theorem sum_norm_inner_div_le_of_overlap {φ ψ : E} (hφ : ‖φ‖ = 1) (hψ :
     (by positivity : (0 : ℝ) ≤ (∑ k, ‖x k‖) / n)
   have h2 := hS c hc
   change (∑ k, ‖x k‖) / n ≤ 2 * S
-  linarith
+  linarith only [hov1, h1, h2]
 
 /-- For a symmetric `Z` and unit vectors with `|⟨φ|ψ⟩| ≥ 1/2`,
 `|⟨Z⟩_φ| ≤ 2 (σ_φ(Z) + σ_ψ(Z)) + |⟨Z⟩_ψ|` (chapter's proof of `thm:ldp_depth_lower_bound`,
@@ -113,7 +113,7 @@ theorem norm_inner_le_of_overlap {φ ψ : E} (hφ : ‖φ‖ = 1) (hψ : ‖ψ�
   have hov1 := hZ.norm_inner_mul_norm_sub_le hφ hψ
   have h1 := mul_le_mul_of_nonneg_right hov (norm_nonneg (⟪φ, Z φ⟫_ℂ - ⟪ψ, Z ψ⟫_ℂ))
   have h2 := norm_le_norm_sub_add ⟪φ, Z φ⟫_ℂ ⟪ψ, Z ψ⟫_ℂ
-  linarith
+  linarith only [hov1, h1, h2]
 
 end MPSPreparation
 
@@ -236,7 +236,7 @@ theorem exists_norm_sub_inner_smul_add_le_div_sqrt [NeZero D] {A : MPSTensor d D
             S / Real.sqrt n := by
   set r : ℝ := (‖lam₂‖ + 1) / 2 with hr_def
   obtain ⟨C', hC'0, hvarφ⟩ := exists_norm_sub_inner_smul_sq_le_mpv hL1 hL hA hρ hρfix hρtr hmax
-    (r := r) (by rw [hr_def]; linarith) (by rw [hr_def]; linarith) (M := 4) (by norm_num)
+    (r := r) (by rw [hr_def]; linarith only [hlt1]) (by rw [hr_def]; linarith only [hlt1]) (M := 4) (by norm_num)
   refine ⟨Real.sqrt (3 * C') + Real.sqrt (3 * (2 * 4 ^ 2)), by positivity, ?_⟩
   intro T w Δ n N _ ψ hψ hψ1 hw hwΔ hwT hnΔ hn hne X hX hXn c hc
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
@@ -244,7 +244,7 @@ theorem exists_norm_sub_inner_smul_add_le_div_sqrt [NeZero D] {A : MPSTensor d D
       v ≤ Real.sqrt (3 * a) / Real.sqrt n := by
     intro v a hv ha h
     have e1 : (1 / (n : ℝ)) ^ 2 * (3 * n * a) = (Real.sqrt (3 * a) / Real.sqrt n) ^ 2 := by
-      rw [div_pow, div_pow, Real.sq_sqrt (by linarith), Real.sq_sqrt hn0.le]
+      rw [div_pow, div_pow, Real.sq_sqrt (by linarith only [ha]), Real.sq_sqrt hn0.le]
       field_simp
     rw [e1] at h
     exact (pow_le_pow_iff_left₀ hv (by positivity) two_ne_zero).mp h
@@ -345,10 +345,10 @@ theorem norm_mpvConnectedCorrelator_le_of_overlap {A : MPSTensor d D} {S : ℝ}
   have hY : Y.IsHermitian := hY_def ▸ hO'h.sub_smul_one hes'
   have hXn : ‖Matrix.toEuclideanCLM (n := Fin L → Fin d) (𝕜 := ℂ) X‖ ≤ 2 := by
     rw [hX_def]
-    exact (Matrix.norm_toEuclideanCLM_sub_smul_one_le O e).trans (by rw [hOn]; linarith)
+    exact (Matrix.norm_toEuclideanCLM_sub_smul_one_le O e).trans (by rw [hOn]; linarith only [heN])
   have hYn : ‖Matrix.toEuclideanCLM (n := Fin L → Fin d) (𝕜 := ℂ) Y‖ ≤ 2 := by
     rw [hY_def]
-    exact (Matrix.norm_toEuclideanCLM_sub_smul_one_le O' e').trans (by rw [hO'n]; linarith)
+    exact (Matrix.norm_toEuclideanCLM_sub_smul_one_le O' e').trans (by rw [hO'n]; linarith only [he'N])
   /- The pair operator on `w = s' - 1 + L` sites. -/
   obtain ⟨w, hw_def⟩ : ∃ w, w = s' - 1 + L := ⟨_, rfl⟩
   have hw0 : 0 + L ≤ w := by omega
@@ -508,6 +508,6 @@ theorem norm_mpvConnectedCorrelator_le_of_overlap {A : MPSTensor d D} {S : ℝ}
   rw [← hφ_def, ← hχ_def] at hvar2
   have hov2 := MPSPreparation.norm_inner_le_of_overlap hφ hχ hov hZ₂sym
   rw [← hZ₂φ]
-  linarith
+  linarith only [hsum, hZ₂χ, hvar2, hov2]
 
 end MPSTensor

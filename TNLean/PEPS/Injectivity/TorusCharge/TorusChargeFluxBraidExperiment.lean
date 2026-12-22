@@ -339,8 +339,8 @@ theorem norm_character_div_finrank_sq_eq_one_of_finrank_eq_one (σ : Representat
       obtain rfl : i = 0 := Subsingleton.elim i 0
       simpa only [Fin.isValue, LinearMap.smul_apply, one_apply_eq_self, Finset.univ_unique,
         Fin.default_eq_zero, Finset.sum_singleton] using (b.sum_repr (σ k (b 0))).symm
-  exact ⟨hp, by nlinarith [norm_nonneg (σ.character k), (by simpa [h1] using hp :
-    ‖σ.character k‖ ^ 2 = 1)]⟩
+  exact ⟨hp, by nlinarith only [norm_nonneg (σ.character k),
+      ((by simpa [h1] using hp : ‖σ.character k‖ ^ 2 = 1))]⟩
 
 /-- A faithful unitary irreducible representation experiences strict interference suppression
 `‖χ(k) / dim χ‖² < 1` on every non-central flux `k ∉ Z(G)`.

@@ -116,7 +116,7 @@ theorem exists_isPreparedInDepth_le_log_of_mpvState_ne_zero {D : ℕ} (A : MPSTe
   have ha0 : 0 < a := by positivity
   have hmax : 0 ≤ max (Real.log K) 0 / r := by positivity
   have hb1 : 1 ≤ b := by have : (0 : ℝ) ≤ L + 3 * D := by positivity
-                         linarith
+                         linarith only [hb, hmax]
   set c₀ := a + b / Real.log 2
   have hc₀ : 0 ≤ c₀ := by positivity
   refine ⟨4 * Cb * c₀ + Ce * c₀ + Ks / Real.log 2, fun ε hε hε1 N _ hN h0 => ?_⟩
@@ -126,13 +126,13 @@ theorem exists_isPreparedInDepth_le_log_of_mpvState_ne_zero {D : ℕ} (A : MPSTe
   have hlog0 : 0 ≤ Real.log (N / ε) := hl2.le.trans hlog
   set Q := a * Real.log (N / ε) + b with hQ
   have hQ1 : 1 ≤ Q := by have : 0 ≤ a * Real.log (N / ε) := by positivity
-                         linarith
+                         linarith only [hb1, this]
   have hQc : Q ≤ c₀ * Real.log (N / ε) := by
     have hbl : b ≤ b / Real.log 2 * Real.log (N / ε) := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
       exact mul_le_mul_of_nonneg_left hlog (zero_le_one.trans hb1)
     simp only [c₀, add_mul]
-    linarith
+    linarith only [hbl]
   -- Each depth bound below is a multiple of `log(N/ε)`.
   have hc : ∀ T : ℕ, ((T : ℝ) ≤ 4 * Cb * c₀ * Real.log (N / ε) ∨
       (T : ℝ) ≤ Ce * c₀ * Real.log (N / ε) ∨ (T : ℝ) ≤ Ks / Real.log 2 * Real.log (N / ε)) →
@@ -142,7 +142,7 @@ theorem exists_isPreparedInDepth_le_log_of_mpvState_ne_zero {D : ℕ} (A : MPSTe
     have h2 : 0 ≤ Ce * c₀ * Real.log (N / ε) := by positivity
     have h3 : 0 ≤ Ks / Real.log 2 * Real.log (N / ε) := by positivity
     rw [add_mul, add_mul]
-    rcases hT with h | h | h <;> linarith
+    rcases hT with h | h | h <;> linarith only [h2, h3, h, h1]
   -- The error is unchanged by the gauge and the rescaling.
   have hphase := norm_inner_normalizedMPVState_of_mpv_eq hζ (hmpv N)
   have hself : ∀ v : MPVSpace (Fin d) N, ‖v‖ = 1 → 1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := fun v hv => by
@@ -150,18 +150,18 @@ theorem exists_isPreparedInDepth_le_log_of_mpvState_ne_zero {D : ℕ} (A : MPSTe
     norm_num [hε.le]
   set q := ⌈Q⌉₊ with hqdef
   have hQq : Q ≤ q := Nat.le_ceil Q
-  have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by linarith)
-  have hq0 : 0 < q := by exact_mod_cast (show (0 : ℝ) < q by linarith)
+  have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by linarith only [hQ1])
+  have hq0 : 0 < q := by exact_mod_cast (show (0 : ℝ) < q by linarith only [hQ1, hQq])
   by_cases hqN : q ≤ N
   · -- Long chains: `M - 1` blocks of length `q` and one of length `q' = q + N % q < 2q`.
     obtain ⟨m, ℓ, hm, hsum, hℓq, hℓ2⟩ := exists_remainderBlocks hq0 hqN
     have hLq : (L : ℝ) ≤ q := by
       have : (0 : ℝ) ≤ a * Real.log (N / ε) + max (Real.log K) 0 / r + 3 * D + 1 := by positivity
-      linarith
+      linarith only [hQq, this]
     have hDq : ((3 * D : ℕ) : ℝ) ≤ q := by
       push_cast
       have : (0 : ℝ) ≤ a * Real.log (N / ε) + max (Real.log K) 0 / r + L + 1 := by positivity
-      linarith
+      linarith only [hQq, this]
     have hinjℓ : ∀ k, Kraus.IsInjective (Kraus.block B (ℓ k)) := fun k =>
       hinj _ ((show L ≤ q by exact_mod_cast hLq).trans (hℓq k))
     have h3D : ∀ k, 3 * D ≤ ℓ k := fun k =>
@@ -173,13 +173,13 @@ theorem exists_isPreparedInDepth_le_log_of_mpvState_ne_zero {D : ℕ} (A : MPSTe
       hCb B _ hω ℓ hsum (2 * q) h3D hℓ2 hinjℓ, ?_⟩
     · push_cast
       have : (0 : ℝ) ≤ Cb := Nat.cast_nonneg _
-      nlinarith
+      nlinarith only [hQ1, hQc, hqQ]
     · rw [← hphase]
       refine (herr (m + 1) ℓ hsum q hℓq hinjℓ).trans ?_
       -- `K M e^{-r q} ≤ ε` from `M ≤ N` and `r q ≥ log K + log(N/ε)`.
       have hMN : ((m + 1 : ℕ) : ℝ) ≤ N := by
         rw [← hm]; exact_mod_cast Nat.div_le_self N q
-      have hN0 : (0 : ℝ) < N := by linarith
+      have hN0 : (0 : ℝ) < N := by linarith only [hN2]
       have hrq : Real.log K + Real.log N - Real.log ε ≤ r * q := by
         have h1 : r * Q ≤ r * q := mul_le_mul_of_nonneg_left hQq hr0.le
         have h2 : r * Q = Real.log (N / ε) + max (Real.log K) 0 + r * (L + 3 * D + 1) := by
@@ -237,11 +237,11 @@ theorem exists_mpvState_ne_zero_of_le {D : ℕ} [NeZero D] (A : MPSTensor d D)
   have h2 : x ^ N ≤ x ^ N₀ := pow_le_pow_of_le_one hx0 hx1.le hN
   have h3 : K * x ^ N < 1 := by
     calc K * x ^ N ≤ K * x ^ N₀ := mul_le_mul_of_nonneg_left h2 hK
-      _ ≤ (K + 1) * x ^ N₀ := by nlinarith [pow_nonneg hx0 N₀]
+      _ ≤ (K + 1) * x ^ N₀ := by linarith only [pow_nonneg hx0 N₀]
       _ < (K + 1) * (1 / (K + 1)) := by gcongr
       _ = 1 := by field_simp
   norm_num at h1
-  linarith
+  linarith only [h3, h1]
 
 /-- **Preparation in depth `O(log(N/ε))`, long chains** (arXiv:2307.01696, eq. (1)). For every
 normal tensor `A` with `D ≥ 1` there are `c` and `N₀`, depending only on `A`, such that for every
@@ -344,8 +344,8 @@ theorem exists_isUnitaryCircuit_le_log_of_mpvState_ne_zero {D D' : ℕ} (A : MPS
   refine ⟨3 * max cA 0 + 3 * max cB 0 + 4 / Real.log 2,
     fun ε hε hε1 N _ hN h0A h0B => ?_⟩
   have hε4 : 0 < ε / 4 := by positivity
-  obtain ⟨ψA, TA, hψA, hTA, hpA, herrA⟩ := hcA (ε / 4) hε4 (by linarith) N hN h0A
-  obtain ⟨ψB, TB, hψB, hTB, hpB, herrB⟩ := hcB (ε / 4) hε4 (by linarith) N hN h0B
+  obtain ⟨ψA, TA, hψA, hTA, hpA, herrA⟩ := hcA (ε / 4) hε4 (by linarith only [hε1]) N hN h0A
+  obtain ⟨ψB, TB, hψB, hTB, hpB, herrB⟩ := hcB (ε / 4) hε4 (by linarith only [hε1]) N hN h0B
   -- Both preparations start from `|0⋯0⟩`, up to scalars.
   have hne : ∀ v : MPVSpace (Fin d) N, ‖v‖ = 1 → (fun s => v s) ≠ 0 := fun v hv h0 => by
     have : v = 0 := by ext s; exact congrFun h0 s
@@ -385,10 +385,10 @@ theorem exists_isUnitaryCircuit_le_log_of_mpvState_ne_zero {D D' : ℕ} (A : MPS
         Real.log_mul (by norm_num) (by positivity),
         show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
       push_cast
-      linarith
+      linarith only [hlog]
     have hlogpos : 0 ≤ Real.log (N / (ε / 4)) := (hl2.le.trans hlog).trans
       (Real.log_le_log (by positivity) (div_le_div_of_nonneg_left (by positivity) hε4
-        (by linarith)))
+        (by linarith only [hε4])))
     have hA' : (TA : ℝ) ≤ 3 * max cA 0 * Real.log (N / ε) := by
       calc (TA : ℝ) ≤ cA * Real.log (N / (ε / 4)) := hTA
         _ ≤ max cA 0 * Real.log (N / (ε / 4)) :=
@@ -405,9 +405,9 @@ theorem exists_isUnitaryCircuit_le_log_of_mpvState_ne_zero {D D' : ℕ} (A : MPS
         _ = 3 * max cB 0 * Real.log (N / ε) := by ring
     have h4' : (4 : ℝ) ≤ 4 / Real.log 2 * Real.log (N / ε) := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
-      linarith
+      linarith only [hlog]
     push_cast
-    nlinarith
+    linarith only [hA', hB', h4']
   · -- The triangle step through `U ψA = (a / b) ψB`.
     have h1 : ⟪ψ, (a / b) • ψB⟫_ℂ = ⟪φA, ψA⟫_ℂ := Matrix.inner_eq_of_mulVec_eq hUu hψ hUψ.symm
     have hψn : ‖ψ‖ = 1 := (Matrix.norm_eq_of_mulVec_eq hUu hψ).trans hnA
@@ -416,7 +416,7 @@ theorem exists_isUnitaryCircuit_le_log_of_mpvState_ne_zero {D D' : ℕ} (A : MPS
       rw [inner_smul_left, norm_mul, Complex.norm_conj, hab, one_mul]
     have htri := one_sub_norm_inner_le_two_mul_add hψn hκ hnB
     rw [h1, h2, norm_inner_symm φA ψA] at htri
-    linarith
+    linarith only [herrA, herrB, htri]
 
 /-- **Normal MPS are transformed into each other in depth `O(log(N/ε))`, long chains**
 (arXiv:2307.01696, "Discussion and outlook"). For normal tensors `A` and `B` with the same

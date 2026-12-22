@@ -332,7 +332,7 @@ private theorem groundSpace_succ_le_of_sectorGroundSpace_le {α : Type*} [Fintyp
         have hprev := ihs t (by omega)
         rw [hsub] at hprev
         have hls := leftShift_sectorGroundSpace hA.leftCanonical CA.shift hprev
-        simpa [Nat.cast_add, add_assoc] using hls
+        simpa only [Nat.cast_add, Nat.cast_one, add_assoc, ge_iff_le] using hls
     intro k hk
     have h := hstep k (D - k) (by omega)
     have hlen : L₂ - (k + (D - k)) = L₀ + 1 := by dsimp only [L₂]; omega
@@ -422,7 +422,7 @@ private theorem false_of_groundSpace_succ_le {α : Type*} [Fintype α]
       have hstep : u + ((N - 1 : ℕ) : ZMod m₂) + 1 = u := by
         have hsub : (N - 1) + 1 = N := Nat.sub_add_cancel (by omega : 1 ≤ N)
         have hcast : ((N - 1 : ℕ) : ZMod m₂) + 1 = (N : ZMod m₂) := by
-          simpa [Nat.cast_add, Nat.cast_one] using congrArg (Nat.cast : ℕ → ZMod m₂) hsub
+          simpa only [Nat.cast_add, Nat.cast_one] using congrArg (Nat.cast : ℕ → ZMod m₂) hsub
         rw [add_assoc, hcast, hNmod, add_zero]
       have hW0 : ∀ v : ZMod m₂, CB.Q v * W = W * CB.Q v := fun v ↦ by
         simpa [hNmod] using hW_mem v
@@ -461,7 +461,9 @@ private theorem false_of_groundSpace_succ_le {α : Type*} [Fintype α]
     rw [hprop, one_smul, neg_smul, add_neg_cancel]
   have hsum_zero :
       ∑ i : Fin 2, (![(1 : ℂ), -c] i) • mpvState (fam i).2 (p * max N₀ (L₀ + 2)) = 0 := by
-    simpa [Fin.sum_univ_two, N] using hdep
+    simpa only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.sum_univ_two, Fin.isValue,
+      Matrix.cons_val_zero, one_smul, Matrix.cons_val_one, Matrix.cons_val_fin_one,
+      neg_smul] using hdep
   have hc0 := Fintype.linearIndependent_iff.mp hlin ![1, -c] hsum_zero 0
   exact one_ne_zero hc0
 
@@ -542,12 +544,14 @@ private theorem periodic_pairwise_trace_vanish {α : Type*} [Fintype α]
       · intro R₁ R₂ _ _ h₁ h₂
         simpa [Matrix.mul_add, map_add] using Submodule.add_mem _ h₁ h₂
       · intro c R₁ _ h₁
-        simpa [Matrix.mul_smul, map_smul] using Submodule.smul_mem _ c h₁
+        simp only [Matrix.mul_smul, map_smul]
+        exact Submodule.smul_mem _ c h₁
     · simp
     · intro T₁ T₂ _ _ h₁ h₂
       simpa [Matrix.add_mul, map_add] using Submodule.add_mem _ h₁ h₂
     · intro c T₁ _ h₁
-      simpa [Matrix.smul_mul, map_smul] using Submodule.smul_mem _ c h₁
+      simp only [Matrix.smul_mul, map_smul]
+      exact Submodule.smul_mem _ c h₁
   -- Step 3: deduce `sectorGroundSpace A CA.Q (u₀ + L₀) L₂ ≤ groundSpace B L₂`.
   have hSec : sectorGroundSpace A CA.Q (u₀ + (L₀ : ZMod m₁)) L₂ ≤ groundSpace B L₂ := by
     rw [sectorGroundSpace, Submodule.span_le]
@@ -647,7 +651,7 @@ theorem periodic_pairwise_span_of_not_gaugePhaseEquiv {α : Type*} [Fintype α]
     refine ⟨hX0, eq_zero_of_trace_mul_evalWord_eq_zero CB
       (by dsimp only [S, L₀, periodicPairSeparationLength]; omega) hY ?_⟩
     intro σ
-    simpa using hzero σ
+    simpa only [zero_mul, Matrix.trace_zero, zero_add] using hzero σ
   -- Conclude equality of submodules by finite-dimensional Hilbert/Frobenius orthogonal complement.
   let U := Submodule.span ℂ (Set.range fun σ : Fin S → α ↦
     (Kraus.evalWord A (List.ofFn σ), Kraus.evalWord B (List.ofFn σ)))
@@ -681,7 +685,10 @@ theorem periodic_pairwise_span_of_not_gaugePhaseEquiv {α : Type*} [Fintype α]
   have hφ_eq : ∀ P Q, φ (P, Q) = Matrix.trace (X₀ * P) + Matrix.trace (Y₀ * Q) := fun P Q ↦ by
     have hP : (P, (0 : Matrix (Fin D₂) (Fin D₂) ℂ)) =
         ∑ p : Fin D₁, ∑ q : Fin D₁, P p q • (Matrix.single p q 1, 0) :=
-      Prod.ext (by ext r c; simp [Prod.fst_sum, Matrix.sum_apply, Matrix.single_apply, ite_and])
+      Prod.ext (by ext r c; simp only [Prod.smul_mk, Matrix.smul_single, smul_eq_mul, mul_one,
+        smul_zero, Prod.fst_sum, Matrix.sum_apply, Matrix.single_apply, ite_and,
+        Finset.sum_ite_irrel, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte,
+        Finset.sum_const_zero])
         (by simp [Prod.snd_sum])
     have hQ : ((0 : Matrix (Fin D₁) (Fin D₁) ℂ), Q) =
         ∑ p : Fin D₂, ∑ q : Fin D₂, Q p q • (0, Matrix.single p q 1) :=
@@ -717,7 +724,8 @@ private theorem exists_unit_vec_of_proj_ne_zero {D : ℕ} {P : Matrix (Fin D) (F
     by_contra hall; push Not at hall
     apply hne; ext i j
     have := congrFun (hall j) i
-    simpa [Matrix.mulVec, dotProduct, Pi.single_apply] using this
+    simpa only [Matrix.zero_apply, Matrix.mulVec, dotProduct, Pi.single_apply, mul_ite, mul_one,
+      mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, Pi.zero_apply] using this
   obtain ⟨j, hj⟩ := hex
   let v := P *ᵥ Pi.single j 1
   have hPv : P *ᵥ v = v := by simp only [v, Matrix.mulVec_mulVec, hP.2]
@@ -751,8 +759,8 @@ private theorem vecMulVec_mem_cyclicMatrixSubspace {D m : ℕ} [NeZero m]
   intro r
   have h1 : Q r * Matrix.vecMulVec v (star w) = Matrix.vecMulVec (Q r *ᵥ v) (star w) := by
     ext a c
-    simp [Matrix.mul_apply, Matrix.vecMulVec_apply, Matrix.mulVec, dotProduct, Finset.sum_mul,
-      mul_assoc]
+    simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Pi.star_apply, RCLike.star_def,
+      Matrix.mulVec, dotProduct, Finset.sum_mul, mul_assoc]
   have h2 : Matrix.vecMulVec v (star w) * Q (r + (M : ZMod m)) =
       Matrix.vecMulVec v (star (Q (r + (M : ZMod m)) *ᵥ w)) := by
     ext a c
@@ -818,7 +826,7 @@ theorem periodic_multiblock_simultaneous_span {α : Type*} [Fintype α] {D b : �
   -- It suffices to realize each single-block component `Pi.single j (X j)`.
   have hX_sum : X = ∑ j : Fin b, Pi.single j (X j) := by
     funext k
-    simp [Finset.sum_apply]
+    simp only [Finset.sum_apply, Finset.sum_pi_single, Finset.mem_univ, ↓reduceIte]
   rw [hX_sum]
   refine Submodule.sum_mem _ fun j _ ↦ ?_
   -- Decompose `X j` into rank-one corner matrices with `Q_j u v = v`, `Q_j (u + L) w = w`.
@@ -909,7 +917,7 @@ theorem periodic_multiblock_simultaneous_span {α : Type*} [Fintype α] {D b : �
           ext a c
           calc (Matrix.vecMulVec v' (star e) * Matrix.vecMulVec e (star w')) a c
               = ∑ t : Fin (dim j), (v' a * star (e t)) * (e t * star (w' c)) := by
-                simp [Matrix.mul_apply, Matrix.vecMulVec_apply]
+                simp only [Matrix.mul_apply, Matrix.vecMulVec_apply, Pi.star_apply, RCLike.star_def]
             _ = v' a * (star e ⬝ᵥ e) * star (w' c) := by
                 simp only [dotProduct, Pi.star_apply, Finset.mul_sum, Finset.sum_mul]
                 refine Finset.sum_congr rfl fun t _ ↦ by ring
@@ -970,7 +978,8 @@ theorem periodic_multiblock_simultaneous_span {α : Type*} [Fintype α] {D b : �
     funext k
     by_cases hk : k = j
     · subst hk; simp [Finset.sum_apply]
-    · simp [hk, Finset.sum_apply]
+    · simp only [Matrix.mulVec_single, MulOpposite.op_one, one_smul, ne_eq, hk, not_false_eq_true,
+        Pi.single_eq_of_ne, Finset.sum_apply, Pi.smul_apply, smul_zero, Finset.sum_const_zero]
   rw [hPi_sum]
   refine Submodule.sum_mem _ fun u _ ↦ Submodule.sum_mem _ fun r _ ↦
     Submodule.sum_mem _ fun c _ ↦ ?_

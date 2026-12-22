@@ -181,12 +181,12 @@ private lemma sq_sqrt_sub (q : ℕ) :
 theorem overlappingBlockU_sq_add_overlappingBlockV_sq (q : ℕ) :
     overlappingBlockU q ^ 2 + overlappingBlockV q ^ 2 = 1 := by
   unfold overlappingBlockU overlappingBlockV
-  nlinarith [sq_sqrt_add q, sq_sqrt_sub q]
+  linarith only [sq_sqrt_add q, sq_sqrt_sub q]
 
 theorem two_mul_overlappingBlockU_mul_overlappingBlockV (q : ℕ) :
     2 * (overlappingBlockU q * overlappingBlockV q) = overlappingBlockOverlap q := by
   unfold overlappingBlockU overlappingBlockV
-  nlinarith [sq_sqrt_add q, sq_sqrt_sub q]
+  linarith only [sq_sqrt_add q, sq_sqrt_sub q]
 
 theorem posSemidef_overlappingBlockSqrt (q : ℕ) : (overlappingBlockSqrt q).PosSemidef := by
   have h : overlappingBlockSqrt q =

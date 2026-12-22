@@ -88,8 +88,9 @@ theorem exists_norm_gram_sectorColumnMatrix_sub_one_le
     · obtain ⟨K, hK, h⟩ := exists_norm_mpvOverlap_le_of_mixedMapLM (A j) (A i) hl
         (hmix j i (Ne.symm hij)) hγ0 hγ
       refine ⟨K, hK, fun N => ?_⟩
-      simpa [Matrix.sub_apply, Matrix.one_apply, hij, gram_sectorColumnMatrix_apply,
-        mpvOverlap, PiLp.inner_apply, RCLike.inner_apply, mpvState_apply, mul_comm] using h N
+      simpa only [Matrix.sub_apply, gram_sectorColumnMatrix_apply, PiLp.inner_apply, mpvState_apply,
+        mpv_eq, coeff_eq, RCLike.inner_apply, ne_eq, hij, not_false_eq_true, one_apply_ne, sub_zero,
+        mpvOverlap, RCLike.star_def] using h N
   choose K hK h using hent
   refine ⟨∑ i, ∑ j, K i j * ‖(Matrix.single i j 1 : Matrix (Fin b) (Fin b) ℂ)‖,
     Finset.sum_nonneg (fun i _ => Finset.sum_nonneg fun j _ =>

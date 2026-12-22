@@ -186,7 +186,7 @@ private theorem blockCfg_evalWord_prod {R q : ℕ} (T : MPSTensor d k)
     Kraus.evalWord T (List.ofFn σ) =
       (List.ofFn fun a : Fin q =>
         Kraus.evalWord T (List.ofFn fun u : Fin R =>
-          σ (ManyBody.chainWindow (a.val * R) (by nlinarith [a.isLt]) u))).prod := by
+          σ (ManyBody.chainWindow (a.val * R) (by nlinarith only [a.isLt]) u))).prod := by
   induction q with
   | zero =>
     simp [Kraus.evalWord_nil]

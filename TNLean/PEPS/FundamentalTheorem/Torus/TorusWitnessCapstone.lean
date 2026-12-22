@@ -252,6 +252,9 @@ open scoped BigOperators Matrix
 namespace TNLean
 namespace PEPS
 
+-- Comparing `(applyGauge B X).bondDim` with `B.bondDim` must not unfold the site tensors.
+attribute [local irreducible] gaugeVertex
+
 variable {width height d : ℕ} [NeZero width] [NeZero height]
   [Fact (1 < width)] [Fact (1 < height)]
 
@@ -299,6 +302,10 @@ open ManyBody (Edge)
 
 open scoped BigOperators Matrix
 namespace TNLean.PEPS
+
+-- Comparing `(applyGauge B X).bondDim` with `B.bondDim` must not unfold the site tensors.
+attribute [local irreducible] gaugeVertex
+
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (1 < width)] [Fact (1 < height)]
 
@@ -538,6 +545,9 @@ open scoped BigOperators Matrix
 
 namespace TNLean
 namespace PEPS
+
+-- Comparing `(applyGauge B X).bondDim` with `B.bondDim` must not unfold the site tensors.
+attribute [local irreducible] gaugeVertex
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
   [Fact (1 < width)] [Fact (1 < height)]

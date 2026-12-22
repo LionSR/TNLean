@@ -301,7 +301,7 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
   have hB1 : 1 ≤ B := by
     have : 0 ≤ (D : ℝ) ^ 3 * M := by positivity
     linarith [norm_nonneg (Φ P)]
-  have hB0 : 0 ≤ B := by linarith
+  have hB0 : 0 ≤ B := by linarith only [hB1]
   set K : ℝ := κ * B ^ 4 + 1 with hK_def
   have hK0 : 0 ≤ K := by positivity
   have hrk0 : ∀ k, 0 ≤ r ^ k := fun k ↦ pow_nonneg hr0 k
@@ -316,7 +316,7 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
     refine (norm_add_le _ _).trans ?_
     have h1 : ‖Φ (Q ^ k)‖ ≤ CQ := (hQ k).trans (mul_le_of_le_one_right hCQ.le (hrle k))
     have h2 : 0 ≤ (D : ℝ) ^ 3 * M := by positivity
-    linarith
+    linarith only [h1, h2]
   /- A bound `κ b₁ b₂ b₃ (B r^k) ≤ K r^k` for products of four bounded factors. -/
   have hK4 : ∀ {b₁ b₂ b₃ : ℝ} (k : ℕ), 0 ≤ b₁ → 0 ≤ b₂ → 0 ≤ b₃ → b₁ ≤ B → b₂ ≤ B → b₃ ≤ B →
       κ * (b₁ * b₂ * b₃ * (B * r ^ k)) ≤ K * r ^ k := by
@@ -327,7 +327,7 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
         _ = B ^ 4 * r ^ k := by ring
     calc κ * (b₁ * b₂ * b₃ * (B * r ^ k)) ≤ κ * (B ^ 4 * r ^ k) :=
           mul_le_mul_of_nonneg_left hb hκ
-      _ ≤ K * r ^ k := by rw [hK_def, add_mul, one_mul, mul_assoc]; linarith [hrk0 k]
+      _ ≤ K * r ^ k := by rw [hK_def, add_mul, one_mul, mul_assoc]; linarith only [hrk0 k]
   clear_value K B κ Q P E
   refine ⟨(4 * (K + 2) ^ 2 + 1) * K + 4 * M ^ 2 * K + 1, by positivity, ?_⟩
   intro w _ X Y hX hY a g h N hN hg hh
@@ -353,14 +353,14 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
     refine (norm_mpvExpectation_mul_sub_mul_le A hwX hwY).trans ?_
     have h4 : 2 * M ^ 2 ≤ 4 * M ^ 2 * ε := by
       have := mul_le_mul_of_nonneg_left hsmall.le (by positivity : (0 : ℝ) ≤ 4 * M ^ 2)
-      linarith
+      linarith only [this]
     have h5 : 4 * M ^ 2 * ε = (4 * M ^ 2 * K) * (r ^ g + r ^ h') := by rw [hε_def]; ring
     have h6 : (4 * M ^ 2 * K) * (r ^ g + r ^ h') ≤
         ((4 * (K + 2) ^ 2 + 1) * K + 4 * M ^ 2 * K + 1) * (r ^ g + r ^ h') := by
       gcongr
       have : 0 ≤ (4 * (K + 2) ^ 2 + 1) * K := by positivity
-      linarith
-    linarith
+      linarith only [this]
+    linarith only [h4, h5, h6]
   /- Small `ε`: compare with the limit correlator. -/
   obtain ⟨EX, hEX_def⟩ : ∃ F, F = physicalObservableTransfer A w X := ⟨_, rfl⟩
   obtain ⟨EY, hEY_def⟩ : ∃ F, F = physicalObservableTransfer A w Y := ⟨_, rfl⟩
@@ -383,7 +383,7 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
     intro F k hF
     refine (htrb F).trans ?_
     calc κ * ‖Φ F‖ ≤ κ * (B ^ 4 * r ^ k) := mul_le_mul_of_nonneg_left hF hκ
-      _ ≤ K * r ^ k := by rw [hK_def, add_mul, one_mul, ← mul_assoc]; linarith [hrk0 k]
+      _ ≤ K * r ^ k := by rw [hK_def, add_mul, one_mul, ← mul_assoc]; linarith only [hrk0 k]
   have hmul := @norm_toContinuousLinearMap_mul_le D
   have hpow : ∀ {i j : ℕ}, j ≤ i → r ^ i ≤ r ^ j := fun hij ↦ pow_le_pow_of_le_one hr0 hr1 hij
   have hrg : r ^ g ≤ r ^ g + r ^ h' := le_add_of_nonneg_right (hrk0 _)
@@ -455,6 +455,6 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
     _ ≤ ((4 * (K + 2) ^ 2 + 1) * K + 4 * M ^ 2 * K + 1) * (r ^ g + r ^ h') := by
         gcongr
         have : 0 ≤ 4 * M ^ 2 * K := by positivity
-        linarith
+        linarith only [this]
 
 end MPSTensor

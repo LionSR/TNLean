@@ -274,7 +274,7 @@ theorem exists_ancillaGroundState_of_unitary_conj_tensorSum
     have h3 : RCLike.re (star Ω.ofLp ⬝ᵥ Ω.ofLp) = 1 := by
       simpa using congrArg Complex.re (h2.symm.trans h1)
     rw [Matrix.re_star_dotProduct_self_eq_norm_sq] at h3; simpa using h3
-  refine ⟨hHanc_psd, Ω, by nlinarith [norm_nonneg Ω], hψ₀_prod, funext fun r ↦ ?_⟩
+  refine ⟨hHanc_psd, Ω, by nlinarith only [hnorm_sq, norm_nonneg Ω], hψ₀_prod, funext fun r ↦ ?_⟩
   simpa [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
     Matrix.one_apply, ite_mul, one_mul, zero_mul, Ω] using congrFun hBψ₀ (c₀, r)
 

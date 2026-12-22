@@ -95,7 +95,7 @@ private theorem exists_unit_sq_eq {c : ℂ} (hc : Complex.normSq c = 1) :
       rw [← Complex.normSq_mul, ← sq, hζ, hc]
     nlinarith [Complex.normSq_nonneg ζ]
   rw [Complex.normSq_eq_norm_sq] at hns
-  nlinarith [norm_nonneg ζ]
+  nlinarith only [hns, norm_nonneg ζ]
 
 private theorem matrix_pow_conj_unitary {n : Type*} [Fintype n] [DecidableEq n]
     (U M : Matrix n n ℂ) (hU : Uᴴ * U = 1) (N : ℕ) :
@@ -285,12 +285,12 @@ theorem exists_phase_rankOne_orthogonalProjection_of_normSq_trace_pow_eq_one
     exact_mod_cast (show ((∑ i : Fin D, ev i ^ 2 : ℝ) : ℂ) = 1 by rw [← hpow_tr 2, sq, hH2_tr])
   have habs_sum3 : |∑ i : Fin D, ev i ^ 3| = 1 := by
     rw [hpow_tr 3, Complex.normSq_ofReal] at hH3_ns
-    nlinarith [abs_nonneg (∑ i : Fin D, ev i ^ 3), sq_abs (∑ i : Fin D, ev i ^ 3),
-      show (∑ i : Fin D, ev i ^ 3) ^ 2 = 1 by rw [sq]; exact hH3_ns]
+    nlinarith only [abs_nonneg (∑ i : Fin D, ev i ^ 3), sq_abs (∑ i : Fin D, ev i ^ 3),
+        (show (∑ i : Fin D, ev i ^ 3) ^ 2 = 1 by rw [sq]; exact hH3_ns)]
   have hterm_nonneg (i : Fin D) : 0 ≤ ev i ^ 2 - |ev i| ^ 3 := by
     have hle : ev i ^ 2 ≤ 1 := by
       rw [← hsum_sq]; exact Finset.single_le_sum (fun j _ ↦ sq_nonneg (ev j)) (Finset.mem_univ i)
-    have habs : |ev i| ≤ 1 := by nlinarith [sq_abs (ev i), abs_nonneg (ev i)]
+    have habs : |ev i| ≤ 1 := by nlinarith only [hle, sq_abs (ev i)]
     rw [← sq_abs]; nlinarith [abs_nonneg (ev i)]
   have hsum_diff : ∑ i : Fin D, (ev i ^ 2 - |ev i| ^ 3) = 0 := by
     have htri : |∑ i : Fin D, ev i ^ 3| ≤ ∑ i : Fin D, |ev i| ^ 3 :=
@@ -317,7 +317,7 @@ theorem exists_phase_rankOne_orthogonalProjection_of_normSq_trace_pow_eq_one
       rw [← hsum_sq]
       exact Finset.add_le_sum (fun j _ ↦ sq_nonneg (ev j)) (Finset.mem_univ i₀)
         (Finset.mem_univ i) hi.symm
-    exact sq_eq_zero_iff.mp (by nlinarith [sq_nonneg (ev i)])
+    exact sq_eq_zero_iff.mp (by linarith only [hi₀_sq, hle, sq_nonneg (ev i)])
   let sc : ℂ := (ev i₀ : ℂ)
   have hsc_sq : sc * sc = 1 := by
     dsimp [sc]; rw [← Complex.ofReal_mul]; exact_mod_cast (show ev i₀ * ev i₀ = 1 by linarith)

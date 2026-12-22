@@ -382,7 +382,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from
     Real.log_le_log two_pos (hN2.trans (le_div_self (by positivity) hε hε1))
   have hlog0 : 0 ≤ Real.log (N / ε) := hl2.le.trans hlog
   let Q := a * Real.log (N / ε) + b
-  have hQ1 : 1 ≤ Q := by dsimp [Q]; nlinarith
+  have hQ1 : 1 ≤ Q := by dsimp [Q]; nlinarith only [ha, hb, hlog0]
   have hQc : Q ≤ c₀ * Real.log (N / ε) := by
     have hbl : b ≤ b / Real.log 2 * Real.log (N / ε) := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
@@ -402,7 +402,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from
         have : 0 ≤ max (Real.log K) 0 / r := by positivity
         dsimp [b]
         linarith
-      have hDq : (3 * D : ℝ) ≤ q := by dsimp [Q] at hQq; nlinarith
+      have hDq : (3 * D : ℝ) ≤ q := by dsimp [Q] at hQq; nlinarith only [ha, hlog0, hQq, hbD]
       exact_mod_cast hDq
     obtain ⟨ψ, hψ, hprep, herr⟩ := hCb ℓ hsum (A N) (2 * q)
       (K * ((N : ℝ) ^ k * Real.exp (-(r * q))))

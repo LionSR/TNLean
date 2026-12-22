@@ -62,6 +62,9 @@ open scoped BigOperators Matrix
 namespace TNLean
 namespace PEPS
 
+-- Comparing `(applyGauge B X).bondDim` with `B.bondDim` must not unfold the site tensors.
+attribute [local irreducible] gaugeVertex
+
 /-! ### Scalar bookkeeping for invertible matrices -/
 
 /-- A proportionality between invertible matrices inverts its constant on the inverses:

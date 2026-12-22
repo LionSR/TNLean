@@ -279,7 +279,8 @@ theorem mixedMapLM_blockSumPosLimit_apply (hσ : ∀ j, (σ j).PosSemidef) (j : 
         (fixedPointTensor (embeddedBlockState (ι j) (σ j))) ρ =
       (coordEmbedding (ι j) * (coordEmbedding (ι j))ᴴ * ρ).trace •
         embeddedBlockState (ι j) (σ j) := by
-  simpa using mixedMapLM_blockSumPosLimit_smul_apply hι hdisj hσ (fun _ => 1)
+  simpa only [Kraus.mixedMapLM_apply, one_pow, Complex.ofReal_one,
+    one_smul] using mixedMapLM_blockSumPosLimit_smul_apply hι hdisj hσ (fun _ => 1)
     (fun _ => zero_le_one) j ρ
 
 end Limit
@@ -299,7 +300,8 @@ theorem trace_of_apply_eq_trace_smul
     LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) T = (Q * σ).trace := by
   have e : T = ((Matrix.traceLinearMap (Fin D) ℂ ℂ) ∘ₗ LinearMap.mulLeft ℂ Q).smulRight σ := by
     ext1 ρ
-    simp [hT]
+    simp only [hT, LinearMap.coe_smulRight, LinearMap.coe_comp, Function.comp_apply,
+      LinearMap.mulLeft_apply, traceLinearMap_apply]
   rw [e, LinearMap.trace_smulRight]
   simp
 
@@ -660,6 +662,7 @@ theorem exists_abs_norm_mpvState_blockSum_sq_sub_le
         K * Real.exp (-γ / correlationLength lam₂) ^ N := by
   obtain ⟨K, hK, h⟩ := exists_abs_norm_mpvState_blockSum_weight_sq_sub_le hι hdisj hN hA hσ htr
     hfix hl hlam hmix hγ0 hγ
-  exact ⟨K, hK, fun N hN0 => by simpa using h (fun _ => 1) (fun _ => norm_one.le) N hN0⟩
+  exact ⟨K, hK, fun N hN0 => by simpa only [one_pow, norm_one, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul, mul_one] using h (fun _ => 1) (fun _ => norm_one.le) N hN0⟩
 
 end MPSTensor

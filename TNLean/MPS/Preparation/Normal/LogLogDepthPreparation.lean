@@ -69,7 +69,7 @@ theorem natCast_le_add_div_mul_log_of_le_or_le {T Ks : ℕ} {c₀ X : ℝ}
   rcases hT with h | h
   · linarith
   · have : (T : ℝ) ≤ Ks := by exact_mod_cast h
-    linarith
+    linarith only [h1, h2, this]
 
 /-- **Preparation with measurements in depth `O(log log(N/ε))`, every chain length**
 (arXiv:2307.01696, paragraph "Tree-RG circuit with measurements": "this gives a preparation
@@ -124,11 +124,12 @@ theorem exists_isMeasurementConversion_le_log_log_of_mpvState_ne_zero {d D : ℕ
   have ha0 : 0 < a := by positivity
   have hmax : 0 ≤ max (Real.log K) 0 / r := by positivity
   have hb0 : 0 ≤ b := by positivity
-  have hμ : 0 < Real.log (1 + Real.log 2) := Real.log_pos (by linarith)
+  have hμ : 0 < Real.log (1 + Real.log 2) := Real.log_pos (by linarith only [hl2])
   set c₀ := (C : ℝ) * ((1 + Real.logb 2 (a + b + 1)) / Real.log (1 + Real.log 2) +
     1 / Real.log 2)
   have hc₀ : 0 ≤ c₀ := by
-    have : 0 ≤ Real.logb 2 (a + b + 1) := Real.logb_nonneg one_lt_two (by linarith)
+    have : 0 ≤ Real.logb 2 (a + b + 1) := Real.logb_nonneg one_lt_two (by linarith only [hb,
+        ha0, hmax])
     positivity
   refine ⟨c₀ + Ks / Real.log (1 + Real.log 2), fun ε hε hε1 N _ hN h0 => ?_⟩
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
@@ -153,7 +154,7 @@ theorem exists_isMeasurementConversion_le_log_log_of_mpvState_ne_zero {d D : ℕ
     have : ((4 * s : ℕ) : ℝ) ≤ q := by
       push_cast
       have : (0 : ℝ) ≤ a * Real.log (N / ε) + max (Real.log K) 0 / r + 1 := by positivity
-      linarith
+      linarith only [hQq, this]
     exact_mod_cast this
   by_cases hqN : q ≤ N
   · -- Long chains: `M - 1` blocks of length `q` and one of length `q' = q + N % q < 2q`.
@@ -167,28 +168,28 @@ theorem exists_isMeasurementConversion_le_log_log_of_mpvState_ne_zero {d D : ℕ
     refine ⟨blockIsometryState B (fixedPointPair σ) hsum, C * (h + 1),
       norm_blockIsometryState B hω hsum hinjℓ, hc _ (Or.inl ?_),
       hC B hinjs _ hω h ℓ hsum (fun k => hh1.trans (hℓq k))
-        (fun k => (hℓ2 k).trans (by nlinarith)), ?_⟩
+        (fun k => (hℓ2 k).trans (by linarith only [hh2])), ?_⟩
     · refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
       have : (2 : ℝ) ^ h ≤ q := by
         have : 2 ^ h ≤ q := by
           calc 2 ^ h ≤ 2 ^ (h + 2) * s := by
-                rw [pow_add]; nlinarith [Nat.one_le_two_pow (n := h)]
+                rw [pow_add]; nlinarith only [hs0, Nat.one_le_two_pow (n := h)]
             _ ≤ q := hh1
         exact_mod_cast this
-      linarith
+      linarith only [hqQ, this]
     · rw [← hphase]
       refine (herr (m + 1) ℓ hsum q hℓq hinjℓ).trans ?_
       -- `K M e^{-r q} ≤ ε` from `M ≤ N` and `r q ≥ log K + log(N/ε)`.
       have hMN : ((m + 1 : ℕ) : ℝ) ≤ N := by
         rw [← hm]; exact_mod_cast Nat.div_le_self N q
-      have hN0 : (0 : ℝ) < N := by linarith
+      have hN0 : (0 : ℝ) < N := by linarith only [hN2]
       have hrq : Real.log K + Real.log N - Real.log ε ≤ r * q := by
         have h1 : r * Q ≤ r * q := mul_le_mul_of_nonneg_left hQq hr0.le
         have h2 : r * Q = Real.log (N / ε) + max (Real.log K) 0 + r * (4 * s + 1) := by
           simp only [Q, b, a]; field_simp; ring
         rw [Real.log_div hN0.ne' hε.ne'] at h2
         have : 0 ≤ r * (4 * s + 1) := by positivity
-        linarith [le_max_left (Real.log K) 0]
+        linarith only [h1, h2, this, le_max_left (Real.log K) 0]
       calc K * (((m + 1 : ℕ) : ℝ) * Real.exp (-(r * q)))
           ≤ K * (N * Real.exp (-(r * q))) := by gcongr
         _ ≤ ε := mul_mul_exp_neg_le_of_log_le hK hN0 hε hrq
@@ -207,13 +208,13 @@ theorem exists_isMeasurementConversion_le_log_log_of_mpvState_ne_zero {d D : ℕ
         have : (2 : ℝ) ^ h ≤ N := by
           have : 2 ^ h ≤ N := by
             calc 2 ^ h ≤ 2 ^ (h + 2) * s := by
-                  rw [pow_add]; nlinarith [Nat.one_le_two_pow (n := h)]
+                  rw [pow_add]; nlinarith only [hs0, Nat.one_le_two_pow (n := h)]
               _ ≤ N := hh1
           exact_mod_cast this
-        linarith
+        linarith only [hNQ, this]
       · rw [← hid]
         exact hC B hinjs _ hω h (fun _ : Fin 1 => N) hN1 (fun _ => hh1)
-          (fun _ => by nlinarith)
+          (fun _ => by linarith only [hh2])
       · rw [← hphase]
         exact hself _ (norm_normalizedMPVState hB0)
     · -- fewer than `4s` sites: bounded depth

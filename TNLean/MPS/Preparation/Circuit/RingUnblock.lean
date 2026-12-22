@@ -294,7 +294,7 @@ private theorem isUnitaryCircuit_unblock_circuit_mul_piKronecker
       rw [hop, Matrix.mul_assoc, Matrix.reindex_mul, Matrix.reindex_mul, hfac, Matrix.mul_assoc Uc,
         ← Matrix.reindex_mul, Matrix.piKronecker_mul, ← Matrix.mul_assoc]
       exact ((hih.mul hUc).mul (isUnitaryCircuit_unblock_piKronecker (fun k ↦ v k * u k)
-        fun k ↦ Submonoid.mul_mem _ (hv k) (hu k))).mono (by rw [hdepth, hLd]; nlinarith)
+        fun k ↦ Submonoid.mul_mem _ (hv k) (hu k))).mono (by rw [hdepth, hLd]; linarith only [])
 
 /-- **Unitary-circuit unblocking on the ring.** Every depth-`T` unitary circuit on `Geometry.ring M`
 with grouped dimension `d ^ g` compiles to a depth-`K (T + 1)` unitary circuit on
@@ -898,6 +898,6 @@ theorem exists_isMeasurementConversion_group_sum_blockIsometryState
     rw [groupCfgEquiv_symm_apply, blockCfgEquiv_apply, blockCfgEquiv_apply, Function.comp_apply,
       groupCfgEquiv_symm_apply]
     congr 1; funext r; rw [Function.comp_apply, blockSite_mul_right hM hN]
-  simp_rw [hbmv] at hprep; exact ⟨v, hprep.mono (by dsimp only [KW]; nlinarith)⟩
+  simp_rw [hbmv] at hprep; exact ⟨v, hprep.mono (by dsimp only [KW]; nlinarith only [hud])⟩
 
 end MPSPreparation

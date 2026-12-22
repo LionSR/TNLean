@@ -251,7 +251,8 @@ theorem exists_isQCccBlock_reset_basis (Γ : Geometry S) (D : Finset S) (B : ℕ
   have hblock : IsQCccBlock Γ D B 0 Φ :=
     ⟨fun _ ↦ Unit, fun _ ↦ Unit, inferInstance, inferInstance, inferInstance, inferInstance,
       fun _ ↦ (), u, sites, cLocc, fun _ _ ↦ ⟨inferInstance, inferInstance⟩,
-      fun s hs ↦ by simpa [Nat.card_prod] using hX s hs, trivial, trivial, le_rfl, hnodup,
+      fun s hs ↦ by simpa only [Nat.card_eq_fintype_card, Fintype.card_prod, Fintype.card_unique,
+        mul_one] using hX s hs, trivial, trivial, le_rfl, hnodup,
       hcLocc, rfl⟩
   refine ⟨Φ, hblock, fun ρ ↦ ?_⟩
   rw [vecMulVec_single_eq_single]
@@ -361,7 +362,8 @@ theorem exists_isQCccBlock_reset_basis (Γ : Geometry S) (D : Finset S) (B : ℕ
     rw [Finset.sum_eq_single (e.symm z)]
     · rw [Finset.sum_eq_single (e.symm y)]
       · simp [e.symm.injective.eq_iff]
-      · intro w _ hw; simp [hw]
+      · intro w _ hw; simp only [hw, ↓reduceIte, star_zero, EmbeddingLike.apply_eq_iff_eq, mul_ite,
+          mul_one, mul_zero, ite_self]
       · intro h; exact absurd (Finset.mem_univ _) h
     · intro w _ hw; simp [hw]
     · intro h; exact absurd (Finset.mem_univ _) h

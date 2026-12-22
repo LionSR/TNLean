@@ -790,7 +790,7 @@ theorem exists_multRegTwoByTwoAmbientUnitary_torus [Fintype P] [DecidableEq P]
     have hsq : ‖Ω‖ ^ 2 = 1 := by
       rw [InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ),
         multRegOpenNetEmbeddedAncilla_inner]; simp
-    nlinarith [norm_nonneg Ω]
+    nlinarith only [hsq, norm_nonneg Ω]
   have hRpos : 0 < R := multRegOpenNetScale_pos hc
   have hRpow : R = Real.sqrt ((r : ℝ) ^ 2 * (Fintype.card G : ℝ) * c) ^ (3 * (w * h)) := by
     have hV : Fintype.card (TorusVertex w h) = w * h := by simp [TorusVertex, ZMod.card]

@@ -976,7 +976,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment_regimes
   · intro hdim k
     have h1 := (norm_character_div_finrank_sq_eq_one_of_finrank_eq_one σ hσ hdim k).1
     rw [norm_div, Complex.norm_natCast, hdim, Nat.cast_one, div_one] at h1
-    rw [hdim, Nat.cast_one]; nlinarith [norm_nonneg (σ.character k)]
+    rw [hdim, Nat.cast_one]; nlinarith only [h1, norm_nonneg (σ.character k)]
   · intro k hlt ψ₀ ψf
     obtain ⟨_, _, _, _, _, _, _, _, _, _, hprob, hrejp, _, _⟩ := hexp k
     have hsq_lt : ‖σ.character k / (Module.finrank ℂ H : ℂ)‖ ^ 2 < 1 := by
