@@ -232,8 +232,7 @@ private theorem sigmaBlockDiag_conjTranspose {ι : Type*} [DecidableEq ι] {α �
   · simp [hi, Ne.symm hi]
 
 /-- The matrix that is diagonal in the sector label \(c\) and the spectator index in \(\beta_c\),
-  and
-acts as \(A_c\) on the remaining coordinates. -/
+and acts as \(A_c\) on the remaining coordinates. -/
 def fiberDiagMat {ι κ : Type*} [DecidableEq κ] {α : ι → κ → Type*}
     {β : κ → Type*} [∀ c, DecidableEq (β c)]
     (A : ∀ c : κ, Matrix ((z : ι) × α z c) ((z : ι) × α z c) ℂ) :

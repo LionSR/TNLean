@@ -227,9 +227,8 @@ theorem correctedForwardOp_zero_mulVec
           rw [← hL2, ← hL3]
           simp only [Matrix.mul_assoc]
 
-/-- Moving a word evaluation at `g ^ (r + 2) • x` to one at `g ^ (r + 1) • (g • x)`,
-  through the bond
-identifications of the orbit points. -/
+/-- Moving a word evaluation at `g ^ (r + 2) • x` to one at `g ^ (r + 1) • (g • x)`, through the
+bond identifications of the orbit points. -/
 private theorem castIndex_mul_evalWord_pow_succ (g : G) (x : X) (r : ℕ) (v : List (Fin d)) :
     castIndex D (pow_succ'_smul_eq g (r + 1) x).symm * Kraus.evalWord (A (g ^ (r + 2) • x)) v *
         castIndex D (pow_succ_comm g (r + 1) x).symm =
@@ -274,8 +273,7 @@ private theorem forwardState_wallConfig (hd : 0 < d) (g : G) (x : X)
             (bufferedWindow A (g • x) x (bL := geom.b) (bR := geom.b)
               (ad.effectiveRightWall g x ER geom.K)) r) μ' *
         A (g ^ r • x) b' * Yfn q').trace := by
-  intro Xfn Yfn
-  intro p' a' μ' b' q'
+  intro Xfn Yfn p' a' μ' b' q'
   simp only [forwardState, Xfn, Yfn]
   set w' := List.ofFn (wallConfig (geom.fStep_eq r hr) (p', a', μ', b', q'))
   have hw'_eq : w' = List.ofFn p' ++ [a'] ++ List.ofFn μ' ++ [b'] ++ List.ofFn q' := by
