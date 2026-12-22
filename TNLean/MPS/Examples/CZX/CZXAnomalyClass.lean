@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 import TNLean.MPS.Examples.CZX.CZXDecoratedFusion
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
-import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 
 /-!
 # The anomaly class of the decorated CZX representation
@@ -90,7 +91,7 @@ def czxFamily : GroupFamily (Multiplicative (Fin 2)) (Fin 2) where
 def czxGen : Multiplicative (Fin 2) := Multiplicative.ofAdd 1
 
 /-- The generator of `ℤ₂` has order two. -/
-theorem czxGen_pow_two : czxGen ^ 2 = 1 := by decide
+theorem czxGen_pow_two : czxGen ^ 2 = 1 := by decide +kernel
 
 /-- The weight `δ_{s t}` of a letter of the pair alphabet is the weight of the letter
 of the bond-one identity tensor. -/
@@ -234,7 +235,7 @@ theorem czxFusionData_leftV_gen_gen_gen :
   change (1 : Matrix (Fin 2) (Fin 2) ℂ) * kronId (complexOfInt czxFusionVHatInt) 2 = _
   rw [Matrix.one_mul, kronId_complexOfInt]
   congr 1
-  decide
+  decide_sparse
 
 /-- The right fusion tree of `(s,s,s)`, which fuses the last two factors first, is the
 integer matrix `czxRightTreeInt`; it is the other tree compared in `eq:3-cocycle` of
@@ -246,21 +247,21 @@ theorem czxFusionData_rightV_gen_gen_gen :
       idKron 2 (complexOfInt czxFusionVHatInt) * mulTensorAssocInvMatrix 2 2 2) = _
   rw [assocInv_two_two_two, Matrix.one_mul, Matrix.one_mul, Matrix.mul_one, idKron_complexOfInt]
   congr 1
-  decide
+  decide_sparse
 
 private theorem czx_left_pair_int : ∀ i j k l : Fin 2,
     czxAssocLeftInt * czxDecoratedCubeInt i j * czxDecoratedCubeInt k l =
       czxDecoratedIntTensor (i, j) * czxAssocLeftInt * czxDecoratedCubeInt k l := by
-  decide +kernel
+  decide_sparse
 
 private theorem czx_right_pair_int : ∀ i j k l : Fin 2,
     czxRightTreeInt * czxDecoratedCubeInt i j * czxDecoratedCubeInt k l =
       czxDecoratedIntTensor (i, j) * czxRightTreeInt * czxDecoratedCubeInt k l := by
-  decide +kernel
+  decide_sparse
 
 private theorem czx_letter_int : ∀ i j : Fin 2,
     czxAssocLeftInt * czxDecoratedCubeInt i j = -(czxRightTreeInt * czxDecoratedCubeInt i j) := by
-  decide
+  decide_sparse
 
 private theorem czx_pair (L : Matrix (Fin 2) (Fin 8) ℤ)
     (hL : ∀ i j k l : Fin 2, L * czxDecoratedCubeInt i j * czxDecoratedCubeInt k l =

@@ -398,15 +398,16 @@ private theorem blockCfg_add_one_eq_zero [NeZero N] {k : Fin N}
 
 end BlockCfg
 
-/-- The product of `S` along a stretch of consecutive sites whose first and last labels are zero
-is the pinned word product of the labels in between. -/
-private theorem ofFn_prod_eq_simpsWordProd {D N m M a : ℕ} [NeZero N]
+/-- The product of `S` along a stretch of consecutive sites, starting at site `a`, is the open-word
+product of the labels in between with the labels at the two ends as boundary bits. -/
+theorem ofFn_prod_eq_simpsWordProd {D N m M a : ℕ} [NeZero N]
     (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ) (g : Fin N → Fin 2) (u : Fin m → Fin 2)
+    {b₀ b₁ : Fin 2}
     (e : Fin M → Fin N) (he : ∀ i, (e i).val = a + i.val) (hM : M = m + 1)
-    (h0 : ∀ k : Fin N, k.val = a → g k = 0)
+    (h0 : ∀ k : Fin N, k.val = a → g k = b₀)
     (h1 : ∀ (k : Fin N) (j : Fin m), k.val = a + 1 + j.val → g k = u j)
-    (h2 : ∀ k : Fin N, k.val = a + m → g (k + 1) = 0) :
-    (List.ofFn fun i ↦ S (g (e i)) (g (e i + 1))).prod = simpsWordProd S 0 u 0 := by
+    (h2 : ∀ k : Fin N, k.val = a + m → g (k + 1) = b₁) :
+    (List.ofFn fun i ↦ S (g (e i)) (g (e i + 1))).prod = simpsWordProd S b₀ u b₁ := by
   subst hM
   rw [simpsWordProd]
   refine congrArg (fun F ↦ (List.ofFn F).prod) (funext fun i ↦ ?_)

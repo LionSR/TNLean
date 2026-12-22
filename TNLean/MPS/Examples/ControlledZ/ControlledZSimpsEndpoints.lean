@@ -201,6 +201,49 @@ private def twoWinUpd {N ℓ L R : ℕ} (hL : ℓ + 1 ≤ L) (σ : Fin N → Fin
     else if h2 : R + 2 ≤ k.val ∧ k.val ≤ R + 1 + ℓ then uR ⟨k.val - (R + 2), by omega⟩
     else σ k
 
+section TwoWinUpd
+
+variable {N ℓ L R : ℕ} {hL : ℓ + 1 ≤ L} {σ : Fin N → Fin 2} {uL uR : Fin ℓ → Fin 2}
+
+private theorem twoWinUpd_left (k : Fin N) (j : Fin ℓ) (h : k.val = L - ℓ + j.val) :
+    twoWinUpd (L := L) (R := R) hL σ uL uR k = uL j := by
+  have := j.isLt
+  dsimp only [twoWinUpd]
+  rw [dite_eq_left (by omega)]
+  exact congrArg uL (Fin.ext (by dsimp only; omega))
+
+private theorem twoWinUpd_right (hLR : L ≤ R) (k : Fin N) (j : Fin ℓ)
+    (h : k.val = R + 2 + j.val) : twoWinUpd (L := L) (R := R) hL σ uL uR k = uR j := by
+  have := j.isLt
+  dsimp only [twoWinUpd]
+  rw [dite_eq_right (by omega), dite_eq_left (by omega)]
+  exact congrArg uR (Fin.ext (by dsimp only; omega))
+
+private theorem twoWinUpd_of_not {k : Fin N} (h1 : ¬ (L - ℓ ≤ k.val ∧ k.val ≤ L - 1))
+    (h2 : ¬ (R + 2 ≤ k.val ∧ k.val ≤ R + 1 + ℓ)) :
+    twoWinUpd (L := L) (R := R) hL σ uL uR k = σ k := by
+  dsimp only [twoWinUpd]
+  rw [dite_eq_right h1, dite_eq_right h2]
+
+private theorem twoWinUpd_add_one_of_not [NeZero N] {k : Fin N}
+    (h1 : ¬ (L - ℓ ≤ k.val + 1 ∧ k.val + 1 ≤ L - 1))
+    (h2 : ¬ (R + 2 ≤ k.val + 1 ∧ k.val + 1 ≤ R + 1 + ℓ)) :
+    twoWinUpd (L := L) (R := R) hL σ uL uR (k + 1) = σ (k + 1) := by
+  by_cases hlt : k.val + 1 < N
+  · rw [fin_add_one_val_of_lt (k := k.val) hlt]
+    exact twoWinUpd_of_not h1 h2
+  · have hk : k = ⟨N - 1, Nat.sub_lt (by omega) Nat.one_pos⟩ := Fin.ext (by dsimp only; omega)
+    rw [hk, fin_last_add_one]
+    exact twoWinUpd_of_not (by dsimp only; omega) (by dsimp only; omega)
+
+private theorem twoWinUpd_congr_right {uR' : Fin ℓ → Fin 2} {k : Fin N}
+    (h : ¬ (R + 2 ≤ k.val ∧ k.val ≤ R + 1 + ℓ)) :
+    twoWinUpd (L := L) (R := R) hL σ uL uR k = twoWinUpd (L := L) (R := R) hL σ uL uR' k := by
+  dsimp only [twoWinUpd]
+  rw [dite_eq_right h, dite_eq_right h]
+
+end TwoWinUpd
+
 private theorem simpsState_twoWinUpd {D N ℓ L R : ℕ} [NeZero N]
     (hL : ℓ + 1 ≤ L) (hLR : L ≤ R) (hR : R + ℓ + 2 < N)
     (S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ) (σ : Fin N → Fin 2) (uL uR : Fin ℓ → Fin 2) :
@@ -223,54 +266,38 @@ private theorem simpsState_twoWinUpd {D N ℓ L R : ℕ} [NeZero N]
     list_ofFn_split (fun i : Fin L ↦ f ⟨i.val, by omega⟩) (k := sL) (by omega)]
   simp only [List.prod_append]
   have hpre : (List.ofFn fun i : Fin sL ↦ f ⟨i.val, by omega⟩).prod =
-      (List.ofFn fun i : Fin sL ↦ S (σ ⟨i.val, by omega⟩) (σ (⟨i.val, by omega⟩ + 1))).prod := by
-    congr 1; apply List.ext_getElem (by simp)
-    intro n h1 _; rw [List.getElem_ofFn, List.getElem_ofFn]
-    have hn : n < sL := by simpa only [List.length_ofFn] using h1
-    dsimp only [f]; rw [fin_add_one_val_of_lt (by omega)]
-    dsimp only [upd, twoWinUpd]; split_ifs <;> first | omega | rfl
+      (List.ofFn fun i : Fin sL ↦ S (σ ⟨i.val, by omega⟩) (σ (⟨i.val, by omega⟩ + 1))).prod :=
+    congrArg (fun F ↦ (List.ofFn F).prod) (funext fun i ↦ congrArg₂ S
+      (twoWinUpd_of_not (by dsimp only; omega) (by dsimp only; omega))
+      (twoWinUpd_add_one_of_not (by dsimp only; omega) (by dsimp only; omega)))
   have hLblk : (List.ofFn fun i : Fin (L - sL) ↦ f ⟨sL + i.val, by omega⟩).prod =
       simpsWordProd S (σ ⟨sL, by omega⟩) uL (σ ⟨L, by omega⟩) := by
-    rw [simpsWordProd]; congr 1; apply List.ext_getElem (by simp; omega)
-    intro n _ h2; rw [List.getElem_ofFn, List.getElem_ofFn]
-    have hn : n < ℓ + 1 := by simpa only [List.length_ofFn] using h2
-    dsimp only [f]; rw [fin_add_one_val_of_lt (by omega)]
-    congr 1 <;> dsimp only [upd, twoWinUpd] <;>
-      split_ifs <;> first | omega | (congr 1; ext; dsimp; omega)
+    refine ofFn_prod_eq_simpsWordProd (a := sL) S upd uL _ (fun _ ↦ rfl) (by omega)
+      (fun k hk ↦ ?_) (fun k j hk ↦ twoWinUpd_left k j (by omega)) fun k hk ↦ ?_
+    · exact (twoWinUpd_of_not (by omega) (by omega)).trans (congrArg σ (Fin.ext hk))
+    · refine (twoWinUpd_add_one_of_not (by omega) (by omega)).trans (congrArg σ ?_)
+      exact (fin_add_one_val_of_lt (k := k.val) (by omega)).trans (Fin.ext (by dsimp only; omega))
   have hmid : (List.ofFn fun i : Fin (R + 1 - L) ↦ f ⟨L + i.val, by omega⟩).prod =
       (List.ofFn fun i : Fin (R + 1 - L) ↦
-        S (σ ⟨L + i.val, by omega⟩) (σ (⟨L + i.val, by omega⟩ + 1))).prod := by
-    congr 1; apply List.ext_getElem (by simp)
-    intro n h1 _; rw [List.getElem_ofFn, List.getElem_ofFn]
-    have hn : n < R + 1 - L := by simpa only [List.length_ofFn] using h1
-    dsimp only [f]; rw [fin_add_one_val_of_lt (by omega)]
-    dsimp only [upd, twoWinUpd]; split_ifs <;> first | omega | rfl
+        S (σ ⟨L + i.val, by omega⟩) (σ (⟨L + i.val, by omega⟩ + 1))).prod :=
+    congrArg (fun F ↦ (List.ofFn F).prod) (funext fun i ↦ congrArg₂ S
+      (twoWinUpd_of_not (by dsimp only; omega) (by dsimp only; omega))
+      (twoWinUpd_add_one_of_not (by dsimp only; omega) (by dsimp only; omega)))
   have hRblk : (List.ofFn fun i : Fin (R + ℓ + 2 - (R + 1)) ↦
         f ⟨R + 1 + i.val, by omega⟩).prod =
       simpsWordProd S (σ ⟨R + 1, by omega⟩) uR (σ ⟨R + ℓ + 2, by omega⟩) := by
-    rw [simpsWordProd]; congr 1; apply List.ext_getElem (by simp; omega)
-    intro n _ h2; rw [List.getElem_ofFn, List.getElem_ofFn]
-    have hn : n < ℓ + 1 := by simpa only [List.length_ofFn] using h2
-    dsimp only [f]; rw [fin_add_one_val_of_lt (by omega)]
-    congr 1 <;> dsimp only [upd, twoWinUpd] <;>
-      split_ifs <;> first | omega | (congr 1; ext; dsimp; omega)
+    refine ofFn_prod_eq_simpsWordProd (a := R + 1) S upd uR _ (fun _ ↦ rfl) (by omega)
+      (fun k hk ↦ ?_) (fun k j hk ↦ twoWinUpd_right hLR k j (by omega)) fun k hk ↦ ?_
+    · exact (twoWinUpd_of_not (by omega) (by omega)).trans (congrArg σ (Fin.ext hk))
+    · refine (twoWinUpd_add_one_of_not (by omega) (by omega)).trans (congrArg σ ?_)
+      exact (fin_add_one_val_of_lt (k := k.val) (by omega)).trans (Fin.ext (by dsimp only; omega))
   have hsuf : (List.ofFn fun i : Fin (N - (R + ℓ + 2)) ↦
         f ⟨R + ℓ + 2 + i.val, by omega⟩).prod =
       (List.ofFn fun i : Fin (N - (R + ℓ + 2)) ↦
-        S (σ ⟨R + ℓ + 2 + i.val, by omega⟩) (σ (⟨R + ℓ + 2 + i.val, by omega⟩ + 1))).prod := by
-    congr 1; apply List.ext_getElem (by simp)
-    intro n h1 _; rw [List.getElem_ofFn, List.getElem_ofFn]
-    have hn : n < N - (R + ℓ + 2) := by simpa only [List.length_ofFn] using h1
-    dsimp only [f]
-    congr 1
-    · dsimp only [upd, twoWinUpd]; split_ifs <;> omega
-    · by_cases hlt : R + ℓ + 2 + n + 1 < N
-      · rw [fin_add_one_val_of_lt hlt]
-        dsimp only [upd, twoWinUpd]; split_ifs <;> omega
-      · have heq : (⟨R + ℓ + 2 + n, by omega⟩ : Fin N) =
-            ⟨N - 1, Nat.sub_lt (by omega) Nat.one_pos⟩ := Fin.ext (by dsimp; omega)
-        rw [heq, fin_last_add_one]
-        dsimp only [upd, twoWinUpd]; split_ifs <;> omega
+        S (σ ⟨R + ℓ + 2 + i.val, by omega⟩) (σ (⟨R + ℓ + 2 + i.val, by omega⟩ + 1))).prod :=
+    congrArg (fun F ↦ (List.ofFn F).prod) (funext fun i ↦ congrArg₂ S
+      (twoWinUpd_of_not (by dsimp only; omega) (by dsimp only; omega))
+      (twoWinUpd_add_one_of_not (by dsimp only; omega) (by dsimp only; omega)))
   rw [hpre, hLblk, hmid, hRblk, hsuf]
 
 private theorem exists_charged_left_span_coeffs {D ℓ : ℕ} (hD : 0 < D)
@@ -408,18 +435,24 @@ theorem exists_charged_truncZ_endpoints_of_uniformBoundarySpanning {D N ℓ L R 
   let upd (uL uR : Fin ℓ → Fin 2) := twoWinUpd (L := L) (R := R) hL σ uL uR
   let uL0 : Fin ℓ → Fin 2 := fun j ↦ σ ⟨sL + 1 + j.val, by have := j.isLt; omega⟩
   let uR0 : Fin ℓ → Fin 2 := fun j ↦ σ ⟨R + 2 + j.val, by have := j.isLt; omega⟩
+  have hself_left (uL : Fin ℓ → Fin 2) (k : Fin N) (hk : ¬ (L - ℓ ≤ k.val ∧ k.val ≤ L - 1)) :
+      upd uL uR0 k = σ k := by
+    by_cases hkR : R + 2 ≤ k.val ∧ k.val ≤ R + 1 + ℓ
+    · exact (twoWinUpd_right hLR k ⟨k.val - (R + 2), by omega⟩ (by dsimp only; omega)).trans
+        (congrArg σ (Fin.ext (by dsimp only; omega)))
+    · exact twoWinUpd_of_not hk hkR
   have hupd_self : upd uL0 uR0 = σ := funext fun k ↦ by
-    dsimp only [upd, twoWinUpd, uL0, uR0]
-    split_ifs <;> first | rfl | (congr 1; ext; dsimp; omega)
+    by_cases hk : L - ℓ ≤ k.val ∧ k.val ≤ L - 1
+    · exact (twoWinUpd_left k ⟨k.val - (L - ℓ), by omega⟩ (by dsimp only; omega)).trans
+        (congrArg σ (Fin.ext (by dsimp only; omega)))
+    · exact hself_left uL0 k hk
   have hupd_inj : Function.Injective (fun p : (Fin ℓ → Fin 2) × (Fin ℓ → Fin 2) ↦ upd p.1 p.2) := by
     intro p q hpq
     refine Prod.ext (funext fun j ↦ ?_) (funext fun j ↦ ?_)
-    · have hj := j.isLt; have h := congrFun hpq ⟨L - ℓ + j.val, by omega⟩
-      dsimp only [upd, twoWinUpd] at h; split_ifs at h <;> try omega
-      simpa [show L - ℓ + j.val - (L - ℓ) = j.val by omega] using h
-    · have hj := j.isLt; have h := congrFun hpq ⟨R + 2 + j.val, by omega⟩
-      dsimp only [upd, twoWinUpd] at h; split_ifs at h <;> try omega
-      simpa [show R + 2 + j.val - (R + 2) = j.val by omega] using h
+    · exact (twoWinUpd_left _ j rfl).symm.trans
+        ((congrFun hpq ⟨L - ℓ + j.val, by omega⟩).trans (twoWinUpd_left _ j rfl))
+    · exact (twoWinUpd_right hLR _ j rfl).symm.trans
+        ((congrFun hpq ⟨R + 2 + j.val, by omega⟩).trans (twoWinUpd_right hLR _ j rfl))
   have hentry_zero {τ : Fin N → Fin 2}
       (hnot : ¬ ∃ p : (Fin ℓ → Fin 2) × (Fin ℓ → Fin 2), upd p.1 p.2 = τ) :
       (O_L * O_R) σ τ = 0 := by
@@ -452,37 +485,32 @@ theorem exists_charged_truncZ_endpoints_of_uniformBoundarySpanning {D N ℓ L R 
         upd uL uR0 := funext fun k ↦ by
       by_cases hk : k ∈ ringArc N (L - ℓ - 1) L
       · have hk' := (Finset.mem_filter.mp hk).2
-        simp only [hk, ↓reduceIte, upd, twoWinUpd]; split_ifs <;> omega
+        rw [ite_eq_left hk]
+        exact twoWinUpd_congr_right (by omega)
       · have hk' : ¬ (L - ℓ - 1 ≤ k.val ∧ k.val ≤ L) := fun hm ↦
           hk (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hm⟩)
-        simp only [hk, ↓reduceIte, upd, twoWinUpd, uR0]
-        split_ifs <;> first | omega | (congr 1; ext; dsimp; omega)
+        rw [ite_eq_right hk]
+        exact (hself_left uL k (by omega)).symm
     rw [hmid]
-    have h1 : ∀ k : Fin N, ¬ (sL + 1 ≤ k.val ∧ k.val ≤ sL + ℓ) → σ k = upd uL uR0 k := by
-      intro k hk; dsimp only [upd, twoWinUpd, uR0]
-      split_ifs <;> first | omega | (congr 1; ext; dsimp; omega)
+    have h1 : ∀ k : Fin N, ¬ (sL + 1 ≤ k.val ∧ k.val ≤ sL + ℓ) → σ k = upd uL uR0 k :=
+      fun k hk ↦ (hself_left uL k (by omega)).symm
     have h2 : ∀ k : Fin N, ¬ (R + 1 + 1 ≤ k.val ∧ k.val ≤ R + 1 + ℓ) →
-        upd uL uR0 k = upd uL uR k := by
-      intro k hk; dsimp only [upd, twoWinUpd]; split_ifs <;> omega
+        upd uL uR0 k = upd uL uR k :=
+      fun k hk ↦ twoWinUpd_congr_right (by omega)
     simp only [O_L, O_R, windowCondOp, Matrix.of_apply, eq_true h1, eq_true h2, ↓reduceIte]
     have hL_end : σ ⟨sL + ℓ + 1, by omega⟩ = σ ⟨L, by omega⟩ :=
       congrArg σ (Fin.ext (by dsimp [sL]; omega))
-    have hL_u : (fun j : Fin ℓ ↦ upd uL uR0 ⟨sL + 1 + j.val, by omega⟩) = uL := funext fun j ↦ by
-      dsimp only [upd, twoWinUpd]; split_ifs <;> try omega
-      congr 1; exact Fin.ext (by dsimp [sL]; omega)
-    have hR_start : upd uL uR0 ⟨R + 1, by omega⟩ = σ ⟨R + 1, by omega⟩ := by
-      dsimp only [upd, twoWinUpd]; split_ifs <;> omega
-    have hR_end : upd uL uR0 ⟨R + 1 + ℓ + 1, by omega⟩ = σ ⟨R + ℓ + 2, by omega⟩ := by
-      dsimp only [upd, twoWinUpd]; split_ifs <;> try omega
-      exact congrArg σ (Fin.ext (by dsimp; omega))
+    have hL_u : (fun j : Fin ℓ ↦ upd uL uR0 ⟨sL + 1 + j.val, by omega⟩) = uL :=
+      funext fun j ↦ twoWinUpd_left _ j (by dsimp only; omega)
+    have hR_start : upd uL uR0 ⟨R + 1, by omega⟩ = σ ⟨R + 1, by omega⟩ :=
+      twoWinUpd_of_not (by dsimp only; omega) (by dsimp only; omega)
+    have hR_end : upd uL uR0 ⟨R + 1 + ℓ + 1, by omega⟩ = σ ⟨R + ℓ + 2, by omega⟩ :=
+      (twoWinUpd_of_not (by dsimp only; omega) (by dsimp only; omega)).trans
+        (congrArg σ (Fin.ext (by dsimp only; omega)))
     have hR_u0 : (fun j : Fin ℓ ↦ upd uL uR0 ⟨R + 1 + 1 + j.val, by omega⟩) = uR0 :=
-      funext fun j ↦ by
-        dsimp only [upd, twoWinUpd, uR0]; split_ifs <;> try omega
-        exact congrArg σ (Fin.ext (by dsimp; omega))
+      funext fun j ↦ twoWinUpd_right hLR _ j (by dsimp only)
     have hR_u : (fun j : Fin ℓ ↦ upd uL uR ⟨R + 1 + 1 + j.val, by omega⟩) = uR :=
-      funext fun j ↦ by
-        dsimp only [upd, twoWinUpd]; split_ifs <;> try omega
-        congr 1; exact Fin.ext (by dsimp; omega)
+      funext fun j ↦ twoWinUpd_right hLR _ j (by dsimp only)
     rw [hL_end, hL_u, hR_start, hR_end, hR_u0, hR_u]
   have hsum_eq : (∑ τ : Fin N → Fin 2, (O_L * O_R) σ τ * simpsState S N τ) =
       ∑ p : (Fin ℓ → Fin 2) × (Fin ℓ → Fin 2),

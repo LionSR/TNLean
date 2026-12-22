@@ -80,32 +80,53 @@ def traceMatrix : Matrix (Fin 4) (Fin 4) ℝ :=
      13 / 50, 27 / 100,  9 / 50, 29 / 100;
       7 / 25, 31 / 100,  1 / 25, 37 / 100]
 
+/-- The numerators of the neighboring trace coefficients over the common denominator `100`. -/
+private def traceNumerator : Fin 4 → Fin 4 → ℤ :=
+  !![22, 19, 46, 13; 24, 23, 32, 21; 26, 27, 18, 29; 28, 31, 4, 37]
+
+private lemma traceMatrix_apply (i j : Fin 4) :
+    traceMatrix i j = (traceNumerator i j : ℝ) / 100 := by
+  fin_cases i <;> fin_cases j <;> simp [traceMatrix, traceNumerator] <;> norm_num
+
 /-- The opposite rectangular product is the complexification of the real
 trace matrix. -/
 lemma rightPairing_mul_leftPairing :
     rightPairing * leftPairing = Matrix.map traceMatrix Complex.ofReal := by
+  have hR₀ (i : Fin 4) : rightPairing i 0 = 1 / 4 := by fin_cases i <;> rfl
+  have hR₁ (i : Fin 4) : rightPairing i 1 = ((![-3, -1, 1, 3] i : ℤ) : ℂ) / 100 := by
+    fin_cases i <;> simp [rightPairing]
+  have hL₀ (j : Fin 4) : leftPairing 0 j = 1 := by fin_cases j <;> rfl
+  have hL₁ (j : Fin 4) : leftPairing 1 j = ((![1, 2, -7, 4] j : ℤ) : ℂ) := by
+    fin_cases j <;> simp [leftPairing]
+  have hT : ∀ i j : Fin 4, traceNumerator i j =
+      25 + (![-3, -1, 1, 3] i : ℤ) * (![1, 2, -7, 4] j : ℤ) := by decide +kernel
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [leftPairing, rightPairing, traceMatrix,
-      Matrix.mul_apply, Fin.sum_univ_two]
+  rw [Matrix.mul_apply, Fin.sum_univ_two, hR₀, hR₁, hL₀, hL₁, Matrix.map_apply,
+    traceMatrix_apply, hT]
+  push_cast
+  ring
 
 /-- Every neighboring trace coefficient is strictly positive. -/
 lemma traceMatrix_pos (i j : Fin 4) : 0 < traceMatrix i j := by
-  fin_cases i <;> fin_cases j <;> norm_num [traceMatrix]
+  have h : ∀ i j, 0 < traceNumerator i j := by decide +kernel
+  rw [traceMatrix_apply]
+  exact div_pos (Int.cast_pos.mpr (h i j)) (by norm_num)
 
 /-- Every column of the neighboring trace matrix sums to one. -/
 lemma traceMatrix_column_sum (j : Fin 4) : ∑ i, traceMatrix i j = 1 := by
-  fin_cases j <;>
-    norm_num [traceMatrix, Fin.sum_univ_four,
-      Matrix.cons_val_two, Matrix.cons_val_three]
+  have h : ∀ j, ∑ i, traceNumerator i j = 100 := by decide +kernel
+  simp only [traceMatrix_apply]
+  rw [← Finset.sum_div, ← Int.cast_sum, h]
+  norm_num
 
 /-- Squaring the neighboring trace matrix removes its nilpotent part. -/
 lemma traceMatrix_sq :
     traceMatrix ^ 2 = Matrix.of fun _ _ ↦ (1 / 4 : ℝ) := by
+  have h : ∀ i j, ∑ k, traceNumerator i k * traceNumerator k j = 2500 := by decide +kernel
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [traceMatrix, pow_two, Matrix.mul_apply, Fin.sum_univ_four,
-      Matrix.cons_val_two, Matrix.cons_val_three]
+  simp only [pow_two, Matrix.mul_apply, traceMatrix_apply, div_mul_div_comm, ← Int.cast_mul]
+  rw [← Finset.sum_div, ← Int.cast_sum, h, Matrix.of_apply]
+  norm_num
 
 /-- The neighboring trace matrix satisfies the square--cube relation. -/
 lemma traceMatrix_sq_eq_cube : traceMatrix ^ 2 = traceMatrix ^ 3 := by

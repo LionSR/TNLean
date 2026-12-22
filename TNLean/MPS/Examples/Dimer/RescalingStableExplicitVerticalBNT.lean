@@ -147,11 +147,15 @@ theorem verticalComponent_isInjective : Kraus.IsInjective verticalComponent := b
 /-- The four matrices `A` are left-canonical. -/
 theorem A_isLeftCanonical : MPTensor.IsLeftCanonical A := by
   unfold MPTensor.IsLeftCanonical Kraus.IsTP
+  have h₄ : star (4 / 5 : ℂ) * (4 / 5) = 16 / 25 := by simp; norm_num
+  have h₃ : star (3 / 5 : ℂ) * (3 / 5) = 9 / 25 := by simp; norm_num
   rw [Fin.sum_univ_four]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [A, Matrix.conjTranspose_smul, Matrix.conjTranspose_single,
-      Matrix.smul_mul, Fin.isValue, ↓reduceIte, Matrix.one_apply] <;> norm_num
+  simp only [A, Matrix.smul_single, smul_eq_mul, mul_one, Matrix.conjTranspose_single,
+    Matrix.single_mul_single_same, h₄, h₃]
+  rw [add_assoc, add_comm (Matrix.single 1 1 (9 / 25)), add_add_add_comm, ← Matrix.single_add,
+    ← Matrix.single_add, ← Matrix.diagonal_one, ← Matrix.sum_single_eq_diagonal,
+    Fin.sum_univ_two]
+  norm_num
 
 /-- The normalized vertical component is left-canonical. -/
 theorem verticalComponent_isLeftCanonical : verticalComponent.IsLeftCanonical := by
@@ -197,8 +201,8 @@ private theorem verticalComponent_mpv_zeroLoop (N : ℕ) (hN : 0 < N) :
   rw [hletter, smul_pow]
   have hE : IsIdempotentElem (Matrix.single (0 : Fin 4) (0 : Fin 4) (1 : ℂ)) := by
     simp [IsIdempotentElem, Matrix.single_mul_single_same]
-  rw [hE.pow_eq (Nat.ne_of_gt hN)]
-  simp [Matrix.trace, Matrix.single]
+  rw [hE.pow_eq (Nat.ne_of_gt hN), Matrix.trace_smul, Matrix.trace_single_eq_same, smul_eq_mul,
+    mul_one]
 
 /-- The normalized vertical component is the singleton CPSV basis of normal tensors. -/
 theorem verticalComponent_isBasisOfNormalTensors :
@@ -419,9 +423,12 @@ private theorem pureState_mul_self {d D : ℕ} (B : MPSTensor d D) (L : ℕ) :
 private theorem transferMap_A_diagonal (x : Fin 2 → ℂ) :
     Kraus.mapLM A (Matrix.diagonal x) =
       Matrix.diagonal (wMat.mulVec x) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [A, wMat, dotProduct, Fin.sum_univ_four, Fin.sum_univ_two] <;> ring
+  rw [Kraus.transferMap_apply, Fin.sum_univ_four]
+  simp only [A, Matrix.smul_single, smul_eq_mul, mul_one, Matrix.conjTranspose_single,
+    Matrix.single_mul_mul_single, Matrix.diagonal_apply_eq]
+  rw [add_assoc, add_add_add_comm, ← Matrix.single_add, ← Matrix.single_add,
+    ← Matrix.sum_single_eq_diagonal, Fin.sum_univ_two]
+  congr 2 <;> simp [wMat, dotProduct] <;> ring
 
 private theorem transferMap_A_pow_single_diag (N : ℕ) (i : Fin 2) :
     (Kraus.mapLM A ^ N) (Matrix.single i i 1) =

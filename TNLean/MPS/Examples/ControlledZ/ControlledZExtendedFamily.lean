@@ -337,10 +337,10 @@ private lemma combinedFamily_bondDim_eq (g : Multiplicative (ZMod 2 × ZMod 2)) 
     combinedFamily.bondDim g = if g.toAdd.2 = 0 then 1 else 2 := by
   revert g; refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_ <;> decide
 
--- The entries of the rational tables as functions with values in the rational numbers.
-private def fusionVEntry (q r a x) : ℚ := combinedFusionV q r a x
-private def fusionWEntry (q r x a) : ℚ := combinedFusionW q r x a
-private def labelEntry (p q a b l r) : ℚ := combinedLabelRational p q a b l r
+private def fusionVEntry (q r : Fin 2) (a : Fin (czBondDim (q + r)))
+    (x : Fin (czBondDim q * czBondDim r)) : ℚ := combinedFusionV q r a x
+private def fusionWEntry (q r : Fin 2) (x : Fin (czBondDim q * czBondDim r))
+    (a : Fin (czBondDim (q + r))) : ℚ := combinedFusionW q r x a
 private lemma combinedFusion_rational_entries : ∀ q r : Fin 2,
     (q = 1 ∧ r = 1 →
       (∀ a x, fusionVEntry q r a x = if x.val = 0 then 1 else 0) ∧
@@ -358,9 +358,7 @@ private lemma combinedFusion_entries (g h : Multiplicative (ZMod 2 × ZMod 2)) :
       (∀ a x, combinedFusionData.V g h a x = if a.val = x.val then 1 else 0) ∧
       (∀ x a, combinedFusionData.W g h x a = if x.val = a.val then 1 else 0)) := by
   have hite (p : Prop) [Decidable p] : ((if p then 1 else 0 : ℚ) : ℂ) = if p then 1 else 0 := by
-    split_ifs
-    · exact Rat.cast_one
-    · exact Rat.cast_zero
+    split_ifs <;> [exact Rat.cast_one; exact Rat.cast_zero]
   obtain ⟨h₁, h₂⟩ := combinedFusion_rational_entries g.toAdd.2 h.toAdd.2
   exact ⟨fun hc ↦ ⟨fun a x ↦ (congrArg (Rat.cast : ℚ → ℂ) ((h₁ hc).1 a x)).trans (hite _),
       fun x a ↦ (congrArg (Rat.cast : ℚ → ℂ) ((h₁ hc).2 x a)).trans Rat.cast_one⟩,
@@ -663,6 +661,8 @@ theorem mpo_extFamily_eq_conj {m L₀ N : ℕ} [NeZero N] (hL₀ : 0 < L₀) (h2
       Equiv.refl_symm, Equiv.coe_refl, Function.comp_id]
     rw [hswap]; simp only [eZ, hq, ite_false, Fin.ext_iff, Fin.val_zero]; rfl
 
+private def labelEntry (p q a b : Fin 2) (l r : Fin (czBondDim q)) : ℚ :=
+  combinedLabelRational p q a b l r
 private lemma labelEntry_eq : ∀ (p q a b : Fin 2) (l r : Fin (czBondDim q)),
     labelEntry p q a b l r =
       if a = b then

@@ -51,7 +51,8 @@ theorem isFusionRing_repS3Fusion : MPOTensor.IsFusionRing repS3Fusion 0 id where
   isFusionUnit := isFusionUnit_repS3Fusion
   dual_dual _ := rfl
   apply_unit := by decide +kernel
-  dual_anti a b c := by fin_cases a <;> fin_cases b <;> fin_cases c <;> decide
+  dual_anti := show ∀ a b c, (id repS3Fusion : Fin 3 → Fin 3 → Fin 3 → ℕ) b a c =
+      (id repS3Fusion : Fin 3 → Fin 3 → Fin 3 → ℕ) a b c by decide +kernel
 
 /-- Integer numerator table (`2 · F`) of `repS3FSymbols`. -/
 def repS3FInt (a b c e v f : Fin 3) : ℤ :=
@@ -72,7 +73,8 @@ theorem repS3FSymbols_eq_int_div_two (a b c e : Fin 3)
 
 /-- Every multiplicity in `repS3Fusion` is at most `1`. -/
 theorem repS3Fusion_le_one (a b c : Fin 3) : repS3Fusion a b c ≤ 1 := by
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> decide
+  suffices ∀ a b c, (id repS3Fusion : Fin 3 → Fin 3 → Fin 3 → ℕ) a b c ≤ 1 from this a b c
+  decide +kernel
 
 /-- Unit normalization of `repS3FSymbols` at `(0, 0, c, c)`. -/
 theorem repS3FSymbols_unit_left (c : Fin 3)
@@ -233,7 +235,9 @@ private def repS3FusB (a b c : Fin 3) : Bool :=
 
 private theorem repS3FusB_eq_true_iff (a b c : Fin 3) :
     repS3FusB a b c = true ↔ 0 < repS3Fusion a b c := by
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> decide
+  suffices ∀ a b c, repS3FusB a b c = true ↔
+      0 < (id repS3Fusion : Fin 3 → Fin 3 → Fin 3 → ℕ) a b c from this a b c
+  decide +kernel
 
 private def repS3LKOk {s : ℕ} (MB : Fin 3 → Fin s → Fin s → Bool)
     (LInt : Fin 3 → Fin 3 → Fin s → Fin s → Fin s → Fin 3 → ℤ)
@@ -450,7 +454,8 @@ section RepS3Subgroups
 
 /-- Every multiplicity in `repS3Z2` is at most `1`. -/
 theorem repS3Z2_le_one (a : Fin 3) (x y : Fin 2) : repS3Z2 a x y ≤ 1 := by
-  fin_cases a <;> fin_cases x <;> fin_cases y <;> decide
+  suffices ∀ a x y, (id repS3Z2 : Fin 3 → Fin 2 → Fin 2 → ℕ) a x y ≤ 1 from this a x y
+  decide +kernel
 
 /-- Integer entry table (`{-2, -1, 1, 2}`) for the canonical `H = ℤ₂` `L`-symbol of `Rep(S₃)`. -/
 def repS3Z2Int (a b : Fin 3) (x y z : Fin 2) (c : Fin 3) : ℤ :=
@@ -485,13 +490,15 @@ theorem repS3Z2LSymbol_mem_coupledPentagonLocus :
     funext a b x y p q; simp [repS3Z2LSymbol]
   rw [hEq]
   exact mem_coupledPentagonLocus_repS3_of_bool repS3Z2 repS3Z2_le_one repS3Z2B
-    (fun a x y ↦ by fin_cases a <;> fin_cases x <;> fin_cases y <;> decide)
+    (show ∀ a x y, repS3Z2B a x y = true ↔
+      0 < (id repS3Z2 : Fin 3 → Fin 2 → Fin 2 → ℕ) a x y by decide +kernel)
     repS3Z2Int 1 one_ne_zero repS3Z2Inv4Int 4 (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 /-- Every multiplicity in `repS3Z3` is at most `1`. -/
 theorem repS3Z3_le_one (a x y : Fin 3) : repS3Z3 a x y ≤ 1 := by
-  fin_cases a <;> fin_cases x <;> fin_cases y <;> decide
+  suffices ∀ a x y, (id repS3Z3 : Fin 3 → Fin 3 → Fin 3 → ℕ) a x y ≤ 1 from this a x y
+  decide +kernel
 
 /-- Cyclic orientation sign `sgn3 x y ∈ {1, -1}` on distinct labels `x ≠ y` in `Fin 3`
 (`+1` for `y ≡ x + 1 mod 3`, `-1` for `y ≡ x + 2 mod 3`). -/
@@ -529,7 +536,8 @@ theorem repS3Z3LSymbol_mem_coupledPentagonLocus :
     funext a b x y p q; simp [repS3Z3LSymbol]
   rw [hEq]
   exact mem_coupledPentagonLocus_repS3_of_bool repS3Z3 repS3Z3_le_one repS3Z3B
-    (fun a x y ↦ by fin_cases a <;> fin_cases x <;> fin_cases y <;> decide)
+    (show ∀ a x y, repS3Z3B a x y = true ↔
+      0 < (id repS3Z3 : Fin 3 → Fin 3 → Fin 3 → ℕ) a x y by decide +kernel)
     repS3Z3Int 1 one_ne_zero repS3Z3Inv2Int 2 (by decide)
     (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
