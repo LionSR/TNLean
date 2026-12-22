@@ -137,7 +137,7 @@ About 650 mentions of files and modules that had been moved, merged or renamed, 
 paper-gap notes and guides, now name the present module, in TNLean or in QICLean; where the text
 also names a declaration, that declaration is in the module named. Some 20 docstrings named a
 theorem under a former name and were corrected. Historical records were left as they are: the
-audits, the tactic ledger, the reorganization plans and the credit table of `README.md`.
+audits, the reorganization plans and the credit table of `README.md`.
 
 Passages whose content was out of date were rewritten or removed:
 

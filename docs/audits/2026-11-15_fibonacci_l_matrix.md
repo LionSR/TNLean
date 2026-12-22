@@ -31,7 +31,10 @@ fusion and action**: sigma at (tau,tau,one), minus sigma inverse at
 This differs from the historical action gauge below because #10689 chose
 different raw normalizations for its tau-on-chain maps. The exact verifier
 now reads #10689's maps and independently checks this refreshed gauge too.
-Run `python3 scripts/fibonacci_action_l_check.py` on the refreshed branch;
+The script `scripts/fibonacci_action_l_check.py` was removed on 2026-12-22, since the
+identities it checked are now proved in Lean; it is in the git history up to
+`cd386d8`. To repeat the calculation, restore it and
+run `python3 scripts/fibonacci_action_l_check.py` on the refreshed branch;
 on the older local checkout pass
 `--tree-maps /path/to/FibonacciActionTrees.lean`.
 
