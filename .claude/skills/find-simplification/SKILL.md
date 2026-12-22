@@ -47,9 +47,8 @@ seam is not.
   propose re-homing it here or re-implementing a QICLean API locally. The
   reverse direction — a TNLean lemma that QICLean already exports — is a
   strong candidate.
-- The generated aggregators (`TNLean.lean`, per-directory `TNLean/X.lean` from
-  `scripts/generate_import_aggregators.py`). "Imported only by the aggregator"
-  is evidence of dead weight, not of use.
+- `TNLean.lean`, which lists every module. "Imported only there" is evidence of
+  dead weight, not of use.
 - The promoted tactics and simp sets in `TNLean/MPS/Tactic/Basic.lean` and the
   ledger in `docs/tactic_patterns.md`. Repetition below the rule of three is a
   *candidate* for that ledger, not a reason to add a tactic.
@@ -68,8 +67,8 @@ often; a post-cleanup note names both the classes just removed and the ones
 deliberately deferred.
 
 - Zero-reference declarations: a survey recorded ~185 across ~103 files
-  as of 2026-07-20, since heavily swept. Files imported only by the generated
-  aggregator are the file-level version.
+  as of 2026-07-20, since heavily swept. Files imported only by
+  `TNLean.lean` are the file-level version.
 - Pass-throughs: deletable without an alias under the §Style exception above.
 - Mathlib and QICLean shadows: `.lake/packages/mathlib/Mathlib/`,
   `.lake/packages/qiclean/`, and the toolchain-bump audits
@@ -122,8 +121,8 @@ deliberately deferred.
   the theorem, and `\notready` nodes beside a `\leanok` twin.
 
 Rank by size and by build cost: run the canonical build command from `CLAUDE.md` (`scripts/lake_build_locked.sh`
-on macOS, or cache-fetch plus `lake build` on Linux) piped to `tee /tmp/build.log`,
-then run `python3 scripts/lake_build_hotspots.py /tmp/build.log`.
+piped to `tee build.log`) and
+sort the times it prints; `docs/lake_build_cache.md` has the command.
 
 ## Consumer corpus and blueprint density
 
@@ -132,18 +131,15 @@ then run `python3 scripts/lake_build_hotspots.py /tmp/build.log`.
   results under `## Main contents`, so a dead declaration scores 2, not 1.
 - Non-production: `Archive/`, `docs/audits/` snapshots, `Notes/`, `Papers/`.
 - Ambiguous: `docs/glossary.md` and `docs/paper-gaps/` — migrate the reference.
-- Blueprint tag census: the plugin's `lean_tag_census.py` and
-  `scripts/blueprint_lean_sync.py::_split_lean_decls` agree on TNLean (8949
-  names on 2026-09-24). In `MPDO/Physical*`, 174 declarations have zero
+- Blueprint tag census: the plugin's `lean_tag_census.py`, or
+  `scripts/blueprint_decls.py --write FILE` for the names alone. In `MPDO/Physical*`, 174 declarations have zero
   external Lean references and exactly two survive the tag intersection.
 
 ## Validation and PR hygiene
 
 - Record-only work (issue, audit note): `git diff --check` and the
   prose rules of the lean-conventions skill.
-- Build only through the canonical build commands in `CLAUDE.md`: on macOS,
-  route through `scripts/lake_build_locked.sh`; on Linux, fetch and verify the
-  cache first before running `lake build`. The dead-code verdict needs the root
+- Build only through `scripts/lake_build_locked.sh`. The dead-code verdict needs the root
   build, not a module target.
 - `python3 scripts/tenkz/fetch_tenkz.py && cd blueprint && leanblueprint checkdecls`
   after a `\lean{}` redirect; without the fetch the check fails for missing

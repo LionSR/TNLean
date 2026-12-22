@@ -6,67 +6,30 @@ This file provides guidance to AI coding assistants working with code in this re
 
 TNLean is a Lean 4 formalization of the mathematics of tensor networks: matrix product states (MPS), their canonical forms and gauge structure, and the theorems that classify them — including the **Fundamental Theorem of Matrix Product States** and **Quantum Wielandt theory**. Built on Mathlib v4.37.0-rc2. The finite-dimensional quantum-channel theory this rests on (following Wolf's *Quantum Channels & Operations*) no longer lives in this repository; it is developed in the companion library [QICLean](https://github.com/LionSR/QICLean), which TNLean depends on. Blueprint diagrams are drawn by the companion package [tenkz](https://github.com/LionSR/tenkz), pinned from `tenkz.toml` and fetched with `python3 scripts/tenkz/fetch_tenkz.py`.
 
-## Build Commands and Mathlib Cache Policy
+## Build Commands
 
-**Canonical cache rule:** never rebuild Mathlib from source in a fresh, cloned,
-or cache-cleared worktree. On macOS, route local Lake builds and cache mutations
-through `scripts/lake_build_locked.sh`, run from its own TNLean worktree, so
-cooperating commands across worktrees share one repository lock. Without `--`,
-the wrapper fetches the pinned prebuilt Mathlib artifacts, refuses to build when
-they are still missing, and then runs `lake build`. With `--`, it runs exactly
-the supplied command under the lock without fetching or checking the cache.
+Never build Mathlib from source. The wrapper fetches its prebuilt artifacts, refuses to build
+without them, and holds one lock for all worktrees (`docs/lake_build_cache.md`).
 
 ```bash
-# Full build. The wrapper runs `lake exe cache get`, verifies Mathlib.olean, and
-# then runs `lake build`; do not run the build bare.
-scripts/lake_build_locked.sh
+scripts/lake_build_locked.sh                       # everything
+scripts/lake_build_locked.sh TNLean.Path.To.File   # one module, with the linters
+scripts/lake_build_locked.sh -- COMMAND            # any command under the lock, no fetch
+lake env lean TNLean/Path/To/File.lean             # fast elaboration, without the package options
 
-# Linter-bearing verification of one module (uses the package leanOptions):
-scripts/lake_build_locked.sh TNLean.Path.To.File
+# Clone the .lake of a built worktree (default: the primary one) into a fresh one
+scripts/seed_lake_build.sh /path/to/new-worktree [/path/to/built-worktree]
 
-# Explicit cache fetch under the same lock; the `--` form adds no cache guard:
-scripts/lake_build_locked.sh -- lake exe cache get
+# Source policies: root import file, import layers, file lengths.
+# --fix updates TNLean.lean after adding, moving or deleting a module.
+scripts/check_policies.sh [--fix]
 
-# Seed a fresh worktree only from exact, fully warmed origin/main. The source is
-# explicit because the script otherwise defaults to the primary worktree.
-git -C worktrees/hot-main fetch
-git -C worktrees/hot-main reset --hard origin/main
-(cd worktrees/hot-main && scripts/lake_build_locked.sh)
-scripts/seed_lake_build.sh /path/to/new-worktree worktrees/hot-main --dry-run
-scripts/seed_lake_build.sh /path/to/new-worktree worktrees/hot-main
+# Do the declarations cited in the blueprint, the paper-gap notes and the glossary exist?
+python3 scripts/blueprint_decls.py
 
-# Linux fallback only, because the wrapper requires macOS. Fetch and
-# verify the prebuilt cache before invoking any build; never start with build.
-lake exe cache get
-test -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
-lake build
-lake build TNLean.Path.To.File
-
-# Optional fast elaboration only; this is not a build, does not mutate the build
-# cache, and does not use the package leanOptions:
-lake env lean TNLean/Path/To/File.lean
-
-# Source policies: generated aggregators, import layers, file lengths, no fixtures
-scripts/check_policies.sh
-# After adding, moving or deleting a module
-python3 scripts/generate_import_aggregators.py
-
-# Check for sorrys/axioms in changed files
-rg -n "sorry|axiom" TNLean/Path/To/File.lean || true
-
-# Blueprint validation. Requires leanblueprint plus the pinned shared
-# plasTeX plugin (blueprint/src/plastex.cfg loads it unconditionally):
-#   pip install leanblueprint 'git+https://github.com/LionSR/texra-blueprint@v0.3.8'
-# Run after lake build succeeds.
+# Blueprint; after pip install leanblueprint 'git+https://github.com/LionSR/texra-blueprint@v0.3.8'
 python3 scripts/tenkz/fetch_tenkz.py
-(cd blueprint && leanblueprint checkdecls)
-
-# Blueprint web/PDF generation
-(cd blueprint && leanblueprint web)
-# Add client-side search to the web pages (run from repo root after the web build)
-python3 -m pip install 'pagefind[extended]==1.5.2'
-python3 scripts/add_blueprint_search.py --web-root blueprint/web
-(cd blueprint && leanblueprint pdf)
+(cd blueprint && leanblueprint web && leanblueprint pdf)
 ```
 
 ## Lean Toolchain & Dependencies
@@ -94,7 +57,7 @@ python3 scripts/add_blueprint_search.py --web-root blueprint/web
 TNLean contains the tensor-network layers and depends on QICLean for matrix
 analysis, topology, channel and entropy theory, quantum Perron--Frobenius and
 spectral results, and channel-generic Kraus/Wielandt APIs. See
-`docs/import_structure.md`; `TNLean.lean` is generated.
+`docs/import_structure.md`.
 
 | Layer | Modules | Content |
 |-------|---------|---------|
@@ -185,7 +148,7 @@ When adding or completing (removing sorry from) theorems/lemmas:
 1. Update the corresponding entry in `blueprint/src/chapter/*.tex`
 2. Add `\lean{DeclarationName}` and `\leanok` tags for new results
 3. Add `\leanok` to `\begin{proof}` for newly proven results
-4. Validate with `lake build` then `leanblueprint checkdecls`
+4. Validate with `python3 scripts/blueprint_decls.py`
 
 ### General Rules
 
@@ -193,8 +156,7 @@ When adding or completing (removing sorry from) theorems/lemmas:
 - Do not leave unrelated new sorrys
 - Before changing theorem statements, first try to complete the proof using existing lemmas
 - If a mathematical result looks wrong or suspiciously general, check the LaTeX sources in `Papers/` and `Notes/` for the original theorems
-- Do not add per-module steps or path entries to `.github/workflows/pr-ci.yml`. CI discovers changed modules and blueprint diagram tests (`scripts/test_tenkz_*.py`, `scripts/test_*_diagram.py`) automatically; see `docs/ci-automation.md`
-- Do not write Lean test fixtures: no `TNLeanTest/` files (CI rejects them) and no per-theorem `#print axioms` / `#guard_msgs` files. Run `#print axioms` locally while proving if needed, then delete it; see `docs/project_conventions.md`
+- Do not write Lean test fixtures: no `TNLeanTest/` files and no per-theorem `#print axioms` / `#guard_msgs` files. Run `#print axioms` locally while proving if needed, then delete it; see `docs/project_conventions.md`
 
 ### Faithfulness rule
 
@@ -414,9 +376,3 @@ In paper-realignment mode the standard "do not add sorry" rule is the
 preserves a result the source does not assert. Reviewers should evaluate
 paper-realignment PRs against the paper-gap note and the planned
 follow-up, not against the temporary `sorry` count.
-
-## Lean proof automation ledger
-
-The ledger is [`docs/shared_lemmas.md`](docs/shared_lemmas.md): the lemmas, simp sets and
-tactics that replace proof patterns already met here, by when to use them. Search it before
-writing a proof, and add new entries there.

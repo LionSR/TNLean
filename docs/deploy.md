@@ -40,4 +40,4 @@ Local builds do not publish.
 
 `docbuild/` shares the root package directory, so `docbuild/lake-manifest.json` must pin the
 same revisions as `lake-manifest.json`. After a dependency bump, run `lake update` inside
-`docbuild/` in the same pull request; `scripts/check_docbuild_manifest.py` checks it.
+`docbuild/` in the same pull request; `scripts/check_policies.sh` checks it.

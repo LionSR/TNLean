@@ -167,16 +167,11 @@ Each sub-issue should carry its own source citation and precise statement.
 ### Tracking issues
 
 Use the **Tracking Issue** template (`.github/ISSUE_TEMPLATE/tracking-issue.yml`).
-Label with `tracking`. The `issue-automation` workflow reads the native
-Sub-issues relation and will automatically:
-
-- Post progress comments when sub-issues are closed or reopened.
-- Post progress comments on linked issues when PRs are merged (what was done, what remains).
-- Add the `all-resolved` label when every currently linked native sub-issue is closed.
+Label with `tracking`. GitHub counts the closed sub-issues.
 
 Before closing the parent, review its source coverage and remaining mathematical
-obligations. The label records the states of the linked issues; omitted tasks,
-conditional results, and pending integration still require that review.
+obligations: omitted tasks, conditional results and pending integration are not in
+that count.
 
 ### Pinned issues
 
@@ -448,18 +443,10 @@ the new mathematical name.
 does and does not check. Run the source policies locally with
 `scripts/check_policies.sh`.
 
-### Generated import aggregators
+### The root import file
 
-`TNLean.lean` and the hierarchical directory aggregators are generated files;
-never edit them by hand. After adding, moving, or removing a production Lean
-module, run:
-
-```bash
-python3 scripts/generate_import_aggregators.py
-```
-
-`TNLean/Archive/` remains outside the production manifest; see
-`docs/import_structure.md` for details.
+`TNLean.lean` imports every module outside `TNLean/Archive/`. After adding, moving, or removing
+a module, run `scripts/check_policies.sh --fix`.
 
 ### Splitting large Lean modules
 
@@ -471,7 +458,7 @@ role. Instead:
 2. move repeated definitions, notation, and setup into a family `Basic.lean`;
 3. give each proof module a concept name, for example
    `BoundaryRecovery.lean` or `OverlapInjectivity.lean`; and
-4. if callers need one import, provide a concept-named import-only aggregator.
+4. if callers need one import, provide a concept-named import-only module.
 
 Numerals intrinsic to a mathematical object (such as `ZMod2`) or to an
 explicitly cited source result are fine.

@@ -217,16 +217,12 @@ the pin and deletes what was replaced, with no copy and no alias left behind.
 `scripts/check_import_layers.py` assigns the modules of `TNLean/Algebra`,
 `TNLean/Circuit` and `TNLean/QCA` to these layers (the party and Hamiltonian
 layers have no TNLean modules since `TNLean/Lattice` was deleted) and rejects an import
-that points upward or sideways. Imports are read with comments removed, and an
-imported aggregator counts as everything it re-exports. It runs in
+that points upward or sideways. It runs in
 CI through `scripts/check_policies.sh`. There is no list of
 exceptions: the imports recorded when the check was introduced have been repaired.
 
-Inside a directory listed in `SUBDIRECTORY_ORDERS`, in the same script, the
-subdirectories are ordered as well: a module imports only modules of its own or of an
-earlier subdirectory. The orders of `QCA`, of `PEPS/AreaLaw` and of its seven parent
-directories are described in `docs/library_layers.md`; a subdirectory missing from
-its order fails.
+The table `BELOW` of the same script orders some subdirectories as well. The orders of `QCA`, of `PEPS/AreaLaw` and of its seven parent
+directories are described in `docs/library_layers.md`.
 
 Two further rules cover every module of TNLean, not only the layers above:
 

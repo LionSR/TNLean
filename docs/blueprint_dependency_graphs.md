@@ -36,22 +36,7 @@ every generated page, requires readiness plus SVG, and shares the original
 300-second budget between navigation and rendering. Graph pages remain serial
 after the parallel content-page pass.
 
-## Regression checks
+## Check
 
-With the pinned blueprint dependencies and browser runtime already available:
-
-```sh
-python3 scripts/test_blueprint_graph_worker.py
-python3 scripts/test_blueprint_graph_precompute.py
-python3 scripts/test_blueprint_graph_worker.py --browser-smoke
-python3 scripts/test_blueprint_graph_precompute.py --browser-smoke
-python3 scripts/test_blueprint_web_render.py --web-root blueprint/web
-```
-
-The live-worker smoke test remains mandatory and checks both valid and
-malformed DOT. The separate precomputed smoke forces only the tiny fixture
-through build-time rendering. It checks labels, node/edge counts, completion,
-modal/link behavior, actual pan/zoom at desktop and narrow widths, and
-structural, zoom and interaction failures. Each smoke step has its own
-two-minute CI bound and uses a 30-second tiny-page deadline. Neither changes
-the complete generated-page reader's budget.
+`python3 scripts/check_blueprint_site.py` opens every generated page, the graphs included, and
+fails on a graph that reports an error or was not drawn.
