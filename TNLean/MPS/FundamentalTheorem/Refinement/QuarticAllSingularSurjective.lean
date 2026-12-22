@@ -44,7 +44,7 @@ private theorem mul_P1_Q1 (p q1 z0 : ℂ) (M : Mat4) (i j : Fin 4) :
       | 0 => r 0 - p * r 3 | 1 => r 1 - q1 * r 3
       | 2 => r 3 | 3 => r 2 - z0 * r 3 := by
   simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> (simp; ring)
+  fin_cases i <;> fin_cases j <;> simp <;> ring
 
 /-- Every nonzero complex `3 × 3` skew-symmetric matrix is congruent to
 `![![0, -1, 0], ![1, 0, 0], ![0, 0, 0]]`. -/
@@ -448,15 +448,17 @@ private theorem normalized_koszul_branch
       B.val 2 3)],
       fun _ _ => funext fun i => by
         fin_cases i <;>
-          (simp only [AddMemClass.coe_add, Matrix.add_apply, Pi.add_apply, Fin.zero_eta,
+          simp only [AddMemClass.coe_add, Matrix.add_apply, Pi.add_apply, Fin.zero_eta,
             Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one,
-            Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons])⟩,
+            Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
+        ring⟩,
      fun _ _ => funext fun i => by
        fin_cases i <;>
-         (simp only [SetLike.val_smul, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul,
+         simp only [SetLike.val_smul, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul,
            RingHom.id_apply, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero,
            Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
-           Matrix.tail_cons])⟩
+           Matrix.tail_cons]
+       ring⟩
   have hLeft : bwd.comp fwd = LinearMap.id := LinearMap.ext fun x => funext fun i => by
     fin_cases i
     · simp [fwd, bwd, hA0u.1, hA1u.1, hA2u.1]

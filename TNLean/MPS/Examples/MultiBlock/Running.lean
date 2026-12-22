@@ -171,7 +171,7 @@ theorem upper_mul_inv {α β δ : ℂ} (h : α * δ ≠ 0) :
       Matrix.cons_val', Matrix.cons_val_fin_one, Matrix.cons_val_zero, Matrix.cons_val_one,
       Fin.sum_univ_two, Matrix.one_apply_eq, Matrix.one_apply_ne, ne_eq, zero_ne_one, one_ne_zero,
       not_false_eq_true, mul_zero, zero_mul, add_zero, zero_add] <;>
-    (field_simp) <;> ring_nf
+    field_simp <;> ring_nf
 
 /-- The gauge `g_tilde = [[β_tilde, α_tilde], [δ_tilde, 0]]` and its inverse. -/
 theorem swap_mul_inv {α β δ : ℂ} (h : α * δ ≠ 0) :
@@ -184,7 +184,7 @@ theorem swap_mul_inv {α β δ : ℂ} (h : α * δ ≠ 0) :
       Matrix.cons_val', Matrix.cons_val_fin_one, Matrix.cons_val_zero, Matrix.cons_val_one,
       Fin.sum_univ_two, Matrix.one_apply_eq, Matrix.one_apply_ne, ne_eq, zero_ne_one, one_ne_zero,
       not_false_eq_true, mul_zero, zero_mul, add_zero, zero_add] <;>
-    (field_simp) <;> ring_nf
+    field_simp <;> ring_nf
 
 /-- The conjugated letter of the upper triangular gauge. -/
 theorem upper_conj {α β δ : ℂ} (h : α * δ ≠ 0) :

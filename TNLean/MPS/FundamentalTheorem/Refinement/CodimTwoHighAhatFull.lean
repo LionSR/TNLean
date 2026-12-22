@@ -312,7 +312,6 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_d_zero {m : ℕ}
         · simp only [Matrix.of_apply, Z₁, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hZ0_tl,
             (hAfV_entries i₀).1, hAjAf_tl, Matrix.one_apply]
           ring
-        · simp [Z₁, q0]
         · simp [Z₁, hZ0_el, (hAfV_entries i₀).2.2.1, (hMAf (hAS j₀) (hAf j₀)).2.1]
         · simp [Z₁, hZ0_ew (fun l => hg0 _ (hAS l)), (hAfV_entries i₀).2.2.2,
             (hMAf (hAS j₀) (hAf j₀)).2.2]
@@ -339,10 +338,10 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_d_zero {m : ℕ}
         have h := hrel j₀
         rw [Pi.single_eq_same, h0, mul_zero] at h; exact one_ne_zero h
       have hfV (j : Fin m) : c2fLM m (V j) = if j = j₀ then (c2vLM m Af j₀)⁻¹ else 0 := by
-        rw [eq_mul_inv_of_mul_eq₀ hK'ne (hrel j).symm]
+        rw [(eq_mul_inv_iff_mul_eq₀ hK'ne).mpr (hrel j).symm]
         by_cases hj : j = j₀
         · subst hj; simp
-        · simp [hj, Pi.single_eq_of_ne (Ne.symm hj)]
+        · simp [hj]
       have hq0_j0 : Z₀ (castM j₀) (idxW m) =
           c2cLM m (V j₀) + c2bLM m (A j₀) j₀ * (c2vLM m Af j₀)⁻¹ := by
         simp only [Z₀, Matrix.sum_apply]

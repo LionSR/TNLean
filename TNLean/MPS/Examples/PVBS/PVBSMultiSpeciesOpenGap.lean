@@ -312,7 +312,7 @@ private theorem norm_toContinuousLinearMap_le_of_conj_rightFiberwiseMap
 /-- The gaps of the windows of at most `l + 1` sites bound the local Hamiltonian ending at site `m`
 from below by the complement of its ground-space projection. -/
 private theorem pvbsMultiOpen_localGap_mul_norm_sq_le {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
-    (hη : IsPVBSExchangePhase η) {l N : ℕ} {γ : ℝ}
+    (hη : IsPVBSExchangePhase η) {l N : ℕ} (hl : 1 ≤ l) {γ : ℝ}
     (hgap : ∀ W ∈ Finset.Icc 2 (l + 1), ∀ μ : ℂ,
       Module.End.HasEigenvalue (toEuclideanLin (Hopen q η W).hamiltonian) μ →
         μ = 0 ∨ (γ : ℂ) ≤ μ)
@@ -496,7 +496,7 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
   have hC2 : ∀ m ∈ Finset.range N, ∀ x : MSpace n N,
       γ_loc * ‖((LinearMap.id : MSpace n N →ₗ[ℂ] MSpace n N) - Q m) x‖ ^ 2 ≤
         (⟪localH m x, x⟫_ℂ).re := fun m hm x =>
-    pvbsMultiOpen_localGap_mul_norm_sq_le hη
+    pvbsMultiOpen_localGap_mul_norm_sq_le hη (by omega)
       (fun W hW => ManyBody.forall_hasEigenvalue_mono (hγ_loc_le W hW) (hκgap W))
       (Finset.mem_range.mp hm) x
   have hC3 : ∀ m ∈ Finset.range N,
@@ -800,9 +800,9 @@ theorem exists_pos_isGapped_pvbsMultiOpen {q : Fin n → ℂ} {η : Fin n → Fi
     have hlift_extP (a : Fin (m + 1)) : extP q (lift a) = extP q' a := extParam_pvbsNonzeroLift e a
     have hlift_step (a b : Fin (m + 1)) (x y : ℂ) :
         pvbsLocalStep q η (lift a) (lift b) x y = pvbsLocalStep q' η' a b x y :=
-      pvbsLocalStep_pvbsNonzeroLift η e a b x y
+      pvbsLocalStep_pvbsNonzeroLift e η a b x y
     have hlift_surj (c : Fin (n + 1)) : extP q c ≠ 0 → ∃ a : Fin (m + 1), lift a = c :=
-      exists_pvbsNonzeroLift_eq e
+      exists_pvbsNonzeroLift_eq e c
     by_cases h0zero : extP q (σ₀ 0) ≠ 0
     · let S : Set (Cfg (n + 1) N) := {σ | ∀ x : Fin N, extP q (σ x) ≠ 0}
       classical
