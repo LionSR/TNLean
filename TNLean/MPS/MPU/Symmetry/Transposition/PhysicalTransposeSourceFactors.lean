@@ -189,8 +189,9 @@ theorem sourceU_physicalTranspose
     ((SourceFactors.physicalAdjoint hU hsimple S hr hl).mapStar) = _
   rw [SourceFactors.sourceU_mapStar, SourceFactors.sourceU_physicalAdjoint]
   ext ⟨l, r⟩ ⟨i, j⟩
-  simp [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.map_apply,
-    Matrix.conjTranspose_apply]
+  -- explicit proofs: the kernel would otherwise unfold the source ranks to compare casts
+  simp -implicitDefEqProofs [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.map_apply,
+    Matrix.conjTranspose_apply, Fin.cast_cast]
   rfl
 
 /-- The actual transposed factors' shifted gate is the original unshifted
@@ -208,8 +209,9 @@ theorem sourceV_physicalTranspose
     ((SourceFactors.physicalAdjoint hU hsimple S hr hl).mapStar) = _
   rw [SourceFactors.sourceV_mapStar, SourceFactors.sourceV_physicalAdjoint]
   ext ⟨i, j⟩ ⟨r, l⟩
-  simp [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.map_apply,
-    Matrix.conjTranspose_apply]
+  -- explicit proofs: the kernel would otherwise unfold the source ranks to compare casts
+  simp -implicitDefEqProofs [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.map_apply,
+    Matrix.conjTranspose_apply, Fin.cast_cast]
   rfl
 
 end SourceFactors
