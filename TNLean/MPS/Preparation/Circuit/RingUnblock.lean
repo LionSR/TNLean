@@ -433,7 +433,9 @@ theorem exists_isOneRoundConversion_group_of_isInjectiveOn
       fun s ↦ windowGHZState hM hr α' ((groupCfgEquiv e M).symm s) from
         funext (windowGHZState_groupCfgEquiv e he0 hM hr hN hr' α'),
     reindex_mulVec_comp, mulVec_windowGHZState_of_registerCfg dig₀.injective hj α] at hconv
-  exact ⟨CG * (L * g), Ku * (T + 1), by nlinarith, v, hconv⟩
+  have hKT : Ku * (T + 1) ≤ Ku * ((CU + 1) * L) :=
+    Nat.mul_le_mul_left Ku (by rw [Nat.add_mul, Nat.one_mul]; omega)
+  exact ⟨CG * (L * g), Ku * (T + 1), (Nat.add_le_add_left hKT _).trans_eq (by ring), v, hconv⟩
 
 /-! ### Multi-round original-site tree preparation for grouped tensors -/
 

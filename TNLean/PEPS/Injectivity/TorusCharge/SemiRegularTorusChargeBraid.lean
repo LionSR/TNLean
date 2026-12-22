@@ -981,7 +981,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment_regimes
     obtain ⟨_, _, _, _, _, _, _, _, _, _, hprob, hrejp, _, _⟩ := hexp k
     have hsq_lt : ‖σ.character k / (Module.finrank ℂ H : ℂ)‖ ^ 2 < 1 := by
       rw [norm_div, Complex.norm_natCast, div_pow, div_lt_one (pow_pos hd_pos 2)]
-      nlinarith [norm_nonneg (σ.character k)]
+      exact pow_lt_pow_left₀ hlt (norm_nonneg _) two_ne_zero
     have hrp :
         0 < ‖WithLp.toLp 2 (P.measOp false *ᵥ ψf)‖ ^ 2 / ‖WithLp.toLp 2 ψ₀‖ ^ 2 :=
       hrejp ▸ by linarith
@@ -990,7 +990,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment_regimes
     have hlt_sq :=
       norm_character_div_finrank_sq_lt_one_of_injective_not_mem_center σ hσ hfaith hnc
     rw [norm_div, Complex.norm_natCast, div_pow, div_lt_one (pow_pos hd_pos 2)] at hlt_sq
-    nlinarith [norm_nonneg (σ.character k)]
+    exact lt_of_pow_lt_pow_left₀ 2 hd_pos.le hlt_sq
 
 end MainBraidTheorems
 end SemiRegularBraidExperiment

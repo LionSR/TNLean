@@ -111,9 +111,8 @@ theorem torusBondRegrouping_twistedRegularAveragingSite [DecidableEq G] {w h : �
     (leftRegularMatrix G) 1 (fun _ ↦ Commute.one_left _) g h' β
   have hK1 : torusLegKernel (1 : Matrix G G ℂ) 1 = 1 := by
     ext ⟨a, b, c, d⟩ ⟨a', b', c', d'⟩
-    simp only [torusLegKernel_apply, Matrix.one_apply, Prod.mk.injEq]
-    by_cases h1 : a = a' <;> by_cases h2 : b = b' <;> by_cases h3 : c = c' <;>
-      by_cases h4 : d = d' <;> simp_all [eq_comm]
+    simp only [torusLegKernel_apply, Matrix.one_apply, Prod.mk.injEq, ite_zero_mul_ite_zero,
+      one_mul, eq_comm (a := b'), eq_comm (a := c'), and_assoc]
   have hdress : (fun t r b l s ↦ torusDress (1 : Matrix G G ℂ) 1
       (fun c ↦ averagingSite (leftRegularMatrix G) c.1 c.2.1 c.2.2.1 c.2.2.2 s) (t, r, b, l)) =
       averagingSite (leftRegularMatrix G) := by
@@ -162,13 +161,7 @@ private theorem norm_mulVec_le_of_gram_proj {α β γ : Type*} [Fintype α] [Fin
   have hV : ‖V‖ ≤ 1 := by
     have hsq : ‖V‖ ^ 2 ≤ 1 := by rwa [sq, ← Matrix.l2_opNorm_conjTranspose_mul_self]
     nlinarith [norm_nonneg V]
-  calc ‖WithLp.toLp 2 (V *ᵥ v.ofLp)‖
-      = ‖((Matrix.toEuclideanLin ≪≫ₗ LinearMap.toContinuousLinearMap) V) v‖ := rfl
-    _ ≤ ‖(Matrix.toEuclideanLin ≪≫ₗ LinearMap.toContinuousLinearMap) V‖ * ‖v‖ :=
-        ContinuousLinearMap.le_opNorm _ v
-    _ = ‖V‖ * ‖v‖ := by rw [← Matrix.l2_opNorm_def]
-    _ ≤ 1 * ‖v‖ := mul_le_mul_of_nonneg_right hV (norm_nonneg v)
-    _ = ‖v‖ := one_mul _
+  exact (Matrix.l2_opNorm_mulVec V v).trans (mul_le_of_le_one_left (norm_nonneg v) hV)
 
 private theorem reindex_piKronecker_isIsometry {ι α β α' : Type*} [Fintype ι]
     [Fintype α] [DecidableEq β] [Fintype α']

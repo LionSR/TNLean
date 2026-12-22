@@ -344,11 +344,12 @@ private theorem contourFlow {A : Finset (ℤ × ℤ)}
         dartVertical I d (k - (0, 1)) =
       -(I d * ((if headCorner d = k then 1 else 0) -
         (if tailCorner d = k then 1 else 0))) := by
-    obtain ⟨⟨b, j⟩, hd⟩ := d
+    obtain ⟨⟨⟨b₁, b₂⟩, j⟩, hd⟩ := d
+    obtain ⟨k₁, k₂⟩ := k
     fin_cases j <;>
       simp [dartHorizontal, dartVertical, Finsupp.single_apply, headCorner,
         tailCorner, corner, normal, Prod.ext_iff] <;>
-      split_ifs <;> simp_all <;> omega
+      split_ifs <;> omega
   simp only [contourHorizontal, contourVertical, Finsupp.finsetSum_apply,
     ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, he, Finset.sum_neg_distrib]
   rw [sum_boundary_divergence I hI (fun a => if a = k then 1 else 0), neg_zero]

@@ -118,7 +118,7 @@ theorem edge_gauge_absorption (B : Tensor G d)
     (absorbEdgeGauges B X).bondDim = B.bondDim ∧
       ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (B.bondDim ie.1)) (σ : Fin d),
         (absorbEdgeGauges B X).component v η σ = gaugeVertex B X v η σ := by
-  exact ⟨rfl, fun _ _ _ => rfl⟩
+  exact ⟨rfl, absorbEdgeGauges_component B X⟩
 
 /-! ### Gauge equivalence -/
 
@@ -217,26 +217,11 @@ private lemma gauge_sum_over_virtual (A : Tensor G d)
       ↓reduceIte, Matrix.transpose_apply]
     rfl
   simp_rw [hinc]
-  rw [show
-      (∑ x : VirtualConfig A,
-        ∏ e : Edge G,
-          (X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-              (x e) (ξ e.1.1 (edgeLeftIncident (G := G) e)) *
-            ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)
-              (ξ e.1.2 (edgeRightIncident (G := G) e)) (x e)) =
-        ∏ e : Edge G,
-          ∑ j : Fin (A.bondDim e),
-            (X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-                j (ξ e.1.1 (edgeLeftIncident (G := G) e)) *
-              ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)
-                (ξ e.1.2 (edgeRightIncident (G := G) e)) j by
-      simpa [Fintype.piFinset_univ] using
-        (Finset.prod_univ_sum (fun e : Edge G => Finset.univ)
-          (fun e j =>
-            (X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-                j (ξ e.1.1 (edgeLeftIncident (G := G) e)) *
-              ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)
-                (ξ e.1.2 (edgeRightIncident (G := G) e)) j)).symm]
+  refine (Fintype.prod_sum fun (e : Edge G) (j : Fin (A.bondDim e)) =>
+    (X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
+        j (ξ e.1.1 (edgeLeftIncident (G := G) e)) *
+      ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)
+        (ξ e.1.2 (edgeRightIncident (G := G) e)) j).symm.trans ?_
   refine Finset.prod_congr rfl ?_
   intro e he
   exact (gauge_sum_left_right_matrix_inv _ _ _).trans (finEqDelta_eq _ _).symm
@@ -334,8 +319,7 @@ private lemma sum_local_with_edge_deltas (A : Tensor G d) (σ : V → Fin d) :
             rw [hprod]
             by_cases h : IsConsistent A ξ <;> simp [h]
       _ = ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistent A ξ}, F ξ.1 := by
-            rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter]
-            simp
+            rw [← Finset.sum_filter, ← Finset.sum_subtype_eq_sum_filter, Finset.subtype_univ]
   rw [hfilter, stateCoeff]
   symm
   calc
@@ -709,8 +693,7 @@ theorem sum_off_delta_eq_sum_consistentOff (A : Tensor G d) (e : Edge G)
             (f := fun ξ =>
               N (ξ e.1.1 (edgeLeftIncident (G := G) e))
                 (ξ e.1.2 (edgeRightIncident (G := G) e)) * H ξ)
-            (p := IsConsistentOff (G := G) A e)]
-          simp
+            (p := IsConsistentOff (G := G) A e), Finset.subtype_univ]
 
 omit [Fintype V] in
 /-- The left endpoint local configuration of a complement-built boundary datum is
