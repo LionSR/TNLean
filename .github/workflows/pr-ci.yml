@@ -40,7 +40,7 @@ jobs:
       # A cold cache can need hours; the nightly build is the check then.
       - name: Build changed modules
         run: |
-          timeout --signal=KILL 25m scripts/build_changed.sh HEAD^1 || {
-            [ $? = 137 ] || exit 1
+          timeout 25m scripts/build_changed.sh HEAD^1 || {
+            [ $? = 124 ] || exit 1
             echo "::warning::Stopped after 25 minutes. Build the changed modules locally before merging."
           }
