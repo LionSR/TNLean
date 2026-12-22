@@ -85,7 +85,7 @@ theorem exists_threshold_three_mul_le_of_log (D : ℕ) {c : ℝ} (hc : 0 < c) :
   have hlog := (Real.le_log_iff_exp_le hNpos).2 hN'.le
   have hbound : (3 * D : ℝ) ≤ c * Real.log N := by
     have := (div_le_iff₀ hc).1 hlog
-    nlinarith
+    linarith only [this]
   exact_mod_cast hbound.trans hq
 
 /-- Every vector on one site is a product vector, so no gates are needed. -/

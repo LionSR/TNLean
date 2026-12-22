@@ -412,7 +412,8 @@ private theorem conjTranspose_pairEmbedding_mulVec_tracePairVec {D' : ℕ} {ι' 
   · simp [hι'.eq_iff]
   · intro p _ hp
     simp [hp]
-  · simp
+  · simp only [Finset.mem_univ, not_true_eq_false, ↓reduceIte, star_one, mul_ite, mul_one, mul_zero,
+      ite_eq_right_iff, one_ne_zero, imp_false, IsEmpty.forall_iff]
 
 /-- Pulling back `∑_a |a, a⟩` along a copy isometry scales the block trace vector by
 `β_j / c_j`. -/
@@ -473,7 +474,8 @@ private theorem norm_sq_sum_smul_copyIsometry_mulVec
   · intro k _ hkj
     rw [conjTranspose_copyIsometry_mul_eq_zero hdisj μ q (Ne.symm hkj), Matrix.zero_mulVec,
       dotProduct_zero, mul_zero, mul_zero]
-  · simp
+  · simp only [Finset.mem_univ, not_true_eq_false, mul_eq_zero, map_eq_zero, or_self_left,
+      IsEmpty.forall_iff]
 
 /-- Applying `(P - P_∞) C⁻¹` to `η = ∑_j β_j L_j e_j` gives `P e - W`, where `W` is the
 unnormalized one-block corrected seed before the partial isometry. -/
@@ -532,7 +534,8 @@ private theorem polarPos_sub_copyPosLimit_mul_copyScaleInv_mulVec
       · intro k _ hkj
         rw [Matrix.smul_mul, Matrix.mul_assoc,
           conjTranspose_copyIsometry_mul_eq_zero hdisj μ q hkj, Matrix.mul_zero, smul_zero]
-      · simp
+      · simp only [Finset.mem_univ, not_true_eq_false, Complex.coe_smul, Matrix.smul_mul,
+          smul_eq_zero, IsEmpty.forall_iff]
     rw [hmul, smul_smul, inv_mul_cancel₀ hc0, one_smul]
   have hPinfη : (copyPosLimit ι μ q σ * copyScaleInv ι μ q) *ᵥ η = W := by
     simp only [η, W, Matrix.mulVec_sum, Matrix.mulVec_smul, Matrix.mulVec_mulVec, Matrix.mul_assoc,

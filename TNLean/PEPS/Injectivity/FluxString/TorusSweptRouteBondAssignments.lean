@@ -425,8 +425,17 @@ theorem regularWalkHolonomy_torusSweptPhysicalRoute_movingFlux
       Nat.reduceAdd, Fin.reduceFinMk, Nat.reduceEqDiff, or_false, or_self, and_false, mul_one,
       inv_mul_cancel_right, Nat.succ_eq_add_one]
   all_goals
-    simp [routeCoordinates, referenceOperators, updateAxis, updatePoint, updateLabel,
-      torusDirectedBondTransport_update, coordinate_inj, initial_coordinate_transport]
+    simp only [referenceOperators, Nat.ofNat_pos, ↓reduceDIte, updateAxis, Fin.zero_eta,
+      Fin.isValue, Matrix.cons_val_zero, updatePoint, updateLabel, routeCoordinates, Fin.mk_one,
+      Matrix.cons_val_one, torusDirectedBondTransport_update, Bool.false_eq_true, and_true,
+      ↓reduceIte, initial_coordinate_transport, Fin.coe_ofNat_eq_mod, Nat.reduceMod, Nat.cast_ofNat,
+      OfNat.ofNat_eq_ofNat, Nat.succ_ne_self, Finset.mem_insert, OfNat.ofNat_ne_one,
+      Finset.mem_singleton, or_true, inv_one, Nat.reduceAdd, Fin.reduceFinMk, coordinate_inj,
+      Prod.mk.injEq, Fin.reduceEq, and_false, Nat.reduceEqDiff, and_self, one_mul, or_self, mul_one,
+      inv_mul_cancel_left, Nat.succ_eq_add_one, Nat.one_lt_ofNat, Matrix.cons_val, mul_inv_rev,
+      inv_inv, Bool.true_eq_false, Nat.mod_succ, or_false, Nat.reduceLT, mul_left_inj, Nat.one_mod,
+      Nat.cast_one, OfNat.one_ne_ofNat, Nat.lt_add_one, zero_ne_one, Nat.zero_mod,
+      CharP.cast_eq_zero, OfNat.zero_ne_ofNat, zero_add]
   all_goals group
 /-- The final endpoint bases retain the three stationary partners and replace
 B1 by the end of its actual twelve-step route. Source: SCP10, lines 2340–2423. -/
@@ -458,8 +467,14 @@ theorem regularWalkHolonomy_torusSweptPhysicalRoute_finalEndpoints
       (torusSweptPhysicalRouteCoordinate v (4,3))).reverse = g
     rw [coordinate_clockwise v _ _ (by decide) (by decide),
       operators_eq_reference v g h 12 (by omega)]
-    simp [referenceOperators, updateAxis, updatePoint, updateLabel,
-      torusDirectedBondTransport_update, coordinate_inj, initial_coordinate_transport]
+    simp only [referenceOperators, Nat.lt_add_one, ↓reduceDIte, updateAxis, Fin.reduceFinMk,
+      Matrix.cons_val, updatePoint, Fin.isValue, updateLabel, Nat.reduceLT, Nat.one_lt_ofNat,
+      Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero, Nat.ofNat_pos, Fin.zero_eta,
+      torusDirectedBondTransport_update, coordinate_inj, Prod.mk.injEq, Fin.reduceEq, and_self,
+      and_false, ↓reduceIte, Bool.false_eq_true, and_true, initial_coordinate_transport,
+      Fin.coe_ofNat_eq_mod, Nat.reduceMod, Nat.cast_ofNat, OfNat.ofNat_eq_ofNat, Nat.reduceEqDiff,
+      Finset.mem_insert, OfNat.ofNat_ne_one, Nat.succ_ne_self, Finset.mem_singleton, or_true,
+      inv_one, Nat.reduceAdd, Bool.true_eq_false, or_self, mul_one, one_mul]
   · exact regularWalkHolonomy_torusSweptPhysicalRoute_movingFlux v g h 12
   · change regularWalkHolonomy _ (torusPlaquetteWalk
       (torusSweptPhysicalRouteCoordinate v (2,0))).reverse = h⁻¹

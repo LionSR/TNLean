@@ -41,7 +41,8 @@ theorem graphOrientedIncidentMatrix_one (U : G →* Matrix X X ℂ)
     graphOrientedIncidentMatrix (Γ := Γ) U o v 1 = 1 := by
   classical
   ext σ η
-  simp [graphOrientedIncidentMatrix, Matrix.one_apply, eq_comm, Fintype.prod_boole, ← funext_iff]
+  simp only [graphOrientedIncidentMatrix, inv_one, map_one, Matrix.one_apply, eq_comm, ite_self,
+    Fintype.prod_boole, ← funext_iff]
 
 /-- Transposing the inverse on outgoing legs reverses the inverse product,
 so the full oriented action is multiplicative. -/

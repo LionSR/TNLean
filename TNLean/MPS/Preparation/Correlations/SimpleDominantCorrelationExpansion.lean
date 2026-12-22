@@ -281,7 +281,7 @@ private theorem sub_leftRightFixedPointProj_genEigenspace_eq (A : MPSTensor d D)
     subst hu0; exact ⟨by simpa only [
       zero_add] using hw, by simpa only [zero_add, smul_zero] using hsum⟩
   · have hu0 := (Submodule.disjoint_def.mp hCompl.disjoint) _ hu (by simpa using W.sub_mem huwW hw)
-    subst hu0; simpa using hE0
+    subst hu0; simpa only [smul_zero, zero_add] using hE0
 
 /-- Every nonzero eigenvalue `μ` of `E - P` is a subleading eigenvalue of `E` with `‖μ‖ < 1`,
 and its generalized-eigenspace stabilization index on `E - P` equals that directly on `E`.

@@ -134,7 +134,9 @@ private theorem assignment_boundary (hT : T ≤ Γ.induce (R : Set V)) (htree : 
   rw [assignment_gauge]
   rcases e.2 with h | h
   · simp [regularRegionBoundaryTransport, h.1]
-  · simp [regularRegionBoundaryTransport, regularTreeCycleAssignment, h.1]
+  · simp only [regularRegionBoundaryTransport, inv_one, regularTreeCycleAssignment, dite_not,
+      mul_dite, mul_one, one_mul, dite_eq_ite, Equiv.piCongrRight_apply, Equiv.coe_mulLeft, ite_mul,
+      dite_mul, Pi.map_apply, h.1, ↓reduceIte, ↓reduceDIte]
 
 /-- The actual canonical contraction with operators supported outside the tree has
 untwisted boundary labels and simultaneously conjugated cycle coordinates.

@@ -110,15 +110,8 @@ theorem exists_multigraphGIsometricPhysicalSupportTransport
       star ((Matrix.piKronecker F).mulVecLin ψ) ⬝ᵥ
           (Matrix.piKronecker F).mulVecLin φ = star ψ ⬝ᵥ φ :=
     piKronecker_dotProduct_on_range F (fun v s η => A v η s) hGram ψ φ hψ hφ
-  let M_A : Matrix ((v : Vertex) → Phys v) ((v : Vertex) → LocalConfig tail head D v) ℂ :=
-    Matrix.piKronecker (fun v s η => A v η s)
-  obtain ⟨I, hI⟩ : ∃ I : (Matrix.toEuclideanLin M_A).range →ₗᵢ[ℂ]
-      EuclideanSpace ℂ ((v : Vertex) → Out v),
-      ∀ x, (I x).ofLp = (Matrix.piKronecker F).mulVecLin x.val.ofLp := by
-    rw [show Matrix.toEuclideanLin M_A =
-      Matrix.toEuclideanLin (LinearMap.toMatrix' M_A.mulVecLin) by rw [Matrix.toMatrix'_mulVecLin]]
-    exact ⟨coordinateSupportIsometry M_A.mulVecLin (Matrix.piKronecker F).mulVecLin hglobal,
-      coordinateSupportIsometry_apply _ _ hglobal⟩
+  obtain ⟨I, hI⟩ := exists_supportIsometry_mulVecLin
+    (Matrix.piKronecker (fun v s η => A v η s)) (Matrix.piKronecker F).mulVecLin hglobal
   have hsite : DependentBondNetwork.physicalMapSite tail head D F A =
       fun v η s => ((Real.sqrt (ca v) : ℂ) / (Real.sqrt (cb v) : ℂ)) * B v η s := by
     apply localSiteMap_family_injective tail head D
