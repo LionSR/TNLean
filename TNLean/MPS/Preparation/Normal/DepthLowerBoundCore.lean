@@ -290,7 +290,7 @@ private theorem norm_sum_average_mul_le {n : ℕ} (z x y : Fin n → ℂ) (hz : 
 `L` sites at distance more than `2T` factorizes. -/
 private theorem inner_window_mul_window_eq {T N L p r : ℕ} [NeZero N] {ψ : Cfg d N → ℂ}
     (hψ : QuantumCircuit.IsPreparedInDepth (QuantumCircuit.Geometry.ring N) T ψ)
-    (hψ1 : star ψ ⬝ᵥ ψ = 1) (hr : 2 * T + L ≤ r) (hN : p + r + L + 2 * T ≤ N) (hp : p + L ≤ N)
+    (hψ1 : star ψ ⬝ᵥ ψ = 1) (hr : 2 * T + L ≤ r) (hN : r + L + 2 * T ≤ N) (hp : p + L ≤ N)
     (hpr : p + r + L ≤ N) (X Y : Matrix (Fin L → Fin d) (Fin L → Fin d) ℂ) :
     ⟪(WithLp.toLp 2 ψ : EuclideanSpace ℂ (Cfg d N)), Matrix.toEuclideanLin
         (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow p hp) X *
@@ -503,7 +503,7 @@ theorem norm_mpvConnectedCorrelator_le_of_overlap {A : MPSTensor d D} {S : ℝ}
             ⟪χ, Matrix.toEuclideanLin (ManyBody.placeAlong (X := fun _ ↦ Fin d)
               (ManyBody.chainWindow (k.val * Δ + (s' - 1)) (hQwin k)) Y) χ⟫_ℂ := fun k ↦ by
       rw [hPQ k]
-      exact inner_window_mul_window_eq hψ hψ1 (by omega) (by have := hwinW k; omega) (hwinL k).2
+      exact inner_window_mul_window_eq hψ hψ1 (by omega) (by omega) (hwinL k).2
         (hQwin k) X Y
     have hy : ∀ k : Fin n,
         ‖⟪χ, Matrix.toEuclideanLin (ManyBody.placeAlong (X := fun _ ↦ Fin d)
