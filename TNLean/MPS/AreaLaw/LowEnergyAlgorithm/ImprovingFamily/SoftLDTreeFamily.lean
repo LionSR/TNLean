@@ -462,8 +462,7 @@ theorem exists_long_interval_fourthOrder_soft_ld_word_family
     refine ⟨Ghat, hGhat, hError, hNorm, hNorm.trans hMxi, fun eta heta0 hetaMax_le ↦
       soft_ld_tree_window_closeness_and_viability hq hw hetaMax hRaw hraw_eq hE4 hmu30 hmuE
         (Nat.cast_nonneg _) hCc4 hG hGhat W hError hNorm (fun Q hQ ↦
-          let ⟨M0, hM0⟩ := hpoly0 Q hQ
-          let ⟨M, hmat, _⟩ := hTransfer (Polynomial.aeval Ghat Q) ⟨M0, hM0⟩
-          ⟨M, hmat⟩) hwindows heta0 hetaMax_le⟩
+          (hTransfer (Polynomial.aeval Ghat Q) (hpoly0 Q hQ)).imp fun _ h ↦ h.1)
+        hwindows heta0 hetaMax_le⟩
 
 end TNLean.MPS.AreaLaw.ALVV
