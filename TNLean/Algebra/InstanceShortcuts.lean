@@ -77,6 +77,13 @@ instance (priority := high) StarAlgEquiv.addMonoidHomClass_shortcut :
 instance (priority := high) StarAlgEquiv.zeroHomClass_shortcut : ZeroHomClass (A ≃⋆ₐ[R] B) A B :=
   AddMonoidHomClass.toZeroHomClass
 
+private theorem StarAlgEquiv.mulActionHomClass_aux : MulActionHomClass (A ≃⋆ₐ[R] B) R A B :=
+  inferInstance
+
+instance (priority := high) StarAlgEquiv.mulActionHomClass_shortcut :
+    MulActionHomClass (A ≃⋆ₐ[R] B) R A B :=
+  StarAlgEquiv.mulActionHomClass_aux
+
 private theorem StarAlgHom.ringHomClass_aux : RingHomClass (A →⋆ₐ[R] B) A B := inferInstance
 
 instance (priority := high) StarAlgHom.monoidHomClass_shortcut :
@@ -95,5 +102,12 @@ instance (priority := high) StarAlgHom.addMonoidHomClass_shortcut :
 
 instance (priority := high) StarAlgHom.zeroHomClass_shortcut : ZeroHomClass (A →⋆ₐ[R] B) A B :=
   AddMonoidHomClass.toZeroHomClass
+
+private theorem StarAlgHom.mulActionHomClass_aux : MulActionHomClass (A →⋆ₐ[R] B) R A B :=
+  inferInstance
+
+instance (priority := high) StarAlgHom.mulActionHomClass_shortcut :
+    MulActionHomClass (A →⋆ₐ[R] B) R A B :=
+  StarAlgHom.mulActionHomClass_aux
 
 end StarAlgebraMaps

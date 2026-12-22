@@ -113,11 +113,13 @@ theorem bulkObservable_iSup_groundSpace_column_tendsto_scalar
             _).symm.toLinearMap).starProjection =
           ((groundSpace (A s) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap).starProjection :=
-    ContinuousLinearMap.ext fun v => Submodule.starProjection_eq_self_iff.mpr
-      ((le_iSup (fun i => ((groundSpace (A i) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap)) s)
-        (((groundSpace (A s) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap).starProjection_apply_mem v))
+    ContinuousLinearMap.ext fun v => by
+      rw [ContinuousLinearMap.comp_apply]
+      exact Submodule.starProjection_eq_self_iff.mpr
+        ((le_iSup (fun i => ((groundSpace (A i) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
+            _).symm.toLinearMap)) s)
+          (((groundSpace (A s) ((ℓ n + k) + r n)).map (WithLp.linearEquiv 2 ℂ
+              _).symm.toLinearMap).starProjection_apply_mem v))
   simpa only [hbulk, map_sub, map_smul, map_one,
     ContinuousLinearMap.sub_comp, ContinuousLinearMap.smul_comp,
     ContinuousLinearMap.comp_sub, ContinuousLinearMap.comp_smul,

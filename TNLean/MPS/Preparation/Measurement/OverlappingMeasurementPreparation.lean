@@ -322,7 +322,9 @@ theorem exists_blockIsometryState_eq_smul {D b : ℕ} {Dj : Fin b → ℕ}
     simp only [Y, y, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
       smul_eq_mul]
     refine Finset.sum_eq_zero fun j _ => ?_
-    simp [EuclideanSpace.equiv, PiLp.toLp_apply, mpvFamily, hX j]
+    simp only [EuclideanSpace.equiv, mpvFamily, List.ofFn_succ, Fin.isValue, List.ofFn_zero,
+      List.prod_cons, List.prod_nil, mul_one, PiLp.continuousLinearEquiv_symm_apply,
+      PiLp.toLp_apply, hX j, trace_zero, mul_zero]
   have hnorm : ‖φ‖ = ‖Y‖ := by
     rw [hφY]
     exact norm_blockIsoVector_of_isInjectiveOn hN1 (S := fun _ => (blockPairs ι : Set _))
