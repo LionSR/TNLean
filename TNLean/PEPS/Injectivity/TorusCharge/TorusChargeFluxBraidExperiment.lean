@@ -883,7 +883,8 @@ theorem IsGIsometric.exists_torusChargeFluxBraidExperiment_regimes
     have hlt := norm_character_div_finrank_sq_lt_one_of_injective_not_mem_center σ hσ hfaith hnc
     have hrp : 0 < ‖WithLp.toLp 2 (P.measOp false *ᵥ (P.braidOp *ᵥ
         torusChargeBraidInitialState a v k))‖ ^ 2 /
-        ‖WithLp.toLp 2 (torusChargeBraidInitialState a v k)‖ ^ 2 := by rw [hrejp]; linarith only [hlt]
+        ‖WithLp.toLp 2 (torusChargeBraidInitialState a v k)‖ ^ 2 := by
+          rw [hrejp]; linarith only [hlt]
     exact ⟨hprob ▸ hlt, hrp, fun hz => by rw [hz] at hrp; simp at hrp⟩
 
 end TorusChargeFluxBraidExperiment
