@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Anomalous `ℤ/3` example: the group-law fusion blocks `U ⊗ U` and `U† ⊗ U†`
@@ -140,9 +141,9 @@ def uuGaugeInvEis : Matrix (Fin 4) (Fin 4) EisensteinInt :=
      ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 1⟩, ⟨0, 0⟩;
      ⟨0, 0⟩, ⟨-1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩]
 
-theorem uuGauge_mul_inv : uuGaugeEis * uuGaugeInvEis = 1 := by decide +kernel
+theorem uuGauge_mul_inv : uuGaugeEis * uuGaugeInvEis = 1 := by decide_sparse
 
-theorem uuGaugeInv_mul : uuGaugeInvEis * uuGaugeEis = 1 := by decide +kernel
+theorem uuGaugeInv_mul : uuGaugeInvEis * uuGaugeEis = 1 := by decide_sparse
 
 /-- The letters of the stacked tensor of `U ⊗ U` in the block coordinates: block upper triangular,
 with the letters of `U†` on the diagonal block of the target and zero on the zero slots (data file
@@ -173,7 +174,7 @@ def uuConjEis : Fin 3 × Fin 3 → Matrix (Fin 4) (Fin 4) EisensteinInt
 theorem uu_conj_eq (i : Fin 3 × Fin 3) :
     uuGaugeEis * uuStackEis i * uuGaugeInvEis = uuConjEis i := by
   revert i
-  decide +kernel
+  decide_sparse
 
 /-- The single target of the block `U ⊗ U → U†`. -/
 def uuTarget : (s : Unit) → MPOTensor 3 (pairDim s) := fun _ => uDagTensor
@@ -187,20 +188,20 @@ private theorem uu_triangular (i : Fin 3 × Fin 3) (x y : BlockSpace pairDim one
     (uuGaugeEis * uuStackEis i * uuGaugeInvEis) (pairCoord x) (pairCoord y) = 0 := by
   rw [uu_conj_eq]
   revert i x y h
-  decide +kernel
+  decide_sparse
 
 private theorem uu_matched (i : Fin 3 × Fin 3) :
     (Matrix.of fun p q : Fin 2 =>
       uuConjEis i (pairCoord ⟨Sum.inl oneSlotMem, p⟩) (pairCoord ⟨Sum.inl oneSlotMem, q⟩)) =
       uDagEis i := by
   revert i
-  decide +kernel
+  decide_sparse
 
 private theorem uu_unmatched (i : Fin 3 × Fin 3) (t : Fin 2) :
     (Matrix.of fun p q : Fin 1 =>
       uuConjEis i (pairCoord ⟨Sum.inr t, p⟩) (pairCoord ⟨Sum.inr t, q⟩)) = 0 := by
   revert i t
-  decide +kernel
+  decide_sparse
 
 /-- **The multi-block asymmetric compression datum of the block `U ⊗ U → U†`** (P5 note, Theorem
 7.7, clauses (i)–(iii); data file §2.1): the stacked tensor of `U ⊗ U` compresses onto `U†` with `2`
@@ -281,7 +282,7 @@ theorem uu_remainder_eq (i : Fin 3 × Fin 3) :
     uuTarget_eq, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, ← complexOfEisenstein_sub]
   congr 1
   revert i
-  decide +kernel
+  decide_sparse
 
 /-- The three letters carrying the nonzero remainder matrices of `U ⊗ U → U†`. -/
 def uuRemainderSupport : Fin 3 → Fin 3 × Fin 3 := ![(0, 1), (1, 2), (2, 0)]
@@ -289,13 +290,13 @@ def uuRemainderSupport : Fin 3 → Fin 3 × Fin 3 := ![(0, 1), (1, 2), (2, 0)]
 private theorem uuRemainder_support (a : Fin 3 × Fin 3) :
     uuRemainderEis a = 0 ∨ ∃ j, uuRemainderSupport j = a := by
   revert a
-  decide +kernel
+  decide_sparse
 
 private theorem uuRemainder_triple_support (i j l : Fin 3) :
     uuRemainderEis (uuRemainderSupport i) * uuRemainderEis (uuRemainderSupport j) *
       uuRemainderEis (uuRemainderSupport l) = 0 := by
   revert i j l
-  decide +kernel
+  decide_sparse
 
 private theorem uuRemainder_triple (a b c : Fin 3 × Fin 3) :
     uuRemainderEis a * uuRemainderEis b * uuRemainderEis c = 0 :=
@@ -339,7 +340,7 @@ private theorem uuRight_certificate :
     (Matrix.of fun rs j => uuRightCert (finProdFinEquiv (m := 4) (n := 2) rs) j) *
         (sitewiseEqMatrix uuStackEis uDagEis).submatrix uuRightRows id =
       (⟨3, 6⟩ : EisensteinInt) • 1 := by
-  decide +kernel
+  decide_sparse
 
 /-- **No nonzero right sitewise intertwiner for `U ⊗ U → U†`** (data file §2.1): the compression
 exists at the level of words but not site by site. -/
@@ -370,7 +371,7 @@ private theorem uuLeft_certificate :
         (sitewiseEqMatrix (fun i => (uuStackEis i)ᵀ)
           fun i => (uDagEis i)ᵀ).submatrix uuLeftRows id =
       (⟨1, 0⟩ : EisensteinInt) • 1 := by
-  decide +kernel
+  decide_sparse
 
 /-- **No nonzero left sitewise intertwiner for `U ⊗ U → U†`** (data file §2.1). -/
 theorem uu_left_intertwiner_eq_zero (Y : Matrix (Fin 2) (Fin 4) ℂ)
@@ -406,9 +407,9 @@ def ddGaugeInvEis : Matrix (Fin 4) (Fin 4) EisensteinInt :=
      ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, -1⟩, ⟨0, 0⟩;
      ⟨0, 0⟩, ⟨1, 1⟩, ⟨0, 0⟩, ⟨0, 0⟩]
 
-theorem ddGauge_mul_inv : ddGaugeEis * ddGaugeInvEis = 1 := by decide +kernel
+theorem ddGauge_mul_inv : ddGaugeEis * ddGaugeInvEis = 1 := by decide_sparse
 
-theorem ddGaugeInv_mul : ddGaugeInvEis * ddGaugeEis = 1 := by decide +kernel
+theorem ddGaugeInv_mul : ddGaugeInvEis * ddGaugeEis = 1 := by decide_sparse
 
 /-- The letters of the stacked tensor of `U† ⊗ U†` in the block coordinates: block upper triangular,
 with the letters of `U` on the diagonal block of the target and zero on the zero slots (data file
@@ -439,7 +440,7 @@ def ddConjEis : Fin 3 × Fin 3 → Matrix (Fin 4) (Fin 4) EisensteinInt
 theorem dd_conj_eq (i : Fin 3 × Fin 3) :
     ddGaugeEis * ddStackEis i * ddGaugeInvEis = ddConjEis i := by
   revert i
-  decide +kernel
+  decide_sparse
 
 /-- The single target of the block `U† ⊗ U† → U`. -/
 def ddTarget : (s : Unit) → MPOTensor 3 (pairDim s) := fun _ => uTensor
@@ -453,20 +454,20 @@ private theorem dd_triangular (i : Fin 3 × Fin 3) (x y : BlockSpace pairDim one
     (ddGaugeEis * ddStackEis i * ddGaugeInvEis) (pairCoord x) (pairCoord y) = 0 := by
   rw [dd_conj_eq]
   revert i x y h
-  decide +kernel
+  decide_sparse
 
 private theorem dd_matched (i : Fin 3 × Fin 3) :
     (Matrix.of fun p q : Fin 2 =>
       ddConjEis i (pairCoord ⟨Sum.inl oneSlotMem, p⟩) (pairCoord ⟨Sum.inl oneSlotMem, q⟩)) =
       uEis i := by
   revert i
-  decide +kernel
+  decide_sparse
 
 private theorem dd_unmatched (i : Fin 3 × Fin 3) (t : Fin 2) :
     (Matrix.of fun p q : Fin 1 =>
       ddConjEis i (pairCoord ⟨Sum.inr t, p⟩) (pairCoord ⟨Sum.inr t, q⟩)) = 0 := by
   revert i t
-  decide +kernel
+  decide_sparse
 
 /-- **The multi-block asymmetric compression datum of the block `U† ⊗ U† → U`** (P5 note, Theorem
 7.7, clauses (i)–(iii); data file §2.4): the stacked tensor of `U† ⊗ U†` compresses onto `U` with
@@ -547,7 +548,7 @@ theorem dd_remainder_eq (i : Fin 3 × Fin 3) :
     ddTarget_eq, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, ← complexOfEisenstein_sub]
   congr 1
   revert i
-  decide +kernel
+  decide_sparse
 
 /-- The three letters carrying the nonzero remainder matrices of `U† ⊗ U† → U`. -/
 def ddRemainderSupport : Fin 3 → Fin 3 × Fin 3 := ![(0, 2), (1, 0), (2, 1)]
@@ -555,13 +556,13 @@ def ddRemainderSupport : Fin 3 → Fin 3 × Fin 3 := ![(0, 2), (1, 0), (2, 1)]
 private theorem ddRemainder_support (a : Fin 3 × Fin 3) :
     ddRemainderEis a = 0 ∨ ∃ j, ddRemainderSupport j = a := by
   revert a
-  decide +kernel
+  decide_sparse
 
 private theorem ddRemainder_triple_support (i j l : Fin 3) :
     ddRemainderEis (ddRemainderSupport i) * ddRemainderEis (ddRemainderSupport j) *
       ddRemainderEis (ddRemainderSupport l) = 0 := by
   revert i j l
-  decide +kernel
+  decide_sparse
 
 private theorem ddRemainder_triple (a b c : Fin 3 × Fin 3) :
     ddRemainderEis a * ddRemainderEis b * ddRemainderEis c = 0 :=
@@ -605,7 +606,7 @@ private theorem ddRight_certificate :
     (Matrix.of fun rs j => ddRightCert (finProdFinEquiv (m := 4) (n := 2) rs) j) *
         (sitewiseEqMatrix ddStackEis uEis).submatrix ddRightRows id =
       (⟨-6, -3⟩ : EisensteinInt) • 1 := by
-  decide +kernel
+  decide_sparse
 
 /-- **No nonzero right sitewise intertwiner for `U† ⊗ U† → U`** (data file §2.4): the compression
 exists at the level of words but not site by site. -/
@@ -636,7 +637,7 @@ private theorem ddLeft_certificate :
         (sitewiseEqMatrix (fun i => (ddStackEis i)ᵀ)
           fun i => (uEis i)ᵀ).submatrix ddLeftRows id =
       (⟨-1, -1⟩ : EisensteinInt) • 1 := by
-  decide +kernel
+  decide_sparse
 
 /-- **No nonzero left sitewise intertwiner for `U† ⊗ U† → U`** (data file §2.4). -/
 theorem dd_left_intertwiner_eq_zero (Y : Matrix (Fin 2) (Fin 4) ℂ)

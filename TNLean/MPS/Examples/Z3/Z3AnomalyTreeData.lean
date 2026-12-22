@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Fusion-tree data of the `ℤ₃` representation
@@ -12,7 +13,7 @@ Integer data over `ℤ[ω]` for the anomaly computation of
 `Z3Anomalous.family` (`TNLean.MPS.Examples.Z3Anomalous.Z3AnomalyClass`):
 the two fusion trees of the triples `(g,g,g)` and `(g,g²,g)` and the letters of the two
 triple products. The finitely many identities between them are checked by
-`decide +kernel` in `Z3AnomalyTreeUUU` and `Z3AnomalyTreeUDU`.
+`decide_sparse` in `Z3AnomalyTreeUUU` and `Z3AnomalyTreeUDU`.
 -/
 
 open scoped Matrix Kronecker
@@ -137,11 +138,11 @@ def tripleUDUTable : Fin 3 × Fin 3 → Matrix (Fin 8) (Fin 8) EisensteinInt
 set_option maxRecDepth 8000 in
 /-- The letters of `(U U) U` are the explicit table `tripleUUUTable`. -/
 theorem tripleUUUEis_eq_table : ∀ a, tripleUUUEis a = tripleUUUTable a := by
-  decide +kernel
+  decide_sparse
 
 set_option maxRecDepth 8000 in
 /-- The letters of `(U U†) U` are the explicit table `tripleUDUTable`. -/
 theorem tripleUDUEis_eq_table : ∀ a, tripleUDUEis a = tripleUDUTable a := by
-  decide +kernel
+  decide_sparse
 
 end Z3Anomalous

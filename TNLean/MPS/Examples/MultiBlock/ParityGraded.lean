@@ -109,7 +109,7 @@ theorem parTargets_eq (s i : Fin 2) : parTargets s i = complexOfInt (parTargetsI
 `E_{11}`. -/
 private theorem parAInt_single : ∀ i j : Fin 2, Matrix.single i j (1 : ℤ) =
     parAInt i * parAInt j + (if i = 1 ∧ j = 1 then -1 else 0 : ℤ) • (parAInt 0 * parAInt 0) := by
-  decide
+  decide +kernel
 
 /-- **`parA` is normal at word length two** (construction note, §4): its length-two
 words span the full
@@ -164,9 +164,9 @@ def parGaugeInvInt : Matrix (Fin 5) (Fin 5) ℤ :=
      0, 0, 1, 1, 0;
      1, 0, 0, 0, 1]
 
-theorem parGauge_mul_inv : parGaugeInt * parGaugeInvInt = 1 := by decide
+theorem parGauge_mul_inv : parGaugeInt * parGaugeInvInt = 1 := by decide +kernel
 
-theorem parGaugeInv_mul : parGaugeInvInt * parGaugeInt = 1 := by decide
+theorem parGaugeInv_mul : parGaugeInvInt * parGaugeInt = 1 := by decide +kernel
 
 theorem parGaugeComplex_mul_inv :
     complexOfInt parGaugeInt * complexOfInt parGaugeInvInt = 1 :=
@@ -187,8 +187,8 @@ def parOrd : BlockIndex parSlots 1 ≃ Fin 3 where
     | 0 => Sum.inl ⟨0, Finset.mem_univ 0⟩
     | 1 => Sum.inl ⟨1, Finset.mem_univ 1⟩
     | 2 => Sum.inr 0
-  left_inv := by decide
-  right_inv := by decide
+  left_inv := by decide +kernel
+  right_inv := by decide +kernel
 
 /-- The position in the flag of the first coordinate of each block of Example PAR. -/
 def parOffset : BlockIndex parSlots 1 → ℕ := Sum.elim (fun s => ![0, 2] s.val) ![4]
@@ -197,7 +197,7 @@ def parOffset : BlockIndex parSlots 1 → ℕ := Sum.elim (fun s => ![0, 2] s.va
 def parCoordNat (x : BlockSpace parDim parSlots 1) : ℕ := parOffset x.1 + (x.2 : ℕ)
 
 theorem parCoordNat_lt (x : BlockSpace parDim parSlots 1) : parCoordNat x < 5 := by
-  revert x; decide
+  revert x; decide +kernel
 
 /-- The labelling of the five bond coordinates of Example PAR by the graded block space. -/
 def parTau : BlockSpace parDim parSlots 1 ≃ Fin 5 where
@@ -208,8 +208,8 @@ def parTau : BlockSpace parDim parSlots 1 ≃ Fin 5 where
     | 2 => ⟨Sum.inl ⟨1, Finset.mem_univ 1⟩, ⟨0, by decide⟩⟩
     | 3 => ⟨Sum.inl ⟨1, Finset.mem_univ 1⟩, ⟨1, by decide⟩⟩
     | 4 => ⟨Sum.inr 0, ⟨0, by decide⟩⟩
-  left_inv := by decide
-  right_inv := by decide
+  left_inv := by decide +kernel
+  right_inv := by decide +kernel
 
 /-- The gauge of Example PAR. -/
 def parGauge : (Fin 5 → ℂ) ≃ₗ[ℂ] (BlockSpace parDim parSlots 1 → ℂ) :=
@@ -233,7 +233,7 @@ def parConjInt : Fin 2 → Matrix (Fin 5) (Fin 5) ℤ
 
 theorem parB_conj_int (i : Fin 2) :
     parGaugeInt * parBInt i * parGaugeInvInt = parConjInt i := by
-  revert i; decide
+  revert i; decide +kernel
 
 theorem parB_conjMatrix (i : Fin 2) :
     conjMatrix parGauge (parB i) = (complexOfInt (parConjInt i)).submatrix parTau parTau := by
@@ -245,16 +245,16 @@ theorem parB_conjMatrix (i : Fin 2) :
 private theorem parB_triangular_int (i : Fin 2)
     (x y : BlockSpace parDim parSlots 1) (h : parOrd y.1 < parOrd x.1) :
     parConjInt i (parTau x) (parTau y) = 0 := by
-  revert i x y; decide
+  revert i x y; decide +kernel
 
 private theorem parB_matched_int (i : Fin 2) (s : Fin 2) (p q : Fin (parDim s)) :
     parConjInt i (parTau ⟨Sum.inl ⟨s, Finset.mem_univ s⟩, p⟩)
         (parTau ⟨Sum.inl ⟨s, Finset.mem_univ s⟩, q⟩) = parTargetsInt s i p q := by
-  revert i; fin_cases s <;> revert p q <;> decide
+  revert i; fin_cases s <;> revert p q <;> decide +kernel
 
 private theorem parB_unmatched_int (i : Fin 2) (t : Fin 1) (p q : Fin 1) :
     parConjInt i (parTau ⟨Sum.inr t, p⟩) (parTau ⟨Sum.inr t, q⟩) = 0 := by
-  revert i t p q; decide
+  revert i t p q; decide +kernel
 
 /-- **The multi-block asymmetric compression datum of Example PAR** (construction note, Theorem 7.7,
 clauses (i)–(iii), §4). -/
@@ -316,7 +316,7 @@ private theorem parRight0_eq :
   fin_cases j <;>
     · simp only [Matrix.submatrix_apply, id_eq, complexOfInt_apply, Int.cast_inj]
       revert x
-      decide
+      decide +kernel
 
 private theorem parRight1_eq :
     parityGraded_compression.right ⟨1, Finset.mem_univ 1⟩ = complexOfInt parRight1Int := by
@@ -326,7 +326,7 @@ private theorem parRight1_eq :
   fin_cases j <;>
     · simp only [Matrix.submatrix_apply, id_eq, complexOfInt_apply, Int.cast_inj]
       revert x
-      decide
+      decide +kernel
 
 private theorem parLeft0_eq :
     parityGraded_compression.left ⟨0, Finset.mem_univ 0⟩ = complexOfInt parLeft0Int := by
@@ -336,7 +336,7 @@ private theorem parLeft0_eq :
   fin_cases i <;>
     · simp only [Matrix.submatrix_apply, id_eq, complexOfInt_apply, Int.cast_inj]
       revert y
-      decide
+      decide +kernel
 
 private theorem parLeft1_eq :
     parityGraded_compression.left ⟨1, Finset.mem_univ 1⟩ = complexOfInt parLeft1Int := by
@@ -346,7 +346,7 @@ private theorem parLeft1_eq :
   fin_cases i <;>
     · simp only [Matrix.submatrix_apply, id_eq, complexOfInt_apply, Int.cast_inj]
       revert y
-      decide
+      decide +kernel
 
 /-- The integer matrices of the residual `R^i = B^i - V₊ A^i W₊ - V₋ (-A^i) W₋` of Example
 PAR. -/
@@ -365,21 +365,23 @@ def parRemainderInt : Fin 2 → Matrix (Fin 5) (Fin 5) ℤ
 private theorem parSlots_univ_eq :
     (Finset.univ : Finset {s // s ∈ parSlots}) =
       {(⟨0, Finset.mem_univ 0⟩ : {s // s ∈ parSlots}), ⟨1, Finset.mem_univ 1⟩} := by
-  decide
+  decide +kernel
 
 private theorem parSlots_ne :
-    (⟨0, Finset.mem_univ 0⟩ : {s // s ∈ parSlots}) ≠ ⟨1, Finset.mem_univ 1⟩ := by decide
+    (⟨0, Finset.mem_univ 0⟩ : {s // s ∈ parSlots}) ≠ ⟨1, Finset.mem_univ 1⟩ := by decide +kernel
+
+private theorem parBInt_eq_add (i : Fin 2) :
+    parBInt i = parRemainderInt i + (parRight0Int * parTargetsInt 0 i * parLeft0Int +
+      parRight1Int * parTargetsInt 1 i * parLeft1Int) := by
+  revert i
+  decide +kernel
 
 theorem parityGraded_remainder_eq (i : Fin 2) :
     parityGraded_compression.remainder i = complexOfInt (parRemainderInt i) := by
   rw [MultiBlockCompression.remainder, parSlots_univ_eq, Finset.sum_pair parSlots_ne,
     parRight0_eq, parRight1_eq, parLeft0_eq, parLeft1_eq, parTargets_eq, parTargets_eq, parB_eq]
-  fin_cases i <;>
-    · ext p q
-      fin_cases p <;> fin_cases q <;>
-        norm_num [parRight0Int, parRight1Int, parLeft0Int, parLeft1Int, parTargetsInt, parAInt,
-          parBInt, parRemainderInt, complexOfInt, Matrix.map_apply, Matrix.mul_apply,
-          Matrix.sub_apply, Matrix.add_apply, Fin.sum_univ_two, Fin.sum_univ_five]
+  rw [sub_eq_iff_eq_add, parBInt_eq_add, complexOfInt_add, complexOfInt_add, complexOfInt_mul,
+    complexOfInt_mul, complexOfInt_mul, complexOfInt_mul]
 
 /-- **Sharpness of the nilpotency bound of Example PAR**: the residual is already nonzero at
 word length two, so the bound `r = |S| + z = 3` of the theorem is attained (construction
@@ -393,7 +395,7 @@ theorem parityGraded_remainder_sq_ne_zero :
     have h01' := congrFun (congrFun hzero 0) 1
     simp only [complexOfInt_apply, Matrix.zero_apply] at h01'
     exact_mod_cast h01'
-  revert h01; decide
+  revert h01; decide +kernel
 
 /-! ### Absence of sitewise intertwiners for the weight `-1` block -/
 
@@ -411,7 +413,7 @@ theorem parNeg_right_intertwiner_eq_zero (V : Matrix (Fin 5) (Fin 2) ℂ)
       ![![5, 1, -2, 1, -7, -5, -1, -2, 3, 5], ![-7, -1, 2, -1, 9, 1, 1, 0, -1, 1]],
       ![![0, 2, -2, 0, 0, 4, 2, 0, -2, -4], ![8, 2, -4, 0, -8, 0, 0, 0, 0, 0]],
       ![![3, -1, 0, 1, -3, -1, -1, 0, 1, 1], ![-6, 0, 2, 0, 8, 0, 0, 0, 0, 0]]] x.1 x.2)
-    (c := 2) (by norm_num) (by decide) V h
+    (c := 2) (by norm_num) (by decide +kernel) V h
 
 /-- **No nonzero left sitewise intertwiner for the weight `-1` block of Example PAR**
 (construction note, §4). -/
@@ -427,6 +429,6 @@ theorem parNeg_left_intertwiner_eq_zero (W : Matrix (Fin 2) (Fin 5) ℂ)
       ![![-3, 8, 2, 9, -6, 6, -5, 1, 7, -5], ![-2, 4, 1, 4, -3, 4, -2, 2, 5, -3]],
       ![![-2, 3, 1, 3, -3, 4, -3, 2, 5, -3], ![1, 0, 0, 0, 0, -4, 2, -5, -6, 2]],
       ![![0, -3, -1, -4, 3, -2, 2, 1, -2, 2], ![5, -7, -2, -7, 6, -14, 9, -13, -19, 10]]] x.1 x.2)
-    (c := 1) (by norm_num) (by decide) W h
+    (c := 1) (by norm_num) (by decide +kernel) W h
 
 end ParityGraded
