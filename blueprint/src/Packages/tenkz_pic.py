@@ -400,8 +400,8 @@ def unit_event_log(unit_source: str, svg_dir: Path) -> Path | None:
 
 
 # --------------------------------------------------------------------------
-# plasTeX layer.  Deferred import so scripts/test_tenkz_pic.py can exercise
-# the compile+cache core above without a plasTeX installation.
+# plasTeX layer.  Deferred import so the compile+cache core above can be used
+# without a plasTeX installation.
 # --------------------------------------------------------------------------
 
 def _output_dir(doc: object) -> Path:

@@ -31,9 +31,8 @@ import subprocess
 import sys
 import time
 
-# The sorry badge's Lean-aware stripper (nested block comments and string literals).
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "reports"))
-from generate_badges import strip_lean_comments_and_strings  # noqa: E402
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from write_badges import lean_code  # noqa: E402
 
 THEOREM_KINDS = r"Theorem|Lemma|Proposition|Corollary|Definition|Remark"
 # A result is numbered like `2.1`, or lettered like the `Theorem A` of a note.
@@ -128,7 +127,7 @@ class Checkout:
 
 def count_sorry(source: str) -> int:
     """Occurrences of `sorry` outside comments and string literals of a complete Lean file."""
-    return len(re.findall(r"\bsorry\b", strip_lean_comments_and_strings(source)))
+    return len(re.findall(r"\bsorry\b", lean_code(source)))
 
 
 def raw_file(repo_slug: str, path: str, ref: str) -> str:

@@ -7,7 +7,3 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
-    # gh-aw-actions must match the gh-aw compiler that generated each
-    # .lock.yml; bump it only by recompiling with `gh aw compile`.
-    ignore:
-      - dependency-name: "github/gh-aw-actions*"

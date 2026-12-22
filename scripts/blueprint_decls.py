@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Check the Lean declarations that the blueprint, the paper-gap notes and the glossary cite.
+
+With ``--write FILE`` the cited names go to FILE, for ``lake exe checkdecls FILE``: the
+nightly run checks them against the compiled library. Without it, each name's last component
+must occur as an identifier in the sources of TNLean or QICLean. This takes seconds, needs
+no build, and catches the usual mistake: a declaration renamed without its citations.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+QICLEAN = ROOT / ".lake/packages/qiclean/QICLean"
+COMMENT = re.compile(r"(?<!\\)%.*\n?\s*")
+NAME = re.compile(r"[\w.'!?«»†]+")
+IDENTIFIER = re.compile(r"[\w'!?†]+")
+# Declarations of Mathlib, which the source check does not read.
+MATHLIB = {"groupCohomology.d₁₂_comp_d₂₃", "MulAction.orbitEquivQuotientStabilizer"}
+# Placeholders that document the macro.
+PLACEHOLDERS = {"policy.tex": "someDeclaration", "template.tex": "modelCorrected"}
+
+
+def tex_names(macro: str, *patterns: str) -> dict[str, list[str]]:
+    r"""The names in ``\macro{A, B (x := y)}``, each with the files that cite it."""
+    names = {}
+    for path in sorted(path for pattern in patterns for path in ROOT.glob(pattern)):
+        text = COMMENT.sub("", path.read_text(encoding="utf-8"))
+        for payload in re.findall(rf"\\{macro}\s*\{{((?:[^{{}}]|\{{[^{{}}]*\}})*)\}}", text):
+            for item in re.split(r",(?![^(\[{]*[)\]}])", payload.replace("\\_", "_")):
+                name = NAME.match(item.strip(" \n`$"))
+                if name and name[0] != PLACEHOLDERS.get(path.name):
+                    names.setdefault(name[0].strip("."), []).append(path.name)
+    return names
+
+
+def glossary_names() -> dict[str, list[str]]:
+    """The qualified names in backticks that are not modules, files or namespaces."""
+    text = re.sub(r"```.*?```", "", (ROOT / "docs/glossary.md").read_text(encoding="utf-8"),
+                  flags=re.S)
+    roots = [ROOT, *(ROOT / ".lake/packages").glob("*")]
+    names = {}
+    for name in re.findall(r"(?<!namespace )(?<!namespaces )(?<!`)`([A-Z][\w'!?†]+\.[\w.'!?†]+)"
+                           r"(?=[` ])", text):
+        path = Path(*name.split("."))
+        is_module = any((root / path).is_dir() or (root / path).with_suffix(".lean").is_file()
+                        for root in roots)
+        if not is_module and not re.search(r"\.(lean|md|tex|py|sh|toml|json|yml)$", name):
+            names[name] = ["glossary.md"]
+    return names
+
+
+def identifiers(directory: Path) -> set[str]:
+    return {word for path in directory.rglob("*.lean")
+            for word in IDENTIFIER.findall(path.read_text(encoding="utf-8"))}
+
+
+def main() -> int:
+    tagged = tex_names("lean", "blueprint/src/chapter/**/*.tex", "blueprint/src/appendix/**/*.tex")
+    cited = tagged | tex_names("leanid", "docs/paper-gaps/*.tex") | glossary_names()
+    if sys.argv[1:2] == ["--write"]:
+        Path(sys.argv[2]).write_text("".join(f"{name}\n" for name in sorted(cited)), "utf-8")
+        return 0
+    if not QICLEAN.is_dir():
+        sys.exit(f"{QICLEAN} is missing; fetch the dependencies with `lake exe cache get`")
+    known = identifiers(ROOT / "TNLean") | identifiers(QICLEAN)
+    problems = [f"{files[0]} cites {name}, which no Lean source declares"
+                for name, files in cited.items()
+                if name.split(".")[-1].strip("«»") not in known and name not in MATHLIB]
+    # One blueprint entry owns a declaration; the others refer to that entry by \uses.
+    problems += [f"{' and '.join(files)} both tag {name}"
+                 for name, files in tagged.items() if len(files) > 1]
+    for problem in problems:
+        print(f"::error::{problem}")
+    print(f"{len(cited)} cited declarations, {len(problems)} problems")
+    return bool(problems)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -43,7 +43,7 @@ Eight campaigns are shown as tabs of one site. The first two share the label
 | `mpu/` | Matrix product unitaries: standard form, fundamental theorem, index and symmetry phases after Cirac, Pérez-García, Schuch and Verstraete, arXiv:1703.09188 | #5704 |
 | `mpo-symmetry/` | Matrix product states symmetric under matrix product operator algebras after Garre-Rubio, Lootens and Molnár, arXiv:2203.12563 | #8012 |
 
-Each is served at `https://sirui-lu.com/TNLean/<slug>/`. The hourly workflow
+Each is served at `https://sirui-lu.com/TNLean/<slug>/`. The daily workflow
 `.github/workflows/campaign-board.yml` collects and renders every directory here
 that has a `config.json`, so a new campaign needs no workflow change. The
 two-dimensional campaign excludes the tracker #9547 and everything below it
@@ -150,7 +150,7 @@ python3 scripts/campaign_board/build_diagrams.py docs/campaign/openai-area-law-p
 ```
 
 which needs `xelatex` (with TikZ, `hobby`, `spath3` and `quantikz`) and `pdftocairo`, and
-commit the resulting SVGs; the hourly job only inlines them.
+commit the resulting SVGs; the daily job only inlines them.
 
 A sentence can carry its own diagram equation. Write `{{tn:NAME}}` in a stage's
 `physics`, `delivers`, a caption or a gap field, and the equation in

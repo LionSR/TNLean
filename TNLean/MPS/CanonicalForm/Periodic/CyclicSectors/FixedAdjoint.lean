@@ -7,7 +7,12 @@ import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
 import TNLean.MPS.Transfer.Irreducible.BlockingInfrastructure
 import QICLean.Channel.KrausMap.KrausCornerCompression
-import QICLean.Channel.Peripheral.Irreducible
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Channel.Peripheral.Irreducible.LetterShift
+import QICLean.Channel.Peripheral.Irreducible.SchwarzCovariance
+import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
 import QICLean.Kraus.Transfer
 import TNLean.MPS.Tensor.Defs
 import QICLean.Algebra.Matrix.MatrixAux

@@ -42,7 +42,7 @@
   const generated = new Date(D.generatedAt);
   const now = new Date(Math.max(Date.now(), +generated));
   const age = iso => { const h = Math.max(0, (now - new Date(iso)) / 36e5); return h < 1 ? "<1 h" : h < 48 ? Math.round(h) + " h" : Math.round(h / 24) + " d"; };
-  // The snapshot is regenerated hourly; reload an open page when it is next viewed after 20 minutes.
+  // Reload an open page when it is next viewed after 20 minutes.
   setTimeout(() => {
     const reload = () => { if (document.visibilityState === "visible") location.reload(); };
     reload();
