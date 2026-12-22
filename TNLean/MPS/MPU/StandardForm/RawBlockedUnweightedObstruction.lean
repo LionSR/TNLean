@@ -99,12 +99,12 @@ private theorem leftSingularBorderedIdentity_blockOp_succ_apply (n : ℕ)
       by_cases h2 : σ 0 = 0
       · by_cases h3 : τ 0 = 0
         · fin_cases a <;> fin_cases b <;> simp [leftSingularBorderedIdentity, hστ, h2, h3]
-        · have h3' := Fin.eq_one_of_ne_zero h3
+        · have h3' := Fin.eq_one_of_ne_zero _ h3
           fin_cases a <;> fin_cases b <;> simp [leftSingularBorderedIdentity, hστ, h2, h3']
-      · have h2' := Fin.eq_one_of_ne_zero h2
+      · have h2' := Fin.eq_one_of_ne_zero _ h2
         by_cases h3 : τ 0 = 0
         · fin_cases a <;> fin_cases b <;> simp [leftSingularBorderedIdentity, hστ, h2', h3]
-        · have h3' := Fin.eq_one_of_ne_zero h3
+        · have h3' := Fin.eq_one_of_ne_zero _ h3
           fin_cases a <;> fin_cases b <;> simp [leftSingularBorderedIdentity, hστ, h2', h3']
   | succ n ih =>
       rw [MPTensor.blockOp_succ_apply, Matrix.mul_apply, Fin.sum_univ_two]
@@ -118,14 +118,14 @@ private theorem leftSingularBorderedIdentity_blockOp_succ_apply (n : ℕ)
       · by_cases h3 : τ 0 = 0
         · fin_cases a <;> fin_cases b <;> by_cases hs : σ ∘ Fin.succ = τ ∘ Fin.succ <;>
             simp [leftSingularBorderedIdentity, hστ, h2, h3, hs]
-        · have h3' := Fin.eq_one_of_ne_zero h3
+        · have h3' := Fin.eq_one_of_ne_zero _ h3
           fin_cases a <;> fin_cases b <;> by_cases hs : σ ∘ Fin.succ = τ ∘ Fin.succ <;>
             simp [leftSingularBorderedIdentity, hστ, h2, h3', hs]
-      · have h2' := Fin.eq_one_of_ne_zero h2
+      · have h2' := Fin.eq_one_of_ne_zero _ h2
         by_cases h3 : τ 0 = 0
         · fin_cases a <;> fin_cases b <;> by_cases hs : σ ∘ Fin.succ = τ ∘ Fin.succ <;>
             simp [leftSingularBorderedIdentity, hστ, h2', h3, hs]
-        · have h3' := Fin.eq_one_of_ne_zero h3
+        · have h3' := Fin.eq_one_of_ne_zero _ h3
           fin_cases a <;> fin_cases b <;> by_cases hs : σ ∘ Fin.succ = τ ∘ Fin.succ <;>
             simp [leftSingularBorderedIdentity, hστ, h2', h3', hs]
 
