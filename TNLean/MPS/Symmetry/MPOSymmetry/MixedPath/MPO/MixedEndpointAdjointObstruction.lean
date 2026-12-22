@@ -33,6 +33,9 @@ open scoped Matrix BigOperators ComplexOrder
 
 namespace MPSTensor.MPOSymmetry.MixedEndpointAdjointObstruction
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 /-- A non-Hermitian virtual involution, similar to `diag(1,-1)`. -/
 def virtualInvolution : Matrix (Fin 2) (Fin 2) ℂ := !![3, -4; 2, -3]
 

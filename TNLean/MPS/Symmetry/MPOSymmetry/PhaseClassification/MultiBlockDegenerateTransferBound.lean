@@ -109,7 +109,8 @@ private theorem inner_move_adj {n : Type*} [Fintype n] [DecidableEq n] (A : Matr
     ⟪Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) Aᴴ x, y⟫_ℂ =
       ⟪x, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) A y⟫_ℂ := by
   have h : Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) Aᴴ =
-      star (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) A) := StarAlgEquiv.map_star' _ A
+      star (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) A) :=
+    (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)).map_star' A
   rw [h, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left]
 
 private theorem inner_cutoff_limit_deg {n : Type*} [Fintype n] [DecidableEq n]
