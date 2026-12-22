@@ -34,7 +34,9 @@ open TNLean.MPS.LSymbolBlocking
 open scoped BigOperators Matrix MatrixOrder ComplexOrder Kronecker ScalarCohomology
 
 namespace ControlledZGauging
-attribute [-simp] Finset.univ_eq_empty -- it searches for an `IsEmpty` instance at every sum
+-- `Finset.univ_eq_empty` searches for an `IsEmpty` instance at every sum.
+attribute [-simp] Finset.univ_eq_empty
+
 /-! ### Isometric MPO-intertwining embeddings and normality transport -/
 
 /-- Isometric physical embedding `E : Fin d₀ → Fin d` intertwining `(F₀, fd₀)` and `(F, fd)`
@@ -664,13 +666,11 @@ theorem mpo_extFamily_eq_conj {m L₀ N : ℕ} [NeZero N] (hL₀ : 0 < L₀) (h2
 private def labelEntry (p q a b : Fin 2) (l r : Fin (czBondDim q)) : ℚ :=
   combinedLabelRational p q a b l r
 private lemma labelEntry_eq : ∀ (p q a b : Fin 2) (l r : Fin (czBondDim q)),
-    labelEntry p q a b l r =
-      if a = b then
+    labelEntry p q a b l r = if a = b then
         (if q = 0 then 1 else
           (if l.val = 0 then 1 else (-1) ^ b.val) * (if r.val = b.val then 1 else 0)) *
         (if p = 0 then 1 else (-1) ^ b.val)
-      else 0 := by
-  decide +kernel
+      else 0 := by decide +kernel
 
 private lemma combinedFamily_tensor_entry (g : Multiplicative (ZMod 2 × ZMod 2)) (a b : Fin 2)
     (l r : Fin (combinedFamily.bondDim g)) :
