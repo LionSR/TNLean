@@ -22,6 +22,30 @@ the Choi matrix of the iterated transfer map.
 
 open scoped Matrix
 
+/-! ### Instances stated once
+
+These instances follow from the general ones, but the search for them is long on the spaces of
+this development (matrix algebras, Euclidean spaces, the quasi-local algebra) and is repeated at
+every use of `map_sub`, `map_zero` or `LinearMap.toContinuousLinearMap`. With high priority they
+are found at once. All of them are propositions, so no statement depends on the choice. -/
+
+section InstanceShortcuts
+
+variable {R M N : Type*} [Semiring R] [TopologicalSpace M] [AddCommMonoid M] [Module R M]
+  [TopologicalSpace N] [AddCommMonoid N] [Module R N]
+
+/-- Continuous linear maps are additive. -/
+instance (priority := high) ContinuousLinearMap.addMonoidHomClass_shortcut :
+    AddMonoidHomClass (M →L[R] N) M N :=
+  SemilinearMapClass.instAddMonoidHomClass (σ := RingHom.id R) _
+
+/-- Continuous linear maps preserve zero. -/
+instance (priority := high) ContinuousLinearMap.zeroHomClass_shortcut :
+    ZeroHomClass (M →L[R] N) M N :=
+  AddMonoidHomClass.toZeroHomClass
+
+end InstanceShortcuts
+
 /-- Scalar multiplication is continuous on complex Euclidean spaces. Every use of
 `LinearMap.toContinuousLinearMap` between Euclidean spaces asks for this fact; stated once
 with high priority, it is found at once instead of after a long search. -/

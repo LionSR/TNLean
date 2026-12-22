@@ -454,7 +454,8 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_residualBoundaryGr
     have hR := norm_nonneg (rectangularRightGramMetric D ρ)
     change ‖groundSpaceGram B N - Matrix.gramReshuffle
       (fixedPointProj ρ (ne_of_gt hρ.trace_pos))‖ < 1 at hnormN
-    nlinarith [norm_nonneg (blockedResidualBoundaryMapES A L B V N r)]
+    generalize ‖blockedResidualBoundaryMapES A L B V N r‖ = x at hsq ⊢
+    linarith [sq_nonneg (x - 1)]
 
 private theorem norm_inverse_sub_le
     {𝔄 : Type*} [NormedRing 𝔄] (F R : 𝔄) (hF : IsUnit F) (hR : IsUnit R) :

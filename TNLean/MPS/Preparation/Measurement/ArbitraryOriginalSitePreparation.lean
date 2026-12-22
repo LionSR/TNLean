@@ -511,13 +511,15 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
       hc _ (Or.inl ?_), ?_, ?_⟩
     · refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
       have h2h : (2 : ℝ) ^ h ≤ q := by
-        have hnat : 2 ^ h ≤ q := (show 2 ^ h ≤ 2 ^ (h + 2) * s by
-          rw [pow_add]; nlinarith [Nat.one_le_two_pow (n := h)]).trans hh1
+        have hnat : 2 ^ h ≤ q := ((Nat.pow_le_pow_right two_pos (by omega)).trans
+          (Nat.le_mul_of_pos_right (2 ^ (h + 2)) hs0)).trans hh1
         exact_mod_cast hnat
       linarith
     · rw [hψ_fun]
       exact hC (by omega) h ℓ hsum (fun k ↦ hh1.trans (hℓq k))
-        (fun k ↦ (hℓ2 k).trans (by nlinarith)) ω hω (fun j x ↦ hωS j x) α hα
+        (fun k ↦ (hℓ2 k).trans (by
+          rw [show 2 ^ (h + 1) * (8 * s) = 2 * (2 ^ (h + 1) * (4 * s)) by ring]; omega))
+        ω hω (fun j x ↦ hωS j x) α hα
     · rw [(liftGroupState_inner_normalizedMPVState e A M ψ₀).2.2.1]
       refine (herr (β M) hβ (m' + 1) ℓ hsum q hℓq hinjℓ φ₀ hφ₀_eq).trans ?_
       rw [hexp]
@@ -547,12 +549,14 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
         one_sub_norm_inner_self_le _ hε hψ1⟩
       · refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
         have h2h : (2 : ℝ) ^ h ≤ M := by
-          have hnat : 2 ^ h ≤ M := (show 2 ^ h ≤ 2 ^ (h + 2) * s by
-            rw [pow_add]; nlinarith [Nat.one_le_two_pow (n := h)]).trans hh1
+          have hnat : 2 ^ h ≤ M := ((Nat.pow_le_pow_right two_pos (by omega)).trans
+            (Nat.le_mul_of_pos_right (2 ^ (h + 2)) hs0)).trans hh1
           exact_mod_cast hnat
         linarith
       · have hp := hC (b := 1) (by omega) h (fun _ : Fin 1 ↦ M) hM1 (fun _ ↦ hh1)
-          (fun _ ↦ by nlinarith) (fun _ ↦ ω₁)
+          (fun _ ↦ by
+            rw [show 2 ^ (h + 1) * (8 * s) = 2 * (2 ^ (h + 1) * (4 * s)) by ring]; omega)
+          (fun _ ↦ ω₁)
           (fun j j' ↦ by simpa [Subsingleton.elim j j'] using hω₁)
           (fun _ x ↦ hω₁S x) (fun _ ↦ 1) (by simp)
         simpa only [Fin.sum_univ_one, one_mul, ← hl1, liftGroupState, PiLp.toLp_apply] using hp

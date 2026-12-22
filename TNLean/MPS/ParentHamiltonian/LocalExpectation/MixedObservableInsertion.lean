@@ -193,7 +193,10 @@ theorem mixedPhysicalObservableTransfer_sandwich_tendsto_zero
       (nhds 0) := by
   classical
   let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D₂) (Fin D₁) ℂ)
-  simpa only [map_mul, zero_mul, mul_zero, Function.comp_def, Φ] using
+  have hΦ (S T) : Φ (S * T) = Φ S * Φ T := map_mul Φ S T
+  change Tendsto (fun n ↦ Φ ((Kraus.mixedMapLM B A) ^ ℓ n *
+    mixedPhysicalObservableTransfer B A k X * (Kraus.mixedMapLM B A) ^ r n)) f (nhds 0)
+  simpa only [hΦ, zero_mul, mul_zero, Function.comp_def] using
     (((mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one B A h).comp hℓ).mul
       (tendsto_const_nhds (x := Φ (mixedPhysicalObservableTransfer B A k X)))).mul
         ((mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one B A h).comp hr)
@@ -247,10 +250,8 @@ theorem adjoint_groundSpaceMapES_bulkObservable_comp_tendsto_zero
     Matrix.toEuclideanLin.trans LinearMap.toContinuousLinearMap
   have hlim := (S.toLinearMap.continuous_of_finiteDimensional.tendsto 0).comp hM
   rw [map_zero] at hlim
-  change Tendsto (fun n ↦ (Matrix.toEuclideanLin
-    (fun (b, a) (e, c) ↦ F n (Matrix.single c a 1) e b)).toContinuousLinearMap)
-      f (nhds 0) at hlim
-  simpa only [F, ← adjoint_groundSpaceMapES_bulkObservable_groundSpaceMapES_eq_mixedTransfer]
-    using hlim
+  exact hlim.congr fun n ↦
+    (adjoint_groundSpaceMapES_bulkObservable_groundSpaceMapES_eq_mixedTransfer
+      A B X (ℓ n) (r n)).symm
 
 end MPSTensor

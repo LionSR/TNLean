@@ -293,8 +293,10 @@ private theorem inner_toEuclideanLin_conjTranspose_mul_left {α : Type*} [Fintyp
   have h1 : Matrix.toEuclideanLin (Aᴴ * B) x =
       ContinuousLinearMap.adjoint (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ) A)
         (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ) B x) := by
-    rw [← ContinuousLinearMap.star_eq_adjoint, ← map_star, Matrix.star_eq_conjTranspose,
-      ← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.mul_def, ← map_mul]
+    rw [← ContinuousLinearMap.star_eq_adjoint,
+      ← map_star (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ)), Matrix.star_eq_conjTranspose,
+      ← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.mul_def,
+      ← map_mul (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ))]
     rfl
   rw [h1, ContinuousLinearMap.adjoint_inner_left]
   rfl
@@ -359,7 +361,7 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
       ∑ path : Fin (q + 1) → Fin m, fun σ : Cfg d (q * R) =>
         Matrix.trace (pathProd Pmat (fun i : Fin q =>
           Kraus.evalWord T (List.ofFn fun u : Fin R =>
-            σ (ManyBody.chainWindow (i.val * R) (by nlinarith [i.isLt]) u))) path * Z) := by
+            σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))) path * Z) := by
     funext σ
     have hσ := congrFun hZ σ
     rw [← hσ, groundSpaceMap_apply, blockCfg_evalWord_prod, ← sum_pathProd Pmat hcompl,
@@ -371,13 +373,13 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
       subsetProj Pblk S *ᵥ fun σ : Cfg d (q * R) =>
         Matrix.trace (pathProd Pmat (fun i : Fin q =>
           Kraus.evalWord T (List.ofFn fun u : Fin R =>
-            σ (ManyBody.chainWindow (i.val * R) (by nlinarith [i.isLt]) u))) path * Z)) = 0 by
+            σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))) path * Z)) = 0 by
     rw [hsum0]; rfl
   refine Finset.sum_eq_zero fun path _ => ?_
   let ψ : Cfg d (q * R) → ℂ := fun σ =>
     Matrix.trace (pathProd Pmat (fun i : Fin q =>
       Kraus.evalWord T (List.ofFn fun u : Fin R =>
-        σ (ManyBody.chainWindow (i.val * R) (by nlinarith [i.isLt]) u))) path * Z)
+        σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))) path * Z)
   change subsetProj Pblk S *ᵥ ψ = 0
   by_cases hMono : ∀ i : Fin q, path i.castSucc ≤ path i.succ
   · obtain ⟨i₀, hi₀S, hi₀eq⟩ := pigeonhole_monotone_fin path hMono S hScard
@@ -385,22 +387,22 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
     suffices hPi₀ : Pblk i₀ *ᵥ ψ = 0 by rw [hPi₀, Matrix.mulVec_zero]
     funext σ
     change (ManyBody.placeAlong (X := fun _ => Fin d)
-      (ManyBody.chainWindow (i₀.val * R) (by nlinarith [i₀.isLt])) h *ᵥ ψ) σ = 0
+      (ManyBody.chainWindow (i₀.val * R) (block_window_le i₀)) h *ᵥ ψ) σ = 0
     rw [placeAlong_chainWindow_mulVec_apply]
     let Mσ : Fin q → Matrix (Fin k) (Fin k) ℂ := fun i =>
       Kraus.evalWord T (List.ofFn fun u : Fin R =>
-        σ (ManyBody.chainWindow (i.val * R) (by nlinarith [i.isLt]) u))
+        σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))
     obtain ⟨L, Rmat, hLR⟩ := pathProd_split_at Pmat hPmatIdem Mσ path i₀
     let u := path i₀.castSucc
     have hrestr (ωCfg : Cfg d R) :
-        contiguousRestrictₗ (i₀.val * R) R (by nlinarith [i₀.isLt]) σ ψ ωCfg =
+        contiguousRestrictₗ (i₀.val * R) R (block_window_le i₀) σ ψ ωCfg =
           Matrix.trace (Kraus.evalWord (B u) (List.ofFn ωCfg) *
             ((V u)ᴴ * Rmat * Z * L * V u)) := by
       change ψ (contiguousCfg (i₀.val * R) R ωCfg σ) = _
       have hN := hLR (fun i =>
         Kraus.evalWord T (List.ofFn fun v : Fin R =>
           contiguousCfg (i₀.val * R) R ωCfg σ
-            (ManyBody.chainWindow (i.val * R) (by nlinarith [i.isLt]) v)))
+            (ManyBody.chainWindow (i.val * R) (block_window_le i) v)))
         (fun b hb => by
           congr 1
           apply List.ext_getElem
@@ -413,12 +415,17 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
             simp only [ManyBody.val_chainWindow] at h1 h2
             rcases lt_or_gt_of_ne hb with hlt | hgt
             · have : b.val + 1 ≤ i₀.val := hlt
-              nlinarith [Fin.isLt ⟨x, by simpa using hx1⟩]
+              have hxR : x < R := by simpa using hx1
+              have := Nat.mul_le_mul_right R this
+              rw [Nat.add_mul, Nat.one_mul] at this
+              omega
             · have : i₀.val + 1 ≤ b.val := hgt
-              nlinarith [Fin.isLt ⟨x, by simpa using hx1⟩])
+              have := Nat.mul_le_mul_right R this
+              rw [Nat.add_mul, Nat.one_mul] at this
+              omega)
       have hi₀_cfg : (fun v : Fin R =>
           contiguousCfg (i₀.val * R) R ωCfg σ
-            (ManyBody.chainWindow (i₀.val * R) (by nlinarith [i₀.isLt]) v)) = ωCfg := by
+            (ManyBody.chainWindow (i₀.val * R) (block_window_le i₀) v)) = ωCfg := by
         funext v
         unfold contiguousCfg
         rw [dite_eq_left (by simp only [ManyBody.val_chainWindow]; omega)]
@@ -447,13 +454,13 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
               ((V u)ᴴ * Rmat * Z * L * V u)) := by
               rw [Matrix.trace_mul_comm]
               simp only [Matrix.mul_assoc]
-    have hKillVec : h *ᵥ contiguousRestrictₗ (i₀.val * R) R (by nlinarith [i₀.isLt]) σ ψ = 0 := by
+    have hKillVec : h *ᵥ contiguousRestrictₗ (i₀.val * R) R (block_window_le i₀) σ ψ = 0 := by
       by_cases hnz : ∃ s, B u s ≠ 0
       · refine hKillDiag u hnz _ ⟨(V u)ᴴ * Rmat * Z * L * V u, ?_⟩
         funext ωCfg
         exact (hrestr ωCfg).symm
       · push Not at hnz
-        have hzero_f : contiguousRestrictₗ (i₀.val * R) R (by nlinarith [i₀.isLt]) σ ψ = 0 := by
+        have hzero_f : contiguousRestrictₗ (i₀.val * R) R (block_window_le i₀) σ ψ = 0 := by
           funext ωCfg
           rw [hrestr, evalWord_zero_eq_zero (B u) hnz]
           · simp
@@ -471,7 +478,7 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
       dsimp only [ψ]
       let Mσ : Fin q → Matrix (Fin k) (Fin k) ℂ := fun i =>
         Kraus.evalWord T (List.ofFn fun u : Fin R =>
-          σ (ManyBody.chainWindow (i.val * R) (by nlinarith [i.isLt]) u))
+          σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))
       obtain ⟨L, Rmat, hLR⟩ := pathProd_split_at Pmat hPmatIdem Mσ path i₀
       rw [hLR Mσ (fun _ _ => rfl)]
       have hmid0 : Pmat (path i₀.castSucc) * Mσ i₀ * Pmat (path i₀.succ) = 0 := by
@@ -640,7 +647,7 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
       have hEvalSum : f (∑ i : Fin q, Pblk i) =
           (q : ℂ) * ω (quasiLocalIntervalObservable (Fin d) a R h) := by
         change ω (quasiLocalIntervalObservable (Fin d) a (q * R) (∑ i : Fin q, Pblk i)) = _
-        rw [map_sum, map_sum]
+        rw [map_sum, map_sum ω]
         have hterm (i : Fin q) :
             ω (quasiLocalIntervalObservable (Fin d) a (q * R) (Pblk i)) =
               ω (quasiLocalIntervalObservable (Fin d) a R h) := by
@@ -675,7 +682,7 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
     have hSub : ω (quasiLocalIntervalObservable (Fin d) a R h) =
         1 - ω (quasiLocalIntervalObservable (Fin d) a R (groundSpaceProjectionMatrix Ddiag R)) := by
       dsimp only [h]
-      rw [map_sub, map_sub, map_one, hω.2.1]
+      rw [map_sub, map_sub ω, map_one, hω.2.1]
     exact (sub_eq_zero.mp (hSub.symm.trans hhZero)).symm
   have hrPos : 0 < r := by
     by_contra hr0
@@ -702,7 +709,7 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
       exact (Submodule.mem_bot ℂ).mp (hmap ▸ Submodule.starProjection_apply_mem
         ((groundSpace Ddiag 1).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) x)
     have h1 := hSuppDiag 0 1 Nat.one_pos
-    rw [hP0, map_zero, map_zero] at h1
+    rw [hP0, map_zero, map_zero ω] at h1
     exact zero_ne_one h1
   exact ⟨r, hrPos, bdim, hbdimPos, hbdimSum, C, per, hPer, hSuppDiag⟩
 

@@ -193,7 +193,7 @@ private theorem exists_isOneRoundConversion_of_encoding_of_isInjectiveOn
     rw [sum_extend_zero hdig₀ α (fun _ a => star a * a) (by simp)]
     exact hα
   obtain ⟨v, hv⟩ := hCG ℓ hN hr L hℓ hL α' hα'
-  refine ⟨CG * L, T, by nlinarith, v, ?_⟩
+  refine ⟨CG * L, T, by rw [Nat.add_mul]; exact Nat.add_le_add_left hT _, v, ?_⟩
   have hU' : U *ᵥ windowGHZState hN hr α' =
       fun s => ∑ j, α j * blockIsometryState A (ω j) hN s :=
     mulVec_windowGHZState_of_registerCfg hdig₀ hj α
@@ -686,7 +686,8 @@ theorem exists_mpvState_repeatedBlockSum_ne_zero
   have hxN : x ^ N ≤ x ^ N₀ := pow_le_pow_of_le_one hx0 hx1.le (by omega)
   have : Kt * x ^ N < 1 := by
     calc Kt * x ^ N ≤ Kt * x ^ N₀ := mul_le_mul_of_nonneg_left hxN hKt
-      _ ≤ (Kt + 1) * x ^ N₀ := by nlinarith [pow_nonneg hx0 N₀]
+      _ ≤ (Kt + 1) * x ^ N₀ :=
+          mul_le_mul_of_nonneg_right (by linarith) (pow_nonneg hx0 N₀)
       _ < (Kt + 1) * (1 / (Kt + 1)) := by gcongr
       _ = 1 := by field_simp
   nlinarith
