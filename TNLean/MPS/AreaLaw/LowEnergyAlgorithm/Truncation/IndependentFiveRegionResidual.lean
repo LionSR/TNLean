@@ -79,7 +79,7 @@ private theorem regional_tail_independent_physical_constants
     div_nonneg (exp_nonneg _) (by norm_num)
   have hexp : -(1 / 8 : ℝ) * (ell - (19 + eta)) - 1 =
       11 / 8 + (-(ell - eta) / 8) := by ring
-  refine ⟨hell, by linarith, ?_⟩
+  refine ⟨hell, by linarith only [he, hc6], ?_⟩
   calc
     _ ≤ (exp (-(1 / 8) * (ell - (19 + eta)) - 1) / (1 / 8)) * 12 :=
       mul_le_mul_of_nonneg_left hquot hcoef
@@ -205,8 +205,8 @@ theorem exists_five_region_independent_truncation_residual
   let G := Submodule.spectralSpanLE v lam (E0 + eta)
   have hc6 : (J.card : ℝ) ≤ 6 := by exact_mod_cast (hJ.trans (by decide : 4 ≤ 6))
   obtain ⟨hcut, hgap, hcoef⟩ := Real.regional_tail_independent_physical_constants
-    t eta (E0 + eta) (J.card : ℝ) hcut (by linarith) hc6
-  have hu : 0 ≤ 19 + eta := by linarith
+    t eta (E0 + eta) (J.card : ℝ) hcut (by linarith only [hE0le4]) hc6
+  have hu : 0 ≤ 19 + eta := by linarith only [heta0]
   have he (j : Fin 5) : (e j : ℂ) •
       (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ≤ A j :=
     Matrix.le_iff.mpr (hlo j)
@@ -371,8 +371,9 @@ theorem exists_five_region_independent_scaled_low_cluster
     have hr := (hres Tcur eta heta0 (by linarith only [heta, hg1, ht]) w d hEigen).trans
       (htailEta eta heta)
     simpa only [map_sub] using hr
-  have hres0 := hsmall ∅ (g / 40) (by linarith) (by linarith) b0 a0 h0Eigen
-  have hresK := hsmall K (19 * g / 20) (by linarith) (by linarith) v lam hBEigen
+  have hres0 := hsmall ∅ (g / 40) (by linarith only [hg]) (by linarith only [hg]) b0 a0 h0Eigen
+  have hresK := hsmall K (19 * g / 20) (by linarith only [
+      hg]) (by linarith only [hg]) v lam hBEigen
   obtain ⟨_hUV, hdim, hUG, hGU, hwindow, hNewGap⟩ :=
     Submodule.low_spectral_cluster_of_scaled_restricted_residuals
       (ι (Bcur ∅)) (ι B) b0 v a0 lam h0Eigen hBEigen E0 g xi tau hg htau htau1 hxi0 hxi
@@ -387,17 +388,17 @@ theorem exists_five_region_independent_scaled_low_cluster
     · intro hw j hj
       apply hw j
       change E0 < hH.eigenvalues j - S
-      linarith
+      linarith only [hH, hmuE, hj]
     · intro hw j hj
       apply hw j
       change E0 < hH.eigenvalues j - S at hj
-      linarith
+      linarith only [hH, hmuE, hj]
   let U := Submodule.spectralSpanLE v lam (E0 + g / 20)
   let Tlow := Submodule.spectralSpanLE v lam (E0 + g / 10)
   have hTU : Tlow = U :=
-    (hwindow (E0 + g / 10) (by linarith) (by linarith)).1
+    (hwindow (E0 + g / 10) (by linarith only [hg]) (by linarith only [hg])).1
   have hupper : Submodule.spectralSpanLE v lam (E0 + 9 * g / 10) = U :=
-    (hwindow (E0 + 9 * g / 10) (by linarith) (by linarith)).1
+    (hwindow (E0 + 9 * g / 10) (by linarith only [hg]) (by linarith only [hg])).1
   refine ⟨e, E0, ⟨x, hxunit, hx, hlo⟩, hmuE.symm, hE0ge, hE0le, hnorm,
     v, lam, hBEigen, hTU.trans hupper.symm, ?_, ?_, ?_, ?_, hNewGap⟩
   · intro tau htaulo htauhi

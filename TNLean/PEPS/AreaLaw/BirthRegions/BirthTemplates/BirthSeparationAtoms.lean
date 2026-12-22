@@ -217,8 +217,10 @@ private theorem interior_repairNormTriangle_avoid {s : RepairFanSlot} {x : ℝ �
     refine ⟨fun m hm ↦ ?_, fun m hm ↦ ?_, fun m hm ↦ ?_, fun m hm ↦ ?_⟩ <;>
     simp only at hm <;>
     first
-    | exact no_int_between_zero_one m (by linarith) (by linarith)
-    | exact no_int_between_neg_one_zero m (by linarith) (by linarith)
+    | exact no_int_between_zero_one m (by linarith only [g₁, g₂, g₃, hm])
+        (by linarith only [g₁, g₂, g₃, hm])
+    | exact no_int_between_neg_one_zero m (by linarith only [g₁, g₂, g₃, hm])
+        (by linarith only [g₁, g₂, g₃, hm])
 
 /-- The interior of an atom meets no line of the normalized belt arrangement. -/
 theorem not_isBeltArrangementPoint_of_mem_interior {c : ℤ × ℤ} {s : RepairFanSlot}
@@ -298,7 +300,7 @@ private theorem exists_odd_center_ray (a e : ℝ) :
           (ht.1.trans ht.2)
         linarith
       rw [abs_le]; push_cast
-      constructor <;> nlinarith [mul_nonneg ht.1 he]
+      constructor <;> linarith only [h₁, h₂, hτ, hte, mul_nonneg ht.1 he]
   · refine ⟨⌈a / 2⌉ - 1, (a - 2 * (⌈a / 2⌉ - 1)) / (-e + 1), ?_, fun t ht ↦ ?_⟩
     · have h := Int.ceil_lt_add_one (a / 2)
       apply div_pos <;> linarith
@@ -310,7 +312,8 @@ private theorem exists_odd_center_ray (a e : ℝ) :
         have := mul_le_mul ht.2 (by linarith : -e ≤ -e + 1) (by linarith) (ht.1.trans ht.2)
         linarith
       rw [abs_le]; push_cast
-      constructor <;> nlinarith [mul_nonneg ht.1 (by linarith : (0 : ℝ) ≤ -e)]
+      constructor <;>
+        linarith only [h₁, h₂, hτ, hte, mul_nonneg ht.1 (neg_nonneg.2 he.le)]
 
 /-- A ray issuing from any point stays, for a short time, in one atom.
 Source: area-law Section 11, `geometry:birth-separation`, lines 597–604. -/
@@ -459,31 +462,37 @@ theorem exists_segment_subset_beltAtom_inter {c c' : ℤ × ℤ} {s s' : RepairF
   rw [beltAtom_eq_iInter, beltAtom_eq_iInter]
   exact ⟨Set.mem_iInter.mpr fun i ↦ h (Sum.inl i), Set.mem_iInter.mpr fun i ↦ h (Sum.inr i)⟩
 
+/-- Membership of an integer point in the elementary triangle, as integer inequalities. -/
+private theorem intCast_mem_repairNormTriangle_iff {s : RepairFanSlot} {α β : ℤ} :
+    ((α : ℝ), (β : ℝ)) ∈ repairNormTriangle 1 s ↔
+      match s.1.val, s.2.val with
+      | 0, 0 => α ≤ 1 ∧ β ≤ 0 ∧ 0 ≤ α + β
+      | 0, _ => α ≤ 1 ∧ 0 ≤ β ∧ β ≤ α
+      | 1, 0 => β ≤ 1 ∧ 0 ≤ α ∧ α ≤ β
+      | 1, _ => β ≤ 1 ∧ α ≤ 0 ∧ 0 ≤ α + β
+      | 2, 0 => -α ≤ 1 ∧ 0 ≤ β ∧ α + β ≤ 0
+      | 2, _ => -α ≤ 1 ∧ β ≤ 0 ∧ α ≤ β
+      | 3, 0 => -β ≤ 1 ∧ α ≤ 0 ∧ β ≤ α
+      | _, _ => -β ≤ 1 ∧ 0 ≤ α ∧ α + β ≤ 0 := by
+  rw [mem_repairNormTriangle_iff]
+  rcases s with ⟨k, l⟩
+  fin_cases k <;> fin_cases l <;> simp only <;> norm_cast
+
 private theorem repairNormTriangle_axis {s : RepairFanSlot} {α β : ℤ} (hodd : Odd (α + β))
     (h : ((α : ℝ), (β : ℝ)) ∈ repairNormTriangle 1 s) :
     (∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧ ((α : ℝ) + σ, (β : ℝ)) ∈ repairNormTriangle 1 s) ∧
       ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧ ((α : ℝ), (β : ℝ) + σ) ∈ repairNormTriangle 1 s := by
-  have hn := norm_le_of_mem_repairNormTriangle h
-  rw [Prod.norm_def, Real.norm_eq_abs, Real.norm_eq_abs, max_le_iff, abs_le, abs_le] at hn
-  obtain ⟨⟨a₁, a₂⟩, b₁, b₂⟩ := hn
-  simp only [Int.cast_one] at a₁ a₂ b₁ b₂
-  have ha₁ : -1 ≤ α := by exact_mod_cast a₁
-  have ha₂ : α ≤ 1 := by exact_mod_cast a₂
-  have hb₁ : -1 ≤ β := by exact_mod_cast b₁
-  have hb₂ : β ≤ 1 := by exact_mod_cast b₂
+  suffices hint : ((((α + 1 : ℤ) : ℝ), (β : ℝ)) ∈ repairNormTriangle 1 s ∨
+      (((α + -1 : ℤ) : ℝ), (β : ℝ)) ∈ repairNormTriangle 1 s) ∧
+      (((α : ℝ), ((β + 1 : ℤ) : ℝ)) ∈ repairNormTriangle 1 s ∨
+        ((α : ℝ), ((β + -1 : ℤ) : ℝ)) ∈ repairNormTriangle 1 s) by
+    simp only [Int.cast_add, Int.cast_neg, Int.cast_one] at hint
+    exact ⟨hint.1.elim (fun h ↦ ⟨1, Or.inl rfl, h⟩) fun h ↦ ⟨-1, Or.inr rfl, h⟩,
+      hint.2.elim (fun h ↦ ⟨1, Or.inl rfl, h⟩) fun h ↦ ⟨-1, Or.inr rfl, h⟩⟩
   obtain ⟨r, hr⟩ := hodd
-  have hα : α = -1 ∨ α = 0 ∨ α = 1 := by omega
-  have hβ : β = -1 ∨ β = 0 ∨ β = 1 := by omega
-  obtain ⟨⟨h₁, h₂⟩, h₃⟩ := h
+  simp only [intCast_mem_repairNormTriangle_iff] at h ⊢
   rcases s with ⟨k, l⟩
-  have hh := And.intro h₁ (And.intro h₂ h₃)
-  clear h₁ h₂ h₃
-  simp only [intHalfPlane, Set.mem_ofPred_eq] at hh
-  rcases hα with rfl | rfl | rfl <;> rcases hβ with rfl | rfl | rfl <;>
-    (try (exfalso; omega)) <;>
-    fin_cases k <;> fin_cases l
-  all_goals norm_num [repairSlotFacets] at hh
-  all_goals simp [repairNormTriangle, intHalfPlane, repairSlotFacets, or_and_right, exists_or]
+  fin_cases k <;> fin_cases l <;> simp only at h ⊢ <;> omega
 
 /-- **Axis segments at a contact of opposite parity.** An atom through an
 integer point whose coordinates have odd sum contains a horizontal and a

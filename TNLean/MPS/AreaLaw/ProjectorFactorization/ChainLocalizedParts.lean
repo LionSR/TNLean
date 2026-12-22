@@ -447,13 +447,13 @@ theorem exists_supported_interactionAverage_approx (hq : 1 ≤ q)
           (SpectralFilter.hermitianUnitaryPath_mem_unitary hH₀ (-t)))
         have hUt := Matrix.l2_opNorm_unitary_le_one (hunit t)
         have := norm_sub_le (hermitianUnitaryPath H t * hermitianUnitaryPath H₀ (-t)) (U t)
-        nlinarith [abs_nonneg t]
+        nlinarith only [abs_nonneg t, hE₃0, hV, hUt, this]
     calc ‖Matrix.interactionPropagator A B t - U t‖
         ≤ ‖Matrix.interactionPropagator A B t -
             hermitianUnitaryPath H t * hermitianUnitaryPath H₀ (-t)‖ +
           ‖hermitianUnitaryPath H t * hermitianUnitaryPath H₀ (-t) - U t‖ :=
           norm_sub_le_norm_sub_add_norm_sub _ _ _
-      _ ≤ g t := by simp only [g, hε]; nlinarith [abs_nonneg t]
+      _ ≤ g t := by simp only [g, hε]; nlinarith only [abs_nonneg t, h1, h2]
   -- integrability
   have hUcont : Continuous U :=
     (show Differentiable ℝ U from fun t ↦ (hU t).differentiableAt).continuous
@@ -489,7 +489,7 @@ theorem exists_supported_interactionAverage_approx (hq : 1 ≤ q)
     have hm := GaussianFilter.integral_abs_gaussianReal_le η
     have ht := GaussianFilter.measure_compl_Icc_le η hT
     have hexp := Real.exp_pos (-T ^ 2 / (2 * (η : ℝ)))
-    nlinarith
+    nlinarith only [hε0, hm, ht, hexp]
 
 /-- **Localization of `P_B`, exponential form.** Hastings, arXiv:0705.2024v4, `law16.tex`,
 lines 898–901, with the norm and support requirements of Lemma 1 (lines 252 and 264).
@@ -592,7 +592,8 @@ theorem _root_.TNLean.MPS.AreaLaw.exists_boundaryOperator_factorization (hq : 1 
     rw [hsum, hdiff, sub_self, sub_self, norm_zero, zero_add, zero_add]
     rfl
   have hLR : ‖OL * OR‖ ≤ 1 :=
-    (norm_mul_le _ _).trans (by nlinarith [hOL.norm_le, hOR.norm_le, norm_nonneg OL])
+    (norm_mul_le _ _).trans (by nlinarith only [hOL.norm_le, hOR.norm_le, norm_nonneg OL, hOL,
+        hOR])
   have hsplit : OB * OL * OR - P = (OB - PB) * (OL * OR) + (PB * OL * OR - P) := by
     noncomm_ring
   rw [hsplit]
@@ -602,7 +603,7 @@ theorem _root_.TNLean.MPS.AreaLaw.exists_boundaryOperator_factorization (hq : 1 
     _ ≤ ‖PB - OB‖ * 1 + (ε₀ + √(η : ℝ) * θ) := by
         rw [norm_sub_rev]
         gcongr
-    _ ≤ _ := by linarith
+    _ ≤ _ := by linarith only [hloc]
 
 end TNLean.MPS.AreaLaw.Hastings
 

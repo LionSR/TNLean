@@ -66,7 +66,7 @@ def repairExteriorTrapezoid (s : RepairFanSlot) : Set (ℝ × ℝ) :=
     intHalfPlane (-(repairSlotFacets s).1.1) (-(repairSlotFacets s).1.2) (-1)
 
 /-- The three inequalities of a normalized fan triangle, written out slot by slot. -/
-private theorem mem_repairNormTriangle_iff {L : ℤ} {s : RepairFanSlot} {x : ℝ × ℝ} :
+theorem mem_repairNormTriangle_iff {L : ℤ} {s : RepairFanSlot} {x : ℝ × ℝ} :
     x ∈ repairNormTriangle L s ↔
       match s.1.val, s.2.val with
       | 0, 0 => x.1 ≤ L ∧ x.2 ≤ 0 ∧ 0 ≤ x.1 + x.2

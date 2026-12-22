@@ -84,23 +84,28 @@ theorem exists_isWallChart (w : ℝ × ℝ) : ∃ L, IsWallChart L ∧ |(L w).2|
         dist_neg_fst, fun a ha => ?_, by fun_prop⟩, ?_⟩
       · obtain ⟨t, ht, h | h | h | h⟩ := isWallDirection_iff.1 ha <;>
           refine isWallDirection_iff.2 ⟨t, ht, ?_⟩ <;> simp only
-        exacts [Or.inr (Or.inl (by linarith)), Or.inl (by linarith),
-          Or.inr (Or.inr (Or.inr (by linarith))), Or.inr (Or.inr (Or.inl (by linarith)))]
+        exacts [Or.inr (Or.inl (by linarith only [h])), Or.inl (by linarith only [h]),
+          Or.inr (Or.inr (Or.inr (by linarith only [
+              h]))), Or.inr (Or.inr (Or.inl (by linarith only [h])))]
       · simpa [abs_of_nonpos h0] using h
   · rcases le_total 0 w.2 with h0 | h0
     · refine ⟨fun a => (a.2, a.1), ⟨fun _ => rfl, fun _ _ => by simp [Prod.smul_mk],
         dist_swap, fun a ha => ?_, by fun_prop⟩, ?_⟩
       · obtain ⟨t, ht, h | h | h | h⟩ := isWallDirection_iff.1 ha <;>
           refine isWallDirection_iff.2 ⟨t, ht, ?_⟩ <;> simp only
-        exacts [Or.inr (Or.inr (Or.inl (by linarith))), Or.inr (Or.inr (Or.inr (by linarith))),
-          Or.inl (by linarith), Or.inr (Or.inl (by linarith))]
+        exacts [Or.inr (Or.inr (Or.inl (by linarith only [
+            h]))), Or.inr (Or.inr (Or.inr (by linarith only [
+            h]))),
+          Or.inl (by linarith only [h]), Or.inr (Or.inl (by linarith only [h]))]
       · simpa [abs_of_nonneg h0] using h
     · refine ⟨fun a => (-a.2, -a.1), ⟨fun _ => by simp, fun _ _ => by simp [Prod.smul_mk],
         dist_negswap, fun a ha => ?_, by fun_prop⟩, ?_⟩
       · obtain ⟨t, ht, h | h | h | h⟩ := isWallDirection_iff.1 ha <;>
           refine isWallDirection_iff.2 ⟨t, ht, ?_⟩ <;> simp only
-        exacts [Or.inr (Or.inr (Or.inl (by linarith))), Or.inr (Or.inr (Or.inr (by linarith))),
-          Or.inl (by linarith), Or.inr (Or.inl (by linarith))]
+        exacts [Or.inr (Or.inr (Or.inl (by linarith only [
+            h]))), Or.inr (Or.inr (Or.inr (by linarith only [
+            h]))),
+          Or.inl (by linarith only [h]), Or.inr (Or.inl (by linarith only [h]))]
       · simpa [abs_of_nonpos h0] using h
 
 /-! ### Conical guides with walls on lines -/
@@ -134,9 +139,9 @@ theorem eventually_eq_of_not_isWallDirection
   let bad : Set ℝ := (fun L : (ℝ × ℝ) × ℝ => L.2 / (L.1.1 * y.1 + L.1.2 * y.2)) '' F
   have hbad : bad.Finite := hF.image _
   obtain ⟨a, ha, hab⟩ :=
-    (Set.Ioo_infinite (a := 1 - ρ) (b := 1 + ρ) (by linarith)).exists_notMem_finite hbad
+    (Set.Ioo_infinite (a := 1 - ρ) (b := 1 + ρ) (by linarith only [hρ])).exists_notMem_finite hbad
   have hda : dist a 1 < ρ := by
-    rw [Real.dist_eq, abs_lt]; constructor <;> linarith [ha.1, ha.2]
+    rw [Real.dist_eq, abs_lt]; constructor <;> linarith only [ha.1, ha.2, ha]
   obtain ⟨haU, haR, ha0⟩ := hball hda
   have hnZ : a • y ∉ Z := by
     intro hz
@@ -241,22 +246,22 @@ theorem eq_or_eq_or_eq_of_cone {w₁ w₂ w₃ : ℝ × ℝ} {ρ D : ℝ} (hE : 
     (hw₁ : ¬ IsWallDirection w₁) (hw₂ : ¬ IsWallDirection w₂) (hw₃ : ¬ IsWallDirection w₃) :
     G w₁ = G w₂ ∨ G w₁ = G w₃ ∨ G w₂ = G w₃ := by
   have hD0 : 0 ≤ D := dist_nonneg.trans h12
-  obtain ⟨a₂, p₂, c₂⟩ := cone_of_dist_le hE (by linarith) h12
-  obtain ⟨a₃, p₃, c₃⟩ := cone_of_dist_le hE (by linarith) h13
-  have p₁ : 0 < w₁.1 := by linarith
-  have c₁ : |w₁.2| ≤ 2 * w₁.1 := by linarith
+  obtain ⟨a₂, p₂, c₂⟩ := cone_of_dist_le hE (by linarith only [hρ, hD, hD0]) h12
+  obtain ⟨a₃, p₃, c₃⟩ := cone_of_dist_le hE (by linarith only [hρ, hD, hD0]) h13
+  have p₁ : 0 < w₁.1 := by linarith only [hρ, hD, hD0]
+  have c₁ : |w₁.2| ≤ 2 * w₁.1 := by linarith only [hE, hρ, hD, hD0]
   have sl {w : ℝ × ℝ} (h0 : 0 < w.1) (h2 : |w.2| ≤ 2 * w.1) : |w.2 / w.1| ≤ 2 := by
     rw [abs_div, abs_of_pos h0, div_le_iff₀ h0]; exact h2
   have small {a b : ℝ × ℝ} (ha : 0 < a.1) (ha' : w₁.1 - D ≤ a.1) (hb : 0 < b.1)
       (hb2 : |b.2| ≤ 2 * b.1) (hab : dist a b ≤ D) : |a.2 / a.1 - b.2 / b.1| < 1 / 1000 := by
     refine (abs_slope_sub_le ha hb hb2 hab).trans_lt ?_
     rw [div_lt_iff₀ ha]
-    linarith
+    linarith only [hρ, hD, ha']
   rw [eq_slope hcon p₁ c₁ hn₁, eq_slope hcon p₂ c₂ hn₂, eq_slope hcon p₃ c₃ hn₃]
   exact eq_or_eq_or_eq_of_slopes (slope_eventually_eq hloc) (sl p₁ c₁) (sl p₂ c₂) (sl p₃ c₃)
     (slope_notMem_wallSlopes p₁ hw₁) (slope_notMem_wallSlopes p₂ hw₂)
-    (slope_notMem_wallSlopes p₃ hw₃) (small p₁ (by linarith) p₂ c₂ h12)
-    (small p₁ (by linarith) p₃ c₃ h13) (small p₂ a₂ p₃ c₃ h23)
+    (slope_notMem_wallSlopes p₃ hw₃) (small p₁ (by linarith only [hD0]) p₂ c₂ h12)
+    (small p₁ (by linarith only [hD0]) p₃ c₃ h13) (small p₂ a₂ p₃ c₃ h23)
 
 include hcon in
 /-- Points just outside the unit square near the wall direction `(1, β)`, on the side of a slope
@@ -273,8 +278,8 @@ theorem exists_near_wallSlope {m₀ β : ℝ}
   have hs1 : s ≤ 1 := min_le_left _ _
   have hsτ : s ≤ τ / 8 := min_le_right _ _
   have hτ'0 : 0 < τ' := by positivity
-  have hτ'1 : τ' ≤ 1 / 8 := by have := min_le_left 1 τ; linarith
-  have hτ'τ : τ' ≤ τ / 8 := by have := min_le_right 1 τ; linarith
+  have hτ'1 : τ' ≤ 1 / 8 := by have := min_le_left 1 τ; linarith only [hτ', this]
+  have hτ'τ : τ' ≤ τ / 8 := by have := min_le_right 1 τ; linarith only [hτ', this]
   set m := β + s * (m₀ - β) with hm
   have hmside : m₀ ≤ m ∧ m < β ∨ β < m ∧ m ≤ m₀ := by
     rcases hb with hb | hb
@@ -290,27 +295,28 @@ theorem exists_near_wallSlope {m₀ β : ℝ}
   · rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq]
     simp only [Prod.smul_mk, smul_eq_mul, mul_one]
     refine max_lt ?_ ?_
-    · rw [show 1 + τ' - 1 = τ' by ring, abs_of_pos hτ'0]; linarith
+    · rw [show 1 + τ' - 1 = τ' by ring, abs_of_pos hτ'0]; linarith only [hs0, hsτ, hτ'τ]
     · have e : (1 + τ') * m - β = s * (m₀ - β) + τ' * m := by rw [hm]; ring
       rw [e]
       calc |s * (m₀ - β) + τ' * m| ≤ |s * (m₀ - β)| + |τ' * m| := abs_add_le _ _
         _ ≤ s * 1 + τ' * 2 := by
           rw [abs_mul, abs_mul, abs_of_pos hs0, abs_of_pos hτ'0]
           gcongr
-        _ < τ := by linarith
-  · rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by linarith), hn1]
-    nlinarith [le_max_left 1 |m|]
-  · rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by linarith), hn1]
+        _ < τ := by linarith only [hs0, hsτ, hτ'τ]
+  · rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by linarith only [hτ'0, hτ'1]), hn1]
+    nlinarith only [le_max_left 1 |m|, hτ'0, hτ'1]
+  · rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by linarith only [hτ'0, hτ'1]), hn1]
     have : max 1 |m| ≤ 2 := max_le (by norm_num) hm2
-    nlinarith [le_max_left 1 |m|]
-  · rw [isWallDirection_smul_iff (by linarith)]
-    exact fun h => hmB ⟨by linarith, h⟩
-  · have hn : ‖((1 : ℝ), m)‖ < 4 := by rw [hn1]; exact max_lt (by norm_num) (by linarith)
+    nlinarith only [le_max_left 1 |m|, hτ'0, hτ'1, this]
+  · rw [isWallDirection_smul_iff (by linarith only [hτ'0, hτ'1])]
+    exact fun h => hmB ⟨by linarith only [hτ'0, hτ'1, hm2], h⟩
+  · have hn : ‖((1 : ℝ), m)‖ < 4 := by rw [hn1]; exact max_lt (by norm_num) (by linarith only [
+      hτ'0, hτ'1, hm2])
     have hn' : ‖(1 + τ') • ((1 : ℝ), m)‖ < 4 := by
-      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by linarith), hn1]
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by linarith only [hτ'0, hτ'1]), hn1]
       have : max 1 |m| ≤ 2 := max_le (by norm_num) hm2
-      nlinarith
-    rw [hcon _ _ (by linarith) hn hn', hGm]
+      nlinarith only [hτ'0, hτ'1, hn1, hn, this]
+    rw [hcon _ _ (by linarith only [hτ'0, hτ'1]) hn hn', hGm]
 
 include hcon hloc in
 /-- **Two nearby values just outside the unit square in a cone.** Let `w₁` lie in the cone
@@ -328,35 +334,36 @@ theorem exists_wall_near_of_cone {w₁ w₂ : ℝ × ℝ} {D : ℝ} (hE : |w₁.
       ∀ τ > 0, ∃ y : ℝ × ℝ, dist y z < τ ∧ 1 < ‖y‖ ∧ ‖y‖ < 3 ∧ ¬ IsWallDirection y ∧
         G y = G w₂ := by
   have hD0 : 0 ≤ D := dist_nonneg.trans h12
-  obtain ⟨a₂, p₂, c₂⟩ := cone_of_dist_le hE (by linarith) h12
-  have p₁ : 0 < w₁.1 := by linarith
-  have c₁ : |w₁.2| ≤ 2 * w₁.1 := by linarith
+  obtain ⟨a₂, p₂, c₂⟩ := cone_of_dist_le hE (by linarith only [h1, hD]) h12
+  have p₁ : 0 < w₁.1 := by linarith only [h1]
+  have c₁ : |w₁.2| ≤ 2 * w₁.1 := by linarith only [hE, h1]
   have sl {w : ℝ × ℝ} (h0 : 0 < w.1) (h2 : |w.2| ≤ 2 * w.1) : |w.2 / w.1| ≤ 2 := by
     rw [abs_div, abs_of_pos h0, div_le_iff₀ h0]; exact h2
-  have hm₁ : |w₁.2 / w₁.1| ≤ 1 := by rw [abs_div, abs_of_pos p₁, div_le_iff₀ p₁]; linarith
+  have hm₁ : |w₁.2 / w₁.1| ≤ 1 := by rw [abs_div, abs_of_pos p₁, div_le_iff₀ p₁]; linarith only [
+      hE]
   have hdm : |w₁.2 / w₁.1 - w₂.2 / w₂.1| ≤ 3 * D := by
     refine (abs_slope_sub_le p₁ p₂ c₂ h12).trans ?_
-    rw [div_le_iff₀ p₁]; nlinarith
+    rw [div_le_iff₀ p₁]; nlinarith only [h1, h1']
   have e₁ := eq_slope hcon p₁ c₁ hn₁
   have e₂ := eq_slope hcon p₂ c₂ hn₂
   rw [e₁, e₂] at hne ⊢
   obtain ⟨β, hβ, hb, hs₁, hs₂⟩ := exists_wallSlope_between (slope_eventually_eq hloc)
     (sl p₁ c₁) (sl p₂ c₂) (slope_notMem_wallSlopes p₁ hw₁) (slope_notMem_wallSlopes p₂ hw₂)
-    (by linarith) hne
+    (by linarith only [hD, hdm]) hne
   have hβ1 := abs_le_of_mem_wallSlopes hβ
   have hb₁ : |w₁.2 / w₁.1 - β| ≤ 3 * D := by
-    rw [abs_le] at hdm ⊢; rcases hb with hb | hb <;> constructor <;> linarith
+    rw [abs_le] at hdm ⊢; rcases hb with hb | hb <;> constructor <;> linarith only [hdm, hb]
   have hb₂ : |w₂.2 / w₂.1 - β| ≤ 3 * D := by
-    rw [abs_le] at hdm ⊢; rcases hb with hb | hb <;> constructor <;> linarith
+    rw [abs_le] at hdm ⊢; rcases hb with hb | hb <;> constructor <;> linarith only [hdm, hb]
   refine ⟨((1 : ℝ), β), ?_, ?_,
     fun τ hτ => exists_near_wallSlope hcon hs₁ (hb.imp (fun h => h.1) fun h => h.2)
-      (sl p₁ c₁) (by linarith) (by linarith) hτ,
+      (sl p₁ c₁) (by linarith only [hD, hb₁]) (by linarith only [hβ1]) hτ,
     fun τ hτ => exists_near_wallSlope hcon hs₂ (hb.symm.imp (fun h => h.1) fun h => h.2)
-      (sl p₂ c₂) (by linarith) (by linarith) hτ⟩
+      (sl p₂ c₂) (by linarith only [hD, hb₂]) (by linarith only [hβ1]) hτ⟩
   · rw [Prod.norm_def, Real.norm_eq_abs, Real.norm_eq_abs, abs_one]
-    exact max_eq_left (by linarith)
+    exact max_eq_left (by linarith only [hβ1])
   · rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-    refine max_le (by rw [abs_le]; constructor <;> linarith) ?_
+    refine max_le (by rw [abs_le]; constructor <;> linarith only [h1, h1']) ?_
     have e : w₁.2 - β = w₁.1 * (w₁.2 / w₁.1 - β) + (w₁.1 - 1) * β := by
       field_simp
       ring
@@ -364,11 +371,12 @@ theorem exists_wall_near_of_cone {w₁ w₂ : ℝ × ℝ} {D : ℝ} (hE : |w₁.
     calc |w₁.1 * (w₁.2 / w₁.1 - β) + (w₁.1 - 1) * β|
         ≤ |w₁.1 * (w₁.2 / w₁.1 - β)| + |(w₁.1 - 1) * β| := abs_add_le _ _
       _ ≤ (1 + D) * (3 * D) + D * 1 := by
-          rw [abs_mul, abs_mul, abs_of_pos p₁, abs_of_nonneg (by linarith : 0 ≤ w₁.1 - 1)]
+          rw [abs_mul, abs_mul, abs_of_pos p₁, abs_of_nonneg (by linarith only [
+              h1] : 0 ≤ w₁.1 - 1)]
           gcongr
-          · linarith
-          · linarith
-      _ ≤ 5 * D := by nlinarith
+          · linarith only [h1']
+          · linarith only [hβ1]
+      _ ≤ 5 * D := by nlinarith only [h1, h1', hD]
 
 end Cone
 

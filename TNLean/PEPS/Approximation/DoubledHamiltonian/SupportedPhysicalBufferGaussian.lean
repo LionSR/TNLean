@@ -166,7 +166,7 @@ theorem _root_.ManyBody.SquareInteraction.supported_buffer_gaussian_integral
     exact (h.swapped_doubled_boundary_bound hhJ R).2
   have hVn : ‖V‖ ≤ ‖W‖ :=
     (Matrix.l2_opNorm_reindex_equiv (g.symm.trans (p.trans e)) _).trans_le
-      (Matrix.l2_opNorm_one_kronecker_le W)
+      (by convert Matrix.l2_opNorm_one_kronecker_le (κ := P × P) W; rfl)
   have hcard : (Λ.card : ℝ) = (L : ℝ) ^ 2 := by
     simpa only [Λ, SquareLatticeVertex, Fintype.card_coe,
       Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, pow_two] using

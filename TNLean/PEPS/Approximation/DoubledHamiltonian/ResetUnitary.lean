@@ -271,6 +271,7 @@ theorem _root_.ManyBody.SquareInteraction.reset_unitary (q : ℕ) (hq : 1 ≤ q)
     ManyBody.SquareInteraction.reset_localized_filter q hq J hJ hΔ hr L hL h hh hhJ E₀ Ω hΩ hgap
         hspan R C₀ hRC b
       hb hI
+  rw [← toLpLin_toLp] at hfwd hrev
   obtain ⟨U, hU, hUsupp, hUerr⟩ := ManyBody.exists_supported_unitary_of_two_sided
     (ψ := WithLp.toLp 2 ψ) (φ := WithLp.toLp 2 (F *ᵥ ψ)) hMsupp hb hz hfwd hrev
   exact ⟨hψn, hφn, U, hU, hUsupp, hUerr⟩
