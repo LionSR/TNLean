@@ -246,6 +246,32 @@ private theorem repS3Irrep_conj_eq (a : Fin 3) (g : Fin 6) :
     | 4 => exact anti2_conj conj_omega3 hc2
     | 5 => exact anti2_conj hc2 conj_omega3
 
+/-! Six-term sums in which the rotations or the reflections drop out. -/
+
+private theorem sum_rotations_of_right_zero {c t u₁ u₂ u₃ u₄ u₅ u₆ v₁ v₂ v₃ : ℂ}
+    (h : c * (star u₁ * v₁ + star u₂ * v₂ + star u₃ * v₃) = t) :
+    c * star u₁ * v₁ + c * star u₂ * v₂ + c * star u₃ * v₃ +
+      c * star u₄ * 0 + c * star u₅ * 0 + c * star u₆ * 0 = t := by
+  rw [← h]; ring
+
+private theorem sum_reflections_of_right_zero {c t u₁ u₂ u₃ u₄ u₅ u₆ v₄ v₅ v₆ : ℂ}
+    (h : c * (star u₄ * v₄ + star u₅ * v₅ + star u₆ * v₆) = t) :
+    c * star u₁ * 0 + c * star u₂ * 0 + c * star u₃ * 0 +
+      c * star u₄ * v₄ + c * star u₅ * v₅ + c * star u₆ * v₆ = t := by
+  rw [← h]; ring
+
+private theorem sum_rotations_of_left_zero {c t u₁ u₂ u₃ v₁ v₂ v₃ v₄ v₅ v₆ : ℂ}
+    (h : c * (star u₁ * v₁ + star u₂ * v₂ + star u₃ * v₃) = t) :
+    c * star u₁ * v₁ + c * star u₂ * v₂ + c * star u₃ * v₃ +
+      c * star 0 * v₄ + c * star 0 * v₅ + c * star 0 * v₆ = t := by
+  rw [← h, star_zero]; ring
+
+private theorem sum_reflections_of_left_zero {c t u₄ u₅ u₆ v₁ v₂ v₃ v₄ v₅ v₆ : ℂ}
+    (h : c * (star u₄ * v₄ + star u₅ * v₅ + star u₆ * v₆) = t) :
+    c * star 0 * v₁ + c * star 0 * v₂ + c * star 0 * v₃ +
+      c * star u₄ * v₄ + c * star u₅ * v₅ + c * star u₆ * v₆ = t := by
+  rw [← h, star_zero]; ring
+
 private theorem repS3Irrep_schur_entry (x y : Fin 3) (i j : Fin (repS3Dim x))
     (k l : Fin (repS3Dim y)) :
     ∑ g : Fin 6, ((repS3Dim x : ℂ) / 6 * star (repS3Irrep x g i j)) * repS3Irrep y g k l =
@@ -253,6 +279,35 @@ private theorem repS3Irrep_schur_entry (x y : Fin 3) (i j : Fin (repS3Dim x))
         if i = h ▸ k ∧ j = h ▸ l then 1 else 0
       else 0 := by
   have h1 : omega3 ^ 2 + omega3 + 1 = 0 := omega3_sq_add_add_one
+  have hs : star omega3 = omega3 ^ 2 := conj_omega3
+  have hs' : star (omega3 ^ 2) = omega3 := (star_pow _ _).trans conj_omega3_sq
+  have hz (c s : ℂ) (h : s = 0) : c * s = 0 := by rw [h, mul_zero]
+  have ha : star 1 * 1 + star 1 * omega3 + star 1 * omega3 ^ 2 = 0 := by
+    rw [star_one]; linear_combination h1
+  have ha' : star 1 * 1 + star 1 * omega3 ^ 2 + star 1 * omega3 = 0 := by
+    rw [star_one]; linear_combination h1
+  have hb : star (-1) * 1 + star (-1) * omega3 + star (-1) * omega3 ^ 2 = 0 := by
+    rw [star_neg, star_one]; linear_combination -h1
+  have hb' : star (-1) * 1 + star (-1) * omega3 ^ 2 + star (-1) * omega3 = 0 := by
+    rw [star_neg, star_one]; linear_combination -h1
+  have hc : star 1 * 1 + star omega3 * 1 + star (omega3 ^ 2) * 1 = 0 := by
+    rw [star_one, hs, hs']; linear_combination h1
+  have hc' : star 1 * 1 + star (omega3 ^ 2) * 1 + star omega3 * 1 = 0 := by
+    rw [star_one, hs, hs']; linear_combination h1
+  have hd : star 1 * -1 + star omega3 * -1 + star (omega3 ^ 2) * -1 = 0 := by
+    rw [star_one, hs, hs']; linear_combination -h1
+  have hd' : star 1 * -1 + star (omega3 ^ 2) * -1 + star omega3 * -1 = 0 := by
+    rw [star_one, hs, hs']; linear_combination -h1
+  have he : ((2 : ℕ) : ℂ) / 6 * (star 1 * 1 + star omega3 * omega3 +
+      star (omega3 ^ 2) * omega3 ^ 2) = 1 := by
+    rw [star_one, hs, hs', omega3_mul_sq, omega3_sq_mul]; norm_num
+  have he' : ((2 : ℕ) : ℂ) / 6 * (star 1 * 1 + star (omega3 ^ 2) * omega3 ^ 2 +
+      star omega3 * omega3) = 1 := by
+    rw [star_one, hs, hs', omega3_mul_sq, omega3_sq_mul]; norm_num
+  have hf : star 1 * 1 + star omega3 * omega3 ^ 2 + star (omega3 ^ 2) * omega3 = 0 := by
+    rw [star_one, hs, hs', omega3_sq_mul_sq]; linear_combination h1
+  have hf' : star 1 * 1 + star (omega3 ^ 2) * omega3 + star omega3 * omega3 ^ 2 = 0 := by
+    rw [star_one, hs, hs', omega3_sq_mul_sq]; linear_combination h1
   match x, y with
   | 0, 0 => fin_cases i; fin_cases j; fin_cases k; fin_cases l; simp [repS3Irrep]
   | 0, 2 | 2, 0 =>
@@ -261,40 +316,45 @@ private theorem repS3Irrep_schur_entry (x y : Fin 3) (i j : Fin (repS3Dim x))
     fin_cases i; fin_cases j; fin_cases k; fin_cases l
     simp [repS3Irrep, Fin.sum_univ_six]; norm_num
   | 0, 1 =>
-    fin_cases i; fin_cases j; fin_cases k <;> fin_cases l <;>
-      (simp [repS3Irrep, repS3Std, diag2, anti2, Fin.sum_univ_six];
-        linear_combination (1 / 6) * h1)
-  | 1, 0 =>
-    fin_cases i <;> fin_cases j <;>
-      (fin_cases k; fin_cases l;
-        simp [repS3Irrep, repS3Std, diag2, anti2, Fin.sum_univ_six, conj_omega3];
-        ring_nf; rw [omega3_pow4]; linear_combination (1 / 3) * h1)
+    fin_cases i; fin_cases j; rw [Fin.sum_univ_six]; fin_cases k <;> fin_cases l
+    · exact sum_rotations_of_right_zero (hz _ _ ha)
+    · exact sum_reflections_of_right_zero (hz _ _ ha)
+    · exact sum_reflections_of_right_zero (hz _ _ ha')
+    · exact sum_rotations_of_right_zero (hz _ _ ha')
   | 2, 1 =>
-    fin_cases i; fin_cases j; fin_cases k <;> fin_cases l
-    · simp [repS3Irrep, repS3Std, diag2, anti2, Fin.sum_univ_six]; linear_combination (1 / 6) * h1
-    · simp [repS3Irrep, repS3Std, diag2, anti2, Fin.sum_univ_six]; linear_combination -(1 / 6) * h1
-    · simp [repS3Irrep, repS3Std, diag2, anti2, Fin.sum_univ_six]; linear_combination -(1 / 6) * h1
-    · simp [repS3Irrep, repS3Std, diag2, anti2, Fin.sum_univ_six]; linear_combination (1 / 6) * h1
+    fin_cases i; fin_cases j; rw [Fin.sum_univ_six]; fin_cases k <;> fin_cases l
+    · exact sum_rotations_of_right_zero (hz _ _ ha)
+    · exact sum_reflections_of_right_zero (hz _ _ hb)
+    · exact sum_reflections_of_right_zero (hz _ _ hb')
+    · exact sum_rotations_of_right_zero (hz _ _ ha')
+  | 1, 0 =>
+    fin_cases k; fin_cases l; rw [Fin.sum_univ_six]; fin_cases i <;> fin_cases j
+    · exact sum_rotations_of_left_zero (hz _ _ hc)
+    · exact sum_reflections_of_left_zero (hz _ _ hc)
+    · exact sum_reflections_of_left_zero (hz _ _ hc')
+    · exact sum_rotations_of_left_zero (hz _ _ hc')
   | 1, 2 =>
-    fin_cases i <;> fin_cases j <;>
-      (fin_cases k; fin_cases l;
-        simp [repS3Irrep, repS3Std, diag2, anti2, Fin.sum_univ_six, conj_omega3];
-        ring_nf; rw [omega3_pow4];
-        first | linear_combination (1 / 3) * h1 | linear_combination -(1 / 3) * h1)
+    fin_cases k; fin_cases l; rw [Fin.sum_univ_six]; fin_cases i <;> fin_cases j
+    · exact sum_rotations_of_left_zero (hz _ _ hc)
+    · exact sum_reflections_of_left_zero (hz _ _ hd)
+    · exact sum_reflections_of_left_zero (hz _ _ hd')
+    · exact sum_rotations_of_left_zero (hz _ _ hc')
   | 1, 1 =>
-    have h1' : (1 / 3 : ℂ) + omega3 * (1 / 3) + omega3 ^ 2 * (1 / 3) = 0 := by
-      linear_combination (1 / 3) * h1
     have h0l (c z : ℂ) : c * star 0 * z = 0 := by rw [star_zero, mul_zero, zero_mul]
     -- Entries with disjoint supports vanish term by term.
     fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-      first
-      | (refine Finset.sum_eq_zero fun g _ ↦ ?_
+      try
+        (refine Finset.sum_eq_zero fun g _ ↦ ?_
          fin_cases g <;> first | exact mul_zero _ | exact h0l _ _)
-      | simp [repS3Irrep, repS3Std, diag2, anti2, Fin.sum_univ_six, conj_omega3]
-    all_goals
-      ring_nf
-      simp only [omega3_cube, omega3_pow4, omega3_pow5, omega3_pow6, h1']
-    all_goals ring
+    all_goals rw [Fin.sum_univ_six]
+    · exact sum_rotations_of_right_zero he
+    · exact sum_rotations_of_right_zero (hz _ _ hf)
+    · exact sum_reflections_of_right_zero he
+    · exact sum_reflections_of_right_zero (hz _ _ hf)
+    · exact sum_reflections_of_right_zero (hz _ _ hf')
+    · exact sum_reflections_of_right_zero he'
+    · exact sum_rotations_of_right_zero (hz _ _ hf')
+    · exact sum_rotations_of_right_zero he'
 
 private theorem repS3Irrep_schur (x : Fin 3) (i j : Fin (repS3Dim x)) :
     ∑ g : Fin 6, ((repS3Dim x : ℂ) / 6 * star (repS3Irrep x g i j)) •
