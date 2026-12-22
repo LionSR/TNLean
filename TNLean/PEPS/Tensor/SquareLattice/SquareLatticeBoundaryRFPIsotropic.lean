@@ -179,7 +179,8 @@ theorem isHermitian_and_trace_eq_one_of_isIdempotent_of_trace_mul_conjTranspose_
     have htr : (1 : ℂ) = ((B * Bᴴ).rank : ℂ) + (R * Rᴴ).trace := by
       rw [← hB_tr, show (B * Bᴴ).trace = (P + R * Rᴴ).trace from congrArg Matrix.trace hBB_decomp,
         Matrix.trace_add, hBBh.supportProj_trace]
-    simpa using congrArg Complex.re htr
+    simpa only [Matrix.rank_self_mul_conjTranspose, Complex.one_re, Complex.add_re,
+      Complex.natCast_re] using congrArg Complex.re htr
   have hR_nonneg : 0 ≤ (R * Rᴴ).trace.re := by
     rw [trace_mul_conjTranspose_eq_sum_normSq, Complex.ofReal_re]
     exact Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Complex.normSq_nonneg _
@@ -512,7 +513,8 @@ theorem IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP
         rintro ⟨⟨u', b'⟩, ⟨m', m''⟩⟩
         rw [← Finset.sum_smul, ← Finset.sum_mul,
           show (∑ m : Fin D, Q m' m * Qᴴ m m'') = if m' = m'' then 1 else 0 by
-            simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun hQQh m') m'']
+            simpa only [Matrix.conjTranspose_apply, RCLike.star_def, Matrix.mul_apply,
+              Matrix.one_apply] using congrFun (congrFun hQQh m') m'']
       simp_rw [hcoll]
       rw [Fintype.sum_prod_type]
       simp only [Fintype.sum_prod_type, ite_mul, one_mul, zero_mul, ite_smul, zero_smul,
@@ -747,7 +749,10 @@ theorem exists_isotropic_isPEPSBoundaryRFP_isRowTransferFixedPoint :
     rw [show (∑ u'₁, ∑ u'₂, ∑ b'₁, ∑ b'₂, ∑ m, U (u₁, u₂) (u'₁, u'₂) * A l m u'₁ b'₁ s₁ *
         A m r u'₂ b'₂ s₂ * Uᴴ (b'₁, b'₂) (b₁, b₂)) =
         ∑ m : Fin 2, A l m (u₁ + u₂) (b₁ + b₂) s₁ * A m r u₂ b₂ s₂ by
-      simpa [U, hUh, mul_assoc] using sum_perm_blocking (u₁ + u₂, u₂) (b₁ + b₂, b₂)
+      simpa only [Matrix.of_apply, Prod.mk.injEq, ite_mul, one_mul, zero_mul,
+        Matrix.conjTranspose_apply, RCLike.star_def, MonoidWithZeroHom.map_ite_one_zero, mul_ite,
+        mul_one, mul_zero, Finset.sum_ite_irrel, Fin.sum_univ_two, Fin.isValue,
+        Finset.sum_const_zero, U] using sum_perm_blocking (u₁ + u₂, u₂) (b₁ + b₂, b₂)
         (fun u'₁ u'₂ b'₁ b'₂ m ↦ A l m u'₁ b'₁ s₁ * A m r u'₂ b'₂ s₂)]
     simp only [V, B, Matrix.of_apply, Finset.univ_unique, Fin.default_eq_zero,
       Finset.sum_singleton, one_mul, hA2]
@@ -850,7 +855,10 @@ theorem exists_isotropic_isPEPSBoundaryRFP_not_isRowTransferFixedPoint :
     rw [show (∑ u'₁, ∑ u'₂, ∑ b'₁, ∑ b'₂, ∑ m, U (u₁, u₂) (u'₁, u'₂) * A l m u'₁ b'₁ s₁ *
         A m r u'₂ b'₂ s₂ * Uᴴ (b'₁, b'₂) (b₁, b₂)) =
         ∑ m : Fin 2, A l m u₁ b₁ s₁ * A m r u₂ b₂ s₂ by
-      simpa [hU1, hUh1, mul_assoc] using sum_perm_blocking (u₁, u₂) (b₁, b₂)
+      simpa only [hU1, Prod.mk.injEq, ite_mul, one_mul, zero_mul, Matrix.conjTranspose_apply,
+        RCLike.star_def, MonoidWithZeroHom.map_ite_one_zero, mul_ite, mul_one, mul_zero,
+        Finset.sum_ite_irrel, Fin.sum_univ_two, Fin.isValue,
+        Finset.sum_const_zero] using sum_perm_blocking (u₁, u₂) (b₁, b₂)
         (fun u'₁ u'₂ b'₁ b'₂ m ↦ A l m u'₁ b'₁ s₁ * A m r u'₂ b'₂ s₂),
       Finset.sum_eq_single l]
     · simp only [A, V, B, Matrix.of_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,

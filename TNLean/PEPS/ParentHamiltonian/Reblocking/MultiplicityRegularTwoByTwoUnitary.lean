@@ -721,7 +721,8 @@ theorem multRegTwoByTwoRenormUnitary_torus [Fintype P] [DecidableEq P]
           simp only [kitaevDoubleCoordinateEquiv, RingEquiv.toEquiv_eq_coe, Fin.isValue,
             Equiv.trans_apply, Equiv.prodCongr_apply, RingEquiv.coe_coe_toEquiv_symm,
             Equiv.coe_refl, Prod.map_apply, map_zero, id_eq,
-            show finProdFinEquiv ((0 : Fin n), (0 : Fin 2)) = 0 from Fin.ext (by simp [finProdFinEquiv]),
+            show finProdFinEquiv ((0 : Fin n), (0 : Fin 2)) = 0 from
+              Fin.ext (by simp [finProdFinEquiv]),
             EquivLike.coe_coe]
         exact one_ne_zero (congrArg Prod.snd
           ((kitaevDoubleCoordinateEquiv n).injective (h1.trans h2.symm)))

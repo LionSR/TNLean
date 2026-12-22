@@ -236,7 +236,8 @@ theorem exists_norm_sub_inner_smul_add_le_div_sqrt [NeZero D] {A : MPSTensor d D
             S / Real.sqrt n := by
   set r : ℝ := (‖lam₂‖ + 1) / 2 with hr_def
   obtain ⟨C', hC'0, hvarφ⟩ := exists_norm_sub_inner_smul_sq_le_mpv hL1 hL hA hρ hρfix hρtr hmax
-    (r := r) (by rw [hr_def]; linarith only [hlt1]) (by rw [hr_def]; linarith only [hlt1]) (M := 4) (by norm_num)
+    (r := r) (by rw [hr_def]; linarith only [hlt1]) (by rw [hr_def]; linarith only [hlt1])
+    (M := 4) (by norm_num)
   refine ⟨Real.sqrt (3 * C') + Real.sqrt (3 * (2 * 4 ^ 2)), by positivity, ?_⟩
   intro T w Δ n N _ ψ hψ hψ1 hw hwΔ hwT hnΔ hn hne X hX hXn c hc
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
@@ -348,7 +349,8 @@ theorem norm_mpvConnectedCorrelator_le_of_overlap {A : MPSTensor d D} {S : ℝ}
     exact (Matrix.norm_toEuclideanCLM_sub_smul_one_le O e).trans (by rw [hOn]; linarith only [heN])
   have hYn : ‖Matrix.toEuclideanCLM (n := Fin L → Fin d) (𝕜 := ℂ) Y‖ ≤ 2 := by
     rw [hY_def]
-    exact (Matrix.norm_toEuclideanCLM_sub_smul_one_le O' e').trans (by rw [hO'n]; linarith only [he'N])
+    exact (Matrix.norm_toEuclideanCLM_sub_smul_one_le O' e').trans
+      (by rw [hO'n]; linarith only [he'N])
   /- The pair operator on `w = s' - 1 + L` sites. -/
   obtain ⟨w, hw_def⟩ : ∃ w, w = s' - 1 + L := ⟨_, rfl⟩
   have hw0 : 0 + L ≤ w := by omega

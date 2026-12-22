@@ -469,8 +469,10 @@ private theorem ker_kronecker_tensorSum_of_ker_singleton {C Anc : Type*} [Fintyp
     have hslice (c : C) : ∃ z : ℂ, ∀ r : Anc, ψ.ofLp (c, r) = z * Ω.ofLp r := by
       have hmem : WithLp.toLp 2 (fun r ↦ ψ.ofLp (c, r)) ∈ (Matrix.toEuclideanLin Hanc).ker := by
         rw [LinearMap.mem_ker]; apply WithLp.ofLp_injective 2; funext r
-        simpa [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
-          Matrix.one_apply, ite_mul, one_mul, zero_mul] using congrFun hB0 (c, r)
+        simpa only [Matrix.toLpLin_toLp, Matrix.mulVec, dotProduct, PiLp.zero_apply,
+          Matrix.kroneckerMap_apply, Matrix.one_apply, ite_mul, one_mul, zero_mul,
+          Fintype.sum_prod_type, Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq,
+          Finset.mem_univ, ↓reduceIte, Pi.zero_apply] using congrFun hB0 (c, r)
       rw [hkerA, Submodule.mem_span_singleton] at hmem
       obtain ⟨z, hz⟩ := hmem
       exact ⟨z, fun r ↦ by
