@@ -468,6 +468,8 @@ private theorem rowWeight_mul_entryWeight_le {q : Fin n → ℂ} {K l : ℕ} (hl
   have hIB : insert b B ∈ S.powerset := Finset.mem_powerset.mpr (Finset.insert_subset hbS hBS)
   have hsdiff : (S \ B).erase b = S \ insert b B := by ext x; simp; tauto
   have hle_w : Wtab (insert b B) t ≤ w t := by
+    change rowWeight q K S (insert b B) * entryWeight q l (insert b B) t ≤
+      entryWeight q (K + l) S t
     rw [← sum_rowWeight_mul_entryWeight q K l ht]
     exact Finset.single_le_sum (f := fun C => rowWeight q K S C * entryWeight q l C t)
       (fun C _ => mul_nonneg (rowWeight_nonneg q K S C) (entryWeight_nonneg q l C t)) hIB
@@ -636,11 +638,12 @@ private theorem entryWeight_some_le {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠ 0)
       _ ≤ r ^ (2 * l) := pow_le_pow_left₀ (norm_nonneg _) (norm_le_pvbsMultiDecayRate q hqa) _
   calc (‖q a‖ ^ 2) ^ (K + l) * pvbsPartitionFn q (K + l) (S.erase a)
       ≤ r ^ (2 * l) * (‖q a‖⁻¹ ^ (2 * n) * pvbsPartitionFn q (K + l) S) :=
-        mul_le_mul hpow_le h2 (pvbsPartitionFn_nonneg q M _) (by positivity)
+        mul_le_mul hpow_le h2 (pvbsPartitionFn_nonneg q (K + l) _) (by positivity)
     _ = (‖q a‖⁻¹ ^ (2 * n) * r ^ (2 * l)) * pvbsPartitionFn q (K + l) S := by ring
     _ ≤ Pq * r ^ (2 * l) * pvbsPartitionFn q (K + l) S :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
-          (norm_inv_pow_le_pvbsBoundaryScale q a) (by positivity)) (pvbsPartitionFn_nonneg q M S)
+          (norm_inv_pow_le_pvbsBoundaryScale q a) (by positivity))
+          (pvbsPartitionFn_nonneg q (K + l) S)
 
 /-- Weighted Cauchy–Schwarz over a set of rows whose entries sum to at most `c Z`. -/
 private theorem sum_mul_norm_sum_sq_div_le {ι κ : Type*} (R : Finset κ) (I : Finset ι)
@@ -787,8 +790,8 @@ theorem norm_sq_starProjection_tailGroundSpace_single_le {q : Fin n → ℂ} {η
   have hw0 (t : Option (Fin n)) : 0 ≤ w t := entryWeight_nonneg q M S t
   have hnvS : ‖vS‖ ^ 2 = ∑ t ∈ Iall, w t * ‖d t‖ ^ 2 :=
     norm_sq_pvbsMultiSingleSectorVec hq0 hη M S c₀ c
-  have hwd0 : ∑ t ∈ Iall, (w t : ℂ) * d t = 0 := by
-    rw [← inner_groundState_pvbsMultiSingleSectorVec hq0 hη M S c₀ c]; exact horthW
+  have hwd0 : ∑ t ∈ Iall, (w t : ℂ) * d t = 0 :=
+    (inner_groundState_pvbsMultiSingleSectorVec hq0 hη M S c₀ c).symm.trans horthW
   have hPV_vS : ‖(pvbsMultiOpenTailGroundSpace q η K (l + 1)).starProjection vS‖ ^ 2 =
       ∑ B ∈ S.powerset, μ B * ‖∑ t ∈ Iall, (p B t : ℂ) * d t‖ ^ 2 / pvbsPartitionFn q (l + 1) B :=
     norm_sq_starProjection_tailGroundSpace_single_eq hq0 hη hkn S c₀ c

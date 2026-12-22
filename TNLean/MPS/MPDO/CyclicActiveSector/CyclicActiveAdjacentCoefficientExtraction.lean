@@ -501,6 +501,7 @@ private theorem exists_retainedTraceProduct_ne_zero_of_reflTransGen
     intro j
     have hj1 : (j : ℕ) + 1 < (h.val :: l).length := by
       simp [n]
+    have hj0 : (j : ℕ) < (h.val :: l).length := by omega
     have hj := (List.isChain_iff_getElem.mp hchain) (j : ℕ) hj1
     have hleft : k j.castSucc = (h.val :: l)[(j : ℕ)]'hj0 := by
       simp [k, List.get_eq_getElem]

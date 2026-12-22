@@ -412,6 +412,7 @@ private theorem leftHalfOperator_triple_crossing_eq
     rw [ad.leftHalfOperator_mul_middle_left_apply hperm hEx hEy le_rfl le_rfl hi hj hk hassocK
       hassocJ]
     simp [twoStepChain, wallChain, wallSplit, Matrix.mul_assoc]
+    rfl
   have hRHS :
       (leftHalfOperator (F.tensor g) E b₃ (u + 1 + v₁ + 1 + v₂) (r₁ + (Ny + Nx)) hi *ᵥ
         ((leftHalfOperator (F.tensor g) E b₂ (u + 1 + v₁) (v₂ + 1 + (r₁ + (Ny + Nx))) hj *
