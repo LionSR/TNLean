@@ -525,7 +525,9 @@ private theorem mem_liftedCutSpace_of_depPlaquette_slices [∀ e, DecidableEq (D
             ((plaquetteEndpointSplitDep D q).symm (ξ, θ, ω)) v) (η v)) =
       c (outsidePhysicalRestriction (PR q) η) θ *
         torusLabelledDependentPlaquetteOpenWeight D A q θ (fun v ↦ η v.val) := by
-    rw [Finset.sum_eq_single ω₀ (fun ω _ hω ↦ by simp [hω]) (by simp)]
+    rw [Finset.sum_eq_single ω₀ (fun ω _ hω ↦ by simp only [hω, ↓reduceIte, Finset.univ_eq_attach,
+      zero_mul, Finset.sum_const_zero]) (by simp only [Finset.mem_univ,
+      not_true_eq_false, ↓reduceIte, Finset.univ_eq_attach, IsEmpty.forall_iff])]
     simp only [↓reduceIte, mul_assoc, ← Finset.mul_sum]; congr 1
     rw [sum_int_identity_collapse D q]
     exact Finset.sum_congr rfl fun x _ ↦ by

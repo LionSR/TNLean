@@ -926,8 +926,11 @@ theorem IsGIsometricMPS.isNNCPH_regularMPSTensor_two {d : ℕ} {A : Fin d → En
   let F := MPSTensor.groundSpaceFrame B 2
   have hF_entry (σ τ : Fin 2 → Fin d) : LinearMap.toMatrix' F σ τ =
       trG (A (σ 0) * A (σ 1) * rAdj (A (τ 0) * A (τ 1))) := by
-    simp [F, LinearMap.toMatrix'_apply, MPSTensor.groundSpaceFrame_apply, Pi.single_apply, B,
-      regularMPSTensor, ← map_mul, ← regularBondMatrix_regularAdjoint, trace_regularBondMatrix]
+    simp only [LinearMap.toMatrix'_apply, MPSTensor.groundSpaceFrame_apply, Pi.single_apply,
+      List.ofFn_succ, Fin.isValue, Fin.succ_zero_eq_one, List.ofFn_zero, Kraus.evalWord_cons,
+      regularMPSTensor, Kraus.evalWord_nil, mul_one, ← map_mul, ← regularBondMatrix_regularAdjoint,
+      trace_regularBondMatrix, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ,
+      ↓reduceIte, F, B]
   have hFs_entry (σ τ : Fin 2 → Fin d) :
       LinearMap.toMatrix' (swLin ∘ₗ F ∘ₗ swLin) σ τ =
         trG (A (σ 1) * A (σ 0) * rAdj (A (τ 1) * A (τ 0))) := by

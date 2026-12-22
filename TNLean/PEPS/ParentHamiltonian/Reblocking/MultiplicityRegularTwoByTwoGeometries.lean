@@ -353,7 +353,8 @@ theorem multRegOpenNet_subgroup_gram_dim [Fintype P]
             have hb := congrFun heq b
             exact Prod.ext (by
               have h1 := congrArg Prod.fst hb
-              simpa [multRegAct, Subgroup.coe_mul, Subgroup.coe_inv, mul_assoc] using
+              simpa only [multRegAct, Subgroup.coe_mul, InvMemClass.coe_inv, mul_assoc,
+                inv_mul_cancel_left] using
                 congrArg ((k : G)⁻¹ * ·) h1.symm) rfl))).symm).elim
       · exact fun h ↦ (h (Finset.mem_univ _)).elim
     exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp <| by
@@ -625,7 +626,7 @@ theorem exists_multRegTwoByTwoAmbientUnitary_openRect [Fintype P] [DecidableEq P
     hOR, fun β ↦ ?_, fun z ↦ ?_, hmap,
     ⟨submoduleIsometryEquiv (openNetRenormUnitary (openRectTilingEquiv w h) Uloc) _ _ hmap,
       fun _ ↦ rfl⟩,
-    by simpa [show 2 * (w * 2 + h * 2) = 4 * (w + h) by omega] using hdim_f, hdim_c,
+    by simpa only [show 2 * (w * 2 + h * 2) = 4 * (w + h) by omega] using hdim_f, hdim_c,
     by rw [finrank_span_eq_card hOR.linearIndependent, Fintype.card_fun, Fintype.card_prod,
         Fintype.card_fin]; congr 1; simp only [Fintype.card_sum, Fintype.card_fin]; omega,
     by rw [(submoduleIsometryEquiv (openNetRenormUnitary (openRectTilingEquiv w h) Uloc)
@@ -722,7 +723,8 @@ private theorem multRegCyl_gram_and_dim [Fintype P] (w h : ℕ) [NeZero w] [NeZe
         | zero => rfl
         | succ n ih =>
           have hs : q (0, ⟨n, by omega⟩) = q (0, ⟨n + 1, hy⟩) := by
-            simpa [cylLegEquiv, cylTwist] using hq (Sum.inr (0, ⟨n, by omega⟩))
+            simpa only [cylTwist, cylLegEquiv, Fin.isValue, Fin.mk_zero', Fin.val_pos_iff,
+              Equiv.coe_fn_mk, one_mul, mul_one] using hq (Sum.inr (0, ⟨n, by omega⟩))
           exact hs.symm.trans (ih (by omega))
       have hxn (n : ℕ) (hn : n < w) (y : Fin h) : q ((n : ZMod w), y) = q (0, y) := by
         induction n with
@@ -733,7 +735,9 @@ private theorem multRegCyl_gram_and_dim [Fintype P] (w h : ℕ) [NeZero w] [NeZe
               Ne, ZMod.natCast_eq_zero_iff]
             exact fun hd ↦ absurd (Nat.le_of_dvd (Nat.succ_pos m) hd) (by omega)
           have hs : q ((m : ZMod w), y) = q ((m : ZMod w) + 1, y) := by
-            simpa [cylLegEquiv, cylTwist, hne0] using hq (Sum.inl ((m : ZMod w), y))
+            simpa only [cylTwist, hne0, ↓reduceIte, cylLegEquiv, Fin.isValue, Fin.mk_zero',
+              Fin.val_pos_iff, Equiv.coe_fn_mk, one_mul,
+              mul_one] using hq (Sum.inl ((m : ZMod w), y))
           simpa [Nat.cast_add, Nat.cast_one] using hs.symm.trans (ih (by omega))
       have hconst : q = fun _ ↦ q (0, ⟨0, hh⟩) := funext fun ⟨x, y⟩ ↦ by
         have hx := hxn x.val (ZMod.val_lt x) y
@@ -852,7 +856,7 @@ theorem exists_multRegTwoByTwoAmbientUnitary_cylinder [Fintype P] [DecidableEq P
     by rw [finrank_span_eq_card hOC.linearIndependent, Fintype.card_fun, Fintype.card_prod,
         Fintype.card_fin]; congr 1; simp only [Fintype.card_sum, ZMod.card]; omega,
     fun g ↦ ?_,
-    by simpa [show 2 * (w * 2) = 4 * w by omega] using
+    by simpa only [show 2 * (w * 2) = 4 * w by omega] using
       finrank_multRegCylBoundaryImage_one (w * 2) (h * 2) a ha,
     finrank_multRegCylBoundaryImage_one w h a ha⟩
   obtain ⟨hne_c, _, hdim_c⟩ := multRegCyl_gram_and_dim w h a ha g
@@ -876,7 +880,8 @@ theorem exists_multRegTwoByTwoAmbientUnitary_cylinder [Fintype P] [DecidableEq P
   refine ⟨fun β ↦ ?_, fun z ↦ ?_, hmap,
     ⟨submoduleIsometryEquiv (openNetRenormUnitary (cylTilingEquiv w h) Uloc) _ _ hmap,
       fun _ ↦ rfl⟩,
-    hdim_c, by simpa [show 2 * (w * 2) = 4 * w by omega] using hdim_f,
+    hdim_c, by simpa only [Nat.card_eq_fintype_card,
+      show 2 * (w * 2) = 4 * w by omega] using hdim_f,
     by rw [(submoduleIsometryEquiv (openNetRenormUnitary (cylTilingEquiv w h) Uloc)
         _ _ hmap).toLinearEquiv.finrank_eq, finrank_physicalSubspaceProduct]⟩
   · have hfwd := hstep β

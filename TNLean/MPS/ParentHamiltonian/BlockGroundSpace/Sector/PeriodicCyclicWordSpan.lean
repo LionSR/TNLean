@@ -585,9 +585,9 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
       refine ⟨Ls, ?_, wordTupleSpanTop_of_card_eq_one_of_isNBlkInjective B hm1 hBlk0⟩
       dsimp only [periodicWordSpanBound, Ls]
       rw [hm1, mul_one]
-      have h1 : 1 ≤ 6 * D ^ 2 := by nlinarith
+      have h1 : 1 ≤ 6 * D ^ 2 := by nlinarith only [hD_pos]
       have h2 : D ^ 2 + 2 * D - 3 ≤ 6 * D ^ 2 := by
-        have hq : D ^ 2 + 2 * D ≤ 6 * D ^ 2 := by nlinarith
+        have hq : D ^ 2 + 2 * D ≤ 6 * D ^ 2 := by nlinarith only []
         omega
       exact max_le h1 h2
     · have hm2 : 2 ≤ m := by omega
@@ -652,8 +652,8 @@ theorem exists_cyclic_wordSpan_eq_of_isPeriodic {α : Type*} [Fintype α] {D D_j
         dsimp only [L₀, kStar]
         rcases eq_or_lt_of_le hsStar_pos with hs1 | hs2
         · rw [← hs1]; decide
-        · have : 3 ≤ sStar ^ 2 + 2 * sStar := by nlinarith
-          have : 2 * sStar ≤ sStar ^ 2 + 1 := by nlinarith
+        · have : 3 ≤ sStar ^ 2 + 2 * sStar := by nlinarith only [hs2]
+          have : 2 * sStar ≤ sStar ^ 2 + 1 := by nlinarith only []
           omega
       refine ⟨(m - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1))), ?_,
         wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1 B hIrr

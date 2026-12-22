@@ -39,8 +39,10 @@ theorem graphOrientedIncidentMatrix_torus (U : G →* Matrix X X ℂ)
     U g⁻¹ (η (torusIncidentLeg v i)) (σ (torusIncidentLeg v i)) else
     U g (σ (torusIncidentLeg v i)) (η (torusIncidentLeg v i))) = _
   simp only [graphNativeTail_torus_leg_iff]
-  simp [Fin.prod_univ_four, torusIncidentLeg,
-    torusLegMatrix, torusLegKernel_apply, torusIncidentCoordinates, mul_assoc]
+  simp only [Fin.isValue, torusIncidentLeg, Fin.prod_univ_four, zero_ne_one, Fin.reduceEq, or_self,
+    ↓reduceIte, Matrix.cons_val_zero, or_false, Matrix.cons_val_one, or_true, Matrix.cons_val,
+    mul_assoc, torusLegMatrix, torusIncidentCoordinates, MonoidHom.coe_mk, OneHom.coe_mk,
+    torusLegKernel_apply]
 
 /-- The native four-leg configuration, in top, right, down, left order.
 Source: SCP10, Definition 5.1. -/

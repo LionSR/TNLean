@@ -459,7 +459,8 @@ theorem exists_isMeasurementConversion_inhomogeneousLongRange_tree
     Function.Embedding.nonempty_of_card_le (by simpa only [Fintype.card_fin, Fintype.card_pi,
       Finset.prod_const, Finset.card_univ] using hdim)
   obtain ⟨dig₀⟩ : Nonempty (Fin b ↪ Cfg d s) :=
-    Function.Embedding.nonempty_of_card_le (by simpa using hb)
+    Function.Embedding.nonempty_of_card_le (by simpa only [Fintype.card_fin, Fintype.card_pi,
+      Finset.prod_const, Finset.card_univ] using hb)
   let dig : Fin D → Cfg d s := fun l i => if hi : i.val < s - 1 then dig' l ⟨i.val, hi⟩ else 0
   have hdig : Function.Injective dig := fun l l' he => dig'.injective (funext fun i => by
     have := congrFun he ⟨i.val, by omega⟩
@@ -524,7 +525,7 @@ theorem exists_isMeasurementConversion_inhomogeneousLongRange_tree
         fun s => blockMatVector X hN (pairFamilyVector (ω j)) s := by
     intro j
     choose W₀ _ hW₀ using fun k => exists_pairUnitary hd hdig (ω j k)
-      (by simpa using hω k j j)
+      (by simpa only [RCLike.star_def, ↓reduceIte] using hω k j j)
     funext s
     rw [blockMatVector_pairFamilyVector_eq_mulVec hd hN hr hdig X (ω j)
       (fun c _ k τ => hUX k _ _ τ) hW₀ s, ← mulVec_mulVec, ← mulVec_mulVec,

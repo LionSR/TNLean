@@ -315,10 +315,10 @@ theorem grouped_martingaleDifference_norm_le_of_projector_defect
   have hactive := (norm_suffixProjection_comp_prefixDifference_eq_projector_defect
     A (K := p * (n - 1)) (L := p) (Q := p) (by omega)
     (by rw [← two_mul]
-        exact hKernel (p * (n - 1) + p) (by rw [hK]; linarith [Nat.mul_le_mul_left p hn2]))
+        exact hKernel (p * (n - 1) + p) (by rw [hK]; linarith only [Nat.mul_le_mul_left p hn2]))
     (by rw [← two_mul]
         exact hKernel (p * (n - 1) + p + p)
-          (by rw [hK]; linarith [Nat.mul_le_mul_left p hn2]))).trans_le
+          (by rw [hK]; linarith only [Nat.mul_le_mul_left p hn2]))).trans_le
         (hDefect (p * (n - 1)))
   rw [← two_mul] at hactive
   let F (N a b : ℕ) : ℝ :=

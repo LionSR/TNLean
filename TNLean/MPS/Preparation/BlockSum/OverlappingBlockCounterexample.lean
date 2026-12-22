@@ -128,7 +128,10 @@ theorem ghzAmplitude_overlappingBlock (N : ℕ) :
     ghzAmplitude (bntWeight overlappingBlockWeight N) = ![invSqrtTwo, invSqrtTwo] := by
   have hβ : bntWeight overlappingBlockWeight N = ![1, 1] := by
     funext j
-    fin_cases j <;> simp [bntWeight, overlappingBlockWeight] <;> rfl
+    fin_cases j <;> simp only [bntWeight, Fin.zero_eta, Fin.isValue, overlappingBlockWeight,
+      one_pow, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one,
+      Nat.succ_eq_add_one, Nat.reduceAdd, cons_val_zero, Nat.cast_eq_one, Fin.mk_one, cons_val_one,
+      cons_val_fin_one] <;> rfl
   rw [hβ]
   have h : (∑ l, ‖(![1, 1] : Fin 2 → ℂ) l‖ ^ 2) = 2 := by
     simp [Fin.sum_univ_two]; norm_num
@@ -308,29 +311,29 @@ theorem le_one_sub_norm_nonNormalApproxOverlap_overlappingBlockTensor {q M : ℕ
   have hb0 := Real.sqrt_nonneg (1 - s)
   have huv := overlappingBlockU_sq_add_overlappingBlockV_sq q
   have hv0 : 0 ≤ v := by
-    have : Real.sqrt (1 - s) ≤ Real.sqrt (1 + s) := Real.sqrt_le_sqrt (by linarith)
-    simp only [v, overlappingBlockV]; linarith
+    have : Real.sqrt (1 - s) ≤ Real.sqrt (1 + s) := Real.sqrt_le_sqrt (by linarith only [hs0])
+    simp only [v, overlappingBlockV]; linarith only [this]
   have hu0 : 0 ≤ u := by simp only [u, overlappingBlockU]; positivity
   have hu1 : u ≤ 1 := (sq_le_one_iff₀ hu0).mp (by linarith [sq_nonneg v])
   have hv1 : v ≤ 1 := (sq_le_one_iff₀ hv0).mp (by linarith [sq_nonneg u])
   have hsq1 : s ^ 2 ≤ 1 := pow_le_one₀ hs0 hs1
   have hab : Real.sqrt (1 + s) * Real.sqrt (1 - s) ≤ 1 - s ^ 2 / 2 := by
-    rw [← Real.sqrt_mul (by linarith), Real.sqrt_le_iff]
-    exact ⟨by linarith, by linarith [sq_nonneg (s ^ 2)]⟩
+    rw [← Real.sqrt_mul (by linarith only [hs0]), Real.sqrt_le_iff]
+    exact ⟨by linarith only [hsq1], by linarith only [sq_nonneg (s ^ 2)]⟩
   have hu2 : u ^ 2 = (1 + Real.sqrt (1 + s) * Real.sqrt (1 - s)) / 2 := by
     rw [show u = (Real.sqrt (1 + s) + Real.sqrt (1 - s)) / 2 from rfl]
     linear_combination (ha + hb) / 4
   have hkey : u ^ 3 + v ^ 2 ≤ 1 - s ^ 2 / 16 := by
     have hu2' : 1 / 2 ≤ u ^ 2 := by linarith [mul_nonneg ha0 hb0]
-    have h1u2 : s ^ 2 / 4 ≤ 1 - u ^ 2 := by linarith
-    have h1u : s ^ 2 / 8 ≤ 1 - u := by linarith [sq_nonneg (1 - u)]
-    linarith [mul_le_mul hu2' h1u (by positivity) (by positivity)]
+    have h1u2 : s ^ 2 / 4 ≤ 1 - u ^ 2 := by linarith only [hab, hu2]
+    have h1u : s ^ 2 / 8 ≤ 1 - u := by linarith only [h1u2, sq_nonneg (1 - u)]
+    linarith only [huv, mul_le_mul hu2' h1u (by positivity) (by positivity)]
   have huM : u ^ M ≤ u ^ 3 := pow_le_pow_of_le_one hu0 hu1 hM
   have hvM : v ^ M ≤ v ^ 2 := pow_le_pow_of_le_one hv0 hv1 (by omega)
   have hden : 1 ≤ Real.sqrt (1 + s ^ M) := by
     have := pow_nonneg hs0 M
     calc (1 : ℝ) = Real.sqrt 1 := Real.sqrt_one.symm
-      _ ≤ _ := Real.sqrt_le_sqrt (by linarith)
+      _ ≤ _ := Real.sqrt_le_sqrt (by linarith only [this])
   have hnum : 0 ≤ u ^ M + v ^ M := by positivity
   have hdiv : |(u ^ M + v ^ M) / Real.sqrt (1 + s ^ M)| ≤ u ^ M + v ^ M := by
     rw [abs_of_nonneg (by positivity)]
@@ -338,7 +341,7 @@ theorem le_one_sub_norm_nonNormalApproxOverlap_overlappingBlockTensor {q M : ℕ
   have hs2 : (9 / 25 : ℝ) ^ q = s ^ 2 := by
     rw [show s = (3 / 5 : ℝ) ^ q from rfl, ← pow_mul, mul_comm, pow_mul]; norm_num
   rw [Real.norm_eq_abs, hs2]
-  linarith
+  linarith only [hkey, huM, hvM, hdiv]
 
 /-- **The error for overlapping blocks is at most `M (9/25)^q`**: together with
 `le_one_sub_norm_nonNormalApproxOverlap_overlappingBlockTensor`, the error of the approximating
@@ -364,8 +367,8 @@ theorem one_sub_norm_nonNormalApproxOverlap_overlappingBlockTensor_le {q M : ℕ
   have hb0 := Real.sqrt_nonneg (1 - s)
   have huv := overlappingBlockU_sq_add_overlappingBlockV_sq q
   have hv0 : 0 ≤ v := by
-    have : Real.sqrt (1 - s) ≤ Real.sqrt (1 + s) := Real.sqrt_le_sqrt (by linarith)
-    simp only [v, overlappingBlockV]; linarith
+    have : Real.sqrt (1 - s) ≤ Real.sqrt (1 + s) := Real.sqrt_le_sqrt (by linarith only [hs0])
+    simp only [v, overlappingBlockV]; linarith only [this]
   have hu0 : 0 ≤ u := by simp only [u, overlappingBlockU]; positivity
   have hu1 : u ≤ 1 := (sq_le_one_iff₀ hu0).mp (by linarith [sq_nonneg v])
   have hsq1 : s ^ 2 ≤ 1 := pow_le_one₀ hs0 hs1
@@ -379,37 +382,38 @@ theorem one_sub_norm_nonNormalApproxOverlap_overlappingBlockTensor_le {q M : ℕ
     obtain rfl : M = 1 := by omega
     have huv1 : u + v = Real.sqrt (1 + s) := by
       simp only [u, v, overlappingBlockU, overlappingBlockV]; ring
-    rw [pow_one, pow_one, pow_one, huv1, div_self (Real.sqrt_pos.2 (by linarith)).ne', abs_one]
+    rw [pow_one, pow_one, pow_one, huv1, div_self (Real.sqrt_pos.2 (by
+        linarith only [hs0])).ne', abs_one]
     push_cast
     linarith [sq_nonneg s]
   · -- `u ≥ 1 - s²/2`, so `u^M ≥ 1 - M s²/2`, and `√(1 + s^M) ≤ 1 + s²/2`.
     have hab : 1 - s ^ 2 ≤ Real.sqrt (1 + s) * Real.sqrt (1 - s) := by
-      rw [← Real.sqrt_mul (by linarith)]
+      rw [← Real.sqrt_mul (by linarith only [hs0])]
       refine Real.le_sqrt_of_sq_le ?_
-      have ht0 : 0 ≤ 1 - s ^ 2 := by linarith
+      have ht0 : 0 ≤ 1 - s ^ 2 := by linarith only [hsq1]
       have ht1 : 1 - s ^ 2 ≤ 1 := by linarith [sq_nonneg s]
       linarith [mul_le_mul_of_nonneg_left ht1 ht0]
     have hu2 : u ^ 2 = (1 + Real.sqrt (1 + s) * Real.sqrt (1 - s)) / 2 := by
       rw [show u = (Real.sqrt (1 + s) + Real.sqrt (1 - s)) / 2 from rfl]
       linear_combination (ha + hb) / 4
-    have hu2' : 1 - s ^ 2 / 2 ≤ u ^ 2 := by rw [hu2]; linarith
+    have hu2' : 1 - s ^ 2 / 2 ≤ u ^ 2 := by rw [hu2]; linarith only [hab]
     have hu : 1 - s ^ 2 / 2 ≤ u :=
       hu2'.trans (by rw [sq]; exact mul_le_of_le_one_left hu0 hu1)
     have hMu := mul_le_mul_of_nonneg_left hu (Nat.cast_nonneg (α := ℝ) M)
     have hbern : 1 + (M : ℝ) * (u - 1) ≤ u ^ M := by
-      have := one_add_mul_le_pow (a := u - 1) (by linarith) M
+      have := one_add_mul_le_pow (a := u - 1) (by linarith only [hsq1, hu]) M
       simpa using this
     have hsM : s ^ M ≤ s ^ 2 := pow_le_pow_of_le_one hs0 hs1 hM2
     have hden : Real.sqrt (1 + s ^ M) ≤ 1 + s ^ 2 / 2 := by
       rw [Real.sqrt_le_left (by positivity)]
-      linarith [sq_nonneg (s ^ 2)]
+      linarith only [hsM, sq_nonneg (s ^ 2)]
     have hnum : u ^ M ≤ u ^ M + v ^ M := le_add_of_nonneg_right (pow_nonneg hv0 M)
     have hq' : 0 ≤ (u ^ M + v ^ M) / Real.sqrt (1 + s ^ M) := by positivity
     rw [abs_of_nonneg hq']
     rcases le_or_gt 1 ((M : ℝ) * s ^ 2) with hbig | hsmall
     · have : 0 ≤ (u ^ M + v ^ M) / Real.sqrt (1 + s ^ M) := hq'
-      linarith
-    · have hpos : 0 ≤ 1 + (M : ℝ) * (u - 1) := by linarith
+      linarith only [hbig, this]
+    · have hpos : 0 ≤ 1 + (M : ℝ) * (u - 1) := by linarith only [hMu, hsmall]
       have hlow : (1 + (M : ℝ) * (u - 1)) / (1 + s ^ 2 / 2) ≤
           (u ^ M + v ^ M) / Real.sqrt (1 + s ^ M) :=
         div_le_div₀ (by positivity) (hbern.trans hnum) hden0 hden
@@ -417,7 +421,7 @@ theorem one_sub_norm_nonNormalApproxOverlap_overlappingBlockTensor_le {q M : ℕ
         rw [le_div_iff₀ (by positivity)]
         linarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) M) (sq_nonneg (s ^ 2)),
           mul_le_mul_of_nonneg_right hMr (sq_nonneg s)]
-      linarith
+      linarith only [hlow, hfrac]
 
 /-- **Lemma 1'(ii) fails for overlapping blocks** (arXiv:2307.01696, Supplemental Material,
 Lemma 1'(ii), eq. (S12)). The transfer maps of the one-dimensional blocks of
@@ -444,7 +448,7 @@ theorem not_approximationError_le_overlappingBlockTensor {lam₂ : ℂ} {γ : �
   rw [hxq]
   have hlow := le_one_sub_norm_nonNormalApproxOverlap_overlappingBlockTensor (q := q) (M := q)
     (by omega) hq
-  linarith
+  linarith only [hlt, hlow]
 
 /-! ## The tensor satisfies the hypotheses of Lemma 1'(ii) -/
 
@@ -475,7 +479,9 @@ theorem hasBNTSectorData_overlappingBlockSector : HasBNTSectorData overlappingBl
   intro g hg
   have hval : ∀ i : Fin 2, ∑ j : Fin 2, g j * overlappingBlockBasis j i 0 0 ^ N = 0 := fun i => by
     have := congrArg (fun v => v (fun _ : Fin N => i)) hg
-    simpa [-mpv_eq, mpv_of_dim_one, Fin.sum_univ_two] using this
+    simpa only [Fin.isValue, Fin.sum_univ_two, mpv_of_dim_one,
+      PiLp.continuousLinearEquiv_symm_apply, PiLp.add_apply, PiLp.smul_apply, Finset.prod_const,
+      Finset.card_univ, Fintype.card_fin, smul_eq_mul, PiLp.zero_apply] using this
   have h1 : g 1 = 0 := by
     simpa [Fin.sum_univ_two, overlappingBlockBasis, overlappingBlockDiag, zero_pow hN.ne']
       using hval 1
@@ -625,9 +631,9 @@ private theorem overlap_div_two_le_v (q : ℕ) :
         Real.sqrt (1 + overlappingBlockOverlap q) :=
       Real.sqrt_le_sqrt (by
         have hs : 0 ≤ overlappingBlockOverlap q := by unfold overlappingBlockOverlap; positivity
-        linarith)
+        linarith only [hs])
     unfold overlappingBlockV
-    linarith
+    linarith only [h]
   have hu0 : 0 ≤ overlappingBlockU q := by unfold overlappingBlockU; positivity
   have hu1 : overlappingBlockU q ≤ 1 := by
     nlinarith [overlappingBlockU_sq_add_overlappingBlockV_sq q,
