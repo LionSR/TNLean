@@ -73,6 +73,16 @@ section WeightedCanonicalParentPath
 
 open scoped Matrix.Norms.L2Operator
 
+private theorem norm_one_matrix_le_one {n : Type*} [Fintype n] [DecidableEq n] :
+    ‖(1 : Matrix n n ℂ)‖ ≤ 1 := by
+  rcases isEmpty_or_nonempty n with hn | hn
+  · rw [Subsingleton.elim (1 : Matrix n n ℂ) 0, norm_zero]; exact zero_le_one
+  · exact norm_one.le
+
+private theorem toEuclideanLin_one' {n : Type*} [Fintype n] [DecidableEq n] :
+    Matrix.toEuclideanLin (1 : Matrix n n ℂ) = 1 := by
+  ext v σ; simp
+
 /-- Operator-norm bound `‖weightedJointMixedEndpointParentInteraction w A₀ A₁ γ‖ ≤ 1` for all
 real `γ : ℝ`. Source: GLM23, `arXiv:2203.12563v3`, §5. -/
 theorem weightedJointMixedEndpointParentInteraction_norm_le_one {d₀ d₁ s : ℕ} {D₀ D₁ : Fin s → ℕ}
@@ -81,25 +91,15 @@ theorem weightedJointMixedEndpointParentInteraction_norm_le_one {d₀ d₁ s : �
     ‖weightedJointMixedEndpointParentInteraction w A₀ A₁ γ‖ ≤ 1 := by
   have hle : weightedJointMixedEndpointParentInteraction w A₀ A₁ γ ≤ 1 := by
     rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff]
-    have hone : Matrix.toEuclideanLin
-        (1 : MPOTensor.ChainOperator (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) = 1 := by
-      ext v σ; simp
-    rw [hone, toEuclideanLin_weightedJointMixedEndpointParentInteraction]
+    rw [toEuclideanLin_one', toEuclideanLin_weightedJointMixedEndpointParentInteraction]
     change (1 - (1 - (blockInsertedBoundaryMap (weightedJointMixedEndpointBase w A₀ A₁)
       (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) γ)
       2).range.starProjection.toLinearMap)).IsPositive
     rw [sub_sub_cancel]
     exact (Submodule.isSymmetricProjection_starProjection _).isPositive
-  have h1 : ‖(1 : MPOTensor.ChainOperator (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2)‖ ≤ 1 := by
-    by_cases hne : Nonempty (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2)
-    · have : Nontrivial (MPOTensor.ChainOperator (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) :=
-        ⟨1, 0, fun h ↦ by simpa using congrFun (congrFun h hne.some) hne.some⟩
-      simp
-    · have : Subsingleton (MPOTensor.ChainOperator (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) :=
-        ⟨fun _ _ ↦ Matrix.ext fun i _ ↦ (hne ⟨i⟩).elim⟩
-      rw [Subsingleton.elim (1 : _) 0, norm_zero]; exact zero_le_one
   exact (CStarAlgebra.norm_le_norm_of_le_of_nonneg hle
-    (posSemidef_weightedJointMixedEndpointParentInteraction w A₀ A₁ γ).nonneg).trans h1
+    (posSemidef_weightedJointMixedEndpointParentInteraction w A₀ A₁ γ).nonneg).trans
+      norm_one_matrix_le_one
 
 private theorem actTensor_weightedJointMixedMPO_left_eq {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
     (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) (w : Fin s → ℝ) (a : Fin r) (x : Fin s) :
@@ -121,7 +121,10 @@ private theorem actTensor_weightedJointMixedMPO_left_eq {r s d₀ d₁ : ℕ} {D
     jointMixedMPO_equivFin, Matrix.smul_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
     smul_eq_mul]
   rcases p with p₀ | p₀ | p₀ | p₀ <;> rcases q with q₀ | q₀ | q₀ | q₀ <;>
-    simp [jointMixedMPOLetter, jointPhysWeight]
+    first
+    | exact (mul_zero _).trans (mul_zero _).symm
+    | exact congrArg (· * _) (mul_zero _)
+    | simp [jointPhysWeight]
 
 private theorem actTensor_weightedJointMixedMPO_right_eq {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
     (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) (w : Fin s → ℝ) (a : Fin r) (x : Fin s) :
@@ -144,7 +147,10 @@ private theorem actTensor_weightedJointMixedMPO_right_eq {r s d₀ d₁ : ℕ} {
     jointMixedMPO_equivFin, Matrix.smul_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
     smul_eq_mul]
   rcases p with p₀ | p₀ | p₀ | p₀ <;> rcases q with q₀ | q₀ | q₀ | q₀ <;>
-    simp [jointMixedMPOLetter, jointPhysWeight]
+    first
+    | exact (mul_zero _).trans (mul_zero _).symm
+    | exact congrArg (· * _) (mul_zero _)
+    | simp [jointPhysWeight]
 
 /-- Left `MultiBlockFusionEndpointEmbedding` of `(B.A₀, B.O₀, B.WF₀)` directly into
 `weightedJointMixedMPO B w`. Because `jointPhysWeight w` equals `1` on the `00` sector and sectors

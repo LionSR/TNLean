@@ -88,6 +88,29 @@ noncomputable instance instStarRingAlgebraicLocalAlgebra : StarRing (AlgebraicLo
 instance instStarModuleAlgebraicLocalAlgebra : StarModule ℂ (AlgebraicLocalAlgebra X) :=
   inferInstance
 
+noncomputable instance instNonUnitalNonAssocSemiringAlgebraicLocalAlgebra :
+    NonUnitalNonAssocSemiring (AlgebraicLocalAlgebra X) :=
+  (instSemiringAlgebraicLocalAlgebra X).toNonUnitalSemiring.toNonUnitalNonAssocSemiring
+
+noncomputable instance instAddCommMonoidAlgebraicLocalAlgebra :
+    AddCommMonoid (AlgebraicLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringAlgebraicLocalAlgebra X).toAddCommMonoid
+
+noncomputable instance instModuleAlgebraicLocalAlgebra : Module ℂ (AlgebraicLocalAlgebra X) :=
+  (instAlgebraAlgebraicLocalAlgebra X).toModule
+
+noncomputable instance instAddAlgebraicLocalAlgebra : Add (AlgebraicLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringAlgebraicLocalAlgebra X).toAdd
+
+noncomputable instance instMulAlgebraicLocalAlgebra : Mul (AlgebraicLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringAlgebraicLocalAlgebra X).toMul
+
+noncomputable instance instSMulAlgebraicLocalAlgebra : SMul ℂ (AlgebraicLocalAlgebra X) :=
+  (instAlgebraAlgebraicLocalAlgebra X).toSMul
+
+noncomputable instance instStarAlgebraicLocalAlgebra : Star (AlgebraicLocalAlgebra X) :=
+  (instStarRingAlgebraicLocalAlgebra X).toStar
+
 end Instances
 
 /-- The canonical inclusion of a finite-region local algebra into `AlgebraicLocalAlgebra X`. -/
@@ -342,6 +365,28 @@ noncomputable instance instStarRingQuasiLocalAlgebra : StarRing (QuasiLocalAlgeb
 
 instance instStarModuleQuasiLocalAlgebra : StarModule ℂ (QuasiLocalAlgebra X) :=
   inferInstance
+
+noncomputable instance instNonUnitalNonAssocSemiringQuasiLocalAlgebra :
+    NonUnitalNonAssocSemiring (QuasiLocalAlgebra X) :=
+  (instSemiringQuasiLocalAlgebra X).toNonUnitalSemiring.toNonUnitalNonAssocSemiring
+
+noncomputable instance instAddCommMonoidQuasiLocalAlgebra : AddCommMonoid (QuasiLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringQuasiLocalAlgebra X).toAddCommMonoid
+
+noncomputable instance instModuleQuasiLocalAlgebra : Module ℂ (QuasiLocalAlgebra X) :=
+  (instAlgebraQuasiLocalAlgebra X).toModule
+
+noncomputable instance instAddQuasiLocalAlgebra : Add (QuasiLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringQuasiLocalAlgebra X).toAdd
+
+noncomputable instance instMulQuasiLocalAlgebra : Mul (QuasiLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringQuasiLocalAlgebra X).toMul
+
+noncomputable instance instSMulQuasiLocalAlgebra : SMul ℂ (QuasiLocalAlgebra X) :=
+  (instAlgebraQuasiLocalAlgebra X).toSMul
+
+noncomputable instance instStarQuasiLocalAlgebra : Star (QuasiLocalAlgebra X) :=
+  (instStarRingQuasiLocalAlgebra X).toStar
 
 end Instances
 
