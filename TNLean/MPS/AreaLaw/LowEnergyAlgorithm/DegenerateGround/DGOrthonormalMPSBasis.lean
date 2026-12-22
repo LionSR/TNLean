@@ -78,7 +78,8 @@ private theorem exists_orthonormal_mps_basis_of_single_vector_mps
       (targetBasis i : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2) ≤ delta / 16 := by
     calc
       _ ≤ ∑ _i : Fin r, eps / 2 := Finset.sum_le_sum fun i _ ↦ herr i
-      _ = (r : ℝ) * (eps / 2) := by simp
+      _ = (r : ℝ) * (eps / 2) := by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+          nsmul_eq_mul]
       _ = ((r : ℝ) * delta) / (16 * ((r : ℝ) + 1)) := by
         dsimp only [eps]
         field_simp

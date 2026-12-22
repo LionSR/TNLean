@@ -108,7 +108,7 @@ theorem ldTree_node_bonds_le_quasipoly {K' etaLD μ C_r : ℝ} {q p_r : ℕ}
     hsoft L rG w hL hrG1 hrG hw hw_lo hw_hi
   have hrG_exp : (rG : ℝ) ≤ Real.exp (cR * Q) := by
     have h1 : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
-      hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) p_r)
+      hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith only) p_r)
         (by linarith only [hCr]))
     have h2 : C_r * ((L : ℝ) + 2) ^ p_r = Real.exp (Real.log C_r + (p_r : ℝ) * LL) := by
       rw [Real.exp_add, Real.exp_log (by linarith only [hCr]), Real.exp_natCast_mul,
@@ -357,7 +357,7 @@ theorem ldAlgorithmCostBound_le_quasipoly {K' etaLD μ C_r C_δ : ℝ} {q p_r p_
   have hQ2_le : cQ2 ≤ C0 := (le_max_right _ _).trans (le_max_left _ _)
   have hC1_le : C1 ≤ C0 := (le_max_left _ _).trans (le_max_right _ _)
   have hC3_le : C3 ≤ C0 := (le_max_right _ _).trans (le_max_right _ _)
-  have hL_E : (L : ℝ) ≤ E := hmono ((by linarith : (L : ℝ) ≤ (L : ℝ) + 2).trans (by
+  have hL_E : (L : ℝ) ≤ E := hmono ((by linarith only [hδ, hδ1] : (L : ℝ) ≤ (L : ℝ) + 2).trans (by
     rw [one_mul]; calc (L : ℝ) + 2 = Real.exp LL := (Real.exp_log (by positivity)).symm
       _ ≤ Real.exp Q := Real.exp_le_exp.mpr hLL_le_Q)) h1_le
   have hQ2_E : ((q ^ 2 + 2 : ℕ) : ℝ) ≤ E := by

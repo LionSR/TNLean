@@ -217,7 +217,8 @@ private theorem norm_bond_hamiltonian_le {L q : ℕ} (Φ : ManyBody.BondInteract
     _ ≤ ∑ i : Fin (L - 1), ‖Φ.term i‖ := norm_sum_le _ _
     _ ≤ ∑ _i : Fin (L - 1), (1 : ℝ) := Finset.sum_le_sum fun i _ ↦
           (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i)
-    _ = ((L - 1 : ℕ) : ℝ) := by simp
+    _ = ((L - 1 : ℕ) : ℝ) := by simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+        nsmul_eq_mul, mul_one]
     _ ≤ (L : ℝ) := by exact_mod_cast Nat.sub_le L 1
 
 /-- The trial energy `(‖H‖ - μ) δ' / (1 - δ')` is at most `2 min (δγ/4, δ/4)` once

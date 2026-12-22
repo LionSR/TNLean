@@ -592,7 +592,8 @@ theorem circuits_of_primitive_information
           isSourceBounded_liftTwo (Sheet.system q) W post cx hsx pre, ?_⟩
         intro _
         simpa only [nonprivateCount_liftTwo] using hzero
-      simpa [participants] using hwith
+      simpa only [participants, ↓reduceIte, Int.reduceNeg, _root_.zpow_neg, zpow_ofNat,
+        forall_const] using hwith
     · rw [frames.eq_5, frames.eq_6]
       rw [show pre ++ [main₄ own A B C a w, aux₄ own A B C a w] ++ post =
           pre ++ main₄ own A B C a w :: aux₄ own A B C a w :: post by

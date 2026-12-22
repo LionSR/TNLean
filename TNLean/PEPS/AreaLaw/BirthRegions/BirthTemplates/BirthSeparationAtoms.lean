@@ -213,7 +213,10 @@ private theorem interior_repairNormTriangle_avoid {s : RepairFanSlot} {x : ℝ �
   have g₃ := lt_of_mem_interior_intHalfPlane (hne s 2) h₃
   obtain ⟨x₁, x₂⟩ := x
   rcases s with ⟨k, j⟩
-  fin_cases k <;> fin_cases j <;> simp [beltAtomFacet, repairSlotFacets] at g₁ g₂ g₃ <;>
+  fin_cases k <;> fin_cases j <;> simp only [beltAtomFacet, repairSlotFacets, Int.reduceNeg,
+      Prod.fst_zero, mul_zero, zero_add, mul_one, Int.reduceAdd, Prod.snd_zero, add_zero,
+      Int.cast_one, one_mul, Int.cast_zero, zero_mul, Int.cast_neg, neg_mul, add_neg_lt_iff_lt_add,
+      Left.neg_neg_iff, neg_add_cancel, neg_add_lt_iff_lt_add, add_neg_cancel] at g₁ g₂ g₃ <;>
     refine ⟨fun m hm ↦ ?_, fun m hm ↦ ?_, fun m hm ↦ ?_, fun m hm ↦ ?_⟩ <;>
     simp only at hm <;>
     first
