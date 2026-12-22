@@ -65,6 +65,7 @@ private theorem rank_eq_of_factor_and_selector_one
     M.rank = Fintype.card ι₀ := by
   classical
   have : Fintype ι := Fintype.ofFinite ι
+  have : Fintype κ := Fintype.ofFinite κ
   have hM : M = L * R := by
     ext i j
     change M i j = ∑ p : ι₀, L i p * R p j

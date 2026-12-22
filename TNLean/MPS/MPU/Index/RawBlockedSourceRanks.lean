@@ -187,6 +187,7 @@ theorem rightRank_concat₃_le [Fintype αL] [Finite αM] [Fintype αR]
     (AR : αR × αR → Matrix (Fin E) (Fin D) ℂ) :
     r[concat₃ AL B AR] ≤ Fintype.card αL * Fintype.card αR * r[B] := by
   classical
+  cases nonempty_fintype αM
   rw [rightRank, sourceCutM₁_concat₃_factorization]
   exact (Matrix.rank_mul_le_left _ _).trans
     ((Matrix.rank_le_card_width (concat₃RightLeft B AR)).trans_eq (by simp))
