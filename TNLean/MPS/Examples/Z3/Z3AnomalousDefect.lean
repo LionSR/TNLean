@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
+import TNLean.MPS.Operator.Product.OperatorProductBlockDiagonal
 
 /-!
 # Anomalous `ℤ/3` example: the condensation defect `1 ⊕ U ⊕ U†` and its stacked square
@@ -248,7 +249,25 @@ theorem defectSquareEis_eq (a : Fin 3 × Fin 3) :
     defectSquareEis a =
       (Matrix.blockDiagonal' fun ab => pairStackEis ab a).submatrix squareBond.symm
         squareBond.symm := by
-  revert a
-  decide +kernel
+  obtain ⟨i, k⟩ := a
+  have hbond : squareBond = MPOTensor.mulBond defectBond defectBond :=
+    Equiv.ext (by decide +kernel)
+  rw [hbond]
+  refine Matrix.ext fun x y => ?_
+  obtain ⟨⟨⟨k₁, l₁⟩, r⟩, rfl⟩ := (MPOTensor.mulBond defectBond defectBond).surjective x
+  obtain ⟨⟨⟨k₂, l₂⟩, c⟩, rfl⟩ := (MPOTensor.mulBond defectBond defectBond).surjective y
+  simp only [defectSquareEis, mulTensorR, pairStackEis, defectEis, Matrix.submatrix_apply,
+    Equiv.symm_apply_apply, Matrix.sum_apply, Matrix.kroneckerMap_apply]
+  simp only [MPOTensor.mulBond, MPOTensor.sigmaProdFinEquiv, Equiv.trans_apply, Equiv.coe_fn_mk,
+    Equiv.prodCongr_apply, Prod.map, Equiv.symm_apply_apply]
+  by_cases hk : k₁ = k₂
+  · subst hk
+    by_cases hl : l₁ = l₂
+    · subst hl
+      simp [Matrix.blockDiagonal'_apply_eq, Matrix.sum_apply]
+    · rw [Matrix.blockDiagonal'_apply_ne _ _ _ (fun h => hl (congrArg Prod.snd h))]
+      simp [Matrix.blockDiagonal'_apply_ne _ _ _ hl]
+  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ (fun h => hk (congrArg Prod.fst h))]
+    simp [Matrix.blockDiagonal'_apply_ne _ _ _ hk]
 
 end Z3Anomalous

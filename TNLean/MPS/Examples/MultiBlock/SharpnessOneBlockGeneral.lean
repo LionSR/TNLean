@@ -97,8 +97,10 @@ theorem mul_tensorBGen_apply (r : Matrix (Fin 1) (Fin (1 + z)) ℂ) (j : Fin (1 
     simp only [tensorBGen, Matrix.of_apply]
     split_ifs <;> first | ring1 | (exfalso; omega)
   simp_rw [h, Finset.sum_add_distrib, sum_mul_ite_val]
-  split_ifs <;> simp_all
-  omega
+  have hj := j.isLt
+  by_cases hj0 : j.val = 0
+  · simp [hj0]
+  · simp [hj0, show j.val - 1 < 1 + z by omega]
 
 /-- `r Bⁿ` for the row `e₀ᵀ`: `∑_{j ≤ min(n,z)} e_jᵀ`. -/
 theorem rowE0_mul_pow (n : ℕ) :
@@ -292,7 +294,7 @@ theorem gGen_mul_gInvGen : gGen (z := z) * gInvGen = 1 := by
   simp only [gGen, Matrix.of_apply, Matrix.one_apply, Fin.ext_iff]
   have := a.isLt
   have := c.isLt
-  split_ifs <;> first | ring1 | (exfalso; omega)
+  grind
 
 theorem gGen_mul_tensorBGen : gGen (z := z) * tensorBGen z 0 = kGen * gGen := by
   ext a b
@@ -310,10 +312,17 @@ theorem gGen_mul_tensorBGen : gGen (z := z) * tensorBGen z 0 = kGen * gGen := by
     simp only [kGen, Matrix.of_apply]
     split_ifs <;> first | ring1 | (exfalso; omega)
   simp_rw [h1, h2, Finset.sum_add_distrib, sum_mul_ite_val]
-  simp only [gGen, Matrix.of_apply]
-  have := a.isLt
-  have := b.isLt
-  split_ifs <;> first | ring1 | (exfalso; omega)
+  have ha := a.isLt
+  have hb := b.isLt
+  simp only [gGen, Matrix.of_apply, show 0 < 1 + z by omega, show b.val - 1 < 1 + z by omega,
+    show z < 1 + z by omega, dite_true, ite_true]
+  by_cases hb0 : b.val = 0 <;> by_cases haz : a.val = z
+  · simp [hb0, haz]
+  · simp [hb0, haz]
+    omega
+  · simp [hb0, haz]
+  · simp only [ite_eq_right hb0, ite_eq_right haz]
+    split_ifs <;> first | ring1 | (exfalso; omega)
 
 theorem gGen_conj : gGen (z := z) * tensorBGen z 0 * gInvGen = kGen := by
   rw [gGen_mul_tensorBGen, Matrix.mul_assoc, gGen_mul_gInvGen, Matrix.mul_one]

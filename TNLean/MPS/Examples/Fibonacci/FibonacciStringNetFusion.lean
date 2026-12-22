@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import TNLean.MPS.Examples.Fibonacci.FibonacciStringNetUnit
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Fibonacci string-net: fusion rules on both edge labels
@@ -78,19 +79,19 @@ theorem fibTauTauFullStack_eq (a : Fin 4 × Fin 4) :
     fibTauTauFullStackGolden a =
       fibConjFull fibStackGolden fibTauTauEdgeOneStackGolden a := by
   revert a
-  decide +kernel
+  decide_sparse
 
 theorem fibTauTauFullStack_mul_gaugeInv (a : Fin 4 × Fin 4) :
     fibTauTauFullStackGolden a * fibGaugeInvGolden =
       fibGaugeInvGolden * fibTauTauFullConjGolden a := by
   rw [fibTauTauFullStack_eq]
-  exact fibConjFull_mul_eq fibStack_mul_gaugeInv (by decide +kernel) _
+  exact fibConjFull_mul_eq fibStack_mul_gaugeInv (by decide_sparse) _
 
 private theorem fibTauTauFull_triangular (a : Fin 4 × Fin 4)
     (x y : BlockSpace fibBlockDim fibSlots 4) (h : fibOrd y.1 < fibOrd x.1) :
     fibTauTauFullConjGolden a (fibCoord x) (fibCoord y) = 0 := by
   revert a x y
-  decide +kernel
+  decide_sparse
 
 private theorem fibTauTauFull_matched (a : Fin 4 × Fin 4) (s : Fin 2)
     (p q : Fin (fibBlockDim s)) :
@@ -98,12 +99,12 @@ private theorem fibTauTauFull_matched (a : Fin 4 × Fin 4) (s : Fin 2)
         (fibCoord ⟨Sum.inl ⟨s, Finset.mem_univ s⟩, q⟩) =
       fibBlockFullGolden s a p q := by
   revert a
-  fin_cases s <;> revert p q <;> decide +kernel
+  fin_cases s <;> revert p q <;> decide_sparse
 
 private theorem fibTauTauFull_unmatched (a : Fin 4 × Fin 4) (t : Fin 4) (p q : Fin 1) :
     fibTauTauFullConjGolden a (fibCoord ⟨Sum.inr t, p⟩) (fibCoord ⟨Sum.inr t, q⟩) = 0 := by
   revert a t p q
-  decide +kernel
+  decide_sparse
 
 /-- The compression datum of `τ ⊗ τ` on the four physical letters, onto both extended blocks. -/
 def fibTauTauFull_compression :

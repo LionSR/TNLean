@@ -58,7 +58,8 @@ theorem isingOneZ_eq_zero_of_ne : ∀ h j : Fin 10, j ≠ h → isingOneZ (h, j)
 
 theorem isingPsiZ_eq_zero_of_ne :
     ∀ h j : Fin 10, j ≠ isingPsiPartner h → isingPsiZ (h, j) = 0 :=
-  fun h j hj => by rw [isingPsiZ_eq_smul_single, ite_eq_right hj, zero_smul]
+  fun h j hj => by
+    rw [isingPsiZ_eq_smul_single, ite_eq_right (show j ≠ isingPsiFuse h from hj), zero_smul]
 
 theorem isingRho_isingPsiPartner : ∀ h : Fin 10, isingRho (isingPsiPartner h) = isingRho h := by
   decide

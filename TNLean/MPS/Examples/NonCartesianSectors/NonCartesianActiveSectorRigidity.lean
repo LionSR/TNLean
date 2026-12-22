@@ -24,29 +24,41 @@ namespace MPOTensor.NonCartesianActiveSectorCandidate
 
 /-! ### Constraints on an arbitrary physical-sector factorization -/
 
+/-- Every virtual slice is diagonal, with the entries of the sector matrices. -/
+private lemma physicalSlice_eq_diagonal (a b : Fin 2) :
+    physicalSlice tensor a b =
+      Matrix.diagonal fun i ↦ leftPairing a i * rightPairing i b := by
+  ext i j
+  by_cases h : i = j
+  · subst h
+    simp [physicalSlice, tensor, sectorMatrix, Matrix.vecMulVec_apply]
+  · simp [physicalSlice, tensor, h]
+
 /-- The `(0,0)` virtual slice is a nonzero scalar matrix. -/
 lemma physicalSlice_zero_zero :
     physicalSlice tensor 0 0 = (1 / 4 : ℂ) • (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [physicalSlice, tensor, sectorMatrix, leftPairing, rightPairing]
+  rw [physicalSlice_eq_diagonal, Matrix.smul_one_eq_diagonal]
+  congr 1
+  ext i
+  fin_cases i <;> simp [leftPairing, rightPairing]
 
 /-- The `(1,0)` virtual slice has four distinct diagonal entries. -/
 lemma physicalSlice_one_zero :
     physicalSlice tensor 1 0 =
       Matrix.diagonal ![(1 / 4 : ℂ), 1 / 2, -7 / 4, 1] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [physicalSlice, tensor, sectorMatrix, leftPairing, rightPairing] <;>
-    ring
+  rw [physicalSlice_eq_diagonal]
+  congr 1
+  ext i
+  fin_cases i <;> simp [leftPairing, rightPairing] <;> ring
 
 /-- The `(0,1)` virtual slice has four distinct diagonal entries. -/
 lemma physicalSlice_zero_one :
     physicalSlice tensor 0 1 =
       Matrix.diagonal ![(-3 / 100 : ℂ), -1 / 100, 1 / 100, 3 / 100] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [physicalSlice, tensor, sectorMatrix, leftPairing, rightPairing]
+  rw [physicalSlice_eq_diagonal]
+  congr 1
+  ext i
+  fin_cases i <;> simp [leftPairing, rightPairing]
 
 /-- In every factorization of the candidate, the zero--zero factors have
 scalar Kronecker product `(1/4) I`. -/
@@ -250,8 +262,9 @@ lemma leftSpectralProjection_base (p : Fin 4) :
     · simp [hij]
   rw [hscale]
   rw [leftSpectralProjection, cubicProjection_diagonal]
-  ext i j
-  fin_cases p <;> fin_cases i <;> fin_cases j <;>
+  congr 1
+  ext i
+  fin_cases p <;> fin_cases i <;>
     norm_num [leftExcluded₁, leftExcluded₂, leftExcluded₃,
       leftDenominator]
 
@@ -516,8 +529,9 @@ lemma rightSpectralProjection_base (p : Fin 4) :
     · simp [hij]
   rw [hscale]
   rw [rightSpectralProjection, cubicProjection_diagonal]
-  ext i j
-  fin_cases p <;> fin_cases i <;> fin_cases j <;>
+  congr 1
+  ext i
+  fin_cases p <;> fin_cases i <;>
     norm_num [rightExcluded₁, rightExcluded₂, rightExcluded₃,
       rightDenominator]
 

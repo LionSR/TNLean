@@ -85,12 +85,15 @@ private def pairLabel (p : Fin 4 × Fin 4) : Fin 4 :=
 private lemma sectorMatrix_mul (i j : Fin 4) :
     sectorMatrix i * sectorMatrix j =
       (rightPairing * leftPairing) i j • sectorMatrix (pairLabel (i, j)) := by
-  rw [rightPairing_mul_leftPairing]
-  ext a b
-  fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
-    norm_num [sectorMatrix, pairLabel, leftPairing, rightPairing,
-      Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMulVec_apply,
-      Matrix.cons_val_two, Matrix.cons_val_three]
+  have hleft : (fun b ↦ leftPairing b (pairLabel (i, j))) = fun b ↦ leftPairing b i := by
+    funext b
+    fin_cases i <;> fin_cases j <;> fin_cases b <;> rfl
+  have hright : (fun a ↦ rightPairing (pairLabel (i, j)) a) = fun a ↦ rightPairing j a := by
+    funext a
+    fin_cases i <;> fin_cases j <;> fin_cases a <;> rfl
+  rw [sectorMatrix, sectorMatrix, sectorMatrix, hleft, hright,
+    Matrix.vecMulVec_mul_vecMulVec, Matrix.vecMulVec_smul]
+  rfl
 
 /-- The nonnegative amplitude assigned to a pair of consecutive sectors. -/
 private noncomputable def refinementAmplitude (p : Fin 4 × Fin 4) : ℂ :=

@@ -124,7 +124,7 @@ theorem fibOneOneFullStack_eq (a : Fin 4 × Fin 4) :
     fibOneOneFullStackGolden a =
       fibConjFull fibOneOneStackGolden fibOneOneEdgeOneStackGolden a := by
   revert a
-  decide_sparse
+  decide_sparse [fibOneOneFullStackGolden]
 
 theorem fibOneOneFullStack_mul_gaugeInv (a : Fin 4 × Fin 4) :
     fibOneOneFullStackGolden a * fibOneOneGaugeInvGolden =
@@ -185,7 +185,7 @@ theorem fibOneTauFullStack_eq (a : Fin 4 × Fin 4) :
     fibOneTauFullStackGolden a =
       fibConjFull fibOneTauStackGolden fibOneTauEdgeOneStackGolden a := by
   revert a
-  decide_sparse
+  decide_sparse [fibOneTauFullStackGolden]
 
 theorem fibOneTauFullStack_mul_gaugeInv (a : Fin 4 × Fin 4) :
     fibOneTauFullStackGolden a * fibOneTauGaugeInvGolden =
@@ -246,7 +246,7 @@ theorem fibTauOneFullStack_eq (a : Fin 4 × Fin 4) :
     fibTauOneFullStackGolden a =
       fibConjFull fibTauOneStackGolden fibTauOneEdgeOneStackGolden a := by
   revert a
-  decide_sparse
+  decide_sparse [fibTauOneFullStackGolden]
 
 theorem fibTauOneFullStack_mul_gaugeInv (a : Fin 4 × Fin 4) :
     fibTauOneFullStackGolden a * fibTauOneGaugeInvGolden =
