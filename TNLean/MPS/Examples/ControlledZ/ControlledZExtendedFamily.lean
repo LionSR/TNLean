@@ -337,7 +337,19 @@ private lemma combinedFamily_bondDim_eq (g : Multiplicative (ZMod 2 × ZMod 2)) 
     combinedFamily.bondDim g = if g.toAdd.2 = 0 then 1 else 2 := by
   revert g; refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_ <;> decide
 
-set_option backward.isDefEq.respectTransparency false in
+-- The entries of the rational tables as functions with values in the rational numbers.
+private def fusionVEntry (q r a x) : ℚ := combinedFusionV q r a x
+private def fusionWEntry (q r x a) : ℚ := combinedFusionW q r x a
+private def labelEntry (p q a b l r) : ℚ := combinedLabelRational p q a b l r
+private lemma combinedFusion_rational_entries : ∀ q r : Fin 2,
+    (q = 1 ∧ r = 1 →
+      (∀ a x, fusionVEntry q r a x = if x.val = 0 then 1 else 0) ∧
+      (∀ x a, fusionWEntry q r x a = 1)) ∧
+    (¬ (q = 1 ∧ r = 1) →
+      (∀ a x, fusionVEntry q r a x = if a.val = x.val then 1 else 0) ∧
+      (∀ x a, fusionWEntry q r x a = if x.val = a.val then 1 else 0)) := by
+  decide +kernel
+
 private lemma combinedFusion_entries (g h : Multiplicative (ZMod 2 × ZMod 2)) :
     (g.toAdd.2 = 1 ∧ h.toAdd.2 = 1 →
       (∀ a x, combinedFusionData.V g h a x = if x.val = 0 then 1 else 0) ∧
@@ -345,12 +357,15 @@ private lemma combinedFusion_entries (g h : Multiplicative (ZMod 2 × ZMod 2)) :
     (¬ (g.toAdd.2 = 1 ∧ h.toAdd.2 = 1) →
       (∀ a x, combinedFusionData.V g h a x = if a.val = x.val then 1 else 0) ∧
       (∀ x a, combinedFusionData.W g h x a = if x.val = a.val then 1 else 0)) := by
-  revert g; refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_
-  all_goals revert h; refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_
-  all_goals constructor <;> intro hcond
-  all_goals try (exfalso; revert hcond; decide)
-  all_goals constructor <;> intro a x <;> fin_cases a <;> fin_cases x <;>
-    simp [combinedFusionData, combinedFusionV, combinedFusionW, Matrix.complexOfRing]
+  have hite (p : Prop) [Decidable p] : ((if p then 1 else 0 : ℚ) : ℂ) = if p then 1 else 0 := by
+    split_ifs
+    · exact Rat.cast_one
+    · exact Rat.cast_zero
+  obtain ⟨h₁, h₂⟩ := combinedFusion_rational_entries g.toAdd.2 h.toAdd.2
+  exact ⟨fun hc ↦ ⟨fun a x ↦ (congrArg (Rat.cast : ℚ → ℂ) ((h₁ hc).1 a x)).trans (hite _),
+      fun x a ↦ (congrArg (Rat.cast : ℚ → ℂ) ((h₁ hc).2 x a)).trans Rat.cast_one⟩,
+    fun hc ↦ ⟨fun a x ↦ (congrArg (Rat.cast : ℚ → ℂ) ((h₂ hc).1 a x)).trans (hite _),
+      fun x a ↦ (congrArg (Rat.cast : ℚ → ℂ) ((h₂ hc).2 x a)).trans (hite _)⟩⟩
 
 private def extMat {m L₀ : ℕ} (hL₀ : 0 < L₀)
     (E₁ E₂ : Matrix (Fin m) (Fin (4 ^ L₀)) ℂ)
@@ -648,7 +663,15 @@ theorem mpo_extFamily_eq_conj {m L₀ N : ℕ} [NeZero N] (hL₀ : 0 < L₀) (h2
       Equiv.refl_symm, Equiv.coe_refl, Function.comp_id]
     rw [hswap]; simp only [eZ, hq, ite_false, Fin.ext_iff, Fin.val_zero]; rfl
 
-set_option backward.isDefEq.respectTransparency false in
+private lemma labelEntry_eq : ∀ (p q a b : Fin 2) (l r : Fin (czBondDim q)),
+    labelEntry p q a b l r =
+      if a = b then
+        (if q = 0 then 1 else
+          (if l.val = 0 then 1 else (-1) ^ b.val) * (if r.val = b.val then 1 else 0)) *
+        (if p = 0 then 1 else (-1) ^ b.val)
+      else 0 := by
+  decide +kernel
+
 private lemma combinedFamily_tensor_entry (g : Multiplicative (ZMod 2 × ZMod 2)) (a b : Fin 2)
     (l r : Fin (combinedFamily.bondDim g)) :
     combinedFamily.tensor g (a, b) l r =
@@ -658,10 +681,11 @@ private lemma combinedFamily_tensor_entry (g : Multiplicative (ZMod 2 × ZMod 2)
         (if g.toAdd.1 = 0 then 1 else zSign b)
       else 0 := by
   rw [← congrFun (congrFun (complexOfRing_combinedRationalTensor g a b) l) r]
-  revert l r; revert g
-  refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_ <;> intro l r
-  all_goals fin_cases a <;> fin_cases b <;> fin_cases l <;> fin_cases r <;>
-    simp [Matrix.complexOfRing, combinedRationalTensor, combinedLabelRational, zSign, czBondDim]
+  refine (congrArg (Rat.cast : ℚ → ℂ)
+    (labelEntry_eq g.toAdd.1 g.toAdd.2 a b l r)).trans ?_
+  simp only [zSign, apply_ite (Rat.cast : ℚ → ℂ), Rat.cast_mul, Rat.cast_pow, Rat.cast_neg,
+    Rat.cast_one, Rat.cast_zero]
+  rfl
 
 private lemma submatrix_prod_finCongr_refl {a b c : ℕ} (M : Matrix (Fin c) (Fin (a * b)) ℂ) :
     M = M.submatrix (finCongr rfl) (finProdFinEquiv.symm.trans
