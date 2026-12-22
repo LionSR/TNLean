@@ -33,6 +33,9 @@ open MPOTensor.CompleteZipperFusionFamily (wordBoundaryAntipodeLike wordBoundary
 open MPOTensor.CompleteZipperFusionFamily.WordBoundaryPreBialgebra (toBoundarySpaceAlgEquiv)
 noncomputable section
 namespace MPSTensor.MPOSymmetry
+
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 section JointBlockSum
 variable {d d₀ d₁ r s : ℕ} {χ χ₀ χ₁ : Fin r → ℕ} {D D₀ D₁ : Fin s → ℕ}
   {M : Fin r → Fin s → Fin s → ℕ}
@@ -392,7 +395,8 @@ private theorem unitBlock_cross_sum
   by_cases hxy : x = y
   · subst hxy; rw [← (finCongr (show M x x = 1 by simp [hM])).symm.sum_comp, Fin.sum_univ_one,
       hW, hV]; split_ifs <;> simp_all
-  · rw [← (finCongr (show M x y = 0 by simp [hM, hxy])).symm.sum_comp]; simp [Ne.symm hxy]
+  · rw [← (finCongr (show M x y = 0 by simp [hM, hxy])).symm.sum_comp, Fin.sum_univ_zero]
+    simp [Ne.symm hxy]
 private theorem evalWord_eq_zero_of_side {α : Type*} {n₀ n₁ : ℕ}
     (K : α → Matrix (Fin (n₀ + n₁)) (Fin (n₀ + n₁)) ℂ) :
     ∀ {n} (u : Fin (n + 1) → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) (w : Fin (n + 1) → α),
@@ -487,7 +491,7 @@ private theorem weightedJointMixedMPO_blockOp {L : ℕ} (B : JointMixedFusionBas
     (weightedJointMixedMPO B w a).blockOp L (u, v) =
       (∏ t : Fin L, jointWeightScale w (u t) (v t)) • (unwMPO B a).blockOp L (u, v) := by
   induction L with
-  | zero => simp [blockOp_apply]
+  | zero => simp [blockOp_apply, Fin.prod_univ_zero]
   | succ L ih =>
     rw [blockOp_succ_apply, blockOp_succ_apply, Fin.prod_univ_succ, weightedJointMixedMPO,
       ih (u ∘ Fin.succ) (v ∘ Fin.succ), Matrix.smul_mul, Matrix.mul_smul, smul_smul]; rfl
