@@ -45,9 +45,17 @@ theorem aklt_spinOne_commutator (α i : Fin 3) :
     apply mul_right_cancel₀ Complex.invSqrtTwo_ne_zero
     rw [Complex.sqrtTwo_mul_invSqrtTwo, mul_assoc, Complex.invSqrtTwo_mul_self]
     norm_num
-  fin_cases α <;> fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-    simp [spinOneOperator, akltBoundarySpin, akltTensor, Fin.sum_univ_three, hsqrt2] <;>
-    ring_nf <;> simp [Complex.invSqrtTwo_sq] <;> ring
+  let N : Fin 3 → Matrix (Fin 2) (Fin 2) ℂ := ![!![1, 0; 0, -1],
+    !![0, 2 * Complex.invSqrtTwo; 0, 0], !![0, 0; -(2 * Complex.invSqrtTwo), 0]]
+  have hN (a : Fin 3) : akltTensor a = (↑(1 / Real.sqrt 3) : ℂ) • N a := by
+    fin_cases a <;> simp [akltTensor, N, hsqrt2, div_eq_mul_inv, mul_comm]
+  have h : ∑ a, spinOneOperator α i a • N a = N i * akltBoundarySpin α - akltBoundarySpin α * N i :=
+    by
+    fin_cases α <;> fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
+      simp [spinOneOperator, akltBoundarySpin, N, Fin.sum_univ_three] <;>
+      ring_nf <;> simp [Complex.invSqrtTwo_sq] <;> ring
+  simp only [hN, Matrix.smul_mul, Matrix.mul_smul, ← smul_sub, ← h, Finset.smul_sum]
+  exact Finset.sum_congr rfl fun a _ => smul_comm _ _ _
 
 private theorem sum_evalWord_update_of_commutator {d D : ℕ}
     (A : MPSTensor d D) (S : Matrix (Fin d) (Fin d) ℂ)

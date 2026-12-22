@@ -518,7 +518,7 @@ theorem exists_closingBond_lower_bound_pvbsMultiOpenGroundState {q : Fin n → �
           (Finset.sum_congr rfl fun x _ => by
             rw [show N - 1 - x.val = (Fin.revPerm x).val by simp [Fin.val_rev]; omega]).trans
             (Equiv.sum_comp (Fin.revPerm (n := N)) (fun x : Fin N => (‖q a‖⁻¹ ^ 2) ^ x.val))
-        have hlt1 : ‖q a‖⁻¹ ^ 2 < 1 := 
+        have hlt1 : ‖q a‖⁻¹ ^ 2 < 1 :=
           pow_lt_one₀ (inv_nonneg.mpr hqa0.le) (inv_lt_one_of_one_lt₀ hqa1) two_ne_zero
         have heq : (1 - ‖q a‖⁻¹ ^ 2)⁻¹ = 1 + (‖q a‖ ^ 2 - 1)⁻¹ := by
           have hne1 : ‖q a‖ ^ 2 - 1 ≠ 0 :=
