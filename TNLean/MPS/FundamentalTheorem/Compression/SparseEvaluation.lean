@@ -26,8 +26,8 @@ the tactic `decide_sparse`, which rewrites a goal into that form before calling
   `MPSTensor.sparseMulTensor`, `MPSTensor.sparseActTensor`: the corresponding matrix operations.
 * `Matrix.tabulate`: a matrix whose entries are each evaluated only once; insert it around a
   matrix that is costly to evaluate and is used several times.
-* `decide_sparse [h₁, …]`: rewrite with the sparse forms and the given lemmas, then
-  `decide +kernel`.
+* `sparse_matrix_form [h₁, …]`: rewrite with the sparse forms and the given lemmas.
+* `decide_sparse [h₁, …]`: the same, followed by `decide +kernel`.
 -/
 
 open scoped Matrix Kronecker
@@ -139,6 +139,22 @@ theorem kronecker_eq_sparseKronecker {l m n o : Type*} (A : Matrix l m R) (B : M
   ext i j
   exact mul_eq_sparseMulEntry _ _
 
+/-- A finite sum of scalar multiples of matrices has sparse dot products as entries. -/
+theorem sum_smul_eq_sparse {l o : Type*} {n : ℕ} (c : Fin n → R) (A : Fin n → Matrix l o R) :
+    ∑ k, c k • A k = of fun i j => sparseDot n c (fun k => A k i j) := by
+  ext i j
+  rw [Matrix.sum_apply]
+  exact sum_mul_eq_sparseDot _ _
+
+/-- A finite sum of Kronecker products has sparse dot products as entries. -/
+theorem sum_kronecker_eq_sparse {l m o q : Type*} {n : ℕ} (A : Fin n → Matrix l m R)
+    (B : Fin n → Matrix o q R) :
+    ∑ k, A k ⊗ₖ B k =
+      of fun i j => sparseDot n (fun k => A k i.1 j.1) (fun k => B k i.2 j.2) := by
+  ext i j
+  rw [Matrix.sum_apply]
+  exact sum_mul_eq_sparseDot _ _
+
 end Matrix
 
 namespace MPSTensor
@@ -190,26 +206,23 @@ theorem actTensorR_eq_sparseActTensor (M : Fin d × Fin d → Matrix (Fin D₁) 
 
 end MPSTensor
 
-/-- `decide_sparse [h₁, …]` decides an identity between explicit matrices over an exact ring by
-kernel evaluation, after rewriting matrix products, Kronecker products, scalar multiples, word
-evaluations and bond-space products into the forms that skip vanishing factors, and quantifiers
-over pairs into successive ones, whose enumeration is faster. The optional lemmas unfold
-definitions that hide such products. -/
-macro "decide_sparse" " [" hs:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
-  `(tactic| (
-    simp only [$hs,*, Sigma.forall, Prod.forall, Matrix.mul_eq_sparseMul,
-      Matrix.sum_mul_eq_sparseDot, Matrix.smul_eq_sparseSmul,
-      Matrix.kronecker_eq_sparseKronecker,
+/-- `sparse_matrix_form [h₁, …]` rewrites matrix products, Kronecker products, scalar multiples,
+word evaluations and bond-space products in the goal into the forms that skip vanishing factors,
+and quantifiers over pairs into successive ones, whose enumeration is faster. The optional lemmas
+unfold definitions that hide such products. -/
+macro "sparse_matrix_form" " [" hs:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
+  `(tactic|
+    simp only [$hs,*, Sigma.forall, Prod.forall, ↓Matrix.sum_smul_eq_sparse,
+      ↓Matrix.sum_kronecker_eq_sparse, Matrix.mul_eq_sparseMul, Matrix.sum_mul_eq_sparseDot,
+      Matrix.smul_eq_sparseSmul, Matrix.kronecker_eq_sparseKronecker,
       MPSTensor.evalWordR_eq_sparseEvalWord, MPSTensor.mulTensorR_eq_sparseMulTensor,
-      MPSTensor.actTensorR_eq_sparseActTensor]
-    decide +kernel))
+      MPSTensor.actTensorR_eq_sparseActTensor])
+
+/-- `decide_sparse [h₁, …]` decides an identity between explicit matrices over an exact ring by
+kernel evaluation, after `sparse_matrix_form [h₁, …]`. -/
+macro "decide_sparse" " [" hs:Lean.Parser.Tactic.simpLemma,* "]" : tactic =>
+  `(tactic| (sparse_matrix_form [$hs,*]; decide +kernel))
 
 /-- `decide_sparse` without additional lemmas. -/
 macro "decide_sparse" : tactic =>
-  `(tactic| (
-    simp only [Sigma.forall, Prod.forall, Matrix.mul_eq_sparseMul,
-      Matrix.sum_mul_eq_sparseDot, Matrix.smul_eq_sparseSmul,
-      Matrix.kronecker_eq_sparseKronecker,
-      MPSTensor.evalWordR_eq_sparseEvalWord, MPSTensor.mulTensorR_eq_sparseMulTensor,
-      MPSTensor.actTensorR_eq_sparseActTensor]
-    decide +kernel))
+  `(tactic| (sparse_matrix_form [Matrix.mul_eq_sparseMul]; decide +kernel))

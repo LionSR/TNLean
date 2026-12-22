@@ -3,6 +3,7 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.Examples.CZY.CZYFusion
 
 /-!
@@ -72,42 +73,50 @@ def czyRightInt (a b c : Fin 2) :
 private theorem czyFusion_supported_associativity_int_000 (i k : Fin 2) :
     czyLeftInt 0 0 0 * czyTripleInt 0 0 0 i k =
       (1 : ℤ) • (czyRightInt 0 0 0 * czyTripleInt 0 0 0 i k) := by
-  revert_decide_kernel i k
+  revert i k
+  decide_sparse [czyLeftInt, czyRightInt, czyTripleInt, Matrix.mul_eq_sum_sparseMulEntry]
 
 private theorem czyFusion_supported_associativity_int_001 (i k : Fin 2) :
     czyLeftInt 0 0 1 * czyTripleInt 0 0 1 i k =
       (1 : ℤ) • (czyRightInt 0 0 1 * czyTripleInt 0 0 1 i k) := by
-  revert_decide_kernel i k
+  revert i k
+  decide_sparse [czyLeftInt, czyRightInt, czyTripleInt, Matrix.mul_eq_sum_sparseMulEntry]
 
 private theorem czyFusion_supported_associativity_int_010 (i k : Fin 2) :
     czyLeftInt 0 1 0 * czyTripleInt 0 1 0 i k =
       (1 : ℤ) • (czyRightInt 0 1 0 * czyTripleInt 0 1 0 i k) := by
-  revert_decide_kernel i k
+  revert i k
+  decide_sparse [czyLeftInt, czyRightInt, czyTripleInt, Matrix.mul_eq_sum_sparseMulEntry]
 
 private theorem czyFusion_supported_associativity_int_011 (i k : Fin 2) :
     czyLeftInt 0 1 1 * czyTripleInt 0 1 1 i k =
       (1 : ℤ) • (czyRightInt 0 1 1 * czyTripleInt 0 1 1 i k) := by
-  revert_decide_kernel i k
+  revert i k
+  decide_sparse [czyLeftInt, czyRightInt, czyTripleInt, Matrix.mul_eq_sum_sparseMulEntry]
 
 private theorem czyFusion_supported_associativity_int_100 (i k : Fin 2) :
     czyLeftInt 1 0 0 * czyTripleInt 1 0 0 i k =
       (1 : ℤ) • (czyRightInt 1 0 0 * czyTripleInt 1 0 0 i k) := by
-  revert_decide_kernel i k
+  revert i k
+  decide_sparse [czyLeftInt, czyRightInt, czyTripleInt, Matrix.mul_eq_sum_sparseMulEntry]
 
 private theorem czyFusion_supported_associativity_int_101 (i k : Fin 2) :
     czyLeftInt 1 0 1 * czyTripleInt 1 0 1 i k =
       (1 : ℤ) • (czyRightInt 1 0 1 * czyTripleInt 1 0 1 i k) := by
-  revert_decide_kernel i k
+  revert i k
+  decide_sparse [czyLeftInt, czyRightInt, czyTripleInt, Matrix.mul_eq_sum_sparseMulEntry]
 
 private theorem czyFusion_supported_associativity_int_110 (i k : Fin 2) :
     czyLeftInt 1 1 0 * czyTripleInt 1 1 0 i k =
       (1 : ℤ) • (czyRightInt 1 1 0 * czyTripleInt 1 1 0 i k) := by
-  revert_decide_kernel i k
+  revert i k
+  decide_sparse [czyLeftInt, czyRightInt, czyTripleInt, Matrix.mul_eq_sum_sparseMulEntry]
 
 private theorem czyFusion_supported_associativity_int_111 (i k : Fin 2) :
     czyLeftInt 1 1 1 * czyTripleInt 1 1 1 i k =
       ((-1 : ℤ) : ℤ) • (czyRightInt 1 1 1 * czyTripleInt 1 1 1 i k) := by
-  revert_decide_kernel i k
+  revert i k
+  decide_sparse [czyLeftInt, czyRightInt, czyTripleInt, Matrix.mul_eq_sum_sparseMulEntry]
 
 /-- The normalized fusion maps have phase `-1` exactly at the nontrivial triple
 after contraction with a physical letter. This is the restricted correction to
