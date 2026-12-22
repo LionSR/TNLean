@@ -168,7 +168,9 @@ private lemma trivial_word_window_of_lt_three_w
   · rw [Submodule.isCloseTo_iff]
     intro v hv; rw [Submodule.starProjection_eq_self_iff.mpr hv]
     nlinarith only [sq_nonneg ‖v‖]
-  · rw [hbot, Submodule.isCloseTo_iff]; intro v hv; rw [Submodule.mem_bot] at hv; simp [hv]
+  · rw [hbot, Submodule.isCloseTo_iff]; intro v hv; rw [Submodule.mem_bot] at hv; simp only
+      [one_div, hv, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
+      Submodule.starProjection_bot, zero_apply, Std.le_refl]
   · intro pow Ssub _ _ _ grow
     refine ⟨?_, ?_⟩
     · let f : (Fin pow → Fin n) → Submodule ℂ (EuclideanSpace ℂ mid) := fun u ↦
@@ -183,7 +185,8 @@ private lemma trivial_word_window_of_lt_three_w
               smul_eq_mul]
     · change Submodule.IsCloseTo _ _ (Submodule.map Tm.toLinearEquiv.toLinearMap ⊥)
       rw [Submodule.map_bot, Submodule.isCloseTo_iff]
-      intro v hv; rw [Submodule.mem_bot] at hv; simp [hv]
+      intro v hv; rw [Submodule.mem_bot] at hv; simp only [hv, norm_zero, ne_eq,
+          OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, map_zero, Std.le_refl]
 
 /-- Per-cutoff (`0 ≤ η ≤ η_max`) tightened `1 / 10000` window bracketing, strict contraction
 `D_single⁶ Δ < 10⁻⁵`, and multi-round word-power viability improvement from a common degree-`ℓ²`
@@ -435,7 +438,10 @@ theorem exists_long_interval_fourthOrder_soft_ld_word_family
         calc crossings.card
             ≤ ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ).card :=
               Finset.card_le_card_of_injOn (fun i : Fin N ↦ i.val + 1)
-                (fun i hi ↦ by simpa [crossings] using hi)
+                (fun i hi ↦ by simpa only [Finset.coe_insert, Finset.coe_singleton,
+                    Set.mem_insert_iff, Nat.add_right_cancel_iff, Set.mem_singleton_iff,
+                    Nat.add_one_sub_one, Finset.mem_insert, Finset.mem_singleton, Finset.coe_filter,
+                    Finset.mem_univ, true_and, Set.mem_ofPred_eq, crossings] using hi)
                 (fun i _ j _ hij ↦ Fin.ext (by simpa using hij))
           _ ≤ 4 := Finset.card_le_four
       exact_mod_cast hc

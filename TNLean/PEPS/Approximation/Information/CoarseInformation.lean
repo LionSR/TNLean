@@ -77,7 +77,7 @@ private theorem boundaryEndpoints_univ (Λ : Finset (ℤ × ℤ)) :
   classical
   unfold ManyBody.boundaryEndpoints
   rw [ManyBody.edgeBoundary_univ]
-  simp
+  simp only [Finset.biUnion_empty, Finset.image_empty]
 
 /-- The mutual information of the empty region with any region vanishes. -/
 private theorem mutualInformation_empty_left {V : Type*} [Fintype V] [DecidableEq V]
@@ -183,7 +183,8 @@ theorem coarse_mutualInformation_le_of_sublinearCollarBoundAt {q R : ℕ}
   have hnorm : ‖Ω‖ = 1 := hΩ
   -- An empty target forces an empty first system.
   rcases T.eq_empty_or_nonempty with rfl | hTne
-  · have hX0 : X = ∅ := Finset.subset_empty.mp (hX.trans (by simp))
+  · have hX0 : X = ∅ := Finset.subset_empty.mp (hX.trans (by simp only [Finset.univ_eq_attach,
+      Finset.notMem_empty, Finset.filter_false, Std.le_refl]))
     subst hX0
     rw [mutualInformation_empty_left q Ω hnorm E]
     exact le_max_right _ _

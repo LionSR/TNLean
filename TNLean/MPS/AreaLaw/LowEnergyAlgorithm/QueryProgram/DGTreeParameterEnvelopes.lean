@@ -129,8 +129,8 @@ theorem dg_sampling_size_le_poly {q p_r : ℕ} {γ C_r : ℝ}
   change (s : ℝ) ≤ 4097 * (rG : ℝ) *
       (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta')) at hs_ub
   have hrG_le : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
-    hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith only [
-        hbeta0, hbeta1]) p_r)
+    hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by
+        linarith only [hbeta0, hbeta1]) p_r)
       (by linarith only [hCr]))
   have hLL_le : Real.log ((L : ℝ) + 2) ≤ (L : ℝ) + 2 := by
     linarith only [Real.log_le_sub_one_of_pos (by positivity : (0 : ℝ) < (L : ℝ) + 2)]

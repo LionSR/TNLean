@@ -94,8 +94,8 @@ theorem sixteen_le_lemmaOneLength_and_le (R : ℕ) {x : ℝ} (hx : 0 ≤ x) :
         2 * (R + 1) * (((2 ^ (2 * R + 1) : ℕ) : ℝ) * x) * exp (2 * R) := by
       have h0 : 0 ≤ ((2 ^ (2 * R + 1) : ℕ) : ℝ) * x := by positivity
       have : (1 : ℝ) ≤ 2 * (R + 1) * exp (2 * R) := by
-        have : (1 : ℝ) ≤ 2 * (R + 1) := by have := (Nat.cast_nonneg R : (0 : ℝ) ≤ R); linarith only
-        nlinarith only [he]
+        have : (1 : ℝ) ≤ 2 * (R + 1) := by have := (Nat.cast_nonneg R : (0 : ℝ) ≤ R);
+        linarith only nlinarith only [he]
       nlinarith only [hx, h1, this]
     linarith only [h1, h2]
   exact ⟨by rw [hL]; linarith, by rw [hL]; linarith⟩
@@ -174,8 +174,8 @@ theorem lemmaOneConst_le_pow (R : ℕ) {κ : ℝ} (hκ : 6 < κ) :
   -- the short-length term
   have hE : exp ((12 * R + 8 : ℝ) / (6 * ξ)) ≤ exp ((12 * R + 8 : ℝ) / 6) * ξ ^ 3 := by
     have : exp ((12 * R + 8 : ℝ) / (6 * ξ)) ≤ exp ((12 * R + 8 : ℝ) / 6) :=
-      exp_le_exp.mpr (div_le_div_of_nonneg_left (by positivity) (by norm_num) (by linarith only [
-          hξ16]))
+      exp_le_exp.mpr (div_le_div_of_nonneg_left (by positivity) (by norm_num) (by
+          linarith only [hξ16]))
     calc _ ≤ exp ((12 * R + 8 : ℝ) / 6) := this
       _ ≤ exp ((12 * R + 8 : ℝ) / 6) * ξ ^ 3 := le_mul_of_one_le_right (exp_pos _).le h03
   -- the coefficient of `√l`

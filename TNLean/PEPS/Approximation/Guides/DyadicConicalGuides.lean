@@ -85,26 +85,26 @@ theorem exists_isWallChart (w : ℝ × ℝ) : ∃ L, IsWallChart L ∧ |(L w).2|
       · obtain ⟨t, ht, h | h | h | h⟩ := isWallDirection_iff.1 ha <;>
           refine isWallDirection_iff.2 ⟨t, ht, ?_⟩ <;> simp only
         exacts [Or.inr (Or.inl (by linarith only [h])), Or.inl (by linarith only [h]),
-          Or.inr (Or.inr (Or.inr (by linarith only [
-              h]))), Or.inr (Or.inr (Or.inl (by linarith only [h])))]
+          Or.inr (Or.inr (Or.inr (by
+              linarith only [h]))), Or.inr (Or.inr (Or.inl (by linarith only [h])))]
       · simpa [abs_of_nonpos h0] using h
   · rcases le_total 0 w.2 with h0 | h0
     · refine ⟨fun a => (a.2, a.1), ⟨fun _ => rfl, fun _ _ => by simp [Prod.smul_mk],
         dist_swap, fun a ha => ?_, by fun_prop⟩, ?_⟩
       · obtain ⟨t, ht, h | h | h | h⟩ := isWallDirection_iff.1 ha <;>
           refine isWallDirection_iff.2 ⟨t, ht, ?_⟩ <;> simp only
-        exacts [Or.inr (Or.inr (Or.inl (by linarith only [
-            h]))), Or.inr (Or.inr (Or.inr (by linarith only [
-            h]))),
+        exacts [Or.inr (Or.inr (Or.inl (by
+            linarith only [h]))), Or.inr (Or.inr (Or.inr (by
+            linarith only [h]))),
           Or.inl (by linarith only [h]), Or.inr (Or.inl (by linarith only [h]))]
       · simpa [abs_of_nonneg h0] using h
     · refine ⟨fun a => (-a.2, -a.1), ⟨fun _ => by simp, fun _ _ => by simp [Prod.smul_mk],
         dist_negswap, fun a ha => ?_, by fun_prop⟩, ?_⟩
       · obtain ⟨t, ht, h | h | h | h⟩ := isWallDirection_iff.1 ha <;>
           refine isWallDirection_iff.2 ⟨t, ht, ?_⟩ <;> simp only
-        exacts [Or.inr (Or.inr (Or.inl (by linarith only [
-            h]))), Or.inr (Or.inr (Or.inr (by linarith only [
-            h]))),
+        exacts [Or.inr (Or.inr (Or.inl (by
+            linarith only [h]))), Or.inr (Or.inr (Or.inr (by
+            linarith only [h]))),
           Or.inl (by linarith only [h]), Or.inr (Or.inl (by linarith only [h]))]
       · simpa [abs_of_nonpos h0] using h
 
@@ -310,8 +310,8 @@ theorem exists_near_wallSlope {m₀ β : ℝ}
     nlinarith only [le_max_left 1 |m|, hτ'0, hτ'1, this]
   · rw [isWallDirection_smul_iff (by linarith only [hτ'0, hτ'1])]
     exact fun h => hmB ⟨by linarith only [hτ'0, hτ'1, hm2], h⟩
-  · have hn : ‖((1 : ℝ), m)‖ < 4 := by rw [hn1]; exact max_lt (by norm_num) (by linarith only [
-      hτ'0, hτ'1, hm2])
+  · have hn : ‖((1 : ℝ), m)‖ < 4 := by rw [hn1]; exact max_lt (by norm_num) (by
+      linarith only [hτ'0, hτ'1, hm2])
     have hn' : ‖(1 + τ') • ((1 : ℝ), m)‖ < 4 := by
       rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by linarith only [hτ'0, hτ'1]), hn1]
       have : max 1 |m| ≤ 2 := max_le (by norm_num) hm2
@@ -339,8 +339,8 @@ theorem exists_wall_near_of_cone {w₁ w₂ : ℝ × ℝ} {D : ℝ} (hE : |w₁.
   have c₁ : |w₁.2| ≤ 2 * w₁.1 := by linarith only [hE, h1]
   have sl {w : ℝ × ℝ} (h0 : 0 < w.1) (h2 : |w.2| ≤ 2 * w.1) : |w.2 / w.1| ≤ 2 := by
     rw [abs_div, abs_of_pos h0, div_le_iff₀ h0]; exact h2
-  have hm₁ : |w₁.2 / w₁.1| ≤ 1 := by rw [abs_div, abs_of_pos p₁, div_le_iff₀ p₁]; linarith only [
-      hE]
+  have hm₁ : |w₁.2 / w₁.1| ≤ 1 := by rw [abs_div, abs_of_pos p₁, div_le_iff₀ p₁];
+      linarith only [hE]
   have hdm : |w₁.2 / w₁.1 - w₂.2 / w₂.1| ≤ 3 * D := by
     refine (abs_slope_sub_le p₁ p₂ c₂ h12).trans ?_
     rw [div_le_iff₀ p₁]; nlinarith only [h1, h1']
@@ -371,8 +371,8 @@ theorem exists_wall_near_of_cone {w₁ w₂ : ℝ × ℝ} {D : ℝ} (hE : |w₁.
     calc |w₁.1 * (w₁.2 / w₁.1 - β) + (w₁.1 - 1) * β|
         ≤ |w₁.1 * (w₁.2 / w₁.1 - β)| + |(w₁.1 - 1) * β| := abs_add_le _ _
       _ ≤ (1 + D) * (3 * D) + D * 1 := by
-          rw [abs_mul, abs_mul, abs_of_pos p₁, abs_of_nonneg (by linarith only [
-              h1] : 0 ≤ w₁.1 - 1)]
+          rw [abs_mul, abs_mul, abs_of_pos p₁, abs_of_nonneg (by
+              linarith only [h1] : 0 ≤ w₁.1 - 1)]
           gcongr
           · linarith only [h1']
           · linarith only [hβ1]

@@ -153,8 +153,8 @@ theorem valid_oracle_soft_ld_tree_good {L q : ℕ} {K' etaLD w beta : ℝ}
     (ho.generateMPOFamily J.val.1 J.val.2 J.property.1 J.property.2.1 hq Φ h0 w etaLD D Bop
       hw hLD.le J.property.2.2 h1 le_rfl le_rfl).2.2
   have hGmono {u v : ℝ} (huv : u ≤ v) : G u ≤ G v :=
-    Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues (by linarith only [
-        config, hRaw, huv])
+    Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues (by
+        linarith only [config, hRaw, huv])
   have hGoodMeas : MeasurableSet Good :=
     measurableSet_canonicalWordTrimTreeGoodOfTargets hwidth N F power s xi target (3 / 200)
   have hGoodCompl : intervalSamplingMeasure L q Goodᶜ ≤

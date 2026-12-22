@@ -325,7 +325,8 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
     rw [hMown, hMown] at h
     exact unitSquare_injective hkL (Sum.inl_injective h)
   let d : ProtocolParty k → ℕ := fun p => if p ∈ Set.range M.owner then q else 1
-  have hd : ∀ x, d (M.owner x) = q := fun x => by simp [d]
+  have hd : ∀ x, d (M.owner x) = q := fun x => by simp only [Set.mem_range, Prod.exists,
+      exists_apply_eq_apply2, ↓reduceIte, d]
   have hd1 : ∀ p ∉ Set.range M.owner, d p = 1 := fun p hp => by simp only [d]; exact ite_eq_right hp
   have hrange : Set.range (fun v => (.inl (unitSquare hkL v) : ProtocolParty k)) =
       Set.range M.owner := congrArg Set.range (funext hMown).symm
@@ -732,7 +733,8 @@ theorem exists_isDistributionProtocol_of_hasSourceBoundedChange {L k : ℕ} (hL 
   refine exists_isDistributionProtocol_of_frames hL hkL hk2 large hΩ st'
     (fun t ht => by rw [hst' t ht]; exact hne t ht)
     holder
-    (by simpa [st'] using hraw) (by simpa [st'] using hown) (fun t => (hall t).choose)
+    (by simpa [st'] using hraw) (by simpa only [zero_le, inf_of_le_left, Prod.forall,
+        st'] using hown) (fun t => (hall t).choose)
     (fun t ht => ?_) (fun t ht => ?_) M Fs (by rw [hst' n le_rfl]; exact hfin) hMown hM hε
     hholes hC hK (max_le hεC (div_nonneg hCE (by positivity)))
   · have ht' : t < n := ht

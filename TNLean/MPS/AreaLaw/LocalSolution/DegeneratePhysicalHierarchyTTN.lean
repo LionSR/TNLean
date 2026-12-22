@@ -293,7 +293,8 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
   have hbudget : ∀ x,
       ∑ k ∈ Finset.univ.filter (fun k ↦ x ∈ X k), ‖h k‖ ≤ (S : ℝ) * J := fun x ↦ by
     rw [show Finset.univ.filter (fun k ↦ x ∈ X k) = X x by
-      ext k; simp [X, ManyBody.mem_graphBall, SimpleGraph.edist_comm]]
+      ext k; simp only [mem_graphBall, SimpleGraph.edist_comm, Finset.mem_filter, Finset.mem_univ,
+          true_and, X]]
     exact (Finset.sum_le_sum fun k _ ↦ hJ k).trans (by
       rw [Finset.sum_const, nsmul_eq_mul]
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast hS x) hJ0)
@@ -344,7 +345,9 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
   have hMherm : ∀ j, (M j).IsHermitian := isHermitian_periodicCoarseOperator a fun i ↦ (hd i).2.2.1
   have hsumErr : ∑ i : RingSite N ℓ,
       ‖ManyBody.gaussianFilteredTerm θ Δ H (h i) - a i‖ ≤ (N * (2 * ℓ) : ℕ) * ε :=
-    (Finset.sum_le_sum fun i _ ↦ (hd i).2.2.2).trans_eq (by simp [ε])
+    (Finset.sum_le_sum fun i _ ↦ (hd i).2.2.2).trans_eq (by simp only [Finset.sum_const,
+        Finset.card_univ, Fintype.card_prod, Fintype.card_fin, nsmul_eq_mul, Nat.cast_mul,
+        Nat.cast_ofNat, ε])
   have herr : ‖∑ j, M j - H‖ ≤ (N * (2 * ℓ) : ℕ) * ε := by
     change ‖∑ j, periodicCoarseOperator a j - ∑ i, h i‖ ≤ _; rw [sum_periodicCoarseOperator]
     exact (ManyBody.norm_sum_sub_le_of_sum_eq Finset.univ θ Δ hH (W := h) rfl).trans hsumErr

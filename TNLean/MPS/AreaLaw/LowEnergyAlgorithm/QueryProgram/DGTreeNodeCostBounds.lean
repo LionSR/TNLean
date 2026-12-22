@@ -354,7 +354,7 @@ theorem dgAlgorithmCostBound_assemble_poly {L q width D Bop c s τ Bout P_B p_r 
       (mul_le_mul hCE1 (pow_add_two_mono (Nat.le_add_left 1 p_r)) (pow_nonneg hL2nn 1) hCE0)
   have hq2_E : ((q ^ 2 + 2 : ℕ) : ℝ) ≤ E := le_mul_add_two_pow_of_const hCE0 hq2_C
   have hq_E : (q : ℝ) ≤ E :=
-    (by exact_mod_cast (show q ≤ q ^ 2 + 2 by nlinarith) : (q : ℝ) ≤ _).trans hq2_E
+    (by exact_mod_cast (show q ≤ q ^ 2 + 2 by nlinarith only) : (q : ℝ) ≤ _).trans hq2_E
   have hD_E : (D : ℝ) ≤ E := le_mul_add_two_pow_of_const hCE0 hD_C
   have hc1_E : ((c + 1 : ℕ) : ℝ) ≤ E :=
     hc1.trans (mul_le_mul_of_nonneg_right hCr_C (pow_nonneg hL2nn _))

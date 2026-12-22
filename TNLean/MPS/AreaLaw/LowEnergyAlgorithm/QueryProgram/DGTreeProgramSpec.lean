@@ -189,7 +189,7 @@ private lemma measurableSet_isViable_root_and_mergeList {L q width : ℕ}
             (balancedIntervalSpace (independentIntervalOperation parent U) width hwidth J.1 J.2)
             (G.map (Entropy.regionTensorCoordinates q
               (interval L J.1 J.2)).toLinearEquiv.toLinearMap)} := by
-      ext U; simp
+      ext U; simp only [Prod.forall, Set.mem_ofPred_eq, List.mem_toFinset, Set.mem_iInter]
     rw [hset]
     refine Finset.measurableSet_biInter _ fun J hJ ↦ ?_
     have hb := bounds_of_mem_balancedIntervalMergeList width hwidth 0 L (Nat.zero_le L)

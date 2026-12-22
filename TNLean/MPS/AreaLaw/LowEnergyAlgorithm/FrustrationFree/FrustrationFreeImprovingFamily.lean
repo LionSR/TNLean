@@ -436,8 +436,8 @@ theorem exists_long_frustrationFree_family
       have hne : (lam j : ℂ) ≠ 0 := by exact_mod_cast hj.ne'
       exact (mul_eq_zero.mp h0).resolve_left hne
   have hℓR : (1 : ℝ) ≤ ℓ := by exact_mod_cast hell
-  have hnorm : ‖Ht‖ ≤ 10 * (ℓ : ℝ) := (norm_threeRegion_le hh Φ.mem a b ℓ).trans (by linarith only [
-      hℓR])
+  have hnorm : ‖Ht‖ ≤ 10 * (ℓ : ℝ) := (norm_threeRegion_le hh Φ.mem a b ℓ).trans (by
+      linarith only [hℓR])
   obtain ⟨hK, hgapK, hupperK, hmapK⟩ :=
     exists_canonical_isometric_spectral_data Ht hHerm v lam hv 0 (g / 20) (10 * ℓ)
       hcluster hnorm Tm

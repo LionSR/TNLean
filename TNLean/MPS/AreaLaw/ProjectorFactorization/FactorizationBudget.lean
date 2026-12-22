@@ -155,8 +155,8 @@ lemma errorBudget_core (R : ℕ) {ΔE v a cR J ξ s θ T η ℓ' δ μ ν Zc K L
     rw [hs, div_le_iff₀ (by positivity)]; nlinarith only [hlR, hξ8]
   have hrL : L / (6 * ξ) ≤ L / 48 :=
     div_le_div_of_nonneg_left hL0.le (by norm_num) (by linarith only [hξ8])
-  have hE48 : exp (-(L / 48)) ≤ exp (-(L / (6 * ξ))) := Real.exp_le_exp.mpr (by linarith only [
-      hrL])
+  have hE48 : exp (-(L / 48)) ≤ exp (-(L / (6 * ξ))) := Real.exp_le_exp.mpr (by
+      linarith only [hrL])
   have hes4 : exp (-(s / 4)) = exp (-(L / (6 * ξ))) := by rw [hs4]
   have hηL : η ≤ L / ΔE ^ 2 := by rw [hη]; gcongr
   have hsqη : sqrt η ≤ sqrt L / ΔE := by

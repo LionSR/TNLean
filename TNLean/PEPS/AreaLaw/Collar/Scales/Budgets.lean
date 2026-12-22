@@ -114,8 +114,8 @@ theorem scaleFacts_of_scaleFactsThreshold_le (X : ScannerExponents) {n : ℕ}
         simpa using Real.rpow_le_rpow_of_exponent_le hn1 (by linarith only [X.ell_pos] :
           1 - X.ell ≤ 1))
       eps_pos := by unfold ScannerExponents.eps; positivity
-      eps_lt_one := Real.rpow_lt_one_of_one_lt_of_neg (by linarith only [
-          hn2]) (by linarith only [X.nu_pos])
+      eps_lt_one := Real.rpow_lt_one_of_one_lt_of_neg (by
+          linarith only [hn2]) (by linarith only [X.nu_pos])
       one_le_C₁ := by norm_num
       pow_e_div_m_le := ?_
       D_le := ?_

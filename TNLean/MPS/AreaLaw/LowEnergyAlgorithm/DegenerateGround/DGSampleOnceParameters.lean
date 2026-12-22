@@ -398,20 +398,24 @@ theorem exists_interleaved_single_base_physical_scalar_parameters :
     linarith only [hlogDinner]
   have hleaf : ∀ q : ℕ, q ≤ m → q ^ (4 * ell) ≤ D ∧ D ≤ M := by
     intro q hqm
+    have hm1 : 1 ≤ m := le_trans (by decide) hm
     have hbase : 1 ≤ m * ell ^ 2 := by
-      have hsq : 1 ≤ ell ^ 2 := Nat.one_le_pow 2 ell (by omega)
-      nlinarith only [hm, hsq]
+      exact Nat.mul_pos hm1
+        (Nat.one_le_pow 2 ell (Nat.zero_lt_of_lt hell))
     have hqDinner : q ^ (4 * ell) ≤ Dinner := by
       calc
         q ^ (4 * ell) ≤ m ^ (4 * ell) := Nat.pow_le_pow_left hqm (4 * ell)
         _ ≤ (m * ell ^ 2) ^ (4 * ell) :=
-          Nat.pow_le_pow_left (Nat.le_mul_of_pos_right m (by positivity)) (4 * ell)
-        _ ≤ (m * ell ^ 2) ^ (22 * ell) := Nat.pow_le_pow_right hbase (by omega)
-    have hDinnerD : Dinner ≤ D := by dsimp only [D]; nlinarith only [hDinner]
+          Nat.pow_le_pow_left (Nat.le_mul_of_pos_right m
+            (pow_pos (Nat.zero_lt_of_lt hell) 2)) (4 * ell)
+        _ ≤ (m * ell ^ 2) ^ (22 * ell) :=
+          Nat.pow_le_pow_right hbase (Nat.mul_le_mul_right ell (by decide))
+    have hDinnerD : Dinner ≤ D := Nat.le_pow two_pos
     have hDM : D ≤ M := by
       calc
-        D = D ^ 1 * 1 := by ring
-        _ ≤ D ^ k * s := Nat.mul_le_mul (Nat.pow_le_pow_right (by omega) hk1) (by omega)
+        D = D ^ 1 * 1 := by rw [pow_one, mul_one]
+        _ ≤ D ^ k * s := Nat.mul_le_mul
+          (Nat.pow_le_pow_right (Nat.zero_lt_of_lt hD) hk1) (one_le_two.trans hs2)
     exact ⟨hqDinner.trans hDinnerD, hDM⟩
   exact ⟨hell, hDinner, hD, hs2, hsUpper, hk1, hBk, hDkUpper, hMUpper,
     ha, ha1, haLe, htau, htauSmall, htauRef,

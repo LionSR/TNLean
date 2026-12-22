@@ -164,7 +164,8 @@ theorem sum_historyWeight_exists_band_side_le {k : ℕ}
       rw [Fintype.sum_bool]
       split_ifs with he <;> try linarith
       obtain ⟨g, side, hg⟩ := he
-      cases side <;> simp_all
+      have hside : ∃ g, E h g side := ⟨g, hg⟩
+      cases side <;> contradiction
     _ = ∑ side : Bool, ∑ h : History S.K S.m S.M k,
         if ∃ g, E h g side then historyWeight h else 0 := Finset.sum_comm
     _ ≤ ∑ _side : Bool, (((a : ℝ) + b + 1) / S.m) :=

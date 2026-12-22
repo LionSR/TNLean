@@ -372,8 +372,8 @@ theorem exists_five_region_independent_scaled_low_cluster
       (htailEta eta heta)
     simpa only [map_sub] using hr
   have hres0 := hsmall ∅ (g / 40) (by linarith only [hg]) (by linarith only [hg]) b0 a0 h0Eigen
-  have hresK := hsmall K (19 * g / 20) (by linarith only [
-      hg]) (by linarith only [hg]) v lam hBEigen
+  have hresK := hsmall K (19 * g / 20) (by
+      linarith only [hg]) (by linarith only [hg]) v lam hBEigen
   obtain ⟨_hUV, hdim, hUG, hGU, hwindow, hNewGap⟩ :=
     Submodule.low_spectral_cluster_of_scaled_restricted_residuals
       (ι (Bcur ∅)) (ι B) b0 v a0 lam h0Eigen hBEigen E0 g xi tau hg htau htau1 hxi0 hxi

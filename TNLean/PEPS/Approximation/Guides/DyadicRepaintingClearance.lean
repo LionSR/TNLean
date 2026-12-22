@@ -234,8 +234,8 @@ theorem BandOperation.clearance {ι : Type*} (op : BandOperation ι) {n : ℝ} (
   have hhi := op.margin_hi
   have hlo' := op.lo'_ge
   have hhi' := op.hi'_le
-  have hzY := mem_edgeBand_of_dist_lt_markDist op.lo_le_hi hlo hhi hlo' (by linarith only [
-      hhi']) hyc hlt
+  have hzY := mem_edgeBand_of_dist_lt_markDist op.lo_le_hi hlo hhi hlo' (by
+      linarith only [hhi']) hyc hlt
   have hzB : z ∈ edgeBand n e (-8) 2 := by
     obtain ⟨h1, h2, h3, h4⟩ := mem_edgeBand_iff_bandCoord.1 hzY
     exact mem_edgeBand_iff_bandCoord.2 ⟨h1, h2, by
@@ -598,7 +598,7 @@ theorem lensExchange_clearance {ι : Type*} {n : ℝ} (e : SquareEdge) {A B C : 
     refine ⟨by linarith, by
         linarith only [wz, hwz, hdist, hss,
           this], ?_, ?_⟩ <;> rcases hzγ with h | h <;> rw [hwz] at h <;>
-      rw [hwz] at hws <;> nlinarith
+      rw [hwz] at hws <;> nlinarith only [wz, hwz, hdist, hdd, hws, h]
   · -- `y` lies in one of the two closed auxiliary bands
     have hzC : z ∈ closedEdgeBand n e (-7) (-7) ∨ z ∈ closedEdgeBand n e (-7 / 2) (-7 / 2) := by
       rcases hzγ with h | h
@@ -609,10 +609,10 @@ theorem lensExchange_clearance {ι : Type*} {n : ℝ} (e : SquareEdge) {A B C : 
     · have hzY := mem_edgeBand_of_dist_lt_markDist (α' := -13 / 2) (β' := -7 / 2)
         (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hy hlt
       rcases hzC with ⟨-, -, h1, h2⟩ | ⟨-, -, h1, h2⟩ <;> obtain ⟨-, -, h3, h4⟩ := hzY <;>
-        nlinarith
+        nlinarith only [wz, h2, h3, h1, h4]
     · have hzY := mem_edgeBand_of_dist_lt_markDist (α' := -7 / 2) (β' := -1 / 2)
         (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hy hlt
       rcases hzC with ⟨-, -, h1, h2⟩ | ⟨-, -, h1, h2⟩ <;> obtain ⟨-, -, h3, h4⟩ := hzY <;>
-        nlinarith
+        nlinarith only [wz, h2, h3]
 
 end TNLean.PEPS.Approximation

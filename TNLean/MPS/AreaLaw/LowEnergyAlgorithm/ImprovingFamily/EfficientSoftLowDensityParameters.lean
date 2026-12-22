@@ -265,8 +265,8 @@ theorem soft_low_density_calibrated_losses {w eta mu E t T Msoft xi tau g Cc D R
   have hsmall : w ^ 2 / 2000000 ≤ hwin := by
     apply div_le_div_of_nonneg_left (by positivity) hden
     linarith only [heta34]
-  have hL1 : L1 ≤ 1 / 1000 := soft_window_loss_le hw hw1 (by dsimp only [eta1]; linarith only [
-      h3w])
+  have hL1 : L1 ≤ 1 / 1000 := soft_window_loss_le hw hw1 (by dsimp only [eta1];
+      linarith only [h3w])
     (by dsimp only [eta1]; linarith only [hw]) (hrhoN _)
     (by
       have hV := hrho (eta1 + 3 * Cc + 12) (by dsimp only [eta1]; linarith only [hw, heta34, hC4,

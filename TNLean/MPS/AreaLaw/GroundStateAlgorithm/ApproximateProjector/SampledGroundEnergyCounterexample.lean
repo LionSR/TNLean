@@ -501,8 +501,8 @@ theorem counterexampleDecayFactor_sq_le (r : ℕ) (hr : 1 ≤ r) :
   have hfrac : (1 / 96 : ℝ) ≤
       counterexampleOddRate r * (1 - counterexampleOddRate r) * (1 - 1 / Real.sqrt 2) ^ 2 /
         (1 - counterexampleOddRate r / 2) := (le_div_iff₀ (by linarith only [hp_hi,
-            hp_lo])).mpr (by linarith only [
-            hp_hi, hp_lo, hnum])
+            hp_lo])).mpr (by
+            linarith only [hp_hi, hp_lo, hnum])
   linarith only [hfrac]
 
 /-- Non-concentration of `sampledProjector` on the counterexample: whenever `⟨Γ, A Γ⟩ = 1`,

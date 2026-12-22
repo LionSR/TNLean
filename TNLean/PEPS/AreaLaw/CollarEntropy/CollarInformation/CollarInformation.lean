@@ -108,37 +108,20 @@ theorem collarLeaf_regionEntropy_identity (ψ : EuclideanSpace ℂ ((v : ι) →
     (hcover : X ∪ U ∪ Y ∪ V = Finset.univ) :
     2 * ManyBody.regionEntropy ψ X + (collarPreQuantity β ψ X U Y V - collarPostQuantity β ψ U Y) =
       ManyBody.regionMutualInformation ψ X V + ManyBody.regionMutualInformation ψ X (Y ∪ V) := by
-  have hmem (v : ι) : v ∈ X ∨ v ∈ U ∨ v ∈ Y ∨ v ∈ V := by
-    have h := Finset.mem_univ v
-    rw [← hcover] at h
-    simp only [Finset.mem_union] at h
-    tauto
+  have hcompl {A B : Finset ι} (hAB : Disjoint A B) (h : A ∪ B = X ∪ U ∪ Y ∪ V) : Aᶜ = B :=
+    IsCompl.compl_eq ⟨hAB, codisjoint_iff.2 (h.trans hcover)⟩
   have hc₁ : (X ∪ V)ᶜ = U ∪ Y := by
-    ext v
-    have := hmem v
-    have h₁ : v ∈ X → v ∉ U := fun h ↦ Finset.disjoint_left.mp hXU h
-    have h₂ : v ∈ X → v ∉ Y := fun h ↦ Finset.disjoint_left.mp hXY h
-    have h₃ : v ∈ U → v ∉ V := fun h ↦ Finset.disjoint_left.mp hUV h
-    have h₄ : v ∈ Y → v ∉ V := fun h ↦ Finset.disjoint_left.mp hYV h
-    simp only [Finset.mem_compl, Finset.mem_union]
-    tauto
+    refine hcompl ?_ (by ac_rfl)
+    rw [Finset.disjoint_union_left, Finset.disjoint_union_right, Finset.disjoint_union_right]
+    exact ⟨⟨hXU, hXY⟩, hUV.symm, hYV.symm⟩
   have hc₂ : (X ∪ (Y ∪ V))ᶜ = U := by
-    ext v
-    have := hmem v
-    have h₁ : v ∈ X → v ∉ U := fun h ↦ Finset.disjoint_left.mp hXU h
-    have h₂ : v ∈ U → v ∉ Y := fun h ↦ Finset.disjoint_left.mp hUY h
-    have h₃ : v ∈ U → v ∉ V := fun h ↦ Finset.disjoint_left.mp hUV h
-    simp only [Finset.mem_compl, Finset.mem_union]
-    tauto
+    refine hcompl ?_ (by ac_rfl)
+    rw [Finset.disjoint_union_left, Finset.disjoint_union_left]
+    exact ⟨hXU, hUY.symm, hUV.symm⟩
   have hc₃ : (Y ∪ V)ᶜ = X ∪ U := by
-    ext v
-    have := hmem v
-    have h₁ : v ∈ X → v ∉ Y := fun h ↦ Finset.disjoint_left.mp hXY h
-    have h₂ : v ∈ X → v ∉ V := fun h ↦ Finset.disjoint_left.mp hXV h
-    have h₃ : v ∈ U → v ∉ Y := fun h ↦ Finset.disjoint_left.mp hUY h
-    have h₄ : v ∈ U → v ∉ V := fun h ↦ Finset.disjoint_left.mp hUV h
-    simp only [Finset.mem_compl, Finset.mem_union]
-    tauto
+    refine hcompl ?_ (by ac_rfl)
+    rw [Finset.disjoint_union_left, Finset.disjoint_union_right, Finset.disjoint_union_right]
+    exact ⟨⟨hXY.symm, hUY.symm⟩, hXV.symm, hUV.symm⟩
   have e₁ : ManyBody.regionEntropy ψ (X ∪ V) = ManyBody.regionEntropy ψ (U ∪ Y) := by
     rw [← hc₁, ManyBody.regionEntropy_compl]
   have e₂ : ManyBody.regionEntropy ψ (X ∪ (Y ∪ V)) = ManyBody.regionEntropy ψ U := by

@@ -174,8 +174,8 @@ theorem le_of_lindbladUhlmann {Δ l ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hl : 0 ≤
   have hlogε : Real.log ε = Real.log C₁ - l / ξ' := by
     rw [hεdef, Real.log_mul hC₀.ne' (Real.exp_pos _).ne', Real.log_exp]; ring
   have hlogC : -1 < Real.log C₁ := by
-    have h2 : Real.log (1 / 2) < Real.log C₁ := Real.log_lt_log (by norm_num) (by linarith only [
-        hC₁])
+    have h2 : Real.log (1 / 2) < Real.log C₁ := Real.log_lt_log (by norm_num) (by
+        linarith only [hC₁])
     have : Real.log (1 / 2) = -Real.log 2 := by rw [one_div, Real.log_inv]
     linarith only [Real.log_two_lt_d9, h2, this]
   have ht : 0 ≤ l / ξ' := div_nonneg hl hξ'.le

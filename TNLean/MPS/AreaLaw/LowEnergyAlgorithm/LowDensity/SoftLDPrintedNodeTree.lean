@@ -244,8 +244,8 @@ theorem exists_soft_ld_printed_node_tree_failure_le :
   refine ⟨N, W, hN, hWbond, hpre, ?_⟩
   intro F Etree Btree Dref
   have hGmono {u v : ℝ} (huv : u ≤ v) : G u ≤ G v :=
-    Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues (by linarith only [
-        config, hRaw, huv])
+    Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues (by
+        linarith only [config, hRaw, huv])
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
   obtain ⟨hBtree, hlogBtree, hDref, hlogDref, hUref⟩ :=
     htreeRef K' hKK' etaLD hLD L q w (by omega) hw Φ h0 h1

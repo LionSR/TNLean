@@ -590,8 +590,8 @@ theorem _root_.ManyBody.DomainInteraction.mutualInformation_le_of_logarithmic_se
   let n := ⌈w + 1⌉₊
   have hnlo : w + 1 ≤ (n : ℝ) := Nat.le_ceil _
   have hnhi : (n : ℝ) < w + 2 := by
-    simpa only [add_assoc, one_add_one_eq_two] using Nat.ceil_lt_add_one (by linarith only [
-        hw] : 0 ≤ w + 1)
+    simpa only [add_assoc, one_add_one_eq_two] using Nat.ceil_lt_add_one (by
+        linarith only [hw] : 0 ≤ w + 1)
   let N := fun (j : ℕ) (S : Finset (Fin Λ.card)) ↦
     S.biUnion (fun x ↦ ManyBody.graphBall (lineDomainGraph Λ) x j)
   let D := N n T
