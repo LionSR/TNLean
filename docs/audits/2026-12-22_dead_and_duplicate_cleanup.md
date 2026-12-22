@@ -17,7 +17,7 @@
   names of two QICLean definitions; it compiles again, as do the other three archive modules.
 - Comments and notes were brought into line with the present modules; see the section on stale
   references.
-- Net change in Lean sources: 984 files, +16,072/−16,599 lines, a reduction of 527.
+- Net change in Lean sources: 988 files, +16,095/−16,601 lines, a reduction of 506.
 
 ## Weakened hypotheses
 
@@ -151,6 +151,14 @@ Passages whose content was out of date were rewritten or removed:
   `IntersectionProperty.lean` and `WrappingWindow.lean` each described results on quantum
   Wielandt theory as inputs, although the proofs do not use them. One of the descriptions was
   false: strong irreducibility does not imply injectivity at length one.
+
+## Headers and broad imports
+
+- `BondPadding.lean`, `FundamentalTheoremGates.lean`, `FundamentalTheoremGatesBlocked.lean` and
+  `FundamentalTheoremLetters.lean` in `TNLean/MPS/MPU/` had no copyright header, which the header
+  linter reports as a warning. They now carry the header of the neighbouring files.
+- `TNLean/PEPS/AreaLaw/Collar/Defs.lean` imported all of Mathlib and now imports the two modules
+  it uses. `FiniteWordCompression.lean` no longer imports `Mathlib.Tactic`.
 
 ## Kept although unused
 
