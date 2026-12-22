@@ -769,15 +769,14 @@ theorem not_exists_depthOne_conj_plaquetteProjector {d : ℕ} [NeZero d] (hd : 2
       _ = 1 := hsq
   have hω_one (v : TorusVertex w h) : (∑ r : Fin 3 → Fin d, ‖ω v r‖ ^ 2) = 1 :=
     eq_one_of_prod_eq_one (fun _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) hω_le hω_prod_one v
-  have hU_zero (v : TorusVertex w h) (α : Fin 4 → Fin d) :
-      U v α 0 = (if α 0 = 0 then 1 else 0) * ω v (Fin.tail α) :=
-    apply_zero_eq_of_sum_norm_sq (hU_mul v) (hω_one v) α
   let φ (v : TorusVertex w h) (s : Fin d) : (Fin 4 → Fin d) → ℂ :=
     (U v)ᴴ *ᵥ fun α ↦ (if α 0 = s then 1 else 0) * ω v (Fin.tail α)
   have hφ_zero (v : TorusVertex w h) : φ v 0 = Pi.single (0 : Fin 4 → Fin d) 1 := by
     have hcol : U v *ᵥ Pi.single (0 : Fin 4 → Fin d) 1 =
         fun α ↦ (if α 0 = 0 then 1 else 0) * ω v (Fin.tail α) :=
-      funext fun α ↦ by rw [Matrix.mulVec_single_one]; exact hU_zero v α
+      funext fun α ↦ by
+        rw [Matrix.mulVec_single_one]
+        exact apply_zero_eq_of_sum_norm_sq (hU_mul v) (hω_one v) α
     dsimp only [φ]; rw [← hcol, Matrix.mulVec_mulVec, hU_mul v, Matrix.one_mulVec]
   have hφ_ne_zero (v : TorusVertex w h) (s : Fin d) : ∃ τ : Fin 4 → Fin d, φ v s τ ≠ 0 := by
     by_contra hall; push Not at hall
@@ -885,8 +884,9 @@ theorem not_exists_depthOne_conj_plaquetteProjector {d : ℕ} [NeZero d] (hd : 2
         have h1 := fin2_eq_zero_or_one (kitaevCornerEquiv i₁).1
         have h2 := fin2_eq_zero_or_one (kitaevCornerEquiv i₂).1; tauto
       have hdisj := disjoint_plaquettesOf_tiled_horiz hw3 u i₁ i₂ hbad
-      have h8 := eight_le_plaquetteEnergy_of_disjoint (σ := twoCfg u τ₁ τ₂) hdisj
-        (by simpa [twoCfg] using hi₁) (by simpa [twoCfg, hu_ne.symm] using hi₂)
+      have h8 := eight_le_plaquetteEnergy_of_disjoint (σ := twoCfg u τ₁ τ₂) (p₁ := tile (u, i₁))
+        (p₂ := tile ((u.1 + 1, u.2), i₂)) hdisj (by simpa [twoCfg] using hi₁)
+        (by simpa [twoCfg, hu_ne.symm] using hi₂)
       omega
     obtain ⟨τ₀, hτ₀⟩ := hφ_ne_zero ((0 : ZMod w), (0 : ZMod h)) s₁
     obtain ⟨τ₁, hτ₁⟩ := hφ_ne_zero ((1 : ZMod w), (0 : ZMod h)) s₁
