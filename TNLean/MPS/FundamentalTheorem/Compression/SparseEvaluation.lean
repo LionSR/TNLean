@@ -189,17 +189,29 @@ theorem evalWordR_eq_sparseEvalWord {α : Type*} (A : α → Matrix (Fin D) (Fin
   | cons i w ih => rw [evalWordR, sparseEvalWord, ih, Matrix.mul_eq_sparseMul]
 
 theorem mulTensorR_eq_sparseMulTensor (M : Fin d × Fin d → Matrix (Fin D₁) (Fin D₁) R)
-    (N : Fin d × Fin d → Matrix (Fin D₂) (Fin D₂) R) (ik : Fin d × Fin d) :
-    mulTensorR M N ik = sparseMulTensor M N ik := by
-  ext x y
+    (N : Fin d × Fin d → Matrix (Fin D₂) (Fin D₂) R) :
+    mulTensorR M N = sparseMulTensor M N := by
+  ext ik x y
   rw [sparseMulTensor, ← Matrix.sum_mul_eq_sparseDot, mulTensorR, Matrix.submatrix_apply,
     Matrix.sum_apply]
   rfl
 
+/-- A letter of the bond-space product vanishes when each of its summands has a vanishing
+factor. -/
+theorem mulTensorR_eq_zero {M : Fin d × Fin d → Matrix (Fin D₁) (Fin D₁) R}
+    {N : Fin d × Fin d → Matrix (Fin D₂) (Fin D₂) R} {i k : Fin d}
+    (h : ∀ j, M (i, j) = 0 ∨ N (j, k) = 0) : mulTensorR M N (i, k) = 0 := by
+  have hsum : ∑ j, M (i, j) ⊗ₖ N (j, k) = 0 := Finset.sum_eq_zero fun j _ => by
+    rcases h j with h | h
+    · rw [h, Matrix.zero_kronecker]
+    · rw [h, Matrix.kronecker_zero]
+  rw [mulTensorR, hsum, Matrix.submatrix_zero]
+  rfl
+
 theorem actTensorR_eq_sparseActTensor (M : Fin d × Fin d → Matrix (Fin D₁) (Fin D₁) R)
-    (A : Fin d → Matrix (Fin D₂) (Fin D₂) R) (i : Fin d) :
-    actTensorR M A i = sparseActTensor M A i := by
-  ext x y
+    (A : Fin d → Matrix (Fin D₂) (Fin D₂) R) :
+    actTensorR M A = sparseActTensor M A := by
+  ext i x y
   rw [sparseActTensor, ← Matrix.sum_mul_eq_sparseDot, actTensorR, Matrix.submatrix_apply,
     Matrix.sum_apply]
   rfl

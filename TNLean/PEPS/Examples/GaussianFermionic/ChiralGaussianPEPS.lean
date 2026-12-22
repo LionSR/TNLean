@@ -335,8 +335,14 @@ private lemma bondCov_template_sq {R : Type*} [CommRing R] {a a' b b' : R}
     (ha : a * a' = 1) (hb : b * b' = 1) :
     (!![0, -a, 0, 0; a', 0, 0, 0; 0, 0, 0, -b; 0, 0, b', 0] : Matrix (Fin 4) (Fin 4) R) ^ 2 =
       -1 := by
+  have ha' : a' * a = 1 := by rw [mul_comm, ha]
+  have hb' : b' * b = 1 := by rw [mul_comm, hb]
+  rw [sq]
   ext i j; fin_cases i <;> fin_cases j <;>
-    simp [sq, Matrix.mul_apply, Fin.sum_univ_four, ha, hb, mul_comm a', mul_comm b']
+    simp only [Matrix.mul_apply, Fin.sum_univ_four, Matrix.of_apply, Matrix.cons_val,
+      Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.neg_apply, Matrix.one_apply, Fin.reduceEq,
+      ite_true, ite_false, mul_zero, zero_mul, add_zero, zero_add, neg_mul, mul_neg, neg_zero,
+      ha, hb, ha', hb']
 
 /-- `chiralBondCov kx ky` is a pure momentum-space covariance matrix (`ωᴴ = -ω`, `ω² = -1`).
 Source: arXiv:1405.0447, lines 202–208, 786, 1030–1033. -/
