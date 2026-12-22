@@ -8,6 +8,7 @@ import QICLean.Algebra.SpinCover.Basic
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.Matrix.Block
+import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import Mathlib.Tactic.LinearCombination
 
 /-!
@@ -45,20 +46,58 @@ def coupling : Matrix (Fin 3 × Fin 2) (Fin 3 × Fin 2) ℂ :=
 def reflection : Matrix (Fin 3 × Fin 2) (Fin 3 × Fin 2) ℂ :=
   (1 / 3 : ℂ) • (1 + (2 : ℂ) • coupling)
 
+/-- The spin-one matrices with Gaussian integer entries. -/
+private def gaussianSpinOne : Fin 3 → Matrix (Fin 3) (Fin 3) GaussianInt
+  | 0 => !![0, 0, 0; 0, 0, ⟨0, -1⟩; 0, ⟨0, 1⟩, 0]
+  | 1 => !![0, 0, ⟨0, 1⟩; 0, 0, 0; ⟨0, -1⟩, 0, 0]
+  | 2 => !![0, ⟨0, -1⟩, 0; ⟨0, 1⟩, 0, 0; 0, 0, 0]
+
+/-- The Pauli matrices with Gaussian integer entries. -/
+private def gaussianPauli : Fin 3 → Matrix (Fin 2) (Fin 2) GaussianInt
+  | 0 => !![0, 1; 1, 0]
+  | 1 => !![0, ⟨0, -1⟩; ⟨0, 1⟩, 0]
+  | 2 => !![1, 0; 0, -1]
+
+/-- The spin coupling with Gaussian integer entries. -/
+private def gaussianCoupling : Matrix (Fin 3 × Fin 2) (Fin 3 × Fin 2) GaussianInt :=
+  Matrix.of fun p q ↦ ∑ k : Fin 3, gaussianSpinOne k p.1 q.1 * gaussianPauli k p.2 q.2
+
+private theorem gaussianCoupling_conjTranspose : gaussianCouplingᴴ = gaussianCoupling := by
+  decide +kernel
+
+private theorem gaussianCoupling_sq :
+    ∀ p q, ∑ r, gaussianCoupling p r * gaussianCoupling r q =
+      2 * (if p = q then 1 else 0) - gaussianCoupling p q := by
+  decide +kernel
+
+private theorem coupling_apply (p q : Fin 3 × Fin 2) :
+    coupling p q = GaussianInt.toComplex (gaussianCoupling p q) := by
+  have hs (k i j : Fin 3) : spinOne k i j = GaussianInt.toComplex (gaussianSpinOne k i j) := by
+    fin_cases k <;> fin_cases i <;> fin_cases j <;>
+      simp [spinOne, gaussianSpinOne, GaussianInt.toComplex_def]
+  have hp (k : Fin 3) (i j : Fin 2) :
+      SpinCover.pauli k i j = GaussianInt.toComplex (gaussianPauli k i j) := by
+    fin_cases k <;> fin_cases i <;> fin_cases j <;>
+      simp [gaussianPauli, GaussianInt.toComplex_def]
+  simp only [coupling, gaussianCoupling, Matrix.sum_apply, Matrix.of_apply, map_sum, map_mul,
+    ← hs, ← hp]
+  rfl
+
 /-- The spin coupling is Hermitian. -/
 theorem coupling_conjTranspose : couplingᴴ = coupling := by
-  ext ⟨i, j⟩ ⟨k, l⟩
-  fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-    simp [coupling, spinOne, SpinCover.pauli, Matrix.conjTranspose_apply,
-      Fin.sum_univ_three]
+  ext p q
+  have h : star (gaussianCoupling q p) = gaussianCoupling p q :=
+    congrFun (congrFun gaussianCoupling_conjTranspose p) q
+  rw [Matrix.conjTranspose_apply, coupling_apply, coupling_apply, ← h, GaussianInt.toComplex_star]
+  rfl
 
 /-- The spin coupling satisfies its quadratic minimal-polynomial identity. -/
 theorem coupling_sq : coupling * coupling = (2 : ℂ) • 1 - coupling := by
-  ext ⟨i, j⟩ ⟨k, l⟩
-  fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-    norm_num [coupling, spinOne, SpinCover.pauli, Matrix.mul_apply,
-      Fintype.sum_prod_type, Fin.sum_univ_three, Fin.sum_univ_two,
-      Matrix.kronecker_apply, Matrix.one_apply, Complex.I_mul_I]
+  ext p q
+  have h := congrArg GaussianInt.toComplex (gaussianCoupling_sq p q)
+  simp only [map_sum, map_mul, map_sub, ← coupling_apply, apply_ite GaussianInt.toComplex,
+    map_one, map_zero, map_ofNat] at h
+  rw [Matrix.mul_apply, h, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
 
 /-- The bipartite reflection is unitary. -/
 theorem reflection_mem_unitaryGroup :
@@ -75,6 +114,16 @@ theorem reflection_mem_unitaryGroup :
 /-- A scalar matrix plus an arbitrary complex skew-symmetric three-dimensional matrix. -/
 def scalarSkew (a : ℂ) (v : Fin 3 → ℂ) : Matrix (Fin 3) (Fin 3) ℂ :=
   !![a, -v 2, v 1; v 2, a, -v 0; -v 1, v 0, a]
+
+private theorem scalarSkew_zero (a : ℂ) : scalarSkew a 0 = a • 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [scalarSkew]
+
+private theorem spinOne_eq_scalarSkew (k : Fin 3) :
+    spinOne k = scalarSkew 0 (fun j ↦ if j = k then Complex.I else 0) := by
+  ext i j
+  fin_cases k <;> fin_cases i <;> fin_cases j <;> simp [scalarSkew, spinOne]
+
 /-- The skew coefficient vector is an eigenvector of the scalar-plus-skew matrix. -/
 theorem scalarSkew_mulVec (a : ℂ) (v : Fin 3 → ℂ) : scalarSkew a v *ᵥ v = a • v := by
   ext i
@@ -97,7 +146,7 @@ theorem eq_zero_of_scalarSkew_mem_unitaryGroup (a : ℂ) (v : Fin 3 → ℂ)
   have hrel : (Complex.normSq a - 1) *
       (Complex.normSq (v 0) + Complex.normSq (v 1) + Complex.normSq (v 2)) = 0 := by
     simp only [Complex.normSq_apply]
-    nlinarith [hic]
+    linear_combination hic
   have hgram := Matrix.mem_unitaryGroup_iff'.mp h
   have h00 := congrArg Complex.re (congrFun (congrFun hgram 0) 0)
   have h11 := congrArg Complex.re (congrFun (congrFun hgram 1) 1)
@@ -137,6 +186,11 @@ def scalarSkewLinearMap : (ℂ × (Fin 3 → ℂ)) →ₗ[ℂ] Matrix (Fin 3) (F
     ext i j
     fin_cases i <;> fin_cases j <;> simp [scalarSkew]
 
+private theorem spinOne_eq_map (k : Fin 3) :
+    spinOne k = scalarSkewLinearMap (0, Pi.single k Complex.I) := by
+  rw [spinOne_eq_scalarSkew]
+  exact congrArg (scalarSkew 0) (funext fun j ↦ (Pi.single_apply k Complex.I j).symm)
+
 /-- The left operator space of the spin-one/spin-half reflection. -/
 def leftOperatorSpace : Submodule ℂ (Matrix (Fin 3) (Fin 3) ℂ) := scalarSkewLinearMap.range
 
@@ -147,16 +201,11 @@ theorem eq_smul_one_of_mem_leftOperatorSpace_of_unitary (X : Matrix (Fin 3) (Fin
   obtain ⟨⟨a, v⟩, h⟩ := hX
   change scalarSkew a v = X at h
   have hv := eq_zero_of_scalarSkew_mem_unitaryGroup a v (h ▸ hu)
-  refine ⟨a, ?_⟩
-  rw [← h, hv]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [scalarSkew]
+  exact ⟨a, by rw [← h, hv, scalarSkew_zero]⟩
 
 /-- The first Cartesian spin matrix belongs to the left operator space. -/
 theorem spinOne_zero_mem_leftOperatorSpace : spinOne 0 ∈ leftOperatorSpace := by
-  refine ⟨⟨0, ![Complex.I, 0, 0]⟩, ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [scalarSkewLinearMap, scalarSkew, spinOne]
+  exact ⟨_, (spinOne_eq_map 0).symm⟩
 
 /-- The left operator space is not spanned by its unitary matrices. -/
 theorem leftOperatorSpace_not_spanned_by_unitaries :
@@ -180,6 +229,21 @@ def paddedScalarSkew (a : ℂ) (v : Fin 3 → ℂ) : Matrix (Fin 4) (Fin 4) ℂ 
   !![a / 3, -v 2, v 1, 0; v 2, a / 3, -v 0, 0;
     -v 1, v 0, a / 3, 0; 0, 0, 0, a]
 
+private theorem paddedScalarSkew_castSucc_castSucc (a : ℂ) (v : Fin 3 → ℂ) (i j : Fin 3) :
+    paddedScalarSkew a v i.castSucc j.castSucc = scalarSkew (a / 3) v i j := by
+  fin_cases i <;> fin_cases j <;> rfl
+
+private theorem paddedScalarSkew_castSucc_last (a : ℂ) (v : Fin 3 → ℂ) (i : Fin 3) :
+    paddedScalarSkew a v i.castSucc 3 = 0 := by
+  fin_cases i <;> rfl
+
+private theorem paddedScalarSkew_last_castSucc (a : ℂ) (v : Fin 3 → ℂ) (j : Fin 3) :
+    paddedScalarSkew a v 3 j.castSucc = 0 := by
+  fin_cases j <;> rfl
+
+private theorem paddedScalarSkew_last_last (a : ℂ) (v : Fin 3 → ℂ) :
+    paddedScalarSkew a v 3 3 = a := rfl
+
 /-- No matrix in the padded scalar-plus-skew operator space is unitary. -/
 theorem paddedScalarSkew_not_mem_unitaryGroup (a : ℂ) (v : Fin 3 → ℂ) :
     paddedScalarSkew a v ∉ unitaryGroup (Fin 4) ℂ := by
@@ -189,10 +253,11 @@ theorem paddedScalarSkew_not_mem_unitaryGroup (a : ℂ) (v : Fin 3 → ℂ) :
     rw [mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose]
     ext i j
     have hij := congrFun (congrFun hg i.castSucc) j.castSucc
-    fin_cases i <;> fin_cases j <;>
-      simpa [paddedScalarSkew, scalarSkew, Matrix.star_eq_conjTranspose,
-        Matrix.conjTranspose_apply, Matrix.mul_apply, Fin.sum_univ_three,
-        Fin.sum_univ_four] using hij
+    rw [Matrix.star_eq_conjTranspose, Matrix.mul_apply, Fin.sum_univ_castSucc] at hij
+    simp only [Matrix.conjTranspose_apply, paddedScalarSkew_castSucc_castSucc,
+      show Fin.last 3 = 3 from rfl, paddedScalarSkew_last_castSucc, mul_zero, add_zero,
+      Matrix.one_apply, Fin.castSucc_inj] at hij
+    simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply] using hij
   have hv := eq_zero_of_scalarSkew_mem_unitaryGroup (a / 3) v ht
   have h00 := congrArg Complex.re (congrFun (congrFun hg 0) 0)
   have h33 := congrArg Complex.re (congrFun (congrFun hg 3) 3)
@@ -233,6 +298,10 @@ theorem not_mem_unitaryGroup_of_mem_qubitLeftOperatorSpace
 def paddedSpinOne (k : Fin 3) : Matrix (Fin 4) (Fin 4) ℂ :=
   paddedScalarSkew 0 (fun j => if j = k then Complex.I else 0)
 
+private theorem paddedSpinOne_eq_map (k : Fin 3) :
+    paddedSpinOne k = paddedScalarSkewLinearMap (0, Pi.single k Complex.I) :=
+  congrArg (paddedScalarSkew 0) (funext fun j ↦ (Pi.single_apply k Complex.I j).symm)
+
 /-- The three-qubit reflection obtained by adjoining an identity sector. -/
 def qubitReflection : Matrix (Fin 4 × Fin 2) (Fin 4 × Fin 2) ℂ :=
   (paddedScalarSkew 1 0).kronecker 1 + (2 / 3 : ℂ) •
@@ -258,23 +327,30 @@ theorem qubitReflection_mem_unitaryGroup :
   have hm : reindex e.symm e.symm qubitReflection =
       fromBlocks reflection 0 0 (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
     ext a b
-    rcases a with ⟨i, j⟩ | j <;> rcases b with ⟨k, l⟩ | l
-    · fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-        simp [qubitReflection, paddedSpinOne, paddedScalarSkew, reflection, coupling,
-          spinOne, SpinCover.pauli, e, f, Matrix.reindex_apply, Matrix.fromBlocks,
-          Equiv.ofBijective, Fin.castSucc, Fin.sum_univ_three] <;> ring
-    · fin_cases i <;> fin_cases j <;> fin_cases l <;>
-        simp [qubitReflection, paddedSpinOne, paddedScalarSkew, e, f,
-          Matrix.reindex_apply, Matrix.fromBlocks, Equiv.ofBijective, Fin.castSucc,
-          SpinCover.pauli, Fin.sum_univ_three]
-    · fin_cases j <;> fin_cases k <;> fin_cases l <;>
-        simp [qubitReflection, paddedSpinOne, paddedScalarSkew, e, f,
-          Matrix.reindex_apply, Matrix.fromBlocks, Equiv.ofBijective, Fin.castSucc,
-          SpinCover.pauli, Fin.sum_univ_three]
-    · fin_cases j <;> fin_cases l <;>
-        simp [qubitReflection, paddedSpinOne, paddedScalarSkew, e, f,
-          Matrix.reindex_apply, Matrix.fromBlocks, Equiv.ofBijective, Fin.castSucc,
-          SpinCover.pauli, Fin.sum_univ_three]
+    have hsub : reindex e.symm e.symm qubitReflection a b = qubitReflection (f a) (f b) := rfl
+    have happly (i k : Fin 4) (j l : Fin 2) : qubitReflection (i, j) (k, l) =
+        paddedScalarSkew 1 0 i k * (1 : Matrix (Fin 2) (Fin 2) ℂ) j l +
+          (2 / 3 : ℂ) * ∑ m, paddedSpinOne m i k * SpinCover.pauli m j l := by
+      simp only [qubitReflection, Matrix.add_apply, Matrix.smul_apply, Matrix.sum_apply,
+        smul_eq_mul]
+      rfl
+    rw [hsub]
+    rcases a with ⟨i, j⟩ | j <;> rcases b with ⟨k, l⟩ | l <;>
+      simp only [f, Sum.elim_inl, Sum.elim_inr, happly, fromBlocks_apply₁₁, fromBlocks_apply₁₂,
+        fromBlocks_apply₂₁, fromBlocks_apply₂₂, Matrix.zero_apply, paddedSpinOne,
+        paddedScalarSkew_castSucc_castSucc, paddedScalarSkew_castSucc_last,
+        paddedScalarSkew_last_castSucc, paddedScalarSkew_last_last, zero_mul, one_mul,
+        Finset.sum_const_zero, mul_zero, add_zero]
+    have hone : (1 : Matrix (Fin 3 × Fin 2) (Fin 3 × Fin 2) ℂ) (i, j) (k, l) =
+        (1 : Matrix (Fin 3) (Fin 3) ℂ) i k * (1 : Matrix (Fin 2) (Fin 2) ℂ) j l := by
+      rw [← one_kronecker_one]
+      rfl
+    have hc : coupling (i, j) (k, l) = ∑ m, spinOne m i k * SpinCover.pauli m j l := by
+      rw [coupling, Matrix.sum_apply]
+      rfl
+    simp only [zero_div, ← spinOne_eq_scalarSkew, scalarSkew_zero, reflection, Matrix.smul_apply,
+      Matrix.add_apply, smul_eq_mul, hone, hc]
+    ring
   have hu : reindex e.symm e.symm qubitReflection ∈ unitaryGroup _ ℂ := hm.symm ▸ hd
   have hu' := reindex_mem_unitaryGroup e _ hu
   simpa using hu'
@@ -409,14 +485,10 @@ theorem reflection_schmidt_rank_and_leftSpace :
   · norm_num
   · exact mul_ne_zero (by norm_num) Complex.I_ne_zero
   have hscalar : scalarSkewLinearMap (1 / 3, 0) =
-      (1 / 3 : ℂ) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [scalarSkewLinearMap, scalarSkew]
+      (1 / 3 : ℂ) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := scalarSkew_zero _
   have hspin (k : Fin 3) : scalarSkewLinearMap (0, Pi.single k ((2 / 3) * Complex.I)) =
       (2 / 3 : ℂ) • spinOne k := by
-    ext i j
-    fin_cases k <;> fin_cases i <;> fin_cases j <;>
-      norm_num [scalarSkewLinearMap, scalarSkew, spinOne, Pi.single_apply, smul_eq_mul]
+    rw [spinOne_eq_map, ← map_smul, Prod.smul_mk, smul_zero, ← Pi.single_smul', smul_eq_mul]
   simp only [reflection, coupling, hscalar, hspin, smul_kronecker, one_kronecker_one, smul_add,
     smul_smul, Finset.smul_sum]
   norm_num
@@ -435,10 +507,7 @@ theorem qubitReflection_schmidt_rank_and_leftSpace :
   · exact mul_ne_zero (by norm_num) Complex.I_ne_zero
   have hspin (k : Fin 3) : paddedScalarSkewLinearMap (0, Pi.single k ((2 / 3) * Complex.I)) =
       (2 / 3 : ℂ) • paddedSpinOne k := by
-    ext i j
-    fin_cases k <;> fin_cases i <;> fin_cases j <;>
-      norm_num [paddedScalarSkewLinearMap, paddedScalarSkew, paddedSpinOne, Pi.single_apply,
-        smul_eq_mul]
+    rw [paddedSpinOne_eq_map, ← map_smul, Prod.smul_mk, smul_zero, ← Pi.single_smul', smul_eq_mul]
   simp only [qubitReflection, hspin, smul_kronecker, Finset.smul_sum]
   rfl
 
