@@ -113,7 +113,8 @@ theorem orthogonal_of_isOrthogonalProjection_sum_eq_one {ι : Type*} [Fintype ι
   have hre_sum : ∑ k ∈ Finset.univ.erase i,
       (Matrix.trace ((P k * P i)ᴴ * (P k * P i))).re = 0 := by
     have := congrArg Complex.re htr
-    simpa [Complex.re_sum] using this
+    simpa only [Matrix.conjTranspose_mul, Finset.mem_univ, Finset.sum_erase_eq_sub, Complex.sub_re,
+      Complex.re_sum, Complex.zero_re] using this
   have hterm := (Finset.sum_eq_zero_iff_of_nonneg hnonneg).mp hre_sum j
     (Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩)
   have hzero : P j * P i = 0 := by
@@ -360,7 +361,7 @@ theorem isNBlkInjective_succ_of_cyclicSector_ne {α : Type*} {D m : ℕ} [NeZero
     · intro M₁ M₂ _ _ h₁ h₂
       simpa [Matrix.mul_add, Matrix.add_mul] using Submodule.add_mem _ h₁ h₂
     · intro c M₁ _ h₁
-      simpa [Matrix.mul_smul, Matrix.smul_mul] using Submodule.smul_mem _ c h₁
+      simpa only [Matrix.mul_smul, Matrix.smul_mul] using Submodule.smul_mem _ c h₁
   -- Step 2: Left-spanning and right-spanning of transition vectors from sector `u₀` to sector `u`.
   have hLeftSpan : Submodule.span ℂ {y : Fin (dim u) → ℂ |
       ∃ (w₁ : Fin r → α) (x : Fin (dim u₀) → ℂ), L w₁ *ᵥ x = y} = ⊤ := by

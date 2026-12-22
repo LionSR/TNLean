@@ -484,8 +484,10 @@ theorem multRegOpenNet_renorm {V FV E FE B FB : Type*}
         if s v = ι (fun j ↦ ((openLegConfig legC twC η β v j).1.1⁻¹ *
             (openLegConfig legC twC η β v j).2.1, (openLegConfig legC twC η β v j).2.2))
         then 1 else 0 from fun v ↦ by
-      simpa [U, lam, Matrix.mul_apply, multRegTwoByTwoBlockMatrix,
-        multRegTwoByTwoEmbeddedSurplusMatrix, mul_assoc] using
+      simpa only [mul_assoc, Nat.cast_nonneg, Real.sqrt_mul, pow_succ_nonneg, Complex.ofReal_mul,
+        mul_ite, mul_one, mul_zero, multRegTwoByTwoBlockMatrix, Matrix.mul_apply, Matrix.of_apply,
+        multRegTwoByTwoEmbeddedSurplusMatrix, Fin.isValue, Matrix.smul_apply, Fin.cons_succ,
+        Fin.cons_zero, smul_eq_mul, U, lam] using
         congrFun (congrFun hU (Fin.cons (σc v) (s v))) (openLegConfig legC twC η β v),
       Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.prod_boole,
       ← funext_iff]
@@ -716,17 +718,21 @@ theorem multRegTwoByTwoRenormUnitary_torus [Fintype P] [DecidableEq P]
         have h1 : kitaevDoubleCoordinateEquiv n (u, 1) = 0 := by
           rw [← sub_add_cancel (kitaevDoubleCoordinateEquiv n (u, 1)) 1, doubleCoord_sub1, h0]
         have h2 : kitaevDoubleCoordinateEquiv n (0, 0) = 0 := by
-          simp [kitaevDoubleCoordinateEquiv,
-            show finProdFinEquiv ((0 : Fin n), (0 : Fin 2)) = 0 from
-              Fin.ext (by simp [finProdFinEquiv])]
+          simp only [kitaevDoubleCoordinateEquiv, RingEquiv.toEquiv_eq_coe, Fin.isValue,
+            Equiv.trans_apply, Equiv.prodCongr_apply, RingEquiv.coe_coe_toEquiv_symm,
+            Equiv.coe_refl, Prod.map_apply, map_zero, id_eq,
+            show finProdFinEquiv ((0 : Fin n), (0 : Fin 2)) = 0 from Fin.ext (by simp [finProdFinEquiv]),
+            EquivLike.coe_coe]
         exact one_ne_zero (congrArg Prod.snd
           ((kitaevDoubleCoordinateEquiv n).injective (h1.trans h2.symm)))
       fin_cases k <;> fin_cases j <;>
-        simp [twoByTwoSiteLegs, openLegConfig, multRegTorusLegEquiv, torusClosedTwist,
-          openNetBondPackEquiv, torusFineBondEquiv, hR0, hR1, hR2, hR3, doubleCoord_sub0,
-          doubleCoord_sub1, ht0, kitaevDoubleCoordinateEquiv_seam,
-          kitaevPeriodicTilingEquiv_symm_double, HSMul.hSMul, SMul.smul, multRegPairAct,
-          multRegAct]
+        simp only [openLegConfig, multRegTorusLegEquiv, Fin.isValue, Equiv.symm_mk, Fin.zero_eta,
+          hR0, Equiv.coe_fn_mk, HSMul.hSMul, SMul.smul, multRegAct, torusClosedTwist,
+          kitaevDoubleCoordinateEquiv_seam, true_and, openNetBondPackEquiv, torusFineBondEquiv,
+          kitaevPeriodicTilingEquiv_symm_double, one_ne_zero, ↓reduceIte, ite_mul, one_mul,
+          twoByTwoSiteLegs, multRegPairAct, sub_add_cancel, Matrix.cons_val', Matrix.cons_val_zero,
+          Matrix.cons_val_fin_one, Fin.mk_one, Matrix.cons_val_one, Fin.reduceFinMk,
+          doubleCoord_sub1, Matrix.cons_val, ht0, Prod.mk.eta, hR1, doubleCoord_sub0, hR2, hR3]
   exact ⟨hfwd, Uren.injective <| by
     rw [LinearIsometryEquiv.apply_symm_apply, map_smul, hfwd, smul_smul,
       inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul]⟩

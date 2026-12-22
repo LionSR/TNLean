@@ -196,7 +196,11 @@ theorem posSemidef_overlappingBlockSqrt (q : ℕ) : (overlappingBlockSqrt q).Pos
           vecMulVec ![1, -1] (star ![1, -1]) := by
     ext e e'
     fin_cases e <;> fin_cases e' <;>
-      simp [overlappingBlockSqrt, vecMulVec, overlappingBlockU, overlappingBlockV] <;> ring
+      simp only [overlappingBlockSqrt, overlappingBlockU, ofReal_div, ofReal_add, ofReal_ofNat,
+        overlappingBlockV, ofReal_sub, Fin.zero_eta, Fin.isValue, of_apply, cons_val',
+        cons_val_zero, cons_val_fin_one, Nat.succ_eq_add_one, Nat.reduceAdd, vecMulVec,
+        Pi.star_apply, RCLike.star_def, smul_of, Matrix.add_apply, Pi.smul_apply, one_mul, map_one,
+        smul_eq_mul, mul_one, Fin.mk_one, cons_val_one, map_neg, mul_neg, neg_mul, neg_neg] <;> ring
   rw [h]
   exact ((posSemidef_vecMulVec_self_star _).smul
       (Complex.zero_le_real.mpr (by positivity))).add

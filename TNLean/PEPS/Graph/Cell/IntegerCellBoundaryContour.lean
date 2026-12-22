@@ -286,7 +286,7 @@ private theorem sum_dart_indicator {A : Finset (ℤ × ℤ)} (I : BoundaryDart A
         intro d hd
         have hne : d.val ≠ (a, j) := fun he => hd (Subtype.ext he)
         simp only [hne, ite_false])
-    simpa using he
+    simpa only [Finset.univ_eq_attach, ↓reduceIte] using he
   · rw [dartWeight, dite_eq_right h]
     apply Finset.sum_eq_zero
     intro d _

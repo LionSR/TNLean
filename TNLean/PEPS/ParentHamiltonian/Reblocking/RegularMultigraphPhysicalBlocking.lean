@@ -866,7 +866,7 @@ theorem exists_regularMultigraphPhysicalSupportIsometry_coherent {ι : Type*} [F
     (Finset.prod_pos fun e _ => Real.sqrt_pos.mpr (by positivity))
   have hrc : (r : ℂ) = (∏ v, (Real.sqrt (c v) : ℂ)) *
       ∏ e : Edge, (Real.sqrt ((Fintype.card G : ℝ) ^ Fintype.card (K e)) : ℂ) := by
-    simp [r]
+    simp only [Complex.ofReal_mul, Complex.ofReal_prod, r]
   refine LinearIsometry.coherent_physicalStateProduct I
     (fun i => ⟨WithLp.toLp 2 (network tail head (fun e => G × (K e → G)) A
         (fun e => regularBundleMatrix (K e) (H i e))),

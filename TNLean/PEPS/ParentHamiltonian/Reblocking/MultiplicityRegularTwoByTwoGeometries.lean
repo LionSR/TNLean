@@ -517,7 +517,8 @@ private theorem multRegOpenRect_gram_and_dim [Fintype P] (w h : ℕ) [NeZero w] 
         | zero => rfl
         | succ n ih =>
           have hs : q (⟨0, hw⟩, ⟨n, by omega⟩) = q (⟨0, hw⟩, ⟨n + 1, hy⟩) := by
-            simpa [openRectLegEquiv] using hq (Sum.inr (⟨0, hw⟩, ⟨n, by omega⟩))
+            simpa only [Fin.mk_zero', openRectLegEquiv, Fin.isValue, Fin.val_pos_iff,
+              Equiv.coe_fn_mk, one_mul, mul_one] using hq (Sum.inr (⟨0, hw⟩, ⟨n, by omega⟩))
           exact hs.symm.trans (ih (by omega))
       have hxy (x : ℕ) (hx : x < w) (y : Fin h) : q (⟨x, hx⟩, y) = q (⟨0, hw⟩, y) := by
         induction x with

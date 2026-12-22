@@ -306,7 +306,8 @@ theorem norm_character_div_finrank_sq_eq_one_iff (σ : Representation ℂ G H) [
     have htr := character_defect_trace_eq σ hσ k
     rw [h1, sub_self, mul_zero, Complex.ofReal_zero] at htr
     exact ⟨_, sub_eq_zero.mp ((LinearMap.toMatrix b b).injective
-      (by simpa [b] using Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp htr))⟩
+      (by simpa only [map_sub, map_smul, LinearMap.toMatrix_one, map_zero,
+         b] using Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp htr))⟩
   · rintro ⟨c, hc⟩
     have hdiv : σ.character k / (Module.finrank ℂ H : ℂ) = c := by
       rw [show σ.character k = c * (Module.finrank ℂ H : ℂ) by
@@ -336,7 +337,8 @@ theorem norm_character_div_finrank_sq_eq_one_of_finrank_eq_one (σ : Representat
       let b := Module.finBasisOfFinrankEq ℂ H h1
       refine ⟨b.repr (σ k (b 0)) 0, b.ext fun i => ?_⟩
       obtain rfl : i = 0 := Subsingleton.elim i 0
-      simpa [Fin.sum_univ_one] using (b.sum_repr (σ k (b 0))).symm
+      simpa only [Fin.isValue, LinearMap.smul_apply, one_apply_eq_self, Finset.univ_unique,
+        Fin.default_eq_zero, Finset.sum_singleton] using (b.sum_repr (σ k (b 0))).symm
   exact ⟨hp, by nlinarith [norm_nonneg (σ.character k), (by simpa [h1] using hp :
     ‖σ.character k‖ ^ 2 = 1)]⟩
 

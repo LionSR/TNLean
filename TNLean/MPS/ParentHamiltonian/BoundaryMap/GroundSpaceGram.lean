@@ -22,6 +22,14 @@ the Choi matrix of the iterated transfer map.
 
 open scoped Matrix
 
+/-- Scalar multiplication is continuous on complex Euclidean spaces. Every use of
+`LinearMap.toContinuousLinearMap` between Euclidean spaces asks for this fact; stated once
+with high priority, it is found at once instead of after a long search. -/
+instance (priority := high) EuclideanSpace.continuousSMul_complex {ι : Type*} [Finite ι] :
+    ContinuousSMul ℂ (EuclideanSpace ℂ ι) :=
+  have := Fintype.ofFinite ι
+  inferInstance
+
 namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
