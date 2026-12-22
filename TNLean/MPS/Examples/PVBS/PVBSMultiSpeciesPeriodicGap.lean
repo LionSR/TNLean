@@ -271,7 +271,8 @@ private theorem sum_wtSq_first_site_le (q : Fin n → ℂ) (hq1 : ∀ i, ‖q i�
     _ ≤ (B * (r ^ 2) ^ (N - 1)) * pvbsPartitionFn q N S :=
         mul_le_mul (mul_le_mul (norm_pow_le_pvbsBoundaryScale q b) hr_le
           (by positivity) (pvbsBoundaryScale_pos q).le)
-          hZ (mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q N _)) (by positivity)
+          hZ (mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q N _))
+          (mul_nonneg (pvbsBoundaryScale_pos q).le (by positivity))
 
 open Classical in
 /-- The weight carried by a species with `‖q b‖ < 1` at the last site is exponentially small. -/
@@ -548,7 +549,9 @@ theorem exists_closingBond_lower_bound_pvbsMultiOpenGroundState {q : Fin n → �
     have hpart : pvbsPartitionFn q N S ≤ MR + M0' := by
       have h := pvbsPartitionFn_le_sum_site (q := q) (S := S) (F := S) (G := ∅)
         (fun b hb => .inl hb) eL
-      rwa [Finset.sum_eq_zero (s := univ) (fun σ _ => ite_eq_right (by simp)), add_zero] at h
+      simp only [Finset.notMem_empty, false_and, exists_false, and_false, ↓reduceIte,
+        Finset.sum_const_zero, add_zero] at h
+      exact h
     have hM0'_le : M0' ≤ (1 + D) * MR := by
       have hsw := sum_wtSq_zero_le_of_swap S haS eL (fun x => (‖q a‖⁻¹ ^ 2) ^ (N - 1 - x.val))
         (fun _ => by positivity) fun σ x h0 hx => by
