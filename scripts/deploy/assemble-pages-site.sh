@@ -5,13 +5,9 @@
 # COMPONENTS_DIR may contain:
 #   site-blueprint/  Jekyll-built homepage, blueprint web + PDFs,
 #                    paper-gap PDFs                               (required)
-#   site-docs/       doc-gen4 API docs and paper-gap PDFs         (optional)
+#   site-docs/       doc-gen4 API docs                            (optional)
 #   site-badges/     badge endpoint JSON                          (optional)
 #   site-campaign/   campaign boards, one directory per campaign   (optional)
-#
-# Paper-gap PDFs come from site-blueprint when present: the blueprint job
-# rebuilds them on every push that touches a note, so its copy is at least
-# as fresh as the weekly docgen's site-docs copy, which remains a fallback.
 set -euo pipefail
 
 COMPONENTS="$1"
@@ -45,11 +41,8 @@ else
   echo "::warning::site-docs component missing — deploying without API docs (the next docgen run restores them)"
 fi
 if [ -d "$COMPONENTS/site-blueprint/paper-gaps" ]; then
-  echo "==> Paper-gap PDFs (blueprint component)..."
+  echo "==> Paper-gap PDFs..."
   cp -r "$COMPONENTS/site-blueprint/paper-gaps" "$OUT/paper-gaps"
-elif [ -d "$COMPONENTS/site-docs/paper-gaps" ]; then
-  echo "==> Paper-gap PDFs (docs component)..."
-  cp -r "$COMPONENTS/site-docs/paper-gaps" "$OUT/paper-gaps"
 fi
 
 if [ -d "$COMPONENTS/site-badges" ]; then
@@ -64,7 +57,7 @@ if [ -d "$COMPONENTS/site-campaign" ]; then
   echo "==> Campaign boards..."
   cp -r "$COMPONENTS/site-campaign/." "$OUT/"
 else
-  echo "::warning::site-campaign component missing — deploying without the campaign board (the next hourly run restores it)"
+  echo "::warning::site-campaign component missing — deploying without the campaign board (the next daily run restores it)"
 fi
 
 echo "==> Site assembled at $OUT"

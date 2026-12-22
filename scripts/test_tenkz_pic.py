@@ -35,10 +35,7 @@ sys.path.insert(0, str(_REPO_ROOT / "blueprint/src/Packages"))
 
 import tenkz_pic
 
-_PLACEHOLDER_WORKFLOWS = (
-    _REPO_ROOT / ".github/workflows/blueprint.yml",
-    _REPO_ROOT / ".github/workflows/docgen.yml",
-)
+_PLACEHOLDER_WORKFLOW = _REPO_ROOT / ".github/workflows/blueprint.yml"
 
 # Kernel-surface benchmark bodies (the spec's B1 and B8 subjects respelled
 # onto the load-time kernel surface), with the minimum width (pt) a
@@ -93,11 +90,9 @@ def main() -> int:
     missing_html = tenkz_pic._missing_tools_html(r"\tn{A}")
     sentinel = tenkz_pic.MISSING_SVG_SENTINEL
     assert sentinel in missing_html, "missing-tool HTML lost its stable sentinel"
-    for workflow in _PLACEHOLDER_WORKFLOWS:
-        workflow_text = workflow.read_text(encoding="utf-8")
-        assert f'grep -R "{sentinel}"' in workflow_text, (
-            f"{workflow}: placeholder guard drifted from the renderer sentinel"
-        )
+    assert f'grep -R "{sentinel}"' in _PLACEHOLDER_WORKFLOW.read_text(encoding="utf-8"), (
+        f"{_PLACEHOLDER_WORKFLOW}: placeholder guard drifted from the renderer sentinel"
+    )
     print(f"PASS placeholder sentinel: {sentinel!r}")
 
     chain = tenkz_pic.toolchain()

@@ -1,15 +1,13 @@
-name: Full documentation
+name: API documentation
+
+# The weekly doc-gen4 build. The blueprint, the paper-gap PDFs and the badges
+# are built and published by the nightly pipeline (blueprint.yml).
 
 on:
   schedule:
     # Run weekly on Sunday at 06:00 UTC
     - cron: '0 6 * * 0'
   workflow_dispatch:
-    inputs:
-      ref:
-        description: 'Branch to build docs from (default: main)'
-        required: false
-        default: 'main'
 
 concurrency:
   group: docgen-build
@@ -18,11 +16,18 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  BUILD_CACHE_PATHS: |
+    .lake/build
+    .lake/packages/Gametheory/.lake/build
+    .lake/packages/checkdecls/.lake/build
+    .lake/packages/qiclean/.lake/build
+    .lake/packages/cslib/.lake/build
+
 jobs:
-  build_project:
-    # Pinned: on ubuntu-26.04 Playwright has no chromium and the TeX diagram tools are missing.
-    runs-on: ubuntu-24.04
-    name: Build project and generate docs
+  docs:
+    runs-on: ubuntu-latest
+    name: Build API docs
     timeout-minutes: 330
     steps:
       - name: Cleanup to free disk space
@@ -36,154 +41,47 @@ jobs:
           docker-images: false
           swap-storage: false
 
-      - name: Checkout project
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+
+      # Read only: the nightly build of main saves this cache (nightly.yml).
+      - name: Restore Lean build cache
+        uses: actions/cache/restore@v6
         with:
-          fetch-depth: 0
-          ref: ${{ inputs.ref || 'main' }}
+          path: ${{ env.BUILD_CACHE_PATHS }}
+          key: tnlean-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}
+          restore-keys: |
+            tnlean-build-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
 
       - name: Build project
         uses: leanprover/lean-action@v1
         with:
           build: true
-          # See pr-ci.yml: per-run lake caches evict the main build cache.
+          # Per-run lake caches would evict the main build cache.
           use-github-cache: false
 
-      - name: Install TeX and graphviz
-        uses: texra-ai/lean-env-action/blueprint-system-deps@v1
-        with:
-          cache-suffix: docgen-v3
-          extra-packages: latexmk texlive-science texlive-xetex texlive-fonts-extra texlive-publishers
-
-      - name: Install leanblueprint
-        uses: texra-ai/lean-env-action/leanblueprint@v1
-        with:
-          extra-pip-packages: 'git+https://github.com/LionSR/texra-blueprint@v0.3.8'
-
-      - name: Fetch pinned tenkz package
-        run: python3 scripts/tenkz/fetch_tenkz.py
-
-      - name: Build blueprint bibliography
-        run: texra-blueprint bbl
-
-      - name: Generate paper source aux for paper-gap references
-        run: |
-          ./scripts/blueprint/generate_paper_aux.sh 1606.00608
-          ./scripts/blueprint/generate_paper_aux.sh 2502.20257
-
-      - name: Build paper-gap PDFs
-        run: texra-blueprint --root . paper-gaps build
-
-      - name: Build blueprint
-        working-directory: blueprint
-        run: |
-          leanblueprint pdf
-          set -o pipefail
-          tmp_output_file="$(mktemp)"
-
-          # `leanblueprint pdf` finishes by copying print/print.bbl over
-          # src/web.bbl. The print build's bibtex run uses the `plain`
-          # style, whose `\bibitem{key}` carries no natbib optional label,
-          # and plasTeX then renders every citation as "??" (the reader-facing
-          # check below catches it). Regenerate the natbib-style web
-          # bibliography that web.tex needs; --root points back at the
-          # repository root from this step's blueprint/ working directory.
-          texra-blueprint --root .. bbl
-
-          # texra-blueprint web wraps leanblueprint web and fails when the
-          # renderer meets a command it does not know (unrecognized
-          # command/environment, default-renderer fallback) — the gate that
-          # pr-ci.yml applies to a branch. The log is kept for the label
-          # check below.
-          texra-blueprint web 2>&1 | tee "$tmp_output_file"
-
-          if grep -q "^ERROR:" "$tmp_output_file"; then
-            echo "::error::Blueprint has unresolved labels (see ERROR lines above)"
-            exit 1
-          fi
-          if grep -R "tenkz SVG unavailable" web --include='*.html'; then
-            echo "::error::Blueprint contains unrendered tenkz SVG placeholders"
-            exit 1
-          fi
-
-      - name: Add client-side search to blueprint web pages
-        run: |
-          python3 -m pip install --disable-pip-version-check 'pagefind[extended]==1.5.2'
-          python3 scripts/test_add_blueprint_search.py
-          python3 scripts/add_blueprint_search.py --web-root blueprint/web
-
-      # A zero exit status says the build ran, not that the pages read. This
-      # workflow publishes the site on its own schedule, so the reader-facing
-      # check runs here too and not only where a pull request is reviewed.
-      - name: Test generated blueprint pages
-        run: |
-          # Keep Chromium aligned with PR CI and Blueprint publication; 140
-          # collapses text boxes when the TeX font packages are installed.
-          python3 -m pip install --disable-pip-version-check playwright==1.56.0
-          python3 -m playwright install --with-deps chromium
-          python3 scripts/test_blueprint_search_web.py --web-root blueprint/web
-          python3 scripts/test_blueprint_graph_worker.py
-          python3 scripts/test_blueprint_graph_precompute.py
-          python3 scripts/test_blueprint_web_render.py --web-root blueprint/web
-
       - name: Generate API docs
-        run: |
-          cd docbuild
-          lake build TNLean:docs
+        working-directory: docbuild
+        run: lake build TNLean:docs
 
-      - name: Build FT-MPS blueprint volume
-        run: ./scripts/blueprint/build_blueprint_ch01_12.sh
-
-      - name: Package site components
+      - name: Package docs
         run: |
-          mkdir -p site-blueprint site-docs site-badges
-          cp -r blueprint/web site-blueprint/blueprint
-          cp blueprint/print/print.pdf site-blueprint/blueprint.pdf
-          if [ -f blueprint/print/print12.pdf ]; then
-            cp blueprint/print/print12.pdf site-blueprint/blueprint-ch01-12.pdf
-          fi
+          mkdir -p site-docs
           cp -r docbuild/.lake/build/doc site-docs/docs
-          texra-blueprint --root . paper-gaps site site-docs/paper-gaps
-          python3 scripts/reports/write_badges.py site-badges
 
-      # Runs in Docker and produces root-owned output; keep it after the
-      # packaging step so it only writes into the pre-created directory.
-      - name: Build homepage
-        uses: actions/jekyll-build-pages@v1
-        with:
-          source: home_page
-          destination: site-blueprint/homepage
-
-      # deploy-pages.yml publishes the newest artifact of each name, so only a
-      # build of main, run from main, may upload site components or deploy.
-      - name: Upload blueprint component
-        if: github.ref == 'refs/heads/main' && (inputs.ref || 'main') == 'main'
-        uses: actions/upload-artifact@v7
-        with:
-          name: site-blueprint
-          path: site-blueprint
-          retention-days: 30
-
+      # deploy-pages.yml fetches the newest artifact of each name, so only
+      # main may publish site components.
       - name: Upload docs component
-        if: github.ref == 'refs/heads/main' && (inputs.ref || 'main') == 'main'
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v7
         with:
           name: site-docs
           path: site-docs
           retention-days: 90
 
-      - name: Upload badges component
-        if: github.ref == 'refs/heads/main' && (inputs.ref || 'main') == 'main'
-        uses: actions/upload-artifact@v7
-        with:
-          name: site-badges
-          path: site-badges
-          retention-days: 30
-
   deploy:
     name: Deploy Pages site
-    needs: build_project
-    if: github.ref == 'refs/heads/main' && (inputs.ref || 'main') == 'main'
+    needs: docs
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/deploy-pages.yml
     permissions:
       contents: read

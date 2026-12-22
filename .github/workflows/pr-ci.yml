@@ -7,7 +7,7 @@ name: PR CI
 # and PDF builds and the browser tests run once a night in nightly.yml, and
 # nightly-fix.yml repairs what they find. See docs/ci-automation.md.
 #
-# One workflow means one completion event for the auto-fix dispatcher.
+# One workflow means one completion event for auto-fix.yml and pr-review.yml.
 
 on:
   pull_request:
@@ -19,13 +19,11 @@ concurrency:
   cancel-in-progress: true
 
 # Build-cache policy: the cache is saved only by the nightly build of main
-# (nightly.yml) and restored everywhere. lean-action's built-in GitHub cache is disabled because it
-# saved a ~2.4 GB entry per PR run; those entries cycled through the 10 GB
-# repository cache budget within minutes, evicting main's entry, so no run
-# ever restored usable TNLean oleans and every run rebuilt all modules.
-# Mathlib and its dependencies are intentionally excluded from the cache:
-# `lake exe cache get` (run inside lean-action) restores them faster than
-# a GitHub cache of that size could.
+# (nightly.yml) and restored everywhere. Per-PR caches (lean-action's
+# built-in one included) evict main's entry from the 10 GB repository budget
+# within minutes. Mathlib and its dependencies are intentionally excluded:
+# `lake exe cache get` (run inside lean-action) restores them faster than a
+# GitHub cache of that size could.
 env:
   BUILD_CACHE_PATHS: |
     .lake/build
@@ -66,8 +64,6 @@ jobs:
 
   build:
     needs: changes
-    outputs:
-      compilation-time-result: ${{ steps.compilation-time.outputs.result }}
     if: |
       !cancelled() && (
         github.event_name != 'pull_request' ||
@@ -81,7 +77,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: 2
 
       # Read only: the nightly build of main saves this cache (nightly.yml).
       - name: Restore Lean build cache
@@ -97,207 +93,64 @@ jobs:
           build: false
           use-github-cache: false
 
-      # Build the PR's directly changed modules and elaborate them with
-      # warnings as errors, logging the timings that the compilation-time gate
-      # below reads. Selection uses the explicit feature head, while checks
-      # use this merged checkout. Selection: scripts/ci_lean_checks.py.
-      # A failure it finds fails the job; past its 25-minute budget (a cold
-      # dependency cache after a pin change, or a change near the bottom of
-      # the import graph) it stops with a warning and leaves the remaining
-      # files to the nightly build. Modules that import the changed ones are
-      # not rebuilt here at all: the nightly root build is their check.
-      - name: Check directly changed Lean sources strictly
+      - name: Require prebuilt Mathlib artifacts
+        run: test -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
+
+      # HEAD is GitHub's merge of the pull request; its first parent is the base.
+      - name: List changed Lean files
+        if: github.event_name == 'pull_request'
+        run: |
+          git -c core.quotePath=false diff --name-only --no-renames --diff-filter=AM \
+            HEAD^1 HEAD -- '*.lean' > "$RUNNER_TEMP/changed-lean-files.txt"
+          touch "$RUNNER_TEMP/lake-build.log"
+
+      # Stops with a warning at its 25-minute budget. Modules that import the
+      # changed ones are not rebuilt here: the nightly root build is their check.
+      - name: Build changed Lean modules and elaborate them strictly
         if: github.event_name == 'pull_request'
         timeout-minutes: 30
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -eo pipefail
-          test -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
-          for revision in "$BASE_SHA" "$PR_HEAD_SHA"; do
-            [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
-            if ! git cat-file -e "$revision^{commit}" 2>/dev/null; then
-              git fetch --no-tags origin "$revision"
-            fi
-            git cat-file -e "$revision^{commit}"
-          done
-          python3 scripts/ci_lean_checks.py focused \
-            --base "$BASE_SHA" --head "$PR_HEAD_SHA" --jobs 3 --budget 1500 \
-            --log "$RUNNER_TEMP/lake-build.log"
+        run: >
+          python3 scripts/ci_lean_checks.py
+          --changed-files-from "$RUNNER_TEMP/changed-lean-files.txt"
+          --log "$RUNNER_TEMP/lake-build.log"
 
+      # Fails at 50 seconds for one module.
       - name: Check changed Lean compilation times
-        id: compilation-time
-        if: github.event_name == 'pull_request'
-        env:
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -o pipefail
-          timing_status=0
-          archive_build_failed=false
-          # No changed production module means no build log yet.
-          touch "$RUNNER_TEMP/lake-build.log"
-          # Compare the verified tested merge against its actual first parent.
-          python3 scripts/lake_build_hotspots.py select-pr \
-            --head "$PR_HEAD_SHA" \
-            > "$RUNNER_TEMP/changed-lean-files.txt" || timing_status=$?
-          if [ "$timing_status" -eq 0 ]; then
-            while IFS= read -r path; do
-              case "$path" in
-                # Keep this aligned with EXCLUDED_TOP_LEVEL_DIRECTORIES in
-                # scripts/generate_import_aggregators.py.
-                TNLean/Archive/*.lean)
-                  module="${path%.lean}"
-                  module="${module//\//.}"
-                  lake build "$module" 2>&1 \
-                    | tee -a "$RUNNER_TEMP/lake-build.log" \
-                    || {
-                      timing_status=$?
-                      archive_build_failed=true
-                    }
-                  ;;
-              esac
-              [ "$timing_status" -eq 0 ] || break
-            done < "$RUNNER_TEMP/changed-lean-files.txt"
-          fi
-          if [ "$timing_status" -eq 0 ]; then
-            python3 scripts/lake_build_hotspots.py \
-              "$RUNNER_TEMP/lake-build.log" \
-              --changed-files-from "$RUNNER_TEMP/changed-lean-files.txt" \
-              || timing_status=$?
-          fi
-          case "$timing_status" in
-            0) result=success ;;
-            50) result=limit ;;
-            *) result=error ;;
-          esac
-          echo "result=$result" >> "$GITHUB_OUTPUT"
-          if [ "$archive_build_failed" = true ]; then
-            exit 1
-          fi
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        run: >
+          python3 scripts/lake_build_hotspots.py "$RUNNER_TEMP/lake-build.log"
+          --changed-files-from "$RUNNER_TEMP/changed-lean-files.txt"
 
       # The text-based linter reads sources only, so it needs its own small
       # executable and no build of the library.
       - name: Run text-based style linter
+        if: ${{ !cancelled() }}
         run: |
           lake build lint_style
           lake exe lint_style --github
 
-  compile-time:
-    name: Check changed Lean compilation times
-    needs: [changes, build]
-    if: |
-      !cancelled() &&
-      github.event_name == 'pull_request' &&
-      needs.build.result == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Enforce changed-module timing limit
-        env:
-          TIMING_RESULT: ${{ needs.build.outputs.compilation-time-result }}
-        run: |
-          case "$TIMING_RESULT" in
-            success) ;;
-            limit)
-              echo "::error::A changed Lean module reached the 50-second compilation limit"
-              exit 1
-              ;;
-            *)
-              echo "::error::The changed-module compilation-time checker failed"
-              exit 1
-              ;;
-          esac
-
-  file-length:
+  policies:
     name: Check Lean module policies
     runs-on: ubuntu-latest
-    env:
-      BASE_REF: ${{ github.event.pull_request.base.sha }}
     permissions:
       contents: read
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-
-      # Formerly the separate import-completeness.yml workflow.
-      - name: Test import-aggregator generator
-        run: PYTHONPATH=scripts python3 scripts/test_generate_import_aggregators.py -v
-
-      - name: Check generated import aggregators
-        run: PYTHONPATH=scripts python3 scripts/generate_import_aggregators.py --check
-
-      - name: Test Lean module-policy checkers
-        run: PYTHONPATH=scripts python3 scripts/test_lean_file_policies.py -v
-
-      - name: Test Lean compilation-time checker
-        run: python3 scripts/test_lake_build_hotspots.py
-
-      - name: Test changed-file Lean check selection
-        run: python3 scripts/test_ci_lean_checks.py
-
-      - name: Check local cache-seeding shell syntax
-        run: |
-          bash -n scripts/lake_build_locked.sh
-          bash -n scripts/seed_lake_build.sh
-          bash -n scripts/test_seed_lake_build.sh
-
-      # docbuild/ shares the root package directory, so its manifest must pin
-      # the same revisions or the weekly API docs build checks out stale ones.
-      - name: Check docbuild manifest against the root manifest
-        run: python3 scripts/check_docbuild_manifest.py --root .
-
-      # The repository keeps no Lean test fixtures (per-theorem axiom
-      # printouts and the like) under TNLeanTest/; see
-      # docs/project_conventions.md.
-      - name: Reject test fixture files
-        run: |
-          mapfile -t files < <(git ls-files -- TNLeanTest)
-          if [ "${#files[@]}" -gt 0 ]; then
-            printf '::error file=%s::Do not add files under TNLeanTest/; see docs/project_conventions.md.\n' "${files[@]}"
-            exit 1
-          fi
-
-      # Ordinary Lean modules over 1000 lines fail. The exact root aggregator
-      # exemption is accepted only while its uncommented content is import-only.
-      - name: Run oversized-file guard
-        run: >
-          PYTHONPATH=scripts python3 scripts/check_oversized_lean_files.py
-          --root .
-          --import-only-aggregator TNLean.lean
-
-      - name: Fetch pull-request base for the debt ratchet
-        if: github.event_name == 'pull_request'
-        run: |
-          git fetch --no-tags origin "$BASE_REF"
-          git merge-base --is-ancestor "$BASE_REF" HEAD
-
-      # Imports between the layers below the tensor-network directories must
-      # point downward, no new pair of directories may import each other, no
-      # library module may newly import a worked example, no declaration may
-      # newly restate another one under a second name, and no directory
-      # may hold more modules of at most two public declarations than its
-      # ceiling. The recorded violations and ceilings may only shrink against
-      # the base; see docs/many_body_circuit_architecture.md and
-      # docs/ci-automation.md.
-      - name: Check import layers, pass-throughs and small modules
+      - name: Test the check scripts
         env:
-          EVENT_BEFORE: ${{ github.event.before }}
+          PYTHONPATH: scripts
         run: |
-          case "$GITHUB_EVENT_NAME" in
-            pull_request) base="$BASE_REF" ;;
-            push) base="$EVENT_BEFORE" ;;
-            *) base="HEAD^" ;;
-          esac
-          python3 scripts/check_import_layers.py --root . --base-ref "$base"
-          python3 scripts/check_pass_through_declarations.py --root . --base-ref "$base"
-          python3 scripts/check_small_lean_modules.py --root . --base-ref "$base"
+          python3 scripts/test_ci_lean_checks.py
+          python3 scripts/test_lake_build_hotspots.py
+          python3 scripts/test_generate_import_aggregators.py
+          python3 scripts/test_check_import_layers.py
+          # The local macOS helpers do not run here; check that they parse.
+          for f in lake_build_locked seed_lake_build test_seed_lake_build; do bash -n "scripts/$f.sh"; done
+
+      # Import aggregators, import layers, docbuild pins, file lengths, no fixtures.
+      - name: Check source policies
+        run: scripts/check_policies.sh
 
   blueprint:
     # Source-level checks only: picture and LaTeX lint, formatting, and the
@@ -310,61 +163,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      # This SHA belongs to the checked-out PR merge, even if its base branch advances.
-      BASE_REF: ${{ github.event.pull_request.base.sha }}
       # The lint steps run only when blueprint sources changed (always on
       # dispatch); the Lean-blueprint sync checks run on Lean-only changes too.
       TEX_CHANGED: ${{ github.event_name != 'pull_request' || needs.changes.outputs.blueprint == 'true' }}
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
-
-      - name: Fetch immutable PR base for blueprint comparisons
-        if: github.event_name == 'pull_request'
-        run: |
-          git fetch --no-tags origin "$BASE_REF"
-          git merge-base --is-ancestor "$BASE_REF" HEAD
+          fetch-depth: 2
 
       - name: Fetch pinned tenkz package
         if: env.TEX_CHANGED == 'true'
         run: python3 scripts/tenkz/fetch_tenkz.py
-
-      - name: Detect changed Lean files
-        id: changed-lean-files
-        if: github.event_name == 'pull_request'
-        run: |
-          changed_lean_paths="$(git diff --name-only "$BASE_REF" HEAD -- \
-            TNLean.lean 'TNLean/**/*.lean' lakefile.* lean-toolchain lake-manifest.json)"
-          if [ -n "$changed_lean_paths" ]; then
-            has_changed_lean=true
-          else
-            has_changed_lean=false
-            # Inspect both sides of renames, including removed declaration markers.
-            # Capture the diff before iterating so a Git error fails the step.
-            changed_tex_paths="$(git diff --no-renames --name-only "$BASE_REF" HEAD -- \
-              'blueprint/src/**/*.tex' 'blueprint/src/*.tex')"
-            while IFS= read -r tex_file; do
-              [ -n "$tex_file" ] || continue
-              if [ -f "$tex_file" ] && grep -Eq '\\lean\{|\\uses\{|\\leanok|\\notready' "$tex_file"; then
-                has_changed_lean=true
-                break
-              fi
-              # Added paths have no base blob; failures reading existing blobs
-              # must not silently remove declaration coverage.
-              base_tex_path="$(git ls-tree --name-only "$BASE_REF" -- "$tex_file")"
-              base_tex=""
-              if [ -n "$base_tex_path" ]; then
-                base_tex="$(git show "$BASE_REF:$tex_file")"
-              fi
-              if [ -n "$base_tex" ] \
-                  && grep -Eq '\\lean\{|\\uses\{|\\leanok|\\notready' <<< "$base_tex"; then
-                has_changed_lean=true
-                break
-              fi
-            done <<< "$changed_tex_paths"
-          fi
-          echo "has_changed_lean=$has_changed_lean" >> "$GITHUB_OUTPUT"
 
       # chktex alone, not the TeX distribution the nightly builds install.
       - name: Install chktex
@@ -412,54 +221,12 @@ jobs:
           BLUEPRINT_SYNC_FETCH_DEPS: '1'
         run: python3 scripts/blueprint_lean_sync.py --root . --ci --report-duplicate-tags
 
-      - name: Verify immutable PR base for diff
-        id: fetch-base-ref
-        if: github.event_name == 'pull_request' && steps.changed-lean-files.outputs.has_changed_lean == 'true'
+      - name: Require blueprint entries for changed Lean declarations
+        if: github.event_name == 'pull_request'
         run: |
-          git cat-file -e "$BASE_REF^{commit}"
-          git merge-base --is-ancestor "$BASE_REF" HEAD
-
-      - name: Error on changed Lean declarations missing blueprint entries
-        if: github.event_name == 'pull_request' && steps.changed-lean-files.outputs.has_changed_lean == 'true'
-        run: |
-          python3 - <<'PY'
-          import os
-          import subprocess
-
-          base_ref = os.environ["BASE_REF"]
-
-          changed = subprocess.check_output(
-              [
-                  "git",
-                  "diff",
-                  "--name-only",
-                  "--diff-filter=AMR",
-                  base_ref,
-                  "HEAD",
-                  "--",
-                  "TNLean.lean",
-                  "TNLean/**/*.lean",
-              ],
-              text=True,
-          )
-          changed_lean_files = [line for line in changed.splitlines() if line.endswith(".lean")]
-
-          if not changed_lean_files:
-              print("No changed TNLean/*.lean files in this pull request.")
-              raise SystemExit(0)
-
-          subprocess.run(
-              [
-                  "python3",
-                  "scripts/blueprint_lean_sync.py",
-                  "--root",
-                  ".",
-                  "--warn-missing-blueprint",
-                  "--diff-base",
-                  base_ref,
-                  "--changed-files",
-                  *changed_lean_files,
-              ],
-              check=True,
-          )
-          PY
+          mapfile -t files < <(git diff --name-only --diff-filter=AMR HEAD^1 HEAD -- \
+            TNLean.lean 'TNLean/*.lean')
+          if [ "${#files[@]}" -gt 0 ]; then
+            python3 scripts/blueprint_lean_sync.py --root . --warn-missing-blueprint \
+              --diff-base HEAD^1 --changed-files "${files[@]}"
+          fi

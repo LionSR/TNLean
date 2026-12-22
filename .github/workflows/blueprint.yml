@@ -1,8 +1,8 @@
 name: Blueprint
 
 # Builds the print volumes and the web pages and publishes the site from main.
-# It no longer runs on every push to main: nightly.yml calls it once a night,
-# and it can be dispatched by hand for an immediate publication.
+# nightly.yml calls it once a night; dispatch it by hand for an immediate
+# publication.
 
 on:
   workflow_call:
@@ -21,7 +21,8 @@ permissions:
 
 jobs:
   # The print volumes and the web pages share no build output, so they are
-  # built on separate runners at once; the site job below joins them.
+  # built on separate runners at once; the site job below joins them. The two
+  # share their set-up steps, anchored here and repeated by name in `web`.
   pdf:
     # Pinned: on ubuntu-26.04 Playwright has no chromium and the TeX diagram tools are missing.
     runs-on: ubuntu-24.04
@@ -38,13 +39,15 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v7
 
-      - name: Configure apt retries
+      - &apt-retries
+        name: Configure apt retries
         run: |
           printf '%s\n' 'Acquire::Retries "3";' 'Acquire::http::Timeout "60";' \
             'Acquire::https::Timeout "60";' | sudo tee /etc/apt/apt.conf.d/80-ci-retries
 
-      - name: Install system dependencies
-        id: blueprint-system-deps-1
+      - &tex
+        name: Install system dependencies
+        id: tex
         timeout-minutes: 10
         continue-on-error: true
         uses: texra-ai/lean-env-action/blueprint-system-deps@v1
@@ -54,11 +57,11 @@ jobs:
           cache-suffix: web-v3
           extra-packages: texlive-fonts-extra texlive-publishers
 
-      - name: Recover an interrupted package install
-        if: steps.blueprint-system-deps-1.outcome == 'failure'
+      - &tex-recover
+        name: Recover an interrupted package install
+        if: steps.tex.outcome == 'failure'
         timeout-minutes: 5
-        # The timed-out install can leave its apt-get running and holding the
-        # package locks, so stop the lock holders before repairing the database.
+        # The timed-out install can leave its apt-get holding the package locks.
         run: |
           locks=(/var/lib/dpkg/lock-frontend /var/lib/dpkg/lock
             /var/lib/apt/lists/lock /var/cache/apt/archives/lock
@@ -68,10 +71,7 @@ jobs:
             sleep 5
           done
           sudo dpkg --configure -a || true
-          # A crawling Azure mirror is the usual cause; fetch the retry from the
-          # main archive instead.
-          # Ubuntu runners list the mirror in apt-mirrors.txt and point the
-          # sources at it with mirror+file:, so rewrite both.
+          # A crawling Azure mirror is the usual cause; use the main archive.
           for f in /etc/apt/apt-mirrors.txt /etc/apt/sources.list \
               /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
             if [ -f "$f" ]; then
@@ -80,8 +80,9 @@ jobs:
             fi
           done
 
-      - name: Install system dependencies (retry)
-        if: steps.blueprint-system-deps-1.outcome == 'failure'
+      - &tex-retry
+        name: Install system dependencies (retry)
+        if: steps.tex.outcome == 'failure'
         # A slow mirror can need more than one attempt; the packages fetched by the
         # first attempt stay in the archive directory, so the retry resumes.
         timeout-minutes: 45
@@ -92,12 +93,14 @@ jobs:
           cache-suffix: web-v3
           extra-packages: texlive-fonts-extra texlive-publishers
 
-      - name: Install leanblueprint
+      - &leanblueprint
+        name: Install leanblueprint
         uses: texra-ai/lean-env-action/leanblueprint@v1
         with:
           extra-pip-packages: 'git+https://github.com/LionSR/texra-blueprint@v0.3.8'
 
-      - name: Fetch pinned tenkz package
+      - &tenkz
+        name: Fetch pinned tenkz package
         run: python3 scripts/tenkz/fetch_tenkz.py
 
       - name: Lint tenkz picture sources
@@ -109,13 +112,14 @@ jobs:
       - name: Check paper-gap references resolve
         run: texra-blueprint paper-gaps check
 
-      - name: Build blueprint bibliography
+      - &bibliography
+        name: Build blueprint bibliography
         run: texra-blueprint bbl
 
-      # The bibliography links every paper-gap note to its published PDF. Build
-      # those PDFs in the same merge-triggered workflow that publishes the links
-      # instead of reusing the last Full documentation artifact.
-      - name: Generate paper source aux for paper-gap references
+      # The bibliography links every paper-gap note to its published PDF, so
+      # this workflow builds those PDFs too.
+      - &paper-aux
+        name: Generate paper source aux for paper-gap references
         run: |
           ./scripts/blueprint/generate_paper_aux.sh 1606.00608
           ./scripts/blueprint/generate_paper_aux.sh 2502.20257
@@ -177,72 +181,14 @@ jobs:
       - name: Checkout project
         uses: actions/checkout@v7
 
-      - name: Configure apt retries
-        run: |
-          printf '%s\n' 'Acquire::Retries "3";' 'Acquire::http::Timeout "60";' \
-            'Acquire::https::Timeout "60";' | sudo tee /etc/apt/apt.conf.d/80-ci-retries
-
-      - name: Install system dependencies
-        id: blueprint-system-deps-2
-        timeout-minutes: 10
-        continue-on-error: true
-        uses: texra-ai/lean-env-action/blueprint-system-deps@v1
-        with:
-          cache-suffix: web-v3
-          extra-packages: texlive-fonts-extra texlive-publishers
-
-      - name: Recover an interrupted package install
-        if: steps.blueprint-system-deps-2.outcome == 'failure'
-        timeout-minutes: 5
-        # The timed-out install can leave its apt-get running and holding the
-        # package locks, so stop the lock holders before repairing the database.
-        run: |
-          locks=(/var/lib/dpkg/lock-frontend /var/lib/dpkg/lock
-            /var/lib/apt/lists/lock /var/cache/apt/archives/lock
-            "$RUNNER_TEMP"/blueprint-apt-archives/*/lock)
-          for signal in TERM KILL; do
-            sudo fuser -k -"$signal" "${locks[@]}" 2>/dev/null || true
-            sleep 5
-          done
-          sudo dpkg --configure -a || true
-          # A crawling Azure mirror is the usual cause; fetch the retry from the
-          # main archive instead.
-          # Ubuntu runners list the mirror in apt-mirrors.txt and point the
-          # sources at it with mirror+file:, so rewrite both.
-          for f in /etc/apt/apt-mirrors.txt /etc/apt/sources.list \
-              /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
-            if [ -f "$f" ]; then
-              sudo sed -i \
-                's#http://azure\.archive\.ubuntu\.com/ubuntu#http://archive.ubuntu.com/ubuntu#g' "$f"
-            fi
-          done
-
-      - name: Install system dependencies (retry)
-        if: steps.blueprint-system-deps-2.outcome == 'failure'
-        # A slow mirror can need more than one attempt; the packages fetched by the
-        # first attempt stay in the archive directory, so the retry resumes.
-        timeout-minutes: 45
-        uses: texra-ai/lean-env-action/blueprint-system-deps@v1
-        with:
-          cache-suffix: web-v3
-          extra-packages: texlive-fonts-extra texlive-publishers
-
-      - name: Install leanblueprint
-        uses: texra-ai/lean-env-action/leanblueprint@v1
-        with:
-          extra-pip-packages: 'git+https://github.com/LionSR/texra-blueprint@v0.3.8'
-
-      - name: Fetch pinned tenkz package
-        run: python3 scripts/tenkz/fetch_tenkz.py
-
-      - name: Build blueprint bibliography
-        run: texra-blueprint bbl
-
-      - name: Generate paper source aux for paper-gap references
-        run: |
-          ./scripts/blueprint/generate_paper_aux.sh 1606.00608
-          ./scripts/blueprint/generate_paper_aux.sh 2502.20257
-
+      - *apt-retries
+      - *tex
+      - *tex-recover
+      - *tex-retry
+      - *leanblueprint
+      - *tenkz
+      - *bibliography
+      - *paper-aux
       # Every picture is compiled standalone and stored under its content
       # hash (blueprint/src/Packages/tenkz_pic.py), so an SVG from an earlier
       # build is reused exactly when its source, the macros and the pinned
