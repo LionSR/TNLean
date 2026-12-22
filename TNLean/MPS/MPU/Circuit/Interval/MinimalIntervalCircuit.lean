@@ -374,7 +374,8 @@ theorem exists_minimalInterval_merging_circuit {d D N : ℕ} [NeZero d]
     have hfirst : 1 ≤ N - 1 := by omega
     have hsecond : 1 ≤ bondRegisterWidth d D + 1 := by omega
     have hprod := Nat.mul_le_mul hfirst hsecond
-    nlinarith
+    rw [Nat.mul_assoc]
+    omega
   have he : em ⟨0, hr⟩ = fun _ ↦ Fin.castLE hd 0 := by
     calc
       em ⟨0, hr⟩ = 0 := minimalCutBondRegisterEncoding_zero hd U hU hbound _
