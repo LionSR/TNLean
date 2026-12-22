@@ -234,7 +234,8 @@ private lemma open_gauge_sum_over_outer (A : Tensor G d)
   rw [← Finset.sum_mul, mul_comm]
   congr 1
   -- the open-edge double sum is the conjugation `(X_eᵀ N (X_e⁻¹)ᵀ)`.
-  rw [transpose_mul_mul_transpose_apply, Finset.sum_comm]
+  refine Eq.trans ?_ (transpose_mul_mul_transpose_apply _ N _ _ _).symm
+  rw [Finset.sum_comm]
   refine Finset.sum_congr rfl ?_
   intro i _
   refine Finset.sum_congr rfl ?_
