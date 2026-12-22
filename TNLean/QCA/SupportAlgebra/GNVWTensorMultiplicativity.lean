@@ -266,9 +266,9 @@ private lemma gnvwIndex_tensor_of_blocking {γ₁ γ₂ γ₁₂ : Type*}
       (quasiLocalObservable (α × β) (exp Λ)).range)
     (hL : ∀ x, Ω (stackLeftHom α β x) = stackLeftHom α β (ω₁ x))
     (hR : ∀ y, Ω (stackRightHom α β y) = stackRightHom α β (ω₂ y))
-    (hb₁ : PropagatesWithin (K₁.trans (ω₁.trans K₁.symm)) (Finset.Icc (-1) 1))
-    (hb₂ : PropagatesWithin (K₂.trans (ω₂.trans K₂.symm)) (Finset.Icc (-1) 1))
-    (hb₁₂ : PropagatesWithin (K₁₂.trans (Ω.trans K₁₂.symm)) (Finset.Icc (-1) 1))
+    (hb₁ : PropagatesWithin ((K₁.trans ω₁).trans K₁.symm) (Finset.Icc (-1) 1))
+    (hb₂ : PropagatesWithin ((K₂.trans ω₂).trans K₂.symm) (Finset.Icc (-1) 1))
+    (hb₁₂ : PropagatesWithin ((K₁₂.trans Ω).trans K₁₂.symm) (Finset.Icc (-1) 1))
     (hcard : Fintype.card γ₁₂ = Fintype.card γ₁ * Fintype.card γ₂) :
     SpinSystem.PropagatesWithin.gnvwIndex hb₁₂ =
       SpinSystem.PropagatesWithin.gnvwIndex hb₁ * SpinSystem.PropagatesWithin.gnvwIndex hb₂ := by
