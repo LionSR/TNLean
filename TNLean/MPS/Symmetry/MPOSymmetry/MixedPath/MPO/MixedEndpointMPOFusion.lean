@@ -102,30 +102,45 @@ theorem mixedEndpointMPOLetter_fusion (a b : Fin r)
             r s k l *
           mixedEndpointFusionAnalysis (VF₀ a b c μ) (VF₁ a b c μ)) (α, β) (γ, δ) := by
   classical
-  simp_rw [Matrix.mul_assoc]
-  cases r <;> cases s <;> cases k <;> cases l <;>
-    simp only [Matrix.mul_apply,
-      Fintype.sum_sum_type, mixedEndpointMPOLetter, zero_mul, mul_zero,
-      Finset.sum_const_zero, zero_add, add_zero]
+  by_cases h : r.isLeft = k.isLeft ∧ s.isLeft = l.isLeft
+  swap
+  · have h0 (u v) :
+        mixedEndpointMPOLetter (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a) r s u v α γ *
+        mixedEndpointMPOLetter (O₀ b) (O₁ b) (VA₀ b) (VA₁ b) (WA₀ b) (WA₁ b)
+          u v k l β δ = 0 := by
+      by_cases hu : r.isLeft = u.isLeft ∧ s.isLeft = v.isLeft
+      · rw [mixedEndpointMPOLetter_eq_zero _ _ _ _ _ _ u v k l
+          (fun h' ↦ h ⟨hu.1.trans h'.1, hu.2.trans h'.2⟩), Matrix.zero_apply, mul_zero]
+      · rw [mixedEndpointMPOLetter_eq_zero _ _ _ _ _ _ r s u v hu, Matrix.zero_apply, zero_mul]
+    simp only [h0, mixedEndpointMPOLetter_eq_zero _ _ _ _ _ _ r s k l h, Matrix.mul_zero,
+      Matrix.zero_mul, Matrix.zero_apply, Finset.sum_const_zero]
+  rcases r with r | r <;> rcases s with s | s <;> rcases k with k | k <;>
+    rcases l with l | l
+  all_goals try (simp at h; done)
   all_goals
-    cases α <;> cases β <;> cases γ <;> cases δ <;>
-      simp only [mixedEndpointFusionAnalysis, mixedEndpointFusionSynthesis,
-        zero_mul, mul_zero, Finset.sum_const_zero]
-  · simpa only [Matrix.mul_apply, ← finProdFinEquiv.sum_comp,
+    simp only [sum_mixedEndpointMPOLetter_inl_inl_mul, sum_mixedEndpointMPOLetter_inl_inr_mul,
+      sum_mixedEndpointMPOLetter_inr_inl_mul, sum_mixedEndpointMPOLetter_inr_inr_mul,
+      mixedEndpointMPOLetter_inl_inl, mixedEndpointMPOLetter_inl_inr,
+      mixedEndpointMPOLetter_inr_inl, mixedEndpointMPOLetter_inr_inr, mixedEndpointFusion_fromBlocks_sandwich_apply]
+    rcases α with α | α <;> rcases β with β | β <;> rcases γ with γ | γ <;>
+    rcases δ with δ | δ <;>
+    simp only [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+      Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.mul_zero, Matrix.zero_mul, zero_mul,
+      mul_zero, Finset.sum_const_zero, Matrix.of_apply, mul_mul_apply_eq_sum_sum]
+  · simpa only [← Matrix.mul_assoc, mul_mul_apply_eq_sum_sum, ← finProdFinEquiv.sum_comp,
       Fintype.sum_prod_type] using
-      endpoint_fusion_entry O₀ VF₀ WF₀ a b (hF₀ a b) _ _ _ _ _ _
-  · simpa only [Finset.mul_sum, Finset.sum_mul, mul_assoc] using
-      MPOTensor.crossEndpoint_fusion_entry_of_actionLMatrix_eq
+      endpoint_fusion_entry O₀ VF₀ WF₀ a b (hF₀ a b) (finProdFinEquiv (r, s))
+        (finProdFinEquiv (k, l)) α γ β δ
+  · exact MPOTensor.crossEndpoint_fusion_entry_of_actionLMatrix_eq
       VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁ hF₀ hA₀ hF₁ hA₁
       hInj₀ hInj₁ hD₀ hD₁ a b hL _ _ _ _ _ _ _ _
-  · simpa only [Finset.mul_sum, Finset.sum_mul, mul_assoc] using
-      MPOTensor.crossEndpoint_fusion_entry_of_actionLMatrix_eq
+  · exact MPOTensor.crossEndpoint_fusion_entry_of_actionLMatrix_eq
       VF₁ WF₁ VA₁ WA₁ VF₀ WF₀ VA₀ WA₀ hF₁ hA₁ hF₀ hA₀
       hInj₁ hInj₀ hD₁ hD₀ a b hL.symm _ _ _ _ _ _ _ _
-  · simpa only [Matrix.mul_apply, ← finProdFinEquiv.sum_comp,
+  · simpa only [← Matrix.mul_assoc, mul_mul_apply_eq_sum_sum, ← finProdFinEquiv.sum_comp,
       Fintype.sum_prod_type] using
-      endpoint_fusion_entry O₁ VF₁ WF₁ a b (hF₁ a b) _ _ _ _ _ _
-
+      endpoint_fusion_entry O₁ VF₁ WF₁ a b (hF₁ a b) (finProdFinEquiv (r, s))
+        (finProdFinEquiv (k, l)) α γ β δ
 
 include hF₀ hA₀ hF₁ hA₁ hInj₀ hInj₁ hD₀ hD₁ in
 /-- The actual mixed MPOs have exact biorthogonal fusion into copies of

@@ -224,55 +224,6 @@ theorem sum_jointMixedMPOLetter_cross10_mul (p : (x : Fin s) × (Fin (D₁ x) ×
 
 end LetterSectors
 
-/-- Entries of a block synthesis--analysis sandwich: only matching virtual sectors contribute. -/
-private theorem blockMixedSynthesis_mul_fromBlocks_mul_analysis_apply {E₀ E₁ F₀ F₁ : ℕ}
-    (W₀ : Matrix (Fin (χ₀ * F₀)) (Fin E₀) ℂ) (W₁ : Matrix (Fin (χ₁ * F₁)) (Fin E₁) ℂ)
-    (A : Matrix (Fin E₀) (Fin E₀) ℂ) (B : Matrix (Fin E₀) (Fin E₁) ℂ)
-    (C : Matrix (Fin E₁) (Fin E₀) ℂ) (D : Matrix (Fin E₁) (Fin E₁) ℂ)
-    (V₀ : Matrix (Fin E₀) (Fin (χ₀ * F₀)) ℂ) (V₁ : Matrix (Fin E₁) (Fin (χ₁ * F₁)) ℂ)
-    (α β : Fin χ₀ ⊕ Fin χ₁) (i j : Fin F₀ ⊕ Fin F₁) :
-    (blockMixedSynthesis W₀ W₁ * Matrix.fromBlocks A B C D * blockMixedAnalysis V₀ V₁)
-        (α, i) (β, j) =
-      match α, i, β, j with
-      | .inl α, .inl i, .inl β, .inl j =>
-          (W₀ * A * V₀) (finProdFinEquiv (α, i)) (finProdFinEquiv (β, j))
-      | .inl α, .inl i, .inr β, .inr j =>
-          (W₀ * B * V₁) (finProdFinEquiv (α, i)) (finProdFinEquiv (β, j))
-      | .inr α, .inr i, .inl β, .inl j =>
-          (W₁ * C * V₀) (finProdFinEquiv (α, i)) (finProdFinEquiv (β, j))
-      | .inr α, .inr i, .inr β, .inr j =>
-          (W₁ * D * V₁) (finProdFinEquiv (α, i)) (finProdFinEquiv (β, j))
-      | _, _, _, _ => 0 := by
-  have hW : blockMixedSynthesis W₀ W₁ = mixedEndpointFusionSynthesis W₀ W₁ := by
-    ext ⟨α | α, i | i⟩ (r | r) <;> rfl
-  have hV : blockMixedAnalysis V₀ V₁ = mixedEndpointFusionAnalysis V₀ V₁ := by
-    ext (r | r) ⟨α | α, i | i⟩ <;> rfl
-  rw [hW, hV, mixedEndpointFusion_sandwich_apply]
-  rcases α with α | α <;> rcases i with i | i <;> rcases β with β | β <;> rcases j with j | j <;>
-    rfl
-
-private theorem mul_single_one_mul_apply {l m n o : Type*} [Fintype m] [Fintype n]
-    [DecidableEq m] [DecidableEq n] (W : Matrix l m ℂ) (V : Matrix n o ℂ)
-    (r : m) (s : n) (a : l) (b : o) :
-    (W * Matrix.single r s (1 : ℂ) * V) a b = W a r * V s b := by
-  rw [Matrix.mul_assoc, Matrix.mul_apply, Finset.sum_eq_single r]
-  · rw [Matrix.single_mul_apply_same, one_mul]
-  · intro k _ hk
-    rw [Matrix.single_mul_apply_of_ne _ _ _ _ _ hk, mul_zero]
-  · exact fun h ↦ (h (Finset.mem_univ _)).elim
-
-private theorem single_inl_inr {l m n o : Type*} [DecidableEq l] [DecidableEq m] [DecidableEq n]
-    [DecidableEq o] (i : l) (j : o) :
-    Matrix.single (.inl i : l ⊕ m) (.inr j : n ⊕ o) (1 : ℂ) =
-      Matrix.fromBlocks 0 (Matrix.single i j 1) 0 0 := by
-  ext (a | a) (b | b) <;> simp [Matrix.single_apply]
-
-private theorem single_inr_inl {l m n o : Type*} [DecidableEq l] [DecidableEq m] [DecidableEq n]
-    [DecidableEq o] (i : m) (j : n) :
-    Matrix.single (.inr i : l ⊕ m) (.inl j : n ⊕ o) (1 : ℂ) =
-      Matrix.fromBlocks 0 0 (Matrix.single i j 1) 0 := by
-  ext (a | a) (b | b) <;> simp [Matrix.single_apply]
-
 section CrossLetters
 
 variable (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
@@ -572,28 +523,6 @@ private theorem isInjective_of_wordTupleSpanTop_one {d : ℕ} {D : Fin s → ℕ
   have hmap := Submodule.apply_mem_span_image_of_mem_span (LinearMap.proj x) hM
   rw [LinearMap.proj_apply, Pi.single_eq_same, ← Set.range_comp] at hmap
   exact hmap
-
-private theorem mixedEndpointFusion_fromBlocks_sandwich_apply {a₀ a₁ b₀ b₁ c₀ c₁ : ℕ}
-    (W₀ : Matrix (Fin (a₀ * b₀)) (Fin c₀) ℂ) (W₁ : Matrix (Fin (a₁ * b₁)) (Fin c₁) ℂ)
-    (A : Matrix (Fin c₀) (Fin c₀) ℂ) (B : Matrix (Fin c₀) (Fin c₁) ℂ)
-    (C : Matrix (Fin c₁) (Fin c₀) ℂ) (D : Matrix (Fin c₁) (Fin c₁) ℂ)
-    (V₀ : Matrix (Fin c₀) (Fin (a₀ * b₀)) ℂ) (V₁ : Matrix (Fin c₁) (Fin (a₁ * b₁)) ℂ)
-    (α γ : Fin a₀ ⊕ Fin a₁) (β δ : Fin b₀ ⊕ Fin b₁) :
-    (mixedEndpointFusionSynthesis W₀ W₁ * Matrix.fromBlocks A B C D *
-        mixedEndpointFusionAnalysis V₀ V₁) (α, β) (γ, δ) =
-      match α, β, γ, δ with
-      | .inl α, .inl β, .inl γ, .inl δ =>
-          (W₀ * A * V₀) (finProdFinEquiv (α, β)) (finProdFinEquiv (γ, δ))
-      | .inl α, .inl β, .inr γ, .inr δ =>
-          (W₀ * B * V₁) (finProdFinEquiv (α, β)) (finProdFinEquiv (γ, δ))
-      | .inr α, .inr β, .inl γ, .inl δ =>
-          (W₁ * C * V₀) (finProdFinEquiv (α, β)) (finProdFinEquiv (γ, δ))
-      | .inr α, .inr β, .inr γ, .inr δ =>
-          (W₁ * D * V₁) (finProdFinEquiv (α, β)) (finProdFinEquiv (γ, δ))
-      | _, _, _, _ => 0 := by
-  rw [mixedEndpointFusion_sandwich_apply]
-  rcases α with α | α <;> rcases β with β | β <;> rcases γ with γ | γ <;> rcases δ with δ | δ <;>
-    rfl
 
 private theorem jointMixedMPO_fusion_00 (a b : Fin r)
     (hF₀ : ∀ a b,

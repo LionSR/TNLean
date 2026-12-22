@@ -204,7 +204,7 @@ theorem block_actionLMatrix_relations (a b : Fin r) (x y : Fin s) :
         hF hA (fun y ↦ (hInj y).isNormal) hD a b x hL hSpan)
     rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single y
       (fun y' _ hy' => Finset.sum_eq_zero fun w _ => by
-        rw [Matrix.blockDiagonal'_apply_ne _ _ _ (Ne.symm hy'), zero_mul]) (by simp)] at h
+        rw [Matrix.blockDiagonal'_apply_ne _ _ _ (Ne.symm hy'), zero_mul]) (absurd (Finset.mem_univ _))] at h
     simp only [Matrix.blockDiagonal'_apply_eq, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
       Matrix.one_apply, mul_ite, ite_mul, mul_one, mul_zero, zero_mul, Finset.sum_ite_eq,
       Finset.mem_univ, ite_true, Matrix.submatrix_apply,
@@ -221,7 +221,7 @@ theorem block_actionLMatrix_relations (a b : Fin r) (x y : Fin s) :
         hF hA (fun y ↦ (hInj y).isNormal) hD a b x hL hSpan)
     rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single y
       (fun y' _ hy' => Finset.sum_eq_zero fun w _ => by
-        rw [Matrix.blockDiagonal'_apply_ne _ _ _ hy', mul_zero]) (by simp)] at h
+        rw [Matrix.blockDiagonal'_apply_ne _ _ _ hy', mul_zero]) (absurd (Finset.mem_univ _))] at h
     simp only [Matrix.blockDiagonal'_apply_eq, Fintype.sum_prod_type, Matrix.kroneckerMap_apply,
       Matrix.one_apply, mul_ite, mul_one, mul_zero,
       Finset.sum_ite_eq', Finset.mem_univ, ite_true, Matrix.submatrix_apply,
@@ -434,8 +434,6 @@ variable {r s : ℕ} {χ₀ χ₁ : Fin r → ℕ} {D₀ D₁ : Fin s → ℕ}
   (VA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ a * D₁ x)) ℂ)
   (WA₁ : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₁ a * D₁ x)) (Fin (D₁ y)) ℂ)
 
-set_option maxHeartbeats 1600000 in
--- Sixteen physical sectors and sixteen bond sectors are split explicitly.
 /-- Fusion reconstruction of one block sector of the common MPOs, in
 direct-sum coordinates, with the intermediate block summed. The diagonal
 sectors use the endpoint fusion relations; the cross sectors use the block
@@ -504,23 +502,35 @@ theorem blockMixedMPOLetter_fusion (a b : Fin r) (y x : Fin s)
             (VA₀ c x y) (VA₁ c x y) (WA₀ c x y) (WA₁ c x y) p₁ p₂ q₁ q₂ *
           mixedEndpointFusionAnalysis (VF₀ a b c μ) (VF₁ a b c μ)) (α, β) (γ, δ) := by
   classical
-  simp_rw [Matrix.mul_assoc]
-  cases p₁ <;> cases p₂ <;> cases q₁ <;> cases q₂ <;>
-    simp only [Matrix.mul_apply,
-      Fintype.sum_sum_type, blockMixedMPOLetter, zero_mul, mul_zero,
-      Finset.sum_const_zero, zero_add, add_zero]
+  by_cases h : p₁.isLeft = q₁.isLeft ∧ p₂.isLeft = q₂.isLeft
+  swap
+  · have h0 (z u v) :
+        blockMixedMPOLetter (operatorSector (O₀ a) y z) (operatorSector (O₁ a) y z)
+          (VA₀ a z y) (VA₁ a z y) (WA₀ a z y) (WA₁ a z y) p₁ p₂ u v α γ *
+        blockMixedMPOLetter (operatorSector (O₀ b) z x) (operatorSector (O₁ b) z x)
+          (VA₀ b x z) (VA₁ b x z) (WA₀ b x z) (WA₁ b x z) u v q₁ q₂ β δ = 0 := by
+      by_cases hu : p₁.isLeft = u.isLeft ∧ p₂.isLeft = v.isLeft
+      · rw [blockMixedMPOLetter_eq_zero _ _ _ _ _ _ u v q₁ q₂
+          (fun h' ↦ h ⟨hu.1.trans h'.1, hu.2.trans h'.2⟩), Matrix.zero_apply, mul_zero]
+      · rw [blockMixedMPOLetter_eq_zero _ _ _ _ _ _ p₁ p₂ u v hu, Matrix.zero_apply, zero_mul]
+    simp only [h0, blockMixedMPOLetter_eq_zero _ _ _ _ _ _ p₁ p₂ q₁ q₂ h, Matrix.mul_zero,
+      Matrix.zero_mul, Matrix.zero_apply, Finset.sum_const_zero]
+  rcases p₁ with p₁ | p₁ <;> rcases p₂ with p₂ | p₂ <;> rcases q₁ with q₁ | q₁ <;>
+    rcases q₂ with q₂ | q₂ <;> try (simp at h; done)
   all_goals
-    cases α <;> cases β <;> cases γ <;> cases δ <;>
-      simp only [mixedEndpointFusionAnalysis, mixedEndpointFusionSynthesis,
-        zero_mul, mul_zero, Finset.sum_const_zero]
-  · simpa only [Matrix.mul_apply, ← finProdFinEquiv.sum_comp,
-      Fintype.sum_prod_type] using hdiag₀ _ _ _ _ _ _ _ _
-  · simpa only [Finset.mul_sum, Finset.sum_mul, mul_assoc] using
-      hcross₀₁ _ _ _ _ _ _ _ _
-  · simpa only [Finset.mul_sum, Finset.sum_mul, mul_assoc] using
-      hcross₁₀ _ _ _ _ _ _ _ _
-  · simpa only [Matrix.mul_apply, ← finProdFinEquiv.sum_comp,
-      Fintype.sum_prod_type] using hdiag₁ _ _ _ _ _ _ _ _
+    simp only [sum_blockMixedMPOLetter_inl_inl_mul, sum_blockMixedMPOLetter_inl_inr_mul,
+      sum_blockMixedMPOLetter_inr_inl_mul, sum_blockMixedMPOLetter_inr_inr_mul,
+      blockMixedMPOLetter_inl_inl, blockMixedMPOLetter_inl_inr, blockMixedMPOLetter_inr_inl,
+      blockMixedMPOLetter_inr_inr, mixedEndpointFusion_fromBlocks_sandwich_apply]
+    rcases α with α | α <;> rcases β with β | β <;> rcases γ with γ | γ <;>
+    rcases δ with δ | δ <;>
+    simp only [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+      Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.mul_zero, Matrix.zero_mul, zero_mul,
+      mul_zero, Finset.sum_const_zero, Matrix.of_apply, mul_mul_apply_eq_sum_sum]
+  · simpa only [← Matrix.mul_assoc, mul_mul_apply_eq_sum_sum] using hdiag₀ p₁ p₂ q₁ q₂ α γ β δ
+  · exact hcross₀₁ p₁ q₁ p₂ q₂ α β γ δ
+  · exact hcross₁₀ p₁ q₁ p₂ q₂ α β γ δ
+  · simpa only [← Matrix.mul_assoc, mul_mul_apply_eq_sum_sum] using hdiag₁ p₁ p₂ q₁ q₂ α γ β δ
 
 end Fusion
 

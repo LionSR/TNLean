@@ -87,6 +87,124 @@ noncomputable def mixedEndpointMPOLetter
       T₁ (finProdFinEquiv (r, s), finProdFinEquiv (k, l)) α β
   | _, _, _, _, _, _ => 0
 
+/-! ### The letters side by side
+
+Unfolding the letters on a goal with several of them is slow; these lemmas give each letter once
+as a block matrix. -/
+
+section LetterSides
+
+variable (T₀ : MPOTensor (D₀ * D₀) χ₀) (T₁ : MPOTensor (D₁ * D₁) χ₁)
+  (V₀ : Fin m → Matrix (Fin D₀) (Fin (χ₀ * D₀)) ℂ)
+  (V₁ : Fin m → Matrix (Fin D₁) (Fin (χ₁ * D₁)) ℂ)
+  (W₀ : Fin m → Matrix (Fin (χ₀ * D₀)) (Fin D₀) ℂ)
+  (W₁ : Fin m → Matrix (Fin (χ₁ * D₁)) (Fin D₁) ℂ)
+
+/-- A letter vanishes unless both registers keep their endpoint side. -/
+theorem mixedEndpointMPOLetter_eq_zero
+    (r s : Fin D₀ ⊕ Fin D₁) (k l : Fin D₀ ⊕ Fin D₁)
+    (h : ¬(r.isLeft = k.isLeft ∧ s.isLeft = l.isLeft)) :
+    mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ r s k l = 0 := by
+  ext (α | α) (β | β) <;> rcases r with r | r <;> rcases s with s | s <;>
+    rcases k with k | k <;> rcases l with l | l <;>
+    first | rfl | exact (h ⟨rfl, rfl⟩).elim
+
+theorem mixedEndpointMPOLetter_inl_inl
+    (r : Fin D₀) (s : Fin D₀) (k : Fin D₀) (l : Fin D₀) :
+    mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inl s) (.inl k) (.inl l) =
+      Matrix.fromBlocks (T₀ (finProdFinEquiv (r, s), finProdFinEquiv (k, l))) 0 0 0 := by
+  ext (α | α) (β | β) <;> rfl
+
+theorem mixedEndpointMPOLetter_inl_inr
+    (r : Fin D₀) (s : Fin D₁) (k : Fin D₀) (l : Fin D₁) :
+    mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inr s) (.inl k) (.inr l) =
+      Matrix.fromBlocks 0 (Matrix.of fun α β ↦ ∑ μ,
+        W₀ μ (finProdFinEquiv (α, k)) r * V₁ μ s (finProdFinEquiv (β, l))) 0 0 := by
+  ext (α | α) (β | β) <;> rfl
+
+theorem mixedEndpointMPOLetter_inr_inl
+    (r : Fin D₁) (s : Fin D₀) (k : Fin D₁) (l : Fin D₀) :
+    mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inl s) (.inr k) (.inl l) =
+      Matrix.fromBlocks 0 0 (Matrix.of fun α β ↦ ∑ μ,
+        W₁ μ (finProdFinEquiv (α, k)) r * V₀ μ s (finProdFinEquiv (β, l))) 0 := by
+  ext (α | α) (β | β) <;> rfl
+
+theorem mixedEndpointMPOLetter_inr_inr
+    (r : Fin D₁) (s : Fin D₁) (k : Fin D₁) (l : Fin D₁) :
+    mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inr s) (.inr k) (.inr l) =
+      Matrix.fromBlocks 0 0 0 (T₁ (finProdFinEquiv (r, s), finProdFinEquiv (k, l))) := by
+  ext (α | α) (β | β) <;> rfl
+
+/-- Only the matching pair of sides contributes to a sum over the input registers. -/
+theorem sum_mixedEndpointMPOLetter_inl_inl_mul
+    (r : Fin D₀) (s : Fin D₀) (α β : Fin χ₀ ⊕ Fin χ₁)
+    (g : Fin D₀ ⊕ Fin D₁ → Fin D₀ ⊕ Fin D₁ → ℂ) :
+    ∑ k, ∑ l, mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inl s) k l α β * g k l =
+      ∑ k, ∑ l, mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inl s)
+        (.inl k) (.inl l) α β * g (.inl k) (.inl l) := by
+  have h0 (k l) (h : ¬(((.inl r : Fin D₀ ⊕ Fin D₁).isLeft = k.isLeft) ∧
+      ((.inl s : Fin D₀ ⊕ Fin D₁).isLeft = l.isLeft))) :
+      mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inl s) k l α β * g k l = 0 := by
+    rw [mixedEndpointMPOLetter_eq_zero T₀ T₁ V₀ V₁ W₀ W₁ _ _ _ _ h, Matrix.zero_apply, zero_mul]
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun l _ ↦
+    h0 (.inr k) l (by simp), add_zero]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun l _ ↦ h0 (.inl k) (.inr l) (by simp),
+    add_zero]
+
+/-- Only the matching pair of sides contributes to a sum over the input registers. -/
+theorem sum_mixedEndpointMPOLetter_inl_inr_mul
+    (r : Fin D₀) (s : Fin D₁) (α β : Fin χ₀ ⊕ Fin χ₁)
+    (g : Fin D₀ ⊕ Fin D₁ → Fin D₀ ⊕ Fin D₁ → ℂ) :
+    ∑ k, ∑ l, mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inr s) k l α β * g k l =
+      ∑ k, ∑ l, mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inr s)
+        (.inl k) (.inr l) α β * g (.inl k) (.inr l) := by
+  have h0 (k l) (h : ¬(((.inl r : Fin D₀ ⊕ Fin D₁).isLeft = k.isLeft) ∧
+      ((.inr s : Fin D₀ ⊕ Fin D₁).isLeft = l.isLeft))) :
+      mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inr s) k l α β * g k l = 0 := by
+    rw [mixedEndpointMPOLetter_eq_zero T₀ T₁ V₀ V₁ W₀ W₁ _ _ _ _ h, Matrix.zero_apply, zero_mul]
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun l _ ↦
+    h0 (.inr k) l (by simp), add_zero]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun l _ ↦ h0 (.inl k) (.inl l) (by simp),
+    zero_add]
+
+/-- Only the matching pair of sides contributes to a sum over the input registers. -/
+theorem sum_mixedEndpointMPOLetter_inr_inl_mul
+    (r : Fin D₁) (s : Fin D₀) (α β : Fin χ₀ ⊕ Fin χ₁)
+    (g : Fin D₀ ⊕ Fin D₁ → Fin D₀ ⊕ Fin D₁ → ℂ) :
+    ∑ k, ∑ l, mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inl s) k l α β * g k l =
+      ∑ k, ∑ l, mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inl s)
+        (.inr k) (.inl l) α β * g (.inr k) (.inl l) := by
+  have h0 (k l) (h : ¬(((.inr r : Fin D₀ ⊕ Fin D₁).isLeft = k.isLeft) ∧
+      ((.inl s : Fin D₀ ⊕ Fin D₁).isLeft = l.isLeft))) :
+      mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inl s) k l α β * g k l = 0 := by
+    rw [mixedEndpointMPOLetter_eq_zero T₀ T₁ V₀ V₁ W₀ W₁ _ _ _ _ h, Matrix.zero_apply, zero_mul]
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun l _ ↦
+    h0 (.inl k) l (by simp), zero_add]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun l _ ↦ h0 (.inr k) (.inr l) (by simp),
+    add_zero]
+
+/-- Only the matching pair of sides contributes to a sum over the input registers. -/
+theorem sum_mixedEndpointMPOLetter_inr_inr_mul
+    (r : Fin D₁) (s : Fin D₁) (α β : Fin χ₀ ⊕ Fin χ₁)
+    (g : Fin D₀ ⊕ Fin D₁ → Fin D₀ ⊕ Fin D₁ → ℂ) :
+    ∑ k, ∑ l, mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inr s) k l α β * g k l =
+      ∑ k, ∑ l, mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inr s)
+        (.inr k) (.inr l) α β * g (.inr k) (.inr l) := by
+  have h0 (k l) (h : ¬(((.inr r : Fin D₀ ⊕ Fin D₁).isLeft = k.isLeft) ∧
+      ((.inr s : Fin D₀ ⊕ Fin D₁).isLeft = l.isLeft))) :
+      mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inr s) k l α β * g k l = 0 := by
+    rw [mixedEndpointMPOLetter_eq_zero T₀ T₁ V₀ V₁ W₀ W₁ _ _ _ _ h, Matrix.zero_apply, zero_mul]
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun l _ ↦
+    h0 (.inl k) l (by simp), zero_add]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun l _ ↦ h0 (.inr k) (.inl l) (by simp),
+    zero_add]
+
+end LetterSides
+
 /-- The explicit mixed MPO in the physical and virtual coordinates used by
 `mixedEndpointInterpolation` and `MPOTensor.actTensor`. It is independent
 of the real path parameter. Source: GLM23, lines 1600–1631. -/
