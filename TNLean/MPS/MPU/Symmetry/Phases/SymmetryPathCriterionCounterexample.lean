@@ -136,7 +136,9 @@ private theorem unshiftedLayer_conj_flipSiteZero {ℓ r : ℕ}
     fin_cases a₁ <;> rfl
   simp only [↓reduceIte, h0, hpair 1 (by decide), hpair 2 (by decide), hpair 3 (by decide),
     hpair 4 (by decide)]
-  split_ifs <;> simp_all
+  simp only [mul_ite, mul_one, mul_zero, ← ite_and]
+  congr 1
+  exact propext ⟨fun h ↦ ⟨h.2.2.2, h.2.2.1, h.2.1, h.1⟩, fun h ↦ ⟨h.2.2.2, h.2.2.1, h.2.1, h.1⟩⟩
 
 /-- One summand of `twoSiteCircuit_lightCone_entry_eq`: the sums over the primed middle
 bond indices collapse onto the unprimed ones. -/
@@ -295,7 +297,8 @@ private theorem twoSiteCircuit_lightCone_entry_eq {ℓ r : ℕ}
       rw [Fintype.sum_prod_type]
       refine Finset.sum_congr rfl fun _ _ ↦ Fintype.sum_prod_type _
     rw [hsum5]
-    simp_rw [hsum5]
+    refine (Finset.sum_congr₂ fun q0 _ q1 _ ↦ Finset.sum_congr₂ fun q2 _ q3 _ ↦
+      Finset.sum_congr rfl fun q4 _ ↦ hsum5 _).trans ?_
     have hv1 : (∑ q1 : Fin r × Fin ℓ, v (b, 0) q1 * star (v (b, 0) q1)) = 1 := by
       have hv2 := congrFun (congrFun hv.2 (b, 0)) (b, 0)
       rw [Matrix.mul_apply, Matrix.one_apply] at hv2
@@ -465,15 +468,20 @@ theorem rangeThreeDiagonalPath_eq_zero_or_one_of_twoSiteCircuit {ℓ r : ℕ}
   have hq0 : (0 : ℝ) ≤ (q : ℝ) := q.property.1
   have hq1 : (q : ℝ) ≤ 1 := q.property.2
   have hsin_nonneg : 0 ≤ Real.sin (Real.pi * (q : ℝ)) :=
-    Real.sin_nonneg_of_nonneg_of_le_pi (mul_nonneg Real.pi_pos.le hq0) (by nlinarith [Real.pi_pos])
+    Real.sin_nonneg_of_nonneg_of_le_pi (mul_nonneg Real.pi_pos.le hq0)
+      (mul_le_of_le_one_right Real.pi_pos.le hq1)
   have hsin_le : Real.sin (Real.pi * (q : ℝ)) ≤ 1 := Real.sin_le_one _
   have hk0 : k = 0 := by
     by_contra hkne
     rcases lt_or_gt_of_ne hkne with hlt | hgt
     · have hle : (k : ℝ) ≤ -1 := by exact_mod_cast Int.le_sub_one_of_lt hlt
-      nlinarith [Real.pi_pos]
+      have h₁ := mul_le_mul_of_nonneg_right hle (mul_pos two_pos Real.pi_pos).le
+      have h₂ := mul_le_mul_of_nonneg_left hsin_le (half_pos Real.pi_pos).le
+      linarith only [h₁, h₂, hreal, Real.pi_pos]
     · have hge : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast Int.add_one_le_of_lt hgt
-      nlinarith [Real.pi_pos]
+      have h₁ := mul_le_mul_of_nonneg_right hge (mul_pos two_pos Real.pi_pos).le
+      have h₂ := mul_nonneg (half_pos Real.pi_pos).le hsin_nonneg
+      linarith only [h₁, h₂, hreal, Real.pi_pos]
   have hsin0 : Real.sin (Real.pi * (q : ℝ)) = 0 := by
     rw [hk0] at hreal
     simp only [Int.cast_zero, zero_mul, neg_eq_zero, mul_eq_zero] at hreal

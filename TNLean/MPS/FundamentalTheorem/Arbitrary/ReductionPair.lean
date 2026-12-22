@@ -865,7 +865,8 @@ theorem exists_multiBlockCompression_map_flag_eq_and_leftRow_inr_eq_and_rightCol
     let e := (Submodule.subquotCongr hk0 hk1).trans q
     refine e.injective ?_
     apply (MPSTensor.wordRep (0 : MPSTensor d 1)).asModuleEquiv.injective
-    rw [map_smul, asModuleEquiv_letter_smul, map_zero, map_zero]
+    rw [LinearEquiv.map_smul, asModuleEquiv_letter_smul, LinearEquiv.map_zero,
+      LinearEquiv.map_zero]
     exact Matrix.zero_mulVec _
   let eT := Fintype.equivFin {j : Fin s.length // p j}
   let eZ := Fintype.equivFin {j : Fin s.length // ¬ p j}

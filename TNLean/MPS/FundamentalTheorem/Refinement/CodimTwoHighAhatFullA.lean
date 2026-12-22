@@ -528,7 +528,8 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_branchA {m : ℕ}
     have hEq : (c2LeftRowOp r 0 * X₂).submatrix Fin.castSucc Fin.castSucc =
         s₂ • ((c2LeftRowOp r 0 * (Mb * Af)).submatrix Fin.castSucc Fin.castSucc) +
         (c2LeftRowOp r 0 * X₁).submatrix Fin.castSucc Fin.castSucc := by
-      ext i j; simp [X₂, Matrix.mul_add, add_comm]
+      rw [show X₂ = X₁ + s₂ • (Mb * Af) from rfl, Matrix.mul_add, Matrix.mul_smul]
+      ext i j; exact add_comm _ _
     rw [hEq]; simpa [p1, polyDetLinear_eval] using hs₂ 0 (Finset.mem_univ 0)
   have hb2Ne : b1 + c2bLM m Mb i₀ * s₂ ≠ 0 := by simpa [p2] using hs₂ 1 (Finset.mem_univ 1)
   let vb2 : ℂ := (∑ j : Fin m, t₀ * (c2vLM m (A j) ⬝ᵥ c2bLM m (V j))) +
@@ -551,7 +552,8 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_branchA {m : ℕ}
     have hEq : (c2LeftRowOp r 0 * X₀).submatrix Fin.castSucc Fin.castSucc =
         s₃ • ((c2LeftRowOp r 0 * (M₂ * N₂)).submatrix Fin.castSucc Fin.castSucc) +
         (c2LeftRowOp r 0 * X₂).submatrix Fin.castSucc Fin.castSucc := by
-      ext i j; simp [X₀, Matrix.mul_add, add_comm]
+      rw [show X₀ = X₂ + s₃ • (M₂ * N₂) from rfl, Matrix.mul_add, Matrix.mul_smul]
+      ext i j; exact add_comm _ _
     rw [hEq]; simpa [q1, polyDetLinear_eval] using hs₃ 0 (Finset.mem_univ 0)
   have hBot0 : ∀ j : Fin (m + 2), (c2LeftRowOp r 0 * X₀) (Fin.last (m + 1)) j = 0 := fun j => by
     have hZeroProd (M N : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ) (hM : M ∈ S) (hN : N ∈ S)

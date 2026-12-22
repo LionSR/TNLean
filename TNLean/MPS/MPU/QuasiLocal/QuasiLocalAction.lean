@@ -118,9 +118,9 @@ private theorem leftInverse_of_finiteChainConjugation
   intro X
   induction X using UniformSpace.Completion.induction_on with
   | hp =>
-      exact isClosed_eq
-        ((bufferedMPUQuasiLocalAction_isometry hV l hl T).continuous.comp
-          (bufferedMPUQuasiLocalAction_isometry hU k hk S).continuous) continuous_id
+      have h := (bufferedMPUQuasiLocalAction_isometry hV l hl T).continuous.comp
+        (bufferedMPUQuasiLocalAction_isometry hU k hk S).continuous
+      exact isClosed_eq h continuous_id
   | ih A =>
       induction A using DirectLimit.induction with
       | _ Λ A => exact hlocal Λ A
@@ -325,8 +325,9 @@ theorem mpuQuasiLocalEquiv_apply_eq_bufferedMPUQuasiLocalAction
       (bufferedMPUQuasiLocalAction_finiteChainConjugation hU k hk S Λ b N hN hΛ hb A).symm
   induction X using UniformSpace.Completion.induction_on with
   | hp =>
-      exact isClosed_eq (StarAlgEquiv.isometry (mpuQuasiLocalEquiv hU)).continuous
-        (bufferedMPUQuasiLocalAction_isometry hU k hk S).continuous
+      have h₁ := (StarAlgEquiv.isometry (mpuQuasiLocalEquiv hU)).continuous
+      have h₂ := (bufferedMPUQuasiLocalAction_isometry hU k hk S).continuous
+      exact isClosed_eq h₁ h₂
   | ih A =>
       induction A using DirectLimit.induction with
       | _ Λ A => exact hlocal Λ A
@@ -375,8 +376,9 @@ theorem mpuQuasiLocalEquiv_eq_of_mpo_eq
   intro X
   induction X using UniformSpace.Completion.induction_on with
   | hp =>
-      exact isClosed_eq (StarAlgEquiv.isometry (mpuQuasiLocalEquiv hU)).continuous
-        (StarAlgEquiv.isometry (mpuQuasiLocalEquiv hV)).continuous
+      have h₁ := (StarAlgEquiv.isometry (mpuQuasiLocalEquiv hU)).continuous
+      have h₂ := (StarAlgEquiv.isometry (mpuQuasiLocalEquiv hV)).continuous
+      exact isClosed_eq h₁ h₂
   | ih A =>
       induction A using DirectLimit.induction with
       | _ Λ A => exact hlocal Λ A

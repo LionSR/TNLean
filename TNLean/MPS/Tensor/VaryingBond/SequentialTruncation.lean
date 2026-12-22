@@ -67,6 +67,11 @@ for arbitrary vectors. Empty and one-site chains have no internal projections.
 
 open ManyBody (interval interval_mono)
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 section SequentialTruncation
 
 open Matrix

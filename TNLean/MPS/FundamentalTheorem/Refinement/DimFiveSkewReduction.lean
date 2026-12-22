@@ -53,7 +53,7 @@ private noncomputable def leftMultOfBasis {d q n : ℕ}
           ⟨X.val * (bM j).val, (pow_succ' S q).symm ▸ mul_mem_mul X.property (bM j).property⟩ +
           ⟨Y.val * (bM j).val, (pow_succ' S q).symm ▸ mul_mem_mul Y.property (bM j).property⟩ :=
         Subtype.ext (Matrix.add_mul X.val Y.val (bM j).val)
-      rw [hEq, map_add]; rfl⟩,
+      rw [hEq, LinearEquiv.map_add]; rfl⟩,
     fun c X => Matrix.ext fun i j => by
       change bT.equivFun _ i = c * bT.equivFun _ i
       have hEq : (⟨(c • X).val * (bM j).val,
@@ -61,7 +61,7 @@ private noncomputable def leftMultOfBasis {d q n : ℕ}
           (S ^ (q + 1) : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))) =
           c • ⟨X.val * (bM j).val, (pow_succ' S q).symm ▸ mul_mem_mul X.property (bM j).property⟩ :=
         Subtype.ext (Matrix.smul_mul c X.val (bM j).val)
-      rw [hEq, map_smul]; rfl⟩
+      rw [hEq, LinearEquiv.map_smul]; rfl⟩
 
 private lemma leftMultOfBasis_mulVec {d q n : ℕ}
     {S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)}
@@ -81,7 +81,11 @@ private lemma leftMultOfBasis_mulVec {d q n : ℕ}
     rw [show (bM.equivFun.symm v).val = ∑ j, v j • (bM j).val from by
       rw [bM.equivFun_symm_apply v, Submodule.coe_sum]; rfl, Matrix.mul_sum, Submodule.coe_sum]
     exact Finset.sum_congr rfl fun j _ => by simp
-  rw [hEq, map_sum]; simp_rw [map_smul]; ext i
+  have hsum := map_sum bT.equivFun.toLinearMap (fun j ↦ v j •
+    (⟨X.val * (bM j).val, (pow_succ' S q).symm ▸ mul_mem_mul X.property (bM j).property⟩ :
+      (S ^ (q + 1) : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)))) Finset.univ
+  simp only [LinearEquiv.coe_coe, LinearEquiv.map_smul] at hsum
+  rw [hEq, hsum]; ext i
   simp [Matrix.mulVec, dotProduct, leftMultOfBasis, Finset.sum_apply, mul_comm]
 
 /-- At a minimal dimension-five counterexample (`dim(S ^ q) = n ≥ 5`, `dim(S ^ (q + 1)) = 4`),
@@ -113,15 +117,16 @@ theorem isRowBorderedSkewThreeRect_leftMult_of_pow_four {d q n : ℕ}
       obtain ⟨Y, hYM, hXYne⟩ := mul_pow_ne_zero_of_irreducible hd hIrr q hXne
       have hv := hΦ X (bM.equivFun ⟨Y, hYM⟩)
       rw [h0, Matrix.zero_mulVec, bM.equivFun.symm_apply_apply] at hv
-      exact hXYne (congrArg Subtype.val (bT.equivFun.injective (hv.symm.trans (map_zero _).symm)))
+      exact hXYne (congrArg Subtype.val
+        (bT.equivFun.injective (hv.symm.trans bT.equivFun.map_zero.symm)))
   have hNoR : ∀ v, (∀ A ∈ LinearMap.range Φ, A *ᵥ v = 0) → v = 0 := fun v hv => by
     have hY0 : (bM.equivFun.symm v).val = 0 := by_contra fun hne => by
       obtain ⟨X, hXS, hXY⟩ := pow_mul_ne_zero_of_irreducible hd hIrr 1 hne
       rw [pow_one] at hXS
       have h0 := hv (Φ ⟨X, hXS⟩) ⟨⟨X, hXS⟩, rfl⟩; rw [hΦ] at h0
-      exact hXY (congrArg Subtype.val (bT.equivFun.injective (h0.trans (map_zero _).symm)))
+      exact hXY (congrArg Subtype.val (bT.equivFun.injective (h0.trans bT.equivFun.map_zero.symm)))
     rw [← bM.equivFun.apply_symm_apply v, show bM.equivFun.symm v = 0 from Subtype.ext hY0,
-      map_zero]
+      LinearEquiv.map_zero]
   have hNoL : ∀ y, (∀ A ∈ LinearMap.range Φ, Aᵀ *ᵥ y = 0) → y = 0 := fun y hy => by
     let φ : (S ^ (q + 1) : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) →ₗ[ℂ] ℂ :=
       ⟨⟨fun t => y ⬝ᵥ bT.equivFun t, fun _ _ => by simp [dotProduct_add]⟩,
@@ -248,7 +253,8 @@ theorem exists_rank_one_left_subspace_of_pow_four {d q : ℕ}
     omega
   · have hv : PLi *ᵥ (Pi.single 0 1 : Fin 4 → ℂ) = 0 := by
       rw [← bT.equivFun.apply_symm_apply (PLi *ᵥ Pi.single 0 1),
-        show bT.equivFun.symm (PLi *ᵥ Pi.single 0 1) = 0 from Subtype.ext h0, map_zero]
+        show bT.equivFun.symm (PLi *ᵥ Pi.single 0 1) = 0 from Subtype.ext h0,
+        LinearEquiv.map_zero]
     have h1 := congrFun (congrArg (PL *ᵥ ·) hv) 0
     rw [Matrix.mulVec_mulVec, hPLi, Matrix.one_mulVec, Matrix.mulVec_zero] at h1
     exact (one_ne_zero : (1 : ℂ) ≠ 0) (by simp at h1)
@@ -356,7 +362,7 @@ theorem exists_skew_three_col_proj_of_pow_four {d q : ℕ}
             ⟨x.valᵀ, by rw [pow_map_transpose]; exact ⟨x.val, x.property, rfl⟩⟩ +
             ⟨y.valᵀ, by rw [pow_map_transpose]; exact ⟨y.val, y.property, rfl⟩⟩ :=
           Subtype.ext (Matrix.transpose_add _ _)
-        rw [hEq, map_add, Matrix.mulVec_add]; rfl⟩,
+        rw [hEq, LinearEquiv.map_add, Matrix.mulVec_add]; rfl⟩,
       fun c x => funext fun k => by
         have hEq : (⟨(c • x).valᵀ,
               by rw [pow_map_transpose]; exact ⟨_, (c • x).property, rfl⟩⟩ :
@@ -365,7 +371,7 @@ theorem exists_skew_three_col_proj_of_pow_four {d q : ℕ}
           Subtype.ext (Matrix.transpose_smul _ _)
         change (PR *ᵥ bTt.equivFun ⟨(c • x).valᵀ, _⟩) k.succ =
           c * (PR *ᵥ bTt.equivFun ⟨x.valᵀ, _⟩) k.succ
-        rw [hEq, map_smul, Matrix.mulVec_smul]; rfl⟩
+        rw [hEq, LinearEquiv.map_smul, Matrix.mulVec_smul]; rfl⟩
   refine ⟨projR, π, eq_top_iff.mpr fun v _ => ?_, fun Z => ?_⟩
   · obtain ⟨_, ⟨Zt, rfl⟩, h1, h2, h3⟩ := hSurjR (v 0) (v 1) (v 2)
     obtain ⟨Z, hZS, hZeq⟩ := Submodule.mem_map.mp Zt.property
