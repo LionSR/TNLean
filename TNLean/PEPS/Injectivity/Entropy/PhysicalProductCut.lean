@@ -89,7 +89,7 @@ theorem cutMatrix_physicalProductMap [Fintype Phys]
 /-- Local physical maps cannot increase the Schmidt rank of a finite vector.
 Source: SCP10, the rank-preservation argument of Corollary 6.10, lines 2074–2090. -/
 theorem rank_cutMatrix_physicalProductMap_le
-    [Fintype Phys] [Fintype Out] (F : Matrix Out Phys ℂ) (ψ : (Site → Phys) → ℂ) :
+    [Fintype Phys] [Finite Out] (F : Matrix Out Phys ℂ) (ψ : (Site → Phys) → ℂ) :
     (ManyBody.cutMatrix R (physicalProductMap Site F ψ)).rank ≤
       (ManyBody.cutMatrix R ψ).rank :=
   ManyBody.cutRank_mulVec_le_of_cutOperator_eq_kronecker

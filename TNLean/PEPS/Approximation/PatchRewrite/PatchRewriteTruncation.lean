@@ -158,7 +158,7 @@ theorem SquarePatch.exists_mem_sample_of_mem_tagSample (p : SquarePatch pos q) {
     {x : ι} (hx : x ∈ p.tagSample t) : ∃ j, x ∈ p.sample j := by
   rcases t with t | t
   · exact absurd hx (Finset.notMem_empty x)
-  · exact ⟨t.1.1, hx⟩
+  · exact ⟨t.val.1, hx⟩
 
 variable [NeZero q]
 
@@ -176,7 +176,7 @@ variable (p : SquarePatch pos q)
 on the one configuration of the empty square at the identity term of an empty outer sample. -/
 def tagVec : (t : p.Tag) → EuclideanSpace ℂ (p.tagSample t → Fin q)
   | .inl _ => WithLp.toLp 2 (zeroVec ∅)
-  | .inr s => p.vec s.1.1 s.1.2
+  | .inr s => p.vec s.val.1 s.val.2
 
 theorem norm_tagVec (t : p.Tag) : ‖p.tagVec t‖ = 1 := by
   rcases t with t | t
@@ -199,8 +199,8 @@ theorem place_empty_zeroVec :
   have h : vecMulVec (zeroVec (q := q) (∅ : Finset ι))
       (star (zeroVec (q := q) (∅ : Finset ι))) = 1 := by
     ext a b
-    have hab : a = b := funext fun x => absurd x.2 (Finset.notMem_empty _)
-    have ha0 : a = 0 := funext fun x => absurd x.2 (Finset.notMem_empty _)
+    have hab : a = b := funext fun x => absurd x.property (Finset.notMem_empty _)
+    have ha0 : a = 0 := funext fun x => absurd x.property (Finset.notMem_empty _)
     subst hab ha0
     simp [vecMulVec_apply, zeroVec]
   rw [h, ManyBody.place_one]
@@ -573,7 +573,7 @@ theorem exists_branch_truncation (hR : R.Conditions) (β : R.Branch) (k : ℕ) (
       ‖R.branchRaw β - ∑ i, c i • termOp (R.branchChain β) e i‖ ≤
         ((2 * R.patches.length : ℕ) : ℝ) / √k := by
   have hnorm := fun i : Fin (R.branchSteps β).length =>
-    R.norm_vec_le_one_of_mem_branchSteps β (List.getElem_mem (l := R.branchSteps β) i.2)
+    R.norm_vec_le_one_of_mem_branchSteps β (List.getElem_mem (l := R.branchSteps β) i.isLt)
   obtain ⟨r, e, c, hr, he, hc, hcard, herr⟩ := exists_chainOp_truncation (R.branchChain β)
     (fun i => (hnorm i).1) (fun i => (hnorm i).2) (R.patchVertices β)
     (fun v hv x hx => hv (R.mem_patchVertices_of_isOpen hR β hx)) k hk

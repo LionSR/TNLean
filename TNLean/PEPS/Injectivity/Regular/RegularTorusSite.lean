@@ -199,8 +199,8 @@ theorem IsGIsometric.exists_torusRegularSiteGram
     (averageMap_dotProduct_of_unitary _ torusLegRep_leftRegularMatrix_unitary)
   refine ⟨c, hc, fun η θ => ?_⟩
   have hmat := congrArg LinearMap.toMatrix' h
-  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, LinearMap.toMatrix'_toLin',
-    map_smul, toMatrix_siteMap_regular] at hmat
+  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin, map_smul, toMatrix_siteMap_regular] at hmat
   have hij := congrFun (congrFun hmat η) θ
   change (∑ s : Phys, star (a η.1 η.2.1 η.2.2.1 η.2.2.2 s) *
       a θ.1 θ.2.1 θ.2.2.1 θ.2.2.2 s) =
@@ -281,6 +281,17 @@ theorem isSemiRegular_leftRegularMatrix :
     Representation.IsSemiRegular
       (Matrix.toLinAlgEquiv'.toMonoidHom.comp (leftRegularMatrix G)) :=
   Representation.isSemiRegular_leftRegular.of_equiv leftRegularMatrixEquiv
+
+/-- Irreducibility is invariant under equivalence of representations. -/
+omit [Fintype G] [DecidableEq G] in
+theorem irreducible_equiv {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [AddCommGroup W] [Module ℂ W] {ρ : Representation ℂ G V} {σ : Representation ℂ G W}
+    (e : ρ.Equiv σ) : ρ.IsIrreducible ↔ σ.IsIrreducible := by
+  rw [Representation.irreducible_iff_isSimpleModule_asModule,
+    Representation.irreducible_iff_isSimpleModule_asModule]
+  exact (LinearEquiv.ofBijective
+    (Representation.IntertwiningMap.equivLinearMapAsModule ρ σ e.toIntertwiningMap)
+    e.toLinearEquiv.bijective).isSimpleModule_iff
 
 end TNLean.PEPS
 

@@ -201,42 +201,42 @@ theorem stateCoeff_rvbPEPS (σ : TorusVertex width height → Fin 2) :
     stateCoeff (rvbPEPS width height) σ =
       ∑ c : {c : (TorusVertex width height → Bool) × (TorusVertex width height → Bool) //
           IsTorusDimerCovering c.1 c.2},
-        ∏ v, ((if c.1.1 v then (rvbSingletY (σ (v.1 + 1, v.2)).castSucc (σ v).castSucc : ℂ)
+        ∏ v, ((if c.val.1 v then (rvbSingletY (σ (v.1 + 1, v.2)).castSucc (σ v).castSucc : ℂ)
             else 1) *
-          (if c.1.2 v then (rvbSingletY (σ (v.1, v.2 + 1)).castSucc (σ v).castSucc : ℂ)
+          (if c.val.2 v then (rvbSingletY (σ (v.1, v.2 + 1)).castSucc (σ v).castSucc : ℂ)
             else 1)) := by
   rw [rvbPEPS, stateCoeff_torusSiteTensor, ← Fintype.sum_prod_type']
   -- the product at the bonds of a covering
   have hval : ∀ c : {c : (TorusVertex width height → Bool) ×
       (TorusVertex width height → Bool) // IsTorusDimerCovering c.1 c.2},
-      (∏ v, rvbSiteTensor ((rvbCoveringBonds σ c.1).2 v) ((rvbCoveringBonds σ c.1).1 v)
-        ((rvbCoveringBonds σ c.1).2 (v.1, v.2 - 1))
-        ((rvbCoveringBonds σ c.1).1 (v.1 - 1, v.2)) (σ v)) =
-      ∏ v, ((if c.1.1 v then (rvbSingletY (σ (v.1 + 1, v.2)).castSucc (σ v).castSucc : ℂ)
+      (∏ v, rvbSiteTensor ((rvbCoveringBonds σ c.val).2 v) ((rvbCoveringBonds σ c.val).1 v)
+        ((rvbCoveringBonds σ c.val).2 (v.1, v.2 - 1))
+        ((rvbCoveringBonds σ c.val).1 (v.1 - 1, v.2)) (σ v)) =
+      ∏ v, ((if c.val.1 v then (rvbSingletY (σ (v.1 + 1, v.2)).castSucc (σ v).castSucc : ℂ)
             else 1) *
-          (if c.1.2 v then (rvbSingletY (σ (v.1, v.2 + 1)).castSucc (σ v).castSucc : ℂ)
+          (if c.val.2 v then (rvbSingletY (σ (v.1, v.2 + 1)).castSucc (σ v).castSucc : ℂ)
             else 1)) := by
     intro c
     have hsite : ∀ v : TorusVertex width height,
-        rvbSiteTensor ((rvbCoveringBonds σ c.1).2 v) ((rvbCoveringBonds σ c.1).1 v)
-          ((rvbCoveringBonds σ c.1).2 (v.1, v.2 - 1))
-          ((rvbCoveringBonds σ c.1).1 (v.1 - 1, v.2)) (σ v) =
-        (if c.1.2 (v.1, v.2 - 1) then
+        rvbSiteTensor ((rvbCoveringBonds σ c.val).2 v) ((rvbCoveringBonds σ c.val).1 v)
+          ((rvbCoveringBonds σ c.val).2 (v.1, v.2 - 1))
+          ((rvbCoveringBonds σ c.val).1 (v.1 - 1, v.2)) (σ v) =
+        (if c.val.2 (v.1, v.2 - 1) then
             (rvbSingletY (σ v).castSucc (σ (v.1, v.2 - 1)).castSucc : ℂ) else 1) *
-          (if c.1.1 (v.1 - 1, v.2) then
+          (if c.val.1 (v.1 - 1, v.2) then
             (rvbSingletY (σ v).castSucc (σ (v.1 - 1, v.2)).castSucc : ℂ) else 1) := by
       intro v
-      rw [rvbSiteTensor, rvbCoveringBonds, rvbSiteTensorInt_bondLabel _ _ _ _ _ _ _ (c.2 v)]
+      rw [rvbSiteTensor, rvbCoveringBonds, rvbSiteTensorInt_bondLabel _ _ _ _ _ _ _ (c.property v)]
       split_ifs <;> simp
     simp only [hsite, Finset.prod_mul_distrib]
     rw [mul_comm]
     congr 1
     · exact prod_torus_sub_fst fun a b =>
-        if c.1.1 b then (rvbSingletY (σ a).castSucc (σ b).castSucc : ℂ) else 1
+        if c.val.1 b then (rvbSingletY (σ a).castSucc (σ b).castSucc : ℂ) else 1
     · exact prod_torus_sub_snd fun a b =>
-        if c.1.2 b then (rvbSingletY (σ a).castSucc (σ b).castSucc : ℂ) else 1
+        if c.val.2 b then (rvbSingletY (σ a).castSucc (σ b).castSucc : ℂ) else 1
   symm
-  refine Finset.sum_bij_ne_zero (fun c _ _ => rvbCoveringBonds σ c.1) (fun _ _ _ =>
+  refine Finset.sum_bij_ne_zero (fun c _ _ => rvbCoveringBonds σ c.val) (fun _ _ _ =>
     Finset.mem_univ _) ?_ ?_ ?_
   · intro c₁ _ _ c₂ _ _ h
     apply Subtype.ext
@@ -245,14 +245,14 @@ theorem stateCoeff_rvbPEPS (σ : TorusVertex width height → Fin 2) :
     refine Prod.ext (funext fun v => ?_) (funext fun v => ?_)
     · have := congrFun h1 v
       simp only [rvbCoveringBonds] at this
-      have e1 := rvbBondLabel_ne_two_iff (c₁.1.1 v) (σ v)
-      have e2 := rvbBondLabel_ne_two_iff (c₂.1.1 v) (σ v)
+      have e1 := rvbBondLabel_ne_two_iff (c₁.val.1 v) (σ v)
+      have e2 := rvbBondLabel_ne_two_iff (c₂.val.1 v) (σ v)
       rw [this] at e1
       exact Bool.eq_iff_iff.mpr (e1.symm.trans e2)
     · have := congrFun h2 v
       simp only [rvbCoveringBonds] at this
-      have e1 := rvbBondLabel_ne_two_iff (c₁.1.2 v) (σ v)
-      have e2 := rvbBondLabel_ne_two_iff (c₂.1.2 v) (σ v)
+      have e1 := rvbBondLabel_ne_two_iff (c₁.val.2 v) (σ v)
+      have e2 := rvbBondLabel_ne_two_iff (c₂.val.2 v) (σ v)
       rw [this] at e1
       exact Bool.eq_iff_iff.mpr (e1.symm.trans e2)
   · intro x _ hx
@@ -265,7 +265,7 @@ theorem stateCoeff_rvbPEPS (σ : TorusVertex width height → Fin 2) :
         IsTorusDimerCovering c.1 c.2} :=
       ⟨(fun v => decide (x.1 v ≠ 2), fun v => decide (x.2 v ≠ 2)), fun v =>
         (rvbSiteTensorInt_ne_zero _ _ _ _ _ (hsite v)).1⟩
-    have hbond : rvbCoveringBonds σ c.1 = x :=
+    have hbond : rvbCoveringBonds σ c.val = x :=
       Prod.ext (funext fun v => (rvbSiteTensorInt_ne_zero _ _ _ _ _ (hsite v)).2.2)
         (funext fun v => (rvbSiteTensorInt_ne_zero _ _ _ _ _ (hsite v)).2.1)
     refine ⟨c, Finset.mem_univ _, ?_, hbond⟩

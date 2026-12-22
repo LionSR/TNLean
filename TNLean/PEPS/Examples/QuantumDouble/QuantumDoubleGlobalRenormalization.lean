@@ -667,7 +667,7 @@ theorem ker_quantumDoubleKHamiltonian_eq_span_renormalizedElementary
       Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} =>
         quantumDoubleGlobalToKMatrix (width := width) (height := height) (G := G) *ᵥ
           quantumDoublePeriodicElementaryClosure (width := width) (height := height)
-            p.1.1 p.1.2)) := by
+            p.val.1 p.val.2)) := by
   simp_rw [quantumDoubleGlobalToKMatrix_mulVec_elementaryClosure]
   exact ker_quantumDoubleKHamiltonian_eq_span_commutingClosure
 

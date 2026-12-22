@@ -158,7 +158,7 @@ theorem repeatedBlockSqrt_mul_self {q : ℕ} (hq : q ≠ 0) :
   rw [diagGram_repeatedBlockDiag hq]
   ext e e'
   fin_cases e <;> fin_cases e' <;>
-    simp [repeatedBlockSqrt, mul_apply, Fin.sum_univ_three, invSqrtTwo_mul_self,
+    simp [repeatedBlockSqrt, invSqrtTwo_mul_self,
       two_inv_add_two_inv]
 
 /-- The positive part of the `q`-site blocked tensor, `P = J Q Jᴴ`. -/
@@ -180,7 +180,7 @@ theorem polarSupport_repeatedBlockTensor {q : ℕ} (hq : q ≠ 0) :
   all_goals
     ext e e'
     fin_cases e <;> fin_cases e' <;>
-      simp [repeatedBlockProj, repeatedBlockSqrt, mul_apply, Fin.sum_univ_three,
+      simp [repeatedBlockProj, repeatedBlockSqrt,
         invSqrtTwo_mul_self]
   all_goals ring
 
@@ -299,7 +299,7 @@ theorem not_approximationError_le_repeatedBlockTensor {lam₂ : ℂ} (h0 : 0 < �
   have hξ := correlationLength_pos h0 h1
   have hr1 : r < 1 := Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (by linarith) hξ)
   have hxq : ∀ M : ℕ, Real.exp (-γ * M / correlationLength lam₂) = r ^ M := fun M => by
-    rw [← Real.exp_nat_mul]; congr 1; ring
+    rw [← Real.exp_natCast_mul]; congr 1; ring
   have h5 : 1 / Real.sqrt 5 < 1 / 2 := by
     rw [div_lt_div_iff₀ (by positivity) (by norm_num), one_mul, one_mul, Real.lt_sqrt] <;>
       norm_num

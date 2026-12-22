@@ -43,6 +43,7 @@ namespace MPOTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
 
 omit [DecidableEq α] in
+omit [Fintype α] in
 /-- Transport of the raw source $u$ contraction under left multiplication of
 its two factors (FBC25, `lem:deco`, lines 1052--1066). The row order is
 $\ell\times r$, so the comparison operator is $K_2\otimes K_1$. -/
@@ -232,7 +233,7 @@ theorem exists_unitary_source_gauges_of_isometric_second_factors
   obtain ⟨δ, hδ, W₁, W₂, hXt₁, hYt₁, hXt₂eq, hYt₂, _⟩ :=
     exists_reciprocal_unitary_source_gauges
       hfac₁ hfact₁ hfac₂ hfact₂ hleft₁ hright₁ hleft₂ hright₂ hu hut
-  have hW₂ : (W₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ).IsIsometry := W₂.2.1
+  have hW₂ : (W₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ).IsIsometry := W₂.property.1
   have hprod : (X₂ * (W₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ)).IsIsometry :=
     Matrix.IsIsometry.mul X₂ (W₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ) hX₂ hW₂
   have hscaled : ((δ : ℂ) • (X₂ * (W₂ : Matrix (Fin ℓ[U]) (Fin ℓ[U]) ℂ))).IsIsometry :=

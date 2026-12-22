@@ -780,7 +780,7 @@ theorem primitive_selfLoop_rank_reduction {a b : Fin 3 → ℝ} {p : ℝ}
     ⟨16, le_rfl, hRankSq ▸ Channel.hasKrausCard_choiRank_of_cp hSqChan.cp⟩
   have hBper : IsPeriodic 1 B := (IsPeriodic.one_iff_primitive B).2
     ⟨Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM B
-      (by change IsIrreducibleMap (Kraus.mapLM B); rw [hB]; exact hSqPrimIrr.2),
+      (by rw [hB]; exact hSqPrimIrr.2),
      kraus_sum_conjTranspose_mul_of_tp B (Kraus.mapLM B) (fun _ => rfl) (hB ▸ hSqChan.tp),
      hB ▸ hSqPrimIrr.1⟩
   have hBform : Nonempty (IsIrreducibleForm B) := ⟨{

@@ -404,6 +404,190 @@ private theorem simpsState_blockCfg {D N W ℓ : ℕ} [NeZero N] (hN : 4 * W + 2
       rw [hconst, List.prod_replicate]
   rw [hL, hT, hR, hB]
 
+/-- Sites outside the two endpoint arcs are fixed by an operator supported on them, so its action at
+a block configuration is a sum over the two endpoint words. -/
+private theorem mulVec_blockCfg_eq_sum {N W ℓ : ℕ} (hN : 4 * W + 2 * ℓ + 6 ≤ N)
+    {M : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ}
+    (hM : M ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
+      (ringArc N 1 (2 * W + 1) ∪ ringArc N (2 * W + 4 + ℓ) (4 * W + 4 + ℓ)))
+    (ψ : (Fin N → Fin 2) → ℂ) (vT vB : Fin ℓ → Fin 2) :
+    (M *ᵥ ψ) (blockCfg N W ℓ (fun _ ↦ 0) (fun _ ↦ 0) vT vB) =
+      ∑ p : (Fin (2 * W + 1) → Fin 2) × (Fin (2 * W + 1) → Fin 2),
+        M (blockCfg N W ℓ (fun _ ↦ 0) (fun _ ↦ 0) vT vB) (blockCfg N W ℓ p.1 p.2 vT vB) *
+          ψ (blockCfg N W ℓ p.1 p.2 vT vB) := by
+  let C_L := ringArc N 1 (2 * W + 1)
+  let C_R := ringArc N (2 * W + 4 + ℓ) (4 * W + 4 + ℓ)
+  let τ₀ := blockCfg N W ℓ (fun _ ↦ 0) (fun _ ↦ 0) vT vB
+  change (∑ τ, M τ₀ τ * ψ τ) = _
+  let emb : (Fin (2 * W + 1) → Fin 2) × (Fin (2 * W + 1) → Fin 2) → (Fin N → Fin 2) :=
+    fun p ↦ blockCfg N W ℓ p.1 p.2 vT vB
+  have hemb_inj : Function.Injective emb := by
+    intro p q hpq
+    refine Prod.ext (funext fun j ↦ ?_) (funext fun j ↦ ?_)
+    · have := congrFun hpq ⟨1 + j.val, by omega⟩
+      dsimp only [emb, blockCfg] at this
+      split_ifs at this <;> try omega
+      simpa [show 1 + j.val - 1 = j.val by omega] using this
+    · have := congrFun hpq ⟨2 * W + 4 + ℓ + j.val, by omega⟩
+      dsimp only [emb, blockCfg] at this
+      split_ifs at this <;> try omega
+      simpa [show 2 * W + 4 + ℓ + j.val - (2 * W + 4 + ℓ) = j.val by omega] using this
+  rw [← Finset.sum_image (f := fun τ ↦ M (τ₀) τ * ψ τ)
+    (g := emb) (fun _ _ _ _ h ↦ hemb_inj h)]
+  symm
+  refine Finset.sum_subset (Finset.subset_univ _) fun τ _ hτ ↦ ?_
+  have hdiff : ∃ k ∉ C_L ∪ C_R, τ₀ k ≠ τ k := by
+    by_contra hall
+    push Not at hall
+    apply hτ
+    let p0 : (Fin (2 * W + 1) → Fin 2) × (Fin (2 * W + 1) → Fin 2) :=
+      (fun j ↦ τ ⟨1 + j.val, by omega⟩, fun j ↦ τ ⟨2 * W + 4 + ℓ + j.val, by omega⟩)
+    refine Finset.mem_image.mpr ⟨p0, Finset.mem_univ _, funext fun k ↦ ?_⟩
+    by_cases hkL : k ∈ C_L
+    · have hk' := (Finset.mem_filter.mp hkL).2
+      dsimp only [emb, p0, blockCfg]; split_ifs
+      congr 1; ext; dsimp; omega
+    · by_cases hkR : k ∈ C_R
+      · have hk' := (Finset.mem_filter.mp hkR).2
+        dsimp only [emb, p0, blockCfg]; split_ifs <;> try omega
+        congr 1; ext; dsimp; omega
+      · have hkU : k ∉ C_L ∪ C_R := by simp [hkL, hkR]
+        have hsame : emb p0 k = τ₀ k := by
+          have h1 : ¬ (1 ≤ k.val ∧ k.val ≤ 2 * W + 1) := fun h ↦
+            hkL (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+          have h2 : ¬ (2 * W + 4 + ℓ ≤ k.val ∧ k.val ≤ 4 * W + 4 + ℓ) := fun h ↦
+            hkR (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+          dsimp only [emb, p0, blockCfg]; split_ifs <;> omega
+        rw [hsame, hall k hkU]
+  obtain ⟨k, hk, hne⟩ := hdiff
+  rw [apply_eq_zero_of_mem_supportedOperators hM hk hne, zero_mul]
+
+/-- An operator supported on the left endpoint arc has the same entries at every choice of the two
+bulk words. -/
+private theorem apply_blockCfg_left_eq {N W ℓ : ℕ}
+    {O_L : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ}
+    (hOL : O_L ∈ supportedOperators (fun _ : Fin N ↦ Fin 2) (ringArc N 1 (2 * W + 1)))
+    (uL : Fin (2 * W + 1) → Fin 2) (vT vB : Fin ℓ → Fin 2) :
+    O_L (blockCfg N W ℓ (fun _ ↦ 0) (fun _ ↦ 0) vT vB) (blockCfg N W ℓ uL (fun _ ↦ 0) vT vB) =
+      O_L (blockCfg N W ℓ (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0))
+        (blockCfg N W ℓ uL (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0)) := by
+  refine (mem_supportedOperators_iff.mp hOL).2 _ _ _ _ ?_ ?_ ?_ ?_
+  · intro k hk; dsimp only [blockCfg]
+    have hk' := (Finset.mem_filter.mp hk).2
+    split_ifs; omega
+  · intro k hk; dsimp only [blockCfg]
+    have hk' := (Finset.mem_filter.mp hk).2
+    split_ifs; omega
+  · intro k hk; dsimp only [blockCfg]
+    have hk' : ¬ (1 ≤ k.val ∧ k.val ≤ 2 * W + 1) := fun h ↦
+      hk (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+    split_ifs <;> omega
+  · intro k hk; dsimp only [blockCfg]
+    have hk' : ¬ (1 ≤ k.val ∧ k.val ≤ 2 * W + 1) := fun h ↦
+      hk (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+    split_ifs <;> omega
+
+/-- The truncated `Z` string acts on the split-index state by inserting the virtual `Z` and its
+inverse around the upper bulk word. -/
+private theorem truncZOp_mulVec_simpsState_blockCfg {D N W ℓ : ℕ} [NeZero N]
+    (hN : 4 * W + 2 * ℓ + 6 ≤ N) {S : Fin 2 → Fin 2 → Matrix (Fin D) (Fin D) ℂ}
+    {ω : ScalarCocycle (Multiplicative (ZMod 2 × ZMod 2))}
+    {ρ : ProjectiveRepresentation (D := D) ω} (hS : IsSplitIndexSymmetric S ρ)
+    (vT vB : Fin ℓ → Fin 2) :
+    (truncZOp N (ringArc N (W + 1) (3 * W + 4 + ℓ)) *ᵥ simpsState S N)
+        (blockCfg N W ℓ (fun _ ↦ 0) (fun _ ↦ 0) vT vB) =
+      ((simpsWordProd S 0 (fun _ : Fin (2 * W + 1) ↦ 0) 0 *
+          (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ)) * simpsWordProd S 0 vT 0 *
+        ((((ρ.X zmod2SqGenZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) *
+          simpsWordProd S 0 (fun _ : Fin (2 * W + 1) ↦ 0) 0) *
+        (simpsWordProd S 0 vB 0 * (S 0 0) ^ (N - (4 * W + 2 * ℓ + 6)))).trace := by
+  let Z : Matrix (Fin D) (Fin D) ℂ := (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ)
+  let Zinv : Matrix (Fin D) (Fin D) ℂ :=
+    (((ρ.X zmod2SqGenZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
+  have hZZinv : Z * Zinv = 1 := Units.mul_inv (ρ.X zmod2SqGenZ)
+  rw [truncZOp, Matrix.mulVec_diagonal, simpsState_blockCfg hN]
+  let I := ringArc N (W + 1) (3 * W + 4 + ℓ)
+  have hZprod : (∏ k ∈ I, zSign (blockCfg N W ℓ (fun _ ↦ 0) (fun _ ↦ 0) vT vB k)) =
+      simpsWordZSign 0 vT := by
+    have htop_sub : ringArc N (2 * W + 3) (2 * W + 2 + ℓ) ⊆ I := by
+      intro k hk
+      have hk' := (Finset.mem_filter.mp hk).2
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩
+    rw [← Finset.prod_subset htop_sub]
+    · rw [simpsWordZSign, Fin.prod_univ_succ]
+      simp only [Fin.val_zero, ↓reduceDIte, zSign, Fin.val_zero, pow_zero, one_mul]
+      refine Finset.prod_bij (fun k hk ↦ ⟨k.val - (2 * W + 3), by
+          have := (Finset.mem_filter.mp hk).2; omega⟩)
+        (fun _ _ ↦ Finset.mem_univ _) ?_ ?_ ?_
+      · intro k1 hk1 k2 hk2 heq
+        have h1 := (Finset.mem_filter.mp hk1).2
+        have h2 := (Finset.mem_filter.mp hk2).2
+        have hv := congrArg Fin.val heq
+        dsimp at hv; ext; omega
+      · intro j _
+        have hj := j.isLt
+        refine ⟨⟨2 * W + 3 + j.val, by omega⟩,
+          Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp; omega⟩, ?_⟩
+        ext; dsimp; omega
+      · intro k hk
+        have hk' := (Finset.mem_filter.mp hk).2
+        have hne : ¬ (k.val - (2 * W + 3) + 1 = 0) := by omega
+        simp only [Fin.val_succ, hne, ↓reduceDIte, Nat.add_sub_cancel]
+        dsimp only [blockCfg]
+        split_ifs <;> try omega
+        rfl
+    · intro k hkI hkNot
+      have h1 := (Finset.mem_filter.mp hkI).2
+      have h2 : ¬ (2 * W + 3 ≤ k.val ∧ k.val ≤ 2 * W + 2 + ℓ) := fun h ↦
+        hkNot (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+      have hzero : blockCfg N W ℓ (fun _ ↦ 0) (fun _ ↦ 0) vT vB k = 0 := by
+        dsimp only [blockCfg]; split_ifs <;> first | omega | rfl
+      rw [hzero]; simp [zSign]
+  rw [hZprod]
+  have hconj := simpsWordProd_conj_Z hS 0 vT 0
+  have hZ_pull : simpsWordZSign 0 vT • simpsWordProd S 0 vT 0 =
+      Z * simpsWordProd S 0 vT 0 * Zinv := by
+    calc simpsWordZSign 0 vT • simpsWordProd S 0 vT 0
+        = simpsWordZSign 0 vT • (simpsWordProd S 0 vT 0 * (Z * Zinv)) := by
+            rw [hZZinv, Matrix.mul_one]
+      _ = (simpsWordZSign 0 vT • (simpsWordProd S 0 vT 0 * Z)) * Zinv := by
+            rw [← Matrix.mul_assoc, Matrix.smul_mul]
+      _ = (Z * simpsWordProd S 0 vT 0) * Zinv := by rw [← hconj]
+  rw [← smul_eq_mul, ← Matrix.trace_smul, ← Matrix.smul_mul, ← Matrix.smul_mul,
+    ← Matrix.mul_smul, hZ_pull]
+  simp only [Matrix.mul_assoc]
+
+/-- The `CZ` phase of a configuration supported on the left endpoint arc is that of its word. -/
+private theorem czPhase_blockCfg_left {N W ℓ : ℕ} [NeZero N] (hN : 4 * W + 2 * ℓ + 6 ≤ N)
+    (uL : Fin (2 * W + 1) → Fin 2) :
+    czPhase (blockCfg N W ℓ uL (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0)) =
+      simpsWordCZSign 0 uL 0 := by
+  rw [czPhase]
+  have hsub : ringArc N 0 (2 * W + 1) ⊆ Finset.univ := Finset.subset_univ _
+  rw [← Finset.prod_subset hsub]
+  · rw [simpsWordCZSign]
+    refine Finset.prod_bij (fun k hk ↦ ⟨k.val, by
+        have := (Finset.mem_filter.mp hk).2; omega⟩)
+      (fun _ _ ↦ Finset.mem_univ _)
+      (fun k1 _ k2 _ h ↦ Fin.ext (by simpa using congrArg Fin.val h))
+      (fun j _ ↦ ⟨⟨j.val, by have := j.isLt; omega⟩,
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp; have := j.isLt; omega⟩,
+        Fin.ext rfl⟩)
+      fun k hk ↦ ?_
+    have hk' := (Finset.mem_filter.mp hk).2
+    have hk1 : k + 1 = ⟨k.val + 1, by omega⟩ := fin_add_one_val_of_lt (by omega)
+    rw [hk1]
+    congr 1
+    · dsimp only [blockCfg]; split_ifs <;> omega
+    · dsimp only [blockCfg]
+      split_ifs <;> first | omega | rfl
+  · intro k _ hkNot
+    have hk' : ¬ (0 ≤ k.val ∧ k.val ≤ 2 * W + 1) := fun h ↦
+      hkNot (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+    have h1 : blockCfg N W ℓ uL (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0) k = 0 := by
+      dsimp only [blockCfg]; split_ifs <;> first | omega | rfl
+    rw [h1]; simp [czSign]
+
 /-- **Split-index charge rigidity.** Let `S` be a pinned-zero-spanning split-index tensor of
 length `ℓ` symmetric under `combinedFamily` with projective representation `ρ` of factor system
 `ω`. On a ring of `N ≥ 4 * W + 2 * ℓ + 6` sites (`W ≥ 1`), suppose `O_L` and `O_R` are supported
@@ -451,23 +635,6 @@ theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N] (hD 
   let Q_L : Matrix (Fin D) (Fin D) ℂ := ∑ uL, cL uL • simpsWordProd S 0 uL 0
   let Q_R : Matrix (Fin D) (Fin D) ℂ := ∑ uR, cR uR • simpsWordProd S 0 uR 0
   -- Independence of `O_L, O_R` matrix entries from sites outside `C_L, C_R`.
-  have hOL_indep (uL uR : Fin (2 * W + 1) → Fin 2) (vT vB : Fin ℓ → Fin 2) :
-      O_L (mkCfg s0 s0 vT vB) (mkCfg uL s0 vT vB) = cL uL := by
-    refine (mem_supportedOperators_iff.mp hOL).2 _ _ _ _ ?_ ?_ ?_ ?_
-    · intro k hk; dsimp only [mkCfg, blockCfg]
-      have hk' := (Finset.mem_filter.mp hk).2
-      split_ifs; omega
-    · intro k hk; dsimp only [mkCfg, blockCfg]
-      have hk' := (Finset.mem_filter.mp hk).2
-      split_ifs; omega
-    · intro k hk; dsimp only [mkCfg, blockCfg]
-      have hk' : ¬ (1 ≤ k.val ∧ k.val ≤ 2 * W + 1) := fun h ↦
-        hk (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-      split_ifs <;> omega
-    · intro k hk; dsimp only [mkCfg, blockCfg]
-      have hk' : ¬ (1 ≤ k.val ∧ k.val ≤ 2 * W + 1) := fun h ↦
-        hk (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-      split_ifs <;> omega
   have hOR_indep (uL uR : Fin (2 * W + 1) → Fin 2) (vT vB : Fin ℓ → Fin 2) :
       O_R (mkCfg uL s0 vT vB) (mkCfg uL uR vT vB) = cR uR := by
     refine (mem_supportedOperators_iff.mp hOR).2 _ _ _ _ ?_ ?_ ?_ ?_
@@ -489,57 +656,10 @@ theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N] (hD 
   have hLHS (vT vB : Fin ℓ → Fin 2) :
       ((O_L * O_R) *ᵥ simpsState S N) (mkCfg s0 s0 vT vB) =
         (Q_L * simpsWordProd S 0 vT 0 * Q_R * (simpsWordProd S 0 vB 0 * Ttail)).trace := by
-    rw [Matrix.mulVec, dotProduct]
-    let emb : (Fin (2 * W + 1) → Fin 2) × (Fin (2 * W + 1) → Fin 2) → (Fin N → Fin 2) :=
-      fun p ↦ mkCfg p.1 p.2 vT vB
-    have hemb_inj : Function.Injective emb := by
-      intro p q hpq
-      refine Prod.ext (funext fun j ↦ ?_) (funext fun j ↦ ?_)
-      · have := congrFun hpq ⟨1 + j.val, by omega⟩
-        dsimp only [emb, mkCfg, blockCfg] at this
-        split_ifs at this <;> try omega
-        simpa [show 1 + j.val - 1 = j.val by omega] using this
-      · have := congrFun hpq ⟨2 * W + 4 + ℓ + j.val, by omega⟩
-        dsimp only [emb, mkCfg, blockCfg] at this
-        split_ifs at this <;> try omega
-        simpa [show 2 * W + 4 + ℓ + j.val - (2 * W + 4 + ℓ) = j.val by omega] using this
     have hprod_supp : O_L * O_R ∈ supportedOperators (fun _ : Fin N ↦ Fin 2) (C_L ∪ C_R) :=
       mul_mem (supportedOperators_mono Finset.subset_union_left hOL)
         (supportedOperators_mono Finset.subset_union_right hOR)
-    have hsum_restrict :
-        (∑ τ : Fin N → Fin 2, (O_L * O_R) (mkCfg s0 s0 vT vB) τ * simpsState S N τ) =
-          ∑ p : (Fin (2 * W + 1) → Fin 2) × (Fin (2 * W + 1) → Fin 2),
-            (O_L * O_R) (mkCfg s0 s0 vT vB) (emb p) * simpsState S N (emb p) := by
-      rw [← Finset.sum_image (f := fun τ ↦ (O_L * O_R) (mkCfg s0 s0 vT vB) τ * simpsState S N τ)
-        (g := emb) (fun _ _ _ _ h ↦ hemb_inj h)]
-      symm
-      refine Finset.sum_subset (Finset.subset_univ _) fun τ _ hτ ↦ ?_
-      have hdiff : ∃ k ∉ C_L ∪ C_R, mkCfg s0 s0 vT vB k ≠ τ k := by
-        by_contra hall
-        push Not at hall
-        apply hτ
-        let p0 : (Fin (2 * W + 1) → Fin 2) × (Fin (2 * W + 1) → Fin 2) :=
-          (fun j ↦ τ ⟨1 + j.val, by omega⟩, fun j ↦ τ ⟨2 * W + 4 + ℓ + j.val, by omega⟩)
-        refine Finset.mem_image.mpr ⟨p0, Finset.mem_univ _, funext fun k ↦ ?_⟩
-        by_cases hkL : k ∈ C_L
-        · have hk' := (Finset.mem_filter.mp hkL).2
-          dsimp only [emb, p0, mkCfg, blockCfg]; split_ifs
-          congr 1; ext; dsimp; omega
-        · by_cases hkR : k ∈ C_R
-          · have hk' := (Finset.mem_filter.mp hkR).2
-            dsimp only [emb, p0, mkCfg, blockCfg]; split_ifs <;> try omega
-            congr 1; ext; dsimp; omega
-          · have hkU : k ∉ C_L ∪ C_R := by simp [hkL, hkR]
-            have hsame : emb p0 k = mkCfg s0 s0 vT vB k := by
-              have h1 : ¬ (1 ≤ k.val ∧ k.val ≤ 2 * W + 1) := fun h ↦
-                hkL (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-              have h2 : ¬ (2 * W + 4 + ℓ ≤ k.val ∧ k.val ≤ 4 * W + 4 + ℓ) := fun h ↦
-                hkR (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-              dsimp only [emb, p0, mkCfg, blockCfg]; split_ifs <;> omega
-            rw [hsame, hall k hkU]
-      obtain ⟨k, hk, hne⟩ := hdiff
-      rw [apply_eq_zero_of_mem_supportedOperators hprod_supp hk hne, zero_mul]
-    rw [hsum_restrict]
+    rw [mulVec_blockCfg_eq_sum hN hprod_supp]
     have hprod_entry (uL uR : Fin (2 * W + 1) → Fin 2) :
         (O_L * O_R) (mkCfg s0 s0 vT vB) (mkCfg uL uR vT vB) = cL uL * cR uR := by
       rw [mul_apply_of_mem_supportedOperators_of_disjoint hOL hOR hdisj]
@@ -552,8 +672,9 @@ theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N] (hD 
         · have hk' : ¬ (1 ≤ k.val ∧ k.val ≤ 2 * W + 1) := fun h ↦
             hk (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
           simp only [hk, ↓reduceIte, mkCfg, blockCfg]; split_ifs <;> omega
-      rw [hmid, hOL_indep uL s0 vT vB, hOR_indep uL uR vT vB]
-    simp only [emb, hprod_entry, hstate_fac, Fintype.sum_prod_type]
+      rw [hmid, hOR_indep uL uR vT vB]
+      exact congrArg (· * cR uR) (apply_blockCfg_left_eq hOL uL vT vB)
+    simp only [hprod_entry, hstate_fac, Fintype.sum_prod_type]
     simp only [Q_L, Q_R, Finset.sum_mul, Finset.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
       Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
     rw [Finset.sum_comm]
@@ -562,60 +683,11 @@ theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N] (hD 
   let Z : Matrix (Fin D) (Fin D) ℂ := (ρ.X zmod2SqGenZ : Matrix (Fin D) (Fin D) ℂ)
   let Zinv : Matrix (Fin D) (Fin D) ℂ :=
     (((ρ.X zmod2SqGenZ)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
-  have hZZinv : Z * Zinv = 1 := Units.mul_inv (ρ.X zmod2SqGenZ)
   have hRHS (vT vB : Fin ℓ → Fin 2) :
       (truncZOp N I *ᵥ simpsState S N) (mkCfg s0 s0 vT vB) =
         ((simpsWordProd S 0 s0 0 * Z) * simpsWordProd S 0 vT 0 *
-          (Zinv * simpsWordProd S 0 s0 0) * (simpsWordProd S 0 vB 0 * Ttail)).trace := by
-    rw [truncZOp, Matrix.mulVec_diagonal, hstate_fac]
-    have hZprod : (∏ k ∈ I, zSign (mkCfg s0 s0 vT vB k)) = simpsWordZSign 0 vT := by
-      have htop_sub : ringArc N (2 * W + 3) (2 * W + 2 + ℓ) ⊆ I := by
-        intro k hk
-        have hk' := (Finset.mem_filter.mp hk).2
-        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩
-      rw [← Finset.prod_subset htop_sub]
-      · rw [simpsWordZSign, Fin.prod_univ_succ]
-        simp only [Fin.val_zero, ↓reduceDIte, zSign, Fin.val_zero, pow_zero, one_mul]
-        refine Finset.prod_bij (fun k hk ↦ ⟨k.val - (2 * W + 3), by
-            have := (Finset.mem_filter.mp hk).2; omega⟩)
-          (fun _ _ ↦ Finset.mem_univ _) ?_ ?_ ?_
-        · intro k1 hk1 k2 hk2 heq
-          have h1 := (Finset.mem_filter.mp hk1).2
-          have h2 := (Finset.mem_filter.mp hk2).2
-          have hv := congrArg Fin.val heq
-          dsimp at hv; ext; omega
-        · intro j _
-          have hj := j.isLt
-          refine ⟨⟨2 * W + 3 + j.val, by omega⟩,
-            Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp; omega⟩, ?_⟩
-          ext; dsimp; omega
-        · intro k hk
-          have hk' := (Finset.mem_filter.mp hk).2
-          have hne : ¬ (k.val - (2 * W + 3) + 1 = 0) := by omega
-          simp only [Fin.val_succ, hne, ↓reduceDIte, Nat.add_sub_cancel]
-          dsimp only [mkCfg, blockCfg]
-          split_ifs <;> try omega
-          rfl
-      · intro k hkI hkNot
-        have h1 := (Finset.mem_filter.mp hkI).2
-        have h2 : ¬ (2 * W + 3 ≤ k.val ∧ k.val ≤ 2 * W + 2 + ℓ) := fun h ↦
-          hkNot (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-        have hzero : mkCfg s0 s0 vT vB k = 0 := by
-          dsimp only [mkCfg, blockCfg]; split_ifs <;> first | omega | rfl
-        rw [hzero]; simp [zSign]
-    rw [hZprod]
-    have hconj := simpsWordProd_conj_Z hS 0 vT 0
-    have hZ_pull : simpsWordZSign 0 vT • simpsWordProd S 0 vT 0 =
-        Z * simpsWordProd S 0 vT 0 * Zinv := by
-      calc simpsWordZSign 0 vT • simpsWordProd S 0 vT 0
-          = simpsWordZSign 0 vT • (simpsWordProd S 0 vT 0 * (Z * Zinv)) := by
-              rw [hZZinv, Matrix.mul_one]
-        _ = (simpsWordZSign 0 vT • (simpsWordProd S 0 vT 0 * Z)) * Zinv := by
-              rw [← Matrix.mul_assoc, Matrix.smul_mul]
-        _ = (Z * simpsWordProd S 0 vT 0) * Zinv := by rw [← hconj]
-    rw [← smul_eq_mul, ← Matrix.trace_smul, ← Matrix.smul_mul, ← Matrix.smul_mul,
-      ← Matrix.mul_smul, hZ_pull]
-    simp only [Matrix.mul_assoc]
+          (Zinv * simpsWordProd S 0 s0 0) * (simpsWordProd S 0 vB 0 * Ttail)).trace :=
+    truncZOp_mulVec_simpsState_blockCfg hN hS vT vB
   -- Extract proportionality `μ₁ • Q_L = μ₂ • (P₀ * Z)` with `μ₁, μ₂ ≠ 0` by spanning.
   have hTtail_unit : IsUnit Ttail := hspan.1.pow _
   have hbot_span : Submodule.span ℂ
@@ -658,33 +730,6 @@ theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N] (hD 
     have h0 (m : Fin N) : mkCfg s0 s0 t0 t0 m = 0 := by
       dsimp only [mkCfg, blockCfg]; split_ifs <;> rfl
     rw [h0 k, h0 (k + 1)]; simp [czSign]
-  have hcz_uL (uL : Fin (2 * W + 1) → Fin 2) :
-      czPhase (mkCfg uL s0 t0 t0) = simpsWordCZSign 0 uL 0 := by
-    rw [czPhase]
-    have hsub : ringArc N 0 (2 * W + 1) ⊆ Finset.univ := Finset.subset_univ _
-    rw [← Finset.prod_subset hsub]
-    · rw [simpsWordCZSign]
-      refine Finset.prod_bij (fun k hk ↦ ⟨k.val, by
-          have := (Finset.mem_filter.mp hk).2; omega⟩)
-        (fun _ _ ↦ Finset.mem_univ _)
-        (fun k1 _ k2 _ h ↦ Fin.ext (by simpa using congrArg Fin.val h))
-        (fun j _ ↦ ⟨⟨j.val, by have := j.isLt; omega⟩,
-          Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp; have := j.isLt; omega⟩,
-          Fin.ext rfl⟩)
-        fun k hk ↦ ?_
-      have hk' := (Finset.mem_filter.mp hk).2
-      have hk1 : k + 1 = ⟨k.val + 1, by omega⟩ := fin_add_one_val_of_lt (by omega)
-      rw [hk1]
-      congr 1
-      · dsimp only [mkCfg, blockCfg]; split_ifs <;> omega
-      · dsimp only [mkCfg, blockCfg]
-        split_ifs <;> first | omega | rfl
-    · intro k _ hkNot
-      have hk' : ¬ (0 ≤ k.val ∧ k.val ≤ 2 * W + 1) := fun h ↦
-        hkNot (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-      have h1 : mkCfg uL s0 t0 t0 k = 0 := by
-        dsimp only [mkCfg, blockCfg]; split_ifs <;> first | omega | rfl
-      rw [h1]; simp [czSign]
   have hcL_charge (uL : Fin (2 * W + 1) → Fin 2) :
       cL uL = β * (cL uL * simpsWordCZSign 0 uL 0) := by
     have hU2 : mpo (combinedFamily.tensor zmod2SqGenCZ) N = Matrix.diagonal czPhase := by
@@ -692,7 +737,7 @@ theorem commPhase_eq_of_truncZ_endpoint_action {D N W ℓ : ℕ} [NeZero N] (hD 
       congr 1; funext σ; exact Finset.prod_congr rfl fun k _ ↦ by simp [splitLegPhase, zmod2SqGenCZ]
     have hpt := congrFun (congrFun hcharge (mkCfg s0 s0 t0 t0)) (mkCfg uL s0 t0 t0)
     rw [hU2, Matrix.diagonal_mul, Matrix.smul_apply, Matrix.mul_diagonal, smul_eq_mul,
-      hcz_zero, one_mul, hcz_uL uL] at hpt
+      hcz_zero, one_mul, czPhase_blockCfg_left hN uL] at hpt
     exact hpt
   have hQL_conj : β • (X * Q_L * Xinv) = Q_L := by
     simp only [Q_L, Finset.mul_sum, Finset.sum_mul, Matrix.mul_smul, Matrix.smul_mul,

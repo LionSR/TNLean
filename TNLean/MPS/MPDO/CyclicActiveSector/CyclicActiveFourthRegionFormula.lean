@@ -42,9 +42,9 @@ private def cyclicActiveWordSubtypeEquiv
     {t : Fin N → Fin F.sectorCount // ∀ i, F.IsCyclicActiveSector (t i)} ≃
       (Fin N → F.CyclicActiveSector) where
   toFun t i :=
-    ⟨t.1 i, (F.cyclicActiveWeight_ne_zero_iff (t.1 i)).2 (t.2 i)⟩
+    ⟨t.val i, (F.cyclicActiveWeight_ne_zero_iff (t.val i)).2 (t.property i)⟩
   invFun q :=
-    ⟨fun i ↦ q i, fun i ↦ (F.cyclicActiveWeight_ne_zero_iff (q i)).1 (q i).2⟩
+    ⟨fun i ↦ q i, fun i ↦ (F.cyclicActiveWeight_ne_zero_iff (q i)).1 (q i).property⟩
   left_inv t := by
     ext i
     rfl
@@ -127,8 +127,8 @@ theorem reindex_threeSuffixSectorContraction_eq_cyclicActiveUnnormalized
               (F.appendSectorFiber ((F.retainedOpenEdgeEquiv k).symm y) z)) =
         ∑ t : {t : Fin 3 → Fin F.sectorCount //
             ∀ i, F.IsCyclicActiveSector (t i)},
-          ∑ z : F.SectorChainFiber t.1,
-            F.cyclicNeighboringProduct (Fin.append k t.1)
+          ∑ z : F.SectorChainFiber t.val,
+            F.cyclicNeighboringProduct (Fin.append k t.val)
               (F.appendSectorFiber ((F.retainedOpenEdgeEquiv k).symm x) z)
               (F.appendSectorFiber ((F.retainedOpenEdgeEquiv k).symm y) z) := by
     apply Finset.sum_congr_set

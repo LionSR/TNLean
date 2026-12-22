@@ -64,6 +64,7 @@ theorem gaugePhaseEquiv_of_krausGaugePhaseEquiv
   change B i = μ⁻¹ • (Xinv * A i * X)
   rw [hstep, smul_smul, inv_mul_cancel₀ hμ_ne0, one_smul]
 
+omit [Fintype α] in
 /-- Intertwining after invertible gauges yields gauge-phase equivalence of the original tensors. -/
 theorem gaugePhaseEquiv_of_gauged_intertwining
     (A B : MPTensor α (Fin D))

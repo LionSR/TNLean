@@ -347,12 +347,12 @@ theorem exists_sampledProjector_uniform_polynomial_explicit_degree {q : ℕ}
         _ = Real.exp ((2 * (sampledProjectorLetterBound L ℓ m : ℝ)) * Real.log q) := by
           have he : Real.exp (((2 * sampledProjectorLetterBound L ℓ m : ℕ) : ℝ) *
               Real.log q) = (q : ℝ) ^ (2 * sampledProjectorLetterBound L ℓ m) := by
-            rw [Real.exp_nat_mul, Real.exp_log hqp]
+            rw [Real.exp_natCast_mul, Real.exp_log hqp]
           simpa only [D, Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat] using he.symm
         _ ≤ Real.exp ((d : ℝ) * Real.log L + 2 * b * Real.log q) :=
           Real.exp_le_exp.mpr hexponent
         _ = K * (L : ℝ) ^ d := by
-          rw [Real.exp_add, Real.exp_nat_mul, Real.exp_log hLp]
+          rw [Real.exp_add, Real.exp_natCast_mul, Real.exp_log hLp]
           exact mul_comm _ _
     have hboth : ℓ * D ≤ ⌈C * K⌉₊ * L ^ (p + d) := by
       have hreal := mul_le_mul (hcount L E₀ hL hE₀ hE₀L hEB) hD

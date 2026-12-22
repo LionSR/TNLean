@@ -180,7 +180,7 @@ theorem ghzPEPS_not_isVertexInjective (hd : 2 ≤ d) :
   intro h
   let v : TorusVertex width height := 0
   let η : IncidentEdge (torusGraph width height) v → Fin d :=
-    fun e => if e.1 = torusRightEdge v then ⟨1, hd⟩ else ⟨0, by omega⟩
+    fun e => if e.val = torusRightEdge v then ⟨1, hd⟩ else ⟨0, by omega⟩
   apply (h v).ne_zero η
   funext i
   simp only [ghzPEPS, torusSiteTensor, torusTopLeg, torusRightLeg, ghzSiteTensor,

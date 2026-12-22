@@ -59,15 +59,15 @@ def rightTwoSiteMatter (A : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ) :
 
 private theorem placeAlong_unitary_mul_inv {w : Fin 2 ↪ Fin 3}
     (U : Matrix.unitaryGroup (Fin 2 → Fin d) ℂ) :
-    ManyBody.placeAlong (X := fun _ ↦ Fin d) w U.1 *
-      ManyBody.placeAlong (X := fun _ ↦ Fin d) w (U⁻¹).1 = 1 := by
+    ManyBody.placeAlong (X := fun _ ↦ Fin d) w U.val *
+      ManyBody.placeAlong (X := fun _ ↦ Fin d) w (U⁻¹).val = 1 := by
   rw [← ManyBody.placeAlong_mul (X := fun _ ↦ Fin d), ← Submonoid.coe_mul, mul_inv_cancel,
     Submonoid.coe_one, ManyBody.placeAlong_one (X := fun _ ↦ Fin d)]
 
 private theorem leftTwoSiteMatter_mul_inv (U : Matrix.unitaryGroup (Fin 2 → Fin d) ℂ) :
-    leftTwoSiteMatter U.1 * leftTwoSiteMatter (U⁻¹).1 = 1 := placeAlong_unitary_mul_inv U
+    leftTwoSiteMatter U.val * leftTwoSiteMatter (U⁻¹).val = 1 := placeAlong_unitary_mul_inv U
 private theorem rightTwoSiteMatter_mul_inv (U : Matrix.unitaryGroup (Fin 2 → Fin d) ℂ) :
-    rightTwoSiteMatter U.1 * rightTwoSiteMatter (U⁻¹).1 = 1 := placeAlong_unitary_mul_inv U
+    rightTwoSiteMatter U.val * rightTwoSiteMatter (U⁻¹).val = 1 := placeAlong_unitary_mul_inv U
 
 private theorem smul_eq_smul_of_mem_unitaryGroup {n : Type*} [Fintype n] [DecidableEq n]
     [Nonempty n] {U : Matrix n n ℂ} (hU : U ∈ Matrix.unitaryGroup n ℂ) {c₁ c₂ : ℂ}
@@ -80,33 +80,34 @@ private theorem smul_eq_smul_of_mem_unitaryGroup {n : Type*} [Fintype n] [Decida
 (FBC25, Equations `eq:assoc` and `eq:Fghk`, `arXiv:2502.20257`, lines 3607--3646 and 6045). -/
 def leftAssociatedFusion (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ) (g₁ g₂ g₃ : G) :
     Matrix.unitaryGroup (Fin 3 → Fin d) ℂ :=
-  ⟨rightTwoSiteMatter (R (g₁ * g₂) g₃).1 * leftTwoSiteMatter (R g₁ g₂).1, Submonoid.mul_mem _
-    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R (g₁ * g₂) g₃).2)
-    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R g₁ g₂).2)⟩
+  ⟨rightTwoSiteMatter (R (g₁ * g₂) g₃).val * leftTwoSiteMatter (R g₁ g₂).val, Submonoid.mul_mem _
+    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R (g₁ * g₂) g₃).property)
+    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R g₁ g₂).property)⟩
 
 /-- Right-associated unitary three-site fusion path `T_{g₁(g₂g₃)}`
 (FBC25, Equations `eq:assoc` and `eq:Fghk`, `arXiv:2502.20257`, lines 3607--3646 and 6045). -/
 def rightAssociatedFusion (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ) (g₁ g₂ g₃ : G) :
     Matrix.unitaryGroup (Fin 3 → Fin d) ℂ :=
-  ⟨rightTwoSiteMatter (R g₁ (g₂ * g₃)).1 * leftTwoSiteMatter (R g₁ 1).1 *
-      rightTwoSiteMatter (R g₂ g₃).1, Submonoid.mul_mem _ (Submonoid.mul_mem _
-    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R g₁ (g₂ * g₃)).2)
-    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R g₁ 1).2))
-    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R g₂ g₃).2)⟩
+  ⟨rightTwoSiteMatter (R g₁ (g₂ * g₃)).val * leftTwoSiteMatter (R g₁ 1).val *
+      rightTwoSiteMatter (R g₂ g₃).val, Submonoid.mul_mem _ (Submonoid.mul_mem _
+    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R g₁ (g₂ * g₃)).property)
+    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R g₁ 1).property))
+    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R g₂ g₃).property)⟩
 
 @[simp] theorem leftAssociatedFusion_coe (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ)
-    (g₁ g₂ g₃ : G) : (leftAssociatedFusion R g₁ g₂ g₃).1 =
-      rightTwoSiteMatter (R (g₁ * g₂) g₃).1 * leftTwoSiteMatter (R g₁ g₂).1 := rfl
+    (g₁ g₂ g₃ : G) : (leftAssociatedFusion R g₁ g₂ g₃).val =
+      rightTwoSiteMatter (R (g₁ * g₂) g₃).val * leftTwoSiteMatter (R g₁ g₂).val := rfl
 @[simp] theorem rightAssociatedFusion_coe (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ)
-    (g₁ g₂ g₃ : G) : (rightAssociatedFusion R g₁ g₂ g₃).1 = rightTwoSiteMatter (R g₁ (g₂ * g₃)).1 *
-      leftTwoSiteMatter (R g₁ 1).1 * rightTwoSiteMatter (R g₂ g₃).1 := rfl
+    (g₁ g₂ g₃ : G) : (rightAssociatedFusion R g₁ g₂ g₃).val =
+      rightTwoSiteMatter (R g₁ (g₂ * g₃)).val *
+      leftTwoSiteMatter (R g₁ 1).val * rightTwoSiteMatter (R g₂ g₃).val := rfl
 
 /-- Scalar three-defect associator relation `T_{g₁(g₂g₃)} = F(g₁, g₂, g₃) • T_{(g₁g₂)g₃}`
 (FBC25, Equation `eq:assoc`, `arXiv:2502.20257`, lines 3607--3646). -/
 def HasThreeDefectAssociator (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ)
     (F : G → G → G → ℂ) : Prop :=
   ∀ g₁ g₂ g₃ : G,
-    (rightAssociatedFusion R g₁ g₂ g₃).1 = F g₁ g₂ g₃ • (leftAssociatedFusion R g₁ g₂ g₃).1
+    (rightAssociatedFusion R g₁ g₂ g₃).val = F g₁ g₂ g₃ • (leftAssociatedFusion R g₁ g₂ g₃).val
 
 namespace HasThreeDefectAssociator
 
@@ -116,9 +117,9 @@ variable {R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ} {F : G → 
 theorem norm_eq_one (hd : 0 < d) (hF : HasThreeDefectAssociator R F) (g₁ g₂ g₃ : G) :
     ‖F g₁ g₂ g₃‖ = 1 := by
   have h1 := congrArg (fun M ↦ star M * M) (hF g₁ g₂ g₃)
-  rw [Matrix.mem_unitaryGroup_iff'.mp (rightAssociatedFusion R g₁ g₂ g₃).2, star_smul,
+  rw [Matrix.mem_unitaryGroup_iff'.mp (rightAssociatedFusion R g₁ g₂ g₃).property, star_smul,
     Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-    Matrix.mem_unitaryGroup_iff'.mp (leftAssociatedFusion R g₁ g₂ g₃).2] at h1
+    Matrix.mem_unitaryGroup_iff'.mp (leftAssociatedFusion R g₁ g₂ g₃).property] at h1
   have h2 : (1 : ℂ) = ((‖F g₁ g₂ g₃‖ ^ 2 : ℝ) : ℂ) := by
     simpa [Complex.star_def, Complex.conj_mul', Complex.ofReal_pow] using
       congrFun₂ h1 (fun _ ↦ ⟨0, hd⟩) (fun _ ↦ ⟨0, hd⟩)
@@ -147,7 +148,7 @@ def toUnits (hd : 0 < d) (hF : HasThreeDefectAssociator R F) : G × G × G → �
 theorem apply_one_left (hd : 0 < d) (hF : HasThreeDefectAssociator R F)
     (hR : ∀ x : G, R 1 x = 1) (g h : G) : F 1 g h = 1 := by
   have : Nonempty (Fin 3 → Fin d) := ⟨fun _ ↦ ⟨0, hd⟩⟩
-  refine (smul_eq_smul_of_mem_unitaryGroup (leftAssociatedFusion R 1 g h).2 ?_).symm
+  refine (smul_eq_smul_of_mem_unitaryGroup (leftAssociatedFusion R 1 g h).property ?_).symm
   rw [one_smul, ← hF 1 g h]
   simp [rightAssociatedFusion_coe, leftAssociatedFusion_coe, hR, leftTwoSiteMatter,
     rightTwoSiteMatter, ManyBody.placeAlong_one (X := fun _ ↦ Fin d)]
@@ -157,7 +158,7 @@ theorem apply_one_left (hd : 0 < d) (hF : HasThreeDefectAssociator R F)
 theorem apply_one_mid (hd : 0 < d) (hF : HasThreeDefectAssociator R F)
     (hR : ∀ x : G, R 1 x = 1) (g h : G) : F g 1 h = 1 := by
   have : Nonempty (Fin 3 → Fin d) := ⟨fun _ ↦ ⟨0, hd⟩⟩
-  refine (smul_eq_smul_of_mem_unitaryGroup (leftAssociatedFusion R g 1 h).2 ?_).symm
+  refine (smul_eq_smul_of_mem_unitaryGroup (leftAssociatedFusion R g 1 h).property ?_).symm
   rw [one_smul, ← hF g 1 h]
   simp [rightAssociatedFusion_coe, leftAssociatedFusion_coe, hR, rightTwoSiteMatter,
     ManyBody.placeAlong_one (X := fun _ ↦ Fin d)]
@@ -168,12 +169,12 @@ theorem pentagon (hd : 0 < d) (hF : HasThreeDefectAssociator R F) (a b c e : G) 
     F a b 1 * F (a * b) c e * F a b (c * e) = F b c e * F a (b * c) e * F a b c := by
   have : Nonempty (Fin 4 → Fin d) := ⟨fun _ ↦ ⟨0, hd⟩⟩
   let Rw (k : ℕ) (hk : k + 2 ≤ 4) (u v : G) :=
-    ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow k hk) (R u v).1
+    ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow k hk) (R u v).val
   let R01 := Rw 0 (by omega); let R12 := Rw 1 (by omega); let R23 := Rw 2 (by omega)
   have hcomm (u v w z : G) : R23 w z * R01 u v = R01 u v * R23 w z :=
     (ManyBody.commute_placeAlong_of_disjoint (X := fun _ ↦ Fin d) _ (by
       rw [ManyBody.map_chainWindow, ManyBody.map_chainWindow]
-      exact (ManyBody.disjoint_interval_interval 0 2 4).symm) (R w z).1 (R u v).1).eq
+      exact (ManyBody.disjoint_interval_interval 0 2 4).symm) (R w z).val (R u v).val).eq
   have hlift (k : ℕ) (hk : k + 3 ≤ 4) (u v w : G) :
       Rw (k + 1) (by omega) u (v * w) * Rw k (by omega) u 1 * Rw (k + 1) (by omega) v w =
         F u v w • (Rw (k + 1) (by omega) (u * v) w * Rw k (by omega) u v) := by
@@ -192,9 +193,9 @@ theorem pentagon (hd : 0 < d) (hF : HasThreeDefectAssociator R F) (a b c e : G) 
   let O := R23 (a * b * c) e * R12 (a * b) c * R01 a b
   let Q := R23 a (b * (c * e)) * R12 a 1 * R01 a 1 * R23 (b * c) e * R12 b c
   have hO : O ∈ Matrix.unitaryGroup (Fin 4 → Fin d) ℂ := Submonoid.mul_mem _ (Submonoid.mul_mem _
-    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R (a * b * c) e).2)
-    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R (a * b) c).2))
-    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R a b).2)
+    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R (a * b * c) e).property)
+    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R (a * b) c).property))
+    (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ ↦ Fin d) _ (R a b).property)
   have hroute1 : (F a b 1 * F (a * b) c e * F a b (c * e)) • O = F b c e • Q := calc
     _ = F a b (c * e) • (F a b 1 • ((F (a * b) c e •
           (R23 (a * b * c) e * R12 (a * b) c)) * R01 a b)) := by
@@ -245,14 +246,14 @@ variable {d : ℕ} {G : Type*} [Group G]
 /-- The `(h₁, h₂, h₃; g₁, g₂, g₃)` matter sector block of `|G|² P_j P_{j-1}`. -/
 def adjacentSectorBlockRightLeft (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ)
     (h₁ h₂ h₃ g₁ g₂ g₃ : G) : Matrix (Fin 3 → Fin d) (Fin 3 → Fin d) ℂ :=
-  rightTwoSiteMatter (Matrix.unitaryFactorizationComparison R (h₂ * h₃ * g₃⁻¹) g₃ h₂ h₃).1 *
-    leftTwoSiteMatter (Matrix.unitaryFactorizationComparison R g₁ g₂ h₁ (h₂ * h₃ * g₃⁻¹)).1
+  rightTwoSiteMatter (Matrix.unitaryFactorizationComparison R (h₂ * h₃ * g₃⁻¹) g₃ h₂ h₃).val *
+    leftTwoSiteMatter (Matrix.unitaryFactorizationComparison R g₁ g₂ h₁ (h₂ * h₃ * g₃⁻¹)).val
 
 /-- The `(h₁, h₂, h₃; g₁, g₂, g₃)` matter sector block of `|G|² P_{j-1} P_j`. -/
 def adjacentSectorBlockLeftRight (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ)
     (h₁ h₂ h₃ g₁ g₂ g₃ : G) : Matrix (Fin 3 → Fin d) (Fin 3 → Fin d) ℂ :=
-  leftTwoSiteMatter (Matrix.unitaryFactorizationComparison R g₁ (g₁⁻¹ * h₁ * h₂) h₁ h₂).1 *
-    rightTwoSiteMatter (Matrix.unitaryFactorizationComparison R g₂ g₃ (g₁⁻¹ * h₁ * h₂) h₃).1
+  leftTwoSiteMatter (Matrix.unitaryFactorizationComparison R g₁ (g₁⁻¹ * h₁ * h₂) h₁ h₂).val *
+    rightTwoSiteMatter (Matrix.unitaryFactorizationComparison R g₂ g₃ (g₁⁻¹ * h₁ * h₂) h₃).val
 
 variable {R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ} {F : G → G → G → ℂ}
 
@@ -263,26 +264,26 @@ theorem leftAssociatedFusion_mul_adjacentSectorBlockRightLeft
     (hF : HasThreeDefectAssociator R F) {h₁ h₂ h₃ g₁ g₂ g₃ : G}
     (hprod : h₁ * h₂ * h₃ = g₁ * g₂ * g₃) :
     F h₁ h₂ h₃ •
-      ((leftAssociatedFusion R h₁ h₂ h₃).1 * adjacentSectorBlockRightLeft R h₁ h₂ h₃ g₁ g₂ g₃) =
-      F h₁ (h₂ * h₃ * g₃⁻¹) g₃ • (leftAssociatedFusion R g₁ g₂ g₃).1 := by
+      ((leftAssociatedFusion R h₁ h₂ h₃).val * adjacentSectorBlockRightLeft R h₁ h₂ h₃ g₁ g₂ g₃) =
+      F h₁ (h₂ * h₃ * g₃⁻¹) g₃ • (leftAssociatedFusion R g₁ g₂ g₃).val := by
   set x : G := h₂ * h₃ * g₃⁻¹
   have hxg : x * g₃ = h₂ * h₃ := by simp only [x]; group
   have h1x : h₁ * x = g₁ * g₂ := by simp only [x]; rw [← mul_assoc, ← mul_assoc, hprod]; group
-  calc _ = rightTwoSiteMatter (R h₁ (h₂ * h₃)).1 * leftTwoSiteMatter (R h₁ 1).1 *
-        (rightTwoSiteMatter (R h₂ h₃).1 * rightTwoSiteMatter ((R h₂ h₃)⁻¹).1) *
-        rightTwoSiteMatter (R x g₃).1 * leftTwoSiteMatter ((R h₁ x)⁻¹).1 *
-        leftTwoSiteMatter (R g₁ g₂).1 := by
+  calc _ = rightTwoSiteMatter (R h₁ (h₂ * h₃)).val * leftTwoSiteMatter (R h₁ 1).val *
+        (rightTwoSiteMatter (R h₂ h₃).val * rightTwoSiteMatter ((R h₂ h₃)⁻¹).val) *
+        rightTwoSiteMatter (R x g₃).val * leftTwoSiteMatter ((R h₁ x)⁻¹).val *
+        leftTwoSiteMatter (R g₁ g₂).val := by
         rw [← Matrix.smul_mul, ← hF h₁ h₂ h₃]
         simp only [rightAssociatedFusion_coe, adjacentSectorBlockRightLeft,
           Matrix.unitaryFactorizationComparison, Submonoid.coe_mul, leftTwoSiteMatter,
           rightTwoSiteMatter, ManyBody.placeAlong_mul (X := fun _ ↦ Fin d), x, Matrix.mul_assoc]
-    _ = (rightAssociatedFusion R h₁ x g₃).1 * leftTwoSiteMatter ((R h₁ x)⁻¹).1 *
-        leftTwoSiteMatter (R g₁ g₂).1 := by
+    _ = (rightAssociatedFusion R h₁ x g₃).val * leftTwoSiteMatter ((R h₁ x)⁻¹).val *
+        leftTwoSiteMatter (R g₁ g₂).val := by
         rw [rightTwoSiteMatter_mul_inv, Matrix.mul_one, ← hxg]
         simp only [rightAssociatedFusion_coe, Matrix.mul_assoc]
-    _ = F h₁ x g₃ • (rightTwoSiteMatter (R (h₁ * x) g₃).1 *
-        (leftTwoSiteMatter (R h₁ x).1 * leftTwoSiteMatter ((R h₁ x)⁻¹).1) *
-        leftTwoSiteMatter (R g₁ g₂).1) := by
+    _ = F h₁ x g₃ • (rightTwoSiteMatter (R (h₁ * x) g₃).val *
+        (leftTwoSiteMatter (R h₁ x).val * leftTwoSiteMatter ((R h₁ x)⁻¹).val) *
+        leftTwoSiteMatter (R g₁ g₂).val) := by
         rw [hF h₁ x g₃]; simp only [leftAssociatedFusion_coe, Matrix.smul_mul, Matrix.mul_assoc]
     _ = _ := by rw [leftTwoSiteMatter_mul_inv, Matrix.mul_one, h1x, leftAssociatedFusion_coe]
 
@@ -293,26 +294,26 @@ theorem leftAssociatedFusion_mul_adjacentSectorBlockLeftRight
     (hF : HasThreeDefectAssociator R F) {h₁ h₂ h₃ g₁ g₂ g₃ : G}
     (hprod : h₁ * h₂ * h₃ = g₁ * g₂ * g₃) :
     F g₁ (g₁⁻¹ * h₁ * h₂) h₃ •
-      ((leftAssociatedFusion R h₁ h₂ h₃).1 * adjacentSectorBlockLeftRight R h₁ h₂ h₃ g₁ g₂ g₃) =
-      F g₁ g₂ g₃ • (leftAssociatedFusion R g₁ g₂ g₃).1 := by
+      ((leftAssociatedFusion R h₁ h₂ h₃).val * adjacentSectorBlockLeftRight R h₁ h₂ h₃ g₁ g₂ g₃) =
+      F g₁ g₂ g₃ • (leftAssociatedFusion R g₁ g₂ g₃).val := by
   set y : G := g₁⁻¹ * h₁ * h₂
   have hg1y : g₁ * y = h₁ * h₂ := by simp only [y]; group
   have hy3 : y * h₃ = g₂ * g₃ := by
     simp only [y]; rw [mul_assoc, mul_assoc, ← mul_assoc h₁, hprod]; group
-  calc _ = F g₁ y h₃ • (rightTwoSiteMatter (R (h₁ * h₂) h₃).1 *
-        (leftTwoSiteMatter (R h₁ h₂).1 * leftTwoSiteMatter ((R h₁ h₂)⁻¹).1) *
-        leftTwoSiteMatter (R g₁ y).1 * rightTwoSiteMatter ((R y h₃)⁻¹).1 *
-        rightTwoSiteMatter (R g₂ g₃).1) := by
+  calc _ = F g₁ y h₃ • (rightTwoSiteMatter (R (h₁ * h₂) h₃).val *
+        (leftTwoSiteMatter (R h₁ h₂).val * leftTwoSiteMatter ((R h₁ h₂)⁻¹).val) *
+        leftTwoSiteMatter (R g₁ y).val * rightTwoSiteMatter ((R y h₃)⁻¹).val *
+        rightTwoSiteMatter (R g₂ g₃).val) := by
         simp only [leftAssociatedFusion_coe, adjacentSectorBlockLeftRight,
           Matrix.unitaryFactorizationComparison, Submonoid.coe_mul, leftTwoSiteMatter,
           rightTwoSiteMatter, ManyBody.placeAlong_mul (X := fun _ ↦ Fin d), y, Matrix.mul_assoc]
-    _ = (F g₁ y h₃ • (leftAssociatedFusion R g₁ y h₃).1) *
-        rightTwoSiteMatter ((R y h₃)⁻¹).1 * rightTwoSiteMatter (R g₂ g₃).1 := by
+    _ = (F g₁ y h₃ • (leftAssociatedFusion R g₁ y h₃).val) *
+        rightTwoSiteMatter ((R y h₃)⁻¹).val * rightTwoSiteMatter (R g₂ g₃).val := by
         rw [leftTwoSiteMatter_mul_inv, Matrix.mul_one, ← hg1y]
         simp only [leftAssociatedFusion_coe, Matrix.smul_mul, Matrix.mul_assoc]
-    _ = rightTwoSiteMatter (R g₁ (y * h₃)).1 * leftTwoSiteMatter (R g₁ 1).1 *
-        (rightTwoSiteMatter (R y h₃).1 * rightTwoSiteMatter ((R y h₃)⁻¹).1) *
-        rightTwoSiteMatter (R g₂ g₃).1 := by
+    _ = rightTwoSiteMatter (R g₁ (y * h₃)).val * leftTwoSiteMatter (R g₁ 1).val *
+        (rightTwoSiteMatter (R y h₃).val * rightTwoSiteMatter ((R y h₃)⁻¹).val) *
+        rightTwoSiteMatter (R g₂ g₃).val := by
         rw [← hF g₁ y h₃]; simp only [rightAssociatedFusion_coe, Matrix.mul_assoc]
     _ = _ := by
         rw [rightTwoSiteMatter_mul_inv, Matrix.mul_one, hy3]
@@ -328,9 +329,9 @@ theorem adjacentSectorBlock_eq_iff_associator_ratio (hd : 0 < d)
         adjacentSectorBlockLeftRight R h₁ h₂ h₃ g₁ g₂ g₃ ↔
       F h₁ (h₂ * h₃ * g₃⁻¹) g₃ / F g₁ g₂ g₃ = F h₁ h₂ h₃ / F g₁ (g₁⁻¹ * h₁ * h₂) h₃ := by
   have : Nonempty (Fin 3 → Fin d) := ⟨fun _ ↦ ⟨0, hd⟩⟩
-  set U := (leftAssociatedFusion R h₁ h₂ h₃).1
+  set U := (leftAssociatedFusion R h₁ h₂ h₃).val
   have hU_inv : star U * U = 1 :=
-    Matrix.mem_unitaryGroup_iff'.mp (leftAssociatedFusion R h₁ h₂ h₃).2
+    Matrix.mem_unitaryGroup_iff'.mp (leftAssociatedFusion R h₁ h₂ h₃).property
   have hmul : adjacentSectorBlockRightLeft R h₁ h₂ h₃ g₁ g₂ g₃ =
         adjacentSectorBlockLeftRight R h₁ h₂ h₃ g₁ g₂ g₃ ↔
       U * adjacentSectorBlockRightLeft R h₁ h₂ h₃ g₁ g₂ g₃ =
@@ -345,7 +346,7 @@ theorem adjacentSectorBlock_eq_iff_associator_ratio (hd : 0 < d)
     leftAssociatedFusion_mul_adjacentSectorBlockLeftRight hF hprod, smul_smul,
     div_eq_div_iff (hF.ne_zero hd _ _ _) (hF.ne_zero hd _ _ _)]
   exact ⟨fun h ↦ by
-      have hsc := smul_eq_smul_of_mem_unitaryGroup (leftAssociatedFusion R g₁ g₂ g₃).2 h
+      have hsc := smul_eq_smul_of_mem_unitaryGroup (leftAssociatedFusion R g₁ g₂ g₃).property h
       linear_combination hsc, fun h ↦ by congr 1; linear_combination h⟩
 
 end AdjacentSectorBlocks
@@ -400,7 +401,7 @@ theorem card_mul_gaussWindowProjector_apply
     (Fintype.card G : ℂ) * gaussWindowProjector d G R
         (gaussLocalCoordinateEquiv d G (u', (a', b')))
         (gaussLocalCoordinateEquiv d G (u, (a, b))) =
-      if a' * b' = a * b then (Matrix.unitaryFactorizationComparison R a b a' b').1 u' u
+      if a' * b' = a * b then (Matrix.unitaryFactorizationComparison R a b a' b').val u' u
       else 0 := by
   have hcard : (Fintype.card G : ℂ) ≠ 0 := by simp [Fintype.card_ne_zero (α := G)]
   rw [gaussWindowProjector, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply,
@@ -436,7 +437,7 @@ private theorem reindex_threeSite_apply (R : G → G → Matrix.unitaryGroup (Fi
         (gaussWindowProjector d G R)) (m', c) (m, b) =
       if (gIn c).1 * (gIn c).2 = (gIn b).1 * (gIn b).2 ∧ gOut c = gOut b then
         ManyBody.placeAlong (X := fun _ ↦ Fin d) w
-          (Matrix.unitaryFactorizationComparison R (gIn b).1 (gIn b).2 (gIn c).1 (gIn c).2).1 m' m
+          (Matrix.unitaryFactorizationComparison R (gIn b).1 (gIn b).2 (gIn c).1 (gIn c).2).val m' m
       else 0 := by
   simp only [scaledThreeSite, Matrix.smul_apply, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply,
     Matrix.submatrix_apply, Equiv.symm_symm, ManyBody.placeAlong_apply]
@@ -453,7 +454,7 @@ private theorem reindex_threeSiteLeft_apply (R : G → G → Matrix.unitaryGroup
     (m' m : Fin 3 → Fin d) (c b : G × G × G) :
     scaledThreeSite d G (threeSiteLeftGaussProjector d G R) (m', c) (m, b) =
       if c.1 * c.2.1 = b.1 * b.2.1 ∧ c.2.2 = b.2.2 then
-        leftTwoSiteMatter (Matrix.unitaryFactorizationComparison R b.1 b.2.1 c.1 c.2.1).1 m' m
+        leftTwoSiteMatter (Matrix.unitaryFactorizationComparison R b.1 b.2.1 c.1 c.2.1).val m' m
       else 0 :=
   reindex_threeSite_apply R (ManyBody.chainWindow 0 (by omega : 0 + 2 ≤ 3)) 2
     (fun _ _ ↦ ⟨fun h ↦ h 2 fun u hu ↦ by fin_cases u <;> simp [ManyBody.chainWindow] at hu,
@@ -465,7 +466,8 @@ private theorem reindex_threeSiteRight_apply (R : G → G → Matrix.unitaryGrou
     (m' m : Fin 3 → Fin d) (c b : G × G × G) :
     scaledThreeSite d G (threeSiteRightGaussProjector d G R) (m', c) (m, b) =
       if c.1 = b.1 ∧ c.2.1 * c.2.2 = b.2.1 * b.2.2 then
-        rightTwoSiteMatter (Matrix.unitaryFactorizationComparison R b.2.1 b.2.2 c.2.1 c.2.2).1 m' m
+        rightTwoSiteMatter (Matrix.unitaryFactorizationComparison R b.2.1 b.2.2 c.2.1 c.2.2).val m'
+          m
       else 0 := by
   simpa [and_comm, threeSiteRightGaussProjector, rightTwoSiteMatter] using
     reindex_threeSite_apply R (ManyBody.chainWindow 1 (by omega : 1 + 2 ≤ 3)) 0
@@ -665,13 +667,13 @@ variable {d : ℕ} {G : Type*}
 by unit-modulus phases `β : G × G → U(1)`. -/
 def phaseRegaugeFusion (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ)
     (β : G × G → Circle) (a b : G) : Matrix.unitaryGroup (Fin 2 → Fin d) ℂ :=
-  ⟨(β (a, b) : ℂ) • (R a b).1, by
+  ⟨(β (a, b) : ℂ) • (R a b).val, by
     rw [Matrix.mem_unitaryGroup_iff, star_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-      Matrix.mem_unitaryGroup_iff.mp (R a b).2, Complex.star_def, Complex.mul_conj',
+      Matrix.mem_unitaryGroup_iff.mp (R a b).property, Complex.star_def, Complex.mul_conj',
       Circle.norm_coe]; simp⟩
 @[simp] theorem phaseRegaugeFusion_coe (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ)
     (β : G × G → Circle) (a b : G) :
-    (phaseRegaugeFusion R β a b).1 = (β (a, b) : ℂ) • (R a b).1 := rfl
+    (phaseRegaugeFusion R β a b).val = (β (a, b) : ℂ) • (R a b).val := rfl
 
 /-- Unitary phase regauging multiplies the three-defect associator by `δβ` together with the
 movement-operator phase `β(g₁, 1)`. -/

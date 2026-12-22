@@ -271,9 +271,10 @@ orthogonal. -/
 theorem star_defectVec_dotProduct_eq_zero (a b : G) {u v u' v' : Σ x : X, Fin (dim x)}
     (hvv' : v.1 ≠ v'.1) :
     star (S.defectVec a b u' v') ⬝ᵥ S.defectVec a b u v = 0 := by
-  set U : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ := (S.fusionOp a b).1
+  set U : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ := (S.fusionOp a b).val
   have hUstar : Uᴴ * U = 1 := by
-    simpa [U, Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.1 (S.fusionOp a b).2
+    simpa [U, Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.1
+      (S.fusionOp a b).property
   calc
     star (S.defectVec a b u' v') ⬝ᵥ S.defectVec a b u v
         = star (S.defectVec a b u' v') ⬝ᵥ ((Uᴴ * U) *ᵥ S.defectVec a b u v) := by
@@ -365,9 +366,10 @@ theorem prescribedDefectMap_mulVec_defectVec (a b : G) (u v : Σ z : X, Fin (dim
 theorem star_prescribedDefectMap_mul_self (a b : G) :
     star (S.prescribedDefectMap a b) * S.prescribedDefectMap a b =
       ∑ x : X, Matrix.coordinateRangeProjector (S.sectorDefectSubspace a b x) := by
-  set U : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ := (S.fusionOp a b).1
+  set U : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ := (S.fusionOp a b).val
   have hUstar : Uᴴ * U = 1 := by
-    simpa [U, Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.1 (S.fusionOp a b).2
+    simpa [U, Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.1
+      (S.fusionOp a b).property
   rw [prescribedDefectMap, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_sum,
     Finset.sum_mul]
   refine Finset.sum_congr rfl fun y _ ↦ ?_
@@ -665,6 +667,7 @@ theorem mpv_gaugedTensor_eq_gaugedVector (N : ℕ) :
 
 variable [DecidableEq G]
 
+omit [DecidableEq G] in
 /-- **Modified Gauss-law invariance of the concrete gauged MPS** (arXiv:2502.20257,
 lines 4327--4335): for every unitary completion `R` of `S.defectMaps` (equivalently, every unitary
 family satisfying `eq:withoutL`), every placed modified Gauss operator fixes the periodic vector

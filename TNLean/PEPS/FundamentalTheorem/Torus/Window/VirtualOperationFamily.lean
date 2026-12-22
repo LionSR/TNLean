@@ -101,7 +101,7 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
 omit [Fintype V] [DecidableRel G.Adj] in
 private theorem edgeLeftVertices_subset_of_mem (e : Edge G) {R : Finset V}
-    (hleft : e.1.1 ∈ R) : edgeLeftVertices e ⊆ R := by
+    (hleft : e.val.1 ∈ R) : edgeLeftVertices e ⊆ R := by
   intro v hv
   rw [mem_edgeLeftVertices] at hv
   simpa [hv] using hleft
@@ -129,7 +129,7 @@ tensors.
 Source: arXiv:1804.04964, the virtual-operation realization at lines 2320--2321 of
 `Papers/1804.04964/paper_normal.tex`; compare the tensor adjoining at lines 2415--2444. -/
 noncomputable def interiorBondInsertedRegionInsert (A : Tensor G d) (R : Finset V)
-    (e : Edge G) (hends : e.1.1 ∈ R ∧ e.1.2 ∈ R)
+    (e : Edge G) (hends : e.val.1 ∈ R ∧ e.val.2 ∈ R)
     (X : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) :
     RegionInsert (G := G) (d := d) A R :=
   let hsub : edgeLeftVertices e ⊆ R := edgeLeftVertices_subset_of_mem e hends.1
@@ -159,7 +159,7 @@ Source: arXiv:1804.04964, the virtual-operation realization at lines 2320--2321 
 `Papers/1804.04964/paper_normal.tex`; compare the tensor adjoining at lines 2415--2444. -/
 theorem deformedRegionStateAssembled_interiorBondInserted_eq_smul_edgeInsertedCoeff
     (A : Tensor G d) (R : Finset V) (e : Edge G)
-    (hends : e.1.1 ∈ R ∧ e.1.2 ∈ R)
+    (hends : e.val.1 ∈ R ∧ e.val.2 ∈ R)
     (hpos : ∀ f : Edge G, 0 < A.bondDim f)
     (X : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) (cfg : V → Fin d) :
     deformedRegionStateAssembled (G := G) A R
@@ -363,7 +363,7 @@ theorem deformedRegionStateAssembled_staircaseVirtualOperationInsert {a b j : �
     rw [deformedRegionStateAssembled_bondInserted_eq_smul_edgeInsertedCoeff]
     have hleft :
         (horizontalStaircaseReferenceEdge
-          ((a : ZMod width), (b : ZMod height)) L K).1.1 ∉
+          ((a : ZMod width), (b : ZMod height)) L K).val.1 ∉
           staircaseWindow ((a : ZMod width), (b : ZMod height)) L K 0 := by
       rw [referenceEdge_leftEndpoint_mem_staircaseWindow hL hK haw hyh]
       omega
@@ -373,7 +373,7 @@ theorem deformedRegionStateAssembled_staircaseVirtualOperationInsert {a b j : �
       rw [deformedRegionStateAssembled_bondInserted_eq_smul_edgeInsertedCoeff]
       have hleft :
           (horizontalStaircaseReferenceEdge
-            ((a : ZMod width), (b : ZMod height)) L K).1.1 ∈
+            ((a : ZMod width), (b : ZMod height)) L K).val.1 ∈
             staircaseWindow ((a : ZMod width), (b : ZMod height)) L K j := by
         rw [referenceEdge_leftEndpoint_mem_staircaseWindow hL hK haw hyh]
         omega
@@ -530,13 +530,13 @@ theorem regionInsertedCoeff_endWindows_eq_staircaseVirtualOperation {a b : ℕ}
   rw [hcfg0, hcfgLast]
   have hleft0 :
       (horizontalStaircaseReferenceEdge
-        ((a : ZMod width), (b : ZMod height)) L K).1.1 ∉
+        ((a : ZMod width), (b : ZMod height)) L K).val.1 ∉
         staircaseWindow ((a : ZMod width), (b : ZMod height)) L K 0 := by
     rw [referenceEdge_leftEndpoint_mem_staircaseWindow (by omega) (by omega) haw (by omega)]
     omega
   have hleftLast :
       (horizontalStaircaseReferenceEdge
-        ((a : ZMod width), (b : ZMod height)) L K).1.1 ∈
+        ((a : ZMod width), (b : ZMod height)) L K).val.1 ∈
         staircaseWindow ((a : ZMod width), (b : ZMod height)) L K (L + K - 1) := by
     rw [referenceEdge_leftEndpoint_mem_staircaseWindow (by omega) (by omega) haw (by omega)]
     omega

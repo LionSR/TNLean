@@ -30,31 +30,31 @@ variable {Phys : Vertex → Type*}
 
 /-- Replace the outside labels of a boundary while retaining every inside label. -/
 def cutReplaceOutside (R : Finset Vertex) (C : Finset Edge)
-    (κ : CutConfig C D) (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.1) :
+    (κ : CutConfig C D) (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.val) :
     CutConfig C D := fun p ↦
-  if h : endpointVertex tail head (p.1.1, p.2) ∈ R then κ p
-  else ξ ⟨endpointVertex tail head (p.1.1, p.2), h⟩ ⟨(p.1.1, p.2), rfl⟩
+  if h : endpointVertex tail head (p.1.val, p.2) ∈ R then κ p
+  else ξ ⟨endpointVertex tail head (p.1.val, p.2), h⟩ ⟨(p.1.val, p.2), rfl⟩
 
 private def replaceOutsideEndpoints (R : Finset Vertex) (β : EndpointConfig D)
-    (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.1) : EndpointConfig D := fun p ↦
+    (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.val) : EndpointConfig D := fun p ↦
   if h : endpointVertex tail head p ∈ R then β p
   else ξ ⟨endpointVertex tail head p, h⟩ ⟨p, rfl⟩
 
 omit [Fintype Vertex] [Fintype Edge] [DecidableEq Edge]
     [∀ e, Fintype (D e)] [∀ e, DecidableEq (D e)] in
 private theorem replaceOutsideEndpoints_inside (R : Finset Vertex) (β : EndpointConfig D)
-    (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.1)
+    (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.val)
     {v : Vertex} (hv : v ∈ R) :
     endpointSiteEquiv tail head D (replaceOutsideEndpoints tail head D R β ξ) v =
       endpointSiteEquiv tail head D β v := by
   funext p
-  simp only [endpointSiteEquiv_apply, replaceOutsideEndpoints, p.2, hv, ↓reduceDIte]
+  simp only [endpointSiteEquiv_apply, replaceOutsideEndpoints, p.property, hv, ↓reduceDIte]
 
 omit [Fintype Vertex] [Fintype Edge] [DecidableEq Edge]
     [∀ e, Fintype (D e)] [∀ e, DecidableEq (D e)] in
 private theorem replaceOutsideEndpoints_outside (R : Finset Vertex) (β : EndpointConfig D)
-    (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.1) (v : {v // v ∉ R}) :
-    endpointSiteEquiv tail head D (replaceOutsideEndpoints tail head D R β ξ) v.1 = ξ v := by
+    (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.val) (v : {v // v ∉ R}) :
+    endpointSiteEquiv tail head D (replaceOutsideEndpoints tail head D R β ξ) v.val = ξ v := by
   rcases v with ⟨v, hv⟩
   funext ⟨p, hp⟩
   dsimp only at hp
@@ -64,7 +64,7 @@ private theorem replaceOutsideEndpoints_outside (R : Finset Vertex) (β : Endpoi
 omit [Fintype Vertex] [∀ e, Fintype (D e)] in
 private theorem cutInteriorWeight_replaceOutsideEndpoints (R : Finset Vertex) (C : Finset Edge)
     (hcut : ∀ p : Endpoint Edge, endpointVertex tail head p ∉ R → p.1 ∈ C)
-    (β : EndpointConfig D) (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.1) :
+    (β : EndpointConfig D) (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.val) :
     cutInteriorWeight D C (replaceOutsideEndpoints tail head D R β ξ) =
       cutInteriorWeight D C β := by
   unfold cutInteriorWeight
@@ -85,10 +85,10 @@ private theorem cutInteriorWeight_replaceOutsideEndpoints (R : Finset Vertex) (C
     rw [hβt, hβf]
 
 private def outsideEndpointSwapEquiv (R : Finset Vertex) :
-    (EndpointConfig D × ((v : {v // v ∉ R}) → LocalConfig tail head D v.1)) ≃
-      (EndpointConfig D × ((v : {v // v ∉ R}) → LocalConfig tail head D v.1)) :=
+    (EndpointConfig D × ((v : {v // v ∉ R}) → LocalConfig tail head D v.val)) ≃
+      (EndpointConfig D × ((v : {v // v ∉ R}) → LocalConfig tail head D v.val)) :=
   Function.Involutive.toPerm (fun z ↦ (replaceOutsideEndpoints tail head D R z.1 z.2,
-    fun v ↦ endpointSiteEquiv tail head D z.1 v.1)) (by
+    fun v ↦ endpointSiteEquiv tail head D z.1 v.val)) (by
       rintro ⟨β, ξ⟩
       apply Prod.ext
       · funext p
@@ -109,7 +109,7 @@ the replacement configuration. -/
     (σ : (v : Vertex) → Phys v) (τ : OutsidePhysicalConfig R Phys) :
     outsidePhysicalRestriction R (replaceOutsidePhysical R σ τ) = τ := by
   funext v
-  simp [outsidePhysicalRestriction, replaceOutsidePhysical, v.2]
+  simp [outsidePhysicalRestriction, replaceOutsidePhysical, v.property]
 
 omit [Fintype Vertex] in
 /-- Replacing outside physical coordinates by their original values changes nothing. -/
@@ -123,13 +123,13 @@ omit [Fintype Vertex] in
 omit [Fintype Vertex] in
 private theorem replaceOutsidePhysical_update (R : Finset Vertex)
     (σ : (v : Vertex) → Phys v) (τ : OutsidePhysicalConfig R Phys)
-    (v : {v // v ∉ R}) (s : Phys v.1) :
+    (v : {v // v ∉ R}) (s : Phys v.val) :
     replaceOutsidePhysical R σ (Function.update τ v s) =
-      Function.update (replaceOutsidePhysical R σ τ) v.1 s := by
+      Function.update (replaceOutsidePhysical R σ τ) v.val s := by
   funext w
-  by_cases h : w = v.1
+  by_cases h : w = v.val
   · subst w
-    simp [replaceOutsidePhysical, v.2]
+    simp [replaceOutsidePhysical, v.property]
   · by_cases hw : w ∈ R
     · simp [replaceOutsidePhysical, hw, h]
     · simp [replaceOutsidePhysical, hw, h, show (⟨w, hw⟩ : {v // v ∉ R}) ≠ v from
@@ -139,10 +139,10 @@ private theorem replaceOutsidePhysical_update (R : Finset Vertex)
 omit [Fintype Vertex] [Fintype Edge] [DecidableEq Edge]
     [∀ e, Fintype (D e)] [∀ e, DecidableEq (D e)] in
 private theorem cutReplaceOutside_swap (R : Finset Vertex) (C : Finset Edge)
-    (β : EndpointConfig D) (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.1) :
+    (β : EndpointConfig D) (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.val) :
     cutReplaceOutside tail head D R C
         (cutRestriction D C (replaceOutsideEndpoints tail head D R β ξ))
-        (fun v ↦ endpointSiteEquiv tail head D β v.1) = cutRestriction D C β := by
+        (fun v ↦ endpointSiteEquiv tail head D β v.val) = cutRestriction D C β := by
   funext p
   simp only [cutReplaceOutside, cutRestriction, replaceOutsideEndpoints,
     endpointSiteEquiv_apply]
@@ -150,9 +150,9 @@ private theorem cutReplaceOutside_swap (R : Finset Vertex) (C : Finset Edge)
 
 omit [∀ e, DecidableEq (D e)] in
 private theorem sum_outsideEndpointSwap (R : Finset Vertex)
-    (f : EndpointConfig D → ((v : {v // v ∉ R}) → LocalConfig tail head D v.1) → ℂ) :
+    (f : EndpointConfig D → ((v : {v // v ∉ R}) → LocalConfig tail head D v.val) → ℂ) :
     (∑ β, ∑ ξ, f (replaceOutsideEndpoints tail head D R β ξ)
-      (fun v ↦ endpointSiteEquiv tail head D β v.1)) = ∑ β, ∑ ξ, f β ξ := by
+      (fun v ↦ endpointSiteEquiv tail head D β v.val)) = ∑ β, ∑ ξ, f β ξ := by
   simpa only [Fintype.sum_prod_type, outsideEndpointSwapEquiv,
     Function.Involutive.toPerm, Equiv.coe_fn_mk] using
     (outsideEndpointSwapEquiv tail head D R).sum_comp (fun z ↦ f z.1 z.2)
@@ -162,9 +162,9 @@ pulling the outside physical boundary back through chosen local maps. -/
 def reconstructedCutBoundary [∀ v, Fintype (Phys v)]
     (R : Finset Vertex) (C : Finset Edge)
     (hcut : ∀ p : Endpoint Edge, endpointVertex tail head p ∉ R → p.1 ∈ C)
-    (L : (v : {v // v ∉ R}) → Matrix (LocalConfig tail head D v.1) (Phys v.1) ℂ)
+    (L : (v : {v // v ∉ R}) → Matrix (LocalConfig tail head D v.val) (Phys v.val) ℂ)
     (M : CutConfig C D × OutsidePhysicalConfig R Phys → ℂ) (κ : CutConfig C D) : ℂ :=
-  ∑ ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.1,
+  ∑ ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.val,
     ∑ τ : OutsidePhysicalConfig R Phys,
       M (cutReplaceOutside tail head D R C κ ξ, τ) *
         ∏ v : {v // v ∉ R}, L v (outsideCutLocalConfig tail head D R C hcut κ v) (τ v)
@@ -175,21 +175,21 @@ theorem cutMap_reconstructedCutBoundary [∀ v, Fintype (Phys v)]
     (A : (v : Vertex) → LocalConfig tail head D v → Phys v → ℂ)
     (R : Finset Vertex) (C : Finset Edge)
     (hcut : ∀ p : Endpoint Edge, endpointVertex tail head p ∉ R → p.1 ∈ C)
-    (L : (v : {v // v ∉ R}) → Matrix (LocalConfig tail head D v.1) (Phys v.1) ℂ)
+    (L : (v : {v // v ∉ R}) → Matrix (LocalConfig tail head D v.val) (Phys v.val) ℂ)
     (M : CutConfig C D × OutsidePhysicalConfig R Phys → ℂ)
     (σ : (v : Vertex) → Phys v) :
     cutMap tail head D A C (reconstructedCutBoundary tail head D R C hcut L M) σ =
       (Matrix.piKronecker
         (fun v : {v // v ∉ R} ↦
-          LinearMap.toMatrix' (localSiteMap tail head D A v.1) * L v) *ᵥ
+          LinearMap.toMatrix' (localSiteMap tail head D A v.val) * L v) *ᵥ
         fun τ ↦ liftedCutMap tail head D A R C M (replaceOutsidePhysical R σ τ))
         (outsidePhysicalRestriction R σ) := by
   classical
   let f (β : EndpointConfig D)
-      (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.1) : ℂ :=
+      (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.val) : ℂ :=
     ∑ τ : OutsidePhysicalConfig R Phys,
       ((M (cutReplaceOutside tail head D R C (cutRestriction D C β) ξ, τ) *
-        ∏ v : {v // v ∉ R}, L v (endpointSiteEquiv tail head D β v.1) (τ v)) *
+        ∏ v : {v // v ∉ R}, L v (endpointSiteEquiv tail head D β v.val) (τ v)) *
         cutInteriorWeight D C β) * ∏ v, A v (endpointSiteEquiv tail head D β v) (σ v)
   have hexpand : cutMap tail head D A C
       (reconstructedCutBoundary tail head D R C hcut L M) σ = ∑ β, ∑ ξ, f β ξ := by
@@ -199,11 +199,11 @@ theorem cutMap_reconstructedCutBoundary [∀ v, Fintype (Phys v)]
   simp only [f, cutReplaceOutside_swap, replaceOutsideEndpoints_outside,
     cutInteriorWeight_replaceOutsideEndpoints tail head D R C hcut]
   have hprod (β : EndpointConfig D)
-      (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.1) :
+      (ξ : (v : {v // v ∉ R}) → LocalConfig tail head D v.val) :
       (∏ v, A v (endpointSiteEquiv tail head D
         (replaceOutsideEndpoints tail head D R β ξ) v) (σ v)) =
       (∏ v ∈ R, A v (endpointSiteEquiv tail head D β v) (σ v)) *
-        ∏ v : {v // v ∉ R}, A v (ξ v) (σ v.1) := by
+        ∏ v : {v // v ∉ R}, A v (ξ v) (σ v.val) := by
     rw [← Finset.prod_filter_mul_prod_filter_not (s := Finset.univ) (p := fun v ↦ v ∈ R)]
     congr 1
     · simp only [Finset.filter_mem_eq_inter, Finset.univ_inter]
@@ -257,10 +257,10 @@ theorem liftedCutSpace_inf_range_product_le_cutSpace [∀ v, Finite (Phys v)]
   classical
   let (v : Vertex) := Fintype.ofFinite (Phys v)
   have hlocal (v : {v // v ∉ R}) :
-      ∃ L : Matrix (LocalConfig tail head D v.1) (Phys v.1) ℂ,
-        ∀ q ∈ LinearMap.range (localSiteMap tail head D A v.1),
-          (LinearMap.toMatrix' (localSiteMap tail head D A v.1) * L) *ᵥ q = q := by
-    let f := localSiteMap tail head D A v.1
+      ∃ L : Matrix (LocalConfig tail head D v.val) (Phys v.val) ℂ,
+        ∀ q ∈ LinearMap.range (localSiteMap tail head D A v.val),
+          (LinearMap.toMatrix' (localSiteMap tail head D A v.val) * L) *ᵥ q = q := by
+    let f := localSiteMap tail head D A v.val
     obtain ⟨r, hr⟩ := f.rangeRestrict.exists_rightInverse_of_surjective f.range_rangeRestrict
     obtain ⟨l, hl⟩ := r.exists_extend
     refine ⟨LinearMap.toMatrix' l, ?_⟩
@@ -275,18 +275,18 @@ theorem liftedCutSpace_inf_range_product_le_cutSpace [∀ v, Finite (Phys v)]
   funext σ
   rw [cutMap_reconstructedCutBoundary]
   have hfixed : Matrix.piKronecker
-      (fun v : {v // v ∉ R} ↦ LinearMap.toMatrix' (localSiteMap tail head D A v.1) * L v) *ᵥ
+      (fun v : {v // v ∉ R} ↦ LinearMap.toMatrix' (localSiteMap tail head D A v.val) * L v) *ᵥ
       (fun τ ↦ ψ (replaceOutsidePhysical R σ τ)) =
         (fun τ ↦ ψ (replaceOutsidePhysical R σ τ)) := by
     apply Matrix.piKronecker_mulVec_eq_self_of_slice
     intro v τ
     apply hL v
     simp_rw [replaceOutsidePhysical_update]
-    have hs := (Matrix.mem_range_mulVecLin_piKronecker_iff _ ψ).mp hψ v.1
+    have hs := (Matrix.mem_range_mulVecLin_piKronecker_iff _ ψ).mp hψ v.val
       (replaceOutsidePhysical R σ τ)
-    change (fun s ↦ ψ (Function.update (replaceOutsidePhysical R σ τ) v.1 s)) ∈
-      LinearMap.range (Matrix.toLin' (LinearMap.toMatrix' (localSiteMap tail head D A v.1))) at hs
-    simpa only [Matrix.toLin'_toMatrix'] using hs
+    change (fun s ↦ ψ (Function.update (replaceOutsidePhysical R σ τ) v.val s)) ∈
+      LinearMap.range (Matrix.toLin' (LinearMap.toMatrix' (localSiteMap tail head D A v.val))) at hs
+    simpa only [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix'] using hs
   change (Matrix.piKronecker _ *ᵥ
     fun τ ↦ (liftedCutMap tail head D A R C M) (replaceOutsidePhysical R σ τ)) _ = _
   rw [hM, hfixed]

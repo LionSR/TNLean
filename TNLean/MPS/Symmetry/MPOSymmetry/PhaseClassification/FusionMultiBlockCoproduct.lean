@@ -200,11 +200,12 @@ end CoproductDefs
 
 section CoproductAlgebra
 
-private def sigmaBlockDiag {ι : Type*} [DecidableEq ι] {α β : ι → Type*}
+/-- The block-diagonal matrix of a family of rectangular blocks. -/
+def sigmaBlockDiag {ι : Type*} [DecidableEq ι] {α β : ι → Type*}
     (A : ∀ i, Matrix (α i) (β i) ℂ) : Matrix ((i : ι) × α i) ((i : ι) × β i) ℂ :=
   fun p q ↦ if h : p.1 = q.1 then A p.1 p.2 (h ▸ q.2) else 0
 
-private theorem sigmaBlockDiag_one {ι : Type*} [DecidableEq ι] {α : ι → Type*}
+theorem sigmaBlockDiag_one {ι : Type*} [DecidableEq ι] {α : ι → Type*}
     [∀ i, DecidableEq (α i)] : sigmaBlockDiag (fun i ↦ (1 : Matrix (α i) (α i) ℂ)) = 1 := by
   ext ⟨i₁, a₁⟩ ⟨i₂, a₂⟩; simp only [sigmaBlockDiag, Matrix.one_apply]
   by_cases hi : i₁ = i₂
@@ -230,14 +231,17 @@ private theorem sigmaBlockDiag_conjTranspose {ι : Type*} [DecidableEq ι] {α �
   · subst hi; simp
   · simp [hi, Ne.symm hi]
 
-private def fiberDiagMat {ι κ : Type*} [DecidableEq κ] {α : ι → κ → Type*}
+/-- The matrix that is diagonal in the sector label \(c\) and the spectator index in \(\beta_c\),
+  and
+acts as \(A_c\) on the remaining coordinates. -/
+def fiberDiagMat {ι κ : Type*} [DecidableEq κ] {α : ι → κ → Type*}
     {β : κ → Type*} [∀ c, DecidableEq (β c)]
     (A : ∀ c : κ, Matrix ((z : ι) × α z c) ((z : ι) × α z c) ℂ) :
     Matrix ((z : ι) × (c : κ) × (α z c × β c)) ((z : ι) × (c : κ) × (α z c × β c)) ℂ :=
   fun p q ↦ if hc : p.2.1 = q.2.1 then
     if p.2.2.2 = hc ▸ q.2.2.2 then A p.2.1 ⟨p.1, p.2.2.1⟩ ⟨q.1, hc ▸ q.2.2.1⟩ else 0 else 0
 
-private theorem fiberDiagMat_one {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
+theorem fiberDiagMat_one {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
     {α : ι → κ → Type*} {β : κ → Type*} [∀ z c, DecidableEq (α z c)] [∀ c, DecidableEq (β c)] :
     fiberDiagMat (α := α) (β := β) (fun _ ↦ 1) = 1 := by
   ext ⟨z₁, ⟨c₁, a₁, b₁⟩⟩ ⟨z₂, ⟨c₂, a₂, b₂⟩⟩; simp only [fiberDiagMat, Matrix.one_apply]

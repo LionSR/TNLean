@@ -99,8 +99,8 @@ theorem stateCoeff_scaleVertex (A : Tensor G d) (v₀ : V) (c : ℂ) (σ : V →
     stateCoeff (scaleVertex A v₀ c) σ = c * stateCoeff A σ := by
   rw [stateCoeff, stateCoeff, Finset.mul_sum]
   refine Finset.sum_congr rfl fun η _ => ?_
-  change (∏ v : V, (if v = v₀ then c else 1) * A.component v (fun ie => η ie.1) (σ v)) =
-    c * ∏ v : V, A.component v (fun ie => η ie.1) (σ v)
+  change (∏ v : V, (if v = v₀ then c else 1) * A.component v (fun ie => η ie.val) (σ v)) =
+    c * ∏ v : V, A.component v (fun ie => η ie.val) (σ v)
   rw [Finset.prod_mul_distrib, Finset.prod_ite_eq' Finset.univ v₀ fun _ => c]
   simp
 
@@ -114,7 +114,7 @@ theorem IsVertexInjective.scaleVertex {A : Tensor G d} (hA : IsVertexInjective A
   intro v
   by_cases hv : v = v₀
   · have hcomp : (PEPS.scaleVertex A v₀ c).component v =
-        (fun _ : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1) => Units.mk0 c hc) •
+        (fun _ : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val) => Units.mk0 c hc) •
           A.component v := by
       funext η σ
       simp [PEPS.scaleVertex, hv]

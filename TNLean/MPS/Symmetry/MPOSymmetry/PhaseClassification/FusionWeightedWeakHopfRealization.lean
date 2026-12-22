@@ -139,7 +139,6 @@ theorem orthonormalizeBlockAction (hD : ∀ x, 0 < D x) {A : ∀ x : Fin s, MPST
     let S := hPos.posSemidef.supportWhiteningInv
     let Si := hPos.posSemidef.supportWhitening
     have hS_Si : S * Si = 1 := hPos.posSemidef.supportWhiteningInv_mul_supportWhitening
-    have hSi_S : Si * S = 1 := hPos.posSemidef.supportWhitening_mul_supportWhiteningInv
     have hSi_H_Si : Si * H * Si = 1 :=
       hPos.posSemidef.supportWhitening_mul_self_mul_supportWhitening.trans hPos.supportProj_eq_one
     have hH_inv : H⁻¹ = Si * Si := by

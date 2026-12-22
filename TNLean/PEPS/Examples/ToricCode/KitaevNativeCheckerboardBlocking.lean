@@ -39,7 +39,7 @@ local instance kitaevNativeHeightOne : Fact (1 < height) :=
 local notation "TV" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 private abbrev RI (v : TV) :=
-  {e : Edge Γₜ // e.1.1 ∈ torusPlaquetteRegion v ∧ e.1.2 ∈ torusPlaquetteRegion v}
+  {e : Edge Γₜ // e.val.1 ∈ torusPlaquetteRegion v ∧ e.val.2 ∈ torusPlaquetteRegion v}
 private abbrev RB (v : TV) := {e : Edge Γₜ // ManyBody.IsRegionBoundaryEdge
   (torusPlaquetteRegion v) e}
 
@@ -63,9 +63,9 @@ def kitaevNativeBlockVertexEquiv (v : TV) :
   Equiv.ofBijective (fun i => ⟨point v i, point_mem v i⟩) <| by
     refine ⟨fun i j h => point_injective v (congrArg Subtype.val h), ?_⟩
     intro w
-    have hm := w.2
-    have hm' : w.1 = (v.1 + 1,v.2) ∨ w.1 = (v.1 + 1,v.2 + 1) ∨
-        w.1 = (v.1,v.2 + 1) ∨ w.1 = v := by
+    have hm := w.property
+    have hm' : w.val = (v.1 + 1,v.2) ∨ w.val = (v.1 + 1,v.2 + 1) ∨
+        w.val = (v.1,v.2 + 1) ∨ w.val = v := by
       simpa [torusPlaquetteRegion, torusPlaquetteWalk, SimpleGraph.Walk.support] using hm
     rcases hm' with h | h | h | h
     · exact ⟨1, Subtype.ext (by simpa [point] using h.symm)⟩
@@ -78,12 +78,12 @@ private def bond (v : TV) : Fin 4 → Edge Γₜ :=
     torusRightEdge v, torusUpEdge v]
 
 private theorem bond_internal (v : TV) (i : Fin 4) :
-    (bond v i).1.1 ∈ torusPlaquetteRegion v ∧
-      (bond v i).1.2 ∈ torusPlaquetteRegion v := by
+    (bond v i).val.1 ∈ torusPlaquetteRegion v ∧
+      (bond v i).val.2 ∈ torusPlaquetteRegion v := by
   have hr (x y : TV) (hadj : (Γₜ).Adj x y)
       (hx : x ∈ torusPlaquetteRegion v) (hy : y ∈ torusPlaquetteRegion v) :
-      (ManyBody.Edge.ofAdj hadj).1.1 ∈ torusPlaquetteRegion v ∧
-        (ManyBody.Edge.ofAdj hadj).1.2 ∈ torusPlaquetteRegion v := by
+      (ManyBody.Edge.ofAdj hadj).val.1 ∈ torusPlaquetteRegion v ∧
+        (ManyBody.Edge.ofAdj hadj).val.2 ∈ torusPlaquetteRegion v := by
     rcases ManyBody.Edge.ofAdj_endpoints hadj with ⟨h₀,h₁⟩ | ⟨h₀,h₁⟩
     · simpa only [h₀,h₁] using And.intro hx hy
     · simpa only [h₀,h₁] using And.intro hy hx
@@ -103,33 +103,33 @@ private theorem bond_injective (v : TV) : Function.Injective (bond v) := by
 private theorem bond_surjective (v : TV) :
     Function.Surjective (fun i => (⟨bond v i, bond_internal v i⟩ : RI v)) := by
   intro e
-  obtain ⟨i,hi⟩ := (kitaevNativeBlockVertexEquiv v).surjective ⟨e.1.1.1,e.2.1⟩
-  obtain ⟨j,hj⟩ := (kitaevNativeBlockVertexEquiv v).surjective ⟨e.1.1.2,e.2.2⟩
-  have hi' : point v i = e.1.1.1 := congrArg Subtype.val hi
-  have hj' : point v j = e.1.1.2 := congrArg Subtype.val hj
+  obtain ⟨i,hi⟩ := (kitaevNativeBlockVertexEquiv v).surjective ⟨e.val.val.1,e.property.1⟩
+  obtain ⟨j,hj⟩ := (kitaevNativeBlockVertexEquiv v).surjective ⟨e.val.val.2,e.property.2⟩
+  have hi' : point v i = e.val.val.1 := congrArg Subtype.val hi
+  have hj' : point v j = e.val.val.2 := congrArg Subtype.val hj
   have hadj : (Γₜ).Adj (point v i) (point v j) := by
-    simpa only [hi',hj'] using e.1.2.2
+    simpa only [hi',hj'] using e.val.property.2
   rcases v with ⟨x,y⟩
   fin_cases i <;> fin_cases j <;>
     simp [point, torusGraph, torusHorizontalNeighbor, torusVerticalNeighbor] at hadj
   · refine ⟨1, Subtype.ext ?_⟩
-    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_up (x + 1) y) e.1 (Or.inr ⟨hj',hi'⟩)
+    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_up (x + 1) y) e.val (Or.inr ⟨hj',hi'⟩)
   · refine ⟨0, Subtype.ext ?_⟩
-    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_right x (y + 1)) e.1
+    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_right x (y + 1)) e.val
         (Or.inr ⟨hj',hi'⟩)
   · refine ⟨1, Subtype.ext ?_⟩
-    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_up (x + 1) y) e.1 (Or.inl ⟨hi',hj'⟩)
+    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_up (x + 1) y) e.val (Or.inl ⟨hi',hj'⟩)
   · refine ⟨2, Subtype.ext ?_⟩
-    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_right x y) e.1 (Or.inr ⟨hj',hi'⟩)
+    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_right x y) e.val (Or.inr ⟨hj',hi'⟩)
   · refine ⟨2, Subtype.ext ?_⟩
-    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_right x y) e.1 (Or.inl ⟨hi',hj'⟩)
+    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_right x y) e.val (Or.inl ⟨hi',hj'⟩)
   · refine ⟨3, Subtype.ext ?_⟩
-    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_up x y) e.1 (Or.inl ⟨hi',hj'⟩)
+    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_up x y) e.val (Or.inl ⟨hi',hj'⟩)
   · refine ⟨0, Subtype.ext ?_⟩
-    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_right x (y + 1)) e.1
+    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_right x (y + 1)) e.val
         (Or.inl ⟨hi',hj'⟩)
   · refine ⟨3, Subtype.ext ?_⟩
-    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_up x y) e.1 (Or.inr ⟨hj',hi'⟩)
+    exact ManyBody.Edge.ofAdj_eq_of_endpoints (torusGraph_adj_up x y) e.val (Or.inr ⟨hj',hi'⟩)
 
 private def bonds (v : TV) : Fin 4 ≃ RI v :=
   Equiv.ofBijective (fun i => ⟨bond v i,bond_internal v i⟩)
@@ -218,7 +218,7 @@ private def port (v : TV) : Fin 4 → Fin 4 → RI v ⊕ RB v :=
       .inl (bonds v 3), .inr (boundary v 3 true)]]
 
 private theorem port_edge (v : TV) (i j : Fin 4) :
-    (legs (point v i) j).1 = (port v i j).elim Subtype.val Subtype.val := by
+    (legs (point v i) j).val = (port v i j).elim Subtype.val Subtype.val := by
   fin_cases i <;> fin_cases j <;>
     simp [legs, point, port, boundary, crossing, bonds, bond,
       torusTopLeg, torusRightLeg, torusDownLeg, torusLeftLeg,
@@ -229,7 +229,7 @@ private def assembled (v : TV) (ξ : RI v → KitaevBit) (θ : RB v → KitaevBi
 
 private theorem assembled_internal (v : TV) (ξ : RI v → KitaevBit)
     (θ : RB v → KitaevBit) (e : RI v) :
-    assembled v ξ θ ⟨e.1,Or.inl e.2.1⟩ = ξ e := by
+    assembled v ξ θ ⟨e.val,Or.inl e.property.1⟩ = ξ e := by
   rw [← graphRegionIncidentConfigEquiv_apply_internal (torusPlaquetteRegion v)
     (assembled v ξ θ) e]
   exact congrArg (fun t => t.1 e) ((graphRegionIncidentConfigEquiv
@@ -237,7 +237,7 @@ private theorem assembled_internal (v : TV) (ξ : RI v → KitaevBit)
 
 private theorem assembled_boundary (v : TV) (ξ : RI v → KitaevBit)
     (θ : RB v → KitaevBit) (e : RB v) :
-    assembled v ξ θ ⟨e.1,ManyBody.isRegionBoundaryEdge_touches _ e.2⟩ = θ e := by
+    assembled v ξ θ ⟨e.val,ManyBody.isRegionBoundaryEdge_touches _ e.property⟩ = θ e := by
   rw [← graphRegionIncidentConfigEquiv_apply_boundary (torusPlaquetteRegion v)
     (assembled v ξ θ) e]
   exact congrArg (fun t => t.2 e) ((graphRegionIncidentConfigEquiv
@@ -245,26 +245,26 @@ private theorem assembled_boundary (v : TV) (ξ : RI v → KitaevBit)
 
 private theorem assembled_leg (v : TV) (ξ : RI v → KitaevBit)
     (θ : RB v → KitaevBit) (i j : Fin 4) :
-    assembled v ξ θ ⟨(legs (point v i) j).1,
+    assembled v ξ θ ⟨(legs (point v i) j).val,
       isRegionIncidentEdge_of_regionVertex (torusPlaquetteRegion v)
         ⟨point v i,point_mem v i⟩ (legs (point v i) j)⟩ =
       (port v i j).elim ξ θ := by
   have he := port_edge v i j
   rcases hp : port v i j with e | e
   · rw [hp] at he
-    have hh : (⟨(legs (point v i) j).1,
+    have hh : (⟨(legs (point v i) j).val,
         isRegionIncidentEdge_of_regionVertex (torusPlaquetteRegion v)
           ⟨point v i,point_mem v i⟩ (legs (point v i) j)⟩ :
         {e : Edge Γₜ // ManyBody.IsRegionIncidentEdge (torusPlaquetteRegion v) e}) =
-        ⟨e.1,Or.inl e.2.1⟩ := Subtype.ext he
+        ⟨e.val,Or.inl e.property.1⟩ := Subtype.ext he
     rw [hh]
     exact assembled_internal v ξ θ e
   · rw [hp] at he
-    have hh : (⟨(legs (point v i) j).1,
+    have hh : (⟨(legs (point v i) j).val,
         isRegionIncidentEdge_of_regionVertex (torusPlaquetteRegion v)
           ⟨point v i,point_mem v i⟩ (legs (point v i) j)⟩ :
         {e : Edge Γₜ // ManyBody.IsRegionIncidentEdge (torusPlaquetteRegion v) e}) =
-        ⟨e.1,ManyBody.isRegionBoundaryEdge_touches _ e.2⟩ := Subtype.ext he
+        ⟨e.val,ManyBody.isRegionBoundaryEdge_touches _ e.property⟩ := Subtype.ext he
     rw [hh]
     exact assembled_boundary v ξ θ e
 
@@ -293,7 +293,7 @@ private theorem corner_orientation (v : TV) (i : Fin 4) :
 private theorem site_assembled (v : TV) (ξ : RI v → KitaevBit)
     (θ : RB v → KitaevBit) (i : Fin 4) (s : KitaevBit) :
     kitaevNativeCheckerboardSite v (point v i)
-      (fun e => assembled v ξ θ ⟨e.1,
+      (fun e => assembled v ξ θ ⟨e.val,
         isRegionIncidentEdge_of_regionVertex (torusPlaquetteRegion v)
           ⟨point v i,point_mem v i⟩ e⟩) s =
       kitaevElementaryTensor (decide (i = 0 ∨ i = 2))
@@ -339,7 +339,7 @@ theorem graphOpenRegionNetwork_kitaevNativeCheckerboardSite (v : TV)
   intro x _
   rw [← (kitaevNativeBlockVertexEquiv v).prod_comp]
   change (∏ i : Fin 4, kitaevNativeCheckerboardSite v (point v i)
-    (fun e => assembled v (E x) θ ⟨e.1,
+    (fun e => assembled v (E x) θ ⟨e.val,
       isRegionIncidentEdge_of_regionVertex (torusPlaquetteRegion v)
         ⟨point v i,point_mem v i⟩ e⟩)
       (σ (kitaevNativeBlockVertexEquiv v i))) = _

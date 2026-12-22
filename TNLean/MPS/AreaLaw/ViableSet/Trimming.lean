@@ -119,7 +119,7 @@ theorem rank_cutMatrix_chainTrim_le {ψ : EuclideanSpace ℂ (Fin L → Fin q)} 
   · exact rank_cutMatrix_toEuclideanLin_le_of_isOneSided ψ j
       ((ManyBody.place_mem_supportedOperators P).isOneSided_of_subset
           (interval_mono (le_refl 0) hij)
-        fun v ↦ σ v.1)
+        fun v ↦ σ v.val)
   · obtain ⟨Q, -, -, -, hPQ⟩ := hP.exists_mul_eq_mul_transpose
     set Y : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
       reindex (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 i)).symm
@@ -141,7 +141,7 @@ theorem rank_cutMatrix_chainTrim_le {ψ : EuclideanSpace ℂ (Fin L → Fin q)} 
     rw [htrim]
     exact rank_cutMatrix_toEuclideanLin_le_of_isOneSided ψ j
       (hsupp.isOneSided_of_disjoint (disjoint_compl_left_iff.mpr (interval_mono (le_refl 0) hji))
-        fun v ↦ σ v.1)
+        fun v ↦ σ v.val)
 
 /-- The trimmed chain vector is no longer than `ψ` (arXiv:1307.5143v1, algo53.tex,
 lines 330–333). -/

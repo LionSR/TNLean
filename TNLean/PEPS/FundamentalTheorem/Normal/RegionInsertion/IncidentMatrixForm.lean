@@ -132,8 +132,8 @@ theorem hform_of_isIncidentMatrixForm (A B : Tensor G d) (R : Finset V)
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hposB : ∀ e : Edge G, 0 < B.bondDim e)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
-    (P : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
+    (P : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)
     (hP : localVirtualOpOfPhysicalOpAt B hvB
         (regionInsertionOp (G := G) A R f hvA M.transpose) =
       localIncidentMatrixOp B (regionBoundaryEdgeInIncident (G := G) R f) P) :
@@ -145,7 +145,7 @@ theorem hform_of_isIncidentMatrixForm (A B : Tensor G d) (R : Finset V)
   set W := localVirtualOpOfPhysicalOpAt B hvB
     (regionInsertionOp (G := G) A R f hvA M.transpose) with hW
   -- The read-off recovers `P` from the incident-matrix form of `W`.
-  let Q : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ :=
+  let Q : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ :=
     incidentMatrixOfLocalOp B (regionBoundaryEdgeInIncident (G := G) R f)
       (edgeIncidentReferenceResidual B
         (regionBoundaryEdgeInIncident (G := G) R f) hposB) W
@@ -188,12 +188,12 @@ Source: arXiv:1804.04964, Section 3, lines 1205--1210 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionInsertedCoeff_eq_complementTwoBlock (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f M σ τ =
       twoBlockInsertedCoeff (Bond := {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-        (bondDim := fun f => Fin (A.bondDim f.1))
+        (bondDim := fun f => Fin (A.bondDim f.val))
         (regionComplementTwoBlock (G := G) A R) (regionTwoBlock (G := G) A R)
         f M.transpose PUnit.unit PUnit.unit τ σ := by
   rw [← twoBlockInsertedCoeff_eq_regionInsertedCoeff A R f M σ τ,
@@ -226,7 +226,7 @@ theorem localTensorMap_localVirtualOpOfPhysicalOpAt_regionInsertionOp
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B) (hA : IsVertexInjective A) (hB : IsVertexInjective B)
     (hposA : ∀ e : Edge G, 0 < A.bondDim e) (hposB : ∀ e : Edge G, 0 < B.bondDim e)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (c : LocalVirtualConfig B (regionBoundaryEdgeInVertex (G := G) R f) → ℂ) :
     localTensorMap B (regionBoundaryEdgeInVertex (G := G) R f)
         (localVirtualOpOfPhysicalOpAt B hvB

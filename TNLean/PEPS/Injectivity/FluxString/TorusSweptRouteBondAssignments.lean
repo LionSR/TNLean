@@ -161,13 +161,13 @@ private theorem coordinate_east (v : X) (p : Fin 7 × Fin 6) (hx : p.1.val + 1 <
       (torusSweptPhysicalRouteCoordinate v p).2) =
       torusSweptPhysicalRouteCoordinate v (⟨p.1.val + 1, hx⟩, p.2) := by
   ext <;> simp [torusSweptPhysicalRouteCoordinate, translate_apply, Nat.cast_add]
-  all_goals ring
+  ring
 private theorem coordinate_north (v : X) (p : Fin 7 × Fin 6) (hy : p.2.val + 1 < 6) :
     ((torusSweptPhysicalRouteCoordinate v p).1,
       (torusSweptPhysicalRouteCoordinate v p).2 + 1) =
       torusSweptPhysicalRouteCoordinate v (p.1, ⟨p.2.val + 1, hy⟩) := by
   ext <;> simp [torusSweptPhysicalRouteCoordinate, translate_apply, Nat.cast_add]
-  all_goals ring
+  ring
 private theorem coordinate_inj (v : X) (p q : Fin 7 × Fin 6) :
     torusSweptPhysicalRouteCoordinate v p = torusSweptPhysicalRouteCoordinate v q ↔ p = q :=
   (torusSweptPhysicalRouteCoordinate_injective v).eq_iff

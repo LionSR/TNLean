@@ -138,17 +138,17 @@ noncomputable def transportBlockingDataAlong (A : Tensor G d) (φ : G ≃g G') {
     (D : NormalEdgeBlockingData (regionInjectivityDataOf (G := G) A) G e) :
     NormalEdgeBlockingData (regionInjectivityDataOf (G := G') (A.transport φ)) G'
       (ManyBody.Edge.map φ e) :=
-  if hord : (ManyBody.Edge.map φ e).1.1 = φ e.1.1 then
+  if hord : (ManyBody.Edge.map φ e).val.1 = φ e.val.1 then
     { red := Region.map φ D.red
       blue := Region.map φ D.blue
       complement := Region.map φ D.complement
       left_mem_red := by
-        rw [hord]; exact (mem_Region_map_apply φ D.red e.1.1).mpr D.left_mem_red
+        rw [hord]; exact (mem_Region_map_apply φ D.red e.val.1).mpr D.left_mem_red
       right_mem_blue := by
-        have h2 : (ManyBody.Edge.map φ e).1.2 = φ e.1.2 :=
+        have h2 : (ManyBody.Edge.map φ e).val.2 = φ e.val.2 :=
           (ManyBody.Edge.map_endpoints φ e).resolve_right (fun h => by
-            rw [h.1] at hord; exact (G.ne_of_adj e.2.2) (φ.injective hord).symm) |>.2
-        rw [h2]; exact (mem_Region_map_apply φ D.blue e.1.2).mpr D.right_mem_blue
+            rw [h.1] at hord; exact (G.ne_of_adj e.property.2) (φ.injective hord).symm) |>.2
+        rw [h2]; exact (mem_Region_map_apply φ D.blue e.val.2).mpr D.right_mem_blue
       red_injective := regionInjectivityDataOf_transport_map A φ D.red_injective
       blue_injective := regionInjectivityDataOf_transport_map A φ D.blue_injective
       complement_injective := regionInjectivityDataOf_transport_map A φ D.complement_injective
@@ -162,13 +162,13 @@ noncomputable def transportBlockingDataAlong (A : Tensor G d) (φ : G ≃g G') {
       blue := Region.map φ D.red
       complement := Region.map φ D.complement
       left_mem_red := by
-        have h1 : (ManyBody.Edge.map φ e).1.1 = φ e.1.2 :=
+        have h1 : (ManyBody.Edge.map φ e).val.1 = φ e.val.2 :=
           (ManyBody.Edge.map_endpoints φ e).resolve_left (fun h => hord h.1) |>.1
-        rw [h1]; exact (mem_Region_map_apply φ D.blue e.1.2).mpr D.right_mem_blue
+        rw [h1]; exact (mem_Region_map_apply φ D.blue e.val.2).mpr D.right_mem_blue
       right_mem_blue := by
-        have h2 : (ManyBody.Edge.map φ e).1.2 = φ e.1.1 :=
+        have h2 : (ManyBody.Edge.map φ e).val.2 = φ e.val.1 :=
           (ManyBody.Edge.map_endpoints φ e).resolve_left (fun h => hord h.1) |>.2
-        rw [h2]; exact (mem_Region_map_apply φ D.red e.1.1).mpr D.left_mem_red
+        rw [h2]; exact (mem_Region_map_apply φ D.red e.val.1).mpr D.left_mem_red
       red_injective := regionInjectivityDataOf_transport_map A φ D.blue_injective
       blue_injective := regionInjectivityDataOf_transport_map A φ D.red_injective
       complement_injective := regionInjectivityDataOf_transport_map A φ D.complement_injective
@@ -208,7 +208,7 @@ theorem transportBlockingDataAlong_redBlue (A : Tensor G d) (φ : G ≃g G') {e 
         (transportBlockingDataAlong A φ D).blue = Region.map φ D.red) := by
   classical
   unfold transportBlockingDataAlong
-  by_cases hord : (ManyBody.Edge.map φ e).1.1 = φ e.1.1
+  by_cases hord : (ManyBody.Edge.map φ e).val.1 = φ e.val.1
   · rw [dite_eq_left hord]; exact Or.inl ⟨rfl, rfl⟩
   · rw [dite_eq_right hord]; exact Or.inr ⟨rfl, rfl⟩
 
@@ -222,7 +222,7 @@ theorem transportBlockingDataAlong_complement (A : Tensor G d) (φ : G ≃g G') 
     (transportBlockingDataAlong A φ D).complement = Region.map φ D.complement := by
   classical
   unfold transportBlockingDataAlong
-  by_cases hord : (ManyBody.Edge.map φ e).1.1 = φ e.1.1
+  by_cases hord : (ManyBody.Edge.map φ e).val.1 = φ e.val.1
   · rw [dite_eq_left hord]
   · rw [dite_eq_right hord]
 

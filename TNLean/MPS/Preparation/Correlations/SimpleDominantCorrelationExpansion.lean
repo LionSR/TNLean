@@ -45,7 +45,7 @@ noncomputable def leftRightFixedPointProj (ℓ ρ : Matrix (Fin D) (Fin D) ℂ) 
   map_smul' _ _ := by simp [Matrix.trace_smul, smul_smul]
 
 private abbrev subdominantGenSpace (E : EndMat D) : Submodule ℂ (CMat D) :=
-  ⨆ μ : {μ : ℂ // μ ≠ 1}, E.maxGenEigenspace μ.1
+  ⨆ μ : {μ : ℂ // μ ≠ 1}, E.maxGenEigenspace μ.val
 
 private lemma traceAdjointMap_eq_self {A : MPSTensor d D} {ℓ : CMat D}
     (hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ) :
@@ -57,15 +57,15 @@ private theorem isCompl_maxGenEigenspace_one_subdominant (E : EndMat D) :
   refine ⟨by simpa [subdominantGenSpace, iSup_subtype'] using E.independent_maxGenEigenspace 1, ?_⟩
   rw [codisjoint_iff, eq_top_iff, ← E.iSup_maxGenEigenspace_eq_top]
   exact iSup_le fun μ => if hμ : μ = 1 then hμ ▸ le_sup_left else
-    le_sup_of_le_right (le_iSup (fun ν : {μ : ℂ // μ ≠ 1} => E.maxGenEigenspace ν.1) ⟨μ, hμ⟩)
+    le_sup_of_le_right (le_iSup (fun ν : {μ : ℂ // μ ≠ 1} => E.maxGenEigenspace ν.val) ⟨μ, hμ⟩)
 
 private theorem subdominantGenSpace_invariant (E : EndMat D) :
     ∀ w ∈ subdominantGenSpace E, E w ∈ subdominantGenSpace E := fun w hw => by
   have hle : (subdominantGenSpace E).map E ≤ subdominantGenSpace E := by
     rw [subdominantGenSpace, Submodule.map_iSup]
     refine iSup_le fun μ => le_trans ?_
-      (le_iSup (fun ν : {μ : ℂ // μ ≠ 1} => E.maxGenEigenspace ν.1) μ)
-    rintro _ ⟨x, hx, rfl⟩; exact E.mapsTo_maxGenEigenspace_of_comm (Commute.refl E) μ.1 hx
+      (le_iSup (fun ν : {μ : ℂ // μ ≠ 1} => E.maxGenEigenspace ν.val) μ)
+    rintro _ ⟨x, hx, rfl⟩; exact E.mapsTo_maxGenEigenspace_of_comm (Commute.refl E) μ.val hx
   exact hle (Submodule.mem_map_of_mem hw)
 
 private theorem maxGenEigenspace_one_eq_span (E : EndMat D)
@@ -83,15 +83,15 @@ private theorem trace_mul_subdominant_eq_zero (E : EndMat D) {ℓ : CMat D}
     induction k generalizing Z with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', Module.End.mul_apply, pow_succ', mul_assoc, ← ih]
+      rw [pow_succ', mul_apply_eq_comp, pow_succ', mul_assoc, ← ih]
       change Matrix.trace (ℓ * (E _ - μ • _)) = (1 - μ) * Matrix.trace (ℓ * _)
-      rw [Module.End.one_apply, Matrix.mul_sub, Matrix.trace_sub,
+      rw [one_apply_eq_self, Matrix.mul_sub, Matrix.trace_sub,
         ← Matrix.trace_traceAdjointMap_mul, hLeft, Matrix.mul_smul, Matrix.trace_smul,
         smul_eq_mul]; ring
   exact LinearMap.mem_ker.mp ((iSup_le fun μ x hx => by
     rw [E.maxGenEigenspace_eq, Module.End.mem_genEigenspace_nat] at hx
-    have h0 := hpow μ.1 (E.maxGenEigenspaceIndex μ.1) x; rw [hx, map_zero] at h0
-    exact (mul_eq_zero.mp h0.symm).resolve_left (pow_ne_zero _ (sub_ne_zero.mpr μ.2.symm)) :
+    have h0 := hpow μ.val (E.maxGenEigenspaceIndex μ.val) x; rw [hx, map_zero] at h0
+    exact (mul_eq_zero.mp h0.symm).resolve_left (pow_ne_zero _ (sub_ne_zero.mpr μ.property.symm)) :
       subdominantGenSpace E ≤ LinearMap.ker φ) hw)
 
 private theorem leftRightFixedPointProj_eq_spectralProj (A : MPSTensor d D)
@@ -161,7 +161,6 @@ theorem exists_unique_leftRightFixedPair_of_simple_dominant (A : MPSTensor d D)
     rw [hℓtr]; change ψ (P ρ) = 1
     rw [U₁.projection_apply_left hCompl ⟨ρ, E.eigenspace_le_maxGenEigenspace hρmem⟩]; simp [ψ, hρij]
   have hLeft : Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ := by
-    change Kraus.mapLM (fun i => (A i)ᴴ) ℓ = ℓ
     rw [← Kraus.traceAdjointMap_mapLM_eq_mapLM_conjTranspose A]
     refine Matrix.ext_iff_trace_mul_right.mpr fun Z => ?_
     rw [Matrix.trace_traceAdjointMap_mul, hℓtr, hℓtr]
@@ -204,12 +203,12 @@ theorem physicalLeftRightConnectedCorrelator_eq_sub_leftRightFixedPointProj_pow
       show Matrix.traceAdjointMap E ℓ = ℓ from traceAdjointMap_eq_self hLeft]
   have hpow (k : ℕ) (Z : CMat D) : ((E - P) ^ k) (Z - P Z) = (E ^ k) Z - P Z := by
     have hPEpow (m : ℕ) : P ((E ^ m) Z) = P Z := by
-      induction m with | zero => rfl | succ m ih => rw [pow_succ', Module.End.mul_apply, hPE, ih]
+      induction m with | zero => rfl | succ m ih => rw [pow_succ', mul_apply_eq_comp, hPE, ih]
     induction k with
     | zero => rfl
-    | succ k ih => rw [pow_succ', Module.End.mul_apply, ih, LinearMap.sub_apply, map_sub, map_sub,
+    | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, LinearMap.sub_apply, map_sub, map_sub,
         hEP, hPEpow k, show P (P Z) = P Z by simp [P, leftRightFixedPointProj, hPair],
-        sub_self, sub_zero, pow_succ', Module.End.mul_apply]
+        sub_self, sub_zero, pow_succ', mul_apply_eq_comp]
   change _ = Matrix.trace (ℓ * physicalObservableTransfer A L₁ X
     (((E - P) ^ n) (physicalObservableTransfer A L₂ Y ρ - P (physicalObservableTransfer A L₂ Y ρ))))
   rw [hpow]
@@ -236,9 +235,9 @@ private theorem sub_leftRightFixedPointProj_pow_eq_of_mem_subdominant
   | succ m ih =>
     obtain ⟨heq, hmem⟩ := ih
     have hPw : P (((E - μ • 1) ^ m) w) = 0 := hPeq ▸ U₁.projection_apply_right hCompl ⟨_, hmem⟩
-    exact ⟨by rw [pow_succ', Module.End.mul_apply, heq, pow_succ', Module.End.mul_apply]
+    exact ⟨by rw [pow_succ', mul_apply_eq_comp, heq, pow_succ', mul_apply_eq_comp]
               change E _ - P _ - μ • _ = E _ - μ • _; rw [hPw, sub_zero],
-      by rw [pow_succ', Module.End.mul_apply]
+      by rw [pow_succ', mul_apply_eq_comp]
          exact W.sub_mem (subdominantGenSpace_invariant E _ hmem) (W.smul_mem μ hmem)⟩
 
 private theorem sub_leftRightFixedPointProj_genEigenspace_eq (A : MPSTensor d D)
@@ -262,7 +261,7 @@ private theorem sub_leftRightFixedPointProj_genEigenspace_eq (A : MPSTensor d D)
       have hEu : E u = u := by
         rw [← hPu]; change E (Matrix.trace (ℓ * u) • ρ) = Matrix.trace (ℓ * u) • ρ
         rw [map_smul, hRight]
-      rw [pow_succ', Module.End.mul_apply, ih, map_smul]; change (-μ) ^ m • (E u - P u - μ • u) = _
+      rw [pow_succ', mul_apply_eq_comp, ih, map_smul]; change (-μ) ^ m • (E u - P u - μ • u) = _
       rw [hEu, hPu, sub_self, zero_sub, smul_neg, smul_smul, pow_succ', neg_mul, neg_smul, mul_comm]
   ext Z
   obtain ⟨u, hu, w, hw, rfl⟩ := Submodule.mem_sup.mp (hCompl.sup_eq_top ▸ Submodule.mem_top : Z ∈ _)
@@ -308,7 +307,7 @@ theorem hasEigenvalue_and_maxGenEigenspaceIndex_sub_leftRightFixedPointProj (A :
       inf_eq_right]
     exact le_trans (E.maxGenEigenspace_eq μ ▸
         E.genEigenspace_le_genEigenspace_maxUnifEigenspaceIndex μ k)
-      (le_iSup (fun ν : {ν : ℂ // ν ≠ 1} => E.maxGenEigenspace ν.1) ⟨μ, hμ_ne_one⟩)
+      (le_iSup (fun ν : {ν : ℂ // ν ≠ 1} => E.maxGenEigenspace ν.val) ⟨μ, hμ_ne_one⟩)
   exact ⟨hEμ, (hDom μ hEμ).resolve_left hμ_ne_one,
     congrArg monotonicSequenceLimitIndex (OrderHom.ext _ _ (funext hEq))⟩
 
@@ -360,10 +359,10 @@ theorem physicalLeftRightConnectedCorrelator_exists_binomial_expansion_of_simple
   refine ⟨v.support.image Subtype.val,
     fun μ j => if hμ : μ ≠ 1 then F (((E - μ • 1) ^ j) (v ⟨μ, hμ⟩)) else 0, ?_, fun n => ?_⟩
   · intro μ hμ; obtain ⟨ν, hν, rfl⟩ := Finset.mem_image.mp hμ
-    have hEν : E.HasEigenvalue ν.1 := E.hasEigenvalue_of_hasGenEigenvalue
-      (k := E.maxGenEigenspaceIndex ν.1) fun hbot => (Finsupp.mem_support_iff.mp hν) <| by
+    have hEν : E.HasEigenvalue ν.val := E.hasEigenvalue_of_hasGenEigenvalue
+      (k := E.maxGenEigenspaceIndex ν.val) fun hbot => (Finsupp.mem_support_iff.mp hν) <| by
         have h := hv ν; rwa [E.maxGenEigenspace_eq, hbot, Submodule.mem_bot] at h
-    exact ⟨hEν, (hDom ν.1 hEν).resolve_left ν.2⟩
+    exact ⟨hEν, (hDom ν.val hEν).resolve_left ν.property⟩
   · rw [physicalLeftRightConnectedCorrelator_eq_sub_leftRightFixedPointProj_pow
       A ℓ ρ hLeft hRight hPair]
     change F ((T ^ n) Z) = _
@@ -373,10 +372,11 @@ theorem physicalLeftRightConnectedCorrelator_exists_binomial_expansion_of_simple
     have hTpow : (T ^ n) (v ν) = (E ^ n) (v ν) := by
       simpa only [zero_smul, sub_zero] using
         (sub_leftRightFixedPointProj_pow_eq_of_mem_subdominant A hSimple hLeft hRight hPair 0 n
-          (le_iSup (fun μ : {μ : ℂ // μ ≠ 1} => E.maxGenEigenspace μ.1) ν (hv ν))).1
+          (le_iSup (fun μ : {μ : ℂ // μ ≠ 1} => E.maxGenEigenspace μ.val) ν (hv ν))).1
     rw [hTpow, transfer_pairing_pow_binomial E F (by
         have h := hv ν; rwa [E.maxGenEigenspace_eq, Module.End.mem_genEigenspace_nat] at h)]
-    exact Finset.sum_congr rfl fun j _ => by simp only [dite_eq_left_of_eq_true (eq_true ν.2)]
+    exact Finset.sum_congr rfl fun j _ => by simp only [dite_eq_left_of_eq_true
+      (eq_true ν.property)]
 
 /-- Under a unique algebraically simple dominant eigenvalue `1`, every finite-support
 physical connected correlator is an exact finite sum of polynomial-weighted nonzero
@@ -616,7 +616,7 @@ theorem jordanCounterexampleTensor_spectrum :
       Matrix.diagonal_smul]
   have hEv : (E - (4 : ℂ)⁻¹ • (1 : EndMat 3)) (Matrix.diagonal jordanVecV) =
       (3 / 8 : ℂ) • Matrix.diagonal jordanVecU := by
-    rw [LinearMap.sub_apply, LinearMap.smul_apply, Module.End.one_apply,
+    rw [LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
       jordanCounterexample_transferMap_apply, Matrix.diag_diagonal, jordanMatC_mulVec_v]
     ext i j; by_cases hij : i = j <;> simp [hij]
   have hmem1 : (1 : CMat 3) ∈ E.maxGenEigenspace 1 :=
@@ -625,9 +625,9 @@ theorem jordanCounterexampleTensor_spectrum :
       X ∈ E.genEigenspace (4 : ℂ)⁻¹ (2 : ℕ) := by
     rw [Module.End.mem_genEigenspace_nat, LinearMap.mem_ker]; exact h
   have hmemU : Matrix.diagonal jordanVecU ∈ E.genEigenspace (4 : ℂ)⁻¹ (2 : ℕ) :=
-    hmem4 _ (by rw [pow_two, Module.End.mul_apply]; simp [hEu])
+    hmem4 _ (by rw [pow_two, mul_apply_eq_comp]; simp [hEu])
   have hmemV : Matrix.diagonal jordanVecV ∈ E.genEigenspace (4 : ℂ)⁻¹ (2 : ℕ) :=
-    hmem4 _ (by rw [pow_two, Module.End.mul_apply, hEv, map_smul]; simp [hEu])
+    hmem4 _ (by rw [pow_two, mul_apply_eq_comp, hEv, map_smul]; simp [hEu])
   have hdecomp (Z : CMat 3) : ∃ (a : ℂ) (Z4 Z0 : CMat 3), Z = a • 1 + Z4 + Z0 ∧
       Z4 ∈ E.genEigenspace (4 : ℂ)⁻¹ (2 : ℕ) ∧ Z0 ∈ E.maxGenEigenspace 0 := by
     refine ⟨(Z 0 0 + Z 1 1 + Z 2 2) / 3,
@@ -706,7 +706,7 @@ theorem jordanCounterexample_correlator_eq (n : ℕ) :
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, jordanCounterexample_transferMap_apply,
+      rw [pow_succ', mul_apply_eq_comp, ih, jordanCounterexample_transferMap_apply,
         Matrix.diag_diagonal, Matrix.mulVec_smul, Matrix.mulVec_add, Matrix.mulVec_smul,
         jordanMatC_mulVec_v, jordanMatC_mulVec_u]; congr 1; ext a
       simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul, Nat.cast_add, Nat.cast_one, pow_succ']

@@ -421,12 +421,8 @@ private theorem norm_fnwOverlapRange_projector_defect_eq_wholeIncrement
     apply ContinuousLinearMap.ext
     intro v
     simp only [ContinuousLinearMap.comp_apply, X, sub_apply]
-    have hUp := Submodule.starProjection_map_apply E U v
     have hVp := Submodule.starProjection_map_apply E V v
     have hWp := Submodule.starProjection_map_apply E W v
-    have hUp' : (reassocTailBoundaryMapES A r m ℓ).range.starProjection v =
-        E (U.starProjection (E.symm v)) := by
-      simpa only [hU] using hUp
     have hVp' : (leftBoundaryMapES A (r + m) ℓ).range.starProjection v =
         E (V.starProjection (E.symm v)) := by
       simpa only [hV] using hVp

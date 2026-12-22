@@ -87,16 +87,16 @@ the coordinates avoid wraparound. -/
 theorem horizontalStaircaseEdge_val {L K a b : ℕ} (hL : 0 < L)
     (hxw : a + L < width) (hyh : b + K - 1 < height) :
     (torusRightEdge (((a + L - 1 : ℕ) : ZMod width), ((b + K - 1 : ℕ) : ZMod height)) :
-        Edge (torusGraph width height)).1.1.1.val = a + L - 1 ∧
+        Edge (torusGraph width height)).val.1.1.val = a + L - 1 ∧
       (torusRightEdge (((a + L - 1 : ℕ) : ZMod width),
         ((b + K - 1 : ℕ) : ZMod height)) :
-          Edge (torusGraph width height)).1.1.2.val = b + K - 1 ∧
+          Edge (torusGraph width height)).val.1.2.val = b + K - 1 ∧
       (torusRightEdge (((a + L - 1 : ℕ) : ZMod width),
         ((b + K - 1 : ℕ) : ZMod height)) :
-          Edge (torusGraph width height)).1.2.1.val = a + L ∧
+          Edge (torusGraph width height)).val.2.1.val = a + L ∧
       (torusRightEdge (((a + L - 1 : ℕ) : ZMod width),
         ((b + K - 1 : ℕ) : ZMod height)) :
-          Edge (torusGraph width height)).1.2.2.val = b + K - 1 := by
+          Edge (torusGraph width height)).val.2.2.val = b + K - 1 := by
   have href := torusRightEdge_endpoints_of_lt
     (p := (((a + L - 1 : ℕ) : ZMod width), ((b + K - 1 : ℕ) : ZMod height)))
     (width := width) (height := height)
@@ -143,8 +143,8 @@ theorem isCrossingEdge_horizontalStaircase {d : ℕ}
     -- The ordered-endpoint convention `g.1.1 < g.1.2` in coordinate-value form.
     have hlt := torusEdge_val_lt g
     -- Pin the four coordinate values of `g` to the distinguished edge's coordinates.
-    have hcoord : g.1.1.1.val = a + L - 1 ∧ g.1.1.2.val = b + K - 1 ∧
-        g.1.2.1.val = a + L ∧ g.1.2.2.val = b + K - 1 := by
+    have hcoord : g.val.1.1.val = a + L - 1 ∧ g.val.1.2.val = b + K - 1 ∧
+        g.val.2.1.val = a + L ∧ g.val.2.2.val = b + K - 1 := by
       rcases torusEdge_val_cases g with ⟨hpar, hstep⟩ | ⟨hpar, hstep⟩ <;>
         crossing_blocks hRed hBlue
     obtain ⟨hc1, hc2, hc3, hc4⟩ := hcoord

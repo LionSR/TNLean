@@ -147,24 +147,24 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def translateEdge (a : ZMod width) (b : ZMod height)
     (e : Edge (torusGraph width height)) : Edge (torusGraph width height) :=
-  ManyBody.Edge.ofAdj (torusGraph_adj_translate a b e.2.2)
+  ManyBody.Edge.ofAdj (torusGraph_adj_translate a b e.property.2)
 
 /-- The unordered endpoints of `translateEdge a b e` are the translates of the
 endpoints of `e`. -/
 theorem translateEdge_endpoints (a : ZMod width) (b : ZMod height)
     (e : Edge (torusGraph width height)) :
-    ((translateEdge a b e).1.1 = translate a b e.1.1 ∧
-        (translateEdge a b e).1.2 = translate a b e.1.2) ∨
-      ((translateEdge a b e).1.1 = translate a b e.1.2 ∧
-        (translateEdge a b e).1.2 = translate a b e.1.1) :=
-  ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_translate a b e.2.2)
+    ((translateEdge a b e).val.1 = translate a b e.val.1 ∧
+        (translateEdge a b e).val.2 = translate a b e.val.2) ∨
+      ((translateEdge a b e).val.1 = translate a b e.val.2 ∧
+        (translateEdge a b e).val.2 = translate a b e.val.1) :=
+  ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_translate a b e.property.2)
 
 /-- The translation edge action preserves horizontal orientation: the translate of
 a horizontal edge is horizontal. -/
 theorem translateEdge_isHorizontal (a : ZMod width) (b : ZMod height)
     {e : Edge (torusGraph width height)} (he : IsHorizontalTorusEdge e) :
     IsHorizontalTorusEdge (translateEdge a b e) := by
-  have hadj : torusHorizontalNeighbor (translate a b e.1.1) (translate a b e.1.2) :=
+  have hadj : torusHorizontalNeighbor (translate a b e.val.1) (translate a b e.val.2) :=
     (torusHorizontalNeighbor_translate a b).mpr he
   rcases translateEdge_endpoints a b e with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · change torusHorizontalNeighbor _ _; rw [h1, h2]; exact hadj
@@ -175,7 +175,7 @@ vertical edge is vertical. -/
 theorem translateEdge_isVertical (a : ZMod width) (b : ZMod height)
     {e : Edge (torusGraph width height)} (he : IsVerticalTorusEdge e) :
     IsVerticalTorusEdge (translateEdge a b e) := by
-  have hadj : torusVerticalNeighbor (translate a b e.1.1) (translate a b e.1.2) :=
+  have hadj : torusVerticalNeighbor (translate a b e.val.1) (translate a b e.val.2) :=
     (torusVerticalNeighbor_translate a b).mpr he
   rcases translateEdge_endpoints a b e with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · change torusVerticalNeighbor _ _; rw [h1, h2]; exact hadj
@@ -197,12 +197,12 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1500 of
 def translateIncidentEdge (a : ZMod width) (b : ZMod height) (v : TorusVertex width height)
     (ie : IncidentEdge (torusGraph width height) v) :
     IncidentEdge (torusGraph width height) (translate a b v) :=
-  ⟨translateEdge a b ie.1, by
-    rcases translateEdge_endpoints a b ie.1 with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · rcases ie.2 with hv | hv
+  ⟨translateEdge a b ie.val, by
+    rcases translateEdge_endpoints a b ie.val with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · rcases ie.property with hv | hv
       · exact Or.inl (by rw [h1, hv])
       · exact Or.inr (by rw [h2, hv])
-    · rcases ie.2 with hv | hv
+    · rcases ie.property with hv | hv
       · exact Or.inr (by rw [h2, hv])
       · exact Or.inl (by rw [h1, hv])⟩
 

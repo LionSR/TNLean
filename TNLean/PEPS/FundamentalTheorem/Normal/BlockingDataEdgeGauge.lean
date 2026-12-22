@@ -138,13 +138,13 @@ theorem exists_regionEdgeGauge_of_blockingData {e : Edge G}
     (hCB : RegionBlockedTensorInjective (G := G) B (Finset.univ \ DA.red)) :
       ∃ htransferAB :
           ∀ M : Matrix (Fin (A.bondDim
-              (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).1))
+              (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).val))
               (Fin (A.bondDim
-                (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).1)) ℂ,
+                (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).val)) ℂ,
             ∃ N : Matrix (Fin (B.bondDim
-                (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).1))
+                (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).val))
                 (Fin (B.bondDim
-                  (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).1)) ℂ,
+                  (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).val)) ℂ,
               ∀ (σ : RegionPhysicalConfig (V := V) (d := d) DA.red)
                 (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ DA.red)),
                 regionInsertedCoeff (G := G) A DA.red
@@ -153,13 +153,13 @@ theorem exists_regionEdgeGauge_of_blockingData {e : Edge G}
                     (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle) N σ τ,
         ∃ htransferBA :
           ∀ N : Matrix (Fin (B.bondDim
-              (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).1))
+              (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).val))
               (Fin (B.bondDim
-                (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).1)) ℂ,
+                (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).val)) ℂ,
             ∃ M : Matrix (Fin (A.bondDim
-                (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).1))
+                (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).val))
                 (Fin (A.bondDim
-                  (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).1)) ℂ,
+                  (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).val)) ℂ,
               ∀ (σ : RegionPhysicalConfig (V := V) (d := d) DA.red)
                 (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ DA.red)),
                 regionInsertedCoeff (G := G) B DA.red
@@ -167,9 +167,9 @@ theorem exists_regionEdgeGauge_of_blockingData {e : Edge G}
                   regionInsertedCoeff (G := G) A DA.red
                     (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle) M σ τ,
         ∃ hmul : ∀ M M' : Matrix (Fin (A.bondDim
-              (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).1))
+              (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).val))
               (Fin (A.bondDim
-                (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).1)) ℂ,
+                (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle).val)) ℂ,
             coeffTransferMap (G := G) A B DA.red
                 (singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle)
                 htransferAB (M * M') =

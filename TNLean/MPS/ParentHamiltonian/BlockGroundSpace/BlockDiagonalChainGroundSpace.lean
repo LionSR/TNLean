@@ -141,7 +141,8 @@ theorem bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks
   rintro _ ⟨j, rfl⟩
   have : NeZero N := ⟨by omega⟩
   refine LinearMap.mem_ker.mpr ?_
-  rw [Matrix.toLin'_apply, ManyBody.Interaction.hamiltonian, Matrix.sum_mulVec]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ManyBody.Interaction.hamiltonian,
+    Matrix.sum_mulVec]
   refine Finset.sum_eq_zero fun i _ => ?_
   exact ManyBody.Interaction.mem_zeroSpace_iff.mp
     (toLp_mem_zeroSpace_parentRingInteraction_of_mem_chainGroundSpace

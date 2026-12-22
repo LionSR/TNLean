@@ -416,7 +416,6 @@ theorem closure_property_boundary_block_window_trace_evalWord_mul_eq_of_groundSp
       ext r
       have hzero : ¬ r.val + 1 = 0 := by omega
       have hlt : r.val + 1 < M := by omega
-      have hγ : r.val + 1 - 1 < L₀ - 1 := by omega
       simp [ρ, γ, αTail, hlt]
     have hα_eval :
         Kraus.evalWord A (List.ofFn ω) = A ω₀ * Kraus.evalWord A (List.ofFn αTail) := by

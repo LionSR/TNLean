@@ -64,7 +64,7 @@ noncomputable def inverseMapPhysicalSectorFactorization
   physicalIsometry := hη.U_B
   physicalIsometry_isometry := by
     simpa only [Matrix.star_eq_conjTranspose] using
-      (Matrix.mem_unitaryGroup_iff').mp hη.U_B.2
+      (Matrix.mem_unitaryGroup_iff').mp hη.U_B.property
   leftTensor := fun k beta ↦ sectorTensorL K hK hη R α₁ β₃ k beta
   rightTensor := fun k alpha ↦ sectorTensorR K hK hη β₃ k alpha
   factorization := physicalSlice_sector_factorization K hK R rho hρ hη hm

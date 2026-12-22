@@ -53,7 +53,7 @@ lines 2977–3019. -/
 def graphAveragingSite (U : G →* Matrix X X ℂ) (v : V)
     (η σ : IncidentEdge Γ v → X) : ℂ :=
   (Fintype.card G : ℂ)⁻¹ * ∑ g : G, ∏ f : IncidentEdge Γ v,
-    if f.1.1.1 = v then U g⁻¹ (η f) (σ f) else U g (σ f) (η f)
+    if f.val.val.1 = v then U g⁻¹ (η f) (σ f) else U g (σ f) (η f)
 
 /-- Insert one matrix on every oriented virtual leg of a site. Source: SCP10, Section 7, lines
 2977–3019. -/
@@ -61,7 +61,7 @@ def graphDress (W : Matrix X X ℂ) (v : V)
     (a : (IncidentEdge Γ v → X) → ℂ) (η : IncidentEdge Γ v → X) : ℂ :=
   ∑ ξ : IncidentEdge Γ v → X,
     (∏ f : IncidentEdge Γ v,
-      if f.1.1.1 = v then W (η f) (ξ f) else W (ξ f) (η f)) * a ξ
+      if f.val.val.1 = v then W (η f) (ξ f) else W (ξ f) (η f)) * a ξ
 
 /-- The averaging site with the same virtual weight on every incident leg. Source: SCP10, Section
 7, lines 2977–3019. -/
@@ -82,7 +82,7 @@ theorem graphDress_averagingSite (U : G →* Matrix X X ℂ) (W : Matrix X X ℂ
     (v : V) (η σ : IncidentEdge Γ v → X) :
     graphDress W v (fun ξ => graphAveragingSite U v ξ σ) η =
       (Fintype.card G : ℂ)⁻¹ * ∑ g : G, ∏ f : IncidentEdge Γ v,
-        if f.1.1.1 = v then (W * U g⁻¹) (η f) (σ f)
+        if f.val.val.1 = v then (W * U g⁻¹) (η f) (σ f)
         else (U g * W) (σ f) (η f) := by
   simp only [graphDress, graphAveragingSite, Finset.mul_sum]
   rw [Finset.sum_comm]
@@ -92,14 +92,14 @@ theorem graphDress_averagingSite (U : G →* Matrix X X ℂ) (W : Matrix X X ℂ
   congr 1
   simp only [← Finset.prod_mul_distrib]
   let F : IncidentEdge Γ v → X → ℂ := fun f j =>
-    (if f.1.1.1 = v then W (η f) j else W j (η f)) *
-      (if f.1.1.1 = v then U g⁻¹ j (σ f) else U g (σ f) j)
+    (if f.val.val.1 = v then W (η f) j else W j (η f)) *
+      (if f.val.val.1 = v then U g⁻¹ j (σ f) else U g (σ f) j)
   change (∑ ξ : IncidentEdge Γ v → X, ∏ f, F f (ξ f)) = _
   rw [← Fintype.prod_sum]
   dsimp only [F]
   apply Finset.prod_congr rfl
   intro f _
-  by_cases h : f.1.1.1 = v
+  by_cases h : f.val.val.1 = v
   · simp only [ite_eq_left h, Matrix.mul_apply]
   · simp only [ite_eq_right h, Matrix.mul_apply, mul_comm]
 
@@ -110,7 +110,7 @@ theorem graphBondRegrouping_dressedAveragingSite_coherent
     graphBondRegrouping (Γ := Γ) (graphBondNetwork (graphDressedAveragingSite U W)) =
       fun β => ∑ q : V → G,
         (Fintype.card G : ℂ)⁻¹ ^ Fintype.card V *
-          ∏ e : Edge Γ, (W ^ 2 * U (q e.1.2 * (q e.1.1)⁻¹)) (β e).1 (β e).2 := by
+          ∏ e : Edge Γ, (W ^ 2 * U (q e.val.2 * (q e.val.1)⁻¹)) (β e).1 (β e).2 := by
   funext β
   rw [graphBondRegrouping_apply]
   simp only [graphBondNetwork, graphDressedAveragingSite, graphDress_averagingSite,
@@ -125,11 +125,11 @@ theorem graphBondRegrouping_dressedAveragingSite_coherent
   rw [← Finset.mul_sum]
   congr 1
   simp_rw [prod_incident_eq_prod_edge]
-  have hne (e : Edge Γ) : ¬ e.1.1 = e.1.2 := ne_of_lt e.2.1
+  have hne (e : Edge Γ) : ¬ e.val.1 = e.val.2 := ne_of_lt e.property.1
   simp only [graphSiteBondEndpointEquiv, Equiv.coe_fn_symm_mk,
     edgeLeftIncident, edgeRightIncident, hne, ↓reduceIte]
   let F : Edge Γ → X → ℂ := fun e j =>
-    (W * U (q e.1.1)⁻¹) j (β e).2 * (U (q e.1.2) * W) (β e).1 j
+    (W * U (q e.val.1)⁻¹) j (β e).2 * (U (q e.val.2) * W) (β e).1 j
   change (∑ η : Edge Γ → X, ∏ e, F e (η e)) = _
   rw [← Fintype.prod_sum]
   apply Finset.prod_congr rfl
@@ -146,7 +146,7 @@ theorem graphBondRegrouping_averagingSite_coherent (U : G →* Matrix X X ℂ) :
     graphBondRegrouping (Γ := Γ) (graphBondNetwork (graphAveragingSite U)) =
       fun β => ∑ q : V → G,
         (Fintype.card G : ℂ)⁻¹ ^ Fintype.card V *
-          ∏ e : Edge Γ, U (q e.1.2 * (q e.1.1)⁻¹) (β e).1 (β e).2 := by
+          ∏ e : Edge Γ, U (q e.val.2 * (q e.val.1)⁻¹) (β e).1 (β e).2 := by
   have hs : graphDressedAveragingSite (Γ := Γ) U 1 = graphAveragingSite U := by
     funext v η σ
     exact graphDress_one v (fun ξ => graphAveragingSite U v ξ σ) η
@@ -168,7 +168,7 @@ theorem graphBondRegrouping_thetaWeightedAveragingSite_coherent
     graphBondRegrouping (Γ := Γ) (graphBondNetwork (graphThetaWeightedAveragingSite U)) =
       fun β => ∑ q : V → G,
         (Fintype.card G : ℂ)⁻¹ ^ Fintype.card V *
-          ∏ e : Edge Γ, (thetaMatrix U ^ 2 * U (q e.1.2 * (q e.1.1)⁻¹))
+          ∏ e : Edge Γ, (thetaMatrix U ^ 2 * U (q e.val.2 * (q e.val.1)⁻¹))
             (β e).1 (β e).2 := by
   apply graphBondRegrouping_dressedAveragingSite_coherent
   intro g
@@ -209,8 +209,8 @@ theorem physicalProductMap_bondCoordinateMatrix_graphAveragingSite
   apply physicalProductMap_sum_prod_eq
     (bondCoordinateMatrix Q)
     (fun _ : V → G => (Fintype.card G : ℂ)⁻¹ ^ Fintype.card V)
-    (fun (e : Edge Γ) (q : V → G) (a : In × In) => U (q e.1.2 * (q e.1.1)⁻¹) a.1 a.2)
-    (fun (e : Edge Γ) (q : V → G) (a : Out × Out) => L (q e.1.2 * (q e.1.1)⁻¹) a.1 a.2)
+    (fun (e : Edge Γ) (q : V → G) (a : In × In) => U (q e.val.2 * (q e.val.1)⁻¹) a.1 a.2)
+    (fun (e : Edge Γ) (q : V → G) (a : Out × Out) => L (q e.val.2 * (q e.val.1)⁻¹) a.1 a.2)
   intro e q
   rw [bondCoordinateMatrix_mulVec, ← hL]
 end TNLean.PEPS

@@ -142,7 +142,7 @@ theorem IsCrossingEdge.not_incident {A : Tensor G d} {R R' R'' : Finset V}
 virtual leg to every edge crossing between the two regions. This is the bundle of
 original bonds carried by the coarse super-edge between `R` and `R'`. -/
 abbrev CrossingConfig (A : Tensor G d) (R R' : Finset V) : Type _ :=
-  (g : {g : Edge G // IsCrossingEdge (G := G) A R R' g}) → Fin (A.bondDim g.1)
+  (g : {g : Edge G // IsCrossingEdge (G := G) A R R' g}) → Fin (A.bondDim g.val)
 
 /-! ### The partner region of a coarse super-edge
 
@@ -160,7 +160,7 @@ variable {A : Tensor G d} (F : CoarseBlockingFrame (G := G) (d := d) A)
 graph is the complete graph on `Fin 3`, so the endpoints of an edge are its two
 coordinate entries. -/
 def edgeRegions (f : Edge coarseGraph) : Finset V × Finset V :=
-  (F.regionOf f.1.1, F.regionOf f.1.2)
+  (F.regionOf f.val.1, F.regionOf f.val.2)
 
 end CoarseBlockingFrame
 
@@ -202,79 +202,79 @@ structure CoherentCoarseBlockingFrame (A : Tensor G d)
   endpoint. The two incident super-edges of the red super-site are `r-b` and `r-c`. -/
   factor_red :
     ∀ (legs : (ie : IncidentEdge coarseGraph 0) →
-        Fin (toCoarseBlockingFrame.coarseBondDim ie.1))
+        Fin (toCoarseBlockingFrame.coarseBondDim ie.val))
       (b : {b : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) toCoarseBlockingFrame.red b})
-      (hf : IsCrossingEdge (G := G) A toCoarseBlockingFrame.red toCoarseBlockingFrame.blue b.1)
-      (ie : IncidentEdge coarseGraph 0) (hie : ie.1 = coarseEdgeRB),
+      (hf : IsCrossingEdge (G := G) A toCoarseBlockingFrame.red toCoarseBlockingFrame.blue b.val)
+      (ie : IncidentEdge coarseGraph 0) (hie : ie.val = coarseEdgeRB),
       toCoarseBlockingFrame.legEquivRed legs b =
         (bondModel coarseEdgeRB (hie ▸ legs ie)
-          ⟨b.1, hf⟩ :
-          Fin (A.bondDim b.1))
+          ⟨b.val, hf⟩ :
+          Fin (A.bondDim b.val))
   /-- The factoring of the red super-site at the `r-c` super-edge. -/
   factor_red_rc :
     ∀ (legs : (ie : IncidentEdge coarseGraph 0) →
-        Fin (toCoarseBlockingFrame.coarseBondDim ie.1))
+        Fin (toCoarseBlockingFrame.coarseBondDim ie.val))
       (b : {b : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) toCoarseBlockingFrame.red b})
       (hf : IsCrossingEdge (G := G) A toCoarseBlockingFrame.red
-        toCoarseBlockingFrame.complement b.1)
-      (ie : IncidentEdge coarseGraph 0) (hie : ie.1 = coarseEdgeRC),
+        toCoarseBlockingFrame.complement b.val)
+      (ie : IncidentEdge coarseGraph 0) (hie : ie.val = coarseEdgeRC),
       toCoarseBlockingFrame.legEquivRed legs b =
         (bondModel coarseEdgeRC (hie ▸ legs ie)
-          ⟨b.1, hf⟩ :
-          Fin (A.bondDim b.1))
+          ⟨b.val, hf⟩ :
+          Fin (A.bondDim b.val))
   /-- The blue super-site reads each boundary edge of the blue region crossing to red
   through the `r-b` bond model. -/
   factor_blue_rb :
     ∀ (legs : (ie : IncidentEdge coarseGraph 1) →
-        Fin (toCoarseBlockingFrame.coarseBondDim ie.1))
+        Fin (toCoarseBlockingFrame.coarseBondDim ie.val))
       (b : {b : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) toCoarseBlockingFrame.blue b})
-      (hf : IsCrossingEdge (G := G) A toCoarseBlockingFrame.red toCoarseBlockingFrame.blue b.1)
-      (ie : IncidentEdge coarseGraph 1) (hie : ie.1 = coarseEdgeRB),
+      (hf : IsCrossingEdge (G := G) A toCoarseBlockingFrame.red toCoarseBlockingFrame.blue b.val)
+      (ie : IncidentEdge coarseGraph 1) (hie : ie.val = coarseEdgeRB),
       toCoarseBlockingFrame.legEquivBlue legs b =
         (bondModel coarseEdgeRB (hie ▸ legs ie)
-          ⟨b.1, hf⟩ :
-          Fin (A.bondDim b.1))
+          ⟨b.val, hf⟩ :
+          Fin (A.bondDim b.val))
   /-- The blue super-site reads each boundary edge of the blue region crossing to the
   complement through the `b-c` bond model. -/
   factor_blue_bc :
     ∀ (legs : (ie : IncidentEdge coarseGraph 1) →
-        Fin (toCoarseBlockingFrame.coarseBondDim ie.1))
+        Fin (toCoarseBlockingFrame.coarseBondDim ie.val))
       (b : {b : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) toCoarseBlockingFrame.blue b})
       (hf : IsCrossingEdge (G := G) A toCoarseBlockingFrame.blue
-        toCoarseBlockingFrame.complement b.1)
-      (ie : IncidentEdge coarseGraph 1) (hie : ie.1 = coarseEdgeBC),
+        toCoarseBlockingFrame.complement b.val)
+      (ie : IncidentEdge coarseGraph 1) (hie : ie.val = coarseEdgeBC),
       toCoarseBlockingFrame.legEquivBlue legs b =
         (bondModel coarseEdgeBC (hie ▸ legs ie)
-          ⟨b.1, hf⟩ :
-          Fin (A.bondDim b.1))
+          ⟨b.val, hf⟩ :
+          Fin (A.bondDim b.val))
   /-- The complement super-site reads each boundary edge of the complement crossing to
   red through the `r-c` bond model (with the regions swapped). -/
   factor_compl_rc :
     ∀ (legs : (ie : IncidentEdge coarseGraph 2) →
-        Fin (toCoarseBlockingFrame.coarseBondDim ie.1))
+        Fin (toCoarseBlockingFrame.coarseBondDim ie.val))
       (b : {b : Edge G //
         ManyBody.IsRegionBoundaryEdge (G := G) toCoarseBlockingFrame.complement b})
       (hf : IsCrossingEdge (G := G) A toCoarseBlockingFrame.red
-        toCoarseBlockingFrame.complement b.1)
-      (ie : IncidentEdge coarseGraph 2) (hie : ie.1 = coarseEdgeRC),
+        toCoarseBlockingFrame.complement b.val)
+      (ie : IncidentEdge coarseGraph 2) (hie : ie.val = coarseEdgeRC),
       toCoarseBlockingFrame.legEquivComplement legs b =
         (bondModel coarseEdgeRC (hie ▸ legs ie)
-          ⟨b.1, hf⟩ :
-          Fin (A.bondDim b.1))
+          ⟨b.val, hf⟩ :
+          Fin (A.bondDim b.val))
   /-- The complement super-site reads each boundary edge of the complement crossing to
   blue through the `b-c` bond model (with the regions swapped). -/
   factor_compl_bc :
     ∀ (legs : (ie : IncidentEdge coarseGraph 2) →
-        Fin (toCoarseBlockingFrame.coarseBondDim ie.1))
+        Fin (toCoarseBlockingFrame.coarseBondDim ie.val))
       (b : {b : Edge G //
         ManyBody.IsRegionBoundaryEdge (G := G) toCoarseBlockingFrame.complement b})
       (hf : IsCrossingEdge (G := G) A toCoarseBlockingFrame.blue
-        toCoarseBlockingFrame.complement b.1)
-      (ie : IncidentEdge coarseGraph 2) (hie : ie.1 = coarseEdgeBC),
+        toCoarseBlockingFrame.complement b.val)
+      (ie : IncidentEdge coarseGraph 2) (hie : ie.val = coarseEdgeBC),
       toCoarseBlockingFrame.legEquivComplement legs b =
         (bondModel coarseEdgeBC (hie ▸ legs ie)
-          ⟨b.1, hf⟩ :
-          Fin (A.bondDim b.1))
+          ⟨b.val, hf⟩ :
+          Fin (A.bondDim b.val))
 
 namespace CoherentCoarseBlockingFrame
 
@@ -304,7 +304,7 @@ variable {A : Tensor G d} (F : CoarseBlockingFrame (G := G) (d := d) A)
 
 /-- The coarse red super-site component is the original red blocked-region weight. -/
 theorem coarseTensor_component_red
-    (legs : (ie : IncidentEdge coarseGraph 0) → Fin (F.coarseBondDim ie.1))
+    (legs : (ie : IncidentEdge coarseGraph 0) → Fin (F.coarseBondDim ie.val))
     (p : Fin (coarseDim V d)) :
     (F.coarseTensor).component 0 legs p =
       regionBlockedWeight (G := G) A F.red (F.legEquivRed legs) (coarseProj F.red p) := by
@@ -312,7 +312,7 @@ theorem coarseTensor_component_red
 
 /-- The coarse blue super-site component is the original blue blocked-region weight. -/
 theorem coarseTensor_component_blue
-    (legs : (ie : IncidentEdge coarseGraph 1) → Fin (F.coarseBondDim ie.1))
+    (legs : (ie : IncidentEdge coarseGraph 1) → Fin (F.coarseBondDim ie.val))
     (p : Fin (coarseDim V d)) :
     (F.coarseTensor).component 1 legs p =
       regionBlockedWeight (G := G) A F.blue (F.legEquivBlue legs) (coarseProj F.blue p) := by
@@ -321,7 +321,7 @@ theorem coarseTensor_component_blue
 /-- The coarse complement super-site component is the original complement
 blocked-region weight. -/
 theorem coarseTensor_component_complement
-    (legs : (ie : IncidentEdge coarseGraph 2) → Fin (F.coarseBondDim ie.1))
+    (legs : (ie : IncidentEdge coarseGraph 2) → Fin (F.coarseBondDim ie.val))
     (p : Fin (coarseDim V d)) :
     (F.coarseTensor).component 2 legs p =
       regionBlockedWeight (G := G) A F.complement (F.legEquivComplement legs)
@@ -342,20 +342,20 @@ theorem stateCoeff_coarseTensor_eq_threeRegionSum (s : Fin 3 → Fin (coarseDim 
     stateCoeff (F.coarseTensor) s =
       ∑ η : VirtualConfig (F.coarseTensor),
         regionBlockedWeight (G := G) A F.red
-            (F.legEquivRed (fun ie => η ie.1)) (coarseProj F.red (s 0)) *
+            (F.legEquivRed (fun ie => η ie.val)) (coarseProj F.red (s 0)) *
           regionBlockedWeight (G := G) A F.blue
-            (F.legEquivBlue (fun ie => η ie.1)) (coarseProj F.blue (s 1)) *
+            (F.legEquivBlue (fun ie => η ie.val)) (coarseProj F.blue (s 1)) *
           regionBlockedWeight (G := G) A F.complement
-            (F.legEquivComplement (fun ie => η ie.1)) (coarseProj F.complement (s 2)) := by
+            (F.legEquivComplement (fun ie => η ie.val)) (coarseProj F.complement (s 2)) := by
   rw [stateCoeff]
   refine Finset.sum_congr rfl (fun η _ => ?_)
   rw [Fin.prod_univ_three]
-  let legsRed : (ie : IncidentEdge coarseGraph 0) → Fin (F.coarseBondDim ie.1) :=
-    fun ie => η ie.1
-  let legsBlue : (ie : IncidentEdge coarseGraph 1) → Fin (F.coarseBondDim ie.1) :=
-    fun ie => η ie.1
-  let legsComplement : (ie : IncidentEdge coarseGraph 2) → Fin (F.coarseBondDim ie.1) :=
-    fun ie => η ie.1
+  let legsRed : (ie : IncidentEdge coarseGraph 0) → Fin (F.coarseBondDim ie.val) :=
+    fun ie => η ie.val
+  let legsBlue : (ie : IncidentEdge coarseGraph 1) → Fin (F.coarseBondDim ie.val) :=
+    fun ie => η ie.val
+  let legsComplement : (ie : IncidentEdge coarseGraph 2) → Fin (F.coarseBondDim ie.val) :=
+    fun ie => η ie.val
   change F.coarseTensor.component 0 legsRed (s 0) *
       F.coarseTensor.component 1 legsBlue (s 1) *
       F.coarseTensor.component 2 legsComplement (s 2) = _
@@ -548,9 +548,9 @@ the red super-site reads the leg of a coarse virtual configuration `η` off the
 theorem legEquivRed_eq_bondModel_rb
     (η : VirtualConfig (F.frame.coarseTensor)) (g : Edge G)
     (hf : IsCrossingEdge (G := G) A F.frame.red F.frame.blue g) :
-    (F.frame.legEquivRed (fun ie => η ie.1) ⟨g, hf.1⟩ : Fin (A.bondDim g)) =
+    (F.frame.legEquivRed (fun ie => η ie.val) ⟨g, hf.1⟩ : Fin (A.bondDim g)) =
       (F.bondModel coarseEdgeRB (η coarseEdgeRB) ⟨g, hf⟩ : Fin (A.bondDim g)) :=
-  F.factor_red (fun ie => η ie.1) ⟨g, hf.1⟩ hf incidentRB0 rfl
+  F.factor_red (fun ie => η ie.val) ⟨g, hf.1⟩ hf incidentRB0 rfl
 
 /-- **Red leg off the `r-c` bond model.** On a red boundary edge crossing to the
 complement, the red super-site reads the leg of `η` off the `r-c` bond model at
@@ -558,27 +558,27 @@ complement, the red super-site reads the leg of `η` off the `r-c` bond model at
 theorem legEquivRed_eq_bondModel_rc
     (η : VirtualConfig (F.frame.coarseTensor)) (g : Edge G)
     (hf : IsCrossingEdge (G := G) A F.frame.red F.frame.complement g) :
-    (F.frame.legEquivRed (fun ie => η ie.1) ⟨g, hf.1⟩ : Fin (A.bondDim g)) =
+    (F.frame.legEquivRed (fun ie => η ie.val) ⟨g, hf.1⟩ : Fin (A.bondDim g)) =
       (F.bondModel coarseEdgeRC (η coarseEdgeRC) ⟨g, hf⟩ : Fin (A.bondDim g)) :=
-  F.factor_red_rc (fun ie => η ie.1) ⟨g, hf.1⟩ hf incidentRC0 rfl
+  F.factor_red_rc (fun ie => η ie.val) ⟨g, hf.1⟩ hf incidentRC0 rfl
 
 /-- **Blue leg off the `r-b` bond model.** On a blue boundary edge crossing to red,
 the blue super-site reads the leg of `η` off the `r-b` bond model. -/
 theorem legEquivBlue_eq_bondModel_rb
     (η : VirtualConfig (F.frame.coarseTensor)) (g : Edge G)
     (hf : IsCrossingEdge (G := G) A F.frame.red F.frame.blue g) :
-    (F.frame.legEquivBlue (fun ie => η ie.1) ⟨g, hf.2⟩ : Fin (A.bondDim g)) =
+    (F.frame.legEquivBlue (fun ie => η ie.val) ⟨g, hf.2⟩ : Fin (A.bondDim g)) =
       (F.bondModel coarseEdgeRB (η coarseEdgeRB) ⟨g, hf⟩ : Fin (A.bondDim g)) :=
-  F.factor_blue_rb (fun ie => η ie.1) ⟨g, hf.2⟩ hf incidentRB1 rfl
+  F.factor_blue_rb (fun ie => η ie.val) ⟨g, hf.2⟩ hf incidentRB1 rfl
 
 /-- **Blue leg off the `b-c` bond model.** On a blue boundary edge crossing to the
 complement, the blue super-site reads the leg of `η` off the `b-c` bond model. -/
 theorem legEquivBlue_eq_bondModel_bc
     (η : VirtualConfig (F.frame.coarseTensor)) (g : Edge G)
     (hf : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement g) :
-    (F.frame.legEquivBlue (fun ie => η ie.1) ⟨g, hf.1⟩ : Fin (A.bondDim g)) =
+    (F.frame.legEquivBlue (fun ie => η ie.val) ⟨g, hf.1⟩ : Fin (A.bondDim g)) =
       (F.bondModel coarseEdgeBC (η coarseEdgeBC) ⟨g, hf⟩ : Fin (A.bondDim g)) :=
-  F.factor_blue_bc (fun ie => η ie.1) ⟨g, hf.1⟩ hf incidentBC1 rfl
+  F.factor_blue_bc (fun ie => η ie.val) ⟨g, hf.1⟩ hf incidentBC1 rfl
 
 /-- **Complement leg off the `r-c` bond model.** On a complement boundary edge
 crossing to red, the complement super-site reads the leg of `η` off the `r-c`
@@ -586,9 +586,9 @@ bond model. -/
 theorem legEquivComplement_eq_bondModel_rc
     (η : VirtualConfig (F.frame.coarseTensor)) (g : Edge G)
     (hf : IsCrossingEdge (G := G) A F.frame.red F.frame.complement g) :
-    (F.frame.legEquivComplement (fun ie => η ie.1) ⟨g, hf.2⟩ : Fin (A.bondDim g)) =
+    (F.frame.legEquivComplement (fun ie => η ie.val) ⟨g, hf.2⟩ : Fin (A.bondDim g)) =
       (F.bondModel coarseEdgeRC (η coarseEdgeRC) ⟨g, hf⟩ : Fin (A.bondDim g)) :=
-  F.factor_compl_rc (fun ie => η ie.1) ⟨g, hf.2⟩ hf incidentRC2 rfl
+  F.factor_compl_rc (fun ie => η ie.val) ⟨g, hf.2⟩ hf incidentRC2 rfl
 
 /-- **Complement leg off the `b-c` bond model.** On a complement boundary edge
 crossing to blue, the complement super-site reads the leg of `η` off the `b-c`
@@ -596,9 +596,9 @@ bond model. -/
 theorem legEquivComplement_eq_bondModel_bc
     (η : VirtualConfig (F.frame.coarseTensor)) (g : Edge G)
     (hf : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement g) :
-    (F.frame.legEquivComplement (fun ie => η ie.1) ⟨g, hf.2⟩ : Fin (A.bondDim g)) =
+    (F.frame.legEquivComplement (fun ie => η ie.val) ⟨g, hf.2⟩ : Fin (A.bondDim g)) =
       (F.bondModel coarseEdgeBC (η coarseEdgeBC) ⟨g, hf⟩ : Fin (A.bondDim g)) :=
-  F.factor_compl_bc (fun ie => η ie.1) ⟨g, hf.2⟩ hf incidentBC2 rfl
+  F.factor_compl_bc (fun ie => η ie.val) ⟨g, hf.2⟩ hf incidentBC2 rfl
 
 /-! ### The region boundary configs as functions of the crossing configs
 
@@ -620,22 +620,23 @@ crosses to exactly one of blue or complement. -/
 theorem legEquivRed_apply_eq (hP : F.frame.IsPartition)
     (η : VirtualConfig (F.frame.coarseTensor))
     (b : {b : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) F.frame.red b}) :
-    (F.frame.legEquivRed (fun ie => η ie.1) b : Fin (A.bondDim b.1)) =
-      if hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.1 then
-        (F.bondModel coarseEdgeRB (η coarseEdgeRB) ⟨b.1, hb⟩ : Fin (A.bondDim b.1))
+    (F.frame.legEquivRed (fun ie => η ie.val) b : Fin (A.bondDim b.val)) =
+      if hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.val then
+        (F.bondModel coarseEdgeRB (η coarseEdgeRB) ⟨b.val, hb⟩ : Fin (A.bondDim b.val))
       else
         (F.bondModel coarseEdgeRC (η coarseEdgeRC)
-          ⟨b.1, (F.frame.isCrossingEdge_red_blue_or_red_complement hP b.2).resolve_left hb⟩ :
-          Fin (A.bondDim b.1)) := by
-  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.1
+          ⟨b.val, (F.frame.isCrossingEdge_red_blue_or_red_complement hP b.property).resolve_left
+            hb⟩ :
+          Fin (A.bondDim b.val)) := by
+  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.val
   · rw [dite_eq_left hb]
-    have := F.legEquivRed_eq_bondModel_rb η b.1 hb
+    have := F.legEquivRed_eq_bondModel_rb η b.val hb
     -- `⟨b.1, hb.1⟩ = b` as subtype elements (same edge, proof-irrelevant membership).
     simpa using this
   · rw [dite_eq_right hb]
-    have hc : IsCrossingEdge (G := G) A F.frame.red F.frame.complement b.1 :=
-      (F.frame.isCrossingEdge_red_blue_or_red_complement hP b.2).resolve_left hb
-    have := F.legEquivRed_eq_bondModel_rc η b.1 hc
+    have hc : IsCrossingEdge (G := G) A F.frame.red F.frame.complement b.val :=
+      (F.frame.isCrossingEdge_red_blue_or_red_complement hP b.property).resolve_left hb
+    have := F.legEquivRed_eq_bondModel_rc η b.val hc
     simpa using this
 
 open scoped Classical in
@@ -645,21 +646,22 @@ it reads the `b-c` bond model. -/
 theorem legEquivBlue_apply_eq (hP : F.frame.IsPartition)
     (η : VirtualConfig (F.frame.coarseTensor))
     (b : {b : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) F.frame.blue b}) :
-    (F.frame.legEquivBlue (fun ie => η ie.1) b : Fin (A.bondDim b.1)) =
-      if hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.1 then
-        (F.bondModel coarseEdgeRB (η coarseEdgeRB) ⟨b.1, hb⟩ : Fin (A.bondDim b.1))
+    (F.frame.legEquivBlue (fun ie => η ie.val) b : Fin (A.bondDim b.val)) =
+      if hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.val then
+        (F.bondModel coarseEdgeRB (η coarseEdgeRB) ⟨b.val, hb⟩ : Fin (A.bondDim b.val))
       else
         (F.bondModel coarseEdgeBC (η coarseEdgeBC)
-          ⟨b.1, (F.frame.isCrossingEdge_red_blue_or_blue_complement hP b.2).resolve_left hb⟩ :
-          Fin (A.bondDim b.1)) := by
-  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.1
+          ⟨b.val, (F.frame.isCrossingEdge_red_blue_or_blue_complement hP b.property).resolve_left
+            hb⟩ :
+          Fin (A.bondDim b.val)) := by
+  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.val
   · rw [dite_eq_left hb]
-    have := F.legEquivBlue_eq_bondModel_rb η b.1 hb
+    have := F.legEquivBlue_eq_bondModel_rb η b.val hb
     simpa using this
   · rw [dite_eq_right hb]
-    have hc : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement b.1 :=
-      (F.frame.isCrossingEdge_red_blue_or_blue_complement hP b.2).resolve_left hb
-    have := F.legEquivBlue_eq_bondModel_bc η b.1 hc
+    have hc : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement b.val :=
+      (F.frame.isCrossingEdge_red_blue_or_blue_complement hP b.property).resolve_left hb
+    have := F.legEquivBlue_eq_bondModel_bc η b.val hc
     simpa using this
 
 open scoped Classical in
@@ -669,22 +671,22 @@ blue it reads the `b-c` bond model. -/
 theorem legEquivComplement_apply_eq (hP : F.frame.IsPartition)
     (η : VirtualConfig (F.frame.coarseTensor))
     (b : {b : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) F.frame.complement b}) :
-    (F.frame.legEquivComplement (fun ie => η ie.1) b : Fin (A.bondDim b.1)) =
-      if hb : IsCrossingEdge (G := G) A F.frame.red F.frame.complement b.1 then
-        (F.bondModel coarseEdgeRC (η coarseEdgeRC) ⟨b.1, hb⟩ : Fin (A.bondDim b.1))
+    (F.frame.legEquivComplement (fun ie => η ie.val) b : Fin (A.bondDim b.val)) =
+      if hb : IsCrossingEdge (G := G) A F.frame.red F.frame.complement b.val then
+        (F.bondModel coarseEdgeRC (η coarseEdgeRC) ⟨b.val, hb⟩ : Fin (A.bondDim b.val))
       else
         (F.bondModel coarseEdgeBC (η coarseEdgeBC)
-          ⟨b.1, (F.frame.isCrossingEdge_red_complement_or_blue_complement hP
-            b.2).resolve_left hb⟩ :
-          Fin (A.bondDim b.1)) := by
-  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.complement b.1
+          ⟨b.val, (F.frame.isCrossingEdge_red_complement_or_blue_complement hP
+            b.property).resolve_left hb⟩ :
+          Fin (A.bondDim b.val)) := by
+  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.complement b.val
   · rw [dite_eq_left hb]
-    have := F.legEquivComplement_eq_bondModel_rc η b.1 hb
+    have := F.legEquivComplement_eq_bondModel_rc η b.val hb
     simpa using this
   · rw [dite_eq_right hb]
-    have hc : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement b.1 :=
-      (F.frame.isCrossingEdge_red_complement_or_blue_complement hP b.2).resolve_left hb
-    have := F.legEquivComplement_eq_bondModel_bc η b.1 hc
+    have hc : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement b.val :=
+      (F.frame.isCrossingEdge_red_complement_or_blue_complement hP b.property).resolve_left hb
+    have := F.legEquivComplement_eq_bondModel_bc η b.val hc
     simpa using this
 
 end CoherentCoarseBlockingFrame

@@ -470,7 +470,7 @@ theorem commonFixedSubmodule_placedGaussProjector_circuitTupleStar (N : ℕ) (hN
         toLin' (placedGaussProjector 4 (Multiplicative (ZMod 2)) N hN j circuitTupleStar)) =
       LinearMap.commonFixedSubmodule fun j : Fin N ↦ toLin' (placedGaussOperatorStar N hN j) := by
   ext v
-  simp only [LinearMap.mem_commonFixedSubmodule_iff, toLin'_apply,
+  simp only [LinearMap.mem_commonFixedSubmodule_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     placedGaussProjector_circuitTupleStar, inv_two_smul_add_mulVec_eq_iff]
 
 /-- The placed Gauss operator of the second displayed tuple in monomial form. -/

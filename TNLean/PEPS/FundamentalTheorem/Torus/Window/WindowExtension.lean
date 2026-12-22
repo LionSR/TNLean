@@ -125,11 +125,11 @@ complement restriction (to `univ \ S`). -/
 /-- The restriction of a global physical configuration `cfg` to the region `R`. -/
 def restrictRegionσ (R : Finset V) (cfg : V → Fin d) :
     RegionPhysicalConfig (V := V) (d := d) R :=
-  fun w => cfg w.1
+  fun w => cfg w.val
 
 omit [Fintype V] [LinearOrder V] [DecidableRel G.Adj] in
 @[simp] theorem restrictRegionσ_apply (R : Finset V) (cfg : V → Fin d)
-    (w : {w : V // w ∈ R}) : restrictRegionσ (V := V) (d := d) R cfg w = cfg w.1 := rfl
+    (w : {w : V // w ∈ R}) : restrictRegionσ (V := V) (d := d) R cfg w = cfg w.val := rfl
 
 
 omit [DecidableRel G.Adj] in
@@ -141,19 +141,19 @@ theorem nestedComplPhysical_restrict {R S : Finset V} (hRS : R ⊆ S) (cfg : V �
         (restrictRegionσ (V := V) (d := d) (Finset.univ \ S) cfg) =
       restrictRegionσ (V := V) (d := d) (Finset.univ \ R) cfg := by
   let σblue : RegionPhysicalConfig (V := V) (d := d)
-      (nestedThreeBlockGeometry (V := V) hRS).blue := fun w => cfg w.1
+      (nestedThreeBlockGeometry (V := V) hRS).blue := fun w => cfg w.val
   let σcompl : RegionPhysicalConfig (V := V) (d := d)
-      (nestedThreeBlockGeometry (V := V) hRS).complement := fun w => cfg w.1
+      (nestedThreeBlockGeometry (V := V) hRS).complement := fun w => cfg w.val
   let σhost : RegionPhysicalConfig (V := V) (d := d)
-      (Finset.univ \ (nestedThreeBlockGeometry (V := V) hRS).red) := fun w => cfg w.1
+      (Finset.univ \ (nestedThreeBlockGeometry (V := V) hRS).red) := fun w => cfg w.val
   change (nestedThreeBlockGeometry (V := V) hRS).complPhysical σblue σcompl = σhost
   funext w
-  by_cases hb : w.1 ∈ (nestedThreeBlockGeometry (V := V) hRS).blue
+  by_cases hb : w.val ∈ (nestedThreeBlockGeometry (V := V) hRS).blue
   · rw [(nestedThreeBlockGeometry (V := V) hRS).complPhysical_apply_blue σblue σcompl w hb]
-  · have hw_not_R : w.1 ∉ R := (Finset.mem_sdiff.mp w.2).2
-    have hw_not_S : w.1 ∉ S := fun hwS =>
+  · have hw_not_R : w.val ∉ R := (Finset.mem_sdiff.mp w.property).2
+    have hw_not_S : w.val ∉ S := fun hwS =>
       hb (Finset.mem_sdiff.mpr ⟨hwS, hw_not_R⟩)
-    have hc : w.1 ∈ (nestedThreeBlockGeometry (V := V) hRS).complement :=
+    have hc : w.val ∈ (nestedThreeBlockGeometry (V := V) hRS).complement :=
       Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hw_not_S⟩
     rw [(nestedThreeBlockGeometry (V := V) hRS).complPhysical_apply_not_blue
       σblue σcompl w hb hc]
@@ -162,7 +162,7 @@ theorem nestedComplPhysical_restrict {R S : Finset V} (hRS : R ⊆ S) (cfg : V �
 def restrictSubRegionσ {R S : Finset V} (hRS : R ⊆ S)
     (σ : RegionPhysicalConfig (V := V) (d := d) S) :
     RegionPhysicalConfig (V := V) (d := d) R :=
-  fun w => σ ⟨w.1, hRS w.2⟩
+  fun w => σ ⟨w.val, hRS w.property⟩
 
 /-! ### The corner-extended insert and the extension identity
 

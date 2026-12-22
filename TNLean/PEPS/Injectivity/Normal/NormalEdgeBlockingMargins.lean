@@ -53,13 +53,13 @@ theorem normalSquareTranslatedEdgeWindow_rightEdge_margins
       have hxcoord : xStart + 1 = x := by
         have h :=
           congrArg
-            (fun e : Edge (squareLatticeGraph width height) => e.1.1.1.1)
+            (fun e : Edge (squareLatticeGraph width height) => e.val.1.1.val)
             edge_eq
         simpa [normalSquareHorizontalTranslatedEdge, squareLatticeRightEdge] using h
       have hycoord : yStart + 2 = y := by
         have h :=
           congrArg
-            (fun e : Edge (squareLatticeGraph width height) => e.1.1.2.1)
+            (fun e : Edge (squareLatticeGraph width height) => e.val.1.2.val)
             edge_eq
         simpa [normalSquareHorizontalTranslatedEdge, squareLatticeRightEdge] using h
       unfold IsNormalSquareHorizontalEdgeMargins
@@ -108,13 +108,13 @@ theorem normalSquareTranslatedEdgeWindow_upEdge_margins
       have hxcoord : xStart + 2 = x := by
         have h :=
           congrArg
-            (fun e : Edge (squareLatticeGraph width height) => e.1.1.1.1)
+            (fun e : Edge (squareLatticeGraph width height) => e.val.1.1.val)
             edge_eq
         simpa [normalSquareVerticalTranslatedEdge, squareLatticeUpEdge] using h
       have hycoord : yStart + 1 = y := by
         have h :=
           congrArg
-            (fun e : Edge (squareLatticeGraph width height) => e.1.1.2.1)
+            (fun e : Edge (squareLatticeGraph width height) => e.val.1.2.val)
             edge_eq
         simpa [normalSquareVerticalTranslatedEdge, squareLatticeUpEdge] using h
       unfold IsNormalSquareVerticalEdgeMargins
@@ -464,9 +464,9 @@ def leftBoundaryRightEdgeInjectivityCountermodelSeven :
     RegionInjectivityData (SquareLatticeVertex 7 7) where
   IsInjective R :=
     (squareLatticeRightEdge (width := 7) (height := 7) 0 2
-      (by decide) (by decide)).1.1 ∈ R →
+      (by decide) (by decide)).val.1 ∈ R →
       (squareLatticeRightEdge (width := 7) (height := 7) 0 2
-        (by decide) (by decide)).1.2 ∈ R
+        (by decide) (by decide)).val.2 ∈ R
 
 /-- The boundary-edge countermodel is closed under unions of injective
 regions, as required by the union lemma of the source.

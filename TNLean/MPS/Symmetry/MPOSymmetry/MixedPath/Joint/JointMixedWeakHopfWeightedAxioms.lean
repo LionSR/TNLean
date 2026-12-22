@@ -30,9 +30,6 @@ noncomputable section
 namespace MPSTensor.MPOSymmetry
 
 section Aux
-private theorem sqrt_div_mul_self' {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    ((Real.sqrt (a / b) : ℝ) : ℂ) * ((Real.sqrt (a / b) : ℝ) : ℂ) = ((a / b : ℝ) : ℂ) := by
-  rw [← Complex.ofReal_mul, Real.mul_self_sqrt (div_nonneg ha.le hb.le)]
 
 private theorem star_mulVec_dotProduct {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     {M : Matrix m n ℂ} (hM : Mᴴ * M = 1) (u v : n → ℂ) :
@@ -144,7 +141,7 @@ private theorem inner_sum (S : FrobSide s χA χA' χB DA DB M M' w) (y : Fin s)
     let u₂ ρ := ∑ α', S.U α₂ α' * S.WA' y x ρ (e (α', r₂)) k
     have hwc : ((w x / w y : ℝ) : ℂ) * (((Real.sqrt (w y / w x) : ℝ) : ℂ) *
         ((Real.sqrt (w y / w x) : ℝ) : ℂ)) = 1 := by
-      rw [sqrt_div_mul_self' (S.hw y) (S.hw x), ← Complex.ofReal_mul,
+      rw [sqrt_div_mul_self (S.hw y) (S.hw x), ← Complex.ofReal_mul,
         show w x / w y * (w y / w x) = 1 by field_simp [(S.hw x).ne', (S.hw y).ne'],
         Complex.ofReal_one]
     rw [Finset.mul_sum, Finset.sum_congr rfl fun μ _ ↦ show _ =
@@ -223,7 +220,7 @@ private theorem cross_row_sum (S : FrobSide s χA χA' χB DA DB M M' w) (y y' :
         by_cases h : μ = ν
         · subst h; rw [S.hRetB x y μ, Matrix.one_apply]; simp
         · rw [S.hOrthB x y y μ ν (by simpa using h)]; simp [h]
-      simp_rw [sqrt_div_mul_self' (S.hw _) (S.hw y), hV]; by_cases hs : s₁ = s₂
+      simp_rw [sqrt_div_mul_self (S.hw _) (S.hw y), hV]; by_cases hs : s₁ = s₂
       · subst hs; simp only [and_true, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
           Finset.mem_univ, ↓reduceIte, Sigma.mk.injEq, heq_eq_eq, Prod.mk.injEq, true_and]
         exact S.inner_sum y r₁ r₂ α₁ α₂
@@ -319,7 +316,7 @@ def ofWeightedFrobeniusReciprocity (F : WeightedFrobeniusReciprocity B w) :
           Matrix.transpose_one], smul_smul, smul_smul, smul_smul,
       show ((Real.sqrt (wx / wy) : ℝ) : ℂ) * α * ((Real.sqrt (wx / wy) : ℝ) : ℂ) * star β =
         (((Real.sqrt (wx / wy) : ℝ) : ℂ) * ((Real.sqrt (wx / wy) : ℝ) : ℂ)) * (α * star β) by ring,
-      sqrt_div_mul_self' hx hy]
+      sqrt_div_mul_self hx hy]
   { toJointMixedFusionBase := B, w := w, hw := F.hw
     dualGauge := fun a ↦
       { G₀ := F.U₀ a, H₀ := (F.U₀ a)ᴴ, G₁ := F.U₁ a, H₁ := (F.U₁ a)ᴴ

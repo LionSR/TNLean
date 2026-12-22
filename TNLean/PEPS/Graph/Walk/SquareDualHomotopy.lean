@@ -60,7 +60,7 @@ abbrev SquareBondCounts (W H : ℕ) :=
 /-- Strictly interior primal vertices of the open `(W + 1) × (H + 1)` square
 lattice: those not lying on any of the four boundary sides. -/
 def squareInteriorVertices (W H : ℕ) : Set (SquareLatticeVertex (W + 1) (H + 1)) :=
-  {v | 0 < v.1.1 ∧ v.1.1 < W ∧ 0 < v.2.1 ∧ v.2.1 < H}
+  {v | 0 < v.1.val ∧ v.1.val < W ∧ 0 < v.2.val ∧ v.2.val < H}
 
 /-- Oriented unit steps between adjacent interior plaquettes of the open
 `(W + 1) × (H + 1)` square lattice. Source: SCP10, Definition 6.13. -/
@@ -374,7 +374,7 @@ private def squareBottomRow (hW : 0 < W) (hH : 0 < H) :
 
 private def squareComb (hW : 0 < W) (hH : 0 < H) (a : SquarePlaquette W H) :
     SquareDualPath (W := W) (H := H) (⟨0, hW⟩, ⟨0, hH⟩) a :=
-  (squareBottomRow hW hH a.1.1 a.1.2).comp (squareColumn a.1 hH a.2.1 a.2.2)
+  (squareBottomRow hW hH a.1.val a.1.isLt).comp (squareColumn a.1 hH a.2.val a.2.isLt)
 
 private theorem squareColumn_east (x : ℕ) (hx : x + 1 < W) (hH : 0 < H) (j : ℕ) (hj : j < H) :
     SquareDualHomotopy (squareInteriorVertices W H)
@@ -414,7 +414,7 @@ private theorem squareComb_step (hW : 0 < W) (hH : 0 < H)
   | west x hx y => exact SquareDualHomotopy.reverse_edge _ (squareComb_east hW hH x hx y)
   | north x y hy =>
     change SquareDualHomotopy _
-      (((squareBottomRow hW hH x.1 x.2).comp (squareColumn x hH y (by omega))).cons
+      (((squareBottomRow hW hH x.val x.isLt).comp (squareColumn x hH y (by omega))).cons
         (.north x y hy)) _
     exact .refl _
   | south x y hy =>

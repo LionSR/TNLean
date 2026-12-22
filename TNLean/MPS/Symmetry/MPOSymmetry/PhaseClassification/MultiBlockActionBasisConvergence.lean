@@ -123,15 +123,17 @@ theorem tendsto_norm_mpvState_sub_compression_zero {d k E : ℕ} [NeZero k]
 
 /-! ### Auxiliary matrix-convergence and intertwining lemmas -/
 
-private theorem ab_evalWord_intertwine_left {α : Type*} {D₁ D₂ : ℕ}
+theorem evalWord_intertwine_left {α : Type*} {D₁ D₂ : ℕ}
     (B : MPTensor α (Fin D₁)) (C : MPTensor α (Fin D₂)) (P : Matrix (Fin D₂) (Fin D₁) ℂ)
     (h : ∀ i, P * B i = C i * P) : ∀ w : List α, P * Kraus.evalWord B w = Kraus.evalWord C w * P
   | [] => by simp only [Kraus.evalWord_nil, Matrix.mul_one, Matrix.one_mul]
   | i :: w => by
     simp only [Kraus.evalWord_cons, ← Matrix.mul_assoc, h i]
-    rw [Matrix.mul_assoc, ab_evalWord_intertwine_left B C P h w, ← Matrix.mul_assoc]
+    rw [Matrix.mul_assoc, evalWord_intertwine_left B C P h w, ← Matrix.mul_assoc]
 
-private theorem ab_evalWord_sandwiched {α ι : Type*} [Fintype ι] [DecidableEq ι]
+/-- Compressing a nonempty word between two members of a biorthogonal decomposition gives the word
+of the block on the diagonal and zero off it. -/
+theorem evalWord_sandwiched {α ι : Type*} [Fintype ι] [DecidableEq ι]
     {D : ℕ} {D' : ι → ℕ} {B : MPTensor α (Fin D)} {C : ∀ i, MPTensor α (Fin (D' i))}
     {V : ∀ i, Matrix (Fin (D' i)) (Fin D) ℂ} {W : ∀ i, Matrix (Fin D) (Fin (D' i)) ℂ}
     (h : IsBiorthogonalDecomposition B C V W) (i j : ι) {w : List α} (hw : w ≠ []) :
@@ -148,41 +150,38 @@ private theorem ab_evalWord_sandwiched {α ι : Type*} [Fintype ι] [DecidableEq
       Matrix.zero_mul, Matrix.zero_mul, Matrix.zero_mul]
   · intro hm; exact (hm (Finset.mem_univ _)).elim
 
-private theorem ab_tendsto_entry {l m : Type*} {A : ℕ → Matrix l m ℂ} {A₀ : Matrix l m ℂ}
-    (hA : Tendsto A atTop (𝓝 A₀)) (i : l) (j : m) : Tendsto (fun k ↦ A k i j) atTop (𝓝 (A₀ i j)) :=
-  tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hA i) j
-
-private theorem ab_tendsto_mul {l m n : Type*} [Fintype m]
+theorem tendsto_mul {l m n : Type*} [Fintype m]
     {A : ℕ → Matrix l m ℂ} {A₀ : Matrix l m ℂ} {B : ℕ → Matrix m n ℂ} {B₀ : Matrix m n ℂ}
     (hA : Tendsto A atTop (𝓝 A₀)) (hB : Tendsto B atTop (𝓝 B₀)) :
     Tendsto (fun k ↦ A k * B k) atTop (𝓝 (A₀ * B₀)) :=
   tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ by
     simp only [Matrix.mul_apply]
-    exact tendsto_finsetSum _ fun r _ ↦ (ab_tendsto_entry hA i r).mul (ab_tendsto_entry hB r j)
+    exact tendsto_finsetSum _ fun r _ ↦ (tendsto_matrix_entry hA i r).mul
+      (tendsto_matrix_entry hB r j)
 
 private theorem ab_tendsto_adj {l m : Type*} {A : ℕ → Matrix l m ℂ} {A₀ : Matrix l m ℂ}
     (hA : Tendsto A atTop (𝓝 A₀)) : Tendsto (fun k ↦ (A k)ᴴ) atTop (𝓝 A₀ᴴ) :=
   tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦
-    (continuous_star.tendsto (A₀ j i)).comp (ab_tendsto_entry hA j i)
+    (continuous_star.tendsto (A₀ j i)).comp (tendsto_matrix_entry hA j i)
 
-private theorem ab_tendsto_tr {m : Type*} [Fintype m] {A : ℕ → Matrix m m ℂ} {A₀ : Matrix m m ℂ}
+theorem tendsto_tr {m : Type*} [Fintype m] {A : ℕ → Matrix m m ℂ} {A₀ : Matrix m m ℂ}
     (hA : Tendsto A atTop (𝓝 A₀)) : Tendsto (fun k ↦ (A k).trace) atTop (𝓝 A₀.trace) :=
-  tendsto_finsetSum _ fun i _ ↦ ab_tendsto_entry hA i i
+  tendsto_finsetSum _ fun i _ ↦ tendsto_matrix_entry hA i i
 
 private theorem ab_tendsto_word {α : Type*} {D : ℕ} {A : ℕ → MPTensor α (Fin D)}
     {A₀ : MPTensor α (Fin D)} (hA : Tendsto A atTop (𝓝 A₀)) :
     ∀ w : List α, Tendsto (fun k ↦ Kraus.evalWord (A k) w) atTop (𝓝 (Kraus.evalWord A₀ w))
   | [] => by simpa only [Kraus.evalWord_nil] using tendsto_const_nhds
   | a :: w => by simpa only [Kraus.evalWord_cons] using
-      ab_tendsto_mul (tendsto_pi_nhds.mp hA a) (ab_tendsto_word hA w)
+      tendsto_mul (tendsto_pi_nhds.mp hA a) (ab_tendsto_word hA w)
 
-private theorem ab_tendsto_act {α : Type*} [Fintype α] {D₁ D : ℕ} (T : MPTensor (α × α) (Fin D₁))
+theorem tendsto_act {α : Type*} [Fintype α] {D₁ D : ℕ} (T : MPTensor (α × α) (Fin D₁))
     {A : ℕ → MPTensor α (Fin D)} {A₀ : MPTensor α (Fin D)} (hA : Tendsto A atTop (𝓝 A₀)) :
     Tendsto (fun k ↦ actTensor T (A k)) atTop (𝓝 (actTensor T A₀)) :=
   tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun r ↦ tendsto_pi_nhds.mpr fun s ↦ by
     simp only [actTensor_apply, Matrix.submatrix_apply, Matrix.sum_apply, Matrix.kroneckerMap_apply]
     exact tendsto_finsetSum _ fun x _ ↦
-      tendsto_const_nhds.mul (ab_tendsto_entry (tendsto_pi_nhds.mp hA x) _ _)
+      tendsto_const_nhds.mul (tendsto_matrix_entry (tendsto_pi_nhds.mp hA x) _ _)
 
 private theorem ab_li_of_tr_pair {p q m : ℕ} {U : Fin m → Matrix (Fin p) (Fin q) ℂ}
     {W : Fin m → Matrix (Fin q) (Fin p) ℂ}
@@ -199,7 +198,9 @@ private theorem ab_li_of_tr_pair {p q m : ℕ} {U : Fin m → Matrix (Fin p) (Fi
     simpa only [Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, h, mul_ite, mul_one, mul_zero,
       Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte] using h0
 
-private theorem ab_mpo_mulVec_mpv_of_exact_action {d r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
+/-- An exact action on tensors gives the action of the periodic operators on the periodic vectors,
+with the multiplicities as coefficients. -/
+theorem mpo_mulVec_mpv_of_exact_action {d r s : ℕ} {χ : Fin r → ℕ} {D : Fin s → ℕ}
     {M : Fin r → Fin s → Fin s → ℕ} {O : ∀ a : Fin r, MPOTensor d (χ a)}
     {A : ∀ x : Fin s, MPSTensor d (D x)}
     {VA : ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ}
@@ -286,12 +287,12 @@ private theorem ab_mpo_mulVec_mpv_of_tendsto {d s χ N : ℕ} {k : Fin s → ℕ
       (𝓝 ((mpo O N *ᵥ fun t ↦ mpv (b x) t) s₀)) := by
     simp only [Matrix.mulVec, dotProduct]
     exact tendsto_finsetSum _ fun t _ ↦
-      tendsto_const_nhds.mul (ab_tendsto_tr (ab_tendsto_word (hB x) (List.ofFn t)))
+      tendsto_const_nhds.mul (tendsto_tr (ab_tendsto_word (hB x) (List.ofFn t)))
   have hR : Tendsto (fun n ↦ (∑ y : Fin s, (m y : ℂ) • fun t ↦ mpv (B n y) t) s₀) atTop
       (𝓝 ((∑ y : Fin s, (m y : ℂ) • fun t ↦ mpv (b y) t) s₀)) := by
     simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     exact tendsto_finsetSum _ fun y _ ↦
-      tendsto_const_nhds.mul (ab_tendsto_tr (ab_tendsto_word (hB y) (List.ofFn s₀)))
+      tendsto_const_nhds.mul (tendsto_tr (ab_tendsto_word (hB y) (List.ofFn s₀)))
   exact tendsto_nhds_unique (hL.congr fun n ↦ congrFun (hex n) s₀) hR
 
 /-- If two normalized periodic states are asymptotically close to two states with vanishing
@@ -365,7 +366,7 @@ private theorem ab_support_lift_cancel {α : Type*} {p p' q q' r : ℕ}
       V * Kraus.evalWord Tc u * (J * w) := by
   simp only [Matrix.mul_assoc]
   rw [← Matrix.mul_assoc Kzᴴ Kz, hKz, Matrix.one_mul, ← Matrix.mul_assoc P⁻¹ P, hP,
-    Matrix.one_mul, ← Matrix.mul_assoc J, ab_evalWord_intertwine_left _ _ _ hJ u]
+    Matrix.one_mul, ← Matrix.mul_assoc J, evalWord_intertwine_left _ _ _ hJ u]
   simp only [Matrix.mul_assoc]
 
 /-- Regauged convergence of exact left and right fixed bases of convergent mixed maps: the
@@ -398,7 +399,7 @@ private theorem ab_regauged_fixedBasis_pair_tendsto {α : Type*} [Fintype α] {p
     (fun X i j ↦ by
       simp only [Kraus.mixedMapLM_apply, Matrix.sum_apply]
       exact tendsto_finsetSum _ fun r _ ↦
-        ab_tendsto_entry (ab_tendsto_mul (ab_tendsto_mul (tendsto_pi_nhds.mp hT r)
+        tendsto_matrix_entry (tendsto_mul (tendsto_mul (tendsto_pi_nhds.mp hT r)
           tendsto_const_nhds) (ab_tendsto_adj (tendsto_pi_nhds.mp hS r))) i j)
     hMult w₀ hw₀fix φ
     (fun μ ↦ LinearMap.ext fun X ↦ by
@@ -415,7 +416,7 @@ private theorem ab_regauged_fixedBasis_pair_tendsto {α : Type*} [Fintype α] {p
     (fun Y i j ↦ by
       simp only [mixedAdjMapLM_apply, Matrix.sum_apply]
       exact tendsto_finsetSum _ fun r _ ↦
-        ab_tendsto_entry (ab_tendsto_mul (ab_tendsto_mul (ab_tendsto_adj (tendsto_pi_nhds.mp
+        tendsto_matrix_entry (tendsto_mul (tendsto_mul (ab_tendsto_adj (tendsto_pi_nhds.mp
           hS r)) tendsto_const_nhds) (tendsto_pi_nhds.mp hT r)) i j)
     (by rw [mixedAdjMapLM_charpoly_eq, hMult]) L hLfix ψ
     (fun ν ↦ LinearMap.ext fun Y ↦ by
@@ -433,7 +434,7 @@ private theorem ab_regauged_fixedBasis_pair_tendsto {α : Type*} [Fintype α] {p
   let Pmat : ℕ → Matrix (Fin m) (Fin m) ℂ := fun n ↦ (Dmat n)⁻¹ᵀ * (Cm n)⁻¹
   have hP_tend : Tendsto Pmat atTop (𝓝 1) :=
     tendsto_pi_nhds.mpr fun α ↦ tendsto_pi_nhds.mpr fun β ↦ by
-      have htr := ab_tendsto_tr (ab_tendsto_mul (hLpi α) (hWpi β))
+      have htr := tendsto_tr (tendsto_mul (hLpi α) (hWpi β))
       rw [hpair α β] at htr
       refine htr.congr fun n ↦ ?_
       simp only [Pmat, Matrix.mul_apply, Matrix.transpose_apply, Matrix.sum_mul, Matrix.mul_sum,
@@ -468,7 +469,7 @@ private theorem ab_regauged_fixedBasis_pair_tendsto {α : Type*} [Fintype α] {p
   refine ⟨hWconv.1, hWpi, fun μ ↦ ?_⟩
   have hcomb : Tendsto (fun n ↦ ∑ α, (Cm n * (Dmat n)ᵀ) μ α • (∑ ν, (Dmat n)⁻¹ ν α • V n ν))
       atTop (𝓝 (∑ α, (1 : Matrix _ _ ℂ) μ α • L α)) :=
-    tendsto_finsetSum _ fun α _ ↦ (ab_tendsto_entry hCD_tend μ α).smul (hLpi α)
+    tendsto_finsetSum _ fun α _ ↦ (tendsto_matrix_entry hCD_tend μ α).smul (hLpi α)
   rw [show ∑ α, (1 : Matrix _ _ ℂ) μ α • L α = L μ by simp [Matrix.one_apply]] at hcomb
   refine hcomb.congr' ?_
   filter_upwards [hLconv.1] with n hDn
@@ -502,12 +503,12 @@ private theorem ab_limit_evalWord_sandwiched {α : Type*} {s p : ℕ} {k m : Fin
     (∀ z₀ μ ν, L z₀ μ * Kraus.evalWord T₀ u * w z₀ ν =
       (if μ = ν then (1 : ℂ) else 0) • (τ z₀ * Kraus.evalWord (b z₀) u)) ∧
     (∀ z₀ z, z₀ ≠ z → ∀ μ ν, L z₀ μ * Kraus.evalWord T₀ u * w z ν = 0) := by
-  have htl := fun z₀ z μ ν ↦ ab_tendsto_mul
-    (ab_tendsto_mul (hL z₀ μ) (ab_tendsto_word hT u)) (hw z ν)
+  have htl := fun z₀ z μ ν ↦ tendsto_mul
+    (tendsto_mul (hL z₀ μ) (ab_tendsto_word hT u)) (hw z ν)
   refine ⟨fun z₀ μ ν ↦ ?_, fun z₀ z hz μ ν ↦ ?_⟩
   · refine tendsto_nhds_unique ((htl z₀ z₀ μ ν).congr fun n ↦ ?_)
-      (tendsto_const_nhds.smul (ab_tendsto_mul (hστ z₀) (ab_tendsto_word (hB z₀) u)))
-    have hred := ab_evalWord_sandwiched (hAct n) ⟨z₀, μ⟩ ⟨z₀, ν⟩ hu
+      (tendsto_const_nhds.smul (tendsto_mul (hστ z₀) (ab_tendsto_word (hB z₀) u)))
+    have hred := evalWord_sandwiched (hAct n) ⟨z₀, μ⟩ ⟨z₀, ν⟩ hu
     rw [Matrix.mul_assoc (σs n z₀), Matrix.mul_assoc (σs n z₀), hred]
     by_cases hμν : μ = ν
     · subst hμν; simp
@@ -517,7 +518,7 @@ private theorem ab_limit_evalWord_sandwiched {α : Type*} {s p : ℕ} {k m : Fin
   · refine tendsto_nhds_unique ((htl z₀ z μ ν).congr fun n ↦ ?_) tendsto_const_nhds
     have hne : (⟨z₀, μ⟩ : (y : Fin s) × Fin (m y)) ≠ ⟨z, ν⟩ :=
       fun h0 ↦ hz (Sigma.mk.inj_iff.mp h0).1
-    have hred := ab_evalWord_sandwiched (hAct n) ⟨z₀, μ⟩ ⟨z, ν⟩ hu
+    have hred := evalWord_sandwiched (hAct n) ⟨z₀, μ⟩ ⟨z, ν⟩ hu
     simp only [hne, ↓reduceDIte] at hred
     rw [Matrix.mul_assoc (σs n z₀), Matrix.mul_assoc (σs n z₀), hred, Matrix.mul_zero]
 
@@ -530,7 +531,7 @@ private theorem ab_support_density_cancel {α : Type*} {k e : ℕ} {P : Matrix (
     P⁻¹ * Kᴴ * (τ * Kraus.evalWord b u) = Kraus.evalWord C u * Kᴴ := by
   rw [Matrix.mul_assoc P⁻¹, ← Matrix.mul_assoc Kᴴ τ, hKτ, ← Matrix.mul_assoc P⁻¹,
     ← Matrix.mul_assoc P⁻¹ P, hP, Matrix.one_mul]
-  exact ab_evalWord_intertwine_left _ _ _ hinter u
+  exact evalWord_intertwine_left _ _ _ hinter u
 
 /-- **Regauged multi-block action-basis convergence:** constructs multiplicity gauges `G n` and
 dual right fixed matrices `w₀` for a convergent sequence of unital normal multi-block tensors
@@ -633,7 +634,7 @@ theorem exists_regauged_multiBlockActionBasis_tendsto
       mpo (O a) N *ᵥ (fun s₀ : Fin N → Fin d ↦ mpv (b x) s₀) =
         ∑ y : Fin s, (permuteMultiplicity σ M₀ a x y : ℂ) • fun s₀ ↦ mpv (b y) s₀ :=
     fun a x N hN ↦ ab_mpo_mulVec_mpv_of_tendsto (O a) hB _ x fun n ↦
-      ab_mpo_mulVec_mpv_of_exact_action (hActB n) a x (by omega)
+      mpo_mulVec_mpv_of_exact_action (hActB n) a x (by omega)
   have hCrossB : ∀ w y : Fin s, w ≠ y →
       Tendsto (fun N : ℕ ↦ mpvOverlap (b w) (b y) N) atTop (𝓝 0) := fun w y hwy ↦ by
     have hSplit : ∀ z : Fin s,
@@ -678,7 +679,7 @@ theorem exists_regauged_multiBlockActionBasis_tendsto
       (∀ μ, Tendsto (fun n ↦ ∑ ν, (Cmat a x y n)⁻¹ ν μ • WA n a x y ν) atTop (𝓝 (w₀ a x y μ))) ∧
       (∀ μ, Tendsto (fun n ↦ ∑ ν, Cmat a x y n μ ν • (σs n y * VA n a x y ν))
         atTop (𝓝 (Lsupp a x y μ))) := fun a x y ↦
-    ab_regauged_fixedBasis_pair_tendsto (ab_tendsto_act (O a) (hB x)) (hB y) (hMb_mult a x y)
+    ab_regauged_fixedBasis_pair_tendsto (tendsto_act (O a) (hB x)) (hB y) (hMb_mult a x y)
       (hLsupp_fix a x y) (hw₀_fix a x y) (hw₀_pair a x y)
       (V := fun n μ ↦ σs n y * VA n a x y μ) (fun n ↦ (hBfix n a x y).1)
       (fun n ↦ (hBfix n a x y).2.1) (fun n ↦ (hBfix n a x y).2.2)
@@ -720,7 +721,7 @@ theorem exists_regauged_multiBlockActionBasis_tendsto
           (idKron (χ a) (K x)ᴴ * w₀ a x z ν) := fun a x z₀ z μ ν u ↦
     ab_support_lift_cancel (hτC_inv z₀) (hKK z₀) (hidK a x) _ _ u
   refine ⟨G, w₀, hWhat_tend, fun a x z₀ μ ν u hu ↦ ?_, fun a x z₀ z hz μ ν u hu ↦ ?_⟩ <;>
-    have hlim := ab_limit_evalWord_sandwiched (ab_tendsto_act (O a) (hB x)) hB
+    have hlim := ab_limit_evalWord_sandwiched (tendsto_act (O a) (hB x)) hB
       (fun n ↦ hActHat n a x) hστ (hσVhat_tend a x) (hWhat_tend a x) hu
   · rw [← hLHS a x z₀ z₀ μ ν u, hlim.1 z₀ μ ν, Matrix.mul_smul,
       ab_support_density_cancel (hτC_inv z₀) (hKτ z₀) (hinter z₀)]

@@ -26,7 +26,8 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 
-private abbrev PhysicalConfig := TorusVertex width height →
+/-- Physical configurations of the toric-code torus, four group elements at every vertex. -/
+abbrev PhysicalConfig := TorusVertex width height →
   ToricCodeGroup × ToricCodeGroup × ToricCodeGroup × ToricCodeGroup
 
 private def primalBondEnds (σ : PhysicalConfig (width := width) (height := height))

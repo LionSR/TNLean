@@ -37,9 +37,9 @@ theorem mpo_eq_of_unitary_conj {α : Type*} {D₁ D₂ : ℕ}
     mpo U N = mpo V N := by
   subst hdim
   have hzz : (z : Matrix (Fin D₁) (Fin D₁) ℂ) * (z : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ = 1 :=
-    Matrix.mem_unitaryGroup_iff.mp z.2
+    Matrix.mem_unitaryGroup_iff.mp z.property
   have hzz' : (z : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ * (z : Matrix (Fin D₁) (Fin D₁) ℂ) = 1 :=
-    Matrix.mem_unitaryGroup_iff'.mp z.2
+    Matrix.mem_unitaryGroup_iff'.mp z.property
   have heval : ∀ (w v : List α), w.length = v.length →
       evalWord V w v = (z : Matrix (Fin D₁) (Fin D₁) ℂ) * evalWord U w v *
         (z : Matrix (Fin D₁) (Fin D₁) ℂ)ᴴ := by

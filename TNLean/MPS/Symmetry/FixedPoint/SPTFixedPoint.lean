@@ -168,7 +168,7 @@ theorem sptFixedPointTensor_isTransferIdempotent :
   rcases eq_or_ne D 0 with rfl | hD
   · ext X : 1; exact Subsingleton.elim _ _
   ext X : 1
-  simp only [Module.End.mul_apply, transferMap_sptFixedPointTensor, Matrix.trace_smul,
+  simp only [mul_apply_eq_comp, transferMap_sptFixedPointTensor, Matrix.trace_smul,
     Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
   congr 1
   field_simp

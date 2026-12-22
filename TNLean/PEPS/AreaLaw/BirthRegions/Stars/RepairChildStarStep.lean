@@ -87,6 +87,155 @@ Auxiliary to area-law Section 11, lines 404–407. -/
 theorem fin_two_ne_one_sub_self (x : Fin 2) : x ≠ 1 - x := by
   fin_cases x <;> decide
 
+/-- A child wedge carries an old label exactly when it lies outside the removal square and its
+parent wedge carries that label.
+Auxiliary to area-law Section 11, lines 404–417. -/
+private theorem repairChildAssignment_eq_old_iff {κ : Type*} {ξ : ι → Fin 2}
+    {σ : RepairFanSlot → ι} {old : ι → κ} {fresh : RepairFanRun ξ σ → κ}
+    (hold : Function.Injective old) (hdisj : ∀ i H, old i ≠ fresh H) (e : Fin 3 × Fin 3)
+    (t : RepairFanSlot) (i : ι) :
+    repairChildAssignment ξ σ old fresh e t = old i ↔
+      repairChildSlotInside e t = false ∧ σ (repairChildSlotParent e t) = i := by
+  simp only [repairChildAssignment]
+  split_ifs with h
+  · simp only [h, Bool.true_eq_false, false_and, iff_false]
+    exact fun h' ↦ hdisj i _ h'.symm
+  · simp only [Bool.not_eq_true] at h
+    simp only [h, true_and]
+    exact hold.eq_iff
+
+/-- A child wedge carries a fresh label exactly when it lies inside the removal square and its
+parent wedge lies in that replacement run.
+Auxiliary to area-law Section 11, lines 404–417. -/
+private theorem repairChildAssignment_eq_fresh_iff {κ : Type*} {ξ : ι → Fin 2}
+    {σ : RepairFanSlot → ι} {old : ι → κ} {fresh : RepairFanRun ξ σ → κ}
+    (hfresh : Function.Injective fresh) (hdisj : ∀ i H, old i ≠ fresh H) (e : Fin 3 × Fin 3)
+    (t : RepairFanSlot) (H : RepairFanRun ξ σ) :
+    repairChildAssignment ξ σ old fresh e t = fresh H ↔
+      repairChildSlotInside e t = true ∧ repairFanRunOf ξ σ (repairChildSlotParent e t) = H := by
+  simp only [repairChildAssignment]
+  split_ifs with h
+  · simp only [h, true_and]
+    exact hfresh.eq_iff
+  · simp only [Bool.not_eq_true] at h
+    simp only [h, Bool.false_eq_true, false_and, iff_false]
+    exact hdisj _ H
+
+/-- Consecutive child wedges have equal colors exactly when they have equal labels.
+Source: area-law Section 11, `geometry:repair-induction`, lines 497–514. -/
+private theorem repairChildAssignment_color_eq_iff {κ : Type*} {ξ : ι → Fin 2}
+    {σ : RepairFanSlot → ι}
+    (hcol : ∀ s, ξ (σ s) = ξ (σ (cellFanNext s)) ↔ σ s = σ (cellFanNext s))
+    {ξ' : κ → Fin 2} {old : ι → κ} {fresh : RepairFanRun ξ σ → κ}
+    (hold : Function.Injective old) (hfresh : Function.Injective fresh)
+    (hdisj : ∀ i H, old i ≠ fresh H) (e : Fin 3 × Fin 3) (hξold : ∀ i, ξ' (old i) = ξ i)
+    (hξfresh : ∀ H, ξ' (fresh H) = repairReplacementColor ξ σ H) (t : RepairFanSlot) :
+    ξ' (repairChildAssignment ξ σ old fresh e t) =
+        ξ' (repairChildAssignment ξ σ old fresh e (cellFanNext t)) ↔
+      repairChildAssignment ξ σ old fresh e t =
+        repairChildAssignment ξ σ old fresh e (cellFanNext t) := by
+  set τ := repairChildAssignment ξ σ old fresh e
+  have hτold : ∀ t i, τ t = old i ↔ _ := repairChildAssignment_eq_old_iff hold hdisj e
+  have hτfresh : ∀ t H, τ t = fresh H ↔ _ := repairChildAssignment_eq_fresh_iff hfresh hdisj e
+  have hcode := repairSlotCode_next t
+  set m : Fin 8 := ⟨repairSlotCode t, repairSlotCode_lt t⟩
+  have hin_next : repairChildSlotInside e (cellFanNext t) =
+      repairChildInside e ((m.val + 1) % 8) := by
+    simp only [repairChildSlotInside, hcode, m]
+  have hps_next : repairChildSlotParent e (cellFanNext t) =
+      repairSlotOfCode (repairChildParentCode e ((m.val + 1) % 8)) := by
+    simp only [repairChildSlotParent, hcode, m]
+  have hps : repairChildSlotParent e t = repairSlotOfCode (repairChildParentCode e m.val) := rfl
+  have hin : repairChildSlotInside e t = repairChildInside e m.val := rfl
+  -- Rewriting slot positions modulo eight.
+  have hslot : ∀ a b : ℕ, a % 8 = b % 8 → repairSlotOfCode a = repairSlotOfCode b := by
+    intro a b h
+    rw [← repairSlotOfCode_mod a, h, repairSlotOfCode_mod]
+  have hslot_succ : ∀ a b : ℕ, a % 8 = (b + 1) % 8 →
+      repairSlotOfCode a = cellFanNext (repairSlotOfCode b) := by
+    intro a b h
+    rw [cellFanNext_repairSlotOfCode]
+    exact hslot a (b + 1) h
+  by_cases hkind : repairChildInside e ((m.val + 1) % 8) = repairChildInside e m.val
+  · rcases repairChildParentCode_succ_of_inside_eq e m hkind with h | h | h
+    · -- Same parent wedge.
+      have hp : repairChildSlotParent e (cellFanNext t) = repairChildSlotParent e t := by
+        rw [hps_next, hps]
+        exact hslot _ _ h
+      cases hk : repairChildInside e m.val
+      · have h1 : τ t = old (σ (repairChildSlotParent e t)) :=
+          (hτold t _).mpr ⟨hin.trans hk, rfl⟩
+        have h2 : τ (cellFanNext t) = old (σ (repairChildSlotParent e t)) :=
+          (hτold _ _).mpr ⟨hin_next.trans (hkind.trans hk), by rw [hp]⟩
+        rw [h1, h2]
+        simp
+      · have h1 : τ t = fresh (repairFanRunOf ξ σ (repairChildSlotParent e t)) :=
+          (hτfresh t _).mpr ⟨hin.trans hk, rfl⟩
+        have h2 : τ (cellFanNext t) = fresh (repairFanRunOf ξ σ (repairChildSlotParent e t)) :=
+          (hτfresh _ _).mpr ⟨hin_next.trans (hkind.trans hk), by rw [hp]⟩
+        rw [h1, h2]
+        simp
+    all_goals
+      -- Adjacent parent wedges `a` and `b`, in either order.
+      obtain ⟨a, b, hab, hta, htb⟩ : ∃ a b : RepairFanSlot, b = cellFanNext a ∧
+          ((repairChildSlotParent e t = a ∧ repairChildSlotParent e (cellFanNext t) = b) ∨
+            (repairChildSlotParent e t = b ∧ repairChildSlotParent e (cellFanNext t) = a)) ∧
+          True := by
+        first
+        | exact ⟨repairChildSlotParent e t, repairChildSlotParent e (cellFanNext t),
+            by rw [hps_next, hps]; exact hslot_succ _ _ h, Or.inl ⟨rfl, rfl⟩, trivial⟩
+        | exact ⟨repairChildSlotParent e (cellFanNext t), repairChildSlotParent e t,
+            by rw [hps_next, hps]; exact hslot_succ _ _ h, Or.inr ⟨rfl, rfl⟩, trivial⟩
+      subst hab
+      cases hk : repairChildInside e m.val
+      · have h1 : τ t = old (σ (repairChildSlotParent e t)) :=
+          (hτold t _).mpr ⟨hin.trans hk, rfl⟩
+        have h2 : τ (cellFanNext t) = old (σ (repairChildSlotParent e (cellFanNext t))) :=
+          (hτold _ _).mpr ⟨hin_next.trans (hkind.trans hk), rfl⟩
+        rw [h1, h2, hξold, hξold, hold.eq_iff]
+        rcases hta with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rw [h₁, h₂]
+        · exact hcol a
+        · have key := hcol a
+          exact ⟨fun h ↦ (key.mp h.symm).symm, fun h ↦ (key.mpr h.symm).symm⟩
+      · have h1 : τ t = fresh (repairFanRunOf ξ σ (repairChildSlotParent e t)) :=
+          (hτfresh t _).mpr ⟨hin.trans hk, rfl⟩
+        have h2 : τ (cellFanNext t) =
+            fresh (repairFanRunOf ξ σ (repairChildSlotParent e (cellFanNext t))) :=
+          (hτfresh _ _).mpr ⟨hin_next.trans (hkind.trans hk), rfl⟩
+        rw [h1, h2, hξfresh, hξfresh, hfresh.eq_iff]
+        simp only [repairReplacementColor, repairFanRunExteriorColor_runOf, sub_right_inj]
+        rcases hta with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rw [h₁, h₂]
+        · exact (repairFanRunOf_next_eq_iff ξ σ a).symm
+        · have key := repairFanRunOf_next_eq_iff ξ σ a
+          exact ⟨fun h ↦ (key.mpr h.symm).symm, fun h ↦ (key.mp h.symm).symm⟩
+  · -- A change of kind: the parent wedge is the same and the labels are opposite.
+    have hp : repairChildSlotParent e (cellFanNext t) = repairChildSlotParent e t := by
+      rw [hps_next, hps]
+      exact hslot _ _ (repairChildParentCode_succ_of_inside_ne e m hkind)
+    cases hk : repairChildInside e m.val
+    · have hk' : repairChildInside e ((m.val + 1) % 8) = true := by
+        cases h : repairChildInside e ((m.val + 1) % 8)
+        · exact absurd (h.trans hk.symm) hkind
+        · rfl
+      have h1 : τ t = old (σ (repairChildSlotParent e t)) :=
+        (hτold t _).mpr ⟨hin.trans hk, rfl⟩
+      have h2 : τ (cellFanNext t) = fresh (repairFanRunOf ξ σ (repairChildSlotParent e t)) :=
+        (hτfresh _ _).mpr ⟨hin_next.trans hk', by rw [hp]⟩
+      rw [h1, h2, hξold, hξfresh]
+      simp only [repairReplacementColor, repairFanRunExteriorColor_runOf]
+      exact iff_of_false (fin_two_ne_one_sub_self _) (hdisj _ _)
+    · have hk' : repairChildInside e ((m.val + 1) % 8) = false := by
+        cases h : repairChildInside e ((m.val + 1) % 8)
+        · rfl
+        · exact absurd (h.trans hk.symm) hkind
+      have h1 : τ t = fresh (repairFanRunOf ξ σ (repairChildSlotParent e t)) :=
+        (hτfresh t _).mpr ⟨hin.trans hk, rfl⟩
+      have h2 : τ (cellFanNext t) = old (σ (repairChildSlotParent e t)) :=
+        (hτold _ _).mpr ⟨hin_next.trans hk', by rw [hp]⟩
+      rw [h1, h2, hξold, hξfresh]
+      simp only [repairReplacementColor, repairFanRunExteriorColor_runOf]
+      exact iff_of_false (fun h ↦ fin_two_ne_one_sub_self _ h.symm) (fun h ↦ hdisj _ _ h.symm)
+
 /-- **Isolated stars at the children of one repair.**
 Source: area-law Section 11, `geometry:repair-induction`, lines 497–514. -/
 theorem isIsolatedStar_repairChild {κ : Type*} {R : ι → Set (ℝ × ℝ)} {ξ : ι → Fin 2}
@@ -126,26 +275,8 @@ theorem isIsolatedStar_repairChild {κ : Type*} {R : ι → Set (ℝ × ℝ)} {�
       exact mul_le_of_le_one_right hd.le (norm_repairChildOffset_le e)
     linarith [dist_triangle x c v]
   -- Values of the child assignment.
-  have hτold : ∀ t i, τ t = old i ↔
-      repairChildSlotInside e t = false ∧ σ (repairChildSlotParent e t) = i := by
-    intro t i
-    simp only [hτ_def, repairChildAssignment]
-    split_ifs with h
-    · simp only [h, Bool.true_eq_false, false_and, iff_false]
-      exact fun h' ↦ hdisj i _ h'.symm
-    · simp only [Bool.not_eq_true] at h
-      simp only [h, true_and]
-      exact hold.eq_iff
-  have hτfresh : ∀ t H, τ t = fresh H ↔
-      repairChildSlotInside e t = true ∧ repairFanRunOf ξ σ (repairChildSlotParent e t) = H := by
-    intro t H
-    simp only [hτ_def, repairChildAssignment]
-    split_ifs with h
-    · simp only [h, true_and]
-      exact hfresh.eq_iff
-    · simp only [Bool.not_eq_true] at h
-      simp only [h, Bool.false_eq_true, false_and, iff_false]
-      exact hdisj _ H
+  have hτold : ∀ t i, τ t = old i ↔ _ := repairChildAssignment_eq_old_iff hold hdisj e
+  have hτfresh : ∀ t H, τ t = fresh H ↔ _ := repairChildAssignment_eq_fresh_iff hfresh hdisj e
   have hτrange : ∀ t, (∃ i, τ t = old i) ∨ ∃ H, τ t = fresh H := by
     intro t
     simp only [hτ_def, repairChildAssignment]
@@ -286,105 +417,6 @@ theorem isIsolatedStar_repairChild {κ : Type*} {R : ι → Set (ℝ × ℝ)} {�
         apply hzA (mem_repairActiveRaySet_of_mem_two hzu hzu' _)
         rw [(hτfresh u _).mpr ⟨hu, rfl⟩, (hτfresh u' _).mpr ⟨hu', rfl⟩, hpu, hpu']
         exact fun h ↦ hs₀ (hfresh h)
-  · -- Labels.
-    intro t
-    have hcode := repairSlotCode_next t
-    set m : Fin 8 := ⟨repairSlotCode t, repairSlotCode_lt t⟩
-    have hin_next : repairChildSlotInside e (cellFanNext t) =
-        repairChildInside e ((m.val + 1) % 8) := by
-      simp only [repairChildSlotInside, hcode, m]
-    have hps_next : repairChildSlotParent e (cellFanNext t) =
-        repairSlotOfCode (repairChildParentCode e ((m.val + 1) % 8)) := by
-      simp only [repairChildSlotParent, hcode, m]
-    have hps : repairChildSlotParent e t = repairSlotOfCode (repairChildParentCode e m.val) := rfl
-    have hin : repairChildSlotInside e t = repairChildInside e m.val := rfl
-    -- Rewriting slot positions modulo eight.
-    have hslot : ∀ a b : ℕ, a % 8 = b % 8 → repairSlotOfCode a = repairSlotOfCode b := by
-      intro a b h
-      rw [← repairSlotOfCode_mod a, h, repairSlotOfCode_mod]
-    have hslot_succ : ∀ a b : ℕ, a % 8 = (b + 1) % 8 →
-        repairSlotOfCode a = cellFanNext (repairSlotOfCode b) := by
-      intro a b h
-      rw [cellFanNext_repairSlotOfCode]
-      exact hslot a (b + 1) h
-    by_cases hkind : repairChildInside e ((m.val + 1) % 8) = repairChildInside e m.val
-    · rcases repairChildParentCode_succ_of_inside_eq e m hkind with h | h | h
-      · -- Same parent wedge.
-        have hp : repairChildSlotParent e (cellFanNext t) = repairChildSlotParent e t := by
-          rw [hps_next, hps]
-          exact hslot _ _ h
-        cases hk : repairChildInside e m.val
-        · have h1 : τ t = old (σ (repairChildSlotParent e t)) :=
-            (hτold t _).mpr ⟨hin.trans hk, rfl⟩
-          have h2 : τ (cellFanNext t) = old (σ (repairChildSlotParent e t)) :=
-            (hτold _ _).mpr ⟨hin_next.trans (hkind.trans hk), by rw [hp]⟩
-          rw [h1, h2]
-          simp
-        · have h1 : τ t = fresh (repairFanRunOf ξ σ (repairChildSlotParent e t)) :=
-            (hτfresh t _).mpr ⟨hin.trans hk, rfl⟩
-          have h2 : τ (cellFanNext t) = fresh (repairFanRunOf ξ σ (repairChildSlotParent e t)) :=
-            (hτfresh _ _).mpr ⟨hin_next.trans (hkind.trans hk), by rw [hp]⟩
-          rw [h1, h2]
-          simp
-      all_goals
-        -- Adjacent parent wedges `a` and `b`, in either order.
-        obtain ⟨a, b, hab, hta, htb⟩ : ∃ a b : RepairFanSlot, b = cellFanNext a ∧
-            ((repairChildSlotParent e t = a ∧ repairChildSlotParent e (cellFanNext t) = b) ∨
-              (repairChildSlotParent e t = b ∧ repairChildSlotParent e (cellFanNext t) = a)) ∧
-            True := by
-          first
-          | exact ⟨repairChildSlotParent e t, repairChildSlotParent e (cellFanNext t),
-              by rw [hps_next, hps]; exact hslot_succ _ _ h, Or.inl ⟨rfl, rfl⟩, trivial⟩
-          | exact ⟨repairChildSlotParent e (cellFanNext t), repairChildSlotParent e t,
-              by rw [hps_next, hps]; exact hslot_succ _ _ h, Or.inr ⟨rfl, rfl⟩, trivial⟩
-        subst hab
-        cases hk : repairChildInside e m.val
-        · have h1 : τ t = old (σ (repairChildSlotParent e t)) :=
-            (hτold t _).mpr ⟨hin.trans hk, rfl⟩
-          have h2 : τ (cellFanNext t) = old (σ (repairChildSlotParent e (cellFanNext t))) :=
-            (hτold _ _).mpr ⟨hin_next.trans (hkind.trans hk), rfl⟩
-          rw [h1, h2, hξold, hξold, hold.eq_iff]
-          rcases hta with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rw [h₁, h₂]
-          · exact hcol a
-          · have key := hcol a
-            exact ⟨fun h ↦ (key.mp h.symm).symm, fun h ↦ (key.mpr h.symm).symm⟩
-        · have h1 : τ t = fresh (repairFanRunOf ξ σ (repairChildSlotParent e t)) :=
-            (hτfresh t _).mpr ⟨hin.trans hk, rfl⟩
-          have h2 : τ (cellFanNext t) =
-              fresh (repairFanRunOf ξ σ (repairChildSlotParent e (cellFanNext t))) :=
-            (hτfresh _ _).mpr ⟨hin_next.trans (hkind.trans hk), rfl⟩
-          rw [h1, h2, hξfresh, hξfresh, hfresh.eq_iff]
-          simp only [repairReplacementColor, repairFanRunExteriorColor_runOf, sub_right_inj]
-          rcases hta with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> rw [h₁, h₂]
-          · exact (repairFanRunOf_next_eq_iff ξ σ a).symm
-          · have key := repairFanRunOf_next_eq_iff ξ σ a
-            exact ⟨fun h ↦ (key.mpr h.symm).symm, fun h ↦ (key.mp h.symm).symm⟩
-    · -- A change of kind: the parent wedge is the same and the labels are opposite.
-      have hp : repairChildSlotParent e (cellFanNext t) = repairChildSlotParent e t := by
-        rw [hps_next, hps]
-        exact hslot _ _ (repairChildParentCode_succ_of_inside_ne e m hkind)
-      cases hk : repairChildInside e m.val
-      · have hk' : repairChildInside e ((m.val + 1) % 8) = true := by
-          cases h : repairChildInside e ((m.val + 1) % 8)
-          · exact absurd (h.trans hk.symm) hkind
-          · rfl
-        have h1 : τ t = old (σ (repairChildSlotParent e t)) :=
-          (hτold t _).mpr ⟨hin.trans hk, rfl⟩
-        have h2 : τ (cellFanNext t) = fresh (repairFanRunOf ξ σ (repairChildSlotParent e t)) :=
-          (hτfresh _ _).mpr ⟨hin_next.trans hk', by rw [hp]⟩
-        rw [h1, h2, hξold, hξfresh]
-        simp only [repairReplacementColor, repairFanRunExteriorColor_runOf]
-        exact iff_of_false (fin_two_ne_one_sub_self _) (hdisj _ _)
-      · have hk' : repairChildInside e ((m.val + 1) % 8) = false := by
-          cases h : repairChildInside e ((m.val + 1) % 8)
-          · rfl
-          · exact absurd (h.trans hk.symm) hkind
-        have h1 : τ t = fresh (repairFanRunOf ξ σ (repairChildSlotParent e t)) :=
-          (hτfresh t _).mpr ⟨hin.trans hk, rfl⟩
-        have h2 : τ (cellFanNext t) = old (σ (repairChildSlotParent e t)) :=
-          (hτold _ _).mpr ⟨hin_next.trans hk', by rw [hp]⟩
-        rw [h1, h2, hξold, hξfresh]
-        simp only [repairReplacementColor, repairFanRunExteriorColor_runOf]
-        exact iff_of_false (fun h ↦ fin_two_ne_one_sub_self _ h.symm) (fun h ↦ hdisj _ _ h.symm)
+  · exact repairChildAssignment_color_eq_iff hcol hold hfresh hdisj e hξold hξfresh
 
 end TNLean.PEPS.AreaLaw.Geometry

@@ -190,7 +190,7 @@ def horizontalSquareLatticeEdge_blockingDatum_interior
     (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
     (hUnion : RegionInjectivityUnionClosure κ)
     (hMargins :
-      IsNormalSquareHorizontalEdgeInteriorMargins width height e.1.1.1.1 e.1.1.2.1) :
+      IsNormalSquareHorizontalEdgeInteriorMargins width height e.val.1.1.val e.val.1.2.val) :
     NormalEdgeBlockingData κ (squareLatticeGraph width height) e := by
   rw [horizontalSquareLatticeEdge_eq_rightEdge e hEdge]
   exact squareLatticeRightEdge_blockingDatum_interior h hUnion hMargins
@@ -206,7 +206,7 @@ def verticalSquareLatticeEdge_blockingDatum_interior
     (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
     (hUnion : RegionInjectivityUnionClosure κ)
     (hMargins :
-      IsNormalSquareVerticalEdgeInteriorMargins width height e.1.1.1.1 e.1.1.2.1) :
+      IsNormalSquareVerticalEdgeInteriorMargins width height e.val.1.1.val e.val.1.2.val) :
     NormalEdgeBlockingData κ (squareLatticeGraph width height) e := by
   rw [verticalSquareLatticeEdge_eq_upEdge e hEdge]
   exact squareLatticeUpEdge_blockingDatum_interior h hUnion hMargins
@@ -227,11 +227,11 @@ inductive NormalSquareInteriorEdgeDatum {width height : ℕ}
   | horizontal
       (hEdge : IsHorizontalSquareLatticeEdge e)
       (hMargins :
-        IsNormalSquareHorizontalEdgeInteriorMargins width height e.1.1.1.1 e.1.1.2.1)
+        IsNormalSquareHorizontalEdgeInteriorMargins width height e.val.1.1.val e.val.1.2.val)
   | vertical
       (hEdge : IsVerticalSquareLatticeEdge e)
       (hMargins :
-        IsNormalSquareVerticalEdgeInteriorMargins width height e.1.1.1.1 e.1.1.2.1)
+        IsNormalSquareVerticalEdgeInteriorMargins width height e.val.1.1.val e.val.1.2.val)
 
 /-- The cover-free interior datum gives one-edge blocking data for its edge.
 

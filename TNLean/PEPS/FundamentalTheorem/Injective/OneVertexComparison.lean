@@ -39,12 +39,12 @@ vertex playing the role of the first block. The shared bonds are the edges
 incident to `v`. -/
 def vertexTwoBlock (A : Tensor G d) (v : V) :
     TwoBlockTensor (Bond := IncidentEdge G v)
-      (fun ie => Fin (A.bondDim ie.1)) PUnit (Fin d) :=
+      (fun ie => Fin (A.bondDim ie.val)) PUnit (Fin d) :=
   fun _ η σ => A.component v η σ
 
 omit [Fintype V] in
 @[simp] theorem vertexTwoBlock_apply (A : Tensor G d) (v : V)
-    (u : PUnit) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d) :
+    (u : PUnit) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d) :
     vertexTwoBlock (G := G) A v u η σ = A.component v η σ := rfl
 
 omit [Fintype V] in
@@ -61,11 +61,11 @@ Source: arXiv:1804.04964, Section 3, lines 1205--1210 of
 theorem isTwoBlockInjective_vertexTwoBlock (A : Tensor G d)
     (hA : IsVertexInjective A) (v : V) :
     IsTwoBlockInjective (Bond := IncidentEdge G v)
-      (bondDim := fun ie => Fin (A.bondDim ie.1)) (vertexTwoBlock (G := G) A v) := by
+      (bondDim := fun ie => Fin (A.bondDim ie.val)) (vertexTwoBlock (G := G) A v) := by
   have he : LinearIndependent ℂ
-      (fun η : PUnit × ((ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) =>
+      (fun η : PUnit × ((ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) =>
         fun σ : Fin d => A.component v η.2 σ) := by
-    have hequiv : (fun η : PUnit × ((ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) =>
+    have hequiv : (fun η : PUnit × ((ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) =>
           fun σ : Fin d => A.component v η.2 σ) =
         (A.component v) ∘ (Equiv.punitProd _) := by
       funext η; rfl
@@ -88,12 +88,12 @@ Source: arXiv:1804.04964, Section 3, lines 1205--1210 of
 `Papers/1804.04964/paper_normal.tex`. -/
 noncomputable def complementTwoBlock (A : Tensor G d) (v : V) :
     TwoBlockTensor (Bond := IncidentEdge G v)
-      (fun ie => Fin (A.bondDim ie.1)) PUnit
+      (fun ie => Fin (A.bondDim ie.val)) PUnit
       (VertexComplementPhysicalConfig (V := V) (d := d) v) :=
   fun _ starCfg τ => vertexComplementWeight (G := G) A v starCfg τ
 
 @[simp] theorem complementTwoBlock_apply (A : Tensor G d) (v : V)
-    (u : PUnit) (starCfg : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1))
+    (u : PUnit) (starCfg : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val))
     (τ : VertexComplementPhysicalConfig (V := V) (d := d) v) :
     complementTwoBlock (G := G) A v u starCfg τ =
       vertexComplementWeight (G := G) A v starCfg τ := rfl
@@ -117,10 +117,10 @@ Source: arXiv:1804.04964, Section 3, lines 1205--1210 and 205--250 of
 theorem isTwoBlockInjective_complementTwoBlock (A : Tensor G d)
     (hA : IsVertexInjective A) (hpos : ∀ e : Edge G, 0 < A.bondDim e) (v : V) :
     IsTwoBlockInjective (Bond := IncidentEdge G v)
-      (bondDim := fun ie => Fin (A.bondDim ie.1)) (complementTwoBlock (G := G) A v) := by
+      (bondDim := fun ie => Fin (A.bondDim ie.val)) (complementTwoBlock (G := G) A v) := by
   have hInj : VertexComplementTensorInjective (G := G) A v :=
     vertexComplementTensorInjective_of_isVertexInjective (G := G) A v hA hpos
-  have hequiv : (fun η : PUnit × ((ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) =>
+  have hequiv : (fun η : PUnit × ((ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) =>
         fun τ : VertexComplementPhysicalConfig (V := V) (d := d) v =>
           complementTwoBlock (G := G) A v η.1 η.2 τ) =
       (vertexComplementTensorFamily (G := G) A v) ∘ (Equiv.punitProd _) := by
@@ -168,10 +168,10 @@ configuration `Fintype` instance.
 this lemma transports both sums to `LocalVirtualConfig A v` so the downstream
 fiberwise collapse over the global virtual configuration is instance-aligned. -/
 theorem twoBlockInsertedCoeff_vertex_complement (A : Tensor G d) (v : V)
-    (ie : IncidentEdge G v) (M : Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+    (ie : IncidentEdge G v) (M : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
     (σ₁ : Fin d) (τ : VertexComplementPhysicalConfig (V := V) (d := d) v) :
     twoBlockInsertedCoeff (Bond := IncidentEdge G v)
-        (bondDim := fun ie => Fin (A.bondDim ie.1))
+        (bondDim := fun ie => Fin (A.bondDim ie.val))
         (vertexTwoBlock (G := G) A v) (complementTwoBlock (G := G) A v)
         ie M PUnit.unit PUnit.unit σ₁ τ =
       ∑ μ : LocalVirtualConfig A v, ∑ ν : LocalVirtualConfig A v,
@@ -195,18 +195,18 @@ block.
 Source: arXiv:1804.04964, Section 3, lines 1205--1210 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem twoBlock_lhs_global (A : Tensor G d) (v : V) (ie : IncidentEdge G v)
-    (M : Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
     (σ₁ : Fin d) (τ : VertexComplementPhysicalConfig (V := V) (d := d) v) :
     twoBlockInsertedCoeff (Bond := IncidentEdge G v)
-        (bondDim := fun ie => Fin (A.bondDim ie.1))
+        (bondDim := fun ie => Fin (A.bondDim ie.val))
         (vertexTwoBlock (G := G) A v) (complementTwoBlock (G := G) A v)
         ie M PUnit.unit PUnit.unit σ₁ τ =
       ∑ ζ : VirtualConfig A,
         ∑ μ : LocalVirtualConfig A v,
           (if SameAwayFromBond ie μ (vertexStarLabel (G := G) A v ζ) then
-            M (μ ie) (ζ ie.1) else 0) *
+            M (μ ie) (ζ ie.val) else 0) *
             A.component v μ σ₁ *
-            ∏ w : {w : V // w ≠ v}, A.component w.1 (fun ie => ζ ie.1) (τ w) := by
+            ∏ w : {w : V // w ≠ v}, A.component w.val (fun ie => ζ ie.val) (τ w) := by
   rw [twoBlockInsertedCoeff_vertex_complement]
   -- Move the second-block boundary `ν` outermost.
   rw [Finset.sum_comm]
@@ -219,8 +219,8 @@ theorem twoBlock_lhs_global (A : Tensor G d) (v : V) (ie : IncidentEdge G v)
       (fun ζ : VirtualConfig A => vertexStarLabel (G := G) A v ζ)
       (fun ζ => ∑ μ : LocalVirtualConfig A v,
         (if SameAwayFromBond ie μ (vertexStarLabel (G := G) A v ζ) then
-            M (μ ie) (ζ ie.1) else 0) * A.component v μ σ₁ *
-          ∏ w : {w : V // w ≠ v}, A.component w.1 (fun ie => ζ ie.1) (τ w))]
+            M (μ ie) (ζ ie.val) else 0) * A.component v μ σ₁ *
+          ∏ w : {w : V // w ≠ v}, A.component w.val (fun ie => ζ ie.val) (τ w))]
   -- Both sides now sum over `ν` and the fiber `ζ`; reconcile the summands,
   -- replacing `ν` by `vertexStarLabel ζ` on the fiber.
   refine Finset.sum_congr rfl fun ν _ => ?_
@@ -253,27 +253,27 @@ fixed configuration off the distinguished bond `ie` into a sum over the value on
 theorem constrained_mu_sum_collapse (A : Tensor G d) (v : V) (ie : IncidentEdge G v)
     (ρ : LocalVirtualConfig A v) (F : LocalVirtualConfig A v → ℂ) :
     (∑ μ : LocalVirtualConfig A v, (if SameAwayFromBond ie μ ρ then F μ else 0)) =
-      ∑ j : Fin (A.bondDim ie.1), F (Function.update ρ ie j) := by
+      ∑ j : Fin (A.bondDim ie.val), F (Function.update ρ ie j) := by
   classical
   rw [← Finset.sum_filter]
   let φ : {μ : LocalVirtualConfig A v // SameAwayFromBond ie μ ρ} ≃
-      Fin (A.bondDim ie.1) := {
-    toFun := fun μ => μ.1 ie
+      Fin (A.bondDim ie.val) := {
+    toFun := fun μ => μ.val ie
     invFun := fun j =>
       ⟨Function.update ρ ie j, fun c hc => Function.update_of_ne hc _ _⟩
     left_inv := fun μ => by
       apply Subtype.ext
-      exact ((sameAwayFromBond_iff_update A v ie μ.1 ρ).mp μ.2).symm
+      exact ((sameAwayFromBond_iff_update A v ie μ.val ρ).mp μ.property).symm
     right_inv := fun j => by
       simp }
   rw [← Finset.sum_subtype_eq_sum_filter (s := Finset.univ) (f := F)
     (p := fun μ => SameAwayFromBond ie μ ρ)]
   simpa using Fintype.sum_equiv φ
-    (fun μ : {μ : LocalVirtualConfig A v // SameAwayFromBond ie μ ρ} => F μ.1)
-    (fun j : Fin (A.bondDim ie.1) => F (Function.update ρ ie j)) (by
+    (fun μ : {μ : LocalVirtualConfig A v // SameAwayFromBond ie μ ρ} => F μ.val)
+    (fun j : Fin (A.bondDim ie.val) => F (Function.update ρ ie j)) (by
       intro μ
-      change F μ.1 = F (Function.update ρ ie (μ.1 ie))
-      exact congrArg F ((sameAwayFromBond_iff_update A v ie μ.1 ρ).mp μ.2))
+      change F μ.val = F (Function.update ρ ie (μ.val ie))
+      exact congrArg F ((sameAwayFromBond_iff_update A v ie μ.val ρ).mp μ.property))
 
 /-- Split a global virtual configuration into the value on a chosen edge and the
 configuration on all remaining edges. -/
@@ -291,8 +291,8 @@ omit [Fintype V] in
 @[simp] theorem virtualConfigSplitAt_symm_ne (A : Tensor G d) (e : Edge G)
     (x : Fin (A.bondDim e) × EdgeComplementConfig (G := G) A e)
     (f : {f : Edge G // f ≠ e}) :
-    (virtualConfigSplitAt (G := G) A e).symm x f.1 = x.2 f := by
-  simp [virtualConfigSplitAt, Equiv.piSplitAt_symm_apply, f.2]
+    (virtualConfigSplitAt (G := G) A e).symm x f.val = x.2 f := by
+  simp [virtualConfigSplitAt, Equiv.piSplitAt_symm_apply, f.property]
 
 /-! ### Edge-inserted coefficient and the two-block identity
 
@@ -318,16 +318,16 @@ theorem edgeInsertedCoeff_eq_doubled (A : Tensor G d) (e : Edge G)
   -- Collapse the deltas to the consistency-off-e filter, restrict, then reindex the
   -- consistent configurations to the doubled data.
   set F : OpenLocalConfig (G := G) A → ℂ := fun ξ =>
-    N (ξ e.1.1 (edgeLeftIncident (G := G) e)) (ξ e.1.2 (edgeRightIncident (G := G) e)) *
+    N (ξ e.val.1 (edgeLeftIncident (G := G) e)) (ξ e.val.2 (edgeRightIncident (G := G) e)) *
       ∏ v : V, A.component v (ξ v) (σ v) with hF
   have hcollapse :
       edgeInsertedCoeff (G := G) A e σ N =
-        ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistentOff (G := G) A e ξ}, F ξ.1 :=
+        ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistentOff (G := G) A e ξ}, F ξ.val :=
     (edgeInsertedCoeff_eq_sum_local A e σ N).trans
       (sum_off_delta_eq_sum_consistentOff A e N
         (fun ξ => ∏ v : V, A.component v (ξ v) (σ v)))
   rw [hcollapse]
-  refine Fintype.sum_equiv (consistentOffEquivDoubled (G := G) A e) (fun ξ => F ξ.1) _ ?_
+  refine Fintype.sum_equiv (consistentOffEquivDoubled (G := G) A e) (fun ξ => F ξ.val) _ ?_
   rintro ⟨ξ, hξ⟩
   set p := consistentOffEquivDoubled (G := G) A e ⟨ξ, hξ⟩ with hp
   obtain ⟨i, k, ζ⟩ := p
@@ -344,24 +344,24 @@ omit [Fintype V] in
 configuration reads the global configuration `ζ = (k, ζc)` directly. -/
 theorem localOfDoubled_eq_global_off_left (A : Tensor G d) (e : Edge G)
     (i k : Fin (A.bondDim e)) (ζc : EdgeComplementConfig (G := G) A e)
-    {w : V} (hw : w ≠ e.1.1) (je : IncidentEdge G w) :
+    {w : V} (hw : w ≠ e.val.1) (je : IncidentEdge G w) :
     localOfDoubled (G := G) A e i k ζc w je =
-      (virtualConfigSplitAt (G := G) A e).symm (k, ζc) je.1 := by
+      (virtualConfigSplitAt (G := G) A e).symm (k, ζc) je.val := by
   classical
-  by_cases hje : je.1 = e
+  by_cases hje : je.val = e
   · -- je is the edge `e`; since `w ≠ e.1.1`, `w = e.1.2`, so `je` is the right
     -- incidence and the doubled value is `k`.
-    have hwv : w = e.1.2 := by
-      rcases je.2 with hl | hr
-      · exact absurd (hl.symm.trans (congrArg (fun f : Edge G => f.1.1) hje)) hw
-      · exact (hr.symm.trans (congrArg (fun f : Edge G => f.1.2) hje))
+    have hwv : w = e.val.2 := by
+      rcases je.property with hl | hr
+      · exact absurd (hl.symm.trans (congrArg (fun f : Edge G => f.val.1) hje)) hw
+      · exact (hr.symm.trans (congrArg (fun f : Edge G => f.val.2) hje))
     subst hwv
     have hje' : je = edgeRightIncident (G := G) e := Subtype.ext hje
     subst hje'
     rw [localOfDoubled_right_e]
     simp only [edgeRightIncident_edge, virtualConfigSplitAt_symm_edge]
   · -- je is some other edge `g ≠ e`; both sides read the complement configuration.
-    rw [virtualConfigSplitAt_symm_ne A e (k, ζc) ⟨je.1, hje⟩]
+    rw [virtualConfigSplitAt_symm_ne A e (k, ζc) ⟨je.val, hje⟩]
     unfold localOfDoubled
     rw [dite_eq_right hje]
 
@@ -371,15 +371,15 @@ v-star configuration of `ζ = (k, ζc)` with the value on the distinguished edge
 overwritten by the left open index `i`. -/
 theorem localOfDoubled_eq_update_at_left (A : Tensor G d) (e : Edge G)
     (i k : Fin (A.bondDim e)) (ζc : EdgeComplementConfig (G := G) A e) :
-    localOfDoubled (G := G) A e i k ζc e.1.1 =
+    localOfDoubled (G := G) A e i k ζc e.val.1 =
       Function.update
-        (vertexStarLabel (G := G) A e.1.1 ((virtualConfigSplitAt (G := G) A e).symm (k, ζc)))
+        (vertexStarLabel (G := G) A e.val.1 ((virtualConfigSplitAt (G := G) A e).symm (k, ζc)))
         (edgeLeftIncident (G := G) e) i := by
   classical
-  let iLeft : Fin (A.bondDim (edgeLeftIncident (G := G) e).1) := i
-  change localOfDoubled (G := G) A e i k ζc e.1.1 =
+  let iLeft : Fin (A.bondDim (edgeLeftIncident (G := G) e).val) := i
+  change localOfDoubled (G := G) A e i k ζc e.val.1 =
     Function.update
-      (vertexStarLabel (G := G) A e.1.1
+      (vertexStarLabel (G := G) A e.val.1
         ((virtualConfigSplitAt (G := G) A e).symm (k, ζc)))
       (edgeLeftIncident (G := G) e) iLeft
   funext je
@@ -387,8 +387,8 @@ theorem localOfDoubled_eq_update_at_left (A : Tensor G d) (e : Edge G)
   · subst hje
     rw [Function.update_self, localOfDoubled_left_e]
   · rw [Function.update_of_ne hje]
-    have hjne : je.1 ≠ e := fun h => hje (Subtype.ext h)
-    rw [vertexStarLabel_apply, virtualConfigSplitAt_symm_ne A e (k, ζc) ⟨je.1, hjne⟩]
+    have hjne : je.val ≠ e := fun h => hje (Subtype.ext h)
+    rw [vertexStarLabel_apply, virtualConfigSplitAt_symm_ne A e (k, ζc) ⟨je.val, hjne⟩]
     unfold localOfDoubled
     rw [dite_eq_right hjne]
 
@@ -396,39 +396,39 @@ open scoped Classical in
 /-- The vertex/complement two-block inserted coefficient as a sum over global
 virtual configurations and the open value `j` on the distinguished bond. -/
 theorem twoBlock_lhs_collapsed (A : Tensor G d) (v : V) (ie : IncidentEdge G v)
-    (M : Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
     (σ₁ : Fin d) (τ : VertexComplementPhysicalConfig (V := V) (d := d) v) :
     twoBlockInsertedCoeff (Bond := IncidentEdge G v)
-        (bondDim := fun ie => Fin (A.bondDim ie.1))
+        (bondDim := fun ie => Fin (A.bondDim ie.val))
         (vertexTwoBlock (G := G) A v) (complementTwoBlock (G := G) A v)
         ie M PUnit.unit PUnit.unit σ₁ τ =
-      ∑ ζ : VirtualConfig A, ∑ j : Fin (A.bondDim ie.1),
-        M j (ζ ie.1) *
+      ∑ ζ : VirtualConfig A, ∑ j : Fin (A.bondDim ie.val),
+        M j (ζ ie.val) *
           A.component v (Function.update (vertexStarLabel (G := G) A v ζ) ie j) σ₁ *
-          ∏ w : {w : V // w ≠ v}, A.component w.1 (fun ie => ζ ie.1) (τ w) := by
+          ∏ w : {w : V // w ≠ v}, A.component w.val (fun ie => ζ ie.val) (τ w) := by
   rw [twoBlock_lhs_global]
   refine Finset.sum_congr rfl fun ζ _ => ?_
   -- Pull the `if` over the whole summand, then collapse the constrained `μ`-sum.
   rw [show (∑ μ : LocalVirtualConfig A v,
         (if SameAwayFromBond ie μ (vertexStarLabel (G := G) A v ζ) then
-            M (μ ie) (ζ ie.1) else 0) * A.component v μ σ₁ *
-          ∏ w : {w : V // w ≠ v}, A.component w.1 (fun ie => ζ ie.1) (τ w)) =
+            M (μ ie) (ζ ie.val) else 0) * A.component v μ σ₁ *
+          ∏ w : {w : V // w ≠ v}, A.component w.val (fun ie => ζ ie.val) (τ w)) =
       ∑ μ : LocalVirtualConfig A v,
         if SameAwayFromBond ie μ (vertexStarLabel (G := G) A v ζ) then
-          (M (μ ie) (ζ ie.1) * A.component v μ σ₁ *
-            ∏ w : {w : V // w ≠ v}, A.component w.1 (fun ie => ζ ie.1) (τ w))
+          (M (μ ie) (ζ ie.val) * A.component v μ σ₁ *
+            ∏ w : {w : V // w ≠ v}, A.component w.val (fun ie => ζ ie.val) (τ w))
         else 0 from by
     refine Finset.sum_congr rfl fun μ _ => ?_
     by_cases h : SameAwayFromBond ie μ (vertexStarLabel (G := G) A v ζ) <;> simp [h]]
   rw [constrained_mu_sum_collapse A v ie (vertexStarLabel (G := G) A v ζ)
-    (fun μ => M (μ ie) (ζ ie.1) * A.component v μ σ₁ *
-      ∏ w : {w : V // w ≠ v}, A.component w.1 (fun ie => ζ ie.1) (τ w))]
+    (fun μ => M (μ ie) (ζ ie.val) * A.component v μ σ₁ *
+      ∏ w : {w : V // w ≠ v}, A.component w.val (fun ie => ζ ie.val) (τ w))]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Function.update_self]
 
 /-- Product over all vertices, split off the chosen vertex. -/
 theorem prod_split_off_vertex {M : Type*} [CommMonoid M] (v₀ : V) (f : V → M) :
-    ∏ v : V, f v = f v₀ * ∏ w : {w : V // w ≠ v₀}, f w.1 := by
+    ∏ v : V, f v = f v₀ * ∏ w : {w : V // w ≠ v₀}, f w.val := by
   classical
   rw [← Finset.prod_subtype (Finset.univ.erase v₀)
     (by intro x; simp [Finset.mem_erase]) f]
@@ -442,23 +442,23 @@ Here `v = e.1.1` is the left endpoint, the distinguished v-star bond is
 `edgeLeftIncident e`, and no transpose appears. -/
 theorem edgeInsertedCoeff_eq_twoBlock_left (A : Tensor G d) (e : Edge G)
     (M : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-    (σ₁ : Fin d) (τ : VertexComplementPhysicalConfig (V := V) (d := d) e.1.1) :
-    edgeInsertedCoeff (G := G) A e (assembleσ (V := V) (d := d) e.1.1 σ₁ τ) M =
-      twoBlockInsertedCoeff (Bond := IncidentEdge G e.1.1)
-        (bondDim := fun ie => Fin (A.bondDim ie.1))
-        (vertexTwoBlock (G := G) A e.1.1) (complementTwoBlock (G := G) A e.1.1)
+    (σ₁ : Fin d) (τ : VertexComplementPhysicalConfig (V := V) (d := d) e.val.1) :
+    edgeInsertedCoeff (G := G) A e (assembleσ (V := V) (d := d) e.val.1 σ₁ τ) M =
+      twoBlockInsertedCoeff (Bond := IncidentEdge G e.val.1)
+        (bondDim := fun ie => Fin (A.bondDim ie.val))
+        (vertexTwoBlock (G := G) A e.val.1) (complementTwoBlock (G := G) A e.val.1)
         (edgeLeftIncident (G := G) e) M PUnit.unit PUnit.unit σ₁ τ := by
   classical
   refine (edgeInsertedCoeff_eq_doubled A e _ M).trans ?_
-  refine Eq.trans ?_ (twoBlock_lhs_collapsed A e.1.1
+  refine Eq.trans ?_ (twoBlock_lhs_collapsed A e.val.1
     (edgeLeftIncident (G := G) e) M σ₁ τ).symm
   change _ = ∑ ζ : VirtualConfig A, ∑ j : Fin (A.bondDim e),
     M j (ζ e) *
-      A.component e.1.1
-        (Function.update (vertexStarLabel (G := G) A e.1.1 ζ)
+      A.component e.val.1
+        (Function.update (vertexStarLabel (G := G) A e.val.1 ζ)
           (edgeLeftIncident (G := G) e) j) σ₁ *
-      ∏ w : {w : V // w ≠ e.1.1},
-        A.component w.1 (fun ie => ζ ie.1) (τ w)
+      ∏ w : {w : V // w ≠ e.val.1},
+        A.component w.val (fun ie => ζ ie.val) (τ w)
   -- Convert the RHS double sum into a single product-type sum over `VirtualConfig × Fin`.
   conv_rhs => rw [← Fintype.sum_prod_type']
   -- Reindex the doubled `(i,k,ζc)` sum onto `(ζ, j)` by `(i,k,ζc) ↦ ((split).symm (k,ζc), i)`.
@@ -471,32 +471,32 @@ theorem edgeInsertedCoeff_eq_twoBlock_left (A : Tensor G d) (e : Edge G)
   set ζ := (virtualConfigSplitAt (G := G) A e).symm (k, ζc) with hζ
   have hζe : ζ e = k := by rw [hζ]; exact virtualConfigSplitAt_symm_edge A e (k, ζc)
   change M i k * ∏ v : V, A.component v (localOfDoubled (G := G) A e i k ζc v)
-        (assembleσ (V := V) (d := d) e.1.1 σ₁ τ v) =
+        (assembleσ (V := V) (d := d) e.val.1 σ₁ τ v) =
       M i (ζ e) *
-        A.component e.1.1 (Function.update (vertexStarLabel (G := G) A e.1.1 ζ)
+        A.component e.val.1 (Function.update (vertexStarLabel (G := G) A e.val.1 ζ)
           (edgeLeftIncident (G := G) e) i) σ₁ *
-        ∏ w : {w : V // w ≠ e.1.1}, A.component w.1 (fun ie => ζ ie.1) (τ w)
+        ∏ w : {w : V // w ≠ e.val.1}, A.component w.val (fun ie => ζ ie.val) (τ w)
   -- Split the doubled product over all vertices off the left endpoint.
-  rw [prod_split_off_vertex e.1.1
+  rw [prod_split_off_vertex e.val.1
     (fun v => A.component v (localOfDoubled (G := G) A e i k ζc v)
-      (assembleσ (V := V) (d := d) e.1.1 σ₁ τ v))]
+      (assembleσ (V := V) (d := d) e.val.1 σ₁ τ v))]
   -- Identify the left-endpoint factor and the complement factors.
-  rw [show localOfDoubled (G := G) A e i k ζc e.1.1 =
-        Function.update (vertexStarLabel (G := G) A e.1.1 ζ)
+  rw [show localOfDoubled (G := G) A e i k ζc e.val.1 =
+        Function.update (vertexStarLabel (G := G) A e.val.1 ζ)
           (edgeLeftIncident (G := G) e) i from
     localOfDoubled_eq_update_at_left A e i k ζc]
   rw [assembleσ_self, hζe]
   -- The complement factors agree pointwise with `fun ie => ζ ie.1` and `τ`.
   have hprod :
-      (∏ w : {w : V // w ≠ e.1.1},
-        A.component w.1 (localOfDoubled (G := G) A e i k ζc w.1)
-          (assembleσ (V := V) (d := d) e.1.1 σ₁ τ w.1)) =
-      ∏ w : {w : V // w ≠ e.1.1}, A.component w.1 (fun ie => ζ ie.1) (τ w) := by
+      (∏ w : {w : V // w ≠ e.val.1},
+        A.component w.val (localOfDoubled (G := G) A e i k ζc w.val)
+          (assembleσ (V := V) (d := d) e.val.1 σ₁ τ w.val)) =
+      ∏ w : {w : V // w ≠ e.val.1}, A.component w.val (fun ie => ζ ie.val) (τ w) := by
     refine Finset.prod_congr rfl fun w _ => ?_
-    rw [assembleσ_of_ne e.1.1 σ₁ τ w.2]
+    rw [assembleσ_of_ne e.val.1 σ₁ τ w.property]
     congr 1
     funext je
-    exact localOfDoubled_eq_global_off_left A e i k ζc w.2 je
+    exact localOfDoubled_eq_global_off_left A e i k ζc w.property je
   rw [hprod]
   ring
 
@@ -505,21 +505,21 @@ omit [Fintype V] in
 configuration reads the global configuration `ζ = (i, ζc)` directly. -/
 theorem localOfDoubled_eq_global_off_right (A : Tensor G d) (e : Edge G)
     (i k : Fin (A.bondDim e)) (ζc : EdgeComplementConfig (G := G) A e)
-    {w : V} (hw : w ≠ e.1.2) (je : IncidentEdge G w) :
+    {w : V} (hw : w ≠ e.val.2) (je : IncidentEdge G w) :
     localOfDoubled (G := G) A e i k ζc w je =
-      (virtualConfigSplitAt (G := G) A e).symm (i, ζc) je.1 := by
+      (virtualConfigSplitAt (G := G) A e).symm (i, ζc) je.val := by
   classical
-  by_cases hje : je.1 = e
-  · have hwv : w = e.1.1 := by
-      rcases je.2 with hl | hr
-      · exact (hl.symm.trans (congrArg (fun f : Edge G => f.1.1) hje))
-      · exact absurd (hr.symm.trans (congrArg (fun f : Edge G => f.1.2) hje)) hw
+  by_cases hje : je.val = e
+  · have hwv : w = e.val.1 := by
+      rcases je.property with hl | hr
+      · exact (hl.symm.trans (congrArg (fun f : Edge G => f.val.1) hje))
+      · exact absurd (hr.symm.trans (congrArg (fun f : Edge G => f.val.2) hje)) hw
     subst hwv
     have hje' : je = edgeLeftIncident (G := G) e := Subtype.ext hje
     subst hje'
     rw [localOfDoubled_left_e]
     simp only [edgeLeftIncident_edge, virtualConfigSplitAt_symm_edge]
-  · rw [virtualConfigSplitAt_symm_ne A e (i, ζc) ⟨je.1, hje⟩]
+  · rw [virtualConfigSplitAt_symm_ne A e (i, ζc) ⟨je.val, hje⟩]
     unfold localOfDoubled
     rw [dite_eq_right hje]
 
@@ -529,15 +529,15 @@ v-star configuration of `ζ = (i, ζc)` with the value on the distinguished edge
 overwritten by the right open index `k`. -/
 theorem localOfDoubled_eq_update_at_right (A : Tensor G d) (e : Edge G)
     (i k : Fin (A.bondDim e)) (ζc : EdgeComplementConfig (G := G) A e) :
-    localOfDoubled (G := G) A e i k ζc e.1.2 =
+    localOfDoubled (G := G) A e i k ζc e.val.2 =
       Function.update
-        (vertexStarLabel (G := G) A e.1.2 ((virtualConfigSplitAt (G := G) A e).symm (i, ζc)))
+        (vertexStarLabel (G := G) A e.val.2 ((virtualConfigSplitAt (G := G) A e).symm (i, ζc)))
         (edgeRightIncident (G := G) e) k := by
   classical
-  let kRight : Fin (A.bondDim (edgeRightIncident (G := G) e).1) := k
-  change localOfDoubled (G := G) A e i k ζc e.1.2 =
+  let kRight : Fin (A.bondDim (edgeRightIncident (G := G) e).val) := k
+  change localOfDoubled (G := G) A e i k ζc e.val.2 =
     Function.update
-      (vertexStarLabel (G := G) A e.1.2
+      (vertexStarLabel (G := G) A e.val.2
         ((virtualConfigSplitAt (G := G) A e).symm (i, ζc)))
       (edgeRightIncident (G := G) e) kRight
   funext je
@@ -545,8 +545,8 @@ theorem localOfDoubled_eq_update_at_right (A : Tensor G d) (e : Edge G)
   · subst hje
     rw [Function.update_self, localOfDoubled_right_e]
   · rw [Function.update_of_ne hje]
-    have hjne : je.1 ≠ e := fun h => hje (Subtype.ext h)
-    rw [vertexStarLabel_apply, virtualConfigSplitAt_symm_ne A e (i, ζc) ⟨je.1, hjne⟩]
+    have hjne : je.val ≠ e := fun h => hje (Subtype.ext h)
+    rw [vertexStarLabel_apply, virtualConfigSplitAt_symm_ne A e (i, ζc) ⟨je.val, hjne⟩]
     unfold localOfDoubled
     rw [dite_eq_right hjne]
 
@@ -558,23 +558,23 @@ Here `v = e.1.2` is the right endpoint, the distinguished v-star bond is
 `edgeRightIncident e`, and the inserted matrix appears transposed. -/
 theorem edgeInsertedCoeff_eq_twoBlock_right (A : Tensor G d) (e : Edge G)
     (M : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-    (σ₁ : Fin d) (τ : VertexComplementPhysicalConfig (V := V) (d := d) e.1.2) :
-    edgeInsertedCoeff (G := G) A e (assembleσ (V := V) (d := d) e.1.2 σ₁ τ) Mᵀ =
-      twoBlockInsertedCoeff (Bond := IncidentEdge G e.1.2)
-        (bondDim := fun ie => Fin (A.bondDim ie.1))
-        (vertexTwoBlock (G := G) A e.1.2) (complementTwoBlock (G := G) A e.1.2)
+    (σ₁ : Fin d) (τ : VertexComplementPhysicalConfig (V := V) (d := d) e.val.2) :
+    edgeInsertedCoeff (G := G) A e (assembleσ (V := V) (d := d) e.val.2 σ₁ τ) Mᵀ =
+      twoBlockInsertedCoeff (Bond := IncidentEdge G e.val.2)
+        (bondDim := fun ie => Fin (A.bondDim ie.val))
+        (vertexTwoBlock (G := G) A e.val.2) (complementTwoBlock (G := G) A e.val.2)
         (edgeRightIncident (G := G) e) M PUnit.unit PUnit.unit σ₁ τ := by
   classical
   refine (edgeInsertedCoeff_eq_doubled A e _ Mᵀ).trans ?_
-  refine Eq.trans ?_ (twoBlock_lhs_collapsed A e.1.2
+  refine Eq.trans ?_ (twoBlock_lhs_collapsed A e.val.2
     (edgeRightIncident (G := G) e) M σ₁ τ).symm
   change _ = ∑ ζ : VirtualConfig A, ∑ j : Fin (A.bondDim e),
     M j (ζ e) *
-      A.component e.1.2
-        (Function.update (vertexStarLabel (G := G) A e.1.2 ζ)
+      A.component e.val.2
+        (Function.update (vertexStarLabel (G := G) A e.val.2 ζ)
           (edgeRightIncident (G := G) e) j) σ₁ *
-      ∏ w : {w : V // w ≠ e.1.2},
-        A.component w.1 (fun ie => ζ ie.1) (τ w)
+      ∏ w : {w : V // w ≠ e.val.2},
+        A.component w.val (fun ie => ζ ie.val) (τ w)
   conv_rhs => rw [← Fintype.sum_prod_type']
   -- Reindex `(i,k,ζc) ↦ ((split).symm (i,ζc), k)`.
   refine Fintype.sum_equiv
@@ -586,29 +586,29 @@ theorem edgeInsertedCoeff_eq_twoBlock_right (A : Tensor G d) (e : Edge G)
   set ζ := (virtualConfigSplitAt (G := G) A e).symm (i, ζc) with hζ
   have hζe : ζ e = i := by rw [hζ]; exact virtualConfigSplitAt_symm_edge A e (i, ζc)
   change (Mᵀ) i k * ∏ v : V, A.component v (localOfDoubled (G := G) A e i k ζc v)
-        (assembleσ (V := V) (d := d) e.1.2 σ₁ τ v) =
+        (assembleσ (V := V) (d := d) e.val.2 σ₁ τ v) =
       M k (ζ e) *
-        A.component e.1.2 (Function.update (vertexStarLabel (G := G) A e.1.2 ζ)
+        A.component e.val.2 (Function.update (vertexStarLabel (G := G) A e.val.2 ζ)
           (edgeRightIncident (G := G) e) k) σ₁ *
-        ∏ w : {w : V // w ≠ e.1.2}, A.component w.1 (fun ie => ζ ie.1) (τ w)
-  rw [prod_split_off_vertex e.1.2
+        ∏ w : {w : V // w ≠ e.val.2}, A.component w.val (fun ie => ζ ie.val) (τ w)
+  rw [prod_split_off_vertex e.val.2
     (fun v => A.component v (localOfDoubled (G := G) A e i k ζc v)
-      (assembleσ (V := V) (d := d) e.1.2 σ₁ τ v))]
-  rw [show localOfDoubled (G := G) A e i k ζc e.1.2 =
-        Function.update (vertexStarLabel (G := G) A e.1.2 ζ)
+      (assembleσ (V := V) (d := d) e.val.2 σ₁ τ v))]
+  rw [show localOfDoubled (G := G) A e i k ζc e.val.2 =
+        Function.update (vertexStarLabel (G := G) A e.val.2 ζ)
           (edgeRightIncident (G := G) e) k from
     localOfDoubled_eq_update_at_right A e i k ζc]
   rw [assembleσ_self, hζe, Matrix.transpose_apply]
   have hprod :
-      (∏ w : {w : V // w ≠ e.1.2},
-        A.component w.1 (localOfDoubled (G := G) A e i k ζc w.1)
-          (assembleσ (V := V) (d := d) e.1.2 σ₁ τ w.1)) =
-      ∏ w : {w : V // w ≠ e.1.2}, A.component w.1 (fun ie => ζ ie.1) (τ w) := by
+      (∏ w : {w : V // w ≠ e.val.2},
+        A.component w.val (localOfDoubled (G := G) A e i k ζc w.val)
+          (assembleσ (V := V) (d := d) e.val.2 σ₁ τ w.val)) =
+      ∏ w : {w : V // w ≠ e.val.2}, A.component w.val (fun ie => ζ ie.val) (τ w) := by
     refine Finset.prod_congr rfl fun w _ => ?_
-    rw [assembleσ_of_ne e.1.2 σ₁ τ w.2]
+    rw [assembleσ_of_ne e.val.2 σ₁ τ w.property]
     congr 1
     funext je
-    exact localOfDoubled_eq_global_off_right A e i k ζc w.2 je
+    exact localOfDoubled_eq_global_off_right A e i k ζc w.property je
   rw [hprod]
   ring
 
@@ -618,9 +618,9 @@ theorem edgeInsertedCoeff_eq_twoBlock_right (A : Tensor G d) (e : Edge G)
 `Mᵀ` at the right endpoint.  This is the matrix inserted on the full PEPS edge
 that realizes a v-star insertion of `M` at the vertex `v`. -/
 noncomputable def orientedInsert (A : Tensor G d) (v : V) (ie : IncidentEdge G v)
-    (M : Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ) :
-    Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ :=
-  if ie.1.1.1 = v then M else Mᵀ
+    (M : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ) :
+    Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ :=
+  if ie.val.val.1 = v then M else Mᵀ
 
 open scoped Classical in
 /-- **Two-block coefficient identity.** The vertex/complement two-block inserted
@@ -630,13 +630,13 @@ PEPS, transposed at the right endpoint.
 Source: arXiv:1804.04964, Section 3, lines 1205--1210 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem twoBlockInsertedCoeff_eq_edgeInsertedCoeff (A : Tensor G d) (v : V)
-    (ie : IncidentEdge G v) (M : Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+    (ie : IncidentEdge G v) (M : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
     (σ₁ : Fin d) (τ : VertexComplementPhysicalConfig (V := V) (d := d) v) :
     twoBlockInsertedCoeff (Bond := IncidentEdge G v)
-        (bondDim := fun ie => Fin (A.bondDim ie.1))
+        (bondDim := fun ie => Fin (A.bondDim ie.val))
         (vertexTwoBlock (G := G) A v) (complementTwoBlock (G := G) A v)
         ie M PUnit.unit PUnit.unit σ₁ τ =
-      edgeInsertedCoeff (G := G) A ie.1 (assembleσ (V := V) (d := d) v σ₁ τ)
+      edgeInsertedCoeff (G := G) A ie.val (assembleσ (V := V) (d := d) v σ₁ τ)
         (orientedInsert A v ie M) := by
   classical
   obtain ⟨e, hor⟩ := ie
@@ -644,13 +644,13 @@ theorem twoBlockInsertedCoeff_eq_edgeInsertedCoeff (A : Tensor G d) (v : V)
   · -- left endpoint: `e.1.1 = v`
     subst h
     rw [orientedInsert]
-    rw [ite_eq_left (by rfl : (⟨e, Or.inl rfl⟩ : IncidentEdge G e.1.1).1.1.1 = e.1.1)]
+    rw [ite_eq_left (by rfl : (⟨e, Or.inl rfl⟩ : IncidentEdge G e.val.1).val.val.1 = e.val.1)]
     exact (edgeInsertedCoeff_eq_twoBlock_left A e M σ₁ τ).symm
   · -- right endpoint: `e.1.2 = v`
     subst h
     rw [orientedInsert]
-    rw [ite_eq_right (by exact ne_of_lt e.2.1 :
-      ¬ (⟨e, Or.inr rfl⟩ : IncidentEdge G e.1.2).1.1.1 = e.1.2)]
+    rw [ite_eq_right (by exact ne_of_lt e.property.1 :
+      ¬ (⟨e, Or.inr rfl⟩ : IncidentEdge G e.val.2).val.val.1 = e.val.2)]
     exact (edgeInsertedCoeff_eq_twoBlock_right A e M σ₁ τ).symm
 
 /-! ### Bond-dimension reindex and same two-block insertions -/
@@ -663,14 +663,14 @@ theorem localOfDoubled_reindexTensor (B : Tensor G d) {bd : Edge G → ℕ}
     (h : bd = B.bondDim) (e : Edge G)
     (i k : Fin (bd e)) (ζc : EdgeComplementConfig (G := G) (reindexTensor (G := G) B h) e)
     (v : V) (ie : IncidentEdge G v) :
-    Fin.cast (congr_fun h ie.1)
+    Fin.cast (congr_fun h ie.val)
         (localOfDoubled (G := G) (reindexTensor (G := G) B h) e i k ζc v ie) =
       localOfDoubled (G := G) B e (Fin.cast (congr_fun h e) i) (Fin.cast (congr_fun h e) k)
-        (fun f => Fin.cast (congr_fun h f.1) (ζc f)) v ie := by
+        (fun f => Fin.cast (congr_fun h f.val) (ζc f)) v ie := by
   unfold localOfDoubled
-  by_cases hie : ie.1 = e
+  by_cases hie : ie.val = e
   · rw [dite_eq_left hie, dite_eq_left hie]
-    by_cases hv : v = e.1.1 <;>
+    by_cases hv : v = e.val.1 <;>
       simp only [hv, reindexTensor_bondDim, Fin.cast_cast] <;>
       apply Fin.ext <;> rfl
   · rw [dite_eq_right hie, dite_eq_right hie]
@@ -693,7 +693,7 @@ theorem edgeInsertedCoeff_reindexTensor (B : Tensor G d) {bd : Edge G → ℕ}
     ((finCongr (congr_fun h e)).prodCongr
       ((finCongr (congr_fun h e)).prodCongr
         (Equiv.piCongr (Equiv.subtypeEquivRight (fun _ => Iff.rfl))
-          (fun f => finCongr (congr_fun h f.1))))) _ _ (fun x => ?_)
+          (fun f => finCongr (congr_fun h f.val))))) _ _ (fun x => ?_)
   obtain ⟨i, k, ζc⟩ := x
   -- Match the summands.
   simp only [Equiv.prodCongr_apply, finCongr_apply, Prod.map]
@@ -707,7 +707,7 @@ theorem edgeInsertedCoeff_reindexTensor (B : Tensor G d) {bd : Edge G → ℕ}
   refine congrArg (N i k * ·) ?_
   refine Finset.prod_congr rfl fun v _ => ?_
   change B.component v
-      (fun ie => Fin.cast (congr_fun h ie.1)
+      (fun ie => Fin.cast (congr_fun h ie.val)
         (localOfDoubled (G := G) (reindexTensor (G := G) B h) e i k ζc v ie)) (σ v) = _
   congr 1
   funext ie
@@ -728,12 +728,12 @@ second tensor to the first tensor's bond family. -/
 theorem sameTwoBlockInsertions_of_edgeInsertedCoeff_eq (A B : Tensor G d) (v : V)
     (hbd : A.bondDim = B.bondDim)
     (hedge : ∀ (ie : IncidentEdge G v)
-      (N : Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ) (σ : V → Fin d),
-      edgeInsertedCoeff (G := G) A ie.1 σ N =
-        edgeInsertedCoeff (G := G) B ie.1 σ
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.1)) N)) :
+      (N : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ) (σ : V → Fin d),
+      edgeInsertedCoeff (G := G) A ie.val σ N =
+        edgeInsertedCoeff (G := G) B ie.val σ
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.val)) N)) :
     SameTwoBlockInsertions (Bond := IncidentEdge G v)
-      (bondDim := fun ie => Fin (A.bondDim ie.1))
+      (bondDim := fun ie => Fin (A.bondDim ie.val))
       (vertexTwoBlock (G := G) A v)
       (vertexTwoBlock (G := G) (reindexTensor (G := G) B hbd) v)
       (complementTwoBlock (G := G) A v)
@@ -745,7 +745,7 @@ theorem sameTwoBlockInsertions_of_edgeInsertedCoeff_eq (A B : Tensor G d) (v : V
   -- the edge-inserted coefficient of `B` after reindexing.
   refine Eq.trans (hedge ie (orientedInsert A v ie M) (assembleσ (V := V) (d := d) v σ₁ τ)) ?_
   refine Eq.trans
-    (edgeInsertedCoeff_reindexTensor B hbd ie.1 (assembleσ (V := V) (d := d) v σ₁ τ)
+    (edgeInsertedCoeff_reindexTensor B hbd ie.val (assembleσ (V := V) (d := d) v σ₁ τ)
       (orientedInsert A v ie M)).symm ?_
   -- `orientedInsert` of the reindexed tensor agrees with that of `A`.
   have hoI : orientedInsert A v ie M = orientedInsert (reindexTensor (G := G) B hbd) v ie M := rfl

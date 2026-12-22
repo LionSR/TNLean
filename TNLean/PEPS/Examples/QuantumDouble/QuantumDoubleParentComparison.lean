@@ -307,11 +307,6 @@ theorem ker_quantumDoubleKHamiltonianFin_eq_span_commutingClosure :
       have hcomp : (E φ) ∘ e = φ := funext fun x => congrArg φ (e.symm_apply_apply x)
       change (E φ) ∘ e ∈ _
       rwa [hcomp]
-  have hcl (g h : G) :
-      E (torusGClosure (width := width) (height := height)
-          (rightRegularMatrix G) (quantumDoubleKTensor G) g h) =
-        torusGClosure (width := width) (height := height)
-          (rightRegularMatrix G) (quantumDoubleKSiteTensor G) g h := rfl
   rw [hker, ker_quantumDoubleKHamiltonian_eq_span_commutingClosure, LinearMap.map_span,
     ← Set.range_comp]
   rfl

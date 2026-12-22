@@ -313,7 +313,7 @@ local instance : HasSummableGeomSeries
     (EuclideanSpace ℂ (Fin E × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin E × Fin D)) :=
   have : CompleteSpace
       (EuclideanSpace ℂ (Fin E × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin E × Fin D)) :=
-    FiniteDimensional.complete ℂ _
+    FiniteDimensional.completeSpace ℂ _
   inferInstance
 
 omit [DecidableEq α] in
@@ -533,7 +533,7 @@ local instance : HasSummableGeomSeries
     (EuclideanSpace ℂ (Fin E × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin E × Fin D)) :=
   have : CompleteSpace
       (EuclideanSpace ℂ (Fin E × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin E × Fin D)) :=
-    FiniteDimensional.complete ℂ _
+    FiniteDimensional.completeSpace ℂ _
   inferInstance
 
 omit [DecidableEq α] in

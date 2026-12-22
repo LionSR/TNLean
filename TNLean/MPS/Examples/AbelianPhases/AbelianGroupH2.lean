@@ -51,7 +51,7 @@ private theorem exists_unit_sq_eq (z : ℂˣ) : ∃ r : ℂˣ, r * r = z := by
   have hw : w ≠ 0 := Complex.exp_ne_zero _
   refine ⟨Units.mk0 w hw, Units.ext ?_⟩
   change w * w = (z : ℂ)
-  rw [← sq, show w = Complex.exp (Complex.log (z : ℂ) / 2) from rfl, ← Complex.exp_nat_mul]
+  rw [← sq, show w = Complex.exp (Complex.log (z : ℂ) / 2) from rfl, ← Complex.exp_natCast_mul]
   push_cast
   rw [mul_div_cancel₀ _ (by norm_num : (2 : ℂ) ≠ 0), Complex.exp_log z.ne_zero]
 

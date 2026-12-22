@@ -48,14 +48,14 @@ agrees with `ζ₀` on every edge that touches `R` (at least one endpoint in `R`
 and lies outside `S` (both endpoints outside `S`), and `0` otherwise. -/
 noncomputable def rbExposedIndicator (A : Tensor G d) (R S : Finset V)
     (ζ ζ₀ : VirtualConfig A) : ℂ :=
-  if (∀ f : Edge G, (f.1.1 ∈ R ∨ f.1.2 ∈ R) →
-      f.1.1 ∉ S → f.1.2 ∉ S → ζ f = ζ₀ f) then 1 else 0
+  if (∀ f : Edge G, (f.val.1 ∈ R ∨ f.val.2 ∈ R) →
+      f.val.1 ∉ S → f.val.2 ∉ S → ζ f = ζ₀ f) then 1 else 0
 
 /-- The guarded local factor at `w` in the kernel condition: the tensor at `w`
 contracted along the global configuration when `w ∈ R`, and `1` otherwise. -/
 noncomputable def rbFactor (A : Tensor G d) (R : Finset V) (w : V)
     (ζ : VirtualConfig A) (τ : V → Fin d) : ℂ :=
-  if w ∈ R then A.component w (fun ie => ζ ie.1) (τ w) else 1
+  if w ∈ R then A.component w (fun ie => ζ ie.val) (τ w) else 1
 
 /-- The kernel condition at stage `S` for the coefficient family `c`. -/
 noncomputable def regionKernelCondition (A : Tensor G d) (R : Finset V)
@@ -74,8 +74,8 @@ variable (A : Tensor G d) (R : Finset V)
 `j` is removed from `S`. Only edges touching `R` are constrained. -/
 noncomputable def rbExtraIndicator (S : Finset V) (j : V)
     (ζ ζ₀ : VirtualConfig A) : ℂ :=
-  if (∀ f : Edge G, (f.1.1 ∈ R ∨ f.1.2 ∈ R) → (f.1.1 = j ∨ f.1.2 = j) →
-      f.1.1 ∉ S.erase j → f.1.2 ∉ S.erase j → ζ f = ζ₀ f) then 1 else 0
+  if (∀ f : Edge G, (f.val.1 ∈ R ∨ f.val.2 ∈ R) → (f.val.1 = j ∨ f.val.2 = j) →
+      f.val.1 ∉ S.erase j → f.val.2 ∉ S.erase j → ζ f = ζ₀ f) then 1 else 0
 
 /-- Removing `j` from `S` factors the exposed indicator into the `S`-indicator
 and the extra-agreement indicator on the `j`-incident edges. -/
@@ -85,33 +85,33 @@ theorem rbExposedIndicator_erase (S : Finset V) (j : V) (ζ ζ₀ : VirtualConfi
         rbExtraIndicator (G := G) A R S j ζ ζ₀ := by
   classical
   unfold rbExposedIndicator rbExtraIndicator
-  by_cases hAll : ∀ f : Edge G, (f.1.1 ∈ R ∨ f.1.2 ∈ R) →
-      f.1.1 ∉ S.erase j → f.1.2 ∉ S.erase j → ζ f = ζ₀ f
+  by_cases hAll : ∀ f : Edge G, (f.val.1 ∈ R ∨ f.val.2 ∈ R) →
+      f.val.1 ∉ S.erase j → f.val.2 ∉ S.erase j → ζ f = ζ₀ f
   · rw [ite_eq_left hAll]
-    have hS : ∀ f : Edge G, (f.1.1 ∈ R ∨ f.1.2 ∈ R) →
-        f.1.1 ∉ S → f.1.2 ∉ S → ζ f = ζ₀ f := by
+    have hS : ∀ f : Edge G, (f.val.1 ∈ R ∨ f.val.2 ∈ R) →
+        f.val.1 ∉ S → f.val.2 ∉ S → ζ f = ζ₀ f := by
       intro f hR hf1 hf2
       exact hAll f hR
         (fun h => hf1 (Finset.mem_of_mem_erase h))
         (fun h => hf2 (Finset.mem_of_mem_erase h))
-    have hE : ∀ f : Edge G, (f.1.1 ∈ R ∨ f.1.2 ∈ R) → (f.1.1 = j ∨ f.1.2 = j) →
-        f.1.1 ∉ S.erase j → f.1.2 ∉ S.erase j → ζ f = ζ₀ f := by
+    have hE : ∀ f : Edge G, (f.val.1 ∈ R ∨ f.val.2 ∈ R) → (f.val.1 = j ∨ f.val.2 = j) →
+        f.val.1 ∉ S.erase j → f.val.2 ∉ S.erase j → ζ f = ζ₀ f := by
       intro f hR _ hf1 hf2
       exact hAll f hR hf1 hf2
     rw [ite_eq_left hS, ite_eq_left hE, one_mul]
   · rw [ite_eq_right hAll]
-    by_cases hS : ∀ f : Edge G, (f.1.1 ∈ R ∨ f.1.2 ∈ R) →
-        f.1.1 ∉ S → f.1.2 ∉ S → ζ f = ζ₀ f
+    by_cases hS : ∀ f : Edge G, (f.val.1 ∈ R ∨ f.val.2 ∈ R) →
+        f.val.1 ∉ S → f.val.2 ∉ S → ζ f = ζ₀ f
     · rw [ite_eq_left hS, one_mul, ite_eq_right]
       intro hE
       apply hAll
       intro f hR hf1 hf2
-      by_cases hj1 : f.1.1 = j
+      by_cases hj1 : f.val.1 = j
       · exact hE f hR (Or.inl hj1) hf1 hf2
-      · by_cases hj2 : f.1.2 = j
+      · by_cases hj2 : f.val.2 = j
         · exact hE f hR (Or.inr hj2) hf1 hf2
-        · have h1 : f.1.1 ∉ S := fun h => hf1 (Finset.mem_erase.mpr ⟨hj1, h⟩)
-          have h2 : f.1.2 ∉ S := fun h => hf2 (Finset.mem_erase.mpr ⟨hj2, h⟩)
+        · have h1 : f.val.1 ∉ S := fun h => hf1 (Finset.mem_erase.mpr ⟨hj1, h⟩)
+          have h2 : f.val.2 ∉ S := fun h => hf2 (Finset.mem_erase.mpr ⟨hj2, h⟩)
           exact hS f hR h1 h2
     · rw [ite_eq_right hS, zero_mul]
 
@@ -119,8 +119,8 @@ theorem rbExposedIndicator_erase (S : Finset V) (j : V) (ζ ζ₀ : VirtualConfi
 configuration `η` at `j`. -/
 noncomputable def rbExtraIndicatorη (S : Finset V) {j : V}
     (η : LocalVirtualConfig A j) (ζ₀ : VirtualConfig A) : ℂ :=
-  if (∀ f : Edge G, (f.1.1 ∈ R ∨ f.1.2 ∈ R) → (h : f.1.1 = j ∨ f.1.2 = j) →
-      f.1.1 ∉ S.erase j → f.1.2 ∉ S.erase j →
+  if (∀ f : Edge G, (f.val.1 ∈ R ∨ f.val.2 ∈ R) → (h : f.val.1 = j ∨ f.val.2 = j) →
+      f.val.1 ∉ S.erase j → f.val.2 ∉ S.erase j →
         η ⟨f, h⟩ = ζ₀ f) then 1 else 0
 
 /-- After splitting a virtual boundary configuration into the labels incident to
@@ -128,13 +128,13 @@ noncomputable def rbExtraIndicatorη (S : Finset V) {j : V}
 is determined only by the incident labels. -/
 theorem rbExtraIndicator_split (S : Finset V) {j : V}
     (η : LocalVirtualConfig A j)
-    (r : (f : {f : Edge G // ¬ IsIncidentEdge (G := G) j f}) → Fin (A.bondDim f.1))
+    (r : (f : {f : Edge G // ¬ IsIncidentEdge (G := G) j f}) → Fin (A.bondDim f.val))
     (ζ₀ : VirtualConfig A) :
     rbExtraIndicator (G := G) A R S j ((vertexConfigSplitAt (G := G) A j).symm (η, r)) ζ₀ =
       rbExtraIndicatorη (G := G) A R S η ζ₀ := by
   classical
   unfold rbExtraIndicator rbExtraIndicatorη
-  have hval : ∀ (f : Edge G) (hinc : f.1.1 = j ∨ f.1.2 = j),
+  have hval : ∀ (f : Edge G) (hinc : f.val.1 = j ∨ f.val.2 = j),
       (vertexConfigSplitAt (G := G) A j).symm (η, r) f = η ⟨f, hinc⟩ := by
     intro f hinc
     have hIs : IsIncidentEdge (G := G) j f := hinc
@@ -156,7 +156,7 @@ omit [Fintype V] in
 at `j` evaluated on the local virtual configuration `η`. -/
 theorem rbFactor_split_mid {j : V} (hjR : j ∈ R)
     (η : LocalVirtualConfig A j)
-    (r : (f : {f : Edge G // ¬ IsIncidentEdge (G := G) j f}) → Fin (A.bondDim f.1))
+    (r : (f : {f : Edge G // ¬ IsIncidentEdge (G := G) j f}) → Fin (A.bondDim f.val))
     (τ : V → Fin d) :
     rbFactor (G := G) A R j ((vertexConfigSplitAt (G := G) A j).symm (η, r)) τ =
       A.component j η (τ j) := by
@@ -172,7 +172,7 @@ theorem rbFactor_split_mid {j : V} (hjR : j ∈ R)
 noncomputable def rbMarginal
     (c : RegionBoundaryConfig (G := G) A R →₀ ℂ) (S : Finset V) (j : V)
     (ζ₀ : VirtualConfig A) (τ : V → Fin d) (η : LocalVirtualConfig A j) : ℂ :=
-  ∑ r : (f : {f : Edge G // ¬ IsIncidentEdge (G := G) j f}) → Fin (A.bondDim f.1),
+  ∑ r : (f : {f : Edge G // ¬ IsIncidentEdge (G := G) j f}) → Fin (A.bondDim f.val),
     rbExposedIndicator (G := G) A R S ((vertexConfigSplitAt (G := G) A j).symm (η, r)) ζ₀ *
       c (regionBoundaryLabel (G := G) A R ((vertexConfigSplitAt (G := G) A j).symm (η, r))) *
       ∏ w ∈ S.erase j, rbFactor (G := G) A R w
@@ -286,26 +286,26 @@ theorem regionBoundaryLabel_regionBoundaryWitness (hpos : ∀ f : Edge G, 0 < A.
     (ρ : RegionBoundaryConfig (G := G) A R) :
     regionBoundaryLabel (G := G) A R (regionBoundaryWitness (G := G) A R hpos ρ) = ρ := by
   funext f
-  change regionBoundaryWitness (G := G) A R hpos ρ f.1 = ρ f
-  have h : ManyBody.IsRegionBoundaryEdge (G := G) R f.1 := f.2
+  change regionBoundaryWitness (G := G) A R hpos ρ f.val = ρ f
+  have h : ManyBody.IsRegionBoundaryEdge (G := G) R f.val := f.property
   rw [regionBoundaryWitness, dite_eq_left h]
 
 /-- An edge touches `R` when at least one of its endpoints lies in `R`. The edges
 touching `R` are the crossing edges together with the internal edges of `R`. -/
 def IsTouchingEdge (R : Finset V) (f : Edge G) : Prop :=
-  f.1.1 ∈ R ∨ f.1.2 ∈ R
+  f.val.1 ∈ R ∨ f.val.2 ∈ R
 
 instance (R : Finset V) (f : Edge G) : Decidable (IsTouchingEdge (G := G) R f) := by
   unfold IsTouchingEdge; infer_instance
 
 /-- Labels on the edges touching `R`. The terminal kernel condition fixes these. -/
 abbrev TouchConfig (A : Tensor G d) (R : Finset V) : Type _ :=
-  (f : {f : Edge G // IsTouchingEdge (G := G) R f}) → Fin (A.bondDim f.1)
+  (f : {f : Edge G // IsTouchingEdge (G := G) R f}) → Fin (A.bondDim f.val)
 
 /-- Labels on the edges entirely outside `R` (neither endpoint in `R`). The
 terminal kernel condition leaves these free. -/
 abbrev ExteriorConfig (A : Tensor G d) (R : Finset V) : Type _ :=
-  (f : {f : Edge G // ¬ IsTouchingEdge (G := G) R f}) → Fin (A.bondDim f.1)
+  (f : {f : Edge G // ¬ IsTouchingEdge (G := G) R f}) → Fin (A.bondDim f.val)
 
 /-- A global virtual configuration is the labels on the edges touching `R`
 together with the labels on the edges entirely outside `R`. -/
@@ -318,8 +318,8 @@ omit [Fintype V] in
 @[simp] theorem regionTouchSplit_symm_apply_touch (A : Tensor G d) (R : Finset V)
     (t : TouchConfig (G := G) A R) (x : ExteriorConfig (G := G) A R)
     (f : {f : Edge G // IsTouchingEdge (G := G) R f}) :
-    (regionTouchSplit (G := G) A R).symm (t, x) f.1 = t f := by
-  rw [regionTouchSplit, Equiv.piEquivPiSubtypeProd_symm_apply, dite_eq_left f.2]
+    (regionTouchSplit (G := G) A R).symm (t, x) f.val = t f := by
+  rw [regionTouchSplit, Equiv.piEquivPiSubtypeProd_symm_apply, dite_eq_left f.property]
 
 omit [Fintype V] in
 /-- The boundary label of a split configuration depends only on the touching
@@ -329,11 +329,12 @@ theorem regionBoundaryLabel_regionTouchSplit_symm (A : Tensor G d) (R : Finset V
     regionBoundaryLabel (G := G) A R ((regionTouchSplit (G := G) A R).symm (t, x)) =
       regionBoundaryLabel (G := G) A R ((regionTouchSplit (G := G) A R).symm (t, x')) := by
   funext f
-  have ht : IsTouchingEdge (G := G) R f.1 := ManyBody.isRegionBoundaryEdge_touches (G := G) R f.2
-  change (regionTouchSplit (G := G) A R).symm (t, x) f.1 =
-    (regionTouchSplit (G := G) A R).symm (t, x') f.1
-  rw [regionTouchSplit_symm_apply_touch (G := G) A R t x ⟨f.1, ht⟩,
-    regionTouchSplit_symm_apply_touch (G := G) A R t x' ⟨f.1, ht⟩]
+  have ht : IsTouchingEdge (G := G) R f.val := ManyBody.isRegionBoundaryEdge_touches (G :=
+      G) R f.property
+  change (regionTouchSplit (G := G) A R).symm (t, x) f.val =
+    (regionTouchSplit (G := G) A R).symm (t, x') f.val
+  rw [regionTouchSplit_symm_apply_touch (G := G) A R t x ⟨f.val, ht⟩,
+    regionTouchSplit_symm_apply_touch (G := G) A R t x' ⟨f.val, ht⟩]
 
 /-- The kernel condition at the empty region forces the coefficient family to
 vanish.
@@ -353,7 +354,7 @@ theorem regionKernelCondition_empty_eq_zero (hA : IsVertexInjective A)
     rcases isEmpty_or_nonempty V with hV | hV
     · exact ⟨fun v => (hV.false v).elim⟩
     · obtain ⟨v⟩ := hV
-      obtain ⟨η₀⟩ : Nonempty (LocalVirtualConfig A v) := ⟨fun ie => ⟨0, hpos ie.1⟩⟩
+      obtain ⟨η₀⟩ : Nonempty (LocalVirtualConfig A v) := ⟨fun ie => ⟨0, hpos ie.val⟩⟩
       have hnz : A.component v η₀ ≠ 0 := (hA v).ne_zero η₀
       obtain ⟨τ0⟩ : Nonempty (Fin d) := by
         by_contra hc
@@ -363,7 +364,7 @@ theorem regionKernelCondition_empty_eq_zero (hA : IsVertexInjective A)
   obtain ⟨τ⟩ := hτ
   ext ρ
   set W := regionBoundaryWitness (G := G) A R hpos ρ with hW
-  set tW : TouchConfig (G := G) A R := fun f => W f.1 with htW
+  set tW : TouchConfig (G := G) A R := fun f => W f.val with htW
   have hKρ := hK W τ
   -- The product over the empty region is `1`.
   have hKρ' : (∑ ζ : VirtualConfig A,
@@ -388,8 +389,8 @@ theorem regionKernelCondition_empty_eq_zero (hA : IsVertexInjective A)
     constructor
     · intro h
       funext f
-      have ht : IsTouchingEdge (G := G) R f.1 := f.2
-      have := h f.1 ht (by simp) (by simp)
+      have ht : IsTouchingEdge (G := G) R f.val := f.property
+      have := h f.val ht (by simp) (by simp)
       rwa [regionTouchSplit_symm_apply_touch (G := G) A R t x f] at this
     · intro h f hf _ _
       have ht : IsTouchingEdge (G := G) R f := hf
@@ -401,15 +402,15 @@ theorem regionKernelCondition_empty_eq_zero (hA : IsVertexInjective A)
           ((regionTouchSplit (G := G) A R).symm (tW, x)) = ρ := by
     intro x
     rw [regionBoundaryLabel_regionTouchSplit_symm (G := G) A R tW x
-      (fun f => ⟨0, hpos f.1⟩)]
+      (fun f => ⟨0, hpos f.val⟩)]
     have hWlabel : regionBoundaryLabel (G := G) A R W = ρ :=
       regionBoundaryLabel_regionBoundaryWitness (G := G) A R hpos ρ
     rw [← hWlabel]
     funext f
-    have ht : IsTouchingEdge (G := G) R f.1 :=
-      ManyBody.isRegionBoundaryEdge_touches (G := G) R f.2
-    change (regionTouchSplit (G := G) A R).symm (tW, _) f.1 = W f.1
-    rw [regionTouchSplit_symm_apply_touch (G := G) A R tW _ ⟨f.1, ht⟩]
+    have ht : IsTouchingEdge (G := G) R f.val :=
+      ManyBody.isRegionBoundaryEdge_touches (G := G) R f.property
+    change (regionTouchSplit (G := G) A R).symm (tW, _) f.val = W f.val
+    rw [regionTouchSplit_symm_apply_touch (G := G) A R tW _ ⟨f.val, ht⟩]
   -- Carry out the inner exterior sum to expose the multiplicity.
   simp_rw [hExp] at hKρ'
   -- Factor the configuration-independent indicator out of the inner sum.
@@ -442,7 +443,7 @@ theorem regionKernelCondition_empty_eq_zero (hA : IsVertexInjective A)
   rw [Finset.sum_const, nsmul_eq_mul] at hKρ'
   -- The multiplicity is a positive natural number, hence nonzero in `ℂ`.
   have hcard : (Finset.univ : Finset (ExteriorConfig (G := G) A R)).Nonempty :=
-    ⟨fun f => ⟨0, hpos f.1⟩, Finset.mem_univ _⟩
+    ⟨fun f => ⟨0, hpos f.val⟩, Finset.mem_univ _⟩
   have hmul : ((Finset.univ : Finset (ExteriorConfig (G := G) A R)).card : ℂ) ≠ 0 := by
     rw [Ne, Nat.cast_eq_zero]
     exact Finset.card_ne_zero_of_mem hcard.choose_spec
@@ -457,7 +458,7 @@ theorem regionKernelCondition_empty_eq_zero (hA : IsVertexInjective A)
 /-- Restrict a global physical configuration to the region `R`. -/
 def regionPhysicalConfigOf (R : Finset V) (τ : V → Fin d) :
     RegionPhysicalConfig (V := V) (d := d) R :=
-  fun w => τ w.1
+  fun w => τ w.val
 
 /-- At the full region `R`, the exposed indicator is identically `1`: no edge
 touches `R` while having both endpoints outside `R`. -/
@@ -476,14 +477,14 @@ omit [Fintype V] in
 family product. -/
 theorem rbProd_eq_family_prod (ζ : VirtualConfig A) (τ : V → Fin d) :
     (∏ w ∈ R, rbFactor (G := G) A R w ζ τ) =
-      ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1) (τ w.1) := by
+      ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (τ w.val) := by
   classical
   rw [Finset.prod_subtype (F := inferInstance) (s := R) (p := fun w => w ∈ R)
     (h := by intro w; rfl) (f := fun w => rbFactor (G := G) A R w ζ τ)]
   refine Finset.prod_congr rfl ?_
   intro w _
   unfold rbFactor
-  rw [ite_eq_left w.2]
+  rw [ite_eq_left w.property]
 
 /-- The blocked-region family as a fibered sum over global configurations with a
 given boundary label. -/
@@ -493,7 +494,7 @@ theorem regionBlockedTensorFamily_eq_fiber_sum
         (regionPhysicalConfigOf (V := V) (d := d) R τ) =
       ∑ ζ ∈ Finset.univ.filter
           (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = ρ),
-        ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1) (τ w.1) := by
+        ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (τ w.val) := by
   rfl
 
 /-- A vanishing linear combination of the blocked-region family gives the kernel
@@ -509,7 +510,7 @@ theorem region_initial_kernelCondition (c : RegionBoundaryConfig (G := G) A R �
           ∏ w ∈ R, rbFactor (G := G) A R w ζ τ) =
       ∑ ζ : VirtualConfig A,
         c (regionBoundaryLabel (G := G) A R ζ) *
-          ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1) (τ w.1) := by
+          ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (τ w.val) := by
     refine Finset.sum_congr rfl ?_
     intro ζ _
     rw [rbExposedIndicator_full A R ζ ζ₀, one_mul, rbProd_eq_family_prod A R ζ τ]
@@ -517,12 +518,12 @@ theorem region_initial_kernelCondition (c : RegionBoundaryConfig (G := G) A R �
   rw [← Finset.sum_fiberwise Finset.univ
       (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ)
       (fun ζ => c (regionBoundaryLabel (G := G) A R ζ) *
-        ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1) (τ w.1))]
+        ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (τ w.val))]
   have hfib : ∀ ρ : RegionBoundaryConfig (G := G) A R,
       (∑ ζ ∈ Finset.univ.filter
           (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = ρ),
         c (regionBoundaryLabel (G := G) A R ζ) *
-          ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1) (τ w.1)) =
+          ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (τ w.val)) =
         c ρ * regionBlockedTensorFamily (G := G) A R ρ
           (regionPhysicalConfigOf (V := V) (d := d) R τ) := by
     intro ρ

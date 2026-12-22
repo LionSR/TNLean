@@ -248,7 +248,7 @@ def qutritLeftConfigurationEquiv (N : ℕ) :
     (ManyBody.RegionConfig (fun _ ↦ Fin 3) (interval (N + N) 0 N)) ≃
       (Fin N → Fin 3) where
   toFun a i := a ⟨Fin.castAdd N i, mem_interval.mpr ⟨Nat.zero_le _, i.isLt⟩⟩
-  invFun a v := a ⟨v.1.val, (mem_interval.mp v.2).2⟩
+  invFun a v := a ⟨v.val.val, (mem_interval.mp v.property).2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -259,9 +259,10 @@ def qutritRightConfigurationEquiv (N : ℕ) :
   toFun a i := a ⟨Fin.natAdd N i, by
     simpa only [mem_interval, Fin.val_natAdd, not_lt, Nat.zero_le,
         true_and] using Nat.le_add_right N i.val⟩
-  invFun a v := a ⟨v.1.val - N, by omega⟩
+  invFun a v := a ⟨v.val.val - N, by omega⟩
   left_inv a := funext fun v ↦ congrArg a (Subtype.ext (Fin.ext
-    (Nat.add_sub_of_le (Nat.le_of_not_lt (fun h ↦ v.2 (mem_interval.mpr ⟨Nat.zero_le _, h⟩))))))
+    (Nat.add_sub_of_le (Nat.le_of_not_lt (fun h ↦
+      v.property (mem_interval.mpr ⟨Nat.zero_le _, h⟩))))))
   right_inv a := funext fun i ↦ congrArg a (Fin.ext (Nat.add_sub_cancel_left N i.val))
 
 /-- The numbered half-chain coordinates agree with the native middle-cut decomposition. -/

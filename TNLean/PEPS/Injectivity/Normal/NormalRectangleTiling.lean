@@ -74,7 +74,7 @@ theorem contiguousRectangle_eq_biUnion_two_by_three
     Finset.mem_range]
   constructor
   · rintro ⟨hx0, hx1, hy0, hy1⟩
-    refine ⟨(min (v.1.1 - xStart) (xLen - 2), min (v.2.1 - yStart) (yLen - 3)), ⟨?_, ?_⟩, ?_⟩
+    refine ⟨(min (v.1.val - xStart) (xLen - 2), min (v.2.val - yStart) (yLen - 3)), ⟨?_, ?_⟩, ?_⟩
     · omega
     · omega
     · omega
@@ -125,7 +125,7 @@ theorem contiguousRectangle_eq_biUnion_three_by_two
     Finset.mem_range]
   constructor
   · rintro ⟨hx0, hx1, hy0, hy1⟩
-    refine ⟨(min (v.1.1 - xStart) (xLen - 3), min (v.2.1 - yStart) (yLen - 2)), ⟨?_, ?_⟩, ?_⟩
+    refine ⟨(min (v.1.val - xStart) (xLen - 3), min (v.2.val - yStart) (yLen - 2)), ⟨?_, ?_⟩, ?_⟩
     · omega
     · omega
     · omega
@@ -207,20 +207,20 @@ theorem normalSquareEdgeComplementRegion_eq_biUnion_interiorPieces {width height
   ext v
   simp only [mem_normalSquareEdgeComplementRegion, mem_normalSquareRegionTHole, not_or, not_and,
     not_lt, Finset.mem_biUnion, Finset.mem_univ, true_and]
-  have hvx : v.1.1 < width := v.1.2
-  have hvy : v.2.1 < height := v.2.2
+  have hvx : v.1.val < width := v.1.isLt
+  have hvy : v.2.val < height := v.2.isLt
   constructor
   · intro hv
-    by_cases hb : v.2.1 < y0 + 1
+    by_cases hb : v.2.val < y0 + 1
     · exact ⟨0, by simp [interiorEdgeComplementPiece]; omega⟩
-    by_cases ht : y0 + 5 ≤ v.2.1
+    by_cases ht : y0 + 5 ≤ v.2.val
     · exact ⟨1, by simp [interiorEdgeComplementPiece]; omega⟩
-    by_cases hl : v.1.1 < x0
+    by_cases hl : v.1.val < x0
     · exact ⟨2, by simp [interiorEdgeComplementPiece]; omega⟩
-    by_cases hr : x0 + 5 ≤ v.1.1
+    by_cases hr : x0 + 5 ≤ v.1.val
     · exact ⟨3, by simp [interiorEdgeComplementPiece]; omega⟩
     -- now v is inside the bounding box of the hole
-    by_cases hf1 : v.1.1 < x0 + 2
+    by_cases hf1 : v.1.val < x0 + 2
     · exact ⟨4, by simp [interiorEdgeComplementPiece]; omega⟩
     · exact ⟨5, by simp [interiorEdgeComplementPiece]; omega⟩
   · rintro ⟨i, hi⟩
@@ -310,20 +310,20 @@ theorem normalSquareVerticalEdgeComplementRegion_eq_biUnion_interiorPieces {widt
   simp only [normalSquareVerticalEdgeComplementRegion, mem_regionComplement, Finset.mem_union,
     mem_squareLatticeContiguousRectangle, not_or, not_and, not_lt, Finset.mem_biUnion,
     Finset.mem_univ, true_and]
-  have hvx : v.1.1 < width := v.1.2
-  have hvy : v.2.1 < height := v.2.2
+  have hvx : v.1.val < width := v.1.isLt
+  have hvy : v.2.val < height := v.2.isLt
   constructor
   · intro hv
-    by_cases hb : v.2.1 < y0
+    by_cases hb : v.2.val < y0
     · exact ⟨0, by simp [interiorVerticalEdgeComplementPiece]; omega⟩
-    by_cases ht : y0 + 5 ≤ v.2.1
+    by_cases ht : y0 + 5 ≤ v.2.val
     · exact ⟨1, by simp [interiorVerticalEdgeComplementPiece]; omega⟩
-    by_cases hl : v.1.1 < x0 + 1
+    by_cases hl : v.1.val < x0 + 1
     · exact ⟨2, by simp [interiorVerticalEdgeComplementPiece]; omega⟩
-    by_cases hr : x0 + 5 ≤ v.1.1
+    by_cases hr : x0 + 5 ≤ v.1.val
     · exact ⟨3, by simp [interiorVerticalEdgeComplementPiece]; omega⟩
     -- inside the bounding box of the rotated hole
-    by_cases hf1 : v.2.1 < y0 + 2
+    by_cases hf1 : v.2.val < y0 + 2
     · exact ⟨4, by simp [interiorVerticalEdgeComplementPiece]; omega⟩
     · exact ⟨5, by simp [interiorVerticalEdgeComplementPiece]; omega⟩
   · rintro ⟨i, hi⟩

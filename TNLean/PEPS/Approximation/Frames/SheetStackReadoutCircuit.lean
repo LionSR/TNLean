@@ -112,12 +112,12 @@ def physEquiv (M : Frame pos q Party) (hinj : Function.Injective M.owner)
   if h : p ∈ Set.range M.owner then
     haveI : Unique {v // v ∈ blockPreimage M.owner {p}} :=
       { default := ⟨h.choose, (mem_blockPreimage_singleton _).mpr h.choose_spec⟩
-        uniq := fun v ↦ Subtype.ext (hinj (((mem_blockPreimage_singleton _).mp v.2).trans
+        uniq := fun v ↦ Subtype.ext (hinj (((mem_blockPreimage_singleton _).mp v.property).trans
           h.choose_spec.symm)) }
     (Equiv.funUnique _ (Fin q)).trans (finCongr (by rw [← h.choose_spec, hd]))
   else
     haveI : IsEmpty {v // v ∈ blockPreimage M.owner {p}} :=
-      ⟨fun v ↦ h ⟨v, (mem_blockPreimage_singleton _).mp v.2⟩⟩
+      ⟨fun v ↦ h ⟨v, (mem_blockPreimage_singleton _).mp v.property⟩⟩
     (Equiv.ofUnique _ (Fin 1)).trans (finCongr (hd1 p h).symm)
 
 /-- The physical register of the party of a site is the raw configuration of the site. -/

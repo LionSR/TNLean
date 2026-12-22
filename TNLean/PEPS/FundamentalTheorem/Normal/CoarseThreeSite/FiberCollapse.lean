@@ -142,12 +142,12 @@ into matching the corresponding crossing label against the bond model. -/
 /-- The crossing label of a global virtual configuration on the region pair `R, R'`:
 its values on the edges crossing between the two regions. -/
 def crossingLabel (A : Tensor G d) (R R' : Finset V) (ζ : VirtualConfig A) :
-    CrossingConfig (G := G) A R R' := fun g => ζ g.1
+    CrossingConfig (G := G) A R R' := fun g => ζ g.val
 
 omit [DecidableEq V] [Fintype V] in
 @[simp] theorem crossingLabel_apply (A : Tensor G d) (R R' : Finset V) (ζ : VirtualConfig A)
     (g : {g : Edge G // IsCrossingEdge (G := G) A R R' g}) :
-    crossingLabel (G := G) A R R' ζ g = ζ g.1 := rfl
+    crossingLabel (G := G) A R R' ζ g = ζ g.val := rfl
 
 omit [Fintype V] [DecidableEq V] in
 /-- An edge crossing between `R` and `R''` does not also cross between `R` and `R'`
@@ -171,98 +171,98 @@ bond model reads `η`'s `r-b` super-bond as the global configuration's red-to-bl
 crossing label. -/
 theorem bondModel_rb_eq_of_legEquivRed_eq (hP : F.frame.IsPartition)
     (η : VirtualConfig (F.frame.coarseTensor)) (ζr : VirtualConfig A)
-    (h : F.frame.legEquivRed (fun ie => η ie.1) = regionBoundaryLabel (G := G) A F.frame.red ζr) :
+    (h : F.frame.legEquivRed (fun ie => η ie.val) = regionBoundaryLabel (G := G) A F.frame.red ζr) :
     F.bondModel coarseEdgeRB (η coarseEdgeRB) =
         crossingLabel (G := G) A F.frame.red F.frame.blue ζr := by
   funext g
-  have hcross : IsCrossingEdge (G := G) A F.frame.red F.frame.blue g.1 := g.2
-  have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) F.frame.red g.1 := hcross.1
-  have hkey := congrFun h ⟨g.1, hbdry⟩
-  rw [F.legEquivRed_apply_eq hP η ⟨g.1, hbdry⟩, dite_eq_left hcross] at hkey
+  have hcross : IsCrossingEdge (G := G) A F.frame.red F.frame.blue g.val := g.property
+  have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) F.frame.red g.val := hcross.1
+  have hkey := congrFun h ⟨g.val, hbdry⟩
+  rw [F.legEquivRed_apply_eq hP η ⟨g.val, hbdry⟩, dite_eq_left hcross] at hkey
   simp only [regionBoundaryLabel_apply] at hkey
   exact hkey
 
 /-- **Red boundary match, `r-c` super-bond.** -/
 theorem bondModel_rc_eq_of_legEquivRed_eq (hP : F.frame.IsPartition)
     (η : VirtualConfig (F.frame.coarseTensor)) (ζr : VirtualConfig A)
-    (h : F.frame.legEquivRed (fun ie => η ie.1) = regionBoundaryLabel (G := G) A F.frame.red ζr) :
+    (h : F.frame.legEquivRed (fun ie => η ie.val) = regionBoundaryLabel (G := G) A F.frame.red ζr) :
     F.bondModel coarseEdgeRC (η coarseEdgeRC) =
         crossingLabel (G := G) A F.frame.red F.frame.complement ζr := by
   funext g
-  have hcross : IsCrossingEdge (G := G) A F.frame.red F.frame.complement g.1 := g.2
-  have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) F.frame.red g.1 := hcross.1
+  have hcross : IsCrossingEdge (G := G) A F.frame.red F.frame.complement g.val := g.property
+  have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) F.frame.red g.val := hcross.1
   -- This edge crosses to the complement, not to blue, so the dichotomy resolves right.
-  have hnb : ¬ IsCrossingEdge (G := G) A F.frame.red F.frame.blue g.1 :=
+  have hnb : ¬ IsCrossingEdge (G := G) A F.frame.red F.frame.blue g.val :=
     not_crossing_of_crossing_disjoint (A := A) hP.red_disjoint_blue
       hP.red_disjoint_complement hP.blue_disjoint_complement hcross
-  have hkey := congrFun h ⟨g.1, hbdry⟩
-  rw [F.legEquivRed_apply_eq hP η ⟨g.1, hbdry⟩, dite_eq_right hnb] at hkey
+  have hkey := congrFun h ⟨g.val, hbdry⟩
+  rw [F.legEquivRed_apply_eq hP η ⟨g.val, hbdry⟩, dite_eq_right hnb] at hkey
   simp only [regionBoundaryLabel_apply] at hkey
   exact hkey
 
 /-- **Blue boundary match, `r-b` super-bond.** -/
 theorem bondModel_rb_eq_of_legEquivBlue_eq (hP : F.frame.IsPartition)
     (η : VirtualConfig (F.frame.coarseTensor)) (ζb : VirtualConfig A)
-    (h : F.frame.legEquivBlue (fun ie => η ie.1) =
+    (h : F.frame.legEquivBlue (fun ie => η ie.val) =
       regionBoundaryLabel (G := G) A F.frame.blue ζb) :
     F.bondModel coarseEdgeRB (η coarseEdgeRB) =
-        (fun g => ζb g.1 : CrossingConfig (G := G) A F.frame.red F.frame.blue) := by
+        (fun g => ζb g.val : CrossingConfig (G := G) A F.frame.red F.frame.blue) := by
   funext g
-  have hcross : IsCrossingEdge (G := G) A F.frame.red F.frame.blue g.1 := g.2
-  have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) F.frame.blue g.1 := hcross.2
-  have hkey := congrFun h ⟨g.1, hbdry⟩
-  rw [F.legEquivBlue_apply_eq hP η ⟨g.1, hbdry⟩, dite_eq_left hcross] at hkey
+  have hcross : IsCrossingEdge (G := G) A F.frame.red F.frame.blue g.val := g.property
+  have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) F.frame.blue g.val := hcross.2
+  have hkey := congrFun h ⟨g.val, hbdry⟩
+  rw [F.legEquivBlue_apply_eq hP η ⟨g.val, hbdry⟩, dite_eq_left hcross] at hkey
   simp only [regionBoundaryLabel_apply] at hkey
   exact hkey
 
 /-- **Blue boundary match, `b-c` super-bond.** -/
 theorem bondModel_bc_eq_of_legEquivBlue_eq (hP : F.frame.IsPartition)
     (η : VirtualConfig (F.frame.coarseTensor)) (ζb : VirtualConfig A)
-    (h : F.frame.legEquivBlue (fun ie => η ie.1) =
+    (h : F.frame.legEquivBlue (fun ie => η ie.val) =
       regionBoundaryLabel (G := G) A F.frame.blue ζb) :
     F.bondModel coarseEdgeBC (η coarseEdgeBC) =
         crossingLabel (G := G) A F.frame.blue F.frame.complement ζb := by
   funext g
-  have hcross : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement g.1 := g.2
-  have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) F.frame.blue g.1 := hcross.1
-  have hnb : ¬ IsCrossingEdge (G := G) A F.frame.red F.frame.blue g.1 := fun hbad =>
+  have hcross : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement g.val := g.property
+  have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) F.frame.blue g.val := hcross.1
+  have hnb : ¬ IsCrossingEdge (G := G) A F.frame.red F.frame.blue g.val := fun hbad =>
     not_crossing_of_crossing_disjoint (A := A) hP.red_disjoint_blue.symm
       hP.blue_disjoint_complement hP.red_disjoint_complement hcross hbad.symm
-  have hkey := congrFun h ⟨g.1, hbdry⟩
-  rw [F.legEquivBlue_apply_eq hP η ⟨g.1, hbdry⟩, dite_eq_right hnb] at hkey
+  have hkey := congrFun h ⟨g.val, hbdry⟩
+  rw [F.legEquivBlue_apply_eq hP η ⟨g.val, hbdry⟩, dite_eq_right hnb] at hkey
   simp only [regionBoundaryLabel_apply] at hkey
   exact hkey
 
 /-- **Complement boundary match, `r-c` super-bond.** -/
 theorem bondModel_rc_eq_of_legEquivComplement_eq (hP : F.frame.IsPartition)
     (η : VirtualConfig (F.frame.coarseTensor)) (ζc : VirtualConfig A)
-    (h : F.frame.legEquivComplement (fun ie => η ie.1) =
+    (h : F.frame.legEquivComplement (fun ie => η ie.val) =
       regionBoundaryLabel (G := G) A F.frame.complement ζc) :
     F.bondModel coarseEdgeRC (η coarseEdgeRC) =
-        (fun g => ζc g.1 : CrossingConfig (G := G) A F.frame.red F.frame.complement) := by
+        (fun g => ζc g.val : CrossingConfig (G := G) A F.frame.red F.frame.complement) := by
   funext g
-  have hcross : IsCrossingEdge (G := G) A F.frame.red F.frame.complement g.1 := g.2
-  have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) F.frame.complement g.1 := hcross.2
-  have hkey := congrFun h ⟨g.1, hbdry⟩
-  rw [F.legEquivComplement_apply_eq hP η ⟨g.1, hbdry⟩, dite_eq_left hcross] at hkey
+  have hcross : IsCrossingEdge (G := G) A F.frame.red F.frame.complement g.val := g.property
+  have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) F.frame.complement g.val := hcross.2
+  have hkey := congrFun h ⟨g.val, hbdry⟩
+  rw [F.legEquivComplement_apply_eq hP η ⟨g.val, hbdry⟩, dite_eq_left hcross] at hkey
   simp only [regionBoundaryLabel_apply] at hkey
   exact hkey
 
 /-- **Complement boundary match, `b-c` super-bond.** -/
 theorem bondModel_bc_eq_of_legEquivComplement_eq (hP : F.frame.IsPartition)
     (η : VirtualConfig (F.frame.coarseTensor)) (ζc : VirtualConfig A)
-    (h : F.frame.legEquivComplement (fun ie => η ie.1) =
+    (h : F.frame.legEquivComplement (fun ie => η ie.val) =
       regionBoundaryLabel (G := G) A F.frame.complement ζc) :
     F.bondModel coarseEdgeBC (η coarseEdgeBC) =
-        (fun g => ζc g.1 : CrossingConfig (G := G) A F.frame.blue F.frame.complement) := by
+        (fun g => ζc g.val : CrossingConfig (G := G) A F.frame.blue F.frame.complement) := by
   funext g
-  have hcross : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement g.1 := g.2
-  have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) F.frame.complement g.1 := hcross.2
-  have hnr : ¬ IsCrossingEdge (G := G) A F.frame.red F.frame.complement g.1 := fun hbad =>
+  have hcross : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement g.val := g.property
+  have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) F.frame.complement g.val := hcross.2
+  have hnr : ¬ IsCrossingEdge (G := G) A F.frame.red F.frame.complement g.val := fun hbad =>
     not_crossing_of_crossing_disjoint (A := A) hP.red_disjoint_complement.symm
       hP.blue_disjoint_complement.symm hP.red_disjoint_blue hcross.symm hbad.symm
-  have hkey := congrFun h ⟨g.1, hbdry⟩
-  rw [F.legEquivComplement_apply_eq hP η ⟨g.1, hbdry⟩, dite_eq_right hnr] at hkey
+  have hkey := congrFun h ⟨g.val, hbdry⟩
+  rw [F.legEquivComplement_apply_eq hP η ⟨g.val, hbdry⟩, dite_eq_right hnr] at hkey
   simp only [regionBoundaryLabel_apply] at hkey
   exact hkey
 
@@ -283,54 +283,54 @@ theorem legEquivRed_eq_of_bondModel (hP : F.frame.IsPartition)
       crossingLabel (G := G) A F.frame.red F.frame.blue ζr)
     (hrc : F.bondModel coarseEdgeRC (η coarseEdgeRC) =
       crossingLabel (G := G) A F.frame.red F.frame.complement ζr) :
-    F.frame.legEquivRed (fun ie => η ie.1) = regionBoundaryLabel (G := G) A F.frame.red ζr := by
+    F.frame.legEquivRed (fun ie => η ie.val) = regionBoundaryLabel (G := G) A F.frame.red ζr := by
   funext b
   rw [F.legEquivRed_apply_eq hP η b]
-  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.1
+  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.val
   · rw [dite_eq_left hb]
-    exact congrFun hrb ⟨b.1, hb⟩
+    exact congrFun hrb ⟨b.val, hb⟩
   · rw [dite_eq_right hb]
-    have hc : IsCrossingEdge (G := G) A F.frame.red F.frame.complement b.1 :=
-      (F.frame.isCrossingEdge_red_blue_or_red_complement hP b.2).resolve_left hb
-    exact congrFun hrc ⟨b.1, hc⟩
+    have hc : IsCrossingEdge (G := G) A F.frame.red F.frame.complement b.val :=
+      (F.frame.isCrossingEdge_red_blue_or_red_complement hP b.property).resolve_left hb
+    exact congrFun hrc ⟨b.val, hc⟩
 
 /-- **Blue boundary recovery.** -/
 theorem legEquivBlue_eq_of_bondModel (hP : F.frame.IsPartition)
     (η : VirtualConfig (F.frame.coarseTensor)) (ζb : VirtualConfig A)
     (hrb : F.bondModel coarseEdgeRB (η coarseEdgeRB) =
-      (fun g => ζb g.1 : CrossingConfig (G := G) A F.frame.red F.frame.blue))
+      (fun g => ζb g.val : CrossingConfig (G := G) A F.frame.red F.frame.blue))
     (hbc : F.bondModel coarseEdgeBC (η coarseEdgeBC) =
       crossingLabel (G := G) A F.frame.blue F.frame.complement ζb) :
-    F.frame.legEquivBlue (fun ie => η ie.1) =
+    F.frame.legEquivBlue (fun ie => η ie.val) =
       regionBoundaryLabel (G := G) A F.frame.blue ζb := by
   funext b
   rw [F.legEquivBlue_apply_eq hP η b]
-  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.1
+  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.val
   · rw [dite_eq_left hb]
-    exact congrFun hrb ⟨b.1, hb⟩
+    exact congrFun hrb ⟨b.val, hb⟩
   · rw [dite_eq_right hb]
-    have hc : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement b.1 :=
-      (F.frame.isCrossingEdge_red_blue_or_blue_complement hP b.2).resolve_left hb
-    exact congrFun hbc ⟨b.1, hc⟩
+    have hc : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement b.val :=
+      (F.frame.isCrossingEdge_red_blue_or_blue_complement hP b.property).resolve_left hb
+    exact congrFun hbc ⟨b.val, hc⟩
 
 /-- **Complement boundary recovery.** -/
 theorem legEquivComplement_eq_of_bondModel (hP : F.frame.IsPartition)
     (η : VirtualConfig (F.frame.coarseTensor)) (ζc : VirtualConfig A)
     (hrc : F.bondModel coarseEdgeRC (η coarseEdgeRC) =
-      (fun g => ζc g.1 : CrossingConfig (G := G) A F.frame.red F.frame.complement))
+      (fun g => ζc g.val : CrossingConfig (G := G) A F.frame.red F.frame.complement))
     (hbc : F.bondModel coarseEdgeBC (η coarseEdgeBC) =
-      (fun g => ζc g.1 : CrossingConfig (G := G) A F.frame.blue F.frame.complement)) :
-    F.frame.legEquivComplement (fun ie => η ie.1) =
+      (fun g => ζc g.val : CrossingConfig (G := G) A F.frame.blue F.frame.complement)) :
+    F.frame.legEquivComplement (fun ie => η ie.val) =
       regionBoundaryLabel (G := G) A F.frame.complement ζc := by
   funext b
   rw [F.legEquivComplement_apply_eq hP η b]
-  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.complement b.1
+  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.complement b.val
   · rw [dite_eq_left hb]
-    have := congrFun hrc ⟨b.1, hb⟩; rw [this]; rfl
+    have := congrFun hrc ⟨b.val, hb⟩; rw [this]; rfl
   · rw [dite_eq_right hb]
-    have hc : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement b.1 :=
-      (F.frame.isCrossingEdge_red_complement_or_blue_complement hP b.2).resolve_left hb
-    have := congrFun hbc ⟨b.1, hc⟩
+    have hc : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement b.val :=
+      (F.frame.isCrossingEdge_red_complement_or_blue_complement hP b.property).resolve_left hb
+    have := congrFun hbc ⟨b.val, hc⟩
     rw [this]; rfl
 
 /-! ### The crossing-triple agreement and its realising coarse configuration
@@ -348,11 +348,11 @@ blue-to-complement crossings. -/
 def TripleAgrees (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (ζr ζb ζc : VirtualConfig A) : Prop :=
   crossingLabel (G := G) A F.frame.red F.frame.blue ζr =
-      (fun g => ζb g.1 : CrossingConfig (G := G) A F.frame.red F.frame.blue) ∧
+      (fun g => ζb g.val : CrossingConfig (G := G) A F.frame.red F.frame.blue) ∧
     crossingLabel (G := G) A F.frame.red F.frame.complement ζr =
-      (fun g => ζc g.1 : CrossingConfig (G := G) A F.frame.red F.frame.complement) ∧
+      (fun g => ζc g.val : CrossingConfig (G := G) A F.frame.red F.frame.complement) ∧
     crossingLabel (G := G) A F.frame.blue F.frame.complement ζb =
-      (fun g => ζc g.1 : CrossingConfig (G := G) A F.frame.blue F.frame.complement)
+      (fun g => ζc g.val : CrossingConfig (G := G) A F.frame.blue F.frame.complement)
 
 instance (F : CoherentCoarseBlockingFrame (G := G) (d := d) A) (ζr ζb ζc : VirtualConfig A) :
     Decidable (TripleAgrees F ζr ζb ζc) := by unfold TripleAgrees; infer_instance
@@ -411,11 +411,11 @@ content of the super-bond count. -/
 theorem coarseConfig_constraint_set (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (hP : F.frame.IsPartition) (ζr ζb ζc : VirtualConfig A) :
     (Finset.univ.filter (fun η : VirtualConfig (F.frame.coarseTensor) =>
-        F.frame.legEquivRed (fun ie => η ie.1) =
+        F.frame.legEquivRed (fun ie => η ie.val) =
             regionBoundaryLabel (G := G) A F.frame.red ζr ∧
-          F.frame.legEquivBlue (fun ie => η ie.1) =
+          F.frame.legEquivBlue (fun ie => η ie.val) =
             regionBoundaryLabel (G := G) A F.frame.blue ζb ∧
-          F.frame.legEquivComplement (fun ie => η ie.1) =
+          F.frame.legEquivComplement (fun ie => η ie.val) =
             regionBoundaryLabel (G := G) A F.frame.complement ζc)) =
       if TripleAgrees F ζr ζb ζc then {tripleToEta F ζr ζb} else ∅ := by
   by_cases hag : TripleAgrees F ζr ζb ζc
@@ -469,46 +469,46 @@ region boundary labels matched to `η`'s induced boundary configurations. -/
 theorem perEta_threeRegionProduct_eq (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (s : Fin 3 → Fin (coarseDim V d)) (η : VirtualConfig (F.frame.coarseTensor)) :
     regionBlockedWeight (G := G) A F.frame.red
-          (F.frame.legEquivRed (fun ie => η ie.1)) (coarseProj F.frame.red (s 0)) *
+          (F.frame.legEquivRed (fun ie => η ie.val)) (coarseProj F.frame.red (s 0)) *
         regionBlockedWeight (G := G) A F.frame.blue
-          (F.frame.legEquivBlue (fun ie => η ie.1)) (coarseProj F.frame.blue (s 1)) *
+          (F.frame.legEquivBlue (fun ie => η ie.val)) (coarseProj F.frame.blue (s 1)) *
         regionBlockedWeight (G := G) A F.frame.complement
-          (F.frame.legEquivComplement (fun ie => η ie.1)) (coarseProj F.frame.complement (s 2)) =
+          (F.frame.legEquivComplement (fun ie => η ie.val)) (coarseProj F.frame.complement (s 2)) =
       ∑ ζr : VirtualConfig A, ∑ ζb : VirtualConfig A, ∑ ζc : VirtualConfig A,
-        (if F.frame.legEquivRed (fun ie => η ie.1) =
+        (if F.frame.legEquivRed (fun ie => η ie.val) =
               regionBoundaryLabel (G := G) A F.frame.red ζr ∧
-            F.frame.legEquivBlue (fun ie => η ie.1) =
+            F.frame.legEquivBlue (fun ie => η ie.val) =
               regionBoundaryLabel (G := G) A F.frame.blue ζb ∧
-            F.frame.legEquivComplement (fun ie => η ie.1) =
+            F.frame.legEquivComplement (fun ie => η ie.val) =
               regionBoundaryLabel (G := G) A F.frame.complement ζc then
           (∏ w : {w : V // w ∈ F.frame.red},
-              A.component w.1 (fun ie => ζr ie.1) (coarseProj F.frame.red (s 0) w)) *
+              A.component w.val (fun ie => ζr ie.val) (coarseProj F.frame.red (s 0) w)) *
             (∏ w : {w : V // w ∈ F.frame.blue},
-              A.component w.1 (fun ie => ζb ie.1) (coarseProj F.frame.blue (s 1) w)) *
+              A.component w.val (fun ie => ζb ie.val) (coarseProj F.frame.blue (s 1) w)) *
             (∏ w : {w : V // w ∈ F.frame.complement},
-              A.component w.1 (fun ie => ζc ie.1) (coarseProj F.frame.complement (s 2) w))
+              A.component w.val (fun ie => ζc ie.val) (coarseProj F.frame.complement (s 2) w))
         else 0) := by
   classical
   rw [show regionBlockedWeight (G := G) A F.frame.red
-        (F.frame.legEquivRed (fun ie => η ie.1)) (coarseProj F.frame.red (s 0)) =
+        (F.frame.legEquivRed (fun ie => η ie.val)) (coarseProj F.frame.red (s 0)) =
       ∑ ζr : VirtualConfig A, if regionBoundaryLabel (G := G) A F.frame.red ζr =
-          F.frame.legEquivRed (fun ie => η ie.1) then
+          F.frame.legEquivRed (fun ie => η ie.val) then
         ∏ w : {w : V // w ∈ F.frame.red},
-          A.component w.1 (fun ie => ζr ie.1) (coarseProj F.frame.red (s 0) w) else 0 from by
+          A.component w.val (fun ie => ζr ie.val) (coarseProj F.frame.red (s 0) w) else 0 from by
       rw [regionBlockedWeight, Finset.sum_filter],
     show regionBlockedWeight (G := G) A F.frame.blue
-        (F.frame.legEquivBlue (fun ie => η ie.1)) (coarseProj F.frame.blue (s 1)) =
+        (F.frame.legEquivBlue (fun ie => η ie.val)) (coarseProj F.frame.blue (s 1)) =
       ∑ ζb : VirtualConfig A, if regionBoundaryLabel (G := G) A F.frame.blue ζb =
-          F.frame.legEquivBlue (fun ie => η ie.1) then
+          F.frame.legEquivBlue (fun ie => η ie.val) then
         ∏ w : {w : V // w ∈ F.frame.blue},
-          A.component w.1 (fun ie => ζb ie.1) (coarseProj F.frame.blue (s 1) w) else 0 from by
+          A.component w.val (fun ie => ζb ie.val) (coarseProj F.frame.blue (s 1) w) else 0 from by
       rw [regionBlockedWeight, Finset.sum_filter],
     show regionBlockedWeight (G := G) A F.frame.complement
-        (F.frame.legEquivComplement (fun ie => η ie.1)) (coarseProj F.frame.complement (s 2)) =
+        (F.frame.legEquivComplement (fun ie => η ie.val)) (coarseProj F.frame.complement (s 2)) =
       ∑ ζc : VirtualConfig A, if regionBoundaryLabel (G := G) A F.frame.complement ζc =
-          F.frame.legEquivComplement (fun ie => η ie.1) then
+          F.frame.legEquivComplement (fun ie => η ie.val) then
         ∏ w : {w : V // w ∈ F.frame.complement},
-          A.component w.1 (fun ie => ζc ie.1) (coarseProj F.frame.complement (s 2) w)
+          A.component w.val (fun ie => ζc ie.val) (coarseProj F.frame.complement (s 2) w)
           else 0 from by
       rw [regionBlockedWeight, Finset.sum_filter]]
   rw [Finset.sum_mul, Finset.sum_mul]
@@ -535,53 +535,54 @@ theorem threeRegionSum_eq_agreeingTripleSum
     (s : Fin 3 → Fin (coarseDim V d)) :
     (∑ η : VirtualConfig (F.frame.coarseTensor),
         regionBlockedWeight (G := G) A F.frame.red
-            (F.frame.legEquivRed (fun ie => η ie.1)) (coarseProj F.frame.red (s 0)) *
+            (F.frame.legEquivRed (fun ie => η ie.val)) (coarseProj F.frame.red (s 0)) *
           regionBlockedWeight (G := G) A F.frame.blue
-            (F.frame.legEquivBlue (fun ie => η ie.1)) (coarseProj F.frame.blue (s 1)) *
+            (F.frame.legEquivBlue (fun ie => η ie.val)) (coarseProj F.frame.blue (s 1)) *
           regionBlockedWeight (G := G) A F.frame.complement
-            (F.frame.legEquivComplement (fun ie => η ie.1))
+            (F.frame.legEquivComplement (fun ie => η ie.val))
               (coarseProj F.frame.complement (s 2))) =
       ∑ t ∈ (Finset.univ : Finset (VirtualConfig A × VirtualConfig A × VirtualConfig A)).filter
           (fun t => TripleAgrees F t.1 t.2.1 t.2.2),
         (∏ w : {w : V // w ∈ F.frame.red},
-            A.component w.1 (fun ie => t.1 ie.1) (coarseProj F.frame.red (s 0) w)) *
+            A.component w.val (fun ie => t.1 ie.val) (coarseProj F.frame.red (s 0) w)) *
           (∏ w : {w : V // w ∈ F.frame.blue},
-            A.component w.1 (fun ie => t.2.1 ie.1) (coarseProj F.frame.blue (s 1) w)) *
+            A.component w.val (fun ie => t.2.1 ie.val) (coarseProj F.frame.blue (s 1) w)) *
           (∏ w : {w : V // w ∈ F.frame.complement},
-            A.component w.1 (fun ie => t.2.2 ie.1) (coarseProj F.frame.complement (s 2) w)) := by
+            A.component w.val (fun ie => t.2.2 ie.val) (coarseProj F.frame.complement (s 2) w)) :=
+              by
   classical
   -- Expand each summand into the triple sum.
   simp_rw [perEta_threeRegionProduct_eq F s]
   -- Exchange to bring the coarse configuration sum innermost.
   have hswap : (∑ η : VirtualConfig (F.frame.coarseTensor), ∑ ζr : VirtualConfig A,
         ∑ ζb : VirtualConfig A, ∑ ζc : VirtualConfig A,
-        (if F.frame.legEquivRed (fun ie => η ie.1) =
+        (if F.frame.legEquivRed (fun ie => η ie.val) =
               regionBoundaryLabel (G := G) A F.frame.red ζr ∧
-            F.frame.legEquivBlue (fun ie => η ie.1) =
+            F.frame.legEquivBlue (fun ie => η ie.val) =
               regionBoundaryLabel (G := G) A F.frame.blue ζb ∧
-            F.frame.legEquivComplement (fun ie => η ie.1) =
+            F.frame.legEquivComplement (fun ie => η ie.val) =
               regionBoundaryLabel (G := G) A F.frame.complement ζc then
           (∏ w : {w : V // w ∈ F.frame.red},
-              A.component w.1 (fun ie => ζr ie.1) (coarseProj F.frame.red (s 0) w)) *
+              A.component w.val (fun ie => ζr ie.val) (coarseProj F.frame.red (s 0) w)) *
             (∏ w : {w : V // w ∈ F.frame.blue},
-              A.component w.1 (fun ie => ζb ie.1) (coarseProj F.frame.blue (s 1) w)) *
+              A.component w.val (fun ie => ζb ie.val) (coarseProj F.frame.blue (s 1) w)) *
             (∏ w : {w : V // w ∈ F.frame.complement},
-              A.component w.1 (fun ie => ζc ie.1) (coarseProj F.frame.complement (s 2) w))
+              A.component w.val (fun ie => ζc ie.val) (coarseProj F.frame.complement (s 2) w))
         else 0)) =
       ∑ ζr : VirtualConfig A, ∑ ζb : VirtualConfig A, ∑ ζc : VirtualConfig A,
         ∑ η : VirtualConfig (F.frame.coarseTensor),
-        (if F.frame.legEquivRed (fun ie => η ie.1) =
+        (if F.frame.legEquivRed (fun ie => η ie.val) =
               regionBoundaryLabel (G := G) A F.frame.red ζr ∧
-            F.frame.legEquivBlue (fun ie => η ie.1) =
+            F.frame.legEquivBlue (fun ie => η ie.val) =
               regionBoundaryLabel (G := G) A F.frame.blue ζb ∧
-            F.frame.legEquivComplement (fun ie => η ie.1) =
+            F.frame.legEquivComplement (fun ie => η ie.val) =
               regionBoundaryLabel (G := G) A F.frame.complement ζc then
           (∏ w : {w : V // w ∈ F.frame.red},
-              A.component w.1 (fun ie => ζr ie.1) (coarseProj F.frame.red (s 0) w)) *
+              A.component w.val (fun ie => ζr ie.val) (coarseProj F.frame.red (s 0) w)) *
             (∏ w : {w : V // w ∈ F.frame.blue},
-              A.component w.1 (fun ie => ζb ie.1) (coarseProj F.frame.blue (s 1) w)) *
+              A.component w.val (fun ie => ζb ie.val) (coarseProj F.frame.blue (s 1) w)) *
             (∏ w : {w : V // w ∈ F.frame.complement},
-              A.component w.1 (fun ie => ζc ie.1) (coarseProj F.frame.complement (s 2) w))
+              A.component w.val (fun ie => ζc ie.val) (coarseProj F.frame.complement (s 2) w))
         else 0) := by
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl (fun ζr _ => ?_)
@@ -592,26 +593,26 @@ theorem threeRegionSum_eq_agreeingTripleSum
   -- Collapse the innermost coarse sum to the crossing-agreement selector, triple by triple.
   have hcollapse : ∀ ζr ζb ζc : VirtualConfig A,
       (∑ η : VirtualConfig (F.frame.coarseTensor),
-        (if F.frame.legEquivRed (fun ie => η ie.1) =
+        (if F.frame.legEquivRed (fun ie => η ie.val) =
               regionBoundaryLabel (G := G) A F.frame.red ζr ∧
-            F.frame.legEquivBlue (fun ie => η ie.1) =
+            F.frame.legEquivBlue (fun ie => η ie.val) =
               regionBoundaryLabel (G := G) A F.frame.blue ζb ∧
-            F.frame.legEquivComplement (fun ie => η ie.1) =
+            F.frame.legEquivComplement (fun ie => η ie.val) =
               regionBoundaryLabel (G := G) A F.frame.complement ζc then
           (∏ w : {w : V // w ∈ F.frame.red},
-              A.component w.1 (fun ie => ζr ie.1) (coarseProj F.frame.red (s 0) w)) *
+              A.component w.val (fun ie => ζr ie.val) (coarseProj F.frame.red (s 0) w)) *
             (∏ w : {w : V // w ∈ F.frame.blue},
-              A.component w.1 (fun ie => ζb ie.1) (coarseProj F.frame.blue (s 1) w)) *
+              A.component w.val (fun ie => ζb ie.val) (coarseProj F.frame.blue (s 1) w)) *
             (∏ w : {w : V // w ∈ F.frame.complement},
-              A.component w.1 (fun ie => ζc ie.1) (coarseProj F.frame.complement (s 2) w))
+              A.component w.val (fun ie => ζc ie.val) (coarseProj F.frame.complement (s 2) w))
         else 0)) =
       if TripleAgrees F ζr ζb ζc then
         (∏ w : {w : V // w ∈ F.frame.red},
-            A.component w.1 (fun ie => ζr ie.1) (coarseProj F.frame.red (s 0) w)) *
+            A.component w.val (fun ie => ζr ie.val) (coarseProj F.frame.red (s 0) w)) *
           (∏ w : {w : V // w ∈ F.frame.blue},
-            A.component w.1 (fun ie => ζb ie.1) (coarseProj F.frame.blue (s 1) w)) *
+            A.component w.val (fun ie => ζb ie.val) (coarseProj F.frame.blue (s 1) w)) *
           (∏ w : {w : V // w ∈ F.frame.complement},
-            A.component w.1 (fun ie => ζc ie.1) (coarseProj F.frame.complement (s 2) w))
+            A.component w.val (fun ie => ζc ie.val) (coarseProj F.frame.complement (s 2) w))
       else 0 := by
     intro ζr ζb ζc
     rw [← Finset.sum_filter, coarseConfig_constraint_set F hP ζr ζb ζc]

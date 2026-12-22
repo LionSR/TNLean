@@ -194,7 +194,7 @@ private lemma list_prod_controlledZ_apply {N : ℕ} (l : List (Fin N × Fin N))
   induction l with
   | nil => simp
   | cons p l ih =>
-      simp only [List.map_cons, List.prod_cons, Module.End.mul_apply, controlledZ_apply, ih]
+      simp only [List.map_cons, List.prod_cons, mul_apply_eq_comp, controlledZ_apply, ih]
       ring
 
 /-- The ring of controlled-`Z` gates multiplies the coefficient of `|s⟩` by

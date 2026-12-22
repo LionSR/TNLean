@@ -90,7 +90,7 @@ private def offset (horizontal : Bool) (p : X) (x y : ℕ) : X :=
   if horizontal then (p.1 + x, p.2 + y) else (p.1 + y, p.2 + x)
 
 private theorem coordinates (horizontal : Bool) (p : X) (i : Fin 6) :
-    (φ horizontal p i).1 = offset horizontal p (![0,1,2,2,1,0] i)
+    (φ horizontal p i).val = offset horizontal p (![0,1,2,2,1,0] i)
       (![0,0,0,1,1,1] i) := by
   cases horizontal
   · exact verticalTwoPlaquetteIso_apply p i
@@ -110,7 +110,7 @@ private theorem treeAdj (horizontal : Bool) (p : X) {i j : Fin 6}
     simpa only [Equiv.symm_apply_apply] using h
 
 private theorem mappedAdj (horizontal : Bool) (p : X) {i j : Fin 6}
-    (h : twoPlaquetteGraph.Adj i j) : (Γₜ).Adj (φ horizontal p i).1 (φ horizontal p j).1 :=
+    (h : twoPlaquetteGraph.Adj i j) : (Γₜ).Adj (φ horizontal p i).val (φ horizontal p j).val :=
   SimpleGraph.induce_adj.mp ((φ horizontal p).map_rel_iff'.mpr h)
 
 private def next (ax : Bool) (q : X) : X :=
@@ -122,10 +122,10 @@ private theorem step (ax : Bool) (q : X) : (Γₜ).Adj q (next ax q) := by
 
 omit [Fintype G] in
 private theorem mappedTransport (horizontal : Bool) (p : X) (u : Edge Γₜ → G)
-    (i j : Fin 6) (h : (Γₜ).Adj (φ horizontal p i).1 (φ horizontal p j).1)
+    (i j : Fin 6) (h : (Γₜ).Adj (φ horizontal p i).val (φ horizontal p j).val)
     (ax rev : Bool) (q : X)
-    (hi : (φ horizontal p i).1 = if rev then next ax q else q)
-    (hj : (φ horizontal p j).1 = if rev then q else next ax q) :
+    (hi : (φ horizontal p i).val = if rev then next ax q else q)
+    (hj : (φ horizontal p j).val = if rev then q else next ax q) :
     regularDirectedTransport u h =
       if rev then (torusDirectedBondTransport ax u q)⁻¹ else torusDirectedBondTransport ax u q := by
   cases rev
@@ -174,33 +174,33 @@ private theorem transportTable (horizontal : Bool) (p : X) (u : Edge Γₜ → G
 
 private theorem chord_zero (horizontal : Bool) (p : X) :
     ManyBody.Edge.ofAdj (mappedAdj horizontal p (by decide : twoPlaquetteGraph.Adj 0 5)) =
-      (chord horizontal p 0).1.1 := by
+      (chord horizontal p 0).val.val := by
   cases horizontal
-  · rw [show (chord false p 0).1.1 = _ from verticalTwoPlaquetteCycleBond_eq_right p 0]
+  · rw [show (chord false p 0).val.val = _ from verticalTwoPlaquetteCycleBond_eq_right p 0]
     apply ManyBody.Edge.ofAdj_eq_ofAdj _ _
     apply Or.inl
     constructor <;> rw [coordinates] <;> norm_num [offset]
-  · rw [show (chord true p 0).1.1 = _ from translatedTwoPlaquetteCycleBond_eq_up p 0]
+  · rw [show (chord true p 0).val.val = _ from translatedTwoPlaquetteCycleBond_eq_up p 0]
     apply ManyBody.Edge.ofAdj_eq_ofAdj _ _
     apply Or.inl
     constructor <;> rw [coordinates] <;> norm_num [offset]
 
 private theorem chord_one (horizontal : Bool) (p : X) :
     ManyBody.Edge.ofAdj (mappedAdj horizontal p (by decide : twoPlaquetteGraph.Adj 1 4)) =
-      (chord horizontal p 1).1.1 := by
+      (chord horizontal p 1).val.val := by
   cases horizontal
-  · rw [show (chord false p 1).1.1 = _ from verticalTwoPlaquetteCycleBond_eq_right p 1]
+  · rw [show (chord false p 1).val.val = _ from verticalTwoPlaquetteCycleBond_eq_right p 1]
     apply ManyBody.Edge.ofAdj_eq_ofAdj _ _
     apply Or.inl
     constructor <;> rw [coordinates] <;> norm_num [offset]
-  · rw [show (chord true p 1).1.1 = _ from translatedTwoPlaquetteCycleBond_eq_up p 1]
+  · rw [show (chord true p 1).val.val = _ from translatedTwoPlaquetteCycleBond_eq_up p 1]
     apply ManyBody.Edge.ofAdj_eq_ofAdj _ _
     apply Or.inl
     constructor <;> rw [coordinates] <;> norm_num [offset]
 
 private theorem chord_order (horizontal : Bool) (p : X) :
-    (φ horizontal p 1).1 < (φ horizontal p 4).1 ↔
-      (φ horizontal p 0).1 < (φ horizontal p 5).1 := by
+    (φ horizontal p 1).val < (φ horizontal p 4).val ↔
+      (φ horizontal p 0).val < (φ horizontal p 5).val := by
   simp only [coordinates]
   cases horizontal
   · norm_num [offset]
@@ -219,8 +219,8 @@ private theorem chord_order (horizontal : Bool) (p : X) :
     simp only [Prod.Lex.toLex_lt_toLex, lt_self_iff_false, false_or, true_and]
 
 private def faceLoop (horizontal reverse : Bool) (p : X) :
-    (Γₜ).Walk (φ horizontal p (if reverse then 0 else 1)).1
-      (φ horizontal p (if reverse then 0 else 1)).1 := by
+    (Γₜ).Walk (φ horizontal p (if reverse then 0 else 1)).val
+      (φ horizontal p (if reverse then 0 else 1)).val := by
   cases reverse
   · exact .cons (mappedAdj horizontal p (by decide : twoPlaquetteGraph.Adj 1 2))
       (.cons (mappedAdj horizontal p (by decide : twoPlaquetteGraph.Adj 2 3))
@@ -388,7 +388,7 @@ theorem torusActualRouteFluxMove_transport_of_vacancy (horizontal reverse : Bool
     exact H
 
 private theorem middleChord (horizontal : Bool) (p : X) :
-    (chord horizontal p 1).1.1 =
+    (chord horizontal p 1).val.val =
         ManyBody.Edge.ofAdj (step horizontal (offset horizontal p 1 0)) := by
   rw [← chord_one horizontal p]
   apply ManyBody.Edge.ofAdj_eq_ofAdj _ _
@@ -416,7 +416,7 @@ theorem torusActualRouteFluxMove_eq_update_of_vacancy (horizontal reverse : Bool
         (torusActualRouteFluxUpdate horizontal reverse p u) (offset horizontal p 1 0)
     rw [torusActualRouteFluxMove_transport_of_vacancy horizontal reverse p u hv]
     simp only [torusActualRouteFluxUpdate, torusDirectedBondTransport_update_same, ite_true]
-  · have hn : e ≠ (chord horizontal p 1).1.1 := by simpa only [middleChord] using he
+  · have hn : e ≠ (chord horizontal p 1).val.val := by simpa only [middleChord] using he
     rw [show torusActualRouteFluxMove horizontal reverse p u e = u e from
       regularActualTwoChordPermutation_eq_of_ne (R horizontal p) (T horizontal p)
         (tree_le horizontal p) (tree_isTree horizontal p) (φ horizontal p 0)

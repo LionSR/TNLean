@@ -253,5 +253,5 @@ theorem exists_eq_span_singleton_of_finrank_eq_one {n : ℕ} (W : Submodule ℂ 
   refine ⟨v, fun h0 => hv (Subtype.ext h0), le_antisymm (fun w hw => ?_) ?_⟩
   · obtain ⟨c, hc⟩ := hall ⟨w, hw⟩
     exact Submodule.mem_span_singleton.2 ⟨c, by simpa using congrArg Subtype.val hc⟩
-  · exact (Submodule.span_singleton_le_iff_mem _ _).2 v.2
+  · exact (Submodule.span_singleton_le_iff_mem _ _).2 v.property
 end MultiBlockExamples

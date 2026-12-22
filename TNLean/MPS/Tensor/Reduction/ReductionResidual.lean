@@ -69,7 +69,8 @@ namespace IsReduction
 variable {B : MPTensor α (Fin D_B)} {A : MPTensor α (Fin D_A)}
   {V : Matrix (Fin D_A) (Fin D_B) ℂ} {W : Matrix (Fin D_B) (Fin D_A) ℂ}
 
-private theorem eq_reductionResidual_add (i : α) :
+/-- Every letter is its reduction residual plus the compressed target letter. -/
+theorem eq_reductionResidual_add (i : α) :
     B i = reductionResidual B A V W i + W * A i * V := by
   simp [reductionResidual]
 

@@ -44,7 +44,7 @@ private theorem mul_P1_Q1 (p q1 z0 : ℂ) (M : Mat4) (i j : Fin 4) :
       | 0 => r 0 - p * r 3 | 1 => r 1 - q1 * r 3
       | 2 => r 3 | 3 => r 2 - z0 * r 3 := by
   simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> (simp; try ring)
+  fin_cases i <;> fin_cases j <;> (simp; ring)
 
 /-- Every nonzero complex `3 × 3` skew-symmetric matrix is congruent to
 `![![0, -1, 0], ![1, 0, 0], ![0, 0, 0]]`. -/
@@ -444,20 +444,19 @@ private theorem normalized_koszul_branch
        simp only [SetLike.val_smul, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
          Pi.smul_apply, RingHom.id_apply]; ring⟩
   let bwd : S1 →ₗ[ℂ] Vec4 :=
-    ⟨⟨fun B => ![B.1 0 3, B.1 1 3, B.1 2 3, -(B.1 0 0 + A1 1 1 * B.1 1 3 - A2 0 0 * B.1 2 3)],
+    ⟨⟨fun B => ![B.val 0 3, B.val 1 3, B.val 2 3, -(B.val 0 0 + A1 1 1 * B.val 1 3 - A2 0 0 *
+      B.val 2 3)],
       fun _ _ => funext fun i => by
         fin_cases i <;>
           (simp only [AddMemClass.coe_add, Matrix.add_apply, Pi.add_apply, Fin.zero_eta,
             Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one,
-            Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons];
-           try ring)⟩,
+            Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons])⟩,
      fun _ _ => funext fun i => by
        fin_cases i <;>
          (simp only [SetLike.val_smul, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul,
            RingHom.id_apply, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero,
            Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
-           Matrix.tail_cons];
-          try ring)⟩
+           Matrix.tail_cons])⟩
   have hLeft : bwd.comp fwd = LinearMap.id := LinearMap.ext fun x => funext fun i => by
     fin_cases i
     · simp [fwd, bwd, hA0u.1, hA1u.1, hA2u.1]
@@ -471,25 +470,26 @@ private theorem normalized_koszul_branch
         hA2u.1, hA2u.2.1, hA2u.2.2.1]
       ring
   have hRight : fwd.comp bwd = LinearMap.id := LinearMap.ext fun B => Subtype.ext <| by
-    let K0 := B.1 - B.1 0 3 • A0 - B.1 1 3 • A1 - B.1 2 3 • A2
-    have hK0S : K0 ∈ S1 := S1.sub_mem (S1.sub_mem (S1.sub_mem B.2 (S1.smul_mem _ hA0S))
+    let K0 := B.val - B.val 0 3 • A0 - B.val 1 3 • A1 - B.val 2 3 • A2
+    have hK0S : K0 ∈ S1 := S1.sub_mem (S1.sub_mem (S1.sub_mem B.property (S1.smul_mem _ hA0S))
       (S1.smul_mem _ hA1S)) (S1.smul_mem _ hA2S)
     have hK0eq := hKerE K0 hK0S
       (by simp [K0, hA0u.1, hA1u.1, hA2u.1])
       (by simp [K0, hA0u.2.1, hA1u.2.1, hA2u.2.1])
       (by simp [K0, hA0u.2.2.1, hA1u.2.2.1, hA2u.2.2.1])
     have hCoeff :
-        -(-(B.1 0 0 + A1 1 1 * B.1 1 3 - A2 0 0 * B.1 2 3) +
-          A0 0 0 * B.1 0 3 + A1 1 1 * B.1 1 3) = K0 0 0 := by
-      have h : K0 0 0 = B.1 0 0 - B.1 0 3 * A0 0 0 - B.1 1 3 * A1 0 0 - B.1 2 3 * A2 0 0 := rfl
+        -(-(B.val 0 0 + A1 1 1 * B.val 1 3 - A2 0 0 * B.val 2 3) +
+          A0 0 0 * B.val 0 3 + A1 1 1 * B.val 1 3) = K0 0 0 := by
+      have h : K0 0 0 = B.val 0 0 - B.val 0 3 * A0 0 0 - B.val 1 3 * A1 0 0 - B.val 2 3 * A2 0 0 :=
+          rfl
       rw [hA1u.2.2.2] at h; linear_combination -h
-    change (-(-(B.1 0 0 + A1 1 1 * B.1 1 3 - A2 0 0 * B.1 2 3) +
-      A0 0 0 * B.1 0 3 + A1 1 1 * B.1 1 3)) • Matrix.diagonal ![1, 1, 1, 0] +
-      B.1 0 3 • A0 + B.1 1 3 • A1 + B.1 2 3 • A2 = B.1
+    change (-(-(B.val 0 0 + A1 1 1 * B.val 1 3 - A2 0 0 * B.val 2 3) +
+      A0 0 0 * B.val 0 3 + A1 1 1 * B.val 1 3)) • Matrix.diagonal ![1, 1, 1, 0] +
+      B.val 0 3 • A0 + B.val 1 3 • A1 + B.val 2 3 • A2 = B.val
     rw [hCoeff, ← hK0eq]; simp only [K0]; abel
   refine ⟨LinearEquiv.ofLinearMap fwd bwd hRight hLeft, fun x => ?_⟩
   change (fwd x : Mat4) *ᵥ x = 0
-  obtain ⟨v0, v1, v2, v3⟩ := hvForm (fwd x : Mat4) (fwd x).2
+  obtain ⟨v0, v1, v2, v3⟩ := hvForm (fwd x : Mat4) (fwd x).property
   have hQ := hQeq ![x 0, x 1, x 2]
   simp only [Qpoly, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons] at hQ

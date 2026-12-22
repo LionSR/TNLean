@@ -663,7 +663,8 @@ private lemma combinedFamily_tensor_entry (g : Multiplicative (ZMod 2 × ZMod 2)
   all_goals fin_cases a <;> fin_cases b <;> fin_cases l <;> fin_cases r <;>
     simp [Matrix.complexOfRing, combinedRationalTensor, combinedLabelRational, zSign, czBondDim]
 
-private lemma submatrix_prod_finCongr_refl {a b c : ℕ} (M : Matrix (Fin c) (Fin (a * b)) ℂ) :
+/-- Reindexing a matrix along the identity identifications of a product bond changes nothing. -/
+lemma submatrix_prod_finCongr_refl {a b c : ℕ} (M : Matrix (Fin c) (Fin (a * b)) ℂ) :
     M = M.submatrix (finCongr rfl) (finProdFinEquiv.symm.trans
       (((finCongr rfl).prodCongr (finCongr rfl)).trans finProdFinEquiv)) := by
   ext i j; simp [Matrix.submatrix_apply]

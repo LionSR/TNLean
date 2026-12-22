@@ -347,12 +347,12 @@ theorem IsRayConstant.homogenize {ι : Type*} {g : ℝ × ℝ → ι} (hg : IsRa
     IsRayConstant (homogenize (⋃ Q ∈ M, ball (blockCorner n Q) t) P g) := by
   have hU : IsRayConstant fun q => q ∈ ⋃ Q ∈ M, ball (blockCorner n Q) t := by
     have key : (fun q => q ∈ ⋃ Q ∈ M, ball (blockCorner n Q) t) =
-        fun q => ¬ ∀ Q : M, ¬ q ∈ ball (blockCorner n Q.1) t := by
+        fun q => ¬ ∀ Q : M, ¬ q ∈ ball (blockCorner n Q.val) t := by
       funext q
       simp only [mem_iUnion, exists_prop, Subtype.forall, not_forall, not_not]
     rw [key]
     exact (IsRayConstant.forall fun Q : M =>
-      (isRayConstant_mem_ball (blockCorner n Q.1) t).comp Not).comp Not
+      (isRayConstant_mem_ball (blockCorner n Q.val) t).comp Not).comp Not
   exact hU.ite (isRayConstant_const P) hg
 
 /-- A block guide is eventually constant along rays. -/

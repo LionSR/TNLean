@@ -438,4 +438,9 @@ theorem le_dist_of_frontier {Y : Set (ℝ × ℝ)} {x z : ℝ × ℝ} {b : ℝ}
     rw [frontier_compl] at hw
     exact (h w hw).trans hd
 
+/-- A hole radius is positive for positive `ε₀`, `n` and `t`. -/
+theorem holeRadius_pos {ε₀ n t : ℝ} (hε : 0 < ε₀) (hn : 0 < n) (ht : 0 < t) :
+    0 < holeRadius ε₀ n t :=
+  mul_pos hε (lt_min hn ht)
+
 end TNLean.PEPS.Approximation

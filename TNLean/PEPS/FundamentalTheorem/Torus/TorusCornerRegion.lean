@@ -214,20 +214,20 @@ theorem isRegionBoundaryEdge_cornerRegion (hw : 7 ≤ width) (hh : 7 ≤ height)
       (cornerVertex : TorusVertex width height).1
       (cornerVertex : TorusVertex width height).2) with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · refine Or.inr ⟨?_, ?_⟩
-    · rw [show (torusUpEdge (cornerVertex : TorusVertex width height)).1.1 =
+    · rw [show (torusUpEdge (cornerVertex : TorusVertex width height)).val.1 =
         ((cornerVertex : TorusVertex width height).1,
           (cornerVertex : TorusVertex width height).2) from h1, Prod.mk.eta]
       exact hout
-    · rw [show (torusUpEdge (cornerVertex : TorusVertex width height)).1.2 =
+    · rw [show (torusUpEdge (cornerVertex : TorusVertex width height)).val.2 =
         ((cornerVertex : TorusVertex width height).1,
           (cornerVertex : TorusVertex width height).2 + 1) from h2]
       exact hin
   · refine Or.inl ⟨?_, ?_⟩
-    · rw [show (torusUpEdge (cornerVertex : TorusVertex width height)).1.1 =
+    · rw [show (torusUpEdge (cornerVertex : TorusVertex width height)).val.1 =
         ((cornerVertex : TorusVertex width height).1,
           (cornerVertex : TorusVertex width height).2 + 1) from h1]
       exact hin
-    · rw [show (torusUpEdge (cornerVertex : TorusVertex width height)).1.2 =
+    · rw [show (torusUpEdge (cornerVertex : TorusVertex width height)).val.2 =
         ((cornerVertex : TorusVertex width height).1,
           (cornerVertex : TorusVertex width height).2) from h2, Prod.mk.eta]
       exact hout
@@ -262,20 +262,20 @@ theorem isRegionBoundaryEdge_cornerSquare (hw : 7 ≤ width) (hh : 7 ≤ height)
       (belowCornerVertex : TorusVertex width height).1
       (belowCornerVertex : TorusVertex width height).2) with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · refine Or.inr ⟨?_, ?_⟩
-    · rw [show (torusUpEdge (belowCornerVertex : TorusVertex width height)).1.1 =
+    · rw [show (torusUpEdge (belowCornerVertex : TorusVertex width height)).val.1 =
         ((belowCornerVertex : TorusVertex width height).1,
           (belowCornerVertex : TorusVertex width height).2) from h1, Prod.mk.eta]
       exact hout
-    · rw [show (torusUpEdge (belowCornerVertex : TorusVertex width height)).1.2 =
+    · rw [show (torusUpEdge (belowCornerVertex : TorusVertex width height)).val.2 =
         ((belowCornerVertex : TorusVertex width height).1,
           (belowCornerVertex : TorusVertex width height).2 + 1) from h2]
       exact hin
   · refine Or.inl ⟨?_, ?_⟩
-    · rw [show (torusUpEdge (belowCornerVertex : TorusVertex width height)).1.1 =
+    · rw [show (torusUpEdge (belowCornerVertex : TorusVertex width height)).val.1 =
         ((belowCornerVertex : TorusVertex width height).1,
           (belowCornerVertex : TorusVertex width height).2 + 1) from h1]
       exact hin
-    · rw [show (torusUpEdge (belowCornerVertex : TorusVertex width height)).1.2 =
+    · rw [show (torusUpEdge (belowCornerVertex : TorusVertex width height)).val.2 =
         ((belowCornerVertex : TorusVertex width height).1,
           (belowCornerVertex : TorusVertex width height).2) from h2, Prod.mk.eta]
       exact hout

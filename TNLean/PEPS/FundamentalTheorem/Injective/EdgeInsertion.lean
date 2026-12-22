@@ -30,19 +30,61 @@ private lemma prod_edgeGaugeAt_eq_prod_edge (A : Tensor G d)
     (∏ v : V, ∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (ξ v ie) (ω v ie)) =
       ∏ g : Edge G,
         (X g : Matrix (Fin (A.bondDim g)) (Fin (A.bondDim g)) ℂ)
-            (ξ g.1.1 (edgeLeftIncident (G := G) g)) (ω g.1.1 (edgeLeftIncident (G := G) g)) *
+            (ξ g.val.1 (edgeLeftIncident (G := G) g)) (ω g.val.1 (edgeLeftIncident (G := G) g)) *
           ((X g : Matrix (Fin (A.bondDim g)) (Fin (A.bondDim g)) ℂ)⁻¹)
-            (ω g.1.2 (edgeRightIncident (G := G) g))
-            (ξ g.1.2 (edgeRightIncident (G := G) g)) := by
+            (ω g.val.2 (edgeRightIncident (G := G) g))
+            (ξ g.val.2 (edgeRightIncident (G := G) g)) := by
   rw [prod_incident_eq_prod_edge
     (fun v ie => edgeGaugeAt A X v ie (ξ v ie) (ω v ie))]
   refine Finset.prod_congr rfl ?_
   intro g _
   rw [← Matrix.GeneralLinearGroup.coe_inv (X g)]
-  have hne : ¬ g.1.1 = g.1.2 := ne_of_lt g.2.1
+  have hne : ¬ g.val.1 = g.val.2 := ne_of_lt g.property.1
   simp only [edgeGaugeAt, edgeLeftIncident, edgeRightIncident, hne,
     ↓reduceIte, Matrix.transpose_apply]
   rfl
+
+/-- The entry of `Pᵀ N Qᵀ` as a double sum. -/
+private lemma transpose_mul_mul_transpose_apply {n : Type*} [Fintype n] (P N Q : Matrix n n ℂ)
+    (a b : n) : (Pᵀ * N * Qᵀ) a b = ∑ k, ∑ i, P i a * N i k * Q b k := by
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
+
+/-- Summing the gauge factors on the edges other than `e` over a free configuration of those
+edges cancels every gauge, leaving the consistency deltas of the inner configuration. -/
+private lemma sum_complement_gauge_eq_prod_delta (A : Tensor G d)
+    (X : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ) (e : Edge G) (ω : OpenLocalConfig (G := G) A) :
+    (∑ ζ : EdgeComplementConfig (G := G) A e,
+      ∏ g : {g : Edge G // g ≠ e},
+        (X g.val : Matrix (Fin (A.bondDim g.val)) (Fin (A.bondDim g.val)) ℂ)
+            (ζ g) (ω g.val.val.1 (edgeLeftIncident (G := G) g.val)) *
+          ((X g.val : Matrix (Fin (A.bondDim g.val)) (Fin (A.bondDim g.val)) ℂ)⁻¹)
+            (ω g.val.val.2 (edgeRightIncident (G := G) g.val)) (ζ g)) =
+      ∏ f : {f : Edge G // f ≠ e},
+        finEqDelta (leftIncidentValue A ω f.val) (rightIncidentValue A ω f.val) := by
+  rw [show (∑ ζ : EdgeComplementConfig (G := G) A e,
+      ∏ g : {g : Edge G // g ≠ e},
+        (X g.val : Matrix (Fin (A.bondDim g.val)) (Fin (A.bondDim g.val)) ℂ)
+            (ζ g) (ω g.val.val.1 (edgeLeftIncident (G := G) g.val)) *
+          ((X g.val : Matrix (Fin (A.bondDim g.val)) (Fin (A.bondDim g.val)) ℂ)⁻¹)
+            (ω g.val.val.2 (edgeRightIncident (G := G) g.val)) (ζ g)) =
+      ∏ g : {g : Edge G // g ≠ e},
+        ∑ c : Fin (A.bondDim g.val),
+          (X g.val : Matrix (Fin (A.bondDim g.val)) (Fin (A.bondDim g.val)) ℂ)
+              c (ω g.val.val.1 (edgeLeftIncident (G := G) g.val)) *
+            ((X g.val : Matrix (Fin (A.bondDim g.val)) (Fin (A.bondDim g.val)) ℂ)⁻¹)
+              (ω g.val.val.2 (edgeRightIncident (G := G) g.val)) c from by
+    simpa [Fintype.piFinset_univ, EdgeComplementConfig] using
+      (Finset.prod_univ_sum (fun g : {g : Edge G // g ≠ e} => Finset.univ)
+        (fun g c =>
+          (X g.val : Matrix (Fin (A.bondDim g.val)) (Fin (A.bondDim g.val)) ℂ)
+              c (ω g.val.val.1 (edgeLeftIncident (G := G) g.val)) *
+            ((X g.val : Matrix (Fin (A.bondDim g.val)) (Fin (A.bondDim g.val)) ℂ)⁻¹)
+              (ω g.val.val.2 (edgeRightIncident (G := G) g.val)) c)).symm]
+  refine Finset.prod_congr rfl ?_
+  intro g _
+  exact gauge_sum_left_right_matrix_inv (X g.val)
+    (ω g.val.val.1 (edgeLeftIncident (G := G) g.val))
+      (ω g.val.val.2 (edgeRightIncident (G := G) g.val))
 
 /-- **Open-edge gauge sum.** Summing the gauge factors over the outer
 configuration, weighted by the inserted matrix on the open edge and constrained
@@ -60,69 +102,70 @@ private lemma open_gauge_sum_over_outer (A : Tensor G d)
     (ω : OpenLocalConfig (G := G) A) :
     (∑ ξ : OpenLocalConfig (G := G) A,
       (∏ f : {f : Edge G // f ≠ e},
-        finEqDelta (leftIncidentValue A ξ f.1) (rightIncidentValue A ξ f.1)) *
-        N (ξ e.1.1 (edgeLeftIncident (G := G) e))
-          (ξ e.1.2 (edgeRightIncident (G := G) e)) *
+        finEqDelta (leftIncidentValue A ξ f.val) (rightIncidentValue A ξ f.val)) *
+        N (ξ e.val.1 (edgeLeftIncident (G := G) e))
+          (ξ e.val.2 (edgeRightIncident (G := G) e)) *
         ∏ v : V, ∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (ξ v ie) (ω v ie)) =
       (∏ f : {f : Edge G // f ≠ e},
-        finEqDelta (leftIncidentValue A ω f.1) (rightIncidentValue A ω f.1)) *
+        finEqDelta (leftIncidentValue A ω f.val) (rightIncidentValue A ω f.val)) *
         ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)ᵀ * N *
           ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)ᵀ)
-          (ω e.1.1 (edgeLeftIncident (G := G) e)) (ω e.1.2 (edgeRightIncident (G := G) e)) := by
+          (ω e.val.1 (edgeLeftIncident (G := G) e)) (ω e.val.2 (edgeRightIncident (G := G) e)) := by
   classical
   -- Factor the gauge product edgewise inside the outer sum.
   simp_rw [prod_edgeGaugeAt_eq_prod_edge A X]
   -- Collapse the consistency deltas and restrict to configurations consistent off `e`.
   set G' : OpenLocalConfig (G := G) A → ℂ := fun ξ =>
-    N (ξ e.1.1 (edgeLeftIncident (G := G) e)) (ξ e.1.2 (edgeRightIncident (G := G) e)) *
+    N (ξ e.val.1 (edgeLeftIncident (G := G) e)) (ξ e.val.2 (edgeRightIncident (G := G) e)) *
       ∏ g : Edge G,
         (X g : Matrix (Fin (A.bondDim g)) (Fin (A.bondDim g)) ℂ)
-            (ξ g.1.1 (edgeLeftIncident (G := G) g)) (ω g.1.1 (edgeLeftIncident (G := G) g)) *
+            (ξ g.val.1 (edgeLeftIncident (G := G) g)) (ω g.val.1 (edgeLeftIncident (G := G) g)) *
           ((X g : Matrix (Fin (A.bondDim g)) (Fin (A.bondDim g)) ℂ)⁻¹)
-            (ω g.1.2 (edgeRightIncident (G := G) g)) (ξ g.1.2 (edgeRightIncident (G := G) g))
+            (ω g.val.2 (edgeRightIncident (G := G) g)) (ξ g.val.2 (edgeRightIncident (G := G) g))
     with hG'
   have hcollapse :
       (∑ ξ : OpenLocalConfig (G := G) A,
         (∏ f : {f : Edge G // f ≠ e},
-          finEqDelta (leftIncidentValue A ξ f.1) (rightIncidentValue A ξ f.1)) *
-          N (ξ e.1.1 (edgeLeftIncident (G := G) e))
-            (ξ e.1.2 (edgeRightIncident (G := G) e)) *
+          finEqDelta (leftIncidentValue A ξ f.val) (rightIncidentValue A ξ f.val)) *
+          N (ξ e.val.1 (edgeLeftIncident (G := G) e))
+            (ξ e.val.2 (edgeRightIncident (G := G) e)) *
           ∏ g : Edge G,
             (X g : Matrix (Fin (A.bondDim g)) (Fin (A.bondDim g)) ℂ)
-                (ξ g.1.1 (edgeLeftIncident (G := G) g)) (ω g.1.1 (edgeLeftIncident (G := G) g)) *
+                (ξ g.val.1 (edgeLeftIncident (G := G) g))
+                  (ω g.val.1 (edgeLeftIncident (G := G) g)) *
               ((X g : Matrix (Fin (A.bondDim g)) (Fin (A.bondDim g)) ℂ)⁻¹)
-                (ω g.1.2 (edgeRightIncident (G := G) g))
-                (ξ g.1.2 (edgeRightIncident (G := G) g))) =
-        ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistentOff (G := G) A e ξ}, G' ξ.1 :=
+                (ω g.val.2 (edgeRightIncident (G := G) g))
+                (ξ g.val.2 (edgeRightIncident (G := G) g))) =
+        ∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistentOff (G := G) A e ξ}, G' ξ.val :=
     sum_off_delta_eq_sum_consistentOff A e N (fun ξ =>
       ∏ g : Edge G,
         (X g : Matrix (Fin (A.bondDim g)) (Fin (A.bondDim g)) ℂ)
-            (ξ g.1.1 (edgeLeftIncident (G := G) g)) (ω g.1.1 (edgeLeftIncident (G := G) g)) *
+            (ξ g.val.1 (edgeLeftIncident (G := G) g)) (ω g.val.1 (edgeLeftIncident (G := G) g)) *
           ((X g : Matrix (Fin (A.bondDim g)) (Fin (A.bondDim g)) ℂ)⁻¹)
-            (ω g.1.2 (edgeRightIncident (G := G) g)) (ξ g.1.2 (edgeRightIncident (G := G) g)))
+            (ω g.val.2 (edgeRightIncident (G := G) g)) (ξ g.val.2 (edgeRightIncident (G := G) g)))
   rw [hcollapse]
   -- Reindex the consistent-off-`e` outer configurations to the two open indices
   -- and a free complement configuration.
   rw [show (∑ ξ : {ξ : OpenLocalConfig (G := G) A // IsConsistentOff (G := G) A e ξ},
-        G' ξ.1) =
+        G' ξ.val) =
       ∑ y : Fin (A.bondDim e) × Fin (A.bondDim e) × EdgeComplementConfig (G := G) A e,
         G' ((consistentOffEquivDoubled (G := G) A e).symm y) from
     (Equiv.sum_comp (consistentOffEquivDoubled (G := G) A e).symm
-      (fun ξ => G' ξ.1)).symm]
+      (fun ξ => G' ξ.val)).symm]
   -- Compute the summand on the doubled data, splitting the edge product into the
   -- open-edge factor and the complement factors.
   have hsummand : ∀ (i k : Fin (A.bondDim e)) (ζ : EdgeComplementConfig (G := G) A e),
       G' ((consistentOffEquivDoubled (G := G) A e).symm (i, k, ζ)) =
         (N i k *
           ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-              i (ω e.1.1 (edgeLeftIncident (G := G) e)) *
+              i (ω e.val.1 (edgeLeftIncident (G := G) e)) *
             ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)
-              (ω e.1.2 (edgeRightIncident (G := G) e)) k)) *
+              (ω e.val.2 (edgeRightIncident (G := G) e)) k)) *
           ∏ g : {g : Edge G // g ≠ e},
-            (X g.1 : Matrix (Fin (A.bondDim g.1)) (Fin (A.bondDim g.1)) ℂ)
-                (ζ g) (ω g.1.1.1 (edgeLeftIncident (G := G) g.1)) *
-              ((X g.1 : Matrix (Fin (A.bondDim g.1)) (Fin (A.bondDim g.1)) ℂ)⁻¹)
-                (ω g.1.1.2 (edgeRightIncident (G := G) g.1)) (ζ g) := by
+            (X g.val : Matrix (Fin (A.bondDim g.val)) (Fin (A.bondDim g.val)) ℂ)
+                (ζ g) (ω g.val.val.1 (edgeLeftIncident (G := G) g.val)) *
+              ((X g.val : Matrix (Fin (A.bondDim g.val)) (Fin (A.bondDim g.val)) ℂ)⁻¹)
+                (ω g.val.val.2 (edgeRightIncident (G := G) g.val)) (ζ g) := by
     intro i k ζ
     have heq : (consistentOffEquivDoubled (G := G) A e).symm (i, k, ζ) =
         localOfDoubled (G := G) A e i k ζ := rfl
@@ -131,12 +174,12 @@ private lemma open_gauge_sum_over_outer (A : Tensor G d)
     rw [localOfDoubled_left_e, localOfDoubled_right_e]
     set F : Edge G → ℂ := fun g =>
       (X g : Matrix (Fin (A.bondDim g)) (Fin (A.bondDim g)) ℂ)
-          (localOfDoubled (G := G) A e i k ζ g.1.1 (edgeLeftIncident (G := G) g))
-          (ω g.1.1 (edgeLeftIncident (G := G) g)) *
+          (localOfDoubled (G := G) A e i k ζ g.val.1 (edgeLeftIncident (G := G) g))
+          (ω g.val.1 (edgeLeftIncident (G := G) g)) *
         ((X g : Matrix (Fin (A.bondDim g)) (Fin (A.bondDim g)) ℂ)⁻¹)
-          (ω g.1.2 (edgeRightIncident (G := G) g))
-          (localOfDoubled (G := G) A e i k ζ g.1.2 (edgeRightIncident (G := G) g)) with hFdef
-    have hsplit : (∏ g : Edge G, F g) = F e * ∏ g : {g : Edge G // g ≠ e}, F g.1 := by
+          (ω g.val.2 (edgeRightIncident (G := G) g))
+          (localOfDoubled (G := G) A e i k ζ g.val.2 (edgeRightIncident (G := G) g)) with hFdef
+    have hsplit : (∏ g : Edge G, F g) = F e * ∏ g : {g : Edge G // g ≠ e}, F g.val := by
       rw [← Finset.prod_compl_mul_prod {e} F, Finset.prod_singleton, mul_comm]
       congr 1
       rw [← Finset.prod_subtype (Finset.univ.filter (· ≠ e))]
@@ -147,15 +190,15 @@ private lemma open_gauge_sum_over_outer (A : Tensor G d)
     rw [hsplit]
     have hFe : F e =
         (X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-            i (ω e.1.1 (edgeLeftIncident (G := G) e)) *
+            i (ω e.val.1 (edgeLeftIncident (G := G) e)) *
           ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)
-            (ω e.1.2 (edgeRightIncident (G := G) e)) k := by
+            (ω e.val.2 (edgeRightIncident (G := G) e)) k := by
       simp only [hFdef, localOfDoubled_left_e, localOfDoubled_right_e]
-    have hFg : ∀ g : {g : Edge G // g ≠ e}, F g.1 =
-        (X g.1 : Matrix (Fin (A.bondDim g.1)) (Fin (A.bondDim g.1)) ℂ)
-            (ζ g) (ω g.1.1.1 (edgeLeftIncident (G := G) g.1)) *
-          ((X g.1 : Matrix (Fin (A.bondDim g.1)) (Fin (A.bondDim g.1)) ℂ)⁻¹)
-            (ω g.1.1.2 (edgeRightIncident (G := G) g.1)) (ζ g) := by
+    have hFg : ∀ g : {g : Edge G // g ≠ e}, F g.val =
+        (X g.val : Matrix (Fin (A.bondDim g.val)) (Fin (A.bondDim g.val)) ℂ)
+            (ζ g) (ω g.val.val.1 (edgeLeftIncident (G := G) g.val)) *
+          ((X g.val : Matrix (Fin (A.bondDim g.val)) (Fin (A.bondDim g.val)) ℂ)⁻¹)
+            (ω g.val.val.2 (edgeRightIncident (G := G) g.val)) (ζ g) := by
       intro g
       simp only [hFdef, localOfDoubled_left_ne, localOfDoubled_right_ne]
     rw [hFe, Finset.prod_congr rfl (fun g _ => hFg g)]
@@ -169,115 +212,29 @@ private lemma open_gauge_sum_over_outer (A : Tensor G d)
       (∑ p : Fin (A.bondDim e) × EdgeComplementConfig (G := G) A e,
         (N i p.1 *
           ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-              i (ω e.1.1 (edgeLeftIncident (G := G) e)) *
+              i (ω e.val.1 (edgeLeftIncident (G := G) e)) *
             ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)
-              (ω e.1.2 (edgeRightIncident (G := G) e)) p.1)) *
+              (ω e.val.2 (edgeRightIncident (G := G) e)) p.1)) *
           ∏ g : {g : Edge G // g ≠ e},
-            (X g.1 : Matrix (Fin (A.bondDim g.1)) (Fin (A.bondDim g.1)) ℂ)
-                (p.2 g) (ω g.1.1.1 (edgeLeftIncident (G := G) g.1)) *
-              ((X g.1 : Matrix (Fin (A.bondDim g.1)) (Fin (A.bondDim g.1)) ℂ)⁻¹)
-                (ω g.1.1.2 (edgeRightIncident (G := G) g.1)) (p.2 g)) =
+            (X g.val : Matrix (Fin (A.bondDim g.val)) (Fin (A.bondDim g.val)) ℂ)
+                (p.2 g) (ω g.val.val.1 (edgeLeftIncident (G := G) g.val)) *
+              ((X g.val : Matrix (Fin (A.bondDim g.val)) (Fin (A.bondDim g.val)) ℂ)⁻¹)
+                (ω g.val.val.2 (edgeRightIncident (G := G) g.val)) (p.2 g)) =
       (∑ k : Fin (A.bondDim e),
         N i k *
           ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-              i (ω e.1.1 (edgeLeftIncident (G := G) e)) *
+              i (ω e.val.1 (edgeLeftIncident (G := G) e)) *
             ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)
-              (ω e.1.2 (edgeRightIncident (G := G) e)) k)) *
+              (ω e.val.2 (edgeRightIncident (G := G) e)) k)) *
         ∏ f : {f : Edge G // f ≠ e},
-          finEqDelta (leftIncidentValue A ω f.1) (rightIncidentValue A ω f.1) := by
+          finEqDelta (leftIncidentValue A ω f.val) (rightIncidentValue A ω f.val) := by
     intro i
-    -- the complement sum factors into one per-edge sum, each cancelling to a delta.
-    have hQ :
-        (∑ ζ : EdgeComplementConfig (G := G) A e,
-          ∏ g : {g : Edge G // g ≠ e},
-            (X g.1 : Matrix (Fin (A.bondDim g.1)) (Fin (A.bondDim g.1)) ℂ)
-                (ζ g) (ω g.1.1.1 (edgeLeftIncident (G := G) g.1)) *
-              ((X g.1 : Matrix (Fin (A.bondDim g.1)) (Fin (A.bondDim g.1)) ℂ)⁻¹)
-                (ω g.1.1.2 (edgeRightIncident (G := G) g.1)) (ζ g)) =
-          ∏ f : {f : Edge G // f ≠ e},
-            finEqDelta (leftIncidentValue A ω f.1) (rightIncidentValue A ω f.1) := by
-      rw [show (∑ ζ : EdgeComplementConfig (G := G) A e,
-          ∏ g : {g : Edge G // g ≠ e},
-            (X g.1 : Matrix (Fin (A.bondDim g.1)) (Fin (A.bondDim g.1)) ℂ)
-                (ζ g) (ω g.1.1.1 (edgeLeftIncident (G := G) g.1)) *
-              ((X g.1 : Matrix (Fin (A.bondDim g.1)) (Fin (A.bondDim g.1)) ℂ)⁻¹)
-                (ω g.1.1.2 (edgeRightIncident (G := G) g.1)) (ζ g)) =
-          ∏ g : {g : Edge G // g ≠ e},
-            ∑ c : Fin (A.bondDim g.1),
-              (X g.1 : Matrix (Fin (A.bondDim g.1)) (Fin (A.bondDim g.1)) ℂ)
-                  c (ω g.1.1.1 (edgeLeftIncident (G := G) g.1)) *
-                ((X g.1 : Matrix (Fin (A.bondDim g.1)) (Fin (A.bondDim g.1)) ℂ)⁻¹)
-                  (ω g.1.1.2 (edgeRightIncident (G := G) g.1)) c from by
-        simpa [Fintype.piFinset_univ, EdgeComplementConfig] using
-          (Finset.prod_univ_sum (fun g : {g : Edge G // g ≠ e} => Finset.univ)
-            (fun g c =>
-              (X g.1 : Matrix (Fin (A.bondDim g.1)) (Fin (A.bondDim g.1)) ℂ)
-                  c (ω g.1.1.1 (edgeLeftIncident (G := G) g.1)) *
-                ((X g.1 : Matrix (Fin (A.bondDim g.1)) (Fin (A.bondDim g.1)) ℂ)⁻¹)
-                  (ω g.1.1.2 (edgeRightIncident (G := G) g.1)) c)).symm]
-      refine Finset.prod_congr rfl ?_
-      intro g _
-      exact gauge_sum_left_right_matrix_inv (X g.1)
-        (ω g.1.1.1 (edgeLeftIncident (G := G) g.1)) (ω g.1.1.2 (edgeRightIncident (G := G) g.1))
-    rw [Fintype.sum_prod_type, ← hQ, Finset.sum_mul_sum]
+    rw [Fintype.sum_prod_type, ← sum_complement_gauge_eq_prod_delta A X e ω, Finset.sum_mul_sum]
   simp_rw [hsep]
   rw [← Finset.sum_mul, mul_comm]
   congr 1
   -- the open-edge double sum is the conjugation `(X_eᵀ N (X_e⁻¹)ᵀ)`.
-  have hmatrix :
-      ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)ᵀ * N *
-        ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)ᵀ)
-          (ω e.1.1 (edgeLeftIncident (G := G) e))
-          (ω e.1.2 (edgeRightIncident (G := G) e)) =
-        ∑ k, ∑ i,
-          (X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-              i (ω e.1.1 (edgeLeftIncident (G := G) e)) * N i k *
-            ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)
-              (ω e.1.2 (edgeRightIncident (G := G) e)) k := by
-    have hinner (k : Fin (A.bondDim e)) :
-        ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)ᵀ * N)
-            (ω e.1.1 (edgeLeftIncident (G := G) e)) k =
-          ∑ i, (X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-            i (ω e.1.1 (edgeLeftIncident (G := G) e)) * N i k := by
-      calc
-        _ = ∑ i,
-            (X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)ᵀ
-              (ω e.1.1 (edgeLeftIncident (G := G) e)) i * N i k := Matrix.mul_apply
-        _ = _ := by
-          apply Finset.sum_congr rfl
-          intro i _
-          exact congrArg (fun z : ℂ => z * N i k)
-            (Matrix.transpose_apply
-              (X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-              (ω e.1.1 (edgeLeftIncident (G := G) e)) i)
-    calc
-      _ = ∑ k,
-          ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)ᵀ * N)
-              (ω e.1.1 (edgeLeftIncident (G := G) e)) k *
-            ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)ᵀ k
-              (ω e.1.2 (edgeRightIncident (G := G) e)) := Matrix.mul_apply
-      _ = _ := by
-        apply Finset.sum_congr rfl
-        intro k _
-        rw [hinner k]
-        have hright :
-            ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)ᵀ k
-                (ω e.1.2 (edgeRightIncident (G := G) e)) =
-              ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)
-                (ω e.1.2 (edgeRightIncident (G := G) e)) k :=
-          Matrix.transpose_apply _ _ _
-        calc
-          _ = (∑ i,
-                (X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-                    i (ω e.1.1 (edgeLeftIncident (G := G) e)) * N i k) *
-              ((X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)⁻¹)
-                (ω e.1.2 (edgeRightIncident (G := G) e)) k :=
-            congrArg (fun z : ℂ => (∑ i,
-              (X e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-                i (ω e.1.1 (edgeLeftIncident (G := G) e)) * N i k) * z) hright
-          _ = _ := by
-            rw [Finset.sum_mul]
-  rw [hmatrix, Finset.sum_comm]
+  rw [transpose_mul_mul_transpose_apply, Finset.sum_comm]
   refine Finset.sum_congr rfl ?_
   intro i _
   refine Finset.sum_congr rfl ?_
@@ -326,16 +283,16 @@ theorem edgeInsertedCoeff_applyGauge (B : Tensor G d)
   -- For fixed inner `ω`, pull `∏ v B.component v (ω v)` out and apply the gauge sum.
   have hpull : ∀ ξ : OpenLocalConfig (G := G) (applyGauge B Z),
       (∏ f : {f : Edge G // f ≠ e},
-        finEqDelta (leftIncidentValue B ξ f.1) (rightIncidentValue B ξ f.1)) *
-        N (ξ e.1.1 (edgeLeftIncident (G := G) e))
-          (ξ e.1.2 (edgeRightIncident (G := G) e)) *
+        finEqDelta (leftIncidentValue B ξ f.val) (rightIncidentValue B ξ f.val)) *
+        N (ξ e.val.1 (edgeLeftIncident (G := G) e))
+          (ξ e.val.2 (edgeRightIncident (G := G) e)) *
         ∏ v : V,
           ((∏ ie : IncidentEdge G v, edgeGaugeAt B Z v ie (ξ v ie) (ω v ie)) *
             B.component v (ω v) (σ v)) =
       ((∏ f : {f : Edge G // f ≠ e},
-        finEqDelta (leftIncidentValue B ξ f.1) (rightIncidentValue B ξ f.1)) *
-        N (ξ e.1.1 (edgeLeftIncident (G := G) e))
-          (ξ e.1.2 (edgeRightIncident (G := G) e)) *
+        finEqDelta (leftIncidentValue B ξ f.val) (rightIncidentValue B ξ f.val)) *
+        N (ξ e.val.1 (edgeLeftIncident (G := G) e))
+          (ξ e.val.2 (edgeRightIncident (G := G) e)) *
         ∏ v : V, ∏ ie : IncidentEdge G v, edgeGaugeAt B Z v ie (ξ v ie) (ω v ie)) *
         ∏ v : V, B.component v (ω v) (σ v) := by
     intro ξ
@@ -357,13 +314,13 @@ theorem GaugeEquiv.sameState {A B : Tensor G d} (h : GaugeEquiv A B) :
   have hB : stateCoeff B σ = stateCoeff (applyGauge A X) σ := by
     unfold stateCoeff
     rw [← φ.sum_comp (fun η : VirtualConfig B =>
-      ∏ v : V, B.component v (fun ie => η ie.1) (σ v))]
+      ∏ v : V, B.component v (fun ie => η ie.val) (σ v))]
     dsimp [φ, applyGauge]
     refine Finset.sum_congr rfl ?_
     intro η hη
     refine Finset.prod_congr rfl ?_
     intro v hv
-    simpa using (hX v (fun ie => η ie.1) (σ v))
+    simpa using (hX v (fun ie => η ie.val) (σ v))
   exact (applyGauge_stateCoeff A X σ).symm.trans hB.symm
 
 

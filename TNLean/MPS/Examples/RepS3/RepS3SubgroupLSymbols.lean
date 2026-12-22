@@ -53,16 +53,6 @@ theorem isFusionRing_repS3Fusion : MPOTensor.IsFusionRing repS3Fusion 0 id where
   apply_unit := by decide +kernel
   dual_anti a b c := by fin_cases a <;> fin_cases b <;> fin_cases c <;> decide
 
-/-- Integer numerator table (`2 · F`) of `repS3FSymbols`. -/
-def repS3FInt (a b c e v f : Fin 3) : ℤ :=
-  match a.val, b.val, c.val, e.val, v.val, f.val with
-  | 1, 1, 1, 1, 0, 0 | 1, 1, 1, 1, 0, 1 | 1, 1, 1, 1, 2, 0 => 1
-  | 1, 1, 1, 1, 0, 2 | 1, 1, 1, 1, 2, 1 | 1, 1, 1, 1, 2, 2 => -1
-  | 1, 1, 1, 1, 1, 1 => 0
-  | 1, 1, 1, 2, 1, 1 | 1, 1, 2, 0, 2, 1 | 1, 1, 2, 1, 1, 1 | 1, 1, 2, 2, 0, 1
-  | 1, 2, 1, 0, 1, 1 | 1, 2, 1, 2, 1, 1 | 2, 1, 1, 1, 1, 1 => -2
-  | _, _, _, _, _, _ => 2
-
 /-- Every entry of `repS3FSymbols` equals `(repS3FInt a b c e p.1 q.1 : ℂ) / 2`. -/
 theorem repS3FSymbols_eq_int_div_two (a b c e : Fin 3)
     (p : FusionLeftMultiplicity repS3Fusion a b c e)

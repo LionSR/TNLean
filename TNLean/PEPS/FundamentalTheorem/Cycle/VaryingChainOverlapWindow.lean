@@ -57,10 +57,6 @@ theorem matReindex_mul {p₁ q₁ r₁ p₂ q₂ r₂ : ℕ}
     matReindex hp hq M * matReindex hq hr N = matReindex hp hr (M * N) := by
   subst hp; subst hq; subst hr; simp [matReindex]
 
-theorem matReindex_mul_left {p₁ p₂ q r : ℕ} (hp : p₁ = p₂)
-    (M : Matrix (Fin p₁) (Fin q) ℂ) (N : Matrix (Fin q) (Fin r) ℂ) :
-    matReindex hp rfl M * N = matReindex hp rfl (M * N) := by subst hp; simp [matReindex]
-
 theorem matReindex_mul_right {p q r₁ r₂ : ℕ} (hr : r₁ = r₂)
     (M : Matrix (Fin p) (Fin q) ℂ) (N : Matrix (Fin q) (Fin r₁) ℂ) :
     M * matReindex rfl hr N = matReindex rfl hr (M * N) := by subst hr; simp [matReindex]

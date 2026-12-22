@@ -56,7 +56,7 @@ private theorem prod_range_prefix (v : Γ) (n p : ℕ) :
     rw [List.prod_range_succ, ih]
     by_cases h : n < p
     · simp [h, Nat.min_eq_left (Nat.le_of_lt h),
-        Nat.min_eq_left (show n + 1 ≤ p by omega), pow_succ]
+        pow_succ]
     · simp [h, Nat.min_eq_right (show p ≤ n by omega),
         Nat.min_eq_right (show p ≤ n + 1 by omega)]
 

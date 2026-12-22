@@ -142,12 +142,12 @@ theorem regionComplement_comparison (A Btilde : Tensor G d)
     (hCB :
       RegionBlockedTensorInjective (G := G) (reindexTensor (G := G) Btilde hbd) (Finset.univ \ R))
     (hregion : ∀ (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-      (N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+      (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f N σ τ =
         regionInsertedCoeff (G := G) Btilde R f
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N) σ τ) :
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N) σ τ) :
     ∃ c : ℂ, c ≠ 0 ∧
       TwoBlockScalarProportional (regionTwoBlock (G := G) A R)
         (regionTwoBlock (G := G) (reindexTensor (G := G) Btilde hbd) R) c := by
@@ -188,12 +188,12 @@ theorem regionComplement_comparison_of_vertexInjective (A Btilde : Tensor G d)
     (hA : IsVertexInjective A) (hBtilde : IsVertexInjective Btilde)
     (hpos : ∀ e : Edge G, 0 < A.bondDim e)
     (hregion : ∀ (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-      (N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+      (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f N σ τ =
         regionInsertedCoeff (G := G) Btilde R f
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N) σ τ) :
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N) σ τ) :
     ∃ c : ℂ, c ≠ 0 ∧
       TwoBlockScalarProportional (regionTwoBlock (G := G) A R)
         (regionTwoBlock (G := G) (reindexTensor (G := G) Btilde hbd) R) c := by
@@ -240,22 +240,22 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
 theorem edgeAbsorbed_of_conjIdentity (A B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hbd : A.bondDim = B.bondDim)
-    (Z : GL (Fin (B.bondDim f.1)) ℂ)
+    (Z : GL (Fin (B.bondDim f.val)) ℂ)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ)
-    (hXf : X f.1 = absorbedBoundaryGauge (G := G) B R f Z)
+    (hXf : X f.val = absorbedBoundaryGauge (G := G) B R f Z)
     (hposA : ∀ e : Edge G, 0 < A.bondDim e)
-    (hid : ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (hid : ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f M σ τ =
         regionInsertedCoeff (G := G) B R f
-          ((Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
-              Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M *
-            (↑Z⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ)
-    (σ : V → Fin d) (N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
-    edgeInsertedCoeff (G := G) A f.1 σ N =
-      edgeInsertedCoeff (G := G) (applyGauge B X) f.1 σ
-        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N) :=
+          ((Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
+              Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M *
+            (↑Z⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ)
+    (σ : V → Fin d) (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
+    edgeInsertedCoeff (G := G) A f.val σ N =
+      edgeInsertedCoeff (G := G) (applyGauge B X) f.val σ
+        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N) :=
   edgeInsertedCoeff_eq_applyGauge_of_region A B R f hbd X hposA
     (fun M σ' τ' =>
       regionInsertedCoeff_eq_applyGauge_of_conjIdentity A B R f hbd Z X hXf hid M σ' τ')
@@ -284,13 +284,13 @@ theorem regionAbsorbed_of_edgeAbsorbed (A B : Tensor G d)
         edgeInsertedCoeff (G := G) (applyGauge B X) e σ
           (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd e)) N))
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f M σ τ =
       regionInsertedCoeff (G := G) (applyGauge B X) R f
-        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M) σ τ :=
-  regionInsertedCoeff_eq_applyGauge_of_edge A B hbd X f.1 (hedge f.1) R f rfl M σ τ
+        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M) σ τ :=
+  regionInsertedCoeff_eq_applyGauge_of_edge A B hbd X f.val (hedge f.val) R f rfl M σ τ
 
 /-- **Region-block scalar proportionality from the edge-level absorbed equality.**
 
@@ -351,16 +351,16 @@ theorem twoBlockProportional_of_boundaryEdgeAbsorbed (A B : Tensor G d)
     (hCB : RegionBlockedTensorInjective (G := G)
       (reindexTensor (G := G) (applyGauge B X) hbd) (Finset.univ \ R))
     (hedge : ∀ (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) (σ : V → Fin d)
-        (N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ),
-      edgeInsertedCoeff (G := G) A f.1 σ N =
-        edgeInsertedCoeff (G := G) (applyGauge B X) f.1 σ
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N)) :
+        (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ),
+      edgeInsertedCoeff (G := G) A f.val σ N =
+        edgeInsertedCoeff (G := G) (applyGauge B X) f.val σ
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N)) :
     ∃ c : ℂ, c ≠ 0 ∧
       TwoBlockScalarProportional (regionTwoBlock (G := G) A R)
         (regionTwoBlock (G := G) (reindexTensor (G := G) (applyGauge B X) hbd) R) c :=
   regionComplement_comparison A (applyGauge B X) R hbd hRA hCA hRB hCB
     (fun f M σ τ =>
-      regionInsertedCoeff_eq_applyGauge_of_edge A B hbd X f.1 (hedge f) R f rfl M σ τ)
+      regionInsertedCoeff_eq_applyGauge_of_edge A B hbd X f.val (hedge f) R f rfl M σ τ)
 
 end PEPS
 

@@ -50,7 +50,7 @@ theorem openRegionWeight_univ (A : Tensor Γ d)
     openRegionWeight A Finset.univ μ = fullRegionPhysicalEquiv d (stateCoeff A) := by
   classical
   let : IsEmpty {e : Edge Γ // ManyBody.IsRegionBoundaryEdge (Finset.univ : Finset V) e} :=
-    ⟨fun e => not_isRegionBoundaryEdge_univ e.1 e.2⟩
+    ⟨fun e => not_isRegionBoundaryEdge_univ e.val e.property⟩
   have hmult : regionExteriorMultiplicity A Finset.univ = 1 := by
     rw [regionExteriorMultiplicity_eq_prod]
     simp [ManyBody.IsRegionIncidentEdge]
@@ -62,13 +62,13 @@ theorem openRegionWeight_univ (A : Tensor Γ d)
   simp only [regionBlockedWeight, Subsingleton.elim (regionBoundaryLabel A Finset.univ _) μ,
     Finset.filter_true]
   change (∑ ζ : VirtualConfig A, ∏ w : {w : V // w ∈ Finset.univ},
-    A.component w.1 (fun ie => ζ ie.1) (σ w)) =
+    A.component w.val (fun ie => ζ ie.val) (σ w)) =
       ∑ ζ : VirtualConfig A, ∏ v : V,
-        A.component v (fun ie => ζ ie.1) (σ ⟨v, Finset.mem_univ v⟩)
+        A.component v (fun ie => ζ ie.val) (σ ⟨v, Finset.mem_univ v⟩)
   apply Finset.sum_congr rfl
   intro ζ hζ
   exact (Finset.prod_subtype Finset.univ (fun _ => Iff.rfl)
-    (fun v => A.component v (fun ie => ζ ie.1) (σ ⟨v, Finset.mem_univ v⟩))).symm
+    (fun v => A.component v (fun ie => ζ ie.val) (σ ⟨v, Finset.mem_univ v⟩))).symm
 
 /-- The full-region ground space is exactly the span of the closed PEPS vector.
 This includes a vanishing vector, whose span is zero. Source: CPGSV21,
@@ -77,7 +77,7 @@ theorem regionGroundSpace_univ (A : Tensor Γ d) :
     regionGroundSpace A Finset.univ =
       Submodule.span ℂ {fullRegionPhysicalEquiv d (stateCoeff A)} := by
   have : Nonempty (RegionBoundaryConfig A Finset.univ) :=
-    ⟨fun e => False.elim (not_isRegionBoundaryEdge_univ e.1 e.2)⟩
+    ⟨fun e => False.elim (not_isRegionBoundaryEdge_univ e.val e.property)⟩
   have hw : openRegionWeight A Finset.univ =
       fun _ => fullRegionPhysicalEquiv d (stateCoeff A) :=
     funext (openRegionWeight_univ A)
@@ -107,7 +107,7 @@ theorem regionParentGroundSpace_eq_span_of_full_region (A : Tensor Γ d)
     have hwhole := hψ i
     rw [hi] at hwhole
     let τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ Finset.univ) :=
-      fun w => False.elim (by simpa using w.2)
+      fun w => False.elim (by simpa using w.property)
     have hmem := hwhole τ
     rw [regionSliceMap_univ, regionGroundSpace_univ] at hmem
     obtain ⟨z, hz⟩ := Submodule.mem_span_singleton.mp hmem

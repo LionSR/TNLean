@@ -35,10 +35,10 @@ variable [Group G] [Fintype G] [DecidableEq G]
 /-- The reference label and the internal ancillary coordinates of a region. -/
 abbrev RegularReferenceRegionLabels
     (R : Finset V) (T : SimpleGraph {v : V // v ∈ R}) (o : {v : V // v ∈ R}) :=
-  G × ({f : Edge Γ // f.1.1 ∈ R ∧ f.1.2 ∈ R} → G) ×
+  G × ({f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} → G) ×
     RootedGroupLabels (G := G) o ×
-    ({f : {f : Edge Γ // f.1.1 ∈ R ∧ f.1.2 ∈ R} //
-      ¬ T.Adj ⟨f.1.1.1, f.2.1⟩ ⟨f.1.1.2, f.2.2⟩} → G)
+    ({f : {f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} //
+      ¬ T.Adj ⟨f.val.val.1, f.property.1⟩ ⟨f.val.val.2, f.property.2⟩} → G)
 
 noncomputable instance regularReferenceRegionLabelsFintype
     (R : Finset V) (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
@@ -46,10 +46,10 @@ noncomputable instance regularReferenceRegionLabelsFintype
     Fintype (RegularReferenceRegionLabels (Γ := Γ) (G := G) R T o) := by
   classical
   letI : Fintype (RootedGroupLabels (G := G) o ×
-      ({f : {f : Edge Γ // f.1.1 ∈ R ∧ f.1.2 ∈ R} //
-        ¬ T.Adj ⟨f.1.1.1, f.2.1⟩ ⟨f.1.1.2, f.2.2⟩} → G)) := inferInstance
+      ({f : {f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} //
+        ¬ T.Adj ⟨f.val.val.1, f.property.1⟩ ⟨f.val.val.2, f.property.2⟩} → G)) := inferInstance
   exact inferInstanceAs (Fintype (G ×
-    (({f : Edge Γ // f.1.1 ∈ R ∧ f.1.2 ∈ R} → G) × _)))
+    (({f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} → G) × _)))
 
 /-- Reorder the actual spanning-tree coordinates into a relative boundary label
 and a reference-region ancillary label. -/
@@ -59,10 +59,10 @@ noncomputable def regularRegionReferenceCoordinatesEquiv
     {n : ℕ} (e : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} ≃ Fin (n + 1)) :
     RegionHalfEdgeConfig (Γ := Γ) G R ≃
       (Fin n → G) × G ×
-        ({f : Edge Γ // f.1.1 ∈ R ∧ f.1.2 ∈ R} → G) ×
+        ({f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} → G) ×
         RootedGroupLabels (G := G) o ×
-        ({f : {f : Edge Γ // f.1.1 ∈ R ∧ f.1.2 ∈ R} //
-          ¬ T.Adj ⟨f.1.1.1, f.2.1⟩ ⟨f.1.1.2, f.2.2⟩} → G) :=
+        ({f : {f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} //
+          ¬ T.Adj ⟨f.val.val.1, f.property.1⟩ ⟨f.val.val.2, f.property.2⟩} → G) :=
   (regularRegionCoordinatesEquiv R T hT htree o).trans
     ((Equiv.prodCongr
       ((e.arrowCongr (Equiv.refl G)).trans (regularBoundaryRelativeEquiv n))

@@ -83,7 +83,7 @@ theorem two_mul_condEntropy_stripInterval_le {L w q R : ℕ} {J Δ : ℝ}
     linarith
   let X := ManyBody.stripInterval L w a b
   let T := stripShell L w R a b
-  let S := fun Y : AdmissibleSupport (rectangularDomain L w) R ↦ Y.1
+  let S := fun Y : AdmissibleSupport (rectangularDomain L w) R ↦ Y.val
   let weights : ℕ → ℝ := fun _ ↦ 2 / m
   have hweights : ∀ j, 0 < weights j := fun _ ↦ by dsimp [weights]; positivity
   have hhalf : ∀ j, weights j ≤ 1 / 2 := fun _ ↦ by

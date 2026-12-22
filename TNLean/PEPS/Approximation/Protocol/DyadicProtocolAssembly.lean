@@ -101,8 +101,8 @@ theorem card_eventUses_le (e : ProtocolEvent k) :
     · exact congrArg Sum.inl (DyadicSquare.toTriple_injective k (Sum.inl_injective h))
     · exact absurd h Sum.inl_ne_inr
     · exact absurd h Sum.inr_ne_inl
-    · change e = .inl S.1 at hp
-      change e = .inl S'.1 at hp'
+    · change e = .inl S.val at hp
+      change e = .inl S'.val at hp'
       exact congrArg Sum.inr (Subtype.ext (Sum.inl_injective (hp.symm.trans hp')))
   rcases e with S | J
   · let f : ℕ × ℕ × ℕ → ℕ × ℕ × ℕ := fun x =>
@@ -159,7 +159,7 @@ theorem pow_le_paddedSide {L k : ℕ} (h : 2 ^ k < 2 * L) : 2 ^ k ≤ paddedSide
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 64–65. -/
 theorem HierarchySquare.lt_of_eq_pow {N k : ℕ} (hN : N = 2 ^ k) (S : HierarchySquare N) :
-    S.1.1 < k + 1 ∧ S.1.2.1 < 2 ^ (k - S.1.1) ∧ S.1.2.2 < 2 ^ (k - S.1.1) := by
+    S.val.1 < k + 1 ∧ S.val.2.1 < 2 ^ (k - S.val.1) ∧ S.val.2.2 < 2 ^ (k - S.val.1) := by
   obtain ⟨⟨j, x, y⟩, hx, hy⟩ := S
   subst hN
   dsimp only at hx hy ⊢
@@ -216,15 +216,15 @@ square of the padded square, including the root square, is assigned its block pa
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 19–20 and 64–67. -/
 def protocolSquareParty {L k : ℕ} (hN : paddedSide L = 2 ^ k)
     (S : HierarchySquare (paddedSide L)) : ProtocolParty k :=
-  .inl ⟨⟨S.1.1, (S.lt_of_eq_pow hN).1⟩, ⟨S.1.2.1, (S.lt_of_eq_pow hN).2.1⟩,
-    ⟨S.1.2.2, (S.lt_of_eq_pow hN).2.2⟩⟩
+  .inl ⟨⟨S.val.1, (S.lt_of_eq_pow hN).1⟩, ⟨S.val.2.1, (S.lt_of_eq_pow hN).2.1⟩,
+    ⟨S.val.2.2, (S.lt_of_eq_pow hN).2.2⟩⟩
 
 /-- The party of a square of the hierarchy is attached to that square.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 19–20 and 64–67. -/
 theorem toTriple_protocolSquareParty {L k : ℕ} (hN : paddedSide L = 2 ^ k)
     (S : HierarchySquare (paddedSide L)) :
-    (protocolSquareParty hN S).square.toTriple = S.1 := rfl
+    (protocolSquareParty hN S).square.toTriple = S.val := rfl
 
 /-- Distinct squares of the hierarchy have distinct block parties.
 
@@ -411,17 +411,18 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
       isSourceBounded_of_nonprivateCount_eq_zero rfl _⟩)
   -- an additional party is the placeholder of a non-root square, used only by its repainting
   have hadd : ∀ p, p ∉ Set.range D.squareParty → ∃ S : HierarchySquare (paddedSide L),
-      2 ^ S.1.1 < paddedSide L ∧
-        (D.placement.scale p, D.placement.blockX p, D.placement.blockY p) = S.1 ∧
-        ∀ t < D.changes, ∀ g, p ∈ (D.step t).participants g → D.repaintingSquare t = some S.1 := by
+      2 ^ S.val.1 < paddedSide L ∧
+        (D.placement.scale p, D.placement.blockX p, D.placement.blockY p) = S.val ∧
+        ∀ t < D.changes, ∀ g, p ∈ (D.step t).participants g → D.repaintingSquare t = some S.val :=
+          by
     intro p hp
     obtain ⟨R, rfl⟩ := exists_eq_inr_of_notMem_range_protocolSquareParty hN p hp
-    refine ⟨⟨R.1.toTriple, by rw [hN]; exact (protocolPlacement_inGrid k) (.inr R)⟩, ?_, rfl,
+    refine ⟨⟨R.val.toTriple, by rw [hN]; exact (protocolPlacement_inGrid k) (.inr R)⟩, ?_, rfl,
       fun t _ g hg => ?_⟩
-    · change 2 ^ (R.1.1 : ℕ) < paddedSide L
+    · change 2 ^ (R.val.1 : ℕ) < paddedSide L
       rw [hN]
-      exact Nat.pow_lt_pow_right (by norm_num) R.2
-    · have hu : ev t = .inl R.1 := (hQ t).2.2.1 g (mem_coe.2 hg)
+      exact Nat.pow_lt_pow_right (by norm_num) R.property
+    · have hu : ev t = .inl R.val := (hQ t).2.2.1 g (mem_coe.2 hg)
       have ht : 0 < t ∧ t - 1 < n := by
         by_contra h
         have h' : ¬(0 < t ∧ t ≤ n) := fun h' => h ⟨h'.1, by omega⟩
@@ -442,7 +443,7 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
     · rw [he] at hS
       exact absurd hS (by simp)
   have hrs_mem : ∀ t S, D.repaintingSquare t = some S →
-      ∃ S' : HierarchySquare (paddedSide L), S'.1 = S ∧ 2 ^ S.1 < paddedSide L := by
+      ∃ S' : HierarchySquare (paddedSide L), S'.val = S ∧ 2 ^ S.1 < paddedSide L := by
     intro t S hS
     obtain ⟨h, T, hT, rfl⟩ := hrs t S hS
     have hsch : (.inl T : ProtocolEvent k) ∈ eventSchedule k := by

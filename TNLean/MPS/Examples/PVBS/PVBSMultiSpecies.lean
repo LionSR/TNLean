@@ -85,7 +85,8 @@ local notation "extP" => pvbsMultiExtParam
 local notation "extE" => pvbsMultiExtPhase
 section LocalAndConservation
 variable (q : Fin n → ℂ) {η : Fin n → Fin n → ℂ}
-private theorem mul_star_norm_sq (z : ℂ) : z * star z = (‖z‖ : ℂ) ^ 2 := by
+/-- A complex number times its conjugate is its squared norm. -/
+theorem mul_star_norm_sq (z : ℂ) : z * star z = (‖z‖ : ℂ) ^ 2 := by
   rw [RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]; push_cast; rfl
 private theorem extE_norm (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) : ‖extE η a b‖ = 1 :=
   Fin.cases (by simp [pvbsMultiExtPhase])
@@ -483,7 +484,8 @@ private theorem wt_ne_zero {N : ℕ} (hq : ∀ i, q i ≠ 0) (hη : IsPVBSExchan
       pow_ne_zero _ (Fin.cases one_ne_zero hq (σ x)))
     (Finset.prod_ne_zero_iff.mpr fun _ _ => by
       split_ifs; exacts [norm_pos_iff.mp (by rw [extE_norm hη]; exact zero_lt_one), one_ne_zero])
-private theorem prod_erase_two {ι : Type*} [Fintype ι] [DecidableEq ι] {a b : ι} (hab : a ≠ b)
+/-- Two distinct factors split off a finite product. -/
+theorem prod_erase_two {ι : Type*} [Fintype ι] [DecidableEq ι] {a b : ι} (hab : a ≠ b)
     (f : ι → ℂ) : ∏ x : ι, f x = f a * (f b * ∏ x ∈ (univ.erase a).erase b, f x) := by
   rw [← Finset.mul_prod_erase _ f (Finset.mem_univ a),
     ← Finset.mul_prod_erase _ f (Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ b⟩)]
@@ -936,5 +938,18 @@ theorem not_linear_number_lower_bound_pvbsMultiRing_two_species {N : ℕ} (hN : 
     (Complex.ofReal_ne_zero.mpr hpos.ne')
     (Or.inl (hnorm.symm ▸ (by linarith : lam < 2 - Real.sqrt 3)))
   rwa [hnorm] at h
+
+/-- Every term of the open multi-species Hamiltonian is positive semidefinite. -/
+theorem posSemidef_pvbsMultiOpenInteraction_term (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
+    (N : ℕ) (k : Fin (N + 1 - 2)) : ((Hopen q η N).term k).PosSemidef :=
+  Matrix.nonneg_iff_posSemidef.mp <|
+    Interaction.ofPlaceAlong_term_nonneg _
+      (fun _ => (posSemidef_pvbsMultiLocalMatrix q η).nonneg) k
+
+/-- The extended exchange phases are unimodular. -/
+theorem norm_pvbsMultiExtPhase_eq_one {η : Fin n → Fin n → ℂ} (hη : IsPVBSExchangePhase η)
+    (a b : Fin (n + 1)) : ‖extE η a b‖ = 1 :=
+  Fin.cases (by simp [pvbsMultiExtPhase])
+    (fun i => Fin.cases (by simp [pvbsMultiExtPhase]) (hη.norm_eq_one i) b) a
 
 end MPSTensor

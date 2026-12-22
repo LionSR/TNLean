@@ -181,7 +181,7 @@ private theorem sourceCutM₁_concat₃_factorization
 boundary tensors `AL` and `AR` and an arbitrary middle tensor `B`, the right
 source-cut rank of `concat₃ AL B AR` is at most `|αL| * |αR| * r[B]`.
 No unitarity, simplicity, or canonical-form hypothesis is assumed. -/
-theorem rightRank_concat₃_le [Fintype αL] [Fintype αM] [Fintype αR]
+theorem rightRank_concat₃_le [Fintype αL] [Finite αM] [Fintype αR]
     (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
     (B : MPTensor (αM × αM) (Fin E))
     (AR : αR × αR → Matrix (Fin E) (Fin D) ℂ) :
@@ -195,7 +195,7 @@ theorem rightRank_concat₃_le [Fintype αL] [Fintype αM] [Fintype αR]
 boundary tensors `AL` and `AR` and an arbitrary middle tensor `B`, the left
 source-cut rank of `concat₃ AL B AR` is at most `|αL| * |αR| * ℓ[B]`.
 No unitarity, simplicity, or canonical-form hypothesis is assumed. -/
-theorem leftRank_concat₃_le [Fintype αL] [Fintype αM] [Fintype αR]
+theorem leftRank_concat₃_le [Fintype αL] [Finite αM] [Fintype αR]
     (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
     (B : MPTensor (αM × αM) (Fin E))
     (AR : αR × αR → Matrix (Fin E) (Fin D) ℂ) :

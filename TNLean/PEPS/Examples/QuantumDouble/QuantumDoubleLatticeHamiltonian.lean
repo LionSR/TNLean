@@ -221,9 +221,9 @@ def quantumDoubleKPlaquetteRegionEquiv (v : TV) :
      (σ ⟨(v.1 + 1, v.2), (mem_torusPlaquetteRegion_corners v).2.1⟩,
       σ ⟨v, (mem_torusPlaquetteRegion_corners v).1⟩))
   invFun s w :=
-    if w.1 = (v.1, v.2 + 1) then s.1.1
-    else if w.1 = (v.1 + 1, v.2 + 1) then s.1.2
-    else if w.1 = (v.1 + 1, v.2) then s.2.1
+    if w.val = (v.1, v.2 + 1) then s.1.1
+    else if w.val = (v.1 + 1, v.2 + 1) then s.1.2
+    else if w.val = (v.1 + 1, v.2) then s.2.1
     else s.2.2
   left_inv σ := by
     funext ⟨w, hw⟩
@@ -283,10 +283,10 @@ theorem quantumDoubleKLatticePlaquetteTerm_eq_place (v : TV) :
   by_cases hcompl : ∀ w ∉ torusPlaquetteRegion v, σ w = τ w
   · rw [ite_eq_left hcompl]
     have heq : σ = τ ↔
-        quantumDoubleKPlaquetteRegionEquiv v (fun w => σ w.1) =
-          quantumDoubleKPlaquetteRegionEquiv v (fun w => τ w.1) := by
+        quantumDoubleKPlaquetteRegionEquiv v (fun w => σ w.val) =
+          quantumDoubleKPlaquetteRegionEquiv v (fun w => τ w.val) := by
       rw [(quantumDoubleKPlaquetteRegionEquiv v).injective.eq_iff]
-      refine ⟨fun h => funext fun w => congrFun h w.1, fun h => funext fun w => ?_⟩
+      refine ⟨fun h => funext fun w => congrFun h w.val, fun h => funext fun w => ?_⟩
       by_cases hw : w ∈ torusPlaquetteRegion v
       · exact congrFun h ⟨w, hw⟩
       · exact hcompl w hw
@@ -305,7 +305,7 @@ theorem quantumDoubleKLatticePlaquetteTerm_mem_supportedOperators (v : TV) :
 /-! ### Family 3: two-site coherent bond-average terms -/
 
 /-- The two vertices incident to a native torus edge `e`. -/
-def quantumDoubleKBondSupport (e : E) : Finset TV := {e.1.1, e.1.2}
+def quantumDoubleKBondSupport (e : E) : Finset TV := {e.val.1, e.val.2}
 
 /-- The full-lattice permutation matrix for a coherent color change `u` on bond `e`. -/
 def quantumDoubleKLatticeBondMatrix (e : E) (u : G) :
@@ -362,7 +362,7 @@ private theorem bondPermutation_eq_self_of_not_mem (e : E) (u : G)
     (x : QuantumDoubleKLatticeConfig width height G) {v : TV}
     (hv : v ∉ quantumDoubleKBondSupport e) :
     quantumDoubleKLatticeBondPermutation e u x v = x v := by
-  have hv' : e.1.1 ≠ v ∧ e.1.2 ≠ v := by
+  have hv' : e.val.1 ≠ v ∧ e.val.2 ≠ v := by
     simp only [quantumDoubleKBondSupport, Finset.mem_insert, Finset.mem_singleton, not_or] at hv
     exact ⟨Ne.symm hv.1, Ne.symm hv.2⟩
   refine quantumDoubleKLatticeBondPermutation_spectator e u x v ?_ ?_ ?_ ?_
@@ -443,7 +443,7 @@ def quantumDoubleKHorizontalBondEquiv (v : TV) :
         simp only [quantumDoubleKBondSupport, Finset.mem_insert, Finset.mem_singleton]
         tauto⟩,
      σ ⟨(v.1 + 1, v.2), right_mem_bondSupport v⟩)
-  invFun s w := if w.1 = v then s.1 else s.2
+  invFun s w := if w.val = v then s.1 else s.2
   left_inv σ := by
     funext ⟨w, hw⟩
     have h1x : (1 : ZMod width) ≠ 0 := one_ne_zero
@@ -498,8 +498,8 @@ theorem quantumDoubleKLatticeBondTerm_right_eq_place (v : TV) :
     · rw [ite_eq_left hcompl]
       have hiff : quantumDoubleKLatticeBondPermutation (torusRightEdge v) u⁻¹ σ = τ ↔
           quantumDoubleKBondPermutation u⁻¹
-              (quantumDoubleKHorizontalBondEquiv v (fun w => σ w.1)) =
-            quantumDoubleKHorizontalBondEquiv v (fun w => τ w.1) := by
+              (quantumDoubleKHorizontalBondEquiv v (fun w => σ w.val)) =
+            quantumDoubleKHorizontalBondEquiv v (fun w => τ w.val) := by
         simp only [quantumDoubleKHorizontalBondEquiv, Equiv.coe_fn_mk,
           quantumDoubleKBondPermutation, MonoidHom.coe_mk, OneHom.coe_mk,
           quantumDoubleKBondAction, Prod.mk.injEq]

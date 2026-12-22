@@ -61,13 +61,13 @@ structure LoopSchmidtFactorization (F : BeigiSectorGraphData A)
   Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, p. 4 (MPS observation), and
   Section IV, equation (10) and the paragraph following it. -/
   rightFactor :
-    Matrix (Fin (F.rightDim l.1)) (Fin (F.loopSchmidtRank l)) ℂ
+    Matrix (Fin (F.rightDim l.val)) (Fin (F.loopSchmidtRank l)) ℂ
   /-- The Schmidt/left-indexed factor of the loop bond coefficient matrix.
 
   Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, p. 4 (MPS observation), and
   Section IV, equation (10) and the paragraph following it. -/
   leftFactor :
-    Matrix (Fin (F.loopSchmidtRank l)) (Fin (F.leftDim l.1)) ℂ
+    Matrix (Fin (F.loopSchmidtRank l)) (Fin (F.leftDim l.val)) ℂ
   /-- The two factors multiply to the loop bond coefficient matrix.
 
   Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, p. 4 (MPS observation), and
@@ -124,9 +124,9 @@ Schmidt-support refinement recorded in
 `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
 private noncomputable def loopSchmidtBridge (F : BeigiSectorGraphData A)
     (l : Loop F.edgeWeight) (i : Fin d) :
-    Matrix (Fin (F.leftDim l.1)) (Fin (F.loopSchmidtRank l)) ℂ :=
+    Matrix (Fin (F.leftDim l.val)) (Fin (F.loopSchmidtRank l)) ℂ :=
   fun a α ↦
-    if hq : (F.sectorEquiv.symm i).1 = l.1 then
+    if hq : (F.sectorEquiv.symm i).1 = l.val then
       if a = Fin.cast (congrArg F.leftDim hq)
           (F.sectorEquiv.symm i).2.2 then
         (F.loopSchmidtFactorization l).rightFactor
@@ -167,28 +167,28 @@ Schmidt-support refinement is recorded in
 `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
 theorem minimalLoopCoordinateTensor_sector_apply
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight)
-    (q : Fin (F.rightDim l.1)) (a : Fin (F.leftDim l.1)) :
+    (q : Fin (F.rightDim l.val)) (a : Fin (F.leftDim l.val)) :
     F.minimalLoopCoordinateTensor l
-        (F.sectorEquiv ⟨l.1, (q, a)⟩) =
+        (F.sectorEquiv ⟨l.val, (q, a)⟩) =
       Matrix.vecMulVec
         ((F.loopSchmidtFactorization l).leftFactor.col a)
         ((F.loopSchmidtFactorization l).rightFactor.row q) := by
   classical
   have hsite :
-      F.sectorEquiv.symm (F.sectorEquiv ⟨l.1, (q, a)⟩) =
-        ⟨l.1, (q, a)⟩ :=
+      F.sectorEquiv.symm (F.sectorEquiv ⟨l.val, (q, a)⟩) =
+        ⟨l.val, (q, a)⟩ :=
     Equiv.symm_apply_apply F.sectorEquiv _
   have hq :
-      (F.sectorEquiv.symm (F.sectorEquiv ⟨l.1, (q, a)⟩)).1 = l.1 :=
+      (F.sectorEquiv.symm (F.sectorEquiv ⟨l.val, (q, a)⟩)).1 = l.val :=
     congrArg Sigma.fst hsite
   have hright :
       Fin.cast (congrArg F.rightDim hq)
-          (F.sectorEquiv.symm (F.sectorEquiv ⟨l.1, (q, a)⟩)).2.1 = q := by
+          (F.sectorEquiv.symm (F.sectorEquiv ⟨l.val, (q, a)⟩)).2.1 = q := by
     apply Fin.ext
     simpa only [Fin.val_cast] using congrArg (fun z ↦ z.2.1.val) hsite
   have hleft :
       Fin.cast (congrArg F.leftDim hq)
-          (F.sectorEquiv.symm (F.sectorEquiv ⟨l.1, (q, a)⟩)).2.2 = a := by
+          (F.sectorEquiv.symm (F.sectorEquiv ⟨l.val, (q, a)⟩)).2.2 = a := by
     apply Fin.ext
     simpa only [Fin.val_cast] using congrArg (fun z ↦ z.2.2.val) hsite
   ext α β
@@ -203,7 +203,7 @@ paragraph following it.  The Schmidt-support refinement is recorded in
 `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
 theorem minimalLoopCoordinateTensor_sector_ne
     (F : BeigiSectorGraphData A) (l : Loop F.edgeWeight)
-    (k : Fin F.sectorCount) (hk : k ≠ l.1)
+    (k : Fin F.sectorCount) (hk : k ≠ l.val)
     (q : Fin (F.rightDim k)) (a : Fin (F.leftDim k)) :
     F.minimalLoopCoordinateTensor l (F.sectorEquiv ⟨k, (q, a)⟩) = 0 := by
   classical
@@ -224,7 +224,7 @@ private theorem loopCoordinateTensor_eq_bridge_mul_leftFactor
         (F.loopSchmidtFactorization l).leftFactor := by
   classical
   ext i a b
-  by_cases hq : (F.sectorEquiv.symm i).1 = l.1
+  by_cases hq : (F.sectorEquiv.symm i).1 = l.val
   · by_cases ha : a = Fin.cast (congrArg F.leftDim hq)
         (F.sectorEquiv.symm i).2.2
     · have hentry := congrArg

@@ -395,7 +395,7 @@ theorem exists_stateCoeff_ne_zero_of_regionInjective (A : Tensor G d) (R : Finse
   -- Positive bond dimensions make every crossing-edge fibre nonempty, so the
   -- complement boundary-configuration type has a member `ν₀`.
   have hNeBdry : Nonempty (RegionBoundaryConfig (G := G) A (Finset.univ \ R)) :=
-    ⟨fun f => ⟨0, hpos f.1⟩⟩
+    ⟨fun f => ⟨0, hpos f.val⟩⟩
   obtain ⟨ν₀⟩ := hNeBdry
   -- The complement weight family is linearly independent, hence nonzero at `ν₀`.
   have hne : regionBlockedTensorFamily (G := G) A (Finset.univ \ R) ν₀ ≠ 0 := hC.ne_zero ν₀
@@ -491,9 +491,9 @@ theorem prod_perVertexScalar_eq_one_of_regionInjective (A B : Tensor G d)
     (Z : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ)
     (hbd : A.bondDim = B.bondDim)
     (c : V → ℂ)
-    (hPV : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
+    (hPV : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
       A.component v η σ =
-        c v * gaugeVertex B Z v (fun ie => Fin.cast (congr_fun hbd ie.1) (η ie)) σ) :
+        c v * gaugeVertex B Z v (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie)) σ) :
     (∏ v, c v) = 1 :=
   prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero A B
     (exists_stateCoeff_ne_zero_of_regionInjective A R hRA hCA hpos) hAB Z hbd c hPV

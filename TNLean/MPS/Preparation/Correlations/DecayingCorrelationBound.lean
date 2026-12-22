@@ -110,7 +110,7 @@ theorem compl_pow_apply_of_transferMap_eq_smul {A : MPSTensor d D}
   induction t with
   | zero => simp
   | succ t ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, map_smul, LinearMap.sub_apply, hR]
+    rw [pow_succ', mul_apply_eq_comp, ih, map_smul, LinearMap.sub_apply, hR]
     simp [fixedPointProj, htrR, smul_smul, pow_succ, mul_comm]
 
 /-- A Hermitian vector and a Hermitian linear functional whose pairing along the powers
@@ -240,11 +240,11 @@ theorem exists_hermitian_vector_functional_compl_pow {A : MPSTensor d D}
       · exfalso
         simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero, Fin.mk_one,
           Matrix.cons_val_one, Matrix.cons_val_fin_one] at hab
-        exact hreal ((div_left_inj' hnorm0).mp hab).symm
+        exact hreal ((div_left_inj₀ hnorm0).mp hab).symm
       · exfalso
         simp only [Fin.mk_one, Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_fin_one,
           Fin.zero_eta, Matrix.cons_val_zero] at hab
-        exact hreal ((div_left_inj' hnorm0).mp hab)
+        exact hreal ((div_left_inj₀ hnorm0).mp hab)
       · rfl
     · intro k
       fin_cases k
@@ -351,6 +351,28 @@ theorem exists_normalized_observables_limitCorrelator {A : MPSTensor d D} {L : �
     push_cast
     ring
 
+/-- A multiple `c ≥ 1` of a submultiplicative norm is submultiplicative. -/
+private theorem mul_norm_mul_le {R : Type*} [NonUnitalSeminormedRing R] {c : ℝ} (hc : 1 ≤ c)
+    (x y : R) : c * ‖x * y‖ ≤ c * ‖x‖ * (c * ‖y‖) := by
+  have hxy := mul_nonneg (norm_nonneg x) (norm_nonneg y)
+  nlinarith [mul_le_mul_of_nonneg_left (norm_mul_le x y) (by linarith : (0 : ℝ) ≤ c),
+    mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ c) (by linarith : (0 : ℝ) ≤ c - 1)) hxy]
+
+/-- A number in `(0, 1)` lies below some `r < 1` whose square lies below it. -/
+private theorem exists_between_and_sq_lt {x : ℝ} (h0 : 0 < x) (h1 : x < 1) :
+    ∃ r : ℝ, 0 < r ∧ r < 1 ∧ x < r ∧ r ^ 2 < x := by
+  have hsq : x < Real.sqrt x := by
+    rw [Real.lt_sqrt h0.le]
+    nlinarith
+  have hsq1 : Real.sqrt x < 1 := by
+    rw [Real.sqrt_lt' one_pos, one_pow]
+    exact h1
+  obtain ⟨r, hr1, hr2⟩ := exists_between hsq
+  have hr0 : 0 < r := h0.trans hr1
+  have hrlt1 : r < 1 := hr2.trans hsq1
+  have hrsq : r ^ 2 < x := (Real.lt_sqrt hr0.le).mp hr2
+  exact ⟨r, hr0, hrlt1, hr1, hrsq⟩
+
 /-- **Exponentially decaying correlations** (chapter entry
 `thm:ldp_decaying_correlations`; arXiv:2307.01696, Supplemental Material, Lemma 2,
 in the chapter's corrected form).
@@ -408,18 +430,7 @@ theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L
     exists_normalized_observables_limitCorrelator hL hA hρ.1 hρtr htr hlam₂ hlam₂1 hlam0
   obtain ⟨c₀, hc₀, hwin⟩ := Complex.exists_window_le_norm_sum_mul_pow hμ hμ1 ha
   /- The rate `r` and the decay of `E_A - P`. -/
-  set r : ℝ := (‖lam₂‖ + Real.sqrt ‖lam₂‖) / 2 with hr_def
-  have hsq : ‖lam₂‖ < Real.sqrt ‖lam₂‖ := by
-    rw [Real.lt_sqrt hpos.le]
-    nlinarith
-  have hsq1 : Real.sqrt ‖lam₂‖ < 1 := by
-    rw [Real.sqrt_lt' one_pos, one_pow]
-    exact hlt1
-  have hr1 : ‖lam₂‖ < r := by rw [hr_def]; linarith
-  have hr2 : r < Real.sqrt ‖lam₂‖ := by rw [hr_def]; linarith
-  have hr0 : 0 < r := hpos.trans hr1
-  have hrlt1 : r < 1 := hr2.trans hsq1
-  have hrsq : r ^ 2 < ‖lam₂‖ := (Real.lt_sqrt hr0.le).mp hr2
+  obtain ⟨r, hr0, hrlt1, hr1, hrsq⟩ := exists_between_and_sq_lt hpos hlt1
   obtain ⟨C₁, hC₁0, hC₁⟩ := exists_compl_pow_bound hL1 hL hA hρ hρfix hρtr htr hmax hr1
   /- A submultiplicative size of linear maps dominating the trace. -/
   obtain ⟨Ct', hCt'1, hCt'⟩ : ∃ Ct' : ℝ, 1 ≤ Ct' ∧
@@ -432,19 +443,9 @@ theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L
   have hC0 : 0 < C := by rw [hC_def]; exact mul_pos (by linarith) hC₁0
   have hNm0 : ∀ F, 0 ≤ Nm F := fun F ↦ by
     rw [hNm F]; exact mul_nonneg (by linarith) (norm_nonneg _)
-  have hNmul : ∀ F G, Nm (F * G) ≤ Nm F * Nm G := by
-    intro F G
+  have hNmul : ∀ F G, Nm (F * G) ≤ Nm F * Nm G := fun F G ↦ by
     rw [hNm, hNm, hNm, map_mul]
-    set x := ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) F‖
-    set y := ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) G‖
-    have hx : 0 ≤ x := norm_nonneg _
-    have hy : 0 ≤ y := norm_nonneg _
-    calc Ct' * ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) F *
-          Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ) G‖ ≤ Ct' * (x * y) := by
-          gcongr; exact norm_mul_le _ _
-      _ ≤ Ct' * x * (Ct' * y) := by
-          nlinarith [mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ Ct')
-            (by linarith : (0 : ℝ) ≤ Ct' - 1)) (mul_nonneg hx hy)]
+    exact mul_norm_mul_le hCt'1 _ _
   have hNadd : ∀ F G, Nm (F + G) ≤ Nm F + Nm G := by
     intro F G
     rw [hNm, hNm, hNm, map_add, ← mul_add]

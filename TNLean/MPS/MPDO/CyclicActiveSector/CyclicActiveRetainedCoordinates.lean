@@ -268,8 +268,6 @@ theorem exists_retainedBulkProduct_diag_ne_zero_of_isCyclicActiveSector
       ext
       simp
     rw [hidx]
-    have hj0 : (j : ℕ) < (q :: tail).length := by
-      simp [n]
     have hj1 : (j : ℕ) + 1 < (q :: tail).length := by
       simp [n]
     have hj := (List.isChain_iff_getElem.mp hcycle) (j : ℕ) hj1

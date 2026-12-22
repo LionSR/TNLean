@@ -132,8 +132,6 @@ private lemma rfp_weight_diagonal_mul_self [NeZero D] {ρ : Mat} (hρ_pd : ρ.Po
       exact (RCLike.pos_iff.mp hρ_pd.trace_pos).1
     have harg_nonneg : 0 ≤ ((D : ℝ) * (ρ i i).re) / (Matrix.trace ρ).re := by
       exact div_nonneg (by positivity) (le_of_lt htr_re_pos)
-    have htr_re_ne : (Matrix.trace ρ).re ≠ 0 := by
-      linarith
     have hDdiv : ((((D : ℝ) / (Matrix.trace ρ).re : ℝ)) : ℂ) =
         (D : ℂ) / Matrix.trace ρ := by
       calc

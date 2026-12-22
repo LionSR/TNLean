@@ -215,7 +215,7 @@ def plusCompression : MultiBlockCompression kwPlus PlusS plusTarget :=
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) plusOrd plusTau plusGauge plusConjInt
     plusConjMatrix plusTargetInt plusTarget_eq
     (fun i => MultiBlockCompression.triangular_of_offDiag (plusConjInt_offDiag i))
-    (fun i s p q => plusConjInt_matched i s.1 p q) fun _ t => t.elim0
+    (fun i s p q => plusConjInt_matched i s.val p q) fun _ t => t.elim0
 
 /-- **The word-trace identity of part (a)** (data file §2.1). -/
 theorem kwPlus_trace_evalWord_eq_sum (w : List (Fin 2)) (hw : w ≠ []) :
@@ -359,7 +359,8 @@ noncomputable def kwGHZGauge : (Fin 4 → ℂ) ≃ₗ[ℂ] (BlockSpace KWGHZD KW
 
 theorem conjMatrix_kwGHZGauge (A : Matrix (Fin 4) (Fin 4) ℂ) :
     conjMatrix kwGHZGauge A = A.submatrix kwGHZTau kwGHZTau := by
-  rw [kwGHZGauge, conjMatrix_apply, toMatrix'_conj_funCongrLeft, LinearMap.toMatrix'_toLin']
+  rw [kwGHZGauge, conjMatrix_apply, toMatrix'_conj_funCongrLeft, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin]
 
 private theorem kwGHZ_triangular_int (i : Fin 2) (x y : BlockSpace KWGHZD KWGHZS 2)
     (h : kwGHZOrd y.1 < kwGHZOrd x.1) :
@@ -429,8 +430,8 @@ private theorem kwGHZ_eq_of_fst_eq {x y : BlockSpace KWGHZD KWGHZS 2} (hb : x.1 
     cases bx with
     | inl s => rfl
     | inr t => rfl
-  have hix : ix.1 = 0 := by have h := ix.2; omega
-  have hiy : iy.1 = 0 := by have h := iy.2; omega
+  have hix : ix.val = 0 := by have h := ix.isLt; omega
+  have hiy : iy.val = 0 := by have h := iy.isLt; omega
   exact congrArg (Sigma.mk bx) (Fin.ext (hix.trans hiy.symm))
 
 /-- In the block coordinates, the conjugated residual of part (b) agrees with the conjugated

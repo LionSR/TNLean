@@ -44,7 +44,7 @@ private theorem walk_reaches_crossing {V : Type*} [Fintype V] [DecidableEq V]
     ∃ w : {v // v ∈ Finset.univ \ R},
       (Γ.induce ((Finset.univ \ R : Finset V) : Set V)).Reachable
         ⟨u, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hu⟩⟩ w ∧
-      ∃ r : {v // v ∈ R}, Γ.Adj r.1 w.1 := by
+      ∃ r : {v // v ∈ R}, Γ.Adj r.val w.val := by
   induction p with
   | nil => exact (hu hv).elim
   | @cons u z v h p ih =>
@@ -85,11 +85,11 @@ private theorem complement_nonempty_of_collar
     (hconn : (integerExteriorCollarGraph (Finset.univ.image L)).Connected) :
     Nonempty {v : X // v ∈ Finset.univ \ R} := by
   obtain ⟨a⟩ := hconn.nonempty
-  let v : X := ((a.1.1 : ZMod width), (a.1.2 : ZMod height))
+  let v : X := ((a.val.1 : ZMod width), (a.val.2 : ZMod height))
   have hv : v ∉ R := by
     intro hv
-    apply hπ (integerCellCenter a.1)
-      ((integerCellCenter_mem_exteriorCollar_iff _ _).mpr a.2)
+    apply hπ (integerCellCenter a.val)
+      ((integerCellCenter_mem_exteriorCollar_iff _ _).mpr a.property)
     simpa only [v, torusVertexPoint_intCast, integerCellCenter] using
       torusVertexPoint_mem_torusRegionRealization R v hv
   exact ⟨⟨v, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hv⟩⟩⟩
@@ -105,12 +105,12 @@ private theorem complement_connected_of_collar
   obtain ⟨r₀⟩ := hR.nonempty
   refine { preconnected := ?_, nonempty := complement_nonempty_of_collar R L hπ hconn }
   intro u v
-  obtain ⟨pu⟩ := ambient_connected.preconnected u.1 r₀.1
-  obtain ⟨pv⟩ := ambient_connected.preconnected v.1 r₀.1
+  obtain ⟨pu⟩ := ambient_connected.preconnected u.val r₀.val
+  obtain ⟨pv⟩ := ambient_connected.preconnected v.val r₀.val
   obtain ⟨w₀, huw, r₁, h₀⟩ := walk_reaches_crossing Γₜ R pu
-    (Finset.mem_sdiff.mp u.2).2 r₀.2
+    (Finset.mem_sdiff.mp u.property).2 r₀.property
   obtain ⟨w, hvw, r₂, h₂⟩ := walk_reaches_crossing Γₜ R pv
-    (Finset.mem_sdiff.mp v.2).2 r₀.2
+    (Finset.mem_sdiff.mp v.property).2 r₀.property
   obtain ⟨p⟩ := hR.preconnected r₁ r₂
   obtain ⟨q, -⟩ := exists_complementWalk_of_integerExteriorCollarGraph_connected
     R L hL hπ hconn p w₀ w h₀ h₂
@@ -138,8 +138,8 @@ theorem nonempty_torusRegionBoundaryEdge_of_isSimplyConnected
     Nonempty {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} := by
   obtain ⟨r⟩ := hR.nonempty
   obtain ⟨s⟩ := (torusGraph_compl_connected_of_isSimplyConnected R hSC hR).nonempty
-  apply nonempty_regionBoundaryEdge_of_connected ambient_connected ⟨r.1, r.2⟩
+  apply nonempty_regionBoundaryEdge_of_connected ambient_connected ⟨r.val, r.property⟩
   intro heq
-  exact (Finset.mem_sdiff.mp s.2).2 (heq.symm ▸ Finset.mem_univ s.1)
+  exact (Finset.mem_sdiff.mp s.property).2 (heq.symm ▸ Finset.mem_univ s.val)
 
 end TNLean.PEPS

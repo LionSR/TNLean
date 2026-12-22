@@ -253,11 +253,11 @@ noncomputable def parityGaugeY :
 def parityGaugeZ : Matrix.unitaryGroup (Fin 1) ℂ := 1
 
 /-- Adjoint of `parityGaugeX` is `-I₂`. -/
-private theorem star_parityGaugeX : star parityGaugeX.1 = -1 := by
+private theorem star_parityGaugeX : star parityGaugeX.val = -1 := by
   change star (-1 : Matrix _ _ ℂ) = -1; simp
 
 /-- Adjoint of `parityGaugeY` is `-I₂`. -/
-private theorem star_parityGaugeY : star parityGaugeY.1 = -1 := by
+private theorem star_parityGaugeY : star parityGaugeY.val = -1 := by
   change star (-1 : Matrix _ _ ℂ) = -1; simp
 
 /-- The Kronecker product `(-I) ⊗ (-I)` equals the identity matrix. -/
@@ -272,10 +272,10 @@ private theorem neg_one_kronecker_neg_one {α β : Type*} [DecidableEq α] [Deci
 equation `SFuu`, lines 633--646; `docs/paper-gaps/mpu_standard_form_parity_gap.tex`. -/
 theorem parity_local_SFuu :
     SourceFactors.sourceU parityNegativeIdentityTensor parityNegativeNoteSourceFactors =
-      (parityGaugeX.1 ⊗ₖ parityGaugeY.1) *
+      (parityGaugeX.val ⊗ₖ parityGaugeY.val) *
         Matrix.reindex (Equiv.prodCongr parityLeftRankEquiv parityRightRankEquiv) (Equiv.refl _)
           (SourceFactors.sourceU parityIdentityTensor parityIdentitySourceFactors) := by
-  have hxy : parityGaugeX.1 ⊗ₖ parityGaugeY.1 = 1 := neg_one_kronecker_neg_one
+  have hxy : parityGaugeX.val ⊗ₖ parityGaugeY.val = 1 := neg_one_kronecker_neg_one
   rw [hxy, Matrix.one_mul, sourceU_parityNegativeNote_eq_reindex]
 
 /-- **Printed half-factor equation `(SFvv)` (left factor `X₂`) holds with
@@ -285,9 +285,9 @@ Theorem `FundamentalMPU`, equation `SFvv`, lines 633--646;
 theorem parity_local_SFvv_X₂ :
     parityNegativeNoteSourceFactors.X₂ =
       Matrix.reindex (Equiv.refl _) parityLeftRankEquiv
-        ((parityGaugeZ.1 ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) *
-          parityIdentitySourceFactors.X₂) * star parityGaugeX.1 := by
-  rw [show parityGaugeZ.1 = 1 from rfl, star_parityGaugeX,
+        ((parityGaugeZ.val ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) *
+          parityIdentitySourceFactors.X₂) * star parityGaugeX.val := by
+  rw [show parityGaugeZ.val = 1 from rfl, star_parityGaugeX,
     Matrix.one_kronecker_one, Matrix.one_mul, Matrix.mul_neg, Matrix.mul_one]; rfl
 
 /-- **Printed half-factor equation `(SFvv)` (right factor `X₁`) holds with
@@ -297,9 +297,9 @@ Theorem `FundamentalMPU`, equation `SFvv`, lines 633--646;
 theorem parity_local_SFvv_X₁ :
     parityNegativeNoteSourceFactors.X₁ =
       Matrix.reindex (Equiv.refl _) parityRightRankEquiv
-        (((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ (star parityGaugeZ.1).transpose) *
-          parityIdentitySourceFactors.X₁) * star parityGaugeY.1 := by
-  have hz : (star parityGaugeZ.1).transpose = 1 := by
+        (((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ (star parityGaugeZ.val).transpose) *
+          parityIdentitySourceFactors.X₁) * star parityGaugeY.val := by
+  have hz : (star parityGaugeZ.val).transpose = 1 := by
     change (star (1 : Matrix (Fin 1) (Fin 1) ℂ)).transpose = 1; simp
   rw [hz, star_parityGaugeY, Matrix.one_kronecker_one, Matrix.one_mul,
     Matrix.mul_neg, Matrix.mul_one]; rfl
@@ -312,7 +312,7 @@ theorem parity_local_SFvv_gate :
     SourceFactors.sourceV parityNegativeIdentityTensor parityNegativeNoteSourceFactors =
       Matrix.reindex (Equiv.refl _) (Equiv.prodCongr parityRightRankEquiv parityLeftRankEquiv)
         (SourceFactors.sourceV parityIdentityTensor parityIdentitySourceFactors) *
-        (star parityGaugeY.1 ⊗ₖ star parityGaugeX.1) := by
+        (star parityGaugeY.val ⊗ₖ star parityGaugeX.val) := by
   rw [star_parityGaugeX, star_parityGaugeY, neg_one_kronecker_neg_one, Matrix.mul_one,
     sourceV_parityNegativeNote_eq_reindex]
 
@@ -322,13 +322,13 @@ likewise satisfy `(SFuu)` and contracted `(SFvv)` with `x = y = -I₂`
 (`docs/paper-gaps/mpu_standard_form_parity_gap.tex`). -/
 theorem parity_coinciding_gates_local_SFuu_SFvv :
     SourceFactors.sourceU parityNegativeIdentityTensor parityNegativeSourceFactors =
-        (parityGaugeX.1 ⊗ₖ parityGaugeY.1) *
+        (parityGaugeX.val ⊗ₖ parityGaugeY.val) *
           Matrix.reindex (Equiv.prodCongr parityLeftRankEquiv parityRightRankEquiv) (Equiv.refl _)
             (SourceFactors.sourceU parityIdentityTensor parityIdentitySourceFactors) ∧
       SourceFactors.sourceV parityNegativeIdentityTensor parityNegativeSourceFactors =
         Matrix.reindex (Equiv.refl _) (Equiv.prodCongr parityRightRankEquiv parityLeftRankEquiv)
           (SourceFactors.sourceV parityIdentityTensor parityIdentitySourceFactors) *
-          (star parityGaugeY.1 ⊗ₖ star parityGaugeX.1) := by
+          (star parityGaugeY.val ⊗ₖ star parityGaugeX.val) := by
   have hUeq :
       SourceFactors.sourceU parityNegativeIdentityTensor parityNegativeSourceFactors =
         SourceFactors.sourceU parityNegativeIdentityTensor parityNegativeNoteSourceFactors := by
@@ -361,15 +361,15 @@ theorem exists_simple_canonicalFormII_SFuu_SFvv_mpo_three_ne :
       Nonempty (TwoSiteStandardFormData (V.blockOp 2)
         (SourceFactors.sourceU V T) (SourceFactors.sourceV V T)) ∧
       SourceFactors.sourceU V T =
-        (x.1 ⊗ₖ y.1) *
+        (x.val ⊗ₖ y.val) *
           Matrix.reindex (Equiv.prodCongr el er) (Equiv.refl _) (SourceFactors.sourceU U S) ∧
       T.X₂ = Matrix.reindex (Equiv.refl _) el
-          ((z.1 ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) * S.X₂) * star x.1 ∧
+          ((z.val ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ)) * S.X₂) * star x.val ∧
       T.X₁ = Matrix.reindex (Equiv.refl _) er
-          (((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ (star z.1).transpose) * S.X₁) * star y.1 ∧
+          (((1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ (star z.val).transpose) * S.X₁) * star y.val ∧
       SourceFactors.sourceV V T =
         Matrix.reindex (Equiv.refl _) (Equiv.prodCongr er el) (SourceFactors.sourceV U S) *
-          (star y.1 ⊗ₖ star x.1) ∧
+          (star y.val ⊗ₖ star x.val) ∧
       mpo U 3 ≠ mpo V 3 ∧ (∀ N, Odd N → mpo U N ≠ mpo V N) := by
   obtain ⟨hU, hρU⟩ := parityIdentityTensor_exists_canonicalFormII
   obtain ⟨hV, hρV⟩ := parityNegativeIdentityTensor_exists_canonicalFormII
@@ -652,8 +652,8 @@ theorem chiralPhase_fourSpin_relation :
     staircaseMiddle (A := Fin 1) (E := Fin 1) chiralPhaseGateV *
         (chiralPhaseGateU ⊗ₖ chiralPhaseGateU) =
       (-1 : ℂ) •
-        ((1 : Matrix.unitaryGroup (Fin 1 × Fin 1) ℂ).1 ⊗ₖ
-          (1 : Matrix.unitaryGroup (Fin 1 × Fin 1) ℂ).1ᴴ) *
+        ((1 : Matrix.unitaryGroup (Fin 1 × Fin 1) ℂ).val ⊗ₖ
+          (1 : Matrix.unitaryGroup (Fin 1 × Fin 1) ℂ).valᴴ) *
         (staircaseMiddle (A := Fin 1) (E := Fin 1) chiralPhaseGateV)ᴴ := by
   simp only [chiralPhaseGateU, chiralPhaseGateV, staircaseMiddle_one, Matrix.one_mul,
     Matrix.conjTranspose_one, Matrix.mul_one, Submonoid.coe_one, Matrix.smul_kronecker,
@@ -666,7 +666,7 @@ theorem chiralPhase_fourSpin_no_pos_sign :
     ¬ ∃ x : Matrix.unitaryGroup (Fin 1 × Fin 1) ℂ,
       staircaseMiddle (A := Fin 1) (E := Fin 1) chiralPhaseGateV *
           (chiralPhaseGateU ⊗ₖ chiralPhaseGateU) =
-        (1 : ℂ) • (x.1 ⊗ₖ x.1ᴴ) *
+        (1 : ℂ) • (x.val ⊗ₖ x.valᴴ) *
           (staircaseMiddle (A := Fin 1) (E := Fin 1) chiralPhaseGateV)ᴴ := by
   rintro ⟨x, hx⟩
   simp only [chiralPhaseGateU, chiralPhaseGateV, staircaseMiddle_one, Matrix.one_mul,
@@ -702,7 +702,7 @@ theorem exists_chiralPhase_propChiral_witness :
       (∃ x : Matrix.unitaryGroup (Fin 1 × Fin 1) ℂ,
         staircaseMiddle (A := Fin 1) (E := Fin 1) chiralPhaseGateV *
             (chiralPhaseGateU ⊗ₖ chiralPhaseGateU) =
-          (-1 : ℂ) • (x.1 ⊗ₖ x.1ᴴ) *
+          (-1 : ℂ) • (x.val ⊗ₖ x.valᴴ) *
             (staircaseMiddle (A := Fin 1) (E := Fin 1) chiralPhaseGateV)ᴴ) :=
   ⟨isMPUSimple_chiralPhaseTensor, chiralPhaseTensor_exists_canonicalFormII,
     ⟨chiralPhaseStandardFormData⟩, mpo_chiralPhaseBlockTwo_even_eq_conjTranspose,

@@ -133,7 +133,7 @@ private theorem twoLinkShiftedMap_kronecker {α : Type*} [Fintype α] [Decidable
   rw [twoLinkMiddleMap_apply, twoLinkMiddleLift_kronecker,
     Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
     ← Matrix.mul_kronecker_mul]
-  all_goals rfl
+  rfl
 
 /-- Product inputs in intermediate coordinates give the actual product
 of the two shifted output factors. The arbitrary physical input is

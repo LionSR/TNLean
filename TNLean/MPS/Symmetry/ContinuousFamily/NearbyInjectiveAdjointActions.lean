@@ -106,7 +106,7 @@ private theorem norm_toEuclideanCLM_transpose_le_one {d : ℕ}
   have hU : (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ)) ((U : Matrix (Fin d) (Fin d) ℂ)ᵀ) ∈
       unitary (EuclideanSpace ℂ (Fin d) →L[ℂ] EuclideanSpace ℂ (Fin d)) :=
     Unitary.map_mem (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ))
-      (Matrix.transpose_mem_unitaryGroup_iff.mpr U.2)
+      (Matrix.transpose_mem_unitaryGroup_iff.mpr U.property)
   rcases subsingleton_or_nontrivial
       (EuclideanSpace ℂ (Fin d) →L[ℂ] EuclideanSpace ℂ (Fin d)) with h | h
   · have : (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ)) ((U : Matrix (Fin d) (Fin d) ℂ)ᵀ) = 0 :=

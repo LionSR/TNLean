@@ -224,6 +224,7 @@ def gaussWindowOperator
   Matrix.reindexAlgEquiv ℂ ℂ (gaussLocalCoordinateEquiv d G)
     (GaussLaw.gaussOperator R g)
 
+omit [DecidableEq G] in
 theorem gaussWindowOperator_apply
     (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ) (g : G)
     (u y : (Fin 2 → Fin d) × (G × G)) :
@@ -310,6 +311,7 @@ section Invariance
 
 variable {d : ℕ} {G : Type*} [Group G] [Fintype G] [DecidableEq G] {N : ℕ}
 
+omit [DecidableEq G] in
 /-- Every placed Gauss operator of every completion fixes the gauged vector.
 
 This is the invariance of the gauged state under the modified Gauss laws of

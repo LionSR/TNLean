@@ -165,7 +165,7 @@ theorem mixedEndpoint_extendedSupport_one_eq_map_swap
       rfl
     have h := insertedTwoSiteMap_swap_zero A₀ A₁ (Φ.symm Y)
     simpa only [Φ, AlgEquiv.apply_symm_apply, hv, ContinuousLinearMap.coe_coe,
-      LinearEquiv.coe_coe, LinearIsometryEquiv.coe_toLinearEquiv] using h.symm
+      LinearEquiv.coe_toLinearMap, LinearIsometryEquiv.coe_toLinearEquiv] using h.symm
 
 /-- The second endpoint interaction is the conjugate of the first endpoint
 interaction for the reversed pair. Source: arXiv:2203.12563, Section 5,

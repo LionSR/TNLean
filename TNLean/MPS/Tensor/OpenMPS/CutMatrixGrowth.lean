@@ -38,7 +38,7 @@ namespace TNLean.MPS.AreaLaw
 /-! The only algebraic factorization is the installed QIC rank factorization.
 Its use with the actual rank includes rank zero and empty index types. -/
 private theorem rank_regroup_left
-    {α β γ : Type*} [Fintype β] [Fintype γ]
+    {α β γ : Type*} [Fintype β] [Finite γ]
     (f : α → β → γ → ℂ) :
     Matrix.rank ((fun ab c ↦ f ab.1 ab.2 c) : Matrix (α × β) γ ℂ) ≤
       Fintype.card β * Matrix.rank ((fun a bc ↦ f a bc.1 bc.2) : Matrix α (β × γ) ℂ) := by
@@ -63,7 +63,7 @@ private theorem rank_regroup_left
 /-- The reverse estimate is the same argument after transposition and swapping
 product coordinates. No second factorization argument is copied. -/
 private theorem rank_regroup_right
-    {α β γ : Type*} [Finite α] [Fintype β] [Fintype γ]
+    {α β γ : Type*} [Finite α] [Fintype β] [Finite γ]
     (f : α → β → γ → ℂ) :
     Matrix.rank ((fun a bc ↦ f a bc.1 bc.2) : Matrix α (β × γ) ℂ) ≤
       Fintype.card β * Matrix.rank ((fun ab c ↦ f ab.1 ab.2 c) : Matrix (α × β) γ ℂ) := by

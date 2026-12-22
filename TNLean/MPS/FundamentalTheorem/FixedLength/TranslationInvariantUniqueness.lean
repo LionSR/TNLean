@@ -119,7 +119,8 @@ theorem isUnit_of_intertwines_of_isNBlkInjective [NeZero D] {α : Type*} [Finite
       obtain ⟨u, hu⟩ := ih v hv
       rw [← hu]
       refine ⟨x • (C i).mulVec u, ?_⟩
-      simp only [Matrix.toLin'_apply, Matrix.mulVec_smul, Matrix.mulVec_mulVec, hBR i,
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_smul,
+        Matrix.mulVec_mulVec, hBR i,
         Matrix.smul_mulVec]
   have hinv : Matrix.IsInvariantSubmodule (Kraus.block B L) Wr :=
     fun I v hv => hword (List.ofFn I) v hv
@@ -204,7 +205,8 @@ theorem exists_unitaryConj_of_intertwines_of_isNBlkInjective {α : Type*} [Finty
       intro i v hv
       obtain ⟨u, hu, rfl⟩ := Submodule.mem_map.mp hv
       refine Submodule.mem_map.mpr ⟨x • (C i).mulVec u, Wr.smul_mem x (hinv i u hu), ?_⟩
-      simp only [Matrix.toLin'_apply, Matrix.mulVec_smul, Matrix.mulVec_mulVec, hBR i,
+      simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_smul,
+        Matrix.mulVec_mulVec, hBR i,
         Matrix.smul_mulVec]
     have hRinj : Function.Injective R.mulVec := Matrix.mulVec_injective_iff_isUnit.mpr hRunit
     rcases hBact _ hmap with hbot | htop
@@ -212,7 +214,7 @@ theorem exists_unitaryConj_of_intertwines_of_isNBlkInjective {α : Type*} [Finty
       rw [Submodule.eq_bot_iff]
       intro v hv
       have hv' : Matrix.toLin' R v ∈ Wr.map (Matrix.toLin' R) := Submodule.mem_map_of_mem hv
-      rw [hbot, Submodule.mem_bot, Matrix.toLin'_apply] at hv'
+      rw [hbot, Submodule.mem_bot, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv'
       exact hRinj (by rw [hv', Matrix.mulVec_zero])
     · right
       rw [Submodule.eq_top_iff']
@@ -221,7 +223,7 @@ theorem exists_unitaryConj_of_intertwines_of_isNBlkInjective {α : Type*} [Finty
         rw [htop]
         exact Submodule.mem_top
       obtain ⟨u, hu, huv⟩ := Submodule.mem_map.mp hv'
-      rw [Matrix.toLin'_apply, Matrix.toLin'_apply] at huv
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply] at huv
       rwa [← hRinj huv]
   have hBa_irr : Kraus.IsIrreducibleFamily Ba :=
     Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
@@ -276,7 +278,7 @@ theorem mpv_eq_pow_mul_mpv_of_unitaryConj {B C : MPSTensor d D} {x : ℂ} (hx : 
     {N : ℕ} (σ : Fin N → Fin d) :
     mpv B σ = x ^ N * mpv C σ := by
   have hUU : (U : Matrix (Fin D) (Fin D) ℂ) * star (U : Matrix (Fin D) (Fin D) ℂ) = 1 :=
-    Matrix.mem_unitaryGroup_iff.mp U.2
+    Matrix.mem_unitaryGroup_iff.mp U.property
   have hUunit : IsUnit (U : Matrix (Fin D) (Fin D) ℂ) :=
     (Matrix.isUnit_iff_isUnit_det _).mpr (Matrix.isUnit_det_of_right_inverse hUU)
   have hgauge : GaugeEquiv C (fun i => x⁻¹ • B i) := by
@@ -560,7 +562,7 @@ theorem pgvwc07_uniqueness_of_canonical_form_unitGaugePhaseEquiv {B C : MPSTenso
   obtain ⟨U, ξ, hξ, -, hconj⟩ :=
     pgvwc07_uniqueness_of_canonical_form hB hC hC1 hN hstate hnonzero
   have hUU : (U : Matrix (Fin D) (Fin D) ℂ) * star (U : Matrix (Fin D) (Fin D) ℂ) = 1 :=
-    Matrix.mem_unitaryGroup_iff.mp U.2
+    Matrix.mem_unitaryGroup_iff.mp U.property
   have hUunit : IsUnit (U : Matrix (Fin D) (Fin D) ℂ) :=
     (Matrix.isUnit_iff_isUnit_det _).mpr (Matrix.isUnit_det_of_right_inverse hUU)
   refine ⟨hUunit.unit, ξ, ?_, fun i => ?_⟩

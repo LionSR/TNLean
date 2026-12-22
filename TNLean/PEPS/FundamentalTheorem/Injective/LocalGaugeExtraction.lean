@@ -141,8 +141,8 @@ At the lower endpoint it is `(Z_e)⁻¹`; at the upper endpoint it is `(Z_e)ᵀ`
 inverting the `(Z_e⁻¹)ᵀ` used by `edgeGaugeAt`. -/
 noncomputable def edgeGaugeAtInv (B : Tensor G d)
     (Z : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (v : V) (ie : IncidentEdge G v) :
-    Matrix (Fin (B.bondDim ie.1)) (Fin (B.bondDim ie.1)) ℂ :=
-  if ie.1.1.1 = v then (↑((Z ie.1)⁻¹)) else (↑(Z ie.1))ᵀ
+    Matrix (Fin (B.bondDim ie.val)) (Fin (B.bondDim ie.val)) ℂ :=
+  if ie.val.val.1 = v then (↑((Z ie.val)⁻¹)) else (↑(Z ie.val))ᵀ
 
 omit [Fintype V] in
 /-- `edgeGaugeAtInv` is a right inverse of `edgeGaugeAt`. -/
@@ -150,7 +150,7 @@ theorem edgeGaugeAt_mul_inv (B : Tensor G d) (Z : (e : Edge G) → GL (Fin (B.bo
     (v : V) (ie : IncidentEdge G v) :
     edgeGaugeAt B Z v ie * edgeGaugeAtInv (G := G) B Z v ie = 1 := by
   unfold edgeGaugeAt edgeGaugeAtInv
-  by_cases h : ie.1.1.1 = v
+  by_cases h : ie.val.val.1 = v
   · simp only [ite_eq_left h]
     rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
   · simp only [ite_eq_right h]
@@ -163,7 +163,7 @@ theorem edgeGaugeAtInv_mul (B : Tensor G d) (Z : (e : Edge G) → GL (Fin (B.bon
     (v : V) (ie : IncidentEdge G v) :
     edgeGaugeAtInv (G := G) B Z v ie * edgeGaugeAt B Z v ie = 1 := by
   unfold edgeGaugeAt edgeGaugeAtInv
-  by_cases h : ie.1.1.1 = v
+  by_cases h : ie.val.val.1 = v
   · simp only [ite_eq_left h]
     rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
   · simp only [ite_eq_right h]
@@ -276,7 +276,7 @@ theorem isVertexInjective_reindexTensor (B : Tensor G d) {bd : Edge G → ℕ}
   intro v
   have heq : (reindexTensor (G := G) B h).component v
       = (B.component v) ∘ (Equiv.piCongrRight (fun ie : IncidentEdge G v =>
-          finCongr (congr_fun h ie.1))) := by
+          finCongr (congr_fun h ie.val))) := by
     funext η; rfl
   rw [heq]
   exact (hB v).comp _ (Equiv.piCongrRight _).injective
@@ -302,21 +302,21 @@ theorem perVertexScalar (A B : Tensor G d)
     (hPA : PostAbsorptionEdgeInsertionEquality A (absorbEdgeGauges B Z))
     (v : V) [Nonempty (IncidentEdge G v)] :
     ∃ c : ℂ, c ≠ 0 ∧
-      ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
+      ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
       A.component v η σ =
         c * gaugeVertex B Z v
-          (fun ie => Fin.cast (congr_fun hPA.bondDim_eq ie.1) (η ie)) σ := by
+          (fun ie => Fin.cast (congr_fun hPA.bondDim_eq ie.val) (η ie)) σ := by
   classical
   have hPA_abs := hPA
   set Btilde := absorbEdgeGauges B Z with hBt
   have hbd : A.bondDim = Btilde.bondDim := hPA.bondDim_eq
   have hBtinj : IsVertexInjective Btilde := isVertexInjective_absorbEdgeGauges B Z hB
   have hedge : ∀ (ie : IncidentEdge G v)
-      (N : Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ) (σ : V → Fin d),
-      edgeInsertedCoeff (G := G) A ie.1 σ N =
-        edgeInsertedCoeff (G := G) Btilde ie.1 σ
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.1)) N) :=
-    fun ie N σ => hPA.edgeInsertedCoeff_eq ie.1 σ N
+      (N : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ) (σ : V → Fin d),
+      edgeInsertedCoeff (G := G) A ie.val σ N =
+        edgeInsertedCoeff (G := G) Btilde ie.val σ
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.val)) N) :=
+    fun ie N σ => hPA.edgeInsertedCoeff_eq ie.val σ N
   obtain ⟨c, hc_ne, hprop⟩ := one_vertex_complement_comparison
       (ExternalVertex := PUnit.{1}) (ExternalComplement := PUnit.{1})
     (vertexTwoBlock (G := G) A v) (vertexTwoBlock (G := G) (reindexTensor (G := G) Btilde hbd) v)
@@ -334,7 +334,7 @@ theorem perVertexScalar (A B : Tensor G d)
   have hlocal := hprop (PUnit.unit : PUnit) η σ
   change A.component v η σ =
     c * (absorbEdgeGauges B Z).component v
-      (fun ie => Fin.cast (congr_fun hPA_abs.bondDim_eq ie.1) (η ie)) σ
+      (fun ie => Fin.cast (congr_fun hPA_abs.bondDim_eq ie.val) (η ie)) σ
   simpa only [vertexTwoBlock, reindexTensor_component, hBt] using hlocal
 
 end PEPS

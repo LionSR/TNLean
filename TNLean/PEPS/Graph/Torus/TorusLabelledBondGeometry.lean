@@ -86,7 +86,7 @@ def torusIncidentEndpointEquiv (v : TorusVertex width height) :
     TNLean.Network.DependentBondNetwork.IncidentEndpoint torusLabelledBondTail
         torusLabelledBondHead v ≃
       Bool × Bool where
-  toFun p := (p.1.1.2, p.1.2)
+  toFun p := (p.val.1.2, p.val.2)
   invFun := torusIncidentEndpoint v
   left_inv p := by
     rcases p with ⟨⟨⟨w, d⟩, b⟩, hp⟩

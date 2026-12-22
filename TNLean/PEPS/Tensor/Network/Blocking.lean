@@ -47,39 +47,39 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
 omit [Fintype V] [DecidableRel G.Adj] in
-theorem edgeLeft_ne_edgeRight (e : Edge G) : e.1.1 ≠ e.1.2 :=
-  ne_of_lt e.2.1
+theorem edgeLeft_ne_edgeRight (e : Edge G) : e.val.1 ≠ e.val.2 :=
+  ne_of_lt e.property.1
 
 /-- The left endpoint of an edge as a singleton vertex region. -/
 def edgeLeftVertices (e : Edge G) : Finset V :=
-  {e.1.1}
+  {e.val.1}
 
 /-- The right endpoint of an edge as a singleton vertex region. -/
 def edgeRightVertices (e : Edge G) : Finset V :=
-  {e.1.2}
+  {e.val.2}
 
 /-- The vertices away from the two endpoints of an edge. -/
 def edgeMiddleVertices (e : Edge G) : Finset V :=
-  (Finset.univ.erase e.1.1).erase e.1.2
+  (Finset.univ.erase e.val.1).erase e.val.2
 
 omit [Fintype V] [DecidableRel G.Adj] in
 @[simp] theorem mem_edgeLeftVertices (e : Edge G) (v : V) :
-    v ∈ edgeLeftVertices e ↔ v = e.1.1 := by
+    v ∈ edgeLeftVertices e ↔ v = e.val.1 := by
   simp [edgeLeftVertices]
 
 omit [DecidableRel G.Adj] in
 @[simp] theorem mem_edgeMiddleVertices_iff (e : Edge G) (v : V) :
-    v ∈ edgeMiddleVertices e ↔ v ≠ e.1.1 ∧ v ≠ e.1.2 := by
-  simpa [and_comm] using (show v ∈ edgeMiddleVertices e ↔ v ≠ e.1.2 ∧ v ≠ e.1.1 by
+    v ∈ edgeMiddleVertices e ↔ v ≠ e.val.1 ∧ v ≠ e.val.2 := by
+  simpa [and_comm] using (show v ∈ edgeMiddleVertices e ↔ v ≠ e.val.2 ∧ v ≠ e.val.1 by
     simp [edgeMiddleVertices])
 
 omit [DecidableRel G.Adj] in
 theorem edgeVertices_union (e : Edge G) :
     edgeLeftVertices e ∪ edgeMiddleVertices e ∪ edgeRightVertices e = Finset.univ := by
   ext v
-  by_cases hvLeft : v = e.1.1
+  by_cases hvLeft : v = e.val.1
   · simp [edgeLeftVertices, edgeMiddleVertices, edgeRightVertices, hvLeft]
-  · by_cases hvRight : v = e.1.2
+  · by_cases hvRight : v = e.val.2
     · simp [edgeLeftVertices, edgeMiddleVertices, edgeRightVertices, hvRight]
     · simp [edgeLeftVertices, edgeMiddleVertices, edgeRightVertices, hvLeft, hvRight]
 
@@ -106,7 +106,7 @@ omit [DecidableRel G.Adj] in
 theorem edgeMiddleVertices_card (e : Edge G) :
     (edgeMiddleVertices e).card = Fintype.card V - 2 := by
   simpa [edgeMiddleVertices] using
-    card_erase_erase_univ (V := V) e.1.1 e.1.2 (edgeLeft_ne_edgeRight e)
+    card_erase_erase_univ (V := V) e.val.1 e.val.2 (edgeLeft_ne_edgeRight e)
 
 omit [DecidableRel G.Adj] in
 /-- If the ambient graph has more than two vertices, every edge has a nonempty
@@ -127,9 +127,9 @@ omit [DecidableRel G.Adj] in
 any edge: the distinguished endpoints appear separately from the middle-region
 product. -/
 theorem prod_univ_splitAtEdge {M : Type*} [CommMonoid M] (e : Edge G) (f : V → M) :
-    ∏ v : V, f v = f e.1.1 * (∏ v ∈ edgeMiddleVertices e, f v) * f e.1.2 := by
+    ∏ v : V, f v = f e.val.1 * (∏ v ∈ edgeMiddleVertices e, f v) * f e.val.2 := by
   simpa [edgeMiddleVertices] using
-    prod_univ_erase_erase (V := V) e.1.1 e.1.2 (edgeLeft_ne_edgeRight e) f
+    prod_univ_erase_erase (V := V) e.val.1 e.val.2 (edgeLeft_ne_edgeRight e) f
 
 /-- `stateCoeff` evaluates the two endpoint tensors against an independent
 product over the middle region. This isolates the two endpoints of an edge in
@@ -138,14 +138,14 @@ arXiv:1804.04964 Section 3. -/
 theorem stateCoeff_splitAtEdge (A : Tensor G d) (e : Edge G) (σ : V → Fin d) :
     stateCoeff A σ =
       ∑ η : VirtualConfig A,
-        A.component e.1.1 (fun ie => η ie.1) (σ e.1.1) *
+        A.component e.val.1 (fun ie => η ie.val) (σ e.val.1) *
           (∏ v ∈ edgeMiddleVertices e,
-              A.component v (fun ie => η ie.1) (σ v)) *
-          A.component e.1.2 (fun ie => η ie.1) (σ e.1.2) := by
+              A.component v (fun ie => η ie.val) (σ v)) *
+          A.component e.val.2 (fun ie => η ie.val) (σ e.val.2) := by
   unfold stateCoeff
   refine Finset.sum_congr rfl ?_
   intro η _
-  exact prod_univ_splitAtEdge e (fun v : V => A.component v (fun ie => η ie.1) (σ v))
+  exact prod_univ_splitAtEdge e (fun v : V => A.component v (fun ie => η ie.val) (σ v))
 
 /-- Boundary virtual data for the edge-centered three-block decomposition.
 
@@ -187,14 +187,14 @@ instance instFintypeEdgeBoundaryConfig (A : Tensor G d) (e : Edge G) :
 /-- The local virtual configuration at the left endpoint determined by an
 edge-centered boundary configuration. -/
 noncomputable def edgeLeftLocalConfig (A : Tensor G d) (e : Edge G)
-    (β : EdgeBoundaryConfig (G := G) A e) : LocalVirtualConfig A e.1.1 :=
+    (β : EdgeBoundaryConfig (G := G) A e) : LocalVirtualConfig A e.val.1 :=
   (localVirtualConfigSplitAt (G := G) A (edgeLeftIncident (G := G) e)).symm
     (β.edgeIndex, β.leftResidual)
 
 /-- The local virtual configuration at the right endpoint determined by an
 edge-centered boundary configuration. -/
 noncomputable def edgeRightLocalConfig (A : Tensor G d) (e : Edge G)
-    (β : EdgeBoundaryConfig (G := G) A e) : LocalVirtualConfig A e.1.2 :=
+    (β : EdgeBoundaryConfig (G := G) A e) : LocalVirtualConfig A e.val.2 :=
   (localVirtualConfigSplitAt (G := G) A (edgeRightIncident (G := G) e)).symm
     (β.edgeIndex, β.rightResidual)
 
@@ -219,8 +219,8 @@ omit [Fintype V] in
 omit [Fintype V] in
 @[simp] theorem edgeLeftLocalConfig_residual (A : Tensor G d) (e : Edge G)
     (β : EdgeBoundaryConfig (G := G) A e)
-    (ie : OtherIncidentEdge (G := G) e.1.1 (edgeLeftIncident (G := G) e)) :
-    edgeLeftLocalConfig (G := G) A e β ie.1 = β.leftResidual ie := by
+    (ie : OtherIncidentEdge (G := G) e.val.1 (edgeLeftIncident (G := G) e)) :
+    edgeLeftLocalConfig (G := G) A e β ie.val = β.leftResidual ie := by
   simpa [edgeLeftLocalConfig] using
     localVirtualConfigSplitAt_symm_apply_snd (G := G) A (edgeLeftIncident (G := G) e)
       (β.edgeIndex, β.leftResidual) ie
@@ -228,8 +228,8 @@ omit [Fintype V] in
 omit [Fintype V] in
 @[simp] theorem edgeRightLocalConfig_residual (A : Tensor G d) (e : Edge G)
     (β : EdgeBoundaryConfig (G := G) A e)
-    (ie : OtherIncidentEdge (G := G) e.1.2 (edgeRightIncident (G := G) e)) :
-    edgeRightLocalConfig (G := G) A e β ie.1 = β.rightResidual ie := by
+    (ie : OtherIncidentEdge (G := G) e.val.2 (edgeRightIncident (G := G) e)) :
+    edgeRightLocalConfig (G := G) A e β ie.val = β.rightResidual ie := by
   simpa [edgeRightLocalConfig] using
     localVirtualConfigSplitAt_symm_apply_snd (G := G) A (edgeRightIncident (G := G) e)
       (β.edgeIndex, β.rightResidual) ie
@@ -239,10 +239,10 @@ it agrees with the distinguished edge index and both residual endpoint families.
 def edgeBoundaryMatches (A : Tensor G d) (e : Edge G)
     (β : EdgeBoundaryConfig (G := G) A e) (η : VirtualConfig A) : Prop :=
   η e = β.edgeIndex ∧
-    (∀ ie : OtherIncidentEdge (G := G) e.1.1 (edgeLeftIncident (G := G) e),
-      η ie.1.1 = β.leftResidual ie) ∧
-    (∀ ie : OtherIncidentEdge (G := G) e.1.2 (edgeRightIncident (G := G) e),
-      η ie.1.1 = β.rightResidual ie)
+    (∀ ie : OtherIncidentEdge (G := G) e.val.1 (edgeLeftIncident (G := G) e),
+      η ie.val.val = β.leftResidual ie) ∧
+    (∀ ie : OtherIncidentEdge (G := G) e.val.2 (edgeRightIncident (G := G) e),
+      η ie.val.val = β.rightResidual ie)
 
 /-- Global virtual configurations whose endpoint boundary data are fixed. These
 are the internal summation variables of the blocked middle tensor. -/
@@ -259,8 +259,8 @@ noncomputable instance instFintypeEdgeMiddleConfig (A : Tensor G d) (e : Edge G)
 def edgeBoundaryOfVirtualConfig (A : Tensor G d) (e : Edge G)
     (η : VirtualConfig A) : EdgeBoundaryConfig (G := G) A e where
   edgeIndex := η e
-  leftResidual ie := η ie.1.1
-  rightResidual ie := η ie.1.1
+  leftResidual ie := η ie.val.val
+  rightResidual ie := η ie.val.val
 
 omit [Fintype V] in
 @[simp] theorem edgeBoundaryOfVirtualConfig_matches (A : Tensor G d) (e : Edge G)
@@ -276,18 +276,18 @@ noncomputable def virtualConfigEquivEdgeBoundary (A : Tensor G d) (e : Edge G) :
   toFun η :=
     ⟨edgeBoundaryOfVirtualConfig (G := G) A e η,
       ⟨η, edgeBoundaryOfVirtualConfig_matches (G := G) A e η⟩⟩
-  invFun x := x.2.1
+  invFun x := x.2.val
   left_inv _ := rfl
   right_inv x := by
     rcases x with ⟨β, η, hη⟩
     have hβ : edgeBoundaryOfVirtualConfig (G := G) A e η = β := by
       rcases β with ⟨edgeIndex, leftResidual, rightResidual⟩
       have hleft :
-          (fun ie : OtherIncidentEdge (G := G) e.1.1 (edgeLeftIncident (G := G) e) =>
-            η ie.1.1) = leftResidual := funext hη.2.1
+          (fun ie : OtherIncidentEdge (G := G) e.val.1 (edgeLeftIncident (G := G) e) =>
+            η ie.val.val) = leftResidual := funext hη.2.1
       have hright :
-          (fun ie : OtherIncidentEdge (G := G) e.1.2 (edgeRightIncident (G := G) e) =>
-            η ie.1.1) = rightResidual := funext hη.2.2
+          (fun ie : OtherIncidentEdge (G := G) e.val.2 (edgeRightIncident (G := G) e) =>
+            η ie.val.val) = rightResidual := funext hη.2.2
       cases hη.1
       cases hleft
       cases hright
@@ -301,14 +301,14 @@ configuration is the one reconstructed from its boundary data. -/
 theorem edgeLeftLocalConfig_eq_of_boundaryMatches (A : Tensor G d) (e : Edge G)
     (β : EdgeBoundaryConfig (G := G) A e) (η : VirtualConfig A)
     (hη : edgeBoundaryMatches (G := G) A e β η) :
-    (fun ie : IncidentEdge G e.1.1 => η ie.1) = edgeLeftLocalConfig (G := G) A e β := by
+    (fun ie : IncidentEdge G e.val.1 => η ie.val) = edgeLeftLocalConfig (G := G) A e β := by
   funext ie
   by_cases hie : ie = edgeLeftIncident (G := G) e
   · subst ie
     rw [edgeLeftLocalConfig_edgeIndex]
     exact hη.1
   · calc
-      η ie.1 = β.leftResidual ⟨ie, hie⟩ := hη.2.1 ⟨ie, hie⟩
+      η ie.val = β.leftResidual ⟨ie, hie⟩ := hη.2.1 ⟨ie, hie⟩
       _ = edgeLeftLocalConfig (G := G) A e β ie := by
         simpa using (edgeLeftLocalConfig_residual (G := G) A e β ⟨ie, hie⟩).symm
 
@@ -318,14 +318,14 @@ virtual configuration is the one reconstructed from its boundary data. -/
 theorem edgeRightLocalConfig_eq_of_boundaryMatches (A : Tensor G d) (e : Edge G)
     (β : EdgeBoundaryConfig (G := G) A e) (η : VirtualConfig A)
     (hη : edgeBoundaryMatches (G := G) A e β η) :
-    (fun ie : IncidentEdge G e.1.2 => η ie.1) = edgeRightLocalConfig (G := G) A e β := by
+    (fun ie : IncidentEdge G e.val.2 => η ie.val) = edgeRightLocalConfig (G := G) A e β := by
   funext ie
   by_cases hie : ie = edgeRightIncident (G := G) e
   · subst ie
     rw [edgeRightLocalConfig_edgeIndex]
     exact hη.1
   · calc
-      η ie.1 = β.rightResidual ⟨ie, hie⟩ := hη.2.2 ⟨ie, hie⟩
+      η ie.val = β.rightResidual ⟨ie, hie⟩ := hη.2.2 ⟨ie, hie⟩
       _ = edgeRightLocalConfig (G := G) A e β ie := by
         simpa using (edgeRightLocalConfig_residual (G := G) A e β ⟨ie, hie⟩).symm
 
@@ -455,9 +455,9 @@ def edgeBoundaryConfigEquivDiagonalInsertedBoundaryConfig (A : Tensor G d)
       EdgeDiagonalInsertedBoundaryConfig (G := G) A e where
   toFun β := ⟨edgeBoundaryToInsertedBoundaryConfig (G := G) A e β, rfl⟩
   invFun β :=
-    { edgeIndex := β.1.leftEdgeIndex
-      leftResidual := β.1.leftResidual
-      rightResidual := β.1.rightResidual }
+    { edgeIndex := β.val.leftEdgeIndex
+      leftResidual := β.val.leftResidual
+      rightResidual := β.val.rightResidual }
   left_inv β := by
     cases β
     rfl
@@ -471,14 +471,14 @@ def edgeBoundaryConfigEquivDiagonalInsertedBoundaryConfig (A : Tensor G d)
 /-- The left endpoint local configuration determined by inserted-edge boundary
 data. -/
 noncomputable def edgeInsertedLeftLocalConfig (A : Tensor G d) (e : Edge G)
-    (β : EdgeInsertedBoundaryConfig (G := G) A e) : LocalVirtualConfig A e.1.1 :=
+    (β : EdgeInsertedBoundaryConfig (G := G) A e) : LocalVirtualConfig A e.val.1 :=
   (localVirtualConfigSplitAt (G := G) A (edgeLeftIncident (G := G) e)).symm
     (β.leftEdgeIndex, β.leftResidual)
 
 /-- The right endpoint local configuration determined by inserted-edge boundary
 data. -/
 noncomputable def edgeInsertedRightLocalConfig (A : Tensor G d) (e : Edge G)
-    (β : EdgeInsertedBoundaryConfig (G := G) A e) : LocalVirtualConfig A e.1.2 :=
+    (β : EdgeInsertedBoundaryConfig (G := G) A e) : LocalVirtualConfig A e.val.2 :=
   (localVirtualConfigSplitAt (G := G) A (edgeRightIncident (G := G) e)).symm
     (β.rightEdgeIndex, β.rightResidual)
 
@@ -503,8 +503,8 @@ omit [Fintype V] in
 omit [Fintype V] in
 @[simp] theorem edgeInsertedLeftLocalConfig_residual (A : Tensor G d) (e : Edge G)
     (β : EdgeInsertedBoundaryConfig (G := G) A e)
-    (ie : OtherIncidentEdge (G := G) e.1.1 (edgeLeftIncident (G := G) e)) :
-    edgeInsertedLeftLocalConfig (G := G) A e β ie.1 = β.leftResidual ie := by
+    (ie : OtherIncidentEdge (G := G) e.val.1 (edgeLeftIncident (G := G) e)) :
+    edgeInsertedLeftLocalConfig (G := G) A e β ie.val = β.leftResidual ie := by
   simpa [edgeInsertedLeftLocalConfig] using
     localVirtualConfigSplitAt_symm_apply_snd (G := G) A (edgeLeftIncident (G := G) e)
       (β.leftEdgeIndex, β.leftResidual) ie
@@ -512,8 +512,8 @@ omit [Fintype V] in
 omit [Fintype V] in
 @[simp] theorem edgeInsertedRightLocalConfig_residual (A : Tensor G d) (e : Edge G)
     (β : EdgeInsertedBoundaryConfig (G := G) A e)
-    (ie : OtherIncidentEdge (G := G) e.1.2 (edgeRightIncident (G := G) e)) :
-    edgeInsertedRightLocalConfig (G := G) A e β ie.1 = β.rightResidual ie := by
+    (ie : OtherIncidentEdge (G := G) e.val.2 (edgeRightIncident (G := G) e)) :
+    edgeInsertedRightLocalConfig (G := G) A e β ie.val = β.rightResidual ie := by
   simpa [edgeInsertedRightLocalConfig] using
     localVirtualConfigSplitAt_symm_apply_snd (G := G) A (edgeRightIncident (G := G) e)
       (β.rightEdgeIndex, β.rightResidual) ie
@@ -568,7 +568,7 @@ omit [Fintype V] in
 
 /-- Virtual configurations on all edges except the distinguished one. -/
 abbrev EdgeComplementConfig (A : Tensor G d) (e : Edge G) : Type _ :=
-  (f : {f : Edge G // f ≠ e}) → Fin (A.bondDim f.1)
+  (f : {f : Edge G // f ≠ e}) → Fin (A.bondDim f.val)
 
 instance instFintypeEdgeComplementConfig (A : Tensor G d) (e : Edge G) :
     Fintype (EdgeComplementConfig (G := G) A e) :=
@@ -577,30 +577,30 @@ instance instFintypeEdgeComplementConfig (A : Tensor G d) (e : Edge G) :
 omit [DecidableRel G.Adj] in
 /-- An edge incident to a middle vertex of `e` is not `e` itself. -/
 theorem edge_ne_of_middle_incident (e : Edge G) {v : V}
-    (hv : v ∈ edgeMiddleVertices e) (ie : IncidentEdge G v) : ie.1 ≠ e := by
+    (hv : v ∈ edgeMiddleVertices e) (ie : IncidentEdge G v) : ie.val ≠ e := by
   intro hie
   have hvne := (mem_edgeMiddleVertices_iff e v).mp hv
-  rcases ie.2 with hleft | hright
-  · exact hvne.1 (hleft.symm.trans (congrArg (fun f : Edge G => f.1.1) hie))
-  · exact hvne.2 (hright.symm.trans (congrArg (fun f : Edge G => f.1.2) hie))
+  rcases ie.property with hleft | hright
+  · exact hvne.1 (hleft.symm.trans (congrArg (fun f : Edge G => f.val.1) hie))
+  · exact hvne.2 (hright.symm.trans (congrArg (fun f : Edge G => f.val.2) hie))
 
 omit [Fintype V] [DecidableRel G.Adj] in
 /-- An incident edge other than the distinguished left incidence is not the
 distinguished edge. -/
 theorem otherLeft_edge_ne (e : Edge G)
-    (ie : OtherIncidentEdge (G := G) e.1.1 (edgeLeftIncident (G := G) e)) :
-    ie.1.1 ≠ e := by
+    (ie : OtherIncidentEdge (G := G) e.val.1 (edgeLeftIncident (G := G) e)) :
+    ie.val.val ≠ e := by
   intro hie
-  exact ie.2 (Subtype.ext hie)
+  exact ie.property (Subtype.ext hie)
 
 omit [Fintype V] [DecidableRel G.Adj] in
 /-- An incident edge other than the distinguished right incidence is not the
 distinguished edge. -/
 theorem otherRight_edge_ne (e : Edge G)
-    (ie : OtherIncidentEdge (G := G) e.1.2 (edgeRightIncident (G := G) e)) :
-    ie.1.1 ≠ e := by
+    (ie : OtherIncidentEdge (G := G) e.val.2 (edgeRightIncident (G := G) e)) :
+    ie.val.val ≠ e := by
   intro hie
-  exact ie.2 (Subtype.ext hie)
+  exact ie.property (Subtype.ext hie)
 
 /-- A complement configuration agrees with the residual data at the two endpoint
 stars. -/
@@ -608,10 +608,10 @@ def edgeOpenBoundaryMatches (A : Tensor G d) (e : Edge G)
     (leftResidual : ResidualLocalConfig (G := G) A (edgeLeftIncident (G := G) e))
     (rightResidual : ResidualLocalConfig (G := G) A (edgeRightIncident (G := G) e))
     (ζ : EdgeComplementConfig (G := G) A e) : Prop :=
-  (∀ ie : OtherIncidentEdge (G := G) e.1.1 (edgeLeftIncident (G := G) e),
-    ζ ⟨ie.1.1, otherLeft_edge_ne (G := G) e ie⟩ = leftResidual ie) ∧
-  (∀ ie : OtherIncidentEdge (G := G) e.1.2 (edgeRightIncident (G := G) e),
-    ζ ⟨ie.1.1, otherRight_edge_ne (G := G) e ie⟩ = rightResidual ie)
+  (∀ ie : OtherIncidentEdge (G := G) e.val.1 (edgeLeftIncident (G := G) e),
+    ζ ⟨ie.val.val, otherLeft_edge_ne (G := G) e ie⟩ = leftResidual ie) ∧
+  (∀ ie : OtherIncidentEdge (G := G) e.val.2 (edgeRightIncident (G := G) e),
+    ζ ⟨ie.val.val, otherRight_edge_ne (G := G) e ie⟩ = rightResidual ie)
 
 /-- Complement configurations compatible with fixed endpoint residual data. -/
 abbrev EdgeOpenMiddleConfig (A : Tensor G d) (e : Edge G)
@@ -635,7 +635,7 @@ def edgeMiddleConfigToOpenMiddleConfig (A : Tensor G d) (e : Edge G)
     (β : EdgeBoundaryConfig (G := G) A e)
     (η : EdgeMiddleConfig (G := G) A e β) :
     EdgeOpenMiddleConfig (G := G) A e β.leftResidual β.rightResidual :=
-  ⟨fun f => η.1 f.1, η.2.2.1, η.2.2.2⟩
+  ⟨fun f => η.val f.val, η.property.2.1, η.property.2.2⟩
 
 /-- Extend a compatible complement configuration by putting the ordinary
 edge-boundary index back on the distinguished edge. This is the inverse map
@@ -648,25 +648,25 @@ noncomputable def edgeOpenMiddleConfigToMiddleConfig (A : Tensor G d) (e : Edge 
       if h : f = e then
         Fin.cast (by rw [h]) β.edgeIndex
       else
-        ζ.1 ⟨f, h⟩,
+        ζ.val ⟨f, h⟩,
     by
       constructor
       · simp
       · constructor
         · intro ie
           have hne := otherLeft_edge_ne (G := G) e ie
-          simpa [hne] using ζ.2.1 ie
+          simpa [hne] using ζ.property.1 ie
         · intro ie
           have hne := otherRight_edge_ne (G := G) e ie
-          simpa [hne] using ζ.2.2 ie⟩
+          simpa [hne] using ζ.property.2 ie⟩
 
 omit [Fintype V] in
 @[simp] theorem edgeOpenMiddleConfigToMiddleConfig_apply_ne (A : Tensor G d) (e : Edge G)
     (β : EdgeBoundaryConfig (G := G) A e)
     (ζ : EdgeOpenMiddleConfig (G := G) A e β.leftResidual β.rightResidual)
     (f : {f : Edge G // f ≠ e}) :
-    (edgeOpenMiddleConfigToMiddleConfig (G := G) A e β ζ).1 f.1 = ζ.1 f := by
-  simp [edgeOpenMiddleConfigToMiddleConfig, f.2]
+    (edgeOpenMiddleConfigToMiddleConfig (G := G) A e β ζ).val f.val = ζ.val f := by
+  simp [edgeOpenMiddleConfigToMiddleConfig, f.property]
 
 /-- Ordinary middle configurations and compatible open-middle configurations are
 the same finite data once the distinguished edge index is fixed by the boundary
@@ -683,20 +683,20 @@ noncomputable def edgeMiddleConfigEquivOpenMiddleConfig (A : Tensor G d) (e : Ed
     funext f
     by_cases hf : f = e
     · subst f
-      simp [edgeOpenMiddleConfigToMiddleConfig, η.2.1]
+      simp [edgeOpenMiddleConfigToMiddleConfig, η.property.1]
     · simp [edgeOpenMiddleConfigToMiddleConfig, edgeMiddleConfigToOpenMiddleConfig, hf]
   right_inv ζ := by
     apply Subtype.ext
     funext f
-    simp [edgeOpenMiddleConfigToMiddleConfig, edgeMiddleConfigToOpenMiddleConfig, f.2]
+    simp [edgeOpenMiddleConfigToMiddleConfig, edgeMiddleConfigToOpenMiddleConfig, f.property]
 
 /-- The value of a complement configuration on an edge incident to a middle
 vertex. -/
 def edgeComplementValue (A : Tensor G d) (e : Edge G)
     (ζ : EdgeComplementConfig (G := G) A e) {v : V}
     (hv : v ∈ edgeMiddleVertices e) (ie : IncidentEdge G v) :
-    Fin (A.bondDim ie.1) :=
-  ζ ⟨ie.1, edge_ne_of_middle_incident (G := G) e hv ie⟩
+    Fin (A.bondDim ie.val) :=
+  ζ ⟨ie.val, edge_ne_of_middle_incident (G := G) e hv ie⟩
 
 /-- The blocked middle tensor with the distinguished edge left open.
 
@@ -709,8 +709,8 @@ noncomputable def edgeOpenMiddleWeight (A : Tensor G d) (e : Edge G) (σ : V →
     ℂ :=
   ∑ ζ : EdgeOpenMiddleConfig (G := G) A e leftResidual rightResidual,
     ∏ v : {v : V // v ∈ edgeMiddleVertices e},
-      A.component v.1 (fun ie => edgeComplementValue (G := G) A e ζ.1 v.2 ie)
-        (σ v.1)
+      A.component v.val (fun ie => edgeComplementValue (G := G) A e ζ.val v.property ie)
+        (σ v.val)
 
 /-- The edge-centered PEPS contraction with a matrix inserted on the distinguished
 edge.
@@ -721,17 +721,17 @@ edge-centered reduction to the injective MPS theorem. -/
 noncomputable def edgeInsertedCoeff (A : Tensor G d) (e : Edge G) (σ : V → Fin d)
     (M : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) : ℂ :=
   ∑ β : EdgeInsertedBoundaryConfig (G := G) A e,
-    A.component e.1.1 (edgeInsertedLeftLocalConfig (G := G) A e β) (σ e.1.1) *
+    A.component e.val.1 (edgeInsertedLeftLocalConfig (G := G) A e β) (σ e.val.1) *
       M β.leftEdgeIndex β.rightEdgeIndex *
       edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-      A.component e.1.2 (edgeInsertedRightLocalConfig (G := G) A e β) (σ e.1.2)
+      A.component e.val.2 (edgeInsertedRightLocalConfig (G := G) A e β) (σ e.val.2)
 
 /-- The blocked middle tensor for an edge-centered decomposition, evaluated on a
 physical configuration and fixed endpoint boundary data. -/
 noncomputable def edgeMiddleWeight (A : Tensor G d) (e : Edge G) (σ : V → Fin d)
     (β : EdgeBoundaryConfig (G := G) A e) : ℂ :=
   ∑ η : EdgeMiddleConfig (G := G) A e β,
-    ∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => η.1 ie.1) (σ v)
+    ∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => η.val ie.val) (σ v)
 
 /-- The ordinary blocked middle tensor is the open middle tensor after restoring
 the fixed distinguished-edge index and reindexing the finite sum.
@@ -747,34 +747,34 @@ theorem edgeMiddleWeight_eq_edgeOpenMiddleWeight (A : Tensor G d) (e : Edge G)
   let φ := edgeMiddleConfigEquivOpenMiddleConfig (G := G) A e β
   calc
     (∑ η : EdgeMiddleConfig (G := G) A e β,
-        ∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => η.1 ie.1) (σ v))
+        ∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => η.val ie.val) (σ v))
         = ∑ ζ : EdgeOpenMiddleConfig (G := G) A e β.leftResidual β.rightResidual,
             ∏ v ∈ edgeMiddleVertices e,
-              A.component v (fun ie => (φ.symm ζ).1 ie.1) (σ v) := by
+              A.component v (fun ie => (φ.symm ζ).val ie.val) (σ v) := by
           refine Fintype.sum_equiv φ
             (fun η : EdgeMiddleConfig (G := G) A e β =>
               ∏ v ∈ edgeMiddleVertices e,
-                A.component v (fun ie => η.1 ie.1) (σ v))
+                A.component v (fun ie => η.val ie.val) (σ v))
             (fun ζ : EdgeOpenMiddleConfig (G := G) A e β.leftResidual β.rightResidual =>
               ∏ v ∈ edgeMiddleVertices e,
-                A.component v (fun ie => (φ.symm ζ).1 ie.1) (σ v)) ?_
+                A.component v (fun ie => (φ.symm ζ).val ie.val) (σ v)) ?_
           intro η
           simp [φ]
     _ = ∑ ζ : EdgeOpenMiddleConfig (G := G) A e β.leftResidual β.rightResidual,
           ∏ v : {v : V // v ∈ edgeMiddleVertices e},
-            A.component v.1 (fun ie => edgeComplementValue (G := G) A e ζ.1 v.2 ie)
-              (σ v.1) := by
+            A.component v.val (fun ie => edgeComplementValue (G := G) A e ζ.val v.property ie)
+              (σ v.val) := by
         refine Finset.sum_congr rfl ?_
         intro ζ _
         rw [Finset.prod_subtype (s := edgeMiddleVertices e)
           (p := fun v => v ∈ edgeMiddleVertices e) (h := by intro v; rfl)]
         refine Fintype.prod_congr _ _ ?_
         intro v
-        apply congrArg (fun cfg => A.component v.1 cfg (σ v.1))
+        apply congrArg (fun cfg => A.component v.val cfg (σ v.val))
         funext ie
-        have hne := edge_ne_of_middle_incident (G := G) e v.2 ie
+        have hne := edge_ne_of_middle_incident (G := G) e v.property ie
         simpa [φ, edgeComplementValue, edgeMiddleConfigEquivOpenMiddleConfig] using
-          edgeOpenMiddleConfigToMiddleConfig_apply_ne (G := G) A e β ζ ⟨ie.1, hne⟩
+          edgeOpenMiddleConfigToMiddleConfig_apply_ne (G := G) A e β ζ ⟨ie.val, hne⟩
 
 /-- On the diagonal boundary datum, the identity insertion has exactly the
 ordinary edge-blocked summand.
@@ -785,15 +785,15 @@ off-diagonal inserted boundary data vanish and that the diagonal data reindex
 the ordinary edge-boundary sum. -/
 theorem edgeInsertedCoeff_identity_diagonal_summand (A : Tensor G d) (e : Edge G)
     (σ : V → Fin d) (β : EdgeBoundaryConfig (G := G) A e) :
-    A.component e.1.1 (edgeInsertedLeftLocalConfig (G := G) A e
-        (edgeBoundaryToInsertedBoundaryConfig (G := G) A e β)) (σ e.1.1) *
+    A.component e.val.1 (edgeInsertedLeftLocalConfig (G := G) A e
+        (edgeBoundaryToInsertedBoundaryConfig (G := G) A e β)) (σ e.val.1) *
       (1 : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) β.edgeIndex β.edgeIndex *
       edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-      A.component e.1.2 (edgeInsertedRightLocalConfig (G := G) A e
-        (edgeBoundaryToInsertedBoundaryConfig (G := G) A e β)) (σ e.1.2) =
-    A.component e.1.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.1.1) *
+      A.component e.val.2 (edgeInsertedRightLocalConfig (G := G) A e
+        (edgeBoundaryToInsertedBoundaryConfig (G := G) A e β)) (σ e.val.2) =
+    A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.val.1) *
       edgeMiddleWeight (G := G) A e σ β *
-      A.component e.1.2 (edgeRightLocalConfig (G := G) A e β) (σ e.1.2) := by
+      A.component e.val.2 (edgeRightLocalConfig (G := G) A e β) (σ e.val.2) := by
   rw [edgeMiddleWeight_eq_edgeOpenMiddleWeight]
   simp [mul_assoc]
 
@@ -801,11 +801,11 @@ theorem edgeInsertedCoeff_identity_diagonal_summand (A : Tensor G d) (e : Edge G
 theorem edgeInsertedCoeff_identity_offDiagonal_summand (A : Tensor G d) (e : Edge G)
     (σ : V → Fin d) (β : EdgeInsertedBoundaryConfig (G := G) A e)
     (hβ : β.leftEdgeIndex ≠ β.rightEdgeIndex) :
-    A.component e.1.1 (edgeInsertedLeftLocalConfig (G := G) A e β) (σ e.1.1) *
+    A.component e.val.1 (edgeInsertedLeftLocalConfig (G := G) A e β) (σ e.val.1) *
       (1 : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
         β.leftEdgeIndex β.rightEdgeIndex *
       edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-      A.component e.1.2 (edgeInsertedRightLocalConfig (G := G) A e β) (σ e.1.2) =
+      A.component e.val.2 (edgeInsertedRightLocalConfig (G := G) A e β) (σ e.val.2) =
     0 := by
   simp [hβ]
 
@@ -813,9 +813,9 @@ theorem edgeInsertedCoeff_identity_offDiagonal_summand (A : Tensor G d) (e : Edg
 left endpoint tensor, the blocked middle tensor, and the right endpoint tensor. -/
 noncomputable def edgeBlockedCoeff (A : Tensor G d) (e : Edge G) (σ : V → Fin d) : ℂ :=
   ∑ β : EdgeBoundaryConfig (G := G) A e,
-    A.component e.1.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.1.1) *
+    A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.val.1) *
       edgeMiddleWeight (G := G) A e σ β *
-      A.component e.1.2 (edgeRightLocalConfig (G := G) A e β) (σ e.1.2)
+      A.component e.val.2 (edgeRightLocalConfig (G := G) A e β) (σ e.val.2)
 
 /-- The edge-blocked coefficient is exactly the original PEPS coefficient. This is
 the algebraic form of the edge-centered blocking step before applying the
@@ -827,43 +827,43 @@ theorem edgeBlockedCoeff_eq_stateCoeff (A : Tensor G d) (e : Edge G) (σ : V →
   calc
     edgeBlockedCoeff (G := G) A e σ
       = ∑ β : EdgeBoundaryConfig (G := G) A e,
-          A.component e.1.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.1.1) *
+          A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.val.1) *
             (∑ η : EdgeMiddleConfig (G := G) A e β,
-              ∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => η.1 ie.1) (σ v)) *
-            A.component e.1.2 (edgeRightLocalConfig (G := G) A e β) (σ e.1.2) := by
+              ∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => η.val ie.val) (σ v)) *
+            A.component e.val.2 (edgeRightLocalConfig (G := G) A e β) (σ e.val.2) := by
           rfl
     _ = ∑ β : EdgeBoundaryConfig (G := G) A e,
           ∑ η : EdgeMiddleConfig (G := G) A e β,
-            A.component e.1.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.1.1) *
-              (∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => η.1 ie.1) (σ v)) *
-              A.component e.1.2 (edgeRightLocalConfig (G := G) A e β) (σ e.1.2) := by
+            A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.val.1) *
+              (∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => η.val ie.val) (σ v)) *
+              A.component e.val.2 (edgeRightLocalConfig (G := G) A e β) (σ e.val.2) := by
         refine Finset.sum_congr rfl ?_
         intro β _
         rw [Finset.mul_sum, Finset.sum_mul]
     _ = ∑ x : (Σ β : EdgeBoundaryConfig (G := G) A e, EdgeMiddleConfig (G := G) A e β),
-          A.component e.1.1 (edgeLeftLocalConfig (G := G) A e x.1) (σ e.1.1) *
-            (∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => x.2.1 ie.1) (σ v)) *
-            A.component e.1.2 (edgeRightLocalConfig (G := G) A e x.1) (σ e.1.2) := by
+          A.component e.val.1 (edgeLeftLocalConfig (G := G) A e x.1) (σ e.val.1) *
+            (∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => x.2.val ie.val) (σ v)) *
+            A.component e.val.2 (edgeRightLocalConfig (G := G) A e x.1) (σ e.val.2) := by
         rw [← Fintype.sum_sigma']
     _ = ∑ η : VirtualConfig A,
-          A.component e.1.1 (fun ie => η ie.1) (σ e.1.1) *
-            (∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => η ie.1) (σ v)) *
-            A.component e.1.2 (fun ie => η ie.1) (σ e.1.2) := by
+          A.component e.val.1 (fun ie => η ie.val) (σ e.val.1) *
+            (∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => η ie.val) (σ v)) *
+            A.component e.val.2 (fun ie => η ie.val) (σ e.val.2) := by
         let φ := virtualConfigEquivEdgeBoundary (G := G) A e
         let F : (Σ β : EdgeBoundaryConfig (G := G) A e,
             EdgeMiddleConfig (G := G) A e β) → ℂ := fun x =>
-          A.component e.1.1 (edgeLeftLocalConfig (G := G) A e x.1) (σ e.1.1) *
-            (∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => x.2.1 ie.1) (σ v)) *
-            A.component e.1.2 (edgeRightLocalConfig (G := G) A e x.1) (σ e.1.2)
+          A.component e.val.1 (edgeLeftLocalConfig (G := G) A e x.1) (σ e.val.1) *
+            (∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => x.2.val ie.val) (σ v)) *
+            A.component e.val.2 (edgeRightLocalConfig (G := G) A e x.1) (σ e.val.2)
         calc
           (∑ x : (Σ β : EdgeBoundaryConfig (G := G) A e,
               EdgeMiddleConfig (G := G) A e β), F x)
             = ∑ η : VirtualConfig A, F (φ η) := by
               exact (φ.sum_comp F).symm
           _ = ∑ η : VirtualConfig A,
-              A.component e.1.1 (fun ie => η ie.1) (σ e.1.1) *
-                (∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => η ie.1) (σ v)) *
-                A.component e.1.2 (fun ie => η ie.1) (σ e.1.2) := by
+              A.component e.val.1 (fun ie => η ie.val) (σ e.val.1) *
+                (∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => η ie.val) (σ v)) *
+                A.component e.val.2 (fun ie => η ie.val) (σ e.val.2) := by
               refine Finset.sum_congr rfl ?_
               intro η _
               have hmatch : edgeBoundaryMatches (G := G) A e

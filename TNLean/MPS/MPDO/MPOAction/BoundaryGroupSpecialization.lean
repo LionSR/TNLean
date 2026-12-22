@@ -154,8 +154,6 @@ theorem groupLScalar_ne_zero (x : X) (g h : G) :
   classical
   obtain ⟨h₁, -⟩ := actionLMatrix_inverse_of_isInjective VF WF VA WA hF hA hD hInjA hneA
     (eG g) (eG h) (eX x) (eX ((g * h) • x))
-  have hsM := subsingleton_fin_action_of_group eG eX hM
-  have hsN := subsingleton_fin_fusion_of_group eG hN
   have hQ : Subsingleton (FusionActionMultiplicity N M (eG g) (eG h) (eX x)
       (eX ((g * h) • x))) := by
     rw [← Fintype.card_le_one_iff_subsingleton]
@@ -190,8 +188,6 @@ theorem groupFScalar_mul_groupLScalar
       groupLScalar eG eX hN hM WF VA WA x h k *
         groupLScalar eG eX hN hM WF VA WA x g (h * k) := by
   classical
-  have hsM := subsingleton_fin_action_of_group eG eX hM
-  have hsN := subsingleton_fin_fusion_of_group eG hN
   have hp := actionLMatrix_mixed_pentagon O A hInjO hInjA hχ hD hneO hneA VF WF VA WA hF hA
     (eG g) (eG h) (eG k) (eG (g * h * k)) (eG (h * k)) (eX x) (eX ((g * h * k) • x))
     (eX ((h * k) • x)) (eX (k • x))

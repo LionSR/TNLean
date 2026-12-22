@@ -317,7 +317,7 @@ theorem exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq (A : MPSTensor d D)
   have hιq : ‖sqrtWeightLM σ Pq‖ = 1 := by
     refine norm_sqrtWeightLM_eq_one hσ.posSemidef ?_
     change (Kraus.mapLM (polarPosTensor (Kraus.block A q)) σ).trace = 1
-    rw [transferMap_polarPosTensor_block, Module.End.pow_apply,
+    rw [transferMap_polarPosTensor_block, pow_apply_eq_iterate,
       Function.iterate_fixed hfix, htr]
   have hαι : α = ⟪sqrtWeightLM σ (fixedPointTensor σ), sqrtWeightLM σ Pq⟫_ℂ :=
     (inner_sqrtWeightLM hσ.posSemidef Pq (fixedPointTensor σ)).symm

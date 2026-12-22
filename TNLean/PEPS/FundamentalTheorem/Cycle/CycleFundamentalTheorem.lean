@@ -194,14 +194,14 @@ theorem fundamentalTheorem_normalMPS_cycle_gauge_unique {n L d : ℕ}
     (hbond : A.bondDim = B.bondDim)
     (X X' : (e : Edge (SimpleGraph.cycleGraph n)) → GL (Fin (A.bondDim e)) ℂ)
     (hX : ∀ (v : Fin n)
-      (η : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) → Fin (A.bondDim ie.1))
+      (η : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) → Fin (A.bondDim ie.val))
       (σ : Fin d),
-      B.component v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ =
+      B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
         gaugeVertex A X v η σ)
     (hX' : ∀ (v : Fin n)
-      (η : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) → Fin (A.bondDim ie.1))
+      (η : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) → Fin (A.bondDim ie.val))
       (σ : Fin d),
-      B.component v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ =
+      B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
         gaugeVertex A X' v η σ)
     (e : Edge (SimpleGraph.cycleGraph n)) :
     ∃ c : ℂˣ, (X' e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) =

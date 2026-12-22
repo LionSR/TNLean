@@ -43,14 +43,14 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 noncomputable def castLocalVirtualConfig (A B : Tensor G d)
     (hDim : A.bondDim = B.bondDim) (v : V) :
     LocalVirtualConfig A v ≃ LocalVirtualConfig B v :=
-  Equiv.piCongrRight (fun ie : IncidentEdge G v => finCongr (congr_fun hDim ie.1))
+  Equiv.piCongrRight (fun ie : IncidentEdge G v => finCongr (congr_fun hDim ie.val))
 
 omit [Fintype V] in
 @[simp] theorem castLocalVirtualConfig_apply (A B : Tensor G d)
     (hDim : A.bondDim = B.bondDim) (v : V)
     (η : LocalVirtualConfig A v) (ie : IncidentEdge G v) :
     castLocalVirtualConfig A B hDim v η ie =
-      Fin.cast (congr_fun hDim ie.1) (η ie) := by
+      Fin.cast (congr_fun hDim ie.val) (η ie) := by
   simp [castLocalVirtualConfig, finCongr_apply]
 
 /-- Reindex coefficient functions on local virtual configurations along
@@ -138,7 +138,7 @@ structure HasFactorizedLocalGauge (A B : Tensor G d) (hA : IsVertexInjective A)
       ∀ η η' : LocalVirtualConfig A v,
         localGaugeMap A B hA hDim v (Pi.single η (1 : ℂ)) η' =
           ∏ ie : IncidentEdge G v,
-            (↑(Xv ie.1) : Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+            (↑(Xv ie.val) : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
               (η ie) (η' ie)
 
 /-- Any explicit edgewise local gauge formula at `v` yields the sharper datum
@@ -156,8 +156,8 @@ theorem hasFactorizedLocalGauge_of_localGaugeFormula (A B : Tensor G d)
           B.component v (castLocalVirtualConfig A B hDim v η) σ =
             ∑ η' : LocalVirtualConfig A v,
               (∏ ie : IncidentEdge G v,
-                (↑(Xv ie.1) : Matrix (Fin (A.bondDim ie.1))
-                    (Fin (A.bondDim ie.1)) ℂ) (η ie) (η' ie)) *
+                (↑(Xv ie.val) : Matrix (Fin (A.bondDim ie.val))
+                    (Fin (A.bondDim ie.val)) ℂ) (η ie) (η' ie)) *
                 A.component v η' σ) :
     HasFactorizedLocalGauge A B hA hDim v := by
   rcases hLocal with ⟨Xv, hXv⟩
@@ -165,8 +165,8 @@ theorem hasFactorizedLocalGauge_of_localGaugeFormula (A B : Tensor G d)
   · intro η
     let c : LocalVirtualConfig A v → ℂ := fun η' =>
       ∏ ie : IncidentEdge G v,
-        (↑(Xv ie.1) : Matrix (Fin (A.bondDim ie.1))
-            (Fin (A.bondDim ie.1)) ℂ) (η ie) (η' ie)
+        (↑(Xv ie.val) : Matrix (Fin (A.bondDim ie.val))
+            (Fin (A.bondDim ie.val)) ℂ) (η ie) (η' ie)
     have hcomp :
         B.component v (castLocalVirtualConfig A B hDim v η) =
           localTensorMap A v c := by
@@ -180,8 +180,8 @@ theorem hasFactorizedLocalGauge_of_localGaugeFormula (A B : Tensor G d)
   · intro η η'
     let c : LocalVirtualConfig A v → ℂ := fun ξ =>
       ∏ ie : IncidentEdge G v,
-        (↑(Xv ie.1) : Matrix (Fin (A.bondDim ie.1))
-            (Fin (A.bondDim ie.1)) ℂ) (η ie) (ξ ie)
+        (↑(Xv ie.val) : Matrix (Fin (A.bondDim ie.val))
+            (Fin (A.bondDim ie.val)) ℂ) (η ie) (ξ ie)
     have hcomp :
         B.component v (castLocalVirtualConfig A B hDim v η) =
           localTensorMap A v c := by
@@ -214,8 +214,8 @@ abbrev BlockedMiddleGaugeFormula (A B : Tensor G d) (_hA : IsVertexInjective A)
       B.component v (castLocalVirtualConfig A B hDim v η) σ =
         ∑ η' : LocalVirtualConfig A v,
           (∏ ie : IncidentEdge G v,
-            (↑(Xv ie.1) : Matrix (Fin (A.bondDim ie.1))
-                (Fin (A.bondDim ie.1)) ℂ) (η ie) (η' ie)) *
+            (↑(Xv ie.val) : Matrix (Fin (A.bondDim ie.val))
+                (Fin (A.bondDim ie.val)) ℂ) (η ie) (η' ie)) *
             A.component v η' σ
 
 /-- Under `HasFactorizedLocalGauge`, one obtains the factorized local-gauge formula at
@@ -229,11 +229,11 @@ theorem localGauge_exists_of_factorizedLocalGauge (A B : Tensor G d)
     (hA : IsVertexInjective A) (hDim : A.bondDim = B.bondDim) (v : V)
     (hFactorized : HasFactorizedLocalGauge A B hA hDim v) :
     ∃ (Xv : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ),
-      ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
-        B.component v (fun ie => Fin.cast (congr_fun hDim ie.1) (η ie)) σ =
-          ∑ η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1),
+      ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
+        B.component v (fun ie => Fin.cast (congr_fun hDim ie.val) (η ie)) σ =
+          ∑ η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val),
             (∏ ie : IncidentEdge G v,
-              (↑(Xv ie.1) : Matrix _ _ ℂ) (η ie) (η' ie)) *
+              (↑(Xv ie.val) : Matrix _ _ ℂ) (η ie) (η' ie)) *
               A.component v η' σ := by
   rcases hFactorized.factorized_localGaugeMap with ⟨Xv, hXv⟩
   refine ⟨Xv, ?_⟩
@@ -242,7 +242,7 @@ theorem localGauge_exists_of_factorizedLocalGauge (A B : Tensor G d)
   have hspec := congrArg (fun f : Fin d → ℂ => f σ)
     (localGaugeMap_apply_single A B hA hDim v η)
   calc
-    B.component v (fun ie => Fin.cast (congr_fun hDim ie.1) (η ie)) σ =
+    B.component v (fun ie => Fin.cast (congr_fun hDim ie.val) (η ie)) σ =
         (localProjector A hA v
           (B.component v (castLocalVirtualConfig A B hDim v η))) σ := by
           convert hproj.symm using 2
@@ -251,13 +251,13 @@ theorem localGauge_exists_of_factorizedLocalGauge (A B : Tensor G d)
     _ = (localTensorMap A v
           (localGaugeMap A B hA hDim v (Pi.single η (1 : ℂ)))) σ := by
           simpa using hspec.symm
-    _ = ∑ η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1),
+    _ = ∑ η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val),
           localGaugeMap A B hA hDim v (Pi.single η (1 : ℂ)) η' *
             A.component v η' σ := by
           simp [localTensorMap, Fintype.linearCombination_apply]
-    _ = ∑ η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1),
+    _ = ∑ η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val),
           (∏ ie : IncidentEdge G v,
-            (↑(Xv ie.1) : Matrix _ _ ℂ) (η ie) (η' ie)) *
+            (↑(Xv ie.val) : Matrix _ _ ℂ) (η ie) (η' ie)) *
               A.component v η' σ := by
           refine Finset.sum_congr rfl ?_
           intro η' _
@@ -278,11 +278,11 @@ theorem localGauge_exists_of_blockedMiddleGaugeFormula (A B : Tensor G d)
     (hA : IsVertexInjective A) (hDim : A.bondDim = B.bondDim) (v : V)
     (hBlocked : BlockedMiddleGaugeFormula A B hA hDim v) :
     ∃ (Xv : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ),
-      ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
-        B.component v (fun ie => Fin.cast (congr_fun hDim ie.1) (η ie)) σ =
-          ∑ η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1),
+      ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
+        B.component v (fun ie => Fin.cast (congr_fun hDim ie.val) (η ie)) σ =
+          ∑ η' : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val),
             (∏ ie : IncidentEdge G v,
-              (↑(Xv ie.1) : Matrix _ _ ℂ) (η ie) (η' ie)) *
+              (↑(Xv ie.val) : Matrix _ _ ℂ) (η ie) (η' ie)) *
               A.component v η' σ :=
   localGauge_exists_of_factorizedLocalGauge A B hA hDim v
     (hasFactorizedLocalGauge_of_localGaugeFormula A B hA hDim v hBlocked)

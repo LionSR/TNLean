@@ -528,7 +528,7 @@ theorem exists_leftCanonical_periodic_scale_of_irreducible
       spectralRadius ℂ
           ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
             (Kraus.mapLM (ι := α) (n := Fin D) (fun i => ζ • A i))) = 1 := by
-    rw [spectralRadius_transferMap_smul ζ hζ A, hRad]
+    rw [spectralRadius_transferMap_smul ζ A, hRad]
     have hval : ‖ζ‖ ^ 2 * r = 1 := by
       rw [hnormζ, inv_pow, Real.sq_sqrt hr.le]
       field_simp

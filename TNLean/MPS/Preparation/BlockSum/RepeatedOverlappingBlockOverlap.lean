@@ -281,7 +281,7 @@ private theorem copyFixedProj_mul {D' : ℕ} {m' : ℕ} {ι' : Fin m' → Fin D'
     copyFixedProj (ι' k) σ * copyFixedProj (ι' k') σ =
       if k = k' then copyFixedProj (ι' k) σ else 0 := by
   ext1 ρ
-  rw [Module.End.mul_apply, copyFixedProj_apply, copyFixedProj_apply, Matrix.mul_smul,
+  rw [mul_apply_eq_comp, copyFixedProj_apply, copyFixedProj_apply, Matrix.mul_smul,
     Matrix.trace_smul, ← Matrix.mul_assoc]
   split_ifs with h
   · subst h
@@ -386,7 +386,7 @@ theorem exists_norm_mpvOverlap_sub_bntWeight_le_of_norm_sub_copyPosLimitRow_le
         (fixedPointTensor (σ j)) ^ k) ρ‖ ≤ c * ‖ρ‖ := fun k ρ => by
     rw [hT]
     rcases k with _ | n
-    · rw [pow_zero, Module.End.one_apply]
+    · rw [pow_zero, one_apply_eq_self]
       exact le_mul_of_one_le_left (norm_nonneg _) (le_add_of_nonneg_right (by positivity))
     · rw [sum_smul_copyFixedProj_pow hι' hdisj' (htr j), LinearMap.sum_apply]
       refine (norm_sum_le _ _).trans ?_

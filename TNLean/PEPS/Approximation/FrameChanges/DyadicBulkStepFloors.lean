@@ -96,12 +96,12 @@ variable {q : ℕ} [NeZero q] {a A₀ D L₀ : ℝ} {m₀ : ℕ} {L : ℕ}
   [DecidableEq Party] {κ : Type*}
 
 /-- The marked points of an edge operation, translated, number at most two. -/
-private theorem card_edgeMarks_le (n : ℝ) (e : SquareEdge) (d : ℝ × ℝ) :
+theorem card_edgeMarks_le (n : ℝ) (e : SquareEdge) (d : ℝ × ℝ) :
     (({e.point n 0 0, e.point n n 0} : Finset (ℝ × ℝ)).image (· + d)).card ≤ 2 :=
   Finset.card_image_le.trans (Finset.card_le_two)
 
 /-- The four corners, translated, number at most four. -/
-private theorem card_cornerMarks_le (n : ℝ) (d : ℝ × ℝ) :
+theorem card_cornerMarks_le (n : ℝ) (d : ℝ × ℝ) :
     (({(0, 0), (n, 0), (0, n), (n, n)} : Finset (ℝ × ℝ)).image (· + d)).card ≤ 4 :=
   Finset.card_image_le.trans (Finset.card_le_four)
 

@@ -43,7 +43,7 @@ theorem ker_hamiltonian_parentRingInteraction_le_chainGroundSpace
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
   intro i τ
   have hH : (parentRingInteraction A L N).hamiltonian.mulVec ψ = 0 := by
-    rwa [LinearMap.mem_ker, Matrix.toLin'_apply] at hψ
+    rwa [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hψ
   have hlocal :
       Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) (WithLp.toLp 2 ψ) = 0 := by
     rw [Matrix.toLpLin_apply, WithLp.ofLp_toLp,
@@ -66,7 +66,7 @@ theorem chainGroundSpace_le_ker_hamiltonian_parentRingInteraction
       LinearMap.ker (Matrix.toLin' (parentRingInteraction A L N).hamiltonian) := by
   have : NeZero N := ⟨by omega⟩
   intro ψ hψ
-  rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+  rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact (ManyBody.Interaction.mem_zeroSpace_iff_hamiltonian_mulVec_eq_zero
     fun i ↦ posSemidef_parentRingInteraction_term A L i).mp
     (toLp_mem_zeroSpace_parentRingInteraction_of_mem_chainGroundSpace A hN hLN hψ)

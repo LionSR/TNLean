@@ -178,8 +178,8 @@ def IsBondLocalTransferKernel (A B : Tensor G d) (R : Finset V)
     (hRB : RegionBlockedTensorInjective (G := G) B R)
     (hCB : RegionBlockedTensorInjective (G := G) B (Finset.univ \ R))
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) : Prop :=
-  ∀ M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
-    ∃ N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
+  ∀ M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
+    ∃ N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
       transferCoeff (G := G) A B R hRB hCB f M = incidentKernel (G := G) B R f N
 
 /-- **Bond locality gives the coefficient transfer.** If the transfer kernel of every
@@ -200,8 +200,8 @@ theorem coeffTransfer_of_bondLocal (A B : Tensor G d) (R : Finset V)
     (hposA : ∀ g : Edge G, 0 < A.bondDim g) (hposB : ∀ g : Edge G, 0 < B.bondDim g)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hbond : IsBondLocalTransferKernel (G := G) A B R hRB hCB f) :
-    ∀ M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
-      ∃ N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
+    ∀ M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
+      ∃ N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
         ∀ (σ : RegionPhysicalConfig (V := V) (d := d) R)
           (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
           regionInsertedCoeff (G := G) A R f M σ τ =
@@ -235,8 +235,8 @@ theorem bondLocal_iff_coeffTransfer (A B : Tensor G d) (R : Finset V)
     (hposA : ∀ g : Edge G, 0 < A.bondDim g) (hposB : ∀ g : Edge G, 0 < B.bondDim g)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) :
     IsBondLocalTransferKernel (G := G) A B R hRB hCB f ↔
-      ∀ M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
-        ∃ N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
+      ∀ M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
+        ∃ N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
           ∀ (σ : RegionPhysicalConfig (V := V) (d := d) R)
             (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
             regionInsertedCoeff (G := G) A R f M σ τ =
@@ -287,8 +287,8 @@ theorem SharedNormalEdgeBlockingData.coeffTransferAB
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) D.red f})
     (hbondAB : IsBondLocalTransferKernel (G := G) A B D.red
       D.regionInjective_red_B (D.regionInjective_compl_red_B hposB) f) :
-    ∀ M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
-      ∃ N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
+    ∀ M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
+      ∃ N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
         ∀ (σ : RegionPhysicalConfig (V := V) (d := d) D.red)
           (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ D.red)),
           regionInsertedCoeff (G := G) A D.red f M σ τ =
@@ -308,8 +308,8 @@ theorem SharedNormalEdgeBlockingData.coeffTransferBA
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) D.red f})
     (hbondBA : IsBondLocalTransferKernel (G := G) B A D.red
       D.regionInjective_red_A (D.regionInjective_compl_red_A hposA) f) :
-    ∀ N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
-      ∃ M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
+    ∀ N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
+      ∃ M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
         ∀ (σ : RegionPhysicalConfig (V := V) (d := d) D.red)
           (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ D.red)),
           regionInsertedCoeff (G := G) B D.red f N σ τ =
@@ -345,24 +345,24 @@ theorem SharedNormalEdgeBlockingData.exists_regionEdgeGauge
       D.regionInjective_red_B (D.regionInjective_compl_red_B hposB) f)
     (hbondBA : IsBondLocalTransferKernel (G := G) B A D.red
       D.regionInjective_red_A (D.regionInjective_compl_red_A hposA) f)
-    (hmul : ∀ M M' : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
+    (hmul : ∀ M M' : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
       coeffTransferMap (G := G) A B D.red f
           (D.coeffTransferAB hAB hposA hposB f hbondAB) (M * M') =
         coeffTransferMap (G := G) A B D.red f
             (D.coeffTransferAB hAB hposA hposB f hbondAB) M *
           coeffTransferMap (G := G) A B D.red f
             (D.coeffTransferAB hAB hposA hposB f hbondAB) M') :
-    ∃ hEdge : A.bondDim f.1 = B.bondDim f.1,
-      ∃ Z : GL (Fin (B.bondDim f.1)) ℂ,
-        ∀ M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
+    ∃ hEdge : A.bondDim f.val = B.bondDim f.val,
+      ∃ Z : GL (Fin (B.bondDim f.val)) ℂ,
+        ∀ M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
           (regionInsertionTransfer_of_coeffTransfer A B D.red f
               D.regionInjective_red_B (D.regionInjective_compl_red_B hposB) hAB hposB hDim
               (D.coeffTransferAB hAB hposA hposB f hbondAB)
               (D.coeffTransferBA hAB.symm hposA hposB f hbondBA) hmul).fwd M =
-            (Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+            (Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
               Matrix.reindexAlgEquiv ℂ ℂ (finCongr hEdge) M *
-              ((Z⁻¹ : GL (Fin (B.bondDim f.1)) ℂ) :
-                Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) :=
+              ((Z⁻¹ : GL (Fin (B.bondDim f.val)) ℂ) :
+                Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) :=
   exists_regionEdgeGauge_of_coeffTransfer A B D.red f
     D.regionInjective_red_A (D.regionInjective_compl_red_A hposA)
     D.regionInjective_red_B (D.regionInjective_compl_red_B hposB)

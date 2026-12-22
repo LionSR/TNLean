@@ -394,7 +394,7 @@ theorem exists_absorbingGauge_of_normalSquareInteriorEdgeDatum
   · -- Horizontal interior edge: the translated frame at `(x-1, y-2)`.
     obtain ⟨hx3, hx7, hy4, hy6⟩ := hMargins
     have heq : e = normalSquareHorizontalTranslatedEdge
-        (e.1.1.1.1 - 1) (e.1.1.2.1 - 2) (by omega) (by omega) := by
+        (e.val.1.1.val - 1) (e.val.1.2.val - 2) (by omega) (by omega) := by
       rw [normalSquareHorizontalTranslatedEdge_sub_eq_rightEdge
         (by omega) (by omega) (by omega) (by omega)]
       exact horizontalSquareLatticeEdge_eq_rightEdge e hEdge
@@ -404,7 +404,7 @@ theorem exists_absorbingGauge_of_normalSquareInteriorEdgeDatum
   · -- Vertical interior edge: the translated frame at `(x-2, y-1)`.
     obtain ⟨hx4, hx6, hy3, hy7⟩ := hMargins
     have heq : e = normalSquareVerticalTranslatedEdge
-        (e.1.1.1.1 - 2) (e.1.1.2.1 - 1) (by omega) (by omega) := by
+        (e.val.1.1.val - 2) (e.val.1.2.val - 1) (by omega) (by omega) := by
       rw [normalSquareVerticalTranslatedEdge_sub_eq_upEdge
         (by omega) (by omega) (by omega) (by omega)]
       exact verticalSquareLatticeEdge_eq_upEdge e hEdge

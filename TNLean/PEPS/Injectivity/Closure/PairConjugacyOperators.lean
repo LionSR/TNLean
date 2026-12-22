@@ -176,7 +176,7 @@ theorem pairConjugacyClassKroneckerOperator_pairConjugacyClass
   intro x _
   change LinearMap.toMatrix' (Matrix.toLin' (U (x * p.2 * x⁻¹))) ⊗ₖ
     LinearMap.toMatrix' (Matrix.toLin' (U (x * p.1 * x⁻¹))) = _
-  simp only [LinearMap.toMatrix'_toLin']
+  simp only [Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
 
 /-- The coordinate Kronecker operators are independent for a semi-regular virtual
 representation. This is the operator independence used in SCP10, Theorem 5.9,

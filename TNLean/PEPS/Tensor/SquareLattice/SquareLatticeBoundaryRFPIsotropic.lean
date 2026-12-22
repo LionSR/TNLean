@@ -111,10 +111,6 @@ private theorem trace_pow_conj_unitary {n : Type*} [Fintype n] [DecidableEq n]
     ((U * M * Uᴴ) ^ N).trace = (M ^ N).trace := by
   rw [matrix_pow_conj_unitary U M hU N, Matrix.trace_mul_cycle, hU, Matrix.one_mul]
 
-private theorem sum_kronecker_right {ι m n : Type*} [Fintype ι]
-    (P : ι → Matrix m m ℂ) (Q : Matrix n n ℂ) : (∑ i, P i) ⊗ₖ Q = ∑ i, P i ⊗ₖ Q := by
-  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.sum_mul]
-
 private theorem sum_kronecker_left {ι m n : Type*} [Fintype ι]
     (P : Matrix m m ℂ) (Q : ι → Matrix n n ℂ) : P ⊗ₖ (∑ i, Q i) = ∑ i, P ⊗ₖ Q i := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.mul_sum]
@@ -273,7 +269,7 @@ theorem exists_phase_rankOne_orthogonalProjection_of_normSq_trace_pow_eq_one
       one_pow, one_mul] at h3
   let U : Matrix (Fin D) (Fin D) ℂ := ↑hH_herm.eigenvectorUnitary
   have hU : Uᴴ * U = 1 := by
-    have h := hH_herm.eigenvectorUnitary.2; rwa [Matrix.mem_unitaryGroup_iff'] at h
+    have h := hH_herm.eigenvectorUnitary.property; rwa [Matrix.mem_unitaryGroup_iff'] at h
   let ev : Fin D → ℝ := hH_herm.eigenvalues
   have hspec : H = U * Matrix.diagonal (fun i : Fin D ↦ (ev i : ℂ)) * Uᴴ := by
     simpa [U, ev, Unitary.conjStarAlgAut_apply, Function.comp_def,
@@ -491,7 +487,7 @@ theorem IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP
                 ((Q ⊗ₖ Q) * (vertMatrix A p.1.1 p.2.1 s₁ ⊗ₖ vertMatrix A p.2.2 p.1.2 s₂) *
                   (Qᴴ ⊗ₖ Qᴴ)) := by
         rw [hM_eq u m s₁, hM_eq m b s₂]
-        simp_rw [sum_kronecker_right, sum_kronecker_left, Matrix.smul_kronecker,
+        simp_rw [sum_kronecker, sum_kronecker_left, Matrix.smul_kronecker,
           Matrix.kronecker_smul, smul_smul, Matrix.mul_kronecker_mul]
         rw [Fintype.sum_prod_type]; simp_rw [Fintype.sum_prod_type]
         refine Finset.sum_congr rfl fun u' _ ↦ ?_
@@ -533,15 +529,15 @@ theorem IsUnitaryAxisSwapPEPS.radialBlocking_of_isPEPSBoundaryRFP
         (Q ⊗ₖ Q) * (((∑ s, V (s₁, s₂) s • vertMatrix A u' b' s) ⊗ₖ B) * (Qᴴ ⊗ₖ Qᴴ)) =
           ∑ s, V (s₁, s₂) s • ((Q * vertMatrix A u' b' s * Qᴴ) ⊗ₖ C) := by
       rw [← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul,
-        Matrix.mul_sum, Matrix.sum_mul, sum_kronecker_right]
+        Matrix.mul_sum, Matrix.sum_mul, sum_kronecker]
       exact Finset.sum_congr rfl fun s _ ↦ by
         rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_kronecker]
     rw [hmid]
     simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul, hterm2,
       Finset.smul_sum, smul_smul]
     conv_rhs =>
-      rw [sum_kronecker_right]; arg 2; ext s; rw [hM_eq u b s, Finset.smul_sum, sum_kronecker_right]
-    simp_rw [Finset.smul_sum, sum_kronecker_right, Matrix.smul_kronecker, smul_smul]
+      rw [sum_kronecker]; arg 2; ext s; rw [hM_eq u b s, Finset.smul_sum, sum_kronecker]
+    simp_rw [Finset.smul_sum, sum_kronecker, Matrix.smul_kronecker, smul_smul]
     trans ∑ u', ∑ s, ∑ b',
         ((Qᴴ u u' * Q b' b) * V (s₁, s₂) s) • ((Q * vertMatrix A u' b' s * Qᴴ) ⊗ₖ C)
     · exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm

@@ -83,7 +83,7 @@ boundary edge of the set complement `univ \ R`. -/
 of `f` not lying in `R`. -/
 def regionBoundaryEdgeOutVertex (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) : V :=
-  if f.1.1.1 ∈ R then f.1.1.2 else f.1.1.1
+  if f.val.val.1 ∈ R then f.val.val.2 else f.val.val.1
 
 omit [Fintype V] [DecidableRel G.Adj] in
 /-- The out-of-region endpoint of a boundary edge does not lie in `R`. -/
@@ -91,7 +91,7 @@ theorem regionBoundaryEdgeOutVertex_not_mem (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) :
     regionBoundaryEdgeOutVertex (G := G) R f ∉ R := by
   unfold regionBoundaryEdgeOutVertex
-  rcases f.2 with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  rcases f.property with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rw [ite_eq_left h1]; exact h2
   · rw [ite_eq_right h1]; exact h1
 
@@ -118,7 +118,7 @@ theorem regionBoundaryEdgeInVertex_compl_eq_outVertex (R : Finset V)
       regionBoundaryEdgeOutVertex (G := G) R f := by
   rw [regionBoundaryEdgeInVertex, regionBoundaryEdgeOutVertex,
     regionBoundaryEdgeToCompl]
-  rcases f.2 with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  rcases f.property with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rw [ite_eq_left h1, ite_eq_right (by rw [Finset.mem_sdiff]; push Not; exact fun _ => h1)]
   · rw [ite_eq_right h1, ite_eq_left (by rw [Finset.mem_sdiff]; exact ⟨Finset.mem_univ _, h1⟩)]
 
@@ -303,7 +303,7 @@ under the boundary-edge identification. -/
 def regionComplementBoundaryConfigEquiv (A : Tensor G d) (R : Finset V) :
     RegionBoundaryConfig (G := G) A R ≃ RegionBoundaryConfig (G := G) A (Finset.univ \ R) :=
   Equiv.piCongrLeft' (fun f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f} =>
-      Fin (A.bondDim f.1)) (regionBoundaryEdgeComplEquiv (G := G) R)
+      Fin (A.bondDim f.val)) (regionBoundaryEdgeComplEquiv (G := G) R)
 
 @[simp] theorem regionComplementBoundaryConfigEquiv_apply (A : Tensor G d) (R : Finset V)
     (bdry : RegionBoundaryConfig (G := G) A R) :
@@ -370,7 +370,7 @@ Source: arXiv:1804.04964, Section 3, lines 1205--1210 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionInsertedCoeff_eq_compl (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f M σ τ =
@@ -461,7 +461,7 @@ theorem regionInsertedCoeff_eq_regionRealizationSum_compl (A : Tensor G d) (R : 
     (hvout : LinearIndependent ℂ
       (A.component (regionBoundaryEdgeInVertex (G := G) (Finset.univ \ R)
         (regionBoundaryEdgeToCompl (G := G) R f))))
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f M σ τ =
@@ -498,7 +498,7 @@ theorem regionInsertedCoeff_eq_smul_op_regionStateVec_compl (A : Tensor G d) (R 
     (hvout : LinearIndependent ℂ
       (A.component (regionBoundaryEdgeInVertex (G := G) (Finset.univ \ R)
         (regionBoundaryEdgeToCompl (G := G) R f))))
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f M σ τ =

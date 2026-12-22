@@ -65,7 +65,7 @@ theorem stateCoeff_physicalTensorAction (A : Tensor G d)
   funext σ
   simp only [Matrix.piKronecker_mulVec_apply, stateCoeff]
   exact sum_prod_physical_mul (Site := V) (Config := VirtualConfig A) Finset.univ U
-    (fun η v τ => A.component v (fun ie => η ie.1) τ) σ
+    (fun η v τ => A.component v (fun ie => η ie.val) τ) σ
 
 /-- A nonempty injective region with positive virtual spaces forces a nonzero
 physical space. This removes the physical-dimension side condition when the
@@ -79,7 +79,7 @@ theorem physicalDim_pos_of_nonempty_injectiveRegion
   by_contra h
   have hd : d = 0 := Nat.eq_zero_of_not_pos h
   subst d
-  let bdry : RegionBoundaryConfig (G := G) A R := fun e => ⟨0, hpos e.1⟩
+  let bdry : RegionBoundaryConfig (G := G) A R := fun e => ⟨0, hpos e.val⟩
   have hLI : LinearIndependent ℂ (regionBlockedTensorFamily A R) := hInj
   apply LinearIndependent.ne_zero bdry hLI
   funext σ

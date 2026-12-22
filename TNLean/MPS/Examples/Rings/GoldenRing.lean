@@ -196,7 +196,7 @@ noncomputable def MultiBlockCompression.ofGolden {B : MPTensor α (Fin DB)}
     (gaugeOfRingMatrix goldenToComplex τ G Ginv hG hG') K (fun i => by
       rw [conjMatrix_gaugeOfRingMatrix goldenToComplex τ hG hG' (hB i), Matrix.mul_assoc, hK,
         ← Matrix.mul_assoc, hG, Matrix.one_mul])
-    Cg hC htri (fun i s p q => hmatched i s.1 s.2 p q) hunmatched
+    Cg hC htri (fun i s p q => hmatched i s.val s.property p q) hunmatched
 
 end MPSTensor
 

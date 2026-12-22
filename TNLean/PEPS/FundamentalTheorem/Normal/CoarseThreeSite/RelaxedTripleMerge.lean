@@ -117,9 +117,9 @@ complement-incident edges read the complement configuration. -/
 theorem complProd_hostMerge (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (ζb ζc : VirtualConfig A)
     (σc : RegionPhysicalConfig (V := V) (d := d) F.frame.complement) :
-    (∏ w : {w : V // w ∈ F.frame.complement}, A.component w.1 (fun ie => ζc ie.1) (σc w)) =
+    (∏ w : {w : V // w ∈ F.frame.complement}, A.component w.val (fun ie => ζc ie.val) (σc w)) =
       ∏ w : {w : V // w ∈ F.frame.complement},
-        A.component w.1 (fun ie => hostMerge F ζb ζc ie.1) (σc w) := by
+        A.component w.val (fun ie => hostMerge F ζb ζc ie.val) (σc w) := by
   exact regionProd_eq_merge (G := G) A F.frame.complement σc (ζc, ζb)
 
 /-- The blue vertex product of a relaxed triple agreeing on the blue-to-complement
@@ -129,9 +129,9 @@ theorem blueProd_hostMerge (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (hP : F.frame.IsPartition) {ζr ζb ζc : VirtualConfig A}
     (h : CrossTripleAgreesAwayRB F ζr ζb ζc)
     (σb : RegionPhysicalConfig (V := V) (d := d) F.frame.blue) :
-    (∏ w : {w : V // w ∈ F.frame.blue}, A.component w.1 (fun ie => ζb ie.1) (σb w)) =
+    (∏ w : {w : V // w ∈ F.frame.blue}, A.component w.val (fun ie => ζb ie.val) (σb w)) =
       ∏ w : {w : V // w ∈ F.frame.blue},
-        A.component w.1 (fun ie => hostMerge F ζb ζc ie.1) (σb w) := by
+        A.component w.val (fun ie => hostMerge F ζb ζc ie.val) (σb w) := by
   refine regionProd_p2_eq_merge_of_incident_agree (G := G) A F.frame.complement
     F.frame.blue σb (ζc, ζb) ?_
   intro e hc hb
@@ -148,10 +148,10 @@ theorem hostProd_hostMerge_eq (F : CoherentCoarseBlockingFrame (G := G) (d := d)
     (σb : RegionPhysicalConfig (V := V) (d := d) F.frame.blue)
     (σc : RegionPhysicalConfig (V := V) (d := d) F.frame.complement) :
     (∏ w : {w : V // w ∈ Finset.univ \ F.frame.red},
-        A.component w.1 (fun ie => hostMerge F ζb ζc ie.1)
+        A.component w.val (fun ie => hostMerge F ζb ζc ie.val)
           ((F.frame.toThreeBlockGeometry hP).complPhysical σb σc w)) =
-      (∏ w : {w : V // w ∈ F.frame.complement}, A.component w.1 (fun ie => ζc ie.1) (σc w)) *
-        ∏ w : {w : V // w ∈ F.frame.blue}, A.component w.1 (fun ie => ζb ie.1) (σb w) := by
+      (∏ w : {w : V // w ∈ F.frame.complement}, A.component w.val (fun ie => ζc ie.val) (σc w)) *
+        ∏ w : {w : V // w ∈ F.frame.blue}, A.component w.val (fun ie => ζb ie.val) (σb w) := by
   have hsplit := (F.frame.toThreeBlockGeometry hP).prod_sdiff_red_eq_blue_mul_complement
     (A := A) σb σc (hostMerge F ζb ζc)
   rw [complProd_hostMerge F ζb ζc σc, blueProd_hostMerge F hP h σb, mul_comm]
@@ -168,10 +168,10 @@ theorem redBoundaryRBCrossing_hostMerge (F : CoherentCoarseBlockingFrame (G := G
     (hP : F.frame.IsPartition) (ζb ζc : VirtualConfig A) :
     redBoundaryRBCrossing (G := G) A F.frame.red F.frame.blue
         (regionBoundaryLabel (G := G) A F.frame.red (hostMerge F ζb ζc)) =
-      (fun g => ζb g.1 : CrossingConfig (G := G) A F.frame.red F.frame.blue) := by
+      (fun g => ζb g.val : CrossingConfig (G := G) A F.frame.red F.frame.blue) := by
   funext g
   rw [redBoundaryRBCrossing_apply, regionBoundaryLabel_apply,
-    hostMerge_not_complement F (not_isRegionIncidentEdge_complement_of_crossing_rb F hP g.2)]
+    hostMerge_not_complement F (not_isRegionIncidentEdge_complement_of_crossing_rb F hP g.property)]
 
 /-! ### The merged summand of a relaxed triple
 
@@ -194,19 +194,19 @@ theorem relaxedTriple_summand_eq (F : CoherentCoarseBlockingFrame (G := G) (d :=
     {ζr ζb ζc : VirtualConfig A} (h : CrossTripleAgreesAwayRB F ζr ζb ζc) :
     bondModelMatrix (G := G) F M
         (crossingLabel (G := G) A F.frame.red F.frame.blue ζr)
-        (fun g => ζb g.1 : CrossingConfig (G := G) A F.frame.red F.frame.blue) *
-        (∏ w : {w : V // w ∈ F.frame.red}, A.component w.1 (fun ie => ζr ie.1) (σr w)) *
+        (fun g => ζb g.val : CrossingConfig (G := G) A F.frame.red F.frame.blue) *
+        (∏ w : {w : V // w ∈ F.frame.red}, A.component w.val (fun ie => ζr ie.val) (σr w)) *
         (∏ w : {w : V // w ∈ F.frame.complement},
-          A.component w.1 (fun ie => ζc ie.1) (σc w)) *
-        (∏ w : {w : V // w ∈ F.frame.blue}, A.component w.1 (fun ie => ζb ie.1) (σb w)) =
+          A.component w.val (fun ie => ζc ie.val) (σc w)) *
+        (∏ w : {w : V // w ∈ F.frame.blue}, A.component w.val (fun ie => ζb ie.val) (σb w)) =
       bondModelMatrix (G := G) F M
           (redBoundaryRBCrossing (G := G) A F.frame.red F.frame.blue
             (regionBoundaryLabel (G := G) A F.frame.red ζr))
           (redBoundaryRBCrossing (G := G) A F.frame.red F.frame.blue
             (regionBoundaryLabel (G := G) A F.frame.red (hostMerge F ζb ζc))) *
-        (∏ w : {w : V // w ∈ F.frame.red}, A.component w.1 (fun ie => ζr ie.1) (σr w)) *
+        (∏ w : {w : V // w ∈ F.frame.red}, A.component w.val (fun ie => ζr ie.val) (σr w)) *
         (∏ w : {w : V // w ∈ Finset.univ \ F.frame.red},
-          A.component w.1 (fun ie => hostMerge F ζb ζc ie.1)
+          A.component w.val (fun ie => hostMerge F ζb ζc ie.val)
             ((F.frame.toThreeBlockGeometry hP).complPhysical σb σc w)) := by
   rw [crossingLabel_eq_redBoundaryRBCrossing, redBoundaryRBCrossing_hostMerge F hP ζb ζc,
     hostProd_hostMerge_eq F hP h σb σc]
@@ -242,16 +242,16 @@ the edges not incident to the complement, and the blue configuration on the
 complement-incident edges that are not blue-to-complement crossings. -/
 abbrev HostFreeLegs (F : CoherentCoarseBlockingFrame (G := G) (d := d) A) : Type _ :=
   ((e : {e : Edge G // ¬ ManyBody.IsRegionIncidentEdge (G := G) F.frame.complement e}) →
-      Fin (A.bondDim e.1)) ×
+      Fin (A.bondDim e.val)) ×
   ((e : {e : Edge G // ManyBody.IsRegionIncidentEdge (G := G) F.frame.complement e ∧
-        ¬ IsCrossingEdge (G := G) A F.frame.blue F.frame.complement e}) → Fin (A.bondDim e.1))
+        ¬ IsCrossingEdge (G := G) A F.frame.blue F.frame.complement e}) → Fin (A.bondDim e.val))
 
 /-- The free virtual indices read off a relaxed host-merge fiber pair: the complement
 configuration off the complement, the blue configuration on the free complement-incident
 edges. -/
 noncomputable def hostFiberLegs (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (p : VirtualConfig A × VirtualConfig A) : HostFreeLegs (G := G) F :=
-  (fun e => p.2 e.1, fun e => p.1 e.1)
+  (fun e => p.2 e.val, fun e => p.1 e.val)
 
 /-- Reconstruct a relaxed host-merge fiber pair from its free virtual indices and the merged
 configuration `η`. The first component is the blue configuration: the merge `η` off the
@@ -371,10 +371,10 @@ theorem hostMergeFiber_card (F : CoherentCoarseBlockingFrame (G := G) (d := d) A
     refine Prod.ext ?_ ?_
     · funext e
       simp only [hostFiberLegs, hostFiberPair]
-      rw [dite_eq_right e.2]
+      rw [dite_eq_right e.property]
     · funext e
       simp only [hostFiberLegs, hostFiberPair]
-      obtain ⟨hc, hbc⟩ := e.2
+      obtain ⟨hc, hbc⟩ := e.property
       rw [dite_eq_left hc, dite_eq_right hbc]
 
 /-! ### The host-merge fiberwise collapse
@@ -424,13 +424,13 @@ theorem relaxedTripleSum_mergedSummand_eq
         (fun t => CrossTripleAgreesAwayRB F t.1 t.2.1 t.2.2),
       bondModelMatrix (G := G) F M
           (crossingLabel (G := G) A F.frame.red F.frame.blue t.1)
-          (fun g => t.2.1 g.1 : CrossingConfig (G := G) A F.frame.red F.frame.blue) *
+          (fun g => t.2.1 g.val : CrossingConfig (G := G) A F.frame.red F.frame.blue) *
         (∏ w : {w : V // w ∈ F.frame.red},
-            A.component w.1 (fun ie => t.1 ie.1) (σr w)) *
+            A.component w.val (fun ie => t.1 ie.val) (σr w)) *
         (∏ w : {w : V // w ∈ F.frame.complement},
-            A.component w.1 (fun ie => t.2.2 ie.1) (σc w)) *
+            A.component w.val (fun ie => t.2.2 ie.val) (σc w)) *
         (∏ w : {w : V // w ∈ F.frame.blue},
-            A.component w.1 (fun ie => t.2.1 ie.1) (σb w))) =
+            A.component w.val (fun ie => t.2.1 ie.val) (σb w))) =
       ∑ t ∈ (Finset.univ : Finset (VirtualConfig A × VirtualConfig A × VirtualConfig A)).filter
           (fun t => CrossTripleAgreesAwayRB F t.1 t.2.1 t.2.2),
         bondModelMatrix (G := G) F M
@@ -439,9 +439,9 @@ theorem relaxedTripleSum_mergedSummand_eq
             (redBoundaryRBCrossing (G := G) A F.frame.red F.frame.blue
               (regionBoundaryLabel (G := G) A F.frame.red (hostMerge F t.2.1 t.2.2))) *
           (∏ w : {w : V // w ∈ F.frame.red},
-              A.component w.1 (fun ie => t.1 ie.1) (σr w)) *
+              A.component w.val (fun ie => t.1 ie.val) (σr w)) *
           (∏ w : {w : V // w ∈ Finset.univ \ F.frame.red},
-              A.component w.1 (fun ie => hostMerge F t.2.1 t.2.2 ie.1)
+              A.component w.val (fun ie => hostMerge F t.2.1 t.2.2 ie.val)
                 ((F.frame.toThreeBlockGeometry hP).complPhysical σb σc w)) := by
   classical
   refine Finset.sum_congr rfl (fun t ht => ?_)
@@ -483,11 +483,11 @@ theorem crossTripleAgreesAwayRB_iff (F : CoherentCoarseBlockingFrame (G := G) (d
   · rintro ⟨hbc, hrh⟩
     refine ⟨?_, ?_⟩
     · funext g
-      have hcinc : ManyBody.IsRegionIncidentEdge (G := G) F.frame.complement g.1 :=
-        isRegionIncidentEdge_complement_of_crossing_rc F g.2
-      have := hrh g.1 g.2; rw [hostMerge_complement F hcinc] at this
+      have hcinc : ManyBody.IsRegionIncidentEdge (G := G) F.frame.complement g.val :=
+        isRegionIncidentEdge_complement_of_crossing_rc F g.property
+      have := hrh g.val g.property; rw [hostMerge_complement F hcinc] at this
       simpa [crossingLabel] using this
-    · funext g; have := hbc g.1 g.2; simpa [crossingLabel] using this
+    · funext g; have := hbc g.val g.property; simpa [crossingLabel] using this
 
 /-! ### The configuration expansion of the whole-bundle red inserted coefficient
 
@@ -514,10 +514,10 @@ theorem sameAwayFromRBBundle_regionBoundaryLabel_iff
     have := h ⟨g, hg.boundary_left⟩ hfb
     simpa [regionBoundaryLabel] using this
   · intro h f hf
-    have hrc : IsCrossingEdge (G := G) A F.frame.red F.frame.complement f.1 :=
-      (F.frame.isCrossingEdge_red_blue_or_red_complement hP f.2).resolve_left hf
+    have hrc : IsCrossingEdge (G := G) A F.frame.red F.frame.complement f.val :=
+      (F.frame.isCrossingEdge_red_blue_or_red_complement hP f.property).resolve_left hf
     rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply]
-    exact h f.1 hrc
+    exact h f.val hrc
 
 end PEPS
 end TNLean

@@ -246,7 +246,7 @@ theorem sum_norm_relative_column_sq
   change (∑ a, ∑ c, ∑ t, σ c t *
     ((physicalMatrix (Kraus.block (Aj j) q))ᴴ * physicalMatrix (Kraus.block (Aj j) q))
       (a, t) (a, c)) = _
-  rw [← trace_transfer_eq_gram, Kraus.transferMap_block, Module.End.pow_apply,
+  rw [← trace_transfer_eq_gram, Kraus.transferMap_block, pow_apply_eq_iterate,
     Function.iterate_fixed hfix, htr]
 
 /-- Positivity of the actual diagonal relative compression coefficient. -/
@@ -443,7 +443,7 @@ theorem exists_norm_one_sub_relative_diagonal_le
   refine ⟨ha, ?_⟩
   have hr : Real.exp (-(2 * γ) * q / correlationLength lam₂) =
       (Real.exp (-γ / correlationLength lam₂) ^ q) ^ 2 := by
-    rw [← Real.exp_nat_mul, ← Real.exp_nat_mul]
+    rw [← Real.exp_natCast_mul, ← Real.exp_natCast_mul]
     congr 1
     push_cast
     ring

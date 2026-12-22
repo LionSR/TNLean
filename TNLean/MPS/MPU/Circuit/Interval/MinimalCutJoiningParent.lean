@@ -66,8 +66,8 @@ def cutIntervalSplitEquiv (d N j m k : ℕ) (hjm : j ≤ m) (hmk : m ≤ k) :
     ManyBody.RegionConfig (fun _ : Fin N ↦ Fin d) (ManyBody.interval N j k) ≃
       (ManyBody.RegionConfig (fun _ : Fin N ↦ Fin d) (ManyBody.interval N j m) ×
         ManyBody.RegionConfig (fun _ : Fin N ↦ Fin d) (ManyBody.interval N m k)) where
-  toFun w := (fun s ↦ w ⟨s.1, ManyBody.interval_mono le_rfl hmk s.2⟩,
-    fun s ↦ w ⟨s.1, ManyBody.interval_mono hjm le_rfl s.2⟩)
+  toFun w := (fun s ↦ w ⟨s.val, ManyBody.interval_mono le_rfl hmk s.property⟩,
+    fun s ↦ w ⟨s.val, ManyBody.interval_mono hjm le_rfl s.property⟩)
   invFun w := MPSPreparation.joinCutInterval j m k w.1 w.2
   left_inv w := by
     funext s
@@ -76,9 +76,10 @@ def cutIntervalSplitEquiv (d N j m k : ℕ) (hjm : j ≤ m) (hmk : m ≤ k) :
   right_inv w := by
     apply Prod.ext
     · funext s
-      simp [MPSPreparation.joinCutInterval, (ManyBody.mem_interval.mp s.2).2]
+      simp [MPSPreparation.joinCutInterval, (ManyBody.mem_interval.mp s.property).2]
     · funext s
-      simp [MPSPreparation.joinCutInterval, Nat.not_lt_of_ge (ManyBody.mem_interval.mp s.2).1]
+      simp [MPSPreparation.joinCutInterval,
+        Nat.not_lt_of_ge (ManyBody.mem_interval.mp s.property).1]
 
 /-- The product of adjacent minimal intervals is the actual longer weighted
 interval with its physical coordinates split at the joining cut.

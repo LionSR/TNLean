@@ -53,13 +53,6 @@ theorem mulTensor_blockOp {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
   refine Finset.sum_congr rfl fun y _ ↦ ?_
   rw [MPOTensor.blockOp_apply_eq_evalWord, MPOTensor.blockOp_apply_eq_evalWord]
 
-private theorem evalWord_reindexPhysical {α β : Type*} {D : ℕ}
-    (f : α → β) (A : MPTensor β (Fin D)) (w : List α) :
-    Kraus.evalWord (Kraus.reindexPhysical f A) w = Kraus.evalWord A (w.map f) := by
-  induction w with
-  | nil => simp
-  | cons a w ih => simp [Kraus.reindexPhysical, ih]
-
 private theorem isInjective_block_reindexPhysical {α β : Type*} {D : ℕ}
     (e : α ≃ β) (A : MPTensor β (Fin D)) (m : ℕ) (hA : Kraus.IsInjective (Kraus.block A m)) :
     Kraus.IsInjective (Kraus.block (Kraus.reindexPhysical e A) m) := by
@@ -67,7 +60,7 @@ private theorem isInjective_block_reindexPhysical {α β : Type*} {D : ℕ}
   have hfn : Kraus.block (Kraus.reindexPhysical e A) m =
       Kraus.block A m ∘ (Equiv.arrowCongr (Equiv.refl (Fin m)) e) := by
     funext s
-    simp only [Function.comp_def, Kraus.block_apply, evalWord_reindexPhysical, List.map_ofFn]
+    simp only [Function.comp_def, Kraus.block_apply, Kraus.evalWord_reindexPhysical, List.map_ofFn]
     rfl
   rw [hfn, (Equiv.arrowCongr (Equiv.refl (Fin m)) e).surjective.range_comp]
   exact hA
@@ -139,7 +132,7 @@ theorem mpo_reindexPhysical_prodCongr {α β : Type*} {D : ℕ}
   simp only [mpo_apply, Matrix.reindex_apply, Matrix.submatrix_apply, mpoMatrixEntry,
     Equiv.arrowCongr_symm, Equiv.refl_symm, Equiv.symm_symm]
   congr 1
-  rw [← kraus_evalWord_ofFn_pair, ← kraus_evalWord_ofFn_pair, evalWord_reindexPhysical]
+  rw [← kraus_evalWord_ofFn_pair, ← kraus_evalWord_ofFn_pair, Kraus.evalWord_reindexPhysical]
   congr 1
   rw [List.map_ofFn]
   rfl
@@ -224,7 +217,7 @@ def actionDataBlockFin {G : Type} [Group G] {d D : ℕ}
         (Kraus.reindexPhysical (blockFinEquiv d L).symm (Kraus.block A L))) w * ad.W g =
       Kraus.evalWord (Kraus.reindexPhysical (blockFinEquiv d L).symm (Kraus.block A L)) w
     rw [actTensor_reindexPhysical_prodCongr, actTensor_blockOp_block,
-      evalWord_reindexPhysical, evalWord_reindexPhysical, Kraus.evalWord_block,
+      Kraus.evalWord_reindexPhysical, Kraus.evalWord_reindexPhysical, Kraus.evalWord_block,
       Kraus.evalWord_block]
     exact (ad.isReduction g).evalWord _
 
@@ -249,9 +242,9 @@ def fusionDataBlockFin {G : Type} [Group G] {d : ℕ}
           (Equiv.prodCongr (blockFinEquiv d L).symm (blockFinEquiv d L).symm)
           ((F.tensor (g * h)).blockOp L)) w
     rw [mulTensor_reindexPhysical_prodCongr, mulTensor_blockOp,
-      evalWord_reindexPhysical, evalWord_reindexPhysical,
+      Kraus.evalWord_reindexPhysical, Kraus.evalWord_reindexPhysical,
       MPTensor.blockOp_eq_reindexPhysical_block, MPTensor.blockOp_eq_reindexPhysical_block,
-      evalWord_reindexPhysical, evalWord_reindexPhysical, Kraus.evalWord_block,
+      Kraus.evalWord_reindexPhysical, Kraus.evalWord_reindexPhysical, Kraus.evalWord_block,
       Kraus.evalWord_block]
     exact (fd.isReduction g h).evalWord _
 
@@ -293,7 +286,7 @@ theorem lSymbol_actionDataBlockFin {G : Type} [Group G] {d D : ℕ}
           (Kraus.reindexPhysical (blockFinEquiv d L).symm (Kraus.block A L))) w = _
       rw [mulTensor_reindexPhysical_prodCongr, mulTensor_blockOp,
         actTensor_reindexPhysical_prodCongr, actTensor_blockOp_block,
-        evalWord_reindexPhysical, Kraus.evalWord_block]
+        Kraus.evalWord_reindexPhysical, Kraus.evalWord_block]
     rw [hact, hfuse, hword]
     refine hN₀ _ ?_
     rw [List.length_flatMap]

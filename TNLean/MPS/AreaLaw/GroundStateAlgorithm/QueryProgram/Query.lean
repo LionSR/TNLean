@@ -410,13 +410,6 @@ theorem cost_unionOver {T : Type} [AddCommMonoid T] (oracle : {ι : Type} → Q 
     simp only [unionOver_cons, FreeM.cost_bind, FreeM.cost_pure, add_zero, ih, List.map_cons,
       List.sum_cons]
 
-/-- The number of queries of the iteration is the sum over the list. -/
-theorem countQueries_unionOver (oracle : {ι : Type} → Q ι → ι) (l : List α)
-    (f : α → FreeM Q (Finset β)) :
-    FreeM.countQueries oracle (unionOver l f) =
-      (l.map fun x ↦ FreeM.countQueries oracle (f x)).sum :=
-  cost_unionOver oracle (fun _ ↦ 1) l f
-
 /-- A predicate holds on every query of the iteration iff it holds at every list element. -/
 theorem forallQueries_unionOver (oracle : {ι : Type} → Q ι → ι) (P : {ι : Type} → Q ι → Prop)
     (l : List α) (f : α → FreeM Q (Finset β)) :

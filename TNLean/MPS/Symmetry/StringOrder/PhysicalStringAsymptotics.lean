@@ -135,10 +135,10 @@ theorem twistedTransferIter_eq_phase_mul_transfer_pow
   induction N with
   | zero => simp [twistedTransferIter, ← Matrix.mul_assoc, hV]
   | succ N ih =>
-    rw [twistedTransferIter, pow_succ', Module.End.mul_apply]
+    rw [twistedTransferIter, pow_succ', mul_apply_eq_comp]
     change twistedTransferMap A u (twistedTransferIter A u N X) = _
     rw [ih, map_smul, twistedTransfer_eq_phase_mul_transfer A u V μ hInter]
-    simp [← Matrix.mul_assoc, hV', pow_succ', Module.End.mul_apply, smul_smul, mul_comm μ]
+    simp [← Matrix.mul_assoc, hV', pow_succ', smul_smul, mul_comm μ]
 
 /-- After removing its peripheral phase, the twisted transfer iterate converges
 on every virtual input to the rank-one stationary projection. Composing this

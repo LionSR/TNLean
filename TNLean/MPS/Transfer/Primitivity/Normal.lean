@@ -53,7 +53,7 @@ theorem transferMap_pow_fixed [Fintype α] {A : MPTensor α (Fin D)}
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [pow_succ, Module.End.mul_apply, hfix, ih]
+    rw [pow_succ, mul_apply_eq_comp, hfix, ih]
 
 /-! ## Part 2: Nonzero word products from primitivity -/
 

@@ -62,20 +62,6 @@ lemma restrict_disjointUnionEquiv_symm_right {α : Type*} {Λ Γ : Finset ℤ}
   simpa only [disjointUnionEquiv_apply_snd] using
     congrArg Prod.snd ((disjointUnionEquiv hΛΓ).apply_symm_apply x)
 
-lemma splitEquiv_snd_eq_iff_restrict_right {α : Type*} {Λ Γ : Finset ℤ}
-    (hΛΓ : Disjoint Λ Γ) (x y : Config α (Λ ∪ Γ)) :
-    (splitEquiv Finset.subset_union_left x).2 =
-        (splitEquiv Finset.subset_union_left y).2 ↔
-      restrict Finset.subset_union_right x = restrict Finset.subset_union_right y :=
-  SpinSystem.splitConfigEquiv_snd_eq_iff_restrict_right (X := fun _ : ℤ ↦ α) hΛΓ x y
-
-lemma splitEquiv_snd_eq_iff_restrict_left {α : Type*} {Λ Γ : Finset ℤ}
-    (hΛΓ : Disjoint Λ Γ) (x y : Config α (Λ ∪ Γ)) :
-    (splitEquiv Finset.subset_union_right x).2 =
-        (splitEquiv Finset.subset_union_right y).2 ↔
-      restrict Finset.subset_union_left x = restrict Finset.subset_union_left y :=
-  SpinSystem.splitConfigEquiv_snd_eq_iff_restrict_left (X := fun _ : ℤ ↦ α) hΛΓ x y
-
 end Config
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {Λ Γ : Finset ℤ}

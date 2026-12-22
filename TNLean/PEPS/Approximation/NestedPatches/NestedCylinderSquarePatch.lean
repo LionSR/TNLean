@@ -235,7 +235,7 @@ Source: polynomial-PEPS manuscript, `03-patches.tex`, lines 14–22. -/
 theorem squareSample_integerCoordinates (Λ : Finset (ℤ × ℤ))
     (center : ℝ × ℝ) (r : ℝ) :
     EncodedFrame.squareSample
-      (fun x : ↥Λ ↦ ((x.1.1 : ℝ), (x.1.2 : ℝ))) center r =
+      (fun x : ↥Λ ↦ ((x.val.1 : ℝ), (x.val.2 : ℝ))) center r =
       ManyBody.closedSquareSample Λ center r := by
   ext x
   simp [EncodedFrame.squareSample, ManyBody.mem_closedSquareSample,
@@ -247,8 +247,8 @@ physical lattice positions of the polynomial-PEPS manuscript.
 Source: polynomial-PEPS manuscript, `00-introduction.tex`, lines 21–25. -/
 theorem integerCoordinates_add_one_eq_latticePos (L : ℕ) :
     (fun v : SquareLatticeVertex L L ↦
-      (((ManyBody.rectangleSiteEquiv L L v).1.1 : ℝ),
-        ((ManyBody.rectangleSiteEquiv L L v).1.2 : ℝ)) + (1, 1)) =
+      (((ManyBody.rectangleSiteEquiv L L v).val.1 : ℝ),
+        ((ManyBody.rectangleSiteEquiv L L v).val.2 : ℝ)) + (1, 1)) =
       latticePos L := by
   funext v
   simp [latticePos, ManyBody.rectangleEmbedding]
@@ -278,7 +278,7 @@ theorem exists_squarePatch_integerCoordinates_of_radius_le_four
     letI : LinearOrder ↥Λ :=
       (Fintype.equivFin ↥Λ).linearOrder
     ∃ P : EncodedFrame.SquarePatch
-        (fun x : ↥Λ ↦ ((x.1.1 : ℝ), (x.1.2 : ℝ))) q,
+        (fun x : ↥Λ ↦ ((x.val.1 : ℝ), (x.val.2 : ℝ))) q,
       P.center = z ∧ P.scale = u ∧
       (∑ j, P.dim j) ≤ q ^ 81 ∧
       ‖Matrix.toEuclideanLin (1 - P.cylSum) Ω‖ = 0 := by
@@ -287,7 +287,7 @@ theorem exists_squarePatch_integerCoordinates_of_radius_le_four
     (Fintype.equivFin ↥Λ).linearOrder
   obtain ⟨P, _, hz, hs, _, hd, he⟩ :=
     EncodedFrame.exists_squarePatch_of_mem_iSup_dependentRegionCylinder
-      (fun x : ↥Λ ↦ ((x.1.1 : ℝ), (x.1.2 : ℝ))) z hu
+      (fun x : ↥Λ ↦ ((x.val.1 : ℝ), (x.val.2 : ℝ))) z hu
       (fun _ : Fin 1 ↦ u) monotone_const (fun _ ↦ le_rfl) (fun _ ↦ by linarith)
       (fun _ ↦ ⊤) Ω Ω (Submodule.mem_iSup_of_mem (0 : Fin 1)
         ((mem_dependentRegionCylinder _ _ _).mpr (fun _ ↦ Submodule.mem_top)))

@@ -64,7 +64,7 @@ theorem observableInsertionExpectation_one (A : MPTensor α (Fin D))
     (htr : Matrix.trace ρ ≠ 0) (k : ℕ) :
     observableInsertionExpectation A ρ (1 : Matrix (Fin k → α) (Fin k → α) ℂ) = 1 := by
   have hpow : (Kraus.mapLM A ^ k) ρ = ρ := by
-    rw [Module.End.pow_apply]
+    rw [pow_apply_eq_iterate]
     exact Function.IsFixedPt.iterate hfix k
   simp only [observableInsertionExpectation, physicalObservableTransfer_one, hpow,
     div_self htr]
@@ -117,10 +117,10 @@ theorem observableInsertionExpectation_appendObservable_one (A : MPTensor α (Fi
       (appendObservable X (1 : Matrix (Fin m → α) (Fin m → α) ℂ)) =
         observableInsertionExpectation A ρ X := by
   have hpow : (Kraus.mapLM A ^ m) ρ = ρ := by
-    rw [Module.End.pow_apply]
+    rw [pow_apply_eq_iterate]
     exact Function.IsFixedPt.iterate hfix m
   simp only [observableInsertionExpectation, physicalObservableTransfer_appendObservable,
-    physicalObservableTransfer_one, Module.End.mul_apply, hpow]
+    physicalObservableTransfer_one, mul_apply_eq_comp, hpow]
 
 /-- Adjoining identity sites on the left preserves a local expectation for a
 trace-preserving tensor. Source: Nachtergaele, arXiv:cond-mat/9410110,
@@ -136,10 +136,10 @@ theorem observableInsertionExpectation_one_appendObservable (A : MPTensor α (Fi
     induction m with
     | zero => rfl
     | succ m ih =>
-      rw [pow_succ', Module.End.mul_apply]
+      rw [pow_succ', mul_apply_eq_comp]
       exact (Kraus.isTracePreservingMap_mapLM_of_isTP A hTP _).trans ih
   simp only [observableInsertionExpectation, physicalObservableTransfer_appendObservable,
-    physicalObservableTransfer_one, Module.End.mul_apply, hpow]
+    physicalObservableTransfer_one, mul_apply_eq_comp, hpow]
 
 /-- A normalized primitive tensor has normalized local expectations. Source:
 Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b). -/

@@ -76,8 +76,8 @@ theorem normalSquareHorizontalTranslatedEdge_isHorizontal {width height : ℕ}
     IsHorizontalSquareLatticeEdge
       (normalSquareHorizontalTranslatedEdge xStart yStart hx hy) := by
   change squareLatticeHorizontalNeighbor
-    (normalSquareHorizontalTranslatedEdge xStart yStart hx hy).1.1
-    (normalSquareHorizontalTranslatedEdge xStart yStart hx hy).1.2
+    (normalSquareHorizontalTranslatedEdge xStart yStart hx hy).val.1
+    (normalSquareHorizontalTranslatedEdge xStart yStart hx hy).val.2
   simp [normalSquareHorizontalTranslatedEdge, squareLatticeHorizontalNeighbor]
 
 /-- The translated horizontal edge is the coordinate right edge at the
@@ -279,8 +279,8 @@ theorem normalSquareVerticalTranslatedEdge_isVertical {width height : ℕ}
     IsVerticalSquareLatticeEdge
       (normalSquareVerticalTranslatedEdge xStart yStart hx hy) := by
   change squareLatticeVerticalNeighbor
-    (normalSquareVerticalTranslatedEdge xStart yStart hx hy).1.1
-    (normalSquareVerticalTranslatedEdge xStart yStart hx hy).1.2
+    (normalSquareVerticalTranslatedEdge xStart yStart hx hy).val.1
+    (normalSquareVerticalTranslatedEdge xStart yStart hx hy).val.2
   simp [normalSquareVerticalTranslatedEdge, squareLatticeVerticalNeighbor]
 
 /-- The translated vertical edge is the coordinate upward edge at the

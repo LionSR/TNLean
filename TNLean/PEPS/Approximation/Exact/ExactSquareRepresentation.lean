@@ -63,7 +63,7 @@ theorem exists_exact_square_tree_tensor {q L : ℕ} (hq : 0 < q) (hL : 2 ≤ L)
     ∃ (T : SimpleGraph (SquareLatticeVertex L L))
       (A : Tensor (squareLatticeGraph L L) q),
       T ≤ squareLatticeGraph L L ∧ T.IsTree ∧
-      (∀ e, A.bondDim e = if T.Adj e.1.1 e.1.2 then q ^ (L * L) else 1) ∧
+      (∀ e, A.bondDim e = if T.Adj e.val.1 e.val.2 then q ^ (L * L) else 1) ∧
       (∀ e, 0 < A.bondDim e) ∧ (∀ e, A.bondDim e ≤ q ^ (L * L)) ∧
       stateCoeff A = ψ := by
   classical

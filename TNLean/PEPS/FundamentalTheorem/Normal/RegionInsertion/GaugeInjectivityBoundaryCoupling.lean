@@ -74,7 +74,7 @@ theorem regionBlockedWeight_applyGauge (B : Tensor G d)
             (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
               regionBoundaryGauge (G := G) B X R f (bdry f)
                 (regionBoundaryLabel (G := G) B R ζ f)) *
-              ∏ w : {w : V // w ∈ R}, B.component w.1 (fun ie => ζ ie.1) (τ w) := by
+              ∏ w : {w : V // w ∈ R}, B.component w.val (fun ie => ζ ie.val) (τ w) := by
         refine Finset.sum_congr rfl fun bdry' _ => ?_
         rw [regionBlockedWeight, Finset.mul_sum]
         refine Finset.sum_congr rfl fun ζ hζ => ?_
@@ -85,13 +85,13 @@ theorem regionBlockedWeight_applyGauge (B : Tensor G d)
           (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
             regionBoundaryGauge (G := G) B X R f (bdry f)
               (regionBoundaryLabel (G := G) B R ζ f)) *
-            ∏ w : {w : V // w ∈ R}, B.component w.1 (fun ie => ζ ie.1) (τ w) :=
+            ∏ w : {w : V // w ∈ R}, B.component w.val (fun ie => ζ ie.val) (τ w) :=
         sum_regionBoundary_fiber (G := G) B R _
     -- Read the boundary label off each global configuration.
     _ = ∑ ζ : VirtualConfig B,
           (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
-            regionBoundaryGauge (G := G) B X R f (bdry f) (ζ f.1)) *
-            ∏ w : {w : V // w ∈ R}, B.component w.1 (fun ie => ζ ie.1) (τ w) :=
+            regionBoundaryGauge (G := G) B X R f (bdry f) (ζ f.val)) *
+            ∏ w : {w : V // w ∈ R}, B.component w.val (fun ie => ζ ie.val) (τ w) :=
         Finset.sum_congr rfl fun ζ _ => rfl
 
 /-! ### Invertibility of the boundary coupling
@@ -126,7 +126,7 @@ theorem sum_regionBoundaryCoupling_mul_inv (B : Tensor G d)
           regionBoundaryGaugeInv (G := G) B X R f (b' f) (c f))
       -- Merge the two products and exchange the sum with the edge product.
       = ∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
-          ∑ z : Fin (B.bondDim f.1),
+          ∑ z : Fin (B.bondDim f.val),
             regionBoundaryGauge (G := G) B X R f (b f) z *
               regionBoundaryGaugeInv (G := G) B X R f z (c f) := by
         rw [Finset.sum_congr rfl
@@ -181,7 +181,7 @@ theorem regionBlockedTensorInjective_applyGauge (B : Tensor G d)
     rw [Matrix.mul_apply, Matrix.one_apply]
     exact sum_regionBoundaryCoupling_mul_inv (G := G) B X R b c
   have hK : K.Nondegenerate := by
-    apply Matrix.nondegenerate_of_det_ne_zero
+    apply Matrix.Nondegenerate.of_det_ne_zero
     intro hdet
     have hzero : (0 : ℂ) = 1 := by
       simpa [Matrix.det_mul, hdet] using congr_arg Matrix.det hKK'

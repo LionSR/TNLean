@@ -93,6 +93,12 @@ theorem exists_isLeftCanonicalBNTPresentation_exact_of_tp_primitive_irr_blocks
       ((mpvPhaseClassData (α := Fin d) blocks).enum_phase j q)
   let copyEquiv : Fin P.totalCopies ≃ Fin r :=
     P.flatIndexEquiv.symm.trans (mpvPhaseClassData (α := Fin d) blocks).enumEquiv
+  have hcopyEnum : ∀ jq : (j : Fin P.basisCount) × Fin (P.copies j),
+      copyEquiv (P.flatIndexEquiv jq) =
+        (mpvPhaseClassData (α := Fin d) blocks).enum jq.1 jq.2 := fun jq =>
+    (congrArg (mpvPhaseClassData (α := Fin d) blocks).enumEquiv
+      (P.flatIndexEquiv.symm_apply_apply jq)).trans
+        ((mpvPhaseClassData (α := Fin d) blocks).enumEquiv_apply jq.1 jq.2)
   have hFlatDim : ∀ s : Fin P.totalCopies, P.flatDim s = dim (copyEquiv s) := by
     intro s
     let jq := P.flatIndexEquiv.symm s
@@ -125,15 +131,7 @@ theorem exists_isLeftCanonicalBNTPresentation_exact_of_tp_primitive_irr_blocks
       simp [blockEquiv, jq]
       rfl
     rw [hb, hFlatDim]
-    have hcopy : copyEquiv (P.flatIndexEquiv jq) =
-        (mpvPhaseClassData (α := Fin d) blocks).enum jq.1 jq.2 := by
-      change (mpvPhaseClassData (α := Fin d) blocks).enumEquiv
-        (P.flatIndexEquiv.symm (P.flatIndexEquiv jq)) =
-          (mpvPhaseClassData (α := Fin d) blocks).enum jq.1 jq.2
-      exact congrArg (mpvPhaseClassData (α := Fin d) blocks).enumEquiv
-        (P.flatIndexEquiv.symm_apply_apply jq) |>.trans
-          ((mpvPhaseClassData (α := Fin d) blocks).enumEquiv_apply jq.1 jq.2)
-    rw [hcopy]
+    rw [show copyEquiv (P.flatIndexEquiv jq) = _ from hcopyEnum jq]
     exact congrArg dim ((mpvPhaseClassData (α := Fin d) blocks).enumEquiv.apply_symm_apply k).symm
   have hBlock : ∀ k i, μ k • blocks k i =
       Matrix.reindex (finCongr (hBlockDim k)).symm (finCongr (hBlockDim k)).symm
@@ -156,17 +154,9 @@ theorem exists_isLeftCanonicalBNTPresentation_exact_of_tp_primitive_irr_blocks
       apply congrArg P.flatIndexEquiv
       exact ((mpvPhaseClassData (α := Fin d) blocks).enumEquiv.symm_apply_eq).mpr
         ((mpvPhaseClassData (α := Fin d) blocks).enumEquiv_apply jq.1 jq.2).symm
-    have hcopyF : copyEquiv (P.flatIndexEquiv jqP) =
-        (mpvPhaseClassData (α := Fin d) blocks).enum jq.1 jq.2 := by
-      change (mpvPhaseClassData (α := Fin d) blocks).enumEquiv
-        (P.flatIndexEquiv.symm (P.flatIndexEquiv jqP)) =
-          (mpvPhaseClassData (α := Fin d) blocks).enum jq.1 jq.2
-      exact congrArg (mpvPhaseClassData (α := Fin d) blocks).enumEquiv
-        (P.flatIndexEquiv.symm_apply_apply jq) |>.trans
-          ((mpvPhaseClassData (α := Fin d) blocks).enumEquiv_apply jq.1 jq.2)
     have hdLocal : dim ((mpvPhaseClassData (α := Fin d) blocks).enum jq.1 jq.2) =
         P.flatDim (P.flatIndexEquiv jqP) := by
-      rw [← hcopyF]
+      rw [← hcopyEnum jqP]
       exact (hFlatDim (P.flatIndexEquiv jqP)).symm
     have hLocal :
         μ ((mpvPhaseClassData (α := Fin d) blocks).enum jq.1 jq.2) •

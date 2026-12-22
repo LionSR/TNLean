@@ -81,8 +81,8 @@ def a3 : Tensor g3 2 where
 theorem a3_bond_dim_e3 : a3.bondDim e3 = 1 := bd_e3
 theorem a3_bond_dim_f3 : a3.bondDim f3 = 0 := bd_f3
 
-theorem e3_left : e3.1.1 = (0 : V3) := rfl
-theorem e3_right : e3.1.2 = (1 : V3) := rfl
+theorem e3_left : e3.val.1 = (0 : V3) := rfl
+theorem e3_right : e3.val.2 = (1 : V3) := rfl
 
 /-- f3 as an incident edge of vertex 0. -/
 def f3incident : IncidentEdge g3 (0 : V3) := ⟨f3, Or.inl rfl⟩
@@ -91,18 +91,18 @@ def f3incident : IncidentEdge g3 (0 : V3) := ⟨f3, Or.inl rfl⟩
 instance : IsEmpty (LocalVirtualConfig a3 (0 : V3)) := by
   refine ⟨fun c => ?_⟩
   have h := c f3incident
-  rw [show a3.bondDim f3incident.1 = 0 from a3_bond_dim_f3] at h
+  rw [show a3.bondDim f3incident.val = 0 from a3_bond_dim_f3] at h
   exact h.elim0
 
 /-- f3 is an other-incident edge of vertex 0 relative to the distinguished edge. -/
 def f3other : OtherIncidentEdge (G := g3) (0 : V3) (edgeLeftIncident (G := g3) e3) :=
-  ⟨f3incident, fun h => f3_ne_e3 (congrArg (fun ie => ie.1) h)⟩
+  ⟨f3incident, fun h => f3_ne_e3 (congrArg (fun ie => ie.val) h)⟩
 
 /-- Left residual config is empty (it includes the f3-coordinate of bond 0). -/
 instance : IsEmpty (ResidualLocalConfig a3 (edgeLeftIncident (G := g3) e3)) := by
   refine ⟨fun c => ?_⟩
   have h := c f3other
-  rw [show a3.bondDim f3other.1.1 = 0 from a3_bond_dim_f3] at h
+  rw [show a3.bondDim f3other.val.val = 0 from a3_bond_dim_f3] at h
   exact h.elim0
 
 /-- Hence the edge-middle boundary label is empty. -/
@@ -110,12 +110,12 @@ instance : IsEmpty (EdgeMiddleBoundaryLabel (G := g3) a3 e3) :=
   Prod.isEmpty_left
 
 /-- The only incident edge of vertex 1 is the distinguished edge e3. -/
-theorem incident_one_eq (ie : IncidentEdge g3 (1 : V3)) : ie.1 = e3 := by
+theorem incident_one_eq (ie : IncidentEdge g3 (1 : V3)) : ie.val = e3 := by
   revert ie; decide
 
 /-- Every incident-edge bond at vertex 1 has dimension 1. -/
 theorem bond_dim_incident_one (ie : IncidentEdge g3 (1 : V3)) :
-    a3.bondDim ie.1 = 1 := by
+    a3.bondDim ie.val = 1 := by
   rw [incident_one_eq ie]; exact a3_bond_dim_e3
 
 /-- The right endpoint local config type has exactly one element. -/
@@ -123,8 +123,8 @@ theorem right_config_unique :
     ∀ a b : LocalVirtualConfig a3 (1 : V3), a = b := by
   intro a b
   funext ie
-  have h1 : a3.bondDim ie.1 = 1 := bond_dim_incident_one ie
-  have : Subsingleton (Fin (a3.bondDim ie.1)) := by rw [h1]; infer_instance
+  have h1 : a3.bondDim ie.val = 1 := bond_dim_incident_one ie
+  have : Subsingleton (Fin (a3.bondDim ie.val)) := by rw [h1]; infer_instance
   apply Subsingleton.elim
 
 /-- `a3.component 1 η = ![1,0]` for every (the unique) config `η`. -/
@@ -164,11 +164,11 @@ theorem left_injective : Function.Injective (localTensorMap a3 (0 : V3)) := by
 theorem a3_edge_blocked_three_site_injective :
     EdgeBlockedThreeSiteInjective (G := g3) a3 e3 :=
   { left_injective := by
-      have : e3.1.1 = (0 : V3) := e3_left
+      have : e3.val.1 = (0 : V3) := e3_left
       rw [this]; exact left_injective
     middle_injective := linearIndependent_empty_type
     right_injective := by
-      have : e3.1.2 = (1 : V3) := e3_right
+      have : e3.val.2 = (1 : V3) := e3_right
       rw [this]; exact right_injective }
 
 /-- The ordinary edge-boundary configuration type is empty (its left residual
@@ -225,21 +225,21 @@ def physicalToVirtualInsertionStatement : Prop :=
     (O₁ O₂ : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ))
     (_ : ∀ σ : V → Fin d,
       (∑ β : EdgeBoundaryConfig (G := G) A e,
-        O₁ (A.component e.1.1 (edgeLeftLocalConfig (G := G) A e β)) (σ e.1.1) *
+        O₁ (A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β)) (σ e.val.1) *
           edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-          A.component e.1.2 (edgeRightLocalConfig (G := G) A e β) (σ e.1.2)) =
+          A.component e.val.2 (edgeRightLocalConfig (G := G) A e β) (σ e.val.2)) =
         ∑ β : EdgeBoundaryConfig (G := G) A e,
-          A.component e.1.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.1.1) *
+          A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.val.1) *
             edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-            O₂ (A.component e.1.2 (edgeRightLocalConfig (G := G) A e β)) (σ e.1.2)),
+            O₂ (A.component e.val.2 (edgeRightLocalConfig (G := G) A e β)) (σ e.val.2)),
     ∃ M : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ,
-      (∀ c : LocalVirtualConfig A e.1.1 → ℂ,
-        O₁ (localTensorMap A e.1.1 c) =
-          localTensorMap A e.1.1
+      (∀ c : LocalVirtualConfig A e.val.1 → ℂ,
+        O₁ (localTensorMap A e.val.1 c) =
+          localTensorMap A e.val.1
             (localIncidentMatrixOp A (edgeLeftIncident (G := G) e) M.transpose c)) ∧
-        ∀ c : LocalVirtualConfig A e.1.2 → ℂ,
-          O₂ (localTensorMap A e.1.2 c) =
-            localTensorMap A e.1.2
+        ∀ c : LocalVirtualConfig A e.val.2 → ℂ,
+          O₂ (localTensorMap A e.val.2 c) =
+            localTensorMap A e.val.2
               (localIncidentMatrixOp A (edgeRightIncident (G := G) e) M c)
 
 /-- The original `physical_to_virtual_insertion` statement is FALSE as written:
@@ -253,13 +253,14 @@ theorem physical_to_virtual_insertion_statement_false :
   have hEq : ∀ σ : V3 → Fin 2,
       (∑ β : EdgeBoundaryConfig (G := g3) a3 e3,
         (LinearMap.id : (Fin 2 → ℂ) →ₗ[ℂ] (Fin 2 → ℂ))
-            (a3.component e3.1.1 (edgeLeftLocalConfig (G := g3) a3 e3 β)) (σ e3.1.1) *
+            (a3.component e3.val.1 (edgeLeftLocalConfig (G := g3) a3 e3 β)) (σ e3.val.1) *
           edgeOpenMiddleWeight (G := g3) a3 e3 σ β.leftResidual β.rightResidual *
-          a3.component e3.1.2 (edgeRightLocalConfig (G := g3) a3 e3 β) (σ e3.1.2)) =
+          a3.component e3.val.2 (edgeRightLocalConfig (G := g3) a3 e3 β) (σ e3.val.2)) =
         ∑ β : EdgeBoundaryConfig (G := g3) a3 e3,
-          a3.component e3.1.1 (edgeLeftLocalConfig (G := g3) a3 e3 β) (σ e3.1.1) *
+          a3.component e3.val.1 (edgeLeftLocalConfig (G := g3) a3 e3 β) (σ e3.val.1) *
             edgeOpenMiddleWeight (G := g3) a3 e3 σ β.leftResidual β.rightResidual *
-            o2bad (a3.component e3.1.2 (edgeRightLocalConfig (G := g3) a3 e3 β)) (σ e3.1.2) := by
+            o2bad (a3.component e3.val.2 (edgeRightLocalConfig (G := g3) a3 e3 β)) (σ e3.val.2) :=
+              by
     intro σ
     rw [Finset.univ_eq_empty, Finset.sum_empty, Finset.sum_empty]
   obtain ⟨M, _, hRight⟩ :=

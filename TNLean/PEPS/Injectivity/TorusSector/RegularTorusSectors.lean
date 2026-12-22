@@ -163,7 +163,7 @@ theorem IsGIsometric.linearIndependent_torusGClosureClass_commuting
     (ha : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap a)) :
     LinearIndependent ℂ (fun C : CommutingPairConjugacyClass G =>
       torusGClosureClass (width := width) (height := height)
-        (leftRegularMatrix G) a ha.invariant C.1) :=
+        (leftRegularMatrix G) a ha.invariant C.val) :=
   ha.linearIndependent_torusGClosureClass.comp Subtype.val Subtype.val_injective
 
 end TNLean.PEPS

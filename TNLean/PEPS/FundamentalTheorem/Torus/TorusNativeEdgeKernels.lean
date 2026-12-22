@@ -247,10 +247,10 @@ local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); 
 independently of its stored endpoint order.
 Supporting geometry for arXiv:1804.04964, lines 1891–1894. -/
 private theorem torusOutgoingEdgeEquiv_endpoints (z : Bool × TorusVertex width height) :
-    ((torusOutgoingEdgeEquiv z).1.1 = z.2 ∧
-      (torusOutgoingEdgeEquiv z).1.2 = torusOutgoingNeighbor z.1 z.2) ∨
-    ((torusOutgoingEdgeEquiv z).1.1 = torusOutgoingNeighbor z.1 z.2 ∧
-      (torusOutgoingEdgeEquiv z).1.2 = z.2) := by
+    ((torusOutgoingEdgeEquiv z).val.1 = z.2 ∧
+      (torusOutgoingEdgeEquiv z).val.2 = torusOutgoingNeighbor z.1 z.2) ∨
+    ((torusOutgoingEdgeEquiv z).val.1 = torusOutgoingNeighbor z.1 z.2 ∧
+      (torusOutgoingEdgeEquiv z).val.2 = z.2) := by
   rcases z with ⟨r, p⟩
   cases r
   · simpa [torusOutgoingNeighbor, torusRightEdge, translateEquiv_apply] using
@@ -259,10 +259,10 @@ private theorem torusOutgoingEdgeEquiv_endpoints (z : Bool × TorusVertex width 
     have hhead : torusOutgoingNeighbor true p = (p.1, p.2 - 1) := by
       simp [torusOutgoingNeighbor, translateEquiv_apply, sub_eq_add_neg]
     rw [hhead]
-    change ((torusUpEdge (p.1, p.2 - 1)).1.1 = p ∧
-      (torusUpEdge (p.1, p.2 - 1)).1.2 = (p.1, p.2 - 1)) ∨
-      ((torusUpEdge (p.1, p.2 - 1)).1.1 = (p.1, p.2 - 1) ∧
-        (torusUpEdge (p.1, p.2 - 1)).1.2 = p)
+    change ((torusUpEdge (p.1, p.2 - 1)).val.1 = p ∧
+      (torusUpEdge (p.1, p.2 - 1)).val.2 = (p.1, p.2 - 1)) ∨
+      ((torusUpEdge (p.1, p.2 - 1)).val.1 = (p.1, p.2 - 1) ∧
+        (torusUpEdge (p.1, p.2 - 1)).val.2 = p)
     rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up p.1 (p.2 - 1)) with h | h
     · exact Or.inr ⟨h.1, by simpa [torusUpEdge] using h.2⟩
     · exact Or.inl ⟨by simpa [torusUpEdge] using h.1, h.2⟩
@@ -290,7 +290,7 @@ noncomputable def torusNativeIndependentEdgeKernel
     (A : Tensor (torusGraph width height) d)
     (hU : TorusUniformBondDim A.bondDim Dh Dv)
     (K : (p : TorusVertex width height) → (ie : IncidentEdge (torusGraph width height) p) →
-      GL (Fin (A.bondDim ie.1)) ℂ)
+      GL (Fin (A.bondDim ie.val)) ℂ)
     (z : Bool × TorusVertex width height) : GL (Fin (if z.1 then Dv else Dh)) ℂ :=
   glReindex (bondDim_torusOutgoingEdgeEquiv A hU z)
     (glTranspose (show GL (Fin (A.bondDim (torusOutgoingEdgeEquiv z))) ℂ from
@@ -305,7 +305,7 @@ theorem torusNativeIndependentEdgeKernel_apply
     (A : Tensor (torusGraph width height) d)
     (hU : TorusUniformBondDim A.bondDim Dh Dv)
     (K : (p : TorusVertex width height) → (ie : IncidentEdge (torusGraph width height) p) →
-      GL (Fin (A.bondDim ie.1)) ℂ)
+      GL (Fin (A.bondDim ie.val)) ℂ)
     (z : Bool × TorusVertex width height) (a b : Fin (if z.1 then Dv else Dh)) :
     (torusNativeIndependentEdgeKernel A hU K z :
       Matrix (Fin (if z.1 then Dv else Dh)) (Fin (if z.1 then Dv else Dh)) ℂ) a b =
@@ -432,11 +432,11 @@ theorem independentLegEdgeCoefficient_eq_torusNativeProduct
     (hU : TorusUniformBondDim A.bondDim
       (A.bondDim (torusRightEdge 0)) (A.bondDim (torusUpEdge 0)))
     (K : (p : TorusVertex width height) → (ie : IncidentEdge (torusGraph width height) p) →
-      GL (Fin (A.bondDim ie.1)) ℂ)
+      GL (Fin (A.bondDim ie.val)) ℂ)
     (x : TorusVertex width height → (r : Bool) → Bool →
       Fin (if r then A.bondDim (torusUpEdge 0) else A.bondDim (torusRightEdge 0))) :
     independentLegEdgeCoefficient A
-        (fun p ie => (K p ie : Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ))
+        (fun p ie => (K p ie : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ))
         (fun p => torusDirectionPortConfigEquiv A hU p (x p)) =
       independentPortProduct torusOutgoingNeighbor
         (fun r p => (torusNativeIndependentEdgeKernel A hU K (r, p) :
@@ -446,13 +446,13 @@ theorem independentLegEdgeCoefficient_eq_torusNativeProduct
               else A.bondDim (torusRightEdge 0))) ℂ)) x := by
   classical
   let M := fun p ie => (K p ie :
-    Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+    Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
   let ξ := fun p => torusDirectionPortConfigEquiv A hU p (x p)
   let S (e : Edge (torusGraph width height)) : ℂ :=
     ((show Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ from
-        M e.1.1 (edgeLeftIncident e))ᵀ *
+        M e.val.1 (edgeLeftIncident e))ᵀ *
       (show Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ from
-        M e.1.2 (edgeRightIncident e)))
+        M e.val.2 (edgeRightIncident e)))
         (leftIncidentValue A ξ e) (rightIncidentValue A ξ e)
   change (∏ e, S e) = _
   calc
@@ -464,13 +464,13 @@ theorem independentLegEdgeCoefficient_eq_torusNativeProduct
       let z : Bool × TorusVertex width height := (r, p)
       have hne : z.2 ≠ torusOutgoingNeighbor z.1 z.2 := by
         intro hpq
-        apply ne_of_lt (torusOutgoingEdgeEquiv z).2.1
+        apply ne_of_lt (torusOutgoingEdgeEquiv z).property.1
         rcases torusOutgoingEdgeEquiv_endpoints z with h | h
         · exact h.1.trans (hpq.trans h.2.symm)
         · exact h.1.trans (hpq.symm.trans h.2.symm)
       have horder := independentLegKernel_edge_eq_of_endpoints A M ξ
-        (torusOutgoingEdgeEquiv z) (torusOutgoingTailIncident z).2
-        (torusOutgoingHeadIncident z).2 hne
+        (torusOutgoingEdgeEquiv z) (torusOutgoingTailIncident z).property
+        (torusOutgoingHeadIncident z).property hne
       have htail : ξ z.2 (torusOutgoingTailIncident z) =
           Fin.cast (bondDim_torusOutgoingEdgeEquiv A hU z).symm (x z.2 z.1 true) := by
         apply Fin.ext

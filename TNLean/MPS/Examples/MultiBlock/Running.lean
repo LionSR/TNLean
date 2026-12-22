@@ -69,7 +69,7 @@ abbrev slot1 : {s // s ∈ labels} := ⟨1, Finset.mem_univ _⟩
 /-- The order `(1, 2)`. -/
 def ord12 : BlockIndex labels 0 ≃ Fin 2 where
   toFun
-    | Sum.inl s => s.1
+    | Sum.inl s => s.val
     | Sum.inr t => t.elim0
   invFun n := Sum.inl ⟨n, Finset.mem_univ n⟩
   left_inv := by decide
@@ -78,7 +78,7 @@ def ord12 : BlockIndex labels 0 ≃ Fin 2 where
 /-- The order `(2, 1)`. -/
 def ord21 : BlockIndex labels 0 ≃ Fin 2 where
   toFun
-    | Sum.inl s => 1 - s.1
+    | Sum.inl s => 1 - s.val
     | Sum.inr t => t.elim0
   invFun n := Sum.inl ⟨1 - n, Finset.mem_univ _⟩
   left_inv := by decide
@@ -107,7 +107,7 @@ noncomputable def red (ord : BlockIndex labels 0 ≃ Fin 2) (τ : BlockSpace dim
     (hτ : ∀ x, τ x = ord x.1) (G Ginv : Matrix (Fin 2) (Fin 2) ℂ) (hG : G * Ginv = 1)
     (hG' : Ginv * G = 1) (h10 : (G * tensorB 0 * Ginv) 1 0 = 0)
     (hdiag : ∀ s : {s // s ∈ labels},
-      (G * tensorB 0 * Ginv) (ord (Sum.inl s)) (ord (Sum.inl s)) = s.1.val + 1) :
+      (G * tensorB 0 * Ginv) (ord (Sum.inl s)) (ord (Sum.inl s)) = s.val.val + 1) :
     MultiBlockCompression tensorB labels blocks where
   z := 0
   ord := ord
@@ -134,7 +134,7 @@ variable (ord : BlockIndex labels 0 ≃ Fin 2) (τ : BlockSpace dims labels 0 �
   (hτ : ∀ x, τ x = ord x.1) (G Ginv : Matrix (Fin 2) (Fin 2) ℂ) (hG : G * Ginv = 1)
   (hG' : Ginv * G = 1) (h10 : (G * tensorB 0 * Ginv) 1 0 = 0)
   (hdiag : ∀ s : {s // s ∈ labels},
-    (G * tensorB 0 * Ginv) (ord (Sum.inl s)) (ord (Sum.inl s)) = s.1.val + 1)
+    (G * tensorB 0 * Ginv) (ord (Sum.inl s)) (ord (Sum.inl s)) = s.val.val + 1)
 
 theorem red_left (s : {s // s ∈ labels}) :
     (red ord τ hτ G Ginv hG hG' h10 hdiag).left s =
@@ -171,7 +171,7 @@ theorem upper_mul_inv {α β δ : ℂ} (h : α * δ ≠ 0) :
       Matrix.cons_val', Matrix.cons_val_fin_one, Matrix.cons_val_zero, Matrix.cons_val_one,
       Fin.sum_univ_two, Matrix.one_apply_eq, Matrix.one_apply_ne, ne_eq, zero_ne_one, one_ne_zero,
       not_false_eq_true, mul_zero, zero_mul, add_zero, zero_add] <;>
-    (try field_simp) <;> ring_nf
+    (field_simp) <;> ring_nf
 
 /-- The gauge `g_tilde = [[β_tilde, α_tilde], [δ_tilde, 0]]` and its inverse. -/
 theorem swap_mul_inv {α β δ : ℂ} (h : α * δ ≠ 0) :
@@ -184,7 +184,7 @@ theorem swap_mul_inv {α β δ : ℂ} (h : α * δ ≠ 0) :
       Matrix.cons_val', Matrix.cons_val_fin_one, Matrix.cons_val_zero, Matrix.cons_val_one,
       Fin.sum_univ_two, Matrix.one_apply_eq, Matrix.one_apply_ne, ne_eq, zero_ne_one, one_ne_zero,
       not_false_eq_true, mul_zero, zero_mul, add_zero, zero_add] <;>
-    (try field_simp) <;> ring_nf
+    (field_simp) <;> ring_nf
 
 /-- The conjugated letter of the upper triangular gauge. -/
 theorem upper_conj {α β δ : ℂ} (h : α * δ ≠ 0) :
@@ -371,7 +371,7 @@ is the eigenline `ℂ e_s` of the block `C_s`. -/
 theorem flagVec_eq_of_ord (P : MultiBlockCompression tensorB labels blocks)
     (s s' : {s // s ∈ labels}) (hs : (P.ord (Sum.inl s)).val = 0)
     (hs' : (P.ord (Sum.inl s')).val = 1) (k : Fin (labels.card + P.z + 1)) (hk : k.val = 1) :
-    flagVec P k = Submodule.span ℂ {e s.1} := by
+    flagVec P k = Submodule.span ℂ {e s.val} := by
   have hks : (P.ord (Sum.inl s)).succ = k := Fin.ext (by rw [Fin.val_succ, hs, hk])
   have hks' : (P.ord (Sum.inl s')).castSucc = k := Fin.ext (by rw [Fin.val_castSucc, hs', hk])
   set u := P.rightCol (Sum.inl s) *ᵥ (fun _ => (1 : ℂ)) with hu_def
@@ -388,7 +388,7 @@ theorem flagVec_eq_of_ord (P : MultiBlockCompression tensorB labels blocks)
     simpa using congrFun h0 0
   have hinv : Matrix.IsInvariantSubmodule tensorB (flagVec P k) :=
     fun i v hv => mulVec_mem_flagVec P k i hv
-  have heig : ∀ j : Fin 2, flagVec P k = Submodule.span ℂ {e j} → j = s.1 := by
+  have heig : ∀ j : Fin 2, flagVec P k = Submodule.span ℂ {e j} → j = s.val := by
     intro j hj
     obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 (hj ▸ hu)
     have hBu : tensorB 0 *ᵥ u = ((j.val : ℂ) + 1) • u := by
@@ -402,10 +402,10 @@ theorem flagVec_eq_of_ord (P : MultiBlockCompression tensorB labels blocks)
       left; norm_num
     have hW := leftRow_mulVec_mulVec_of_mem_flagVec P (b := Sum.inl s) 0 (hks.symm ▸ hu)
     rw [hBu, Matrix.mulVec_smul, hWu] at hW
-    have h0 : (j.val : ℂ) + 1 = (s.1.val : ℂ) + 1 := by
+    have h0 : (j.val : ℂ) + 1 = (s.val.val : ℂ) + 1 := by
       have := congrFun hW 0
       simpa [blockOf, blocks, Matrix.mulVec, dotProduct] using this
-    have : (j.val : ℂ) = s.1.val := by linear_combination h0
+    have : (j.val : ℂ) = s.val.val := by linear_combination h0
     exact Fin.ext (by exact_mod_cast this)
   rcases (isInvariantSubmodule_tensorB_iff _).1 hinv with h | h | h | h
   · exact absurd ((Submodule.mem_bot ℂ).1 (h ▸ hu)) hu0

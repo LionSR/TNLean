@@ -51,14 +51,14 @@ theorem regionPhysicalProductMatrix_mul_regularProjectorTwistedRegionMatrix
   split_ifs with hb
   · simp only [← Finset.prod_mul_distrib]
     rw [← Fintype.prod_sum (fun (w : {w : V // w ∈ R})
-      (β : IncidentEdge Γ w.1 → G) =>
-      regularLegProjector (IncidentEdge Γ w.1) (α w) β *
-        regularLegProjector (IncidentEdge Γ w.1) β
-          (regularTwistedLabels u w.1
-            (fun f => η ⟨f.1, isRegionIncidentEdge_of_regionVertex R w f⟩)))]
+      (β : IncidentEdge Γ w.val → G) =>
+      regularLegProjector (IncidentEdge Γ w.val) (α w) β *
+        regularLegProjector (IncidentEdge Γ w.val) β
+          (regularTwistedLabels u w.val
+            (fun f => η ⟨f.val, isRegionIncidentEdge_of_regionVertex R w f⟩)))]
     apply Finset.prod_congr rfl
     intro w _
-    exact isGIsometric_regularLegProjector.1.regularSiteMap_projector_coefficients
+    exact isGIsometric_regularLegProjector.toIsGInjective.regularSiteMap_projector_coefficients
       (α w) _
   · simp only [mul_zero, Finset.sum_const_zero]
 
@@ -245,7 +245,7 @@ theorem exists_positive_regularPhysicalCut_density_transfer
           (fun v => Matrix.of fun s α => a v α s)).transpose := by
     simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul,
       regularPhysicalCutMatrix_eq_physicalImage_regularProjectorTwistedCutMatrix
-        a (fun v => (ha v).1)]
+        a (fun v => (ha v).toIsGInjective)]
   rw [hM]
   apply supported_physicalImage_density _ _ _ _ _ cR cS hcS hR hS
   · simp only [Matrix.mul_sum, Matrix.mul_smul,

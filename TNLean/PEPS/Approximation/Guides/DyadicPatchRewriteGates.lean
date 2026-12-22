@@ -305,11 +305,6 @@ private theorem net_count_eq {n c ν : ℝ} (hn : 0 < n) (hν : 0 < ν) :
 private theorem holeRadius_le {ε₀ n t : ℝ} (hε : 0 ≤ ε₀) : holeRadius ε₀ n t ≤ ε₀ * n :=
   mul_le_mul_of_nonneg_left (min_le_left _ _) hε
 
-/-- A hole radius is positive for positive `ε₀`, `n` and `t`. -/
-private theorem holeRadius_pos {ε₀ n t : ℝ} (hε : 0 < ε₀) (hn : 0 < n) (ht : 0 < t) :
-    0 < holeRadius ε₀ n t :=
-  mul_pos hε (lt_min hn ht)
-
 /-- **The rewrite of a junction resize.** For `0 < ν` and `2 ε₀ + 3 ν < 1`, the resize of the hole
 at the grid corner `c = (2 ^ j u, 2 ^ j v)` of the guide uniform on `2 ^ j`-blocks, from the outer
 radius `2 ε₀ min(2 ^ j, t)` to `2 ε₀ min(2 ^ j / 2, t)`, has patch data whose patches form a

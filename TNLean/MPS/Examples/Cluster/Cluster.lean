@@ -356,11 +356,6 @@ lemma clusterGaugeZ_inv_val :
   rw [Matrix.GeneralLinearGroup.coe_inv, clusterGaugeZ_val]
   exact Matrix.inv_eq_right_inv clusterGaugeZ_sq
 
-/-- The virtual gauge `σx`. -/
-def clusterGaugeX : GL (Fin 2) ℂ :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero pauliX (by
-    simp only [Matrix.det_fin_two, pauliX, Matrix.of_apply]; norm_num)
-
 @[simp] lemma clusterGaugeX_val :
     (clusterGaugeX : Matrix (Fin 2) (Fin 2) ℂ) = pauliX :=
   Matrix.GeneralLinearGroup.val_mkOfDetNeZero _ _
@@ -655,7 +650,7 @@ reproduces the same scalar. -/
 theorem clusterBlocked_transferMap_idempotent :
     IsTransferIdempotent clusterBlocked := by
   ext X i j : 3
-  rw [Module.End.mul_apply, clusterBlocked_transferMap_apply,
+  rw [mul_apply_eq_comp, clusterBlocked_transferMap_apply,
     clusterBlocked_transferMap_apply]
   simp only [Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
   fin_cases i <;> fin_cases j <;> norm_num

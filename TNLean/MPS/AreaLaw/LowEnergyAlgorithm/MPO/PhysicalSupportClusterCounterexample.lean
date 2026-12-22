@@ -324,10 +324,6 @@ private theorem exists_wordPerm_eq_swap {n : ℕ} (a b : Fin n) (hab : a.val < b
               simp only [List.length_ofFn] at hi1; omega
             rw [List.getElem_append_right (by simp; omega)]
             have h1 : ¬ (j + 1) ≤ m := by omega
-            have hidx : j - (List.ofFn fun j : Fin m ↦
-                Equiv.swap (⟨(w j).val, by omega⟩ : Fin n)
-                  ⟨(w j).val + 1, by omega⟩).length = 0 := by
-              simp; omega
             simp only [List.getElem_singleton, w', Nat.add_eq_zero_iff, one_ne_zero, and_false,
               ↓reduceDIte, dite_eq_right h1, hsb]
             rfl
@@ -465,10 +461,10 @@ private theorem noLargeCluster_even_subset {n r : ℕ} (hr : 2 ≤ r) {A : Finse
   | nil => exact huv rfl
   | @cons _ w _ hadj _ =>
     have huA : u ∈ A := hC.1 hu
-    have hwA : w.1 ∈ A := hC.1 w.2
+    have hwA : w.val ∈ A := hC.1 w.property
     have heu := heven u huA
-    have hew := heven w.1 hwA
-    have hadj' : (pathGraph n).Adj u w.1 := hadj
+    have hew := heven w.val hwA
+    have hadj' : (pathGraph n).Adj u w.val := hadj
     rw [pathGraph_adj] at hadj'
     omega
 
@@ -681,7 +677,7 @@ theorem operatorSchmidtRank_physicalSupportTruncatedExp_ge
         have hbij : Finset.univ.filter (fun v : Fin (4 * k) ↦
             middleCutConfigEquiv k q (σL s, zeroC) v = ⟨1, by omega⟩) =
             (Finset.range s.val).attach.image fun j ↦
-              ⟨2 * j.val, by have := Finset.mem_range.mp j.2; omega⟩ := by
+              ⟨2 * j.val, by have := Finset.mem_range.mp j.property; omega⟩ := by
           ext v
           simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
             Finset.mem_attach, Subtype.exists, Finset.mem_range, middleCutConfigEquiv,
@@ -710,7 +706,7 @@ theorem operatorSchmidtRank_physicalSupportTruncatedExp_ge
         have hbij : Finset.univ.filter (fun v : Fin (4 * k) ↦
             middleCutConfigEquiv k q (zeroC, σL t) v = ⟨1, by omega⟩) =
             (Finset.range t.val).attach.image fun j ↦
-              ⟨2 * k + 2 * j.val, by have := Finset.mem_range.mp j.2; omega⟩ := by
+              ⟨2 * k + 2 * j.val, by have := Finset.mem_range.mp j.property; omega⟩ := by
           ext v
           simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
             Finset.mem_attach, Subtype.exists, Finset.mem_range, middleCutConfigEquiv,

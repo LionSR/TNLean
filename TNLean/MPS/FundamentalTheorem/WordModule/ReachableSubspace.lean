@@ -67,7 +67,8 @@ theorem mulVec_mem_reachable_self {B : MPSTensor d D} (E : Matrix (Fin D) (Fin c
 theorem mem_reachableKer_iff {B : MPSTensor d D} {P : Matrix (Fin c) (Fin D) ℂ}
     {E : Matrix (Fin D) (Fin c) ℂ} {x : Fin D → ℂ} :
     x ∈ reachableKer B P E ↔ x ∈ reachable B E ∧ P *ᵥ x = 0 := by
-  rw [reachableKer, Submodule.mem_inf, LinearMap.mem_ker, Matrix.toLin'_apply]
+  rw [reachableKer, Submodule.mem_inf, LinearMap.mem_ker, Matrix.toLin'_apply',
+    Matrix.mulVecLin_apply]
 
 /-- The reachable subspace is invariant under every letter. -/
 theorem mulVec_mem_reachable (B : MPSTensor d D) (E : Matrix (Fin D) (Fin c) ℂ) (i : Fin d)
@@ -96,7 +97,7 @@ private theorem asAlgebraHom_mem {B : MPSTensor d D} {V : Submodule ℂ (Fin D �
   induction p using MonoidAlgebra.induction_on with
   | of g =>
     rw [Representation.asAlgebraHom_of, ← FreeMonoid.ofList_toList g, wordRep_ofList,
-      Matrix.toLin'_apply]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact evalWord_mulVec_mem hV _ hx
   | add f g hf hg => rw [map_add, LinearMap.add_apply]; exact V.add_mem hf hg
   | smul r f hf => rw [map_smul, LinearMap.smul_apply]; exact V.smul_mem r hf
@@ -180,7 +181,8 @@ theorem _root_.MPTensor.IsReduction.disjoint_reachableKer_range (h : IsReduction
   intro x hx hxE
   obtain ⟨v, rfl⟩ := LinearMap.mem_range.1 hxE
   have h0 := (mem_reachableKer_iff.1 hx).2
-  rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, h.mul_eq_one, Matrix.one_mulVec] at h0
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, h.mul_eq_one,
+    Matrix.one_mulVec] at h0
   rw [h0, map_zero]
 
 /-- `K` and the range of the embedding together span the reachable subspace: `U = K ⊕ ran E`. -/
@@ -191,11 +193,11 @@ theorem _root_.MPTensor.IsReduction.reachableKer_sup_range (h : IsReduction B C 
   apply le_antisymm
   · refine sup_le inf_le_left ?_
     rintro _ ⟨v, rfl⟩
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hE v
   · intro u hu
     rw [Submodule.mem_sup]
-    refine ⟨u - E *ᵥ (P *ᵥ u), ?_, E *ᵥ (P *ᵥ u), ⟨P *ᵥ u, Matrix.toLin'_apply _ _⟩,
+    refine ⟨u - E *ᵥ (P *ᵥ u), ?_, E *ᵥ (P *ᵥ u), ⟨P *ᵥ u, Matrix.mulVecLin_apply _ _⟩,
       sub_add_cancel _ _⟩
     rw [mem_reachableKer_iff]
     refine ⟨Submodule.sub_mem _ hu (hE _), ?_⟩
@@ -221,8 +223,8 @@ private theorem _root_.MPTensor.IsReduction.mulVec_asAlgebraHom_of_mem_reachable
   induction p using MonoidAlgebra.induction_on with
   | of g =>
     rw [Representation.asAlgebraHom_of, Representation.asAlgebraHom_of,
-      ← FreeMonoid.ofList_toList g, wordRep_ofList, wordRep_ofList, Matrix.toLin'_apply,
-      Matrix.toLin'_apply]
+      ← FreeMonoid.ofList_toList g, wordRep_ofList, wordRep_ofList, Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact h.mulVec_evalWord_mulVec_of_mem_reachable _ hx
   | add f g hf hg => rw [map_add, map_add, LinearMap.add_apply, LinearMap.add_apply,
       Matrix.mulVec_add, hf, hg]
@@ -252,7 +254,7 @@ theorem _root_.MPTensor.IsReduction.exists_surjective_wordModule_ker_eq (h : IsR
         apply (C.wordRep.asModuleEquiv).injective
         simp only [RingHom.id_apply, LinearEquiv.apply_symm_apply, Submodule.coe_smul,
           Representation.asModuleEquiv_map_smul]
-        exact h.mulVec_asAlgebraHom_of_mem_reachable p (mem_wordSubmodule.1 x.2) }
+        exact h.mulVec_asAlgebraHom_of_mem_reachable p (mem_wordSubmodule.1 x.property) }
   have hf : ∀ x : U',
       C.wordRep.asModuleEquiv (f x) = P *ᵥ B.wordRep.asModuleEquiv (x : B.WordModule) :=
     fun x => LinearEquiv.apply_symm_apply _ _
@@ -267,7 +269,7 @@ theorem _root_.MPTensor.IsReduction.exists_surjective_wordModule_ker_eq (h : IsR
   · ext x
     rw [LinearMap.mem_ker, Submodule.mem_comap, Submodule.subtype_apply, mem_wordSubmodule,
       mem_reachableKer_iff, ← (C.wordRep.asModuleEquiv).map_eq_zero_iff, hf]
-    exact ⟨fun h0 => ⟨mem_wordSubmodule.1 x.2, h0⟩, fun h0 => h0.2⟩
+    exact ⟨fun h0 => ⟨mem_wordSubmodule.1 x.property, h0⟩, fun h0 => h0.2⟩
 
 /-- **`U / K` is isomorphic to the word module of `C`.** There are word-algebra submodules
 `K' ≤ U'` of the word module of `B` whose underlying subspaces are `K` and `U`, and an isomorphism

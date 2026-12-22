@@ -30,7 +30,7 @@ Locally proved auxiliary geometry for the block setting of SCP10, proof of Theor
 1935–1990; the source states no such lemma. -/
 def integerCellContactGraph (A : Finset (ℤ × ℤ)) :
     SimpleGraph {a : ℤ × ℤ // a ∈ A} where
-  Adj a b := a ≠ b ∧ IsIntegerCellNear a.1 b.1
+  Adj a b := a ≠ b ∧ IsIntegerCellNear a.val b.val
   symm := ⟨by
     rintro a b ⟨hne, hx, hy⟩
     exact ⟨hne.symm, by simpa only [abs_sub_comm] using hx,
@@ -70,10 +70,10 @@ theorem integerCellContactGraph_preconnected_of_isPreconnected (A : Finset (ℤ 
   intro u v
   by_contra huv
   let S : Set {a : ℤ × ℤ // a ∈ A} := {a | (integerCellContactGraph A).Reachable u a}
-  let U : Set (ℝ × ℝ) := ⋃ a ∈ S, integerClosedCell a.1
-  let V : Set (ℝ × ℝ) := ⋃ a ∈ Sᶜ, integerClosedCell a.1
-  have hU : IsClosed U := S.toFinite.isClosed_biUnion fun a _ => isClosed_integerClosedCell a.1
-  have hV : IsClosed V := Sᶜ.toFinite.isClosed_biUnion fun a _ => isClosed_integerClosedCell a.1
+  let U : Set (ℝ × ℝ) := ⋃ a ∈ S, integerClosedCell a.val
+  let V : Set (ℝ × ℝ) := ⋃ a ∈ Sᶜ, integerClosedCell a.val
+  have hU : IsClosed U := S.toFinite.isClosed_biUnion fun a _ => isClosed_integerClosedCell a.val
+  have hV : IsClosed V := Sᶜ.toFinite.isClosed_biUnion fun a _ => isClosed_integerClosedCell a.val
   have hcover : integerClosedCellUnion A ⊆ U ∪ V := by
     intro x hx
     change x ∈ ⋃ a ∈ A, integerClosedCell a at hx
@@ -86,11 +86,11 @@ theorem integerCellContactGraph_preconnected_of_isPreconnected (A : Finset (ℤ 
     rw [mem_integerClosedCell_iff]
     simp [integerCellCenter]
   have hUne : (integerClosedCellUnion A ∩ U).Nonempty :=
-    ⟨integerCellCenter u.1, (integerCellCenter_mem_closedCellUnion_iff A u.1).mpr u.2,
-      mem_iUnion₂_of_mem (SimpleGraph.Reachable.refl u) (hcenter u.1)⟩
+    ⟨integerCellCenter u.val, (integerCellCenter_mem_closedCellUnion_iff A u.val).mpr u.property,
+      mem_iUnion₂_of_mem (SimpleGraph.Reachable.refl u) (hcenter u.val)⟩
   have hVne : (integerClosedCellUnion A ∩ V).Nonempty :=
-    ⟨integerCellCenter v.1, (integerCellCenter_mem_closedCellUnion_iff A v.1).mpr v.2,
-      mem_iUnion₂_of_mem huv (hcenter v.1)⟩
+    ⟨integerCellCenter v.val, (integerCellCenter_mem_closedCellUnion_iff A v.val).mpr v.property,
+      mem_iUnion₂_of_mem huv (hcenter v.val)⟩
   obtain ⟨x, _, hxU, hxV⟩ :=
     isPreconnected_closed_iff.mp hP U V hU hV hcover hUne hVne
   simp only [U, V, mem_iUnion, exists_prop, mem_compl_iff] at hxU hxV
@@ -102,7 +102,7 @@ theorem integerCellContactGraph_preconnected_of_isPreconnected (A : Finset (ℤ 
     intro he
     exact hb (he ▸ ha)
   have hadj : (integerCellContactGraph A).Adj a b :=
-    ⟨hab, isIntegerCellNear_of_integerClosedCell_inter_nonempty a.1 b.1 ⟨x, hxa, hxb⟩⟩
+    ⟨hab, isIntegerCellNear_of_integerClosedCell_inter_nonempty a.val b.val ⟨x, hxa, hxb⟩⟩
   exact hb (ha.trans hadj.reachable)
 
 /-- A genuinely simply connected occupied square union has a connected contact

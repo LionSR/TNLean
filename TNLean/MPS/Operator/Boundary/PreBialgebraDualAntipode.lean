@@ -508,7 +508,7 @@ theorem dualAntipode_mul_iff
       simpa only [hS_l k i, hrhs_l k i] using h (BoundaryPreBialgebra.letter k i),
     fun h X ↦ LinearMap.congr_fun
       (LinearMap.ext_on_range BoundaryPreBialgebra.span_letter_eq_top fun ⟨i, k⟩ ↦ by
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hS_l, hrhs_l]; exact h k i :
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hS_l, hrhs_l]; exact h k i :
         Coalgebra.comul ∘ₗ Fus.boundaryAntipodeLike σ =
           (TensorProduct.comm ℂ _ _).toLinearMap ∘ₗ
             TensorProduct.map (Fus.boundaryAntipodeLike σ) (Fus.boundaryAntipodeLike σ) ∘ₗ

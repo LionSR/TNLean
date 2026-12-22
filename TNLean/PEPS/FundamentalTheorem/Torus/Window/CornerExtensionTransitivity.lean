@@ -147,26 +147,26 @@ theorem mergeCollapse2 {T B₁ B₂ K₁ H₂ : Finset V}
         (regionBoundaryLabel (G := G) A (Finset.univ \ K₁) p.2 = c₁ ∧
             regionBoundaryLabel (G := G) A H₂ p.1 = c₂) ∧
           regionBoundaryLabel (G := G) A T p.1 = regionBoundaryLabel (G := G) A T p.2),
-      (∏ w : {w : V // w ∈ B₁}, A.component w.1 (fun ie => p.2 ie.1) (σ₁ w)) *
-        ∏ w : {w : V // w ∈ B₂}, A.component w.1 (fun ie => p.1 ie.1) (σ₂ w)) =
+      (∏ w : {w : V // w ∈ B₁}, A.component w.val (fun ie => p.2 ie.val) (σ₁ w)) *
+        ∏ w : {w : V // w ∈ B₂}, A.component w.val (fun ie => p.1 ie.val) (σ₂ w)) =
       regionInteriorBondProd (G := G) A T •
         ∑ η ∈ Finset.univ.filter (fun η : VirtualConfig A =>
             regionBoundaryLabel (G := G) A (Finset.univ \ K₁) η = c₁ ∧
               regionBoundaryLabel (G := G) A H₂ η = c₂),
-          (∏ w : {w : V // w ∈ B₁}, A.component w.1 (fun ie => η ie.1) (σ₁ w)) *
-            ∏ w : {w : V // w ∈ B₂}, A.component w.1 (fun ie => η ie.1) (σ₂ w) := by
+          (∏ w : {w : V // w ∈ B₁}, A.component w.val (fun ie => η ie.val) (σ₁ w)) *
+            ∏ w : {w : V // w ∈ B₂}, A.component w.val (fun ie => η ie.val) (σ₂ w) := by
   classical
   -- The merged summand at a global configuration `η`.
   set f : VirtualConfig A → ℂ := fun η =>
-    (∏ w : {w : V // w ∈ B₁}, A.component w.1 (fun ie => η ie.1) (σ₁ w)) *
-      ∏ w : {w : V // w ∈ B₂}, A.component w.1 (fun ie => η ie.1) (σ₂ w) with hf
+    (∏ w : {w : V // w ∈ B₁}, A.component w.val (fun ie => η ie.val) (σ₁ w)) *
+      ∏ w : {w : V // w ∈ B₂}, A.component w.val (fun ie => η ie.val) (σ₂ w) with hf
   -- Read each agreeing summand through the merged configuration.
   rw [show (∑ p ∈ Finset.univ.filter (fun p : VirtualConfig A × VirtualConfig A =>
         (regionBoundaryLabel (G := G) A (Finset.univ \ K₁) p.2 = c₁ ∧
             regionBoundaryLabel (G := G) A H₂ p.1 = c₂) ∧
           regionBoundaryLabel (G := G) A T p.1 = regionBoundaryLabel (G := G) A T p.2),
-      (∏ w : {w : V // w ∈ B₁}, A.component w.1 (fun ie => p.2 ie.1) (σ₁ w)) *
-        ∏ w : {w : V // w ∈ B₂}, A.component w.1 (fun ie => p.1 ie.1) (σ₂ w)) =
+      (∏ w : {w : V // w ∈ B₁}, A.component w.val (fun ie => p.2 ie.val) (σ₁ w)) *
+        ∏ w : {w : V // w ∈ B₂}, A.component w.val (fun ie => p.1 ie.val) (σ₂ w)) =
       ∑ p ∈ Finset.univ.filter (fun p : VirtualConfig A × VirtualConfig A =>
         (regionBoundaryLabel (G := G) A (Finset.univ \ K₁) p.2 = c₁ ∧
             regionBoundaryLabel (G := G) A H₂ p.1 = c₂) ∧
@@ -267,42 +267,44 @@ theorem regionProd_split {B B₁ B₂ : Finset V} (hdisj : Disjoint B₁ B₂)
     (hunion : B₁ ∪ B₂ = B) (ζ : VirtualConfig A)
     (σ : RegionPhysicalConfig (V := V) (d := d) B)
     (h₁ : B₁ ⊆ B) (h₂ : B₂ ⊆ B) :
-    (∏ w : {w : V // w ∈ B}, A.component w.1 (fun ie => ζ ie.1) (σ w)) =
-      (∏ w : {w : V // w ∈ B₁}, A.component w.1 (fun ie => ζ ie.1) (σ ⟨w.1, h₁ w.2⟩)) *
-        ∏ w : {w : V // w ∈ B₂}, A.component w.1 (fun ie => ζ ie.1) (σ ⟨w.1, h₂ w.2⟩) := by
+    (∏ w : {w : V // w ∈ B}, A.component w.val (fun ie => ζ ie.val) (σ w)) =
+      (∏ w : {w : V // w ∈ B₁}, A.component w.val (fun ie => ζ ie.val) (σ ⟨w.val, h₁ w.property⟩)) *
+        ∏ w : {w : V // w ∈ B₂}, A.component w.val (fun ie => ζ ie.val)
+          (σ ⟨w.val, h₂ w.property⟩) := by
   classical
   -- Read every product through a single global physical function extending `σ`.
   rcases isEmpty_or_nonempty (Fin d) with hd | hd
   · have hB : IsEmpty {w : V // w ∈ B} := ⟨fun w => hd.elim (σ w)⟩
-    have hB₁ : IsEmpty {w : V // w ∈ B₁} := ⟨fun w => hd.elim (σ ⟨w.1, h₁ w.2⟩)⟩
-    have hB₂ : IsEmpty {w : V // w ∈ B₂} := ⟨fun w => hd.elim (σ ⟨w.1, h₂ w.2⟩)⟩
+    have hB₁ : IsEmpty {w : V // w ∈ B₁} := ⟨fun w => hd.elim (σ ⟨w.val, h₁ w.property⟩)⟩
+    have hB₂ : IsEmpty {w : V // w ∈ B₂} := ⟨fun w => hd.elim (σ ⟨w.val, h₂ w.property⟩)⟩
     rw [Finset.prod_of_isEmpty, Finset.prod_of_isEmpty, Finset.prod_of_isEmpty, one_mul]
   · set gf : V → Fin d := fun w => if h : w ∈ B then σ ⟨w, h⟩ else Classical.arbitrary (Fin d)
       with hgf
-    have hBval : (∏ w : {w : V // w ∈ B}, A.component w.1 (fun ie => ζ ie.1) (σ w)) =
-        ∏ w : {w : V // w ∈ B}, A.component w.1 (fun ie => ζ ie.1) (gf w.1) := by
-      refine Finset.prod_congr rfl (fun w _ => ?_); congr 1; rw [hgf]; simp only [dite_eq_left w.2]
+    have hBval : (∏ w : {w : V // w ∈ B}, A.component w.val (fun ie => ζ ie.val) (σ w)) =
+        ∏ w : {w : V // w ∈ B}, A.component w.val (fun ie => ζ ie.val) (gf w.val) := by
+      refine Finset.prod_congr rfl (fun w _ => ?_); congr 1; rw [hgf];
+        simp only [dite_eq_left w.property]
     have hB₁val : (∏ w : {w : V // w ∈ B₁},
-          A.component w.1 (fun ie => ζ ie.1) (σ ⟨w.1, h₁ w.2⟩)) =
-        ∏ w : {w : V // w ∈ B₁}, A.component w.1 (fun ie => ζ ie.1) (gf w.1) := by
+          A.component w.val (fun ie => ζ ie.val) (σ ⟨w.val, h₁ w.property⟩)) =
+        ∏ w : {w : V // w ∈ B₁}, A.component w.val (fun ie => ζ ie.val) (gf w.val) := by
       refine Finset.prod_congr rfl (fun w _ => ?_)
       congr 1
       rw [hgf]
-      simp only [dite_eq_left (h₁ w.2)]
+      simp only [dite_eq_left (h₁ w.property)]
     have hB₂val : (∏ w : {w : V // w ∈ B₂},
-          A.component w.1 (fun ie => ζ ie.1) (σ ⟨w.1, h₂ w.2⟩)) =
-        ∏ w : {w : V // w ∈ B₂}, A.component w.1 (fun ie => ζ ie.1) (gf w.1) := by
+          A.component w.val (fun ie => ζ ie.val) (σ ⟨w.val, h₂ w.property⟩)) =
+        ∏ w : {w : V // w ∈ B₂}, A.component w.val (fun ie => ζ ie.val) (gf w.val) := by
       refine Finset.prod_congr rfl (fun w _ => ?_)
       congr 1
       rw [hgf]
-      simp only [dite_eq_left (h₂ w.2)]
+      simp only [dite_eq_left (h₂ w.property)]
     rw [hBval, hB₁val, hB₂val,
       ← Finset.prod_subtype B (fun x => Iff.rfl)
-        (fun w => A.component w (fun ie => ζ ie.1) (gf w)),
+        (fun w => A.component w (fun ie => ζ ie.val) (gf w)),
       ← Finset.prod_subtype B₁ (fun x => Iff.rfl)
-        (fun w => A.component w (fun ie => ζ ie.1) (gf w)),
+        (fun w => A.component w (fun ie => ζ ie.val) (gf w)),
       ← Finset.prod_subtype B₂ (fun x => Iff.rfl)
-        (fun w => A.component w (fun ie => ζ ie.1) (gf w)),
+        (fun w => A.component w (fun ie => ζ ie.val) (gf w)),
       ← hunion, Finset.prod_union hdisj]
 
 /-! ### The blue-coupling composition law -/
@@ -322,20 +324,20 @@ theorem threeBlockBlueCoeff_comp {R S P : Finset V} (hRS : R ⊆ S) (hSP : S ⊆
     (bcP : RegionBoundaryConfig (G := G) A (Finset.univ \ P)) :
     (∑ ν' : RegionBoundaryConfig (G := G) A S,
       (nestedThreeBlockGeometry (V := V) hRS).threeBlockBlueCoeff bdryR
-          (fun w => σ ⟨w.1, Finset.sdiff_subset_sdiff_left _ hSP w.2⟩)
+          (fun w => σ ⟨w.val, Finset.sdiff_subset_sdiff_left _ hSP w.property⟩)
           (regionComplementBoundaryConfig (G := G) A S ν') *
         (nestedThreeBlockGeometry (V := V) hSP).threeBlockBlueCoeff
           (regionComplementBoundaryConfig (G := G) A S ν')
-          (fun w => σ ⟨w.1, Finset.sdiff_subset_sdiff_right _ hRS w.2⟩)
+          (fun w => σ ⟨w.val, Finset.sdiff_subset_sdiff_right _ hRS w.property⟩)
           bcP) =
       regionInteriorBondProd (G := G) A (Finset.univ \ S) •
         (nestedThreeBlockGeometry (V := V) (hRS.trans hSP)).threeBlockBlueCoeff bdryR σ bcP := by
   classical
   -- Abbreviations for the two blue physical legs, restrictions of `σ` to `S \ R` and `P \ S`.
   let σ₁ : RegionPhysicalConfig (V := V) (d := d) (S \ R) :=
-    fun w => σ ⟨w.1, Finset.sdiff_subset_sdiff_left _ hSP w.2⟩
+    fun w => σ ⟨w.val, Finset.sdiff_subset_sdiff_left _ hSP w.property⟩
   let σ₂ : RegionPhysicalConfig (V := V) (d := d) (P \ S) :=
-    fun w => σ ⟨w.1, Finset.sdiff_subset_sdiff_right _ hRS w.2⟩
+    fun w => σ ⟨w.val, Finset.sdiff_subset_sdiff_right _ hRS w.property⟩
   change (∑ ν' : RegionBoundaryConfig (G := G) A S,
       (nestedThreeBlockGeometry (V := V) hRS).threeBlockBlueCoeff bdryR σ₁
           (regionComplementBoundaryConfig (G := G) A S ν') *
@@ -348,12 +350,12 @@ theorem threeBlockBlueCoeff_comp {R S P : Finset V} (hRS : R ⊆ S) (hSP : S ⊆
       ∑ η ∈ Finset.univ.filter (fun η : VirtualConfig A =>
           regionBoundaryLabel (G := G) A (Finset.univ \ R) η = bdryR ∧
             regionBoundaryLabel (G := G) A (Finset.univ \ P) η = bcP),
-        (∏ w : {w : V // w ∈ S \ R}, A.component w.1 (fun ie => η ie.1) (σ₁ w)) *
-          ∏ w : {w : V // w ∈ P \ S}, A.component w.1 (fun ie => η ie.1) (σ₂ w) from by
+        (∏ w : {w : V // w ∈ S \ R}, A.component w.val (fun ie => η ie.val) (σ₁ w)) *
+          ∏ w : {w : V // w ∈ P \ S}, A.component w.val (fun ie => η ie.val) (σ₂ w) from by
       change (∑ η ∈ Finset.univ.filter (fun η : VirtualConfig A =>
           regionBoundaryLabel (G := G) A (Finset.univ \ R) η = bdryR ∧
             regionBoundaryLabel (G := G) A (Finset.univ \ P) η = bcP),
-        ∏ w : {w : V // w ∈ P \ R}, A.component w.1 (fun ie => η ie.1) (σ w)) = _
+        ∏ w : {w : V // w ∈ P \ R}, A.component w.val (fun ie => η ie.val) (σ w)) = _
       refine Finset.sum_congr rfl (fun η _ => ?_)
       exact regionProd_split (A := A) (B₁ := S \ R) (B₂ := P \ S)
         (Finset.disjoint_sdiff.mono_left Finset.sdiff_subset)
@@ -369,11 +371,11 @@ theorem threeBlockBlueCoeff_comp {R S P : Finset V} (hRS : R ⊆ S) (hSP : S ⊆
         (∑ q₁ ∈ Finset.univ.filter (fun q : VirtualConfig A =>
             regionBoundaryLabel (G := G) A (Finset.univ \ R) q = bdryR ∧
               regionBoundaryLabel (G := G) A (Finset.univ \ S) q = bc''),
-          ∏ w : {w : V // w ∈ S \ R}, A.component w.1 (fun ie => q₁ ie.1) (σ₁ w)) *
+          ∏ w : {w : V // w ∈ S \ R}, A.component w.val (fun ie => q₁ ie.val) (σ₁ w)) *
           ∑ q₂ ∈ Finset.univ.filter (fun q : VirtualConfig A =>
             regionBoundaryLabel (G := G) A (Finset.univ \ S) q = bc'' ∧
               regionBoundaryLabel (G := G) A (Finset.univ \ P) q = bcP),
-            ∏ w : {w : V // w ∈ P \ S}, A.component w.1 (fun ie => q₂ ie.1) (σ₂ w) from ?_]
+            ∏ w : {w : V // w ∈ P \ S}, A.component w.val (fun ie => q₂ ie.val) (σ₂ w) from ?_]
   · -- Regroup the `bc''` double sum into the agreeing-pair sum, then merge-collapse.
     rw [← mergeCollapse2 (A := A) (T := Finset.univ \ S) (B₁ := S \ R) (B₂ := P \ S)
       (K₁ := R) (H₂ := Finset.univ \ P)
@@ -395,8 +397,8 @@ theorem threeBlockBlueCoeff_comp {R S P : Finset V} (hRS : R ⊆ S) (hSP : S ⊆
                 regionBoundaryLabel (G := G) A (Finset.univ \ S) p.2))
         (fun p => regionBoundaryLabel (G := G) A (Finset.univ \ S) p.2)
         (fun p => (∏ w : {w : V // w ∈ S \ R},
-            A.component w.1 (fun ie => p.2 ie.1) (σ₁ w)) *
-          ∏ w : {w : V // w ∈ P \ S}, A.component w.1 (fun ie => p.1 ie.1) (σ₂ w))]
+            A.component w.val (fun ie => p.2 ie.val) (σ₁ w)) *
+          ∏ w : {w : V // w ∈ P \ S}, A.component w.val (fun ie => p.1 ie.val) (σ₂ w))]
       refine Finset.sum_congr rfl (fun bc'' _ => ?_)
       rw [Finset.sum_mul_sum, Finset.filter_filter, ← Finset.sum_product']
       refine Finset.sum_equiv (Equiv.prodComm _ _) ?_ (fun _ _ => rfl)
@@ -418,23 +420,23 @@ theorem threeBlockBlueCoeff_comp {R S P : Finset V} (hRS : R ⊆ S) (hSP : S ⊆
         (∑ q₁ ∈ Finset.univ.filter (fun q : VirtualConfig A =>
             regionBoundaryLabel (G := G) A (Finset.univ \ R) q = bdryR ∧
               regionBoundaryLabel (G := G) A (Finset.univ \ S) q = bc''),
-          ∏ w : {w : V // w ∈ S \ R}, A.component w.1 (fun ie => q₁ ie.1) (σ₁ w)) *
+          ∏ w : {w : V // w ∈ S \ R}, A.component w.val (fun ie => q₁ ie.val) (σ₁ w)) *
           ∑ q₂ ∈ Finset.univ.filter (fun q : VirtualConfig A =>
             regionBoundaryLabel (G := G) A (Finset.univ \ S) q = bc'' ∧
               regionBoundaryLabel (G := G) A (Finset.univ \ P) q = bcP),
-            ∏ w : {w : V // w ∈ P \ S}, A.component w.1 (fun ie => q₂ ie.1) (σ₂ w))]
+            ∏ w : {w : V // w ∈ P \ S}, A.component w.val (fun ie => q₂ ie.val) (σ₂ w))]
     refine Finset.sum_congr rfl (fun ν' _ => ?_)
     rw [regionComplementBoundaryConfigEquiv_apply]
     change ((∑ q₁ ∈ Finset.univ.filter (fun q : VirtualConfig A =>
         regionBoundaryLabel (G := G) A (Finset.univ \ R) q = bdryR ∧
           regionBoundaryLabel (G := G) A (Finset.univ \ S) q =
             regionComplementBoundaryConfig (G := G) A S ν'),
-      ∏ w : {w : V // w ∈ S \ R}, A.component w.1 (fun ie => q₁ ie.1) (σ₁ w)) *
+      ∏ w : {w : V // w ∈ S \ R}, A.component w.val (fun ie => q₁ ie.val) (σ₁ w)) *
       ∑ q₂ ∈ Finset.univ.filter (fun q : VirtualConfig A =>
         regionBoundaryLabel (G := G) A (Finset.univ \ S) q =
             regionComplementBoundaryConfig (G := G) A S ν' ∧
           regionBoundaryLabel (G := G) A (Finset.univ \ P) q = bcP),
-        ∏ w : {w : V // w ∈ P \ S}, A.component w.1 (fun ie => q₂ ie.1) (σ₂ w)) = _
+        ∏ w : {w : V // w ∈ P \ S}, A.component w.val (fun ie => q₂ ie.val) (σ₂ w)) = _
     rfl
 
 /-! ### The bare and clean composition laws -/

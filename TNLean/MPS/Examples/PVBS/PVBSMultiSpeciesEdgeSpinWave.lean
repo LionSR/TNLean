@@ -163,17 +163,13 @@ def pvbsMultiUnitWeight {N : ℕ} (q : Fin n → ℂ) (η : Fin n → Fin n → 
     (σ : Cfg (n + 1) N) : ℂ :=
   pvbsMultiWeight (fun i => q i / (‖q i‖ : ℂ)) η σ
 
-private theorem extE_norm_one' {η : Fin n → Fin n → ℂ} (hη : IsPVBSExchangePhase η)
-    (a b : Fin (n + 1)) : ‖extE η a b‖ = 1 :=
-  Fin.cases (by simp [pvbsMultiExtPhase])
-    (fun i => Fin.cases (by simp [pvbsMultiExtPhase]) (hη.norm_eq_one i) b) a
-
 private theorem extE_mul_swap' {η : Fin n → Fin n → ℂ} (hη : IsPVBSExchangePhase η)
     (a b : Fin (n + 1)) : extE η a b * extE η b a = 1 := by
   have hc : extE η b a = star (extE η a b) :=
     Fin.cases (Fin.cases (by simp [pvbsMultiExtPhase]) (fun _ => by simp [pvbsMultiExtPhase]) b)
       (fun i => Fin.cases (by simp [pvbsMultiExtPhase]) (hη.conj_symm i) b) a
-  rw [hc, RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, extE_norm_one' hη]
+  rw [hc, RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq,
+    norm_pvbsMultiExtPhase_eq_one hη]
   norm_num
 
 private theorem norm_pvbsMultiUnitWeight {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
@@ -185,12 +181,8 @@ private theorem norm_pvbsMultiUnitWeight {q : Fin n → ℂ} {η : Fin n → Fin
         Fin.cases (by simp [pvbsMultiExtParam])
           (fun i => by simp [pvbsMultiExtParam, norm_ne_zero_iff.mpr (hq i)]) (σ x)
       rw [h1, one_pow],
-    Finset.prod_eq_one fun p _ => by split_ifs; exacts [extE_norm_one' hη _ _, norm_one], mul_one]
-
-private theorem prod_erase_two' {ι : Type*} [Fintype ι] [DecidableEq ι] {a b : ι} (hab : a ≠ b)
-    (f : ι → ℂ) : ∏ x : ι, f x = f a * (f b * ∏ x ∈ (univ.erase a).erase b, f x) := by
-  rw [← Finset.mul_prod_erase _ f (Finset.mem_univ a),
-    ← Finset.mul_prod_erase _ f (Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ b⟩)]
+    Finset.prod_eq_one fun p _ => by split_ifs; exacts [norm_pvbsMultiExtPhase_eq_one hη _ _,
+      norm_one], mul_one]
 
 private theorem pvbsMultiWeight_adjacent_swap {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
     (hη : IsPVBSExchangePhase η) {N : ℕ} (σ : Cfg (n + 1) N) {k : ℕ} (hk : k + 1 < N)
@@ -203,8 +195,8 @@ private theorem pvbsMultiWeight_adjacent_swap {q : Fin n → ℂ} {η : Fin n �
   have hi01 : i0 ≠ i1 := Fin.ne_of_val_ne (by simp [i0, i1])
   have hgeom : extP q (σ i0) * (∏ x : Fin N, extP q (σ x) ^ x.val) =
       extP q (σ i1) * (∏ x : Fin N, extP q (σ (τ x)) ^ x.val) := by
-    rw [prod_erase_two' hi01 (fun x : Fin N => extP q (σ x) ^ x.val),
-      prod_erase_two' hi01 (fun x : Fin N => extP q (σ (τ x)) ^ x.val),
+    rw [prod_erase_two hi01 (fun x : Fin N => extP q (σ x) ^ x.val),
+      prod_erase_two hi01 (fun x : Fin N => extP q (σ (τ x)) ^ x.val),
       show (∏ x ∈ (univ.erase i0).erase i1, extP q (σ (τ x)) ^ x.val) =
         ∏ x ∈ (univ.erase i0).erase i1, extP q (σ x) ^ x.val from Finset.prod_congr rfl fun x hx =>
         by dsimp only [τ]; rw [Equiv.swap_apply_of_ne_of_ne
@@ -218,7 +210,7 @@ private theorem pvbsMultiWeight_adjacent_swap {q : Fin n → ℂ} {η : Fin n �
     have h10 (ρ : Cfg (n + 1) N) : invF ρ (i1, i0) = 1 :=
       ite_eq_right fun h => absurd h.1 (not_lt.mpr (by simp [Fin.le_def, i0, i1]))
     rw [← Fintype.prod_equiv (Equiv.prodCongr τ τ) (fun p => invF (σ ∘ τ) (τ p.1, τ p.2))
-      (invF (σ ∘ τ)) (fun _ => rfl), prod_erase_two' hpne (invF σ), prod_erase_two' hpne,
+      (invF (σ ∘ τ)) (fun _ => rfl), prod_erase_two hpne (invF σ), prod_erase_two hpne,
       show ∏ p ∈ (univ.erase (i0, i1)).erase (i1, i0), invF σ p =
         ∏ p ∈ (univ.erase (i0, i1)).erase (i1, i0), invF (σ ∘ τ) (τ p.1, τ p.2) from
         Finset.prod_congr rfl fun p hp => by

@@ -145,8 +145,8 @@ theorem isChamberSampling_pointTreated {ι : Type*} {n : ℝ} (hn : 0 < n) {v : 
 /-- The templates of the point treatment are eventually constant along rays. -/
 theorem isRayConstant_footprintTemplate (i : TemplateIndex) :
     IsRayConstant (footprintTemplate i) := by
-  have h0 : IsRayConstant i.1.1 :=
-    i.1.2.isRayConstant _ ((isRayConstant_blockGuide 1 (blockSlot 1)).comp_add _)
+  have h0 : IsRayConstant i.1.val :=
+    i.1.property.isRayConstant _ ((isRayConstant_blockGuide 1 (blockSlot 1)).comp_add _)
   exact ((h0.comp_affine _ _).pointTreated 0 1 i.2.2.1).comp i.2.2.2
 
 /-! ### Readings after generic displacements -/
@@ -231,7 +231,7 @@ theorem HasLineWalls.finite_genericReadings {ι : Type*} {f : ℝ × ℝ → ι}
     (hf : HasLineWalls wallNormals f) :
     {g | ∃ v, IsGenericDisplacement v ∧ IsDisplacedReading g f v}.Finite := by
   have : Finite wallNormals := finite_wallNormals.to_subtype
-  let side (v : ℝ × ℝ) : wallNormals → Prop := fun N => 0 < N.1.1 * v.1 + N.1.2 * v.2
+  let side (v : ℝ × ℝ) : wallNormals → Prop := fun N => 0 < N.val.1 * v.1 + N.val.2 * v.2
   refine (finite_iUnion fun s : wallNormals → Prop => Set.Subsingleton.finite
     (s := {g | ∃ v, IsGenericDisplacement v ∧ side v = s ∧ IsDisplacedReading g f v}) ?_).subset ?_
   · rintro g₁ ⟨v₁, hv₁, rfl, h₁⟩ g₂ ⟨v₂, hv₂, hs, h₂⟩
@@ -248,8 +248,8 @@ theorem HasLineWalls.finite_genericReadings {ι : Type*} {f : ℝ × ℝ → ι}
 `wallNormals`. -/
 theorem hasLineWalls_footprintTemplate (i : TemplateIndex) :
     HasLineWalls wallNormals (footprintTemplate i) := by
-  have h0 : HasLineWalls wallNormals i.1.1 :=
-    i.1.2.hasLineWalls _ ((hasLineWalls_blockGuide 1 (blockSlot 1)).comp_add _)
+  have h0 : HasLineWalls wallNormals i.1.val :=
+    i.1.property.hasLineWalls _ ((hasLineWalls_blockGuide 1 (blockSlot 1)).comp_add _)
   exact ((h0.comp_affine _ (by norm_num)).pointTreated 0 1 i.2.2.1).comp i.2.2.2
 
 /-! ### The point treatment -/
@@ -577,9 +577,9 @@ theorem exists_blockGuide_footprintRatio_reading {ρ r₀ r₁ : ℝ} (hr₀ : 0
     {T' | ∃ v, IsGenericDisplacement v ∧ IsDisplacedReading T' (T π) v}
   have (π : BlockSlot M → BlockSlot M) : Finite (R π) :=
     ((hasLineWalls_blockGuide 1 (blockSlot M)).comp π).finite_genericReadings.to_subtype
-  obtain ⟨ν, hν, H⟩ := exists_footprintRatio.{0, 0, u} (I := Σ π, R π) (g := fun j => j.2.1)
+  obtain ⟨ν, hν, H⟩ := exists_footprintRatio.{0, 0, u} (I := Σ π, R π) (g := fun j => j.2.val)
     (fun _ => Set.toFinite _) (W := fun _ => closedBall 0 ρ) (fun _ => isCompact_closedBall 0 ρ)
-    (H := fun j => {w | w ∈ closedBall (0 : ℝ × ℝ) (ρ + 1) ∧ IsTrueVertex j.2.1 w})
+    (H := fun j => {w | w ∈ closedBall (0 : ℝ × ℝ) (ρ + 1) ∧ IsTrueVertex j.2.val w})
     (r₀ := r₀) (r₁ := r₁) (fun _ c hc htv =>
       ⟨c, ⟨closedBall_subset_closedBall (by linarith) hc, htv⟩, mem_ball_self hr₀⟩)
   refine ⟨ν, hν, fun {v} hv {ι s} hs lab Q r hr g' hg' => ?_⟩

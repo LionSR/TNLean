@@ -61,9 +61,9 @@ theorem redBundleInsertedCoeff_bondModelMatrix_eq_configSum
               (redBoundaryRBCrossing (G := G) A F.frame.red F.frame.blue
                 (regionBoundaryLabel (G := G) A F.frame.red η))
           else 0) *
-          (∏ w : {w : V // w ∈ F.frame.red}, A.component w.1 (fun ie => ζr ie.1) (σr w)) *
+          (∏ w : {w : V // w ∈ F.frame.red}, A.component w.val (fun ie => ζr ie.val) (σr w)) *
           (∏ w : {w : V // w ∈ Finset.univ \ F.frame.red},
-            A.component w.1 (fun ie => η ie.1)
+            A.component w.val (fun ie => η ie.val)
               ((F.frame.toThreeBlockGeometry hP).complPhysical σb σc w)) := by
   classical
   let σb' : RegionPhysicalConfig (V := V) (d := d)
@@ -125,7 +125,7 @@ theorem redBundleInsertedCoeff_bondModelMatrix_eq_configSum
                 (regionBoundaryLabel (G := G) A F.frame.red η))
           else 0) *
           ∏ w : {w : V // w ∈ Finset.univ \ F.frame.red},
-            A.component w.1 (fun ie => η ie.1)
+            A.component w.val (fun ie => η ie.val)
               ((F.frame.toThreeBlockGeometry hP).complPhysical σb σc w) := by
     -- Reindex the host boundary sum through the complement boundary equivalence.
     rw [← Equiv.sum_comp (regionComplementBoundaryConfigEquiv (G := G) A F.frame.red).symm
@@ -207,13 +207,13 @@ theorem relaxedTripleSum_collapse
         (fun t => CrossTripleAgreesAwayRB F t.1 t.2.1 t.2.2),
       bondModelMatrix (G := G) F M
           (crossingLabel (G := G) A F.frame.red F.frame.blue t.1)
-          (fun g => t.2.1 g.1 : CrossingConfig (G := G) A F.frame.red F.frame.blue) *
+          (fun g => t.2.1 g.val : CrossingConfig (G := G) A F.frame.red F.frame.blue) *
         (∏ w : {w : V // w ∈ F.frame.red},
-            A.component w.1 (fun ie => t.1 ie.1) (σr w)) *
+            A.component w.val (fun ie => t.1 ie.val) (σr w)) *
         (∏ w : {w : V // w ∈ F.frame.complement},
-            A.component w.1 (fun ie => t.2.2 ie.1) (σc w)) *
+            A.component w.val (fun ie => t.2.2 ie.val) (σc w)) *
         (∏ w : {w : V // w ∈ F.frame.blue},
-            A.component w.1 (fun ie => t.2.1 ie.1) (σb w))) =
+            A.component w.val (fun ie => t.2.1 ie.val) (σb w))) =
       hostMergeFiberProd F •
         redBundleInsertedCoeff (G := G) A F.frame.red F.frame.blue (bondModelMatrix (G := G) F M)
           σr ((F.frame.toThreeBlockGeometry hP).complPhysical σb σc) := by
@@ -237,9 +237,9 @@ theorem relaxedTripleSum_collapse
             (redBoundaryRBCrossing (G := G) A F.frame.red F.frame.blue
               (regionBoundaryLabel (G := G) A F.frame.red η))
       else 0) *
-      (∏ w : {w : V // w ∈ F.frame.red}, A.component w.1 (fun ie => ζr ie.1) (σr w)) *
+      (∏ w : {w : V // w ∈ F.frame.red}, A.component w.val (fun ie => ζr ie.val) (σr w)) *
       ∏ w : {w : V // w ∈ Finset.univ \ F.frame.red},
-        A.component w.1 (fun ie => η ie.1)
+        A.component w.val (fun ie => η ie.val)
           ((F.frame.toThreeBlockGeometry hP).complPhysical σb σc w)
   -- The triple sum equals the host-pair sum of `G ∘ hostMerge`; its fiberwise collapse is the
   -- configuration sum, the host index of the configuration expansion.
@@ -251,9 +251,9 @@ theorem relaxedTripleSum_collapse
                 (redBoundaryRBCrossing (G := G) A F.frame.red F.frame.blue
                   (regionBoundaryLabel (G := G) A F.frame.red (hostMerge F ζb ζc))) *
               (∏ w : {w : V // w ∈ F.frame.red},
-                  A.component w.1 (fun ie => ζr ie.1) (σr w)) *
+                  A.component w.val (fun ie => ζr ie.val) (σr w)) *
               ∏ w : {w : V // w ∈ Finset.univ \ F.frame.red},
-                A.component w.1 (fun ie => hostMerge F ζb ζc ie.1)
+                A.component w.val (fun ie => hostMerge F ζb ζc ie.val)
                   ((F.frame.toThreeBlockGeometry hP).complPhysical σb σc w)
           else 0)) =
       ∑ p ∈ Finset.univ.filter (fun p : VirtualConfig A × VirtualConfig A =>

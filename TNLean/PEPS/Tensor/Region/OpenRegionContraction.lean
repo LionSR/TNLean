@@ -40,18 +40,18 @@ variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
 
 /-- Virtual labels only on edges touching the region. -/
 abbrev RegionIncidentConfig (A : Tensor Γ d) (R : Finset V) :=
-  (e : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e}) → Fin (A.bondDim e.1)
+  (e : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e}) → Fin (A.bondDim e.val)
 
 /-- Boundary labels read from an incident-edge configuration. -/
 def regionIncidentBoundaryLabel (A : Tensor Γ d) (R : Finset V)
     (η : RegionIncidentConfig A R) : RegionBoundaryConfig A R :=
-  fun e => η ⟨e.1, ManyBody.isRegionBoundaryEdge_touches R e.2⟩
+  fun e => η ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩
 
 /-- The product of the tensors at the region vertices for a fixed incident-edge assignment. -/
 noncomputable def regionIncidentWeight (A : Tensor Γ d) (R : Finset V)
     (η : RegionIncidentConfig A R) (σ : RegionPhysicalConfig (d := d) R) : ℂ :=
   ∏ w : {w : V // w ∈ R},
-    A.component w.1 (fun e => η ⟨e.1, isRegionIncidentEdge_of_regionVertex R w e⟩) (σ w)
+    A.component w.val (fun e => η ⟨e.val, isRegionIncidentEdge_of_regionVertex R w e⟩) (σ w)
 
 /-- Source: arXiv:1001.3807, blocking of the region `D`, lines 1935–1957.
 The open-region tensor coefficient: fix every crossing bond and sum the remaining
@@ -102,7 +102,7 @@ theorem toMatrix_openRegionMap (A : Tensor Γ d) (R : Finset V) :
 
 /-- The number of assignments to edges wholly outside the region. -/
 noncomputable def regionExteriorMultiplicity (A : Tensor Γ d) (R : Finset V) : ℕ :=
-  Fintype.card ((e : {e : Edge Γ // ¬ ManyBody.IsRegionIncidentEdge R e}) → Fin (A.bondDim e.1))
+  Fintype.card ((e : {e : Edge Γ // ¬ ManyBody.IsRegionIncidentEdge R e}) → Fin (A.bondDim e.val))
 
 /-- The globally indexed region weight counts each genuine open-region coefficient
 once for every assignment to the exterior edges. -/
@@ -115,16 +115,16 @@ theorem regionBlockedWeight_eq_exterior_mul_openRegionWeight (A : Tensor Γ d) (
   rw [regionBlockedWeight, Finset.sum_filter, ← Equiv.sum_comp e.symm,
     Fintype.sum_prod_type]
   have hlabel (η : RegionIncidentConfig A R)
-      (θ : (f : {f : Edge Γ // ¬ ManyBody.IsRegionIncidentEdge R f}) → Fin (A.bondDim f.1)) :
+      (θ : (f : {f : Edge Γ // ¬ ManyBody.IsRegionIncidentEdge R f}) → Fin (A.bondDim f.val)) :
       regionBoundaryLabel A R (e.symm (η, θ)) = regionIncidentBoundaryLabel A R η := by
     funext f
     simp only [regionBoundaryLabel, regionIncidentBoundaryLabel, e,
       Equiv.piEquivPiSubtypeProd_symm_apply,
-      dite_eq_left (ManyBody.isRegionBoundaryEdge_touches R f.2)]
+      dite_eq_left (ManyBody.isRegionBoundaryEdge_touches R f.property)]
   have hweight (η : RegionIncidentConfig A R)
-      (θ : (f : {f : Edge Γ // ¬ ManyBody.IsRegionIncidentEdge R f}) → Fin (A.bondDim f.1)) :
+      (θ : (f : {f : Edge Γ // ¬ ManyBody.IsRegionIncidentEdge R f}) → Fin (A.bondDim f.val)) :
       (∏ w : {w : V // w ∈ R},
-        A.component w.1 (fun ie => e.symm (η, θ) ie.1) (σ w)) =
+        A.component w.val (fun ie => e.symm (η, θ) ie.val) (σ w)) =
       regionIncidentWeight A R η σ := by
     refine Finset.prod_congr rfl fun w _ => ?_
     congr 1
@@ -153,7 +153,7 @@ theorem regionInteriorBondProd_eq_exterior_mul_exterior (A : Tensor Γ d) (R : F
   rw [regionInteriorBondProd, Finset.prod_filter, regionExteriorMultiplicity_eq_prod,
     regionExteriorMultiplicity_eq_prod, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun e _ => ?_
-  by_cases h₁ : e.1.1 ∈ R <;> by_cases h₂ : e.1.2 ∈ R <;>
+  by_cases h₁ : e.val.1 ∈ R <;> by_cases h₂ : e.val.2 ∈ R <;>
     simp [ManyBody.IsRegionIncidentEdge, ManyBody.IsRegionBoundaryEdge, h₁, h₂]
 
 /-- Nonzero bonds have a nonzero number of exterior assignments. -/

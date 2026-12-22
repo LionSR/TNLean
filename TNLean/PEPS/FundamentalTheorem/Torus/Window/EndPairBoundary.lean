@@ -239,7 +239,7 @@ abbrev HorizontalStaircaseLeftExternalBoundaryEdge {L K : ℕ}
       ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
         (horizontalStaircaseEndPair s L K) f} //
     ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-      (horizontalStaircaseLeftWindow s L K) f.1}
+      (horizontalStaircaseLeftWindow s L K) f.val}
 
 /-- The external boundary edges of the right end window: boundary edges of the end pair which
 also lie on the right window boundary.
@@ -252,7 +252,7 @@ abbrev HorizontalStaircaseRightExternalBoundaryEdge {L K : ℕ}
       ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
         (horizontalStaircaseEndPair s L K) f} //
     ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-      (horizontalStaircaseRightWindow s L K) f.1}
+      (horizontalStaircaseRightWindow s L K) f.val}
 
 /-- A virtual configuration on the left end window's external legs.
 
@@ -261,7 +261,7 @@ Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
 abbrev HorizontalStaircaseLeftExternalBoundaryConfig
     (A : Tensor (torusGraph width height) d) {L K : ℕ} (s : TorusVertex width height) :=
   (f : HorizontalStaircaseLeftExternalBoundaryEdge (width := width) (height := height)
-    (L := L) (K := K) s) → Fin (A.bondDim f.1.1)
+    (L := L) (K := K) s) → Fin (A.bondDim f.val.val)
 
 /-- A virtual configuration on the right end window's external legs.
 
@@ -270,7 +270,7 @@ Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
 abbrev HorizontalStaircaseRightExternalBoundaryConfig
     (A : Tensor (torusGraph width height) d) {L K : ℕ} (s : TorusVertex width height) :=
   (f : HorizontalStaircaseRightExternalBoundaryEdge (width := width) (height := height)
-    (L := L) (K := K) s) → Fin (A.bondDim f.1.1)
+    (L := L) (K := K) s) → Fin (A.bondDim f.val.val)
 
 private noncomputable def horizontalStaircaseLeftExternalBoundaryEdgeEquiv
     (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
@@ -285,11 +285,11 @@ private noncomputable def horizontalStaircaseLeftExternalBoundaryEdgeEquiv
       HorizontalStaircaseLeftExternalBoundaryEdge (width := width) (height := height)
         (L := L) (K := K) ((a : ZMod width), (b : ZMod height)) where
   toFun f :=
-    ⟨⟨f.1.1, isRegionBoundaryEdge_endPair_of_leftWindow A hL hK ha0 haw hbh f.1.2
-      (fun he => f.2 (Subtype.ext he))⟩, f.1.2⟩
+    ⟨⟨f.val.val, isRegionBoundaryEdge_endPair_of_leftWindow A hL hK ha0 haw hbh f.val.property
+      (fun he => f.property (Subtype.ext he))⟩, f.val.property⟩
   invFun f :=
-    ⟨⟨f.1.1, f.2⟩, fun he =>
-      ne_referenceEdge_of_isRegionBoundaryEdge_endPair hL hK ha0 haw hbh f.1.2
+    ⟨⟨f.val.val, f.property⟩, fun he =>
+      ne_referenceEdge_of_isRegionBoundaryEdge_endPair hL hK ha0 haw hbh f.val.property
         (congrArg Subtype.val he)⟩
   left_inv _ := rfl
   right_inv _ := rfl
@@ -307,11 +307,11 @@ private noncomputable def horizontalStaircaseRightExternalBoundaryEdgeEquiv
       HorizontalStaircaseRightExternalBoundaryEdge (width := width) (height := height)
         (L := L) (K := K) ((a : ZMod width), (b : ZMod height)) where
   toFun f :=
-    ⟨⟨f.1.1, isRegionBoundaryEdge_endPair_of_rightWindow A hL hK ha0 haw hbh f.1.2
-      (fun he => f.2 (Subtype.ext he))⟩, f.1.2⟩
+    ⟨⟨f.val.val, isRegionBoundaryEdge_endPair_of_rightWindow A hL hK ha0 haw hbh f.val.property
+      (fun he => f.property (Subtype.ext he))⟩, f.val.property⟩
   invFun f :=
-    ⟨⟨f.1.1, f.2⟩, fun he =>
-      ne_referenceEdge_of_isRegionBoundaryEdge_endPair hL hK ha0 haw hbh f.1.2
+    ⟨⟨f.val.val, f.property⟩, fun he =>
+      ne_referenceEdge_of_isRegionBoundaryEdge_endPair hL hK ha0 haw hbh f.val.property
         (congrArg Subtype.val he)⟩
   left_inv _ := rfl
   right_inv _ := rfl
@@ -325,10 +325,10 @@ private noncomputable def horizontalStaircaseLeftAwayConfigEquiv
           (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) f} //
       f ≠ ⟨horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K,
         isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A
-          hL hK ha0 haw hbh⟩}) → Fin (A.bondDim f.1.1)) ≃
+          hL hK ha0 haw hbh⟩}) → Fin (A.bondDim f.val.val)) ≃
       HorizontalStaircaseLeftExternalBoundaryConfig A
         (L := L) (K := K) ((a : ZMod width), (b : ZMod height)) :=
-  Equiv.piCongrLeft' (fun f => Fin (A.bondDim f.1.1))
+  Equiv.piCongrLeft' (fun f => Fin (A.bondDim f.val.val))
     (horizontalStaircaseLeftExternalBoundaryEdgeEquiv A hL hK ha0 haw hbh)
 
 private noncomputable def horizontalStaircaseRightAwayConfigEquiv
@@ -340,10 +340,10 @@ private noncomputable def horizontalStaircaseRightAwayConfigEquiv
           (horizontalStaircaseRightWindow ((a : ZMod width), (b : ZMod height)) L K) f} //
       f ≠ ⟨horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K,
         isRegionBoundaryEdge_horizontalStaircaseRightWindow_referenceEdge A
-          hL hK ha0 haw hbh⟩}) → Fin (A.bondDim f.1.1)) ≃
+          hL hK ha0 haw hbh⟩}) → Fin (A.bondDim f.val.val)) ≃
       HorizontalStaircaseRightExternalBoundaryConfig A
         (L := L) (K := K) ((a : ZMod width), (b : ZMod height)) :=
-  Equiv.piCongrLeft' (fun f => Fin (A.bondDim f.1.1))
+  Equiv.piCongrLeft' (fun f => Fin (A.bondDim f.val.val))
     (horizontalStaircaseRightExternalBoundaryEdgeEquiv A hL hK ha0 haw hbh)
 
 /-- **Boundary-configuration factorization of the left end window.**
@@ -376,7 +376,7 @@ noncomputable def horizontalStaircaseLeftWindowBoundaryConfigEquiv
     (fun f : {f : Edge (torusGraph width height) //
         ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
           (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) f} =>
-      Fin (A.bondDim f.1))).trans
+      Fin (A.bondDim f.val))).trans
   (Equiv.prodCongr (Equiv.refl _)
     (horizontalStaircaseLeftAwayConfigEquiv A hL hK ha0 haw hbh))
 
@@ -408,7 +408,7 @@ noncomputable def horizontalStaircaseRightWindowBoundaryConfigEquiv
     (fun f : {f : Edge (torusGraph width height) //
         ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
           (horizontalStaircaseRightWindow ((a : ZMod width), (b : ZMod height)) L K) f} =>
-      Fin (A.bondDim f.1))).trans
+      Fin (A.bondDim f.val))).trans
   (Equiv.prodCongr (Equiv.refl _)
     (horizontalStaircaseRightAwayConfigEquiv A hL hK ha0 haw hbh))
 
@@ -420,13 +420,14 @@ private noncomputable def horizontalStaircaseNotLeftExternalBoundaryEdgeEquiv
         ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
           (horizontalStaircaseEndPair ((a : ZMod width), (b : ZMod height)) L K) f} //
       ¬ ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-        (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) f.1} ≃
+        (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) f.val} ≃
       HorizontalStaircaseRightExternalBoundaryEdge (width := width) (height := height)
         (L := L) (K := K) ((a : ZMod width), (b : ZMod height)) where
-  toFun f := ⟨f.1, (isRegionBoundaryEdge_window_of_endPair f.1.2).resolve_left f.2⟩
-  invFun f := ⟨f.1, fun hfL =>
-    ne_referenceEdge_of_isRegionBoundaryEdge_endPair hL hK ha0 haw hbh f.1.2
-      (eq_referenceEdge_of_isRegionBoundaryEdge_both_endWindows A hL hK ha0 haw hbh hfL f.2)⟩
+  toFun f := ⟨f.val, (isRegionBoundaryEdge_window_of_endPair f.val.property).resolve_left
+    f.property⟩
+  invFun f := ⟨f.val, fun hfL =>
+    ne_referenceEdge_of_isRegionBoundaryEdge_endPair hL hK ha0 haw hbh f.val.property
+      (eq_referenceEdge_of_isRegionBoundaryEdge_both_endWindows A hL hK ha0 haw hbh hfL f.property)⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -438,11 +439,11 @@ private noncomputable def horizontalStaircaseNotLeftExternalBoundaryConfigEquiv
         ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
           (horizontalStaircaseEndPair ((a : ZMod width), (b : ZMod height)) L K) f} //
       ¬ ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-        (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) f.1}) →
-      Fin (A.bondDim f.1.1)) ≃
+        (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) f.val}) →
+      Fin (A.bondDim f.val.val)) ≃
       HorizontalStaircaseRightExternalBoundaryConfig A
         (L := L) (K := K) ((a : ZMod width), (b : ZMod height)) :=
-  Equiv.piCongrLeft' (fun f => Fin (A.bondDim f.1.1))
+  Equiv.piCongrLeft' (fun f => Fin (A.bondDim f.val.val))
     (horizontalStaircaseNotLeftExternalBoundaryEdgeEquiv A hL hK ha0 haw hbh)
 
 /-- **Boundary-configuration factorization of the end pair.**
@@ -470,8 +471,8 @@ noncomputable def horizontalStaircaseEndPairBoundaryConfigEquiv
         ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
           (horizontalStaircaseEndPair ((a : ZMod width), (b : ZMod height)) L K) f} =>
       ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-        (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) f.1)
-    (fun f => Fin (A.bondDim f.1))).trans
+        (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) f.val)
+    (fun f => Fin (A.bondDim f.val))).trans
   (Equiv.prodCongr (Equiv.refl _)
     (horizontalStaircaseNotLeftExternalBoundaryConfigEquiv A hL hK ha0 haw hbh))
 
@@ -506,7 +507,7 @@ Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
     (f : HorizontalStaircaseLeftExternalBoundaryEdge (width := width) (height := height)
       (L := L) (K := K) ((a : ZMod width), (b : ZMod height))) :
     (horizontalStaircaseLeftWindowBoundaryConfigEquiv A hL hK ha0 haw hbh mu).2 f =
-      mu ⟨f.1.1, f.2⟩ := rfl
+      mu ⟨f.val.val, f.property⟩ := rfl
 
 /-- The right-window split reads its first factor at the reference edge.
 
@@ -536,7 +537,7 @@ Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
     (f : HorizontalStaircaseRightExternalBoundaryEdge (width := width) (height := height)
       (L := L) (K := K) ((a : ZMod width), (b : ZMod height))) :
     (horizontalStaircaseRightWindowBoundaryConfigEquiv A hL hK ha0 haw hbh mu).2 f =
-      mu ⟨f.1.1, f.2⟩ := rfl
+      mu ⟨f.val.val, f.property⟩ := rfl
 
 /-- The end-pair split restricts its first factor to the left external legs.
 
@@ -551,7 +552,7 @@ Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
     (f : HorizontalStaircaseLeftExternalBoundaryEdge (width := width) (height := height)
       (L := L) (K := K) ((a : ZMod width), (b : ZMod height))) :
     (horizontalStaircaseEndPairBoundaryConfigEquiv A hL hK ha0 haw hbh mu).1 f =
-      mu f.1 := rfl
+      mu f.val := rfl
 
 /-- The end-pair split restricts its second factor to the right external legs.
 
@@ -566,7 +567,7 @@ Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
     (f : HorizontalStaircaseRightExternalBoundaryEdge (width := width) (height := height)
       (L := L) (K := K) ((a : ZMod width), (b : ZMod height))) :
     (horizontalStaircaseEndPairBoundaryConfigEquiv A hL hK ha0 haw hbh mu).2 f =
-      mu f.1 := rfl
+      mu f.val := rfl
 
 /-- Reassembling a left-window boundary configuration reads the distinguished factor at `e`.
 
@@ -603,7 +604,7 @@ Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
     (f : HorizontalStaircaseLeftExternalBoundaryEdge (width := width) (height := height)
       (L := L) (K := K) ((a : ZMod width), (b : ZMod height))) :
     (horizontalStaircaseLeftWindowBoundaryConfigEquiv A hL hK ha0 haw hbh).symm x
-      ⟨f.1.1, f.2⟩ = x.2 f := by
+      ⟨f.val.val, f.property⟩ = x.2 f := by
   have hx := congrFun (congrArg Prod.snd
     ((horizontalStaircaseLeftWindowBoundaryConfigEquiv A hL hK ha0 haw hbh).apply_symm_apply x)) f
   exact hx
@@ -643,7 +644,7 @@ Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
     (f : HorizontalStaircaseRightExternalBoundaryEdge (width := width) (height := height)
       (L := L) (K := K) ((a : ZMod width), (b : ZMod height))) :
     (horizontalStaircaseRightWindowBoundaryConfigEquiv A hL hK ha0 haw hbh).symm x
-      ⟨f.1.1, f.2⟩ = x.2 f := by
+      ⟨f.val.val, f.property⟩ = x.2 f := by
   have hx := congrFun (congrArg Prod.snd
     ((horizontalStaircaseRightWindowBoundaryConfigEquiv A hL hK ha0 haw hbh).apply_symm_apply x)) f
   exact hx
@@ -662,7 +663,7 @@ Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
           (L := L) (K := K) ((a : ZMod width), (b : ZMod height)))
     (f : HorizontalStaircaseLeftExternalBoundaryEdge (width := width) (height := height)
       (L := L) (K := K) ((a : ZMod width), (b : ZMod height))) :
-    (horizontalStaircaseEndPairBoundaryConfigEquiv A hL hK ha0 haw hbh).symm x f.1 =
+    (horizontalStaircaseEndPairBoundaryConfigEquiv A hL hK ha0 haw hbh).symm x f.val =
       x.1 f := by
   have hx := congrFun (congrArg Prod.fst
     ((horizontalStaircaseEndPairBoundaryConfigEquiv A hL hK ha0 haw hbh).apply_symm_apply x)) f
@@ -682,7 +683,7 @@ Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
           (L := L) (K := K) ((a : ZMod width), (b : ZMod height)))
     (f : HorizontalStaircaseRightExternalBoundaryEdge (width := width) (height := height)
       (L := L) (K := K) ((a : ZMod width), (b : ZMod height))) :
-    (horizontalStaircaseEndPairBoundaryConfigEquiv A hL hK ha0 haw hbh).symm x f.1 =
+    (horizontalStaircaseEndPairBoundaryConfigEquiv A hL hK ha0 haw hbh).symm x f.val =
       x.2 f := by
   have hx := congrFun (congrArg Prod.snd
     ((horizontalStaircaseEndPairBoundaryConfigEquiv A hL hK ha0 haw hbh).apply_symm_apply x)) f

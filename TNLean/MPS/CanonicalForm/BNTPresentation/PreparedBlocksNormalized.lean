@@ -62,11 +62,11 @@ private lemma exists_trace_pow_mul_ne_zero {D : ℕ}
   have hchar := Matrix.charpoly_eq_of_forall_trace_pow_eq
     (M ^ p) (0 : Matrix (Fin D) (Fin D) ℂ) htrace
   have hnilLin : IsNilpotent (Matrix.toLin' (M ^ p)) := by
-    rw [LinearMap.isNilpotent_iff_charpoly, Matrix.charpoly_toLin', hchar,
+    rw [LinearMap.isNilpotent_iff_charpoly, Matrix.toLin'_apply', Matrix.charpoly_mulVecLin, hchar,
       Matrix.charpoly_zero]
     simp
   have hnilPow : IsNilpotent (M ^ p) :=
-    (Matrix.isNilpotent_toLin'_iff (M ^ p)).mp hnilLin
+    (Matrix.isNilpotent_mulVecLin_iff (M ^ p)).mp hnilLin
   have hnilM : IsNilpotent M := IsNilpotent.of_pow hnilPow
   exact hM (Matrix.isNilpotent_trace_of_isNilpotent hnilM).eq_zero
 

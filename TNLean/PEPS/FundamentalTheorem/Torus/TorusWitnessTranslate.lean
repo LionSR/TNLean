@@ -89,22 +89,22 @@ theorem regionInsertedCoeff_translate_coeffIdentity_conj
     (a : ZMod width) (b : ZMod height) (R : Finset (TorusVertex width height))
     (f : {f : Edge (torusGraph width height) //
       ManyBody.IsRegionBoundaryEdge (G := torusGraph width height) R f})
-    (hE : A.bondDim f.1 = B.bondDim f.1)
-    (Z : GL (Fin (B.bondDim f.1)) ℂ)
-    (hid : ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (hE : A.bondDim f.val = B.bondDim f.val)
+    (Z : GL (Fin (B.bondDim f.val)) ℂ)
+    (hid : ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) R)
       (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := torusGraph width height) A R f M σ τ =
         regionInsertedCoeff (G := torusGraph width height) B R f
-          ((Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+          ((Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
               Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) M *
-            (↑Z⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ)
-    (hE' : A.bondDim (boundaryEdgeMap (translate a b) R f).1 =
-        B.bondDim (boundaryEdgeMap (translate a b) R f).1)
-    (Z' : GL (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).1)) ℂ)
+            (↑Z⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ)
+    (hE' : A.bondDim (boundaryEdgeMap (translate a b) R f).val =
+        B.bondDim (boundaryEdgeMap (translate a b) R f).val)
+    (Z' : GL (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).val)) ℂ)
     (hZ' : Z' = glReindex (bondDim_boundaryEdgeMap_translate hB a b R f).symm Z)
-    (M' : Matrix (Fin (A.bondDim (boundaryEdgeMap (translate a b) R f).1))
-      (Fin (A.bondDim (boundaryEdgeMap (translate a b) R f).1)) ℂ)
+    (M' : Matrix (Fin (A.bondDim (boundaryEdgeMap (translate a b) R f).val))
+      (Fin (A.bondDim (boundaryEdgeMap (translate a b) R f).val)) ℂ)
     (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) R)
     (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := torusGraph width height) A
@@ -114,20 +114,20 @@ theorem regionInsertedCoeff_translate_coeffIdentity_conj
           (regionPhysicalConfigMap (translate a b) (Finset.univ \ R) τ)) =
       regionInsertedCoeff (G := torusGraph width height) B
         (Region.map (translate a b) R) (boundaryEdgeMap (translate a b) R f)
-        ((Z' : Matrix (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).1))
-              (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).1)) ℂ) *
+        ((Z' : Matrix (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).val))
+              (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).val)) ℂ) *
             Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE') M' *
-          (↑Z'⁻¹ : Matrix (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).1))
-              (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).1)) ℂ))
+          (↑Z'⁻¹ : Matrix (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).val))
+              (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).val)) ℂ))
         (regionPhysicalConfigMap (translate a b) R σ)
         (regionPhysicalConfigCongr (d := d) (Region_map_compl (translate a b) R)
           (regionPhysicalConfigMap (translate a b) (Finset.univ \ R) τ)) := by
   -- The conjugation transfer map at the reference edge.
-  set g : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ →
-      Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ :=
-    fun M => (Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+  set g : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ →
+      Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ :=
+    fun M => (Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
         Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) M *
-      (↑Z⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) with hg
+      (↑Z⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) with hg
   -- Substitute the transported gauge.
   subst hZ'
   -- Transport the bare coefficient identity with this transfer map.
@@ -214,24 +214,24 @@ noncomputable def edgeCoeffIdentityWitness_translate
     (a : ZMod width) (b : ZMod height) (R : Finset (TorusVertex width height))
     (f : {f : Edge (torusGraph width height) //
       ManyBody.IsRegionBoundaryEdge (G := torusGraph width height) R f})
-    (hE : A.bondDim f.1 = B.bondDim f.1)
-    (Z : GL (Fin (B.bondDim f.1)) ℂ)
+    (hE : A.bondDim f.val = B.bondDim f.val)
+    (Z : GL (Fin (B.bondDim f.val)) ℂ)
     (hposB : ∀ g : Edge (torusGraph width height), 0 < B.bondDim g)
     (hRB : RegionBlockedTensorInjective (G := torusGraph width height) B R)
     (hCB : RegionBlockedTensorInjective (G := torusGraph width height) B (Finset.univ \ R))
-    (hid : ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (hid : ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) R)
       (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := torusGraph width height) A R f M σ τ =
         regionInsertedCoeff (G := torusGraph width height) B R f
-          ((Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+          ((Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
               Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) M *
-            (↑Z⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ)
-    (X : GL (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).1)) ℂ)
-    (hEX : A.bondDim (boundaryEdgeMap (translate a b) R f).1 =
-      B.bondDim (boundaryEdgeMap (translate a b) R f).1)
-    (hidX : ∀ (M : Matrix (Fin (A.bondDim (boundaryEdgeMap (translate a b) R f).1))
-        (Fin (A.bondDim (boundaryEdgeMap (translate a b) R f).1)) ℂ)
+            (↑Z⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ)
+    (X : GL (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).val)) ℂ)
+    (hEX : A.bondDim (boundaryEdgeMap (translate a b) R f).val =
+      B.bondDim (boundaryEdgeMap (translate a b) R f).val)
+    (hidX : ∀ (M : Matrix (Fin (A.bondDim (boundaryEdgeMap (translate a b) R f).val))
+        (Fin (A.bondDim (boundaryEdgeMap (translate a b) R f).val)) ℂ)
       (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d)
         (Region.map (translate a b) R))
       (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d)
@@ -240,15 +240,15 @@ noncomputable def edgeCoeffIdentityWitness_translate
           (boundaryEdgeMap (translate a b) R f) M σ τ =
         regionInsertedCoeff (G := torusGraph width height) B (Region.map (translate a b) R)
           (boundaryEdgeMap (translate a b) R f)
-          ((X : Matrix (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).1))
-                (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).1)) ℂ) *
+          ((X : Matrix (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).val))
+                (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).val)) ℂ) *
               Matrix.reindexAlgEquiv ℂ ℂ (finCongr hEX) M *
-            (↑X⁻¹ : Matrix (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).1))
-                (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).1)) ℂ)) σ τ) :
-    EdgeCoeffIdentityWitness A B (boundaryEdgeMap (translate a b) R f).1 X
+            (↑X⁻¹ : Matrix (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).val))
+                (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).val)) ℂ)) σ τ) :
+    EdgeCoeffIdentityWitness A B (boundaryEdgeMap (translate a b) R f).val X
       (glReindex (bondDim_boundaryEdgeMap_translate hB a b R f).symm Z) hEX where
   region := Region.map (translate a b) R
-  isBoundary := (boundaryEdgeMap (translate a b) R f).2
+  isBoundary := (boundaryEdgeMap (translate a b) R f).property
   hRB := regionBlockedTensorInjective_translate hB a b R hRB
   hCB := by
     rw [show Finset.univ \ Region.map (translate a b) R =

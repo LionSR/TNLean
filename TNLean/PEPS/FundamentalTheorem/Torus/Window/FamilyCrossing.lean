@@ -79,7 +79,7 @@ Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
 theorem referenceEdge_leftEndpoint_mem_staircaseWindow {L K a b j : ℕ}
     (hL : 0 < L) (hK : 0 < K)
     (haw : a + 2 * L ≤ width) (hyh : 2 * K ≤ height) :
-    (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K).1.1 ∈
+    (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K).val.1 ∈
         staircaseWindow ((a : ZMod width), (b : ZMod height)) L K j ↔ 1 ≤ j := by
   -- The reference edge avoids wraparound, so its ordered endpoints are explicit.
   have hp1lt :
@@ -118,7 +118,7 @@ Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
 theorem referenceEdge_rightEndpoint_mem_staircaseWindow {L K a b j : ℕ}
     (hL : 0 < L) (hK : 0 < K)
     (haw : a + 2 * L ≤ width) (hyh : 2 * K ≤ height) :
-    (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K).1.2 ∈
+    (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K).val.2 ∈
         staircaseWindow ((a : ZMod width), (b : ZMod height)) L K j ↔ j < L := by
   have hp1lt :
       ((a : ZMod width) + ((L - 1 : ℕ) : ZMod width)).val + 1 < width := by
@@ -190,9 +190,9 @@ Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
 theorem referenceEdge_endpoints_mem_staircaseWindow_of_interior {L K a b j : ℕ}
     (hL : 0 < L) (hK : 0 < K)
     (haw : a + 2 * L ≤ width) (hyh : 2 * K ≤ height) (h1 : 1 ≤ j) (h2 : j < L) :
-    (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K).1.1 ∈
+    (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K).val.1 ∈
         staircaseWindow ((a : ZMod width), (b : ZMod height)) L K j ∧
-      (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K).1.2 ∈
+      (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K).val.2 ∈
         staircaseWindow ((a : ZMod width), (b : ZMod height)) L K j :=
   ⟨(referenceEdge_leftEndpoint_mem_staircaseWindow (width := width) (height := height)
       (b := b) (j := j) hL hK haw hyh).mpr h1,

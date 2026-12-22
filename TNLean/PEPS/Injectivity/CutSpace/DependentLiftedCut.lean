@@ -29,11 +29,11 @@ variable {Vertex Edge : Type*}
 
 /-- Physical configurations on sites outside the selected region. -/
 abbrev OutsidePhysicalConfig (R : Finset Vertex) (Phys : Vertex → Type*) :=
-  (v : {v // v ∉ R}) → Phys v.1
+  (v : {v // v ∉ R}) → Phys v.val
 
 /-- Retain all outside physical coordinates as one joint configuration. -/
 def outsidePhysicalRestriction {Phys : Vertex → Type*} (R : Finset Vertex)
-    (σ : (v : Vertex) → Phys v) : OutsidePhysicalConfig R Phys := fun v ↦ σ v.1
+    (σ : (v : Vertex) → Phys v) : OutsidePhysicalConfig R Phys := fun v ↦ σ v.val
 
 variable [Fintype Vertex] [Fintype Edge] [DecidableEq Vertex] [DecidableEq Edge]
 variable (tail head : Edge → Vertex) (D : Edge → Type*)
@@ -90,10 +90,10 @@ theorem outsidePhysicalRestriction_update (R : Finset Vertex)
     {v : Vertex} (hv : v ∈ R) (σ : (v : Vertex) → Phys v) (s : Phys v) :
     outsidePhysicalRestriction R (Function.update σ v s) = outsidePhysicalRestriction R σ := by
   funext w
-  change Function.update σ v s w.1 = σ w.1
-  have hn : w.1 ≠ v := by
+  change Function.update σ v s w.val = σ w.val
+  have hn : w.val ≠ v := by
     intro h
-    apply w.2
+    apply w.property
     simpa only [h] using hv
   exact Function.update_of_ne hn _ _
 
@@ -162,7 +162,7 @@ theorem iInf_liftedCutSpace_le_range_product [∀ v, Finite (Phys v)]
   intro v σ
   change (fun s ↦ ψ (Function.update σ v s)) ∈
     LinearMap.range (Matrix.toLin' (LinearMap.toMatrix' (localSiteMap tail head D A v)))
-  rw [Matrix.toLin'_toMatrix']
+  rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
   rcases hcover v with ⟨i, hv⟩ | hv
   · exact slice_mem_range_of_mem_liftedCutSpace tail head D A (R i) (C i)
       ((Submodule.mem_iInf _).mp hψ i) hv σ
@@ -173,8 +173,8 @@ theorem iInf_liftedCutSpace_le_range_product [∀ v, Finite (Phys v)]
 boundary, provided that every outside incidence belongs to a cut edge. -/
 def outsideCutLocalConfig (R : Finset Vertex) (C : Finset Edge)
     (hcut : ∀ p : Endpoint Edge, endpointVertex tail head p ∉ R → p.1 ∈ C)
-    (η : CutConfig C D) (v : {v // v ∉ R}) : LocalConfig tail head D v.1 :=
-  fun p ↦ η (⟨p.1.1, hcut p.1 (by simpa only [p.2] using v.2)⟩, p.1.2)
+    (η : CutConfig C D) (v : {v // v ∉ R}) : LocalConfig tail head D v.val :=
+  fun p ↦ η (⟨p.val.1, hcut p.val (by simpa only [p.property] using v.property)⟩, p.val.2)
 
 omit [Fintype Vertex] [Fintype Edge] [DecidableEq Vertex] [DecidableEq Edge]
     [∀ e, Fintype (D e)] [∀ e, DecidableEq (D e)] in
@@ -184,7 +184,7 @@ configuration recovers its original local labels. -/
     (hcut : ∀ p : Endpoint Edge, endpointVertex tail head p ∉ R → p.1 ∈ C)
     (β : EndpointConfig D) (v : {v // v ∉ R}) :
     outsideCutLocalConfig tail head D R C hcut (cutRestriction D C β) v =
-      endpointSiteEquiv tail head D β v.1 := rfl
+      endpointSiteEquiv tail head D β v.val := rfl
 
 omit [DecidableEq Vertex] in
 /-- Contracting the outside site tensors into the joint boundary expresses
@@ -197,7 +197,7 @@ theorem cutSpace_le_liftedCutSpace
   classical
   rintro _ ⟨M, rfl⟩
   refine ⟨fun η ↦ M η.1 * ∏ v : {v // v ∉ R},
-    A v.1 (outsideCutLocalConfig tail head D R C hcut η.1 v) (η.2 v), ?_⟩
+    A v.val (outsideCutLocalConfig tail head D R C hcut η.1 v) (η.2 v), ?_⟩
   funext σ
   simp only [liftedCutMap_apply, liftedCutCoeff, cutMap_apply, cutCoeff,
     outsideCutLocalConfig_restriction, outsidePhysicalRestriction]

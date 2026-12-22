@@ -214,6 +214,19 @@ theorem exists_aklv_chebyshev_filter {L q a s : ℕ}
   rw [← hmap] at hrank
   exact ⟨p, hdegree, hp0, hfix, herror, hrank, horth⟩
 
+/-- Shortening a window of length at least six by two sites at most doubles the number of windows
+that fit, up to one. -/
+theorem shorter_window_div_le {s ell : ℕ} (hs : 6 ≤ s) :
+    ell / (s - 2) ≤ 2 * (ell / s) + 1 := by
+  have hrem : ell < (ell / s + 1) * s :=
+    (Nat.div_lt_iff_lt_mul (by omega : 0 < s)).mp (Nat.lt_succ_self (ell / s))
+  have hs' : s ≤ 2 * (s - 2) := by omega
+  have hmul : (ell / s + 1) * s ≤ (2 * (ell / s) + 2) * (s - 2) := by
+    nlinarith [Nat.mul_le_mul_left (ell / s + 1) hs']
+  have hdiv : ell / (s - 2) < 2 * (ell / s) + 2 :=
+    (Nat.div_lt_iff_lt_mul (by omega : 0 < s - 2)).mpr (hrem.trans_le hmul)
+  omega
+
 end TNLean.MPS.AreaLaw
 
 end

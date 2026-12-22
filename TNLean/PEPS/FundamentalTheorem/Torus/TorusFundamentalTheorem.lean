@@ -84,10 +84,10 @@ theorem lambda_pow_card_torus_eq_one [Fact (1 < width)] [Fact (1 < height)]
     (hbd : A.bondDim = B.bondDim)
     (lam : ℂ)
     (hPV : ∀ (v : TorusVertex width height)
-      (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.1))
+      (η : (ie : IncidentEdge (torusGraph width height) v) → Fin (A.bondDim ie.val))
       (σ : Fin d),
       A.component v η σ =
-        lam * gaugeVertex B Z v (fun ie => Fin.cast (congr_fun hbd ie.1) (η ie)) σ) :
+        lam * gaugeVertex B Z v (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie)) σ) :
     lam ^ (width * height) = 1 := by
   have hprod := prod_perVertexScalar_eq_one_of_regionInjective A B R hRA hCA hpos hAB Z hbd
     (fun _ => lam) hPV

@@ -91,22 +91,22 @@ theorem directRepainting_hasSourceBoundedChange {K₀ ε₀ ν a D : ℝ}
     (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hm : IsDirectRepaintingRatio K₀ ε₀ ν)
     (hL : 2 ≤ L) (hkL : L ≤ 2 ^ k) (hΩ : ‖Ω‖ = 1)
     (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-    (R₀ R : RepaintedSquare k) (hK : (2 : ℝ) ^ (R.1.1 : ℕ) ≤ K₀ * (D * Real.log L))
+    (R₀ R : RepaintedSquare k) (hK : (2 : ℝ) ^ (R.val.1 : ℕ) ≤ K₀ * (D * Real.log L))
     (done : Set (ℤ × ℤ)) {C' c' : ℕ} (hC : C ≤ C') (hC' : 1 ≤ C') (hcc : c ≤ c')
     (Fs : List (Frame (cellCenterPos L) q (ProtocolParty k))) :
     HasSourceBoundedChange Ω
-      (levelFrame P rank R₀ R.1.1 done
-        (fun _ => holeRadius ε₀ ((2 : ℝ) ^ (R.1.1 : ℕ)) (D * Real.log L))
+      (levelFrame P rank R₀ R.val.1 done
+        (fun _ => holeRadius ε₀ ((2 : ℝ) ^ (R.val.1 : ℕ)) (D * Real.log L))
         (hc.holeRadius_bounds hL (by positivity)) :: Fs)
-      (levelFrame P rank R₀ R.1.1 (insert R.1.index done)
-        (fun _ => holeRadius ε₀ ((2 : ℝ) ^ (R.1.1 : ℕ)) (D * Real.log L))
+      (levelFrame P rank R₀ R.val.1 (insert R.val.index done)
+        (fun _ => holeRadius ε₀ ((2 : ℝ) ^ (R.val.1 : ℕ)) (D * Real.log L))
         (hc.holeRadius_bounds hL (by positivity)) :: Fs)
-      (EuclideanSpace.single (fun _ ↦ ()) 1) {p | EventUses (.inl R.1) p}
+      (EuclideanSpace.single (fun _ ↦ ()) 1) {p | EventUses (.inl R.val) p}
         (2 * protocolPatchBound ε₀ ν)
       (rewriteGateBound C' c' (protocolPatchBound ε₀ ν) L) (2 * protocolPatchBound ε₀ ν)
       ((2 * protocolPatchBound ε₀ ν + 1) * ((L : ℝ) ^ 20)⁻¹) := by
-  have hρ := hc.holeRadius_bounds hL (n := (2 : ℝ) ^ (R.1.1 : ℕ)) (by positivity)
-  set n : ℝ := (2 : ℝ) ^ (R.1.1 : ℕ) with hn_def
+  have hρ := hc.holeRadius_bounds hL (n := (2 : ℝ) ^ (R.val.1 : ℕ)) (by positivity)
+  set n : ℝ := (2 : ℝ) ^ (R.val.1 : ℕ) with hn_def
   set t := D * Real.log L with ht_def
   have hℓ : 0 < Real.log L := Real.log_pos (by exact_mod_cast hL)
   have hs := hc.protocolSeparations hℓ
@@ -115,7 +115,7 @@ theorem directRepainting_hasSourceBoundedChange {K₀ ε₀ ν a D : ℝ}
     have := holeRadius_le_mul (n := n) (t := t) hc.ε₀_pos.le
     have := hc.ε₀_lt
     nlinarith
-  have hdisj : ∀ d : Set (ℤ × ℤ), ((levelVertices k R.1.1 d : Finset (ℝ × ℝ)) :
+  have hdisj : ∀ d : Set (ℤ × ℤ), ((levelVertices k R.val.1 d : Finset (ℝ × ℝ)) :
       Set (ℝ × ℝ)).Pairwise fun z z' =>
         Disjoint (suppliedPatch P _ hρ z).outer (suppliedPatch P _ hρ z').outer :=
     fun d => pairwise_disjoint_levelHoles P hρ (fun _ => le_rfl) h4
@@ -126,13 +126,14 @@ theorem directRepainting_hasSourceBoundedChange {K₀ ε₀ ν a D : ℝ}
   obtain ⟨hcH, hεH, -⟩ := suppliedPatch_data hρ P hΩ hL hC hC' hcc
   obtain ⟨hcP, hεP, -⟩ := suppliedPatch_data hu P hΩ hL hC hC' hcc
   rw [levelFrame_eq P rank R₀ (hdisj done), levelFrame_eq P rank R₀ (hdisj _),
-    guideFrame_levelLabels_labelParty_eq hkL R.2 (isDisplacedReading_levelGuide _ done) R₀ R
+    guideFrame_levelLabels_labelParty_eq hkL R.property (isDisplacedReading_levelGuide _ done) R₀ R
       rank (fun z hz => mem_levelVertices.1 hz) _ (hdisj done),
-    guideFrame_levelLabels_labelParty_eq hkL R.2 (isDisplacedReading_levelGuide _ _) R₀ R rank
+    guideFrame_levelLabels_labelParty_eq hkL R.property (isDisplacedReading_levelGuide _ _)
+      R₀ R rank
       (fun z hz => mem_levelVertices.1 hz) _ (hdisj _)]
   obtain ⟨w, hw, hws⟩ := directRepainting_isBoundedChange hc hm hL hn hK
     isGenericDisplacement_one_one R done (isDisplacedReading_levelGuide _ done)
-    (isDisplacedReading_levelGuide _ (insert R.1.index done)) rank
+    (isDisplacedReading_levelGuide _ (insert R.val.index done)) rank
     (fun z hz => mem_levelVertices.1 hz) (fun z hz => mem_levelVertices.1 hz)
     (fun z _ hz => mem_levelVertices.2 hz) (fun z _ hz => mem_levelVertices.2 hz)
     (fun z hz => by rw [mem_levelVertices, mem_levelVertices,

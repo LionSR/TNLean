@@ -141,7 +141,7 @@ theorem ker_hamiltonian_parentRingInteraction_threeLetterTensor_eq_span {ζ : �
     groundSpace_hamiltonian_parentRingInteraction_eq_map_ker,
     ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) (by omega),
     chainGroundSpace_seven_threeLetterTensor_eq_mpvSubmodule hζ (by omega),
-    mpvSubmodule, Submodule.map_span, Set.image_singleton, LinearEquiv.coe_coe, hstate]
+    mpvSubmodule, Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap, hstate]
 
 /-- The main-sector periodic parent Hamiltonian has zero kernel at length seven. -/
 theorem ker_hamiltonian_parentRingInteraction_threeLetterTensor_seven_eq_bot {ζ : ℂ}

@@ -489,6 +489,27 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
       rfl
     rw [hψ0, Matrix.mulVec_zero]
 
+/-- A tensor of bond dimension zero has zero ground-space projections. -/
+private theorem groundSpaceProjectionMatrix_eq_zero_of_bondDim_eq_zero {d D : ℕ}
+    (T : MPSTensor d D) (hD : D = 0) (n : ℕ) : groundSpaceProjectionMatrix T n = 0 := by
+  subst hD
+  have hGS0 : groundSpace T n = ⊥ := by
+    rw [eq_bot_iff]
+    intro f ⟨Z, hZ⟩
+    rw [Submodule.mem_bot]
+    funext σ
+    rw [← hZ, groundSpaceMap_apply]
+    simp [Subsingleton.elim Z 0]
+  have hmap : ((groundSpace T n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) = ⊥ := by
+    rw [hGS0, Submodule.map_bot]
+  apply (Matrix.toEuclideanCLM (n := Cfg d n) (𝕜 := ℂ)).injective
+  change Matrix.toEuclideanCLM (n := Cfg d n) (𝕜 := ℂ) (groundSpaceProjectionMatrix T n) =
+    Matrix.toEuclideanCLM (n := Cfg d n) (𝕜 := ℂ) 0
+  rw [groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply, map_zero]
+  refine ContinuousLinearMap.ext fun x => ?_
+  exact (Submodule.mem_bot ℂ).mp (hmap ▸ Submodule.starProjection_apply_mem
+    ((groundSpace T n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) x)
+
 /-- Main diagonal-support reduction: for any raw tensor
 $T : \operatorname{Fin} d \to M_k(\mathbb{C})$ and any translation-invariant quasi-local state
 $\omega$ supported in $G_T(n)$ for all $n$, there exists a nonempty finite family of
@@ -515,14 +536,14 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
   let nz := {j : Fin m // ∃ s, B j s ≠ 0}
   let r := Fintype.card nz
   let e : Fin r ≃ nz := (Fintype.equivFin nz).symm
-  let bdim : Fin r → ℕ := fun j => dim (e j).1
-  have hbdimPos : ∀ j, 0 < bdim j := fun j => hdim (e j).1
+  let bdim : Fin r → ℕ := fun j => dim (e j).val
+  have hbdimPos : ∀ j, 0 < bdim j := fun j => hdim (e j).val
   let : ∀ j, NeZero (bdim j) := fun j => ⟨Nat.ne_of_gt (hbdimPos j)⟩
   have hbdimSum : (∑ j, bdim j) ≤ k := by
     rw [← hsum_dim]
     calc
-      (∑ j : Fin r, dim (e j).1) = ∑ x : nz, dim x.1 :=
-        Fintype.sum_equiv e (fun j => dim (e j).1) (fun x => dim x.1) (fun _ => rfl)
+      (∑ j : Fin r, dim (e j).val) = ∑ x : nz, dim x.val :=
+        Fintype.sum_equiv e (fun j => dim (e j).val) (fun x => dim x.val) (fun _ => rfl)
       _ = ∑ j ∈ Finset.univ.filter (fun j : Fin m => ∃ s, B j s ≠ 0), dim j := by
         symm
         exact Finset.sum_subtype (Finset.univ.filter (fun j : Fin m => ∃ s, B j s ≠ 0))
@@ -530,9 +551,9 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
       _ ≤ ∑ j : Fin m, dim j :=
         Finset.sum_le_univ_sum_of_nonneg fun _ => Nat.zero_le _
   choose C ζ per hζ hGauge _hmpv hPer using fun j : Fin r =>
-    exists_leftCanonical_periodic_scale_of_irreducible (D := bdim j) (hirr (e j).1) (e j).2
+    exists_leftCanonical_periodic_scale_of_irreducible (D := bdim j) (hirr (e j).val) (e j).property
   let Ddiag := toTensorFromBlocks (μ := fun _ => 1) C
-  have hGS_le (j : Fin r) (R : ℕ) : groundSpace (B (e j).1) R ≤ groundSpace Ddiag R := by
+  have hGS_le (j : Fin r) (R : ℕ) : groundSpace (B (e j).val) R ≤ groundSpace Ddiag R := by
     rw [groundSpace_eq_of_gaugeEquiv_smul (hζ j) (hGauge j) R]
     intro f hf
     have hmap := map_groundSpace_block_le_toTensorFromBlocks (fun _ => 1) C
@@ -680,27 +701,8 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
   have hrPos : 0 < r := by
     by_contra hr0
     have hr_eq : r = 0 := Nat.eq_zero_of_not_pos hr0
-    have hGS0 : groundSpace Ddiag 1 = ⊥ := by
-      rw [eq_bot_iff]
-      intro f ⟨Z, hZ⟩
-      rw [Submodule.mem_bot]
-      funext σ
-      rw [← hZ, groundSpaceMap_apply]
-      have hD0 : (∑ j : Fin r, bdim j) = 0 := by simp [hr_eq]
-      have hZ0 : Z = 0 := by
-        ext a b
-        exact False.elim (Nat.not_lt_zero a.val (hD0 ▸ a.isLt))
-      simp [hZ0]
-    have hP0 : groundSpaceProjectionMatrix Ddiag 1 = 0 := by
-      have hmap : ((groundSpace Ddiag 1).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) = ⊥ := by
-        rw [hGS0, Submodule.map_bot]
-      apply (Matrix.toEuclideanCLM (n := Cfg d 1) (𝕜 := ℂ)).injective
-      change Matrix.toEuclideanCLM (n := Cfg d 1) (𝕜 := ℂ) (groundSpaceProjectionMatrix Ddiag 1) =
-        Matrix.toEuclideanCLM (n := Cfg d 1) (𝕜 := ℂ) 0
-      rw [groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply, map_zero]
-      refine ContinuousLinearMap.ext fun x => ?_
-      exact (Submodule.mem_bot ℂ).mp (hmap ▸ Submodule.starProjection_apply_mem
-        ((groundSpace Ddiag 1).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) x)
+    have hP0 : groundSpaceProjectionMatrix Ddiag 1 = 0 :=
+      groundSpaceProjectionMatrix_eq_zero_of_bondDim_eq_zero Ddiag (by simp [hr_eq]) 1
     have h1 := hSuppDiag 0 1 Nat.one_pos
     rw [hP0, map_zero, map_zero] at h1
     exact zero_ne_one h1

@@ -93,12 +93,6 @@ private theorem graph_labels_one {G : Type*} [Group G] :
   unfold torusGraphRegularLabels
   cases he : torusEdgeEquiv.symm f <;> simp
 
-private theorem incident_ofAdj_iff (R : Finset X) {a b : X} (h : (Γₜ).Adj a b) :
-    IsRegionIncidentEdge R (ManyBody.Edge.ofAdj h) ↔ a ∈ R ∨ b ∈ R := by
-  rcases ManyBody.Edge.ofAdj_endpoints h with h | h
-  · simp only [IsRegionIncidentEdge, h.1, h.2]
-  · simp only [IsRegionIncidentEdge, h.1, h.2, or_comm]
-
 section ClosedFluxDensity
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
@@ -218,14 +212,14 @@ private theorem graph_labels_incident (R : Finset X) (t : TorusBondLabels width 
   rcases z with v | v
   · change torusGraphRegularLabels t.1 t.2 (torusRightEdge v) = 1
     have hi : v ∈ R ∨ (v.1 + 1, v.2) ∈ R :=
-      (incident_ofAdj_iff R (torusGraph_adj_right v.1 v.2)).mp hf
+      (incident_ofAdj R (torusGraph_adj_right v.1 v.2)).mp hf
     unfold torusGraphRegularLabels
     rw [show torusEdgeEquiv.symm (torusRightEdge v) = Sum.inl v from
       torusEdgeEquiv.symm_apply_apply (Sum.inl v)]
     simp only [(ht v).1 hi, inv_one, ite_self]
   · change torusGraphRegularLabels t.1 t.2 (torusUpEdge v) = 1
     have hi : v ∈ R ∨ (v.1, v.2 + 1) ∈ R :=
-      (incident_ofAdj_iff R (torusGraph_adj_up v.1 v.2)).mp hf
+      (incident_ofAdj R (torusGraph_adj_up v.1 v.2)).mp hf
     unfold torusGraphRegularLabels
     rw [show torusEdgeEquiv.symm (torusUpEdge v) = Sum.inr v from
       torusEdgeEquiv.symm_apply_apply (Sum.inr v)]
@@ -485,7 +479,7 @@ private theorem incident_labels_one (R : Finset X) {a b : X} (p : TorusDualPath 
   rcases z with v | v
   · change torusGraphRegularLabels (torusDualFluxLabels g p).1
       (torusDualFluxLabels g p).2 (torusRightEdge v) = 1
-    have hi := (incident_ofAdj_iff R (torusGraph_adj_right v.1 v.2)).mp hf
+    have hi := (incident_ofAdj R (torusGraph_adj_right v.1 v.2)).mp hf
     have he := (hz v).1 hi
     unfold torusGraphRegularLabels
     rw [show torusEdgeEquiv.symm (torusRightEdge v) = Sum.inl v from
@@ -493,7 +487,7 @@ private theorem incident_labels_one (R : Finset X) {a b : X} (p : TorusDualPath 
     simp only [torusDualFluxLabels, torusFluxPowerLabels, he, zpow_zero, inv_one, ite_self]
   · change torusGraphRegularLabels (torusDualFluxLabels g p).1
       (torusDualFluxLabels g p).2 (torusUpEdge v) = 1
-    have hi := (incident_ofAdj_iff R (torusGraph_adj_up v.1 v.2)).mp hf
+    have hi := (incident_ofAdj R (torusGraph_adj_up v.1 v.2)).mp hf
     have he := (hz v).2 hi
     unfold torusGraphRegularLabels
     rw [show torusEdgeEquiv.symm (torusUpEdge v) = Sum.inr v from

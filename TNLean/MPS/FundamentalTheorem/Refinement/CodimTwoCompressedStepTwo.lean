@@ -52,7 +52,7 @@ theorem finrank_outer_add_compl_le {p q : ℕ}
   have hSupQC : Q₁ ⊔ C = Q₂ := le_antisymm (sup_le hQ hCle) fun x hx2 => by
     obtain ⟨u, hu1, v, hvC, huv⟩ :=
       Submodule.mem_sup.mp (hC'.sup_eq_top ▸ Submodule.mem_top (x := (⟨x, hx2⟩ : Q₂)))
-    exact Submodule.mem_sup.mpr ⟨u.1, hu1, v.1, ⟨v, hvC, rfl⟩, congrArg Subtype.val huv⟩
+    exact Submodule.mem_sup.mpr ⟨u.val, hu1, v.val, ⟨v, hvC, rfl⟩, congrArg Subtype.val huv⟩
   have hCdim : finrank ℂ C = finrank ℂ Q₂ - finrank ℂ Q₁ := by
     have hs := Submodule.finrank_sup_add_finrank_inf_eq Q₁ C
     rw [hSupQC, hDisjQC, finrank_bot, add_zero] at hs; exact Nat.eq_sub_of_add_eq' hs.symm
@@ -68,8 +68,8 @@ theorem finrank_outer_add_compl_le {p q : ℕ}
     exact Submodule.sum_mem U fun j _ => h1 _ (hZ j) (Pi.single j 1)
   have hAdim : finrank ℂ A = q * finrank ℂ Q₁ := by
     let e : A ≃ₗ[ℂ] (Fin q → Q₁) :=
-      ⟨⟨⟨fun Z j => ⟨fun i => Z.1 i j, Z.2 j⟩, fun _ _ => rfl⟩, fun _ _ => rfl⟩,
-       fun f => ⟨Matrix.of fun i j => (f j).1 i, fun j => (f j).2⟩,
+      ⟨⟨⟨fun Z j => ⟨fun i => Z.val i j, Z.property j⟩, fun _ _ => rfl⟩, fun _ _ => rfl⟩,
+       fun f => ⟨Matrix.of fun i j => (f j).val i, fun j => (f j).property⟩,
        fun Z => Subtype.ext (Matrix.ext fun _ _ => rfl), fun _ => funext fun _ => Subtype.ext rfl⟩
     rw [e.finrank_eq, Module.finrank_pi_fintype, Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, smul_eq_mul]
@@ -108,12 +108,12 @@ theorem finrank_outer_add_compl_le {p q : ℕ}
         Matrix.of_apply, smul_eq_mul, Finset.sum_apply, Pi.smul_apply, Finset.sum_mul]
       exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
     change (fun i => (φ c) i j) ∈ C
-    rw [hEq]; exact Submodule.sum_mem C fun a _ => C.smul_mem _ (bC a).2
+    rw [hEq]; exact Submodule.sum_mem C fun a _ => C.smul_mem _ (bC a).property
   have hφLeU : range φ ≤ U := by
     rintro _ ⟨c, rfl⟩
     dsimp only [φ, LinearMap.coe_mk, AddHom.coe_mk]
     exact Submodule.sum_mem U fun a _ => Submodule.sum_mem U fun b _ =>
-      U.smul_mem _ (h2 _ (hCle (bC a).2) _ (bV b).2)
+      U.smul_mem _ (h2 _ (hCle (bC a).property) _ (bV b).property)
   have hDisjAB : A ⊓ range φ = ⊥ := (Submodule.eq_bot_iff _).mpr fun Z ⟨hZA, hZφ⟩ =>
     Matrix.ext fun i j => by
       have hcol : (fun k => Z k j) ∈ Q₁ ⊓ C := ⟨hZA j, hφLeB hZφ j⟩
@@ -139,7 +139,7 @@ private theorem finrank_le_mul_add_mul_of_sq_one_codimTwo {m : ℕ}
   have hqZero (M : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ) (hM : M ∈ S) {i : Fin (m + 2)}
       (hi : i ≠ idxE m) : M i (idxW m) = 0 := by
     rcases (by omega : (i : ℕ) < m ∨ (i : ℕ) = m ∨ (i : ℕ) = m + 1) with h1 | h2 | h3
-    · rw [show i = castM ⟨i.1, h1⟩ from Fin.ext rfl]; exact congrFun (ha0 M hM) ⟨i.1, h1⟩
+    · rw [show i = castM ⟨i.val, h1⟩ from Fin.ext rfl]; exact congrFun (ha0 M hM) ⟨i.val, h1⟩
     · rw [show i = idxW m from Fin.ext h2]; exact hc0 M hM
     · exact absurd (Fin.ext h3) hi
   have hMulW (X M : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ) (hM : M ∈ S) (i : Fin (m + 2)) :
@@ -161,16 +161,17 @@ private theorem finrank_le_mul_add_mul_of_sq_one_codimTwo {m : ℕ}
   have hP0inj : Function.Injective ((c2pLM m).comp K0.subtype) := fun A B hAB =>
     Subtype.ext <| Matrix.ext fun i j => by
       rcases (by omega : (j : ℕ) < m ∨ (j : ℕ) = m ∨ (j : ℕ) = m + 1) with h1 | h2 | h3
-      · rw [show j = castM ⟨j.1, h1⟩ from Fin.ext rfl]
+      · rw [show j = castM ⟨j.val, h1⟩ from Fin.ext rfl]
         by_cases hiW : i = idxW m
         · subst hiW
-          exact (congrFun (mem_ker.mp A.2.1.2) ⟨j.1, h1⟩).trans
-            (congrFun (mem_ker.mp B.2.1.2) ⟨j.1, h1⟩).symm
-        · rw [hStd.zero_left_ne_W (hKS A.2.1.1) hiW, hStd.zero_left_ne_W (hKS B.2.1.1) hiW]
+          exact (congrFun (mem_ker.mp A.property.1.2) ⟨j.val, h1⟩).trans
+            (congrFun (mem_ker.mp B.property.1.2) ⟨j.val, h1⟩).symm
+        · rw [hStd.zero_left_ne_W (hKS A.property.1.1) hiW, hStd.zero_left_ne_W
+            (hKS B.property.1.1) hiW]
       · rw [show j = idxW m from Fin.ext h2]
         by_cases hiE : i = idxE m
-        · subst hiE; exact (mem_ker.mp A.2.2).trans (mem_ker.mp B.2.2).symm
-        · rw [hqZero A.1 (hKS A.2.1.1) hiE, hqZero B.1 (hKS B.2.1.1) hiE]
+        · subst hiE; exact (mem_ker.mp A.property.2).trans (mem_ker.mp B.property.2).symm
+        · rw [hqZero A.val (hKS A.property.1.1) hiE, hqZero B.val (hKS B.property.1.1) hiE]
       · exact (show j = idxE m from Fin.ext h3) ▸ congrFun hAB i
   have hP0dim : finrank ℂ K0 = finrank ℂ (K0.map (c2pLM m)) := by
     rw [← show range ((c2pLM m).comp K0.subtype) = K0.map (c2pLM m) by
@@ -183,8 +184,8 @@ private theorem finrank_le_mul_add_mul_of_sq_one_codimTwo {m : ℕ}
     · have hMulInj : Function.Injective ((LinearMap.mulRight ℂ Mf).comp K0.subtype) :=
         fun A B hAB => hP0inj <| funext fun i => by
           have h := congrFun (congrFun hAB i) (idxW m)
-          change (A.1 * Mf) i (idxW m) = (B.1 * Mf) i (idxW m) at h
-          rw [hMulW A.1 Mf hMfS i, hMulW B.1 Mf hMfS i, hMf1, mul_one, mul_one] at h; exact h
+          change (A.val * Mf) i (idxW m) = (B.val * Mf) i (idxW m) at h
+          rw [hMulW A.val Mf hMfS i, hMulW B.val Mf hMfS i, hMf1, mul_one, mul_one] at h; exact h
       have hMulLe : K0.map (LinearMap.mulRight ℂ Mf) ≤ (T ⊓ ker (c2piL m) : Submodule ℂ _) := by
         rintro _ ⟨N, hN0, rfl⟩
         refine ⟨mem_sup_right (mul_mem_mul hN0.1.1 hMfS), mem_ker.mpr ?_⟩
@@ -266,7 +267,7 @@ theorem finrank_le_mul_add_mul_of_codimTwoStd {m : ℕ} (hm : 2 ≤ m)
         (Submodule.finrank_eq_zero.mp h0 ▸ mem_map_of_mem hMfS)
       simpa [hMf1'] using congrFun h (idxE m))
   by_cases hSq1 : finrank ℂ (S.map (c2qLM m)) = 1
-  · let u : Fin (m + 1) → ℂ := fun i => Mf ⟨i.1, by omega⟩ (idxW m)
+  · let u : Fin (m + 1) → ℂ := fun i => Mf ⟨i.val, by omega⟩ (idxW m)
     have h1 := c2ShearMat_mul_neg u; have h2 := mul_eq_one_comm.mp h1
     let c := conjByMat (c2ShearMat u) (c2ShearMat (-u)) h1 h2
     have hqMf0 : c2qLM m Mf ≠ 0 := fun h0 => (one_ne_zero : (1 : ℂ) ≠ 0) (by
@@ -276,16 +277,16 @@ theorem finrank_le_mul_add_mul_of_codimTwoStd {m : ℕ} (hm : 2 ≤ m)
         (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr (mem_map_of_mem hMfS)))
         (by rw [finrank_span_singleton hqMf0, hSq1])
     have hProp (M : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ) (hM : M ∈ S) (k : Fin (m + 1)) :
-        M ⟨k.1, by omega⟩ (idxW m) = c2fLM m M * u k := by
+        M ⟨k.val, by omega⟩ (idxW m) = c2fLM m M * u k := by
       obtain ⟨t, ht⟩ := Submodule.mem_span_singleton.mp (hQsp.symm ▸ mem_map_of_mem hM)
       have htEq : t = c2fLM m M := by simpa [hMf1'] using congrFun ht (idxE m)
-      simpa [u, htEq] using (congrFun ht ⟨k.1, by omega⟩).symm
+      simpa [u, htEq] using (congrFun ht ⟨k.val, by omega⟩).symm
     let S' := S.map c.toAlgHom.toLinearMap; let K' := K.map c.toAlgHom.toLinearMap
     have ha0' : ∀ N ∈ S', c2aLM m N = 0 := by
       rintro _ ⟨M, hM, rfl⟩; ext i
       have he := (c2ShearConj_entry u (fun r k hr => hStd.zero_left_ne_W hM hr k)).2.2.2.1 i
       change c2aLM m (c2ShearMat (-u) * M * c2ShearMat u) i = 0
-      rw [he]; simp [hProp M hM ⟨i.1, by omega⟩]
+      rw [he]; simp [hProp M hM ⟨i.val, by omega⟩]
     have hc0' : ∀ N ∈ S', c2cLM m N = 0 := by
       rintro _ ⟨M, hM, rfl⟩
       have he := (c2ShearConj_entry u (fun r k hr => hStd.zero_left_ne_W hM hr k)).2.2.2.2.2.1
@@ -339,20 +340,20 @@ theorem finrank_le_mul_add_mul_of_codimTwoStd {m : ℕ} (hm : 2 ≤ m)
         omega
     have hMulInj : Function.Injective ((LinearMap.mulRight ℂ Mf).comp K0.subtype) :=
       fun A B hAB => Subtype.ext <| Matrix.ext fun i j => by
-        have hvA : c2vLM m A.1 = 0 := mem_ker.mp A.2.1.2
-        have hvB : c2vLM m B.1 = 0 := mem_ker.mp B.2.1.2
-        have hqA : A.1 i (idxW m) = 0 := congrFun (mem_ker.mp A.2.2) i
-        have hqB : B.1 i (idxW m) = 0 := congrFun (mem_ker.mp B.2.2) i
-        have hAleft (k : Fin m) : A.1 i (castM k) = 0 := by
+        have hvA : c2vLM m A.val = 0 := mem_ker.mp A.property.1.2
+        have hvB : c2vLM m B.val = 0 := mem_ker.mp B.property.1.2
+        have hqA : A.val i (idxW m) = 0 := congrFun (mem_ker.mp A.property.2) i
+        have hqB : B.val i (idxW m) = 0 := congrFun (mem_ker.mp B.property.2) i
+        have hAleft (k : Fin m) : A.val i (castM k) = 0 := by
           by_cases hiW : i = idxW m
           · subst hiW; exact congrFun hvA k
-          · exact hStd.zero_left_ne_W (hKS A.2.1.1) hiW k
-        have hBleft (k : Fin m) : B.1 i (castM k) = 0 := by
+          · exact hStd.zero_left_ne_W (hKS A.property.1.1) hiW k
+        have hBleft (k : Fin m) : B.val i (castM k) = 0 := by
           by_cases hiW : i = idxW m
           · subst hiW; exact congrFun hvB k
-          · exact hStd.zero_left_ne_W (hKS B.2.1.1) hiW k
+          · exact hStd.zero_left_ne_W (hKS B.property.1.1) hiW k
         rcases (by omega : (j : ℕ) < m ∨ (j : ℕ) = m ∨ (j : ℕ) = m + 1) with h1 | h2 | h3
-        · rw [show j = castM ⟨j.1, h1⟩ from Fin.ext rfl, hAleft, hBleft]
+        · rw [show j = castM ⟨j.val, h1⟩ from Fin.ext rfl, hAleft, hBleft]
         · rw [show j = idxW m from Fin.ext h2, hqA, hqB]
         · rw [show j = idxE m from Fin.ext h3]
           have h := congrFun (congrFun hAB i) (idxW m)

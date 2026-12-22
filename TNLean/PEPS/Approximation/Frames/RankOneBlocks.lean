@@ -112,8 +112,8 @@ omit [Fintype ι] in
 private theorem restrict_congr {c c' : ι → Fin q} (h : ∀ x ∉ b.E, c x = c' x) :
     ((fun x : b.T => c x) = fun x : b.T => c' x) ∧
       ((fun x : {v // v ∉ b.T ∪ b.E} => c x) = fun x : {v // v ∉ b.T ∪ b.E} => c' x) :=
-  ⟨funext fun x => h x (b.notMem_E_of_mem_T x.2),
-    funext fun x => h x fun hx => x.2 (Finset.mem_union_right _ hx)⟩
+  ⟨funext fun x => h x (b.notMem_E_of_mem_T x.property),
+    funext fun x => h x fun hx => x.property (Finset.mem_union_right _ hx)⟩
 
 omit [Fintype ι] in
 theorem ketAt_congr {c c' : ι → Fin q} (h : ∀ x ∉ b.E, c x = c' x) : b.ketAt c = b.ketAt c' := by
@@ -197,8 +197,8 @@ theorem zeroPair_apply [NeZero q] (T E : Finset ι) (h : Disjoint T E) (c : ι �
     · exact congrFun (congrArg Prod.fst hc) ⟨x, hT⟩
     · exact congrFun (congrArg Prod.snd hc) ⟨x, by simp [hT, hx]⟩
   · intro hc
-    refine Prod.ext (funext fun x => hc x (Finset.disjoint_left.mp h x.2))
-      (funext fun x => hc x fun hx => x.2 (Finset.mem_union_right _ hx))
+    refine Prod.ext (funext fun x => hc x (Finset.disjoint_left.mp h x.property))
+      (funext fun x => hc x fun hx => x.property (Finset.mem_union_right _ hx))
 
 /-- **A vector on a group of sites, read on two parts.** Let the group be the set of sites
 satisfying `O`, with complement `E`, and let `T` be part of it. Every vector `f` on the
@@ -211,32 +211,32 @@ theorem exists_pairVec (O : ι → Prop) [DecidablePred O] {T : Finset ι} (hT :
       ‖v‖ = ‖f‖ ∧ ∀ c : ι → Fin q,
         v ((fun x : T => c x),
           (fun x : {v // v ∉ T ∪ Finset.univ.filter fun x => ¬O x} => c x)) =
-          f fun x => c x.1 := by
+          f fun x => c x.val := by
   set E := Finset.univ.filter fun x => ¬O x
-  have hU : ∀ x : {x // O x}, x.1 ∉ T → x.1 ∉ T ∪ E := fun x hx => by
-    simp [E, hx, x.2]
-  have hO : ∀ x : {v // v ∉ T ∪ E}, O x.1 := fun x => by
-    have : (x : ι) ∉ T ∪ E := x.2
+  have hU : ∀ x : {x // O x}, x.val ∉ T → x.val ∉ T ∪ E := fun x hx => by
+    simp [E, hx, x.property]
+  have hO : ∀ x : {v // v ∉ T ∪ E}, O x.val := fun x => by
+    have : (x : ι) ∉ T ∪ E := x.property
     simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and, not_or,
       not_not, E] at this
     exact this.2
   let e : ((T → Fin q) × ({v // v ∉ T ∪ E} → Fin q)) ≃ ({x // O x} → Fin q) :=
-    { toFun := fun ab x => if hx : x.1 ∈ T then ab.1 ⟨x.1, hx⟩ else ab.2 ⟨x.1, hU x hx⟩
-      invFun := fun d => (fun x => d ⟨x.1, hT x.1 x.2⟩, fun x => d ⟨x.1, hO x⟩)
+    { toFun := fun ab x => if hx : x.val ∈ T then ab.1 ⟨x.val, hx⟩ else ab.2 ⟨x.val, hU x hx⟩
+      invFun := fun d => (fun x => d ⟨x.val, hT x.val x.property⟩, fun x => d ⟨x.val, hO x⟩)
       left_inv := fun ab => by
         refine Prod.ext (funext fun x => ?_) (funext fun x => ?_)
-        · simp [x.2]
-        · have hx : x.1 ∉ T := fun h => x.2 (Finset.mem_union_left _ h)
+        · simp [x.property]
+        · have hx : x.val ∉ T := fun h => x.property (Finset.mem_union_left _ h)
           simp [hx]
       right_inv := fun d => funext fun x => by
-        by_cases hx : x.1 ∈ T <;> simp [hx] }
+        by_cases hx : x.val ∈ T <;> simp [hx] }
   refine ⟨WithLp.toLp 2 fun ab => f (e ab), ?_, fun c => ?_⟩
   · rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
     congr 1
     exact Equiv.sum_comp e (fun d => ‖f d‖ ^ 2)
   · change f (e _) = _
     refine congrArg (fun d => f d) (funext fun x => ?_)
-    by_cases hx : x.1 ∈ T <;> simp [e, hx]
+    by_cases hx : x.val ∈ T <;> simp [e, hx]
 
 
 /-! ### Rank-one monomials on systems split at two parties -/
@@ -361,7 +361,7 @@ theorem isAllowed_pairKet (hAB : pA ≠ pB) (eA : Y pA ≃ α × Z pA) (eB : Y p
 omit [∀ s, Fintype (X s)] in
 theorem usesOnly_pairBra (S : Finset P) (hAB : pA ≠ pB) (eA : X pA ≃ α × Z pA)
     (eB : X pB ≃ β × Z pB) (hZ : ∀ s, s ≠ pA → s ≠ pB → X s = Z s)
-    (w : EuclideanSpace ℂ (α × β)) (hA : pA.1 ∈ S) (hB : pB.1 ∈ S) :
+    (w : EuclideanSpace ℂ (α × β)) (hA : pA.val ∈ S) (hB : pB.val ∈ S) :
     Monomial.UsesOnly S (pairBra hAB eA eB hZ w) := by
   refine ⟨fun s hs ↦ ?_, fun v hv ↦ ?_⟩
   · have hsA : s ≠ pA := fun h ↦ hs (h ▸ hA)
@@ -380,7 +380,7 @@ theorem usesOnly_pairBra (S : Finset P) (hAB : pA ≠ pB) (eA : X pA ≃ α × Z
 
 theorem usesOnly_pairKet (S : Finset P) (hAB : pA ≠ pB) (eA : Y pA ≃ α × Z pA)
     (eB : Y pB ≃ β × Z pB) (hZ : ∀ s, s ≠ pA → s ≠ pB → Y s = Z s)
-    (v : EuclideanSpace ℂ (α × β)) (hA : pA.1 ∈ S) (hB : pB.1 ∈ S) :
+    (v : EuclideanSpace ℂ (α × β)) (hA : pA.val ∈ S) (hB : pB.val ∈ S) :
     Monomial.UsesOnly S (pairKet hAB eA eB hZ v) := by
   refine ⟨fun u hu ↦ ?_, fun s hs ↦ ?_⟩
   · simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
@@ -453,40 +453,20 @@ omit [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [Fintype α] [DecidableEq
   [DecidableEq β] in
 theorem usesOnly_privateBra (S : Finset P) (p : ↥(Finset.univ : Finset P))
     (hZ : ∀ s ≠ p, Z s = X s) (e : X p ≃ (α × β) × Z p) (w : EuclideanSpace ℂ (α × β))
-    (hp : p.1 ∈ S) : Monomial.UsesOnly S (privateBra p hZ e w) :=
+    (hp : p.val ∈ S) : Monomial.UsesOnly S (privateBra p hZ e w) :=
   hp
 
 omit [∀ s, Fintype (Z s)] [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β] in
 theorem usesOnly_privateKet (S : Finset P) (p : ↥(Finset.univ : Finset P))
     (hZ : ∀ s ≠ p, Y s = Z s) (e : Y p ≃ (α × β) × Z p) (v : EuclideanSpace ℂ (α × β))
-    (hp : p.1 ∈ S) : Monomial.UsesOnly S (privateKet p hZ e v) :=
+    (hp : p.val ∈ S) : Monomial.UsesOnly S (privateKet p hZ e v) :=
   hp
 
 omit [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [Fintype α] [DecidableEq α] [Fintype β]
   [DecidableEq β] in
-theorem sourceCount_privateBra (p : ↥(Finset.univ : Finset P)) (hZ : ∀ s ≠ p, Z s = X s)
-    (e : X p ≃ (α × β) × Z p) (w : EuclideanSpace ℂ (α × β)) :
-    (privateBra p hZ e w).sourceCount = 0 :=
-  rfl
 
 omit [∀ s, Fintype (X s)] [∀ s, DecidableEq (X s)] [Fintype α] [DecidableEq α] [Fintype β]
   [DecidableEq β] in
-theorem effectCount_privateBra (p : ↥(Finset.univ : Finset P)) (hZ : ∀ s ≠ p, Z s = X s)
-    (e : X p ≃ (α × β) × Z p) (w : EuclideanSpace ℂ (α × β)) :
-    (privateBra p hZ e w).effectCount = 0 :=
-  rfl
-
-omit [∀ s, Fintype (Z s)] [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β] in
-theorem sourceCount_privateKet (p : ↥(Finset.univ : Finset P)) (hZ : ∀ s ≠ p, Y s = Z s)
-    (e : Y p ≃ (α × β) × Z p) (v : EuclideanSpace ℂ (α × β)) :
-    (privateKet p hZ e v).sourceCount = 0 :=
-  rfl
-
-omit [∀ s, Fintype (Z s)] [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β] in
-theorem effectCount_privateKet (p : ↥(Finset.univ : Finset P)) (hZ : ∀ s ≠ p, Y s = Z s)
-    (e : Y p ≃ (α × β) × Z p) (v : EuclideanSpace ℂ (α × β)) :
-    (privateKet p hZ e v).effectCount = 0 :=
-  rfl
 
 end Ops
 
@@ -505,12 +485,12 @@ variable (q) in
 /-- The sheet of the owners `own`, on the parties of `Finset.univ`: at every party the
 configurations of the sites it owns. -/
 abbrev univSheet (own : ι → Party) : ↥(Finset.univ : Finset Party) → Type :=
-  fun s ↦ Sheet.system q ⟨own⟩ s.1
+  fun s ↦ Sheet.system q ⟨own⟩ s.val
 
 /-- The configurations of a sheet in canonical site coordinates. -/
 def univSheetEquiv (own : ι → Party) : Config (univSheet q own) ≃ (ι → Fin q) where
   toFun z x := z ⟨own x, Finset.mem_univ _⟩ ⟨x, (mem_blockPreimage_singleton _).mpr rfl⟩
-  invFun c _ v := c v.1
+  invFun c _ v := c v.val
   left_inv z := by
     funext ⟨s, hs⟩ ⟨v, hv⟩
     obtain rfl : own v = s := (mem_blockPreimage_singleton _).mp hv
@@ -519,33 +499,28 @@ def univSheetEquiv (own : ι → Party) : Config (univSheet q own) ≃ (ι → F
 
 omit [DecidableEq ι] in
 theorem univSheetEquiv_apply_of_eq {own : ι → Party} (z : Config (univSheet q own)) {x : ι}
-    {s : ↥(Finset.univ : Finset Party)} (h : own x = s.1) :
+    {s : ↥(Finset.univ : Finset Party)} (h : own x = s.val) :
     univSheetEquiv own z x = z s ⟨x, (mem_blockPreimage_singleton _).mpr h⟩ := by
   obtain ⟨s, hs⟩ := s
   obtain rfl : own x = s := h
   rfl
 
-omit [DecidableEq ι] in
-theorem univSheetEquiv_symm_apply (own : ι → Party) (c : ι → Fin q)
-    (s : ↥(Finset.univ : Finset Party)) (v) : (univSheetEquiv own).symm c s v = c v.1 :=
-  rfl
-
 variable (q) in
 /-- The sites outside a block, `E`, at the party `s` of the owners `oE`. -/
 abbrev blockRest (E : Finset ι) (oE : ι → Party) : ↥(Finset.univ : Finset Party) → Type :=
-  fun s ↦ {x // x ∈ E ∧ oE x = s.1} → Fin q
+  fun s ↦ {x // x ∈ E ∧ oE x = s.val} → Fin q
 
 omit [Fintype ι] [DecidableEq ι] [Fintype Party] in
 /-- Reading a function on a subtype along an equality of predicates. -/
 theorem cast_subtype_fun_apply {a b : ι → Prop} (h : ({x // a x} → Fin q) = ({x // b x} → Fin q))
     (hab : ∀ x, a x ↔ b x) (f : {x // a x} → Fin q) (w : {x // b x}) :
-    cast h f w = f ⟨w.1, (hab w.1).mpr w.2⟩ := by
+    cast h f w = f ⟨w.val, (hab w.val).mpr w.property⟩ := by
   obtain rfl : a = b := funext fun x ↦ propext (hab x)
   rfl
 
 omit [DecidableEq ι] in
 theorem univSheet_eq_blockRest {E : Finset ι} {oE own : ι → Party}
-    {s : ↥(Finset.univ : Finset Party)} (h : ∀ x, own x = s.1 ↔ x ∈ E ∧ oE x = s.1) :
+    {s : ↥(Finset.univ : Finset Party)} (h : ∀ x, own x = s.val ↔ x ∈ E ∧ oE x = s.val) :
     univSheet q own s = blockRest q E oE s :=
   congrArg (fun a : ι → Prop ↦ {x // a x} → Fin q)
     (funext fun x ↦ propext ((mem_blockPreimage_singleton _).trans (h x)))
@@ -553,14 +528,14 @@ theorem univSheet_eq_blockRest {E : Finset ι} {oE own : ι → Party}
 /-- The configurations of the sites outside a block of a rank-one block, two parts of it. -/
 def blockSplit (T E : Finset ι) (h : Disjoint T E) :
     ({x // x ∉ E} → Fin q) ≃ (T → Fin q) × ({v // v ∉ T ∪ E} → Fin q) where
-  toFun c := (fun x ↦ c ⟨x, Finset.disjoint_left.mp h x.2⟩,
-    fun x ↦ c ⟨x, fun hx ↦ x.2 (Finset.mem_union_right _ hx)⟩)
-  invFun ab x := if hx : x.1 ∈ T then ab.1 ⟨x, hx⟩ else ab.2 ⟨x, by simp [hx, x.2]⟩
-  left_inv c := funext fun x ↦ by by_cases hx : x.1 ∈ T <;> simp [hx]
+  toFun c := (fun x ↦ c ⟨x, Finset.disjoint_left.mp h x.property⟩,
+    fun x ↦ c ⟨x, fun hx ↦ x.property (Finset.mem_union_right _ hx)⟩)
+  invFun ab x := if hx : x.val ∈ T then ab.1 ⟨x, hx⟩ else ab.2 ⟨x, by simp [hx, x.property]⟩
+  left_inv c := funext fun x ↦ by by_cases hx : x.val ∈ T <;> simp [hx]
   right_inv ab := by
     refine Prod.ext (funext fun x ↦ ?_) (funext fun x ↦ ?_)
-    · simp [x.2]
-    · have hx : x.1 ∉ T := fun h ↦ x.2 (Finset.mem_union_left _ h)
+    · simp [x.property]
+    · have hx : x.val ∉ T := fun h ↦ x.property (Finset.mem_union_left _ h)
       simp [hx]
 
 variable (b : RankOneBlock ι q)
@@ -581,7 +556,7 @@ theorem exists_sheetBra (S : Finset Party) (own : ι → Party) {pA pB : Party}
       M.op chainEv = (effectMatrix w (Config (blockRest q b.E own))).submatrix id φ ∧
       (∀ x, (φ x).1 = (fun t : b.T ↦ univSheetEquiv own x t,
         fun u : {v // v ∉ b.T ∪ b.E} ↦ univSheetEquiv own x u)) ∧
-      ∀ x s u, (φ x).2 s u = univSheetEquiv own x u.1 := by
+      ∀ x s u, (φ x).2 s u = univSheetEquiv own x u.val := by
   classical
   have hU : ∀ x, x ∉ b.T → x ∉ b.E → own x = pB := fun x h₁ h₂ ↦
     hB x (by simp [h₁, h₂])
@@ -612,15 +587,15 @@ theorem exists_sheetBra (S : Finset Party) (own : ι → Party) {pA pB : Party}
       op_privateBra qA hZ' e w, fun x ↦ ?_, fun x s u ↦ ?_⟩
     · rw [factorConfigEquiv_apply_fst]
       refine Prod.ext (funext fun t ↦ ?_) (funext fun t ↦ ?_)
-      · exact (univSheetEquiv_apply_of_eq x (s := qA) (hA t t.2)).symm
-      · exact (univSheetEquiv_apply_of_eq x (s := qA) (hU t (fun h ↦ t.2
-          (Finset.mem_union_left _ h)) fun h ↦ t.2 (Finset.mem_union_right _ h))).symm
+      · exact (univSheetEquiv_apply_of_eq x (s := qA) (hA t t.property)).symm
+      · exact (univSheetEquiv_apply_of_eq x (s := qA) (hU t (fun h ↦ t.property
+          (Finset.mem_union_left _ h)) fun h ↦ t.property (Finset.mem_union_right _ h))).symm
     · by_cases hs : s = qA
       · subst hs
         have := (factorConfigEquiv_apply_snd_eq_iff qA (fun s hs ↦ (hZ' s hs).symm) e x
           (factorConfigEquiv qA (fun s hs ↦ (hZ' s hs).symm) e x).2).mp rfl
         rw [← this.1]
-        exact (univSheetEquiv_apply_of_eq x (s := qA) u.2.2).symm
+        exact (univSheetEquiv_apply_of_eq x (s := qA) u.property.2).symm
       · have := (factorConfigEquiv_apply_snd_eq_iff qA (fun s hs ↦ (hZ' s hs).symm) e x
           (factorConfigEquiv qA (fun s hs ↦ (hZ' s hs).symm) e x).2).mp rfl
         rw [← this.2 s hs, cast_subtype_fun_apply _ (fun x ↦ (mem_blockPreimage_singleton _).trans
@@ -629,7 +604,7 @@ theorem exists_sheetBra (S : Finset Party) (own : ι → Party) {pA pB : Party}
             by_cases hT : x ∈ b.T
             · exact hs (Subtype.ext (h'.symm.trans (hA x hT)))
             · exact hs (Subtype.ext (h'.symm.trans (hU x hT hE))), h'⟩, fun h' ↦ h'.2⟩)]
-        exact (univSheetEquiv_apply_of_eq x u.2.2).symm
+        exact (univSheetEquiv_apply_of_eq x u.property.2).symm
   · have hqAB : qA ≠ qB := fun h ↦ hAB (congrArg Subtype.val h)
     have hAh : ∀ x, own x = pA ↔ x ∈ b.T ∨ (x ∈ b.E ∧ own x = pA) := fun x ↦
       ⟨fun h ↦ by
@@ -658,23 +633,23 @@ theorem exists_sheetBra (S : Finset Party) (own : ι → Party) {pA pB : Party}
       fun h ↦ absurd h hAB, op_pairBra hqAB eA eB hZ w, fun x ↦ ?_, fun x s u ↦ ?_⟩
     · rw [twoPartyConfigEquiv_fst]
       refine Prod.ext (funext fun t ↦ ?_) (funext fun t ↦ ?_)
-      · exact (univSheetEquiv_apply_of_eq x (s := qA) (hA t t.2)).symm
-      · exact (univSheetEquiv_apply_of_eq x (s := qB) (hB t (Finset.mem_compl.mpr t.2))).symm
+      · exact (univSheetEquiv_apply_of_eq x (s := qA) (hA t t.property)).symm
+      · exact (univSheetEquiv_apply_of_eq x (s := qB) (hB t (Finset.mem_compl.mpr t.property))).symm
     · by_cases hsA : s = qA
       · subst hsA
         rw [twoPartyConfigEquiv_snd_left]
-        exact (univSheetEquiv_apply_of_eq x u.2.2).symm
+        exact (univSheetEquiv_apply_of_eq x u.property.2).symm
       by_cases hsB : s = qB
       · subst hsB
         rw [twoPartyConfigEquiv_snd_right]
-        exact (univSheetEquiv_apply_of_eq x u.2.2).symm
+        exact (univSheetEquiv_apply_of_eq x u.property.2).symm
       rw [twoPartyConfigEquiv_snd_of_ne _ _ _ _ _ hsA hsB, cast_subtype_fun_apply _
         (fun x ↦ (mem_blockPreimage_singleton _).trans ⟨fun h ↦ ⟨by
           by_contra hE
           by_cases hT : x ∈ b.T
           · exact hsA (Subtype.ext (h.symm.trans (hA x hT)))
           · exact hsB (Subtype.ext (h.symm.trans (hU x hT hE))), h⟩, fun h ↦ h.2⟩)]
-      exact (univSheetEquiv_apply_of_eq x u.2.2).symm
+      exact (univSheetEquiv_apply_of_eq x u.property.2).symm
 
 
 /-- **The ket of a block as a monomial on a sheet.** If the part `T` of the block is owned by
@@ -695,14 +670,14 @@ theorem exists_sheetKet (S : Finset Party) (own own' : ι → Party) {pA pB : Pa
       M.op chainEv = prepMatrix ψ v ∧
       (∀ y, (ψ y).1 = (fun t : b.T ↦ univSheetEquiv own' y t,
         fun u : {v // v ∉ b.T ∪ b.E} ↦ univSheetEquiv own' y u)) ∧
-      ∀ y s u, (ψ y).2 s u = univSheetEquiv own' y u.1 := by
+      ∀ y s u, (ψ y).2 s u = univSheetEquiv own' y u.val := by
   classical
   have hU : ∀ x, x ∉ b.T → x ∉ b.E → own' x = pB := fun x h₁ h₂ ↦
     hB x (by simp [h₁, h₂])
   set qA : ↥(Finset.univ : Finset Party) := ⟨pA, Finset.mem_univ _⟩
   set qB : ↥(Finset.univ : Finset Party) := ⟨pB, Finset.mem_univ _⟩
   have hiff : ∀ s : ↥(Finset.univ : Finset Party), s ≠ qA → s ≠ qB →
-      ∀ x, own' x = s.1 ↔ x ∈ b.E ∧ own x = s.1 := fun s hsA hsB x ↦
+      ∀ x, own' x = s.val ↔ x ∈ b.E ∧ own x = s.val := fun s hsA hsB x ↦
     ⟨fun h ↦ by
       by_cases hE' : x ∈ b.E
       · exact ⟨hE', (hE x hE').symm.trans h⟩
@@ -713,8 +688,8 @@ theorem exists_sheetKet (S : Finset Party) (own own' : ι → Party) {pA pB : Pa
   have hZ : ∀ s : ↥(Finset.univ : Finset Party), s ≠ qA → s ≠ qB →
       univSheet q own' s = blockRest q b.E own s := fun s hsA hsB ↦
     univSheet_eq_blockRest (hiff s hsA hsB)
-  have hu : ∀ (s : ↥(Finset.univ : Finset Party)) (u : {x // x ∈ b.E ∧ own x = s.1}),
-      own' u.1 = s.1 := fun s u ↦ (hE u.1 u.2.1).trans u.2.2
+  have hu : ∀ (s : ↥(Finset.univ : Finset Party)) (u : {x // x ∈ b.E ∧ own x = s.val}),
+      own' u.val = s.val := fun s u ↦ (hE u.val u.property.1).trans u.property.2
   by_cases hAB : pA = pB
   · subst hAB
     have h : ∀ x, own' x = pA ↔ x ∉ b.E ∨ (x ∈ b.E ∧ own x = pA) := fun x ↦
@@ -734,9 +709,9 @@ theorem exists_sheetKet (S : Finset Party) (own own' : ι → Party) {pA pB : Pa
       op_privateKet qA hZ' e v, fun y ↦ ?_, fun y s u ↦ ?_⟩
     · rw [factorConfigEquiv_apply_fst]
       refine Prod.ext (funext fun t ↦ ?_) (funext fun t ↦ ?_)
-      · exact (univSheetEquiv_apply_of_eq y (s := qA) (hA t t.2)).symm
-      · exact (univSheetEquiv_apply_of_eq y (s := qA) (hU t (fun h ↦ t.2
-          (Finset.mem_union_left _ h)) fun h ↦ t.2 (Finset.mem_union_right _ h))).symm
+      · exact (univSheetEquiv_apply_of_eq y (s := qA) (hA t t.property)).symm
+      · exact (univSheetEquiv_apply_of_eq y (s := qA) (hU t (fun h ↦ t.property
+          (Finset.mem_union_left _ h)) fun h ↦ t.property (Finset.mem_union_right _ h))).symm
     · have := (factorConfigEquiv_apply_snd_eq_iff qA hZ' e y
         (factorConfigEquiv qA hZ' e y).2).mp rfl
       by_cases hs : s = qA
@@ -775,8 +750,8 @@ theorem exists_sheetKet (S : Finset Party) (own own' : ι → Party) {pA pB : Pa
       fun h ↦ absurd h hAB, op_pairKet hqAB eA eB hZ v, fun y ↦ ?_, fun y s u ↦ ?_⟩
     · rw [twoPartyConfigEquiv_fst]
       refine Prod.ext (funext fun t ↦ ?_) (funext fun t ↦ ?_)
-      · exact (univSheetEquiv_apply_of_eq y (s := qA) (hA t t.2)).symm
-      · exact (univSheetEquiv_apply_of_eq y (s := qB) (hB t (Finset.mem_compl.mpr t.2))).symm
+      · exact (univSheetEquiv_apply_of_eq y (s := qA) (hA t t.property)).symm
+      · exact (univSheetEquiv_apply_of_eq y (s := qB) (hB t (Finset.mem_compl.mpr t.property))).symm
     · by_cases hsA : s = qA
       · subst hsA
         rw [twoPartyConfigEquiv_snd_left]
@@ -829,7 +804,7 @@ theorem exists_rankOneBlock_monomial (S : Finset Party) (own own' : ι → Party
       · have := congrFun (congrFun h ⟨own e, Finset.mem_univ _⟩) ⟨e, he, rfl⟩
         rwa [b₈, a₈] at this
       · rw [b₈, a₈]
-        exact h u.1 u.2.1
+        exact h u.val u.property.1
     by_cases h : ∀ e ∈ b.E, univSheetEquiv own' y e = univSheetEquiv own x e
     · rw [ite_eq_left (hiff.mpr h), ite_eq_left h]
       rfl

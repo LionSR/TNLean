@@ -453,27 +453,31 @@ theorem IsMPUCanonicalFormII.isMPUSimple_physicalTransposeTensor_iff [DecidableE
   simpa only [physicalTransposeTensor_physicalTransposeTensor] using
     hU.physicalTransposeTensor.isMPUSimple_physicalTransposeTensor h
 
+omit [Fintype α] in
 /-- Entrywise conjugation leaves the right source-cut rank unchanged.
 Source: arXiv:1703.09188, lines 1008--1012. -/
-@[simp] theorem rightRank_mapStar (U : MPTensor (α × α) (Fin D)) :
+@[simp] theorem rightRank_mapStar [Finite α] (U : MPTensor (α × α) (Fin D)) :
     r[MPOTensor.mapStar U] = r[U] :=
   (source_ranks_mapStar U).1
 
+omit [Fintype α] in
 /-- Entrywise conjugation leaves the left source-cut rank unchanged.
 Source: arXiv:1703.09188, lines 1008--1012. -/
-@[simp] theorem leftRank_mapStar (U : MPTensor (α × α) (Fin D)) :
+@[simp] theorem leftRank_mapStar [Finite α] (U : MPTensor (α × α) (Fin D)) :
     ℓ[MPOTensor.mapStar U] = ℓ[U] :=
   (source_ranks_mapStar U).2
 
+omit [Fintype α] in
 /-- Physical transposition exchanges the right source-cut rank with the left source-cut rank.
 Source: arXiv:1703.09188, lines 1258--1264. -/
-@[simp] theorem rightRank_physicalTransposeTensor (U : MPTensor (α × α) (Fin D)) :
+@[simp] theorem rightRank_physicalTransposeTensor [Finite α] (U : MPTensor (α × α) (Fin D)) :
     r[physicalTransposeTensor U] = ℓ[U] :=
   (source_ranks_physicalTransposeTensor U).1
 
+omit [Fintype α] in
 /-- Physical transposition exchanges the left source-cut rank with the right source-cut rank.
 Source: arXiv:1703.09188, lines 1258--1264. -/
-@[simp] theorem leftRank_physicalTransposeTensor (U : MPTensor (α × α) (Fin D)) :
+@[simp] theorem leftRank_physicalTransposeTensor [Finite α] (U : MPTensor (α × α) (Fin D)) :
     ℓ[physicalTransposeTensor U] = r[U] :=
   (source_ranks_physicalTransposeTensor U).2
 

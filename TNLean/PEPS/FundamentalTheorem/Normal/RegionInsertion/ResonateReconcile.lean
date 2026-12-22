@@ -72,7 +72,7 @@ theorem regionInsertionOp_regionStateVec_pin_leg (A B : Tensor G d) (R : Finset 
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) (a : Fin d) :
     regionInteriorBondProd (G := G) A R •
@@ -115,8 +115,8 @@ theorem regionInsertionOp_realizes_of_realizes_on_stateVec (A B : Tensor G d)
     (R : Finset V) (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hB : IsVertexInjective B) (hposB : ∀ e : Edge G, 0 < B.bondDim e)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
-    (N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
+    (N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)
     (hstate : ∀ (σ : RegionPhysicalConfig (V := V) (d := d) R)
         (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertionOp (G := G) A R f hvA M.transpose
@@ -174,8 +174,8 @@ theorem regionInsertionOp_regionStateVec_eq_of_coeff_eq (A B : Tensor G d) (R : 
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B) (hposB : ∀ e : Edge G, 0 < B.bondDim e)
     (hDim : A.bondDim = B.bondDim)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
-    (N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
+    (N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)
     (hcoeff : ∀ (σ : RegionPhysicalConfig (V := V) (d := d) R)
         (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f M σ τ =
@@ -234,8 +234,8 @@ theorem isIncidentMatrixForm_of_coeff_eq (A B : Tensor G d) (R : Finset V)
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B) (hB : IsVertexInjective B)
     (hposB : ∀ e : Edge G, 0 < B.bondDim e) (hDim : A.bondDim = B.bondDim)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
-    (N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
+    (N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)
     (hcoeff : ∀ (σ : RegionPhysicalConfig (V := V) (d := d) R)
         (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f M σ τ =
@@ -272,8 +272,8 @@ theorem regionResonateReconcile_of_coeff_transfer (A B : Tensor G d) (R : Finset
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B) (hB : IsVertexInjective B)
     (hposB : ∀ e : Edge G, 0 < B.bondDim e) (hDim : A.bondDim = B.bondDim)
-    (htransfer : ∀ M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
-      ∃ N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
+    (htransfer : ∀ M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
+      ∃ N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
         ∀ (σ : RegionPhysicalConfig (V := V) (d := d) R)
           (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
           regionInsertedCoeff (G := G) A R f M σ τ =
@@ -401,7 +401,7 @@ theorem regionInsertedCoeff_eq_complement_blockedMap_B (A B : Tensor G d) (R : F
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B) (hDim : A.bondDim = B.bondDim)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R) :
     (fun τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R) =>
         regionInsertedCoeff (G := G) A R f M σ τ) =
@@ -460,7 +460,7 @@ theorem regionBlockedLeftInverse_complement_regionInsertedCoeff_B (A B : Tensor 
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B) (hDim : A.bondDim = B.bondDim)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R) :
     regionBlockedLeftInverse (G := G) B (Finset.univ \ R) hCB
         (fun τ => regionInsertedCoeff (G := G) A R f M σ τ) =

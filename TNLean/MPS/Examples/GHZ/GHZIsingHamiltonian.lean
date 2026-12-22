@@ -136,7 +136,8 @@ private lemma isingZZ_toMatrix'_eq_diagonal :
       Matrix.diagonal (fun s : Fin 2 → Fin 2 => (-1 : ℂ) ^ ((s 0).val + (s 1).val)) := by
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun v => funext fun s => ?_
-  rw [Matrix.toLin'_toMatrix', Matrix.toLin'_apply, Matrix.mulVec_diagonal, isingZZ_apply]
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix',
+    Matrix.mulVecLin_apply, Matrix.mulVec_diagonal, isingZZ_apply]
 
 /-- The two-site operator \(Z \otimes Z\) is self-adjoint (Hermitian in the
 computational basis). -/
@@ -345,7 +346,9 @@ theorem isingHamiltonian_eigenvalue_ge {N : ℕ} [NeZero N] (hN : 2 ≤ N) {μ :
     μ.im = 0 ∧ -(N : ℝ) ≤ μ.re := by
   have hlin : Matrix.toLin' (isingHamiltonian N) + (N : ℂ) • LinearMap.id =
       (2 : ℂ) • Matrix.toLin' (parentRingInteraction ghzTensor 2 N).hamiltonian := by
-    rw [← Matrix.toLin'_one, ← map_smul, ← map_add,
+    have hone : Matrix.toLin' (1 : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) = LinearMap.id :=
+      Matrix.mulVecLin_one
+    rw [← hone, ← map_smul, ← map_add,
       isingHamiltonian_add_eq_parentHamiltonian hN, map_smul]
   have hμ' : Module.End.HasEigenvalue (Matrix.toLin' (isingHamiltonian N)) μ := by
     obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector

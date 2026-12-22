@@ -76,10 +76,10 @@ theorem trace_evalWord_eq_sum (P : MultiBlockCompression B S C) (w : List α)
     Fintype.sum_sum_type]
   have hleft : ∀ s : {s // s ∈ S},
       Matrix.trace ((Kraus.evalWord T w).blockDiag' (Sum.inl s)) =
-        Matrix.trace (Kraus.evalWord (C s.1) w) := by
+        Matrix.trace (Kraus.evalWord (C s.val) w) := by
     intro s
     rw [Matrix.blockDiag'_evalWord P.ord.injective P.triangular w (Sum.inl s)]
-    have hs : (fun i => (T i).blockDiag' (Sum.inl s)) = fun i => C s.1 i :=
+    have hs : (fun i => (T i).blockDiag' (Sum.inl s)) = fun i => C s.val i :=
       funext fun i => P.matched i s
     rw [hs]
   have hright : ∀ t : Fin P.z,

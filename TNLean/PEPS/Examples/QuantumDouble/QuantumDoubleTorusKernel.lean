@@ -417,8 +417,8 @@ theorem torusGClosure_quantumDoubleKTensor_eq {g h : G} (hgh : Commute g h) :
           conv_lhs => rw [hzc.2]
           group
       refine Fintype.card_congr
-        { toFun := fun q₀ => ⟨q₁⁻¹ * q₀.1, hmem q₀.1 q₀.2⟩
-          invFun := fun z => ⟨q₁ * z.1, hinv z.1 z.2⟩
+        { toFun := fun q₀ => ⟨q₁⁻¹ * q₀.val, hmem q₀.val q₀.property⟩
+          invFun := fun z => ⟨q₁ * z.val, hinv z.val z.property⟩
           left_inv := fun q₀ => Subtype.ext (by group)
           right_inv := fun z => Subtype.ext (by group) }
     · rw [ite_eq_right hC, mul_zero]
@@ -523,18 +523,18 @@ theorem ker_quantumDoubleKHamiltonian_eq_span_sectorVector :
   · intro ψ hψ
     obtain ⟨hflat, hgauge⟩ := (mem_ker_quantumDoubleKHamiltonian_iff ψ).mp hψ
     let wit : CommutingPairConjugacyClass G → QuantumDoubleKLatticeConfig width height G :=
-      fun C => quantumDoubleKSectorWitness C.1.out.1 C.1.out.2
-    have hwit_comm (C : CommutingPairConjugacyClass G) : Commute C.1.out.1 C.1.out.2 := by
-      have hC2 := C.2
-      have hout : pairConjugacyClass G C.1.out = C.1 := Quotient.out_eq C.1
+      fun C => quantumDoubleKSectorWitness C.val.out.1 C.val.out.2
+    have hwit_comm (C : CommutingPairConjugacyClass G) : Commute C.val.out.1 C.val.out.2 := by
+      have hC2 := C.property
+      have hout : pairConjugacyClass G C.val.out = C.val := Quotient.out_eq C.val
       rw [← hout] at hC2
-      exact (PairConjugacyClass.isCommuting_pairConjugacyClass C.1.out).mp hC2
+      exact (PairConjugacyClass.isCommuting_pairConjugacyClass C.val.out).mp hC2
     have hwit_flat (C : CommutingPairConjugacyClass G) : IsQuantumDoubleKFlat (wit C) :=
       isQuantumDoubleKFlat_sectorWitness (hwit_comm C)
     have hwit_class (C : CommutingPairConjugacyClass G) :
         quantumDoubleKHolonomyClass (wit C) (hwit_flat C) = C := by
       apply Subtype.ext
-      have hout : pairConjugacyClass G C.1.out = C.1 := Quotient.out_eq C.1
+      have hout : pairConjugacyClass G C.val.out = C.val := Quotient.out_eq C.val
       exact (congrArg Subtype.val
         (quantumDoubleKHolonomyClass_sectorWitness (hwit_comm C))).trans hout
     have hdecomp : ψ = ∑ C : CommutingPairConjugacyClass G,
@@ -571,7 +571,7 @@ theorem ker_quantumDoubleKHamiltonian_eq_span_commutingClosure :
     (Matrix.mulVecLin (quantumDoubleKHamiltonian G width height)).ker =
       Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} =>
         torusGClosure (width := width) (height := height)
-          (rightRegularMatrix G) (quantumDoubleKTensor G) p.1.1 p.1.2)) := by
+          (rightRegularMatrix G) (quantumDoubleKTensor G) p.val.1 p.val.2)) := by
   rw [ker_quantumDoubleKHamiltonian_eq_span_sectorVector]
   apply le_antisymm
   · rw [Submodule.span_le]
@@ -589,7 +589,7 @@ theorem ker_quantumDoubleKHamiltonian_eq_span_commutingClosure :
         (rightRegularMatrix G) (quantumDoubleKTensor G) g h ∈
         Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} =>
           torusGClosure (width := width) (height := height)
-            (rightRegularMatrix G) (quantumDoubleKTensor G) p.1.1 p.1.2)) :=
+            (rightRegularMatrix G) (quantumDoubleKTensor G) p.val.1 p.val.2)) :=
       Submodule.subset_span ⟨⟨(g, h), hgh⟩, rfl⟩
     rw [hcl] at hmem
     have hsmul := Submodule.smul_mem _

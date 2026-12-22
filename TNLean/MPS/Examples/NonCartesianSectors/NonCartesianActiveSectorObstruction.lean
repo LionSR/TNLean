@@ -156,7 +156,6 @@ lemma supportSector_injective (F : PhysicalSectorFactorization tensor) :
   have hpU := supportSector_isometry_ne_zero F p
   have hqU := supportSector_isometry_ne_zero F q
   have hP := transformedCoordinateProjection_eq_blockDiagonal_left F p
-  have hQ := transformedCoordinateProjection_eq_blockDiagonal_left F q
   have hPdiag : P s s ≠ 0 := by
     change transformedCoordinateProjection F p s s ≠ 0
     rw [transformedCoordinateProjection_apply]
@@ -177,7 +176,6 @@ lemma supportSector_injective (F : PhysicalSectorFactorization tensor) :
         _ = scalarSectorIndex F k := by rw [hkz]
         _ = s := rfl
     have h := congrFun (congrFun hP s) z
-    have hs : s.1 = k := rfl
     simp only [s, scalarSectorIndex] at h
     rw [Matrix.blockDiagonal'_apply_ne _ _ _ hzsector] at h
     simpa [P, s, scalarSectorIndex] using h

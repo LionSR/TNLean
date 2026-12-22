@@ -209,14 +209,14 @@ theorem kwSquareGaugeInvMat_mul : kwSquareGaugeInvMat * kwSquareGaugeMat = 1 := 
 
 /-- The block ordering of the compression: no zero slots, both blocks are targets. -/
 def kwSquareOrd : BlockIndex kwSquareSlots 0 ≃ Fin 2 where
-  toFun := Sum.elim (fun s => s.1) fun t => t.elim0
+  toFun := Sum.elim (fun s => s.val) fun t => t.elim0
   invFun s := Sum.inl ⟨s, Finset.mem_univ s⟩
   left_inv := by decide
   right_inv _ := rfl
 
 /-- The position in the flag of the first coordinate of each block. -/
 def kwSquareOffset : BlockIndex kwSquareSlots 0 → ℕ :=
-  Sum.elim (fun s => ![0, 2] s.1) fun t => t.elim0
+  Sum.elim (fun s => ![0, 2] s.val) fun t => t.elim0
 
 /-- The bond coordinate attached to a graded coordinate. -/
 def kwSquareCoordNat (x : BlockSpace kwSquareBlockDim kwSquareSlots 0) : ℕ :=
@@ -309,7 +309,7 @@ def kwSquare_compression : MultiBlockCompression kwSquare kwSquareSlots kwSquare
   MultiBlockCompression.ofRing (Int.castRingHom ℂ) kwSquareOrd kwSquareTau kwSquareGauge
     kwSquareConjInt kwSquare_conjMatrix kwSquareTargetsInt kwSquareTargets_eq
     (fun a => MultiBlockCompression.triangular_of_offDiag (kwSquare_offDiag_int a))
-    (fun a s p q => kwSquare_matched_int a s.1 p q) fun _ t => t.elim0
+    (fun a s p q => kwSquare_matched_int a s.val p q) fun _ t => t.elim0
 
 /-! ### Consequences -/
 

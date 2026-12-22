@@ -147,7 +147,7 @@ theorem majumdarGhosh_left_canonical :
   fin_cases a <;> fin_cases b <;>
     simp [majumdarGhoshTensor, Matrix.mul_apply, Matrix.conjTranspose_apply,
       Fin.sum_univ_three, Complex.invSqrtTwo_mul_self]
-  all_goals norm_num
+  norm_num
 
 /-- The transfer map of the Majumdar-Ghosh tensor sends the identity to
 `E(1) = A⁰ (A⁰)ᴴ + A¹ (A¹)ᴴ = diag(2, 1/2, 1/2)`. -/
@@ -159,7 +159,7 @@ theorem majumdarGhosh_transferMap_one :
   fin_cases a <;> fin_cases b <;>
     simp [majumdarGhoshTensor, Matrix.mul_apply, Matrix.conjTranspose_apply,
       Fin.sum_univ_three, Complex.invSqrtTwo_mul_self]
-  all_goals norm_num
+  norm_num
 
 /-! ### Non-injectivity -/
 

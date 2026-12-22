@@ -86,7 +86,7 @@ theorem toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry {α :
   let I := T.isometryOfInner hinner
   let : CompleteSpace (((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
       I.toLinearMap) :=
-    FiniteDimensional.complete ℂ _
+    FiniteDimensional.completeSpace ℂ _
   let : (((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).map
       I.toLinearMap).HasOrthogonalProjection :=
     Submodule.HasOrthogonalProjection.ofCompleteSpace _
@@ -135,7 +135,7 @@ theorem toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry_apply
     Matrix.toEuclideanLin (LinearMap.toMatrix' (parentInteraction (rotatePhysical E A) L)) v =
       v := by
   rw [toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry E hE]
-  simp only [LinearMap.sub_apply, Module.End.one_apply, LinearMap.comp_apply,
+  simp only [LinearMap.sub_apply, one_apply_eq_self, LinearMap.comp_apply,
     hv, map_zero, sub_zero]
 
 end MPSTensor

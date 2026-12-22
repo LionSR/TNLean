@@ -98,20 +98,6 @@ private lemma isMPOIntertwiningEmbedding_comp {G : Type} [Group G] {d₀ d₁ d�
         Finset.smul_sum, ← mul_smul]
       rw [Finset.sum_comm])
 
-private lemma list_prod_sum_fin {α : Type*} [Fintype α] {R : Type*} [Semiring R] :
-    ∀ {L : ℕ} (F : Fin L → α → R),
-      (List.ofFn fun r ↦ ∑ a : α, F r a).prod =
-        ∑ u : Fin L → α, (List.ofFn fun r ↦ F r (u r)).prod
-  | 0, _ => by simp [List.ofFn_zero]
-  | L + 1, F => by
-    rw [List.ofFn_succ, List.prod_cons, list_prod_sum_fin (fun r ↦ F r.succ), Finset.sum_mul,
-      ← Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (L + 1) ↦ α))
-        (fun p ↦ (List.ofFn fun r ↦ F r (Fin.cons (α := fun _ ↦ α) p.1 p.2 r)).prod)
-        _ (fun p ↦ by simp [Fin.consEquiv_apply]), Fintype.sum_prod_type]
-    exact Finset.sum_congr rfl fun a _ ↦ by
-      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun u _ ↦ by
-        rw [List.ofFn_succ, List.prod_cons, Fin.cons_zero]; rfl
-
 private lemma isMPOIntertwiningEmbedding_blockFin {G : Type} [Group G] {d₀ d L : ℕ}
     {F₀ : GroupFamily G (Fin d₀)} {fd₀ : F₀.FusionData} {F : GroupFamily G (Fin d)}
     {fd : F.FusionData} {E : Matrix (Fin d) (Fin d₀) ℂ}
@@ -369,17 +355,12 @@ private lemma rotatePhysical_blockFin3Perm {d D : ℕ} (L₀ : ℕ) (A : MPSTens
     ← Kraus.ofFn_blockConfigEquiv]
   rfl
 
-private lemma submatrix_prod_finCongr_refl' {a b c : ℕ} (M : Matrix (Fin c) (Fin (a * b)) ℂ) :
-    M = M.submatrix (finCongr rfl) (finProdFinEquiv.symm.trans
-      (((finCongr rfl).prodCongr (finCongr rfl)).trans finProdFinEquiv)) := by
-  ext i j; simp [Matrix.submatrix_apply]
-
 private lemma isMPOIntertwiningEmbedding_blockFin3Perm {G : Type} [Group G] {d : ℕ} (L₀ : ℕ)
     (F : GroupFamily G (Fin d)) (fd : F.FusionData) :
     IsMPOIntertwiningEmbedding (groupFamilyBlockFin F (3 * L₀)) (fusionDataBlockFin fd (3 * L₀))
       (groupFamilyBlockFin (groupFamilyBlockFin F L₀) 3)
       (fusionDataBlockFin (fusionDataBlockFin fd L₀) 3) (blockFin3Perm d L₀) := by
-  refine ⟨?_, rfl, fun g i j ↦ ?_, fun g h ↦ submatrix_prod_finCongr_refl' (fd.V g h)⟩
+  refine ⟨?_, rfl, fun g i j ↦ ?_, fun g h ↦ submatrix_prod_finCongr_refl (fd.V g h)⟩
   · ext a b
     rw [Matrix.mul_apply, Matrix.one_apply, Fintype.sum_eq_single ((block3Equiv d L₀).symm a)
       fun k hk ↦ by

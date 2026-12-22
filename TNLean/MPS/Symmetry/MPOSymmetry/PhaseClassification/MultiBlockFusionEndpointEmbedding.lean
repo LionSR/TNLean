@@ -191,21 +191,10 @@ private lemma mb_castAdd_ne_natAdd {m n : ℕ} (a : Fin m) (b : Fin n) :
     Fin.castAdd n a ≠ Fin.natAdd m b := fun h ↦ by
   have := congrArg Fin.val h; simp at this; omega
 
-private lemma mb_mul3_apply {l m n p : Type*} [Fintype m] [Fintype n] (A : Matrix l m ℂ)
-    (B : Matrix m n ℂ) (C : Matrix n p ℂ) (x : l) (y : p) :
-    (A * B * C) x y = ∑ j, (∑ k, A x k * B k j) * C j y := by simp only [Matrix.mul_apply]
-
 private lemma mb_kronId_coordIncl_mul {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)
     (M : Matrix (Fin (χ₀ * D)) (Fin n) ℂ) (α : Fin χ) (i : Fin D) (k : Fin n) :
     (kronId (Matrix.coordinateInclusion e) D * M) (finProdFinEquiv (α, i)) k =
       ∑ α', if α = e α' then M (finProdFinEquiv (α', i)) k else 0 := by
-  rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-  simp [kronId, Matrix.coordinateInclusion, Matrix.one_apply]
-
-private lemma mb_mul_kronId_coordIncl_adj {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)
-    (M : Matrix (Fin n) (Fin (χ₀ * D)) ℂ) (k : Fin n) (β : Fin χ) (j : Fin D) :
-    (M * kronId (Matrix.coordinateInclusion e)ᴴ D) k (finProdFinEquiv (β, j)) =
-      ∑ β', if β = e β' then M k (finProdFinEquiv (β', j)) else 0 := by
   rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
   simp [kronId, Matrix.coordinateInclusion, Matrix.one_apply]
 
@@ -285,7 +274,7 @@ private theorem mb_mixedFusionSynthesis_restrict_left {χ₀a χ₀b χ₀c χ�
       mixedEndpointMPOFusionSynthesis W₀ W₁ *
       Matrix.coordinateInclusion (Fin.castAddEmb (n := χ₀c) χ₁c) = W₀ := by
   ext x r; obtain ⟨⟨a, b⟩, rfl⟩ := finProdFinEquiv.surjective x
-  rw [mb_mul3_apply]
+  rw [mul3_apply]
   rw [Finset.sum_eq_single (Fin.castAdd χ₁c r)
     (fun _ _ hj ↦ by simp [Matrix.coordinateInclusion, hj]) (by simp)]
   simp only [Matrix.coordinateInclusion, Fin.castAddEmb_apply, ↓reduceIte, mul_one,
@@ -304,7 +293,7 @@ private theorem mb_mixedFusionSynthesis_restrict_right {χ₀a χ₀b χ₀c χ�
       mixedEndpointMPOFusionSynthesis W₀ W₁ *
       Matrix.coordinateInclusion (Fin.natAddEmb (m := χ₁c) χ₀c) = W₁ := by
   ext x r; obtain ⟨⟨a, b⟩, rfl⟩ := finProdFinEquiv.surjective x
-  rw [mb_mul3_apply]
+  rw [mul3_apply]
   rw [Finset.sum_eq_single (Fin.natAdd χ₀c r)
     (fun _ _ hj ↦ by simp [Matrix.coordinateInclusion, hj]) (by simp)]
   simp only [Matrix.coordinateInclusion, Fin.natAddEmb_apply, ↓reduceIte, mul_one,
@@ -347,7 +336,7 @@ def multiBlockFusionEndpointEmbedding_jointMixedMPO_left {r s d₀ d₁ : ℕ} {
     rw [actTensor_apply_finProdFinEquiv,
       ← (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).sum_comp]
     simp only [rotatePhysical_jointMixedPhysicalEmbeddingLeft_eq, jointMixedMPO_equivFin,
-      Matrix.submatrix_apply, Equiv.symm_apply_apply, mb_mul_kronId_coordIncl_adj,
+      Matrix.submatrix_apply, Equiv.symm_apply_apply, mul_kronId_coordIncl_adj,
       mb_kronId_coordIncl_mul, Fin.castAddEmb_apply]
     rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
     simp only [jointMixedEndpointLeftTensor, Equiv.symm_apply_apply, Matrix.zero_apply, mul_zero,
@@ -400,7 +389,7 @@ def multiBlockFusionEndpointEmbedding_jointMixedMPO_right {r s d₀ d₁ : ℕ} 
     rw [actTensor_apply_finProdFinEquiv,
       ← (Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)).sum_comp]
     simp only [rotatePhysical_jointMixedPhysicalEmbeddingRight_eq_swap, jointMixedMPO_equivFin,
-      Matrix.submatrix_apply, Equiv.symm_apply_apply, mb_mul_kronId_coordIncl_adj,
+      Matrix.submatrix_apply, Equiv.symm_apply_apply, mul_kronId_coordIncl_adj,
       mb_kronId_coordIncl_mul, Fin.natAddEmb_apply]
     rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
     simp only [jointMixedEndpointLeftTensor, jointMixedEndpointPhysicalSwap,

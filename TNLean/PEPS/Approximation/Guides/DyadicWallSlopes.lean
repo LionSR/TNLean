@@ -169,8 +169,8 @@ theorem eq_of_forall_notMem_wallSlopes
   have hlc : IsLocallyConstant fun m : Icc a b => φ m := by
     rw [IsLocallyConstant.iff_eventually_eq]
     intro m
-    have hm3 : |(m : ℝ)| < 3 := abs_lt.2 ⟨by linarith [m.2.1], by linarith [m.2.2]⟩
-    exact continuous_subtype_val.continuousAt.eventually (hloc m hm3 (hno m m.2))
+    have hm3 : |(m : ℝ)| < 3 := abs_lt.2 ⟨by linarith [m.property.1], by linarith [m.property.2]⟩
+    exact continuous_subtypeVal.continuousAt.eventually (hloc m hm3 (hno m m.property))
   exact hlc.apply_eq_of_preconnectedSpace ⟨a, le_rfl, hab⟩ ⟨b, hab, le_rfl⟩
 
 /-- Two slopes within `1/1000`, off the wall slopes and with different values, have a wall slope

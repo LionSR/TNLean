@@ -331,8 +331,8 @@ private noncomputable def cyclicActiveLeftRestriction_activeSectorEquiv
     (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K) :
     (F.cyclicActiveLeftRestriction hK).ActiveSector F.cyclicActiveWeight ≃
       F.CyclicActiveSector where
-  toFun k := ⟨k.1, k.2⟩
-  invFun k := ⟨k.1, k.2⟩
+  toFun k := ⟨k.val, k.property⟩
+  invFun k := ⟨k.val, k.property⟩
   left_inv _ := Subtype.ext rfl
   right_inv _ := Subtype.ext rfl
 
@@ -348,9 +348,9 @@ theorem reindex_cyclicActiveLeftRestriction_activeSectorTraceMatrix
         F.cyclicActiveWeight) = F.cyclicActiveSectorTraceMatrix := by
   ext k h
   change ((F.cyclicActiveLeftRestriction hK).neighboringOperator
-      k.1 h.1).trace.re = (F.neighboringOperator k.1 h.1).trace.re
+      k.val h.val).trace.re = (F.neighboringOperator k.val h.val).trace.re
   rw [F.cyclicActiveLeftRestriction_neighboringOperator hK]
-  rw [ite_eq_left ((F.cyclicActiveWeight_ne_zero_iff h.1).1 h.2)]
+  rw [ite_eq_left ((F.cyclicActiveWeight_ne_zero_iff h.val).1 h.property)]
   rfl
 
 private theorem cyclicActiveLeftRestriction_leftTensor_eq_zero_of_weight_eq_zero
@@ -488,7 +488,7 @@ theorem cyclicActiveSector_exists_sectorVirtualMatrix_ne_zero
     (F : PhysicalSectorFactorization K) (k : F.CyclicActiveSector) :
     ∃ x y : F.SectorIndex k, F.sectorVirtualMatrix k x y ≠ 0 :=
   F.exists_sectorVirtualMatrix_ne_zero_of_isCyclicActiveSector
-    ((F.cyclicActiveWeight_ne_zero_iff k).1 k.2)
+    ((F.cyclicActiveWeight_ne_zero_iff k).1 k.property)
 
 /-- Every edge between cyclic-active sectors closes through a third
 cyclic-active sector when the tensor is injective.

@@ -302,16 +302,6 @@ theorem angularSeparation_birthEnv_guideFrame {G f : ℝ × ℝ → κ} {d v : �
         (mem_image_vertexZone_of_mem_outerHoles _
           (guideFrame_holes_isTrueVertex hf hVf hhole) hx))))
 
-/-- The marked points of an edge operation, translated, number at most two. -/
-private theorem card_edgeMarks_le' (n : ℝ) (e : SquareEdge) (d : ℝ × ℝ) :
-    (({e.point n 0 0, e.point n n 0} : Finset (ℝ × ℝ)).image (· + d)).card ≤ 2 :=
-  Finset.card_image_le.trans (Finset.card_le_two)
-
-/-- The four corners, translated, number at most four. -/
-private theorem card_cornerMarks_le' (n : ℝ) (d : ℝ × ℝ) :
-    (({(0, 0), (n, 0), (0, n), (n, n)} : Finset (ℝ × ℝ)).image (· + d)).card ≤ 4 :=
-  Finset.card_image_le.trans (Finset.card_le_four)
-
 /-- **An edge birth for the frame of the sampled guide, conditional on Proposition 3.4.** In the
 setting of `bandBirth_step`, let the frame be the encoded frame of a reading `f`, along a
 displacement `v`, of the surrounding guide homogenized on the treated squares and moved to the
@@ -348,7 +338,7 @@ theorem bandBirth_step_guideFrame (hD : IsAngularScale q G a A₀ m₀ 60 D L₀
       ‖toEuclideanLin w.op ((guideFrame pos q f own ph rank V hole hV).regRef Ω) -
         ((guideFrame pos q f own ph rank V hole hV).changeOwner T Q).regRef Ω‖ ≤
           (L : ℝ) ^ (-30 : ℤ) :=
-  bulkBirth_step hD hL hΩ hΩ₁ hpos _ hTP hTH ((card_edgeMarks_le' n e d).trans hm₀) htn hnL hdiam
+  bulkBirth_step hD hL hΩ hΩ₁ hpos _ hTP hTH ((card_edgeMarks_le n e d).trans hm₀) htn hnL hdiam
     (angularSeparation_birthEnv_guideFrame hf hVf hhole
       (op.angularSeparation_bandUpdate ht htn hε e g d) ht ha
       fun x hx => sub_mem_closure_ne_of_reading_ne hfb hfa (hT x hx))
@@ -388,7 +378,7 @@ theorem bandDeath_step_guideFrame (hD : IsAngularScale q G a A₀ m₀ 60 D L₀
       ‖toEuclideanLin (M.op chainEv)
           (((guideFrame pos q f own ph rank V hole hV).changeOwner T Q).regRef Ω) -
         (guideFrame pos q f own ph rank V hole hV).regRef Ω‖ ≤ (L : ℝ) ^ (-30 : ℤ) :=
-  bulkDeath_step hD hL hΩ hΩ₁ hpos _ hTP hTH ((card_edgeMarks_le' n e d).trans hm₀) htn hnL hdiam
+  bulkDeath_step hD hL hΩ hΩ₁ hpos _ hTP hTH ((card_edgeMarks_le n e d).trans hm₀) htn hnL hdiam
     (angularSeparation_birthEnv_guideFrame hf hVf hhole
       (op.angularSeparation_bandUpdate ht htn hε e g d) ht ha
       fun x hx => sub_mem_closure_ne_of_reading_ne hfb hfa (hT x hx))
@@ -426,7 +416,7 @@ theorem centralBirth_step_guideFrame (hD : IsAngularScale q G a A₀ m₀ 60 D L
       ‖toEuclideanLin w.op ((guideFrame pos q f own ph rank V hole hV).regRef Ω) -
         ((guideFrame pos q f own ph rank V hole hV).changeOwner T Q).regRef Ω‖ ≤
           (L : ℝ) ^ (-30 : ℤ) :=
-  bulkBirth_step hD hL hΩ hΩ₁ hpos _ hTP hTH ((card_cornerMarks_le' R.n d).trans hm₀) htn hnL hdiam
+  bulkBirth_step hD hL hΩ hΩ₁ hpos _ hTP hTH ((card_cornerMarks_le R.n d).trans hm₀) htn hnL hdiam
     (angularSeparation_birthEnv_guideFrame hf hVf hhole
       (R.angularSeparation_central ht htn hε d) ht ha
       fun x hx => sub_mem_closure_ne_of_reading_ne hf hfa (hT x hx))
@@ -513,7 +503,7 @@ theorem edgeExchange_step_guideFrame (hD : IsAngularScale q G a A₀ m₀ 60 D L
   refine lensExchange_step_of_frontier hD hL hΩ hΩ₁ hpos _ _ _ out hout hin _
     (K := (· + d) '' edgeLens R.n e)
     (fun x => (mem_lensSample x).trans mem_image_add_right_iff.symm)
-    ((card_edgeMarks_le' R.n e d).trans hm₀) htn hnL hdiam fun x hx z hz => ?_
+    ((card_edgeMarks_le R.n e d).trans hm₀) htn hnL hdiam fun x hx z hz => ?_
   refine (mul_le_mul_of_nonneg_right ha (ht.le.trans (le_max_left _ _))).trans
     (hfl (pos x) ?_ z hz)
   have hZ := (Finset.mem_inter.1 hx).1

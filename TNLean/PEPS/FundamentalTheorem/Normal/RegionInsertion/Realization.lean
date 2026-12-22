@@ -60,7 +60,7 @@ the insertion. -/
 lying in `R`. -/
 def regionBoundaryEdgeInVertex (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) : V :=
-  if f.1.1.1 ∈ R then f.1.1.1 else f.1.1.2
+  if f.val.val.1 ∈ R then f.val.val.1 else f.val.val.2
 
 omit [Fintype V] [DecidableRel G.Adj] in
 /-- The in-region endpoint of a boundary edge lies in `R`. -/
@@ -70,7 +70,7 @@ theorem regionBoundaryEdgeInVertex_mem (R : Finset V)
   unfold regionBoundaryEdgeInVertex
   split_ifs with h
   · exact h
-  · rcases f.2 with ⟨h1, _⟩ | ⟨_, h2⟩
+  · rcases f.property with ⟨h1, _⟩ | ⟨_, h2⟩
     · exact absurd h1 h
     · exact h2
 
@@ -78,8 +78,8 @@ omit [Fintype V] [DecidableRel G.Adj] in
 /-- The boundary edge `f` is incident to its in-region endpoint. -/
 theorem regionBoundaryEdgeInVertex_incident (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) :
-    f.1.1.1 = regionBoundaryEdgeInVertex (G := G) R f ∨
-      f.1.1.2 = regionBoundaryEdgeInVertex (G := G) R f := by
+    f.val.val.1 = regionBoundaryEdgeInVertex (G := G) R f ∨
+      f.val.val.2 = regionBoundaryEdgeInVertex (G := G) R f := by
   unfold regionBoundaryEdgeInVertex
   split_ifs with h
   · exact Or.inl rfl
@@ -89,12 +89,12 @@ theorem regionBoundaryEdgeInVertex_incident (R : Finset V)
 noncomputable def regionBoundaryEdgeInIncident (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) :
     IncidentEdge G (regionBoundaryEdgeInVertex (G := G) R f) :=
-  ⟨f.1, regionBoundaryEdgeInVertex_incident (G := G) R f⟩
+  ⟨f.val, regionBoundaryEdgeInVertex_incident (G := G) R f⟩
 
 omit [Fintype V] [DecidableRel G.Adj] in
 @[simp] theorem regionBoundaryEdgeInIncident_edge (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) :
-    (regionBoundaryEdgeInIncident (G := G) R f).1 = f.1 := rfl
+    (regionBoundaryEdgeInIncident (G := G) R f).val = f.val := rfl
 
 /-! ### Factoring the blocked-region weight through the in-region vertex tensor
 
@@ -113,13 +113,13 @@ virtual configuration. -/
 noncomputable def regionVertexLocalConfig (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) (ζ : VirtualConfig A) :
     LocalVirtualConfig A (regionBoundaryEdgeInVertex (G := G) R f) :=
-  fun ie => ζ ie.1
+  fun ie => ζ ie.val
 
 omit [Fintype V] in
 @[simp] theorem regionVertexLocalConfig_apply (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) (ζ : VirtualConfig A)
     (ie : IncidentEdge G (regionBoundaryEdgeInVertex (G := G) R f)) :
-    regionVertexLocalConfig (G := G) A R f ζ ie = ζ ie.1 := rfl
+    regionVertexLocalConfig (G := G) A R f ζ ie = ζ ie.val := rfl
 
 open scoped Classical in
 /-- The product of the tensors at the region vertices other than the in-region
@@ -130,7 +130,7 @@ noncomputable def regionRestProd (A : Tensor G d) (R : Finset V)
   ∏ w ∈ ({⟨regionBoundaryEdgeInVertex (G := G) R f,
         regionBoundaryEdgeInVertex_mem (G := G) R f⟩} :
       Finset {w : V // w ∈ R})ᶜ,
-    A.component w.1 (fun ie => ζ ie.1) (σ w)
+    A.component w.val (fun ie => ζ ie.val) (σ w)
 
 open scoped Classical in
 /-- The coefficient function on local virtual configurations at the in-region
@@ -175,7 +175,7 @@ theorem regionBlockedWeight_eq_localTensorMap (A : Tensor G d) (R : Finset V)
   rw [← Finset.sum_fiberwise (Finset.univ.filter
       (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = μ))
     (fun ζ => regionVertexLocalConfig (G := G) A R f ζ)
-    (fun ζ => ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1) (σ w))]
+    (fun ζ => ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w))]
   -- Swap to the local-config-indexed sum and match term by term.
   refine Finset.sum_congr rfl (fun η _ => ?_)
   rw [Finset.filter_filter]
@@ -185,11 +185,11 @@ theorem regionBlockedWeight_eq_localTensorMap (A : Tensor G d) (R : Finset V)
   obtain ⟨_, _, hηζ⟩ := hζ
   rw [regionRestProd,
     Fintype.prod_eq_mul_prod_compl vmem
-      (fun w : {w : V // w ∈ R} => A.component w.1 (fun ie => ζ ie.1) (σ w))]
+      (fun w : {w : V // w ∈ R} => A.component w.val (fun ie => ζ ie.val) (σ w))]
   -- The factored vertex term reads `η` through `regionVertexLocalConfig`.
-  have hvterm : A.component vmem.1 (fun ie => ζ ie.1) (σ vmem) =
+  have hvterm : A.component vmem.val (fun ie => ζ ie.val) (σ vmem) =
       A.component v η (σ vmem) := by
-    have : (fun ie : IncidentEdge G v => ζ ie.1) = η := hηζ
+    have : (fun ie : IncidentEdge G v => ζ ie.val) = η := hηζ
     rw [hvmem, this]
   rw [hvterm]
   ring
@@ -257,9 +257,9 @@ noncomputable def stateOpenCoeff (A : Tensor G d) (R : Finset V)
   fun η =>
     ∑ ζ ∈ Finset.univ.filter
       (fun ζ : VirtualConfig A =>
-        (fun ie : IncidentEdge G (regionBoundaryEdgeInVertex (G := G) R f) => ζ ie.1) = η),
+        (fun ie : IncidentEdge G (regionBoundaryEdgeInVertex (G := G) R f) => ζ ie.val) = η),
       ∏ w ∈ ({regionBoundaryEdgeInVertex (G := G) R f} : Finset V)ᶜ,
-        A.component w (fun ie => ζ ie.1)
+        A.component w (fun ie => ζ ie.val)
           (assembleRegionσ (V := V) (d := d) R σ τ w)
 
 open scoped Classical in
@@ -284,11 +284,11 @@ theorem regionStateVec_eq_localTensorMap (A : Tensor G d) (R : Finset V)
   -- Update at `v` then assemble equals assemble then update globally.
   rw [show assembleRegionσ (V := V) (d := d) R (Function.update σ vmem a) τ =
         Function.update (assembleRegionσ (V := V) (d := d) R σ τ) v a from
-      assembleRegionσ_update (V := V) (d := d) R σ τ vmem.2 a]
+      assembleRegionσ_update (V := V) (d := d) R σ τ vmem.property a]
   -- Group the global sum by the local configuration at `v`.
   rw [← Finset.sum_fiberwise (Finset.univ : Finset (VirtualConfig A))
-    (fun ζ => (fun ie : IncidentEdge G v => ζ ie.1))
-    (fun ζ => ∏ w : V, A.component w (fun ie => ζ ie.1)
+    (fun ζ => (fun ie : IncidentEdge G v => ζ ie.val))
+    (fun ζ => ∏ w : V, A.component w (fun ie => ζ ie.val)
       (Function.update (assembleRegionσ (V := V) (d := d) R σ τ) v a w))]
   refine Finset.sum_congr rfl (fun η _ => ?_)
   refine Finset.sum_congr rfl (fun ζ hζ => ?_)
@@ -296,21 +296,21 @@ theorem regionStateVec_eq_localTensorMap (A : Tensor G d) (R : Finset V)
   obtain ⟨_, hηζ⟩ := hζ
   -- Factor the in-region vertex out of the global product.
   rw [Fintype.prod_eq_mul_prod_compl v
-      (fun w : V => A.component w (fun ie => ζ ie.1)
+      (fun w : V => A.component w (fun ie => ζ ie.val)
         (Function.update (assembleRegionσ (V := V) (d := d) R σ τ) v a w))]
   -- The vertex factor reads `a` and the local configuration `η`.
-  have hvterm : A.component v (fun ie => ζ ie.1)
+  have hvterm : A.component v (fun ie => ζ ie.val)
         (Function.update (assembleRegionσ (V := V) (d := d) R σ τ) v a v) =
       A.component v η a := by
     rw [Function.update_self]
-    have : (fun ie : IncidentEdge G v => ζ ie.1) = η := hηζ
+    have : (fun ie : IncidentEdge G v => ζ ie.val) = η := hηζ
     rw [this]
   -- The remaining product reads the unchanged physical legs away from `v`.
   have hrest : (∏ w ∈ ({v} : Finset V)ᶜ,
-        A.component w (fun ie => ζ ie.1)
+        A.component w (fun ie => ζ ie.val)
           (Function.update (assembleRegionσ (V := V) (d := d) R σ τ) v a w)) =
       ∏ w ∈ ({v} : Finset V)ᶜ,
-        A.component w (fun ie => ζ ie.1)
+        A.component w (fun ie => ζ ie.val)
           (assembleRegionσ (V := V) (d := d) R σ τ w) := by
     refine Finset.prod_congr rfl (fun w hw => ?_)
     rw [Finset.mem_compl, Finset.mem_singleton] at hw
@@ -344,7 +344,7 @@ This is the region analogue of `edgeRightInsertionOp`. -/
 noncomputable def regionInsertionOp (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hv : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
     (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ) :=
   physRealizeLocalOpAt A hv
     (localIncidentMatrixOp A (regionBoundaryEdgeInIncident (G := G) R f) M)
@@ -354,7 +354,7 @@ local tensor map at the in-region endpoint vertex. -/
 theorem regionInsertionOp_realizes (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hv : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (c : LocalVirtualConfig A (regionBoundaryEdgeInVertex (G := G) R f) → ℂ) :
     regionInsertionOp (G := G) A R f hv M
         (localTensorMap A (regionBoundaryEdgeInVertex (G := G) R f) c) =
@@ -368,7 +368,7 @@ matrix: inserting a product realizes the composite in reverse order. -/
 theorem regionInsertionOp_mul (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hv : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
-    (M M' : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
+    (M M' : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
     regionInsertionOp (G := G) A R f hv (M * M') =
       (regionInsertionOp (G := G) A R f hv M').comp
         (regionInsertionOp (G := G) A R f hv M) := by

@@ -238,13 +238,13 @@ discount `two_mul_condEntropy_interval_le` is the case of all supports, with `N 
 theorem two_mul_condEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 0 ≤ J)
     (hΔ : 0 < Δ) {ι : Type*} [Fintype ι]
     (g : ι → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) (σ : ι → ChainSupport L R)
-    (hsupp : ∀ i, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (g i) (σ i).1)
+    (hsupp : ∀ i, ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (g i) (σ i).val)
     (hherm : ∀ i, (g i).IsHermitian) (hnorm : ∀ i, ‖g i‖ ≤ J) (N : ℕ) {B : ℝ} (hB1 : 1 ≤ B)
     (hcross : ∀ a b,
-      (ManyBody.crossingTerms (fun i ↦ (σ i).1) (interval L a b)).card ≤ N)
+      (ManyBody.crossingTerms (fun i ↦ (σ i).val) (interval L a b)).card ≤ N)
     (hbudget : ∀ a b, Entropy.cutLogBudget
-      (ManyBody.crossingTerms (fun i ↦ (σ i).1) (interval L a b))
-        (Entropy.supportDim (fun _ : Fin L ↦ q) ∘ fun i ↦ (σ i).1) ≤ B)
+      (ManyBody.crossingTerms (fun i ↦ (σ i).val) (interval L a b))
+        (Entropy.supportDim (fun _ : Fin L ↦ q) ∘ fun i ↦ (σ i).val) ≤ B)
     (m : ℕ) (hm4 : 4 ≤ m)
     (hmE : min (32 * N * (q : ℝ) ^ (2 * (R + 1)) * J / Δ)
       (64 * Real.exp 1 * N * Real.log (Real.exp 1 * (q : ℝ) ^ (R + 1)) ^ 2 * J / Δ) ≤ m)
@@ -285,7 +285,7 @@ theorem two_mul_condEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 0 
     simp only [a, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
     field_simp
   -- crossing budgets
-  set S : ι → Finset (Fin L) := fun i ↦ (σ i).1
+  set S : ι → Finset (Fin L) := fun i ↦ (σ i).val
   have hcross : ∀ j < m, ((ManyBody.crossingTerms S (X ∪ T j)).card : ℝ) ≤ N := fun j hj ↦ by
     rw [hXT j hj]
     exact_mod_cast hcross _ _
@@ -300,7 +300,7 @@ theorem two_mul_condEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 0 
   have hsingle : ∀ i j j', ((∃ v ∈ S i, v ∈ X ∪ T j) ∧ ∃ v ∈ S i, v ∉ X ∪ T j) →
       ((∃ v ∈ S i, v ∈ X ∪ T j') ∧ ∃ v ∈ S i, v ∉ X ∪ T j') → j = j' := by
     intro i j j' h1 h2
-    exact eq_of_splits_uniformShell (σ i).2.2 h1 h2
+    exact eq_of_splits_uniformShell (σ i).property.2 h1 h2
   have hEquad (hthr : 32 * N * (q : ℝ) ^ (2 * (R + 1)) * J / Δ ≤ m) :
       ∑ j ∈ Finset.range m, 4 * a j ^ 2 *
       ∑ i ∈ ManyBody.crossingTerms S (X ∪ T j),
@@ -317,7 +317,7 @@ theorem two_mul_condEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 0 
           (ManyBody.crossingTerms S (X ∪ T j)).card * ((q : ℝ) ^ (2 * (R + 1)) * J) := by
         rw [← nsmul_eq_mul]
         refine Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ ?_
-        have h2 : (Entropy.supportDim (fun _ : Fin L ↦ q) (σ i).1 : ℝ) ≤ (q : ℝ) ^ (R + 1) := by
+        have h2 : (Entropy.supportDim (fun _ : Fin L ↦ q) (σ i).val : ℝ) ≤ (q : ℝ) ^ (R + 1) := by
           exact_mod_cast ManyBody.ChainSupport.supportDim_le (R := R) hq (σ i)
         have h0 : (0 : ℝ) ≤ Entropy.supportDim (fun _ : Fin L ↦ q) (S i) := by positivity
         calc (Entropy.supportDim (fun _ : Fin L ↦ q) (S i) : ℝ) ^ 2 * J ≤
@@ -622,7 +622,7 @@ theorem two_mul_condEntropy_interval_le_polynomial
     ((le_max_right _ _).trans (le_max_left _ _)).trans (Nat.le_ceil _)
   set d : ℕ → ℕ := fun j ↦ (j + 1) * R
   set a : ℕ → ℝ := fun _ ↦ 2 / m
-  set S : ChainSupport L R → Finset (Fin L) := fun X ↦ X.1
+  set S : ChainSupport L R → Finset (Fin L) := fun X ↦ X.val
   have hcross : ∀ j < m,
       ((ManyBody.crossingTerms S (interval L (l - d j) (r + d j))).card : ℝ) ≤ N :=
     fun j _ ↦ by
@@ -648,7 +648,7 @@ theorem two_mul_condEntropy_interval_le_polynomial
             ((q : ℝ) ^ (2 * (R + 1)) * J) := by
         rw [← nsmul_eq_mul]
         refine Finset.sum_le_card_nsmul _ _ _ fun i _ ↦ ?_
-        have h2 : (Entropy.supportDim (fun _ : Fin L ↦ q) i.1 : ℝ) ≤ (q : ℝ) ^ (R + 1) := by
+        have h2 : (Entropy.supportDim (fun _ : Fin L ↦ q) i.val : ℝ) ≤ (q : ℝ) ^ (R + 1) := by
           exact_mod_cast ManyBody.ChainSupport.supportDim_le (R := R) hq i
         have h0 : (0 : ℝ) ≤ Entropy.supportDim (fun _ : Fin L ↦ q) (S i) := by positivity
         calc (Entropy.supportDim (fun _ : Fin L ↦ q) (S i) : ℝ) ^ 2 * J ≤

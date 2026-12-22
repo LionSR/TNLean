@@ -53,12 +53,6 @@ private theorem coneMatrixReal_eq_mul_transpose (b : ℕ) :
   fin_cases i <;> fin_cases j <;>
     simp [coneMatrixReal, coneFactorReal, Fin.sum_univ_two, sq]
 
-/-- Every cone matrix `coneMatrixReal b` has determinant `1`. -/
-theorem coneMatrixReal_det (b : ℕ) : (coneMatrixReal b).det = 1 := by
-  rw [Matrix.det_fin_two]
-  simp [coneMatrixReal]
-  ring
-
 /-- Action of a word of cone matrices on the initial vector `![1, 1]`. -/
 def coneWordVec : List ℕ → (Fin 2 → ℝ)
   | [] => ![1, 1]
@@ -232,12 +226,6 @@ theorem coneMat_eq_factor_mul_conjTranspose {q : ℕ} (hq : 2 ≤ q) (b : ℕ) :
   simp only [Matrix.map_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
     Matrix.transpose_apply, Fin.sum_univ_two, Complex.star_def, Complex.conj_ofReal] at h ⊢
   exact_mod_cast h
-
-/-- Every embedded cone matrix `coneMat hq b` is Hermitian positive semidefinite. -/
-theorem coneMat_posSemidef {q : ℕ} (hq : 2 ≤ q) (b : ℕ) :
-    (coneMat hq b).PosSemidef := by
-  rw [coneMat_eq_factor_mul_conjTranspose]
-  exact Matrix.posSemidef_self_mul_conjTranspose _
 
 /-- The `(0, 0)` entry of `coneMat hq b` is `(4 * b + 2) ^ 2 + 1`. -/
 theorem coneMat_apply_zero_zero {q : ℕ} (hq : 2 ≤ q) (b : ℕ) :

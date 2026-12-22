@@ -41,7 +41,7 @@ def singleSiteIntervalConfigEquiv (d N : ℕ) (i : Fin N) :
     apply Subtype.ext
     apply Fin.ext
     change i.val = s.val.val
-    have hs := ManyBody.mem_interval.mp s.2
+    have hs := ManyBody.mem_interval.mp s.property
     omega
 
 /-- The selected weighted one-site interval, reindexed to one physical output, its right and left

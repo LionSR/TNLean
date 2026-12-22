@@ -26,16 +26,6 @@ open scoped Matrix Kronecker
 namespace TNLean.PEPS
 variable {G n : Type*} [Group G] [Fintype G] [Fintype n] [DecidableEq n]
 
-omit [Fintype G] [Fintype n] [DecidableEq n] in
-private theorem irreducible_equiv {V W : Type*} [AddCommGroup V] [Module ℂ V]
-    [AddCommGroup W] [Module ℂ W] {ρ : Representation ℂ G V} {σ : Representation ℂ G W}
-    (e : ρ.Equiv σ) : ρ.IsIrreducible ↔ σ.IsIrreducible := by
-  rw [Representation.irreducible_iff_isSimpleModule_asModule,
-    Representation.irreducible_iff_isSimpleModule_asModule]
-  exact (LinearEquiv.ofBijective
-    (Representation.IntertwiningMap.equivLinearMapAsModule ρ σ e.toIntertwiningMap)
-    e.toLinearEquiv.bijective).isSimpleModule_iff
-
 set_option maxHeartbeats 400000 in
 -- The inherited row bases require several dependent basis transports and matrix equivalences.
 private theorem exists_unitary_sector_representations

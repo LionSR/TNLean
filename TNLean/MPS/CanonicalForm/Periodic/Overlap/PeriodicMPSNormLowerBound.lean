@@ -119,7 +119,7 @@ private theorem LinearMap.trace_pow_eq_one_add_trace_fixedLineQuotient
     induction N with
     | zero => rfl
     | succ n ih =>
-      rw [pow_succ, Module.End.mul_apply, hfix x hx, ih]
+      rw [pow_succ, mul_apply_eq_comp, hfix x hx, ih]
   have hpowmem : ∀ x ∈ p, (f ^ N) x ∈ p := by
     intro x hx
     rw [hpowfix x hx]
@@ -257,9 +257,6 @@ private theorem norm_mpvState_blockTensor_sq {α : Type*} [Fintype α] {D : ℕ}
   rw [ofReal_norm_mpvState_sq, ofReal_norm_mpvState_sq,
     ← trace_mixedMapLM_pow_eq_mpvOverlap, ← trace_mixedMapLM_pow_eq_mpvOverlap,
     Kraus.mixedMapLM_self, Kraus.mixedMapLM_self]
-  change LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ)
-      ((Kraus.mapLM (Kraus.block A L)) ^ N) =
-    LinearMap.trace ℂ (Matrix (Fin D) (Fin D) ℂ) ((Kraus.mapLM A) ^ (L * N))
   rw [Kraus.transferMap_block, ← pow_mul]
 
 /-- A single physical blocking length makes every positive periodic ring

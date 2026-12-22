@@ -321,8 +321,8 @@ theorem exists_nonDiagonal_locallySymmetric_fourSite_gate {N : ℕ} [NeZero N] (
     obtain ⟨z, hz, hle⟩ := mem_graphNeighborhood.mp hnb
     rwa [Finset.mem_singleton.mp hz] at hle
   let b : (ringRangeGeometry N 3).Cell := ⟨B, hB_diam⟩
-  let a1 : RegionConfig (fun _ : Fin N ↦ Fin 2) B := fun v ↦ if v.1 = s1 then 1 else 0
-  let a2 : RegionConfig (fun _ : Fin N ↦ Fin 2) B := fun v ↦ if v.1 = s2 then 1 else 0
+  let a1 : RegionConfig (fun _ : Fin N ↦ Fin 2) B := fun v ↦ if v.val = s1 then 1 else 0
+  let a2 : RegionConfig (fun _ : Fin N ↦ Fin 2) B := fun v ↦ if v.val = s2 then 1 else 0
   let π : Equiv.Perm (RegionConfig (fun _ : Fin N ↦ Fin 2) B) := Equiv.swap a1 a2
   let U : Matrix (RegionConfig (fun _ : Fin N ↦ Fin 2) B)
       (RegionConfig (fun _ : Fin N ↦ Fin 2) B) ℂ :=
@@ -346,8 +346,8 @@ theorem exists_nonDiagonal_locallySymmetric_fourSite_gate {N : ℕ} [NeZero N] (
     UnitaryCircuit.gate b U hU_unit
   have hphase_pair (g : Multiplicative (ZMod 2 × ZMod 2)) {σ τ : Fin N → Fin 2}
       (hout : ∀ k ∉ B, σ k = τ k)
-      (hσ1 : (fun v : {v // v ∈ B} ↦ σ v.1) = a1)
-      (hτ2 : (fun v : {v // v ∈ B} ↦ τ v.1) = a2) :
+      (hσ1 : (fun v : {v // v ∈ B} ↦ σ v.val) = a1)
+      (hτ2 : (fun v : {v // v ∈ B} ↦ τ v.val) = a2) :
       (∏ k : Fin N, splitLegPhase g (σ k) (σ (k + 1))) =
         ∏ k : Fin N, splitLegPhase g (τ k) (τ (k + 1)) := by
     have hmatch (k : Fin N) (hk : k ∉ ({s1, s2} : Finset (Fin N))) : σ k = τ k := by
@@ -395,13 +395,13 @@ theorem exists_nonDiagonal_locallySymmetric_fourSite_gate {N : ℕ} [NeZero N] (
     ext σ τ
     rw [Matrix.mul_diagonal, Matrix.diagonal_mul, place_apply]
     split_ifs with hout
-    · by_cases hπ : (fun v : {v // v ∈ B} ↦ σ v.1) = π (fun v : {v // v ∈ B} ↦ τ v.1)
+    · by_cases hπ : (fun v : {v // v ∈ B} ↦ σ v.val) = π (fun v : {v // v ∈ B} ↦ τ v.val)
       · have hphase : (∏ k : Fin N, splitLegPhase g (σ k) (σ (k + 1))) =
             ∏ k : Fin N, splitLegPhase g (τ k) (τ (k + 1)) := by
-          by_cases ht1 : (fun v : {v // v ∈ B} ↦ τ v.1) = a1
+          by_cases ht1 : (fun v : {v // v ∈ B} ↦ τ v.val) = a1
           · rw [ht1, Equiv.swap_apply_left] at hπ
             exact (hphase_pair g (fun k hk ↦ (hout k hk).symm) ht1 hπ).symm
-          · by_cases ht2 : (fun v : {v // v ∈ B} ↦ τ v.1) = a2
+          · by_cases ht2 : (fun v : {v // v ∈ B} ↦ τ v.val) = a2
             · rw [ht2, Equiv.swap_apply_right] at hπ
               exact hphase_pair g hout hπ ht2
             · rw [Equiv.swap_apply_of_ne_of_ne ht1 ht2] at hπ
@@ -438,16 +438,16 @@ theorem exists_nonDiagonal_locallySymmetric_fourSite_gate {N : ℕ} [NeZero N] (
         by_cases hστ : σ = τ
         · subst hστ
           simp only [implies_true, ↓reduceIte]
-          change (1 : Matrix (Fin 2) (Fin 2) ℂ) (σ site.1) (σ site.1) = 1
+          change (1 : Matrix (Fin 2) (Fin 2) ℂ) (σ site.val) (σ site.val) = 1
           exact Matrix.one_apply_eq _
         · simp only [hστ, ↓reduceIte]
           by_cases hout : ∀ v ∉ lay.region (.inr site), σ v = τ v
           · simp only [eq_true hout, ↓reduceIte]
-            have hne : σ site.1 ≠ τ site.1 := fun hs ↦ hστ (funext fun k ↦ by
-              by_cases hk : k = site.1
+            have hne : σ site.val ≠ τ site.val := fun hs ↦ hστ (funext fun k ↦ by
+              by_cases hk : k = site.val
               · exact hk ▸ hs
               · exact hout k (by simp [lay, Layer.region, hk]))
-            change (1 : Matrix (Fin 2) (Fin 2) ℂ) (σ site.1) (τ site.1) = 0
+            change (1 : Matrix (Fin 2) (Fin 2) ℂ) (σ site.val) (τ site.val) = 0
             exact Matrix.one_apply_ne hne
           · simp only [eq_false hout, ↓reduceIte]
       rw [hblk]; exact Commute.one_left _
@@ -463,9 +463,9 @@ theorem exists_nonDiagonal_locallySymmetric_fourSite_gate {N : ℕ} [NeZero N] (
       have hout : ∀ k ∉ B, σ1 k = σ2 k := fun k hk ↦ by
         simp [σ1, σ2, show k ≠ s1 from fun he ↦ hk (he ▸ by simp [B]),
           show k ≠ s2 from fun he ↦ hk (he ▸ by simp [B])]
-      have hπ : (fun v : {v // v ∈ B} ↦ σ1 v.1) = π (fun v : {v // v ∈ B} ↦ σ2 v.1) := by
-        have h1 : (fun v : {v // v ∈ B} ↦ σ1 v.1) = a1 := rfl
-        have h2 : (fun v : {v // v ∈ B} ↦ σ2 v.1) = a2 := rfl
+      have hπ : (fun v : {v // v ∈ B} ↦ σ1 v.val) = π (fun v : {v // v ∈ B} ↦ σ2 v.val) := by
+        have h1 : (fun v : {v // v ∈ B} ↦ σ1 v.val) = a1 := rfl
+        have h2 : (fun v : {v // v ∈ B} ↦ σ2 v.val) = a2 := rfl
         rw [h1, h2, Equiv.swap_apply_right]
       simp only [eq_true hout, ↓reduceIte, U, Matrix.of_apply, hπ]
       exact one_ne_zero

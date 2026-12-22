@@ -38,10 +38,12 @@ variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin
 variable {e : Fin r} {dual : Fin r → Fin r} {F : FusionFSymbols Nf}
 variable {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}
 
-private theorem whIdx_fst_eq {a : Fin r} {p q : MultiBlockWeakHopfIdx M a} (h : p = q) :
+/-- Equal indices have equal first block labels. -/
+theorem whIdx_fst_eq {a : Fin r} {p q : MultiBlockWeakHopfIdx M a} (h : p = q) :
     p.1 = q.1 := congrArg Sigma.fst h
 
-private theorem whIdx_snd_fst_eq {a : Fin r} {p q : MultiBlockWeakHopfIdx M a} (h : p = q) :
+/-- Equal indices have equal second block labels. -/
+theorem whIdx_snd_fst_eq {a : Fin r} {p q : MultiBlockWeakHopfIdx M a} (h : p = q) :
     p.2.1 = q.2.1 := congrArg (fun u ↦ u.2.1) h
 
 private def antipodeLeft (hd : MultiBlockWeakHopfData Nf M e dual F L K) (a : Fin r) :

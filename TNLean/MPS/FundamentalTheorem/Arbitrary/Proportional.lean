@@ -236,13 +236,7 @@ private theorem spectralRadius_transferMap_smul_of_ne_zero {D : ℕ} (hD : D ≠
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
           (Kraus.mapLM (ι := Fin d) (n := Fin D) A)) := by
   have : Nonempty (Fin D) := ⟨⟨0, Nat.pos_of_ne_zero hD⟩⟩
-  by_cases hc : c = 0
-  · subst hc
-    have h0 : Kraus.mapLM (ι := Fin d) (n := Fin D) ((0 : ℂ) • A) = 0 :=
-      LinearMap.ext fun X => by simp
-    rw [h0, map_zero, spectralRadius_zero]
-    simp
-  · exact spectralRadius_transferMap_smul c hc A
+  exact spectralRadius_transferMap_smul c A
 
 /-- A complex number whose squared norm is one, read in `ℝ≥0∞`, has norm one. -/
 private theorem norm_eq_one_of_coe_nnnorm_sq_eq_one {c : ℂ} (h : (‖c‖₊ : ENNReal) ^ 2 = 1) :

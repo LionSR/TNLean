@@ -94,7 +94,7 @@ Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 254--582 of
 noncomputable def vSideRow (A B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R) :
     RegionBoundaryConfig (G := G) B (Finset.univ \ R) → ℂ :=
   fun ν =>
@@ -112,7 +112,7 @@ theorem regionInsertedCoeff_eq_complement_blockedMap_vSideRow (A B : Tensor G d)
     (R : Finset V) (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B) (hDim : A.bondDim = B.bondDim)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R) :
     (fun τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R) =>
         regionInsertedCoeff (G := G) A R f M σ τ) =
@@ -136,8 +136,8 @@ theorem regionInsertedCoeff_eq_of_complementRow_eq (A B : Tensor G d) (R : Finse
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B) (hDim : A.bondDim = B.bondDim)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
-    (N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
+    (N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)
     (hrow : ∀ σ : RegionPhysicalConfig (V := V) (d := d) R,
       vSideRow (G := G) A B R f hvA M σ = regionComplementRow (G := G) B R f N σ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
@@ -164,7 +164,7 @@ each crossing edge under the double-complement boundary-edge equivalence. -/
 def regionDoubleComplBoundaryConfigEquiv (A : Tensor G d) (R : Finset V) :
     RegionBoundaryConfig (G := G) A R ≃
       RegionBoundaryConfig (G := G) A (Finset.univ \ (Finset.univ \ R)) :=
-  Equiv.piCongrLeft' (fun e => Fin (A.bondDim e.1))
+  Equiv.piCongrLeft' (fun e => Fin (A.bondDim e.val))
     (regionBoundaryEdgeDoubleComplEquiv (G := G) R).symm
 
 /-- **The double-complement transport of the blocked tensor map.** The blocked
@@ -225,7 +225,7 @@ noncomputable def complSideRow (A B : Tensor G d) (R : Finset V)
     (hvAout : LinearIndependent ℂ
       (A.component (regionBoundaryEdgeInVertex (G := G) (Finset.univ \ R)
         (regionBoundaryEdgeToCompl (G := G) R f))))
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     RegionBoundaryConfig (G := G) B R → ℂ :=
   fun bdry =>
@@ -259,7 +259,7 @@ theorem regionInsertedCoeff_eq_region_blockedMap_B (A B : Tensor G d) (R : Finse
       (A.component (regionBoundaryEdgeInVertex (G := G) (Finset.univ \ R)
         (regionBoundaryEdgeToCompl (G := G) R f))))
     (hAB : SameState A B) (hDim : A.bondDim = B.bondDim)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     (fun σ : RegionPhysicalConfig (V := V) (d := d) R =>
         regionInsertedCoeff (G := G) A R f M σ τ) =
@@ -300,7 +300,7 @@ applied to the first tensor's coefficient viewed as a function of `σ`. By the
 noncomputable def regionRowB (A B : Tensor G d) (R : Finset V)
     (hRB : RegionBlockedTensorInjective (G := G) B R)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     RegionBoundaryConfig (G := G) B R → ℂ :=
   regionBlockedLeftInverse (G := G) B R hRB (fun σ => regionInsertedCoeff (G := G) A R f M σ τ)
@@ -315,7 +315,7 @@ theorem regionRowB_eq_complSideRow (A B : Tensor G d) (R : Finset V)
       (A.component (regionBoundaryEdgeInVertex (G := G) (Finset.univ \ R)
         (regionBoundaryEdgeToCompl (G := G) R f))))
     (hAB : SameState A B) (hDim : A.bondDim = B.bondDim)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionRowB (G := G) A B R hRB f M τ = complSideRow (G := G) A B R f hvAout M τ := by
   rw [regionRowB, regionInsertedCoeff_eq_region_blockedMap_B A B R f hvAout hAB hDim M τ,
@@ -337,7 +337,7 @@ theorem regionRowB_mem_range (A B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B) (hDim : A.bondDim = B.bondDim)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (μ : RegionBoundaryConfig (G := G) B R) :
     (fun τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R) =>
         regionRowB (G := G) A B R hRB f M τ μ) ∈
@@ -385,7 +385,7 @@ noncomputable def transferCoeff (A B : Tensor G d) (R : Finset V)
     (hRB : RegionBlockedTensorInjective (G := G) B R)
     (hCB : RegionBlockedTensorInjective (G := G) B (Finset.univ \ R))
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (μ : RegionBoundaryConfig (G := G) B R) :
     RegionBoundaryConfig (G := G) B (Finset.univ \ R) → ℂ :=
   regionBlockedLeftInverse (G := G) B (Finset.univ \ R) hCB
@@ -401,7 +401,7 @@ theorem regionRowB_eq_complement_blockedMap (A B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B) (hDim : A.bondDim = B.bondDim)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (μ : RegionBoundaryConfig (G := G) B R) :
     (fun τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R) =>
         regionRowB (G := G) A B R hRB f M τ μ) =
@@ -432,7 +432,7 @@ theorem regionInsertedCoeff_eq_doubleSum_transferCoeff (A B : Tensor G d) (R : F
       (A.component (regionBoundaryEdgeInVertex (G := G) (Finset.univ \ R)
         (regionBoundaryEdgeToCompl (G := G) R f))))
     (hAB : SameState A B) (hDim : A.bondDim = B.bondDim)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f M σ τ =
@@ -488,8 +488,8 @@ theorem regionInsertedCoeff_eq_of_transferCoeff_form (A B : Tensor G d) (R : Fin
       (A.component (regionBoundaryEdgeInVertex (G := G) (Finset.univ \ R)
         (regionBoundaryEdgeToCompl (G := G) R f))))
     (hAB : SameState A B) (hDim : A.bondDim = B.bondDim)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
-    (N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
+    (N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)
     (hform : ∀ (μ : RegionBoundaryConfig (G := G) B R)
         (ν' : RegionBoundaryConfig (G := G) B (Finset.univ \ R)),
       transferCoeff (G := G) A B R hRB hCB f M μ ν' =
@@ -556,7 +556,7 @@ theorem vSideRow_eq_region_blockedMap_transferCoeff (A B : Tensor G d) (R : Fins
       (A.component (regionBoundaryEdgeInVertex (G := G) (Finset.univ \ R)
         (regionBoundaryEdgeToCompl (G := G) R f))))
     (hAB : SameState A B) (hDim : A.bondDim = B.bondDim)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (ν' : RegionBoundaryConfig (G := G) B (Finset.univ \ R)) :
     (fun σ : RegionPhysicalConfig (V := V) (d := d) R =>
         vSideRow (G := G) A B R f hvA M σ ν') =
@@ -622,7 +622,7 @@ theorem transferCoeff_column_eq_regionBlockedLeftInverse_vSideRow
       (A.component (regionBoundaryEdgeInVertex (G := G) (Finset.univ \ R)
         (regionBoundaryEdgeToCompl (G := G) R f))))
     (hAB : SameState A B) (hDim : A.bondDim = B.bondDim)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (ν' : RegionBoundaryConfig (G := G) B (Finset.univ \ R)) :
     (fun μ => transferCoeff (G := G) A B R hRB hCB f M μ ν') =
       regionBlockedLeftInverse (G := G) B R hRB
@@ -666,7 +666,7 @@ theorem vSideRow_eq_localTensorMap_virtualPullback (A B : Tensor G d) (R : Finse
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B) (hA : IsVertexInjective A) (hB : IsVertexInjective B)
     (hposA : ∀ e : Edge G, 0 < A.bondDim e) (hposB : ∀ e : Edge G, 0 < B.bondDim e)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (ν' : RegionBoundaryConfig (G := G) B (Finset.univ \ R)) :
     vSideRow (G := G) A B R f hvA M σ ν' =
@@ -720,8 +720,8 @@ theorem vSideRow_eq_incidentSum_of_virtualPullback_incidentForm (A B : Tensor G 
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B) (hA : IsVertexInjective A) (hB : IsVertexInjective B)
     (hposA : ∀ e : Edge G, 0 < A.bondDim e) (hposB : ∀ e : Edge G, 0 < B.bondDim e)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
-    (N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
+    (N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)
     (hform : localVirtualOpOfPhysicalOpAt B hvB
         (regionInsertionOp (G := G) A R f hvA M.transpose) =
       localIncidentMatrixOp B (regionBoundaryEdgeInIncident (G := G) R f) N.transpose)
@@ -786,8 +786,8 @@ theorem transferCoeff_eq_incidentForm_of_virtualPullback_incidentForm (A B : Ten
     (hAB : SameState A B) (hA : IsVertexInjective A) (hB : IsVertexInjective B)
     (hposA : ∀ e : Edge G, 0 < A.bondDim e) (hposB : ∀ e : Edge G, 0 < B.bondDim e)
     (hDim : A.bondDim = B.bondDim)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
-    (N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
+    (N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)
     (hform : localVirtualOpOfPhysicalOpAt B hvB
         (regionInsertionOp (G := G) A R f hvA M.transpose) =
       localIncidentMatrixOp B (regionBoundaryEdgeInIncident (G := G) R f) N.transpose)

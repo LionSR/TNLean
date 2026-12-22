@@ -127,7 +127,7 @@ theorem isTransferIdempotent_iff_kraus_isometry {α : Type*} [Fintype α] [Decid
         ∑ j : α, A j * X * (A j)ᴴ := by
       intro X
       have h := congr_fun (congr_arg DFunLike.coe hRFP) X
-      simp only [Module.End.mul_apply, Kraus.transferMap_apply] at h
+      simp only [mul_apply_eq_comp, Kraus.transferMap_apply] at h
       rw [← h]
       rw [show ∑ p : α × α, (A p.1 * A p.2) * X * (A p.1 * A p.2)ᴴ =
           ∑ i₁ : α, ∑ i₂ : α,

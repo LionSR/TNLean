@@ -157,52 +157,24 @@ section CoprodFactorization
 
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
 
-private def whBlockDiag {ι : Type*} [DecidableEq ι] {α β : ι → Type*}
-    (A : ∀ i, Matrix (α i) (β i) ℂ) : Matrix ((i : ι) × α i) ((i : ι) × β i) ℂ :=
-  fun p q ↦ if h : p.1 = q.1 then A p.1 p.2 (h ▸ q.2) else 0
-
-private theorem whBlockDiag_one {ι : Type*} [DecidableEq ι] {α : ι → Type*}
-    [∀ i, DecidableEq (α i)] : whBlockDiag (fun i ↦ (1 : Matrix (α i) (α i) ℂ)) = 1 := by
-  ext ⟨i₁, a₁⟩ ⟨i₂, a₂⟩; simp only [whBlockDiag, Matrix.one_apply]
-  by_cases hi : i₁ = i₂
-  · subst hi; simp
-  · simp [hi]
-
 private theorem whBlockDiag_mul {ι : Type*} [Fintype ι] [DecidableEq ι]
     {α β γ : ι → Type*} [∀ i, Fintype (β i)]
     (A : ∀ i, Matrix (α i) (β i) ℂ) (B : ∀ i, Matrix (β i) (γ i) ℂ) :
-    whBlockDiag A *ₘ whBlockDiag B = whBlockDiag (fun i ↦ A i *ₘ B i) := by
+    sigmaBlockDiag A *ₘ sigmaBlockDiag B = sigmaBlockDiag (fun i ↦ A i *ₘ B i) := by
   ext ⟨i₁, a₁⟩ ⟨i₂, c₂⟩; rw [Matrix.mul_apply, Fintype.sum_sigma]
   rw [Finset.sum_eq_single i₁ (fun _ _ hj ↦ Finset.sum_eq_zero fun _ _ ↦ by
-    simp [whBlockDiag, Ne.symm hj]) (absurd (Finset.mem_univ _))]
+    simp [sigmaBlockDiag, Ne.symm hj]) (absurd (Finset.mem_univ _))]
   by_cases hi : i₁ = i₂
-  · subst hi; simp [whBlockDiag, Matrix.mul_apply]
-  · simp [whBlockDiag, hi]
-
-private def whFiberDiag {ι κ : Type*} [DecidableEq κ] {α : ι → κ → Type*} {β : κ → Type*}
-    [∀ c, DecidableEq (β c)]
-    (A : ∀ c : κ, Matrix ((z : ι) × α z c) ((z : ι) × α z c) ℂ) :
-    Matrix ((z : ι) × (c : κ) × (α z c × β c)) ((z : ι) × (c : κ) × (α z c × β c)) ℂ :=
-  fun p q ↦ if hc : p.2.1 = q.2.1 then
-    if p.2.2.2 = hc ▸ q.2.2.2 then A p.2.1 ⟨p.1, p.2.2.1⟩ ⟨q.1, hc ▸ q.2.2.1⟩ else 0 else 0
-
-private theorem whFiberDiag_one {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
-    {α : ι → κ → Type*} {β : κ → Type*} [∀ z c, DecidableEq (α z c)] [∀ c, DecidableEq (β c)] :
-    whFiberDiag (α := α) (β := β) (fun _ ↦ 1) = 1 := by
-  ext ⟨z₁, ⟨c₁, a₁, b₁⟩⟩ ⟨z₂, ⟨c₂, a₂, b₂⟩⟩; simp only [whFiberDiag, Matrix.one_apply]
-  by_cases hz : z₁ = z₂ <;> by_cases hc : c₁ = c₂
-  · subst hz hc; by_cases ha : a₁ = a₂ <;> by_cases hb : b₁ = b₂ <;> simp [ha, hb]
-  · subst hz; simp [hc]
-  · subst hc; by_cases hb : b₁ = b₂ <;> simp [hz, hb]
-  · simp [hz, hc]
+  · subst hi; simp [sigmaBlockDiag, Matrix.mul_apply]
+  · simp [sigmaBlockDiag, hi]
 
 private theorem whFiberDiag_mul {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
     {α : ι → κ → Type*} {β : κ → Type*} [∀ z c, Fintype (α z c)] [∀ c, Fintype (β c)]
     [∀ c, DecidableEq (β c)] (A B : ∀ c : κ, Matrix ((z : ι) × α z c) ((z : ι) × α z c) ℂ) :
-    whFiberDiag (β := β) (fun c ↦ A c *ₘ B c) =
-      whFiberDiag (β := β) A *ₘ whFiberDiag (β := β) B := by
+    fiberDiagMat (β := β) (fun c ↦ A c *ₘ B c) =
+      fiberDiagMat (β := β) A *ₘ fiberDiagMat (β := β) B := by
   ext ⟨z₁, ⟨c₁, a₁, b₁⟩⟩ ⟨z₂, ⟨c₂, a₂, b₂⟩⟩
-  simp only [Matrix.mul_apply, whFiberDiag, Fintype.sum_sigma, Fintype.sum_prod_type]
+  simp only [Matrix.mul_apply, fiberDiagMat, Fintype.sum_sigma, Fintype.sum_prod_type]
   by_cases hc : c₁ = c₂
   · subst hc; simp only [↓reduceDIte]
     have hstep : ∀ z : ι, (∑ c : κ, ∑ a : α z c, ∑ b : β c,
@@ -233,26 +205,27 @@ private theorem whBlockDiag_mul_fiberDiag_mul_blockDiag {ι κ : Type*} [Fintype
     (D : ∀ c, Matrix ((z : ι) × α z c) ((z : ι) × α z c) ℂ)
     (K : ∀ z, Matrix ((c : κ) × (α z c × β c)) (σ z) ℂ)
     (z₁ z₂ : ι) (p₁ : σ z₁) (p₂ : σ z₂) :
-    ((whBlockDiag L *ₘ whFiberDiag (α := α) (β := β) D) *ₘ whBlockDiag K) ⟨z₁, p₁⟩ ⟨z₂, p₂⟩ =
+    ((sigmaBlockDiag L *ₘ fiberDiagMat (α := α) (β := β) D) *ₘ sigmaBlockDiag K) ⟨z₁, p₁⟩ ⟨z₂, p₂⟩ =
       ∑ c : κ, ∑ b : β c, ∑ a₁ : α z₁ c, ∑ a₂ : α z₂ c,
         L z₁ p₁ ⟨c, a₁, b⟩ * D c ⟨z₁, a₁⟩ ⟨z₂, a₂⟩ * K z₂ ⟨c, a₂, b⟩ p₂ := by
   rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single z₂ (fun _ _ h ↦
-    Finset.sum_eq_zero fun _ _ ↦ by simp [whBlockDiag, h]) (absurd (Finset.mem_univ _))]
-  simp only [Matrix.mul_apply, whBlockDiag, ↓reduceDIte, Fintype.sum_sigma, Fintype.sum_prod_type]
+    Finset.sum_eq_zero fun _ _ ↦ by simp [sigmaBlockDiag, h]) (absurd (Finset.mem_univ _))]
+  simp only [Matrix.mul_apply, sigmaBlockDiag, ↓reduceDIte, Fintype.sum_sigma,
+    Fintype.sum_prod_type]
   have hinner : ∀ (c : κ) (a₂ : α z₂ c) (b : β c),
       (∑ z : ι, ∑ c₁ : κ, ∑ a₁ : α z c₁, ∑ b₁ : β c₁,
         (if h : z₁ = z then L z₁ p₁ (h ▸ ⟨c₁, a₁, b₁⟩) else 0) *
-        whFiberDiag (α := α) (β := β) D ⟨z, ⟨c₁, a₁, b₁⟩⟩ ⟨z₂, ⟨c, a₂, b⟩⟩) =
+        fiberDiagMat (α := α) (β := β) D ⟨z, ⟨c₁, a₁, b₁⟩⟩ ⟨z₂, ⟨c, a₂, b⟩⟩) =
       ∑ a₁ : α z₁ c, L z₁ p₁ ⟨c, a₁, b⟩ * D c ⟨z₁, a₁⟩ ⟨z₂, a₂⟩ := fun c a₂ b ↦ by
     rw [Finset.sum_eq_single z₁ (fun _ _ hz ↦ Finset.sum_eq_zero fun _ _ ↦
           Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm hz])
             (absurd (Finset.mem_univ _)),
       Finset.sum_eq_single c (fun _ _ hc ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun _ _ ↦ by simp [whFiberDiag, hc]) (absurd (Finset.mem_univ _))]
+          Finset.sum_eq_zero fun _ _ ↦ by simp [fiberDiagMat, hc]) (absurd (Finset.mem_univ _))]
     refine Finset.sum_congr rfl fun a₁ _ ↦ ?_
-    rw [Finset.sum_eq_single b (fun _ _ hb ↦ by simp [whFiberDiag, hb])
+    rw [Finset.sum_eq_single b (fun _ _ hb ↦ by simp [fiberDiagMat, hb])
       (absurd (Finset.mem_univ _))]
-    simp [whFiberDiag]
+    simp [fiberDiagMat]
   simp_rw [hinner]
   refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans
     (Finset.sum_congr rfl fun _ _ ↦ ?_)
@@ -351,20 +324,20 @@ private theorem whPairToAlg_mul (X Y : MultiBlockWeakHopfAlg M) (f : Fin r) :
 
 private theorem whLeftDiag_mul_fBlock (F : FusionFSymbols Nf) (X : MultiBlockWeakHopfAlg M)
     (a b c : Fin r) :
-    whFiberDiag (α := fun (p : Fin s × Fin s) d ↦ Fin (M d p.1 p.2))
+    fiberDiagMat (α := fun (p : Fin s × Fin s) d ↦ Fin (M d p.1 p.2))
         (β := fun d ↦ FusionLeftMultiplicity Nf a b c d) (whPairToAlg X) *ₘ
-      whBlockDiag (fun p : Fin s × Fin s ↦ multiBlockFBlock (M := M) F a b c p.1 p.2) =
-      whBlockDiag (fun p : Fin s × Fin s ↦ multiBlockFBlock (M := M) F a b c p.1 p.2) *ₘ
-        whFiberDiag (α := fun (p : Fin s × Fin s) d ↦ Fin (M d p.1 p.2))
+      sigmaBlockDiag (fun p : Fin s × Fin s ↦ multiBlockFBlock (M := M) F a b c p.1 p.2) =
+      sigmaBlockDiag (fun p : Fin s × Fin s ↦ multiBlockFBlock (M := M) F a b c p.1 p.2) *ₘ
+        fiberDiagMat (α := fun (p : Fin s × Fin s) d ↦ Fin (M d p.1 p.2))
           (β := fun d ↦ FusionRightMultiplicity Nf a b c d) (whPairToAlg X) := by
   ext ⟨p₁, ⟨d₁, l₁, qL⟩⟩ ⟨p₂, ⟨d₂, l₂, qR⟩⟩
   rw [Matrix.mul_apply, Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_sigma,
     Finset.sum_eq_single p₂ (fun _ _ hp ↦ Finset.sum_eq_zero fun _ _ ↦ by
-      simp [whBlockDiag, hp]) (absurd (Finset.mem_univ _)),
+      simp [sigmaBlockDiag, hp]) (absurd (Finset.mem_univ _)),
     Finset.sum_eq_single p₁ (fun _ _ hp ↦ Finset.sum_eq_zero fun _ _ ↦ by
-      simp [whBlockDiag, Ne.symm hp])
+      simp [sigmaBlockDiag, Ne.symm hp])
         (absurd (Finset.mem_univ _)), Fintype.sum_sigma, Fintype.sum_sigma]
-  simp only [whBlockDiag, ↓reduceDIte, Fintype.sum_prod_type, whFiberDiag, multiBlockFBlock]
+  simp only [sigmaBlockDiag, ↓reduceDIte, Fintype.sum_prod_type, fiberDiagMat, multiBlockFBlock]
   rw [Finset.sum_eq_single d₁ (fun _ _ hd ↦ by simp [Ne.symm hd]) (absurd (Finset.mem_univ _)),
     Finset.sum_eq_single d₁ (fun _ _ hd ↦ by simp [Ne.symm hd]) (absurd (Finset.mem_univ _))]
   simp only [↓reduceDIte]
@@ -403,15 +376,15 @@ private theorem coprod_eq_matrix_prod (hd : MultiBlockWeakHopfData Nf M e dual F
     (X : MultiBlockWeakHopfAlg M) (a b : Fin r) :
     hd.coprod X a b =
       whEmbSeq (M := M) a b *ₘ
-        ((whBlockDiag (fun p : Fin s × Fin s ↦ L a b p.1 p.2) *ₘ
-          whFiberDiag (α := fun (p : Fin s × Fin s) f ↦ Fin (M f p.1 p.2))
+        ((sigmaBlockDiag (fun p : Fin s × Fin s ↦ L a b p.1 p.2) *ₘ
+          fiberDiagMat (α := fun (p : Fin s × Fin s) f ↦ Fin (M f p.1 p.2))
             (β := fun f ↦ Fin (Nf a b f)) (whPairToAlg X)) *ₘ
-          whBlockDiag (fun p : Fin s × Fin s ↦ K a b p.1 p.2)) *ₘ
+          sigmaBlockDiag (fun p : Fin s × Fin s ↦ K a b p.1 p.2)) *ₘ
         whProjSeq (M := M) a b := by
-  let A := (whBlockDiag (fun p : Fin s × Fin s ↦ L a b p.1 p.2) *ₘ
-    whFiberDiag (α := fun (p : Fin s × Fin s) f ↦ Fin (M f p.1 p.2))
+  let A := (sigmaBlockDiag (fun p : Fin s × Fin s ↦ L a b p.1 p.2) *ₘ
+    fiberDiagMat (α := fun (p : Fin s × Fin s) f ↦ Fin (M f p.1 p.2))
       (β := fun f ↦ Fin (Nf a b f)) (whPairToAlg X)) *ₘ
-    whBlockDiag (fun p : Fin s × Fin s ↦ K a b p.1 p.2)
+    sigmaBlockDiag (fun p : Fin s × Fin s ↦ K a b p.1 p.2)
   ext ⟨⟨z₁, y₁, i₁⟩, ⟨x₁, z₁', j₁⟩⟩ ⟨⟨z₂, y₂, i₂⟩, ⟨x₂, z₂', j₂⟩⟩
   change hd.coprod X a b _ _ = (whEmbSeq (M := M) a b *ₘ A *ₘ whProjSeq (M := M) a b) _ _
   rw [Matrix.mul_apply]; simp only [Matrix.mul_apply, whEmbSeq, whProjSeq, coprod]
@@ -485,23 +458,23 @@ theorem coprod_mul (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     (X Y : MultiBlockWeakHopfAlg M) (a b : Fin r) :
     hd.coprod (X * Y) a b = hd.coprod X a b * hd.coprod Y a b := by
   rw [hd.coprod_eq_matrix_prod, hd.coprod_eq_matrix_prod, hd.coprod_eq_matrix_prod]
-  have hKL : whBlockDiag (fun p : Fin s × Fin s ↦ K a b p.1 p.2) *ₘ
-      whBlockDiag (fun p : Fin s × Fin s ↦ L a b p.1 p.2) = 1 :=
-    (whBlockDiag_mul _ _).trans (by simp only [hd.hKL]; exact whBlockDiag_one)
-  have hD : whFiberDiag (α := fun (p : Fin s × Fin s) f ↦ Fin (M f p.1 p.2))
+  have hKL : sigmaBlockDiag (fun p : Fin s × Fin s ↦ K a b p.1 p.2) *ₘ
+      sigmaBlockDiag (fun p : Fin s × Fin s ↦ L a b p.1 p.2) = 1 :=
+    (whBlockDiag_mul _ _).trans (by simp only [hd.hKL]; exact sigmaBlockDiag_one)
+  have hD : fiberDiagMat (α := fun (p : Fin s × Fin s) f ↦ Fin (M f p.1 p.2))
         (β := fun f ↦ Fin (Nf a b f)) (whPairToAlg (X * Y)) =
-      whFiberDiag (α := fun (p : Fin s × Fin s) f ↦ Fin (M f p.1 p.2))
+      fiberDiagMat (α := fun (p : Fin s × Fin s) f ↦ Fin (M f p.1 p.2))
         (β := fun f ↦ Fin (Nf a b f)) (whPairToAlg X) *ₘ
-      whFiberDiag (α := fun (p : Fin s × Fin s) f ↦ Fin (M f p.1 p.2))
+      fiberDiagMat (α := fun (p : Fin s × Fin s) f ↦ Fin (M f p.1 p.2))
         (β := fun f ↦ Fin (Nf a b f)) (whPairToAlg Y) := by
     rw [← whFiberDiag_mul]; congr 1; funext f; exact whPairToAlg_mul X Y f
-  calc _ = whEmbSeq (M := M) a b *ₘ (whBlockDiag (fun p : Fin s × Fin s ↦ L a b p.1 p.2) *ₘ
-          (whFiberDiag (β := fun f ↦ Fin (Nf a b f)) (whPairToAlg X) *ₘ
-            ((whBlockDiag (fun p : Fin s × Fin s ↦ K a b p.1 p.2) *ₘ
+  calc _ = whEmbSeq (M := M) a b *ₘ (sigmaBlockDiag (fun p : Fin s × Fin s ↦ L a b p.1 p.2) *ₘ
+          (fiberDiagMat (β := fun f ↦ Fin (Nf a b f)) (whPairToAlg X) *ₘ
+            ((sigmaBlockDiag (fun p : Fin s × Fin s ↦ K a b p.1 p.2) *ₘ
               ((whProjSeq (M := M) a b *ₘ whEmbSeq (M := M) a b) *ₘ
-                whBlockDiag (fun p : Fin s × Fin s ↦ L a b p.1 p.2))) *ₘ
-              whFiberDiag (β := fun f ↦ Fin (Nf a b f)) (whPairToAlg Y))) *ₘ
-          whBlockDiag (fun p : Fin s × Fin s ↦ K a b p.1 p.2)) *ₘ whProjSeq (M := M) a b := by
+                sigmaBlockDiag (fun p : Fin s × Fin s ↦ L a b p.1 p.2))) *ₘ
+              fiberDiagMat (β := fun f ↦ Fin (Nf a b f)) (whPairToAlg Y))) *ₘ
+          sigmaBlockDiag (fun p : Fin s × Fin s ↦ K a b p.1 p.2)) *ₘ whProjSeq (M := M) a b := by
         rw [whProjSeq_mul_embSeq, Matrix.one_mul, hKL, Matrix.one_mul, ← hD]
     _ = _ := by simp only [Matrix.mul_assoc]
 
@@ -510,12 +483,12 @@ theorem coprod_one (hd : MultiBlockWeakHopfData Nf M e dual F L K) (a b : Fin r)
     hd.coprod 1 a b = ∑ x : Fin s,
       mbWeakHopfKron (mbWeakHopfSrcProj M x) (mbWeakHopfTgtProj M x) a b := by
   rw [hd.coprod_eq_matrix_prod]
-  have hLK : whBlockDiag (fun p : Fin s × Fin s ↦ L a b p.1 p.2) *ₘ
-      whBlockDiag (fun p : Fin s × Fin s ↦ K a b p.1 p.2) = 1 :=
-    (whBlockDiag_mul _ _).trans (by simp only [hd.hLK]; exact whBlockDiag_one)
-  have hD1 : whFiberDiag (α := fun (p : Fin s × Fin s) f ↦ Fin (M f p.1 p.2))
+  have hLK : sigmaBlockDiag (fun p : Fin s × Fin s ↦ L a b p.1 p.2) *ₘ
+      sigmaBlockDiag (fun p : Fin s × Fin s ↦ K a b p.1 p.2) = 1 :=
+    (whBlockDiag_mul _ _).trans (by simp only [hd.hLK]; exact sigmaBlockDiag_one)
+  have hD1 : fiberDiagMat (α := fun (p : Fin s × Fin s) f ↦ Fin (M f p.1 p.2))
       (β := fun f ↦ Fin (Nf a b f)) (whPairToAlg (M := M) 1) = 1 := by
-    rw [show whPairToAlg (M := M) 1 = fun _ ↦ 1 from funext whPairToAlg_one]; exact whFiberDiag_one
+    rw [show whPairToAlg (M := M) 1 = fun _ ↦ 1 from funext whPairToAlg_one]; exact fiberDiagMat_one
   rw [hD1, Matrix.mul_one, hLK, Matrix.mul_one, whEmbSeq_mul_projSeq]
 
 private theorem coprod_unit_apply (hd : MultiBlockWeakHopfData Nf M e dual F L K)
@@ -716,25 +689,28 @@ theorem coprodCoeff_coassoc (hd : MultiBlockWeakHopfData Nf M e dual F L K)
         · subst hw₂
           let _ : ∀ p : Fin s × Fin s, DecidableEq (MultiBlockTripleSeqIdx M a b c p.1 p.2) :=
             fun _ ↦ Sigma.instDecidableEqSigma
-          let LC := whBlockDiag (fun p : Fin s × Fin s ↦ multiBlockLeftCompose L a b c p.1 p.2)
-          let LCI := whBlockDiag (fun p : Fin s × Fin s ↦ multiBlockLeftComposeInv K a b c p.1 p.2)
-          let RC := whBlockDiag (fun p : Fin s × Fin s ↦ multiBlockRightCompose L a b c p.1 p.2)
-          let RCI := whBlockDiag (fun p : Fin s × Fin s ↦ multiBlockRightComposeInv K a b c p.1 p.2)
-          let FB := whBlockDiag (fun p : Fin s × Fin s ↦ multiBlockFBlock (M := M) F a b c p.1 p.2)
-          let LD := whFiberDiag (α := fun (p : Fin s × Fin s) d ↦ Fin (M d p.1 p.2))
+          let LC := sigmaBlockDiag (fun p : Fin s × Fin s ↦ multiBlockLeftCompose L a b c p.1 p.2)
+          let LCI := sigmaBlockDiag (fun p : Fin s × Fin s ↦ multiBlockLeftComposeInv K a b c
+              p.1 p.2)
+          let RC := sigmaBlockDiag (fun p : Fin s × Fin s ↦ multiBlockRightCompose L a b c p.1 p.2)
+          let RCI := sigmaBlockDiag (fun p : Fin s × Fin s ↦ multiBlockRightComposeInv K a b c
+              p.1 p.2)
+          let FB := sigmaBlockDiag (fun p : Fin s × Fin s ↦ multiBlockFBlock (M :=
+              M) F a b c p.1 p.2)
+          let LD := fiberDiagMat (α := fun (p : Fin s × Fin s) d ↦ Fin (M d p.1 p.2))
             (β := fun d ↦ FusionLeftMultiplicity Nf a b c d) (whPairToAlg X)
-          let RD := whFiberDiag (α := fun (p : Fin s × Fin s) d ↦ Fin (M d p.1 p.2))
+          let RD := fiberDiagMat (α := fun (p : Fin s × Fin s) d ↦ Fin (M d p.1 p.2))
             (β := fun d ↦ FusionRightMultiplicity Nf a b c d) (whPairToAlg X)
-          have hP : LC *ₘ FB = RC := (whBlockDiag_mul _ _).trans (congrArg whBlockDiag
+          have hP : LC *ₘ FB = RC := (whBlockDiag_mul _ _).trans (congrArg sigmaBlockDiag
             (funext fun p ↦ (multiBlockCoupledPentagon_iff_leftCompose_mul_fBlock F L).mp hd.hPent
               a b c p.1 p.2))
           have hLCI : LCI *ₘ LC = 1 := (whBlockDiag_mul _ _).trans
-            (by simp only [multiBlockLeftCompose_inv_mul hd.hKL]; exact whBlockDiag_one)
+            (by simp only [multiBlockLeftCompose_inv_mul hd.hKL]; exact sigmaBlockDiag_one)
           have hRCI : RC *ₘ RCI = 1 := (whBlockDiag_mul _ _).trans (by
             have h1 : (fun p : Fin s × Fin s ↦ multiBlockRightCompose L a b c p.1 p.2 *ₘ
                 multiBlockRightComposeInv K a b c p.1 p.2) = fun _ ↦ 1 :=
               funext fun p ↦ multiBlockRightCompose_mul_inv hd.hLK a b c p.1 p.2
-            rw [h1]; exact whBlockDiag_one)
+            rw [h1]; exact sigmaBlockDiag_one)
           have hMat : (LC *ₘ LD) *ₘ LCI = (RC *ₘ RD) *ₘ RCI := by
             have h1 : (LC *ₘ LD) *ₘ LCI *ₘ RC = RC *ₘ RD := by
               rw [← hP, Matrix.mul_assoc (LC *ₘ LD), ← Matrix.mul_assoc LCI, hLCI, Matrix.one_mul,

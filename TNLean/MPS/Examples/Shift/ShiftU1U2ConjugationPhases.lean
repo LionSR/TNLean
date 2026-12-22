@@ -142,7 +142,7 @@ private theorem sign_prodComm (d : ℕ) :
       let f : Fin d × Fin d ≃ Subtype p :=
         { toFun := fun x ↦
             ⟨(x.1.castSucc, x.2.castSucc), ⟨Fin.castSucc_ne_last _, Fin.castSucc_ne_last _⟩⟩
-          invFun := fun y ↦ (y.1.1.castPred y.2.1, y.1.2.castPred y.2.2)
+          invFun := fun y ↦ (y.val.1.castPred y.property.1, y.val.2.castPred y.property.2)
           left_inv := fun ⟨a, b⟩ ↦ by simp
           right_inv := fun ⟨⟨a, b⟩, ha, hb⟩ ↦ by ext <;> simp }
       have hfact : Equiv.prodComm (Fin (d + 1)) (Fin (d + 1)) =

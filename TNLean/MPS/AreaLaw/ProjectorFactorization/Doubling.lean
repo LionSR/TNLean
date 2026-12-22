@@ -86,7 +86,7 @@ theorem sum_exp_le {ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hC₁ : 1 < 2 * C₁) {l�
   have hr1 : r < 1 := by nlinarith
   have hterm : ∀ n ∈ range N, Real.exp (-(2 ^ n * l₁ / ξ')) ≤ r * r ^ n := by
     intro n _
-    rw [← pow_succ', ← Real.exp_nat_mul]
+    rw [← pow_succ', ← Real.exp_natCast_mul]
     apply Real.exp_le_exp.mpr
     have h2 : ((n + 1 : ℕ) : ℝ) ≤ 2 ^ n := by exact_mod_cast Nat.lt_two_pow_self
     have hl : 0 ≤ l₁ / ξ' :=

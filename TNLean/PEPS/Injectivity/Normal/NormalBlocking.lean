@@ -293,49 +293,49 @@ def normalSquareEdgeComplementRegion {width height : ℕ} (xStart yStart : ℕ) 
 @[simp] theorem mem_normalSquareRegionR {width height : ℕ}
     (xStart yStart : ℕ) (v : SquareLatticeVertex width height) :
     v ∈ normalSquareRegionR xStart yStart ↔
-      (xStart ≤ v.1.1 ∧ v.1.1 < xStart + 2 ∧
-        yStart ≤ v.2.1 ∧ v.2.1 < yStart + 3) ∨
-      (xStart ≤ v.1.1 ∧ v.1.1 < xStart + 3 ∧
-        yStart + 1 ≤ v.2.1 ∧ v.2.1 < yStart + 3) := by
+      (xStart ≤ v.1.val ∧ v.1.val < xStart + 2 ∧
+        yStart ≤ v.2.val ∧ v.2.val < yStart + 3) ∨
+      (xStart ≤ v.1.val ∧ v.1.val < xStart + 3 ∧
+        yStart + 1 ≤ v.2.val ∧ v.2.val < yStart + 3) := by
   simp [normalSquareRegionR]
 
 @[simp] theorem mem_normalSquareRegionS {width height : ℕ}
     (xStart yStart : ℕ) (v : SquareLatticeVertex width height) :
     v ∈ normalSquareRegionS xStart yStart ↔
-      (xStart ≤ v.1.1 ∧ v.1.1 < xStart + 2 ∧
-        yStart ≤ v.2.1 ∧ v.2.1 < yStart + 3) ∨
-      (xStart + 1 ≤ v.1.1 ∧ v.1.1 < xStart + 3 ∧
-        yStart ≤ v.2.1 ∧ v.2.1 < yStart + 3) := by
+      (xStart ≤ v.1.val ∧ v.1.val < xStart + 2 ∧
+        yStart ≤ v.2.val ∧ v.2.val < yStart + 3) ∨
+      (xStart + 1 ≤ v.1.val ∧ v.1.val < xStart + 3 ∧
+        yStart ≤ v.2.val ∧ v.2.val < yStart + 3) := by
   simp [normalSquareRegionS]
 
 @[simp] theorem mem_normalSquareRegionTVerticalBlock {width height : ℕ}
     (xStart yStart : ℕ) (v : SquareLatticeVertex width height) :
     v ∈ normalSquareRegionTVerticalBlock xStart yStart ↔
-      xStart ≤ v.1.1 ∧ v.1.1 < xStart + 2 ∧
-        yStart + 2 ≤ v.2.1 ∧ v.2.1 < yStart + 5 := by
+      xStart ≤ v.1.val ∧ v.1.val < xStart + 2 ∧
+        yStart + 2 ≤ v.2.val ∧ v.2.val < yStart + 5 := by
   simp [normalSquareRegionTVerticalBlock]
 
 @[simp] theorem mem_normalSquareRegionTHorizontalBlock {width height : ℕ}
     (xStart yStart : ℕ) (v : SquareLatticeVertex width height) :
     v ∈ normalSquareRegionTHorizontalBlock xStart yStart ↔
-      xStart + 2 ≤ v.1.1 ∧ v.1.1 < xStart + 5 ∧
-        yStart + 1 ≤ v.2.1 ∧ v.2.1 < yStart + 3 := by
+      xStart + 2 ≤ v.1.val ∧ v.1.val < xStart + 5 ∧
+        yStart + 1 ≤ v.2.val ∧ v.2.val < yStart + 3 := by
   simp [normalSquareRegionTHorizontalBlock]
 
 @[simp] theorem mem_normalSquareRegionTHole {width height : ℕ}
     (xStart yStart : ℕ) (v : SquareLatticeVertex width height) :
     v ∈ normalSquareRegionTHole xStart yStart ↔
-      (xStart ≤ v.1.1 ∧ v.1.1 < xStart + 2 ∧
-        yStart + 2 ≤ v.2.1 ∧ v.2.1 < yStart + 5) ∨
-      (xStart + 2 ≤ v.1.1 ∧ v.1.1 < xStart + 5 ∧
-        yStart + 1 ≤ v.2.1 ∧ v.2.1 < yStart + 3) := by
+      (xStart ≤ v.1.val ∧ v.1.val < xStart + 2 ∧
+        yStart + 2 ≤ v.2.val ∧ v.2.val < yStart + 5) ∨
+      (xStart + 2 ≤ v.1.val ∧ v.1.val < xStart + 5 ∧
+        yStart + 1 ≤ v.2.val ∧ v.2.val < yStart + 3) := by
   simp [normalSquareRegionTHole]
 
 @[simp] theorem mem_normalSquareRegionT {width height : ℕ}
     (xStart yStart : ℕ) (v : SquareLatticeVertex width height) :
     v ∈ normalSquareRegionT xStart yStart ↔
-      xStart ≤ v.1.1 ∧ v.1.1 < xStart + 5 ∧
-        yStart ≤ v.2.1 ∧ v.2.1 < yStart + 6 ∧
+      xStart ≤ v.1.val ∧ v.1.val < xStart + 5 ∧
+        yStart ≤ v.2.val ∧ v.2.val < yStart + 6 ∧
           v ∉ normalSquareRegionTHole xStart yStart := by
   simp [normalSquareRegionT, and_assoc]
 
@@ -521,7 +521,7 @@ theorem normalSquareRegionR_subset_regionS {width height : ℕ}
   rcases hv with hv | hv
   · exact Or.inl hv
   · rcases hv with ⟨hx0, hx3, hy1, hy3⟩
-    by_cases hx2 : v.1.1 < xStart + 2
+    by_cases hx2 : v.1.val < xStart + 2
     · exact Or.inl ⟨hx0, hx2, by omega, hy3⟩
     · exact Or.inr ⟨by omega, hx3, by omega, hy3⟩
 
@@ -533,7 +533,7 @@ and 1544--1546 of `Papers/1804.04964/paper_normal.tex`. -/
 @[simp] theorem mem_normalSquareRegionS_sdiff_regionR {width height : ℕ}
     (xStart yStart : ℕ) (v : SquareLatticeVertex width height) :
     v ∈ normalSquareRegionS xStart yStart \ normalSquareRegionR xStart yStart ↔
-      v.1.1 = xStart + 2 ∧ v.2.1 = yStart := by
+      v.1.val = xStart + 2 ∧ v.2.val = yStart := by
   rw [Finset.mem_sdiff, mem_normalSquareRegionS, mem_normalSquareRegionR]
   constructor
   · rintro ⟨hvS, hvR⟩
@@ -544,7 +544,7 @@ and 1544--1546 of `Papers/1804.04964/paper_normal.tex`. -/
       by_contra h
       push Not at h
       apply hvR
-      by_cases hy1 : yStart + 1 ≤ v.2.1
+      by_cases hy1 : yStart + 1 ≤ v.2.val
       · exact Or.inr ⟨by omega, hx3, hy1, hy3⟩
       · exact Or.inl ⟨by omega, by omega, hy0, by omega⟩
   · rintro ⟨hx, hy⟩
@@ -646,7 +646,7 @@ Source: arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
 1576--1583 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem endpoint_disjoint_cover_at_edge
     (h : NormalPEPSBlockingHypotheses ι G) (e : Edge G) :
-    e.1.1 ∈ h.edgeBlocking.red e ∧ e.1.2 ∈ h.edgeBlocking.blue e ∧
+    e.val.1 ∈ h.edgeBlocking.red e ∧ e.val.2 ∈ h.edgeBlocking.blue e ∧
       Disjoint (h.edgeBlocking.red e) (h.edgeBlocking.blue e) ∧
       Disjoint (h.edgeBlocking.red e) (h.edgeBlocking.complement e) ∧
       Disjoint (h.edgeBlocking.blue e) (h.edgeBlocking.complement e) ∧
@@ -662,7 +662,7 @@ Source: arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
 1576--1583 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem endpoint_injective_disjoint_cover_at_edge
     (h : NormalPEPSBlockingHypotheses ι G) (e : Edge G) :
-    e.1.1 ∈ h.edgeBlocking.red e ∧ e.1.2 ∈ h.edgeBlocking.blue e ∧
+    e.val.1 ∈ h.edgeBlocking.red e ∧ e.val.2 ∈ h.edgeBlocking.blue e ∧
       ι.IsInjective (h.edgeBlocking.red e) ∧
       ι.IsInjective (h.edgeBlocking.blue e) ∧
       ι.IsInjective (h.edgeBlocking.complement e) ∧

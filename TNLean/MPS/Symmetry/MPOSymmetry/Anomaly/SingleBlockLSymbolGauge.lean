@@ -24,12 +24,6 @@ namespace MPOTensor.GroupFamily.ActionData
 variable {G : Type} [Group G] {d D E : ℕ} {F : GroupFamily G (Fin d)}
   {A : MPSTensor d D} {B : MPSTensor d E}
 
-/-- View a single invariant state's action reductions as a one-block action. -/
-def toBlockActionData (ad : ActionData F A) : BlockActionData F (fun _ : Unit ↦ A) where
-  V g _ := ad.V g
-  W g _ := ad.W g
-  isReduction g _ := ad.isReduction g
-
 /-- The one-block and single-state constructions give the same selected L-symbol. -/
 theorem toBlockActionData_lSymbol (ad : ActionData F A) (fd : FusionData F) :
     ad.toBlockActionData.lSymbol fd = ad.lSymbol fd := by

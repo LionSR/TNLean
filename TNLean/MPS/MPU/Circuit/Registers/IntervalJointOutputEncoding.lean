@@ -74,7 +74,7 @@ noncomputable def initializedComplementEmbedding {d : ℕ} [NeZero d] {ι : Type
     intro x y h
     funext i
     have hh := congrFun h i.val
-    simpa only [dite_eq_left i.2] using hh⟩
+    simpa only [dite_eq_left i.property] using hh⟩
 
 /-- The selected coordinates of the initialized inclusion are zero.
 

@@ -32,7 +32,8 @@ namespace TNLean.MPS.LSymbolSequenceStability
 
 section MatrixLimits
 
-private theorem tendsto_matrix_entry {l m : Type*}
+/-- Entries of a convergent sequence of matrices converge. -/
+theorem tendsto_matrix_entry {l m : Type*}
     {A : ℕ → Matrix l m ℂ} {A₀ : Matrix l m ℂ} (hA : Tendsto A atTop (𝓝 A₀)) (i : l) (j : m) :
     Tendsto (fun k ↦ A k i j) atTop (𝓝 (A₀ i j)) :=
   tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hA i) j

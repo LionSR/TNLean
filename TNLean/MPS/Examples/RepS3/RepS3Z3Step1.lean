@@ -42,7 +42,8 @@ section RepS3Z3Step1
 
 private theorem fin3_eq : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := by decide
 
-private theorem z3_hMe : ∀ x y : Fin 3, repS3Z3 0 x y = if x = y then 1 else 0 := fun x y ↦ by
+/-- The unit object acts as the identity on the three-point module category. -/
+theorem z3_hMe : ∀ x y : Fin 3, repS3Z3 0 x y = if x = y then 1 else 0 := fun x y ↦ by
   rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;> decide
 
 private theorem z3_d0 : ∀ x : Fin 3, 0 < repS3Z3 0 x x := by decide
@@ -77,7 +78,8 @@ def repS3Z3Entry (L : MultiBlockLSymbols repS3Fusion repS3Z3) (a b x y z c : Fin
     (hk : 0 < repS3Z3 c x y := by decide) (hμ : 0 < repS3Fusion a b c := by decide) : ℂ :=
   L a b x y ⟨z, ⟨0, hi⟩, ⟨0, hj⟩⟩ ⟨c, ⟨0, hk⟩, ⟨0, hμ⟩⟩
 
-private theorem z3_regauge (g : Fin 3 → Fin 3 → Fin 3 → ℂ) (hg : ∀ a x y, g a x y ≠ 0)
+/-- The effect of a scalar gauge transformation on an entry of the L-symbols. -/
+theorem z3_regauge (g : Fin 3 → Fin 3 → Fin 3 → ℂ) (hg : ∀ a x y, g a x y ≠ 0)
     (L : MultiBlockLSymbols repS3Fusion repS3Z3) (a b x y z c : Fin 3)
     (hi : 0 < repS3Z3 a z y) (hj : 0 < repS3Z3 b x z)
     (hk : 0 < repS3Z3 c x y) (hμ : 0 < repS3Fusion a b c) :
@@ -87,7 +89,8 @@ private theorem z3_regauge (g : Fin 3 → Fin 3 → Fin 3 → ℂ) (hg : ∀ a x
   regaugeMultiBlockLSymbols_scalarMultiBlockGauge (Nf := fun u v w ↦ repS3Fusion u v w)
     repS3Z3_le_one g hg L a b x y _ _
 
-private theorem z3_pent {L : MultiBlockLSymbols repS3Fusion repS3Z3}
+/-- The coupled pentagon equation, written on entries of the L-symbols. -/
+theorem z3_pent {L : MultiBlockLSymbols repS3Fusion repS3Z3}
     (hP : MultiBlockCoupledPentagon repS3FSymbols L) (a b c e f x y z w : Fin 3)
     (hi : 0 < repS3Z3 a z y := by decide) (hj : 0 < repS3Z3 b w z := by decide)
     (hk : 0 < repS3Z3 c x w := by decide) (hl' : 0 < repS3Z3 e x y := by decide)

@@ -107,7 +107,8 @@ noncomputable def ghzGauge : (Fin 4 → ℂ) ≃ₗ[ℂ] (BlockSpace GHZD GHZS 2
 /-- Conjugating a matrix by `ghzGauge` reindexes it along `ghzTau`. -/
 theorem conjMatrix_ghzGauge (A : Matrix (Fin 4) (Fin 4) ℂ) :
     conjMatrix ghzGauge A = A.submatrix ghzTau ghzTau := by
-  rw [ghzGauge, conjMatrix_apply, toMatrix'_conj_funCongrLeft, LinearMap.toMatrix'_toLin']
+  rw [ghzGauge, conjMatrix_apply, toMatrix'_conj_funCongrLeft, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin]
 
 /-- **The multi-block asymmetric compression datum of Example B.** -/
 noncomputable def ghzSectors_compression : MultiBlockCompression ghzB GHZS ghzC where

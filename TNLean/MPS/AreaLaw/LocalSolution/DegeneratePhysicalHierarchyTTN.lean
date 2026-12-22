@@ -373,7 +373,7 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
     simp only [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply, toLpLin_one,
       LinearMap.id_apply, hreal]
     refine (LowEnergyBasis.norm_apply_sub_inner_smul_le_add_offDiagonalPartFamily
-      (groundSpace H E₀) hv (fun c' ↦ (b c').2) hspan
+      (groundSpace H E₀) hv (fun c' ↦ (b c').property) hspan
       (toEuclideanCLM (n := RingSite N ℓ → Fin d) (𝕜 := ℂ) (M j)) c).trans
       (add_le_add ?_ le_rfl)
     change ‖toEuclideanLin (periodicCoarseOperator a j) (v c) - (groundSpace H E₀).starProjection
@@ -383,7 +383,7 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
     refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦ ?_).trans_eq (by
       rw [Finset.sum_const, card_periodicCoarseEdge_fibre j, nsmul_eq_mul]))
     have hsub := ManyBody.norm_sub_starProjection_apply_le_of_gaussianFilteredTerm
-      hθ hΔ hH ((ManyBody.isGapped_iff_eigenvalues hH).mp hgap).2 (h i) (a i) (b c).2
+      hθ hΔ hH ((ManyBody.isGapped_iff_eigenvalues hH).mp hgap).2 (h i) (a i) (b c).property
     rw [hv.1 c, mul_one] at hsub
     exact hsub.trans (add_le_add
       (mul_le_mul_of_nonneg_right (hJ i) (Real.exp_pos _).le) (hd i).2.2.2)
@@ -429,19 +429,21 @@ private abbrev BlockCfg (blk : ι → ℕ) (d m k : ℕ) :=
 /-- Bijection splitting parent dyadic-block configurations into disjoint child pairs. -/
 def dyadicBlockSplitEquiv (blk : ι → ℕ) (m k : ℕ) :
     BlockCfg blk d (m + 1) k ≃ BlockCfg blk d m (2 * k) × BlockCfg blk d m (2 * k + 1) where
-  toFun σ := (fun v ↦ σ ⟨v.1, Finset.dyadicBlock_two_mul_subset blk m k v.2⟩,
-    fun v ↦ σ ⟨v.1, Finset.dyadicBlock_two_mul_add_one_subset blk m k v.2⟩)
-  invFun p v := if h : v.1 ∈ Finset.dyadicBlock blk m (2 * k) then p.1 ⟨v.1, h⟩ else
-    p.2 ⟨v.1, (Finset.mem_union.mp ((Finset.dyadicBlock_succ blk m k) ▸ v.2)).resolve_left h⟩
+  toFun σ := (fun v ↦ σ ⟨v.val, Finset.dyadicBlock_two_mul_subset blk m k v.property⟩,
+    fun v ↦ σ ⟨v.val, Finset.dyadicBlock_two_mul_add_one_subset blk m k v.property⟩)
+  invFun p v := if h : v.val ∈ Finset.dyadicBlock blk m (2 * k) then p.1 ⟨v.val, h⟩ else
+    p.2 ⟨v.val, (Finset.mem_union.mp ((Finset.dyadicBlock_succ blk m k) ▸ v.property)).resolve_left
+      h⟩
   left_inv σ := funext fun v ↦ by
-    by_cases h : v.1 ∈ Finset.dyadicBlock blk m (2 * k) <;> simp [h]
-  right_inv p := Prod.ext (funext fun v ↦ dite_eq_left v.2) (funext fun v ↦ dite_eq_right fun hv ↦
-    Finset.disjoint_left.mp (Finset.disjoint_dyadicBlock_two_mul blk m k) hv v.2)
+    by_cases h : v.val ∈ Finset.dyadicBlock blk m (2 * k) <;> simp [h]
+  right_inv p := Prod.ext (funext fun v ↦ dite_eq_left v.property) (funext fun v ↦
+    dite_eq_right fun hv ↦
+    Finset.disjoint_left.mp (Finset.disjoint_dyadicBlock_two_mul blk m k) hv v.property)
 
 /-- Bijection between global configurations and root dyadic-block configurations. -/
 def rootBlockConfigEquiv (blk : ι → ℕ) (h : ℕ) (hblk : ∀ i, blk i < 2 ^ h) :
     (ι → Fin d) ≃ BlockCfg blk d h 0 where
-  toFun σ v := σ v.1
+  toFun σ v := σ v.val
   invFun σ i := σ ⟨i, Finset.mem_dyadicBlock.mpr (Nat.div_eq_of_lt (hblk i))⟩
   left_inv _ := rfl; right_inv _ := rfl
 

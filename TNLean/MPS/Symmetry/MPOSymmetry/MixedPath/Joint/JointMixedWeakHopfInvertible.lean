@@ -736,20 +736,6 @@ private theorem jointMixedMPOLetter_eq_zero_of_sector_ne {d₀ d₁ s χ₀ χ�
   rcases p with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;> rcases q with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
     first | exact (h rfl).elim | rcases x with _ | _ <;> rcases y with _ | _ <;> rfl
 
-private theorem submatrix_mul_conjTranspose_submatrix {m n : ℕ}
-    (A B : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℂ) :
-    A.submatrix finSumFinEquiv.symm finSumFinEquiv.symm *
-      (B.submatrix finSumFinEquiv.symm finSumFinEquiv.symm)ᴴ =
-      (A * Bᴴ).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := by
-  rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
-
-private theorem conjTranspose_submatrix_mul_submatrix {m n : ℕ}
-    (A B : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℂ) :
-    (A.submatrix finSumFinEquiv.symm finSumFinEquiv.symm)ᴴ *
-      B.submatrix finSumFinEquiv.symm finSumFinEquiv.symm =
-      (Aᴴ * B).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := by
-  rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
-
 /-- One-site sector row and column isometry for `D.jointMPO` in the bond-dimension-1 permutation
 regime. Source: GLM23, Section 5; Böhm--Nill--Szlachányi Def. 2.1. -/
 theorem oneSiteIsometry_of_bondDim_one (hw1 : D.w = fun _ ↦ 1) (hχ₀ : ∀ a, D.χ₀ a = 1)

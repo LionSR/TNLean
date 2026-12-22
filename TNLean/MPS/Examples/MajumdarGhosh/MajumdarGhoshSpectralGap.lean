@@ -35,47 +35,9 @@ noncomputable section
 
 namespace MPSTensor
 
-private lemma inner_cfg_eq {n : ℕ} (u v : EuclideanSpace ℂ (Cfg 2 n)) :
-    ⟪u, v⟫_ℂ = ∑ σ : Cfg 2 n, v σ * conj (u σ) := by
-  simp only [PiLp.inner_apply, RCLike.inner_apply]
-
 private lemma majumdarGhoshSinglet_antisymm (a b : Fin 2) :
     majumdarGhoshSinglet a b = -majumdarGhoshSinglet b a := by
   fin_cases a <;> fin_cases b <;> simp [majumdarGhoshSinglet, majumdarGhoshSingletY]
-
-private lemma singlet_symm_decomp (g : Fin 2 → Fin 2 → ℂ) (a b : Fin 2) :
-    g a b = ((g 1 0 - g 0 1) / (2 * Complex.invSqrtTwo)) * majumdarGhoshSinglet a b +
-      (g a b + g b a) / 2 := by
-  have hs := Complex.invSqrtTwo_ne_zero
-  fin_cases a <;> fin_cases b <;>
-    simp [majumdarGhoshSinglet, majumdarGhoshSingletY] <;> field_simp [hs] <;> ring
-
-private lemma pairProduct_append_of_even {α : Type*} (f : α → α → ℂ) :
-    ∀ {l₁ : List α}, Even l₁.length → ∀ l₂ : List α,
-      pairProduct f (l₁ ++ l₂) = pairProduct f l₁ * pairProduct f l₂
-  | [], _, _ => by simp
-  | [_], h, _ => by simp at h
-  | a :: b :: t, h, l₂ => by
-      have ht : Even t.length := by
-        simpa [Nat.even_add_one, Nat.not_even_iff_odd, Nat.odd_add_one] using h
-      simp only [List.cons_append, pairProduct_cons_cons, pairProduct_append_of_even f ht l₂,
-        mul_assoc]
-
-private lemma list_ofFn_inner_append {m n : ℕ} (τ : Fin (m + 1) → Fin 2)
-    (ω : Fin (n + 1) → Fin 2) :
-    (List.ofFn fun j : Fin (m + n) =>
-        Fin.append (m := m + 1) (n := n + 1) τ ω (Fin.cast (by omega) j.succ.castSucc)) =
-      List.ofFn (Fin.tail τ) ++ List.ofFn (Fin.init ω) := by
-  refine List.ext_getElem (by simp) fun i hi _ => ?_; rw [List.getElem_ofFn]
-  have hi' : i < m + n := by simpa using hi
-  by_cases h : i < m
-  · rw [List.getElem_append_left (by simp [h]), List.getElem_ofFn,
-      show Fin.cast (by omega) (⟨i, hi'⟩ : Fin (m + n)).succ.castSucc =
-        Fin.castAdd (n + 1) ⟨i + 1, by omega⟩ from Fin.ext (by simp), Fin.append_left]; rfl
-  · rw [List.getElem_append_right (by simp; omega), List.getElem_ofFn,
-      show Fin.cast (by omega) (⟨i, hi'⟩ : Fin (m + n)).succ.castSucc =
-        Fin.natAdd (m + 1) ⟨i - m, by omega⟩ from Fin.ext (by simp; omega), Fin.append_right]
-    exact congrArg ω (Fin.ext (by simp))
 
 /-! ### Section 1: Uniform open-chain spectral gap for all lengths `N ≥ 3` -/
 
@@ -607,7 +569,8 @@ theorem majumdarGhoshHamiltonian_spectral_gap {N : ℕ} (hN : Even N) (hN4 : 4 �
       ⟨?_, by simpa [WithLp.toLp_eq_zero] using hv.right⟩
     rw [Module.End.mem_eigenspace_iff, Matrix.toLpLin_apply, WithLp.ofLp_toLp]
     ext σ; have hσ := congrFun hid σ
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Matrix.toLin'_apply] at hσ
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply] at hσ
     simp only [PiLp.smul_apply, smul_eq_mul]
     change ((parentRingInteraction majumdarGhoshTensor 3 N).hamiltonian *ᵥ v) σ = _
     linear_combination (4 / 3 : ℂ) * hσ.symm

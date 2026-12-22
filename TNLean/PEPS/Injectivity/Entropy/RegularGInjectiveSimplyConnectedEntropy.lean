@@ -152,7 +152,7 @@ local notation "X" => TorusVertex width height
 
 omit [Fact (2 < width)] [Fact (2 < height)] in
 private theorem cut_rank_relabel_physical {Phys Out : Type*}
-    [Fintype Phys] [Fintype Out] (e : Phys ≃ Out)
+    [Finite Phys] [Finite Out] (e : Phys ≃ Out)
     (a : G → G → G → G → Phys → ℂ)
     (R : Finset X) {I : Type*} [Fintype I] (pairs : I → G × G) (μ : I → ℂ) :
     (ManyBody.cutMatrix R
@@ -308,7 +308,7 @@ theorem IsGInjective.torusPhysicalCut_rank_zeroEntropy_of_isSimplyConnected
     change ((M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose)).rank = _
     rw [Matrix.rank_smul_of_mem_nonZeroDivisors _
       (mem_nonZeroDivisors_of_ne_zero (inv_ne_zero ht)), Matrix.rank_self_mul_conjTranspose]
-    simpa only [Matrix.rank_eq_finrank_span_cols, M, Ψ] using hrank
+    simpa only [Matrix.finrank_span_range_col, M, Ψ] using hrank
   have hlog : Real.log (ρ.rank : ℝ) =
       (Fintype.card {f : Edge (torusGraph width height) //
         ManyBody.IsRegionBoundaryEdge R f} - 1 : ℕ) *

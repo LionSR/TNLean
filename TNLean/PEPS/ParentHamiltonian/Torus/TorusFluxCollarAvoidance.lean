@@ -190,7 +190,8 @@ private theorem forbidden_vertical (R : Finset X) (q a : ℤ × ℤ)
       Finset.mem_univ, true_and, sub_add_cancel]
     tauto
 
-private theorem incident_ofAdj (R : Finset X) {a b : X} (h : (Γₜ).Adj a b) :
+/-- The edge joining \(a\) and \(b\) meets a region exactly when one of its endpoints lies in it. -/
+theorem incident_ofAdj (R : Finset X) {a b : X} (h : (Γₜ).Adj a b) :
     IsRegionIncidentEdge R (ManyBody.Edge.ofAdj h) ↔ a ∈ R ∨ b ∈ R := by
   rcases ManyBody.Edge.ofAdj_endpoints h with h | h
   · simp only [IsRegionIncidentEdge, h.1, h.2]
@@ -286,11 +287,11 @@ theorem torusDualFlux_transport_eq_one_on_integerExteriorCollar {G : Type*} [Gro
     {s t : X} (p : TorusDualPath s t)
     (hp : ∀ v ∈ (torusDualPathGraphWalk p).support, v ∉ torusIncidentDualPlaquettes R)
     (g : G) {q r : integerExteriorBand A} (h : (integerExteriorCollarGraph A).Adj q r)
-    (hΓ : (Γₜ).Adj ((q.1.1 : ZMod width), (q.1.2 : ZMod height))
-      ((r.1.1 : ZMod width), (r.1.2 : ZMod height))) :
+    (hΓ : (Γₜ).Adj ((q.val.1 : ZMod width), (q.val.2 : ZMod height))
+      ((r.val.1 : ZMod width), (r.val.2 : ZMod height))) :
     regularDirectedTransport
-      (v := ((q.1.1 : ZMod width), (q.1.2 : ZMod height)))
-      (w := ((r.1.1 : ZMod width), (r.1.2 : ZMod height)))
+      (v := ((q.val.1 : ZMod width), (q.val.2 : ZMod height)))
+      (w := ((r.val.1 : ZMod width), (r.val.2 : ZMod height)))
       (torusGraphRegularLabels (torusDualFluxLabels g p).1
         (torusDualFluxLabels g p).2) hΓ = 1 := by
   rcases q with ⟨q, hq⟩
@@ -345,22 +346,22 @@ private def collarProjection (R : Finset X) (L : {v // v ∈ R} → ℤ × ℤ)
     (hπ : ∀ x ∈ integerExteriorCollar (Finset.univ.image L),
       torusRealProjection width height x ∉ torusRegionRealization R) :
     integerExteriorBand (Finset.univ.image L) → {v : X // v ∈ Finset.univ \ R} := fun q =>
-  ⟨intVertex q.1, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, by
+  ⟨intVertex q.val, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, by
     intro hv
-    apply hπ (integerCellCenter q.1)
-      ((integerCellCenter_mem_exteriorCollar_iff _ _).mpr q.2)
+    apply hπ (integerCellCenter q.val)
+      ((integerCellCenter_mem_exteriorCollar_iff _ _).mpr q.property)
     simpa only [intVertex, torusVertexPoint_intCast, integerCellCenter] using
-      torusVertexPoint_mem_torusRegionRealization R (intVertex q.1) hv⟩⟩
+      torusVertexPoint_mem_torusRegionRealization R (intVertex q.val) hv⟩⟩
 
 private theorem boundary_lifts (R : Finset X) (L : {v // v ∈ R} → ℤ × ℤ)
     (hL : IsTorusRegionIntegerLift R L)
     (hπ : ∀ x ∈ integerExteriorCollar (Finset.univ.image L),
       torusRealProjection width height x ∉ torusRegionRealization R)
-    (v : {v : X // v ∈ Finset.univ \ R}) (hv : ∃ w ∈ R, (Γₜ).Adj v.1 w) :
+    (v : {v : X // v ∈ Finset.univ \ R}) (hv : ∃ w ∈ R, (Γₜ).Adj v.val w) :
     ∃ q : integerExteriorBand (Finset.univ.image L), collarProjection R L hπ q = v := by
   obtain ⟨w, hw, h⟩ := hv
   obtain ⟨b, hb, hc, _⟩ := exists_exterior_integerUnitStep_of_isTorusRegionIntegerLift
-    hL ⟨w, hw⟩ v.1 (Finset.mem_sdiff.mp v.2).2 h.symm
+    hL ⟨w, hw⟩ v.val (Finset.mem_sdiff.mp v.property).2 h.symm
   have hcollar : integerCellCenter b ∈ integerExteriorCollar (Finset.univ.image L) := by
     simpa only [integerExteriorCollar, integerCellCenter,
       integerClosedCellUnion_image_eq_torusRegionPlanarRealization] using hc
@@ -381,11 +382,11 @@ theorem exists_torusFlux_untwisted_boundary_component {G : Type*} [Group G]
     ∃ (U : SimpleGraph {v : X // v ∈ Finset.univ \ R})
       (hU : U ≤ (Γₜ).induce ((Finset.univ \ R : Finset X) : Set X))
       (o : {v : X // v ∈ Finset.univ \ R}),
-      (∀ {v w} (h : U.Adj v w), regularDirectedTransport (v := v.1) (w := w.1)
+      (∀ {v w} (h : U.Adj v w), regularDirectedTransport (v := v.val) (w := w.val)
         (torusGraphRegularLabels (torusDualFluxLabels g p).1
           (torusDualFluxLabels g p).2) (hU h) = 1) ∧
       ∀ v : {v : X // v ∈ Finset.univ \ R},
-        (∃ w ∈ R, (Γₜ).Adj v.1 w) → U.Reachable o v := by
+        (∃ w ∈ R, (Γₜ).Adj v.val w) → U.Reachable o v := by
   classical
   obtain ⟨L, hL, hA, hπ⟩ :=
     exists_integerLift_simplyConnected_exteriorCollar_of_isSimplyConnected R hSC
@@ -410,7 +411,7 @@ theorem exists_torusFlux_untwisted_boundary_component {G : Type*} [Group G]
   have hOcc : ∀ a ∈ A, ((a.1 : ZMod width), (a.2 : ZMod height)) ∈ R := by
     intro a ha
     obtain ⟨v, _, rfl⟩ := Finset.mem_image.mp ha
-    simpa only [hL.1 v] using v.2
+    simpa only [hL.1 v] using v.property
   refine ⟨U, hU, f q₀, ?_, ?_⟩
   · intro v w h
     obtain ⟨_, q, r, hqr, rfl, rfl⟩ := h

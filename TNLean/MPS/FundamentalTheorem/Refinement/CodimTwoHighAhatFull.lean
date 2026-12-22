@@ -48,6 +48,19 @@ private lemma succAbove_idxE_inr {m : ℕ} :
   rw [show idxE m = Fin.last (m + 1) from Fin.ext rfl, Fin.succAbove_last]
   exact Fin.ext (by simp)
 
+/-- The minor obtained by deleting row `idxW` and column `idxE`, written in blocks. -/
+private lemma submatrix_succAbove_eq_fromBlocks {m : ℕ} (Z : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ) :
+    (Z.submatrix (idxW m).succAbove (idxE m).succAbove).submatrix
+        (finSumFinEquiv (m := m) (n := 1)) (finSumFinEquiv (m := m) (n := 1)) =
+      Matrix.fromBlocks (Matrix.of fun i j => Z (castM i) (castM j))
+        (Matrix.of fun i _ => Z (castM i) (idxW m)) (Matrix.of fun _ j => Z (idxE m) (castM j))
+        (Matrix.of fun _ _ => Z (idxE m) (idxW m)) := by
+  ext (i | i) (j | j)
+  · simp [succAbove_idxW_inl, succAbove_idxE_inl]
+  · fin_cases j; simp [succAbove_idxW_inl, succAbove_idxE_inr]
+  · fin_cases i; simp [succAbove_idxW_inr, succAbove_idxE_inl]
+  · fin_cases i; fin_cases j; simp [succAbove_idxW_inr, succAbove_idxE_inr]
+
 private lemma colE_zero_of_d_g_zero {m : ℕ}
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)} (hStd : CodimTwoStd S)
     {M N : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ} (hM : M ∈ S)
@@ -55,14 +68,123 @@ private lemma colE_zero_of_d_g_zero {m : ℕ}
     (M * N) i (idxE m) = 0 := by
   rcases (by omega : (i : ℕ) < m ∨ (i : ℕ) = m ∨ (i : ℕ) = m + 1) with h1 | h2 | h3
   · have hTop (j : Fin m) : M i (castM j) = 0 := by
-      have h := hStd.zero_topLeft M hM ⟨i.1, h1⟩ j
-      rwa [show castM ⟨i.1, h1⟩ = i from Fin.ext rfl] at h
+      have h := hStd.zero_topLeft M hM ⟨i.val, h1⟩ j
+      rwa [show castM ⟨i.val, h1⟩ = i from Fin.ext rfl] at h
     rw [Matrix.mul_apply, sum_fin_add_two]
     simp [hTop, show N (idxW m) (idxE m) = 0 from hNd, show N (idxE m) (idxE m) = 0 from hNg]
   · exact absurd (Fin.ext h2) hi
   · rw [show i = idxE m from Fin.ext h3]
     simp [Matrix.mul_apply, sum_fin_add_two, hStd.zero_botLeft M hM,
       show N (idxW m) (idxE m) = 0 from hNd, show N (idxE m) (idxE m) = 0 from hNg]
+
+/-- Determinant of the identity plus `e_{j₀} wᵀ`, bordered by a column `u`, the row `e_{i₀}ᵀ` with
+`i₀ ≠ j₀`, and the corner `c`. -/
+private lemma det_fromBlocks_one_add_single {m : ℕ} {i₀ j₀ : Fin m} (hij : i₀ ≠ j₀)
+    (w u : Fin m → ℂ)
+    (c : ℂ) :
+    (Matrix.fromBlocks (1 + Matrix.of fun r j => (Pi.single j₀ (1 : ℂ) : Fin m → ℂ) r * w j)
+      (Matrix.of fun i (_ : Fin 1) => u i)
+      (Matrix.of fun (_ : Fin 1) j => (Pi.single i₀ (1 : ℂ) : Fin m → ℂ) j)
+      (Matrix.of fun _ _ => c)).det = (1 + w j₀) * (c - u i₀) := by
+  let A : Matrix (Fin m) (Fin m) ℂ :=
+    1 + Matrix.of fun r j => (Pi.single j₀ (1 : ℂ) : Fin m → ℂ) r * w j
+  let R : Matrix (Fin 1) (Fin m) ℂ := Matrix.of fun _ j => (Pi.single i₀ (1 : ℂ) : Fin m → ℂ) j
+  let U : Matrix (Fin m) (Fin 1) ℂ := Matrix.of fun i _ => u i
+  let D : Matrix (Fin 1) (Fin 1) ℂ := Matrix.of fun _ _ => c
+  change (Matrix.fromBlocks A U R D).det = _
+  have hRA : R * A = R := by
+    rw [Matrix.mul_add, Matrix.mul_one, add_eq_left]
+    ext i j
+    simp [R, Matrix.mul_apply, Pi.single_apply, hij.symm]
+  have hE : Matrix.fromBlocks 1 0 (-R) 1 * Matrix.fromBlocks A U R D =
+      Matrix.fromBlocks A U 0 (D - R * U) := by
+    rw [Matrix.fromBlocks_multiply]
+    simp [hRA, sub_eq_neg_add]
+  have hdet := congrArg Matrix.det hE
+  rw [Matrix.det_mul, Matrix.det_fromBlocks_zero₁₂, Matrix.det_one, Matrix.det_one, one_mul,
+    one_mul, Matrix.det_fromBlocks_zero₂₁, Matrix.det_fin_one] at hdet
+  have hA : A = 1 + (Matrix.of fun r (_ : Fin 1) => (Pi.single j₀ (1 : ℂ) : Fin m → ℂ) r) *
+      Matrix.of fun (_ : Fin 1) j => w j := by
+    ext r j; simp [A, Matrix.mul_apply]
+  rw [hdet]
+  congr 1
+  · rw [hA, Matrix.det_one_add_mul_comm, Matrix.det_fin_one]
+    simp [Matrix.mul_apply, Pi.single_apply]
+  · simp [D, R, U, Matrix.mul_apply, Pi.single_apply]
+
+/-- Entries of a product `M * N` of elements of `S` outside the row `idxW` and the last column. -/
+private lemma mul_entries_of_codimTwoStd {m : ℕ}
+    {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)} (hStd : CodimTwoStd S)
+    {M N : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ} (hM : M ∈ S) (hN : N ∈ S) :
+    (∀ r c : Fin m, (M * N) (castM r) (castM c) = c2aLM m M r * c2vLM m N c) ∧
+    (∀ r : Fin m, (M * N) (castM r) (idxW m) =
+      c2aLM m M r * c2cLM m N + c2bLM m M r * c2fLM m N) ∧
+    (∀ c : Fin m, (M * N) (idxE m) (castM c) = c2fLM m M * c2vLM m N c) ∧
+    (M * N) (idxE m) (idxW m) = c2fLM m M * c2cLM m N + c2gLM m M * c2fLM m N := by
+  have h := c2LeftRowOp_mul_prod hStd 0 0 hM hN
+  have hr (r : Fin m) : castM r ≠ idxW m := by simp [Fin.ext_iff]; omega
+  have hE : idxE m ≠ idxW m := by simp [Fin.ext_iff]
+  refine ⟨fun r c => ?_, fun r => ?_, fun c => ?_, ?_⟩
+  · rw [← h.1, c2LeftRowOp_mul_apply, ite_eq_right (hr r)]
+  · rw [← h.2.1, c2LeftRowOp_mul_apply, ite_eq_right (hr r)]
+  · rw [← h.2.2.2.2.2.2.1, c2LeftRowOp_mul_apply, ite_eq_right hE]
+  · rw [← h.2.2.2.2.2.2.2.1, c2LeftRowOp_mul_apply, ite_eq_right hE]
+
+/-- For `g ≡ 0` and `d ≡ 0`, an element of `S^2` with invertible `(idxW, idxE)` minor can be changed
+by a multiple of `Af * Mb` into a unit of `S^2`. -/
+private lemma exists_isUnit_mem_sq_of_minor_ne_zero {m : ℕ}
+    {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)} (hStd : CodimTwoStd S)
+    (hg0 : ∀ M ∈ S, c2gLM m M = 0) (hd0 : ∀ M ∈ S, c2dLM m M = 0)
+    {Af Mb : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ} (hAfS : Af ∈ S) (hMbS : Mb ∈ S)
+    (hMbb : c2bLM m Mb ≠ 0)
+    (hVb0 : ∀ M ∈ S, ∀ N ∈ S,
+      c2vLM m M ⬝ᵥ c2bLM m N = c2fLM m M * (c2vLM m Af ⬝ᵥ c2bLM m N))
+    {Z₁ : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ} (hZ1S : Z₁ ∈ (S * S : Submodule ℂ _))
+    (hMinor : (Z₁.submatrix (idxW m).succAbove (idxE m).succAbove).det ≠ 0) :
+    ∃ Z ∈ (S * S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)), IsUnit Z := by
+  have hKappaNe : c2vLM m Af ⬝ᵥ c2bLM m Mb ≠ 0 := by
+    intro h0
+    obtain ⟨M, hMS, hMv⟩ := hStd.v_surj (fun i => star (c2bLM m Mb i))
+    have h := hVb0 M hMS Mb hMbS; rw [h0, mul_zero, hMv] at h
+    apply hMbb; ext i
+    have hSum : ∑ j : Fin m, Complex.normSq (c2bLM m Mb j) = 0 := by
+      have hr := congrArg Complex.re h
+      simp only [dotProduct, Complex.re_sum, Complex.mul_re, Complex.star_def, Complex.conj_re,
+        Complex.conj_im, neg_mul, sub_neg_eq_add, Complex.zero_re] at hr
+      simpa only [Complex.normSq_apply] using hr
+    exact Complex.normSq_eq_zero.mp
+      ((Finset.sum_eq_zero_iff_of_nonneg (fun j _ => Complex.normSq_nonneg _)).mp
+        hSum i (Finset.mem_univ i))
+  have hColEZero (X : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)
+      (hX : X ∈ (S * S : Submodule ℂ _)) (i : Fin (m + 2)) (hi : i ≠ idxW m) :
+      X i (idxE m) = 0 := by
+    refine Submodule.mul_induction_on hX (fun M hM N hN =>
+      colE_zero_of_d_g_zero hStd hM (hd0 N hN) (hg0 N hN) hi) (fun A B hA hB => by simp [hA, hB])
+  have hAfMb_we : (Af * Mb) (idxW m) (idxE m) = c2vLM m Af ⬝ᵥ c2bLM m Mb := by
+    simp [Matrix.mul_apply, sum_fin_add_two, show Mb (idxW m) (idxE m) = 0 from hd0 Mb hMbS,
+      show Mb (idxE m) (idxE m) = 0 from hg0 Mb hMbS, dotProduct]
+  let pE := linPolyC (Z₁ (idxW m) (idxE m)) (c2vLM m Af ⬝ᵥ c2bLM m Mb)
+  let pM := polyDetLinear ((Af * Mb).submatrix (idxW m).succAbove (idxE m).succAbove)
+    (Z₁.submatrix (idxW m).succAbove (idxE m).succAbove)
+  obtain ⟨s, hs⟩ := exists_forall_eval_ne_zero Finset.univ ![pE, pM] (fun i _ => by
+    fin_cases i
+    · exact linPolyC_ne_zero_right _ hKappaNe
+    · exact polyDetLinear_ne_zero_of_isUnit_right _
+        ((Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hMinor)))
+  let Z := Z₁ + s • (Af * Mb)
+  have hZS : Z ∈ (S * S : Submodule ℂ _) :=
+    (S * S).add_mem hZ1S ((S * S).smul_mem s (mul_mem_mul hAfS hMbS))
+  refine ⟨Z, hZS, (Matrix.isUnit_iff_isUnit_det Z).mpr (isUnit_iff_ne_zero.mpr ?_)⟩
+  refine det_ne_zero_of_single_col (idxW m) (idxE m) (hColEZero Z hZS) ?_ ?_
+  · have hEq : Z (idxW m) (idxE m) =
+        Z₁ (idxW m) (idxE m) + c2vLM m Af ⬝ᵥ c2bLM m Mb * s := by
+      simp [Z, hAfMb_we, mul_comm]
+    rw [hEq]; simpa [pE] using hs 0 (Finset.mem_univ 0)
+  · have hEq : Z.submatrix (idxW m).succAbove (idxE m).succAbove =
+        s • (Af * Mb).submatrix (idxW m).succAbove (idxE m).succAbove +
+        Z₁.submatrix (idxW m).succAbove (idxE m).succAbove := by
+      ext i j; simp [Z, add_comm]
+    rw [hEq]; simpa [pM, polyDetLinear_eval] using hs 1 (Finset.mem_univ 1)
 
 /-- Branch C2 (`g ≡ 0, d ≡ 0`, `∃ Mb ∈ ker f, b Mb ≠ 0`, `v(ker f) ⊥ b(S)`). -/
 theorem exists_isUnit_mem_sq_dim_ahat_full_d_zero {m : ℕ}
@@ -91,53 +213,11 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_d_zero {m : ℕ}
       (by rw [map_sub, map_smul, hAff]; simp) N hN
     simp only [map_sub, map_smul, sub_dotProduct, smul_dotProduct, smul_eq_mul] at h0
     linear_combination h0
-  have hKappaNe : c2vLM m Af ⬝ᵥ c2bLM m Mb ≠ 0 := by
-    intro h0
-    obtain ⟨M, hMS, hMv⟩ := hStd.v_surj (fun i => star (c2bLM m Mb i))
-    have h := hVb0 M Mb hMS hMbS; rw [h0, mul_zero, hMv] at h
-    apply hMbb; ext i
-    have hSum : ∑ j : Fin m, Complex.normSq (c2bLM m Mb j) = 0 := by
-      have hr := congrArg Complex.re h
-      simp only [dotProduct, Complex.re_sum, Complex.mul_re, Complex.star_def, Complex.conj_re,
-        Complex.conj_im, neg_mul, sub_neg_eq_add, Complex.zero_re] at hr
-      simpa only [Complex.normSq_apply] using hr
-    exact Complex.normSq_eq_zero.mp
-      ((Finset.sum_eq_zero_iff_of_nonneg (fun j _ => Complex.normSq_nonneg _)).mp
-        hSum i (Finset.mem_univ i))
-  have hColEZero (X : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)
-      (hX : X ∈ (S * S : Submodule ℂ _)) (i : Fin (m + 2)) (hi : i ≠ idxW m) :
-      X i (idxE m) = 0 := by
-    refine Submodule.mul_induction_on hX (fun M hM N hN =>
-      colE_zero_of_d_g_zero hStd hM (hd0 N hN) (hg0 N hN) hi) (fun A B hA hB => by simp [hA, hB])
-  have hAfMb_we : (Af * Mb) (idxW m) (idxE m) = c2vLM m Af ⬝ᵥ c2bLM m Mb := by
-    simp [Matrix.mul_apply, sum_fin_add_two, show Mb (idxW m) (idxE m) = 0 from hd0 Mb hMbS,
-      show Mb (idxE m) (idxE m) = 0 from hg0 Mb hMbS, dotProduct]
-  have hFinish (Z₁ : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)
-      (hZ1S : Z₁ ∈ (S * S : Submodule ℂ _))
+  have hFinish {Z₁ : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ} (hZ1S : Z₁ ∈ (S * S : Submodule ℂ _))
       (hMinor : (Z₁.submatrix (idxW m).succAbove (idxE m).succAbove).det ≠ 0) :
-      ∃ Z ∈ (S * S : Submodule ℂ _), IsUnit Z := by
-    let pE := linPolyC (Z₁ (idxW m) (idxE m)) (c2vLM m Af ⬝ᵥ c2bLM m Mb)
-    let pM := polyDetLinear ((Af * Mb).submatrix (idxW m).succAbove (idxE m).succAbove)
-      (Z₁.submatrix (idxW m).succAbove (idxE m).succAbove)
-    obtain ⟨s, hs⟩ := exists_forall_eval_ne_zero Finset.univ ![pE, pM] (fun i _ => by
-      fin_cases i
-      · exact linPolyC_ne_zero_right _ hKappaNe
-      · exact polyDetLinear_ne_zero_of_isUnit_right _
-          ((Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hMinor)))
-    let Z := Z₁ + s • (Af * Mb)
-    have hZS : Z ∈ (S * S : Submodule ℂ _) :=
-      (S * S).add_mem hZ1S ((S * S).smul_mem s (mul_mem_mul hAfS hMbS))
-    refine ⟨Z, hZS, (Matrix.isUnit_iff_isUnit_det Z).mpr (isUnit_iff_ne_zero.mpr ?_)⟩
-    refine det_ne_zero_of_single_col (idxW m) (idxE m) (hColEZero Z hZS) ?_ ?_
-    · have hEq : Z (idxW m) (idxE m) =
-          Z₁ (idxW m) (idxE m) + c2vLM m Af ⬝ᵥ c2bLM m Mb * s := by
-        simp [Z, hAfMb_we, mul_comm]
-      rw [hEq]; simpa [pE] using hs 0 (Finset.mem_univ 0)
-    · have hEq : Z.submatrix (idxW m).succAbove (idxE m).succAbove =
-          s • (Af * Mb).submatrix (idxW m).succAbove (idxE m).succAbove +
-          Z₁.submatrix (idxW m).succAbove (idxE m).succAbove := by
-        ext i j; simp [Z, add_comm]
-      rw [hEq]; simpa [pM, polyDetLinear_eval] using hs 1 (Finset.mem_univ 1)
+      ∃ Z ∈ (S * S : Submodule ℂ _), IsUnit Z :=
+    exists_isUnit_mem_sq_of_minor_ne_zero hStd hg0 hd0 hAfS hMbS hMbb
+      (fun M hM N hN => hVb0 M N hM hN) hZ1S hMinor
   let e1 := finSumFinEquiv (m := m) (n := 1)
   have hAfV_entries (i₀ : Fin m) :
       (∀ r c : Fin m, (Af * V i₀) (castM r) (castM c) = 0) ∧
@@ -145,19 +225,17 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_d_zero {m : ℕ}
       (∀ c : Fin m, (Af * V i₀) (idxE m) (castM c) =
         (Pi.single i₀ (1 : ℂ) : Fin m → ℂ) c) ∧
       (Af * V i₀) (idxE m) (idxW m) = c2cLM m (V i₀) := by
-    refine ⟨fun r c => ?_, fun r => ?_, fun c => ?_, ?_⟩
-    · have h := (c2LeftRowOp_mul_prod hStd 0 0 hAfS (hVS i₀)).1 r c
-      rw [hAfa, c2LeftRowOp_mul_apply] at h
-      simpa [show castM r ≠ idxW m by simp [Fin.ext_iff]; omega] using h
-    · have h := (c2LeftRowOp_mul_prod hStd 0 0 hAfS (hVS i₀)).2.1 r
-      rw [hAfa, c2LeftRowOp_mul_apply] at h
-      simpa [show castM r ≠ idxW m by simp [Fin.ext_iff]; omega] using h
-    · have h := (c2LeftRowOp_mul_prod hStd 0 0 hAfS (hVS i₀)).2.2.2.2.2.2.1 c
-      rw [hAff, hVv i₀, c2LeftRowOp_mul_apply] at h
-      simpa [show idxE m ≠ idxW m by simp [Fin.ext_iff]] using h
-    · have h := (c2LeftRowOp_mul_prod hStd 0 0 hAfS (hVS i₀)).2.2.2.2.2.2.2.1
-      rw [hAff, hg0 Af hAfS, c2LeftRowOp_mul_apply] at h
-      simpa [show idxE m ≠ idxW m by simp [Fin.ext_iff]] using h
+    have h := mul_entries_of_codimTwoStd hStd hAfS (hVS i₀)
+    exact ⟨fun r c => by rw [h.1, hAfa, Pi.zero_apply, zero_mul],
+      fun r => by rw [h.2.1, hAfa, Pi.zero_apply, zero_mul, zero_add],
+      fun c => by rw [h.2.2.1, hAff, one_mul, hVv],
+      by rw [h.2.2.2, hAff, one_mul, hg0 Af hAfS, zero_mul, add_zero]⟩
+  have hMAf {M : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ} (hM : M ∈ S) (hMf : c2fLM m M = 0) :
+      (∀ r : Fin m, (M * Af) (castM r) (idxW m) = c2aLM m M r * c2cLM m Af + c2bLM m M r) ∧
+      (∀ c : Fin m, (M * Af) (idxE m) (castM c) = 0) ∧ (M * Af) (idxE m) (idxW m) = 0 := by
+    have h := mul_entries_of_codimTwoStd hStd hM hAfS
+    exact ⟨fun r => by rw [h.2.1, hAff, mul_one], fun c => by rw [h.2.2.1, hMf, zero_mul],
+      by rw [h.2.2.2, hMf, hg0 M hM, zero_mul, zero_mul, add_zero]⟩
   let M₀ := Mb - ∑ j : Fin m, c2aLM m Mb j • A j
   have hM0S : M₀ ∈ S := S.sub_mem hMbS (Submodule.sum_mem S fun j _ => S.smul_mem _ (hAS j))
   have hM0a : c2aLM m M₀ = 0 := funext fun i => by
@@ -172,46 +250,26 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_d_zero {m : ℕ}
     obtain ⟨s, hs⟩ := exists_forall_eval_ne_zero Finset.univ ![pS]
       (fun i _ => by fin_cases i; exact linPolyC_ne_zero_right _ (neg_ne_zero.mpr hi₀))
     let Z₁ := Z₀ + Af * V i₀ + s • (M₀ * Af)
-    refine hFinish Z₁ ((S * S).add_mem ((S * S).add_mem hZ0S (mul_mem_mul hAfS (hVS i₀)))
+    refine hFinish (Z₁ := Z₁) ((S * S).add_mem ((S * S).add_mem hZ0S (mul_mem_mul hAfS (hVS i₀)))
       ((S * S).smul_mem s (mul_mem_mul hM0S hAfS))) ?_
     rw [← Matrix.det_submatrix_equiv_self e1]
     have hBlk : (Z₁.submatrix (idxW m).succAbove (idxE m).succAbove).submatrix e1 e1 =
         Matrix.fromBlocks (1 : Matrix (Fin m) (Fin m) ℂ)
           (Matrix.of fun i _ => q0 i + s * c2bLM m M₀ i)
           (Matrix.of fun _ j => (Pi.single i₀ (1 : ℂ) : Fin m → ℂ) j)
-          (Matrix.of fun _ _ => c2cLM m (V i₀)) := Matrix.ext fun i j => by
+          (Matrix.of fun _ _ => c2cLM m (V i₀)) := by
       have hM0Af_tl (r c : Fin m) : (M₀ * Af) (castM r) (castM c) = 0 := by
-        have h := (c2LeftRowOp_mul_prod hStd 0 0 hM0S hAfS).1 r c
-        rw [hM0a, c2LeftRowOp_mul_apply] at h
-        simpa [show castM r ≠ idxW m by simp [Fin.ext_iff]; omega] using h
+        rw [(mul_entries_of_codimTwoStd hStd hM0S hAfS).1, hM0a, Pi.zero_apply, zero_mul]
       have hM0Af_tw (r : Fin m) : (M₀ * Af) (castM r) (idxW m) = c2bLM m M₀ r := by
-        have h := (c2LeftRowOp_mul_prod hStd 0 0 hM0S hAfS).2.1 r
-        rw [hM0a, hAff, c2LeftRowOp_mul_apply] at h
-        simpa [show castM r ≠ idxW m by simp [Fin.ext_iff]; omega] using h
-      have hM0Af_el (c : Fin m) : (M₀ * Af) (idxE m) (castM c) = 0 := by
-        have h := (c2LeftRowOp_mul_prod hStd 0 0 hM0S hAfS).2.2.2.2.2.2.1 c
-        rw [hM0f, c2LeftRowOp_mul_apply] at h
-        simpa [show idxE m ≠ idxW m by simp [Fin.ext_iff]] using h
-      have hM0Af_ew : (M₀ * Af) (idxE m) (idxW m) = 0 := by
-        have h := (c2LeftRowOp_mul_prod hStd 0 0 hM0S hAfS).2.2.2.2.2.2.2.1
-        rw [hM0f, hg0 M₀ hM0S, c2LeftRowOp_mul_apply] at h
-        simpa [show idxE m ≠ idxW m by simp [Fin.ext_iff]] using h
-      cases i with
-      | inl i => cases j with
-        | inl j =>
-          simp [e1, succAbove_idxW_inl, succAbove_idxE_inl, Z₁, hZ0_tl, (hAfV_entries i₀).1,
-            hM0Af_tl, Matrix.one_apply]
-        | inr j =>
-          fin_cases j
-          simp [e1, Fin.zero_eta, succAbove_idxW_inl, succAbove_idxE_inr, Z₁, q0, hM0Af_tw]
-      | inr i => fin_cases i; cases j with
-        | inl j =>
-          simp [e1, Fin.zero_eta, succAbove_idxW_inr, succAbove_idxE_inl, Z₁, hZ0_el,
-            (hAfV_entries i₀).2.2.1, hM0Af_el]
-        | inr j =>
-          fin_cases j
-          simp [e1, Fin.zero_eta, succAbove_idxW_inr, succAbove_idxE_inr, Z₁,
-            hZ0_ew (fun l => hg0 _ (hAS l)), (hAfV_entries i₀).2.2.2, hM0Af_ew]
+        rw [(hMAf hM0S hM0f).1, hM0a, Pi.zero_apply, zero_mul, zero_add]
+      have hM0Af_el := (hMAf hM0S hM0f).2.1
+      have hM0Af_ew := (hMAf hM0S hM0f).2.2
+      rw [submatrix_succAbove_eq_fromBlocks]
+      congr 1 <;> ext i j
+      · simp [Z₁, hZ0_tl, (hAfV_entries i₀).1, hM0Af_tl, Matrix.one_apply]
+      · simp [Z₁, q0, hM0Af_tw]
+      · simp [Z₁, hZ0_el, (hAfV_entries i₀).2.2.1, hM0Af_el]
+      · simp [Z₁, hZ0_ew (fun l => hg0 _ (hAS l)), (hAfV_entries i₀).2.2.2, hM0Af_ew]
     rw [hBlk, Matrix.det_fromBlocks_one₁₁, Matrix.det_fin_one]
     simp only [Matrix.sub_apply, Matrix.mul_apply, Matrix.of_apply, Pi.single_apply, ite_mul,
       one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
@@ -234,125 +292,66 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_d_zero {m : ℕ}
         · exact linPolyC_ne_zero_left one_ne_zero _
         · exact linPolyC_ne_zero_right _ (neg_ne_zero.mpr hi0b))
       let Z₁ := Z₀ + Af * V i₀ + s • (A j₀ * Af)
-      refine hFinish Z₁ ((S * S).add_mem ((S * S).add_mem hZ0S (mul_mem_mul hAfS (hVS i₀)))
+      refine hFinish (Z₁ := Z₁) ((S * S).add_mem ((S * S).add_mem hZ0S (mul_mem_mul hAfS (hVS i₀)))
         ((S * S).smul_mem s (mul_mem_mul (hAS j₀) hAfS))) ?_
       rw [← Matrix.det_submatrix_equiv_self e1]
-      let B := (Z₁.submatrix (idxW m).succAbove (idxE m).succAbove).submatrix e1 e1
-      let Eop : Matrix (Fin m ⊕ Fin 1) (Fin m ⊕ Fin 1) ℂ :=
-        Matrix.fromBlocks 1 0 (Matrix.of fun _ j => -(Pi.single i₀ (1 : ℂ) : Fin m → ℂ) j) 1
-      have hEdet : Eop.det = 1 := by simp [Eop]
-      suffices hEB : (Eop * B).det ≠ 0 by
-        intro h0; rw [Matrix.det_mul, hEdet, one_mul] at hEB; exact hEB h0
       have hAjAf_tl (r c : Fin m) : (A j₀ * Af) (castM r) (castM c) =
           (Pi.single j₀ (1 : ℂ) : Fin m → ℂ) r * c2vLM m Af c := by
-        have h := (c2LeftRowOp_mul_prod hStd 0 0 (hAS j₀) hAfS).1 r c
-        rw [hAa j₀, c2LeftRowOp_mul_apply] at h
-        simpa [show castM r ≠ idxW m by simp [Fin.ext_iff]; omega] using h
+        rw [(mul_entries_of_codimTwoStd hStd (hAS j₀) hAfS).1, hAa j₀]
       have hAjAf_tw : (A j₀ * Af) (castM i₀) (idxW m) = c2bLM m (A j₀) i₀ := by
-        have h := (c2LeftRowOp_mul_prod hStd 0 0 (hAS j₀) hAfS).2.1 i₀
-        rw [hAa j₀, hAff, c2LeftRowOp_mul_apply] at h
-        simpa [show castM i₀ ≠ idxW m by simp [Fin.ext_iff]; omega,
-          Pi.single_eq_of_ne hi0ne] using h
-      have hAjAf_el (c : Fin m) : (A j₀ * Af) (idxE m) (castM c) = 0 := by
-        have h := (c2LeftRowOp_mul_prod hStd 0 0 (hAS j₀) hAfS).2.2.2.2.2.2.1 c
-        rw [hAf j₀, c2LeftRowOp_mul_apply] at h
-        simpa [show idxE m ≠ idxW m by simp [Fin.ext_iff]] using h
-      have hAjAf_ew : (A j₀ * Af) (idxE m) (idxW m) = 0 := by
-        have h := (c2LeftRowOp_mul_prod hStd 0 0 (hAS j₀) hAfS).2.2.2.2.2.2.2.1
-        rw [hAf j₀, hg0 _ (hAS j₀), c2LeftRowOp_mul_apply] at h
-        simpa [show idxE m ≠ idxW m by simp [Fin.ext_iff]] using h
-      have hEB_blk : Eop * B = Matrix.fromBlocks B.toBlocks₁₁ B.toBlocks₁₂ 0
-          (Matrix.of fun _ _ => (c2cLM m (V i₀) - q0 i₀) - s * c2bLM m (A j₀) i₀) := by
-        conv_lhs => rw [← Matrix.fromBlocks_toBlocks B]
-        rw [Matrix.fromBlocks_multiply]
-        have hBi0_l (j : Fin m) :
-            B.toBlocks₁₁ i₀ j = (Pi.single i₀ (1 : ℂ) : Fin m → ℂ) j := by
-          simp [B, Matrix.toBlocks₁₁, e1, succAbove_idxW_inl, succAbove_idxE_inl, Z₁, hZ0_tl,
-            (hAfV_entries i₀).1, hAjAf_tl, hi0ne.symm, Pi.single_apply, eq_comm]
-        have hBi0_r : B.toBlocks₁₂ i₀ 0 = q0 i₀ + s * c2bLM m (A j₀) i₀ := by
-          simp [B, Matrix.toBlocks₁₂, e1, succAbove_idxW_inl, succAbove_idxE_inr, Z₁, q0,
-            hAjAf_tw]
-        have hB21 (j : Fin m) :
-            B.toBlocks₂₁ 0 j = (Pi.single i₀ (1 : ℂ) : Fin m → ℂ) j := by
-          simp [B, Matrix.toBlocks₂₁, e1, succAbove_idxW_inr, succAbove_idxE_inl, Z₁, hZ0_el,
-            (hAfV_entries i₀).2.2.1, hAjAf_el]
-        have hB22 : B.toBlocks₂₂ 0 0 = c2cLM m (V i₀) := by
-          simp [B, Matrix.toBlocks₂₂, e1, succAbove_idxW_inr, succAbove_idxE_inr, Z₁,
-            hZ0_ew (fun l => hg0 _ (hAS l)), (hAfV_entries i₀).2.2.2, hAjAf_ew]
-        congr 1
-        · simp
-        · simp
-        · ext i j; fin_cases i; simp [Matrix.mul_apply, Pi.single_apply, hBi0_l, hB21]
-        · ext i j; fin_cases i; fin_cases j
-          simp [Matrix.mul_apply, Pi.single_apply, hBi0_r, hB22]; ring
-      rw [hEB_blk, Matrix.det_fromBlocks_zero₂₁, Matrix.det_fin_one]
-      have hB11_det : B.toBlocks₁₁.det = 1 + c2vLM m Af j₀ * s := by
-        let eJ : Fin m → ℂ := Pi.single j₀ 1
-        have hEq : B.toBlocks₁₁ = 1 +
-            Matrix.of (fun r c => eJ r * (s * c2vLM m Af c)) :=
-          Matrix.ext fun r c => by
-            simp only [B, Matrix.toBlocks₁₁, Matrix.submatrix_apply, Matrix.of_apply, e1, eJ,
-              finSumFinEquiv_apply_left, succAbove_idxW_inl, succAbove_idxE_inl, Z₁,
-              Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hZ0_tl, (hAfV_entries i₀).1,
-              hAjAf_tl, Matrix.one_apply]
-            ring
-        rw [hEq]
-        have hProd : Matrix.of (fun r (_ : Fin 1) => eJ r) *
-            Matrix.of (fun (_ : Fin 1) c => s * c2vLM m Af c) =
-            Matrix.of (fun r c => eJ r * (s * c2vLM m Af c)) := by
-          ext r c; simp [Matrix.mul_apply]
-        rw [← hProd, Matrix.det_one_add_mul_comm, Matrix.det_fin_one]
-        simp [Matrix.mul_apply, eJ, Pi.single_apply, mul_comm]
-      rw [hB11_det]
-      refine mul_ne_zero (by simpa [p1] using hs 0 (Finset.mem_univ 0)) ?_
-      have h2 : (c2cLM m (V i₀) - q0 i₀) + -c2bLM m (A j₀) i₀ * s ≠ 0 := by
-        simpa [p2] using hs 1 (Finset.mem_univ 1)
-      intro h0; simp only [Matrix.of_apply] at h0; exact h2 (by linear_combination h0)
+        rw [(hMAf (hAS j₀) (hAf j₀)).1, hAa j₀, Pi.single_eq_of_ne hi0ne, zero_mul, zero_add]
+      have hBlk : (Z₁.submatrix (idxW m).succAbove (idxE m).succAbove).submatrix e1 e1 =
+          Matrix.fromBlocks
+            (1 + Matrix.of fun r c =>
+              (Pi.single j₀ (1 : ℂ) : Fin m → ℂ) r * (s * c2vLM m Af c))
+            (Matrix.of fun i _ => q0 i + s * (A j₀ * Af) (castM i) (idxW m))
+            (Matrix.of fun _ j => (Pi.single i₀ (1 : ℂ) : Fin m → ℂ) j)
+            (Matrix.of fun _ _ => c2cLM m (V i₀)) := by
+        rw [submatrix_succAbove_eq_fromBlocks]
+        congr 1 <;> ext i j
+        · simp only [Matrix.of_apply, Z₁, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hZ0_tl,
+            (hAfV_entries i₀).1, hAjAf_tl, Matrix.one_apply]
+          ring
+        · simp [Z₁, q0]
+        · simp [Z₁, hZ0_el, (hAfV_entries i₀).2.2.1, (hMAf (hAS j₀) (hAf j₀)).2.1]
+        · simp [Z₁, hZ0_ew (fun l => hg0 _ (hAS l)), (hAfV_entries i₀).2.2.2,
+            (hMAf (hAS j₀) (hAf j₀)).2.2]
+      rw [hBlk, det_fromBlocks_one_add_single hi0ne, hAjAf_tw]
+      refine mul_ne_zero ?_ ?_
+      · simpa [p1, mul_comm] using hs 0 (Finset.mem_univ 0)
+      · have h2 : (c2cLM m (V i₀) - q0 i₀) + -c2bLM m (A j₀) i₀ * s ≠ 0 := by
+          simpa [p2] using hs 1 (Finset.mem_univ 1)
+        exact fun h0 => h2 (by linear_combination h0)
     · push Not at hOff
       have hbj0 : c2bLM m (A j₀) j₀ ≠ 0 := fun h0 => hj₀ (funext fun i => by
         by_cases hij : i = j₀
         · exact hij ▸ h0
         · exact hOff i hij)
-      have hK'ne : c2vLM m Af j₀ ≠ 0 := by
-        intro h0
-        have h := hVb0 (V j₀) (A j₀) (hVS j₀) (hAS j₀)
-        have hL : c2vLM m (V j₀) ⬝ᵥ c2bLM m (A j₀) = c2bLM m (A j₀) j₀ := by
-          simp [hVv j₀]
-        have hR : c2vLM m Af ⬝ᵥ c2bLM m (A j₀) = 0 := by
-          rw [dotProduct, Finset.sum_eq_single j₀ (fun i _ hi => by rw [hOff i hi, mul_zero])
-            (fun h => absurd (Finset.mem_univ _) h), h0, zero_mul]
-        rw [hL, hR, mul_zero] at h; exact hbj0 h
-      have hfV (j : Fin m) : c2fLM m (V j) = if j = j₀ then (c2vLM m Af j₀)⁻¹ else 0 := by
+      have hdot (x : Fin m → ℂ) : x ⬝ᵥ c2bLM m (A j₀) = x j₀ * c2bLM m (A j₀) j₀ := by
+        rw [dotProduct, Finset.sum_eq_single j₀ (fun i _ hi => by rw [hOff i hi, mul_zero])
+          (fun h => absurd (Finset.mem_univ _) h)]
+      have hrel (j : Fin m) :
+          (Pi.single j (1 : ℂ) : Fin m → ℂ) j₀ = c2fLM m (V j) * c2vLM m Af j₀ := by
         have h := hVb0 (V j) (A j₀) (hVS j) (hAS j₀)
-        have hL : c2vLM m (V j) ⬝ᵥ c2bLM m (A j₀) =
-            if j = j₀ then c2bLM m (A j₀) j₀ else 0 := by
-          rw [hVv j, dotProduct, Finset.sum_eq_single j (fun i _ hi => by
-            simp [Pi.single_eq_of_ne hi]) (fun h => absurd (Finset.mem_univ _) h)]
-          by_cases hj : j = j₀
-          · subst hj; simp
-          · simp [hj, hOff j hj]
-        have hR : c2vLM m Af ⬝ᵥ c2bLM m (A j₀) = c2vLM m Af j₀ * c2bLM m (A j₀) j₀ := by
-          rw [dotProduct, Finset.sum_eq_single j₀ (fun i _ hi => by rw [hOff i hi, mul_zero])
-            (fun h => absurd (Finset.mem_univ _) h)]
-        rw [hL, hR] at h
+        rw [hVv j, hdot, hdot, ← mul_assoc] at h
+        exact mul_right_cancel₀ hbj0 h
+      have hK'ne : c2vLM m Af j₀ ≠ 0 := fun h0 => by
+        have h := hrel j₀
+        rw [Pi.single_eq_same, h0, mul_zero] at h; exact one_ne_zero h
+      have hfV (j : Fin m) : c2fLM m (V j) = if j = j₀ then (c2vLM m Af j₀)⁻¹ else 0 := by
+        rw [eq_mul_inv_of_mul_eq₀ hK'ne (hrel j).symm]
         by_cases hj : j = j₀
-        · subst hj; simp only [↓reduceIte] at h ⊢
-          exact mul_left_cancel₀ hK'ne (by
-            rw [mul_inv_cancel₀ hK'ne]
-            exact mul_right_cancel₀ hbj0 (by linear_combination -h))
-        · simp only [hj, ↓reduceIte] at h ⊢
-          exact (mul_eq_zero.mp h.symm).resolve_right (mul_ne_zero hK'ne hbj0)
+        · subst hj; simp
+        · simp [hj, Pi.single_eq_of_ne (Ne.symm hj)]
       have hq0_j0 : Z₀ (castM j₀) (idxW m) =
           c2cLM m (V j₀) + c2bLM m (A j₀) j₀ * (c2vLM m Af j₀)⁻¹ := by
         simp only [Z₀, Matrix.sum_apply]
         rw [Finset.sum_eq_single j₀ (fun l _ hl => by
-          have h := (c2LeftRowOp_mul_prod hStd 0 0 (hAS l) (hVS l)).2.1 j₀
-          rw [hAa l, hfV l, c2LeftRowOp_mul_apply] at h
-          simpa [show castM j₀ ≠ idxW m by simp [Fin.ext_iff]; omega,
-            Pi.single_eq_of_ne (Ne.symm hl), hl] using h) (fun h => absurd (Finset.mem_univ _) h)]
-        have h := (c2LeftRowOp_mul_prod hStd 0 0 (hAS j₀) (hVS j₀)).2.1 j₀
-        rw [hAa j₀, hfV j₀, c2LeftRowOp_mul_apply] at h
-        simpa [show castM j₀ ≠ idxW m by simp [Fin.ext_iff]; omega] using h
+          rw [(mul_entries_of_codimTwoStd hStd (hAS l) (hVS l)).2.1, hAa, hfV,
+            Pi.single_eq_of_ne hl.symm, ite_eq_right hl, zero_mul, mul_zero, add_zero])
+          (fun h => absurd (Finset.mem_univ _) h),
+          (mul_entries_of_codimTwoStd hStd (hAS j₀) (hVS j₀)).2.1, hAa, hfV, Pi.single_eq_same,
+          one_mul, ite_eq_left rfl]
       let pT := linPolyC (-c2bLM m Af j₀ * (c2vLM m Af j₀)⁻¹)
         (-c2bLM m (A j₀) j₀ * (c2vLM m Af j₀)⁻¹)
       obtain ⟨t, ht⟩ := exists_forall_eval_ne_zero Finset.univ ![Polynomial.X, pT]
@@ -363,7 +362,7 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_d_zero {m : ℕ}
               (mul_ne_zero (neg_ne_zero.mpr hbj0) (inv_ne_zero hK'ne)))
       have ht0 : t ≠ 0 := by simpa using ht 0 (Finset.mem_univ 0)
       let Z₁ := t • Z₀ + Af * V j₀
-      refine hFinish Z₁ ((S * S).add_mem ((S * S).smul_mem t hZ0S)
+      refine hFinish (Z₁ := Z₁) ((S * S).add_mem ((S * S).smul_mem t hZ0S)
         (mul_mem_mul hAfS (hVS j₀))) ?_
       rw [← Matrix.det_submatrix_equiv_self e1]
       have hBlk : (Z₁.submatrix (idxW m).succAbove (idxE m).succAbove).submatrix e1 e1 =
@@ -371,24 +370,13 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_d_zero {m : ℕ}
             (Matrix.of fun i _ => t * Z₀ (castM i) (idxW m) +
               c2bLM m Af i * c2fLM m (V j₀))
             (Matrix.of fun _ j => (Pi.single j₀ (1 : ℂ) : Fin m → ℂ) j)
-            (Matrix.of fun _ _ => c2cLM m (V j₀)) := Matrix.ext fun i j => by
-        cases i with
-        | inl i => cases j with
-          | inl j =>
-            simp [e1, succAbove_idxW_inl, succAbove_idxE_inl, Z₁, hZ0_tl, (hAfV_entries j₀).1,
-              Matrix.one_apply]
-          | inr j =>
-            fin_cases j
-            simp [e1, Fin.zero_eta, succAbove_idxW_inl, succAbove_idxE_inr, Z₁,
-              (hAfV_entries j₀).2.1]
-        | inr i => fin_cases i; cases j with
-          | inl j =>
-            simp [e1, Fin.zero_eta, succAbove_idxW_inr, succAbove_idxE_inl, Z₁, hZ0_el,
-              (hAfV_entries j₀).2.2.1]
-          | inr j =>
-            fin_cases j
-            simp [e1, Fin.zero_eta, succAbove_idxW_inr, succAbove_idxE_inr, Z₁,
-              hZ0_ew (fun l => hg0 _ (hAS l)), (hAfV_entries j₀).2.2.2]
+            (Matrix.of fun _ _ => c2cLM m (V j₀)) := by
+        rw [submatrix_succAbove_eq_fromBlocks]
+        congr 1 <;> ext i j
+        · simp [Z₁, hZ0_tl, (hAfV_entries j₀).1, Matrix.one_apply]
+        · simp [Z₁, (hAfV_entries j₀).2.1]
+        · simp [Z₁, hZ0_el, (hAfV_entries j₀).2.2.1]
+        · simp [Z₁, hZ0_ew (fun l => hg0 _ (hAS l)), (hAfV_entries j₀).2.2.2]
       rw [hBlk, det_bordered_smul_one t ht0]
       refine mul_ne_zero (pow_ne_zero m ht0) ?_
       have hEq : c2cLM m (V j₀) - t⁻¹ * ((Pi.single j₀ (1 : ℂ) : Fin m → ℂ) ⬝ᵥ
@@ -501,16 +489,16 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_b_prop_f {m : ℕ}
         congr 1 <;> exact Finset.sum_congr rfl fun j _ => by ring
       rw [hSum]; dsimp only [α, β]; field_simp [ht0]; ring
     rw [hEq]; exact mul_ne_zero (inv_ne_zero ht0) (by simpa using ht 1 (Finset.mem_univ 1))
+  obtain ⟨p, hp⟩ := exists_forall_eval_ne_zero Finset.univ
+    ![linPolyC (c2fLM m (V i₀)) 1, linPolyC (c2bLM m Af i₀) (c2vLM m Af ⬝ᵥ c2bLM m Af)]
+    (fun i _ => by
+      fin_cases i
+      · exact linPolyC_ne_zero_right _ one_ne_zero
+      · exact linPolyC_ne_zero_left hi₀ _)
+  have hp1 : c2fLM m (V i₀) + p ≠ 0 := by simpa using hp 0 (Finset.mem_univ 0)
+  obtain ⟨t, ht⟩ := hMinor_p p hp1 (by simpa [mul_comm] using hp 1 (Finset.mem_univ 1))
   by_cases hM2Ex : ∃ M₂ ∈ S, c2fLM m M₂ = 0 ∧ c2vLM m M₂ ⬝ᵥ c2bLM m Af ≠ 0
   · obtain ⟨M₂, hM2S, _, hM2v⟩ := hM2Ex
-    obtain ⟨p, hp⟩ := exists_forall_eval_ne_zero Finset.univ
-      ![linPolyC (c2fLM m (V i₀)) 1, linPolyC (c2bLM m Af i₀) (c2vLM m Af ⬝ᵥ c2bLM m Af)]
-      (fun i _ => by
-        fin_cases i
-        · exact linPolyC_ne_zero_right _ one_ne_zero
-        · exact linPolyC_ne_zero_left hi₀ _)
-    obtain ⟨t, ht⟩ := hMinor_p p (by simpa using hp 0 (Finset.mem_univ 0))
-      (by simpa [mul_comm] using hp 1 (Finset.mem_univ 1))
     let Z₁ := t • Z₀ + Af * (V i₀ + p • Af)
     have hZ1S : Z₁ ∈ (S * S : Submodule ℂ _) :=
       (S * S).add_mem ((S * S).smul_mem t hZ0S)
@@ -573,14 +561,6 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_b_prop_f {m : ℕ}
         rw [hbVl, dotProduct_smul, hM2Ex (A l) (hAS l) (hAf l), smul_zero]
       have h := (c2LeftRowOp_mul_prod hStd 0 0 (hAS l) (hVS l)).2.2.2.2.2.1
       rw [hvl0, hVd l, hg0 _ (hVS l), c2LeftRowOp_mul_apply] at h; simpa using h
-    obtain ⟨p, hp⟩ := exists_forall_eval_ne_zero Finset.univ
-      ![linPolyC (c2fLM m (V i₀)) 1, linPolyC (c2bLM m Af i₀) (c2vLM m Af ⬝ᵥ c2bLM m Af)]
-      (fun i _ => by
-        fin_cases i
-        · exact linPolyC_ne_zero_right _ one_ne_zero
-        · exact linPolyC_ne_zero_left hi₀ _)
-    have hp1 : c2fLM m (V i₀) + p ≠ 0 := by simpa using hp 0 (Finset.mem_univ 0)
-    obtain ⟨t, ht⟩ := hMinor_p p hp1 (by simpa [mul_comm] using hp 1 (Finset.mem_univ 1))
     let Z := t • Z₀ + Af * (V i₀ + p • Af)
     have hNmem : V i₀ + p • Af ∈ S := S.add_mem (hVS i₀) (S.smul_mem p hAfS)
     have hNd0 : c2dLM m (V i₀ + p • Af) = 0 := by rw [map_add, map_smul, hVd i₀, hdAf]; simp
@@ -659,12 +639,12 @@ theorem exists_isUnit_mem_sq_of_codimTwoStd_dim_ahat_full {m : ℕ} (hm : 3 ≤ 
         refine ⟨(M *ᵥ v) (idxW m), funext fun i => ?_⟩
         have hvW : v (idxW m) = 0 := mem_ker.mp hv
         rcases (by omega : (i : ℕ) < m ∨ (i : ℕ) = m ∨ (i : ℕ) = m + 1) with h1 | h2 | h3
-        · rw [show i = castM ⟨i.1, h1⟩ from Fin.ext rfl]
-          have hne : castM ⟨i.1, h1⟩ ≠ idxW m := by simp [Fin.ext_iff]; omega
+        · rw [show i = castM ⟨i.val, h1⟩ from Fin.ext rfl]
+          have hne : castM ⟨i.val, h1⟩ ≠ idxW m := by simp [Fin.ext_iff]; omega
           simp only [Pi.smul_apply, Pi.single_eq_of_ne hne, smul_zero, Matrix.mulVec, dotProduct,
             sum_fin_add_two, hvW, mul_zero, add_zero, hStd₁.zero_topLeft M hM, zero_mul,
             Finset.sum_const_zero, zero_add]
-          exact (mul_eq_zero.mpr (Or.inl (congrFun (hb0 M hM) ⟨i.1, h1⟩))).symm
+          exact (mul_eq_zero.mpr (Or.inl (congrFun (hb0 M hM) ⟨i.val, h1⟩))).symm
         · rw [show i = idxW m from Fin.ext h2]; simp
         · rw [show i = idxE m from Fin.ext h3]
           have hne : idxE m ≠ idxW m := by simp [Fin.ext_iff]
@@ -676,7 +656,7 @@ theorem exists_isUnit_mem_sq_of_codimTwoStd_dim_ahat_full {m : ℕ} (hm : 3 ≤ 
     · push Not at hb0
       choose V hVS hVv using fun j : Fin m => hStd₁.v_surj (Pi.single j 1)
       let u₂ : Fin (m + 1) → ℂ := fun i =>
-        if hi : (i : ℕ) < m then -c2dLM m (V ⟨i.1, hi⟩) else 0
+        if hi : (i : ℕ) < m then -c2dLM m (V ⟨i.val, hi⟩) else 0
       have h1' := c2ShearMat_mul_neg u₂; have h2' := mul_eq_one_comm.mp h1'
       let c₂ := conjByMat (c2ShearMat u₂) (c2ShearMat (-u₂)) h1' h2'
       let S₂ := S₁.map c₂.toAlgHom.toLinearMap
@@ -709,7 +689,7 @@ theorem exists_isUnit_mem_sq_of_codimTwoStd_dim_ahat_full {m : ℕ} (hm : 3 ≤ 
             simp only [c2vLM_apply, Pi.single_eq_of_ne hl] at this; rw [this, zero_mul])
             (fun h => absurd (Finset.mem_univ _) h)]
           have hj := congrFun (hVv j) j; simp only [c2vLM_apply, Pi.single_eq_same] at hj
-          simp [hj, c2ShearExt, u₂, j.2, show (j : ℕ) ≤ m by omega]
+          simp [hj, c2ShearExt, u₂, j.isLt, show (j : ℕ) ≤ m by omega]
         simp [huW, hMuW]
       have hV'v (j : Fin m) : c2vLM m (c₂ (V j)) = Pi.single j 1 :=
         (c2ShearConj_entry u₂

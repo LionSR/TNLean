@@ -283,13 +283,13 @@ noncomputable def normalSquareEdgeComplementRectangleCoverOfT
   regions := Finset.univ
   nonempty := Finset.univ_nonempty
   region
-    | Sum.inl i => cover.region i.1
+    | Sum.inl i => cover.region i.val
     | Sum.inr 0 => squareLatticeContiguousRectangle 0 5 3 2
     | Sum.inr 1 => squareLatticeContiguousRectangle 2 5 3 2
   rectangular := by
     intro i _
     rcases i with i | j
-    · exact cover.rectangular i.1 i.2
+    · exact cover.rectangular i.val i.property
     · fin_cases j
       · exact Or.inr ⟨0, 5, by omega, by omega, rfl⟩
       · exact Or.inr ⟨2, 5, by omega, by omega, rfl⟩
@@ -311,7 +311,7 @@ noncomputable def normalSquareEdgeComplementRectangleCoverOfT
     simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_union]
     constructor
     · rintro ⟨i | j, hv⟩
-      · exact Or.inl (Or.inl (hT.mp ⟨i.1, i.2, hv⟩))
+      · exact Or.inl (Or.inl (hT.mp ⟨i.val, i.property, hv⟩))
       · fin_cases j
         · exact Or.inl (Or.inr hv)
         · exact Or.inr hv
@@ -550,13 +550,13 @@ noncomputable def normalSquareVerticalEdgeComplementRectangleCoverOfVerticalT
   regions := Finset.univ
   nonempty := Finset.univ_nonempty
   region
-    | Sum.inl i => cover.region i.1
+    | Sum.inl i => cover.region i.val
     | Sum.inr 0 => squareLatticeContiguousRectangle 5 0 2 3
     | Sum.inr 1 => squareLatticeContiguousRectangle 5 2 2 3
   rectangular := by
     intro i _
     rcases i with i | j
-    · exact cover.rectangular i.1 i.2
+    · exact cover.rectangular i.val i.property
     · fin_cases j
       · exact Or.inl ⟨5, 0, by omega, by omega, rfl⟩
       · exact Or.inl ⟨5, 2, by omega, by omega, rfl⟩
@@ -578,7 +578,7 @@ noncomputable def normalSquareVerticalEdgeComplementRectangleCoverOfVerticalT
     simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_union]
     constructor
     · rintro ⟨i | j, hv⟩
-      · exact Or.inl (Or.inl (hT.mp ⟨i.1, i.2, hv⟩))
+      · exact Or.inl (Or.inl (hT.mp ⟨i.val, i.property, hv⟩))
       · fin_cases j
         · exact Or.inl (Or.inr hv)
         · exact Or.inr hv

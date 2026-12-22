@@ -64,7 +64,7 @@ structure PartyNetwork (P Λ : Type*) (d : ℕ) where
   /-- The second endpoint party of a link. -/
   tgt : Λ → P
   /-- The tensor of a party. -/
-  tensor : (p : P) → ((i : IncidentLink src tgt p) → Fin (dim i.1)) → Fin d → ℂ
+  tensor : (p : P) → ((i : IncidentLink src tgt p) → Fin (dim i.val)) → Fin d → ℂ
 
 namespace PartyNetwork
 
@@ -74,7 +74,7 @@ variable {V : Type*}
 /-- The coefficient of the party network when the physical index of party `p` is read at
 the site `site p`: the sum over all link labellings of the product of the party tensors. -/
 def coeff (N : PartyNetwork P Λ d) (site : P → V) (σ : V → Fin d) : ℂ :=
-  ∑ lab : (ℓ : Λ) → Fin (N.dim ℓ), ∏ p, N.tensor p (fun i => lab i.1) (σ (site p))
+  ∑ lab : (ℓ : Λ) → Fin (N.dim ℓ), ∏ p, N.tensor p (fun i => lab i.val) (σ (site p))
 
 open DependentBondNetwork Classical in
 /-- The party tensors read on endpoint incidences of the party graph: a link incident to `p`
@@ -82,8 +82,8 @@ reads the label at its first endpoint when `p` is its first party, and the label
 endpoint otherwise. -/
 def endpointTensor (N : PartyNetwork P Λ d) (p : P)
     (η : LocalConfig N.src N.tgt (fun ℓ => Fin (N.dim ℓ)) p) (s : Fin d) : ℂ :=
-  N.tensor p (fun i => if h : N.src i.1 = p then η ⟨(i.1, false), by simp [endpointVertex, h]⟩
-    else η ⟨(i.1, true), by simpa [endpointVertex] using i.2.resolve_left h⟩) s
+  N.tensor p (fun i => if h : N.src i.val = p then η ⟨(i.val, false), by simp [endpointVertex, h]⟩
+    else η ⟨(i.val, true), by simpa [endpointVertex] using i.property.resolve_left h⟩) s
 
 open DependentBondNetwork in
 /-- The coefficient of a party network is the endpoint contraction of the party graph, in

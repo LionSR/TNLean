@@ -88,7 +88,7 @@ def cycleSuccEdge (hn : 3 ≤ n) (u : Fin n) : Edge (SimpleGraph.cycleGraph n) :
 /-- Away from the seam, the bond from `u` to `u + 1` is stored as the ordered
 pair `(u, u + 1)`. -/
 theorem cycleSuccEdge_val_of_lt (hn : 3 ≤ n) {u : Fin n} (h : u.val + 1 < n) :
-    (cycleSuccEdge hn u).1 = (u, u + 1) := by
+    (cycleSuccEdge hn u).val = (u, u + 1) := by
   have h1 : ((1 : Fin n) : ℕ) = 1 := val_one_of_two_le (by omega)
   have hlt : u < u + 1 := by
     rw [Fin.lt_def, Fin.val_add_eq_ite, h1]
@@ -98,7 +98,7 @@ theorem cycleSuccEdge_val_of_lt (hn : 3 ≤ n) {u : Fin n} (h : u.val + 1 < n) :
 /-- The seam bond, from the last site to the zeroth, is stored with its
 endpoints in the opposite cyclic order. -/
 theorem cycleSuccEdge_val_of_eq (hn : 3 ≤ n) {u : Fin n} (h : u.val + 1 = n) :
-    (cycleSuccEdge hn u).1 = (u + 1, u) := by
+    (cycleSuccEdge hn u).val = (u + 1, u) := by
   have h1 : ((1 : Fin n) : ℕ) = 1 := val_one_of_two_le (by omega)
   have hgt : u + 1 < u := by
     rw [Fin.lt_def, Fin.val_add_eq_ite, h1]
@@ -110,7 +110,7 @@ theorem cycleSuccEdge_injective (hn : 3 ≤ n) :
     Function.Injective (cycleSuccEdge (n := n) hn) := by
   intro u u' h
   have h1 : ((1 : Fin n) : ℕ) = 1 := val_one_of_two_le (by omega)
-  have hval : (cycleSuccEdge hn u).1 = (cycleSuccEdge hn u').1 := congrArg Subtype.val h
+  have hval : (cycleSuccEdge hn u).val = (cycleSuccEdge hn u').val := congrArg Subtype.val h
   have hu := u.isLt
   have hu' := u'.isLt
   rcases (show u.val + 1 < n ∨ u.val + 1 = n by omega) with hcase | hcase <;>
@@ -136,13 +136,13 @@ endpoints. -/
 theorem cycleSuccEdge_surjective (hn : 3 ≤ n) :
     Function.Surjective (cycleSuccEdge (n := n) hn) := by
   intro e
-  rcases (cycleGraph_adj_iff_add_one hn).mp e.2.2 with h | h
-  · refine ⟨e.1.1, Subtype.ext ?_⟩
-    have hlt : e.1.1 < e.1.1 + 1 := h ▸ e.2.1
+  rcases (cycleGraph_adj_iff_add_one hn).mp e.property.2 with h | h
+  · refine ⟨e.val.1, Subtype.ext ?_⟩
+    have hlt : e.val.1 < e.val.1 + 1 := h ▸ e.property.1
     rw [cycleSuccEdge, ManyBody.Edge.ofAdj_of_lt _ hlt]
     exact Prod.ext rfl h
-  · refine ⟨e.1.2, Subtype.ext ?_⟩
-    have hgt : e.1.2 + 1 < e.1.2 := h ▸ e.2.1
+  · refine ⟨e.val.2, Subtype.ext ?_⟩
+    have hgt : e.val.2 + 1 < e.val.2 := h ▸ e.property.1
     rw [cycleSuccEdge, ManyBody.Edge.ofAdj_of_gt _ hgt]
     exact Prod.ext h rfl
 
@@ -181,7 +181,7 @@ theorem cycleLeftIncident_ne_cycleRightIncident (hn : 3 ≤ n) (v : Fin n) :
     cycleLeftIncident hn v ≠ cycleRightIncident hn v := by
   intro h
   have hedge : cycleSuccEdge hn (v - 1) = cycleSuccEdge hn v :=
-    congrArg (fun ie : IncidentEdge (SimpleGraph.cycleGraph n) v => ie.1) h
+    congrArg (fun ie : IncidentEdge (SimpleGraph.cycleGraph n) v => ie.val) h
   have hone : (1 : Fin n) = 0 := by
     have := sub_eq_self.mp (cycleSuccEdge_injective hn hedge)
     exact this
@@ -195,8 +195,8 @@ bond. -/
 theorem incidentEdge_eq_left_or_right (hn : 3 ≤ n) (v : Fin n)
     (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) :
     ie = cycleLeftIncident hn v ∨ ie = cycleRightIncident hn v := by
-  obtain ⟨u, hu⟩ := cycleSuccEdge_surjective hn ie.1
-  have hinc := ie.2
+  obtain ⟨u, hu⟩ := cycleSuccEdge_surjective hn ie.val
+  have hinc := ie.property
   rw [← hu] at hinc
   have hv : u = v ∨ u + 1 = v := by
     rcases ManyBody.Edge.ofAdj_endpoints (cycleGraph_adj_succ hn u) with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
@@ -283,7 +283,7 @@ theorem stateCoeff_cycleTensorOfMPS (hn : 3 ≤ n) (A : MPSTensor d D)
   refine (Fintype.sum_equiv
     (Equiv.arrowCongr (cycleEdgeEquiv hn).symm (Equiv.refl (Fin D)))
     (fun η : VirtualConfig (cycleTensorOfMPS hn A) =>
-      ∏ v : Fin n, (cycleTensorOfMPS hn A).component v (fun ie => η ie.1) (σ v))
+      ∏ v : Fin n, (cycleTensorOfMPS hn A).component v (fun ie => η ie.val) (σ v))
     (fun g : Fin n → Fin D => ∏ v : Fin n, A (σ v) (g (v - 1)) (g v))
     (fun η => Finset.prod_congr rfl fun v _ => rfl)).trans
     (Fintype.sum_equiv

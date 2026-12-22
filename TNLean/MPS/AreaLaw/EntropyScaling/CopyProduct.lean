@@ -156,7 +156,7 @@ private def spliceSites {T q : ℕ} (k : ℕ) (σ τ : Fin T → Fin q) : Fin T 
 /-- A cut matrix entry is the coefficient of the corresponding joined configuration. -/
 private theorem cutMatrix_restrictions {T q : ℕ} (ψ : EuclideanSpace ℂ (Fin T → Fin q))
     (k : ℕ) (σ τ : Fin T → Fin q) :
-    cutMatrix (interval T 0 k) ψ (fun i ↦ σ i.1) (fun i ↦ τ i.1) =
+    cutMatrix (interval T 0 k) ψ (fun i ↦ σ i.val) (fun i ↦ τ i.val) =
       ψ (spliceSites k σ τ) := by
   rw [ManyBody.cutMatrix_apply]
   apply congrArg ψ
@@ -172,7 +172,7 @@ private theorem cross_mul_eq_of_cut_rank_le_one {T q : ℕ} (ψ : EuclideanSpace
     (k : ℕ) (hk : (cutMatrix (interval T 0 k) ψ).rank ≤ 1) (σ τ : Fin T → Fin q) :
     ψ σ * ψ τ = ψ (spliceSites k σ τ) * ψ (spliceSites k τ σ) := by
   have hc := Matrix.cross_mul_eq_of_rank_le_one (cutMatrix (interval T 0 k) ψ) hk
-    (fun i ↦ σ i.1) (fun i ↦ τ i.1) (fun i ↦ σ i.1) (fun i ↦ τ i.1)
+    (fun i ↦ σ i.val) (fun i ↦ τ i.val) (fun i ↦ σ i.val) (fun i ↦ τ i.val)
   have hself : ∀ x : Fin T → Fin q, spliceSites k x x = x := by
     intro x
     funext i

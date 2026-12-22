@@ -126,11 +126,6 @@ theorem rightInnerSum_self : G.rightInnerSum m = 0 :=
 theorem rightOuterSum_zero : G.rightOuterSum 0 = 0 := by
   simp [rightOuterSum]
 
-theorem rightOuterSum_self : G.rightOuterSum m = G.rightInnerSum 0 := by
-  have h := G.rightInnerSum_add_outer m
-  rw [G.rightInnerSum_self, zero_add] at h
-  exact h
-
 theorem rightInnerSum_eq_succ_add (r : ℕ) (hr : r < m) :
     G.rightInnerSum r = G.rightInnerSum (r + 1) + G.rightSeg ⟨r, hr⟩ := by
   simp only [rightInnerSum]
@@ -149,13 +144,6 @@ theorem rightInnerSum_eq_succ_add (r : ℕ) (hr : r < m) :
   simp_rw [hsplit]
   rw [Finset.sum_add_distrib]
   simp
-
-theorem rightOuterSum_succ (r : ℕ) (hr : r < m) :
-    G.rightOuterSum (r + 1) = G.rightOuterSum r + G.rightSeg ⟨r, hr⟩ := by
-  have h1 := G.rightInnerSum_add_outer r
-  have h2 := G.rightInnerSum_add_outer (r + 1)
-  have h3 := G.rightInnerSum_eq_succ_add r hr
-  omega
 
 theorem rightPos_add_outer (r : ℕ) :
     G.rightPos r + (G.rightOuterSum r + G.q₀) = G.chainLen := by

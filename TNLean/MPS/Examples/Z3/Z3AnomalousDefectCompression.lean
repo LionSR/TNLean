@@ -97,11 +97,6 @@ abbrev pairTargetDim (ab : Fin 3 × Fin 3) : ℕ := summandDim (ab.1 + ab.2)
 one (data file §2.5). -/
 def pairTarget (ab : Fin 3 × Fin 3) : MPOTensor 3 (pairTargetDim ab) := summandMPS (ab.1 + ab.2)
 
-/-- The Eisenstein matrices of the target of the pair `(g, h)`. -/
-def pairTargetEis (ab : Fin 3 × Fin 3) :
-    Fin 3 × Fin 3 → Matrix (Fin (pairTargetDim ab)) (Fin (pairTargetDim ab)) EisensteinInt :=
-  summandEis (ab.1 + ab.2)
-
 /-- The slots of the square: all nine pairs of summands. -/
 abbrev squareSlots : Finset (Fin 3 × Fin 3) := Finset.univ
 

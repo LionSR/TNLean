@@ -99,7 +99,7 @@ def cylSum : Matrix (ι → Fin q) (ι → Fin q) ℂ :=
 
 /-- With a nonempty outer sample, the projector of a patch is its cylinder sum. -/
 theorem proj_eq_cylSum (h : p.outer.Nonempty) : p.proj = p.cylSum := by
-  have : IsEmpty {_u : Unit // p.outer = ∅} := ⟨fun u => h.ne_empty u.2⟩
+  have : IsEmpty {_u : Unit // p.outer = ∅} := ⟨fun u => h.ne_empty u.property⟩
   rw [proj, Fintype.sum_sum_type, Finset.univ_eq_empty, Finset.sum_empty, zero_add, cylSum]
   exact Fintype.sum_equiv (Equiv.subtypeUnivEquiv fun _ => h) _ _ fun _ => rfl
 

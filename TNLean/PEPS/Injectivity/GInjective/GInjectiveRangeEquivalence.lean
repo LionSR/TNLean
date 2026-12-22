@@ -60,7 +60,7 @@ theorem IsGInjective.bijective_invariants_rangeRestrict [Finite G] {ρ : Represe
   let _ := Fintype.ofFinite G
   constructor
   · exact (injective_iff_map_eq_zero _).2 fun x hx =>
-      Subtype.ext (hT.injOn_invariants x x.2 (congrArg Subtype.val hx))
+      Subtype.ext (hT.injOn_invariants x x.property (congrArg Subtype.val hx))
   · rintro ⟨y, x, rfl⟩
     exact ⟨⟨ρ.averageMap x, ρ.averageMap_invariant x⟩,
       Subtype.ext (apply_averageMap_of_forall_comp_eq hT.invariant x)⟩

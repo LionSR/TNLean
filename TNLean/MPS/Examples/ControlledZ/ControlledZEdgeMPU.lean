@@ -152,13 +152,14 @@ private lemma placeAlong_edgeGate2 {d M : ℕ} [NeZero M] (h2M : 2 ≤ M)
         have h1 : v ≠ a + 1 := fun h ↦ hv 1 (by simp [ringWindow_apply, hcast, h])
         simp [edgeSite, h0, h1])
 
-private lemma list_prod_sum_fin' {α : Type*} [Fintype α] {R : Type*} [Semiring R] :
+/-- An ordered product of finite sums is the sum over choice functions of the ordered products. -/
+lemma list_prod_sum_fin {α : Type*} [Fintype α] {R : Type*} [Semiring R] :
     ∀ {L : ℕ} (F : Fin L → α → R),
       (List.ofFn fun r ↦ ∑ a : α, F r a).prod =
         ∑ u : Fin L → α, (List.ofFn fun r ↦ F r (u r)).prod
   | 0, _ => by simp [List.ofFn_zero]
   | L + 1, F => by
-    rw [List.ofFn_succ, List.prod_cons, list_prod_sum_fin' (fun r ↦ F r.succ), Finset.sum_mul,
+    rw [List.ofFn_succ, List.prod_cons, list_prod_sum_fin (fun r ↦ F r.succ), Finset.sum_mul,
       ← Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (L + 1) ↦ α))
         (fun p ↦ (List.ofFn fun r ↦ F r (Fin.cons (α := fun _ ↦ α) p.1 p.2 r)).prod)
         _ (fun p ↦ by simp [Fin.consEquiv_apply]), Fintype.sum_prod_type]
@@ -206,7 +207,7 @@ theorem mpo_edgeMPU_eq_prod_edgeGate2 {d M : ℕ} [NeZero M] (h2M : 2 ≤ M) (ed
     mpo (edgeMPU ed.Q₀ ed.Q₁ ed.Φ) M = (List.ofFn fun a : Fin M ↦
       placeAlong (X := fun _ : Fin M ↦ Fin d) (ringWindow h2M a)
         (edgeGate2 ed.Q₀ ed.Q₁ ed.Φ)).prod := by
-  simp_rw [placeAlong_edgeGate2 h2M]; rw [list_prod_sum_fin']
+  simp_rw [placeAlong_edgeGate2 h2M]; rw [list_prod_sum_fin]
   have hterm (l : Fin M → Fin 2) :
       (List.ofFn fun a : Fin M ↦
         Matrix.piKronecker (edgeSite ed.Q₀ ed.Q₁ ed.Φ a (l a))).prod =

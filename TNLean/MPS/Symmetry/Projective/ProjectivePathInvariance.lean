@@ -84,7 +84,7 @@ theorem exists_continuous_pow_root_path
       Continuous β ∧ (∀ t, β t ^ D = d t) ∧ ∀ t, β t ≠ 0 := by
   have hDc : (D : ℂ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hD
   let p : {z : ℂ // z ≠ 0} → {z : ℂ // z ≠ 0} :=
-    fun z => ⟨z.1 ^ D, pow_ne_zero D z.2⟩
+    fun z => ⟨z.val ^ D, pow_ne_zero D z.property⟩
   have hcover : IsCoveringMap p := isCoveringMap_npow D hDc
   let dpath : C(unitInterval, {z : ℂ // z ≠ 0}) :=
     ⟨fun t => ⟨d t, hdnz t⟩, by fun_prop⟩
@@ -95,14 +95,14 @@ theorem exists_continuous_pow_root_path
   let z₀ : {z : ℂ // z ≠ 0} := ⟨z, hznz⟩
   have hbase : p z₀ = dpath 0 := Subtype.ext hz
   let βpath := hcover.liftPath dpath z₀ hbase.symm
-  refine ⟨fun t => (βpath t).1, ?_, ?_, ?_⟩
-  · exact continuous_subtype_val.comp βpath.continuous
+  refine ⟨fun t => (βpath t).val, ?_, ?_, ?_⟩
+  · exact continuous_subtypeVal.comp βpath.continuous
   · intro t
     have hlift := congrArg Subtype.val
       (congrFun (hcover.liftPath_lifts dpath z₀ hbase.symm) t)
     exact hlift
   · intro t
-    exact (βpath t).2
+    exact (βpath t).property
 
 /-- A continuous family of unitary projective matrices has a continuous
 factor at each pair of group elements. A nonempty virtual index extracts the

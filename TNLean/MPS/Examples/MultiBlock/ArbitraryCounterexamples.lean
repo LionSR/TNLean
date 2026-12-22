@@ -328,7 +328,7 @@ occurs once up to gauge, and `C₂` is the last slot of `g = g₀`. -/
 theorem hypotheses_slotC2 :
     (∀ s ∈ labels, Matrix.IsIrreducibleAction (blocks s)) ∧
       (∀ s ∈ labels, ∃ i, blocks s i ≠ 0) ∧
-      (∀ t ∈ labels, IsGaugeRelated (blocks slotC2.1) (blocks t) → t = slotC2.1) ∧
+      (∀ t ∈ labels, IsGaugeRelated (blocks slotC2.val) (blocks t) → t = slotC2.val) ∧
       ∀ b, redG.ord b ≤ redG.ord (Sum.inl slotC2) := by
   refine ⟨fun s hs => isIrreducibleAction_of_isNormal _ (isNormal_blocks s hs) (dims_pos s hs),
     fun s hs => ?_, fun t _ h => ?_, fun b => ?_⟩
@@ -402,7 +402,7 @@ for `P = g₀`, `Q = ĝ'` and the block `C₂` hold except that `C₂` is not l
 theorem not_exists_left_eq_smul_of_last_in_one_reduction :
     (∀ s ∈ labels, Matrix.IsIrreducibleAction (blocks s)) ∧
       (∀ s ∈ labels, ∃ i, blocks s i ≠ 0) ∧
-      (∀ t ∈ labels, IsGaugeRelated (blocks slotC2.1) (blocks t) → t = slotC2.1) ∧
+      (∀ t ∈ labels, IsGaugeRelated (blocks slotC2.val) (blocks t) → t = slotC2.val) ∧
       (∀ b, redG.ord b ≤ redG.ord (Sum.inl slotC2)) ∧
       ¬ ∃ c : ℂ, c ≠ 0 ∧ redGtOne.left slotC2 = c • redG.left slotC2 := by
   refine ⟨hypotheses_slotC2.1, hypotheses_slotC2.2.1, hypotheses_slotC2.2.2.1,
@@ -424,7 +424,7 @@ words with `|w| ≥ z = 1`. -/
 theorem not_exists_left_mul_evalWord_eq_smul_of_last_in_one_reduction :
     (∀ s ∈ labels, Matrix.IsIrreducibleAction (blocks s)) ∧
       (∀ s ∈ labels, ∃ i, blocks s i ≠ 0) ∧
-      (∀ t ∈ labels, IsGaugeRelated (blocks slotC2.1) (blocks t) → t = slotC2.1) ∧
+      (∀ t ∈ labels, IsGaugeRelated (blocks slotC2.val) (blocks t) → t = slotC2.val) ∧
       (∀ b, redG.ord b ≤ redG.ord (Sum.inl slotC2)) ∧
       ¬ ∃ c : ℂ, c ≠ 0 ∧ ∀ w : List (Fin 2), redG.z ≤ w.length →
         redGtOne.left slotC2 * Kraus.evalWord tensorB w =

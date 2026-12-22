@@ -271,7 +271,7 @@ private theorem rank_three_mul_of_pairing_ne_zero {A X : Mat4}
     rw [LinearMap.range_comp, Submodule.range_subtype]
   have hK : finrank ℂ (ker (A.mulVecLin.comp (range X.mulVecLin).subtype)) = 0 := by
     refine Submodule.finrank_eq_zero.mpr ((Submodule.eq_bot_iff _).mpr fun v hv => Subtype.ext ?_)
-    have hmem : v.1 ∈ ker A.mulVecLin ⊓ range X.mulVecLin := ⟨mem_ker.mp hv, v.2⟩
+    have hmem : v.val ∈ ker A.mulVecLin ⊓ range X.mulVecLin := ⟨mem_ker.mp hv, v.property⟩
     exact (Submodule.mem_bot (R := ℂ)).mp (hDisj ▸ hmem)
   rw [hR, hK, add_zero, hXrk] at hr; exact hr
 
@@ -303,9 +303,54 @@ private lemma nVecPoly_ne_zero_of_right {A B : Mat4} {k : Fin 3} (h : nVec B k �
     nVecPoly A B k ≠ 0 := fun h0 => h <| by
   have he := congrArg (fun p : Polynomial ℂ => p.coeff 2) h0
   fin_cases k <;>
-    (simp [nVecPoly, linPoly, nVec, cross3, ahat, bhat, Polynomial.coeff_sub, Polynomial.coeff_mul,
+    (simp [nVecPoly, linPoly, nVec, cross3, ahat, bhat, Polynomial.coeff_mul,
        Finset.Nat.sum_antidiagonal_succ, Polynomial.coeff_C, Polynomial.coeff_X] at he ⊢;
      linear_combination he)
+
+/-- From `Ms ∈ S` with `v(Ms) ≠ 0` and `n(Ms) ≠ 0`, and `Mf ∈ S` with `f(Mf) = 1`, some `X ∈ S` has
+`v(X) ≠ 0` and `(n₀(X), n₁(X)) ≠ (0, 0)`. -/
+private lemma exists_v_ne_zero_and_nVec_ne_zero {S : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ)}
+    {Mf Ms : Mat4} (hMfS : Mf ∈ S) (hMf1 : Mf 3 2 = 1) (hMsS : Ms ∈ S)
+    (hMsv : Ms 2 0 ≠ 0 ∨ Ms 2 1 ≠ 0) (hMsn : nVec Ms 0 ≠ 0 ∨ nVec Ms 1 ≠ 0 ∨ nVec Ms 2 ≠ 0) :
+    ∃ X ∈ S, (X 2 0 ≠ 0 ∨ X 2 1 ≠ 0) ∧ (nVec X 0 ≠ 0 ∨ nVec X 1 ≠ 0) := by
+  by_cases h01 : nVec Ms 0 ≠ 0 ∨ nVec Ms 1 ≠ 0
+  · exact ⟨Ms, hMsS, hMsv, h01⟩
+  · push Not at h01
+    have hMsn2 : nVec Ms 2 ≠ 0 :=
+      (hMsn.resolve_left (not_not.mpr h01.1)).resolve_left (not_not.mpr h01.2)
+    obtain ⟨j0, hj0⟩ : ∃ j : Fin 2, Ms 2 j.castSucc.castSucc ≠ 0 := by
+      rcases hMsv with h | h
+      · exact ⟨0, h⟩
+      · exact ⟨1, h⟩
+    let pv := linPoly (Ms 2 j0.castSucc.castSucc) (Mf 2 j0.castSucc.castSucc)
+    let pf := linPoly (Ms 3 2) (Mf 3 2)
+    let pn2 := nVecPoly Ms Mf 2
+    have hpv : pv ≠ 0 := fun h0 => hj0 (by
+      simpa [pv, linPoly_eval] using congrArg (Polynomial.eval 0) h0)
+    have hpf : pf ≠ 0 := fun h0 => by
+      have h1 := congrArg (fun p : Polynomial ℂ => p.coeff 1) h0
+      simp [pf, linPoly, hMf1] at h1
+    have hpn2 : pn2 ≠ 0 := nVecPoly_ne_zero_of_left hMsn2
+    obtain ⟨t, ht⟩ := exists_forall_eval_ne_zero Finset.univ ![pv, pf, pn2]
+      (fun i _ => by fin_cases i <;> [exact hpv; exact hpf; exact hpn2])
+    let Xt : Mat4 := Ms + t • Mf
+    have hXtS : Xt ∈ S := S.add_mem hMsS (S.smul_mem t hMfS)
+    have hXtv : Xt 2 0 ≠ 0 ∨ Xt 2 1 ≠ 0 := by
+      have hne : pv.eval t ≠ 0 := ht 0 (Finset.mem_univ 0)
+      fin_cases j0
+      · exact Or.inl (by simpa [Xt, pv, linPoly_eval] using hne)
+      · exact Or.inr (by simpa [Xt, pv, linPoly_eval] using hne)
+    have hXtf : Xt 3 2 ≠ 0 := by simpa [Xt, pf, linPoly_eval] using ht 1 (Finset.mem_univ 1)
+    have hXtn2 : nVec Xt 2 ≠ 0 := by
+      simpa [Xt, pn2, nVecPoly_eval] using ht 2 (Finset.mem_univ 2)
+    refine ⟨Xt, hXtS, hXtv, ?_⟩
+    by_contra hn; push Not at hn
+    apply mul_ne_zero hXtf hXtn2
+    have h0 : Xt 1 2 * Xt 3 3 - Xt 3 2 * Xt 1 3 = 0 := hn.1
+    have h1 : Xt 3 2 * Xt 0 3 - Xt 0 2 * Xt 3 3 = 0 := hn.2
+    simp only [nVec, cross3, ahat, bhat, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
+    linear_combination -Xt 0 2 * h0 - Xt 1 2 * h1
 
 /-- **`S * S` invertibility when `dim â(S) ≥ 2`**: for every normalized
 `(2, 1)`-compressed subspace `S ≤ M_4(ℂ)` with `v(S) = ℂ²`, `f(S) = ℂ`, trivial common left
@@ -325,46 +370,7 @@ theorem exists_isUnit_mem_sq_of_compressed_dim_ahat_ge_two_std
   obtain ⟨Ms, hMsS, hMsRk⟩ := hRk3
   obtain ⟨hMsv, hMsn⟩ := v_and_n_ne_zero_of_rank_three (h21 Ms hMsS) hMsRk
   -- Step 1: Find `X ∈ S` with `v(X) ≠ 0` and `(n₀(X), n₁(X)) ≠ (0, 0)`.
-  obtain ⟨X, hXS, hXv, hXn01⟩ :
-      ∃ X ∈ S, (X 2 0 ≠ 0 ∨ X 2 1 ≠ 0) ∧ (nVec X 0 ≠ 0 ∨ nVec X 1 ≠ 0) := by
-    by_cases h01 : nVec Ms 0 ≠ 0 ∨ nVec Ms 1 ≠ 0
-    · exact ⟨Ms, hMsS, hMsv, h01⟩
-    · push Not at h01
-      have hMsn2 : nVec Ms 2 ≠ 0 :=
-        (hMsn.resolve_left (not_not.mpr h01.1)).resolve_left (not_not.mpr h01.2)
-      obtain ⟨j0, hj0⟩ : ∃ j : Fin 2, Ms 2 j.castSucc.castSucc ≠ 0 := by
-        rcases hMsv with h | h
-        · exact ⟨0, h⟩
-        · exact ⟨1, h⟩
-      let pv := linPoly (Ms 2 j0.castSucc.castSucc) (Mf 2 j0.castSucc.castSucc)
-      let pf := linPoly (Ms 3 2) (Mf 3 2)
-      let pn2 := nVecPoly Ms Mf 2
-      have hpv : pv ≠ 0 := fun h0 => hj0 (by
-        simpa [pv, linPoly_eval] using congrArg (Polynomial.eval 0) h0)
-      have hpf : pf ≠ 0 := fun h0 => by
-        have h1 := congrArg (fun p : Polynomial ℂ => p.coeff 1) h0
-        simp [pf, linPoly, hMf1] at h1
-      have hpn2 : pn2 ≠ 0 := nVecPoly_ne_zero_of_left hMsn2
-      obtain ⟨t, ht⟩ := exists_forall_eval_ne_zero Finset.univ ![pv, pf, pn2]
-        (fun i _ => by fin_cases i <;> [exact hpv; exact hpf; exact hpn2])
-      let Xt : Mat4 := Ms + t • Mf
-      have hXtS : Xt ∈ S := S.add_mem hMsS (S.smul_mem t hMfS)
-      have hXtv : Xt 2 0 ≠ 0 ∨ Xt 2 1 ≠ 0 := by
-        have hne : pv.eval t ≠ 0 := ht 0 (Finset.mem_univ 0)
-        fin_cases j0
-        · exact Or.inl (by simpa [Xt, pv, linPoly_eval] using hne)
-        · exact Or.inr (by simpa [Xt, pv, linPoly_eval] using hne)
-      have hXtf : Xt 3 2 ≠ 0 := by simpa [Xt, pf, linPoly_eval] using ht 1 (Finset.mem_univ 1)
-      have hXtn2 : nVec Xt 2 ≠ 0 := by
-        simpa [Xt, pn2, nVecPoly_eval] using ht 2 (Finset.mem_univ 2)
-      refine ⟨Xt, hXtS, hXtv, ?_⟩
-      by_contra hn; push Not at hn
-      apply mul_ne_zero hXtf hXtn2
-      have h0 : Xt 1 2 * Xt 3 3 - Xt 3 2 * Xt 1 3 = 0 := hn.1
-      have h1 : Xt 3 2 * Xt 0 3 - Xt 0 2 * Xt 3 3 = 0 := hn.2
-      simp only [nVec, cross3, ahat, bhat, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
-      linear_combination -Xt 0 2 * h0 - Xt 1 2 * h1
+  obtain ⟨X, hXS, hXv, hXn01⟩ := exists_v_ne_zero_and_nVec_ne_zero hMfS hMf1 hMsS hMsv hMsn
   have hXn : nVec X 0 ≠ 0 ∨ nVec X 1 ≠ 0 ∨ nVec X 2 ≠ 0 :=
     hXn01.elim Or.inl (fun h => Or.inr (Or.inl h))
   -- Step 2: Construct `A0 ∈ S` with `v(A0) ≠ 0`, `n(A0) ≠ 0`, `y0Vec X ⬝ᵥ x0Vec A0 ≠ 0`, and
@@ -620,7 +626,7 @@ theorem exists_isUnit_mem_sq_of_compressed_cf_fg_two_std
   have hpC : pC ≠ 0 := fun h0 => by
     have h := congrArg (fun f : Polynomial ℂ => f.coeff 2) h0
     have h2 : pC.coeff 2 = Y2 2 0 * Y2 3 1 - Y2 2 1 * Y2 3 0 := by
-      simp [pC, linPoly, Polynomial.coeff_sub, Polynomial.coeff_mul,
+      simp [pC, linPoly, Polynomial.coeff_mul,
         Finset.Nat.sum_antidiagonal_succ, Polynomial.coeff_C, Polynomial.coeff_X]
     rw [h2, hY2C, Polynomial.coeff_zero] at h; exact one_ne_zero h
   obtain ⟨t, ht⟩ := exists_forall_eval_ne_zero Finset.univ ![pB, pC]

@@ -107,7 +107,7 @@ Surjectivity (under `0 < d`) is `coarseProj_surjective`; it is the property behi
 the linear independence of the coarse component family. -/
 noncomputable def coarseProj (R : Finset V) :
     Fin (coarseDim V d) → RegionPhysicalConfig (V := V) (d := d) R :=
-  fun p w => coarseDecode V d p w.1
+  fun p w => coarseDecode V d p w.val
 
 omit [LinearOrder V] in
 /-- The decoding bijection is bijective, hence surjective. -/
@@ -128,7 +128,7 @@ theorem coarseProj_surjective (hd : 0 < d) (R : Finset V) :
       (fun v => if hv : v ∈ R then τ ⟨v, hv⟩ else Classical.arbitrary _)
   refine ⟨σ, ?_⟩
   funext w
-  simp only [coarseProj, hσ, w.2, dite_eq_left]
+  simp only [coarseProj, hσ, w.property, dite_eq_left]
 
 /-! ### The coarse blocking frame
 
@@ -177,16 +177,16 @@ structure CoarseBlockingFrame (A : Tensor G d) where
   pos_coarseBondDim : ∀ f : Edge coarseGraph, 0 < coarseBondDim f
   /-- The coarse virtual legs at `r=0` identify with the red boundary configurations. -/
   legEquivRed :
-    ((ie : IncidentEdge coarseGraph 0) → Fin (coarseBondDim ie.1)) ≃
+    ((ie : IncidentEdge coarseGraph 0) → Fin (coarseBondDim ie.val)) ≃
       RegionBoundaryConfig (G := G) A red
   /-- The coarse virtual legs at `b=1` identify with the blue boundary configurations. -/
   legEquivBlue :
-    ((ie : IncidentEdge coarseGraph 1) → Fin (coarseBondDim ie.1)) ≃
+    ((ie : IncidentEdge coarseGraph 1) → Fin (coarseBondDim ie.val)) ≃
       RegionBoundaryConfig (G := G) A blue
   /-- The coarse virtual legs at `c=2` identify with the complement boundary
   configurations. -/
   legEquivComplement :
-    ((ie : IncidentEdge coarseGraph 2) → Fin (coarseBondDim ie.1)) ≃
+    ((ie : IncidentEdge coarseGraph 2) → Fin (coarseBondDim ie.val)) ≃
       RegionBoundaryConfig (G := G) A complement
 
 namespace CoarseBlockingFrame
@@ -210,7 +210,7 @@ theorem regionOf_injective : ∀ v : Fin 3,
 
 /-- The leg-to-boundary equivalence attached to a coarse vertex. -/
 def legEquiv : ∀ v : Fin 3,
-    ((ie : IncidentEdge coarseGraph v) → Fin (F.coarseBondDim ie.1)) ≃
+    ((ie : IncidentEdge coarseGraph v) → Fin (F.coarseBondDim ie.val)) ≃
       RegionBoundaryConfig (G := G) A (F.regionOf v)
   | 0 => F.legEquivRed
   | 1 => F.legEquivBlue
@@ -238,7 +238,7 @@ noncomputable def coarseTensor : Tensor coarseGraph (coarseDim V d) where
       (coarseProj (F.regionOf v) p)
 
 @[simp] theorem coarseTensor_component (v : Fin 3)
-    (legs : (ie : IncidentEdge coarseGraph v) → Fin (F.coarseBondDim ie.1))
+    (legs : (ie : IncidentEdge coarseGraph v) → Fin (F.coarseBondDim ie.val))
     (p : Fin (coarseDim V d)) :
     (F.coarseTensor).component v legs p =
       regionBlockedWeight (G := G) A (F.regionOf v) (F.legEquiv v legs)

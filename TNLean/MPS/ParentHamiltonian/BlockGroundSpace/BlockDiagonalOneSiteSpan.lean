@@ -44,7 +44,7 @@ theorem WordTupleSpanTop.of_one_of_pos
     WordTupleSpanTop A n := by
   have h := wordTupleSpanTop_add_mul_of_wordTupleSpanTop A hOne hOne (n - 1)
   convert h using 1
-  all_goals omega
+  omega
 
 omit [DecidableEq α] in
 /-- A full simultaneous one-site span gives a common linear expression for

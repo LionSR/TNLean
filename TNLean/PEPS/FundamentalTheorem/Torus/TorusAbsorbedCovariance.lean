@@ -134,10 +134,10 @@ theorem boundaryEdgeMap_translate_fst_or
     (f : {f : Edge (torusGraph width height) //
       ManyBody.IsRegionBoundaryEdge (G := torusGraph width height) R f})
     (a : ZMod width) (b : ZMod height) :
-    (boundaryEdgeMap (translate a b) R f).1.1.1 = translate a b f.1.1.1 ∨
-      (boundaryEdgeMap (translate a b) R f).1.1.1 = translate a b f.1.1.2 := by
+    (boundaryEdgeMap (translate a b) R f).val.val.1 = translate a b f.val.val.1 ∨
+      (boundaryEdgeMap (translate a b) R f).val.val.1 = translate a b f.val.val.2 := by
   rw [boundaryEdgeMap_coe]
-  rcases ManyBody.Edge.map_endpoints (translate a b) f.1 with ⟨h1, _⟩ | ⟨h1, _⟩
+  rcases ManyBody.Edge.map_endpoints (translate a b) f.val with ⟨h1, _⟩ | ⟨h1, _⟩
   · exact Or.inl h1
   · exact Or.inr h1
 
@@ -148,10 +148,10 @@ theorem boundaryEdgeMap_translate_fst_mem_iff
     (R : Finset (TorusVertex width height))
     (f : {f : Edge (torusGraph width height) //
       ManyBody.IsRegionBoundaryEdge (G := torusGraph width height) R f})
-    (hmem : f.1.1.1 ∈ R) (a : ZMod width) (b : ZMod height) :
-    (boundaryEdgeMap (translate a b) R f).1.1.1 ∈ Region.map (translate a b) R ↔
-      (boundaryEdgeMap (translate a b) R f).1.1.1 = translate a b f.1.1.1 := by
-  have hne : f.1.1.1 ≠ f.1.1.2 := ne_of_lt f.1.2.1
+    (hmem : f.val.val.1 ∈ R) (a : ZMod width) (b : ZMod height) :
+    (boundaryEdgeMap (translate a b) R f).val.val.1 ∈ Region.map (translate a b) R ↔
+      (boundaryEdgeMap (translate a b) R f).val.val.1 = translate a b f.val.val.1 := by
+  have hne : f.val.val.1 ≠ f.val.val.2 := ne_of_lt f.val.property.1
   rcases boundaryEdgeMap_translate_fst_or R f a b with h | h
   · rw [h]
     simp only [mem_Region_map_apply, hmem]
@@ -159,7 +159,7 @@ theorem boundaryEdgeMap_translate_fst_mem_iff
     constructor
     · intro hmem2
       rw [mem_Region_map_apply] at hmem2
-      exact absurd hmem2 (boundary_right_not_mem R f.2 hmem)
+      exact absurd hmem2 (boundary_right_not_mem R f.property hmem)
     · intro heq
       exact absurd ((translate a b).toEquiv.injective heq).symm hne
 
@@ -177,8 +177,8 @@ noncomputable def transportedAbsorbedGauge (B : Tensor (torusGraph width height)
     (R : Finset (TorusVertex width height))
     (f : {f : Edge (torusGraph width height) //
       ManyBody.IsRegionBoundaryEdge (G := torusGraph width height) R f})
-    (Z : GL (Fin (B.bondDim f.1)) ℂ) (a : ZMod width) (b : ZMod height) :
-    GL (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).1)) ℂ :=
+    (Z : GL (Fin (B.bondDim f.val)) ℂ) (a : ZMod width) (b : ZMod height) :
+    GL (Fin (B.bondDim (boundaryEdgeMap (translate a b) R f).val)) ℂ :=
   absorbedBoundaryGauge (G := torusGraph width height) B (Region.map (translate a b) R)
     (boundaryEdgeMap (translate a b) R f)
     (glReindex (bondDim_boundaryEdgeMap_translate hB a b R f).symm Z)
@@ -191,9 +191,9 @@ theorem glReindex_glReindex_bondDim
     (R : Finset (TorusVertex width height))
     (f : {f : Edge (torusGraph width height) //
       ManyBody.IsRegionBoundaryEdge (G := torusGraph width height) R f})
-    (Z : GL (Fin (B.bondDim f.1)) ℂ) (a a' : ZMod width) (b b' : ZMod height)
-    (h : B.bondDim (boundaryEdgeMap (translate a b) R f).1 =
-      B.bondDim (boundaryEdgeMap (translate a' b') R f).1) :
+    (Z : GL (Fin (B.bondDim f.val)) ℂ) (a a' : ZMod width) (b b' : ZMod height)
+    (h : B.bondDim (boundaryEdgeMap (translate a b) R f).val =
+      B.bondDim (boundaryEdgeMap (translate a' b') R f).val) :
     glReindex (bondDim_boundaryEdgeMap_translate hB a' b' R f).symm Z =
       glReindex h (glReindex (bondDim_boundaryEdgeMap_translate hB a b R f).symm Z) := by
   rw [glReindex_glReindex]
@@ -217,20 +217,20 @@ theorem transportedAbsorbedGauge_translate_pair
     (R : Finset (TorusVertex width height))
     (f : {f : Edge (torusGraph width height) //
       ManyBody.IsRegionBoundaryEdge (G := torusGraph width height) R f})
-    (Z : GL (Fin (B.bondDim f.1)) ℂ) (hmem : f.1.1.1 ∈ R)
+    (Z : GL (Fin (B.bondDim f.val)) ℂ) (hmem : f.val.val.1 ∈ R)
     (a a' c : ZMod width) (b b' g : ZMod height)
-    (hsu : translate c g (translate a b f.1.1.1) = translate a' b' f.1.1.1)
-    (hsv : translate c g (translate a b f.1.1.2) = translate a' b' f.1.1.2)
-    (h : B.bondDim (boundaryEdgeMap (translate a b) R f).1 =
-      B.bondDim (boundaryEdgeMap (translate a' b') R f).1) :
+    (hsu : translate c g (translate a b f.val.val.1) = translate a' b' f.val.val.1)
+    (hsv : translate c g (translate a b f.val.val.2) = translate a' b' f.val.val.2)
+    (h : B.bondDim (boundaryEdgeMap (translate a b) R f).val =
+      B.bondDim (boundaryEdgeMap (translate a' b') R f).val) :
     transportedAbsorbedGauge B hB R f Z a' b' =
-      if (boundaryEdgeMap (translate a' b') R f).1.1.1 =
-          translate c g (boundaryEdgeMap (translate a b) R f).1.1.1 then
+      if (boundaryEdgeMap (translate a' b') R f).val.val.1 =
+          translate c g (boundaryEdgeMap (translate a b) R f).val.val.1 then
         glReindex h (transportedAbsorbedGauge B hB R f Z a b)
       else
         glReindex h ((glTranspose (transportedAbsorbedGauge B hB R f Z a b))⁻¹) := by
   classical
-  have hne : f.1.1.1 ≠ f.1.1.2 := ne_of_lt f.1.2.1
+  have hne : f.val.val.1 ≠ f.val.val.2 := ne_of_lt f.val.property.1
   -- Abbreviate the two transported reference gauges.
   set Zs := glReindex (bondDim_boundaryEdgeMap_translate hB a b R f).symm Z with hZs
   set Zs' := glReindex (bondDim_boundaryEdgeMap_translate hB a' b' R f).symm Z with hZs'
@@ -242,19 +242,19 @@ theorem transportedAbsorbedGauge_translate_pair
   have hPiff' := boundaryEdgeMap_translate_fst_mem_iff R f hmem a' b'
   rw [transportedAbsorbedGauge, transportedAbsorbedGauge, absorbedBoundaryGauge,
     absorbedBoundaryGauge, ← hZs, ← hZs']
-  by_cases hP : (boundaryEdgeMap (translate a b) R f).1.1.1 ∈ Region.map (translate a b) R <;>
+  by_cases hP : (boundaryEdgeMap (translate a b) R f).val.val.1 ∈ Region.map (translate a b) R <;>
     by_cases hP' :
-      (boundaryEdgeMap (translate a' b') R f).1.1.1 ∈ Region.map (translate a' b') R
+      (boundaryEdgeMap (translate a' b') R f).val.val.1 ∈ Region.map (translate a' b') R
   · -- Both orders preserved: the connecting translation preserves the order.
-    have hQ : (boundaryEdgeMap (translate a' b') R f).1.1.1 =
-        translate c g (boundaryEdgeMap (translate a b) R f).1.1.1 := by
+    have hQ : (boundaryEdgeMap (translate a' b') R f).val.val.1 =
+        translate c g (boundaryEdgeMap (translate a b) R f).val.val.1 := by
       rw [hPiff'.mp hP', hPiff.mp hP, hsu]
     rw [ite_eq_left hP, ite_eq_left hP', ite_eq_left hQ, hZrel, glTranspose_glReindex]
   · -- Order preserved at `(a, b)`, swapped at `(a', b')`: the connecting translation swaps.
-    have hQ : ¬((boundaryEdgeMap (translate a' b') R f).1.1.1 =
-        translate c g (boundaryEdgeMap (translate a b) R f).1.1.1) := by
-      have hfst' : (boundaryEdgeMap (translate a' b') R f).1.1.1 =
-          translate a' b' f.1.1.2 :=
+    have hQ : ¬((boundaryEdgeMap (translate a' b') R f).val.val.1 =
+        translate c g (boundaryEdgeMap (translate a b) R f).val.val.1) := by
+      have hfst' : (boundaryEdgeMap (translate a' b') R f).val.val.1 =
+          translate a' b' f.val.val.2 :=
         (boundaryEdgeMap_translate_fst_or R f a' b').resolve_left (fun hcon => hP' (by
           rw [hPiff']; exact hcon))
       rw [hfst', hPiff.mp hP, hsu]
@@ -263,9 +263,9 @@ theorem transportedAbsorbedGauge_translate_pair
     rw [ite_eq_left hP, ite_eq_right hP', ite_eq_right hQ, hZrel, ← map_inv,
       glTranspose_glTranspose]
   · -- Order swapped at `(a, b)`, preserved at `(a', b')`: the connecting translation swaps.
-    have hQ : ¬((boundaryEdgeMap (translate a' b') R f).1.1.1 =
-        translate c g (boundaryEdgeMap (translate a b) R f).1.1.1) := by
-      have hfst : (boundaryEdgeMap (translate a b) R f).1.1.1 = translate a b f.1.1.2 :=
+    have hQ : ¬((boundaryEdgeMap (translate a' b') R f).val.val.1 =
+        translate c g (boundaryEdgeMap (translate a b) R f).val.val.1) := by
+      have hfst : (boundaryEdgeMap (translate a b) R f).val.val.1 = translate a b f.val.val.2 :=
         (boundaryEdgeMap_translate_fst_or R f a b).resolve_left (fun hcon => hP (by
           rw [hPiff]; exact hcon))
       rw [hfst, hPiff'.mp hP', hsv]
@@ -275,13 +275,13 @@ theorem transportedAbsorbedGauge_translate_pair
       glTranspose_glReindex, glTranspose_inv,
       inv_inv]
   · -- Both orders swapped: the connecting translation preserves the order.
-    have hQ : (boundaryEdgeMap (translate a' b') R f).1.1.1 =
-        translate c g (boundaryEdgeMap (translate a b) R f).1.1.1 := by
-      have hfst : (boundaryEdgeMap (translate a b) R f).1.1.1 = translate a b f.1.1.2 :=
+    have hQ : (boundaryEdgeMap (translate a' b') R f).val.val.1 =
+        translate c g (boundaryEdgeMap (translate a b) R f).val.val.1 := by
+      have hfst : (boundaryEdgeMap (translate a b) R f).val.val.1 = translate a b f.val.val.2 :=
         (boundaryEdgeMap_translate_fst_or R f a b).resolve_left (fun hcon => hP (by
           rw [hPiff]; exact hcon))
-      have hfst' : (boundaryEdgeMap (translate a' b') R f).1.1.1 =
-          translate a' b' f.1.1.2 :=
+      have hfst' : (boundaryEdgeMap (translate a' b') R f).val.val.1 =
+          translate a' b' f.val.val.2 :=
         (boundaryEdgeMap_translate_fst_or R f a' b').resolve_left (fun hcon => hP' (by
           rw [hPiff']; exact hcon))
       rw [hfst, hfst', hsv]
@@ -303,7 +303,7 @@ def IsTranslationCovariantGaugeFamily (B : Tensor (torusGraph width height) d)
   ∀ (a : ZMod width) (b : ZMod height) (e : Edge (torusGraph width height))
     (h : B.bondDim e = B.bondDim (ManyBody.Edge.map (translate a b) e)),
     X (ManyBody.Edge.map (translate a b) e) =
-      if (ManyBody.Edge.map (translate a b) e).1.1 = translate a b e.1.1 then glReindex h (X e)
+      if (ManyBody.Edge.map (translate a b) e).val.1 = translate a b e.val.1 then glReindex h (X e)
       else glReindex h ((glTranspose (X e))⁻¹)
 
 end PEPS

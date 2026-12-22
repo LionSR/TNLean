@@ -62,17 +62,6 @@ section SummedTraces
 
 variable {r : ℕ} {dim : Fin r → ℕ}
 
-omit [Fintype α] in
-/-- SameMPV on block-diagonal tensors gives, for each system size N and configuration σ:
-`∑_k μ_k^N · mpv(A_k, σ) = ∑_k μ_k^N · mpv(B_k, σ)`. -/
-theorem sameMPV_summed_blocks
-    (μ : Fin r → ℂ) (A B : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (hSame : SameMPV (toTensorFromBlocks μ A) (toTensorFromBlocks μ B))
-    (N : ℕ) (σ : Fin N → α) :
-    ∑ k, (μ k) ^ N • mpv (A k) σ = ∑ k, (μ k) ^ N • mpv (B k) σ := by
-  rw [← mpv_toTensorFromBlocks_eq_sum μ A σ, ← mpv_toTensorFromBlocks_eq_sum μ B σ]
-  exact hSame N σ
-
 end SummedTraces
 
 /-! ### Per-block linear extension and product algebra automorphism -/

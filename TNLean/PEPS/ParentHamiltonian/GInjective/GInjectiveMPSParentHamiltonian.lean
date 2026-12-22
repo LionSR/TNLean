@@ -123,14 +123,14 @@ theorem groundSpaceMap_eq_mpsSiteMap_wordTensor (A : MPSTensor d D) (n : ℕ)
       mpsSiteMap (wordTensor (fun i => Matrix.toLin' (A i)) n) (Matrix.toLin' X) := by
   funext σ
   rw [groundSpaceMap_apply, mpsSiteMap_apply, wordTensor_toLin', Module.End.mul_eq_comp,
-    ← Matrix.toLin'_mul, Matrix.trace_toLin'_eq]
+    Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, Matrix.trace_mulVecLin_eq]
 
 /-- The MPS with the closure of an operator `M` is the map `𝒫` of the blocked tensor at `M`. -/
 theorem groundSpaceMap_toMatrix' (A : MPSTensor d D) (n : ℕ)
     (M : Module.End ℂ (Fin D → ℂ)) :
     groundSpaceMap A n (LinearMap.toMatrix' M) =
       mpsSiteMap (wordTensor (fun i => Matrix.toLin' (A i)) n) M := by
-  rw [groundSpaceMap_eq_mpsSiteMap_wordTensor, Matrix.toLin'_toMatrix']
+  rw [groundSpaceMap_eq_mpsSiteMap_wordTensor, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
 
 /-- The open-chain space `𝒮_n` is the range of the map `𝒫` of the blocked tensor. -/
 theorem mem_groundSpace_iff_exists_mpsSiteMap {A : MPSTensor d D} {n : ℕ}
@@ -260,10 +260,11 @@ theorem groundSpaceMap_mem_span_closure_of_isGInjective
     funext fun p => groundSpaceMap_cons A K X p.1 p.2
   have hN : ∀ j w, φ (j, w) = LinearMap.trace ℂ _ (A' j * Matrix.toLin' Y * W w) := by
     intro j w
+    have hmul (M N : Matrix (Fin D) (Fin D) ℂ) :
+        Matrix.toLin' (M * N) = Matrix.toLin' M * Matrix.toLin' N := Matrix.mulVecLin_mul M N
     have hj := congr_fun (h j) w
     rw [groundSpaceMap_eq_mpsSiteMap_wordTensor, groundSpaceMap_eq_mpsSiteMap_wordTensor,
-      mpsSiteMap_apply, mpsSiteMap_apply, Matrix.toLin'_mul, Matrix.toLin'_mul,
-      ← Module.End.mul_eq_comp, ← Module.End.mul_eq_comp] at hj
+      mpsSiteMap_apply, mpsSiteMap_apply, hmul, hmul] at hj
     rw [hM, mpsSiteMap_apply, concatTensor_apply, mul_assoc, LinearMap.trace_mul_comm,
       mul_assoc, hj, LinearMap.trace_mul_comm, mul_assoc]
   have hsum := hW.eq_sum_of_closure hA hM hN
@@ -277,7 +278,8 @@ theorem groundSpaceMap_mem_span_closure_of_isGInjective
     change φ (τ 0, Fin.tail τ) = _
     rw [hτ]
     refine Finset.sum_congr rfl fun g _ => ?_
-    rw [groundSpaceMap_cons, Matrix.toLin'_toMatrix']
+    rw [groundSpaceMap_cons, show Matrix.toLin' (LinearMap.toMatrix' (ρ g)) = ρ g from
+      LinearMap.mulVecLin_toMatrix' (ρ g)]
   rw [hX]
   exact Submodule.sum_mem _ fun g _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨g, rfl⟩)
 
@@ -290,7 +292,8 @@ theorem toMatrix'_rep_mul_of_isGInjective
   have hconj := (mpsSiteMap_comp_linHom_eq_iff ρ _).1 hA.invariant
   have hcomm := mul_comm_of_conj_eq (fun h => hconj h i) g
   have := congrArg LinearMap.toMatrix' hcomm
-  rwa [LinearMap.toMatrix'_mul, LinearMap.toMatrix'_mul, LinearMap.toMatrix'_toLin'] at this
+  rwa [LinearMap.toMatrix'_mul, LinearMap.toMatrix'_mul, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin] at this
 
 omit [Finite G] [Fintype G] in
 /-- The MPS `|𝓜(A|U_g)⟩` with closure `U_g` lies in the chain ground space. -/
@@ -353,7 +356,7 @@ theorem chainGroundSpace_eq_span_charProjector_of_isGInjective
     (hL : 2 ≤ L) (hLN : L ≤ N) :
     chainGroundSpace A L N =
       Submodule.span ℂ (Set.range fun χ : irreducibleCharacterFinset ρ =>
-        groundSpaceMap A N (LinearMap.toMatrix' (charProjector ρ χ.1))) := by
+        groundSpaceMap A N (LinearMap.toMatrix' (charProjector ρ χ.val))) := by
   have hN0 : 0 < N := by omega
   rw [chainGroundSpace_eq_span_closure_of_isGInjective hA hL hLN]
   apply le_antisymm
@@ -383,12 +386,12 @@ theorem linearIndependent_groundSpaceMap_charProjector_of_isGInjective
     (hA : IsGInjective (linHom ρ ρ) (mpsSiteMap fun i => Matrix.toLin' (A i))) {N : ℕ}
     (hN : 0 < N) :
     LinearIndependent ℂ fun χ : irreducibleCharacterFinset ρ =>
-      groundSpaceMap A N (LinearMap.toMatrix' (charProjector ρ χ.1)) := by
+      groundSpaceMap A N (LinearMap.toMatrix' (charProjector ρ χ.val)) := by
   have hW := isGInjective_mpsSiteMap_wordTensor hA hN
   have hfun : (fun χ : irreducibleCharacterFinset ρ =>
-      groundSpaceMap A N (LinearMap.toMatrix' (charProjector ρ χ.1))) =
+      groundSpaceMap A N (LinearMap.toMatrix' (charProjector ρ χ.val))) =
       mpsSiteMap (wordTensor (fun i => Matrix.toLin' (A i)) N) ∘
-        fun χ : irreducibleCharacterFinset ρ => charProjector ρ χ.1 :=
+        fun χ : irreducibleCharacterFinset ρ => charProjector ρ χ.val :=
     funext fun χ => groundSpaceMap_toMatrix' A N _
   rw [hfun]
   refine (linearIndependent_charProjector ρ).map ?_
@@ -400,7 +403,7 @@ theorem linearIndependent_groundSpaceMap_charProjector_of_isGInjective
   refine (mem_invariants_linHom_iff ρ _).2 fun g => ?_
   rw [← Module.End.mul_eq_comp, ← Module.End.mul_eq_comp,
     rep_mul_charProjector ρ (apply_conj_of_mem_irreducibleCharacters ρ
-      ((mem_irreducibleCharacterFinset ρ).1 χ.2))]
+      ((mem_irreducibleCharacterFinset ρ).1 χ.property))]
 
 /-- Source: arXiv:1001.3807, Theorem 4.12, `Papers/1001.3807/paper_v3.tex` lines 1197–1203.
 For a `G`-injective tensor, the ground space of Theorem 4.11 is `I`-fold degenerate, where `I`

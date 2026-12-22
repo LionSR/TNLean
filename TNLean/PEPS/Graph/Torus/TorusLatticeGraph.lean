@@ -246,7 +246,7 @@ cyclic neighbours.
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
 def IsHorizontalTorusEdge {width height : ℕ} [NeZero width] [NeZero height]
     [Fact (1 < width)] [Fact (1 < height)] (e : Edge (torusGraph width height)) : Prop :=
-  torusHorizontalNeighbor e.1.1 e.1.2
+  torusHorizontalNeighbor e.val.1 e.val.2
 
 /-- An edge of the torus graph is **vertical** when its endpoints are vertical
 cyclic neighbours.
@@ -254,7 +254,7 @@ cyclic neighbours.
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
 def IsVerticalTorusEdge {width height : ℕ} [NeZero width] [NeZero height]
     [Fact (1 < width)] [Fact (1 < height)] (e : Edge (torusGraph width height)) : Prop :=
-  torusVerticalNeighbor e.1.1 e.1.2
+  torusVerticalNeighbor e.val.1 e.val.2
 
 instance instDecidableIsHorizontalTorusEdge {width height : ℕ} [NeZero width] [NeZero height]
     [Fact (1 < width)] [Fact (1 < height)] (e : Edge (torusGraph width height)) :
@@ -272,7 +272,7 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
 theorem torusEdge_horizontal_or_vertical {width height : ℕ} [NeZero width] [NeZero height]
     [Fact (1 < width)] [Fact (1 < height)] (e : Edge (torusGraph width height)) :
     IsHorizontalTorusEdge e ∨ IsVerticalTorusEdge e :=
-  e.2.2
+  e.property.2
 
 /-- No edge of the torus graph is both horizontal and vertical.  A horizontal edge
 keeps the vertical coordinate fixed and shifts the horizontal one by one; a
@@ -285,13 +285,13 @@ theorem torusEdge_not_horizontal_and_vertical {width height : ℕ} [NeZero width
     [Fact (1 < width)] [Fact (1 < height)] (e : Edge (torusGraph width height)) :
     ¬ (IsHorizontalTorusEdge e ∧ IsVerticalTorusEdge e) := by
   rintro ⟨hHorizontal, hVertical⟩
-  have hxEq : e.1.1.1 = e.1.2.1 := hVertical.1
+  have hxEq : e.val.1.1 = e.val.2.1 := hVertical.1
   rcases hHorizontal.2 with hStep | hStep
   · exact one_ne_zero (α := ZMod width)
-      (add_left_cancel (a := e.1.1.1) (b := (1 : ZMod width)) (c := 0)
+      (add_left_cancel (a := e.val.1.1) (b := (1 : ZMod width)) (c := 0)
         (by rw [add_zero, hStep, ← hxEq]))
   · exact one_ne_zero (α := ZMod width)
-      (add_left_cancel (a := e.1.2.1) (b := (1 : ZMod width)) (c := 0)
+      (add_left_cancel (a := e.val.2.1) (b := (1 : ZMod width)) (c := 0)
         (by rw [add_zero, hStep, hxEq]))
 
 section RightAndUpEdges
@@ -327,14 +327,14 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
 theorem isHorizontalTorusEdge_eq_rightEdge {e : Edge (torusGraph width height)}
     (he : IsHorizontalTorusEdge e) :
     ∃ p : TorusVertex width height, e = torusRightEdge p := by
-  have hc : e.1.1.2 = e.1.2.2 := he.1
+  have hc : e.val.1.2 = e.val.2.2 := he.1
   rcases he.2 with h2 | h2
-  · refine ⟨e.1.1, ?_⟩
+  · refine ⟨e.val.1, ?_⟩
     rw [torusRightEdge]
     symm
     apply ManyBody.Edge.ofAdj_eq_of_endpoints
     exact Or.inl ⟨rfl, Prod.ext (by exact h2) (by simpa using hc)⟩
-  · refine ⟨e.1.2, ?_⟩
+  · refine ⟨e.val.2, ?_⟩
     rw [torusRightEdge]
     symm
     apply ManyBody.Edge.ofAdj_eq_of_endpoints
@@ -348,14 +348,14 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
 theorem isVerticalTorusEdge_eq_upEdge {e : Edge (torusGraph width height)}
     (he : IsVerticalTorusEdge e) :
     ∃ p : TorusVertex width height, e = torusUpEdge p := by
-  have hc : e.1.1.1 = e.1.2.1 := he.1
+  have hc : e.val.1.1 = e.val.2.1 := he.1
   rcases he.2 with h2 | h2
-  · refine ⟨e.1.1, ?_⟩
+  · refine ⟨e.val.1, ?_⟩
     rw [torusUpEdge]
     symm
     apply ManyBody.Edge.ofAdj_eq_of_endpoints
     exact Or.inl ⟨rfl, Prod.ext (by simpa using hc) (by exact h2)⟩
-  · refine ⟨e.1.2, ?_⟩
+  · refine ⟨e.val.2, ?_⟩
     rw [torusUpEdge]
     symm
     apply ManyBody.Edge.ofAdj_eq_of_endpoints
@@ -503,26 +503,26 @@ theorem torusDownEdge_add_one (v : TorusVertex width height) :
   simp [torusDownEdge]
 
 theorem torusRightEdge_incident (v : TorusVertex width height) :
-    (torusRightEdge v).1.1 = v ∨ (torusRightEdge v).1.2 = v := by
+    (torusRightEdge v).val.1 = v ∨ (torusRightEdge v).val.2 = v := by
   rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with ⟨h, _⟩ | ⟨_, h⟩
   · exact Or.inl h
   · exact Or.inr h
 
 theorem torusUpEdge_incident (v : TorusVertex width height) :
-    (torusUpEdge v).1.1 = v ∨ (torusUpEdge v).1.2 = v := by
+    (torusUpEdge v).val.1 = v ∨ (torusUpEdge v).val.2 = v := by
   rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up v.1 v.2) with ⟨h, _⟩ | ⟨_, h⟩
   · exact Or.inl h
   · exact Or.inr h
 
 theorem torusLeftEdge_incident (v : TorusVertex width height) :
-    (torusLeftEdge v).1.1 = v ∨ (torusLeftEdge v).1.2 = v := by
+    (torusLeftEdge v).val.1 = v ∨ (torusLeftEdge v).val.2 = v := by
   have hv : ((v.1 - 1 + 1, v.2) : TorusVertex width height) = v := by simp
   rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right (v.1 - 1) v.2) with ⟨_, h⟩ | ⟨h, _⟩
   · exact Or.inr (h.trans hv)
   · exact Or.inl (h.trans hv)
 
 theorem torusDownEdge_incident (v : TorusVertex width height) :
-    (torusDownEdge v).1.1 = v ∨ (torusDownEdge v).1.2 = v := by
+    (torusDownEdge v).val.1 = v ∨ (torusDownEdge v).val.2 = v := by
   have hv : ((v.1, v.2 - 1 + 1) : TorusVertex width height) = v := by simp
   rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up v.1 (v.2 - 1)) with ⟨_, h⟩ | ⟨h, _⟩
   · exact Or.inr (h.trans hv)
@@ -582,7 +582,7 @@ local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); 
 
 /-- The ordered head of a horizontal seam is its native rightward origin. -/
 theorem torusRightEdge_head_of_wrap (v : TorusVertex width height) (hv : v.1 + 1 = 0) :
-    (torusRightEdge v).1.2 = v := by
+    (torusRightEdge v).val.2 = v := by
   have hv0 : v.1 ≠ 0 := by
     intro h
     simp [h] at hv
@@ -594,7 +594,7 @@ theorem torusRightEdge_head_of_wrap (v : TorusVertex width height) (hv : v.1 + 1
 
 /-- The ordered head of a vertical seam is its native upward origin. -/
 theorem torusUpEdge_head_of_wrap (v : TorusVertex width height) (hv : v.2 + 1 = 0) :
-    (torusUpEdge v).1.2 = v := by
+    (torusUpEdge v).val.2 = v := by
   have hv0 : v.2 ≠ 0 := by
     intro h
     simp [h] at hv
@@ -607,10 +607,10 @@ theorem torusUpEdge_head_of_wrap (v : TorusVertex width height) (hv : v.2 + 1 = 
 private theorem torusIncidentEdge_eq_leg (v : TorusVertex width height)
     (f : IncidentEdge (torusGraph width height) v) :
     f = torusTopLeg v ∨ f = torusRightLeg v ∨ f = torusDownLeg v ∨ f = torusLeftLeg v := by
-  obtain ⟨z, hz⟩ := torusEdgeEquiv.surjective f.1
+  obtain ⟨z, hz⟩ := torusEdgeEquiv.surjective f.val
   rcases z with p | p
-  · change torusRightEdge p = f.1 at hz
-    have hi := f.2
+  · change torusRightEdge p = f.val at hz
+    have hi := f.property
     rw [← hz] at hi
     have hep := ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right p.1 p.2)
     have hp : p = v ∨ (p.1 + 1, p.2) = v := by
@@ -626,8 +626,8 @@ private theorem torusIncidentEdge_eq_leg (v : TorusVertex width height)
         have hy := congrArg Prod.snd hp
         exact Prod.ext ((eq_sub_iff_add_eq).mpr hx) hy
       exact Or.inr (Or.inr (Or.inr (Subtype.ext (by rw [← hz, hp']; rfl))))
-  · change torusUpEdge p = f.1 at hz
-    have hi := f.2
+  · change torusUpEdge p = f.val at hz
+    have hi := f.property
     rw [← hz] at hi
     have hep := ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up p.1 p.2)
     have hp : p = v ∨ (p.1, p.2 + 1) = v := by

@@ -42,7 +42,7 @@ noncomputable def IsMPUCanonicalFormII.blockOp
   ρ_isDiag := hU.ρ_isDiag
   ρ_trace := hU.ρ_trace
   ρ_fixed := by
-    rw [normalizedFlattening_blockOp, MPTensor.transferMap_blockOp, Module.End.pow_apply,
+    rw [normalizedFlattening_blockOp, MPTensor.transferMap_blockOp, pow_apply_eq_iterate,
       Function.iterate_fixed hU.ρ_fixed]
 
 /-- If a positive block is simple, its source gate is an isometry for the

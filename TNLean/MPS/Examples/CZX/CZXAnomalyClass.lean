@@ -205,16 +205,6 @@ private theorem idKron_complexOfInt {m n : ℕ} (D : ℕ) (X : Matrix (Fin m) (F
       finProdFinEquiv.symm finProdFinEquiv.symm) :=
   idKron_complexOfRing (Int.castRingHom ℂ) D X
 
-private theorem assocInv_two_two_two :
-    mulTensorAssocInvMatrix 2 2 2 = (1 : Matrix (Fin 8) (Fin 8) ℂ) := by
-  rw [mulTensorAssocInvMatrix_eq_finCongr]
-  exact finCongr_toMatrix_eq_one _
-
-private theorem assocInv_two_one_two :
-    mulTensorAssocInvMatrix 2 1 2 = (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
-  rw [mulTensorAssocInvMatrix_eq_finCongr]
-  exact finCongr_toMatrix_eq_one _
-
 private theorem castMat_gen_gen_gen :
     czxFamily.castMat (mul_assoc czxGen czxGen czxGen).symm =
       (1 : Matrix (Fin 2) (Fin 2) ℂ) := by

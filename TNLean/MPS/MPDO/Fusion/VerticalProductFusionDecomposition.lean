@@ -60,7 +60,7 @@ private noncomputable def chi
   entry α β γ t := O.coefficient (distinguishedPair hMult α β)
     ((Fintype.equivFin
       {k : Fin (S.count (distinguishedPair hMult α β)) //
-        O.label (distinguishedPair hMult α β) k = γ}).symm t).1
+        O.label (distinguishedPair hMult α β) k = γ}).symm t).val
 
 private noncomputable def groupedFusionCoisometry
     (hMult : ∀ α, 0 < mult α) (α β : Fin g) :

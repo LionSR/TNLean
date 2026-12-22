@@ -88,8 +88,9 @@ vertex. -/
 theorem edgeGaugeAt_of_fst {V : Type*} [LinearOrder V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ} (A : Tensor G d)
     (X : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ) (v : V) (ie : IncidentEdge G v)
-    (h : ie.1.1.1 = v) :
-    edgeGaugeAt A X v ie = (X ie.1 : Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ) :=
+    (h : ie.val.val.1 = v) :
+    edgeGaugeAt A X v ie = (X ie.val : Matrix (Fin (A.bondDim ie.val))
+      (Fin (A.bondDim ie.val)) ℂ) :=
   ite_eq_left h
 
 /-- The gauge matrix at an incidence whose stored second endpoint is the
@@ -97,10 +98,10 @@ vertex. -/
 theorem edgeGaugeAt_of_snd {V : Type*} [LinearOrder V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ} (A : Tensor G d)
     (X : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ) (v : V) (ie : IncidentEdge G v)
-    (h : ¬ ie.1.1.1 = v) :
+    (h : ¬ ie.val.val.1 = v) :
     edgeGaugeAt A X v ie =
-      (((X ie.1)⁻¹ : GL (Fin (A.bondDim ie.1)) ℂ) :
-        Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)ᵀ :=
+      (((X ie.val)⁻¹ : GL (Fin (A.bondDim ie.val)) ℂ) :
+        Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)ᵀ :=
   ite_eq_right h
 
 /-- The oriented gauge matrix of the bond entering a site of the closed
@@ -134,7 +135,7 @@ theorem gaugeVertex_cycleTensorOfMPS (hn : 3 ≤ n) (A : MPSTensor d D)
   set Mr := cycleRightGauge hn A X v with hMr
   simp only [gaugeVertex]
   calc (∑ η' : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) →
-        Fin ((cycleTensorOfMPS hn A).bondDim ie.1),
+        Fin ((cycleTensorOfMPS hn A).bondDim ie.val),
         (∏ ie : IncidentEdge (SimpleGraph.cycleGraph n) v,
           edgeGaugeAt (cycleTensorOfMPS hn A) X v ie (η ie) (η' ie)) *
           (cycleTensorOfMPS hn A).component v η' σ)
@@ -300,7 +301,7 @@ theorem cycleLeftGauge_eq (hn : 3 ≤ n) (A : MPSTensor d D)
       ((cycleGaugeOfEdgeGauge hn X v)⁻¹ : GL (Fin D) ℂ) := by
   by_cases hv0 : v = 0
   · -- The bond entering site `0` is the seam edge, stored first endpoint `0`.
-    have hfst : (cycleSuccEdge hn (v - 1)).1.1 = v := by
+    have hfst : (cycleSuccEdge hn (v - 1)).val.1 = v := by
       rw [cycleSuccEdge_val_of_eq hn (pred_zero_wrap hn hv0)]
       change v - 1 + 1 = v
       rw [sub_add_cancel]
@@ -309,7 +310,7 @@ theorem cycleLeftGauge_eq (hn : 3 ≤ n) (A : MPSTensor d D)
       edgeGaugeAt_of_fst _ _ _ _ hfst
     rw [hM, cycleGaugeOfEdgeGauge, ite_eq_left hv0, inv_inv]
   · -- Away from the seam the bond is stored with the predecessor first.
-    have hfst : ¬ (cycleSuccEdge hn (v - 1)).1.1 = v := by
+    have hfst : ¬ (cycleSuccEdge hn (v - 1)).val.1 = v := by
       rw [cycleSuccEdge_val_of_lt hn (pred_val_lt hn hv0)]
       exact sub_one_ne_self hn v
     have hM : cycleLeftGauge hn A X v =
@@ -333,7 +334,7 @@ theorem cycleRightGauge_transpose_eq (hn : 3 ≤ n) (A : MPSTensor d D)
       rw [Fin.val_add_eq_ite, h1]
       simp only [Fin.val_zero]
       split_ifs <;> omega
-    have hfst : ¬ (cycleSuccEdge hn v).1.1 = v := by
+    have hfst : ¬ (cycleSuccEdge hn v).val.1 = v := by
       rw [cycleSuccEdge_val_of_eq hn hvlast]
       exact add_one_ne_self hn v
     have hM : cycleRightGauge hn A X v =
@@ -341,7 +342,7 @@ theorem cycleRightGauge_transpose_eq (hn : 3 ≤ n) (A : MPSTensor d D)
       edgeGaugeAt_of_snd _ _ _ _ hfst
     rw [hM, Matrix.transpose_transpose, cycleGaugeOfEdgeGauge, ite_eq_left hnext0, hsub]
   · -- Away from the seam the bond is stored with `v` first.
-    have hfst : (cycleSuccEdge hn v).1.1 = v := by
+    have hfst : (cycleSuccEdge hn v).val.1 = v := by
       rw [cycleSuccEdge_val_of_lt hn (by omega : v.val + 1 < n)]
     have hnext0 : ¬ v + 1 = 0 := by
       intro h

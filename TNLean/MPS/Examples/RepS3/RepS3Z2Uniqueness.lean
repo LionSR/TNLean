@@ -274,6 +274,82 @@ private theorem z2_step2_normalize_12_21 {L₁ : MultiBlockLSymbols repS3Fusion 
   · rw [z2_regauge]; simp [g₂, inv_mul_cancel₀ h21_00_ne]
   · rw [z2_regauge]; simp only [g₂]; norm_num; field_simp [h21_00_ne, h12_01_ne]
 
+/-- The components with both labels `1` in terms of the two free parameters `a` and `b`. -/
+private theorem z2E_one_one_eq {L : MultiBlockLSymbols repS3Fusion repS3Z2} {a b : ℂ}
+    (h00_00 : z2E L 1 1 0 0 0 0 = a) (h00_01 : z2E L 1 1 0 0 0 1 = b)
+    (h00_10 : z2E L 1 1 0 0 1 0 = -a) (h00_11 : z2E L 1 1 0 0 1 1 = b)
+    (h01_01 : z2E L 1 1 0 1 0 1 = -b) (h01_02 : z2E L 1 1 0 1 0 2 = a)
+    (h01_11 : z2E L 1 1 0 1 1 1 = -b) (h01_12 : z2E L 1 1 0 1 1 2 = -a)
+    (h10_01 : z2E L 1 1 1 0 0 1 = -b) (h10_02 : z2E L 1 1 1 0 0 2 = -a)
+    (h10_11 : z2E L 1 1 1 0 1 1 = -b) (h10_12 : z2E L 1 1 1 0 1 2 = a)
+    (h11_00 : z2E L 1 1 1 1 0 0 = -a) (h11_01 : z2E L 1 1 1 1 0 1 = b)
+    (h11_10 : z2E L 1 1 1 1 1 0 = a) (h11_11 : z2E L 1 1 1 1 1 1 = b)
+    (x y z : Fin 2) (c : Fin 3) (hi : 0 < repS3Z2 1 z y) (hj : 0 < repS3Z2 1 x z)
+    (hk : 0 < repS3Z2 c x y) (hμ : 0 < repS3Fusion 1 1 c) :
+    z2E L 1 1 x y z c hi hj hk hμ =
+      if c = 1 then (if x = y then b else -b)
+      else (if x = 0 then 1 else -1) * (if z = 0 then 1 else -1) * a := by
+  rcases fin2_eq x with rfl | rfl <;> rcases fin2_eq y with rfl | rfl <;>
+    rcases fin2_eq z with rfl | rfl <;> rcases fin3_eq c with rfl | rfl | rfl
+  · simpa using h00_00
+  · simpa using h00_01
+  · exact absurd hk (by decide)
+  · simpa using h00_10
+  · simpa using h00_11
+  · exact absurd hk (by decide)
+  · exact absurd hk (by decide)
+  · simpa using h01_01
+  · simpa using h01_02
+  · exact absurd hk (by decide)
+  · simpa using h01_11
+  · simpa using h01_12
+  · exact absurd hk (by decide)
+  · simpa using h10_01
+  · simpa using h10_02
+  · exact absurd hk (by decide)
+  · simpa using h10_11
+  · simpa using h10_12
+  · simpa using h11_00
+  · simpa using h11_01
+  · exact absurd hk (by decide)
+  · simpa using h11_10
+  · simpa using h11_11
+  · exact absurd hk (by decide)
+
+private theorem z2E_one_two_eq_one {L : MultiBlockLSymbols repS3Fusion repS3Z2}
+    (h2_12_00 : z2E L 1 2 0 0 1 1 = 1) (h2_12_01 : z2E L 1 2 0 1 1 1 = 1)
+    (h2_12_10 : z2E L 1 2 1 0 0 1 = 1) (h2_12_11 : z2E L 1 2 1 1 0 1 = 1)
+    (x y z : Fin 2) (hi : 0 < repS3Z2 1 z y) (hj : 0 < repS3Z2 2 x z)
+    (hk : 0 < repS3Z2 1 x y) (hμ : 0 < repS3Fusion 1 2 1) :
+    z2E L 1 2 x y z 1 hi hj hk hμ = 1 := by
+  rcases fin2_eq x with rfl | rfl <;> rcases fin2_eq y with rfl | rfl <;>
+    rcases fin2_eq z with rfl | rfl
+  · exact absurd hj (by decide)
+  · exact h2_12_00
+  · exact absurd hj (by decide)
+  · exact h2_12_01
+  · exact h2_12_10
+  · exact absurd hj (by decide)
+  · exact h2_12_11
+  · exact absurd hj (by decide)
+
+private theorem z2E_two_one_eq_one {L : MultiBlockLSymbols repS3Fusion repS3Z2}
+    (h2_21_00 : z2E L 2 1 0 0 1 1 = 1) (h2_21_01 : z2E L 2 1 0 1 0 1 = 1)
+    (h2_21_10 : z2E L 2 1 1 0 1 1 = 1) (h2_21_11 : z2E L 2 1 1 1 0 1 = 1)
+    (x y z : Fin 2) (hi : 0 < repS3Z2 2 z y) (hj : 0 < repS3Z2 1 x z)
+    (hk : 0 < repS3Z2 1 x y) (hμ : 0 < repS3Fusion 2 1 1) :
+    z2E L 2 1 x y z 1 hi hj hk hμ = 1 := by
+  rcases fin2_eq x with rfl | rfl <;> rcases fin2_eq y with rfl | rfl <;>
+    rcases fin2_eq z with rfl | rfl
+  · exact absurd hi (by decide)
+  · exact h2_21_00
+  · exact h2_21_01
+  · exact absurd hi (by decide)
+  · exact absurd hi (by decide)
+  · exact h2_21_10
+  · exact h2_21_11
+  · exact absurd hi (by decide)
+
 private theorem z2_step3_solve {L₂ : MultiBlockLSymbols repS3Fusion repS3Z2}
     (hL₂ : L₂ ∈ MultiBlockCoupledPentagonLocus repS3FSymbols)
     (hU2L : ∀ b x y p q, L₂ 0 b x y p q = 1) (hU2R : ∀ a x y p q, L₂ a 0 x y p q = 1)
@@ -386,38 +462,6 @@ private theorem z2_step3_solve {L₂ : MultiBlockLSymbols repS3Fusion repS3Z2}
     have h' : a * (1 / 2) + b * b = a := by
       simpa [repS3FInt, repS3Z2, repS3Fusion, a, b, hU2L', hU2R'] using h
     linear_combination -2 * h'
-  have hL2_11 : ∀ (x y z : Fin 2) (c : Fin 3) (hi : 0 < repS3Z2 1 z y) (hj : 0 < repS3Z2 1 x z)
-      (hk : 0 < repS3Z2 c x y) (hμ : 0 < repS3Fusion 1 1 c),
-      z2E L₂ 1 1 x y z c hi hj hk hμ =
-        if c = 1 then (if x = y then b else -b)
-        else (if x = 0 then 1 else -1) * (if z = 0 then 1 else -1) * a := by
-    intro x y z c hi hj hk hμ
-    rcases fin2_eq x with rfl | rfl <;> rcases fin2_eq y with rfl | rfl <;>
-      rcases fin2_eq z with rfl | rfl <;> rcases fin3_eq c with rfl | rfl | rfl
-    · simp [a]
-    · simp [b]
-    · exact absurd hk (by decide)
-    · simpa using h00_10
-    · simpa using h00_11
-    · exact absurd hk (by decide)
-    · exact absurd hk (by decide)
-    · simpa using h01_01
-    · simpa using h01_02
-    · exact absurd hk (by decide)
-    · simpa using h01_11
-    · simpa using h01_12
-    · exact absurd hk (by decide)
-    · simpa using h10_01
-    · simpa using h10_02
-    · exact absurd hk (by decide)
-    · simpa using h10_11
-    · simpa using h10_12
-    · simpa using h11_00
-    · simpa using h11_01
-    · exact absurd hk (by decide)
-    · simpa using h11_10
-    · simpa using h11_11
-    · exact absurd hk (by decide)
   let g₃ : Fin 3 → Fin 2 → Fin 2 → ℂ := fun a _ _ ↦ if a = 1 then b⁻¹ else 1
   have hg₃ : ∀ a x y, g₃ a x y ≠ 0 := fun a _ _ ↦ by
     dsimp [g₃]; split_ifs
@@ -444,7 +488,8 @@ private theorem z2_step3_solve {L₂ : MultiBlockLSymbols repS3Fusion repS3Z2}
     · exact (hU3R 1 x y _ _).trans (by simp [repS3Z2LSymbol, repS3Z2Int])
     · change z2E (regaugeMultiBlockLSymbols G₃ L₂) 1 1 x y z c hi hj hk hμ =
         (repS3Z2Int 1 1 x y z c : ℂ)
-      rw [z2_regauge, hL2_11, hab]
+      rw [z2_regauge, z2E_one_one_eq rfl rfl h00_10 h00_11 h01_01 h01_02 h01_11 h01_12 h10_01
+        h10_02 h10_11 h10_12 h11_00 h11_01 h11_10 h11_11, hab]
       by_cases hc : c = 1
       · subst hc; simp only [g₃, repS3Z2Int, ↓reduceIte, and_self]
         split_ifs <;> (field_simp [hb_ne]; norm_num)
@@ -456,18 +501,7 @@ private theorem z2_step3_solve {L₂ : MultiBlockLSymbols repS3Fusion repS3Z2}
       change z2E (regaugeMultiBlockLSymbols G₃ L₂) 1 2 x y z 1 hi hj hk hμ =
         (repS3Z2Int 1 2 x y z 1 : ℂ)
       rw [z2_regauge]
-      have h12 : z2E L₂ 1 2 x y z 1 hi hj hk hμ = 1 := by
-        rcases fin2_eq x with rfl | rfl <;> rcases fin2_eq y with rfl | rfl <;>
-          rcases fin2_eq z with rfl | rfl
-        · exact absurd hj (by decide)
-        · exact h2_12_00
-        · exact absurd hj (by decide)
-        · exact h2_12_01
-        · exact h2_12_10
-        · exact absurd hj (by decide)
-        · exact h2_12_11
-        · exact absurd hj (by decide)
-      rw [h12]; simp [g₃, repS3Z2Int, hb_ne]
+      rw [z2E_one_two_eq_one h2_12_00 h2_12_01 h2_12_10 h2_12_11]; simp [g₃, repS3Z2Int, hb_ne]
   · rcases fin3_eq v with rfl | rfl | rfl
     · exact (hU3R 2 x y _ _).trans (by simp [repS3Z2LSymbol, repS3Z2Int])
     · have hc : c = 1 := by rcases fin3_eq c with rfl | rfl | rfl <;>
@@ -476,18 +510,7 @@ private theorem z2_step3_solve {L₂ : MultiBlockLSymbols repS3Fusion repS3Z2}
       change z2E (regaugeMultiBlockLSymbols G₃ L₂) 2 1 x y z 1 hi hj hk hμ =
         (repS3Z2Int 2 1 x y z 1 : ℂ)
       rw [z2_regauge]
-      have h21 : z2E L₂ 2 1 x y z 1 hi hj hk hμ = 1 := by
-        rcases fin2_eq x with rfl | rfl <;> rcases fin2_eq y with rfl | rfl <;>
-          rcases fin2_eq z with rfl | rfl
-        · exact absurd hi (by decide)
-        · exact h2_21_00
-        · exact h2_21_01
-        · exact absurd hi (by decide)
-        · exact absurd hi (by decide)
-        · exact h2_21_10
-        · exact h2_21_11
-        · exact absurd hi (by decide)
-      rw [h21]; simp [g₃, repS3Z2Int, hb_ne]
+      rw [z2E_two_one_eq_one h2_21_00 h2_21_01 h2_21_10 h2_21_11]; simp [g₃, repS3Z2Int, hb_ne]
     · have hc : c = 0 := by rcases fin3_eq c with rfl | rfl | rfl <;>
         first | rfl | exact absurd hμ (by decide)
       subst hc

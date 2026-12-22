@@ -171,7 +171,7 @@ theorem exists_depth_lower_bound {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L)
     have : s' ≤ β + 2 * T + 1 := by rw [hβ_def]; omega
     exact_mod_cast this
   have hEinv : (E ^ 2)⁻¹ ≤ Real.exp (2 * β / ξ) * Real.exp (4 * T / ξ) := by
-    rw [hE_def, ← Real.exp_nat_mul, ← Real.exp_neg, ← Real.exp_add]
+    rw [hE_def, ← Real.exp_natCast_mul, ← Real.exp_neg, ← Real.exp_add]
     refine Real.exp_le_exp.mpr ?_
     have h1 : -((2 : ℕ) * (-((s' : ℝ) - 1) / ξ)) = 2 / ξ * ((s' : ℝ) - 1) := by
       push_cast; ring

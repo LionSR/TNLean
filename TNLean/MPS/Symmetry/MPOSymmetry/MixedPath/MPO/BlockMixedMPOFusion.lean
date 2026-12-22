@@ -302,14 +302,6 @@ theorem blockCrossEndpoint_actionTree_contraction (a b : Fin r) (x y : Fin s)
       rw [Finset.sum_comm]
     _ = _ := by simp_rw [hS]
 
-private theorem sum_rectangular_sandwich_apply'
-    {ι α β γ δ : Type*} [Fintype ι] [Fintype β] [Fintype γ]
-    (S : ι → Matrix α β ℂ) (X : Matrix β γ ℂ) (H : ι → Matrix γ δ ℂ)
-    (x : α) (y : δ) :
-    (∑ i, S i * X * H i) x y = ∑ i, ∑ u, ∑ v, S i x u * X u v * H i v y := by
-  simp only [Matrix.sum_apply, Matrix.mul_assoc, Matrix.mul_apply,
-    Finset.mul_sum, mul_assoc]
-
 include hF₀ hA₀ hF₁ hA₁ hInj₀ hInj₁ hD₀ hD₁ hL₀ hL₁ hSpan₀ hSpan₁ in
 /-- The block cross-endpoint contraction in physical leg coordinates.
 Source: GLM23, lines 1695--1726. -/
@@ -341,7 +333,7 @@ theorem blockCrossEndpoint_actionTree_contraction_apply (a b : Fin r) (x y : Fin
     (blockCrossEndpoint_actionTree_contraction
       VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁ hF₀ hA₀ hF₁ hA₁
       hInj₀ hInj₁ hD₀ hD₁ hL₀ hL₁ hSpan₀ hSpan₁ a b x y hL X)
-  rw [sum_rectangular_sandwich_apply', sum_rectangular_sandwich_apply'] at h
+  rw [MPOTensor.sum_rectangular_sandwich_apply, MPOTensor.sum_rectangular_sandwich_apply] at h
   simpa only [Fintype.sum_sigma, Fintype.sum_prod_type, blockSequentialSynthesis_apply,
     blockSequentialAnalysis_apply, blockFusionThenActionSynthesis_apply,
     blockFusionThenActionAnalysis_apply] using h

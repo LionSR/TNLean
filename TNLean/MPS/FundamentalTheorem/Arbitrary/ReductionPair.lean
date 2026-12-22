@@ -147,13 +147,13 @@ private theorem exists_section_and_extension {K U : Submodule (WordAlgebra (Fin 
         C.wordRep.asModuleEquiv (q (Submodule.Quotient.mk u)) := by
   let p : Submodule ℂ B.WordModule := U.restrictScalars ℂ
   let π : p →ₗ[ℂ] (Fin c → ℂ) :=
-    { toFun := fun u => C.wordRep.asModuleEquiv (q (Submodule.Quotient.mk ⟨u.1, u.2⟩))
+    { toFun := fun u => C.wordRep.asModuleEquiv (q (Submodule.Quotient.mk ⟨u.val, u.property⟩))
       map_add' := fun u u' => by
         rw [← map_add, ← map_add, ← Submodule.Quotient.mk_add]
         rfl
       map_smul' := fun a u => by
-        have hsm : (⟨(a • u).1, (a • u).2⟩ : U) =
-            (algebraMap ℂ (WordAlgebra (Fin d)) a) • (⟨u.1, u.2⟩ : U) := by
+        have hsm : (⟨(a • u).val, (a • u).property⟩ : U) =
+            (algebraMap ℂ (WordAlgebra (Fin d)) a) • (⟨u.val, u.property⟩ : U) := by
           apply Subtype.ext
           change a • (u : B.WordModule) = (algebraMap ℂ (WordAlgebra (Fin d)) a)
               • (u : B.WordModule)
@@ -163,19 +163,20 @@ private theorem exists_section_and_extension {K U : Submodule (WordAlgebra (Fin 
   have hπ : Function.Surjective π := by
     intro v
     obtain ⟨u, hu⟩ := Submodule.Quotient.mk_surjective _ (q.symm (C.wordRep.asModuleEquiv.symm v))
-    refine ⟨⟨u.1, u.2⟩, ?_⟩
+    refine ⟨⟨u.val, u.property⟩, ?_⟩
     change C.wordRep.asModuleEquiv (q (Submodule.Quotient.mk u)) = v
     rw [hu, LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
   obtain ⟨σ, hσ⟩ := π.exists_rightInverse_of_surjective (LinearMap.range_eq_top.2 hπ)
   obtain ⟨g, hg⟩ := LinearMap.exists_extend π
   refine ⟨LinearMap.toMatrix' (g ∘ₗ (B.wordRep.asModuleEquiv.symm : (Fin D → ℂ) →ₗ[ℂ] _)),
     LinearMap.toMatrix' ((B.wordRep.asModuleEquiv : B.WordModule →ₗ[ℂ] (Fin D → ℂ)) ∘ₗ
-      p.subtype ∘ₗ σ), fun v => ⟨⟨(σ v).1, (σ v).2⟩, ?_, LinearMap.congr_fun hσ v⟩, fun u => ?_⟩
+      p.subtype ∘ₗ σ), fun v => ⟨⟨(σ v).val, (σ v).property⟩, ?_, LinearMap.congr_fun hσ
+        v⟩, fun u => ?_⟩
   · rw [LinearMap.toMatrix'_mulVec]
     rfl
-  · rw [LinearMap.toMatrix'_mulVec, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  · rw [LinearMap.toMatrix'_mulVec, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply]
-    exact LinearMap.congr_fun hg ⟨u.1, u.2⟩
+    exact LinearMap.congr_fun hg ⟨u.val, u.property⟩
 
 /-- **Existence of reduction pairs**. A
 reduction pair from `B` to `C` exists if and only if the word module of `C` is isomorphic to a
@@ -521,22 +522,21 @@ private theorem exists_conjTriangular_leftRow_eq_and_rightCol_eq {ι : Type*} [D
     rfl
   have hz : ∀ y : BlockSpace Dι S Q₀.z, y.1 ≠ b₀ → (fun j => ey y ⟨b₀, j⟩) = 0 :=
     fun y hy => funext fun j => Pi.single_eq_of_ne (fun h' => hy (by rw [← h'])) _
-  have hb0 : ∀ j : Fin (slotSize Dι b₀), (fun j' => ey ⟨b₀, j⟩ ⟨b₀, j'⟩) = Pi.single j 1 :=
-    fun j => funext fun j' => by
-      by_cases hj : j' = j
-      · subst hj
-        simp [ey]
-      · rw [Pi.single_eq_of_ne hj]
-        simp only [ey, Pi.single_apply]
-        split_ifs with h'
-        · exact absurd (eq_of_heq (Sigma.mk.inj h').2) hj
-        · rfl
+  have hb0 : ∀ b (j : Fin (slotSize Dι b)), (fun j' => ey ⟨b, j⟩ ⟨b, j'⟩) = Pi.single j 1 :=
+    fun b j => funext fun j' => by simp [ey, Pi.single_apply]
+  have hfeq : ∀ y, y.1 = b₀ → fvec y = E *ᵥ (fun j => ey y ⟨b₀, j⟩) := fun y hy => by
+    simp only [fvec, hy, ite_true, lt_irrefl, ite_false, zero_add, sub_zero]
+  have hflt : ∀ y, y.1 ≠ b₀ → Q₀.ord b₀ < Q₀.ord y.1 →
+      fvec y = Gi *ᵥ ey y - E *ᵥ (P *ᵥ (Gi *ᵥ ey y)) := fun y hy hky => by
+    simp only [fvec, hy, ite_false, hky, ite_true, hz y hy, Matrix.mulVec_zero, add_zero]
+  have hfle : ∀ y, y.1 ≠ b₀ → ¬ Q₀.ord b₀ < Q₀.ord y.1 → fvec y = Gi *ᵥ ey y := fun y hy hky => by
+    simp only [fvec, hy, ite_false, hky, hz y hy, Matrix.mulVec_zero, add_zero, sub_zero]
   have hGimem : ∀ y, (B.wordRep.asModuleEquiv).symm (Gi *ᵥ ey y) ∈ Q₀.flag (Q₀.ord y.1).succ :=
     fun y => by
       refine Q₀.mem_flag_iff.2 fun x hx => ?_
       rw [Q₀.coord_apply, LinearEquiv.apply_symm_apply]
       change Q₀.gauge (gaugeMatrixInv Q₀.gauge *ᵥ ey y) x = 0
-      rw [gaugeMatrixInv, LinearMap.toMatrix'_mulVec, LinearEquiv.coe_coe,
+      rw [gaugeMatrixInv, LinearMap.toMatrix'_mulVec, LinearEquiv.coe_toLinearMap,
         LinearEquiv.apply_symm_apply]
       have hxy : x ≠ y := by
         rintro rfl
@@ -551,19 +551,13 @@ private theorem exists_conjTriangular_leftRow_eq_and_rightCol_eq {ι : Type*} [D
   have hfmem : ∀ y, (B.wordRep.asModuleEquiv).symm (fvec y) ∈ Q₀.flag (Q₀.ord y.1).succ := by
     intro y
     by_cases hy : y.1 = b₀
-    · have hf : fvec y = E *ᵥ (fun j => ey y ⟨b₀, j⟩) := by
-        simp only [fvec, hy, ite_true, lt_irrefl, ite_false, zero_add, sub_zero]
-      rw [hf, hy]
+    · rw [hfeq y hy, hy]
       exact hEmem _
     · by_cases hky : Q₀.ord b₀ < Q₀.ord y.1
-      · have hf : fvec y = Gi *ᵥ ey y - E *ᵥ (P *ᵥ (Gi *ᵥ ey y)) := by
-          simp only [fvec, hy, ite_false, hky, ite_true, hz y hy, Matrix.mulVec_zero, add_zero]
-        rw [hf, map_sub]
+      · rw [hflt y hy hky, map_sub]
         exact Submodule.sub_mem _ (hGimem y)
           (Q₀.flag_mono Fin.castSucc_lt_succ.le (hUle y.1 hky (hEmem _)))
-      · have hf : fvec y = Gi *ᵥ ey y := by
-          simp only [fvec, hy, ite_false, hky, hz y hy, Matrix.mulVec_zero, add_zero, sub_zero]
-        rw [hf]
+      · rw [hfle y hy hky]
         exact hGimem y
   have hT : ∀ x y, T x y = Q₀.gauge (fvec y) x := fun x y => by
     have h1 := congrFun (Matrix.mulVec_single_one T y) x
@@ -572,7 +566,7 @@ private theorem exists_conjTriangular_leftRow_eq_and_rightCol_eq {ι : Type*} [D
     change ((G * F) *ᵥ ey y) x = _
     rw [← Matrix.mulVec_mulVec, hFcol]
     change (gaugeMatrix Q₀.gauge *ᵥ fvec y) x = _
-    rw [gaugeMatrix, LinearMap.toMatrix'_mulVec, LinearEquiv.coe_coe]
+    rw [gaugeMatrix, LinearMap.toMatrix'_mulVec, LinearEquiv.coe_toLinearMap]
   have ht : T.BlockTriangular fun x => Q₀.ord x.1 := fun x y hxy => by
     rw [hT]
     have := Q₀.mem_flag_iff.1 (hfmem y) x (Fin.succ_le_castSucc_iff.2 hxy)
@@ -590,35 +584,19 @@ private theorem exists_conjTriangular_leftRow_eq_and_rightCol_eq {ι : Type*} [D
       (Q₀.leftRow b *ᵥ fvec ⟨b, j⟩) j' by rw [Q₀.leftRow_mulVec]]
     by_cases hb : b = b₀
     · subst hb
-      have hf : fvec ⟨b, j⟩ = E *ᵥ Pi.single j 1 := by
-        simp only [fvec, ite_true, lt_irrefl, ite_false, zero_add, sub_zero, hb0]
-      rw [hf, Matrix.mulVec_mulVec, hl, Matrix.smul_mulVec, Matrix.one_mulVec]
+      rw [hfeq _ rfl, hb0, Matrix.mulVec_mulVec, hl, Matrix.smul_mulVec, Matrix.one_mulVec]
       simp [μ, Matrix.one_apply, Pi.single_apply]
     · have hlG : Q₀.leftRow b *ᵥ (Gi *ᵥ ey ⟨b, j⟩) = Pi.single j 1 := by
         rw [Matrix.mulVec_mulVec, MultiBlockCompression.leftRow, Matrix.mul_assoc,
           gaugeMatrix_mul_gaugeMatrixInv, Matrix.mul_one, blockProj_mulVec]
-        funext j''
-        by_cases hj : j'' = j
-        · subst hj
-          simp [ey]
-        · rw [Pi.single_eq_of_ne hj]
-          simp only [ey, Pi.single_apply]
-          split_ifs with h'
-          · exact absurd (eq_of_heq (Sigma.mk.inj h').2) hj
-          · rfl
+        exact hb0 b j
       have hval : Q₀.leftRow b *ᵥ fvec ⟨b, j⟩ = Pi.single j 1 := by
         by_cases hky : Q₀.ord b₀ < Q₀.ord b
-        · have hf : fvec ⟨b, j⟩ = Gi *ᵥ ey ⟨b, j⟩ - E *ᵥ (P *ᵥ (Gi *ᵥ ey ⟨b, j⟩)) := by
-            simp only [fvec, hb, ite_false, hky, ite_true, hz ⟨b, j⟩ hb, Matrix.mulVec_zero,
-              add_zero]
-          have h0 := Q₀.leftRow_mulVec_eq_zero_of_mem (b := b)
+        · have h0 := Q₀.leftRow_mulVec_eq_zero_of_mem (b := b)
             (hUle b hky (hEmem (P *ᵥ (Gi *ᵥ ey ⟨b, j⟩))))
           rw [LinearEquiv.apply_symm_apply] at h0
-          rw [hf, Matrix.mulVec_sub, h0, sub_zero, hlG]
-        · have hf : fvec ⟨b, j⟩ = Gi *ᵥ ey ⟨b, j⟩ := by
-            simp only [fvec, hb, ite_false, hky, hz ⟨b, j⟩ hb, Matrix.mulVec_zero, add_zero,
-              sub_zero]
-          rw [hf, hlG]
+          rw [hflt ⟨b, j⟩ hb hky, Matrix.mulVec_sub, h0, sub_zero, hlG]
+        · rw [hfle ⟨b, j⟩ hb hky, hlG]
       rw [hval]
       simp [μ, hb, Matrix.one_apply, Pi.single_apply]
   have hdetT := Q₀.isUnit_det_of_blockDiag'_eq_smul ht hμ hdiag
@@ -629,25 +607,20 @@ private theorem exists_conjTriangular_leftRow_eq_and_rightCol_eq {ι : Type*} [D
     have hcol : ∀ y, P *ᵥ fvec y = fun j => ey y ⟨b₀, j⟩ := by
       intro y
       by_cases hy : y.1 = b₀
-      · have hf : fvec y = E *ᵥ (fun j => ey y ⟨b₀, j⟩) := by
-          simp only [fvec, hy, ite_true, lt_irrefl, ite_false, zero_add, sub_zero]
-        rw [hf, Matrix.mulVec_mulVec, h.mul_eq_one, Matrix.one_mulVec]
+      · rw [hfeq y hy, Matrix.mulVec_mulVec, h.mul_eq_one, Matrix.one_mulVec]
       · rw [hz y hy]
         have hne : Q₀.ord y.1 ≠ Q₀.ord b₀ := fun h' => hy (Q₀.ord.injective h')
         by_cases hky : Q₀.ord b₀ < Q₀.ord y.1
-        · have hf : fvec y = Gi *ᵥ ey y - E *ᵥ (P *ᵥ (Gi *ᵥ ey y)) := by
-            simp only [fvec, hy, ite_false, hky, ite_true, hz y hy, Matrix.mulVec_zero, add_zero]
-          rw [hf, Matrix.mulVec_sub, Matrix.mulVec_mulVec (M := P) (N := E), h.mul_eq_one,
+        · rw [hflt y hy hky, Matrix.mulVec_sub, Matrix.mulVec_mulVec (M := P) (N :=
+            E), h.mul_eq_one,
             Matrix.one_mulVec, sub_self]
-        · have hf : fvec y = Gi *ᵥ ey y := by
-            simp only [fvec, hy, ite_false, hky, hz y hy, Matrix.mulVec_zero, add_zero, sub_zero]
-          have hlt : Q₀.ord y.1 < Q₀.ord b₀ := lt_of_le_of_ne (not_lt.1 hky) hne
+        · have hlt : Q₀.ord y.1 < Q₀.ord b₀ := lt_of_le_of_ne (not_lt.1 hky) hne
           have hmK : (B.wordRep.asModuleEquiv).symm (Gi *ᵥ ey y) ∈
               Q₀.flag (Q₀.ord b₀).castSucc :=
             Q₀.flag_mono (Fin.succ_le_castSucc_iff.2 hlt) (hGimem y)
           have := (mem_reachableKer_iff.1 ((hmemK _).1 hmK)).2
           rw [LinearEquiv.apply_symm_apply] at this
-          rw [hf, this]
+          rw [hfle y hy hky, this]
     ext j y
     have h1 := congrFun (Matrix.mulVec_single_one (P * F) y) j
     have h2 := congrFun (Matrix.mulVec_single_one (Matrix.blockProj (slotSize Dι) b₀) y) j
@@ -659,9 +632,7 @@ private theorem exists_conjTriangular_leftRow_eq_and_rightCol_eq {ι : Type*} [D
     ext a j
     rw [Matrix.mul_blockEmbed_apply]
     change fvec ⟨b₀, j⟩ a = E a j
-    have hf : fvec ⟨b₀, j⟩ = E *ᵥ Pi.single j 1 := by
-      simp only [fvec, ite_true, lt_irrefl, ite_false, zero_add, sub_zero, hb0]
-    rw [hf, Matrix.mulVec_single_one, Matrix.col_apply]
+    rw [hfeq _ rfl, hb0, Matrix.mulVec_single_one, Matrix.col_apply]
   have htH := Q₀.blockTriangular_inv_of_blockDiag'_eq_smul ht hμ hdiag
   have hμH : ∀ b, (fun b => (μ b)⁻¹) b ≠ 0 := fun b => inv_ne_zero (hμ b)
   have hdiagH : ∀ b, T⁻¹.blockDiag' b = (fun b => (μ b)⁻¹) b • 1 :=
@@ -740,15 +711,15 @@ theorem exists_multiBlockCompression_map_flag_eq_and_left_eq_and_right_eq
   let r := Fintype.card {j : Fin s.length // j ≠ k ∧ p j}
   let z := Fintype.card {j : Fin s.length // j ≠ k ∧ ¬ p j}
   let D' : Fin r → ℕ := fun t =>
-    Module.finrank ℂ (Submodule.subquot (s (eT.symm t).1.castSucc) (s (eT.symm t).1.succ))
+    Module.finrank ℂ (Submodule.subquot (s (eT.symm t).val.castSucc) (s (eT.symm t).val.succ))
   let C' : ∀ t, MPSTensor d (D' t) := fun t =>
-    stepTensor s (eT.symm t).1 (Module.finBasis ℂ _).equivFun
+    stepTensor s (eT.symm t).val (Module.finBasis ℂ _).equivFun
   let lab : Fin s.length ≃ BlockIndex (Finset.univ : Finset (Option (Fin r))) z :=
     { toFun := fun j => if hj : j = k then Sum.inl ⟨none, Finset.mem_univ _⟩ else
         if hp : p j then Sum.inl ⟨some (eT ⟨j, hj, hp⟩), Finset.mem_univ _⟩
         else Sum.inr (eZ ⟨j, hj, hp⟩)
-      invFun := fun b => Sum.elim (fun x => Option.elim x.1 k fun t => (eT.symm t).1)
-        (fun t => (eZ.symm t).1) b
+      invFun := fun b => Sum.elim (fun x => Option.elim x.val k fun t => (eT.symm t).val)
+        (fun t => (eZ.symm t).val) b
       left_inv := fun j => by
         by_cases hj : j = k
         · simp [hj]
@@ -758,11 +729,11 @@ theorem exists_multiBlockCompression_map_flag_eq_and_left_eq_and_right_eq
       right_inv := fun b => by
         rcases b with ⟨_ | t, ht⟩ | t
         · simp
-        · have h1 := (eT.symm t).2.1
-          have h2 := (eT.symm t).2.2
+        · have h1 := (eT.symm t).property.1
+          have h2 := (eT.symm t).property.2
           simp [h1, h2]
-        · have h1 := (eZ.symm t).2.1
-          have h2 := (eZ.symm t).2.2
+        · have h1 := (eZ.symm t).property.1
+          have h2 := (eZ.symm t).property.2
           simp [h1, h2] }
   let F : FlagData B.WordModule (Finset.univ : Finset (Option (Fin r)))
       (D := fun x : Option (Fin r) => x.elim c D')
@@ -782,10 +753,10 @@ theorem exists_multiBlockCompression_map_flag_eq_and_left_eq_and_right_eq
         · exact nonempty_linearEquiv_wordModule_stepTensor s _ _
       unmatched_finrank := fun j t hjt => by
         obtain rfl : j = lab.symm (Sum.inr t) := (lab.symm_apply_eq.2 hjt.symm).symm
-        exact finrank_subquot_eq_one_of_forall_smul_eq_zero s _ (hzero _ (eZ.symm t).2.2)
+        exact finrank_subquot_eq_one_of_forall_smul_eq_zero s _ (hzero _ (eZ.symm t).property.2)
       unmatched_smul := fun j t hjt => by
         obtain rfl : j = lab.symm (Sum.inr t) := (lab.symm_apply_eq.2 hjt.symm).symm
-        exact hzero _ (eZ.symm t).2.2 }
+        exact hzero _ (eZ.symm t).property.2 }
   let Q₀ := F.toMultiBlockCompression
   let b₀ : BlockIndex (Finset.univ : Finset (Option (Fin r))) Q₀.z :=
     Sum.inl ⟨none, Finset.mem_univ _⟩
@@ -810,7 +781,7 @@ theorem exists_multiBlockCompression_map_flag_eq_and_left_eq_and_right_eq
     (P := P) (E := E) h (by rw [hflagU]; exact hU) (by rw [hflagK]; exact hK)
     (fun X hX => exists_eq_smul_one_of_intertwines hirr hX) hc
   refine ⟨r, D', C', Q₀.conjTriangular ht hμ hdiag, fun t => isIrreducibleAction_stepTensor s _ _,
-    fun t => exists_stepTensor_apply_ne_zero s _ _ (eT.symm t).2.2, ?_, ?_, hl, hr⟩
+    fun t => exists_stepTensor_apply_ne_zero s _ _ (eT.symm t).property.2, ?_, ?_, hl, hr⟩
   · exact (congrArg (fun M : Submodule (WordAlgebra (Fin d)) B.WordModule =>
       (M.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap)
       ((MultiBlockCompression.conjTriangular_flag (P := Q₀) (ht := ht) (hμ := hμ)
@@ -872,22 +843,22 @@ theorem exists_multiBlockCompression_map_flag_eq_and_leftRow_inr_eq_and_rightCol
   let r := Fintype.card {j : Fin s.length // p j}
   let z := Fintype.card {j : Fin s.length // ¬ p j}
   let D' : Fin r → ℕ := fun t =>
-    Module.finrank ℂ (Submodule.subquot (s (eT.symm t).1.castSucc) (s (eT.symm t).1.succ))
+    Module.finrank ℂ (Submodule.subquot (s (eT.symm t).val.castSucc) (s (eT.symm t).val.succ))
   let C' : ∀ t, MPSTensor d (D' t) := fun t =>
-    stepTensor s (eT.symm t).1 (Module.finBasis ℂ _).equivFun
+    stepTensor s (eT.symm t).val (Module.finBasis ℂ _).equivFun
   let lab : Fin s.length ≃ BlockIndex (Finset.univ : Finset (Fin r)) z :=
     { toFun := fun j => if hp : p j then Sum.inl ⟨eT ⟨j, hp⟩, Finset.mem_univ _⟩
         else Sum.inr (eZ ⟨j, hp⟩)
-      invFun := fun b => Sum.elim (fun x => (eT.symm x.1).1) (fun t => (eZ.symm t).1) b
+      invFun := fun b => Sum.elim (fun x => (eT.symm x.val).val) (fun t => (eZ.symm t).val) b
       left_inv := fun j => by
         by_cases hp : p j
         · simp [hp]
         · simp [hp]
       right_inv := fun b => by
         rcases b with ⟨t, ht⟩ | t
-        · have h2 := (eT.symm t).2
+        · have h2 := (eT.symm t).property
           simp [h2]
-        · have h2 := (eZ.symm t).2
+        · have h2 := (eZ.symm t).property
           simp [h2] }
   let F : FlagData B.WordModule (Finset.univ : Finset (Fin r)) C' :=
     { r := s.length
@@ -903,10 +874,10 @@ theorem exists_multiBlockCompression_map_flag_eq_and_leftRow_inr_eq_and_rightCol
         exact nonempty_linearEquiv_wordModule_stepTensor s _ _
       unmatched_finrank := fun j t hjt => by
         obtain rfl : j = lab.symm (Sum.inr t) := (lab.symm_apply_eq.2 hjt.symm).symm
-        exact finrank_subquot_eq_one_of_forall_smul_eq_zero s _ (hzero _ (eZ.symm t).2)
+        exact finrank_subquot_eq_one_of_forall_smul_eq_zero s _ (hzero _ (eZ.symm t).property)
       unmatched_smul := fun j t hjt => by
         obtain rfl : j = lab.symm (Sum.inr t) := (lab.symm_apply_eq.2 hjt.symm).symm
-        exact hzero _ (eZ.symm t).2 }
+        exact hzero _ (eZ.symm t).property }
   let Q₀ := F.toMultiBlockCompression
   let t₀ : Fin Q₀.z := eZ ⟨k, hkZ⟩
   have hord : Q₀.ord (Sum.inr t₀) = Fin.cast F.r_eq k := by
@@ -945,7 +916,7 @@ theorem exists_multiBlockCompression_map_flag_eq_and_leftRow_inr_eq_and_rightCol
       simp⟩) Nat.one_pos
   refine ⟨r, D', C', Q₀.conjTriangular ht hμ hdiag, t₀,
     fun t => isIrreducibleAction_stepTensor s _ _,
-    fun t => exists_stepTensor_apply_ne_zero s _ _ (eT.symm t).2, ?_, ?_, hl, hr⟩
+    fun t => exists_stepTensor_apply_ne_zero s _ _ (eT.symm t).property, ?_, ?_, hl, hr⟩
   · exact (congrArg (fun M : Submodule (WordAlgebra (Fin d)) B.WordModule =>
       (M.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap)
       ((MultiBlockCompression.conjTriangular_flag (P := Q₀) (ht := ht) (hμ := hμ)

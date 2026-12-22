@@ -33,7 +33,7 @@ open scoped Matrix Kronecker BigOperators ComplexOrder
 namespace MPOTensor
 
 private theorem sourceV_contraction_transport
-    {α : Type*} [Fintype α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
+    {α : Type*} [Finite α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}
     {X₁ Xt₁ : Matrix (α × Fin D) (Fin r[U]) ℂ}
     {X₂ Xt₂ : Matrix (Fin D × α) (Fin ℓ[U]) ℂ}
     {K₁ : Matrix (Fin r[U]) (Fin r[U]) ℂ}

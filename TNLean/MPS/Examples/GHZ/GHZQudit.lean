@@ -129,7 +129,7 @@ theorem ghzTensorD_transferMap (X : Matrix (Fin d) (Fin d) ℂ) :
 renormalization fixed point. -/
 theorem ghzTensorD_isTransferIdempotent : IsTransferIdempotent (ghzTensorD d) := by
   refine LinearMap.ext fun X => ?_
-  simp only [Module.End.mul_apply, ghzTensorD_transferMap, Matrix.diagonal_apply_eq]
+  simp only [mul_apply_eq_comp, ghzTensorD_transferMap, Matrix.diagonal_apply_eq]
 
 /-! ### Non-injectivity -/
 

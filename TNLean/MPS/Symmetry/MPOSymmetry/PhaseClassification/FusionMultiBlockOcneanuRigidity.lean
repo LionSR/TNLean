@@ -40,9 +40,6 @@ namespace MPSTensor.MPOSymmetry
 local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
   `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
 
-private theorem sum_single_rig {α : Type*} [Fintype α] (a : α) (f : α → ℂ)
-    (h : ∀ b, b ≠ a → f b = 0) : (∑ b, f b) = f a :=
-  Finset.sum_eq_single a (fun b _ hb ↦ h b hb) (by simp)
 private theorem hasStrictFDerivAt_congr_deriv_mb {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℂ E] [NormedAddCommGroup F] [NormedSpace ℂ F]
     {f g : E → F} {f' g' : E →L[ℂ] F} {x : E}
@@ -284,15 +281,15 @@ theorem hasStrictFDerivAt_multiBlockOrbitMap (L : MultiBlockLSymbols Nf M) :
       L a b x y *ₘ multiBlockFusDiag Nf g a b x y) ⟨z, i, j⟩ ⟨c, k, μ⟩
   simp only [Matrix.sub_apply, Matrix.mul_apply, Matrix.add_apply, multiBlockSeqGauge,
     multiBlockFusDiag, Fintype.sum_sigma, Fintype.sum_prod_type]
-  rw [sum_single_rig z _ fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
+  rw [Fintype.sum_eq_single z fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
       simp only [Ne.symm h, ↓reduceDIte, zero_add, zero_mul],
-    sum_single_rig c _ fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
+    Fintype.sum_eq_single c fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
       simp only [h, ↓reduceDIte, mul_zero]]
   simp only [↓reduceDIte]
   rw [show (∑ k', ∑ μ₁, L a b x y ⟨z, i, j⟩ ⟨c, k', μ₁⟩ * if μ₁ = μ then g c x y k' k else 0) =
       ∑ k', L a b x y ⟨z, i, j⟩ ⟨c, k', μ⟩ * g c x y k' k from
     Finset.sum_congr rfl fun _ _ ↦ by
-      rw [sum_single_rig μ _ fun _ h ↦ by simp only [h, ↓reduceIte, mul_zero]]
+      rw [Fintype.sum_eq_single μ fun _ h ↦ by simp only [h, ↓reduceIte, mul_zero]]
       simp only [↓reduceIte]]
   simp_rw [show ∀ (i' : Fin (M a z y)) (j' : Fin (M b x z)) (k' : Fin (M c x y)),
       L a b x y ⟨z, i', j'⟩ ⟨c, k', μ⟩ *
@@ -305,11 +302,12 @@ theorem hasStrictFDerivAt_multiBlockOrbitMap (L : MultiBlockLSymbols Nf M) :
           (L a b x y ⟨z, i', j'⟩ ⟨c, k', μ⟩ * g c x y k' k) from fun _ _ _ ↦ by ring,
     Finset.sum_sub_distrib]
   refine congrArg₂ (· - ·) (Finset.sum_congr rfl fun i' _ ↦ Finset.sum_congr rfl fun j' _ ↦ ?_) ?_
-  · rw [sum_single_rig k _ fun _ h ↦ by simp only [Matrix.one_apply_ne h, mul_zero, zero_mul]]
+  · rw [Fintype.sum_eq_single k fun _ h ↦ by simp only [Matrix.one_apply_ne h, mul_zero, zero_mul]]
     simp only [Matrix.one_apply_eq, mul_one, Pi.one_apply]
-  · rw [sum_single_rig i _ fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
+  · rw [Fintype.sum_eq_single i fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
+      by
         simp only [Matrix.one_apply_ne (Ne.symm h), zero_mul],
-      sum_single_rig j _ fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
+      Fintype.sum_eq_single j fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
         simp only [Matrix.one_apply_ne (Ne.symm h), mul_zero, zero_mul]]
     simp only [Matrix.one_apply_eq, one_mul]
 /-- Strict Fréchet differentiability of `multiBlockCoupledPentagonResidual F` at `L`. -/
@@ -422,14 +420,14 @@ theorem ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_matCointegral
       have h1 := hW1 x; simp only [multiBlockMatBlockTrace, Pi.one_apply, Matrix.one_apply] at h1
       refine (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
         Finset.sum_congr rfl fun k₁ _ ↦ ?_).symm.trans h1
-      rw [sum_single_rig k₁ _ fun k₂ hk ↦ by simp [Ne.symm hk]]; simp
+      rw [Fintype.sum_eq_single k₁ fun k₂ hk ↦ by simp [Ne.symm hk]]; simp
     simp only [multiBlockMatTriplePartialTraceRight, multiBlockTripleLeftEmbed, ↓reduceDIte,
       cast_eq]
     trans (∑ c, ∑ w, ∑ k₁ : Fin (M c w x),
       W c w x k₁ k₁ * Ψ a b x ⟨y, ⟨z, i, j⟩⟩ ⟨y', ⟨z', i', j'⟩⟩)
     · exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
         Finset.sum_congr rfl fun k₁ _ ↦ by
-          rw [sum_single_rig k₁ _ fun k₂ hk ↦ by simp [Ne.symm hk]]; simp
+          rw [Fintype.sum_eq_single k₁ fun k₂ hk ↦ by simp [Ne.symm hk]]; simp
     · simp_rw [← Finset.sum_mul, hnorm, one_mul]
   have hT2 : multiBlockMatTriplePartialTraceRight W (multiBlockExtCoprodLeft L K Ψ) =
       multiBlockExtCoprod L K (multiBlockExtEmbed g) := by

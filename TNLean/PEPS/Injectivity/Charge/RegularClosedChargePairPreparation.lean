@@ -30,7 +30,7 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}
+private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
 /-- Resolving the partner label in the actual regional tensor gives the literal
@@ -42,9 +42,9 @@ theorem sum_openRegionWeight_regularCorrelatedChargePair
     (χ : G → ℂ) (p : G) (θ : RB (Γ := Γ) R → G) :
     (∑ q : G, openRegionWeight (groupBondTensor
       (regularEdgeCharacterSite
-        (regularEdgeCharacterSite (regularTwistedSite a u) e₀.1
+        (regularEdgeCharacterSite (regularTwistedSite a u) e₀.val
           (fun t => χ (p * q⁻¹ * t)) 1)
-        e₁.1 (fun t => if t = q then 1 else 0) 1)) R
+        e₁.val (fun t => if t = q then 1 else 0) 1)) R
       (fun f => Fintype.equivFin G (θ f))) =
     fun s => regularChargePairOpenRegionMatrix (regularTwistedSite a u)
       R e₀ e₁ χ p s θ := by
@@ -58,24 +58,24 @@ theorem sum_openRegionWeight_regularCorrelatedChargePair
   intro η _
   split_ifs with hb
   · have hp (e : RI (Γ := Γ) R) (b) (f : G → ℂ) :
-        (∏ w : {v : V // v ∈ R}, regularEdgeCharacterSite b e.1 f 1 w.1
-          (fun j => η ⟨j.1, isRegionIncidentEdge_of_regionVertex R w j⟩) (σ w)) =
-        f (η ⟨e.1, Or.inl e.2.1⟩) *
-          ∏ w : {v : V // v ∈ R}, b w.1
-            (fun j => η ⟨j.1, isRegionIncidentEdge_of_regionVertex R w j⟩) (σ w) := by
+        (∏ w : {v : V // v ∈ R}, regularEdgeCharacterSite b e.val f 1 w.val
+          (fun j => η ⟨j.val, isRegionIncidentEdge_of_regionVertex R w j⟩) (σ w)) =
+        f (η ⟨e.val, Or.inl e.property.1⟩) *
+          ∏ w : {v : V // v ∈ R}, b w.val
+            (fun j => η ⟨j.val, isRegionIncidentEdge_of_regionVertex R w j⟩) (σ w) := by
       have hf : ∀ w : {v : V // v ∈ R},
-          regularEdgeCharacterSite b e.1 f 1 w.1
-            (fun j => η ⟨j.1, isRegionIncidentEdge_of_regionVertex R w j⟩) (σ w) =
-          (if w = ⟨e.1.1.1, e.2.1⟩ then f (η ⟨e.1, Or.inl e.2.1⟩) else 1) *
-            b w.1 (fun j => η ⟨j.1, isRegionIncidentEdge_of_regionVertex R w j⟩)
+          regularEdgeCharacterSite b e.val f 1 w.val
+            (fun j => η ⟨j.val, isRegionIncidentEdge_of_regionVertex R w j⟩) (σ w) =
+          (if w = ⟨e.val.val.1, e.property.1⟩ then f (η ⟨e.val, Or.inl e.property.1⟩) else 1) *
+            b w.val (fun j => η ⟨j.val, isRegionIncidentEdge_of_regionVertex R w j⟩)
               (σ w) := by
         intro w
         unfold regularEdgeCharacterSite
-        by_cases h : w.1 = e.1.1.1
-        · have hw : w = ⟨e.1.1.1, e.2.1⟩ := Subtype.ext h
+        by_cases h : w.val = e.val.val.1
+        · have hw : w = ⟨e.val.val.1, e.property.1⟩ := Subtype.ext h
           subst w
           simp only [↓reduceDIte, ↓reduceIte, one_mul]
-        · have hw : w ≠ ⟨e.1.1.1, e.2.1⟩ := fun hw => h (congrArg Subtype.val hw)
+        · have hw : w ≠ ⟨e.val.val.1, e.property.1⟩ := fun hw => h (congrArg Subtype.val hw)
           simp only [h, hw, ↓reduceDIte, ↓reduceIte, one_mul]
       simp_rw [hf]
       rw [Finset.prod_mul_distrib, Fintype.prod_ite_eq']
@@ -99,7 +99,7 @@ theorem exists_unitary_regularClosedChargePairPreparation
       W ∈ Matrix.unitaryGroup _ ℂ ∧
       ManyBody.place (X := fun _ ↦ Fin _) R W ∈ Matrix.unitaryGroup _ ℂ ∧
       ManyBody.place (X := fun _ ↦ Fin _) R W *ᵥ stateCoeff (groupBondTensor a) =
-        regularCorrelatedChargeState a (fun _ => 1) e₀.1 e₁.1 χ p 1 := by
+        regularCorrelatedChargeState a (fun _ => 1) e₀.val e₁.val χ p 1 := by
   classical
   obtain ⟨W, hW, hcols⟩ := exists_unitary_regularPhysicalChargePairCreation
     a ha R T hT htree o e₀ e₁ hne χ hχ p
@@ -110,9 +110,9 @@ theorem exists_unitary_regularClosedChargePairPreparation
   symm
   apply place_mulVec_stateCoeff_sum_of_openColumns R a
     (fun q => regularEdgeCharacterSite
-      (regularEdgeCharacterSite (regularTwistedSite a (fun _ => 1)) e₀.1
+      (regularEdgeCharacterSite (regularTwistedSite a (fun _ => 1)) e₀.val
         (fun t => χ (p * q⁻¹ * 1 * t)) 1)
-      e₁.1 (fun t => if t = q then 1 else 0) 1) (fun _ => 1) W
+      e₁.val (fun t => if t = q then 1 else 0) 1) (fun _ => 1) W
   · intro μ
     let θ : RB (Γ := Γ) R → G := fun f => (Fintype.equivFin G).symm (μ f)
     have hμ : (fun f => Fintype.equivFin G (θ f)) = μ := by
@@ -126,18 +126,18 @@ theorem exists_unitary_regularClosedChargePairPreparation
     have hopen (q : G) :
         openRegionWeight (groupBondTensor
           (regularEdgeCharacterSite
-            (regularEdgeCharacterSite (regularTwistedSite a (fun _ => 1)) e₀.1
+            (regularEdgeCharacterSite (regularTwistedSite a (fun _ => 1)) e₀.val
               (fun t => χ (p * q⁻¹ * 1 * t)) 1)
-            e₁.1 (fun t => if t = q then 1 else 0) 1)) R μ =
+            e₁.val (fun t => if t = q then 1 else 0) 1)) R μ =
         openRegionWeight (groupBondTensor
           (regularEdgeCharacterSite
-            (regularEdgeCharacterSite (regularTwistedSite a (fun _ => 1)) e₀.1
+            (regularEdgeCharacterSite (regularTwistedSite a (fun _ => 1)) e₀.val
               (fun t => χ (p * q⁻¹ * t)) 1)
-            e₁.1 (fun t => if t = q then 1 else 0) 1)) R μ :=
+            e₁.val (fun t => if t = q then 1 else 0) 1)) R μ :=
       congrArg (fun c : G → ℂ => openRegionWeight (groupBondTensor
         (regularEdgeCharacterSite
-          (regularEdgeCharacterSite (regularTwistedSite a (fun _ => 1)) e₀.1 c 1)
-          e₁.1 (fun t => if t = q then 1 else 0) 1)) R μ) (hc q)
+          (regularEdgeCharacterSite (regularTwistedSite a (fun _ => 1)) e₀.val c 1)
+          e₁.val (fun t => if t = q then 1 else 0) 1)) R μ) (hc q)
     simp_rw [hopen]
     rw [← hμ, sum_openRegionWeight_regularCorrelatedChargePair, regularTwistedSite_one]
     rw [← regularChargePairOpenRegionMatrix_one_eq_openRegionWeight a
@@ -145,8 +145,8 @@ theorem exists_unitary_regularClosedChargePairPreparation
     exact hcols θ
   · intro q v hv
     funext η s
-    have h₀ : v ≠ e₀.1.1.1 := fun h => hv (h.symm ▸ e₀.2.1)
-    have h₁ : v ≠ e₁.1.1.1 := fun h => hv (h.symm ▸ e₁.2.1)
+    have h₀ : v ≠ e₀.val.val.1 := fun h => hv (h.symm ▸ e₀.property.1)
+    have h₁ : v ≠ e₁.val.val.1 := fun h => hv (h.symm ▸ e₁.property.1)
     simp only [regularTwistedSite_one, regularEdgeCharacterSite, h₀, h₁, ↓reduceDIte]
 
 /-- Actual closed charge-pair preparation preserves the vacuum norm and is
@@ -160,7 +160,7 @@ theorem regularClosedChargePairPreparation_normSq_ne_zero
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
     (e₀ e₁ : RI (Γ := Γ) R) (hne : e₀ ≠ e₁)
     (χ : G → ℂ) (hχ : χ ∈ regularChargeLabels (G := G)) (p : G) :
-    let ψ := regularCorrelatedChargeState a (fun _ => 1) e₀.1 e₁.1 χ p 1
+    let ψ := regularCorrelatedChargeState a (fun _ => 1) e₀.val e₁.val χ p 1
     (star ψ ⬝ᵥ ψ = star (stateCoeff (groupBondTensor a)) ⬝ᵥ
       stateCoeff (groupBondTensor a)) ∧ ψ ≠ 0 := by
   classical

@@ -269,7 +269,8 @@ lemma aklt_parentRingInteraction_term_two_apply {N : ℕ} (hN2 : 2 ≤ N) (i : F
           (spinExchange spinOneOperator i (cyclicForwardSite i 1) ψ) σ + (2 / 3) * ψ σ) := by
   have hN : 0 < N := by omega
   have : NeZero N := ⟨by omega⟩
-  rw [Matrix.toLin'_apply, parentRingInteraction_term_mulVec_apply_of_le _ 2 N hN2 i]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, parentRingInteraction_term_mulVec_apply_of_le
+    _ 2 N hN2 i]
   rw [← akltBondTerm_shift_eq_parentInteraction]
   change 𝐐 (cyclicRestrictₗ hN 2 i σ ψ) (extractWindow 2 i σ) = _
   simp only [akltBondTerm, LinearMap.smul_apply, LinearMap.add_apply, LinearMap.comp_apply,

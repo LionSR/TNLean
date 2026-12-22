@@ -81,9 +81,9 @@ theorem trace_twistedTransferIter_eq_phase_mul_trace_transfer_pow
   have hGF : G * F = 1 := by
     apply LinearMap.ext
     intro X
-    simp only [F, G, Module.End.mul_apply, LinearMap.mulLeft_apply,
+    simp only [F, G, mul_apply_eq_comp, LinearMap.mulLeft_apply,
       ← Matrix.mul_assoc, mul_eq_one_comm.mp hV, Matrix.one_mul,
-      Module.End.one_apply]
+      one_apply_eq_self]
   have hpow : twistedTransferIter A u L =
       μ ^ L • (F * Kraus.mapLM A ^ L * G) := by
     apply LinearMap.ext
@@ -286,7 +286,7 @@ theorem pureCanonical_periodic_expectations_le_geometric
   obtain ⟨C₀, hC₀, hnorm⟩ := htrace (1 : Module.End ℂ Mat)
   have hnorm' (L : ℕ) (hL : 1 ≤ L) :
       ‖⟪mpvState A L, mpvState A L⟫_ℂ - 1‖ ≤ C₀ * r ^ L := by
-    simpa only [one_mul, Module.End.one_apply, Matrix.mul_one, hΛtr,
+    simpa only [one_mul, one_apply_eq_self, Matrix.mul_one, hΛtr,
       inner_mpvState_self_eq_trace] using hnorm L hL
   have hlim := (pureCanonical_mpvState_inner_self_tendsto_one
     A Λ hΛpos hΛtr hΛfix hNorm hPure).norm

@@ -92,8 +92,8 @@ def wrappedSectorBlockRightLeft (R : G → G → Matrix.unitaryGroup (Fin 2 → 
     (h₀ h₁ g₀ g₁ : G) : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ :=
   ∑ k₀ : G, if k₀⁻¹ * (g₀ * g₁) * k₀ = h₁ * h₀ then
     swapTwoSiteMatter
-        (Matrix.unitaryFactorizationComparison R (k₀⁻¹ * g₀ * g₁) k₀ h₁ h₀).1 *
-      (Matrix.unitaryFactorizationComparison R g₀ g₁ k₀ (k₀⁻¹ * g₀ * g₁)).1
+        (Matrix.unitaryFactorizationComparison R (k₀⁻¹ * g₀ * g₁) k₀ h₁ h₀).val *
+      (Matrix.unitaryFactorizationComparison R g₀ g₁ k₀ (k₀⁻¹ * g₀ * g₁)).val
   else 0
 
 /-- The `(h₀, h₁; g₀, g₁)` matter sector block of `|G|² P₀ P₁` on a periodic two-site chain,
@@ -101,9 +101,9 @@ summing over conjugators `l₁ ∈ G` with `l₁ (h₀ h₁) l₁⁻¹ = g₁ g�
 def wrappedSectorBlockLeftRight (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ)
     (h₀ h₁ g₀ g₁ : G) : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ :=
   ∑ l₁ : G, if l₁ * (h₀ * h₁) * l₁⁻¹ = g₁ * g₀ then
-    (Matrix.unitaryFactorizationComparison R (h₀ * h₁ * l₁⁻¹) l₁ h₀ h₁).1 *
+    (Matrix.unitaryFactorizationComparison R (h₀ * h₁ * l₁⁻¹) l₁ h₀ h₁).val *
       swapTwoSiteMatter
-        (Matrix.unitaryFactorizationComparison R g₁ g₀ l₁ (h₀ * h₁ * l₁⁻¹)).1
+        (Matrix.unitaryFactorizationComparison R g₁ g₀ l₁ (h₀ * h₁ * l₁⁻¹)).val
   else 0
 
 private abbrev scaledTwoSite (d : ℕ) (G : Type*) [Group G] [Fintype G] [DecidableEq G]
@@ -113,7 +113,7 @@ private abbrev scaledTwoSite (d : ℕ) (G : Type*) [Group G] [Fintype G] [Decida
 private theorem scaledTwoSite_zero_apply (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ)
     (u' u : Fin 2 → Fin d) (a' b' a b : G) :
     scaledTwoSite d G (placedGaussProjector d G 2 le_rfl 0 R) (u', (a', b')) (u, (a, b)) =
-      if a' * b' = a * b then (Matrix.unitaryFactorizationComparison R a b a' b').1 u' u
+      if a' * b' = a * b then (Matrix.unitaryFactorizationComparison R a b a' b').val u' u
       else 0 := by
   simp only [scaledTwoSite, placedGaussProjector, Matrix.smul_apply, Matrix.coe_reindexAlgEquiv,
     Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm, ManyBody.placeAlong_apply,
@@ -128,7 +128,7 @@ private theorem scaledTwoSite_one_apply (R : G → G → Matrix.unitaryGroup (Fi
     (u' u : Fin 2 → Fin d) (a' b' a b : G) :
     scaledTwoSite d G (placedGaussProjector d G 2 le_rfl 1 R) (u', (a', b')) (u, (a, b)) =
       if b' * a' = b * a then
-        swapTwoSiteMatter (Matrix.unitaryFactorizationComparison R b a b' a').1 u' u
+        swapTwoSiteMatter (Matrix.unitaryFactorizationComparison R b a b' a').val u' u
       else 0 := by
   simp only [scaledTwoSite, placedGaussProjector, Matrix.smul_apply, Matrix.coe_reindexAlgEquiv,
     Matrix.reindex_apply, Matrix.submatrix_apply, Equiv.symm_symm, ManyBody.placeAlong_apply,
@@ -212,7 +212,8 @@ theorem commute_placedGaussProjector_two_iff_sectorBlocks
     rw [scaledTwoSite_one_mul_zero_apply, scaledTwoSite_zero_mul_one_apply]
     exact congrFun₂ (h h₀ h₁ g₀ g₁) u' u
 
-private theorem commute_all_fin2_iff {α : Type*} [Mul α] (f : Fin 2 → α) :
+/-- A family of two elements commutes pairwise exactly when its two members commute. -/
+theorem commute_all_fin2_iff {α : Type*} [Mul α] (f : Fin 2 → α) :
     (∀ j j' : Fin 2, Commute (f j) (f j')) ↔ Commute (f 1) (f 0) :=
   ⟨fun h ↦ h 1 0, fun h j j' ↦ by
     fin_cases j <;> fin_cases j'
@@ -343,12 +344,13 @@ theorem adjacentSectorBlock_smul_eq
     (F g₁ g₂ g₃ * F h₁ h₂ h₃) • adjacentSectorBlockRightLeft R h₁ h₂ h₃ g₁ g₂ g₃ =
       (F h₁ (h₂ * h₃ * g₃⁻¹) g₃ * F g₁ (g₁⁻¹ * h₁ * h₂) h₃) •
         adjacentSectorBlockLeftRight R h₁ h₂ h₃ g₁ g₂ g₃ := by
-  have hU : star (leftAssociatedFusion R h₁ h₂ h₃).1 * (leftAssociatedFusion R h₁ h₂ h₃).1 = 1 :=
-    Matrix.mem_unitaryGroup_iff'.mp (leftAssociatedFusion R h₁ h₂ h₃).2
-  have hRL := congrArg (fun M ↦ F g₁ g₂ g₃ • (star (leftAssociatedFusion R h₁ h₂ h₃).1 * M))
+  have hU : star (leftAssociatedFusion R h₁ h₂ h₃).val * (leftAssociatedFusion R h₁ h₂ h₃).val =
+      1 :=
+    Matrix.mem_unitaryGroup_iff'.mp (leftAssociatedFusion R h₁ h₂ h₃).property
+  have hRL := congrArg (fun M ↦ F g₁ g₂ g₃ • (star (leftAssociatedFusion R h₁ h₂ h₃).val * M))
     (leftAssociatedFusion_mul_adjacentSectorBlockRightLeft hF hprod)
   have hLR := congrArg
-    (fun M ↦ F h₁ (h₂ * h₃ * g₃⁻¹) g₃ • (star (leftAssociatedFusion R h₁ h₂ h₃).1 * M))
+    (fun M ↦ F h₁ (h₂ * h₃ * g₃⁻¹) g₃ • (star (leftAssociatedFusion R h₁ h₂ h₃).val * M))
     (leftAssociatedFusion_mul_adjacentSectorBlockLeftRight hF hprod)
   simp only [Matrix.mul_smul, ← Matrix.mul_assoc, hU, Matrix.one_mul, smul_smul] at hRL hLR
   rw [hRL, mul_comm (F g₁ g₂ g₃), ← hLR]
@@ -400,12 +402,12 @@ theorem wrappedTwoSiteTerm_associator_identity
     let l₀ := h₀ * h₁ * l₁⁻¹
     (F g₀ g₁ k₀ * F k₀ h₁ h₀ * F l₁ l₀ l₁ * F g₁ k₀ h₁) •
         (swapTwoSiteMatter
-            (Matrix.unitaryFactorizationComparison R k₁ k₀ h₁ h₀).1 *
-          (Matrix.unitaryFactorizationComparison R g₀ g₁ k₀ k₁).1) =
+            (Matrix.unitaryFactorizationComparison R k₁ k₀ h₁ h₀).val *
+          (Matrix.unitaryFactorizationComparison R g₀ g₁ k₀ k₁).val) =
       (F k₀ k₁ k₀ * F g₀ l₁ h₀ * F g₁ g₀ l₁ * F l₁ h₀ h₁) •
-        ((Matrix.unitaryFactorizationComparison R l₀ l₁ h₀ h₁).1 *
+        ((Matrix.unitaryFactorizationComparison R l₀ l₁ h₀ h₁).val *
           swapTwoSiteMatter
-            (Matrix.unitaryFactorizationComparison R g₁ g₀ l₁ l₀).1) := by
+            (Matrix.unitaryFactorizationComparison R g₁ g₀ l₁ l₀).val) := by
   intro k₁ l₁ l₀
   obtain ⟨hk₁, hprod₁, hl₁, hprod₂⟩ := wrappedConjugator_identities hk
   have hstep₁ := adjacentSectorBlock_smul_eq hF hprod₁
@@ -414,8 +416,8 @@ theorem wrappedTwoSiteTerm_associator_identity
   ext u' u
   simp only [Matrix.smul_apply, smul_eq_mul]
   rw [swapTwoSiteMatter_mul_apply, mul_swapTwoSiteMatter_apply]
-  have hRL₁ : rightTwoSiteMatter (Matrix.unitaryFactorizationComparison R k₁ k₀ h₁ h₀).1 *
-      leftTwoSiteMatter (Matrix.unitaryFactorizationComparison R g₀ g₁ k₀ k₁).1 =
+  have hRL₁ : rightTwoSiteMatter (Matrix.unitaryFactorizationComparison R k₁ k₀ h₁ h₀).val *
+      leftTwoSiteMatter (Matrix.unitaryFactorizationComparison R g₀ g₁ k₀ k₁).val =
       adjacentSectorBlockRightLeft R k₀ h₁ h₀ g₀ g₁ k₀ := by
     simp only [adjacentSectorBlockRightLeft, hk₁, k₁]
   have hswapLR : (∑ x : Fin d, adjacentSectorBlockLeftRight R k₀ h₁ h₀ g₀ g₁ k₀
@@ -424,11 +426,11 @@ theorem wrappedTwoSiteTerm_associator_identity
         ![y, u' 0, u' 1] ![u 1, u 0, y] := by
     simpa only [adjacentSectorBlockLeftRight, l₁, hl₁] using
       sum_leftTwoSiteMatter_mul_rightTwoSiteMatter_swap
-        (Matrix.unitaryFactorizationComparison R g₀ l₁ k₀ h₁).1
-        (Matrix.unitaryFactorizationComparison R g₁ k₀ l₁ h₀).1 u' u
+        (Matrix.unitaryFactorizationComparison R g₀ l₁ k₀ h₁).val
+        (Matrix.unitaryFactorizationComparison R g₁ k₀ l₁ h₀).val u' u
   calc (F g₀ g₁ k₀ * F k₀ h₁ h₀ * F l₁ l₀ l₁ * F g₁ k₀ h₁) *
-        ∑ x : Fin d, (rightTwoSiteMatter (Matrix.unitaryFactorizationComparison R k₁ k₀ h₁ h₀).1 *
-          leftTwoSiteMatter (Matrix.unitaryFactorizationComparison R g₀ g₁ k₀ k₁).1)
+        ∑ x : Fin d, (rightTwoSiteMatter (Matrix.unitaryFactorizationComparison R k₁ k₀ h₁ h₀).val *
+          leftTwoSiteMatter (Matrix.unitaryFactorizationComparison R g₀ g₁ k₀ k₁).val)
             ![x, u' 1, u' 0] ![u 0, u 1, x]
       = (F l₁ l₀ l₁ * F g₁ k₀ h₁) * ∑ x : Fin d,
           ((F g₀ g₁ k₀ * F k₀ h₁ h₀) • adjacentSectorBlockRightLeft R k₀ h₁ h₀ g₀ g₁ k₀)
@@ -443,8 +445,8 @@ theorem wrappedTwoSiteTerm_associator_identity
           simp only [Matrix.smul_apply, smul_eq_mul, ← Finset.mul_sum, l₁]
           rw [hswapLR]; ring
     _ = (F k₀ k₁ k₀ * F g₀ l₁ h₀ * F g₁ g₀ l₁ * F l₁ h₀ h₁) *
-        ∑ y : Fin d, (rightTwoSiteMatter (Matrix.unitaryFactorizationComparison R l₀ l₁ h₀ h₁).1 *
-          leftTwoSiteMatter (Matrix.unitaryFactorizationComparison R g₁ g₀ l₁ l₀).1)
+        ∑ y : Fin d, (rightTwoSiteMatter (Matrix.unitaryFactorizationComparison R l₀ l₁ h₀ h₁).val *
+          leftTwoSiteMatter (Matrix.unitaryFactorizationComparison R g₁ g₀ l₁ l₀).val)
             ![y, u' 0, u' 1] ![u 1, u 0, y] := by
           rw [← hstep₂, Finset.mul_sum, Finset.mul_sum]
           refine Finset.sum_congr rfl fun _ _ ↦ ?_
@@ -479,8 +481,8 @@ theorem commute_placedGaussProjector_two_of_threeSite
             ![y, u' 0, u' 1] ![u 1, u 0, y] := by
             simpa only [adjacentSectorBlockLeftRight, l₁, hl₁] using
               sum_leftTwoSiteMatter_mul_rightTwoSiteMatter_swap
-                (Matrix.unitaryFactorizationComparison R g₀ l₁ k₀ h₁).1
-                (Matrix.unitaryFactorizationComparison R g₁ k₀ l₁ h₀).1 u' u
+                (Matrix.unitaryFactorizationComparison R g₀ l₁ k₀ h₁).val
+                (Matrix.unitaryFactorizationComparison R g₁ k₀ l₁ h₀).val u' u
       _ = _ := by rw [← hblocks l₁ h₀ h₁ g₁ g₀ l₁ hprod₂]; rfl
   · rfl
 
@@ -620,9 +622,9 @@ theorem isMulCoboundary₃_of_dim_one {G : Type} [Group G]
     (hF : HasThreeDefectAssociator R F) (hF₃ : ∀ a b : G, F a b 1 = 1) :
     groupCohomology.IsMulCoboundary₃ (hF.toUnits Nat.one_pos) := by
   let u₀ : Fin 2 → Fin 1 := fun _ ↦ 0; let w₀ : Fin 3 → Fin 1 := fun _ ↦ 0
-  let rVal (a b : G) : ℂ := (R a b).1 u₀ u₀
+  let rVal (a b : G) : ℂ := (R a b).val u₀ u₀
   have hr_ne (a b : G) : rVal a b ≠ 0 := fun h0 ↦ by
-    have hU := congrFun₂ (Matrix.mem_unitaryGroup_iff'.mp (R a b).2) u₀ u₀
+    have hU := congrFun₂ (Matrix.mem_unitaryGroup_iff'.mp (R a b).property) u₀ u₀
     rw [Matrix.mul_apply, Fintype.sum_eq_single u₀ (fun v h ↦ absurd (Subsingleton.elim v u₀) h)]
       at hU; simp [rVal, h0] at hU
   have heval (a b c : G) :
@@ -672,8 +674,8 @@ theorem associator_eq_one_of_commute_placedGaussProjector_two_zmodTwo {d : ℕ} 
   simp only [hsinv, inv_one, one_mul, mul_one, hs_sq, hF1, hF2, hF3, one_smul,
     ← add_left_cancel (hblk.trans (add_comm _ _))] at hid
   have hFsss : F s s s = 1 := smul_eq_smul_of_twoSite_unitary hd (Submonoid.mul_mem _
-    (swapTwoSiteMatter_mem_unitaryGroup (Matrix.unitaryFactorizationComparison R 1 s s 1).2)
-    (Matrix.unitaryFactorizationComparison R 1 s s 1).2) (by simpa only [one_smul] using hid)
+    (swapTwoSiteMatter_mem_unitaryGroup (Matrix.unitaryFactorizationComparison R 1 s s 1).property)
+    (Matrix.unitaryFactorizationComparison R 1 s s 1).property) (by simpa only [one_smul] using hid)
   have hcases : ∀ x : Multiplicative (ZMod 2), x = 1 ∨ x = s := fun x ↦ by revert x; decide
   intro a b c
   rcases hcases a with rfl | rfl <;> rcases hcases b with rfl | rfl <;>
@@ -729,26 +731,27 @@ theorem isMulCoboundary₃_of_commute_placedGaussProjector_two_zmodThree {d : �
     have h := by simpa only [hg12, hg21, hF1, hF2, hF3, mul_one] using hcoc g₁ g₂ g₁ g₂
     linear_combination -h - F g₁ g₂ g₁ * hc1112
   have hc1121 := by simpa only [hg11, hg21, hg12, hF2, hF3, mul_one] using hcoc g₁ g₁ g₂ g₁
-  let W (a b) := (R a b).1 * star (swapTwoSiteMatter (R b a).1)
+  let W (a b) := (R a b).val * star (swapTwoSiteMatter (R b a).val)
   have hW_unit (a b) : W a b ∈ Matrix.unitaryGroup (Fin 2 → Fin d) ℂ :=
-    Submonoid.mul_mem _ (R a b).2 (Unitary.star_mem (swapTwoSiteMatter_mem_unitaryGroup (R b a).2))
-  have hW_RL (h₀ h₁ g₀ g₁' k₀ k₁) : (R h₀ h₁).1 * (swapTwoSiteMatter
-      (Matrix.unitaryFactorizationComparison R k₁ k₀ h₁ h₀).1 *
-      (Matrix.unitaryFactorizationComparison R g₀ g₁' k₀ k₁).1) *
-      star (swapTwoSiteMatter (R g₁' g₀).1) = W h₀ h₁ * star (W k₀ k₁) * W g₀ g₁' := by
+    Submonoid.mul_mem _ (R a b).property
+      (Unitary.star_mem (swapTwoSiteMatter_mem_unitaryGroup (R b a).property))
+  have hW_RL (h₀ h₁ g₀ g₁' k₀ k₁) : (R h₀ h₁).val * (swapTwoSiteMatter
+      (Matrix.unitaryFactorizationComparison R k₁ k₀ h₁ h₀).val *
+      (Matrix.unitaryFactorizationComparison R g₀ g₁' k₀ k₁).val) *
+      star (swapTwoSiteMatter (R g₁' g₀).val) = W h₀ h₁ * star (W k₀ k₁) * W g₀ g₁' := by
     simp only [W, Matrix.unitaryFactorizationComparison_coe, swapTwoSiteMatter_mul,
       swapTwoSiteMatter_star, star_mul, star_star, Matrix.mul_assoc]
-  have hW_LR (h₀ h₁ g₀ g₁' l₀ l₁) : (R h₀ h₁).1 * ((Matrix.unitaryFactorizationComparison R l₀ l₁
-      h₀ h₁).1 * swapTwoSiteMatter (Matrix.unitaryFactorizationComparison R g₁' g₀ l₁ l₀).1) *
-      star (swapTwoSiteMatter (R g₁' g₀).1) = W l₀ l₁ := by
+  have hW_LR (h₀ h₁ g₀ g₁' l₀ l₁) : (R h₀ h₁).val * ((Matrix.unitaryFactorizationComparison R l₀ l₁
+      h₀ h₁).val * swapTwoSiteMatter (Matrix.unitaryFactorizationComparison R g₁' g₀ l₁ l₀).val) *
+      star (swapTwoSiteMatter (R g₁' g₀).val) = W l₀ l₁ := by
     simp only [W, Matrix.unitaryFactorizationComparison_coe, swapTwoSiteMatter_mul,
-      swapTwoSiteMatter_star, ← Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff.mp (R h₀ h₁).2,
+      swapTwoSiteMatter_star, ← Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff.mp (R h₀ h₁).property,
       Matrix.one_mul]
     rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff.mp
-      (swapTwoSiteMatter_mem_unitaryGroup (R g₁' g₀).2), Matrix.mul_one]
+      (swapTwoSiteMatter_mem_unitaryGroup (R g₁' g₀).property), Matrix.mul_one]
   let A := W 1 g₁; let B := W g₁ 1; let C := W g₂ g₂
   have hterm (h₀ h₁ g₀ g₁' k₀) (hk : k₀⁻¹ * (g₀ * g₁') * k₀ = h₁ * h₀) := by
-    have hid := congrArg (fun M ↦ (R h₀ h₁).1 * M * star (swapTwoSiteMatter (R g₁' g₀).1))
+    have hid := congrArg (fun M ↦ (R h₀ h₁).val * M * star (swapTwoSiteMatter (R g₁' g₀).val))
       (wrappedTwoSiteTerm_associator_identity hF hk)
     simp only [Matrix.mul_smul, Matrix.smul_mul] at hid; rwa [hW_RL, hW_LR] at hid
   have hABA : A * star B * A = ω • C := by
@@ -765,7 +768,7 @@ theorem isMulCoboundary₃_of_commute_placedGaussProjector_two_zmodThree {d : �
   have hBCB : B * star C * B = ω ^ 2 • A := by
     simpa only [mul_one, hg2_inv, hg1_inv, hg11, hg22, hg12, hF1, hF2, hF3, one_smul, hF222_mul]
       using hterm g₁ 1 g₁ 1 g₂ (by simp [hg2_inv, hg11, hg22])
-  have hblk := congrArg (fun M ↦ (R 1 g₁).1 * M * star (swapTwoSiteMatter (R g₁ 1).1))
+  have hblk := congrArg (fun M ↦ (R 1 g₁).val * M * star (swapTwoSiteMatter (R g₁ 1).val))
     ((commute_placedGaussProjector_two_iff_sectorBlocks R).mp hcomm.symm 1 g₁ 1 g₁)
   simp only [wrappedSectorBlockRightLeft, wrappedSectorBlockLeftRight,
     show (Finset.univ : Finset (Multiplicative (ZMod 3))) = {1, g₁, g₂} from by decide,

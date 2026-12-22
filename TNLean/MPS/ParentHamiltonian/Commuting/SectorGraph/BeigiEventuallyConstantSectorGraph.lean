@@ -138,7 +138,7 @@ theorem cycleWeightSum_edgeWeight_eq (F : BeigiSectorGraphData A)
     letI : NeZero N := ⟨Nat.ne_of_gt hN⟩
     cycleWeightSum F.edgeWeight hN =
       ∑ c : F.OrderedCycle N,
-        ∏ n : Fin N, F.edgeWeight (c.1 n) (c.1 (n + 1)) := by
+        ∏ n : Fin N, F.edgeWeight (c.val n) (c.val (n + 1)) := by
   classical
   let : NeZero N := ⟨Nat.ne_of_gt hN⟩
   let weight : (Fin N → Fin F.sectorCount) → ℕ := fun k ↦
@@ -148,7 +148,7 @@ theorem cycleWeightSum_edgeWeight_eq (F : BeigiSectorGraphData A)
   unfold cycleWeightSum FiniteWeightedDigraph.cycleWeight
   simp_rw [next_eq_add_one hN]
   change ∑ k : Fin N → Fin F.sectorCount, weight k =
-    ∑ c : {k // cycle k}, weight c.1
+    ∑ c : {k // cycle k}, weight c.val
   calc
     ∑ k : Fin N → Fin F.sectorCount, weight k =
         ∑ k ∈ Finset.univ.filter cycle, weight k := by
@@ -161,7 +161,7 @@ theorem cycleWeightSum_edgeWeight_eq (F : BeigiSectorGraphData A)
       change (∏ m : Fin N, F.edgeWeight (k m) (k (m + 1))) = 0
       rw [Finset.prod_eq_zero (Finset.mem_univ n)]
       exact not_ne_iff.mp ((F.isEdge_iff_edgeWeight_ne_zero _ _).not.mp hn)
-    _ = ∑ c : {k // cycle k}, weight c.1 := by
+    _ = ∑ c : {k // cycle k}, weight c.val := by
       exact Finset.sum_subtype (Finset.univ.filter cycle) (by simp) weight
 
 /-- Eventual constancy of the actual parent-ground-space dimension implies
@@ -202,7 +202,7 @@ theorem groundSpace_hamiltonian_parentRingInteraction_finrank_eq_card_loop
     Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0) =
         ∑ c : F.OrderedCycle N,
           ∏ n : Fin N,
-            Module.finrank ℂ (F.edgeGroundSpace (c.1 n) (c.1 (n + 1))) :=
+            Module.finrank ℂ (F.edgeGroundSpace (c.val n) (c.val (n + 1))) :=
       F.groundSpace_hamiltonian_parentRingInteraction_finrank_eq (Nat.le_of_lt hN)
     _ = cycleWeightSum F.edgeWeight hNpos := by
       simpa only [edgeWeight] using (F.cycleWeightSum_edgeWeight_eq hNpos).symm

@@ -75,7 +75,7 @@ def zmodTwoFusionFamily : CompleteZipperFusionFamily (Fin 2) (Fin 2) where
     rw [hlhs, Finset.sum_eq_single (a + b)]
     · let h0 : Fin (if a + b = a + b then 1 else 0) := ⟨0, by simp⟩
       have huniq : ∀ μ : Fin (if a + b = a + b then 1 else 0), μ = h0 := fun μ ↦
-        Fin.ext (by have hlt : μ.1 < 1 := (by simpa using μ.isLt); simp only [h0]; omega)
+        Fin.ext (by have hlt : μ.val < 1 := (by simpa using μ.isLt); simp only [h0]; omega)
       rw [Finset.sum_eq_single h0 (fun μ _ hμ ↦ absurd (huniq μ) hμ)
         (fun h ↦ absurd (Finset.mem_univ _) h)]
       rw [Finset.sum_eq_single (a + b) (fun c _ hc ↦ by simp [hc.symm])
@@ -169,8 +169,7 @@ theorem zmodTwo_fullHopf_yet_not_haar :
     change (∑ j : Fin 2, (Matrix.of fun _ _ : Fin 1 ↦ if i + 0 = j then (1 : ℂ) else 0) *
       (Matrix.of fun _ _ : Fin 1 ↦ if k + 0 = j then (1 : ℂ) else 0)ᴴ).trace = _
     fin_cases i <;> fin_cases k <;>
-      simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
-        Fin.sum_univ_two]
+      simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply]
   have hComul1 : Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ) = 1 ⊗ₜ[ℂ] 1 :=
     PreBialgebraDual.pairTensorEquiv_injective_ext σ fun X Y ↦ by
       rw [PreBialgebraDual.pairTensorEquiv_comul, PreBialgebraDual.pairTensorEquiv_tmul,

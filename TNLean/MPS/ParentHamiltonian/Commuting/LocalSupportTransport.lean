@@ -67,7 +67,7 @@ theorem adjacent_parentRingInteraction_term_eq_zero_iff_mem_groundSpace_succ
     hA hL (v := WithLp.toLp 2 v)
   rw [mem_map_groundSpace_iff, Matrix.toLpLin_apply, Matrix.toLpLin_apply, WithLp.toLp_eq_zero,
     WithLp.toLp_eq_zero] at h
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact h
 
 omit [DecidableEq α] in
@@ -238,8 +238,9 @@ theorem cyclicRestrictₗ_three_parentRingInteraction_term_left
   have : NeZero N := ⟨by omega⟩
   ext σ
   simp only [cyclicRestrictₗ_apply]
-  rw [Matrix.toLin'_apply, parentRingInteraction_term_mulVec_apply_of_le A 2 N (by omega) i]
-  rw [Matrix.toLin'_apply,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, parentRingInteraction_term_mulVec_apply_of_le A
+    2 N (by omega) i]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     parentRingInteraction_term_mulVec_apply_of_le A 2 3 (by omega) (0 : Fin 3)]
   change parentInteraction A 2
       (fun ω => ψ (replaceWindow 2 (by omega) i
@@ -276,9 +277,9 @@ theorem cyclicRestrictₗ_three_parentRingInteraction_term_right
   have : NeZero N := ⟨by omega⟩
   ext σ
   simp only [cyclicRestrictₗ_apply]
-  rw [Matrix.toLin'_apply,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     parentRingInteraction_term_mulVec_apply_of_le A 2 N (by omega) (cyclicForwardSite i 1)]
-  rw [Matrix.toLin'_apply,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     parentRingInteraction_term_mulVec_apply_of_le A 2 3 (by omega) (1 : Fin 3)]
   change parentInteraction A 2
       (fun β => ψ (replaceWindow 2 (by omega) (cyclicForwardSite i 1)
@@ -384,7 +385,7 @@ theorem parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_on
   intro ψ
   funext σ
   have hcomm := LinearMap.congr_fun h₃ (cyclicRestrictₗ (by omega) 3 i σ ψ)
-  simp only [Module.End.mul_apply] at hcomm
+  simp only [mul_apply_eq_comp] at hcomm
   rw [← cyclicRestrictₗ_three_parentRingInteraction_term_right hN i σ ψ,
     ← cyclicRestrictₗ_three_parentRingInteraction_term_left hN i σ
       (Matrix.toLin' ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) ψ)] at hcomm
@@ -394,7 +395,7 @@ theorem parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_on
   have hvalue := congrFun hcomm (extractWindow 3 i σ)
   rw [cyclicRestrictₗ_three_extractWindow hN i σ,
     cyclicRestrictₗ_three_extractWindow hN i σ] at hvalue
-  simpa only [Module.End.mul_apply] using hvalue
+  simpa only [mul_apply_eq_comp] using hvalue
 
 /-! ### The parent interaction on the ring -/
 
@@ -409,7 +410,8 @@ private theorem withLpMap_cyclicRestrictₗ_three_parentRingInteraction_term_lef
   have : NeZero N := ⟨by omega⟩
   have h :=
     cyclicRestrictₗ_three_parentRingInteraction_term_left (A := A) hN i τ (WithLp.ofLp v)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply] at h
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply',
+    Matrix.mulVecLin_apply] at h
   simpa [LinearMap.withLpMap, Matrix.toLpLin_apply] using congrArg (WithLp.toLp 2) h
 
 private theorem withLpMap_cyclicRestrictₗ_three_parentRingInteraction_term_right
@@ -424,7 +426,8 @@ private theorem withLpMap_cyclicRestrictₗ_three_parentRingInteraction_term_rig
   have : NeZero N := ⟨by omega⟩
   have h :=
     cyclicRestrictₗ_three_parentRingInteraction_term_right (A := A) hN i τ (WithLp.ofLp v)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply] at h
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply',
+    Matrix.mulVecLin_apply] at h
   simpa [LinearMap.withLpMap, Matrix.toLpLin_apply] using congrArg (WithLp.toLp 2) h
 
 /-- A three-site anticommutator quadratic-form estimate for the adjacent range-two terms of the

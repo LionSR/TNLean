@@ -31,7 +31,7 @@ private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdg
 weighted open contraction. Source: SCP10, lines 2449–2486 and 2560–2581. -/
 theorem openRegionWeight_regularEdgeCharacterSite_eq_weighted
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
-    (R : Finset V) (u : Edge Γ → G) (e : Edge Γ) (he : e.1.1 ∈ R)
+    (R : Finset V) (u : Edge Γ → G) (e : Edge Γ) (he : e.val.1 ∈ R)
     (χ : G → ℂ) (p : G) (θ : RB (Γ := Γ) R → G) :
     openRegionWeight (groupBondTensor
         (regularEdgeCharacterSite (regularTwistedSite a u) e χ p)) R
@@ -46,19 +46,19 @@ theorem openRegionWeight_regularEdgeCharacterSite_eq_weighted
   intro η _
   split_ifs
   · have hf : ∀ w : {v : V // v ∈ R},
-        regularEdgeCharacterSite (regularTwistedSite a u) e χ p w.1
-          (fun f => η ⟨f.1,isRegionIncidentEdge_of_regionVertex R w f⟩) (σ w) =
-        (if w.1 = e.1.1 then χ (p * η ⟨e,Or.inl he⟩) else 1) *
-          regularTwistedSite a u w.1
-            (fun f => η ⟨f.1,isRegionIncidentEdge_of_regionVertex R w f⟩) (σ w) := by
+        regularEdgeCharacterSite (regularTwistedSite a u) e χ p w.val
+          (fun f => η ⟨f.val,isRegionIncidentEdge_of_regionVertex R w f⟩) (σ w) =
+        (if w.val = e.val.1 then χ (p * η ⟨e,Or.inl he⟩) else 1) *
+          regularTwistedSite a u w.val
+            (fun f => η ⟨f.val,isRegionIncidentEdge_of_regionVertex R w f⟩) (σ w) := by
       intro w
       unfold regularEdgeCharacterSite
       split_ifs <;> simp
     simp_rw [hf]
     rw [Finset.prod_mul_distrib]
-    have hi : ∀ w : {v : V // v ∈ R}, w.1 = e.1.1 ↔ w = ⟨e.1.1,he⟩ := by
+    have hi : ∀ w : {v : V // v ∈ R}, w.val = e.val.1 ↔ w = ⟨e.val.1,he⟩ := by
       intro w
-      exact (Subtype.ext_iff : w = ⟨e.1.1,he⟩ ↔ w.1 = e.1.1).symm
+      exact (Subtype.ext_iff : w = ⟨e.val.1,he⟩ ↔ w.val = e.val.1).symm
     simp_rw [hi]
     rw [Fintype.prod_ite_eq']
     rfl
@@ -70,11 +70,11 @@ private theorem prod_character_site
     (e : Edge Γ) (χ : G → ℂ) (p : G)
     (β : (v : V) → IncidentEdge Γ v → G) (σ : V → Fin d) :
     (∏ v, regularEdgeCharacterSite a e χ p v (β v) (σ v)) =
-      χ (p * β e.1.1 (regularEdgeTailLeg e)) * ∏ v, a v (β v) (σ v) := by
+      χ (p * β e.val.1 (regularEdgeTailLeg e)) * ∏ v, a v (β v) (σ v) := by
   classical
   have hf : ∀ v,
       regularEdgeCharacterSite a e χ p v (β v) (σ v) =
-        (if v = e.1.1 then χ (p * β e.1.1 (regularEdgeTailLeg e)) else 1) *
+        (if v = e.val.1 then χ (p * β e.val.1 (regularEdgeTailLeg e)) else 1) *
           a v (β v) (σ v) := by
     intro v
     unfold regularEdgeCharacterSite
@@ -104,7 +104,7 @@ theorem regularCorrelatedChargeState_apply
     (u : Edge Γ → G) (e₀ e₁ : Edge Γ) (χ : G → ℂ) (p k : G) (σ : V → Fin d) :
     regularCorrelatedChargeState a u e₀ e₁ χ p k σ =
       ∑ η : Edge Γ → G, χ (p * (η e₁)⁻¹ * k * η e₀) *
-        ∏ v, a v (regularTwistedLabels u v (fun f => η f.1)) (σ v) := by
+        ∏ v, a v (regularTwistedLabels u v (fun f => η f.val)) (σ v) := by
   classical
   simp only [regularCorrelatedChargeState, Finset.sum_apply,
     stateCoeff_groupBondTensor_eq_graphBondNetwork, graphBondNetwork]
@@ -122,7 +122,7 @@ lines 2505–2535 and 2560–2581; auxiliary linear contraction identity. -/
 theorem place_mulVec_regularCorrelatedChargeState
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (R : Finset V) (u : Edge Γ → G) (e₀ e₁ : Edge Γ)
-    (h₀ : e₀.1.1 ∈ R) (h₁ : e₁.1.1 ∉ R) (k : G)
+    (h₀ : e₀.val.1 ∈ R) (h₁ : e₁.val.1 ∉ R) (k : G)
     (W : Matrix ({v : V // v ∈ R} → Fin d) ({v : V // v ∈ R} → Fin d) ℂ)
     (hcols : ∀ (χ : G → ℂ) (p q : G) (θ : RB (Γ := Γ) R → G),
       W *ᵥ regularWeightedOpenRegionWeight a R u
@@ -163,7 +163,7 @@ theorem place_mulVec_regularCorrelatedChargeState
       apply openRegionWeight_groupBondTensor_congr_on
       intro v hv
       funext α s
-      have hne : v ≠ e₁.1.1 := fun h => h₁ (h ▸ hv)
+      have hne : v ≠ e₁.val.1 := fun h => h₁ (h ▸ hv)
       simp only [regularEdgeCharacterSite, hne, ↓reduceDIte]
     have hA := hin (fun t => χ (p * q⁻¹ * 1 * t))
     have hB := hin (fun t => χ (p * q⁻¹ * k⁻¹ * t))
@@ -175,7 +175,7 @@ theorem place_mulVec_regularCorrelatedChargeState
     simpa only [one_mul, mul_one] using hcols χ p q θ
   · intro v hv
     funext α s
-    have hne : v ≠ e₀.1.1 := fun h => hv (h.symm ▸ h₀)
+    have hne : v ≠ e₀.val.1 := fun h => hv (h.symm ▸ h₀)
     simp only [A,B,regularEdgeCharacterSite,hne,↓reduceDIte]
 
 end TNLean.PEPS

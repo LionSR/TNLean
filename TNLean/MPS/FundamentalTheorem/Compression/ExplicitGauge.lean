@@ -192,7 +192,7 @@ theorem remainder_eq_zero_of_offDiag (P : MultiBlockCompression B S C) (i : α)
 slot. -/
 theorem remainder_oneSlot [Subsingleton {s // s ∈ S}] (P : MultiBlockCompression B S C)
     (s₀ : {s // s ∈ S}) (i : α) :
-    P.remainder i = B i - P.right s₀ * C s₀.1 i * P.left s₀ := by
+    P.remainder i = B i - P.right s₀ * C s₀.val i * P.left s₀ := by
   rw [remainder, Finset.sum_eq_single_of_mem s₀ (Finset.mem_univ s₀)
     fun b _ hb => absurd (Subsingleton.elim b s₀) hb]
 
@@ -246,8 +246,8 @@ noncomputable def ofRing (ord : BlockIndex S z ≃ Fin (S.card + z))
     (Cg : ∀ s, α → Matrix (Fin (D s)) (Fin (D s)) R)
     (hC : ∀ s i, C s i = Matrix.complexOfRing f (Cg s i))
     (htri : ∀ (i : α) (x y : BlockSpace D S z), ord y.1 < ord x.1 → K i (τ x) (τ y) = 0)
-    (hmatched : ∀ (i : α) (s : {s // s ∈ S}) (p q : Fin (D s.1)),
-      K i (τ ⟨Sum.inl s, p⟩) (τ ⟨Sum.inl s, q⟩) = Cg s.1 i p q)
+    (hmatched : ∀ (i : α) (s : {s // s ∈ S}) (p q : Fin (D s.val)),
+      K i (τ ⟨Sum.inl s, p⟩) (τ ⟨Sum.inl s, q⟩) = Cg s.val i p q)
     (hunmatched : ∀ (i : α) (t : Fin z) (p q : Fin 1),
       K i (τ ⟨Sum.inr t, p⟩) (τ ⟨Sum.inr t, q⟩) = 0) :
     MultiBlockCompression B S C where
@@ -275,8 +275,8 @@ theorem remainder_ofRing {ord : BlockIndex S z ≃ Fin (S.card + z)}
     {Cg : ∀ s, α → Matrix (Fin (D s)) (Fin (D s)) R}
     {hC : ∀ s i, C s i = Matrix.complexOfRing f (Cg s i)}
     {htri : ∀ (i : α) (x y : BlockSpace D S z), ord y.1 < ord x.1 → K i (τ x) (τ y) = 0}
-    {hmatched : ∀ (i : α) (s : {s // s ∈ S}) (p q : Fin (D s.1)),
-      K i (τ ⟨Sum.inl s, p⟩) (τ ⟨Sum.inl s, q⟩) = Cg s.1 i p q}
+    {hmatched : ∀ (i : α) (s : {s // s ∈ S}) (p q : Fin (D s.val)),
+      K i (τ ⟨Sum.inl s, p⟩) (τ ⟨Sum.inl s, q⟩) = Cg s.val i p q}
     {hunmatched : ∀ (i : α) (t : Fin z) (p q : Fin 1),
       K i (τ ⟨Sum.inr t, p⟩) (τ ⟨Sum.inr t, q⟩) = 0}
     (hoff : ∀ (i : α) (x y : BlockSpace D S z), x.1 ≠ y.1 → K i (τ x) (τ y) = 0)
@@ -298,7 +298,7 @@ noncomputable def ofRingBlockDiagonal (ord : BlockIndex S z ≃ Fin (S.card + z)
     (hblk : ∀ i, conjMatrix gauge (B i) = Matrix.complexOfRing f (Matrix.blockDiagonal' (blk i)))
     (Cg : ∀ s, α → Matrix (Fin (D s)) (Fin (D s)) R)
     (hC : ∀ s i, C s i = Matrix.complexOfRing f (Cg s i))
-    (hmatched : ∀ (i : α) (s : {s // s ∈ S}), blk i (Sum.inl s) = Cg s.1 i)
+    (hmatched : ∀ (i : α) (s : {s // s ∈ S}), blk i (Sum.inl s) = Cg s.val i)
     (hunmatched : ∀ (i : α) (t : Fin z), blk i (Sum.inr t) = 0) :
     MultiBlockCompression B S C :=
   ofRing f ord τ gauge (fun i => (Matrix.blockDiagonal' (blk i)).submatrix τ.symm τ.symm)
@@ -315,7 +315,7 @@ theorem remainder_ofRingBlockDiagonal {ord : BlockIndex S z ≃ Fin (S.card + z)
     {hblk : ∀ i, conjMatrix gauge (B i) = Matrix.complexOfRing f (Matrix.blockDiagonal' (blk i))}
     {Cg : ∀ s, α → Matrix (Fin (D s)) (Fin (D s)) R}
     {hC : ∀ s i, C s i = Matrix.complexOfRing f (Cg s i)}
-    {hmatched : ∀ (i : α) (s : {s // s ∈ S}), blk i (Sum.inl s) = Cg s.1 i}
+    {hmatched : ∀ (i : α) (s : {s // s ∈ S}), blk i (Sum.inl s) = Cg s.val i}
     {hunmatched : ∀ (i : α) (t : Fin z), blk i (Sum.inr t) = 0} (i : α) :
     (ofRingBlockDiagonal f ord τ gauge blk hblk Cg hC hmatched hunmatched).remainder i = 0 :=
   remainder_ofRing (fun i x y hxy => by simp [Matrix.blockDiagonal'_apply_ne _ _ _ hxy]) i
@@ -352,7 +352,7 @@ def unitOrd (z : ℕ) : BlockIndex oneSlot z ≃ Fin (oneSlot.card + z) where
   right_inv k := by
     refine Fin.addCases (fun i => ?_) (fun t => ?_) k
     · simp only [Fin.addCases_left, Sum.elim_inl]
-      exact congrArg (Fin.castAdd z) (Fin.ext (by have hi : (i : ℕ) < 1 := i.2; simp; omega))
+      exact congrArg (Fin.castAdd z) (Fin.ext (by have hi : (i : ℕ) < 1 := i.isLt; simp; omega))
     · simp only [Fin.addCases_right, Sum.elim_inr]
 
 /-- The bond coordinates of a compression with one target of bond dimension `n`: the `n`

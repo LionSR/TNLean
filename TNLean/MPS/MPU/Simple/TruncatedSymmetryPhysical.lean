@@ -417,7 +417,7 @@ theorem GroupFamily.IsRepresentation.exists_complementary_physicalTruncatedSymme
         Sadj.truncatedSymmetry_virtualUnitaryGauge huAdj T m]; congr 2
   refine hWrap (hF.bondDim_inv F g) (F.tensor g⁻¹) ?_ hrinv
   have hTT : TM * TMᴴ = 1 := by
-    simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp T.2
+    simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp T.property
   have hInvFlat : inverseFlattening F hF g = V := funext fun ⟨i, j⟩ ↦ by
     dsimp only [V]
     rw [virtualSandwich_apply, hF.physicalAdjointTensor_eq_daggerInverseGauge F hcanonical g _,

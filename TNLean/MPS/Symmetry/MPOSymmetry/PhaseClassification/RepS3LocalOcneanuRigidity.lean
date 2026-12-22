@@ -37,7 +37,8 @@ namespace MPSTensor.MPOSymmetry
 /-! ### Exact rational `Rep(S₃)` `F`-symbols and canonical `L`-symbol -/
 section RepS3Defs
 
-private def repS3FSymbolNum (a b c e v f : Fin 3) : ℤ :=
+/-- Integer numerator table (`2 · F`) of `repS3FSymbols`. -/
+def repS3FInt (a b c e v f : Fin 3) : ℤ :=
   match a.val, b.val, c.val, e.val, v.val, f.val with
   | 1, 1, 1, 1, 0, 0 | 1, 1, 1, 1, 0, 1 | 1, 1, 1, 1, 2, 0 => 1
   | 1, 1, 1, 1, 0, 2 | 1, 1, 1, 1, 2, 1 | 1, 1, 1, 1, 2, 2 => -1
@@ -50,7 +51,7 @@ private def repS3FSymbolNum (a b c e v f : Fin 3) : ℤ :=
 with `F^{π,π,π}_π` in `½ℤ` and all other allowed entries in `{±1}`.
 Source: GLM23, `arXiv:2203.12563v3`, §`sec:examples` (`Rep(S₃)`, lines 1933–1941). -/
 def repS3FSymbols : FusionFSymbols repS3Fusion :=
-  fun a b c e q t ↦ (repS3FSymbolNum a b c e q.1 t.1 : ℂ) / 2
+  fun a b c e q t ↦ (repS3FInt a b c e q.1 t.1 : ℂ) / 2
 
 private def repS3CanInt (a b : Fin 3) (i j : ℕ) (c : Fin 3) (k : ℕ) : ℤ :=
   match a.val, b.val, c.val, i, j, k with
@@ -88,7 +89,7 @@ private def repS3PentLHSInt (a b c e f : Fin 3) (i j k l' : Fin 2) : ℤ :=
   let t (v : Fin 3) (n : Fin 2) : ℤ :=
     if decide (n.val < repS3M v) && (repS3FusionB a b v && repS3FusionB v c e) then
       repS3CanInt a b i.val j.val v n.val * repS3CanInt v c n.val k.val e l'.val *
-        repS3FSymbolNum a b c e v f else 0
+        repS3FInt a b c e v f else 0
   (t 0 0 + t 0 1) + (t 1 0 + t 1 1) + (t 2 0 + t 2 1)
 private def repS3PentRHSInt (a b c e f : Fin 3) (i j k l' : Fin 2) : ℤ :=
   let t (l : Fin 2) : ℤ := if decide (l.val < repS3M f) then
@@ -218,7 +219,7 @@ theorem singleBlockCoupledPentagon_repS3Canonical :
   intro a b c e f i j k l' μ ν
   let g (v : Fin 3) (nv : ℕ) :=
     repS3CanInt a b i.val j.val v nv * repS3CanInt v c nv k.val e l'.val *
-      repS3FSymbolNum a b c e v f
+      repS3FInt a b c e v f
   have hLHS : (∑ v : Fin 3, ∑ n : Fin (repS3M v), ∑ η : Fin (repS3Fusion a b v),
       ∑ χ' : Fin (repS3Fusion v c e), repS3CanonicalLSymbol a b ⟨0, i, j⟩ ⟨v, n, η⟩ *
         repS3CanonicalLSymbol v c ⟨0, n, k⟩ ⟨e, l', χ'⟩ *
@@ -319,7 +320,7 @@ private def mkRepS3Gauge (g0 : GL (Fin 1) ℂ) (g1 : GL (Fin 2) ℂ) (g2 : GL (F
 private theorem repS3_pent_at {L : SingleBlockLSymbols repS3Fusion ![1, 2, 1]}
     (hPent : SingleBlockCoupledPentagon repS3FSymbols L) (a b c e f v : Fin 3)
     (i : Fin (repS3M a)) (j : Fin (repS3M b)) (k : Fin (repS3M c)) (l' : Fin (repS3M e))
-    (s : ℤ) (hF : repS3FSymbolNum a b c e v f = 2 * s := by decide)
+    (s : ℤ) (hF : repS3FInt a b c e v f = 2 * s := by decide)
     (hbc : 0 < repS3Fusion b c f := by decide) (haf : 0 < repS3Fusion a f e := by decide)
     (hab : 0 < repS3Fusion a b v := by decide) (hvc : 0 < repS3Fusion v c e := by decide)
     (huniq : ∀ v' : Fin 3, v' ≠ v →
@@ -330,7 +331,7 @@ private theorem repS3_pent_at {L : SingleBlockLSymbols repS3Fusion ![1, 2, 1]}
       L a f ⟨0, i, l⟩ ⟨e, l', ⟨0, haf⟩⟩ := by
   have h := hPent a b c e f i j k l' ⟨0, hbc⟩ ⟨0, haf⟩
   rw [Finset.sum_eq_single v] at h
-  · have hF' : (repS3FSymbolNum a b c e v f : ℂ) / 2 = (s : ℂ) := by rw [hF]; push_cast; ring
+  · have hF' : (repS3FInt a b c e v f : ℂ) / 2 = (s : ℂ) := by rw [hF]; push_cast; ring
     rw [← h, ← hF', Finset.sum_mul]; refine Finset.sum_congr rfl fun n _ ↦ ?_
     rw [sum_fin_fusion_pos a b v hab, sum_fin_fusion_pos v c e hvc]; rfl
   · intro v' _ hv'; refine Finset.sum_eq_zero fun _ _ ↦ ?_
@@ -764,13 +765,13 @@ theorem exists_singleBlockLSymbolGaugeEquiv_repS3Canonical
           L₃ 1 1 ⟨0, n, i1 k⟩ ⟨1, i1 l', χ'⟩ *
           repS3FSymbols 1 1 1 1 ⟨1, η, χ'⟩ ⟨1, f0 1 1 1, f0 1 1 1⟩) = 0 :=
       Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        change _ * ((repS3FSymbolNum 1 1 1 1 1 1 : ℂ) / 2) = 0
-        rw [show repS3FSymbolNum 1 1 1 1 1 1 = 0 from rfl, Int.cast_zero, zero_div, mul_zero]
+        change _ * ((repS3FInt 1 1 1 1 1 1 : ℂ) / 2) = 0
+        rw [show repS3FInt 1 1 1 1 1 1 = 0 from rfl, Int.cast_zero, zero_div, mul_zero]
     rw [hv1, add_zero, show repS3FSymbols 1 1 1 1 ⟨0, f0 1 1 0, f0 0 1 1⟩
         ⟨1, f0 1 1 1, f0 1 1 1⟩ = 1 / 2 by
-          change (repS3FSymbolNum 1 1 1 1 0 1 : ℂ) / 2 = _; norm_num [repS3FSymbolNum],
+          change (repS3FInt 1 1 1 1 0 1 : ℂ) / 2 = _; norm_num [repS3FInt],
       show repS3FSymbols 1 1 1 1 ⟨2, f0 1 1 2, f0 2 1 1⟩ ⟨1, f0 1 1 1, f0 1 1 1⟩ = -(1 / 2) by
-        change (repS3FSymbolNum 1 1 1 1 2 1 : ℂ) / 2 = _; norm_num [repS3FSymbolNum]] at h
+        change (repS3FInt 1 1 1 1 2 1 : ℂ) / 2 = _; norm_num [repS3FInt]] at h
     have hkl : (i1 k = i1 l') ↔ (k = l') := ⟨fun e ↦ Fin.ext (congrArg Fin.val e), congrArg i1⟩
     simp only [hkl] at h; exact h
   have hb01 : repS3B0 L₃ 0 1 = t₀ * t₁ := by

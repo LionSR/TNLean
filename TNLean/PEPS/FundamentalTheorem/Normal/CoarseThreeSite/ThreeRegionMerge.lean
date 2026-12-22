@@ -138,9 +138,9 @@ omit [DecidableEq V] in
 theorem redProd_triMerge (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (ζr ζb ζc : VirtualConfig A)
     (σr : RegionPhysicalConfig (V := V) (d := d) F.frame.red) :
-    (∏ w : {w : V // w ∈ F.frame.red}, A.component w.1 (fun ie => ζr ie.1) (σr w)) =
+    (∏ w : {w : V // w ∈ F.frame.red}, A.component w.val (fun ie => ζr ie.val) (σr w)) =
       ∏ w : {w : V // w ∈ F.frame.red},
-        A.component w.1 (fun ie => triMerge F ζr ζb ζc ie.1) (σr w) :=
+        A.component w.val (fun ie => triMerge F ζr ζb ζc ie.val) (σr w) :=
   regionProd_eq_merge A F.frame.red σr (ζr, regionMerge A F.frame.blue (ζb, ζc))
 
 /-- The blue vertex product reads the merge unchanged: a blue-incident edge that is
@@ -148,9 +148,9 @@ also red-incident is a red-to-blue crossing edge, where the agreement coincides.
 theorem blueProd_triMerge (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (hP : F.frame.IsPartition) {ζr ζb ζc : VirtualConfig A} (h : TripleAgrees F ζr ζb ζc)
     (σb : RegionPhysicalConfig (V := V) (d := d) F.frame.blue) :
-    (∏ w : {w : V // w ∈ F.frame.blue}, A.component w.1 (fun ie => ζb ie.1) (σb w)) =
+    (∏ w : {w : V // w ∈ F.frame.blue}, A.component w.val (fun ie => ζb ie.val) (σb w)) =
       ∏ w : {w : V // w ∈ F.frame.blue},
-        A.component w.1 (fun ie => triMerge F ζr ζb ζc ie.1) (σb w) :=
+        A.component w.val (fun ie => triMerge F ζr ζb ζc ie.val) (σb w) :=
   (regionProd_eq_merge A F.frame.blue σb (ζb, ζc)).trans
     (regionProd_p2_eq_merge_of_incident_agree A F.frame.red F.frame.blue σb
       (ζr, regionMerge A F.frame.blue (ζb, ζc)) fun _e hr hb =>
@@ -164,9 +164,9 @@ respective agreements coincide. -/
 theorem complProd_triMerge (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (hP : F.frame.IsPartition) {ζr ζb ζc : VirtualConfig A} (h : TripleAgrees F ζr ζb ζc)
     (σc : RegionPhysicalConfig (V := V) (d := d) F.frame.complement) :
-    (∏ w : {w : V // w ∈ F.frame.complement}, A.component w.1 (fun ie => ζc ie.1) (σc w)) =
+    (∏ w : {w : V // w ∈ F.frame.complement}, A.component w.val (fun ie => ζc ie.val) (σc w)) =
       ∏ w : {w : V // w ∈ F.frame.complement},
-        A.component w.1 (fun ie => triMerge F ζr ζb ζc ie.1) (σc w) :=
+        A.component w.val (fun ie => triMerge F ζr ζb ζc ie.val) (σc w) :=
   (regionProd_p2_eq_merge_of_incident_agree A F.frame.blue F.frame.complement σc (ζb, ζc)
     fun _e hb hc => h.bc F (isCrossing_bc_of_incident F hP hb hc)).trans
     (regionProd_p2_eq_merge_of_incident_agree A F.frame.red F.frame.complement σc
@@ -200,7 +200,7 @@ def assembleTri (F : CoherentCoarseBlockingFrame (G := G) (d := d) A) (hP : F.fr
     (σb : RegionPhysicalConfig (V := V) (d := d) F.frame.blue)
     (σc : RegionPhysicalConfig (V := V) (d := d) F.frame.complement)
     (w : {w : V // w ∈ F.frame.red}) :
-    assembleTri F hP σr σb σc w.1 = σr w := by rw [assembleTri, dite_eq_left w.2]
+    assembleTri F hP σr σb σc w.val = σr w := by rw [assembleTri, dite_eq_left w.property]
 
 @[simp] theorem assembleTri_blue (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (hP : F.frame.IsPartition)
@@ -208,10 +208,10 @@ def assembleTri (F : CoherentCoarseBlockingFrame (G := G) (d := d) A) (hP : F.fr
     (σb : RegionPhysicalConfig (V := V) (d := d) F.frame.blue)
     (σc : RegionPhysicalConfig (V := V) (d := d) F.frame.complement)
     (w : {w : V // w ∈ F.frame.blue}) :
-    assembleTri F hP σr σb σc w.1 = σb w := by
-  have hnr : w.1 ∉ F.frame.red := fun hr =>
-    (Finset.disjoint_left.mp hP.red_disjoint_blue) hr w.2
-  rw [assembleTri, dite_eq_right hnr, dite_eq_left w.2]
+    assembleTri F hP σr σb σc w.val = σb w := by
+  have hnr : w.val ∉ F.frame.red := fun hr =>
+    (Finset.disjoint_left.mp hP.red_disjoint_blue) hr w.property
+  rw [assembleTri, dite_eq_right hnr, dite_eq_left w.property]
 
 @[simp] theorem assembleTri_compl (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (hP : F.frame.IsPartition)
@@ -219,11 +219,11 @@ def assembleTri (F : CoherentCoarseBlockingFrame (G := G) (d := d) A) (hP : F.fr
     (σb : RegionPhysicalConfig (V := V) (d := d) F.frame.blue)
     (σc : RegionPhysicalConfig (V := V) (d := d) F.frame.complement)
     (w : {w : V // w ∈ F.frame.complement}) :
-    assembleTri F hP σr σb σc w.1 = σc w := by
-  have hnr : w.1 ∉ F.frame.red := fun hr =>
-    (Finset.disjoint_left.mp hP.red_disjoint_complement) hr w.2
-  have hnb : w.1 ∉ F.frame.blue := fun hb =>
-    (Finset.disjoint_left.mp hP.blue_disjoint_complement) hb w.2
+    assembleTri F hP σr σb σc w.val = σc w := by
+  have hnr : w.val ∉ F.frame.red := fun hr =>
+    (Finset.disjoint_left.mp hP.red_disjoint_complement) hr w.property
+  have hnb : w.val ∉ F.frame.blue := fun hb =>
+    (Finset.disjoint_left.mp hP.blue_disjoint_complement) hb w.property
   rw [assembleTri, dite_eq_right hnr, dite_eq_right hnb]
 
 /-- The global vertex product of the assembled physical configuration splits as the
@@ -234,11 +234,11 @@ theorem prod_assembleTri_split (F : CoherentCoarseBlockingFrame (G := G) (d := d
     (σr : RegionPhysicalConfig (V := V) (d := d) F.frame.red)
     (σb : RegionPhysicalConfig (V := V) (d := d) F.frame.blue)
     (σc : RegionPhysicalConfig (V := V) (d := d) F.frame.complement) (η : VirtualConfig A) :
-    (∏ v : V, A.component v (fun ie => η ie.1) (assembleTri F hP σr σb σc v)) =
-      (∏ w : {w : V // w ∈ F.frame.red}, A.component w.1 (fun ie => η ie.1) (σr w)) *
-        (∏ w : {w : V // w ∈ F.frame.blue}, A.component w.1 (fun ie => η ie.1) (σb w)) *
+    (∏ v : V, A.component v (fun ie => η ie.val) (assembleTri F hP σr σb σc v)) =
+      (∏ w : {w : V // w ∈ F.frame.red}, A.component w.val (fun ie => η ie.val) (σr w)) *
+        (∏ w : {w : V // w ∈ F.frame.blue}, A.component w.val (fun ie => η ie.val) (σb w)) *
         (∏ w : {w : V // w ∈ F.frame.complement},
-          A.component w.1 (fun ie => η ie.1) (σc w)) := by
+          A.component w.val (fun ie => η ie.val) (σc w)) := by
   classical
   rw [show (Finset.univ : Finset V) = F.frame.red ∪ F.frame.blue ∪ F.frame.complement from
       hP.cover_univ.symm,
@@ -249,13 +249,13 @@ theorem prod_assembleTri_split (F : CoherentCoarseBlockingFrame (G := G) (d := d
   congr 1
   · congr 1
     · rw [Finset.prod_subtype F.frame.red (fun x => Iff.rfl)
-        (fun v => A.component v (fun ie => η ie.1) (assembleTri F hP σr σb σc v))]
+        (fun v => A.component v (fun ie => η ie.val) (assembleTri F hP σr σb σc v))]
       exact Finset.prod_congr rfl (fun w _ => by rw [assembleTri_red])
     · rw [Finset.prod_subtype F.frame.blue (fun x => Iff.rfl)
-        (fun v => A.component v (fun ie => η ie.1) (assembleTri F hP σr σb σc v))]
+        (fun v => A.component v (fun ie => η ie.val) (assembleTri F hP σr σb σc v))]
       exact Finset.prod_congr rfl (fun w _ => by rw [assembleTri_blue])
   · rw [Finset.prod_subtype F.frame.complement (fun x => Iff.rfl)
-      (fun v => A.component v (fun ie => η ie.1) (assembleTri F hP σr σb σc v))]
+      (fun v => A.component v (fun ie => η ie.val) (assembleTri F hP σr σb σc v))]
     exact Finset.prod_congr rfl (fun w _ => by rw [assembleTri_compl])
 
 /-- The merged summand at a global virtual configuration: the product of the three
@@ -264,9 +264,9 @@ noncomputable def triMergedSummand (F : CoherentCoarseBlockingFrame (G := G) (d 
     (σr : RegionPhysicalConfig (V := V) (d := d) F.frame.red)
     (σb : RegionPhysicalConfig (V := V) (d := d) F.frame.blue)
     (σc : RegionPhysicalConfig (V := V) (d := d) F.frame.complement) (η : VirtualConfig A) : ℂ :=
-  (∏ w : {w : V // w ∈ F.frame.red}, A.component w.1 (fun ie => η ie.1) (σr w)) *
-    (∏ w : {w : V // w ∈ F.frame.blue}, A.component w.1 (fun ie => η ie.1) (σb w)) *
-    (∏ w : {w : V // w ∈ F.frame.complement}, A.component w.1 (fun ie => η ie.1) (σc w))
+  (∏ w : {w : V // w ∈ F.frame.red}, A.component w.val (fun ie => η ie.val) (σr w)) *
+    (∏ w : {w : V // w ∈ F.frame.blue}, A.component w.val (fun ie => η ie.val) (σb w)) *
+    (∏ w : {w : V // w ∈ F.frame.complement}, A.component w.val (fun ie => η ie.val) (σc w))
 
 /-- The sum of the merged summands over all global virtual configurations is the
 closed-state coefficient of the assembled physical configuration. -/
@@ -303,25 +303,25 @@ theorem complIncident_of_not_red_not_blue (F : CoherentCoarseBlockingFrame (G :=
     (hr : ¬ ManyBody.IsRegionIncidentEdge (G := G) F.frame.red e)
     (hb : ¬ ManyBody.IsRegionIncidentEdge (G := G) F.frame.blue e) :
     ManyBody.IsRegionIncidentEdge (G := G) F.frame.complement e := by
-  have h1nr : e.1.1 ∉ F.frame.red := fun h => hr (Or.inl h)
-  have h1nb : e.1.1 ∉ F.frame.blue := fun h => hb (Or.inl h)
+  have h1nr : e.val.1 ∉ F.frame.red := fun h => hr (Or.inl h)
+  have h1nb : e.val.1 ∉ F.frame.blue := fun h => hb (Or.inl h)
   exact Or.inl (hP.mem_complement_of_notMem h1nr h1nb)
 
 /-- The free virtual indices of an agreeing triple in a fiber: each configuration's
 values on the edges not incident to its own region. -/
 abbrev FreeLegs (F : CoherentCoarseBlockingFrame (G := G) (d := d) A) : Type _ :=
   ((e : {e : Edge G // ¬ ManyBody.IsRegionIncidentEdge (G := G) F.frame.red e}) →
-    Fin (A.bondDim e.1)) ×
+    Fin (A.bondDim e.val)) ×
   ((e : {e : Edge G // ¬ ManyBody.IsRegionIncidentEdge (G := G) F.frame.blue e}) →
-    Fin (A.bondDim e.1)) ×
+    Fin (A.bondDim e.val)) ×
   ((e : {e : Edge G // ¬ ManyBody.IsRegionIncidentEdge (G := G) F.frame.complement e}) →
-    Fin (A.bondDim e.1))
+    Fin (A.bondDim e.val))
 
 /-- The free virtual indices read off a triple: each configuration restricted to the
 edges not incident to its own region. -/
 noncomputable def triFiberLegs (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (p : VirtualConfig A × VirtualConfig A × VirtualConfig A) : FreeLegs F :=
-  (fun e => p.1 e.1, fun e => p.2.1 e.1, fun e => p.2.2 e.1)
+  (fun e => p.1 e.val, fun e => p.2.1 e.val, fun e => p.2.2 e.val)
 
 /-- Reconstruct a fiber triple from its free virtual indices and the merged
 configuration: each configuration reads the merge on its region-incident edges and the
@@ -381,24 +381,24 @@ theorem triFiber_card (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
     · funext g
       simp only [crossingLabel, triFiberTriple]
-      have hr : ManyBody.IsRegionIncidentEdge (G := G) F.frame.red g.1 :=
-        ManyBody.isRegionBoundaryEdge_touches (G := G) F.frame.red g.2.1
-      have hb : ManyBody.IsRegionIncidentEdge (G := G) F.frame.blue g.1 :=
-        ManyBody.isRegionBoundaryEdge_touches (G := G) F.frame.blue g.2.2
+      have hr : ManyBody.IsRegionIncidentEdge (G := G) F.frame.red g.val :=
+        ManyBody.isRegionBoundaryEdge_touches (G := G) F.frame.red g.property.1
+      have hb : ManyBody.IsRegionIncidentEdge (G := G) F.frame.blue g.val :=
+        ManyBody.isRegionBoundaryEdge_touches (G := G) F.frame.blue g.property.2
       rw [dite_eq_left hr, dite_eq_left hb]
     · funext g
       simp only [crossingLabel, triFiberTriple]
-      have hr : ManyBody.IsRegionIncidentEdge (G := G) F.frame.red g.1 :=
-        ManyBody.isRegionBoundaryEdge_touches (G := G) F.frame.red g.2.1
-      have hc : ManyBody.IsRegionIncidentEdge (G := G) F.frame.complement g.1 :=
-        ManyBody.isRegionBoundaryEdge_touches (G := G) F.frame.complement g.2.2
+      have hr : ManyBody.IsRegionIncidentEdge (G := G) F.frame.red g.val :=
+        ManyBody.isRegionBoundaryEdge_touches (G := G) F.frame.red g.property.1
+      have hc : ManyBody.IsRegionIncidentEdge (G := G) F.frame.complement g.val :=
+        ManyBody.isRegionBoundaryEdge_touches (G := G) F.frame.complement g.property.2
       rw [dite_eq_left hr, dite_eq_left hc]
     · funext g
       simp only [crossingLabel, triFiberTriple]
-      have hb : ManyBody.IsRegionIncidentEdge (G := G) F.frame.blue g.1 :=
-        ManyBody.isRegionBoundaryEdge_touches (G := G) F.frame.blue g.2.1
-      have hc : ManyBody.IsRegionIncidentEdge (G := G) F.frame.complement g.1 :=
-        ManyBody.isRegionBoundaryEdge_touches (G := G) F.frame.complement g.2.2
+      have hb : ManyBody.IsRegionIncidentEdge (G := G) F.frame.blue g.val :=
+        ManyBody.isRegionBoundaryEdge_touches (G := G) F.frame.blue g.property.1
+      have hc : ManyBody.IsRegionIncidentEdge (G := G) F.frame.complement g.val :=
+        ManyBody.isRegionBoundaryEdge_touches (G := G) F.frame.complement g.property.2
       rw [dite_eq_left hb, dite_eq_left hc]
     · funext e
       simp only [triMerge, triFiberTriple]
@@ -458,9 +458,9 @@ theorem triFiber_card (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     intro legs _
     obtain ⟨lr, lb, lc⟩ := legs
     refine Prod.ext ?_ (Prod.ext ?_ ?_)
-    · funext e; simp only [triFiberLegs, triFiberTriple]; rw [dite_eq_right e.2]
-    · funext e; simp only [triFiberLegs, triFiberTriple]; rw [dite_eq_right e.2]
-    · funext e; simp only [triFiberLegs, triFiberTriple]; rw [dite_eq_right e.2]
+    · funext e; simp only [triFiberLegs, triFiberTriple]; rw [dite_eq_right e.property]
+    · funext e; simp only [triFiberLegs, triFiberTriple]; rw [dite_eq_right e.property]
+    · funext e; simp only [triFiberLegs, triFiberTriple]; rw [dite_eq_right e.property]
 
 /-! ### The three-region merge collapse
 
@@ -477,10 +477,10 @@ theorem agreeing_summand_eq (F : CoherentCoarseBlockingFrame (G := G) (d := d) A
     (σb : RegionPhysicalConfig (V := V) (d := d) F.frame.blue)
     (σc : RegionPhysicalConfig (V := V) (d := d) F.frame.complement)
     {ζr ζb ζc : VirtualConfig A} (h : TripleAgrees F ζr ζb ζc) :
-    (∏ w : {w : V // w ∈ F.frame.red}, A.component w.1 (fun ie => ζr ie.1) (σr w)) *
-        (∏ w : {w : V // w ∈ F.frame.blue}, A.component w.1 (fun ie => ζb ie.1) (σb w)) *
+    (∏ w : {w : V // w ∈ F.frame.red}, A.component w.val (fun ie => ζr ie.val) (σr w)) *
+        (∏ w : {w : V // w ∈ F.frame.blue}, A.component w.val (fun ie => ζb ie.val) (σb w)) *
         (∏ w : {w : V // w ∈ F.frame.complement},
-          A.component w.1 (fun ie => ζc ie.1) (σc w)) =
+          A.component w.val (fun ie => ζc ie.val) (σc w)) =
       triMergedSummand F σr σb σc (triMerge F ζr ζb ζc) := by
   rw [triMergedSummand, ← redProd_triMerge F ζr ζb ζc σr,
     ← blueProd_triMerge F hP h σb, ← complProd_triMerge F hP h σc]
@@ -502,11 +502,11 @@ theorem agreeingTripleSum_collapse (F : CoherentCoarseBlockingFrame (G := G) (d 
     (∑ t ∈ (Finset.univ : Finset (VirtualConfig A × VirtualConfig A × VirtualConfig A)).filter
         (fun t => TripleAgrees F t.1 t.2.1 t.2.2),
       (∏ w : {w : V // w ∈ F.frame.red},
-          A.component w.1 (fun ie => t.1 ie.1) (σr w)) *
+          A.component w.val (fun ie => t.1 ie.val) (σr w)) *
         (∏ w : {w : V // w ∈ F.frame.blue},
-          A.component w.1 (fun ie => t.2.1 ie.1) (σb w)) *
+          A.component w.val (fun ie => t.2.1 ie.val) (σb w)) *
         (∏ w : {w : V // w ∈ F.frame.complement},
-          A.component w.1 (fun ie => t.2.2 ie.1) (σc w))) =
+          A.component w.val (fun ie => t.2.2 ie.val) (σc w))) =
       (regionNonIncidentBondProd A F.frame.red * regionNonIncidentBondProd A F.frame.blue *
           regionNonIncidentBondProd A F.frame.complement) •
         stateCoeff A (assembleTri F hP σr σb σc) := by

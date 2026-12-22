@@ -178,7 +178,7 @@ theorem regionOutsideUnion_eq_regionComplement_union [Fintype V]
 /-- The left-only and overlap regions reconstruct the left region. -/
 theorem regionOnlyLeft_union_overlap (A B : Finset V) :
     regionOnlyLeft A B ∪ regionOverlap A B = A := by
-  simpa [regionOnlyLeft, regionOverlap] using Finset.sdiff_union_inter A B
+  simp [regionOnlyLeft, regionOverlap]
 
 /-- The overlap and right-only regions reconstruct the right region. -/
 theorem regionOverlap_union_onlyRight (A B : Finset V) :
@@ -193,7 +193,7 @@ theorem regionThreePart_union (A B : Finset V) :
     regionOnlyLeft A B ∪ regionOverlap A B ∪ regionOnlyRight A B =
         A ∪ regionOnlyRight A B := by rw [regionOnlyLeft_union_overlap]
     _ = A ∪ B := by
-      simp [regionOnlyRight, Finset.union_sdiff_self_eq_union]
+      simp [regionOnlyRight]
 
 /-- The four regions form a decomposition of the whole finite vertex set. -/
 theorem regionFourPart_union [Fintype V] (A B : Finset V) :
@@ -705,10 +705,10 @@ variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 omit [Fintype V] [DecidableRel Γ.Adj] in
 /-- An edge attached to a vertex of the region touches that region. -/
 theorem isRegionIncidentEdge_of_regionVertex (R : Finset V) (w : {w : V // w ∈ R})
-    (e : IncidentEdge Γ w.1) : ManyBody.IsRegionIncidentEdge R e.1 := by
-  rcases e.2 with h | h
-  · exact Or.inl (by rw [h]; exact w.2)
-  · exact Or.inr (by rw [h]; exact w.2)
+    (e : IncidentEdge Γ w.val) : ManyBody.IsRegionIncidentEdge R e.val := by
+  rcases e.property with h | h
+  · exact Or.inl (by rw [h]; exact w.property)
+  · exact Or.inr (by rw [h]; exact w.property)
 
 end RegionEdges
 
@@ -739,7 +739,7 @@ theorem isRegionBoundaryEdge_compl_iff (R : Finset V) (f : Edge G) :
 def regionBoundaryEdgeToCompl (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) :
     {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) (Finset.univ \ R) f} :=
-  ⟨f.1, (isRegionBoundaryEdge_compl_iff (G := G) R f.1).mpr f.2⟩
+  ⟨f.val, (isRegionBoundaryEdge_compl_iff (G := G) R f.val).mpr f.property⟩
 
 /-- The boundary edges of `R` and of its complement `univ \ R` are the same
 edges. -/
@@ -751,7 +751,7 @@ def regionBoundaryEdgeComplEquiv (R : Finset V) :
 omit [DecidableRel G.Adj] in
 @[simp] theorem regionBoundaryEdgeComplEquiv_symm_apply_coe (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) (Finset.univ \ R) f}) :
-    (((regionBoundaryEdgeComplEquiv (G := G) R).symm f) : Edge G) = f.1 := rfl
+    (((regionBoundaryEdgeComplEquiv (G := G) R).symm f) : Edge G) = f.val := rfl
 
 end RegionComplementEdges
 
@@ -815,22 +815,24 @@ private theorem adj_inf_sup_of_mem_edgeSet (e : Sym2 V) (he : e ∈ Γ.edgeSet) 
 /-- Ordered endpoint pairs and Mathlib's unordered graph edges describe the
 same edges. The inverse sorts the two endpoints. -/
 def orderedEdgeEquivEdgeSet : Edge Γ ≃ Γ.edgeSet where
-  toFun e := ⟨s(e.1.1, e.1.2), e.2.2⟩
-  invFun e := ⟨(e.1.inf, e.1.sup),
-    lt_of_le_of_ne (Sym2.inf_le_sup e.1)
-      (Γ.ne_of_adj (adj_inf_sup_of_mem_edgeSet e.1 e.2)),
-    adj_inf_sup_of_mem_edgeSet e.1 e.2⟩
+  toFun e := ⟨s(e.val.1, e.val.2), e.property.2⟩
+  invFun e := ⟨(e.val.inf, e.val.sup),
+    lt_of_le_of_ne (Sym2.inf_le_sup e.val)
+      (Γ.ne_of_adj (adj_inf_sup_of_mem_edgeSet e.val e.property)),
+    adj_inf_sup_of_mem_edgeSet e.val e.property⟩
   left_inv e := by
     apply Subtype.ext
-    simp [e.2.1.le]
-  right_inv e := Subtype.ext (Sym2.sortEquiv.left_inv e.1)
+    simp [e.property.1.le]
+  right_inv e := Subtype.ext (Sym2.sortEquiv.left_inv e.val)
 
 /-- An edge of the induced region graph is exactly an edge of the ambient
 graph with both endpoints in the region. -/
 def inducedRegionEdgeEquiv (R : Finset V) :
-    Edge (Γ.induce (R : Set V)) ≃ {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R} where
-  toFun e := ⟨⟨(e.1.1.1, e.1.2.1), e.2.1, e.2.2⟩, e.1.1.2, e.1.2.2⟩
-  invFun e := ⟨(⟨e.1.1.1, e.2.1⟩, ⟨e.1.1.2, e.2.2⟩), e.1.2.1, e.1.2.2⟩
+    Edge (Γ.induce (R : Set V)) ≃ {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} where
+  toFun e := ⟨⟨(e.val.1.val, e.val.2.val), e.property.1, e.property.2⟩, e.val.1.property,
+    e.val.2.property⟩
+  invFun e := ⟨(⟨e.val.val.1, e.property.1⟩, ⟨e.val.val.2, e.property.2⟩), e.val.property.1,
+    e.val.property.2⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

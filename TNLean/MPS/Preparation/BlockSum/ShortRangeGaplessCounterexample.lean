@@ -57,7 +57,6 @@ theorem shortRangeHeisenbergBlock_hasComplementaryFixedPointGap (j : Fin 3) :
   fixedPoint_ne_zero := one_ne_zero
   fixedPoint_psd := Matrix.PosDef.one.posSemidef
   fixedPoint_is_fixed := by
-    change Kraus.mapLM (shortRangeHeisenbergBlock j) 1 = 1
     rw [transferMap_eq_id_of_dim_one _ (shortRangeHeisenbergBlock_normalization j),
       LinearMap.id_apply]
   complementary_transfer_map_gap := by
@@ -67,7 +66,6 @@ theorem shortRangeHeisenbergBlock_hasComplementaryFixedPointGap (j : Fin 3) :
       fin_cases a
       fin_cases b
       have hmap : Kraus.mapLM (shortRangeHeisenbergBlock j) X = X := by
-        change Kraus.mapLM (shortRangeHeisenbergBlock j) X = X
         rw [transferMap_eq_id_of_dim_one _ (shortRangeHeisenbergBlock_normalization j),
           LinearMap.id_apply]
       simp [LinearMap.sub_apply, hmap, fixedPointProj, Matrix.trace]

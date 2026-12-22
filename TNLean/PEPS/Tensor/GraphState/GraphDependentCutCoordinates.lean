@@ -31,10 +31,10 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
 
 /-- The native orientation of an ordered simple-graph edge. -/
-def graphEdgeTail (e : Edge Γ) : V := e.1.1
+def graphEdgeTail (e : Edge Γ) : V := e.val.1
 
 /-- The head in the native orientation of an ordered simple-graph edge. -/
-def graphEdgeHead (e : Edge Γ) : V := e.1.2
+def graphEdgeHead (e : Edge Γ) : V := e.val.2
 
 /-- Each original graph bond keeps its own finite virtual alphabet. -/
 abbrev graphBondAlphabet (A : Tensor Γ d) (e : Edge Γ) := Fin (A.bondDim e)
@@ -42,10 +42,10 @@ abbrev graphBondAlphabet (A : Tensor Γ d) (e : Edge Γ) := Fin (A.bondDim e)
 /-- The unique endpoint of an incident edge lying at the specified vertex. -/
 def graphIncidentEndpoint (v : V) (e : IncidentEdge Γ v) :
     IncidentEndpoint (graphEdgeTail (Γ := Γ)) graphEdgeHead v :=
-  ⟨(e.1, if e.1.1.1 = v then false else true), by
-    rcases e.2 with ht | hh
+  ⟨(e.val, if e.val.val.1 = v then false else true), by
+    rcases e.property with ht | hh
     · simp [endpointVertex, ht, graphEdgeTail]
-    · by_cases ht : e.1.1.1 = v
+    · by_cases ht : e.val.val.1 = v
       · simp [endpointVertex, ht, graphEdgeTail]
       · simp [endpointVertex, ht, graphEdgeHead, hh]⟩
 
@@ -61,7 +61,7 @@ omit [Fintype V] in
     graphDependentTensor A v
       (endpointSiteEquiv graphEdgeTail graphEdgeHead (graphBondAlphabet A)
         (diagonalEndpointConfig (graphBondAlphabet A) η) v) s =
-      A.component v (fun e ↦ η e.1) s := rfl
+      A.component v (fun e ↦ η e.val) s := rfl
 
 /-- The literal uninserted dependent network is the original PEPS vector. -/
 theorem network_graphDependentTensor_one (A : Tensor Γ d) (σ : V → Fin d) :
@@ -72,13 +72,13 @@ theorem network_graphDependentTensor_one (A : Tensor Γ d) (σ : V → Fin d) :
 
 /-- Every bond except the wholly internal bonds is exposed by the regional cut. -/
 def regionExteriorCut (R : Finset V) : Finset (Edge Γ) :=
-  Finset.univ.filter fun e ↦ ¬ (e.1.1 ∈ R ∧ e.1.2 ∈ R)
+  Finset.univ.filter fun e ↦ ¬ (e.val.1 ∈ R ∧ e.val.2 ∈ R)
 
 /-- A crossing bond belongs to the actual regional cut. -/
 theorem mem_regionExteriorCut_of_boundary (R : Finset V)
-    (e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) : e.1 ∈ regionExteriorCut R := by
+    (e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) : e.val ∈ regionExteriorCut R := by
   simp only [regionExteriorCut, Finset.mem_filter, Finset.mem_univ, true_and]
-  rcases e.2 with h | h <;> tauto
+  rcases e.property with h | h <;> tauto
 
 /-- Every endpoint omitted by the region lies on an exposed bond. -/
 theorem mem_regionExteriorCut_of_outside (R : Finset V) (p : Endpoint (Edge Γ))
@@ -94,7 +94,7 @@ The other endpoint is closed by an explicit identity in the construction. -/
 def regionCutBoundaryLabel (A : Tensor Γ d) (R : Finset V)
     (θ : CutConfig (regionExteriorCut (Γ := Γ) R) (graphBondAlphabet A)) :
     RegionBoundaryConfig A R :=
-  fun e ↦ θ (⟨e.1, mem_regionExteriorCut_of_boundary R e⟩, false)
+  fun e ↦ θ (⟨e.val, mem_regionExteriorCut_of_boundary R e⟩, false)
 
 /-- On diagonal bond labels the dependent boundary is the original graph boundary. -/
 @[simp] theorem regionCutBoundaryLabel_diagonal (A : Tensor Γ d) (R : Finset V)
@@ -107,7 +107,7 @@ counts each actual open-region contraction by its known exterior multiplicity. -
 theorem sum_regionBoundaryLabel_mul_eq_openRegionMap (A : Tensor Γ d) (R : Finset V)
     (x : RegionBoundaryConfig A R → ℂ) (σ : RegionPhysicalConfig (d := d) R) :
     (∑ η : VirtualConfig A, x (regionBoundaryLabel A R η) *
-      ∏ w : {w : V // w ∈ R}, A.component w.1 (fun e ↦ η e.1) (σ w)) =
+      ∏ w : {w : V // w ∈ R}, A.component w.val (fun e ↦ η e.val) (σ w)) =
       (regionExteriorMultiplicity A R : ℂ) * openRegionMap A R x σ := by
   classical
   calc

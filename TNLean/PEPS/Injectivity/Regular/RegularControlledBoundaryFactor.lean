@@ -141,15 +141,15 @@ theorem regularControlledComplementMatrix_factorization
         (regularRegionTreeCycleResidual (Finset.univ \ R) T hT htree o u)
         (regularRegionCycleWord (Finset.univ \ R) T (p f)) =
       regularCombinedBoundaryTransport R kR
-          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).1 u 1 f *
+          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).val u 1 f *
         (regularCombinedBoundaryTransport R kR
-          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).1 u 1 (e.symm 0))⁻¹)
+          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).val u 1 (e.symm 0))⁻¹)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) (Finset.univ \ R) T o)
     (θ : Boundary (Γ := Γ) R → G) :
     let A := fun i => c.1 (regionBoundaryEdgeComplEquiv (G := Γ) R (e.symm i))
     let B := fun i => θ (e.symm i)
     let m := regularCombinedBoundaryTransport R kR
-      (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).1 u 1 (e.symm 0)
+      (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).val u 1 (e.symm 0)
     let x := A 0 * (B 0)⁻¹ * m⁻¹
     regularControlledComplementMatrix R T hT htree o v w p kR u
         ((regularRegionCoordinatesEquiv (Finset.univ \ R) T hT htree o).symm c) θ =
@@ -169,7 +169,7 @@ theorem regularControlledComplementMatrix_factorization
   let A := fun i => c.1 (E (e.symm i))
   let B := fun i => θ (e.symm i)
   let m := regularCombinedBoundaryTransport R kR
-    (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).1 u 1 (e.symm 0)
+    (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).val u 1 (e.symm 0)
   have hb (x : G) : c.1 = (fun f => x * m * θ (E.symm f)) ↔ A = (x * m) • B := by
     constructor
     · intro h
@@ -212,9 +212,9 @@ theorem regularControlledComplementMatrix_sum_factorization
         (regularRegionTreeCycleResidual (Finset.univ \ R) T hT htree o (u i))
         (regularRegionCycleWord (Finset.univ \ R) T (p f)) =
       regularCombinedBoundaryTransport R (kR i)
-          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o (u i)).1 (u i) 1 f *
+          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o (u i)).val (u i) 1 f *
         (regularCombinedBoundaryTransport R (kR i)
-          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o (u i)).1 (u i) 1 (e.symm 0))⁻¹)
+          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o (u i)).val (u i) 1 (e.symm 0))⁻¹)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) (Finset.univ \ R) T o)
     (θ : Boundary (Γ := Γ) R → G) :
     let A := fun j => c.1 (regionBoundaryEdgeComplEquiv (G := Γ) R (e.symm j))
@@ -227,7 +227,7 @@ theorem regularControlledComplementMatrix_sum_factorization
         ∑ i, μ i * ((Real.sqrt (Fintype.card (Fin n → G) : ℝ) : ℂ) *
           (Fintype.card G : ℂ)⁻¹ ^ (Finset.univ \ R).card *
           (let m := regularCombinedBoundaryTransport R (kR i)
-            (regularRegionTreeGauge (Finset.univ \ R) T hT htree o (u i)).1 (u i) 1 (e.symm 0)
+            (regularRegionTreeGauge (Finset.univ \ R) T hT htree o (u i)).val (u i) 1 (e.symm 0)
            let x := A 0 * (B 0)⁻¹ * m⁻¹
            if c.2.2.2 = (fun f => x *
              regularRegionTreeCycleResidual (Finset.univ \ R) T hT htree o (u i) f * x⁻¹)
@@ -285,16 +285,16 @@ theorem regularControlledProjectorCutMatrix_coordinates
     (hrelative : ∀ f, FreeGroup.lift
         (regularRegionTreeCycleResidual (Finset.univ \ R) T hT htree o u)
         (regularRegionCycleWord (Finset.univ \ R) T (p f)) =
-      regularCombinedBoundaryTransport R (regularRegionTreeGauge R TR hTR htreeR oR u).1
-          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).1 u 1 f *
-        (regularCombinedBoundaryTransport R (regularRegionTreeGauge R TR hTR htreeR oR u).1
-          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).1 u 1 (e.symm 0))⁻¹)
+      regularCombinedBoundaryTransport R (regularRegionTreeGauge R TR hTR htreeR oR u).val
+          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).val u 1 f *
+        (regularCombinedBoundaryTransport R (regularRegionTreeGauge R TR hTR htreeR oR u).val
+          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).val u 1 (e.symm 0))⁻¹)
     (cR : RegularRegionCoordinates (Γ := Γ) (G := G) R TR oR)
     (cS : RegularRegionCoordinates (Γ := Γ) (G := G) (Finset.univ \ R) T o) :
     let A := fun i => cR.1 (e.symm i)
     let B := fun i => cS.1 (regionBoundaryEdgeComplEquiv (G := Γ) R (e.symm i))
     regularControlledProjectorCutMatrix R T hT htree o v w p
-        (regularRegionTreeGauge R TR hTR htreeR oR u).1 u
+        (regularRegionTreeGauge R TR hTR htreeR oR u).val u
         ((regularRegionCoordinatesEquiv R TR hTR htreeR oR).symm cR)
         ((regularRegionCoordinatesEquiv (Finset.univ \ R) T hT htree o).symm cS) =
       ((Fintype.card G : ℂ)⁻¹ ^ R.card *
@@ -306,8 +306,8 @@ theorem regularControlledProjectorCutMatrix_coordinates
         regularRegionTreeCycleResidual (Finset.univ \ R) T hT htree o u f * x⁻¹)
         then 1 else 0 := by
   classical
-  let kR := (regularRegionTreeGauge R TR hTR htreeR oR u).1
-  let kS := (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).1
+  let kR := (regularRegionTreeGauge R TR hTR htreeR oR u).val
+  let kS := (regularRegionTreeGauge (Finset.univ \ R) T hT htree o u).val
   let E := regionBoundaryEdgeComplEquiv (G := Γ) R
   let m := regularCombinedBoundaryTransport R kR kS u 1 (e.symm 0)
   have hregion (θ : Boundary (Γ := Γ) R → G) :
@@ -381,12 +381,12 @@ label and uniform internal/rooted labels, with every region cycle equal to the
 identity. Source: SCP10, regular blocking, lines 1840–1920 and 2043–2072. -/
 noncomputable def regularReferenceRegionAncilla
     (TR : SimpleGraph {v : V // v ∈ R}) [DecidableRel TR.Adj] (oR : {v : V // v ∈ R}) :
-    (G × ({f : Edge Γ // f.1.1 ∈ R ∧ f.1.2 ∈ R} → G) × RootedGroupLabels (G := G) oR ×
-      ({f : {f : Edge Γ // f.1.1 ∈ R ∧ f.1.2 ∈ R} //
-        ¬ TR.Adj ⟨f.1.1.1, f.2.1⟩ ⟨f.1.1.2, f.2.2⟩} → G)) → ℂ :=
+    (G × ({f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} → G) × RootedGroupLabels (G := G) oR ×
+      ({f : {f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} //
+        ¬ TR.Adj ⟨f.val.val.1, f.property.1⟩ ⟨f.val.val.2, f.property.2⟩} → G)) → ℂ :=
   fun c => if c.2.2.2 = 1 then
     (Real.sqrt (Fintype.card (G ×
-      (({f : Edge Γ // f.1.1 ∈ R ∧ f.1.2 ∈ R} → G) ×
+      (({f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} → G) ×
         RootedGroupLabels (G := G) oR)) : ℝ) : ℂ)⁻¹ else 0
 
 /-- The fixed reference-region ancillary vector has norm one.
@@ -397,7 +397,7 @@ theorem regularReferenceRegionAncilla_dotProduct
       star (regularReferenceRegionAncilla (Γ := Γ) (G := G) R TR oR (b, a, r, z)) *
         regularReferenceRegionAncilla (Γ := Γ) R TR oR (b, a, r, z)) = 1 := by
   classical
-  let A := {f : Edge Γ // f.1.1 ∈ R ∧ f.1.2 ∈ R} → G
+  let A := {f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} → G
   let Q := RootedGroupLabels (G := G) oR
   let : Nonempty Q := ⟨⟨1, rfl⟩⟩
   let N := Fintype.card (G × (A × Q))
@@ -439,16 +439,16 @@ theorem regularControlledProjectorCutMatrix_sum_factorization
     (hrelative : ∀ i f, FreeGroup.lift
         (regularRegionTreeCycleResidual (Finset.univ \ R) T hT htree o (u i))
         (regularRegionCycleWord (Finset.univ \ R) T (p f)) =
-      regularCombinedBoundaryTransport R (regularRegionTreeGauge R TR hTR htreeR oR (u i)).1
-          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o (u i)).1 (u i) 1 f *
-        (regularCombinedBoundaryTransport R (regularRegionTreeGauge R TR hTR htreeR oR (u i)).1
-          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o (u i)).1 (u i) 1 (e.symm 0))⁻¹)
+      regularCombinedBoundaryTransport R (regularRegionTreeGauge R TR hTR htreeR oR (u i)).val
+          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o (u i)).val (u i) 1 f *
+        (regularCombinedBoundaryTransport R (regularRegionTreeGauge R TR hTR htreeR oR (u i)).val
+          (regularRegionTreeGauge (Finset.univ \ R) T hT htree o (u i)).val (u i) 1 (e.symm 0))⁻¹)
     (cR : RegularRegionCoordinates (Γ := Γ) (G := G) R TR oR)
     (cS : RegularRegionCoordinates (Γ := Γ) (G := G) (Finset.univ \ R) T o) :
     let A := fun j => cR.1 (e.symm j)
     let B := fun j => cS.1 (regionBoundaryEdgeComplEquiv (G := Γ) R (e.symm j))
     (∑ i, μ i * regularControlledProjectorCutMatrix R T hT htree o v w p
-      (regularRegionTreeGauge R TR hTR htreeR oR (u i)).1 (u i)
+      (regularRegionTreeGauge R TR hTR htreeR oR (u i)).val (u i)
       ((regularRegionCoordinatesEquiv R TR hTR htreeR oR).symm cR)
       ((regularRegionCoordinatesEquiv (Finset.univ \ R) T hT htree o).symm cS)) =
       Matrix.omegaVec (Fintype.card (Fin n → G))
@@ -457,7 +457,7 @@ theorem regularControlledProjectorCutMatrix_sum_factorization
       regularReferenceRegionAncilla (Γ := Γ) (G := G) R TR oR (A 0, cR.2) *
       ((Real.sqrt (Fintype.card (Fin n → G) : ℝ) : ℂ) *
         (Real.sqrt (Fintype.card (G ×
-          (({f : Edge Γ // f.1.1 ∈ R ∧ f.1.2 ∈ R} → G) ×
+          (({f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} → G) ×
             RootedGroupLabels (G := G) oR)) : ℝ) : ℂ) *
         ((Fintype.card G : ℂ)⁻¹ ^ R.card *
           (Fintype.card G : ℂ)⁻¹ ^ (Finset.univ \ R).card) *
@@ -470,7 +470,7 @@ theorem regularControlledProjectorCutMatrix_sum_factorization
   have hL : (Real.sqrt (Fintype.card (Fin n → G) : ℝ) : ℂ) ≠ 0 := by
     exact_mod_cast (Real.sqrt_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)).ne'
   have hF : (Real.sqrt (Fintype.card (G ×
-      (({f : Edge Γ // f.1.1 ∈ R ∧ f.1.2 ∈ R} → G) × Q)) : ℝ) : ℂ) ≠ 0 := by
+      (({f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} → G) × Q)) : ℝ) : ℂ) ≠ 0 := by
     exact_mod_cast (Real.sqrt_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)).ne'
   dsimp only [Q] at hF
   simp_rw [regularControlledProjectorCutMatrix_coordinates R T hT htree o v w p

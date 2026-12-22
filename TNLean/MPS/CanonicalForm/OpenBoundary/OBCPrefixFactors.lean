@@ -228,7 +228,7 @@ theorem exists_cutPrefixMatrix_leftInverse {d N : ℕ} (ψ : (Fin N → Fin d) �
   obtain ⟨T, hT⟩ := (cutPrefixMatrix ψ C k).mulVecLin.exists_leftInverse_of_injective
     (LinearMap.ker_eq_bot.mpr hinj)
   refine ⟨LinearMap.toMatrix' T, ?_⟩
-  simpa only [LinearMap.toMatrix'_comp, ← Matrix.toLin'_apply', LinearMap.toMatrix'_toLin',
+  simpa only [LinearMap.toMatrix'_comp, Matrix.toMatrix'_mulVecLin,
     LinearMap.toMatrix'_id] using congrArg LinearMap.toMatrix' hT
 
 end MPSPreparation

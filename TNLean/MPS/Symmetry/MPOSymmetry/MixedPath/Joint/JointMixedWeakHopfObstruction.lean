@@ -49,12 +49,6 @@ namespace MPSTensor.MPOSymmetry
 namespace JointMixedFusionData
 variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ} (D : JointMixedFusionData r s d₀ d₁ D₀ D₁)
 
-private def finSuccFunEquiv (α : Type*) (m : ℕ) : α × (Fin m → α) ≃ (Fin (m + 1) → α) where
-  toFun p := Fin.cases p.1 p.2
-  invFun w := (w 0, w ∘ Fin.succ)
-  left_inv _ := Prod.ext rfl (funext fun _ ↦ rfl)
-  right_inv _ := funext (Fin.cases rfl fun _ ↦ rfl)
-
 private theorem blockOp_eq_of_eq {d χ L₁ L₂ : ℕ} (h : L₁ = L₂) (T : MPOTensor d χ)
     (u v : Fin L₂ → Fin d) :
     T.blockOp L₁ (u ∘ finCongr h, v ∘ finCongr h) = T.blockOp L₂ (u, v) := by
@@ -75,20 +69,6 @@ private theorem mixedSectorProj_trace (b : Bool) (a : Fin r) :
     (mixedSectorProj D.χ₀ D.χ₁ b a).trace = if b then (D.χ₁ a : ℂ) else (D.χ₀ a : ℂ) := by
   rw [Matrix.trace, ← finSumFinEquiv.sum_comp, Fintype.sum_sum_type]
   cases b <;> simp [mixedSectorProj, Matrix.diag, Matrix.submatrix_apply]
-
-private theorem submatrix_mul_conjTranspose_submatrix {m n : ℕ}
-    (A B : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℂ) :
-    A.submatrix finSumFinEquiv.symm finSumFinEquiv.symm *
-      (B.submatrix finSumFinEquiv.symm finSumFinEquiv.symm)ᴴ =
-      (A * Bᴴ).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := by
-  rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
-
-private theorem conjTranspose_submatrix_mul_submatrix {m n : ℕ}
-    (A B : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℂ) :
-    (A.submatrix finSumFinEquiv.symm finSumFinEquiv.symm)ᴴ *
-      B.submatrix finSumFinEquiv.symm finSumFinEquiv.symm =
-      (Aᴴ * B).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := by
-  rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
 
 private theorem row_tail_11_reduce (hw1 : D.w = fun _ ↦ 1) (a : Fin r) (i₁ : Fin d₁)
     (hO₁ : ∑ k, D.O₁ a (i₁, k) * (D.O₁ a (i₁, k))ᴴ = 1) :

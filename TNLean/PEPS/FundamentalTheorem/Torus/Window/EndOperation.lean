@@ -134,13 +134,13 @@ private def horizontalStaircaseEndPairPhysicalConfig
     RegionPhysicalConfig (V := TorusVertex width height) (d := d)
       (horizontalStaircaseEndPair s L K) :=
   fun w ↦
-    if hleft : w.1 ∈ horizontalStaircaseLeftWindow s L K then
-      sigmaLeft ⟨w.1, hleft⟩
+    if hleft : w.val ∈ horizontalStaircaseLeftWindow s L K then
+      sigmaLeft ⟨w.val, hleft⟩
     else
-      sigmaRight ⟨w.1, by
-        have hw : w.1 ∈ horizontalStaircaseLeftWindow s L K ∪
+      sigmaRight ⟨w.val, by
+        have hw : w.val ∈ horizontalStaircaseLeftWindow s L K ∪
             horizontalStaircaseRightWindow s L K := by
-          simpa only [horizontalStaircaseEndPair] using w.2
+          simpa only [horizontalStaircaseEndPair] using w.property
         exact (Finset.mem_union.mp hw).resolve_left hleft⟩
 
 omit [Fact (1 < width)] [Fact (1 < height)] in
@@ -156,7 +156,7 @@ private theorem restrictSubRegionσ_horizontalStaircaseEndPairPhysicalConfig_lef
       sigmaLeft := by
   funext w
   rw [restrictSubRegionσ, horizontalStaircaseEndPairPhysicalConfig,
-    dite_eq_left w.2]
+    dite_eq_left w.property]
 
 omit [Fact (1 < width)] [Fact (1 < height)] in
 private theorem restrictSubRegionσ_horizontalStaircaseEndPairPhysicalConfig_right
@@ -170,8 +170,8 @@ private theorem restrictSubRegionσ_horizontalStaircaseEndPairPhysicalConfig_rig
         (horizontalStaircaseEndPairPhysicalConfig s sigmaLeft sigmaRight) =
       sigmaRight := by
   funext w
-  have hnotLeft : w.1 ∉ horizontalStaircaseLeftWindow s L K := fun hleft ↦
-    (Finset.disjoint_left.mp (horizontalStaircaseEndPair_disjoint hxw s)) hleft w.2
+  have hnotLeft : w.val ∉ horizontalStaircaseLeftWindow s L K := fun hleft ↦
+    (Finset.disjoint_left.mp (horizontalStaircaseEndPair_disjoint hxw s)) hleft w.property
   rw [restrictSubRegionσ, horizontalStaircaseEndPairPhysicalConfig,
     dite_eq_right hnotLeft]
 
@@ -652,8 +652,8 @@ theorem existsUnique_virtualOperation_of_horizontalStaircaseEndPair
       (Eright.symm (k, p.1)) p.2
   let CrightFamily : Kedge → RightExternal × RightPhysical → ℂ :=
     fun k p ↦ Cright (Eright.symm (k, p.1)) p.2
-  let _ : Nonempty LeftExternal := ⟨fun f ↦ ⟨0, hpos f.1.1⟩⟩
-  let _ : Nonempty RightExternal := ⟨fun f ↦ ⟨0, hpos f.1.1⟩⟩
+  let _ : Nonempty LeftExternal := ⟨fun f ↦ ⟨0, hpos f.val.val⟩⟩
+  let _ : Nonempty RightExternal := ⟨fun f ↦ ⟨0, hpos f.val.val⟩⟩
   have hleftJoint : LinearIndependent ℂ
       (fun p : LeftExternal × Kedge ↦ fun sigmaLeft : LeftPhysical ↦
         regionBlockedWeight (G := torusGraph width height) A Wleft

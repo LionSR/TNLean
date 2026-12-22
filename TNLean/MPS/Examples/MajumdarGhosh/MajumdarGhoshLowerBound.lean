@@ -146,7 +146,8 @@ theorem majumdarGhosh_parentHamiltonian_three_apply {N : ℕ} (hN3 : 3 ≤ N)
   simp only [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.sum_apply, Finset.sum_apply,
     Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Matrix.toLin'_apply, parentRingInteraction_term_mulVec_apply_of_le _ 3 N hN3 i]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, parentRingInteraction_term_mulVec_apply_of_le
+    _ 3 N hN3 i]
   rw [← majumdarGhoshTerm_shift_eq_parentInteraction, majumdarGhoshTerm_shift_apply]
   simp only [hw]
   simp [cyclicForwardSite_zero]

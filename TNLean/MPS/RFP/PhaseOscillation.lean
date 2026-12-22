@@ -100,7 +100,7 @@ private lemma transferMap_pow_lowerMatrixUnit (n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih =>
-      rw [pow_succ, Module.End.mul_apply, transferMap_lowerMatrixUnit,
+      rw [pow_succ, mul_apply_eq_comp, transferMap_lowerMatrixUnit,
         map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 /-- The phase used by `cubePhaseTensor` is a primitive cube root of unity. -/

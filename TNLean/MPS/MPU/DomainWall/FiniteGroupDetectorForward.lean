@@ -227,6 +227,154 @@ theorem correctedForwardOp_zero_mulVec
           rw [← hL2, ← hL3]
           simp only [Matrix.mul_assoc]
 
+/-- Moving a word evaluation at `g ^ (r + 2) • x` to one at `g ^ (r + 1) • (g • x)`,
+  through the bond
+identifications of the orbit points. -/
+private theorem castIndex_mul_evalWord_pow_succ (g : G) (x : X) (r : ℕ) (v : List (Fin d)) :
+    castIndex D (pow_succ'_smul_eq g (r + 1) x).symm * Kraus.evalWord (A (g ^ (r + 2) • x)) v *
+        castIndex D (pow_succ_comm g (r + 1) x).symm =
+      castIndex D (congrArg (g • ·) (pow_succ_comm g r x).symm) *
+        castIndex D (pow_succ'_smul_eq g r (g • x)).symm *
+        Kraus.evalWord (A (g ^ (r + 1) • (g • x))) v := by
+  have h := castIndex_evalWord (A := A) (pow_succ_comm g (r + 1) x).symm v
+  calc _ = castIndex D (pow_succ'_smul_eq g (r + 1) x).symm *
+          (castIndex D (pow_succ_comm g (r + 1) x).symm *
+            Kraus.evalWord (A (g ^ (r + 1) • (g • x))) v *
+            castIndex D (pow_succ_comm g (r + 1) x)) *
+          castIndex D (pow_succ_comm g (r + 1) x).symm := by rw [h]
+    _ = (castIndex D (pow_succ'_smul_eq g (r + 1) x).symm *
+          castIndex D (pow_succ_comm g (r + 1) x).symm) *
+          Kraus.evalWord (A (g ^ (r + 1) • (g • x))) v := by
+          simp only [Matrix.mul_assoc, castIndex_mul_castIndex, castIndex_mul_castIndex_assoc,
+            castIndex_rfl, Matrix.mul_one]
+    _ = _ := by
+          congr 1
+          rw [castIndex_mul_castIndex, castIndex_mul_castIndex]
+
+/-- The coefficient of the forward state at a configuration split at the two walls of step `r`: the
+trace of the prefix, the buffered central window and the suffix. -/
+private theorem forwardState_wallConfig (hd : 0 < d) (g : G) (x : X)
+    (EL : Fin d → Fin d → Matrix (Fin 1) (Fin (F.bondDim g)) ℂ)
+    (ER : Fin d → Fin d → Matrix (Fin (F.bondDim g)) (Fin 1) ℂ)
+    {m : ℕ} (geom : DetectorGeometry m) (r : ℕ) (hr : r < m) :
+    let Xfn : (Fin (geom.leftPos (r + 1)) → Fin d) →
+        Matrix (Fin (D x)) (Fin (D (g ^ r • (g • x)))) ℂ := fun p' ↦
+      ad.leftWallPrefix hd g x EL geom (r + 1) (by omega) (List.ofFn p') *
+        castIndex D (pow_succ_comm g r x).symm
+    let Yfn : (Fin (geom.rightOuterSum r + geom.q₀) → Fin d) →
+        Matrix (Fin (D (g ^ r • x))) (Fin (D x)) ℂ := fun q' ↦
+      ad.rightWallSuffix hd g x ER geom r (Nat.le_of_lt hr) (List.ofFn q')
+    ∀ p' a' μ' b' q',
+      ad.forwardState hd g x EL ER geom r (Nat.le_of_lt hr)
+        (wallConfig (geom.fStep_eq r hr) (p', a', μ', b', q')) =
+      (Xfn p' * A (g ^ r • (g • x)) a' *
+        bufferedWindow A (g ^ r • (g • x)) (g ^ r • x)
+          (bL := geom.K + geom.fStepLeftGap r hr) (bR := geom.fStepRightGap r hr + geom.K)
+          (ad.centralActIter g (g • x) x
+            (bufferedWindow A (g • x) x (bL := geom.b) (bR := geom.b)
+              (ad.effectiveRightWall g x ER geom.K)) r) μ' *
+        A (g ^ r • x) b' * Yfn q').trace := by
+  intro Xfn Yfn
+  intro p' a' μ' b' q'
+  simp only [forwardState, Xfn, Yfn]
+  set w' := List.ofFn (wallConfig (geom.fStep_eq r hr) (p', a', μ', b', q'))
+  have hw'_eq : w' = List.ofFn p' ++ [a'] ++ List.ofFn μ' ++ [b'] ++ List.ofFn q' := by
+    simp only [w', ofFn_wallConfig, List.append_assoc, List.cons_append, List.nil_append]
+  have hpre : ad.leftWallPrefix hd g x EL geom (r + 1) (by omega) w' =
+      ad.leftWallPrefix hd g x EL geom (r + 1) (by omega) (List.ofFn p') := by
+    rw [hw'_eq, List.append_assoc, List.append_assoc, List.append_assoc]
+    exact ad.leftWallPrefix_append hd g x EL geom (r + 1) (by omega) (List.ofFn p') _ (by simp)
+  have hsuf : w'.drop (geom.rightPos r) = List.ofFn q' := by
+    have hpos : geom.rightPos r = (List.ofFn p' ++ [a'] ++ List.ofFn μ' ++ [b']).length := by
+      have h1 := geom.rightPos_add_outer r; have h2 := geom.fStep_eq r hr
+      simp only [List.length_append, List.length_ofFn, List.length_singleton]; omega
+    rw [hw'_eq, hpos, List.drop_left]
+  let μ'L : Fin (geom.K + geom.fStepLeftGap r hr) → Fin d :=
+    fun i ↦ μ' (Fin.castAdd (geom.fStepRightGap r hr + geom.K) (Fin.castAdd geom.wLen i))
+  let μ'W : Fin geom.wLen → Fin d :=
+    fun i ↦ μ' (Fin.castAdd (geom.fStepRightGap r hr + geom.K)
+      (Fin.natAdd (geom.K + geom.fStepLeftGap r hr) i))
+  let μ'R : Fin (geom.fStepRightGap r hr + geom.K) → Fin d :=
+    fun i ↦ μ' (Fin.natAdd (geom.K + geom.fStepLeftGap r hr + geom.wLen) i)
+  have hμ' : μ' = Fin.append (Fin.append μ'L μ'W) μ'R := eq_append_append_window μ'
+  have hleft_gap : geom.wStart - geom.leftPos (r + 1) =
+      1 + (geom.K + geom.fStepLeftGap r hr) := by
+    have h1 : geom.leftPos (r + 2) = geom.leftPos (r + 1) + geom.leftSeg ⟨r + 1, by omega⟩ :=
+      geom.leftPos_succ (r + 1) (by omega)
+    have h2 := geom.leftPos_le_wStart (r := r + 2) (by omega)
+    simp only [DetectorGeometry.fStepLeftGap, DetectorGeometry.leftSeg] at h1 h2 ⊢; omega
+  have hright_gap : geom.rightInnerSum r = (geom.fStepRightGap r hr + geom.K) + 1 := by
+    have h1 := geom.rightInnerSum_eq_succ_add r hr
+    simp only [DetectorGeometry.fStepRightGap, DetectorGeometry.rightSeg] at h1 ⊢; omega
+  have hwsL :
+      wordSlice (A (g ^ (r + 1) • x)) w' (geom.leftPos (r + 1))
+        (geom.wStart - geom.leftPos (r + 1)) =
+      A (g ^ (r + 1) • x) a' * Kraus.evalWord (A (g ^ (r + 1) • x)) (List.ofFn μ'L) := by
+    rw [hleft_gap, wordSlice_add, hw'_eq]
+    have h1 : wordSlice (A (g ^ (r + 1) • x))
+        (List.ofFn p' ++ [a'] ++ List.ofFn μ' ++ [b'] ++ List.ofFn q')
+        (geom.leftPos (r + 1)) 1 = A (g ^ (r + 1) • x) a' := by
+      rw [List.append_assoc (List.ofFn p' ++ [a']), List.append_assoc (List.ofFn p' ++ [a'])]
+      exact wordSlice_mid_singleton_of_eq (A (g ^ (r + 1) • x)) (List.ofFn p') a' _ (by simp)
+    have h2 : wordSlice (A (g ^ (r + 1) • x))
+        (List.ofFn p' ++ [a'] ++ List.ofFn μ' ++ [b'] ++ List.ofFn q')
+        (geom.leftPos (r + 1) + 1) (geom.K + geom.fStepLeftGap r hr) =
+        Kraus.evalWord (A (g ^ (r + 1) • x)) (List.ofFn μ'L) := by
+      rw [hμ']
+      have hre : List.ofFn p' ++ [a'] ++ List.ofFn (Fin.append (Fin.append μ'L μ'W) μ'R) ++
+          [b'] ++ List.ofFn q' =
+          (List.ofFn p' ++ [a']) ++ List.ofFn μ'L ++
+            (List.ofFn μ'W ++ List.ofFn μ'R ++ [b'] ++ List.ofFn q') := by
+        simp [List.ofFn_fin_append, List.append_assoc]
+      rw [hre]
+      exact wordSlice_mid_ofFn_of_eq (A (g ^ (r + 1) • x)) _ μ'L _ (by simp)
+    rw [h1, h2]
+  have hwsR :
+      wordSlice (A (g ^ r • x)) w' geom.wEnd (geom.rightInnerSum r) =
+      Kraus.evalWord (A (g ^ r • x)) (List.ofFn μ'R) * A (g ^ r • x) b' := by
+    rw [hright_gap, wordSlice_add, hw'_eq]
+    have h1 : wordSlice (A (g ^ r • x))
+        (List.ofFn p' ++ [a'] ++ List.ofFn μ' ++ [b'] ++ List.ofFn q')
+        geom.wEnd (geom.fStepRightGap r hr + geom.K) =
+        Kraus.evalWord (A (g ^ r • x)) (List.ofFn μ'R) := by
+      rw [hμ']
+      have hre : List.ofFn p' ++ [a'] ++ List.ofFn (Fin.append (Fin.append μ'L μ'W) μ'R) ++
+          [b'] ++ List.ofFn q' =
+          (List.ofFn p' ++ [a'] ++ List.ofFn μ'L ++ List.ofFn μ'W) ++ List.ofFn μ'R ++
+            ([b'] ++ List.ofFn q') := by
+        simp [List.ofFn_fin_append, List.append_assoc]
+      rw [hre]
+      exact wordSlice_mid_ofFn_of_eq (A (g ^ r • x)) _ μ'R _ (by
+        simp only [List.length_append, List.length_ofFn, List.length_singleton,
+          DetectorGeometry.wEnd]; omega)
+    have h2 : wordSlice (A (g ^ r • x))
+        (List.ofFn p' ++ [a'] ++ List.ofFn μ' ++ [b'] ++ List.ofFn q')
+        (geom.wEnd + (geom.fStepRightGap r hr + geom.K)) 1 = A (g ^ r • x) b' :=
+      wordSlice_mid_singleton_of_eq (A (g ^ r • x)) (List.ofFn p' ++ [a'] ++ List.ofFn μ') b' _
+        (by simp only [List.length_append, List.length_ofFn, List.length_singleton,
+          DetectorGeometry.wEnd]; omega)
+    rw [h1, h2]
+  have hwsW : sliceFn hd geom.wLen w' geom.wStart = μ'W := by
+    rw [hw'_eq, hμ']
+    have hre : List.ofFn p' ++ [a'] ++ List.ofFn (Fin.append (Fin.append μ'L μ'W) μ'R) ++
+        [b'] ++ List.ofFn q' =
+        (List.ofFn p' ++ [a'] ++ List.ofFn μ'L) ++ List.ofFn μ'W ++
+          (List.ofFn μ'R ++ [b'] ++ List.ofFn q') := by
+      simp [List.ofFn_fin_append, List.append_assoc]
+    rw [hre]
+    exact sliceFn_mid_ofFn_of_eq hd _ μ'W _ (by
+      simp only [List.length_append, List.length_ofFn, List.length_singleton]; omega)
+  have hcA : A (g ^ (r + 1) • x) a' * Kraus.evalWord (A (g ^ (r + 1) • x)) (List.ofFn μ'L) =
+      castIndex D (pow_succ_comm g r x).symm *
+        (A (g ^ r • (g • x)) a' * Kraus.evalWord (A (g ^ r • (g • x))) (List.ofFn μ'L)) *
+        castIndex D (pow_succ_comm g r x) := by
+    have h := castIndex_evalWord (A := A) (pow_succ_comm g r x).symm (a' :: List.ofFn μ'L)
+    simpa only [Kraus.evalWord_cons] using h.symm
+  congr 1
+  rw [hpre, hsuf, hwsL, hwsW, hwsR, hcA]
+  conv_rhs => rw [hμ', bufferedWindow_append]
+  simp only [Matrix.mul_assoc, castIndex_mul_castIndex_assoc, castIndex_rfl, Matrix.one_mul]
+
 theorem correctedForwardOp_succ_mulVec
     (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x)))
     (hd : 0 < d) (g : G) (x : X)
@@ -265,115 +413,7 @@ theorem correctedForwardOp_succ_mulVec
   let Yfn : (Fin (geom.rightOuterSum r + geom.q₀) → Fin d) →
       Matrix (Fin (D (g ^ r • x))) (Fin (D x)) ℂ := fun q' ↦
     ad.rightWallSuffix hd g x ER geom r (Nat.le_of_lt hr) (List.ofFn q')
-  have hψ : ∀ p' a' μ' b' q',
-      ad.forwardState hd g x EL ER geom r (Nat.le_of_lt hr)
-        (wallConfig (geom.fStep_eq r hr) (p', a', μ', b', q')) =
-      (Xfn p' * A (g ^ r • (g • x)) a' *
-        bufferedWindow A (g ^ r • (g • x)) (g ^ r • x)
-          (bL := geom.K + geom.fStepLeftGap r hr) (bR := geom.fStepRightGap r hr + geom.K)
-          (ad.centralActIter g (g • x) x
-            (bufferedWindow A (g • x) x (bL := geom.b) (bR := geom.b)
-              (ad.effectiveRightWall g x ER geom.K)) r) μ' *
-        A (g ^ r • x) b' * Yfn q').trace := by
-    intro p' a' μ' b' q'
-    simp only [forwardState, Xfn, Yfn]
-    set w' := List.ofFn (wallConfig (geom.fStep_eq r hr) (p', a', μ', b', q'))
-    have hw'_eq : w' = List.ofFn p' ++ [a'] ++ List.ofFn μ' ++ [b'] ++ List.ofFn q' := by
-      simp only [w', ofFn_wallConfig, List.append_assoc, List.cons_append, List.nil_append]
-    have hpre : ad.leftWallPrefix hd g x EL geom (r + 1) (by omega) w' =
-        ad.leftWallPrefix hd g x EL geom (r + 1) (by omega) (List.ofFn p') := by
-      rw [hw'_eq, List.append_assoc, List.append_assoc, List.append_assoc]
-      exact ad.leftWallPrefix_append hd g x EL geom (r + 1) (by omega) (List.ofFn p') _ (by simp)
-    have hsuf : w'.drop (geom.rightPos r) = List.ofFn q' := by
-      have hpos : geom.rightPos r = (List.ofFn p' ++ [a'] ++ List.ofFn μ' ++ [b']).length := by
-        have h1 := geom.rightPos_add_outer r; have h2 := geom.fStep_eq r hr
-        simp only [List.length_append, List.length_ofFn, List.length_singleton]; omega
-      rw [hw'_eq, hpos, List.drop_left]
-    let μ'L : Fin (geom.K + geom.fStepLeftGap r hr) → Fin d :=
-      fun i ↦ μ' (Fin.castAdd (geom.fStepRightGap r hr + geom.K) (Fin.castAdd geom.wLen i))
-    let μ'W : Fin geom.wLen → Fin d :=
-      fun i ↦ μ' (Fin.castAdd (geom.fStepRightGap r hr + geom.K)
-        (Fin.natAdd (geom.K + geom.fStepLeftGap r hr) i))
-    let μ'R : Fin (geom.fStepRightGap r hr + geom.K) → Fin d :=
-      fun i ↦ μ' (Fin.natAdd (geom.K + geom.fStepLeftGap r hr + geom.wLen) i)
-    have hμ' : μ' = Fin.append (Fin.append μ'L μ'W) μ'R := eq_append_append_window μ'
-    have hleft_gap : geom.wStart - geom.leftPos (r + 1) =
-        1 + (geom.K + geom.fStepLeftGap r hr) := by
-      have h1 : geom.leftPos (r + 2) = geom.leftPos (r + 1) + geom.leftSeg ⟨r + 1, by omega⟩ :=
-        geom.leftPos_succ (r + 1) (by omega)
-      have h2 := geom.leftPos_le_wStart (r := r + 2) (by omega)
-      simp only [DetectorGeometry.fStepLeftGap, DetectorGeometry.leftSeg] at h1 h2 ⊢; omega
-    have hright_gap : geom.rightInnerSum r = (geom.fStepRightGap r hr + geom.K) + 1 := by
-      have h1 := geom.rightInnerSum_eq_succ_add r hr
-      simp only [DetectorGeometry.fStepRightGap, DetectorGeometry.rightSeg] at h1 ⊢; omega
-    have hwsL :
-        wordSlice (A (g ^ (r + 1) • x)) w' (geom.leftPos (r + 1))
-          (geom.wStart - geom.leftPos (r + 1)) =
-        A (g ^ (r + 1) • x) a' * Kraus.evalWord (A (g ^ (r + 1) • x)) (List.ofFn μ'L) := by
-      rw [hleft_gap, wordSlice_add, hw'_eq]
-      have h1 : wordSlice (A (g ^ (r + 1) • x))
-          (List.ofFn p' ++ [a'] ++ List.ofFn μ' ++ [b'] ++ List.ofFn q')
-          (geom.leftPos (r + 1)) 1 = A (g ^ (r + 1) • x) a' := by
-        rw [List.append_assoc (List.ofFn p' ++ [a']), List.append_assoc (List.ofFn p' ++ [a'])]
-        exact wordSlice_mid_singleton_of_eq (A (g ^ (r + 1) • x)) (List.ofFn p') a' _ (by simp)
-      have h2 : wordSlice (A (g ^ (r + 1) • x))
-          (List.ofFn p' ++ [a'] ++ List.ofFn μ' ++ [b'] ++ List.ofFn q')
-          (geom.leftPos (r + 1) + 1) (geom.K + geom.fStepLeftGap r hr) =
-          Kraus.evalWord (A (g ^ (r + 1) • x)) (List.ofFn μ'L) := by
-        rw [hμ']
-        have hre : List.ofFn p' ++ [a'] ++ List.ofFn (Fin.append (Fin.append μ'L μ'W) μ'R) ++
-            [b'] ++ List.ofFn q' =
-            (List.ofFn p' ++ [a']) ++ List.ofFn μ'L ++
-              (List.ofFn μ'W ++ List.ofFn μ'R ++ [b'] ++ List.ofFn q') := by
-          simp [List.ofFn_fin_append, List.append_assoc]
-        rw [hre]
-        exact wordSlice_mid_ofFn_of_eq (A (g ^ (r + 1) • x)) _ μ'L _ (by simp)
-      rw [h1, h2]
-    have hwsR :
-        wordSlice (A (g ^ r • x)) w' geom.wEnd (geom.rightInnerSum r) =
-        Kraus.evalWord (A (g ^ r • x)) (List.ofFn μ'R) * A (g ^ r • x) b' := by
-      rw [hright_gap, wordSlice_add, hw'_eq]
-      have h1 : wordSlice (A (g ^ r • x))
-          (List.ofFn p' ++ [a'] ++ List.ofFn μ' ++ [b'] ++ List.ofFn q')
-          geom.wEnd (geom.fStepRightGap r hr + geom.K) =
-          Kraus.evalWord (A (g ^ r • x)) (List.ofFn μ'R) := by
-        rw [hμ']
-        have hre : List.ofFn p' ++ [a'] ++ List.ofFn (Fin.append (Fin.append μ'L μ'W) μ'R) ++
-            [b'] ++ List.ofFn q' =
-            (List.ofFn p' ++ [a'] ++ List.ofFn μ'L ++ List.ofFn μ'W) ++ List.ofFn μ'R ++
-              ([b'] ++ List.ofFn q') := by
-          simp [List.ofFn_fin_append, List.append_assoc]
-        rw [hre]
-        exact wordSlice_mid_ofFn_of_eq (A (g ^ r • x)) _ μ'R _ (by
-          simp only [List.length_append, List.length_ofFn, List.length_singleton,
-            DetectorGeometry.wEnd]; omega)
-      have h2 : wordSlice (A (g ^ r • x))
-          (List.ofFn p' ++ [a'] ++ List.ofFn μ' ++ [b'] ++ List.ofFn q')
-          (geom.wEnd + (geom.fStepRightGap r hr + geom.K)) 1 = A (g ^ r • x) b' :=
-        wordSlice_mid_singleton_of_eq (A (g ^ r • x)) (List.ofFn p' ++ [a'] ++ List.ofFn μ') b' _
-          (by simp only [List.length_append, List.length_ofFn, List.length_singleton,
-            DetectorGeometry.wEnd]; omega)
-      rw [h1, h2]
-    have hwsW : sliceFn hd geom.wLen w' geom.wStart = μ'W := by
-      rw [hw'_eq, hμ']
-      have hre : List.ofFn p' ++ [a'] ++ List.ofFn (Fin.append (Fin.append μ'L μ'W) μ'R) ++
-          [b'] ++ List.ofFn q' =
-          (List.ofFn p' ++ [a'] ++ List.ofFn μ'L) ++ List.ofFn μ'W ++
-            (List.ofFn μ'R ++ [b'] ++ List.ofFn q') := by
-        simp [List.ofFn_fin_append, List.append_assoc]
-      rw [hre]
-      exact sliceFn_mid_ofFn_of_eq hd _ μ'W _ (by
-        simp only [List.length_append, List.length_ofFn, List.length_singleton]; omega)
-    have hcA : A (g ^ (r + 1) • x) a' * Kraus.evalWord (A (g ^ (r + 1) • x)) (List.ofFn μ'L) =
-        castIndex D (pow_succ_comm g r x).symm *
-          (A (g ^ r • (g • x)) a' * Kraus.evalWord (A (g ^ r • (g • x))) (List.ofFn μ'L)) *
-          castIndex D (pow_succ_comm g r x) := by
-      have h := castIndex_evalWord (A := A) (pow_succ_comm g r x).symm (a' :: List.ofFn μ'L)
-      simpa only [Kraus.evalWord_cons] using h.symm
-    congr 1
-    rw [hpre, hsuf, hwsL, hwsW, hwsR, hcA]
-    conv_rhs => rw [hμ', bufferedWindow_append]
-    simp only [Matrix.mul_assoc, castIndex_mul_castIndex_assoc, castIndex_rfl, Matrix.one_mul]
+  have hψ := ad.forwardState_wallConfig hd g x EL ER geom r hr
   rw [ad.stringOperator_mulVec_trace_central hperm g (g • x) x EL ER r (geom.fStep_eq r hr)
     (geom.fStepLeftGap_pos r hr) (geom.fStepRightGap_pos r hr)
     (fun t ht ↦ (hK t ht).1) (fun t ht ↦ (hK t ht).2) hb hb
@@ -511,21 +551,7 @@ theorem correctedForwardOp_succ_mulVec
       castIndex D (congrArg (g • ·) (pow_succ_comm g r x).symm) *
         castIndex D (pow_succ'_smul_eq g r (g • x)).symm *
         Kraus.evalWord (A (g ^ (r + 1) • (g • x))) (List.ofFn μCL) := by
-    rw [hCL_merge]
-    have h := castIndex_evalWord (A := A) (pow_succ_comm g (r + 1) x).symm (List.ofFn μCL)
-    calc _ = castIndex D (pow_succ'_smul_eq g (r + 1) x).symm *
-            (castIndex D (pow_succ_comm g (r + 1) x).symm *
-              Kraus.evalWord (A (g ^ (r + 1) • (g • x))) (List.ofFn μCL) *
-              castIndex D (pow_succ_comm g (r + 1) x)) *
-            castIndex D (pow_succ_comm g (r + 1) x).symm := by rw [h]
-      _ = (castIndex D (pow_succ'_smul_eq g (r + 1) x).symm *
-            castIndex D (pow_succ_comm g (r + 1) x).symm) *
-            Kraus.evalWord (A (g ^ (r + 1) • (g • x))) (List.ofFn μCL) := by
-            simp only [Matrix.mul_assoc, castIndex_mul_castIndex, castIndex_mul_castIndex_assoc,
-              castIndex_rfl, Matrix.mul_one]
-      _ = _ := by
-            congr 1
-            rw [castIndex_mul_castIndex, castIndex_mul_castIndex]
+    rw [hCL_merge, castIndex_mul_evalWord_pow_succ g x r]
   rw [ad.castIndex_mul_effectiveLeftWall g (pow_succ_comm g r x) EL geom.K (Fin.cons a μL)]
   calc _ = ad.leftWallPrefix hd g x EL geom (r + 1) (by omega) (List.ofFn p) *
           (castIndex D (pow_succ_comm g r x).symm *

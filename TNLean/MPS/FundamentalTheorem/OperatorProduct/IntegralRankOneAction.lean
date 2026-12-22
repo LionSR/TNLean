@@ -102,13 +102,14 @@ theorem exists_nat_eq_of_forall_trace_evalWord_eq_sum_mul {DB : ℕ} {D : κ →
       (A y₀).wordRep.asModuleEquiv.symm.conj (Matrix.toLin' E) := by
     ext v
     rw [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply, Algebra.lsmul_apply,
-      LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.symm_symm, LinearEquiv.eq_symm_apply,
-      hact, Matrix.toLin'_apply]
+      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_symm,
+      LinearEquiv.eq_symm_apply, hact]
+    rfl
   have hff : Algebra.lsmul ℂ ℂ (A y₀).WordModule u * Algebra.lsmul ℂ ℂ (A y₀).WordModule u =
       Algebra.lsmul ℂ ℂ (A y₀).WordModule u := by
     ext v
     apply (A y₀).wordRep.asModuleEquiv.injective
-    rw [Module.End.mul_apply, Algebra.lsmul_apply, Algebra.lsmul_apply, hact, hact,
+    rw [mul_apply_eq_comp, Algebra.lsmul_apply, Algebra.lsmul_apply, hact, hact,
       Matrix.mulVec_mulVec, hE, Matrix.single_mul_single_same, mul_one]
   have hpowf : ∀ j : ℕ,
       Algebra.lsmul ℂ ℂ (A y₀).WordModule u ^ (j + 1) = Algebra.lsmul ℂ ℂ (A y₀).WordModule u := by
@@ -137,8 +138,8 @@ theorem exists_nat_eq_of_forall_trace_evalWord_eq_sum_mul {DB : ℕ} {D : κ →
       obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
       rw [hpowf, hone, LinearMap.trace_conj',
         LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ (Fin (D y))),
-        LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin', hE,
-        Matrix.trace_single_eq_same]
+        LinearMap.toMatrix_eq_toMatrix', Matrix.toLin'_apply',
+        Matrix.toMatrix'_mulVecLin, hE, Matrix.trace_single_eq_same]
     · rw [hzero y hy, zero_pow hk.ne', map_zero]
   -- constant trace powers on `B`
   let b := Module.finBasis ℂ B.WordModule

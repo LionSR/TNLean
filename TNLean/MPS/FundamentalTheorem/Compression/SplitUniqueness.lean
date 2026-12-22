@@ -274,7 +274,7 @@ theorem blockEntry_relativeGauge_inl_inl (t s : {s // s ∈ S}) :
 variable {P Q}
 
 /-- For two split reductions, the relative gauge intertwines the block-diagonal forms. -/
-private theorem relativeGauge_mul_blockDiagonal' (hP : P.remainder = 0) (hQ : Q.remainder = 0) :
+theorem relativeGauge_mul_blockDiagonal (hP : P.remainder = 0) (hQ : Q.remainder = 0) :
     ∀ i, P.relativeGauge Q * Matrix.blockDiagonal' (blockOf (z := P.z) D C i) =
       Matrix.blockDiagonal' (blockOf (z := Q.z) D C i) * P.relativeGauge Q := fun i => by
   rw [← (P.remainder_eq_zero_iff_conjMatrix_eq_blockDiagonal').mp hP i,
@@ -289,7 +289,7 @@ theorem blockEntry_intertwines (hP : P.remainder = 0) (hQ : Q.remainder = 0) (i 
     (b' : BlockIndex S Q.z) (b : BlockIndex S P.z) :
     blockEntry (P.relativeGauge Q) b' b * blockOf D C i b =
       blockOf D C i b' * blockEntry (P.relativeGauge Q) b' b :=
-  blockEntry_mul_eq_of_mul_blockDiagonal' (relativeGauge_mul_blockDiagonal' hP hQ i) b' b
+  blockEntry_mul_eq_of_mul_blockDiagonal' (relativeGauge_mul_blockDiagonal hP hQ i) b' b
 
 /-- **Blocks that are not gauge related do not mix** (blueprint `prop:asym_uniq_split`, *Uniqueness
 of split compressions, bare form*, Schur step). For two split reductions and nonzero irreducible
@@ -301,7 +301,7 @@ theorem blockEntry_eq_zero_of_not_isGaugeRelated (hP : P.remainder = 0) (hQ : Q.
     (hts : ¬ IsGaugeRelated (C t.val) (C s.val)) :
     blockEntry (P.relativeGauge Q) (Sum.inl t) (Sum.inl s) = 0 :=
   blockEntry_inl_inl_eq_zero_of_mul_blockDiagonal'_eq
-    (relativeGauge_mul_blockDiagonal' hP hQ) ht hs hts
+    (relativeGauge_mul_blockDiagonal hP hQ) ht hs hts
 
 /-- **A block slot does not mix with a zero slot of the other reduction** (blueprint
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*). The block of the relative
@@ -312,7 +312,7 @@ theorem blockEntry_inl_inr_eq_zero (hP : P.remainder = 0) (hQ : Q.remainder = 0)
     (t : Fin P.z) :
     blockEntry (P.relativeGauge Q) (Sum.inl s) (Sum.inr t) = 0 :=
   blockEntry_inl_inr_eq_zero_of_mul_blockDiagonal'_eq
-    (relativeGauge_mul_blockDiagonal' hP hQ) s hl hs t
+    (relativeGauge_mul_blockDiagonal hP hQ) s hl hs t
 
 /-- **A zero slot does not mix with a block slot of the other reduction** (blueprint
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*). The block of the relative
@@ -323,7 +323,7 @@ theorem blockEntry_inr_inl_eq_zero (hP : P.remainder = 0) (hQ : Q.remainder = 0)
     (hl : ∃ i, C s.val i ≠ 0) :
     blockEntry (P.relativeGauge Q) (Sum.inr t) (Sum.inl s) = 0 :=
   blockEntry_inr_inl_eq_zero_of_mul_blockDiagonal'_eq
-    (relativeGauge_mul_blockDiagonal' hP hQ) t s hl hs
+    (relativeGauge_mul_blockDiagonal hP hQ) t s hl hs
 
 /-- **Between gauge related blocks the relative gauge is a scalar multiple of one intertwiner**
 (blueprint `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*, the line of

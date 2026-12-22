@@ -166,7 +166,7 @@ omit [DecidableEq α] [Fintype α] in
   classical
   have : Fintype α := Fintype.ofFinite α
   ext ψ σ
-  simp [Module.End.mul_apply]
+  simp
 
 omit [DecidableEq α] [Fintype α] in
 @[simp] theorem rightPairLift_mul [Finite α]
@@ -175,7 +175,7 @@ omit [DecidableEq α] [Fintype α] in
   classical
   have : Fintype α := Fintype.ofFinite α
   ext ψ σ
-  simp [Module.End.mul_apply]
+  simp
 
 omit [DecidableEq α] [Fintype α] in
 @[simp] theorem leftPairLift_sub [Finite α]
@@ -236,7 +236,7 @@ theorem term_two_three_zero_eq_leftPairLift_parentInteraction
       funext k
       fin_cases k <;> rfl
     simp [hWindow]
-  rw [LinearMap.comp_apply, Matrix.toLin'_apply,
+  rw [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     parentRingInteraction_term_mulVec_apply_of_le A 2 3 (by decide) (0 : Fin 3)]
   simp [leftPairLift, hExtract, hPi]
 
@@ -263,7 +263,7 @@ theorem term_two_three_one_eq_rightPairLift_parentInteraction
       funext k
       fin_cases k <;> rfl
     simp [hWindow]
-  rw [LinearMap.comp_apply, Matrix.toLin'_apply,
+  rw [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     parentRingInteraction_term_mulVec_apply_of_le A 2 3 (by decide) (1 : Fin 3)]
   simp [rightPairLift, hExtract, hPi]
 

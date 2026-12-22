@@ -110,13 +110,6 @@ private theorem targetRotation_conjTranspose (V : Matrix (Fin 2) (Fin 2) ℂ) (a
     Matrix.mul_assoc, show star (rotationPhase a) = rotationPhase (-a) from
       funext (rotationPhase_star a)]
 
-private theorem targetRotation_mem_unitary {V : Matrix (Fin 2) (Fin 2) ℂ}
-    (hV : V ∈ unitaryGroup (Fin 2) ℂ) (a : ℝ) :
-    targetRotation V a ∈ unitaryGroup (Fin 2) ℂ := by
-  rw [mem_unitaryGroup_iff, star_eq_conjTranspose, targetRotation_conjTranspose,
-    targetRotation_mul hV, add_neg_cancel]
-  exact targetRotation_zero hV
-
 private def targetSplit (n : ℕ) : (Fin (n + 1) → Fin 2) ≃ Fin 2 × (Fin n → Fin 2) :=
   (Fin.snocEquiv (fun _ ↦ Fin 2)).symm
 

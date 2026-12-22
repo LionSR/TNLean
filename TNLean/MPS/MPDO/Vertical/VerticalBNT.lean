@@ -303,6 +303,57 @@ def HasVerticalBNTGroupingWithIsometry (M : MPOTensor d D) : Prop :=
                     (Fin (dim (classes.enum j q))) ℂ))) *
               (V (classes.enum j q))ᴴ
 
+/-- Each member of an MPV phase class of normal tensors is a unit phase times a gauge transform of
+the class representative, with trivial gauge and phase for the representative itself. -/
+private theorem exists_gauge_phase_of_mpvPhaseClass {r : ℕ} {dim : Fin r → ℕ}
+    [∀ k, NeZero (dim k)] {blocks : (k : Fin r) → MPOTensor D (dim k)}
+    (hNormal : ∀ k, MPTensor.IsNormalTensor (blocks k))
+    (classes : MPSTensor.MPVPhaseClassData blocks)
+    (hZero : ∀ j, classes.enum j ⟨0, classes.copies_pos j⟩ = classes.repr j) :
+    ∀ j q, ∃ (hdim : dim (classes.repr j) = dim (classes.enum j q))
+      (X : GL (Fin (dim (classes.enum j q))) ℂ) (ζ : ℂ),
+      ‖ζ‖ = 1 ∧ ζ ≠ 0 ∧
+      (∀ v, blocks (classes.enum j q) v =
+        ζ • ((X : Matrix (Fin (dim (classes.enum j q)))
+            (Fin (dim (classes.enum j q))) ℂ) *
+          (cast (congr_arg (MPOTensor D) hdim)
+            (blocks (classes.repr j))) v *
+          (↑(X⁻¹) : Matrix (Fin (dim (classes.enum j q)))
+            (Fin (dim (classes.enum j q))) ℂ))) ∧
+      (q = ⟨0, classes.copies_pos j⟩ → X = 1 ∧ ζ = 1) := by
+  intro j q
+  by_cases hq : q = ⟨0, classes.copies_pos j⟩
+  · have hEnum : classes.enum j q = classes.repr j := by
+      rw [hq, hZero j]
+    have hdim : dim (classes.repr j) = dim (classes.enum j q) :=
+      congrArg dim hEnum.symm
+    refine ⟨hdim, 1, 1, norm_one, one_ne_zero, ?_, fun _ => ⟨rfl, rfl⟩⟩
+    have hcast : cast (congr_arg (MPOTensor D) hdim)
+        (blocks (classes.repr j)) = blocks (classes.enum j q) := by
+      rw [cast_eq_iff_heq]
+      exact hEnum.symm.rec HEq.rfl
+    intro v
+    calc
+      blocks (classes.enum j q) v =
+          (cast (congr_arg (MPOTensor D) hdim)
+            (blocks (classes.repr j))) v := congrFun hcast.symm v
+      _ = (1 : ℂ) •
+          ((1 : Matrix (Fin (dim (classes.enum j q)))
+              (Fin (dim (classes.enum j q))) ℂ) *
+            (cast (congr_arg (MPOTensor D) hdim)
+              (blocks (classes.repr j))) v *
+            (1 : Matrix (Fin (dim (classes.enum j q)))
+              (Fin (dim (classes.enum j q))) ℂ)) := by
+        rw [Matrix.one_mul, Matrix.mul_one, one_smul]
+  · obtain ⟨hdim, hGaugePhase⟩ :=
+      MPSTensor.MPVBlockPhaseEquiv.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
+        (hNormal (classes.repr j)) (hNormal (classes.enum j q))
+        (classes.enum_phase j q)
+    obtain ⟨X, ζ, hζNe, hGauge⟩ := hGaugePhase
+    refine ⟨hdim, X, ζ, ?_, hζNe, hGauge, fun h => (hq h).elim⟩
+    exact MPSTensor.norm_eq_one_of_gaugePhase_cast_of_isNormalTensor
+      (hNormal (classes.repr j)) (hNormal (classes.enum j q)) hdim hGauge
+
 /-- Group a normal vertical block decomposition by gauge-phase class when
 nonzero vertical corners are detected by finite-chain compressions.
 
@@ -340,51 +391,8 @@ theorem exists_verticalBNTGrouping_with_isometry_of_decomposition
     hDecomp
   let classes := MPSTensor.mpvPhaseClassData blocks
   have : ∀ k, NeZero (dim k) := fun k => ⟨(hdimPos k).ne'⟩
-  have hClassGauge : ∀ j q,
-      ∃ (hdim : dim (classes.repr j) = dim (classes.enum j q))
-        (X : GL (Fin (dim (classes.enum j q))) ℂ) (ζ : ℂ),
-        ‖ζ‖ = 1 ∧ ζ ≠ 0 ∧
-        (∀ v, blocks (classes.enum j q) v =
-          ζ • ((X : Matrix (Fin (dim (classes.enum j q)))
-              (Fin (dim (classes.enum j q))) ℂ) *
-            (cast (congr_arg (MPOTensor D) hdim)
-              (blocks (classes.repr j))) v *
-            (↑(X⁻¹) : Matrix (Fin (dim (classes.enum j q)))
-              (Fin (dim (classes.enum j q))) ℂ))) ∧
-        (q = ⟨0, classes.copies_pos j⟩ → X = 1 ∧ ζ = 1) := by
-    intro j q
-    by_cases hq : q = ⟨0, classes.copies_pos j⟩
-    · have hEnum : classes.enum j q = classes.repr j := by
-        rw [hq]
-        exact MPSTensor.mpvPhaseClassData_enum_zero_eq_repr blocks j
-      have hdim : dim (classes.repr j) = dim (classes.enum j q) :=
-        congrArg dim hEnum.symm
-      refine ⟨hdim, 1, 1, norm_one, one_ne_zero, ?_, fun _ => ⟨rfl, rfl⟩⟩
-      have hcast : cast (congr_arg (MPOTensor D) hdim)
-          (blocks (classes.repr j)) = blocks (classes.enum j q) := by
-        rw [cast_eq_iff_heq]
-        exact hEnum.symm.rec HEq.rfl
-      intro v
-      calc
-        blocks (classes.enum j q) v =
-            (cast (congr_arg (MPOTensor D) hdim)
-              (blocks (classes.repr j))) v := congrFun hcast.symm v
-        _ = (1 : ℂ) •
-            ((1 : Matrix (Fin (dim (classes.enum j q)))
-                (Fin (dim (classes.enum j q))) ℂ) *
-              (cast (congr_arg (MPOTensor D) hdim)
-                (blocks (classes.repr j))) v *
-              (1 : Matrix (Fin (dim (classes.enum j q)))
-                (Fin (dim (classes.enum j q))) ℂ)) := by
-          rw [Matrix.one_mul, Matrix.mul_one, one_smul]
-    · obtain ⟨hdim, hGaugePhase⟩ :=
-        MPSTensor.MPVBlockPhaseEquiv.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-          (hNormal (classes.repr j)) (hNormal (classes.enum j q))
-          (classes.enum_phase j q)
-      obtain ⟨X, ζ, hζNe, hGauge⟩ := hGaugePhase
-      refine ⟨hdim, X, ζ, ?_, hζNe, hGauge, fun h => (hq h).elim⟩
-      exact MPSTensor.norm_eq_one_of_gaugePhase_cast_of_isNormalTensor
-        (hNormal (classes.repr j)) (hNormal (classes.enum j q)) hdim hGauge
+  have hClassGauge := exists_gauge_phase_of_mpvPhaseClass hNormal classes
+    (MPSTensor.mpvPhaseClassData_enum_zero_eq_repr blocks)
   choose hdim X ζ hζNorm hζNe hGauge hDist using hClassGauge
   have hXDist : ∀ j, X j ⟨0, classes.copies_pos j⟩ = 1 := by
     intro j

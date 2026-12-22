@@ -351,13 +351,6 @@ private lemma kronId_coordIncl_mul {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin �
   rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type];
   simp [kronId, Matrix.coordinateInclusion, Matrix.one_apply]
 
-private lemma mul_kronId_coordIncl_adj {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)
-    (M : Matrix (Fin n) (Fin (χ₀ * D)) ℂ) (k : Fin n) (β : Fin χ) (j : Fin D) :
-    (M * kronId (Matrix.coordinateInclusion e)ᴴ D) k (finProdFinEquiv (β, j)) =
-      ∑ β', if β = e β' then M k (finProdFinEquiv (β', j)) else 0 := by
-  rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-  simp [kronId, Matrix.coordinateInclusion, Matrix.one_apply]
-
 /-- Physical basis change along an isometry `J` transports a block-restricted action decomposition
 of `M` on `B₀` to `actTensor (changePhysicalBasis J M) (rotatePhysical E A₀)`.
 Source: GLM23, `arXiv:2203.12563v3`, §5, lines 1600–1685. -/
@@ -374,10 +367,6 @@ theorem changeBasis_act_restrict {d d₀ d' D χ₀ χ m : ℕ} {J : Matrix (Fin
     funext hM, rotatePhysical_sum_sandwich, hEB, funext hA₀, rotatePhysical_sum_sandwich,
     Matrix.mul_sum, Matrix.sum_mul]
   exact Finset.sum_congr rfl fun μ _ => by simp only [Matrix.mul_assoc]
-
-private lemma mul3_apply {l m n p : Type*} [Fintype m] [Fintype n] (A : Matrix l m ℂ)
-    (B : Matrix m n ℂ) (C : Matrix n p ℂ) (x : l) (y : p) :
-    (A * B * C) x y = ∑ j, (∑ k, A x k * B k j) * C j y := by simp only [Matrix.mul_apply]
 
 section
 variable {D₀ D₁ χ₀ χ₁ m : ℕ} {T₀ : MPOTensor (D₀ * D₀) χ₀} {T₁ : MPOTensor (D₁ * D₁) χ₁}

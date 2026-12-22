@@ -58,8 +58,9 @@ Source: arXiv:1001.3807, Theorem 6.9, lines 2027–2037. -/
 theorem rank_regularBoundaryProjector (b : ℕ) (hb : 0 < b) :
     (regularBoundaryProjector (G := G) b).rank = Fintype.card G ^ (b - 1) := by
   rw [Matrix.rank_eq_finrank_range_toLin _ (Pi.basisFun ℂ _) (Pi.basisFun ℂ _),
-    Matrix.toLin_eq_toLin', regularBoundaryProjector, Matrix.toLin'_toMatrix',
-    (regularBoundaryRepresentation (G := G) b).isProj_averageMap.range,
+    Matrix.toLin_eq_toLin', regularBoundaryProjector, Matrix.toLin'_apply',
+    LinearMap.mulVecLin_toMatrix', (regularBoundaryRepresentation (G :=
+      G) b).isProj_averageMap.range,
     finrank_regularBoundaryInvariants b hb]
 
 /-- Two boundary configurations have nonzero projector pairing exactly when their
@@ -211,7 +212,7 @@ theorem regularBoundaryProjector_mulVec_of_mem_invariants (b : ℕ) (x : (Fin b 
     (hx : x ∈ (regularBoundaryRepresentation (G := G) b).invariants) :
     regularBoundaryProjector b *ᵥ x = x := by
   change Matrix.toLin' (regularBoundaryProjector b) x = x
-  rw [regularBoundaryProjector, Matrix.toLin'_toMatrix',
+  rw [regularBoundaryProjector, Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix',
     Representation.averageMap_id _ x hx]
 
 /-- The virtual reduced density operator acts by `|G| ^ (-n)` on its invariant support.

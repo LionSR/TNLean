@@ -630,7 +630,6 @@ theorem exists_sampled_budgets_polynomial (hq : 2 ≤ q) {Δ B η : ℝ} (hΔ : 
   obtain ⟨C, p, hC, hbud⟩ :=
     exists_sampledProjector_uniform_polynomial (show 1 ≤ q by omega) 1 hc hc1 hΔ (B := B)
   refine ⟨C, p, hC, fun L E₀ hL hE₀ hE₀L hEB ↦ ?_⟩
-  have hL' : (0 : ℝ) < L := by exact_mod_cast hL
   have hδ : sampledPrecisionConstant Δ η / L / 8 =
       sampledPrecisionConstant Δ η / 8 / (L : ℝ) ^ 1 := by
     rw [pow_one]

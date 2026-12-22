@@ -307,7 +307,7 @@ block, and `P₀ = R₁ \ R₂` lies inside the red block `R₂ᶜ`. -/
 /-- An edge is a `P₁`--`P₀` crossing edge when exactly one endpoint lies in the overlap
 `R₁ ∩ R₂` and the other lies in the difference `R₁ \ R₂`. Both endpoints lie in `R₁`. -/
 def IsOverlapCrossingEdge (R₁ R₂ : Finset V) (eg : Edge G) : Prop :=
-  (eg.1.1 ∈ R₁ ∩ R₂ ∧ eg.1.2 ∈ R₁ \ R₂) ∨ (eg.1.1 ∈ R₁ \ R₂ ∧ eg.1.2 ∈ R₁ ∩ R₂)
+  (eg.val.1 ∈ R₁ ∩ R₂ ∧ eg.val.2 ∈ R₁ \ R₂) ∨ (eg.val.1 ∈ R₁ \ R₂ ∧ eg.val.2 ∈ R₁ ∩ R₂)
 
 instance (R₁ R₂ : Finset V) (eg : Edge G) :
     Decidable (IsOverlapCrossingEdge (G := G) R₁ R₂ eg) := by

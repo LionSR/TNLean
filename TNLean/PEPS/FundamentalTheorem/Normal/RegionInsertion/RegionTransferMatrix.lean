@@ -69,9 +69,9 @@ omit [Fintype V] [DecidableRel G.Adj] in
 `f` lying in `R` equals `regionBoundaryEdgeInVertex R f`. -/
 theorem regionBoundaryEdge_endpoint_in_R_eq (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    {w : V} (hw : f.1.1.1 = w ∨ f.1.1.2 = w) (hwR : w ∈ R) :
+    {w : V} (hw : f.val.val.1 = w ∨ f.val.val.2 = w) (hwR : w ∈ R) :
     w = regionBoundaryEdgeInVertex (G := G) R f := by
-  rcases f.2 with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  rcases f.property with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rcases hw with hw | hw
     · rw [regionBoundaryEdgeInVertex, ite_eq_left h1]; exact hw.symm
     · exact absurd (hw ▸ hwR) h2
@@ -88,19 +88,19 @@ theorem regionRestProd_congr_off_f (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (ζ ζ' : VirtualConfig A)
-    (hagree : ∀ e : Edge G, e ≠ f.1 → ζ e = ζ' e) :
+    (hagree : ∀ e : Edge G, e ≠ f.val → ζ e = ζ' e) :
     regionRestProd (G := G) A R f σ ζ = regionRestProd (G := G) A R f σ ζ' := by
   classical
   rw [regionRestProd, regionRestProd]
   refine Finset.prod_congr rfl (fun w hw => ?_)
   rw [Finset.mem_compl, Finset.mem_singleton] at hw
   congr 1; funext ie
-  by_cases hf : ie.1 = f.1
+  by_cases hf : ie.val = f.val
   · exfalso; apply hw
-    have hwendp : f.1.1.1 = w.1 ∨ f.1.1.2 = w.1 := by
-      have := ie.2; rw [hf] at this; exact this
-    exact Subtype.ext (regionBoundaryEdge_endpoint_in_R_eq (G := G) R f hwendp w.2)
-  · exact hagree ie.1 hf
+    have hwendp : f.val.val.1 = w.val ∨ f.val.val.2 = w.val := by
+      have := ie.property; rw [hf] at this; exact this
+    exact Subtype.ext (regionBoundaryEdge_endpoint_in_R_eq (G := G) R f hwendp w.property)
+  · exact hagree ie.val hf
 
 /-! ### The vertex-opened coefficient at the in-region endpoint
 
@@ -147,7 +147,7 @@ theorem regionOpenCoeff_update_eq (A : Tensor G d) (R : Finset V)
         (Function.update ν f (η (regionBoundaryEdgeInIncident (G := G) R f))) σ η := by
   classical
   let inc := regionBoundaryEdgeInIncident (G := G) R f
-  let a : Fin (A.bondDim f.1) := η inc
+  let a : Fin (A.bondDim f.val) := η inc
   set ηx := (localVirtualConfigSplitAt (G := G) A inc).symm
       (ν f, (localVirtualConfigSplitAt (G := G) A inc η).2) with hηx
   have hηxinc : ηx inc = ν f := by rw [hηx, localVirtualConfigSplitAt_symm_apply_fst]
@@ -166,70 +166,70 @@ theorem regionOpenCoeff_update_eq (A : Tensor G d) (R : Finset V)
   change (∑ ζ ∈ Finset.univ.filter P, regionRestProd (G := G) A R f σ ζ) =
     ∑ ζ ∈ Finset.univ.filter Q, regionRestProd (G := G) A R f σ ζ
   let φ : {ζ : VirtualConfig A // P ζ} ≃ {ζ : VirtualConfig A // Q ζ} := {
-    toFun ζ := ⟨Function.update ζ.1 f.1 a, by
-      obtain ⟨hbl, hvl⟩ := ζ.2
+    toFun ζ := ⟨Function.update ζ.val f.val a, by
+      obtain ⟨hbl, hvl⟩ := ζ.property
       refine ⟨?_, ?_⟩
       · funext g; rw [regionBoundaryLabel_apply]
         by_cases hg : g = f
         · subst hg; rw [Function.update_self, Function.update_self]
-        · have hne : g.1 ≠ f.1 := fun h => hg (Subtype.ext h)
-          rw [Function.update_of_ne hne a ζ.1, Function.update_of_ne hg a ν]
+        · have hne : g.val ≠ f.val := fun h => hg (Subtype.ext h)
+          rw [Function.update_of_ne hne a ζ.val, Function.update_of_ne hg a ν]
           have := congrFun hbl g; rw [regionBoundaryLabel_apply] at this; exact this
       · funext ie; rw [regionVertexLocalConfig_apply]
         by_cases hie : ie = inc
         · subst hie; exact Function.update_self _ _ _
-        · have hne : ie.1 ≠ f.1 := fun h => hie (Subtype.ext h)
-          rw [Function.update_of_ne hne a ζ.1]
+        · have hne : ie.val ≠ f.val := fun h => hie (Subtype.ext h)
+          rw [Function.update_of_ne hne a ζ.val]
           have := congrFun hvl ie; rw [regionVertexLocalConfig_apply] at this
           rw [this, hηxother ie hie]⟩
-    invFun ζ := ⟨Function.update ζ.1 f.1 (ν f), by
-      obtain ⟨hbl, hvl⟩ := ζ.2
+    invFun ζ := ⟨Function.update ζ.val f.val (ν f), by
+      obtain ⟨hbl, hvl⟩ := ζ.property
       refine ⟨?_, ?_⟩
       · funext g; rw [regionBoundaryLabel_apply]
         by_cases hg : g = f
         · subst hg; rw [Function.update_self]
-        · have hne : g.1 ≠ f.1 := fun h => hg (Subtype.ext h)
-          rw [Function.update_of_ne hne (ν f) ζ.1]
+        · have hne : g.val ≠ f.val := fun h => hg (Subtype.ext h)
+          rw [Function.update_of_ne hne (ν f) ζ.val]
           have := congrFun hbl g
           rw [regionBoundaryLabel_apply, Function.update_of_ne hg _ ν] at this
           exact this
       · funext ie; rw [regionVertexLocalConfig_apply]
         by_cases hie : ie = inc
         · subst hie; rw [hηxinc]; exact Function.update_self _ _ _
-        · have hne : ie.1 ≠ f.1 := fun h => hie (Subtype.ext h)
-          rw [Function.update_of_ne hne (ν f) ζ.1]
+        · have hne : ie.val ≠ f.val := fun h => hie (Subtype.ext h)
+          rw [Function.update_of_ne hne (ν f) ζ.val]
           have := congrFun hvl ie; rw [regionVertexLocalConfig_apply] at this
           rw [this, hηxother ie hie]⟩
     left_inv ζ := by
-      obtain ⟨hbl, _⟩ := ζ.2
+      obtain ⟨hbl, _⟩ := ζ.property
       apply Subtype.ext
       funext e
-      change Function.update (Function.update ζ.1 f.1 a) f.1 (ν f) e = ζ.1 e
-      by_cases he : e = f.1
+      change Function.update (Function.update ζ.val f.val a) f.val (ν f) e = ζ.val e
+      by_cases he : e = f.val
       · subst he; rw [Function.update_self]
         have := congrFun hbl f; rw [regionBoundaryLabel_apply] at this; exact this.symm
       · simp only [Function.update_of_ne he]
     right_inv ζ := by
-      obtain ⟨hbl, _⟩ := ζ.2
+      obtain ⟨hbl, _⟩ := ζ.property
       apply Subtype.ext
       funext e
-      change Function.update (Function.update ζ.1 f.1 (ν f)) f.1 a e = ζ.1 e
-      by_cases he : e = f.1
+      change Function.update (Function.update ζ.val f.val (ν f)) f.val a e = ζ.val e
+      by_cases he : e = f.val
       · subst he; rw [Function.update_self]
         have := congrFun hbl f
         rw [regionBoundaryLabel_apply, Function.update_self] at this; exact this.symm
       · simp only [Function.update_of_ne he] }
   calc
     (∑ ζ ∈ Finset.univ.filter P, regionRestProd (G := G) A R f σ ζ) =
-        ∑ ζ : {ζ : VirtualConfig A // P ζ}, regionRestProd (G := G) A R f σ ζ.1 := by
+        ∑ ζ : {ζ : VirtualConfig A // P ζ}, regionRestProd (G := G) A R f σ ζ.val := by
       rw [Finset.sum_subtype (Finset.univ.filter P) (p := P) (fun ζ => by simp)
         (fun ζ => regionRestProd (G := G) A R f σ ζ)]
-    _ = ∑ ζ : {ζ : VirtualConfig A // Q ζ}, regionRestProd (G := G) A R f σ ζ.1 := by
+    _ = ∑ ζ : {ζ : VirtualConfig A // Q ζ}, regionRestProd (G := G) A R f σ ζ.val := by
       refine Fintype.sum_equiv φ _ _ ?_
       intro ζ
-      exact (regionRestProd_congr_off_f (G := G) A R f σ ζ.1
-        (Function.update ζ.1 f.1 a)
-        (fun e he => (Function.update_of_ne he a ζ.1).symm))
+      exact (regionRestProd_congr_off_f (G := G) A R f σ ζ.val
+        (Function.update ζ.val f.val a)
+        (fun e he => (Function.update_of_ne he a ζ.val).symm))
     _ = ∑ ζ ∈ Finset.univ.filter Q, regionRestProd (G := G) A R f σ ζ := by
       rw [Finset.sum_subtype (Finset.univ.filter Q) (p := Q) (fun ζ => by simp)
         (fun ζ => regionRestProd (G := G) A R f σ ζ)]
@@ -249,7 +249,7 @@ the boundary edge `f` times the open region coefficient at the updated boundary
 configuration. -/
 theorem region_lhs_coeff (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (ν : RegionBoundaryConfig (G := G) A R)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (η : LocalVirtualConfig A (regionBoundaryEdgeInVertex (G := G) R f)) :
@@ -261,7 +261,7 @@ theorem region_lhs_coeff (A : Tensor G d) (R : Finset V)
           (Function.update ν f (η (regionBoundaryEdgeInIncident (G := G) R f))) σ η := by
   classical
   let inc := regionBoundaryEdgeInIncident (G := G) R f
-  let a : Fin (A.bondDim f.1) := η inc
+  let a : Fin (A.bondDim f.val) := η inc
   rw [Finset.sum_eq_single (Function.update ν f a)]
   · have hsame : SameAwayFromBond f (Function.update ν f a) ν := by
       intro c hc; rw [Function.update_of_ne hc]
@@ -287,7 +287,7 @@ coefficient, reads off the matrix entry on the boundary edge `f` times the open
 region coefficient at the updated boundary configuration. -/
 theorem region_rhs_coeff (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (ν : RegionBoundaryConfig (G := G) A R)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (η : LocalVirtualConfig A (regionBoundaryEdgeInVertex (G := G) R f)) :
@@ -297,7 +297,7 @@ theorem region_rhs_coeff (A : Tensor G d) (R : Finset V)
         regionOpenCoeff (G := G) A R f
           (Function.update ν f (η (regionBoundaryEdgeInIncident (G := G) R f))) σ η := by
   classical
-  change (∑ x : Fin (A.bondDim f.1),
+  change (∑ x : Fin (A.bondDim f.val),
       M.transpose x (η (regionBoundaryEdgeInIncident (G := G) R f)) *
         regionOpenCoeff (G := G) A R f ν σ
           ((localVirtualConfigSplitAt (G := G) A
@@ -339,7 +339,7 @@ leg `σ v`. -/
 theorem region_innerSum_eq_realized (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (ν : RegionBoundaryConfig (G := G) A R)
     (σ : RegionPhysicalConfig (V := V) (d := d) R) :
     (∑ μ : RegionBoundaryConfig (G := G) A R,
@@ -418,7 +418,7 @@ Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 254--582 of
 theorem regionInsertedCoeff_eq_regionRealizationSum (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f M σ τ =
@@ -550,7 +550,7 @@ theorem regionRealizationSum_eq_smul_stateRealizationSum (A : Tensor G d) (R : F
             regionBlockedWeight (G := G) A (Finset.univ \ R)
               (regionComplementBoundaryConfig (G := G) A R ν) τ) =
         regionInsertedCoeff (G := G) A R f
-          (1 : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+          (1 : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
           (Function.update σ vmem a) τ from
         (regionInsertedCoeff_identity A R f (Function.update σ vmem a) τ).symm]
     rw [regionInsertedCoeff_one_eq_stateCoeff A R f (Function.update σ vmem a) τ,
@@ -631,7 +631,7 @@ Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 254--582 of
 theorem regionInsertedCoeff_eq_smul_op_regionStateVec (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f M σ τ =
@@ -696,8 +696,8 @@ noncomputable def regionTransferMatrix (A B : Tensor G d) (R : Finset V)
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hposB : ∀ e : Edge G, 0 < B.bondDim e)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
-    Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ :=
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
+    Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ :=
   (incidentMatrixOfLocalOp B (regionBoundaryEdgeInIncident (G := G) R f)
     (edgeIncidentReferenceResidual B (regionBoundaryEdgeInIncident (G := G) R f) hposB)
     (localVirtualOpOfPhysicalOpAt B hvB
@@ -725,7 +725,7 @@ theorem regionTransferMatrix_realizes_of_image (A B : Tensor G d) (R : Finset V)
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hposB : ∀ e : Edge G, 0 < B.bondDim e)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (himage : ∀ c : LocalVirtualConfig B (regionBoundaryEdgeInVertex (G := G) R f) → ℂ,
       localProjectorAt B hvB
           (regionInsertionOp (G := G) A R f hvA M.transpose
@@ -785,8 +785,8 @@ theorem regionInsertedCoeff_transfer_of_realizes (A B : Tensor G d) (R : Finset 
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B)
     (hbond : regionInteriorBondProd (G := G) A R = regionInteriorBondProd (G := G) B R)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
-    (N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
+    (N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)
     (hreal : ∀ c : LocalVirtualConfig B (regionBoundaryEdgeInVertex (G := G) R f) → ℂ,
       regionInsertionOp (G := G) A R f hvA M.transpose
           (localTensorMap B (regionBoundaryEdgeInVertex (G := G) R f) c) =

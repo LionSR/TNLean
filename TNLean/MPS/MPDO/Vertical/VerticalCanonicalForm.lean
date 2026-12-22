@@ -612,16 +612,6 @@ structure HasVerticalBNTGroupingInputs (M : MPTensor (α × α) (Fin D)) : Prop 
   /-- The pairwise Figure 8 comparison of two positive vertical corners. -/
   gramDressing : HasGroupedCornerGramDressing M
 
-/-- Construct grouped vertical inputs directly on `Fin d`. -/
-theorem HasVerticalBNTGroupingInputs.of_fin {d : ℕ} {M : MPOTensor d D}
-    (hGrouping : HasVerticalBNTGroupingWithIsometry M)
-    (hDressing : HasGroupedCornerGramDressing M) :
-    HasVerticalBNTGroupingInputs M := by
-  refine ⟨⟨d, Equiv.refl (Fin d), ?_⟩, hDressing⟩
-  have hEq : reindexPhysical (Equiv.refl (Fin d)).symm M = M := by
-    funext ⟨i, j⟩; rfl
-  rwa [hEq]
-
 /-- Bijective relabelling of the physical alphabet preserves the grouped
 vertical inputs. -/
 theorem HasVerticalBNTGroupingInputs.reindexPhysical {α' : Type*}

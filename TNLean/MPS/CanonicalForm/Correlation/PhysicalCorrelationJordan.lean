@@ -66,9 +66,9 @@ theorem transfer_pairing_pow_binomial {D : ℕ}
   have hbin : F ((T ^ n) v) = ∑ j ∈ Finset.range (n + 1),
       (n.choose j : ℂ) * μ ^ (n - j) * F ((N ^ j) v) := by
     conv_lhs => rw [show T = N + μ • 1 by simp [N], hcomm.add_pow n]
-    simp only [LinearMap.sum_apply, map_sum, Module.End.mul_apply,
-      Module.End.natCast_apply, smul_pow, one_pow, LinearMap.smul_apply,
-      Module.End.one_apply, map_smul, map_nsmul]
+    simp only [LinearMap.sum_apply, map_sum, mul_apply_eq_comp,
+      natCast_apply_eq_smul, smul_pow, one_pow, LinearMap.smul_apply,
+      one_apply_eq_self, map_smul, map_nsmul]
     apply Finset.sum_congr rfl
     intro j _
     simp only [smul_eq_mul, nsmul_eq_mul]

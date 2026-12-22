@@ -98,8 +98,8 @@ theorem endpoint_disjoint_cover
     (w : NormalSquareTranslatedEdgeWindow e)
     (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
     (hUnion : RegionInjectivityUnionClosure κ) :
-    e.1.1 ∈ (w.blockingDatum h hUnion).red ∧
-      e.1.2 ∈ (w.blockingDatum h hUnion).blue ∧
+    e.val.1 ∈ (w.blockingDatum h hUnion).red ∧
+      e.val.2 ∈ (w.blockingDatum h hUnion).blue ∧
       Disjoint ((w.blockingDatum h hUnion).red) ((w.blockingDatum h hUnion).blue) ∧
       Disjoint ((w.blockingDatum h hUnion).red)
         ((w.blockingDatum h hUnion).complement) ∧
@@ -275,13 +275,13 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
 def horizontalSquareLatticeEdgeWindow
     {width height : ℕ} (e : Edge (squareLatticeGraph width height))
     (hEdge : IsHorizontalSquareLatticeEdge e)
-    (hxLeft : 1 ≤ e.1.1.1.1) (hxRight : e.1.1.1.1 + 4 ≤ width)
-    (hyBottom : 2 ≤ e.1.1.2.1) (hyTop : e.1.1.2.1 + 3 ≤ height)
+    (hxLeft : 1 ≤ e.val.1.1.val) (hxRight : e.val.1.1.val + 4 ≤ width)
+    (hyBottom : 2 ≤ e.val.1.2.val) (hyTop : e.val.1.2.val + 3 ≤ height)
     (cover : NormalSquareEdgeComplementRectangleCover
-      (width := width) (height := height) (e.1.1.1.1 - 1) (e.1.1.2.1 - 2)) :
+      (width := width) (height := height) (e.val.1.1.val - 1) (e.val.1.2.val - 2)) :
     NormalSquareTranslatedEdgeWindow e := by
   rw [horizontalSquareLatticeEdge_eq_rightEdge e hEdge]
-  exact squareLatticeRightEdgeWindow e.1.1.1.1 e.1.1.2.1
+  exact squareLatticeRightEdgeWindow e.val.1.1.val e.val.1.2.val
     hxLeft hxRight hyBottom hyTop cover
 
 /-- A horizontal square-lattice edge admits a translated horizontal window from
@@ -292,9 +292,9 @@ def horizontalSquareLatticeEdgeWindow_of_margins
     {width height : ℕ} (e : Edge (squareLatticeGraph width height))
     (hEdge : IsHorizontalSquareLatticeEdge e)
     (hMargins :
-      IsNormalSquareHorizontalEdgeMargins width height e.1.1.1.1 e.1.1.2.1)
+      IsNormalSquareHorizontalEdgeMargins width height e.val.1.1.val e.val.1.2.val)
     (cover : NormalSquareEdgeComplementRectangleCover
-      (width := width) (height := height) (e.1.1.1.1 - 1) (e.1.1.2.1 - 2)) :
+      (width := width) (height := height) (e.val.1.1.val - 1) (e.val.1.2.val - 2)) :
     NormalSquareTranslatedEdgeWindow e :=
   horizontalSquareLatticeEdgeWindow e hEdge
     hMargins.1 hMargins.2.1 hMargins.2.2.1 hMargins.2.2.2 cover
@@ -306,13 +306,13 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500. -/
 def verticalSquareLatticeEdgeWindow
     {width height : ℕ} (e : Edge (squareLatticeGraph width height))
     (hEdge : IsVerticalSquareLatticeEdge e)
-    (hxLeft : 2 ≤ e.1.1.1.1) (hxRight : e.1.1.1.1 + 3 ≤ width)
-    (hyBottom : 1 ≤ e.1.1.2.1) (hyTop : e.1.1.2.1 + 4 ≤ height)
+    (hxLeft : 2 ≤ e.val.1.1.val) (hxRight : e.val.1.1.val + 3 ≤ width)
+    (hyBottom : 1 ≤ e.val.1.2.val) (hyTop : e.val.1.2.val + 4 ≤ height)
     (cover : NormalSquareVerticalEdgeComplementRectangleCover
-      (width := width) (height := height) (e.1.1.1.1 - 2) (e.1.1.2.1 - 1)) :
+      (width := width) (height := height) (e.val.1.1.val - 2) (e.val.1.2.val - 1)) :
     NormalSquareTranslatedEdgeWindow e := by
   rw [verticalSquareLatticeEdge_eq_upEdge e hEdge]
-  exact squareLatticeUpEdgeWindow e.1.1.1.1 e.1.1.2.1
+  exact squareLatticeUpEdgeWindow e.val.1.1.val e.val.1.2.val
     hxLeft hxRight hyBottom hyTop cover
 
 /-- A vertical square-lattice edge admits a translated vertical window from
@@ -323,9 +323,9 @@ def verticalSquareLatticeEdgeWindow_of_margins
     {width height : ℕ} (e : Edge (squareLatticeGraph width height))
     (hEdge : IsVerticalSquareLatticeEdge e)
     (hMargins :
-      IsNormalSquareVerticalEdgeMargins width height e.1.1.1.1 e.1.1.2.1)
+      IsNormalSquareVerticalEdgeMargins width height e.val.1.1.val e.val.1.2.val)
     (cover : NormalSquareVerticalEdgeComplementRectangleCover
-      (width := width) (height := height) (e.1.1.1.1 - 2) (e.1.1.2.1 - 1)) :
+      (width := width) (height := height) (e.val.1.1.val - 2) (e.val.1.2.val - 1)) :
     NormalSquareTranslatedEdgeWindow e :=
   verticalSquareLatticeEdgeWindow e hEdge
     hMargins.1 hMargins.2.1 hMargins.2.2.1 hMargins.2.2.2 cover
@@ -346,15 +346,15 @@ inductive NormalSquareEdgeMarginCover {width height : ℕ}
   | horizontal
       (hEdge : IsHorizontalSquareLatticeEdge e)
       (hMargins :
-        IsNormalSquareHorizontalEdgeMargins width height e.1.1.1.1 e.1.1.2.1)
+        IsNormalSquareHorizontalEdgeMargins width height e.val.1.1.val e.val.1.2.val)
       (cover : NormalSquareEdgeComplementRectangleCover.{edgeCoverUniverse}
-        (width := width) (height := height) (e.1.1.1.1 - 1) (e.1.1.2.1 - 2))
+        (width := width) (height := height) (e.val.1.1.val - 1) (e.val.1.2.val - 2))
   | vertical
       (hEdge : IsVerticalSquareLatticeEdge e)
       (hMargins :
-        IsNormalSquareVerticalEdgeMargins width height e.1.1.1.1 e.1.1.2.1)
+        IsNormalSquareVerticalEdgeMargins width height e.val.1.1.val e.val.1.2.val)
       (cover : NormalSquareVerticalEdgeComplementRectangleCover.{edgeCoverUniverse}
-        (width := width) (height := height) (e.1.1.1.1 - 2) (e.1.1.2.1 - 1))
+        (width := width) (height := height) (e.val.1.1.val - 2) (e.val.1.2.val - 1))
 
 namespace NormalSquareEdgeMarginCover
 
@@ -407,8 +407,8 @@ theorem endpoint_disjoint_cover
     (d : NormalSquareEdgeMarginCover e)
     (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
     (hUnion : RegionInjectivityUnionClosure κ) :
-    e.1.1 ∈ (d.blockingDatum h hUnion).red ∧
-      e.1.2 ∈ (d.blockingDatum h hUnion).blue ∧
+    e.val.1 ∈ (d.blockingDatum h hUnion).red ∧
+      e.val.2 ∈ (d.blockingDatum h hUnion).blue ∧
       Disjoint ((d.blockingDatum h hUnion).red) ((d.blockingDatum h hUnion).blue) ∧
       Disjoint ((d.blockingDatum h hUnion).red)
         ((d.blockingDatum h hUnion).complement) ∧
@@ -489,8 +489,8 @@ theorem normalSquareTranslatedEdgeBlockingHypotheses_endpoint_disjoint_cover_of_
       ∀ e : Edge (squareLatticeGraph width height),
         NormalSquareTranslatedEdgeWindow.{edgeCoverUniverse} e)
     (e : Edge (squareLatticeGraph width height)) :
-    e.1.1 ∈ (normalSquareTranslatedEdgeBlockingHypotheses_of_windows h hUnion windows).red e ∧
-      e.1.2 ∈ (normalSquareTranslatedEdgeBlockingHypotheses_of_windows
+    e.val.1 ∈ (normalSquareTranslatedEdgeBlockingHypotheses_of_windows h hUnion windows).red e ∧
+      e.val.2 ∈ (normalSquareTranslatedEdgeBlockingHypotheses_of_windows
         h hUnion windows).blue e ∧
       Disjoint ((normalSquareTranslatedEdgeBlockingHypotheses_of_windows h hUnion windows).red e)
         ((normalSquareTranslatedEdgeBlockingHypotheses_of_windows h hUnion windows).blue e) ∧
@@ -576,8 +576,8 @@ theorem normalSquareEdgeBlockingHypotheses_endpoint_disjoint_cover_of_marginCove
       ∀ e : Edge (squareLatticeGraph width height),
         NormalSquareEdgeMarginCover.{edgeCoverUniverse} e)
     (e : Edge (squareLatticeGraph width height)) :
-    e.1.1 ∈ (normalSquareEdgeBlockingHypotheses_of_marginCovers h hUnion data).red e ∧
-      e.1.2 ∈ (normalSquareEdgeBlockingHypotheses_of_marginCovers h hUnion data).blue e ∧
+    e.val.1 ∈ (normalSquareEdgeBlockingHypotheses_of_marginCovers h hUnion data).red e ∧
+      e.val.2 ∈ (normalSquareEdgeBlockingHypotheses_of_marginCovers h hUnion data).blue e ∧
       Disjoint ((normalSquareEdgeBlockingHypotheses_of_marginCovers h hUnion data).red e)
         ((normalSquareEdgeBlockingHypotheses_of_marginCovers h hUnion data).blue e) ∧
       Disjoint ((normalSquareEdgeBlockingHypotheses_of_marginCovers h hUnion data).red e)

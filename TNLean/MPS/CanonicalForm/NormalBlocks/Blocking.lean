@@ -217,7 +217,7 @@ noncomputable def block {A : MPTensor α (Fin D)}
     obtain ⟨Λ, hΛpos, hΛdiag, hΛfix⟩ := data.blocks_fixed_point k
     exact ⟨Λ, hΛpos, hΛdiag, by
       change Kraus.mapLM (Kraus.block (data.blocks k) p) Λ = Λ
-      rw [Kraus.transferMap_block, Module.End.pow_apply, Function.iterate_fixed hΛfix]⟩
+      rw [Kraus.transferMap_block, pow_apply_eq_iterate, Function.iterate_fixed hΛfix]⟩
 
 end CanonicalFormIIData
 

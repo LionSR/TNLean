@@ -65,9 +65,6 @@ private theorem fibonacciFusionTable_eq_fibNim : fibonacciFusionTable = fibNim :
   funext a b c
   fin_cases a <;> fin_cases b <;> fin_cases c <;> rfl
 
-private theorem fib_sub_idx {u v t : Fin 2} (p₁ p₂ : Fin (fibonacciFusionTable u v t)) : p₁ = p₂ :=
-  Fin.ext (by have := fibonacciFusionTable_le_one u v t; omega)
-
 private def fibUnitGolden (a b c e u v : Fin 2) : GoldenInt :=
   if a = 1 ∧ b = 1 ∧ c = 1 ∧ e = 1 then
     match u.val, v.val with
@@ -203,8 +200,8 @@ private theorem unitaryFibonacciLSymbols_mul_inv (a b x y : Fin 2) :
     refine Finset.sum_congr rfl fun v _ ↦ ?_
     by_cases hv : 0 < fibonacciFusionTable v x y ∧ 0 < fibonacciFusionTable a b v
     · simp only [hv.1, hv.2, and_self, ↓reduceIte, map_mul]
-      rw [Finset.sum_eq_single ⟨0, hv.1⟩ (fun k _ hk ↦ (hk (fib_sub_idx k _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hv.2⟩ (fun μ _ hμ ↦ (hμ (fib_sub_idx μ _)).elim) (by simp)]
+      rw [Finset.sum_eq_single ⟨0, hv.1⟩ (fun k _ hk ↦ (hk (fib_sub k _)).elim) (by simp),
+        Finset.sum_eq_single ⟨0, hv.2⟩ (fun μ _ hμ ↦ (hμ (fib_sub μ _)).elim) (by simp)]
     · simp only [hv, ↓reduceIte]
       exact Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun μ _ ↦
         (hv ⟨Nat.pos_of_ne_zero (Fin.pos k).ne', Nat.pos_of_ne_zero (Fin.pos μ).ne'⟩).elim
@@ -216,7 +213,7 @@ private theorem unitaryFibonacciLSymbols_mul_inv (a b x y : Fin 2) :
       (SequentialActionMultiplicity fibonacciFusionTable a b x y) ℂ) ⟨u, i, j⟩ ⟨w, i', j'⟩
   rw [Matrix.one_apply]
   by_cases huw : u = w
-  · subst huw; rw [fib_sub_idx i i', fib_sub_idx j j']; simp
+  · subst huw; rw [fib_sub i i', fib_sub j j']; simp
   · have hne : (⟨u, i, j⟩ : SequentialActionMultiplicity fibonacciFusionTable a b x y) ≠
         ⟨w, i', j'⟩ := fun h0 ↦ huw (Sigma.mk.inj_iff.mp h0).1
     simp [huw, hne]
@@ -238,8 +235,8 @@ private theorem unitaryFibonacciLSymbolsInv_mul (a b x y : Fin 2) :
     refine Finset.sum_congr rfl fun z _ ↦ ?_
     by_cases hz : 0 < fibonacciFusionTable a z y ∧ 0 < fibonacciFusionTable b x z
     · simp only [hz.1, hz.2, and_self, ↓reduceIte, map_mul]
-      rw [Finset.sum_eq_single ⟨0, hz.1⟩ (fun i _ hi ↦ (hi (fib_sub_idx i _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hz.2⟩ (fun j _ hj ↦ (hj (fib_sub_idx j _)).elim) (by simp)]
+      rw [Finset.sum_eq_single ⟨0, hz.1⟩ (fun i _ hi ↦ (hi (fib_sub i _)).elim) (by simp),
+        Finset.sum_eq_single ⟨0, hz.2⟩ (fun j _ hj ↦ (hj (fib_sub j _)).elim) (by simp)]
     · simp only [hz, ↓reduceIte]
       exact Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦
         (hz ⟨Nat.pos_of_ne_zero (Fin.pos i).ne', Nat.pos_of_ne_zero (Fin.pos j).ne'⟩).elim
@@ -252,7 +249,7 @@ private theorem unitaryFibonacciLSymbolsInv_mul (a b x y : Fin 2) :
       ⟨c, k, μ⟩ ⟨c', k', μ'⟩
   rw [Matrix.one_apply]
   by_cases hcc : c = c'
-  · subst hcc; rw [fib_sub_idx k k', fib_sub_idx μ μ']; simp
+  · subst hcc; rw [fib_sub k k', fib_sub μ μ']; simp
   · have hne : (⟨c, k, μ⟩ : FusionActionMultiplicity fibonacciFusionTable fibonacciFusionTable
         a b x y) ≠ ⟨c', k', μ'⟩ := fun h0 ↦ hcc (Sigma.mk.inj_iff.mp h0).1
     simp [hcc, hne]
@@ -303,9 +300,9 @@ theorem unitaryFibonacciLSymbols_mem_coupledPentagonLocus :
         0 < fibonacciFusionTable v c e
     · simp only [hv.1, hv.2.1, hv.2.2, and_self, ↓reduceIte, unitaryFibonacciLSymbols,
         unitaryFibonacciFSymbols, map_mul]
-      rw [Finset.sum_eq_single ⟨0, hv.1⟩ (fun n _ hn ↦ (hn (fib_sub_idx n _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hv.2.1⟩ (fun η _ hη ↦ (hη (fib_sub_idx η _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hv.2.2⟩ (fun χ' _ hχ ↦ (hχ (fib_sub_idx χ' _)).elim) (by simp)]
+      rw [Finset.sum_eq_single ⟨0, hv.1⟩ (fun n _ hn ↦ (hn (fib_sub n _)).elim) (by simp),
+        Finset.sum_eq_single ⟨0, hv.2.1⟩ (fun η _ hη ↦ (hη (fib_sub η _)).elim) (by simp),
+        Finset.sum_eq_single ⟨0, hv.2.2⟩ (fun χ' _ hχ ↦ (hχ (fib_sub χ' _)).elim) (by simp)]
     · simp only [hv, ↓reduceIte]
       exact Finset.sum_eq_zero fun n _ ↦ Finset.sum_eq_zero fun η _ ↦
         Finset.sum_eq_zero fun χ' _ ↦ (hv ⟨Nat.pos_of_ne_zero (Fin.pos n).ne',
@@ -318,7 +315,7 @@ theorem unitaryFibonacciLSymbols_mem_coupledPentagonLocus :
       else 0 := by
     by_cases hf : 0 < fibonacciFusionTable f x z
     · simp only [hf, ↓reduceIte, unitaryFibonacciLSymbols, map_mul]
-      rw [Finset.sum_eq_single ⟨0, hf⟩ (fun l _ hl ↦ (hl (fib_sub_idx l _)).elim) (by simp)]
+      rw [Finset.sum_eq_single ⟨0, hf⟩ (fun l _ hl ↦ (hl (fib_sub l _)).elim) (by simp)]
     · simp only [hf, ↓reduceIte]
       exact Finset.sum_eq_zero fun l _ ↦ (hf (Nat.pos_of_ne_zero (Fin.pos l).ne')).elim
   rw [hLHS, hRHS, Fin.sum_univ_two]

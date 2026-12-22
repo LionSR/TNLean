@@ -92,10 +92,10 @@ convention in coordinate-value form, and the case list of a cyclic step. -/
 smaller horizontal coordinate, or the two horizontal coordinates agree and the first endpoint has
 the smaller vertical coordinate. -/
 theorem torusEdge_val_lt (g : Edge (torusGraph width height)) :
-    g.1.1.1.val < g.1.2.1.val ∨
-      (g.1.1.1.val = g.1.2.1.val ∧ g.1.1.2.val < g.1.2.2.val) := by
-  have hlex : (g.1.1 : TorusVertex width height) < g.1.2 := g.2.1
-  change toLex (g.1.1.1.val, g.1.1.2.val) < toLex (g.1.2.1.val, g.1.2.2.val) at hlex
+    g.val.1.1.val < g.val.2.1.val ∨
+      (g.val.1.1.val = g.val.2.1.val ∧ g.val.1.2.val < g.val.2.2.val) := by
+  have hlex : (g.val.1 : TorusVertex width height) < g.val.2 := g.property.1
+  change toLex (g.val.1.1.val, g.val.1.2.val) < toLex (g.val.2.1.val, g.val.2.2.val) at hlex
   rw [Prod.Lex.toLex_lt_toLex] at hlex
   exact hlex
 
@@ -112,34 +112,35 @@ coordinate values by discharging the alternatives against the coordinate ranges 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem torusEdge_val_cases (g : Edge (torusGraph width height)) :
-    (g.1.1.2.val = g.1.2.2.val ∧
-        (g.1.2.1.val = g.1.1.1.val + 1 ∨ (g.1.1.1.val + 1 = width ∧ g.1.2.1.val = 0) ∨
-          g.1.1.1.val = g.1.2.1.val + 1 ∨ (g.1.2.1.val + 1 = width ∧ g.1.1.1.val = 0))) ∨
-      (g.1.1.1.val = g.1.2.1.val ∧
-        (g.1.2.2.val = g.1.1.2.val + 1 ∨ (g.1.1.2.val + 1 = height ∧ g.1.2.2.val = 0) ∨
-          g.1.1.2.val = g.1.2.2.val + 1 ∨ (g.1.2.2.val + 1 = height ∧ g.1.1.2.val = 0))) := by
-  have hadj := g.2.2
+    (g.val.1.2.val = g.val.2.2.val ∧
+        (g.val.2.1.val = g.val.1.1.val + 1 ∨ (g.val.1.1.val + 1 = width ∧ g.val.2.1.val = 0) ∨
+          g.val.1.1.val = g.val.2.1.val + 1 ∨ (g.val.2.1.val + 1 = width ∧ g.val.1.1.val = 0))) ∨
+      (g.val.1.1.val = g.val.2.1.val ∧
+        (g.val.2.2.val = g.val.1.2.val + 1 ∨ (g.val.1.2.val + 1 = height ∧ g.val.2.2.val = 0) ∨
+          g.val.1.2.val = g.val.2.2.val + 1 ∨ (g.val.2.2.val + 1 = height ∧ g.val.1.2.val = 0))) :=
+            by
+  have hadj := g.property.2
   rw [torusGraph_adj, torusHorizontalNeighbor, torusVerticalNeighbor] at hadj
   rcases hadj with ⟨hrow, hstep | hstep⟩ | ⟨hcol, hstep | hstep⟩
   · refine Or.inl ⟨torus_eq_snd_val hrow, ?_⟩
-    by_cases hnowrap : g.1.1.1.val + 1 < width
+    by_cases hnowrap : g.val.1.1.val + 1 < width
     · exact Or.inl (torus_horizontal_step_val hstep hnowrap)
-    · have hwrap : g.1.1.1.val + 1 = width := by have := ZMod.val_lt g.1.1.1; omega
+    · have hwrap : g.val.1.1.val + 1 = width := by have := ZMod.val_lt g.val.1.1; omega
       exact Or.inr (Or.inl ⟨hwrap, torus_horizontal_step_val_wrap hstep hwrap⟩)
   · refine Or.inl ⟨torus_eq_snd_val hrow, ?_⟩
-    by_cases hnowrap : g.1.2.1.val + 1 < width
+    by_cases hnowrap : g.val.2.1.val + 1 < width
     · exact Or.inr (Or.inr (Or.inl (torus_horizontal_step_val hstep hnowrap)))
-    · have hwrap : g.1.2.1.val + 1 = width := by have := ZMod.val_lt g.1.2.1; omega
+    · have hwrap : g.val.2.1.val + 1 = width := by have := ZMod.val_lt g.val.2.1; omega
       exact Or.inr (Or.inr (Or.inr ⟨hwrap, torus_horizontal_step_val_wrap hstep hwrap⟩))
   · refine Or.inr ⟨torus_eq_fst_val hcol, ?_⟩
-    by_cases hnowrap : g.1.1.2.val + 1 < height
+    by_cases hnowrap : g.val.1.2.val + 1 < height
     · exact Or.inl (torus_vertical_step_val hstep hnowrap)
-    · have hwrap : g.1.1.2.val + 1 = height := by have := ZMod.val_lt g.1.1.2; omega
+    · have hwrap : g.val.1.2.val + 1 = height := by have := ZMod.val_lt g.val.1.2; omega
       exact Or.inr (Or.inl ⟨hwrap, torus_vertical_step_val_wrap hstep hwrap⟩)
   · refine Or.inr ⟨torus_eq_fst_val hcol, ?_⟩
-    by_cases hnowrap : g.1.2.2.val + 1 < height
+    by_cases hnowrap : g.val.2.2.val + 1 < height
     · exact Or.inr (Or.inr (Or.inl (torus_vertical_step_val hstep hnowrap)))
-    · have hwrap : g.1.2.2.val + 1 = height := by have := ZMod.val_lt g.1.2.2; omega
+    · have hwrap : g.val.2.2.val + 1 = height := by have := ZMod.val_lt g.val.2.2; omega
       exact Or.inr (Or.inr (Or.inr ⟨hwrap, torus_vertical_step_val_wrap hstep hwrap⟩))
 
 /-! ### The red-to-blue membership split
@@ -184,7 +185,7 @@ def torusVerticalReferenceEdge (xStart yStart : ℕ) : Edge (torusGraph width he
 horizontal coordinate. -/
 theorem torusRightEdge_endpoints_of_lt {p : TorusVertex width height}
     (hlt : p.1.val + 1 < width) :
-    (torusRightEdge p).1.1 = p ∧ (torusRightEdge p).1.2 = (p.1 + 1, p.2) := by
+    (torusRightEdge p).val.1 = p ∧ (torusRightEdge p).val.2 = (p.1 + 1, p.2) := by
   have hadj : (torusGraph width height).Adj p (p.1 + 1, p.2) := torusGraph_adj_right p.1 p.2
   have hcmp : p < ((p.1 + 1, p.2) : TorusVertex width height) := by
     change toLex (p.1.val, p.2.val) < toLex ((p.1 + 1).val, p.2.val)
@@ -197,7 +198,7 @@ theorem torusRightEdge_endpoints_of_lt {p : TorusVertex width height}
 vertical coordinate. -/
 theorem torusUpEdge_endpoints_of_lt {p : TorusVertex width height}
     (hlt : p.2.val + 1 < height) :
-    (torusUpEdge p).1.1 = p ∧ (torusUpEdge p).1.2 = (p.1, p.2 + 1) := by
+    (torusUpEdge p).val.1 = p ∧ (torusUpEdge p).val.2 = (p.1, p.2 + 1) := by
   have hadj : (torusGraph width height).Adj p (p.1, p.2 + 1) := torusGraph_adj_up p.1 p.2
   have hcmp : p < ((p.1, p.2 + 1) : TorusVertex width height) := by
     change toLex (p.1.val, p.2.val) < toLex (p.1.val, (p.2 + 1).val)
@@ -218,14 +219,14 @@ theorem torusVertex_eq_of_val_eq {v w : TorusVertex width height}
 avoids wraparound. -/
 theorem horizontalReferenceEdge_val {xStart yStart : ℕ}
     (hxw : xStart + 2 < width) (hyh : yStart + 2 < height) :
-    (torusHorizontalReferenceEdge (width := width) (height := height) xStart yStart).1.1.1.val =
+    (torusHorizontalReferenceEdge (width := width) (height := height) xStart yStart).val.1.1.val =
         xStart + 1 ∧
-      (torusHorizontalReferenceEdge (width := width) (height := height) xStart yStart).1.1.2.val =
+      (torusHorizontalReferenceEdge (width := width) (height := height) xStart yStart).val.1.2.val =
         yStart + 2 ∧
-      (torusHorizontalReferenceEdge (width := width) (height := height) xStart yStart).1.2.1.val =
+      (torusHorizontalReferenceEdge (width := width) (height := height) xStart yStart).val.2.1.val =
         xStart + 2 ∧
       (torusHorizontalReferenceEdge (width := width) (height := height)
-        xStart yStart).1.2.2.val = yStart + 2 := by
+        xStart yStart).val.2.2.val = yStart + 2 := by
   have href := torusRightEdge_endpoints_of_lt (p := ((xStart + 1 : ℕ), (yStart + 2 : ℕ)))
     (width := width) (height := height) (by rw [ZMod.val_cast_of_lt (by omega)]; omega)
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -266,16 +267,16 @@ theorem isCrossingEdge_torusHorizontalEdge
       at hRed hBlue
     -- Both endpoints lie in the bounding window of the hole, so their coordinate values are
     -- below `xStart + 5 ≤ width` and `yStart + 5 ≤ height`.
-    have hwin : g.1.1.1.val < xStart + 5 ∧ g.1.2.1.val < xStart + 5 ∧
-        g.1.1.2.val < yStart + 5 ∧ g.1.2.2.val < yStart + 5 := by
+    have hwin : g.val.1.1.val < xStart + 5 ∧ g.val.2.1.val < xStart + 5 ∧
+        g.val.1.2.val < yStart + 5 ∧ g.val.2.2.val < yStart + 5 := by
       crossing_blocks hRed hBlue ⊢
     obtain ⟨hw1, hw2, hw3, hw4⟩ := hwin
     -- The ordered-endpoint convention `g.1.1 < g.1.2` in coordinate-value form.
     have hlt := torusEdge_val_lt g
     -- Pin the four coordinate values of `g` to the distinguished edge's coordinates.  A
     -- horizontal step wrapping the seam lands in the zero column, left of both blocks.
-    have hcoord : g.1.1.1.val = xStart + 1 ∧ g.1.1.2.val = yStart + 2 ∧
-        g.1.2.1.val = xStart + 2 ∧ g.1.2.2.val = yStart + 2 := by
+    have hcoord : g.val.1.1.val = xStart + 1 ∧ g.val.1.2.val = yStart + 2 ∧
+        g.val.2.1.val = xStart + 2 ∧ g.val.2.2.val = yStart + 2 := by
       rcases torusEdge_val_cases g with ⟨hpar, hstep⟩ | ⟨hpar, hstep⟩ <;>
         crossing_blocks hRed hBlue
     obtain ⟨hc1, hc2, hc3, hc4⟩ := hcoord
@@ -303,14 +304,14 @@ theorem isCrossingEdge_torusHorizontalEdge
 wraparound. -/
 theorem verticalReferenceEdge_val {xStart yStart : ℕ}
     (hxw : xStart + 2 < width) (hyh : yStart + 2 < height) :
-    (torusVerticalReferenceEdge (width := width) (height := height) xStart yStart).1.1.1.val =
+    (torusVerticalReferenceEdge (width := width) (height := height) xStart yStart).val.1.1.val =
         xStart + 2 ∧
-      (torusVerticalReferenceEdge (width := width) (height := height) xStart yStart).1.1.2.val =
+      (torusVerticalReferenceEdge (width := width) (height := height) xStart yStart).val.1.2.val =
         yStart + 1 ∧
-      (torusVerticalReferenceEdge (width := width) (height := height) xStart yStart).1.2.1.val =
+      (torusVerticalReferenceEdge (width := width) (height := height) xStart yStart).val.2.1.val =
         xStart + 2 ∧
       (torusVerticalReferenceEdge (width := width) (height := height)
-        xStart yStart).1.2.2.val = yStart + 2 := by
+        xStart yStart).val.2.2.val = yStart + 2 := by
   have href := torusUpEdge_endpoints_of_lt (p := ((xStart + 2 : ℕ), (yStart + 1 : ℕ)))
     (width := width) (height := height) (by rw [ZMod.val_cast_of_lt (by omega)]; omega)
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -347,13 +348,13 @@ theorem isCrossingEdge_torusVerticalEdge
   · rintro ⟨hRed, hBlue⟩
     simp only [ManyBody.IsRegionBoundaryEdge, mem_torusVerticalEdgeRed, mem_torusVerticalEdgeBlue]
       at hRed hBlue
-    have hwin : g.1.1.1.val < xStart + 5 ∧ g.1.2.1.val < xStart + 5 ∧
-        g.1.1.2.val < yStart + 5 ∧ g.1.2.2.val < yStart + 5 := by
+    have hwin : g.val.1.1.val < xStart + 5 ∧ g.val.2.1.val < xStart + 5 ∧
+        g.val.1.2.val < yStart + 5 ∧ g.val.2.2.val < yStart + 5 := by
       crossing_blocks hRed hBlue ⊢
     obtain ⟨hw1, hw2, hw3, hw4⟩ := hwin
     have hlt := torusEdge_val_lt g
-    have hcoord : g.1.1.1.val = xStart + 2 ∧ g.1.1.2.val = yStart + 1 ∧
-        g.1.2.1.val = xStart + 2 ∧ g.1.2.2.val = yStart + 2 := by
+    have hcoord : g.val.1.1.val = xStart + 2 ∧ g.val.1.2.val = yStart + 1 ∧
+        g.val.2.1.val = xStart + 2 ∧ g.val.2.2.val = yStart + 2 := by
       rcases torusEdge_val_cases g with ⟨hpar, hstep⟩ | ⟨hpar, hstep⟩ <;>
         crossing_blocks hRed hBlue
     obtain ⟨hc1, hc2, hc3, hc4⟩ := hcoord

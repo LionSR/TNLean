@@ -87,14 +87,6 @@ theorem BlockActionData.hasExteriorBufferLength_rescale {G : Type} [Group G] {d 
     MPSTensor.IsReductionExteriorBufferLength.reciprocal_smul_iff
       (oneCochainEquiv.symm c g x).ne_zero
 
-/-- Evaluating a word of a physically reindexed tensor evaluates the mapped word. -/
-private theorem evalWord_reindexPhysical_eq {α β : Type*} {D : ℕ}
-    (f : α → β) (A : MPTensor β (Fin D)) (w : List α) :
-    Kraus.evalWord (Kraus.reindexPhysical f A) w = Kraus.evalWord A (w.map f) := by
-  induction w with
-  | nil => simp
-  | cons a w ih => simp [Kraus.reindexPhysical, ih]
-
 /-- Dressed proportionality passes to physically blocked tensors for `L > 0`. -/
 private theorem isDressedProportional_block {α : Type*} {D m : ℕ}
     {B : MPTensor α (Fin D)} {X Y : Matrix (Fin m) (Fin D) ℂ} {z : ℂ}
@@ -114,7 +106,7 @@ private theorem isDressedProportional_blockOp {α : Type*} {D m : ℕ}
   rw [MPTensor.blockOp_eq_reindexPhysical_block]
   obtain ⟨N₀, hN₀⟩ := isDressedProportional_block h hL
   exact ⟨N₀, fun w hw ↦ by
-    rw [evalWord_reindexPhysical_eq]
+    rw [Kraus.evalWord_reindexPhysical]
     exact hN₀ _ (by simpa only [List.length_map] using hw)⟩
 
 /-- Blocking preserves `CarriesMPV` written directly on `(F.block L).tensor g`. -/
@@ -146,7 +138,7 @@ private theorem isNormalRepresentation_block_of_pos {G : Type} [Group G] {α : T
     let e := (Equiv.arrowProdEquivProdArrow (Fin L) (fun _ ↦ α) (fun _ ↦ α)).symm
     have hfn : Kraus.block (Kraus.reindexPhysical e (Kraus.block (F.tensor g) L)) m =
         Kraus.block (Kraus.block (F.tensor g) L) m ∘ (Equiv.arrowCongr (Equiv.refl _) e) := by
-      funext s; simp only [Function.comp_def, Kraus.block_apply, evalWord_reindexPhysical_eq,
+      funext s; simp only [Function.comp_def, Kraus.block_apply, Kraus.evalWord_reindexPhysical,
         List.map_ofFn]; rfl
     change Submodule.span ℂ (Set.range _) = ⊤
     rwa [hfn, (Equiv.arrowCongr (Equiv.refl (Fin m)) e).surjective.range_comp]

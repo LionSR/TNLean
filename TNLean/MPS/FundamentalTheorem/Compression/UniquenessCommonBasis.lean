@@ -264,10 +264,10 @@ theorem bijective_leftRow_domRestrict (R : MultiBlockCompression B S C) {b : Blo
   have hUs : U ≤ R.flag (R.ord b).succ := hU ▸ le_sup_right
   refine ⟨(injective_iff_map_eq_zero _).2 fun x h0 => ?_, fun v => ?_⟩
   · have hx0 : R.leftRow b *ᵥ WordModule.toVec B (x : B.WordModule) = 0 := h0
-    have hxU := hLU x x.2
+    have hxU := hLU x x.property
     have hxK : (x : B.WordModule) ∈ K :=
       (hK _).2 ⟨hxU, R.mem_flag_of_leftRow_mulVec_eq_zero (hUs hxU) hx0⟩
-    exact Subtype.ext ((Submodule.disjoint_def.1 hdisj) _ hxK x.2)
+    exact Subtype.ext ((Submodule.disjoint_def.1 hdisj) _ hxK x.property)
   · obtain ⟨u, hu, huv⟩ := R.leftRow_surjOn_of_sup_eq hU (Set.mem_univ v)
     have hu' : u ∈ K ⊔ L := by
       rw [hsup]
@@ -594,7 +594,7 @@ theorem blockTriangular_unipotentFactor :
     (P.unipotentFactor Q hirr hlet hirr' hlet' (L := L)).BlockTriangular fun x => P.ord x.1 := by
   refine P.blockTriangular_coordChange fun k => ?_
   ext v
-  simp only [Submodule.mem_comap, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_comap, LinearEquiv.coe_toLinearMap]
   have h1 := P.mem_flag_iff_commonCoord Q hirr hlet hirr' hlet' (L := L) k
     ((WordModule.toVec B).symm v)
   have h2 : (WordModule.toVec B).symm v ∈ P.flag k ↔ P.gauge v ∈ P.leadingSpace k := by
@@ -628,7 +628,7 @@ theorem blockTriangular_unipotentFactor' :
     (P.unipotentFactor' Q hirr hlet hirr' hlet' (L := L)).BlockTriangular fun x => Q.ord x.1 := by
   refine Q.blockTriangular_coordChange fun k => ?_
   ext v
-  simp only [Submodule.mem_comap, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_comap, LinearEquiv.coe_toLinearMap]
   have h1 := P.mem_flag_iff_commonCoord' Q hirr hlet hirr' hlet' (L := L) k
     ((WordModule.toVec B).symm v)
   have h2 : (WordModule.toVec B).symm v ∈ Q.flag k ↔ Q.gauge v ∈ Q.leadingSpace k := by
@@ -720,7 +720,7 @@ theorem commonCoord'_eq_mulVec (x : B.WordModule) :
       rw [P.ord_slotMatching Q hirr hlet hirr' hlet', Equiv.symm_apply_apply]
       exact hy
     rw [LinearMap.mem_eqLocus]
-    simp only [LinearEquiv.coe_coe, LinearMap.comp_apply, Matrix.mulVecLin_apply]
+    simp only [LinearEquiv.coe_toLinearMap, LinearMap.comp_apply, Matrix.mulVecLin_apply]
     rw [P.commonCoord'_of_mem Q hirr hlet hirr' hlet' (L := L) hy',
       P.commonCoord_of_mem Q hirr hlet hirr' hlet' (L := L) hy,
       P.leftRow_slotMatching_mulVec Q hirr hlet hirr' hlet' b
@@ -739,7 +739,7 @@ theorem gaugeMatrix_commonGauge' :
         gaugeMatrix (P.commonGauge Q hirr hlet hirr' hlet' (L := L)) := by
   refine Matrix.ext_iff_mulVec.2 fun v => ?_
   rw [← Matrix.mulVec_mulVec, gaugeMatrix, gaugeMatrix, LinearMap.toMatrix'_mulVec,
-    LinearMap.toMatrix'_mulVec, LinearEquiv.coe_coe, LinearEquiv.coe_coe]
+    LinearMap.toMatrix'_mulVec, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap]
   exact P.commonCoord'_eq_mulVec Q hirr hlet hirr' hlet' (L := L) _
 
 /-- **A basis adapted to both flags, the first factorization** (blueprint

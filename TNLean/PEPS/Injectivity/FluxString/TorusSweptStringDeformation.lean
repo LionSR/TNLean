@@ -192,12 +192,12 @@ private theorem sweep_disjoint {Y : Type*} [LinearOrder Y] {Λ : SimpleGraph Y}
     regularSweptPatchOperators S g (regularSweptPatchOperators R g u) =
       regularSweptPatchOperators (R ∪ S) g u := by
   funext e
-  have hh : ¬ (e.1.2 ∈ R ∧ e.1.2 ∈ S) :=
+  have hh : ¬ (e.val.2 ∈ R ∧ e.val.2 ∈ S) :=
     fun h => (Finset.disjoint_left.mp hd) h.1 h.2
-  have ht : ¬ (e.1.1 ∈ R ∧ e.1.1 ∈ S) :=
+  have ht : ¬ (e.val.1 ∈ R ∧ e.val.1 ∈ S) :=
     fun h => (Finset.disjoint_left.mp hd) h.1 h.2
-  by_cases hrh : e.1.2 ∈ R <;> by_cases hsh : e.1.2 ∈ S <;>
-    by_cases hrt : e.1.1 ∈ R <;> by_cases hst : e.1.1 ∈ S <;>
+  by_cases hrh : e.val.2 ∈ R <;> by_cases hsh : e.val.2 ∈ S <;>
+    by_cases hrt : e.val.1 ∈ R <;> by_cases hst : e.val.1 ∈ S <;>
     simp_all [regularSweptPatchOperators, mul_assoc]
 
 /-- The full sweep is the composition of the middle-row and bottom-row sweeps.

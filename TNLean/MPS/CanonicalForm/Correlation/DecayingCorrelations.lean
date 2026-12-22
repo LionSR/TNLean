@@ -158,13 +158,13 @@ private theorem compl_pow_apply_centered
     induction k with
     | zero => rfl
     | succ k ih =>
-      simpa [pow_succ', Module.End.mul_apply, fixedPointProj, hTP ((E ^ k) Z)] using ih
+      simpa [pow_succ', mul_apply_eq_comp, fixedPointProj, hTP ((E ^ k) Z)] using ih
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, ih]
+    rw [pow_succ', mul_apply_eq_comp, ih]
     simp only [LinearMap.sub_apply, map_sub, hEP, hPE n, fixedPointProj_idempotent,
-      sub_self, sub_zero, pow_succ', Module.End.mul_apply]
+      sub_self, sub_zero, pow_succ', mul_apply_eq_comp]
 
 /-- The centered physical contraction equals the two-point expectation minus
 the product of the one-point expectations, for every separation.
@@ -249,7 +249,7 @@ lemma exists_limitCorrelator_eq_pow {A : MPSTensor d D} {L : ℕ}
     induction t with
     | zero => simp
     | succ t ih =>
-      rw [pow_succ', Module.End.mul_apply, ih, map_smul, LinearMap.sub_apply, hRlam,
+      rw [pow_succ', mul_apply_eq_comp, ih, map_smul, LinearMap.sub_apply, hRlam,
         hP, htrR, zero_smul, sub_zero, smul_smul, pow_succ', mul_comm lam]
   obtain ⟨i, j, hij⟩ : ∃ i j, R i j ≠ 0 := by
     by_contra h

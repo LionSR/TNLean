@@ -154,11 +154,11 @@ theorem sourceOrderedHeisenberg_trace_eq_reversedProduct_transfer
   induction Xs generalizing ρ with
   | nil =>
     simp only [List.foldr_nil, mul_one, List.length_nil, reversedProductObservable,
-      physicalObservableTransfer_one, pow_zero, Module.End.one_apply]
+      physicalObservableTransfer_one, pow_zero, one_apply_eq_self]
   | cons X Xs ih =>
     simp only [List.foldr_cons, List.length_cons, reversedProductObservable]
     rw [trace_physicalIsometry_heisenbergInsertion,
-      physicalObservableTransfer_appendObservable, Module.End.mul_apply]
+      physicalObservableTransfer_appendObservable, mul_apply_eq_comp]
     rw [Matrix.trace_mul_comm]
     exact ih _
 

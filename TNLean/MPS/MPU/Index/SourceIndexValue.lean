@@ -70,6 +70,7 @@ noncomputable def sourceIndexValue (U : MPTensor (α × α) (Fin D))
     (_hr : 0 < r[U]) (_hℓ : 0 < ℓ[U]) : ℝ :=
   (1 / 2 : ℝ) * (Real.logb 2 r[U] - Real.logb 2 ℓ[U])
 
+omit [Fintype α] in
 /-- Equal positive source ranks give source-index value zero.
 
 This is the arithmetic of arXiv:1703.09188, Definition IV.1, lines 681--686, at
@@ -80,6 +81,7 @@ theorem sourceIndexValue_eq_zero_of_rightRank_eq_leftRank
     sourceIndexValue U hr hℓ = 0 := by
   simp only [sourceIndexValue, h, sub_self, mul_zero]
 
+omit [Fintype α] [Fintype β] in
 /-- Multiplying both positive source ranks by the same positive natural number
 does not change the source-index value.
 
@@ -143,6 +145,7 @@ theorem sourceIndexValue_blockOp_eq_of_products (U : MPTensor (α × α) (Fin D)
     (U.blockOp k₀) (U.blockOp k) (Fintype.card α ^ (k - k₀)) (Nat.pow_pos hd)
     hr₀ hℓ₀ hrScale hℓScale
 
+omit [Fintype α] [Fintype β] [Fintype γ] in
 /-- Suppose the right and left source ranks of specified tensors $U$, $V$, and
 $W$ satisfy
 $$
@@ -177,6 +180,7 @@ theorem sourceIndexValue_eq_add_of_common_rank_product
     Real.logb_mul hcReal hℓUReal]
   ring
 
+omit [Fintype α] in
 /-- If the supplied source ranks satisfy $r\ell=d^2$ and $d$ is positive, then
 its source-index value is $\log_2(r/d)$.
 
@@ -196,6 +200,7 @@ theorem sourceIndexValue_eq_logb_rightRank_div (U : MPTensor (α × α) (Fin D))
   rw [sourceIndexValue, Real.logb_div hrReal hdReal]
   linarith
 
+omit [Fintype α] in
 /-- If the supplied source ranks satisfy $r\ell=d^2$ and $d$ is positive, then
 its source-index value is $-\log_2(\ell/d)$.
 
@@ -215,6 +220,7 @@ theorem sourceIndexValue_eq_neg_logb_leftRank_div (U : MPTensor (α × α) (Fin 
   rw [sourceIndexValue, Real.logb_div hℓReal hdReal]
   linarith
 
+omit [Fintype α] in
 /-- If the positive source ranks satisfy $r[U]\ell[U]=d^2$ and the specified
 source-index value vanishes, then both source ranks equal the physical dimension:
 $$
@@ -224,7 +230,7 @@ $$
 This is the final arithmetic implication in arXiv:2502.20257, line 1547. The
 rank-product identity and vanishing of the source-index value are explicit
 hypotheses; no finite-order or blocking-independent index statement is asserted. -/
-theorem sourceRanks_eq_physDim_of_sourceIndexValue_eq_zero
+theorem sourceRanks_eq_physDim_of_sourceIndexValue_eq_zero [Finite α]
     (U : MPTensor (α × α) (Fin D)) (hr : 0 < r[U]) (hℓ : 0 < ℓ[U]) {d : ℕ} (hd : 0 < d)
     (hprod : r[U] * ℓ[U] = d ^ 2) (hindex : sourceIndexValue U hr hℓ = 0) :
     r[U] = d ∧ ℓ[U] = d := by

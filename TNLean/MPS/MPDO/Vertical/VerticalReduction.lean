@@ -286,47 +286,47 @@ theorem IsHorizontalCF.exists_normal_verticalBlockDecomp_with_isometry
   choose ρf tf hρf htf hEigf using hPF
   let κ := {k : Fin r₀ // ∃ v, blocks₀ k v ≠ 0}
   let e : Fin (Fintype.card κ) ≃ κ := (Fintype.equivFin κ).symm
-  let μf : κ → ℂ := fun x => ((Real.sqrt (tf x.1 x.2) : ℝ) : ℂ)
-  let normalized : (x : κ) → MPOTensor D (dim₀ x.1) := fun x v =>
-    (μf x)⁻¹ • blocks₀ x.1 v
+  let μf : κ → ℂ := fun x => ((Real.sqrt (tf x.val x.property) : ℝ) : ℂ)
+  let normalized : (x : κ) → MPOTensor D (dim₀ x.val) := fun x v =>
+    (μf x)⁻¹ • blocks₀ x.val v
   have hμpos : ∀ x : κ, (0 : ℂ) < μf x := by
     intro x
-    change (0 : ℂ) < ((Real.sqrt (tf x.1 x.2) : ℝ) : ℂ)
-    exact Complex.zero_lt_real.mpr (Real.sqrt_pos.mpr (htf x.1 x.2))
+    change (0 : ℂ) < ((Real.sqrt (tf x.val x.property) : ℝ) : ℂ)
+    exact Complex.zero_lt_real.mpr (Real.sqrt_pos.mpr (htf x.val x.property))
   have hμne : ∀ x : κ, μf x ≠ 0 := fun x => (hμpos x).ne'
   have hrecover : ∀ (x : κ) (v : Fin D × Fin D),
-      μf x • normalized x v = blocks₀ x.1 v := by
+      μf x • normalized x v = blocks₀ x.val v := by
     intro x v
     simp only [normalized, smul_smul, mul_inv_cancel₀ (hμne x), one_smul]
   have hPer := hasNoPeriodicVectors_verticalTensor_of_horizontalCF M hM hHorizontal
-  refine ⟨Fintype.card κ, fun j => dim₀ (e j).1, fun j => μf (e j),
-    fun j => normalized (e j), fun j => V₀ (e j).1,
-    fun j => hpos (e j).1, fun j => hμpos (e j), ?_,
-    fun j => hiso (e j).1, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨Fintype.card κ, fun j => dim₀ (e j).val, fun j => μf (e j),
+    fun j => normalized (e j), fun j => V₀ (e j).val,
+    fun j => hpos (e j).val, fun j => hμpos (e j), ?_,
+    fun j => hiso (e j).val, ?_, ?_, ?_, ?_, ?_⟩
   · intro j
-    have : NeZero (dim₀ (e j).1) := ⟨(hpos (e j).1).ne'⟩
+    have : NeZero (dim₀ (e j).val) := ⟨(hpos (e j).val).ne'⟩
     exact MPSTensor.isNormalTensor_invSqrt_smul_of_unique_peripheral
-      (blocks₀ (e j).1) (hirr (e j).1)
-      (ρf (e j).1 (e j).2) (tf (e j).1 (e j).2)
-      (hρf (e j).1 (e j).2) (htf (e j).1 (e j).2)
-      (hEigf (e j).1 (e j).2)
+      (blocks₀ (e j).val) (hirr (e j).val)
+      (ρf (e j).val (e j).property) (tf (e j).val (e j).property)
+      (hρf (e j).val (e j).property) (htf (e j).val (e j).property)
+      (hEigf (e j).val (e j).property)
       (fun z hz hnorm =>
-        hPer (V₀ (e j).1) (blocks₀ (e j).1)
-          (ρf (e j).1 (e j).2) (tf (e j).1 (e j).2)
-          (hiso (e j).1) (hint (e j).1) (hirr (e j).1)
-          (hρf (e j).1 (e j).2) (htf (e j).1 (e j).2)
-          (hEigf (e j).1 (e j).2) z hz hnorm)
+        hPer (V₀ (e j).val) (blocks₀ (e j).val)
+          (ρf (e j).val (e j).property) (tf (e j).val (e j).property)
+          (hiso (e j).val) (hint (e j).val) (hirr (e j).val)
+          (hρf (e j).val (e j).property) (htf (e j).val (e j).property)
+          (hEigf (e j).val (e j).property) z hz hnorm)
   · intro j l hjl
-    exact horth (e j).1 (e l).1 fun h => hjl (e.injective (Subtype.ext h))
+    exact horth (e j).val (e l).val fun h => hjl (e.injective (Subtype.ext h))
   · intro j v
     rw [hrecover]
-    exact hint (e j).1 v
+    exact hint (e j).val v
   · intro j v
     rw [hrecover]
-    exact hintStar (e j).1 v
+    exact hintStar (e j).val v
   · intro j v
     rw [hrecover]
-    exact hcorner (e j).1 v
+    exact hcorner (e j).val v
   · intro v
     have hfull : verticalTensor M v =
         ∑ k : Fin r₀, V₀ k * blocks₀ k v * (V₀ k)ᴴ := by
@@ -352,19 +352,19 @@ theorem IsHorizontalCF.exists_normal_verticalBlockDecomp_with_isometry
     have hsubtype :
         ∑ k ∈ Finset.univ.filter (fun k => ∃ w, blocks₀ k w ≠ 0),
             V₀ k * blocks₀ k v * (V₀ k)ᴴ =
-          ∑ x : κ, V₀ x.1 * blocks₀ x.1 v * (V₀ x.1)ᴴ :=
+          ∑ x : κ, V₀ x.val * blocks₀ x.val v * (V₀ x.val)ᴴ :=
       Finset.sum_subtype _ (by simp) _
     calc
       verticalTensor M v =
           ∑ k : Fin r₀, V₀ k * blocks₀ k v * (V₀ k)ᴴ := hfull
-      _ = ∑ x : κ, V₀ x.1 * blocks₀ x.1 v * (V₀ x.1)ᴴ := by
+      _ = ∑ x : κ, V₀ x.val * blocks₀ x.val v * (V₀ x.val)ᴴ := by
         rw [← hkeep, hsubtype]
       _ = ∑ j : Fin (Fintype.card κ),
-          V₀ (e j).1 * blocks₀ (e j).1 v * (V₀ (e j).1)ᴴ :=
+          V₀ (e j).val * blocks₀ (e j).val v * (V₀ (e j).val)ᴴ :=
         (Equiv.sum_comp e
-          (fun x : κ => V₀ x.1 * blocks₀ x.1 v * (V₀ x.1)ᴴ)).symm
+          (fun x : κ => V₀ x.val * blocks₀ x.val v * (V₀ x.val)ᴴ)).symm
       _ = ∑ j : Fin (Fintype.card κ),
-          V₀ (e j).1 * (μf (e j) • normalized (e j) v) * (V₀ (e j).1)ᴴ := by
+          V₀ (e j).val * (μf (e j) • normalized (e j) v) * (V₀ (e j).val)ᴴ := by
         refine Finset.sum_congr rfl fun j _ => ?_
         rw [hrecover]
 

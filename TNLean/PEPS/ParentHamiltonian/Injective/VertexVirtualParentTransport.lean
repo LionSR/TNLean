@@ -65,7 +65,7 @@ theorem regionSliceMap_globalVertexTensorMap (A : Tensor Γ d) (R : Finset V)
     regionSliceMap R τ (globalVertexTensorMap A x) =
       ∑ β : RegionVertexVirtualConfig A (Finset.univ \ R),
         (∏ w : {w : V // w ∈ Finset.univ \ R},
-          LinearMap.toMatrix' (localTensorMap A w.1) (τ w) (β w)) •
+          LinearMap.toMatrix' (localTensorMap A w.val) (τ w) (β w)) •
           regionVertexTensorMap A R (dependentRegionSlice R β x) := by
   classical
   funext σ

@@ -35,8 +35,8 @@ variable {X : Type*}
 Section 7, lines 2977–3019. -/
 def graphSiteBondEndpointEquiv :
     ((v : V) → IncidentEdge Γ v → X) ≃ (Edge Γ → X × X) where
-  toFun σ e := (σ e.1.2 (edgeRightIncident e), σ e.1.1 (edgeLeftIncident e))
-  invFun β v f := if f.1.1.1 = v then (β f.1).2 else (β f.1).1
+  toFun σ e := (σ e.val.2 (edgeRightIncident e), σ e.val.1 (edgeLeftIncident e))
+  invFun β v f := if f.val.val.1 = v then (β f.val).2 else (β f.val).1
   left_inv σ := by
     funext v f
     rcases f with ⟨e, hf⟩
@@ -46,24 +46,24 @@ def graphSiteBondEndpointEquiv :
       rw [ite_eq_left rfl]
       rfl
     · subst v
-      simp only [ite_eq_right (ne_of_lt e.2.1)]
+      simp only [ite_eq_right (ne_of_lt e.property.1)]
       rfl
   right_inv β := by
     funext e
-    exact Prod.ext (by simp [edgeRightIncident, ne_of_lt e.2.1])
+    exact Prod.ext (by simp [edgeRightIncident, ne_of_lt e.property.1])
       (by simp [edgeLeftIncident])
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 @[simp] theorem graphSiteBondEndpointEquiv_symm_tail
     (β : Edge Γ → X × X) (e : Edge Γ) :
-    graphSiteBondEndpointEquiv.symm β e.1.1 (edgeLeftIncident e) = (β e).2 := by
+    graphSiteBondEndpointEquiv.symm β e.val.1 (edgeLeftIncident e) = (β e).2 := by
   simp [graphSiteBondEndpointEquiv, edgeLeftIncident]
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 @[simp] theorem graphSiteBondEndpointEquiv_symm_head
     (β : Edge Γ → X × X) (e : Edge Γ) :
-    graphSiteBondEndpointEquiv.symm β e.1.2 (edgeRightIncident e) = (β e).1 := by
-  simp [graphSiteBondEndpointEquiv, edgeRightIncident, ne_of_lt e.2.1]
+    graphSiteBondEndpointEquiv.symm β e.val.2 (edgeRightIncident e) = (β e).1 := by
+  simp [graphSiteBondEndpointEquiv, edgeRightIncident, ne_of_lt e.property.1]
 
 /-- The regrouped physical coefficients are the same literal coefficients. Source: SCP10, Section
 7, lines 2977–3019. -/
@@ -83,7 +83,7 @@ lines 2977–3019. -/
 def graphBondNetwork {P : V → Type*}
     (a : (v : V) → (IncidentEdge Γ v → X) → P v → ℂ)
     (σ : (v : V) → P v) : ℂ :=
-  ∑ η : Edge Γ → X, ∏ v, a v (fun f => η f.1) (σ v)
+  ∑ η : Edge Γ → X, ∏ v, a v (fun f => η f.val) (σ v)
 
 /-- Uniform finite physical alphabets recover the existing tensor contraction. Source: SCP10,
 Section 7, lines 2977–3019. -/

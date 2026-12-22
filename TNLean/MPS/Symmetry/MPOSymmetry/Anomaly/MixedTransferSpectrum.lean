@@ -377,7 +377,7 @@ theorem simpleEigenvalue_one_pairing_ne_zero
       have hu' : u - M u = w := hu
       calc M u - u = -(u - M u) := by abel
         _ = -w := by rw [hu']
-    simp only [pow_two, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       one_smul, hMu, map_neg, hMw, sub_self, neg_zero]
   rw [← LinearMap.span_singleton_eq_maxGenEigenspace_one_of_simple M w hw hMw hSimple] at hu_gen
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hu_gen

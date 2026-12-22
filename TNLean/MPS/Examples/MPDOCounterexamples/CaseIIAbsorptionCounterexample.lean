@@ -300,8 +300,7 @@ theorem spectralRadius_transferMap_firstAbsorbed :
         ((Module.End.toContinuousLinearMap (Matrix (Fin 1) (Fin 1) ℂ))
           (Kraus.mapLM firstAbsorbed)) = (2 : ENNReal)⁻¹ := by
   rw [firstAbsorbed_eq, Kraus.transferMap_reindexPhysical_equiv,
-    MPSTensor.spectralRadius_transferMap_smul
-    invSqrtTwo invSqrtTwo_ne_zero firstBasisTensor]
+    MPSTensor.spectralRadius_transferMap_smul invSqrtTwo firstBasisTensor]
   rw [(MPSTensor.isNormalTensor_of_bondDim_one_of_transferMap_eq_id
     firstBasisTensor firstBasis_transferMap).spectral_radius_one]
   rw [mul_one]

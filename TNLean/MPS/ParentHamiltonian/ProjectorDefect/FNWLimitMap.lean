@@ -90,7 +90,7 @@ theorem fnwLimitMap_mul_self (ρ : Mat) (htr : Matrix.trace ρ ≠ 0) :
     fnwLimitMap ρ htr * fnwLimitMap ρ htr = fnwLimitMap ρ htr := by
   apply LinearMap.ext
   intro B
-  simpa [Module.End.mul_apply] using fnwLimitMap_idempotent ρ B htr
+  simpa [mul_apply_eq_comp] using fnwLimitMap_idempotent ρ B htr
 
 omit [DecidableEq α] in
 /-- Under left-canonical normalization, the FNW transfer map absorbs its
@@ -101,7 +101,7 @@ theorem fnwTransferMap_mul_fnwLimitMap (A : MPTensor α (Fin D)) (ρ : Mat)
     fnwTransferMap A * fnwLimitMap ρ htr = fnwLimitMap ρ htr := by
   classical
   ext B
-  simp [Module.End.mul_apply, fnwLimitMap, fnwTransferMap_one A hA]
+  simp [fnwLimitMap, fnwTransferMap_one A hA]
 
 omit [DecidableEq α] in
 /-- If \(\rho\) is stationary for TNLean's transfer map, then the FNW limiting map
@@ -114,7 +114,7 @@ theorem fnwLimitMap_mul_fnwTransferMap (A : MPTensor α (Fin D)) (ρ : Mat)
     fnwLimitMap ρ htr * fnwTransferMap A = fnwLimitMap ρ htr := by
   classical
   ext B
-  simp only [Module.End.mul_apply, fnwLimitMap_apply]
+  simp only [mul_apply_eq_comp, fnwLimitMap_apply]
   rw [trace_mul_fnwTransferMap, hρ]
 
 omit [DecidableEq α] in

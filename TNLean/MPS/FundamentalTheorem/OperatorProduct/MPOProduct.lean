@@ -66,7 +66,7 @@ theorem left_mul_evalWord_mul_right_smul {DB : ℕ} {Dγ : ι → ℕ} {B : MPTe
     (P : MPSTensor.MultiBlockCompression B S fun s => lam s • C s)
     (s : {s // s ∈ S}) {N : ℕ} (σ τ : Fin N → α) :
     P.left s * evalWord B (List.ofFn σ) (List.ofFn τ) * P.right s =
-      lam s.1 ^ N • evalWord (C s.1) (List.ofFn σ) (List.ofFn τ) := by
+      lam s.val ^ N • evalWord (C s.val) (List.ofFn σ) (List.ofFn τ) := by
   have h := P.left_mul_evalWord_mul_right_smul s (List.ofFn fun k => (σ k, τ k))
   rw [List.length_ofFn] at h
   simpa only [kraus_evalWord_ofFn_pair] using h

@@ -372,7 +372,7 @@ theorem commonFixedSubmodule_placedGaussProjector_circuitTuple (N : ℕ) (hN : 2
         toLin' (placedGaussProjector 4 (Multiplicative (ZMod 2)) N hN j circuitTuple)) =
       LinearMap.commonFixedSubmodule fun j : Fin N ↦ toLin' (placedGaussOperator N hN j) := by
   ext v
-  simp only [LinearMap.mem_commonFixedSubmodule_iff, toLin'_apply,
+  simp only [LinearMap.mem_commonFixedSubmodule_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     placedGaussProjector_circuitTuple, inv_two_smul_add_mulVec_eq_iff]
 
 /-- The placed Gauss operator in monomial form: its permutation acts on the two-site
@@ -548,7 +548,7 @@ theorem finrank_commonFixedSubmodule_placedGaussProjector_circuitTuple (N : ℕ)
         exact fiberPhase_mul_fiberPhase_flip h2 j pb γ)]
   let hequiv : {x : (Fin N → ZMod 2) × (Fin N → ZMod 2) //
       Hypercube.IsTrivialHolonomy fiberPhase x} ≃ (Fin N → ZMod 2) :=
-    { toFun := fun x ↦ x.1.1
+    { toFun := fun x ↦ x.val.1
       invFun := fun p ↦ ⟨(p, 0), (isTrivialHolonomy_fiberPhase_iff hN (p, 0)).mpr rfl⟩
       left_inv := fun x ↦ by
         obtain ⟨⟨p, b⟩, h⟩ := x

@@ -116,7 +116,7 @@ theorem torusControlledCut_reducedMatrix_eq_trace_smul
   let χ : RegularReferenceRegionLabels (Γ := Γₜ) (G := G) S TS oS → ℂ := fun b =>
     (Real.sqrt (Fintype.card (Fin n → G) : ℝ) : ℂ) *
       (Real.sqrt (Fintype.card (G ×
-        (({f : Edge Γₜ // f.1.1 ∈ R ∧ f.1.2 ∈ R} → G) ×
+        (({f : Edge Γₜ // f.val.1 ∈ R ∧ f.val.2 ∈ R} → G) ×
           RootedGroupLabels (G := G) oR)) : ℝ) : ℂ) *
       ((Fintype.card G : ℂ)⁻¹ ^ R.card * (Fintype.card G : ℂ)⁻¹ ^ S.card) *
       ∑ i, μ i * ∑ x : G, if b.2.2.2 = (fun f => x *

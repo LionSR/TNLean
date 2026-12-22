@@ -113,16 +113,6 @@ noncomputable def localRestrictionRange (hω : PropagatesWithin ω 𝓝) (Λ : F
     StarSubalgebra ℂ (LocalAlgebra X (SpinChain.regionSumset Λ 𝓝)) :=
   (hω.localRestriction Λ).range
 
-/-- The defining finite-restriction equality after rewriting the target region along an
-identity for it. -/
-lemma quasiLocalObservable_transport_localRestriction
-    {Λ T : Finset ℤ} (hω : PropagatesWithin ω 𝓝)
-    (hT : SpinChain.regionSumset Λ 𝓝 = T) (A : LocalAlgebra X Λ) :
-    quasiLocalObservable X T (hT ▸ hω.localRestriction Λ A) =
-      ω (quasiLocalObservable X Λ A) := by
-  subst T
-  exact hω.quasiLocalObservable_localRestriction Λ A
-
 /-- Membership in a finite local image whose target region has been rewritten along an identity
 for it. -/
 lemma mem_transport_localRestrictionRange_iff

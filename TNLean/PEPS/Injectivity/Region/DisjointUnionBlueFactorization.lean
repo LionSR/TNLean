@@ -110,14 +110,14 @@ configuration after interchanging the blue and complement arguments. -/
     g.swapBlueComplement.complPhysical σcompl σblue =
       g.complPhysical σblue σcompl := by
   funext w
-  by_cases hb : w.1 ∈ g.blue
-  · have hc : w.1 ∉ g.complement := fun hw ↦
+  by_cases hb : w.val ∈ g.blue
+  · have hc : w.val ∉ g.complement := fun hw ↦
       (Finset.disjoint_left.mp g.blue_disjoint_complement) hb hw
     simp [ThreeBlockGeometry.complPhysical, swapBlueComplement, hb, hc]
-  · have hc : w.1 ∈ g.complement := by
-      have hbc : w.1 ∈ g.blue ∪ g.complement := by
+  · have hc : w.val ∈ g.complement := by
+      have hbc : w.val ∈ g.blue ∪ g.complement := by
         rw [← g.sdiff_red_eq_blue_union_complement]
-        exact w.2
+        exact w.property
       exact (Finset.mem_union.mp hbc).resolve_left hb
     simp [ThreeBlockGeometry.complPhysical, swapBlueComplement, hb, hc]
 

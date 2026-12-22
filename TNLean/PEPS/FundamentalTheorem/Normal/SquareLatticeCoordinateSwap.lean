@@ -159,7 +159,7 @@ theorem _root_.ManyBody.Edge.map_squareLatticeCoordinateSwap_verticalTranslatedE
   · exact Or.inl ⟨rfl, rfl⟩
   · exfalso
     have hlt := (ManyBody.Edge.map squareLatticeCoordinateSwap
-      (normalSquareVerticalTranslatedEdge xStart yStart hx hy)).2.1
+      (normalSquareVerticalTranslatedEdge xStart yStart hx hy)).property.1
     rw [h.1, h.2] at hlt
     change toLex
       ((⟨yStart + 2, by omega⟩ : Fin height), (⟨xStart + 2, by omega⟩ : Fin width)) <

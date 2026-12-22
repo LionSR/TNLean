@@ -366,8 +366,8 @@ theorem bellPairChainTensor_adjacent_twoPointExpectation :
           ((Kraus.mapLM bellPairChainTensor) ^ 2) =
       (Matrix.traceLinearMap (Fin 2) ℂ ℂ).smulRight ((1 / 2 : ℂ) • 1) := by
     ext X
-    simp only [LinearMap.comp_apply, pow_zero, Module.End.one_apply, pow_two,
-      Module.End.mul_apply]
+    simp only [LinearMap.comp_apply, pow_zero, one_apply_eq_self, pow_two,
+      mul_apply_eq_comp]
     rw [bell_observableTransfer_snd, bell_observableTransfer_fst,
       bellPairChainTensor_transferMap]
     simp only [one_div, LinearMap.coe_smulRight, Matrix.traceLinearMap_apply, map_smul,

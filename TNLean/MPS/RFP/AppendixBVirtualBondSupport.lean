@@ -413,7 +413,7 @@ theorem AppendixBStructuralData.twoSiteVirtualBondProjection_idempotent
       hStruct.twoSiteVirtualBondProjection := by
   apply LinearMap.ext
   intro v
-  rw [Module.End.mul_apply]
+  rw [mul_apply_eq_comp]
   rw [show hStruct.twoSiteVirtualBondProjection v =
       hStruct.twoSiteBondInsertion
         (hStruct.twoSiteVirtualBoundaryContraction v) by

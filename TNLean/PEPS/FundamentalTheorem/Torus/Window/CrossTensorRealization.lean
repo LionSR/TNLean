@@ -116,7 +116,7 @@ private theorem physicalOpOfRegionInsert_smul (A : Tensor G d) (R : Finset V)
 /-- Boundary bond insertion preserves addition of bond matrices. -/
 theorem bondInsertedRegionInsert_add (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (X Y : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
+    (X Y : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
     bondInsertedRegionInsert (G := G) A R f (X + Y) =
       bondInsertedRegionInsert (G := G) A R f X +
         bondInsertedRegionInsert (G := G) A R f Y := by
@@ -126,7 +126,7 @@ theorem bondInsertedRegionInsert_add (A : Tensor G d) (R : Finset V)
 /-- Boundary bond insertion preserves complex scalar multiplication. -/
 theorem bondInsertedRegionInsert_smul (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (c : ℂ) (X : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
+    (c : ℂ) (X : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
     bondInsertedRegionInsert (G := G) A R f (c • X) =
       c • bondInsertedRegionInsert (G := G) A R f X := by
   ext μ σ

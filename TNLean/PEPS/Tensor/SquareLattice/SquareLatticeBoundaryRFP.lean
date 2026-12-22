@@ -84,7 +84,7 @@ variable {d Dh Dv : ℕ}
 
 /-! ### Auxiliary product, sum, and trace identities -/
 
-private theorem sum_kronecker {ι m n : Type*} [Fintype ι]
+theorem sum_kronecker {ι m n : Type*} [Fintype ι]
     (P : ι → Matrix m m ℂ) (Q : Matrix n n ℂ) : (∑ i, P i) ⊗ₖ Q = ∑ i, P i ⊗ₖ Q := by
   ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩; simp [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.sum_mul]
 

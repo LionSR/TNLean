@@ -610,7 +610,6 @@ theorem boundaryState_invariant_of_virtualUnitary_of_irreducible
     simp at hΛtr
   have : NeZero D := ⟨hD⟩
   let B : MPSTensor d D := twistedMixedCompanion A u
-  have hμ_ne : μ ≠ 0 := Complex.ne_zero_of_norm_eq_one hμ
   have hμ_sq : star μ * μ = 1 := by
     rw [← starRingEnd_apply, Complex.conj_mul', hμ]; simp
   have huc : uᴴ * u = 1 := mul_eq_one_comm.mp hu

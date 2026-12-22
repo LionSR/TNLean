@@ -78,15 +78,16 @@ def arcLastSite {L : ℕ} (hL : 0 < L) (hLn : L < n) (s : Fin n) : Fin n :=
 def arcSiteEquiv {L : ℕ} (hLn : L < n) (s : Fin n) :
     Fin L ≃ {w : Fin n // w ∈ cycleArcFrom s L} where
   toFun j := ⟨arcSite hLn s j, arcSite_mem hLn s j⟩
-  invFun w := ⟨(w.1 - s).val, mem_cycleArcFrom.mp w.2⟩
+  invFun w := ⟨(w.val - s).val, mem_cycleArcFrom.mp w.property⟩
   left_inv j := by
     apply Fin.ext
     change ((s + ⟨j.val, lt_trans j.isLt hLn⟩ - s : Fin n)).val = j.val
     rw [add_sub_cancel_left]
   right_inv w := by
     apply Subtype.ext
-    change s + (⟨(w.1 - s).val, _⟩ : Fin n) = w.1
-    rw [show (⟨(w.1 - s).val, lt_trans (mem_cycleArcFrom.mp w.2) hLn⟩ : Fin n) = w.1 - s from
+    change s + (⟨(w.val - s).val, _⟩ : Fin n) = w.val
+    rw [show (⟨(w.val - s).val, lt_trans (mem_cycleArcFrom.mp w.property) hLn⟩ : Fin n) =
+      w.val - s from
       Fin.ext rfl, add_comm, sub_add_cancel]
 
 /-!
@@ -113,12 +114,12 @@ theorem isRegionBoundaryEdge_cycleSuccEdge_iff (hn : 3 ≤ n) {L : ℕ} (hL : 0 
       ((u ∈ cycleArcFrom s L ∧ u + 1 ∉ cycleArcFrom s L) ∨
         (u ∉ cycleArcFrom s L ∧ u + 1 ∈ cycleArcFrom s L)) := by
     rcases (show u.val + 1 < n ∨ u.val + 1 = n by omega) with hc | hc
-    · have h11 : (cycleSuccEdge hn u).1.1 = u := by rw [cycleSuccEdge_val_of_lt hn hc]
-      have h12 : (cycleSuccEdge hn u).1.2 = u + 1 := by rw [cycleSuccEdge_val_of_lt hn hc]
+    · have h11 : (cycleSuccEdge hn u).val.1 = u := by rw [cycleSuccEdge_val_of_lt hn hc]
+      have h12 : (cycleSuccEdge hn u).val.2 = u + 1 := by rw [cycleSuccEdge_val_of_lt hn hc]
       unfold ManyBody.IsRegionBoundaryEdge
       rw [h11, h12]
-    · have h11 : (cycleSuccEdge hn u).1.1 = u + 1 := by rw [cycleSuccEdge_val_of_eq hn hc]
-      have h12 : (cycleSuccEdge hn u).1.2 = u := by rw [cycleSuccEdge_val_of_eq hn hc]
+    · have h11 : (cycleSuccEdge hn u).val.1 = u + 1 := by rw [cycleSuccEdge_val_of_eq hn hc]
+      have h12 : (cycleSuccEdge hn u).val.2 = u := by rw [cycleSuccEdge_val_of_eq hn hc]
       unfold ManyBody.IsRegionBoundaryEdge
       rw [h11, h12]
       tauto
@@ -170,7 +171,7 @@ theorem arcBoundary_eq_left_or_right (hn : 3 ≤ n) {L : ℕ} (hL : 0 < L) (hLn 
     (f : {f : Edge (SimpleGraph.cycleGraph n) //
       ManyBody.IsRegionBoundaryEdge (G := SimpleGraph.cycleGraph n) (cycleArcFrom s L) f}) :
     f = arcLeftBoundary hn hL hLn s ∨ f = arcRightBoundary hn hL hLn s := by
-  rcases (isRegionBoundaryEdge_cycleArcFrom_iff hn hL hLn s f.1).mp f.2 with h | h
+  rcases (isRegionBoundaryEdge_cycleArcFrom_iff hn hL hLn s f.val).mp f.property with h | h
   · exact Or.inl (Subtype.ext h)
   · exact Or.inr (Subtype.ext h)
 
@@ -201,7 +202,7 @@ bonds touching the arc, labelled by the site on whose successor side each
 bond sits, starting at the bond entering the first site. -/
 def arcWindowEquiv {L : ℕ} (hLn : L < n) :
     {u : Fin n // u.val < L + 1} ≃ Fin (L + 1) where
-  toFun u := ⟨u.1.val, u.2⟩
+  toFun u := ⟨u.val.val, u.property⟩
   invFun t := ⟨⟨t.val, by omega⟩, t.isLt⟩
   left_inv u := Subtype.ext (Fin.ext rfl)
   right_inv t := Fin.ext rfl
@@ -285,14 +286,14 @@ theorem regionBlockedWeight_cycleTensorOfMPS (hn : 3 ≤ n) {L : ℕ} (hL : 0 < 
           if regionBoundaryLabel (G := SimpleGraph.cycleGraph n) (cycleTensorOfMPS hn A)
               (cycleArcFrom s L) ζ = bdry then
             ∏ w : {w : Fin n // w ∈ cycleArcFrom s L},
-              (cycleTensorOfMPS hn A).component w.1 (fun ie => ζ ie.1) (τ w)
+              (cycleTensorOfMPS hn A).component w.val (fun ie => ζ ie.val) (τ w)
           else 0 := by
         rw [regionBlockedWeight, Finset.sum_filter]
     _ = ∑ ζ : VirtualConfig (cycleTensorOfMPS hn A),
           if (show Fin D from ζ (cycleSuccEdge hn (s - 1))) = a ∧
               (show Fin D from ζ (cycleSuccEdge hn (arcLastSite hL hLn s))) = b then
             ∏ w : {w : Fin n // w ∈ cycleArcFrom s L},
-              (cycleTensorOfMPS hn A).component w.1 (fun ie => ζ ie.1) (τ w)
+              (cycleTensorOfMPS hn A).component w.val (fun ie => ζ ie.val) (τ w)
           else 0 := by
         refine Finset.sum_congr rfl fun ζ _ => if_congr ?_ rfl rfl
         constructor
@@ -314,7 +315,7 @@ theorem regionBlockedWeight_cycleTensorOfMPS (hn : 3 ≤ n) {L : ℕ} (hL : 0 < 
         exact (Fintype.prod_equiv (arcSiteEquiv hLn s)
           (fun j => A (x j) (ζ (cycleSuccEdge hn (arcSite hLn s j - 1)))
             (ζ (cycleSuccEdge hn (arcSite hLn s j))))
-          (fun w => (cycleTensorOfMPS hn A).component w.1 (fun ie => ζ ie.1) (τ w))
+          (fun w => (cycleTensorOfMPS hn A).component w.val (fun ie => ζ ie.val) (τ w))
           (fun j => rfl)).symm
     _ = ∑ p : (Fin (L + 1) → Fin D) × ({u : Fin n // ¬ u.val < L + 1} → Fin D),
           if p.1 0 = a ∧ p.1 (Fin.last L) = b then
@@ -477,7 +478,7 @@ theorem regionBlockedTensorInjective_cycleTensorOfMPS (hn : 3 ≤ n) {L : ℕ} (
       ∑ p : Fin D × Fin D, C p.1 p.2 * Kraus.evalWord A (List.ofFn x) p.1 p.2 = 0 := by
     intro x
     set τ : RegionPhysicalConfig (V := Fin n) (d := d) (cycleArcFrom s L) :=
-      fun w => x ⟨(w.1 - s).val, mem_cycleArcFrom.mp w.2⟩ with hτ
+      fun w => x ⟨(w.val - s).val, mem_cycleArcFrom.mp w.property⟩ with hτ
     have hword : arcWord hLn s τ = x := by
       funext j
       change x ⟨((arcSite hLn s j : Fin n) - s).val, _⟩ = x j

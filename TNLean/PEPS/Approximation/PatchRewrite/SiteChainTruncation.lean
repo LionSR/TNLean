@@ -106,12 +106,12 @@ theorem braCfg_injective (j : Fin n) :
       · exact absurd he Sum.inr_ne_inl
       · exact Sum.inl_injective he
     have hspec := prevIdx_spec st e
-    have hy : e.1.1 ∈ (st j).sites := hj ▸ hspec.2
-    have hE : EarlierTouch st j e.1.1 := ⟨e.1.2, hj ▸ hspec.1, e.2.1⟩
-    have hx := congrFun h ⟨e.1.1, hy⟩
+    have hy : e.val.1 ∈ (st j).sites := hj ▸ hspec.2
+    have hE : EarlierTouch st j e.val.1 := ⟨e.val.2, hj ▸ hspec.1, e.property.1⟩
+    have hx := congrFun h ⟨e.val.1, hy⟩
     simp only [braCfg] at hx
     rw [dite_eq_left hE, dite_eq_left hE] at hx
-    have hee : edgeInto st j e.1.1 hy hE = e := by
+    have hee : edgeInto st j e.val.1 hy hE = e := by
       subst hj
       exact edgeInto_prevIdx st e
     convert hx using 3 <;> exact Subtype.ext hee.symm
@@ -190,7 +190,7 @@ theorem norm_approxOp_le (W : ((v : Fin n ⊕ Fin n) → Group st v) → ℂ) :
   refine l2_opNorm_le_of_blocks _ (fun σ : ι → Fin q => fun x : {x // Untouched st x} => σ x)
     (fun τ x => τ x) (fun σ τ hne => ?_) (norm_nonneg _) fun z => ?_
   · simp only [approxOp, of_apply]
-    exact ite_eq_right fun hG => hne (funext fun x => hG.1 x x.2)
+    exact ite_eq_right fun hG => hne (funext fun x => hG.1 x x.property)
   · rw [EuclideanSpace.norm_sq_eq, ← Finset.sum_product']
     set A := Finset.univ.filter fun σ : ι → Fin q => (fun x : {x // Untouched st x} => σ x) = z
     have hinj : ∀ p ∈ (A ×ˢ A).filter (fun p => Good st p.1 p.2),
@@ -253,7 +253,7 @@ theorem exists_chainOp_truncation (hket : ∀ i, ‖(st i).ketVec‖ ≤ 1)
       Fintype.card ((v : Fin n ⊕ Fin n) → Fin (r v)) ≤ k ^ G.card ∧
       ‖chainOp st - ∑ i, c i • termOp st e i‖ ≤ G.card / √k := by
   have hG' : ∀ v ∉ G, Fintype.card (Group st v) ≤ 1 := fun v hv => by
-    have : IsEmpty {x // IsOpen st v x} := ⟨fun x => hG v hv x.1 x.2⟩
+    have : IsEmpty {x // IsOpen st v x} := ⟨fun x => hG v hv x.val x.property⟩
     exact Fintype.card_le_one_iff_subsingleton.mpr inferInstance
   obtain ⟨r, e, hr, he, herr, hcard, c, hc, hZk⟩ := exists_simultaneous_group_truncation
     (tensor st) (tail_ne_head st) (vertexNormSq_tensor_le_one st hket hbra) G hG' k hk

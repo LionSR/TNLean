@@ -83,8 +83,8 @@ namespace ActionData
 
 variable (fd : FusionData F) (ad : ActionData F A)
 
-/-- View single-block action data as permuted-block action data indexed by `Unit`. -/
-private def toUnitBlock (ad : ActionData F A) : BlockActionData F (fun _ : Unit ↦ A) where
+/-- View a single invariant state's action reductions as a one-block action. -/
+def toBlockActionData (ad : ActionData F A) : BlockActionData F (fun _ : Unit ↦ A) where
   V g _ := ad.V g
   W g _ := ad.W g
   isReduction g _ := ad.isReduction g
@@ -105,11 +105,11 @@ noncomputable def fuseV (g h : G) :
     Matrix (Fin D) (Fin (F.bondDim g * F.bondDim h * D)) ℂ :=
   ad.V (g * h) * kronId (fd.V g h) D
 
-private theorem toUnitBlock_actV (x : Unit) (g h : G) :
-    ad.toUnitBlock.actV g h x = ad.actV g h := rfl
+private theorem toBlockActionData_actV (x : Unit) (g h : G) :
+    ad.toBlockActionData.actV g h x = ad.actV g h := rfl
 
-private theorem toUnitBlock_fuseV (x : Unit) (g h : G) :
-    ad.toUnitBlock.fuseV fd g h x = ad.fuseV fd g h := by
+private theorem toBlockActionData_fuseV (x : Unit) (g h : G) :
+    ad.toBlockActionData.fuseV fd g h x = ad.fuseV fd g h := by
   have hc : castIndex (fun _ : Unit ↦ D) (mul_smul g h x) = 1 := by
     ext a b; simp [castIndex, PEquiv.toMatrix_apply, Matrix.one_apply]
   rw [BlockActionData.fuseV, hc, Matrix.one_mul]; rfl
@@ -126,7 +126,7 @@ theorem exists_isReduction_actV (g h : G) : ∃ W, MPTensor.IsReduction
 with left boundary `fuseV g h`. -/
 theorem exists_isReduction_fuseV (g h : G) : ∃ W, MPTensor.IsReduction
     (actTensor (mulTensor (F.tensor g) (F.tensor h)) A) A (ad.fuseV fd g h) W := by
-  simpa only [toUnitBlock_fuseV] using ad.toUnitBlock.exists_isReduction_fuseV fd g h ()
+  simpa only [toBlockActionData_fuseV] using ad.toBlockActionData.exists_isReduction_fuseV fd g h ()
 
 end ActionData
 
@@ -156,7 +156,7 @@ one if no such scalar exists, which does not happen for a normal invariant state
 Source: arXiv:2502.20257, `eq:defL`, `main.tex` lines 1905--1913; arXiv:2203.12563,
 `sec:PBC`, line 1091. -/
 noncomputable def lSymbol : G × G → PermutationCochains.representation G Unit ℂˣ :=
-  ad.toUnitBlock.lSymbol fd
+  ad.toBlockActionData.lSymbol fd
 
 /-- Label-coordinate evaluation of the single-block L-symbol. -/
 @[simp]
@@ -164,7 +164,7 @@ theorem twoCochainEquiv_symm_lSymbol (x : Unit) (g h : G) :
     PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h =
       MPSTensor.dressedScalar (actTensor (mulTensor (F.tensor g) (F.tensor h)) A) (ad.actV g h)
         (ad.fuseV fd g h) := by
-  rw [lSymbol, BlockActionData.twoCochainEquiv_symm_lSymbol, toUnitBlock_fuseV]; rfl
+  rw [lSymbol, BlockActionData.twoCochainEquiv_symm_lSymbol, toBlockActionData_fuseV]; rfl
 
 variable {fd ad}
 
@@ -177,8 +177,9 @@ theorem isDressedProportional_lSymbol (hA : Kraus.IsNormal A)
     MPTensor.IsDressedProportional (actTensor (mulTensor (F.tensor g) (F.tensor h)) A)
       (ad.actV g h) (ad.fuseV fd g h)
       ((PermutationCochains.twoCochainEquiv.symm (ad.lSymbol fd) x g h : ℂˣ) : ℂ) := by
-  simpa only [toUnitBlock_actV, toUnitBlock_fuseV, lSymbol] using
-    ad.toUnitBlock.isDressedProportional_lSymbol (fd := fd) (fun _ ↦ hA) (fun g _ ↦ hinv g) x g h
+  simpa only [toBlockActionData_actV, toBlockActionData_fuseV, lSymbol] using
+    ad.toBlockActionData.isDressedProportional_lSymbol (fd := fd) (fun _ ↦ hA) (fun g _ ↦ hinv g)
+      x g h
 
 /-- **Compatibility of the L-symbols with the anomaly three-cocycle** for a single invariant
 block (arXiv:2502.20257, `eq:omega_and_Ls`, `main.tex` lines 1920--1923; arXiv:2203.12563,
@@ -188,7 +189,7 @@ theorem d₂₃_lSymbol (hF : F.IsNormalRepresentation) (hA : Kraus.IsNormal A)
     (hD : 0 < D) (hinv : ∀ g, FixesMPV (F.tensor g) A) :
     groupCohomology.d₂₃ (PermutationCochains.representation G Unit ℂˣ) (ad.lSymbol fd) =
       PermutationCochains.constCochain (G := G) (X := Unit) fd.omega :=
-  ad.toUnitBlock.d₂₃_lSymbol hF (fun _ ↦ hA) (fun _ ↦ hD) (fun g _ ↦ hinv g)
+  ad.toBlockActionData.d₂₃_lSymbol hF (fun _ ↦ hA) (fun _ ↦ hD) (fun g _ ↦ hinv g)
 
 /-- **An invariant normal state forces a trivial anomaly.** If a group of matrix product
 operators with normal tensors fixes the periodic vector of a normal matrix product state of

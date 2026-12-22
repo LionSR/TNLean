@@ -117,26 +117,26 @@ theorem isCrossingEdge_normalSquareHorizontalTranslatedEdge
     simp only [ManyBody.IsRegionBoundaryEdge, normalSquareHorizontalTranslatedEdgeRed,
       normalSquareHorizontalTranslatedEdgeBlue, mem_normalSquareRegionTVerticalBlock,
       mem_normalSquareRegionTHorizontalBlock] at hRed hBlue
-    have hadj := g.2.2
+    have hadj := g.property.2
     rw [squareLatticeGraph_adj, squareLatticeHorizontalNeighbor,
       squareLatticeVerticalNeighbor] at hadj
     -- The ordered-endpoint convention `g.1.1 < g.1.2` in coordinate form.
-    have hlt : g.1.1.1.1 < g.1.2.1.1 ∨
-        (g.1.1.1.1 = g.1.2.1.1 ∧ g.1.1.2.1 < g.1.2.2.1) := by
-      have hlex : toLex g.1.1 < toLex g.1.2 := g.2.1
+    have hlt : g.val.1.1.val < g.val.2.1.val ∨
+        (g.val.1.1.val = g.val.2.1.val ∧ g.val.1.2.val < g.val.2.2.val) := by
+      have hlex : toLex g.val.1 < toLex g.val.2 := g.property.1
       rw [Prod.Lex.toLex_lt_toLex] at hlex
       rcases hlex with hx | ⟨hxe, hye⟩
       · exact Or.inl hx
       · exact Or.inr ⟨congrArg Fin.val hxe, hye⟩
     -- The four endpoint coordinates of `g` as naturals, with the row/column equalities
     -- of the nearest-neighbour step turned into natural equalities.
-    have hyeq : ∀ {p q : Fin height}, p = q → p.1 = q.1 := fun h => congrArg Fin.val h
-    have hxeq : ∀ {p q : Fin width}, p = q → p.1 = q.1 := fun h => congrArg Fin.val h
+    have hyeq : ∀ {p q : Fin height}, p = q → p.val = q.val := fun h => congrArg Fin.val h
+    have hxeq : ∀ {p q : Fin width}, p = q → p.val = q.val := fun h => congrArg Fin.val h
     -- Pin the two endpoints to the two flush coordinates of the distinguished edge.
     apply Subtype.ext
     -- It suffices to match all four endpoint coordinates.
-    have hcoord : g.1.1.1.1 = xStart + 1 ∧ g.1.1.2.1 = yStart + 2 ∧
-        g.1.2.1.1 = xStart + 2 ∧ g.1.2.2.1 = yStart + 2 := by
+    have hcoord : g.val.1.1.val = xStart + 1 ∧ g.val.1.2.val = yStart + 2 ∧
+        g.val.2.1.val = xStart + 2 ∧ g.val.2.2.val = yStart + 2 := by
       rcases hadj with ⟨hrow, hcol⟩ | ⟨hcol, hrow⟩
       · -- Horizontal step: same row, adjacent columns.
         have hrow' := hyeq hrow

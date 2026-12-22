@@ -127,10 +127,6 @@ def z4z2XCode (a : ZMod 4) (x : Fin 2) : ZMod 2 := ![![0, 1, 1, 0], ![0, 0, 1, 1
 def z4z2PauliPhase (α β α' β' : ZMod 2) : ℕ :=
   α.val * β.val + α'.val * β'.val + 2 * (β.val * α'.val) + 3 * ((α + α').val * (β + β').val)
 
-private theorem pauliX_eq : pauliX = !![0, 1; 1, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pauliX]
-
 private theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
   revert a
   decide
@@ -146,7 +142,7 @@ theorem z4z2ActionMatrix_eq_pauliWord (g : Multiplicative (ZMod 4 × ZMod 2)) (x
   rcases zmod_two_cases b with rfl | rfl <;> fin_cases a <;> fin_cases x <;>
     (ext i j; fin_cases i <;> fin_cases j <;>
       simp [z4z2ActionMatrix, z4z2GHZClusterVirtual, z4z2PauliWord, z4z2XCode,
-        z4z2GHZClusterPauliY, pauliX_eq, pauliZ, val_one_two])
+        z4z2GHZClusterPauliY, pauliX_literal, pauliZ, val_one_two])
 
 /-- **The multiplication of Pauli words**:
 `(i^{αβ} X^α Z^β)(i^{α'β'} X^{α'} Z^{β'}) = i^{e} · i^{(α+α')(β+β')} X^{α+α'} Z^{β+β'}`, with
@@ -157,7 +153,7 @@ theorem z4z2PauliWord_mul (α β α' β' : ZMod 2) :
   rcases zmod_two_cases α with rfl | rfl <;> rcases zmod_two_cases β with rfl | rfl <;>
     rcases zmod_two_cases α' with rfl | rfl <;> rcases zmod_two_cases β' with rfl | rfl <;>
     (ext i j; fin_cases i <;> fin_cases j <;>
-      simp [z4z2PauliWord, z4z2PauliPhase, pauliX_eq, pauliZ, val_one_two,
+      simp [z4z2PauliWord, z4z2PauliPhase, pauliX_literal, pauliZ, val_one_two,
         one_add_one_two, Matrix.mul_apply, Fin.sum_univ_two, pow_succ, Complex.I_mul_I])
 
 /-- The `X` exponents of the action tensors are additive along the action:

@@ -105,13 +105,6 @@ private theorem norm_trace_comp6_le {k₁ k₂ : ℕ}
               ((hE _).trans (mul_le_mul_of_nonneg_left (hF Z) he)) hd)) hc)) hb)) ha)
       _ = (a * b * c * d * e * f) * ‖Z‖ := by ring
 
-private theorem inner_toEuclideanLin_conjTranspose {α : Type*} [Fintype α] [DecidableEq α]
-    (M : Matrix α α ℂ) (u v : EuclideanSpace ℂ α) :
-    ⟪Matrix.toEuclideanLin Mᴴ u, v⟫_ℂ = ⟪u, Matrix.toEuclideanLin M v⟫_ℂ := by
-  change ⟪Matrix.toEuclideanCLM (𝕜 := ℂ) Mᴴ u, v⟫_ℂ = ⟪u, Matrix.toEuclideanCLM (𝕜 := ℂ) M v⟫_ℂ
-  rw [← Matrix.star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
-    ContinuousLinearMap.adjoint_inner_left]
-
 /-! ### Bulk energy density and half-ring energy `m → ∞` limits -/
 
 /-- For a unital block `A` inside a multi-block ground space with spectral gap `q < 1` on its
@@ -664,9 +657,9 @@ theorem trace_bondTransfer_cut_eq_bulk {d k₁ k₂ E : ℕ}
     (τ₁ * bondTransfer b₁ b₂ (K₁ * (U : Matrix (Fin E) (Fin E) ℂ) * K₂ᴴ) h 1).trace =
       (τ₁ * bondTransfer b₁ b₁ 1 h 1).trace := by
   have hUHU : (U : Matrix (Fin E) (Fin E) ℂ)ᴴ * (U : Matrix (Fin E) (Fin E) ℂ) = 1 :=
-    Matrix.mem_unitaryGroup_iff'.mp U.2
+    Matrix.mem_unitaryGroup_iff'.mp U.property
   have hUUH : (U : Matrix (Fin E) (Fin E) ℂ) * (U : Matrix (Fin E) (Fin E) ℂ)ᴴ = 1 :=
-    Matrix.mem_unitaryGroup_iff.mp U.2
+    Matrix.mem_unitaryGroup_iff.mp U.property
   have hK₁iso : K₁ᴴ * K₁ = 1 := hK₁
   have hK₂iso : K₂ᴴ * K₂ = 1 := hK₂
   have hPull₁ : ∀ i, K₁ᴴ * b₁ i = C₁ i * K₁ᴴ := fun i ↦ by

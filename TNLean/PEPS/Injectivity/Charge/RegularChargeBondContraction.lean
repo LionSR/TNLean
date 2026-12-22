@@ -70,7 +70,7 @@ theorem graphInsertedBondNetwork_averagingSite_charge
       (graphInsertedBondNetwork (fun e => Matrix.diagonal (fun g => χ e (p e * g)))
         (graphAveragingSite (leftRegularMatrix G))) β =
       ∑ q : V → G, (Fintype.card G : ℂ)⁻¹ ^ Fintype.card V *
-        ∏ e : Edge Γ, regularChargeMatrix (χ e) (p e) (q e.1.2) (q e.1.1)
+        ∏ e : Edge Γ, regularChargeMatrix (χ e) (p e) (q e.val.2) (q e.val.1)
           (β e).1 (β e).2 := by
   have hs : graphDressedAveragingSite (Γ := Γ) (leftRegularMatrix G) 1 =
       graphAveragingSite (leftRegularMatrix G) :=

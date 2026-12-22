@@ -32,9 +32,9 @@ site to the first. Source: arXiv:quant-ph/0608197, equation `HAKLT`, with
 open boundaries as in arXiv:2011.12127, lines 1171--1174. -/
 def akltOpenHamiltonian (N : ℕ) : NSiteSpace (Fin 3) N →ₗ[ℂ] NSiteSpace (Fin 3) N :=
   ∑ i : NonwrappingStart 2 N,
-    (spinExchange spinOneOperator i.1 (cyclicForwardSite i.1 1) +
-      (1 / 3 : ℂ) • (spinExchange spinOneOperator i.1 (cyclicForwardSite i.1 1) ∘ₗ
-        spinExchange spinOneOperator i.1 (cyclicForwardSite i.1 1)))
+    (spinExchange spinOneOperator i.val (cyclicForwardSite i.val 1) +
+      (1 / 3 : ℂ) • (spinExchange spinOneOperator i.val (cyclicForwardSite i.val 1) ∘ₗ
+        spinExchange spinOneOperator i.val (cyclicForwardSite i.val 1)))
 
 /-- The starts of the two-site windows of the open chain, as the indices of the terms of the
 parent interaction on the open chain. -/
@@ -43,7 +43,7 @@ private def twoSiteStartEquiv (N : ℕ) : Fin (N + 1 - 2) ≃ NonwrappingStart 2
     change i.val + 2 ≤ N
     have := i.isLt
     omega⟩
-  invFun i := ⟨i.1.val, by have := i.2; omega⟩
+  invFun i := ⟨i.val.val, by have := i.property; omega⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -58,12 +58,12 @@ private theorem toLin'_hamiltonian_parentChainInteraction_aklt {N : ℕ} (hN : 2
     haveI : NeZero N := ⟨by omega⟩;
     Matrix.toLin' (parentChainInteraction akltTensor 2 N).hamiltonian =
       ∑ i : NonwrappingStart 2 N,
-        Matrix.toLin' ((parentRingInteraction akltTensor 2 N).term i.1) := by
+        Matrix.toLin' ((parentRingInteraction akltTensor 2 N).term i.val) := by
   rw [ManyBody.Interaction.hamiltonian, map_sum]
   refine Fintype.sum_equiv (twoSiteStartEquiv N) _ _ fun i ↦ ?_
   have hi : i.val + 2 ≤ N := by have := i.isLt; omega
   have hw : ManyBody.chainWindow i.val hi =
-      ManyBody.ringWindow hN ((twoSiteStartEquiv N i).1) := by
+      ManyBody.ringWindow hN ((twoSiteStartEquiv N i).val) := by
     ext j
     have hj : i.val + j.val < N := by have := j.isLt; omega
     rw [ManyBody.val_chainWindow, ManyBody.ringWindow_apply, Fin.val_add, Fin.val_castLE]

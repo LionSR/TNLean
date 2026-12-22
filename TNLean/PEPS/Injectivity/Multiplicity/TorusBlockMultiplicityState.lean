@@ -200,7 +200,7 @@ theorem graphBondRegrouping_blockFourthRootWeight
     (fun g => blockFourthRootWeight d ^ 2 * blockMatrixRepresentation d D g)
     (fun g => blockFourthRootWeight_sq_mul d D g) hd
     (fun _ : V → G => (Fintype.card G : ℂ)⁻¹ ^ Fintype.card V)
-    (fun (q : V → G) (e : Edge Γ) => q e.1.2 * (q e.1.1)⁻¹)
+    (fun (q : V → G) (e : Edge Γ) => q e.val.2 * (q e.val.1)⁻¹)
 
 end TNLean.PEPS
 end

@@ -85,6 +85,39 @@ private theorem physAct_twoStepChain {D_a D_b D_c k l n : ℕ} (T : MPOTensor d 
   rw [physAct_evalWord, h'] at h
   exact h
 
+/-- Moving the cut of a configuration from the first wall to the last wall. -/
+private theorem halfConfig_cutConfig_eq_wallSplit {u v₁ v₂ r₁ Ny Nx L : ℕ}
+    (hk : u + 1 + (v₁ + 1 + v₂ + 1 + (r₁ + (Ny + Nx))) = L)
+    (hi : (u + 1 + v₁ + 1 + v₂) + 1 + (r₁ + (Ny + Nx)) = L)
+    (hassocK : (v₁ + 1 + v₂ + 1 + r₁) + (Ny + Nx) = v₁ + 1 + v₂ + 1 + (r₁ + (Ny + Nx)))
+    (p : Fin u → Fin d) (a : Fin d) (μ₁ : Fin v₁ → Fin d) (b : Fin d) (μ₂ : Fin v₂ → Fin d)
+    (c : Fin d) (ν₁ : Fin r₁ → Fin d) (ν₂ : Fin Ny → Fin d) (ν₃ : Fin Nx → Fin d) :
+    halfConfig hk (p, a, cutConfig hassocK (wallSplit v₁ v₂ r₁ (μ₁, b, μ₂, c, ν₁),
+        Fin.append ν₂ ν₃)) =
+      halfConfig hi (wallSplit u v₁ v₂ (p, a, μ₁, b, μ₂), c,
+        Fin.append ν₁ (Fin.append ν₂ ν₃)) := by
+  refine halfConfig_eq_halfConfig hk hi _ _ ?_
+  rw [ofFn_cutConfig, List.ofFn_fin_append, List.ofFn_fin_append]
+  simp only [wallSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]
+  simp [List.append_assoc]
+
+/-- Moving the cut of a configuration from the first wall to the middle wall. -/
+private theorem halfConfig_cutConfig_eq_halfSplit {u v₁ v₂ r₁ Ny Nx L : ℕ}
+    (hk : u + 1 + (v₁ + 1 + v₂ + 1 + (r₁ + (Ny + Nx))) = L)
+    (hj : (u + 1 + v₁) + 1 + (v₂ + 1 + (r₁ + (Ny + Nx))) = L)
+    (hassocK : (v₁ + 1 + v₂ + 1 + r₁) + (Ny + Nx) = v₁ + 1 + v₂ + 1 + (r₁ + (Ny + Nx)))
+    (hassocJ : (v₂ + 1 + r₁) + (Ny + Nx) = v₂ + 1 + (r₁ + (Ny + Nx)))
+    (p : Fin u → Fin d) (a : Fin d) (μ₁ : Fin v₁ → Fin d) (b : Fin d) (μ₂ : Fin v₂ → Fin d)
+    (c : Fin d) (ν₁ : Fin r₁ → Fin d) (ν₂ : Fin Ny → Fin d) (ν₃ : Fin Nx → Fin d) :
+    halfConfig hk (p, a, cutConfig hassocK (wallSplit v₁ v₂ r₁ (μ₁, b, μ₂, c, ν₁),
+        Fin.append ν₂ ν₃)) =
+      halfConfig hj (halfSplit u v₁ (p, a, μ₁), b,
+        cutConfig hassocJ (halfSplit v₂ r₁ (μ₂, c, ν₁), Fin.append ν₂ ν₃)) := by
+  refine halfConfig_eq_halfConfig hk hj _ _ ?_
+  rw [ofFn_cutConfig, ofFn_cutConfig, List.ofFn_fin_append]
+  simp only [wallSplit, halfSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]
+  simp [List.append_assoc]
+
 namespace GroupFamily
 
 variable {G X : Type*} [Group G] {F : GroupFamily G (Fin d)} [MulAction G X] {D : X → ℕ}
@@ -93,6 +126,166 @@ variable {G X : Type*} [Group G] {F : GroupFamily G (Fin d)} [MulAction G X] {D 
 namespace BlockActionData
 
 variable (ad : BlockActionData F A)
+
+/-- One application of the group action, followed by a buffer of `Nx` sites. -/
+private noncomputable def oneStepBuffer {g : G} {x y : X} (hxy : g • x = y) (Nx : ℕ) :
+    (Fin Nx → Fin d) → Matrix (Fin (D y)) (Fin (F.bondDim g * D x)) ℂ := fun ν₃ ↦
+  castIndex D hxy * ad.V g x * Kraus.evalWord (actTensor (F.tensor g) (A x)) (List.ofFn ν₃)
+
+/-- Two successive applications of the group action, on buffers of `Ny` and `Nx` sites. -/
+private noncomputable def twoStepBuffer {g : G} {x y z : X} (hxy : g • x = y) (hyz : g • y = z)
+    (Ny Nx : ℕ) : (Fin (Ny + Nx) → Fin d) →
+      Matrix (Fin (D z)) (Fin (F.bondDim g * (F.bondDim g * D x))) ℂ := fun ρ ↦
+  castIndex D hyz * ad.V g y *
+    Kraus.evalWord (actTensor (F.tensor g) (A y))
+      (List.ofFn (fun j : Fin Ny ↦ ρ (Fin.castAdd Nx j))) *
+    physAct (F.tensor g) (ad.oneStepBuffer hxy Nx) (fun j : Fin Nx ↦ ρ (Fin.natAdd Ny j))
+
+/-- Action of `O^{[i]}_{b₂} O^{[j]}_{b₁}` on the open-leg state. -/
+private theorem leftHalfOperator_mul_right_middle_apply
+    (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) {g : G} {x y z : X}
+    {hxy : g • x = y} {hyz : g • y = z}
+    {E : Fin d → Fin d → Matrix (Fin 1) (Fin (F.bondDim g)) ℂ}
+    {e₁ : Fin d → Matrix (Fin (D x)) (Fin (D y)) ℂ}
+    {e₂ : Fin d → Matrix (Fin (D y)) (Fin (D z)) ℂ}
+    (hEx : ∀ a, leftAct E (A x) a = e₁ a * (castIndex D hxy * ad.V g x))
+    (hEy : ∀ a, leftAct E (A y) a = e₂ a * (castIndex D hyz * ad.V g y))
+    {u v₁ v₂ r₁ Ny Nx L : ℕ} (hNy : F.bondDim g * D y ≤ Ny) (hNx : F.bondDim g * D x ≤ Nx)
+    (hi : (u + 1 + v₁ + 1 + v₂) + 1 + (r₁ + (Ny + Nx)) = L)
+    (hj : (u + 1 + v₁) + 1 + (v₂ + 1 + (r₁ + (Ny + Nx))) = L)
+    (hk : u + 1 + (v₁ + 1 + v₂ + 1 + (r₁ + (Ny + Nx))) = L)
+    (hassocK : (v₁ + 1 + v₂ + 1 + r₁) + (Ny + Nx) = v₁ + 1 + v₂ + 1 + (r₁ + (Ny + Nx)))
+    (b₂ b₁ : Fin (F.bondDim g)) (α β : Fin (D x))
+    (p : Fin u → Fin d) (a : Fin d) (μ₁ : Fin v₁ → Fin d) (b : Fin d) (μ₂ : Fin v₂ → Fin d)
+    (c : Fin d) (ν₁ : Fin r₁ → Fin d) (ν₂ : Fin Ny → Fin d) (ν₃ : Fin Nx → Fin d) :
+    ((leftHalfOperator (F.tensor g) E b₂ (u + 1 + v₁ + 1 + v₂) (r₁ + (Ny + Nx)) hi *
+        leftHalfOperator (F.tensor g) E b₁ (u + 1 + v₁) (v₂ + 1 + (r₁ + (Ny + Nx))) hj) *ᵥ
+        openMPV (A x) α β)
+      (halfConfig hk (p, a, cutConfig hassocK (wallSplit v₁ v₂ r₁ (μ₁, b, μ₂, c, ν₁),
+        Fin.append ν₂ ν₃))) =
+    (Kraus.evalWord (A x) (List.ofFn p) * A x a *
+      (twoStepChain (A x) e₁ (A y) e₂ (A z) (wallSplit v₁ v₂ r₁ (μ₁, b, μ₂, c, ν₁)) *
+        ad.twoStepBuffer hxy hyz Ny Nx (Fin.append ν₂ ν₃)))
+      α (finProdFinEquiv (b₂, finProdFinEquiv (b₁, β))) := by
+  rw [← Matrix.mulVec_mulVec, halfConfig_cutConfig_eq_wallSplit hk hi hassocK]
+  have hρeq : (r₁ + Ny) + Nx = r₁ + (Ny + Nx) := by omega
+  have hψ : ∀ P' c' ρ,
+      (leftHalfOperator (F.tensor g) E b₁ (u + 1 + v₁) (v₂ + 1 + (r₁ + (Ny + Nx))) hj *ᵥ
+        openMPV (A x) α β) (halfConfig hi (P', c', ρ)) =
+      (Kraus.evalWord (A x) (List.ofFn (fun j : Fin u ↦
+          P' (Fin.castAdd v₂ (Fin.castAdd 1 (Fin.castAdd v₁ (Fin.castAdd 1 j)))))) *
+        A x (P' (Fin.castAdd v₂ (Fin.castAdd 1 (Fin.castAdd v₁ (Fin.natAdd u 0))))) *
+        Kraus.evalWord (A x) (List.ofFn (fun j : Fin v₁ ↦
+          P' (Fin.castAdd v₂ (Fin.castAdd 1 (Fin.natAdd (u + 1) j))))) *
+        e₁ (P' (Fin.castAdd v₂ (Fin.natAdd (u + 1 + v₁) 0))) *
+        Kraus.evalWord (A y) (List.ofFn (fun j : Fin v₂ ↦
+          P' (Fin.natAdd (u + 1 + v₁ + 1) j))) *
+        A y c' *
+        (Kraus.evalWord (A y) (List.ofFn ((cutConfig hρeq).symm ρ).1) *
+          (ad.oneStepBuffer hxy Nx) ((cutConfig hρeq).symm ρ).2))
+        α (finProdFinEquiv (b₁, β)) := by
+    intro P' c' ρ
+    obtain ⟨⟨p', a', μ₁', b', μ₂'⟩, rfl⟩ := (wallSplit u v₁ v₂).surjective P'
+    obtain ⟨⟨ρ₁, ρ₂⟩, rfl⟩ := (cutConfig hρeq).surjective ρ
+    have hj' : (u + 1 + v₁) + 1 + ((v₂ + 1 + (r₁ + Ny)) + Nx) = L := by omega
+    rw [leftHalfOperator_congr_right b₁ (by omega) hj hj']
+    have hcfg : halfConfig hi (wallSplit u v₁ v₂ (p', a', μ₁', b', μ₂'), c',
+          cutConfig hρeq (ρ₁, ρ₂)) =
+        halfConfig hj' (halfSplit u v₁ (p', a', μ₁'), b',
+          Fin.append (halfSplit v₂ (r₁ + Ny) (μ₂', c', ρ₁)) ρ₂) := by
+      refine halfConfig_eq_halfConfig hi hj' _ _ ?_
+      rw [ofFn_cutConfig, List.ofFn_fin_append]
+      simp only [wallSplit, halfSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]
+      simp [List.append_assoc]
+    rw [hcfg, ad.leftHalfOperator_mulVec_openMPV_apply hperm hxy hEx hj' (by omega),
+      Equiv.symm_apply_apply]
+    simp only [wallSplit, halfSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]
+    simp [Kraus.evalWord_append, Kraus.evalWord_cons, Matrix.mul_assoc, oneStepBuffer]
+  rw [leftHalfOperator_mulVec_entry _ _ _ hi _ _ _ _ _ _ hψ, hEy]
+  have hfin : Fin.append ν₁ (Fin.append ν₂ ν₃) = cutConfig hρeq (Fin.append ν₁ ν₂, ν₃) := by
+    apply List.ofFn_injective
+    rw [ofFn_cutConfig]
+    simp [List.ofFn_fin_append, List.append_assoc]
+  rw [hfin, physAct_cutConfig _ hρeq (fun ν ↦ Kraus.evalWord (A y) (List.ofFn ν))
+    (ad.oneStepBuffer hxy Nx),
+    physAct_evalWord, List.ofFn_fin_append]
+  have habs := congrArg (fun M ↦ M * physAct (F.tensor g) (ad.oneStepBuffer hxy Nx) ν₃)
+    (ad.V_mul_evalWord_append_of_right_buffer hperm hyz (List.ofFn ν₁) (List.ofFn ν₂)
+      (by simp only [List.length_ofFn]; omega))
+  simp only [Matrix.mul_assoc] at habs ⊢
+  rw [habs]
+  simp [twoStepChain, wallChain, wallSplit, twoStepBuffer, Matrix.mul_assoc]
+
+/-- Action of `O^{[j]}_{b₂} O^{[k]}_{b₁}` on the open-leg state. -/
+private theorem leftHalfOperator_mul_middle_left_apply
+    (hperm : ∀ g x, CarriesMPV (F.tensor g) (A x) (A (g • x))) {g : G} {x y z : X}
+    {hxy : g • x = y} {hyz : g • y = z}
+    {E : Fin d → Fin d → Matrix (Fin 1) (Fin (F.bondDim g)) ℂ}
+    {e₁ : Fin d → Matrix (Fin (D x)) (Fin (D y)) ℂ}
+    {e₂ : Fin d → Matrix (Fin (D y)) (Fin (D z)) ℂ}
+    (hEx : ∀ a, leftAct E (A x) a = e₁ a * (castIndex D hxy * ad.V g x))
+    (hEy : ∀ a, leftAct E (A y) a = e₂ a * (castIndex D hyz * ad.V g y))
+    {u v₁ v₂ r₁ Ny Nx L : ℕ} (hNy : F.bondDim g * D y ≤ Ny) (hNx : F.bondDim g * D x ≤ Nx)
+    (hi : (u + 1 + v₁ + 1 + v₂) + 1 + (r₁ + (Ny + Nx)) = L)
+    (hj : (u + 1 + v₁) + 1 + (v₂ + 1 + (r₁ + (Ny + Nx))) = L)
+    (hk : u + 1 + (v₁ + 1 + v₂ + 1 + (r₁ + (Ny + Nx))) = L)
+    (hassocK : (v₁ + 1 + v₂ + 1 + r₁) + (Ny + Nx) = v₁ + 1 + v₂ + 1 + (r₁ + (Ny + Nx)))
+    (hassocJ : (v₂ + 1 + r₁) + (Ny + Nx) = v₂ + 1 + (r₁ + (Ny + Nx)))
+    (b₂ b₁ : Fin (F.bondDim g)) (α β : Fin (D x))
+    (p : Fin u → Fin d) (a : Fin d) (μ₁ : Fin v₁ → Fin d) (b : Fin d) (μ₂ : Fin v₂ → Fin d)
+    (c : Fin d) (ν₁ : Fin r₁ → Fin d) (ν₂ : Fin Ny → Fin d) (ν₃ : Fin Nx → Fin d) :
+    ((leftHalfOperator (F.tensor g) E b₂ (u + 1 + v₁) (v₂ + 1 + (r₁ + (Ny + Nx))) hj *
+        leftHalfOperator (F.tensor g) E b₁ u (v₁ + 1 + v₂ + 1 + (r₁ + (Ny + Nx))) hk) *ᵥ
+        openMPV (A x) α β)
+      (halfConfig hi (wallSplit u v₁ v₂ (p, a, μ₁, b, μ₂), c,
+        Fin.append ν₁ (Fin.append ν₂ ν₃))) =
+    (Kraus.evalWord (A x) (List.ofFn p) * e₁ a * Kraus.evalWord (A y) (List.ofFn μ₁) * e₂ b *
+      Kraus.evalWord (A z) (List.ofFn μ₂) * A z c *
+      (Kraus.evalWord (A z) (List.ofFn ν₁) * ad.twoStepBuffer hxy hyz Ny Nx (Fin.append ν₂ ν₃)))
+      α (finProdFinEquiv (b₂, finProdFinEquiv (b₁, β))) := by
+  rw [← Matrix.mulVec_mulVec, ← halfConfig_cutConfig_eq_wallSplit hk hi hassocK,
+    halfConfig_cutConfig_eq_halfSplit hk hj hassocK hassocJ]
+  have hρeq : (v₂ + 1 + r₁ + Ny) + Nx = v₂ + 1 + (r₁ + (Ny + Nx)) := by omega
+  have hψ : ∀ P' b' ρ,
+      (leftHalfOperator (F.tensor g) E b₁ u (v₁ + 1 + v₂ + 1 + (r₁ + (Ny + Nx))) hk *ᵥ
+        openMPV (A x) α β) (halfConfig hj (P', b', ρ)) =
+      (wallChain (A x) e₁ (A y) P' * A y b' *
+        (Kraus.evalWord (A y) (List.ofFn ((cutConfig hρeq).symm ρ).1) *
+          (ad.oneStepBuffer hxy Nx) ((cutConfig hρeq).symm ρ).2))
+        α (finProdFinEquiv (b₁, β)) := by
+    intro P' b' ρ
+    obtain ⟨⟨p', a', μ₁'⟩, rfl⟩ := (halfSplit u v₁).surjective P'
+    obtain ⟨⟨ρ₁, ρ₂⟩, rfl⟩ := (cutConfig hρeq).surjective ρ
+    have hk' : u + 1 + ((v₁ + 1 + (v₂ + 1 + r₁ + Ny)) + Nx) = L := by omega
+    rw [leftHalfOperator_congr_right b₁ (by omega) hk hk']
+    have hcfg : halfConfig hj (halfSplit u v₁ (p', a', μ₁'), b', cutConfig hρeq (ρ₁, ρ₂)) =
+        halfConfig hk' (p', a',
+          Fin.append (halfSplit v₁ (v₂ + 1 + r₁ + Ny) (μ₁', b', ρ₁)) ρ₂) := by
+      refine halfConfig_eq_halfConfig hj hk' _ _ ?_
+      rw [ofFn_cutConfig, List.ofFn_fin_append]
+      simp only [halfSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]
+      simp [List.append_assoc]
+    rw [hcfg, ad.leftHalfOperator_mulVec_openMPV_apply hperm hxy hEx hk' (by omega),
+      Equiv.symm_apply_apply]
+    simp only [halfSplit, Equiv.coe_fn_mk, wallChain_append, List.ofFn_fin_append]
+    simp [Kraus.evalWord_append, Kraus.evalWord_cons, Matrix.mul_assoc, oneStepBuffer]
+  rw [leftHalfOperator_mulVec_entry _ _ _ hj _ _ _ _ _ _ hψ, hEy]
+  have hfin : cutConfig hassocJ (halfSplit v₂ r₁ (μ₂, c, ν₁), Fin.append ν₂ ν₃) =
+      cutConfig hρeq (Fin.append (halfSplit v₂ r₁ (μ₂, c, ν₁)) ν₂, ν₃) := by
+    apply List.ofFn_injective
+    rw [ofFn_cutConfig, ofFn_cutConfig]
+    simp [List.ofFn_fin_append, List.append_assoc]
+  rw [hfin, physAct_cutConfig _ hρeq (fun ν ↦ Kraus.evalWord (A y) (List.ofFn ν))
+    (ad.oneStepBuffer hxy Nx),
+    physAct_evalWord, List.ofFn_fin_append]
+  have habs := congrArg (fun M ↦ M * physAct (F.tensor g) (ad.oneStepBuffer hxy Nx) ν₃)
+    (ad.V_mul_evalWord_append_of_right_buffer hperm hyz
+      (List.ofFn (halfSplit v₂ r₁ (μ₂, c, ν₁))) (List.ofFn ν₂)
+      (by simp only [List.length_ofFn]; omega))
+  simp only [Matrix.mul_assoc] at habs ⊢
+  rw [habs]
+  simp only [halfSplit, Equiv.coe_fn_mk, wallChain_append, List.ofFn_fin_append]
+  simp [Kraus.evalWord_append, Kraus.evalWord_cons, twoStepBuffer, Matrix.mul_assoc]
 
 /-- **Triple-operator comparison against sequential creation** for sites `k < j < i`:
 `O^{[k]}_{b₃} O^{[i]}_{b₂} O^{[j]}_{b₁} |ψ_{A_x}⟩_{α,β}` equals
@@ -134,157 +327,10 @@ private theorem leftHalfOperator_triple_crossing_eq
       ((hperm g z).sameMPV₂Pos_actTensor (MPTensor.SameMPV₂Pos.refl _))) hzw
   refine ⟨2 * M + 1 + Ny + Nx, fun u v₁ v₂ r L hi hj hk hv₁ hv₂ hr b₃ b₂ b₁ α β ↦ ?_⟩
   obtain ⟨r₁, rfl⟩ : ∃ r₁, r = r₁ + (Ny + Nx) := ⟨r - (Ny + Nx), by omega⟩
-  set R₁ : (Fin Nx → Fin d) → Matrix (Fin (D y)) (Fin (F.bondDim g * D x)) ℂ := fun ν₃ ↦
-    castIndex D hxy * ad.V g x *
-      Kraus.evalWord (actTensor (F.tensor g) (A x)) (List.ofFn ν₃)
-  set R₂ : (Fin (Ny + Nx) → Fin d) →
-      Matrix (Fin (D z)) (Fin (F.bondDim g * (F.bondDim g * D x))) ℂ := fun ρ ↦
-    castIndex D hyz * ad.V g y *
-      Kraus.evalWord (actTensor (F.tensor g) (A y))
-        (List.ofFn (fun j : Fin Ny ↦ ρ (Fin.castAdd Nx j))) *
-      physAct (F.tensor g) R₁ (fun j : Fin Nx ↦ ρ (Fin.natAdd Ny j))
+  let R₂ := ad.twoStepBuffer hxy hyz Ny Nx
   have hassocK : (v₁ + 1 + v₂ + 1 + r₁) + (Ny + Nx) = v₁ + 1 + v₂ + 1 + (r₁ + (Ny + Nx)) := by
     omega
   have hassocJ : (v₂ + 1 + r₁) + (Ny + Nx) = v₂ + 1 + (r₁ + (Ny + Nx)) := by omega
-  have hKeqI : ∀ (p : Fin u → Fin d) (a : Fin d) (μ₁ : Fin v₁ → Fin d) (b : Fin d)
-      (μ₂ : Fin v₂ → Fin d) (c : Fin d) (ν₁ : Fin r₁ → Fin d) (ν₂ : Fin Ny → Fin d)
-      (ν₃ : Fin Nx → Fin d),
-      halfConfig hk (p, a, cutConfig hassocK (wallSplit v₁ v₂ r₁ (μ₁, b, μ₂, c, ν₁),
-          Fin.append ν₂ ν₃)) =
-        halfConfig hi (wallSplit u v₁ v₂ (p, a, μ₁, b, μ₂), c,
-          Fin.append ν₁ (Fin.append ν₂ ν₃)) := fun p a μ₁ b μ₂ c ν₁ ν₂ ν₃ ↦ by
-    refine halfConfig_eq_halfConfig hk hi _ _ ?_
-    rw [ofFn_cutConfig, List.ofFn_fin_append, List.ofFn_fin_append]
-    simp only [wallSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]
-    simp [List.append_assoc]
-  have hKeqJ : ∀ (p : Fin u → Fin d) (a : Fin d) (μ₁ : Fin v₁ → Fin d) (b : Fin d)
-      (μ₂ : Fin v₂ → Fin d) (c : Fin d) (ν₁ : Fin r₁ → Fin d) (ν₂ : Fin Ny → Fin d)
-      (ν₃ : Fin Nx → Fin d),
-      halfConfig hk (p, a, cutConfig hassocK (wallSplit v₁ v₂ r₁ (μ₁, b, μ₂, c, ν₁),
-          Fin.append ν₂ ν₃)) =
-        halfConfig hj (halfSplit u v₁ (p, a, μ₁), b,
-          cutConfig hassocJ (halfSplit v₂ r₁ (μ₂, c, ν₁), Fin.append ν₂ ν₃)) :=
-    fun p a μ₁ b μ₂ c ν₁ ν₂ ν₃ ↦ by
-    refine halfConfig_eq_halfConfig hk hj _ _ ?_
-    rw [ofFn_cutConfig, ofFn_cutConfig, List.ofFn_fin_append]
-    simp only [wallSplit, halfSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]
-    simp [List.append_assoc]
-  -- Action of `O^{[i]}_{b₂} O^{[j]}_{b₁}` on `openMPV (A x) α β`
-  have hOI_OJ : ∀ (p : Fin u → Fin d) (a : Fin d) (μ₁ : Fin v₁ → Fin d) (b : Fin d)
-      (μ₂ : Fin v₂ → Fin d) (c : Fin d) (ν₁ : Fin r₁ → Fin d) (ν₂ : Fin Ny → Fin d)
-      (ν₃ : Fin Nx → Fin d),
-      ((leftHalfOperator (F.tensor g) E b₂ (u + 1 + v₁ + 1 + v₂) (r₁ + (Ny + Nx)) hi *
-          leftHalfOperator (F.tensor g) E b₁ (u + 1 + v₁) (v₂ + 1 + (r₁ + (Ny + Nx))) hj) *ᵥ
-          openMPV (A x) α β)
-        (halfConfig hk (p, a, cutConfig hassocK (wallSplit v₁ v₂ r₁ (μ₁, b, μ₂, c, ν₁),
-          Fin.append ν₂ ν₃))) =
-      (Kraus.evalWord (A x) (List.ofFn p) * A x a *
-        (twoStepChain (A x) e₁ (A y) e₂ (A z) (wallSplit v₁ v₂ r₁ (μ₁, b, μ₂, c, ν₁)) *
-          R₂ (Fin.append ν₂ ν₃)))
-        α (finProdFinEquiv (b₂, finProdFinEquiv (b₁, β))) := by
-    intro p a μ₁ b μ₂ c ν₁ ν₂ ν₃
-    rw [← Matrix.mulVec_mulVec, hKeqI]
-    have hρeq : (r₁ + Ny) + Nx = r₁ + (Ny + Nx) := by omega
-    have hψ : ∀ P' c' ρ,
-        (leftHalfOperator (F.tensor g) E b₁ (u + 1 + v₁) (v₂ + 1 + (r₁ + (Ny + Nx))) hj *ᵥ
-          openMPV (A x) α β) (halfConfig hi (P', c', ρ)) =
-        (Kraus.evalWord (A x) (List.ofFn (fun j : Fin u ↦
-            P' (Fin.castAdd v₂ (Fin.castAdd 1 (Fin.castAdd v₁ (Fin.castAdd 1 j)))))) *
-          A x (P' (Fin.castAdd v₂ (Fin.castAdd 1 (Fin.castAdd v₁ (Fin.natAdd u 0))))) *
-          Kraus.evalWord (A x) (List.ofFn (fun j : Fin v₁ ↦
-            P' (Fin.castAdd v₂ (Fin.castAdd 1 (Fin.natAdd (u + 1) j))))) *
-          e₁ (P' (Fin.castAdd v₂ (Fin.natAdd (u + 1 + v₁) 0))) *
-          Kraus.evalWord (A y) (List.ofFn (fun j : Fin v₂ ↦
-            P' (Fin.natAdd (u + 1 + v₁ + 1) j))) *
-          A y c' *
-          (Kraus.evalWord (A y) (List.ofFn ((cutConfig hρeq).symm ρ).1) *
-            R₁ ((cutConfig hρeq).symm ρ).2))
-          α (finProdFinEquiv (b₁, β)) := by
-      intro P' c' ρ
-      obtain ⟨⟨p', a', μ₁', b', μ₂'⟩, rfl⟩ := (wallSplit u v₁ v₂).surjective P'
-      obtain ⟨⟨ρ₁, ρ₂⟩, rfl⟩ := (cutConfig hρeq).surjective ρ
-      have hj' : (u + 1 + v₁) + 1 + ((v₂ + 1 + (r₁ + Ny)) + Nx) = L := by omega
-      rw [leftHalfOperator_congr_right b₁ (by omega) hj hj']
-      have hcfg : halfConfig hi (wallSplit u v₁ v₂ (p', a', μ₁', b', μ₂'), c',
-            cutConfig hρeq (ρ₁, ρ₂)) =
-          halfConfig hj' (halfSplit u v₁ (p', a', μ₁'), b',
-            Fin.append (halfSplit v₂ (r₁ + Ny) (μ₂', c', ρ₁)) ρ₂) := by
-        refine halfConfig_eq_halfConfig hi hj' _ _ ?_
-        rw [ofFn_cutConfig, List.ofFn_fin_append]
-        simp only [wallSplit, halfSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]
-        simp [List.append_assoc]
-      rw [hcfg, ad.leftHalfOperator_mulVec_openMPV_apply hperm hxy hEx hj' (by omega),
-        Equiv.symm_apply_apply]
-      simp only [wallSplit, halfSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]
-      simp [Kraus.evalWord_append, Kraus.evalWord_cons, Matrix.mul_assoc, R₁]
-    rw [leftHalfOperator_mulVec_entry _ _ _ hi _ _ _ _ _ _ hψ, hEy]
-    have hfin : Fin.append ν₁ (Fin.append ν₂ ν₃) = cutConfig hρeq (Fin.append ν₁ ν₂, ν₃) := by
-      apply List.ofFn_injective
-      rw [ofFn_cutConfig]
-      simp [List.ofFn_fin_append, List.append_assoc]
-    rw [hfin, physAct_cutConfig _ hρeq (fun ν ↦ Kraus.evalWord (A y) (List.ofFn ν)) R₁,
-      physAct_evalWord, List.ofFn_fin_append]
-    have habs := congrArg (fun M ↦ M * physAct (F.tensor g) R₁ ν₃)
-      (ad.V_mul_evalWord_append_of_right_buffer hperm hyz (List.ofFn ν₁) (List.ofFn ν₂)
-        (by simp only [List.length_ofFn]; omega))
-    simp only [Matrix.mul_assoc] at habs ⊢
-    rw [habs]
-    simp [twoStepChain, wallChain, wallSplit, R₂, Matrix.mul_assoc]
-  -- Action of `O^{[j]}_{b₂} O^{[k]}_{b₁}` on `openMPV (A x) α β`
-  have hOJ_OK : ∀ (p : Fin u → Fin d) (a : Fin d) (μ₁ : Fin v₁ → Fin d) (b : Fin d)
-      (μ₂ : Fin v₂ → Fin d) (c : Fin d) (ν₁ : Fin r₁ → Fin d) (ν₂ : Fin Ny → Fin d)
-      (ν₃ : Fin Nx → Fin d),
-      ((leftHalfOperator (F.tensor g) E b₂ (u + 1 + v₁) (v₂ + 1 + (r₁ + (Ny + Nx))) hj *
-          leftHalfOperator (F.tensor g) E b₁ u (v₁ + 1 + v₂ + 1 + (r₁ + (Ny + Nx))) hk) *ᵥ
-          openMPV (A x) α β)
-        (halfConfig hi (wallSplit u v₁ v₂ (p, a, μ₁, b, μ₂), c,
-          Fin.append ν₁ (Fin.append ν₂ ν₃))) =
-      (Kraus.evalWord (A x) (List.ofFn p) * e₁ a * Kraus.evalWord (A y) (List.ofFn μ₁) * e₂ b *
-        Kraus.evalWord (A z) (List.ofFn μ₂) * A z c *
-        (Kraus.evalWord (A z) (List.ofFn ν₁) * R₂ (Fin.append ν₂ ν₃)))
-        α (finProdFinEquiv (b₂, finProdFinEquiv (b₁, β))) := by
-    intro p a μ₁ b μ₂ c ν₁ ν₂ ν₃
-    rw [← Matrix.mulVec_mulVec, ← hKeqI, hKeqJ]
-    have hρeq : (v₂ + 1 + r₁ + Ny) + Nx = v₂ + 1 + (r₁ + (Ny + Nx)) := by omega
-    have hψ : ∀ P' b' ρ,
-        (leftHalfOperator (F.tensor g) E b₁ u (v₁ + 1 + v₂ + 1 + (r₁ + (Ny + Nx))) hk *ᵥ
-          openMPV (A x) α β) (halfConfig hj (P', b', ρ)) =
-        (wallChain (A x) e₁ (A y) P' * A y b' *
-          (Kraus.evalWord (A y) (List.ofFn ((cutConfig hρeq).symm ρ).1) *
-            R₁ ((cutConfig hρeq).symm ρ).2))
-          α (finProdFinEquiv (b₁, β)) := by
-      intro P' b' ρ
-      obtain ⟨⟨p', a', μ₁'⟩, rfl⟩ := (halfSplit u v₁).surjective P'
-      obtain ⟨⟨ρ₁, ρ₂⟩, rfl⟩ := (cutConfig hρeq).surjective ρ
-      have hk' : u + 1 + ((v₁ + 1 + (v₂ + 1 + r₁ + Ny)) + Nx) = L := by omega
-      rw [leftHalfOperator_congr_right b₁ (by omega) hk hk']
-      have hcfg : halfConfig hj (halfSplit u v₁ (p', a', μ₁'), b', cutConfig hρeq (ρ₁, ρ₂)) =
-          halfConfig hk' (p', a',
-            Fin.append (halfSplit v₁ (v₂ + 1 + r₁ + Ny) (μ₁', b', ρ₁)) ρ₂) := by
-        refine halfConfig_eq_halfConfig hj hk' _ _ ?_
-        rw [ofFn_cutConfig, List.ofFn_fin_append]
-        simp only [halfSplit, Equiv.coe_fn_mk, List.ofFn_fin_append]
-        simp [List.append_assoc]
-      rw [hcfg, ad.leftHalfOperator_mulVec_openMPV_apply hperm hxy hEx hk' (by omega),
-        Equiv.symm_apply_apply]
-      simp only [halfSplit, Equiv.coe_fn_mk, wallChain_append, List.ofFn_fin_append]
-      simp [Kraus.evalWord_append, Kraus.evalWord_cons, Matrix.mul_assoc, R₁]
-    rw [leftHalfOperator_mulVec_entry _ _ _ hj _ _ _ _ _ _ hψ, hEy]
-    have hfin : cutConfig hassocJ (halfSplit v₂ r₁ (μ₂, c, ν₁), Fin.append ν₂ ν₃) =
-        cutConfig hρeq (Fin.append (halfSplit v₂ r₁ (μ₂, c, ν₁)) ν₂, ν₃) := by
-      apply List.ofFn_injective
-      rw [ofFn_cutConfig, ofFn_cutConfig]
-      simp [List.ofFn_fin_append, List.append_assoc]
-    rw [hfin, physAct_cutConfig _ hρeq (fun ν ↦ Kraus.evalWord (A y) (List.ofFn ν)) R₁,
-      physAct_evalWord, List.ofFn_fin_append]
-    have habs := congrArg (fun M ↦ M * physAct (F.tensor g) R₁ ν₃)
-      (ad.V_mul_evalWord_append_of_right_buffer hperm hyz
-        (List.ofFn (halfSplit v₂ r₁ (μ₂, c, ν₁))) (List.ofFn ν₂)
-        (by simp only [List.length_ofFn]; omega))
-    simp only [Matrix.mul_assoc] at habs ⊢
-    rw [habs]
-    simp only [halfSplit, Equiv.coe_fn_mk, wallChain_append, List.ofFn_fin_append]
-    simp [Kraus.evalWord_append, Kraus.evalWord_cons, R₂, Matrix.mul_assoc]
   -- Compare the two triple products pointwise
   funext τ
   obtain ⟨⟨p, a, μr⟩, rfl⟩ := (halfConfig hk).surjective τ
@@ -323,7 +369,8 @@ private theorem leftHalfOperator_triple_crossing_eq
         openMPV (A x) α β)
       (halfConfig hk (p', a', cutConfig hassocK (wallSplit v₁ v₂ r₁ (μ₁', b', μ₂', c', ν₁'),
         Fin.append ν₂' ν₃'))) = _
-    rw [hOI_OJ, Equiv.symm_apply_apply]
+    rw [ad.leftHalfOperator_mul_right_middle_apply hperm hEx hEy le_rfl le_rfl hi hj hk hassocK,
+      Equiv.symm_apply_apply]
     rfl
   have hLHS :
       (leftHalfOperator (F.tensor g) E b₃ u (v₁ + 1 + v₂ + 1 + (r₁ + (Ny + Nx))) hk *ᵥ
@@ -362,7 +409,8 @@ private theorem leftHalfOperator_triple_crossing_eq
         openMPV (A x) α β)
       (halfConfig hi (wallSplit u v₁ v₂ (p', a', μ₁', b', μ₂'), c',
         Fin.append ν₁' (Fin.append ν₂' ν₃'))) = _
-    rw [hOJ_OK]
+    rw [ad.leftHalfOperator_mul_middle_left_apply hperm hEx hEy le_rfl le_rfl hi hj hk hassocK
+      hassocJ]
     simp [twoStepChain, wallChain, wallSplit, Matrix.mul_assoc]
   have hRHS :
       (leftHalfOperator (F.tensor g) E b₃ (u + 1 + v₁ + 1 + v₂) (r₁ + (Ny + Nx)) hi *ᵥ
@@ -377,7 +425,8 @@ private theorem leftHalfOperator_triple_crossing_eq
           Kraus.evalWord (actTensor (F.tensor g) (A z)) (List.ofFn ν₁) *
           physAct (F.tensor g) R₂ (Fin.append ν₂ ν₃)))
         α (finProdFinEquiv (b₃, finProdFinEquiv (b₂, finProdFinEquiv (b₁, β)))) := by
-    rw [hKeqI, leftHalfOperator_mulVec_entry _ _ _ hi _ _ _ _ _ _ hψR', hEz,
+    rw [halfConfig_cutConfig_eq_wallSplit hk hi hassocK, leftHalfOperator_mulVec_entry _ _ _ hi
+      _ _ _ _ _ _ hψR', hEz,
       physAct_append _ (fun ν ↦ Kraus.evalWord (A z) (List.ofFn ν)) R₂, physAct_evalWord]
     simp [twoStepChain, wallChain, wallSplit, Matrix.mul_assoc]
   -- Split `List.ofFn ν₁` into exterior and central buffers and apply `IsDomainWallAction.pair`

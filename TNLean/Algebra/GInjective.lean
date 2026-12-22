@@ -104,7 +104,7 @@ theorem isGInjective_iff_exists_leftInverse [Fintype G] [Invertible (Fintype.car
     have hker : LinearMap.ker (T ∘ₗ ρ.invariants.subtype) = ⊥ := by
       rw [LinearMap.ker_eq_bot']
       intro x hx
-      exact Subtype.ext (hinj x.1 x.2 hx)
+      exact Subtype.ext (hinj x.val x.property hx)
     obtain ⟨L', hL'⟩ := LinearMap.exists_leftInverse_of_injective _ hker
     refine ⟨ρ.invariants.subtype ∘ₗ L', LinearMap.ext fun v => ?_⟩
     have h := LinearMap.congr_fun hL' ⟨ρ.averageMap v, ρ.averageMap_invariant v⟩

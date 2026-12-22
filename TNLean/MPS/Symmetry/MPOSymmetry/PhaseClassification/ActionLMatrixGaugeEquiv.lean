@@ -728,4 +728,17 @@ theorem jointPolar_mixedPath_of_actionLMatrixGaugeEquiv
     O₀ O₁ A₀ A₁ VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁' WA₁' hF₀ hA₀ hF₁ hA₁' hSpan₀ hSpan₁ hD₀ hD₁ hL
   exact ⟨VA₁', WA₁', hMain.1, hMain.2.1, hMain.2.2.2.2⟩
 
+/-- Entries of a product with \(\iota^\dagger \otimes 1\) for a coordinate inclusion \(\iota\). -/
+lemma mul_kronId_coordIncl_adj {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)
+    (M : Matrix (Fin n) (Fin (χ₀ * D)) ℂ) (k : Fin n) (β : Fin χ) (j : Fin D) :
+    (M * kronId (Matrix.coordinateInclusion e)ᴴ D) k (finProdFinEquiv (β, j)) =
+      ∑ β', if β = e β' then M k (finProdFinEquiv (β', j)) else 0 := by
+  rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
+  simp [kronId, Matrix.coordinateInclusion, Matrix.one_apply]
+
+/-- Entries of a product of three matrices as nested sums. -/
+lemma mul3_apply {l m n p : Type*} [Fintype m] [Fintype n] (A : Matrix l m ℂ)
+    (B : Matrix m n ℂ) (C : Matrix n p ℂ) (x : l) (y : p) :
+    (A * B * C) x y = ∑ j, (∑ k, A x k * B k j) * C j y := by simp only [Matrix.mul_apply]
+
 end MPSTensor.MPOSymmetry

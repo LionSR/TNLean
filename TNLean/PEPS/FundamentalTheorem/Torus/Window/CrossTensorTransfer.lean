@@ -254,12 +254,12 @@ theorem coeffTransferMap_eq_staircaseCrossTensorVirtualOperation :
     let f : {f : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge W f} :=
       ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A
         (by omega) (by omega) ha0 haw hbh⟩
-    ∀ (htransfer : ∀ X : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
-      ∃ Y : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
+    ∀ (htransfer : ∀ X : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
+      ∃ Y : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
         ∀ (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) W)
           (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) (Finset.univ \ W)),
           regionInsertedCoeff A W f X σ τ = regionInsertedCoeff B W f Y σ τ)
-      (X : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ),
+      (X : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ),
       coeffTransferMap A B W f htransfer X =
         staircaseCrossTensorVirtualOperation A B hA hB hATI hBTI hAB
           hposA hposB hL hK ha0 haw hbh hxw hyh X := by
@@ -290,14 +290,14 @@ theorem exists_staircaseWindowConjCoeffIdentity :
     let f : {f : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge W f} :=
       ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A
         (by omega) (by omega) ha0 haw hbh⟩
-    ∃ (hE : A.bondDim f.1 = B.bondDim f.1) (Z : GL (Fin (B.bondDim f.1)) ℂ),
-      ∀ (X : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    ∃ (hE : A.bondDim f.val = B.bondDim f.val) (Z : GL (Fin (B.bondDim f.val)) ℂ),
+      ∀ (X : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
         (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) W)
         (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) (Finset.univ \ W)),
         regionInsertedCoeff A W f X σ τ = regionInsertedCoeff B W f
-          ((Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+          ((Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
             Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) X *
-            (↑Z⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ := by
+            (↑Z⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ := by
   obtain ⟨hE, Z, hZ⟩ := Matrix.matrixAlgEquiv_inner_of_fin
     (staircaseCrossTensorAlgEquiv A B hA hB hATI hBTI hAB
       hposA hposB hL hK ha0 haw hbh hxw hyh)
@@ -322,14 +322,14 @@ theorem exists_staircaseWindowEdgeCoeffIdentityWitness :
     ∃ (hE : A.bondDim e = B.bondDim e) (Z : GL (Fin (B.bondDim e)) ℂ)
       (T : EdgeCoeffIdentityWitness A B e Z Z hE),
       T.region = horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K ∧
-        e.1.1 ∈ T.region := by
+        e.val.1 ∈ T.region := by
   obtain ⟨hE, Z, hZ⟩ := exists_staircaseWindowConjCoeffIdentity
     A B hA hB hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh
   let T := windowEdgeCoeffIdentityWitness_of_hypotheses hB hL hK ha0 haw hbh hxw hyh
     Z hE hposB hZ
   refine ⟨hE, Z, T, rfl, ?_⟩
   change (horizontalStaircaseReferenceEdge
-    ((a : ZMod width), (b : ZMod height)) L K).1.1 ∈
+    ((a : ZMod width), (b : ZMod height)) L K).val.1 ∈
     horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K
   have hep := torusRightEdge_endpoints_of_lt
     (p := ((a : ZMod width) + ((L - 1 : ℕ) : ZMod width), (b : ZMod height) +
@@ -374,7 +374,7 @@ theorem exists_verticalEdgeCoeffIdentityWitness_of_normalArcWindows
     (hxw : 2 * L + 1 ≤ width) (hyh : 2 * K + 1 ≤ height) :
     ∃ e : Edge (torusGraph width height), IsVerticalTorusEdge e ∧
       ∃ (hE : A.bondDim e = B.bondDim e) (Z : GL (Fin (B.bondDim e)) ℂ)
-        (w : EdgeCoeffIdentityWitness A B e Z Z hE), e.1.1 ∈ w.region := by
+        (w : EdgeCoeffIdentityWitness A B e Z Z hE), e.val.1 ∈ w.region := by
   classical
   obtain ⟨hE, Z, w, hR, hmem⟩ := exists_staircaseWindowEdgeCoeffIdentityWitness
     (a := 1) (b := 0) (A.transport torusCoordinateSwap) (B.transport torusCoordinateSwap)
@@ -402,7 +402,7 @@ theorem exists_verticalEdgeCoeffIdentityWitness_of_normalArcWindows
   have hUp := torusUpEdge_endpoints_of_lt (p := p) hp
   have hRight := torusRightEdge_endpoints_of_lt (p := (p.2, p.1)) hp
   have hfirst : torusCoordinateSwap
-      (ManyBody.Edge.map torusCoordinateSwap.symm eh).1.1 = eh.1.1 := by
+      (ManyBody.Edge.map torusCoordinateSwap.symm eh).val.1 = eh.val.1 := by
     rw [hmap, hUp.1]
     simpa only [torusCoordinateSwap_apply, eh, horizontalStaircaseReferenceEdge,
       Nat.cast_one, Nat.cast_zero, zero_add, p] using hRight.1.symm

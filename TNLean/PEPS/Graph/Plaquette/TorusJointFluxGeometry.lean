@@ -105,8 +105,8 @@ def torusJointFluxAssignment (v : X) (a b : G) (e : Edge Γₜ) : G :=
   else 1
 
 private theorem up_endpoints_fst (x : ZMod width) (y : ZMod height) :
-    (ManyBody.Edge.ofAdj (torusGraph_adj_up x y)).1.1.1 = x ∧
-      (ManyBody.Edge.ofAdj (torusGraph_adj_up x y)).1.2.1 = x := by
+    (ManyBody.Edge.ofAdj (torusGraph_adj_up x y)).val.1.1 = x ∧
+      (ManyBody.Edge.ofAdj (torusGraph_adj_up x y)).val.2.1 = x := by
   rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up x y) with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;>
     simp only [h₁, h₂, and_self]
 

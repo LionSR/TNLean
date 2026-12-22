@@ -187,7 +187,8 @@ private theorem finRotate_pow_apply {N : ℕ} [NeZero N] (k : ℕ) (i : Fin N) :
       rw [pow_succ', Equiv.Perm.mul_apply, finRotate_apply, ih, add_assoc]
       congr 1; apply Fin.ext; simp [Fin.val_add, Nat.add_mod]
 
-private theorem inner_toEuclideanLin_conjTranspose {α : Type*} [Fintype α] [DecidableEq α]
+/-- The conjugate transpose of a matrix acts as the adjoint operator. -/
+theorem inner_toEuclideanLin_conjTranspose {α : Type*} [Fintype α] [DecidableEq α]
     (M : Matrix α α ℂ) (u v : EuclideanSpace ℂ α) :
     ⟪Matrix.toEuclideanLin Mᴴ u, v⟫_ℂ = ⟪u, Matrix.toEuclideanLin M v⟫_ℂ := by
   change ⟪Matrix.toEuclideanCLM (𝕜 := ℂ) Mᴴ u, v⟫_ℂ = ⟪u, Matrix.toEuclideanCLM (𝕜 := ℂ) M v⟫_ℂ

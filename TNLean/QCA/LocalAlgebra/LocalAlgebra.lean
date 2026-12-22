@@ -62,10 +62,6 @@ abbrev restrict {α : Type*} {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) (x : Config α
 lemma restrict_refl {α : Type*} {Λ : Finset ℤ} (x : Config α Λ) : restrict (by rfl) x = x :=
   rfl
 
-lemma restrict_trans {α : Type*} {Λ Γ Δ : Finset ℤ} (hΛΓ : Λ ⊆ Γ) (hΓΔ : Γ ⊆ Δ)
-    (x : Config α Δ) : restrict hΛΓ (restrict hΓΔ x) = restrict (hΛΓ.trans hΓΔ) x :=
-  rfl
-
 /-- Split a configuration on \(\Gamma\) into its restrictions to \(\Lambda\) and
 \(\Gamma \setminus \Lambda\). Source: arXiv:1703.09188, Appendix, lines 2285--2292. -/
 abbrev splitEquiv {α : Type*} {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) :
@@ -83,20 +79,6 @@ lemma restrict_sdiff_splitEquiv_symm {α : Type*} {Λ Γ : Finset ℤ} (h : Λ �
     (p : Config α Λ × Config α (Γ \ Λ)) :
     restrict (Finset.sdiff_subset : Γ \ Λ ⊆ Γ) ((splitEquiv h).symm p) = p.2 :=
   SpinSystem.restrictConfig_sdiff_splitConfigEquiv_symm (X := fun _ : ℤ ↦ α) h p
-
-lemma splitEquiv_snd_eq_iff_restrict_sdiff {α : Type*} {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ)
-    (x y : Config α Γ) :
-    (splitEquiv h x).2 = (splitEquiv h y).2 ↔
-      restrict (Finset.sdiff_subset : Γ \ Λ ⊆ Γ) x =
-        restrict (Finset.sdiff_subset : Γ \ Λ ⊆ Γ) y :=
-  SpinSystem.splitConfigEquiv_snd_eq_iff_restrict_sdiff (X := fun _ : ℤ ↦ α) h x y
-
-lemma splitEquiv_sdiff_snd_eq_iff_restrict {α : Type*} {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ)
-    (x y : Config α Γ) :
-    (splitEquiv (Finset.sdiff_subset : Γ \ Λ ⊆ Γ) x).2 =
-        (splitEquiv (Finset.sdiff_subset : Γ \ Λ ⊆ Γ) y).2 ↔
-      restrict h x = restrict h y :=
-  SpinSystem.splitConfigEquiv_sdiff_snd_eq_iff_restrict (X := fun _ : ℤ ↦ α) h x y
 
 end Config
 

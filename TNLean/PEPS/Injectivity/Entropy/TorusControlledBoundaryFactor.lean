@@ -96,7 +96,7 @@ theorem exists_unitary_torusControlledBoundaryFactor_of_isSimplyConnected_and_wi
           regularReferenceRegionAncilla (Γ := Γₜ) (G := G) R TR oR (A 0, cR.2) *
           ((Real.sqrt (Fintype.card (Fin n → G) : ℝ) : ℂ) *
             (Real.sqrt (Fintype.card (G ×
-              (({f : Edge Γₜ // f.1.1 ∈ R ∧ f.1.2 ∈ R} → G) ×
+              (({f : Edge Γₜ // f.val.1 ∈ R ∧ f.val.2 ∈ R} → G) ×
                 RootedGroupLabels (G := G) oR)) : ℝ) : ℂ) *
             ((Fintype.card G : ℂ)⁻¹ ^ R.card *
               (Fintype.card G : ℂ)⁻¹ ^ (Finset.univ \ R).card) *
@@ -127,7 +127,7 @@ theorem exists_unitary_torusControlledBoundaryFactor_of_isSimplyConnected_and_wi
   exact (regularControlledProjectorCutMatrix_eq_native_contraction
     R TS hTS htreeS oS (fun _ => oS) (fun _ => oS) p
     (regularRegionTreeGauge R TR hTR htreeR oR
-      (torusClosureEdgeAssignment (pairs i).1 (pairs i).2)).1
+      (torusClosureEdgeAssignment (pairs i).1 (pairs i).2)).val
     (torusClosureEdgeAssignment (pairs i).1 (pairs i).2)
     ((regularRegionCoordinatesEquiv R TR hTR htreeR oR).symm cR)
     ((regularRegionCoordinatesEquiv S TS hTS htreeS oS).symm cS)).symm

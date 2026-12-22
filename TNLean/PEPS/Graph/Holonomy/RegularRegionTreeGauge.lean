@@ -39,7 +39,7 @@ variable {G : Type*} [Group G] [Fintype G]
 
 private def ambientTreeEdge (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
     (hT : T ≤ Γ.induce (R : Set V)) (e : Edge T) : Edge Γ :=
-  ⟨(e.1.1.1, e.1.2.1), e.2.1, hT e.2.2⟩
+  ⟨(e.val.1.val, e.val.2.val), e.property.1, hT e.property.2⟩
 
 /-- The root-normalized vertex gauge determined by the operators on a chosen
 spanning tree. Source: SCP10, reversible regular blocking, lines 1765–1920. -/
@@ -54,37 +54,38 @@ noncomputable def regularRegionTreeGauge (R : Finset V)
 theorem regularRegionTreeGauge_root (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v // v ∈ R})
-    (u : Edge Γ → G) : (regularRegionTreeGauge R T hT htree o u).1 o = 1 :=
-  (regularRegionTreeGauge R T hT htree o u).2
+    (u : Edge Γ → G) : (regularRegionTreeGauge R T hT htree o u).val o = 1 :=
+  (regularRegionTreeGauge R T hT htree o u).property
 
 /-- The gradient of the normalized gauge reproduces each native internal tree
 operator. Source: SCP10, controlled regular-coordinate changes, lines 1765–1920. -/
 theorem regularRegionTreeGauge_gradient (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v // v ∈ R})
-    (u : Edge Γ → G) (e : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R})
-    (he : T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩) :
-    (regularRegionTreeGauge R T hT htree o u).1 ⟨e.1.1.2, e.2.2⟩ *
-        ((regularRegionTreeGauge R T hT htree o u).1 ⟨e.1.1.1, e.2.1⟩)⁻¹ = u e.1 := by
+    (u : Edge Γ → G) (e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R})
+    (he : T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩) :
+    (regularRegionTreeGauge R T hT htree o u).val ⟨e.val.val.2, e.property.2⟩ *
+        ((regularRegionTreeGauge R T hT htree o u).val ⟨e.val.val.1, e.property.1⟩)⁻¹ = u e.val :=
+          by
   have h := congrFun ((rootedTreeGradientEquiv T htree o).apply_symm_apply
     (fun f => u (ambientTreeEdge R T hT f)))
-      ⟨(⟨e.1.1.1, e.2.1⟩, ⟨e.1.1.2, e.2.2⟩), e.1.2.1, he⟩
+      ⟨(⟨e.val.val.1, e.property.1⟩, ⟨e.val.val.2, e.property.2⟩), e.val.property.1, he⟩
   exact h
 
 /-- The residual operator on an internal edge after applying the vertex gauge.
 The ambient orientation is from its smaller to its larger endpoint. -/
 def regularRegionGaugeResidual (R : Finset V) (k : {v : V // v ∈ R} → G)
-    (u : Edge Γ → G) : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R} → G :=
-  fun e => (k ⟨e.1.1.2, e.2.2⟩)⁻¹ * u e.1 * k ⟨e.1.1.1, e.2.1⟩
+    (u : Edge Γ → G) : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} → G :=
+  fun e => (k ⟨e.val.val.2, e.property.2⟩)⁻¹ * u e.val * k ⟨e.val.val.1, e.property.1⟩
 
 omit [Fintype G] in
 /-- The transformed head label is the residual operator applied to the
 transformed tail reference. This is an identity of native edge labels. -/
 theorem regularRegionGaugeResidual_transport (R : Finset V)
     (k : {v : V // v ∈ R} → G) (u : Edge Γ → G)
-    (e : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}) (η : G) :
-    regularRegionGaugeResidual R k u e * ((k ⟨e.1.1.1, e.2.1⟩)⁻¹ * η) =
-      (k ⟨e.1.1.2, e.2.2⟩)⁻¹ * (u e.1 * η) := by
+    (e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}) (η : G) :
+    regularRegionGaugeResidual R k u e * ((k ⟨e.val.val.1, e.property.1⟩)⁻¹ * η) =
+      (k ⟨e.val.val.2, e.property.2⟩)⁻¹ * (u e.val * η) := by
   simp only [regularRegionGaugeResidual]
   group
 
@@ -93,9 +94,9 @@ Source: SCP10, regular blocking and controlled coordinate changes, lines 1765–
 theorem regularRegionGaugeResidual_eq_one_of_tree (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v // v ∈ R})
-    (u : Edge Γ → G) (e : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R})
-    (he : T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩) :
-    regularRegionGaugeResidual R (regularRegionTreeGauge R T hT htree o u).1 u e = 1 := by
+    (u : Edge Γ → G) (e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R})
+    (he : T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩) :
+    regularRegionGaugeResidual R (regularRegionTreeGauge R T hT htree o u).val u e = 1 := by
   unfold regularRegionGaugeResidual
   rw [← regularRegionTreeGauge_gradient R T hT htree o u e he]
   group
@@ -106,31 +107,31 @@ noncomputable def regularRegionTreeCycleResidual (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v // v ∈ R})
     (u : Edge Γ → G) :
-    {e : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R} //
-      ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩} → G :=
-  fun e => regularRegionGaugeResidual R (regularRegionTreeGauge R T hT htree o u).1 u e.1
+    {e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} //
+      ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩} → G :=
+  fun e => regularRegionGaugeResidual R (regularRegionTreeGauge R T hT htree o u).val u e.val
 
 /-- Reversible transport of the internal reference labels by the gauge at their
 smaller endpoints. -/
 def regularRegionGaugeInternalLabels (R : Finset V) (k : {v : V // v ∈ R} → G) :
-    ({e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R} → G) ≃
-      ({e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R} → G) :=
-  Equiv.piCongrRight fun e => Equiv.mulLeft (k ⟨e.1.1.1, e.2.1⟩)⁻¹
+    ({e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} → G) ≃
+      ({e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} → G) :=
+  Equiv.piCongrRight fun e => Equiv.mulLeft (k ⟨e.val.val.1, e.property.1⟩)⁻¹
 
 omit [Fintype G] in
 /-- The transformed reference on an internal edge. -/
 @[simp]
 theorem regularRegionGaugeInternalLabels_apply (R : Finset V)
     (k : {v : V // v ∈ R} → G)
-    (η : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R} → G)
-    (e : {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}) :
-    regularRegionGaugeInternalLabels R k η e = (k ⟨e.1.1.1, e.2.1⟩)⁻¹ * η e := rfl
+    (η : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} → G)
+    (e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}) :
+    regularRegionGaugeInternalLabels R k η e = (k ⟨e.val.val.1, e.property.1⟩)⁻¹ * η e := rfl
 
 /-- Reversible left translation of each physical half-edge by the inverse of
 the gauge at its vertex. -/
 def regularRegionGaugePhysicalLabels (R : Finset V) (k : {v : V // v ∈ R} → G) :
-    ((v : {v : V // v ∈ R}) → IncidentEdge Γ v.1 → G) ≃
-      ((v : {v : V // v ∈ R}) → IncidentEdge Γ v.1 → G) :=
+    ((v : {v : V // v ∈ R}) → IncidentEdge Γ v.val → G) ≃
+      ((v : {v : V // v ∈ R}) → IncidentEdge Γ v.val → G) :=
   Equiv.piCongrRight fun v => Equiv.piCongrRight fun _ => Equiv.mulLeft (k v)⁻¹
 
 omit [Fintype G] in
@@ -138,8 +139,8 @@ omit [Fintype G] in
 @[simp]
 theorem regularRegionGaugePhysicalLabels_apply (R : Finset V)
     (k : {v : V // v ∈ R} → G)
-    (α : (v : {v : V // v ∈ R}) → IncidentEdge Γ v.1 → G)
-    (v : {v : V // v ∈ R}) (e : IncidentEdge Γ v.1) :
+    (α : (v : {v : V // v ∈ R}) → IncidentEdge Γ v.val → G)
+    (v : {v : V // v ∈ R}) (e : IncidentEdge Γ v.val) :
     regularRegionGaugePhysicalLabels R k α v e = (k v)⁻¹ * α v e := rfl
 
 /-- Reversible transport of crossing labels to the region endpoint. The bond
@@ -150,20 +151,20 @@ def regularRegionBoundaryTransport (R : Finset V) (k : {v : V // v ∈ R} → G)
     ({e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) ≃
       ({e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :=
   Equiv.piCongrRight fun e => Equiv.mulLeft
-    (if h : e.1.1.1 ∈ R then (k ⟨e.1.1.1, h⟩)⁻¹ else
-      (k ⟨e.1.1.2, by
-        rcases e.2 with ht | hh
+    (if h : e.val.val.1 ∈ R then (k ⟨e.val.val.1, h⟩)⁻¹ else
+      (k ⟨e.val.val.2, by
+        rcases e.property with ht | hh
         · exact False.elim (h ht.1)
-        · exact hh.2⟩)⁻¹ * u e.1)
+        · exact hh.2⟩)⁻¹ * u e.val)
 
 omit [Fintype G] in
 /-- A crossing label at the smaller endpoint acquires only the vertex gauge. -/
 theorem regularRegionBoundaryTransport_tail (R : Finset V)
     (k : {v : V // v ∈ R} → G) (u : Edge Γ → G)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G)
-    (e : Edge Γ) (ht : e.1.1 ∈ R) (hh : e.1.2 ∉ R) :
+    (e : Edge Γ) (ht : e.val.1 ∈ R) (hh : e.val.2 ∉ R) :
     regularRegionBoundaryTransport R k u θ ⟨e, Or.inl ⟨ht, hh⟩⟩ =
-      (k ⟨e.1.1, ht⟩)⁻¹ * θ ⟨e, Or.inl ⟨ht, hh⟩⟩ := by
+      (k ⟨e.val.1, ht⟩)⁻¹ * θ ⟨e, Or.inl ⟨ht, hh⟩⟩ := by
   simp [regularRegionBoundaryTransport, ht]
 
 omit [Fintype G] in
@@ -172,9 +173,9 @@ the inverse vertex gauge. -/
 theorem regularRegionBoundaryTransport_head (R : Finset V)
     (k : {v : V // v ∈ R} → G) (u : Edge Γ → G)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G)
-    (e : Edge Γ) (ht : e.1.1 ∉ R) (hh : e.1.2 ∈ R) :
+    (e : Edge Γ) (ht : e.val.1 ∉ R) (hh : e.val.2 ∈ R) :
     regularRegionBoundaryTransport R k u θ ⟨e, Or.inr ⟨ht, hh⟩⟩ =
-      (k ⟨e.1.2, hh⟩)⁻¹ * (u e * θ ⟨e, Or.inr ⟨ht, hh⟩⟩) := by
+      (k ⟨e.val.2, hh⟩)⁻¹ * (u e * θ ⟨e, Or.inr ⟨ht, hh⟩⟩) := by
   simp [regularRegionBoundaryTransport, ht, mul_assoc]
 
 omit [Fintype G] in
@@ -184,15 +185,15 @@ gauge, and physical half-edges by the inverse gauge at their vertex.
 Source: SCP10, controlled regular-coordinate changes, lines 1765–1920. -/
 theorem regularTwistedLabels_gauge (u : Edge Γ → G) (k : V → G) (v : V)
     (η : IncidentEdge Γ v → G) :
-    regularTwistedLabels (fun e => (k e.1.2)⁻¹ * u e * k e.1.1) v
-        (fun f => (k f.1.1.1)⁻¹ * η f) =
+    regularTwistedLabels (fun e => (k e.val.2)⁻¹ * u e * k e.val.1) v
+        (fun f => (k f.val.val.1)⁻¹ * η f) =
       fun f => (k v)⁻¹ * regularTwistedLabels u v η f := by
   funext f
-  by_cases hh : v = f.1.1.2
+  by_cases hh : v = f.val.val.2
   · simp only [regularTwistedLabels, ite_eq_left hh]
     rw [congrArg k hh]
     group
-  · have ht : f.1.1.1 = v := f.2.resolve_right (fun h => hh h.symm)
+  · have ht : f.val.val.1 = v := f.property.resolve_right (fun h => hh h.symm)
     simp only [regularTwistedLabels, ite_eq_right hh, ht]
 
 /-! ### Operators on the bonds outside a spanning tree -/
@@ -203,9 +204,9 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.1.1 ∈ R ∧ e.1.2 ∈ R}
+private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩}
+  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
 
 variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
 
@@ -213,9 +214,9 @@ variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
 identity to every other native bond. Source: SCP10, flux-moving construction,
 Theorem 6.16, lines 2270–2301. -/
 def regularTreeCycleAssignment (ω : RC (Γ := Γ) R T → G) : Edge Γ → G := fun e =>
-  if ht : e.1.1 ∈ R then
-    if hh : e.1.2 ∈ R then
-      if hnt : ¬ T.Adj ⟨e.1.1, ht⟩ ⟨e.1.2, hh⟩ then ω ⟨⟨e, ht, hh⟩, hnt⟩ else 1
+  if ht : e.val.1 ∈ R then
+    if hh : e.val.2 ∈ R then
+      if hnt : ¬ T.Adj ⟨e.val.1, ht⟩ ⟨e.val.2, hh⟩ then ω ⟨⟨e, ht, hh⟩, hnt⟩ else 1
     else 1
   else 1
 

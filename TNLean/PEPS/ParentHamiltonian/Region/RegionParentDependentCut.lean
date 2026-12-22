@@ -162,13 +162,6 @@ private abbrev Internal (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.va
 private abbrev Noninternal (R : Finset V) := {e : Edge Γ // ¬ (e.val.1 ∈ R ∧ e.val.2 ∈ R)}
 private abbrev Boundary (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
-omit [Fintype V] [DecidableRel Γ.Adj] in
-private theorem boundary_not_internal (R : Finset V) (e : Boundary (Γ := Γ) R) :
-    ¬ (e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R) := by
-  rcases e.property with h | h
-  · exact fun hh => h.2 hh.2
-  · exact fun hh => h.1 hh.1
-
 private def regionSplit (A : Tensor Γ d) (R : Finset V) :
     RegionIncidentConfig A R ≃
       ((e : Internal (Γ := Γ) R) → Fin (A.bondDim e.val)) × RegionBoundaryConfig A R where
@@ -203,14 +196,6 @@ private def insertedBoundary (A : Tensor Γ d) (R : Finset V)
     (e : Boundary (Γ := Γ) R) : Fin (A.bondDim e.val) :=
   if e.val.val.1 ∈ R then (ζ ⟨e.val, boundary_not_internal R e⟩).2
   else (ζ ⟨e.val, boundary_not_internal R e⟩).1
-
-omit [Fintype V] [DecidableRel Γ.Adj] in
-private theorem outside_not_internal (R : Finset V) (v : {v : V // v ∉ R})
-    (e : IncidentEdge Γ v.val) : ¬ (e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R) := by
-  rintro ⟨ht, hh⟩
-  rcases e.property with h | h
-  · exact v.property (h ▸ ht)
-  · exact v.property (h ▸ hh)
 
 private def outsideLabels (A : Tensor Γ d) (R : Finset V)
     (ζ : (e : Noninternal (Γ := Γ) R) → Fin (A.bondDim e.val) × Fin (A.bondDim e.val))

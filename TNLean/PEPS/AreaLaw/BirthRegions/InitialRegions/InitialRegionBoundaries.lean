@@ -322,15 +322,6 @@ private theorem near_mesh_segment_allowed {o : ℝ × ℝ} {d : ℝ} (hd : 0 < d
     exact (not_le_of_gt hnear) (affineMesh_line_dist_ge hd hp hq hv hs hout hxline)
   exact isAllowedSlope_sub_of_mem_affineSpan_pair hs hvline hxline
 
-/-- One cell's marks inherit the existing quarter-mesh inclusion.
-Auxiliary to Section 11, `geometry:initial-stars`, lines 352–359. -/
-private theorem marks_subset_quarter_mesh (o : ℝ × ℝ) (ℓ j : ℕ)
-    (z : ℤ × ℤ) (hℓj : ℓ ≤ j + 1) :
-    (beltCellMarks o j z : Set (ℝ × ℝ)) ⊆ affineMesh o ((2 : ℝ) ^ ℓ / 4) := by
-  classical
-  simpa only [beltMarks, Finset.singleton_biUnion] using
-    beltMarks_subset_affineMesh o ℓ j {z} hℓj
-
 /-- A whole cell-side contact close to a common-mesh mark has an allowed
 direction from that mark. Auxiliary to Section 11, `geometry:initial-stars`,
 lines 352–359. -/
@@ -449,9 +440,9 @@ private theorem dummy_frontier_near_allowed
   obtain ⟨w, _, hxw⟩ := Set.mem_iUnion₂.mp
     ((ambientDilation (occupiedCellIndices o k₀ Z) C).frontier_biUnion_subset
       (dyadicCell o k₀) hfront)
-  have hmarks := marks_subset_quarter_mesh o (fineScaleIndex k) k₀ w
+  have hmarks := cellMarks_subset_quarter_mesh o (fineScaleIndex k) k₀ w
     (by have := fineScaleIndex_le k; omega)
-  have hvmesh := marks_subset_quarter_mesh o (fineScaleIndex k) (fineScaleIndex k) z
+  have hvmesh := cellMarks_subset_quarter_mesh o (fineScaleIndex k) (fineScaleIndex k) z
     (by omega) hv
   exact cell_frontier_near_mesh_allowed o k₀ w
     (by positivity : 0 < (2 : ℝ) ^ fineScaleIndex k / 4) hmarks hvmesh hxw

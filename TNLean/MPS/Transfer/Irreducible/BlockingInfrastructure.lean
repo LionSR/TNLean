@@ -220,10 +220,7 @@ theorem isPrimitive_transferMap_block_of_dvd
     (hPrim : _root_.IsPrimitive (Kraus.mapLM (Kraus.block A p))) :
     _root_.IsPrimitive (Kraus.mapLM (Kraus.block A q)) := by
   obtain ⟨m, rfl⟩ := hpq
-  -- p > 0 since p * m > 0
-  have hp : 0 < p := by
-    by_contra h; push Not at h; interval_cases p; simp at hq
-  -- m > 0 since p * m > 0 and p > 0
+  -- m > 0 since p * m > 0
   have hm : 0 < m := Nat.pos_of_mul_pos_left hq
   -- Rewrite transfer maps as iterates of the original transfer map.
   rw [Kraus.transferMap_block]    -- goal: IsPrimitive ((Kraus.mapLM A) ^ (p * m))

@@ -123,7 +123,7 @@ private theorem exists_add_eq_and_nilpotent (h : IsReduction B C P E) (hBC : Sam
     fun w hw y => ?_⟩
   · have hE : Function.Injective (Matrix.toLin' E) := fun v v' hvv' => by
       have := congrArg (fun y => P *ᵥ y) hvv'
-      simpa only [Matrix.toLin'_apply, Matrix.mulVec_mulVec, h.mul_eq_one,
+      simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, h.mul_eq_one,
         Matrix.one_mulVec] using this
     have hsup := Submodule.finrank_sup_add_finrank_inf_eq (reachableKer B P E)
       (LinearMap.range (Matrix.toLin' E))
@@ -218,10 +218,11 @@ private theorem mulVec_eq_zero_of_mem_inf_of_mulVec_eq_zero (h : IsReduction B C
     refine ⟨B i *ᵥ y, ⟨hXinv i y hy.1, LinearMap.mem_ker.2 ?_⟩, ?_⟩
     · change P *ᵥ (B i *ᵥ y) = 0
       rw [h.mulVec_mulVec_of_mem_reachable i hy.1.1, hPy, Matrix.mulVec_zero]
-    · rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h'.mulVec_mulVec_of_mem_reachable i hy.1.2]
+    · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+        h'.mulVec_mulVec_of_mem_reachable i hy.1.2]
   have hWtop : W = ⊤ := (hirr W hWinv).resolve_left fun h0 => hne (by
     have hmem : P' *ᵥ x ∈ W :=
-      ⟨x, ⟨hx, LinearMap.mem_ker.2 hPx⟩, Matrix.toLin'_apply _ _⟩
+      ⟨x, ⟨hx, LinearMap.mem_ker.2 hPx⟩, Matrix.mulVecLin_apply _ _⟩
     rw [h0] at hmem
     exact (Submodule.mem_bot ℂ).1 hmem)
   obtain ⟨w, hw, hCw⟩ := exists_length_eq_and_evalWord_ne_zero hirr hlet a
@@ -229,7 +230,8 @@ private theorem mulVec_eq_zero_of_mem_inf_of_mulVec_eq_zero (h : IsReduction B C
   refine Matrix.mulVec_injective <| funext fun v => ?_
   obtain ⟨y, hy, hyv⟩ := (show v ∈ W from hWtop ▸ Submodule.mem_top)
   have hPy : P *ᵥ y = 0 := LinearMap.mem_ker.1 hy.2
-  rw [← hyv, Matrix.toLin'_apply, ← h'.mulVec_evalWord_mulVec_of_mem_reachable w hy.1.2,
+  rw [← hyv, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+    ← h'.mulVec_evalWord_mulVec_of_mem_reachable w hy.1.2,
     hK w hw.ge y (mem_reachableKer_iff.2 ⟨hy.1.1, hPy⟩), Matrix.mulVec_zero, Matrix.zero_mulVec]
 
 /-- **One block, the projections**, by the argument through `X = U ∩ Û` and Schur's
@@ -254,11 +256,12 @@ private theorem exists_ne_zero_mul_evalWord_eq_smul_aux (h : IsReduction B C P E
     have hWinv : Matrix.IsInvariantSubmodule C W := by
       rintro i _ ⟨y, hy, rfl⟩
       exact ⟨B i *ᵥ y, hXinv i y hy, by
-        rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h.mulVec_mulVec_of_mem_reachable i hy.1]⟩
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+          h.mulVec_mulVec_of_mem_reachable i hy.1]⟩
     have hWtop : W = ⊤ := (hirr W hWinv).resolve_left fun h0 =>
       hCu (Matrix.mulVec_injective <| funext fun v => by
         have hmem : P *ᵥ (Kraus.evalWord B u *ᵥ (E *ᵥ v)) ∈ W :=
-          ⟨_, hXw u hu.ge _, Matrix.toLin'_apply _ _⟩
+          ⟨_, hXw u hu.ge _, Matrix.mulVecLin_apply _ _⟩
         rw [h0, Submodule.mem_bot] at hmem
         rw [Matrix.zero_mulVec, ← hmem, ← h.evalWord u]
         simp only [← Matrix.mulVec_mulVec])
@@ -270,14 +273,14 @@ private theorem exists_ne_zero_mul_evalWord_eq_smul_aux (h : IsReduction B C P E
     LinearMap.toMatrix' ((Matrix.toLin' P').comp (X.subtype.comp σ))
   have hYv : ∀ v, Y *ᵥ v = P' *ᵥ (σ v : Fin D → ℂ) := fun v => by
     simp only [Y, LinearMap.toMatrix'_mulVec, LinearMap.comp_apply, Submodule.subtype_apply,
-      Matrix.toLin'_apply]
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hPσ : ∀ v, P *ᵥ (σ v : Fin D → ℂ) = v := fun v => by
     have := LinearMap.congr_fun hσ v
     simpa [f] using this
   have hkey : ∀ y ∈ X, P' *ᵥ y = Y *ᵥ (P *ᵥ y) := by
     intro y hy
     rw [hYv]
-    have hd : (σ (P *ᵥ y) : Fin D → ℂ) - y ∈ X := X.sub_mem (σ _).2 hy
+    have hd : (σ (P *ᵥ y) : Fin D → ℂ) - y ∈ X := X.sub_mem (σ _).property hy
     have h0 := mulVec_eq_zero_of_mem_inf_of_mulVec_eq_zero h h' hirr hlet hBC hd
       (by rw [Matrix.mulVec_sub, hPσ, sub_self])
     rw [Matrix.mulVec_sub, sub_eq_zero] at h0
@@ -285,8 +288,8 @@ private theorem exists_ne_zero_mul_evalWord_eq_smul_aux (h : IsReduction B C P E
   have hYC : ∀ i, Y * C i = C i * Y := fun i => Matrix.mulVec_injective <| funext fun v => by
     rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     conv_lhs => rw [← hPσ v]
-    rw [← h.mulVec_mulVec_of_mem_reachable i (σ v).2.1, ← hkey _ (hXinv i _ (σ v).2),
-      h'.mulVec_mulVec_of_mem_reachable i (σ v).2.2, hYv]
+    rw [← h.mulVec_mulVec_of_mem_reachable i (σ v).property.1, ← hkey _ (hXinv i _ (σ v).property),
+      h'.mulVec_mulVec_of_mem_reachable i (σ v).property.2, hYv]
   obtain ⟨μ, hμ⟩ := exists_eq_smul_one_of_intertwines hirr hYC
   have hmain : ∀ w : List (Fin d), D - c ≤ w.length →
       P' * Kraus.evalWord B w = μ • (P * Kraus.evalWord B w) := fun w hw =>

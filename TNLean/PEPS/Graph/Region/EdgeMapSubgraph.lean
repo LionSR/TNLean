@@ -57,7 +57,7 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 
 /-- Edges incident to a vertex `v`. -/
 abbrev IncidentEdge (G : SimpleGraph V) (v : V) : Type _ :=
-  { e : Edge G // e.1.1 = v ∨ e.1.2 = v }
+  { e : Edge G // e.val.1 = v ∨ e.val.2 = v }
 
 instance instFintypeIncidentEdge (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) :
     Fintype (IncidentEdge G v) :=
@@ -77,15 +77,15 @@ isomorphism `φ`: apply `φ` to both endpoints and reorder them into the `Edge`
 convention with `Edge.ofAdj`.  The isomorphism may swap the order of the two
 endpoints, which `Edge.ofAdj` corrects. -/
 def _root_.ManyBody.Edge.map (φ : G ≃g G') (e : Edge G) : Edge G' :=
-  ManyBody.Edge.ofAdj ((φ.map_rel_iff').mpr e.2.2)
+  ManyBody.Edge.ofAdj ((φ.map_rel_iff').mpr e.property.2)
 
 omit [Fintype V] [Fintype W] in
 /-- The unordered endpoints of `Edge.map φ e` are the `φ`-images of the endpoints
 of `e`. -/
 theorem _root_.ManyBody.Edge.map_endpoints (φ : G ≃g G') (e : Edge G) :
-    ((ManyBody.Edge.map φ e).1.1 = φ e.1.1 ∧ (ManyBody.Edge.map φ e).1.2 = φ e.1.2) ∨
-      ((ManyBody.Edge.map φ e).1.1 = φ e.1.2 ∧ (ManyBody.Edge.map φ e).1.2 = φ e.1.1) :=
-  ManyBody.Edge.ofAdj_endpoints ((φ.map_rel_iff').mpr e.2.2)
+    ((ManyBody.Edge.map φ e).val.1 = φ e.val.1 ∧ (ManyBody.Edge.map φ e).val.2 = φ e.val.2) ∨
+      ((ManyBody.Edge.map φ e).val.1 = φ e.val.2 ∧ (ManyBody.Edge.map φ e).val.2 = φ e.val.1) :=
+  ManyBody.Edge.ofAdj_endpoints ((φ.map_rel_iff').mpr e.property.2)
 
 omit [Fintype V] [Fintype W] in
 /-- Successive graph isomorphisms transport an edge by their composition. -/
@@ -132,8 +132,8 @@ omit [Fintype V] [Fintype W] in
 omit [Fintype V] [Fintype W] in
 /-- An edge incident to `v` maps, under `φ`, to an edge incident to `φ v`. -/
 theorem _root_.ManyBody.Edge.map_incident (φ : G ≃g G') {v : V} {e : Edge G}
-    (h : e.1.1 = v ∨ e.1.2 = v) :
-    (ManyBody.Edge.map φ e).1.1 = φ v ∨ (ManyBody.Edge.map φ e).1.2 = φ v := by
+    (h : e.val.1 = v ∨ e.val.2 = v) :
+    (ManyBody.Edge.map φ e).val.1 = φ v ∨ (ManyBody.Edge.map φ e).val.2 = φ v := by
   rcases ManyBody.Edge.map_endpoints φ e with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rcases h with hv | hv
     · exact Or.inl (by rw [h1, hv])
@@ -162,26 +162,26 @@ This is the form consumed in the transported tensor's component, where the verte
 of `G'` is `w` and its `G`-preimage is `φ.symm w`. -/
 def IncidentEdge.toSymm (φ : G ≃g G') (w : W) (ie : IncidentEdge G (φ.symm w)) :
     IncidentEdge G' w :=
-  ⟨ManyBody.Edge.map φ ie.1, by
-    have h := ManyBody.Edge.map_incident φ ie.2
+  ⟨ManyBody.Edge.map φ ie.val, by
+    have h := ManyBody.Edge.map_incident φ ie.property
     rwa [φ.apply_symm_apply] at h⟩
 
 /-- The inverse of `IncidentEdge.toSymm`: carry an edge incident to `w` back
 through `φ.symm`, obtaining an edge incident to `φ.symm w`. -/
 def IncidentEdge.fromSymm (φ : G ≃g G') (w : W) (ie' : IncidentEdge G' w) :
     IncidentEdge G (φ.symm w) :=
-  ⟨ManyBody.Edge.map φ.symm ie'.1, ManyBody.Edge.map_incident φ.symm ie'.2⟩
+  ⟨ManyBody.Edge.map φ.symm ie'.val, ManyBody.Edge.map_incident φ.symm ie'.property⟩
 
 omit [Fintype V] [Fintype W] in
 @[simp] theorem IncidentEdge.toSymm_coe (φ : G ≃g G') (w : W)
     (ie : IncidentEdge G (φ.symm w)) :
-    (IncidentEdge.toSymm φ w ie).1 = ManyBody.Edge.map φ ie.1 :=
+    (IncidentEdge.toSymm φ w ie).val = ManyBody.Edge.map φ ie.val :=
   rfl
 
 omit [Fintype V] [Fintype W] in
 @[simp] theorem IncidentEdge.fromSymm_coe (φ : G ≃g G') (w : W)
     (ie' : IncidentEdge G' w) :
-    (IncidentEdge.fromSymm φ w ie').1 = ManyBody.Edge.map φ.symm ie'.1 :=
+    (IncidentEdge.fromSymm φ w ie').val = ManyBody.Edge.map φ.symm ie'.val :=
   rfl
 
 omit [Fintype V] [Fintype W] in
@@ -226,8 +226,8 @@ theorem _root_.ManyBody.Edge.ofAdj_ne_of_endpoint_coordinates {Y : Type*} {x y a
 ordered endpoints, even when their order reverses. Auxiliary to SCP10,
 finite local blocking and flux geometries, lines 1765–1920 and 2380–2415. -/
 theorem _root_.ManyBody.Edge.comap_adj_map_iff (φ : Γ ≃g Γ') (T : SimpleGraph V) (e : Edge Γ) :
-    (T.comap φ.symm).Adj (ManyBody.Edge.map φ e).1.1 (ManyBody.Edge.map φ e).1.2 ↔
-        T.Adj e.1.1 e.1.2 := by
+    (T.comap φ.symm).Adj (ManyBody.Edge.map φ e).val.1 (ManyBody.Edge.map φ e).val.2 ↔
+        T.Adj e.val.1 e.val.2 := by
   rcases ManyBody.Edge.map_endpoints φ e with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
   · simp only [SimpleGraph.comap_adj, h₁, h₂, RelIso.symm_apply_apply]
   · simp only [SimpleGraph.comap_adj, h₁, h₂, RelIso.symm_apply_apply, SimpleGraph.adj_comm]
@@ -238,21 +238,21 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj]
 
 /-- The lower-endpoint incidence of an ordered edge. -/
-def edgeLeftIncident (e : Edge G) : IncidentEdge G e.1.1 :=
+def edgeLeftIncident (e : Edge G) : IncidentEdge G e.val.1 :=
   ⟨e, Or.inl rfl⟩
 
 /-- The upper-endpoint incidence of an ordered edge. -/
-def edgeRightIncident (e : Edge G) : IncidentEdge G e.1.2 :=
+def edgeRightIncident (e : Edge G) : IncidentEdge G e.val.2 :=
   ⟨e, Or.inr rfl⟩
 
 omit [Fintype V] [DecidableRel G.Adj] in
 @[simp] theorem edgeLeftIncident_edge (e : Edge G) :
-    (edgeLeftIncident (G := G) e).1 = e :=
+    (edgeLeftIncident (G := G) e).val = e :=
   rfl
 
 omit [Fintype V] [DecidableRel G.Adj] in
 @[simp] theorem edgeRightIncident_edge (e : Edge G) :
-    (edgeRightIncident (G := G) e).1 = e :=
+    (edgeRightIncident (G := G) e).val = e :=
   rfl
 
 end EndpointIncidence
@@ -304,26 +304,26 @@ of its two ordered endpoints. -/
 private noncomputable def incidentSigmaEquivEdgeSide :
     (Sigma fun v : V => IncidentEdge G v) ≃ Edge G × Fin 2 where
   toFun x :=
-    let e := x.2.1
-    ⟨e, if e.1.1 = x.1 then 0 else 1⟩
+    let e := x.2.val
+    ⟨e, if e.val.1 = x.1 then 0 else 1⟩
   invFun y :=
     match y.2 with
-    | 0 => ⟨y.1.1.1, edgeLeftIncident (G := G) y.1⟩
-    | 1 => ⟨y.1.1.2, edgeRightIncident (G := G) y.1⟩
+    | 0 => ⟨y.1.val.1, edgeLeftIncident (G := G) y.1⟩
+    | 1 => ⟨y.1.val.2, edgeRightIncident (G := G) y.1⟩
   left_inv x := by
     rcases x with ⟨v, ie⟩
     rcases ie with ⟨e, hinc⟩
     dsimp
-    by_cases hleft : e.1.1 = v
+    by_cases hleft : e.val.1 = v
     · subst v
       simp only [↓reduceIte, Fin.isValue, Sigma.mk.injEq, heq_eq_eq, true_and]
       exact Subtype.ext rfl
-    · have hright : e.1.2 = v := by
+    · have hright : e.val.2 = v := by
         rcases hinc with h | h
         · exact False.elim (hleft h)
         · exact h
       subst v
-      have hne : ¬e.1.1 = e.1.2 := ne_of_lt e.2.1
+      have hne : ¬e.val.1 = e.val.2 := ne_of_lt e.property.1
       simp only [hne, ↓reduceIte, Fin.isValue, Sigma.mk.injEq, heq_eq_eq, true_and]
       exact Subtype.ext rfl
   right_inv y := by
@@ -331,7 +331,7 @@ private noncomputable def incidentSigmaEquivEdgeSide :
     fin_cases side
     · dsimp [edgeLeftIncident]
       simp
-    · have hne : ¬e.1.1 = e.1.2 := ne_of_lt e.2.1
+    · have hne : ¬e.val.1 = e.val.2 := ne_of_lt e.property.1
       dsimp [edgeRightIncident]
       simp [hne]
 
@@ -340,8 +340,8 @@ edges, of the two endpoint contributions. -/
 lemma prod_incident_eq_prod_edge (f : (v : V) → IncidentEdge G v → ℂ) :
     (∏ v : V, ∏ ie : IncidentEdge G v, f v ie) =
       ∏ e : Edge G,
-        f e.1.1 (edgeLeftIncident (G := G) e) *
-          f e.1.2 (edgeRightIncident (G := G) e) := by
+        f e.val.1 (edgeLeftIncident (G := G) e) *
+          f e.val.2 (edgeRightIncident (G := G) e) := by
   rw [← Fintype.prod_sigma']
   calc
     (∏ x : Sigma fun v : V => IncidentEdge G v, f x.1 x.2)
@@ -364,8 +364,8 @@ lemma prod_incident_eq_prod_edge (f : (v : V) → IncidentEdge G v → ℂ) :
               ((incidentSigmaEquivEdgeSide (G := G)).symm (e, side)).2 := by
           rw [Fintype.prod_prod_type]
     _ = ∏ e : Edge G,
-        f e.1.1 (edgeLeftIncident (G := G) e) *
-          f e.1.2 (edgeRightIncident (G := G) e) := by
+        f e.val.1 (edgeLeftIncident (G := G) e) *
+          f e.val.2 (edgeRightIncident (G := G) e) := by
           refine Finset.prod_congr rfl ?_
           intro e he
           rw [Fin.prod_univ_two]
@@ -385,12 +385,12 @@ disjoint from `R` contributes nothing.
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem prod_region_incident_eq_prod_edge (R : Finset V) (f : (w : V) → IncidentEdge G w → ℂ) :
-    (∏ w : {w : V // w ∈ R}, ∏ ie : IncidentEdge G w.1, f w.1 ie) =
+    (∏ w : {w : V // w ∈ R}, ∏ ie : IncidentEdge G w.val, f w.val ie) =
       ∏ e : Edge G,
-        (if e.1.1 ∈ R then f e.1.1 (edgeLeftIncident (G := G) e) else 1) *
-          (if e.1.2 ∈ R then f e.1.2 (edgeRightIncident (G := G) e) else 1) := by
+        (if e.val.1 ∈ R then f e.val.1 (edgeLeftIncident (G := G) e) else 1) *
+          (if e.val.2 ∈ R then f e.val.2 (edgeRightIncident (G := G) e) else 1) := by
   classical
-  have hLHS : (∏ w : {w : V // w ∈ R}, ∏ ie : IncidentEdge G w.1, f w.1 ie) =
+  have hLHS : (∏ w : {w : V // w ∈ R}, ∏ ie : IncidentEdge G w.val, f w.val ie) =
       ∏ w : V, ∏ ie : IncidentEdge G w,
         (if w ∈ R then f w ie else (1 : ℂ)) := by
     rw [Finset.prod_coe_sort R (fun w => ∏ ie : IncidentEdge G w, f w ie)]

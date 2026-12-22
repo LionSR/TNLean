@@ -255,12 +255,14 @@ theorem rowSpace_expansion_fin_four {S₀ : Submodule ℂ (Matrix (Fin 4) (Fin 4
     have hCdim : finrank ℂ U + finrank ℂ C = 4 := by
       simpa [Module.finrank_fin_fun] using Submodule.finrank_add_eq_of_isCompl hC
     let bC := Module.finBasisOfFinrankEq ℂ C rfl
-    let f : Fin (k - finrank ℂ U) → Vec4 := fun j => (bC ⟨j.1, by omega⟩ : Vec4)
+    let f : Fin (k - finrank ℂ U) → Vec4 := fun j => (bC ⟨j.val, by omega⟩ : Vec4)
     have hli : LinearIndependent ℂ f :=
       (bC.linearIndependent.map' C.subtype (Submodule.ker_subtype C)).comp
-        (fun j : Fin (k - finrank ℂ U) => ⟨j.1, by omega⟩) (fun _ _ h => Fin.ext (by simpa using h))
+        (fun j : Fin (k - finrank ℂ U) => ⟨j.val, by omega⟩)
+          (fun _ _ h => Fin.ext (by simpa using h))
     have hDisj : U ⊓ Submodule.span ℂ (Set.range f) = ⊥ := le_bot_iff.mp
-      ((inf_le_inf_left U (Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact (bC _).2))).trans
+      ((inf_le_inf_left U (Submodule.span_le.mpr
+        (by rintro _ ⟨j, rfl⟩; exact (bC _).property))).trans
         hC.inf_eq_bot.le)
     refine ⟨U ⊔ Submodule.span ℂ (Set.range f), le_sup_left, ?_⟩
     have hs := Submodule.finrank_sup_add_finrank_inf_eq U (Submodule.span ℂ (Set.range f))
@@ -352,13 +354,14 @@ theorem finrank_le_mul_add_mul_of_borderedSkew_std
   have hTrn := Submodule.finrank_map_add_finrank_inf_ker piTop T
   have hBotLe : finrank ℂ Kbot ≤ finrank ℂ (T ⊓ ker piTop : Submodule ℂ Mat4) := by
     have hInjBot : Function.Injective (botRow.comp Kbot.subtype) := fun A B hEq => Subtype.ext <| by
-      have hSub : Rinv * (A.1 - B.1) = 0 := Matrix.ext fun i j => by
+      have hSub : Rinv * (A.val - B.val) = 0 := Matrix.ext fun i j => by
         rw [Matrix.mul_sub, Matrix.sub_apply, Matrix.zero_apply]
         refine Fin.lastCases ?_ (fun a => ?_) i
         · exact sub_eq_zero.mpr (congrFun hEq j)
         · refine Fin.lastCases ?_ (fun b => ?_) j
-          · change (Rinv * A.1) a.castSucc 3 - (Rinv * B.1) a.castSucc 3 = 0
-            rw [(hForm A.1 (hKS A.2.1)).1 a, (hForm B.1 (hKS B.2.1)).1 a, sub_self]
+          · change (Rinv * A.val) a.castSucc 3 - (Rinv * B.val) a.castSucc 3 = 0
+            rw [(hForm A.val (hKS A.property.1)).1 a, (hForm B.val (hKS B.property.1)).1 a,
+              sub_self]
           · have hZ : ∀ M ∈ S₀, kLM M = 0 → (Rinv * M) a.castSucc b.castSucc = 0 :=
               fun M hM hk0 => by
               obtain ⟨h00, h11, h22, h01, h12, h20, _, _, _⟩ := skew_entries (hForm M hM)
@@ -366,7 +369,8 @@ theorem finrank_le_mul_add_mul_of_borderedSkew_std
               have c1 : (Rinv * M) 0 2 = 0 := congrFun hk0 1
               have c2 : (Rinv * M) 1 0 = 0 := congrFun hk0 2
               fin_cases a <;> fin_cases b <;> simp [h00, h11, h22, h01, h12, h20, c0, c1, c2]
-            rw [hZ A.1 (hKS A.2.1) (mem_ker.mp A.2.2), hZ B.1 (hKS B.2.1) (mem_ker.mp B.2.2),
+            rw [hZ A.val (hKS A.property.1) (mem_ker.mp A.property.2), hZ B.val (hKS B.property.1)
+              (mem_ker.mp B.property.2),
               sub_self]
       have h0 := congrArg (R * ·) hSub
       rw [← Matrix.mul_assoc, hRRi, Matrix.one_mul, Matrix.mul_zero] at h0
@@ -507,6 +511,56 @@ theorem finrank_le_mul_add_mul_of_borderedSkew_std
       finrank ℂ (T.map piTop) + finrank ℂ (T ⊓ ker piTop : Submodule ℂ Mat4) := hTrn.symm
   change finrank ℂ K ≤ finrank ℂ T; rw [hKeq, hTeq]; omega
 
+/-- Three linearly independent vectors do not all lie on one line. -/
+private lemma exists_notMem_span_singleton {v : Fin 3 → Vec3} (hv : LinearIndependent ℂ v)
+    (u : Vec3) : ∃ j, v j ∉ ℂ ∙ u := by
+  by_contra h; push Not at h
+  have hdim : finrank ℂ (Submodule.span ℂ (Set.range v)) ≤ 1 :=
+    (finrank_mono (Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact h j))).trans
+      (by simpa using finrank_span_le_card ({u} : Set Vec3))
+  rw [finrank_span_eq_card hv, Fintype.card_fin] at hdim; omega
+
+/-- If a linear map `κ` carries `S₀` onto `ℂ³` and a linear functional `ℓ` does not vanish on `S₀`,
+then `S₀` has three elements with linearly independent images under `κ` and nonzero values of
+`ℓ`. -/
+private lemma exists_linearIndependent_and_ne_zero {S₀ : Submodule ℂ Mat4}
+    {kLM : Mat4 →ₗ[ℂ] Vec3} {lamLM : Mat4 →ₗ[ℂ] ℂ} (hkSurj : S₀.map kLM = ⊤)
+    (hLam : ∃ M ∈ S₀, lamLM M ≠ 0) :
+    ∃ C : Fin 3 → Mat4, (∀ j, C j ∈ S₀) ∧ (∀ j, lamLM (C j) ≠ 0) ∧
+      LinearIndependent ℂ fun j => kLM (C j) := by
+  obtain ⟨Mlam, hMlamS, hMlamNz⟩ := hLam
+  have hexB (j : Fin 3) : ∃ B ∈ S₀, kLM B = Pi.single j 1 :=
+    mem_map.mp (hkSurj ▸ Submodule.mem_top)
+  choose B hBS hBk using hexB
+  let detC (t : ℂ) : ℂ :=
+    (Matrix.of fun i j : Fin 3 => (kLM (Mlam + t • B j)) i).det
+  let d2 : ℂ := kLM Mlam 0 + kLM Mlam 1 + kLM Mlam 2
+  have hdEq (t : ℂ) : detC t = 0 + 0 * t + d2 * t ^ 2 + 1 * t ^ 3 := by
+    simp only [detC, d2, Matrix.det_fin_three, Matrix.of_apply, map_add, map_smul, hBk,
+      Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply, Fin.reduceEq, ↓reduceIte,
+      mul_one, mul_zero, add_zero]
+    ring
+  obtain ⟨t₂, ht₂⟩ := exists_forall_poly3_ne_zero
+    ![(lamLM Mlam, lamLM (B 0), 0, 0), (lamLM Mlam, lamLM (B 1), 0, 0),
+      (lamLM Mlam, lamLM (B 2), 0, 0), (0, 0, d2, 1)]
+    (fun i => by fin_cases i <;> [exact Or.inl hMlamNz; exact Or.inl hMlamNz;
+      exact Or.inl hMlamNz; exact Or.inr (Or.inr (Or.inr one_ne_zero))])
+  let C (j : Fin 3) : Mat4 := Mlam + t₂ • B j
+  have hCS (j : Fin 3) : C j ∈ S₀ := S₀.add_mem hMlamS (S₀.smul_mem t₂ (hBS j))
+  have hClam (j : Fin 3) : lamLM (C j) ≠ 0 := fun h0 => by
+    have hj : lamLM Mlam + lamLM (B j) * t₂ ≠ 0 := by
+      have h := ht₂ j.castSucc
+      fin_cases j <;> simpa using h
+    simp only [C, map_add, map_smul, smul_eq_mul] at h0
+    exact hj (by linear_combination h0)
+  have hCkLI : LinearIndependent ℂ (fun j : Fin 3 => kLM (C j)) :=
+    Matrix.linearIndependent_col_iff_isUnit.mpr ((Matrix.isUnit_iff_isUnit_det _).mpr
+      (isUnit_iff_ne_zero.mpr fun h0 => by
+        have h3 := ht₂ 3; simp only [Matrix.cons_val_three, Matrix.head_cons,
+          Matrix.tail_cons] at h3
+        exact h3 (by rw [← hdEq]; exact h0)))
+  exact ⟨C, hCS, hClam, hCkLI⟩
+
 /-- Every normalized surjective row-bordered `Skew_3(ℂ)` subspace `S₀ ≤ M_4(ℂ)` contains an
 invertible matrix in `S₀ * S₀`. -/
 theorem exists_isUnit_mem_sq_of_borderedSkew_std
@@ -542,37 +596,7 @@ theorem exists_isUnit_mem_sq_of_borderedSkew_std
       Matrix.one_mulVec, Matrix.mulVec_zero] at h1
     exact hk (funext fun i => by
       have hi := congrFun h1 i.castSucc; fin_cases i <;> simpa using hi)
-  obtain ⟨Mlam, hMlamS, hMlamNz⟩ := hLam
-  have hexB (j : Fin 3) : ∃ B ∈ S₀, kLM B = Pi.single j 1 :=
-    mem_map.mp (hkSurj ▸ Submodule.mem_top)
-  choose B hBS hBk using hexB
-  let detC (t : ℂ) : ℂ :=
-    (Matrix.of fun i j : Fin 3 => (kLM (Mlam + t • B j)) i).det
-  let d2 : ℂ := kLM Mlam 0 + kLM Mlam 1 + kLM Mlam 2
-  have hdEq (t : ℂ) : detC t = 0 + 0 * t + d2 * t ^ 2 + 1 * t ^ 3 := by
-    simp only [detC, d2, Matrix.det_fin_three, Matrix.of_apply, map_add, map_smul, hBk,
-      Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply, Fin.reduceEq, ↓reduceIte,
-      mul_one, mul_zero, add_zero]
-    ring
-  obtain ⟨t₂, ht₂⟩ := exists_forall_poly3_ne_zero
-    ![(lamLM Mlam, lamLM (B 0), 0, 0), (lamLM Mlam, lamLM (B 1), 0, 0),
-      (lamLM Mlam, lamLM (B 2), 0, 0), (0, 0, d2, 1)]
-    (fun i => by fin_cases i <;> [exact Or.inl hMlamNz; exact Or.inl hMlamNz;
-      exact Or.inl hMlamNz; exact Or.inr (Or.inr (Or.inr one_ne_zero))])
-  let C (j : Fin 3) : Mat4 := Mlam + t₂ • B j
-  have hCS (j : Fin 3) : C j ∈ S₀ := S₀.add_mem hMlamS (S₀.smul_mem t₂ (hBS j))
-  have hClam (j : Fin 3) : lamLM (C j) ≠ 0 := fun h0 => by
-    have hj : lamLM Mlam + lamLM (B j) * t₂ ≠ 0 := by
-      have h := ht₂ j.castSucc
-      fin_cases j <;> simpa using h
-    simp only [C, map_add, map_smul, smul_eq_mul] at h0
-    exact hj (by linear_combination h0)
-  have hCkLI : LinearIndependent ℂ (fun j : Fin 3 => kLM (C j)) :=
-    Matrix.linearIndependent_col_iff_isUnit.mpr ((Matrix.isUnit_iff_isUnit_det _).mpr
-      (isUnit_iff_ne_zero.mpr fun h0 => by
-        have h3 := ht₂ 3; simp only [Matrix.cons_val_three, Matrix.head_cons,
-          Matrix.tail_cons] at h3
-        exact h3 (by rw [← hdEq]; exact h0)))
+  obtain ⟨C, hCS, hClam, hCkLI⟩ := exists_linearIndependent_and_ne_zero hkSurj hLam
   have hCkNe (j : Fin 3) : kLM (C j) ≠ 0 := hCkLI.ne_zero j
   obtain ⟨iX, iA, hXAne⟩ : ∃ iX iA : Fin 3, y0Of (C iX) ⬝ᵥ x0Of (C iA) ≠ 0 := by
     by_contra hAll0; push Not at hAll0
@@ -614,18 +638,12 @@ theorem exists_isUnit_mem_sq_of_borderedSkew_std
       exact mul_left_cancel₀ hl (by
         change lamLM (C iA) * (α / lamLM (C iA) * uR a) = lamLM (C iA) * kLM (C iA) a
         rw [h1, ← mul_assoc, mul_div_cancel₀ _ hl])
-    have hdim : finrank ℂ (Submodule.span ℂ (Set.range fun j : Fin 3 => kLM (C j))) ≤ 1 :=
-      (finrank_mono (Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact hMemU j))).trans
-        (by simpa using finrank_span_le_card ({uR} : Set Vec3))
-    rw [finrank_span_eq_card hCkLI, Fintype.card_fin] at hdim; omega
+    obtain ⟨j, hj⟩ := exists_notMem_span_singleton hCkLI uR
+    exact hj (hMemU j)
   let X : Mat4 := C iX; let A₁ : Mat4 := C iA
-  obtain ⟨jB, hjB⟩ : ∃ jB : Fin 3, ¬ ∃ c : ℂ, kLM (C jB) = c • kLM A₁ := by
-    by_contra h; push Not at h
-    have hdim : finrank ℂ (Submodule.span ℂ (Set.range fun j : Fin 3 => kLM (C j))) ≤ 1 := by
-      refine (finrank_mono (Submodule.span_le.mpr ?_)).trans
-        (by rw [finrank_span_singleton (hCkNe iA)])
-      rintro _ ⟨j, rfl⟩; obtain ⟨c, hc⟩ := h j; exact Submodule.mem_span_singleton.mpr ⟨c, hc.symm⟩
-    rw [finrank_span_eq_card hCkLI, Fintype.card_fin] at hdim; omega
+  obtain ⟨jB, hjB⟩ : ∃ jB : Fin 3, ¬ ∃ c : ℂ, kLM (C jB) = c • kLM A₁ :=
+    (exists_notMem_span_singleton hCkLI (kLM A₁)).imp fun j hj ⟨c, hc⟩ =>
+      hj (Submodule.mem_span_singleton.mpr ⟨c, hc.symm⟩)
   let Ab : Mat4 := C jB
   let f0 : ℂ := y0Of X ⬝ᵥ x0Of A₁
   let f1 : ℂ := y0Of X ⬝ᵥ

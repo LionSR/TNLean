@@ -55,8 +55,8 @@ where the edge blocking is applied separately to horizontal and vertical
 edges. -/
 theorem normalSquareHorizontalEdge_isHorizontal :
     IsHorizontalSquareLatticeEdge normalSquareHorizontalEdge := by
-  change squareLatticeHorizontalNeighbor normalSquareHorizontalEdge.1.1
-    normalSquareHorizontalEdge.1.2
+  change squareLatticeHorizontalNeighbor normalSquareHorizontalEdge.val.1
+    normalSquareHorizontalEdge.val.2
   simp [normalSquareHorizontalEdge, squareLatticeHorizontalNeighbor]
 
 /-- The red block around the normalized horizontal edge. -/
@@ -130,8 +130,8 @@ theorem normalSquareHorizontalEdge_blockingData
     (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
     (hUnion : RegionInjectivityUnionClosure κ)
     (hT : κ.IsInjective (normalSquareRegionT (width := 5) (height := 7) 0 0)) :
-    normalSquareHorizontalEdge.1.1 ∈ normalSquareHorizontalEdgeRed ∧
-      normalSquareHorizontalEdge.1.2 ∈ normalSquareHorizontalEdgeBlue ∧
+    normalSquareHorizontalEdge.val.1 ∈ normalSquareHorizontalEdgeRed ∧
+      normalSquareHorizontalEdge.val.2 ∈ normalSquareHorizontalEdgeBlue ∧
       κ.IsInjective normalSquareHorizontalEdgeRed ∧
       κ.IsInjective normalSquareHorizontalEdgeBlue ∧
       κ.IsInjective normalSquareHorizontalEdgeComplement ∧
@@ -154,8 +154,8 @@ theorem normalSquareHorizontalEdge_blockingData_of_TCover
     (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
     (hUnion : RegionInjectivityUnionClosure κ)
     (cover : NormalSquareRegionTRectangleCover (width := 5) (height := 7) 0 0) :
-    normalSquareHorizontalEdge.1.1 ∈ normalSquareHorizontalEdgeRed ∧
-      normalSquareHorizontalEdge.1.2 ∈ normalSquareHorizontalEdgeBlue ∧
+    normalSquareHorizontalEdge.val.1 ∈ normalSquareHorizontalEdgeRed ∧
+      normalSquareHorizontalEdge.val.2 ∈ normalSquareHorizontalEdgeBlue ∧
       κ.IsInjective normalSquareHorizontalEdgeRed ∧
       κ.IsInjective normalSquareHorizontalEdgeBlue ∧
       κ.IsInjective normalSquareHorizontalEdgeComplement ∧
@@ -237,8 +237,8 @@ where the edge blocking is applied separately to horizontal and vertical
 edges. -/
 theorem normalSquareVerticalEdge_isVertical :
     IsVerticalSquareLatticeEdge normalSquareVerticalEdge := by
-  change squareLatticeVerticalNeighbor normalSquareVerticalEdge.1.1
-    normalSquareVerticalEdge.1.2
+  change squareLatticeVerticalNeighbor normalSquareVerticalEdge.val.1
+    normalSquareVerticalEdge.val.2
   simp [normalSquareVerticalEdge, squareLatticeVerticalNeighbor]
 
 /-- The red block around the normalized vertical edge. -/
@@ -311,8 +311,8 @@ theorem normalSquareVerticalEdge_blockingData
     {κ : RegionInjectivityData (SquareLatticeVertex 7 5)}
     (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
     (hComplement : κ.IsInjective normalSquareVerticalEdgeComplement) :
-    normalSquareVerticalEdge.1.1 ∈ normalSquareVerticalEdgeRed ∧
-      normalSquareVerticalEdge.1.2 ∈ normalSquareVerticalEdgeBlue ∧
+    normalSquareVerticalEdge.val.1 ∈ normalSquareVerticalEdgeRed ∧
+      normalSquareVerticalEdge.val.2 ∈ normalSquareVerticalEdgeBlue ∧
       κ.IsInjective normalSquareVerticalEdgeRed ∧
       κ.IsInjective normalSquareVerticalEdgeBlue ∧
       κ.IsInjective normalSquareVerticalEdgeComplement ∧
@@ -335,8 +335,8 @@ theorem normalSquareVerticalEdge_blockingData_of_verticalT
     (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
     (hUnion : RegionInjectivityUnionClosure κ)
     (hT : κ.IsInjective (normalSquareVerticalRegionT (width := 7) (height := 5) 0 0)) :
-    normalSquareVerticalEdge.1.1 ∈ normalSquareVerticalEdgeRed ∧
-      normalSquareVerticalEdge.1.2 ∈ normalSquareVerticalEdgeBlue ∧
+    normalSquareVerticalEdge.val.1 ∈ normalSquareVerticalEdgeRed ∧
+      normalSquareVerticalEdge.val.2 ∈ normalSquareVerticalEdgeBlue ∧
       κ.IsInjective normalSquareVerticalEdgeRed ∧
       κ.IsInjective normalSquareVerticalEdgeBlue ∧
       κ.IsInjective normalSquareVerticalEdgeComplement ∧
@@ -358,8 +358,8 @@ theorem normalSquareVerticalEdge_blockingData_of_verticalTCover
     (hUnion : RegionInjectivityUnionClosure κ)
     (cover : NormalSquareVerticalRegionTRectangleCover
       (width := 7) (height := 5) 0 0) :
-    normalSquareVerticalEdge.1.1 ∈ normalSquareVerticalEdgeRed ∧
-      normalSquareVerticalEdge.1.2 ∈ normalSquareVerticalEdgeBlue ∧
+    normalSquareVerticalEdge.val.1 ∈ normalSquareVerticalEdgeRed ∧
+      normalSquareVerticalEdge.val.2 ∈ normalSquareVerticalEdgeBlue ∧
       κ.IsInjective normalSquareVerticalEdgeRed ∧
       κ.IsInjective normalSquareVerticalEdgeBlue ∧
       κ.IsInjective normalSquareVerticalEdgeComplement ∧

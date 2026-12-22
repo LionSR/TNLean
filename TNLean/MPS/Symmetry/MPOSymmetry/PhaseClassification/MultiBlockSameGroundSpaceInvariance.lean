@@ -113,14 +113,6 @@ private theorem mb_norm_tendsto_one_of_gram {d s : ℕ} {D : Fin s → ℕ}
   exact hsqrt.congr fun N ↦ by
     rw [inner_self_eq_norm_sq_to_K]; simp [← Complex.ofReal_pow, Real.sqrt_sq (norm_nonneg _)]
 
-private theorem mb_evalWord_intertwine_left {α : Type*} {D₁ D₂ : ℕ}
-    (B : MPTensor α (Fin D₁)) (C : MPTensor α (Fin D₂)) (P : Matrix (Fin D₂) (Fin D₁) ℂ)
-    (h : ∀ i, P * B i = C i * P) : ∀ w : List α, P * Kraus.evalWord B w = Kraus.evalWord C w * P
-  | [] => by simp only [Kraus.evalWord_nil, Matrix.mul_one, Matrix.one_mul]
-  | i :: w => by
-    simp only [Kraus.evalWord_cons, ← Matrix.mul_assoc, h i]
-    rw [Matrix.mul_assoc, mb_evalWord_intertwine_left B C P h w, ← Matrix.mul_assoc]
-
 private theorem mb_evalWord_intertwine_right {α : Type*} {D₁ D₂ : ℕ}
     (B : MPTensor α (Fin D₁)) (C : MPTensor α (Fin D₂)) (Q : Matrix (Fin D₁) (Fin D₂) ℂ)
     (h : ∀ i, B i * Q = Q * C i) : ∀ w : List α, Kraus.evalWord B w * Q = Q * Kraus.evalWord C w
@@ -227,7 +219,7 @@ private theorem mb_sequentialActionAnalysis_evalWord_eq_sum
             Kraus.evalWord (actTensor (mulTensor (O a) (O b)) (B x)) w) := by
   have hw : w ≠ [] := by rw [hw_def, Ne, List.ofFn_eq_nil_iff]; omega
   simp only [sequentialActionAnalysis, Matrix.mul_assoc]
-  rw [mb_evalWord_intertwine_left _ _ _
+  rw [evalWord_intertwine_left _ _ _
     (assocInvMatrix_mul_actTensor_mulTensor (O a) (O b) (B x)) w,
     ← Matrix.mul_assoc (idKron (χ a) (V₁ b x z j))]
   have hpull : idKron (χ a) (V₁ b x z j) *
@@ -264,7 +256,7 @@ private theorem mb_sequentialActionAnalysis_evalWord_eq_sum
     have hstep : idKron (χ a) (V₂ b x z j') *
           Kraus.evalWord (actTensor (O a) (actTensor (O b) (B x))) w =
         Kraus.evalWord (actTensor (O a) (B z)) w * idKron (χ a) (V₂ b x z j') :=
-      mb_evalWord_intertwine_left _ _ _ (fun p ↦ by
+      evalWord_intertwine_left _ _ _ (fun p ↦ by
         rw [actTensor_apply, actTensor_apply, idKron_mul_submatrix_sum,
           submatrix_sum_mul_idKron]
         simp only [(hAct₂ b x).analysis_mul_letter ⟨z, j'⟩]) w
@@ -384,7 +376,7 @@ theorem multiBlockLSymbolGaugeEquiv_of_same_blocks {r s d : ℕ} {χ : Fin r →
     ext μ ν
     have h1 : V₁ a x y μ * Kraus.evalWord (actTensor (O a) (B x)) w * W₁ a x y ν =
         (if μ = ν then (1 : ℂ) else 0) • Kraus.evalWord (B y) w := by
-      rw [mb_evalWord_intertwine_left _ _ _ ((hAct₁ a x).analysis_mul_letter ⟨y, μ⟩) w,
+      rw [evalWord_intertwine_left _ _ _ ((hAct₁ a x).analysis_mul_letter ⟨y, μ⟩) w,
         Matrix.mul_assoc]
       by_cases hμν : μ = ν
       · subst hμν; simp [(hAct₁ a x).retract ⟨y, μ⟩]
@@ -421,7 +413,7 @@ theorem multiBlockLSymbolGaugeEquiv_of_same_blocks {r s d : ℕ} {χ : Fin r →
       rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hVW12 a x y y μ κ]
       simp only [↓reduceDIte, Matrix.smul_mul, Matrix.one_mul]
       exact congrArg (C a x y μ κ • ·)
-        (mb_evalWord_intertwine_left _ _ _ ((hAct₂ a x).analysis_mul_letter ⟨y, κ⟩) w).symm
+        (evalWord_intertwine_left _ _ _ ((hAct₂ a x).analysis_mul_letter ⟨y, κ⟩) w).symm
     · intro z _ hzy; refine Finset.sum_eq_zero fun κ _ ↦ ?_
       rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hVW12 a x y z μ κ]; simp [Ne.symm hzy]
     · intro hm; exact (hm (Finset.mem_univ _)).elim
@@ -456,7 +448,7 @@ theorem multiBlockLSymbolGaugeEquiv_of_same_blocks {r s d : ℕ} {χ : Fin r →
           fusionThenActionSynthesis WF Wa a b x ⟨⟨c, μ⟩, ⟨y, k'⟩⟩ =
         actionLMatrix WF Va Wa a b x y ⟨z, i', j'⟩ ⟨c, k', μ⟩ • Kraus.evalWord (B y) w := by
     intro Va Wa hAct i' j' k'
-    have h1 := mb_evalWord_intertwine_left _ _ _
+    have h1 := evalWord_intertwine_left _ _ _
       ((sequentialAction_isBiorthogonal Va Wa hAct a b x).analysis_mul_letter ⟨⟨z, j'⟩, ⟨y, i'⟩⟩) w
     have hcr : sequentialActionAnalysis Va a b x ⟨⟨z, j'⟩, ⟨y, i'⟩⟩ *
           fusionThenActionSynthesis WF Wa a b x ⟨⟨c, μ⟩, ⟨y, k'⟩⟩ =

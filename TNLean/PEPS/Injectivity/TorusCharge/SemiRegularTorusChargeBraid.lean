@@ -31,11 +31,6 @@ namespace TNLean.PEPS
 /-! ## Operator transport through bond maps and `torusSemiRegularBondMap` -/
 section OperatorTransport
 
-private theorem dot_re_eq_normSq_sr {α : Type*} [Fintype α] (φ : α → ℂ) :
-    (star φ ⬝ᵥ φ).re = ‖WithLp.toLp 2 φ‖ ^ 2 := by
-  rw [EuclideanSpace.norm_sq_eq]; simp only [dotProduct, Pi.star_apply, Complex.re_sum,
-    RCLike.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
-
 /-- Pull back a physical operator along a bond map `V` by `Vᴴ * O * V`. Source: SCP10, §7. -/
 def bondConjugate {α β : Type*} [Fintype β] (V : Matrix β α ℂ) (O : Matrix β β ℂ) :
     Matrix α α ℂ := Vᴴ * O * V
@@ -76,7 +71,7 @@ private theorem l2_opNorm_le_one_of_isIsometry {α γ : Type*} [Fintype α] [Fin
   have hre := congrArg Complex.re (show star (J *ᵥ x.ofLp) ⬝ᵥ (J *ᵥ x.ofLp) =
       star x.ofLp ⬝ᵥ x.ofLp by
     rw [Matrix.star_dotProduct_mulVec, Matrix.mulVec_mulVec, hJ, Matrix.one_mulVec])
-  rw [dot_re_eq_normSq_sr, dot_re_eq_normSq_sr, WithLp.toLp_ofLp] at hre; exact hre.le
+  rw [dot_re_eq_normSq, dot_re_eq_normSq, WithLp.toLp_ofLp] at hre; exact hre.le
 
 /-- Operator properties preserved by conjugation along a partial isometry `V` (`Vᴴ V = J Jᴴ`,
 `J` isometric): Hermiticity, positivity, `L²` norm contraction, unitary contraction, and
@@ -843,7 +838,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
   let toBond : ((TV → Fin (torusRegPhysicalDim G)) → ℂ) → (Edge Γₜ → G × G) → ℂ :=
     fun φ β => φ (eB.symm β)
   have htoBond_norm (φ) : ‖WithLp.toLp 2 (toBond φ)‖ ^ 2 = ‖WithLp.toLp 2 φ‖ ^ 2 := by
-    simpa only [dot_re_eq_normSq_sr] using congrArg Complex.re
+    simpa only [dot_re_eq_normSq] using congrArg Complex.re
       (show star (toBond φ) ⬝ᵥ toBond φ = star φ ⬝ᵥ φ by
         simpa only [dotProduct, Pi.star_apply, toBond] using
           eB.symm.sum_comp fun s => star (φ s) * φ s)
@@ -878,7 +873,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
     rw [show physicalProductMap (Edge Γₜ) B_tr ψ_init = toBond ψr_init by
         rw [physicalProductMap, Matrix.mulVecLin_apply, physicalProductMatrix_eq_piKronecker]
         exact hψlift,
-      dot_re_eq_normSq_sr, dot_re_eq_normSq_sr, htoBond_norm] at h1; exact h1.symm
+      dot_re_eq_normSq, dot_re_eq_normSq, htoBond_norm] at h1; exact h1.symm
   have hinit_pos : 0 < ‖WithLp.toLp 2 ψ_init‖ ^ 2 := hnorm_init ▸ hreg_pos
   have hret : P.measOp true *ᵥ ψ_final =
       (σ.character k⁻¹ / (Module.finrank ℂ H : ℂ)) • ψ_prep := by
@@ -900,7 +895,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
       conv_lhs => rw [← show (P.measOp true)ᴴ * P.measOp true = P.measOp true by
         rw [(hMhp true).1.eq, hMmul true true, ite_eq_left rfl]]
       rw [← Matrix.mulVec_mulVec, Matrix.star_dotProduct_mulVec,
-        Matrix.conjTranspose_conjTranspose], dot_re_eq_normSq_sr]
+        Matrix.conjTranspose_conjTranspose], dot_re_eq_normSq]
   refine ⟨fun hz => by rw [hz] at hinit_pos; simp at hinit_pos, hinit_pos,
     by rw [hψlift, htoBond_norm, hnorm_init], by rw [hψprep, htoBond_norm, hreg_n1, hnorm_init],
     by rw [hψtrans, htoBond_norm, hreg_n2, hnorm_init],
@@ -910,7 +905,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
       Matrix.sub_mulVec, Matrix.one_mulVec, hret], hret_num, hret_prob,
     by rw [hmeas false, htoBond_norm, hnorm_init, hreg_rejp], by rw [hpovm_ret, hret_prob],
     by rw [rejectEffectOp, Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub, Complex.sub_re,
-      dot_re_eq_normSq_sr, hpovm_ret, sub_div, div_self hinit_pos.ne', hret_prob]⟩
+      dot_re_eq_normSq, hpovm_ret, sub_div, div_self hinit_pos.ne', hret_prob]⟩
 
 /-- Three physical regimes of the semi-regular braid experiment: (1) trivial flux `k = 1`
 (`p = 1`, unchanged state); (2) abelian/central flux `‖χ(k)‖ = dim χ` (`dim χ = 1` or `k ∈ Z(G)`:

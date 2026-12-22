@@ -72,9 +72,9 @@ hierarchy next to `R`, or the fresh placeholder party of `R`.
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 82–100 and 585–609
 (`eq:geometry-active-labels`). -/
 theorem eventUses_labelParty_protocolLevelLabels (R : RepaintedSquare k) (done : Set (ℤ × ℤ))
-    {Q : ℤ × ℤ} (hQ : |Q.1 - R.1.index.1| ≤ 1 ∧ |Q.2 - R.1.index.2| ≤ 1) :
-    EventUses (.inl R.1) (labelParty R (protocolLevelLabels k R.1.1 done Q)) := by
-  rcases levelLabels_mem_validLabels R.2 done Q with h | ⟨Q', h⟩
+    {Q : ℤ × ℤ} (hQ : |Q.1 - R.val.index.1| ≤ 1 ∧ |Q.2 - R.val.index.2| ≤ 1) :
+    EventUses (.inl R.val) (labelParty R (protocolLevelLabels k R.val.1 done Q)) := by
+  rcases levelLabels_mem_validLabels R.property done Q with h | ⟨Q', h⟩
   · unfold protocolLevelLabels
     rw [h, labelParty_guidePlaceholder]
     rfl
@@ -82,7 +82,7 @@ theorem eventUses_labelParty_protocolLevelLabels (R : RepaintedSquare k) (done :
     rw [← h]
     dsimp only
     rw [labelParty_toTriple]
-    have hu := repaintingUses_of_levelLabels Sum.inl_injective inl_ne_guidePlaceholder _ R.1.1
+    have hu := repaintingUses_of_levelLabels Sum.inl_injective inl_ne_guidePlaceholder _ R.val.1
       done hQ h.symm
     simp only [DyadicSquare.index, Int.toNat_natCast] at hu
     exact hu
@@ -92,18 +92,18 @@ block party, which the repainting uses.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 82–100. -/
 theorem eventUses_labelParty_newParty (R : RepaintedSquare k) :
-    EventUses (.inl R.1) (labelParty R (newParty Sum.inl R.1.1 R.1.index)) := by
-  have h : (newParty Sum.inl R.1.1 R.1.index : GuideLabel) = .inl R.1.toTriple := by
+    EventUses (.inl R.val) (labelParty R (newParty Sum.inl R.val.1 R.val.index)) := by
+  have h : (newParty Sum.inl R.val.1 R.val.index : GuideLabel) = .inl R.val.toTriple := by
     simp [newParty, DyadicSquare.index, DyadicSquare.toTriple]
   rw [h, labelParty_toTriple]
-  exact ⟨R.1.2.1, R.1.2.2, by omega, by omega, by omega, by omega, Or.inl rfl⟩
+  exact ⟨R.val.2.1, R.val.2.2, by omega, by omega, by omega, by omega, Or.inl rfl⟩
 
 /-- **The placeholder of a repainting.** The placeholder label is held by the fresh placeholder
 party of the repainting, which only that repainting uses.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 91–100 and 627–630. -/
 theorem eventUses_labelParty_guidePlaceholder (R : RepaintedSquare k) :
-    EventUses (.inl R.1) (labelParty R guidePlaceholder) := by
+    EventUses (.inl R.val) (labelParty R guidePlaceholder) := by
   rw [labelParty_guidePlaceholder]
   rfl
 
@@ -123,9 +123,9 @@ Polynomial-PEPS manuscript, `06-geometry.tex`, lines 507–527 and 585–596. -/
 theorem coe_subset_eventUses_of_window (R : RepaintedSquare k) (done done' : Set (ℤ × ℤ))
     {P : Finset (ProtocolParty k)}
     (hP : ∀ x ∈ P, ∃ R' ∈ blockWindow 1,
-      x = labelParty R (protocolLevelLabels k R.1.1 done (R' + R.1.index)) ∨
-        x = labelParty R (protocolLevelLabels k R.1.1 done' (R' + R.1.index))) :
-    (↑P : Set (ProtocolParty k)) ⊆ {p | EventUses (.inl R.1) p} := by
+      x = labelParty R (protocolLevelLabels k R.val.1 done (R' + R.val.index)) ∨
+        x = labelParty R (protocolLevelLabels k R.val.1 done' (R' + R.val.index))) :
+    (↑P : Set (ProtocolParty k)) ⊆ {p | EventUses (.inl R.val) p} := by
   intro x hx
   obtain ⟨R', hR', rfl | rfl⟩ := hP x hx
   · exact eventUses_labelParty_protocolLevelLabels R done (abs_sub_le_one_of_mem_blockWindow hR')
@@ -137,9 +137,9 @@ used by the repainting.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339, 481–505 and 585–596. -/
 theorem coe_blockParties_subset_eventUses (R : RepaintedSquare k) (done : Set (ℤ × ℤ)) :
-    (↑(blockParties (labelParty R) (protocolLevelLabels k R.1.1 done) R.1.index
-        (newParty Sum.inl R.1.1 R.1.index)) : Set (ProtocolParty k)) ⊆
-      {p | EventUses (.inl R.1) p} := by
+    (↑(blockParties (labelParty R) (protocolLevelLabels k R.val.1 done) R.val.index
+        (newParty Sum.inl R.val.1 R.val.index)) : Set (ProtocolParty k)) ⊆
+      {p | EventUses (.inl R.val) p} := by
   intro x hx
   rcases mem_blockParties.1 hx with rfl | ⟨R', hR', rfl⟩
   · exact eventUses_labelParty_newParty R
@@ -272,14 +272,14 @@ theorem directRepainting_isBoundedChange {K₀ ε₀ ν a D B₀ : ℝ}
     (hL : 2 ≤ L) {n : ℝ} (hn : 0 < n) (hK : n ≤ K₀ * (D * Real.log L)) {v : ℝ × ℝ}
     (hv : IsGenericDisplacement v) (R : RepaintedSquare k) (done : Set (ℤ × ℤ))
     {g g' : ℝ × ℝ → GuideLabel}
-    (hg : IsDisplacedReading g (blockGuide n (protocolLevelLabels k R.1.1 done)) v)
+    (hg : IsDisplacedReading g (blockGuide n (protocolLevelLabels k R.val.1 done)) v)
     (hg' : IsDisplacedReading g'
-      (blockGuide n (protocolLevelLabels k R.1.1 (insert R.1.index done))) v)
+      (blockGuide n (protocolLevelLabels k R.val.1 (insert R.val.index done))) v)
     (rank : GuideLabel → ℕ) {V V' : Finset (ℝ × ℝ)} (hV : ∀ c ∈ V, IsTrueVertex g c)
     (hV' : ∀ c ∈ V', IsTrueVertex g' c)
-    (hVc : ∀ c ∈ closedBall (blockCorner n R.1.index) (3 * n), IsTrueVertex g c → c ∈ V)
-    (hVc' : ∀ c ∈ closedBall (blockCorner n R.1.index) (3 * n), IsTrueVertex g' c → c ∈ V')
-    (hVV' : ∀ c ∉ squareCorners n R.1.index, (c ∈ V ↔ c ∈ V'))
+    (hVc : ∀ c ∈ closedBall (blockCorner n R.val.index) (3 * n), IsTrueVertex g c → c ∈ V)
+    (hVc' : ∀ c ∈ closedBall (blockCorner n R.val.index) (3 * n), IsTrueVertex g' c → c ∈ V')
+    (hVV' : ∀ c ∉ squareCorners n R.val.index, (c ∈ V ↔ c ∈ V'))
     (hole patch : ℝ × ℝ → SquarePatch pos q)
     (hhole : ∀ z, (hole z).center = z ∧ (hole z).scale = holeRadius ε₀ n (D * Real.log L))
     (hpatch : ∀ z, (patch z).center = z ∧ (patch z).scale = patchRadius ν n)
@@ -292,7 +292,7 @@ theorem directRepainting_isBoundedChange {K₀ ε₀ ν a D B₀ : ℝ}
     ∃ w : OriginalCircuit
         (guideFrame pos q g (labelParty R) guidePlaceholder rank V hole hpV).system
         (guideFrame pos q g' (labelParty R) guidePlaceholder rank V' hole hpV').system,
-      w.IsBoundedChange {p | EventUses (.inl R.1) p} (2 * protocolPatchBound ε₀ ν)
+      w.IsBoundedChange {p | EventUses (.inl R.val) p} (2 * protocolPatchBound ε₀ ν)
         ((C + 1) ^ (3 * protocolPatchBound ε₀ ν) *
           (16 * protocolPatchBound ε₀ ν ^ 2 * (C + 1) ^ (6 * protocolPatchBound ε₀ ν) + 1) ^
             (2 * protocolPatchBound ε₀ ν) *

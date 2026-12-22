@@ -185,7 +185,7 @@ theorem regionBoundaryLabel_inter_p0OuterGlue {R₁ R₂ : Finset V} (q₁ q₂ 
   classical
   funext f
   rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply, p0OuterGlue,
-    ite_eq_right (fun hp0 => not_isRegionBoundaryEdge_inter_of_p0Outer (G := G) hp0 f.2)]
+    ite_eq_right (fun hp0 => not_isRegionBoundaryEdge_inter_of_p0Outer (G := G) hp0 f.property)]
 
 omit [Fintype V] in
 /-- The glued configuration agrees with `q₂` on the difference `R₂ \ R₁` boundary label. -/
@@ -195,7 +195,7 @@ theorem regionBoundaryLabel_sdiff_p0OuterGlue {R₁ R₂ : Finset V} (q₁ q₂ 
   classical
   funext f
   rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply, p0OuterGlue,
-    ite_eq_right (fun hp0 => not_isRegionBoundaryEdge_sdiff_of_p0Outer (G := G) hp0 f.2)]
+    ite_eq_right (fun hp0 => not_isRegionBoundaryEdge_sdiff_of_p0Outer (G := G) hp0 f.property)]
 
 omit [Fintype V] in
 /-- The glued configuration carries the union host label `bdry`, provided `q₁` carries it and
@@ -210,12 +210,12 @@ theorem regionBoundaryLabel_union_p0OuterGlue {R₁ R₂ : Finset V} (q₁ q₂ 
   classical
   funext f
   rw [regionBoundaryLabel_apply, p0OuterGlue]
-  by_cases hp0 : IsP0OuterEdge (G := G) R₁ R₂ f.1
+  by_cases hp0 : IsP0OuterEdge (G := G) R₁ R₂ f.val
   · rw [ite_eq_left hp0]
     have := congrFun h1 f; rwa [regionBoundaryLabel_apply] at this
   · rw [ite_eq_right hp0]
-    have hR₂edge := isRegionBoundaryEdge_R₂_of_unionBoundary_not_p0Outer (G := G) f.2 hp0
-    have hq := congrFun hR₂ ⟨f.1, hR₂edge⟩
+    have hR₂edge := isRegionBoundaryEdge_R₂_of_unionBoundary_not_p0Outer (G := G) f.property hp0
+    have hq := congrFun hR₂ ⟨f.val, hR₂edge⟩
     rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply] at hq
     rw [hq]
     have := congrFun h1 f; rwa [regionBoundaryLabel_apply] at this
@@ -248,10 +248,10 @@ theorem regionBoundaryLabel_R₂_eq_of_inter_sdiff {R₁ R₂ : Finset V} {q q' 
     regionBoundaryLabel (G := G) A R₂ q = regionBoundaryLabel (G := G) A R₂ q' := by
   funext f
   rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply]
-  rcases isRegionBoundaryEdge_inter_or_sdiff_of_R₂ (G := G) (R₁ := R₁) f.2 with he | he
-  · have := congrFun hinter ⟨f.1, he⟩; rwa [regionBoundaryLabel_apply,
+  rcases isRegionBoundaryEdge_inter_or_sdiff_of_R₂ (G := G) (R₁ := R₁) f.property with he | he
+  · have := congrFun hinter ⟨f.val, he⟩; rwa [regionBoundaryLabel_apply,
       regionBoundaryLabel_apply] at this
-  · have := congrFun hsdiff ⟨f.1, he⟩; rwa [regionBoundaryLabel_apply,
+  · have := congrFun hsdiff ⟨f.val, he⟩; rwa [regionBoundaryLabel_apply,
       regionBoundaryLabel_apply] at this
 
 /-! ### The right-geometry indicator gathers the host glue
@@ -379,7 +379,8 @@ theorem regionBoundaryLabel_union_interCrossGlue {R₁ R₂ : Finset V} (q₁ q�
   classical
   funext f
   rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply, interCrossGlue,
-    ite_eq_right (fun hc => not_isRegionBoundaryEdge_union_of_overlapCrossing (G := G) hc f.2)]
+    ite_eq_right (fun hc => not_isRegionBoundaryEdge_union_of_overlapCrossing (G :=
+      G) hc f.property)]
 
 omit [Fintype V] in
 /-- The overlap-crossing glue keeps `q₂`'s difference label. -/
@@ -389,7 +390,8 @@ theorem regionBoundaryLabel_sdiff_interCrossGlue {R₁ R₂ : Finset V} (q₁ q�
   classical
   funext f
   rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply, interCrossGlue,
-    ite_eq_right (fun hc => not_isRegionBoundaryEdge_sdiff_of_overlapCrossing (G := G) hc f.2)]
+    ite_eq_right (fun hc => not_isRegionBoundaryEdge_sdiff_of_overlapCrossing (G :=
+      G) hc f.property)]
 
 omit [Fintype V] in
 /-- The overlap-crossing glue carries the overlap label `β`, provided `q₁` carries it and
@@ -404,15 +406,15 @@ theorem regionBoundaryLabel_inter_interCrossGlue {R₁ R₂ : Finset V} (q₁ q�
   classical
   funext f
   rw [regionBoundaryLabel_apply, interCrossGlue]
-  by_cases hc : IsOverlapCrossingEdge (G := G) R₁ R₂ f.1
+  by_cases hc : IsOverlapCrossingEdge (G := G) R₁ R₂ f.val
   · rw [ite_eq_left hc]
     have := congrFun h1 f; rwa [regionBoundaryLabel_apply] at this
   · rw [ite_eq_right hc]
     -- `f` is an overlap boundary edge, not crossing, hence an `R₁` boundary edge.
-    have hR₁edge : ManyBody.IsRegionBoundaryEdge (G := G) R₁ f.1 := by
+    have hR₁edge : ManyBody.IsRegionBoundaryEdge (G := G) R₁ f.val := by
       by_contra hn
-      exact hc (isOverlapCrossingEdge_of_interBoundary_not_R₁ (G := G) f.2 hn)
-    have hq := congrFun hR₁ ⟨f.1, hR₁edge⟩
+      exact hc (isOverlapCrossingEdge_of_interBoundary_not_R₁ (G := G) f.property hn)
+    have hq := congrFun hR₁ ⟨f.val, hR₁edge⟩
     rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply] at hq
     rw [hq]
     have := congrFun h1 f; rwa [regionBoundaryLabel_apply] at this
@@ -444,10 +446,10 @@ theorem regionBoundaryLabel_R₁_eq_of_union_sdiff {R₁ R₂ : Finset V} {q q' 
     regionBoundaryLabel (G := G) A R₁ q = regionBoundaryLabel (G := G) A R₁ q' := by
   funext f
   rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply]
-  rcases isRegionBoundaryEdge_union_or_sdiff_of_R₁ (G := G) (R₂ := R₂) f.2 with he | he
-  · have := congrFun hunion ⟨f.1, he⟩; rwa [regionBoundaryLabel_apply,
+  rcases isRegionBoundaryEdge_union_or_sdiff_of_R₁ (G := G) (R₂ := R₂) f.property with he | he
+  · have := congrFun hunion ⟨f.val, he⟩; rwa [regionBoundaryLabel_apply,
       regionBoundaryLabel_apply] at this
-  · have := congrFun hsdiff ⟨f.1, he⟩; rwa [regionBoundaryLabel_apply,
+  · have := congrFun hsdiff ⟨f.val, he⟩; rwa [regionBoundaryLabel_apply,
       regionBoundaryLabel_apply] at this
 
 /-! ### The left-geometry indicator gathers the overlap glue
@@ -716,7 +718,8 @@ theorem regionBoundaryLabel_eq_iff_congr {S R : Finset V} (h : S = R) (q : Virtu
     rw [regionBoundaryLabel_apply, regionBoundaryConfigCongr_apply, ← hq, regionBoundaryLabel_apply]
   · intro hq
     funext f
-    have := congrFun hq ⟨f.1, (ManyBody.isRegionBoundaryEdge_congr (G := G) h f.1).mp f.2⟩
+    have := congrFun hq ⟨f.val, (ManyBody.isRegionBoundaryEdge_congr (G := G) h f.val).mp
+        f.property⟩
     rw [regionBoundaryLabel_apply, regionBoundaryConfigCongr_apply] at this
     rw [regionBoundaryLabel_apply, this]
 

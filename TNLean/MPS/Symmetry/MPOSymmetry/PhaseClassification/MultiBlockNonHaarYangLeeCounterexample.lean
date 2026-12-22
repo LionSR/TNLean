@@ -117,7 +117,8 @@ private theorem ylEval_ite (P : Prop) [Decidable P] (p : ℤ × ℤ) :
 theorem fibonacciFusionTable_le_one (u v t : Fin 2) : fibonacciFusionTable u v t ≤ 1 := by
   revert u v t; decide
 
-private theorem fib_sub {u v t : Fin 2} (p₁ p₂ : Fin (fibonacciFusionTable u v t)) : p₁ = p₂ :=
+/-- Fusion multiplicities of the Fibonacci table are at most one. -/
+theorem fib_sub {u v t : Fin 2} (p₁ p₂ : Fin (fibonacciFusionTable u v t)) : p₁ = p₂ :=
   Fin.ext (by have := fibonacciFusionTable_le_one u v t; omega)
 
 /-- Non-unitary Yang–Lee Fibonacci fusion `F`-symbols (`F^{τ,τ,τ}_τ = !![-φ, 1; -φ, φ]`). -/

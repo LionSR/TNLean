@@ -264,12 +264,12 @@ from `R₁ \ R₂` to `(R₁ ∪ R₂)ᶜ`) are the open legs of the final tenso
 /-- The type of `P₀`-outer boundary configurations: virtual indices on the `P₀`-outer edges (the
 union `R₁ ∪ R₂` boundary edges that are not `R₂` boundary edges). -/
 abbrev P0OuterConfig (A : Tensor G d) (R₁ R₂ : Finset V) : Type _ :=
-  (e : {e : Edge G // IsP0OuterEdge (G := G) R₁ R₂ e}) → Fin (A.bondDim e.1)
+  (e : {e : Edge G // IsP0OuterEdge (G := G) R₁ R₂ e}) → Fin (A.bondDim e.val)
 
 /-- The `P₀`-outer label read off a global virtual configuration: its virtual indices on the
 `P₀`-outer edges. -/
 def p0OuterLabel (A : Tensor G d) (R₁ R₂ : Finset V) (ζ : VirtualConfig A) :
-    P0OuterConfig A R₁ R₂ := fun f => ζ f.1
+    P0OuterConfig A R₁ R₂ := fun f => ζ f.val
 
 omit [Fintype V] [DecidableRel G.Adj] in
 /-- A `P₀`-outer edge is a boundary edge of `R₁`: one endpoint lies in `R₁ \ R₂ ⊆ R₁`, the other
@@ -286,7 +286,7 @@ theorem p0OuterLabel_eq_of_R₁ {R₁ R₂ : Finset V} {q q' : VirtualConfig A}
     (h : regionBoundaryLabel (G := G) A R₁ q = regionBoundaryLabel (G := G) A R₁ q') :
     p0OuterLabel A R₁ R₂ q = p0OuterLabel A R₁ R₂ q' := by
   funext f
-  have := congrFun h ⟨f.1, isRegionBoundaryEdge_R₁_of_p0Outer (G := G) f.2⟩
+  have := congrFun h ⟨f.val, isRegionBoundaryEdge_R₁_of_p0Outer (G := G) f.property⟩
   rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply] at this
   rw [p0OuterLabel, p0OuterLabel, this]
 
@@ -302,11 +302,11 @@ theorem regionBoundaryLabel_union_eq_of_R₂_p0Outer {R₁ R₂ : Finset V} {q q
       regionBoundaryLabel (G := G) A (R₁ ∪ R₂) q' := by
   funext f
   rw [regionBoundaryLabel_apply, regionBoundaryLabel_apply]
-  by_cases hR₂edge : ManyBody.IsRegionBoundaryEdge (G := G) R₂ f.1
-  · have := congrFun hR₂ ⟨f.1, hR₂edge⟩
+  by_cases hR₂edge : ManyBody.IsRegionBoundaryEdge (G := G) R₂ f.val
+  · have := congrFun hR₂ ⟨f.val, hR₂edge⟩
     rwa [regionBoundaryLabel_apply, regionBoundaryLabel_apply] at this
-  · have hp0 : IsP0OuterEdge (G := G) R₁ R₂ f.1 := ⟨f.2, hR₂edge⟩
-    have := congrFun hδ ⟨f.1, hp0⟩
+  · have hp0 : IsP0OuterEdge (G := G) R₁ R₂ f.val := ⟨f.property, hR₂edge⟩
+    have := congrFun hδ ⟨f.val, hp0⟩
     rwa [p0OuterLabel, p0OuterLabel] at this
 
 /-! ### The `P₀`-restriction of a host boundary configuration and the fiber coefficient
@@ -319,7 +319,7 @@ reference `δ`. -/
 sub-edges. -/
 def unionToP0Outer {R₁ R₂ : Finset V}
     (bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂)) : P0OuterConfig A R₁ R₂ :=
-  fun f => bdry ⟨f.1, f.2.1⟩
+  fun f => bdry ⟨f.val, f.property.1⟩
 
 omit [Fintype V] in
 /-- The `P₀`-outer label of a configuration is the `P₀`-restriction of its union host label. -/
@@ -656,7 +656,7 @@ theorem exists_regionBoundaryLabel_union_eq {R₁ R₂ : Finset V}
   refine ⟨fun e => if h : ManyBody.IsRegionBoundaryEdge (G := G) (R₁ ∪ R₂) e then bdry ⟨e, h⟩
     else ⟨0, hpos e⟩, ?_⟩
   funext f
-  rw [regionBoundaryLabel_apply, dite_eq_left f.2]
+  rw [regionBoundaryLabel_apply, dite_eq_left f.property]
 
 open scoped Classical in
 /-- **The overlapping union-of-injective-regions lemma.** For two finite regions `R₁`, `R₂` whose

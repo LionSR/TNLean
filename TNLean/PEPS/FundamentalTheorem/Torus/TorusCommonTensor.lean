@@ -63,7 +63,7 @@ theorem exists_torus_uniform_edge_representation
   let Xi := (r : Bool) → Bool → Fin (n r)
   let F : Matrix (Fin d) Xi ℂ := fun σ x => A.component 0 (E 0 x) σ
   obtain ⟨K, hK⟩ := exists_torus_common_local_orbit_incident hInj hTI
-  let M := fun p ie => (K p ie : Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ)
+  let M := fun p ie => (K p ie : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
   let R : (TorusVertex width height → Xi) → ℂ := fun x =>
     independentLegEdgeCoefficient A M (fun p => E p (x p))
   have hlocal (p : TorusVertex width height) (η : LocalVirtualConfig A p) (σ : Fin d) :
@@ -250,8 +250,8 @@ theorem stateCoeff_torusFourLegTensor_uniformBondAbsorption
   let E := torusFourLegConfigEquiv A hU
   let P := torusUniformBondLegKernel A Q
   let K := torusIncidentKernelOfFourLeg A hU P
-  let M := fun p ie => (K p ie : Matrix (Fin (A.bondDim ie.1))
-    (Fin (A.bondDim ie.1)) ℂ)
+  let M := fun p ie => (K p ie : Matrix (Fin (A.bondDim ie.val))
+    (Fin (A.bondDim ie.val)) ℂ)
   let B := torusFourLegTensor A hU (fourLegKernelApply A P F)
   let R4 : (TorusVertex width height → Xi4) → ℂ := fun x =>
     independentLegEdgeCoefficient A M (fun p => E p (x p))

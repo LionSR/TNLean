@@ -88,8 +88,8 @@ theorem regionTransferRealizes_of_isIncidentMatrixForm (A B : Tensor G d) (R : F
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hAB : SameState A B) (hA : IsVertexInjective A) (hB : IsVertexInjective B)
     (hposA : ∀ e : Edge G, 0 < A.bondDim e) (hposB : ∀ e : Edge G, 0 < B.bondDim e)
-    (hIncForm : ∀ M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
-      ∃ P : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
+    (hIncForm : ∀ M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
+      ∃ P : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
         localVirtualOpOfPhysicalOpAt B hvB
             (regionInsertionOp (G := G) A R f hvA M.transpose) =
           localIncidentMatrixOp B (regionBoundaryEdgeInIncident (G := G) R f) P) :
@@ -125,8 +125,8 @@ def RegionResonateReconcile (A B : Tensor G d) (R : Finset V)
     (hvA : LinearIndependent ℂ (A.component (regionBoundaryEdgeInVertex (G := G) R f)))
     (hvB : LinearIndependent ℂ (B.component (regionBoundaryEdgeInVertex (G := G) R f))) :
     Prop :=
-  ∀ M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
-    ∃ P : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ,
+  ∀ M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
+    ∃ P : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
       localVirtualOpOfPhysicalOpAt B hvB
           (regionInsertionOp (G := G) A R f hvA M.transpose) =
         localIncidentMatrixOp B (regionBoundaryEdgeInIncident (G := G) R f) P
@@ -204,15 +204,15 @@ theorem exists_regionEdgeGauge_of_reconcile (A B : Tensor G d) (R : Finset V)
     (hDim : A.bondDim = B.bondDim)
     (hrecAB : RegionResonateReconcile (G := G) A B R f hvA hvB)
     (hrecBA : RegionResonateReconcile (G := G) B A R f hvB hvA) :
-    ∃ hEdge : A.bondDim f.1 = B.bondDim f.1,
-      ∃ Z : GL (Fin (B.bondDim f.1)) ℂ,
-        ∀ M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ,
+    ∃ hEdge : A.bondDim f.val = B.bondDim f.val,
+      ∃ Z : GL (Fin (B.bondDim f.val)) ℂ,
+        ∀ M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
           (regionInsertionTransfer_of_reconcile A B R f hvA hvB hAB hA hB hRB hCB
               hposA hposB hDim hrecAB hrecBA).fwd M =
-            (Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+            (Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
               Matrix.reindexAlgEquiv ℂ ℂ (finCongr hEdge) M *
-              ((Z⁻¹ : GL (Fin (B.bondDim f.1)) ℂ) :
-                Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) :=
+              ((Z⁻¹ : GL (Fin (B.bondDim f.val)) ℂ) :
+                Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) :=
   exists_regionEdgeGauge_of_transfer A B R f
     (regionInsertionTransfer_of_reconcile A B R f hvA hvB hAB hA hB hRB hCB
       hposA hposB hDim hrecAB hrecBA)

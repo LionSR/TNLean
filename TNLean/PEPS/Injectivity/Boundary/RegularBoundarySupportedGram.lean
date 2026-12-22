@@ -63,7 +63,7 @@ theorem regularBoundarySupportEmbedding_mem_invariants (n : ℕ)
     (x : (Fin n → G) → ℂ) :
     regularBoundarySupportEmbedding (G := G) n x ∈
       (regularBoundaryRepresentation (G := G) (n + 1)).invariants := by
-  exact Submodule.smul_mem _ _ ((regularBoundaryInvariantsEquiv n).symm x).2
+  exact Submodule.smul_mem _ _ ((regularBoundaryInvariantsEquiv n).symm x).property
 
 /-- The normalized orbit embedding is isometric for the usual boundary
 inner products. Source: SCP10, normalized orbit sums in Theorem 6.9,
@@ -74,7 +74,7 @@ theorem regularBoundarySupportEmbedding_conjTranspose_mul (n : ℕ) :
   let c : ℂ := (Real.sqrt (Fintype.card G : ℝ) : ℂ)⁻¹
   have hcol (r : Fin n → G) :
       (fun a => LinearMap.toMatrix' (regularBoundarySupportEmbedding (G := G) n) a r) =
-        c • (regularBoundaryOrbitBasis n r).1 := by
+        c • (regularBoundaryOrbitBasis n r).val := by
     funext a
     simp [regularBoundarySupportEmbedding, regularBoundaryOrbitBasis, c,
       LinearMap.toMatrix'_apply, Pi.basisFun_apply]
@@ -131,7 +131,7 @@ theorem IsGInjective.injective_regularBoundaryRestrictedMap (n : ℕ)
   have hc : (Real.sqrt (Fintype.card G : ℝ) : ℂ)⁻¹ ≠ 0 :=
     inv_ne_zero (Complex.ofReal_ne_zero.mpr
       (Real.sqrt_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)).ne')
-  have hzero : ((regularBoundaryInvariantsEquiv n).symm x).1 = 0 :=
+  have hzero : ((regularBoundaryInvariantsEquiv n).symm x).val = 0 :=
     (smul_eq_zero.mp hz).resolve_left hc
   apply (regularBoundaryInvariantsEquiv n).symm.injective
   apply Subtype.ext
@@ -200,7 +200,7 @@ theorem IsGInjective.regularBoundarySupportedGram_posDef (n : ℕ)
       regularBoundaryRestrictedMap n T := by
     funext x
     change Matrix.toLin' (LinearMap.toMatrix' (regularBoundaryRestrictedMap n T)) x = _
-    rw [Matrix.toLin'_toMatrix']
+    rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
   rw [hact]
   exact hT.injective_regularBoundaryRestrictedMap n
 
