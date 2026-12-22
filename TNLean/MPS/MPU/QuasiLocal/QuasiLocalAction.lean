@@ -67,6 +67,18 @@ bare-MPU statement through the existing reduced representative; see
 
 namespace SpinChain
 
+/-- Two isometries of the quasi-local algebra which agree on local observables are equal. -/
+private theorem eq_of_isometry_of_eq_on_local {d : ℕ} [NeZero d]
+    {f g : QuasiLocalAlgebra (Fin d) → QuasiLocalAlgebra (Fin d)} (hf : Isometry f)
+    (hg : Isometry g) (hlocal : ∀ (Λ : Finset ℤ) (A : LocalAlgebra (Fin d) Λ),
+      f (quasiLocalObservable (Fin d) Λ A) = g (quasiLocalObservable (Fin d) Λ A))
+    (X : QuasiLocalAlgebra (Fin d)) : f X = g X := by
+  induction X using UniformSpace.Completion.induction_on with
+  | hp => exact isClosed_eq hf.continuous hg.continuous
+  | ih A =>
+      induction A using DirectLimit.induction with
+      | _ Λ A => exact hlocal Λ A
+
 private theorem leftInverse_of_finiteChainConjugation
     {d D₁ D₂ ℓ₁ r₁ ℓ₂ r₂ : ℕ} [NeZero d]
     {U : MPOTensor d D₁} {V : MPOTensor d D₂}
@@ -115,15 +127,8 @@ private theorem leftInverse_of_finiteChainConjugation
       rw [quasiLocalObservable_localInclusion, hB]
       exact hUeval
     rw [← hB, hVeval, hmatrix, hfinite, quasiLocalObservable_localInclusion]
-  intro X
-  induction X using UniformSpace.Completion.induction_on with
-  | hp =>
-      have h := (bufferedMPUQuasiLocalAction_isometry hV l hl T).continuous.comp
-        (bufferedMPUQuasiLocalAction_isometry hU k hk S).continuous
-      exact isClosed_eq h continuous_id
-  | ih A =>
-      induction A using DirectLimit.induction with
-      | _ Λ A => exact hlocal Λ A
+  exact eq_of_isometry_of_eq_on_local ((bufferedMPUQuasiLocalAction_isometry hV l hl T).comp
+    (bufferedMPUQuasiLocalAction_isometry hU k hk S)) isometry_id hlocal
 
 
 /-- A canonical-form-II MPU determines an actual quasi-local QCA with
@@ -262,6 +267,10 @@ noncomputable def mpuQuasiLocalEquiv {d D : ℕ} [NeZero d] {U : MPOTensor d D}
     (hU : MPOTensor.IsMPU U) : QuasiLocalAlgebra (Fin d) ≃⋆ₐ[ℂ] QuasiLocalAlgebra (Fin d) :=
   Classical.choose (exists_isQCA_of_isMPU hU)
 
+private theorem isometry_mpuQuasiLocalEquiv {d D : ℕ} [NeZero d] {U : MPOTensor d D}
+    (hU : MPOTensor.IsMPU U) : Isometry (mpuQuasiLocalEquiv hU) :=
+  StarAlgEquiv.isometry (mpuQuasiLocalEquiv hU)
+
 /-- The constructed quasi-local MPU action is a QCA, with covariance
 and finite propagation derived from the actual tensor.
 Source: arXiv:1703.09188, Appendix line 2298 and eq:appendix-1. -/
@@ -323,14 +332,8 @@ theorem mpuQuasiLocalEquiv_apply_eq_bufferedMPUQuasiLocalAction
       exact hbuffer x (Finset.mem_union_left Γ hx)
     exact (mpuQuasiLocalEquiv_finiteChainConjugation hU Λ b N hN hΛ hfull A).trans
       (bufferedMPUQuasiLocalAction_finiteChainConjugation hU k hk S Λ b N hN hΛ hb A).symm
-  induction X using UniformSpace.Completion.induction_on with
-  | hp =>
-      have h₁ := (StarAlgEquiv.isometry (mpuQuasiLocalEquiv hU)).continuous
-      have h₂ := (bufferedMPUQuasiLocalAction_isometry hU k hk S).continuous
-      exact isClosed_eq h₁ h₂
-  | ih A =>
-      induction A using DirectLimit.induction with
-      | _ Λ A => exact hlocal Λ A
+  exact eq_of_isometry_of_eq_on_local (isometry_mpuQuasiLocalEquiv hU)
+    (bufferedMPUQuasiLocalAction_isometry hU k hk S) hlocal X
 
 end SpinChain
 
@@ -374,14 +377,8 @@ theorem mpuQuasiLocalEquiv_eq_of_mpo_eq
     simp only [finiteChainConjugation_apply, hmatrix]
   apply DFunLike.ext
   intro X
-  induction X using UniformSpace.Completion.induction_on with
-  | hp =>
-      have h₁ := (StarAlgEquiv.isometry (mpuQuasiLocalEquiv hU)).continuous
-      have h₂ := (StarAlgEquiv.isometry (mpuQuasiLocalEquiv hV)).continuous
-      exact isClosed_eq h₁ h₂
-  | ih A =>
-      induction A using DirectLimit.induction with
-      | _ Λ A => exact hlocal Λ A
+  exact eq_of_isometry_of_eq_on_local (isometry_mpuQuasiLocalEquiv hU)
+    (isometry_mpuQuasiLocalEquiv hV) hlocal X
 
 /-- Any supplied standard form of a positive block gives the actual named
 MPU automorphism, as an equality of star-algebra equivalences.
