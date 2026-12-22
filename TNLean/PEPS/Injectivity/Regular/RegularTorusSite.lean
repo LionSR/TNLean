@@ -282,8 +282,8 @@ theorem isSemiRegular_leftRegularMatrix :
       (Matrix.toLinAlgEquiv'.toMonoidHom.comp (leftRegularMatrix G)) :=
   Representation.isSemiRegular_leftRegular.of_equiv leftRegularMatrixEquiv
 
-/-- Irreducibility is invariant under equivalence of representations. -/
 omit [Fintype G] [DecidableEq G] in
+/-- Irreducibility is invariant under equivalence of representations. -/
 theorem irreducible_equiv {V W : Type*} [AddCommGroup V] [Module ℂ V]
     [AddCommGroup W] [Module ℂ W] {ρ : Representation ℂ G V} {σ : Representation ℂ G W}
     (e : ρ.Equiv σ) : ρ.IsIrreducible ↔ σ.IsIrreducible := by
