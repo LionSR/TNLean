@@ -289,9 +289,6 @@ unknown GitHub mergeability is not evidence of a conflict. Green CI and
 `status: needs-review` are not claims of mathematical completeness or merge
 readiness. Review findings can coexist with missing or failing CI.
 
-Operational `auto-fix-*` labels are separate PR controls; do not apply them to
-issues as ordinary triage labels. See [CI automation](ci-automation.md).
-
 ### Standard GitHub labels
 
 `bug`, `enhancement`, `good first issue`, `help wanted`, `question`,
@@ -447,18 +444,9 @@ the new mathematical name.
 
 ## 7. CI & Automation
 
-The following workflows run automatically:
-
-| Workflow | Trigger | What it does |
-|----------|---------|-------------|
-| **Lean CI** (`pr-ci.yml`, `build` job) | PRs touching `.lean`/`lakefile.toml`/`lean-toolchain` | Builds and strictly elaborates the changed modules within a time budget, runs the style linter; no root `lake build` |
-| **Nightly CI** (`nightly.yml`) | Nightly on `main` (19:23 UTC), manual | Root `lake build`, compiled declaration checks, whole-repository policies, and the blueprint build (`blueprint.yml`: print volumes, web pages, diagram and browser tests, site publication) |
-| **Nightly Fix** (`nightly-fix.yml`) | After a failed Nightly CI run | Lets the agent repair a failed run on the `nightly-fix` branch, verifies the repair with Nightly CI, and leaves a pull request for review |
-| **PR Review** (`pr-review.yml`) | After a successful PR CI run | Automated review for sorrys, Mathlib style, type safety, performance, modularity, documentation, plus blueprint/prose review |
-| **Issue Automation** (`issue-automation.yml`) | Issue opened/labeled/closed/reopened; PR opened/merged | Classifies new issues, posts Mathlib scouting reports, keeps tracking issues current (progress comments, sub-issue counts, `all-resolved` label — deterministic, no model), and scans merged PRs for follow-ups (deferred review feedback, new `sorry` markers, missing blueprint tags), filing them with the `follow-up` label |
-| **Blueprint Lint** (`pr-ci.yml`, `blueprint` job) | PRs touching blueprint or Lean files | Lints picture and LaTeX sources and checks the declaration tags against the Lean sources; compiles no TeX |
-| **Lean Module Policy** (`pr-ci.yml`, `file-length` job) | PRs touching Lean policy paths; nightly on `main` | Blocks ordinary files above 1000 lines; validates exact import-only aggregator exemptions |
-| **Import Completeness** (`pr-ci.yml`, `file-length` job) | PRs touching TNLean sources or generator files; nightly on `main` | Tests the import-aggregator generator and checks that the generated aggregators are current |
+[CI and automation](ci-automation.md) lists the workflows and what a pull request
+does and does not check. Run the source policies locally with
+`scripts/check_policies.sh`.
 
 ### Generated import aggregators
 
@@ -468,12 +456,10 @@ module, run:
 
 ```bash
 python3 scripts/generate_import_aggregators.py
-python3 scripts/generate_import_aggregators.py --check
 ```
 
-The first command updates the hierarchy. The second is the same deterministic
-completeness check enforced by CI. `TNLean/Archive/` remains outside the
-production manifest; see `docs/import_structure.md` for details.
+`TNLean/Archive/` remains outside the production manifest; see
+`docs/import_structure.md` for details.
 
 ### Splitting large Lean modules
 
@@ -488,14 +474,11 @@ role. Instead:
 4. if callers need one import, provide a concept-named import-only aggregator.
 
 Numerals intrinsic to a mathematical object (such as `ZMod2`) or to an
-explicitly cited source result are fine. Import-only aggregators can exceed the
-line cap only when their exact path is passed to the size checker; the checker
-validates that uncommented content contains imports and nothing else.
+explicitly cited source result are fine.
 
-### What CI checks before merge
+### Before merge
 
-- `lake build TNLean` must succeed (no type errors, no broken imports).
+- PR CI passes. It builds only the changed modules, so build the library locally
+  before merging a change to a widely imported one.
 - No new `sorry` without explicit justification.
-- Blueprint labels must resolve (no broken `\ref` or `\label`).
-- Claude Code Review should not flag critical issues (proof correctness,
-  type safety).
+- Every review comment is addressed; see [pr_review_management.md](pr_review_management.md).

@@ -1,6 +1,6 @@
 ---
 name: find-simplification
-description: 'TNLean addendum to the texra-lean-skills `find-simplification` skill; load both when finding simplification candidates in TNLean and recording them as proof-debt ledger entries, `proof-debt` issues, or dated audit notes. Supplies the repository context the plugin skill asks for: the debt records, settled surfaces, known concentrations, QICLean shadows, and the validation commands.'
+description: 'TNLean addendum to the texra-lean-skills `find-simplification` skill; load both when finding simplification candidates in TNLean and recording them as `proof-debt` issues or dated audit notes. Supplies the repository context the plugin skill asks for: the debt records, settled surfaces, known concentrations, QICLean shadows, and the validation commands.'
 ---
 
 # Finding Simplifications In TNLean
@@ -12,17 +12,11 @@ consumer counting and its grep pitfalls, blueprint-first ranking, proof by
 build, the reject list, and recording. Load it first. This file supplies only
 what that skill tells you to look up in the project.
 
-The tournament workflows (`proof-debt-tournament`, `proof-shrink-tournament`)
-are the mass survey; this skill is the hand-driven version for a targeted
-directory, a PR review, or a weekly audit slice. `lean-simplifier` executes a
-cleanup once the candidate is chosen.
+`lean-simplifier` executes a cleanup once the candidate is chosen.
 
 ## Project context to read first
 
-- `docs/proof_debt.md` (the loop rules, the category table, "Deletion outranks
-  abstraction") and the open sections of `docs/proof_debt_ledger.md`. A
-  candidate that duplicates an open `D<n>`/`S<n>` entry is an evidence update
-  to that entry, not a find.
+- `docs/proof_debt.md`: the category table, the rules and the standing notes.
 - `CLAUDE.md` §"Degenerate readings are conventions, not gaps" and
   §"Faithfulness rule". They decide two recurring calls: degenerate-case
   apparatus is deletable by policy; a stricter-hypothesis theorem sitting
@@ -40,7 +34,8 @@ cleanup once the candidate is chosen.
   already deleted, retained on purpose, or deferred to a tracked issue (e.g.
   #7135). Check them for the *module path*, not only the declaration.
 - `is:issue label:proof-debt` and `label:cleanup`, open *and* closed, plus the
-  tracking issue (#4529).
+  tracking issue (#4529). A candidate that an open issue already covers is an
+  evidence update to that issue, not a find.
 
 ## Settled surfaces
 
@@ -62,20 +57,17 @@ seam is not.
   target unless the user asks.
 - Blueprint-cited declarations under `blueprint/src/`, until the entry is
   redirected to the survivor in the same PR.
-- The `lakefile.toml` lean options and the CI file policy
-  `scripts/check_oversized_lean_files.py`. Making a file *pass* it is
-  welcome; loosening it is not. The script stays repository-local; the
-  plugin's `assets/` carries a generalized form for other projects, not a copy
-  to keep in sync.
+- The `lakefile.toml` lean options and the source policies of
+  `scripts/check_policies.sh`.
 
 ## Where the shapes live here
 
 Read the newest note in `docs/audits/` for your area **before** using this
-list. The counts are snapshots from past tournaments and the tree is swept
+list. The counts are snapshots from past surveys and the tree is swept
 often; a post-cleanup note names both the classes just removed and the ones
 deliberately deferred.
 
-- Zero-reference declarations: ledger entry S2 recorded ~185 across ~103 files
+- Zero-reference declarations: a survey recorded ~185 across ~103 files
   as of 2026-07-20, since heavily swept. Files imported only by the generated
   aggregator are the file-level version.
 - Pass-throughs: deletable without an alias under the §Style exception above.
@@ -92,7 +84,7 @@ deliberately deferred.
 - Degenerate-case apparatus: delete the scaffolding, after checking that the
   definition actually forces the convention (a positivity field on one index
   says nothing about a triple).
-- Mirrors: ledger entry D10 records 84 exact vertical↔horizontal rename pairs
+- Mirrors: a survey recorded 84 exact vertical↔horizontal rename pairs
   among PEPS top-level declarations; the left/right and blue/complement
   families are separate, uncounted. TNLean-local transport lives in
   `PEPS/IsoTransport.lean`; matrix-level transport (`Matrix.reindex_mul_reindex`
@@ -105,7 +97,7 @@ deliberately deferred.
   `foo_c1_pgvwc07_of_dualFixedPoint`), which are file-invisible and found by
   searching for suffix ladders rather than digits.
 - Superseded routes: the retired ch23 route's never-instantiated
-  `SameStateBridgeHyp` (ledger entry S5) is the precedent for a hypothesis
+  `SameStateBridgeHyp` is the precedent for a hypothesis
   that condemns its whole route.
 - Inline re-derivations (`Matrix.mul_assoc` shuffles, `Finset.sum` reindexing,
   `Fin` case splits): the candidate is the missing lemma; tactic-shaped
@@ -129,8 +121,7 @@ deliberately deferred.
 - `blueprint/src/chapter/`: `\lean{}` tags pointing at a wrapper rather than
   the theorem, and `\notready` nodes beside a `\leanok` twin.
 
-Rank by `python3 scripts/reports/loc_report.py` (size) and by build cost:
-run the canonical build command from `CLAUDE.md` (`scripts/lake_build_locked.sh`
+Rank by size and by build cost: run the canonical build command from `CLAUDE.md` (`scripts/lake_build_locked.sh`
 on macOS, or cache-fetch plus `lake build` on Linux) piped to `tee /tmp/build.log`,
 then run `python3 scripts/lake_build_hotspots.py /tmp/build.log`.
 
@@ -148,7 +139,7 @@ then run `python3 scripts/lake_build_hotspots.py /tmp/build.log`.
 
 ## Validation and PR hygiene
 
-- Record-only work (ledger, issue, audit note): `git diff --check` and the
+- Record-only work (issue, audit note): `git diff --check` and the
   prose rules of the lean-conventions skill.
 - Build only through the canonical build commands in `CLAUDE.md`: on macOS,
   route through `scripts/lake_build_locked.sh`; on Linux, fetch and verify the
@@ -158,12 +149,8 @@ then run `python3 scripts/lake_build_hotspots.py /tmp/build.log`.
   after a `\lean{}` redirect; without the fetch the check fails for missing
   setup and that reads like a clean "no tag" verdict.
 - A Lean docstring cites the mathematics, never an issue number.
-- Records: ledger entries in `docs/proof_debt_ledger.md` use the entry format
-  of `docs/proof_debt.md` (status, verified evidence, remediation, first PR),
-  in rank order, with a `proof-debt` issue as a sub-issue of #4529; issues
-  take plain mathematical titles; audit notes go to
-  `docs/audits/yyyy-mm-dd_<topic>.md`.
+- Records: a `proof-debt` issue, sub-issue of #4529, with a plain mathematical
+  title and checked evidence; audit notes go to `docs/audits/yyyy-mm-dd_<topic>.md`.
 - A simplification PR is titled `refactor(scope):` and its body states the net
-  line delta (`docs/proof_debt.md` §shrink rhythm) and the ledger entry or
-  issue it burns down. A removed name whose old spelling encoded banned
+  line delta and the issue it closes. A removed name whose old spelling encoded banned
   terminology gets no deprecation alias; say so in the body.

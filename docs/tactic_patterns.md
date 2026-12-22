@@ -1,16 +1,16 @@
-# Tactic Pattern Ledger
+# Repeated proof patterns: the list
 
-Living registry of repeated proof patterns, maintained under the process in
-[`docs/tactic_development.md`](tactic_development.md). Agents and contributors:
-**consult the promoted section before writing proofs; append candidates when
-you meet repetition; promote when the criteria are met.**
+The repeated proof patterns of the library: the ones that a shared lemma, simp set or tactic
+now replaces, and the open candidates. [`shared_lemmas.md`](shared_lemmas.md) is the short
+index by use; [`tactic_development.md`](tactic_development.md) says when to abstract a
+pattern and how.
 
 Entry format:
 
 ```markdown
 ### <short-name> — <status>
 - **Pattern:** the repeated tactic block (fenced code)
-- **Seen:** N occurrences (representative `file:line` list, or scanner output date)
+- **Seen:** N occurrences (representative `file:line` list)
 - **Abstraction:** the promoted declaration, or the proposed one for candidates
 - **Notes:** goal shape, caveats, line delta after refactor
 ```
@@ -185,7 +185,7 @@ candidates are listed.
 - **Seen:** `MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedEndpointEdgeFactors.lean`,
   `MixedEndpointEmbedding.lean`, `MixedEndpointSwap.lean`,
   `MPS/MPU/Circuit/Merging/SingleSiteCircuit.lean` and the former `Circuit/ZeroRegisterConjunction.lean`,
-  now QICLean's `Circuit/Protocol/ZeroRegister/Conjunction.lean` (five copies, found by `scripts/audit/tactic_pattern_scan.py` over the MPO-symmetry modules).
+  now QICLean's `Circuit/Protocol/ZeroRegister/Conjunction.lean` (five copies).
 - **Pattern:**
   ```lean
   intro h
@@ -4910,9 +4910,6 @@ currently one occurrence, so no general declaration is warranted.
   `(∑ j, (∑ m, X m ⊗ Y m j).submatrix e e ⊗ Z j)` is the `mulTensorAssocEquiv`-reindex of
   `∑ m, X m ⊗ (∑ j, Y m j ⊗ Z j).submatrix e e`, for arbitrary families of matrices.
 
-Seeded from `scripts/audit/tactic_pattern_scan.py` (2026-07-18 scan; re-run for
-current counts and full location lists).
-
 ### ambient left-canonical normalization from a unique full-support MPU block — candidate
 - **Pattern:** from the shifted transfer-trace identity, obtain the sole
   canonical-form-II block and its unit-modulus weight; use full support to make
@@ -5560,7 +5557,7 @@ spectral split → block extraction → MPV calculation → strict bounds
   `leftAct_leftEndpoint_eq_zero`, `rightAct_rightEndpoint` and
   `rightAct_rightEndpoint_eq_zero`
   (`TNLean/MPS/FundamentalTheorem/OperatorGroup/DomainWallString.lean`, lines 163, 186, 207 and 227;
-  reported by `scripts/audit/tactic_pattern_scan.py`, recorded 2026-09-27).
+  recorded 2026-09-27).
 - **Abstraction (proposed):** a lemma rewriting
   `∑ c, (∑ α, ∑ β, x α β * Â c α β) * y c` as `∑ α, ∑ β, x α β * ∑ c, Â c α β * y c`, or
   one endpoint lemma parametrized by the value of the pairing, from which the four

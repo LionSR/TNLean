@@ -1,61 +1,19 @@
-# Tactic Self-Improvement Loop
+# Repeated proof patterns
 
-This document defines the process by which repeated proof patterns are
-detected, recorded, and promoted into reusable lemmas, simp sets, and custom
-tactics. The goal is that **proof text grows sublinearly with the mathematical
-content**: a pattern paid for once should never be paid for a fourth time.
+A pattern paid for three times is stated once, not copied a fourth time. The shared lemmas,
+simp sets and tactics that came out of this are listed in
+[`shared_lemmas.md`](shared_lemmas.md), by when to use them, and in
+[`tactic_patterns.md`](tactic_patterns.md), with the pattern each one replaces and the
+candidates still open. MPS-specific tactics (`mpv_ext`, `transfer_simp`) live in
+`TNLean/MPS/Tensor/Tactic.lean`, general ones in `TNLean/Tactic/`.
 
-The process has two artifacts:
-
-- **This document** — the process rules (stable).
-- [`docs/tactic_patterns.md`](tactic_patterns.md) — the *pattern ledger*, a
-  living registry of observed patterns and their status (updated continuously).
-
-Promoted tactics live in the source tree:
-
-- `TNLean/MPS/Tensor/Tactic.lean` — MPS/channel/overlap-specific simp sets and
-  tactic macros (`mpv_ext`, `transfer_simp`).
-- `TNLean/Tactic/` — cross-cutting tactics not tied to MPS (create the
-  directory when the first such tactic is promoted).
-
-## The loop
-
-Every proof-writing session (closing a `sorry`, adding a theorem, refactoring
-a proof) follows this loop:
-
-1. **Consult** — before writing a proof, skim the ledger's *promoted* section
-   and use existing tactics/simp sets where they apply. Writing out by hand a
-   pattern that already has a promoted tactic is a review-blocking style issue.
-2. **Detect** — while writing, notice when you copy-paste or re-derive a
-   tactic block you have seen before. Periodically (and in any PR that touches
-   many proofs) run the scanner:
-
-   ```bash
-   python3 scripts/audit/tactic_pattern_scan.py                 # default report
-   python3 scripts/audit/tactic_pattern_scan.py --min-count 5   # stricter
-   ```
-
-3. **Record** — add newly noticed repetition to the ledger as a *candidate*
-   entry (see the entry format in `docs/tactic_patterns.md`). Recording is
-   cheap and requires no design decision; do it in the same PR.
-4. **Promote** — when a candidate meets the promotion criteria below, implement
-   the abstraction, mark the ledger entry *promoted*, and link the declaration.
-5. **Refactor** — rewrite the call sites the scanner found to use the
-   abstraction, in the same PR as the promotion or an immediately-following
-   `refactor(...)` PR. Record the net line delta in the ledger entry.
-6. **Retire** — if a promoted tactic loses all call sites (e.g. the underlying
-   API changed), mark it *retired* in the ledger and deprecate or delete it.
-
-## Promotion criteria
-
-Promote a candidate when **either**:
-
-- it occurs **>= 3 times across >= 2 files** (rule of three), or
-- it is **>= 5 lines and occurs >= 2 times** with more occurrences clearly
-  coming (e.g. an in-progress multi-file development).
-
-Below these thresholds, leave the entry as a candidate — premature
-abstraction is its own maintenance cost.
+- Look there before writing out a proof block by hand.
+- Abstract a pattern once it occurs three times in at least two files, or twice when it is
+  five lines or longer and more uses are clearly coming. Below that, leave it: a premature
+  abstraction has its own cost.
+- Rewrite the known call sites in the same change, without changing theorem statements, and
+  add the result to both lists.
+- Delete an abstraction that has lost its call sites.
 
 ## Choosing the abstraction
 
@@ -147,28 +105,3 @@ These extend the design notes in `TNLean/MPS/Tensor/Tactic.lean`:
   `attribute [mps_foo] lemma_name` next to the lemma (or `@[mps_foo]` at the
   declaration), and the set's registration docstring lists its intended
   normal form.
-
-## Scanner notes
-
-`scripts/audit/tactic_pattern_scan.py` is a heuristic line-based n-gram scanner,
-not a Lean parser:
-
-- It only sees lines starting with a known tactic keyword; extend its
-  `TACTIC_HEADS` list when a promoted tactic introduces a new head symbol
-  (e.g. `mpv_ext` is already listed).
-- It excludes `Archive/` and `Scratch/`.
-- Its ranking weight is `lines x occurrences` — an estimate of removable
-  lines, not a proof of semantic equivalence. Always confirm that the
-  occurrences really are the same pattern (same goal shape, not just the
-  same text) before promoting.
-- It is a reporting tool, not a lint gate: it never fails CI.
-
-## Interaction with other rules
-
-- Promotion refactors are `refactor(scope):` PRs (`docs/CONTRIBUTING.md`)
-  and must not change theorem statements — only proof text.
-- A promotion PR must keep `lake build` clean; there is no
-  paper-realignment relaxation here since statements are untouched.
-- Ledger updates (`docs/tactic_patterns.md`) do not require blueprint
-  changes; the ledger is engineering metadata, not mathematics, and the
-  prose rules of the skill's prose_style reference do not apply to it.

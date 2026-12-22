@@ -218,71 +218,26 @@ the pin and deletes what was replaced, with no copy and no alias left behind.
 `TNLean/Circuit` and `TNLean/QCA` to these layers (the party and Hamiltonian
 layers have no TNLean modules since `TNLean/Lattice` was deleted) and rejects an import
 that points upward or sideways. Imports are read with comments removed, and an
-imported aggregator counts as everything it re-exports. It runs in the module-policy job of
-`pr-ci.yml`. Its `UPWARD_IMPORTS` set lists recorded violations and may only shrink; CI
-compares the set with its value at the base revision, so a new violation
-cannot be admitted by recording it. The 17 imports recorded when the check was
-introduced were repaired by step 0.3, and the set is empty:
-
-- nine site and dynamics modules imported `Circuit/LocalCircuit` for
-  `supportedOperators`, which was defined in `Circuit/SupportedOperators` and
-  was replaced by QICLean's `ManyBody.supportedOperators` in follow-up F12;
-- four modules of the Sites and Hamiltonian layers imported gate modules for
-  `siteOp`, `ctrlProj` and local permutations, now QICLean's `ManyBody.placeAt`
-  (`Sites/PlaceAlong`) and `QuantumCircuit.ctrlProj` (`Circuit/Core/SiteControlled`),
-  and TNLean's `Circuit/SitePermutation`;
-- `SupportedGroundSpace` imported `Channel/Layer` for one trace identity of
-  product operators, now in `Circuit/SupportedOperators`;
-- `SiteExpectationOrder` imported `LiebRobinson/CommutatorRecursion` for one
-  lemma on the Heisenberg evolution, now stated beside its definition;
-  `ProjectedRelativeEvolution`, `DisjointRelativeEvolution` and
-  `SupportedGaussianIntegral`, which state results about that evolution, were
-  dynamics modules; they and `Circuit/LiebRobinson` are now QICLean's
-  `ManyBody/Dynamics` (tracker #10718); the one TNLean dynamics module left by
-  that move, `Circuit/SiteExpectationGraphLocalization`, was deleted with
-  `siteExpectation` in follow-up F12;
-- two modules of `Lattice/Sheet` imported `RegionSplit` and `RegionalSwap`,
-  site notions that were kept among the Hamiltonian modules and are now
-  modules of `TNLean/Circuit`.
+imported aggregator counts as everything it re-exports. It runs in
+CI through `scripts/check_policies.sh`. There is no list of
+exceptions: the imports recorded when the check was introduced have been repaired.
 
 Inside a directory listed in `SUBDIRECTORY_ORDERS`, in the same script, the
 subdirectories are ordered as well: a module imports only modules of its own or of an
-earlier subdirectory, and an import of a later one counts as a violation in
-`UPWARD_IMPORTS`. The orders of `QCA`, of `PEPS/AreaLaw` and of its seven parent
+earlier subdirectory. The orders of `QCA`, of `PEPS/AreaLaw` and of its seven parent
 directories are described in `docs/library_layers.md`; a subdirectory missing from
-its order fails. An entry recorded at the base revision whose modules Git reports as
-moved is compared under their new names, so moving a module does not count as
-adding an entry.
+its order fails.
 
-Three further ratchets of the same kind cover every module of TNLean, not only
-the layers above. Each records what the tree has now in a set that may only
-shrink, compared with the base revision in the same way: a new entry fails,
-and an entry that no longer holds must be removed in the change that repairs
-it.
+Two further rules cover every module of TNLean, not only the layers above:
 
-- `MUTUAL_LAYER_DIRECTORIES`, in the same script, lists the pairs of directories
-  that import each other, with directories taken at depth two below
-  `TNLean/MPS` and `TNLean/PEPS` and at depth one elsewhere. It recorded 59
-  pairs when introduced, such as `MPS/MPDO` and `MPS/ParentHamiltonian`. A
-  new import that makes two directories depend on each other fails, so the
-  directories that are layers today stay layers.
-- `EXAMPLES_IMPORTS`, in the same script, lists the imports of a module inside
-  an `Examples` directory by a module outside every such directory. It
-  recorded 17 when introduced and is now empty under the checker's expanded
-  dependency interpretation. Shared interfaces live in library modules;
-  concrete demonstrations live under `Examples`. Seven historical import-only
-  compatibility paths still literally import examples; the checker expands
-  them when checking declaration-bearing callers. See
+- No two directories import each other, with directories taken at depth two below
+  `TNLean/MPS` and `TNLean/PEPS` and at depth one elsewhere.
+- No module outside an `Examples` directory imports a module inside one. Shared
+  interfaces live in library modules; concrete demonstrations live under `Examples`. See
   `audits/2026-11-17_examples_import_extraction.md` for the inventory and scope.
-- `PASS_THROUGH`, in `scripts/check_pass_through_declarations.py`, lists the
-  declarations whose whole body applies the declaration of the same name in
-  another namespace to their own explicit arguments in order, as in
-  `lemma blockPhysDim_eq_pow (d L : ℕ) : … := Kraus.blockPhysDim_eq_pow d L`.
-  It recorded 25 when introduced. The rule is lexical and narrow, and is
-  stated in full at the head of that script; a forwarding declaration of
-  another shape is not detected and is removed by review.
 
-Both scripts run in the same step of the module-policy job.
+Pass-through declarations, whose whole body applies the declaration of the same name in
+another namespace to their own arguments, are removed by review.
 
 The layer check is added to QICLean when the layers arrive there, where
 directories are not layers today: every pair among `Algebra`, `Analysis`,
@@ -602,9 +557,8 @@ Wave 0, guard rails:
   such pairs, QICLean 8. QICLean receives the script and the CI step.
 - **0.5** (TNLean). No library module imports `Examples`; the 17 existing
   imports are recorded and removed.
-- **0.6** (both). Pass-through declarations as a ratchet, removed one namespace
-  per pull request, starting with the `MPSTensor` names that forward to
-  `Kraus`.
+- **0.6** (both). Pass-through declarations removed one namespace per pull request,
+  starting with the `MPSTensor` names that forward to `Kraus`.
 
 Wave 1, foundations in QICLean:
 
@@ -803,9 +757,6 @@ model is ported.
 - A new declaration goes where "Where a declaration goes" puts it. A module
   that mentions no layer, gate or depth is not added to `TNLean/Circuit`; until
   step 1.2 it goes in QICLean beside `Entropy.IsSupportedOn`.
-- No entry is added to `UPWARD_IMPORTS`, `MUTUAL_LAYER_DIRECTORIES` or `EXAMPLES_IMPORTS` in
-  `scripts/check_import_layers.py`, nor to `PASS_THROUGH` in
-  `scripts/check_pass_through_declarations.py`.
 - No new pass-through declaration, translating lemma between two formulations,
   or predicate for a notion that already has one. A new predicate states which
   existing notion it differs from and what separates them.

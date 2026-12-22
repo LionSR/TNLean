@@ -246,14 +246,10 @@ shortened module path with the `TNLean/` prefix dropped (`MPS/Symmetry`,
 required PR body sections (Motivation / Description / Testing), is in
 [`docs/CONTRIBUTING.md`](CONTRIBUTING.md#1-pull-request-conventions).
 
-**What CI runs.** Opening a pull request against a Lean or blueprint file
-triggers a build with the Mathlib cache, the text-based style linter, and a
-check that every `\lean{}` tag in the blueprint resolves
-(`leanblueprint checkdecls`); touching blueprint sources additionally runs
-a LaTeX lint. A separate automated review
-pass then checks the diff against the Mathlib style guide and the proof
-integrity rules above. The full list of workflows and what each one checks
-is in [`docs/CONTRIBUTING.md`](CONTRIBUTING.md#7-ci--automation).
+**What CI runs.** A pull request builds the modules it changes, runs the style linter and the
+source policies, and checks every `\lean{}` tag of the blueprint against the Lean sources; a
+review by a model follows. The complete build and the blueprint are checked every night on
+`main`. See [`docs/ci-automation.md`](ci-automation.md).
 
 ## 6. Troubleshooting
 
