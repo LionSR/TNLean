@@ -3,9 +3,10 @@ Copyright (c) 2026 Sirui Lu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
-import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import TNLean.MPS.Examples.Fibonacci.Fibonacci
 import TNLean.MPS.Examples.Rings.GoldenRing
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Fibonacci unit laws: `1 ⊗ 1 = 1` and `1 ⊗ τ = τ ⊗ 1 = τ` as compressions
@@ -114,7 +115,7 @@ theorem fibOneOneStack_eq (a : Fin 2 × Fin 2) :
     mulTensor_complexOfGolden fibOneGolden fibOneGolden a
   have hgolden : ∀ b, mulGoldenTensor fibOneGolden fibOneGolden b =
       fibOneOneStackGolden b := by
-    decide +kernel
+    decide_sparse
   rw [h, hgolden]
 
 /-- The inverse change of bond coordinates of `1 ⊗ 1`: its first 2 columns are the
@@ -134,10 +135,10 @@ def fibOneOneGaugeGolden : Matrix (Fin 4) (Fin 4) GoldenInt :=
      ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨-1, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩]
 
 theorem fibOneOneGauge_mul_inv : fibOneOneGaugeGolden * fibOneOneGaugeInvGolden = 1 := by
-  decide +kernel
+  decide_sparse
 
 theorem fibOneOneGaugeInv_mul : fibOneOneGaugeInvGolden * fibOneOneGaugeGolden = 1 := by
-  decide +kernel
+  decide_sparse
 
 /-- The letters of the stacked product tensor of `1 ⊗ 1` in the block coordinates: block
 diagonal, with the target block in the leading diagonal block and 2 one-by-one zero blocks
@@ -170,7 +171,7 @@ theorem fibOneOneStack_mul_gaugeInv (i : Fin 2 × Fin 2) :
     fibOneOneStackGolden i * fibOneOneGaugeInvGolden =
       fibOneOneGaugeInvGolden * fibOneOneConjGolden i := by
   revert i
-  decide +kernel
+  decide_sparse
 
 private theorem fibOneOne_matched (i : Fin 2 × Fin 2) (p q : Fin 2) :
     fibOneOneConjGolden i (unitCoord 2 2 ⟨Sum.inl oneSlotMem, p⟩)
@@ -261,7 +262,7 @@ theorem fibOneTauStack_eq (a : Fin 2 × Fin 2) :
     mulTensor_complexOfGolden fibOneGolden fibTauGolden a
   have hgolden : ∀ b, mulGoldenTensor fibOneGolden fibTauGolden b =
       fibOneTauStackGolden b := by
-    decide +kernel
+    decide_sparse
   rw [h, hgolden]
 
 /-- The inverse change of bond coordinates of `1 ⊗ τ`: its first 3 columns are the
@@ -285,10 +286,10 @@ def fibOneTauGaugeGolden : Matrix (Fin 6) (Fin 6) GoldenInt :=
      ⟨0, 0, 0, 0⟩, ⟨0, -1, 0, 1⟩, ⟨0, 0, 1, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩]
 
 theorem fibOneTauGauge_mul_inv : fibOneTauGaugeGolden * fibOneTauGaugeInvGolden = 1 := by
-  decide +kernel
+  decide_sparse
 
 theorem fibOneTauGaugeInv_mul : fibOneTauGaugeInvGolden * fibOneTauGaugeGolden = 1 := by
-  decide +kernel
+  decide_sparse
 
 /-- The letters of the stacked product tensor of `1 ⊗ τ` in the block coordinates: block
 diagonal, with the target block in the leading diagonal block and 3 one-by-one zero blocks
@@ -329,7 +330,7 @@ theorem fibOneTauStack_mul_gaugeInv (i : Fin 2 × Fin 2) :
     fibOneTauStackGolden i * fibOneTauGaugeInvGolden =
       fibOneTauGaugeInvGolden * fibOneTauConjGolden i := by
   revert i
-  decide +kernel
+  decide_sparse
 
 private theorem fibOneTau_matched (i : Fin 2 × Fin 2) (p q : Fin 3) :
     fibOneTauConjGolden i (unitCoord 3 3 ⟨Sum.inl oneSlotMem, p⟩)
@@ -420,7 +421,7 @@ theorem fibTauOneStack_eq (a : Fin 2 × Fin 2) :
     mulTensor_complexOfGolden fibTauGolden fibOneGolden a
   have hgolden : ∀ b, mulGoldenTensor fibTauGolden fibOneGolden b =
       fibTauOneStackGolden b := by
-    decide +kernel
+    decide_sparse
   rw [h, hgolden]
 
 /-- The inverse change of bond coordinates of `τ ⊗ 1`: its first 3 columns are the
@@ -444,10 +445,10 @@ def fibTauOneGaugeGolden : Matrix (Fin 6) (Fin 6) GoldenInt :=
      ⟨1, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨-1, 0, -1, 0⟩, ⟨0, 0, 0, 0⟩]
 
 theorem fibTauOneGauge_mul_inv : fibTauOneGaugeGolden * fibTauOneGaugeInvGolden = 1 := by
-  decide +kernel
+  decide_sparse
 
 theorem fibTauOneGaugeInv_mul : fibTauOneGaugeInvGolden * fibTauOneGaugeGolden = 1 := by
-  decide +kernel
+  decide_sparse
 
 /-- The letters of the stacked product tensor of `τ ⊗ 1` in the block coordinates: block
 diagonal, with the target block in the leading diagonal block and 3 one-by-one zero blocks
@@ -488,7 +489,7 @@ theorem fibTauOneStack_mul_gaugeInv (i : Fin 2 × Fin 2) :
     fibTauOneStackGolden i * fibTauOneGaugeInvGolden =
       fibTauOneGaugeInvGolden * fibTauOneConjGolden i := by
   revert i
-  decide +kernel
+  decide_sparse
 
 private theorem fibTauOne_matched (i : Fin 2 × Fin 2) (p q : Fin 3) :
     fibTauOneConjGolden i (unitCoord 3 3 ⟨Sum.inl oneSlotMem, p⟩)

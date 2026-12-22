@@ -51,6 +51,13 @@ open Matrix (toEuclideanLin)
 open LinearMap (ker)
 open Finset (univ)
 
+/-- A cached instance: `LinearMap.toContinuousLinearMap` below otherwise repeats a slow search
+for this instance at every use. -/
+private local instance continuousSMul_euclideanSpace {ι : Type*} [Finite ι] :
+    ContinuousSMul ℂ (EuclideanSpace ℂ ι) :=
+  have := Fintype.ofFinite ι
+  IsBoundedSMul.continuousSMul
+
 local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
 local notation "Hopen" => pvbsMultiOpenInteraction
 local notation "extP" => pvbsMultiExtParam
