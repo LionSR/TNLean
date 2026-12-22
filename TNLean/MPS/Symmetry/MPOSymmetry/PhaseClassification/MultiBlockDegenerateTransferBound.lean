@@ -93,11 +93,11 @@ section DegenerateHastingsKoma
 
 open scoped Matrix.Norms.L2Operator
 
-private theorem exists_vector_limit_of_inner_limits' {n α : Type*} [Fintype n] {l : Filter α}
-    [l.NeBot] (b : OrthonormalBasis n ℂ (EuclideanSpace ℂ n))
-    (f : α → EuclideanSpace ℂ n) (c : n → ℂ)
+private theorem exists_vector_limit_of_inner_limits' {n α V : Type*} [Fintype n]
+    [NormedAddCommGroup V] [InnerProductSpace ℂ V] {l : Filter α}
+    [l.NeBot] (b : OrthonormalBasis n ℂ V) (f : α → V) (c : n → ℂ)
     (hc : ∀ i, Tendsto (fun t ↦ ⟪b i, f t⟫_ℂ) l (𝓝 (c i))) :
-    ∃ ξ : EuclideanSpace ℂ n, Tendsto f l (𝓝 ξ) ∧ ∀ i, ⟪b i, ξ⟫_ℂ = c i := by
+    ∃ ξ : V, Tendsto f l (𝓝 ξ) ∧ ∀ i, ⟪b i, ξ⟫_ℂ = c i := by
   let ξ := ∑ i, c i • b i
   have hf : Tendsto f l (𝓝 ξ) :=
     (tendsto_finsetSum Finset.univ fun i _ ↦ (hc i).smul_const (b i)).congr'
@@ -108,8 +108,9 @@ private theorem inner_move_adj {n : Type*} [Fintype n] [DecidableEq n] (A : Matr
     (x y : EuclideanSpace ℂ n) :
     ⟪Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) Aᴴ x, y⟫_ℂ =
       ⟪x, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) A y⟫_ℂ := by
-  rw [← Matrix.star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
-    ContinuousLinearMap.adjoint_inner_left]
+  have h : Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) Aᴴ =
+      star (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) A) := StarAlgEquiv.map_star' _ A
+  rw [h, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left]
 
 private theorem inner_cutoff_limit_deg {n : Type*} [Fintype n] [DecidableEq n]
     {q Δ : ℝ} (hq : 0 < q) (hΔ : 0 < Δ) {H : Matrix n n ℂ} (hH : H.IsHermitian)
@@ -155,8 +156,8 @@ private theorem norm_degenerate_ground_commutator_le_gaussian
   have hadj : ∀ (M : Matrix n n ℂ) (x y : EuclideanSpace ℂ n),
       ⟪x, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) Mᴴ y⟫_ℂ =
         star ⟪y, Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ) M x⟫_ℂ := fun M x y ↦ by
-    rw [← Matrix.star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
-      ContinuousLinearMap.adjoint_inner_right]; exact (inner_conj_symm _ y).symm
+    rw [← inner_move_adj, Matrix.conjTranspose_conjTranspose]
+    exact (inner_conj_symm _ y).symm
   have hminus (i : n) :
       Tendsto (fun ε : ℝ ↦ ⟪b i, L (F ε)ᴴ ψ⟫_ℂ) (nhdsWithin 0 (Set.Ioi 0))
         (𝓝 ((gaussianNegativeFrequencyCutoff q Δ (E₀ - hH.eigenvalues i) : ℂ) *
@@ -466,6 +467,21 @@ private theorem mixedMapSpectralRadius_lt_one_of_blocksNotGaugePhaseEquiv_TP
         (isIrreducibleFamily_of_isNormal _ (hNorm y)))
       (hTP z) (hTP y) hdim
 
+private theorem tendsto_trace_mul_pow_zero_of_normedSpace {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℂ V] [FiniteDimensional ℂ V] (F T : V →ₗ[ℂ] V) (k : ℕ)
+    (hpow : Tendsto (fun n : ℕ ↦ Module.End.toContinuousLinearMap (𝕜 := ℂ) V (T ^ n))
+      atTop (𝓝 0)) :
+    Tendsto (fun n : ℕ ↦ LinearMap.trace ℂ V (F * T ^ (k + n))) atTop (𝓝 0) := by
+  let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) V
+  change Tendsto (fun n : ℕ ↦ Φ (T ^ n)) atTop (𝓝 0) at hpow
+  let tr := LinearMap.toContinuousLinearMap ((LinearMap.trace ℂ V).comp Φ.symm.toLinearMap)
+  have h1 := (tr.continuous.tendsto (Φ (F * T ^ k) * 0)).comp
+    ((tendsto_const_nhds (x := Φ (F * T ^ k))).mul hpow)
+  simpa only [Function.comp_def, mul_zero, map_zero, ← map_mul,
+    show ∀ G, tr (Φ G) = LinearMap.trace ℂ _ G from fun G ↦ by
+      change LinearMap.trace ℂ _ (Φ.symm (Φ G)) = _; rw [Φ.symm_apply_apply],
+    pow_add, mul_assoc] using h1
+
 private theorem tendsto_trace_mul_pow_zero {D₁ D₂ : ℕ}
     (F T : Matrix (Fin D₂) (Fin D₁) ℂ →ₗ[ℂ] Matrix (Fin D₂) (Fin D₁) ℂ) (k : ℕ)
     (hpow : Tendsto (fun n : ℕ ↦
@@ -473,18 +489,8 @@ private theorem tendsto_trace_mul_pow_zero {D₁ D₂ : ℕ}
       atTop (𝓝 0)) :
     Tendsto (fun n : ℕ ↦
         LinearMap.trace ℂ (Matrix (Fin D₂) (Fin D₁) ℂ) (F * T ^ (k + n)))
-      atTop (𝓝 0) := by
-  classical
-  let Φ := Module.End.toContinuousLinearMap (𝕜 := ℂ) (Matrix (Fin D₂) (Fin D₁) ℂ)
-  change Tendsto (fun n : ℕ ↦ Φ (T ^ n)) atTop (𝓝 0) at hpow
-  let tr := LinearMap.toContinuousLinearMap
-    ((LinearMap.trace ℂ (Matrix (Fin D₂) (Fin D₁) ℂ)).comp Φ.symm.toLinearMap)
-  have h1 := (tr.continuous.tendsto (Φ (F * T ^ k) * 0)).comp
-    ((tendsto_const_nhds (x := Φ (F * T ^ k))).mul hpow)
-  simpa only [Function.comp_def, mul_zero, map_zero, ← map_mul,
-    show ∀ G, tr (Φ G) = LinearMap.trace ℂ _ G from fun G ↦ by
-      change LinearMap.trace ℂ _ (Φ.symm (Φ G)) = _; rw [Φ.symm_apply_apply],
-    pow_add, mul_assoc] using h1
+      atTop (𝓝 0) :=
+  tendsto_trace_mul_pow_zero_of_normedSpace F T k hpow
 
 private theorem tendsto_trace_compl_pow_zero {d D : ℕ} [NeZero D]
     {C : MPSTensor d D} (hNorm : Kraus.IsNormal C) (hTP : ∑ i, (C i)ᴴ * C i = 1)

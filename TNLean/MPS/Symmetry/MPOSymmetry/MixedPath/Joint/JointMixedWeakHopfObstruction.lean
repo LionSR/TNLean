@@ -544,7 +544,8 @@ private theorem oneSite_col_01_of_wordCol (hw1 : D.w = fun _ ↦ 1) (a : Fin r)
     Matrix.ite_apply, Matrix.zero_apply, mixedSectorProj, ↓reduceIte, Matrix.fromBlocks_apply₂₂,
     Matrix.one_apply, Equiv.apply_eq_iff_eq, Sum.inr.injEq, Sum.inl.injEq, Sigma.mk.injEq,
     Prod.mk.injEq, true_and, heq_eq_eq] at hent
-  by_cases hl : l = l' <;> by_cases hαβ : α = β <;> simpa [hl, hαβ] using hent
+  rw [ite_and]
+  exact hent
 
 private theorem oneSite_col_10_of_wordCol (hw1 : D.w = fun _ ↦ 1) (a : Fin r)
     (hCol : IsJointWordColIsometry D.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
@@ -619,7 +620,8 @@ private theorem oneSite_col_10_of_wordCol (hw1 : D.w = fun _ ↦ 1) (a : Fin r)
     Matrix.ite_apply, Matrix.zero_apply, mixedSectorProj, Bool.false_eq_true, ↓reduceIte,
     Matrix.fromBlocks_apply₁₁, Matrix.one_apply, Equiv.apply_eq_iff_eq, Sum.inr.injEq,
     Sum.inl.injEq, Sigma.mk.injEq, Prod.mk.injEq, true_and, heq_eq_eq] at hent
-  by_cases hl : l = l' <;> by_cases hαβ : α = β <;> simpa [hl, hαβ] using hent
+  rw [ite_and]
+  exact hent
 
 /-- **Weighted multiplicity-sum and bond-dimension preservation from blocked-word column-isometry:**
 using `D.w = fun _ ↦ 1` and one-site column-isometry of `D.O₀ a` together with
