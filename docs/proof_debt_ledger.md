@@ -17,6 +17,10 @@ in [`docs/proof_debt.md`](proof_debt.md)); every quantity should trend down.
 |------|-------------|---------------------|----------------------|------------|------------------|---------|
 | 2026-07-20 | 319,850 | 1,260 | 48 (20,500) | 29 | 1,934 | 4 |
 | 2026-09-19 | 369,316 | 982 | 40 (17,963) | 15 | 2,190 | 1 |
+| 2026-12-22 | 1,215,188 | 2,101 | 10 (3,156) | 82 | 9,834 | 0 |
+
+The 2026-12-22 cleanup is recorded in
+[`docs/audits/2026-12-22_dead_and_duplicate_cleanup.md`](audits/2026-12-22_dead_and_duplicate_cleanup.md).
 
 ## Active open debts
 
