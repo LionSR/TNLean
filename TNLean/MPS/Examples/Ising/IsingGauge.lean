@@ -151,9 +151,11 @@ def isingSign : Fin 24 → ℤ√2 :=
 /-- The gauge over `ℤ√2`, a signed permutation matrix whose inverse is its transpose. -/
 def isingGaugeZ : Matrix (Fin 24) (Fin 24) (ℤ√2) := signedPermMatrix isingPerm isingSign
 
-theorem isingGaugeZ_mul_transpose : isingGaugeZ * isingGaugeZᵀ = 1 := by decide +kernel
+theorem isingGaugeZ_mul_transpose : isingGaugeZ * isingGaugeZᵀ = 1 :=
+  signedPermMatrix_mul_transpose (by decide +kernel) (by decide +kernel)
 
-theorem isingGaugeZ_transpose_mul : isingGaugeZᵀ * isingGaugeZ = 1 := by decide +kernel
+theorem isingGaugeZ_transpose_mul : isingGaugeZᵀ * isingGaugeZ = 1 :=
+  signedPermMatrix_transpose_mul (by decide +kernel) (by decide +kernel)
 
 theorem isingGaugeComplex_mul_transpose :
     complexOfZsqrt2 isingGaugeZ * complexOfZsqrt2 isingGaugeZᵀ = 1 :=
