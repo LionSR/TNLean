@@ -6,7 +6,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 modules="$(git -c core.quotePath=false diff --merge-base --name-only --no-renames \
   --diff-filter=AM "${1:-origin/main}" -- 'TNLean/*.lean' ':!TNLean/Archive' |
-  sed -e 's/\.lean$//' -e 's|/|.|g' | tr '\n' ' ')"
+  sed -e 's/\.lean$//' -e 's|/|.|g' | tr '\n' ' ')" || exit 1
 [ -n "$modules" ] || { echo "No changed module."; exit 0; }
 
 log="$(mktemp)"
