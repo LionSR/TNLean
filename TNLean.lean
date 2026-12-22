@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.Algebra.ComplexOfInt
 import TNLean.Algebra.FiniteHankelRank
 import TNLean.Algebra.GInjective
+import TNLean.Algebra.InstanceShortcuts
 import TNLean.Algebra.IsingCrossingCoefficients
 import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 import TNLean.MPS.AreaLaw.Approximation.StripApproximation

@@ -79,7 +79,8 @@ theorem exists_divisor_normal_sectors_fixedPoints {d D : ℕ} [NeZero d]
   have : NeZero n := ⟨Fintype.card_ne_zero⟩
   let e₀ : Fin n ≃ Cfg d g := (Fintype.equivFin (Cfg d g)).symm
   let e : Fin n ≃ Cfg d g := (Equiv.swap (0 : Fin n) (e₀.symm 0)).trans e₀
-  have he0 : e 0 = 0 := by simp [e]
+  have he0 : e 0 = 0 := by simp only [Equiv.trans_apply, Equiv.swap_apply_left,
+    Equiv.apply_symm_apply, e]
   obtain ⟨r, dim, μ, blocks, period, hper, hμ, hdim, hSame, hsum⟩ :=
     exists_periodic_blockDecomposition A
   have hperiodFac : ∀ k : Fin r, period k ∣ D.factorial := fun k ↦
@@ -378,7 +379,10 @@ theorem exists_isOneRoundConversion_divisor_le_log {d D : ℕ} (hd2 : 2 ≤ d)
           _ ≤ C1 * (c₀ * Real.log (M / ε)) := by gcongr
           _ = C1 * c₀ * Real.log (M / ε) := by ring
       · have hp := hC1 AJ (blockPairs ι') (fun _ : Fin 1 ↦ ω₁)
-          (fun j j' ↦ by simpa [Subsingleton.elim j j'] using hω₁) (fun _ ↦ 1) (by simp)
+          (fun j j' ↦ by simpa only [RCLike.star_def, Subsingleton.elim j j',
+             ↓reduceIte] using hω₁) (fun _ ↦ 1) (by simp only [
+             Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, star_one, mul_one,
+             Finset.sum_const, Finset.card_singleton, one_smul])
           (fun _ : Fin 1 ↦ M) hM1 M (fun _ c ↦ hω₁S c) (fun _ ↦ by omega) (fun _ ↦ le_rfl)
           (fun _ ↦ hinjM)
         simpa only [Fin.sum_univ_one, one_mul, ← hl1, liftGroupState, PiLp.toLp_apply] using hp
@@ -557,7 +561,7 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
           (fun _ ↦ by
             rw [show 2 ^ (h + 1) * (8 * s) = 2 * (2 ^ (h + 1) * (4 * s)) by ring]; omega)
           (fun _ ↦ ω₁)
-          (fun j j' ↦ by simpa [Subsingleton.elim j j'] using hω₁)
+          (fun j j' ↦ by simpa only [RCLike.star_def, Subsingleton.elim j j', ↓reduceIte] using hω₁)
           (fun _ x ↦ hω₁S x) (fun _ ↦ 1) (by simp)
         simpa only [Fin.sum_univ_one, one_mul, ← hl1, liftGroupState, PiLp.toLp_apply] using hp
     · refine ⟨normalizedMPVState A (M * g), Ks, hψ1, hc _ (Or.inr le_rfl),

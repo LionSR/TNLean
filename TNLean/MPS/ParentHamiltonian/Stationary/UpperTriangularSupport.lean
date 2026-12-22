@@ -50,7 +50,8 @@ private theorem sum_pathProd {m q : ℕ} (P : Fin m → Matrix (Fin k) (Fin k) �
   | zero =>
     change (∑ path : Fin 1 → Fin m, P (path 0)) = 1
     rw [← Equiv.sum_comp (Equiv.funUnique (Fin 1) (Fin m)).symm]
-    simpa [Equiv.funUnique] using hSum
+    simpa only [Equiv.funUnique, Fin.isValue, Equiv.piUnique_symm_apply,
+      uniqueElim_const] using hSum
   | succ q ih =>
     rw [List.ofFn_succ', List.concat_eq_append, List.prod_append, List.prod_singleton,
       ← ih (fun i => M i.castSucc)]
@@ -697,7 +698,8 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
       have hZ0 : Z = 0 := by
         ext a b
         exact False.elim (Nat.not_lt_zero a.val (hD0 ▸ a.isLt))
-      simp [hZ0]
+      simp only [List.ofFn_succ, Fin.isValue, List.ofFn_zero, Kraus.evalWord_cons,
+        Kraus.evalWord_nil, mul_one, hZ0, mul_zero, Matrix.trace_zero, Pi.zero_apply]
     have hP0 : groundSpaceProjectionMatrix Ddiag 1 = 0 := by
       have hmap : ((groundSpace Ddiag 1).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) = ⊥ := by
         rw [hGS0, Submodule.map_bot]
