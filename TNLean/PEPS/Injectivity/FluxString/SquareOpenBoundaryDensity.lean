@@ -317,6 +317,7 @@ private theorem openBond_prod_eq_ite (t : SquareBondLabels W H G)
       squareOpenHead, squareOpenSiteSet, squareOpenBondMatrices, leftRegularMatrix_apply,
       squareOpenBoundaryEndpointEquiv, perimOpenEndpoint, Set.mem_range, exists_apply_eq_apply,
       reduceCtorEq, exists_false, ↓reduceDIte, eq_inv_mul_iff_mul_eq] <;> congr 1
+    exact propext eq_comm
   simp_rw [hfac, Fintype.prod_boole]; congr 1; apply propext; constructor
   · intro hall; refine ⟨funext fun ⟨v, hv⟩ => funext fun ⟨⟨e, dir⟩, hp⟩ => ?_, funext fun f => ?_⟩
     · rcases hv with ⟨x, rfl⟩

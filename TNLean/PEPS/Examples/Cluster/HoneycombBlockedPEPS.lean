@@ -257,16 +257,12 @@ theorem honeycombPlaquette_exterior_eq (c : TorusVertex (2 * m) n) (i : Fin 6) :
       simp only [honeycombPlaquetteSite, honeycombPlaquetteNeighbor, honeycombPlaquetteAnchor,
         honeycombFaceExterior, honeycombFaceVertex, hp, hpAdd, hpSub,
         Nat.sub_zero, Nat.sub_self, one_ne_zero, ↓reduceIte, add_zero, add_sub_cancel_right]
-      apply Prod.ext
-      · dsimp only
-        try rw [haddX]
-        try rw [hsubX]
-        ring
-      · dsimp only
-        try simp only [Nat.cast_add, Nat.cast_one]
-        try rw [haddY]
-        try rw [hsubY]
-        ring
+      rw [Prod.mk.injEq]
+      constructor
+      · first | ring1 | (rw [haddX]; ring1) | (rw [hsubX]; ring1)
+      · first
+          | (simp only [Nat.cast_add, Nat.cast_one, haddY, hsubY]; done)
+          | (simp only [Nat.cast_add, Nat.cast_one, haddY, hsubY]; ring1)
 
 /-- The `HexFace` structure for plaquette cell `c` on the `(6 * m) × (2 * n)` torus. -/
 def honeycombPlaquetteFace (hm : 2 ≤ m) (hn : 3 ≤ n) (c : TorusVertex (2 * m) n) :
