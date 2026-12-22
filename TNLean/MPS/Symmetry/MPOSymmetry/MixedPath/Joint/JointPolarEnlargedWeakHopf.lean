@@ -111,26 +111,40 @@ theorem jointPolarEnlargedInclusion_isometry
   · simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply, star_zero,
       mul_zero, Finset.sum_const_zero, add_zero, Sum.inl.injEq] using
       congrFun (congrFun hIso₀ p₀) q₀
-  · simp
-  · simp
-  · simp
-  · simp
+  · simp only [star_zero, zero_mul, mul_zero, Finset.sum_const_zero, add_zero, reduceCtorEq,
+      ite_false]
+  · simp only [star_zero, zero_mul, mul_zero, Finset.sum_const_zero, add_zero, reduceCtorEq,
+      ite_false]
+  · simp only [star_zero, zero_mul, mul_zero, Finset.sum_const_zero, add_zero, reduceCtorEq,
+      ite_false]
+  · simp only [star_zero, zero_mul, mul_zero, Finset.sum_const_zero, add_zero, reduceCtorEq,
+      ite_false]
   · simp only [star_zero, mul_zero, Finset.sum_const_zero, zero_add, add_zero,
       Sum.inr.injEq, Sum.inl.injEq, apply_ite star, star_one]
-    rw [Finset.sum_eq_single p₀₁ (fun _ _ h ↦ by simp [h]) (fun hm ↦ (hm (Finset.mem_univ _)).elim)]
-    simp
-  · simp
-  · simp
-  · simp
-  · simp
+    rw [Finset.sum_eq_single p₀₁ (fun _ _ h ↦ by
+      rw [ite_eq_right h, zero_mul]) (fun hm ↦ (hm (Finset.mem_univ _)).elim)]
+    simp only [ite_true, one_mul]
+  · simp only [star_zero, zero_mul, mul_zero, Finset.sum_const_zero, add_zero, reduceCtorEq,
+      Sum.inr.injEq, ite_false]
+  · simp only [star_zero, zero_mul, mul_zero, Finset.sum_const_zero, add_zero, reduceCtorEq,
+      Sum.inr.injEq, ite_false]
+  · simp only [star_zero, zero_mul, mul_zero, Finset.sum_const_zero, add_zero, reduceCtorEq,
+      ite_false]
+  · simp only [star_zero, zero_mul, mul_zero, Finset.sum_const_zero, add_zero, reduceCtorEq,
+      Sum.inr.injEq, ite_false]
   · simp only [star_zero, mul_zero, Finset.sum_const_zero, zero_add, add_zero,
       Sum.inr.injEq, Sum.inl.injEq, apply_ite star, star_one]
-    rw [Finset.sum_eq_single p₁₀ (fun _ _ h ↦ by simp [h]) (fun hm ↦ (hm (Finset.mem_univ _)).elim)]
-    simp
-  · simp
-  · simp
-  · simp
-  · simp
+    rw [Finset.sum_eq_single p₁₀ (fun _ _ h ↦ by
+      rw [ite_eq_right h, zero_mul]) (fun hm ↦ (hm (Finset.mem_univ _)).elim)]
+    simp only [ite_true, one_mul]
+  · simp only [star_zero, zero_mul, mul_zero, Finset.sum_const_zero, add_zero, reduceCtorEq,
+      Sum.inr.injEq, ite_false]
+  · simp only [star_zero, zero_mul, mul_zero, Finset.sum_const_zero, add_zero, reduceCtorEq,
+      ite_false]
+  · simp only [star_zero, zero_mul, mul_zero, Finset.sum_const_zero, add_zero, reduceCtorEq,
+      Sum.inr.injEq, ite_false]
+  · simp only [star_zero, zero_mul, mul_zero, Finset.sum_const_zero, add_zero, reduceCtorEq,
+      Sum.inr.injEq, ite_false]
   · simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.one_apply, star_zero,
       mul_zero, Finset.sum_const_zero, zero_add, Sum.inr.injEq] using
       congrFun (congrFun hIso₁ p₁) q₁
@@ -330,6 +344,30 @@ theorem isometricInteractionExtension_jointPolarEnlargedInclusion_parentInteract
     isometricInteractionExtension_jointPolarEnlargedInclusion_weightedParentInteraction
       (fun _ ↦ 1) A₀ A₁ hSpan₀ hSpan₁ γ
 
+/-- Contracting a row of the enlarged inclusion: the endpoint sectors carry the polar isometries,
+the cross sectors are the identity. Here `φ` is the identity or complex conjugation. -/
+private theorem sum_jointPolarEnlargedInclusion_mul
+    (A₀ : ∀ x : Fin s, MPSTensor d₀ (D₀ x)) (A₁ : ∀ x : Fin s, MPSTensor d₁ (D₁ x))
+    (φ : ℂ → ℂ) (h0 : φ 0 = 0) (h1 : φ 1 = 1) (p : JointMixedPhysical d₀ d₁ D₀ D₁)
+    (g : JointMixedPhysical (jointPhysicalDim D₀) (jointPhysicalDim D₁) D₀ D₁ → ℂ) :
+    ∑ q, φ (jointPolarEnlargedInclusion A₀ A₁ (Fintype.equivFin _ p) (Fintype.equivFin _ q)) * g q =
+      match p with
+      | .inl i => ∑ k, φ (jointPolarIsoMatrix A₀ i k) * g (.inl k)
+      | .inr (.inl a) => g (.inr (.inl a))
+      | .inr (.inr (.inl a)) => g (.inr (.inr (.inl a)))
+      | .inr (.inr (.inr i)) => ∑ k, φ (jointPolarIsoMatrix A₁ i k) * g (.inr (.inr (.inr k))) := by
+  rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
+  simp only [jointPolarEnlargedInclusion_equivFin]
+  rcases p with i | a | a | i
+  · simp only [h0, zero_mul, Finset.sum_const_zero, add_zero]
+  · simp only [h0, zero_mul, Finset.sum_const_zero, add_zero, zero_add]
+    rw [Fintype.sum_eq_single a fun b hb ↦ by rw [ite_eq_right hb.symm, h0, zero_mul],
+      ite_eq_left rfl, h1, one_mul]
+  · simp only [h0, zero_mul, Finset.sum_const_zero, add_zero, zero_add]
+    rw [Fintype.sum_eq_single a fun b hb ↦ by rw [ite_eq_right hb.symm, h0, zero_mul],
+      ite_eq_left rfl, h1, one_mul]
+  · simp only [h0, zero_mul, Finset.sum_const_zero, zero_add]
+
 /-- Lifting `jointMixedMPO` of polar-compressed endpoint operators by `jointPolarEnlargedInclusion`
 equals `jointMixedMPO` of the support-projected endpoint operators verbatim. -/
 theorem changePhysicalBasis_jointPolarEnlargedInclusion_jointMixedMPO
@@ -355,47 +393,52 @@ theorem changePhysicalBasis_jointPolarEnlargedInclusion_jointMixedMPO
   simp only [changePhysicalBasis, MPOTensor.physicalSlice, Matrix.mul_apply,
     Matrix.conjTranspose_apply, jointMixedMPO_equivFin, Matrix.submatrix_apply,
     Equiv.symm_apply_apply]
-  rw [← (Fintype.equivFin (JointMixedPhysical (jointPhysicalDim D₀) (jointPhysicalDim D₁)
-      D₀ D₁)).sum_comp]
-  simp_rw [← (Fintype.equivFin (JointMixedPhysical (jointPhysicalDim D₀) (jointPhysicalDim D₁)
-      D₀ D₁)).sum_comp, jointPolarEnlargedInclusion_equivFin, jointMixedMPO_equivFin,
-    Matrix.submatrix_apply, Equiv.symm_apply_apply]
-  rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
-  simp_rw [Fintype.sum_sum_type]
-  rcases p with i₀ | ⟨y, r', s'⟩ | ⟨y, r', s'⟩ | i₁ <;>
-    rcases q with j₀ | ⟨x, k, l⟩ | ⟨x, k, l⟩ | j₁ <;>
-    rcases α with α | α <;> rcases β with β | β
-  case inl.inl.inl.inl =>
-    simp only [jointMixedMPOLetter, mul_zero, star_zero, Finset.sum_const_zero, add_zero]
-    have hch := congrFun (congrFun (congrFun
-      (MPOTensor.PhysicalSectorFactorization.changePhysicalBasis_changePhysicalBasis
-        (jointPolarIsoMatrix A₀) (jointPolarIsoMatrix A₀)ᴴ T₀) (i₀, j₀)) α) β
-    simpa only [jointPolarSupportMPO, changePhysicalBasis, MPOTensor.physicalSlice,
-      Matrix.mul_apply, Matrix.conjTranspose_apply] using hch
-  case inr.inl.inr.inl.inl.inr =>
-    simp only [jointMixedMPOLetter, mul_zero, star_zero, Finset.sum_const_zero,
-      zero_add, add_zero, apply_ite star, star_one]
-    rw [Finset.sum_eq_single ⟨x, k, l⟩ (fun _ _ h ↦ by simp [Ne.symm h])
-      (fun hm ↦ (hm (Finset.mem_univ _)).elim)]
-    rw [Finset.sum_eq_single ⟨y, r', s'⟩ (fun _ _ h ↦ by simp [Ne.symm h])
-      (fun hm ↦ (hm (Finset.mem_univ _)).elim)]
-    simp
-  case inr.inr.inl.inr.inr.inl.inr.inl =>
-    simp only [jointMixedMPOLetter, mul_zero, star_zero, Finset.sum_const_zero,
-      zero_add, add_zero, apply_ite star, star_one]
-    rw [Finset.sum_eq_single ⟨x, k, l⟩ (fun _ _ h ↦ by simp [Ne.symm h])
-      (fun hm ↦ (hm (Finset.mem_univ _)).elim)]
-    rw [Finset.sum_eq_single ⟨y, r', s'⟩ (fun _ _ h ↦ by simp [Ne.symm h])
-      (fun hm ↦ (hm (Finset.mem_univ _)).elim)]
-    simp
-  case inr.inr.inr.inr.inr.inr.inr.inr =>
-    simp only [jointMixedMPOLetter, mul_zero, star_zero, Finset.sum_const_zero, zero_add]
-    have hch := congrFun (congrFun (congrFun
-      (MPOTensor.PhysicalSectorFactorization.changePhysicalBasis_changePhysicalBasis
-        (jointPolarIsoMatrix A₁) (jointPolarIsoMatrix A₁)ᴴ T₁) (i₁, j₁)) α) β
-    simpa only [jointPolarSupportMPO, changePhysicalBasis, MPOTensor.physicalSlice,
-      Matrix.mul_apply, Matrix.conjTranspose_apply] using hch
-  all_goals simp [jointMixedMPOLetter]
+  simp only [← (Fintype.equivFin (JointMixedPhysical (jointPhysicalDim D₀) (jointPhysicalDim D₁)
+      D₀ D₁)).sum_comp, jointMixedMPO_equivFin, Matrix.submatrix_apply, Equiv.symm_apply_apply]
+  have hL (p : JointMixedPhysical d₀ d₁ D₀ D₁) :=
+    sum_jointPolarEnlargedInclusion_mul A₀ A₁ id rfl rfl p
+  have hR (p : JointMixedPhysical d₀ d₁ D₀ D₁)
+      (g : JointMixedPhysical (jointPhysicalDim D₀) (jointPhysicalDim D₁) D₀ D₁ → ℂ) :=
+    (Finset.sum_congr rfl fun q _ ↦ mul_comm (g q) _).trans
+      (sum_jointPolarEnlargedInclusion_mul A₀ A₁ star (star_zero ℂ) (star_one ℂ) p g)
+  simp only [id_eq] at hL
+  simp only [hL, hR]
+  by_cases hsec : jointSector p = jointSector q
+  · rcases p with i₀ | p | p | i₁ <;> rcases q with j₀ | q | q | j₁ <;>
+      try (cases hsec; done)
+    · simp only [jointMixedMPOLetter_left]
+      rcases α with α | α <;> rcases β with β | β <;>
+        simp only [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+          Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, mul_zero, Finset.sum_const_zero]
+      have hch := congrFun (congrFun (congrFun
+        (MPOTensor.PhysicalSectorFactorization.changePhysicalBasis_changePhysicalBasis
+          (jointPolarIsoMatrix A₀) (jointPolarIsoMatrix A₀)ᴴ T₀) (i₀, j₀)) α) β
+      simpa only [jointPolarSupportMPO, changePhysicalBasis, MPOTensor.physicalSlice,
+        Matrix.mul_apply, Matrix.conjTranspose_apply, mul_comm (star _)] using hch
+    · simp only [jointMixedMPOLetter_cross01]
+    · simp only [jointMixedMPOLetter_cross10]
+    · simp only [jointMixedMPOLetter_right]
+      rcases α with α | α <;> rcases β with β | β <;>
+        simp only [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+          Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, mul_zero, Finset.sum_const_zero]
+      have hch := congrFun (congrFun (congrFun
+        (MPOTensor.PhysicalSectorFactorization.changePhysicalBasis_changePhysicalBasis
+          (jointPolarIsoMatrix A₁) (jointPolarIsoMatrix A₁)ᴴ T₁) (i₁, j₁)) α) β
+      simpa only [jointPolarSupportMPO, changePhysicalBasis, MPOTensor.physicalSlice,
+        Matrix.mul_apply, Matrix.conjTranspose_apply, mul_comm (star _)] using hch
+  · have hz (k l : JointMixedPhysical (jointPhysicalDim D₀) (jointPhysicalDim D₁) D₀ D₁)
+        (h : jointSector k ≠ jointSector l) :
+        jointMixedMPOLetter (jointPolarSupportMPO A₀ T₀) (jointPolarSupportMPO A₁ T₁)
+          V₀ V₁ W₀ W₁ k l α β = 0 := by
+      rw [jointMixedMPOLetter_eq_zero_of_sector_ne _ _ _ _ _ _ h, Matrix.zero_apply]
+    rw [jointMixedMPOLetter_eq_zero_of_sector_ne _ _ _ _ _ _ hsec, Matrix.zero_apply]
+    rcases p with i₀ | p | p | i₁ <;> rcases q with j₀ | q | q | j₁ <;> dsimp only <;>
+      first
+      | exact (hsec rfl).elim
+      | exact hz _ _ (by exact nofun)
+      | exact Finset.sum_eq_zero fun k _ ↦ mul_eq_zero_of_right _ (hz _ _ (by exact nofun))
+      | exact Finset.sum_eq_zero fun k _ ↦ mul_eq_zero_of_right _
+          (Finset.sum_eq_zero fun l _ ↦ mul_eq_zero_of_right _ (hz _ _ (by exact nofun)))
 
 /-- `changePhysicalBasis (jointPolarEnlargedInclusion A₀ A₁)` commutes identically with the
 diagonal physical weight scaling `jointWeightScale w`. -/

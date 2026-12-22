@@ -126,7 +126,8 @@ theorem sum_N_eq_one_of_bondDim_one (hχ₀ : ∀ a, D.χ₀ a = 1)
       rw [Matrix.mul_apply, Fintype.sum_eq_single u₀ fun u h ↦ absurd (hu u) h] at hpp hqq hpq'
       simp only [Matrix.one_apply, ↓reduceIte, hpq] at hpp hqq hpq'
       exact mul_ne_zero (left_ne_zero_of_mul_eq_one hpp) (right_ne_zero_of_mul_eq_one hqq) hpq'⟩
-    simpa [Fintype.card_sigma, hχ₀] using Fintype.card_le_one_iff_subsingleton.mpr hsub
+    simpa only [Fintype.card_sigma, Fintype.card_prod, Fintype.card_fin, hχ₀, mul_one] using
+      Fintype.card_le_one_iff_subsingleton.mpr hsub
   have hne : ∑ c, D.N a b c ≠ 0 := by
     intro h0; obtain ⟨x₀, _, _⟩ := D.hM_pos D.unit
     have hd₀ := pos_of_wordTupleSpanTop_one D.hSpan₀ x₀ (D.hD₀ x₀)
@@ -428,14 +429,15 @@ theorem exists_unitaryBondGauge_of_bondDim_one (hw1 : D.w = fun _ ↦ 1) (hχ₀
         (Fintype.equivFin _ (.inr (.inl ⟨y, r', s'⟩))))
         (finSumFinEquiv (.inl (z0 a)))) (finSumFinEquiv (.inr (z1 a)))
       simp only [MPOTensor.physicalAdjointTensor_apply, jointMixedMPO_equivFin,
-        Matrix.submatrix_apply, Equiv.symm_apply_apply, jointMixedMPOLetter] at h
+        Matrix.submatrix_apply, Equiv.symm_apply_apply, jointMixedMPOLetter_cross01,
+        Matrix.fromBlocks_apply₁₂, Matrix.of_apply] at h
       rw [Fintype.sum_eq_single μ₀ fun μ hμ ↦ absurd (hμ₀ μ) hμ] at h
       rw [h, mixedEndpointBondGauge, mixedEndpointBondGauge, Matrix.submatrix_mul_equiv,
         Matrix.submatrix_mul_equiv]
       simp only [Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.mul_apply,
         Fintype.sum_sum_type, Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂,
         Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.smul_apply, smul_eq_mul, mul_zero,
-        Finset.sum_const_zero, add_zero, zero_add, jointMixedMPOLetter]
+        Finset.sum_const_zero, add_zero, zero_add, Matrix.of_apply]
       simp_rw [Fintype.sum_eq_single (z0 (D.dual a)) fun u hu ↦ absurd (hz0 _ u) hu,
         Fintype.sum_eq_single (z1 (D.dual a)) fun u hu ↦ absurd (hz1 _ u) hu]
       dsimp only [lam, g]; ring
@@ -718,24 +720,6 @@ private theorem mixedSectorProj_submatrix_entry {r : ℕ} (χ₀ χ₁ : Fin r �
   simp only [mixedSectorProj, Matrix.submatrix_apply, Equiv.symm_apply_apply]
   cases b <;> rcases x with _ | _ <;> rcases y with _ | _ <;> simp [Matrix.one_apply]
 
-private inductive JointSector | s00 | s01 | s10 | s11 deriving DecidableEq
-
-private def jointSector {s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ} :
-    JointMixedPhysical d₀ d₁ D₀ D₁ → JointSector
-  | .inl _ => .s00 | .inr (.inl _) => .s01 | .inr (.inr (.inl _)) => .s10 | _ => .s11
-
-private theorem jointMixedMPOLetter_eq_zero_of_sector_ne {d₀ d₁ s χ₀ χ₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
-    {M : Fin s → Fin s → ℕ} {T₀ : MPOTensor d₀ χ₀} {T₁ : MPOTensor d₁ χ₁}
-    {V₀ : ∀ x y, Fin (M x y) → Matrix (Fin (D₀ y)) (Fin (χ₀ * D₀ x)) ℂ}
-    {V₁ : ∀ x y, Fin (M x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ * D₁ x)) ℂ}
-    {W₀ : ∀ x y, Fin (M x y) → Matrix (Fin (χ₀ * D₀ x)) (Fin (D₀ y)) ℂ}
-    {W₁ : ∀ x y, Fin (M x y) → Matrix (Fin (χ₁ * D₁ x)) (Fin (D₁ y)) ℂ}
-    {p q : JointMixedPhysical d₀ d₁ D₀ D₁} (h : jointSector p ≠ jointSector q) :
-    jointMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ p q = 0 := by
-  ext x y
-  rcases p with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;> rcases q with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
-    first | exact (h rfl).elim | rcases x with _ | _ <;> rcases y with _ | _ <;> rfl
-
 private theorem submatrix_mul_conjTranspose_submatrix {m n : ℕ}
     (A B : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℂ) :
     A.submatrix finSumFinEquiv.symm finSumFinEquiv.symm *
@@ -798,25 +782,28 @@ theorem oneSiteIsometry_of_bondDim_one (hw1 : D.w = fun _ ↦ 1) (hχ₀ : ∀ a
               false_and, reduceCtorEq, and_false, ↓reduceIte, ite_self])
       · simpa [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.ite_apply,
           Matrix.one_apply] using congrFun (congrFun (hO₀ a p q) α) β
-      · simpa [Fintype.sum_sigma, Fintype.sum_prod_type,
-          Fin.ext (by have := hχ₀ a; omega : α.val = β.val)] using
-          cross_row_sum_bondDim_one (hχ₀ a) (D.VA₀ a) (D.WA₀ a) (D.VA₁ a) (D.WA₁ a)
+      · obtain rfl : α = β := Fin.ext (by have := hχ₀ a; omega)
+        simp only [Fintype.sum_sigma, Fintype.sum_prod_type]
+        rw [cross_row_sum_bondDim_one (hχ₀ a) (D.VA₀ a) (D.WA₀ a) (D.VA₁ a) (D.WA₁ a)
             (hIsoA₀ a) (hIsoA₁ a) (fun x y μ ↦ (D.hA₀ a x).retract ⟨y, μ⟩)
             (fun x y μ ↦ (D.hA₁ a x).retract ⟨y, μ⟩)
-            (fun x _ _ _ _ h ↦ (D.hA₁ a x).orthogonal _ _ h) (hM_col a) y y' r r' s' s'' α β
-      · simpa [Fintype.sum_sigma, Fintype.sum_prod_type,
-          Fin.ext (by have := hχ₁ a; omega : α.val = β.val)] using
-          cross_row_sum_bondDim_one (hχ₁ a) (D.VA₁ a) (D.WA₁ a) (D.VA₀ a) (D.WA₀ a)
+            (fun x _ _ _ _ h ↦ (D.hA₁ a x).orthogonal _ _ h) (hM_col a) y y' r r' s' s'' α α]
+        simp only [and_true, ite_true]
+      · obtain rfl : α = β := Fin.ext (by have := hχ₁ a; omega)
+        simp only [Fintype.sum_sigma, Fintype.sum_prod_type]
+        rw [cross_row_sum_bondDim_one (hχ₁ a) (D.VA₁ a) (D.WA₁ a) (D.VA₀ a) (D.WA₀ a)
             (hIsoA₁ a) (hIsoA₀ a) (fun x y μ ↦ (D.hA₁ a x).retract ⟨y, μ⟩)
             (fun x y μ ↦ (D.hA₀ a x).retract ⟨y, μ⟩)
-            (fun x _ _ _ _ h ↦ (D.hA₀ a x).orthogonal _ _ h) (hM_col a) y y' r r' s' s'' α β
+            (fun x _ _ _ _ h ↦ (D.hA₀ a x).orthogonal _ _ h) (hM_col a) y y' r r' s' s'' α α]
+        simp only [and_true, ite_true]
       · simpa [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.ite_apply,
           Matrix.one_apply] using congrFun (congrFun (hO₁ a p q) α) β
     · rw [ite_eq_right fun hpq ↦ hsec (congrArg jointSector hpq)]
       refine Finset.sum_eq_zero fun k _ ↦ ?_
       by_cases hpk : jointSector p = jointSector k
-      · rw [jointMixedMPOLetter_eq_zero_of_sector_ne fun h ↦ hsec (hpk.trans h.symm)]; simp
-      · rw [jointMixedMPOLetter_eq_zero_of_sector_ne hpk]; simp
+      · rw [jointMixedMPOLetter_eq_zero_of_sector_ne _ _ _ _ _ _
+          fun h ↦ hsec (hpk.trans h.symm)]; simp
+      · rw [jointMixedMPOLetter_eq_zero_of_sector_ne _ _ _ _ _ _ hpk]; simp
   · intro a i j
     obtain ⟨p, rfl⟩ := (Fintype.equivFin _).surjective i
     obtain ⟨q, rfl⟩ := (Fintype.equivFin _).surjective j
@@ -840,23 +827,26 @@ theorem oneSiteIsometry_of_bondDim_one (hw1 : D.w = fun _ ↦ 1) (hχ₀ : ∀ a
               false_and, reduceCtorEq, and_false, ↓reduceIte, ite_self])
       · simpa [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.ite_apply,
           Matrix.one_apply] using congrFun (congrFun (hO₀_col a p q) α) β
-      · simpa [Fintype.sum_sigma, Fintype.sum_prod_type,
-          Fin.ext (by have := hχ₁ a; omega : α.val = β.val)] using
-          cross_col_sum_bondDim_one (hχ₀ a) (hχ₁ a) (D.VA₀ a) (D.WA₀ a) (D.VA₁ a) (D.WA₁ a)
+      · obtain rfl : α = β := Fin.ext (by have := hχ₁ a; omega)
+        simp only [Fintype.sum_sigma, Fintype.sum_prod_type]
+        rw [cross_col_sum_bondDim_one (hχ₀ a) (hχ₁ a) (D.VA₀ a) (D.WA₀ a) (D.VA₁ a) (D.WA₁ a)
             (hIsoA₀ a) (hIsoA₁ a) (fun x y μ ↦ (hWV a x y μ).1) (fun x y μ ↦ (hWV a x y μ).2)
-            (hM_col a) (hM_row a) x x' k k' l l' α β
-      · simpa [Fintype.sum_sigma, Fintype.sum_prod_type,
-          Fin.ext (by have := hχ₀ a; omega : α.val = β.val)] using
-          cross_col_sum_bondDim_one (hχ₁ a) (hχ₀ a) (D.VA₁ a) (D.WA₁ a) (D.VA₀ a) (D.WA₀ a)
+            (hM_col a) (hM_row a) x x' k k' l l' α α]
+        simp only [and_true, ite_true]
+      · obtain rfl : α = β := Fin.ext (by have := hχ₀ a; omega)
+        simp only [Fintype.sum_sigma, Fintype.sum_prod_type]
+        rw [cross_col_sum_bondDim_one (hχ₁ a) (hχ₀ a) (D.VA₁ a) (D.WA₁ a) (D.VA₀ a) (D.WA₀ a)
             (hIsoA₁ a) (hIsoA₀ a) (fun x y μ ↦ (hWV a x y μ).2) (fun x y μ ↦ (hWV a x y μ).1)
-            (hM_col a) (hM_row a) x x' k k' l l' α β
+            (hM_col a) (hM_row a) x x' k k' l l' α α]
+        simp only [and_true, ite_true]
       · simpa [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.ite_apply,
           Matrix.one_apply] using congrFun (congrFun (hO₁_col a p q) α) β
     · rw [ite_eq_right fun hpq ↦ hsec (congrArg jointSector hpq)]
       refine Finset.sum_eq_zero fun r' _ ↦ ?_
       by_cases hrp : jointSector r' = jointSector p
-      · rw [jointMixedMPOLetter_eq_zero_of_sector_ne fun h ↦ hsec (hrp.symm.trans h)]; simp
-      · rw [jointMixedMPOLetter_eq_zero_of_sector_ne hrp]; simp
+      · rw [jointMixedMPOLetter_eq_zero_of_sector_ne _ _ _ _ _ _
+          fun h ↦ hsec (hrp.symm.trans h)]; simp
+      · rw [jointMixedMPOLetter_eq_zero_of_sector_ne _ _ _ _ _ _ hrp]; simp
 
 /-- **Unconditional multi-block invertible / finite-group BNS C\*-weak-Hopf realization:**
 for arbitrary `s ≥ 1` blocks and bond-dimension-1 (`χ₀ = χ₁ = 1`) unitary endpoint MPOs with
