@@ -92,8 +92,8 @@ theorem regularSiteMap_torusNativeIncidentSite_eq_siteMap {d : ℕ}
       siteMap a (x ∘ (torusNativeIncidentCoordinatesEquiv v).symm) := by
   classical
   ext s
-  change (∑ η, torusNativeIncidentSite a v η s * x η) =
-    ∑ θ : X × X × X × X, a θ.1 θ.2.1 θ.2.2.1 θ.2.2.2 s *
+  rw [regularSiteMap_apply]
+  change _ = ∑ θ : X × X × X × X, a θ.1 θ.2.1 θ.2.2.1 θ.2.2.2 s *
       x ((torusNativeIncidentCoordinatesEquiv v).symm θ)
   have h := Equiv.sum_comp (torusNativeIncidentCoordinatesEquiv (X := X) v)
     (fun θ : X × X × X × X => a θ.1 θ.2.1 θ.2.2.1 θ.2.2.2 s *
@@ -141,11 +141,10 @@ theorem localTensorMap_torusNativeIncidentSite {d : ℕ}
   funext s
   simp only [localTensorMap, Fintype.linearCombination_apply, Finset.sum_apply,
     Pi.smul_apply, smul_eq_mul]
-  change (∑ η : IncidentEdge (torusGraph width height) v → Fin (Fintype.card X),
-      x η * torusNativeIncidentSite a v
-        (fun f => (Fintype.equivFin X).symm (η f)) s) =
-    ∑ ξ : IncidentEdge (torusGraph width height) v → X,
-      torusNativeIncidentSite a v ξ s * x (fun f => Fintype.equivFin X (ξ f))
+  have key (T : ((IncidentEdge (torusGraph width height) v → X) → ℂ) →ₗ[ℂ] (Fin d → ℂ)) :
+      (T ∘ₗ (graphNumberedVirtualCoeffEquiv X v).toLinearMap) x s =
+        T (fun ξ => x fun f => Fintype.equivFin X (ξ f)) s := rfl
+  rw [key, regularSiteMap_apply]
   have h := Equiv.sum_comp
     (graphNumberedVirtualConfigEquiv (Γ := torusGraph width height) X v).symm
     (fun η : IncidentEdge (torusGraph width height) v → Fin (Fintype.card X) =>
@@ -156,8 +155,6 @@ theorem localTensorMap_torusNativeIncidentSite {d : ℕ}
         fun f => Fintype.equivFin X (ξ f) := rfl
   simpa only [hequiv, Equiv.symm_apply_apply, mul_comm] using h.symm
 
-set_option maxHeartbeats 800000 in
--- Reducing the dependent numbered torus virtual spaces requires additional heartbeats.
 /-- Native four-leg G-injectivity directly implies G-injectivity of the actual
 numbered graph tensor with the native right/down orientation. No range or
 kernel equality, isometry, or group structure on the virtual alphabet is assumed.
@@ -171,25 +168,8 @@ theorem IsGInjective.isGInjective_torusNativeIncidentTensor {d : ℕ}
   classical
   rw [localTensorMap_torusNativeIncidentSite]
   let E := graphNumberedVirtualCoeffEquiv (Γ := torusGraph width height) X v
-  have hT := ha.isGInjective_torusNativeIncidentSite v
-  refine ⟨?_, ?_⟩
-  · intro g
-    apply LinearMap.ext
-    intro x
-    change regularSiteMap (torusNativeIncidentSite a v)
-        (E (E.symm (graphOrientedIncidentRepresentation U torusNativeEdgeFlip v g (E x)))) =
-      regularSiteMap (torusNativeIncidentSite a v) (E x)
-    rw [E.apply_symm_apply]
-    exact LinearMap.congr_fun (hT.invariant g) (E x)
-  · intro x hx hzero
-    have hmem : E x ∈ (graphOrientedIncidentRepresentation U torusNativeEdgeFlip v).invariants := by
-      intro g
-      have heq := congrArg E (hx g)
-      change E (E.symm (graphOrientedIncidentRepresentation U torusNativeEdgeFlip v g (E x))) =
-        E x at heq
-      simpa only [E.apply_symm_apply] using heq
-    apply E.injective
-    rw [map_zero]
-    exact hT.injOn_invariants (E x) hmem hzero
+  refine (ha.isGInjective_torusNativeIncidentSite v).comp_virtualEquiv E fun g x => ?_
+  rw [graphOrientedNumberedIncidentRepresentation_apply]
+  exact E.apply_symm_apply _
 
 end TNLean.PEPS

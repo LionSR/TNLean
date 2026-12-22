@@ -87,14 +87,7 @@ theorem regionGroundSpace_regularTwisted_eq_of_internalGaugeFlat
       openRegionWeight_eq_untwisted_of_regularRegionGaugeResidual_eq_one
         a ha R k u hflat θ σ
   rw [regionGroundSpace_eq_span, regionGroundSpace_eq_span, hf]
-  congr 1
-  ext φ
-  constructor
-  · rintro ⟨μ, hμ⟩
-    exact ⟨B μ, hμ⟩
-  · rintro ⟨μ, hμ⟩
-    refine ⟨B.symm μ, ?_⟩
-    simpa only [Function.comp_apply, Equiv.apply_symm_apply] using hμ
+  exact congrArg (Submodule.span ℂ) (B.surjective.range_comp _)
 
 /-- A local G-injective inverse maps every inserted regional ground vector
 into the actual canonical projector range. Source: SCP10, accessible inverse
@@ -118,8 +111,7 @@ theorem regionPhysicalMap_mem_regularProjectorTwistedRange
     intro μ
     let θ := fun f => (Fintype.equivFin G).symm (μ f)
     refine ⟨Pi.single θ 1, ?_⟩
-    change regularProjectorTwistedRegionMatrix R u *ᵥ Pi.single θ 1 = _
-    rw [Matrix.mulVec_single_one]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVec_single_one]
     funext α
     symm
     simpa only [θ, Equiv.apply_symm_apply, Matrix.col_apply] using

@@ -379,8 +379,8 @@ theorem regularRegionChargeReferenceMatrix_mulVec
           (E.symm (S.symm (s,b))) =
         Q (S (E α)).1 s * (if (S (E α)).2 = b then 1 else 0) := by
     change (Q.kronecker (1 : Matrix _ _ ℂ)) (S (E α)) (S (E (E.symm (S.symm (s,b))))) = _
-    rw [E.apply_symm_apply, S.apply_symm_apply]
-    rfl
+    rw [E.apply_symm_apply, S.apply_symm_apply, Matrix.kronecker, Matrix.kroneckerMap_apply,
+      Matrix.one_apply]
   rw [htarget, Matrix.mulVec, dotProduct, ← E.symm.sum_comp, ← S.symm.sum_comp,
     Fintype.sum_prod_type]
   simp_rw [hentry, hcol]
@@ -547,8 +547,8 @@ theorem regularRegionChargeReferenceMatrix_mulVec_braided
       D (S (E α)).1 s * (if (S (E α)).2 = b then 1 else 0) := by
     change (D.kronecker (1 : Matrix _ _ ℂ)) (S (E α))
       (S (E (E.symm (S.symm (s,b))))) = _
-    rw [E.apply_symm_apply, S.apply_symm_apply]
-    rfl
+    rw [E.apply_symm_apply, S.apply_symm_apply, Matrix.kronecker, Matrix.kroneckerMap_apply,
+      Matrix.one_apply]
   change (regularRegionChargeReferenceMatrix R T hT htree o e₀ e₁ hne D *ᵥ col k) α =
     (σ.character k⁻¹ / Module.finrank ℂ H) *
     regularProjectorChargePairOpenRegionMatrix R e₀ e₁ σ.character p α θ
