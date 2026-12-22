@@ -60,6 +60,10 @@ unification of open-region weights must not unfold their defining sums. -/
 attribute [local irreducible] czxInteriorPlaquettes czxBoundaryPlaquettes czxTouchedPlaquettes
   openRegionWeight
 
+-- These simplification lemmas search for side conditions at every explicit finite set and at every
+-- existential statement below.
+attribute [-simp] Finset.insert_eq_of_mem IsEmpty.exists_iff
+
 /-! ### Pure torus geometry and paired-boundary cylinder operators -/
 section PureGeometry
 variable {width height : ℕ}

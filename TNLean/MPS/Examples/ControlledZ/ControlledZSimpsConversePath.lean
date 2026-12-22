@@ -61,6 +61,10 @@ open scoped BigOperators Matrix MatrixOrder ComplexOrder Kronecker ScalarCohomol
 
 namespace ControlledZGauging
 
+-- This simplification lemma would search for an `IsEmpty` instance at every sum over an index
+-- type of the tensors below.
+attribute [-simp] Finset.univ_eq_empty
+
 /-! ### Isometric MPO-intertwining embeddings and `L`-symbol transport -/
 
 private lemma isMPOIntertwiningEmbedding_refl {G : Type} [Group G] {d : ℕ}
@@ -427,8 +431,9 @@ private lemma isMPOIntertwiningEmbedding_blockFin3Perm {G : Type} [Group G] {d :
 private lemma ker_sub_eq_groundSpace {n : Type*} [Fintype n] [DecidableEq n]
     (H : Matrix n n ℂ) (E : ℝ) :
     LinearMap.ker (Matrix.toEuclideanLin (H - (E : ℂ) • 1)) = ManyBody.groundSpace H E := by
-  ext ψ; rw [LinearMap.mem_ker, ManyBody.mem_groundSpace_iff, map_sub, map_smul,
-    LinearMap.sub_apply, LinearMap.smul_apply, Matrix.toLpLin_one, LinearMap.id_apply, sub_eq_zero]
+  ext ψ; rw [LinearMap.mem_ker, ManyBody.mem_groundSpace_iff, map_sub,
+    LinearEquiv.map_smul, LinearMap.sub_apply, LinearMap.smul_apply, Matrix.toLpLin_one,
+    LinearMap.id_apply, sub_eq_zero]
 
 private lemma uniqueGroundLine_edgeConj3 {m D D' : ℕ} (ed : EdgeMPUData m)
     {h : MPOTensor.ChainOperator m 2} {A : MPSTensor m D} {B : MPSTensor (m ^ 3) D'}
@@ -905,7 +910,7 @@ private lemma mpv_zeroState_eq_simpsState_zeroSimpsTensor (N : ℕ) [NeZero N] :
   have hprod : ∀ (k : ℕ) (f : Fin k → Matrix (Fin 1) (Fin 1) ℂ),
       (List.ofFn f).prod 0 0 = ∏ i : Fin k, f i 0 0 := by
     intro k; induction k with
-    | zero => intro _; simp [List.ofFn_zero]
+    | zero => intro _; simp [List.ofFn_zero, Fin.prod_univ_zero]
     | succ k ih => intro f; simp [List.ofFn_succ, Matrix.mul_apply, ih, Fin.prod_univ_succ]
   rw [Matrix.trace_fin_one, hprod]; dsimp only
   by_cases hall : ∀ k : Fin N, σ k = 0

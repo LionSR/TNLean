@@ -87,14 +87,14 @@ theorem pvbsBoundaryScale_pos (q : Fin n → ℂ) : 0 < pvbsBoundaryScale q := b
 
 theorem inv_sub_one_le_pvbsGapDenomSum (q : Fin n → ℂ) {i : Fin n} (hi : 1 < ‖q i‖) :
     (‖q i‖ ^ 2 - 1)⁻¹ ≤ pvbsGapDenomSum q := by
-  rw [← abs_of_pos (show 0 < ‖q i‖ ^ 2 - 1 by nlinarith)]
+  rw [← abs_of_pos (sub_pos.mpr (one_lt_pow₀ hi two_ne_zero))]
   exact Finset.single_le_sum (f := fun j : Fin n => |‖q j‖ ^ 2 - 1|⁻¹)
     (fun _ _ => inv_nonneg.mpr (abs_nonneg _)) (Finset.mem_univ i)
 
 theorem inv_one_sub_le_pvbsGapDenomSum (q : Fin n → ℂ) {i : Fin n} (hi : ‖q i‖ < 1) :
     (1 - ‖q i‖ ^ 2)⁻¹ ≤ pvbsGapDenomSum q := by
   have habs : |‖q i‖ ^ 2 - 1| = 1 - ‖q i‖ ^ 2 := by
-    rw [abs_sub_comm, abs_of_pos (by nlinarith [norm_nonneg (q i)])]
+    rw [abs_sub_comm, abs_of_pos (sub_pos.mpr (pow_lt_one₀ (norm_nonneg _) hi two_ne_zero))]
   rw [← habs]
   exact Finset.single_le_sum (f := fun j : Fin n => |‖q j‖ ^ 2 - 1|⁻¹)
     (fun _ _ => inv_nonneg.mpr (abs_nonneg _)) (Finset.mem_univ i)
@@ -288,9 +288,10 @@ theorem pvbsPartitionFn_union_decouple {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠
   have hbad_nn : 0 ≤ ∑ p ∈ sBad, wtSq p.1 * wtSq p.2 :=
     Finset.sum_nonneg fun _ _ => mul_nonneg (Finset.prod_nonneg fun _ _ => by positivity)
       (Finset.prod_nonneg fun _ _ => by positivity)
-  refine ⟨by linarith [hgood_eq, hprod_eq, hsplit, hbad_nn], ?_⟩
+  refine ⟨by linarith only [hgood_eq, hprod_eq, hsplit, hbad_nn], ?_⟩
   rw [hprod_eq, hgood_eq, show (∑ p ∈ sA ×ˢ sC, wtSq p.1 * wtSq p.2) -
-      (∑ p ∈ sGood, wtSq p.1 * wtSq p.2) = ∑ p ∈ sBad, wtSq p.1 * wtSq p.2 by linarith]
+      (∑ p ∈ sGood, wtSq p.1 * wtSq p.2) = ∑ p ∈ sBad, wtSq p.1 * wtSq p.2 by
+        linarith only [hsplit]]
   have hunion : (∑ p ∈ sBad, wtSq p.1 * wtSq p.2) ≤
       ∑ i ∈ A, ∑ j ∈ C, ∑ x : Fin l,
         (∑ u : Cfg (n + 1) l, if NoDuplicateSpecies u ∧ pvbsSpeciesSet u = A ∧ u x = i.succ
@@ -426,7 +427,7 @@ theorem pvbsPartitionFn_union_decouple {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠
               (‖q i‖ ^ 2) ^ x.val * (‖q j‖ ^ 2) ^ x.val
             ≤ ∑ x ∈ univ.filter (fun x : Fin l => x.val < k),
                 (‖q i‖ ^ 2) ^ k * (‖q j‖ ^ 2) ^ x.val := Finset.sum_le_sum fun x hx =>
-              mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by nlinarith)
+              mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (one_le_pow₀ hqi1.le)
                 (Finset.mem_filter.mp hx).2.le) (by positivity)
           _ = (‖q i‖ ^ 2) ^ k * ∑ x ∈ univ.filter (fun x : Fin l => x.val < k),
                 (‖q j‖ ^ 2) ^ x.val := (Finset.mul_sum _ _ _).symm
@@ -434,14 +435,15 @@ theorem pvbsPartitionFn_union_decouple {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠
               mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg
                 (Finset.filter_subset _ _) fun _ _ _ => by positivity) (by positivity)
           _ ≤ (‖q i‖ ^ 2) ^ k * (1 - ‖q j‖ ^ 2)⁻¹ :=
-              mul_le_mul_of_nonneg_left (geom_sum_le_of_lt_one (sq_nonneg _) (by nlinarith) l)
-                (by positivity)
+              mul_le_mul_of_nonneg_left (geom_sum_le_of_lt_one (sq_nonneg _)
+                (pow_lt_one₀ hqj0.le hqj1 two_ne_zero) l) (by positivity)
       · calc ∑ x ∈ univ.filter (fun x : Fin l => ¬ x.val < k),
               (‖q i‖ ^ 2) ^ x.val * (‖q j‖ ^ 2) ^ x.val
             ≤ ∑ x ∈ univ.filter (fun x : Fin l => ¬ x.val < k),
                 (‖q i‖ ^ 2) ^ x.val * (‖q j‖ ^ 2) ^ k := Finset.sum_le_sum fun x hx =>
-              mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (sq_nonneg _) (by nlinarith)
-                (not_lt.mp (Finset.mem_filter.mp hx).2)) (by positivity)
+              mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (sq_nonneg _)
+                (pow_le_one₀ hqj0.le hqj1.le) (not_lt.mp (Finset.mem_filter.mp hx).2))
+                (by positivity)
           _ = (‖q j‖ ^ 2) ^ k * ∑ x ∈ univ.filter (fun x : Fin l => ¬ x.val < k),
                 (‖q i‖ ^ 2) ^ x.val := by
               rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
@@ -449,7 +451,8 @@ theorem pvbsPartitionFn_union_decouple {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠
               mul_le_mul_of_nonneg_left (Finset.sum_le_sum_of_subset_of_nonneg
                 (Finset.filter_subset _ _) fun _ _ _ => by positivity) (by positivity)
           _ ≤ (‖q j‖ ^ 2) ^ k * ((‖q i‖ ^ 2) ^ l / (‖q i‖ ^ 2 - 1)) :=
-              mul_le_mul_of_nonneg_left (geom_sum_le_of_one_lt (by nlinarith) l) (by positivity)
+              mul_le_mul_of_nonneg_left
+                (geom_sum_le_of_one_lt (one_lt_pow₀ hqi1 two_ne_zero) l) (by positivity)
     have ht1 : (‖q i‖ ^ 2) ^ k * (1 - ‖q j‖ ^ 2)⁻¹ * (‖q i‖⁻¹ ^ 2) ^ l ≤
         pvbsGapDenomSum q * pvbsMultiDecayRate q ^ l := by
       have hc : (‖q i‖ ^ 2) ^ k * (‖q i‖⁻¹ ^ 2) ^ l = ‖q i‖⁻¹ ^ l := by
@@ -479,8 +482,9 @@ theorem pvbsPartitionFn_union_decouple {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠
         (by positivity) (pvbsBoundaryScale_pos q).le
     have hZAnn := pvbsPartitionFn_nonneg q l A
     have hZCnn := pvbsPartitionFn_nonneg q l C
-    have h1j : 0 < 1 - ‖q j‖ ^ 2 := by nlinarith [norm_nonneg (q j)]
-    have h1i : 0 < ‖q i‖ ^ 2 - 1 := by nlinarith
+    have h1j : 0 < 1 - ‖q j‖ ^ 2 :=
+      sub_pos.mpr (pow_lt_one₀ hqj0.le hqj1 two_ne_zero)
+    have h1i : 0 < ‖q i‖ ^ 2 - 1 := sub_pos.mpr (one_lt_pow₀ hqi1 two_ne_zero)
     have hZmul : pvbsPartitionFn q l (A.erase i) * pvbsPartitionFn q l (C.erase j) ≤
         ‖q i‖ ^ (2 * n) * ‖q j‖⁻¹ ^ (2 * n) * (‖q i‖⁻¹ ^ 2) ^ l *
           (pvbsPartitionFn q l A * pvbsPartitionFn q l C) := by
@@ -534,7 +538,8 @@ theorem pvbsPartitionFn_union_decouple {q : Fin n → ℂ} (hq0 : ∀ i, q i ≠
             (pvbsPartitionFn q l A * pvbsPartitionFn q l C)) := by
         have hAn : (A.card : ℝ) ≤ n := by exact_mod_cast (by simpa using A.card_le_univ)
         have hCn : (C.card : ℝ) ≤ n := by exact_mod_cast (by simpa using C.card_le_univ)
-        have hAC : (A.card : ℝ) * (C.card : ℝ) ≤ (n : ℝ) ^ 2 := by rw [sq]; nlinarith
+        have hAC : (A.card : ℝ) * (C.card : ℝ) ≤ (n : ℝ) ^ 2 := by
+          rw [sq]; exact mul_le_mul hAn hCn (Nat.cast_nonneg _) (Nat.cast_nonneg _)
         refine mul_le_mul_of_nonneg_right hAC ?_
         have := pvbsGapDenomSum_nonneg q; have := pvbsMultiDecayRate_nonneg q
         have := pvbsPartitionFn_nonneg q l A; have := pvbsPartitionFn_nonneg q l C; positivity

@@ -38,7 +38,7 @@ variable {n : ℕ}
 
 private theorem norm_add_sq_le_two (x y : ℂ) : ‖x + y‖ ^ 2 ≤ 2 * ‖x‖ ^ 2 + 2 * ‖y‖ ^ 2 := by
   have hsq := pow_le_pow_left₀ (norm_nonneg (x + y)) (norm_add_le x y) 2
-  nlinarith [sq_nonneg (‖x‖ - ‖y‖)]
+  nlinarith only [sq_nonneg (‖x‖ - ‖y‖), hsq]
 
 private theorem norm_sub_sq_le_two (x y : ℂ) : ‖x - y‖ ^ 2 ≤ 2 * ‖x‖ ^ 2 + 2 * ‖y‖ ^ 2 := by
   simpa [sub_eq_add_neg, norm_neg] using norm_add_sq_le_two x (-y)
@@ -273,7 +273,8 @@ theorem pvbsMulti_singleSector_goodIgt_le
         ≤ μ (Sgt ∪ C) * (2 * ZC C ^ 2 * ‖Δ‖ ^ 2 +
             2 * (Cdec ^ 2 * r ^ (2 * l) * ZC C ^ 2 * Zgt * ∑ t ∈ Igt, p Sgt t * ‖d t‖ ^ 2)) /
             ((1 / 2 : ℝ) * ZC C * Zgt) :=
-          div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_left (by linarith) hmu_nn)
+          div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_left (by linarith only [htri,
+            hδ_sq]) hmu_nn)
             hden_pos (hZgood_ge C hC)
       _ = 4 * (μ (Sgt ∪ C) * ZC C) * ‖Δ‖ ^ 2 / Zgt +
           4 * Cdec ^ 2 * r ^ (2 * l) * (μ (Sgt ∪ C) * ZC C) * ∑ t ∈ Igt, p Sgt t * ‖d t‖ ^ 2 := by
@@ -306,7 +307,7 @@ theorem pvbsMulti_singleSector_goodIgt_le
         have hle1 := hw_le_2Λp none hnone
         have hle2 : p Sgt none ≤ Zgt := by
           rw [← hrowSumGt]; exact Finset.single_le_sum hp0 hnone
-        nlinarith
+        nlinarith only [hΛpos, hle1, hle2]
       have hsum_d : ∑ t ∈ Ilt, w t * ‖d t‖ ^ 2 ≤ normSqV := by
         rw [hnvS]; exact Finset.sum_le_sum_of_subset_of_nonneg
           (hIpart ▸ Finset.subset_union_right) fun t ht _ => mul_nonneg (hw0 t ht) (sq_nonneg _)
@@ -352,10 +353,10 @@ theorem pvbsMulti_singleSector_goodIgt_le
       rw [← hnorm, hΛΔ]
       have htri := norm_add_sq_le_two (-(∑ t ∈ Ilt, (w t : ℂ) * d t))
         (∑ t ∈ Igt, ((Λ * p Sgt t - w t : ℝ) : ℂ) * d t)
-      rw [norm_neg] at htri; linarith
+      rw [norm_neg] at htri; linarith only [h1, h2, htri]
     rw [div_le_iff₀ hZgt]
     have hmul := mul_le_mul_of_nonneg_left hΛΔ_sq (by norm_num : (0 : ℝ) ≤ 4)
-    nlinarith [mul_pos hΛpos hZgt]
+    nlinarith only [mul_pos hΛpos hZgt, hΛpos, hΛΔ_sq]
   calc ∑ C ∈ Slt.powerset, μ (Sgt ∪ C) * ‖∑ t ∈ Igt, (p (Sgt ∪ C) t : ℂ) * d t‖ ^ 2 / ZU (Sgt ∪ C)
       ≤ ∑ C ∈ Slt.powerset,
           (4 * (μ (Sgt ∪ C) * ZC C) * ‖Δ‖ ^ 2 / Zgt +
@@ -412,7 +413,8 @@ theorem norm_sq_starProjection_tailGroundSpace_single_le {q : Fin n → ℂ} {η
   have hCerr0 : 0 ≤ Cerr := by positivity
   have hCdec_half : Cdec * r ^ l ≤ 1 / 2 := by
     have : Cdec ≤ Cerr := by
-      dsimp [Cerr]; linarith [mul_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ n) hCgt0]
+      dsimp [Cerr]; linarith only [mul_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ n) hCgt0,
+        hCgt0, hCerr0]
     exact le_trans (mul_le_mul_of_nonneg_right this (pow_nonneg hr0 l)) hthresh
   have hZpos (L : ℕ) (hL : n ≤ L) (T : Finset (Fin n)) : 0 < pvbsPartitionFn q L T :=
     pvbsPartitionFn_pos hq0 ((by simpa using T.card_le_univ : T.card ≤ n).trans hL)
@@ -669,8 +671,8 @@ theorem norm_sq_starProjection_tailGroundSpace_single_le {q : Fin n → ℂ} {η
     cases t with
     | none =>
       obtain ⟨h1, h2⟩ := pvbsPartitionFn_union_decouple hq0 hkn hSgt_gt hC_lt
-      refine ⟨by dsimp [p]; linarith, ?_⟩
-      dsimp [p, Cdec, Dq, Pq, r, l]; linarith
+      refine ⟨by dsimp [p]; linarith only [h1], ?_⟩
+      dsimp [p, Cdec, Dq, Pq, r, l]; linarith only [h2]
     | some a =>
       have haSgt : a ∈ Sgt := by simpa [Igt] using ht
       have haNotC : a ∉ C := fun haC => Finset.disjoint_left.mp hSdisj haSgt (hCsub haC)
@@ -852,19 +854,19 @@ theorem norm_sq_starProjection_tailGroundSpace_single_le {q : Fin n → ℂ} {η
         (∑ t ∈ Ilt, (p B t : ℂ) * d t)
       have hm := mul_le_mul_of_nonneg_left htri (hμ0 B)
       exact (div_le_div_of_nonneg_right hm hZ1.le).trans_eq (by ring)
-    linarith [hstep, hIgtBound, hIltBound]
+    linarith only [hstep, hIgtBound, hIltBound]
   change ‖(pvbsMultiOpenTailGroundSpace q η K (l + 1)).starProjection vS‖ ^ 2 ≤
     Ctot * r ^ (2 * l) * ‖vS‖ ^ 2
   rw [hPV_vS, ← Finset.sum_filter_add_sum_filter_not S.powerset (fun B => Sgt ⊆ B)
     (fun B => μ B * ‖∑ t ∈ Iall, (p B t : ℂ) * d t‖ ^ 2 / pvbsPartitionFn q (l + 1) B)]
   have hCle : (2 : ℝ) ^ n * Cgt + 34 * (n : ℝ) * Pq + 32 * Cerr ^ 2 + 16 * Cdec ^ 2 ≤ Ctot := by
-    dsimp [Ctot, pvbsMultiC3Const]; linarith
+    dsimp [Ctot, pvbsMultiC3Const]; linarith only [hPq0, hCgt0]
   have hsum_le : (∑ B ∈ GoodRows, μ B * ‖∑ t ∈ Iall, (p B t : ℂ) * d t‖ ^ 2 /
         pvbsPartitionFn q (l + 1) B) +
       (∑ B ∈ BadRows, μ B * ‖∑ t ∈ Iall, (p B t : ℂ) * d t‖ ^ 2 /
         pvbsPartitionFn q (l + 1) B) ≤
       ((2 : ℝ) ^ n * Cgt + 34 * (n : ℝ) * Pq + 32 * Cerr ^ 2 + 16 * Cdec ^ 2) *
-        r ^ (2 * l) * ‖vS‖ ^ 2 := by linarith [hGoodTotal, hBadSum]
+        r ^ (2 * l) * ‖vS‖ ^ 2 := by linarith only [hGoodTotal, hBadSum]
   exact hsum_le.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hCle (by positivity))
     (sq_nonneg _))
 

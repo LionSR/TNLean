@@ -238,8 +238,7 @@ theorem spinTwoRep_su2Diag (θ : ℝ) : (spinTwoRep (su2Diag θ) : M5) = Matrix.
     ![Complex.exp (4 * Complex.I * θ), Complex.exp (2 * Complex.I * θ), 1,
       Complex.exp (-2 * Complex.I * θ), Complex.exp (-4 * Complex.I * θ)] := by
   change spinTwoRepMatrix (su2Diag θ).val = _; rw [su2Diag, spinTwoRepMatrix_diagonal]
-  ext m n; fin_cases m <;> fin_cases n <;> simp [← Complex.exp_natCast_mul, ← Complex.exp_add] <;>
-    ring_nf
+  congr 1; ext m; fin_cases m <;> simp [← Complex.exp_natCast_mul, ← Complex.exp_add] <;> ring_nf
 /-- Collective four-qubit operator and spin-2 generators \(S_z, S_+, S_-, S_x, S_y\). -/
 def fourQubitSum (X : M2) : Matrix Leg4 Leg4 ℂ :=
   ∑ k : Fin 4, legKronecker (Function.update (fun _ => 1) k X)
@@ -297,7 +296,7 @@ theorem spinTwoSPlus_apply (m n : Fin 5) : spinTwoSPlus m n = if m.val + 1 = n.v
       split_ifs with h
       · have hne : t k ≠ 1 := fun h1 => ht (funext fun r => if hr : r = k then
           by subst hr; simp [h1] else by rw [Function.update_of_ne hr, h r hr])
-        generalize s k = a; generalize t k = b at hne; fin_cases a <;> fin_cases b <;> simp_all
+        rw [show t k = 0 by omega]; generalize s k = a; fin_cases a <;> simp
       · rw [zero_mul]) (by simp),
       ite_eq_left (fun r hr => (Function.update_of_ne hr _ _).symm), Function.update_self]
     generalize s k = a; fin_cases a <;> simp
@@ -340,27 +339,45 @@ private theorem spinTwo_pm_mp : spinTwoSPlus * spinTwoSMinus = Matrix.diagonal !
   have hsq : ∀ c : ℝ, 0 ≤ c → (Real.sqrt c : ℂ) * Real.sqrt c = c := fun c hc => by
     rw [← Complex.ofReal_mul, Real.mul_self_sqrt hc]
   have h6 := hsq 6 (by norm_num); have h4 := hsq 4 (by norm_num)
-  constructor <;> (ext m n; rw [Matrix.mul_apply]; fin_cases m <;> fin_cases n <;>
-    simp only [Fin.sum_univ_five, spinTwoSPlus_apply, spinTwoSMinus_apply, diagonal_apply] <;>
-    norm_num [h6, h4])
+  constructor
+  · ext m n; rw [Matrix.mul_apply, diagonal_apply]
+    simp only [spinTwoSPlus_apply, spinTwoSMinus_apply]; by_cases hmn : m = n
+    · subst hmn; fin_cases m <;> simp only [Fin.sum_univ_five] <;> norm_num [h6, h4]
+    · rw [ite_eq_right hmn]; exact Finset.sum_eq_zero fun k _ => by
+        by_cases h1 : m.val + 1 = k.val
+        · rw [ite_eq_right fun h2 : n.val + 1 = k.val => hmn (Fin.ext (by omega)), mul_zero]
+        · rw [ite_eq_right h1, zero_mul]
+  · ext m n; rw [Matrix.mul_apply, diagonal_apply]
+    simp only [spinTwoSPlus_apply, spinTwoSMinus_apply]; by_cases hmn : m = n
+    · subst hmn; fin_cases m <;> simp only [Fin.sum_univ_five] <;> norm_num [h6, h4]
+    · rw [ite_eq_right hmn]; exact Finset.sum_eq_zero fun k _ => by
+        by_cases h1 : k.val + 1 = m.val
+        · rw [ite_eq_right fun h2 : k.val + 1 = n.val => hmn (Fin.ext (by omega)), mul_zero]
+        · rw [ite_eq_right h1, zero_mul]
+private theorem spinTwoSz_eq_diagonal_sub : spinTwoSz = Matrix.diagonal fun m : Fin 5 =>
+    (2 : ℂ) - m.val := by
+  rw [spinTwoSz_eq_diagonal]; congr 1; ext m; fin_cases m <;> simp <;> norm_num
 /-- Commutation relations \([S_z, S_\pm] = \pm S_\pm\), \([S_+, S_-] = 2 S_z\), and Casimir
 \(S_x^2 + S_y^2 + S_z^2 = 6 I_5 = 2(2 + 1) I_5\). -/
 theorem spinTwo_comm_sz_sPlus : spinTwoSz * spinTwoSPlus - spinTwoSPlus * spinTwoSz =
     spinTwoSPlus := by
-  ext m n; rw [Matrix.sub_apply, Matrix.mul_apply, Matrix.mul_apply]
-  fin_cases m <;> fin_cases n <;>
-    simp only [Fin.sum_univ_five, spinTwoSz_eq_diagonal, spinTwoSPlus_apply, diagonal_apply] <;>
-    norm_num <;> ring
+  ext m n
+  rw [spinTwoSz_eq_diagonal_sub, Matrix.sub_apply, diagonal_mul, mul_diagonal, spinTwoSPlus_apply]
+  split_ifs with h
+  · rw [← h]; push_cast; ring
+  · ring
 theorem spinTwo_comm_sz_sMinus : spinTwoSz * spinTwoSMinus - spinTwoSMinus * spinTwoSz =
     -spinTwoSMinus := by
-  ext m n; rw [Matrix.sub_apply, Matrix.mul_apply, Matrix.mul_apply]
-  fin_cases m <;> fin_cases n <;>
-    simp only [Fin.sum_univ_five, spinTwoSz_eq_diagonal, spinTwoSMinus_apply, diagonal_apply,
-      Matrix.neg_apply] <;> norm_num <;> ring
+  ext m n
+  rw [spinTwoSz_eq_diagonal_sub, Matrix.sub_apply, diagonal_mul, mul_diagonal, Matrix.neg_apply,
+    spinTwoSMinus_apply]
+  split_ifs with h
+  · rw [← h]; push_cast; ring
+  · ring
 theorem spinTwo_comm_sPlus_sMinus : spinTwoSPlus * spinTwoSMinus - spinTwoSMinus * spinTwoSPlus =
     (2 : ℂ) • spinTwoSz := by
-  rw [spinTwo_pm_mp.1, spinTwo_pm_mp.2, spinTwoSz_eq_diagonal]
-  ext m n; fin_cases m <;> fin_cases n <;> simp <;> norm_num
+  rw [spinTwo_pm_mp.1, spinTwo_pm_mp.2, spinTwoSz_eq_diagonal, diagonal_sub, ← diagonal_smul]
+  congr 1; ext m; fin_cases m <;> simp <;> norm_num
 theorem spinTwo_casimir : spinTwoSx * spinTwoSx + spinTwoSy * spinTwoSy + spinTwoSz * spinTwoSz =
     (6 : ℂ) • (1 : M5) := by
   rw [show spinTwoSx * spinTwoSx + spinTwoSy * spinTwoSy = (1 / 2 : ℂ) •
@@ -368,8 +385,9 @@ theorem spinTwo_casimir : spinTwoSx * spinTwoSx + spinTwoSy * spinTwoSy + spinTw
     rw [spinTwoSx, spinTwoSy]; ext m n; simp only [Matrix.add_apply, Matrix.smul_apply,
       Matrix.mul_apply, Matrix.sub_apply, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun _ _ => by ring_nf; simp [Complex.I_sq]; ring,
-    spinTwo_pm_mp.1, spinTwo_pm_mp.2, spinTwoSz_eq_diagonal]
-  ext m n; fin_cases m <;> fin_cases n <;> simp <;> norm_num
+    spinTwo_pm_mp.1, spinTwo_pm_mp.2, spinTwoSz_eq_diagonal, diagonal_mul_diagonal, diagonal_add,
+    ← diagonal_smul, diagonal_add, smul_one_eq_diagonal]
+  congr 1; ext m; fin_cases m <;> simp <;> norm_num
 private theorem spinTwoRepMatrix_zero_ne_zero {U : M2} (h0 : U 0 0 ≠ 0) (h1 : U 0 1 ≠ 0)
     (m : Fin 5) : spinTwoRepMatrix U 0 m ≠ 0 := by
   have hz : ∀ s : Leg4, legWeight s = 0 ↔ s = 0 := by decide
