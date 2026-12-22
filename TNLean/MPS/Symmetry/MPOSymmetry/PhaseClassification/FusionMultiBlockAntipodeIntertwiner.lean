@@ -15,7 +15,7 @@ intertwiner `antipodeIntertwiner` between the fusion multiplicities `(a, b → c
 -/
 
 open MPOTensor
-open scoped BigOperators Matrix
+open scoped BigOperators Matrix Kronecker
 
 noncomputable section
 
@@ -51,64 +51,53 @@ def seqAntipodeConjInv (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     if hz : z₁ = z₂ then
       (hd.lam z₁)⁻¹ * hd.Ci a y z₁ u (hz ▸ i₂) * hd.Ci b z₁ x v (hz ▸ j₂) else 0
 
+/-- `seqAntipodeConj` is block diagonal, with a scaled Kronecker product in each block. -/
+theorem seqAntipodeConj_eq_blockDiagonal' (hd : MultiBlockWeakHopfData Nf M e dual F L K)
+    (a b : Fin r) (x y : Fin s) :
+    hd.seqAntipodeConj a b x y = Matrix.blockDiagonal' fun z ↦
+      hd.lam z • (multiBlockPairC hd.hN hd.hMe L a y z ⊗ₖ
+        multiBlockPairC hd.hN hd.hMe L b z x).submatrix id Prod.swap := by
+  ext ⟨z₁, i₁, j₁⟩ ⟨z₂, v, u⟩
+  by_cases hz : z₁ = z₂
+  · subst hz
+    rw [Matrix.blockDiagonal'_apply_eq]
+    exact (dite_eq_left rfl).trans (mul_assoc _ _ _)
+  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hz]
+    exact dite_eq_right hz
+
+/-- `seqAntipodeConjInv` is block diagonal, with a scaled Kronecker product in each block. -/
+theorem seqAntipodeConjInv_eq_blockDiagonal' (hd : MultiBlockWeakHopfData Nf M e dual F L K)
+    (a b : Fin r) (x y : Fin s) :
+    hd.seqAntipodeConjInv a b x y = Matrix.blockDiagonal' fun z ↦
+      (hd.lam z)⁻¹ • (hd.Ci a y z ⊗ₖ hd.Ci b z x).submatrix Prod.swap id := by
+  ext ⟨z₁, v, u⟩ ⟨z₂, i₂, j₂⟩
+  by_cases hz : z₁ = z₂
+  · subst hz
+    rw [Matrix.blockDiagonal'_apply_eq]
+    exact (dite_eq_left rfl).trans (mul_assoc _ _ _)
+  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hz]
+    exact dite_eq_right hz
+
 theorem seqAntipodeConj_mul_inv (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     (a b : Fin r) (x y : Fin s) :
     hd.seqAntipodeConj a b x y *ₘ hd.seqAntipodeConjInv a b x y = 1 := by
-  ext ⟨z₁, i₁, j₁⟩ ⟨z₂, i₂, j₂⟩
-  rw [Matrix.mul_apply]
-  simp only [Fintype.sum_sigma, Fintype.sum_prod_type, seqAntipodeConj, seqAntipodeConjInv,
-    Matrix.one_apply]
-  rw [Finset.sum_eq_single z₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-    Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h]) (by simp)]
-  by_cases hz : z₁ = z₂
-  · subst hz; simp only [↓reduceDIte]
-    have h1 : (∑ v : Fin (M (dual b) z₁ x), ∑ u : Fin (M (dual a) y z₁),
-        hd.lam z₁ * multiBlockPairC hd.hN hd.hMe L a y z₁ i₁ u *
-          multiBlockPairC hd.hN hd.hMe L b z₁ x j₁ v *
-          ((hd.lam z₁)⁻¹ * hd.Ci a y z₁ u i₂ * hd.Ci b z₁ x v j₂)) =
-        (∑ u, multiBlockPairC hd.hN hd.hMe L a y z₁ i₁ u * hd.Ci a y z₁ u i₂) *
-          (∑ v, multiBlockPairC hd.hN hd.hMe L b z₁ x j₁ v * hd.Ci b z₁ x v j₂) := by
-      simp only [Finset.sum_mul, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun v _ ↦ Finset.sum_congr rfl fun u _ ↦ ?_
-      have hl : hd.lam z₁ * (hd.lam z₁)⁻¹ = 1 := mul_inv_cancel₀ (hd.hlam z₁)
-      linear_combination multiBlockPairC hd.hN hd.hMe L a y z₁ i₁ u * hd.Ci a y z₁ u i₂ *
-        multiBlockPairC hd.hN hd.hMe L b z₁ x j₁ v * hd.Ci b z₁ x v j₂ * hl
-    rw [h1]
-    have hA := congrFun (congrFun (hd.hCCi a y z₁) i₁) i₂
-    have hB := congrFun (congrFun (hd.hCCi b z₁ x) j₁) j₂
-    rw [Matrix.mul_apply, Matrix.one_apply] at hA hB; rw [hA, hB]
-    by_cases hi : i₁ = i₂ <;> by_cases hj : j₁ = j₂ <;> simp [hi, hj]
-  · simp [hz]
+  rw [seqAntipodeConj_eq_blockDiagonal', seqAntipodeConjInv_eq_blockDiagonal',
+    ← Matrix.blockDiagonal'_mul, ← Matrix.blockDiagonal'_one]
+  congr 1; funext z
+  rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ (hd.hlam z), one_smul]
+  refine (Matrix.submatrix_mul_equiv _ _ id (Equiv.prodComm _ _) id).trans ?_
+  rw [← Matrix.mul_kronecker_mul, hd.hCCi, hd.hCCi, Matrix.one_kronecker_one]; rfl
 
 theorem seqAntipodeConjInv_mul (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     (a b : Fin r) (x y : Fin s) :
     hd.seqAntipodeConjInv a b x y *ₘ hd.seqAntipodeConj a b x y = 1 := by
-  ext ⟨z₁, v₁, u₁⟩ ⟨z₂, v₂, u₂⟩
-  rw [Matrix.mul_apply]
-  simp only [Fintype.sum_sigma, Fintype.sum_prod_type, seqAntipodeConj, seqAntipodeConjInv,
-    Matrix.one_apply]
-  rw [Finset.sum_eq_single z₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-    Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h]) (by simp)]
-  by_cases hz : z₁ = z₂
-  · subst hz; simp only [↓reduceDIte]
-    have h1 : (∑ i : Fin (M a z₁ y), ∑ j : Fin (M b x z₁),
-        (hd.lam z₁)⁻¹ * hd.Ci a y z₁ u₁ i * hd.Ci b z₁ x v₁ j *
-          (hd.lam z₁ * multiBlockPairC hd.hN hd.hMe L a y z₁ i u₂ *
-            multiBlockPairC hd.hN hd.hMe L b z₁ x j v₂)) =
-        (∑ i, hd.Ci a y z₁ u₁ i * multiBlockPairC hd.hN hd.hMe L a y z₁ i u₂) *
-          (∑ j, hd.Ci b z₁ x v₁ j * multiBlockPairC hd.hN hd.hMe L b z₁ x j v₂) := by
-      simp only [Finset.sum_mul, Finset.mul_sum]
-      refine Finset.sum_comm.trans (Finset.sum_congr rfl fun j _ ↦
-        Finset.sum_congr rfl fun i _ ↦ ?_)
-      have hl : (hd.lam z₁)⁻¹ * hd.lam z₁ = 1 := inv_mul_cancel₀ (hd.hlam z₁)
-      linear_combination hd.Ci a y z₁ u₁ i * multiBlockPairC hd.hN hd.hMe L a y z₁ i u₂ *
-        hd.Ci b z₁ x v₁ j * multiBlockPairC hd.hN hd.hMe L b z₁ x j v₂ * hl
-    rw [h1]
-    have hA := congrFun (congrFun (hd.hCiC a y z₁) u₁) u₂
-    have hB := congrFun (congrFun (hd.hCiC b z₁ x) v₁) v₂
-    rw [Matrix.mul_apply, Matrix.one_apply] at hA hB; rw [hA, hB]
-    by_cases hv : v₁ = v₂ <;> by_cases hu : u₁ = u₂ <;> simp [hv, hu]
-  · simp [hz]
+  rw [seqAntipodeConj_eq_blockDiagonal', seqAntipodeConjInv_eq_blockDiagonal',
+    ← Matrix.blockDiagonal'_mul, ← Matrix.blockDiagonal'_one]
+  congr 1; funext z
+  rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ (hd.hlam z), one_smul]
+  refine (Matrix.submatrix_mul_equiv _ _ _ (Equiv.refl _) _).trans ?_
+  rw [← Matrix.mul_kronecker_mul, hd.hCiC, hd.hCiC, Matrix.one_kronecker_one]
+  exact Matrix.submatrix_one_equiv (Equiv.prodComm _ _)
 
 /-- Block-diagonal `C`-pairing matrix on `FusionActionMultiplicity`. -/
 def fusPairC (hd : MultiBlockWeakHopfData Nf M e dual F L K)
@@ -128,57 +117,48 @@ def fusPairCi (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     if hc : c₁ = c₂ then if η₁ = hc ▸ η₂ then
       hd.Ci c₁ y x k₁ (hc ▸ l₂) else 0 else 0
 
+/-- `fusPairC` is block diagonal, with the pairing times the identity in each block. -/
+theorem fusPairC_eq_blockDiagonal' (hd : MultiBlockWeakHopfData Nf M e dual F L K)
+    (a b : Fin r) (x y : Fin s) :
+    hd.fusPairC a b x y =
+      Matrix.blockDiagonal' fun c ↦ multiBlockPairC hd.hN hd.hMe L c y x ⊗ₖ 1 := by
+  ext ⟨c₁, l₁, η₁⟩ ⟨c₂, k₂, η₂⟩
+  by_cases hc : c₁ = c₂
+  · subst hc
+    rw [Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply, Matrix.one_apply, mul_ite,
+      mul_one, mul_zero]
+    exact dite_eq_left rfl
+  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hc]
+    exact dite_eq_right hc
+
+/-- `fusPairCi` is block diagonal, with the inverse pairing times the identity in each block. -/
+theorem fusPairCi_eq_blockDiagonal' (hd : MultiBlockWeakHopfData Nf M e dual F L K)
+    (a b : Fin r) (x y : Fin s) :
+    hd.fusPairCi a b x y = Matrix.blockDiagonal' fun c ↦ hd.Ci c y x ⊗ₖ 1 := by
+  ext ⟨c₁, k₁, η₁⟩ ⟨c₂, l₂, η₂⟩
+  by_cases hc : c₁ = c₂
+  · subst hc
+    rw [Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply, Matrix.one_apply, mul_ite,
+      mul_one, mul_zero]
+    exact dite_eq_left rfl
+  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hc]
+    exact dite_eq_right hc
+
 theorem fusPairC_mul_inv (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     (a b : Fin r) (x y : Fin s) :
     hd.fusPairC a b x y *ₘ hd.fusPairCi a b x y = 1 := by
-  ext ⟨c₁, l₁, η₁⟩ ⟨c₂, l₂, η₂⟩
-  rw [Matrix.mul_apply]
-  simp only [Fintype.sum_sigma, Fintype.sum_prod_type, fusPairC, fusPairCi, Matrix.one_apply]
-  rw [Finset.sum_eq_single c₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-    Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h]) (by simp)]
-  by_cases hc : c₁ = c₂
-  · subst hc; simp only [↓reduceDIte]
-    have h1 : ∀ k : Fin (M (dual c₁) y x), (∑ η : Fin (Nf a b c₁),
-        (if η₁ = η then multiBlockPairC hd.hN hd.hMe L c₁ y x l₁ k else 0) *
-          if η = η₂ then hd.Ci c₁ y x k l₂ else 0) =
-        if η₁ = η₂ then multiBlockPairC hd.hN hd.hMe L c₁ y x l₁ k * hd.Ci c₁ y x k l₂ else 0 :=
-      fun _ ↦ by
-        rw [Finset.sum_eq_single η₁ (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)]
-        by_cases hη : η₁ = η₂ <;> simp [hη]
-    simp_rw [h1]
-    by_cases hη : η₁ = η₂
-    · subst hη; simp only [↓reduceIte]
-      have hCC := congrFun (congrFun (hd.hCCi c₁ y x) l₁) l₂
-      rw [Matrix.mul_apply, Matrix.one_apply] at hCC; rw [hCC]
-      by_cases hl : l₁ = l₂ <;> simp [hl]
-    · simp [hη]
-  · simp [hc]
+  rw [fusPairC_eq_blockDiagonal', fusPairCi_eq_blockDiagonal', ← Matrix.blockDiagonal'_mul,
+    ← Matrix.blockDiagonal'_one]
+  congr 1; funext c
+  rw [← Matrix.mul_kronecker_mul, hd.hCCi, Matrix.one_mul, Matrix.one_kronecker_one]; rfl
 
 theorem fusPairCi_mul (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     (a b : Fin r) (x y : Fin s) :
     hd.fusPairCi a b x y *ₘ hd.fusPairC a b x y = 1 := by
-  ext ⟨c₁, k₁, η₁⟩ ⟨c₂, k₂, η₂⟩
-  rw [Matrix.mul_apply]
-  simp only [Fintype.sum_sigma, Fintype.sum_prod_type, fusPairC, fusPairCi, Matrix.one_apply]
-  rw [Finset.sum_eq_single c₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-    Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h]) (by simp)]
-  by_cases hc : c₁ = c₂
-  · subst hc; simp only [↓reduceDIte]
-    have h1 : ∀ l : Fin (M c₁ x y), (∑ η : Fin (Nf a b c₁),
-        (if η₁ = η then hd.Ci c₁ y x k₁ l else 0) *
-          if η = η₂ then multiBlockPairC hd.hN hd.hMe L c₁ y x l k₂ else 0) =
-        if η₁ = η₂ then hd.Ci c₁ y x k₁ l * multiBlockPairC hd.hN hd.hMe L c₁ y x l k₂ else 0 :=
-      fun _ ↦ by
-        rw [Finset.sum_eq_single η₁ (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)]
-        by_cases hη : η₁ = η₂ <;> simp [hη]
-    simp_rw [h1]
-    by_cases hη : η₁ = η₂
-    · subst hη; simp only [↓reduceIte]
-      have hCiC := congrFun (congrFun (hd.hCiC c₁ y x) k₁) k₂
-      rw [Matrix.mul_apply, Matrix.one_apply] at hCiC; rw [hCiC]
-      by_cases hk : k₁ = k₂ <;> simp [hk]
-    · simp [hη]
-  · simp [hc]
+  rw [fusPairC_eq_blockDiagonal', fusPairCi_eq_blockDiagonal', ← Matrix.blockDiagonal'_mul,
+    ← Matrix.blockDiagonal'_one]
+  congr 1; funext c
+  rw [← Matrix.mul_kronecker_mul, hd.hCiC, Matrix.one_mul, Matrix.one_kronecker_one]; rfl
 
 /-- Left block-diagonal lift of multiplicity endomorphisms `Z` onto `(c, M(c*, y, x), Nf a b c)`. -/
 def antipodeZL (Nf : Fin r → Fin r → Fin r → ℕ) (M : Fin r → Fin s → Fin s → ℕ)

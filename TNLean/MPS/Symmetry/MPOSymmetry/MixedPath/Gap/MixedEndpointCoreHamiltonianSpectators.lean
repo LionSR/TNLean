@@ -31,6 +31,9 @@ Source: arXiv:2203.12563, Section 5, lines 1690–1692.
 open scoped Matrix InnerProductSpace BigOperators
 
 namespace MPSTensor
+
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 namespace MPOSymmetry
 
 open ContinuousLinearMap
