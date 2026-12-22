@@ -186,14 +186,18 @@ private theorem changingOldMiddleConfigEquiv_apply_fst (E J : Finset V)
     (x : ManyBody.RegionConfig β E) (v : ↥(E \ J)) :
     (changingOldMiddleConfigEquiv β E J x).1 v =
       x ⟨v.val, (Finset.mem_sdiff.mp v.property).1⟩ := by
-  simp [changingOldMiddleConfigEquiv, ManyBody.regionUnionEquiv, ManyBody.configurationCongr_apply]
+  simp only [changingOldMiddleConfigEquiv, ManyBody.regionUnionEquiv, Finset.mem_sdiff,
+    Equiv.trans_apply, Equiv.coe_fn_mk, ManyBody.configurationCongr_apply, Finset.coe_sdiff,
+    sup_sdiff_inf, sdiff_le_iff, le_sup_right, Set.coe_inclusion, Finset.coe_inter, inf_le_left]
 
 /-- The second old-middle coordinate is restriction to the common intersection. -/
 private theorem changingOldMiddleConfigEquiv_apply_snd (E J : Finset V)
     (x : ManyBody.RegionConfig β E) (v : ↥(E ∩ J)) :
     (changingOldMiddleConfigEquiv β E J x).2 v =
       x ⟨v.val, (Finset.mem_inter.mp v.property).1⟩ := by
-  simp [changingOldMiddleConfigEquiv, ManyBody.regionUnionEquiv, ManyBody.configurationCongr_apply]
+  simp only [changingOldMiddleConfigEquiv, ManyBody.regionUnionEquiv, Finset.mem_sdiff,
+    Equiv.trans_apply, Equiv.coe_fn_mk, ManyBody.configurationCongr_apply, Finset.coe_sdiff,
+    sup_sdiff_inf, sdiff_le_iff, le_sup_right, Set.coe_inclusion, Finset.coe_inter, inf_le_left]
 
 /-- Outside the new middle, inverse restriction uses the removed-region coordinate. -/
 private theorem changingOldMiddleConfigEquiv_symm_apply_of_notMem (E J : Finset V)

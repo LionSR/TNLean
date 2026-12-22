@@ -693,7 +693,8 @@ theorem exists_uniform_bandwidth_low_density_orthonormal_mps_basis :
       (targetBasis i : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2) ≤ delta / 16 := by
     calc
       _ ≤ ∑ _i : Fin rInner, eps / 2 := Finset.sum_le_sum fun i _ ↦ herr i
-      _ = (rInner : ℝ) * (eps / 2) := by simp
+      _ = (rInner : ℝ) * (eps / 2) := by simp only [Finset.sum_const, Finset.card_univ,
+          Fintype.card_fin, nsmul_eq_mul]
       _ = ((rInner : ℝ) * delta) / (16 * ((rInner : ℝ) + 1)) := by
         dsimp only [eps]; field_simp; ring
       _ ≤ delta / 16 := by

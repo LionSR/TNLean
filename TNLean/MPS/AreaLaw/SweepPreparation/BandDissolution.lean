@@ -298,13 +298,18 @@ theorem exchange_regions (own : Fin L → Party) (A B C : Party) (a w : ℕ)
     change ¬(own x = C ∧ (aux₃ A B C a w).owner x = C) ↔ _
     rw [aux₃_owner_normal_form]
     simp only [mem_interval]
-    split_ifs <;> simp_all <;> try omega
-    constructor
-    · exact fun h ↦ Or.inr (Or.inr h)
-    · rintro (h | h | h)
-      · omega
-      · omega
-      · exact h
+    split_ifs
+    · exact iff_of_true (fun h ↦ hBC h.2) (Or.inl (by omega))
+    · exact iff_of_true (fun h ↦ hAC h.2) (Or.inl (by omega))
+    · exact iff_of_true (fun h ↦ hAC h.2) (Or.inr (Or.inl (by omega)))
+    · exact iff_of_true (fun h ↦ hBC h.2) (Or.inr (Or.inl (by omega)))
+    · simp only [and_true]
+      constructor
+      · exact fun h ↦ Or.inr (Or.inr h)
+      · rintro (h | h | h)
+        · omega
+        · omega
+        · exact h
   constructor
   · ext x
     simp only [exchangeTSet, Finset.mem_inter]

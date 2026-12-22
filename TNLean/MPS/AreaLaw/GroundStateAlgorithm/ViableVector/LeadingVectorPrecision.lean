@@ -219,8 +219,7 @@ theorem exists_leading_vector_of_approximate_compressed_boundary_solution
     calc
       _ ≤ E₀ + 2 * (6 * (Δ / 169) + 2 * ‖K‖ * ε + ‖B‖ *
           (2 * (((Δ / 169) ^ 2) / (2 * L)) + 2 * ε)) := hsharp
-      _ ≤ E₀ + (14 * (Δ / 169) + 24 * L * ε) := by
-        simpa only [add_comm] using add_le_add_left htotal E₀
+      _ ≤ E₀ + (14 * (Δ / 169) + 24 * L * ε) := add_le_add le_rfl htotal
       _ = E₀ + 14 * (Δ / 169) + 24 * L * ε := by ring
   · have hsharp := hbounds.2.2.2.2.2.2.2.1
     have := div_le_div_of_nonneg_right htotal hΔ.le

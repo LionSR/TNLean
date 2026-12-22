@@ -369,7 +369,8 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
       ((finrank_adjacentIntervalMerge_le hak hkb left right).trans
         (Nat.mul_le_mul hleft_dim hright_dim)).trans (mul_self_le_dgMacroInputDim hs_le_Dc)
     obtain ⟨_, _, _, _, e, _, _, _, _, _, _, _, hpc⟩ := hpre J
-    obtain ⟨_, _, _, _, _, heta⟩ := hpc e (fun _ _ ↦ by linarith) (fun _ _ ↦ le_rfl)
+    obtain ⟨_, _, _, _, _, heta⟩ := hpc e (fun _ _ ↦ by
+        linarith only [hbeta, hbeta1]) (fun _ _ ↦ le_rfl)
     obtain ⟨Thi, Tlo, Delta, hDelta, _, hupper, hlower, htrade, himprove⟩ :=
       heta etaLD heta0 le_rfl
     have hupper' : Submodule.IsCloseTo (1 / 10000 : ℝ) G Thi := by

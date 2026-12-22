@@ -123,7 +123,8 @@ theorem valid_oracle_soft_ld_tree_good {L q : ℕ} {K' etaLD w beta : ℝ}
     have h2r : 0 ≤ Real.log (D : ℝ) := Real.log_nonneg (by exact_mod_cast (show 1 ≤ D by omega))
     have h3r : 0 ≤ Real.log (1 / beta) := Real.log_nonneg ((one_le_div hbeta).2 hbeta1.le)
     have hrGR : (1 : ℝ) ≤ rG := by exact_mod_cast hrG
-    have hA : 1 ≤ 1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta) := by linarith
+    have hA : 1 ≤ 1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta) := by
+        linarith only [h1r, h2r, h3r]
     have hceil : 4096 * (rG : ℝ) *
         (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)) ≤ (s : ℝ) :=
       Nat.le_ceil _
@@ -152,7 +153,8 @@ theorem valid_oracle_soft_ld_tree_good {L q : ℕ} {K' etaLD w beta : ℝ}
     (ho.generateMPOFamily J.val.1 J.val.2 J.property.1 J.property.2.1 hq Φ h0 w etaLD D Bop
       hw hLD.le J.property.2.2 h1 le_rfl le_rfl).2.2
   have hGmono {u v : ℝ} (huv : u ≤ v) : G u ≤ G v :=
-    Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues (by linarith)
+    Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues (by linarith only [
+        config, hRaw, huv])
   have hGoodMeas : MeasurableSet Good :=
     measurableSet_canonicalWordTrimTreeGoodOfTargets hwidth N F power s xi target (3 / 200)
   have hGoodCompl : intervalSamplingMeasure L q Goodᶜ ≤
@@ -188,7 +190,8 @@ theorem valid_oracle_soft_ld_tree_good {L q : ℕ} {K' etaLD w beta : ℝ}
         using hright)))
     let Jidx : LongIntervalIndex L width := ⟨(p, r), hpr, hrL, hlongJ⟩
     obtain ⟨_, _, _, _, e, _, _, _, _, _, _, _, hpc⟩ := hpre Jidx
-    obtain ⟨_, _, _, _, _, heta⟩ := hpc e (fun _ _ ↦ by linarith) (fun _ _ ↦ le_rfl)
+    obtain ⟨_, _, _, _, _, heta⟩ := hpc e (fun _ _ ↦ by
+        linarith only [hbeta, hbeta1]) (fun _ _ ↦ le_rfl)
     obtain ⟨Thi, Tlo, Delta, hDelta, _, hupper, hlower, htrade, himprove⟩ :=
       heta etaJ (by linarith only [hbuffer, hw]) hetaLD
     let RC := Entropy.regionTensorCoordinates q (interval L p r)

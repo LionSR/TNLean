@@ -243,9 +243,9 @@ private theorem bondInteraction_norm_sub_mu_le {L q : ℕ} (Φ : ManyBody.BondIn
   have hmu0 : 0 ≤ mu := spectrum_nonneg_of_nonneg
     (show 0 ≤ Φ.hamiltonian from Finset.sum_nonneg fun i _ ↦ h0 i) hmu
   have hnorm : ‖Φ.hamiltonian‖ ≤ ((L - 1 : ℕ) : ℝ) := by
-    simpa [ManyBody.Interaction.hamiltonian] using
-      norm_sum_le_of_le (Finset.univ : Finset (Fin (L - 1)))
-        (fun i _ ↦ (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i))
+    simpa only [ManyBody.Interaction.hamiltonian, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul, mul_one] using
+      norm_sum_le_of_le (Finset.univ : Finset (Fin (L - 1))) (fun i _ ↦ (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i))
   have hlen : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) + 1 := by exact_mod_cast (show L - 1 ≤ L + 1 by omega)
   exact ⟨hmu0, by linarith only [hnorm, hmu0, hlen]⟩
 

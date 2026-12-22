@@ -384,7 +384,7 @@ theorem exists_long_frustrationFree_family
   have hlam_eq : ∀ i, lam i = Complex.re ⟪v i, C Ht (v i)⟫_ℂ := by
     intro i
     rw [hvC, inner_smul_right, inner_self_eq_norm_sq_to_K, v.orthonormal.norm_eq_one i]
-    simp
+    simp only [Complex.coe_algebraMap, Complex.ofReal_one, one_pow, mul_one, Complex.ofReal_re]
   have hlam_nonneg : ∀ i, 0 ≤ lam i := fun i ↦ by
     rw [hlam_eq]
     exact hpos.re_inner_nonneg_right (v i)
@@ -504,7 +504,8 @@ private theorem isViable_of_finrank_le_one {EM EE : Type*} [NormedAddCommGroup E
     intro v hv
     have hv0 : v = 0 := by simpa using hv
     subst hv0
-    simp
+    simp only [norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
+      map_zero, Std.le_refl]
   · have hS0 : S ≠ ⊥ := Submodule.isViable_ne_bot_of_target_ne_bot hS hδ hT
     have hStop : S = ⊤ := by
       apply Submodule.eq_top_of_finrank_eq
@@ -594,7 +595,8 @@ private theorem exists_improving_family_core :
   refine ⟨hlogD, log_bond_le A hA d hd g hg hg1 ℓ (by omega) hupper, ?_⟩
   have hDpos : 0 < D := pow_pos (Nat.mul_pos (by omega) (pow_pos (by omega) 2)) _
   have hcutcard : ∀ c, (cut c).card ≤ J.card := fun c ↦
-    (Finset.card_filter_le _ _).trans (by simp)
+    (Finset.card_filter_le _ _).trans (by simp only [Finset.univ_eq_attach, Finset.card_attach,
+        Std.le_refl])
   have hsmall : ∀ (X : Matrix (J → Fin q) (J → Fin q) ℂ) c,
       operatorSchmidtRank (X.reindex (ManyBody.cutEquiv (fun _ ↦ Fin q) (cut c))
           (ManyBody.cutEquiv (fun _ ↦ Fin q) (cut c))) ≤
@@ -654,7 +656,8 @@ private theorem exists_improving_family_core :
         intro v hv
         have hv0 : v = 0 := by simpa using hv
         subst hv0
-        simp
+        simp only [one_div, _root_.mul_inv_rev, norm_zero, ne_eq, OfNat.ofNat_ne_zero,
+          not_false_eq_true, zero_pow, mul_zero, map_zero, Std.le_refl]
       rcases k with _ | k
       · have hword : (⨆ w : Fin 0 → Fin _, S.map ((List.ofFn fun j ↦ Af (w j)).prod :
             EM →ₗ[ℂ] EM)) = S := by
@@ -871,7 +874,8 @@ theorem exists_frustrationFree_improving_family :
       exact hbond i c
     · simp only [hBzero j hj, map_zero, Matrix.reindex_apply, Matrix.submatrix_zero]
       exact (operatorSchmidtRank_le_of_hasOperatorSchmidtDecomposition (r := 0)
-        ⟨Fin.elim0, Fin.elim0, by simp⟩).trans (Nat.zero_le _)
+        ⟨Fin.elim0, Fin.elim0, by simp only [Pi.zero_apply, Finset.univ_eq_empty,
+            Finset.sum_empty]⟩).trans (Nat.zero_le _)
   · intro S δ hS hδ
     have hone := himprove 1 S δ hS hδ
     have hwordspan : (⨆ w : Fin 1 → Fin N, S.map ((List.ofFn fun j ↦

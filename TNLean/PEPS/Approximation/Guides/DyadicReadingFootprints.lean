@@ -426,11 +426,12 @@ theorem IsDisplacedReading.blockCorner_mem_closure {ι : Type*} {s : ℝ} (hs : 
   set y : ℝ × ℝ := (s * A + ((a - A : ℤ) + 1 / 2) * τ, s * B + ((b - B : ℤ) + 1 / 2) * τ)
   refine ⟨y, hg'.blockGuide_eq_of_mem hs ?_, ?_⟩
   · rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;>
-      refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> simp only [y] <;> push_cast <;> nlinarith
+      refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> simp only [y] <;> push_cast <;>
+      linarith only [hτ0, hτs]
   · rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq]
     simp only [blockCorner, y]
     rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> push_cast <;>
-      refine max_lt ?_ ?_ <;> rw [abs_lt] <;> constructor <;> nlinarith only [hτ0, hτε]
+      refine max_lt ?_ ?_ <;> rw [abs_lt] <;> constructor <;> linarith only [hτ0, hτε]
 
 
 /-- The block indices of two points closer than the side differ by at most one in each

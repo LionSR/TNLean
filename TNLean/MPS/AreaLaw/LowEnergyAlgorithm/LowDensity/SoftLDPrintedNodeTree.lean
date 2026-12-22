@@ -244,7 +244,8 @@ theorem exists_soft_ld_printed_node_tree_failure_le :
   refine ⟨N, W, hN, hWbond, hpre, ?_⟩
   intro F Etree Btree Dref
   have hGmono {u v : ℝ} (huv : u ≤ v) : G u ≤ G v :=
-    Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues (by linarith)
+    Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues (by linarith only [
+        config, hRaw, huv])
   have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
   obtain ⟨hBtree, hlogBtree, hDref, hlogDref, hUref⟩ :=
     htreeRef K' hKK' etaLD hLD L q w (by omega) hw Φ h0 h1
@@ -308,7 +309,8 @@ theorem exists_soft_ld_printed_node_tree_failure_le :
         using hright)))
     let Jidx : LongIntervalIndex L width := ⟨(p, r), hpr, hrL, hlongJ⟩
     obtain ⟨_, _, _, _, e, _, _, _, _, _, _, _, hpc⟩ := hpre Jidx
-    obtain ⟨_, _, _, _, _, heta⟩ := hpc e (fun _ _ ↦ by linarith) (fun _ _ ↦ le_rfl)
+    obtain ⟨_, _, _, _, _, heta⟩ := hpc e (fun _ _ ↦ by
+        linarith only [hbeta, hbeta1]) (fun _ _ ↦ le_rfl)
     obtain ⟨Thi, Tlo, Delta, hDelta, _, hupper, hlower, htrade, himprove⟩ :=
       heta etaJ (by linarith only [hbuffer, hw]) hetaLD
     let RC := Entropy.regionTensorCoordinates q (interval L p r)

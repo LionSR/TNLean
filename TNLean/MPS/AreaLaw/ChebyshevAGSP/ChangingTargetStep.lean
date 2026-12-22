@@ -157,24 +157,24 @@ theorem exists_aklv_variable_window_filtered_output {L q a s : ℕ}
     have hlog : 0 ≤ Real.log (1 / g) :=
       Real.log_nonneg ((le_div_iff₀ hg).mpr (by simpa only [one_mul] using hg1))
     dsimp only [aklvLogarithmicThreshold] at ht
-    linarith
+    linarith only [ht, hlog]
   have hφΩ : ‖φ - Ω‖ ^ 2 ≤ 1 / 100 :=
     hclose.trans (div_le_div_of_nonneg_right
-      (Real.exp_le_one_iff.mpr (by linarith)) (by norm_num))
+      (Real.exp_le_one_iff.mpr (by linarith only [ht0])) (by norm_num))
   have hxφ : ‖x - φ‖ ^ 2 ≤ 1 / 4 := by
     have hsq := norm_sub_sq_le_two_mul_add x Ω φ
     rw [norm_sub_rev Ω φ] at hsq
-    nlinarith
+    nlinarith only [hxΩ, hφΩ, hsq]
   have hoverlap : 1 / 2 ≤ ‖⟪φ, x⟫_ℂ‖ := by
     have hid := norm_sub_sq (𝕜 := ℂ) φ x
     rw [hφ, hx, norm_sub_rev φ x] at hid
     change ‖x - φ‖ ^ 2 = 1 ^ 2 - 2 * (⟪φ, x⟫_ℂ).re + 1 ^ 2 at hid
     have hre := Complex.re_le_norm ⟪φ, x⟫_ℂ
-    nlinarith
+    nlinarith only [hxφ, hid, hre]
   have hoverlap0 : ⟪φ, x⟫_ℂ ≠ 0 := by
     intro hz
     simp only [hz, norm_zero] at hoverlap
-    linarith
+    linarith only [hoverlap]
   have hresNorm : ‖x - ⟪φ, x⟫_ℂ • φ‖ ≤ ‖x - φ‖ := by
     have hp := (Submodule.span ℂ {φ})ᗮ.norm_starProjection_apply_le (x - φ)
     rw [Submodule.starProjection_orthogonal_val,
@@ -186,7 +186,7 @@ theorem exists_aklv_variable_window_filtered_output {L q a s : ℕ}
     module
   have hres : ‖x - ⟪φ, x⟫_ℂ • φ‖ ^ 2 ≤ ‖x - φ‖ ^ 2 :=
     pow_le_pow_left₀ (norm_nonneg _) hresNorm 2
-  have hinner : (1 : ℝ) / 4 ≤ ‖⟪φ, x⟫_ℂ‖ ^ 2 := by nlinarith
+  have hinner : (1 : ℝ) / 4 ≤ ‖⟪φ, x⟫_ℂ‖ ^ 2 := by nlinarith only [hoverlap]
   refine ⟨hBpos, hBnorm, E, φ, hE, hφ, heigen, hprojector, hclose, hxφ, hoverlap, ?_⟩
   intro ell
   obtain ⟨p, hdegree, hpE, hfix, _herr, hrank, hperp⟩ := hpoly ell
@@ -209,9 +209,9 @@ theorem exists_aklv_variable_window_filtered_output {L q a s : ℕ}
       _ = _ := by ring
   have hψΩ : ‖ψ - Ω‖ ^ 2 ≤ 16 * delta + Real.exp (-t / 16) / 50 := by
     have hψφ : ‖ψ - φ‖ ^ 2 ≤ 8 * delta :=
-      hcontract.trans (by nlinarith)
+      hcontract.trans (by nlinarith only [hxφ, hdelta])
     have hsq := norm_sub_sq_le_two_mul_add ψ φ Ω
-    nlinarith
+    nlinarith only [hclose, hψφ, hsq]
   refine ⟨p, hdegree, hpE, hfix, hrank, hKx, c, hc, hψunit, ?_, hcontract, hψΩ⟩
   exact (normalized_cut_schmidtRank_le K x c
     (by intro hz; simp only [hz, norm_zero, zero_ne_one] at hc) hKx).trans
@@ -302,7 +302,7 @@ theorem exists_aklv_dyadic_filtered_output {L q a s : ℕ}
     ManyBody.BondInteraction.twoBlockTruncatedHamiltonian (a + 2) (a + s - 1) Φ e t Finset.univ
   have hxsmall : ‖x - Ω‖ ^ 2 ≤ 1 / 16 := by
     have hw := (aklvSequenceWeight_pos_le_one i).2
-    linarith
+    linarith only [hxΩ, hw]
   obtain ⟨_hq, hg1, e', _E0, he', _hEeq, _hE0, _hE6, hfilter⟩ :=
     exists_aklv_variable_window_filtered_output hs ha Φ h0 h1
       mu g Ω hΩ hground hgap hg hexcited x hx hxsmall
@@ -322,14 +322,14 @@ theorem exists_aklv_dyadic_filtered_output {L q a s : ℕ}
   have hxφ : ‖x - φ‖ ^ 2 ≤ 27 * aklvSequenceWeight (i + 1) / 100 := by
     have htri := norm_sub_sq_le_two_mul_add x Ω φ
     rw [norm_sub_rev Ω φ] at htri
-    linarith
+    linarith only [hxΩ, htarget, hdyadic, htri]
   have hdelta := aklvSequenceDegree_shrink_le hg hg1 s (i + 1)
   have hyφ : ‖y - φ‖ ^ 2 ≤ aklvSequenceWeight (i + 1) / 64 := by
     have hprod := mul_le_mul hdelta hxφ (sq_nonneg ‖x - φ‖) (by norm_num : (0 : ℝ) ≤ 1 / 256)
-    nlinarith
+    nlinarith only [hcontract, htarget, hprod]
   have hyΩ : ‖y - Ω‖ ^ 2 ≤ aklvSequenceWeight (i + 1) / 16 := by
     have htri := norm_sub_sq_le_two_mul_add y φ Ω
-    nlinarith [(aklvSequenceWeight_pos_le_one (i + 1)).1]
+    nlinarith only [(aklvSequenceWeight_pos_le_one (i + 1)).1, htarget, hyφ, htri]
   exact ⟨y, hyunit, hyΩ, hyrank, E, φ, p, c, hE, hφ, heigen,
     hprojector, htarget, hdegree, hpE, hfix, hKx, hc, rfl⟩
 

@@ -341,11 +341,11 @@ private theorem nontrivial_side_inter_eq (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ �
   have hy₁ := normal_mem_segment o ℓ z (fun _ ↦ false) ⟨s, 0⟩ hy.1
   have hy₂ := normal_mem_segment o ℓ z (fun _ ↦ false) ⟨t, 0⟩ hy.2
   have hq : 0 < (2 : ℝ) ^ ℓ / 2 := by positivity
-  fin_cases s <;> fin_cases t <;>
-    norm_num [normal, normalSign] at hx₁ hx₂ hy₁ hy₂
-  all_goals first
+  fin_cases s <;> fin_cases t <;> first
     | exact hne rfl
-    | exact hxy (Prod.ext (by linarith) (by linarith))
+    | (norm_num [normal, normalSign] at hx₁ hx₂ hy₁ hy₂
+       exact hxy (Prod.ext (by linarith only [hq, hx₁, hx₂, hy₁, hy₂])
+         (by linarith only [hq, hx₁, hx₂, hy₁, hy₂])))
 
 private theorem elementary_subset_closure (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     (split : Fin 4 → Bool) (i : CellFanSlot split) :

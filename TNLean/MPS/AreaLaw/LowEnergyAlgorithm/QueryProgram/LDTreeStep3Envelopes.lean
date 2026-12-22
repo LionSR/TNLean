@@ -47,15 +47,16 @@ theorem ldOutputAccuracy_inv_le_exp {L p_δ : ℕ} {etaLD c₀ δ C_δ : ℝ}
   have hlogLD2_nn : 0 ≤ Real.log (etaLD + 2) := Real.log_nonneg (by linarith only [hLD])
   have hcCδ_nn : 0 ≤ Real.log C_δ := Real.log_nonneg hCδ
   have h1δ : 1 / δ ≤ C_δ * ((L : ℝ) + 2) ^ p_δ :=
-    hδ_hi.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) p_δ)
+    hδ_hi.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith only [hδ,
+        hδ1]) p_δ)
       (by linarith only [hCδ]))
   have hinvδ_ge1 : 1 ≤ 1 / δ := (one_le_div hδ).mpr hδ1.le
   have hden_le : 3 * ((1 + (3 * c₀ / δ + 1)) * (L : ℝ) + c₀ + δ + 1) / δ ≤
       15 * (etaLD + 2) * C_δ ^ 2 * ((L : ℝ) + 2) ^ (2 * p_δ + 1) := by
     have hnum : (1 + (3 * c₀ / δ + 1)) * (L : ℝ) + c₀ + δ + 1 ≤
         5 * (etaLD + 2) * ((L : ℝ) + 2) * (1 / δ) := by
-      have hL2 : (L : ℝ) ≤ (L : ℝ) + 2 := by linarith
-      have hL2_1 : (1 : ℝ) ≤ (L : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) L]
+      have hL2 : (L : ℝ) ≤ (L : ℝ) + 2 := by linarith only [hδ, hδ1]
+      have hL2_1 : (1 : ℝ) ≤ (L : ℝ) + 2 := by linarith only [Nat.cast_nonneg (α := ℝ) L, hδ, hδ1]
       have h1 : 3 * c₀ / δ * (L : ℝ) ≤ 3 * (etaLD + 2) * ((L : ℝ) + 2) * (1 / δ) := by
         rw [show 3 * c₀ / δ * (L : ℝ) = (3 * c₀ * (L : ℝ)) * (1 / δ) by ring]
         refine mul_le_mul_of_nonneg_right ?_ (by positivity)
@@ -185,7 +186,7 @@ theorem ldAffineRefinementSteps_and_amp_le_exp {L : ℕ} {etaLD μ c₀ c₁ del
       have h1 : (1 : ℝ) ≤ (etaLD + 2) * M8 * (2 + cDelta) * ((L : ℝ) + 2) ^ 3 := by
         have ha : (1 : ℝ) ≤ etaLD + 2 := by linarith only [hLD]
         have hb : (1 : ℝ) ≤ 2 + cDelta := by linarith only [hcDelta]
-        have hc : (1 : ℝ) ≤ ((L : ℝ) + 2) ^ 3 := one_le_pow₀ (by linarith)
+        have hc : (1 : ℝ) ≤ ((L : ℝ) + 2) ^ 3 := one_le_pow₀ (by linarith only)
         have h12 : (1 : ℝ) ≤ (etaLD + 2) * M8 := by nlinarith only [ha, hM8_ge1]
         have h123 : (1 : ℝ) ≤ (etaLD + 2) * M8 * (2 + cDelta) := by nlinarith only [h12, hb]
         nlinarith only [h123, hc]
@@ -330,7 +331,8 @@ theorem ldTree_step3_parameters_le_quasipoly {K' etaLD μ C_r C_δ cCnt : ℝ} {
       _ ≤ Real.exp Q := Real.exp_le_exp.mpr hLL_le_Q
   have hrG_exp : (rG : ℝ) ≤ Real.exp (cR * Q) := by
     have h1 : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
-      hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) p_r)
+      hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith only [hδ,
+          hδ1]) p_r)
         (by linarith only [hCr]))
     have h2 : C_r * ((L : ℝ) + 2) ^ p_r = Real.exp (Real.log C_r + (p_r : ℝ) * LL) := by
       rw [Real.exp_add, Real.exp_log (by linarith only [hCr]), Real.exp_natCast_mul,

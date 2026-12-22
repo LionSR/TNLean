@@ -70,9 +70,7 @@ theorem toEuclideanCLM_regionalReplacementMatrix
   classical
   simp only [regionalReplacementMatrix, regionalReplacement, map_add, map_sub, map_one,
     map_sum, toEuclideanCLM_regionalProjectionMatrix]
-  congr 2
-  apply Finset.sum_congr rfl
-  intro i hi
+  refine congrArg₂ (· + ·) (congrArg₂ (· + ·) (Finset.sum_congr rfl fun i hi ↦ ?_) rfl) rfl
   by_cases hs : i ∈ s ∪ t <;>
     simp [restrictedTerm, hs, Finset.mem_range.mp hi]
 
