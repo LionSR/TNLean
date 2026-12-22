@@ -277,7 +277,9 @@ theorem multRegTwoByTwoEmbeddedSurplusMatrix_gram [DecidableEq G] [Fintype P]
     rw [Finset.sum_eq_single (ι α₂)]
     · by_cases h : α₂ = β₂ <;> simp [α₁, β₁, α₂, β₂, ι.injective.eq_iff, h]
     · intro t _ ht; simp [α₂, ht]
-    · simp
+    · simp only [Finset.mem_univ, not_true_eq_false, EmbeddingLike.apply_eq_iff_eq, mul_ite,
+        mul_one, mul_zero, RCLike.star_def, ite_eq_right_iff, mul_eq_zero, map_eq_zero,
+        IsEmpty.forall_iff]
   simp_rw [hterm, ← Finset.sum_mul, hlocal α₁ β₁, mul_assoc, Finset.sum_mul]
   change _ = ((c : ℂ) / (Fintype.card G : ℂ)) *
     ∑ g : G, if α = (fun i ↦ multRegPairAct g (β i)) then 1 else 0
@@ -390,8 +392,9 @@ theorem multRegOpenNetEmbeddedAncilla_inner [DecidableEq G] {V E B : Type*}
       multRegOpenNetEmbeddedAncilla leg ι δ =
         s • ∑ d : E → G × Fin r, EuclideanSpace.single (f d δ) (1 : ℂ) :=
     WithLp.ofLp_injective 2 <| funext fun q ↦ by
-      simp [multRegOpenNetEmbeddedAncilla, s, f, EuclideanSpace.single, PiLp.ofLp_single,
-        Pi.single_apply, instS]
+      simp only [multRegOpenNetEmbeddedAncilla, Nat.cast_nonneg, Real.sqrt_mul, Complex.ofReal_mul,
+        Finset.sum_boole, EuclideanSpace.single, PiLp.smul_apply, WithLp.ofLp_sum, PiLp.ofLp_single,
+        Finset.sum_apply, Pi.single_apply, smul_eq_mul, s, f, instS]
   rw [heq, heq, inner_smul_left, inner_smul_right, sum_inner]
   simp_rw [inner_sum, orthonormal_iff_ite.mp (EuclideanSpace.orthonormal_single (𝕜 := ℂ))]
   have hcard : starRingEnd ℂ s * s =

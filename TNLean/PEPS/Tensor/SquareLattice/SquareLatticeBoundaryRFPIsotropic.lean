@@ -93,7 +93,7 @@ private theorem exists_unit_sq_eq {c : ℂ} (hc : Complex.normSq c = 1) :
   have hns : Complex.normSq ζ = 1 := by
     have h2 : Complex.normSq ζ * Complex.normSq ζ = 1 := by
       rw [← Complex.normSq_mul, ← sq, hζ, hc]
-    nlinarith [Complex.normSq_nonneg ζ]
+    nlinarith only [h2, Complex.normSq_nonneg ζ]
   rw [Complex.normSq_eq_norm_sq] at hns
   nlinarith only [hns, norm_nonneg ζ]
 
@@ -292,7 +292,7 @@ theorem exists_phase_rankOne_orthogonalProjection_of_normSq_trace_pow_eq_one
     have hle : ev i ^ 2 ≤ 1 := by
       rw [← hsum_sq]; exact Finset.single_le_sum (fun j _ ↦ sq_nonneg (ev j)) (Finset.mem_univ i)
     have habs : |ev i| ≤ 1 := by nlinarith only [hle, sq_abs (ev i)]
-    rw [← sq_abs]; nlinarith [abs_nonneg (ev i)]
+    rw [← sq_abs]; nlinarith only [habs]
   have hsum_diff : ∑ i : Fin D, (ev i ^ 2 - |ev i| ^ 3) = 0 := by
     have htri : |∑ i : Fin D, ev i ^ 3| ≤ ∑ i : Fin D, |ev i| ^ 3 :=
       (Finset.abs_sum_le_sum_abs _ _).trans_eq (Finset.sum_congr rfl fun i _ ↦ abs_pow (ev i) 3)

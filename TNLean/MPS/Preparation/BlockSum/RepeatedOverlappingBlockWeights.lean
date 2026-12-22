@@ -600,7 +600,7 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum
       _ ≤ Cz p * u * Real.exp (Cz p * u) := by
           have : C₀ p.1 p.2 * K₁ ≤ Cz p := by simp only [Cz]; linarith
           have h0 : 0 ≤ C₀ p.1 p.2 * K₁ := mul_nonneg (hC₀ p.1 p.2).le hK₁
-          gcongr
+          exact mul_mul_exp_mul_le (h0.trans this) hu this this
   -- The rescaled overlap: `∑ⱼ conj(βⱼ) zⱼ = b (1 + O(∑ |w - δ|))`.
   set δ' := ∑ p : Fin b × Fin b, ‖w p.1 p.2 - (if p.1 = p.2 then 1 else 0)‖
   have hSz : ‖Sz / (bb : ℂ) - 1‖ ≤ δ' := by

@@ -473,7 +473,8 @@ theorem exists_norm_trace_prod_blockPosTensor_sub_le (hι : ∀ j, Function.Inje
         Real.exp ((K * c ^ 2 * (K₃ * K₁) + c * (K₃ * K₁) + 1) * (M * x ^ q)) := by
         have h1 : 0 ≤ K * c ^ 2 * (K₃ * K₁) := by positivity
         have h2 : 0 ≤ c * (K₃ * K₁) := by positivity
-        gcongr <;> linarith
+        exact mul_mul_exp_mul_le (add_nonneg (add_nonneg h1 h2) zero_le_one) hu
+          (by linarith only [h2]) (by linarith only [h1])
 
 /-! ### The error -/
 
@@ -571,9 +572,7 @@ theorem exists_one_sub_norm_inner_sum_blockIsometryState_le (hι : ∀ j, Functi
       rw [inner_blockIsometryState_embedPair_mpvState hι hdisj (fun j => (hσ j).posSemidef) j j'
         hNs hℓ0 hinj]
       refine (hzb j j' M ℓ q hq.ne' hℓ).trans ?_
-      gcongr
-      · exact hCs j j'
-      · exact hCs j j'
+      exact mul_mul_exp_mul_le hCs0 hu (hCs j j') (hCs j j')
   -- The overlap with the unnormalized target.
   set bb : ℝ := ∑ l, ‖β l‖ ^ 2
   have hbb : 0 < bb := sum_norm_sq_pos_of_ne_zero hβ

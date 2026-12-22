@@ -186,7 +186,7 @@ theorem exists_isPreparedInDepth_le_log_of_mpvState_ne_zero {D : ℕ} (A : MPSTe
           simp only [Q, b, a]; field_simp; ring
         rw [Real.log_div hN0.ne' hε.ne'] at h2
         have : 0 ≤ r * (L + 3 * D + 1) := by positivity
-        linarith [le_max_left (Real.log K) 0]
+        linarith only [h1, h2, this, le_max_left (Real.log K) 0]
       calc K * (((m + 1 : ℕ) : ℝ) * Real.exp (-(r * q)))
           ≤ K * (N * Real.exp (-(r * q))) := by gcongr
         _ ≤ ε := mul_mul_exp_neg_le_of_log_le hK hN0 hε hrq

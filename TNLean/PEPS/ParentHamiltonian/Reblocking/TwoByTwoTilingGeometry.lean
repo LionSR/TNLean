@@ -181,7 +181,8 @@ theorem unitary_conjugate_kernel_and_projector
     rw [show Matrix.toEuclideanLin (M * Hf * Mᴴ) y = U (Matrix.toEuclideanLin Hf (U.symm y)) by
         rw [Matrix.toLpLin_mul_same, Matrix.toLpLin_mul_same, LinearMap.comp_apply,
           LinearMap.comp_apply, hM, hadj]; rfl, Submodule.mem_map]
-    exact ⟨fun hy ↦ ⟨U.symm y, U.injective (by simpa [map_zero] using hy), U.apply_symm_apply y⟩,
+    exact ⟨fun hy ↦ ⟨U.symm y, U.injective (by simpa only [map_zero,
+      EmbeddingLike.map_eq_zero_iff] using hy), U.apply_symm_apply y⟩,
       fun ⟨x, hx, hxy⟩ ↦ by rw [← hxy]; change U (Matrix.toEuclideanLin Hf (U.symm (U x))) = 0
                             rw [U.symm_apply_apply, hx, map_zero]⟩
   · rw [← toMatrix_starProjection_map_physicalStateProductRight Gc ω hω]

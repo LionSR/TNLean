@@ -484,8 +484,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.residualWindow_projection_com
       exact norm_boundaryFiberwiseMap_le _ _
     have hF : ‖residualWindowLeftMapES B (K i) (M i) (r i)‖ ≤ ‖Kinf‖ + 2 := by
       have hG := norm_le_norm_sub_add (groundSpaceGram B (K i + M i)) Kinf
-      nlinarith [norm_nonneg Kinf,
-        norm_nonneg (residualWindowLeftMapES B (K i) (M i) (r i))]
+      nlinarith only [hiSmall, hFSq, hG]
     exact mul_le_mul (mul_le_mul (mul_le_mul hT hHT (norm_nonneg _)
       (by positivity)) hHL (norm_nonneg _) (by positivity)) hF
       (norm_nonneg _) (by positivity)

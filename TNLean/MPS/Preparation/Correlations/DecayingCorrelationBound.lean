@@ -470,7 +470,7 @@ theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L
     refine (hNadd _ _).trans (add_le_add le_rfl ?_)
     have h1 := hNT k
     have h2 : r ^ k ≤ 1 := pow_le_one₀ hr0.le hrlt1.le
-    nlinarith
+    nlinarith only [hC0, h1, h2]
   /- Constants. -/
   set EX := physicalObservableTransfer A L O with hEX_def
   set EY := physicalObservableTransfer A L O' with hEY_def

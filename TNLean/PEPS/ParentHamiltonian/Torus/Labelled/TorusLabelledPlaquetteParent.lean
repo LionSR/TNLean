@@ -187,7 +187,8 @@ def torusLabelledPlaquetteCorner (q : TV) :
 omit [NeZero width] [NeZero height] in
 /-- For all `width, height ≥ 2`, every plaquette has four distinct corner sites. -/
 theorem torusLabelledPlaquetteRegion_card (q : TV) : (torusLabelledPlaquetteRegion q).card = 4 :=
-  by simpa using (Fintype.card_congr (torusLabelledPlaquetteCorner q)).symm
+  by simpa only [Fintype.card_coe,
+    Fintype.card_fin] using (Fintype.card_congr (torusLabelledPlaquetteCorner q)).symm
 
 omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
 /-- The four internal labelled bonds of plaquette `q = (x, y)` (excluding wraparound bonds at

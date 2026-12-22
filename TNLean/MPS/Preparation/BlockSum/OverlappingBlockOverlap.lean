@@ -374,10 +374,10 @@ theorem exists_norm_mpvOverlap_sub_trace_pow_le {D₁ D₂ : ℕ} [NeZero D₁] 
     _ = K₄ * c * (c * K₃) * (M * δ) * Real.exp (c * K₃ * (M * δ)) := by ring_nf
     _ ≤ C * (M * δ) * Real.exp (C * (M * δ)) := by
         have hC1 : K₄ * c * (c * K₃) ≤ C := by
-          simp only [C]; nlinarith [mul_nonneg hc hK₃]
+          simp only [C]; nlinarith only [mul_nonneg hc hK₃]
         have hC2 : c * K₃ ≤ C := by
-          simp only [C]; nlinarith [mul_nonneg (mul_nonneg hK₄ hc) (mul_nonneg hc hK₃)]
-        gcongr
+          simp only [C]; nlinarith only [mul_nonneg (mul_nonneg hK₄ hc) (mul_nonneg hc hK₃)]
+        exact mul_mul_exp_mul_le ((mul_nonneg hc hK₃).trans hC2) hu hC1 hC2
 
 /-! ### The overlap of the positive part with the fixed point of one block -/
 
@@ -483,7 +483,8 @@ theorem exists_norm_mpvOverlap_polarPosTensor_blockSum_sub_one_le
   calc _ ≤ C₀ * (M * (K₁ * x ^ q)) * Real.exp (C₀ * (M * (K₁ * x ^ q))) := h
     _ = C₀ * K₁ * (M * x ^ q) * Real.exp (C₀ * K₁ * (M * x ^ q)) := by rw [hre]
     _ ≤ (C₀ * K₁ + 1) * (M * x ^ q) * Real.exp ((C₀ * K₁ + 1) * (M * x ^ q)) := by
-        gcongr <;> linarith
+        have h1 : C₀ * K₁ ≤ C₀ * K₁ + 1 := (lt_add_one _).le
+        exact mul_mul_exp_mul_le (by positivity) hu h1 h1
 
 /-! ### Overlaps of distinct blocks and the norm of the target -/
 

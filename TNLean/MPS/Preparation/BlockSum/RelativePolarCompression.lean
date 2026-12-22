@@ -600,7 +600,9 @@ private theorem exists_norm_diagonal_relative_overlap_sub_one_le_sq
         Real.exp ((C0 * t ^ 2) * (M * δ ^ 2)) := by
       have hy : C0 * (M * (t * δ) ^ 2) = (C0 * t ^ 2) * (M * δ ^ 2) := by ring
       rw [hy]
-    _ ≤ C * (M * δ ^ 2) * Real.exp (C * (M * δ ^ 2)) := by gcongr
+    _ ≤ C * (M * δ ^ 2) * Real.exp (C * (M * δ ^ 2)) :=
+      mul_mul_exp_mul_le ((by positivity : 0 ≤ C0 * t ^ 2).trans hcoeff) (by positivity)
+        hcoeff hcoeff
 
 attribute [local instance 1001]
   ContinuousLinearMap.toNormedAddCommGroup

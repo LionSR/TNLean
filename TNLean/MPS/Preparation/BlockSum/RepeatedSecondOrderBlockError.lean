@@ -113,7 +113,7 @@ theorem exists_norm_relative_row_overlap_sub_ite_le_exp_sq
     _ = (C₀ * K ^ 2) * y * Real.exp ((C₀ * K ^ 2) * y) := by ring_nf
     _ ≤ (C₀ * K ^ 2 + 1) * y * Real.exp ((C₀ * K ^ 2 + 1) * y) := by
       have h0 : 0 ≤ C₀ * K ^ 2 := by positivity
-      gcongr
+      exact mul_mul_exp_mul_le (h0.trans hC) hy0 hC hC
 
 private lemma norm_lt_one_of_exp_neg_div_correlationLength_lt_one {lam₂ : ℂ} {γ : ℝ}
     (hγ0 : 0 < γ) (hx1 : Real.exp (-γ / correlationLength lam₂) < 1) : ‖lam₂‖ < 1 := by

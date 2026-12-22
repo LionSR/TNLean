@@ -117,7 +117,7 @@ theorem exists_isMeasurementConversion_sum_blockIsometryState
     have hpow : 4 ≤ 2 ^ (h + 2) := by
       calc 4 = 2 ^ 2 := rfl
         _ ≤ 2 ^ (h + 2) := Nat.pow_le_pow_right two_pos (by omega)
-    nlinarith
+    nlinarith only [hk, hpow]
   have hr : ∀ k, s + s ≤ ℓ k := fun k => by have := hℓ k; omega
   set ι₀ : ∀ k, Fin χ → Cfg d (s + s) := fun k x =>
     blockInputCfg (NeZero.pos d) (ℓ k) dig (virtualPairEquiv D (e x)).1
@@ -179,7 +179,7 @@ theorem exists_isMeasurementConversion_sum_blockIsometryState
   have hj := fun j => blockLayerOp_pairLayerOp_mulVec_registerCfg hN hr hdig A S (ω j)
     (by simpa using hω j j) (hωS j) (dig₀ j) hUS (fun u => hW u j)
   rw [mulVec_windowGHZState_of_registerCfg hdig₀ hj α] at hprep
-  exact ⟨v, hprep.mono (by nlinarith)⟩
+  exact ⟨v, hprep.mono (by nlinarith only [])⟩
 
 /-- Choose all physical encodings once from the dimensions and a support-injectivity cutoff.
 The same constants apply to every number of labels at most `B`, so a canonical family and
@@ -397,7 +397,8 @@ theorem exists_log_log_preparation_of_supported_block_approximation
           (fun _ => by
             rw [show 2 ^ (h + 1) * (8 * s) = 2 * (2 ^ (h + 1) * (4 * s)) by ring]; omega)
           (fun _ => ω₁)
-          (fun j j' => by simpa [Subsingleton.elim j j'] using hω₁)
+          (fun j j' => by simpa only [RCLike.star_def, Subsingleton.elim j j',
+             ↓reduceIte] using hω₁)
           (fun _ x => hω₁S x) (fun _ => 1) (by simp)
         simpa only [Fin.sum_univ_one, one_mul, heq] using hp
     · have hψ := htarget N hvalid

@@ -443,7 +443,7 @@ private theorem plaquetteEnergy_two_adj_horiz {w h d : ℕ} [NeZero w] [NeZero h
     rw [hq1, plaquettesOf_eq, plaquettesOf_eq]
     simp only [u', Finset.mem_union, Finset.mem_product, Finset.mem_insert, Finset.mem_singleton,
       add_sub_cancel_right, ← or_and_right]
-    exact and_congr_left fun _ ↦ by tauto
+    exact and_congr_left fun _ ↦ by clear hsupp hq1; tauto
   have hcard_eq : plaquetteEnergy w h σ =
       ({u.1 - 1, u.1, u.1 + 1} : Finset (ZMod w)).card * 2 := by
     unfold plaquetteEnergy; rw [hfilt, Finset.card_product, Finset.card_pair (zmod_ne_sub_one u.2)]
