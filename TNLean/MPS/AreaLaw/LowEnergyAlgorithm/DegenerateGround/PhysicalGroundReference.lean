@@ -338,9 +338,9 @@ theorem exists_physical_dg_common_reference_for_clipped_targets :
     G r g u a ha ha1 tau b
   have htau : 0 < tau := by dsimp only [tau]; positivity
   have htau1 : tau ≤ 1 := by
-    have haSq : a ^ 2 ≤ 1 := by nlinarith
+    have haSq : a ^ 2 ≤ 1 := by nlinarith only [ha, ha1]
     dsimp only [tau]
-    linarith
+    linarith only [haSq]
   obtain ⟨B, hB, hlogB, U, hdimU, hUG, hGU, hUMPS⟩ :=
     hreference L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap tau htau htau1
   replace hUG : Submodule.IsCloseTo tau U G := by convert hUG using 0
@@ -348,11 +348,11 @@ theorem exists_physical_dg_common_reference_for_clipped_targets :
   refine ⟨B, hB, by convert hlogB using 0, U, by convert hdimU using 0, hUG, hGU,
     by convert hUMPS using 0, ?_, ?_⟩
   · dsimp only [tau]
-    nlinarith [sq_nonneg a]
+    nlinarith only [sq_nonneg a]
   · intro T hGT hTG
     constructor
-    · exact (hTG.trans hGU htau.le).of_le (by linarith)
-    · exact (hUG.trans hGT htau.le).of_le (by linarith)
+    · exact (hTG.trans hGU htau.le).of_le (by linarith only)
+    · exact (hUG.trans hGT htau.le).of_le (by linarith only)
 
 end TNLean.MPS.AreaLaw
 

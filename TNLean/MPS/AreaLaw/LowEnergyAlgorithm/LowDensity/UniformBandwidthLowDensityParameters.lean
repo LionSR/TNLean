@@ -299,7 +299,7 @@ lemma uniform_bandwidth_dyadic_residual_le {A v g eta : ℝ}
     nlinarith [mul_le_mul_of_nonneg_left hloglow (Nat.cast_nonneg i)]
   have hinc : (i : ℝ) ≤ (v + i * log 2) ^ 2 - v ^ 2 := by
     have hs := pow_le_pow_left₀ (by positivity : 0 ≤ v + (i : ℝ) / 2) hshift 2
-    nlinarith [mul_nonneg (by linarith only [hv] : 0 ≤ v - 1) (Nat.cast_nonneg i)]
+    nlinarith only [mul_nonneg (by linarith only [hv] : 0 ≤ v - 1) (Nat.cast_nonneg i), hv, hs]
   have hcoef : 100 ≤ A / g := (le_div_iff₀ hg).mpr (by linarith only [hA, hg1])
   have hmul : 64 * (i : ℝ) ≤ (A / g) * ((v + i * log 2) ^ 2 - v ^ 2) :=
     mul_le_mul (by linarith only [hcoef]) hinc (Nat.cast_nonneg i) (by linarith only [hcoef])
@@ -439,7 +439,7 @@ lemma uniform_bandwidth_capped_width_to_deficit {etaLD v : ℝ} {q : ℕ}
     · rw [show g = b / 6 from min_eq_left hh]
       have h1 : 1 / (b / 6) ≤ 12 / v :=
         (div_le_div_iff₀ (by positivity) hv).mpr (by linarith only [hblow])
-      have h2 : 12 / v ≤ 12 * (1 + 1 / v) := by rw [mul_add, mul_one, mul_one_div]; linarith
+      have h2 : 12 / v ≤ 12 * (1 + 1 / v) := by rw [mul_add, mul_one, mul_one_div]; linarith only
       exact h1.trans h2
     · rw [show g = 1 from min_eq_right (le_of_not_ge hh)]
       have hpos : 0 < 1 / v := one_div_pos.mpr hv

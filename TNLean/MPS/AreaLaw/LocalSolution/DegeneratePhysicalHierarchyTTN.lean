@@ -406,7 +406,7 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
       _ = (N * (2 * ℓ) : ℕ) * (J * Real.exp (-θ / 2) + ε) + ∑ j : Fin N, ‖off (M j)‖ := by
           rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
             nsmul_eq_mul]; push_cast; ring
-      _ ≤ _ := by linarith [hoffSum]
+      _ ≤ _ := by linarith only [hoffSum]
 
 end DegeneratePeriodicPairs
 
@@ -745,7 +745,8 @@ private theorem hasPeriodicHierarchyTTN_of_physical {M d B : ℕ} [NeZero d] (hM
           have htri : (ManyBody.roundedPeriodicDistance i v : ℝ) ≤
               ManyBody.roundedPeriodicDistance i j + ManyBody.roundedPeriodicDistance j v := by
             exact_mod_cast ManyBody.roundedPeriodicDistance_triangle i j v
-          exact_mod_cast (by linarith [(Finset.mem_filter.mp hj).2, (Finset.mem_filter.mp hv).2] :
+          exact_mod_cast (by linarith only [
+              (Finset.mem_filter.mp hj).2, (Finset.mem_filter.mp hv).2, hj, hv, htri] :
             (ManyBody.roundedPeriodicDistance i v : ℝ) ≤ ℓ)⟩) (hsupp j))
       (ManyBody.supportedOperators_mono (fun v hv ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _,
         by exact_mod_cast (Finset.mem_filter.mp hv).2.trans hℓR⟩) (hsupp i))

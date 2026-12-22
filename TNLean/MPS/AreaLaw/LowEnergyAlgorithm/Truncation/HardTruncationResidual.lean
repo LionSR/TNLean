@@ -258,7 +258,7 @@ theorem exists_single_region_hard_truncation_residuals {L q l r : ℕ}
     fun j ↦ (hA j).1.nonneg_of_normalized_eigenvector (e j) x (hxe j) hx,
     hz, hHz', hE', hE0, hEJ.trans (by exact_mod_cast hJ), ?_⟩
   intro η t hη ht F
-  have ht0 : 0 ≤ t := by linarith
+  have ht0 : 0 ≤ t := by linarith only [hη, ht]
   have hmiddle : B t {1} = F := by
     simp only [B, Fin.sum_univ_three, Finset.mem_singleton, Fin.reduceEq, ite_true,
       ite_false]
@@ -290,7 +290,7 @@ theorem exists_single_region_hard_truncation_residuals {L q l r : ℕ}
   · have heorder (j : Fin 3) : (e j : ℂ) • 1 ≤ A j := Matrix.le_iff.mpr (he j)
     have hJreal : (J.card : ℝ) ≤ 2 := by exact_mod_cast hJ
     have hE2 : E ≤ 2 := hEJ.trans (by exact_mod_cast hJ)
-    have hgap : 2 * (J.card : ℝ) < (η + 7) - (E + η) := by linarith
+    have hgap : 2 * (J.card : ℝ) < (η + 7) - (E + η) := by linarith only [hEJ, hJreal]
     have hres (M : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) (hM : M.IsHermitian)
         (T : Finset (Fin 3)) (hBM : B t T = M) :
         ‖((toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)) H -
@@ -304,7 +304,7 @@ theorem exists_single_region_hard_truncation_residuals {L q l r : ℕ}
       have hsingle :=
         ManyBody.BondInteraction.norm_consecutive_regional_truncation_low_le k hk Φ h0 h1
         e T 1 J (η + 7) (E + η) (1 / 8) t (by norm_num) (by norm_num)
-        (by linarith) ht hM.eigenvectorBasis hM.eigenvalues heorder hEigen hgap
+        (by linarith only [hη]) ht hM.eigenvectorBasis hM.eigenvalues heorder hEigen hgap
       have hsingle' := hsingle.trans (residual_coefficient_le hJreal hE2)
       rw [← map_sub, hdiff]
       exact hsingle'
@@ -818,7 +818,7 @@ theorem exists_interval_regional_exponential_moment
     exact hHc.toEuclideanCLM_eigenvectorBasis j
   have hgap : 2 * (J.card : ℝ) < u - (E0 + eta) := by
     dsimp only [u, C]
-    linarith
+    linarith only
   obtain ⟨Z, hZ, hZn⟩ := ManyBody.BondInteraction.exists_weighted_low_restriction
     (I 1) J Φ (fun i _ ↦ h0 i) (fun i _ ↦ h1 i)
     X (e 1) u (E0 + eta) (1 / 8) (by norm_num) (by norm_num)

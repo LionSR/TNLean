@@ -514,8 +514,8 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
   have hmain : ∃ M' Fs', D.frames (D.changes - 1) = M' :: Fs' ∧ ∀ v, M'.owner v = D.site v :=
     ⟨M, Fs, by change st (n + 2 - 1 - 1) = _; simpa using hfin, hMown⟩
   have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast (by omega : 1 ≤ L)
-  have hL0 : (0 : ℝ) < L := by linarith
-  have hC0 : 0 ≤ C_N := by linarith
+  have hL0 : (0 : ℝ) < L := by linarith only [hL1]
+  have hC0 : 0 ≤ C_N := by linarith only [hC]
   have hCE : 0 ≤ C_E := nonneg_of_sum_map_natCast_le_mul hholes (by positivity)
   -- the gates of the protocol belong to the changes of the schedule
   have hgate : ∀ γ : D.Gate, 0 < (γ.1 : ℕ) ∧ (γ.1 : ℕ) - 1 < n := fun γ => by
@@ -548,12 +548,12 @@ theorem exists_isDistributionProtocol_of_frames {L q k : ℕ} [NeZero q] (hL : 2
       ((protocolPlacement_inGrid k) p).2.trans (pow_le_paddedSide hk2)⟩
   · have h := three_mul_card_protocolParty_lt hk2
     have h' : (3 * Fintype.card (ProtocolParty k) : ℝ) ≤ 32 * (L : ℝ) ^ 2 := by exact_mod_cast h.le
-    nlinarith [sq_nonneg (L : ℝ)]
+    nlinarith only [sq_nonneg (L : ℝ), hC, h']
   · have h := length_protocolSchedule_le_cube hk2 large
     have hL3 : (1 : ℝ) ≤ (L : ℝ) ^ 3 := one_le_pow₀ hL1
     change ((n + 2 : ℕ) : ℝ) ≤ C_N * (L : ℝ) ^ 3
     push_cast
-    nlinarith
+    nlinarith only [hC, h, hL3]
   · exact (card_le_card fun p hp => by
       simpa using (hQ t).2.2.1 g (mem_coe.2 hp)).trans ((card_eventUses_le (ev t)).trans
         (by norm_num))

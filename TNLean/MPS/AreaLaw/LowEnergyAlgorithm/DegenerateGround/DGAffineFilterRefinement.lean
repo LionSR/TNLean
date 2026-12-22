@@ -663,7 +663,7 @@ theorem inv_dgStep3TargetCloseness_le_poly {γ C_δ δ : ℝ} {L p_δ : ℕ}
         linarith only [hmul, hle2]
     have h2 : 1 / min (δ * γ / 4) (δ / 4) ≤ (4 * C_δ * max (1 / γ) 1) * ((L : ℝ) + 2) ^ p_δ :=
       h1.trans ((mul_le_mul_of_nonneg_left hinv_delta (by positivity)).trans_eq (by ring))
-    have hL12 : (L : ℝ) + 1 ≤ (L : ℝ) + 2 := by linarith
+    have hL12 : (L : ℝ) + 1 ≤ (L : ℝ) + 2 := by linarith only
     calc ((L : ℝ) + 1) * (1 / min (δ * γ / 4) (δ / 4))
         ≤ ((L : ℝ) + 2) * ((4 * C_δ * max (1 / γ) 1) * ((L : ℝ) + 2) ^ p_δ) := by gcongr
       _ = (4 * C_δ * max (1 / γ) 1) * ((L : ℝ) + 2) ^ (p_δ + 1) := by rw [pow_succ]; ring

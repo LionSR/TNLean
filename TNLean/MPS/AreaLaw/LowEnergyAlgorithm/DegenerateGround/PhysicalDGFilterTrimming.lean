@@ -405,7 +405,7 @@ theorem physical_dg_filterTrimIterate_of_log_bound_isCloseTo
     intro k
     induction k with
     | zero => exact hdelta0
-    | succ k ih => exact add_nonneg (mul_nonneg (by linarith) ih) (by positivity)
+    | succ k ih => exact add_nonneg (mul_nonneg (by linarith only [hc1]) ih) (by positivity)
   have hall : ∀ k, Submodule.IsCloseTo (u k)
       (nativeFullIntervalSpace L q (fullIntervalFilterTrimIterate L q K xi S k)) G := by
     intro k
@@ -502,7 +502,7 @@ theorem physical_dg_filterTrimIterate_ceil_log_isCloseTo
   exact ⟨Nat.succ_pos _, physical_dg_filterTrimIterate_of_log_bound_isCloseTo Φ h0 mu nu gamma
     hgamma hmu hnu hmunu hgap D hD U epsilon rho xi delta0 hepsilon hrho hrho1 hxi hdelta0
     hdelta0half hGU hUG hU hepsilonBudget hxiBudget S hS n (Nat.succ_pos _)
-    ((Nat.le_ceil _).trans (by dsimp only [n, c, M, H]; push_cast; linarith))⟩
+    ((Nat.le_ceil _).trans (by dsimp only [n, c, M, H]; push_cast; linarith only))⟩
 
 /-- A positive finite number of actual raw-filter-and-trim steps reaches
 the requested error for the original full ground space. The one common
@@ -728,7 +728,7 @@ theorem exists_physical_same_root_polynomial_refinement
   have hu : 0 ≤ u := by
     dsimp only [u]
     have hginv : 1 ≤ 1 / g := (le_div_iff₀ hg).mpr (by simpa using hg1)
-    linarith [Real.log_nonneg hq1, Real.log_nonneg hginv]
+    linarith only [Real.log_nonneg hq1, Real.log_nonneg hginv, hq1, hginv]
   obtain ⟨C0, hC0, k, hpoly⟩ := Real.exists_refinement_output_polynomial_bound
     gamma g u 0 Kref Dfilter hgamma hg hg1 hu (by norm_num) hKref.le hDfilter
   refine ⟨max C0 1, lt_max_of_lt_left hC0, k, ?_⟩

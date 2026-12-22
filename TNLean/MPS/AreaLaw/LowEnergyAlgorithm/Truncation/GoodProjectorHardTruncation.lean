@@ -518,7 +518,7 @@ theorem exists_three_bulk_hard_truncation_spectral_comparison
   have hg1 : E0' ≤ E0 := hlastH ▸ hHt.eigenvalues₀_mono hH hle jmin
   have hg2 : E0 ≤ E0' + ξ := by
     have := hH.eigenvalues₀_le_add_of_norm_domRestrict_low_le hHt (E0 + η) ξ hrF jmin
-      (by linarith)
+      (by linarith only [hHt, hη, hg1])
     rwa [hlastH] at this
   refine ⟨fun i hi ↦ ⟨hHt.eigenvalues₀_mono hH hle i,
     hH.eigenvalues₀_le_add_of_norm_domRestrict_low_le hHt (E0 + η) ξ hrF i hi⟩, hg1, hg2, ?_⟩
@@ -710,7 +710,7 @@ private theorem exists_degree_sq_projector_of_eq_two_window
   have hlow : ∀ x : ℝ, x ≤ η₀ → 1 ≤ p.eval x := by
     intro x hx
     simp only [hp, eval_pow, eval_sub, eval_C, eval_X]
-    exact one_le_pow₀ (by linarith)
+    exact one_le_pow₀ (by linarith only [hx])
   have hhigh : ∀ j, η₁ ≤ hS.eigenvalues finrank_euclideanSpace j →
       (p.eval (hS.eigenvalues finrank_euclideanSpace j)) ^ 2 ≤
         4 * Real.exp (-4 * ((ℓ * ℓ : ℕ) : ℝ) * Real.sqrt ((η₁ - η₀) / (u - η₀))) :=

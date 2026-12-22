@@ -189,7 +189,7 @@ theorem exists_physical_dg_normalized_approximation_of_independent_scales :
         (T.map Tm.toLinearEquiv.toLinearMap) := Submodule.IsCloseTo.of_le hraw herr
     have hV : Submodule.IsViable (F := EE) (delta / 2) V
         (G.map Tm.toLinearEquiv.toLinearMap) :=
-      (Submodule.IsCloseTo.trans hsmall hTGmap (by positivity)).of_le (by linarith)
+      (Submodule.IsCloseTo.trans hsmall hTGmap (by positivity)).of_le (by linarith only [hdelta])
     have hcomp : e.trans (Submodule.euclideanTensorEquiv (J → Fin q) ({v // v ∉ J} → Fin q)) =
         Tm := by
       ext x
@@ -202,7 +202,7 @@ theorem exists_physical_dg_normalized_approximation_of_independent_scales :
     obtain ⟨φ, hφ, _hφV, hoverlap, hrank⟩ :=
       hV'.exists_unit_schmidtRank_le_of_equiv e (by linarith only [hdelta1]) hψG hψ
     refine ⟨φ, hφ, ?_, hrank.trans ?_⟩
-    · nlinarith [norm_nonneg ⟪φ, ψ⟫_ℂ]
+    · nlinarith only [norm_nonneg ⟪φ, ψ⟫_ℂ, hdelta, hoverlap]
     · calc
         Module.finrank ℂ V ≤ D1 ^ 2 * Module.finrank ℂ W0 := hdimension
         _ ≤ D1 ^ 2 * (Module.finrank ℂ G * D0 ^ 24) :=
@@ -647,7 +647,7 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation :
     have h1 : 1 / delta ≤ 64 / delta := div_le_div_of_nonneg_right (by norm_num) hdelta.le
     have hl : Real.log (64 / d2) ≤ 2 * Real.log (64 / delta) := by
       rw [hsplit, Real.log_mul (by positivity) (by positivity)]
-      linarith [Real.log_le_log (by positivity) h1]
+      linarith only [Real.log_le_log (by positivity) h1, hdelta, h1]
     dsimp only [a', a]; linarith only [hlogg, hl]
   have hb'le : b' ≤ 2 * b := by
     have hsplit : 64 * ((L : ℝ) + 1) / d2 = (64 * ((L : ℝ) + 1) / delta) * (1 / delta) := by
@@ -657,7 +657,7 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation :
         (by nlinarith only [show 0 ≤ (L : ℝ) from Nat.cast_nonneg L]) hdelta.le
     have hl : Real.log (64 * ((L : ℝ) + 1) / d2) ≤ 2 * Real.log (64 * ((L : ℝ) + 1) / delta) := by
       rw [hsplit, Real.log_mul (by positivity) (by positivity)]
-      linarith [Real.log_le_log (by positivity) h1]
+      linarith only [Real.log_le_log (by positivity) h1, hdelta, h1]
     dsimp only [b', b]; linarith only [hlogg, hl]
   have hround {x x' : ℝ} (hx : 1 ≤ x) (hx' : 1 ≤ x') (hle : x' ≤ 2 * x) :
       1 ≤ ⌈Real.exp (F x')⌉₊ ∧ Real.log (⌈Real.exp (F x')⌉₊ : ℕ) ≤

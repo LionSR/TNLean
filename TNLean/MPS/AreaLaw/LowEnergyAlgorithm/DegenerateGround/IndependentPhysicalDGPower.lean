@@ -187,7 +187,9 @@ theorem exists_independent_long_middle_actual_dg_filter_family :
     Matrix.exists_chebyshev_tensor_family_of_actual_cluster
     B hB v lam heigen W Tm (by
       intro Q hQ
-      obtain ⟨M, _hmatrix, hconj⟩ := hdecomp Q hQ
+      obtain ⟨M, hmatrix, -⟩ := hdecomp Q hQ
+      have hconj := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
+        tau M W _ hmatrix
       exact ⟨M, hconj⟩)
     (D ^ 2) hN eta0 eta1 upper hsep hendpoint hclosed hnorm
   let CW := fun i : Fin N ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
@@ -529,7 +531,9 @@ theorem exists_long_middle_actual_dg_family :
   have hcheb := Matrix.chebyshev_viability_of_actual_cluster_polynomial_family
     B hB v lam heigen W Tm (by
       intro Q hQ
-      obtain ⟨M, _hmatrix, hconj⟩ := hdecomp Q hQ
+      obtain ⟨M, hmatrix, -⟩ := hdecomp Q hQ
+      have hconj := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
+        tau M W _ hmatrix
       exact ⟨M, hconj⟩)
     (D ^ 2) hN eta0 eta1 upper hsep hendpoint hclosed hnorm
   let CW := fun i : Fin N ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
@@ -719,7 +723,9 @@ theorem exists_accuracy_long_middle_actual_dg_family :
   have hcheb := Matrix.chebyshev_viability_of_actual_cluster_polynomial_family
     B hB v lam heigen W Tm (by
       intro Q hQ
-      obtain ⟨M, _hmatrix, hconj⟩ := hdecomp Q hQ
+      obtain ⟨M, hmatrix, -⟩ := hdecomp Q hQ
+      have hconj := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
+        tau M W _ hmatrix
       exact ⟨M, hconj⟩)
     (D ^ 2) hN eta0 eta1 upper hsep hendpoint hclosed hnorm
   let CW := fun i : Fin N ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)

@@ -173,7 +173,7 @@ theorem _root_.ManyBody.SquareInteraction.supported_buffer_gaussian_integral
       congrArg (fun n : ℕ ↦ (n : ℝ)) (Fintype.card_congr a).symm
   obtain ⟨U, hU0, hU, hunit, hsupport, hM⟩ :=
     ManyBody.supported_gaussian_integral (q * q) (Nat.mul_le_mul hq hq) 1
-      (by linarith : (0 : ℝ) ≤ 2 * J) Λ gH hgH hgHJ K V
+      (by linarith only [hJ] : (0 : ℝ) ≤ 2 * J) Λ gH hgH hgHJ K V
       ((ManyBody.PlaneInteraction.doubledHamiltonian_isHermitian hh).reindex (p.trans e))
       (Q.image a) (Z.image a) hV hD l
   rw [hK'] at hU hM
@@ -250,7 +250,7 @@ theorem _root_.ManyBody.SquareInteraction.exists_supported_buffer_gaussian_integ
   refine ⟨hMs, hMn, hMe.trans ?_⟩
   have hC := squareLocalizationPrefactor_pos
   gcongr
-  linarith
+  linarith only
 
 section TwoSheetBufferFilter
 
@@ -391,7 +391,7 @@ theorem regional_physicalBuffer_filter_twoSheet.{u, v} {Δ r : ℝ} (hΔ : 0 < �
       (ManyBody.place (Q.disjSum Q) W')) := by
     rw [GaussianFilter.reindex_gaussianIntertwinerTruncated, hconj, hF, hK, ← hV L]
   refine ⟨mul_nonneg (GaussianFilter.resetCutoff_pos hΔ hr).le
-    (by linarith [Real.log_nonneg hL]), ?_, ?_⟩
+    (by linarith only [Real.log_nonneg hL, hb, hL]), ?_, ?_⟩
   · rw [hM, ← hF, hψ, hvec, hvec, ← WithLp.toLp_smul, ← WithLp.toLp_sub, ← Pi.smul_comp,
       ← Pi.sub_comp, hnorm', WithLp.toLp_sub, WithLp.toLp_smul, WithLp.toLp_ofLp, WithLp.toLp_ofLp]
     exact hfwd
@@ -462,15 +462,15 @@ theorem reset_localized_filter_of_supported_gaussian.{u, v}
     set T' := resetCutoff Δ r * B
     have hL2 : (1 : ℝ) ≤ (L : ℝ) ^ 2 := one_le_pow₀ hL1
     have hL4 : (L : ℝ) ^ 2 ≤ (L : ℝ) ^ 4 := by
-      nlinarith [show (L : ℝ) ^ 4 = ((L : ℝ) ^ 2) ^ 2 by ring]
+      nlinarith only [show (L : ℝ) ^ 4 = ((L : ℝ) ^ 2) ^ 2 by ring, hL2]
     have hpoly : n * (1 + cJ * n * T') ≤ (1 + cJ) * (L : ℝ) ^ 4 * (1 + T') := by
       have hsq : n * n ≤ (L : ℝ) ^ 4 := by
-        nlinarith [show (L : ℝ) ^ 4 = ((L : ℝ) ^ 2) ^ 2 by ring]
-      have h₁ : n ≤ (L : ℝ) ^ 4 * (1 + T') := by nlinarith
+        nlinarith only [show (L : ℝ) ^ 4 = ((L : ℝ) ^ 2) ^ 2 by ring, hn0, hnL]
+      have h₁ : n ≤ (L : ℝ) ^ 4 * (1 + T') := by nlinarith only [hnL, hT, hL4]
       have h₂ : cJ * (n * n) * T' ≤ cJ * (L : ℝ) ^ 4 * (1 + T') := by
         have := mul_le_mul_of_nonneg_left hsq hcJ
-        nlinarith
-      linarith
+        nlinarith only [hcJ, hT, this]
+      linarith only [h₁, h₂]
     rw [show v * T' = v * resetCutoff Δ r * B by ring]
     calc ‖W‖ * Cg * n * (1 + cJ * n * T') * Real.exp (v * resetCutoff Δ r * B - 1 / 2 * ⌈K * B⌉₊)
         = ‖W‖ * Cg * (n * (1 + cJ * n * T')) *

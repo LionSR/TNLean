@@ -337,7 +337,8 @@ theorem exists_interval_physical_scaled_soft_reverse_residual
     change v ∈ Submodule.spectralSpanLE hHsc.eigenvectorBasis a (Es + alpha + eta) ↔
       v ∈ Submodule.spectralSpanLE hHsc.eigenvectorBasis hHsc.eigenvalues (Es + eta)
     rw [Submodule.mem_spectralSpanLE_iff, Submodule.mem_spectralSpanLE_iff]
-    constructor <;> intro hv j hj <;> apply hv j <;> dsimp only [a] at * <;> linarith
+    constructor <;> intro hv j hj <;> apply hv j <;> dsimp only [a] at * <;> linarith only [hHsc,
+        hj]
   obtain ⟨Z, hZ, hZn⟩ := ManyBody.BondInteraction.exists_weighted_low_restriction
     (I 1) J Φ (fun i _ ↦ h0 i) (fun i _ ↦ h1 i)
     (Xs + (alpha : ℂ) • 1) (e 1) u (Es + alpha + eta) (1 / 8)

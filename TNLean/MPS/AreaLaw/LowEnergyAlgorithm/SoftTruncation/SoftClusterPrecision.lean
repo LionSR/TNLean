@@ -280,7 +280,7 @@ theorem norm_five_region_soft_three_bulk_le {L q k1 k2 k3 k4 ell : ℕ}
       abs_of_nonneg hupper0, show |(30 : ℝ)| = 30 by norm_num] using hmax
   calc
     ‖G‖ ≤ max 30 upper := hnorm
-    _ ≤ upper + 30 := max_le (by linarith only [hupper0]) (by linarith)
+    _ ≤ upper + 30 := max_le (by linarith only [hupper0]) (by linarith only)
     _ = 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 34 := by
       dsimp only [upper, cap]
       ring

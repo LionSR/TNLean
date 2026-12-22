@@ -460,6 +460,16 @@ namespace TNLean.MPS.AreaLaw
 
 open Matrix
 
+/-- Conjugation by a linear isometric equivalence, evaluated at a vector. -/
+private theorem isometry_apply_of_conj_eq {E F : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [NormedAddCommGroup F] [InnerProductSpace ℂ F]
+    (T : E ≃ₗᵢ[ℂ] F) (A : E →L[ℂ] E) (B : F →L[ℂ] F)
+    (h : T.toContinuousLinearEquiv.toContinuousLinearMap ∘L A ∘L
+      T.symm.toContinuousLinearEquiv.toContinuousLinearMap = B) (v : E) :
+    T (A v) = B (T v) := by
+  rw [← h]
+  exact congrArg (fun w ↦ T (A w)) (T.symm_apply_apply v).symm
+
 /-- The native interval operator and its minimum are chosen before every
 candidate. A candidate viable for the full original ground space has an
 actual compressed minimum within three of the regional minimum.
@@ -559,18 +569,10 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
         TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) K)
           (1 : EuclideanSpace ℂ ({x // x ∉ J} → Fin q) →L[ℂ]
             EuclideanSpace ℂ ({x // x ∉ J} → Fin q)) (Tm v) := by
-    have hh : Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
-        toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) A ∘L
-        Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap =
-      TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) K)
-        (1 : EuclideanSpace ℂ ({x // x ∉ J} → Fin q) →L[ℂ]
-          EuclideanSpace ℂ ({x // x ∉ J} → Fin q)) := by
-      rw [hAK]
-      exact Entropy.localLift_middleFirst_conjugation J K
-    have hv := congrArg (fun f ↦ f (Tm v)) hh
-    change Tm (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) A (Tm.symm (Tm v))) = _ at hv
-    rw [Tm.symm_apply_apply] at hv
-    exact hv
+    refine isometry_apply_of_conj_eq Tm _ _ ?_ v
+    rw [hAK]
+    have h := Entropy.localLift_middleFirst_conjugation J K
+    exact h
   refine ⟨K, hK, hAK, ?_⟩
   intro localConfig eChosen δ S hδ0 hδsmall hviable
   let V := (S.tensorProd (⊤ : Submodule ℂ (EuclideanSpace ℂ ({x // x ∉ J} → Fin q)))).comap

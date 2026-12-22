@@ -349,7 +349,7 @@ theorem exists_beltAtom_subset {P : Set (ℝ × ℝ)} (hP : IsClosed P) (hconv :
     have h := hconv.openSegment_closure_interior_subset_interior
       (subset_closure hq : q ∈ closure P) hc₀
     apply h
-    refine ⟨1 - t, t, by linarith, ht, by ring, ?_⟩
+    refine ⟨1 - t, t, by linarith only [ht1], ht, by ring, ?_⟩
     rw [smul_sub, sub_smul, one_smul]; abel
   have hA : q + t • (c₀ - q) ∈ beltAtom c s := hray t ⟨ht.le, min_le_left _ _⟩
   have hnon : (interior (beltAtom c s) ∩ interior P).Nonempty := by
@@ -401,7 +401,7 @@ theorem exists_segment_subset_iInter_intHalfPlane {ι : Type*} [Finite ι]
           have h0' : (((F i).1 * (F i₀).2.1 - (F i₀).1 * (F i).2.1 : ℤ) : ℝ) = 0 := by
             exact_mod_cast h0
           push_cast at h0'
-          linarith
+          linarith only [h0']
         obtain ⟨p, q, hpq⟩ := exists_int_eq_of_isBeltFacet (hF i) (hF i₀) hdet hi hi₀
         exact hzZ p q hpq
     · push Not at hT
@@ -437,8 +437,8 @@ theorem exists_segment_subset_iInter_intHalfPlane {ι : Type*} [Finite ι]
     · exact hε.ne' h'
     · exact hd0 h'
   · apply (convex_iInter fun i ↦ convex_intHalfPlane _ _ _).segment_subset
-    · exact hmem _ (by rw [abs_neg, abs_of_pos (by linarith)]; linarith)
-    · exact hmem _ (by rw [abs_of_pos (by linarith)]; linarith)
+    · exact hmem _ (by rw [abs_neg, abs_of_pos (by linarith only [hε])]; linarith only [hε])
+    · exact hmem _ (by rw [abs_of_pos (by linarith only [hε])]; linarith only [hε])
 
 /-- **Common points of two atoms.** Two atoms sharing a point that is not an
 integer point share a nondegenerate segment.
@@ -568,7 +568,7 @@ theorem exists_pos_common_contact_dichotomy {X Y : Set (ℝ × ℝ)}
       rfl
     have := half_max_le_norm_sub_of_isQuarterSectorial (hXs i j) (hYs i j) hcontact hx hy
       hxq.le hyq.le
-    linarith [le_max_right ‖x - ((i : ℝ), (j : ℝ))‖ ‖y - ((i : ℝ), (j : ℝ))‖]
+    linarith only [le_max_right ‖x - ((i : ℝ), (j : ℝ))‖ ‖y - ((i : ℝ), (j : ℝ))‖, this]
   rcases K.eq_empty_or_nonempty with hK | hK
   · refine ⟨1, one_pos, fun x hx y hy ↦ Or.inr (hnear x hx y hy (by rw [hK]; exact id))⟩
   obtain ⟨p, hp, hmin⟩ := hKc.exists_isMinOn hK

@@ -94,10 +94,10 @@ theorem sixteen_le_lemmaOneLength_and_le (R : ℕ) {x : ℝ} (hx : 0 ≤ x) :
         2 * (R + 1) * (((2 ^ (2 * R + 1) : ℕ) : ℝ) * x) * exp (2 * R) := by
       have h0 : 0 ≤ ((2 ^ (2 * R + 1) : ℕ) : ℝ) * x := by positivity
       have : (1 : ℝ) ≤ 2 * (R + 1) * exp (2 * R) := by
-        have : (1 : ℝ) ≤ 2 * (R + 1) := by have := (Nat.cast_nonneg R : (0 : ℝ) ≤ R); linarith
-        nlinarith
-      nlinarith
-    linarith
+        have : (1 : ℝ) ≤ 2 * (R + 1) := by have := (Nat.cast_nonneg R : (0 : ℝ) ≤ R); linarith only
+        nlinarith only [he]
+      nlinarith only [hx, h1, this]
+    linarith only [h1, h2]
   exact ⟨by rw [hL]; linarith, by rw [hL]; linarith⟩
 
 /-- **The constant of Lemma 1 is polynomial in the length.** For `κ > 6` there is `K ≥ 0`,
@@ -116,9 +116,9 @@ theorem lemmaOneConst_le_pow (R : ℕ) {κ : ℝ} (hκ : 6 < κ) :
   set p : ℝ := (cutCommutatorConst R : ℝ) with hp
   set C : ℝ := (48 : ℝ) ^ 4 * 24 with hC
   set β : ℝ := 2 * exp 1 * ((κ - 6) / (6 * κ)) with hβ
-  have hκ0 : 0 < κ := by linarith
+  have hκ0 : 0 < κ := by linarith only [hκ]
   have hβ0 : 0 < β := by
-    have : 0 < κ - 6 := by linarith
+    have : 0 < κ - 6 := by linarith only [hκ]
     rw [hβ]
     positivity
   set K₁ : ℝ := 1 + 2 * p + 96 * (α * (3 * (R : ℝ)) ^ 2 * p) + 9 * α * (4 * b + 2 * p) * C + 4
@@ -131,18 +131,18 @@ theorem lemmaOneConst_le_pow (R : ℕ) {κ : ℝ} (hκ : 6 < κ) :
   refine ⟨K, by positivity, fun {x} hx ↦ ?_⟩
   obtain ⟨hξ16, hxξ⟩ := sixteen_le_lemmaOneLength_and_le R hx
   set ξ := lemmaOneLength R x 1 with hξ
-  have hξ1 : 1 ≤ ξ := by linarith
-  have hξ0 : 0 < ξ := by linarith
-  have h12 : ξ ≤ ξ ^ 2 := by nlinarith
-  have h23 : ξ ^ 2 ≤ ξ ^ 3 := by nlinarith
-  have h03 : 1 ≤ ξ ^ 3 := by nlinarith
+  have hξ1 : 1 ≤ ξ := by linarith only [hξ16]
+  have hξ0 : 0 < ξ := by linarith only [hξ16]
+  have h12 : ξ ≤ ξ ^ 2 := by nlinarith only [hξ16]
+  have h23 : ξ ^ 2 ≤ ξ ^ 3 := by nlinarith only [hξ16, h12]
+  have h03 : 1 ≤ ξ ^ 3 := by nlinarith only [hξ16, h12, h23]
   -- the ingredients
   have ha : chainLRPrefactor R x ≤ α * ξ := by
     unfold chainLRPrefactor
     rw [abs_of_nonneg (by positivity), hα, ← hb]
     have : 2 + 4 * (b * x) * exp (2 * R) ≤ (2 + 4 * b * exp (2 * R)) * ξ := by
       have he : 0 ≤ 4 * b * exp (2 * R) := by positivity
-      nlinarith
+      nlinarith only [hξ16, hxξ, he]
     calc 2 * (2 + 4 * (b * x) * exp (2 * R)) * exp 1 / d
         ≤ 2 * ((2 + 4 * b * exp (2 * R)) * ξ) * exp 1 / d := by gcongr
       _ = 2 * (2 + 4 * b * exp (2 * R)) * exp 1 / d * ξ := by ring
@@ -155,7 +155,7 @@ theorem lemmaOneConst_le_pow (R : ℕ) {κ : ℝ} (hκ : 6 < κ) :
     simp only [div_one]
     have t2 : 2 * (p * x ^ 2) ≤ 2 * p * ξ ^ 3 := by
       have := mul_le_mul_of_nonneg_left h23 hp0
-      linarith
+      linarith only [hcR, this]
     have t3 : 96 * (chainLRPrefactor R x * (3 * (R : ℝ)) ^ 2 * (p * x ^ 2)) ≤
         96 * (α * (3 * (R : ℝ)) ^ 2 * p) * ξ ^ 3 := by
       calc 96 * (chainLRPrefactor R x * (3 * (R : ℝ)) ^ 2 * (p * x ^ 2))
@@ -170,19 +170,20 @@ theorem lemmaOneConst_le_pow (R : ℕ) {κ : ℝ} (hκ : 6 < κ) :
         _ ≤ 9 * (α * ξ) * (4 * b * ξ ^ 2 + 2 * (p * ξ ^ 2)) * C := by gcongr
         _ = 9 * α * (4 * b + 2 * p) * C * ξ ^ 3 := by ring
     rw [hK₁]
-    linarith
+    linarith only [hξ16, h12, h23, t2, t3, t4]
   -- the short-length term
   have hE : exp ((12 * R + 8 : ℝ) / (6 * ξ)) ≤ exp ((12 * R + 8 : ℝ) / 6) * ξ ^ 3 := by
     have : exp ((12 * R + 8 : ℝ) / (6 * ξ)) ≤ exp ((12 * R + 8 : ℝ) / 6) :=
-      exp_le_exp.mpr (div_le_div_of_nonneg_left (by positivity) (by norm_num) (by linarith))
+      exp_le_exp.mpr (div_le_div_of_nonneg_left (by positivity) (by norm_num) (by linarith only [
+          hξ16]))
     calc _ ≤ exp ((12 * R + 8 : ℝ) / 6) := this
       _ ≤ exp ((12 * R + 8 : ℝ) / 6) * ξ ^ 3 := le_mul_of_one_le_right (exp_pos _).le h03
   -- the coefficient of `√l`
   have hB : lemmaOneSqrtB R x 1 ≤ (4 * p + 2) * ξ ^ 2 := by
     unfold lemmaOneSqrtB lemmaOneBudgetB
     simp only [div_one]
-    have : (1 : ℝ) ≤ ξ ^ 2 := by nlinarith
-    linarith
+    have : (1 : ℝ) ≤ ξ ^ 2 := by nlinarith only [hξ16, h12]
+    linarith only [hξ16, h12, hcR]
   have hB0 : 0 ≤ lemmaOneSqrtB R x 1 := lemmaOneBudgetB_nonneg one_pos (by positivity)
   -- the cost of absorbing `√l`
   have hS : 1 / √(2 * exp 1 * (1 / (6 * ξ) - 1 / (κ * ξ))) ≤ 1 / √β * ξ := by
@@ -199,15 +200,15 @@ theorem lemmaOneConst_le_pow (R : ℕ) {κ : ℝ} (hκ : 6 < κ) :
     refine max_le ?_ ?_
     · have := (exp_pos ((12 * R + 8 : ℝ) / 6)).le
       have : 0 ≤ exp ((12 * R + 8 : ℝ) / 6) * ξ ^ 3 := by positivity
-      linarith
+      linarith only [hA, this]
     · have := mul_nonneg hK₁0 (pow_nonneg hξ0.le 3)
-      linarith
+      linarith only [hE, this]
   have hprod : lemmaOneSqrtB R x 1 * (1 / √(2 * exp 1 * (1 / (6 * ξ) - 1 / (κ * ξ)))) ≤
       (4 * p + 2) * (1 / √β) * ξ ^ 3 := by
     calc _ ≤ (4 * p + 2) * ξ ^ 2 * (1 / √β * ξ) := by gcongr
       _ = (4 * p + 2) * (1 / √β) * ξ ^ 3 := by ring
   rw [hK]
-  linarith
+  linarith only [hmax, hprod]
 
 /-- **Lemma 1 of Hastings' area law, with a polynomial constant.** For `κ > 6` there is a
 constant `K ≥ 0`, depending only on `R` and `κ`, with the following property. Let `h` be a chain
@@ -237,7 +238,7 @@ theorem exists_projectorFactorization_pow (R : ℕ) {κ : ℝ} (hκ : 6 < κ) :
   rw [inv_mul_cancel₀ hΔ.ne', ← hsmul] at hgap'
   rw [← hsmul] at hspan'
   obtain ⟨OB, OL, OR, hF⟩ := exists_isFactorizationAt_lemmaOneConst R hx one_pos
-    (ξ' := κ * lemmaOneLength R (ΔE⁻¹ * J) 1) (by nlinarith)
+    (ξ' := κ * lemmaOneLength R (ΔE⁻¹ * J) 1) (by nlinarith only [hκ, hξ0])
     (ΔE⁻¹ • h) (fun X ↦ ManyBody.Interaction.isHermitian_smul_term ΔE⁻¹ (hh X))
       (fun X ↦ by
         rw [ManyBody.Interaction.norm_smul_term, abs_of_nonneg (inv_nonneg.mpr hΔ.le)]
@@ -275,7 +276,7 @@ theorem exists_projectorFactorization_posSemidef_pow (R : ℕ) {κ : ℝ} (hκ :
   rw [inv_mul_cancel₀ hΔ.ne', ← hsmul] at hgap'
   rw [← hsmul] at hspan'
   obtain ⟨OB, OL, OR, hOB, hF⟩ := exists_posSemidef_isFactorizationAt_of_sqrt_decay hΩ hξ0
-    (ξ' := κ * lemmaOneLength R (ΔE⁻¹ * J) 1) (by nlinarith)
+    (ξ' := κ * lemmaOneLength R (ΔE⁻¹ * J) 1) (by nlinarith only [hκ, hξ0])
     (le_max_of_le_right (exp_pos _).le) (lemmaOneBudgetB_nonneg one_pos (by positivity))
     (exists_isFactorizationAt_sqrt_decay R hx one_pos
       (ΔE⁻¹ • h) (fun X ↦ ManyBody.Interaction.isHermitian_smul_term ΔE⁻¹ (hh X))
@@ -288,11 +289,12 @@ theorem exists_projectorFactorization_posSemidef_pow (R : ℕ) {κ : ℝ} (hκ :
   -- `√C₁ ≤ C₁ + 1 ≤ (K + 1) ξ̂³`
   set ξ := lemmaOneLength R (ΔE⁻¹ * J) 1
   have hC := hK hx
-  have h3 : 1 ≤ ξ ^ 3 := one_le_pow₀ (by linarith [(sixteen_le_lemmaOneLength_and_le R hx).1])
+  have h3 : 1 ≤ ξ ^ 3 := one_le_pow₀ (by linarith only [(sixteen_le_lemmaOneLength_and_le R hx).1,
+      hx, hξ0])
   have hC0 := lemmaOneConst_nonneg R (one_pos : (0 : ℝ) < 1) (κ * ξ) (J := ΔE⁻¹ * J)
   have hs : √(lemmaOneConst R (ΔE⁻¹ * J) 1 (κ * ξ)) ≤ (K + 1) * ξ ^ 3 := by
     refine (sqrt_le_left (by positivity)).mpr ?_
-    nlinarith
+    nlinarith only [hC, h3, hC0]
   calc (√2 + 4) * √(lemmaOneConst R (ΔE⁻¹ * J) 1 (κ * ξ))
       ≤ (√2 + 4) * ((K + 1) * ξ ^ 3) := by gcongr
     _ = (√2 + 4) * (K + 1) * ξ ^ 3 := by ring
@@ -347,7 +349,7 @@ theorem exists_projectorFactorization_endpoint (R : ℕ) :
   refine ⟨OB, OL, OR, hF'.mono ?_⟩
   rw [hrate, lemmaOneEndpointLength_eq]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ hξ0.le (by linarith) 3) hK0) (exp_pos _).le
+    (pow_le_pow_left₀ hξ0.le (by linarith only [hξ0]) 3) hK0) (exp_pos _).le
 
 /-- **The positive form of Lemma 1 at the printed rate, for the inflated length.** Under the
 hypotheses of `exists_projectorFactorization_endpoint`, with `ζ = lemmaOneEndpointLength R J ΔE`,
@@ -375,6 +377,6 @@ theorem exists_projectorFactorization_posSemidef_endpoint (R : ℕ) :
   refine ⟨OB, OL, OR, hOB, hF'.mono ?_⟩
   rw [hrate, lemmaOneEndpointLength_eq]
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ hξ0.le (by linarith) 3) hK0) (exp_pos _).le
+    (pow_le_pow_left₀ hξ0.le (by linarith only [hξ0]) 3) hK0) (exp_pos _).le
 
 end TNLean.MPS.AreaLaw

@@ -190,7 +190,7 @@ theorem historyWeight_mixture_event_le {k : ℕ} (hm : 0 < S.m) (hM : 0 < S.M)
   have hf := S.sum_historyWeight_event_le hm hM g t side z a b F hF
   have hpe := mul_le_mul_of_nonneg_left he (sub_nonneg.mpr hp1)
   have hpf := mul_le_mul_of_nonneg_left hf hp0
-  nlinarith
+  nlinarith only [hpe, hpf]
 
 end CollarScan
 

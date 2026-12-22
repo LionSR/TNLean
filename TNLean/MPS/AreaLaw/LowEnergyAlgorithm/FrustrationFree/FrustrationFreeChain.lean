@@ -371,8 +371,7 @@ theorem physicalFrustrationFreeTruncation_eq_regionalReplacementMatrix
     physicalParityProduct_restrict_eq_regionalProjection Φ a b 1 (oddBonds a (b - 1))
       (fun k _ ↦ by simp only [oddBonds, Finset.mem_filter, Finset.mem_Ico]; omega),
     Finset.sum_range]
-  congr 2
-  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  refine congrArg₂ (· + ·) (congrArg₂ (· + ·) (Finset.sum_congr rfl fun i _ ↦ ?_) rfl) rfl
   simp only [restrictedTerm, chainTerm, bondTermExtension, Finset.mem_sdiff,
     Finset.mem_range, i.isLt, Finset.mem_union, evenBonds, oddBonds, Finset.mem_filter,
     Finset.mem_Ico, true_and, Fin.eta]

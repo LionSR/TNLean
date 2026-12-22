@@ -50,14 +50,14 @@ theorem soft_window_loss_le {w eta eta' rho : ℝ} (hw : 0 < w) (hw1 : w ≤ 1)
   have hh : 0 < h := div_pos (by positivity) hden
   have hh1 : h ≤ 1 := by
     rw [div_le_one hden]
-    nlinarith
+    nlinarith only [hw, hw1, heta', hle]
   have hceil : (⌈(eta' + h) / (2 * h)⌉₊ : ℝ) ≤ (eta + h) / (2 * h) + 1 := by
     have h1 := Nat.ceil_lt_add_one (by positivity : 0 ≤ (eta' + h) / (2 * h))
     have h2 : (eta' + h) / (2 * h) ≤ (eta + h) / (2 * h) :=
-      div_le_div_of_nonneg_right (by linarith) (by positivity)
-    linarith
-  have hnum : (rho + h) ^ 2 ≤ 4 * h ^ 2 := by nlinarith
-  have hdenw : w ^ 2 / 4 ≤ (w / 2 + h) ^ 2 := by nlinarith
+      div_le_div_of_nonneg_right (by linarith only [hle]) (by positivity)
+    linarith only [h1, h2]
+  have hnum : (rho + h) ^ 2 ≤ 4 * h ^ 2 := by nlinarith only [hrho0, hrho]
+  have hdenw : w ^ 2 / 4 ≤ (w / 2 + h) ^ 2 := by nlinarith only [hw, hrho0, hrho]
   have hw2 : 0 < w ^ 2 / 4 := by positivity
   calc (⌈(eta' + h) / (2 * h)⌉₊ : ℝ) * (rho + h) ^ 2 / (w / 2 + h) ^ 2
       ≤ ((eta + h) / (2 * h) + 1) * (4 * h ^ 2) / (w ^ 2 / 4) := by
@@ -68,7 +68,7 @@ theorem soft_window_loss_le {w eta eta' rho : ℝ} (hw : 0 < w) (hw1 : w ≤ 1)
         ring
     _ ≤ h * (8 * eta + 24) / w ^ 2 := by
         apply div_le_div_of_nonneg_right _ (by positivity)
-        nlinarith
+        nlinarith only [hrho0, hrho, hh1]
     _ = 1 / 1000 := by
         dsimp only [h]
         field_simp
@@ -88,10 +88,10 @@ theorem softWindowPerturbationLoss_le {R xi w c M : ℝ} (hw : 0 < w) (hw1 : w �
   have hX0 : 0 ≤ X := by
     have := min_le_left (c - 1) (-(R + xi))
     rw [hX]
-    linarith
+    linarith only [this]
   have hceil : (⌈X / (2 * xi)⌉₊ : ℝ) ≤ X / (2 * xi) + 1 :=
     (Nat.ceil_lt_add_one (by positivity)).le
-  have hdenw : w ^ 2 / 4 ≤ (w / 2 + xi) ^ 2 := by nlinarith
+  have hdenw : w ^ 2 / 4 ≤ (w / 2 + xi) ^ 2 := by nlinarith only [hw, hxi]
   have hw2 : 0 < w ^ 2 / 4 := by positivity
   calc (⌈X / (2 * xi)⌉₊ : ℝ) * (2 * xi) ^ 2 / (w / 2 + xi) ^ 2
       ≤ (X / (2 * xi) + 1) * (2 * xi) ^ 2 / (w ^ 2 / 4) :=
@@ -102,17 +102,17 @@ theorem softWindowPerturbationLoss_le {R xi w c M : ℝ} (hw : 0 < w) (hw1 : w �
         ring
     _ ≤ 8 * (M + 74) * xi / w ^ 2 := by
         apply div_le_div_of_nonneg_right _ (by positivity)
-        nlinarith
+        nlinarith only [hxi, hxi1, hX1]
     _ ≤ 8 * (M + 74) * (w ^ 4 / (80000 * (M + 8))) / w ^ 2 := by
         apply div_le_div_of_nonneg_right _ (by positivity)
-        exact mul_le_mul_of_nonneg_left hxiw (by linarith)
+        exact mul_le_mul_of_nonneg_left hxiw (by linarith only [hM])
     _ = (M + 74) * w ^ 2 / (10000 * (M + 8)) := by
         field_simp
         ring
     _ ≤ 1 / 1000 := by
         rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-        have hw2' : w ^ 2 ≤ 1 := by nlinarith
-        nlinarith
+        have hw2' : w ^ 2 ≤ 1 := by nlinarith only [hw, hw1]
+        nlinarith only [hM, hw2']
 
 /-- The contraction between two windows separated by at least `w / 2`, with lower cutoff at
 least `-30` and ceiling `M ≥ 34`, is dominated by the contraction at the calibrated gap
@@ -130,11 +130,11 @@ theorem soft_low_density_contraction_le {w c0 c1 M xi k : ℝ} (hw : 0 < w) (hw1
       Real.sqrt ((c1 - c0) / (M + xi - c0)) := by
     apply Real.sqrt_le_sqrt
     have hden1 : 0 < M + xi + 4 + w ^ 2 / 2 := by positivity
-    have hden2 : 0 < M + xi - c0 := by linarith
+    have hden2 : 0 < M + xi - c0 := by linarith only [hxi, hc0M]
     rw [div_le_div_iff₀ hden1 hden2]
-    have hw2 : w ^ 2 ≤ w := by nlinarith
-    nlinarith
-  nlinarith
+    have hw2 : w ^ 2 ≤ w := by nlinarith only [hw, hw1]
+    nlinarith only [hw, hw1, hM, hxi, hsep, hc0, hw2]
+  nlinarith only [hk, hsq]
 
 
 /-- **Calibrated parameters for the efficient low-density family.** For fixed local dimension
@@ -194,7 +194,7 @@ theorem exists_soft_low_density_calibration_data (q : ℕ) (hq : 2 ≤ q) (w : �
     ring
   have hBstep : (B + 2) ^ (u ^ 16) ≤ B ^ (2 * u ^ 16) := by
     calc
-      (B + 2) ^ (u ^ 16) ≤ (B * B) ^ (u ^ 16) := Nat.pow_le_pow_left (by nlinarith) _
+      (B + 2) ^ (u ^ 16) ≤ (B * B) ^ (u ^ 16) := Nat.pow_le_pow_left (by nlinarith only [hB2]) _
       _ = (B ^ 2) ^ (u ^ 16) := by rw [pow_two]
       _ = B ^ (2 * u ^ 16) := (pow_mul B 2 _).symm
   exact hBstep.trans (hBform ▸ hGeomN)
@@ -237,52 +237,56 @@ theorem soft_low_density_calibrated_losses {w eta mu E t T Msoft xi tau g Cc D R
       D ^ 12 * Delta ≤ 1 / 100000 := by
   intro hwin eta1 eta2 rhoH1 rho1 rho2 L1 L2 c1 c0 Delta
   have hg0 : 0 ≤ g := by rw [hgdef]; positivity
-  have hM34 : 34 ≤ Msoft := by linarith
+  have hM34 : 34 ≤ Msoft := by linarith only [htfloor, hMs, hg0]
   have hres : 3 * (32 * Real.exp (-(T - (156 + 2 * g)) / 8) + (t / m) * (T / t) ^ m) ≤
       w ^ 2 / 2000000 := by
     rw [show T - (156 + 2 * g) = T - 156 - 2 * g by ring]
     refine hR.trans ?_
     rw [hgdef]
     have := mul_le_mul_of_nonneg_right htau1 (by positivity : (0 : ℝ) ≤ w ^ 2 / 2)
-    linarith
+    linarith only [this]
   have hRrem : 0 ≤ (t / (m : ℝ)) * (T / t) ^ m := by
-    have : 0 ≤ T := by linarith
-    have : 0 ≤ t := by linarith
+    have : 0 ≤ T := by linarith only [hTfloor, hg0]
+    have : 0 ≤ t := by linarith only [htfloor, hg0]
     positivity
   have hrhoN (x : ℝ) : 0 ≤ 3 * ((8 * Cc) * Real.exp x + (t / (m : ℝ)) * (T / t) ^ m) := by
-    have h8 := mul_nonneg (by linarith : (0 : ℝ) ≤ 8 * Cc) (Real.exp_pos x).le
-    linarith
+    have h8 := mul_nonneg (by linarith only [hC0] : (0 : ℝ) ≤ 8 * Cc) (Real.exp_pos x).le
+    linarith only [hRrem, h8]
   have hrho (V : ℝ) (hV : V ≤ 156 + 2 * g) :
       3 * ((8 * Cc) * Real.exp (-(T - V) / 8) + (t / (m : ℝ)) * (T / t) ^ m) ≤
         w ^ 2 / 2000000 :=
     soft_residual_le_of_floor_le hC4 hV hres
-  have hrho1 : rho1 ≤ w ^ 2 / 2000000 := hrho _ (by dsimp only [eta1]; linarith)
+  have hrho1 : rho1 ≤ w ^ 2 / 2000000 := hrho _ (by dsimp only [eta1]; linarith only [hw, heta34,
+      hC4, hg0])
   have hrho1' : 0 ≤ rho1 := hrhoN _
-  have hw2 : w ^ 2 ≤ w := by nlinarith
-  have hden : 0 < 1000 * (8 * eta + 24) := by linarith
+  have hw2 : w ^ 2 ≤ w := by nlinarith only [hw, hw1]
+  have hden : 0 < 1000 * (8 * eta + 24) := by linarith only [hw, h3w]
   have hhwin : 0 < hwin := div_pos (by positivity) hden
   have hsmall : w ^ 2 / 2000000 ≤ hwin := by
     apply div_le_div_of_nonneg_left (by positivity) hden
-    linarith
-  have hL1 : L1 ≤ 1 / 1000 := soft_window_loss_le hw hw1 (by dsimp only [eta1]; linarith)
-    (by dsimp only [eta1]; linarith) (hrhoN _)
+    linarith only [heta34]
+  have hL1 : L1 ≤ 1 / 1000 := soft_window_loss_le hw hw1 (by dsimp only [eta1]; linarith only [
+      h3w])
+    (by dsimp only [eta1]; linarith only [hw]) (hrhoN _)
     (by
-      have hV := hrho (eta1 + 3 * Cc + 12) (by dsimp only [eta1]; linarith)
+      have hV := hrho (eta1 + 3 * Cc + 12) (by dsimp only [eta1]; linarith only [hw, heta34, hC4,
+          hg0])
       have harg : -(T - eta1 - 3 * Cc - 12) / 8 = -(T - (eta1 + 3 * Cc + 12)) / 8 := by ring
       change 3 * ((8 * Cc) * Real.exp (-(T - eta1 - 3 * Cc - 12) / 8) +
         (t / (m : ℝ)) * (T / t) ^ m) ≤ hwin
       rw [harg]
       exact hV.trans hsmall)
-  have hL2 : L2 ≤ 1 / 1000 := soft_window_loss_le hw hw1 (by dsimp only [eta2]; linarith)
-    (by dsimp only [eta2]; linarith) (hrhoN _)
-    ((hrho _ (by dsimp only [eta2]; linarith)).trans hsmall)
+  have hL2 : L2 ≤ 1 / 1000 := soft_window_loss_le hw hw1 (by dsimp only [eta2]; linarith only [hw,
+      h3w])
+    (by dsimp only [eta2]; linarith only [hw]) (hrhoN _)
+    ((hrho _ (by dsimp only [eta2]; linarith only [hw, heta34, hC4, hg0])).trans hsmall)
   have hxiw : xi ≤ w ^ 4 / (80000 * (Msoft + 8)) := by
     refine hxidef.trans ?_
     have hg2 : g ^ 2 = w ^ 4 / 4 := by rw [hgdef]; ring
     rw [hg2, div_le_div_iff₀ (by positivity) (by positivity)]
     have hw4 : 0 ≤ w ^ 4 := by positivity
     have h1 : tau * (w ^ 4 * (Msoft + 8)) ≤ 1 * (w ^ 4 * (Msoft + 8)) :=
-      mul_le_mul_of_nonneg_right htau1 (mul_nonneg hw4 (by linarith))
+      mul_le_mul_of_nonneg_right htau1 (mul_nonneg hw4 (by linarith only [htfloor, hMs, hg0]))
     have h2 : 0 ≤ w ^ 4 * g := mul_nonneg hw4 hg0
     nlinarith only [h1, h2]
   have hP1 := softWindowPerturbationLoss_le (R := R) (c := c1) hw hw1 hM34 hRn
@@ -293,8 +297,10 @@ theorem soft_low_density_calibrated_losses {w eta mu E t T Msoft xi tau g Cc D R
     refine le_trans ?_ hDelta
     rw [hgdef]
     exact soft_low_density_contraction_le hw hw1 hM34 hxi.le (Nat.cast_nonneg k)
-      (by dsimp only [c0, c1]; linarith) (by dsimp only [c0]; linarith)
-      (by dsimp only [c0]; linarith)
+      (by dsimp only [c0, c1]; linarith only [hw, hrho1,
+          hw2]) (by dsimp only [c0]; linarith only [hw, h3w, hmu30,
+          hrho1'])
+      (by dsimp only [c0]; linarith only [hw, heta34, hmuE, hE4, hgdef, htfloor, hMs, hg0, hrho1])
   have hDD : D ^ 12 * Delta ≤ 1 / 100000 := by
     have hM10 : (100000 : ℝ) ≤ Msoft ^ 10 :=
       (by norm_num : (100000 : ℝ) ≤ 34 ^ 10).trans (pow_le_pow_left₀ (by norm_num) hM34 10)
@@ -302,8 +308,12 @@ theorem soft_low_density_calibrated_losses {w eta mu E t T Msoft xi tau g Cc D R
           mul_le_mul_of_nonneg_left hDel (by positivity)
       _ = 1 / Msoft ^ 10 := by field_simp
       _ ≤ 1 / 100000 := one_div_le_one_div_of_le (by norm_num) hM10
-  refine ⟨hhwin, by linarith, by linarith, by linarith, hrho1, by linarith, by linarith,
-    by linarith, hDD⟩
+  refine ⟨hhwin, by linarith only [heta34, hC4, htfloor, hg0], by
+      linarith only [heta34, hC4, hTfloor,
+        hg0], by linarith only [heta34, hC4, hTfloor, hg0], hrho1, by
+      linarith only [hw, hrho1, hw2], by
+      linarith only [hL2, hP1],
+    by linarith only [hL1, hP0], hDD⟩
 
 /-- A precision `ξ ≤ w⁴ / (80000 (M + 8))` makes the perturbation loss at most `1 / 1000` for
 every declared band ceiling `η_max ≥ 0`, norm ceiling `M ≥ η_max + 34`, cutoff

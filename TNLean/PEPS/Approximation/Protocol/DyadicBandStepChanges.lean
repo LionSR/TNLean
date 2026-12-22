@@ -193,7 +193,7 @@ theorem BandOperation.treated_frame_facts {op : BandOperation GuideLabel} {Q : G
   obtain ⟨hV, hinc⟩ := readings_isTrueVertex_iff_of_far hfb hfa hiff hfar hδ
   refine ⟨hV, hinc, fun z hz p hp => ?_, fun p p' hp hp' => ?_⟩
   · have := hfar z (hfb.isTrueVertex hz) p (hfb.ne_subset_closure hfa hp)
-    nlinarith
+    nlinarith only [ht, hε, this]
   · have hsub : ∀ x, fb x ≠ fa x → x - d ∈ closedEdgeBand n e (-8) 2 := fun x hx =>
       closure_edgeBand_subset n e (-8) 2 (closure_mono (op.treated_ne_subset (n := n) (t := t)
         (e := e) (g := g₀)) (sub_mem_closure (hfb.ne_subset_closure hfa hx)))
@@ -250,7 +250,7 @@ theorem bandBirth_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
   have hn : 0 < n := by positivity
   have hℓ : 0 < Real.log L := Real.log_pos (by exact_mod_cast hL)
   have ht : 0 < t := mul_pos hc.D_pos hℓ
-  have htn : t ≤ n := by nlinarith [hc.twenty_le_K₀]
+  have htn : t ≤ n := by nlinarith only [hc.twenty_le_K₀, hc, hlarge, hn, ht]
   have hε2 : 2 * ε₀ ≤ angularConstant / 2 := by
     have := hc.ε₀_small; have := hc.ε₀_pos; nlinarith [angularConstant_pos]
   obtain ⟨hfb, hmb, hdb, hFb⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done hgb
@@ -360,7 +360,7 @@ theorem bandDeath_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
   have hn : 0 < n := by positivity
   have hℓ : 0 < Real.log L := Real.log_pos (by exact_mod_cast hL)
   have ht : 0 < t := mul_pos hc.D_pos hℓ
-  have htn : t ≤ n := by nlinarith [hc.twenty_le_K₀]
+  have htn : t ≤ n := by nlinarith only [hc.twenty_le_K₀, hc, hlarge, hn, ht]
   have hε2 : 2 * ε₀ ≤ angularConstant / 2 := by
     have := hc.ε₀_small; have := hc.ε₀_pos; nlinarith [angularConstant_pos]
   obtain ⟨hfb, hmb, hdb, hFb⟩ := treatedFrame_spec (q := q) P rank R hc hL hlarge done hgb

@@ -134,7 +134,7 @@ theorem chainDiscountConst_nonneg (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
     have := Real.exp_pos 1
     positivity
   have h2 : 0 ≤ (chainShellCount q R J Δ : ℝ) * Real.log 2 := by positivity
-  linarith
+  linarith only [h1, h2]
 
 /-- The interval entropy bound is nonnegative. -/
 theorem chainIntervalEntropyBound_nonneg (hq : 1 ≤ q) (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
@@ -175,7 +175,7 @@ theorem regionEntropy_interval_le (hq : 1 ≤ q) (hJ : 0 ≤ J) (hΔ : 0 < Δ)
       2 * (chainShellCount q R J Δ * R) * Real.log q :=
     hT.trans (mul_le_mul_of_nonneg_right hcard hlog)
   unfold chainIntervalEntropyBound
-  linarith
+  linarith only [hdisc, hAL, hTbound]
 
 /-- The constant
 `C₁(q, R) = 5 + min {32 N_R q^{2(R + 1)}, 64 e N_R log² (e q^{R + 1})} + 128 B_R`
@@ -211,9 +211,9 @@ theorem chainShellCount_le (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
       calc Real.sqrt ((1 + J / Δ) * chainBudgetConst q R)
           ≤ Real.sqrt (((1 + J / Δ) * chainBudgetConst q R) *
               ((1 + J / Δ) * chainBudgetConst q R)) :=
-            Real.sqrt_le_sqrt (by nlinarith)
-        _ = (1 + J / Δ) * chainBudgetConst q R := Real.sqrt_mul_self (by linarith)
-    nlinarith
+            Real.sqrt_le_sqrt (by nlinarith only [h1])
+        _ = (1 + J / Δ) * chainBudgetConst q R := Real.sqrt_mul_self (by linarith only [h1])
+    nlinarith only [hsq]
   have hceil : (chainShellCount q R J Δ : ℝ) ≤ max (max 4 E) Tt + 1 := by
     simp only [chainShellCount]
     exact (Nat.ceil_lt_add_one (by positivity)).le
@@ -223,9 +223,10 @@ theorem chainShellCount_le (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
         chainLogEnergyThreshold]
       positivity
     have hT0 : 0 ≤ Tt := by simp only [Tt, chainTailThreshold]; positivity
-    exact max_le (max_le (by linarith) (by linarith)) (by linarith)
+    exact max_le (max_le (by linarith only [hE0,
+        hT0]) (by linarith only [hT0])) (by linarith only [hE0])
   rw [chainShellConst, cutShellConst, cutBudgetConst_chainCrossConst]
-  nlinarith
+  nlinarith only [hϑ, hE, hTt, hceil, hmax]
 
 /-- The constant `C₀(q, R) = (8 R log q + log 2) C₁(q, R) + 1024 e B_R` of the
 one-dimensional area law. -/
@@ -245,9 +246,9 @@ theorem chainIntervalEntropyBound_le (hq : 1 ≤ q) (hJ : 0 ≤ J) (hΔ : 0 < Δ
   have he : 0 < Real.exp 1 := Real.exp_pos 1
   have hdisc : 4096 * Real.exp 1 * (J / Δ) * chainBudgetConst q R / chainShellCount q R J Δ ≤
       1024 * Real.exp 1 * chainBudgetConst q R * (1 + J / Δ) := by
-    rw [div_le_iff₀ (by linarith)]
+    rw [div_le_iff₀ (by linarith only [hm4])]
     have h0 : 0 ≤ 1024 * Real.exp 1 * chainBudgetConst q R := by positivity
-    nlinarith [mul_nonneg h0 hϑ]
+    nlinarith only [mul_nonneg h0 hϑ, hϑ, hK, hm4, he, h0]
   have hC1 : 0 ≤ chainShellConst q R := cutShellConst_nonneg _ q R
   unfold chainIntervalEntropyBound chainDiscountConst
   rw [chainAreaLawConst, cutAreaLawConst, ← chainShellConst, cutBudgetConst_chainCrossConst]
@@ -262,7 +263,7 @@ theorem chainIntervalEntropyBound_le (hq : 1 ≤ q) (hJ : 0 ≤ J) (hΔ : 0 < Δ
   have h2 : (chainShellCount q R J Δ : ℝ) * Real.log 2 ≤
       Real.log 2 * (chainShellConst q R * (1 + J / Δ)) := by
     rw [mul_comm]; exact mul_le_mul_of_nonneg_left hm hlog2
-  nlinarith
+  nlinarith only [hdisc, h1, h2]
 
 /-- **Theorem A on the chain of `L` sites.** For a gapped ground vector of a finite-range
 Hamiltonian on the chain of `L` sites, the entropy of every subset `A` is at most
@@ -326,7 +327,7 @@ private theorem regionEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 
             128 * B) +
         1024 * Real.exp 1 * B) * (1 + J / Δ) := by
   have hϑ : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
-  have h1ϑ : (0 : ℝ) ≤ 1 + J / Δ := by linarith
+  have h1ϑ : (0 : ℝ) ≤ 1 + J / Δ := by linarith only [hϑ]
   have hN : (0 : ℝ) ≤ N := Nat.cast_nonneg _
   have hqv : (0 : ℝ) ≤ (q : ℝ) ^ (2 * (R + 1)) := by positivity
   set Emin : ℝ := min (32 * N * (q : ℝ) ^ (2 * (R + 1)))
@@ -355,37 +356,39 @@ private theorem regionEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 
   have hint : ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L l r) ≤
       8 * (m : ℝ) * R * Real.log q +
         (4096 * Real.exp 1 * (J / Δ) * B / m + m * Real.log 2) := by
-    linarith
+    linarith only [hdisc, hAL, hTbound]
   -- the number of shells
   have hE : E ≤ Emin * (1 + J / Δ) := by
     simp only [E, Emin]
     rw [min_mul_of_nonneg _ _ h1ϑ]
     refine min_le_min ?_ ?_
     · rw [mul_div_assoc]
-      exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+      exact mul_le_mul_of_nonneg_left (by linarith only) (by positivity)
     · rw [mul_div_assoc]
-      exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+      exact mul_le_mul_of_nonneg_left (by linarith only) (by positivity)
   have hTt : Tt ≤ 128 * B * (1 + J / Δ) := by
     simp only [Tt]
-    have h1 : 1 ≤ (1 + J / Δ) * B := by nlinarith
+    have h1 : 1 ≤ (1 + J / Δ) * B := by nlinarith only [hB, hϑ]
     have hsq : Real.sqrt ((1 + J / Δ) * B) ≤ (1 + J / Δ) * B := by
       calc Real.sqrt ((1 + J / Δ) * B)
           ≤ Real.sqrt (((1 + J / Δ) * B) * ((1 + J / Δ) * B)) :=
-            Real.sqrt_le_sqrt (by nlinarith)
-        _ = (1 + J / Δ) * B := Real.sqrt_mul_self (by linarith)
-    nlinarith
+            Real.sqrt_le_sqrt (by nlinarith only [h1])
+        _ = (1 + J / Δ) * B := Real.sqrt_mul_self (by linarith only [h1])
+    nlinarith only [hsq]
   have hceil : (m : ℝ) ≤ max (max 4 E) Tt + 1 := (Nat.ceil_lt_add_one (by positivity)).le
   have hmax : max (max 4 E) Tt ≤ 4 + E + Tt := by
     have hE0 : 0 ≤ E := by simp only [E]; positivity
     have hT0 : 0 ≤ Tt := by simp only [Tt]; positivity
-    exact max_le (max_le (by linarith) (by linarith)) (by linarith)
-  have hm : (m : ℝ) ≤ (5 + Emin + 128 * B) * (1 + J / Δ) := by nlinarith
+    exact max_le (max_le (by linarith only [hE0,
+        hT0]) (by linarith only [hT0])) (by linarith only [hE0])
+  have hm : (m : ℝ) ≤ (5 + Emin + 128 * B) * (1 + J / Δ) := by
+      nlinarith only [hϑ, hE, hTt, hceil, hmax]
   -- the discount term and the conclusion
   have hdiscB : 4096 * Real.exp 1 * (J / Δ) * B / m ≤
       1024 * Real.exp 1 * B * (1 + J / Δ) := by
-    rw [div_le_iff₀ (by linarith)]
+    rw [div_le_iff₀ (by linarith only [hm4'])]
     have h0 : 0 ≤ 1024 * Real.exp 1 * B := by positivity
-    nlinarith [mul_nonneg h0 hϑ]
+    nlinarith only [mul_nonneg h0 hϑ, hϑ, hm4', h0]
   have hlog2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   have h1 : 8 * (m : ℝ) * R * Real.log q ≤
       8 * R * Real.log q * ((5 + Emin + 128 * B) * (1 + J / Δ)) := by
@@ -394,7 +397,7 @@ private theorem regionEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 
       _ ≤ _ := mul_le_mul_of_nonneg_left hm h0
   have h2 : (m : ℝ) * Real.log 2 ≤ Real.log 2 * ((5 + Emin + 128 * B) * (1 + J / Δ)) := by
     rw [mul_comm]; exact mul_le_mul_of_nonneg_left hm hlog2
-  nlinarith
+  nlinarith only [hdisc, hAL, hTbound, hdiscB, h1, h2]
 
 /-- **The area law for full contained windows, with the constants of Theorem A.** Suppose
 every nonzero term of the Hamiltonian occupies a full window of `R + 1` consecutive sites
@@ -468,7 +471,7 @@ theorem regionEntropy_interval_le_polynomial
     exact_mod_cast ManyBody.card_interval_enlargement_sdiff_le L l r (m * R)
   have hlog : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
   have hTbound := hT.trans (mul_le_mul_of_nonneg_right hcard hlog)
-  linarith
+  linarith only [hdisc, hAL, hTbound]
 
 end TNLean.MPS.AreaLaw
 
@@ -579,7 +582,7 @@ theorem _root_.ManyBody.DomainInteraction.mutualInformation_le_of_logarithmic_se
   have hlog : 1 ≤ Real.log (Λ.card : ℝ) :=
     (Real.le_log_iff_exp_le (zero_lt_one.trans_le hL1)).mpr hLexp
   let w := Cp * (1 + b + Real.log (Λ.card : ℝ))
-  have hw : 0 < w := mul_pos hCp (by linarith)
+  have hw : 0 < w := mul_pos hCp (by linarith only [hb, hlog])
   have hsep : 3 * w + 4 ≤ (3 * Cp * (2 + b) + 4) * Real.log (Λ.card : ℝ) := by
     dsimp only [w]
     nlinarith only [mul_nonneg (show 0 ≤ 3 * Cp * (1 + b) + 4 by positivity)
@@ -587,7 +590,8 @@ theorem _root_.ManyBody.DomainInteraction.mutualInformation_le_of_logarithmic_se
   let n := ⌈w + 1⌉₊
   have hnlo : w + 1 ≤ (n : ℝ) := Nat.le_ceil _
   have hnhi : (n : ℝ) < w + 2 := by
-    simpa only [add_assoc, one_add_one_eq_two] using Nat.ceil_lt_add_one (by linarith : 0 ≤ w + 1)
+    simpa only [add_assoc, one_add_one_eq_two] using Nat.ceil_lt_add_one (by linarith only [
+        hw] : 0 ≤ w + 1)
   let N := fun (j : ℕ) (S : Finset (Fin Λ.card)) ↦
     S.biUnion (fun x ↦ ManyBody.graphBall (lineDomainGraph Λ) x j)
   let D := N n T
@@ -714,7 +718,7 @@ theorem _root_.ManyBody.ChainInteraction.mutualInformation_le_of_logarithmic_sep
   have hlog : 1 ≤ Real.log (L : ℝ) :=
     (Real.le_log_iff_exp_le (zero_lt_one.trans_le hL1)).mpr hLexp
   let w := Cp * (1 + b + Real.log (L : ℝ))
-  have hw : 0 < w := mul_pos hCp (by linarith)
+  have hw : 0 < w := mul_pos hCp (by linarith only [hb, hlog])
   have hsep : 3 * w + 3 ≤ (3 * Cp * (2 + b) + 3) * Real.log (L : ℝ) := by
     dsimp only [w]
     nlinarith only [mul_nonneg (show 0 ≤ 3 * Cp * (1 + b) + 3 by positivity)

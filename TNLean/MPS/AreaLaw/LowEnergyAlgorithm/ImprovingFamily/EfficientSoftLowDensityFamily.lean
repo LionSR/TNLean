@@ -265,7 +265,7 @@ theorem exists_soft_low_density_polynomial_core
     (norm_le_norm_add_norm_sub G Ghat).trans (add_le_add hGnorm hError)
   have hSbulk : (Sbulk.card : ℝ) = 3 := by norm_num [Sbulk]
   have hDbulk : 10 * (Sbulk.card : ℝ) = 30 := by rw [hSbulk]; norm_num
-  refine ⟨hG, hGhat, hError, hNorm, ?_, mu, by linarith [hmuD, hDbulk], hmuE, ?_⟩
+  refine ⟨hG, hGhat, hError, hNorm, ?_, mu, by linarith only [hmuD, hDbulk, hSbulk], hmuE, ?_⟩
   · let PL := Fraw 0 - ∑ j, (e j : ℂ) • (1 : Matrix (Fin (N + 1) → Fin q)
       (Fin (N + 1) → Fin q) ℂ) + (p 2 : ℂ) • 1
     have hFsupport (j : Fin 5) : ManyBody.IsSupportedOn (Fraw j)
@@ -454,26 +454,30 @@ theorem exists_efficient_soft_low_density_family
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast (by omega : 1 ≤ m)
   have hlogm : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg hm1
   have hC0 : 0 ≤ Cc := Nat.cast_nonneg _
-  have hW1 := hwindows eta1 T hwin (w / 2) (by dsimp only [eta1]; linarith) hhwin
-    (by positivity) (by dsimp only [U, eta1] at hUt ⊢; linarith)
-    (by dsimp only [U, eta1] at hUT ⊢; linarith) (by dsimp only [eta1]; linarith)
-  have hW2 := hwindows eta2 T hwin (w / 2) (by dsimp only [eta2]; linarith) hhwin
-    (by positivity) (by dsimp only [U, eta2] at hUt ⊢; linarith)
-    (by dsimp only [U, eta2] at hUT ⊢; linarith) (by dsimp only [eta2]; linarith)
+  have hW1 := hwindows eta1 T hwin (w / 2) (by dsimp only [eta1]; linarith only [h3w]) hhwin
+    (by positivity) (by dsimp only [U, eta1] at hUt ⊢; linarith only [hw, hUt])
+    (by dsimp only [U, eta1] at hUT ⊢; linarith only [hw,
+        hUT]) (by dsimp only [eta1]; linarith only [hw, h3w,
+        hUT])
+  have hW2 := hwindows eta2 T hwin (w / 2) (by dsimp only [eta2]; linarith only [hw, h3w]) hhwin
+    (by positivity) (by dsimp only [U, eta2] at hUt ⊢; linarith only [hw, hUt])
+    (by dsimp only [U, eta2] at hUT ⊢; linarith only [hw,
+        hUT]) (by dsimp only [eta2]; linarith only [hw, h3w,
+        hUT])
   obtain ⟨-, -, hR1, -⟩ := hW1
   obtain ⟨-, -, -, hR2⟩ := hW2
   have hL2 : 0 ≤ L2 := by dsimp only [L2]; positivity
   obtain ⟨hHi, hLo⟩ := soft_low_density_window_closeness hG hGhat bH aH E mu eta w rho1 xi
     L1 L2 hxi hw hL2 hError hR1 hR2
-  have hsep : c0 < c1 := by dsimp only [c0, c1]; linarith
+  have hsep : c0 < c1 := by dsimp only [c0, c1]; linarith only [hrho]
   have hupper : c1 ≤ Msoft + xi := by
     have hU0 : 0 ≤ (ell : ℝ) := Nat.cast_nonneg _
     have ht3 : 2 * (eta + 30 + 3 * Cc + 2) ≤ t := hUt
     have hMs : 3 * t ≤ Msoft := by
       dsimp only [Msoft]
-      nlinarith
+      nlinarith only [hscale, hlogm]
     dsimp only [c1]
-    linarith
+    linarith only [hxi, hE4, hmuE, hw, h3w, hUt, hC0, hMs]
   refine ⟨Submodule.spectralSpanLE_mono_cutoff _ _ hsep.le, hHi, hLo, ?_⟩
   exact soft_low_density_chebyshev_viability split Ghat hGhat W hpoly c0 c1 (Msoft + xi)
     hsep hupper hNorm
