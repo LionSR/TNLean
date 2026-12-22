@@ -47,6 +47,14 @@ open Equiv (swap)
 open Finset (univ)
 open EuclideanSpace (single)
 
+/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
+search for this instance at every use. -/
+private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
+    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
+    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
+  map_add f := f.map_add
+  map_zero f := f.map_zero
+
 local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
 local notation "Hopen" => pvbsMultiOpenInteraction
 local notation "extP" => pvbsMultiExtParam
@@ -450,6 +458,34 @@ theorem pvbsMultiRightEdgeTriplet_mem_orthogonal_ker (hη : IsPVBSExchangePhase 
     exact leftEdgeTriplet_eq_zero_of_noDuplicateSpecies hN fun x y hx hxy =>
       Fin.rev_injective (hnd (Fin.rev x) (Fin.rev y) hx hxy)
 
+private theorem edgeTripletCfg_comp_swap_zero {N : ℕ} (hN : 3 ≤ N) (a b c : Fin n) :
+    pvbsEdgeTripletCfg (N := N) a b c ∘ swap ⟨0, by omega⟩ ⟨0 + 1, by omega⟩ =
+      pvbsEdgeTripletCfg b a c := by
+  funext x
+  rw [Function.comp_apply]
+  by_cases h0 : x = ⟨0, by omega⟩
+  · rw [h0, Equiv.swap_apply_left]; rfl
+  · by_cases h1 : x = ⟨0 + 1, by omega⟩
+    · rw [h1, Equiv.swap_apply_right]; rfl
+    · have h0' : x.val ≠ 0 := fun h => h0 (Fin.ext h)
+      have h1' : x.val ≠ 1 := fun h => h1 (Fin.ext h)
+      rw [Equiv.swap_apply_of_ne_of_ne h0 h1]
+      simp only [pvbsEdgeTripletCfg, h0', h1', ↓reduceIte]
+
+private theorem edgeTripletCfg_comp_swap_one {N : ℕ} (hN : 3 ≤ N) (a b c : Fin n) :
+    pvbsEdgeTripletCfg (N := N) a b c ∘ swap ⟨1, by omega⟩ ⟨1 + 1, by omega⟩ =
+      pvbsEdgeTripletCfg a c b := by
+  funext x
+  rw [Function.comp_apply]
+  by_cases h0 : x = ⟨1, by omega⟩
+  · rw [h0, Equiv.swap_apply_left]; rfl
+  · by_cases h1 : x = ⟨1 + 1, by omega⟩
+    · rw [h1, Equiv.swap_apply_right]; rfl
+    · have h0' : x.val ≠ 1 := fun h => h0 (Fin.ext h)
+      have h1' : x.val ≠ 2 := fun h => h1 (Fin.ext h)
+      rw [Equiv.swap_apply_of_ne_of_ne h0 h1]
+      simp only [pvbsEdgeTripletCfg, h0', h1', ↓reduceIte]
+
 private theorem inner_leftEdgeTriplet_bond_zero_add_one (hη : IsPVBSExchangePhase η) {N : ℕ}
     (hN : 3 ≤ N) {a b : Fin n} (hab : a ≠ b) (hqa : q a ≠ 0) (hqb : q b ≠ 0) :
     let Ψ := pvbsMultiLeftEdgeTriplet q η N hN a b
@@ -471,16 +507,12 @@ private theorem inner_leftEdgeTriplet_bond_zero_add_one (hη : IsPVBSExchangePha
     have hr (x : ℝ) : star (x : ℂ) = (x : ℂ) := Complex.conj_ofReal x
     simp only [star_mul, star_star, ← hη.conj_symm b a, hr] at h; linear_combination h
   have hsw01_1 : pvbsEdgeTripletCfg (N := N) a b a ∘ swap ⟨0, by omega⟩ ⟨0 + 1, by omega⟩ =
-      pvbsEdgeTripletCfg b a a := funext fun x => by
-    simp only [Function.comp_apply, Equiv.swap_apply_def, pvbsEdgeTripletCfg, Fin.ext_iff]
-    split_ifs <;> simp_all
+      pvbsEdgeTripletCfg b a a := edgeTripletCfg_comp_swap_zero hN a b a
   have hsw01_2 : pvbsEdgeTripletCfg (N := N) b a a ∘ swap ⟨0, by omega⟩ ⟨0 + 1, by omega⟩ =
       pvbsEdgeTripletCfg a b a := funext fun x => by
     rw [← hsw01_1, Function.comp_apply, Function.comp_apply, Equiv.swap_apply_self]
   have hsw12_1 : pvbsEdgeTripletCfg (N := N) a b a ∘ swap ⟨1, by omega⟩ ⟨1 + 1, by omega⟩ =
-      pvbsEdgeTripletCfg a a b := funext fun x => by
-    simp only [Function.comp_apply, Equiv.swap_apply_def, pvbsEdgeTripletCfg, Fin.ext_iff]
-    split_ifs <;> simp_all
+      pvbsEdgeTripletCfg a a b := edgeTripletCfg_comp_swap_one hN a b a
   have hsw12_3 : pvbsEdgeTripletCfg (N := N) a a b ∘ swap ⟨1, by omega⟩ ⟨1 + 1, by omega⟩ =
       pvbsEdgeTripletCfg a b a := funext fun x => by
     rw [← hsw12_1, Function.comp_apply, Function.comp_apply, Equiv.swap_apply_self]
@@ -629,7 +661,7 @@ theorem re_inner_pvbsMultiOpen_leftEdgeTriplet_le (hη : IsPVBSExchangePhase η)
     have hd : ‖q a‖ ^ 2 + ‖q b‖ ^ 2 ≠ 0 := by have := norm_pos_iff.mpr hqa; positivity
     have heq : (7 / 6 - 4 * ‖q a‖ * ‖q b‖ / (3 * (‖q a‖ ^ 2 + ‖q b‖ ^ 2))) * 6 =
         7 - 8 * ‖q a‖ * ‖q b‖ / (‖q a‖ ^ 2 + ‖q b‖ ^ 2) := by field_simp [hd]; ring
-    linarith [show 0 ≤ ‖q a‖ ^ 2 / (1 + ‖q a‖ ^ 2) by positivity,
+    linarith only [heq, show 0 ≤ ‖q a‖ ^ 2 / (1 + ‖q a‖ ^ 2) by positivity,
       show 0 ≤ ‖q b‖ ^ 2 / (1 + ‖q b‖ ^ 2) by positivity]
 
 /-- Equal-modulus (`‖q a‖ = ‖q b‖ = r > 0`) left-edge Rayleigh bound `≤ (1/2 + r²/(1+r²)) ‖Ψ‖²`. -/
@@ -783,7 +815,9 @@ theorem not_isGapped_pvbsMultiOpen_conjectured_left (hn : 2 ≤ n) (hη : IsPVBS
       field_simp [hden.ne']; ring,
     show (1 - r) ^ 2 / (1 + r ^ 2) = (2 * (1 - r) ^ 2) / (2 * (1 + r ^ 2)) by field_simp [hden.ne'],
     div_lt_div_iff_of_pos_right (by positivity)]
-  nlinarith [Real.sqrt_nonneg 5]
+  have h : (r + 2) ^ 2 < Real.sqrt 5 ^ 2 :=
+    pow_lt_pow_left₀ (by linarith only [hr]) (by linarith only [hr0]) two_ne_zero
+  linarith only [h, hsq5]
 
 /-- **Right-edge refutation of the Bachmann--Nachtergaele conjectured open-chain gap**
 (`arXiv:1112.4097`, Section II, following eq. (8)): for `n ≥ 2`, admissible `η`, uniform modulus
@@ -794,8 +828,8 @@ theorem not_isGapped_pvbsMultiOpen_conjectured_right (hn : 2 ≤ n) (hη : IsPVB
   have hr0 : 0 < r := by linarith [Real.sqrt_nonneg 5]
   have hsq5 : Real.sqrt 5 ^ 2 = 5 := Real.sq_sqrt (by norm_num)
   have hr_inv : r⁻¹ < Real.sqrt 5 - 2 := by
-    rw [inv_lt_comm₀ hr0 (by nlinarith [Real.sqrt_nonneg 5])]
-    exact hr.trans_eq' (eq_inv_of_mul_eq_one_left (by nlinarith))
+    rw [inv_lt_comm₀ hr0 (sub_pos.mpr ((Real.lt_sqrt (by norm_num)).mpr (by norm_num)))]
+    exact hr.trans_eq' (eq_inv_of_mul_eq_one_left (by linear_combination hsq5))
   have hgap_eq : (1 - r) ^ 2 / (1 + r ^ 2) = (1 - r⁻¹) ^ 2 / (1 + r⁻¹ ^ 2) := by
     have h1 : 1 + r ^ 2 ≠ 0 := by positivity
     field_simp [hr0.ne', h1]; ring

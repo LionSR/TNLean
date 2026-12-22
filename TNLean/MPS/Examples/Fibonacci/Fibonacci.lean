@@ -308,13 +308,16 @@ def fibStackGolden : Fin 2 × Fin 2 → Matrix (Fin 9) (Fin 9) GoldenInt
        ⟨1, 0, 0, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, -1, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, 1, 0⟩, ⟨0, 0, 0, -1⟩,
          ⟨0, 0, -1, 0⟩, ⟨0, 0, 0, -1⟩, ⟨1, 0, -1, 0⟩]
 
+/-- The stacked letters over the golden integers are the recorded ones. -/
+theorem mulGoldenTensor_eq_fibStackGolden : ∀ b, mulGoldenTensor fibTauGolden fibTauGolden b =
+    fibStackGolden b := by
+  decide_sparse
+
 theorem fibStack_eq (a : Fin 2 × Fin 2) :
     fibStack a = complexOfGolden (fibStackGolden a) := by
   have h : fibStack a = complexOfGolden (mulGoldenTensor fibTauGolden fibTauGolden a) :=
     mulTensor_complexOfGolden fibTauGolden fibTauGolden a
-  have hgolden : ∀ b, mulGoldenTensor fibTauGolden fibTauGolden b = fibStackGolden b := by
-    decide_sparse
-  rw [h, hgolden]
+  rw [h, mulGoldenTensor_eq_fibStackGolden]
 
 /-! ### The gauge -/
 

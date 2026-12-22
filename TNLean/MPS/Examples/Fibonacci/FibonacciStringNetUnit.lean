@@ -72,6 +72,26 @@ theorem fibConjFull_mul_eq {n : ℕ}
   · exact h₁ _
   · rw [Matrix.zero_mul, Matrix.mul_zero]
 
+/-- **The stacked product of two graded tensors is graded.** The middle letter carries the edge
+label of the two outer letters, so the stacked letters at one edge label are those of the
+product of the parts at that edge label. -/
+theorem mulTensorR_fibEdgeGraded {m n : ℕ}
+    (T U : Fin 2 × Fin 2 → Matrix (Fin m) (Fin m) GoldenInt)
+    (T' U' : Fin 2 × Fin 2 → Matrix (Fin n) (Fin n) GoldenInt) (a : Fin 4 × Fin 4) :
+    mulTensorR (fibEdgeGraded T U) (fibEdgeGraded T' U') a =
+      fibConjFull (mulTensorR T T') (mulTensorR U U') a := by
+  have hsum : ∀ f : Fin 4 → Matrix (Fin m × Fin n) (Fin m × Fin n) GoldenInt,
+      ∑ j, f j = ∑ x, f (fibEdgeOneLetter x) + ∑ x, f (fibEdgeTauLetter x) := fun f => by
+    rw [Fin.sum_univ_four, Fin.sum_univ_two, Fin.sum_univ_two, add_add_add_comm, ← add_assoc]
+    rfl
+  obtain ⟨i, k⟩ := a
+  rcases exists_fibEdgeOneLetter_or_fibEdgeTauLetter i with ⟨x', rfl⟩ | ⟨x', rfl⟩ <;>
+    rcases exists_fibEdgeOneLetter_or_fibEdgeTauLetter k with ⟨x, rfl⟩ | ⟨x, rfl⟩ <;>
+    simp only [mulTensorR, fibConjFull, hsum, fibEdgeGraded_edgeTau, fibEdgeGraded_edgeOne,
+      fibEdgeGraded_edgeOne_edgeTau, fibEdgeGraded_edgeTau_edgeOne, Matrix.zero_kronecker,
+      Matrix.kronecker_zero, Finset.sum_const_zero, add_zero, zero_add, Matrix.submatrix_zero,
+      Pi.zero_apply]
+
 /-- The conjugated letters of `1 ⊗ 1` at edge label `1`. -/
 def fibOneOneEdgeOneConjGolden : Fin 2 × Fin 2 → Matrix (Fin 4) (Fin 4) GoldenInt
   | (0, 0) => Matrix.single 0 0 1 + Matrix.single 0 2 1 + Matrix.single 0 3 1
@@ -123,8 +143,9 @@ def fibOneOneEdgeOneStackGolden : Fin 2 × Fin 2 → Matrix (Fin 4) (Fin 4) Gold
 theorem fibOneOneFullStack_eq (a : Fin 4 × Fin 4) :
     fibOneOneFullStackGolden a =
       fibConjFull fibOneOneStackGolden fibOneOneEdgeOneStackGolden a := by
-  revert a
-  decide_sparse [fibOneOneFullStackGolden]
+  refine (mulTensorR_fibEdgeGraded _ _ _ _ a).trans (congrArg₂ (fibConjFull · · a)
+    (funext mulGoldenTensor_eq_fibOneOneStackGolden) (funext ?_))
+  decide_sparse
 
 theorem fibOneOneFullStack_mul_gaugeInv (a : Fin 4 × Fin 4) :
     fibOneOneFullStackGolden a * fibOneOneGaugeInvGolden =
@@ -184,8 +205,9 @@ def fibOneTauEdgeOneStackGolden : Fin 2 × Fin 2 → Matrix (Fin 6) (Fin 6) Gold
 theorem fibOneTauFullStack_eq (a : Fin 4 × Fin 4) :
     fibOneTauFullStackGolden a =
       fibConjFull fibOneTauStackGolden fibOneTauEdgeOneStackGolden a := by
-  revert a
-  decide_sparse [fibOneTauFullStackGolden]
+  refine (mulTensorR_fibEdgeGraded _ _ _ _ a).trans (congrArg₂ (fibConjFull · · a)
+    (funext mulGoldenTensor_eq_fibOneTauStackGolden) (funext ?_))
+  decide_sparse
 
 theorem fibOneTauFullStack_mul_gaugeInv (a : Fin 4 × Fin 4) :
     fibOneTauFullStackGolden a * fibOneTauGaugeInvGolden =
@@ -245,8 +267,9 @@ def fibTauOneEdgeOneStackGolden : Fin 2 × Fin 2 → Matrix (Fin 6) (Fin 6) Gold
 theorem fibTauOneFullStack_eq (a : Fin 4 × Fin 4) :
     fibTauOneFullStackGolden a =
       fibConjFull fibTauOneStackGolden fibTauOneEdgeOneStackGolden a := by
-  revert a
-  decide_sparse [fibTauOneFullStackGolden]
+  refine (mulTensorR_fibEdgeGraded _ _ _ _ a).trans (congrArg₂ (fibConjFull · · a)
+    (funext mulGoldenTensor_eq_fibTauOneStackGolden) (funext ?_))
+  decide_sparse
 
 theorem fibTauOneFullStack_mul_gaugeInv (a : Fin 4 × Fin 4) :
     fibTauOneFullStackGolden a * fibTauOneGaugeInvGolden =

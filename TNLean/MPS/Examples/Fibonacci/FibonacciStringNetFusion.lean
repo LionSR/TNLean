@@ -78,7 +78,8 @@ def fibTauTauEdgeOneStackGolden : Fin 2 × Fin 2 → Matrix (Fin 9) (Fin 9) Gold
 theorem fibTauTauFullStack_eq (a : Fin 4 × Fin 4) :
     fibTauTauFullStackGolden a =
       fibConjFull fibStackGolden fibTauTauEdgeOneStackGolden a := by
-  revert a
+  refine (mulTensorR_fibEdgeGraded _ _ _ _ a).trans (congrArg₂ (fibConjFull · · a)
+    (funext mulGoldenTensor_eq_fibStackGolden) (funext ?_))
   decide_sparse
 
 theorem fibTauTauFullStack_mul_gaugeInv (a : Fin 4 × Fin 4) :

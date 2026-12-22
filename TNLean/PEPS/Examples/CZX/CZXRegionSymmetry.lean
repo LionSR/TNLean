@@ -194,9 +194,13 @@ theorem regionPhysicalMap_czxOnSite_openRegionWeight
         intro w _
         exact czx_component_pullthrough w.1 _ (σ w)
       _ = _ := by
-        rw [czx_region_phase_prod]
-        congr 1
-        exact congrArg (fun ν => ∏ f, czxLegPhase (ν f)) hη
+        have hphase : ∏ f : {e : Edge (torusGraph width height) //
+              ManyBody.IsRegionBoundaryEdge R e},
+            czxLegPhase (η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) =
+              czxRegionBoundaryPhase R μ := by
+          subst hη
+          rfl
+        rw [czx_region_phase_prod, hphase]
   · simp [hη]
 
 /-- Matrix intertwining for the actual CZX region contraction and its crossing-bond
@@ -211,6 +215,7 @@ theorem regionPhysicalProductMatrix_czxOnSite_intertwines
   ext σ μ
   have h := congrFun (regionPhysicalMap_czxOnSite_openRegionWeight R μ) σ
   simpa [regionPhysicalMap_apply, regionPhysicalProductMatrix, Matrix.mul_apply,
-    openRegionCoefficientMatrix, Matrix.monomial_apply, mul_ite, mul_comm] using h
+    openRegionCoefficientMatrix, Matrix.monomial_apply, mul_ite, mul_comm,
+    -Finset.univ_eq_empty, -forall_const] using h
 
 end TNLean.PEPS

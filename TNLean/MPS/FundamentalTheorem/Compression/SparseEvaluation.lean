@@ -196,6 +196,11 @@ theorem mulTensorR_eq_sparseMulTensor (M : Fin d × Fin d → Matrix (Fin D₁) 
     Matrix.sum_apply]
   rfl
 
+theorem mulTensorR_apply_eq_sparseMulTensor (M : Fin d × Fin d → Matrix (Fin D₁) (Fin D₁) R)
+    (N : Fin d × Fin d → Matrix (Fin D₂) (Fin D₂) R) (ik : Fin d × Fin d) :
+    mulTensorR M N ik = sparseMulTensor M N ik := by
+  rw [mulTensorR_eq_sparseMulTensor]
+
 omit [DecidableEq R] in
 /-- A letter of the bond-space product vanishes when each of its summands has a vanishing
 factor. -/
@@ -217,6 +222,11 @@ theorem actTensorR_eq_sparseActTensor (M : Fin d × Fin d → Matrix (Fin D₁) 
     Matrix.sum_apply]
   rfl
 
+theorem actTensorR_apply_eq_sparseActTensor (M : Fin d × Fin d → Matrix (Fin D₁) (Fin D₁) R)
+    (A : Fin d → Matrix (Fin D₂) (Fin D₂) R) (i : Fin d) :
+    actTensorR M A i = sparseActTensor M A i := by
+  rw [actTensorR_eq_sparseActTensor]
+
 end MPSTensor
 
 /-- `sparse_matrix_form [h₁, …]` rewrites matrix products, Kronecker products, scalar multiples,
@@ -229,7 +239,8 @@ macro "sparse_matrix_form" " [" hs:Lean.Parser.Tactic.simpLemma,* "]" : tactic =
       ↓Matrix.sum_kronecker_eq_sparse, Matrix.mul_eq_sparseMul, Matrix.sum_mul_eq_sparseDot,
       Matrix.smul_eq_sparseSmul, Matrix.kronecker_eq_sparseKronecker,
       MPSTensor.evalWordR_eq_sparseEvalWord, MPSTensor.mulTensorR_eq_sparseMulTensor,
-      MPSTensor.actTensorR_eq_sparseActTensor])
+      MPSTensor.mulTensorR_apply_eq_sparseMulTensor, MPSTensor.actTensorR_eq_sparseActTensor,
+      MPSTensor.actTensorR_apply_eq_sparseActTensor])
 
 /-- `decide_sparse [h₁, …]` decides an identity between explicit matrices over an exact ring by
 kernel evaluation, after `sparse_matrix_form [h₁, …]`. -/

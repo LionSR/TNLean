@@ -138,11 +138,11 @@ def tripleUDUTable : Fin 3 × Fin 3 → Matrix (Fin 8) (Fin 8) EisensteinInt
 set_option maxRecDepth 8000 in
 /-- The letters of `(U U) U` are the explicit table `tripleUUUTable`. -/
 theorem tripleUUUEis_eq_table : ∀ a, tripleUUUEis a = tripleUUUTable a := by
-  decide_sparse
+  decide_sparse [tripleUUUEis]
 
 set_option maxRecDepth 8000 in
 /-- The letters of `(U U†) U` are the explicit table `tripleUDUTable`. -/
 theorem tripleUDUEis_eq_table : ∀ a, tripleUDUEis a = tripleUDUTable a := by
-  decide_sparse
+  decide_sparse [tripleUDUEis]
 
 end Z3Anomalous

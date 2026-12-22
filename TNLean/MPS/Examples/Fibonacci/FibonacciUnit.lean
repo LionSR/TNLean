@@ -109,14 +109,16 @@ def fibOneOneStackGolden : Fin 2 × Fin 2 → Matrix (Fin 4) (Fin 4) GoldenInt
        ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
        ⟨1, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩]
 
+/-- The stacked letters over the golden integers are the recorded ones. -/
+theorem mulGoldenTensor_eq_fibOneOneStackGolden : ∀ b, mulGoldenTensor fibOneGolden fibOneGolden b =
+    fibOneOneStackGolden b := by
+  decide_sparse
+
 theorem fibOneOneStack_eq (a : Fin 2 × Fin 2) :
     fibOneOneStack a = complexOfGolden (fibOneOneStackGolden a) := by
   have h : fibOneOneStack a = complexOfGolden (mulGoldenTensor fibOneGolden fibOneGolden a) :=
     mulTensor_complexOfGolden fibOneGolden fibOneGolden a
-  have hgolden : ∀ b, mulGoldenTensor fibOneGolden fibOneGolden b =
-      fibOneOneStackGolden b := by
-    decide_sparse
-  rw [h, hgolden]
+  rw [h, mulGoldenTensor_eq_fibOneOneStackGolden]
 
 /-- The inverse change of bond coordinates of `1 ⊗ 1`: its first 2 columns are the
 sitewise right intertwiner onto the target block, the remaining 2 columns span the joint
@@ -256,14 +258,16 @@ def fibOneTauStackGolden : Fin 2 × Fin 2 → Matrix (Fin 6) (Fin 6) GoldenInt
        ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
        ⟨1, 0, 0, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, -1, 0⟩, ⟨1, 0, 0, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, -1, 0⟩]
 
+/-- The stacked letters over the golden integers are the recorded ones. -/
+theorem mulGoldenTensor_eq_fibOneTauStackGolden : ∀ b, mulGoldenTensor fibOneGolden fibTauGolden b =
+    fibOneTauStackGolden b := by
+  decide_sparse
+
 theorem fibOneTauStack_eq (a : Fin 2 × Fin 2) :
     fibOneTauStack a = complexOfGolden (fibOneTauStackGolden a) := by
   have h : fibOneTauStack a = complexOfGolden (mulGoldenTensor fibOneGolden fibTauGolden a) :=
     mulTensor_complexOfGolden fibOneGolden fibTauGolden a
-  have hgolden : ∀ b, mulGoldenTensor fibOneGolden fibTauGolden b =
-      fibOneTauStackGolden b := by
-    decide_sparse
-  rw [h, hgolden]
+  rw [h, mulGoldenTensor_eq_fibOneTauStackGolden]
 
 /-- The inverse change of bond coordinates of `1 ⊗ τ`: its first 3 columns are the
 sitewise right intertwiner onto the target block, the remaining 3 columns span the joint
@@ -415,14 +419,16 @@ def fibTauOneStackGolden : Fin 2 × Fin 2 → Matrix (Fin 6) (Fin 6) GoldenInt
        ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩;
        ⟨1, 0, 0, 0⟩, ⟨1, 0, 0, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 1, 0, 0⟩, ⟨0, 0, -1, 0⟩, ⟨0, 0, -1, 0⟩]
 
+/-- The stacked letters over the golden integers are the recorded ones. -/
+theorem mulGoldenTensor_eq_fibTauOneStackGolden : ∀ b, mulGoldenTensor fibTauGolden fibOneGolden b =
+    fibTauOneStackGolden b := by
+  decide_sparse
+
 theorem fibTauOneStack_eq (a : Fin 2 × Fin 2) :
     fibTauOneStack a = complexOfGolden (fibTauOneStackGolden a) := by
   have h : fibTauOneStack a = complexOfGolden (mulGoldenTensor fibTauGolden fibOneGolden a) :=
     mulTensor_complexOfGolden fibTauGolden fibOneGolden a
-  have hgolden : ∀ b, mulGoldenTensor fibTauGolden fibOneGolden b =
-      fibTauOneStackGolden b := by
-    decide_sparse
-  rw [h, hgolden]
+  rw [h, mulGoldenTensor_eq_fibTauOneStackGolden]
 
 /-- The inverse change of bond coordinates of `τ ⊗ 1`: its first 3 columns are the
 sitewise right intertwiner onto the target block, the remaining 3 columns span the joint
