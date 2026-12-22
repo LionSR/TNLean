@@ -393,7 +393,7 @@ theorem exists_relative_diagonal_deficit_le
   rw [hnormsub, hgeom, hsumv]
   calc
     _ ≤ S * δ ^ 2 / 2 := div_le_div_of_nonneg_right henergy (by norm_num)
-    _ ≤ (1 + S) * δ ^ 2 := by nlinarith [sq_nonneg δ]
+    _ ≤ (1 + S) * δ ^ 2 := by linarith only [hre, hsumv, hgeom, henergy, sq_nonneg δ]
 
 open scoped Matrix.Norms.L2Operator in
 /-- The actual diagonal coefficient has the second-order spectral rate uniformly in the weights. -/

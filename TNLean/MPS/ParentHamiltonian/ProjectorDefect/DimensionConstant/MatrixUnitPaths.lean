@@ -192,8 +192,12 @@ theorem pathVector_one_eq_groundSpaceMap (t : Matrix (Fin k) (Fin k) ℝ)
   ext σ
   simp only [pathVector, WithLp.ofLp_sum, Finset.sum_apply, one_mul,
     groundSpaceMap_apply, List.ofFn_succ, Kraus.evalWord]
-  simp [pathConfig, funext_iff, Fin.forall_fin_succ,
-    matrixUnitTensor, Matrix.mul_apply, Matrix.single_apply]
+  simp only [pathConfig, Complex.ofReal_mul, PiLp.single_apply, funext_iff, Fin.forall_fin_succ,
+    Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_succ, Fin.succ_zero_eq_one,
+    Fin.succ_one_eq_two, Matrix.cons_val_fin_one, Fin.reduceSucc, IsEmpty.forall_iff, and_true,
+    matrixUnitTensor, finProdFinEquiv_symm_apply, List.ofFn_zero, Kraus.evalWord_nil, mul_one,
+    Matrix.single_mul_mul_single, Matrix.mul_apply, Matrix.single_apply, mul_ite, ite_mul, zero_mul,
+    mul_zero]
   simp only [← finProdFinEquiv.symm_apply_eq, Prod.ext_iff]
   simp [Matrix.trace, Matrix.single_apply, ite_and]
   split_ifs <;> simp_all [mul_assoc]

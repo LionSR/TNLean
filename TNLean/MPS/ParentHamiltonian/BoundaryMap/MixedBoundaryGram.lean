@@ -63,7 +63,9 @@ theorem adjoint_groundSpaceMapES_comp_eq_mixedTransfer
   change _ = ∑ j : Fin D₂ × Fin D₂,
     ((Kraus.mixedMapLM B A) ^ n) (Matrix.single j.2 a 1) j.1 b *
       (EuclideanSpace.single (e, c) (1 : ℂ)) j
-  simpa [EuclideanSpace.single, PiLp.single_apply] using h
+  simpa only [ContinuousLinearMap.toLinearMap_comp, EuclideanSpace.single, LinearMap.coe_comp,
+    ContinuousLinearMap.coe_coe, Function.comp_apply, PiLp.single_apply, mul_ite, mul_one, mul_zero,
+    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, ContinuousLinearMap.comp_apply] using h
 
 omit [DecidableEq α] in
 /-- Decay of the mixed transfer iterates implies operator-norm decay of the

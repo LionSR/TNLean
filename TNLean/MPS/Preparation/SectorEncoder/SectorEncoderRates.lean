@@ -216,7 +216,7 @@ theorem norm_sectorEncoder_sub_blockIsometryEncoder_le_of_rates
       KZ * y * Real.exp KZ := by
     refine hZ.trans ?_
     gcongr
-    nlinarith [hMy.trans hy1]
+    nlinarith only [hKZ, hMy.trans hy1]
   have hpolar := Matrix.norm_polarIso_sub_isometry_le (sectorColumnMatrix A N) hV hW
   have hframe : ‖sectorEncoder A N - blockIsometryEncoder B ω hN‖ ≤
       Real.sqrt (KG * y + 2 * (KZ * y * Real.exp KZ)) + KG * y := by
@@ -232,7 +232,7 @@ theorem norm_sectorEncoder_sub_blockIsometryEncoder_le_of_rates
       rw [show KG * y + 2 * (KZ * y * Real.exp KZ) =
         (KG + 2 * KZ * Real.exp KZ) * y by ring, Real.sqrt_mul (by positivity)]
     _ ≤ (Real.sqrt (KG + 2 * KZ * Real.exp KZ) + KG) * Real.sqrt y := by
-      nlinarith [mul_le_mul_of_nonneg_left hysqrt hKG]
+      linarith only [mul_le_mul_of_nonneg_left hysqrt hKG]
 
 end MPSTensor
 
@@ -335,7 +335,7 @@ theorem exists_sectorEncoder_preparation_bounds
     have herr := norm_sectorEncoder_sub_blockIsometryEncoder_le_of_rates
       (blockSum A ι fun _ => 1) ω hN hV hW hKG hKZ.le hr.le (NeZero.pos N) hqN hMN
       hsmall hGN hZN
-    refine ⟨U, T, hU, hT.trans (by nlinarith), ?_⟩
+    refine ⟨U, T, hU, hT.trans (by nlinarith only []), ?_⟩
     rw [hUJ]
     refine herr.trans ?_
     gcongr
@@ -343,7 +343,7 @@ theorem exists_sectorEncoder_preparation_bounds
     linarith
   · intro N _ hLN
     obtain ⟨U, T, hU, hT, heq⟩ := he A ι hι hdisj hDj N (hL.trans hLN) (hinj N hLN)
-    exact ⟨U, T, hU, hT.trans (by nlinarith), heq⟩
+    exact ⟨U, T, hU, hT.trans (by nlinarith only []), heq⟩
 
 end MPSPreparation
 
@@ -475,7 +475,7 @@ theorem exists_log_depth_coherent_sectorEncoder_conversion
     let J := registerEncoder hsum (fun k => by have := hℓ k; omega) dig₀
     obtain ⟨hU, herr⟩ := hUA.norm_encoder_conversion_le hUB (sectorEncoder A N)
       (sectorEncoder B N) J
-    refine ⟨UB * UAᴴ, TA + TB, hU, by nlinarith, ?_⟩
+    refine ⟨UB * UAᴴ, TA + TB, hU, by linarith only [hTA, hTB], ?_⟩
     exact (herr.trans (add_le_add heA heB)).trans_eq (by ring)
   have hexact : ∀ (N : ℕ) [NeZero N], L ≤ N →
       ∃ (U : Matrix (Cfg d N) (Cfg d N) ℂ) (T : ℕ),
@@ -484,7 +484,7 @@ theorem exists_log_depth_coherent_sectorEncoder_conversion
     intro N _ hLN
     obtain ⟨UA, TA, hUA, hTA, heA⟩ := hAe N hLN
     obtain ⟨UB, TB, hUB, hTB, heB⟩ := hBe N hLN
-    refine ⟨UB * UAᴴ, TB + TA, hUB.mul hUA.conjTranspose, by nlinarith, ?_⟩
+    refine ⟨UB * UAᴴ, TB + TA, hUB.mul hUA.conjTranspose, by linarith only [hTA, hTB], ?_⟩
     let J : Matrix (Cfg d N) (Fin b) ℂ := registerEncoder
       (ℓ := fun _ : Fin 1 => N) (by simp) (fun _ => by omega) dig₀
     -- Normalize the `CStarMatrix` multiplication carried by the encoder hypotheses.

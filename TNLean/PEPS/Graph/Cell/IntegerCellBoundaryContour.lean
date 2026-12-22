@@ -65,7 +65,8 @@ private theorem rayPotential_translate (V : (ℤ × ℤ) →₀ ℤ) (d q : ℤ 
     Finsupp.equivMapDomain, Finset.sum_map]
   apply Finset.sum_congr rfl
   intro a _
-  simp
+  simp only [Function.Embedding.coeFn_mk, Equiv.coe_addRight, Prod.snd_add, add_left_inj,
+    Prod.fst_add, add_lt_add_iff_right, Equiv.addRight_symm, Finsupp.coe_mk, add_neg_cancel_right]
 
 /-- Moving one cell east removes precisely the signed vertical edge crossed
 by that step. No flow-conservation hypothesis is needed. -/

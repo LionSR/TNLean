@@ -475,9 +475,8 @@ theorem norm_inner_mpvState_left_uncleTwoWallTrialSource_le_geometric_mul
     _ ≤ T * (CR * K * CL * ((N + 1 : ℕ) : ℝ) ^ 2 * r ^ N) := hmain
     _ ≤ (4 * T * CR * K * CL) * (N : ℝ) ^ 2 * r ^ N := by
       push_cast
-      have hsquare : ((N : ℝ) + 1) ^ 2 ≤ 4 * (N : ℝ) ^ 2 := by nlinarith
-      nlinarith [mul_le_mul_of_nonneg_left hsquare
-        (show 0 ≤ T * CR * K * CL * r ^ N by positivity)]
+      have hsquare : ((N : ℝ) + 1) ^ 2 ≤ 4 * (N : ℝ) ^ 2 := by nlinarith only [hNreal]
+      linarith only [mul_le_mul_of_nonneg_left hsquare (show 0 ≤ T * CR * K * CL * r ^ N by positivity)]
 
 omit [DecidableEq α] in
 /-- Against the B ground sector it is the joined exterior A interval,
@@ -532,9 +531,8 @@ theorem norm_inner_mpvState_right_uncleTwoWallTrialSource_le_geometric_mul
     _ ≤ T * (K * CR * CL * ((N + 1 : ℕ) : ℝ) ^ 2 * r ^ N) := hmain
     _ ≤ (4 * T * K * CR * CL) * (N : ℝ) ^ 2 * r ^ N := by
       push_cast
-      have hsquare : ((N : ℝ) + 1) ^ 2 ≤ 4 * (N : ℝ) ^ 2 := by nlinarith
-      nlinarith [mul_le_mul_of_nonneg_left hsquare
-        (show 0 ≤ T * K * CR * CL * r ^ N by positivity)]
+      have hsquare : ((N : ℝ) + 1) ^ 2 ≤ 4 * (N : ℝ) ^ 2 := by nlinarith only [hNreal]
+      linarith only [mul_le_mul_of_nonneg_left hsquare (show 0 ≤ T * K * CR * CL * r ^ N by positivity)]
 
 private theorem absorb_quadratic_geometric {r : ℝ} (hr : 0 < r) (hr1 : r < 1) :
     ∃ D z : ℝ, 0 < D ∧ 0 < z ∧ z < 1 ∧ ∀ n : ℕ,

@@ -204,7 +204,9 @@ theorem basisCoordinates_smul (bX : Basis ι ℂ X) (bY : Basis κ ℂ Y)
     basisCoordinates bX bY (r • T) = r • basisCoordinates bX bY T := by
   apply LinearMap.ext
   intro x
-  simp [basisCoordinates]
+  simp only [basisCoordinates, coe_comp, LinearEquiv.coe_toLinearMap, coe_smul, Function.comp_apply,
+    Basis.equivFun_symm_apply, Pi.smul_apply, map_sum, map_smul, Basis.equivFun_apply,
+    LinearMap.smul_apply]
 
 @[simp]
 theorem basisCoordinates_basisAdjoint (bX : Basis ι ℂ X) (bY : Basis κ ℂ Y)

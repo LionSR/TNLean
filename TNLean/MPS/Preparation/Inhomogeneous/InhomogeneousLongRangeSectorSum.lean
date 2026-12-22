@@ -174,7 +174,8 @@ theorem inner_chainState_eq_sum_mixedMapLM {d D₁ D₂ N : ℕ}
     · rw [Matrix.single_mul_apply_same, one_mul, Matrix.conjTranspose_apply, mul_comm]
     · intro x _ hx
       rw [Matrix.single_mul_apply_of_ne (h := hx), mul_zero]
-    · simp
+    · simp only [Finset.mem_univ, not_true_eq_false, single_mul_apply_same, conjTranspose_apply,
+        RCLike.star_def, one_mul, mul_eq_zero, map_eq_zero, IsEmpty.forall_iff]
   calc ⟪chainState X, chainState Y⟫_ℂ
       = ∑ s : Fin N → Fin d,
           star (MPSChainTensor.eval X s).trace * (MPSChainTensor.eval Y s).trace := by
@@ -311,7 +312,8 @@ theorem eval_inhomogeneousBlockSum {d D b : ℕ} {Dj : Fin b → ℕ}
       simp only [Matrix.mul_assoc,
         conjTranspose_coordEmbedding_mul_mul_eq_zero (hdisj j j' (Ne.symm hj')),
         Matrix.mul_zero, smul_zero]
-    · simp
+    · simp only [Finset.mem_univ, not_true_eq_false, MPSChainTensor.eval_succ, Fin.succ_zero_eq_one,
+        Algebra.mul_smul_comm, Algebra.smul_mul_assoc, smul_eq_zero, IsEmpty.forall_iff]
 
 /-- The physical matrix of a nonempty evaluated site-dependent direct sum decomposes along the
 sector pair embeddings. -/

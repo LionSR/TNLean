@@ -291,7 +291,7 @@ theorem norm_character_div_finrank_sq_le_one (σ : Representation ℂ G H) [σ.I
   have hnn : 0 ≤ (Module.finrank ℂ H : ℝ) *
       (1 - ‖σ.character k / (Module.finrank ℂ H : ℂ)‖ ^ 2) :=
     hre ▸ Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
-  nlinarith
+  nlinarith only [hd_pos, hnn]
 
 /-- Unit return probability holds if and only if the flux operator acts as a scalar multiple
 of the identity in the irreducible representation. Source: SCP10, lines 2597–2615. -/
@@ -340,7 +340,8 @@ theorem norm_character_div_finrank_sq_eq_one_of_finrank_eq_one (σ : Representat
       simpa only [Fin.isValue, LinearMap.smul_apply, one_apply_eq_self, Finset.univ_unique,
         Fin.default_eq_zero, Finset.sum_singleton] using (b.sum_repr (σ k (b 0))).symm
   exact ⟨hp, by nlinarith only [norm_nonneg (σ.character k),
-      ((by simpa [h1] using hp : ‖σ.character k‖ ^ 2 = 1))]⟩
+      ((by simpa only [sq_eq_one_iff, h1, Nat.cast_one,
+          div_one] using hp : ‖σ.character k‖ ^ 2 = 1))]⟩
 
 /-- A faithful unitary irreducible representation experiences strict interference suppression
 `‖χ(k) / dim χ‖² < 1` on every non-central flux `k ∉ Z(G)`.
@@ -553,7 +554,10 @@ private theorem connected_horizontalRegion (v : TV) (upper : Bool) :
   let w : (Γₜ).Walk (v.1 - 1, y) (v.1 + 2, y) :=
     .cons h01 (.cons (torusGraph_adj_right v.1 y) (.cons h23 .nil))
   rw [show (torusChargeBraidHorizontalRegion v upper : Set TV) = {x | x ∈ w.support} by
-    ext x; simp [torusChargeBraidHorizontalRegion, w, y]]
+    ext x; simp only [torusChargeBraidHorizontalRegion, Finset.coe_insert, Finset.coe_singleton,
+      Set.mem_insert_iff, Set.mem_singleton_iff, SimpleGraph.Walk.support_cons,
+      SimpleGraph.Walk.support_nil, List.mem_cons, List.not_mem_nil, or_false, Set.mem_ofPred_eq, y,
+      w]]
   exact w.connected_induce_support
 
 private def horizontalRegionBond (v : TV) (upper right : Bool) :
@@ -812,7 +816,8 @@ theorem IsGIsometric.exists_torusChargeFluxBraidExperiment
         simpa using hMsum), hn4]
     rw [show ‖WithLp.toLp 2 (P.measOp false *ᵥ ψ_final)‖ ^ 2 =
       (1 - ‖σ.character k / (Module.finrank ℂ H : ℂ)‖ ^ 2) *
-        ‖WithLp.toLp 2 ψ_init‖ ^ 2 by linarith, mul_div_cancel_right₀ _ hinit_pos.ne']
+        ‖WithLp.toLp 2 ψ_init‖ ^ 2 by
+            linarith only [hret_num, hpyth], mul_div_cancel_right₀ _ hinit_pos.ne']
   exact ⟨hinit_ne, hinit_pos, hprep, htrans, hcross, hfinal, hn1, hn2, hn3, hn4,
     hret, hrej, hret_num, hret_prob, hrej_prob⟩
 
@@ -878,7 +883,7 @@ theorem IsGIsometric.exists_torusChargeFluxBraidExperiment_regimes
     have hlt := norm_character_div_finrank_sq_lt_one_of_injective_not_mem_center σ hσ hfaith hnc
     have hrp : 0 < ‖WithLp.toLp 2 (P.measOp false *ᵥ (P.braidOp *ᵥ
         torusChargeBraidInitialState a v k))‖ ^ 2 /
-        ‖WithLp.toLp 2 (torusChargeBraidInitialState a v k)‖ ^ 2 := by rw [hrejp]; linarith
+        ‖WithLp.toLp 2 (torusChargeBraidInitialState a v k)‖ ^ 2 := by rw [hrejp]; linarith only [hlt]
     exact ⟨hprob ▸ hlt, hrp, fun hz => by rw [hz] at hrp; simp at hrp⟩
 
 end TorusChargeFluxBraidExperiment

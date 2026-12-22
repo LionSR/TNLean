@@ -76,7 +76,7 @@ private theorem norm_span_pair_projection_sq_le
     have hα := mul_le_mul_of_nonneg_left hu (sq_nonneg ‖ω‖)
     have hβ := mul_le_mul_of_nonneg_left hv (sq_nonneg ‖β‖)
     have hlow := (abs_le.mp hcross).1
-    nlinarith [sq_nonneg (‖ω‖ - ‖β‖)]
+    linarith only [hexpand, hα, hβ, hlow, sq_nonneg (‖ω‖ - ‖β‖)]
   have hinner : ‖w‖ ^ 2 ≤
       ‖ω‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖ := by
     calc
@@ -88,7 +88,7 @@ private theorem norm_span_pair_projection_sq_le
           norm_add_le (star ω * inner ℂ u φ) (star β * inner ℂ v φ)
   have hCS : (‖ω‖ * ‖inner ℂ u φ‖ + ‖β‖ * ‖inner ℂ v φ‖) ^ 2 ≤
       (‖ω‖ ^ 2 + ‖β‖ ^ 2) * (‖inner ℂ u φ‖ ^ 2 + ‖inner ℂ v φ‖ ^ 2) := by
-    nlinarith [sq_nonneg (‖ω‖ * ‖inner ℂ v φ‖ - ‖β‖ * ‖inner ℂ u φ‖)]
+    linarith only [sq_nonneg (‖ω‖ * ‖inner ℂ v φ‖ - ‖β‖ * ‖inner ℂ u φ‖)]
   have hsquare : (‖w‖ ^ 2) ^ 2 ≤
       4 * ‖w‖ ^ 2 * (‖inner ℂ u φ‖ ^ 2 + ‖inner ℂ v φ‖ ^ 2) := by
     calc

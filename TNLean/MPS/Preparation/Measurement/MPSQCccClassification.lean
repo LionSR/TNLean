@@ -365,7 +365,8 @@ theorem exists_isQCccBlock_reset_basis (Γ : Geometry S) (D : Finset S) (B : ℕ
       · intro w _ hw; simp only [hw, ↓reduceIte, star_zero, EmbeddingLike.apply_eq_iff_eq, mul_ite,
           mul_one, mul_zero, ite_self]
       · intro h; exact absurd (Finset.mem_univ _) h
-    · intro w _ hw; simp [hw]
+    · intro w _ hw; simp only [RCLike.star_def, MonoidWithZeroHom.map_ite_one_zero, mul_ite,
+        mul_one, mul_zero, hw, ↓reduceIte]
     · intro h; exact absurd (Finset.mem_univ _) h
   choose x hx using hkraus
   have heff : ∑ p : cTot.Index, (cTot.kraus KrausGate.ev p)ᴴ * cTot.kraus KrausGate.ev p = 1 :=

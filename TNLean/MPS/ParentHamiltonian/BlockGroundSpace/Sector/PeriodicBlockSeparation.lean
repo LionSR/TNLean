@@ -977,7 +977,8 @@ theorem periodic_multiblock_simultaneous_span {α : Type*} [Fintype α] {D b : �
             (star ((C j).Q (u + (L : ZMod (period j))) *ᵥ Pi.single c 1))) := by
     funext k
     by_cases hk : k = j
-    · subst hk; simp [Finset.sum_apply]
+    · subst hk; simp only [Matrix.mulVec_single, MulOpposite.op_one, one_smul, Pi.single_eq_same,
+        Finset.sum_apply, Pi.smul_apply]
     · simp only [Matrix.mulVec_single, MulOpposite.op_one, one_smul, ne_eq, hk, not_false_eq_true,
         Pi.single_eq_of_ne, Finset.sum_apply, Pi.smul_apply, smul_zero, Finset.sum_const_zero]
   rw [hPi_sum]
