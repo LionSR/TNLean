@@ -91,7 +91,7 @@ theorem pvbsLocalStep_pvbsNonzeroLift (η : Fin n → Fin n → ℂ) (a b : Fin 
       pvbsLocalStep (fun j => q (e j).val) (fun j k => η (e j).val (e k).val) a b x y := by
   have h0 : (pvbsNonzeroLift e a = 0) ↔ (a = 0) :=
     Fin.cases (by simp [pvbsNonzeroLift]) (fun j => by simp [pvbsNonzeroLift]) a
-  have hE : extE η (pvbsNonzeroLift e a) (pvbsNonzeroLift e b) =
+  have hE (a b : Fin (m + 1)) : extE η (pvbsNonzeroLift e a) (pvbsNonzeroLift e b) =
       extE (fun j k => η (e j).val (e k).val) a b :=
     Fin.cases (by simp [pvbsNonzeroLift, pvbsMultiExtPhase]) (fun i =>
       Fin.cases (by simp [pvbsNonzeroLift, pvbsMultiExtPhase])

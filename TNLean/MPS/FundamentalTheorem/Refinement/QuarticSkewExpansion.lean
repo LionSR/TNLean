@@ -596,7 +596,8 @@ theorem exists_isUnit_mem_sq_of_borderedSkew_std
       Matrix.one_mulVec, Matrix.mulVec_zero] at h1
     exact hk (funext fun i => by
       have hi := congrFun h1 i.castSucc; fin_cases i <;> simpa using hi)
-  obtain ⟨C, hCS, hClam, hCkLI⟩ := exists_linearIndependent_and_ne_zero hkSurj hLam
+  obtain ⟨C, hCS, hClam, hCkLI⟩ :=
+    exists_linearIndependent_and_ne_zero (lamLM := lamLM) hkSurj hLam
   have hCkNe (j : Fin 3) : kLM (C j) ≠ 0 := hCkLI.ne_zero j
   obtain ⟨iX, iA, hXAne⟩ : ∃ iX iA : Fin 3, y0Of (C iX) ⬝ᵥ x0Of (C iA) ≠ 0 := by
     by_contra hAll0; push Not at hAll0
