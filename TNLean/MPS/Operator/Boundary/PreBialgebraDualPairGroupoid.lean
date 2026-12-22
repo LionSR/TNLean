@@ -114,13 +114,6 @@ private theorem pairGroupoidStar_unitBlockIntegral_star (U V : Matrix (Fin 2) (F
   (pairGroupoidFamily U V hUV hVU).star_unitBlockIntegral_of_boundaryStarOfGauge
     id _ _ _ _ 0 rfl
 
-private theorem pgDiag_apply (W : Matrix (Fin 2) (Fin 2) ℂ) (a b c e : Fin 2) :
-    (embed * lift W * embedᴴ) (a, b) (c, e) = if a = b ∧ c = e then W a c else 0 := by
-  simp only [Matrix.mul_apply, embed, lift, Matrix.blockDiagonal'_apply,
-    Matrix.conjTranspose_apply, Fintype.sum_sigma, Fintype.sum_prod_type, Finset.univ_unique,
-    Fin.default_eq_zero, Finset.sum_singleton, Matrix.one_apply, Matrix.kroneckerMap_apply]
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases e <;> simp [Fin.sum_univ_two]
-
 private theorem pgConj_coproduct_zero_one (U V M : Matrix (Fin 2) (Fin 2) ℂ) :
     (((U ⊗ₖ U) * embed * lift V) * lift M *
         (lift U * embedᴴ * (V ⊗ₖ V))) (0, 0) (0, 1) =
@@ -133,7 +126,7 @@ private theorem pgConj_coproduct_zero_one (U V M : Matrix (Fin 2) (Fin 2) ℂ) :
   rw [h1]
   conv_lhs =>
     simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.kroneckerMap_apply, Fin.sum_univ_two]
-    simp only [D, pgDiag_apply]
+    simp only [D, embed_mul_lift_mul_conjTranspose_apply]
   simp only [Fin.sum_univ_two, and_self, ↓reduceIte, zero_ne_one, one_ne_zero, and_false,
     false_and, mul_zero, zero_mul, add_zero, zero_add]
   ring
