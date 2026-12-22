@@ -196,6 +196,7 @@ theorem mulTensorR_eq_sparseMulTensor (M : Fin d × Fin d → Matrix (Fin D₁) 
     Matrix.sum_apply]
   rfl
 
+omit [DecidableEq R] in
 /-- A letter of the bond-space product vanishes when each of its summands has a vanishing
 factor. -/
 theorem mulTensorR_eq_zero {M : Fin d × Fin d → Matrix (Fin D₁) (Fin D₁) R}
