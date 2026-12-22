@@ -135,6 +135,26 @@ theorem mixedEndpointMPOLetter_inr_inr
       Matrix.fromBlocks 0 0 0 (T₁ (finProdFinEquiv (r, s), finProdFinEquiv (k, l))) := by
   ext (α | α) (β | β) <;> rfl
 
+theorem mixedEndpointMPOLetter_inl_fst_inr
+    (r : Fin D₀) (s : Fin D₀ ⊕ Fin D₁) (k : Fin D₁) (l : Fin D₀ ⊕ Fin D₁) :
+    mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) s (.inr k) l = 0 :=
+  mixedEndpointMPOLetter_eq_zero T₀ T₁ V₀ V₁ W₀ W₁ _ _ _ _ fun h ↦ nomatch h.1
+
+theorem mixedEndpointMPOLetter_inr_fst_inl
+    (r : Fin D₁) (s : Fin D₀ ⊕ Fin D₁) (k : Fin D₀) (l : Fin D₀ ⊕ Fin D₁) :
+    mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) s (.inl k) l = 0 :=
+  mixedEndpointMPOLetter_eq_zero T₀ T₁ V₀ V₁ W₀ W₁ _ _ _ _ fun h ↦ nomatch h.1
+
+theorem mixedEndpointMPOLetter_inl_snd_inr
+    (r : Fin D₀ ⊕ Fin D₁) (s : Fin D₀) (k : Fin D₀ ⊕ Fin D₁) (l : Fin D₁) :
+    mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ r (.inl s) k (.inr l) = 0 :=
+  mixedEndpointMPOLetter_eq_zero T₀ T₁ V₀ V₁ W₀ W₁ _ _ _ _ fun h ↦ nomatch h.2
+
+theorem mixedEndpointMPOLetter_inr_snd_inl
+    (r : Fin D₀ ⊕ Fin D₁) (s : Fin D₁) (k : Fin D₀ ⊕ Fin D₁) (l : Fin D₀) :
+    mixedEndpointMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ r (.inr s) k (.inl l) = 0 :=
+  mixedEndpointMPOLetter_eq_zero T₀ T₁ V₀ V₁ W₀ W₁ _ _ _ _ fun h ↦ nomatch h.2
+
 /-- Only the matching pair of sides contributes to a sum over the input registers. -/
 theorem sum_mixedEndpointMPOLetter_inl_inl_mul
     (r : Fin D₀) (s : Fin D₀) (α β : Fin χ₀ ⊕ Fin χ₁)

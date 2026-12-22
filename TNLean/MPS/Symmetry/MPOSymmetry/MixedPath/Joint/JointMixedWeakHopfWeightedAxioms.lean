@@ -29,6 +29,9 @@ noncomputable section
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 section Aux
 private theorem sqrt_div_mul_self' {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     ((Real.sqrt (a / b) : ℝ) : ℂ) * ((Real.sqrt (a / b) : ℝ) : ℂ) = ((a / b : ℝ) : ℂ) := by

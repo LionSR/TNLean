@@ -57,6 +57,9 @@ noncomputable section
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 section JointPolarEnlargedInclusion
 
 variable {d₀ d₁ s : ℕ} {D₀ D₁ : Fin s → ℕ}

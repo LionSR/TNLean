@@ -568,9 +568,13 @@ private theorem left_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
       change ∑ τ, star (O₂ τ σ) * v τ = _
       rw [sum_cfg_two_eq]
       simp only [Fintype.sum_sum_type, O₂, M, σ, mpoWithBoundary_mixedEndpointMPO_one_two_apply]
-      simp only [mixedEndpointMPOLetter, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
-        Fintype.sum_sum_type, Fin.sum_univ_one, zero_mul, mul_zero, add_zero,
-        star_zero, Finset.sum_const_zero]
+      simp only [mixedEndpointMPOLetter_inr_fst_inl,
+        mixedEndpointMPOLetter_inr_snd_inl,
+        mixedEndpointMPOLetter_inl_inl,
+        Matrix.fromBlocks_multiply, Matrix.trace_fromBlocks, Matrix.trace_zero, zero_mul,
+        mul_zero, add_zero, star_zero, Finset.sum_const_zero]
+      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
+        Fin.sum_univ_one]
       simp_rw [star_mul, v, insertedTwoSiteMap_sector00, hXblk₀₀]
       rw [sum_star_trace_eq_trace_mul_sum B₀ P₀ ((1 - γ : ℝ) : ℂ) X a₁ b₁ a₂ b₂, hstar₀, hstar₀]
       congr 1
@@ -604,9 +608,14 @@ private theorem left_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
       change ∑ τ, star (O₂ τ σ) * v τ = _
       rw [sum_cfg_two_eq]
       simp only [Fintype.sum_sum_type, O₂, M, σ, mpoWithBoundary_mixedEndpointMPO_one_two_apply]
-      simp only [mixedEndpointMPOLetter, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
-        Fintype.sum_sum_type, Fin.sum_univ_one, zero_mul, mul_zero, add_zero, zero_add,
-        star_zero, Finset.sum_const_zero]
+      simp only [mixedEndpointMPOLetter_inl_fst_inr, mixedEndpointMPOLetter_inr_fst_inl,
+        mixedEndpointMPOLetter_inl_snd_inr, mixedEndpointMPOLetter_inr_snd_inl,
+        mixedEndpointMPOLetter_inl_inr,
+        mixedEndpointMPOLetter_inr_inl,
+        Matrix.fromBlocks_multiply, Matrix.trace_fromBlocks, Matrix.trace_zero, zero_mul,
+        mul_zero, add_zero, zero_add, star_zero, Finset.sum_const_zero]
+      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.of_apply,
+        Fin.sum_univ_one]
       simp_rw [v, insertedTwoSiteMap_sector01_10, mul_ite, mul_zero]
       have hcol : ∀ (r₁ : Fin D₀) (s₁ : Fin D₁) (s₂ : Fin D₀),
           (∑ r₂ : Fin D₁, if s₁ = r₂ then
@@ -718,9 +727,13 @@ private theorem right_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
       change ∑ τ, star (O₂ τ σ) * v τ = _
       rw [sum_cfg_two_eq]
       simp only [Fintype.sum_sum_type, O₂, M, σ, mpoWithBoundary_mixedEndpointMPO_one_two_apply]
-      simp only [mixedEndpointMPOLetter, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
-        Fintype.sum_sum_type, Fin.sum_univ_one, zero_mul, mul_zero, zero_add,
-        star_zero, Finset.sum_const_zero]
+      simp only [mixedEndpointMPOLetter_inl_fst_inr,
+        mixedEndpointMPOLetter_inl_snd_inr,
+        mixedEndpointMPOLetter_inr_inr,
+        Matrix.fromBlocks_multiply, Matrix.trace_fromBlocks, Matrix.trace_zero, zero_mul,
+        mul_zero, add_zero, zero_add, star_zero, Finset.sum_const_zero]
+      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
+        Fin.sum_univ_one]
       simp_rw [star_mul, v, insertedTwoSiteMap_sector11, hXblk₁₁]
       rw [sum_star_trace_eq_trace_mul_sum B₁ P₁ (γ : ℂ) X a₁ b₁ a₂ b₂, hstar₁, hstar₁]
       congr 1
@@ -755,9 +768,14 @@ private theorem right_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
       change ∑ τ, star (O₂ τ σ) * v τ = _
       rw [sum_cfg_two_eq]
       simp only [Fintype.sum_sum_type, O₂, M, σ, mpoWithBoundary_mixedEndpointMPO_one_two_apply]
-      simp only [mixedEndpointMPOLetter, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
-        Fintype.sum_sum_type, Fin.sum_univ_one, zero_mul, mul_zero, add_zero, zero_add,
-        star_zero, Finset.sum_const_zero]
+      simp only [mixedEndpointMPOLetter_inl_fst_inr, mixedEndpointMPOLetter_inr_fst_inl,
+        mixedEndpointMPOLetter_inl_snd_inr, mixedEndpointMPOLetter_inr_snd_inl,
+        mixedEndpointMPOLetter_inl_inr,
+        mixedEndpointMPOLetter_inr_inl,
+        Matrix.fromBlocks_multiply, Matrix.trace_fromBlocks, Matrix.trace_zero, zero_mul,
+        mul_zero, add_zero, zero_add, star_zero, Finset.sum_const_zero]
+      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.of_apply,
+        Fin.sum_univ_one]
       simp_rw [v, insertedTwoSiteMap_sector10_01, mul_ite, mul_zero]
       have hcol : ∀ (r₁ : Fin D₁) (s₁ : Fin D₀) (s₂ : Fin D₁),
           (∑ r₂ : Fin D₀, if s₁ = r₂ then
