@@ -23,7 +23,7 @@ diagonal trace. The coefficient of a party network is the endpoint contraction
 `TNLean.Network.DependentBondNetwork.network` on the party graph with identity bond matrices,
 which forces the two endpoint labels of every link, including a self-link, to agree
 (`TNLean.Network.PartyNetwork.coeff_eq_network`). The routing of a party network
-through a graph is in `TNLean.PEPS.Approximation.RoutedContraction`.
+through a graph is in `TNLean.PEPS.Approximation.Routing.RoutedContraction`.
 
 ## Main results
 

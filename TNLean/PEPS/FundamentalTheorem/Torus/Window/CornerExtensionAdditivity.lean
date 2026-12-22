@@ -25,8 +25,9 @@ This file records the linearity of the corner extension in its insert and that k
 reduction.  The corner extension `extendInsert hRS` and its bare companion `bareExtendInsert
 hRS` contract the insert against a fixed blue-coupling coefficient, so each is *additive* in
 the insert (on top of the homogeneity `extendInsert_const_smul` of
-`TNLean/PEPS/TorusWindowChain4.lean`); subtracting the two extensions of equal-extension
-inserts reduces the cancellation to the kernel of the corner extension.
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/CornerExtensionTransitivity.lean`); subtracting the two
+extensions of equal-extension inserts reduces the cancellation to the kernel of the corner
+extension.
 
 The fiber-gluing engine the cancellation needs — that the corner extension's kernel is
 trivial when the added block `R \ S` is blocked-tensor injective, the *shared-corner
@@ -34,7 +35,7 @@ cancellation* proper — is the genuinely new content of this file.  Its `Q`-wei
 (the blue coupling, read on the `Q`-leg, lies in the range of the `Q` block) is combined with
 the `S ⊔ Q` assembly bridge (an insert on `R` reads its `S`- and `Q`-legs independently) and
 the host-boundary-edge embedding `regionBoundaryLabel_host_eq_hostLabelFrom` of
-`TNLean/PEPS/RegionBlock/UnionInjectivityGeneral2.lean` (a global configuration's host residual
+`TNLean/PEPS/Injectivity/Region/DisjointUnion.lean` (a global configuration's host residual
 is determined by its `Q` and `univ \ R` residuals).  The result is the kernel triviality
 `extendInsert_kernel_trivial_of_addedInjective` and the cancellation
 `extendInsert_cancel_addedInjective`, needing only injectivity of `Q = R \ S`.
@@ -170,7 +171,7 @@ The blue coupling `threeBlockBlueCoeff g bdry σblue bc'`, read as a function of
 physical leg `σblue`, lies in the range of the blocked-region tensor map of the blue block:
 it is a `regionBlockedWeight g.blue`-combination.  This is the *blue mirror* of the
 complement-coupling collapse `blueRedCrossingBondProd_smul_threeBlockComplCoeff_eq` of
-`TNLean/PEPS/RegionBlock/UnionInjectivityGeneral2.lean`, obtained by reading that lemma at
+`TNLean/PEPS/Injectivity/Region/DisjointUnion.lean`, obtained by reading that lemma at
 the geometry with the blue and complement blocks interchanged: the swapped geometry's
 *complement* coupling is the original geometry's *blue* coupling, and the swapped lemma reads
 it as a `regionBlockedWeight g.blue`-combination scaled by the red/blue crossing bond product.

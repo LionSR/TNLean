@@ -17,7 +17,7 @@ equivalence.
 ## Repeated words
 
 `evalWord_replicate`, the elementary identity for evaluating a tensor on a
-`List.replicate`-built word, now lives in `TNLean/Kraus/Blocking.lean`,
+`List.replicate`-built word, now lives in `QICLean/Kraus/Blocking.lean`,
 alongside the rest of the physical-blocking
 word-evaluation layer. This file keeps the one matrix-product-vector
 consequence, `mpv_const_eq_trace_pow`, which packages that identity as an

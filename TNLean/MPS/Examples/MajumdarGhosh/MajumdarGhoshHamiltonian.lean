@@ -33,7 +33,7 @@ Review: arXiv:2011.12127, Appendix A, "The Majumdar-Ghosh model".
   \(H\) with eigenvalue \(-\tfrac{3N}8\).
 
 The lower bound \(H\ge-\tfrac{3N}8\), which makes these eigenvectors ground
-states, is proved in `TNLean.MPS.Examples.MajumdarGhoshLowerBound`.
+states, is proved in `TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound`.
 
 ## Main definitions
 * `MPSTensor.majumdarGhoshTerm` : the three-site term \(h\)

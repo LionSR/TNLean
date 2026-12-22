@@ -13,7 +13,7 @@ normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 3, Lemma
 `injective_union`, lines 1324--1400 of `Papers/1804.04964/paper_normal.tex`): for
 two *possibly overlapping* finite regions `A` and `B` whose blocked tensors are
 injective, the blocked tensor of their union `A ∪ B` is injective. The companion
-`TNLean.PEPS.RegionBlock.UnionInjectivityGeneral2` proves this only in the
+`TNLean.PEPS.Injectivity.Region.DisjointUnion` proves this only in the
 disjoint case; the present development removes the disjointness restriction by
 porting the source's four-region two-step inverse application.
 
@@ -30,7 +30,7 @@ and the left inverse for `B` then forces the host residual coefficients to
 vanish; host-boundary surjectivity makes every residual realized, so `c = 0`.
 
 The two strips reuse the bare three-block geometry of
-`TNLean.PEPS.RegionBlock.UnionInjectivityGeneral`: the `A`-strip is the geometry
+`TNLean.PEPS.Injectivity.Region.DisjointUnionSetup`: the `A`-strip is the geometry
 `g₁` with `blue := A`, `complement := B \ A`, `red := (A ∪ B)ᶜ`, and the second
 inversion is carried by the geometry `g₃` with host `B`, `blue := A ∩ B`,
 `complement := B \ A`, which factors the `B`-block weight through the same

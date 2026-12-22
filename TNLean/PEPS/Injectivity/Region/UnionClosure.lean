@@ -10,7 +10,7 @@ import TNLean.PEPS.Injectivity.Region.OverlapUnion
 /-!
 # Concrete region-injectivity union closure
 
-The abstract region-injectivity framework of `TNLean.PEPS.InjectiveRegion`
+The abstract region-injectivity framework of `TNLean.PEPS.Graph.Region.InjectiveRegion`
 records a predicate `RegionInjectivityData` assigning injectivity to finite
 vertex regions, together with the union-closure hypothesis
 `RegionInjectivityUnionClosure` that the union of two injective regions is

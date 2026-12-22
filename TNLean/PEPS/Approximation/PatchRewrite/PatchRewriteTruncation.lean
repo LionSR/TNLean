@@ -27,9 +27,10 @@ one, uniformly in the dimensions of the sites (`exists_branch_truncation`), and 
 `norm_rescale_sum_le_of_branches` gives `M_δ` (`exists_contractive_approx`).
 
 Each product term is read as an allowed monomial of Theorem 5.2 on the registers of the frames
-in `TNLean.PEPS.Approximation.PatchRewriteMonomials` (`SmallPatchRewrite.exists_termChain`,
-`SmallPatchRewrite.exists_allowed_monomial_approx`), which also bounds the number of monomials
-polynomially in `L` (`SmallPatchRewrite.exists_allowed_monomial_approx_polynomial`).
+in `TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteMonomials`
+(`SmallPatchRewrite.exists_termChain`, `SmallPatchRewrite.exists_allowed_monomial_approx`), which
+also bounds the number of monomials polynomially in `L`
+(`SmallPatchRewrite.exists_allowed_monomial_approx_polynomial`).
 
 ## Main definitions
 

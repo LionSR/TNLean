@@ -14,11 +14,12 @@ coefficient `transferCoeff` itself and its incident-matrix form. For every
 inserted matrix `M` on the first tensor's boundary bond there is a matrix `N` on
 the second tensor's bond whose region-inserted coefficient equals the first
 tensor's at every physical configuration. Feeding it to
-`regionResonateReconcile_of_coeff_transfer` (`TNLean.PEPS.RegionBlock.Recovery9`)
-yields the region resonate reconcile `RegionResonateReconcile`, the last open
-obligation of `docs/paper-gaps/peps_normal_ft_section3_route.tex`, and hence the
-per-edge gauge `exists_regionEdgeGauge_of_reconcile`
-(`TNLean.PEPS.RegionBlock.Recovery8`).
+`regionResonateReconcile_of_coeff_transfer`
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ResonateReconcile`) yields the region
+resonate reconcile `RegionResonateReconcile`, the last open obligation of
+`docs/paper-gaps/peps_normal_ft_section3_route.tex`, and hence the per-edge gauge
+`exists_regionEdgeGauge_of_reconcile`
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.IncidentMatrixRealization`).
 
 ## Strategy: the transfer coefficient
 
@@ -45,8 +46,8 @@ The v-side row is the first tensor's in-region endpoint operator, from
 `M.transpose`, applied to the *second* tensor's region weight vector at the
 reindexed complement boundary configuration. The region resonate inversion (the
 analogue of `resonate_invert_right_endpoint`,
-`TNLean.PEPS.InsertionRealization`) expresses this endpoint read-off as the
-incident-matrix coupling of a single matrix on the boundary bond against the
+`TNLean.PEPS.FundamentalTheorem.Injective.InsertionRealization`) expresses this endpoint read-off as
+the incident-matrix coupling of a single matrix on the boundary bond against the
 second tensor's region blocked weights, with the residual legs contracted by the
 identity. The region blocked left inverse then collapses to the standard basis,
 exhibiting the incident-matrix form of the transfer coefficient.

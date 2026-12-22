@@ -10,7 +10,7 @@ import TNLean.PEPS.Tensor.Region.RegionTransport
 /-!
 # Translation-invariant PEPS tensors on the torus
 
-A PEPS on the discrete torus (`TNLean/PEPS/TorusLatticeGraph.lean`) is
+A PEPS on the discrete torus (`TNLean/PEPS/Graph/Torus/TorusLatticeGraph.lean`) is
 **translation invariant** when it is fixed by transport along every translation
 automorphism: `A.transport (translate a b) = A` for all coordinate offsets
 `(a, b)`.  This is the faithful formalization of the source's setting, where one

@@ -9,8 +9,8 @@ import TNLean.PEPS.Approximation.PatchRewrite.SiteChainNetwork
 /-!
 # Dimension-free truncation of chains of rank-one site operators
 
-The network of a chain of rank-one steps (`TNLean.PEPS.Approximation.SiteChainNetwork`) has no
-wire from a vertex to itself, and its vertex tensors are the normalized bras and kets of the
+The network of a chain of rank-one steps (`TNLean.PEPS.Approximation.PatchRewrite.SiteChainNetwork`)
+has no wire from a vertex to itself, and its vertex tensors are the normalized bras and kets of the
 steps. The whole-group truncation of Lemma 6.2 therefore applies to it, with one group for the
 open legs of each vertex. This file transfers the resulting Hilbert-space estimate to an
 operator-norm estimate for the chain operator: an operator read off from a tensor on the

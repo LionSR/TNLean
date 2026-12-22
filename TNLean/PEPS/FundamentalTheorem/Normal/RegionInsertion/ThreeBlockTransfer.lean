@@ -10,17 +10,17 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockCoefficientTra
 # The block-frame coefficient transfer and per-edge gauge for the normal PEPS theorem
 
 This file wires the union injectivity of the host block
-(`TNLean.PEPS.RegionBlock.UnionInjectivity`) and the two-block backbone
-(`TNLean.PEPS.RegionBlock.BlockCoeffTransfer`) into the per-edge gauge of
-`TNLean.PEPS.RegionBlock.RegionReconcile`, for two tensors blocked around the same
-edge into the same red/blue/complement triple.
+(`TNLean.PEPS.Injectivity.Region.UnionInjectivity`) and the two-block backbone
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockCoefficientTransfer`) into the per-edge
+gauge of `TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockEndpointInversion`, for two
+tensors blocked around the same edge into the same red/blue/complement triple.
 
 The union lemma `regionBlockedTensorInjective_compl_red`
-(`TNLean.PEPS.RegionBlock.UnionInjectivity`) supplies the host-block injectivity
+(`TNLean.PEPS.Injectivity.Region.UnionInjectivity`) supplies the host-block injectivity
 `RegionBlockedTensorInjective A (univ \ red)` that every backbone lemma of
-`TNLean.PEPS.RegionBlock.BlockCoeffTransfer` needs at the complement of the red
-region. With it, the two block-injectivity hypotheses of both tensors at `red` and
-at `univ \ red` are all available from the one-edge blocking data and positive bond
+`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockCoefficientTransfer` needs at the
+complement of the red region. With it, the two block-injectivity hypotheses of both tensors at `red`
+and at `univ \ red` are all available from the one-edge blocking data and positive bond
 dimensions.
 
 ## The packaging
@@ -36,8 +36,8 @@ blocking-data fields, and the host-block injectivities are the union lemma.
 
 By the block-frame reconcile-is-transfer bridge
 `transferCoeff_eq_incidentKernel_iff_coeff_eq`
-(`TNLean.PEPS.RegionBlock.BlockCoeffTransfer`), the coefficient transfer
-`∀ M, ∃ N, ∀ σ τ, coeff_A M = coeff_B N` (the input `htransferAB` of the per-edge
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockCoefficientTransfer`), the coefficient
+transfer `∀ M, ∃ N, ∀ σ τ, coeff_A M = coeff_B N` (the input `htransferAB` of the per-edge
 gauge) holds exactly when, for every inserted matrix `M`, the transfer kernel
 `transferCoeff A B red f M` is the incident-matrix kernel of some bond matrix `N` on
 the boundary edge `f`. The latter is the **bond locality** of the transfer kernel:
@@ -110,13 +110,14 @@ def complement (D : SharedNormalEdgeBlockingData A B e) : Finset V := D.dataA.co
 
 /-! ### The four block-injectivity facts the backbone consumes
 
-Every backbone lemma of `TNLean.PEPS.RegionBlock.BlockCoeffTransfer` at the red
-region needs the four blocked-tensor injectivities
-`RegionBlockedTensorInjective A red`, `RegionBlockedTensorInjective A (univ \ red)`,
-`RegionBlockedTensorInjective B red`, and `RegionBlockedTensorInjective B (univ \ red)`.
-The region injectivities are the blocking-data fields; the host-block injectivities
-are the union lemma `regionBlockedTensorInjective_compl_red`. For the second tensor
-the shared region equalities transport the read-offs to the shared red region. -/
+Every backbone lemma of
+`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockCoefficientTransfer` at the red region
+needs the four blocked-tensor injectivities `RegionBlockedTensorInjective A red`,
+`RegionBlockedTensorInjective A (univ \ red)`, `RegionBlockedTensorInjective B red`, and
+`RegionBlockedTensorInjective B (univ \ red)`. The region injectivities are the blocking-data
+fields; the host-block injectivities are the union lemma `regionBlockedTensorInjective_compl_red`.
+For the second tensor the shared region equalities transport the read-offs to the shared red region.
+-/
 
 /-- The first tensor's red block is blocked-tensor injective. -/
 theorem regionInjective_red_A (D : SharedNormalEdgeBlockingData A B e) :
@@ -168,9 +169,9 @@ depends on the two boundary configurations only through their legs on `f`.
 This is the residual open content of the block-frame coefficient transfer
 (arXiv:1804.04964, Section 3, the step `V=W`). The reconcile-is-transfer bridge
 `transferCoeff_eq_incidentKernel_iff_coeff_eq`
-(`TNLean.PEPS.RegionBlock.BlockCoeffTransfer`) shows that this predicate is equivalent
-to the coefficient transfer `∀ M, ∃ N, ∀ σ τ, coeff_A M = coeff_B N` once the four
-block injectivities and positive bond dimensions hold.
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockCoefficientTransfer`) shows that this
+predicate is equivalent to the coefficient transfer `∀ M, ∃ N, ∀ σ τ, coeff_A M = coeff_B N` once
+the four block injectivities and positive bond dimensions hold.
 
 Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, the step `V=W`, lines
 355--486 of `Papers/1804.04964/paper_normal.tex`. -/
@@ -187,7 +188,8 @@ inserted matrix on the boundary edge `f` of the red region is bond-local, then t
 first tensor's region-inserted coefficient of every `M` is realized by a bond matrix
 `N` on the second tensor. This is the reconcile-is-transfer bridge
 `transferCoeff_eq_incidentKernel_iff_coeff_eq`
-(`TNLean.PEPS.RegionBlock.BlockCoeffTransfer`) read in the forward direction.
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockCoefficientTransfer`) read in the
+forward direction.
 
 Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 254--582 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -217,8 +219,8 @@ every inserted matrix on the boundary edge `f` of the red region is bond-local i
 only if the first tensor's region-inserted coefficient of every `M` is realized by a
 bond matrix `N` on the second tensor. Both directions are the reconcile-is-transfer
 bridge `coeffTransfer_iff_transferCoeff_incidentForm`
-(`TNLean.PEPS.RegionBlock.BlockCoeffTransfer`) read against the definition of
-`IsBondLocalTransferKernel`.
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockCoefficientTransfer`) read against the
+definition of `IsBondLocalTransferKernel`.
 
 This pins the residual open content of the block-frame coefficient transfer to the
 single predicate `IsBondLocalTransferKernel`: nothing weaker and nothing stronger than
@@ -269,8 +271,8 @@ theorem isBondLocalTransferKernel_self (A : Tensor G d) (R : Finset V)
 Assembling the two coefficient transfers from the two-directional bond locality and
 feeding them, with the multiplicative forward choice, to the conditional per-edge
 gauge `exists_regionEdgeGauge_of_coeffTransfer`
-(`TNLean.PEPS.RegionBlock.RegionReconcile`). All four block injectivities come from
-the shared one-edge blocking data and positive bond dimensions; the forward
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockEndpointInversion`). All four block
+injectivities come from the shared one-edge blocking data and positive bond dimensions; the forward
 multiplicativity `hmul` and the two-directional bond locality are the remaining
 hypotheses, the open content `V=W` of the block frame. -/
 
@@ -329,8 +331,8 @@ No single-vertex injectivity is used: the four block injectivities come from the
 shared blocking data and the union lemma, the two coefficient transfers come from the
 two-directional bond locality, and the read-off is
 `exists_regionEdgeGauge_of_coeffTransfer`
-(`TNLean.PEPS.RegionBlock.RegionReconcile`). The bond locality and the forward
-multiplicativity are the remaining hypotheses, the open content `V=W` of the block
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockEndpointInversion`). The bond locality
+and the forward multiplicativity are the remaining hypotheses, the open content `V=W` of the block
 frame, documented in `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
 Source: arXiv:1804.04964, Section 3, lines 254--586 of

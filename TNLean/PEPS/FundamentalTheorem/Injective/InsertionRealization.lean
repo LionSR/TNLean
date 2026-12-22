@@ -33,7 +33,7 @@ common matrix on the shared bond realizing both. The middle block is removed by
 `resonate_invert_right_endpoint` and `resonate_invert_left_endpoint`; the two
 extracted matrices are reconciled by `resonate_endpoint_coeff_reconcile`.
 The coefficient-level endpoint realization lemmas are separated into
-`TNLean.PEPS.InsertionCoefficientRealization`.
+`TNLean.PEPS.FundamentalTheorem.Injective.InsertionCoefficientRealization`.
 -/
 
 open ManyBody (Edge)

@@ -9,7 +9,7 @@ import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 /-!
 # The general union lemma: the blue-side fiber-collapse factorization
 
-This file continues `TNLean.PEPS.RegionBlock.UnionInjectivityGeneral` with the
+This file continues `TNLean.PEPS.Injectivity.Region.DisjointUnionSetup` with the
 blue-side fiber-collapse factorization over a bare `ThreeBlockGeometry`: the pointwise
 capstone
 `regionInteriorBondProd_smul_regionBlockedWeight_complPhysical_blue`, which the

@@ -22,7 +22,7 @@ assumed, and no existence theorem for the complementary loops is asserted.
 
 **Scope restriction (simple torus graph):** The torus statements use width and
 height at least three. The complementary replacement loops are constructed
-separately, in `TNLean.PEPS.TorusComplementPathReplacement`; see
+separately, in `TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement`; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 ## References

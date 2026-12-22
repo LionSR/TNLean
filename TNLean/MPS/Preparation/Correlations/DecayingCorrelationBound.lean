@@ -29,7 +29,7 @@ The limit correlator is then an exponential sum with at most two unimodular
 frequencies, and the Vandermonde window estimate bounds it below at one of any
 `K` consecutive separations. The finite-size corrections are controlled by
 Gelfand's formula for `E_A - P`, whose spectral radius is `|λ₂|`, in
-`TNLean.MPS.Preparation.CorrelatorFiniteSize`.
+`TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize`.
 
 ## Main declarations
 

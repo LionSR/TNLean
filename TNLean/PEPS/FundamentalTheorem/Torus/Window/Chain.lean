@@ -11,8 +11,8 @@ import TNLean.PEPS.FundamentalTheorem.Torus.Window.DeformedWindow
 The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 (arXiv:1804.04964, the corollary at lines 2297--2318 of
 `Papers/1804.04964/paper_normal.tex`) chains the consecutive-window comparisons of
-`TNLean/PEPS/TorusDeformedWindow.lean` across the staircase patch around a lattice
-edge, then strips the patch down to the two end windows by completing and inverting
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/DeformedWindow.lean` across the staircase patch around
+a lattice edge, then strips the patch down to the two end windows by completing and inverting
 the corner block.  This file is the geometry of that chaining and stripping, scoped
 in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Steps 2--3.
 
@@ -26,8 +26,8 @@ runs through `L + K` windows: `L + 1` horizontal slides across the edge followed
 * the left/last window `W_{L+K-1} = [a, a + L) × [b, b + K)` and
 * the right/first window `W_0 = [a + L, a + 2L) × [b + K - 1, b + 2K - 1)`,
 
-the diagonally offset pair of `TNLean/PEPS/TorusWindowRegion.lean`.  The patch
-`P = ⋃_j W_j` is the union of the full horizontal band
+the diagonally offset pair of `TNLean/PEPS/FundamentalTheorem/Torus/Window/WindowRegion.lean`.  The
+patch `P = ⋃_j W_j` is the union of the full horizontal band
 `[a, a + 2L) × [b + K - 1, b + 2K - 1)` (the `2L × K` rectangle the horizontal
 slides sweep) and the left vertical band `[a, a + L) × [b, b + 2K - 1)` (the
 `L × (2K - 1)` rectangle the vertical descents sweep).  The difference

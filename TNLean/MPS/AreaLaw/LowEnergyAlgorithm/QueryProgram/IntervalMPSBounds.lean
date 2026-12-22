@@ -24,7 +24,7 @@ low-density merge-tree and Step 3 refinement algorithm (ALVV, arXiv:1602.08828v2
 - collective interval trimming (`isIntervalOpenMPS_of_isIntervalSpanWithRankBound`),
 - adjacent interval tensor merge (`isIntervalOpenMPS_adjacentIntervalMerge`),
 - canonical range sampling (`canonicalIntervalRangeSample_le`),
-- word-family MPO products and application (`isIntervalOpenMPO_mul`,
+- word-family MPO products and application (`IsIntervalOpenMPO.mul`,
   `isIntervalOpenMPS_iSup_wordFamily`), and
 - full-chain affine filter application (`isIntervalOpenMPS_fullInterval_iff`,
   `isIntervalOpenMPS_fullIntervalFilter`).

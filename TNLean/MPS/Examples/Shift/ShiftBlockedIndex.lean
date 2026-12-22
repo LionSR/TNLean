@@ -44,7 +44,7 @@ nearest-neighbour gates. None of these is proved here.
 
 **Scope restriction (specified tensors):** This module computes source-index
 values of the displayed tensors. The public, blocking-independent index values
-are proved in `TNLean.MPS.MPU.Examples.ShiftPublicIndex`, resolving
+are proved in `TNLean.MPS.Examples.Shift.ShiftPublicIndex`, resolving
 `docs/paper-gaps/mpu_shift_specified_tensor_index_scope.tex`.
 
 ## Main results

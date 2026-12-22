@@ -9,12 +9,12 @@ import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 /-!
 # The renormalization fixed-point maps for the rescaling-stable example
 
-This file continues `TNLean.MPS.MPDO.RescalingStableLengthDependentRFP`,
+This file continues `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP`,
 constructing the two trace-preserving completely positive maps of
 Definition 4.1 (`MPOTensor.IsRFPViaTS`) for the explicit MPO tensor `R` of
 that file, and concludes that `R` satisfies `IsRFPViaTS`.
 
-`IsRFPViaTS M` (`TNLean/MPS/MPDO/RFPViaTS.lean`) does not presuppose the
+`IsRFPViaTS M` (`TNLean/MPS/Operator/DensityOperator/RFPViaTS.lean`) does not presuppose the
 source's canonical-form hypothesis: it is the bare existence of
 trace-preserving completely positive maps `S`, `T` on the physical indices
 with `S[physClose2 M X] = physClose1 M X` and `T[physClose1 M X] = physClose2

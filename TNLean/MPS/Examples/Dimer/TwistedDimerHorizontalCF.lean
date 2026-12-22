@@ -16,7 +16,7 @@ import TNLean.MPS.CanonicalForm.PhysicalReindex
 # The horizontal canonical form of the twisted quantum dimer
 
 **Scope: one-site literal canonical form.** The doubled-index tensor of the
-$\mathbb Z_2$-twisted quantum dimer `T` of `TNLean.MPS.MPDO.TwistedDimer` (a
+$\mathbb Z_2$-twisted quantum dimer `T` of `TNLean.MPS.Examples.Dimer.TwistedDimer` (a
 project example, not a tensor stated in the source) is written in the literal
 canonical form of arXiv:1606.00608, Section 2.3, lines 214--245 and eq.
 `II_CF1`. The two retained normal tensors are the displayed horizontal blocks
@@ -28,7 +28,7 @@ $(p, p')$.
 
 Only the one-site statement is made here. Blocking, the resulting BNT sector
 presentation, and non-simplicity of the tensor are treated in
-`TNLean.MPS.MPDO.TwistedDimerNotSimple`.
+`TNLean.MPS.Examples.Dimer.TwistedDimerNotSimple`.
 
 ## Main results
 

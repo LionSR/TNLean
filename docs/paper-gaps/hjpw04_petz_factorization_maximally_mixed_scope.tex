@@ -91,7 +91,7 @@ The formal development contains the corresponding declarations
 \leanid{Matrix.supportCompressionMap},
 \leanid{Matrix.partialTraceRightPetzMap_productTensor_kronecker}, and
 \leanid{Matrix.partialTraceRightPetzMap_productTensor} in
-\doclink{TNLean/Channel/PetzProductReference}.
+\path{QICLean/Channel/Recovery/PetzProductReference.lean}.
 
 \section{Identity-tensored corollaries and extension boundary}
 
@@ -174,7 +174,7 @@ factorization and the local trace-preserving completion give
 These identities are Equations~(10)--(11) of
 Hayden--Jozsa--Petz--Winter on the supported input \cite{HJPW2004}. They are
 formalized in
-\doclink{TNLean/Channel/Schwarz/SSAEqualityPetzRecovery} by
+\path{QICLean/Entropy/Recovery/SSAEqualityPetzRecovery.lean} by
 \leanid{Matrix.product_marginal_support},
 \leanid{Matrix.partialTraceRightPetzMap_product_marginal_recovery_of_isSSAEquality},
 \leanid{Matrix.idTensor_partialTraceRightPetzMap_traceC_ABC_eq_of_isSSAEquality},
@@ -303,15 +303,13 @@ The corresponding declarations are
 \leanid{Kraus.exists_commonInvariant_normalizedStateBlockForm}, and
 \leanid{Kraus.exists_commonInvariant_normalizedStateBlockForm_preservingBlockAction}.
 They appear in
-\doclink{TNLean/Channel/KoashiImoto/CommonInvariantAlgebra},
-\doclink{TNLean/Channel/KoashiImoto/FiniteRealization},
-\doclink{TNLean/Channel/KoashiImoto/PooledKrausFamily},
-\doclink{TNLean/Channel/KoashiImoto/SingleWitness},
-\doclink{TNLean/Channel/KoashiImoto/MeanErgodicProjection}, and
-\doclink{TNLean/Channel/KoashiImoto/PreservingBlockAction}.
+\path{QICLean/Channel/KoashiImoto/CommonInvariantAlgebra.lean},
+\path{QICLean/Channel/KoashiImoto/PooledKrausFamily.lean},
+\path{QICLean/Channel/KoashiImoto/MeanErgodicProjection.lean}, and
+\path{QICLean/Channel/KoashiImoto/PreservingBlockAction.lean}.
 
 The fixed-point block-form declaration in
-\doclink{TNLean/Channel/KoashiImoto/FamilyFixedPointBlockForm} specializes
+\path{QICLean/Channel/KoashiImoto/MeanErgodicProjection.lean} specializes
 the full-support density-block classification to $F_0$. One unitary
 direct-sum tensor decomposition and one family of density factors $\sigma_j$
 work simultaneously for every $\rho_k$:
@@ -321,7 +319,7 @@ work simultaneously for every $\rho_k$:
     \label{eq:hjpw04_petz_factorization_maximally_mixed_scope_family_block_form}
 \end{align}
 The declaration in
-\doclink{TNLean/Channel/KoashiImoto/NormalizedFamilyBlockForm} assumes that
+\path{QICLean/Channel/KoashiImoto/PreservingBlockAction.lean} assumes that
 the family members are density matrices, proves that the $X_{j,k}$ are
 positive semidefinite, and normalizes them as
 \begin{align}

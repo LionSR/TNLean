@@ -15,14 +15,15 @@ extraction (Step 4): the two end windows of the overlapping-window chain around 
 edge are diagonally offset `L × K` rectangles whose column ranges are disjoint and whose row
 ranges meet only at one row, so the *only* lattice edge joining them is the distinguished edge
 `e`.  The open-boundary end-pair equality `staircasePair_insert_eq_open` of
-`TNLean/PEPS/TorusWindowChain6.lean` is therefore a pairing of two injective tensors across the
-single bond `e`, the geometry that makes the extracted bond operator live on one edge.
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/StaircaseChaining.lean` is therefore a pairing of two
+injective tensors across the single bond `e`, the geometry that makes the extracted bond operator
+live on one edge.
 
 This file lifts the single-crossing characterization `isCrossingEdge_horizontalStaircase` of
-`TNLean/PEPS/TorusWindowRegion.lean` from the abstract coordinate rectangles to the actual end
-windows of the staircase family — `horizontalStaircaseLeftWindow` (the last window
-`W_{L+K-1}`) and `horizontalStaircaseRightWindow` (the first window `W_0`) — and records the
-two boundary facts the extraction rests on:
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/WindowRegion.lean` from the abstract coordinate
+rectangles to the actual end windows of the staircase family — `horizontalStaircaseLeftWindow` (the
+last window `W_{L+K-1}`) and `horizontalStaircaseRightWindow` (the first window `W_0`) — and records
+the two boundary facts the extraction rests on:
 
 * the distinguished edge `e = horizontalStaircaseReferenceEdge` is the unique crossing edge
   between the two end windows (`isCrossingEdge_horizontalStaircaseEndWindows`), hence a boundary
@@ -94,8 +95,9 @@ For a staircase corner `s = ((a : ZMod width), (b : ZMod height))` with `1 ≤ a
 no-wraparound bounds `a + 2 * L ≤ width`, `b + 2 * K - 1 ≤ height`, the only lattice edge
 joining the left end window `horizontalStaircaseLeftWindow` and the right end window
 `horizontalStaircaseRightWindow` is the reference edge `horizontalStaircaseReferenceEdge`.  This
-is `isCrossingEdge_horizontalStaircase` of `TNLean/PEPS/TorusWindowRegion.lean` read on the
-actual end windows: the two `torusArcRectangle` windows are the lemma's coordinate rectangles
+is `isCrossingEdge_horizontalStaircase` of
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/WindowRegion.lean` read on the actual end windows: the
+two `torusArcRectangle` windows are the lemma's coordinate rectangles
 (`torusArcRectangle_eq_torusContiguousRectangle`), and the reference edge is the lemma's
 distinguished edge.
 

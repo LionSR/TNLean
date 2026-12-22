@@ -17,8 +17,8 @@ the remaining physical-to-virtual step: one must show that the physical operator
 obtained from an inserted boundary-edge matrix for `A`, when carried across
 `SameState`, is again a one-edge matrix insertion for `B`.
 
-The development mirrors `TNLean.PEPS.InsertionAlgebra` piece by piece, with the
-single in-region endpoint vertex `v` playing the role of the edge's right
+The development mirrors `TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra` piece by piece,
+with the single in-region endpoint vertex `v` playing the role of the edge's right
 endpoint:
 
 * `regionBoundaryEdgeInVertex` is the in-region endpoint of a boundary edge; the

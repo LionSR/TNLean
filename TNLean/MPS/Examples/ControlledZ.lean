@@ -52,8 +52,8 @@ restriction recorded in `docs/paper-gaps/fbc25_controlled_z_split_index_class_sc
   arXiv:1703.09188, definition `defnrl`.
 * `MPOTensor.mpo_apply_eq_prod_of_forced_bond` (monomial periodic operators): the diagonal
   entries of the next-nearest-neighbour operator on every ring.
-* `MPOTensor.GroupFamily.IsNormalRepresentation.isTrivialGaugeClass_omega_of_invariant` and
-  `MPOTensor.GroupFamily.FusionData.isTrivialGaugeClass_omega_iff` (anomaly obstruction): the
+* `MPOTensor.GroupFamily.IsNormalRepresentation.isMulCoboundary₃_omega_of_invariant` and
+  `MPOTensor.GroupFamily.FusionData.isMulCoboundary₃_omega_iff` (anomaly obstruction): the
   invariant product state `|0 ⋯ 0⟩` makes the anomaly class of `{1, U}` vanish;
   arXiv:2502.20257, line 1545.
 * `MPSTensor.isNormal_of_forced_column` (normality from a forced bond): the displayed state

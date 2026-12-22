@@ -20,7 +20,7 @@ argument establishing saturation of the area law in arXiv:1606.00608,
 Appendix C, lines 1333--1341.
 
 The required local-channel data-processing inequality is proved in
-`TNLean.Entropy.MutualInformationDataProcessing`. The remaining steps in the
+`QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing`. The remaining steps in the
 source argument are recorded in
 `docs/paper-gaps/cpsv16_rfp_sal_data_processing.tex`.
 

@@ -37,7 +37,7 @@ and at least \(-\tfrac{2N}3\). For \(N\ge3\) the eigenspace for \(-\tfrac{2N}3\)
 spanned by the periodic AKLT vector: the AKLT state is the unique ground state of
 \(H\), the source's claim, and its ground energy \(-\tfrac{2N}3\) is derived here.
 The physical labelling \(0,1,2\leftrightarrow m=0,+1,-1\) is the convention fixed
-in `TNLean.MPS.Examples.SpinOne`.
+in `TNLean.MPS.Examples.Spin.SpinOne`.
 
 **Scope restriction (periodic chains, \(N\ge3\)):** the source fixes no boundary
 condition or chain length; the ground-state theorems here are proved on periodic

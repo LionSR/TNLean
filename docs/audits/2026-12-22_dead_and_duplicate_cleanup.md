@@ -5,13 +5,19 @@
 
 ## Summary
 
-- 51 declarations with no reference in the library, the blueprint or the documentation were
+- 52 declarations with no reference in the library, the blueprint or the documentation were
   deleted. None is cited by a `\lean{}` tag.
 - 67 copies of a helper were merged into one shared declaration each.
 - Unused local facts, deprecated names, numeric projections and long lines flagged by the
   linters were fixed.
 - Every proof longer than 200 lines of code was split into private lemmas.
-- Net change in Lean sources: 790 files, +14,976/−15,360 lines, a reduction of 384.
+- The one-dimensional area-law comparator (`verification/area-law/`), whose solution imported a
+  module that no longer exists, builds again, and the comparator accepts it.
+- `Archive/BlockingPeriodicityCFII2.lean` imported a module that no longer exists and used former
+  names of two QICLean definitions; it compiles again, as do the other three archive modules.
+- Comments and notes were brought into line with the present modules; see the section on stale
+  references.
+- Net change in Lean sources: 984 files, +16,072/−16,599 lines, a reduction of 527.
 
 ## Weakened hypotheses
 
@@ -35,6 +41,7 @@ pass through them.
 | File | Removed |
 |------|---------|
 | `Algebra/ComplexOfInt.lean` | `complexOfInt_add` |
+| `Archive/BlockingPeriodicityCFII2.lean` | `unitalize_adjoint_fixedPoint_of_TP` |
 | `MPS/AreaLaw/GroundStateAlgorithm/QueryProgram/Query.lean` | `countQueries_unionOver` |
 | `MPS/AreaLaw/GroundStateAlgorithm/RationalTensor/RationalViableFamilies.lean` | `viableMPSData`, `rationalViableMPSData` |
 | `MPS/AreaLaw/LowEnergyAlgorithm/MPO/PingPongWordAlgebra.lean` | `coneMatrixReal_det`, `coneMat_posSemidef` |
@@ -123,6 +130,27 @@ A name on the left may be a Mathlib or QICLean declaration.
 | `toBlockActionData_actV` | `toUnitBlock_actV` (`AnomalyObstruction`) |
 | `toBlockActionData_fuseV` | `toUnitBlock_fuseV` (`AnomalyObstruction`) |
 | `uncleTracePair` | `uncleTraceRight` (`UncleBoundaryIntersection`) |
+
+## Stale references
+
+About 650 mentions of files and modules that had been moved, merged or renamed, in docstrings,
+paper-gap notes and guides, now name the present module, in TNLean or in QICLean; where the text
+also names a declaration, that declaration is in the module named. Some 20 docstrings named a
+theorem under a former name and were corrected. Historical records were left as they are: the
+audits, the tactic ledger, the reorganization plans and the credit table of `README.md`.
+
+Passages whose content was out of date were rewritten or removed:
+
+- `CommonBlockedCyclicSectorConstruction.lean` listed as open the comparison of two arbitrary
+  tensors, which is `fundamentalTheorem_equal_afterBlocking_unconditional`.
+- Four modules on the PEPS Fundamental Theorem described the per-edge gauge of a blocked region
+  as not yet formalized; it is `exists_regionEdgeGauge_of_blockingData`.
+- `VerticalMapTransport.lean` described as missing a composition made in
+  `VerticalSectorCoordinates.lean`.
+- `IrreducibleDecomposition.lean`, `TPGauge.lean`, `FiniteLength.lean`,
+  `IntersectionProperty.lean` and `WrappingWindow.lean` each described results on quantum
+  Wielandt theory as inputs, although the proofs do not use them. One of the descriptions was
+  false: strong irreducibility does not imply injectivity at length one.
 
 ## Kept although unused
 

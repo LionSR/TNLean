@@ -846,7 +846,7 @@ lets equality of total MPVs determine the scalar coefficients after the basis
 blocks have been matched, even when the two decompositions use different bases.
 
 This definition lives in the shared infrastructure layer so that
-canonical-form modules (e.g. `TNLean.MPS.CanonicalForm.PhaseClassSectorData`)
+canonical-form modules (e.g. `TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData`)
 can certify the predicate without importing the FT-side coefficient comparison
 theorems that historically hosted it. -/
 def HasBNTSectorData [Fintype α] (P : SectorDecomposition α) : Prop :=

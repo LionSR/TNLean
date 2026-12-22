@@ -9,8 +9,8 @@ import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 /-!
 # The three-region merge collapse for the normal PEPS theorem
 
-The coarse state sum of `TNLean.PEPS.RegionBlock.CoarseThreeSite4` is reindexed, by
-the bond models, as a sum over triples of global virtual configurations agreeing on
+The coarse state sum of `TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.FiberCollapse` is
+reindexed, by the bond models, as a sum over triples of global virtual configurations agreeing on
 the crossing edges of the product of the three regions' vertex products
 (`threeRegionSum_eq_agreeingTripleSum`). This file collapses that triple sum to a
 constant times the original closed-state coefficient.

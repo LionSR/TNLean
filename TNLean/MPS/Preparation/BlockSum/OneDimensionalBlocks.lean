@@ -17,8 +17,8 @@ extension to non-normal tensors") write a tensor as `Aⁱ = ⊕ⱼ diag(μ_{j,1}
 the thermodynamic limit", with `|μ_{j,k}| ≤ 1` and at least one `|μ_{j,k}| = 1`. This file
 collects the facts needed to check these hypotheses for a canonical form whose blocks have bond
 dimension one, as in the two counterexamples to Lemma 1'(ii)
-(`TNLean.MPS.Preparation.RepeatedBlockCounterexample`,
-`TNLean.MPS.Preparation.OverlappingBlockCounterexample`).
+(`TNLean.MPS.Preparation.BlockSum.RepeatedBlockCounterexample`,
+`TNLean.MPS.Preparation.BlockSum.OverlappingBlockCounterexample`).
 
 A one-dimensional block `(a_i)` in the gauge `∑ᵢ |aᵢ|² = 1` of eq. `eq:Ek_decomp` has the identity
 as transfer map. It is therefore a normal tensor (`isNormalTensor_of_dim_one`), left-canonical

@@ -36,7 +36,7 @@ the two pairs `(x, y)` and `(xy, y)` carry the weight `-1` and are conjugate to 
 Each block is a one-slot compression datum with `z = 0`, whose remainder vanishes; its word
 traces reproduce the fusion rule `U_g U_h = λ(g,h)^L U_{gh}` at the level of traces. The
 operator-level fusion rules are derived in
-`TNLean.MPS.Examples.AnomalousCondensation.AnomalousCondensationZ2Z2Defect`.
+`TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Defect`.
 
 ## Choice of explicit pair data
 

@@ -15,7 +15,7 @@ Knabe, spectator-transport, and singlet-Hamiltonian developments that use them.
 
 ## References
 
-See `TNLean.MPS.ParentHamiltonian.CyclicWindow` for the cyclic window convention.
+See `TNLean.MPS.Tensor.GroundSpace.CyclicWindow` for the cyclic window convention.
 -/
 
 namespace MPSTensor

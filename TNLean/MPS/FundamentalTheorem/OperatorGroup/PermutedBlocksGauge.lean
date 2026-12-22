@@ -12,11 +12,12 @@ import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 # Gauge law of the L-symbols of permuted blocks and the stabilizer form
 
 Let `g ↦ O_g` be a group of matrix product operators with normal tensors and let `x ↦ A_x` be
-normal blocks permuted by it, as in `TNLean.MPS.Symmetry.MPOSymmetry.PermutedBlocks`. Fusion
-tensors `F^<_{g,h} = V_{g,h}`, `F^>_{g,h} = W_{g,h}` and action tensors `A^Γ_{g,x} = V_{g,x}`,
-`A^{refΓ}_{g,x} = W_{g,x}` carry the scalar gauge freedoms of arXiv:2502.20257,
-`eq:scalar_fus_ten` (`main.tex` lines 1500--1504) and `eq:scalar_act_ten` (lines 1871--1873):
-the right tensors are multiplied by `β_{g,h}` and `γ_{g,x}` and the left ones by their inverses.
+normal blocks permuted by it, as in `TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks`.
+Fusion tensors `F^<_{g,h} = V_{g,h}`, `F^>_{g,h} = W_{g,h}` and action tensors
+`A^Γ_{g,x} = V_{g,x}`, `A^{refΓ}_{g,x} = W_{g,x}` carry the scalar gauge freedoms of
+arXiv:2502.20257, `eq:scalar_fus_ten` (`main.tex` lines 1500--1504) and `eq:scalar_act_ten` (lines
+1871--1873): the right tensors are multiplied by `β_{g,h}` and `γ_{g,x}` and the left ones by their
+inverses.
 
 Two choices of fusion and of action tensors are compared against long words by nonzero
 scalars `β_{g,h}` and `γ_{g,x}`, and the L-symbols of the two choices satisfy the gauge law

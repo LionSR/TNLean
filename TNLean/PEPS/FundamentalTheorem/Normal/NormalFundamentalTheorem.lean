@@ -129,9 +129,10 @@ The general normal theorem of arXiv:1804.04964, Section 3 (theorem labelled
 injectivity: blocking into three injective regions around every edge and
 comparing one-site-different injective regions with injective complements. The
 per-edge gauge in that setting comes from applying the source insertion-algebra
-isomorphism (`lem:inj_isomorph`) to the *blocked-region* three-site chain, which
-requires a region-level Skolem--Noether step that is not yet formalized
-(remaining obligation 4 of `docs/paper-gaps/peps_normal_ft_section3_route.tex`).
+isomorphism (`lem:inj_isomorph`) to the *blocked-region* three-site chain; it is
+`exists_regionEdgeGauge_of_blockingData`, and the general theorem is
+`fundamentalTheorem_normalPEPS` (see
+`docs/paper-gaps/peps_normal_ft_section3_route.tex`).
 
 The statement below records the vertex-injective specialization. When the two
 tensors are already vertex injective, the injective Fundamental Theorem

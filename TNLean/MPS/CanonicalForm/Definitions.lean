@@ -52,7 +52,7 @@ CPSV16's clause "the associated CPM has a unique eigenvalue of magnitude
 equal to its spectral radius which is equal to one" has two parts.  The field
 `spectral_radius_one` records the spectral-radius normalization, while
 `primitive_transfer` uses `_root_.IsPrimitive`
-(`TNLean.Channel.Peripheral.Spectrum`) to state that the only eigenvalue on
+(`QICLean.Channel.Peripheral.Spectrum.Spectrum`) to state that the only eigenvalue on
 the unit circle is `1`.  Together they give the paper's peripheral-spectrum
 condition (cf. `MPDO-22-12-17-2.tex:231`, the block-then-renormalize paragraph
 immediately preceding Definition NT).

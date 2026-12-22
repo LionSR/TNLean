@@ -9,22 +9,25 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.OutRegionEndpoint
 # Region physical-to-virtual recovery: the region resonate identity and endpoint pin
 
 This file assembles the two endpoint readings of the region-inserted coefficient
-(the in-region endpoint reading of `TNLean.PEPS.RegionBlock.Recovery2` and the
-out-of-region endpoint reading of `TNLean.PEPS.RegionBlock.RecoveryOutRegionEndpoint`) into the
+(the in-region endpoint reading of
+`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.RegionTransferMatrix` and the out-of-region
+endpoint reading of `TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.OutRegionEndpoint`) into
+the
 **region resonate identity**: the two endpoint operators built from the first
 tensor `A`, applied to the *second* tensor `B`'s closed state vectors, agree at the
 endpoint physical legs. This is the region analogue of the resonate identity
 `hEqB` that `edgeRightInsertionOp_realizes_edgeTransferMatrix`
-(`TNLean.PEPS.InsertionAlgebra`) derives at the edge level and feeds into
-`physical_to_virtual_insertion` (`TNLean.PEPS.InsertionRealization`).
+(`TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra`) derives at the edge level and feeds
+into `physical_to_virtual_insertion`
+(`TNLean.PEPS.FundamentalTheorem.Injective.InsertionRealization`).
 
 Both endpoint readings collapse, across `SameState`, to the same
 `SameState`-invariant closed-state realization sum
-(`regionInsertionOp_regionStateVec_pin`, `TNLean.PEPS.RegionBlock.Recovery3`), so
-the two readings agree. The in-region endpoint operator carries `M` through the
-in-region endpoint `v`; the out-of-region endpoint operator carries `M` through
-the out-of-region endpoint `vout`, which is the in-region endpoint of `f` viewed as
-a boundary edge of the set complement `univ \ R`
+(`regionInsertionOp_regionStateVec_pin`,
+`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.SpanningStep`), so the two readings agree.
+The in-region endpoint operator carries `M` through the in-region endpoint `v`; the out-of-region
+endpoint operator carries `M` through the out-of-region endpoint `vout`, which is the in-region
+endpoint of `f` viewed as a boundary edge of the set complement `univ \ R`
 (`regionBoundaryEdgeInVertex_compl_eq_outVertex`).
 
 ## References
@@ -51,8 +54,9 @@ The in-region endpoint pin `regionInsertionOp_regionStateVec_pin` applied to the
 set complement `univ \ R` of `R`, with the inserted matrix transposed and the
 region/complement physical arguments exchanged, recovers the first tensor's
 region-inserted coefficient through the out-of-region endpoint `vout`. The cast
-identity `regionInsertedCoeff_eq_compl` (`TNLean.PEPS.RegionBlock.RecoveryOutRegionEndpoint`) turns
-the complement-side coefficient back into the original region-inserted coefficient. -/
+identity `regionInsertedCoeff_eq_compl`
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.OutRegionEndpoint`) turns the
+complement-side coefficient back into the original region-inserted coefficient. -/
 
 /-- **The out-of-region-endpoint pin.** The out-of-region endpoint operator of the
 first tensor from `M`, applied to the *second* tensor's closed state vector on the

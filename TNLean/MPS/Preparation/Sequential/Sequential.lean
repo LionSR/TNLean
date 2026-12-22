@@ -75,9 +75,9 @@ representation. Documented in
 
 The deterministic transition scheme (scheme 3, a fixed interaction), stated for
 sites `ℂ^d` with a tag qudit and containing the source's `d = 2` case, is in
-`TNLean.MPS.Preparation.SequentialTransition`, and the theorem on sequential
+`TNLean.MPS.Preparation.Sequential.SequentialTransition`, and the theorem on sequential
 generation without ancilla (lines 1580--1616) is in
-`TNLean.MPS.Preparation.SequentialNoAncilla`.
+`TNLean.MPS.Preparation.Sequential.SequentialNoAncilla`.
 
 ## References
 

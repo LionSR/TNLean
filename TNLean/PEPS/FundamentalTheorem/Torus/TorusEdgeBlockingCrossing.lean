@@ -12,8 +12,8 @@ import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
 
 The coarse three-site route discharges the per-edge gauge from the single-crossing hypothesis
 `∀ g, IsCrossingEdge A red blue g ↔ g = e`.  This file proves that hypothesis for the horizontal
-and vertical edge blockings of `TNLean/PEPS/TorusEdgeBlockingRegion.lean`, where the red and blue
-blocks meet only along the distinguished edge.
+and vertical edge blockings of `TNLean/PEPS/Graph/Torus/TorusEdgeBlockingRegion.lean`, where the red
+and blue blocks meet only along the distinguished edge.
 
 The discrete-torus subtlety over the open lattice is the cyclic adjacency: a horizontal step
 `v.1 + 1 = w.1` is read in `ZMod width`.  Inside the bounding window of the blocking a cyclic step

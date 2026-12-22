@@ -16,7 +16,7 @@ error of the approximating state of eq. (S7) for a tensor
 `Aⁱ = ⊕ⱼ diag(μ_{j,1}, …, μ_{j,m_j}) ⊗ A_jⁱ` that is not normal by
 `ε = O((N/q) e^{-γ q/ξ_diag})`, with no factor depending on the weights. This file proves the bound
 `ε ≤ C y e^{C y}`, `y = M e^{-γ q/ξ}`, for the corrected approximating state
-`V^{⊗M} ∑ⱼ αⱼ L_j^{⊗M} |Ω_j⟩` (`TNLean.MPS.Preparation.RepeatedBlockSum`) of blocks with
+`V^{⊗M} ∑ⱼ αⱼ L_j^{⊗M} |Ω_j⟩` (`TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum`) of blocks with
 multiplicities whose `q`-site states may overlap, with `C` independent of the weights, for all
 nonzero complex weights (`exists_approximationError_le_repeatedOverlappingBlockSum`). The sums
 `βⱼ = ∑ₖ μ_{j,k}^N` may cancel and `b = ∑ⱼ |βⱼ|²` may be arbitrarily small.
@@ -84,14 +84,13 @@ Malz, Styliaris, Wei, and Cirac (arXiv:2307.01696, Supplemental Material, Lemma 
 error of the approximating state of eq. (S7) for a tensor
 `Aⁱ = ⊕ⱼ diag(μ_{j,1}, …, μ_{j,m_j}) ⊗ A_jⁱ` that is not normal. For `m_j ≥ 2` the fixed-point
 state of eq. (S7) is replaced by the corrected state `∑ⱼ αⱼ L_j^{⊗M} |Ω_j⟩`
-(`TNLean.MPS.Preparation.RepeatedBlockSum`). This file proves the two steps of the error bound
-that hold for any blocks, whether or not their `q`-site states overlap: after `V^{⊗M}` the overlap
-of the corrected state with the target is `∑ⱼ conj(αⱼ) zⱼ` with `zⱼ = ⟨Ω_j|φ_M(L_jᴴ P)⟩`
+(`TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum`). This file proves the two steps of the error
+bound that hold for any blocks, whether or not their `q`-site states overlap: after `V^{⊗M}` the
+overlap of the corrected state with the target is `∑ⱼ conj(αⱼ) zⱼ` with `zⱼ = ⟨Ω_j|φ_M(L_jᴴ P)⟩`
 (`sum_star_copyApproxVector_mul_mpv`), and `V^{⊗M}` does not increase norms while the states
 `L_j^{⊗M} |Ω_j⟩` are orthonormal (`sum_norm_sq_copyApproxVector_le`), so normalizing the
 approximating state can only increase the overlap. The error bound itself is
-`MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum`
-(`TNLean.MPS.Preparation.RepeatedOverlappingBlockWeights`).
+`MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum`, proved below.
 
 ### Main declarations
 
@@ -137,7 +136,7 @@ private theorem ofPhysicalMatrixLM_mul_polarPos {α : Type*} [Fintype α] {D' : 
 `P` is the positive part of the `q`-site blocked tensor, `L_jᴴ P` is read as a tensor whose
 physical leg is the pair of bond indices of block `j`, and `P_{σ_j}` is the fixed-point tensor of
 `σ_j` (arXiv:2307.01696, Supplemental Material, eq. (S7), corrected as in
-`TNLean.MPS.Preparation.RepeatedBlockSum`). -/
+`TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum`). -/
 theorem sum_star_copyApproxVector_mul_mpv (A : MPSTensor d D) (q M : ℕ) [NeZero M]
     (α : Fin b → ℂ) (L : (j : Fin b) → Matrix (Fin D × Fin D) (Fin (Dj j) × Fin (Dj j)) ℂ)
     (σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) :

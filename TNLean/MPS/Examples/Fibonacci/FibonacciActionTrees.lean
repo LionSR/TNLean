@@ -19,16 +19,17 @@ lines 459–490), with the biorthogonality relations `eq:orthoW` and `eq:orthoV`
 
 **Formalized here.** For the Fibonacci operator blocks `O_1`, `O_τ` of
 `Examples/Fibonacci.lean` and the pair of normal states `A = A_{x_1}`, `C = A_{x_τ}` of
-`Examples/FibonacciAction.lean`, explicit analysis and synthesis maps over the golden integers
-`ℤ[σ]` for all four products `O_a O_b` and all four actions `O_a · A_x`, and the proof that
-each is an exact biorthogonal decomposition, with multiplicities the Fibonacci structure
+`TNLean/MPS/Examples/Fibonacci/FibonacciAction.lean`, explicit analysis and synthesis maps over the
+golden integers `ℤ[σ]` for all four products `O_a O_b` and all four actions `O_a · A_x`, and the
+proof that each is an exact biorthogonal decomposition, with multiplicities the Fibonacci structure
 constants `N_{ab}^c = M_{a,x}^y`. Exactness is the statement that every letter of the product
 or action tensor is the sum of its blocks, with no remainder; it holds for this realization in
 exact arithmetic, including the unit action `1 · C`, which earlier files do not compress.
 
 **Local fix (provenance):** the operator blocks and the two states are those of
-`Examples/Fibonacci.lean` and `Examples/FibonacciAction.lean`, whose entries the source does
-not print; documented in `docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenance.tex`.
+`Examples/Fibonacci.lean` and `TNLean/MPS/Examples/Fibonacci/FibonacciAction.lean`, whose entries
+the source does not print; documented in
+`docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenance.tex`.
 
 ## Main definitions
 

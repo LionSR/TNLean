@@ -43,10 +43,10 @@ antisymmetry of \(Y\) supplies the relative sign \(-1/\sqrt{2}\) below.
 
 The tensor below is the bond-dimension-three contracted representative used in
 this example. The file proves its left-canonical equation, transfer-map value,
-non-injectivity, and non-normality. `TNLean.MPS.Examples.MajumdarGhoshDimer`
+non-injectivity, and non-normality. `TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer`
 proves that its periodic vector on every even ring is the sum of the two
 nearest-neighbour singlet coverings and treats the review's literal tensor;
-`TNLean.MPS.Examples.MajumdarGhoshHamiltonian` relates both to the
+`TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian` relates both to the
 Majumdar-Ghosh Hamiltonian. The source-notation gap is recorded in
 `docs/paper-gaps/rmp_majumdar_ghosh_tensor_gap.tex`.
 

@@ -26,7 +26,7 @@ no disjointness assumption.  Its finite iteration over a nonempty family,
 `regionBlockedTensorInjective_biUnion_overlap`, is the overlapping analogue of
 the disjoint iteration `regionBlockedTensorInjective_biUnion_disjoint`.
 
-The abstract region-injectivity framework of `TNLean.PEPS.InjectiveRegion`
+The abstract region-injectivity framework of `TNLean.PEPS.Graph.Region.InjectiveRegion`
 carries the displayed-region derivations parametrically over the union-closure
 hypothesis `RegionInjectivityUnionClosure`.  Here that hypothesis is discharged
 faithfully: the concrete region-injectivity predicate of a PEPS tensor with

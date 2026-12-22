@@ -32,7 +32,7 @@ is the hypothesis `PeriodicVectorYieldsCyclicProjector`; granted it, the
 vertically viewed tensor of a matrix product density operator has no
 nontrivial $p$-periodic vectors.  The invariant projector itself, together
 with its single-letter displacement, is constructed from the cyclic
-decomposition in `TNLean/MPS/MPDO/CyclicProjector.lean`.
+decomposition in `TNLean/MPS/MPDO/Vertical/CyclicProjector.lean`.
 
 ## Main definitions
 
@@ -313,7 +313,7 @@ invariance through the stacked-layers identity
 The projector, its word invariance, and its single-letter displacement are
 constructed unconditionally in
 `exists_displaced_invariant_projector_of_periodic_vector`
-(`TNLean/MPS/MPDO/CyclicProjector.lean`).  For a tensor in
+(`TNLean/MPS/MPDO/Vertical/CyclicProjector.lean`).  For a tensor in
 BNT-refined horizontal form, the direct theorem
 `hasNoPeriodicVectors_verticalTensor_of_horizontalCF` avoids this stronger
 all-length hypothesis by using one noncommuting length.

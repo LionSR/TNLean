@@ -306,8 +306,7 @@ normalized surface: it states irreducibility, left-canonical form, positive
 period, and peripheral spectrum equal to the \(p\)-th roots of unity.
 
 This is the trace-preserving companion of the source-facing unital theorem
-`pgvwc07_unital_stateVector_decomposition` in
-`TNLean.MPS.Periodic.UnitalStateVectorDecomposition`. The empty-word boundary
+`pgvwc07_unital_stateVector_decomposition` below. The empty-word boundary
 convention is recorded in `docs/paper-gaps/pgvwc07_periodic_decomposition_scope.tex`.
 
 Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 5, lines 849--880. -/
@@ -348,8 +347,7 @@ period, and peripheral spectrum equal to the \(p\)-th roots of unity.
 Only the fixed-length state-vector equality is asserted.
 
 This is the trace-preserving companion of the source-facing unital theorem
-`pgvwc07_unital_stateVector_decomposition` in
-`TNLean.MPS.Periodic.UnitalStateVectorDecomposition`. The empty-word boundary
+`pgvwc07_unital_stateVector_decomposition` below. The empty-word boundary
 convention is recorded in `docs/paper-gaps/pgvwc07_periodic_decomposition_scope.tex`.
 
 Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 5, lines 849--880. -/
@@ -385,8 +383,7 @@ component of the trace has zero contribution, and therefore the original
 fixed-length state vector is zero.
 
 This is the trace-preserving companion of the source-facing unital theorem
-`pgvwc07_unital_stateVector_decomposition` in
-`TNLean.MPS.Periodic.UnitalStateVectorDecomposition`. The empty-word boundary
+`pgvwc07_unital_stateVector_decomposition` below. The empty-word boundary
 convention is recorded in `docs/paper-gaps/pgvwc07_periodic_decomposition_scope.tex`.
 
 Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 5, lines 849--880. -/

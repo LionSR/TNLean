@@ -39,8 +39,8 @@ proves this argument in the following form:
   one labelled by the slots of a square window of blocks.
 
 The guides of the protocol are identified with relabelled similar images of finitely many
-templates in `TNLean.PEPS.Approximation.DyadicFootprintTemplates` (near a mark) and
-`TNLean.PEPS.Approximation.DyadicBlockFootprints` (direct repaintings and resizings).
+templates in `TNLean.PEPS.Approximation.Guides.DyadicFootprintTemplates` (near a mark) and
+`TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints` (direct repaintings and resizings).
 
 Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 

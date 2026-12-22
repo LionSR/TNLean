@@ -13,7 +13,7 @@ The proof of Proposition 11.2 fixes a stopping scale and a lower layer index
 above several "sufficiently large" thresholds (`10-geometry.tex`, lines
 756–774). The source never quantifies them. This module gives each one a
 closed form built from the power-ratio threshold of
-`TNLean.Algebra.ExplicitThresholds`, and proves the corresponding inequality
+`QICLean.Analysis.Real.ExplicitThresholds`, and proves the corresponding inequality
 above it.
 
 ## Main definitions
@@ -28,7 +28,7 @@ above it.
 
 The primary thresholds `primaryScaleLimitThreshold` and
 `primaryScannerScaleThreshold` live with the primary scanner scale in
-`TNLean.PEPS.AreaLaw.Geometry.PrimaryBirthTemplates`. The eventual statements
+`TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.PrimaryBirthTemplates`. The eventual statements
 `eventually_fine_clearance` and `eventually_beltReplacementScaleLimit` are
 derived from the explicit ones here.
 

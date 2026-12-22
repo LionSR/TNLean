@@ -10,13 +10,13 @@ import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 # The relaxed-triple merge collapse for the normal PEPS theorem
 
 The relaxed-triple reindexing `TNLean.PEPS.mCoupledThreeRegionSum_eq_relaxedTripleSum` of
-`TNLean.PEPS.RegionBlock.CoarseThreeSite7` writes the coarse edge-inserted coefficient at
-the `r-b` super-bond as a sum over triples of global virtual configurations agreeing away
-from the red-to-blue crossings, with the bond-model-conjugated matrix coupling the two
-red-to-blue crossing labels. This file collapses that sum to a constant times the
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.InsertedCoefficientDescentBundle` writes the
+coarse edge-inserted coefficient at the `r-b` super-bond as a sum over triples of global virtual
+configurations agreeing away from the red-to-blue crossings, with the bond-model-conjugated matrix
+coupling the two red-to-blue crossing labels. This file collapses that sum to a constant times the
 whole-bundle red inserted coefficient `TNLean.PEPS.redBundleInsertedCoeff` of
-`TNLean.PEPS.RegionBlock.CoarseThreeSite6`, the matrix-carrying analogue of the
-closed-state collapse `TNLean.PEPS.agreeingTripleSum_collapse`.
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.InsertedCoefficientDescent`, the
+matrix-carrying analogue of the closed-state collapse `TNLean.PEPS.agreeingTripleSum_collapse`.
 
 The collapse is two-sided: the red configuration merges into the red boundary index `μ` of
 the whole-bundle red inserted coefficient, while the blue and complement configurations

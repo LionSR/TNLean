@@ -18,8 +18,8 @@ supplies the remaining prerequisite for a `RegionInsertionTransfer` on `f` and
 the per-edge gauge in the normal PEPS Fundamental Theorem.
 
 The development is the region analogue of the edge-level transfer of
-`TNLean.PEPS.InsertionAlgebra` (built on the physical-to-virtual recovery
-`physical_to_virtual_insertion`). The single in-region endpoint vertex `v` plays
+`TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra` (built on the physical-to-virtual
+recovery `physical_to_virtual_insertion`). The single in-region endpoint vertex `v` plays
 the role of the edge's right endpoint, and the blocked-region weight of the rest
 of `R` plays the role of the open middle weight:
 
@@ -31,7 +31,7 @@ of `R` plays the role of the open middle weight:
 * `regionRealizationSum_eq_smul_stateRealizationSum` collapses the
   tensor-dependent realization sum to the bond-dimension product
   `regionInteriorBondProd` times a `SameState`-invariant closed-state realization
-  sum, via the identity-insertion formula of `TNLean.PEPS.RegionBlock.Recovery`.
+  sum, via the identity-insertion formula of `TNLean.PEPS.Tensor.Region.ConfigurationCalculus`.
 * `regionStateRealizationSum_sameState` transfers the closed-state realization
   sum across `SameState`.
 * `regionTransferMatrix` reads off the recovered matrix on the second tensor's

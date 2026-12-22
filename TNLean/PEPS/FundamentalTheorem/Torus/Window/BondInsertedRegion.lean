@@ -181,18 +181,18 @@ and normalization used in that construction: the deformed state of a bond-insert
 **window-independent** up to the window's interior-bond multiplicity.  Equality after complementary
 contraction is not itself a local physical realization.  The latter is the open-boundary theorem
 `staircaseVirtualOperationPhysicalOp_realizes` in
-`TNLean/PEPS/TorusWindowVirtualOperationFamily.lean`.
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/VirtualOperationFamily.lean`.
 
 ### The window-independence
 
 The region-to-edge identity `regionInsertedCoeff_eq_smul_edgeInsertedCoeff`
-(`TNLean/PEPS/RegionBlock/GaugeBridge.lean`) writes the region-inserted coefficient on a boundary
-edge `f` of a region `R` as the interior-bond product over `R` times the *region-independent*
-edge-inserted coefficient `edgeInsertedCoeff B f.1`, with the inserted matrix oriented by
-`regionEdgeOrient` (the identity when `f`'s left endpoint lies in `R`, the transpose otherwise).
-The edge-inserted coefficient mentions only the edge `f.1`, not the region, so two regions sharing
-`f` as a boundary edge produce the same edge-inserted coefficient.  The bond-inserted insert's
-assembled deformed state is exactly the region-inserted coefficient
+(`TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/InsertedCoefficientExpansion.lean`) writes
+the region-inserted coefficient on a boundary edge `f` of a region `R` as the interior-bond product
+over `R` times the *region-independent* edge-inserted coefficient `edgeInsertedCoeff B f.1`, with
+the inserted matrix oriented by `regionEdgeOrient` (the identity when `f`'s left endpoint lies in
+`R`, the transpose otherwise). The edge-inserted coefficient mentions only the edge `f.1`, not the
+region, so two regions sharing `f` as a boundary edge produce the same edge-inserted coefficient.
+The bond-inserted insert's assembled deformed state is exactly the region-inserted coefficient
 (`deformedRegionState_bondInsertedRegionInsert`), read off the global configuration through the
 restriction round-trip `assembleRegionσ_restrict`.  Cross-multiplying by the two interior-bond
 products cancels the region-dependent scalars and equates the two assembled deformed states.

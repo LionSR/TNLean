@@ -90,8 +90,8 @@ theorem regionBlockedTensorInjective_complement
 
 /-! ### Viewing edge blocking data as a bare three-block geometry
 
-The union lemma is proved once over a bare `ThreeBlockGeometry` (in
-`TNLean.PEPS.RegionBlock.UnionInjectivityGeneral2`). The
+The union lemma is proved once over a bare `ThreeBlockGeometry`, in
+`TNLean.PEPS.Injectivity.Region.DisjointUnion`. The
 `NormalEdgeBlockingData`-parametrized theorems of this file are reformulations
 that view the edge-centred red, blue, and complement blocks as that geometry
 via `NormalEdgeBlockingData.toThreeBlockGeometry`.

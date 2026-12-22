@@ -29,8 +29,6 @@ This file connects the generic projection-triangular word-trace theorem to
 This module provides the explicit two-block tensor constructor and the elementary
 matrix-evaluation lemmas used in the invariant-subspace decomposition theorem.
 
-The main decomposition theorem is in `TNLean.MPS.Structure.InvariantSubspaceDecomp`.
-
 ## Invariant subspace decomposition for MPS tensors
 
 This module formalizes the standard Wolf/Cirac/Verstraete canonical-form reduction step

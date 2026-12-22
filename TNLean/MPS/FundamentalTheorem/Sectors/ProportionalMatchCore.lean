@@ -414,7 +414,7 @@ shared construction `bijection_from_matches`.
 
 The coefficient identity of CPSV16 Appendix MPV proof, lines 1187–1188
 (Corollary substitution) lives in the companion module
-`SectorBNT/CoeffIdentity.lean`.
+`TNLean/MPS/FundamentalTheorem/Sectors/CoeffIdentity.lean`.
 
 ### Paper anchor
 

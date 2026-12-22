@@ -11,12 +11,12 @@ import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
 /-!
 # Coherent coarse blocking frames and the three-region merge collapse
 
-The coarse three-site tensor of `TNLean.PEPS.RegionBlock.CoarseThreeSite` records,
-for each coarse super-site, an *independent* equivalence `legEquiv` between the
-coarse virtual legs incident to that super-site and the region boundary
-configurations. That independence is harmless for the vertex injectivity and the
-coarse edge-inserted coefficient transfer, both of which read one super-site at a
-time. It is, however, not enough to glue the coarse state coefficient to the
+The coarse three-site tensor of
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoarseThreeSite` records, for each coarse
+super-site, an *independent* equivalence `legEquiv` between the coarse virtual legs incident to that
+super-site and the region boundary configurations. That independence is harmless for the vertex
+injectivity and the coarse edge-inserted coefficient transfer, both of which read one super-site at
+a time. It is, however, not enough to glue the coarse state coefficient to the
 original state coefficient: each coarse super-bond is incident to **two** coarse
 super-sites, so its value is read by both incident leg identifications, and the
 state gluing needs those two readings to land on the **same** original crossing-bond
@@ -56,7 +56,7 @@ state.
 
 The route fuses the blue and complement weights into the host weight over
 `univ \ red` and then applies the landed two-block collapse
-`stateCoeff_eq_regionComplement` of `TNLean.PEPS.RegionBlock.Recovery` for the red
+`stateCoeff_eq_regionComplement` of `TNLean.PEPS.Tensor.Region.ConfigurationCalculus` for the red
 region against its set complement. The constants are the interior bond products of
 the three regions, all positive under positive bond dimensions.
 
@@ -178,7 +178,7 @@ crossing configurations between the two incident regions, and the requirement th
 each super-site's leg identification factors through these shared bond models on its
 incident super-edges.
 
-The factoring fields `factor_red`, `factor_blue`, `factor_complement` say: reading a
+The factoring fields, from `factor_red` to `factor_compl_bc`, say: reading a
 boundary edge `g` of the region at super-site `v`, where `g` crosses to the partner
 region across an incident super-edge `f`, the region boundary configuration assigned
 by `legEquiv v legs` equals the bond model of `f` applied to the coarse leg
@@ -438,7 +438,7 @@ end IsPartition
 
 The red, blue, and complement regions of a partitioned coarse frame form a
 `ThreeBlockGeometry`, unlocking the landed three-block factorization machinery of
-`TNLean.PEPS.RegionBlock.UnionInjectivityGeneral` for the coarse merge collapse:
+`TNLean.PEPS.Injectivity.Region.DisjointUnionSetup` for the coarse merge collapse:
 the fused complement physical leg `ThreeBlockGeometry.complPhysical`, the host
 vertex-product split `ThreeBlockGeometry.prod_sdiff_red_eq_blue_mul_complement`,
 and the host weight as a blue/complement double-product sum. -/
@@ -446,7 +446,7 @@ and the host weight as a blue/complement double-product sum. -/
 /-- **The three-block geometry of a partitioned coarse frame.** The red, blue, and
 complement regions, with their pairwise disjointness and cover, packaged as a
 `ThreeBlockGeometry` so the landed three-block factorizations of
-`TNLean.PEPS.RegionBlock.UnionInjectivityGeneral` apply to the coarse blocking.
+`TNLean.PEPS.Injectivity.Region.DisjointUnionSetup` apply to the coarse blocking.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/

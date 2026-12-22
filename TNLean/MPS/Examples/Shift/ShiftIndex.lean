@@ -15,7 +15,7 @@ left-shift, identity, and three displayed shift-family tensors.
 
 **Scope restriction (specified tensors):** This module computes source-index
 values of the displayed tensors. The public, blocking-independent index values
-are proved in `TNLean.MPS.MPU.Examples.ShiftPublicIndex`, resolving
+are proved in `TNLean.MPS.Examples.Shift.ShiftPublicIndex`, resolving
 `docs/paper-gaps/mpu_shift_specified_tensor_index_scope.tex`.
 
 Source: arXiv:1703.09188, lines 2037--2041.

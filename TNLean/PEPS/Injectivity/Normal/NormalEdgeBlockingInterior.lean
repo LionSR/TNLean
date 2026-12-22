@@ -11,7 +11,7 @@ import TNLean.PEPS.Injectivity.Normal.NormalRectangleTiling
 
 This file is the every-edge finite-geometry construction of the square-lattice
 normal PEPS proof, with no rectangular-cover hypothesis.  The interior
-edge-complement injectivity lemmas of `TNLean.PEPS.NormalRectangleTiling`
+edge-complement injectivity lemmas of `TNLean.PEPS.Injectivity.Normal.NormalRectangleTiling`
 discharge the complementary-block injectivity directly, so the translated
 edge-blocking data are built unconditionally at every edge whose endpoint lies in
 the interior of a sufficiently large lattice.

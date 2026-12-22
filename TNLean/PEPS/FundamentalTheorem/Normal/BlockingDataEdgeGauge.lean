@@ -15,7 +15,7 @@ two such data through the coherent-frame interface
 `TNLean.PEPS.exists_regionEdgeGauge_of_coherentFrames`.
 
 The coherent-frame interface it feeds, and the blocking datum whose regions it
-reads, are set up in `TNLean.PEPS.CoherentFrameInstance`.
+reads, are set up in `TNLean.PEPS.FundamentalTheorem.Normal.CoherentFrameInstance`.
 
 The three regions and their blocked-tensor injectivities come directly from the
 datum; the partition geometry (pairwise disjointness and coverage) comes from the

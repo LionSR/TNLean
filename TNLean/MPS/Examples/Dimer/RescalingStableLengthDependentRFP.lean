@@ -37,11 +37,11 @@ of the project example motivated by arXiv:1606.00608, Theorem 4.14 and lines
   the off-diagonal matrix units annihilated).
 
 The renormalization fixed-point maps of Definition 4.1 (`IsRFPViaTS`) for
-`R` continue in `TNLean.MPS.MPDO.RescalingStableLengthDependentRFPViaTS`.
+`R` continue in `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS`.
 The closed operator's boundary-partial-isometry factorization and the
 attachment of `χ` to `R`'s closed-operator local factor
 (`mpo_R_eq_B_mul_wN_mul_transpose`, `wMat_eq_conj_diagonal_oneLabelChi`)
-continue in `TNLean.MPS.MPDO.RescalingStableChiAttachment`.
+continue in `TNLean.MPS.Examples.Dimer.RescalingStableChiAttachment`.
 
 ## Tensor definition
 
@@ -78,18 +78,18 @@ letters entangle bra- and ket-side labels, so no purification tensor exists.
 
 ## Completed structure and explicit vertical identification
 
-* `TNLean.MPS.MPDO.RescalingStableLengthDependentRFPViaTS` proves that the
+* `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS` proves that the
   refinement and coarse-graining maps are trace-preserving completely positive,
   establishes both local renormalization equations, and packages them as
   `isRFPViaTS_R : IsRFPViaTS R`.
 * The literal CPSV canonical form of `R` (eq. `II_CF1`) is proved in
-  `TNLean.MPS.MPDO.RescalingStableLengthDependentRFPCanonicalForm`
+  `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm`
   (`R_isCanonicalForm`): a single retained normal block occupying the
   full ambient bond dimension `4`, with weight `weight = √(337/512)`, the unique
   positive scalar making the retained block's transfer map exactly idempotent (hence
   spectral-radius one). The letters of `R` form the full matrix-unit basis of M₄
   (`R_isInjective`).
-* The module `TNLean.MPS.MPDO.RescalingStableExplicitVerticalBNT` gives an explicit
+* The module `TNLean.MPS.Examples.Dimer.RescalingStableExplicitVerticalBNT` gives an explicit
   one-label clause with normalized component `doubledTensor A`.
   Its tensor-attached component is the rotated vertical contraction, not the
   original horizontal operator `mpo R L`. The multiplicity matrix `[25/32]`
@@ -506,7 +506,7 @@ change of basis.
 **Scope restriction (spectral link only):** neither this lemma nor
 `wMat_eq_conj_diagonal_oneLabelChi` alone proves the uniform BNT-label
 structure-coefficient statement of arXiv:1606.00608, Theorem 4.14(ii).
-The module `TNLean.MPS.MPDO.RescalingStableExplicitVerticalBNT` supplies that
+The module `TNLean.MPS.Examples.Dimer.RescalingStableExplicitVerticalBNT` supplies that
 statement for the normalized vertical component and `oneLabelCoeffs`. It does
 not identify the component operator with the original horizontal operator
 `mpo R L` or attach arbitrary uniform rescalings of `oneLabelChi`.
@@ -560,7 +560,7 @@ The primitivity, spectral-radius-one, and irreducibility lemmas needed for
 (`MPTensor.IsCanonicalForm`) are proved directly from
 `transferMap R`'s own rank-one closed form (not from a
 Kronecker-product factorization in terms of `φ`) in
-`TNLean.MPS.MPDO.RescalingStableLengthDependentRFPCanonicalForm`
+`TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm`
 (`R_isCanonicalForm`). -/
 theorem transferMap_A_eigen :
     Kraus.mapLM A 1 = (1 : ℂ) • 1 ∧

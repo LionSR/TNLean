@@ -12,7 +12,7 @@ import Mathlib.Analysis.Matrix.Order
 # Positivity of the $\mathbb Z_2$-twisted quantum dimer
 
 **Scope: the closed operator family.**  This file proves that the
-$\mathbb Z_2$-twisted quantum dimer `T` of `TNLean.MPS.MPDO.TwistedDimer` is a
+$\mathbb Z_2$-twisted quantum dimer `T` of `TNLean.MPS.Examples.Dimer.TwistedDimer` is a
 matrix product density operator: the operator it generates on a ring of `N`
 sites is positive semidefinite for every positive `N`.  The tensor is a project
 example motivated by the length-dependence question after Theorem 4.14 of

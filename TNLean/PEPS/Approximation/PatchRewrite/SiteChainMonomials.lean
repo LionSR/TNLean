@@ -10,10 +10,10 @@ import TNLean.PEPS.Approximation.PatchRewrite.SiteChainTruncation
 # Product terms of a chain of site operators as products of rank-one blocks
 
 The whole-group truncation of a chain of rank-one site steps
-(`TNLean.PEPS.Approximation.SiteChainTruncation`) approximates the chain operator by product terms
-`termOp`: tensor products of one vector on the open output legs of each ket, one covector on the
-open input legs of each bra, product zero vectors at the fixed legs, and identities. This file
-writes such a product term as an ordered product of rank-one blocks
+(`TNLean.PEPS.Approximation.PatchRewrite.SiteChainTruncation`) approximates the chain operator by
+product terms `termOp`: tensor products of one vector on the open output legs of each ket, one
+covector on the open input legs of each bra, product zero vectors at the fixed legs, and identities.
+This file writes such a product term as an ordered product of rank-one blocks
 (`TNLean.PEPS.Approximation.Frames.RankOneBlocks`):
 
 * the bra blocks `|0⟩⟨w_j|`, one per bra vertex, on its open input legs;

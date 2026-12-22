@@ -39,7 +39,7 @@ regions longer than a buffer; documented in `docs/paper-gaps/gs24_domain_wall_no
 
 The truncated string operators `O^{[i,j]}` of `eq:DWophys`, with the endpoint tensors of
 `eq:defEndT` built from left inverses, and the operator identity `signphysop` are formalized in
-`TNLean/MPS/Symmetry/MPOSymmetry/DomainWallString.lean`.
+`TNLean/MPS/FundamentalTheorem/OperatorGroup/DomainWallString.lean`.
 
 ## Main results
 

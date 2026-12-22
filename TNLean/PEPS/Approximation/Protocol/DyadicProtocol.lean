@@ -49,8 +49,8 @@ Under the endpoint-coordinate convention above—where strict intermediate refer
 of encoded frames and the terminal reference is expressed in physical and private coordinates as
 `Ω ⊗ Ξ`, with the canonical regrouping of the same auxiliary stack proved for the constructed
 witness (`DyadicProtocol.exists_reference_changes_of_readoutCircuit` in
-`TNLean.PEPS.Approximation.DyadicProtocolFinalReadout`, resting on the readout of the sheets in
-`TNLean.PEPS.Approximation.SheetStackReadout`) rather
+`TNLean.PEPS.Approximation.Protocol.DyadicProtocolFinalReadout`, resting on the readout of the
+sheets in `TNLean.PEPS.Approximation.Protocol.SheetStackReadout`) rather
 than retained as a separate field of the public protocol predicate—`IsDistributionProtocol`
 carries every clause of Proposition 7.1 (`06-geometry.tex:12–53`); the former scope restriction
 to the consequences used in §8 is resolved in
@@ -74,7 +74,7 @@ Three consequences are proved for every protocol satisfying the bounds:
 * if the nonprivate gates are grouped into repaintings and junction resizes of the hierarchy,
   at most `G` to each, and a block party participates only in gates of events that use it, then
   its lifetime participation is at most `64 G` (`card_gates_le_of_uses`). This is how the
-  geometric data of `TNLean.PEPS.Approximation.DyadicActiveLabelParties` feed item 2.
+  geometric data of `TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties` feed item 2.
 
 ## Main definitions
 
@@ -611,7 +611,7 @@ only in gates of events that use `x`, then `p` participates in at most `64 G` no
 
 The hypothesis on `p` is the conclusion the source draws from the active-label invariant
 `eq:geometry-active-labels`; the events and their used parties are those of
-`TNLean.PEPS.Approximation.DyadicActiveLabelParties`.
+`TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties`.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Proposition 7.1, item 2,
 `06-geometry.tex:31–32`, and the lifetime argument, `06-geometry.tex:572–631`. -/

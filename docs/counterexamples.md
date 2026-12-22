@@ -247,7 +247,8 @@ mathematical obstruction.
 
 ### Equal-norm blocks need not be gauge-phase equivalent
 
-- Location: `TNLean/MPS/CanonicalForm/GaugePhaseFromOverlap.lean`
+- Location: `dim_and_gaugePhase_of_nondecaying_overlap` in
+  `TNLean/MPS/FundamentalTheorem/Sectors/MatchAux.lean`
 - Statement refuted: equal BNT-level norms plus the full-tensor MPV hypothesis
   force non-decaying cross-overlaps, hence gauge-phase equivalence.
 - Relevance: issue #299 records the counterexample; the theorem keeps the

@@ -23,7 +23,7 @@ This file formalizes:
   `a₀ min(n, d_V(y))` of a point `y` of a closed band lies in a slightly larger open band.
 
 The clearance estimates of Lemma 7.2 built on these bands are in
-`TNLean.PEPS.Approximation.DyadicRepaintingClearance`.
+`TNLean.PEPS.Approximation.Guides.DyadicRepaintingClearance`.
 
 Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 

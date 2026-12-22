@@ -34,7 +34,7 @@ $N-L\ge 1$ sites of the normalized state are traced out, keeping $L\ge 1$ sites
 (`reducedBlockState_M_eq_scaled_one`); and saturation of the area
 law (`M_isSAL`). The failure of the commuting form is
 `MPOTensor.CPSVExample412Literal.M_not_isGSNNCH` in
-`TNLean.MPS.MPDO.GSNNCHFourCycleMarkov.ExampleFourCycleObstruction`. The
+`TNLean.MPS.Examples.IdentityPlusZString.FourCycleEntropy`. The
 density-normalized representative $\tfrac12 M$, with its explicit channels for
 Definition 4.1, is `MPOTensor.CPSVExample412NormalizedRFP.Mhat` in
 `TNLean.MPS.MPDO.CPSVExample412NormalizedRFP`; it is defined as

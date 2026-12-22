@@ -44,7 +44,7 @@ error `1`, which the constant `a` absorbs.
 **Scope restriction (fixed length and energy units):** the three factorization existence
 statements below use `ξ = 8 max(2v/ΔE, 1)` and require `ξ' > 6ξ`; at that fixed
 length the square-root prefactor does not give the endpoint. The numerical
-finite-support bound in `TNLean/MPS/AreaLaw/Hastings/LiebRobinson.lean` identifies
+finite-support bound in `TNLean/MPS/AreaLaw/ProjectorFactorization/LiebRobinson.lean` identifies
 this length with the physical pair `(8v,8)`. In units of the gap, the endpoint
 `exists_projectorFactorization_endpoint` uses the enlarged length
 `ζ = (5/4) ξ̂`, with an admissible physical pair and constant at most `K ζ³`.
@@ -122,7 +122,7 @@ factorizations.
 is not shown to be false. It is reached by choosing the length anew: in units of the gap,
 `exists_projectorFactorization_endpoint` gives the rate `6ζ` for the length `ζ = (5/4) ξ̂` of
 the chain estimate with raised velocity. Both physical Lieb–Robinson pairs are
-identified in `TNLean/MPS/AreaLaw/Hastings/LiebRobinson.lean`. Documented in
+identified in `TNLean/MPS/AreaLaw/ProjectorFactorization/LiebRobinson.lean`. Documented in
 `docs/paper-gaps/hastings07_gaussian_average_exponent.tex` and
 `docs/paper-gaps/hastings07_lemma1_decay_length.tex`.
 

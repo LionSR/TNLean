@@ -8,9 +8,9 @@ import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleEdgeTransfer
 /-!
 # The coherent coarse blocking frame of a one-edge blocking datum
 
-The coarse three-site route of `TNLean.PEPS.RegionBlock.CoarseThreeSite11` delivers
-the per-edge gauge through the interface
-`TNLean.PEPS.exists_regionEdgeGauge_of_coherentFrames`, whose input is a
+The coarse three-site route of
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleEdgeTransfer` delivers the per-edge
+gauge through the interface `TNLean.PEPS.exists_regionEdgeGauge_of_coherentFrames`, whose input is a
 `CoherentCoarseBlockingFrame` at each tensor sharing the three regions, the bond
 dimensions, and the single distinguished crossing edge.  Building that frame from
 the source's finite-lattice blocking is the geometry obligation recorded in
@@ -54,8 +54,8 @@ variable {A : Tensor G d}
 /-! ### Enumeration of the incident super-edges
 
 Each coarse super-site has exactly two incident super-edges
-(`TNLean.PEPS.RegionBlock.CoarseThreeSiteCoherentFrame`).  The case lemmas below name them and
-support the leg-pair equivalences that split a per-super-site leg assignment into
+(`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame`).  The case lemmas below name
+them and support the leg-pair equivalences that split a per-super-site leg assignment into
 its two incident super-bond values. -/
 
 /-- An incident super-edge of the red super-site is `r-b` or `r-c`. -/
@@ -262,8 +262,8 @@ The crossing classification of a region boundary edge depends only on the three
 regions' disjointness and coverage, not on the leg identifications of a frame.  The
 region-level statements below let the frame constructor build its boundary splits
 before the frame exists.  Their proofs are the partition geometry of
-`TNLean.PEPS.RegionBlock.CoarseThreeSiteCoherentFrame` read off a placeholder frame whose leg
-identifications are immaterial. -/
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame` read off a placeholder frame
+whose leg identifications are immaterial. -/
 
 variable {red blue complement : Finset V}
 

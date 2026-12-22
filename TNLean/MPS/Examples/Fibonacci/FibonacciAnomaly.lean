@@ -26,9 +26,9 @@ are printed at lines 1241–1243.
 algebra (`MPOTensor.IsMPOFusionAlgebra`) with unit `1`; the source's two-block action is a
 symmetric family (`MPOTensor.IsMPOSymmetricFamily`) whose multiplicities are the regular
 representation `N_τ = [[0, 1], [1, 1]]` on the pair of normal states of
-`Examples/FibonacciAction.lean`; and the one-block statement implicit in lines 1991–1993 holds: a
-length-independent eigenvalue `c` of `O_τ` on the periodic vectors of a normal tensor is zero.
-The last is an instance of the general fusion-character obstruction
+`TNLean/MPS/Examples/Fibonacci/FibonacciAction.lean`; and the one-block statement implicit in lines
+1991–1993 holds: a length-independent eigenvalue `c` of `O_τ` on the periodic vectors of a normal
+tensor is zero. The last is an instance of the general fusion-character obstruction
 `MPOTensor.exists_isFusionCharacter_of_isMPOSymmetric`: an eigenvalue `c ≠ 0` forces `O_1 ψ = ψ`
 through the unit law `O_1 O_τ = O_τ`, so `ψ` is symmetric under the whole algebra and its
 eigenvalues form a fusion character in `ℕ`, which the Fibonacci ring does not have, since

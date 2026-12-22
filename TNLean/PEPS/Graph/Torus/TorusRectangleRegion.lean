@@ -20,11 +20,11 @@ full-coordinate band (length `width` or `height`) is the whole coordinate range,
 embedding covers without wraparound.
 
 These torus rectangles are the wraparound-avoiding analogue of the open-lattice contiguous
-rectangles of `TNLean/PEPS/NormalBlocking.lean`, and the rectangular-injectivity hypotheses and
-sliding-window tiling lemmas below are the torus ports of
-`TNLean/PEPS/NormalRectangleTiling.lean`.  The reference edge of the normal PEPS construction sits
-at the coordinate origin, so the construction's regions span only a few cells and stay clear of the
-wraparound seam.
+rectangles of `TNLean/PEPS/Injectivity/Normal/NormalBlocking.lean`, and the rectangular-injectivity
+hypotheses and sliding-window tiling lemmas below are the torus ports of
+`TNLean/PEPS/Injectivity/Normal/NormalRectangleTiling.lean`.  The reference edge of the normal PEPS
+construction sits at the coordinate origin, so the construction's regions span only a few cells and
+stay clear of the wraparound seam.
 
 The seam-wrapping cyclic rectangle `torusArcRectangle` reads its columns and rows
 through the cyclic distance from a base vertex.

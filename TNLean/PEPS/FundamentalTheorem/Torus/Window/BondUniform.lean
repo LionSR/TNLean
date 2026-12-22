@@ -16,8 +16,9 @@ strengthening of the *torus* Theorem 3, whose tensors are translation invariant
 (`IsTorusTranslationInvariant`).  This file records the consequence of that translation invariance
 that the per-consecutive-window bond transport
 `horizontalStaircaseConsecutiveWindow_bondTransport_extend_eq`
-(`TNLean/PEPS/TorusWindowBondTransport.lean`) needs to glue into a single common-state family: every
-staircase window `W_j` has the *same* interior-bond product `regionInteriorBondProd`.
+(`TNLean/PEPS/FundamentalTheorem/Torus/Window/BondTransport.lean`) needs to glue into a single
+common-state family: every staircase window `W_j` has the *same* interior-bond product
+`regionInteriorBondProd`.
 
 ## The mechanism
 
@@ -186,9 +187,9 @@ theorem regionInteriorBondProd_staircaseWindow_eq
 /-! ### The per-step bond transport with a uniform rescaling
 
 Under translation invariance the per-consecutive-window bond transport of
-`TNLean/PEPS/TorusWindowBondTransport.lean` --- which rescales the two windows by each *other's*
-interior-bond product --- becomes a transport rescaling *both* windows by the one common
-interior-bond product, since all staircase windows share it
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/BondTransport.lean` --- which rescales the two windows
+by each *other's* interior-bond product --- becomes a transport rescaling *both* windows by the one
+common interior-bond product, since all staircase windows share it
 (`regionInteriorBondProd_staircaseWindow_eq`).  This is the honest single-scalar form of the
 per-step transport the chain composition would consume; the cross-rescaling of the general form is
 the obstruction the corollary's translation invariance removes. -/

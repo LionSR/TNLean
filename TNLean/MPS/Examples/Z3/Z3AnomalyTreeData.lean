@@ -9,7 +9,8 @@ import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
 # Fusion-tree data of the `ℤ₃` representation
 
 Integer data over `ℤ[ω]` for the anomaly computation of
-`Z3Anomalous.family` (`TNLean.MPS.Examples.Z3Anomalous.Z3AnomalyClass`):
+`Z3Anomalous.family` (`TNLean.MPS.Examples.Z3.Z3AnomalousRepresentation`), carried out in
+`TNLean.MPS.Examples.Z3.Z3AnomalyClass`:
 the two fusion trees of the triples `(g,g,g)` and `(g,g²,g)` and the letters of the two
 triple products. The finitely many identities between them are checked by
 `decide +kernel` in `Z3AnomalyTreeUUU` and `Z3AnomalyTreeUDU`.

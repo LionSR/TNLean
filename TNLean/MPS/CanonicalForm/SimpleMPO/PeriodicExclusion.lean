@@ -33,7 +33,7 @@ completely positive maps at lines 1889--1891 — is stated as the hypothesis
 `PeriodicVectorYieldsProjector`.  The cyclic decomposition of the peripheral
 spectrum (Wolf 2012, Theorem 6.6) applied to the vertical transfer map
 supplies the projector with its word invariance and single-letter
-displacement (`TNLean/MPS/MPDO/CyclicProjector.lean`).  The all-length
+displacement (`TNLean/MPS/MPDO/Vertical/CyclicProjector.lean`).  The all-length
 non-commutation family is retained as a stronger conditional formulation.  For
 a tensor in BNT-refined horizontal form, the
 theorem `hasNoPeriodicVectors_verticalTensor_of_horizontalCF` instead uses the
@@ -131,10 +131,10 @@ with $H^{(N)}$, while remaining invariant for $p$ stacked layers, whose
 density operator is $[H^{(N)}]^p$; invariance then gives commutation with
 $[H^{(N)}]^p$ by the argument of eq1:proof.IV.12 (lines 1874--1887) applied
 to the stacked tensor.  The stacking and invariance parts of this
-derivation are formalized in `TNLean/MPS/MPDO/StackedLayers.lean`, which
+derivation are formalized in `TNLean/MPS/CanonicalForm/SimpleMPO/StackedLayers.lean`, which
 reduces this hypothesis to `PeriodicVectorYieldsCyclicProjector`; the
 cyclic projections themselves, with their word invariance and single-letter
-displacement, are constructed in `TNLean/MPS/MPDO/CyclicProjector.lean`,
+displacement, are constructed in `TNLean/MPS/MPDO/Vertical/CyclicProjector.lean`,
 which proves the conclusion from BNT-refined horizontal form by
 using one noncommuting length.  The definition below retains the stronger
 all-length formulation. -/
@@ -160,7 +160,7 @@ density operators rules such a projector out.
 **Scope restriction (conditional on the supplied projector):** The source
 draws the projector from the general theory of the peripheral spectrum; here
 that implication is the explicit all-length hypothesis. The theorem in
-`TNLean/MPS/MPDO/CyclicProjector.lean` uses one noncommuting length but assumes
+`TNLean/MPS/MPDO/Vertical/CyclicProjector.lean` uses one noncommuting length but assumes
 BNT-refined horizontal form, not the literal CPSV canonical form;
 see `docs/paper-gaps/cpgsv17_periodic_sector_projector.tex`. -/
 theorem hasNoPeriodicVectors_verticalTensor (M : MPOTensor d D)

@@ -55,14 +55,14 @@ Eqs.~(\ref{eq:cpsv16_ssa_equality_hayashi_markov_ssa_equality}) and
 (\ref{eq:cpsv16_ssa_equality_hayashi_markov_qmc_decomposition}) are now
 proved.\footnote{The forward implication is
 \leanid{Matrix.hayashi_ssa_equality_characterization_forward} in
-\path{TNLean/Analysis/EntropyMarkovForward.lean}, with the established root
+\path{QICLean/Entropy/StrongSubadditivity/MarkovChain.lean}, with the established root
 name \leanid{hayashi_ssa_equality_characterization_forward} in
-\doclink{TNLean/Entropy/SSAEqualityCharacterization}. The reverse implication
+\path{QICLean/Entropy/StrongSubadditivity/MarkovChain.lean}. The reverse implication
 is \leanid{hayashi_ssa_equality_characterization_reverse} in
-\path{TNLean/Analysis/EntropyMarkovReverse.lean}. The declaration
+\path{QICLean/Entropy/StrongSubadditivity/EntropyMarkovReverse.lean}. The declaration
 \leanid{hayashi_ssa_equality_characterization} combines the two directions.
 The equality predicate is \leanid{IsSSAEquality} in
-\doclink{TNLean/Analysis/Entropy}, and the structural predicate is
+\path{QICLean/Entropy/VonNeumann/Entropy.lean}, and the structural predicate is
 \leanid{HayashiMarkovDecomposition}.}
 No axiom declaration occurs in this characterization.
 
@@ -193,7 +193,7 @@ declarations:
 \leanid{Matrix.partialTraceRightPetzMap_isCPMap},
 \leanid{Matrix.partialTraceRightPetzMap_trace}, and
 \leanid{Matrix.partialTraceRightPetzMap_partialTraceRight} in
-\path{TNLean/Channel/PetzRecovery.lean}.}
+\path{QICLean/Channel/Recovery/PetzRecovery.lean}.}
 Equation~(\ref{eq:cpsv16_ssa_equality_hayashi_markov_petz_support_map}) is the
 support formula in Theorem~3, Equation~(8), of the
 Hayden--Jozsa--Petz--Winter argument summarized in
@@ -235,7 +235,7 @@ Eq.~(\ref{eq:cpsv16_ssa_equality_hayashi_markov_petz_reference_recovery}).%
 \leanid{Matrix.partialTraceRightPetzChannel_isChannel},
 \leanid{Matrix.partialTraceRightPetzChannel_apply_of_supported}, and
 \leanid{Matrix.partialTraceRightPetzChannel_partialTraceRight} in
-\path{TNLean/Channel/PetzRecovery.lean}.}
+\path{QICLean/Channel/Recovery/PetzRecovery.lean}.}
 
 The source support condition is connected to this completed channel. If
 positive semidefinite matrices $\rho$ and $\sigma$ satisfy
@@ -256,7 +256,7 @@ The complementary term therefore vanishes on $\tr_R\rho$, so
 \leanid{Matrix.IsHermitian.supportProj_mul_mul_supportProj_of_mulVec_kernel_le}
 and
 \leanid{Matrix.partialTraceRightPetzChannel_apply_partialTraceRight_of_support}
-in \path{TNLean/Channel/Schwarz/PetzRecoverySupport.lean}.}
+in \path{QICLean/Entropy/Recovery/PetzEqualityPrerequisites.lean}.}
 Thus the choice of trace-preserving extension away from the support is no
 longer part of the forward equality gap.
 
@@ -275,7 +275,7 @@ The proof expands the logarithm of the singular tensor product through the
 three support projections. Support absorption and $\tr\tau=1$ remove the
 projection and ancilla terms.\footnote{Formal declaration:
 \leanid{quantumRelativeEntropy_kronecker_support} in
-\path{TNLean/Channel/Schwarz/PetzEqualityPrerequisites.lean}.}
+\path{QICLean/Entropy/Recovery/PetzEqualityPrerequisites.lean}.}
 This identity transports equality through the Weyl-twirl proof of data
 processing, but it does not by itself show that equality implies recovery.
 
@@ -309,7 +309,7 @@ left-hand side with $D(\tr_R\rho\Vert\tr_R\sigma)$. Unitary invariance
 identifies the right-hand side with $D(\rho\Vert\sigma)$.\footnote{Formal
 declaration:
 \leanid{quantumRelativeEntropy_weyl_average_eq_summand_of_partialTraceRight_eq}
-in \path{TNLean/Channel/Schwarz/PetzEqualityPrerequisites.lean}.}
+in \path{QICLean/Entropy/Recovery/PetzEqualityPrerequisites.lean}.}
 This result concerns scalar relative entropies only. It neither characterizes
 equality in joint convexity nor supplies an operator intertwining or recovery
 identity.
@@ -328,7 +328,7 @@ uniform Weyl weights gives
 Unitary invariance makes every summand equal to $D(\rho\Vert\sigma)$, and the
 $d_R^2$ weights sum to one.\footnote{Formal declaration:
 \leanid{quantumRelativeEntropy_weyl_jensen_eq_of_partialTraceRight_eq} in
-\path{TNLean/Channel/Schwarz/PetzEqualityPrerequisites.lean}.}
+\path{QICLean/Entropy/Recovery/PetzEqualityPrerequisites.lean}.}
 Again, this scalar equality does not characterize equality in joint convexity
 and does not imply an operator intertwining or Petz recovery identity.
 
@@ -472,7 +472,7 @@ declarations:
 \leanid{Matrix.mulVec_sqrt_mulVec_eq_of_mulVec_resolvent_mulVec_eq},
 \leanid{Matrix.sourceB_resolvent_eq_relativeModular}, and
 \leanid{Matrix.relativeModular_sqrt_mulVec_vec_one} in
-\path{TNLean/Analysis/ResolventFunctionalCalculus.lean}; and, at general
+\path{QICLean/Analysis/Resolvent/FunctionalCalculus.lean}; and, at general
 singular-support generality superseding the positive-definite specialization,
 \leanid{Matrix.weyl_support_sqrt_ratio_eq_of_partialTraceRight_eq},
 \leanid{Matrix.weyl_support_identity_sandwich_of_partialTraceRight_eq}, and
@@ -506,10 +506,10 @@ preprint, together with its support convention at lines 717--720.%
 \footnote{Formal declarations:
 \leanid{Matrix.quantumRelativeEntropy_spectral} and
 \leanid{Matrix.supportRelativeEntropySpectralIntegrand_integrableOn_and_integral_eq_quantumRelativeEntropy}
-in \path{TNLean/Analysis/RelativeEntropySupportIntegral.lean}, and
+in \path{QICLean/Entropy/Relative/SupportIntegral.lean}, and
 \leanid{Matrix.supportRelativeEntropyLeftRightIntegrand_eq_spectral} and
 \leanid{Matrix.rawSupportSourceAQuadratic_sub_trace_add_sourceB_eq_spectral}
-in \path{TNLean/Analysis/RelativeEntropySupportLeftRightQuadratic.lean}.}
+in \path{QICLean/Entropy/Relative/SupportLeftRightQuadratic.lean}.}
 
 The spectral integrand agrees pointwise with the support-projected left--right
 quadratic form. Its first source term is $AP_B$, where $P_B$ is the support
@@ -540,7 +540,7 @@ The corresponding source-$B$ quadratic forms are therefore equal.%
 \leanid{Matrix.supportLeftRightSupportInv_mulVec_sourceB_eq_projected_relativeModular}
 and
 \leanid{Matrix.supportSourceBQuadratic_eq_projected_relativeModular} in
-\path{TNLean/Channel/Schwarz/SupportLeftRightRelativeModular.lean}.}
+\path{QICLean/Entropy/Relative/SupportLeftRightRelativeModular.lean}.}
 
 For a finite family $(A_i,B_i)$ satisfying
 $\ker B_i\subseteq\ker A_i$, both fixed-parameter defects are nonnegative:
@@ -565,7 +565,7 @@ corresponding inclusion for the summed pair.\footnote{Formal declarations:
 \leanid{Matrix.supportLeftRightSupportInv_mulVec_sourceB_eq_of_defect_eq_zero},
 and
 \leanid{Matrix.supportRightProj_mul_sumSupportRightProj_eq} in
-\path{TNLean/Channel/Schwarz/SupportSourceDefect.lean}.}
+\path{QICLean/Entropy/Relative/SupportSourceDefect.lean}.}
 
 The finite-family relative-entropy gap is the integral of these two defects:
 \begin{align}
@@ -583,7 +583,7 @@ The gap integrand is continuous and integrable on $(0,\infty)$.%
 \leanid{Matrix.supportRelativeEntropyFamilyGapIntegrand_integrableOn_and_integral_eq},
 and
 \leanid{Matrix.supportRelativeEntropyFamilyGapIntegrand_continuousOn} in
-\path{TNLean/Channel/Schwarz/SupportRelativeEntropyGap.lean}.}
+\path{QICLean/Entropy/Relative/SupportRelativeEntropyGap.lean}.}
 Equations~(\ref{eq:cpsv16_ssa_equality_hayashi_markov_source_a_defect_nonnegative})
 and
 (\ref{eq:cpsv16_ssa_equality_hayashi_markov_source_b_defect_nonnegative}) make
@@ -594,7 +594,7 @@ every $t>0$, including vanishing of the source-$B$ defect.%
 \footnote{Formal declarations:
 \leanid{Matrix.supportRelativeEntropyFamilyGapIntegrand_nonneg} and
 \leanid{Matrix.supportSourceBDefect_eq_zero_of_relativeEntropy_sum_eq} in
-\path{TNLean/Channel/Schwarz/SupportRelativeEntropyGap.lean}.}
+\path{QICLean/Entropy/Relative/SupportRelativeEntropyGap.lean}.}
 
 The residual identity converts the real-valued defect equality into a common
 support-generalized-inverse solution. The local right-support projection
@@ -604,9 +604,9 @@ shifted relative-modular resolvents therefore agree after the local
 right-support projection for every summand and every $t>0$.%
 \footnote{Formal declarations:
 \leanid{Matrix.supportRightProj_mul_supportLeftRightSupportProj_eq} in
-\path{TNLean/Channel/Schwarz/SupportLeftRightRelativeModular.lean}, and
+\path{QICLean/Entropy/Relative/SupportLeftRightRelativeModular.lean}, and
 \leanid{Matrix.supportRelativeModular_resolvent_mulVec_eq_of_relativeEntropy_sum_eq}
-in \path{TNLean/Channel/Schwarz/SupportRelativeEntropyEquality.lean}.}
+in \path{QICLean/Entropy/Relative/SupportRelativeEntropyGap.lean}.}
 
 For the Weyl family, now use the unweighted conjugates
 \begin{align}
@@ -630,10 +630,10 @@ gives the common projected relative-modular resolvent for every Weyl summand.
 At the zero Weyl index, the local pair is $(\rho,\sigma)$.\footnote{Formal
 declarations:
 \leanid{Matrix.quantumRelativeEntropy_smul_support} in
-\path{TNLean/Analysis/RelativeEntropySupportIntegral.lean}, and
+\path{QICLean/Entropy/Relative/SupportIntegral.lean}, and
 \leanid{Matrix.weyl_supportRelativeModular_resolvent_mulVec_eq_of_partialTraceRight_eq}
 in
-\path{TNLean/Channel/Schwarz/WeylSupportRelativeEntropyEquality.lean}.}
+\path{QICLean/Entropy/Recovery/WeylSupportRelativeEntropyEquality.lean}.}
 This result supplies the analytic input for the support square-root-ratio step.
 It does not yet assert the square-root ratio, the Petz sandwich, or recovery.
 
@@ -681,7 +681,7 @@ The vectorized restriction has the orientation
 \leanid{Matrix.supportRelativeModular_sourceB_solution},
 \leanid{Matrix.supportRelativeModular_sqrt_mulVec_vec_one}, and
 \leanid{Matrix.supportRelativeModular_sqrt_ratio_eq_of_resolvent_mulVec_eq} in
-\path{TNLean/Channel/Schwarz/SupportRelativeModular.lean}.}
+\path{QICLean/Entropy/Relative/SupportRelativeModular.lean}.}
 
 The projection in
 Eq.~(\ref{eq:cpsv16_ssa_equality_hayashi_markov_projected_resolvent_equality})
@@ -724,11 +724,11 @@ Eq.~(\ref{eq:cpsv16_ssa_equality_hayashi_markov_support_sqrt_ratio}) then give
 the singular inverse-square-root sandwich and raw Petz recovery.%
 \footnote{Formal declarations:
 \leanid{Matrix.unweightedWeylSum_eq_smul_partialTraceRight_kronecker} in
-\path{TNLean/Channel/Schwarz/WeylSupportRelativeEntropyEquality.lean};
+\path{QICLean/Entropy/Recovery/WeylSupportRelativeEntropyEquality.lean};
 \leanid{Matrix.weyl_support_sqrt_ratio_eq_of_partialTraceRight_eq},
 \leanid{Matrix.weyl_support_identity_sandwich_of_partialTraceRight_eq}, and
 \leanid{Matrix.partialTraceRightPetzMap_eq_of_relativeEntropy_eq} in
-\path{TNLean/Channel/Schwarz/WeylSupportPetzRecovery.lean}.}
+\path{QICLean/Entropy/Recovery/WeylSupportPetzRecovery.lean}.}
 
 Affine regularization alone cannot prove the equality case. Equality at the
 limiting pair implies only that the nonnegative regularized gaps converge to
@@ -783,7 +783,7 @@ in Ref.~\cite{Cirac2021Matrix}.\footnote{Formal declarations:
 \leanid{Matrix.PosSemidef.supportInvSqrt_kronecker_maximallyMixed},
 \leanid{Matrix.PosSemidef.supportInvSqrt_kronecker_maximallyMixed_mul_mul}, and
 \leanid{Matrix.partialTraceRightPetzMap_eq_of_weyl_identity_sandwich} in
-\path{TNLean/Channel/Schwarz/PetzEqualityPrerequisites.lean}.}
+\path{QICLean/Entropy/Recovery/PetzEqualityPrerequisites.lean}.}
 The implication is conditional on
 Eq.~(\ref{eq:cpsv16_ssa_equality_hayashi_markov_support_petz_sandwich}). The
 finite Weyl argument now proves that identity from partial-trace equality for

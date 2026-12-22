@@ -22,7 +22,7 @@ Reference: arXiv:2011.12127, Section II.B.3, lines 433–441.
 rate-existence theorems in this module assume the trace-preserving gauge and
 a normalized positive fixed state. The physical left-right contraction and
 its transport from an arbitrary normal representation are treated in
-`TNLean/Spectral/PhysicalCorrelationGauge.lean`; see
+`TNLean/MPS/Preparation/Correlations/PhysicalObservableGauge.lean`; see
 `docs/paper-gaps/cpgsv21_correlator_diagonalizable_expansion.tex`.
 
 **Local fix (Jordan blocks):** The source's unqualified pure-exponential

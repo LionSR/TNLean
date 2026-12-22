@@ -12,22 +12,24 @@ The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 (arXiv:1804.04964, the corollary at lines 2297--2318 of
 `Papers/1804.04964/paper_normal.tex`) extracts the bond operator on the distinguished edge `e`
 from the open-boundary end-pair equality `staircasePair_insert_eq_open` of
-`TNLean/PEPS/TorusWindowChain6.lean` (Step 4 of the proof sketch).  The extraction rests on the
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/StaircaseChaining.lean` (Step 4 of the proof sketch).
+The extraction rests on the
 *single-crossing* geometry: `e` is the only lattice edge joining the two end windows, hence the
 only interior bond of the end pair `S = W_0 ⊔ W_{L+K-1}`, with every other open leg of each
 window crossing the boundary of `S`.
 
-The landed single-crossing lemmas of `TNLean/PEPS/TorusWindowExtraction.lean` supply one
-direction: a boundary edge of an end window other than `e` is a boundary edge of `S`
-(`isRegionBoundaryEdge_endPair_of_leftWindow`, `isRegionBoundaryEdge_endPair_of_rightWindow`).
-This file supplies the converse and assembles the complete characterization: every boundary edge
-of `S` is a boundary edge of exactly one of the two windows and is not `e`.  Together with the
-interiority of `e` (`not_isRegionBoundaryEdge_horizontalStaircaseEndPair_referenceEdge`), this
-exhibits the boundary `∂S` as the disjoint union of the two windows' external legs with `e` the
-single interior bond.  This characterization is the geometric peeling that turns the end-pair
-`RegionInsert` equality into a relation across the single bond `e`: the open legs of `S` are
-partitioned into the left window's external legs and the right window's external legs, and the
-only leg the two windows share is `e`, summed over in the end-pair contraction.
+The landed single-crossing lemmas of
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/EndPairCrossing.lean` supply one direction: a boundary
+edge of an end window other than `e` is a boundary edge of `S`
+(`isRegionBoundaryEdge_endPair_of_leftWindow`, `isRegionBoundaryEdge_endPair_of_rightWindow`). This
+file supplies the converse and assembles the complete characterization: every boundary edge of `S`
+is a boundary edge of exactly one of the two windows and is not `e`.  Together with the interiority
+of `e` (`not_isRegionBoundaryEdge_horizontalStaircaseEndPair_referenceEdge`), this exhibits the
+boundary `∂S` as the disjoint union of the two windows' external legs with `e` the single interior
+bond.  This characterization is the geometric peeling that turns the end-pair `RegionInsert`
+equality into a relation across the single bond `e`: the open legs of `S` are partitioned into the
+left window's external legs and the right window's external legs, and the only leg the two windows
+share is `e`, summed over in the end-pair contraction.
 
 The window the boundary edge of `S` belongs to is read off the in-region endpoint: the endpoint
 of `f` that lies in `S` lies in exactly one window (the two end windows are disjoint at

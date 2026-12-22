@@ -24,7 +24,7 @@ This is the geometric covariance that turns one reference blocking datum on the 
 into blocking data at every translate of the reference edge: a translation-invariant
 tensor satisfies `A.transport (translate a b) = A`, so the transported region datum is
 a datum for the *same* tensor at the translated edge
-(`TNLean/PEPS/TorusTranslationInvariant.lean`).
+(`TNLean/PEPS/Tensor/Torus/TorusTranslationInvariant.lean`).
 
 ## References
 

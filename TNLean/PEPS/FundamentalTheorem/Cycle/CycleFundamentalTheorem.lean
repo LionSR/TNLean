@@ -24,7 +24,7 @@ graph over `Fin n`: each vertex carries one tensor with two virtual legs (the
 two incident bonds) and the closed-chain state coefficient is the cyclic
 trace of the matrix product.  The corollary's per-bond gauges `Z_i` are the
 per-edge gauges of the graph-level gauge equivalence, and its blocks of `L`
-consecutive sites are the arcs of `TNLean/PEPS/CycleArcRegion.lean`.
+consecutive sites are the arcs of `TNLean/PEPS/Graph/Region/CycleArcRegion.lean`.
 
 The hypotheses beyond the source's wording carry over from the general
 theorem and are documented there and in

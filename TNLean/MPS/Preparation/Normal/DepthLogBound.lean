@@ -23,7 +23,7 @@ for the `N/q` equal blocks of eq. (10).
 * `MPSPreparation.exists_approximationError_le_of_slope`: for every slope `a > ξ/2` there is
   `b₀ ≥ 0` such that the approximating state of eq. (10) has error at most `ε` once the block
   length satisfies `q ≥ a log(Mq/ε) + b₀`; it is shared with the preparation with measurements
-  of `TNLean.MPS.Preparation.LogLogDepthPreparation`.
+  of `TNLean.MPS.Preparation.Normal.LogLogDepthPreparation`.
 * `MPSPreparation.exists_isPreparedInDepth_approximationError_le_of_slope`: the preparation below
   holds with every slope `a > ξ/2`, where `ξ = -1/log t` is the correlation length at a bound
   `t < 1` on the moduli of the transfer eigenvalues other than `1` in the gauge of eq. (5).
@@ -38,7 +38,8 @@ for the `N/q` equal blocks of eq. (10).
   most `c log(N/ε)` with `c` depending only on `A`.
 * `MPSPreparation.exists_normalGaugeData`: the gauge of eq. (5) of the source, with the bound on
   the subleading eigenvalues and the injectivity length used by these proofs and by those of
-  `TNLean.MPS.Preparation.LogDepthPreparation`, where eq. (1) is proved for every chain length.
+  `TNLean.MPS.Preparation.Normal.LogDepthPreparation`, where eq. (1) is proved for every chain
+  length.
 
 The tensor is not assumed to be in the gauge of eq. (5) of the source: a normal tensor is brought
 into it by a gauge transformation and a rescaling

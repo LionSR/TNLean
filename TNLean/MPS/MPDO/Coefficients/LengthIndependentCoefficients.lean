@@ -27,10 +27,10 @@ Bultinck, Marien, Williamson, Sahinoglu, Haegeman, and Verstraete
 (arXiv:1511.08090) recover the known non-chiral topologically ordered phases;
 the paper asks whether renormalization fixed points with length-dependent
 structure coefficients exist (lines 995--997).  The explicit positive answer
-is formalized separately in `TNLean.MPS.MPDO.LengthDependentRFPExample`.
+is formalized separately in `TNLean.MPS.Examples.BondTwoSingleton.LengthDependentRFPExample`.
 
 This file defines the length-independence predicate on the BNT-label
-coefficient systems of `TNLean.MPS.MPDO.BNTCoefficients` and proves the
+coefficient systems of `TNLean.MPS.MPDO.Coefficients.BNTCoefficients` and proves the
 naturality consequences for a positive chi witness, together with the
 converse.  Every statement in this file stays at the abstract BNT-label level;
 the tensor-attached construction and the length-dependent RFP example are

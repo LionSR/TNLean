@@ -14,15 +14,15 @@ import QICLean.ManyBody.Hamiltonian.GroundSpace
 # The sampled approximate ground-state projector
 
 Landau, Vazirani and Vidick replace the power projector `A = C^m n^{-m} ∑_I P_I` of
-`TNLean.MPS.AreaLaw.ViableSet.PowerProjector`, with `C = (1 - ε₀/n)⁻¹`, by the average
-`K = C^m ℓ⁻¹ ∑_{j=1}^ℓ P_{I_j}` of `ℓ` terms of the expansion, the words `I_j` chosen independently
-and uniformly from the `n^m` words of length `m` in the letters `0, …, n - 1` (Definition
-`d:sagsp`). Each sampled term `C^m P_I` has mean `A`, and `‖C^m P_I - A‖ ≤ C^m + 1` because every
-letter `P_i = 1 - H_i` is a contraction and `‖A‖ = 1`. The matrix Bernstein inequality
-(Theorem `t:mcb`, proved in QICLean) then bounds `P(‖K - A‖ ≥ t)`, and the scalar Bernstein
-inequality, the case of `1 × 1` matrices, bounds the number of occurrences of each letter in each
-word. A union bound gives Corollary `c:agsp` with explicit `ℓ` and `κ`, and a witness: a choice of
-words for which both properties hold.
+`TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.PowerProjector`, with
+`C = (1 - ε₀/n)⁻¹`, by the average `K = C^m ℓ⁻¹ ∑_{j=1}^ℓ P_{I_j}` of `ℓ` terms of the expansion,
+the words `I_j` chosen independently and uniformly from the `n^m` words of length `m` in the letters
+`0, …, n - 1` (Definition `d:sagsp`). Each sampled term `C^m P_I` has mean `A`, and
+`‖C^m P_I - A‖ ≤ C^m + 1` because every letter `P_i = 1 - H_i` is a contraction and `‖A‖ = 1`. The
+matrix Bernstein inequality (Theorem `t:mcb`, proved in QICLean) then bounds `P(‖K - A‖ ≥ t)`, and
+the scalar Bernstein inequality, the case of `1 × 1` matrices, bounds the number of occurrences of
+each letter in each word. A union bound gives Corollary `c:agsp` with explicit `ℓ` and `κ`, and a
+witness: a choice of words for which both properties hold.
 
 Throughout, `n = L` is the number of sites, and of letters. The probability space is the product
 `Fin ℓ → Fin m → Fin L` of `ℓ m` independent uniform letters.

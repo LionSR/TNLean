@@ -20,7 +20,7 @@ changes its transfer spectral radius from one to one half.
 The example refutes only the printed intermediate inference that every
 absorbed representative is again normal. The distinct repeated-copy
 counterexample to the literal implication (iv)$\Rightarrow$(v) is formalized in
-`TNLean.MPS.MPDO.Theorem49RepeatedCopyCounterexample`.
+`TNLean.MPS.Examples.MPDOCounterexamples.Theorem49RepeatedCopyCounterexample`.
 -/
 
 open scoped Matrix BigOperators ComplexOrder Matrix.Norms.Operator

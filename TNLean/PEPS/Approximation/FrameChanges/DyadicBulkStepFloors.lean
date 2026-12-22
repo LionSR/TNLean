@@ -9,9 +9,9 @@ import TNLean.PEPS.Approximation.FrameChanges.DyadicBulkSteps
 /-!
 # The bulk changes of the repainting schedule from the plane floors
 
-The step lemmas of `TNLean.PEPS.Approximation.DyadicBulkSteps` ask for the tapering separation
-of the raw target `T` from the exterior `E` of a bulk birth, death or lens exchange, as a
-separation of site sets. The plane lemmas of `TNLean.PEPS.Approximation.DyadicBulkSeparation`
+The step lemmas of `TNLean.PEPS.Approximation.FrameChanges.DyadicBulkSteps` ask for the tapering
+separation of the raw target `T` from the exterior `E` of a bulk birth, death or lens exchange, as a
+separation of site sets. The plane lemmas of `TNLean.PEPS.Approximation.Guides.DyadicBulkSeparation`
 prove it in the plane, in the coordinates of the repainted block moved to the origin: the floor
 `eq:geometry-floor` against the positions of other labels and the outer-hole enlargement at the
 true vertices (`06-geometry.tex`, lines 357–373), and the floor against the lens boundary

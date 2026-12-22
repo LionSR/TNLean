@@ -9,9 +9,9 @@ import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.RelaxedTripleMerge
 # The relaxed-triple merge collapse: the final assembly
 
 This file completes the relaxed-triple merge collapse begun in
-`TNLean.PEPS.RegionBlock.CoarseThreeSite9`. The merged-summand layer (the host merge, the
-host-merge fiber count, and the per-triple merged summand) is assembled with the
-configuration expansion of the whole-bundle red inserted coefficient into the collapse: the
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.RelaxedTripleMerge`. The merged-summand layer
+(the host merge, the host-merge fiber count, and the per-triple merged summand) is assembled with
+the configuration expansion of the whole-bundle red inserted coefficient into the collapse: the
 M-coupled relaxed-triple sum is the host-merge fiber product times the whole-bundle red
 inserted coefficient of the bond-model-conjugated matrix.
 

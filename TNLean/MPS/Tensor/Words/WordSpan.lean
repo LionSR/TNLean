@@ -65,7 +65,7 @@ This file gives tensor consequences of **Lemma 1** of arXiv:0909.5347
 length at most `D² − dim(S₁(A)) + 1` has nonzero trace. For a minimal Kraus family,
 `dim(S₁(A)) = d`, which recovers the paper's bound. The full span-growth argument is
 proved for finite matrix families in
-`TNLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct`; the results below state its
+`QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct`; the results below state its
 coarse and sharp consequences for normal matrix product tensors.
 -/
 

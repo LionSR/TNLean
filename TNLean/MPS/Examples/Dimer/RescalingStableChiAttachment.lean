@@ -9,7 +9,7 @@ import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
 # Closed-operator factorization and local diagonalization for `R`
 
 **Scope: partial formalization.** This file continues
-`TNLean.MPS.MPDO.RescalingStableLengthDependentRFP`, rewriting the closed
+`TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP`, rewriting the closed
 operator of the rescaling-stable example's tensor `R` through a boundary
 partial isometry and diagonalizing its local factor by the hand-defined
 matrix `oneLabelChi`.
@@ -44,7 +44,7 @@ so the hand-defined matrix `oneLabelChi` diagonalizes the local factor of the
 closed-operator formula. This strengthens the earlier eigenvector-only
 spectral link (`wMat_eigenvalue_eq_oneLabelChi_entry`) to an exact matrix
 identity. This calculation alone does not construct the tensor-attached BNT
-clause. The module `TNLean.MPS.MPDO.RescalingStableExplicitVerticalBNT`
+clause. The module `TNLean.MPS.Examples.Dimer.RescalingStableExplicitVerticalBNT`
 identifies `oneLabelChi` with the diagonal data of the explicit normalized
 vertical component; it does not identify that component with the original
 horizontal closed MPO. See `docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`.

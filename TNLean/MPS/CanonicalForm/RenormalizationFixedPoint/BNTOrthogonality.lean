@@ -18,7 +18,7 @@ point, the off-diagonal content of the isometry condition
     = \delta_{j,j'}\delta_{\alpha,\alpha'}\delta_{\beta,\beta'} .
 \]
 The diagonal `j = j'` case is `IsIsometryCanonicalForm`
-(`TNLean/MPS/RFP/StructuralFull.lean`).
+(`TNLean/MPS/CanonicalForm/RenormalizationFixedPoint/StructuralFull.lean`).
 
 ## Main results
 

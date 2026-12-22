@@ -14,10 +14,11 @@ tensors `A` and `B`, provided the *complement* block `univ \ R` of each tensor i
 blocked-tensor injective and the bond dimensions are positive and equal.
 
 This is the block-granularity analogue of the vertex-level image coincidence
-`range_localTensorMap_eq_of_sameState` of `TNLean.PEPS.RegionBlock.Recovery3`. The
-vertex frame is too weak for the general normal theorem because a single vertex
-need not be injective; the *block* `R` is the object that is injective in the
-normal setting, so the image coincidence must hold at block granularity.
+`range_localTensorMap_eq_of_sameState` of
+`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.SpanningStep`. The vertex frame is too weak
+for the general normal theorem because a single vertex need not be injective; the *block* `R` is the
+object that is injective in the normal setting, so the image coincidence must hold at block
+granularity.
 
 ## The Schmidt-span argument
 
@@ -28,7 +29,8 @@ cut, which is `SameState`-invariant. Concretely, both ranges equal the span of t
 > `regionPartialState A R τ := fun σ => stateCoeff A (assembleRegionσ R σ τ)`
 
 as the complement physical configuration `τ` ranges. The proof mirrors the
-vertex-level proof of `TNLean.PEPS.RegionBlock.Recovery3` at block granularity:
+vertex-level proof of `TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.SpanningStep` at block
+granularity:
 
 * The range of the blocked-region tensor map is the span of the blocked-region
   weights (`Fintype.range_linearCombination`).

@@ -11,12 +11,12 @@ import TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical
 
 The normal PEPS proof blocks a neighbourhood of each edge into three injective
 regions and then applies the injective three-site comparison to that blocking.
-The injective comparison machinery (`TNLean.PEPS.InsertionAlgebra`,
-`TNLean.PEPS.InsertionRealization`, `TNLean.PEPS.EdgeMiddlePhysical`) operates
-on a single-vertex three-site chain: its endpoint injectivity is
-`Function.Injective (localTensorMap A v)`, single-vertex linear independence.
-A normal tensor need not be vertex injective, so the comparison cannot be run on
-the original tensor at the edge endpoints.
+The injective comparison machinery (`TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra`,
+`TNLean.PEPS.FundamentalTheorem.Injective.InsertionRealization`,
+`TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical`) operates on a single-vertex
+three-site chain: its endpoint injectivity is `Function.Injective (localTensorMap A v)`,
+single-vertex linear independence. A normal tensor need not be vertex injective, so the comparison
+cannot be run on the original tensor at the edge endpoints.
 
 The source argument never uses the single vertex. After blocking, the three
 sites of the chain are the **blocks**: the red region around one endpoint, the

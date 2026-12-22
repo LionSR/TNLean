@@ -21,15 +21,15 @@ sliding-arm rectangle of `staircaseUnion_eq_horizontalRectangle`.  This file bui
 
 The transport rests on two landed facts.  The window-independence of the bond insertion
 `bondInserted_windowIndependent`
-(`TNLean/PEPS/TorusWindowPeeling/WindowIndependence.lean`) says that two regions
+(`TNLean/PEPS/FundamentalTheorem/Torus/Window/BondInsertedRegion.lean`) says that two regions
 sharing the bond `g` as a boundary edge, with the inserted matrices' orientations agreeing, have
 *cross-proportional* assembled deformed states: the interior-bond product of one window times the
 state of the other matches the swapped product.  Scaling each window's bond insert by the *other*
 window's interior-bond product turns that cross-proportionality into an honest equality of deformed
 states.  The consecutive-window comparison `horizontalStaircaseConsecutiveWindow_extend_eq`
-(`TNLean/PEPS/TorusWindowChain6.lean`) then inverts the *union* complement --- the injective
-`(L + 1) × K` rectangle, not the non-injective `univ \ S` --- to strip the equal states to an
-open-boundary equality of the corner-extended inserts on `U_j`.
+(`TNLean/PEPS/FundamentalTheorem/Torus/Window/StaircaseChaining.lean`) then inverts the *union*
+complement --- the injective `(L + 1) × K` rectangle, not the non-injective `univ \ S` --- to strip
+the equal states to an open-boundary equality of the corner-extended inserts on `U_j`.
 
 The interior-bond scalars are nonzero at positive bond dimensions, so the scaled inserts carry the
 same information as the bare bond inserts; the cross-proportional form is the faithful one because

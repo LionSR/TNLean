@@ -81,9 +81,9 @@ construction (arXiv:1606.00608, lines 214--225).
 * `mpv_verticalAssembledTensor_eq_sum`:
   the MPV of the vertical-assembled tensor as a sum over the flattened
   `(block, multiplicity)` index.
-* `sameMPV_toTensorFromBlocks_verticalAssembledTensor_of_equiv`:
+* `sameMPV₂Pos_toTensorFromBlocks_verticalAssembledTensor_of_equiv`:
   regrouping an indexed block family along a copy-label equivalence preserves
-  its full MPV family.
+  its MPV family at every positive length.
 The results above supply matrix-product-vector identities and elementary
 positivity consequences, but do not give the passage from horizontal to
 vertical canonical form in arXiv:1606.00608, Proposition 4.13. That theorem
@@ -91,32 +91,31 @@ requires an independent canonical-form decomposition of the tensor viewed in
 the vertical direction.
 Its basis cannot be obtained by diagonally restricting the horizontal blocks:
 the finite-dimensional obstruction is proved in
-`TNLean.MPS.MPDO.BiCFDerivation.DiagonalRestrictionCounterexample` and documented
+`TNLean.MPS.CanonicalForm.BlockSeparation.PerCopyHorizontalCF` and documented
 in `docs/paper-gaps/cpgsv17_vertical_diagonal_restriction.tex`. A source-faithful
 argument must instead follow arXiv:1606.00608, lines 1873--1921, using MPDO
 positivity and Lemma L to establish an independent vertical canonical form and
 then proving positivity of its weights.  The doubled-index coefficient
 identification in the first step is formalized in
-`TNLean.MPS.MPDO.PerCopyHorizontalCF`. The one-sided operator identity and its
-blockwise consequence are proved in `TNLean.MPS.MPDO.InvariantProjection`.
-The periodic sectors are excluded in `TNLean.MPS.MPDO.CyclicProjector`, and
-`TNLean.MPS.MPDO.VerticalReduction` constructs a complete orthogonal family of
+`TNLean.MPS.CanonicalForm.BlockSeparation.PerCopyHorizontalCF`. The one-sided operator identity and
+its blockwise consequence are proved in `TNLean.MPS.CanonicalForm.SimpleMPO.InvariantProjection`.
+The periodic sectors are excluded in `TNLean.MPS.MPDO.Vertical.CyclicProjector`, and
+`TNLean.MPS.MPDO.Vertical.VerticalReduction` constructs a complete orthogonal family of
 irreducible reducing vertical corners. The general theorem in
-`TNLean.MPS.CanonicalForm.ProjectorClosureSpectral` gives an abstract
-positive-length normal-block decomposition, while
-`TNLean.MPS.MPDO.VerticalSpectral` removes zero corners and normalizes the
+`TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral` gives an abstract
+positive-length normal-block decomposition, and
+`TNLean.MPS.MPDO.Vertical.VerticalReduction` also removes zero corners and normalizes the
 remaining corners without losing their physical isometries or the literal
-letterwise reconstruction. `TNLean.MPS.MPDO.VerticalBNT` groups these corners
+letterwise reconstruction. `TNLean.MPS.MPDO.Vertical.VerticalBNT` groups these corners
 into representatives while retaining their physical isometries, and
-`TNLean.MPS.MPDO.SectorTrace` proves positivity of every grouped coefficient.
+`TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace` proves positivity of every grouped coefficient.
 The relative Gram algebra is formalized in
 `QICLean.Kraus.NormalCommutant`; its application to the grouped
-sectors is carried out in `TNLean.MPS.MPDO.GroupedSectorGram` and
-`TNLean.MPS.MPDO.GroupedGramNormalization`.  The normalized physical maps and
-the vertical basis of normal tensors are constructed in
-`TNLean.MPS.MPDO.NormalizedGroupedSectors` and
-`TNLean.MPS.MPDO.VerticalBNTConstruction`.  Their final coisometry assembly is
-proved in `TNLean.MPS.MPDO.VerticalCanonicalForm`.
+sectors is carried out in `TNLean.MPS.MPDO.Vertical.GroupedSectorGram`.  The
+normalized physical maps are constructed in
+`TNLean.MPS.MPDO.Vertical.NormalizedGroupedSectorMaps`.  The vertical basis of
+normal tensors and the final coisometry assembly are obtained in
+`TNLean.MPS.MPDO.Vertical.VerticalCanonicalForm`.
 
 ## Module location
 

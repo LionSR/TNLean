@@ -11,7 +11,7 @@ import Mathlib.Data.Matrix.Mul
 /-!
 # Open-boundary matrix product states
 
-The translation-invariant tensors of `TNLean.MPS.Defs` close a chain into a ring
+The translation-invariant tensors of `TNLean.MPS.Tensor.Defs` close a chain into a ring
 by tracing the ordered matrix product.  Some states only admit a non-periodic
 representation: the matrix product is closed not by a trace but by a left and a
 right boundary vector.

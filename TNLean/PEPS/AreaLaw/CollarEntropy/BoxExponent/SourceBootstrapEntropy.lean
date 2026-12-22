@@ -295,7 +295,7 @@ noncomputable def sourceBootstrapEntropyThreshold (q R : ℕ) {e₀ : ℝ} (he�
 
 open Classical in
 /-- The actual rough-only bootstrap improvement of
-`exists_sourceBootstrap_entropy_improvement_of_finiteFamilyTransportBound` at the named
+`exists_sourceBootstrap_entropy_improvement` at the named
 truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only
 on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 693--792. -/
 theorem sourceBootstrap_entropy_improvement_explicit

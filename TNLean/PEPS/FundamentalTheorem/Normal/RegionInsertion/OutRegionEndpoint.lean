@@ -20,10 +20,11 @@ A boundary edge `f` of `R` is also a boundary edge of the set complement
 `univ \ R` (`regionBoundaryEdgeToCompl`), and its in-region endpoint with respect
 to the complement is the out-of-region endpoint of `f` with respect to `R`. The
 complement-side reading of the region-inserted coefficient
-(`regionInsertedCoeff_eq_complementTwoBlock`, `TNLean.PEPS.RegionBlock.Recovery4`)
-contracts the complement block first, so realizing the inserted coefficient
-through the out-of-region endpoint is the complement-region instance of the
-v-side realization `regionInsertedCoeff_eq_smul_op_regionStateVec`.
+(`regionInsertedCoeff_eq_complementTwoBlock`,
+`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.IncidentMatrixForm`) contracts the complement
+block first, so realizing the inserted coefficient through the out-of-region endpoint is the
+complement-region instance of the v-side realization
+`regionInsertedCoeff_eq_smul_op_regionStateVec`.
 
 The endpoint identity and the basic structural facts that the complement-side
 realization needs come first, isolating the dependent-type reindexing
@@ -34,8 +35,8 @@ through the realization argument.
 
 The v-side realizations `regionInsertedCoeff_eq_regionRealizationSum` and
 `regionInsertedCoeff_eq_smul_op_regionStateVec`
-(`TNLean.PEPS.RegionBlock.Recovery2`) carry the inserted matrix through the
-in-region endpoint `regionBoundaryEdgeInVertex R f`. Since both lemmas are stated
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.RegionTransferMatrix`) carry the inserted
+matrix through the in-region endpoint `regionBoundaryEdgeInVertex R f`. Since both lemmas are stated
 for an arbitrary region, applying them to the set complement `univ \ R` realizes
 the inserted matrix through that region's in-region endpoint, which is the
 out-of-region endpoint `regionBoundaryEdgeOutVertex R f` of the original boundary
@@ -430,11 +431,11 @@ theorem regionInsertedCoeff_eq_compl (A : Tensor G d) (R : Finset V)
 
 /-! ### The out-of-region-endpoint realization
 
-Applying the v-side realization sums of `TNLean.PEPS.RegionBlock.Recovery2` to the
-set complement `univ \ R` realizes the region-inserted coefficient through the
-in-region endpoint of `univ \ R`, which is the out-of-region endpoint
-`regionBoundaryEdgeOutVertex R f` of the original boundary edge. Combined with the
-complement-side cast identity, this is the complement reading the region resonate
+Applying the v-side realization sums of
+`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.RegionTransferMatrix` to the set complement
+`univ \ R` realizes the region-inserted coefficient through the in-region endpoint of `univ \ R`,
+which is the out-of-region endpoint `regionBoundaryEdgeOutVertex R f` of the original boundary edge.
+Combined with the complement-side cast identity, this is the complement reading the region resonate
 step equates with the v-side reading.
 
 The realization sums of `univ \ R` carry the inserted matrix through

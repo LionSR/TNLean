@@ -40,7 +40,7 @@ the functions of the first piece obtained by fixing the second piece lie in a su
   \(\sum_j D_j^2\le\dim V\).
 
 The block expansion of the amplitudes and the irreducibility of the blocks are proved with the
-canonical form itself, in `TNLean.MPS.CanonicalForm.PGVWC07CanonicalForm`. This file sits next
+canonical form itself, in `TNLean.MPS.CanonicalForm.TranslationInvariant`. This file sits next
 to the direct-sum lemma for canonical-form blocks, `BNTBlockIntersection`, which it applies.
 
 ## References

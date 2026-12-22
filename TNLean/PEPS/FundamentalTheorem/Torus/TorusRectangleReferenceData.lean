@@ -242,8 +242,8 @@ required `Fintype`, `LinearOrder`, and `DecidableRel` instances, so the interfac
 verbatim.
 
 The reference datum at each orientation class's distinguished edge is built directly from the
-rectangular injectivity hypotheses (`TNLean/PEPS/TorusRectangleReferenceData.lean`), so this
-gauge is available at every edge.
+rectangular injectivity hypotheses, as above, so this gauge is
+available at every edge.
 
 ### References
 
@@ -384,9 +384,10 @@ dimensions coincide and the forward region-insertion transfer is conjugation by 
 matrix, together with the region-insertion coefficient identity the conjugation realizes.
 
 This is `exists_regionEdgeGauge_torus_coeff` fed the faithful rectangle-injectivity reference datum
-of `TNLean/PEPS/TorusRectangleReferenceData.lean`, in place of the vertex-injective singleton
-datum.  The injectivity inputs are the rectangular-injectivity hypotheses for both tensors plus
-union closure for the second tensor's host block; no single-vertex injectivity is used.
+of this file, in place of the
+vertex-injective singleton datum.  The injectivity inputs are the rectangular-injectivity hypotheses
+for both tensors plus union closure for the second tensor's host block; no single-vertex injectivity
+is used.
 
 ### References
 

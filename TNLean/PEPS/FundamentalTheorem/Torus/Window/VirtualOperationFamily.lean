@@ -153,7 +153,8 @@ normalizing ratio cancels the singleton's non-boundary bond product.  Since the 
 contains the ordered left endpoint of `e`, the boundary orientation is the identity.
 
 This is a closed-state identity.  The open-boundary physical realization on an injective region is
-`physicalOpOfRegionInsert_realizes` in `TNLean/PEPS/RegionBlock/PhysicalOperation.lean`.
+`physicalOpOfRegionInsert_realizes` in
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/PhysicalOperation.lean`.
 
 Source: arXiv:1804.04964, the virtual-operation realization at lines 2320--2321 of
 `Papers/1804.04964/paper_normal.tex`; compare the tensor adjoining at lines 2415--2444. -/

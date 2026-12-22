@@ -28,10 +28,10 @@ Hamiltonians", `Papers/1001.3807/paper_v3.tex`:
 development is the common kernel of the parent interactions on the `N` cyclic windows of
 length `L` of a ring of `N` sites, and the MPS with closure `K` is `MPSTensor.groundSpaceMap A N K`
 (Definition 4.10, lines 1165–1176). `G`-injectivity is the predicate of
-`TNLean.PEPS.GInjectiveMPS` for a representation `ρ` of `G` on the bond space, with `U_g` the
-matrix of `ρ(g)`. The source's two-site interaction is the window length `L = 2`; the results
-hold for every window length `2 ≤ L ≤ N`, and every ring of `N ≥ 2` sites carries the two-site
-interaction. Unitarity of `U_g` is not used.
+`TNLean.PEPS.Injectivity.GInjective.GInjectiveMPS` for a representation `ρ` of `G` on the bond
+space, with `U_g` the matrix of `ρ(g)`. The source's two-site interaction is the window length
+`L = 2`; the results hold for every window length `2 ≤ L ≤ N`, and every ring of `N ≥ 2` sites
+carries the two-site interaction. Unitarity of `U_g` is not used.
 
 The proof of Theorem 4.11 follows the source. The open-chain step
 `chainGroundSpace_le_groundSpace_of_isGInjective` iterates Theorem 4.8

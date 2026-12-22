@@ -19,7 +19,7 @@ The Perron–Frobenius eigenvector of the adjoint transfer map of an irreducible
 MPS tensor gives the standard trace-preserving and unital gauge normalizations.
 The channel-level eigenvector existence and generic gauge constructions live in
 QICLean. This file states their transfer-map specializations and combines them
-with the MPS gauge-equivalence bridges from `TNLean.MPS.Core.TPGauge`.
+with the MPS gauge-equivalence bridges from `TNLean.MPS.Tensor.Gauge.TPGauge`.
 
 ## Main results
 

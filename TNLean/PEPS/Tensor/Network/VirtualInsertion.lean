@@ -198,7 +198,7 @@ noncomputable def localLeftInverse (A : Tensor G d) (hA : IsVertexInjective A)
     (v : V) : (Fin d → ℂ) →ₗ[ℂ] (LocalVirtualConfig A v → ℂ) :=
   localLeftInverseAt A (hA v)
 
--- restored: fired by the bare `simp` in `TNLean.PEPS.LocalGauge`
+-- restored: fired by the bare `simp` in `TNLean.PEPS.FundamentalTheorem.Injective.LocalGauge`
 @[simp] theorem localLeftInverse_apply_localTensorMap (A : Tensor G d)
     (hA : IsVertexInjective A) (v : V) (c : LocalVirtualConfig A v → ℂ) :
     localLeftInverse A hA v (localTensorMap A v c) = c :=
@@ -574,7 +574,7 @@ noncomputable def localVirtualOpOfPhysicalOp (A : Tensor G d)
   simpa [localProjectorAt] using
     (physRealizeLocalOpAt_spec A hv LinearMap.id c)
 
--- restored: fired by the bare `simp` in `TNLean.PEPS.LocalGauge`
+-- restored: fired by the bare `simp` in `TNLean.PEPS.FundamentalTheorem.Injective.LocalGauge`
 @[simp] theorem localProjector_apply_localTensorMap (A : Tensor G d)
     (hA : IsVertexInjective A) (v : V) (c : LocalVirtualConfig A v → ℂ) :
     localProjector A hA v (localTensorMap A v c) = localTensorMap A v c :=

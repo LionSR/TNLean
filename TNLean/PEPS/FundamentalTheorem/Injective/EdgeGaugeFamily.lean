@@ -148,11 +148,11 @@ a single global gauge family, and records, edgewise, both the inserted-coefficie
 that `Φ_e` is conjugation by `X_e`.
 
 This records the per-edge content of the source proof up to the point where the
-edge gauges are produced. The remaining work in gauge consistency is the
-cross-edge passage to the per-vertex formula \(B_v = X\cdot A_v\), which
-the source obtains from the post-absorption insertion identity
-(`eq:inj_equal_edge`) and the one-vertex-versus-complement comparison; both of
-those steps are tracked separately (see
+edge gauges are produced. The cross-edge passage to the per-vertex formula
+\(B_v = X\cdot A_v\), which the source obtains from the post-absorption insertion
+identity (`eq:inj_equal_edge`) and the one-vertex-versus-complement comparison, is
+carried out for `fundamentalTheorem_PEPS` in
+`TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem` (see
 `docs/paper-gaps/peps_injective_ft_section3_route.tex`).
 
 Source: arXiv:1804.04964, Section 3, lines 560--586. -/

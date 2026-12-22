@@ -31,8 +31,8 @@ peripheral spectral expansion.
 The two general estimates used alongside these, the Vandermonde window bound
 `Complex.exists_window_le_norm_sum_mul_pow` and the expectation-overlap bound
 `LinearMap.IsSymmetric.norm_inner_mul_norm_sub_le`, live in
-`TNLean/Algebra/ExponentialSumWindow.lean` and
-`TNLean/Algebra/ExpectationOverlap.lean`.
+`QICLean/Analysis/Real/UnitModulusPowerSum.lean` and
+`QICLean/Analysis/Norm/ExpectationOverlap.lean`.
 
 The chapter entries are `lem:ldp_observable_transfer_surjective` and
 `lem:ldp_limit_correlator_eigenvalue`.

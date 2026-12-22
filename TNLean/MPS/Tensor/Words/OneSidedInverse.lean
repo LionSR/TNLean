@@ -23,18 +23,15 @@ surjective. It therefore has a right inverse `Ψ : M_D(ℂ) → ℂ^d` with `Φ 
 This gives the **decomposition property**: for any `X ∈ M_D(ℂ)`, there exist coefficients
 `c : Fin d → ℂ` such that `X = Σᵢ cᵢ • Aⁱ`.
 
+These statements hold for every Kraus family and are proved in QICLean:
+`Kraus.IsInjective.linearCombination_surjective`, `Kraus.IsInjective.exists_rightInverse`, and
+`Kraus.IsNBlkInjective.exists_rightInverse` (length-`N` word products) in
+`QICLean.Kraus.Injectivity`; `Kraus.IsInjective.exists_decomposition` and the cross-product
+rigidity `Kraus.IsInjective.eq_smul_of_cross_mul_eq`, `Kraus.IsNormal.eq_smul_of_cross_mul_eq` in
+`QICLean.Kraus.NormalCommutant`. This file derives their consequences for tensors.
+
 ## Main results
 
-* `Kraus.IsInjective.linearCombination_surjective` — surjectivity of the linear
-  combination map for an injective tensor.
-* `Kraus.IsInjective.exists_rightInverse` — existence of a linear right inverse
-  (the one-sided inverse).
-* `Kraus.IsInjective.exists_decomposition` — any matrix can be decomposed as a
-  linear combination of the `A i`.
-* `Kraus.IsNBlkInjective.exists_rightInverse` — the corresponding right inverse
-  for all length-`N` word products.
-* `Kraus.IsInjective.eq_smul_of_cross_mul_eq`, `Kraus.IsNormal.eq_smul_of_cross_mul_eq`:
-  cross-product rigidity for matrix families.
 * `MPSTensor.span_range_insertedLetters_eq_top`, `MPSTensor.exists_leftInverse_insertedLetters`:
   left inverses for letters with a nonzero insertion.
 * `MPSTensor.linearExtension_exists_unique`, `MPSTensor.linearExtension_mul`: linear extension of

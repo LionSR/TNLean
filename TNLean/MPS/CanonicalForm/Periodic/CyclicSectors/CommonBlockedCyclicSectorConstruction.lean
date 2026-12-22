@@ -410,36 +410,14 @@ theorem afterBlocking_commonLengthCommonSectorData_of_sameMPV₂Pos
     exact (familyB.derived_properties y.1 y.2).2.2.2
 
 /-!
-### What remains for the full 1606.00608 Fundamental Theorem
+### The full Fundamental Theorem of arXiv:1606.00608
 
-The complete fundamental theorem should take two tensors `A, B` with `SameMPV₂Pos A B`
-and pass from the blocked reduction witnesses to the CPSV basis-of-normal-tensors
-sector comparison. The one-sided phase-class BNT construction is available as
-`exists_bnt_sectorDecomp_of_tp_primitive_irr_blocks`; the remaining overlap/span
-hypotheses are supplied at the two-sided comparison layer.
-The sector matching extraction is available from primitive overlap-rigidity
-hypotheses through `SectorBasisOverlapSpanHypotheses.exists_sectorBasisMatching`.
-
-The comparison hypotheses match the CPSV boundary: blocked-word relabeling,
-finite-length nonzero-block span comparison, and BNT sector
-matching.
-
-The blocked-word relabeling and common primitive irreducible nonzero-block
-decompositions are now part of this file's structural reduction. The remaining
-formal work for the completely unconditional
-`fundamentalTheorem_after_blocking_sector` is therefore narrower:
-
-1. one-site injectivity of the nonzero-weight blocks, or a blocked replacement of the
-   rigidity hypothesis; and
-2. equality of the finite-length MPV spans for the original nonzero-weight block families
-   (or directly for the two BNT bases), equivalently a common phase/BNT comparison,
-   followed by the final global gauge construction of the equal-case FT.
-
-Thus the common-period arithmetic, the blocked-word relabeling, the common
-primitive irreducible nonzero-sector families, and the abstract sector-matching
-witness have already been supplied. What remains is the CPSV derivation of the
-listed injectivity and span/comparison facts for the actual sector
-tensors produced by the after-blocking reduction.
+The blocked-word relabeling and the common primitive irreducible nonzero-block
+decompositions above are the structural reduction. The comparison of two arbitrary
+tensors `A, B` with `SameMPV₂Pos A B` by bases of normal tensors, including the block
+injectivity, the sector matching and the global gauge, is
+`fundamentalTheorem_equal_afterBlocking_unconditional` in
+`TNLean.MPS.FundamentalTheorem.Sectors.AfterBlockingUnconditional`.
 -/
 
 end FundamentalTheoremAfterBlocking

@@ -13,7 +13,7 @@ Malz, Styliaris, Wei, and Cirac (arXiv:2307.01696, Supplemental Material, eqs. (
 tensor that is not normal as `Aⁱ = ⊕ⱼ diag(μ_{j,1}, …, μ_{j,m_j}) ⊗ A_jⁱ`. Its `q`-site blocked
 map is `B = ∑ⱼ cⱼ B_j L_jᴴ = B₀ C`, with `B₀ = ∑ⱼ B_j L_jᴴ`, `C = ∑ⱼ cⱼ L_j L_jᴴ`, the copy norms
 `cⱼ = (∑ₖ |μ_{j,k}|^{2q})^{1/2}`, and the copy isometries `L_j`
-(`TNLean.MPS.Preparation.RepeatedBlockSum`). The positive part `P` of `B` is close to
+(`TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum`). The positive part `P` of `B` is close to
 `P_∞ = ∑ⱼ cⱼ L_j ((√σ_j)ᵀ ⊗ 1) L_jᴴ` in absolute terms
 (`exists_norm_polarPos_block_repeatedBlockSum_sub_le`). This file proves that it is close
 relative to each weight:
@@ -267,7 +267,7 @@ variable {d D b : ℕ} {m : Fin b → ℕ} {Dj : Fin b → ℕ}
 
 /-- The inverse `C⁻¹ = ∑ⱼ cⱼ⁻¹ L_j L_jᴴ` of the weights `cⱼ = (∑ₖ |μ_{j,k}|^{2q})^{1/2}` on the
 ranges of the copy isometries `L_j` (arXiv:2307.01696, Supplemental Material, eq. (S5), corrected
-as in `TNLean.MPS.Preparation.RepeatedBlockSum`). -/
+as in `TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum`). -/
 noncomputable def copyScaleInv (ι : (j : Fin b) → Fin (m j) → Fin (Dj j) → Fin D)
     (μ : (j : Fin b) → Fin (m j) → ℂ) (q : ℕ) : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ :=
   ∑ j, ((copyNorm μ q j : ℂ)⁻¹) • (copyIsometry ι μ q j * (copyIsometry ι μ q j)ᴴ)
@@ -408,7 +408,7 @@ eigenvalues of the mixed transfer maps `E_{jj'}` of distinct blocks, and let `0 
 `⊕ⱼ diag(μ_{j,1}, …, μ_{j,m_j}) ⊗ A_j` satisfies `‖(P - P_∞) C⁻¹‖ ≤ K e^{-γ q/ξ}`, so that
 every block satisfies `‖L_jᴴ P L_{j'} / c_{j'} - δ_{jj'} ((√σ_j)ᵀ ⊗ 1)‖ ≤ K e^{-γ q/ξ}`
 (arXiv:2307.01696, Supplemental Material, eq. (S5), corrected as in
-`TNLean.MPS.Preparation.RepeatedBlockSum`, relative to each weight).
+`TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum`, relative to each weight).
 
 The Gram estimate `exists_norm_gram_sum_sub_le` at unit weights bounds `Δ`, and
 `norm_polarPos_sub_mul_sum_le` gives the relative bound once `‖Δ‖ ≤ λ/2`. -/

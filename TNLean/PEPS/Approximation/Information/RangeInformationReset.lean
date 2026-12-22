@@ -23,10 +23,10 @@ one; this module extends it to range `R`. The range-one statement on the open sq
 is unchanged.
 
 The proof is the range-one proof with the range-`R` reset unitary of
-`TNLean.PEPS.Approximation.RangeResetUnitary`. Its support is the graph neighbourhood of
-radius `ℓ = ⌈K B⌉` of the buffer and of the sites of the supports crossing `A`. A site of a
-crossing support is within walk distance `R` of both sides of `A`, so the cores are avoided as
-soon as `ℓ + R ≤ w`; at range one the offset is `1`.
+`TNLean.PEPS.Approximation.DoubledHamiltonian.RangeResetUnitary`. Its support is the graph
+neighbourhood of radius `ℓ = ⌈K B⌉` of the buffer and of the sites of the supports crossing `A`. A
+site of a crossing support is within walk distance `R` of both sides of `A`, so the cores are
+avoided as soon as `ℓ + R ≤ w`; at range one the offset is `1`.
 
 ## Main statements
 

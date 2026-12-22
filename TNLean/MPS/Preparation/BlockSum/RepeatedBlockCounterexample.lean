@@ -35,10 +35,10 @@ weight equal to one (`isLeftCanonicalBNTPresentation_repeatedBlockSector`,
 are those of this canonical form (`embeddedFixedPointPair_repeatedBlockSector`).
 
 Both blocks are one-dimensional, so their transfer maps are the identity and have no eigenvalue
-other than `1` (`hasEigenvalue_transferMap_repeatedBlock`): the hypothesis on the subleading
-eigenvalue that defines `ξ_diag` holds for every `λ₂`, and `e^{-γ/ξ_diag}` can be any number in
-`(0, 1)`. Along `q = M`, `N = M²`, which satisfies `q = o(N)`, the error stays above `1/2` while
-`(N/q) e^{-γ q/ξ_diag}` tends to zero (`not_approximationError_le_repeatedBlockTensor`).
+other than `1` (`norm_le_of_hasEigenvalue_transferMap_repeatedBlockBasis`): the hypothesis on the
+subleading eigenvalue that defines `ξ_diag` holds for every `λ₂`, and `e^{-γ/ξ_diag}` can be any
+number in `(0, 1)`. Along `q = M`, `N = M²`, which satisfies `q = o(N)`, the error stays above
+`1/2` while `(N/q) e^{-γ q/ξ_diag}` tends to zero (`not_approximationError_le_repeatedBlockTensor`).
 
 **False source (Lemma 1'(ii), multiplicity):** the approximating state of eq. (S7) does not
 approximate `|φ_N⟩` when a block has multiplicity `m_j ≥ 2`, and the bound of Lemma 1'(ii)

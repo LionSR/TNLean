@@ -8,14 +8,15 @@ import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
 /-!
 # The global fiber-collapse bijection for the normal PEPS theorem
 
-The coarse three-site tensor of `TNLean.PEPS.RegionBlock.CoarseThreeSite` has its
-closed-state coefficient written, through the coherent bond models of
-`TNLean.PEPS.RegionBlock.CoarseThreeSiteCoherentFrame`, as a sum over coarse virtual
+The coarse three-site tensor of
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoarseThreeSite` has its closed-state
+coefficient written, through the coherent bond models of
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame`, as a sum over coarse virtual
 configurations of a product of three original blocked-region weights
-(`stateCoeff_coarseTensor_eq_threeRegionSum`), and the region boundary
-configurations induced by a coarse configuration are read off the bond models
-(`TNLean.PEPS.RegionBlock.CoarseThreeSiteCoherentFrame`). This file collapses that triple sum
-to a constant times the original closed-state coefficient.
+(`stateCoeff_coarseTensor_eq_threeRegionSum`), and the region boundary configurations induced by a
+coarse configuration are read off the bond models
+(`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame`). This file collapses that
+triple sum to a constant times the original closed-state coefficient.
 
 The route mirrors the landed two-block collapse
 `TNLean.PEPS.stateCoeff_eq_regionComplement`: a coarse virtual configuration `η`

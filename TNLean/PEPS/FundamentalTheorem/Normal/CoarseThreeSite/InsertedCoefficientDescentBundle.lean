@@ -9,12 +9,12 @@ import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.InsertedCoefficient
 # The inserted-coefficient descent for the normal PEPS theorem
 
 The fiber-collapse `TNLean.PEPS.stateCoeff_coarseTensor_collapse` of
-`TNLean.PEPS.RegionBlock.CoarseThreeSite5` glues the coarse three-site closed state to
-the original closed state. This file mirrors that collapse with a matrix inserted on
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.ThreeRegionMerge` glues the coarse three-site
+closed state to the original closed state. This file mirrors that collapse with a matrix inserted on
 the coarse red-to-blue super-bond, descending the coarse edge-inserted coefficient
 `TNLean.PEPS.edgeInsertedCoeff` of the coarse tensor at its `r-b` edge to the
 whole-bundle red inserted coefficient `TNLean.PEPS.redBundleInsertedCoeff` of
-`TNLean.PEPS.RegionBlock.CoarseThreeSite6`.
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.InsertedCoefficientDescent`.
 
 The coarse `r-b` super-bond carries the whole bundle of red-to-blue crossing edges
 (`TNLean.PEPS.CrossingConfig`), so a matrix on that super-bond couples every

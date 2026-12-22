@@ -10,7 +10,7 @@ import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
 /-!
 # The twisted quantum dimer: strong and weak Pauli symmetries
 
-**Source.** The project example `T` of `TNLean/MPS/MPDO/TwistedDimer.lean`, motivated by
+**Source.** The project example `T` of `TNLean/MPS/Examples/Dimer/TwistedDimer.lean`, motivated by
 Cirac, Pérez-García, Schuch, Verstraete 2017 (arXiv:1606.00608), Theorem 4.14 and
 `Papers/1606.00608/MPDO-22-12-17-2.tex` lines 995–1010; it is not a tensor printed in the
 source. Each site carries qubits `L`, `R` and a flag qubit `F`, and on the support of

@@ -343,7 +343,7 @@ theorem sourceTarget_selected_actualCharge_density_energy_explicit
 
 open Classical in
 /-- The rough-only physical source selection of
-`exists_sourceTarget_selected_actualCharge_rough_comparison_of_finiteFamilyTransportBound` at the
+`exists_sourceTarget_selected_actualCharge_rough_comparison` at the
 named truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends
 only on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 399--533 and 693--769. -/
 theorem sourceTarget_selected_actualCharge_rough_comparison_explicit

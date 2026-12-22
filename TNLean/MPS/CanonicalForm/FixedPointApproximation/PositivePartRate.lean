@@ -23,8 +23,9 @@ Supplemental Material, "Proof of Theorem MPS_classification"):
 2. **Positive parts.** The positive part `P_q` of the polar decomposition of the `q`-site blocked
    tensor satisfies `‖P_q - P_∞‖ ≤ K e^{-γ q/ξ}`, from the rearrangement
    `P_q² - P_∞² ≅ E_A^q - |σ⟩⟨1|` and the Lipschitz bound `‖√a - √b‖ ≤ ‖a - b‖ / √c` for
-   `b ≥ c > 0` (`CFC.norm_sqrt_sub_sqrt_le_div` in `TNLean.Algebra.CStarSqrtLipschitz`), which
-   applies because `P_∞² = σᵀ ⊗ 1` is positive definite.
+   `b ≥ c > 0` (`CFC.norm_sqrt_sub_sqrt_le_div` in
+   `QICLean.Analysis.FunctionalCalculus.SqrtLipschitz`), which applies because `P_∞² = σᵀ ⊗ 1` is
+   positive definite.
 
 The earlier estimates use the Hölder bound `‖√a - √b‖ ≤ √‖a - b‖` in step 2
 (arXiv:2103.13367, Supplemental Material, eq. (26)), which halves the exponent. This gives the
@@ -34,7 +35,8 @@ definite point `P_∞²` is taken from arXiv:2606.24475, App. B3, eqs. (S27)–(
 proved for diagonalizable transfer matrices; eqs. (S33)–(S38) there extend it to the remaining
 normal tensors at every correlation length larger than `ξ`. The proof here covers every normal
 tensor directly, from the spectral radius of `E_A - |σ⟩⟨1|`. The rate `e^{-γ q/ξ}` of step 2
-feeds the telescoping estimate in `TNLean.MPS.Preparation.ApproximationError`.
+feeds the telescoping estimate in
+`TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError`.
 
 ## Main declarations
 

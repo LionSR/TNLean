@@ -13,7 +13,7 @@ The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 `Papers/1804.04964/paper_normal.tex`) compares, around a horizontal edge, a
 family of `L + K` overlapping windows that turn the corner of the edge: the first
 `L + 1` slide left across the edge one column at a time, then the last `K - 1`
-descend one row at a time.  `TNLean/PEPS/TorusWindowChain.lean` records the two
+descend one row at a time.  `TNLean/PEPS/FundamentalTheorem/Torus/Window/Chain.lean` records the two
 end windows of this family and the staircase patch they sweep; this file builds
 the full indexed family `W_0, …, W_{L+K-1}` interpolating between the end
 windows, the consecutive-window unions `U_j = W_j ∪ W_{j+1}`, and the subset

@@ -32,7 +32,7 @@ ring of \(N\ge5\) sites the value \(-\tfrac{3N}8\) is not an eigenvalue.
 The same projector is the projector \(P^{3/2}\) onto total spin \(\tfrac32\)
 of three spins, so the identity reads
 \(H+\tfrac{3N}8=\tfrac34\sum_iP^{3/2}_{i,i+1,i+2}\); the identification with total
-spin is proved in `TNLean.MPS.Examples.MajumdarGhoshTotalSpin`.
+spin is proved in `TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshTotalSpin`.
 
 ## Main results
 * `MPSTensor.majumdarGhoshTerm_shift_eq_parentInteraction` :

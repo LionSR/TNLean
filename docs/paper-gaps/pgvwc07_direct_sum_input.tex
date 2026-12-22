@@ -270,9 +270,10 @@ exact-length span of a direct-sum block family and its two-block trace-dual
 form are expressed as predicates used throughout the pair route.\footnote{%
     \leanid{MPSTensor.WordTupleSpanTop}, \leanid{MPSTensor.PairWordTupleSpanTop},
     \leanid{MPSTensor.PairTraceSeparatingAt}.}
-Theorems in the period-window module turn a positive homogeneous window of the
-pair-span predicate into homogeneous trace separation.\footnote{%
-    \path{TNLean/MPS/MPDO/BiCFDerivation/PairHomogenization.lean}.}
+At every word length the pair-span predicate is equivalent to trace separation at
+that length.\footnote{%
+    \leanid{MPSTensor.pairWordTupleSpanTop_iff_pairTraceSeparatingAt} in
+    \path{TNLean/MPS/CanonicalForm/BlockSeparation/TraceSeparation.lean}.}
 The BNT direct-sum theorems first turn pairwise non-equivalence into homogeneous
 three-block trace separation, and then construct selectors and a common
 exact-length simultaneous span.\footnote{%

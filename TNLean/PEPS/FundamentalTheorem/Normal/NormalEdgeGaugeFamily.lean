@@ -17,9 +17,9 @@ This file assembles the per-edge gauge of two normal PEPS at every interior edge
 the finite rectangular square lattice.  Each interior edge — a translated horizontal
 or vertical edge with two rows and columns of margin around its blocking frame —
 carries cover-free red, blue, and complementary blocking data
-(`TNLean.PEPS.NormalEdgeBlockingInterior`).  Around that edge the three blocks are
-injective, partition the lattice, and meet only along the distinguished edge
-(`TNLean.PEPS.NormalEdgeSingleCrossing`).  Feeding the two data of the two tensors to
+(`TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingInterior`).  Around that edge the three blocks
+are injective, partition the lattice, and meet only along the distinguished edge
+(section `NormalEdgeSingleCrossing` below).  Feeding the two data of the two tensors to
 the coherent-frame gauge interface
 (`TNLean.PEPS.exists_regionEdgeGauge_of_blockingData`) gives, on that edge, the bond
 dimensions of the two tensors coinciding and the forward per-edge matrix transfer

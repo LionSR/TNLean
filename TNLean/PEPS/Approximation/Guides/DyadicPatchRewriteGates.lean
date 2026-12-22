@@ -44,9 +44,9 @@ that each gate involves only the parties of its patch data. That hypothesis is t
 Lemma `lem:small-rewrite`; it is not yet derived here from the frame-level lemma.
 
 Geometric facts behind the two-owner condition, the avoidance of the untouched holes, and the
-choice of `ν` are in `TNLean.PEPS.Approximation.DyadicSmallPatchCovers` and
-`TNLean.PEPS.Approximation.DyadicFootprintScaling`; they do not enter the party count. The gates
-of the large-scale repaintings (`n > K₀ t`), with their births, deaths, exchanges and point
+choice of `ν` are in `TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers` and
+`TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling`; they do not enter the party count. The
+gates of the large-scale repaintings (`n > K₀ t`), with their births, deaths, exchanges and point
 treatments, are not treated here.
 
 ## Main results

@@ -19,7 +19,7 @@ The two invariant subspaces in line 1886 are the spans of the constant-spin
 vectors and of the uniform vector together with its image under `U_a`.
 The uniform vector is left unnormalized, which does not change its span.
 This file proves the operator and subspace statements; the anomaly class of the
-representation is identified in `TNLean.MPS.Examples.KleinSymmetryAnomaly`.
+representation is identified in `TNLean.MPS.Examples.Z2Z2.KleinSymmetryAnomaly`.
 
 The generic construction `MPOTensor.GroupCocycle.kleinEquiv` realizes the type-II
 cocycle `ScalarCohomology.kleinCocycle` on four-level sites. The operators here act on

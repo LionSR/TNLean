@@ -35,10 +35,10 @@ guides of a large-scale repainting and their point treatments:
 
 The unmodified guides are those of `RepaintingBaseline.IsUnmodifiedGuide`, which include the
 auxiliary guide after the lens exchange. The same ratios for the source's guides sampled after a
-small displacement are in `TNLean.PEPS.Approximation.DyadicReadingFootprints`.
+small displacement are in `TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints`.
 
 The direct repaintings and the resizings, whose guides are block guides in units of `n`, are in
-`TNLean.PEPS.Approximation.DyadicBlockFootprints`.
+`TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints`.
 
 Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 

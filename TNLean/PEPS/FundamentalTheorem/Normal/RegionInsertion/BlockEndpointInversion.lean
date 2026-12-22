@@ -12,17 +12,18 @@ This file ports the block-endpoint inversion of the region resonate step to the
 **region-injective** regime, with the blocked-region left inverses of `R` and of
 its set complement `univ \ R` as the two inversion tools, and *without* assuming
 single-vertex injectivity `IsVertexInjective`. It is the region-granularity port
-of `resonate_invert_right_endpoint` (`TNLean.PEPS.InsertionRealization`) and the
-first half of the open obligation of
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`.
+of `resonate_invert_right_endpoint`
+(`TNLean.PEPS.FundamentalTheorem.Injective.InsertionRealization`) and the first half of the open
+obligation of `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
 The contributions here are non-circular and use only blocked-region injectivity:
 
 * `regionComplementRow_eq_regionInsertionOp` reads the explicit complement row of a
   second-tensor matrix `N` as the second tensor's own in-region endpoint operator of
   `N.transpose` against the second tensor's region weight vectors at the endpoint
-  leg. This is `region_innerSum_eq_realized` (`TNLean.PEPS.RegionBlock.Recovery2`)
-  specialized to the complement row of `TNLean.PEPS.RegionBlock.Recovery7`.
+  leg. This is `region_innerSum_eq_realized`
+  (`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.RegionTransferMatrix`) specialized to the
+  complement row of `TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ResonateIdentity`.
 
 * `coeffTransfer_of_endpointOp_eq` reduces the **coefficient transfer** (matching the
   region-inserted coefficients of `A` and `B`) to the agreement of the two in-region
@@ -33,8 +34,8 @@ The contributions here are non-circular and use only blocked-region injectivity:
   in-region endpoint. It uses no single-vertex spanning.
 
 These are the region-injective replacements for the steps that
-`TNLean.PEPS.RegionBlock.Recovery9` and
-`TNLean.PEPS.RegionBlock.RecoveryCoefficientTransfer` performed with the
+`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ResonateReconcile` and
+`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer` performed with the
 single-vertex realization (which needs `IsVertexInjective` through the spanning
 `span_stateOpenCoeff_eq_top`).
 
@@ -59,15 +60,16 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 /-! ### The complement row as an in-region endpoint operator
 
 The explicit complement row `regionComplementRow B R f N σ` of the second tensor
-(`TNLean.PEPS.RegionBlock.Recovery7`) is, at the complement boundary configuration
-`w`, the incident-matrix sum of `N` against the second tensor's region blocked
-weights. The inner-sum realization `region_innerSum_eq_realized`
-(`TNLean.PEPS.RegionBlock.Recovery2`) reads that sum as the second tensor's *own*
-in-region endpoint operator of `N.transpose`, applied to the second tensor's region
-weight vector at the reindexed boundary configuration, evaluated at the endpoint
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ResonateIdentity`) is, at the complement
+boundary configuration `w`, the incident-matrix sum of `N` against the second tensor's region
+blocked weights. The inner-sum realization `region_innerSum_eq_realized`
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.RegionTransferMatrix`) reads that sum as the
+second tensor's *own* in-region endpoint operator of `N.transpose`, applied to the second tensor's
+region weight vector at the reindexed boundary configuration, evaluated at the endpoint
 leg. This is the second-tensor counterpart of the v-side row `vSideRow`
-(`TNLean.PEPS.RegionBlock.RecoveryCoefficientTransfer`), which reads the *first* tensor's operator
-on the same weight vectors; matching the two rows is the coefficient transfer. -/
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer`), which reads the
+*first* tensor's operator on the same weight vectors; matching the two rows is the coefficient
+transfer. -/
 
 /-- **The complement row as the second tensor's in-region endpoint operator.** At a
 complement boundary configuration `w` of `univ \ R`, the explicit complement row of
@@ -75,12 +77,13 @@ the matrix `N` on the second tensor equals the second tensor's in-region endpoin
 operator from `N.transpose`, applied to the second tensor's region weight vector at
 the reindexed boundary configuration, evaluated at the endpoint physical leg `σ v`.
 
-This is `region_innerSum_eq_realized` (`TNLean.PEPS.RegionBlock.Recovery2`)
-specialized to the second tensor with the boundary configuration
-`(regionComplementBoundaryConfigEquiv B R).symm w`. It exposes the complement row of
-`regionComplementRow` (`TNLean.PEPS.RegionBlock.Recovery7`) in the same form as the
-v-side row `vSideRow` (`TNLean.PEPS.RegionBlock.RecoveryCoefficientTransfer`), so the coefficient
-transfer becomes the agreement of the two operators on the same weight vectors.
+This is `region_innerSum_eq_realized`
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.RegionTransferMatrix`) specialized to the
+second tensor with the boundary configuration `(regionComplementBoundaryConfigEquiv B R).symm w`. It
+exposes the complement row of `regionComplementRow`
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ResonateIdentity`) in the same form as the
+v-side row `vSideRow` (`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer`),
+so the coefficient transfer becomes the agreement of the two operators on the same weight vectors.
 
 Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 254--582 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -104,12 +107,12 @@ theorem regionComplementRow_eq_regionInsertionOp (B : Tensor G d) (R : Finset V)
 /-! ### The coefficient transfer from agreement of the two endpoint operators
 
 The v-side factorization `regionInsertedCoeff_eq_complement_blockedMap_vSideRow`
-(`TNLean.PEPS.RegionBlock.RecoveryCoefficientTransfer`) writes the first tensor's region-inserted
-coefficient of `M`, as a function of the complement physical configuration, as the
-second tensor's complement blocked tensor map of the v-side row `vSideRow`. The
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer`) writes the first
+tensor's region-inserted coefficient of `M`, as a function of the complement physical configuration,
+as the second tensor's complement blocked tensor map of the v-side row `vSideRow`. The
 B-side factorization `regionInsertedCoeff_eq_complement_blockedMap`
-(`TNLean.PEPS.RegionBlock.Recovery7`) does the same for the second tensor's
-region-inserted coefficient of `N`, with row the explicit complement row
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ResonateIdentity`) does the same for the
+second tensor's region-inserted coefficient of `N`, with row the explicit complement row
 `regionComplementRow B R f N σ`. For fixed `σ` and `τ`, the two factorizations are
 \[
   \operatorname{regionInsertedCoeff}_A(M,\sigma,\tau)
@@ -147,8 +150,8 @@ and the explicit complement row `regionComplementRow B R f N σ` (read by
 `regionComplementRow_eq_regionInsertionOp` as the second tensor's operator on the
 same weight vectors). The hypothesis matches them, so `hCB` injectivity forces the
 coefficients equal through `regionInsertedCoeff_eq_of_complementRow_eq`
-(`TNLean.PEPS.RegionBlock.RecoveryCoefficientTransfer`). The argument is region-injective: it
-inverts only the second tensor's complement block, never the single vertex `v`.
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer`). The argument is
+region-injective: it inverts only the second tensor's complement block, never the single vertex `v`.
 
 Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 254--582 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -181,8 +184,8 @@ theorem coeffTransfer_of_endpointOp_eq (A B : Tensor G d) (R : Finset V)
 /-! ### The symmetric reduction: coefficient transfer through the region block
 
 The σ-side mirror of `regionInsertedCoeff_eq_of_complementRow_eq`
-(`TNLean.PEPS.RegionBlock.RecoveryCoefficientTransfer`). Fixing the complement physical
-configuration `τ`, the first tensor's region-inserted coefficient of `M` factors, as
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer`). Fixing the complement
+physical configuration `τ`, the first tensor's region-inserted coefficient of `M` factors, as
 a function of the region physical configuration `σ`, through the second tensor's
 region blocked tensor map with row `complSideRow A B R f hvAout M τ`
 (`regionInsertedCoeff_eq_region_blockedMap_B`, `RecoveryCoefficientTransfer`); the second tensor's
@@ -228,17 +231,18 @@ theorem regionInsertedCoeff_eq_of_regionRow_eq (A B : Tensor G d) (R : Finset V)
 /-! ### The region insertion transfer datum from a region-injective coefficient transfer
 
 The block-level injectivity `regionInsertedCoeff_injective`
-(`TNLean.PEPS.RegionBlock.Algebra`) is unconditional on blocked-region injectivity.
-It lets the per-edge matrix transfer maps be chosen directly from a coefficient
-transfer — for each inserted matrix a matching matrix on the other tensor — with the
-coefficient-matching fields holding by the choice and the unital field by the
-`SameState` identity insertion `regionInsertedCoeff_one_eq_stateCoeff`
-(`TNLean.PEPS.RegionBlock.Recovery`). The only remaining input is multiplicativity of
-the chosen forward transfer, which the source supplies by the homomorphism property
-of the physical realization. Isolating it as a hypothesis assembles the
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra`) is unconditional on
+blocked-region injectivity. It lets the per-edge matrix transfer maps be chosen directly from a
+coefficient transfer — for each inserted matrix a matching matrix on the other tensor — with the
+coefficient-matching fields holding by the choice and the unital field by the `SameState` identity
+insertion `regionInsertedCoeff_one_eq_stateCoeff`
+(`TNLean.PEPS.FundamentalTheorem.Normal.NormalFundamentalTheorem`). The only remaining input is
+multiplicativity of the chosen forward transfer, which the source supplies by the homomorphism
+property of the physical realization. Isolating it as a hypothesis assembles the
 `RegionInsertionTransfer` datum region-injectively: feeding it to
-`exists_regionEdgeGauge_of_transfer` (`TNLean.PEPS.RegionBlock.Algebra`) reads off the
-per-edge gauge with no single-vertex injectivity. -/
+`exists_regionEdgeGauge_of_transfer`
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra`) reads off the per-edge
+gauge with no single-vertex injectivity. -/
 
 /-- A chosen forward per-edge matrix transfer from a coefficient transfer: for each
 inserted matrix `M` on the first tensor, a matrix on the second tensor whose
@@ -308,14 +312,14 @@ coefficient-matching fields are `coeffTransferMap_coeff`; the unital field is
 `coeffTransferMap_one`; the multiplicative field is the hypothesis `hmul`. All other
 content is `regionInsertedCoeff_injective`, which is unconditional on blocked-region
 injectivity. The datum feeds `exists_regionEdgeGauge_of_transfer`
-(`TNLean.PEPS.RegionBlock.Algebra`) to read off the per-edge gauge with no
-single-vertex injectivity.
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra`) to read off the per-edge
+gauge with no single-vertex injectivity.
 
 **Scope (multiplicativity hypothesis):** the datum is parametric in the
 forward-transfer multiplicativity `hmul`. The hypothesis is discharged by the
 coherent-frame route: `exists_regionEdgeGauge_of_blockingData`
-(`TNLean.PEPS.BlockingDataEdgeGauge`) derives both coefficient transfers and the
-forward multiplicativity existentially from one-edge blocking data, with no
+(`TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge`) derives both coefficient transfers
+and the forward multiplicativity existentially from one-edge blocking data, with no
 single-vertex injectivity of the original tensors. The
 block-endpoint inversions above (`coeffTransfer_of_endpointOp_eq`,
 `regionInsertedCoeff_eq_of_regionRow_eq`) supply the coefficient transfers
@@ -362,7 +366,8 @@ matched bond dimensions, the chosen forward per-edge matrix transfer on the boun
 edge `f` is conjugation by an invertible gauge matrix `Z`, and the two bond
 dimensions on `f` coincide. No single-vertex injectivity is used: the datum is
 `regionInsertionTransfer_of_coeffTransfer` and the read-off is
-`exists_regionEdgeGauge_of_transfer` (`TNLean.PEPS.RegionBlock.Algebra`).
+`exists_regionEdgeGauge_of_transfer`
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra`).
 
 **Scope (multiplicativity hypothesis):** see
 `regionInsertionTransfer_of_coeffTransfer`.

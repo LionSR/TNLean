@@ -22,13 +22,13 @@ $$
 where $P_1=P\otimes\Id^{\otimes N}$.  Given an MPV-level BNT representation,
 Lemma L transfers these identities to every minimal representative, where they
 say $(\Id-P)MP=0$. For tensors in the BNT-refined horizontal form
-of `TNLean.MPS.MPDO.HorizontalBNT`, these identities also hold for the original
+of `TNLean.MPS.CanonicalForm.SimpleMPO.HorizontalBNT`, these identities also hold for the original
 MPO letters.
 
 The file also specializes the positive-semidefinite power-commutation theorem
 to matrix product density operators.  This is only the final operator
 implication in source lines 1888--1893.  The cyclic projector and its word
-invariance are constructed in `TNLean/MPS/MPDO/CyclicProjector.lean`; for a
+invariance are constructed in `TNLean/MPS/MPDO/Vertical/CyclicProjector.lean`; for a
 tensor in BNT-refined horizontal form, one noncommuting length
 suffices for the periodic-sector contradiction.  No corresponding literal
 canonical-form transport is asserted.
@@ -343,7 +343,7 @@ transport its conclusion back to `M`'s own letters), this theorem needs only
 the commutation hypothesis at chain length `2`, applies to `M`'s own tensor
 directly, and does not extend to chain length `1` (`mpo M 1`).  The missing
 literal-gauge transport for the general case is supplied in
-`TNLean/MPS/MPDO/HorizontalBNT.lean`.  At chain length `1`,
+`TNLean/MPS/CanonicalForm/SimpleMPO/HorizontalBNT.lean`.  At chain length `1`,
 the single trailing letter is the identity matrix, giving only a
 trace-level identity, not enough to separate the opposite-corner difference. -/
 theorem ketLeftMul_eq_braRightMul_of_commute_of_isInjective
@@ -395,8 +395,8 @@ This is the final operator implication in the contradiction at
 arXiv:1606.00608, lines 1888--1893 (equation eq2:proof.IV.12).  It does not
 construct the orthogonal projector $Q$ associated with a nontrivial vertical
 period or establish its commutation with $[H^{(N)}]^p$.  Those ingredients are
-combined in `TNLean/MPS/MPDO/CyclicProjector.lean` under BNT-refined
-horizontal form and in `TNLean/MPS/MPDO/CPSVPeriodicExclusion.lean` under
+combined in `TNLean/MPS/MPDO/Vertical/CyclicProjector.lean` under BNT-refined
+horizontal form and in `TNLean/MPS/MPDO/Vertical/CPSVPeriodicExclusion.lean` under
 literal CPSV canonical form. -/
 theorem mpo_commute_of_commute_pow (M : MPTensor (α × α) (Fin D)) (hM : IsMPDO M) (N : ℕ)
     (hN : 0 < N) {p : ℕ} (hp : p ≠ 0)

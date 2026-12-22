@@ -27,7 +27,7 @@ by the three-lines estimate of Remark 6.3 of the note (`rem:sharper`). The shell
 whichever of the two energy thresholds is smaller. This module supplies its hypotheses on the
 chain: the nested shells `X_j = X^{+(j+1)R}`, which are intervals, the single-split
 property of shells `R` apart, the constant crossing count `N_R` and cut budget `B_R` of
-`TNLean.MPS.AreaLaw.Counting`, and the uniform weights `a_j = 2/m` of total mass two.
+`TNLean.MPS.AreaLaw.Entropy.AreaLaw`, and the uniform weights `a_j = 2/m` of total mass two.
 
 **Local fix (discount constants):** Lemma 4.2 of the note (`lem:buffer`, with the
 constants of `eq:CE`) bounds the energy of the filtered vector by `C_E/m ≤ Δ/4` with
@@ -39,7 +39,7 @@ threshold `4 C_E/Δ`) or by the estimate `32 e N_R ℓ_R² J/m` of Remark 6.3, w
 two thresholds. The overlap losses are kept as `m log 2` in place of the note's `2 C_E/Δ`,
 and the tail term `4096 e ϑ B_R / m` is kept explicit instead of being absorbed into `1` by
 the fourth entry, which is therefore omitted from `m`. The deviations are changes of absolute
-constants and propagate to `C_int` and `C₀` in `TNLean.MPS.AreaLaw.AreaLaw`. Documented in
+constants and propagate to `C_int` and `C₀` in `TNLean.MPS.AreaLaw.Entropy.AreaLaw`. Documented in
 `docs/paper-gaps/tnlean_one_dimensional_discount_constants.tex`.
 
 ## Main results

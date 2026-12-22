@@ -10,7 +10,7 @@ import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 # The refinement channel of the twisted quantum dimer
 
 **Scope: the refinement map only.** This file continues
-`TNLean.MPS.MPDO.TwistedDimer` and builds the first of the two
+`TNLean.MPS.Examples.Dimer.TwistedDimer` and builds the first of the two
 trace-preserving completely positive maps required by the renormalization
 fixed-point condition of arXiv:1606.00608, Definition 4.1: a map carrying the
 one-site physical closure of the twisted quantum dimer to its two-site
@@ -18,7 +18,7 @@ physical closure.  The tensor is a project example motivated by the
 length-dependence question after Theorem 4.14 of that paper (lines 995--1010);
 it is not a tensor stated in the source.  The coarse-graining map in the
 opposite direction, and the resulting fixed-point statement, are in
-`TNLean.MPS.MPDO.TwistedDimerViaTS`.
+`TNLean.MPS.Examples.Dimer.TwistedDimerViaTS`.
 
 ## The refinement channel
 

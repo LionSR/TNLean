@@ -23,7 +23,7 @@ density operators.
 normal and the matrix product density operator is strongly symmetric under a unitary on-site
 representation `U_g^{⊗L}`, then acting with `U_g` on the spin leg of `A` is a gauge
 transformation up to a unit scalar `ζ_g`, with no action on the ancilla leg. With
-`TNLean/MPS/Symmetry/MPDO/Purification.lean` this makes strong on-site symmetry equivalent to
+`TNLean/MPS/MPDO/Purification/Symmetry.lean` this makes strong on-site symmetry equivalent to
 that local covariance, and the strong eigenvalues are `ζ_g^L` at every length where
 `ρ^{(L)} ≠ 0`. The proof passes through the purification lemma: `(U_g^{⊗L} ⊗ 1) Ψ_A = c Ψ_A`
 at every positive length, the twisted tensor is again normal, and the proportional

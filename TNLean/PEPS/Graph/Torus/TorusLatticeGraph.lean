@@ -20,7 +20,7 @@ and no preferred origin**: one tensor is repeated at every site, and translation
 acts as a symmetry of the network. The finite model of such a lattice is the
 discrete torus: the vertex set is `ZMod width × ZMod height` with cyclic
 nearest-neighbour edges, on which the coordinate translations are graph
-automorphisms (see `TNLean/PEPS/TorusTranslation.lean`).
+automorphisms (see `TNLean/PEPS/Graph/Torus/TorusTranslation.lean`).
 
 The open rectangular model `QICLean/ManyBody/Sites/Lattice/Square.lean` has a boundary
 that breaks translation: its boundary edges have no interior margin, so the
@@ -72,7 +72,7 @@ namespace PEPS
 
 /-- The vertex set of the discrete torus of size `width × height`: pairs of
 periodic horizontal and vertical coordinates.  Translation acts on it by
-coordinate addition (see `TNLean/PEPS/TorusTranslation.lean`).
+coordinate addition (see `TNLean/PEPS/Graph/Torus/TorusTranslation.lean`).
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
 `Papers/1804.04964/paper_normal.tex`, where the translationally invariant theorem

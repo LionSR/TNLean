@@ -12,8 +12,8 @@ import TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison
 For an arbitrary finite region `R`, this file inserts a matrix `M` on one of the
 edges crossing the boundary of `R` and contracts the lattice as the two blocks
 `R` and its complement `Vᶜ = univ \ R`. This is the region analogue of the
-edge-centred insertion chain of `TNLean.PEPS.Blocking` and
-`TNLean.PEPS.FundamentalTheorem.OneVertexComparison`.
+edge-centred insertion chain of `TNLean.PEPS.Tensor.Network.Blocking` and
+`TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison`.
 
 There the two blocks are a single vertex `v` and its complement `V\{v}`, the
 shared bonds are the edges incident to `v`, and `edgeInsertedCoeff` inserts a
@@ -68,7 +68,7 @@ one-vertex-versus-complement comparison. -/
 the edges crossing the boundary of `R`.
 
 This is the region analogue of `complementTwoBlock` from
-`TNLean.PEPS.FundamentalTheorem.OneVertexComparison`: the role played there by the
+`TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison`: the role played there by the
 single vertex `v` and its complement `V\{v}` is played here by the region `R` and
 its set complement `univ \ R`, with the open boundary legs reindexed to the
 boundary edges of `R`.

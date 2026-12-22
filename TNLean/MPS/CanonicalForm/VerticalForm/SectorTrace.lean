@@ -74,7 +74,7 @@ the sector projector acting on one site, as in the diagrams of that proof.
 
 ## Application to the vertical decomposition
 
-The grouped decomposition in `TNLean.MPS.MPDO.VerticalBNT` constructs, for
+The grouped decomposition in `TNLean.MPS.MPDO.Vertical.VerticalBNT` constructs, for
 each sector $(\alpha,k)$, the orthogonal projector $P_{\alpha,k}$ and its
 `SectorProjectorData`.  The representative loop is defined entrywise by
 $(E_\alpha)_{ab}=\operatorname{tr}(M_\alpha^{(a,b)})$.  It is independent of
@@ -401,7 +401,7 @@ $\mu = \mu_{\alpha,k}$ and
 $(E_\alpha)_{ab}=\operatorname{tr}(M_\alpha^{(a,b)})$, independently of $k$:
 cyclicity of trace removes the internal similarity
 $X_{\alpha,k}M_\alpha^{(a,b)}X_{\alpha,k}^{-1}$.  The grouped decomposition in
-`TNLean.MPS.MPDO.VerticalBNT` supplies this data. -/
+`TNLean.MPS.MPDO.Vertical.VerticalBNT` supplies this data. -/
 structure SectorProjectorData (M : MPTensor (α × α) (Fin D))
     (P : Matrix α α ℂ) (μ : ℂ)
     (Eα : Matrix (Fin D) (Fin D) ℂ) : Prop where

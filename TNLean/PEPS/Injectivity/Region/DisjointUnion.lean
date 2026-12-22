@@ -8,7 +8,7 @@ import TNLean.PEPS.Injectivity.Region.DisjointUnionBlueFactorization
 /-!
 # The general union-of-injective-regions lemma: the two-step inverse application
 
-This file completes `TNLean.PEPS.RegionBlock.UnionInjectivityGeneral`: from the blue
+This file completes `TNLean.PEPS.Injectivity.Region.DisjointUnionSetup`: from the blue
 and complement fiber-collapse factorizations over a bare `ThreeBlockGeometry`, it
 re-derives the source's two-step inverse application of Lemma `injective_union`
 (arXiv:1804.04964, Section 3, lines 1324--1400 of

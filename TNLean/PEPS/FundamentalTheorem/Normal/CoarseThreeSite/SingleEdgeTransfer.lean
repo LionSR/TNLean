@@ -11,12 +11,12 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ThreeBlockTransfer
 
 This file is the final assembly of the normal-PEPS edge comparison. It chains the
 inserted-coefficient descent `TNLean.PEPS.edgeInsertedCoeff_coarseTensor_descent` of
-`TNLean.PEPS.RegionBlock.CoarseThreeSite10`, the single-crossing specialization
-`TNLean.PEPS.redBundleInsertedCoeff_singleton` of
-`TNLean.PEPS.RegionBlock.CoarseThreeSite8`, and the coarse coefficient transfer
-`TNLean.PEPS.coarse_exists_edgeInsertedCoeff_eq` of
-`TNLean.PEPS.RegionBlock.CoarseThreeSite` into the single-edge coefficient transfer that
-`TNLean.PEPS.bondLocal_iff_coeffTransfer` consumes.
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.RelaxedTripleMergeAssembly`, the
+single-crossing specialization `TNLean.PEPS.redBundleInsertedCoeff_singleton` of
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleCrossingDescent`, and the coarse
+coefficient transfer `TNLean.PEPS.coarse_exists_edgeInsertedCoeff_eq` of
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoarseThreeSite` into the single-edge
+coefficient transfer that `TNLean.PEPS.bondLocal_iff_coeffTransfer` consumes.
 
 The geometric input is the singleton hypothesis: the red region crosses to the blue
 region across the single distinguished edge `e`. It is the source's coordinate blocking

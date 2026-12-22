@@ -43,8 +43,8 @@ takes the separation `s'` from the windowed correlation estimate
 blocking length `L` at which `A` is injective and a subleading eigenvalue `λ₂` of `E_A`, so the
 results here are tagged against the gauge-form entry `thm:ldp_depth_lower_bound_gauge`. The
 source's Theorem 1 is stated for every normal tensor; the reduction to this gauge is proved in
-`TNLean/MPS/Preparation/NormalGauge.lean`, and the source statement in
-`TNLean/MPS/Preparation/DepthLowerBoundNormal.lean`. Documented, as resolved, in
+`TNLean/MPS/FundamentalTheorem/SectorBNT/NormalGauge.lean`, and the source statement in
+the next section. Documented, as resolved, in
 `docs/paper-gaps/mswc24_depth_lower_bound_gauge.tex`.
 
 ## No preparation of a normal matrix product state in depth `o(log N)`, for every normal tensor

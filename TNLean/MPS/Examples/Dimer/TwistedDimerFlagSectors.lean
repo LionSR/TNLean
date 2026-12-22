@@ -10,7 +10,7 @@ import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
 # The flag sectors of the $\mathbb Z_2$-twisted quantum dimer
 
 **Scope: the two flag-sector tensors and their closed operators.**  The letters
-of the $\mathbb Z_2$-twisted quantum dimer `T` of `TNLean.MPS.MPDO.TwistedDimer`
+of the $\mathbb Z_2$-twisted quantum dimer `T` of `TNLean.MPS.Examples.Dimer.TwistedDimer`
 are diagonal in the flag qubit, so the vertically viewed tensor splits along the
 flag value $f \in \{0, 1\}$ into two tensors $M_f$ with four-dimensional
 physical space, the qubits $L, R$, and letters indexed by pairs of horizontal
@@ -24,7 +24,7 @@ stated in that source.
 
 It is not asserted here that the sector tensors form the canonical
 basis of normal tensors of `T`; the same-length product law of the sector
-operators is proved in `TNLean.MPS.MPDO.TwistedDimerProductLaw`.
+operators is proved in `TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw`.
 
 ## Main definitions
 

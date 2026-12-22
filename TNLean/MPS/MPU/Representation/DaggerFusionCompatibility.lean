@@ -56,7 +56,7 @@ of $\mathcal U_x$ and $\mathcal U_{x^{-1}}$ have equal dimension
 carry the corresponding permutation matrices explicitly.
 
 The identity `eq:zeta` of the same proposition is proved in
-`TNLean.MPS.MPU.DaggerFusionScalars`.
+`TNLean.MPS.MPU.Representation.DaggerFusionScalars`.
 -/
 
 open MPTensor

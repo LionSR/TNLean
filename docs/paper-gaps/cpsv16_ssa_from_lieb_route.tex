@@ -40,20 +40,17 @@ The formal development previously asserted
 Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_strong_subadditivity} as the standalone
 axiom \path{strong_subadditivity}. It now derives the result as
 \leanid{strong_subadditivity_general} in
-\doclink{TNLean/Channel/Schwarz/StrongSubadditivityPosDef}. The former axiom has
-been removed from \doclink{TNLean/Entropy/SSAEqualityCharacterization}, and its
-single re-export, \leanid{Entropy.strongSubadditivity_of_posSemidef}, now points to the
+\path{QICLean/Entropy/StrongSubadditivity/StrongSubadditivityPosDef.lean}. The
+former axiom has been removed, and its single re-export, \leanid{Entropy.strongSubadditivity_of_posSemidef}, now points to the
 derived theorem.\footnote{The formal entropy in
-\doclink{TNLean/Analysis/Entropy} is defined from the eigenvalues by
+\path{QICLean/Entropy/VonNeumann/Entropy.lean} is defined from the eigenvalues by
 $S(\rho)=\sum_i\eta(\lambda_i)$, where $\eta(x)=-x\log x$.}
 
 The derivation uses Lieb's joint concavity theorem
 \cite{Lieb1973Convex}.\footnote{The formal input is
 \leanid{lieb_concavity_posDef} in
-\doclink{TNLean/Analysis/LiebConcavity}
-(\path{TNLean/Analysis/LiebConcavity.lean}). It is consumed through
-\leanid{lieb_concavity_id} in
-\doclink{TNLean/Channel/Schwarz/AndoLieb}.}
+\path{QICLean/Channel/Convexity/LiebConcavity.lean}. It is consumed through
+\leanid{lieb_concavity_id} in the same file.}
 The only entropy-side dependency of
 \leanid{strong_subadditivity_general} that replaces the former axiom is the
 proved theorem \leanid{lieb_concavity_posDef}. This note records the complete
@@ -99,8 +96,7 @@ and records its formal implementation.
     \end{align}
     The nonnegativity statement on the full support domain is
     \leanid{quantumRelativeEntropy_nonneg_general} in
-    \doclink{TNLean/Analysis/KleinInequality}
-    (\path{TNLean/Analysis/KleinInequality.lean}). Its full-rank base case,
+    \path{QICLean/Entropy/Relative/KleinInequality.lean}. Its full-rank base case,
     \leanid{quantumRelativeEntropy_nonneg}, reduces the problem in eigenbases
     to a doubly stochastic overlap matrix and the scalar Gibbs inequality
     $\log x\leq x-1$.
@@ -162,8 +158,7 @@ and records its formal implementation.
 
     The positive-definite result is
     \leanid{TNLean.RelativeEntropyConvexity.convexOn_quantumRelativeEntropy} in
-    \doclink{TNLean/Channel/Schwarz/RelativeEntropyConvexity}
-    (\path{TNLean/Channel/Schwarz/RelativeEntropyConvexity.lean}).
+    \path{QICLean/Entropy/Relative/RelativeEntropyConvexity.lean}.
     The convexity of the approximants is
     \leanid{TNLean.RelativeEntropyConvexity.convexOn_relativeEntropyApprox}, which consumes
     \leanid{lieb_concavity_posDef}, and their convergence is
@@ -216,8 +211,7 @@ and records its formal implementation.
 
     Unitary invariance is formalized for arbitrary Hermitian arguments as
     \leanid{quantumRelativeEntropy_conj_unitary} in
-    \doclink{TNLean/Channel/Schwarz/RelativeEntropyUnitaryInvariance}
-    (\path{TNLean/Channel/Schwarz/RelativeEntropyUnitaryInvariance.lean}).
+    \path{QICLean/Entropy/Relative/RelativeEntropyUnitaryInvariance.lean}.
     It follows from covariance of the matrix logarithm,
     \leanid{Matrix.log_conj_unitary}, which is the $f=\log$ case of
     \leanid{Matrix.cfc_conj_unitary}, and from trace cyclicity. This result
@@ -225,8 +219,7 @@ and records its formal implementation.
 
     On positive-definite arguments, ancilla-additivity is
     \leanid{quantumRelativeEntropy_kronecker} in
-    \doclink{TNLean/Channel/Schwarz/RelativeEntropyAncillaAdditivity}
-    (\path{TNLean/Channel/Schwarz/RelativeEntropyAncillaAdditivity.lean}). Its
+    \path{QICLean/Entropy/Relative/RelativeEntropyDataProcessing.lean}. Its
     main identity is
     \begin{align}
         \log(\rho\otimes\tau)
@@ -238,16 +231,14 @@ and records its formal implementation.
     \leanid{Matrix.cfc_one_kronecker} follow from functional calculus through
     the unital tensor embeddings. Their recombination uses the logarithm of a
     commuting product, \leanid{Matrix.PosDef.cfc_log_mul}, in
-    \doclink{TNLean/Analysis/CfcLogAdditive}
-    (\path{TNLean/Analysis/CfcLogAdditive.lean}). The
+    \path{QICLean/Analysis/FunctionalCalculus/MatrixPowers.lean}. The
     $\Id\otimes\log\tau$ terms cancel in the difference of tensor logarithms,
     the trace of a Kronecker product factors, and $\tr\tau=1$ gives
     Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_ancilla_additivity}.
 
     The singular-support version is
     \leanid{quantumRelativeEntropy_kronecker_support} in
-    \doclink{TNLean/Channel/Schwarz/PetzEqualityPrerequisites}
-    (\path{TNLean/Channel/Schwarz/PetzEqualityPrerequisites.lean}). It assumes
+    \path{QICLean/Entropy/Recovery/PetzEqualityPrerequisites.lean}. It assumes
     positive semidefiniteness, $\ker\sigma\subseteq\ker\rho$, and unit trace of
     $\tau$, but does not require $\rho$ or $\sigma$ to be normalized. Its proof
     uses the tensor-logarithm formula on support projections and support
@@ -260,8 +251,7 @@ and records its formal implementation.
     matrix unitary group, the formalization uses the Heisenberg--Weyl operators
     $W(a,b)=X^aZ^b$. For a primitive $d$-th root of unity,
     \leanid{Matrix.sum_weyl_conj} in
-    \doclink{TNLean/Channel/Schwarz/WeylTwirl}
-    (\path{TNLean/Channel/Schwarz/WeylTwirl.lean}) proves
+    \path{QICLean/Channel/Twirl/WeylTwirl.lean} proves
     \begin{align}
         \frac{1}{d^2}\sum_{a,b}W(a,b)MW(a,b)^\dagger
             &= \frac{\tr M}{d}\Id.
@@ -272,8 +262,7 @@ and records its formal implementation.
 
     The ancilla-factor lift
     \leanid{Matrix.sum_kronecker_one_weyl_conj} in
-    \doclink{TNLean/Channel/Schwarz/RelativeEntropyDataProcessing}
-    (\path{TNLean/Channel/Schwarz/RelativeEntropyDataProcessing.lean}) proves
+    \path{QICLean/Channel/Twirl/ComplementaryWeylTwirl.lean} proves
     \begin{align}
         \frac{1}{d_C^2}\sum_{a,b}
         (\Id_S\otimes W(a,b))M(\Id_S\otimes W(a,b))^\dagger
@@ -291,7 +280,7 @@ and records its formal implementation.
     \end{align}
     The positive-definite theorem is
     \leanid{Matrix.quantumRelativeEntropy_partialTraceRight_le} in
-    \doclink{TNLean/Channel/Schwarz/RelativeEntropyDataProcessing}. Transport
+    \path{QICLean/Entropy/Relative/RelativeEntropyDataProcessing.lean}. Transport
     of joint convexity to the product index uses
     \leanid{Matrix.quantumRelativeEntropy_submatrix_equiv}.
 
@@ -393,8 +382,7 @@ and records its formal implementation.
 
     The marginal support lemma is
     \leanid{Matrix.marginal_support} in
-    \doclink{TNLean/Analysis/MarginalSupport}
-    (\path{TNLean/Analysis/MarginalSupport.lean}). It states that if a
+    \path{QICLean/Analysis/Support/MarginalSupport.lean}. It states that if a
     Hermitian idempotent on $B\otimes C$ annihilates
     $\tr_A\rho_{ABC}$ for positive semidefinite $\rho_{ABC}$, then its
     identity-on-$A$ lift annihilates $\rho_{ABC}$. Its operator core is
@@ -475,8 +463,7 @@ state in Eq.~\ref{eq:cpsv16_ssa_from_lieb_route_reference_state}.
 
 The positive-definite final theorem is
 \leanid{strong_subadditivity_posDef} in
-\doclink{TNLean/Channel/Schwarz/StrongSubadditivityPosDef}
-(\path{TNLean/Channel/Schwarz/StrongSubadditivityPosDef.lean}). In this case,
+\path{QICLean/Entropy/StrongSubadditivity/StrongSubadditivityPosDef.lean}. In this case,
 $\rho_{BC}$ and the reference state
 $(\Id_A/d_A)\otimes\rho_{BC}$ are positive definite, so the marginal support
 lemma is unnecessary. The tensor-logarithm identity and the partial-trace
@@ -500,7 +487,7 @@ and passes to the limit. This limit argument is required because the direct
 tensor-logarithm split is unavailable for a singular reference state.
 
 The stable entropy interface re-exports the inequality from
-\doclink{TNLean/Entropy/StrongSubadditivity}. Its consumers import that theorem
+\path{QICLean/Entropy/StrongSubadditivity.lean}. Its consumers import that theorem
 rather than the former axiom module. Their statements require no change; only
 the justification has changed from the axiom \path{strong_subadditivity} to
 the theorem \leanid{strong_subadditivity_general}.

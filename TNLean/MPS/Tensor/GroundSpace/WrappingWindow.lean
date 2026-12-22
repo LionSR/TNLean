@@ -54,23 +54,6 @@ comparison.
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2021] arXiv:2011.12127,
   Section IV.C, lines 1976--2094
 * [FNW92] Sections 3–4
-
-## External input — Quantum Wielandt vector-to-matrix span
-
-This file imports `TNLean.Wielandt.SpanGrowth.VectorToMatrixSpan`, which supplies
-the spanning step used in the periodic boundary-closure argument:
-
-> **Vector-to-matrix spanning step (arXiv:0909.5347, Lemma 2(a) / Wolf Chapter 6).**
-> If the vector-valued images of Kraus word products span the full vector space
-> \(ℂ^D\), then the matrix-valued word products span the full matrix
-> algebra \(M_D(ℂ)\).  Concretely: \(\operatorname{span}\{A_w v\} = \mathbb C^D\)
-> for all \(v \ne 0\) implies \(\operatorname{span}\{A_w\} = M_D(\mathbb C)\).
-
-In MPS notation after blocking: for an injective tensor \(A\), the Kraus word
-products of length \(L-1\) span \(M_D(\mathbb C)\).
-This spanning conclusion is what allows the proof to extend the word-compatibility
-identity from word products to arbitrary matrices \(M\), yielding \(XM=MX\)
-for all matrices \(M\), hence \(XA_j=A_jX\) for each one-site matrix.
 -/
 
 open scoped Matrix BigOperators

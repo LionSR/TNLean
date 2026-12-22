@@ -39,7 +39,7 @@ requires a fusion-associator calculation that is not performed here.
 
 ## Shared definitions
 
-The following definitions are imported from `TNLean.MPS.Chain.BinaryPhase`.
+The following definitions are imported from `TNLean.MPS.Tensor.Chain.BinaryPhase`.
 
 * `CZXCompression.spinFlip`: the global spin flip of a periodic configuration.
 * `CZXCompression.czExponent`: the number of neighboring pairs of ones around the periodic

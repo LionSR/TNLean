@@ -20,7 +20,7 @@ second tensor:
 
 The construction uses only the **block-level image coincidence**
 `range_regionBlockedTensorMap_eq_of_sameState`
-(`TNLean.PEPS.RegionBlock.BlockRangeCoincidence`), never single-vertex
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence`), never single-vertex
 injectivity. The single-vertex frame (which pins the recovered matrix off the
 in-region endpoint's virtual pullback) needs the vertex component to be linearly
 independent, which a single vertex of a normal tensor need not satisfy. The block
@@ -235,8 +235,8 @@ slice `fun τ => regionInsertedCoeff A R f M σ' τ` (a function of `τ`) in the
 tensor's complement-block range; the row coordinate is a finite linear combination
 of these slices (the region left inverse is linear), so it lies in the same range.
 The chosen complement left inverse then reads off the transfer kernel
-`transferCoeff` (`TNLean.PEPS.RegionBlock.RecoveryCoefficientTransfer`) without single-vertex
-injectivity. -/
+`transferCoeff` (`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer`)
+without single-vertex injectivity. -/
 
 /-- **Block-frame membership of the transferred row in the complement-block range.**
 For each region boundary configuration `μ` of the second tensor, the
@@ -306,9 +306,9 @@ theorem blockTransferRow_mem_range (A B : Tensor G d) (R : Finset V)
 /-- **Block-frame complement read-off.** The region-transferred row coordinate, as a
 function of the complement physical configuration, is the second tensor's complement
 blocked tensor map of the transfer kernel `transferCoeff`
-(`TNLean.PEPS.RegionBlock.RecoveryCoefficientTransfer`). This is the complement read-off from the
-block-frame membership `blockTransferRow_mem_range`, without single-vertex
-injectivity.
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer`). This is the
+complement read-off from the block-frame membership `blockTransferRow_mem_range`, without
+single-vertex injectivity.
 
 Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 254--582 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -343,9 +343,9 @@ complement read-off `blockTransferRow_eq_complement_blockedMap` writes the first
 tensor's region-inserted coefficient as a boundary-configuration double sum of the
 transfer kernel against the second tensor's region and complement blocked weights.
 This is the block-frame replacement of `regionInsertedCoeff_eq_doubleSum_transferCoeff`
-(`TNLean.PEPS.RegionBlock.RecoveryCoefficientTransfer`): the kernel `transferCoeff` is the same, but
-the factorization uses only the block-level image coincidence, never single-vertex
-injectivity. -/
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer`): the kernel
+`transferCoeff` is the same, but the factorization uses only the block-level image coincidence,
+never single-vertex injectivity. -/
 
 /-- **The block-frame double factorization.** The first tensor's region-inserted
 coefficient of `M` is the boundary-configuration double sum of the transfer kernel
@@ -394,8 +394,8 @@ If the transfer kernel `transferCoeff` has the incident-matrix coupling form of 
 single matrix `N` on the boundary bond `f`, then the first tensor's region-inserted
 coefficient of `M` equals the second tensor's of `N`. This is the block-frame
 replacement of `regionInsertedCoeff_eq_of_transferCoeff_form`
-(`TNLean.PEPS.RegionBlock.RecoveryCoefficientTransfer`), built on the block-frame double
-factorization above. -/
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer`), built on the
+block-frame double factorization above. -/
 
 open scoped Classical in
 /-- **Block-frame coefficient transfer from the incident-matrix form.** If there is a

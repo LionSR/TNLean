@@ -55,10 +55,10 @@ equation acts on the bosonic Ising chain.
 ## Main definitions
 
 * `KWExample.kwTensor`: the bond-two duality kernel `W` (defined in
-  `TNLean.MPS.Examples.KramersWannierTensor`).
+  `TNLean.MPS.Examples.KramersWannier.KramersWannierTensor`).
 * `KWExample.shiftTensor`, `KWExample.flipShiftTensor`: the bond-two matrix-unit tensors
   generating the translation `T` and the flipped translation `η T` (defined in
-  `TNLean.MPS.Examples.KramersWannierTensor`).
+  `TNLean.MPS.Examples.KramersWannier.KramersWannierTensor`).
 * `KWExample.kwSquare`: the stacked product tensor `B^{s's} = ∑_m W^{s'm} ⊗ W^{ms}` of bond
   dimension four.
 * `KWExample.kwSquareTargets`: the two weighted targets `2 · T` and `2 · η T`.

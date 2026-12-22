@@ -18,7 +18,7 @@ right endpoint, and the complementary region; the three are pairwise disjoint,
 cover the lattice, and are each injective (`NormalEdgeBlockingData`).
 
 This file performs the region analogue of the vertex-two-block wrapping of
-`TNLean.PEPS.FundamentalTheorem.OneVertexComparison`. There the selected vertex
+`TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison`. There the selected vertex
 and its complement are wrapped as abstract `TwoBlockTensor`s over the bonds
 incident to the vertex; here a finite region is wrapped as a `TwoBlockTensor`
 over the edges crossing its boundary, and its injectivity is exactly the linear

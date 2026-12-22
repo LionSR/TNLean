@@ -15,12 +15,12 @@ import QICLean.Kraus.BlockingTransfer
 
 **Scope: the vertical canonical form with the flag sectors as basis.**  The
 vertically viewed tensor of the $\mathbb Z_2$-twisted quantum dimer `T` of
-`TNLean.MPS.MPDO.TwistedDimer` has letters indexed by the horizontal bond pairs
+`TNLean.MPS.Examples.Dimer.TwistedDimer` has letters indexed by the horizontal bond pairs
 and acting on the physical space $\mathbb C^8$ of the two qubits $L, R$ and the
 flag qubit.  Reordering the physical index $(l, r, f) \mapsto (f, (l, r))$ by a
 permutation matrix $U$ splits every vertical letter along the flag value into
 the two normalized flag sectors $\widehat M_f$ of
-`TNLean.MPS.MPDO.TwistedDimerFlagSectors`, each with the weight $\mu = 5/8$:
+`TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors`, each with the weight $\mu = 5/8$:
 $$
   U\,\widetilde T_{ab}\,U^\dagger
     = \mu\,\widehat M_0^{ab} \oplus \mu\,\widehat M_1^{ab}.

@@ -11,8 +11,8 @@ import TNLean.PEPS.Approximation.Guides.DyadicRimPatterns
 
 The source samples each of its guides after one small generic displacement `v`. The estimates of
 Lemma 7.2 pass to every reading after `v` of the formal guides of the schedule
-(`TNLean.PEPS.Approximation.DyadicGuideReadings`). This file proves that such readings exist and
-are unique, and that the separation of the true vertices of the temporary guides passes to them:
+(`TNLean.PEPS.Approximation.Guides.DyadicGuideReadings`). This file proves that such readings exist
+and are unique, and that the separation of the true vertices of the temporary guides passes to them:
 
 * a labelling that is eventually constant along every ray from every point has exactly one
   reading after every displacement;
@@ -27,7 +27,7 @@ are unique, and that the separation of the true vertices of the temporary guides
   temporary guides of the point treatment are disjoint.
 
 That the source's sampled guides are these readings, for a generic displacement, is proved in
-`TNLean.PEPS.Approximation.DyadicChamberSampling`.
+`TNLean.PEPS.Approximation.Guides.DyadicChamberSampling`.
 
 Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 

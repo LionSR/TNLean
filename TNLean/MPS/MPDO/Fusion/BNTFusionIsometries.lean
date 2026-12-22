@@ -26,7 +26,7 @@ entries, and per-pair isometries conjugating the product tensor onto the
 weighted direct sum, site by site. Statement (iii) additionally asserts the
 idempotent identity for the trace scalars of the vertical decomposition; that
 condition is recorded separately by the idempotent coefficient predicate of
-`TNLean.MPS.MPDO.BNTCoefficients`.
+`TNLean.MPS.MPDO.Coefficients.BNTCoefficients`.
 
 The fusion identity and $U_{\alpha,\beta}^\dagger U_{\alpha,\beta}=1$ also give the two
 chi-weighted zipper equations

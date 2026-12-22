@@ -53,7 +53,7 @@ is injective and which lies in a non-trivial symmetry-protected topological
   same state and carries the same SPT order.
   The review tensor itself, its controlled-`Z` construction, and the
   Hadamard gauge relating it to `clusterTensor` are in
-  `TNLean.MPS.Examples.ClusterReview`.
+  `TNLean.MPS.Examples.Cluster.ClusterReview`.
 * Raussendorf, Briegel (arXiv:quant-ph/0010033) — original cluster state
 * Pérez-García, Wolf, Sanz, Verstraete, Cirac, arXiv:0802.0447 (PRL 2008) —
   string order and local symmetry for finitely correlated states
@@ -624,7 +624,7 @@ The single-site cluster transfer map is not idempotent, but after blocking two
 sites the channel becomes a renormalization fixed point.  This is the
 transfer-matrix signature of zero correlation length, contrasting with the AKLT
 state whose subleading transfer-map eigenvalue `-1/3` gives a finite correlation
-length `ξ = 1/\log 3` (see `TNLean.MPS.Examples.AKLTCorrelation`). -/
+length `ξ = 1/\log 3` (see `TNLean.MPS.Examples.AKLT.AKLTCorrelation`). -/
 
 /-- Closed form of the blocked cluster transfer map: it sends every `X` to the
 scalar `(X₀₀ + X₁₁)/2` times the identity.  In particular its image is the
@@ -667,7 +667,7 @@ section ZeroCorrelationExamples
 ## Zero correlation length of the GHZ and cluster states
 
 This module records the zero-correlation-length property of the GHZ and cluster
-states, contrasting them with the AKLT state (`TNLean.MPS.Examples.AKLTCorrelation`),
+states, contrasting them with the AKLT state (`TNLean.MPS.Examples.AKLT.AKLTCorrelation`),
 whose transfer map has a subleading eigenvalue `-1/3` and hence a finite
 correlation length `ξ = 1/log 3`.
 

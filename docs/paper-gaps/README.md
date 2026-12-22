@@ -2765,10 +2765,11 @@ For ALVV, arXiv:1602.08828v2, Section 5.4:
   unaffected. The note also records that the argument gives bond dimension
   `(d² + O(1))^{k+O(1)}` rather than `O(d^k)`, still of the stated form
   `2^{Õ(γ⁻² log⁵ d)}`. The existence part of Theorem 5.15 is proved in
-  `ALVV/FrustrationFreeImprovingFamily.lean`.
+  `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/FrustrationFree/FrustrationFreeImprovingFamily.lean`.
 
 The corrected interval rank bound `d²+3` and the prefix/suffix bound `d²+2`
-are proved in `ALVV/FrustrationFreeRank.lean` for actual supported chain matrices.
+are proved in `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/FrustrationFree/FrustrationFreeRank.lean`
+for actual supported chain matrices.
 The note records the distinction between the source's site endpoints and its
 selected bond indices.
 

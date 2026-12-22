@@ -381,9 +381,8 @@ end OverlapGauge
 /-! ### Symmetry, transitivity, and cast-composition of `GaugePhaseEquiv`
 
 The following four lemmas record purely algebraic facts about the
-`GaugePhaseEquiv` predicate (defined in `MPS.Defs`).  They were originally
-local auxiliary lemmas in `MPS/FundamentalTheorem/SectorBNT/StrongMatch.lean` for the
-bijective-matching argument, but are module-agnostic and so
+`GaugePhaseEquiv` predicate (defined in `MPS.Defs`).  The
+bijective-matching argument uses them, but they do not depend on it and so
 live here, next to the existing gauge-phase shared infrastructure. -/
 
 /-- Symmetry of `GaugePhaseEquiv` at a fixed bond dimension.
@@ -547,7 +546,7 @@ Theorem IV.4 (arXiv:2011.12127).
 
 The key input for the converse is the overlap decay lemma
 `MPSTensor.mpvOverlap_tendsto_zero` from
-`TNLean.Spectral.TransferOperatorGapInjective`.
+`TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective`.
 -/
 
 variable {α : Type*} [Fintype α] {D : ℕ}

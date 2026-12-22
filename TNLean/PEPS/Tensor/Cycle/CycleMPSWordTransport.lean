@@ -33,7 +33,7 @@ the closed-chain corollaries of the Fundamental Theorem for normal PEPS
 
 The transports are produced by the left-inverse construction used for the
 linear extension of the single-block Fundamental Theorem
-(`TNLean/MPS/Structure/LinearExtension.lean`): the pairing of the matrix
+(`TNLean/MPS/Tensor/Words/OneSidedInverse.lean`): the pairing of the matrix
 algebra against the complementary word products is injective on the first
 tensor's side by spanning and nondegeneracy, the same-state hypothesis
 matches the two pairings on the spanning family, and a left inverse of the
@@ -92,7 +92,7 @@ two linear pairings `ΨA`, `ΨB` of the matrix algebra into a common space such
 that `ΨA` is injective and `ΨA (F i) = ΨB (G i)` for every index, there is a
 linear map of the matrix algebra carrying each `F i` to `G i`.  This is the
 left-inverse construction of the linear extension for the single-block
-Fundamental Theorem (`TNLean/MPS/Structure/LinearExtension.lean`). -/
+Fundamental Theorem (`TNLean/MPS/Tensor/Words/OneSidedInverse.lean`). -/
 theorem exists_linearMap_apply_eq {ι : Type*} [Finite ι]
     {V : Type*} [AddCommGroup V] [Module ℂ V]
     (F G : ι → Matrix (Fin D) (Fin D) ℂ)

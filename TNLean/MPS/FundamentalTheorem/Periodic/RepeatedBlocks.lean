@@ -52,8 +52,8 @@ The companion module `ProportionalOverlap`
 
   The overlap dichotomy, including the full-cycle contraction with \(F_u\),
   \(\Omega_u\), and the phases \(\kappa_v\), is proved in
-  `TNLean.MPS.Periodic.Overlap.SectorMatch` and assembled in
-  `TNLean.MPS.Periodic.Overlap.Dichotomy`.
+  `TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatch` and assembled in
+  `TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy`.
 
 The Z-gauge construction (the scalar-entry part of `thm:bdequal`) is fully proved.
 

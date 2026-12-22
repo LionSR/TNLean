@@ -9,9 +9,9 @@ import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.InsertedCoefficient
 # The single-crossing specialization of the whole-bundle inserted coefficient
 
 The whole-bundle red inserted coefficient `TNLean.PEPS.redBundleInsertedCoeff` of
-`TNLean.PEPS.RegionBlock.CoarseThreeSite6` couples two red boundary configurations
-through the *whole* red-to-blue crossing bundle. The source's blocking is chosen so
-that the red region crosses to the blue region across a **single** edge `e` (the
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.InsertedCoefficientDescent` couples two red
+boundary configurations through the *whole* red-to-blue crossing bundle. The source's blocking is
+chosen so that the red region crosses to the blue region across a **single** edge `e` (the
 distinguished edge): the red sites surround the left endpoint, the blue sites surround
 the right endpoint, and `e` is the only edge whose endpoints split between the two.
 \footnote{arXiv:1804.04964, Section 3, the three injective regions around an edge,

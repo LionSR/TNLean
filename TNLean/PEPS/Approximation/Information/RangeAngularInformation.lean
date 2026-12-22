@@ -21,7 +21,7 @@ The proof of Proposition 3.4 uses the Hamiltonian only through two estimates for
 the family: the cell bound of Lemma 3.2 on the square (`SquareCellInformationBound`) and the
 information reset of Lemma 3.3 (`SquareResetBound`). For any family with these two estimates the
 proposition is `isAngularScale_of_bounds`, in
-`TNLean.PEPS.Approximation.AngularInformationFromCollar`, which also gives the range-one
+`TNLean.PEPS.Approximation.Information.AngularInformationFromCollar`, which also gives the range-one
 statements. This file supplies the two estimates for the
 range-`R` family: the cell bound from the integer-domain bound at range `R`
 (`cell_conditionalMutualInformation_le_closed`), and the reset from Lemma 3.3 at range `R`

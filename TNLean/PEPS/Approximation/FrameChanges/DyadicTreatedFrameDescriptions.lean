@@ -10,9 +10,9 @@ import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
 /-!
 # The frames of the treated guides meet the descriptions of the bulk steps
 
-The bulk steps of `TNLean.PEPS.Approximation.DyadicBulkStepFloors` describe their frames against
-the guide of the change, homogenized on the treated squares of radius `t` and placed at the block
-by a translation `d` (`06-geometry.tex`, lines 357–430):
+The bulk steps of `TNLean.PEPS.Approximation.FrameChanges.DyadicBulkStepFloors` describe their
+frames against the guide of the change, homogenized on the treated squares of radius `t` and placed
+at the block by a translation `d` (`06-geometry.tex`, lines 357–430):
 
 * every hole is centered at a true vertex of that guide, with inner radius at most `ε₀ t`
   (lines 106, 109–118 and 368–373);

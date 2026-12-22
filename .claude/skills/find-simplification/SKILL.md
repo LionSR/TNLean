@@ -55,7 +55,7 @@ seam is not.
 - The generated aggregators (`TNLean.lean`, per-directory `TNLean/X.lean` from
   `scripts/generate_import_aggregators.py`). "Imported only by the aggregator"
   is evidence of dead weight, not of use.
-- The promoted tactics and simp sets in `TNLean/MPS/Tactic/Basic.lean` and the
+- The promoted tactics and simp sets in `TNLean/MPS/Tensor/Tactic.lean` and the
   ledger in `docs/tactic_patterns.md`. Repetition below the rule of three is a
   *candidate* for that ledger, not a reason to add a tactic.
 - `Archive/`: excluded from root imports; neither a consumer nor a deletion
@@ -95,7 +95,7 @@ deliberately deferred.
 - Mirrors: ledger entry D10 records 84 exact vertical↔horizontal rename pairs
   among PEPS top-level declarations; the left/right and blue/complement
   families are separate, uncounted. TNLean-local transport lives in
-  `PEPS/IsoTransport.lean`; matrix-level transport (`Matrix.reindex_mul_reindex`
+  `TNLean/PEPS/Tensor/Network/IsoTransport.lean`; matrix-level transport (`Matrix.reindex_mul_reindex`
   and friends) is QICLean's, so a TNLean copy of it is a deletion candidate.
   The left/right families in `MPS/MPU` are *not* mirrors: they are the two
   source cuts of a single tensor, both stated by the source paper.

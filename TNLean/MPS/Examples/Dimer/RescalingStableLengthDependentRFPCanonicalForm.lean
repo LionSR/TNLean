@@ -16,7 +16,7 @@ import QICLean.Kraus.BlockingTransfer
 # The literal CPSV canonical form of `R`
 
 This file proves `MPTensor.IsCanonicalForm R` for the rescaling-stable
-length-dependent example `R` of `TNLean.MPS.MPDO.RescalingStableLengthDependentRFP`
+length-dependent example `R` of `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP`
 (arXiv:1606.00608, Section 2.3, lines 214--245 and eq. `II_CF1`).
 
 The tensor `R` on the pair alphabet has bond dimension `4` and `16` letters

@@ -665,9 +665,9 @@ tensors; comparing the resulting norm identities is what forces the gauge phases
 produced by the contraction to have unit modulus.
 
 The available chain inputs are `blockDecompositionMap` /
-`Kraus.IsNBlkInjective.exists_rightInverse` in `MPS/Chain/OneSidedInverse.lean`
+`Kraus.IsNBlkInjective.exists_rightInverse` in `QICLean/Kraus/Injectivity.lean`
 (realizing Ω_u for a chosen injective word length) and the two-site
-proportionality theorem `tensor_proportional` in `MPS/Chain/TensorEquality.lean`.
+proportionality theorem `tensor_proportional` in `TNLean/MPS/Tensor/Words/OneSidedInverse.lean`.
 The finite-cycle phase choice in lines 1093--1102 is now isolated as
 `Fin.exists_complex_unit_cyclic_coboundary_of_prod_eq_one`; the
 offset-indexed form needed for the sector match `(u, u + q)` is

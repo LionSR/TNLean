@@ -30,18 +30,20 @@ deformed state of its corner-extended insert (`deformedRegionState_extend`) and 
 union complement gives the open-boundary equality of the corner-extended inserts on `U_j`,
 `extendInsert (W_j ⊆ U_j) (C j) = extendInsert (W_{j+1} ⊆ U_j) (C (j+1))`.  The vertical version
 `verticalConsecutiveWindow_extend_eq` mirrors the horizontal `horizontalConsecutiveWindow_extend_eq`
-of `TNLean/PEPS/TorusWindowChain2.lean` with the axes transposed.
+of `TNLean/PEPS/FundamentalTheorem/Torus/Window/WindowExtension.lean` with the axes transposed.
 
 ## The chaining and the cancellation
 
 Extending each consecutive-window equality through `extendInsert (U_j ⊆ P)` and collapsing the
-composition by the transitivity `extendInsert_trans` of `TNLean/PEPS/TorusWindowChain4.lean`
-chains the `L + K - 1` equalities into one patch-level equality
+composition by the transitivity `extendInsert_trans` of
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/CornerExtensionTransitivity.lean` chains the
+`L + K - 1` equalities into one patch-level equality
 `extendInsert (W_0 ⊆ P) (C 0) = extendInsert (W_{L+K-1} ⊆ P) (C (L+K-1))`, the lemma
-`staircasePatch_insert_eq`.
-One more transitivity step through the completed corner and the shared-corner cancellation
-`staircasePair_cancel` of `TNLean/PEPS/TorusWindowChain5.lean` strips the patch equality to the
-end-pair equality, needing only injectivity of the completed corner `Q` and never of `univ \ S`.
+`staircasePatch_insert_eq`. One more transitivity step through the completed corner and the
+shared-corner cancellation `staircasePair_cancel` of
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/CornerExtensionAdditivity.lean` strips the patch
+equality to the end-pair equality, needing only injectivity of the completed corner `Q` and never of
+`univ \ S`.
 
 ## References
 
@@ -163,10 +165,10 @@ theorem horizontalStaircaseConsecutiveWindow_extend_eq
 
 Each consecutive-window equality lives on the union `U_j`.  Extending both sides through
 `extendInsert (U_j ⊆ P)` and collapsing the composition by the transitivity `extendInsert_trans`
-of `TNLean/PEPS/TorusWindowChain4.lean` (`extendInsert (U_j ⊆ P) (extendInsert (W_j ⊆ U_j) C) =
-extendInsert (W_j ⊆ P) C`, using the nesting `W_j ⊆ U_j ⊆ P`) raises the equality to the patch
-`P`.  The arm split on `j < L` vs `L ≤ j` selects the horizontal or vertical consecutive
-comparison; the patch-level form is the same on both arms. -/
+of `TNLean/PEPS/FundamentalTheorem/Torus/Window/CornerExtensionTransitivity.lean`
+(`extendInsert (U_j ⊆ P) (extendInsert (W_j ⊆ U_j) C) = extendInsert (W_j ⊆ P) C`, using the nesting
+`W_j ⊆ U_j ⊆ P`) raises the equality to the patch `P`.  The arm split on `j < L` vs `L ≤ j` selects
+the horizontal or vertical consecutive comparison; the patch-level form is the same on both arms. -/
 
 /-- **The per-step patch-level equality.** For any `j + 1 < L + K`, if the deformed states of
 the consecutive windows `W_j` and `W_{j+1}` agree, then the corner-extended inserts on the patch
@@ -328,10 +330,11 @@ theorem staircaseWindow_last_subset_endPair {L K : ℕ} (hL : 0 < L) (hK : 0 < K
 
 Extending the patch chaining `staircasePatch_insert_eq` through the corner-completion nesting and
 cancelling the shared injective completed corner `Q` by `staircasePair_cancel` of
-`TNLean/PEPS/TorusWindowChain5.lean` strips the patch equality to the open-boundary equality on
-the staircase end pair `S = W_0 ⊔ W_{L+K-1}`.  The cancellation needs only injectivity of `Q`
-(an `L × K` window, injective by hypothesis) and never of the non-injective torus complement
-`univ \ S`: this is the hcompl-free Step 3 the note's corner completion delivers. -/
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/CornerExtensionAdditivity.lean` strips the patch
+equality to the open-boundary equality on the staircase end pair `S = W_0 ⊔ W_{L+K-1}`.  The
+cancellation needs only injectivity of `Q` (an `L × K` window, injective by hypothesis) and never of
+the non-injective torus complement `univ \ S`: this is the hcompl-free Step 3 the note's corner
+completion delivers. -/
 
 /-- **The hcompl-free staircase end-pair equality (Steps 2--3).**
 

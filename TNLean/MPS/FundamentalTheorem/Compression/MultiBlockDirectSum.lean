@@ -35,9 +35,9 @@ is the largest of the nilpotency orders of the blocks, instead of the generic bo
 
 ## Main results
 
-* `MPSTensor.MultiBlockCompression.conjMatrix_directSum`: the letters of `A` in the assembled
-  block coordinates are the block-diagonal sum of the letters of the blocks in their own block
-  coordinates.
+* `MPSTensor.MultiBlockCompression.conjMatrix_directSumGauge_letter`: the letters of `A` in
+  the assembled block coordinates are the block-diagonal sum of the letters of the blocks in
+  their own block coordinates.
 * `MPSTensor.MultiBlockCompression.remainder_directSum`,
   `MPSTensor.MultiBlockCompression.evalWord_remainder_directSum`: the remainder of the assembled
   datum, and its words, are block diagonal with the remainders of the blocks on the diagonal.

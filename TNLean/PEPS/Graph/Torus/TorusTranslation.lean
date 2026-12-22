@@ -13,7 +13,7 @@ import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 The translationally invariant normal PEPS theorem (arXiv:1804.04964, Section 3,
 proof of Theorem 3) places one tensor at every site of a lattice on which
 translation is a symmetry. On the discrete torus
-(`TNLean/PEPS/TorusLatticeGraph.lean`) translation by a coordinate offset
+(`TNLean/PEPS/Graph/Torus/TorusLatticeGraph.lean`) translation by a coordinate offset
 `(a, b)` is the vertex map `(x, y) ↦ (x + a, y + b)`, with addition taken
 cyclically in each coordinate ring. This map is a bijection (`translateEquiv`)
 that preserves the cyclic nearest-neighbour adjacency, hence a graph
@@ -24,7 +24,7 @@ because a translation can swap the lexicographic order of the two endpoints when
 the coordinate wraps around the torus.
 
 These automorphisms are the symmetry under which a translation-invariant tensor
-is fixed (`TNLean/PEPS/TorusTranslationInvariant.lean`); their edge action is the
+is fixed (`TNLean/PEPS/Tensor/Torus/TorusTranslationInvariant.lean`); their edge action is the
 input to that invariance and to the covariance of the blocked machinery.
 
 The graph isomorphism `torusCoordinateSwap` exchanges the two coordinates, and with

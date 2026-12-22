@@ -9,18 +9,18 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.IncidentMatrixReali
 # Region physical-to-virtual recovery: the region resonate reconcile
 
 This file proves the region resonate reconcile `RegionResonateReconcile`
-(`TNLean.PEPS.RegionBlock.Recovery8`), the single remaining mathematical content of
-remaining obligation 4 of `docs/paper-gaps/peps_normal_ft_section3_route.tex`: for
-every inserted matrix `M`, the virtual pullback
-`W := localVirtualOpOfPhysicalOpAt B hvB (regionInsertionOp A R f hvA M.transpose)`
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.IncidentMatrixRealization`), the single
+remaining mathematical content of remaining obligation 4 of
+`docs/paper-gaps/peps_normal_ft_section3_route.tex`: for every inserted matrix `M`, the virtual
+pullback `W := localVirtualOpOfPhysicalOpAt B hvB (regionInsertionOp A R f hvA M.transpose)`
 of the transferred in-region endpoint operator is of incident-matrix form on the
 boundary leg `f`.
 
 ## Strategy
 
 The region port of `physical_to_virtual_insertion`
-(`TNLean.PEPS.InsertionRealization`). The two "endpoints" are the blocked regions
-`R` and `univ \ R`, joined by the single boundary edge `f`; there is no middle
+(`TNLean.PEPS.FundamentalTheorem.Injective.InsertionRealization`). The two "endpoints" are the
+blocked regions `R` and `univ \ R`, joined by the single boundary edge `f`; there is no middle
 block (the region/complement split has empty interior). The inversion tool is the
 blocked-region left inverse `regionBlockedLeftInverse` (`RecoveryOutRegionEndpoint`) applied to
 each block, not the per-vertex split of the edge proof.

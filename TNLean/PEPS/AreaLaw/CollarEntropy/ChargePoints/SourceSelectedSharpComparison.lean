@@ -216,7 +216,7 @@ abbrev SourceSelectedSharpComparisonAt (q R : ℕ) [NeZero q]
 
 open Classical in
 /-- The selected actual sharp comparison of
-`exists_sourceTarget_selected_actualCharge_sharp_comparison_of_finiteFamilyTransportBound` at
+`exists_sourceTarget_selected_actualCharge_sharp_comparison` at
 the named truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which
 depends only on `R, J, Δ, C_T`, and at any transport constants satisfying the finite-family
 transport bound. Source: `08-scanner.tex`, lines 400--533 and 839--911. -/

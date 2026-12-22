@@ -88,8 +88,8 @@ the contracted two-site vertical canonical form.
 
 After composing with the normalized sector embedding and the sector partial
 trace, this is the physical-coordinate identity used to obtain the displayed
-formula for \(\widetilde T\).  Those sector maps have not yet been composed
-with the transported physical map here.
+formula for \(\widetilde T\).  The composition with those sector maps is in
+`TNLean.MPS.MPDO.SectorMaps.VerticalSectorCoordinates`.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 1955--1979. -/
 theorem transportTToVerticalCoordinates_contractBondMatrix
@@ -120,8 +120,8 @@ form to the contracted one-site vertical canonical form.
 
 After composing with the normalized sector embedding and the sector partial
 trace, this is the physical-coordinate identity used to obtain the displayed
-formula for \(\widetilde S\).  Those sector maps have not yet been composed
-with the transported physical map here.
+formula for \(\widetilde S\).  The composition with those sector maps is in
+`TNLean.MPS.MPDO.SectorMaps.VerticalSectorCoordinates`.
 
 Source: arXiv:1606.00608, Appendix C.4, lines 1955--1979. -/
 theorem transportSToVerticalCoordinates_contractBondMatrix

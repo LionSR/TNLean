@@ -132,9 +132,9 @@ section CompressionPeriodic
 The word-trace identity of a multi-block compression datum
 (`MPSTensor.MultiBlockCompression.trace_evalWord_eq_sum`) has two readings on the periodic
 operators of matrix product operators, converse to the existence theorems of
-`TNLean/MPS/FundamentalTheorem/Reduction/MPOProduct.lean`: a compression of the stacked product
-of two operator tensors onto the doubled-index views of a family of operator tensors gives the
-product of the periodic operators as the sum of the periodic operators of the family, and a
+`TNLean/MPS/FundamentalTheorem/OperatorProduct/MPOProduct.lean`: a compression of the stacked
+product of two operator tensors onto the doubled-index views of a family of operator tensors gives
+the product of the periodic operators as the sum of the periodic operators of the family, and a
 compression of an action tensor onto a family of state tensors gives the periodic operator
 applied to the periodic vector as the sum of the periodic vectors of the family (P5 note,
 Theorem 7.12 and its action-tensor corollary, arXiv:2203.12563, equation `mpoMPSsten`).

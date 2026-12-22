@@ -16,7 +16,7 @@ identification, adjoining sites to an interval is the inclusion that acts as
 the identity on the complementary sites.
 
 The same finite chain carries the finite-size operator \(U^{(N)}\) of a
-periodic matrix product unitary in `TNLean.MPS.MPU.FiniteChainConjugation`.
+periodic matrix product unitary in `TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation`.
 Empty intervals are included. No completion or infinite-volume state is
 constructed here.
 

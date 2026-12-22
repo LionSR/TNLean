@@ -116,7 +116,7 @@ The proof feeds the per-family normalised self-overlaps, the
 within-family cross-decay from `cross_overlap_basis_tendsto_zero`, and
 the inter-family decay hypothesis into
 `eventually_linearIndependent_of_two_family_overlap_tendsto_orthonormal`
-(`TNLean.MPS.BNT.Basic`, line 195). -/
+(`TNLean.MPS.CanonicalForm.BNT.Basic`). -/
 lemma combined_family_eventually_li
     (hP : IsLeftCanonicalBNTPresentation P) (hQ : IsLeftCanonicalBNTPresentation Q)
     (hAB : ∀ (j : Fin P.basisCount) (k : Fin Q.basisCount),

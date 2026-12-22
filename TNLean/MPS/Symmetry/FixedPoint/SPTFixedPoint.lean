@@ -61,7 +61,7 @@ for a general group requires a unit-modulus character; for a finite group this f
 finite order and is derived inside the realization theorem.
 
 **Mixed symmetries.** This module is the linear on-site specialization. The
-extension in `TNLean.MPS.Symmetry.MixedSPTFixedPoint` treats time reversal and
+extension in `TNLean.MPS.Symmetry.FixedPoint.MixedSPTFixedPoint` treats time reversal and
 reflection, the distinct phase and virtual conjugation parities, and actual
 `U(1)`-valued Mathlib cohomology classes. It reuses this module's corrected
 injective dimer tensor and rank-one transfer map. See

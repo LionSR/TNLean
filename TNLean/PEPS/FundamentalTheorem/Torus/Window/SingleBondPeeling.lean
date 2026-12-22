@@ -20,7 +20,7 @@ coefficients across `e`.
 ## The peeling
 
 The theorem `regionInsertedCoeff_eq_extendInsert_bondInserted` of
-`TNLean/PEPS/TorusWindowPeeling/BondInsertedRegion.lean` writes the region-inserted
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/BondInsertedRegion.lean` writes the region-inserted
 coefficient of an end window, with a
 matrix inserted on `e`, as the assembled deformed state of the corner-extended bond-inserted insert
 on the end pair `S`.  The end-pair equality `staircasePair_insert_eq_open` equates the two

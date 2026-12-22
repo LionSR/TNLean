@@ -10,20 +10,20 @@ import TNLean.MPS.Examples.Dimer.RescalingStableChiAttachment
 # Uniform trace-power form for an explicit one-label coefficient model
 
 **Scope: auxiliary coefficient model.** This file continues
-`TNLean.MPS.MPDO.RescalingStableChiAttachment`. It proves a uniform
+`TNLean.MPS.Examples.Dimer.RescalingStableChiAttachment`. It proves a uniform
 trace-power identity for the hand-defined one-label family `oneLabelCoeffs`
 and connects that scalar identity to the local factor `wMat` of the
 rescaling-stable example. It does not identify this family with the
 coefficients of the existential tensor-attached BNT clause for `R`.
 
 The paper-general form of this statement,
-`MPOTensor.PositiveBNTLabelChiTracePowerForm` (`TNLean.MPS.MPDO.BNTCoefficients`),
+`MPOTensor.PositiveBNTLabelChiTracePowerForm` (`TNLean.MPS.MPDO.Coefficients.BNTCoefficients`),
 is a positive length-independent diagonal `χ`-family together with the
 positive-length trace-power identity for a BNT-label coefficient family.
 It is already same-length and BNT-label-uniform by construction; it is not
 the length-dependent blocked-basis analogue
 `MPOTensor.AlgebraStructureData.HasBlockedStructureChiTracePowerForm`
-(`TNLean.MPS.MPDO.AlgebraStructure`), whose diagonal matrix may depend on the
+(`TNLean.MPS.MPDO.RFP.AlgebraStructure`), whose diagonal matrix may depend on the
 blocked length. This file instantiates the general predicate for the
 explicit family `oneLabelCoeffs`, with `χ = oneLabelChi`, and connects the
 resulting trace-power coefficient to the local factor `wMat`.
@@ -47,7 +47,7 @@ the trace of the `L`-fold ORDINARY matrix power of the fixed `2x2` matrix
 `mpo_R_eq_B_mul_wN_mul_transpose`; the two agree only at `L = N = 1`. This
 file alone does not establish the operator-multiplication closure law of
 arXiv:1606.00608, Theorem 4.14(ii). The module
-`TNLean.MPS.MPDO.RescalingStableExplicitVerticalBNT` proves that law for the
+`TNLean.MPS.Examples.Dimer.RescalingStableExplicitVerticalBNT` proves that law for the
 normalized vertical component and identifies its attached data with
 `oneLabelCoeffs` and `oneLabelChi`. The component operator is not the original
 horizontal operator `mpo R L`, and no arbitrary rescaling is attached to a

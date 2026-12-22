@@ -11,8 +11,8 @@ import Mathlib.Algebra.Algebra.Equiv
 # Region-blocked insertion algebra for the normal PEPS Fundamental Theorem
 
 This file builds the region analogue of the edge-blocked insertion-algebra
-correspondence of `TNLean.PEPS.InsertionAlgebra`. For an arbitrary finite region
-`R` and a boundary edge `f` crossing its boundary, the region-inserted
+correspondence of `TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra`. For an arbitrary
+finite region `R` and a boundary edge `f` crossing its boundary, the region-inserted
 coefficient `regionInsertedCoeff` inserts a matrix on the bond `f` and contracts
 the region `R` against its set complement `univ \ R`.
 
@@ -41,14 +41,15 @@ recovery `physical_to_virtual_insertion`: an explicit per-edge matrix transfer
 `X ↦ Y` with matching region-inserted coefficients and the multiplicativity that
 physical realization supplies at the edge level. This recovery is the one
 genuinely edge-specific step of the edge construction (it rests on the blocked
-middle inverse of `EdgeBlockedThreeSiteInjective`) and is not yet available at
-the region level. It is isolated here as the data of a `RegionInsertionTransfer`,
-whose algebra read-off `RegionInsertionTransfer.fwdAlgEquiv` uses the
-unconditional injectivity and linearity proved in this file, and feeds the
-headline `exists_regionEdgeGauge_of_transfer`.
+middle inverse of `EdgeBlockedThreeSiteInjective`). It is isolated here as the
+data of a `RegionInsertionTransfer`, whose algebra read-off
+`RegionInsertionTransfer.fwdAlgEquiv` uses the unconditional injectivity and
+linearity proved in this file, and feeds the headline `exists_regionEdgeGauge_of_transfer`.
 
-The remaining obligation toward the unconditional region recovery is recorded as
-remaining obligation 4 of `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
+`exists_regionEdgeGauge_of_blockingData` in
+`TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge` derives the transfer
+data and the gauge from one-edge blocking data; the route is described in
+`docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
 ## References
 
@@ -278,7 +279,7 @@ algebras of two tensors, the missing ingredient is an explicit per-edge matrix
 transfer `X ↦ Y` matching the region-inserted coefficients, together with the
 multiplicativity that physical realization supplies at the edge level. At the
 edge level this transfer is built and proved multiplicative in
-`TNLean.PEPS.InsertionAlgebra` from the physical-to-virtual recovery
+`TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra` from the physical-to-virtual recovery
 `physical_to_virtual_insertion`; the region analogue of that recovery is not yet
 formalized (remaining obligation 4 of
 `docs/paper-gaps/peps_normal_ft_section3_route.tex`).
@@ -434,9 +435,10 @@ per-edge gauge matrix that the two-injective comparison cannot give directly.
 
 **Scope restriction (transfer datum, positive bond dimensions):** the explicit
 transfer datum stands in for the region analogue of the physical-to-virtual
-recovery `physical_to_virtual_insertion`, which is not yet formalized (remaining
-obligation 4 of `docs/paper-gaps/peps_normal_ft_section3_route.tex`); the
-positivity hypotheses are the region analogue of the positive-bond restriction of
+recovery `physical_to_virtual_insertion`, which
+`exists_regionEdgeGauge_of_blockingData` supplies from one-edge blocking data
+(`docs/paper-gaps/peps_normal_ft_section3_route.tex`); the positivity hypotheses
+are the region analogue of the positive-bond restriction of
 `isEdgeBlockedInsertionAlgebraIsomorphism`
 (`docs/paper-gaps/peps_injective_ft_section3_route.tex`). The algebra isomorphism
 `RegionInsertionTransfer.fwdAlgEquiv` assembled from the transfer datum feeds

@@ -9,18 +9,21 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ResonateIdentity
 # Region physical-to-virtual recovery: incident-matrix form to the realization bundle
 
 This file connects the incident-matrix form of the virtual pullback to the
-realization bundle `RegionTransferRealizes` of `TNLean.PEPS.RegionBlock.Recovery3`,
-the last assembly toward the normal PEPS Fundamental Theorem (remaining obligation 4
-of `docs/paper-gaps/peps_normal_ft_section3_route.tex`).
+realization bundle `RegionTransferRealizes` of
+`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.SpanningStep`, the last assembly toward the
+normal PEPS Fundamental Theorem (remaining obligation 4 of
+`docs/paper-gaps/peps_normal_ft_section3_route.tex`).
 
 Recall the reduction chain already in place:
 
-* `hform_of_isIncidentMatrixForm` (`TNLean.PEPS.RegionBlock.Recovery4`) turns
-  incident-matrix form of the virtual pullback
-  `W := localVirtualOpOfPhysicalOpAt B hvB (regionInsertionOp A R f hvA M.transpose)`
-  into the matrix-structure hypothesis `hform`.
-* `regionTransferRealizesAt_of_hform` (`TNLean.PEPS.RegionBlock.Recovery3`) turns
-  `hform` into the per-matrix realization (the body of `RegionTransferRealizes`).
+* `hform_of_isIncidentMatrixForm`
+  (`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.IncidentMatrixForm`) turns incident-matrix
+  form of the virtual pullback
+  `W := localVirtualOpOfPhysicalOpAt B hvB (regionInsertionOp A R f hvA M.transpose)` into the
+  matrix-structure hypothesis `hform`.
+* `regionTransferRealizesAt_of_hform`
+  (`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.SpanningStep`) turns `hform` into the
+  per-matrix realization (the body of `RegionTransferRealizes`).
 
 This file packages the two into one step
 (`regionTransferRealizes_of_isIncidentMatrixForm`): from the per-matrix
@@ -116,7 +119,8 @@ This is the content of step (iv) of remaining obligation 4 of
 `docs/paper-gaps/peps_normal_ft_section3_route.tex`: the region resonate reconcile
 forcing the two read-off row functions to couple through a single matrix on `f`. It
 is the region analogue of the incident-matrix form read from the edge resonate
-identity by `physical_to_virtual_insertion` (`TNLean.PEPS.InsertionRealization`).
+identity by `physical_to_virtual_insertion`
+(`TNLean.PEPS.FundamentalTheorem.Injective.InsertionRealization`).
 
 Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 254--582 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -146,10 +150,11 @@ theorem regionTransferRealizes_of_reconcile (A B : Tensor G d) (R : Finset V)
 /-! ### The region insertion transfer datum from the reconcile in both directions
 
 With the region resonate reconcile in both directions, the realization bundles
-follow, and `regionInsertionTransfer_of_realizes` (`TNLean.PEPS.RegionBlock.Recovery3`)
-assembles the `RegionInsertionTransfer` datum. Feeding it to
-`exists_regionEdgeGauge_of_transfer` (`TNLean.PEPS.RegionBlock.Algebra`) reads off the
-per-edge gauge matrix on the boundary edge `f`. -/
+follow, and `regionInsertionTransfer_of_realizes`
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.SpanningStep`) assembles the
+`RegionInsertionTransfer` datum. Feeding it to `exists_regionEdgeGauge_of_transfer`
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra`) reads off the per-edge
+gauge matrix on the boundary edge `f`. -/
 
 /-- **Region insertion transfer datum from the reconcile.** Given the region
 resonate reconcile in both directions, matched bond dimensions, `SameState`, vertex
@@ -186,8 +191,8 @@ dimensions on `f` coincide.
 
 This combines the transfer datum `regionInsertionTransfer_of_reconcile` with the
 per-edge gauge read-off `exists_regionEdgeGauge_of_transfer`
-(`TNLean.PEPS.RegionBlock.Algebra`), the region-level production of the per-edge gauge
-matrix.
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra`), the region-level
+production of the per-edge gauge matrix.
 
 Source: arXiv:1804.04964, Section 3, lines 560--586 of
 `Papers/1804.04964/paper_normal.tex`. -/

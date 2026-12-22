@@ -25,8 +25,8 @@ bound: the basic one-sided rectangular span and the blocked fixed-length matrix
 spanning theorem for Lemma 2(b).
 
 The later growth, stabilization, universality, and sharp quantitative theorems
-live in `TNLean.Wielandt.RectangularSpan.Growth` and
-`TNLean.Wielandt.RectangularSpan.Universality`.
+live in `QICLean.Kraus.Wielandt.RectangularSpan.Growth` and
+`QICLean.Kraus.Wielandt.RectangularSpan.Universality`.
 
 ## Main results
 
@@ -37,7 +37,7 @@ live in `TNLean.Wielandt.RectangularSpan.Growth` and
 
 This file preserves the paper-facing MPS rank-one extraction theorem and proves
 Wielandt Lemma 2(b). The finite-family construction is in
-`TNLean.Kraus.Wielandt.RankOne.ExtractionFull`.
+`QICLean.Kraus.Wielandt.RankOne.Construction`.
 
 ### References
 

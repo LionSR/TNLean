@@ -15,7 +15,7 @@ For an arbitrary finite vertex region `R`, this file gives the blocked tensor of
 the boundary of `R` left open, and the physical legs on `R`.
 
 This generalizes the vertex-complement block `V\{v}` of
-`TNLean.PEPS.VertexComplement`. There the open boundary is the star of the
+`TNLean.PEPS.Tensor.Region.VertexComplement`. There the open boundary is the star of the
 erased vertex `v`, which for the region `R = V\{v}` is exactly the family of
 edges crossing the boundary of `R`: an edge crosses the boundary of `V\{v}`
 precisely when it is incident to `v`. The open boundary of a general region is

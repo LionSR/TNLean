@@ -12,8 +12,8 @@ import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
 The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 (arXiv:1804.04964, the corollary at lines 2297--2318 of
 `Papers/1804.04964/paper_normal.tex`) chains the consecutive-window comparisons of
-`TNLean/PEPS/TorusDeformedWindow.lean` across the staircase patch around a lattice
-edge.  The chaining needs to read a single window's deformed state as the deformed
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/DeformedWindow.lean` across the staircase patch around
+a lattice edge.  The chaining needs to read a single window's deformed state as the deformed
 state of a larger region carrying the genuine network block on the added vertices:
 the *corner-extended* insert.  This file builds that extension and the load-bearing
 identity, following the filled-in derivation
@@ -26,7 +26,7 @@ deformed state on `S` with the *extended* insert `extendInsert R S C`, where the
 extended insert pairs `C` with the genuine network block of the added vertices
 `S \ R`.  The extension reuses the three-block factorization
 `ThreeBlockGeometry.regionInteriorBondProd_smul_regionBlockedWeight_complPhysical`
-of `TNLean/PEPS/RegionBlock/UnionInjectivityGeneral.lean`: with red block \(R\),
+of `TNLean/PEPS/Injectivity/Region/DisjointUnionSetup.lean`: with red block \(R\),
 blue block \(S\setminus R\), and complement \(V\setminus S\), the host
 \(V\setminus R\) is the complement block of the deformed state on \(R\), and the
 factorization splits its weight into the blue-coupling combination of the
@@ -49,9 +49,9 @@ engine, giving the open-boundary equality on the union (Step 1's display).  The 
 chaining `horizontalStaircase_patch_extend_eq` extends the two end windows' states to the
 staircase patch and chains them at the closed-torus level (Step 2).  The faithful Step 3
 stripping is the open-boundary shared-corner cancellation `staircasePair_insert_eq_open` of
-`TNLean/PEPS/TorusWindowChain6.lean`, which cancels only the injective completed corner and
-never inverts the torus complement \(V\setminus S\); the collapse lemma
-`deformedRegionStateAssembled_extendInsert_eq` below records why no closed-torus inversion on
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/StaircaseChaining.lean`, which cancels only the
+injective completed corner and never inverts the torus complement \(V\setminus S\); the collapse
+lemma `deformedRegionStateAssembled_extendInsert_eq` below records why no closed-torus inversion on
 a superset of the end pair can avoid \(V\setminus S\).  See
 `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 3.
 
@@ -658,10 +658,11 @@ Injectivity of the added completed corner \(P'\setminus S\) plays no role in thi
 collapse.
 
 The faithful Step 3 is therefore the open-boundary shared-corner cancellation
-`staircasePair_insert_eq_open` of `TNLean/PEPS/TorusWindowChain6.lean`: it re-derives the
-patch chaining at the open-boundary (tensor-on-region) level and cancels only the *shared*
-injective completed corner `horizontalStaircaseCompletedCorner` (an `L × K` window, injective
-by hypothesis) common to both sides, never asserting injectivity of \(V\setminus S\).  See
+`staircasePair_insert_eq_open` of
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/StaircaseChaining.lean`: it re-derives the patch
+chaining at the open-boundary (tensor-on-region) level and cancels only the *shared* injective
+completed corner `horizontalStaircaseCompletedCorner` (an `L × K` window, injective by hypothesis)
+common to both sides, never asserting injectivity of \(V\setminus S\).  See
 `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 3. -/
 
 end Torus

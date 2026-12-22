@@ -21,7 +21,7 @@ turns the state coefficient into the precomposed coefficient
 
 This is the geometric input to translation invariance: a tensor on the torus is
 translation invariant when it is fixed by the transport along every translation
-automorphism (`TNLean/PEPS/TorusTranslationInvariant.lean`). Here the
+automorphism (`TNLean/PEPS/Tensor/Torus/TorusTranslationInvariant.lean`). Here the
 construction is stated for a general isomorphism so the edge action, the
 incident-edge correspondence, and the coefficient identity are available once and
 specialized to the torus translations.

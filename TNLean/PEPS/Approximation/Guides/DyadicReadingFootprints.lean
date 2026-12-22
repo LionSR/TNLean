@@ -10,9 +10,9 @@ import TNLean.PEPS.Approximation.Guides.DyadicConicalFootprints
 # Footprint ratios of the sampled guides
 
 The small-patch covers of the source are applied to its sampled guides. The footprint ratios of
-`TNLean.PEPS.Approximation.DyadicFootprintTemplates` and
-`TNLean.PEPS.Approximation.DyadicBlockFootprints` are proved for the formal labellings, with holes
-at their true vertices. This file proves them for the readings of these labellings after a
+`TNLean.PEPS.Approximation.Guides.DyadicFootprintTemplates` and
+`TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints` are proved for the formal labellings, with
+holes at their true vertices. This file proves them for the readings of these labellings after a
 generic displacement `v`, with holes at the true vertices of the readings, and with one ratio `ν`
 for all generic `v`. For generic `v` these readings are the source's sampled guides, by
 `isChamberSampling_schedule` for the block guides and the homogenized guides and by
@@ -39,7 +39,7 @@ The argument:
 
 Near a mark the ratio is explicit: every `ν ≤ pointTreatmentRatio ε₀ = min(ε₀, 1) / 20000`
 serves the readings of the templates (`template_footprintRatio_reading_of_le`), by the slope
-argument of `TNLean.PEPS.Approximation.DyadicConicalFootprints`.
+argument of `TNLean.PEPS.Approximation.Guides.DyadicConicalFootprints`.
 
 For the block guides there is also an explicit ratio: three distinct labels of a reading of a
 block guide in a footprint of radius `δ < s / 2` come from three blocks about one grid corner, which

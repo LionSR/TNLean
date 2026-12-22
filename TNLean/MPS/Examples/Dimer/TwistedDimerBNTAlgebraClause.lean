@@ -11,9 +11,9 @@ import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
 
 **Scope: the algebra clause of Theorem 4.14(ii) attached to the vertical
 canonical form of `T`.**  The vertical canonical form of the twisted quantum
-dimer (`TNLean.MPS.MPDO.TwistedDimerVerticalCF`) has the two normalized flag
+dimer (`TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF`) has the two normalized flag
 sectors as basis of normal tensors, and the same-length product law of their
-closed operators (`TNLean.MPS.MPDO.TwistedDimerProductLaw`) carries the
+closed operators (`TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw`) carries the
 two-label coefficient family with $\alpha = 7/10$, $\beta = 1/10$.  This file
 combines the two into the tensor-attached algebra clause
 `MPOTensor.BNTAlgebraTensorClause` of arXiv:1606.00608, Theorem 4.14(ii),

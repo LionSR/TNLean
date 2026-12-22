@@ -27,7 +27,7 @@ standard form, as computed at line 1416 of the source
 
 The "only if" direction of Theorem `conjphs` is
 `MPOTensor.StrictlyEquivalentUnderSymmetry.det_mul_eq_of_conjugation`, in
-`TNLean.MPS.MPU.ConjugationDeterminantInvariant`. That of Theorem
+`TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant`. That of Theorem
 `prop:conjsym-strict-equiv` rests on the forward direction of Lemma
 `lem:equivalent-symmetry`, which is available only after blocking, where the
 determinant invariants are trivial; it remains open, see

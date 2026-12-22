@@ -13,7 +13,7 @@ This file proves the union lemma of the normal PEPS Fundamental Theorem
 `Papers/1804.04964/paper_normal.tex`) in its source-faithful generality: for two
 disjoint finite regions whose blocked tensors are injective, the blocked tensor of
 their union is injective. The earlier
-`TNLean.PEPS.RegionBlock.UnionInjectivity` proves the same conclusion only for the
+`TNLean.PEPS.Injectivity.Region.UnionInjectivity` proves the same conclusion only for the
 edge-centred blue/complement triple of a `NormalEdgeBlockingData`, whose third
 region (the red block) is additionally required to be injective and to carry the
 endpoints of a distinguished edge. The source lemma asks for neither; this file

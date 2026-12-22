@@ -23,9 +23,9 @@ algebra of `RegionInsertionTransfer`.
 ## The reduction
 
 The per-edge gauge read-off `exists_regionEdgeGauge_of_coeffTransfer`
-(`TNLean/PEPS/RegionBlock/RegionReconcile.lean`) turns three inputs on the left end window `W`,
-taken at the reference edge `e`, into the gauge `Z` and the conjugation form of the forward
-transfer:
+(`TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/BlockEndpointInversion.lean`) turns three
+inputs on the left end window `W`, taken at the reference edge `e`, into the gauge `Z` and the
+conjugation form of the forward transfer:
 
 * `htransferAB`: for each inserted matrix `M`, a matrix `N` on `B` with matching region-inserted
   coefficient on `W` (the cross-tensor coefficient transfer);
@@ -198,11 +198,12 @@ namespace PEPS
 /-! ### The conjugation coefficient identity from a coefficient transfer
 
 The per-edge gauge read-off `exists_regionEdgeGauge_of_coeffTransfer` of
-`TNLean/PEPS/RegionBlock/RegionReconcile.lean` turns the coefficient-transfer data on any region `R`
-at a boundary edge `f` --- the forward and backward transfers and the forward multiplicativity ---
-into a gauge `Z` and the conjugation form of the forward transfer.  Substituting that gauge form
-into the forward transfer's coefficient-matching field (`RegionInsertionTransfer.fwd_coeff`) gives
-the witness's conjugation coefficient identity directly, with no region-specific input. -/
+`TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/BlockEndpointInversion.lean` turns the
+coefficient-transfer data on any region `R` at a boundary edge `f` --- the forward and backward
+transfers and the forward multiplicativity --- into a gauge `Z` and the conjugation form of the
+forward transfer.  Substituting that gauge form into the forward transfer's coefficient-matching
+field (`RegionInsertionTransfer.fwd_coeff`) gives the witness's conjugation coefficient identity
+directly, with no region-specific input. -/
 
 section Generic
 
@@ -630,22 +631,21 @@ The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 (arXiv:1804.04964, the corollary at lines 2297--2318 of `Papers/1804.04964/paper_normal.tex`) feeds
 the window-region witness `windowEdgeCoeffIdentityWitness` a single-bond conjugation coefficient
 identity on the reference edge `e`.  The reduction
-`exists_windowEdgeCoeffIdentityWitness_of_coeffTransfer` (`TNLean/PEPS/TorusWindowMult.lean`)
-produces the witness from three separate inputs: the two cross-tensor coefficient transfers
-`htransferAB`/`htransferBA` and the forward-transfer multiplicativity `hmul`.  This file collapses
-all three of those inputs to a single block of data --- the region physical-to-virtual realization
-on the left end window, in each direction.  This is a useful conditional implication.  Its
-single-vertex hypotheses are stronger than normality and are not part of the source-faithful
-overlapping-window route.
+`exists_windowEdgeCoeffIdentityWitness_of_coeffTransfer` produces the witness
+from three separate inputs: the two cross-tensor coefficient transfers `htransferAB`/`htransferBA`
+and the forward-transfer multiplicativity `hmul`.  This section collapses all three of those inputs
+to a single block of data --- the region physical-to-virtual realization on the left end window, in
+each direction.  This is a useful conditional implication.  Its single-vertex hypotheses are
+stronger than normality and are not part of the source-faithful overlapping-window route.
 
 ### The injectivity engine is available from window and host injectivity
 
 The window-level edge-insertion injectivity `windowRegionInsertedCoeff_injective` is the concrete
 instance of the unconditional region injectivity `regionInsertedCoeff_injective`
-(`TNLean/PEPS/RegionBlock/Algebra.lean`) at the left end window: two matrices on the reference edge
-`e` giving the same region-inserted coefficient at every window/host physical configuration are
-equal.  It is discharged from exactly the window's region injectivity
-(`horizontalStaircaseLeftWindow_injective`) and the single-window host injectivity
+(`TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/InsertionAlgebra.lean`) at the left end
+window: two matrices on the reference edge `e` giving the same region-inserted coefficient at every
+window/host physical configuration are equal.  It is discharged from exactly the window's region
+injectivity (`horizontalStaircaseLeftWindow_injective`) and the single-window host injectivity
 (`regionBlockedTensorInjective_windowComplement`), both available at the corollary's minimal size,
 with no single-vertex spanning.  This is the affirmative half of the boundary: window and host
 injectivity *do* power the read-off side --- the inserted matrix is determined by its window
@@ -666,9 +666,9 @@ coefficient identity, cannot produce that identity on its own.
 
 `exists_windowEdgeCoeffIdentityWitness_of_realizes` takes the two-directional realization in place
 of the three transfer inputs: `regionInsertionTransfer_of_realizes`
-(`TNLean/PEPS/RegionBlock/Recovery3.lean`) builds the transfer datum from it, supplying the
-coefficient transfers, the unital field, *and* the multiplicativity in one step
-(`regionTransferMatrix_mul_of_realizes`), and the datum feeds the landed witness packaging
+(`TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/SpanningStep.lean`) builds the transfer
+datum from it, supplying the coefficient transfers, the unital field, *and* the multiplicativity in
+one step (`regionTransferMatrix_mul_of_realizes`), and the datum feeds the landed witness packaging
 `exists_windowEdgeCoeffIdentityWitness_of_transfer`.  The host injectivity is the single-window
 complement at the minimal size, in contrast to the rectangle red block's host, which fails there.
 The paper does not require the single-vertex realization used here: its proof sketch instead
@@ -705,7 +705,8 @@ window's region injectivity is `horizontalStaircaseLeftWindow_injective`; its ho
 the single-window complement `regionBlockedTensorInjective_windowComplement`, both at the
 corollary's minimal size.  No single-vertex spanning enters: this is the concrete instance of the
 unconditional region injectivity `regionInsertedCoeff_injective`
-(`TNLean/PEPS/RegionBlock/Algebra.lean`), the read-off side that window and host injectivity power.
+(`TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/InsertionAlgebra.lean`), the read-off side
+that window and host injectivity power.
 
 Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 377--457 of
 `Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`. -/

@@ -25,7 +25,7 @@ end is built in the same way from `W_B e_{BA} Â + W_A e_{AB} B̂`. On `|ψ_A⟩
 and the string creates the state `|ψ(A-B-A)⟩` of `DWopmps`; on `|ψ_B⟩` the second terms act
 and it creates `|ψ(B-A-B)⟩`. Products of two strings, the exchange relation `signphysop` and
 the single-endpoint exchange `eq:z2int`, are compared in
-`TNLean/MPS/Symmetry/MPOSymmetry/DomainWallStringExchange.lean`.
+`TNLean/MPS/FundamentalTheorem/OperatorGroup/DomainWallStringExchange.lean`.
 
 The string operator of this file acts on the periodic chain of `L = k + 1 + l + 1 + n` sites,
 with endpoints at the sites `k` and `k + 1 + l` (counted from zero) and the bulk `U` tensor on

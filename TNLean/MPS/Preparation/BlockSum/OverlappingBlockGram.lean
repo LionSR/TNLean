@@ -38,7 +38,7 @@ Lipschitz bound of the square root at a strictly positive point
 For weights `|μⱼ| ≤ 1` the Gram estimate holds with the limit
 `∑ⱼ |μⱼ|^{2q} K_j (σ_jᵀ ⊗ 1) K_jᴴ` (`exists_norm_gram_block_blockSum_sub_le`), which is
 not bounded below on the blocks of smaller weight; the positive part for weights is estimated
-relative to the weights in `TNLean.MPS.Preparation.RelativePositivePart`.
+relative to the weights in `TNLean.MPS.Preparation.BlockSum.RelativePositivePart`.
 
 **Scope restriction (multiplicity one):** every block occurs once. The Lipschitz estimate
 `exists_norm_polarPos_block_blockSum_sub_le` and the injectivity theorem

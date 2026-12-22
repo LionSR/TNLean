@@ -13,8 +13,8 @@ realization `RegionTransferRealizes` for the normal PEPS Fundamental Theorem
 (remaining obligation 4 of `docs/paper-gaps/peps_normal_ft_section3_route.tex`).
 
 The conditional recovery `regionTransferRealizesAt_of_hform`
-(`TNLean.PEPS.RegionBlock.Recovery3`) reduces the realization `hreal` to the
-matrix-structure hypothesis
+(`TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.SpanningStep`) reduces the realization
+`hreal` to the matrix-structure hypothesis
 
 ```
 hform : localVirtualOpOfPhysicalOpAt B hvB
@@ -30,14 +30,14 @@ the hypothesis `hform` holds **exactly when `W` is of incident-matrix form** on 
 boundary leg `inc`: if `W = localIncidentMatrixOp B inc P` for some matrix `P`, the
 read-off recovers `P` (`incidentMatrixOfLocalOp_localIncidentMatrixOp`) and the
 round-trip closes `hform`. This file proves that reduction unconditionally
-(`hform_of_isIncidentMatrixForm`) and packages it as the per-matrix realization
-`regionTransferRealizesAt_of_isIncidentMatrixForm`.
+(`hform_of_isIncidentMatrixForm`); `regionTransferRealizesAt_of_hform` then gives the
+per-matrix realization.
 
-What remains for the unconditional normal theorem is the *region resonate* step:
+The other half of the unconditional normal theorem is the *region resonate* step:
 showing `W` is of incident-matrix form by inverting the blocked complement endpoint
 of the boundary edge `f`. This is the region analogue of the endpoint inversion of
-`physical_to_virtual_insertion` (`TNLean.PEPS.InsertionRealization`), with the
-empty interior of the two-block region/complement split replacing the middle-tensor
+`physical_to_virtual_insertion` (`TNLean.PEPS.FundamentalTheorem.Injective.InsertionRealization`),
+with the empty interior of the two-block region/complement split replacing the middle-tensor
 inversion.
 
 ## References

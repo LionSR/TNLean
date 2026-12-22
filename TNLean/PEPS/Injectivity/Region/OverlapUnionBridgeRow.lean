@@ -13,7 +13,7 @@ lemma of the normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 3, Lemma
 `injective_union`, lines 1324--1400 of `Papers/1804.04964/paper_normal.tex`) and assembles
 the full overlapping union theorem `regionBlockedTensorInjective_union_overlap`.
 
-The companion `TNLean.PEPS.RegionBlock.UnionInjectivityOverlapSetup` lands the two host
+The companion `TNLean.PEPS.Injectivity.Region.OverlapUnionGeometry` lands the two host
 three-block geometries (`overlapLeftGeometry`, `overlapRightGeometry`), the first inverse
 application `overlap_firstStrip`, and the rebuild step
 `overlapRight_bondProd_smul_hostWeight_combination_eq_zero`.

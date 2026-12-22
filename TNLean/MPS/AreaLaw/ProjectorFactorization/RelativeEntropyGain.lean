@@ -120,7 +120,7 @@ suffices.
 admissible physical Lieb–Robinson velocity is
 `10ΔE * chainLRVelocity R (J/ΔE)`, which includes a gap-dependent term
 rather than being expressed as a fixed multiple of `J`. The common order-`J` source-parameter
-version is proved in `Hastings/SourceConsequences.lean`. See
+version is proved in `TNLean/MPS/AreaLaw/ProjectorFactorization/SourceConsequences.lean`. See
 `docs/paper-gaps/hastings07_lemma1_decay_length.tex` for this distinction
 and the reciprocal-length convention.
 

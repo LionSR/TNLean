@@ -20,8 +20,8 @@ positivity, identity, and trace-preservation results.
 ## Main declarations
 
 * `MPOTensor.VerticalSectorHypotheses`: the common vertical-sector assumptions.
-* `MPOTensor.exists_vertical_weightedProduct_span_eq_top`: generation of the
-  full product algebra.
+* `MPOTensor.exists_positive_weightedVerticalBondContractionProductSpanTop_of_bnt`: generation
+  of the full product algebra.
 
 ## References
 

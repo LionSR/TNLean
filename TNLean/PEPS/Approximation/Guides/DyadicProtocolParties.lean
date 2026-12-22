@@ -22,8 +22,8 @@ that depend only on which events use which parties.
   one placeholder for each repainted (non-root) square. A placeholder has the scale and address
   of its square (lines 36–37, 643). There are fewer than `32 L ^ 2 / 3` parties when
   `2 ^ k < 2 L`, at most two at each square, and every party lies in the padded square.
-* The guides of `TNLean.PEPS.Approximation.DyadicLevelSchedule` carry labels in a type with an
-  injective block labelling and a placeholder label. Here that type is
+* The guides of `TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule` carry labels in a type with
+  an injective block labelling and a placeholder label. Here that type is
   `GuideLabel = (ℕ × ℕ × ℕ) ⊕ Unit`, and a label is read as a party of a repainting by
   `labelParty`, which is injective on the labels of genuine squares and the placeholder; the
   block labels of every level take only such labels (`levelLabels_mem_validLabels`).
@@ -196,7 +196,7 @@ theorem three_mul_card_protocolParty_lt {k L : ℕ} (hk : 2 ^ k < 2 * L) :
 /-- The labels of the guides: the block labels `(j, r, s)` and the placeholder. The labels of
 squares outside the hierarchy never occur in the schedule's guides
 (`levelLabels_mem_validLabels`); they let the geometry of
-`TNLean.PEPS.Approximation.DyadicLevelSchedule` use an injective block labelling.
+`TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule` use an injective block labelling.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex, lines 82–95`. -/
 abbrev GuideLabel : Type := (ℕ × ℕ × ℕ) ⊕ Unit

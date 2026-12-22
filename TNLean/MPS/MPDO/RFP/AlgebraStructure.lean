@@ -43,7 +43,7 @@ In addition to the blocked coefficients, this file formalizes the generic
 diagonal \(\chi\)-matrix trace-power identity and its length-dependent
 blocked-basis analogue.  The fixed BNT-label coefficient, product, idempotent,
 and blocked-basis comparison statements for Theorem IV.13(ii) are recorded in
-`TNLean.MPS.MPDO.BNTCoefficients`.
+`TNLean.MPS.MPDO.Coefficients.BNTCoefficients`.
 
 For the blocked support tower, `AlgebraStructureData.BlockedStructureChiFamily`,
 `AlgebraStructureData.HasBlockedStructureChiTracePowerForm`, and
@@ -51,7 +51,7 @@ For the blocked support tower, `AlgebraStructureData.BlockedStructureChiFamily`,
 positive-length, length-dependent blocked-basis analogue for
 `AlgebraStructureData.blockedStructureCoefficients`, including positivity of
 the diagonal entries. The BNT-label coefficient and comparison predicates are
-recorded in `TNLean.MPS.MPDO.BNTCoefficients`; the remaining gap is the
+recorded in `TNLean.MPS.MPDO.Coefficients.BNTCoefficients`; the remaining gap is the
 construction of that BNT-label theorem data from an MPDO tensor, as recorded in
 `docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`. The basic trace-power
 identity `tr(χ_{α,β,γ}^L) = \sum_k \chi_{\alpha,\beta,\gamma,k}^L` is proved
