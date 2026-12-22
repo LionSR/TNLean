@@ -277,11 +277,13 @@ theorem reindex_blockDiagonal_jointMixedMPO :
     (by_cases hab : a = b
      · subst hab; rw [Matrix.blockDiagonal'_apply_eq]
        rcases p with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;> rcases q with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _
-         <;> simp [jointMixedMPOLetter, MPOTensor.blockSum, jointBlockSum_cross_sum]
+         <;> first | rfl | simp [jointMixedMPOLetter, MPOTensor.blockSum, jointBlockSum_cross_sum]
      · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hab]
        rcases p with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;> rcases q with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _
-         <;> simp [jointMixedMPOLetter, MPOTensor.blockSum, jointBlockSum_cross_sum, hab,
-           Matrix.blockDiagonal'_apply_ne _ _ _ hab])
+         <;> first
+           | rfl
+           | simp [jointMixedMPOLetter, MPOTensor.blockSum, jointBlockSum_cross_sum, hab,
+              Matrix.blockDiagonal'_apply_ne _ _ _ hab])
 /-- **Left-endpoint separation criterion for `jointMixedMPO`.** -/
 theorem blocksNotGaugePhaseEquiv_jointMixedMPO_of_left (hO₀ : ∀ a, Kraus.IsNormal (O₀ a))
     (hDistinct₀ : BlocksNotGaugePhaseEquiv O₀) : BlocksNotGaugePhaseEquiv
@@ -734,7 +736,7 @@ theorem jointMPO_blockOp_eq_zero_of_not_compatible (a : Fin r) {L : ℕ} (hL : 0
     have h0 := right_ne_zero_of_mul h
     rcases p with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;> rcases q with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
       rcases x with _ | _ <;> rcases y with _ | _ <;>
-      simp [jointMixedMPOLetter, jointPhysLeftSide, jointPhysRightSide] at h0 ⊢
+      first | exact (h0 rfl).elim | exact ⟨⟨rfl, rfl⟩, rfl, rfl⟩
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hL.ne'; rw [blockOp_apply]
   exact huv.elim (evalWord_eq_zero_of_side (D.jointMPO a) u _ fun _ _ _ h ↦ (h1 h).1)
     (evalWord_eq_zero_of_side (D.jointMPO a) v _ fun _ _ _ h ↦ (h1 h).2)
@@ -757,9 +759,14 @@ theorem jointMPO_unit_apply (i j : Fin (jointMixedPhysicalDim d₀ d₁ D₀ D�
       Fin.ext (by have := D.hχ₁_unit; omega)
     simp only [unweightedMPO, jointMixedMPO_equivFin, Matrix.submatrix_apply,
       Equiv.symm_apply_apply, Equiv.apply_eq_iff_eq]
+    by_cases hpq : jointSector p ≠ jointSector q
+    · rw [jointMixedMPOLetter_eq_zero_of_sector_ne _ _ _ _ _ _ hpq,
+        ite_eq_right fun h ↦ hpq (congrArg _ h)]; rfl
     rcases p with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
       rcases q with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
-      rcases a with a | a <;> rcases b with b | b <;>
+      first
+      | exact (hpq fun h ↦ JointSector.noConfusion h).elim
+      | rcases a with a | a <;> rcases b with b | b <;>
       simp only [jointMixedMPOLetter, jointPhysLeftSide, jointPhysRightSide, jointUnitSideBond,
         unitBlock_cross_sum D.hM_unit D.hWA₀_unit D.hVA₁_unit,
         unitBlock_cross_sum D.hM_unit D.hWA₁_unit D.hVA₀_unit, D.hO₀_unit, D.hO₁_unit, h0, h1,

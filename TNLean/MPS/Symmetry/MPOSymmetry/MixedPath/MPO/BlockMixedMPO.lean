@@ -61,6 +61,9 @@ open scoped Matrix BigOperators Kronecker
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 section Sector
 
 variable {D₀ D₁ E₀ E₁ F₀ F₁ χ₀ χ₁ m : ℕ}
