@@ -296,17 +296,6 @@ private theorem log_bond_le (A : ℝ) (hA : 1 ≤ A) (d : ℕ) (hd : 2 ≤ d) (g
         field_simp
         ring
 
-/-- A polynomial commutes with conjugation by a linear isometric equivalence. -/
-private theorem aeval_conj_linearIsometryEquiv {E F : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] [NormedAddCommGroup F] [InnerProductSpace ℂ F]
-    (Tm : E ≃ₗᵢ[ℂ] F) (X : E →L[ℂ] E) (Q : Polynomial ℂ) :
-    Polynomial.aeval (Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L X ∘L
-        Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap) Q =
-      Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L Polynomial.aeval X Q ∘L
-        Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap :=
-  Polynomial.aeval_algHom_apply
-    Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom X Q
-
 /-- The Chebyshev filter of a symmetric operator on a tensor product: every tensor decomposition
 of this one polynomial gives left factors whose ordered words improve viable subspaces for the
 lowest cluster. The two spaces are arbitrary, so no regional configuration enters. Auxiliary to
@@ -480,17 +469,14 @@ theorem exists_long_frustrationFree_family
   obtain ⟨Qc, hQdeg, hvia⟩ := exists_polynomial_word_viability Hm hHm (ℓ ^ 2) (η := g / 20)
     (upper := 10 * ℓ) (by positivity) (by linarith only [hg1, hℓR]) hupperK hgapK G hT
   set P := Polynomial.aeval Ht Qc
-  have hfilter : Polynomial.aeval Hm Qc =
-      Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L C P ∘L
-        Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap := by
-    rw [aeval_conj_linearIsometryEquiv, aeval_toEuclideanCLM]
   obtain ⟨N, e, M, hN, hdec⟩ := exists_regionalSlice_decomposition J P
   let slice : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ := fun r ↦
     regionalSlice J P (e r).1 (e r).2
   have hconj := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum tau M slice P hdec
   have hKdec : Polynomial.aeval Hm Qc = ∑ r, TensorProduct.mapL
       (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (slice r))
-      (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := {v // v ∉ J} → Fin q) (M r)) := hfilter.trans hconj
+      (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := {v // v ∉ J} → Fin q) (M r)) :=
+    (aeval_toEuclideanCLM_conj Ht Tm Qc).trans hconj
   have hNle : N ≤ D ^ 2 := by
     rw [hN]
     exact operatorSchmidtRank_aeval_threeRegion_region_le hq1 Φ.mem hell hab hb Qc hQdeg J hsub

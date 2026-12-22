@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
 import QICLean.Spectral.LowEnergy.ChebyshevViability
 
@@ -665,13 +666,7 @@ theorem soft_low_density_chebyshev_word_power_viability
     fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := e) (M r)
   have hfilter : Polynomial.aeval Hm (p.map (algebraMap ℝ ℂ)) =
       ∑ r, TensorProduct.mapL (A r) (Bops r) :=
-    ((Polynomial.aeval_algHom_apply
-      Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom
-      (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) B) (p.map (algebraMap ℝ ℂ))).trans
-      (congrArg Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom
-        (Polynomial.aeval_algHom_apply
-          (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ)).toAlgEquiv.toAlgHom B
-          (p.map (algebraMap ℝ ℂ))))).trans hM
+    (TNLean.MPS.AreaLaw.aeval_toEuclideanCLM_conj B Tm _).trans hM
   have hHmK : (Tm.toLinearEquiv : _ →ₗ[ℂ] _) ∘ₗ B.toEuclideanLin ∘ₗ
       (Tm.symm.toLinearEquiv : _ →ₗ[ℂ] _) =
       (Hm : (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) →ₗ[ℂ]

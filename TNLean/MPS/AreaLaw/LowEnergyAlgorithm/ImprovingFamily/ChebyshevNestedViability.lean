@@ -57,6 +57,20 @@ theorem spectralSpanLE_eigenvectorBasis_congr {E : Type*} [NormedAddCommGroup E]
   subst h
   rfl
 
+/-- A polynomial of a matrix operator commutes with conjugation by a linear isometric
+equivalence. The target space is arbitrary, so the proof never unfolds tensor coordinates. -/
+theorem aeval_toEuclideanCLM_conj {σ F : Type*} [Fintype σ] [DecidableEq σ]
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] (B : Matrix σ σ ℂ)
+    (Tm : EuclideanSpace ℂ σ ≃ₗᵢ[ℂ] F) (Q : Polynomial ℂ) :
+    Polynomial.aeval (Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
+        Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) B ∘L
+        Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap) Q =
+      Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
+        Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) (Polynomial.aeval B Q) ∘L
+        Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap := by
+  rw [← Matrix.aeval_toEuclideanCLM]
+  exact Polynomial.aeval_algHom_apply
+    Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom _ Q
 
 /-- A common polynomial family gives one actual Chebyshev filter and its
 finite tensor decomposition before any viable subspace is chosen. It
@@ -126,22 +140,14 @@ theorem exists_chebyshev_nested_viability_of_polynomial_family
     Submodule.exists_isSpectralProjector_chebyshev Hm hHm rfl degree hsep hend hupper
   obtain ⟨M, hM⟩ := hdecomp (p.map (algebraMap ℝ ℂ))
     (Polynomial.natDegree_map_le.trans hdegree.le)
-  have hfilter (Q : Polynomial ℂ) : Polynomial.aeval Hm Q =
-      Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv
-        (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) (Polynomial.aeval B Q)) :=
-    (Polynomial.aeval_algHom_apply
-      Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom
-      (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) B) Q).trans
-      (congrArg Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom
-        (Polynomial.aeval_algHom_apply
-          (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ)).toAlgEquiv.toAlgHom B Q))
+  have hfilter := (aeval_toEuclideanCLM_conj B Tm (p.map (algebraMap ℝ ℂ))).trans hM
   refine ⟨p, hdegree, hp0, M, hM, fun S delta hS hdelta ↦ ?_⟩
   rw [hhigher] at hS
   simpa only [hlower, Fintype.card_fin] using
     (Submodule.IsViable.spectralProjector_between_cutoffs
       (𝕜 := ℂ) (M := EuclideanSpace ℂ m) (R := EuclideanSpace ℂ e) hp hsep.le A
       (fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := e) (M r))
-      ((hfilter _).trans hM) hS hdelta (sq_nonneg _))
+      hfilter hS hdelta (sq_nonneg _))
 
 private theorem exists_chebyshev_nested_word_viability_aux
     {σ ι M R : Type*}
@@ -198,13 +204,7 @@ private theorem exists_chebyshev_nested_word_viability_aux
     (Polynomial.natDegree_map_le.trans hdegree.le)).elim fun Bops hBops ↦ ?_
   have hfilter : Polynomial.aeval Hm (p.map (algebraMap ℝ ℂ)) =
       ∑ r, TensorProduct.mapL (A r) (Bops r) :=
-    ((Polynomial.aeval_algHom_apply
-      Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom
-      (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) B) (p.map (algebraMap ℝ ℂ))).trans
-      (congrArg Tm.toContinuousLinearEquiv.conjContinuousAlgEquiv.toAlgEquiv.toAlgHom
-        (Polynomial.aeval_algHom_apply
-          (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ)).toAlgEquiv.toAlgHom B
-          (p.map (algebraMap ℝ ℂ))))).trans hBops
+    (aeval_toEuclideanCLM_conj B Tm _).trans hBops
   refine ⟨p, hdegree, hp0, fun a S delta hS hdelta ↦ ?_⟩
   have hS' : Submodule.IsViable (F := R) delta S
       (Submodule.span ℂ (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta1})) :=

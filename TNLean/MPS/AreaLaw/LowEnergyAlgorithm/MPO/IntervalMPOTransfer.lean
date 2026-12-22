@@ -698,9 +698,9 @@ theorem exists_common_collar_mpo_tensor_family
     have hmatrix : Z = (∑ j, M j ⊗ₖ Wall (number.symm j)).submatrix tau tau := by
       exact hM0.trans (hMall.trans (congrArg (fun P ↦ P.submatrix tau tau)
         (number.symm.sum_comp (fun j ↦ Mall j ⊗ₖ Wall j)).symm))
-    exact ⟨M, hmatrix,
-      Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-        tau M (fun j ↦ Wall (number.symm j)) Z hmatrix⟩
+    refine ⟨M, hmatrix, ?_⟩
+    convert Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
+      tau M (fun j ↦ Wall (number.symm j)) Z hmatrix
 
 end TNLean.MPS.AreaLaw
 end
