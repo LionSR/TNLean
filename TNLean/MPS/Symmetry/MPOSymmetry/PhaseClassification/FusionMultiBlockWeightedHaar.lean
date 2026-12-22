@@ -420,31 +420,43 @@ private theorem weightedPartialTraceRight_conjTranspose (w : Fin r → Fin s →
   simp only [weightedPartialTraceRight, Matrix.conjTranspose_apply, star_sum, star_mul',
     Complex.star_def, Complex.conj_ofReal]
 
+private theorem sum_weight_mul_sum_mul_wh {γ δ ι : Type*} [Fintype γ] [Fintype δ] [Fintype ι]
+    {κ : γ → δ → Type*} [∀ c x, Fintype (κ c x)] (w : γ → δ → ℂ)
+    (A : ∀ c x, κ c x → ι → ℂ) (B : ι → ℂ) :
+    (∑ c, ∑ x, w c x * ∑ k, ∑ q, A c x k q * B q) =
+      ∑ q, (∑ c, ∑ x, w c x * ∑ k, A c x k q) * B q := by
+  simp only [Finset.mul_sum, Finset.sum_mul]
+  refine Eq.trans ?_ Finset.sum_comm
+  refine Finset.sum_congr rfl fun c _ ↦ Eq.trans ?_ Finset.sum_comm
+  refine Finset.sum_congr rfl fun x _ ↦ Eq.trans ?_ Finset.sum_comm
+  exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun q _ ↦ (mul_assoc _ _ _).symm
+
+/-- A column of `P * (Z ⊗ 1)` only involves the columns of `P` with the same second leg. -/
+private theorem mul_leftEmbed_apply {κ : Type*} (b c : Fin r) (x : Fin s)
+    (P : Matrix κ (MultiBlockExtSeqIdx M b c x) ℂ) (Z : MultiBlockExtAlg M)
+    (p : κ) (z₂ t : Fin s) (j₂ : Fin (M b t z₂)) (k : Fin (M c x t)) :
+    (P * multiBlockExtLeftEmbed Z b c x) p ⟨z₂, ⟨t, j₂, k⟩⟩ =
+      ∑ q : MultiBlockExtIdx M b t, P p ⟨q.1, ⟨t, q.2, k⟩⟩ * Z b t q ⟨z₂, j₂⟩ := by
+  rw [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_sigma]
+  refine Finset.sum_congr rfl fun z' _ ↦ ?_
+  rw [Fintype.sum_sigma]
+  refine (sum_single_wh t _ fun t' h ↦ Finset.sum_eq_zero fun _ _ ↦ ?_).trans ?_
+  · exact mul_eq_zero_of_right _ (dite_eq_right h)
+  rw [Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun j' _ ↦ (sum_single_wh k _ fun k' h ↦ ?_).trans ?_
+  · exact mul_eq_zero_of_right _ ((dite_eq_left rfl).trans (ite_eq_right h))
+  · exact congrArg _ ((dite_eq_left rfl).trans (ite_eq_left rfl))
+
 private theorem weightedPartialTraceRight_mul_leftEmbed (w : Fin r → Fin s → Fin s → ℝ)
     (P : MultiBlockExtPairAlg M) (Z : MultiBlockExtAlg M) (b : Fin r) (t : Fin s) :
     weightedPartialTraceRight w (fun a c x ↦ P a c x * multiBlockExtLeftEmbed Z a c x) b t =
       weightedPartialTraceRight w P b t * Z b t := by
   ext ⟨z₁, j₁⟩ ⟨z₂, j₂⟩
-  simp only [weightedPartialTraceRight, Matrix.mul_apply, multiBlockExtLeftEmbed,
-    Fintype.sum_sigma, Fintype.sum_prod_type]
-  simp_rw [show ∀ (c : Fin r) (x : Fin s) (k : Fin (M c x t)),
-      (∑ z', ∑ t', ∑ j', ∑ k', P b c x ⟨z₁, ⟨t, j₁, k⟩⟩ ⟨z', ⟨t', j', k'⟩⟩ * if ht : t' = t then
-          if k' = ht ▸ k then Z b t' ⟨z', j'⟩ ⟨z₂, ht ▸ j₂⟩ else 0 else 0) =
-      ∑ z', ∑ j', P b c x ⟨z₁, ⟨t, j₁, k⟩⟩ ⟨z', ⟨t, j', k⟩⟩ * Z b t ⟨z', j'⟩ ⟨z₂, j₂⟩ from
-    fun _ _ k ↦ Finset.sum_congr rfl fun _ _ ↦ by
-      rw [sum_single_wh t _ fun _ h ↦ by simp [h]]; simp only [↓reduceDIte]
-      exact Finset.sum_congr rfl fun _ _ ↦ by rw [sum_single_wh k _ fun _ h ↦ by simp [h]]; simp,
-    show ∀ (c : Fin r) (x : Fin s),
-      (w c x t : ℂ) * ∑ k : Fin (M c x t), ∑ z', ∑ j',
-        P b c x ⟨z₁, ⟨t, j₁, k⟩⟩ ⟨z', ⟨t, j', k⟩⟩ * Z b t ⟨z', j'⟩ ⟨z₂, j₂⟩ =
-      ∑ z', ∑ j', ((w c x t : ℂ) * ∑ k : Fin (M c x t),
-        P b c x ⟨z₁, ⟨t, j₁, k⟩⟩ ⟨z', ⟨t, j', k⟩⟩) * Z b t ⟨z', j'⟩ ⟨z₂, j₂⟩ from fun _ _ ↦ by
-      rw [Finset.sum_comm]; simp_rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦
-        Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ by
-          rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ by ring)]
-  refine ((Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans Finset.sum_comm).trans
-    (Finset.sum_congr rfl fun _ _ ↦ ((Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans
-      Finset.sum_comm).trans (Finset.sum_congr rfl fun _ _ ↦ by simp_rw [← Finset.sum_mul]))
+  refine Eq.trans ?_ (sum_weight_mul_sum_mul_wh (fun c x ↦ (w c x t : ℂ))
+    (fun c x (k : Fin (M c x t)) (q : MultiBlockExtIdx M b t) ↦
+      P b c x ⟨z₁, ⟨t, j₁, k⟩⟩ ⟨q.1, ⟨t, q.2, k⟩⟩) fun q ↦ Z b t q ⟨z₂, j₂⟩)
+  exact Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun x _ ↦ congrArg _
+    (Finset.sum_congr rfl fun k _ ↦ mul_leftEmbed_apply b c x _ Z _ z₂ t j₂ k)
 
 private theorem weightedPartialTraceRight_leftEmbed_mul (w : Fin r → Fin s → Fin s → ℝ)
     (Z : MultiBlockExtAlg M) (P : MultiBlockExtPairAlg M) (b : Fin r) (t : Fin s) :
@@ -471,13 +483,24 @@ private theorem weightedPartialTraceRight_leftEmbed {w : Fin r → Fin s → Fin
     Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   simp_rw [← mul_assoc, ← Finset.sum_mul, hnorm, one_mul]
 
+private theorem sum_combination_wh {ι : Type*} [Fintype ι] {f f₁ f₂ f₃ f₄ : ι → ℂ}
+    (h : ∀ i, f i = f₁ i - f₂ i - f₃ i + f₄ i) :
+    ∑ i, f i = ∑ i, f₁ i - ∑ i, f₂ i - ∑ i, f₃ i + ∑ i, f₄ i := by
+  simp only [h, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+
+private theorem mul_combination_wh (c : ℂ) {a a₁ a₂ a₃ a₄ : ℂ} (h : a = a₁ - a₂ - a₃ + a₄) :
+    c * a = c * a₁ - c * a₂ - c * a₃ + c * a₄ := by
+  rw [h]; ring
+
 private theorem weightedPairGlobalState_combination (w : Fin r → Fin s → Fin s → ℝ)
     (v : Fin s → ℝ) (P₁ P₂ P₃ P₄ : MultiBlockExtPairAlg M) :
     weightedPairGlobalState w v (fun b c x ↦ P₁ b c x - P₂ b c x - P₃ b c x + P₄ b c x) =
       weightedPairGlobalState w v P₁ - weightedPairGlobalState w v P₂ -
-        weightedPairGlobalState w v P₃ + weightedPairGlobalState w v P₄ := by
-  simp only [weightedPairGlobalState, weightedPairBlockTrace, Matrix.add_apply,
-    Matrix.sub_apply, Finset.sum_add_distrib, Finset.sum_sub_distrib, mul_add, mul_sub]
+        weightedPairGlobalState w v P₃ + weightedPairGlobalState w v P₄ :=
+  mul_combination_wh _ (sum_combination_wh fun _ ↦ mul_combination_wh _
+    (sum_combination_wh fun _ ↦ sum_combination_wh fun _ ↦ mul_combination_wh _
+      (sum_combination_wh fun _ ↦ sum_combination_wh fun _ ↦ mul_combination_wh _
+        (sum_combination_wh fun _ ↦ sum_combination_wh fun _ ↦ rfl))))
 
 private theorem kadisonSchwarz_diff_zero_wh {w : Fin r → Fin s → Fin s → ℝ} {v : Fin s → ℝ}
     (htr1 : ∀ t : Fin s, weightedBlockTrace w (M := M) t 1 = 1)
