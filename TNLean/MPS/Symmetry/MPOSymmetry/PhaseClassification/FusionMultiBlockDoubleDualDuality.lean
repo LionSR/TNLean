@@ -328,8 +328,7 @@ private theorem antipodeIntertwiner_schur (hd : MultiBlockWeakHopfData Nf M e du
           if k₁ = hd' ▸ k₂ then
             W ⟨c₁, k₁, η⟩ ⟨dual c₁, k₁, hd' ▸ ν⟩
           else 0 else 0 := by
-  intro W
-  intro c₁ d k₁ k₂ η ν
+  intro W c₁ d k₁ k₂ η ν
   by_cases hd' : d = dual c₁
   · subst hd'; simp only [↓reduceDIte]
     by_cases hk : k₁ = k₂
