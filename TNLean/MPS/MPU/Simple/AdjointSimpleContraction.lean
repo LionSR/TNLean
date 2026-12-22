@@ -242,6 +242,17 @@ private theorem sum_five {β₁ β₂ β₃ β₄ β₅ : Type*} [Fintype β₁]
     ∑ t, g t = ∑ a, ∑ b, ∑ c, ∑ d, ∑ e, g (a, b, c, d, e) := by
   simp only [Fintype.sum_prod_type]
 
+private theorem mul_sum_four {β₁ β₂ β₃ β₄ : Type*} [Fintype β₁] [Fintype β₂] [Fintype β₃]
+    [Fintype β₄] (a : ℂ) (g : β₁ → β₂ → β₃ → β₄ → ℂ) :
+    a * ∑ r, ∑ t, ∑ n, ∑ z, g r t n z = ∑ r, ∑ t, ∑ n, ∑ z, a * g r t n z := by
+  simp only [Finset.mul_sum]
+
+private theorem mul_sum_mul_sum {β₁ β₂ : Type*} [Fintype β₁] [Fintype β₂] (a c : ℂ)
+    (f : β₁ → ℂ) (g : β₂ → ℂ) :
+    a * ((∑ v, f v) * (∑ w, g w) * c) = ∑ w, ∑ v, a * (f v * g w * c) := by
+  rw [Finset.sum_mul_sum, Finset.sum_comm]
+  simp only [Finset.mul_sum, Finset.sum_mul]
+
 omit [DecidableEq α] in
 /-- Reordering of the ten sums in the six-tensor network, for arbitrary factors. -/
 private theorem sum_six_reorder (A : α → Fin D → Fin D → ℂ) (B : α → Fin D → ℂ)
@@ -273,12 +284,21 @@ private theorem sum_six_reorder (A : α → Fin D → Fin D → ℂ) (B : α →
     · refine (Fintype.sum_prod_type _).trans ((sum_five _).trans ?_)
       exact Finset.sum_congr₂ fun _ _ _ _ ↦ Finset.sum_congr₂ fun _ _ _ _ ↦
         Finset.sum_congr rfl fun _ _ ↦ sum_five _
-  simp only [Finset.mul_sum, Finset.sum_mul]
-  rw [hperm]
+  refine Eq.trans (Finset.sum_congr₂ fun p _ x _ ↦ Finset.sum_congr₂ fun q _ m _ ↦
+    (mul_sum_four _ _).trans (Finset.sum_congr₂ fun r _ t _ ↦ Finset.sum_congr₂ fun n _ z _ ↦
+      mul_sum_mul_sum _ _ _ _)) ((hperm _).trans ?_)
   refine Finset.sum_congr₂ fun v _ w _ ↦ Finset.sum_congr₂ fun z _ t _ ↦
-    Finset.sum_congr₂ fun r _ x _ ↦ Finset.sum_congr₂ fun m _ n _ ↦
-    Finset.sum_congr₂ fun q _ p _ ↦ ?_
-  ring
+    Finset.sum_congr rfl fun r _ ↦ ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun m _ ↦ ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun n _ ↦ ?_
+  rw [Finset.sum_mul_sum, Finset.sum_comm, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun q _ ↦ ?_
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun p _ ↦ by ring
 
 omit [DecidableEq α] in
 private theorem sixTensorContraction_reorder (U : MPTensor (α × α) (Fin D))

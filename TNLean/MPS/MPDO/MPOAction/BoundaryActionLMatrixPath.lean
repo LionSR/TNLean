@@ -737,8 +737,8 @@ theorem exists_actionLMatrix_gaugeEquiv_of_contDiff
   have hg (t : ℝ) (a : Fin r) (x y : Fin s) :
       HasDerivAt (fun u ↦ g u a x y) (X t a x y * g t a x y) t := by
     have hshift : γ₀ + (t - γ₀) = t := by ring
-    simpa only [g, Function.comp_def, id_eq, hshift, one_smul] using
-      (hU a x y (t - γ₀)).scomp t ((hasDerivAt_id t).sub_const γ₀)
+    have h := HasDerivAt.comp_sub_const t γ₀ (hU a x y (t - γ₀))
+    rwa [hshift] at h
   refine ⟨g, hg₀, hg, fun t ht ↦ ?_⟩
   exact actionLMatrix_gaugeEquiv_of_continuous VF WF hF hγ₀ hA hInj hne hD X g
     (fun a x y ↦ (hX a x y).continuous.continuousOn) hdV hg₀
