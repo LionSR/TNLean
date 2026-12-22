@@ -886,12 +886,11 @@ theorem exists_nonUnitarizable_hasHaarCointegral_z2 :
       ¬ IsUnitarizableSingleBlockLSymbol L ∧ HasHaarCointegral L := by
   intro Nf m
   have hN : MPOTensor.IsFusionRing Nf (0 : Fin 2) id :=
-    { assoc := fun a b c f ↦ by
-        fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases f <;> simp [Nf]
-      isFusionUnit := fun a b ↦ by fin_cases a <;> fin_cases b <;> simp [Nf]
+    { assoc := by dsimp only [Nf]; decide
+      isFusionUnit := by dsimp only [Nf, IsFusionUnit]; decide
       dual_dual := fun _ ↦ rfl
-      apply_unit := fun a b ↦ by fin_cases a <;> fin_cases b <;> simp [Nf]
-      dual_anti := fun a b c ↦ by fin_cases a <;> fin_cases b <;> fin_cases c <;> simp [Nf] }
+      apply_unit := by dsimp only [Nf]; decide
+      dual_anti := by dsimp only [Nf]; decide }
   let val : Fin 2 → Fin 2 → ℂ := fun a b ↦ if a = 1 ∧ b = 0 then 2 else 1
   have hval0 : ∀ a b, val a b ≠ 0 := fun a b ↦ by
     fin_cases a <;> fin_cases b <;> norm_num [val]
