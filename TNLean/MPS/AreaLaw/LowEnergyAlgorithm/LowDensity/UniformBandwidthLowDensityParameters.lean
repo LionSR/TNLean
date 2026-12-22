@@ -439,8 +439,8 @@ lemma uniform_bandwidth_capped_width_to_deficit {etaLD v : ℝ} {q : ℕ}
     · rw [show g = b / 6 from min_eq_left hh]
       have h1 : 1 / (b / 6) ≤ 12 / v :=
         (div_le_div_iff₀ (by positivity) hv).mpr (by linarith only [hblow])
-      have h2 : 12 / v ≤ 12 * (1 + 1 / v) := by rw [mul_add, mul_one, mul_one_div];
-      linarith only exact h1.trans h2
+      have h2 : 12 / v ≤ 12 * (1 + 1 / v) := by rw [mul_add, mul_one, mul_one_div]; linarith only
+      exact h1.trans h2
     · rw [show g = 1 from min_eq_right (le_of_not_ge hh)]
       have hpos : 0 < 1 / v := one_div_pos.mpr hv
       linarith only [hpos]

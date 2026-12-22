@@ -505,10 +505,10 @@ theorem IsDisplacedReading.hasTwoOwnerFootprints_blockGuide {ι : Type*} {s : �
   obtain ⟨n12, n13, n23⟩ := hne
   set η := min (r - 2 * δ) (s - 2 * δ) / 4 with hη
   have hη0 : 0 < η := by have := lt_min (sub_pos.2 hδr) (sub_pos.2 hδs); positivity
-  have hηr : 3 * η < r - 2 * δ := by have := min_le_left (r - 2 * δ) (s - 2 * δ);
-      linarith only [hη, hη0, this]
-  have hηs : 3 * η < s - 2 * δ := by have := min_le_right (r - 2 * δ) (s - 2 * δ);
-      linarith only [hη, hη0, this]
+  have hηr : 3 * η < r - 2 * δ := by
+      have := min_le_left (r - 2 * δ) (s - 2 * δ); linarith only [hη, hη0, this]
+  have hηs : 3 * η < s - 2 * δ := by
+      have := min_le_right (r - 2 * δ) (s - 2 * δ); linarith only [hη, hη0, this]
   have hsmall : ∀ᶠ ε in 𝓝[>] (0 : ℝ), (0 : ℝ × ℝ) + ε • v ∈ ball 0 η :=
     tendsto_add_smul_nhdsGT 0 v (ball_mem_nhds 0 hη0)
   obtain ⟨ε, e₁, e₂, e₃, e₄⟩ := ((hg' p₁).and ((hg' p₂).and ((hg' p₃).and hsmall))).exists

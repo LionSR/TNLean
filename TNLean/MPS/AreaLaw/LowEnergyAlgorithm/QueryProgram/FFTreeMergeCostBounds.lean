@@ -86,7 +86,7 @@ private lemma ff_s_le_rpow {q : ℕ} {γ θ : ℝ} (hq : 2 ≤ q) (hγ : 0 < γ)
   change (s : ℝ) ≤ 4097 * (1 + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))) at hs_ub
   have hlogb : Real.log (1 / (1 / (L : ℝ) ^ 2)) ≤ 2 * Real.log ((L : ℝ) + 2) := by
     rw [one_div_one_div, Real.log_pow]; push_cast
-    exact mul_le_mul_of_nonneg_left (Real.log_le_log hLpos (by linarith)) (by norm_num)
+    exact mul_le_mul_of_nonneg_left (Real.log_le_log hLpos (by linarith only)) (by norm_num)
   have hlog_tot : 4097 * (1 + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))) ≤
       C0 * Real.log ((L : ℝ) + 2) := by
     dsimp only [C0]; nlinarith only [hlogb, hLL1, hlogD0]
@@ -95,7 +95,7 @@ private lemma ff_s_le_rpow {q : ℕ} {γ θ : ℝ} (hq : 2 ≤ q) (hγ : 0 < γ)
     calc C0 * Real.log ((L : ℝ) + 2) ≤ C0 * ((1 / θ) * ((L : ℝ) + 2) ^ θ) :=
           mul_le_mul_of_nonneg_left hLL_rpow hC0
       _ = (C0 / θ) * ((L : ℝ) + 2) ^ θ := by ring
-  exact hs_ub.trans (hlog_tot.trans (hstep.trans (mul_le_mul_of_nonneg_right (by linarith)
+  exact hs_ub.trans (hlog_tot.trans (hstep.trans (mul_le_mul_of_nonneg_right (by linarith only)
     (Real.rpow_nonneg (by positivity) θ))))
 
 /-- **Arbitrarily small subpolynomial envelope `O((L + 2)^α)` for `s`, `count`, and `Bop^power`.**
@@ -379,7 +379,7 @@ theorem ffMergeTree_bond_and_cost_le_rpow {K' γ ε : ℝ} {q : ℕ}
     rw [heq]
     calc (1000 * (Dref : ℝ)) ^ 2 * ((L : ℝ) + 1)
         ≤ (1000 * (Cref * Z)) ^ 2 * X := by
-          gcongr; dsimp only [X]; linarith
+          gcongr; dsimp only [X]; linarith only
       _ = Cxi ^ 2 * (X * Z ^ 2) := by dsimp only [Cxi]; ring
   have hBn_XZ : (ldTreeNodeBond q width count xi : ℝ) ≤ Cbn * X * Z ^ 4 := by
     have hdiv : (count : ℝ) / xi ^ 2 ≤ (C1 * Cxi ^ 2) * (X * Z ^ 3) := by
@@ -424,7 +424,7 @@ theorem ffMergeTree_bond_and_cost_le_rpow {K' γ ε : ℝ} {q : ℕ}
     calc (count : ℝ) * (((Bop ^ power : ℕ) : ℝ) * (ldTreeMergeBond q width count xi : ℝ))
         ≤ (C1 * Z) * ((C1 * Z) * (Cbm * X * Z ^ 6)) := by gcongr
       _ = Cbw * X * Z ^ 8 := by dsimp only [Cbw]; ring
-  have hL_X : (L : ℝ) ≤ X := by dsimp only [X]; linarith
+  have hL_X : (L : ℝ) ≤ X := by dsimp only [X]; linarith only
   have hnode := ffMergeNodeCost_le_mul_pow hX1 hZ1 hC10 hBn1 rfl hL_X hs_le hcnt_le
     hBopP_le hBn_XZ hBm hBw
   have hXZ427 : (1 : ℝ) ≤ X ^ 4 * Z ^ 27 := by

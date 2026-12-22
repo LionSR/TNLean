@@ -339,8 +339,8 @@ theorem exists_wall_near_of_cone {w₁ w₂ : ℝ × ℝ} {D : ℝ} (hE : |w₁.
   have c₁ : |w₁.2| ≤ 2 * w₁.1 := by linarith only [hE, h1]
   have sl {w : ℝ × ℝ} (h0 : 0 < w.1) (h2 : |w.2| ≤ 2 * w.1) : |w.2 / w.1| ≤ 2 := by
     rw [abs_div, abs_of_pos h0, div_le_iff₀ h0]; exact h2
-  have hm₁ : |w₁.2 / w₁.1| ≤ 1 := by rw [abs_div, abs_of_pos p₁, div_le_iff₀ p₁];
-      linarith only [hE]
+  have hm₁ : |w₁.2 / w₁.1| ≤ 1 := by
+      rw [abs_div, abs_of_pos p₁, div_le_iff₀ p₁]; linarith only [hE]
   have hdm : |w₁.2 / w₁.1 - w₂.2 / w₂.1| ≤ 3 * D := by
     refine (abs_slope_sub_le p₁ p₂ c₂ h12).trans ?_
     rw [div_le_iff₀ p₁]; nlinarith only [h1, h1']

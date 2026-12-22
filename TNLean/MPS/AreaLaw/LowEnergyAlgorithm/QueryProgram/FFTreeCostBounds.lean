@@ -341,7 +341,7 @@ theorem ffAlgorithmCostBound_le_poly {K' γ C_δ : ℝ} {q p_δ : ℕ}
     rw [heq, hCxiR_eq]
     calc (1 / ζ) ^ 2 * (dgAffineRefinementRefBond K' L q 1 γ δ : ℝ) ^ 2 * ((L : ℝ) + 1)
         ≤ (C_ζ * P * X ^ 2 * Z) ^ 2 * (Cref1 * Z) ^ 2 * X := by
-          gcongr; dsimp only [X]; linarith
+          gcongr; dsimp only [X]; linarith only [hδ0, hδ1]
       _ = (C_ζ * Cref1) ^ 2 * P ^ 2 * X ^ 5 * Z ^ 4 := by ring
   have hBout_XZP : (Bout : ℝ) ≤ Cout * P ^ 2 * X ^ 5 * Z ^ 6 := by
     have hdiv : (count : ℝ) / (dgAffineRefinementTrimRadius K' L q 1 γ δ) ^ 2 ≤
@@ -389,7 +389,7 @@ theorem ffAlgorithmCostBound_le_poly {K' γ C_δ : ℝ} {q p_δ : ℕ}
             exact (h1.trans h2).trans (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hZ1))
         _ = CrefIn * P ^ 2 * X ^ 5 * Z ^ 6 := by ring
     · exact hBout_XZP.trans (by gcongr)
-  have hL_X : (L : ℝ) ≤ X := by dsimp only [X]; linarith
+  have hL_X : (L : ℝ) ≤ X := by dsimp only [X]; linarith only [hδ0, hδ1]
   have hs3 := ffStep3Cost_le_mul_pow (q := q) hX1 hZ1 hP1 hZ44 hC10 hCτ0 hCrefIn0 hL_X hcnt_le
     hτ_le hBref_XZP hBout_XZP
   have hPX18 : P ^ 6 * X ^ 18 = X ^ (6 * p_δ + 18) := by

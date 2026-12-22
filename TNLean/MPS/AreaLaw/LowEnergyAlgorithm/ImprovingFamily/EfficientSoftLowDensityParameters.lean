@@ -84,7 +84,8 @@ theorem softWindowPerturbationLoss_le {R xi w c M : ℝ} (hw : 0 < w) (hw1 : w �
   set X := c - min (c - 1) (-(R + xi)) with hX
   have hcabs := abs_le.mp hc
   have hX1 : X ≤ M + 72 := by
-    rcases min_choice (c - 1) (-(R + xi)) with h | h <;> rw [hX, h] <;> linarith
+    rcases min_choice (c - 1) (-(R + xi)) with h | h <;> rw [hX, h] <;> linarith only [hM, hR,
+        hxi1, hcabs]
   have hX0 : 0 ≤ X := by
     have := min_le_left (c - 1) (-(R + xi))
     rw [hX]
@@ -265,8 +266,8 @@ theorem soft_low_density_calibrated_losses {w eta mu E t T Msoft xi tau g Cc D R
   have hsmall : w ^ 2 / 2000000 ≤ hwin := by
     apply div_le_div_of_nonneg_left (by positivity) hden
     linarith only [heta34]
-  have hL1 : L1 ≤ 1 / 1000 := soft_window_loss_le hw hw1 (by dsimp only [eta1];
-      linarith only [h3w])
+  have hL1 : L1 ≤ 1 / 1000 := soft_window_loss_le hw hw1 (by
+      dsimp only [eta1]; linarith only [h3w])
     (by dsimp only [eta1]; linarith only [hw]) (hrhoN _)
     (by
       have hV := hrho (eta1 + 3 * Cc + 12) (by dsimp only [eta1]; linarith only [hw, heta34, hC4,
@@ -290,9 +291,11 @@ theorem soft_low_density_calibrated_losses {w eta mu E t T Msoft xi tau g Cc D R
     have h2 : 0 ≤ w ^ 4 * g := mul_nonneg hw4 hg0
     nlinarith only [h1, h2]
   have hP1 := softWindowPerturbationLoss_le (R := R) (c := c1) hw hw1 hM34 hRn
-    (by rw [abs_le]; constructor <;> dsimp only [c1] <;> linarith) hxi hxi1 hxiw
+    (by rw [abs_le]; constructor <;> dsimp only [c1] <;> linarith only [hw, h3w, hmu30, heta34,
+        hmuE, hE4]) hxi hxi1 hxiw
   have hP0 := softWindowPerturbationLoss_le (R := R) (c := c0 - w / 2) hw hw1 hM34 hRn
-    (by rw [abs_le]; constructor <;> dsimp only [c0] <;> linarith) hxi hxi1 hxiw
+    (by rw [abs_le]; constructor <;> dsimp only [c0] <;> linarith only [hw, h3w, hmu30, hrho1',
+        heta34, hmuE, hE4, hrho1, hw2]) hxi hxi1 hxiw
   have hDel : Delta ≤ 1 / (D ^ 12 * Msoft ^ 10) := by
     refine le_trans ?_ hDelta
     rw [hgdef]

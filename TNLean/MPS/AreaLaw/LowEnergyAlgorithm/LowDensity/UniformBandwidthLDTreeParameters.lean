@@ -118,8 +118,8 @@ theorem refined_bond_polynomial_and_log_le {L M DrefR : ℕ} {delta' : ℝ}
       (by linarith only [hMR])).trans_eq (by dsimp only [Y]; ring)
   refine ⟨hBout1, hpoly, ?_⟩
   have hDpos : (0 : ℝ) < DrefR := by linarith only [hDR]
-  have hLpos : (0 : ℝ) < (L : ℝ) + 1 := by
-  linarith only have hMpos : (0 : ℝ) < M := by linarith only [hMR]
+  have hLpos : (0 : ℝ) < (L : ℝ) + 1 := by linarith only
+  have hMpos : (0 : ℝ) < M := by linarith only [hMR]
   have hiPos : (0 : ℝ) < 1 / delta' := one_div_pos.mpr hd0
   refine (show Real.log (Bout : ℝ) ≤ Real.log (257 * (DrefR : ℝ) ^ 2 * ((L : ℝ) + 1) *
       (M : ℝ) ^ 2 * (1 / delta') ^ 2) by

@@ -94,8 +94,8 @@ theorem sixteen_le_lemmaOneLength_and_le (R : ℕ) {x : ℝ} (hx : 0 ≤ x) :
         2 * (R + 1) * (((2 ^ (2 * R + 1) : ℕ) : ℝ) * x) * exp (2 * R) := by
       have h0 : 0 ≤ ((2 ^ (2 * R + 1) : ℕ) : ℝ) * x := by positivity
       have : (1 : ℝ) ≤ 2 * (R + 1) * exp (2 * R) := by
-        have : (1 : ℝ) ≤ 2 * (R + 1) := by have := (Nat.cast_nonneg R : (0 : ℝ) ≤ R);
-        linarith only nlinarith only [he]
+        have : (1 : ℝ) ≤ 2 * (R + 1) := by have := (Nat.cast_nonneg R : (0 : ℝ) ≤ R); linarith only
+        nlinarith only [he]
       nlinarith only [hx, h1, this]
     linarith only [h1, h2]
   exact ⟨by rw [hL]; linarith, by rw [hL]; linarith⟩
