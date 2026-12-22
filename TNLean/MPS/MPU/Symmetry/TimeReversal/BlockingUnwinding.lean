@@ -48,6 +48,37 @@ private theorem adjoint_factor_of_kronecker
     B = Aᴴ * (A * B) := by rw [← Matrix.mul_assoc, hA, Matrix.one_mul]
     _ = c • Aᴴ := by rw [hAB, Matrix.mul_smul, Matrix.mul_one]
 
+private theorem one_prod_apply {β γ : Type*} [DecidableEq β] [DecidableEq γ] (p q : β × γ) :
+    (1 : Matrix (β × γ) (β × γ) ℂ) p q =
+      (1 : Matrix β β ℂ) p.1 q.1 * (1 : Matrix γ γ ℂ) p.2 q.2 := by
+  rw [← Matrix.one_kronecker_one]
+  rfl
+
+/-- Group the two middle legs of four, and the two outer ones. -/
+private def middleOuterEquiv (α : Type*) : (α × α) × (α × α) ≃ (α × α) × (α × α) where
+  toFun x := ((x.1.2, x.2.1), (x.1.1, x.2.2))
+  invFun x := ((x.2.1, x.1.1), (x.1.2, x.2.2))
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+private theorem staircaseMiddle_eq_submatrix {α : Type*} [DecidableEq α]
+    (M : Matrix (α × α) (α × α) ℂ) :
+    staircaseMiddle (A := α) (E := α) M =
+      (M ⊗ₖ (1 : Matrix (α × α) (α × α) ℂ)).submatrix (middleOuterEquiv α)
+        (middleOuterEquiv α) := by
+  ext ⟨⟨i, j⟩, k, l⟩ ⟨⟨i', j'⟩, k', l'⟩
+  simp only [staircaseMiddle, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
+    middleOuterEquiv, Equiv.coe_fn_mk, one_prod_apply]
+  ring
+
+private theorem kronecker_eq_submatrix {α : Type*} (a b c e : Matrix α α ℂ) :
+    (a ⊗ₖ b) ⊗ₖ (c ⊗ₖ e) =
+      ((b ⊗ₖ c) ⊗ₖ (a ⊗ₖ e)).submatrix (middleOuterEquiv α) (middleOuterEquiv α) := by
+  ext ⟨⟨i, j⟩, k, l⟩ ⟨⟨i', j'⟩, k', l'⟩
+  simp only [Matrix.submatrix_apply, Matrix.kroneckerMap_apply, middleOuterEquiv,
+    Equiv.coe_fn_mk]
+  ring
+
 variable {d : ℕ}
 
 private theorem middle_sandwich
@@ -57,15 +88,19 @@ private theorem middle_sandwich
         staircaseMiddle N =
       ((a ⊗ₖ (1 : Matrix α α ℂ)) ⊗ₖ ((1 : Matrix α α ℂ) ⊗ₖ e)) *
         staircaseMiddle (M * (b ⊗ₖ c) * N) := by
-  ext ⟨⟨i, j⟩, k, l⟩ ⟨⟨i', j'⟩, k', l'⟩
-  simp only [staircaseMiddle, Matrix.mul_apply, Matrix.submatrix_apply,
-    Matrix.kroneckerMap_apply, Matrix.one_apply, ite_mul, one_mul, zero_mul,
-    mul_comm, mul_ite, mul_one, mul_zero, ite_self, mul_left_comm, mul_assoc,
-    Fintype.sum_prod_type, Finset.sum_ite_irrel, Finset.sum_ite_eq, Finset.mem_univ,
-    ↓reduceIte, Finset.sum_const_zero, Finset.mul_sum, Finset.sum_ite_eq']
-  rw [Fintype.sum_last_two_first_four]
-  refine Finset.sum_congr₂ fun p _ q _ ↦ Finset.sum_congr₂ fun s _ t _ ↦ ?_
-  ring
+  rw [kronecker_eq_submatrix a b c e, kronecker_eq_submatrix a 1 1 e]
+  simp only [staircaseMiddle_eq_submatrix, Matrix.submatrix_mul_equiv,
+    ← Matrix.mul_kronecker_mul, Matrix.one_kronecker_one, Matrix.one_mul, Matrix.mul_one]
+
+/-- Among eight legs, group the fourth and fifth, and the first and last three. -/
+private def centralPairEquiv (α : Type*) :
+    ((α × α) × (α × α)) × ((α × α) × (α × α)) ≃
+      (α × α) × ((α × (α × α)) × ((α × α) × α)) where
+  toFun x := ((x.1.2.2, x.2.1.1), ((x.1.1.1, (x.1.1.2, x.1.2.1)), ((x.2.1.2, x.2.2.1), x.2.2.2)))
+  invFun x :=
+    (((x.2.1.1, x.2.1.2.1), (x.2.1.2.2, x.1.1)), ((x.1.2, x.2.2.1.1), (x.2.2.1.2, x.2.2.2)))
+  left_inv _ := rfl
+  right_inv _ := rfl
 
 private theorem nested_middle_commute
     (v w z : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
@@ -77,11 +112,23 @@ private theorem nested_middle_commute
         staircaseMiddle (A := Fin d) (E := Fin d) z) *
       staircaseMiddle (A := Fin d × Fin d) (E := Fin d × Fin d)
         (staircaseMiddle (A := Fin d) (E := Fin d) v) := by
-  ext ⟨⟨⟨a, b⟩, c, e⟩, ⟨f, g⟩, h, i⟩
-    ⟨⟨⟨a', b'⟩, c', e'⟩, ⟨f', g'⟩, h', i'⟩
-  simp [staircaseMiddle, Matrix.mul_apply, Fintype.sum_prod_type,
-    Matrix.kroneckerMap_apply, Matrix.one_apply, mul_ite, ite_mul,
-    Finset.sum_ite_irrel, mul_comm, mul_left_comm, mul_assoc]
+  let ν := centralPairEquiv (Fin d)
+  let R := ((1 : Matrix (Fin d) (Fin d) ℂ) ⊗ₖ w) ⊗ₖ (z ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℂ))
+  have hv : staircaseMiddle (A := Fin d × Fin d) (E := Fin d × Fin d)
+      (staircaseMiddle (A := Fin d) (E := Fin d) v) = (v ⊗ₖ 1).submatrix ν ν := by
+    ext ⟨⟨⟨a, b⟩, c, e⟩, ⟨f, g⟩, h, i⟩ ⟨⟨⟨a', b'⟩, c', e'⟩, ⟨f', g'⟩, h', i'⟩
+    simp only [staircaseMiddle, Matrix.submatrix_apply, Matrix.kroneckerMap_apply, ν,
+      centralPairEquiv, Equiv.coe_fn_mk, one_prod_apply]
+    ring
+  have hwz : staircaseMiddle (A := Fin d) (E := Fin d) w ⊗ₖ
+      staircaseMiddle (A := Fin d) (E := Fin d) z = (1 ⊗ₖ R).submatrix ν ν := by
+    ext ⟨⟨⟨a, b⟩, c, e⟩, ⟨f, g⟩, h, i⟩ ⟨⟨⟨a', b'⟩, c', e'⟩, ⟨f', g'⟩, h', i'⟩
+    simp only [staircaseMiddle, Matrix.submatrix_apply, Matrix.kroneckerMap_apply, ν, R,
+      centralPairEquiv, Equiv.coe_fn_mk, one_prod_apply]
+    ring
+  rw [hv, hwz, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,
+    ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, Matrix.mul_one, Matrix.one_mul,
+    Matrix.one_mul, Matrix.mul_one]
 
 /-- In the literal two-block equation, the middle one-block relation splits
 the eight-spin network into the two four-spin factors
@@ -111,11 +158,10 @@ theorem blocking_network_eq_kronecker
           ((1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) ⊗ₖ u)) *
         staircaseMiddle (A := Fin d × Fin d) (E := Fin d × Fin d)
           (σ • (x ⊗ₖ xᴴ)) = σ • ((u ⊗ₖ x) ⊗ₖ (xᴴ ⊗ₖ u)) := by
-    ext ⟨⟨⟨a, b⟩, c, e⟩, ⟨f, g⟩, h, i⟩
-      ⟨⟨⟨a', b'⟩, c', e'⟩, ⟨f', g'⟩, h', i'⟩
-    simp [Matrix.mul_apply, staircaseMiddle, Matrix.kroneckerMap_apply,
-      Fintype.sum_prod_type, Matrix.one_apply,
-      mul_ite, ite_mul, Finset.sum_ite_irrel, mul_comm, mul_left_comm, mul_assoc]
+    rw [kronecker_eq_submatrix u 1 1 u, kronecker_eq_submatrix u x xᴴ u,
+      staircaseMiddle_eq_submatrix, Matrix.submatrix_mul_equiv, ← Matrix.mul_kronecker_mul,
+      Matrix.one_kronecker_one, Matrix.one_mul, Matrix.mul_one, Matrix.smul_kronecker]
+    rfl
   rw [hinner, Matrix.mul_smul, ← Matrix.mul_kronecker_mul]
 
 /-- The one-block and literal two-block local equations imply the source
