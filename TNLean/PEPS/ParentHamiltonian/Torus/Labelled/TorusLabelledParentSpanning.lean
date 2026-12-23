@@ -498,6 +498,11 @@ private theorem plaquetteHalfAvgSite_cut_eq_exposed
         simpa [γ, eS, plaquetteEndpointSplit, eCut, plaquetteOuterEndpoint, hnot,
           Equiv.sumArrowEquivProdArrow] using
           congrArg (fun z ↦ Sum.elim θ (fun p ↦ α p.1 p.2) z) hcut
+      have htuple (v : TV) :
+          torusLocalTupleEquiv v (endpointSiteEquiv tTail tHead (fun _ ↦ V) γ v) =
+            (γ ((v, true), true), γ ((v, false), false), γ (((v.1, v.2 - 1), true), false),
+              γ (((v.1 - 1, v.2), false), true)) := rfl
+      rw [htuple]
       have hsx : q.1 + 1 - 1 = q.1 := add_sub_cancel_right q.1 1
       have hsy : q.2 + 1 - 1 = q.2 := add_sub_cancel_right q.2 1
       fin_cases i
