@@ -150,6 +150,12 @@ theorem ffStep3Cost_le_mul_pow {L q count BrefIn Bout τ : ℕ} {X Z P C1 C_τ C
       P ^ a * X ^ b * Z ^ c ≤ P ^ 6 * X ^ 16 * Z ^ 21 :=
     mul_le_mul (mul_le_mul (pow_le_pow_right₀ hP1 ha) (pow_le_pow_right₀ hX1 hb)
       (by positivity) (by positivity)) (pow_le_pow_right₀ hZ1 hc) (by positivity) (by positivity)
+  have bL := natCast_nonneg_le hL
+  have bq := natCast_nonneg_le (le_refl (q : ℝ))
+  have bq2 := natCast_nonneg_le (le_refl ((q ^ 2 + 2 : ℕ) : ℝ))
+  have bc := natCast_nonneg_le hcnt
+  have bR := natCast_nonneg_le hBref
+  have bO := natCast_nonneg_le hBout
   have hAff : (applyAffineFilterCost L q (q ^ 2 + 2) count BrefIn : ℝ) ≤
       (1 + C1 * (q : ℝ) ^ 2 * ((q ^ 2 + 2 : ℕ) : ℝ) ^ 2 * CrefIn ^ 2) *
         (P ^ 6 * X ^ 16 * Z ^ 21) := by
@@ -162,7 +168,9 @@ theorem ffStep3Cost_le_mul_pow {L q count BrefIn Bout τ : ℕ} {X Z P C1 C_τ C
           (P ^ 4 * X ^ 11 * Z ^ 13) := by
       calc (count : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * ((q ^ 2 + 2 : ℕ) : ℝ) ^ 2 * (BrefIn : ℝ) ^ 2
           ≤ (C1 * Z) * X * (q : ℝ) ^ 2 * ((q ^ 2 + 2 : ℕ) : ℝ) ^ 2 *
-              (CrefIn * P ^ 2 * X ^ 5 * Z ^ 6) ^ 2 := by gcongr
+              (CrefIn * P ^ 2 * X ^ 5 * Z ^ 6) ^ 2 :=
+                  (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bc bL) (pow_nonneg_le
+                    bq 2)) (pow_nonneg_le bq2 2)) (pow_nonneg_le bR 2)).2
         _ = (C1 * (q : ℝ) ^ 2 * ((q ^ 2 + 2 : ℕ) : ℝ) ^ 2 * CrefIn ^ 2) *
               (P ^ 4 * X ^ 11 * Z ^ 13) := by ring
     have h2 := h1.trans (mul_le_mul_of_nonneg_left
@@ -178,7 +186,9 @@ theorem ffStep3Cost_le_mul_pow {L q count BrefIn Bout τ : ℕ} {X Z P C1 C_τ C
         ((q : ℝ) * (C1 * ((q ^ 2 + 2 : ℕ) : ℝ) * CrefIn) ^ 3) * (P ^ 6 * X ^ 16 * Z ^ 21) := by
       calc (L : ℝ) * (q : ℝ) * ((count : ℝ) * (((q ^ 2 + 2 : ℕ) : ℝ) * (BrefIn : ℝ))) ^ 3
           ≤ X * (q : ℝ) * ((C1 * Z) * (((q ^ 2 + 2 : ℕ) : ℝ) *
-              (CrefIn * P ^ 2 * X ^ 5 * Z ^ 6))) ^ 3 := by gcongr
+              (CrefIn * P ^ 2 * X ^ 5 * Z ^ 6))) ^ 3 :=
+                  (mul_nonneg_le (mul_nonneg_le bL bq) (pow_nonneg_le (mul_nonneg_le bc
+                    (mul_nonneg_le bq2 bR)) 3)).2
         _ = ((q : ℝ) * (C1 * ((q ^ 2 + 2 : ℕ) : ℝ) * CrefIn) ^ 3) * (P ^ 6 * X ^ 16 * Z ^ 21) := by
             ring
     linarith only [h1_16, h1]
@@ -198,7 +208,9 @@ theorem ffStep3Cost_le_mul_pow {L q count BrefIn Bout τ : ℕ} {X Z P C1 C_τ C
         ≤ (C_τ * X * Z) * (K * (P ^ 6 * X ^ 16 * Z ^ 21)) :=
           mul_le_mul hτ hsum (by positivity) (by positivity)
       _ = (C_τ * K) * (P ^ 6 * X ^ 17 * Z ^ 22) := by ring
-      _ ≤ (C_τ * K) * (P ^ 6 * X ^ 17 * X) := by gcongr
+      _ ≤ (C_τ * K) * (P ^ 6 * X ^ 17 * X) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hZ22 (by positivity))
+            (mul_nonneg hCτ hK0)
       _ = (C_τ * K) * (P ^ 6 * X ^ 18) := by ring
   have hRitz : (ritzExtractCost L q count Bout : ℝ) ≤
       (1 + (q : ℝ) ^ 2 * Cout ^ 2 * C1 ^ 3) * (P ^ 6 * X ^ 18) := by
@@ -210,7 +222,9 @@ theorem ffStep3Cost_le_mul_pow {L q count BrefIn Bout τ : ℕ} {X Z P C1 C_τ C
     have h1 : (L : ℝ) * (q : ℝ) ^ 2 * (Bout : ℝ) ^ 2 * (count : ℝ) ^ 3 ≤
         ((q : ℝ) ^ 2 * Cout ^ 2 * C1 ^ 3) * (P ^ 6 * X ^ 18) := by
       calc (L : ℝ) * (q : ℝ) ^ 2 * (Bout : ℝ) ^ 2 * (count : ℝ) ^ 3
-          ≤ X * (q : ℝ) ^ 2 * (Cout * P ^ 2 * X ^ 5 * Z ^ 6) ^ 2 * (C1 * Z) ^ 3 := by gcongr
+          ≤ X * (q : ℝ) ^ 2 * (Cout * P ^ 2 * X ^ 5 * Z ^ 6) ^ 2 * (C1 * Z) ^ 3 :=
+              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bL (pow_nonneg_le bq 2)) (pow_nonneg_le
+                bO 2)) (pow_nonneg_le bc 3)).2
         _ = ((q : ℝ) ^ 2 * Cout ^ 2 * C1 ^ 3) * (P ^ 4 * X ^ 11 * Z ^ 15) := by ring
         _ ≤ ((q : ℝ) ^ 2 * Cout ^ 2 * C1 ^ 3) * (P ^ 6 * X ^ 17 * X) := by gcongr
         _ = ((q : ℝ) ^ 2 * Cout ^ 2 * C1 ^ 3) * (P ^ 6 * X ^ 18) := by ring
@@ -341,14 +355,16 @@ theorem ffAlgorithmCostBound_le_poly {K' γ C_δ : ℝ} {q p_δ : ℕ}
     rw [heq, hCxiR_eq]
     calc (1 / ζ) ^ 2 * (dgAffineRefinementRefBond K' L q 1 γ δ : ℝ) ^ 2 * ((L : ℝ) + 1)
         ≤ (C_ζ * P * X ^ 2 * Z) ^ 2 * (Cref1 * Z) ^ 2 * X := by
-          gcongr; dsimp only [X]; linarith
+          gcongr; dsimp only [X]; linarith only [hδ0, hδ1]
       _ = (C_ζ * Cref1) ^ 2 * P ^ 2 * X ^ 5 * Z ^ 4 := by ring
+  have bc := natCast_nonneg_le hcnt_le
+  have bX := And.intro (sq_nonneg (1 / dgAffineRefinementTrimRadius K' L q 1 γ δ)) hinv_xiR2
   have hBout_XZP : (Bout : ℝ) ≤ Cout * P ^ 2 * X ^ 5 * Z ^ 6 := by
     have hdiv : (count : ℝ) / (dgAffineRefinementTrimRadius K' L q 1 γ δ) ^ 2 ≤
         (C1 * CxiR ^ 2) * (P ^ 2 * X ^ 5 * Z ^ 5) := by
       rw [div_eq_mul_one_div, ← one_div_pow]
       calc (count : ℝ) * (1 / dgAffineRefinementTrimRadius K' L q 1 γ δ) ^ 2
-          ≤ (C1 * Z) * (CxiR ^ 2 * P ^ 2 * X ^ 5 * Z ^ 4) := by gcongr
+          ≤ (C1 * Z) * (CxiR ^ 2 * P ^ 2 * X ^ 5 * Z ^ 4) := (mul_nonneg_le bc bX).2
         _ = (C1 * CxiR ^ 2) * (P ^ 2 * X ^ 5 * Z ^ 5) := by ring
     have hPX5Z5 : (1 : ℝ) ≤ P ^ 2 * X ^ 5 * Z ^ 5 := by
       have h12 : (1 : ℝ) ≤ P ^ 2 * X ^ 5 := by
@@ -359,10 +375,11 @@ theorem ffAlgorithmCostBound_le_poly {K' γ C_δ : ℝ} {q p_δ : ℕ}
       have h1 := (Nat.ceil_lt_add_one (a := (count : ℝ) /
         (dgAffineRefinementTrimRadius K' L q 1 γ δ) ^ 2) (by positivity)).le
       linarith only [h1, hdiv, hPX5Z5]
+    have bC := natCast_nonneg_le hceil
     dsimp only [Bout, dgAffineRefinementOutputBond]; rw [Nat.cast_mul]
     calc (count : ℝ) * ((⌈(count : ℝ) /
             (dgAffineRefinementTrimRadius K' L q 1 γ δ) ^ 2⌉₊ : ℕ) : ℝ)
-        ≤ (C1 * Z) * ((C1 * CxiR ^ 2 + 1) * (P ^ 2 * X ^ 5 * Z ^ 5)) := by gcongr
+        ≤ (C1 * Z) * ((C1 * CxiR ^ 2 + 1) * (P ^ 2 * X ^ 5 * Z ^ 5)) := (mul_nonneg_le bc bC).2
       _ = (C1 * (C1 * CxiR ^ 2 + 1)) * P ^ 2 * X ^ 5 * Z ^ 6 := by ring
       _ ≤ Cout * P ^ 2 * X ^ 5 * Z ^ 6 := by gcongr
   have hBout_poly : (Bout : ℝ) ≤ Cout * X ^ (2 * p_δ + 6) := by
@@ -389,7 +406,7 @@ theorem ffAlgorithmCostBound_le_poly {K' γ C_δ : ℝ} {q p_δ : ℕ}
             exact (h1.trans h2).trans (le_mul_of_one_le_right (by positivity) (one_le_pow₀ hZ1))
         _ = CrefIn * P ^ 2 * X ^ 5 * Z ^ 6 := by ring
     · exact hBout_XZP.trans (by gcongr)
-  have hL_X : (L : ℝ) ≤ X := by dsimp only [X]; linarith
+  have hL_X : (L : ℝ) ≤ X := by dsimp only [X]; linarith only [hδ0, hδ1]
   have hs3 := ffStep3Cost_le_mul_pow (q := q) hX1 hZ1 hP1 hZ44 hC10 hCτ0 hCrefIn0 hL_X hcnt_le
     hτ_le hBref_XZP hBout_XZP
   have hPX18 : P ^ 6 * X ^ 18 = X ^ (6 * p_δ + 18) := by

@@ -278,13 +278,19 @@ theorem physicalParityProduct_partition
     t (L - 1)
   have hu : (fun k ↦ if t k then parityTerm Φ p k else 0) = parityTerm (Φ.restrict s) p := by
     funext k
-    unfold parityTerm
-    split_ifs <;> simp_all [t]
+    by_cases hk : k < L - 1
+    · by_cases hsk : s ⟨k, hk⟩ <;>
+        simp only [parityTerm, t, dite_eq_left hk, ManyBody.Interaction.restrict_term, hsk,
+          ite_true, ite_false, map_zero, ite_self]
+    · simp only [parityTerm, dite_eq_right hk, ite_self]
   have hv : (fun k ↦ if t k then 0 else parityTerm Φ p k) =
       parityTerm (Φ.restrict (¬ s ·)) p := by
     funext k
-    unfold parityTerm
-    split_ifs <;> simp_all [t]
+    by_cases hk : k < L - 1
+    · by_cases hsk : s ⟨k, hk⟩ <;>
+        simp only [parityTerm, t, dite_eq_left hk, ManyBody.Interaction.restrict_term, hsk,
+          ite_true, ite_false, not_true, not_false_iff, map_zero, ite_self]
+    · simp only [parityTerm, dite_eq_right hk, ite_self]
   simpa only [physicalParityProduct, hu, hv] using heq
 
 /-- The actual product on one parity is an orthogonal projection. Its
@@ -458,7 +464,7 @@ theorem norm_sq_physicalDetectability_le_of_gappedGroundState
   rw [le_div_iff₀ (show 0 < 4 + gamma by linarith only [hgamma])]
   rw [← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin] at hgap
   simp only [ContinuousLinearMap.coe_coe] at hgap
-  nlinarith only [hgap, henergy]
+  linarith only [hgap, henergy]
 
 end TNLean.MPS.AreaLaw
 
@@ -500,7 +506,7 @@ theorem norm_sq_physicalDetectability_le_of_spectral_gap
       Φ.hamiltonian y⟫_ℂ).re ≤ 4 * (‖x‖ ^ 2 - ‖y‖ ^ 2) :=
     re_inner_physicalDetectability_le Φ hp x
   rw [div_mul_eq_mul_div, le_div_iff₀ (show 0 < 4 + gamma by linarith only [hgamma])]
-  nlinarith only [hlo, henergy]
+  linarith only [hlo, henergy]
 
 end TNLean.MPS.AreaLaw
 
@@ -570,7 +576,7 @@ theorem norm_sq_physicalDetectability_supportProj_le
     exact sub_nonneg.mp (by
       simpa only [_root_.sub_apply, inner_sub_right, map_sub, RCLike.re_to_complex] using hc)
   rw [div_mul_eq_mul_div, le_div_iff₀ (show 0 < 4 + gamma by linarith only [hgamma])]
-  nlinarith only [hlo, henergy, hcomparison]
+  linarith only [hlo, henergy, hcomparison]
 
 end TNLean.MPS.AreaLaw
 

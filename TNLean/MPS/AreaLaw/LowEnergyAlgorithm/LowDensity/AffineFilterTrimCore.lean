@@ -302,7 +302,7 @@ theorem norm_starProjection_sub_trimProj_le {L q Dref : ℕ} (hDref : 1 ≤ Dref
     have hu0 : u = 0 := by
       have : uloc = 0 := by ext a; exact isEmptyElim a
       simp [u, this]
-    exact ⟨u, humem, by simp [hu0, hv0], by simp [hu0, hv0]⟩
+    with_reducible_and_instances exact ⟨u, humem, by simp [hu0, hv0], by simp [hu0, hv0]⟩
   obtain ⟨hQh, hQi, -, -⟩ := Entropy.trimProj_props (u := u_vec) (intervalTrimCut_mono L 0 L) hxi
     σ₀ (L - 0 - 1)
   have hunorm : ‖u‖ ≤ ‖v‖ := by
@@ -398,7 +398,7 @@ theorem norm_starProjection_sub_trimProj_le {L q Dref : ℕ} (hDref : 1 ≤ Dref
           have hsq : (∑ j ∈ Finset.range (L - 0 - 1),
               ‖Matrix.leftApply (Entropy.trimDiff (intervalTrimCut L 0 L) xi u_vec j) (F r)‖) ^ 2 ≤
               (Real.sqrt ((L - 0 - 1 : ℕ) : ℝ) * ‖F r‖) ^ 2 := by
-            rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]; nlinarith
+            rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _)]; nlinarith only [hcs, horth]
           exact (pow_le_pow_iff_left₀ (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
             (by positivity) two_ne_zero).mp hsq
       _ ≤ xi * Real.sqrt (((L - 1 : ℕ) : ℝ) * (Dref ^ 2 : ℕ)) * ‖v‖ := by

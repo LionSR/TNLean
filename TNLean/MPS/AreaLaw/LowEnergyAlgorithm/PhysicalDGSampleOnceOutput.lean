@@ -195,7 +195,8 @@ theorem exists_sampleOnce_root_energy_of_calibrated_words {L q ell Dinner s k : 
       K ∈ balancedIntervalMergeList (4 * ell) hwidth mid r) : K ∈ rootList := by
     apply mem_balancedIntervalMergeList_trans (4 * ell) hwidth hJ
     rw [balancedIntervalMergeList, dite_eq_right (by omega : ¬r - l ≤ 4 * ell)]
-    simp only [List.mem_append, List.mem_singleton]; tauto
+    rw [List.mem_append, List.mem_append]
+    exact hK.elim (fun h ↦ .inl (.inl h)) (fun h ↦ .inl (.inr h))
   have hviable (a b : ℕ) (hcontained : 4 * ell < b - a → (a, b) ∈ rootList) :
       Submodule.IsViable (3 / 200 : ℝ) (balancedIntervalSpace operation (4 * ell) hwidth a b)
         (Gmin.map (Entropy.regionTensorCoordinates q
@@ -243,7 +244,8 @@ private theorem bondInteraction_norm_sub_mu_le {L q : ℕ} (Φ : ManyBody.BondIn
   have hmu0 : 0 ≤ mu := spectrum_nonneg_of_nonneg
     (show 0 ≤ Φ.hamiltonian from Finset.sum_nonneg fun i _ ↦ h0 i) hmu
   have hnorm : ‖Φ.hamiltonian‖ ≤ ((L - 1 : ℕ) : ℝ) := by
-    simpa [ManyBody.Interaction.hamiltonian] using
+    simpa only [ManyBody.Interaction.hamiltonian, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul, mul_one] using
       norm_sum_le_of_le (Finset.univ : Finset (Fin (L - 1)))
         (fun i _ ↦ (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i))
   have hlen : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) + 1 := by exact_mod_cast (show L - 1 ≤ L + 1 by omega)

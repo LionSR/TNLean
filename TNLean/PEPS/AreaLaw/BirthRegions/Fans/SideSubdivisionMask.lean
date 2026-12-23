@@ -63,7 +63,8 @@ theorem fineLayerSplitMask_eq_true_iff (o : ℝ × ℝ) (k₀ k : ℕ)
         (cellFanStart o (fineScaleIndex k) z (fun _ ↦ false) ⟨s, 0⟩)
         (cellFanEnd o (fineScaleIndex k) z (fun _ ↦ false) ⟨s, 0⟩) := by
   classical
-  simp [fineLayerSplitMask]
+  simp only [fineLayerSplitMask, ge_iff_le, Bool.false_eq_true, ↓dreduceIte, Fin.isValue,
+    Prod.exists, Fin.exists_fin_two, decide_eq_true_eq]
 
 private theorem side_interpolation (c : ℝ × ℝ) (r : ℝ) (s : Fin 4) (u : ℝ) :
     c + r • cellFanSideVector s u =
@@ -341,11 +342,11 @@ private theorem nontrivial_side_inter_eq (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ �
   have hy₁ := normal_mem_segment o ℓ z (fun _ ↦ false) ⟨s, 0⟩ hy.1
   have hy₂ := normal_mem_segment o ℓ z (fun _ ↦ false) ⟨t, 0⟩ hy.2
   have hq : 0 < (2 : ℝ) ^ ℓ / 2 := by positivity
-  fin_cases s <;> fin_cases t <;>
-    norm_num [normal, normalSign] at hx₁ hx₂ hy₁ hy₂
-  all_goals first
+  fin_cases s <;> fin_cases t <;> first
     | exact hne rfl
-    | exact hxy (Prod.ext (by linarith) (by linarith))
+    | (norm_num [normal, normalSign] at hx₁ hx₂ hy₁ hy₂
+       exact hxy (Prod.ext (by linarith only [hq, hx₁, hx₂, hy₁, hy₂])
+         (by linarith only [hq, hx₁, hx₂, hy₁, hy₂])))
 
 private theorem elementary_subset_closure (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     (split : Fin 4 → Bool) (i : CellFanSlot split) :
@@ -688,7 +689,7 @@ private theorem mesh_segment_endpoints {o : ℝ × ℝ} {q : ℝ}
   have hax := affineMesh_dist_ge hq ha hx hne.1.symm
   have hxb := affineMesh_dist_ge hq hx hb hne.2
   have hsum := dist_add_dist_of_mem_segment hseg
-  linarith
+  linarith only [hq, hlen, hax, hxb, hsum]
 
 private theorem corner_mem_fullMesh (o : ℝ × ℝ) (ℓ j : ℕ)
     (w : ℤ × ℤ) (ε : Fin 2 × Fin 2) (hℓj : ℓ ≤ j) :

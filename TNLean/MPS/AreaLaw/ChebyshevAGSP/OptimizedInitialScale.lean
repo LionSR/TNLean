@@ -40,27 +40,28 @@ theorem aklv_initial_width_bounds {A g : ℝ} (hA : 1 ≤ A) (hg : 0 < g) (hg1 :
   have hqlog : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast hq)
   have hglog : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).mpr hg1)
   have hu : 1 ≤ u := by dsimp only [u]; linarith
-  have hupos : 0 < u := by linarith
+  have hupos : 0 < u := by linarith only [hqlog, hglog]
   have hAu : 1 ≤ A * u ^ 2 := by
-    have h := mul_le_mul hA (one_le_pow₀ hu : 1 ≤ u ^ 2) zero_le_one (by linarith : 0 ≤ A)
+    have h := mul_le_mul hA (one_le_pow₀ hu : 1 ≤ u ^ 2) zero_le_one (by linarith only [hA] : 0 ≤ A)
     simpa only [one_mul] using h
   have hlower : A * u ^ 2 / g ≤ (s0 : ℝ) := Nat.le_ceil _
   have hgap : 1 / g ≤ (s0 : ℝ) :=
     (div_le_div_of_nonneg_right hAu hg.le).trans hlower
   have hs01R : (1 : ℝ) ≤ s0 := ((one_le_div hg).mpr hg1).trans hgap
   have hs01 : 1 ≤ s0 := by exact_mod_cast hs01R
-  have hs0pos : 0 < (s0 : ℝ) := by linarith
+  have hs0pos : 0 < (s0 : ℝ) := by linarith only [hs01R]
   have hglogS : log (1 / g) ≤ (s0 : ℝ) := by
     calc
-      log (1 / g) ≤ u ^ 2 := by dsimp only [u] at hu ⊢; nlinarith
+      log (1 / g) ≤ u ^ 2 := by dsimp only [u] at hu ⊢; nlinarith only [hqlog, hglog]
       _ ≤ A * u ^ 2 / g := (le_div_iff₀ hg).mpr
-        (by nlinarith only [mul_le_mul_of_nonneg_right (hg1.trans hA) (sq_nonneg u)])
+        (by linarith only [mul_le_mul_of_nonneg_right (hg1.trans hA) (sq_nonneg u), hA, hg1,
+            sq_nonneg u])
       _ ≤ (s0 : ℝ) := hlower
   have hT : aklvLogarithmicThreshold g ≤ 1040 * (s0 : ℝ) := by
     unfold aklvLogarithmicThreshold
-    linarith
+    linarith only [hs01R, hglogS]
   have hUs : 1 ≤ u ^ 2 / g := (le_div_iff₀ hg).mpr
-    (by nlinarith only [hg1, (one_le_pow₀ hu : 1 ≤ u ^ 2)])
+    (by linarith only [(one_le_pow₀ hu : 1 ≤ u ^ 2), hg1, hu])
   have hupper : (s0 : ℝ) ≤ (A + 1) * u ^ 2 / g := by
     have hceil := Nat.ceil_lt_add_one (show 0 ≤ A * u ^ 2 / g by positivity)
     change (s0 : ℝ) < A * u ^ 2 / g + 1 at hceil
@@ -69,24 +70,24 @@ theorem aklv_initial_width_bounds {A g : ℝ} (hA : 1 ≤ A) (hg : 0 < g) (hg1 :
       _ ≤ A * u ^ 2 / g + u ^ 2 / g := by linarith only [hUs]
       _ = (A + 1) * u ^ 2 / g := by ring
   refine ⟨hu, hs01, hgap, hglogS, hT, hupper, ?_⟩
-  have hAlog : 0 ≤ log (A + 1) := log_nonneg (by linarith)
+  have hAlog : 0 ≤ log (A + 1) := log_nonneg (by linarith only [hA])
   have hlogS : log (s0 : ℝ) ≤ (3 + log (A + 1)) * u := by
     have h := log_le_log hs0pos hupper
     rw [log_div (by positivity) (ne_of_gt hg),
       log_mul (by positivity) (by positivity), log_pow] at h
-    have hlogu : log u ≤ u := (log_le_sub_one_of_pos hupos).trans (by linarith)
-    have hlogg : log (1 / g) ≤ u := by dsimp only [u]; linarith
+    have hlogu : log u ≤ u := (log_le_sub_one_of_pos hupos).trans (by linarith only)
+    have hlogg : log (1 / g) ≤ u := by dsimp only [u]; linarith only [hqlog]
     have hloggEq : log (1 / g) = -log g := by rw [one_div, log_inv]
     have hAlogu := mul_le_mul_of_nonneg_left hu hAlog
     norm_num only [Nat.cast_ofNat] at h
     rw [sub_eq_add_neg, ← hloggEq] at h
-    nlinarith
+    nlinarith only [hqlog, hlogu, hAlogu, h]
   let b := (q : ℝ) * ((s0 : ℝ) ^ 2 + 1)
   have hb : 0 < b := by dsimp only [b]; positivity
   have hbase : log b ≤ (8 + 2 * log (A + 1)) * u := by
     have hbup : b ≤ (q : ℝ) * (2 * (s0 : ℝ) ^ 2) := by
       dsimp only [b]
-      nlinarith only [mul_nonneg hqpos.le (show 0 ≤ (s0 : ℝ) ^ 2 - 1 by nlinarith)]
+      nlinarith only [mul_nonneg hqpos.le (show 0 ≤ (s0 : ℝ) ^ 2 - 1 by nlinarith only [hs01R])]
     have h := log_le_log hb hbup
     have hright : log ((q : ℝ) * (2 * (s0 : ℝ) ^ 2)) =
         log (q : ℝ) + log 2 + 2 * log (s0 : ℝ) := by
@@ -95,24 +96,24 @@ theorem aklv_initial_width_bounds {A g : ℝ} (hA : 1 ≤ A) (hg : 0 < g) (hg1 :
       norm_num
       ring
     rw [hright] at h
-    have hlogq : log (q : ℝ) ≤ u := by dsimp only [u]; linarith
+    have hlogq : log (q : ℝ) ≤ u := by dsimp only [u]; linarith only [hglog]
     have hlog2 : log (2 : ℝ) ≤ 1 := by
       have h := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
       norm_num at h
       exact h
-    nlinarith
+    nlinarith only [hqlog, hglog, hlogS, h, hlog2]
   have hbase0 : 0 ≤ log b := by
     apply log_nonneg
     dsimp only [b]
-    have hsquare : 1 ≤ (s0 : ℝ) ^ 2 + 1 := by nlinarith only [sq_nonneg (s0 : ℝ)]
-    nlinarith only [mul_le_mul_of_nonneg_left hsquare hqpos.le,
-      (show 1 ≤ (q : ℝ) by exact_mod_cast hq)]
+    have hsquare : 1 ≤ (s0 : ℝ) ^ 2 + 1 := by linarith only [sq_nonneg (s0 : ℝ)]
+    linarith only [mul_le_mul_of_nonneg_left hsquare hqpos.le,
+      (show 1 ≤ (q : ℝ) by exact_mod_cast hq), hq, hqpos, hsquare]
   rw [Nat.cast_pow, log_pow]
   push_cast
   change (32 * (2 * (s0 : ℝ) + 1)) * log b ≤ _
   calc
     _ ≤ 96 * (s0 : ℝ) * log b := by
-      nlinarith [mul_nonneg (sub_nonneg.mpr hs01R) hbase0]
+      nlinarith only [mul_nonneg (sub_nonneg.mpr hs01R) hbase0, hs01R, hbase0]
     _ ≤ 96 * (s0 : ℝ) * ((8 + 2 * log (A + 1)) * u) :=
       mul_le_mul_of_nonneg_left hbase (by positivity)
     _ = (96 * (8 + 2 * log (A + 1)) * u) * (s0 : ℝ) := by ring
@@ -148,14 +149,14 @@ theorem aklv_initial_width_separated_bounds {A g : ℝ}
     dsimp only [w]
     exact log_nonneg ((one_le_div hg).mpr hg1)
   have hAv : 1 ≤ A * v ^ 2 := by
-    have h := mul_le_mul hA (one_le_pow₀ hv : 1 ≤ v ^ 2) zero_le_one (by linarith : 0 ≤ A)
+    have h := mul_le_mul hA (one_le_pow₀ hv : 1 ≤ v ^ 2) zero_le_one (by linarith only [hA] : 0 ≤ A)
     simpa only [one_mul] using h
   have hlower : A * v ^ 2 / g ≤ (s0 : ℝ) := Nat.le_ceil _
   have hgap : 1 / g ≤ (s0 : ℝ) :=
     (div_le_div_of_nonneg_right hAv hg.le).trans hlower
   have hs01R : (1 : ℝ) ≤ s0 := ((one_le_div hg).mpr hg1).trans hgap
   have hs01 : 1 ≤ s0 := by exact_mod_cast hs01R
-  have hs0pos : 0 < (s0 : ℝ) := by linarith
+  have hs0pos : 0 < (s0 : ℝ) := by linarith only [hs01R]
   have hT : aklvLogarithmicThreshold g ≤ 1040 * (s0 : ℝ) := by
     have ht := aklvLogarithmicThreshold_le_div hg hg1
     calc
@@ -163,9 +164,9 @@ theorem aklv_initial_width_separated_bounds {A g : ℝ}
       _ = 1024 * (1 / g) := by ring
       _ ≤ 1024 * (s0 : ℝ) :=
         mul_le_mul_of_nonneg_left hgap (by norm_num)
-      _ ≤ 1040 * (s0 : ℝ) := by nlinarith
+      _ ≤ 1040 * (s0 : ℝ) := by nlinarith only [hs01R]
   have hvs : 1 ≤ v ^ 2 / g := (le_div_iff₀ hg).mpr
-    (by nlinarith only [hg1, (one_le_pow₀ hv : 1 ≤ v ^ 2)])
+    (by linarith only [(one_le_pow₀ hv : 1 ≤ v ^ 2), hg1, hv])
   have hupper : (s0 : ℝ) ≤ (A + 1) * v ^ 2 / g := by
     have hceil := Nat.ceil_lt_add_one (show 0 ≤ A * v ^ 2 / g by positivity)
     change (s0 : ℝ) < A * v ^ 2 / g + 1 at hceil
@@ -174,22 +175,22 @@ theorem aklv_initial_width_separated_bounds {A g : ℝ}
       _ ≤ A * v ^ 2 / g + v ^ 2 / g := by linarith only [hvs]
       _ = (A + 1) * v ^ 2 / g := by ring
   refine ⟨hv, hw, hs01, hgap, hT, hupper, ?_⟩
-  have hAlog : 0 ≤ log (A + 1) := log_nonneg (by linarith)
+  have hAlog : 0 ≤ log (A + 1) := log_nonneg (by linarith only [hA])
   have hlogS : log (s0 : ℝ) ≤ log (A + 1) + 2 * v + w := by
     have h := log_le_log hs0pos hupper
     rw [log_div (by positivity) (ne_of_gt hg),
       log_mul (by positivity) (by positivity), log_pow] at h
-    have hlogv : log v ≤ v := (log_le_sub_one_of_pos hvpos).trans (by linarith)
+    have hlogv : log v ≤ v := (log_le_sub_one_of_pos hvpos).trans (by linarith only)
     have hwEq : w = -log g := by dsimp only [w]; rw [one_div, log_inv]
     norm_num only [Nat.cast_ofNat] at h
     rw [sub_eq_add_neg, ← hwEq] at h
-    linarith
+    linarith only [hlogv, h]
   let b := (q : ℝ) * ((s0 : ℝ) ^ 2 + 1)
   have hb : 0 < b := by dsimp only [b]; positivity
   have hbase : log b ≤ (8 + 2 * log (A + 1)) * v + 2 * w := by
     have hbup : b ≤ (q : ℝ) * (2 * (s0 : ℝ) ^ 2) := by
       dsimp only [b]
-      nlinarith only [mul_nonneg hqpos.le (show 0 ≤ (s0 : ℝ) ^ 2 - 1 by nlinarith)]
+      nlinarith only [mul_nonneg hqpos.le (show 0 ≤ (s0 : ℝ) ^ 2 - 1 by nlinarith only [hs01R])]
     have h := log_le_log hb hbup
     have hright : log ((q : ℝ) * (2 * (s0 : ℝ) ^ 2)) =
         log (q : ℝ) + log 2 + 2 * log (s0 : ℝ) := by
@@ -198,24 +199,24 @@ theorem aklv_initial_width_separated_bounds {A g : ℝ}
       norm_num
       ring
     rw [hright] at h
-    have hlogq : log (q : ℝ) ≤ v := by dsimp only [v]; linarith
+    have hlogq : log (q : ℝ) ≤ v := by dsimp only [v]; linarith only
     have hlog2 : log (2 : ℝ) ≤ 1 := by
       have hh := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
       norm_num at hh
       exact hh
-    nlinarith
+    nlinarith only [hqlog, hAlog, hlogS, h, hlog2]
   have hbase0 : 0 ≤ log b := by
     apply log_nonneg
     dsimp only [b]
-    have hsquare : 1 ≤ (s0 : ℝ) ^ 2 + 1 := by nlinarith only [sq_nonneg (s0 : ℝ)]
-    nlinarith only [mul_le_mul_of_nonneg_left hsquare hqpos.le,
-      (show 1 ≤ (q : ℝ) by exact_mod_cast hq)]
+    have hsquare : 1 ≤ (s0 : ℝ) ^ 2 + 1 := by linarith only [sq_nonneg (s0 : ℝ)]
+    linarith only [mul_le_mul_of_nonneg_left hsquare hqpos.le,
+      (show 1 ≤ (q : ℝ) by exact_mod_cast hq), hq, hqpos, hsquare]
   rw [Nat.cast_pow, log_pow]
   push_cast
   change (32 * (2 * (s0 : ℝ) + 1)) * log b ≤ _
   calc
     _ ≤ 96 * (s0 : ℝ) * log b := by
-      nlinarith [mul_nonneg (sub_nonneg.mpr hs01R) hbase0]
+      nlinarith only [mul_nonneg (sub_nonneg.mpr hs01R) hbase0, hs01R, hbase0]
     _ ≤ 96 * (s0 : ℝ) * ((8 + 2 * log (A + 1)) * v + 2 * w) :=
       mul_le_mul_of_nonneg_left hbase (by positivity)
     _ ≤ 96 * ((A + 1) * v ^ 2 / g) *
@@ -225,7 +226,7 @@ theorem aklv_initial_width_separated_bounds {A g : ℝ}
         (by positivity)
     _ ≤ aklvInitialRankLogCoefficient A / g * (v ^ 3 + v ^ 2 * w) := by
       unfold aklvInitialRankLogCoefficient
-      have hcoef : 2 ≤ 8 + 2 * log (A + 1) := by linarith
+      have hcoef : 2 ≤ 8 + 2 * log (A + 1) := by linarith only [hAlog]
       have hv2 : 0 ≤ v ^ 2 := sq_nonneg v
       have hv3 : 0 ≤ v ^ 3 := by positivity
       have hvw : 0 ≤ v ^ 2 * w := mul_nonneg hv2 hw
@@ -239,6 +240,6 @@ theorem aklv_initial_width_separated_bounds {A g : ℝ}
           (A + 1) / g *
             (100 * (8 + 2 * log (A + 1)) * (v ^ 3 + v ^ 2 * w)) by ring]
       apply mul_le_mul_of_nonneg_left _ hleft
-      nlinarith [mul_nonneg hAlog hv3, mul_nonneg hAlog hvw]
+      nlinarith only [mul_nonneg hAlog hv3, mul_nonneg hAlog hvw, hAlog, hv3, hvw]
 
 end TNLean.MPS.AreaLaw

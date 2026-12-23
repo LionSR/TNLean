@@ -108,37 +108,20 @@ theorem collarLeaf_regionEntropy_identity (ψ : EuclideanSpace ℂ ((v : ι) →
     (hcover : X ∪ U ∪ Y ∪ V = Finset.univ) :
     2 * ManyBody.regionEntropy ψ X + (collarPreQuantity β ψ X U Y V - collarPostQuantity β ψ U Y) =
       ManyBody.regionMutualInformation ψ X V + ManyBody.regionMutualInformation ψ X (Y ∪ V) := by
-  have hmem (v : ι) : v ∈ X ∨ v ∈ U ∨ v ∈ Y ∨ v ∈ V := by
-    have h := Finset.mem_univ v
-    rw [← hcover] at h
-    simp only [Finset.mem_union] at h
-    tauto
+  have hcompl {A B : Finset ι} (hAB : Disjoint A B) (h : A ∪ B = X ∪ U ∪ Y ∪ V) : Aᶜ = B :=
+    IsCompl.compl_eq ⟨hAB, codisjoint_iff.2 (h.trans hcover)⟩
   have hc₁ : (X ∪ V)ᶜ = U ∪ Y := by
-    ext v
-    have := hmem v
-    have h₁ : v ∈ X → v ∉ U := fun h ↦ Finset.disjoint_left.mp hXU h
-    have h₂ : v ∈ X → v ∉ Y := fun h ↦ Finset.disjoint_left.mp hXY h
-    have h₃ : v ∈ U → v ∉ V := fun h ↦ Finset.disjoint_left.mp hUV h
-    have h₄ : v ∈ Y → v ∉ V := fun h ↦ Finset.disjoint_left.mp hYV h
-    simp only [Finset.mem_compl, Finset.mem_union]
-    tauto
+    refine hcompl ?_ (by ac_rfl)
+    rw [Finset.disjoint_union_left, Finset.disjoint_union_right, Finset.disjoint_union_right]
+    exact ⟨⟨hXU, hXY⟩, hUV.symm, hYV.symm⟩
   have hc₂ : (X ∪ (Y ∪ V))ᶜ = U := by
-    ext v
-    have := hmem v
-    have h₁ : v ∈ X → v ∉ U := fun h ↦ Finset.disjoint_left.mp hXU h
-    have h₂ : v ∈ U → v ∉ Y := fun h ↦ Finset.disjoint_left.mp hUY h
-    have h₃ : v ∈ U → v ∉ V := fun h ↦ Finset.disjoint_left.mp hUV h
-    simp only [Finset.mem_compl, Finset.mem_union]
-    tauto
+    refine hcompl ?_ (by ac_rfl)
+    rw [Finset.disjoint_union_left, Finset.disjoint_union_left]
+    exact ⟨hXU, hUY.symm, hUV.symm⟩
   have hc₃ : (Y ∪ V)ᶜ = X ∪ U := by
-    ext v
-    have := hmem v
-    have h₁ : v ∈ X → v ∉ Y := fun h ↦ Finset.disjoint_left.mp hXY h
-    have h₂ : v ∈ X → v ∉ V := fun h ↦ Finset.disjoint_left.mp hXV h
-    have h₃ : v ∈ U → v ∉ Y := fun h ↦ Finset.disjoint_left.mp hUY h
-    have h₄ : v ∈ U → v ∉ V := fun h ↦ Finset.disjoint_left.mp hUV h
-    simp only [Finset.mem_compl, Finset.mem_union]
-    tauto
+    refine hcompl ?_ (by ac_rfl)
+    rw [Finset.disjoint_union_left, Finset.disjoint_union_right, Finset.disjoint_union_right]
+    exact ⟨⟨hXY.symm, hUY.symm⟩, hXV.symm, hUV.symm⟩
   have e₁ : ManyBody.regionEntropy ψ (X ∪ V) = ManyBody.regionEntropy ψ (U ∪ Y) := by
     rw [← hc₁, ManyBody.regionEntropy_compl]
   have e₂ : ManyBody.regionEntropy ψ (X ∪ (Y ∪ V)) = ManyBody.regionEntropy ψ U := by
@@ -162,7 +145,7 @@ theorem two_regionMutualInformation_le_collarLeaf (ψ : EuclideanSpace ℂ ((v :
   have h₁ := regionMutualInformation_mono_right β ψ hWV hXV
   have h₂ := regionMutualInformation_mono_right β ψ (hWV.trans Finset.subset_union_right)
     (Finset.disjoint_union_right.mpr ⟨hXY, hXV⟩)
-  linarith
+  linarith only [h₁, h₂]
 
 /-- **The lower bound after the leaf average.** Let a finite family of leaves carry
 nonnegative weights summing to one, each leaf with its own partition `X, Uᵢ, Yᵢ, Vᵢ`
@@ -188,7 +171,7 @@ theorem two_regionMutualInformation_le_collarLeaf_average (ψ : EuclideanSpace �
       (hp i hi)
   have h := Finset.sum_le_sum hleaf
   simp only [← Finset.sum_mul, hsum, one_mul, mul_add, Finset.sum_add_distrib] at h
-  linarith
+  linarith only [h]
 
 /-- **The transfer to the original ground state.** Let `Ω, Ω'` be normalized vectors
 at trace distance at most `C₁ n^(-500)`, and let `log dim X ≤ C₂ n²` for an integer
@@ -217,12 +200,12 @@ theorem regionMutualInformation_le_add_of_traceDistance_le_rpow
     rw [Real.log_mul (Real.exp_pos 1).ne' (by positivity), Real.log_exp]
   have hlog0 : 0 ≤ Real.log (Real.exp 1 * Fintype.card (ManyBody.RegionConfig β X)) := by
     rw [hlog]
-    linarith [Real.log_nonneg hcard]
+    linarith only [Real.log_nonneg hcard, hcard]
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hL : Real.log (Real.exp 1 * Fintype.card (ManyBody.RegionConfig β X)) ≤
       (1 + C₂) * (n : ℝ) ^ (2 : ℝ) := by
     rw [hlog, Real.rpow_two]
-    nlinarith
+    nlinarith only [hdim, hn1]
   have hsqrt : √δ ≤ √C₁ * (n : ℝ) ^ (-250 : ℝ) := by
     calc √δ ≤ √(C₁ * (n : ℝ) ^ (-500 : ℝ)) := Real.sqrt_le_sqrt hδ
       _ = √C₁ * (n : ℝ) ^ (-250 : ℝ) := by
@@ -238,7 +221,7 @@ theorem regionMutualInformation_le_add_of_traceDistance_le_rpow
         rw [show (-248 : ℝ) = -250 + 2 by norm_num, Real.rpow_add hn0]
         ring
   have := (abs_le.mp h).2
-  linarith
+  linarith only [hbound, this]
 
 end ManyBody
 
@@ -357,8 +340,8 @@ theorem _root_.ManyBody.Template.collar_cut_card_le {Ctpl D₀ : ℝ} {n s₀ : 
       have hscale : (s₀ : ℝ) ≤ n := by
         have h1 : (1 : ℝ) ≤ T.pieceCount := by exact_mod_cast T.pieceCount_pos
         have h0 : (0 : ℝ) ≤ s₀ := Nat.cast_nonneg _
-        nlinarith [T.scale, mul_le_mul h1 (le_refl ((s₀ : ℝ) + 1)) (by positivity)
-          (by positivity : (0 : ℝ) ≤ T.pieceCount)]
+        nlinarith only [T.scale, mul_le_mul h1 (le_refl ((s₀ : ℝ) + 1)) (by positivity)
+          (by positivity : (0 : ℝ) ≤ T.pieceCount), hC, h1]
       exact_mod_cast hscale
     have hLn : L ≤ n := hL.trans hs
     calc (A.filter fun x ↦ x.val ∈ ambientDilation T.points L).card
@@ -426,21 +409,21 @@ theorem sublinearCollarBound_of_mutualInformation_le_at {q R : ℕ} {J Δ D₀ C
   · have : ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤
         4 * n := by
       exact_mod_cast hX
-    nlinarith
+    nlinarith only [hC10, this]
   · have : ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T.points
         ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤ 4 * n := by
       exact_mod_cast hS
-    nlinarith
+    nlinarith only [hC10, this]
   · have : ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
         ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
         A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤ 8 * n := by
       exact_mod_cast hY
-    nlinarith
+    nlinarith only [hC10, this]
   · have : ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
         ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
         10 * (n : ℝ) ^ 2 := by
       exact_mod_cast hcard
-    nlinarith [sq_nonneg (n : ℝ)]
+    nlinarith only [sq_nonneg (n : ℝ), hC10, this]
 
 /-- **Proposition 9.6 from its mutual-information inequality.** The cut and size
 assertions of the sublinear collar bound hold for every separated template, so the

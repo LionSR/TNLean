@@ -456,7 +456,7 @@ theorem pingPongCoreMPO_isOpenMPS {q B : ℕ} (hq : 2 ≤ q) (hB : 2 ≤ B) (k :
     simp only [ManyBody.cutOperator, Matrix.reindex_apply, Matrix.submatrix_apply,
       Matrix.kroneckerMap_apply, singleSiteProductOp]
     rw [← Finset.prod_mul_prod_compl S, ← Finset.prod_coe_sort S, ← Finset.prod_coe_sort Sᶜ]
-    congr 1
+    refine congrArg₂ (· * ·) ?_ ?_
     · refine Finset.prod_congr rfl fun v _ ↦ ?_
       simp [ManyBody.cutEquiv, v.property]
     · refine Fintype.prod_equiv (Equiv.subtypeEquivRight fun v ↦ Finset.mem_compl)

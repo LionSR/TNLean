@@ -71,8 +71,13 @@ theorem gluingLeftCoordinates_rightApply
       (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k) z).1
       (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k) z).2
   rw [schmidtCoeffMatrix_ofLp_rightApply]
-  simp [gluingCut, ManyBody.threeCutEquiv_eq_trans, gluingLeftCoordinates,
-    mulVec, dotProduct, Fintype.sum_prod_type, Matrix.one_apply, Matrix.mul_apply, mul_comm]
+  simp only [mulVec, dotProduct, gluingCut, ManyBody.threeCutEquiv_eq_trans, Equiv.trans_apply,
+    Equiv.piEquivPiSubtypeProd_apply, Equiv.prodCongr_apply, Equiv.coe_refl, Prod.map_apply, id_eq,
+    kroneckerMap_apply, Matrix.one_apply, mul_comm, mul_ite, one_mul, zero_mul,
+    Fintype.sum_prod_type, Finset.sum_ite_irrel, Finset.sum_const_zero, Finset.sum_ite_eq,
+    Finset.mem_univ, ↓reduceIte, gluingLeftCoordinates, LinearIsometryEquiv.piLpCongrLeft_apply,
+    Matrix.mul_apply, schmidtCoeffMatrix_apply, Equiv.piCongrLeft'_apply, Equiv.prodCongr_symm,
+    Equiv.symm_symm, Equiv.refl_symm, transpose_apply]
 
 /-- Being fixed by the projection onto a prescribed left span is unchanged by joining the
 two left regions. This is the support condition in the size-trimming program

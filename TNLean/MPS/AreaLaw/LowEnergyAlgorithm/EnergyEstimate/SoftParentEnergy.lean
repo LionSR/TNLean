@@ -169,9 +169,10 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
   let Y := Ψ.partialHamiltonian Cross
   have hp0 (i) : 0 ≤ Ψ.term i := ManyBody.Interaction.restrict_term_nonneg (h0 i)
   have hp1 (i) : Ψ.term i ≤ 1 := ManyBody.Interaction.restrict_term_le_one (h1 i)
-  obtain ⟨hCross, e, x, z, E, hx, hxe, he, hz, hHz, hE, hE0, hEC,
-      _hH, _bH, _aH, _hEigH, hfamily⟩ :=
-    exists_five_region_soft_residuals hq hlu huv hvr hrL Ψ hp0 hp1
+  with_reducible_and_instances
+    obtain ⟨hCross, e, x, z, E, hx, hxe, he, hz, hHz, hE, hE0, hEC,
+        _hH, _bH, _aH, _hEigH, hfamily⟩ :=
+      exists_five_region_soft_residuals hq hlu huv hvr hrL Ψ hp0 hp1
   obtain ⟨_hk, _hR, _hsA, hA, hYpos, hYcap, _hCross', hsum0⟩ :=
     ManyBody.BondInteraction.five_region_original_bond_data L q l u v r hlu huv hvr hrL Ψ hp0 hp1
   have he0 (j : Fin 5) : 0 ≤ e j :=
@@ -191,8 +192,9 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
   let F := fun j : Fin 5 ↦ (pvec j : ℂ) • 1 +
     cfc (Real.softTruncation t m) (A j - (pvec j : ℂ) • 1)
   let B0 := (∑ j, ((if j ∈ S then F j else A j) - (e j : ℂ) • 1)) + Y
-  obtain ⟨mu, w, hB0, hBpos0, hBC0, hw, hBw0, hBlow0, hmuD, hmuE, _hmuC,
-      bG, aG, hEigG, _hforward, hreverse⟩ := hfamily S pvec t m hpL hpU ht hm
+  with_reducible_and_instances
+    obtain ⟨mu, w, hB0, hBpos0, hBC0, hw, hBw0, hBlow0, hmuD, hmuE, _hmuC,
+        bG, aG, hEigG, _hforward, hreverse⟩ := hfamily S pvec t m hpL hpU ht hm
   have hF2 : F 2 = (p : ℂ) • 1 +
       cfc (Real.softTruncation t m) (A 2 - (p : ℂ) • 1) := by
     simp only [F, pvec, Function.update_self]
@@ -259,8 +261,9 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
     have hform : B0 = (∑ j : Fin 5, ((if j = 2 then
         (p : ℂ) • 1 + cfc (Real.softTruncation t m) (A 2 - (p : ℂ) • 1) else A j) -
           (e j : ℂ) • 1)) + Y := by
-      dsimp only [B0]
-      congr 1
+      simp only [B0, S, Finset.mem_singleton]
+      exact congrArg (· + Y) (Finset.sum_congr rfl fun j _ ↦ congrArg (· - (e j : ℂ) • 1)
+        (ite_congr rfl (fun hj ↦ by rw [hj, hF2]) fun _ ↦ rfl))
     have hcap0 := middle_soft_parent_cap A e Y p t (2 * (ell : ℝ))
       (2 * (ell : ℝ)) m he0 hpu hX ht (by omega) hA0 hA4 hcap1 hcap3 hcapY
     let cap := t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 4
@@ -277,9 +280,10 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
         _ = (cap - mu) • 1 := (sub_smul cap mu 1).symm
         _ ≤ (cap + 10) • 1 := smul_le_smul_of_nonneg_right (by linarith only [hmu10]) zero_le_one
     have hlog : 0 ≤ Real.log (m : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ m))
-    have hnorm := (CStarAlgebra.norm_le_iff_le_algebraMap (B - (mu : ℂ) • 1)
-      (by dsimp only [cap]; positivity : 0 ≤ cap + 10) hBlow.nonneg).mpr
-        (by simpa only [Algebra.algebraMap_eq_smul_one] using hCcap)
+    with_reducible_and_instances
+      have hnorm := (CStarAlgebra.norm_le_iff_le_algebraMap (B - (mu : ℂ) • 1)
+        (by dsimp only [cap]; positivity : 0 ≤ cap + 10) hBlow.nonneg).mpr
+          (by simpa only [Algebra.algebraMap_eq_smul_one] using hCcap)
     dsimp only [cap] at hnorm
     linarith only [hnorm]
   · intro T ht48 hT48
@@ -341,6 +345,21 @@ open Matrix
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw.ALVV
+
+/-- The quadratic form of a shifted difference of matrices, for arbitrary indices. -/
+private theorem re_inner_toEuclideanCLM_add_smul_one_sub {n : Type*} [Fintype n] [DecidableEq n]
+    (A B : Matrix n n ℂ) (c : ℝ) (g : EuclideanSpace ℂ n) :
+    (inner ℂ (toEuclideanCLM (n := n) (𝕜 := ℂ) (A + (c : ℂ) • 1 - B) g) g).re =
+      (inner ℂ (toEuclideanCLM (n := n) (𝕜 := ℂ) A g) g).re + c * ‖g‖ ^ 2 -
+        (inner ℂ (toEuclideanCLM (n := n) (𝕜 := ℂ) B g) g).re := by
+  have h : toEuclideanCLM (n := n) (𝕜 := ℂ) (A + (c : ℂ) • 1 - B) g =
+      toEuclideanCLM (n := n) (𝕜 := ℂ) A g + (c : ℂ) • g -
+        toEuclideanCLM (n := n) (𝕜 := ℂ) B g :=
+    congrArg (WithLp.toLp 2) (by rw [sub_mulVec, add_mulVec, smul_mulVec, one_mulVec] :
+      (A + (c : ℂ) • 1 - B) *ᵥ g.ofLp = A *ᵥ g.ofLp + (c : ℂ) • g.ofLp - B *ᵥ g.ofLp)
+  rw [h, inner_sub_left, inner_add_left, inner_smul_left, Complex.conj_ofReal, Complex.sub_re,
+    Complex.add_re, Complex.re_ofReal_mul]
+  rw [show (inner ℂ g g).re = ‖g‖ ^ 2 from inner_self_eq_norm_sq (𝕜 := ℂ) g]
 
 /-- Original bonds construct a native positive centered soft
 operator, its true attained energy and a norm bound independent of the
@@ -413,8 +432,9 @@ theorem exists_native_soft_parent_energy_bound {L q l u v r ell : ℕ}
     dsimp only [eP]
     rw [Complex.ofReal_add, add_smul]
     abel
-  obtain ⟨e0, x0, hx0, hPx0, hP0, _hPnorm, hGenergy, _hprojection⟩ :=
-    exists_regional_ground_energy_bound hq (hlu.trans (huv.trans hvr)) hrL Φ h0 h1
+  with_reducible_and_instances
+    obtain ⟨e0, x0, hx0, hPx0, hP0, _hPnorm, hGenergy, _hprojection⟩ :=
+      exists_regional_ground_energy_bound hq (hlu.trans (huv.trans hvr)) hrL Φ h0 h1
   have heP : e0 = eP := groundEnergy_eq_of_normalized_eigenvectors P e0 eP x0 z
     hPx0 hx0 hPz hz hP0 hPmin
   have hMxe : M *ᵥ x = (e 2 : ℂ) • x := by rw [← hAM]; exact hxe 2
@@ -494,20 +514,14 @@ theorem exists_native_soft_parent_energy_bound {L q l u v r ell : ℕ}
             rw [Complex.ofReal_add, Complex.ofReal_sub, add_smul, sub_smul]
             abel
       have hform := (le_iff.mp horder).isPositive_toEuclideanCLM.re_inner_nonneg_left g
-      simp only [map_sub, map_add, map_smul, map_one, _root_.sub_apply, _root_.add_apply,
-        _root_.smul_apply, one_apply_eq_self, inner_sub_left, inner_add_left,
-        inner_smul_left, RCLike.re_to_complex, Complex.conj_ofReal,
-        Complex.re_ofReal_mul] at hform
-      have hself : (inner ℂ g g).re = ‖g‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) g
-      rw [hself] at hform
+      rw [RCLike.re_to_complex, re_inner_toEuclideanCLM_add_smul_one_sub] at hform
       have horiginal : (inner ℂ (toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
           (P - (eP : ℂ) • 1) g) g).re ≤ 2 * ‖g‖ ^ 2 := by
         rw [← heP]
         exact hGenergy g (by convert hg using 0)
-      rw [Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one P eP g] at horiginal
+      rw [Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one P eP g] at horiginal hform
       rw [← hLift]
-      nlinarith only [hform, horiginal,
-        mul_le_mul_of_nonneg_right hrho (sq_nonneg ‖g‖)]
+      linarith only [mul_le_mul_of_nonneg_right hrho (sq_nonneg ‖g‖), hrho, hform, horiginal]
 
 end TNLean.MPS.AreaLaw.ALVV
 
@@ -660,9 +674,11 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
   have hKraw : Kraw.IsHermitian := (isSelfAdjoint_soft_replacement
     (Finset.sum_nonneg fun i _ ↦ h0 i).posSemidef (Finset.sum_nonneg fun i _ ↦ h0 i).posSemidef
       p (Real.softTruncation 768 12)).isHermitian.submatrix native
-  obtain ⟨eSoft, K, w, hK, _hKnorm, hR, hw, hRw, hC, hCnorm, hresidual⟩ :=
-    hsoft p 768 12 hpl hpu (by norm_num) (by norm_num)
-  obtain ⟨hSoftLE, hShift, hGenergy⟩ := hresidual 384 (by norm_num) (by norm_num)
+  with_reducible_and_instances
+    obtain ⟨eSoft, K, w, hK, _hKnorm, hR, hw, hRw, hC, hCnorm, hresidual⟩ :=
+      hsoft p 768 12 hpl hpu (by norm_num) (by norm_num)
+  with_reducible_and_instances
+    obtain ⟨hSoftLE, hShift, hGenergy⟩ := hresidual 384 (by norm_num) (by norm_num)
   norm_num only at hShift hGenergy hCnorm
   have hrhoEq : 32 * Real.exp (-42) + (1 : ℝ) / 64 = rho := by norm_num [rho]
   rw [hrhoEq] at hShift hGenergy
@@ -731,7 +747,7 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
     change (inner ℂ (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
       (R - (eSoft : ℂ) • 1) z) z).re ≤ 3 * ‖z‖ ^ 2 at hzenergy
     rw [Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one R eSoft z] at hzenergy
-    nlinarith only [hzenergy]
+    linarith only [hzenergy]
   have hConj := Entropy.regionTensorCoordinates_conjugation_localLift q J Kraw
   have hTA : coords (toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) R z) =
       TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) Kraw)
@@ -752,8 +768,9 @@ theorem exists_native_soft_word_compressed_energy_estimate_of_precision
   have hTensorNe : coords z ≠ 0 := by
     intro hz
     exact hzne (coords.injective (hz.trans coords.map_zero.symm))
-  obtain ⟨n, hn, hlower, hupper⟩ := hKraw.exists_compression_min_between_of_tensor_energy
-    V eSoft (eSoft + 3) hRawLower hzU hTensorNe hTensorEnergy
+  with_reducible_and_instances
+    obtain ⟨n, hn, hlower, hupper⟩ := hKraw.exists_compression_min_between_of_tensor_energy
+      V eSoft (eSoft + 3) hRawLower hzU hTensorNe hTensorEnergy
   let hSym := V.orthogonalCompression_isSymmetric
     (isSymmetric_toEuclideanLin_iff.mpr hKraw)
   change hSym.eigenvalues hn (Fin.last n) ≤ eSoft + 3 at hupper
@@ -841,9 +858,10 @@ theorem exists_native_soft_word_compressed_energy_estimate
   intro _ _ _ _ _ _ _ _ _ _ _ hdimT hGT hword
   obtain ⟨htau0, htau, hloss0, hloss⟩ :=
     Real.soft_regional_filter_precision_bounds D s hD hsample
-  exact exists_native_soft_word_compressed_energy_estimate_of_precision
-    hq hlu huv hvr hrL hleft hright hell hD hcount htau0 htau hloss0 hloss
-    Φ h0 h1 T F (by convert hdimT using 0) hGT hword
+  with_reducible_and_instances
+    exact exists_native_soft_word_compressed_energy_estimate_of_precision
+      hq hlu huv hvr hrL hleft hright hell hD hcount htau0 htau hloss0 hloss
+      Φ h0 h1 T F (by convert hdimT using 0) hGT hword
 
 end TNLean.MPS.AreaLaw.ALVV
 

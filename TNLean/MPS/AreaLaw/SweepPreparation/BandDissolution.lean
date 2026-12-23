@@ -177,7 +177,7 @@ private theorem left_changes_subset_exchangeRegion (a w : ℕ) (hw : 1 ≤ w)
   rw [h6] at hl
   rw [h4] at hu
   simp only [exchangeRegion, Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor <;> linarith
+  constructor <;> linarith only [hw0, hl, hu]
 
 /-- Only the two left auxiliary intervals can change the main ownership in the exchange. -/
 private theorem main₄_owner_normal_form (own : Fin L → Party) (A B C : Party) (a w : ℕ)
@@ -298,13 +298,18 @@ theorem exchange_regions (own : Fin L → Party) (A B C : Party) (a w : ℕ)
     change ¬(own x = C ∧ (aux₃ A B C a w).owner x = C) ↔ _
     rw [aux₃_owner_normal_form]
     simp only [mem_interval]
-    split_ifs <;> simp_all <;> try omega
-    constructor
-    · exact fun h ↦ Or.inr (Or.inr h)
-    · rintro (h | h | h)
-      · omega
-      · omega
-      · exact h
+    split_ifs
+    · exact iff_of_true (fun h ↦ hBC h.2) (Or.inl (by omega))
+    · exact iff_of_true (fun h ↦ hAC h.2) (Or.inl (by omega))
+    · exact iff_of_true (fun h ↦ hAC h.2) (Or.inr (Or.inl (by omega)))
+    · exact iff_of_true (fun h ↦ hBC h.2) (Or.inr (Or.inl (by omega)))
+    · simp only [and_true]
+      constructor
+      · exact fun h ↦ Or.inr (Or.inr h)
+      · rintro (h | h | h)
+        · omega
+        · omega
+        · exact h
   constructor
   · ext x
     simp only [exchangeTSet, Finset.mem_inter]
@@ -413,10 +418,11 @@ private theorem exchange_circuit (own : Fin L → Party) (A B C : Party) (a w : 
     simp only [Word.sourceCount, Word.sources_comp, List.length_append] at hcS ⊢
     rw [hcS, zero_add]
     rfl
-  refine ⟨_, Word.isBoundedChange_toOriginalCircuit_of_sourceCount_eq_zero hw h0 {C} 1 1
-      (herr.trans_eq (by rw [← Real.rpow_intCast]; norm_num)),
-    Word.isSourceBounded_toOriginalCircuit _ hw,
-    Word.nonprivateCount_toOriginalCircuit_of_sourceCount_eq_zero _ hw h0⟩
+  with_reducible_and_instances
+    refine ⟨_, Word.isBoundedChange_toOriginalCircuit_of_sourceCount_eq_zero hw h0 {C} 1 1
+        (herr.trans_eq (by rw [← Real.rpow_intCast]; norm_num)),
+      Word.isSourceBounded_toOriginalCircuit _ hw,
+      Word.nonprivateCount_toOriginalCircuit_of_sourceCount_eq_zero _ hw h0⟩
 
 /-- An INTERMEDIATE one-band construction from exactly the primitive information bounds.
 It constructs every map; no circuit, output vector or evolving-state information bound is supplied.
@@ -587,7 +593,8 @@ theorem circuits_of_primitive_information
           isSourceBounded_liftTwo (Sheet.system q) W post cx hsx pre, ?_⟩
         intro _
         simpa only [nonprivateCount_liftTwo] using hzero
-      simpa [participants] using hwith
+      simpa only [participants, ↓reduceIte, Int.reduceNeg, _root_.zpow_neg, zpow_ofNat,
+        forall_const] using hwith
     · rw [frames.eq_5, frames.eq_6]
       rw [show pre ++ [main₄ own A B C a w, aux₄ own A B C a w] ++ post =
           pre ++ main₄ own A B C a w :: aux₄ own A B C a w :: post by

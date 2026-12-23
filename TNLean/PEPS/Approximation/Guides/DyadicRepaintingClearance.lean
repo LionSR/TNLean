@@ -234,10 +234,12 @@ theorem BandOperation.clearance {ι : Type*} (op : BandOperation ι) {n : ℝ} (
   have hhi := op.margin_hi
   have hlo' := op.lo'_ge
   have hhi' := op.hi'_le
-  have hzY := mem_edgeBand_of_dist_lt_markDist op.lo_le_hi hlo hhi hlo' (by linarith) hyc hlt
+  have hzY := mem_edgeBand_of_dist_lt_markDist op.lo_le_hi hlo hhi hlo' (by
+      linarith only [hhi']) hyc hlt
   have hzB : z ∈ edgeBand n e (-8) 2 := by
     obtain ⟨h1, h2, h3, h4⟩ := mem_edgeBand_iff_bandCoord.1 hzY
-    exact mem_edgeBand_iff_bandCoord.2 ⟨h1, h2, by linarith, by linarith⟩
+    exact mem_edgeBand_iff_bandCoord.2 ⟨h1, h2, by
+        linarith only [hlo', h3], by linarith only [hhi', h4]⟩
   obtain ⟨-, -, h3, h4⟩ := mem_edgeBand_iff_bandCoord.1 hzY
   exact hz ((hfs z hzB).trans (op.sector _ h3 h4))
 
@@ -436,10 +438,10 @@ theorem centralBirth_clearance {ι : Type*} {n : ℝ} {f : ℝ × ℝ → ι} {A
   set v := min y.2 (n - y.2) with hv
   have hwu : bandWidth n y.1 = u / 1000 := rfl
   have hwv : bandWidth n y.2 = v / 1000 := rfl
-  have hvu : u / 1000 ≤ v := le_min (by linarith) (by linarith)
-  have huv : v / 1000 ≤ u := le_min (by linarith) (by linarith)
-  have hu0 : 0 ≤ u := le_min y1 (by linarith)
-  have hv0 : 0 ≤ v := le_min y3 (by linarith)
+  have hvu : u / 1000 ≤ v := le_min (by linarith only [b, hwu]) (by linarith only [t, hwu])
+  have huv : v / 1000 ≤ u := le_min (by linarith only [l, hwv]) (by linarith only [r, hwv])
+  have hu0 : 0 ≤ u := le_min y1 (by linarith only [y2])
+  have hv0 : 0 ≤ v := le_min y3 (by linarith only [y4])
   -- the mark distance is at most the distance to the nearest corner, `max u v`
   have hmark : cornerMarkDist n y ≤ max u v := by
     unfold cornerMarkDist
@@ -449,27 +451,27 @@ theorem centralBirth_clearance {ι : Type*} {n : ℝ} {f : ℝ × ℝ → ι} {A
     · refine min_le_of_left_le (min_le_of_left_le ?_)
       rw [abs_of_nonneg y1, abs_of_nonneg y3, hu, hv, h1, h2]
     · refine min_le_of_right_le (min_le_of_left_le ?_)
-      rw [abs_of_nonneg y1, abs_sub_comm, abs_of_nonneg (by linarith), hu, hv, h1, h2]
+      rw [abs_of_nonneg y1, abs_sub_comm, abs_of_nonneg (by linarith only [y4]), hu, hv, h1, h2]
     · refine min_le_of_left_le (min_le_of_right_le ?_)
-      rw [abs_sub_comm, abs_of_nonneg (by linarith), abs_of_nonneg y3, hu, hv, h1, h2]
+      rw [abs_sub_comm, abs_of_nonneg (by linarith only [y2]), abs_of_nonneg y3, hu, hv, h1, h2]
     · refine min_le_of_right_le (min_le_of_right_le ?_)
-      rw [abs_sub_comm, abs_of_nonneg (by linarith), abs_sub_comm y.2,
-        abs_of_nonneg (by linarith), hu, hv, h1, h2]
+      rw [abs_sub_comm, abs_of_nonneg (by linarith only [y2]), abs_sub_comm y.2,
+        abs_of_nonneg (by linarith only [y4]), hu, hv, h1, h2]
   refine le_of_not_gt fun hlt => ?_
   have hmin : min n (cornerMarkDist n y) ≤ max u v := (min_le_right _ _).trans hmark
   have hr : dist y z < max u v / 5000 := by
-    unfold angularConstant at hlt; nlinarith
+    unfold angularConstant at hlt; nlinarith only [hlt, hmin]
   have hd := Prod.dist_eq (x := y) (y := z)
   have hzd1 : |y.1 - z.1| < min u v := by
     have : |y.1 - z.1| ≤ dist y z := by rw [hd, Real.dist_eq]; exact le_max_left _ _
     rcases le_total u v with h | h
-    · rw [max_eq_right h] at hr; rw [min_eq_left h]; linarith
-    · rw [max_eq_left h] at hr; rw [min_eq_right h]; linarith
+    · rw [max_eq_right h] at hr; rw [min_eq_left h]; linarith only [hvu, huv, hr, this]
+    · rw [max_eq_left h] at hr; rw [min_eq_right h]; linarith only [hvu, huv, hr, this]
   have hzd2 : |y.2 - z.2| < min u v := by
     have : |y.2 - z.2| ≤ dist y z := by rw [hd, Real.dist_eq]; exact le_max_right _ _
     rcases le_total u v with h | h
-    · rw [max_eq_right h] at hr; rw [min_eq_left h]; linarith
-    · rw [max_eq_left h] at hr; rw [min_eq_right h]; linarith
+    · rw [max_eq_right h] at hr; rw [min_eq_left h]; linarith only [hvu, huv, hr, this]
+    · rw [max_eq_left h] at hr; rw [min_eq_right h]; linarith only [hvu, huv, hr, this]
   rw [abs_lt] at hzd1 hzd2
   have := min_le_left u v
   have := min_le_right u v
@@ -490,7 +492,9 @@ theorem dist_le_of_mem_closure_centralRegion {n : ℝ} {y z : ℝ × ℝ}
   obtain ⟨y1, y2, y3, y4, -⟩ := closure_centralRegion_subset n hy
   obtain ⟨z1, z2, z3, z4, -⟩ := closure_centralRegion_subset n hz
   rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-  exact max_le (abs_le.2 ⟨by linarith, by linarith⟩) (abs_le.2 ⟨by linarith, by linarith⟩)
+  exact max_le (abs_le.2 ⟨by linarith only [y1, z2], by
+      linarith only [y2, z1]⟩) (abs_le.2 ⟨by linarith only [y3, z4], by
+      linarith only [y4, z3]⟩)
 
 /-! ### The lens exchange -/
 
@@ -514,12 +518,12 @@ private theorem frontier_edgeLens_subset {n : ℝ} {e : SquareEdge} {z : ℝ × 
       have hw : bandWidth n (e.par z) = 0 := by
         simp [bandWidth, z2, show (0 : ℝ) ≤ n by linarith]
       rw [hw] at z3 z4
-      rw [← point_par_nor n e z, z2, show e.nor n z = 0 by linarith]
+      rw [← point_par_nor n e z, z2, show e.nor n z = 0 by linarith only [z3, z4]]
   · left
     have hw : bandWidth n (e.par z) = 0 := by
       simp [bandWidth, ← z1, show (0 : ℝ) ≤ n by linarith]
     rw [hw] at z3 z4
-    rw [← point_par_nor n e z, ← z1, show e.nor n z = 0 by linarith]
+    rw [← point_par_nor n e z, ← z1, show e.nor n z = 0 by linarith only [z3, z4]]
 
 /-- **Clearance of the lens exchange in the proof of Lemma 7.2.** Before the exchange the main
 guide `fm` is `C` on the exterior band `-8 < x < 0`, and the auxiliary guide `fx` has the word
@@ -563,7 +567,7 @@ theorem lensExchange_clearance {ι : Type*} {n : ℝ} (e : SquareEdge) {A B C : 
   have hmarkle : angularConstant * min n (edgeMarkDist n e y) ≤ edgeMarkDist n e y := by
     have : min n (edgeMarkDist n e y) ≤ edgeMarkDist n e y := min_le_right _ _
     have h0 : 0 ≤ edgeMarkDist n e y := le_min dist_nonneg dist_nonneg
-    unfold angularConstant at *; nlinarith [min_le_right n (edgeMarkDist n e y)]
+    unfold angularConstant at *; nlinarith only [min_le_right n (edgeMarkDist n e y), this, h0]
   rcases frontier_edgeLens_subset hz with rfl | rfl | ⟨z1, z2, hzγ⟩
   · exact hmarkle.trans (min_le_left _ _)
   · exact hmarkle.trans (min_le_right _ _)
@@ -573,7 +577,7 @@ theorem lensExchange_clearance {ι : Type*} {n : ℝ} (e : SquareEdge) {A B C : 
     refine le_of_not_gt fun hlt => ?_
     set mz := min (e.par z) (n - e.par z)
     have hwz : bandWidth n (e.par z) = mz / 1000 := rfl
-    have hmz : 0 < mz := lt_min z1 (by linarith)
+    have hmz : 0 < mz := lt_min z1 (by linarith only [z2])
     have hmarkz : edgeMarkDist n e z ≤ mz := by
       refine edgeMarkDist_le_of_mem_closedEdgeBand (α := -7) (β := -7 / 2) (by norm_num)
         (by norm_num) ⟨z1.le, z2.le, ?_, ?_⟩ <;> rcases hzγ with h | h <;> rw [h] <;> nlinarith
@@ -581,7 +585,8 @@ theorem lensExchange_clearance {ι : Type*} {n : ℝ} (e : SquareEdge) {A B C : 
     have hdist : dist y z < mz / 2000 := by
       have h1 : dist y z < angularConstant * edgeMarkDist n e y :=
         hlt.trans_le (mul_le_mul_of_nonneg_left (min_le_right _ _) ha0.le)
-      unfold angularConstant at h1; nlinarith [dist_nonneg (x := y) (y := z)]
+      unfold angularConstant at h1; nlinarith only [dist_nonneg (x := y) (y := z), hmarkle, hlt,
+          hmarkz, htri, h1]
     have hss := e.abs_par_sub_le n y z
     have hdd := e.abs_nor_sub_le n y z
     have hws := (abs_bandWidth_sub_le n (e.par y) (e.par z)).trans
@@ -590,8 +595,10 @@ theorem lensExchange_clearance {ι : Type*} {n : ℝ} (e : SquareEdge) {A B C : 
     have := min_le_left (e.par z) (n - e.par z)
     have := min_le_right (e.par z) (n - e.par z)
     apply hyN
-    refine ⟨by linarith, by linarith, ?_, ?_⟩ <;> rcases hzγ with h | h <;> rw [hwz] at h <;>
-      rw [hwz] at hws <;> nlinarith
+    refine ⟨by linarith, by
+        linarith only [wz, hwz, hdist, hss,
+          this], ?_, ?_⟩ <;> rcases hzγ with h | h <;> rw [hwz] at h <;>
+      rw [hwz] at hws <;> nlinarith only [wz, hwz, hdist, hdd, hws, h]
   · -- `y` lies in one of the two closed auxiliary bands
     have hzC : z ∈ closedEdgeBand n e (-7) (-7) ∨ z ∈ closedEdgeBand n e (-7 / 2) (-7 / 2) := by
       rcases hzγ with h | h
@@ -602,10 +609,10 @@ theorem lensExchange_clearance {ι : Type*} {n : ℝ} (e : SquareEdge) {A B C : 
     · have hzY := mem_edgeBand_of_dist_lt_markDist (α' := -13 / 2) (β' := -7 / 2)
         (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hy hlt
       rcases hzC with ⟨-, -, h1, h2⟩ | ⟨-, -, h1, h2⟩ <;> obtain ⟨-, -, h3, h4⟩ := hzY <;>
-        nlinarith
+        nlinarith only [wz, h2, h3, h1, h4]
     · have hzY := mem_edgeBand_of_dist_lt_markDist (α' := -7 / 2) (β' := -1 / 2)
         (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) hy hlt
       rcases hzC with ⟨-, -, h1, h2⟩ | ⟨-, -, h1, h2⟩ <;> obtain ⟨-, -, h3, h4⟩ := hzY <;>
-        nlinarith
+        nlinarith only [wz, h2, h3]
 
 end TNLean.PEPS.Approximation

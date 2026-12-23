@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
@@ -168,7 +169,9 @@ private lemma trivial_word_window_of_lt_three_w
   · rw [Submodule.isCloseTo_iff]
     intro v hv; rw [Submodule.starProjection_eq_self_iff.mpr hv]
     nlinarith only [sq_nonneg ‖v‖]
-  · rw [hbot, Submodule.isCloseTo_iff]; intro v hv; rw [Submodule.mem_bot] at hv; simp [hv]
+  · rw [hbot, Submodule.isCloseTo_iff]; intro v hv; rw [Submodule.mem_bot] at hv; simp only
+      [one_div, hv, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
+      Submodule.starProjection_bot, zero_apply, Std.le_refl]
   · intro pow Ssub _ _ _ grow
     refine ⟨?_, ?_⟩
     · let f : (Fin pow → Fin n) → Submodule ℂ (EuclideanSpace ℂ mid) := fun u ↦
@@ -183,7 +186,8 @@ private lemma trivial_word_window_of_lt_three_w
               smul_eq_mul]
     · change Submodule.IsCloseTo _ _ (Submodule.map Tm.toLinearEquiv.toLinearMap ⊥)
       rw [Submodule.map_bot, Submodule.isCloseTo_iff]
-      intro v hv; rw [Submodule.mem_bot] at hv; simp [hv]
+      intro v hv; rw [Submodule.mem_bot] at hv; simp only [hv, norm_zero, ne_eq,
+          OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, map_zero, Std.le_refl]
 
 /-- Per-cutoff (`0 ≤ η ≤ η_max`) tightened `1 / 10000` window bracketing, strict contraction
 `D_single⁶ Δ < 10⁻⁵`, and multi-round word-power viability improvement from a common degree-`ℓ²`
@@ -286,10 +290,11 @@ theorem soft_ld_tree_window_closeness_and_viability
         simpa [sub_add_cancel] using norm_add_le (Gsoft - Ghat) Ghat |>.trans_eq (add_comm _ _)
       have hxi1 : xi ≤ 1 := min_le_left _ _
       linarith only [htri, hNorm, hError, hxi1]
-    obtain ⟨hxi_pos, hhwin, ⟨heta1_nn, hU1t, hU1T, hT1⟩, ⟨heta2_nn, hU2t, hU2T, hT2⟩,
-      hL2_nn, hL1, hL2, hP1, hP0, hsep, hend, hstrict⟩ :=
-      softLDTree_window_scalar_bounds hq hw hetaMax hE4 hmu30 hmuE hcc0 hcc4
-        heta0 hetaMax_le h3w hGnorm
+    with_reducible_and_instances
+      obtain ⟨hxi_pos, hhwin, ⟨heta1_nn, hU1t, hU1T, hT1⟩, ⟨heta2_nn, hU2t, hU2T, hT2⟩,
+        hL2_nn, hL1, hL2, hP1, hP0, hsep, hend, hstrict⟩ :=
+        softLDTree_window_scalar_bounds hq hw hetaMax hE4 hmu30 hmuE hcc0 hcc4
+          heta0 hetaMax_le h3w hGnorm
     let Bres := g ^ 2 / (100000000 * (8 * etaMax + 24))
     let T := 2 * (etaMax + 44) + 8 * Real.log (192 / Bres)
     let hwin := g ^ 2 / (50000 * (8 * eta + 24))
@@ -305,12 +310,15 @@ theorem soft_ld_tree_window_closeness_and_viability
     let L2 := (⌈(eta2 + hwin) / (2 * hwin)⌉₊ : ℝ) * (rho2 + hwin) ^ 2 / (w / 2 + hwin) ^ 2
     let c1 := mu0 + eta - w
     let c0 := mu0 + eta - 2 * w + rho1
-    obtain ⟨-, -, hR1, -⟩ := hwindows eta1 T hwin (w / 2) heta1_nn hhwin (by positivity)
-      hU1t hU1T hT1
-    obtain ⟨-, -, -, hR2⟩ := hwindows eta2 T hwin (w / 2) heta2_nn hhwin (by positivity)
-      hU2t hU2T hT2
-    obtain ⟨hHi_raw, hLo_raw⟩ := soft_low_density_window_closeness hG hGhat bH aH E mu0 eta w
-      rho1 xi L1 L2 hxi_pos hw hL2_nn hError hR1 hR2
+    with_reducible_and_instances
+      obtain ⟨-, -, hR1, -⟩ := hwindows eta1 T hwin (w / 2) heta1_nn hhwin (by positivity)
+        hU1t hU1T hT1
+    with_reducible_and_instances
+      obtain ⟨-, -, -, hR2⟩ := hwindows eta2 T hwin (w / 2) heta2_nn hhwin (by positivity)
+        hU2t hU2T hT2
+    with_reducible_and_instances
+      obtain ⟨hHi_raw, hLo_raw⟩ := soft_low_density_window_closeness hG hGhat bH aH E mu0 eta w
+        rho1 xi L1 L2 hxi_pos hw hL2_nn hError hR1 hR2
     change L1 ≤ 1 / 50000 at hL1
     change L2 ≤ 1 / 50000 at hL2
     change softWindowPerturbationLoss ‖Gsoft‖ xi w (mu0 + eta - w) ≤ 1 / 50000 at hP1
@@ -320,11 +328,17 @@ theorem soft_ld_tree_window_closeness_and_viability
       Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues c0,
       (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((c1 - c0) / (Msoft + xi - c0)))) ^ 2,
       sq_nonneg _, Submodule.spectralSpanLE_mono_cutoff _ _ hsep.le,
-      by rw [← hraw_eq eta]; exact hHi_raw.of_le (by linarith only [hL2, hP1]),
-      by rw [← hraw_eq (eta - 3 * w)]; exact hLo_raw.of_le (by linarith only [hL1, hP0]),
-      hstrict,
-      soft_low_density_chebyshev_word_power_viability split Ghat hGhat W hpoly c0 c1
-        (Msoft + xi) hsep hend hNorm⟩
+      by
+        rw [← hraw_eq eta]
+        exact hHi_raw.of_le ((mul_le_mul_of_nonneg_left (add_le_add hL2 hP1) two_pos.le).trans
+          (by norm_num)),
+      by
+        rw [← hraw_eq (eta - 3 * w)]
+        exact hLo_raw.of_le ((mul_le_mul_of_nonneg_left (add_le_add hP0 hL1) two_pos.le).trans
+          (by norm_num)),
+      hstrict, ?_⟩
+    exact soft_low_density_chebyshev_word_power_viability split Ghat hGhat W hpoly c0 c1
+      (Msoft + xi) hsep hend hNorm
   · push Not at h3w
     exact trivial_word_window_of_lt_three_w (Dsingle := Dsingle) hRaw h3w Tm W
 
@@ -395,9 +409,10 @@ theorem exists_long_interval_fourthOrder_soft_ld_word_family
     have hpc : p0 ≤ a + ell := hpc0.trans_eq haEnd.symm
     have hcd : a + ell ≤ b + ell + 1 := by omega
     have hdr : b + ell + 1 ≤ r0 := hbEnd.trans_le hrd0
-    obtain ⟨e, x, E, hx, hxe, he, hE0, hE4, hground, bH, aH, hEigH, Acore, C, hrest⟩ :=
-      exists_soft_low_density_polynomial_core q ell m k t xi hq hell1 (by decide) hk1 hscale
-        hxi_pos N a b hab hb Φ h0 h1
+    with_reducible_and_instances
+      obtain ⟨e, x, E, hx, hxe, he, hE0, hE4, hground, bH, aH, hEigH, Acore, C, hrest⟩ :=
+        exists_soft_low_density_polynomial_core q ell m k t xi hq hell1 (by decide) hk1 hscale
+          hxi_pos N a b hab hb Φ h0 h1
     obtain ⟨n0, W0, hn0, hW0bond, hcenter0⟩ := hrest
     obtain ⟨n, W, hn, hWbond_max, hTransfer⟩ := exists_common_collar_mpo_tensor_family
       (L := N + 1) (q := q) (c := a + ell) (d := b + ell + 1)
@@ -420,8 +435,9 @@ theorem exists_long_interval_fourthOrder_soft_ld_word_family
     intro Sbulk cuts A crossings Y
     -- Identify shifted Hamiltonian spectral spans with raw Hamiltonian spectral spans.
     let Hshift := Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1
-    have hHshift : Hshift.IsHermitian :=
-      hRaw.sub (Matrix.isHermitian_one.smul (by simp [isSelfAdjoint_iff]))
+    with_reducible_and_instances
+      have hHshift : Hshift.IsHermitian :=
+        hRaw.sub (Matrix.isHermitian_one.smul (by simp [isSelfAdjoint_iff]))
     obtain ⟨z0, hz0, hHz0, hHmin⟩ := hground
     have hraw_eq (u : ℝ) : Submodule.spectralSpanLE bH aH (E + u) =
         Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
@@ -435,7 +451,10 @@ theorem exists_long_interval_fourthOrder_soft_ld_word_family
         calc crossings.card
             ≤ ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ).card :=
               Finset.card_le_card_of_injOn (fun i : Fin N ↦ i.val + 1)
-                (fun i hi ↦ by simpa [crossings] using hi)
+                (fun i hi ↦ by simpa only [Finset.coe_insert, Finset.coe_singleton,
+                    Set.mem_insert_iff, Nat.add_right_cancel_iff, Set.mem_singleton_iff,
+                    Nat.add_one_sub_one, Finset.mem_insert, Finset.mem_singleton, Finset.coe_filter,
+                    Finset.mem_univ, true_and, Set.mem_ofPred_eq, crossings] using hi)
                 (fun i _ j _ hij ↦ Fin.ext (by simpa using hij))
           _ ≤ 4 := Finset.card_le_four
       exact_mod_cast hc
@@ -452,11 +471,12 @@ theorem exists_long_interval_fourthOrder_soft_ld_word_family
           (ManyBody.placeAlong (X := fun _ ↦ Fin q) eK.toEquiv.toEmbedding
             (MPOTensor.traceChainOperator Acore
               (∑ j : Fin (m + 1), (Real.exp ((pc 2 - e 2) / t) : ℂ) ^ j.val • C j)))
-    refine ⟨Ghat, hGhat, hError, hNorm, hNorm.trans hMxi, fun eta heta0 hetaMax_le ↦
-      soft_ld_tree_window_closeness_and_viability hq hw hetaMax hRaw hraw_eq hE4 hmu30 hmuE
-        (Nat.cast_nonneg _) hCc4 hG hGhat W hError hNorm (fun Q hQ ↦
-          let ⟨M0, hM0⟩ := hpoly0 Q hQ
-          let ⟨M, hmat, _⟩ := hTransfer (Polynomial.aeval Ghat Q) ⟨M0, hM0⟩
-          ⟨M, hmat⟩) hwindows heta0 hetaMax_le⟩
+    refine ⟨Ghat, hGhat, hError, hNorm, hNorm.trans hMxi, ?_⟩
+    intro eta heta0 hetaMax_le
+    have hwindow := soft_ld_tree_window_closeness_and_viability hq hw hetaMax hRaw hraw_eq hE4
+      hmu30 hmuE (Nat.cast_nonneg _) hCc4 hG hGhat W hError hNorm (fun Q hQ ↦
+        (hTransfer (Polynomial.aeval Ghat Q) (hpoly0 Q hQ)).imp fun _ h ↦ h.1)
+      hwindows heta0 hetaMax_le
+    exact hwindow
 
 end TNLean.MPS.AreaLaw.ALVV

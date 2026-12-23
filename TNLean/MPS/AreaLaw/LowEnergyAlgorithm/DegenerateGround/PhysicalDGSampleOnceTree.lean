@@ -358,17 +358,18 @@ theorem prod_binary_failure_physical_dg_sampleOnce_step
   have hTdim' : Module.finrank ℂ (T.map split.toLinearEquiv.toLinearMap) ≤ r := by
     rwa [LinearEquiv.finrank_map_eq]
   have hN' : Fintype.card (Fin N) ≤ D := by simpa only [Fintype.card_fin] using hN
-  exact Entropy.prod_binary_failure_canonicalRegionalMergePrime_half_scale
-    (interval L p mid) (interval L mid endR) (ManyBody.disjoint_interval_interval p mid endR)
-    e G (T.map split.toLinearEquiv.toLinearMap) (Uref.map split.toLinearEquiv.toLinearMap) F
-    hDelta0 hF C (subregionCut_interval_mono L p _) hxi (mul_nonneg (by norm_num) htau0)
-    ((Submodule.isCloseTo_map_iff split).mpr hTU) ((Submodule.isCloseTo_map_iff split).mpr hUT)
-    (fun t ht j hj ↦ schmidtRank_cutEnvVector_region_eq_interval hDref hUref
-      (ManyBody.interval_union_interval hpm hmr) ht j hj)
-    (((Submodule.isCloseTo_map_iff split).mpr hGT).of_le htauSmall)
-    (((Submodule.isCloseTo_map_iff split).mpr hTG).of_le htauSmall)
-    μ ν hD hr hbeta hbeta1 hTdim' V1 V2 hV1Meas hV2Meas hp1 hp2
-    hsEq hkEq hN' hDelta htauRef hbudget hdim1 hdim2
+  with_reducible_and_instances
+    exact Entropy.prod_binary_failure_canonicalRegionalMergePrime_half_scale
+      (interval L p mid) (interval L mid endR) (ManyBody.disjoint_interval_interval p mid endR)
+      e G (T.map split.toLinearEquiv.toLinearMap) (Uref.map split.toLinearEquiv.toLinearMap) F
+      hDelta0 hF C (subregionCut_interval_mono L p _) hxi (mul_nonneg (by norm_num) htau0)
+      ((Submodule.isCloseTo_map_iff split).mpr hTU) ((Submodule.isCloseTo_map_iff split).mpr hUT)
+      (fun t ht j hj ↦ schmidtRank_cutEnvVector_region_eq_interval hDref hUref
+        (ManyBody.interval_union_interval hpm hmr) ht j hj)
+      (((Submodule.isCloseTo_map_iff split).mpr hGT).of_le htauSmall)
+      (((Submodule.isCloseTo_map_iff split).mpr hTG).of_le htauSmall)
+      μ ν hD hr hbeta hbeta1 hTdim' V1 V2 hV1Meas hV2Meas hp1 hp2
+      hsEq hkEq hN' hDelta htauRef hbudget hdim1 hdim2
 
 end RegionalMergePrimeStep
 
@@ -850,8 +851,9 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz :
   refine ⟨Ctail, C, Ktree, Kfinal, hCtail, hC, hKtree, hKfinal, ?_⟩
   intro L q Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap beta hbeta hbeta1
     G rG g m w v ell D s k M a tau
-  obtain ⟨hSc, Btree, hBtree, hlogBtree, _, _, _, hxiMax, hwidth, N, F, hN, hxiAll⟩ :=
-    htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap beta hbeta hbeta1
+  with_reducible_and_instances
+    obtain ⟨hSc, Btree, hBtree, hlogBtree, _, _, _, hxiMax, hwidth, N, F, hN, hxiAll⟩ :=
+      htree L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap beta hbeta hbeta1
   have hD4 : 4 ≤ D := by with_reducible exact hSc.2.1
   have ha : 0 < a := by with_reducible exact hSc.2.2.2.2.2.2.1
   with_reducible refine ⟨⟨hSc.1, hD4, hSc.2.2.1, hSc.2.2.2.2.1, hSc.2.2.2.2.2.1⟩,

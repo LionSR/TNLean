@@ -442,10 +442,11 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
     simp only [a, ScannerExponents.a, ← hyp.K_eq]
   have hasmall' : (W / (S.K : ℝ)) * (S.r₀ : ℝ) ^ 2 ≤ c := by
     simpa only [ScannerExponents.a, ← hyp.K_eq] using hasmall
-  obtain ⟨hroughCap, heCap, b, rem, ρD, ρE, CbAux, cRU, cR, Ci,
-      hCbAux, hcRU, hcR, hCi, hb, hblog, hrem, hremLimit,
-      hρD, hρDLimit, hρE, hρELimit, hRULimit, hRLimit, hselect⟩ :=
-    hweights W hW hasmall'
+  with_reducible_and_instances
+    obtain ⟨hroughCap, heCap, b, rem, ρD, ρE, CbAux, cRU, cR, Ci,
+        hCbAux, hcRU, hcR, hCi, hb, hblog, hrem, hremLimit,
+        hρD, hρDLimit, hρE, hρELimit, hRULimit, hRLimit, hselect⟩ :=
+      hweights W hW hasmall'
   obtain ⟨hBnorm, hnorm⟩ := hnorm Λ T hT S hyp.graph_eq hyp.depth_eq hyp.anchor_mem
     hm hM (by omega) (X.L S.n) (by omega) hyp.r₀_eq (by omega) hDpos hDm hKL
     hyp.rows_le hyp.clearance

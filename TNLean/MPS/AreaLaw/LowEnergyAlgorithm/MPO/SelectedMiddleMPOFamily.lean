@@ -75,7 +75,8 @@ private theorem submatrix_placeAlong_trans_equiv
   · have hρ := h (ρ v) (fun u hu ↦ hv u (ρ.injective (by simpa using hu)))
     simpa using hρ
   · exact h (ρ.symm v) (fun u hu ↦ hv u (by simp [hu]))
-  · congr 1 <;> funext u <;> simp
+  · congr 1 <;> funext u <;> simp only [Function.Embedding.trans_apply, Function.Embedding.coeFn_mk,
+      Function.comp_apply, Equiv.symm_apply_apply]
 
 /-- Relabelling sites along an equivalence transports operator support to the
 preimage finset. Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7,
@@ -245,9 +246,9 @@ private theorem sum_collarBlock {N L q : ℕ} (a : ℕ)
         else 0) =
         if collarRestrict (L := L) a σ = η then Ψ σ τ else 0 := by
     by_cases hη : collarRestrict (L := L) a σ = η
-    · simp [hη]
-    · simp [hη]
-  simp [hinner]
+    · simp only [hη, ↓reduceIte, Finset.sum_ite_eq, Finset.mem_univ]
+    · simp only [hη, ↓reduceIte, Finset.sum_const_zero]
+  simp only [hinner, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
 
 /-- Every collar block is the two-sided projection `Π_η Ψ Π_θ`. Supporting ALVV,
 arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/
@@ -273,7 +274,8 @@ private theorem collarBlock_eq_mul {N L q : ℕ} (a : ℕ)
             · subst hμ
               simp [collarProj]
             · simp [collarProj, hμ, Ne.symm hμ]
-      _ = if collarRestrict (L := L) a σ = η then Ψ σ ρ else 0 := by simp
+      _ = if collarRestrict (L := L) a σ = η then Ψ σ ρ else 0 := by simp only [Finset.sum_ite_eq',
+          Finset.mem_univ, ↓reduceIte]
   calc
     collarBlock (L := L) a Ψ η θ σ τ
       = if collarRestrict (L := L) a σ = η ∧ collarRestrict (L := L) a τ = θ then
@@ -414,7 +416,7 @@ private theorem operatorSchmidtRank_cutOperator_collarBlock_left_le_one
     simp only [Matrix.kroneckerMap_apply, Matrix.single_apply, Matrix.operatorBlock]
     by_cases h : ηL = σL ∧ θL = τL
     · rcases h with ⟨rfl, rfl⟩
-      simp
+      simp only [and_self, ↓reduceIte, one_mul]
     · rw [ite_eq_right h, zero_mul]
       let σ : Fin N → Fin q := (ManyBody.cutEquiv (fun _ ↦ Fin q) S).symm (σL, σR)
       let τ : Fin N → Fin q := (ManyBody.cutEquiv (fun _ ↦ Fin q) S).symm (τL, τR)
@@ -460,7 +462,7 @@ private theorem operatorSchmidtRank_cutOperator_collarBlock_right_le_one
     simp only [Matrix.kroneckerMap_apply, Matrix.single_apply, Lblk, Matrix.of_apply]
     by_cases h : ηR = σR ∧ θR = τR
     · rcases h with ⟨rfl, rfl⟩
-      simp
+      simp only [and_self, ↓reduceIte, mul_one]
     · rw [ite_eq_right h, mul_zero]
       let σ : Fin N → Fin q := (ManyBody.cutEquiv (fun _ ↦ Fin q) S).symm (σL, σR)
       let τ : Fin N → Fin q := (ManyBody.cutEquiv (fun _ ↦ Fin q) S).symm (τL, τR)
@@ -738,9 +740,10 @@ theorem exists_common_physical_twoMarkerCoefficient_mpo_family
       (Matrix.single
         (fun _ : Fin 1 ↦ (finProdFinEquiv.symm t).1)
         (fun _ : Fin 1 ↦ (finProdFinEquiv.symm t).2) (1 : ℂ))
-  obtain ⟨eL, eR, A, KL, KR, _heL, _heR, hA, hKL, hKR, hNL, hNR, hphysical⟩ :=
-    exists_physical_twoMarkerCoefficient_prescribed_middle_decomposition
-      WL WR hleft hright hab hb p s Mphys z k i j
+  with_reducible_and_instances
+    obtain ⟨eL, eR, A, KL, KR, _heL, _heR, hA, hKL, hKR, hNL, hNR, hphysical⟩ :=
+      exists_physical_twoMarkerCoefficient_prescribed_middle_decomposition
+        WL WR hleft hright hab hb p s Mphys z k i j
   let eConf : (Mid → Fin q) ≃ (Fin Nnat → Fin q) :=
     Equiv.arrowCongr eM.symm (Equiv.refl (Fin q))
   let natPull := Matrix.reindexAlgEquiv ℂ ℂ eConf

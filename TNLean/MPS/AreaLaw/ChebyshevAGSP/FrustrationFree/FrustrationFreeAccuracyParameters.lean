@@ -62,8 +62,8 @@ theorem aklvFrustrationFreeIncrement_bounds {g rho : ℝ} (hg : 0 < g) (hg1 : g 
     one_le_rpow ((one_le_div hg).mpr (hg1.trans (one_le_pow₀ hz))) (by norm_num)
   have hm : 6 * r ≤ (aklvFrustrationFreeIncrement g rho : ℝ) := Nat.le_ceil _
   have hm' : (aklvFrustrationFreeIncrement g rho : ℝ) < 6 * r + 1 :=
-    Nat.ceil_lt_add_one (by linarith)
-  refine ⟨hr1, hr3, hm, by linarith, ?_⟩
+    Nat.ceil_lt_add_one (by linarith only [hr1])
+  refine ⟨hr1, hr3, hm, by linarith only [hr1, hm'], ?_⟩
   have hzg : 0 ≤ z / g := by positivity
   apply le_of_pow_le_pow_left₀ (by norm_num : (3 : ℕ) ≠ 0) hzg
   rw [hr3, div_pow, div_le_div_iff₀ hg (by positivity)]
@@ -91,7 +91,7 @@ theorem aklvFrustrationFree_shrink_le {g rho : ℝ} (hg : 0 < g)
   have hw : 0 ≤ w := by positivity
   have hcut : 2 * (1024 / g) + (s : ℝ) ≤ 2049 * s := by
     have : 2 * (1024 / g) = 2048 * (1 / g) := by ring
-    linarith
+    linarith only [hgap, this]
   have hsquare : z ^ 2 ≤ (2 * (s : ℝ) ^ 2) ^ 2 * w := by
     dsimp only [w]
     rw [mul_div_assoc', le_div_iff₀ hden]
@@ -108,7 +108,7 @@ theorem aklvFrustrationFree_shrink_le {g rho : ℝ} (hg : 0 < g)
   calc
     2 * exp (-2 * ((s ^ 2 : ℕ) : ℝ) * sqrt w) ≤ 2 * exp (-z) := by
       apply mul_le_mul_of_nonneg_left (exp_le_exp.mpr _) (by norm_num)
-      linarith
+      linarith only [hX]
     _ = rho / 64 := by rw [hexp]; ring
 
 /-- The common rank budget has logarithm at most a universal multiple of
@@ -141,11 +141,11 @@ theorem aklvFrustrationFreeRankBound_log_le {q : ℕ} (hq : 2 ≤ q) {g rho : �
   have hz : 1 ≤ z := (aklvAccuracyLog_bounds hrho hrho1).1
   have hlogq : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast (show 1 ≤ q by omega))
   have hlogg : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).mpr hg1)
-  have hu : 1 ≤ u := by dsimp only [u]; linarith
-  have hlogz : 0 ≤ log (z + 1) := log_nonneg (by linarith)
-  have hV : 0 ≤ V := by dsimp only [V]; linarith
+  have hu : 1 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg]
+  have hlogz : 0 ≤ log (z + 1) := log_nonneg (by linarith only [hz])
+  have hV : 0 ≤ V := by dsimp only [V]; linarith only [hlogq, hlogg, hlogz]
   have hrV : 0 ≤ r * V := by positivity
-  have hm1 : 1 ≤ m := by exact_mod_cast (show (1 : ℝ) ≤ m by linarith)
+  have hm1 : 1 ≤ m := by exact_mod_cast (show (1 : ℝ) ≤ m by linarith only [hr1, hm6])
   have hspos : 0 < s := by dsimp only [s]; omega
   have hD0 : 0 ≤ log (D0 : ℝ) := log_natCast_nonneg D0
   have hD0R : 0 ≤ R / g * u ^ 3 := hD0.trans hlogD0
@@ -166,20 +166,20 @@ theorem aklvFrustrationFreeRankBound_log_le {q : ℕ} (hq : 2 ≤ q) {g rho : �
     · have hell : s ^ 2 ≤ 66 * m ^ 2 := h66 m (by dsimp only [s]; omega)
       have hz' : 1 ≤ 7 * z / g := by
         rw [le_div_iff₀ hg]
-        linarith
+        linarith only [hg1, hz]
       have hmz : (m : ℝ) ≤ 7 * z / g + 1 := by
         have h7 : 7 * r ≤ 7 * z / g := by
           rw [mul_div_assoc]
           exact mul_le_mul_of_nonneg_left hrz (by norm_num)
-        linarith
+        linarith only [hm7, h7]
       have hcost := aklv_log_rank_le_accuracy_cost hq hm1
         (show m ≤ s by dsimp only [s]; omega) hell hz' hmz
       rw [hform] at hcost
-      have hz1 : 0 < z + 1 := by linarith
+      have hz1 : 0 < z + 1 := by linarith only [hz]
       have hzg : 7 * z / g + 1 ≤ 7 * (z + 1) * (1 / g) := by
         rw [show 7 * (z + 1) * (1 / g) = 7 * z / g + 7 / g by ring]
-        have : 1 ≤ 7 / g := by rw [le_div_iff₀ hg]; linarith
-        linarith
+        have : 1 ≤ 7 / g := by rw [le_div_iff₀ hg]; linarith only [hg1]
+        linarith only [this]
       have hlogz' : log (7 * z / g + 1) ≤ log 7 + log (z + 1) + log (1 / g) := by
         have h := log_le_log (by positivity) hzg
         rwa [log_mul (by positivity) (by positivity),
@@ -191,29 +191,30 @@ theorem aklvFrustrationFreeRankBound_log_le {q : ℕ} (hq : 2 ≤ q) {g rho : �
           rw [show (7 : ℝ) = 7 / 8 * 2 ^ 3 by norm_num, log_mul (by norm_num) (by norm_num),
             log_pow]
           norm_num
-        linarith
+        linarith only [h2, h78, hid]
       have hbase : 1 + log (q : ℝ) + log (7 * z / g + 1) ≤ 3 * V := by
         dsimp only [V, u]
-        linarith
-      have hlog' : 0 ≤ log (7 * z / g + 1) := log_nonneg (by linarith)
+        linarith only [hlogq, hlogg, hlogz, hlogz', hlog7]
+      have hlog' : 0 ≤ log (7 * z / g + 1) := log_nonneg (by linarith only [hr1, hm6, hmz])
       have hprod : (m : ℝ) * (1 + log (q : ℝ) + log (7 * z / g + 1)) ≤ (7 * r) * (3 * V) :=
-        mul_le_mul hm7 hbase (by linarith) (by linarith)
+        mul_le_mul hm7 hbase (by linarith only [hlogq, hlog']) (by linarith only [hr1])
       linarith only [hcost, hprod, hD0]
   have hboundary : ((s - s / 2 : ℕ) : ℝ) * log (q : ℝ) ≤
       W * (u ^ 3 / g) + 8400000 * (r * V) := by
     have hS : ((s - s / 2 : ℕ) : ℝ) ≤ (s0 : ℝ) + 2 * (m : ℝ) := by
       have h : s - s / 2 ≤ s0 + 2 * m := Nat.sub_le _ _
       exact_mod_cast h
-    have hlogqu : log (q : ℝ) ≤ u := by dsimp only [u]; linarith
+    have hlogqu : log (q : ℝ) ≤ u := by dsimp only [u]; linarith only [hlogg]
     have hfirst : (s0 : ℝ) * log (q : ℝ) ≤ W * (u ^ 3 / g) := by
       calc
         (s0 : ℝ) * log (q : ℝ) ≤ (W / g * u ^ 2) * u :=
           mul_le_mul hs0W hlogqu hlogq (by positivity)
         _ = W * (u ^ 3 / g) := by ring
     have hsecond : 2 * (m : ℝ) * log (q : ℝ) ≤ 14 * (r * V) := by
-      have huV : log (q : ℝ) ≤ V := by dsimp only [V]; linarith
-      have h := mul_le_mul (show 2 * (m : ℝ) ≤ 14 * r by linarith) huV hlogq (by positivity)
-      linarith
+      have huV : log (q : ℝ) ≤ V := by dsimp only [V]; linarith only [hlogg, hlogz]
+      have h := mul_le_mul (show 2 * (m : ℝ) ≤ 14 * r by
+          linarith only [hm7]) huV hlogq (by positivity)
+      linarith only [h]
     linarith only [mul_le_mul_of_nonneg_right hS hlogq, hfirst, hsecond, hrV]
   have hD1 : 0 < (D1 : ℝ) := by dsimp only [D1]; positivity
   have hD0pos : 0 < (D0 : ℝ) := by dsimp only [D0]; positivity
