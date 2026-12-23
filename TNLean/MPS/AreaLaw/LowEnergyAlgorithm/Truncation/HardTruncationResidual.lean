@@ -430,7 +430,7 @@ theorem exists_regional_ground_energy_bound {L q l r : ℕ}
           inner_re_symm (𝕜 := ℂ) _ _
         _ ≤ _ := hraw
     rw [hmin] at hrawLeft
-    nlinarith only [hquadratic, hrawLeft, mul_le_mul_of_nonneg_right hE2 (sq_nonneg ‖g‖)]
+    linarith only [mul_le_mul_of_nonneg_right hE2 (sq_nonneg ‖g‖), hE2, hquadratic, hrawLeft]
   refine ⟨hC, hnorm, hbase, ?_⟩
   intro δ U hδ0 hsmall hclose
   have hfinal : ∀ v ∈ G.map U.starProjection.toLinearMap,

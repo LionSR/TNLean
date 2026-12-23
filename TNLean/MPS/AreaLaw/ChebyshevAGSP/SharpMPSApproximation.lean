@@ -162,7 +162,7 @@ theorem exists_aklv_fixed_gap_physical_sequential_mps_approximation :
       have hL : (0 : ℝ) ≤ L := Nat.cast_nonneg _
       nlinarith only [hepsilon, hepsilon1])).1.trans' (by norm_num)
   have hcoef : 0 ≤ 11 * C := by positivity
-  refine ⟨hlog.trans ?_, hnonzero, hnorm, hmps, herror⟩
+  with_reducible_and_instances refine ⟨hlog.trans ?_, hnonzero, hnorm, hmps, herror⟩
   calc
     11 * C * (u ^ 3 / g) * z ≤ 11 * C * (C₀ * Real.log (q : ℝ) ^ 3 / g) * z :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcubic hcoef) hz

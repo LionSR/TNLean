@@ -177,7 +177,7 @@ private theorem left_changes_subset_exchangeRegion (a w : ℕ) (hw : 1 ≤ w)
   rw [h6] at hl
   rw [h4] at hu
   simp only [exchangeRegion, Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor <;> linarith
+  constructor <;> linarith only [hw0, hl, hu]
 
 /-- Only the two left auxiliary intervals can change the main ownership in the exchange. -/
 private theorem main₄_owner_normal_form (own : Fin L → Party) (A B C : Party) (a w : ℕ)

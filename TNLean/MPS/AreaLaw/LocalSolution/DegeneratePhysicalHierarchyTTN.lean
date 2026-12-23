@@ -196,8 +196,9 @@ theorem isGapped_quadratic_gap_le {H : Matrix α α ℂ} (hH : H.IsHermitian) {E
   rw [Submodule.toEuclideanLin_starProjectionMatrix,
     show (⟪v, (K.starProjection : _ →ₗ[ℂ] _) v⟫_ℂ).re = ‖K.starProjection v‖ ^ 2 by
       simpa [inner_self_eq_norm_sq_to_K, ← Complex.ofReal_pow] using congrArg Complex.re h1.symm]
-  exact ManyBody.groundSpace_gap_le_of_eigenvalues hH
-    ((ManyBody.isGapped_iff_eigenvalues hH).mp hgap).2 v
+  with_reducible_and_instances
+    exact ManyBody.groundSpace_gap_le_of_eigenvalues hH
+      ((ManyBody.isGapped_iff_eigenvalues hH).mp hgap).2 v
 
 /-- **Rank-`n` operator gap inequality:** `H - E₀ I ≥ Δ (I - P₀)`.
 Hastings, arXiv:cond-mat/0508554v3, lines 359–387. -/
