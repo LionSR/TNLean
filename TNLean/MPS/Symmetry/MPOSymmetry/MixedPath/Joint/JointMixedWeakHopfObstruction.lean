@@ -52,22 +52,6 @@ attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 namespace JointMixedFusionData
 variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ} (D : JointMixedFusionData r s d₀ d₁ D₀ D₁)
 
-private theorem sum_finProd {m n : ℕ} (f : Fin (m * n) → ℂ) :
-    ∑ j, f j = ∑ k : Fin n, ∑ α : Fin m, f (finProdFinEquiv (α, k)) := by
-  rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
-
-/-- The trace of `(A B)ᴴ (A B')` written in entries, for `A p μ = w μ p`, `B = v`, `B' = v'`. -/
-private theorem sum_star_sum_mul_sum {P Q ι : Type*} [Fintype P] [Fintype Q] [Fintype ι]
-    (w : ι → P → ℂ) (v v' : ι → Q → ℂ) :
-    (∑ p, ∑ q, star (∑ μ, w μ p * v μ q) * ∑ ν, w ν p * v' ν q) =
-      ∑ μ, ∑ ν, (∑ p, star (w μ p) * w ν p) * ∑ q, v' ν q * star (v μ q) := by
-  let A : Matrix P ι ℂ := fun p μ ↦ w μ p
-  calc _ = ((A * Matrix.of v)ᴴ * (A * Matrix.of v')).trace := Finset.sum_comm
-    _ = (Aᴴ * A * (Matrix.of v' * (Matrix.of v)ᴴ)).trace := by
-      rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, Matrix.trace_mul_comm]
-      simp only [Matrix.mul_assoc]
-    _ = _ := rfl
-
 private def finSuccFunEquiv (α : Type*) (m : ℕ) : α × (Fin m → α) ≃ (Fin (m + 1) → α) where
   toFun p := Fin.cases p.1 p.2
   invFun w := (w 0, w ∘ Fin.succ)
@@ -239,11 +223,12 @@ theorem sum_M_eq_bondDim_of_isJointWordRowIsometry (hw1 : D.w = fun _ ↦ 1)
         ∑ μ : Fin (D.M a x y), ∑ ν : Fin (D.M a x y),
           (D.VA₀ a x y ν * D.WA₀ a x y μ) r' r' * (D.VA₁ a x y μ * D.WA₁ a x y ν) s' s' := by
       refine Eq.trans ?_ ((sum_star_sum_mul_sum (fun μ j ↦ D.WA₀ a x y μ j r')
-        (fun μ j ↦ D.VA₁ a x y μ s' j) (fun μ j ↦ D.VA₁ a x y μ s' j)).trans ?_)
-      · rw [sum_finProd]
+        (fun μ j ↦ D.WA₀ a x y μ j r') (fun μ j ↦ D.VA₁ a x y μ s' j)
+        (fun μ j ↦ D.VA₁ a x y μ s' j)).trans ?_)
+      · rw [sum_finProdFinEquiv]
         refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_comm.trans
           (Finset.sum_congr rfl fun α _ ↦ ?_)
-        rw [sum_finProd]
+        rw [sum_finProdFinEquiv]
         exact Finset.sum_congr rfl fun l _ ↦ Finset.sum_congr rfl fun γ _ ↦ mul_comm _ _
       · refine Finset.sum_comm.trans (Finset.sum_congr rfl fun μ _ ↦
           Finset.sum_congr rfl fun ν _ ↦ ?_)
@@ -376,11 +361,12 @@ private theorem dim_and_weighted_sum_of_col_oneSite {χA χB : ℕ} {DA DB : Fin
             (WB x y μ * VB x y ν) (finProdFinEquiv (α, l)) (finProdFinEquiv (β, l')) := by
         refine Eq.trans ?_ ((sum_star_sum_mul_sum
           (fun μ (p : Fin (DA y) × Fin (χA * DA x)) ↦ WA x y μ p.2 p.1)
+          (fun μ (p : Fin (DA y) × Fin (χA * DA x)) ↦ WA x y μ p.2 p.1)
           (fun μ s' ↦ VB x y μ s' (finProdFinEquiv (α, l)))
           (fun μ s' ↦ VB x y μ s' (finProdFinEquiv (β, l')))).trans ?_)
         · rw [Fintype.sum_prod_type]
           refine Finset.sum_comm.trans (Finset.sum_congr rfl fun r' _ ↦ ?_)
-          rw [sum_finProd]
+          rw [sum_finProdFinEquiv]
           exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_comm
         · refine Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun ν _ ↦ ?_
           rw [Fintype.sum_prod_type, hIsoA, hWB, Matrix.mul_apply]

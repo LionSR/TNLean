@@ -619,29 +619,19 @@ private theorem cross_row_sum_bondDim_one {χA χB : ℕ} {DA DB : Fin s → ℕ
           VB x y' ν s'' (finProdFinEquiv (γ, l)))) =
       ∑ μ : Fin (M x y), ∑ ν : Fin (M x y'),
         (VA x y' ν * WA x y μ) r' r * (VB x y μ * WB x y' ν) s' s'' := by
-    have hfac (μ : Fin (M x y)) (ν : Fin (M x y')) :
-        (VA x y' ν * WA x y μ) r' r * (VB x y μ * WB x y' ν) s' s'' =
-        ∑ k : Fin (DA x), ∑ l : Fin (DB x), ∑ γ : Fin χB,
-          WA x y μ (finProdFinEquiv (zA, k)) r * VB x y μ s' (finProdFinEquiv (γ, l)) *
-          star (WA x y' ν (finProdFinEquiv (zA, k)) r' *
-            VB x y' ν s'' (finProdFinEquiv (γ, l))) := by
-      rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type,
-        Fintype.sum_eq_single zA fun u hu ↦ absurd (hzA u) hu,
-        Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Finset.sum_comm,
-        Finset.sum_mul]
-      refine Finset.sum_congr rfl fun _ _ ↦ ?_; rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun _ _ ↦ ?_; rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl fun _ _ ↦ by
-        simp only [hIsoA, hWB, Matrix.conjTranspose_apply, star_mul']; ring
-    simp_rw [hfac, star_sum, Finset.sum_mul, Finset.mul_sum]
-    simp_rw [Finset.sum_comm (s := Finset.univ (α := Fin χB)) (t := Finset.univ (α := Fin (M x y)))]
-    simp_rw [Finset.sum_comm (s := Finset.univ (α := Fin χB))
-      (t := Finset.univ (α := Fin (M x y')))]
-    simp_rw [Finset.sum_comm (s := Finset.univ (α := Fin (DB x)))
-      (t := Finset.univ (α := Fin (M x y)))]
-    simp_rw [Finset.sum_comm (s := Finset.univ (α := Fin (DB x)))
-      (t := Finset.univ (α := Fin (M x y')))]
-    rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+    refine Eq.trans ?_ ((sum_star_sum_mul_sum
+      (fun ν k ↦ WA x y' ν (finProdFinEquiv (zA, k)) r')
+      (fun μ k ↦ WA x y μ (finProdFinEquiv (zA, k)) r)
+      (fun ν j ↦ VB x y' ν s'' j) (fun μ j ↦ VB x y μ s' j)).trans ?_)
+    · refine Finset.sum_congr rfl fun k _ ↦ ?_
+      rw [sum_finProdFinEquiv]
+      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+    · refine Finset.sum_comm.trans (Finset.sum_congr rfl fun μ _ ↦
+        Finset.sum_congr rfl fun ν _ ↦ ?_)
+      rw [hWB]; refine congrArg (· * _) ?_
+      rw [Matrix.mul_apply, sum_finProdFinEquiv]
+      exact Finset.sum_congr rfl fun k _ ↦ by
+        rw [Fintype.sum_eq_single zA fun u hu ↦ absurd (hzA u) hu, hIsoA]; rfl
   simp_rw [hcross]; by_cases hy : y = y'
   · subst hy
     have hterm (x : Fin s) (μ ν : Fin (M x y)) :

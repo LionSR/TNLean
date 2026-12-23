@@ -548,8 +548,7 @@ private theorem left_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
   let Z₀₀ : Matrix (Fin D₀) (Fin D₀) ℂ :=
     Matrix.of fun r s => z (finSumFinEquiv (.inl r), finSumFinEquiv (.inl s))
   have hXblk₀₀ : Matrix.of (fun r s : Fin D₀ =>
-      Xblk (finSumFinEquiv (.inl r), finSumFinEquiv (.inl s))) = X := by
-    ext r s; simp [Xblk]
+      Xblk (finSumFinEquiv (.inl r), finSumFinEquiv (.inl s))) = X := by ext r s; simp [Xblk]
   have hZ00_eq1 : Z₀₀ = Y₀ * X * U₀ := by
     apply sub_eq_zero.mp
     refine eq_zero_of_inserted_pair_trace_eq_zero B₀ hB₀ 1 _ one_ne_zero fun q₁ q₂ => ?_
@@ -567,14 +566,11 @@ private theorem left_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
           (B₀ (finProdFinEquiv (a₁, b₁)) * B₀ (finProdFinEquiv (a₂, b₂)) * (Y₀ * X * U₀)) := by
       change ∑ τ, star (O₂ τ σ) * v τ = _
       rw [sum_cfg_two_eq]
-      simp only [Fintype.sum_sum_type, O₂, M, σ, mpoWithBoundary_mixedEndpointMPO_one_two_apply]
-      simp only [mixedEndpointMPOLetter_inr_fst_inl,
-        mixedEndpointMPOLetter_inr_snd_inl,
-        mixedEndpointMPOLetter_inl_inl,
-        Matrix.fromBlocks_multiply, Matrix.trace_fromBlocks, Matrix.trace_zero, zero_mul,
-        mul_zero, add_zero, star_zero, Finset.sum_const_zero]
-      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
-        Fin.sum_univ_one]
+      simp only [Fintype.sum_sum_type, O₂, M, σ, mpoWithBoundary_mixedEndpointMPO_one_two_apply,
+        mixedEndpointMPOLetter_inr_fst_inl, mixedEndpointMPOLetter_inr_snd_inl,
+        mixedEndpointMPOLetter_inl_inl, Matrix.fromBlocks_multiply, Matrix.trace_fromBlocks,
+        Matrix.trace_zero, zero_mul, mul_zero, add_zero, star_zero, Finset.sum_const_zero]
+      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fin.sum_univ_one]
       simp_rw [star_mul, v, insertedTwoSiteMap_sector00, hXblk₀₀]
       rw [sum_star_trace_eq_trace_mul_sum B₀ P₀ ((1 - γ : ℝ) : ℂ) X a₁ b₁ a₂ b₂, hstar₀, hstar₀]
       congr 1
@@ -584,12 +580,10 @@ private theorem left_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
               B₀ (finProdFinEquiv (a₂, b₂)) * Y₀ * X)) := by simp only [Matrix.mul_assoc]
         _ = Matrix.trace (B₀ (finProdFinEquiv (a₁, b₁)) * B₀ (finProdFinEquiv (a₂, b₂)) *
               (Y₀ * X * U₀)) := by
-            rw [hYU₀, Matrix.mul_one, Matrix.trace_mul_comm]
-            simp only [Matrix.mul_assoc]
+            rw [hYU₀, Matrix.mul_one, Matrix.trace_mul_comm]; simp only [Matrix.mul_assoc]
     rw [hLHS] at hσ
     have heq := mul_left_cancel₀ h1γ0 hσ
-    rw [Matrix.mul_one, Matrix.mul_sub, Matrix.trace_sub, sub_eq_zero]
-    exact heq
+    rwa [Matrix.mul_one, Matrix.mul_sub, Matrix.trace_sub, sub_eq_zero]
   have hZ00_eq2 : Z₀₀ = U₀ᴴ * X * Y₀ᴴ := by
     let j₀ : Fin D₁ := ⟨0, NeZero.pos D₁⟩
     ext l₂ k₁
@@ -607,13 +601,12 @@ private theorem left_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
     have hLHS : Matrix.toEuclideanLin O₂ᴴ v σ = (γ : ℂ) * (U₀ᴴ * X * Y₀ᴴ) l₂ k₁ := by
       change ∑ τ, star (O₂ τ σ) * v τ = _
       rw [sum_cfg_two_eq]
-      simp only [Fintype.sum_sum_type, O₂, M, σ, mpoWithBoundary_mixedEndpointMPO_one_two_apply]
-      simp only [mixedEndpointMPOLetter_inl_fst_inr, mixedEndpointMPOLetter_inr_fst_inl,
+      simp only [Fintype.sum_sum_type, O₂, M, σ, mpoWithBoundary_mixedEndpointMPO_one_two_apply,
+        mixedEndpointMPOLetter_inl_fst_inr, mixedEndpointMPOLetter_inr_fst_inl,
         mixedEndpointMPOLetter_inl_snd_inr, mixedEndpointMPOLetter_inr_snd_inl,
-        mixedEndpointMPOLetter_inl_inr,
-        mixedEndpointMPOLetter_inr_inl,
-        Matrix.fromBlocks_multiply, Matrix.trace_fromBlocks, Matrix.trace_zero, zero_mul,
-        mul_zero, add_zero, zero_add, star_zero, Finset.sum_const_zero]
+        mixedEndpointMPOLetter_inl_inr, mixedEndpointMPOLetter_inr_inl, Matrix.fromBlocks_multiply,
+        Matrix.trace_fromBlocks, Matrix.trace_zero, zero_mul, mul_zero, add_zero, zero_add,
+        star_zero, Finset.sum_const_zero]
       simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.of_apply,
         Fin.sum_univ_one]
       simp_rw [v, insertedTwoSiteMap_sector01_10, mul_ite, mul_zero]
@@ -707,8 +700,7 @@ private theorem right_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
   let Z₁₁ : Matrix (Fin D₁) (Fin D₁) ℂ :=
     Matrix.of fun r s => z (finSumFinEquiv (.inr r), finSumFinEquiv (.inr s))
   have hXblk₁₁ : Matrix.of (fun r s : Fin D₁ =>
-      Xblk (finSumFinEquiv (.inr r), finSumFinEquiv (.inr s))) = X := by
-    ext r s; simp [Xblk]
+      Xblk (finSumFinEquiv (.inr r), finSumFinEquiv (.inr s))) = X := by ext r s; simp [Xblk]
   have hZ11_eq1 : Z₁₁ = Y₁ * X * U₁ := by
     apply sub_eq_zero.mp
     refine eq_zero_of_inserted_pair_trace_eq_zero B₁ hB₁ 1 _ one_ne_zero fun q₁ q₂ => ?_
@@ -726,14 +718,11 @@ private theorem right_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
           (B₁ (finProdFinEquiv (a₁, b₁)) * B₁ (finProdFinEquiv (a₂, b₂)) * (Y₁ * X * U₁)) := by
       change ∑ τ, star (O₂ τ σ) * v τ = _
       rw [sum_cfg_two_eq]
-      simp only [Fintype.sum_sum_type, O₂, M, σ, mpoWithBoundary_mixedEndpointMPO_one_two_apply]
-      simp only [mixedEndpointMPOLetter_inl_fst_inr,
-        mixedEndpointMPOLetter_inl_snd_inr,
-        mixedEndpointMPOLetter_inr_inr,
-        Matrix.fromBlocks_multiply, Matrix.trace_fromBlocks, Matrix.trace_zero, zero_mul,
-        mul_zero, add_zero, zero_add, star_zero, Finset.sum_const_zero]
-      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply,
-        Fin.sum_univ_one]
+      simp only [Fintype.sum_sum_type, O₂, M, σ, mpoWithBoundary_mixedEndpointMPO_one_two_apply,
+        mixedEndpointMPOLetter_inl_fst_inr, mixedEndpointMPOLetter_inl_snd_inr,
+        mixedEndpointMPOLetter_inr_inr, Matrix.fromBlocks_multiply, Matrix.trace_fromBlocks,
+        Matrix.trace_zero, zero_mul, mul_zero, add_zero, zero_add, star_zero, Finset.sum_const_zero]
+      simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Fin.sum_univ_one]
       simp_rw [star_mul, v, insertedTwoSiteMap_sector11, hXblk₁₁]
       rw [sum_star_trace_eq_trace_mul_sum B₁ P₁ (γ : ℂ) X a₁ b₁ a₂ b₂, hstar₁, hstar₁]
       congr 1
@@ -743,12 +732,10 @@ private theorem right_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
               B₁ (finProdFinEquiv (a₂, b₂)) * Y₁ * X)) := by simp only [Matrix.mul_assoc]
         _ = Matrix.trace (B₁ (finProdFinEquiv (a₁, b₁)) * B₁ (finProdFinEquiv (a₂, b₂)) *
               (Y₁ * X * U₁)) := by
-            rw [hYU₁, Matrix.mul_one, Matrix.trace_mul_comm]
-            simp only [Matrix.mul_assoc]
+            rw [hYU₁, Matrix.mul_one, Matrix.trace_mul_comm]; simp only [Matrix.mul_assoc]
     rw [hLHS] at hσ
     have heq := mul_left_cancel₀ hγ0 hσ
-    rw [Matrix.mul_one, Matrix.mul_sub, Matrix.trace_sub, sub_eq_zero]
-    exact heq
+    rwa [Matrix.mul_one, Matrix.mul_sub, Matrix.trace_sub, sub_eq_zero]
   have hZ11_eq2 : Z₁₁ = U₁ᴴ * X * Y₁ᴴ := by
     let i₀ : Fin D₀ := ⟨0, NeZero.pos D₀⟩
     ext l₂ k₁
@@ -767,13 +754,12 @@ private theorem right_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
         ((1 - γ : ℝ) : ℂ) * (U₁ᴴ * X * Y₁ᴴ) l₂ k₁ := by
       change ∑ τ, star (O₂ τ σ) * v τ = _
       rw [sum_cfg_two_eq]
-      simp only [Fintype.sum_sum_type, O₂, M, σ, mpoWithBoundary_mixedEndpointMPO_one_two_apply]
-      simp only [mixedEndpointMPOLetter_inl_fst_inr, mixedEndpointMPOLetter_inr_fst_inl,
+      simp only [Fintype.sum_sum_type, O₂, M, σ, mpoWithBoundary_mixedEndpointMPO_one_two_apply,
+        mixedEndpointMPOLetter_inl_fst_inr, mixedEndpointMPOLetter_inr_fst_inl,
         mixedEndpointMPOLetter_inl_snd_inr, mixedEndpointMPOLetter_inr_snd_inl,
-        mixedEndpointMPOLetter_inl_inr,
-        mixedEndpointMPOLetter_inr_inl,
-        Matrix.fromBlocks_multiply, Matrix.trace_fromBlocks, Matrix.trace_zero, zero_mul,
-        mul_zero, add_zero, zero_add, star_zero, Finset.sum_const_zero]
+        mixedEndpointMPOLetter_inl_inr, mixedEndpointMPOLetter_inr_inl, Matrix.fromBlocks_multiply,
+        Matrix.trace_fromBlocks, Matrix.trace_zero, zero_mul, mul_zero, add_zero, zero_add,
+        star_zero, Finset.sum_const_zero]
       simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.of_apply,
         Fin.sum_univ_one]
       simp_rw [v, insertedTwoSiteMap_sector10_01, mul_ite, mul_zero]
