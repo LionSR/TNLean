@@ -196,7 +196,7 @@ theorem regionPhysicalMap_czxOnSite_openRegionWeight
       _ = _ := by
         have hphase : ∏ f : {e : Edge (torusGraph width height) //
               ManyBody.IsRegionBoundaryEdge R e},
-            czxLegPhase (η ⟨f.1, ManyBody.isRegionBoundaryEdge_touches R f.2⟩) =
+            czxLegPhase (η ⟨f.val, ManyBody.isRegionBoundaryEdge_touches R f.property⟩) =
               czxRegionBoundaryPhase R μ := by
           subst hη
           rfl

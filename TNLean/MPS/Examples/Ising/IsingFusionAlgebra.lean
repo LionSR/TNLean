@@ -289,7 +289,8 @@ theorem signedPerm_stackedLetter_eq {DX DY k z : ℕ} {a b t : Fin 10 → Fin 10
       G y (finProdFinEquiv (r h j, r' j h'))) = ((next h).map f).map g := by
     rw [List.map_map]
     refine List.map_congr_left fun j _ => ?_
-    simp only [hG, f, g, Matrix.of_apply, Function.comp_apply, mul_ite, ite_mul, mul_zero, zero_mul, ite_and]
+    simp only [hG, f, g, Matrix.of_apply, Function.comp_apply, mul_ite, ite_mul, mul_zero,
+      zero_mul, ite_and]
     split_ifs <;> rfl
   rw [Matrix.of_apply, hf, list_sum_map_eq_sum_filter _ (·.1) g
     (fun p hp => by simp only [g, hp, ite_self]), hlist h h' hρ, Matrix.smul_apply,
