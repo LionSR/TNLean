@@ -84,9 +84,9 @@ local notation "PR" => torusLabelledPlaquetteRegion (width := width) (height := 
 omit [Fact (1 < width)] [Fact (1 < height)] in
 private theorem outside_bond_mem_cutBonds (q v : TV) (hv : v ∉ PR q)
     (p : IncidentEndpoint tTail tHead v) :
-    p.1.1 ∈ torusLabelledPlaquetteCutBonds q := by
+    p.val.1 ∈ torusLabelledPlaquetteCutBonds q := by
   rw [mem_torusLabelledPlaquetteCutBonds_iff]
-  intro he; apply hv; rw [← p.2]; rcases p with ⟨⟨e, b⟩, _⟩
+  intro he; apply hv; rw [← p.property]; rcases p with ⟨⟨e, b⟩, _⟩
   simp only [torusLabelledPlaquetteBonds, Finset.mem_insert, Finset.mem_singleton] at he
   rcases he with rfl | rfl | rfl | rfl <;> cases b <;>
     simp [endpointVertex, torusLabelledBondHead, torusLabelledBondTail,
@@ -113,11 +113,11 @@ private def plaquetteOuterEndpoint (q : TV) (p : Fin 4 × Fin 2) :
 
 private def plaquetteCutEndpointToSum (q : TV)
     (p : CutEndpoint (torusLabelledPlaquetteCutBonds q)) :
-    (Fin 4 × Fin 2) ⊕ (Σ v : {v : TV // v ∉ PR q}, IncidentEndpoint tTail tHead v.1) :=
-  let ep : Endpoint TB := (p.1.1, p.2)
+    (Fin 4 × Fin 2) ⊕ (Σ v : {v : TV // v ∉ PR q}, IncidentEndpoint tTail tHead v.val) :=
+  let ep : Endpoint TB := (p.1.val, p.2)
   let v : TV := endpointVertex tTail tHead ep
   if hv : v ∈ PR q then
-    match (torusLabelledPlaquetteCorner q).symm ⟨v, hv⟩, p.1.1.2, p.2 with
+    match (torusLabelledPlaquetteCorner q).symm ⟨v, hv⟩, p.1.val.2, p.2 with
     | 0, true, false => Sum.inl (0, 0)
     | 0, false, true => Sum.inl (0, 1)
     | 1, false, false => Sum.inl (1, 0)
@@ -131,14 +131,14 @@ private def plaquetteCutEndpointToSum (q : TV)
     Sum.inr ⟨⟨v, hv⟩, ⟨ep, rfl⟩⟩
 
 private def plaquetteCutEndpointOfSum (q : TV) :
-    (Fin 4 × Fin 2) ⊕ (Σ v : {v : TV // v ∉ PR q}, IncidentEndpoint tTail tHead v.1) →
+    (Fin 4 × Fin 2) ⊕ (Σ v : {v : TV // v ∉ PR q}, IncidentEndpoint tTail tHead v.val) →
       CutEndpoint (torusLabelledPlaquetteCutBonds q)
   | Sum.inl p => plaquetteOuterEndpoint q p
-  | Sum.inr ⟨v, ep⟩ => (⟨ep.1.1, outside_bond_mem_cutBonds q v.1 v.2 ep⟩, ep.1.2)
+  | Sum.inr ⟨v, ep⟩ => (⟨ep.val.1, outside_bond_mem_cutBonds q v.val v.property ep⟩, ep.val.2)
 
 private def plaquetteCutEndpointEquiv (q : TV) :
     CutEndpoint (torusLabelledPlaquetteCutBonds q) ≃
-      (Fin 4 × Fin 2) ⊕ (Σ v : {v : TV // v ∉ PR q}, IncidentEndpoint tTail tHead v.1) where
+      (Fin 4 × Fin 2) ⊕ (Σ v : {v : TV // v ∉ PR q}, IncidentEndpoint tTail tHead v.val) where
   toFun := plaquetteCutEndpointToSum q
   invFun := plaquetteCutEndpointOfSum q
   left_inv p := by
@@ -148,12 +148,12 @@ private def plaquetteCutEndpointEquiv (q : TV) :
     by_cases hv : v ∈ PR q
     · rw [dite_eq_left hv]
       have hvi_gen (i : Fin 4) (hi : (torusLabelledPlaquetteCorner q).symm ⟨v, hv⟩ = i) :
-          v = (torusLabelledPlaquetteCorner q i).1 := by
+          v = (torusLabelledPlaquetteCorner q i).val := by
         rw [← hi]
         exact congrArg Subtype.val ((torusLabelledPlaquetteCorner q).apply_symm_apply ⟨v, hv⟩).symm
       generalize hi : (torusLabelledPlaquetteCorner q).symm ⟨v, hv⟩ = i
       have hvi := hvi_gen i hi
-      have hep : (e, b) = (torusIncidentEndpoint v (e.2, b)).1 :=
+      have hep : (e, b) = (torusIncidentEndpoint v (e.2, b)).val :=
         (congrArg Subtype.val ((torusIncidentEndpointEquiv v).left_inv ⟨(e, b), rfl⟩)).symm
       rw [hvi] at hep
       have he' : e ∉ torusLabelledPlaquetteBonds q :=
@@ -162,7 +162,7 @@ private def plaquetteCutEndpointEquiv (q : TV) :
       all_goals
         dsimp only [Fin.isValue] at hep ⊢
         rw [hd, hb] at hep
-        have he_eq : e = (torusIncidentEndpoint _ _).1.1 := congrArg Prod.fst hep
+        have he_eq : e = (torusIncidentEndpoint _ _).val.1 := congrArg Prod.fst hep
         simp only [torusLabelledPlaquetteCorner, Equiv.coe_fn_mk, torusIncidentEndpoint,
           add_sub_cancel_right] at he_eq
       all_goals
@@ -179,12 +179,12 @@ private def plaquetteCutEndpointEquiv (q : TV) :
     rcases s with ⟨i, j⟩ | ⟨⟨v, hv⟩, ⟨⟨e, b⟩, hep⟩⟩
     · dsimp only [plaquetteCutEndpointOfSum, plaquetteCutEndpointToSum, plaquetteOuterEndpoint]
       have hvert : endpointVertex tTail tHead (plaquetteOuterEndpointRaw q (i, j)) =
-          (torusLabelledPlaquetteCorner q i).1 := by
+          (torusLabelledPlaquetteCorner q i).val := by
         fin_cases i <;> fin_cases j <;>
           simp [plaquetteOuterEndpointRaw, endpointVertex, torusLabelledBondHead,
             torusLabelledBondTail, torusLabelledPlaquetteCorner]
       have hmem : endpointVertex tTail tHead (plaquetteOuterEndpointRaw q (i, j)) ∈ PR q :=
-        hvert.symm ▸ (torusLabelledPlaquetteCorner q i).2
+        hvert.symm ▸ (torusLabelledPlaquetteCorner q i).property
       rw [dite_eq_left hmem,
         show (⟨endpointVertex tTail tHead (plaquetteOuterEndpointRaw q (i, j)), hmem⟩ :
             {v : TV // v ∈ PR q}) = torusLabelledPlaquetteCorner q i from Subtype.ext hvert,
@@ -199,16 +199,16 @@ private def plaquetteEndpointSplit (V : Type*) (q : TV) :
     EndpointConfig (fun _ : TB ↦ V) ≃
       (Fin 4 → V × V) ×
         ((Fin 4 × Fin 2 → V) ×
-          ((v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.1)) :=
+          ((v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.val)) :=
   let e1 : EndpointConfig (fun _ : TB ↦ V) ≃
       ({p : Endpoint TB // p.1 ∈ torusLabelledPlaquetteBonds q} → V) ×
         ({p : Endpoint TB // p.1 ∉ torusLabelledPlaquetteBonds q} → V) :=
     Equiv.piEquivPiSubtypeProd (fun p : Endpoint TB ↦ p.1 ∈ torusLabelledPlaquetteBonds q)
       (fun _ ↦ V)
   let eInt : {p : Endpoint TB // p.1 ∈ torusLabelledPlaquetteBonds q} ≃ Fin 4 × Bool :=
-    { toFun := fun p ↦ ((torusLabelledPlaquetteBondEquiv q).symm ⟨p.1.1, p.2⟩, p.1.2)
-      invFun := fun z ↦ ⟨((torusLabelledPlaquetteBondEquiv q z.1).1, z.2),
-        (torusLabelledPlaquetteBondEquiv q z.1).2⟩
+    { toFun := fun p ↦ ((torusLabelledPlaquetteBondEquiv q).symm ⟨p.val.1, p.property⟩, p.val.2)
+      invFun := fun z ↦ ⟨((torusLabelledPlaquetteBondEquiv q z.1).val, z.2),
+        (torusLabelledPlaquetteBondEquiv q z.1).property⟩
       left_inv := fun ⟨⟨e, b⟩, he⟩ ↦ by simp
       right_inv := fun ⟨i, b⟩ ↦ by simp }
   let eIntFn : ({p : Endpoint TB // p.1 ∈ torusLabelledPlaquetteBonds q} → V) ≃ (Fin 4 → V × V) :=
@@ -219,20 +219,22 @@ private def plaquetteEndpointSplit (V : Type*) (q : TV) :
         right_inv := fun g ↦ by funext i; rfl }
   let eCutDom : {p : Endpoint TB // p.1 ∉ torusLabelledPlaquetteBonds q} ≃
       CutEndpoint (torusLabelledPlaquetteCutBonds q) :=
-    { toFun := fun p ↦ (⟨p.1.1, (mem_torusLabelledPlaquetteCutBonds_iff q p.1.1).mpr p.2⟩, p.1.2)
-      invFun := fun p ↦ ⟨(p.1.1, p.2), (mem_torusLabelledPlaquetteCutBonds_iff q p.1.1).mp p.1.2⟩
+    { toFun := fun p ↦
+        (⟨p.val.1, (mem_torusLabelledPlaquetteCutBonds_iff q p.val.1).mpr p.property⟩, p.val.2)
+      invFun := fun p ↦
+        ⟨(p.1.val, p.2), (mem_torusLabelledPlaquetteCutBonds_iff q p.1.val).mp p.1.property⟩
       left_inv := fun ⟨⟨_, _⟩, _⟩ ↦ rfl
       right_inv := fun ⟨⟨_, _⟩, _⟩ ↦ rfl }
   let eSig :
-      ((Σ v : {v : TV // v ∉ PR q}, IncidentEndpoint tTail tHead v.1) → V) ≃
-        ((v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.1) :=
+      ((Σ v : {v : TV // v ∉ PR q}, IncidentEndpoint tTail tHead v.val) → V) ≃
+        ((v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.val) :=
     { toFun := fun f v ep ↦ f ⟨v, ep⟩
       invFun := fun g p ↦ g p.1 p.2
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
   let eCutFn : ({p : Endpoint TB // p.1 ∉ torusLabelledPlaquetteBonds q} → V) ≃
       (Fin 4 × Fin 2 → V) ×
-        ((v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.1) :=
+        ((v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.val) :=
     ((eCutDom.trans (plaquetteCutEndpointEquiv q)).arrowCongr (Equiv.refl V)).trans
       ((Equiv.sumArrowEquivProdArrow _ _ V).trans (Equiv.prodCongr (Equiv.refl _) eSig))
   e1.trans (Equiv.prodCongr eIntFn eCutFn)
@@ -264,8 +266,8 @@ theorem torusLabelledPlaquetteGroundSpace_singleSite_slice_mem_range
     (fun s ↦ Ψ (Function.update η v s)) ∈
       LinearMap.range (localSiteMap tTail tHead (fun _ ↦ V) (torusLabelledSiteTensor a) v) := by
   classical
-  let τ : RP (Finset.univ \ PR v) := fun w ↦ η w.1
-  let σ₀ : RP (PR v) := fun w ↦ η w.1
+  let τ : RP (Finset.univ \ PR v) := fun w ↦ η w.val
+  let σ₀ : RP (PR v) := fun w ↦ η w.val
   let L : (RP (PR v) → ℂ) →ₗ[ℂ] (Fin d → ℂ) :=
     { toFun := fun φ s ↦ φ (Function.update σ₀ (torusLabelledPlaquetteCorner v 0) s)
       map_add' := fun _ _ ↦ rfl
@@ -283,7 +285,7 @@ theorem torusLabelledPlaquetteGroundSpace_singleSite_slice_mem_range
       · have hne : (⟨w, hw⟩ : {u : TV // u ∈ PR v}) ≠ torusLabelledPlaquetteCorner v 0 :=
           fun h ↦ hvw (congrArg Subtype.val h)
         rw [Function.update_of_ne hvw, Function.update_of_ne hne]
-    · have hvw : w ≠ v := fun h ↦ hw (h ▸ (torusLabelledPlaquetteCorner v 0).2)
+    · have hvw : w ≠ v := fun h ↦ hw (h ▸ (torusLabelledPlaquetteCorner v 0).property)
       rw [Function.update_of_ne hvw, assembleRegionσ_notMem (PR v) _ τ ⟨w, by simp [hw]⟩]
   rw [hupd]
   let Rng : Submodule ℂ (Fin d → ℂ) :=
@@ -342,8 +344,8 @@ private theorem physicalMapSite_averaging_plaquetteHalfAvgSite (U : G →* Matri
             (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))) v := by
       unfold localSiteMap; congr 1; funext s η; simp [plaquetteHalfAvgSite, hv]
     rw [localSiteMap_physicalMapSite, hEq]
-    change Matrix.toLin' (LinearMap.toMatrix' _) ∘ₗ _ = _
-    rw [Matrix.toLin'_toMatrix', localSiteMap_representationAveragingSite]
+    change (LinearMap.toMatrix' _).mulVecLin ∘ₗ _ = _
+    rw [LinearMap.mulVecLin_toMatrix', localSiteMap_representationAveragingSite]
     have hinv := (isGInjective_representationAveragingSite tTail tHead (fun _ ↦ V)
       (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U)) v).invariant
     rw [localSiteMap_representationAveragingSite] at hinv
@@ -354,6 +356,198 @@ private theorem physicalMapSite_averaging_plaquetteHalfAvgSite (U : G →* Matri
       DependentBondNetwork.physicalMapSite, LinearMap.toMatrix'_apply, plaquetteHalfAvgSite, hv,
       ↓reduceIte, identitySite, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ,
       Pi.single_apply, Finset.sum_ite_eq']
+
+omit [Fintype V] [DecidableEq V] in
+/-- At the `i`-th corner of a plaquette, the four local legs of a configuration with equal internal
+bond labels carry the two internal and the two outer labels meeting that corner. -/
+private theorem endpointSiteEquiv_plaquetteEndpointSplit_symm_corner (q : TV)
+    (x : Fin 4 → V) (θ : Fin 4 × Fin 2 → V)
+    (α : (v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.val) (i : Fin 4) :
+    endpointSiteEquiv tTail tHead (fun _ ↦ V)
+        ((plaquetteEndpointSplit V q).symm (fun j ↦ (x j, x j), θ, α))
+        (torusLabelledPlaquetteCorner q i).val =
+      (torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).val).symm
+        (plaquetteCornerTuple θ x i) := by
+  let eCut := plaquetteCutEndpointEquiv (width := width) (height := height) q
+  let eS := plaquetteEndpointSplit (width := width) (height := height) V q
+  let eInt := torusLabelledPlaquetteBondEquiv (width := width) (height := height) q
+  apply (torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).val).injective
+  rw [Equiv.apply_symm_apply]
+  let γ := eS.symm (fun j ↦ (x j, x j), θ, α)
+  have hIn (j : Fin 4) (b : Bool) : γ ((eInt j).val, b) = x j := by
+    cases b <;> simp [γ, eS, plaquetteEndpointSplit, eInt, (eInt j).property]
+  have hOut (p : Fin 4 × Fin 2) : γ (plaquetteOuterEndpointRaw q p) = θ p := by
+    have hnot : (plaquetteOuterEndpointRaw q p).1 ∉ torusLabelledPlaquetteBonds q :=
+      (mem_torusLabelledPlaquetteCutBonds_iff q _).mp (plaquetteOuterEndpoint q p).1.property
+    have hcut : eCut (plaquetteOuterEndpoint q p) = Sum.inl p :=
+      eCut.apply_symm_apply (Sum.inl p)
+    simpa [γ, eS, plaquetteEndpointSplit, eCut, plaquetteOuterEndpoint, hnot,
+      Equiv.sumArrowEquivProdArrow] using
+      congrArg (fun z ↦ Sum.elim θ (fun p ↦ α p.1 p.2) z) hcut
+  have htuple (v : TV) :
+      torusLocalTupleEquiv v (endpointSiteEquiv tTail tHead (fun _ ↦ V) γ v) =
+        (γ ((v, true), true), γ ((v, false), false), γ (((v.1, v.2 - 1), true), false),
+          γ (((v.1 - 1, v.2), false), true)) := rfl
+  rw [htuple]
+  have hsx : q.1 + 1 - 1 = q.1 := add_sub_cancel_right q.1 1
+  have hsy : q.2 + 1 - 1 = q.2 := add_sub_cancel_right q.2 1
+  fin_cases i
+  · change (γ (((q.1, q.2), true), true), γ (((q.1, q.2), false), false),
+        γ (((q.1, q.2 - 1), true), false), γ (((q.1 - 1, q.2), false), true)) =
+      (x 3, x 0, θ (0, 0), θ (0, 1))
+    exact Prod.ext (hIn 3 true) (Prod.ext (hIn 0 false) (Prod.ext (hOut (0, 0)) (hOut (0, 1))))
+  · change (γ (((q.1 + 1, q.2), true), true), γ (((q.1 + 1, q.2), false), false),
+        γ (((q.1 + 1, q.2 - 1), true), false), γ (((q.1 + 1 - 1, q.2), false), true)) =
+      (x 1, θ (1, 0), θ (1, 1), x 0)
+    rw [hsx]
+    exact Prod.ext (hIn 1 true) (Prod.ext (hOut (1, 0)) (Prod.ext (hOut (1, 1)) (hIn 0 true)))
+  · change (γ (((q.1 + 1, q.2 + 1), true), true), γ (((q.1 + 1, q.2 + 1), false), false),
+        γ (((q.1 + 1, q.2 + 1 - 1), true), false), γ (((q.1 + 1 - 1, q.2 + 1), false), true)) =
+      (θ (2, 0), θ (2, 1), x 1, x 2)
+    rw [hsx, hsy]
+    exact Prod.ext (hOut (2, 0)) (Prod.ext (hOut (2, 1)) (Prod.ext (hIn 1 false) (hIn 2 true)))
+  · change (γ (((q.1, q.2 + 1), true), true), γ (((q.1, q.2 + 1), false), false),
+        γ (((q.1, q.2 + 1 - 1), true), false), γ (((q.1 - 1, q.2 + 1), false), true)) =
+      (θ (3, 0), x 2, x 3, θ (3, 1))
+    rw [hsy]
+    exact Prod.ext (hOut (3, 0)) (Prod.ext (hIn 2 false) (Prod.ext (hIn 3 false) (hOut (3, 1))))
+
+omit [Fintype V] [DecidableEq V] in
+/-- At a site outside a plaquette, the local legs of a split endpoint configuration carry the
+outside labels at that site. -/
+private theorem endpointSiteEquiv_plaquetteEndpointSplit_symm_outside (q : TV)
+    (ξ : Fin 4 → V × V) (θ : Fin 4 × Fin 2 → V)
+    (α : (v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.val)
+    (v : {v : TV // v ∉ PR q}) :
+    endpointSiteEquiv tTail tHead (fun _ ↦ V)
+      ((plaquetteEndpointSplit V q).symm (ξ, θ, α)) v.val = α v := by
+  let eCut := plaquetteCutEndpointEquiv (width := width) (height := height) q
+  let eS := plaquetteEndpointSplit (width := width) (height := height) V q
+  funext ep
+  have hnot : ep.val.1 ∉ torusLabelledPlaquetteBonds q :=
+    (mem_torusLabelledPlaquetteCutBonds_iff q ep.val.1).mp
+        (outside_bond_mem_cutBonds q v.val v.property ep)
+  change eS.symm (ξ, θ, α) ep.val = α v ep
+  have hcut : eCut (⟨ep.val.1, outside_bond_mem_cutBonds q v.val v.property ep⟩, ep.val.2) =
+      Sum.inr ⟨v, ep⟩ := eCut.apply_symm_apply (Sum.inr ⟨v, ep⟩)
+  simp [eS, plaquetteEndpointSplit, eCut, hnot, hcut]
+
+/-- If the physical maps `F` invert the site tensor up to averaging, then summing the averaged
+corner tensors over the internal labels gives the image under `F` of the open plaquette weight. -/
+private theorem sum_prod_representationAveragingSite_corner
+    (U : G →* Matrix V V ℂ) (a : V → V → V → V → Fin d → ℂ)
+    (F : (v : TV) → Matrix (LocalConfig tTail tHead (fun _ ↦ V) v) (Fin d) ℂ)
+    (hF : DependentBondNetwork.physicalMapSite tTail tHead (fun _ ↦ V) F
+        (torusLabelledSiteTensor a) =
+      DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
+        (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U)))
+    (q : TV) (β : (v : TV) → LocalConfig tTail tHead (fun _ ↦ V) v)
+    (θ : Fin 4 × Fin 2 → V) :
+    (∑ x : Fin 4 → V, ∏ i : Fin 4,
+      DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
+        (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))
+        (torusLabelledPlaquetteCorner q i).val
+        ((torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).val).symm
+          (plaquetteCornerTuple θ x i))
+        (β (torusLabelledPlaquetteCorner q i).val)) =
+    ∑ σ : RP (PR q),
+      (∏ i : Fin 4, F (torusLabelledPlaquetteCorner q i).val
+        (β (torusLabelledPlaquetteCorner q i).val) (σ (torusLabelledPlaquetteCorner q i))) *
+      torusLabelledPlaquetteOpenWeight a q θ σ := by
+  have hstep (x : Fin 4 → V) :
+      (∏ i : Fin 4,
+        DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
+          (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))
+          (torusLabelledPlaquetteCorner q i).val
+          ((torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).val).symm
+            (plaquetteCornerTuple θ x i))
+          (β (torusLabelledPlaquetteCorner q i).val)) =
+      ∑ σ : RP (PR q),
+        (∏ i : Fin 4, F (torusLabelledPlaquetteCorner q i).val
+          (β (torusLabelledPlaquetteCorner q i).val) (σ (torusLabelledPlaquetteCorner q i))) *
+        ∏ i : Fin 4,
+          let c := plaquetteCornerTuple θ x i
+          a c.1 c.2.1 c.2.2.1 c.2.2.2 (σ (torusLabelledPlaquetteCorner q i)) := by
+    have hFA (i : Fin 4) :
+        DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
+          (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))
+          (torusLabelledPlaquetteCorner q i).val
+          ((torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).val).symm
+            (plaquetteCornerTuple θ x i))
+          (β (torusLabelledPlaquetteCorner q i).val) =
+        ∑ t : Fin d, F (torusLabelledPlaquetteCorner q i).val
+          (β (torusLabelledPlaquetteCorner q i).val) t *
+          let c := plaquetteCornerTuple θ x i
+          a c.1 c.2.1 c.2.2.1 c.2.2.2 t := by
+      rw [← hF]
+      simp [DependentBondNetwork.physicalMapSite, torusLabelledSiteTensor]
+    simp_rw [hFA]
+    rw [Fintype.prod_sum]
+    let eReg : (Fin 4 → Fin d) ≃ RP (PR q) :=
+      Equiv.piCongrLeft' (fun _ ↦ Fin d) (torusLabelledPlaquetteCorner q)
+    refine Fintype.sum_equiv eReg _ _ fun s ↦ ?_
+    rw [← Finset.prod_mul_distrib]
+    exact Finset.prod_congr rfl fun i _ ↦ by simp [eReg, Equiv.piCongrLeft']
+  simp_rw [hstep]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun σ _ ↦ ?_
+  rw [torusLabelledPlaquetteOpenWeight, Finset.mul_sum]
+
+omit [DecidableEq V] in
+/-- If the plaquette slices of `Ψ` have open-weight coefficients `c`, then contracting the physical
+maps `F` with these expansions gives the contraction of `F` with `Ψ` over all configurations. -/
+private theorem sum_prod_mul_openWeight_expansion
+    (a : V → V → V → V → Fin d → ℂ)
+    (F : (v : TV) → Matrix (LocalConfig tTail tHead (fun _ ↦ V) v) (Fin d) ℂ)
+    (q : TV) (Ψ : (TV → Fin d) → ℂ)
+    (c : RP (Finset.univ \ PR q) → (Fin 4 × Fin 2 → V) → ℂ)
+    (hc : ∀ τ σ, Ψ (assembleRegionσ (PR q) σ τ) =
+      ∑ θ : Fin 4 × Fin 2 → V, c τ θ * torusLabelledPlaquetteOpenWeight a q θ σ)
+    (β : (v : TV) → LocalConfig tTail tHead (fun _ ↦ V) v) :
+    (∑ θ : Fin 4 × Fin 2 → V,
+      (∑ τ : RP (Finset.univ \ PR q),
+        (∏ v : {v : TV // v ∉ PR q}, F v.val (β v.val) (τ ⟨v.val, by simp [v.property]⟩)) *
+            c τ θ) *
+      ∑ σ : RP (PR q),
+        (∏ i : Fin 4, F (torusLabelledPlaquetteCorner q i).val
+          (β (torusLabelledPlaquetteCorner q i).val) (σ (torusLabelledPlaquetteCorner q i))) *
+        torusLabelledPlaquetteOpenWeight a q θ σ) =
+    ∑ p : RP (PR q) × RP (Finset.univ \ PR q),
+      (∏ v : TV, F v (β v) (assembleRegionσ (PR q) p.1 p.2 v)) *
+        Ψ (assembleRegionσ (PR q) p.1 p.2) := by
+  rw [Fintype.sum_prod_type]
+  have hinner (σ : RP (PR q)) (τ : RP (Finset.univ \ PR q)) :
+      (∏ v : TV, F v (β v) (assembleRegionσ (PR q) σ τ v)) *
+          Ψ (assembleRegionσ (PR q) σ τ) =
+        ∑ θ : Fin 4 × Fin 2 → V,
+          ((∏ v : {v : TV // v ∉ PR q}, F v.val (β v.val) (τ ⟨v.val, by simp [v.property]⟩)) *
+              c τ θ) *
+          ((∏ i : Fin 4, F (torusLabelledPlaquetteCorner q i).val
+            (β (torusLabelledPlaquetteCorner q i).val) (σ (torusLabelledPlaquetteCorner q i))) *
+            torusLabelledPlaquetteOpenWeight a q θ σ) := by
+    rw [hc τ σ, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun θ _ ↦ ?_
+    rw [← Fintype.prod_subtype_mul_prod_subtype (· ∈ PR q),
+      Subsingleton.elim (Subtype.fintype _) (Finset.Subtype.fintype _),
+      ← (torusLabelledPlaquetteCorner q).prod_comp]
+    have h1 : (∏ i : Fin 4, F (torusLabelledPlaquetteCorner q i).val
+          (β (torusLabelledPlaquetteCorner q i).val)
+          (assembleRegionσ (PR q) σ τ (torusLabelledPlaquetteCorner q i).val)) =
+        ∏ i : Fin 4, F (torusLabelledPlaquetteCorner q i).val
+          (β (torusLabelledPlaquetteCorner q i).val) (σ (torusLabelledPlaquetteCorner q i)) :=
+      Finset.prod_congr rfl fun i _ ↦ by
+        rw [assembleRegionσ_mem (PR q) σ τ (torusLabelledPlaquetteCorner q i)]
+    have h2 : (∏ v : {v : TV // v ∉ PR q}, F v.val (β v.val) (assembleRegionσ (PR q) σ τ v.val)) =
+        ∏ v : {v : TV // v ∉ PR q}, F v.val (β v.val) (τ ⟨v.val, by simp [v.property]⟩) :=
+      Finset.prod_congr rfl fun v _ ↦ by
+        rw [assembleRegionσ_notMem (PR q) σ τ ⟨v.val, by simp [v.property]⟩]
+    rw [h1, h2]; ring
+  simp_rw [hinner]
+  simp_rw [Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  conv_rhs => rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun τ _ ↦ ?_
+  rw [Finset.sum_comm]
 
 private theorem plaquetteHalfAvgSite_cut_eq_exposed
     (U : G →* Matrix V V ℂ) (a : V → V → V → V → Fin d → ℂ)
@@ -384,7 +578,7 @@ private theorem plaquetteHalfAvgSite_cut_eq_exposed
   let M : CutConfig (torusLabelledPlaquetteCutBonds q) (fun _ ↦ V) → ℂ := fun η ↦
     ∑ τ : RP (Finset.univ \ PR q),
       (∏ v : {v : TV // v ∉ PR q},
-        F v.1 (fun ep ↦ η (eCut.symm (Sum.inr ⟨v, ep⟩))) (τ ⟨v.1, by simp [v.2]⟩)) *
+        F v.val (fun ep ↦ η (eCut.symm (Sum.inr ⟨v, ep⟩))) (τ ⟨v.val, by simp [v.property]⟩)) *
       c τ (fun p ↦ η (eCut.symm (Sum.inl p)))
   refine ⟨M, ?_⟩
   funext β
@@ -395,7 +589,7 @@ private theorem plaquetteHalfAvgSite_cut_eq_exposed
   unfold cutCoeff
   rw [← eS.symm.sum_comp, Fintype.sum_prod_type, Finset.sum_comm, Fintype.sum_prod_type]
   have hweight (ξ : Fin 4 → V × V) (θ : Fin 4 × Fin 2 → V)
-      (α : (v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.1) :
+      (α : (v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.val) :
       cutInteriorWeight (fun _ : TB ↦ V) (torusLabelledPlaquetteCutBonds q)
           (eS.symm (ξ, θ, α)) =
         ∏ i : Fin 4, (1 : Matrix V V ℂ) (ξ i).1 (ξ i).2 := by
@@ -403,60 +597,52 @@ private theorem plaquetteHalfAvgSite_cut_eq_exposed
     rw [← Fintype.prod_subtype_mul_prod_subtype (· ∈ torusLabelledPlaquetteBonds q)]
     rw [Finset.prod_eq_one (s := Finset.univ)
       (f := fun e : {e : TB // e ∉ torusLabelledPlaquetteBonds q} ↦
-        if e.1 ∈ torusLabelledPlaquetteCutBonds q then (1 : ℂ)
-        else (1 : Matrix V V ℂ) (eS.symm (ξ, θ, α) (e.1, true)) (eS.symm (ξ, θ, α) (e.1, false)))
-      (fun e _ ↦ by simp [e.2]), mul_one,
+        if e.val ∈ torusLabelledPlaquetteCutBonds q then (1 : ℂ)
+        else (1 : Matrix V V ℂ) (eS.symm (ξ, θ, α) (e.val, true))
+            (eS.symm (ξ, θ, α) (e.val, false)))
+      (fun e _ ↦ by simp [e.property]), mul_one,
       Subsingleton.elim (Subtype.fintype _) (Finset.Subtype.fintype _), ← eInt.prod_comp]
     refine Finset.prod_congr rfl fun i _ ↦ ?_
-    simp only [mem_torusLabelledPlaquetteCutBonds_iff, (eInt i).2, not_true_eq_false, ↓reduceIte]
-    have ht : eS.symm (ξ, θ, α) ((eInt i).1, true) = (ξ i).1 := by
-      simp [eS, plaquetteEndpointSplit, eInt, (eInt i).2]
-    have hf : eS.symm (ξ, θ, α) ((eInt i).1, false) = (ξ i).2 := by
-      simp [eS, plaquetteEndpointSplit, eInt, (eInt i).2]
+    simp only [mem_torusLabelledPlaquetteCutBonds_iff, (eInt i).property, not_true_eq_false,
+        ↓reduceIte]
+    have ht : eS.symm (ξ, θ, α) ((eInt i).val, true) = (ξ i).1 := by
+      simp [eS, plaquetteEndpointSplit, eInt, (eInt i).property]
+    have hf : eS.symm (ξ, θ, α) ((eInt i).val, false) = (ξ i).2 := by
+      simp [eS, plaquetteEndpointSplit, eInt, (eInt i).property]
     rw [ht, hf]
   have hM (ξ : Fin 4 → V × V) (θ : Fin 4 × Fin 2 → V)
-      (α : (v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.1) :
+      (α : (v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.val) :
       M (cutRestriction (fun _ : TB ↦ V) (torusLabelledPlaquetteCutBonds q)
           (eS.symm (ξ, θ, α))) =
         ∑ τ : RP (Finset.univ \ PR q),
-          (∏ v : {v : TV // v ∉ PR q}, F v.1 (α v) (τ ⟨v.1, by simp [v.2]⟩)) * c τ θ := by
+          (∏ v : {v : TV // v ∉ PR q}, F v.val (α v) (τ ⟨v.val, by simp [v.property]⟩)) *
+              c τ θ := by
     dsimp only [M, cutRestriction]
     have h1 (p : Fin 4 × Fin 2) :
-        eS.symm (ξ, θ, α) ((eCut.symm (Sum.inl p)).1.1, (eCut.symm (Sum.inl p)).2) = θ p := by
-      have hnot : (eCut.symm (Sum.inl p)).1.1 ∉ torusLabelledPlaquetteBonds q :=
-        (mem_torusLabelledPlaquetteCutBonds_iff q _).mp (eCut.symm (Sum.inl p)).1.2
+        eS.symm (ξ, θ, α) ((eCut.symm (Sum.inl p)).1.val, (eCut.symm (Sum.inl p)).2) = θ p := by
+      have hnot : (eCut.symm (Sum.inl p)).1.val ∉ torusLabelledPlaquetteBonds q :=
+        (mem_torusLabelledPlaquetteCutBonds_iff q _).mp (eCut.symm (Sum.inl p)).1.property
       simp [eS, plaquetteEndpointSplit, eCut, hnot]
-    have h2 (v : {v : TV // v ∉ PR q}) (ep : IncidentEndpoint tTail tHead v.1) :
+    have h2 (v : {v : TV // v ∉ PR q}) (ep : IncidentEndpoint tTail tHead v.val) :
         eS.symm (ξ, θ, α)
-            ((eCut.symm (Sum.inr ⟨v, ep⟩)).1.1, (eCut.symm (Sum.inr ⟨v, ep⟩)).2) = α v ep := by
-      have hnot : (eCut.symm (Sum.inr ⟨v, ep⟩)).1.1 ∉ torusLabelledPlaquetteBonds q :=
-        (mem_torusLabelledPlaquetteCutBonds_iff q _).mp (eCut.symm (Sum.inr ⟨v, ep⟩)).1.2
+            ((eCut.symm (Sum.inr ⟨v, ep⟩)).1.val, (eCut.symm (Sum.inr ⟨v, ep⟩)).2) = α v ep := by
+      have hnot : (eCut.symm (Sum.inr ⟨v, ep⟩)).1.val ∉ torusLabelledPlaquetteBonds q :=
+        (mem_torusLabelledPlaquetteCutBonds_iff q _).mp (eCut.symm (Sum.inr ⟨v, ep⟩)).1.property
       simp [eS, plaquetteEndpointSplit, eCut, hnot]
     simp_rw [h1, h2]
-  have hsite_out (ξ : Fin 4 → V × V) (θ : Fin 4 × Fin 2 → V)
-      (α : (v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.1)
-      (v : {v : TV // v ∉ PR q}) :
-      endpointSiteEquiv tTail tHead (fun _ ↦ V) (eS.symm (ξ, θ, α)) v.1 = α v := by
-    funext ep
-    have hnot : ep.1.1 ∉ torusLabelledPlaquetteBonds q :=
-      (mem_torusLabelledPlaquetteCutBonds_iff q ep.1.1).mp (outside_bond_mem_cutBonds q v.1 v.2 ep)
-    change eS.symm (ξ, θ, α) ep.1 = α v ep
-    have hcut : eCut (⟨ep.1.1, outside_bond_mem_cutBonds q v.1 v.2 ep⟩, ep.1.2) =
-        Sum.inr ⟨v, ep⟩ := eCut.apply_symm_apply (Sum.inr ⟨v, ep⟩)
-    simp [eS, plaquetteEndpointSplit, eCut, hnot, hcut]
   simp_rw [hweight, hM]
   let ePair := Equiv.arrowProdEquivProdArrow (Fin 4) (fun _ ↦ V) (fun _ ↦ V)
   have hcollapse (θ : Fin 4 × Fin 2 → V)
-      (α : (v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.1) :
+      (α : (v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.val) :
       (∑ ξ : Fin 4 → V × V,
         ((∑ τ : RP (Finset.univ \ PR q),
-            (∏ v : {v : TV // v ∉ PR q}, F v.1 (α v) (τ ⟨v.1, by simp [v.2]⟩)) * c τ θ) *
+            (∏ v : {v : TV // v ∉ PR q}, F v.val (α v) (τ ⟨v.val, by simp [v.property]⟩)) * c τ θ) *
           ∏ i : Fin 4, (1 : Matrix V V ℂ) (ξ i).1 (ξ i).2) *
         ∏ v : TV, plaquetteHalfAvgSite U q v
           (endpointSiteEquiv tTail tHead (fun _ ↦ V) (eS.symm (ξ, θ, α)) v) (β v)) =
       ∑ x : Fin 4 → V,
         (∑ τ : RP (Finset.univ \ PR q),
-            (∏ v : {v : TV // v ∉ PR q}, F v.1 (α v) (τ ⟨v.1, by simp [v.2]⟩)) * c τ θ) *
+            (∏ v : {v : TV // v ∉ PR q}, F v.val (α v) (τ ⟨v.val, by simp [v.property]⟩)) * c τ θ) *
         ∏ v : TV, plaquetteHalfAvgSite U q v
           (endpointSiteEquiv tTail tHead (fun _ ↦ V)
             (eS.symm (fun i ↦ (x i, x i), θ, α)) v) (β v) := by
@@ -466,194 +652,65 @@ private theorem plaquetteHalfAvgSite_cut_eq_exposed
       Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
   simp_rw [hcollapse]
   have hprod_split (x : Fin 4 → V) (θ : Fin 4 × Fin 2 → V)
-      (α : (v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.1) :
+      (α : (v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.val) :
       (∏ v : TV, plaquetteHalfAvgSite U q v
           (endpointSiteEquiv tTail tHead (fun _ ↦ V)
             (eS.symm (fun i ↦ (x i, x i), θ, α)) v) (β v)) =
         (∏ i : Fin 4,
           DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
             (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))
-            (torusLabelledPlaquetteCorner q i).1
-            ((torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).1).symm
+            (torusLabelledPlaquetteCorner q i).val
+            ((torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).val).symm
               (plaquetteCornerTuple θ x i))
-            (β (torusLabelledPlaquetteCorner q i).1)) *
-        if α = (fun (v : {v : TV // v ∉ PR q}) ↦ β v.1) then 1 else 0 := by
+            (β (torusLabelledPlaquetteCorner q i).val)) *
+        if α = (fun (v : {v : TV // v ∉ PR q}) ↦ β v.val) then 1 else 0 := by
     rw [← Fintype.prod_subtype_mul_prod_subtype (· ∈ PR q)]
     congr 1
     · rw [Subsingleton.elim (Subtype.fintype _) (Finset.Subtype.fintype _),
         ← (torusLabelledPlaquetteCorner q).prod_comp]
       refine Finset.prod_congr rfl fun i _ ↦ ?_
-      simp only [plaquetteHalfAvgSite, (torusLabelledPlaquetteCorner q i).2, ↓reduceIte]
+      simp only [plaquetteHalfAvgSite, (torusLabelledPlaquetteCorner q i).property, ↓reduceIte]
       congr 1
-      apply (torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).1).injective
-      rw [Equiv.apply_symm_apply]
-      let γ := eS.symm (fun j ↦ (x j, x j), θ, α)
-      have hIn (j : Fin 4) (b : Bool) : γ ((eInt j).1, b) = x j := by
-        cases b <;> simp [γ, eS, plaquetteEndpointSplit, eInt, (eInt j).2]
-      have hOut (p : Fin 4 × Fin 2) : γ (plaquetteOuterEndpointRaw q p) = θ p := by
-        have hnot : (plaquetteOuterEndpointRaw q p).1 ∉ torusLabelledPlaquetteBonds q :=
-          (mem_torusLabelledPlaquetteCutBonds_iff q _).mp (plaquetteOuterEndpoint q p).1.2
-        have hcut : eCut (plaquetteOuterEndpoint q p) = Sum.inl p :=
-          eCut.apply_symm_apply (Sum.inl p)
-        simpa [γ, eS, plaquetteEndpointSplit, eCut, plaquetteOuterEndpoint, hnot,
-          Equiv.sumArrowEquivProdArrow] using
-          congrArg (fun z ↦ Sum.elim θ (fun p ↦ α p.1 p.2) z) hcut
-      have htuple (v : TV) :
-          torusLocalTupleEquiv v (endpointSiteEquiv tTail tHead (fun _ ↦ V) γ v) =
-            (γ ((v, true), true), γ ((v, false), false), γ (((v.1, v.2 - 1), true), false),
-              γ (((v.1 - 1, v.2), false), true)) := rfl
-      rw [htuple]
-      have hsx : q.1 + 1 - 1 = q.1 := add_sub_cancel_right q.1 1
-      have hsy : q.2 + 1 - 1 = q.2 := add_sub_cancel_right q.2 1
-      fin_cases i
-      · change (γ (((q.1, q.2), true), true), γ (((q.1, q.2), false), false),
-            γ (((q.1, q.2 - 1), true), false), γ (((q.1 - 1, q.2), false), true)) =
-          (x 3, x 0, θ (0, 0), θ (0, 1))
-        exact Prod.ext (hIn 3 true) (Prod.ext (hIn 0 false) (Prod.ext (hOut (0, 0)) (hOut (0, 1))))
-      · change (γ (((q.1 + 1, q.2), true), true), γ (((q.1 + 1, q.2), false), false),
-            γ (((q.1 + 1, q.2 - 1), true), false), γ (((q.1 + 1 - 1, q.2), false), true)) =
-          (x 1, θ (1, 0), θ (1, 1), x 0)
-        rw [hsx]
-        exact Prod.ext (hIn 1 true) (Prod.ext (hOut (1, 0)) (Prod.ext (hOut (1, 1)) (hIn 0 true)))
-      · change (γ (((q.1 + 1, q.2 + 1), true), true), γ (((q.1 + 1, q.2 + 1), false), false),
-            γ (((q.1 + 1, q.2 + 1 - 1), true), false), γ (((q.1 + 1 - 1, q.2 + 1), false), true)) =
-          (θ (2, 0), θ (2, 1), x 1, x 2)
-        rw [hsx, hsy]
-        exact Prod.ext (hOut (2, 0)) (Prod.ext (hOut (2, 1)) (Prod.ext (hIn 1 false) (hIn 2 true)))
-      · change (γ (((q.1, q.2 + 1), true), true), γ (((q.1, q.2 + 1), false), false),
-            γ (((q.1, q.2 + 1 - 1), true), false), γ (((q.1 - 1, q.2 + 1), false), true)) =
-          (θ (3, 0), x 2, x 3, θ (3, 1))
-        rw [hsy]
-        exact Prod.ext (hOut (3, 0)) (Prod.ext (hIn 2 false) (Prod.ext (hIn 3 false) (hOut (3, 1))))
+      exact endpointSiteEquiv_plaquetteEndpointSplit_symm_corner q x θ α i
     · have hout (v : {v : TV // v ∉ PR q}) :
-          plaquetteHalfAvgSite U q v.1
+          plaquetteHalfAvgSite U q v.val
             (endpointSiteEquiv tTail tHead (fun _ ↦ V)
-              (eS.symm (fun i ↦ (x i, x i), θ, α)) v.1) (β v.1) =
-            if α v = β v.1 then 1 else 0 := by
-        rw [hsite_out]; simp [plaquetteHalfAvgSite, v.2, identitySite]
+              (eS.symm (fun i ↦ (x i, x i), θ, α)) v.val) (β v.val) =
+            if α v = β v.val then 1 else 0 := by
+        rw [endpointSiteEquiv_plaquetteEndpointSplit_symm_outside]
+        simp [plaquetteHalfAvgSite, v.property, identitySite]
       simp [hout, Fintype.prod_boole, ← funext_iff]
   simp_rw [hprod_split, ← mul_assoc, mul_ite, mul_one, mul_zero]
   have hcollapse_out (θ : Fin 4 × Fin 2 → V) :
-      (∑ α : (v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.1,
+      (∑ α : (v : {v : TV // v ∉ PR q}) → LocalConfig tTail tHead (fun _ ↦ V) v.val,
         ∑ x : Fin 4 → V,
-          if α = (fun (v : {v : TV // v ∉ PR q}) ↦ β v.1) then
+          if α = (fun (v : {v : TV // v ∉ PR q}) ↦ β v.val) then
             (∑ τ : RP (Finset.univ \ PR q),
-                (∏ v : {v : TV // v ∉ PR q}, F v.1 (α v) (τ ⟨v.1, by simp [v.2]⟩)) * c τ θ) *
+                (∏ v : {v : TV // v ∉ PR q}, F v.val (α v) (τ ⟨v.val, by simp [v.property]⟩)) *
+                    c τ θ) *
             ∏ i : Fin 4,
               DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
                 (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))
-                (torusLabelledPlaquetteCorner q i).1
-                ((torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).1).symm
+                (torusLabelledPlaquetteCorner q i).val
+                ((torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).val).symm
                   (plaquetteCornerTuple θ x i))
-                (β (torusLabelledPlaquetteCorner q i).1)
+                (β (torusLabelledPlaquetteCorner q i).val)
           else 0) =
       (∑ τ : RP (Finset.univ \ PR q),
-          (∏ v : {v : TV // v ∉ PR q}, F v.1 (β v.1) (τ ⟨v.1, by simp [v.2]⟩)) * c τ θ) *
+          (∏ v : {v : TV // v ∉ PR q}, F v.val (β v.val) (τ ⟨v.val, by simp [v.property]⟩)) *
+              c τ θ) *
       ∑ x : Fin 4 → V, ∏ i : Fin 4,
         DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
           (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))
-          (torusLabelledPlaquetteCorner q i).1
-          ((torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).1).symm
+          (torusLabelledPlaquetteCorner q i).val
+          ((torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).val).symm
             (plaquetteCornerTuple θ x i))
-          (β (torusLabelledPlaquetteCorner q i).1) := by
+          (β (torusLabelledPlaquetteCorner q i).val) := by
     rw [Finset.sum_comm]
     simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, ← Finset.mul_sum]
   simp_rw [hcollapse_out]
-  have havg_sum (θ : Fin 4 × Fin 2 → V) :
-      (∑ x : Fin 4 → V, ∏ i : Fin 4,
-        DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
-          (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))
-          (torusLabelledPlaquetteCorner q i).1
-          ((torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).1).symm
-            (plaquetteCornerTuple θ x i))
-          (β (torusLabelledPlaquetteCorner q i).1)) =
-      ∑ σ : RP (PR q),
-        (∏ i : Fin 4, F (torusLabelledPlaquetteCorner q i).1
-          (β (torusLabelledPlaquetteCorner q i).1) (σ (torusLabelledPlaquetteCorner q i))) *
-        torusLabelledPlaquetteOpenWeight a q θ σ := by
-    have hstep (x : Fin 4 → V) :
-        (∏ i : Fin 4,
-          DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
-            (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))
-            (torusLabelledPlaquetteCorner q i).1
-            ((torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).1).symm
-              (plaquetteCornerTuple θ x i))
-            (β (torusLabelledPlaquetteCorner q i).1)) =
-        ∑ σ : RP (PR q),
-          (∏ i : Fin 4, F (torusLabelledPlaquetteCorner q i).1
-            (β (torusLabelledPlaquetteCorner q i).1) (σ (torusLabelledPlaquetteCorner q i))) *
-          ∏ i : Fin 4,
-            let c := plaquetteCornerTuple θ x i
-            a c.1 c.2.1 c.2.2.1 c.2.2.2 (σ (torusLabelledPlaquetteCorner q i)) := by
-      have hFA (i : Fin 4) :
-          DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
-            (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))
-            (torusLabelledPlaquetteCorner q i).1
-            ((torusLocalTupleEquiv (torusLabelledPlaquetteCorner q i).1).symm
-              (plaquetteCornerTuple θ x i))
-            (β (torusLabelledPlaquetteCorner q i).1) =
-          ∑ t : Fin d, F (torusLabelledPlaquetteCorner q i).1
-            (β (torusLabelledPlaquetteCorner q i).1) t *
-            let c := plaquetteCornerTuple θ x i
-            a c.1 c.2.1 c.2.2.1 c.2.2.2 t := by
-        rw [← hF]
-        simp [DependentBondNetwork.physicalMapSite, torusLabelledSiteTensor]
-      simp_rw [hFA]
-      rw [Fintype.prod_sum]
-      let eReg : (Fin 4 → Fin d) ≃ RP (PR q) :=
-        Equiv.piCongrLeft' (fun _ ↦ Fin d) (torusLabelledPlaquetteCorner q)
-      refine Fintype.sum_equiv eReg _ _ fun s ↦ ?_
-      rw [← Finset.prod_mul_distrib]
-      exact Finset.prod_congr rfl fun i _ ↦ by simp [eReg, Equiv.piCongrLeft']
-    simp_rw [hstep]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun σ _ ↦ ?_
-    rw [torusLabelledPlaquetteOpenWeight, Finset.mul_sum]
-  simp_rw [havg_sum]
-  have hcombine :
-      (∑ θ : Fin 4 × Fin 2 → V,
-        (∑ τ : RP (Finset.univ \ PR q),
-          (∏ v : {v : TV // v ∉ PR q}, F v.1 (β v.1) (τ ⟨v.1, by simp [v.2]⟩)) * c τ θ) *
-        ∑ σ : RP (PR q),
-          (∏ i : Fin 4, F (torusLabelledPlaquetteCorner q i).1
-            (β (torusLabelledPlaquetteCorner q i).1) (σ (torusLabelledPlaquetteCorner q i))) *
-          torusLabelledPlaquetteOpenWeight a q θ σ) =
-      ∑ p : RP (PR q) × RP (Finset.univ \ PR q),
-        (∏ v : TV, F v (β v) (assembleRegionσ (PR q) p.1 p.2 v)) *
-          Ψ (assembleRegionσ (PR q) p.1 p.2) := by
-    rw [Fintype.sum_prod_type]
-    have hinner (σ : RP (PR q)) (τ : RP (Finset.univ \ PR q)) :
-        (∏ v : TV, F v (β v) (assembleRegionσ (PR q) σ τ v)) *
-            Ψ (assembleRegionσ (PR q) σ τ) =
-          ∑ θ : Fin 4 × Fin 2 → V,
-            ((∏ v : {v : TV // v ∉ PR q}, F v.1 (β v.1) (τ ⟨v.1, by simp [v.2]⟩)) * c τ θ) *
-            ((∏ i : Fin 4, F (torusLabelledPlaquetteCorner q i).1
-              (β (torusLabelledPlaquetteCorner q i).1) (σ (torusLabelledPlaquetteCorner q i))) *
-              torusLabelledPlaquetteOpenWeight a q θ σ) := by
-      rw [hc τ σ, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun θ _ ↦ ?_
-      rw [← Fintype.prod_subtype_mul_prod_subtype (· ∈ PR q),
-        Subsingleton.elim (Subtype.fintype _) (Finset.Subtype.fintype _),
-        ← (torusLabelledPlaquetteCorner q).prod_comp]
-      have h1 : (∏ i : Fin 4, F (torusLabelledPlaquetteCorner q i).1
-            (β (torusLabelledPlaquetteCorner q i).1)
-            (assembleRegionσ (PR q) σ τ (torusLabelledPlaquetteCorner q i).1)) =
-          ∏ i : Fin 4, F (torusLabelledPlaquetteCorner q i).1
-            (β (torusLabelledPlaquetteCorner q i).1) (σ (torusLabelledPlaquetteCorner q i)) :=
-        Finset.prod_congr rfl fun i _ ↦ by
-          rw [assembleRegionσ_mem (PR q) σ τ (torusLabelledPlaquetteCorner q i)]
-      have h2 : (∏ v : {v : TV // v ∉ PR q}, F v.1 (β v.1) (assembleRegionσ (PR q) σ τ v.1)) =
-          ∏ v : {v : TV // v ∉ PR q}, F v.1 (β v.1) (τ ⟨v.1, by simp [v.2]⟩) :=
-        Finset.prod_congr rfl fun v _ ↦ by
-          rw [assembleRegionσ_notMem (PR q) σ τ ⟨v.1, by simp [v.2]⟩]
-      rw [h1, h2]; ring
-    simp_rw [hinner]
-    simp_rw [Finset.sum_mul, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    conv_rhs => rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun τ _ ↦ ?_
-    rw [Finset.sum_comm]
-  rw [hcombine]
+  simp_rw [sum_prod_representationAveragingSite_corner U a F hF q β]
+  rw [sum_prod_mul_openWeight_expansion a F q Ψ c hc β]
   have hcomp := (regionConfigEquiv (d := d) (PR q)).symm.sum_comp
     (fun η : TV → Fin d ↦ (∏ v : TV, F v (β v) (η v)) * Ψ η)
   simpa only [Matrix.mulVecLin_apply, Matrix.piKronecker_mulVec_apply, regionConfigEquiv,
@@ -692,13 +749,13 @@ theorem IsGInjective.exists_torusLabelledParent_exposed_cutSpace
     have hcomp := localSiteMap_physicalMapSite tTail tHead (fun _ ↦ V) F
       (torusLabelledSiteTensor a) v
     rw [hF] at hcomp
-    have hlin : Matrix.toLin' (F v * LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
-          (torusLabelledSiteTensor a) v)) =
+    have hlin : (F v * LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
+          (torusLabelledSiteTensor a) v)).mulVecLin =
         localSiteMap tTail tHead (fun _ ↦ V)
           (DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
             (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))) v := by
-      rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix']; exact hcomp.symm
-    rw [← hlin, LinearMap.toMatrix'_toLin']
+      rw [Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix']; exact hcomp.symm
+    rw [← hlin, Matrix.toMatrix'_mulVecLin]
   have hrec : (Matrix.piKronecker (fun v ↦ LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
         (torusLabelledSiteTensor a) v))).mulVecLin ((Matrix.piKronecker F).mulVecLin Ψ) = Ψ := by
     change Matrix.piKronecker _ *ᵥ (Matrix.piKronecker F *ᵥ Ψ) = Ψ
@@ -710,14 +767,13 @@ theorem IsGInjective.exists_torusLabelledParent_exposed_cutSpace
         localSiteMap tTail tHead (fun _ ↦ V) (torusLabelledSiteTensor a) v y =
         LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
           (torusLabelledSiteTensor a) v) *ᵥ y := by
-      change localSiteMap _ _ _ _ v y = Matrix.toLin' (LinearMap.toMatrix' _) y
-      rw [Matrix.toLin'_toMatrix']
+      rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
     have hAvg_eq : LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
           (DependentBondNetwork.representationAveragingSite tTail tHead (fun _ ↦ V)
             (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))) v) *ᵥ x =
         (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U) v).averageMap x := by
-      change Matrix.toLin' (LinearMap.toMatrix' _) x = _
-      rw [Matrix.toLin'_toMatrix', localSiteMap_representationAveragingSite]
+      rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix',
+        localSiteMap_representationAveragingSite]
     rw [← hx]
     calc (LinearMap.toMatrix' (localSiteMap tTail tHead (fun _ ↦ V)
             (torusLabelledSiteTensor a) v) * F v) *ᵥ
@@ -813,7 +869,7 @@ private theorem recover_flat_bondProduct_mem_commutingClosureSpan [Fintype G]
         (incidentRepresentation tTail tHead (fun _ ↦ V) (fun _ ↦ U))
         (representationBondProduct tTail tHead (fun _ ↦ V) (fun _ ↦ U) p)) ∈
       Submodule.span ℂ (Set.range (fun q : {q : G × G // Commute q.1 q.2} ↦
-        torusGClosure (width := width) (height := height) U a q.1.1 q.1.2)) := by
+        torusGClosure (width := width) (height := height) U a q.val.1 q.val.2)) := by
   obtain ⟨r, g, h, hgh, hr⟩ := exists_torusLabelledBondGauge_eq_closure p hp
   have hbare : representationBondProduct tTail tHead (fun _ ↦ V) (fun _ ↦ U) p =
       network tTail tHead (fun _ ↦ V) (identitySite tTail tHead (fun _ ↦ V))
@@ -865,7 +921,7 @@ theorem IsGInjective.torusLabelledPlaquetteParent_le_commutingClosureSpan_of_isS
     (Matrix.mulVecLin (ManyBody.Interaction.ofPlace (X := fun _ ↦ Fin d)
         torusLabelledPlaquetteRegion P).hamiltonian).ker ≤
       Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
-        torusGClosure (width := width) (height := height) U a p.1.1 p.1.2)) := by
+        torusGClosure (width := width) (height := height) U a p.val.1 p.val.2)) := by
   let := Fintype.ofFinite G
   intro Ψ hΨ
   rw [LinearMap.mem_ker, Matrix.mulVecLin_apply] at hΨ
@@ -914,7 +970,7 @@ theorem IsGInjective.torusLabelledPlaquetteParent_le_commutingClosureSpan
         torusLabelledPlaquetteRegion P).hamiltonian).ker ≤
       Submodule.span ℂ (Set.range (fun p : {p : G × G // Commute p.1 p.2} ↦
         torusGClosure (width := width) (height := height)
-          (leftRegularMatrix G) a p.1.1 p.1.2)) :=
+          (leftRegularMatrix G) a p.val.1 p.val.2)) :=
   ha.torusLabelledPlaquetteParent_le_commutingClosureSpan_of_isSemiRegular
     (isSemiRegular_leftRegularMatrix (G := G)) P hP
 

@@ -131,7 +131,7 @@ theorem hamiltonian_trivialProduct_eq_diagonal {w h d : ℕ} [NeZero w] [NeZero 
     ext σ τ; rw [ManyBody.place_apply]
     by_cases hστ : σ = τ
     · subst hστ; simp only [Matrix.diagonal_apply_eq]
-      have hiff : (fun v : {v // v ∈ torusLabelledPlaquetteRegion q} ↦ σ v.1) = 0 ↔
+      have hiff : (fun v : {v // v ∈ torusLabelledPlaquetteRegion q} ↦ σ v.val) = 0 ↔
           ¬ ∃ v ∈ torusLabelledPlaquetteRegion q, σ v ≠ 0 := by simp only [funext_iff,
             Pi.zero_apply, Subtype.forall, Prod.forall, ne_eq, Prod.exists, not_exists, not_and,
             Decidable.not_not]
@@ -599,22 +599,22 @@ theorem not_exists_unitary_conj_plaquetteProjector_two_by_two
     rw [← hmap, LinearEquiv.finrank_map_eq]
   let nzC := {σ : TorusVertex 2 2 → Fin d // σ ≠ 0}
   let vF : nzC → F4 := fun σ ↦
-    ⟨(physicalStateProduct (EuclideanSpace.basisFun _ ℂ σ.1) Ω).ofLp, by
+    ⟨(physicalStateProduct (EuclideanSpace.basisFun _ ℂ σ.val) Ω).ofLp, by
       change (M * Hf * Mᴴ - (4 : ℂ) • 1) *ᵥ _ = 0
       rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, heq, hHc_diag,
-        tensorSum_diagonal_eigenvector _ hHancΩ σ.1, plaquetteEnergy_two_two σ.2]; simp⟩
+        tensorSum_diagonal_eigenvector _ hHancΩ σ.val, plaquetteEnergy_two_two σ.property]; simp⟩
   have hli : LinearIndependent ℂ vF := by
     rw [Fintype.linearIndependent_iff]; intro g hg σ
     obtain ⟨r, hr⟩ : ∃ r : Anc, Ω.ofLp r ≠ 0 := by
       by_contra hall; push Not at hall
       have h0 : Ω = 0 := WithLp.ofLp_injective 2 (funext hall); simp [h0] at hΩ_norm
-    have hval := congrFun (congrArg Subtype.val hg) (σ.1, r)
+    have hval := congrFun (congrArg Subtype.val hg) (σ.val, r)
     simp only [Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply,
       smul_eq_mul, vF, physicalStateProduct, EuclideanSpace.basisFun_apply, ZeroMemClass.coe_zero,
       Pi.zero_apply] at hval
     rw [Finset.sum_eq_single σ (fun τ _ hτ ↦ by
-      simp [show σ.1 ≠ τ.1 from fun h ↦ hτ (Subtype.ext h.symm)]) (by simp)] at hval
-    have h1 : (EuclideanSpace.single σ.1 (1 : ℂ)).ofLp σ.1 = 1 := by simp
+      simp [show σ.val ≠ τ.val from fun h ↦ hτ (Subtype.ext h.symm)]) (by simp)] at hval
+    have h1 : (EuclideanSpace.single σ.val (1 : ℂ)).ofLp σ.val = 1 := by simp
     rw [h1, one_mul] at hval; exact (mul_eq_zero.mp hval).resolve_right hr
   have hlow : d ^ 4 - 1 ≤ Module.finrank ℂ F4 := by
     have hcard : Fintype.card nzC = d ^ 4 - 1 := by
@@ -624,12 +624,12 @@ theorem not_exists_unitary_conj_plaquetteProjector_two_by_two
   let S1 := Finset.univ.filter fun τ : TorusVertex 4 4 → Fin d ↦ plaquetteEnergy 4 4 τ = 4
   have hE4_le : Module.finrank ℂ E4 ≤ S1.card := by
     let φ : E4 →ₗ[ℂ] ({τ // τ ∈ S1} → ℂ) :=
-      { toFun := fun x τ ↦ x.1 τ.1, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
+      { toFun := fun x τ ↦ x.val τ.val, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
     have hinj : Function.Injective φ := (injective_iff_map_eq_zero φ).mpr fun x hx ↦
       Subtype.ext <| funext fun τ ↦ by
         by_cases h4 : plaquetteEnergy 4 4 τ = 4
         · exact congrFun hx ⟨τ, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h4⟩⟩
-        · have hx0 : (Hf - (4 : ℂ) • 1) *ᵥ x.1 = 0 := x.2
+        · have hx0 : (Hf - (4 : ℂ) • 1) *ᵥ x.val = 0 := x.property
           have h0 := congrFun hx0 τ
           rw [hHf_diag, Matrix.sub_mulVec, Pi.sub_apply, Matrix.mulVec_diagonal,
             Matrix.smul_mulVec, Matrix.one_mulVec, Pi.smul_apply, smul_eq_mul] at h0
@@ -639,7 +639,7 @@ theorem not_exists_unitary_conj_plaquetteProjector_two_by_two
       Fintype.card_coe] using LinearMap.finrank_le_finrank_of_injective hinj
   have hS1_le : S1.card ≤ 16 * (d - 1) := by
     let f : TorusVertex 4 4 × {s : Fin d // s ≠ 0} → (TorusVertex 4 4 → Fin d) :=
-      fun p ↦ Function.update 0 p.1 p.2.1
+      fun p ↦ Function.update 0 p.1 p.2.val
     have hsub : S1 ⊆ Finset.univ.image f := fun τ hτ ↦ by
       have h4 : plaquetteEnergy 4 4 τ = 4 := (Finset.mem_filter.mp hτ).2
       have hτ0 : τ ≠ 0 := fun h ↦ by rw [h, plaquetteEnergy_zero] at h4; omega
@@ -673,166 +673,19 @@ variable {w h : ℕ} [NeZero w] [NeZero h] [Fact (1 < w)] [Fact (1 < h)]
 local instance : Fact (1 < w * 2) := ⟨by have := Fact.out (p := 1 < w); omega⟩
 local instance : Fact (1 < h * 2) := ⟨by have := Fact.out (p := 1 < h); omega⟩
 
-/-- **Universal depth-1 canonical plaquette-projector no-go (all `w, h ≥ 2`, all `d ≥ 2`):**
-for the regular `Unit`-isometric product tensor `trivialProductTensor d`, no site-dependent
-depth-1 blockwise unitary `Uloc` and no ancilla operator `H_anc` satisfies
-`M H_f M† = H_c ⊗ 1 + 1 ⊗ H_anc`. Source: SCP10, Section 5 and Observation 6.6. -/
-theorem not_exists_depthOne_conj_plaquetteProjector {d : ℕ} [NeZero d] (hd : 2 ≤ d) :
-    let aC : Unit → Unit → Unit → Unit → Fin d → ℂ :=
-      fun t r d' l ↦ trivialProductTensor d ![t, r, d', l]
-    let Hf := (ManyBody.Interaction.ofPlace (X := fun _ : TorusVertex (w * 2) (h * 2) ↦ Fin d)
-      torusLabelledPlaquetteRegion
-      (torusLabelledPlaquetteProjector (width := w * 2) (height := h * 2) aC)).hamiltonian
-    let Hc := (ManyBody.Interaction.ofPlace (X := fun _ : TorusVertex w h ↦ Fin d)
-      torusLabelledPlaquetteRegion
-      (torusLabelledPlaquetteProjector (width := w) (height := h) aC)).hamiltonian
-    ¬ ∃ (Uloc : TorusVertex w h → Matrix.unitaryGroup (Fin 4 → Fin d) ℂ)
-        (Hanc : Matrix (TorusVertex w h → Fin 3 → Fin d)
-          (TorusVertex w h → Fin 3 → Fin d) ℂ),
-        let M := twoByTwoDepthOneRenormMatrix
-          (kitaevPeriodicTilingEquiv (width := w) (height := h)) Uloc
-        M * Hf * Mᴴ =
-          Matrix.kroneckerMap (· * ·) Hc 1 + Matrix.kroneckerMap (· * ·) 1 Hanc := by
+/-- There is no family of vectors `φ v s` on the four sites of each block, all nonzero and with
+`φ v 0` the all-zero basis vector, such that every fine configuration on which the product of the
+vectors `φ v (σ v)` is nonzero has the plaquette energy of the coarse configuration `σ`. -/
+private theorem false_of_plaquetteEnergy_eq_of_prod_ne_zero {d : ℕ} [NeZero d] (hd : 2 ≤ d)
+    (φ : TorusVertex w h → Fin d → (Fin 4 → Fin d) → ℂ)
+    (hφ_zero : ∀ v, φ v 0 = Pi.single (0 : Fin 4 → Fin d) 1)
+    (hφ_ne_zero : ∀ v s, ∃ τ : Fin 4 → Fin d, φ v s τ ≠ 0)
+    (henergy_match : ∀ (σc : TorusVertex w h → Fin d) (η : TorusVertex (w * 2) (h * 2) → Fin d),
+      (∏ v : TorusVertex w h, φ v (σc v) (fun i ↦ η (kitaevPeriodicTilingEquiv (v, i)))) ≠ 0 →
+      plaquetteEnergy (w * 2) (h * 2) η = plaquetteEnergy w h σc) : False := by
   have : Fact (2 < w * 2) := ⟨by have := Fact.out (p := 1 < w); omega⟩
   have : Fact (2 < h * 2) := ⟨by have := Fact.out (p := 1 < h); omega⟩
-  dsimp only; rintro ⟨Uloc, Hanc, heq⟩
   let tile := kitaevPeriodicTilingEquiv (width := w) (height := h)
-  let M := twoByTwoDepthOneRenormMatrix tile Uloc
-  have hM : M.IsUnitaryBetween := twoByTwoDepthOneRenormMatrix_isUnitaryBetween tile Uloc
-  set Hf := (ManyBody.Interaction.ofPlace (X := fun _ : TorusVertex (w * 2) (h * 2) ↦ Fin d)
-    torusLabelledPlaquetteRegion (torusLabelledPlaquetteProjector (width := w * 2)
-      (height := h * 2) (fun t r d' l ↦ trivialProductTensor d ![t, r, d', l]))).hamiltonian
-  set Hc := (ManyBody.Interaction.ofPlace (X := fun _ : TorusVertex w h ↦ Fin d)
-    torusLabelledPlaquetteRegion (torusLabelledPlaquetteProjector (width := w) (height := h)
-      (fun t r d' l ↦ trivialProductTensor d ![t, r, d', l]))).hamiltonian
-  have hHf_diag : Hf = Matrix.diagonal (fun η ↦ (plaquetteEnergy (w * 2) (h * 2) η : ℂ)) :=
-    hamiltonian_trivialProduct_eq_diagonal
-  have hHc_diag : Hc = Matrix.diagonal (fun σ ↦ (plaquetteEnergy w h σ : ℂ)) :=
-    hamiltonian_trivialProduct_eq_diagonal
-  obtain ⟨_, Ω, hΩ_norm, hM0, hHancΩ⟩ :=
-    exists_ancillaGroundState_of_unitary_conj_tensorSum (f₀ := 0) (c₀ := 0) hM
-      (by rw [hHf_diag]; exact Matrix.PosSemidef.diagonal fun _ ↦ Nat.cast_nonneg _)
-      (by rw [hHc_diag]; exact Matrix.PosSemidef.diagonal fun _ ↦ Nat.cast_nonneg _)
-      (funext fun η ↦ by rw [hHf_diag, Matrix.mulVec_diagonal]; by_cases hη : η = 0 <;>
-        simp [hη, plaquetteEnergy_zero])
-      (funext fun σ ↦ by rw [hHc_diag, Matrix.mulVec_diagonal]; by_cases hσ : σ = 0 <;>
-        simp [hσ, plaquetteEnergy_zero])
-      (fun u hu σ hσ ↦ by
-        have h0 := congrFun hu σ; rw [hHc_diag, Matrix.mulVec_diagonal] at h0
-        exact (mul_eq_zero.mp (by simpa using h0)).resolve_left
-          (Nat.cast_ne_zero.mpr (mt (plaquetteEnergy_eq_zero_iff σ).mp hσ))) heq
-  let U (v : TorusVertex w h) : Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ := Uloc v
-  let ω (v : TorusVertex w h) (r : Fin 3 → Fin d) : ℂ := U v (Fin.cons 0 r) 0
-  have hΩ_prod (rA : TorusVertex w h → Fin 3 → Fin d) :
-      Ω.ofLp rA = ∏ v : TorusVertex w h, ω v (rA v) := by
-    have hL : (M *ᵥ Pi.single (0 : TorusVertex (w * 2) (h * 2) → Fin d) 1) (0, rA) =
-        ∏ v : TorusVertex w h, ω v (rA v) := by
-      rw [Matrix.mulVec_single_one]
-      exact (twoByTwoDepthOneRenormMatrix_apply tile Uloc (0, rA) 0).trans rfl
-    simpa only [physicalStateProduct, EuclideanSpace.basisFun_apply, PiLp.single_apply, ite_mul,
-      one_mul, zero_mul, ↓reduceIte, hL] using
-      (congrFun hM0 (0, rA)).symm
-  have hU_mul (v : TorusVertex w h) : (U v)ᴴ * U v = 1 := by
-    simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp (Uloc v).2
-  have hcol_norm (v : TorusVertex w h) :
-      (∑ s : Fin d, ∑ r : Fin 3 → Fin d, ‖U v (Fin.cons s r) 0‖ ^ 2) = 1 := by
-    have h00 := congrArg Complex.re (congrFun (congrFun (hU_mul v) 0) 0)
-    rw [Matrix.mul_apply, Matrix.one_apply_eq, Complex.one_re,
-      ← (twoByTwoBlockSplitEquiv (Fin d)).symm.sum_comp, Fintype.sum_prod_type] at h00
-    simpa only [Complex.re_sum, Matrix.conjTranspose_apply, Complex.mul_conj', ← Complex.ofReal_pow,
-      Complex.ofReal_re, twoByTwoBlockSplitEquiv, Equiv.symm_symm, Fin.consEquiv_apply,
-      Complex.star_def, mul_comm] using h00
-  have hω_le (v : TorusVertex w h) : (∑ r : Fin 3 → Fin d, ‖ω v r‖ ^ 2) ≤ 1 := by
-    rw [← hcol_norm v]
-    exact Finset.single_le_sum (f := fun s : Fin d ↦ ∑ r : Fin 3 → Fin d,
-      ‖U v (Fin.cons s r) 0‖ ^ 2) (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-      (Finset.mem_univ (0 : Fin d))
-  have hω_prod_one : (∏ v : TorusVertex w h, ∑ r : Fin 3 → Fin d, ‖ω v r‖ ^ 2) = 1 := by
-    have hsq : ‖Ω‖ ^ 2 = 1 := by rw [hΩ_norm]; norm_num
-    rw [EuclideanSpace.norm_sq_eq] at hsq
-    calc (∏ v : TorusVertex w h, ∑ r : Fin 3 → Fin d, ‖ω v r‖ ^ 2) =
-          ∑ rA : TorusVertex w h → Fin 3 → Fin d, ∏ v : TorusVertex w h, ‖ω v (rA v)‖ ^ 2 :=
-        Fintype.prod_sum _
-      _ = ∑ rA : TorusVertex w h → Fin 3 → Fin d, ‖Ω.ofLp rA‖ ^ 2 :=
-        Finset.sum_congr rfl fun rA _ ↦ by rw [hΩ_prod, norm_prod, Finset.prod_pow]
-      _ = 1 := hsq
-  have hω_one (v : TorusVertex w h) : (∑ r : Fin 3 → Fin d, ‖ω v r‖ ^ 2) = 1 := by
-    by_contra hne
-    have hlt : (∑ r : Fin 3 → Fin d, ‖ω v r‖ ^ 2) < 1 := lt_of_le_of_ne (hω_le v) hne
-    have hrest (s : Finset (TorusVertex w h)) :
-        (∏ u ∈ s, ∑ r : Fin 3 → Fin d, ‖ω u r‖ ^ 2) ≤ 1 := by
-      induction s using Finset.induction_on with
-      | empty => simp
-      | @insert a s ha ih =>
-        rw [Finset.prod_insert ha]
-        exact (mul_le_mul_of_nonneg_right (hω_le a)
-          (Finset.prod_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)).trans
-          (by simpa only [one_mul] using ih)
-    have hprod_lt : (∏ u : TorusVertex w h, ∑ r : Fin 3 → Fin d, ‖ω u r‖ ^ 2) < 1 := by
-      rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ v)]
-      exact lt_of_le_of_lt (mul_le_of_le_one_right (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-        (hrest _)) hlt
-    linarith only [hω_prod_one, hprod_lt]
-  have hU_zero (v : TorusVertex w h) (α : Fin 4 → Fin d) :
-      U v α 0 = (if α 0 = 0 then 1 else 0) * ω v (Fin.tail α) := by
-    have hα : α = Fin.cons (α 0) (Fin.tail α) := (Fin.cons_self_tail α).symm
-    by_cases h0 : α 0 = 0
-    · simp only [h0, ↓reduceIte, one_mul, ω]; rw [← h0, ← hα]
-    · simp only [h0, ↓reduceIte, zero_mul]
-      have hsum0 : (∑ s ∈ Finset.univ.erase (0 : Fin d), ∑ r : Fin 3 → Fin d,
-          ‖U v (Fin.cons s r) 0‖ ^ 2) = 0 := by
-        have hcn := hcol_norm v
-        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (0 : Fin d))] at hcn
-        change (∑ r : Fin 3 → Fin d, ‖ω v r‖ ^ 2) + _ = 1 at hcn; linarith only [hcn, hω_one v]
-      have h1 := (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
-        sq_nonneg _)).mp hsum0 (α 0) (Finset.mem_erase.mpr ⟨h0, Finset.mem_univ _⟩)
-      have h2 := (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ sq_nonneg _)).mp h1 (Fin.tail α)
-        (Finset.mem_univ _)
-      rw [hα]; exact norm_eq_zero.mp (sq_eq_zero_iff.mp h2)
-  let φ (v : TorusVertex w h) (s : Fin d) : (Fin 4 → Fin d) → ℂ :=
-    (U v)ᴴ *ᵥ fun α ↦ (if α 0 = s then 1 else 0) * ω v (Fin.tail α)
-  have hφ_zero (v : TorusVertex w h) : φ v 0 = Pi.single (0 : Fin 4 → Fin d) 1 := by
-    have hcol : U v *ᵥ Pi.single (0 : Fin 4 → Fin d) 1 =
-        fun α ↦ (if α 0 = 0 then 1 else 0) * ω v (Fin.tail α) :=
-      funext fun α ↦ by rw [Matrix.mulVec_single_one]; exact hU_zero v α
-    dsimp only [φ]; rw [← hcol, Matrix.mulVec_mulVec, hU_mul v, Matrix.one_mulVec]
-  have hφ_ne_zero (v : TorusVertex w h) (s : Fin d) : ∃ τ : Fin 4 → Fin d, φ v s τ ≠ 0 := by
-    by_contra hall; push Not at hall
-    have hUr : U v * (U v)ᴴ = 1 := by
-      simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp (Uloc v).2
-    have h0 :
-        (fun α : Fin 4 → Fin d ↦ (if α 0 = s then (1 : ℂ) else 0) * ω v (Fin.tail α)) = 0 := by
-      rw [← Matrix.one_mulVec (fun α ↦ _), ← hUr, ← Matrix.mulVec_mulVec]
-      change U v *ᵥ φ v s = 0; rw [show φ v s = 0 from funext hall, Matrix.mulVec_zero]
-    have hω0 (r : Fin 3 → Fin d) : ω v r = 0 := by simpa using congrFun h0 (Fin.cons s r)
-    have := hω_one v; simp [hω0] at this
-  have henergy_match (σc : TorusVertex w h → Fin d) (η : TorusVertex (w * 2) (h * 2) → Fin d)
-      (hne : (∏ v : TorusVertex w h, φ v (σc v) (fun i ↦ η (tile (v, i)))) ≠ 0) :
-      plaquetteEnergy (w * 2) (h * 2) η = plaquetteEnergy w h σc := by
-    let vψ := (physicalStateProduct (EuclideanSpace.basisFun _ ℂ σc) Ω).ofLp
-    have hMdag : (Mᴴ *ᵥ vψ) η = ∏ v : TorusVertex w h, φ v (σc v) (fun i ↦ η (tile (v, i))) := by
-      simp only [Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply, Fintype.sum_prod_type,
-        vψ, physicalStateProduct, EuclideanSpace.basisFun_apply, M,
-        twoByTwoDepthOneRenormMatrix_apply, hΩ_prod]
-      rw [Finset.sum_eq_single σc (fun σ' _ hσ' ↦ by simp [hσ']) (by simp)]
-      have h1 : (EuclideanSpace.single σc (1 : ℂ)).ofLp σc = 1 := by simp
-      simp only [h1, one_mul, star_prod, ← Finset.prod_mul_distrib]
-      rw [← Fintype.prod_sum (fun v (r : Fin 3 → Fin d) ↦
-        star (U v (Fin.cons (σc v) r) (fun i ↦ η (tile (v, i)))) * ω v r)]
-      refine Finset.prod_congr rfl fun v _ ↦ ?_
-      simp only [φ, Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply]
-      rw [← (twoByTwoBlockSplitEquiv (Fin d)).symm.sum_comp, Fintype.sum_prod_type,
-        Finset.sum_eq_single (σc v) (fun s' _ hs' ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [twoByTwoBlockSplitEquiv, hs']) (by simp)]
-      simp [twoByTwoBlockSplitEquiv]
-    have h1 : (M * Hf * Mᴴ) *ᵥ vψ = (plaquetteEnergy w h σc : ℂ) • vψ := by
-      rw [heq, hHc_diag]; exact tensorSum_diagonal_eigenvector _ hHancΩ σc
-    have h2 := congrArg (Mᴴ *ᵥ ·) h1
-    rw [Matrix.mulVec_mulVec, ← Matrix.mul_assoc Mᴴ, ← Matrix.mul_assoc Mᴴ, hM.1,
-      Matrix.one_mul, ← Matrix.mulVec_mulVec, Matrix.mulVec_smul] at h2
-    have hη := congrFun h2 η
-    rw [hHf_diag, Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul, hMdag] at hη
-    exact Nat.cast_injective (mul_right_cancel₀ hne hη)
   let s₁ : Fin d := ⟨1, by omega⟩
   have hs₁ : s₁ ≠ 0 := fun hz ↦ by have := congrArg Fin.val hz; simp [s₁] at this
   have hwt1 (v : TorusVertex w h) (τ : Fin 4 → Fin d) (hτ : φ v s₁ τ ≠ 0) :
@@ -925,6 +778,168 @@ theorem not_exists_depthOne_conj_plaquetteProjector {d : ℕ} [NeZero d] (hd : 2
     have hL := (hpair_col (0, 0) τ₀ τ₁ hτ₀ (by simpa using hτ₁) hi₀ hi₁).2
     have hR := (hpair_col (1, 0) τ₁ τ₂ hτ₁ (by simpa [one_add_one_eq_two] using hτ₂) hi₁ hi₂).1
     exact absurd (hL.symm.trans hR) (by decide)
+
+/-- **Universal depth-1 canonical plaquette-projector no-go (all `w, h ≥ 2`, all `d ≥ 2`):**
+for the regular `Unit`-isometric product tensor `trivialProductTensor d`, no site-dependent
+depth-1 blockwise unitary `Uloc` and no ancilla operator `H_anc` satisfies
+`M H_f M† = H_c ⊗ 1 + 1 ⊗ H_anc`. Source: SCP10, Section 5 and Observation 6.6. -/
+theorem not_exists_depthOne_conj_plaquetteProjector {d : ℕ} [NeZero d] (hd : 2 ≤ d) :
+    let aC : Unit → Unit → Unit → Unit → Fin d → ℂ :=
+      fun t r d' l ↦ trivialProductTensor d ![t, r, d', l]
+    let Hf := (ManyBody.Interaction.ofPlace (X := fun _ : TorusVertex (w * 2) (h * 2) ↦ Fin d)
+      torusLabelledPlaquetteRegion
+      (torusLabelledPlaquetteProjector (width := w * 2) (height := h * 2) aC)).hamiltonian
+    let Hc := (ManyBody.Interaction.ofPlace (X := fun _ : TorusVertex w h ↦ Fin d)
+      torusLabelledPlaquetteRegion
+      (torusLabelledPlaquetteProjector (width := w) (height := h) aC)).hamiltonian
+    ¬ ∃ (Uloc : TorusVertex w h → Matrix.unitaryGroup (Fin 4 → Fin d) ℂ)
+        (Hanc : Matrix (TorusVertex w h → Fin 3 → Fin d)
+          (TorusVertex w h → Fin 3 → Fin d) ℂ),
+        let M := twoByTwoDepthOneRenormMatrix
+          (kitaevPeriodicTilingEquiv (width := w) (height := h)) Uloc
+        M * Hf * Mᴴ =
+          Matrix.kroneckerMap (· * ·) Hc 1 + Matrix.kroneckerMap (· * ·) 1 Hanc := by
+  dsimp only; rintro ⟨Uloc, Hanc, heq⟩
+  let tile := kitaevPeriodicTilingEquiv (width := w) (height := h)
+  let M := twoByTwoDepthOneRenormMatrix tile Uloc
+  have hM : M.IsUnitaryBetween := twoByTwoDepthOneRenormMatrix_isUnitaryBetween tile Uloc
+  set Hf := (ManyBody.Interaction.ofPlace (X := fun _ : TorusVertex (w * 2) (h * 2) ↦ Fin d)
+    torusLabelledPlaquetteRegion (torusLabelledPlaquetteProjector (width := w * 2)
+      (height := h * 2) (fun t r d' l ↦ trivialProductTensor d ![t, r, d', l]))).hamiltonian
+  set Hc := (ManyBody.Interaction.ofPlace (X := fun _ : TorusVertex w h ↦ Fin d)
+    torusLabelledPlaquetteRegion (torusLabelledPlaquetteProjector (width := w) (height := h)
+      (fun t r d' l ↦ trivialProductTensor d ![t, r, d', l]))).hamiltonian
+  have hHf_diag : Hf = Matrix.diagonal (fun η ↦ (plaquetteEnergy (w * 2) (h * 2) η : ℂ)) :=
+    hamiltonian_trivialProduct_eq_diagonal
+  have hHc_diag : Hc = Matrix.diagonal (fun σ ↦ (plaquetteEnergy w h σ : ℂ)) :=
+    hamiltonian_trivialProduct_eq_diagonal
+  obtain ⟨_, Ω, hΩ_norm, hM0, hHancΩ⟩ :=
+    exists_ancillaGroundState_of_unitary_conj_tensorSum (f₀ := 0) (c₀ := 0) hM
+      (by rw [hHf_diag]; exact Matrix.PosSemidef.diagonal fun _ ↦ Nat.cast_nonneg _)
+      (by rw [hHc_diag]; exact Matrix.PosSemidef.diagonal fun _ ↦ Nat.cast_nonneg _)
+      (funext fun η ↦ by rw [hHf_diag, Matrix.mulVec_diagonal]; by_cases hη : η = 0 <;>
+        simp [hη, plaquetteEnergy_zero])
+      (funext fun σ ↦ by rw [hHc_diag, Matrix.mulVec_diagonal]; by_cases hσ : σ = 0 <;>
+        simp [hσ, plaquetteEnergy_zero])
+      (fun u hu σ hσ ↦ by
+        have h0 := congrFun hu σ; rw [hHc_diag, Matrix.mulVec_diagonal] at h0
+        exact (mul_eq_zero.mp (by simpa using h0)).resolve_left
+          (Nat.cast_ne_zero.mpr (mt (plaquetteEnergy_eq_zero_iff σ).mp hσ))) heq
+  let U (v : TorusVertex w h) : Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ := Uloc v
+  let ω (v : TorusVertex w h) (r : Fin 3 → Fin d) : ℂ := U v (Fin.cons 0 r) 0
+  have hΩ_prod (rA : TorusVertex w h → Fin 3 → Fin d) :
+      Ω.ofLp rA = ∏ v : TorusVertex w h, ω v (rA v) := by
+    have hL : (M *ᵥ Pi.single (0 : TorusVertex (w * 2) (h * 2) → Fin d) 1) (0, rA) =
+        ∏ v : TorusVertex w h, ω v (rA v) := by
+      rw [Matrix.mulVec_single_one]
+      exact (twoByTwoDepthOneRenormMatrix_apply tile Uloc (0, rA) 0).trans rfl
+    simpa only [physicalStateProduct, EuclideanSpace.basisFun_apply, PiLp.single_apply, ite_mul,
+      one_mul, zero_mul, ↓reduceIte, hL] using
+      (congrFun hM0 (0, rA)).symm
+  have hU_mul (v : TorusVertex w h) : (U v)ᴴ * U v = 1 := by
+    simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp
+        (Uloc v).property
+  have hcol_norm (v : TorusVertex w h) :
+      (∑ s : Fin d, ∑ r : Fin 3 → Fin d, ‖U v (Fin.cons s r) 0‖ ^ 2) = 1 := by
+    have h00 := congrArg Complex.re (congrFun (congrFun (hU_mul v) 0) 0)
+    rw [Matrix.mul_apply, Matrix.one_apply_eq, Complex.one_re,
+      ← (twoByTwoBlockSplitEquiv (Fin d)).symm.sum_comp, Fintype.sum_prod_type] at h00
+    simpa only [Complex.re_sum, Matrix.conjTranspose_apply, Complex.mul_conj', ← Complex.ofReal_pow,
+      Complex.ofReal_re, twoByTwoBlockSplitEquiv, Equiv.symm_symm, Fin.consEquiv_apply,
+      Complex.star_def, mul_comm] using h00
+  have hω_le (v : TorusVertex w h) : (∑ r : Fin 3 → Fin d, ‖ω v r‖ ^ 2) ≤ 1 := by
+    rw [← hcol_norm v]
+    exact Finset.single_le_sum (f := fun s : Fin d ↦ ∑ r : Fin 3 → Fin d,
+      ‖U v (Fin.cons s r) 0‖ ^ 2) (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+      (Finset.mem_univ (0 : Fin d))
+  have hω_prod_one : (∏ v : TorusVertex w h, ∑ r : Fin 3 → Fin d, ‖ω v r‖ ^ 2) = 1 := by
+    have hsq : ‖Ω‖ ^ 2 = 1 := by rw [hΩ_norm]; norm_num
+    rw [EuclideanSpace.norm_sq_eq] at hsq
+    calc (∏ v : TorusVertex w h, ∑ r : Fin 3 → Fin d, ‖ω v r‖ ^ 2) =
+          ∑ rA : TorusVertex w h → Fin 3 → Fin d, ∏ v : TorusVertex w h, ‖ω v (rA v)‖ ^ 2 :=
+        Fintype.prod_sum _
+      _ = ∑ rA : TorusVertex w h → Fin 3 → Fin d, ‖Ω.ofLp rA‖ ^ 2 :=
+        Finset.sum_congr rfl fun rA _ ↦ by rw [hΩ_prod, norm_prod, Finset.prod_pow]
+      _ = 1 := hsq
+  have hω_one (v : TorusVertex w h) : (∑ r : Fin 3 → Fin d, ‖ω v r‖ ^ 2) = 1 := by
+    by_contra hne
+    have hlt : (∑ r : Fin 3 → Fin d, ‖ω v r‖ ^ 2) < 1 := lt_of_le_of_ne (hω_le v) hne
+    have hrest (s : Finset (TorusVertex w h)) :
+        (∏ u ∈ s, ∑ r : Fin 3 → Fin d, ‖ω u r‖ ^ 2) ≤ 1 := by
+      induction s using Finset.induction_on with
+      | empty => simp
+      | @insert a s ha ih =>
+        rw [Finset.prod_insert ha]
+        exact (mul_le_mul_of_nonneg_right (hω_le a)
+          (Finset.prod_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)).trans
+          (by simpa only [one_mul] using ih)
+    have hprod_lt : (∏ u : TorusVertex w h, ∑ r : Fin 3 → Fin d, ‖ω u r‖ ^ 2) < 1 := by
+      rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ v)]
+      exact lt_of_le_of_lt (mul_le_of_le_one_right (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
+        (hrest _)) hlt
+    linarith only [hω_prod_one, hprod_lt]
+  have hU_zero (v : TorusVertex w h) (α : Fin 4 → Fin d) :
+      U v α 0 = (if α 0 = 0 then 1 else 0) * ω v (Fin.tail α) := by
+    have hα : α = Fin.cons (α 0) (Fin.tail α) := (Fin.cons_self_tail α).symm
+    by_cases h0 : α 0 = 0
+    · simp only [h0, ↓reduceIte, one_mul, ω]; rw [← h0, ← hα]
+    · simp only [h0, ↓reduceIte, zero_mul]
+      have hsum0 : (∑ s ∈ Finset.univ.erase (0 : Fin d), ∑ r : Fin 3 → Fin d,
+          ‖U v (Fin.cons s r) 0‖ ^ 2) = 0 := by
+        have hcn := hcol_norm v
+        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (0 : Fin d))] at hcn
+        change (∑ r : Fin 3 → Fin d, ‖ω v r‖ ^ 2) + _ = 1 at hcn; linarith only [hcn, hω_one v]
+      have h1 := (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
+        sq_nonneg _)).mp hsum0 (α 0) (Finset.mem_erase.mpr ⟨h0, Finset.mem_univ _⟩)
+      have h2 := (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ sq_nonneg _)).mp h1 (Fin.tail α)
+        (Finset.mem_univ _)
+      rw [hα]; exact norm_eq_zero.mp (sq_eq_zero_iff.mp h2)
+  let φ (v : TorusVertex w h) (s : Fin d) : (Fin 4 → Fin d) → ℂ :=
+    (U v)ᴴ *ᵥ fun α ↦ (if α 0 = s then 1 else 0) * ω v (Fin.tail α)
+  have hφ_zero (v : TorusVertex w h) : φ v 0 = Pi.single (0 : Fin 4 → Fin d) 1 := by
+    have hcol : U v *ᵥ Pi.single (0 : Fin 4 → Fin d) 1 =
+        fun α ↦ (if α 0 = 0 then 1 else 0) * ω v (Fin.tail α) :=
+      funext fun α ↦ by rw [Matrix.mulVec_single_one]; exact hU_zero v α
+    dsimp only [φ]; rw [← hcol, Matrix.mulVec_mulVec, hU_mul v, Matrix.one_mulVec]
+  have hφ_ne_zero (v : TorusVertex w h) (s : Fin d) : ∃ τ : Fin 4 → Fin d, φ v s τ ≠ 0 := by
+    by_contra hall; push Not at hall
+    have hUr : U v * (U v)ᴴ = 1 := by
+      simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp
+          (Uloc v).property
+    have h0 :
+        (fun α : Fin 4 → Fin d ↦ (if α 0 = s then (1 : ℂ) else 0) * ω v (Fin.tail α)) = 0 := by
+      rw [← Matrix.one_mulVec (fun α ↦ _), ← hUr, ← Matrix.mulVec_mulVec]
+      change U v *ᵥ φ v s = 0; rw [show φ v s = 0 from funext hall, Matrix.mulVec_zero]
+    have hω0 (r : Fin 3 → Fin d) : ω v r = 0 := by simpa using congrFun h0 (Fin.cons s r)
+    have := hω_one v; simp [hω0] at this
+  have henergy_match (σc : TorusVertex w h → Fin d) (η : TorusVertex (w * 2) (h * 2) → Fin d)
+      (hne : (∏ v : TorusVertex w h, φ v (σc v) (fun i ↦ η (tile (v, i)))) ≠ 0) :
+      plaquetteEnergy (w * 2) (h * 2) η = plaquetteEnergy w h σc := by
+    let vψ := (physicalStateProduct (EuclideanSpace.basisFun _ ℂ σc) Ω).ofLp
+    have hMdag : (Mᴴ *ᵥ vψ) η = ∏ v : TorusVertex w h, φ v (σc v) (fun i ↦ η (tile (v, i))) := by
+      simp only [Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply, Fintype.sum_prod_type,
+        vψ, physicalStateProduct, EuclideanSpace.basisFun_apply, M,
+        twoByTwoDepthOneRenormMatrix_apply, hΩ_prod]
+      rw [Finset.sum_eq_single σc (fun σ' _ hσ' ↦ by simp [hσ']) (by simp)]
+      have h1 : (EuclideanSpace.single σc (1 : ℂ)).ofLp σc = 1 := by simp
+      simp only [h1, one_mul, star_prod, ← Finset.prod_mul_distrib]
+      rw [← Fintype.prod_sum (fun v (r : Fin 3 → Fin d) ↦
+        star (U v (Fin.cons (σc v) r) (fun i ↦ η (tile (v, i)))) * ω v r)]
+      refine Finset.prod_congr rfl fun v _ ↦ ?_
+      simp only [φ, Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply]
+      rw [← (twoByTwoBlockSplitEquiv (Fin d)).symm.sum_comp, Fintype.sum_prod_type,
+        Finset.sum_eq_single (σc v) (fun s' _ hs' ↦ Finset.sum_eq_zero fun _ _ ↦ by
+          simp [twoByTwoBlockSplitEquiv, hs']) (by simp)]
+      simp [twoByTwoBlockSplitEquiv]
+    have h1 : (M * Hf * Mᴴ) *ᵥ vψ = (plaquetteEnergy w h σc : ℂ) • vψ := by
+      rw [heq, hHc_diag]; exact tensorSum_diagonal_eigenvector _ hHancΩ σc
+    have h2 := congrArg (Mᴴ *ᵥ ·) h1
+    rw [Matrix.mulVec_mulVec, ← Matrix.mul_assoc Mᴴ, ← Matrix.mul_assoc Mᴴ, hM.1,
+      Matrix.one_mul, ← Matrix.mulVec_mulVec, Matrix.mulVec_smul] at h2
+    have hη := congrFun h2 η
+    rw [hHf_diag, Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul, hMdag] at hη
+    exact Nat.cast_injective (mul_right_cancel₀ hne hη)
+  exact false_of_plaquetteEnergy_eq_of_prod_ne_zero hd φ hφ_zero hφ_ne_zero henergy_match
 
 end UniversalDepthOneNoGo
 

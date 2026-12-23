@@ -218,7 +218,7 @@ private theorem range_proj_le_span_evalWord {α : Type*} {D m : ℕ} [NeZero m]
       rintro _ ⟨w, x, rfl⟩
       have hstep : Matrix.toLin' (A i) (Kraus.evalWord A (List.ofFn w) *ᵥ (P u₀ *ᵥ x)) =
           Kraus.evalWord A (List.ofFn (Fin.cons i w)) *ᵥ (P u₀ *ᵥ x) := by
-        simp [Matrix.toLin'_apply, Kraus.evalWord_cons, Matrix.mulVec_mulVec, Matrix.mul_assoc]
+        simp [Kraus.evalWord_cons, Matrix.mulVec_mulVec, Matrix.mul_assoc]
       rw [hstep]
       by_cases ht : t.val + 1 < m
       · exact le_iSup (fun s : Fin m ↦ W s.val) ⟨t.val + 1, ht⟩
@@ -239,7 +239,7 @@ private theorem range_proj_le_span_evalWord {α : Type*} {D m : ℕ} [NeZero m]
     rintro _ ⟨v, hv, rfl⟩
     by_cases htr : t.val = r
     · subst htr
-      simpa [Matrix.toLin'_apply, hW_fix t.val v hv] using hv
+      simpa [hW_fix t.val v hv] using hv
     · have hne : u₀ + (r : ZMod m) ≠ u₀ + (t.val : ZMod m) := by
         intro heq
         have hcast : (r : ZMod m) = (t.val : ZMod m) := add_left_cancel heq
@@ -248,9 +248,76 @@ private theorem range_proj_le_span_evalWord {α : Type*} {D m : ℕ} [NeZero m]
         exact htr hval.symm
       have hzero : P (u₀ + (r : ZMod m)) *ᵥ v = 0 := by
         rw [← hW_fix t.val v hv, Matrix.mulVec_mulVec, hOrtho _ _ hne, Matrix.zero_mulVec]
-      simp [Matrix.toLin'_apply, hzero]
+      simp [hzero]
   rintro _ ⟨x, rfl⟩
   exact hproj_Wtot ⟨x, hWtot_top.symm ▸ Submodule.mem_top, rfl⟩
+
+/-- Every word of length `n * m` is the concatenation of `n` words of length `m`. -/
+private theorem exists_ofFn_divNat_modNat_eq {α : Type*} {n m : ℕ} (w : List α)
+    (hw : w.length = n * m) :
+    ∃ τ : Fin n → Fin m → α, List.ofFn (fun t : Fin (n * m) ↦ τ t.divNat t.modNat) = w := by
+  refine ⟨fun a b ↦ w[a.val * m + b.val]'(by
+    have h1 : a.val * m + b.val < (a.val + 1) * m := by rw [Nat.add_mul, one_mul]; omega
+    have h2 : (a.val + 1) * m ≤ n * m := Nat.mul_le_mul_right m a.isLt
+    omega), ?_⟩
+  apply List.ext_getElem
+  · simp [hw]
+  · intro i hi₁ hi₂
+    simp only [List.getElem_ofFn, Fin.divNat, Fin.modNat]
+    congr 1
+    exact Nat.div_add_mod' i m
+
+/-- A subspace of matrices containing the rank-one matrices `y₁ y₂ᴴ` for all `y₁` and `y₂` in two
+spanning sets of vectors is the full matrix space. -/
+private theorem eq_top_of_vecMulVec_star_mem {n : ℕ}
+    {W : Submodule ℂ (Matrix (Fin n) (Fin n) ℂ)} {S₁ S₂ : Set (Fin n → ℂ)}
+    (hS₁ : Submodule.span ℂ S₁ = ⊤) (hS₂ : Submodule.span ℂ S₂ = ⊤)
+    (hW : ∀ y₁ ∈ S₁, ∀ y₂ ∈ S₂, Matrix.vecMulVec y₁ (star y₂) ∈ W) : W = ⊤ := by
+  have hvec_left : ∀ (y₁ : Fin n → ℂ), ∀ y₂ ∈ S₂, Matrix.vecMulVec y₁ (star y₂) ∈ W := by
+    intro y₁ y₂ hy₂
+    have hy₁ : y₁ ∈ Submodule.span ℂ S₁ := hS₁.symm ▸ Submodule.mem_top
+    refine Submodule.span_induction ?_ ?_ ?_ ?_ hy₁
+    · exact fun y₁ hy₁ ↦ hW y₁ hy₁ y₂ hy₂
+    · have hz : Matrix.vecMulVec (0 : Fin n → ℂ) (star y₂) = 0 := by
+        ext p q; simp [Matrix.vecMulVec_apply]
+      rw [hz]; exact Submodule.zero_mem _
+    · intro a b _ _ ha hb
+      have hadd : Matrix.vecMulVec (a + b) (star y₂) =
+          Matrix.vecMulVec a (star y₂) + Matrix.vecMulVec b (star y₂) := by
+        ext p q; simp [Matrix.vecMulVec_apply, add_mul]
+      rw [hadd]; exact Submodule.add_mem _ ha hb
+    · intro c a _ ha
+      have hsmul : Matrix.vecMulVec (c • a) (star y₂) = c • Matrix.vecMulVec a (star y₂) := by
+        ext p q; simp [Matrix.vecMulVec_apply, mul_assoc]
+      rw [hsmul]; exact Submodule.smul_mem _ c ha
+  have hvec_both : ∀ y₁ y₂ : Fin n → ℂ, Matrix.vecMulVec y₁ (star y₂) ∈ W := by
+    intro y₁ y₂
+    have hy₂ : y₂ ∈ Submodule.span ℂ S₂ := hS₂.symm ▸ Submodule.mem_top
+    refine Submodule.span_induction ?_ ?_ ?_ ?_ hy₂
+    · exact fun y₂ hy₂ ↦ hvec_left y₁ y₂ hy₂
+    · have hz : Matrix.vecMulVec y₁ (star (0 : Fin n → ℂ)) = 0 := by
+        ext p q; simp [Matrix.vecMulVec_apply]
+      rw [hz]; exact Submodule.zero_mem _
+    · intro a b _ _ ha hb
+      have hadd : Matrix.vecMulVec y₁ (star (a + b)) =
+          Matrix.vecMulVec y₁ (star a) + Matrix.vecMulVec y₁ (star b) := by
+        ext p q; simp [Matrix.vecMulVec_apply, mul_add]
+      rw [hadd]; exact Submodule.add_mem _ ha hb
+    · intro c a _ ha
+      have hsmul : Matrix.vecMulVec y₁ (star (c • a)) =
+          star c • Matrix.vecMulVec y₁ (star a) := by
+        ext p q; simp [Matrix.vecMulVec_apply, star_smul]; ring
+      rw [hsmul]; exact Submodule.smul_mem _ (star c) ha
+  rw [eq_top_iff]
+  intro M _
+  rw [Matrix.matrix_eq_sum_single M]
+  refine Submodule.sum_mem _ fun a _ ↦ Submodule.sum_mem _ fun b _ ↦ ?_
+  have hunit : Matrix.single a b (M a b) =
+      M a b • Matrix.vecMulVec (Pi.single a (1 : ℂ)) (star (Pi.single b (1 : ℂ))) := by
+    ext p q
+    by_cases hp : a = p <;> by_cases hq : b = q <;> simp [Matrix.vecMulVec_apply, hp, hq]
+  rw [hunit]
+  exact Submodule.smul_mem _ _ (hvec_both _ _)
 
 /-- **Smallest-sector propagation of cyclic-sector block injectivity:**
 for an irreducible cyclic-sector resolution of period `m`, if one sector `u₀` has full word span
@@ -312,18 +379,7 @@ theorem isNBlkInjective_succ_of_cyclicSector_ne {α : Type*} {D m : ℕ} [NeZero
         simp only [w, List.length_append, List.length_ofFn, hw₂_len]
         rw [Nat.add_mul, one_mul]
         omega
-      let τ : Fin (k + 1) → Fin m → α := fun a b ↦
-        w[a.val * m + b.val]'(by
-          have h1 : a.val * m + b.val < (a.val + 1) * m := by rw [Nat.add_mul, one_mul]; omega
-          have h2 : (a.val + 1) * m ≤ (k + 1) * m := Nat.mul_le_mul_right m a.isLt
-          omega)
-      have hτ_flat : List.ofFn (fun t : Fin ((k + 1) * m) ↦ τ t.divNat t.modNat) = w := by
-        apply List.ext_getElem
-        · simp [hw_len]
-        · intro n hn₁ hn₂
-          simp only [List.getElem_ofFn, τ, Fin.divNat, Fin.modNat]
-          congr 1
-          exact Nat.div_add_mod' n m
+      obtain ⟨τ, hτ_flat⟩ := exists_ofFn_divNat_modNat_eq w hw_len
       have hτ_eval : Kraus.evalWord (B u) (List.ofFn τ) =
           L w₁ * Kraus.evalWord (B u₀) (List.ofFn σ) * R w₃ := by
         have hblock_u : Kraus.evalWord (Kraus.block A m) (List.ofFn τ) * V u =
@@ -369,7 +425,8 @@ theorem isNBlkInjective_succ_of_cyclicSector_ne {α : Type*} {D m : ℕ} [NeZero
     intro y _
     have hmem_range : V u *ᵥ y ∈ LinearMap.range (Matrix.toLin' (P (u₀ + (r : ZMod m)))) := by
       rw [hu_eq]
-      exact ⟨V u *ᵥ y, by rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hPV u]⟩
+      exact ⟨V u *ᵥ y, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
+          hPV u]⟩
     have hmem_span := range_proj_le_span_evalWord A hIrr hProj hOrtho hNe hShift u₀ hr_lt hmem_range
     have hmap_le : (Submodule.span ℂ {v : Fin D → ℂ |
         ∃ (w : Fin r → α) (x : Fin D → ℂ), Kraus.evalWord A (List.ofFn w) *ᵥ (P u₀ *ᵥ x) = v}).map
@@ -379,9 +436,11 @@ theorem isNBlkInjective_succ_of_cyclicSector_ne {α : Type*} {D m : ℕ} [NeZero
       rw [Submodule.map_span_le]
       rintro _ ⟨w₁, x, rfl⟩
       refine Submodule.subset_span ⟨w₁, (V u₀)ᴴ *ᵥ x, ?_⟩
-      simp only [L, Matrix.toLin'_apply, ← hV u₀, Matrix.mulVec_mulVec, Matrix.mul_assoc]
+      simp only [L, Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← hV u₀, Matrix.mulVec_mulVec,
+          Matrix.mul_assoc]
     have hy : Matrix.toLin' (V u)ᴴ (V u *ᵥ y) = y := by
-      rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hIso u, Matrix.one_mulVec]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hIso u,
+          Matrix.one_mulVec]
     rw [← hy]
     exact hmap_le ⟨V u *ᵥ y, hmem_span, rfl⟩
   have hRightSpan : Submodule.span ℂ {y : Fin (dim u) → ℂ |
@@ -401,7 +460,8 @@ theorem isNBlkInjective_succ_of_cyclicSector_ne {α : Type*} {D m : ℕ} [NeZero
     have hmem_range : V u *ᵥ y ∈ LinearMap.range (Matrix.toLin' (P' (-u₀ + (r' : ZMod m)))) := by
       change V u *ᵥ y ∈ LinearMap.range (Matrix.toLin' (P (-(-u₀ + (r' : ZMod m)))))
       rw [hneg_eq]
-      exact ⟨V u *ᵥ y, by rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hPV u]⟩
+      exact ⟨V u *ᵥ y, by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec,
+          hPV u]⟩
     have hmem_span := range_proj_le_span_evalWord A' (isIrreducibleFamily_conjTranspose hIrr)
       (fun v ↦ hProj (-v)) (fun v w hvw ↦ hOrtho (-v) (-w) (fun h ↦ hvw (neg_injective h)))
       (fun v ↦ hNe (-v)) hShift' (-u₀) hr'_lt hmem_range
@@ -425,10 +485,11 @@ theorem isNBlkInjective_succ_of_cyclicSector_ne {α : Type*} {D m : ℕ} [NeZero
         simp only [R, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
           Matrix.mul_assoc]
       have hPu0 : P' (-u₀) = V u₀ * (V u₀)ᴴ := by simp [P', hV u₀]
-      rw [hRdag, Matrix.toLin'_apply, heval, hPu0]
+      rw [hRdag, Matrix.toLin'_apply', Matrix.mulVecLin_apply, heval, hPu0]
       simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
     have hy : Matrix.toLin' (V u)ᴴ (V u *ᵥ y) = y := by
-      rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hIso u, Matrix.one_mulVec]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hIso u,
+          Matrix.one_mulVec]
     rw [← hy]
     exact hmap_le ⟨V u *ᵥ y, hmem_span, rfl⟩
   -- Step 3: Rank-one assembly spans every matrix on sector `u`.
@@ -445,60 +506,9 @@ theorem isNBlkInjective_succ_of_cyclicSector_ne {α : Type*} {D m : ℕ} [NeZero
       refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun q _ ↦ by ring
     rw [← heq]
     exact hLMR w₁ (Matrix.vecMulVec x (star z)) w₃
-  have hvec_left : ∀ (y₁ : Fin (dim u) → ℂ) (w₃ : Fin r' → α) (z : Fin (dim u₀) → ℂ),
-      Matrix.vecMulVec y₁ (star ((R w₃)ᴴ *ᵥ z)) ∈ Kraus.wordSpan (B u) (k + 1) := by
-    intro y₁ w₃ z
-    have hy₁ : y₁ ∈ Submodule.span ℂ {y : Fin (dim u) → ℂ |
-        ∃ (w₁ : Fin r → α) (x : Fin (dim u₀) → ℂ), L w₁ *ᵥ x = y} :=
-      hLeftSpan.symm ▸ Submodule.mem_top
-    refine Submodule.span_induction ?_ ?_ ?_ ?_ hy₁
-    · rintro _ ⟨w₁, x, rfl⟩; exact hvec_gen w₁ x w₃ z
-    · have hz : Matrix.vecMulVec (0 : Fin (dim u) → ℂ) (star ((R w₃)ᴴ *ᵥ z)) = 0 := by
-        ext p q; simp [Matrix.vecMulVec_apply]
-      rw [hz]; exact Submodule.zero_mem _
-    · intro a b _ _ ha hb
-      have hadd : Matrix.vecMulVec (a + b) (star ((R w₃)ᴴ *ᵥ z)) =
-          Matrix.vecMulVec a (star ((R w₃)ᴴ *ᵥ z)) +
-          Matrix.vecMulVec b (star ((R w₃)ᴴ *ᵥ z)) := by
-        ext p q; simp [Matrix.vecMulVec_apply, add_mul]
-      rw [hadd]; exact Submodule.add_mem _ ha hb
-    · intro c a _ ha
-      have hsmul : Matrix.vecMulVec (c • a) (star ((R w₃)ᴴ *ᵥ z)) =
-          c • Matrix.vecMulVec a (star ((R w₃)ᴴ *ᵥ z)) := by
-        ext p q; simp [Matrix.vecMulVec_apply, mul_assoc]
-      rw [hsmul]; exact Submodule.smul_mem _ c ha
-  have hvec_both : ∀ (y₁ y₂ : Fin (dim u) → ℂ),
-      Matrix.vecMulVec y₁ (star y₂) ∈ Kraus.wordSpan (B u) (k + 1) := by
-    intro y₁ y₂
-    have hy₂ : y₂ ∈ Submodule.span ℂ {y : Fin (dim u) → ℂ |
-        ∃ (w₃ : Fin r' → α) (z : Fin (dim u₀) → ℂ), (R w₃)ᴴ *ᵥ z = y} :=
-      hRightSpan.symm ▸ Submodule.mem_top
-    refine Submodule.span_induction ?_ ?_ ?_ ?_ hy₂
-    · rintro _ ⟨w₃, z, rfl⟩; exact hvec_left y₁ w₃ z
-    · have hz : Matrix.vecMulVec y₁ (star (0 : Fin (dim u) → ℂ)) = 0 := by
-        ext p q; simp [Matrix.vecMulVec_apply]
-      rw [hz]; exact Submodule.zero_mem _
-    · intro a b _ _ ha hb
-      have hadd : Matrix.vecMulVec y₁ (star (a + b)) =
-          Matrix.vecMulVec y₁ (star a) + Matrix.vecMulVec y₁ (star b) := by
-        ext p q; simp [Matrix.vecMulVec_apply, mul_add]
-      rw [hadd]; exact Submodule.add_mem _ ha hb
-    · intro c a _ ha
-      have hsmul : Matrix.vecMulVec y₁ (star (c • a)) =
-          star c • Matrix.vecMulVec y₁ (star a) := by
-        ext p q; simp [Matrix.vecMulVec_apply, star_smul]; ring
-      rw [hsmul]; exact Submodule.smul_mem _ (star c) ha
-  change Kraus.wordSpan (B u) (k + 1) = ⊤
-  rw [eq_top_iff]
-  intro M _
-  rw [Matrix.matrix_eq_sum_single M]
-  refine Submodule.sum_mem _ fun a _ ↦ Submodule.sum_mem _ fun b _ ↦ ?_
-  have hunit : Matrix.single a b (M a b) =
-      M a b • Matrix.vecMulVec (Pi.single a (1 : ℂ)) (star (Pi.single b (1 : ℂ))) := by
-    ext p q
-    by_cases hp : a = p <;> by_cases hq : b = q <;> simp [Matrix.vecMulVec_apply, hp, hq]
-  rw [hunit]
-  exact Submodule.smul_mem _ _ (hvec_both _ _)
+  refine eq_top_of_vecMulVec_star_mem hLeftSpan hRightSpan ?_
+  rintro _ ⟨w₁, x, rfl⟩ _ ⟨w₃, z, rfl⟩
+  exact hvec_gen w₁ x w₃ z
 
 /-- **Quantitative single-block cyclic word-span theorem:**
 for every periodic block \(A\) of period \(m\) and bond dimension \(D_j \le D\), the period

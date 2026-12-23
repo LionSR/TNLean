@@ -497,6 +497,60 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
       rfl
     rw [hψ0, Matrix.mulVec_zero]
 
+/-- Let `P i` be commuting projections such that every product of `m` of them annihilates the
+ground space of `T` on `N` sites, with projection `Q`; then `Q (∑ i, P i) Q ≤ m Q`. -/
+private theorem posSemidef_smul_sub_compression_sum_of_kill {m q N : ℕ} (T : MPSTensor d k)
+    (Pblk : Fin q → Matrix (Cfg d N) (Cfg d N) ℂ) (hPproj : ∀ i, IsStarProjection (Pblk i))
+    (hPcomm : ∀ i j, Commute (Pblk i) (Pblk j))
+    (hKill : ∀ v ∈ (groundSpace T N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap,
+      ∀ S : Finset (Fin q), S.card = m → Matrix.toEuclideanLin (subsetProj Pblk S) v = 0) :
+    ((m : ℂ) • groundSpaceProjectionMatrix T N -
+      groundSpaceProjectionMatrix T N * (∑ i : Fin q, Pblk i) *
+        groundSpaceProjectionMatrix T N).PosSemidef := by
+  let Q := groundSpaceProjectionMatrix T N
+  have hQproj : IsStarProjection Q := isStarProjection_groundSpaceProjectionMatrix T N
+  change ((m : ℂ) • Q - Q * (∑ i : Fin q, Pblk i) * Q).PosSemidef
+  rw [← Matrix.isPositive_toEuclideanLin_iff]
+  have hQHerm : Qᴴ = Q := by
+    simpa [Matrix.star_eq_conjTranspose] using hQproj.isSelfAdjoint.star_eq
+  refine ⟨?_, fun x => ?_⟩
+  · apply Matrix.isSymmetric_toEuclideanLin_iff.mpr
+    have hSHerm : (∑ i : Fin q, Pblk i)ᴴ = ∑ i : Fin q, Pblk i := by
+      rw [Matrix.conjTranspose_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      simpa [Matrix.star_eq_conjTranspose] using (hPproj i).isSelfAdjoint.star_eq
+    change ((m : ℂ) • Q - Q * (∑ i : Fin q, Pblk i) * Q)ᴴ = _
+    simp only [Matrix.conjTranspose_sub, Matrix.conjTranspose_smul,
+      Matrix.conjTranspose_mul, hQHerm, hSHerm, Complex.star_def,
+      Complex.conj_natCast, Matrix.mul_assoc]
+  · let v := Matrix.toEuclideanLin Q x
+    have hvMem : v ∈ ((groundSpace T N).map
+        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+      change Matrix.toEuclideanCLM (n := Cfg d N) (𝕜 := ℂ) Q x ∈ _
+      simp only [Q, groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply]
+      exact Submodule.starProjection_apply_mem _ x
+    have hinner1 : inner ℂ (Matrix.toEuclideanLin Q x) x = (‖v‖ ^ 2 : ℂ) := by
+      have hidem : Q = Qᴴ * Q := by rw [hQHerm, hQproj.isIdempotentElem.eq]
+      conv_lhs => rw [hidem]
+      rw [inner_toEuclideanLin_conjTranspose_mul_left, inner_self_eq_norm_sq_to_K]
+      rfl
+    have hinner2 : inner ℂ (Matrix.toEuclideanLin (Q * (∑ i : Fin q, Pblk i) * Q) x) x =
+        inner ℂ (Matrix.toEuclideanLin (∑ i : Fin q, Pblk i) v) v := by
+      conv_lhs => rw [show Q * (∑ i : Fin q, Pblk i) * Q =
+        Qᴴ * ((∑ i : Fin q, Pblk i) * Q) by rw [hQHerm, Matrix.mul_assoc]]
+      rw [inner_toEuclideanLin_conjTranspose_mul_left]
+      change inner ℂ (Matrix.toEuclideanCLM (n := Cfg d N) (𝕜 := ℂ)
+        ((∑ i : Fin q, Pblk i) * Q) x) v = _
+      rw [map_mul, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply]
+      rfl
+    rw [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
+      inner_sub_left, inner_smul_left, hinner1, hinner2]
+    simp only [RCLike.re_to_complex, Complex.sub_re, Complex.mul_re, Complex.conj_natCast,
+      Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]
+    have hsq_re : ((‖v‖ ^ 2 : ℂ)).re = ‖v‖ ^ 2 := by norm_cast
+    rw [hsq_re]
+    linarith [commuting_starProjections_sum_inner_le Pblk hPproj hPcomm v (hKill v hvMem)]
+
 /-- Main diagonal-support reduction: for any raw tensor
 $T : \operatorname{Fin} d \to M_k(\mathbb{C})$ and any translation-invariant quasi-local state
 $\omega$ supported in $G_T(n)$ for all $n$, there exists a nonempty finite family of
@@ -523,14 +577,14 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
   let nz := {j : Fin m // ∃ s, B j s ≠ 0}
   let r := Fintype.card nz
   let e : Fin r ≃ nz := (Fintype.equivFin nz).symm
-  let bdim : Fin r → ℕ := fun j => dim (e j).1
-  have hbdimPos : ∀ j, 0 < bdim j := fun j => hdim (e j).1
+  let bdim : Fin r → ℕ := fun j => dim (e j).val
+  have hbdimPos : ∀ j, 0 < bdim j := fun j => hdim (e j).val
   let : ∀ j, NeZero (bdim j) := fun j => ⟨Nat.ne_of_gt (hbdimPos j)⟩
   have hbdimSum : (∑ j, bdim j) ≤ k := by
     rw [← hsum_dim]
     calc
-      (∑ j : Fin r, dim (e j).1) = ∑ x : nz, dim x.1 :=
-        Fintype.sum_equiv e (fun j => dim (e j).1) (fun x => dim x.1) (fun _ => rfl)
+      (∑ j : Fin r, dim (e j).val) = ∑ x : nz, dim x.val :=
+        Fintype.sum_equiv e (fun j => dim (e j).val) (fun x => dim x.val) (fun _ => rfl)
       _ = ∑ j ∈ Finset.univ.filter (fun j : Fin m => ∃ s, B j s ≠ 0), dim j := by
         symm
         exact Finset.sum_subtype (Finset.univ.filter (fun j : Fin m => ∃ s, B j s ≠ 0))
@@ -538,9 +592,9 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
       _ ≤ ∑ j : Fin m, dim j :=
         Finset.sum_le_univ_sum_of_nonneg fun _ => Nat.zero_le _
   choose C ζ per hζ hGauge _hmpv hPer using fun j : Fin r =>
-    exists_leftCanonical_periodic_scale_of_irreducible (D := bdim j) (hirr (e j).1) (e j).2
+    exists_leftCanonical_periodic_scale_of_irreducible (D := bdim j) (hirr (e j).val) (e j).property
   let Ddiag := toTensorFromBlocks (μ := fun _ => 1) C
-  have hGS_le (j : Fin r) (R : ℕ) : groundSpace (B (e j).1) R ≤ groundSpace Ddiag R := by
+  have hGS_le (j : Fin r) (R : ℕ) : groundSpace (B (e j).val) R ≤ groundSpace Ddiag R := by
     rw [groundSpace_eq_of_gaugeEquiv_smul (hζ j) (hGauge j) R]
     intro f hf
     have hmap := map_groundSpace_block_le_toTensorFromBlocks (fun _ => 1) C
@@ -590,49 +644,9 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
         commute_placeAlong_chainWindow_blocks h i j
       let Q := groundSpaceProjectionMatrix T (q * R)
       have hQproj : IsStarProjection Q := isStarProjection_groundSpaceProjectionMatrix T (q * R)
-      have hPos : ((m : ℂ) • Q - Q * (∑ i : Fin q, Pblk i) * Q).PosSemidef := by
-        rw [← Matrix.isPositive_toEuclideanLin_iff]
-        have hQHerm : Qᴴ = Q := by
-          simpa [Matrix.star_eq_conjTranspose] using hQproj.isSelfAdjoint.star_eq
-        refine ⟨?_, fun x => ?_⟩
-        · apply Matrix.isSymmetric_toEuclideanLin_iff.mpr
-          have hSHerm : (∑ i : Fin q, Pblk i)ᴴ = ∑ i : Fin q, Pblk i := by
-            rw [Matrix.conjTranspose_sum]
-            refine Finset.sum_congr rfl fun i _ => ?_
-            simpa [Matrix.star_eq_conjTranspose] using (hPproj i).isSelfAdjoint.star_eq
-          change ((m : ℂ) • Q - Q * (∑ i : Fin q, Pblk i) * Q)ᴴ = _
-          simp only [Matrix.conjTranspose_sub, Matrix.conjTranspose_smul,
-            Matrix.conjTranspose_mul, hQHerm, hSHerm, Complex.star_def,
-            Complex.conj_natCast, Matrix.mul_assoc]
-        · let v := Matrix.toEuclideanLin Q x
-          have hvMem : v ∈ ((groundSpace T (q * R)).map
-              (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-            change Matrix.toEuclideanCLM (n := Cfg d (q * R)) (𝕜 := ℂ) Q x ∈ _
-            simp only [Q, groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply]
-            exact Submodule.starProjection_apply_mem _ x
-          have hinner1 : inner ℂ (Matrix.toEuclideanLin Q x) x = (‖v‖ ^ 2 : ℂ) := by
-            have hidem : Q = Qᴴ * Q := by rw [hQHerm, hQproj.isIdempotentElem.eq]
-            conv_lhs => rw [hidem]
-            rw [inner_toEuclideanLin_conjTranspose_mul_left, inner_self_eq_norm_sq_to_K]
-            rfl
-          have hinner2 : inner ℂ (Matrix.toEuclideanLin (Q * (∑ i : Fin q, Pblk i) * Q) x) x =
-              inner ℂ (Matrix.toEuclideanLin (∑ i : Fin q, Pblk i) v) v := by
-            conv_lhs => rw [show Q * (∑ i : Fin q, Pblk i) * Q =
-              Qᴴ * ((∑ i : Fin q, Pblk i) * Q) by rw [hQHerm, Matrix.mul_assoc]]
-            rw [inner_toEuclideanLin_conjTranspose_mul_left]
-            change inner ℂ (Matrix.toEuclideanCLM (n := Cfg d (q * R)) (𝕜 := ℂ)
-              ((∑ i : Fin q, Pblk i) * Q) x) v = _
-            rw [map_mul, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply]
-            rfl
-          rw [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
-            inner_sub_left, inner_smul_left, hinner1, hinner2]
-          simp only [RCLike.re_to_complex, Complex.sub_re, Complex.mul_re, Complex.conj_natCast,
-            Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]
-          have hsq_re : ((‖v‖ ^ 2 : ℂ)).re = ‖v‖ ^ 2 := by norm_cast
-          rw [hsq_re]
-          have hKill := pigeonhole_block_kill hR T V B hiso hcompl horth hBdiag hut h hKillDiag
-            v hvMem
-          linarith [commuting_starProjections_sum_inner_le Pblk hPproj hPcomm v hKill]
+      have hPos : ((m : ℂ) • Q - Q * (∑ i : Fin q, Pblk i) * Q).PosSemidef :=
+        posSemidef_smul_sub_compression_sum_of_kill T Pblk hPproj hPcomm
+          (pigeonhole_block_kill hR T V B hiso hcompl horth hBdiag hut h hKillDiag)
       let f := intervalStateFunctional ω hω.2.2 a (q * R)
       have hfQ : f Q = f 1 := by
         change ω (quasiLocalIntervalObservable (Fin d) a (q * R) Q) =
