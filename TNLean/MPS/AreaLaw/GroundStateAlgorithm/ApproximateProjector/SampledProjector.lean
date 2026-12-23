@@ -114,7 +114,10 @@ instance (ℓ m L : ℕ) [NeZero L] : IsProbabilityMeasure (sampleMeasure ℓ m 
 /-- Every word of length `m` has probability `n^{-m}`. -/
 lemma measureReal_wordMeasure_singleton (m L : ℕ) [NeZero L] (I : Fin m → Fin L) :
     (wordMeasure m L).real {I} = ((L : ℝ) ^ m)⁻¹ := by
-  simp [measureReal_def, wordMeasure, uniformOn_univ]
+  simp only [wordMeasure, measureReal_def, Measure.pi_singleton, uniformOn_univ,
+    MeasurableSpace.measurableSet_top, Measure.count_singleton', Fintype.card_fin, one_div,
+    Finset.prod_const, Finset.card_univ, ENNReal.toReal_pow, ENNReal.toReal_inv,
+    ENNReal.toReal_natCast, inv_pow]
 
 
 /-! ### The sampled projector -/
@@ -290,7 +293,8 @@ lemma measureReal_le_norm_sampledProjector_sub_le [NeZero L]
     simp only [Set.mem_ofPred_eq, X, sampledProjector_eq_average]
   rw [hset]
   refine hbern.trans ?_
-  have hcard : (Fintype.card (Fin L → Fin q) : ℝ) = (q : ℝ) ^ L := by simp
+  have hcard : (Fintype.card (Fin L → Fin q) : ℝ) = (q : ℝ) ^ L := by simp only [Fintype.card_pi,
+      Fintype.card_fin, Finset.prod_const, Finset.card_univ, Nat.cast_pow]
   rw [hcard]
   -- the variance terms are at most `R²`
   have hvar : ∀ f : (Fin ℓ → Fin m → Fin L) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
@@ -364,7 +368,8 @@ lemma measureReal_le_letterCount_le [NeZero L] (m : ℕ) (j : Fin L) {t : ℝ} (
     (wordMeasure m L).real {I | (m : ℝ) / L + t ≤ letterCount I j} ≤
       Real.exp (-(t ^ 2 / 2 / ((m : ℝ) / L + t / 3))) := by
   rcases ht.eq_or_lt with rfl | ht0
-  · simp
+  · simp only [add_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_div,
+      neg_zero, Real.exp_zero, measureReal_le_one]
   have hL : (0 : ℝ) < L := Nat.cast_pos.mpr (Nat.pos_of_neZero L)
   set Y : Fin m → (Fin m → Fin L) → Matrix (Fin 1) (Fin 1) ℂ :=
     fun p I ↦ centredIndicator L j (I p) • (1 : Matrix (Fin 1) (Fin 1) ℂ)
@@ -381,7 +386,7 @@ lemma measureReal_le_letterCount_le [NeZero L] (m : ℕ) (j : Fin L) {t : ℝ} (
     have h0 : 0 ≤ (L : ℝ)⁻¹ := inv_nonneg.mpr hL.le
     unfold centredIndicator
     rw [abs_le]
-    split_ifs <;> constructor <;> linarith
+    split_ifs <;> constructor <;> linarith only [h1, h0]
   have hR : ∀ p, ∀ᵐ I ∂wordMeasure m L, ‖Y p I‖ ≤ 1 := fun p ↦
     Filter.Eventually.of_forall fun I ↦ by
       simp only [Y, norm_smul, norm_one, mul_one, Real.norm_eq_abs]
@@ -426,7 +431,7 @@ lemma measureReal_exists_le_letterCount_le [NeZero L] (ℓ m : ℕ) {t : ℝ} (h
   have hset : {I : Fin ℓ → Fin m → Fin L | ∃ k j, (m : ℝ) / L + t ≤ letterCount (I k) j} =
       ⋃ k, ⋃ j, (fun I ↦ I k) ⁻¹' {J | (m : ℝ) / L + t ≤ letterCount J j} := by
     ext
-    simp
+    simp only [Set.mem_ofPred_eq, Set.preimage_ofPred_eq, Set.mem_iUnion]
   rw [hset]
   refine (measureReal_iUnion_fintype_le _).trans ?_
   calc _ ≤ ∑ _k : Fin ℓ, ∑ _j : Fin L, Real.exp (-(t ^ 2 / 2 / ((m : ℝ) / L + t / 3))) :=

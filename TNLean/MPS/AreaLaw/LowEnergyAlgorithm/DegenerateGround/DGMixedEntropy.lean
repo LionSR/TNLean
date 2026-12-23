@@ -143,60 +143,15 @@ theorem exists_physical_dg_interval_mixed_entropy_bound :
         Real.log (Module.finrank ℂ G : ℝ) +
           Cbound / g * (1 + Real.log (q : ℝ) + Real.log (1 / g)) ^ 3 := by
   classical
-  obtain ⟨A, hA, _hA21, hphysical⟩ := exists_accuracy_physical_interval_family_and_bootstrap
-  let cA : ℝ := 6 + 2 * Real.log (A + 1)
-  have hcA : 0 < cA := by
-    have := Real.log_nonneg (by linarith only [hA] : 1 ≤ A + 1)
-    dsimp only [cA]; linarith only [this]
-  have hAp : 0 < A + 1 := by linarith only [hA]
-  refine ⟨14872 * (A + 1) * cA + 54, by positivity, ?_⟩
+  obtain ⟨C, hC, hbound⟩ := exists_physical_dg_interval_probability_entropy_bound
+  refine ⟨C, hC, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap G g J ρ hρ hρ1 hsupp
-  let beta := fun _ : Fin L ↦ Fin q; let Tm := actualRegionSplit beta J
-  let u : ℝ := 1 + Real.log (q : ℝ) + Real.log (1 / g)
-  obtain ⟨_hDq, _hlogDq, W0, hWdim, hW0, haccuracy⟩ :=
-    hphysical L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
-  replace hWdim : Module.finrank ℂ W0 < Module.finrank ℂ G *
-      ((q * ⌈A * u ^ 2 / g⌉₊ ^ 2) ^ (22 * ⌈A * u ^ 2 / g⌉₊)) ^ 24 := by
-    convert hWdim using 0
-  have hq : 2 ≤ q := hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu)
-  have hq1 : 1 ≤ q := Nat.le_trans (by decide) hq
-  have hg : 0 < g := lt_min hgamma zero_lt_one; have hg1 : g ≤ 1 := min_le_right _ _
-  have hu : 1 ≤ u := by
-    have h1 := Real.log_nonneg (by exact_mod_cast hq1 : (1 : ℝ) ≤ q)
-    have h2 := Real.log_nonneg ((one_le_div hg).2 hg1); dsimp only [u]; linarith only [h1, h2]
-  have hrG : 1 ≤ Module.finrank ℂ G :=
-    Submodule.one_le_finrank_iff.mpr (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
-  let D : ℕ → ℕ := fun i ↦ let m := q * 2 ^ i; let ui := 1 + Real.log (m : ℝ) + Real.log (1 / g)
-    (m * ⌈A * ui ^ 2 / g⌉₊ ^ 2) ^ (22 * ⌈A * ui ^ 2 / g⌉₊)
-  have hqm (i : ℕ) : q ≤ q * 2 ^ i := Nat.le_mul_of_pos_right q (pow_pos (by decide) i)
-  with_reducible_and_instances
-    obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
-      (ManyBody.cutEquiv beta J) Tm (actualRegionSplit_symm_eq beta J) G hρ hρ1 hsupp
-  let hρJ := ManyBody.regionMatrix_posSemidef beta hρ J
-  have htail (i : ℕ) (_ : i < Fintype.card (ManyBody.RegionConfig beta J)) :
-      (∑ a ∈ Finset.univ.filter (fun a : Fin (Fintype.card (ManyBody.RegionConfig beta J)) ↦
-        Module.finrank ℂ G * D 0 ^ 24 * D i ^ 2 ≤ a.val), hρJ.isHermitian.eigenvalues₀ a) ≤
-        1 / (2 : ℝ) ^ (i + 1) := by
-    let m := q * 2 ^ i
-    obtain ⟨_hell, hmD, _hDi, _hlog, Fops, T, Delta, hTG, hGT,
-      _hdimT, _hDelta, hbudget, himprove⟩ := haccuracy m (hqm i)
-    obtain ⟨hspanDim, hspanViable⟩ := Submodule.viable_enlargement_of_close_improving_target
-      Tm G T W0 (Module.finrank ℂ G * D 0 ^ 24) m (D i) Delta (hq1.trans (hqm i)) hmD hW0
-      (by simpa only [D, pow_zero, mul_one, u] using hWdim.le) hGT hTG Fops
-      (by simpa only [show (0.00001 : ℝ) = 1 / 100000 by norm_num] using hbudget)
-      (fun delta hdelta S hS ↦ himprove S delta hS hdelta)
-    have hdenom : (2 : ℝ) ^ (i + 1) ≤ 2 * (m : ℝ) := by
-      exact_mod_cast (show 2 ^ (i + 1) ≤ 2 * (q * 2 ^ i) by
-        rw [pow_succ]; have := Nat.mul_le_mul_right (2 ^ i) hq1; nlinarith only [this])
-    exact (htailOfViable (1 / (2 * (m : ℝ))) (⨆ j : Fin (D i ^ 2), W0.map (Fops j).toLinearMap)
-      (Module.finrank ℂ G * D 0 ^ 24 * D i ^ 2) hspanDim hspanViable).2.trans
-      (div_le_div_of_nonneg_left (by norm_num) (by positivity) hdenom)
-  exact dg_entropy_coefficient_bound A g u
-    (vonNeumannEntropy (ManyBody.regionMatrix ρ J) hρJ.isHermitian) (Module.finrank ℂ G) hg hg1 hu
-    (hentropy.symm ▸ Entropy.probabilityEntropy_le_of_logarithmic_rank_tail_bounds q
-      (Module.finrank ℂ G) g (22 * (A + 1) * cA / g) D hq hrG hg hg1 (by positivity)
-      (fun i ↦ Nat.le_trans (by decide : 1 ≤ 2) (haccuracy (q * 2 ^ i) (hqm i)).2.2.1)
-      (fun i ↦ (haccuracy (q * 2 ^ i) (hqm i)).2.2.2.1) _ hp hsum htail)
+  let beta := fun _ : Fin L ↦ Fin q
+  obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
+    (ManyBody.cutEquiv beta J) (actualRegionSplit beta J) (actualRegionSplit_symm_eq beta J)
+    G hρ hρ1 hsupp
+  exact hentropy.trans_le (hbound L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
+    _ hp hsum fun delta S R _ hR hS ↦ (htailOfViable delta S R hR hS).2)
 
 /-- **Mixed-state regional entropy area law for frustration-free chains (uncapped gap).**
 Uses `gap_le_two_of_isFrustrationFree` to replace `min gamma 1` by the uncapped gap `gamma`.

@@ -41,7 +41,8 @@ readings are documented at
 https://sirui-lu.com/QICLean/paper-gaps/alvv16_spectral_projector_boundary.pdf.
 Applies to `exists_physical_dg_viable_family`,
 `exists_physical_interval_viable_subspace`,
-`exists_accuracy_physical_interval_family_and_bootstrap`, and
+`exists_accuracy_physical_interval_family_and_bootstrap`,
+`exists_physical_dg_interval_probability_entropy_bound`, and
 `exists_physical_dg_interval_entropy_bound`.
 -/
 
@@ -406,16 +407,14 @@ theorem dg_entropy_coefficient_bound
     _ = Real.log (r : ℝ) +
         ((14872 * (A + 1) * (6 + 2 * Real.log (A + 1)) + 54) / g) * u ^ 3 := by ring
 
-/-- Every unit vector in the full original ground space has a uniform entropy
-bound at every actual interval. One universal constant is chosen before the
-chain, Hamiltonian, gap, interval and vector. The entropy is that of the
-original physical regional state; the proof uses its Schmidt coefficient
-matrix in the fixed actual tensor coordinates.
-Supporting the entropy conclusion of ALVV, arXiv:1602.08828v2,
-`thm:al-dg`, lines 1048–1099. The accuracy-dependent families and the bootstrap
-base use the same universal scale. No algorithmic or efficient matrix product
-representation is asserted. -/
-theorem exists_physical_dg_interval_entropy_bound :
+/-- The entropy estimate behind the regional entropy laws of a gapped chain, for an arbitrary
+probability vector on the coordinates of the interval: if every subspace that is viable for the
+full ground space controls the tail of the vector beyond its dimension, the entropy of the vector
+is bounded with coefficient one on the logarithm of the ground-space dimension. Pure and mixed
+states enter only through their regional spectra. Supporting the entropy conclusion of ALVV,
+arXiv:1602.08828v2, `thm:al-dg`, lines 1048–1099. The accuracy-dependent families and the bootstrap
+base use the same universal scale. -/
+theorem exists_physical_dg_interval_probability_entropy_bound :
     ∃ Cbound : ℝ, 0 < Cbound ∧
       ∀ (L q p r : ℕ), p ≤ r → r ≤ L →
       ∀ (Φ : ManyBody.BondInteraction L q)
@@ -429,9 +428,24 @@ theorem exists_physical_dg_interval_entropy_bound :
       let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
       let g := min gamma 1
       let J := interval L p r
-      ∀ (ψ : EuclideanSpace ℂ (Fin L → Fin q)), ψ ∈ G → ‖ψ‖ = 1 →
-      ManyBody.regionEntropy ψ J ≤ Real.log (Module.finrank ℂ G : ℝ) +
-        Cbound / g * (1 + Real.log (q : ℝ) + Real.log (1 / g)) ^ 3 := by
+      let beta := fun _ : Fin L ↦ Fin q
+      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
+      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
+      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
+        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
+      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
+        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
+        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+      let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
+      ∀ probability : Fin (Fintype.card (J → Fin q)) → ℝ,
+        (∀ a, 0 ≤ probability a) → ∑ a, probability a = 1 →
+        (∀ (delta : ℝ) (S : Submodule ℂ (EuclideanSpace ℂ (J → Fin q))) (R : ℕ), delta < 1 →
+          Module.finrank ℂ S ≤ R →
+          Submodule.IsViable (F := EE) delta S (G.map Tm.toLinearEquiv.toLinearMap) →
+          (∑ a ∈ Finset.univ.filter (fun a : Fin (Fintype.card (J → Fin q)) ↦ R ≤ a.val),
+            probability a) ≤ delta) →
+        Entropy.probabilityEntropy probability ≤ Real.log (Module.finrank ℂ G : ℝ) +
+          Cbound / g * (1 + Real.log (q : ℝ) + Real.log (1 / g)) ^ 3 := by
   classical
   obtain ⟨A, hA, _hA21, hphysical⟩ :=
     exists_accuracy_physical_interval_family_and_bootstrap
@@ -448,18 +462,8 @@ theorem exists_physical_dg_interval_entropy_bound :
     positivity
   refine ⟨Cbound, hC, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH
-    hmu hnu hmunu hgap G g J ψ hψG hψ
-  let beta := fun _ : Fin L ↦ Fin q
-  let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-  let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-  let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-    (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-  let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-    (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-    (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-  let w := (Submodule.euclideanTensorEquiv (J → Fin q) ({v // v ∉ J} → Fin q)).symm (Tm ψ)
-  let Cψ := Matrix.schmidtCoeffMatrix (WithLp.ofLp w)
-  let hρ := Matrix.posSemidef_self_mul_conjTranspose Cψ
+    hmu hnu hmunu hgap G g J beta tau U Phi Tm EE
+    probability hp hsum htail_of_viable
   let u : ℝ := 1 + Real.log (q : ℝ) + Real.log (1 / g)
   let ellq : ℕ := ⌈A * u ^ 2 / g⌉₊
   let Dq : ℕ := (q * ellq ^ 2) ^ (22 * ellq)
@@ -498,10 +502,6 @@ theorem exists_physical_dg_interval_entropy_bound :
       K * (1 + Real.log ((q * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g)) ^ 3 := by
     obtain ⟨_hell, _hmD, _hDi, hlog, _hfamily⟩ := haccuracy (q * 2 ^ i) (hqm i)
     exact hlog
-  obtain ⟨hp, hsum, hentropy, htail_of_viable⟩ :=
-    Submodule.unit_cut_spectral_probability
-      (σ := J → Fin q) (β := {v // v ∉ J} → Fin q) Tm G ψ hψG hψ
-  let probability := hρ.isHermitian.eigenvalues₀
   have htail (i : ℕ) (_hi : i < Fintype.card (J → Fin q)) :
       (∑ a ∈ Finset.univ.filter (fun a : Fin (Fintype.card (J → Fin q)) ↦
         Module.finrank ℂ G * D 0 ^ 24 * D i ^ 2 ≤ a.val), probability a) ≤
@@ -536,17 +536,56 @@ theorem exists_physical_dg_interval_entropy_bound :
       (pow_pos (by norm_num) (i + 1)) hdenom)
   have hraw := Entropy.probabilityEntropy_le_of_logarithmic_rank_tail_bounds
     q (Module.finrank ℂ G) g K D hq hrG hg hg1 hK hD hlogD probability hp hsum htail
-  have hrawEntropy : vonNeumannEntropy (Cψ * Cψᴴ) hρ.isHermitian ≤
-      Real.log (Module.finrank ℂ G : ℝ) + 676 * K * u ^ 3 + 54 * Real.log 2 := by
-    rw [hentropy]
-    exact hraw
-  have hcanonical := dg_entropy_coefficient_bound A g u
-    (vonNeumannEntropy (Cψ * Cψᴴ) hρ.isHermitian) (Module.finrank ℂ G)
-    hg hg1 hu hrawEntropy
-  have hactual : vonNeumannEntropy (Cψ * Cψᴴ) hρ.isHermitian =
-      ManyBody.regionEntropy ψ J :=
-    (Submodule.actualRegionSplit_marginal_and_entropy (n := fun _ : Fin L ↦ q) J ψ).2
-  rw [← hactual]
-  exact hcanonical
+  exact dg_entropy_coefficient_bound A g u (Entropy.probabilityEntropy probability)
+    (Module.finrank ℂ G) hg hg1 hu hraw
+
+/-- Every unit vector in the full original ground space has a uniform entropy
+bound at every actual interval. One universal constant is chosen before the
+chain, Hamiltonian, gap, interval and vector. The entropy is that of the
+original physical regional state; the proof uses its Schmidt coefficient
+matrix in the fixed actual tensor coordinates.
+Supporting the entropy conclusion of ALVV, arXiv:1602.08828v2,
+`thm:al-dg`, lines 1048–1099. The accuracy-dependent families and the bootstrap
+base use the same universal scale. No algorithmic or efficient matrix product
+representation is asserted. -/
+theorem exists_physical_dg_interval_entropy_bound :
+    ∃ Cbound : ℝ, 0 < Cbound ∧
+      ∀ (L q p r : ℕ), p ≤ r → r ≤ L →
+      ∀ (Φ : ManyBody.BondInteraction L q)
+        (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1) (mu nu gamma : ℝ),
+      0 < gamma →
+      let H : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Φ.hamiltonian
+      let hH : H.IsHermitian :=
+        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
+      mu ∈ spectrum ℝ H → nu ∈ spectrum ℝ H → mu < nu →
+      (∀ z ∈ spectrum ℝ H, z = mu ∨ mu + gamma ≤ z) →
+      let G := Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
+      let g := min gamma 1
+      let J := interval L p r
+      ∀ (ψ : EuclideanSpace ℂ (Fin L → Fin q)), ψ ∈ G → ‖ψ‖ = 1 →
+      ManyBody.regionEntropy ψ J ≤ Real.log (Module.finrank ℂ G : ℝ) +
+        Cbound / g * (1 + Real.log (q : ℝ) + Real.log (1 / g)) ^ 3 := by
+  classical
+  obtain ⟨C, hC, hbound⟩ := exists_physical_dg_interval_probability_entropy_bound
+  refine ⟨C, hC, ?_⟩
+  intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH
+    hmu hnu hmunu hgap G g J ψ hψG hψ
+  let beta := fun _ : Fin L ↦ Fin q
+  let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
+  let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
+  let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
+    (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
+  let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
+    (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
+    (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+  obtain ⟨hp, hsum, hentropy, htail_of_viable⟩ :=
+    Submodule.unit_cut_spectral_probability
+      (σ := J → Fin q) (β := {v // v ∉ J} → Fin q) Tm G ψ hψG hψ
+  have hactual := (Submodule.actualRegionSplit_marginal_and_entropy
+    (n := fun _ : Fin L ↦ q) J ψ).2
+  rw [← hactual, hentropy]
+  exact hbound L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap _ hp hsum
+    htail_of_viable
+
 end TNLean.MPS.AreaLaw
 end

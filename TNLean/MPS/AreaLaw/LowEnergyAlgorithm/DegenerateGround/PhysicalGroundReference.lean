@@ -338,7 +338,7 @@ theorem exists_physical_dg_common_reference_for_clipped_targets :
     G r g u a ha ha1 tau b
   have htau : 0 < tau := by dsimp only [tau]; positivity
   have htau1 : tau ≤ 1 := by
-    have haSq : a ^ 2 ≤ 1 := by nlinarith only [ha, ha1]
+    have haSq : a ^ 2 ≤ 1 := by linarith only [ha, ha1, mul_nonneg ha.le (sub_nonneg.2 ha1)]
     dsimp only [tau]
     linarith only [haSq]
   obtain ⟨B, hB, hlogB, U, hdimU, hUG, hGU, hUMPS⟩ :=

@@ -100,7 +100,7 @@ theorem softLDTree_cluster_order_and_bond {q N : ℕ} {w etaMax : ℝ}
         768000000 * (ell : ℝ) * (Msoft + 8) / g ^ 4 := by
       field_simp [hg.ne', (by linarith only [hM_lo, hetaMax] : Msoft + 8 ≠ 0)]; ring
     rw [hsimp]
-    apply div_le_div_of_nonneg_right _ (by positivity)
+    with_reducible_and_instances apply div_le_div_of_nonneg_right _ (by positivity)
     calc 768000000 * (ell : ℝ) * (Msoft + 8)
         ≤ 768000000 * (ell : ℝ) * (31 * (ell : ℝ)) :=
           mul_le_mul_of_nonneg_left hM8 (by positivity)
@@ -134,9 +134,10 @@ theorem softLDTree_cluster_order_and_bond {q N : ℕ} {w etaMax : ℝ}
         Real.log_mul (by norm_num) (by positivity), Real.log_pow, Real.log_pow]; norm_num
     rw [h3rhs] at h3
     have h4 : -Real.log g = Real.log (g⁻¹) := (Real.log_inv g).symm
-    have hlog25e9 : Real.log (25000000000 : ℝ) ≤ 24 :=
-      (log_le_three_mul_of_le_pow_twenty 25000000000 8 (by norm_num) (by norm_num)).trans
-        (by norm_num)
+    with_reducible_and_instances
+      have hlog25e9 : Real.log (25000000000 : ℝ) ≤ 24 :=
+        (log_le_three_mul_of_le_pow_twenty 25000000000 8 (by norm_num) (by norm_num)).trans
+          (by norm_num)
     linarith only [h1, h2, h3, h4, hlog25e9, hlogell, hlog_invg, hS20]
   have hlogN : Real.log (max 1 ((N : ℝ) ^ 2)) ≤ 2 * Real.log ((N : ℝ) + 2) := by
     have hle : max 1 ((N : ℝ) ^ 2) ≤ ((N : ℝ) + 2) ^ 2 := by
@@ -173,8 +174,9 @@ theorem softLDTree_cluster_order_and_bond {q N : ℕ} {w etaMax : ℝ}
     have hqord : (1 : ℝ) ≤ (q : ℝ) ^ order := one_le_pow₀ (by linarith only [hqR])
     nlinarith only [horder1, hqord]
   have hlogB2 : Real.log ((B + 2 : ℕ) : ℝ) ≤ 11 * (order : ℝ) * Real.log (q : ℝ) := by
-    have h12 : Real.log (12 : ℝ) ≤ 3 :=
-      (log_le_three_mul_of_le_pow_twenty 12 1 (by norm_num) (by norm_num)).trans (by norm_num)
+    with_reducible_and_instances
+      have h12 : Real.log (12 : ℝ) ≤ 3 :=
+        (log_le_three_mul_of_le_pow_twenty 12 1 (by norm_num) (by norm_num)).trans (by norm_num)
     have hlogord : Real.log (order : ℝ) ≤ (order : ℝ) := by
       linarith only [Real.log_le_sub_one_of_pos (by linarith only [horder1] : (0 : ℝ) < order)]
     calc Real.log ((B + 2 : ℕ) : ℝ)
@@ -193,8 +195,9 @@ theorem softLDTree_cluster_order_and_bond {q N : ℕ} {w etaMax : ℝ}
   have hk_eq : (k : ℝ) = (ell : ℝ) ^ 2 := by dsimp only [k]; push_cast; rfl
   rw [hk_eq]
   have h1 := mul_le_mul_of_nonneg_left hlogB2 (by positivity : (0 : ℝ) ≤ (ell : ℝ) ^ 2)
-  have h2 := mul_le_mul_of_nonneg_left horder_le
-    (by positivity : (0 : ℝ) ≤ 11 * (ell : ℝ) ^ 2 * Real.log (q : ℝ))
+  with_reducible_and_instances
+    have h2 := mul_le_mul_of_nonneg_left horder_le
+      (by positivity : (0 : ℝ) ≤ 11 * (ell : ℝ) ^ 2 * Real.log (q : ℝ))
   linarith only [h1, h2]
 
 /-- Shared single-base parameter summary (`100 ≤ ℓ`, `2 ≤ Dc`, `2 ≤ D_single = Dc²`, `0 < ξ`,
@@ -335,7 +338,7 @@ theorem softWindowPerturbationLoss_tight_le {R xi w c M etaMax : ℝ}
     _ ≤ 8 * (M + etaMax + 39) * xi / g ^ 2 := by
         apply div_le_div_of_nonneg_right _ (by positivity); nlinarith only [hX1, hxi, hxi1]
     _ ≤ 8 * (M + etaMax + 39) * (g ^ 4 / (4000000 * (M + 8))) / g ^ 2 := by
-        apply div_le_div_of_nonneg_right _ (by positivity)
+        with_reducible_and_instances apply div_le_div_of_nonneg_right _ (by positivity)
         exact mul_le_mul_of_nonneg_left hxiw (by linarith only [hM, hetaMax])
     _ = (M + etaMax + 39) * g ^ 2 / (500000 * (M + 8)) := by
         have hM8 : M + 8 ≠ 0 := by linarith only [hM, hetaMax]
