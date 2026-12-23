@@ -98,7 +98,7 @@ theorem repS3_of_ne
     have hwfix : σ w = w := by
       by_contra hne
       simp only [hne, ↓reduceIte] at h3
-      nlinarith
+      nlinarith only [h3]
     simp only [hwfix, ↓reduceIte] at hrw h3
     have hww : T w w = 1 := by
       have h := hoff x w (Ne.symm hwx) hwy
@@ -176,7 +176,7 @@ theorem repS3_of_eq
     have hxw1 : T x w = 1 := by
       rcases Nat.lt_or_ge (T x w) 2 with h | h
       · omega
-      · nlinarith
+      · nlinarith only [h2', h]
     -- a second neighbour
     have hex' : ∃ v, v ≠ x ∧ v ≠ w ∧ T x v ≠ 0 := by
       by_contra hne
@@ -197,7 +197,7 @@ theorem repS3_of_eq
     have hxv1 : T x v = 1 := by
       rcases Nat.lt_or_ge (T x v) 2 with h | h
       · omega
-      · nlinarith
+      · nlinarith only [h3, h]
     have hx0 : ∀ z, z ≠ x → z ≠ w → z ≠ v → T x z = 0 := fun z hzx hzw hzv =>
       mul_self_eq_zero.mp (eq_zero_of_sum_le_three (f := fun z => T x z * T x z)
         (Ne.symm hwx) (Ne.symm hvx) (Ne.symm hvw)
@@ -217,7 +217,7 @@ theorem repS3_of_eq
     have hTvw : T v w = T w v := hT v w
     simp only [hTwx, hxv1] at hwv3
     have hwv1 : 1 ≤ T w v := by omega
-    have hdiag : T w w + T v v = 0 := by nlinarith
+    have hdiag : T w w + T v v = 0 := by nlinarith only [hwv3]
     have hww : T w w = 0 := by omega
     have hvv : T v v = 0 := by omega
     rw [hww, hTvw] at hxw'

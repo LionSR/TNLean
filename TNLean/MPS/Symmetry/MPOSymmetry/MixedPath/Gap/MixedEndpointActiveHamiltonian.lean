@@ -466,7 +466,7 @@ theorem mixedEndpointOpenActiveProjection_eq_self_of_mem_kernel
   change (1 / 2 : ℝ) * ‖v - Q v‖ ^ 2 ≤ (inner ℂ (v - Q v) (H (v - Q v))).re
     at henergy
   rw [hHz, inner_zero_right, Complex.zero_re] at henergy
-  have hz : v - Q v = 0 := norm_eq_zero.mp (by nlinarith [norm_nonneg (v - Q v)])
+  have hz : v - Q v = 0 := norm_eq_zero.mp (by nlinarith only [henergy])
   exact (sub_eq_zero.mp hz).symm
 
 /-- The genuine isometry maps the compressed ground space onto the entire

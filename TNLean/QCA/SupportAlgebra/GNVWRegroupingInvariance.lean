@@ -257,7 +257,7 @@ theorem PropagatesWithin.gnvwIndex_regroup (hω : PropagatesWithin ω (Finset.Ic
   have hlin (s t : ℤ) (hs : 1 ≤ s) (hpar : f (4 * t) % 2 = f (4 * (s * 2 + t)) % 2) :
       gnvwIndex (hω.regroup hf) = gnvwIndex hω := by
     let p n := 4 * (s * n + t)
-    have hp4 : ∀ n : ℤ, p n + 4 ≤ p (n + 1) := fun n ↦ by dsimp only [p]; nlinarith
+    have hp4 : ∀ n : ℤ, p n + 4 ≤ p (n + 1) := fun n ↦ by dsimp only [p]; linarith
     have hp : StrictMono p := fun _ _ hlt ↦ by dsimp only [p]; nlinarith
     have hfp4 : ∀ n : ℤ, (f ∘ p) n + 4 ≤ (f ∘ p) (n + 1) := fun n ↦ by
       have h1 := strictMono_int_add_le hf (p n) 4; push_cast at h1
@@ -308,7 +308,7 @@ theorem blockedNeighborhood_symmetric_Icc_subset {R L : ℕ} [NeZero L] (hRL : R
   have : (R : ℤ) ≤ L := by exact_mod_cast hRL
   have : (0 : ℤ) ≤ r ∧ (r : ℤ) < L ∧ (0 : ℤ) ≤ s ∧ (s : ℤ) < L :=
     ⟨Nat.cast_nonneg _, by exact_mod_cast r.isLt, Nat.cast_nonneg _, by exact_mod_cast s.isLt⟩
-  constructor <;> nlinarith
+  constructor <;> nlinarith only [hRL, hn, hrs, this]
 
 section HomogeneousBlocking
 
