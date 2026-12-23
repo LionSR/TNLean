@@ -272,6 +272,16 @@ private theorem sum_reflections_of_left_zero {c t u₄ u₅ u₆ v₁ v₂ v₃ 
       c * star u₄ * v₄ + c * star u₅ * v₅ + c * star u₆ * v₆ = t := by
   rw [← h, star_zero]; ring
 
+private theorem sum_rotations_reflections (c u₁ u₂ u₃ v₄ v₅ v₆ : ℂ) :
+    c * star u₁ * 0 + c * star u₂ * 0 + c * star u₃ * 0 +
+      c * star 0 * v₄ + c * star 0 * v₅ + c * star 0 * v₆ = 0 := by
+  rw [star_zero]; ring
+
+private theorem sum_reflections_rotations (c v₁ v₂ v₃ u₄ u₅ u₆ : ℂ) :
+    c * star 0 * v₁ + c * star 0 * v₂ + c * star 0 * v₃ +
+      c * star u₄ * 0 + c * star u₅ * 0 + c * star u₆ * 0 = 0 := by
+  rw [star_zero]; ring
+
 private theorem repS3Irrep_schur_entry (x y : Fin 3) (i j : Fin (repS3Dim x))
     (k l : Fin (repS3Dim y)) :
     ∑ g : Fin 6, ((repS3Dim x : ℂ) / 6 * star (repS3Irrep x g i j)) * repS3Irrep y g k l =
@@ -340,20 +350,23 @@ private theorem repS3Irrep_schur_entry (x y : Fin 3) (i j : Fin (repS3Dim x))
     · exact sum_reflections_of_left_zero (hz _ _ hd')
     · exact sum_rotations_of_left_zero (hz _ _ hc')
   | 1, 1 =>
-    have h0l (c z : ℂ) : c * star 0 * z = 0 := by rw [star_zero, mul_zero, zero_mul]
-    -- Entries with disjoint supports vanish term by term.
-    fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;>
-      try
-        (refine Finset.sum_eq_zero fun g _ ↦ ?_
-         fin_cases g <;> first | exact mul_zero _ | exact h0l _ _)
-    all_goals rw [Fin.sum_univ_six]
+    rw [Fin.sum_univ_six]
+    fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l
     · exact sum_rotations_of_right_zero he
+    · exact sum_rotations_reflections ..
+    · exact sum_rotations_reflections ..
     · exact sum_rotations_of_right_zero (hz _ _ hf)
+    · exact sum_reflections_rotations ..
     · exact sum_reflections_of_right_zero he
     · exact sum_reflections_of_right_zero (hz _ _ hf)
+    · exact sum_reflections_rotations ..
+    · exact sum_reflections_rotations ..
     · exact sum_reflections_of_right_zero (hz _ _ hf')
     · exact sum_reflections_of_right_zero he'
+    · exact sum_reflections_rotations ..
     · exact sum_rotations_of_right_zero (hz _ _ hf')
+    · exact sum_rotations_reflections ..
+    · exact sum_rotations_reflections ..
     · exact sum_rotations_of_right_zero he'
 
 private theorem repS3Irrep_schur (x : Fin 3) (i j : Fin (repS3Dim x)) :
