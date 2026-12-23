@@ -20,7 +20,7 @@
 - A second pass removed 102 more declarations, 91 further copies and 11 deprecated names, and
   381 option lines.
 - A fourth pass removed superseded and abandoned developments and about 140 unused hypotheses.
-- Net change in Lean sources: 1,559 files, +19,922/−38,733 lines, a reduction of 18,811.
+- Net change in Lean sources: 1,578 files, +21,386/−51,017 lines, a reduction of 29,631.
 
 ## Weakened hypotheses
 
@@ -252,6 +252,21 @@ conditional statement whose condition was never discharged and is no longer need
 - **Cited names.** `scripts/blueprint_decls.py` looks for a cited name in the code only. A name
   that survives in a docstring no longer counts as declared.
 - **Imports.** Modules that relied on an import of a deleted module now import what they use.
+
+- **Phase classification and controlled-Z example.** Intermediate stages of the classification of
+  matrix-product-operator symmetries, and of the controlled-Z example, that a later theorem
+  replaces are gone.
+- **Conditional class invariance.** Lemmas that assume the invariance they are named after, and the
+  transport lemmas used only with them, are gone.
+- **Block ground space.** The ground space of a block-diagonal parent Hamiltonian had two proofs.
+  The one through boundary matrices (ten modules) is gone, with the note
+  `pgvwc07_common_identity_coefficients`; the note `cpgsv21_block_diagonal_parent_ground_space`
+  is condensed from 955 to 307 lines.
+- **Appendix D.2 of arXiv:1606.00608.** The predicate `HasAppendixD2ParentCommutingHamiltonian` and
+  the results conditional on it are gone; the commutation is proved without it.
+- **Bulk of a projected entangled pair state.** The pointwise steps of the approximation in the
+  bulk are gone; the uniform ones remain.
+- **Theorems implied by a stronger one** are gone where the stronger theorem is in the library.
 
 ## Kept although unused
 
