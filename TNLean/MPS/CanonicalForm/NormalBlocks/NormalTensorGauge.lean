@@ -72,6 +72,11 @@ Source context: arXiv:1606.00608, lines 318–344, and quantum Wielandt theory.
 
 open MPTensor
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 section NormalTensorGauge
 
 section

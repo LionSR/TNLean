@@ -404,7 +404,8 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
     have hLin : c 0 • (bV 0 : Vec4) + c 1 • (bV 1 : Vec4) + c 2 • (bW 0 : Vec4) +
         c 3 • (bC 0 : Vec4) = 0 := funext fun r => by
       have hr := congrFun hPc r
-      simpa [P, cols, Matrix.mulVec, dotProduct, Fin.sum_univ_four, mul_comm, add_assoc] using hr
+      simpa [-map_zero, P, cols, Matrix.mulVec, dotProduct, Fin.sum_univ_four, mul_comm,
+        add_assoc] using hr
     have hCmem : c 3 • (bC 0 : Vec4) ∈ (V ⊔ W) ⊓ C :=
       ⟨by
         rw [show c 3 • (bC 0 : Vec4) =

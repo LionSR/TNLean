@@ -35,6 +35,11 @@ open Submodule (mem_map mem_map_of_mem mul_mem_mul)
 open LinearMap (ker mem_ker)
 open scoped Matrix BigOperators
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 namespace Matrix
 
 /-- Orthogonal subspaces under the bilinear dot product on `ℂᵐ` have total dimension `≤ m`. -/
@@ -304,38 +309,26 @@ private lemma c2_dim_arith {m a b k : ℕ} (hm : 3 ≤ m) (hUble : a ≤ m) (hUv
     (hK00le : k ≤ 3) (hZero : ¬(a = 0 ∧ b = 0))
     (hEdge : ¬(k = 3 ∧ ((a = 1 ∧ b = 0) ∨ (a = 0 ∧ b = 1)))) :
     a + b + k ≤ m * a + (m - a) * b := by
-  have hCast : ((a + b + k : ℕ) : ℤ) ≤ ((m * a + (m - a) * b : ℕ) : ℤ) := by
-    push_cast [Nat.cast_sub hUble]
-    by_cases ha : a = 0
-    · have hb : 1 ≤ b := by omega
-      by_cases hb1 : b = 1
-      · have hk2 : k ≤ 2 := by
-          by_contra hc; exact hEdge ⟨by omega, Or.inr ⟨ha, hb1⟩⟩
-        zify at hm ha hb1 hk2; nlinarith
-      · have hb2 : 2 ≤ b := by omega
-        zify at hm ha hb2 hK00le; nlinarith
-    · by_cases hb : b = 0
-      · by_cases ha1 : a = 1
-        · have hk2 : k ≤ 2 := by
-            by_contra hc; exact hEdge ⟨by omega, Or.inl ⟨ha1, hb⟩⟩
-          zify at hm hb ha1 hk2; nlinarith
-        · have ha2 : 2 ≤ a := by omega
-          zify at hm hb ha2 hK00le; nlinarith
-      · by_cases ham : a = m
-        · zify at hm ham hUvle hK00le; nlinarith
-        · by_cases ha1 : a = 1
-          · have hb1 : 1 ≤ b := by omega
-            zify at hm ha1 hb1 hUvle hK00le; nlinarith
-          · have ha2 : 2 ≤ a := by omega
-            have ham' : a ≤ m - 1 := by omega
-            have hb1 : 1 ≤ b := by omega
-            zify at hm ha2 ham' hb1 hUvle hK00le
-            have h1 : (0 : ℤ) ≤ (m - 1 - a) * (b - 1) :=
-              mul_nonneg (by omega) (by omega)
-            have h2 : (0 : ℤ) ≤ (m - 3) * (a - 2) :=
-              mul_nonneg (by omega) (by omega)
-            nlinarith
-  exact_mod_cast hCast
+  by_cases ha : a = 0
+  · subst ha
+    have h := Nat.mul_le_mul_right b hm
+    simp only [Nat.mul_zero, Nat.sub_zero, zero_add]
+    omega
+  have h := Nat.mul_le_mul_right a hm
+  by_cases hb : b = 0
+  · subst hb
+    simp only [Nat.mul_zero, add_zero]
+    omega
+  by_cases ham : a = m
+  · subst ham
+    simp only [Nat.sub_self, Nat.zero_mul, add_zero]
+    omega
+  by_cases ha1 : a = 1
+  · subst ha1
+    have h2 : 2 * b ≤ (m - 1) * b := Nat.mul_le_mul_right b (by omega)
+    omega
+  · have h1 : 1 * b ≤ (m - a) * b := Nat.mul_le_mul_right b (by omega)
+    omega
 
 /-- The `f ≢ 0` branch of the step-3 expansion for `a ≡ 0` codimension-2 subspaces. -/
 private lemma finrank_le_wordExpand_three_of_a_zero_of_f_ne_zero {m : ℕ} (hm : 3 ≤ m)
@@ -389,7 +382,7 @@ private lemma finrank_le_wordExpand_three_of_a_zero_of_f_ne_zero {m : ℕ} (hm :
   · exact hSmall.trans (hTdim ▸ hTle)
   · have hm3 : m = 3 ∧ finrank ℂ K = 10 := by
       have hGe : m * m < 2 * m + 4 := by omega
-      have hmLe3 : m ≤ 3 := by nlinarith
+      have hmLe3 : m ≤ 3 := by nlinarith only [hKdimLe, hSmall]
       have hmEq : m = 3 := by omega
       have h9 : m * m = 9 := by rw [hmEq]
       have h10 : 2 * m + 4 = 10 := by rw [hmEq]

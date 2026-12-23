@@ -86,6 +86,9 @@ private theorem single_mulVec {n : ℕ} (r c : Fin n) (z : ℂ) (u : Fin n → �
 private theorem invSqrtTwo_mul_star : Complex.invSqrtTwo * star Complex.invSqrtTwo = (2 : ℂ)⁻¹ := by
   rw [Complex.star_def, Complex.conj_invSqrtTwo, Complex.invSqrtTwo_mul_self]
 
+private theorem star_invSqrtTwo_mul : star Complex.invSqrtTwo * Complex.invSqrtTwo = (2 : ℂ)⁻¹ := by
+  rw [mul_comm]; exact invSqrtTwo_mul_star
+
 /-! ## Section 1: Minimal non-faithful qutrit obstruction (`D = 3`) -/
 
 namespace NonFaithfulQutritObstruction
@@ -212,6 +215,26 @@ private noncomputable def rootMatSq : Matrix (Fin 6) (Fin 6) ℝ :=
   Matrix.of fun i j => match sec6 i, sec6 j with
     | 2, 0 => 1 | 3, 1 => 1 | 0, 2 => (2 : ℝ)⁻¹ | 1, 3 => (2 : ℝ)⁻¹ | _, _ => 0
 
+/-- Twice `rootMat`, with integer entries, on which its finite identities are decided. -/
+private def rootMatInt : Fin 6 → Fin 6 → ℤ :=
+  fun i j => match sec6 i, sec6 j with
+    | 1, 0 => 1 | 2, 1 => 2 | 3, 2 => 2 | 0, 3 => 1 | _, _ => 0
+
+/-- Twice `rootMatSq`, with integer entries. -/
+private def rootMatSqInt : Fin 6 → Fin 6 → ℤ :=
+  fun i j => match sec6 i, sec6 j with
+    | 2, 0 => 2 | 3, 1 => 2 | 0, 2 => 1 | 1, 3 => 1 | _, _ => 0
+
+private theorem rootMat_apply (i j : Fin 6) : rootMat i j = (rootMatInt i j : ℝ) / 2 := by
+  dsimp only [rootMat, rootMatInt, Matrix.of_apply]
+  generalize sec6 i = si; generalize sec6 j = sj
+  fin_cases si <;> fin_cases sj <;> simp
+
+private theorem rootMatSq_apply (i j : Fin 6) : rootMatSq i j = (rootMatSqInt i j : ℝ) / 2 := by
+  dsimp only [rootMatSq, rootMatSqInt, Matrix.of_apply]
+  generalize sec6 i = si; generalize sec6 j = sj
+  fin_cases si <;> fin_cases sj <;> simp
+
 /-- Faithful supplied channel square root of Choi rank `9` on `M_6(ℂ)`. -/
 noncomputable def rootChannel : Module.End ℂ (Matrix (Fin 6) (Fin 6) ℂ) := diagChannelMap rootMat
 
@@ -253,14 +276,18 @@ private theorem transferMap_blockB_eq : Kraus.mapLM blockB = Kraus.mapLM blockA 
   ring
 
 private theorem blockA_isLeftCanonical : IsLeftCanonical blockA := by
-  unfold IsLeftCanonical Kraus.IsTP; ext a b; fin_cases a <;> fin_cases b <;>
-    norm_num [blockA, Fin.sum_univ_eight, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Matrix.single_apply, Complex.invSqrtTwo_mul_self]
+  unfold IsLeftCanonical Kraus.IsTP
+  simp only [Fin.sum_univ_eight, blockA, Matrix.mul_zero, single_conjTranspose_mul_single,
+    star_one, mul_one, star_invSqrtTwo_mul, ↓reduceIte, add_zero]
+  ext a b
+  fin_cases a <;> fin_cases b <;> norm_num [Matrix.single_apply]
 
 private theorem blockB_isLeftCanonical : IsLeftCanonical blockB := by
-  unfold IsLeftCanonical Kraus.IsTP; ext a b; fin_cases a <;> fin_cases b <;>
-    norm_num [blockB, Fin.sum_univ_eight, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Matrix.single_apply, Complex.invSqrtTwo_mul_self]
+  unfold IsLeftCanonical Kraus.IsTP
+  simp only [Fin.sum_univ_eight, blockB, Matrix.mul_zero, single_conjTranspose_mul_single,
+    star_one, mul_one, star_invSqrtTwo_mul, ↓reduceIte, add_zero]
+  ext a b
+  fin_cases a <;> fin_cases b <;> norm_num [Matrix.single_apply]
 
 private theorem blockA_isIrreducible : Kraus.IsIrreducibleFamily blockA := by
   apply Kraus.isIrreducibleFamily_of_isIrreducibleAction blockA
@@ -326,12 +353,17 @@ private theorem blockA_isPeriodic_two : IsPeriodic 2 blockA := by
         simp [Matrix.smul_apply]
       linear_combination -2 * hμsq
     · have hnorm2 : ‖μ‖ ^ 2 = 1 := by rw [← norm_pow, hμsq, norm_one]
-      nlinarith [norm_nonneg μ]
+      nlinarith only [hnorm2, norm_nonneg μ]
 
 private theorem rootMat_sq : rootMat ^ 2 = rootMatSq := by
-  rw [pow_two]; ext i j; rw [Matrix.mul_apply, Fin.sum_univ_six]
-  dsimp only [rootMat, rootMatSq, Matrix.of_apply]
-  generalize sec6 i = si; generalize sec6 j = sj; fin_cases si <;> fin_cases sj <;> norm_num [sec6]
+  have h : ∀ i j, ∑ k, rootMatInt i k * rootMatInt k j = 2 * rootMatSqInt i j := by
+    decide +kernel
+  rw [pow_two]; ext i j
+  have hij : ∑ k, (rootMatInt i k * rootMatInt k j : ℝ) = 2 * rootMatSqInt i j := by
+    exact_mod_cast h i j
+  rw [Matrix.mul_apply, rootMatSq_apply]
+  simp only [rootMat_apply, div_mul_div_comm, ← Finset.sum_div, hij]
+  ring
 
 private theorem altRoot_apply (X : Matrix (Fin 6) (Fin 6) ℂ) (a b : Fin 6) :
     (Kraus.mapLM altRoot X) a b =
@@ -360,17 +392,23 @@ private theorem altRoot_apply (X : Matrix (Fin 6) (Fin 6) ℂ) (a b : Fin 6) :
       · simp [h34, h43]
 
 private theorem rootMat_ne_zero_iff (i j : Fin 6) : rootMat i j ≠ 0 ↔ rootSupp (i, j) = true := by
-  dsimp only [rootMat, rootSupp, Matrix.of_apply]; generalize sec6 i = si; generalize sec6 j = sj
-  fin_cases si <;> fin_cases sj <;> norm_num
+  rw [rootMat_apply, div_ne_zero_iff, and_iff_left two_ne_zero, Int.cast_ne_zero]
+  exact (by decide +kernel : ∀ i j, rootMatInt i j ≠ 0 ↔ rootSupp (i, j) = true) i j
+
+private theorem rootMat_nonneg (i j : Fin 6) : 0 ≤ rootMat i j := by
+  rw [rootMat_apply]
+  refine div_nonneg (Int.cast_nonneg ?_) zero_le_two
+  exact (by decide +kernel : ∀ i j, 0 ≤ rootMatInt i j) i j
 
 private theorem rootMatSq_nonneg (i j : Fin 6) : 0 ≤ rootMatSq i j := by
-  dsimp only [rootMatSq, Matrix.of_apply]; generalize sec6 i = si; generalize sec6 j = sj
-  fin_cases si <;> fin_cases sj <;> norm_num
+  rw [rootMatSq_apply]
+  refine div_nonneg (Int.cast_nonneg ?_) zero_le_two
+  exact (by decide +kernel : ∀ i j, 0 ≤ rootMatSqInt i j) i j
 
 private theorem rootMatSq_ne_zero_iff (i j : Fin 6) :
     rootMatSq i j ≠ 0 ↔ sqSupp (i, j) = true := by
-  dsimp only [rootMatSq, sqSupp, Matrix.of_apply]; generalize sec6 i = si; generalize sec6 j = sj
-  fin_cases si <;> fin_cases sj <;> norm_num
+  rw [rootMatSq_apply, div_ne_zero_iff, and_iff_left two_ne_zero, Int.cast_ne_zero]
+  exact (by decide +kernel : ∀ i j, rootMatSqInt i j ≠ 0 ↔ sqSupp (i, j) = true) i j
 
 private theorem transferMap_targetTensor_eq :
     Kraus.mapLM targetTensor = rootChannel ^ 2 := by
@@ -423,10 +461,8 @@ private theorem transferMap_targetTensor_eq :
 
 private theorem altRoot_isTP : Kraus.IsTP altRoot := by
   unfold Kraus.IsTP
-  have hstar : star Complex.invSqrtTwo * Complex.invSqrtTwo = (2 : ℂ)⁻¹ := by
-    rw [mul_comm]; exact invSqrtTwo_mul_star
   simp only [Fin.sum_univ_six, altRoot, Matrix.conjTranspose_add, Matrix.add_mul, Matrix.mul_add,
-    single_conjTranspose_mul_single, star_one, mul_one, hstar, ↓reduceIte]
+    single_conjTranspose_mul_single, star_one, mul_one, star_invSqrtTwo_mul, ↓reduceIte]
   ext a b
   by_cases hab : a = b
   · subst hab
@@ -511,12 +547,12 @@ theorem multiBlock_dim_six_supplied_root_obstruction :
     rw [mpv_toTensorFromBlocks_eq_sum]; simp only [Fin.sum_univ_two, one_pow, one_smul]
     simp only [mpv, coeff, hEval, re, Matrix.coe_reindexAlgEquiv, Matrix.trace_reindex,
       trace_fromBlocks_diag, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have hRnn : ∀ i j : Fin 6, 0 ≤ rootMat i j := fun i j => by
-    dsimp only [rootMat, Matrix.of_apply]; generalize sec6 i = si; generalize sec6 j = sj
-    fin_cases si <;> fin_cases sj <;> norm_num
+  have hRnn : ∀ i j : Fin 6, 0 ≤ rootMat i j := rootMat_nonneg
   have hFchan : IsChannel rootChannel := diagChannelMap_isChannel rootMat hRnn fun j => by
-    rw [Fin.sum_univ_six]; dsimp only [rootMat, Matrix.of_apply]; generalize sec6 j = sj
-    fin_cases sj <;> norm_num [sec6]
+    have h : ∑ i, (rootMatInt i j : ℝ) = 2 := by
+      exact_mod_cast (by decide +kernel : ∀ j, ∑ i, rootMatInt i j = 2) j
+    rw [show ∑ i, rootMat i j = (∑ i, (rootMatInt i j : ℝ)) / 2 by
+      simp only [rootMat_apply, Finset.sum_div], h, div_self two_ne_zero]
   have hSqEq := transferMap_targetTensor_eq
   have hFaith : ∃ ρ : Matrix (Fin 6) (Fin 6) ℂ,
       ρ.PosDef ∧ rootChannel ρ = ρ ∧ Kraus.mapLM targetTensor ρ = ρ := by

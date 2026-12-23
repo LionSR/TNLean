@@ -150,12 +150,12 @@ theorem sineDistanceMatrix_pi_over_two_size_isUnit (n : ℕ) :
   have hnπ : (0 : ℝ) ≤ n * Real.pi := mul_nonneg hn Real.pi_pos.le
   have hdenom : (0 : ℝ) < 2 * (n + 2) := by positivity
   have hpos : 0 < h := div_pos Real.pi_pos hdenom
-  have hlt : h < Real.pi := (div_lt_iff₀ hdenom).mpr (by nlinarith [Real.pi_pos])
+  have hlt : h < Real.pi := (div_lt_iff₀ hdenom).mpr (by linarith [Real.pi_pos])
   have hend_pos : 0 < h * (n + 1) := by positivity
   have hend_lt : h * (n + 1) < Real.pi := by
     change Real.pi / (2 * (n + 2)) * (n + 1) < Real.pi
     rw [div_mul_eq_mul_div, div_lt_iff₀ hdenom]
-    nlinarith [Real.pi_pos]
+    linarith [Real.pi_pos]
   exact sineDistanceMatrix_isUnit n h
     (Real.sin_pos_of_pos_of_lt_pi hpos hlt).ne'
     (Real.sin_pos_of_pos_of_lt_pi hend_pos hend_lt).ne'
@@ -201,7 +201,7 @@ theorem operatorSchmidtRank_diagonal_cosineDefect (n : ℕ) :
   have hend : h * (n + 1) ≤ Real.pi := by
     change Real.pi / (2 * (n + 2)) * (n + 1) ≤ Real.pi
     rw [div_mul_eq_mul_div, div_le_iff₀ hdenom]
-    nlinarith [Real.pi_pos, mul_nonneg (Nat.cast_nonneg n) Real.pi_pos.le]
+    linarith [Real.pi_pos, mul_nonneg (Nat.cast_nonneg n) Real.pi_pos.le]
   have hM : M = (sineDistanceMatrix (n + 2) h).map Complex.ofReal := by
     ext i j
     have hi : (i.val : ℝ) ≤ n + 1 := by exact_mod_cast (show i.val ≤ n + 1 by omega)

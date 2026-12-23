@@ -137,7 +137,7 @@ theorem exists_isNBlkInjective_le_of_canonical [NeZero D] {A : MPSTensor d D}
     have h1 := finrank_wordSpan_le_one_of_krausRank_le_one K (by omega) (iIndex K)
     rw [hmem.2, finrank_top, Module.finrank_matrix, Fintype.card_fin, Module.finrank_self,
       mul_one] at h1
-    nlinarith
+    nlinarith only [hD, h1]
   refine ⟨iIndex K, hmem.1, ?_, (hKinj _).mp hmem.2⟩
   have hD2 : 4 ≤ D ^ 2 := by nlinarith
   have hstep : (D ^ 2 - Kraus.krausRank K + 1) * D ^ 2 ≤ (D ^ 2 - 1) * D ^ 2 :=
@@ -147,7 +147,7 @@ theorem exists_isNBlkInjective_le_of_canonical [NeZero D] {A : MPSTensor d D}
     have h4 : D ^ 4 = D ^ 2 * D ^ 2 := by ring
     have h3 : t + 4 - 1 = t + 3 := by omega
     rw [h4, ht, h3]
-    nlinarith
+    linarith
   omega
 
 /-! ## Endpoint invertibility for the gauged system -/

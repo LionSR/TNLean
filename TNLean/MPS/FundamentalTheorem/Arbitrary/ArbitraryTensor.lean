@@ -62,6 +62,11 @@ open MPTensor
 open scoped Matrix Topology
 open Filter
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 namespace MPSTensor
 
 open WordAlgebra
@@ -352,7 +357,8 @@ private theorem traceWord_eq_sum_nonzeroStep [FiniteDimensional ℂ M]
       ∑ k : Fin s.length, traceWord (Submodule.subquot (s k.castSucc) (s k.succ)) w := by
     rw [← traceWord_eq_sum_subquot s.toFun h0 s.strictMono.monotone w]
     rw [show s.toFun (Fin.last s.length) = ⊤ from h1]
-    exact traceWord_congr Submodule.topEquiv.symm w
+    let e : (⊤ : Submodule (WordAlgebra (Fin d)) M) ≃ₗ[WordAlgebra (Fin d)] M := Submodule.topEquiv
+    exact traceWord_congr e.symm w
   rw [hsum, ← Finset.sum_filter_of_ne (p := fun k : Fin s.length => ∃ (i : Fin d)
       (x : Submodule.subquot (s k.castSucc)
           (s k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0)]

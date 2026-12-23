@@ -35,7 +35,7 @@ theorem mul_pow_mul_exp_neg_le_iff {K N ε r q : ℝ} {k : ℕ}
       rw [heq, Real.exp_log hε]
     _ ↔ _ := by
       rw [Real.exp_le_exp, div_le_iff₀ hr]
-      constructor <;> intro h <;> nlinarith
+      constructor <;> intro h <;> linarith
 
 /-- The least natural blocking scale satisfying the assumed scalar certificate is the
 natural ceiling of its exact logarithmic threshold. This is not a state-preparation lower

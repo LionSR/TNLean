@@ -136,6 +136,6 @@ theorem bondDimension_eq_of_twoSite_trace_eq
   rw [LinearMap.range_eq_top.mpr hB.linearCombination_surjective, finrank_top, hker] at hRB
   have hdim := Nat.add_right_cancel (hRA.trans hRB.symm)
   have hsq : D * D = E * E := by simpa [Module.finrank_matrix] using hdim
-  nlinarith
+  nlinarith only [hsq]
 
 end MPSTensor

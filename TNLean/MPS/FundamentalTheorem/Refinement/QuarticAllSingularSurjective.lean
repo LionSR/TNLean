@@ -44,7 +44,7 @@ private theorem mul_P1_Q1 (p q1 z0 : ℂ) (M : Mat4) (i j : Fin 4) :
       | 0 => r 0 - p * r 3 | 1 => r 1 - q1 * r 3
       | 2 => r 3 | 3 => r 2 - z0 * r 3 := by
   simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> (simp; try ring)
+  fin_cases i <;> fin_cases j <;> simp <;> ring
 
 /-- Every nonzero complex `3 × 3` skew-symmetric matrix is congruent to
 `![![0, -1, 0], ![1, 0, 0], ![0, 0, 0]]`. -/
@@ -493,24 +493,29 @@ private theorem normalized_koszul_branch
   have hQ := hQeq ![x 0, x 1, x 2]
   simp only [Qpoly, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons] at hQ
-  funext i; fin_cases i
-  · simp only [fwd, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
-      Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply, Fin.zero_eta,
+  funext i
+  match i with
+  | 0 =>
+    simp only [fwd, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+      Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply,
       Fin.isValue, Matrix.cons_val_zero, ↓reduceIte, Fin.reduceEq,
       Pi.zero_apply, hA0u.1, hA1u.1, hA1u.2.2.2, hA2u.1, hA1_01, hA01.2, hA0_02, hA12.1, hA12.2]
     ring
-  · simp only [fwd, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
-      Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply, Fin.mk_one,
+  | 1 =>
+    simp only [fwd, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+      Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply,
       Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_zero, ↓reduceIte, Fin.reduceEq,
       Pi.zero_apply, hA0u.2.1, hA0u.2.2.2, hA1u.2.1, hA2u.2.1, hA0_10, hA01.1, hA02.1, hA02.2,
       hA1_12]
     ring
-  · simp only [fwd, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
-      Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply, Fin.reduceFinMk,
+  | 2 =>
+    simp only [fwd, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+      Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply,
       Fin.isValue, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, ↓reduceIte,
       Fin.reduceEq, Pi.zero_apply, hA0u.2.2.1, hA1u.2.2.1, hA2u.2.2.1, hA2u.2.2.2]
     linear_combination hQ
-  · simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_four, Fin.reduceFinMk, Pi.zero_apply,
+  | 3 =>
+    simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_four, Pi.zero_apply,
       v0, v1, v2, v3]
     have hu0 : (fwd x : Mat4) 0 3 = x 0 := by simp [fwd, hA0u.1, hA1u.1, hA2u.1]
     have hu1 : (fwd x : Mat4) 1 3 = x 1 := by simp [fwd, hA0u.2.1, hA1u.2.1, hA2u.2.1]

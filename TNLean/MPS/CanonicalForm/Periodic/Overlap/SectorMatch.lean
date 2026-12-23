@@ -250,7 +250,7 @@ lemma cornerProd_blockMatch_partial_isometry_pow [Finite α]
       intro W hW
       set block := W.take m with hblock_def
       set rest := W.drop m with hrest_def
-      have hWlen : m ≤ W.length := by rw [hW]; nlinarith [Nat.zero_le k]
+      have hWlen : m ≤ W.length := by rw [hW]; nlinarith only
       have hblock_len : block.length = m := by
         rw [hblock_def, List.length_take, Nat.min_eq_left hWlen]
       have hrest_len : rest.length = (k + 1) * m := by

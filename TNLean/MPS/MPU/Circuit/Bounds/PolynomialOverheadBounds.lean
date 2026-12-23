@@ -44,7 +44,7 @@ theorem cost_le_pow_of_geometric_overhead (T : ℕ → ℝ) (a C r q : ℝ)
         add_le_add (mul_le_mul_of_nonneg_left ih hr₀) le_rfl
       _ ≤ (a + C) * r ^ (L + 1) - C * q ^ (L + 1) := by
         rw [pow_succ, pow_succ]
-        nlinarith [mul_nonneg (sub_nonneg.mpr hr) (mul_nonneg hC (pow_nonneg hq L))]
+        linarith [mul_nonneg (sub_nonneg.mpr hr) (mul_nonneg hC (pow_nonneg hq L))]
 
 /-- A fixed branching factor bounded by `2^k` gives a degree-`k` polynomial
 bound in the interval length. The polynomial overhead is supplied through
@@ -89,6 +89,6 @@ theorem cost_le_pow_of_constant_branching (T : ℕ → ℝ) (a C r : ℝ) (hC : 
         add_le_add (mul_le_mul_of_nonneg_left ih hr₀) le_rfl
       _ ≤ (a + C) * r ^ (L + 1) - C := by
         rw [pow_succ]
-        nlinarith [mul_nonneg (sub_nonneg.mpr hr) hC]
+        linarith [mul_nonneg (sub_nonneg.mpr hr) hC]
 
 end MPUCircuit

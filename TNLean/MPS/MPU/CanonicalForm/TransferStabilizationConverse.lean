@@ -342,7 +342,7 @@ private noncomputable def IsMPU.canonicalFormIIOfSuppliedTransferPowerWithRho [N
       exact hrank
     have hD1 : D = 1 := by
       have hDpos := NeZero.pos D
-      nlinarith
+      nlinarith only [hRank, hDpos]
     subst D
     have hEone := hU.normalized_transfer_matrix_eq_one_fin_one
     apply hU.canonicalFormIIOfTransferPowerWithRho

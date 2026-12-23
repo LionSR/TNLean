@@ -455,7 +455,7 @@ theorem exists_isPreparedInDepth_allLength_of_slope (d D : ℕ) (hd : 0 < d) :
             gcongr
             exact_mod_cast Nat.div_le_self N q
         _ ≤ ε := mul_pow_mul_exp_neg_le_of_le hK (by positivity) hN1 hε hε1
-          (by simp) (by dsimp [b]; simp only [one_div, div_inv_eq_mul]; nlinarith) hq
+          (by simp) (by dsimp [b]; simp only [one_div, div_inv_eq_mul]; linarith) hq
   · have hstate : chainState (fun _ : Fin N => A) = mpvState A N := by
       ext s
       rw [chainState_apply, mpvState_apply, MPSChainTensor.coeff,

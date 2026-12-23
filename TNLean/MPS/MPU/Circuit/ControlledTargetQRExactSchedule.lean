@@ -83,7 +83,7 @@ theorem qrSweepRecordedEntries_correct {q w f : ℕ} (hq : 0 < q)
     dsimp [s]
     rw [div_div]
     refine (div_lt_iff₀ (by positivity : 0 < 2 * Real.sqrt (q : ℝ) * 4)).mpr ?_
-    nlinarith
+    nlinarith only [hc, hroot]
   have hsweep :=
     exact_roundedQRPrefix_correct hq A B hA hc hu hgain hw hidx hstart hprec hround hsmall
   have hbefore (n : ℕ) (hn : n ≤ q) :

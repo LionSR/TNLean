@@ -89,8 +89,8 @@ private lemma invSqrt_mul_star [NeZero D] :
     field_simp [hsqrt_ne]
     have hsq : Real.sqrt (D : ℝ) * Real.sqrt (D : ℝ) = (D : ℝ) := by
       have hnn : 0 ≤ (D : ℝ) := by positivity
-      nlinarith [Real.sq_sqrt hnn]
-    nlinarith
+      linarith [Real.sq_sqrt hnn]
+    linarith
   have hrealC := congrArg (fun r : ℝ => (r : ℂ)) hreal
   simpa [c, Complex.ofReal_mul, Complex.ofReal_div, hD_neC] using hrealC
 

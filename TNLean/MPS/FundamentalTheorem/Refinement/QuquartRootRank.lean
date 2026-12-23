@@ -42,6 +42,11 @@ open scoped Matrix ComplexOrder
 
 /-! ## Section 1: Universal `dim S ≥ 5 ⇒ dim (S ^ p) ≥ 5` for irreducible matrix subspaces -/
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 namespace Matrix
 
 private lemma exists_le_finrank_eq {V : Type*} [AddCommGroup V] [Module ℂ V] [Module.Finite ℂ V]

@@ -163,7 +163,7 @@ theorem matchedInter_conjTriangular (k : Fin (S.card + P.z)) :
     (Q.conjTriangular ht' hμ' hdiag') hirr hlet hirr' hlet' k =
       P.matchedInter Q hirr hlet hirr' hlet' k := by
   unfold matchedInter
-  congr 1
+  refine congrArg₂ (· ⊓ ·) ?_ ?_
   · exact P.conjTriangular_flag ht hμ hdiag _
   · exact (Q.conjTriangular_flag ht' hμ' hdiag' _).trans (congrArg (fun j : Fin (S'.card + Q.z) =>
       Q.flag j.succ)
@@ -174,7 +174,7 @@ theorem matchedKer_conjTriangular (k : Fin (S.card + P.z)) :
     (Q.conjTriangular ht' hμ' hdiag') hirr hlet hirr' hlet' k =
       P.matchedKer Q hirr hlet hirr' hlet' k := by
   unfold matchedKer
-  congr 1
+  refine congrArg₂ (· ⊓ ·) ?_ ?_
   · exact P.conjTriangular_flag ht hμ hdiag _
   · exact (Q.conjTriangular_flag ht' hμ' hdiag' _).trans (congrArg (fun j : Fin (S'.card + Q.z) =>
       Q.flag j.succ)

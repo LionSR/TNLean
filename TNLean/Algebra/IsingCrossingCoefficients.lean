@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import Mathlib.Basic.Complex.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.Ring
 
@@ -87,14 +88,46 @@ theorem coefficient_sigma_sigma_sigma (w : Label → ℂ) (L : ℕ) :
 theorem fusionMultiplicity_sigma_sigma_sigma :
     fusionMultiplicity sigma sigma sigma = 0 := rfl
 
-set_option maxHeartbeats 800000 in
--- Expanding the double sums in all 81 label cases exceeds the default limit.
+/-- The multiplicity of `c` in the threefold product `a × r × b`. -/
+private def tripleMultiplicity (a r b c : Label) : ℕ :=
+  ∑ t, fusionMultiplicity a r t * fusionMultiplicity t b c
+
+/-- Both ways of bracketing `a × r × b × s × c` contain `d` equally often. -/
+private theorem sum_tripleMultiplicity_mul : ∀ a r b s c d : Label,
+    ∑ e, tripleMultiplicity a r b e * tripleMultiplicity e s c d =
+      ∑ f, tripleMultiplicity b s c f * tripleMultiplicity a r f d := by
+  decide +kernel
+
+private theorem coefficient_eq_sum_tripleMultiplicity
+    (w : Label → ℂ) (L : ℕ) (a b c : Label) :
+    coefficient w L a b c = ∑ r, w r ^ L * (tripleMultiplicity a r b c : ℂ) := by
+  simp only [coefficient, tripleMultiplicity, Nat.cast_sum, Nat.cast_mul, Finset.mul_sum,
+    mul_assoc]
+
 /-- The structure coefficients are associative for every natural length,
 including zero. No restriction on the complex weights is needed. -/
 theorem coefficient_assoc (w : Label → ℂ) (L : ℕ) (a b c d : Label) :
     (∑ e, coefficient w L a b e * coefficient w L e c d) =
       ∑ f, coefficient w L b c f * coefficient w L a f d := by
-  cases a <;> cases b <;> cases c <;> cases d <;>
-    simp [coefficient, sum_labels, fusionMultiplicity] <;> ring
+  have hl : ∀ e, coefficient w L a b e * coefficient w L e c d = ∑ r, ∑ s,
+      w r ^ L * w s ^ L * ((tripleMultiplicity a r b e * tripleMultiplicity e s c d : ℕ) : ℂ) := by
+    intro e
+    simp only [coefficient_eq_sum_tripleMultiplicity, Finset.sum_mul_sum, Nat.cast_mul]
+    exact Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun s _ ↦ by ring
+  have hr : ∀ f, coefficient w L b c f * coefficient w L a f d = ∑ r, ∑ s,
+      w r ^ L * w s ^ L * ((tripleMultiplicity b s c f * tripleMultiplicity a r f d : ℕ) : ℂ) := by
+    intro f
+    simp only [coefficient_eq_sum_tripleMultiplicity, Finset.sum_mul_sum, Nat.cast_mul]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun s _ ↦ by ring
+  simp only [hl, hr]
+  rw [Finset.sum_comm]
+  conv_rhs => rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun r _ ↦ ?_
+  rw [Finset.sum_comm]
+  conv_rhs => rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun s _ ↦ ?_
+  rw [← Finset.mul_sum, ← Finset.mul_sum, ← Nat.cast_sum, ← Nat.cast_sum,
+    sum_tripleMultiplicity_mul]
 
 end TNLean.Algebra.IsingCrossing

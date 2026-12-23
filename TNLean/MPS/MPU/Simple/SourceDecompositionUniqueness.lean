@@ -168,7 +168,7 @@ private theorem real_smul_isometry_eq_one
   have hreal : δ * δ = 1 := by
     apply Complex.ofReal_injective
     simpa using hcomplex
-  nlinarith
+  nlinarith only [hδ, hreal]
 
 namespace MPOTensor
 

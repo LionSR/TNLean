@@ -194,17 +194,7 @@ theorem intervalJointOutputEmbedding_zero_eq_parent
         ((joinCutInterval j.val m.val k.val p.1.1 p.1.2, p.2),
           Equiv.arrowCongr (intervalJointRemainingSiteEquiv j m k hjm hmk)
             (Equiv.refl (Fin d)) z) := by
-  apply (placedConfigEquiv d (intervalPacketSites d D N j.val k.val)).injective
-  change (placedConfigEquiv d (intervalPacketSites d D N j.val k.val))
-      (intervalJointOutputEmbedding j m k hjm hmk em ej ek _
-        (((p.1.1, (q0, p.2.2)), (p.1.2, (p.2.1, q0))), z)) =
-    (placedConfigEquiv d (intervalPacketSites d D N j.val k.val))
-      ((placedConfigEquiv d (intervalPacketSites d D N j.val k.val)).symm
-        ((intervalOutputEmbedding j k ek ej)
-          (joinCutInterval j.val m.val k.val p.1.1 p.1.2, p.2),
-          Equiv.arrowCongr (intervalJointRemainingSiteEquiv j m k hjm hmk)
-            (Equiv.refl (Fin d)) z))
-  rw [Equiv.apply_symm_apply]
+  rw [placedBasisEmbedding_apply, Equiv.eq_symm_apply]
   apply Prod.ext
   · rw [placedConfigEquiv_fst]
     funext i

@@ -325,11 +325,11 @@ theorem exists_group_truncation (Z : EuclideanSpace ℂ ((v : V) → P v)) (hZ :
         have hn0 := traceNorm_nonneg (groupFlattening Z.ofLp v)
         have hle : ‖Z - toEuclideanLin (onFactor v (Q v)) Z‖ ^ 2 ≤ (1 / √k) ^ 2 := by
           rw [hsq, div_pow, one_pow, Real.sq_sqrt hkpos.le, le_div_iff₀ hkpos]
-          have hnsq : traceNorm (groupFlattening Z.ofLp v) ^ 2 ≤ 1 := by nlinarith
+          have hnsq : traceNorm (groupFlattening Z.ofLp v) ^ 2 ≤ 1 := by nlinarith only [hn, hn0]
           have hhs := sq_nonneg
             ‖groupFlattening Z.ofLp v - groupFlattening Z.ofLp v * orthonormalProjector (f v)‖
           have hk1 : (k : ℝ) ≤ k + 1 := by linarith
-          nlinarith
+          linarith
         exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp hle
       · have h0 := hzero v ((hG v hv).trans hk)
         rw [h0, norm_zero, zero_pow two_ne_zero] at hsq

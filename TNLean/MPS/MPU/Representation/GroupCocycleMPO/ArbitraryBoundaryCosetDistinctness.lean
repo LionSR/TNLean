@@ -475,7 +475,7 @@ theorem not_exists_smul_mpv_cosetMPSTensor_separatingLSymbol {ω : G × G × G �
       _ = ((1 : ℕ) : ℂ) := by simpa using hc1.symm
   have hpowN : 2 ^ N * 2 ^ N = 1 := Nat.cast_injective hpowC
   have hge : 2 ≤ 2 ^ N := Nat.le_self_pow (NeZero.ne N) 2
-  nlinarith
+  nlinarith only [hpowN, hge]
 
 /-- **Exact physical stabilizer (projective form)**: at every positive chain length `N ≥ 1`, an
 operator `O_g` fixes the identity-coset block up to a scalar if and only if `g ∈ H`. -/

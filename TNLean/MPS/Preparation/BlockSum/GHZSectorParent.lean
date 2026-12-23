@@ -138,7 +138,7 @@ theorem ghz_sector_weight_infidelity_lower_bound {T : ℕ}
       _ ≤ ‖C‖ + ‖C - 1‖ := norm_sub_le _ _
       _ ≤ 16 / 25 + 6 * η := add_le_add hcov' hdiff
   have hη : (3 : ℝ) / 50 ≤ η := by linarith
-  have hηsq : (9 : ℝ) / 2500 ≤ η ^ 2 := by nlinarith [sq_nonneg (η - 3 / 50)]
+  have hηsq : (9 : ℝ) / 2500 ≤ η ^ 2 := by linarith [sq_nonneg (η - 3 / 50)]
   change (9 : ℝ) / 5000 ≤ 1 - ‖⟪WithLp.toLp 2 ψ, WithLp.toLp 2 φ⟫_ℂ‖
   change η ^ 2 = _ at heq
   linarith

@@ -92,7 +92,7 @@ theorem exists_physicalConnectedCorrelator_le_geometric
     rw [← map_pow] at hp
     exact hp
   refine (mul_le_mul_of_nonneg_left hpowZ hM.le).trans ?_
-  nlinarith [pow_nonneg rate.coe_nonneg n]
+  linarith [pow_nonneg rate.coe_nonneg n]
 
 /-- A normal tensor in trace-preserving gauge has one rate strictly between the
 actual complementary spectral radius and one which bounds the connected

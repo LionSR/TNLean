@@ -222,12 +222,18 @@ theorem minimalIntervalRootColumns_eq_physical_of_fullInterval {d D N : ℕ} [Ne
     exact congrArg (fun M ↦ M x y) (hfull default default)
   unfold IsMinimalIntervalColumnImplementation at hX
   simp only [Fin.val_zero, Fin.val_last] at hX
-  have hh := congrArg (fun M ↦ M.submatrix id ei) hX
-  erw [← Matrix.submatrix_mul_equiv X _ id (Equiv.refl _) ei,
-    ← Matrix.submatrix_mul_equiv _ _ id eo ei] at hh
-  simp only [Equiv.coe_refl, Matrix.submatrix_id_id] at hh
-  erw [hinput, houtput, hweighted] at hh
-  exact hh
+  have hh : X * (basisInclusion
+        (minimalIntervalInputEmbedding (d := d) (D := D) (N := N) 0 N)).submatrix id ei =
+      (basisInclusion
+        (minimalIntervalOutputEmbedding hd U hU hbound 0 (Fin.last N))).submatrix id eo *
+      ((vectorizedWeightedInterval (minimalOperatorInterval U B (Nat.zero_le N))
+        (CFC.sqrt (P 0)) (CFC.sqrt (dualGramMetric (P (Fin.last N))))) ⊗ₖ
+        (1 : Matrix (OutsidePlacedConfig d (intervalPacketSites d D N 0 N))
+          (OutsidePlacedConfig d (intervalPacketSites d D N 0 N)) ℂ)).submatrix eo ei :=
+    (Matrix.submatrix_mul_equiv X _ id (Equiv.refl _) ei).trans
+      ((congrArg (fun M ↦ M.submatrix id ei) hX).trans
+        (Matrix.submatrix_mul_equiv _ _ id eo ei).symm)
+  rwa [hinput, houtput, hweighted] at hh
 
 open scoped Classical in
 /-- Endpoint-normalized minimal factors and their actual Gram hulls identify the root columns

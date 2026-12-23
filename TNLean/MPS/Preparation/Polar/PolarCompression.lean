@@ -99,7 +99,7 @@ theorem mixedMapLM_polarPosTensor_fixedPointTensor_trace_geometry (B : MPTensor 
       (Kraus.mixedMapLM (polarPosTensor B) (fixedPointTensor σ) σ).trace.re := rfl
   rw [hre] at hdist
   constructor
-  · nlinarith [sq_nonneg ‖sqrtWeightLM σ (polarPosTensor B) -
+  · linarith [sq_nonneg ‖sqrtWeightLM σ (polarPosTensor B) -
       sqrtWeightLM σ (fixedPointTensor σ)‖]
   · exact hdist
 

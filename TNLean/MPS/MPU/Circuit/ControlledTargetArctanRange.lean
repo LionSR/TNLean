@@ -148,8 +148,8 @@ theorem toNat_arctanNonnegWord {w f n : ℕ} {a halfPi : BitVec w}
   let s := BitVec.ofNat w S
   have hS0 : 0 < S := by dsimp [S]; positivity
   have hw' : (2 * S) ^ 2 < 2 ^ w := by simpa only [S, pow_succ, Nat.mul_comm] using hw
-  have hS : S < 2 ^ w := by nlinarith
-  have hSS : S * S < 2 ^ w := by nlinarith
+  have hS : S < 2 ^ w := by nlinarith only [hw']
+  have hSS : S * S < 2 ^ w := by linarith
   have hs : s.toNat = S := (BitVec.toNat_ofNat _ _).trans (Nat.mod_eq_of_lt hS)
   have hc : s.ult a = true ↔ S < a.toNat := by rw [BitVec.ult_eq_decide, decide_eq_true_eq, hs]
   by_cases ha : a.toNat ≤ S

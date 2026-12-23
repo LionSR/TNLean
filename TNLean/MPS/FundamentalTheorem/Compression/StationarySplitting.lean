@@ -65,7 +65,9 @@ theorem isSemisimpleModule_wordModule_of_hasInvariantProjectorClosure (B : MPSTe
     apply LinearMap.ext
     intro x
     symm
-    exact (Submodule.starProjection_eq_self_iff).2 (hinv i (by simp))
+    have hx := hinv i (p.starProjection_apply_mem x)
+    have hfix := Submodule.starProjection_eq_self_iff.2 hx
+    simpa only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe] using hfix
   have hLower (i : Fin d) : (1 - P) * B i * P = 0 := by
     calc
       (1 - P) * B i * P = B i * P - P * B i * P := by noncomm_ring

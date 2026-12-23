@@ -178,7 +178,7 @@ theorem exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical [NeZero
     rw [hbot] at hmem
     exact hi₀ hmem
   have hDsq_pos : 1 ≤ D ^ 2 := by
-    nlinarith
+    nlinarith only [hDpos]
   have hFactor : D ^ 2 - Kraus.krausRank A + 1 ≤ D ^ 2 := by
     by_cases hKraus_le : Kraus.krausRank A ≤ D ^ 2
     · omega

@@ -326,18 +326,26 @@ theorem exists_minimalInterval_merging_circuit {d D N : ℕ} [NeZero d]
     (intervalJointInitializedOutsideEmbedding (d := d) (D := D) j
       (internalCutEmbedding N c) k hjm hmk)
   let ec := Equiv.arrowCongr siteEq.symm (Equiv.refl (Fin d))
+  have hec (x : Cfg d (logicalSiteCount d D N)) (i) : ec x i = x (siteEq i) := rfl
   have hInputMap : ∀ b, ec (Ein (u.symm b)) = zeroFlagEmbedding (d := d) s b := by
     intro b
     have hh := basisEncodingEquivOfRangeEq_apply E'
       (zeroFlagEmbedding (d := d) s) hRange (u.symm b)
     rw [show basisEncodingEquivOfRangeEq E' (zeroFlagEmbedding (d := d) s) hRange = u from rfl,
       u.apply_symm_apply] at hh
-    exact hh.symm
+    funext i
+    have hi := congrFun hh i
+    dsimp only [E'] at hi
+    rw [pullbackBasisEmbedding_apply] at hi
+    exact (hec _ i).trans hi.symm
   have hOutputMap : ∀ p, ec (G (gInv p)) =
       appendBasisEmbedding f ((joiningChildBasisEmbedding (r := r) hd).trans
         (compatibleBondDilationEmbedding hd em)) p := by
     intro p
-    exact congrArg (fun E ↦ E p) hEncoding
+    funext i
+    have hi := congrFun (DFunLike.congr_fun hEncoding p) i
+    rw [pullbackBasisEmbedding_apply, regroupedIntervalJointOutputEmbedding_apply] at hi
+    exact (hec _ i).trans hi
   have hRaw := minimalIntervalJointInitializedChildColumns_of_supported_individual hd U hU
     hbound B P j (internalCutEmbedding N c) k hjm hmk ZL ZR hL.2.1 hR.2.1
     hL.2.2.2.2 hR.2.2.2.2
@@ -366,7 +374,8 @@ theorem exists_minimalInterval_merging_circuit {d D N : ℕ} [NeZero d]
     have hfirst : 1 ≤ N - 1 := by omega
     have hsecond : 1 ≤ bondRegisterWidth d D + 1 := by omega
     have hprod := Nat.mul_le_mul hfirst hsecond
-    nlinarith
+    rw [Nat.mul_assoc]
+    omega
   have he : em ⟨0, hr⟩ = fun _ ↦ Fin.castLE hd 0 := by
     calc
       em ⟨0, hr⟩ = 0 := minimalCutBondRegisterEncoding_zero hd U hU hbound _
@@ -382,8 +391,8 @@ theorem exists_minimalInterval_merging_circuit {d D N : ℕ} [NeZero d]
       (intervalConsecutiveSupport d D N j.val k.val) hInputSupport hPacketSupport
       ZL ZR CL CR hL.2.2.1 hR.2.2.1 hL.2.2.2.1 hR.2.2.2.1
       hSupport.1 hSupport.2 (V.submatrix id u.symm)
-      (by convert hEncoded using 1; all_goals congr!)
-      (by convert hParentEncoded using 1; all_goals congr!)
+      (by convert hEncoded using 1; congr!)
+      (by convert hParentEncoded using 1; congr!)
   have hLogical := hclean.logical_columns_of_ambient (basisInclusion_isIsometry _)
     _ _ hAmbient
   have hJInput := basisInclusion_reindex_of_mapping ec u Ein

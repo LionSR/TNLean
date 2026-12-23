@@ -67,11 +67,11 @@ theorem hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal
   have hMN : p * M ≤ N := by dsimp [N]; omega
   have hRN : 2 * p ≤ N := by nlinarith only [hM, hMN]
   have hsqrt : 1 ≤ Real.sqrt 2 := by
-    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2]
+    nlinarith only [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2]
   have hεs : ε * Real.sqrt 2 < 1 := (lt_div_iff₀ (by positivity)).mp hεlt
   have hκ : 0 ≤ κ := sq_nonneg _
   have hκone : κ ≤ 1 := by dsimp [κ]; nlinarith [mul_nonneg hε (le_trans zero_le_one hsqrt)]
-  have hc : ε < 1 := by nlinarith [mul_le_mul_of_nonneg_left hsqrt hε]
+  have hc : ε < 1 := by linarith [mul_le_mul_of_nonneg_left hsqrt hε]
   have hSparse := sparseGrouped_projection_bound_of_grouped_c3
     A hp hMN hε hεlt
     (grouped_martingaleDifference_norm_le_of_projector_defect_of_le A hp hMN
@@ -172,10 +172,10 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
     linarith
   have hcoef : 1 - η / 2 ≤ (1 - ε * Real.sqrt 2) ^ 2 := by
     rw [hεsqrt]
-    nlinarith [sq_nonneg η]
+    linarith [sq_nonneg η]
   have hcoefsharp : 1 - η ≤ (1 - ε * Real.sqrt 2) ^ 2 * (1 - ε) := by
     have hεsmall : ε ≤ η / 4 := by
-      nlinarith [mul_le_mul_of_nonneg_left hsqrtone hε.le]
+      linarith [mul_le_mul_of_nonneg_left hsqrtone hε.le]
     have hκone : (1 - ε * Real.sqrt 2) ^ 2 ≤ 1 := by
       rw [hεsqrt]
       nlinarith only [hη, hηone]

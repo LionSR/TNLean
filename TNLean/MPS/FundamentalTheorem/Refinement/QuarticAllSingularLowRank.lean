@@ -438,27 +438,51 @@ def blockDiag31One (T : Matrix (Fin 3) (Fin 3) ℂ) : Matrix (Fin 4) (Fin 4) ℂ
     ![T 2 0, T 2 1, T 2 2, 0],
     ![0, 0, 0, 1]]
 
+private theorem blockDiag31One_castSucc_castSucc (T : Matrix (Fin 3) (Fin 3) ℂ) (i j : Fin 3) :
+    blockDiag31One T i.castSucc j.castSucc = T i j := by
+  fin_cases i <;> fin_cases j <;> rfl
+
+private theorem blockDiag31One_castSucc_last (T : Matrix (Fin 3) (Fin 3) ℂ) (i : Fin 3) :
+    blockDiag31One T i.castSucc (Fin.last 3) = 0 := by
+  fin_cases i <;> rfl
+
+private theorem blockDiag31One_last_castSucc (T : Matrix (Fin 3) (Fin 3) ℂ) (j : Fin 3) :
+    blockDiag31One T (Fin.last 3) j.castSucc = 0 := by
+  fin_cases j <;> rfl
+
+private theorem blockDiag31One_last_last (T : Matrix (Fin 3) (Fin 3) ℂ) :
+    blockDiag31One T (Fin.last 3) (Fin.last 3) = 1 := rfl
+
 /-- `blockDiag31One` is multiplicative: `diag(A, 1) * diag(B, 1) = diag(A * B, 1)`. -/
 theorem blockDiag31One_mul (A B : Matrix (Fin 3) (Fin 3) ℂ) :
     blockDiag31One A * blockDiag31One B = blockDiag31One (A * B) := by
-  ext i j; simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [blockDiag31One, Matrix.mul_apply, Fin.sum_univ_three]
+  ext i j
+  rw [Matrix.mul_apply, Fin.sum_univ_castSucc]
+  refine Fin.lastCases ?_ (fun i ↦ ?_) i <;> refine Fin.lastCases ?_ (fun j ↦ ?_) j <;>
+    simp only [blockDiag31One_castSucc_castSucc, blockDiag31One_castSucc_last,
+      blockDiag31One_last_castSucc, blockDiag31One_last_last, Matrix.mul_apply, mul_zero,
+      zero_mul, mul_one, Finset.sum_const_zero, add_zero, zero_add]
 
 /-- `blockDiag31One 1 = 1`. -/
 theorem blockDiag31One_one : blockDiag31One (1 : Matrix (Fin 3) (Fin 3) ℂ) = 1 := by
-  ext i j; fin_cases i <;> fin_cases j <;> simp [blockDiag31One]
+  ext i j; fin_cases i <;> fin_cases j <;> rfl
 
 /-- Conjugating `diag(1, 1, 1, 0)` by `blockDiag31One T` fixes `diag(1, 1, 1, 0)`. -/
 theorem blockDiag31One_conj_diag1110 {T Tinv : Matrix (Fin 3) (Fin 3) ℂ} (hTiT : Tinv * T = 1) :
     blockDiag31One Tinv * Matrix.diagonal ![1, 1, 1, 0] * blockDiag31One T =
       Matrix.diagonal ![1, 1, 1, 0] := by
+  have hd (k : Fin 3) : (![1, 1, 1, 0] : Vec4) k.castSucc = 1 := by fin_cases k <;> rfl
+  have hl : (![1, 1, 1, 0] : Vec4) (Fin.last 3) = 0 := rfl
+  have hEntry (a b : Fin 3) : ∑ k, Tinv a k * T k b = if a = b then 1 else 0 := by
+    rw [← Matrix.mul_apply, hTiT, Matrix.one_apply]
   ext i j
-  have hEntry (a b : Fin 3) :
-      Tinv a 0 * T 0 b + Tinv a 1 * T 1 b + Tinv a 2 * T 2 b = if a = b then 1 else 0 := by
-    have h := congrFun (congrFun hTiT a) b
-    simpa [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three] using h
-  simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp [blockDiag31One, hEntry]
+  rw [Matrix.mul_apply, Fin.sum_univ_castSucc]
+  simp only [Matrix.mul_diagonal, hd, hl, mul_one, mul_zero, zero_mul, add_zero]
+  refine Fin.lastCases ?_ (fun i ↦ ?_) i <;> refine Fin.lastCases ?_ (fun j ↦ ?_) j <;>
+    simp only [blockDiag31One_castSucc_castSucc, blockDiag31One_castSucc_last,
+      blockDiag31One_last_castSucc, hEntry, Matrix.diagonal_apply, hd, hl, mul_zero, zero_mul,
+      Finset.sum_const_zero, Fin.castSucc_inj, Fin.castSucc_ne_last, ite_true, ite_false,
+      (Fin.castSucc_ne_last _).symm]
 
 /-- If a `3 × 3` submatrix of `M ∈ M_4(ℂ)` has nonzero determinant, then `rank M ≥ 3`. -/
 theorem finrank_range_ge_three_of_submatrix_det_ne_zero {M : Matrix (Fin 4) (Fin 4) ℂ}

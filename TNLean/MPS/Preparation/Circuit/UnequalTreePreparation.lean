@@ -193,7 +193,7 @@ theorem le_pow_sub_one_of_mul_self_le {d D s : ℕ} (hs : 2 ≤ s) (hd : 0 < d)
   have h2 : d ^ s = d * d ^ (s - 1) := by
     rw [← pow_succ']; congr 1; omega
   have h3 : (d ^ (s - 1) + 1) * (d ^ (s - 1) + 1) ≤ D * D := Nat.mul_le_mul hc hc
-  nlinarith
+  nlinarith only [h, hc, h1, h2]
 
 /-- **The state of blocks of unequal lengths with measurements in depth `O(h)`**
 (arXiv:2307.01696, paragraph "Tree-RG circuit with measurements", with eqs. (10)–(12) and (16),
@@ -285,7 +285,7 @@ theorem exists_isMeasurementConversion_blockIsometryState (d s c : ℕ) [NeZero 
   have hdepth : (u.toCircuit.comp R).depth ≤ (K + C) * (h + 1) := by
     have hu : u.toCircuit.depth ≤ K := hud
     refine (Circuit.depth_comp _ _).trans ?_
-    nlinarith
+    nlinarith only [hRd, hu]
   have hprep := hall.isMeasurementConversion
     ((u.forall_isUnitary.mono fun _ hK ↦ Or.inl hK).comp _ hRf) hdepth hv₀ rfl
   have hψ : (fun x => blockIsometryState A ω hN x) =
@@ -320,7 +320,7 @@ theorem natCast_mul_succ_le_mul_log {C h : ℕ} {a b X : ℝ} (ha : 0 < a) (hb :
   have hh' : (h : ℝ) ≤ Real.logb 2 (a * X + b + 1) := by
     rw [Real.le_logb_iff_rpow_le one_lt_two hpos, Real.rpow_natCast]
     exact hh
-  have hmul : a * X + b + 1 ≤ (a + b + 1) * (X + 1) := by nlinarith
+  have hmul : a * X + b + 1 ≤ (a + b + 1) * (X + 1) := by nlinarith only [ha, hb, hX, hl2]
   have hlog : Real.logb 2 (a * X + b + 1) ≤ Real.logb 2 (a + b + 1) + Real.logb 2 (X + 1) := by
     rw [← Real.logb_mul (by positivity) (by positivity)]
     exact Real.logb_le_logb_of_le one_lt_two hpos hmul
@@ -334,7 +334,7 @@ theorem natCast_mul_succ_le_mul_log {C h : ℕ} {a b X : ℝ} (ha : 0 < a) (hb :
   have hsucc : (h : ℝ) + 1 ≤
       (κ / Real.log (1 + Real.log 2) + 1 / Real.log 2) * Real.log (X + 1) := by
     simp only [κ] at hκμ ⊢
-    nlinarith
+    linarith
   push_cast
   have hC : (0 : ℝ) ≤ C := Nat.cast_nonneg C
   calc (C : ℝ) * (h + 1) ≤ C * ((κ / Real.log (1 + Real.log 2) + 1 / Real.log 2) *

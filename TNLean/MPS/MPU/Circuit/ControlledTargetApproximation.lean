@@ -357,6 +357,31 @@ def controlledTargetFractionPolynomial (N D q k : ℕ) : ℕ :=
     (q * (2 + 64 * q) + 1) + 6 + (k + 3 + (4 * q + 2) * (q + 1))) +
     16 * (N + 1) * (D + 1) * (q + 1) + 1
 
+private theorem qrColumnNodeBound_mono {q q' f f' w w' : ℕ} (hq : q ≤ q') (hf : f ≤ f')
+    (hw : w ≤ w') : qrColumnNodeBound q f w ≤ qrColumnNodeBound q' f' w' := by
+  unfold qrColumnNodeBound
+  gcongr
+
+private theorem qrSweepAngleNodeBound_mono {q q' f f' w w' : ℕ} (hq : q ≤ q') (hf : f ≤ f')
+    (hw : w ≤ w') : qrSweepAngleNodeBound q f w ≤ qrSweepAngleNodeBound q' f' w' := by
+  have hc := qrColumnNodeBound_mono hq (Nat.add_le_add_right hf 6) hw
+  have hg : qrGivensAngleNodeBound f ≤ qrGivensAngleNodeBound f' := by
+    simp only [qrGivensAngleNodeBound]
+    gcongr
+  have hp : qrPhaseNodeBound f w ≤ qrPhaseNodeBound f' w' := by
+    simp only [qrPhaseNodeBound]
+    gcongr
+  unfold qrSweepAngleNodeBound
+  gcongr
+
+private theorem controlledTargetFractionPolynomial_mono (N D k : ℕ) {q q' : ℕ} (hq : q ≤ q') :
+    controlledTargetFractionPolynomial N D q k ≤ controlledTargetFractionPolynomial N D q' k := by
+  have hs : qrStagePrecision q k ≤ qrStagePrecision q' k := by
+    unfold qrStagePrecision
+    gcongr
+  unfold controlledTargetFractionPolynomial
+  gcongr
+
 /-- A polynomial bound for all scratch sites. -/
 def controlledTargetAuxPolynomial (N D q k : ℕ) : ℕ :=
   let f := controlledTargetFractionPolynomial N D q k
@@ -370,6 +395,22 @@ def controlledTargetGatePolynomial (N D q k : ℕ) : ℕ :=
   let f := controlledTargetFractionPolynomial N D q k
   (2 * q * q + 1) * ((9 * (2 * f + 15)) * (6 * (4 * q) ^ 4)) +
     49152 * controlledTargetAuxPolynomial N D q k
+
+private theorem controlledTargetAuxPolynomial_mono (N D k : ℕ) {q q' : ℕ} (hq : q ≤ q') :
+    controlledTargetAuxPolynomial N D q k ≤ controlledTargetAuxPolynomial N D q' k := by
+  have hf := controlledTargetFractionPolynomial_mono N D k hq
+  have hw := Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add_right
+    (Nat.mul_le_mul_left 2 hf) (N + 1)) D) 7
+  have hs := qrSweepAngleNodeBound_mono hq hf hw
+  simp only [controlledTargetAuxPolynomial]
+  gcongr
+
+private theorem controlledTargetGatePolynomial_mono (N D k : ℕ) {q q' : ℕ} (hq : q ≤ q') :
+    controlledTargetGatePolynomial N D q k ≤ controlledTargetGatePolynomial N D q' k := by
+  have hf := controlledTargetFractionPolynomial_mono N D k hq
+  have ha := controlledTargetAuxPolynomial_mono N D k hq
+  simp only [controlledTargetGatePolynomial]
+  gcongr
 
 /-- The arithmetic and target gate counts are bounded by polynomials
 in the parameters of the controlled approximation proposition. -/
@@ -408,8 +449,8 @@ theorem controlledTarget_resourceBounds (n t D k : ℕ) :
       qrSweepAngleNodeBound q p w ≤ N + 1 +
       q ^ 2 * (N * D ^ 2 * (60 * W ^ 2 + 78 * W) + (30 * W ^ 2 + 6 * W)) +
       qrSweepAngleNodeBound q F W
-    unfold qrSweepAngleNodeBound qrColumnNodeBound qrPhaseNodeBound qrGivensAngleNodeBound
-    dsimp only
+    have hs : qrSweepAngleNodeBound q p w ≤ qrSweepAngleNodeBound q F W :=
+      qrSweepAngleNodeBound_mono le_rfl hp hw
     gcongr
   refine ⟨haux, ?_⟩
   change (2 * q * q + 1) * qrStageGateBound t p + 49152 * controlledTargetAuxBound n t D k ≤
@@ -434,9 +475,7 @@ theorem controlledTarget_logarithmic_resources (N D t m k : ℕ) (hN : 0 < N)
     rw [Real.log_pow, Real.log_pow]
     exact (le_div_iff₀ hlog).mp (by simpa only [mul_div_assoc] using ht)
   have hq : 2 ^ t ≤ N ^ m := by exact_mod_cast hpow
-  constructor <;> simp only [controlledTargetGatePolynomial, controlledTargetAuxPolynomial,
-    controlledTargetFractionPolynomial, qrStagePrecision, qrSweepAngleNodeBound, qrColumnNodeBound,
-    qrGivensAngleNodeBound, qrPhaseNodeBound] <;> gcongr
+  exact ⟨controlledTargetAuxPolynomial_mono N D k hq, controlledTargetGatePolynomial_mono N D k hq⟩
 
 /-- An accuracy exponent obtained by rounding up the logarithm in base two. -/
 noncomputable def controlledTargetAccuracy (ε : ℝ) : ℕ :=

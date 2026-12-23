@@ -40,6 +40,11 @@ open Submodule (finrank_mono mem_map mul_mem_mul mem_sup_left mem_sup_right)
 open LinearMap (ker range mem_ker)
 open scoped Matrix BigOperators
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 namespace Matrix
 
 /-! ## Section 1: Recursive `wordExpand` and irreducibility non-annihilation -/
@@ -310,13 +315,13 @@ private noncomputable def leftMulCoordMatrix {d n r : ℕ}
             hSM ▸ mul_mem_mul (X + Y).property (bM j).property⟩ : T) =
           ⟨X.val * (bM j).val, hSM ▸ mul_mem_mul X.property (bM j).property⟩ +
           ⟨Y.val * (bM j).val, hSM ▸ mul_mem_mul Y.property (bM j).property⟩ from
-        Subtype.ext (Matrix.add_mul X.val Y.val (bM j).val), map_add]; rfl⟩,
+        Subtype.ext (Matrix.add_mul X.val Y.val (bM j).val), LinearEquiv.map_add]; rfl⟩,
     fun c X => Matrix.ext fun i j => by
       change bT.equivFun _ i = c * bT.equivFun _ i
       rw [show (⟨(c • X).val * (bM j).val,
             hSM ▸ mul_mem_mul (c • X).property (bM j).property⟩ : T) =
           c • ⟨X.val * (bM j).val, hSM ▸ mul_mem_mul X.property (bM j).property⟩ from
-        Subtype.ext (Matrix.smul_mul c X.val (bM j).val), map_smul]; rfl⟩
+        Subtype.ext (Matrix.smul_mul c X.val (bM j).val), LinearEquiv.map_smul]; rfl⟩
 
 private theorem leftMulCoordMatrix_mulVec {d n r : ℕ}
     {S M T : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)} (hSM : S * M = T)
@@ -331,7 +336,10 @@ private theorem leftMulCoordMatrix_mulVec {d n r : ℕ}
     rw [show (bM.equivFun.symm v).val = ∑ j : Fin n, v j • (bM j).val from by
       rw [bM.equivFun_symm_apply v, Submodule.coe_sum]; rfl, Matrix.mul_sum, Submodule.coe_sum]
     exact Finset.sum_congr rfl fun j _ => by simp
-  rw [hEq, map_sum]; simp_rw [map_smul]; ext i
+  have hsum := map_sum bT.equivFun.toLinearMap (fun j ↦ v j •
+    (⟨X.val * (bM j).val, hSM ▸ mul_mem_mul X.property (bM j).property⟩ : T)) Finset.univ
+  simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.map_smul] at hsum
+  rw [hEq, hsum]; ext i
   simp [Matrix.mulVec, dotProduct, leftMulCoordMatrix, Finset.sum_apply, mul_comm]
 
 /-- **Arbitrary-dimension power lower bound at dimension four.** Every irreducible complex matrix
@@ -385,9 +393,9 @@ theorem four_le_finrank_pow_of_irreducible {d : ℕ}
     have hY0 : (bM.equivFun.symm v).val = 0 := by_contra fun hne => by
       obtain ⟨X, hXS, hXY⟩ := pow_mul_ne_zero_of_irreducible hd hIrr 1 hne; rw [pow_one] at hXS
       have h0 := hv (Φ ⟨X, hXS⟩) ⟨⟨X, hXS⟩, rfl⟩; rw [hΦmulVec] at h0
-      exact hXY (congrArg Subtype.val (bT.equivFun.injective (h0.trans (map_zero _).symm)))
+      exact hXY (congrArg Subtype.val (bT.equivFun.injective (h0.trans bT.equivFun.map_zero.symm)))
     rw [← bM.equivFun.apply_symm_apply v, show bM.equivFun.symm v = 0 from Subtype.ext hY0,
-      map_zero]
+      LinearEquiv.map_zero]
   have hNoL : ∀ y : Fin 3 → ℂ, (∀ A ∈ range Φ, Aᵀ *ᵥ y = 0) → y = 0 := fun y hy => by
     let φ : T →ₗ[ℂ] ℂ :=
       ⟨⟨fun t => y ⬝ᵥ bT.equivFun t, fun _ _ => by simp [dotProduct_add]⟩,
@@ -423,10 +431,10 @@ theorem four_le_finrank_pow_of_irreducible {d : ℕ}
     let Y₀ : M := bM.equivFun.symm v₀
     have hY₀ne : Y₀.val ≠ 0 := fun h0 => hv₀ne <| by
       rw [← bM.equivFun.apply_symm_apply v₀, show bM.equivFun.symm v₀ = 0 from Subtype.ext h0,
-        map_zero]
+        LinearEquiv.map_zero]
     have hXY₀ : X.val * Y₀.val = 0 := by
       have h0 : Φ X *ᵥ v₀ = 0 := mem_ker.mp hv₀ker; rw [hΦmulVec] at h0
-      exact congrArg Subtype.val (bT.equivFun.injective (h0.trans (map_zero _).symm))
+      exact congrArg Subtype.val (bT.equivFun.injective (h0.trans bT.equivFun.map_zero.symm))
     obtain ⟨W, hWS, hY₀Wne⟩ := mul_pow_ne_zero_of_irreducible hd hIrr 1 hY₀ne; rw [pow_one] at hWS
     have hPowLe : S ^ (q + 2) ≤ T.map (LinearMap.mulLeft ℂ X.val) := by
       rw [show q + 2 = (q + 1) + 1 by omega, pow_succ]
@@ -452,7 +460,7 @@ theorem four_le_finrank_pow_of_irreducible {d : ℕ}
   let C : Matrix (Fin d) (Fin d) ℂ := (bT.equivFun.symm w₀).val
   have hCne : C ≠ 0 := fun h0 => hw₀ne <| by
     rw [← bT.equivFun.apply_symm_apply w₀, show bT.equivFun.symm w₀ = 0 from Subtype.ext h0,
-      map_zero]
+      LinearEquiv.map_zero]
   let V : Submodule ℂ M := V'.map bM.equivFun.symm.toLinearMap
   have hVdim : finrank ℂ V = n - 1 :=
     (Submodule.equivMapOfInjective _ bM.equivFun.symm.injective V').symm.finrank_eq.trans hV'
