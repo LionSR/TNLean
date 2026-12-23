@@ -380,7 +380,7 @@ theorem two_pow_pitchScaleIndex_le_primaryScannerScale {CP : ℝ} (hCP : 1 ≤ C
     _ ≤ primaryScannerScale CP k := Nat.le_ceil _
 
 /-- The primary scanner coefficient `C_P = max (18 C_tpl) 1`. Auxiliary to the
-explicit constant of Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+explicit constant of Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, lines 716–720 and 756–757. -/
 def primaryScannerConstant (Ctpl : ℝ) : ℝ :=
   max (18 * Ctpl) 1

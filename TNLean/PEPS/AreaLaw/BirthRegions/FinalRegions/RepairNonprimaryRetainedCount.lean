@@ -145,7 +145,7 @@ theorem exists_uniform_repairStage_positive_rank_prefix_bound :
 /-- The retained positive-rank count coefficient `B + 8 M_t`, where
 `B = initialBeltCountConstant` and `M_t = repairMarkCountConstant S_*`. It is
 the coefficient `L_q` of the two-family decomposition. Auxiliary to the
-explicit constant of Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+explicit constant of Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `geometry:total-repairs`, lines 685–692, and the
 nonprimary error contribution, lines 796–798. -/
 def repairRetainedCountConstant (Sstar : ℝ) : ℝ :=

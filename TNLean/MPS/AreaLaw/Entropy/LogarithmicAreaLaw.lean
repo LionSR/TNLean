@@ -83,8 +83,8 @@ site-generic lemmas `ManyBody.Interaction.entropy_eq_zero_of_forall_subset_or_di
 
 ## References
 
-* TNLean note, *A one-dimensional area law and matrix product state approximation from a
-  global gap* (`docs/notes/one_dimensional_note`), `part0_preamble.tex`, the setting and
+* TNLean note, *A one-dimensional area law and matrix product state approximation from a global
+  gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), `part0_preamble.tex`, the setting and
   Theorem A (`thm:A`), and `part1_arealaw.tex`, Section 2 (`sec:setting`), first reduction.
 -/
 

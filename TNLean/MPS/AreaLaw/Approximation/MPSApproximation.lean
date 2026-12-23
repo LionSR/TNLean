@@ -30,9 +30,9 @@ produces the matrix product state.
 
 ## References
 
-* TNLean note, *A one-dimensional area law and matrix product state approximation from a
-  global gap* (`docs/notes/one_dimensional_note`), Theorem B, Section 7 (the two-line route),
-  Proposition 7.1 and Theorem 7.2.
+* TNLean note, *A one-dimensional area law and matrix product state approximation from a global
+  gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), Theorem B, Section 7 (the two-line
+  route), Proposition 7.1 and Theorem 7.2.
 -/
 
 open scoped Matrix.Norms.L2Operator

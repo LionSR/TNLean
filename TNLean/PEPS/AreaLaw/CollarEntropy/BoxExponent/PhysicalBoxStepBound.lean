@@ -34,7 +34,7 @@ constants they produce.
 OpenAI, *A two-dimensional area law from a global spectral gap*,
 September 24, 2026, proof of Proposition 9.5, `prop:small-box`,
 `08-scanner.tex`, lines 681–805; the recursion is `eq:round` of
-`docs/notes/arealaw2d_explicit_constant.tex`.
+`gapped-2d-notes/arealaw2d_explicit_constant.tex`.
 Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/
@@ -222,7 +222,7 @@ theorem one_le_boxStepPrefactor {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {e₀ : ℝ} 
 /-- **One physical bootstrap round is at most a power.** For `q ≥ 1` and every safe-box
 constant `C ≥ 0`, one round of the physical bootstrap recursion sends `C` to at most
 `boxStepPrefactor (1 + C)^(2 boxStepExponent e₀)`. Source: the recursion `eq:round` of
-`docs/notes/arealaw2d_explicit_constant.tex`, from the proof of Proposition 9.5,
+`gapped-2d-notes/arealaw2d_explicit_constant.tex`, from the proof of Proposition 9.5,
 `08-scanner.tex`, lines 693–803. -/
 theorem boxBootstrapStep_le_boxStepPrefactor {q : ℕ} (hq : 1 ≤ q) (R : ℕ) {e₀ : ℝ}
     (he₀ : 0 < e₀) (he₀₁ : e₀ < 1) (J Δ Ctr ct Cent eent Cen een : ℝ) {C : ℝ} (hC : 0 ≤ C) :

@@ -31,7 +31,7 @@ namespace TNLean.PEPS.AreaLaw.Geometry
 
 /-- The initial belt count coefficient `512 B₀` with
 `B₀ = polynomialDyadicBudget 0`. Auxiliary to the explicit constant of
-Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `geometry:belt-count`, lines 220–233, and
 `geometry:total-repairs`, lines 685–692. -/
 noncomputable def initialBeltCountConstant : ℝ :=

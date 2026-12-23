@@ -146,7 +146,7 @@ theorem exists_repair_depth_bound {Sstar : ℝ} (hSstar : 1 < Sstar) :
 /-- The descendant-count constant `max (C 2 ^ C) C` of a repair branch with
 stopping scale `S_*`, where `C = iterateGenerationCountConstant ρ₀ S_* 9`.
 Auxiliary to the explicit constant of Theorem 1.1
-(`docs/notes/arealaw2d_explicit_constant.tex`).
+(`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: Section 11, `10-geometry.tex`, lines 670–682. -/
 def repairDescendantCountConstant (Sstar : ℝ) : ℝ :=
   max (iterateGenerationCountConstant (Exponents.rho : ℝ) Sstar 9 *
@@ -206,7 +206,7 @@ theorem exists_repair_descendant_count_bound {Sstar : ℝ} (hSstar : 1 < Sstar) 
 /-- The layer form `max (C A ^ C) C` of the descendant-count constant, for initial
 scales at most `M 2 ^ k`: here `C = repairDescendantCountConstant S_*` and
 `A = log (M + 2) + 1`. Auxiliary to the explicit constant of Theorem 1.1
-(`docs/notes/arealaw2d_explicit_constant.tex`).
+(`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: Section 11, `10-geometry.tex`, lines 682–686. -/
 def repairDescendantLayerConstant (Sstar M : ℝ) : ℝ :=
   max (repairDescendantCountConstant Sstar *

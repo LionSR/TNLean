@@ -34,7 +34,7 @@ This is an auxiliary result: Theorem 1.1 asserts only that a constant exists, an
 OpenAI, *A two-dimensional area law from a global spectral gap*, September 24, 2026,
 Theorem 1.1 (`00-introduction.tex`, lines 39–53) and its proof (`10-geometry.tex`,
 lines 803–857), with the safe-box estimate of Proposition 9.5 (`08-scanner.tex`,
-lines 681–805). The constant is tabulated in `docs/notes/arealaw2d_explicit_constant.tex`,
+lines 681–805). The constant is tabulated in `gapped-2d-notes/arealaw2d_explicit_constant.tex`,
 Section `sec:top`. Source revision: `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
 Independently formalized from the manuscript; no upstream Lean proof text is reused.
 -/

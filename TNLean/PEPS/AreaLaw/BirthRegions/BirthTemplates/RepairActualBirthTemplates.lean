@@ -30,7 +30,7 @@ namespace TNLean.PEPS.AreaLaw.Geometry
 /-- The lower-layer threshold of the birth templates: the largest of
 `fineScaleIndexThreshold S_*`, `descendantCutClearanceThreshold D₀ C_B` and
 `primaryScaleLimitThreshold C_P (1/4)`. Auxiliary to the explicit constant of
-Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`, rows 37–38 and 74).
+Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`, rows 37–38 and 74).
 Source: area-law Section 11, `10-geometry.tex`, lines 742–750 and 756–774. -/
 noncomputable def birthTemplateLayerThreshold (D₀ CP CB Sstar : ℝ) : ℕ :=
   max (fineScaleIndexThreshold Sstar)

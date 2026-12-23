@@ -12,8 +12,8 @@ import TNLean.MPS.Operator.Product.BlockOp
 /-!
 # The next-nearest-neighbour controlled-Z tensor
 
-This file formalizes Example 4.9 of the matrix-product-unitary chapter of the lecture notes
-(`docs/lecture-notes/mpu/MPU.tex`): the tensor with physical dimension `2`, bond index
+This file formalizes Example 4.9 of the matrix-product-unitary chapter of the lecture notes:
+the tensor with physical dimension `2`, bond index
 `α = (α₁, α₂) ∈ {0,1}²` and letters
 \[
   U^{ij}_{(\alpha_1\alpha_2),(\beta_1\beta_2)}

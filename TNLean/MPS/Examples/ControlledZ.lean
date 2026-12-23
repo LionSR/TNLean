@@ -24,8 +24,8 @@ import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
 # Controlled-Z matrix product unitaries
 
 Two matrix product unitaries built from controlled-`Z` gates. The next-nearest-neighbour tensor
-of Example 4.9 of the matrix-product-unitary chapter of the lecture notes
-(`docs/lecture-notes/mpu/MPU.tex`), with bond index `(α₁, α₂) ∈ {0,1}²`, generates on every ring
+of Example 4.9 of the matrix-product-unitary chapter of the lecture notes,
+with bond index `(α₁, α₂) ∈ {0,1}²`, generates on every ring
 the diagonal operator `∏_n (-1)^{i_{n-2} i_n}`; it is not simple, its blocking of two sites is
 simple, and all four cut ranks equal `4`. The nearest-neighbour symmetry `U = ∏_j CZ_{j,j+1}` of
 FBC25 (arXiv:2502.20257, subsection `sec:CZ`, lines 3794–3968) is a bond-two tensor squaring to
