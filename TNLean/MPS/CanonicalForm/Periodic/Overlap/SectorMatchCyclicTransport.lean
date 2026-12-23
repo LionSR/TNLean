@@ -571,7 +571,7 @@ private lemma exists_globalGauge_of_cyclic_corner_proportional
     rw [hφ_star]
     have hcob := hφ u
     change κ (u + q' - q') = φ (u + q') * (φ (u + q' + 1))⁻¹ at hcob
-    convert hcob.symm using 1; abel
+    convert hcob.symm using 1; abel_nf
   have hprop : ∀ (u : Fin m) (i : α),
       P u * A i * P (u + 1) =
         ξ • (V (u + q') * (Q (u + q') * B i * Q (u + q' + 1)) *
@@ -633,7 +633,7 @@ private lemma sum_transportedCornerLetter_star_mul
           cornerLetter Q B (k + q') i) * (U' (k + 1))ᴴ := by
         rw [Finset.mul_sum, Finset.sum_mul]
     _ = U' (k + 1) * Q (k + 1 + q') * (U' (k + 1))ᴴ := by
-        rw [hQcorner_norm]; congr 2; abel
+        rw [hQcorner_norm]; congr 2; abel_nf
     _ = P (k + 1) := by rw [hU_Q, hU'_U_star]
 
 /-- Full-cycle contraction step for periodic-overlap Case 3.

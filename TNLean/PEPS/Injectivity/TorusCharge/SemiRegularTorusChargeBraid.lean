@@ -796,7 +796,7 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
       Matrix.conjTranspose_reindex]
     dsimp only [P]; rw [← reindex_mul _ eB, ← reindex_mul _ eB, ← reindex_mul _ eB]
   have hU_braid : P.braidOp ∈ Matrix.unitaryGroup _ ℂ :=
-    hbraid_re ▸ Matrix.reindex_mem_unitaryGroup eB hU_b
+    hbraid_re ▸ Matrix.reindex_mem_unitaryGroup eB _ hU_b
   have hMhp (b : Bool) : (P.measOp b).IsHermitian ∧ (P.measOp b).PosSemidef :=
     have hP : (P.measOp b).PosSemidef := by
       simpa only [measOp, Matrix.reindex_apply] using (hM_hp b).2.submatrix eB.symm
@@ -817,9 +817,9 @@ theorem exists_semiRegular_torusChargeFluxBraidExperiment
   have hrejP : P.rejectEffectOp.PosSemidef := by rw [rejectEffectOp, returnEffectOp]; exact hPOVM.2
   obtain ⟨K_ret, hK_ret⟩ :=
     ManyBody.exists_eq_place_of_mem_supportedOperators P.stage_mem_supportedOperators.2.2.2.2
-  refine ⟨P, Matrix.reindex_mem_unitaryGroup eB hU_p, Matrix.reindex_mem_unitaryGroup eB hU_f,
-    Matrix.reindex_mem_unitaryGroup eB hU_c, hU_braid, hMhp, hMmul, hMsum, hretP.isHermitian, hretP,
-    hrejP.isHermitian, hrejP, by rw [rejectEffectOp]; exact add_sub_cancel ..,
+  refine ⟨P, Matrix.reindex_mem_unitaryGroup eB _ hU_p, Matrix.reindex_mem_unitaryGroup eB _ hU_f,
+    Matrix.reindex_mem_unitaryGroup eB _ hU_c, hU_braid, hMhp, hMmul, hMsum, hretP.isHermitian,
+    hretP, hrejP.isHermitian, hrejP, by rw [rejectEffectOp]; exact add_sub_cancel ..,
     ⟨bondConjugate (Matrix.piKronecker (fun _ : {e : Edge Γₜ //
         e ∈ torusChargeBraidEdgeFootprint v} => B_tr)) K_ret, fun k => by
       have hψ := (htrans_u (torusSweptStringInitialOperators v k 1)).1

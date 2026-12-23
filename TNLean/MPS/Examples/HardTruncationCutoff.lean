@@ -211,7 +211,7 @@ private theorem internal_formula (K : ℕ) (j : Fin K) :
   split_ifs
   · ext σ τ
     simp [oneSite, diagonal_apply, smul_eq_mul, Complex.ofReal_add, Complex.ofReal_div]
-    ring
+    ring_nf
   · ext σ τ
     simp [oneSite, diagonal_apply]
 
