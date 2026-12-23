@@ -1,0 +1,88 @@
+\section{Local parents for filtered Bell pairs}
+\label{sec:peps_filtered_bell_parent}
+
+\begin{definition}[Filtered Bell states and local parents]
+    \label{def:peps_filtered_bell_parent}
+    \lean{TNLean.PEPS.CommutingFilters,
+        TNLean.PEPS.CommutingFilters.product,
+        TNLean.PEPS.CommutingFilters.touching,
+        TNLean.PEPS.CommutingFilters.region,
+        TNLean.PEPS.CommutingFilters.dressing,
+        TNLean.PEPS.CommutingFilters.parent,
+        TNLean.PEPS.Bell.pair,
+        TNLean.PEPS.Bell.Registers,
+        TNLean.PEPS.Bell.projection,
+        TNLean.PEPS.Bell.constraints,
+        TNLean.PEPS.Bell.extend,
+        TNLean.PEPS.CommutingFilters.filteredBell}
+    \leanok
+    \uses{def:peps_virtual_bond_ground_space}
+    Following \cite[Eqs.~(3), (5), (6)]{Ge2016Rapid}, take disjoint pairs
+    $e\in E$ of $d$-dimensional registers, $d>0$, and let $U$ index the
+    remaining registers. Write $P_e$ for the orthogonal complement projector
+    of the Bell vector on $e$. For commuting positive definite operators
+    $Q_i$ supported on $S_i$, put
+    \[
+      Q=\prod_i Q_i,\qquad D_e=\prod_{i:S_i\cap e\ne\varnothing}Q_i^{-1},
+      \qquad G_e=D_e P_e D_e,\qquad G=\sum_e G_e.
+    \]
+    The filtered states are $Q(\Omega\otimes c)$, where $\Omega$ is the
+    product of unnormalized Bell vectors and $c$ is any free-register vector.
+\end{definition}
+
+\begin{theorem}[Local cancellation]
+    \label{thm:peps_filtered_local_cancellation}
+    \lean{TNLean.PEPS.CommutingFilters.product_unit,
+        TNLean.PEPS.CommutingFilters.product_hermitian,
+        TNLean.PEPS.CommutingFilters.product_inv,
+        TNLean.PEPS.CommutingFilters.dressing_mem,
+        TNLean.PEPS.CommutingFilters.parent_positive,
+        TNLean.PEPS.CommutingFilters.parent_term_mulVec_iff,
+        TNLean.PEPS.CommutingFilters.parent_kernel,
+        TNLean.PEPS.CommutingFilters.parent_global_kernel}
+    \leanok
+    \uses{def:peps_filtered_bell_parent}
+    For arbitrary positive semidefinite constraints supported on $e$,
+    $G_e$ is positive semidefinite and supported on
+    $e\cup\bigcup_{i:S_i\cap e\ne\varnothing}S_i$.
+    Moreover $\ker G=Q(\bigcap_e\ker P_e)$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Each subproduct is invertible and Hermitian by commutativity.
+    Its inverse remains in the same support algebra since it commutes
+    with all operators on the complement. Congruence preserves positivity.
+    Now $D_eQ$ consists precisely of the omitted factors, which commute
+    with $P_e$ by disjointness. Thus $G_e Qx=0$ exactly when $P_e x=0$.
+    Positivity identifies the kernel of the sum with the common kernel.
+    Congruence of the whole sum by $Q^{-1}$ gives the same kernel but
+    need not preserve the support bound on each term.
+\end{proof}
+
+\begin{theorem}[Ground space of the filtered Bell parent]
+    \label{thm:peps_filtered_bell_ground_space}
+    \lean{TNLean.PEPS.Bell.pair_disjoint,
+        TNLean.PEPS.Bell.constraints_positive,
+        TNLean.PEPS.Bell.extend_injective,
+        TNLean.PEPS.Bell.constraints_kernel,
+        TNLean.PEPS.CommutingFilters.filteredBell_injective,
+        TNLean.PEPS.CommutingFilters.bell_groundSpace,
+        TNLean.PEPS.CommutingFilters.finrank_bell_groundSpace,
+        TNLean.PEPS.CommutingFilters.finrank_bell_groundSpace_eq_one,
+        TNLean.PEPS.CommutingFilters.bell_frustrationFree}
+    \leanok
+    \uses{thm:peps_filtered_local_cancellation,thm:peps_virtual_bond_ground_space}
+    The Hamiltonian is frustration free. Its zero-energy space consists
+    exactly of the filtered states and has dimension $d^{|U|}$.
+    In particular it is a line when all registers are paired.
+\end{theorem}
+\begin{proof}
+    \leanok
+    On a fixed slice the Bell projector averages the diagonal amplitudes
+    and sets the off-diagonal amplitudes to zero. Its fixed space is the
+    Bell line. For each assignment on $U$, independent virtual-bond
+    uniqueness therefore gives one multiple of $\Omega$. These coefficients
+    are arbitrary and recoverable since $\Omega\ne0$. Local cancellation
+    and invertibility of $Q$ give the claimed dimension and a nonzero
+    common zero-energy state.
+\end{proof}
