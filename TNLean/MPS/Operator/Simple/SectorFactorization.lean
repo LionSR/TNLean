@@ -49,8 +49,6 @@ applies to every tail entry in this file. The correction is recorded in
   tensors $|l_k)$ and $(r_k|$ obtained by tracing the physical legs.
 - `MPOTensor.trace_sectorEta`: the trace identity
   $T_{k,h} = \operatorname{tr}(\eta_{k,h}) = (r_k|l_h)$.
-- `MPOTensor.ExplicitEtaOperators.ofSectorTensors`: the neighboring operator
-  family forming explicit $\eta$-data under the positivity hypothesis.
 
 ## References
 
@@ -368,59 +366,5 @@ theorem trace_sectorEta
   simp only [sectorEta]
   rw [Matrix.trace_sum]
   simp [closedSectorR, closedSectorL, Matrix.trace_kronecker, dotProduct]
-
-/-- **The neighboring operator family as explicit $\eta$-data.** Once every
-neighboring operator built from the sector tensors is positive semidefinite,
-the family constitutes the explicit $\eta$-data used by the sector trace
-matrix and the rank-one step.
-
-The source obtains the positivity from the projected chain identity
-
-\[
-  0 \le \bigl[Q_{k_1}\otimes\cdots\otimes Q_{k_N}\bigr]\,\tilde\sigma\,
-    \bigl[Q_{k_1}\otimes\cdots\otimes Q_{k_N}\bigr]
-  = \bigotimes_{n=1}^{N} \eta_{k_n,k_{n+1}}
-\]
-
-at lines 1446--1450, and asserts that the $\eta$'s *can be chosen* positive
-semidefinite; the choice is a rescaling of the sector tensors. The all-length
-sector identity (arXiv:1606.00608, Appendix C.2, lines 1446--1450) is now
-formalized, but it does not by itself provide a coherent positive choice of
-representatives.
-Positive semidefiniteness of the representatives fixed by
-`MPOTensor.sectorTensorL` and `MPOTensor.sectorTensorR` therefore enters here
-as a hypothesis; the remaining choice problem is recorded in
-`docs/paper-gaps/cpgsv17_mpdo_sal_zcl_eta_local_structure.tex`.
-For an MPDO the diagonal operators are positive semidefinite
-(`MPOTensor.sectorEta_self_posSemidef`), each pair `η_{k,h} ⊗ η_{h,k}` is
-positive semidefinite (`MPOTensor.sectorEta_kronecker_posSemidef`), and a
-rescaled positive family exists once the nonzero neighboring operators occur
-in symmetric pairs (`MPOTensor.exists_explicitEtaOperators_sectorEta`).
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1441--1455. -/
-noncomputable def ExplicitEtaOperators.ofSectorTensors
-    {ρ : Matrix (Fin d × Fin d × Fin d) (Fin d × Fin d × Fin d) ℂ}
-    (K : MPOTensor d D) (hK : Kraus.IsInjective K) (hη : EtaStructure ρ)
-    (R : Matrix (Fin D) (Fin D) ℂ) (α₁ β₃ : Fin D)
-    (hpos : ∀ k h, (sectorEta K hK hη R α₁ β₃ k h).PosSemidef) :
-    ExplicitEtaOperators hη where
-  eta k h := sectorEta K hK hη R α₁ β₃ k h
-  eta_pos := hpos
-
-/-- The trace matrix of the neighboring operator family is the pairing of the
-closed sector tensors: $T_{k,h} = (r_k|l_h)$, entrywise on the sector trace
-matrix used by the rank-one step.
-
-Source: arXiv:1606.00608, Appendix C.2, equation `Tkn`, lines 1478--1481. -/
-@[simp] theorem ExplicitEtaOperators.traceMatrix_ofSectorTensors
-    {ρ : Matrix (Fin d × Fin d × Fin d) (Fin d × Fin d × Fin d) ℂ}
-    (K : MPOTensor d D) (hK : Kraus.IsInjective K) (hη : EtaStructure ρ)
-    (R : Matrix (Fin D) (Fin D) ℂ) (α₁ β₃ : Fin D)
-    (hpos : ∀ k h, (sectorEta K hK hη R α₁ β₃ k h).PosSemidef)
-    (k h : Fin hη.m) :
-    (ExplicitEtaOperators.ofSectorTensors K hK hη R α₁ β₃ hpos).traceMatrix k h =
-      closedSectorR K hK hη β₃ k ⬝ᵥ closedSectorL K hK hη R α₁ β₃ h := by
-  rw [ExplicitEtaOperators.traceMatrix_apply]
-  exact trace_sectorEta K hK hη R α₁ β₃ k h
 
 end MPOTensor

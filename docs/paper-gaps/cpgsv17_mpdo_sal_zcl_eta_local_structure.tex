@@ -525,9 +525,8 @@ by tracing the physical legs.\footnote{The formal declarations are
 \leanid{MPOTensor.sectorEta},
 \leanid{MPOTensor.physicalSlice_neighboring_contraction},
 \leanid{MPOTensor.closedSectorL},
-\leanid{MPOTensor.closedSectorR},
-\leanid{MPOTensor.trace_sectorEta}, and
-\leanid{MPOTensor.ExplicitEtaOperators.ofSectorTensors}.}
+\leanid{MPOTensor.closedSectorR}, and
+\leanid{MPOTensor.trace_sectorEta}.}
 
 At lines 1446--1450 of Appendix C.2, the source derives positivity of
 $\eta_{k,h}$ from the all-length projected chain identity and chooses the
@@ -640,15 +639,13 @@ a scalar $c\neq 0$ such that
 Under the additional symmetric-support condition that $\eta_{k,h}=0$ implies
 $\eta_{h,k}=0$, one scalar per unordered pair gives a positive semidefinite
 family that agrees with the raw family on the diagonal and preserves every
-two-site block $\eta_{k,h}\otimes\eta_{h,k}$.\footnote{The formal declarations
-are
-\leanid{Matrix.exists_smul_posSemidef_of_kronecker_posSemidef},
+two-site block $\eta_{k,h}\otimes\eta_{h,k}$.\footnote{The congruence, the
+positivity of the cyclic tensor products at every length, and the rescaling of
+two Kronecker factors are formalized by
 \leanid{MPOTensor.mpo_conjugatePhysical_eq},
-\leanid{MPOTensor.cyclicEtaTensorProduct_posSemidef},
-\leanid{MPOTensor.sectorEta_self_posSemidef},
-\leanid{MPOTensor.sectorEta_kronecker_posSemidef},
-\leanid{MPOTensor.exists_smul_posSemidef_sectorEta}, and
-\leanid{MPOTensor.exists_explicitEtaOperators_sectorEta}.}
+\leanid{MPOTensor.cyclicEtaTensorProduct_posSemidef}, and
+\leanid{Matrix.exists_smul_posSemidef_of_kronecker_posSemidef}. The pairwise
+choice itself is not formalized, since the coherent choice below replaces it.}
 
 This pairwise construction has two limitations. Symmetric support is not a
 source hypothesis, and the construction preserves only chain blocks of length
@@ -1012,10 +1009,9 @@ is eliminated for the concrete inverse-map factorization. The declarations
 retain and reparameterize zero-weight sectors, derive recurrence from the
 source hypotheses, and construct a coherently positive factorization.
 
-The canonical family
-\leanid{MPOTensor.ExplicitEtaOperators.ofHayashiMarkov} does not prove this
-result. Its operators are partial traces of normalized sector states, so its
-trace matrix is identically one. By contrast, the source inverse-map
+The partial traces of the normalized sector states of the Hayashi decomposition
+also form a positive semidefinite family $\rho_{B_k^R}\otimes\rho_{B_h^L}$, but
+this family does not prove the result. Its trace matrix is identically one. By contrast, the source inverse-map
 construction has
 \begin{align}
     T_{k,h}
