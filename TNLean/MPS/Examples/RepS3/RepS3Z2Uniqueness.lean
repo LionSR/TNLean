@@ -159,10 +159,6 @@ end RepS3MFHelpers
 
 section RepS3Z2Uniqueness
 
-private theorem z2_hMe : ∀ x y : Fin 2, repS3Z2 0 x y = if x = y then 1 else 0 :=
-  show ∀ x y, (id repS3Z2 : Fin 3 → Fin 2 → Fin 2 → ℕ) 0 x y = if x = y then 1 else 0 by
-    decide +kernel
-
 private def z2E (L : MultiBlockLSymbols repS3Fusion repS3Z2) (a b : Fin 3) (x y z : Fin 2)
     (c : Fin 3) (hi : 0 < repS3Z2 a z y := by decide) (hj : 0 < repS3Z2 b x z := by decide)
     (hk : 0 < repS3Z2 c x y := by decide) (hμ : 0 < repS3Fusion a b c := by decide) : ℂ :=
@@ -198,7 +194,8 @@ private theorem z2_step1_normalize_22 {L₀ : MultiBlockLSymbols repS3Fusion rep
       L₁ ∈ MultiBlockCoupledPentagonLocus repS3FSymbols ∧ MultiBlockLSymbolGaugeEquiv L₁ L₀ ∧
       (∀ b x y p q, L₁ 0 b x y p q = 1) ∧ (∀ a x y p q, L₁ a 0 x y p q = 1) ∧
       z2E L₁ 2 2 0 0 1 0 = 1 ∧ z2E L₁ 2 2 1 1 0 0 = 1 := by
-  have hMe := z2_hMe
+  have hMe : ∀ x y : Fin 2, repS3Z2 0 x y = if x = y then 1 else 0 :=
+    fun x y ↦ by fin_cases x <;> fin_cases y <;> decide
   have hU0L' : ∀ b x y z c hi hj hk hμ, z2E L₀ 0 b x y z c hi hj hk hμ = 1 :=
     fun b x y _ _ _ _ _ _ ↦ hU0L b x y _ _
   have hU0R' : ∀ a x y z c hi hj hk hμ, z2E L₀ a 0 x y z c hi hj hk hμ = 1 :=
@@ -233,7 +230,8 @@ private theorem z2_step2_normalize_12_21 {L₁ : MultiBlockLSymbols repS3Fusion 
       (∀ b x y p q, L₂ 0 b x y p q = 1) ∧ (∀ a x y p q, L₂ a 0 x y p q = 1) ∧
       z2E L₂ 2 2 0 0 1 0 = 1 ∧ z2E L₂ 2 2 1 1 0 0 = 1 ∧
       z2E L₂ 1 2 0 0 1 1 = 1 ∧ z2E L₂ 2 1 0 0 1 1 = 1 ∧ z2E L₂ 1 2 0 1 1 1 = 1 := by
-  have hMe := z2_hMe
+  have hMe : ∀ x y : Fin 2, repS3Z2 0 x y = if x = y then 1 else 0 :=
+    fun x y ↦ by fin_cases x <;> fin_cases y <;> decide
   have h12_00_ne : z2E L₁ 1 2 0 0 1 1 ≠ 0 :=
     repS3Entry_ne_zero_of_unique repS3Z2_le_one hL₁.1 (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide)
@@ -351,8 +349,9 @@ private theorem z2_step3_solve {L₂ : MultiBlockLSymbols repS3Fusion repS3Z2}
     (h2_22_00 : z2E L₂ 2 2 0 0 1 0 = 1) (h2_22_11 : z2E L₂ 2 2 1 1 0 0 = 1)
     (h2_12_00 : z2E L₂ 1 2 0 0 1 1 = 1) (h2_21_00 : z2E L₂ 2 1 0 0 1 1 = 1)
     (h2_12_01 : z2E L₂ 1 2 0 1 1 1 = 1) :
-    z2E L₂ 1 2 1 0 0 1 = 1 ∧ z2E L₂ 1 2 1 1 0 1 = 1 ∧ z2E L₂ 2 1 0 1 0 1 = 1 ∧
-      z2E L₂ 2 1 1 1 0 1 = 1 ∧ z2E L₂ 2 1 1 0 1 1 = 1 := by
+    MultiBlockLSymbolGaugeEquiv repS3Z2LSymbol L₂ := by
+  have hMe : ∀ x y : Fin 2, repS3Z2 0 x y = if x = y then 1 else 0 :=
+    fun x y ↦ by fin_cases x <;> fin_cases y <;> decide
   have hU2L' : ∀ b x y z c hi hj hk hμ, z2E L₂ 0 b x y z c hi hj hk hμ = 1 :=
     fun b x y _ _ _ _ _ _ ↦ hU2L b x y _ _
   have hU2R' : ∀ a x y z c hi hj hk hμ, z2E L₂ a 0 x y z c hi hj hk hμ = 1 :=
@@ -372,55 +371,6 @@ private theorem z2_step3_solve {L₂ : MultiBlockLSymbols repS3Fusion repS3Z2}
   have h2_21_10 : z2E L₂ 2 1 1 0 1 1 = 1 := by
     have h := z2_pent hL₂.2 2 2 1 1 1 1 0 1 0; rw [Fin.sum_univ_three] at h
     simpa [repS3FInt, repS3Z2, repS3Fusion, h2_22_00, h2_21_11, hU2L'] using h.symm
-  exact ⟨h2_12_10, h2_12_11, h2_21_01, h2_21_11, h2_21_10⟩
-
-private theorem z2_step3_mixed {L₂ : MultiBlockLSymbols repS3Fusion repS3Z2}
-    (hL₂ : L₂ ∈ MultiBlockCoupledPentagonLocus repS3FSymbols)
-    (hU2L : ∀ b x y p q, L₂ 0 b x y p q = 1) (hU2R : ∀ a x y p q, L₂ a 0 x y p q = 1)
-    (h2_22_00 : z2E L₂ 2 2 0 0 1 0 = 1) (h2_22_11 : z2E L₂ 2 2 1 1 0 0 = 1)
-    (h2_12_00 : z2E L₂ 1 2 0 0 1 1 = 1) (h2_21_00 : z2E L₂ 2 1 0 0 1 1 = 1)
-    (h2_12_01 : z2E L₂ 1 2 0 1 1 1 = 1) :
-    z2E L₂ 1 2 1 0 0 1 = 1 ∧ z2E L₂ 1 2 1 1 0 1 = 1 ∧ z2E L₂ 2 1 0 1 0 1 = 1 ∧
-      z2E L₂ 2 1 1 1 0 1 = 1 ∧ z2E L₂ 2 1 1 0 1 1 = 1 := by
-  have hU2L' : ∀ b x y z c hi hj hk hμ, z2E L₂ 0 b x y z c hi hj hk hμ = 1 :=
-    fun b x y _ _ _ _ _ _ ↦ hU2L b x y _ _
-  have hU2R' : ∀ a x y z c hi hj hk hμ, z2E L₂ a 0 x y z c hi hj hk hμ = 1 :=
-    fun a x y _ _ _ _ _ _ ↦ hU2R a x y _ _
-  have h2_12_10 : z2E L₂ 1 2 1 0 0 1 = 1 := by
-    have h := z2_pent hL₂.2 1 2 2 1 0 1 0 1 0; rw [Fin.sum_univ_three] at h
-    simpa [repS3FInt, repS3Z2, repS3Fusion, h2_12_00, h2_22_11, hU2R'] using h
-  have h2_12_11 : z2E L₂ 1 2 1 1 0 1 = 1 := by
-    have h := z2_pent hL₂.2 1 2 2 1 0 1 1 1 0; rw [Fin.sum_univ_three] at h
-    simpa [repS3FInt, repS3Z2, repS3Fusion, h2_12_01, h2_22_11, hU2R'] using h
-  have h2_21_01 : z2E L₂ 2 1 0 1 0 1 = 1 := by
-    have h := z2_pent hL₂.2 2 2 1 1 1 0 0 1 0; rw [Fin.sum_univ_three] at h
-    simpa [repS3FInt, repS3Z2, repS3Fusion, h2_22_00, h2_21_00, hU2L'] using h.symm
-  have h2_21_11 : z2E L₂ 2 1 1 1 0 1 = 1 := by
-    have h := z2_pent hL₂.2 2 1 2 1 1 0 1 0 1; rw [Fin.sum_univ_three] at h
-    simpa [repS3FInt, repS3Z2, repS3Fusion, h2_12_01, h2_12_00, h2_21_01] using h
-  have h2_21_10 : z2E L₂ 2 1 1 0 1 1 = 1 := by
-    have h := z2_pent hL₂.2 2 2 1 1 1 1 0 1 0; rw [Fin.sum_univ_three] at h
-    simpa [repS3FInt, repS3Z2, repS3Fusion, h2_22_00, h2_21_11, hU2L'] using h.symm
-  exact ⟨h2_12_10, h2_12_11, h2_21_01, h2_21_11, h2_21_10⟩
-
-private theorem z2_step3_pi {L₂ : MultiBlockLSymbols repS3Fusion repS3Z2}
-    (hL₂ : L₂ ∈ MultiBlockCoupledPentagonLocus repS3FSymbols)
-    (hU2L : ∀ b x y p q, L₂ 0 b x y p q = 1) (hU2R : ∀ a x y p q, L₂ a 0 x y p q = 1)
-    (h2_22_00 : z2E L₂ 2 2 0 0 1 0 = 1) (h2_22_11 : z2E L₂ 2 2 1 1 0 0 = 1)
-    (h2_12_00 : z2E L₂ 1 2 0 0 1 1 = 1) (h2_21_00 : z2E L₂ 2 1 0 0 1 1 = 1)
-    (h2_12_01 : z2E L₂ 1 2 0 1 1 1 = 1) :
-    ∃ a b : ℂ, b ≠ 0 ∧ a = 2 * b ^ 2 ∧
-      ∀ (x y z : Fin 2) (c : Fin 3) (hi : 0 < repS3Z2 1 z y) (hj : 0 < repS3Z2 1 x z)
-        (hk : 0 < repS3Z2 c x y) (hμ : 0 < repS3Fusion 1 1 c),
-        z2E L₂ 1 1 x y z c hi hj hk hμ =
-          if c = 1 then (if x = y then b else -b)
-          else (if x = 0 then 1 else -1) * (if z = 0 then 1 else -1) * a := by
-  have hU2L' : ∀ b x y z c hi hj hk hμ, z2E L₂ 0 b x y z c hi hj hk hμ = 1 :=
-    fun b x y _ _ _ _ _ _ ↦ hU2L b x y _ _
-  have hU2R' : ∀ a x y z c hi hj hk hμ, z2E L₂ a 0 x y z c hi hj hk hμ = 1 :=
-    fun a x y _ _ _ _ _ _ ↦ hU2R a x y _ _
-  obtain ⟨-, -, h2_21_01, h2_21_11, h2_21_10⟩ :=
-    z2_step3_mixed hL₂ hU2L hU2R h2_22_00 h2_22_11 h2_12_00 h2_21_00 h2_12_01
   let a : ℂ := z2E L₂ 1 1 0 0 0 0
   let b : ℂ := z2E L₂ 1 1 0 0 0 1
   have h00_10 : z2E L₂ 1 1 0 0 1 0 = -a := by
@@ -579,7 +529,8 @@ theorem exists_multiBlockLSymbolGaugeEquiv_repS3Z2
     {L : MultiBlockLSymbols repS3Fusion repS3Z2}
     (hL : L ∈ MultiBlockCoupledPentagonLocus repS3FSymbols) :
     MultiBlockLSymbolGaugeEquiv repS3Z2LSymbol L := by
-  have hMe := z2_hMe
+  have hMe : ∀ x y : Fin 2, repS3Z2 0 x y = if x = y then 1 else 0 :=
+    fun x y ↦ by fin_cases x <;> fin_cases y <;> decide
   obtain ⟨L₀, hL₀, hEq₀, hU0L, hU0R⟩ :=
     exists_unitNormalized_multiBlockGaugeEquiv isFusionRing_repS3Fusion hMe repS3Z2_le_one
       repS3FSymbols_unit_left repS3FSymbols_unit_right hL
