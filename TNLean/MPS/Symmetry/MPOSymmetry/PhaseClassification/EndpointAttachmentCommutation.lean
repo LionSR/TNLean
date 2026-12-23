@@ -145,15 +145,22 @@ private theorem isBiorthogonalDecomposition_mixedEndpointMPO_leftTensor
     simp only [mixedEndpointMPO_physicalEquiv, Matrix.submatrix_apply, Equiv.symm_apply_apply,
       hLeft, Matrix.sum_apply, Matrix.mul_apply, leftSectorSynthesis, leftSectorAnalysis]
     rcases r with r | r <;> rcases s with s | s <;> rcases α with α | α <;> rcases β with β | β
-    · simp only [Fintype.sum_sum_type, mixedEndpointMPOLetter, Matrix.zero_apply,
-        mul_zero, Finset.sum_const_zero, add_zero]
+    · simp only [Fintype.sum_sum_type, mixedEndpointMPOLetter_inl_inl,
+        Matrix.fromBlocks_apply₁₁, Matrix.zero_apply, mul_zero, Finset.sum_const_zero, add_zero]
       have hlet := congrFun (congrFun (h₀.letter (finProdFinEquiv (r, s)))
         (finProdFinEquiv (α, i))) (finProdFinEquiv (β, j))
       rw [MPOTensor.actTensor_apply_finProdFinEquiv,
         ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type] at hlet
       simpa only [Matrix.sum_apply, Matrix.mul_apply] using hlet
     all_goals
-      simp [Fintype.sum_sum_type, mixedEndpointMPOLetter]
+      simp only [Fintype.sum_sum_type, mixedEndpointMPOLetter_inl_fst_inr,
+        mixedEndpointMPOLetter_inr_fst_inl,
+        mixedEndpointMPOLetter_inl_snd_inr, mixedEndpointMPOLetter_inr_snd_inl,
+        mixedEndpointMPOLetter_inl_inl,
+        mixedEndpointMPOLetter_inr_inl,
+        Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+        Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, mul_zero, zero_mul, Finset.sum_const_zero,
+        add_zero]
 
 private theorem isBiorthogonalDecomposition_mixedEndpointMPO_rightTensor
     (T₀ : MPOTensor (D₀ * D₀) χ₀) (T₁ : MPOTensor (D₁ * D₁) χ₁)
@@ -192,15 +199,22 @@ private theorem isBiorthogonalDecomposition_mixedEndpointMPO_rightTensor
       hRight, Matrix.sum_apply, Matrix.mul_apply, rightSectorSynthesis, rightSectorAnalysis]
     rcases r with r | r <;> rcases s with s | s <;> rcases α with α | α <;> rcases β with β | β
     case inr.inr.inr.inr =>
-      simp only [Fintype.sum_sum_type, mixedEndpointMPOLetter, Matrix.zero_apply,
-        mul_zero, Finset.sum_const_zero, zero_add]
+      simp only [Fintype.sum_sum_type, mixedEndpointMPOLetter_inr_inr,
+        Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, mul_zero, Finset.sum_const_zero, zero_add]
       have hlet := congrFun (congrFun (h₁.letter (finProdFinEquiv (r, s)))
         (finProdFinEquiv (α, i))) (finProdFinEquiv (β, j))
       rw [MPOTensor.actTensor_apply_finProdFinEquiv,
         ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type] at hlet
       simpa only [Matrix.sum_apply, Matrix.mul_apply] using hlet
     all_goals
-      simp [Fintype.sum_sum_type, mixedEndpointMPOLetter]
+      simp only [Fintype.sum_sum_type, mixedEndpointMPOLetter_inl_fst_inr,
+        mixedEndpointMPOLetter_inr_fst_inl,
+        mixedEndpointMPOLetter_inl_snd_inr, mixedEndpointMPOLetter_inr_snd_inl,
+        mixedEndpointMPOLetter_inl_inr,
+        mixedEndpointMPOLetter_inr_inr,
+        Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+        Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, mul_zero, zero_mul, Finset.sum_const_zero,
+        add_zero]
 
 /-- The common mixed MPO acts by an exact biorthogonal decomposition on the fully embedded
 original left endpoint tensor `rotatePhysical (commonPhysicalEmbeddingLeft d₁ D₁ A₀) A₀`.

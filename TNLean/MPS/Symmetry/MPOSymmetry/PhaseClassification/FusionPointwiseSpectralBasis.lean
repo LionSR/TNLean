@@ -48,6 +48,9 @@ open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 /-! ### Multiplicity-`m` mixed transfer spectrum and length-one upgrade -/
 
 section MultiplicitySpectrum
@@ -503,33 +506,9 @@ theorem tendsto_regauged_fixedBasis_matrix_entrywise
   classical
   let _ : Fintype p := Fintype.ofFinite p
   let _ : Fintype q := Fintype.ofFinite q
-  let E : p → q → p → q → (Matrix p q ℂ →L[ℂ] Matrix p q ℂ) := fun r s i j ↦
-    ({ toFun := fun X ↦ X r s • Matrix.single i j (1 : ℂ)
-       map_add' := fun X Y ↦ by simp [add_smul]
-       map_smul' := fun c X ↦ by simp } :
-      Matrix p q ℂ →ₗ[ℂ] Matrix p q ℂ).toContinuousLinearMap
-  have hclm_eq : ∀ T : Matrix p q ℂ →ₗ[ℂ] Matrix p q ℂ,
-      T.toContinuousLinearMap =
-        ∑ r : p, ∑ s : q, ∑ i : p, ∑ j : q,
-          T (Matrix.single r s (1 : ℂ)) i j • E r s i j := fun T ↦ by
-    ext X i₀ j₀
-    have hX : X = ∑ r : p, ∑ s : q, X r s • Matrix.single r s (1 : ℂ) := by
-      ext a b; simp [Matrix.sum_apply, Matrix.single_apply, ite_and]
-    conv_lhs => rw [hX]
-    simp only [LinearMap.coe_toContinuousLinearMap', map_sum, map_smul,
-      FunLike.coe_sum, FunLike.coe_smul, Finset.sum_apply, Pi.smul_apply,
-      Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, E]
-    refine Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun s _ ↦ ?_
-    simp [Matrix.single_apply, ite_and, mul_comm]
-  have hMc : Tendsto (fun k ↦ (M k).toContinuousLinearMap) atTop (𝓝 M₀.toContinuousLinearMap) := by
-    have ht : Tendsto (fun k ↦ ∑ r : p, ∑ s : q, ∑ i : p, ∑ j : q,
-        M k (Matrix.single r s (1 : ℂ)) i j • E r s i j)
-        atTop (𝓝 (∑ r : p, ∑ s : q, ∑ i : p, ∑ j : q,
-          M₀ (Matrix.single r s (1 : ℂ)) i j • E r s i j)) :=
-      tendsto_finsetSum _ fun r _ ↦ tendsto_finsetSum _ fun s _ ↦
-        tendsto_finsetSum _ fun i _ ↦ tendsto_finsetSum _ fun j _ ↦
-          (hM (Matrix.single r s (1 : ℂ)) i j).smul_const _
-    simpa only [← hclm_eq] using ht
+  have hMc : Tendsto (fun k ↦ (M k).toContinuousLinearMap) atTop (𝓝 M₀.toContinuousLinearMap) :=
+    tendsto_toContinuousLinearMap_of_forall fun X ↦
+      tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ hM X i j
   have hres := tendsto_regauged_fixedBasis_of_semisimpleEigenvalue_one
     (fun k ↦ (M k).toContinuousLinearMap) M₀.toContinuousLinearMap hMc hMult
     w₀ hM₀w₀ (fun μ ↦ (φ₀ μ).toContinuousLinearMap) hφ₀M₀ hpair w hw_li hw_fix

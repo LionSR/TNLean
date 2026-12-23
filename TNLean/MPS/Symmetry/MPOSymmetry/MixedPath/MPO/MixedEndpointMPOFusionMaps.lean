@@ -143,6 +143,70 @@ theorem mixedEndpointFusion_sandwich_apply
       Matrix.submatrix_apply, zero_mul, mul_zero, Finset.sum_const_zero,
       zero_add, add_zero]
 
+/-- `mixedEndpointFusion_sandwich_apply` for a middle factor given by its four blocks. -/
+theorem mixedEndpointFusion_fromBlocks_sandwich_apply {a₀ a₁ b₀ b₁ c₀ c₁ : ℕ}
+    (W₀ : Matrix (Fin (a₀ * b₀)) (Fin c₀) ℂ) (W₁ : Matrix (Fin (a₁ * b₁)) (Fin c₁) ℂ)
+    (A : Matrix (Fin c₀) (Fin c₀) ℂ) (B : Matrix (Fin c₀) (Fin c₁) ℂ)
+    (C : Matrix (Fin c₁) (Fin c₀) ℂ) (D : Matrix (Fin c₁) (Fin c₁) ℂ)
+    (V₀ : Matrix (Fin c₀) (Fin (a₀ * b₀)) ℂ) (V₁ : Matrix (Fin c₁) (Fin (a₁ * b₁)) ℂ)
+    (α γ : Fin a₀ ⊕ Fin a₁) (β δ : Fin b₀ ⊕ Fin b₁) :
+    (mixedEndpointFusionSynthesis W₀ W₁ * Matrix.fromBlocks A B C D *
+        mixedEndpointFusionAnalysis V₀ V₁) (α, β) (γ, δ) =
+      match α, β, γ, δ with
+      | .inl α, .inl β, .inl γ, .inl δ =>
+          (W₀ * A * V₀) (finProdFinEquiv (α, β)) (finProdFinEquiv (γ, δ))
+      | .inl α, .inl β, .inr γ, .inr δ =>
+          (W₀ * B * V₁) (finProdFinEquiv (α, β)) (finProdFinEquiv (γ, δ))
+      | .inr α, .inr β, .inl γ, .inl δ =>
+          (W₁ * C * V₀) (finProdFinEquiv (α, β)) (finProdFinEquiv (γ, δ))
+      | .inr α, .inr β, .inr γ, .inr δ =>
+          (W₁ * D * V₁) (finProdFinEquiv (α, β)) (finProdFinEquiv (γ, δ))
+      | _, _, _, _ => 0 := by
+  rw [mixedEndpointFusion_sandwich_apply]
+  rcases α with α | α <;> rcases β with β | β <;> rcases γ with γ | γ <;> rcases δ with δ | δ <;>
+    rfl
+
+/-- A matrix unit in the upper right corner, as a block matrix. -/
+theorem single_inl_inr {l m n o : Type*} [DecidableEq l] [DecidableEq m] [DecidableEq n]
+    [DecidableEq o] (i : l) (j : o) :
+    Matrix.single (.inl i : l ⊕ m) (.inr j : n ⊕ o) (1 : ℂ) =
+      Matrix.fromBlocks 0 (Matrix.single i j 1) 0 0 := by
+  ext (a | a) (b | b) <;> simp [Matrix.single_apply]
+
+/-- A matrix unit in the lower left corner, as a block matrix. -/
+theorem single_inr_inl {l m n o : Type*} [DecidableEq l] [DecidableEq m] [DecidableEq n]
+    [DecidableEq o] (i : m) (j : n) :
+    Matrix.single (.inr i : l ⊕ m) (.inl j : n ⊕ o) (1 : ℂ) =
+      Matrix.fromBlocks 0 0 (Matrix.single i j 1) 0 := by
+  ext (a | a) (b | b) <;> simp [Matrix.single_apply]
+
+/-- Sandwiching a matrix unit gives the product of a column and a row entry. -/
+theorem mul_single_one_mul_apply {l m n o : Type*} [Fintype m] [Fintype n]
+    [DecidableEq m] [DecidableEq n] (W : Matrix l m ℂ) (V : Matrix n o ℂ)
+    (r : m) (s : n) (a : l) (b : o) :
+    (W * Matrix.single r s (1 : ℂ) * V) a b = W a r * V s b := by
+  rw [Matrix.mul_assoc, Matrix.mul_apply, Finset.sum_eq_single r]
+  · rw [Matrix.single_mul_apply_same, one_mul]
+  · intro k _ hk
+    rw [Matrix.single_mul_apply_of_ne _ _ _ _ _ hk, mul_zero]
+  · exact fun h ↦ (h (Finset.mem_univ _)).elim
+
+/-- Entries of a triple product, summed over both inner indices. -/
+theorem mul_mul_apply_eq_sum_sum {l m n o : Type*} [Fintype m] [Fintype n]
+    (W : Matrix l m ℂ) (X : Matrix m n ℂ) (V : Matrix n o ℂ) (a : l) (b : o) :
+    (W * X * V) a b = ∑ ξ, ∑ η, W a ξ * X ξ η * V η b := by
+  simp only [Matrix.mul_apply, Finset.sum_mul]
+  exact Finset.sum_comm
+
+/-- A double sum against the entry of a matrix unit selects one term. -/
+theorem sum_sum_mul_single_apply {m n : Type*} [Fintype m] [Fintype n]
+    [DecidableEq m] [DecidableEq n] (g : m → n → ℂ) (i : m) (j : n) :
+    ∑ k, ∑ l, g k l * Matrix.single k l (1 : ℂ) i j = g i j := by
+  rw [Fintype.sum_eq_single i fun k hk ↦ Finset.sum_eq_zero fun l _ ↦ by
+      rw [Matrix.single_apply_of_row_ne hk, mul_zero],
+    Fintype.sum_eq_single j fun l hl ↦ by rw [Matrix.single_apply_of_col_ne _ _ hl, mul_zero],
+    Matrix.single_apply_same, mul_one]
+
 /-- Standard finite-coordinate fusion sandwiches are the relabelled
 sandwiches on direct sums. Source: GLM23, mixed fusion tensors,
 lines 1667–1685. -/

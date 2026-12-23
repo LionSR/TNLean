@@ -248,6 +248,12 @@ def mixedEndpointEdgeSectorProjection (D₀ D₁ : ℕ) (k : MixedEndpointEdgePo
     | .last => mixedEndpointRowSector D₀ D₁ 0
     | .interior => mixedEndpointRowSector D₀ D₁ 0 * mixedEndpointColumnSector D₀ D₁ 1)
 
+private theorem bondInterpolationWeight_zero_eq_ite (a : Fin D₀ ⊕ Fin D₁)
+    [Decidable (∃ a₀, a = Sum.inl a₀)] :
+    bondInterpolationWeight D₀ D₁ 0 (finSumFinEquiv a) =
+      if ∃ a₀, a = Sum.inl a₀ then 1 else 0 := by
+  rcases a with a | a <;> simp [bondInterpolationWeight]
+
 /-- The inclusion range projection is the displayed product of actual
 local sector projections. Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
 theorem mixedEndpointEdgeLinearIsometry_comp_adjoint (k : MixedEndpointEdgePosition) :
@@ -271,11 +277,12 @@ theorem mixedEndpointEdgeLinearIsometry_comp_adjoint (k : MixedEndpointEdgePosit
   have hmem := mem_range_mixedEndpointEdgePhysicalCfg_iff k a b c e
   change (![mixedEndpointPhysicalIndex a b, mixedEndpointPhysicalIndex c e] ∈
     Set.range (mixedEndpointEdgeConfigEmbedding D₀ D₁ k)) ↔ _ at hmem
-  simp only [hmem]
-  cases k <;> cases a <;> cases b <;> cases c <;> cases e <;>
-    simp [mixedEndpointEdgeSectorProjection, mul_apply_eq_comp,
+  cases k <;> dsimp only at hmem <;> simp only [hmem] <;>
+    simp only [mixedEndpointEdgeSectorProjection, mul_apply_eq_comp,
       mixedEndpointRowSector_apply, mixedEndpointColumnSector_apply,
-      mixedEndpointPhysicalIndex, bondInterpolationWeight]
+      mixedEndpointPhysicalIndex, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Equiv.symm_apply_apply, bondInterpolationWeight_zero_eq_ite, ite_and, ite_mul, one_mul,
+      zero_mul]
 
 /-- Every smaller-edge range projection commutes with the actual extended
 interaction. This is derived from the individual local sector symmetries.

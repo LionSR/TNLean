@@ -40,13 +40,13 @@ private theorem mixed_probe_letters (t : ℝ) :
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     rw [mixedEndpointInterpolation_eq_smul] <;> ext i j <;>
     fin_cases i <;> fin_cases j <;>
-    norm_num [bondInterpolationWeight, mixedEndpointBase, mixedEndpointLetter,
+    first
+    | exact (mul_zero _).trans (mul_zero _).symm
+    | norm_num [bondInterpolationWeight, mixedEndpointBase, mixedEndpointLetter,
       endpoint, scalarEndpoint, endpointCoefficients, Matrix.reindex_apply, Matrix.submatrix_apply,
       Matrix.fromBlocks, Matrix.single_apply, finProdFinEquiv, finSumFinEquiv, Fin.divNat,
       Fin.modNat, Fin.addCases, Matrix.one_apply]
 
-set_option maxHeartbeats 800000 in
--- Four physical columns have nine entries, each with four virtual matrix coefficients.
 private theorem adjoint_probe_columns (j : Fin 9) :
     physicalAdjointTensor mixedMPO (0, j) =
       (if j = 0 then Matrix.single 0 0 1 else 0) ∧
@@ -58,7 +58,9 @@ private theorem adjoint_probe_columns (j : Fin 9) :
       (if j = 8 then Matrix.single 1 1 1 else 0) := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> ext α β <;>
     fin_cases j <;> fin_cases α <;> fin_cases β <;>
-    norm_num [physicalAdjointTensor, mixedMPO, mixedEndpointMPO, mixedEndpointMPOLetter,
+    first
+    | exact star_zero ℂ
+    | norm_num [physicalAdjointTensor, mixedMPO, mixedEndpointMPO, mixedEndpointMPOLetter,
       mixedEndpointPhysicalEquiv, endpointMPO, scalarMPO, physicalInvolution, virtualInvolution,
       Matrix.single_apply, Matrix.diagonal_apply, finSumFinEquiv, finProdFinEquiv, Fin.addCases,
       Fin.divNat, Fin.modNat, Matrix.one_apply, Fin.sum_univ_one]
@@ -81,12 +83,21 @@ private theorem acted_probe_letters (t : ℝ) :
   have col2 := fun j ↦ (adjoint_probe_columns j).2.1
   have col6 := fun j ↦ (adjoint_probe_columns j).2.2.1
   have col8 := fun j ↦ (adjoint_probe_columns j).2.2.2
+  have hsub (a b : Fin 2) (i j : Fin 3) (c d : ℂ) :
+      (Matrix.kroneckerMap (· * ·) (Matrix.single a b c) (Matrix.single i j d)).submatrix
+        finProdFinEquiv.symm finProdFinEquiv.symm =
+      Matrix.single (finProdFinEquiv (a, i)) (finProdFinEquiv (b, j)) (c * d) := by
+    rw [Matrix.kroneckerMap_single_single _ _ _ _ _ (fun _ ↦ zero_mul _) (fun _ ↦ mul_zero _),
+      Matrix.submatrix_single_equiv]
+    rfl
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     simp only [adjointTensor, actTensor_apply, col0, col2, col6, col8, Fin.sum_univ_succ] <;>
-    norm_num [Matrix.zero_kronecker, h0, h2, h5, h6, h7, h8] <;>
-    ext i j <;> fin_cases i <;> fin_cases j <;>
-    norm_num [topLeftLetter, Matrix.single_apply, Matrix.kroneckerMap_apply,
-      finProdFinEquiv, Fin.divNat, Fin.modNat, Matrix.submatrix_apply] <;> ring
+    norm_num [Matrix.zero_kronecker, h0, h2, h5, h6, h7, h8, Matrix.submatrix_add, hsub]
+  · ext i j
+    fin_cases i <;> fin_cases j <;> first | exact zero_mul _ | exact one_mul _
+  · rw [mul_comm (t : ℂ) 3, mul_comm (t : ℂ) 4]; rfl
+  · rw [mul_comm _ (3 : ℂ), mul_comm _ (2 : ℂ)]; rfl
+  · rfl
 
 private theorem raw_probe_product (t : ℝ) :
     Kraus.evalWord (Aₘ t) [6, 0, 2] =

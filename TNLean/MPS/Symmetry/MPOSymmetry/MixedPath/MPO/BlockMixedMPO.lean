@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOAction
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
 
 /-!
 # The block-injective mixed path and the action of its common MPO
@@ -60,6 +61,9 @@ open scoped Matrix BigOperators Kronecker
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 section Sector
 
 variable {D₀ D₁ E₀ E₁ F₀ F₁ χ₀ χ₁ m : ℕ}
@@ -114,6 +118,152 @@ noncomputable def blockMixedMPOLetter
       T₁ (finProdFinEquiv (r, s)) (finProdFinEquiv (k, l)) α β
   | _, _, _, _, _, _ => 0
 
+/-! ### The letters side by side
+
+Unfolding the letters on a goal with several of them is slow; these lemmas give each letter once
+as a block matrix. -/
+
+section LetterSides
+
+variable (T₀ : Fin (E₀ * E₀) → Fin (D₀ * D₀) → Matrix (Fin χ₀) (Fin χ₀) ℂ)
+  (T₁ : Fin (E₁ * E₁) → Fin (D₁ * D₁) → Matrix (Fin χ₁) (Fin χ₁) ℂ)
+  (V₀ : Fin m → Matrix (Fin E₀) (Fin (χ₀ * D₀)) ℂ)
+  (V₁ : Fin m → Matrix (Fin E₁) (Fin (χ₁ * D₁)) ℂ)
+  (W₀ : Fin m → Matrix (Fin (χ₀ * D₀)) (Fin E₀) ℂ)
+  (W₁ : Fin m → Matrix (Fin (χ₁ * D₁)) (Fin E₁) ℂ)
+
+/-- A letter vanishes unless both registers keep their endpoint side. -/
+theorem blockMixedMPOLetter_eq_zero
+    (r s : Fin E₀ ⊕ Fin E₁) (k l : Fin D₀ ⊕ Fin D₁)
+    (h : ¬(r.isLeft = k.isLeft ∧ s.isLeft = l.isLeft)) :
+    blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ r s k l = 0 := by
+  ext (α | α) (β | β) <;> rcases r with r | r <;> rcases s with s | s <;>
+    rcases k with k | k <;> rcases l with l | l <;>
+    first | rfl | exact (h ⟨rfl, rfl⟩).elim
+
+theorem blockMixedMPOLetter_inl_inl
+    (r : Fin E₀) (s : Fin E₀) (k : Fin D₀) (l : Fin D₀) :
+    blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inl s) (.inl k) (.inl l) =
+      Matrix.fromBlocks (T₀ (finProdFinEquiv (r, s)) (finProdFinEquiv (k, l))) 0 0 0 := by
+  ext (α | α) (β | β) <;> rfl
+
+theorem blockMixedMPOLetter_inl_inr
+    (r : Fin E₀) (s : Fin E₁) (k : Fin D₀) (l : Fin D₁) :
+    blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inr s) (.inl k) (.inr l) =
+      Matrix.fromBlocks 0 (Matrix.of fun α β ↦ ∑ μ,
+        W₀ μ (finProdFinEquiv (α, k)) r * V₁ μ s (finProdFinEquiv (β, l))) 0 0 := by
+  ext (α | α) (β | β) <;> rfl
+
+theorem blockMixedMPOLetter_inr_inl
+    (r : Fin E₁) (s : Fin E₀) (k : Fin D₁) (l : Fin D₀) :
+    blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inl s) (.inr k) (.inl l) =
+      Matrix.fromBlocks 0 0 (Matrix.of fun α β ↦ ∑ μ,
+        W₁ μ (finProdFinEquiv (α, k)) r * V₀ μ s (finProdFinEquiv (β, l))) 0 := by
+  ext (α | α) (β | β) <;> rfl
+
+theorem blockMixedMPOLetter_inr_inr
+    (r : Fin E₁) (s : Fin E₁) (k : Fin D₁) (l : Fin D₁) :
+    blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inr s) (.inr k) (.inr l) =
+      Matrix.fromBlocks 0 0 0 (T₁ (finProdFinEquiv (r, s)) (finProdFinEquiv (k, l))) := by
+  ext (α | α) (β | β) <;> rfl
+
+/-- Only the matching pair of sides contributes to a sum over the input registers. -/
+theorem sum_blockMixedMPOLetter_inl_inl_mul
+    (r : Fin E₀) (s : Fin E₀) (α β : Fin χ₀ ⊕ Fin χ₁)
+    (g : Fin D₀ ⊕ Fin D₁ → Fin D₀ ⊕ Fin D₁ → ℂ) :
+    ∑ k, ∑ l, blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inl s) k l α β * g k l =
+      ∑ k, ∑ l, blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inl s)
+        (.inl k) (.inl l) α β * g (.inl k) (.inl l) := by
+  have h0 (k l) (h : ¬(((.inl r : Fin E₀ ⊕ Fin E₁).isLeft = k.isLeft) ∧
+      ((.inl s : Fin E₀ ⊕ Fin E₁).isLeft = l.isLeft))) :
+      blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inl s) k l α β * g k l = 0 := by
+    rw [blockMixedMPOLetter_eq_zero T₀ T₁ V₀ V₁ W₀ W₁ _ _ _ _ h, Matrix.zero_apply, zero_mul]
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun l _ ↦
+    h0 (.inr k) l (by simp), add_zero]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun l _ ↦ h0 (.inl k) (.inr l) (by simp),
+    add_zero]
+
+/-- Only the matching pair of sides contributes to a sum over the input registers. -/
+theorem sum_blockMixedMPOLetter_inl_inr_mul
+    (r : Fin E₀) (s : Fin E₁) (α β : Fin χ₀ ⊕ Fin χ₁)
+    (g : Fin D₀ ⊕ Fin D₁ → Fin D₀ ⊕ Fin D₁ → ℂ) :
+    ∑ k, ∑ l, blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inr s) k l α β * g k l =
+      ∑ k, ∑ l, blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inr s)
+        (.inl k) (.inr l) α β * g (.inl k) (.inr l) := by
+  have h0 (k l) (h : ¬(((.inl r : Fin E₀ ⊕ Fin E₁).isLeft = k.isLeft) ∧
+      ((.inr s : Fin E₀ ⊕ Fin E₁).isLeft = l.isLeft))) :
+      blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inl r) (.inr s) k l α β * g k l = 0 := by
+    rw [blockMixedMPOLetter_eq_zero T₀ T₁ V₀ V₁ W₀ W₁ _ _ _ _ h, Matrix.zero_apply, zero_mul]
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun l _ ↦
+    h0 (.inr k) l (by simp), add_zero]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun l _ ↦ h0 (.inl k) (.inl l) (by simp),
+    zero_add]
+
+/-- Only the matching pair of sides contributes to a sum over the input registers. -/
+theorem sum_blockMixedMPOLetter_inr_inl_mul
+    (r : Fin E₁) (s : Fin E₀) (α β : Fin χ₀ ⊕ Fin χ₁)
+    (g : Fin D₀ ⊕ Fin D₁ → Fin D₀ ⊕ Fin D₁ → ℂ) :
+    ∑ k, ∑ l, blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inl s) k l α β * g k l =
+      ∑ k, ∑ l, blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inl s)
+        (.inr k) (.inl l) α β * g (.inr k) (.inl l) := by
+  have h0 (k l) (h : ¬(((.inr r : Fin E₀ ⊕ Fin E₁).isLeft = k.isLeft) ∧
+      ((.inl s : Fin E₀ ⊕ Fin E₁).isLeft = l.isLeft))) :
+      blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inl s) k l α β * g k l = 0 := by
+    rw [blockMixedMPOLetter_eq_zero T₀ T₁ V₀ V₁ W₀ W₁ _ _ _ _ h, Matrix.zero_apply, zero_mul]
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun l _ ↦
+    h0 (.inl k) l (by simp), zero_add]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun l _ ↦ h0 (.inr k) (.inr l) (by simp),
+    add_zero]
+
+/-- Only the matching pair of sides contributes to a sum over the input registers. -/
+theorem sum_blockMixedMPOLetter_inr_inr_mul
+    (r : Fin E₁) (s : Fin E₁) (α β : Fin χ₀ ⊕ Fin χ₁)
+    (g : Fin D₀ ⊕ Fin D₁ → Fin D₀ ⊕ Fin D₁ → ℂ) :
+    ∑ k, ∑ l, blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inr s) k l α β * g k l =
+      ∑ k, ∑ l, blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inr s)
+        (.inr k) (.inr l) α β * g (.inr k) (.inr l) := by
+  have h0 (k l) (h : ¬(((.inr r : Fin E₀ ⊕ Fin E₁).isLeft = k.isLeft) ∧
+      ((.inr s : Fin E₀ ⊕ Fin E₁).isLeft = l.isLeft))) :
+      blockMixedMPOLetter T₀ T₁ V₀ V₁ W₀ W₁ (.inr r) (.inr s) k l α β * g k l = 0 := by
+    rw [blockMixedMPOLetter_eq_zero T₀ T₁ V₀ V₁ W₀ W₁ _ _ _ _ h, Matrix.zero_apply, zero_mul]
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun l _ ↦
+    h0 (.inl k) l (by simp), zero_add]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  rw [Fintype.sum_sum_type, Finset.sum_eq_zero fun l _ ↦ h0 (.inr k) (.inl l) (by simp),
+    zero_add]
+
+end LetterSides
+
+/-- Entries of a block synthesis--analysis sandwich: only matching virtual sectors contribute. -/
+theorem blockMixedSynthesis_mul_fromBlocks_mul_analysis_apply
+    (W₀ : Matrix (Fin (χ₀ * D₀)) (Fin E₀) ℂ) (W₁ : Matrix (Fin (χ₁ * D₁)) (Fin E₁) ℂ)
+    (A : Matrix (Fin E₀) (Fin E₀) ℂ) (B : Matrix (Fin E₀) (Fin E₁) ℂ)
+    (C : Matrix (Fin E₁) (Fin E₀) ℂ) (D : Matrix (Fin E₁) (Fin E₁) ℂ)
+    (V₀ : Matrix (Fin E₀) (Fin (χ₀ * D₀)) ℂ) (V₁ : Matrix (Fin E₁) (Fin (χ₁ * D₁)) ℂ)
+    (α β : Fin χ₀ ⊕ Fin χ₁) (i j : Fin D₀ ⊕ Fin D₁) :
+    (blockMixedSynthesis W₀ W₁ * Matrix.fromBlocks A B C D * blockMixedAnalysis V₀ V₁)
+        (α, i) (β, j) =
+      match α, i, β, j with
+      | .inl α, .inl i, .inl β, .inl j =>
+          (W₀ * A * V₀) (finProdFinEquiv (α, i)) (finProdFinEquiv (β, j))
+      | .inl α, .inl i, .inr β, .inr j =>
+          (W₀ * B * V₁) (finProdFinEquiv (α, i)) (finProdFinEquiv (β, j))
+      | .inr α, .inr i, .inl β, .inl j =>
+          (W₁ * C * V₀) (finProdFinEquiv (α, i)) (finProdFinEquiv (β, j))
+      | .inr α, .inr i, .inr β, .inr j =>
+          (W₁ * D * V₁) (finProdFinEquiv (α, i)) (finProdFinEquiv (β, j))
+      | _, _, _, _ => 0 := by
+  have hW : blockMixedSynthesis W₀ W₁ = mixedEndpointFusionSynthesis W₀ W₁ := by
+    ext ⟨α | α, i | i⟩ (r | r) <;> rfl
+  have hV : blockMixedAnalysis V₀ V₁ = mixedEndpointFusionAnalysis V₀ V₁ := by
+    ext (r | r) ⟨α | α, i | i⟩ <;> rfl
+  rw [hW, hV, mixedEndpointFusion_sandwich_apply]
+  rcases α with α | α <;> rcases i with i | i <;> rcases β with β | β <;> rcases j with j | j <;>
+    rfl
+
 /-- The block analysis-synthesis product is the direct sum of the endpoint
 products; the unmatched acted sectors contribute zero. -/
 theorem blockMixedAnalysis_mul_synthesis
@@ -138,8 +288,6 @@ theorem blockMixedAnalysis_mul_synthesis
     simpa only [Fintype.sum_prod_type] using
       (finProdFinEquiv.sum_comp (fun k => V₁ i k * W₁ k j))
 
-set_option maxHeartbeats 800000 in
--- The six independent sector indices give 64 finite cases in this coordinate identity.
 /-- Entrywise reconstruction of one block sector of the unweighted action.
 The input block has dimensions `D₀`, `D₁` and the output block `E₀`, `E₁`.
 The hypotheses are the corresponding sectors of the endpoint action
@@ -173,20 +321,18 @@ theorem blockMixedMPOLetter_action
         mixedEndpointLetter B₀ B₁ r s * blockMixedAnalysis (V₀ μ) (V₁ μ))
           (α, i) (β, j) := by
   classical
-  -- Expand the products and sums once, before duplicating the goal across the sector cases.
-  simp only [Matrix.mul_apply, Fintype.sum_sum_type]
-  cases r <;> cases s <;> cases i <;> cases j <;> cases α <;> cases β <;>
-    simp only [blockMixedMPOLetter, mixedEndpointLetter,
-      blockMixedSynthesis, blockMixedAnalysis, Matrix.fromBlocks_apply₁₁,
-      Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
-      Matrix.single_apply, ite_and, mul_ite, ite_mul,
-      Finset.sum_mul, Matrix.zero_apply, zero_mul, mul_zero, Finset.sum_const_zero,
-      zero_add, add_zero, Sum.inl.injEq, Sum.inr.injEq, Sum.inl_ne_inr,
-      Sum.inr_ne_inl, and_false, false_and, ite_false, ite_true,
-      Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.sum_ite_irrel,
-      Finset.mem_univ, mul_one]
-  · simpa [Matrix.mul_apply, Finset.sum_mul] using h₀ _ _ _ _ _ _
-  · simpa [Matrix.mul_apply, Finset.sum_mul] using h₁ _ _ _ _ _ _
+  rcases r with r | r <;> rcases s with s | s <;>
+    simp only [sum_blockMixedMPOLetter_inl_inl_mul, sum_blockMixedMPOLetter_inl_inr_mul,
+      sum_blockMixedMPOLetter_inr_inl_mul, sum_blockMixedMPOLetter_inr_inr_mul,
+      blockMixedMPOLetter_inl_inl, blockMixedMPOLetter_inl_inr, blockMixedMPOLetter_inr_inl,
+      blockMixedMPOLetter_inr_inr, mixedEndpointLetter, single_inl_inr, single_inr_inl,
+      blockMixedSynthesis_mul_fromBlocks_mul_analysis_apply] <;>
+    rcases α with α | α <;> rcases i with i | i <;> rcases β with β | β <;>
+    rcases j with j | j <;>
+    simp only [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+      Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.mul_zero, Matrix.zero_mul, zero_mul,
+      mul_zero, Finset.sum_const_zero, Matrix.of_apply, sum_sum_mul_single_apply,
+      mul_single_one_mul_apply, h₀, h₁]
 
 /-- The block analysis map in standard finite coordinates. -/
 def blockMixedMPOAnalysis

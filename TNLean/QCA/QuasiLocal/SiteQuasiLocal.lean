@@ -66,6 +66,53 @@ instance instDirectedSystemLocalAlgebra (X : V → Type*) [∀ v, Fintype (X v)]
 abbrev AlgebraicLocalAlgebra (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] :=
   DirectLimit (LocalAlgebra X) (localAlgebraMap X)
 
+/-! The ring, star and `ℂ`-algebra structures of the direct limit are recorded once under short
+names, so that later statements do not carry the directed system inside every instance. -/
+
+section Instances
+
+variable (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
+
+noncomputable instance instRingAlgebraicLocalAlgebra : Ring (AlgebraicLocalAlgebra X) :=
+  DirectLimit.instRingOfRingHomClass
+
+noncomputable instance instSemiringAlgebraicLocalAlgebra : Semiring (AlgebraicLocalAlgebra X) :=
+  (instRingAlgebraicLocalAlgebra X).toSemiring
+
+noncomputable instance instAlgebraAlgebraicLocalAlgebra : Algebra ℂ (AlgebraicLocalAlgebra X) :=
+  inferInstance
+
+noncomputable instance instStarRingAlgebraicLocalAlgebra : StarRing (AlgebraicLocalAlgebra X) :=
+  inferInstance
+
+instance instStarModuleAlgebraicLocalAlgebra : StarModule ℂ (AlgebraicLocalAlgebra X) :=
+  inferInstance
+
+noncomputable instance instNonUnitalNonAssocSemiringAlgebraicLocalAlgebra :
+    NonUnitalNonAssocSemiring (AlgebraicLocalAlgebra X) :=
+  (instSemiringAlgebraicLocalAlgebra X).toNonUnitalSemiring.toNonUnitalNonAssocSemiring
+
+noncomputable instance instAddCommMonoidAlgebraicLocalAlgebra :
+    AddCommMonoid (AlgebraicLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringAlgebraicLocalAlgebra X).toAddCommMonoid
+
+noncomputable instance instModuleAlgebraicLocalAlgebra : Module ℂ (AlgebraicLocalAlgebra X) :=
+  (instAlgebraAlgebraicLocalAlgebra X).toModule
+
+noncomputable instance instAddAlgebraicLocalAlgebra : Add (AlgebraicLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringAlgebraicLocalAlgebra X).toAdd
+
+noncomputable instance instMulAlgebraicLocalAlgebra : Mul (AlgebraicLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringAlgebraicLocalAlgebra X).toMul
+
+noncomputable instance instSMulAlgebraicLocalAlgebra : SMul ℂ (AlgebraicLocalAlgebra X) :=
+  (instAlgebraAlgebraicLocalAlgebra X).toSMul
+
+noncomputable instance instStarAlgebraicLocalAlgebra : Star (AlgebraicLocalAlgebra X) :=
+  (instStarRingAlgebraicLocalAlgebra X).toStar
+
+end Instances
+
 /-- The canonical inclusion of a finite-region local algebra into `AlgebraicLocalAlgebra X`. -/
 noncomputable def localObservable (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
     (Λ : Finset V) : LocalAlgebra X Λ →⋆ₐ[ℂ] AlgebraicLocalAlgebra X where
@@ -250,6 +297,7 @@ noncomputable instance instNormedAddCommGroupAlgebraicLocalAlgebra (X : V → Ty
 noncomputable instance instNormedRingAlgebraicLocalAlgebra (X : V → Type*)
     [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] [∀ v, Nonempty (X v)] :
     NormedRing (AlgebraicLocalAlgebra X) where
+  toRing := instRingAlgebraicLocalAlgebra X
   dist_eq _ _ := rfl
   norm_mul_le A B := by
     induction A, B using DirectLimit.induction₂ with
@@ -292,6 +340,55 @@ variable {V : Type*} [DecidableEq V]
 abbrev QuasiLocalAlgebra (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)]
     [∀ v, Nonempty (X v)] :=
   UniformSpace.Completion (AlgebraicLocalAlgebra X)
+
+/-! As for the direct limit, the C⋆-algebra structure of the completion is recorded once under
+short names. -/
+
+section Instances
+
+variable (X : V → Type*) [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] [∀ v, Nonempty (X v)]
+
+noncomputable instance instCStarAlgebraQuasiLocalAlgebra : CStarAlgebra (QuasiLocalAlgebra X) :=
+  UniformSpace.Completion.instCStarAlgebra
+
+noncomputable instance instRingQuasiLocalAlgebra : Ring (QuasiLocalAlgebra X) :=
+  UniformSpace.Completion.ring
+
+noncomputable instance instSemiringQuasiLocalAlgebra : Semiring (QuasiLocalAlgebra X) :=
+  (instRingQuasiLocalAlgebra X).toSemiring
+
+noncomputable instance instAlgebraQuasiLocalAlgebra : Algebra ℂ (QuasiLocalAlgebra X) :=
+  UniformSpace.Completion.algebra (AlgebraicLocalAlgebra X) ℂ
+
+noncomputable instance instStarRingQuasiLocalAlgebra : StarRing (QuasiLocalAlgebra X) :=
+  UniformSpace.Completion.instStarRing
+
+instance instStarModuleQuasiLocalAlgebra : StarModule ℂ (QuasiLocalAlgebra X) :=
+  inferInstance
+
+noncomputable instance instNonUnitalNonAssocSemiringQuasiLocalAlgebra :
+    NonUnitalNonAssocSemiring (QuasiLocalAlgebra X) :=
+  (instSemiringQuasiLocalAlgebra X).toNonUnitalSemiring.toNonUnitalNonAssocSemiring
+
+noncomputable instance instAddCommMonoidQuasiLocalAlgebra : AddCommMonoid (QuasiLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringQuasiLocalAlgebra X).toAddCommMonoid
+
+noncomputable instance instModuleQuasiLocalAlgebra : Module ℂ (QuasiLocalAlgebra X) :=
+  (instAlgebraQuasiLocalAlgebra X).toModule
+
+noncomputable instance instAddQuasiLocalAlgebra : Add (QuasiLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringQuasiLocalAlgebra X).toAdd
+
+noncomputable instance instMulQuasiLocalAlgebra : Mul (QuasiLocalAlgebra X) :=
+  (instNonUnitalNonAssocSemiringQuasiLocalAlgebra X).toMul
+
+noncomputable instance instSMulQuasiLocalAlgebra : SMul ℂ (QuasiLocalAlgebra X) :=
+  (instAlgebraQuasiLocalAlgebra X).toSMul
+
+noncomputable instance instStarQuasiLocalAlgebra : Star (QuasiLocalAlgebra X) :=
+  (instStarRingQuasiLocalAlgebra X).toStar
+
+end Instances
 
 /-- Dense canonical embedding `AlgebraicLocalAlgebra X →⋆ₐ[ℂ] QuasiLocalAlgebra X`. -/
 noncomputable def algebraicToQuasiLocal (X : V → Type*) [∀ v, Fintype (X v)]

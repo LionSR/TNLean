@@ -419,8 +419,7 @@ theorem jointChainCompressedEdgeMatrix_first_eq
     simp only [jointChainCompressedEdgeMatrix, hM, Matrix.conjTranspose_submatrix]
     exact submatrix_id_mul_mid_mul_submatrix Jᴴ (jointMixedEndpointParentInteraction A₀ A₁ 0) J f f
   rw [hcomp]
-  congr 1
-  apply Matrix.toEuclideanLin.injective
+  refine congrArg (Matrix.reindex f.symm f.symm) (Matrix.toEuclideanLin.injective ?_)
   rw [LinearEquiv.apply_symm_apply]
   exact jointMixedFirstEdge_compression_eq_supportProj A₀ A₁ h₀ h₁
 
@@ -453,8 +452,7 @@ theorem jointChainCompressedEdgeMatrix_last_eq
     simp only [jointChainCompressedEdgeMatrix, hM, Matrix.conjTranspose_submatrix]
     exact submatrix_id_mul_mid_mul_submatrix Jᴴ (jointMixedEndpointParentInteraction A₀ A₁ 0) J f f
   rw [hcomp]
-  congr 1
-  apply Matrix.toEuclideanLin.injective
+  refine congrArg (Matrix.reindex f.symm f.symm) (Matrix.toEuclideanLin.injective ?_)
   rw [LinearEquiv.apply_symm_apply]
   exact jointMixedLastEdge_compression_eq_supportProj A₀ A₁ h₀ h₁
 

@@ -58,6 +58,9 @@ noncomputable section
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 section BondOneProperties
 
 private theorem fin1_eq_zero (x : Fin 1) : x = 0 := Fin.ext (by omega)
@@ -512,10 +515,10 @@ theorem nonunitaryZ2FamilyMPO_fusion_and_action :
       (actTensor (nonunitaryZ2FamilyMPO a) (projectorState x))
       (fun q : (_ : Fin 1) × Fin 1 ↦ projectorState q.1) (fun _ ↦ 1) (fun _ ↦ 1)) := by
   refine ⟨⟨?_, ?_, fun _ ↦ rfl, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩
-  · intro a b c f; fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases f <;> decide
-  · intro a b; fin_cases a <;> fin_cases b <;> decide
-  · intro a b; fin_cases a <;> fin_cases b <;> decide
-  · intro a b c; fin_cases a <;> fin_cases b <;> fin_cases c <;> decide
+  · decide
+  · unfold MPOTensor.IsFusionUnit; decide
+  · decide
+  · decide
   · intro a
     exact isNormal_bondOne_of_eq_one (0, 0) (by fin_cases a <;> simp [nonunitaryZ2FamilyMPO])
   · intro a b hab _ ⟨X, ζ, _, hζ⟩

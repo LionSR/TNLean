@@ -252,7 +252,7 @@ section RepS3SingleOrbit
 private def i0 : Fin (repS3M 0) := ⟨0, by decide⟩
 private def i2 : Fin (repS3M 2) := ⟨0, by decide⟩
 private def i1 (x : Fin 2) : Fin (repS3M 1) := ⟨x.val, x.isLt⟩
-private abbrev f0 (a b c : Fin 3) (h : 0 < repS3Fusion a b c := by decide) :
+private abbrev f0 (a b c : Fin 3) (h : 0 < repS3Fusion a b c := by exact Nat.one_pos) :
     Fin (repS3Fusion a b c) := ⟨0, h⟩
 private abbrev gM {n : ℕ} (g : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ := g.val
 private abbrev gI {n : ℕ} (g : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ := (g⁻¹ : GL (Fin n) ℂ).val
@@ -833,13 +833,17 @@ theorem exists_singleBlockLSymbolGaugeEquiv_repS3Canonical
         · rw [hd 1 1 1 i j k μ, repS3_fusion_fin_eq (by decide) μ]
           change diagScale d₀ d₁ 1 i * diagScale d₀ d₁ 1 j * (diagScale d₀ d₁ 1 k)⁻¹ *
             repS3T L₃ k i j = (repS3CanInt 1 1 i.val j.val 1 k.val : ℂ)
+          have h000 := hT_zero 0 0 0 (by decide) (by decide)
+          have h001 := hT_zero 0 0 1 (by decide) (by decide)
+          have h101 := hT_zero 1 0 1 (by decide) (by decide)
+          have h010 := hT_zero 0 1 0 (by decide) (by decide)
+          have h110 := hT_zero 1 1 0 (by decide) (by decide)
+          have h111 := hT_zero 1 1 1 (by decide) (by decide)
+          have ht₁ : repS3T L₃ 1 0 0 = t₁ := rfl; have ht₀ : repS3T L₃ 0 1 1 = t₀ := rfl
           rcases fin2_eq i with rfl | rfl <;> rcases fin2_eq j with rfl | rfl <;>
             rcases fin2_eq k with rfl | rfl <;>
-            simp only [hds10, hds11, hT_zero 0 0 0 (by decide) (by decide),
-              hT_zero 0 0 1 (by decide) (by decide), hT_zero 1 0 1 (by decide) (by decide),
-              hT_zero 0 1 0 (by decide) (by decide), hT_zero 1 1 0 (by decide) (by decide),
-              hT_zero 1 1 1 (by decide) (by decide), show repS3T L₃ 1 0 0 = t₁ from rfl,
-              show repS3T L₃ 0 1 1 = t₀ from rfl, hd001, hd110, mul_zero, repS3CanInt,
+            simp only [hds10, hds11, h000, h001, h101, h010, h110, h111, ht₁, ht₀, hd001, hd110,
+              mul_zero, repS3CanInt,
               Fin.val_zero, Fin.val_one, Int.cast_zero, Int.cast_one]
         · rw [hd 1 1 2 i j k μ, eq_i2 k, repS3_fusion_fin_eq (by decide) μ]
           change diagScale d₀ d₁ 1 i * diagScale d₀ d₁ 1 j * (diagScale d₀ d₁ 2 i2)⁻¹ *
