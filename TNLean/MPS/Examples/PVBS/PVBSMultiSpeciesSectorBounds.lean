@@ -32,6 +32,14 @@ open Matrix (toEuclideanLin)
 open LinearMap (ker)
 open Finset (univ)
 
+/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
+search for this instance at every use. -/
+private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
+    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
+    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
+  map_add f := f.map_add
+  map_zero f := f.map_zero
+
 local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
 local notation "Hopen" => pvbsMultiOpenInteraction
 local notation "ψOpen" => pvbsMultiOpenGroundState
@@ -400,7 +408,7 @@ theorem pvbsMulti_stepGt_bound {q : Fin n → ℂ} {K l : ℕ} (hl : n ≤ l)
       (‖q b‖ ^ 2) ^ K / (‖q b‖ ^ 2 - 1) * pvbsPartitionFn q K (A.erase b) := by
     have h1 := pvbsPartitionFn_insert_le q K (Finset.notMem_erase b A)
     rw [Finset.insert_erase hbA] at h1
-    exact h1.trans (mul_le_mul_of_nonneg_right (geom_sum_le_of_one_lt (by nlinarith) K)
+    exact h1.trans (mul_le_mul_of_nonneg_right (geom_sum_le_of_one_lt (by nlinarith only [hqb]) K)
       (pvbsPartitionFn_nonneg q K _))
   have hB1 : (‖q b‖ ^ 2) ^ (l - n) * pvbsPartitionFn q l B ≤
       pvbsPartitionFn q l (insert b B) := pvbsPartitionFn_insert_ge_right hbB hqb hl
@@ -426,7 +434,7 @@ theorem pvbsMulti_stepGt_bound {q : Fin n → ℂ} {K l : ℕ} (hl : n ≤ l)
         (norm_pow_le_pvbsBoundaryScale q b) (by positivity) hDq0) ?_ (by positivity) hCgt0
     rw [← pow_mul]
     exact pow_le_pow_left₀ (by positivity) (norm_inv_le_pvbsMultiDecayRate q hqb) _
-  have hsub_pos : 0 < ‖q b‖ ^ 2 - 1 := by nlinarith
+  have hsub_pos : 0 < ‖q b‖ ^ 2 - 1 := by nlinarith only [hqb]
   have hZK := pvbsPartitionFn_nonneg q K (A.erase b)
   have hZl := pvbsPartitionFn_nonneg q l (insert b B)
   calc pvbsPartitionFn q K A * pvbsPartitionFn q l B
@@ -538,7 +546,11 @@ theorem norm_sq_starProjection_tailGroundSpace_dup_le {q : Fin n → ℂ} {η : 
       Complex.norm_real, Real.norm_of_nonneg (pvbsPartitionFn_nonneg q l B),
       Real.norm_of_nonneg hZ1.le, div_pow, mul_pow, mul_pow, norm_pvbsSplitCoeff hη,
       norm_pvbsSplitCoeff hη, Finset.prod_singleton]
-    field_simp [hZ1.ne']
+    have hZ := hZ1.ne'
+    generalize pvbsPartitionFn q (l + 1) (insert a B) = Z₁ at hZ ⊢
+    generalize pvbsPartitionFn q l B = Z₂
+    generalize pvbsPartitionFn q K (S \ B) = Z₃
+    field_simp
   have hsnoc_norm : ‖pvbsMultiSnocVec (ψOpen q η M S) a.succ‖ ^ 2 = pvbsPartitionFn q M S := by
     have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (pvbsMultiSnocVec (ψOpen q η M S) a.succ)
     rw [inner_pvbsMultiSnocVec, ite_eq_left rfl, inner_pvbsMultiOpenGroundState_self q hη] at h
@@ -590,7 +602,7 @@ theorem norm_sq_starProjection_tailGroundSpace_dup_le {q : Fin n → ℂ} {η : 
             (fun _ _ => mul_nonneg (by positivity) (pvbsPartitionFn_nonneg q l _))
             (Finset.mem_insert_self a B)
           rw [Finset.erase_insert haB] at hle
-          linarith [pvbsPartitionFn_nonneg q l (insert a B)]
+          linarith only [pvbsPartitionFn_nonneg q l (insert a B), hle]
       _ ≤ ∑ B ∈ (S.erase a).powerset, Cgt * r ^ (2 * l) *
             ((∏ j ∈ insert a B, (‖q j‖ ^ 2) ^ K) *
               pvbsPartitionFn q K (S \ insert a B) * pvbsPartitionFn q l (insert a B)) := by

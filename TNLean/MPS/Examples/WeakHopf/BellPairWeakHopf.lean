@@ -476,8 +476,8 @@ theorem weakHopfAverage_eq_sum_single (n : ℕ)
       (((r : ℂ)⁻¹ * (r : ℂ)⁻¹) • single p q 1)) * P *
     Matrix.toEuclideanLin ((weakHopfRepresentation r).rep n
       (bellAntipode r (single p.swap q.swap 1))) = _
-  rw [bellAntipode_single, Prod.swap_swap, Prod.swap_swap, map_smul, map_smul, smul_mul_assoc,
-    smul_mul_assoc]
+  rw [bellAntipode_single, Prod.swap_swap, Prod.swap_swap, map_smul, LinearEquiv.map_smul,
+    smul_mul_assoc, smul_mul_assoc]
 
 end NeZero
 
@@ -552,7 +552,10 @@ theorem sum_unitWordEntry_mul_trace (n : ℕ) (q : Fin r × Fin r)
   induction n generalizing q Y with
   | zero =>
     rw [sum_unitWordEntry_mul_trace_succ]
-    simp [unitWordEntry_zero, Matrix.trace_mul_single]
+    simp only [Finset.univ_unique, unitWordEntry_zero, List.ofFn_zero, Kraus.evalWord_nil,
+      mul_one, Matrix.trace_mul_single, MulOpposite.op_one, one_smul, ite_mul, one_mul, zero_mul,
+      Finset.sum_ite_irrel, Finset.sum_const, Finset.card_singleton,
+      Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, pow_zero]
   | succ n ih =>
     rw [sum_unitWordEntry_mul_trace_succ]
     simp only [ih, Matrix.mul_single_apply_same, mul_one, Finset.sum_const, Finset.card_univ,
@@ -577,6 +580,11 @@ private theorem toEuclideanLin_mul {m : Type*} [Fintype m] [DecidableEq m]
     (M N : Matrix m m ℂ) :
     Matrix.toEuclideanLin (M * N) = Matrix.toEuclideanLin M * Matrix.toEuclideanLin N :=
   Matrix.toLpLin_mul_same 2 M N
+
+private theorem toEuclideanLin_sum {ι m : Type*} [Fintype ι] [Fintype m] [DecidableEq m]
+    (M : ι → Matrix m m ℂ) :
+    Matrix.toEuclideanLin (∑ i, M i) = ∑ i, Matrix.toEuclideanLin (M i) :=
+  map_sum (Matrix.toEuclideanLin (𝕜 := ℂ) (m := m) (n := m)).toLinearMap M Finset.univ
 
 private theorem trace_toEuclideanLin {m : Type*} [Fintype m] [DecidableEq m]
     (M : Matrix m m ℂ) : LinearMap.trace ℂ _ (Matrix.toEuclideanLin M) = M.trace :=
@@ -708,7 +716,7 @@ theorem weakHopfAverage_eq_trace_smul {n : ℕ} (hn : 0 < n)
   obtain ⟨M, rfl⟩ := Matrix.toEuclideanLin.surjective X
   rw [weakHopfAverage_eq_sum_single, ← toEuclideanLin_mul, trace_toEuclideanLin]
   have key := congrArg (fun B ↦ Matrix.toEuclideanLin B) (sum_rep_single_mul_mul r m M)
-  simp only [map_sum, map_smul, toEuclideanLin_mul] at key
+  simp only [toEuclideanLin_sum, LinearEquiv.map_smul, toEuclideanLin_mul] at key
   exact key
 
 /-- The represented coproduct of a matrix unit moves a state of the Bell-pair

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Ising anyon chain: the fusion rule `σ × σ = 1 + ψ`
@@ -96,7 +97,7 @@ theorem isingGaugeSigmaSigmaZ_mul_transpose :
   rw [show isingGaugeSigmaSigmaZ * isingGaugeSigmaSigmaZᵀ =
       isingGaugeSigmaSigmaZ * 1 * isingGaugeSigmaSigmaZᵀ by rw [Matrix.mul_one],
     isingGaugeSigmaSigmaZ, twoTermMatrix_mul_mul_transpose]
-  decide +kernel
+  decide_sparse [Matrix.mul_eq_sparseMulEntry]
 
 /-- The transpose of the change of bond coordinates also has at most two nonzero entries in
 each row. -/
@@ -114,7 +115,7 @@ theorem isingGaugeSigmaSigmaZ_transpose_mul :
       isingGaugeSigmaSigmaZᵀ * 1 * isingGaugeSigmaSigmaZᵀᵀ by
       rw [Matrix.mul_one, Matrix.transpose_transpose],
     isingGaugeSigmaSigmaZ_transpose, twoTermMatrix_mul_mul_transpose]
-  decide +kernel
+  decide_sparse [Matrix.mul_eq_sparseMulEntry]
 
 theorem isingOnePsiZ_eq_zero_of_rho_ne (h h' : Fin 10) (hne : isingRho h ≠ isingRho h') :
     isingOnePsiZ (h, h') = 0 := by
@@ -130,7 +131,7 @@ private theorem isingSigmaSigma_conj_of_rho_eq : ∀ h h' : Fin 10, isingRho h' 
   rw [mul_mulTensorR_mul_transpose_eq_list _ _ _ _ _ _ _ _ isingSigmaZ_eq_smul_single
     isingSigmaZ_eq_smul_single isingSigmaNext isingSigmaNext_nodup isingSigmaCoef_eq_zero]
   revert h h'
-  decide +kernel
+  decide_sparse [isingOnePsiZ, Matrix.mul_eq_sparseMulEntry]
 
 /-- **The letter identity of `σ × σ = 1 + ψ`.** Every letter of `(√2 A_σ) ⋆ (√2 A_σ)`,
 conjugated by the change of bond coordinates, is `2` times the direct sum of `2 A_1`, `2 A_ψ`

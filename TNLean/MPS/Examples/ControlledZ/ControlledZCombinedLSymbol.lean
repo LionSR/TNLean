@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
@@ -125,6 +126,8 @@ private theorem combinedState_tree_local : ∀ g h : Multiplicative (ZMod 2 × Z
     ∀ i, combinedRationalActTree V g h * combinedRationalDoubleAction g h stateRational i =
       combinedStateLValue g h • (combinedRationalFuseTree V g h *
         combinedRationalDoubleAction g h stateRational i) := by
+  sparse_matrix_form [combinedRationalActTree, combinedRationalFuseTree,
+    combinedRationalDoubleAction, combinedRationalProduct]
   refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_
   all_goals refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_ <;> decide +kernel
 
@@ -134,6 +137,8 @@ private theorem combinedZero_tree_local : ∀ g h : Multiplicative (ZMod 2 × ZM
         fun g ↦ combinedZeroV g.toAdd.2
     ∀ i, combinedRationalActTree V g h * combinedRationalDoubleAction g h zeroRational i =
       combinedRationalFuseTree V g h * combinedRationalDoubleAction g h zeroRational i := by
+  sparse_matrix_form [combinedRationalActTree, combinedRationalFuseTree,
+    combinedRationalDoubleAction, combinedRationalProduct]
   refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_
   all_goals refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_ <;> decide +kernel
 

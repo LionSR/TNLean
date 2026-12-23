@@ -222,27 +222,41 @@ lemma clusterStringTwist_eq_blockKron :
     clusterString_finFunctionFinEquiv_symm i, clusterString_finFunctionFinEquiv_symm j,
     clusterStringTwist]
 
+/-- On the blocked tensor, a product operator acts one site after the other. -/
+private lemma clusterBlockedRMP_twistedTransferMap_product (u v X : Matrix (Fin 2) (Fin 2) ℂ) :
+    twistedTransferMap clusterBlockedRMP (fun i j =>
+        u (Fin.modNat (m := 2) (n := 2) i) (Fin.modNat (m := 2) (n := 2) j) *
+          v (Fin.divNat (m := 2) (n := 2) i) (Fin.divNat (m := 2) (n := 2) j)) X =
+      twistedTransferMap clusterTensorRMP u (twistedTransferMap clusterTensorRMP v X) := by
+  have hm : (Fin.modNat (m := 2) (n := 2) 0 = 0 ∧ Fin.modNat (m := 2) (n := 2) 1 = 1) ∧
+      Fin.modNat (m := 2) (n := 2) 2 = 0 ∧ Fin.modNat (m := 2) (n := 2) 3 = 1 := by decide
+  have hd : (Fin.divNat (m := 2) (n := 2) 0 = 0 ∧ Fin.divNat (m := 2) (n := 2) 1 = 0) ∧
+      Fin.divNat (m := 2) (n := 2) 2 = 1 ∧ Fin.divNat (m := 2) (n := 2) 3 = 1 := by decide
+  refine (twistedTransferMap_apply clusterBlockedRMP _ X).trans ?_
+  change (∑ i : Fin 4, ∑ j : Fin 4, (_ : Matrix (Fin 2) (Fin 2) ℂ)) = _
+  simp only [twistedTransferMap_apply, Fin.sum_univ_four, Fin.sum_univ_two,
+    clusterBlockedRMP_eq_mul, hm, hd, Matrix.conjTranspose_mul, Matrix.mul_add, Matrix.add_mul,
+    Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
+  module
+
 /-- The right two-site physical endpoint produces `-σy` on the bond space.
 Source: arXiv:0802.0447, Example 2. -/
 lemma clusterBlockedRMP_twistedTransferMap_right :
     twistedTransferMap clusterBlockedRMP clusterStringRight 1 = -(SpinCover.pauli 1) := by
+  refine (clusterBlockedRMP_twistedTransferMap_product _ _ _).trans ?_
+  rw [clusterTensorRMP_twistedTransferMap, clusterTensorRMP_twistedTransferMap]
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [twistedTransferMap_apply, Fin.sum_univ_four, clusterStringRight,
-      SpinCover.pauli, pauliZ, Matrix.mul_apply, Matrix.vecMul, dotProduct,
-      Matrix.conjTranspose_apply, Fin.sum_univ_two, Fin.divNat, Fin.modNat, map_ofNat] <;>
-    ring_nf
+  fin_cases i <;> fin_cases j <;> norm_num [SpinCover.pauli, pauliZ]
+  ring_nf
 
 /-- The left two-site physical endpoint sends `σy` to `-1`.
 Source: arXiv:0802.0447, Example 2. -/
 lemma clusterBlockedRMP_twistedTransferMap_left :
     twistedTransferMap clusterBlockedRMP clusterStringLeft (SpinCover.pauli 1) = -1 := by
+  refine (clusterBlockedRMP_twistedTransferMap_product _ _ _).trans ?_
+  rw [clusterTensorRMP_twistedTransferMap, clusterTensorRMP_twistedTransferMap]
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [twistedTransferMap_apply, Fin.sum_univ_four, clusterStringLeft,
-      SpinCover.pauli, pauliZ, Matrix.mul_apply, Matrix.vecMul, dotProduct,
-      Matrix.conjTranspose_apply, Fin.sum_univ_two, Fin.divNat, Fin.modNat, map_ofNat] <;>
-    ring_nf <;> norm_num
+  fin_cases i <;> fin_cases j <;> norm_num [SpinCover.pauli, pauliZ] <;> ring_nf <;> norm_num
 
 /-- The printed two-site endpoints give string correlator one for every middle
 length `N`. The endpoints each cover two sites, while `N` counts individual
@@ -267,12 +281,8 @@ Supporting calculation for arXiv:0802.0447, Example 2, lines 401–411. -/
 lemma clusterBlockedRMP_twistedTransferMap_pauliY :
     twistedTransferMap clusterBlockedRMP clusterStringTwist (SpinCover.pauli 1) =
       SpinCover.pauli 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [twistedTransferMap_apply, Fin.sum_univ_four, clusterStringTwist,
-      SpinCover.pauli, pauliX, Matrix.mul_apply, Matrix.vecMul, dotProduct,
-      Matrix.conjTranspose_apply, Fin.sum_univ_two, Fin.divNat, Fin.modNat, map_ofNat] <;>
-    ring_nf
+  refine (clusterBlockedRMP_twistedTransferMap_product _ _ _).trans ?_
+  rw [clusterTensorRMP_twistedTransferMap_pauliY, clusterTensorRMP_twistedTransferMap_pauliY]
 
 /-- On the two-site blocked chain, the physical string correlator is one.
 The middle length here counts two-site blocks.

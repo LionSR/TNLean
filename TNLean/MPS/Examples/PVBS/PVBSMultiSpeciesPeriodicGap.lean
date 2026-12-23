@@ -81,8 +81,8 @@ private theorem re_inner_and_norm_le_of_isStarProjection {ι : Type*} [Fintype �
   have hpy := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero (𝕜 := ℂ) (toEuclideanLin P v)
     (v - toEuclideanLin P v) (by rw [inner_sub_right, hsym v v, hinner, sub_self])
   rw [add_sub_cancel, ← sq, ← sq, ← sq] at hpy
-  nlinarith [norm_nonneg (toEuclideanLin P v), norm_nonneg v,
-    sq_nonneg ‖v - toEuclideanLin P v‖]
+  exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    (by linarith only [hpy, sq_nonneg ‖v - toEuclideanLin P v‖])
 
 private theorem closingBond_pointwise_lower_bound {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
     (hη : IsPVBSExchangePhase η) {N : ℕ} (hN : 2 ≤ N) {S : Finset (Fin n)} {σ : Cfg (n + 1) N}
@@ -99,10 +99,11 @@ private theorem closingBond_pointwise_lower_bound {q : Fin n → ℂ} {η : Fin 
   set y := σ e0
   set a : ℝ := ‖extP q x‖
   set b : ℝ := ‖extP q y‖
-  have hba : b < a := by nlinarith
+  have hba : b < a := hratio.trans_lt (mul_lt_of_lt_one_left hx0 hr1)
   have hxy : x ≠ y := fun h => hba.ne (by simp [a, b, h])
   have hd_pos : 0 < a ^ 2 + b ^ 2 := by positivity
-  have hd_le : a ^ 2 + b ^ 2 ≤ 2 * a ^ 2 := by nlinarith [norm_nonneg (extP q y)]
+  have hd_le : a ^ 2 + b ^ 2 ≤ 2 * a ^ 2 := by
+    linarith only [pow_le_pow_left₀ (norm_nonneg (extP q y)) hba.le 2]
   have hsw := (noDuplicateSpecies_and_pvbsSpeciesSet_comp_swap σ eL e0 S).mpr ⟨hnd, hset⟩
   rw [toEuclideanLin_pvbsMultiRingInteraction_term_apply q hη hN, cyclicForwardSite_last' hN]
   change (1 / 16 : ℝ) * ‖wt q η σ‖ ^ 2 ≤
@@ -139,14 +140,15 @@ private theorem closingBond_pointwise_lower_bound {q : Fin n → ℂ} {η : Fin 
     have htri := norm_sub_norm_le (((a ^ 2 : ℝ) : ℂ) * wt q η σ)
       (extE η y x * star (extP q x) * extP q y * wt q η (σ ∘ Equiv.swap eL e0))
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (sq_nonneg a)] at htri
-    linarith
+    linarith only [htri, hterm2_le]
   have hfrac_ge : (1 / 4 : ℝ) * ‖wt q η σ‖ ≤
       ‖((a ^ 2 : ℝ) : ℂ) * wt q η σ -
         extE η y x * star (extP q x) * extP q y * wt q η (σ ∘ Equiv.swap eL e0)‖ /
           (a ^ 2 + b ^ 2) := by
     rw [le_div_iff₀ hd_pos]
     exact le_trans (mul_le_mul_of_nonneg_left hd_le (by positivity)) (by linarith)
-  nlinarith [norm_nonneg (wt q η σ)]
+  have hsq := pow_le_pow_left₀ (by positivity) hfrac_ge 2
+  linarith only [hsq]
 
 private theorem wtSq_comp_swap_zero {q : Fin n → ℂ} {N : ℕ} {σ : Cfg (n + 1) N} {x₀ x : Fin N}
     {a : Fin n} (h0 : σ x₀ = 0) (hx : σ x = a.succ) :
@@ -240,9 +242,9 @@ private theorem sum_exists_at_site_le {N : ℕ} (S F : Finset (Fin n)) (x : Fin 
   · rw [ite_eq_left h]; obtain ⟨b₀, hb₀, heq⟩ := h.2.2
     simpa [h.1, h.2.1, heq] using Finset.single_le_sum (f := fun b : Fin n =>
         if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ x = b.succ then w σ else 0)
-      (fun _ _ => by split_ifs <;> linarith [hw σ]) hb₀
+      (fun _ _ => by split_ifs <;> linarith only [hw σ]) hb₀
   · rw [ite_eq_right h]
-    exact Finset.sum_nonneg fun _ _ => by split_ifs <;> linarith [hw σ]
+    exact Finset.sum_nonneg fun _ _ => by split_ifs <;> linarith only [hw σ]
 
 /-- **Uniform closing-bond energy lower bound on nonempty open-chain boundary states.**
 For every `n : ℕ`, every admissible exchange phase `η`, and every nonzero noncritical parameter
@@ -276,7 +278,8 @@ theorem exists_closingBond_lower_bound_pvbsMultiOpenGroundState {q : Fin n → �
   have ht2 : Filter.Tendsto (fun N : ℕ => (n : ℝ) * B * (r ^ 2) ^ (N - 1))
       Filter.atTop (𝓝 0) := by
     simpa [mul_zero] using ((tendsto_pow_atTop_nhds_zero_of_lt_one (sq_nonneg r)
-      (by nlinarith)).comp (Filter.tendsto_sub_atTop_nat 1)).const_mul ((n : ℝ) * B)
+      (pow_lt_one₀ hr0 hr1 two_ne_zero)).comp
+        (Filter.tendsto_sub_atTop_nat 1)).const_mul ((n : ℝ) * B)
   obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.mp
     (((ht1.eventually (gt_mem_nhds (by positivity : (0 : ℝ) < 1 / 2))).and
       (ht2.eventually (gt_mem_nhds (by positivity : (0 : ℝ) < 1 / (4 * C₀))))).and
@@ -320,7 +323,7 @@ theorem exists_closingBond_lower_bound_pvbsMultiOpenGroundState {q : Fin n → �
       have hr_le : (‖q b‖⁻¹ ^ 2) ^ N ≤ (r ^ 2) ^ (N - 1) :=
         (pow_le_pow_left₀ (sq_nonneg _) (pow_le_pow_left₀ (inv_nonneg.mpr (norm_nonneg _))
           (norm_inv_le_pvbsMultiDecayRate q hqb1) 2) N).trans
-          (pow_le_pow_of_le_one (sq_nonneg r) (by nlinarith) (by omega))
+          (pow_le_pow_of_le_one (sq_nonneg r) (pow_le_one₀ hr0 hr1.le) (by omega))
       calc _ ≤ pvbsPartitionFn q N (S.erase b) := hsite
         _ = (‖q b‖ ^ (2 * n) * (‖q b‖⁻¹ ^ 2) ^ N) *
               ((‖q b‖ ^ 2) ^ (N - n) * pvbsPartitionFn q N (S.erase b)) := by
@@ -357,7 +360,7 @@ theorem exists_closingBond_lower_bound_pvbsMultiOpenGroundState {q : Fin n → �
     have hδ_eq : δ * pvbsPartitionFn q N S =
         (1 / 16 : ℝ) * ((1 / (2 * C₀)) * pvbsPartitionFn q N S) := by
       dsimp [δ]; field_simp [hC₀_pos.ne']; ring
-    linarith
+    linarith only [hpt, hδ_eq, hgood]
   by_cases hSlt : Slt.Nonempty
   · obtain ⟨a, ha_mem⟩ := hSlt
     have haS := (Finset.mem_filter.mp ha_mem).1
@@ -377,29 +380,30 @@ theorem exists_closingBond_lower_bound_pvbsMultiOpenGroundState {q : Fin n → �
       change (if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S then wtSq σ else 0) ≤ _
       by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S
       · rw [ite_eq_left h]; cases h0 : σ e0 using Fin.cases with
-        | zero => simp only [h, and_self, ↓reduceIte]; split_ifs <;> linarith [hwt_nn σ]
+        | zero => simp only [h, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
         | succ b =>
           have hbS : b ∈ S := h.2 ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, e0, h0⟩
           rcases lt_or_gt_of_ne (hq1 b) with hlt | hgt
           · have hm : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
                 ∃ b' ∈ Slt, b.succ = b'.succ :=
               ⟨h.1, h.2, b, Finset.mem_filter.mpr ⟨hbS, hlt⟩, rfl⟩
-            simp only [hm, and_self, ↓reduceIte]; split_ifs <;> linarith [hwt_nn σ]
+            simp only [hm, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
           · have hm : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
                 ∃ b' ∈ Sgt, b.succ = b'.succ :=
               ⟨h.1, h.2, b, Finset.mem_filter.mpr ⟨hbS, hgt⟩, rfl⟩
-            simp only [hm, and_self, ↓reduceIte]; split_ifs <;> linarith [hwt_nn σ]
-      · rw [ite_eq_right h]; split_ifs <;> linarith [hwt_nn σ]
+            simp only [hm, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
+      · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ]
     have hM0_le : M0 ≤ D * Mlt :=
       (sum_wtSq_zero_le_of_swap S haS e0 (fun x => (‖q a‖ ^ 2) ^ x.val) (fun _ => by positivity)
         fun σ x h0 hx => by simpa [e0] using wtSq_comp_swap_zero h0 hx).trans
       (mul_le_mul ((geom_sum_le_inv_one_sub (sq_nonneg _)
-          (by nlinarith [norm_nonneg (q a)]) N).trans (inv_one_sub_le_pvbsGapDenomSum q hqa1))
+          (pow_lt_one₀ (norm_nonneg _) hqa1 two_ne_zero) N).trans
+            (inv_one_sub_le_pvbsGapDenomSum q hqa1))
         (Finset.sum_le_sum fun σ _ => by
           by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ e0 = a.succ
           · rw [ite_eq_left h, ite_eq_left ⟨h.1, h.2.1, a, ha_mem, h.2.2⟩]
-          · rw [ite_eq_right h]; split_ifs <;> linarith [hwt_nn σ])
-        (Finset.sum_nonneg fun σ _ => by split_ifs <;> linarith [hwt_nn σ]) hD0)
+          · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ])
+        (Finset.sum_nonneg fun σ _ => by split_ifs <;> linarith only [hwt_nn σ]) hD0)
     have hbadLt_le : badLt ≤ (1 / (4 * C₀)) * pvbsPartitionFn q N S := by
       have hterm (b : Fin n) (hb : b ∈ Slt) :
           (∑ σ : Cfg (n + 1) N,
@@ -437,7 +441,7 @@ theorem exists_closingBond_lower_bound_pvbsMultiOpenGroundState {q : Fin n → �
       (∃ b ∈ Slt, σ e0 = b.succ) ∧ ∀ c ∈ Slt, σ eL ≠ c.succ
     refine hfinish good ?_ ?_
     · have hMlt_nn : 0 ≤ Mlt :=
-        Finset.sum_nonneg fun σ _ => by split_ifs <;> linarith [hwt_nn σ]
+        Finset.sum_nonneg fun σ _ => by split_ifs <;> linarith only [hwt_nn σ]
       have hMgt_le : badGt ≤ (1 / 4 : ℝ) * pvbsPartitionFn q N S := hbadGt_le.trans
         (mul_le_mul_of_nonneg_right (by
           rw [div_le_div_iff₀ (by positivity) (by positivity)]
@@ -457,11 +461,11 @@ theorem exists_closingBond_lower_bound_pvbsMultiOpenGroundState {q : Fin n → �
                   NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ Slt, σ e0 = b.succ
               · rw [ite_eq_left h1]; by_cases h2 : ∀ c ∈ Slt, σ eL ≠ c.succ
                 · rw [ite_eq_left ⟨h1.1, h1.2.1, h1.2.2, h2⟩]
-                  split_ifs <;> linarith [hwt_nn σ]
+                  split_ifs <;> linarith only [hwt_nn σ]
                 · have h2' : ∃ c ∈ Slt, σ eL = c.succ := by push Not at h2; exact h2
                   rw [ite_eq_right (fun hg => h2 hg.2.2.2), zero_add,
                     ite_eq_left ⟨h1.1, h1.2.1, h2'⟩]
-              · rw [ite_eq_right h1]; split_ifs <;> linarith [hwt_nn σ])
+              · rw [ite_eq_right h1]; split_ifs <;> linarith only [hwt_nn σ])
     · rintro σ ⟨hnd, hset, ⟨b, hb_mem, h0⟩, hnot⟩
       have hx1 : 1 ≤ ‖extP q (σ eL)‖ := by
         cases hL : σ eL using Fin.cases with
@@ -490,13 +494,13 @@ theorem exists_closingBond_lower_bound_pvbsMultiOpenGroundState {q : Fin n → �
       change (if NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S then wtSq σ else 0) ≤ _
       by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S
       · rw [ite_eq_left h]; cases hL : σ eL using Fin.cases with
-        | zero => simp only [h, and_self, ↓reduceIte]; split_ifs <;> linarith [hwt_nn σ]
+        | zero => simp only [h, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
         | succ b =>
           have hbS : b ∈ S := h.2 ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, eL, hL⟩
           have hm : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧
               ∃ b' ∈ S, b.succ = b'.succ := ⟨h.1, h.2, b, hbS, rfl⟩
-          simp only [hm, and_self, ↓reduceIte]; split_ifs <;> linarith [hwt_nn σ]
-      · rw [ite_eq_right h]; split_ifs <;> linarith [hwt_nn σ]
+          simp only [hm, and_self, ↓reduceIte]; split_ifs <;> linarith only [hwt_nn σ]
+      · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ]
     have hM0'_le : M0' ≤ (1 + D) * MR := by
       have hsw := sum_wtSq_zero_le_of_swap S haS eL (fun x => (‖q a‖⁻¹ ^ 2) ^ (N - 1 - x.val))
         (fun _ => by positivity) fun σ x h0 hx => by
@@ -514,10 +518,11 @@ theorem exists_closingBond_lower_bound_pvbsMultiOpenGroundState {q : Fin n → �
           (Finset.sum_congr rfl fun x _ => by
             rw [show N - 1 - x.val = (Fin.revPerm x).val by simp [Fin.val_rev]; omega]).trans
             (Equiv.sum_comp (Fin.revPerm (n := N)) (fun x : Fin N => (‖q a‖⁻¹ ^ 2) ^ x.val))
-        have hlt1 : ‖q a‖⁻¹ ^ 2 < 1 := by
-          have := inv_lt_one_of_one_lt₀ hqa1; nlinarith [inv_nonneg.mpr hqa0.le]
+        have hlt1 : ‖q a‖⁻¹ ^ 2 < 1 :=
+          pow_lt_one₀ (inv_nonneg.mpr hqa0.le) (inv_lt_one_of_one_lt₀ hqa1) two_ne_zero
         have heq : (1 - ‖q a‖⁻¹ ^ 2)⁻¹ = 1 + (‖q a‖ ^ 2 - 1)⁻¹ := by
-          have hne1 : ‖q a‖ ^ 2 - 1 ≠ 0 := by nlinarith
+          have hne1 : ‖q a‖ ^ 2 - 1 ≠ 0 :=
+            (sub_pos.mpr (one_lt_pow₀ hqa1 two_ne_zero)).ne'
           have hne2 : ‖q a‖ ^ 2 ≠ 0 := by positivity
           rw [inv_pow]; field_simp [hne1, hne2]; ring
         rw [hrev]
@@ -526,8 +531,8 @@ theorem exists_closingBond_lower_bound_pvbsMultiOpenGroundState {q : Fin n → �
       exact hsw.trans (mul_le_mul hgeom (Finset.sum_le_sum fun σ _ => by
           by_cases h : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ σ eL = a.succ
           · rw [ite_eq_left h, ite_eq_left ⟨h.1, h.2.1, a, haS, h.2.2⟩]
-          · rw [ite_eq_right h]; split_ifs <;> linarith [hwt_nn σ])
-        (Finset.sum_nonneg fun σ _ => by split_ifs <;> linarith [hwt_nn σ]) (by linarith))
+          · rw [ite_eq_right h]; split_ifs <;> linarith only [hwt_nn σ])
+        (Finset.sum_nonneg fun σ _ => by split_ifs <;> linarith only [hwt_nn σ]) (by linarith))
     let good' (σ : Cfg (n + 1) N) : Prop :=
       NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ (∃ b ∈ S, σ eL = b.succ) ∧ σ e0 = 0
     refine hfinish good' ?_ ?_
@@ -550,14 +555,14 @@ theorem exists_closingBond_lower_bound_pvbsMultiOpenGroundState {q : Fin n → �
                   NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S ∧ ∃ b ∈ S, σ eL = b.succ
               · rw [ite_eq_left h1]; by_cases h0 : σ e0 = 0
                 · rw [ite_eq_left ⟨h1.1, h1.2.1, h1.2.2, h0⟩]
-                  split_ifs <;> linarith [hwt_nn σ]
+                  split_ifs <;> linarith only [hwt_nn σ]
                 · obtain ⟨b₀, hb₀⟩ := Fin.exists_succ_eq.mpr h0
                   have hb₀S : b₀ ∈ S :=
                     h1.2.1 ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, e0, hb₀.symm⟩
                   rw [ite_eq_right (fun hg => h0 hg.2.2.2), zero_add,
                     ite_eq_left ⟨h1.1, h1.2.1, b₀,
                       Finset.mem_filter.mpr ⟨hb₀S, hSgt_mem b₀ hb₀S⟩, hb₀.symm⟩]
-              · rw [ite_eq_right h1]; split_ifs <;> linarith [hwt_nn σ])
+              · rw [ite_eq_right h1]; split_ifs <;> linarith only [hwt_nn σ])
     · rintro σ ⟨hnd, hset, ⟨b, hbS, hL⟩, h0⟩
       have hqb1 := hSgt_mem b hbS
       have hqb0 : 0 < ‖q b‖ := zero_lt_one.trans hqb1
@@ -573,12 +578,14 @@ private theorem two_term_lower_bound {γ δ a b u w : ℝ} (hγ : 0 < γ) (hδ1 
     (γ / (2 + γ)) * δ * (u ^ 2 + w ^ 2) ≤ γ * w ^ 2 + (a - b) ^ 2 := by
   have hquad : (γ / (2 + γ)) * a ^ 2 ≤ (a - b) ^ 2 + (γ / 2) * b ^ 2 := by
     rw [div_mul_eq_mul_div, div_le_iff₀ (by linarith)]
-    nlinarith [sq_nonneg (2 * a - (2 + γ) * b)]
+    linarith only [sq_nonneg (2 * a - (2 + γ) * b)]
   have hcoef : (γ / (2 + γ)) * δ ≤ γ / 2 := (mul_le_of_le_one_right (by positivity) hδ1).trans
     (div_le_div_of_nonneg_left hγ.le (by positivity) (by linarith))
-  have hbw2 : b ^ 2 ≤ w ^ 2 := by nlinarith
-  nlinarith [mul_le_mul_of_nonneg_left hau (show 0 ≤ γ / (2 + γ) by positivity),
-    sq_nonneg u, sq_nonneg w]
+  have hbw2 : b ^ 2 ≤ w ^ 2 := pow_le_pow_left₀ hb hbw 2
+  have h1 := mul_le_mul_of_nonneg_left hau (show 0 ≤ γ / (2 + γ) by positivity)
+  generalize γ / (2 + γ) = κ at hquad hcoef h1 ⊢
+  linarith only [hquad, h1, mul_le_mul_of_nonneg_right hcoef (sq_nonneg w),
+    mul_le_mul_of_nonneg_left hbw2 (half_pos hγ).le]
 
 /-- **Uniform periodic multi-particle spectral gap for nonzero noncritical parameters.**
 For every `n : ℕ`, every admissible exchange phase `η`, and every `q : Fin n → ℂ` with

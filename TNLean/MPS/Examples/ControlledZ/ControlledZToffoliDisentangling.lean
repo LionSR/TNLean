@@ -57,7 +57,8 @@ theorem mpv_rotatePhysical_eq_piKronecker_mulVec {d₀ d D : ℕ}
     (E : Matrix (Fin d) (Fin d₀) ℂ) (A : MPSTensor d₀ D) (N : ℕ) :
     (mpv (rotatePhysical E A) : (Fin N → Fin d) → ℂ) =
       Matrix.piKronecker (fun _ : Fin N ↦ E) *ᵥ mpv A := by
-  funext σ; rw [mpv_rotatePhysical]; simp [Matrix.mulVec, dotProduct, Matrix.piKronecker_apply]
+  funext σ; rw [mpv_rotatePhysical]
+  simp only [Matrix.mulVec, dotProduct, Matrix.piKronecker_apply]
 private lemma mpv_tensorBlockFin {d D N L : ℕ} (A : MPSTensor d D) (σ : Fin N → Fin (d ^ L)) :
     mpv (tensorBlockFin A L) σ =
       mpv A (Kraus.blockConfigEquiv (Fin d) N L (fun k ↦ (blockFinEquiv d L).symm (σ k))) := by
@@ -289,8 +290,8 @@ private lemma mpv_disentangledSimpsMPS {D_S : ℕ}
     have htof (x' : Fin 2) : toffoliMPU (y, mk4 x' 0) l r =
         if r = x' ∧ x' = bit0 y ∧ bit1 y = (if l = 1 ∧ x' = 1 then 1 else 0)
         then 1 else 0 := by
-      rw [toffoliMPU_apply]; fin_cases y <;> fin_cases x' <;> fin_cases l <;> fin_cases r <;>
-        simp [toffoliFlip, nextBit, bit0, bit1, mk4]
+      rw [toffoliMPU_apply]
+      exact if_congr (by revert y x' l r; decide +kernel) rfl rfl
     simp only [T, actTensor_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
       Matrix.sum_apply, Matrix.kroneckerMap_apply, rotatePhysical_apply]
     simp_rw [Finset.mul_sum]; rw [Finset.sum_comm]
@@ -367,8 +368,9 @@ private def onsiteFusionData {G : Type} [Group G] {d : ℕ}
         (finProdFinEquiv (0, 0)) (finProdFinEquiv (0, 0)) = _
       rw [mulTensor_apply]
       have hm := congrFun (congrFun (show ((U g : Matrix _ _ ℂ) * (U h : Matrix _ _ ℂ)) =
-        (U (g * h) : Matrix _ _ ℂ) from by rw [← Submonoid.coe_mul, ← map_mul]) i) j
-      rw [Matrix.mul_apply] at hm; simpa [Matrix.sum_apply, Matrix.kroneckerMap_apply] using hm
+        (U (g * h) : Matrix _ _ ℂ) from by rw [← Submonoid.coe_mul, ← U.map_mul]) i) j
+      rw [Matrix.mul_apply] at hm
+      simpa [Matrix.sum_apply, Matrix.kroneckerMap_apply, -map_mul] using hm
     rw [hfun]
 private def e1Equiv (D : ℕ) : Fin (1 * D) ≃ Fin D :=
   (finProdFinEquiv (m := 1) (n := D)).symm.trans (Equiv.uniqueProd (Fin D) (Fin 1))
@@ -474,6 +476,11 @@ private lemma onsiteActionData_actV_eq {G : Type} [Group G] {d D : ℕ}
     show ((0 : Fin (1 * 1)) = finProdFinEquiv (0, 0)) ↔ True from iff_true_intro rfl]
   simpa [Xi, Matrix.mul_apply] using congrFun (congrFun hinv_mul α) β
 
+private lemma zSign_ite_one (a c : Fin 2) :
+    zSign (if a = 1 ∧ c = 1 then 1 else 0) = czSign a c := by
+  rw [czSign, zSign]
+  exact congrArg _ (by revert a c; decide +kernel)
+
 /-- **Virtual cohomology preservation under Toffoli disentangling:** for any split-index
 symmetric tensor `S` (`0 < D_S`) with projective representation `ρ`, any MPS realization `A`
 of `S`, and any disentangled realization `B` (`0 < D_B`) whose `L₀`-block `tensorBlockFin B L₀`
@@ -569,8 +576,7 @@ theorem exists_disentangled_injective_rep {D_S D_A D_B L₀ : ℕ} (hDS : 0 < D_
         exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
       rw [hmat, hSconj, Matrix.smul_apply, smul_eq_mul, ← mul_assoc]; congr 1
       rcases hcond with ⟨hc, hb⟩
-      have hcz : czSign a c = zSign (bit1 y) := by
-        rw [hb]; fin_cases a <;> fin_cases c <;> simp [czSign, zSign]
+      have hcz : czSign a c = zSign (bit1 y) := by rw [hb, zSign_ite_one]
       simp only [onsiteZ2SqDiag, splitLegPhase, ← hc, hcz]
       by_cases hp : g.toAdd.1 = 0 <;> by_cases hq : g.toAdd.2 = 0 <;>
         simp only [hp, hq, ite_true, ite_false, one_mul, mul_one]

@@ -697,7 +697,7 @@ private theorem not_ge_two_mul_periodicMultiBlockSpanLength_of_blocks
     by_cases hR0 : (R : ZMod (m j)) = 0
     · have h4 : 4 ≤ Module.finrank ℂ (projRange ((C j).Q u)) *
           Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j))))) := by
-        rw [hR0, add_zero]; nlinarith
+        rw [hR0, add_zero]; nlinarith only [hge2]
       have hle := (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ u)).trans hterm_j
       omega
     · have hne_uv : u ≠ u - (R : ZMod (m j)) := fun h ↦ hR0 (sub_eq_self.mp h.symm)
@@ -715,13 +715,14 @@ private theorem not_ge_two_mul_periodicMultiBlockSpanLength_of_blocks
       rw [sub_add_cancel] at hpair
       have ha := hrank_pos j (u + (R : ZMod (m j)))
       have hb := hrank_pos j (u - (R : ZMod (m j)))
-      nlinarith
+      nlinarith only [hge2, hpair, ha, hb]
   have hd_eq_m : ∀ j : Fin b, d j = m j := fun j ↦ by
     have hsum := sum_finrank_projRange_eq (C j).proj (C j).ortho (C j).sum_eq_one
     simpa [hrank_one, ZMod.card] using hsum.symm
   -- Step 5: Exhaust the remaining cases (`∑ m j ≤ 2`).
   have hb_le2 : b ≤ 2 := by
-    calc b = ∑ _ : Fin b, 1 := by simp
+    calc b = ∑ _ : Fin b, 1 := by
+          rw [Finset.sum_const, Finset.card_fin, smul_eq_mul, mul_one]
       _ ≤ ∑ j : Fin b, m j := Finset.sum_le_sum fun j _ ↦ (hPerB j).period_pos
       _ ≤ 2 := hsum_m
   have hN_ge6 : 6 ≤ N := by
@@ -898,7 +899,8 @@ theorem lt_periodic_wState_poly_bound {D N : ℕ}
   have hd_le : ∀ j : Fin b, d j ≤ D := fun j ↦
     (Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ j)).trans hSum_d
   have hb_le : b ≤ D := by
-    calc b = ∑ _ : Fin b, 1 := by simp
+    calc b = ∑ _ : Fin b, 1 := by
+          rw [Finset.sum_const, Finset.card_fin, smul_eq_mul, mul_one]
       _ ≤ ∑ j : Fin b, d j := Finset.sum_le_sum fun j _ ↦ hDim (idx j)
       _ ≤ D := hSum_d
   have hDistinct : BlocksNotGaugePhaseEquiv B := fun j₁ j₂ hne hdim hGP ↦
@@ -929,7 +931,7 @@ theorem lt_thirtySix_mul_pow_three_of_mpv_eq_smul_wIndicator {D N : ℕ}
   have hle : 2 * periodicMultiBlockSpanLength (k + 1) (k + 1) ≤ 36 * (k + 1) ^ 3 := by
     dsimp only [periodicMultiBlockSpanLength, periodicPairSeparationLength, periodicWordSpanBound]
     rw [Nat.add_sub_cancel]
-    have hquad : 2 * k * (k + 2) ≤ 24 * (k + 1) ^ 2 := by nlinarith
+    have hquad : 2 * k * (k + 2) ≤ 24 * (k + 1) ^ 2 := by nlinarith only
     have h3 : 36 * (k + 1) ^ 3 = 36 * k * (k + 1) ^ 2 + 36 * (k + 1) ^ 2 := by ring
     have hlhs : 2 * (6 * (k + 1) ^ 2 + k * (3 * (6 * (k + 1) ^ 2) + (k + 1) + 1)) =
         36 * k * (k + 1) ^ 2 + 12 * (k + 1) ^ 2 + 2 * k * (k + 2) := by ring

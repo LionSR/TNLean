@@ -291,7 +291,7 @@ theorem lt_of_sum_mpv_eq_smul_wIndicator {r : ℕ} {dim : Fin r → ℕ}
     have h2 : dim k ^ 2 ≤ 2 :=
       le_trans (Finset.single_le_sum (fun j _ => Nat.zero_le (dim j ^ 2))
         (Finset.mem_univ k)) hsum
-    nlinarith
+    nlinarith only [h1, h2]
   have hr : r ≤ 2 := by
     simpa [hdim1] using hsum
   have hN3 : r = 2 → 3 ≤ N := fun hr2 => by
@@ -494,7 +494,7 @@ theorem lt_of_sum_mpv_eq_smul_wIndicator_asymmetric {r : ℕ} {dim : Fin r → �
       rw [hfun]
       exact Submodule.smul_mem _ _ (wIndicator_append_mem_span τ)
     have := hdim k
-    nlinarith
+    nlinarith only [hsq, this]
   have hC1' : ∀ k, Kraus.IsNBlkInjective (B k) 1 := fun k ↦
     isNBlkInjective_one_of_unital_of_dim_eq_one (B k) (hdim1 k) (hUnital k)
   have hshort := lt_of_sum_mpv_eq_smul_wIndicator B hdim hUnital hDual hIrr
@@ -634,7 +634,7 @@ theorem lt_of_mpv_eq_smul_wIndicator_of_prime {D : ℕ} (A : MPSTensor 2 D) {N :
       (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1)) := by
   rcases le_or_gt N D with hND | hND
   · have hD2 : 2 ≤ D := hN.two_le.trans hND
-    have hsq : 2 * D ≤ D ^ 2 := by nlinarith
+    have hsq : 2 * D ≤ D ^ 2 := by nlinarith only [hD2]
     have hle1 : D ^ 2 + 2 * D - 3 ≤ max 1 (D ^ 2 + 2 * D - 3) := le_max_right _ _
     have hle2 : max 1 (D ^ 2 + 2 * D - 3) ≤
         max (max 1 (D ^ 2 + 2 * D - 3))

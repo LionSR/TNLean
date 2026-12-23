@@ -3,6 +3,8 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.Algebra.ComplexOfInt
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.Tensor.Reduction.ReductionBlocking
 import TNLean.MPS.Examples.CZX.Gauging.CZXDaggerGauge
 import TNLean.MPS.Operator.Unitary.Identity
@@ -144,6 +146,48 @@ private theorem fusionV_mul_fusionW :
   ring_nf
   simp [Complex.I_sq]
 
+/-- The diagonal letters `fusionProductDiagonalLetter` over the integers. -/
+private def fusionDiagonalLetterInt : Fin 4 → Matrix (Fin 4) (Fin 4) ℤ
+  | 0 => !![0, 0, 0, 0; -1, 1, -1, 1; 0, 0, 0, 0; 0, 0, 0, 0]
+  | 1 => !![0, 0, 0, 0; 1, 1, -1, -1; 0, 0, 0, 0; 0, 0, 0, 0]
+  | 2 => !![0, 0, 0, 0; 0, 0, 0, 0; 1, -1, 1, -1; 0, 0, 0, 0]
+  | 3 => !![0, 0, 0, 0; 0, 0, 0, 0; -1, -1, 1, 1; 0, 0, 0, 0]
+
+private theorem fusionProductLetter_self (i : Fin 4) :
+    fusionProductLetter i i = MPSTensor.complexOfInt (fusionDiagonalLetterInt i) := by
+  have h : ∀ i : Fin 4, fusionDiagonalLetterInt i = Matrix.of fun x y =>
+      if i = 0 then
+        if x = 1 then if y = 0 then -1 else if y = 1 then 1 else if y = 2 then -1 else 1
+        else 0
+      else if i = 1 then
+        if x = 1 then if y = 0 then 1 else if y = 1 then 1 else if y = 2 then -1 else -1
+        else 0
+      else if i = 2 then
+        if x = 2 then if y = 0 then 1 else if y = 1 then -1 else if y = 2 then 1 else -1
+        else 0
+      else
+        if x = 2 then if y = 0 then -1 else if y = 1 then -1 else if y = 2 then 1 else 1
+        else 0 := by decide +kernel
+  ext x y
+  rw [fusionProductLetter, ite_eq_left rfl, MPSTensor.complexOfInt_apply, h, Matrix.of_apply]
+  simp only [fusionProductDiagonalLetter, apply_ite (Int.cast : ℤ → ℂ), Int.cast_neg,
+    Int.cast_one, Int.cast_zero]
+
+/-- Twice the product of the two caps, over the integers. -/
+private def fusionCapInt : Matrix (Fin 4) (Fin 4) ℤ :=
+  !![0, 0, 0, 0; 0, 1, -1, 0; 0, -1, 1, 0; 0, 0, 0, 0]
+
+private theorem fusionW_mul_fusionV :
+    fusionW * fusionV = (2 : ℂ)⁻¹ • MPSTensor.complexOfInt fusionCapInt := by
+  have h : fusionCapInt = Matrix.of fun a b =>
+      (if a = 1 then 1 else if a = 2 then -1 else 0) *
+        (if b = 1 then 1 else if b = 2 then -1 else 0) := by decide +kernel
+  ext a b
+  rw [Matrix.mul_apply, Fin.sum_univ_one, Matrix.smul_apply,
+    MPSTensor.complexOfInt_apply, h, Matrix.of_apply]
+  simp only [fusionW, fusionV]
+  split_ifs <;> norm_num [mul_div_assoc', div_mul_eq_mul_div]
+
 private theorem fusion_letter_compression (ij : Fin 4 × Fin 4) :
     fusionV * MPOTensor.mulTensor tensor tensor ij * fusionW = identityMPUTensor 4 ij := by
   obtain ⟨i, j⟩ := ij
@@ -157,8 +201,6 @@ private theorem fusion_letter_compression (ij : Fin 4 × Fin 4) :
     ring_nf <;>
     simp [Complex.I_sq]
 
-set_option maxHeartbeats 800000 in
--- The diagonal core is a finite 4-by-4 product-bond calculation with complex `I` entries.
 private theorem fusion_projection_insertion (ij kl : Fin 4 × Fin 4) :
     MPOTensor.mulTensor tensor tensor ij * fusionW * fusionV *
         MPOTensor.mulTensor tensor tensor kl =
@@ -170,19 +212,15 @@ private theorem fusion_projection_insertion (ij kl : Fin 4 × Fin 4) :
   · subst j
     by_cases hkl : k = l
     · subst l
-      ext a b
-      by_cases ha : a = (if i = 0 ∨ i = 1 then 1 else 2)
-      · subst a
-        fin_cases i <;> fin_cases b <;> fin_cases k <;>
-          simp [fusionV, fusionW, fusionProductLetter, fusionProductDiagonalLetter,
-            Matrix.mul_apply, Fin.sum_univ_four, Fin.reduceEq] <;>
-          ring_nf <;>
-          simp [Complex.I_sq]
-      · have hz : ∀ c, fusionProductLetter i i a c = 0 := by
-          intro c
-          fin_cases i <;>
-            simp_all [fusionProductLetter, fusionProductDiagonalLetter, Fin.reduceEq]
-        simp [Matrix.mul_apply, hz]
+      have h : fusionDiagonalLetterInt i * fusionCapInt * fusionDiagonalLetterInt k =
+          (2 : ℤ) • (fusionDiagonalLetterInt i * fusionDiagonalLetterInt k) := by
+        revert i k
+        decide_sparse
+      rw [Matrix.mul_assoc (fusionProductLetter i i), fusionW_mul_fusionV,
+        fusionProductLetter_self, fusionProductLetter_self, Matrix.mul_smul, Matrix.smul_mul,
+        ← MPSTensor.complexOfInt_mul, ← MPSTensor.complexOfInt_mul, h,
+        MPSTensor.complexOfInt_zsmul, smul_smul, ← MPSTensor.complexOfInt_mul]
+      norm_num
     · simp [fusionProductLetter, hkl]
   · simp [fusionProductLetter, hij]
 

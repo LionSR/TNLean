@@ -899,6 +899,7 @@ import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import TNLean.MPS.FundamentalTheorem.Compression.NormalizedCompressionSimilarity
 import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
 import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.FundamentalTheorem.Compression.SplitUniqueness
 import TNLean.MPS.FundamentalTheorem.Compression.SplitUniquenessGauge
 import TNLean.MPS.FundamentalTheorem.Compression.Splitting

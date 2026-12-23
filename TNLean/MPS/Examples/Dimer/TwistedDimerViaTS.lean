@@ -82,13 +82,37 @@ lemma bondVec_completeness (b₁ b₂ c₁ c₂ : Fin 2) :
     ∑ v : Fin 4, bondVec v b₁ b₂ * bondVec v c₁ c₂ = if b₁ = c₁ ∧ b₂ = c₂ then 1 else 0 := by
   have h2 := inv_sqrt_two_mul_self
   fin_cases b₁ <;> fin_cases b₂ <;> fin_cases c₁ <;> fin_cases c₂ <;>
-    simp [Fin.sum_univ_four, bondVec, tau] <;> nlinarith [h2]
+    simp [Fin.sum_univ_four, bondVec, tau, h2] <;> norm_num
 
 /-- The real weight contributed by one coarse-graining Kraus label to the
 one-site physical closure. -/
 def coarseWeight (v : Fin 4) (k f₁ f₂ L L' : Fin 2) : ℝ :=
   ∑ b : Fin 2, ∑ c : Fin 2,
     bondVec v b b * bondVec v c c * (Cmat k L L' * tau k f₁ / 2 * (Cmat k b c * tau k f₂ / 2))
+
+/-- The pairing of a bond outcome with the bond matrix $C_k$: the symmetric outcome gives
+$x = 7/8$, the antisymmetric one $\pm y = \pm 1/8$ with the flag sign, the others zero. -/
+private lemma bondVec_Cmat_sum (v : Fin 4) (k : Fin 2) :
+    ∑ b : Fin 2, ∑ c : Fin 2, bondVec v b b * bondVec v c c * Cmat k b c =
+      if v = 0 then 7 / 8 else if v = 1 then tau k 1 / 8 else 0 := by
+  have h2 := inv_sqrt_two_mul_self
+  fin_cases v
+  · fin_cases k <;> simp [Fin.sum_univ_two, bondVec, Cmat, cDiag_eq, cOff_eq, h2] <;> norm_num
+  · fin_cases k <;> simp [Fin.sum_univ_two, bondVec, Cmat, cDiag_eq, cOff_eq, tau, h2] <;>
+      norm_num
+  · simp [Fin.sum_univ_two, bondVec]
+  · simp [Fin.sum_univ_two, bondVec]
+
+/-- The outer bond matrix entry and the flag signs factor out of the coarse-graining
+weight. -/
+private lemma coarseWeight_eq (v : Fin 4) (k f₁ f₂ L L' : Fin 2) :
+    coarseWeight v k f₁ f₂ L L' = Cmat k L L' * (tau k f₁ * tau k f₂) / 4 *
+      if v = 0 then 7 / 8 else if v = 1 then tau k 1 / 8 else 0 := by
+  rw [← bondVec_Cmat_sum, coarseWeight, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  ring
 
 /-- **The scalar identity behind the coarse-graining channel.**  Summed over
 the bond outcomes and the two site flags compatible with a prescribed one-site
@@ -98,10 +122,14 @@ lemma coarseWeight_sum (k F L L' : Fin 2) :
     ∑ t : Fin 4 × Fin 2 × Fin 2,
         (if t.2.1 + t.2.2 + bondShift t.1 = F then coarseWeight t.1 k t.2.1 t.2.2 L L' else 0) =
       Cmat k L L' * tau k F / 2 := by
-  have h2 := inv_sqrt_two_mul_self
-  fin_cases k <;> fin_cases F <;> fin_cases L <;> fin_cases L' <;>
-    simp [Fintype.sum_prod_type, Fin.sum_univ_four, Fin.sum_univ_two, coarseWeight, bondVec,
-      bondShift, tau, Cmat, cDiag_eq, cOff_eq] <;> nlinarith [h2]
+  have h0 : tau k 0 = 1 := by simp [tau]
+  have h1 : tau k 1 * tau k 1 = 1 := by fin_cases k <;> simp [tau]
+  simp only [coarseWeight_eq]
+  generalize Cmat k L L' = C
+  fin_cases F <;>
+    simp [Fintype.sum_prod_type, Fin.sum_univ_four, Fin.sum_univ_two, bondShift, h0, h1]
+  · linear_combination (C / 16) * h1
+  · ring
 
 /-- **The two-site physical closure on a fibre of the coarse-graining map.** -/
 lemma physClose2_T_fiber (X : Matrix (Fin 8) (Fin 8) ℂ) (L L' R R' f₁ f₂ b₁ b₂ c₁ c₂ : Fin 2) :
@@ -134,8 +162,9 @@ def IsCoarseSupported (v : Fin 4) (f₁ f₂ : Fin 2) (j : Fin 8) (i : Fin 8 × 
     bitF j = f₁ + f₂ + bondShift v
 
 instance decidableIsCoarseSupported (v : Fin 4) (f₁ f₂ : Fin 2) (j : Fin 8) (i : Fin 8 × Fin 8) :
-    Decidable (IsCoarseSupported v f₁ f₂ j i) :=
-  inferInstanceAs (Decidable (((_ ∧ _) ∧ (_ ∧ _)) ∧ _))
+    Decidable (IsCoarseSupported v f₁ f₂ j i) := by
+  unfold IsCoarseSupported
+  infer_instance
 
 /-- The Kraus operator of the coarse-graining channel at the label
 $(v, f_1, f_2)$: it reads the bond pair in the basis vector `v`, requires the

@@ -79,8 +79,11 @@ private noncomputable def sectorsFin : MPSTensor.SectorDecomposition (Fin (3 * 3
 /-- The two normal representatives have disjoint doubled-physical support. -/
 private lemma basisFin_disjoint_support :
     ∀ i, basisFin 0 i ≠ 0 → basisFin 1 i = 0 := by
-  intro i
-  fin_cases i <;> simp [basisFin, firstBasisTensor, secondBasisTensor]
+  intro i hi
+  refine ite_eq_right ?_
+  rintro rfl
+  change firstBasisTensor 8 ≠ 0 at hi
+  exact hi (ite_eq_right (by decide))
 
 private lemma firstBasis_transferMap :
     Kraus.mapLM firstBasisTensor = LinearMap.id := by
@@ -415,11 +418,23 @@ lemma ambient_eq_weighted_basis_blocks (i j : Fin 3) :
       if s = 0 then
         (invSqrtTwo • basis 0 (i, j)) 0 0
       else (basis 1 (i, j)) 0 0 := by
-  ext s t
-  fin_cases i <;> fin_cases j <;> fin_cases s <;> fin_cases t <;>
-    simp [ambient, basis, basisFin, Kraus.reindexPhysical, firstBasisTensor,
-      secondBasisTensor,
-      invSqrtTwo_mul_self, Matrix.smul_apply, finProdFinEquiv]
+  rw [ambient_eq_diagonal]
+  congr 1
+  funext s
+  have h₀ : ∀ i j : Fin 3, (finProdFinEquiv (i, j) = 0 ∨ finProdFinEquiv (i, j) = 4) ↔
+      i = j ∧ i ≠ 2 := by decide
+  have h₁ : ∀ i j : Fin 3, finProdFinEquiv (i, j) = 8 ↔ i = j ∧ i = 2 := by decide
+  fin_cases s
+  · change ambientVirtualWeight 0 i j =
+      (invSqrtTwo • firstBasisTensor (finProdFinEquiv (i, j))) 0 0
+    rcases eq_or_ne i j with rfl | hij
+    · by_cases hi : i = 2 <;>
+        simp [ambientVirtualWeight, firstBasisTensor, h₀, invSqrtTwo_mul_self, hi]
+    · simp [ambientVirtualWeight, firstBasisTensor, h₀, hij]
+  · change ambientVirtualWeight 1 i j = secondBasisTensor (finProdFinEquiv (i, j)) 0 0
+    rcases eq_or_ne i j with rfl | hij
+    · by_cases hi : i = 2 <;> simp [ambientVirtualWeight, secondBasisTensor, h₁, hi]
+    · simp [ambientVirtualWeight, secondBasisTensor, h₁, hij]
 
 /-- Evaluation of the assembled decomposition in its two flattened bond
 coordinates.
@@ -776,10 +791,14 @@ private lemma physClose1_ambient (X : Matrix (Fin 2) (Fin 2) ℂ) :
       (X 0 0 / 2) • binaryProjection +
         X 1 1 • terminalProjection := by
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [physClose1_apply, ambient, binaryProjection, terminalProjection,
-      Matrix.mul_apply, Matrix.trace, Fin.sum_univ_two, Matrix.smul_apply] <;>
+  rw [physClose1_apply, ambient_eq_diagonal]
+  by_cases hij : i = j
+  · subst hij
+    by_cases hi : i = 2 <;>
+      simp [ambientVirtualWeight, binaryProjection, terminalProjection, Matrix.trace,
+        Fin.sum_univ_two, hi]
     ring
+  · simp [ambientVirtualWeight, binaryProjection, terminalProjection, hij]
 
 /-- The two-site physical closure is the corresponding sum of the uniform binary-pair state and the
 pure terminal-pair state.
@@ -791,11 +810,16 @@ private lemma physClose2_ambient (X : Matrix (Fin 2) (Fin 2) ℂ) :
   ext p q
   obtain ⟨i₁, i₂⟩ := p
   obtain ⟨j₁, j₂⟩ := q
-  fin_cases i₁ <;> fin_cases i₂ <;> fin_cases j₁ <;> fin_cases j₂ <;>
-    simp [physClose2_apply, ambient, binaryPairState, terminalPairState,
-      binaryProjection, terminalProjection, Matrix.mul_apply, Matrix.trace,
-      Fin.sum_univ_two, Matrix.smul_apply, Matrix.kronecker] <;>
+  rw [physClose2_apply, ambient_eq_diagonal, ambient_eq_diagonal, Matrix.diagonal_mul_diagonal]
+  by_cases h₁ : i₁ = j₁ <;> by_cases h₂ : i₂ = j₂
+  · subst h₁ h₂
+    by_cases hi₁ : i₁ = 2 <;> by_cases hi₂ : i₂ = 2 <;>
+      simp [ambientVirtualWeight, binaryPairState, terminalPairState, binaryProjection,
+        terminalProjection, Matrix.trace, Fin.sum_univ_two, hi₁, hi₂]
     ring
+  all_goals
+    simp [ambientVirtualWeight, binaryPairState, terminalPairState, binaryProjection,
+      terminalProjection, h₁, h₂]
 
 /-- Tracing out the second physical site carries the two-site closure to the one-site closure.
 This is equation `eq:Smap` of arXiv:1606.00608, Definition 4.1, lines
@@ -803,13 +827,13 @@ This is equation `eq:Smap` of arXiv:1606.00608, Definition 4.1, lines
 private lemma ambientCoarseMap_physClose2 (X : Matrix (Fin 2) (Fin 2) ℂ) :
     ambientCoarseMap (physClose2 ambient X) = physClose1 ambient X := by
   rw [physClose2_ambient, physClose1_ambient]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [ambientCoarseMap, Matrix.partialTraceRightLM,
-      Matrix.partialTraceRight_apply, binaryPairState, terminalPairState,
-      binaryProjection, terminalProjection, Matrix.kronecker,
-      Fin.sum_univ_three, Matrix.smul_apply] <;>
-    ring
+  have h (A B : Matrix (Fin 3) (Fin 3) ℂ) :
+      ambientCoarseMap (Matrix.kronecker A B) = B.trace • A :=
+    Matrix.partialTraceRight_kronecker A B
+  rw [binaryPairState, terminalPairState, LinearMap.map_add, LinearMap.map_smul,
+    LinearMap.map_smul, LinearMap.map_smul, h, h, trace_binaryProjection,
+    trace_terminalProjection]
+  module
 
 /-- The completed preparation channel carries the one-site closure to the two-site closure.
 This is equation `eq:Tmap` of arXiv:1606.00608, Definition 4.1, lines

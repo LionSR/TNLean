@@ -96,13 +96,18 @@ lemma rightPairing_mul_leftPairing : rightPairing * leftPairing =
        1 / 8, 3 / 8, 1 / 8, 3 / 8;
        1 / 8, 3 / 8, 1 / 8, 3 / 8] := by
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [leftPairing, rightPairing, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+  rw [Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [leftPairing, rightPairing] <;> ring
+
+/-- The neighboring coefficients take only the values `3 / 8` and `1 / 8`. -/
+private lemma rightPairing_mul_leftPairing_eq_or (k h : Fin 4) :
+    (rightPairing * leftPairing) k h = 3 / 8 ∨ (rightPairing * leftPairing) k h = 1 / 8 := by
+  rw [rightPairing_mul_leftPairing]
+  fin_cases k <;> fin_cases h <;> first | exact Or.inl rfl | exact Or.inr rfl
 
 lemma rightPairing_mul_leftPairing_re_pos (k h : Fin 4) :
     0 < ((rightPairing * leftPairing) k h).re := by
-  rw [rightPairing_mul_leftPairing]
-  fin_cases k <;> fin_cases h <;> norm_num
+  rcases rightPairing_mul_leftPairing_eq_or k h with h' | h' <;> rw [h'] <;> norm_num
 
 lemma rightPairing_mul_leftPairing_ne_idempotent :
     (rightPairing * leftPairing) * (rightPairing * leftPairing) ≠
@@ -276,6 +281,25 @@ equation `AppUkU=rl`, lines 1381--1388. -/
       if i = j then (if alpha = 0 then 1 else (1 / 8) * oneSectorSign i) else 0 := by
   rw [oneSectorRightTensor, Matrix.diagonal_apply]
 
+private lemma leftPairing_apply (beta i j : Fin 2) :
+    leftPairing beta (finProdFinEquiv (i, j)) =
+      if beta = 0 then 1 / 4 else oneSectorSign j := by
+  fin_cases beta <;> fin_cases i <;> fin_cases j <;> rfl
+
+private lemma rightPairing_apply (alpha i j : Fin 2) :
+    rightPairing (finProdFinEquiv (i, j)) alpha =
+      if alpha = 0 then 1 else (1 / 8) * oneSectorSign i := by
+  have h : (-1 / 8 : ℂ) = 1 / 8 * -1 := by norm_num
+  fin_cases alpha <;> fin_cases i <;> fin_cases j
+  · rfl
+  · rfl
+  · rfl
+  · rfl
+  · exact (mul_one _).symm
+  · exact (mul_one _).symm
+  · exact h
+  · exact h
+
 /-- A one-sector physical factorization of the counterexample tensor.  The
 parity of the physical index controls the left Pauli \(Z\), while division by
 two controls the right Pauli \(Z\).
@@ -300,12 +324,17 @@ noncomputable def oneSectorFactorization : PhysicalSectorFactorization tensor wh
     obtain ⟨h, y₁, y₂⟩ := r
     fin_cases k
     fin_cases h
-    fin_cases beta <;> fin_cases alpha <;>
-      fin_cases x₁ <;> fin_cases x₂ <;> fin_cases y₁ <;> fin_cases y₂ <;>
-      norm_num [Matrix.reindex_apply, oneSectorEquiv, physicalSlice, tensor, sectorMatrix,
-        leftPairing, rightPairing, oneSectorLeftTensor, oneSectorRightTensor,
-        oneSectorSign, Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply,
-        Matrix.diagonal_apply, finProdFinEquiv]
+    simp only [Matrix.reindex_apply, Matrix.conjTranspose_one, Matrix.one_mul, Matrix.mul_one]
+    change tensor (finProdFinEquiv (x₂, x₁), finProdFinEquiv (y₂, y₁)) beta alpha =
+      Matrix.blockDiagonal' (fun _ : Fin 1 ↦ Matrix.kroneckerMap (· * ·)
+        (oneSectorLeftTensor beta) (oneSectorRightTensor alpha)) ⟨0, (x₁, x₂)⟩ ⟨0, (y₁, y₂)⟩
+    rw [Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply, oneSectorLeftTensor_apply,
+      oneSectorRightTensor_apply]
+    by_cases h₁ : x₁ = y₁ <;> by_cases h₂ : x₂ = y₂
+    · subst h₁ h₂
+      simpa only [tensor, sectorMatrix, Matrix.vecMulVec_apply, ite_true] using
+        congrArg₂ (· * ·) (leftPairing_apply beta x₂ x₁) (rightPairing_apply alpha x₂ x₁)
+    all_goals simp [tensor, h₁, h₂]
 
 /-- The sole neighboring operator of the one-sector factorization is diagonal,
 with eigenvalues \(3/8,1/8,1/8,3/8\).
@@ -330,8 +359,10 @@ lemma oneSector_neighboringOperator_eq
       if z.1 = z.2 then (3 / 8 : ℂ) else 1 / 8) (x₁, x₂) (y₁, y₂)
   simp only [Fin.sum_univ_two]
   simp_rw [oneSectorLeftTensor_apply, oneSectorRightTensor_apply]
-  fin_cases x₁ <;> fin_cases x₂ <;> fin_cases y₁ <;> fin_cases y₂ <;>
-    simp [oneSectorSign, Fin.isValue] <;> norm_num
+  by_cases h₁ : x₁ = y₁ <;> by_cases h₂ : x₂ = y₂
+  · subst h₁ h₂
+    fin_cases x₁ <;> fin_cases x₂ <;> simp [oneSectorSign] <;> norm_num
+  all_goals simp [h₁, h₂]
 
 /-- The neighboring operator in the one-sector factorization is positive
 semidefinite.
@@ -428,8 +459,8 @@ lemma neighboringOperator_posSemidef (k h : Fin 4) :
   rw [neighboringOperator_eq]
   apply Matrix.PosSemidef.diagonal
   intro i
-  rw [rightPairing_mul_leftPairing]
-  fin_cases k <;> fin_cases h <;> norm_num [Complex.nonneg_iff]
+  rcases rightPairing_mul_leftPairing_eq_or k h with h' | h' <;> rw [h'] <;>
+    norm_num [Complex.nonneg_iff]
 
 lemma factorization_sectorVirtualMatrixFamily_span_eq_top :
     Submodule.span ℂ (Set.range factorization.sectorVirtualMatrixFamily) = ⊤ :=

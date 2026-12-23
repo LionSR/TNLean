@@ -26,6 +26,14 @@ noncomputable section
 
 namespace MPSTensor
 
+/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
+search for this instance at every use. -/
+private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
+    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
+    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
+  map_add f := f.map_add
+  map_zero f := f.map_zero
+
 private abbrev ChainMat (N : ℕ) := Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ
 private abbrev ChainVec (N : ℕ) := EuclideanSpace ℂ (Fin N → Fin 2)
 
@@ -905,7 +913,7 @@ theorem kitaevOpenFFHamiltonian_gap_lower_bound {N : ℕ} (hN : 2 ≤ N)
   · have hpos : (1 : ℝ) ≤ ((kitaevOpenDomainWalls s).card : ℝ) := by
       exact_mod_cast one_le_card.mpr (ne_empty_iff_nonempty.mp fun he =>
         hs ((domainWalls_eq_empty_iff hN s).mp he))
-    nlinarith [sq_nonneg ‖ψ s‖]
+    nlinarith only [sq_nonneg ‖ψ s‖, hpos]
 
 /-- First excited state \(\ket{\phi_{\mathrm{exc}}} = \ket{-} \otimes \ket{+}^{\otimes (N-1)}\). -/
 def kitaevFirstExcitedKet (N : ℕ) : EuclideanSpace ℂ (Fin N → Fin 2) :=
@@ -930,7 +938,7 @@ theorem kitaevFirstExcitedKet_props {N : ℕ} (hN : 2 ≤ N) :
   · have hsq : ‖kitaevFirstExcitedKet N‖ ^ 2 = 1 := by
       simpa [kitaevFirstExcitedKet, s₁, inner_self_eq_norm_sq_to_K, ← Complex.ofReal_pow] using
         congrArg Complex.re (inner_xBasisKet s₁ s₁)
-    nlinarith [norm_nonneg (kitaevFirstExcitedKet N)]
+    nlinarith only [norm_nonneg (kitaevFirstExcitedKet N), hsq]
   · exact (mul_eq_zero.mp <| show (2 : ℂ) * ⟪u, kitaevFirstExcitedKet N⟫_ℂ = 0 by
       rw [← inner_smul_right, ← hFF, ← isSymmetric_toEuclideanLin_iff.mpr
         (kitaevOpenHamiltonian_forms_and_posSemidef N).2.2.2.2.2.isHermitian,
@@ -965,7 +973,7 @@ theorem kitaevOpenHamiltonian_isGapped_iff {N : ℕ} (hN : 2 ≤ N) {Δ : ℝ} :
           = ((-((N - 1 : ℕ) : ℝ) + 2 * ((kitaevOpenDomainWalls s).card : ℝ) : ℝ) : ℂ) by
             push_cast; rfl]
         have : (1 : ℝ) ≤ (kitaevOpenDomainWalls s).card := by exact_mod_cast hpos
-        exact Complex.real_le_real.mpr (by linarith)
+        exact Complex.real_le_real.mpr (by linarith only [this])
   refine ⟨fun hgap => ?_, hgap2.mono⟩
   obtain ⟨hnorm, -, hFF⟩ := kitaevFirstExcitedKet_props hN
   have heig : toEuclideanLin (kitaevOpenHamiltonian N) (kitaevFirstExcitedKet N) =
@@ -977,7 +985,7 @@ theorem kitaevOpenHamiltonian_isGapped_iff {N : ℕ} (hN : 2 ≤ N) {Δ : ℝ} :
   rcases hgap.2 _ (Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.mpr
       heig, fun h0 => by rw [h0, norm_zero] at hnorm; norm_num at hnorm⟩) with heq | hle
   · norm_num at heq
-  · have hre := (Complex.le_def.mp hle).1; simp at hre; linarith
+  · have hre := (Complex.le_def.mp hle).1; simp at hre; linarith only [hre]
 
 end MPSTensor
 

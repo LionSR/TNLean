@@ -214,7 +214,7 @@ theorem card_perm_comp_eq (i j : Fin 4 → Fin 2) :
         Nat.choose 4 (legWeight j) =
       if legWeight i = legWeight j then 24 else 0 := by
   revert i j
-  decide
+  decide +kernel
 
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2433–2435.
 The entries of $\Pi_{\mathrm{sym}}$: $1/\binom4k$ between basis states of the same weight
@@ -240,11 +240,11 @@ theorem symProjector_apply (i j : Fin 4 → Fin 2) :
 theorem choose_legWeight_dvd (i : Fin 4 → Fin 2) :
     24 / Nat.choose 4 (legWeight i) * Nat.choose 4 (legWeight i) = 24 := by
   revert i
-  decide
+  decide +kernel
 
 theorem sum_div_choose_legWeight :
     ∑ i : Fin 4 → Fin 2, 24 / Nat.choose 4 (legWeight i) = 120 := by
-  decide
+  decide +kernel
 
 theorem trace_symProjector : symProjector.trace = 5 := by
   have h : ∀ i, symProjector i i = ((24 / Nat.choose 4 (legWeight i) : ℕ) : ℂ) * 24⁻¹ := by
@@ -318,12 +318,13 @@ theorem akltLegs_apply (j v : Fin 4 → Fin 2) :
       ite_eq_left h3, pow_add]
     ring
   · rw [ite_eq_right fun h' => h (hj.mp h')]
-    split_ifs <;> simp_all
+    simp only [not_and_or] at h
+    rcases h with h | h | h | h <;> simp only [h, ↓reduceIte, zero_mul, mul_zero]
 
 theorem legWeight_vec (α β γ δ : Fin 2) :
     legWeight ![α, β, 1 - γ, 1 - δ] = α.val + β.val + (1 - γ.val) + (1 - δ.val) := by
   revert α β γ δ
-  decide
+  decide +kernel
 
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2434–2436.
 The explicit entries of the AKLT tensor:
