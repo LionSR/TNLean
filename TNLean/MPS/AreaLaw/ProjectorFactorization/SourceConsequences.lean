@@ -210,7 +210,7 @@ theorem exists_relent_of_isGapped_source (R : ℕ) :
   have hpow : 1 ≤ (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) ^ 3 :=
     one_le_pow₀ (by linarith)
   have hC₁ : 1 ≤ (K₀ + 1) * (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) ^ 3 := by
-    nlinarith
+    nlinarith only [hK₀, hpow]
   rcases lt_or_ge q 2 with hq | hq
   · -- For `q = 1` the window condition fails: the entropy vanishes and `F(ξ', 1) > 0`.
     have hq1 : q = 1 := by have := NeZero.one_le (n := q); omega
@@ -226,7 +226,7 @@ theorem exists_relent_of_isGapped_source (R : ℕ) :
   refine relent_of_projectorFactorization_of_le_entropy hq hΩ hcl hξ hC₁ (fun m _ ↦ ?_) hS
   obtain ⟨OB, OL, OR, hF'⟩ := hF hJ hΔ h hh hhJ hΩ hgap hspan c m
   refine ⟨OB, OL, OR, hF'.mono (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)⟩
-  nlinarith
+  linarith
 
 
 /-- Matrix product state approximation with the printed entropy threshold and the

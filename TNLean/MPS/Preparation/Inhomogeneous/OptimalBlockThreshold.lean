@@ -576,7 +576,7 @@ theorem exists_isPreparedInDepth_blockMatVector_of_two_clog (d D : ℕ) (hd : 2 
           (isUnitaryCircuitOn_pairLayerOp hN hr fun k => hKw (Wp k) (hWu k))
       refine (hc.mono ?_).isUnitaryCircuit
       have : Kw ≤ Kw * L := Nat.le_mul_of_pos_right _ hL1
-      nlinarith
+      linarith
     · exact blockMatVector_pairFamilyVector_eq_mulVec hd0 hN hr hdig X ω
         (fun c _ k τ => hUX k _ _ τ) hWp s
 

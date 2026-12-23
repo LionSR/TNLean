@@ -283,6 +283,7 @@ theorem akltTensorRMP_virtual_projRep :
     groupCohomology.H2π _
       (groupCohomology.cocyclesOfIsMulCocycle₂ akltOmega_isCocycle) ≠ 0 := by
   refine ⟨fun g i => ?_, aklt_isNontrivialSPT⟩
+  have hrow : (0 : Fin 2 → ℂ) = ![0, 0] := by ext a; fin_cases a <;> rfl
   change twistedTensor akltTensorRMP akltZ2Z2Action g i * (akltRepX g : Matrix _ _ ℂ) =
     (akltRepX g : Matrix _ _ ℂ) * akltTensorRMP i
   rcases Multiplicative.zmod2sq_cases g with rfl | rfl | rfl | rfl
@@ -295,9 +296,8 @@ theorem akltTensorRMP_virtual_projRep :
       simp [akltRepX]; rfl
     rw [hX]
     simp only [twistedTensor, hU]
-    fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-      simp [Fin.sum_univ_three, Matrix.mul_apply, Fin.sum_univ_two, akltTensorRMP_zero,
-        akltTensorRMP_one, akltTensorRMP_two]
+    fin_cases i <;> simp [Fin.sum_univ_three, akltTensorRMP_zero, akltTensorRMP_one,
+      akltTensorRMP_two, hrow]
   · have hU : akltZ2Z2Action (Multiplicative.ofAdd ((0, 1) : ZMod 2 × ZMod 2)) =
         !![(1 : ℂ), 0, 0; 0, -1, 0; 0, 0, -1] := by
       simp only [akltZ2Z2Action, Matrix.ofCommutingInvolutions_ofAdd_01]; rfl
@@ -306,9 +306,8 @@ theorem akltTensorRMP_virtual_projRep :
       simp [akltRepX]
     rw [hX]
     simp only [twistedTensor, hU]
-    fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-      simp [Fin.sum_univ_three, Matrix.mul_apply, Fin.sum_univ_two, akltTensorRMP_zero,
-        akltTensorRMP_one, akltTensorRMP_two]
+    fin_cases i <;> simp [Fin.sum_univ_three, akltTensorRMP_zero, akltTensorRMP_one,
+      akltTensorRMP_two, hrow]
   · have hU : akltZ2Z2Action (Multiplicative.ofAdd ((1, 1) : ZMod 2 × ZMod 2)) =
         !![(-1 : ℂ), 0, 0; 0, 0, 1; 0, 1, 0] * !![(1 : ℂ), 0, 0; 0, -1, 0; 0, 0, -1] := by
       simp only [akltZ2Z2Action, Matrix.ofCommutingInvolutions_ofAdd_11]; rfl
@@ -320,9 +319,8 @@ theorem akltTensorRMP_virtual_projRep :
       ext a b; fin_cases a <;> fin_cases b <;> simp [Matrix.mul_apply]
     rw [hX]
     simp only [twistedTensor, hU]
-    fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-      simp [Fin.sum_univ_three, Matrix.mul_apply, Fin.sum_univ_two, akltTensorRMP_zero,
-        akltTensorRMP_one, akltTensorRMP_two]
+    fin_cases i <;> simp [Fin.sum_univ_three, akltTensorRMP_zero, akltTensorRMP_one,
+      akltTensorRMP_two, hrow]
 
 /-- Bridge: the printed Pauli form is on-site symmetric under the spin-`1` representation
 of `SO(3)`. -/

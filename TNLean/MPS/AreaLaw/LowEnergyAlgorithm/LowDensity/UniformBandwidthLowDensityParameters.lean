@@ -79,7 +79,7 @@ private lemma log_uniform_filter_base_le {A eta g v : ℝ} {m ell : ℕ}
     have hnum : (A + 1) * v ^ 2 + eta ≤ (A + 2) * v ^ 2 * (1 + eta) := by
       have hp1 : 0 ≤ (A + 1) * v ^ 2 * eta := by positivity
       have hp2 : 0 ≤ (v ^ 2 - 1) * eta := mul_nonneg (by linarith only [hv2]) heta.le
-      nlinarith only [hp1, hp2, hv2]
+      linarith only [hp1, hp2, sq_nonneg v]
     calc
       (ell : ℝ) ≤ (A + 1) * v ^ 2 / g + eta := hup
       _ ≤ (A + 1) * v ^ 2 / g + eta / g := by linarith only [hetag]
@@ -103,7 +103,7 @@ private lemma log_uniform_filter_base_le {A eta g v : ℝ} {m ell : ℕ}
   rw [log_mul hmpos.ne' (pow_ne_zero 2 hellpos.ne'), log_pow]
   norm_num only [Nat.cast_ofNat]
   rw [hv] at *
-  nlinarith only [hlogell, hlogv, hlogm, hlogg, hlogeta, hlogA2v]
+  linarith only [hlogell, hlogv, hlogm, hlogg, hlogeta, hlogA2v]
 
 /-- One universal constant, quantified before the low-density bandwidth `etaLD > 0`, controls
 the additive-bandwidth window scale `ell = ⌈A * v^2 / g + etaLD⌉₊`, the polynomial count
@@ -129,7 +129,7 @@ lemma exists_uniform_bandwidth_low_density_filter_parameters :
   let Ktail : ℝ := 691200 * exp (11 / 8)
   have hKtail : 1 ≤ Ktail := by
     have he : 1 ≤ exp (11 / 8 : ℝ) := one_le_exp (by norm_num)
-    dsimp only [Ktail]; nlinarith only [he]
+    dsimp only [Ktail]; linarith only [he]
   have hKtailpos : 0 < Ktail := zero_lt_one.trans_le hKtail
   have hlogKtail : 0 ≤ log Ktail := log_nonneg hKtail
   let M : ℝ := max 100 (max (log 400000) (8 * (log Ktail + 2)))
@@ -232,7 +232,8 @@ lemma exists_uniform_bandwidth_low_density_filter_parameters :
       have hxi0 : 0 ≤ xi := by dsimp only [xi]; positivity
       nlinarith only [hsmall, hg2, heta0, hxi0]
     refine ⟨hxi1, hsmall.trans ?_⟩
-    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hg.le hgw 2) (by norm_num)
+    with_reducible_and_instances
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hg.le hgw 2) (by norm_num)
   · intro R hR hRup
     let E : ℝ := 4 * (ell : ℝ) ^ 2 * sqrt ((4 * g / 5) / R)
     have hscale : A * v ^ 2 ≤ g * (ell : ℝ) := by
@@ -253,22 +254,22 @@ lemma exists_uniform_bandwidth_low_density_filter_parameters :
           v ^ 2 * (4 * A / 35) = (4 * A * v ^ 2) / 35 := by ring
           _ ≤ (4 * g * (ell : ℝ) ^ 2) / (5 * R) := by
             apply (div_le_div_iff₀ (by norm_num : (0 : ℝ) < 35) (by positivity)).2
-            nlinarith only [hcross]
+            linarith only [hcross]
           _ = (ell : ℝ) ^ 2 * ((4 * g / 5) / R) := by ring
       have hroot : v * sqrt (4 * A / 35) ≤ (ell : ℝ) * sqrt ((4 * g / 5) / R) :=
         (sq_le_sq₀ (by positivity) (by positivity)).mp hsq
       have hmul := mul_le_mul_of_nonneg_left hroot (show 0 ≤ 4 * (ell : ℝ) by positivity)
-      dsimp only [E]; nlinarith only [hmul]
+      dsimp only [E]; linarith only [hmul]
     have hmargin : 264 * (ell : ℝ) * cA * v + (ell : ℝ) * v ≤ E := by
       calc
         264 * (ell : ℝ) * cA * v + (ell : ℝ) * v = ((ell : ℝ) * v) * (264 * cA + 1) := by ring
         _ ≤ ((ell : ℝ) * v) * (4 * sqrt (4 * A / 35)) :=
           mul_le_mul_of_nonneg_left hAabsorb (mul_nonneg hellpos.le hv0)
-        _ ≤ E := by nlinarith only [hE]
+        _ ≤ E := by linarith only [hE]
     have hellv : A ≤ (ell : ℝ) * v := by
       have h1 : A ≤ (ell : ℝ) := by linarith only [hAeta, hLD]
       exact h1.trans (by simpa only [mul_one] using mul_le_mul_of_nonneg_left hv1 hellpos.le)
-    have hdecay : 12 * log (D : ℝ) - E ≤ -A := by nlinarith only [hlogDlin, hmargin, hellv]
+    have hdecay : 12 * log (D : ℝ) - E ≤ -A := by linarith only [hlogDlin, hmargin, hellv]
     have hDexp : (D : ℝ) ^ 12 = exp (12 * log (D : ℝ)) := by
       calc
         (D : ℝ) ^ 12 = (exp (log (D : ℝ))) ^ 12 := by rw [exp_log hDpos]
@@ -296,10 +297,10 @@ lemma uniform_bandwidth_dyadic_residual_le {A v g eta : ℝ}
   have hlogup : log (2 : ℝ) ≤ 1 := by
     linarith [log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
   have hshift : v + (i : ℝ) / 2 ≤ v + i * log 2 := by
-    nlinarith [mul_le_mul_of_nonneg_left hloglow (Nat.cast_nonneg i)]
+    linarith [mul_le_mul_of_nonneg_left hloglow (Nat.cast_nonneg i)]
   have hinc : (i : ℝ) ≤ (v + i * log 2) ^ 2 - v ^ 2 := by
     have hs := pow_le_pow_left₀ (by positivity : 0 ≤ v + (i : ℝ) / 2) hshift 2
-    nlinarith [mul_nonneg (by linarith only [hv] : 0 ≤ v - 1) (Nat.cast_nonneg i)]
+    nlinarith only [mul_nonneg (by linarith only [hv] : 0 ≤ v - 1) (Nat.cast_nonneg i), hv, hs]
   have hcoef : 100 ≤ A / g := (le_div_iff₀ hg).mpr (by linarith only [hA, hg1])
   have hmul : 64 * (i : ℝ) ≤ (A / g) * ((v + i * log 2) ^ 2 - v ^ 2) :=
     mul_le_mul (by linarith only [hcoef]) hinc (Nat.cast_nonneg i) (by linarith only [hcoef])
@@ -319,7 +320,7 @@ lemma uniform_bandwidth_dyadic_residual_le {A v g eta : ℝ}
     rw [exp_natCast_mul, exp_log (by norm_num : (0 : ℝ) < 2)]
   rw [le_div_iff₀ (pow_pos (by norm_num : (0 : ℝ) < 2) _), hpow, ← exp_add, exp_le_exp]
   push_cast
-  nlinarith only [hscale, mul_le_mul_of_nonneg_left hlogup (Nat.cast_nonneg i)]
+  linarith only [hscale, mul_le_mul_of_nonneg_left hlogup (Nat.cast_nonneg i)]
 
 /-- Halving the effective width increases the additive-bandwidth count logarithm by at most
 `13 / 6`. Supporting ALVV, arXiv:1602.08828v2, Proposition `prop:albootstrap-ld`,
@@ -416,7 +417,7 @@ lemma log_uniform_bandwidth_filter_count_half_step {A eta g h : ℝ} {m : ℕ}
       mul_le_mul (mul_le_mul_of_nonneg_left hscale (by norm_num)) hBscale
         (by dsimp only [B']; positivity) (by positivity)
     _ ≤ (13 / 6) * (22 * (ell : ℝ) * B) := by
-      nlinarith only [mul_nonneg hell0.le (show 0 ≤ B by linarith only [hB])]
+      linarith only [mul_nonneg hell0.le (show 0 ≤ B by linarith only [hB])]
 
 /-- Uniform conversion from capped width `g = min (min v (etaLD / 2) / 6) 1` to the explicit
 deficit `v` whenever `0 < v ≤ etaLD`, avoiding any bandwidth multiplier on `1 / v`.
@@ -439,7 +440,7 @@ lemma uniform_bandwidth_capped_width_to_deficit {etaLD v : ℝ} {q : ℕ}
     · rw [show g = b / 6 from min_eq_left hh]
       have h1 : 1 / (b / 6) ≤ 12 / v :=
         (div_le_div_iff₀ (by positivity) hv).mpr (by linarith only [hblow])
-      have h2 : 12 / v ≤ 12 * (1 + 1 / v) := by rw [mul_add, mul_one, mul_one_div]; linarith
+      have h2 : 12 / v ≤ 12 * (1 + 1 / v) := by rw [mul_add, mul_one, mul_one_div]; linarith only
       exact h1.trans h2
     · rw [show g = 1 from min_eq_right (le_of_not_ge hh)]
       have hpos : 0 < 1 / v := one_div_pos.mpr hv
@@ -585,7 +586,7 @@ lemma exists_uniform_bandwidth_sharp_approximation_parameters :
   have htau1 : tau ≤ 1 :=
     (div_le_iff₀ hBpos).mpr (by simpa only [one_mul] using hdelta1.trans hB)
   have hgsq : 0 < g ^ 2 := sq_pos_of_pos hg
-  have hgsq1 : g ^ 2 ≤ 1 := by nlinarith only [hg, hg1]
+  have hgsq1 : g ^ 2 ≤ 1 := by linarith only [hg, hg1, mul_nonneg hg.le (sub_nonneg.2 hg1)]
   obtain ⟨ht0, htail0⟩ := hthreshold (g ^ 2) tau hgsq hgsq1 htau htau1
   have hlogg : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).mpr hg1)
   have hlogdelta : 0 ≤ log (1 / delta) := log_nonneg ((one_le_div hdelta).mpr hdelta1)
@@ -750,10 +751,10 @@ lemma sharp_uniform_bandwidth_log_count
       2 * (1 + log (12 + b)) * u * (1 + log a) := by
     have hfirst : log (q : ℝ) + 2 * log (ell : ℝ) ≤ 2 * (1 + log (12 + b)) * (u + log a) := by
       have huEq : u = 1 + log (q : ℝ) + log (1 / g) + log (1 + etaLD) := rfl
-      nlinarith only [hlogell, huEq, hlogq,
+      linarith only [hlogell, huEq, hlogq,
         mul_nonneg hlogK (sub_nonneg.mpr hu1), mul_nonneg hlogK hloga]
     have hlast : u + log a ≤ u * (1 + log a) := by
-      nlinarith only [mul_nonneg (sub_nonneg.mpr hu1) hloga]
+      linarith only [mul_nonneg (sub_nonneg.mpr hu1) hloga, hloga, hu1]
     calc
       _ ≤ 2 * (1 + log (12 + b)) * (u + log a) := hfirst
       _ ≤ 2 * (1 + log (12 + b)) * (u * (1 + log a)) :=
@@ -766,7 +767,7 @@ lemma sharp_uniform_bandwidth_log_count
     norm_num only [Nat.cast_ofNat]
   have hucube : u ≤ u ^ 3 := by
     have hsq : 1 ≤ u ^ 2 := one_le_pow₀ hu1
-    nlinarith only [mul_le_mul_of_nonneg_left hsq hu0]
+    linarith only [mul_le_mul_of_nonneg_left hsq hu0, hu0, hsq]
   have hux : u / g ≤ u ^ 3 / g := div_le_div_of_nonneg_right hucube hg.le
   have hpoly : (10 / g + b * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) + 2 * etaLD) * u ≤
       (12 + b) * (u ^ 3 / g + etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) := by
@@ -777,7 +778,7 @@ lemma sharp_uniform_bandwidth_log_count
         10 * (u / g) + 2 * (etaLD * u) + b * ((1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) := by
       ring
     rw [hrew]
-    nlinarith only [hux, hX, hE, hY, mul_nonneg hb hX, mul_nonneg hb hE]
+    linarith only [hux, hX, hE, hY, mul_nonneg hb hX, mul_nonneg hb hE]
   rw [hidentity]
   calc
     _ ≤ 22 * (ell : ℝ) * (2 * (1 + log (12 + b)) * u * (1 + log a)) :=

@@ -351,7 +351,7 @@ theorem quantumDoublePeriodicBlockedCoeff_renormBonds (g h : G)
            hc (v.1 - 1, v.2) *
              (vc (v.1, v.2 - 1) * torusVerticalClosureElement g (v.1, v.2 - 1))⁻¹,
            vc v * (hc (v.1 - 1, v.2))⁻¹)) then (1 : ℂ) else 0 := by
-    split_ifs <;> simp_all
+    rw [ite_zero_mul_ite_zero, one_mul]
   rw [hprod_mul]
   congr 1
   apply propext
@@ -514,7 +514,9 @@ theorem quantumDoubleGlobalRenormMatrix_mulVec_elementaryClosure (g h : G)
          (quantumDoubleRenormReducedSpins (p, q, r, s)).2.2, 1) := by
     simp [quantumDoubleRenormPhysical, quantumDoubleRenormReducedSpins, mul_assoc]
   simp only [harg, Equiv.symm_apply_eq, hP, quantumDoubleRenormReducedTensor, Prod.ext_iff]
-  split_ifs <;> simp_all [Prod.ext_iff]
+  rw [ite_zero_mul_ite_zero, one_mul]
+  congr 1
+  exact propext ⟨fun h => ⟨h.2.2.2, h.1, h.2.1, h.2.2.1⟩, fun h => ⟨h.2.1, h.2.2.1, h.2.2.2, h.1⟩⟩
 
 /-- **Normalized global torus `T`-to-`N ⊗ |1⟩` physical renormalization:**
 rewriting the coarse contraction in terms of the exact coisometry

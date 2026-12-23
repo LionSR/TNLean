@@ -77,6 +77,6 @@ theorem layerScale_exponent_le (k : ℕ) :
   change (1 + (Exponents.geometryDelta : ℝ)) * (k : ℝ) <
     (pitchScaleIndex k : ℝ) + 1 at hp
   rw [hz] at hf
-  nlinarith
+  linarith
 
 end TNLean.PEPS.AreaLaw.Geometry

@@ -37,6 +37,61 @@ namespace CompleteZipperFusionFamily
 
 section HaarModels
 
+/-- Fusion multiplicities of the group `ℤ₂`. -/
+private abbrev zmodTwoMult (a b c : Fin 2) : ℕ := if a + b = c then 1 else 0
+
+private abbrev zmodTwoLetter (c : Fin 2) (ik : Fin 2 × Fin 2) : Matrix (Fin 1) (Fin 1) ℂ :=
+  Matrix.of fun _ _ ↦ if ik.1 + c = ik.2 then 1 else 0
+
+private theorem zmodTwo_analysis_mul_synthesis (a b : Fin 2) :
+    (Matrix.of fun _ _ ↦ 1 :
+        Matrix ((c : Fin 2) × (Fin (zmodTwoMult a b c) × Fin 1)) (Fin 1 × Fin 1) ℂ) *
+      (Matrix.of fun _ _ ↦ 1 :
+        Matrix (Fin 1 × Fin 1) ((c : Fin 2) × (Fin (zmodTwoMult a b c) × Fin 1)) ℂ) = 1 := by
+  ext ⟨c, μ, x⟩ ⟨c', μ', x'⟩
+  have hc : a + b = c := by
+    by_contra h; simp only [zmodTwoMult, h, ↓reduceIte] at μ; exact Fin.elim0 μ
+  have hc' : a + b = c' := by
+    by_contra h; simp only [zmodTwoMult, h, ↓reduceIte] at μ'; exact Fin.elim0 μ'
+  subst hc; cases hc'; fin_cases x; fin_cases x'
+  have hμ : μ = μ' := Fin.ext (by
+    have := μ.isLt; have := μ'.isLt; simp only [zmodTwoMult, ↓reduceIte] at *; omega)
+  subst hμ; simp [Matrix.mul_apply]
+
+private theorem zmodTwo_pairLetter_eq (a b i k : Fin 2) :
+    (∑ j : Fin 2, zmodTwoLetter a (i, j) ⊗ₖ zmodTwoLetter b (j, k)) =
+      (Matrix.of fun _ _ ↦ 1 :
+          Matrix (Fin 1 × Fin 1) ((c : Fin 2) × (Fin (zmodTwoMult a b c) × Fin 1)) ℂ) *
+        Matrix.blockDiagonal' (fun c ↦
+          (1 : Matrix (Fin (zmodTwoMult a b c)) (Fin (zmodTwoMult a b c)) ℂ) ⊗ₖ
+            zmodTwoLetter c (i, k)) *
+        (Matrix.of fun _ _ ↦ 1 :
+          Matrix ((c : Fin 2) × (Fin (zmodTwoMult a b c) × Fin 1)) (Fin 1 × Fin 1) ℂ) := by
+  ext ⟨x, y⟩ ⟨z, w⟩; fin_cases x; fin_cases y; fin_cases z; fin_cases w
+  simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply, Matrix.mul_apply, Matrix.of_apply,
+    Matrix.blockDiagonal'_apply, Fintype.sum_sigma, Fintype.sum_prod_type, Finset.univ_unique,
+    Fin.default_eq_zero, Finset.sum_singleton, one_mul, mul_one, Matrix.one_apply]
+  have hlhs : (∑ j : Fin 2,
+      (if i + a = j then (1 : ℂ) else 0) * (if j + b = k then 1 else 0)) =
+      if i + (a + b) = k then 1 else 0 := by
+    rw [Finset.sum_eq_single (i + a)]
+    · simp [add_assoc]
+    · intro j _ hj; simp [hj.symm]
+    · intro h; exact absurd (Finset.mem_univ _) h
+  rw [hlhs, Finset.sum_eq_single (a + b)]
+  · let h0 : Fin (if a + b = a + b then 1 else 0) := ⟨0, by simp⟩
+    have huniq : ∀ μ : Fin (if a + b = a + b then 1 else 0), μ = h0 := fun μ ↦
+      Fin.ext (by have hlt : μ.val < 1 := (by simpa using μ.isLt); simp only [h0]; omega)
+    rw [Finset.sum_eq_single h0 (fun μ _ hμ ↦ absurd (huniq μ) hμ)
+      (fun h ↦ absurd (Finset.mem_univ _) h)]
+    rw [Finset.sum_eq_single (a + b) (fun c _ hc ↦ by simp [hc.symm])
+      (fun h ↦ absurd (Finset.mem_univ _) h)]
+    rw [Finset.sum_eq_single h0 (fun μ _ hμ ↦ absurd (huniq μ) hμ)
+      (fun h ↦ absurd (Finset.mem_univ _) h)]
+    simp
+  · intro c _ hc; simp [hc.symm]
+  · intro h; exact absurd (Finset.mem_univ _) h
+
 /-- The `ℤ₂` group fusion family (`r = 2`, `d = 2`, `bondDim c = 1`) realizing `ℂ[ℤ₂]`. -/
 def zmodTwoFusionFamily : CompleteZipperFusionFamily (Fin 2) (Fin 2) where
   bondDim _ := 1
@@ -52,55 +107,13 @@ def zmodTwoFusionFamily : CompleteZipperFusionFamily (Fin 2) (Fin 2) where
   fusionMultiplicity a b c := if a + b = c then 1 else 0
   fusionSynthesis _ _ := Matrix.of fun _ _ ↦ 1
   fusionAnalysis _ _ := Matrix.of fun _ _ ↦ 1
-  analysis_mul_synthesis a b := by
-    ext ⟨c, μ, x⟩ ⟨c', μ', x'⟩
-    have hc : a + b = c := by by_contra h; simp only [h, ↓reduceIte] at μ; exact Fin.elim0 μ
-    have hc' : a + b = c' := by by_contra h; simp only [h, ↓reduceIte] at μ'; exact Fin.elim0 μ'
-    subst hc; cases hc'; fin_cases x; fin_cases x'
-    have hμ : μ = μ' := Fin.ext (by
-      have := μ.isLt; have := μ'.isLt; simp only [↓reduceIte] at *; omega)
-    subst hμ; simp [Matrix.mul_apply]
-  pairLetter_eq_synthesis_mul_directSum_mul_analysis a b i k := by
-    ext ⟨x, y⟩ ⟨z, w⟩; fin_cases x; fin_cases y; fin_cases z; fin_cases w
-    simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply, Matrix.mul_apply, Matrix.of_apply,
-      Matrix.blockDiagonal'_apply, Fintype.sum_sigma, Fintype.sum_prod_type, Finset.univ_unique,
-      Fin.default_eq_zero, Finset.sum_singleton, one_mul, mul_one, Matrix.one_apply]
-    have hlhs : (∑ j : Fin 2,
-        (if i + a = j then (1 : ℂ) else 0) * (if j + b = k then 1 else 0)) =
-        if i + (a + b) = k then 1 else 0 := by
-      rw [Finset.sum_eq_single (i + a)]
-      · simp [add_assoc]
-      · intro j _ hj; simp [hj.symm]
-      · intro h; exact absurd (Finset.mem_univ _) h
-    rw [hlhs, Finset.sum_eq_single (a + b)]
-    · let h0 : Fin (if a + b = a + b then 1 else 0) := ⟨0, by simp⟩
-      have huniq : ∀ μ : Fin (if a + b = a + b then 1 else 0), μ = h0 := fun μ ↦
-        Fin.ext (by have hlt : μ.val < 1 := (by simpa using μ.isLt); simp only [h0]; omega)
-      rw [Finset.sum_eq_single h0 (fun μ _ hμ ↦ absurd (huniq μ) hμ)
-        (fun h ↦ absurd (Finset.mem_univ _) h)]
-      rw [Finset.sum_eq_single (a + b) (fun c _ hc ↦ by simp [hc.symm])
-        (fun h ↦ absurd (Finset.mem_univ _) h)]
-      rw [Finset.sum_eq_single h0 (fun μ _ hμ ↦ absurd (huniq μ) hμ)
-        (fun h ↦ absurd (Finset.mem_univ _) h)]
-      simp
-    · intro c _ hc; simp [hc.symm]
-    · intro h; exact absurd (Finset.mem_univ _) h
+  analysis_mul_synthesis := zmodTwo_analysis_mul_synthesis
+  pairLetter_eq_synthesis_mul_directSum_mul_analysis := zmodTwo_pairLetter_eq
   pairLetter_mul_synthesis a b i k := by
-    ext ⟨x, y⟩ ⟨c, μ, z⟩; fin_cases x; fin_cases y; fin_cases z
-    fin_cases a <;> fin_cases b <;> fin_cases c <;>
-      (try exact Fin.elim0 μ) <;>
-      (fin_cases μ; fin_cases i <;> fin_cases k <;>
-        (rw [Matrix.mul_apply, Matrix.mul_apply, Fintype.sum_sigma]
-         simp [Matrix.kroneckerMap_apply, Matrix.blockDiagonal'_apply, Matrix.one_apply,
-           Fin.sum_univ_two, Subsingleton.elim _ (0 : Fin 1)]))
+    rw [zmodTwo_pairLetter_eq, Matrix.mul_assoc, zmodTwo_analysis_mul_synthesis, Matrix.mul_one]
   analysis_mul_pairLetter a b i k := by
-    ext ⟨c, μ, z⟩ ⟨x, y⟩; fin_cases x; fin_cases y; fin_cases z
-    fin_cases a <;> fin_cases b <;> fin_cases c <;>
-      (try exact Fin.elim0 μ) <;>
-      (fin_cases μ; fin_cases i <;> fin_cases k <;>
-        (rw [Matrix.mul_apply, Matrix.mul_apply, Fintype.sum_sigma]
-         simp [Matrix.kroneckerMap_apply, Matrix.blockDiagonal'_apply, Matrix.one_apply,
-           Fin.sum_univ_two, Subsingleton.elim _ (0 : Fin 1)]))
+    rw [zmodTwo_pairLetter_eq, Matrix.mul_assoc, ← Matrix.mul_assoc,
+      zmodTwo_analysis_mul_synthesis, Matrix.one_mul]
   blockLeftInverse s ik := if ik = (0, s.1) then 1 else 0
   blockLeftInverse_apply c d x y x' y' := by
     fin_cases x; fin_cases y; fin_cases x'; fin_cases y'; fin_cases c <;> fin_cases d <;> simp

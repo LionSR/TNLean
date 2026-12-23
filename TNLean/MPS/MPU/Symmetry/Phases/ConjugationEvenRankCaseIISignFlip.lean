@@ -20,6 +20,11 @@ See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 
 open scoped Matrix Kronecker BigOperators
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 namespace MPOTensor
 
 section CaseIISignFlip
@@ -87,9 +92,10 @@ private theorem sigmaYUnitary_props :
       Matrix.add_mul, Matrix.mul_one, Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
       hUU, Matrix.one_kronecker_one, Matrix.mul_smul, Matrix.smul_mul, ← Matrix.mul_kronecker_mul,
       ← Matrix.mul_kronecker_mul, hUY]
-    ext ⟨a, b⟩ ⟨c, d⟩; fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-      simp [rPhase, Matrix.kroneckerMap_apply] <;>
-      ring_nf <;> simp [Complex.I_sq] <;> ring
+    rw [Matrix.diagonal_kronecker_diagonal, ← Matrix.diagonal_one, ← Matrix.diagonal_smul,
+      Matrix.diagonal_add, ← Matrix.diagonal_smul]
+    congr 1; funext ⟨a, b⟩; fin_cases a <;> fin_cases b <;>
+      simp [rPhase] <;> ring_nf <;> simp [Complex.I_sq] <;> ring
   · rw [Matrix.symplecticOrthogonalR, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add,
       Matrix.add_mul, Matrix.mul_one, Matrix.one_mul, Matrix.mul_smul, Matrix.smul_mul, hswY]
 
@@ -217,8 +223,9 @@ private theorem regroupLift_pauliX (hℓ : Even ℓ) (hr : Even r) :
     Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply, Option.mem_def,
     Option.some.injEq, Equiv.trans_apply, Equiv.prodCongr_apply, Prod.map_apply, Equiv.refl_apply,
     Equiv.symm_apply_eq]
-  fin_cases p21 <;> fin_cases p22 <;> fin_cases q21 <;> fin_cases q22 <;>
-    by_cases h1 : p1 = q1 <;> simp [h1, pauliX]
+  have hX : ∀ a b : Fin 2, pauliX a b = if Equiv.swap (0 : Fin 2) 1 a = b then 1 else 0 := by
+    intro a b; fin_cases a <;> fin_cases b <;> simp [pauliX]
+  simp only [hX, ← ite_and, ite_mul, one_mul, zero_mul, Prod.mk.injEq]
 
 private theorem Usite_and_M₁_props (hℓ : Even ℓ) (hr : Even r) :
     (Usite hℓ hr).IsUnitaryBetween ∧
@@ -235,11 +242,13 @@ private theorem Usite_and_M₁_props (hℓ : Even ℓ) (hr : Even r) :
       ext i j; fin_cases i <;> fin_cases j <;> simp [pauliZ, Matrix.mul_apply, Fin.sum_univ_two]
     rw [this, Matrix.one_kronecker_one]
   have hZH : (pauliZ ⊗ₖ pauliZ)ᴴ = pauliZ ⊗ₖ pauliZ := by
-    ext ⟨a, b⟩ ⟨c, d⟩; fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-      simp [pauliZ, Matrix.kroneckerMap_apply]
+    rw [Matrix.conjTranspose_kronecker]; have : pauliZᴴ = pauliZ := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [pauliZ]
+    rw [this]
   have hZr : (pauliZ ⊗ₖ pauliZ).map (starRingEnd ℂ) = pauliZ ⊗ₖ pauliZ := by
-    ext ⟨a, b⟩ ⟨c, d⟩; fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-      simp [pauliZ, Matrix.kroneckerMap_apply]
+    rw [Matrix.map_star_kronecker]; have : pauliZ.map (starRingEnd ℂ) = pauliZ := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [pauliZ]
+    rw [this]
   refine ⟨⟨?_, ?_⟩, ?_, ?_, ?_, ⟨?_, ?_⟩, ?_, ?_, ?_⟩
   · rw [Matrix.IsIsometry, Usite, regroupLift_conjTranspose, regroupLift_mul,
       Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul, hUU, Matrix.one_kronecker_one,
@@ -707,10 +716,12 @@ theorem exists_caseIICommutatorPath [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (h
       rw [hw_fl]
       have hsat : (if cOf (σ x) then (e (σ x)).2.2 else (e (σ x)).2.1) =
           (e (swapBit0 hℓ hr (σ x))).2.1 := by
-        dsimp only [e, cOf]; rw [swapBit0_eval]; split_ifs <;> simp_all
+        dsimp only [e, cOf]; rw [swapBit0_eval]; simp only [decide_eq_true_eq]
+        split_ifs <;> rfl
       have hsbt : (if cOf (σ x) then (e (σ x)).2.1 else (e (σ x)).2.2) =
           (e (swapBit0 hℓ hr (σ x))).2.2 := by
-        dsimp only [e, cOf]; rw [swapBit0_eval]; split_ifs <;> simp_all
+        dsimp only [e, cOf]; rw [swapBit0_eval]; simp only [decide_eq_true_eq]
+        split_ifs <;> rfl
       have h3 := (caseIIWeight_props (cOf (σ x)) (e (σ x)).2.1 (e (σ x)).2.2
         (e (σ (x + 1))).2.1 (e (swapBit0 hℓ hr (σ (x + 1)))).2.1).2.2
       simp only [w, idx, Equiv.symm_apply_apply]; rw [h3, hsat, hsbt]

@@ -124,31 +124,32 @@ private def rowFourEquiv :
 private def VFour : Matrix (Fin 4 → Fin 4) (Bool × Bool × Bool × Bool) ℂ :=
   Matrix.reindex rowFourEquiv (Equiv.refl _) rawFour
 
+private lemma inv_sqrt_two_mul_self :
+    (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = 1 / 2 := by
+  rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt zero_le_two]
+  norm_num
+
+/-- Four Bell amplitudes multiply to one quarter. -/
+private lemma inv_sqrt_two_pow_four :
+    (Real.sqrt 2 : ℂ)⁻¹ * ((Real.sqrt 2 : ℂ)⁻¹ * ((Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹)) =
+      1 / 4 := by
+  rw [inv_sqrt_two_mul_self, ← mul_assoc, inv_sqrt_two_mul_self]
+  norm_num
+
 private lemma VFour_apply (σ : Fin 4 → Fin 4) (t : Bool × Bool × Bool × Bool) :
     VFour σ t = if physicalBondPattern σ = t then 1 / 4 else 0 := by
-  have hsqrtTwoSq : ((↑(Real.sqrt 2) : ℂ) ^ 2) = 2 :=
-    Complex.ofReal_sqrt_sq 2 (by positivity)
-  have hsqrtTwoFourth : ((↑(Real.sqrt 2) : ℂ) ^ 4) = 4 := by
-    rw [show ((↑(Real.sqrt 2) : ℂ) ^ 4) = ((↑(Real.sqrt 2) : ℂ) ^ 2) ^ 2 by ring,
-      hsqrtTwoSq]
-    norm_num
-  have hsqrtTwoNe : (↑(Real.sqrt 2) : ℂ) ≠ 0 := by
-    exact_mod_cast ne_of_gt (Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 2))
-  rcases t with ⟨t0, t1, t2, t3⟩
-  simp [VFour, rawFour, rowFourEquiv, bellEmbedding, physicalBondPattern,
-    Matrix.kroneckerMap_apply]
-  split_ifs <;> simp_all
-  field_simp
-  ring_nf at hsqrtTwoFourth ⊢
-  rw [hsqrtTwoFourth]
+  change bellEmbedding ((pairEquiv (σ 0)).2, (pairEquiv (σ 1)).1) t.1 *
+    (bellEmbedding ((pairEquiv (σ 1)).2, (pairEquiv (σ 2)).1) t.2.1 *
+      (bellEmbedding ((pairEquiv (σ 2)).2, (pairEquiv (σ 3)).1) t.2.2.1 *
+        bellEmbedding ((pairEquiv (σ 3)).2, (pairEquiv (σ 0)).1) t.2.2.2)) = _
+  simp only [bellEmbedding, ite_zero_mul_ite_zero, inv_sqrt_two_pow_four, physicalBondPattern,
+    Prod.ext_iff]
 
 private lemma bellEmbedding_isometry : bellEmbeddingᴴ * bellEmbedding = 1 := by
   ext u v
   rcases u <;> rcases v <;>
-    norm_num [bellEmbedding, Matrix.mul_apply, Fintype.sum_prod_type,
-      Fin.sum_univ_two, Matrix.conjTranspose_apply] <;>
-    rw [← pow_two, ← Complex.ofReal_inv, ← Complex.ofReal_pow, inv_pow,
-      Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)] <;>
+    simp [bellEmbedding, Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two,
+      Matrix.conjTranspose_apply, finTwoEquiv, inv_sqrt_two_mul_self] <;>
     norm_num
 
 private lemma rawFour_isometry : rawFourᴴ * rawFour = 1 := by
@@ -164,28 +165,20 @@ private theorem amplitude (κ : Fin 4 → Fin 2) (σ : Fin 4 → Fin 4) :
     Matrix.trace ((List.ofFn fun l => purifier (σ l) (κ l)).prod) =
       (∏ n, channelCoeff (κ n)) * VFour σ
         (CPSVExample410CorrelatedFlip.bondPattern (flipTuple κ)) := by
-  have hsqrtTwoSq : ((↑(Real.sqrt 2) : ℂ) ^ 2) = 2 :=
-    Complex.ofReal_sqrt_sq 2 (by positivity)
-  have hsqrtTwoFourth : ((↑(Real.sqrt 2) : ℂ) ^ 4) = 4 := by
-    rw [show ((↑(Real.sqrt 2) : ℂ) ^ 4) = ((↑(Real.sqrt 2) : ℂ) ^ 2) ^ 2 by ring,
-      hsqrtTwoSq]
-    norm_num
-  have hsqrtTwoNe : (↑(Real.sqrt 2) : ℂ) ≠ 0 := by
-    exact_mod_cast ne_of_gt (Real.sqrt_pos.2 (by norm_num : (0 : ℝ) < 2))
-  simp [List.ofFn_succ, purifier_eq_single, single_mul_single_eq_if]
+  rw [VFour_apply]
+  simp only [purifier_eq_single, List.ofFn_succ, Fin.isValue, Fin.succ_zero_eq_one,
+    Fin.succ_one_eq_two, Fin.reduceSucc, List.ofFn_zero, List.prod_cons, List.prod_nil, mul_one,
+    single_mul_single_eq_if, mul_ite, mul_zero, one_div]
   simp only [trace_ite, Matrix.trace_zero, trace_single_eq_if,
-    toggle_eq_iff_xor_eq]
-  simp [VFour_apply, physicalBondPattern, flipTuple, boolOfFin,
-    CPSVExample410CorrelatedFlip.bondPattern, Fin.prod_univ_succ]
-  have hcommPhysical := Bool.xor_comm (finTwoEquiv (pairEquiv (σ 0)).1)
-    (finTwoEquiv (pairEquiv (σ 3)).2)
-  have hcommFlip := Bool.xor_comm (finTwoEquiv (κ 0)) (finTwoEquiv (κ 3))
-  split_ifs <;> simp_all
-  field_simp
-  ring_nf at hsqrtTwoFourth ⊢
-  rw [hsqrtTwoFourth]
-  ring
-
+    toggle_eq_iff_xor_eq, ← ite_and]
+  refine if_congr ?_ ?_ rfl
+  · simp only [physicalBondPattern, flipTuple, boolOfFin,
+      CPSVExample410CorrelatedFlip.bondPattern, Prod.mk.injEq]
+    rw [Bool.xor_comm (finTwoEquiv (pairEquiv (σ 0)).1), Bool.xor_comm (finTwoEquiv (κ 0))
+      (finTwoEquiv (κ 3))]
+    tauto
+  · rw [Fin.prod_univ_four, ← one_div, ← inv_sqrt_two_pow_four]
+    ring
 
 private def flipConfigEquiv : (Fin 4 → Fin 2) ≃ (Bool × Bool × Bool × Bool) where
   toFun := flipTuple
@@ -279,8 +272,11 @@ private lemma sum_bondWeight_mul (f : (Bool × Bool × Bool × Bool) → ℂ) :
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro s _
-  rcases s with ⟨_ | _, _ | _, _ | _, _ | _⟩ <;>
-    simp [CPSVExample410CorrelatedFlip.bondPattern, Fintype.sum_prod_type]
+  rw [Finset.sum_eq_single (CPSVExample410CorrelatedFlip.bondPattern s)]
+  · rw [ite_eq_left rfl]
+  · intro t _ ht
+    rw [ite_eq_right ht.symm, Complex.ofReal_zero, zero_mul]
+  · simp
 
 private theorem mpo_four_eq_purification :
     mpo M 4 = ∑ κ : Fin 4 → Fin 2,
@@ -472,23 +468,17 @@ private lemma VOne_isometry : VOneᴴ * VOne = 1 := by
   exact Matrix.IsIsometry.kronecker bitEmbedding bitEmbedding bitEmbedding_isometry
     bitEmbedding_isometry
 
-private lemma sqrt_two_sq_inv : (((↑(Real.sqrt 2) : ℂ) ^ 2)⁻¹) = 1 / 2 := by
-  rw [Complex.ofReal_sqrt_sq 2 (by norm_num)]
-  norm_num
-
 private lemma bellEmbedding_partial_right (a b : Fin 2) (u : Bool) :
     ∑ z : Fin 2, bellEmbedding (a, z) u * bellEmbedding (b, z) u =
       if a = b then 1 / 2 else 0 := by
   fin_cases a <;> fin_cases b <;> rcases u <;>
-    norm_num [bellEmbedding, Fin.sum_univ_two, finTwoEquiv, ← pow_two,
-      sqrt_two_sq_inv]
+    simp [bellEmbedding, Fin.sum_univ_two, finTwoEquiv, inv_sqrt_two_mul_self]
 
 private lemma bellEmbedding_partial_left (a b : Fin 2) (u : Bool) :
     ∑ z : Fin 2, bellEmbedding (z, a) u * bellEmbedding (z, b) u =
       if a = b then 1 / 2 else 0 := by
   fin_cases a <;> fin_cases b <;> rcases u <;>
-    norm_num [bellEmbedding, Fin.sum_univ_two, finTwoEquiv, ← pow_two,
-      sqrt_two_sq_inv]
+    simp [bellEmbedding, Fin.sum_univ_two, finTwoEquiv, inv_sqrt_two_mul_self]
 
 private lemma star_bitEmbedding (i : Fin 2) (b : Bool) :
     star (bitEmbedding i b) = bitEmbedding i b := by
@@ -601,6 +591,22 @@ private lemma bitEmbedding_norm (b : Bool) :
     ∑ i : Fin 2, bitEmbedding i b * bitEmbedding i b = 1 := by
   rcases b <;> norm_num [bitEmbedding, Fin.sum_univ_two, finTwoEquiv]
 
+/-- Summing out a boundary bit forces its two values to agree. -/
+private lemma half_ite_eq_bitEmbedding (a b : Fin 2) :
+    (if a = b then 1 / 2 else 0 : ℂ) =
+      (bitEmbedding a true * bitEmbedding b true +
+        bitEmbedding a false * bitEmbedding b false) / 2 := by
+  fin_cases a <;> fin_cases b <;> simp [bitEmbedding, finTwoEquiv]
+
+/-- The distribution of one bond label is the marginal of that of two. -/
+private lemma oneBondWeight_eq_add (u : Bool) :
+    CPSVExample410CorrelatedFlip.oneBondWeight u =
+      CPSVExample410CorrelatedFlip.twoBondWeight u true +
+        CPSVExample410CorrelatedFlip.twoBondWeight u false := by
+  rw [CPSVExample410CorrelatedFlip.oneBondWeight_eq_marginal,
+    CPSVExample410CorrelatedFlip.twoBondWeight_eq_marginal,
+    CPSVExample410CorrelatedFlip.twoBondWeight_eq_marginal, Fintype.sum_bool]
+
 private lemma VThree_append_one (σ : Fin 2 → Fin 4) (q : Fin 2 × Fin 2)
     (x : Bool × Bool × Bool × Bool) :
     VThree (Fin.append σ (rowOneEquiv q)) x =
@@ -707,15 +713,11 @@ private theorem reduced_three_eq_bellDiagonal :
     exact weighted_collapse_one VFour
       (fun t => (CPSVExample410CorrelatedFlip.bondWeight t : ℂ))
       collapseThreeEntry VFour_collapse_one σ τ t
-  · simp_rw [CPSVExample410CorrelatedFlip.windowWeightThree,
-      CPSVExample410CorrelatedFlip.twoBondWeight_eq_marginal]
-    rcases hσl : finTwoEquiv (pairEquiv (σ 0)).1 with _ | _ <;>
-      rcases hτl : finTwoEquiv (pairEquiv (τ 0)).1 with _ | _ <;>
-      rcases hσr : finTwoEquiv (pairEquiv (σ 2)).2 with _ | _ <;>
-      rcases hτr : finTwoEquiv (pairEquiv (τ 2)).2 with _ | _ <;>
-      simp [collapseThreeEntry, VThree_apply, bitEmbedding,
-        ← finTwoEquiv.apply_eq_iff_eq, hσl, hτl, hσr, hτr,
-        Fintype.sum_prod_type] <;> ring
+  · simp only [CPSVExample410CorrelatedFlip.windowWeightThree,
+      CPSVExample410CorrelatedFlip.twoBondWeight_eq_marginal, collapseThreeEntry, VThree_apply,
+      half_ite_eq_bitEmbedding, Fintype.sum_prod_type, Fintype.sum_bool, Complex.ofReal_div,
+      Complex.ofReal_add, Complex.ofReal_ofNat]
+    ring
 
 private theorem reduced_two_eq_bellDiagonal :
     reducedBlockState M 4 2 (by omega) = singleKrausMap VTwo
@@ -738,17 +740,11 @@ private theorem reduced_two_eq_bellDiagonal :
     exact weighted_collapse_one VThree
       (fun x => (CPSVExample410CorrelatedFlip.windowWeightThree x : ℂ))
       collapseTwoEntry VThree_collapse_one σ τ x
-  · simp_rw [CPSVExample410CorrelatedFlip.windowWeightThree,
-      CPSVExample410CorrelatedFlip.windowWeightTwo,
-      CPSVExample410CorrelatedFlip.twoBondWeight_eq_marginal,
-      CPSVExample410CorrelatedFlip.oneBondWeight_eq_marginal]
-    rcases hσl : finTwoEquiv (pairEquiv (σ 0)).1 with _ | _ <;>
-      rcases hτl : finTwoEquiv (pairEquiv (τ 0)).1 with _ | _ <;>
-      rcases hσr : finTwoEquiv (pairEquiv (σ 1)).2 with _ | _ <;>
-      rcases hτr : finTwoEquiv (pairEquiv (τ 1)).2 with _ | _ <;>
-      simp [collapseTwoEntry, VTwo_apply, bitEmbedding,
-        ← finTwoEquiv.apply_eq_iff_eq, hσl, hτl, hσr, hτr,
-        Fintype.sum_prod_type] <;> ring
+  · simp only [CPSVExample410CorrelatedFlip.windowWeightThree,
+      CPSVExample410CorrelatedFlip.windowWeightTwo, oneBondWeight_eq_add, collapseTwoEntry,
+      VTwo_apply, half_ite_eq_bitEmbedding, Fintype.sum_prod_type, Fintype.sum_bool,
+      Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_ofNat]
+    ring
 
 private theorem reduced_one_eq_bellDiagonal :
     reducedBlockState M 4 1 (by omega) = singleKrausMap VOne
@@ -771,17 +767,13 @@ private theorem reduced_one_eq_bellDiagonal :
     exact weighted_collapse_one VTwo
       (fun x => (CPSVExample410CorrelatedFlip.windowWeightTwo x : ℂ))
       collapseOneEntry VTwo_collapse_one σ τ x
-  · rcases hσl : finTwoEquiv (pairEquiv (σ 0)).1 with _ | _ <;>
-      rcases hτl : finTwoEquiv (pairEquiv (τ 0)).1 with _ | _ <;>
-      rcases hσr : finTwoEquiv (pairEquiv (σ 0)).2 with _ | _ <;>
-      rcases hτr : finTwoEquiv (pairEquiv (τ 0)).2 with _ | _ <;>
-      simp [collapseOneEntry, VOne_apply, bitEmbedding,
-        ← finTwoEquiv.apply_eq_iff_eq, hσl, hτl, hσr, hτr,
-        CPSVExample410CorrelatedFlip.windowWeightTwo,
-        CPSVExample410CorrelatedFlip.windowWeightOne,
-        CPSVExample410CorrelatedFlip.oneBondWeight_false,
-        CPSVExample410CorrelatedFlip.oneBondWeight_true,
-        Fintype.sum_prod_type] <;> ring
+  · simp only [CPSVExample410CorrelatedFlip.windowWeightTwo,
+      CPSVExample410CorrelatedFlip.windowWeightOne,
+      CPSVExample410CorrelatedFlip.oneBondWeight_false,
+      CPSVExample410CorrelatedFlip.oneBondWeight_true, collapseOneEntry, VOne_apply,
+      half_ite_eq_bitEmbedding, Fintype.sum_prod_type, Fintype.sum_bool, Complex.ofReal_div,
+      Complex.ofReal_ofNat, Complex.ofReal_one]
+    ring
 
 /-- The normalized one-site state has four characteristic-polynomial roots equal to $1/4$.
 This spectrum is a project-derived consequence of the corrected $p=1/4$ reading of CPSV16

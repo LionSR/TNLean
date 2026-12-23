@@ -137,7 +137,7 @@ theorem split_interval_band_unique {g g' r r' k a b : ℕ} {z : ℤ}
   cases side <;>
     simp only [front, nominalFront, initialFront, lower, upper, Bool.false_eq_true,
       ↓reduceIte, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at h h'
-  all_goals rcases hg with hg | hg <;> nlinarith
+  all_goals rcases hg with hg | hg <;> nlinarith only [hwidth, hr, h, h', hg, hr']
 
 /-- Actual old splits in the induced lattice graph satisfy the unconditional
 anchor interval. Ambient row counts and physical cut clearance discharge the

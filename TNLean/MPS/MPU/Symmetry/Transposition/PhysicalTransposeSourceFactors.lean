@@ -91,8 +91,9 @@ the zero-index observation preceding `prop:local-char-transposition`,
 lines 1258–1264. -/
 theorem source_ranks_physicalTransposeTensor {α : Type*} [Finite α] {D : ℕ}
     (U : MPTensor (α × α) (Fin D)) :
-    r[physicalTransposeTensor U] = ℓ[U] ∧ ℓ[physicalTransposeTensor U] = r[U] :=
-  ⟨(source_ranks_mapStar (MPOTensor.physicalAdjointTensor U)).1.trans
+    r[physicalTransposeTensor U] = ℓ[U] ∧ ℓ[physicalTransposeTensor U] = r[U] := by
+  cases nonempty_fintype α
+  exact ⟨(source_ranks_mapStar (MPOTensor.physicalAdjointTensor U)).1.trans
       (rightRank_physicalAdjointTensor U),
     (source_ranks_mapStar (MPOTensor.physicalAdjointTensor U)).2.trans
       (leftRank_physicalAdjointTensor U)⟩
@@ -189,8 +190,9 @@ theorem sourceU_physicalTranspose
     ((SourceFactors.physicalAdjoint hU hsimple S hr hl).mapStar) = _
   rw [SourceFactors.sourceU_mapStar, SourceFactors.sourceU_physicalAdjoint]
   ext ⟨l, r⟩ ⟨i, j⟩
-  simp [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.map_apply,
-    Matrix.conjTranspose_apply]
+  -- explicit proofs: the kernel would otherwise unfold the source ranks to compare casts
+  simp -implicitDefEqProofs [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.map_apply,
+    Matrix.conjTranspose_apply, Fin.cast_cast]
   rfl
 
 /-- The actual transposed factors' shifted gate is the original unshifted
@@ -208,8 +210,9 @@ theorem sourceV_physicalTranspose
     ((SourceFactors.physicalAdjoint hU hsimple S hr hl).mapStar) = _
   rw [SourceFactors.sourceV_mapStar, SourceFactors.sourceV_physicalAdjoint]
   ext ⟨i, j⟩ ⟨r, l⟩
-  simp [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.map_apply,
-    Matrix.conjTranspose_apply]
+  -- explicit proofs: the kernel would otherwise unfold the source ranks to compare casts
+  simp -implicitDefEqProofs [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.map_apply,
+    Matrix.conjTranspose_apply, Fin.cast_cast]
   rfl
 
 end SourceFactors

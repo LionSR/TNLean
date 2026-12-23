@@ -158,9 +158,10 @@ theorem exists_physical_dg_isOpenMPS_reference_subspace :
       _ = epsilon / 4 := by
         dsimp only [deltaBasis]
         field_simp [ne_of_gt hr0]; ring
-  obtain ⟨U, hdim, hUG, hGU, hUMPS⟩ :=
-    exists_reference_subspace_of_isOpenMPS_basis_approximations G basis phi epsilon
-      hepsilon.le hepsilon1 hsum hphiMPS
+  with_reducible_and_instances
+    obtain ⟨U, hdim, hUG, hGU, hUMPS⟩ :=
+      exists_reference_subspace_of_isOpenMPS_basis_approximations G basis phi epsilon
+        hepsilon.le hepsilon1 hsum hphiMPS
   refine ⟨B, hB, hlogB, U, hdim, hUG, hGU, ?_⟩
   intro v hv
   simpa only [r, pow_two, mul_assoc] using hUMPS v hv
@@ -260,13 +261,16 @@ theorem exists_physical_ground_isOpenMPS_reference_subspace :
         (cutMatrix (interval L 0 k) v).rank ≤
             Fintype.card ((w : {w : Fin L // w ∈ interval L 0 k}) → Fin q) :=
           Matrix.rank_le_card_height _
-        _ = q ^ Fintype.card {w : Fin L // w ∈ interval L 0 k} := by simp
+        _ = q ^ Fintype.card {w : Fin L // w ∈ interval L 0 k} := by simp only
+            [ManyBody.mem_interval, zero_le, true_and, Fintype.card_pi, Fintype.card_fin,
+            Finset.prod_const, Finset.card_univ]
         _ ≤ q ^ L := Nat.pow_le_pow_right hq (by
           simpa using Fintype.card_subtype_le (fun w : Fin L ↦ w ∈ interval L 0 k))
         _ = r := by
           change q ^ L = Module.finrank ℂ G
           rw [hGtop]
-          simp
+          simp only [finrank_top, finrank_euclideanSpace, Fintype.card_pi, Fintype.card_fin,
+            Finset.prod_const, Finset.card_univ]
         _ ≤ r ^ 2 * 1 := by nlinarith only [hr]
 
 end TNLean.MPS.AreaLaw
@@ -338,9 +342,9 @@ theorem exists_physical_dg_common_reference_for_clipped_targets :
     G r g u a ha ha1 tau b
   have htau : 0 < tau := by dsimp only [tau]; positivity
   have htau1 : tau ≤ 1 := by
-    have haSq : a ^ 2 ≤ 1 := by nlinarith
+    have haSq : a ^ 2 ≤ 1 := by linarith only [ha, ha1, mul_nonneg ha.le (sub_nonneg.2 ha1)]
     dsimp only [tau]
-    linarith
+    linarith only [haSq]
   obtain ⟨B, hB, hlogB, U, hdimU, hUG, hGU, hUMPS⟩ :=
     hreference L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap tau htau htau1
   replace hUG : Submodule.IsCloseTo tau U G := by convert hUG using 0
@@ -348,11 +352,11 @@ theorem exists_physical_dg_common_reference_for_clipped_targets :
   refine ⟨B, hB, by convert hlogB using 0, U, by convert hdimU using 0, hUG, hGU,
     by convert hUMPS using 0, ?_, ?_⟩
   · dsimp only [tau]
-    nlinarith [sq_nonneg a]
+    linarith only [sq_nonneg a]
   · intro T hGT hTG
     constructor
-    · exact (hTG.trans hGU htau.le).of_le (by linarith)
-    · exact (hUG.trans hGT htau.le).of_le (by linarith)
+    · exact (hTG.trans hGU htau.le).of_le (by linarith only)
+    · exact (hUG.trans hGT htau.le).of_le (by linarith only)
 
 end TNLean.MPS.AreaLaw
 

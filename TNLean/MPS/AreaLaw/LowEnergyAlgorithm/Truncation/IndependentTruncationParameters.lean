@@ -56,9 +56,9 @@ theorem independent_truncation_filter_exponent
       calc
         a ^ 2 * R ≤ a ^ 2 * (7 * ell) :=
           mul_le_mul_of_nonneg_left hRell (sq_nonneg a)
-        _ ≤ 7 * ell ^ 3 := by nlinarith [mul_le_mul_of_nonneg_right hsq hell]
+        _ ≤ 7 * ell ^ 3 := by linarith [mul_le_mul_of_nonneg_right hsq hell]
         _ ≤ g * ell ^ 4 := by
-          nlinarith [mul_le_mul_of_nonneg_right hbase (pow_nonneg hell 3)]
+          linarith [mul_le_mul_of_nonneg_right hbase (pow_nonneg hell 3)]
     · have hRt : R ≤ 7 * t := by linarith only [hRbudget, hellt]
       exact (mul_le_mul_of_nonneg_left hRt (sq_nonneg a)).trans
         (by nlinarith only [hfourth])
@@ -151,7 +151,7 @@ theorem exists_independent_truncation_threshold_constant :
   have hK : 1 ≤ K := by
     have he : 1 ≤ exp (11 / 8 : ℝ) := (one_le_exp_iff).2 (by norm_num)
     dsimp only [K]
-    nlinarith only [he]
+    linarith only [he]
   have hKpos : 0 < K := zero_lt_one.trans_le hK
   have hlogK : 0 ≤ log K := log_nonneg hK
   let C : ℝ := 32 + 8 * log K
@@ -172,7 +172,7 @@ theorem exists_independent_truncation_threshold_constant :
     rw [hratio]
     have huEq : u = 1 + log (1 / g) + log (1 / tau) := rfl
     dsimp only [C]
-    nlinarith only [hmul, hu, huEq, hg1]
+    linarith only [hmul, hu, huEq, hg1]
   calc
     _ ≤ (288 * exp (11 / 8)) * exp (-log (K / (tau * g))) :=
       mul_le_mul_of_nonneg_left (exp_le_exp.mpr harg) (by positivity)

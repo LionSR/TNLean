@@ -82,7 +82,7 @@ theorem zpow_neg_thirty_le {L : ℕ} (hL : 1 ≤ L) (b : ℕ) :
     rw [← zpow_natCast, ← zpow_neg]
     exact zpow_le_zpow_right₀ hL' (by norm_num)
   have h2 : (0 : ℝ) ≤ ((L : ℝ) ^ 20)⁻¹ := by positivity
-  nlinarith
+  nlinarith only [h1, h2]
 
 /-- The error `4 L⁻³⁰` of the lens exchange is at most the error of a small-patch rewrite once
 `b ≥ 2`. -/

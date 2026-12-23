@@ -214,21 +214,24 @@ theorem physicalAdjointTensor_mixedEndpointMPO_of_gauge
     Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv]
   simp only [physicalAdjointTensor_apply, mixedEndpointMPO_physicalEquiv, Matrix.submatrix_apply,
     Equiv.symm_apply_apply]
-  have hmul : ∀ (A : Matrix (Fin χ₀ ⊕ Fin χ₁) (Fin χ₀' ⊕ Fin χ₁') ℂ)
-      (B : Matrix (Fin χ₀' ⊕ Fin χ₁') (Fin χ₀' ⊕ Fin χ₁') ℂ)
-      (C : Matrix (Fin χ₀' ⊕ Fin χ₁') (Fin χ₀ ⊕ Fin χ₁) ℂ),
-      (A * B * C) α β =
-        ∑ β' : Fin χ₀' ⊕ Fin χ₁', ∑ α' : Fin χ₀' ⊕ Fin χ₁',
-          A α α' * B α' β' * C β' β := fun A B C => by
-    simp only [Matrix.mul_apply, Finset.sum_mul]
-  rw [hmul]
+  by_cases h : r.isLeft = k.isLeft ∧ s.isLeft = l.isLeft
+  swap
+  · rw [mixedEndpointMPOLetter_eq_zero _ _ _ _ _ _ r s k l h,
+      mixedEndpointMPOLetter_eq_zero _ _ _ _ _ _ k l r s fun h' ↦ h ⟨h'.1.symm, h'.2.symm⟩]
+    simp only [Matrix.zero_apply, star_zero, Matrix.mul_zero, Matrix.zero_mul]
   rcases r with r | r <;> rcases s with s | s <;> rcases k with k | k <;>
-    rcases l with l | l <;> rcases α with α | α <;> rcases β with β | β
+    rcases l with l | l <;>
+    first
+    | exact Bool.noConfusion h.1
+    | exact Bool.noConfusion h.2
+    | simp only [mixedEndpointMPOLetter_inl_inl, mixedEndpointMPOLetter_inl_inr,
+        mixedEndpointMPOLetter_inr_inl, mixedEndpointMPOLetter_inr_inr,
+        Matrix.fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add]
   all_goals
-    simp only [mixedEndpointMPOLetter, Fintype.sum_sum_type, Matrix.fromBlocks_apply₁₁,
-      Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
-      Matrix.zero_apply, Matrix.smul_apply, smul_eq_mul, star_zero, zero_mul, mul_zero,
-      Finset.sum_const_zero, add_zero, zero_add]
+    rcases α with α | α <;> rcases β with β | β <;>
+    simp only [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+      Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, star_zero, Matrix.of_apply, Matrix.mul_apply,
+      Finset.sum_mul, Matrix.smul_apply, smul_eq_mul]
   · have ht := congrFun (congrFun (hT₀ (finProdFinEquiv (r, s)) (finProdFinEquiv (k, l))) α) β
     simpa only [physicalAdjointTensor_apply, Matrix.mul_apply, Finset.sum_mul] using ht
   · rw [star_sum]

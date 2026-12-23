@@ -103,7 +103,7 @@ private theorem cell_frontier_onSupportingLine (o : ℝ × ℝ) (ℓ : ℕ)
     onSupportingLine o x := by
   have ht : 0 < (2 : ℝ) ^ ℓ := pow_pos zero_lt_two ℓ
   have h₁ : o.1 + (2 : ℝ) ^ ℓ * z.1 < o.1 + (2 : ℝ) ^ ℓ * (z.1 + 1) := by
-    nlinarith [ht]
+    linarith [ht]
   have h₂ : o.2 + (2 : ℝ) ^ ℓ * z.2 < o.2 + (2 : ℝ) ^ ℓ * (z.2 + 1) := by
     nlinarith [ht]
   rw [dyadicCell, frontier_prod_eq, frontier_Ico h₂, frontier_Ico h₁] at hx

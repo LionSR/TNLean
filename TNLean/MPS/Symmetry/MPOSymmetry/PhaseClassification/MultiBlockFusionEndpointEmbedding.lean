@@ -43,6 +43,9 @@ open scoped BigOperators Matrix
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 /-! ### Multi-block fusion-compatible isometric endpoint embeddings -/
 
 /-- A fusion-compatible isometric physical embedding `E : Matrix (Fin d) (Fin d₀) ℂ` of a

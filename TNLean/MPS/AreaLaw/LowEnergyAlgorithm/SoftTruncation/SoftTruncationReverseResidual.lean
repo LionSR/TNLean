@@ -430,7 +430,7 @@ theorem not_soft_fourth_order_residual_budget {g t T0 M D : ℝ}
   -- The budget is at most `10¹⁴ / (3 t)¹⁰`.
   have hD24 : 1 ≤ D ^ 24 := one_le_pow₀ hD
   have hM10 : (3 * t) ^ 10 ≤ M ^ 10 := pow_le_pow_left₀ (by positivity) hM 10
-  have hden : (3 * t) ^ 10 ≤ D ^ 24 * M ^ 10 := by nlinarith [pow_pos hM0 10]
+  have hden : (3 * t) ^ 10 ≤ D ^ 24 * M ^ 10 := by nlinarith only [hD24, hM10, pow_pos hM0 10]
   have h3t : 0 < (3 * t) ^ 10 := by positivity
   have hbud : (1 / (D ^ 24 * M ^ 10)) * g / 1000000 ≤ 10 ^ 14 / (3 * t) ^ 10 := by
     rw [div_le_div_iff₀ (by norm_num) h3t]
@@ -452,7 +452,7 @@ theorem not_soft_fourth_order_residual_budget {g t T0 M D : ℝ}
     field_simp
     ring
   rw [hexpand] at hmul
-  nlinarith
+  linarith
 
 end TNLean.MPS.AreaLaw.ALVV
 

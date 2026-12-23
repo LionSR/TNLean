@@ -50,7 +50,7 @@ theorem cyclicWindowsDisjoint_cyclicForwardSite_of_oriented_separation
     simpa [a, cyclicForwardSite] using
       eq_cyclic_site_of_offset_eq (Fin.pos i) (i := i) (k := k) (r := a) rfl
   have hkb : k = cyclicForwardSite (cyclicForwardSite i e) b := by
-    simpa [b, cyclicForwardSite] using
+    simpa only [cyclicForwardSite, Nat.add_mod_mod, Nat.mod_add_mod] using
       eq_cyclic_site_of_offset_eq (Fin.pos (cyclicForwardSite i e))
         (i := cyclicForwardSite i e) (k := k) (r := b) rfl
   have hebN : e + b < N := by omega
@@ -251,7 +251,7 @@ theorem replaceWindow_join_cyclicActiveBlock [Finite α] {N W R : ℕ}
           ((cyclicForwardSite s (W + r.val)).val + N -
             (cyclicForwardSite s q.val).val) % N = W + r.val - q.val := by
         rw [hEq]
-        simpa [cyclicForwardSite] using
+        simpa only [cyclicForwardSite, Nat.mod_add_mod] using
           offset_mod_eq (cyclicForwardSite s q.val).isLt hdist
       rw [hOffset] at hoff
       omega

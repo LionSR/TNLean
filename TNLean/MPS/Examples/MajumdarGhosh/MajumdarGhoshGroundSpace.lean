@@ -260,6 +260,26 @@ private lemma majumdarGhosh_coords_of_mem {v : NSiteSpace (Fin 2) 3}
   rw [majumdarGhosh_groundSpace_three_eq_eigenspace, Module.End.mem_eigenspace_iff] at hv
   exact (majumdarGhoshTerm_eigen_iff_coords v).mp hv
 
+private lemma majumdarGhoshTensor_eq_offDiagonal (a : Fin 2) :
+    majumdarGhoshTensor a = !![0, ![1, 0] a, ![0, 1] a; ![0, -Complex.invSqrtTwo] a, 0, 0;
+      ![Complex.invSqrtTwo, 0] a, 0, 0] := by
+  fin_cases a <;> rfl
+
+/-- The trace of four matrices supported on the off-diagonal blocks of sizes one and two
+against a block-diagonal matrix. -/
+private lemma trace_offDiagonal_four (p q r s : Fin 2 → ℂ) (x u v y z : ℂ) (a b c e : Fin 2) :
+    Matrix.trace (!![0, p a, q a; r a, 0, 0; s a, 0, 0] *
+      (!![0, p b, q b; r b, 0, 0; s b, 0, 0] * (!![0, p c, q c; r c, 0, 0; s c, 0, 0] *
+        (!![0, p e, q e; r e, 0, 0; s e, 0, 0] * !![x, 0, 0; 0, u, v; 0, y, z])))) =
+      (p a * r b + q a * s b) * (p c * r e + q c * s e) * x +
+        (p b * r c + q b * s c) *
+          (r a * (p e * u + q e * y) + s a * (p e * v + q e * z)) := by
+  simp only [Matrix.trace_fin_three, Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply,
+    Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.empty_val', Matrix.cons_val_fin_one, Matrix.head_cons, Matrix.head_fin_const,
+    Matrix.tail_cons]
+  ring
+
 /-- The intersection property at three sites, by a computation on the sixteen
 coordinates of a four-site vector. -/
 private lemma majumdarGhosh_mem_groundSpace_four {ψ : NSiteSpace (Fin 2) (3 + 1)}
@@ -278,11 +298,12 @@ private lemma majumdarGhosh_mem_groundSpace_four {ψ : NSiteSpace (Fin 2) (3 + 1
   rw [Matrix.eq_vecCons_fin_four σ]
   generalize σ 0 = a, σ 1 = b, σ 2 = c, σ 3 = e
   rw [groundSpaceMap_four_apply]
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases e <;>
-    simp only [Fin.zero_eta, Fin.mk_one, majumdarGhoshTensor, Matrix.trace_fin_three,
-      Matrix.mul_apply, Fin.sum_univ_three, Matrix.of_apply, Matrix.cons_val',
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.empty_val',
-      Matrix.cons_val_fin_one, Matrix.head_cons, Matrix.head_fin_const, Matrix.tail_cons]
+  simp only [majumdarGhoshTensor_eq_offDiagonal]
+  rw [trace_offDiagonal_four]
+  have h01 : ∀ i : Fin 2, i = 0 ∨ i = 1 := by decide
+  rcases h01 a with rfl | rfl <;> rcases h01 b with rfl | rfl <;>
+    rcases h01 c with rfl | rfl <;> rcases h01 e with rfl | rfl <;>
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   · linear_combination -hL0a
   · linear_combination -hL1a
   · linear_combination hL1a - hR0c + (-2*ψ ![0, 1, 0, 0]) * hs

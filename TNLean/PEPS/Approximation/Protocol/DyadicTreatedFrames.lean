@@ -203,7 +203,7 @@ theorem treatedFrame_spec {K₀ ε₀ ν a D : ℝ} (hc : IsProtocolConstants K�
 theorem fiftyThree_le_protocolPatchBound {ε₀ ν : ℝ} (hε : 0 ≤ ε₀) (hν : 0 < ν)
     (hν3 : ν < 1 / 3) : 53 ≤ protocolPatchBound ε₀ ν := by
   have h8 : (8 : ℝ) ≤ (4 + 8 * ε₀ + 2 * ν) / ν + 1 := by
-    have : (7 : ℝ) ≤ (4 + 8 * ε₀ + 2 * ν) / ν := by rw [le_div_iff₀ hν]; nlinarith
+    have : (7 : ℝ) ≤ (4 + 8 * ε₀ + 2 * ν) / ν := by rw [le_div_iff₀ hν]; linarith
     linarith
   have h := sq_le_protocolPatchBound (by norm_num : (0 : ℝ) ≤ 8) h8
   have h' : (53 : ℝ) ≤ protocolPatchBound ε₀ ν := by linarith
@@ -259,14 +259,14 @@ theorem pointTreatment_hasSourceBoundedChange_of_le {ε₀ : ℝ} (hε : 0 < ε�
   have hn : 0 < n := by positivity
   have hℓ : 0 < Real.log L := Real.log_pos (by exact_mod_cast hL)
   have ht : 0 < t := mul_pos hc.D_pos hℓ
-  have htn : 20 * t < n := by nlinarith [hc.twenty_le_K₀]
+  have htn : 20 * t < n := by nlinarith only [hlarge, ht, hc.twenty_le_K₀]
   rw [hFM, hFM']
   have hu : ∀ _ : ℝ × ℝ, 0 < ν * t / 2 ∧ ν * t / 2 ≤ B₀ * Real.log L := by
-    have hD : D ≤ B₀ := by nlinarith [hc.B₀_ge, hc.twenty_le_K₀, hc.D_pos]
+    have hD : D ≤ B₀ := by nlinarith only [hℓ, ht, hc.B₀_ge, hc.twenty_le_K₀]
     have hν1 := hc.ν_lt_one
     refine fun _ => ⟨by positivity, ?_⟩
     have : t ≤ B₀ * Real.log L := mul_le_mul_of_nonneg_right hD hℓ.le
-    nlinarith
+    nlinarith only [ht, hν1, this]
   have hb : (2 * (2 + 4 * ε₀ + ν) / ν + 1) ^ 2 ≤ (protocolPatchBound ε₀ ν : ℝ) :=
     sq_le_protocolPatchBound (by positivity) (le_of_eq (by ring_nf))
   have hb53 := fiftyThree_le_protocolPatchBound hε.le hν (by linarith [hc.ν_small, hc.ε₀_pos])

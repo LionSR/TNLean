@@ -461,7 +461,7 @@ private theorem network_slice_mem_depPlaquetteGroundSpace_of_internal_eq_one
           ManyBody.cutEquiv_symm_apply_not_mem σ τ v.property]
     rw [hInt, hCut, hIn, hOut]; dsimp only [cutFactor]; ac_rfl
   simp_rw [hbw]; rw [sum_int_identity_collapse D q, ← Finset.mul_sum]
-  congr 1; unfold torusLabelledDependentPlaquetteOpenWeight
+  refine congrArg (_ * ·) ?_; unfold torusLabelledDependentPlaquetteOpenWeight
   exact Finset.sum_congr rfl fun x _ ↦ Finset.prod_congr rfl fun v _ ↦ by
     rw [endpointSiteEquiv_plaquetteSplit_inside]
 
@@ -525,7 +525,9 @@ private theorem mem_liftedCutSpace_of_depPlaquette_slices [∀ e, DecidableEq (D
             ((plaquetteEndpointSplitDep D q).symm (ξ, θ, ω)) v) (η v)) =
       c (outsidePhysicalRestriction (PR q) η) θ *
         torusLabelledDependentPlaquetteOpenWeight D A q θ (fun v ↦ η v.val) := by
-    rw [Finset.sum_eq_single ω₀ (fun ω _ hω ↦ by simp [hω]) (by simp)]
+    rw [Finset.sum_eq_single ω₀ (fun ω _ hω ↦ by simp only [hω, ↓reduceIte, Finset.univ_eq_attach,
+      zero_mul, Finset.sum_const_zero]) (by simp only [Finset.mem_univ,
+      not_true_eq_false, ↓reduceIte, Finset.univ_eq_attach, IsEmpty.forall_iff])]
     simp only [↓reduceIte, mul_assoc, ← Finset.mul_sum]; congr 1
     rw [sum_int_identity_collapse D q]
     exact Finset.sum_congr rfl fun x _ ↦ by

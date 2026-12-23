@@ -92,6 +92,8 @@ theorem H2π_eq_of_locallySymmetricCircuit_simps {D₁ D₂ N r T ℓ₁ ℓ₂ 
         (groupCohomology.cocyclesOfIsMulCocycle₂
           (ScalarCocycle.isMulCocycle₂_of_projRep ρ₂ hD₂)) := by
   let _ : Fintype Γ.Cell := Fintype.ofFinite Γ.Cell
+  have hr : r ≤ (2 * T + 2) * r := Nat.le_mul_of_pos_left r (by omega)
+  have hTr : T * r ≤ (2 * T + 2) * r := Nat.mul_le_mul_right r (by omega)
   let W := (2 * T + 2) * r + ℓ₁ + 2
   let L := W + 1
   let R := 3 * W + 4 + ℓ₂
@@ -115,8 +117,7 @@ theorem H2π_eq_of_locallySymmetricCircuit_simps {D₁ D₂ N r T ℓ₁ ℓ₂ 
       ((graphNeighborhood_mono _ _ (by omega)).trans hC_L_sub)
       ((graphNeighborhood_mono _ _ (by omega)).trans hC_R_sub)
   obtain ⟨M_L, M_R, _, _, hML_s, hMR_s, hML_sym, _, hM_eq⟩ :=
-    exists_boundaryOperators_truncZ_mul_op hΓ hLR (by dsimp [L, W]; nlinarith)
-      (by dsimp [R, W]; nlinarith) hsep c hcT hsym
+    exists_boundaryOperators_truncZ_mul_op hΓ hLR (hr.trans (by omega)) (by omega) hsep c hcT hsym
   obtain ⟨O_L, O_R, hOL_s, hOR_s, hOL_ch, hO_act⟩ :=
     exists_charged_truncZ_endpoints_of_uniformBoundarySpanning hD₁ hL_ge hLR hR_lt hS₁ hspan₁
   have hOL_ball : O_L ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
@@ -158,7 +159,7 @@ theorem H2π_eq_of_locallySymmetricCircuit_simps {D₁ D₂ N r T ℓ₁ ℓ₂ 
     exact supportedOperators_mono
       ((((hΓ.iterate_neighbourhood_subset _ T).trans
         graphNeighborhood_graphNeighborhood_subset).trans
-        (graphNeighborhood_mono _ _ (by dsimp [W]; nlinarith))).trans hC_L_sub) h1
+        (graphNeighborhood_mono _ _ (by omega))).trans hC_L_sub) h1
   have hO'R_s : O'_R ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
       (ringArc N (2 * W + 4 + ℓ₂) (4 * W + 4 + ℓ₂)) := by
     have h1 := c.adjoint.conjTranspose_mul_mul_mem_supportedOperators hΓ.cost_pos
@@ -167,7 +168,7 @@ theorem H2π_eq_of_locallySymmetricCircuit_simps {D₁ D₂ N r T ℓ₁ ℓ₂ 
     exact supportedOperators_mono
       ((((hΓ.iterate_neighbourhood_subset _ T).trans
         graphNeighborhood_graphNeighborhood_subset).trans
-        (graphNeighborhood_mono _ _ (by dsimp [W]; nlinarith))).trans hC_R_sub) h1
+        (graphNeighborhood_mono _ _ (by omega))).trans hC_R_sub) h1
   have hML_s' : M_L ∈ supportedOperators (fun _ : Fin N ↦ Fin 2) (ringArc N 1 (2 * W + 1)) :=
     supportedOperators_mono ((graphNeighborhood_mono _ _ (by omega)).trans hC_L_sub) hML_s
   have hMR_s' : M_R ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
@@ -289,6 +290,7 @@ theorem not_locallySymmetricCircuit_from_zInvariantProduct_of_H2π_ne_zero
       rw [hrest]; simp [σ₁, hflip]
     rw [hZ0, hZ1] at hratio
     norm_num at hratio
+  have hr : r ≤ (2 * T + 2) * r := Nat.le_mul_of_pos_left r (by omega)
   let W := (2 * T + 2) * r + 1
   let L := W + 1
   let R := 3 * W + 4 + ℓ
@@ -319,8 +321,8 @@ theorem not_locallySymmetricCircuit_from_zInvariantProduct_of_H2π_ne_zero
       ((graphNeighborhood_mono _ _ (by omega)).trans hC_L_sub)
       ((graphNeighborhood_mono _ _ (by omega)).trans hC_R_sub)
   obtain ⟨M_L, M_R, _, _, hML_s, hMR_s, hML_sym, _, hM_eq⟩ :=
-    exists_boundaryOperators_truncZ_mul_op hΓ (by omega : L ≤ R) (by dsimp [L, W]; nlinarith)
-      (by dsimp [R, W]; nlinarith) hsep c hcT hsym
+    exists_boundaryOperators_truncZ_mul_op hΓ (by omega : L ≤ R)
+      (hr.trans (by omega)) (by omega) hsep c hcT hsym
   have hML_s' : cI • M_L ∈ supportedOperators (fun _ : Fin N ↦ Fin 2) (ringArc N 1 (2 * W + 1)) :=
     Subalgebra.smul_mem _ (supportedOperators_mono ((graphNeighborhood_mono _ _ (by omega)).trans
       hC_L_sub) hML_s) cI

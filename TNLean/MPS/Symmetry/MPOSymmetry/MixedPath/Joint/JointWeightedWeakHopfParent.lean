@@ -46,6 +46,9 @@ noncomputable section
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 section WeightedActionAndBoundary
 
 variable {d₀ d₁ r s : ℕ} {D₀ D₁ : Fin s → ℕ}

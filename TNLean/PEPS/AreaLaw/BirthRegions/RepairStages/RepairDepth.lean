@@ -241,7 +241,7 @@ theorem sum_pow_le_repairDescendantLayerConstant {Sstar : ℝ} (hSstar : 1 < Sst
   have h2k : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
   have hlog : Real.log (S + 2) ≤ A * ((k : ℝ) + 1) := by
     calc Real.log (S + 2) ≤ Real.log ((M + 2) * 2 ^ k) :=
-          Real.log_le_log (by linarith) (by nlinarith)
+          Real.log_le_log (by linarith) (by linarith)
       _ = Real.log (M + 2) + (k : ℝ) * Real.log 2 := by
           rw [Real.log_mul (by linarith) (by positivity), Real.log_pow]
       _ ≤ A * ((k : ℝ) + 1) := by

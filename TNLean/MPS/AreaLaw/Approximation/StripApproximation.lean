@@ -84,7 +84,7 @@ theorem cutLogBudget_stripSnakePrefix_le {q w : ℕ} (hq : 1 ≤ q) (hw : 1 ≤ 
   refine (ManyBody.cutLogBudget_le_card hq _).trans ?_
   unfold stripPrefixBudgetConst
   push_cast at hc ⊢
-  nlinarith only [mul_le_mul_of_nonneg_right hc
+  linarith only [mul_le_mul_of_nonneg_right hc
     (sq_nonneg (Real.log (Real.exp 1 * (q : ℝ) ^ (1 + 2 * R * (R + 1))))), hw']
 
 open scoped Matrix.Norms.L2Operator in
@@ -110,7 +110,7 @@ theorem surprisalTail_stripSnakePrefix_le {L w q R : ℕ} {J Δ : ℝ}
     cutLogBudget_stripSnakePrefix_le hq hw L R k
   have hb1 : 1 ≤ budget := Entropy.one_le_cutLogBudget _ _
   have hθ : 0 ≤ J / Δ := div_nonneg hJ hΔ.le
-  have hs : 0 < Real.sqrt ((1 + J / Δ) * budget) := Real.sqrt_pos.mpr (by nlinarith)
+  have hs : 0 < Real.sqrt ((1 + J / Δ) * budget) := Real.sqrt_pos.mpr (by nlinarith only [hb1, hθ])
   have heig : toEuclideanLin (∑ X, h.term X) Ω = (E₀ : ℂ) • Ω :=
     ManyBody.mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self Ω)
   have hgap := hgap.posSemidef_sub_smul_one
@@ -245,7 +245,7 @@ private theorem strip_bond_bound {q R L w : ℕ} {J Δ : ℝ}
   have hwidth : 64 * (Real.sqrt b * t * w) * (Real.log (w : ℝ) + K) ≤
       64 * Real.sqrt b * (K + 1) * t * (w : ℝ) ^ 2 := by
     have hKwidth : Real.log (w : ℝ) + K ≤ (K + 1) * w := by
-      nlinarith only [hlogw', mul_nonneg hK (sub_nonneg.mpr hw')]
+      linarith only [hlogw', mul_nonneg hK (sub_nonneg.mpr hw')]
     have hh := mul_le_mul_of_nonneg_left hKwidth
       (show 0 ≤ 64 * Real.sqrt b * t * w by positivity)
     nlinarith only [hh]
@@ -262,7 +262,7 @@ private theorem strip_bond_bound {q R L w : ℕ} {J Δ : ℝ}
     t * (w : ℝ) ^ 2 + Real.log (L : ℝ) * (128 * Real.sqrt b * Real.sqrt t * w)
   dsimp only [s] at hlen hrest
   dsimp only [t, b] at hlen hrest hwidth hsites ⊢
-  nlinarith only [hlen, hrest, hwidth, hsites]
+  linarith only [hlen, hrest, hwidth, hsites]
 
 /-- Normalized MPS approximation of the physical strip ground vector. The bond is on
 `L*w` sites of dimension `q` in the explicit column-snake order, and the error is measured

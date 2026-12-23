@@ -126,7 +126,7 @@ theorem isViable_intervalFamilyTrimStep_of_tensor_decomposition
   have halpha : 0 ≤ alpha := by
     dsimp only [alpha]
     exact div_nonneg (mul_nonneg hDelta hdelta0)
-      (by nlinarith [mul_nonneg hDelta hdelta0])
+      (by linarith [mul_nonneg hDelta hdelta0])
   have hcloseV := (Entropy.isCloseTo_prodExt_region_iff_isViable
     (interval L p r) V T).mpr hviableV
   have htrim := isCloseTo_prodExt_intervalTrimSubspace_of_reference_weighted

@@ -271,8 +271,7 @@ theorem exists_geometric_bound_halfChainGram_sub_fixedPointProj
       Finset.single_le_sum
         (f := fun k => ‖((N ^ L) (Matrix.single q.2 p.2 1)) k p.1‖ ^ 2)
         (fun k _ => sq_nonneg _) (Finset.mem_univ q.1)
-    nlinarith [norm_nonneg (((N ^ L) (Matrix.single q.2 p.2 1)) q.1 p.1),
-      norm_nonneg ((N ^ L) (Matrix.single q.2 p.2 1))]
+    nlinarith only [hsum, hterm, norm_nonneg ((N ^ L) (Matrix.single q.2 p.2 1))]
   have hop : ‖(N ^ L) (Matrix.single q.2 p.2 1)‖ ≤ ‖T ^ L‖ := by
     have happly : (N ^ L) (Matrix.single q.2 p.2 1) = (T ^ L) (Matrix.single q.2 p.2 1) := by
       rw [hT, ← map_pow]
@@ -443,8 +442,8 @@ theorem exists_geometric_bound_halfChainComparison_sub_diagonal
   have hDD : (0 : ℝ) ≤ (D * D : ℝ) := by positivity
   have hK : (0 : ℝ) < (D * D : ℝ) * (C * (B + C) + B * C) + 1 := by
     have h2 : (0 : ℝ) ≤ C * (B + C) + B * C := by
-      nlinarith [mul_nonneg hB hC.le, mul_nonneg hC.le hC.le]
-    nlinarith [mul_nonneg hDD h2]
+      linarith [mul_nonneg hB hC.le, mul_nonneg hC.le hC.le]
+    linarith [mul_nonneg hDD h2]
   refine ⟨(D * D : ℝ) * (C * (B + C) + B * C) + 1, r, hK, hr0, hr1, ?_⟩
   intro L hL p q
   have hrL0 : 0 < r ^ L := pow_pos hr0 L
@@ -457,7 +456,7 @@ theorem exists_geometric_bound_halfChainComparison_sub_diagonal
     simp [Fintype.card_prod]
   rw [hcard] at hmul
   refine hmul.trans ?_
-  nlinarith [mul_nonneg (mul_nonneg (mul_nonneg hDD (mul_nonneg hC.le hC.le)) hrL0.le)
+  linarith [mul_nonneg (mul_nonneg (mul_nonneg hDD (mul_nonneg hC.le hC.le)) hrL0.le)
     (sub_nonneg.mpr hrL1), hrL0.le]
 
 end Convergence

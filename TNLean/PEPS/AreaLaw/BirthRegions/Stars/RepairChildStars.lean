@@ -35,7 +35,7 @@ namespace TNLean.PEPS.AreaLaw.Geometry
 theorem norm_repairFanStart (s : RepairFanSlot) : ‖repairFanStart s‖ = 1 := by
   have h : repairFanStart s ∈ repairFanCone s := by
     refine ⟨?_, ?_⟩ <;> simp only [repairCross]
-    · nlinarith
+    · linarith
     · have := repairCross_start_direction s
       simp only [repairCross] at this
       linarith
@@ -69,7 +69,7 @@ theorem mem_closure_interior_triangle_inter {c x : ℝ × ℝ} {r : ℝ} {s : Re
   have hdist : dist x (x + t • (q - x)) < min ε δ := by
     rw [dist_eq_norm, sub_add_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg ht.le]
     have : t ≤ min ε δ / (2 * (‖q - x‖ + 1)) := min_le_right _ _
-    calc t * ‖q - x‖ ≤ t * (‖q - x‖ + 1) := by nlinarith [norm_nonneg (q - x)]
+    calc t * ‖q - x‖ ≤ t * (‖q - x‖ + 1) := by linarith [norm_nonneg (q - x)]
       _ ≤ min ε δ / (2 * (‖q - x‖ + 1)) * (‖q - x‖ + 1) :=
           mul_le_mul_of_nonneg_right this (by positivity)
       _ = min ε δ / 2 := by field_simp
@@ -87,7 +87,7 @@ theorem mem_closure_interior_triangle_inter {c x : ℝ × ℝ} {r : ℝ} {s : Re
       smul_eq_mul] at h1 hx₁ hx₂ ⊢
     have h1t : 0 ≤ 1 - t := by linarith
     have hrt : 0 < t * (r / 4) := by positivity
-    constructor <;> nlinarith [mul_nonneg h1t hx₁, mul_nonneg h1t hx₂]
+    constructor <;> nlinarith only [h1, hrt, mul_nonneg h1t hx₁, mul_nonneg h1t hx₂]
   · have e : x + t • (q - x) - c = (1 - t) • (x - c) + t • (q - c) := by
       ext <;> simp <;> ring
     rw [e]
@@ -253,7 +253,7 @@ theorem exists_outer_child_cone_of_le (hd : 0 < d) {x : ℝ × ℝ}
     have ht : 0 < t := by positivity
     have hdist : dist x (x + t • (x - v)) < min ε δ := by
       rw [dist_eq_norm, sub_add_cancel_left, norm_neg, norm_smul, Real.norm_of_nonneg ht.le]
-      calc t * ‖x - v‖ ≤ t * (‖x - v‖ + 1) := by nlinarith [norm_nonneg (x - v)]
+      calc t * ‖x - v‖ ≤ t * (‖x - v‖ + 1) := by linarith [norm_nonneg (x - v)]
         _ = min ε δ / 2 := by simp only [t]; field_simp
         _ < min ε δ := by linarith
     refine ⟨x + t • (x - v), ⟨hball ?_, ?_⟩, hdist.trans_le (min_le_left _ _)⟩

@@ -142,7 +142,7 @@ theorem cutLogBudget_le_edgeBoundary (hq : 1 ≤ q) (R : ℕ) (A : Finset ↥Λ)
     _ ≤ 1 + (edgeBoundary (planeDomainGraph Λ) A).card * tailParameterConstant q R := by
         rw [tailParameterConstant, ← mul_assoc]
         gcongr
-    _ ≤ _ := by nlinarith
+    _ ≤ _ := by linarith
 
 /-! ### The typical spectrum at the boundary width -/
 

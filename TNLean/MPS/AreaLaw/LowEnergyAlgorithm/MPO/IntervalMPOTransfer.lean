@@ -186,14 +186,18 @@ private theorem changingOldMiddleConfigEquiv_apply_fst (E J : Finset V)
     (x : ManyBody.RegionConfig β E) (v : ↥(E \ J)) :
     (changingOldMiddleConfigEquiv β E J x).1 v =
       x ⟨v.val, (Finset.mem_sdiff.mp v.property).1⟩ := by
-  simp [changingOldMiddleConfigEquiv, ManyBody.regionUnionEquiv, ManyBody.configurationCongr_apply]
+  simp only [changingOldMiddleConfigEquiv, ManyBody.regionUnionEquiv, Finset.mem_sdiff,
+    Equiv.trans_apply, Equiv.coe_fn_mk, ManyBody.configurationCongr_apply, Finset.coe_sdiff,
+    sup_sdiff_inf, sdiff_le_iff, le_sup_right, Set.coe_inclusion, Finset.coe_inter, inf_le_left]
 
 /-- The second old-middle coordinate is restriction to the common intersection. -/
 private theorem changingOldMiddleConfigEquiv_apply_snd (E J : Finset V)
     (x : ManyBody.RegionConfig β E) (v : ↥(E ∩ J)) :
     (changingOldMiddleConfigEquiv β E J x).2 v =
       x ⟨v.val, (Finset.mem_inter.mp v.property).1⟩ := by
-  simp [changingOldMiddleConfigEquiv, ManyBody.regionUnionEquiv, ManyBody.configurationCongr_apply]
+  simp only [changingOldMiddleConfigEquiv, ManyBody.regionUnionEquiv, Finset.mem_sdiff,
+    Equiv.trans_apply, Equiv.coe_fn_mk, ManyBody.configurationCongr_apply, Finset.coe_sdiff,
+    sup_sdiff_inf, sdiff_le_iff, le_sup_right, Set.coe_inclusion, Finset.coe_inter, inf_le_left]
 
 /-- Outside the new middle, inverse restriction uses the removed-region coordinate. -/
 private theorem changingOldMiddleConfigEquiv_symm_apply_of_notMem (E J : Finset V)
@@ -677,9 +681,10 @@ theorem exists_common_collar_mpo_tensor_family
   have hsub : E ⊆ J := interval_mono hpc hdr
   have hEmpty : E \ J = ∅ := Finset.sdiff_eq_empty_iff_subset.mpr hsub
   have hover : max c p ≤ min d r := by omega
-  obtain ⟨hcard, hbond, htransfer⟩ :=
-    changingRegionalMiddleFamily_mpo_and_global_decomposition hq hcd (hdr.trans hrL)
-      (hpc.trans (hcd.trans hdr)) hrL hover W0 (fun _ ↦ B) hW0
+  with_reducible_and_instances
+    obtain ⟨hcard, hbond, htransfer⟩ :=
+      changingRegionalMiddleFamily_mpo_and_global_decomposition hq hcd (hdr.trans hrL)
+        (hpc.trans (hcd.trans hdr)) hrL hover W0 (fun _ ↦ B) hW0
   refine ⟨Fintype.card I, fun j ↦ Wall (number.symm j), ?_, ?_, ?_⟩
   · change Fintype.card I = Fintype.card (Fin n) *
       q ^ (2 * (E \ J).card + 2 * (J \ E).card) at hcard
@@ -694,9 +699,9 @@ theorem exists_common_collar_mpo_tensor_family
     have hmatrix : Z = (∑ j, M j ⊗ₖ Wall (number.symm j)).submatrix tau tau := by
       exact hM0.trans (hMall.trans (congrArg (fun P ↦ P.submatrix tau tau)
         (number.symm.sum_comp (fun j ↦ Mall j ⊗ₖ Wall j)).symm))
-    exact ⟨M, hmatrix,
-      Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-        tau M (fun j ↦ Wall (number.symm j)) Z hmatrix⟩
+    refine ⟨M, hmatrix, ?_⟩
+    convert Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
+      tau M (fun j ↦ Wall (number.symm j)) Z hmatrix
 
 end TNLean.MPS.AreaLaw
 end

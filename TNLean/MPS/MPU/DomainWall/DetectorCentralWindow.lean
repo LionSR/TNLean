@@ -39,6 +39,11 @@ In particular:
 open Matrix PermutationCochains
 open scoped Matrix Kronecker BigOperators
 
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
+
 namespace MPOTensor.GroupFamily
 
 /-! ### Identity element of a normal MPO representation -/
@@ -125,8 +130,8 @@ theorem IsNormalRepresentation.bondDim_one_eq_one
     have h1 := congrFun (congrFun (hone 1 Nat.zero_lt_one) (fun _ ↦ ⟨0, hd⟩)) (fun _ ↦ ⟨0, hd⟩)
     simp only [mpo_apply, mpoMatrixEntry, List.ofFn_succ, List.ofFn_zero, evalWord_cons,
       evalWord_nil, Matrix.mul_one, Matrix.one_apply, ↓reduceIte] at h1
-    have htr0 : (F.tensor 1 (⟨0, hd⟩, ⟨0, hd⟩)).trace = 0 := by
-      simp [Matrix.trace, hz]
+    have htr0 : (F.tensor 1 (⟨0, hd⟩, ⟨0, hd⟩)).trace = 0 :=
+      Finset.sum_eq_zero fun i _ ↦ (Fin.cast hz i).elim0
     rw [htr0] at h1
     exact zero_ne_one h1
   omega

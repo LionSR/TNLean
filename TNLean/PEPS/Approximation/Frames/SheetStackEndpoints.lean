@@ -147,7 +147,7 @@ theorem one_sub_mul_le_norm_stackRef {Ω : EuclideanSpace ℂ (ι → Fin q)} (h
       have hy := mul_le_mul_of_nonneg_left hle (sub_nonneg.2 h2)
       have hz := mul_le_mul_of_nonneg_right (show 1 - ‖F.refVec Ω‖ ≤ F.holes.length * ε by
         linarith) (norm_nonneg ξ)
-      nlinarith [norm_nonneg (stackRef Ω Fs ξ), norm_nonneg (F.refVec Ω)]
+      linarith [norm_nonneg (stackRef Ω Fs ξ), norm_nonneg (F.refVec Ω)]
 
 /-- **The bound `1 - C L⁻⁵⁷ ≤ ‖Ξ‖ ≤ 1`.** If `‖Ω‖ = 1`, every hole of every frame satisfies the
 frame constraint at accuracy `L⁻⁶⁰`, and the frames have at most `C L³` holes in total, then the

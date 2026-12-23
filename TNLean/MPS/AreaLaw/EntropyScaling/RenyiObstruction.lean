@@ -205,7 +205,7 @@ theorem not_isEfficientlyApproximableByMPS_of_renyi_power_growth
   have hxN : x₀ ≤ (N.val : ℝ) + 1 := by linarith [le_max_left x₀ 1]
   have hsize : (η / 2) * ((N.val : ℝ) + 1) ≤
       ((interval N.val 0 (b N) \ interval N.val 0 (a N)).card : ℝ) := by
-    nlinarith [hlinear N hN₀, mul_nonneg hη.le (sub_nonneg.mpr hN₁)]
+    linarith [hlinear N hN₀, mul_nonneg hη.le (sub_nonneg.mpr hN₁)]
   have hpow := mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow (by positivity) hsize hκ.le) hc.le
   rw [Real.mul_rpow (by positivity) (by positivity)] at hpow

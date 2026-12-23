@@ -104,9 +104,10 @@ theorem measurable_projectionMatrix_canonicalIntervalRangeSample
     exact hc.measurable.comp hW
   have hsample0 := (Matrix.measurable_randomRangeSubspace_projection s).comp
     ((hP.comp measurable_fst).prodMk measurable_snd)
-  exact Submodule.measurable_projectionMatrix_map_piLpCongrLeft e
+  convert Submodule.measurable_projectionMatrix_map_piLpCongrLeft e
     (fun x : X × Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q)) ↦
-      Matrix.randomRangeSubspace (P x.1) s x.2) hsample0
+      Matrix.randomRangeSubspace (P x.1) s x.2) (by convert hsample0; rfl)
+  rfl
 
 /-- The canonical sampled parent has a jointly Borel orthogonal projection whenever the merged
 subspace does. -/
@@ -266,8 +267,9 @@ theorem rankUnitaryHaar_canonical_interval_word_image_failure_le_of_nested_base
   have hmerged := isViable_adjacentIntervalMerge hpk hkr G S1 S2 h1 h2
   have hGmap : G.map C.toLinearEquiv.toLinearMap ≠ ⊥ :=
     (Submodule.map_ne_bot_iff (e := C.toLinearEquiv)).mpr hG
-  have hW : W ≠ ⊥ :=
-    Submodule.isViable_ne_bot_of_target_ne_bot hmerged (by norm_num) hGmap
+  with_reducible_and_instances
+    have hW : W ≠ ⊥ :=
+      Submodule.isViable_ne_bot_of_target_ne_bot hmerged (by norm_num) hGmap
   have hQ0 : 0 < Q := Nat.zero_lt_of_lt (Submodule.one_le_finrank_iff.mpr hW)
   have hQR : (0 : ℝ) < Q := by exact_mod_cast hQ0
   have hQbound : Q ≤ (B ^ power * s) ^ 2 := by

@@ -78,7 +78,7 @@ theorem one_sub_regional_kyFanNorm_le_twice_error
       (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q) J ψ).kyFanNorm D := by
     simpa only [hactual] using hmass
   have hsquare := pow_le_pow_left₀ (by linarith only [hdelta1] : 0 ≤ 1 - delta) hoverlap 2
-  nlinarith only [hsquare, hmass', sq_nonneg delta]
+  linarith only [hsquare, hmass', sq_nonneg delta]
 
 /-- Uniform missing marginal mass gives one normalized sequential matrix
 product state, rather than a collection of cut-dependent vectors. Auxiliary

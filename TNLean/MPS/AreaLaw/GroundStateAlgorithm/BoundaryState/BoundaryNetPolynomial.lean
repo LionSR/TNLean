@@ -44,7 +44,7 @@ theorem boundaryNet_card_bound_le_polynomial {L q D : ℕ} (hL : 1 ≤ L) {c : �
       mul_assoc] using hreal
   have hbase : 2 * ⌈((q * D : ℕ) : ℝ) ^ 2 / (c / (2 * L))⌉₊ + 1 ≤
       (2 * ⌈2 * ((q * D : ℕ) : ℝ) ^ 2 / c⌉₊ + 1) * L := by
-    nlinarith only [hceil, hL]
+    linarith only [hceil, hL]
   exact (Nat.pow_le_pow_left hbase (2 * (q * D) ^ 2)).trans_eq (mul_pow _ _ _)
 
 /-- At radius `c / (2L)`, a net on the actual site-and-bond boundary space has size

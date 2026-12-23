@@ -296,7 +296,7 @@ private theorem isUnitaryCircuit_unblock_circuit_mul_piKronecker
       rw [hop, Matrix.mul_assoc, Matrix.reindex_mul, Matrix.reindex_mul, hfac, Matrix.mul_assoc Uc,
         ← Matrix.reindex_mul, Matrix.piKronecker_mul, ← Matrix.mul_assoc]
       exact ((hih.mul hUc).mul (isUnitaryCircuit_unblock_piKronecker (fun k ↦ v k * u k)
-        fun k ↦ Submonoid.mul_mem _ (hv k) (hu k))).mono (by rw [hdepth, hLd]; nlinarith)
+        fun k ↦ Submonoid.mul_mem _ (hv k) (hu k))).mono (by rw [hdepth, hLd]; linarith only [])
 
 /-- **Unitary-circuit unblocking on the ring.** Every depth-`T` unitary circuit on `Geometry.ring M`
 with grouped dimension `d ^ g` compiles to a depth-`K (T + 1)` unitary circuit on
@@ -435,7 +435,9 @@ theorem exists_isOneRoundConversion_group_of_isInjectiveOn
       fun s ↦ windowGHZState hM hr α' ((groupCfgEquiv e M).symm s) from
         funext (windowGHZState_groupCfgEquiv e he0 hM hr hN hr' α'),
     reindex_mulVec_comp, mulVec_windowGHZState_of_registerCfg dig₀.injective hj α] at hconv
-  exact ⟨CG * (L * g), Ku * (T + 1), by nlinarith, v, hconv⟩
+  have hKT : Ku * (T + 1) ≤ Ku * ((CU + 1) * L) :=
+    Nat.mul_le_mul_left Ku (by rw [Nat.add_mul, Nat.one_mul]; omega)
+  exact ⟨CG * (L * g), Ku * (T + 1), (Nat.add_le_add_left hKT _).trans_eq (by ring), v, hconv⟩
 
 /-! ### Multi-round original-site tree preparation for grouped tensors -/
 
@@ -898,6 +900,6 @@ theorem exists_isMeasurementConversion_group_sum_blockIsometryState
     rw [groupCfgEquiv_symm_apply, blockCfgEquiv_apply, blockCfgEquiv_apply, Function.comp_apply,
       groupCfgEquiv_symm_apply]
     congr 1; funext r; rw [Function.comp_apply, blockSite_mul_right hM hN]
-  simp_rw [hbmv] at hprep; exact ⟨v, hprep.mono (by dsimp only [KW]; nlinarith)⟩
+  simp_rw [hbmv] at hprep; exact ⟨v, hprep.mono (by dsimp only [KW]; nlinarith only [hud])⟩
 
 end MPSPreparation

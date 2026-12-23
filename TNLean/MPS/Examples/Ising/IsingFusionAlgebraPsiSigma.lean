@@ -60,7 +60,10 @@ theorem isingPsi_mul_isingSigma {N : ℕ} (hN : 0 < N) :
     isingSigmaZ_eq_smul_single isingSigmaZ_eq_smul_single isingPsiNext isingPsiNext_nodup
     isingPsiCoef_eq_zero isingPsiZ_eq_zero_of_rho_ne isingSigmaZ_eq_zero_of_rho_ne
     isingSigmaZ_eq_zero_of_rho_ne (z := 8) isingGaugePsiSigmaZ
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) hN
+    (signedPermMatrix_mul_transpose (by decide +kernel) (by decide +kernel))
+    (signedPermMatrix_transpose_mul (by decide +kernel) (by decide +kernel))
+    (signedPerm_stackedLetter_eq ![4, 5, 3, 6, 7, 8, 9, 2, 0, 1, 10, 11]
+      ![1, 1, 1, 1, 1, 1, 1, 1, 1, -1, 1, 1] (by decide +kernel) (by decide +kernel)) hN
 
 /-- **`O_σ O_ψ = O_σ`.** Source: arXiv:1511.08090, lines 1308–1312 and 1323: the fusion rule
 `σ × ψ = σ` for the periodic operators of the tensors built as in lines 1257–1268, at every positive
@@ -72,7 +75,10 @@ theorem isingSigma_mul_isingPsi {N : ℕ} (hN : 0 < N) :
     isingPsiZ_eq_smul_single isingSigmaZ_eq_smul_single isingSigmaNext isingSigmaNext_nodup
     isingSigmaCoef_eq_zero isingSigmaZ_eq_zero_of_rho_ne isingPsiZ_eq_zero_of_rho_ne
     isingSigmaZ_eq_zero_of_rho_ne (z := 8) isingGaugeSigmaPsiZ
-    (by decide +kernel) (by decide +kernel) (by decide +kernel) hN
+    (signedPermMatrix_mul_transpose (by decide +kernel) (by decide +kernel))
+    (signedPermMatrix_transpose_mul (by decide +kernel) (by decide +kernel))
+    (signedPerm_stackedLetter_eq ![4, 1, 5, 0, 6, 7, 8, 9, 2, 10, 11, 3]
+      ![1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, -1] (by decide +kernel) (by decide +kernel)) hN
 
 /-- **`O_ψ O_σ = O_σ` for the unscaled tensor.** Source: arXiv:1511.08090, lines 1308–1312 and 1323,
 as in `isingPsi_mul_isingSigma`: for `(√2)⁻¹ • isingSigma`, the unscaled tensor `A_σ`

@@ -322,7 +322,7 @@ theorem twoQubitCandidate_spec :
         mul_one, mul_one, Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg hsqrt_pos.le,
         Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 10), ← sq, hsq99]
       norm_num
-    nlinarith [norm_nonneg twoQubitCandidate]
+    nlinarith only [hsq, norm_nonneg twoQubitCandidate]
   have hv0 : twoQubitCandidate 0 ≠ 0 := by
     have hval : twoQubitCandidate 0 = ((Real.sqrt (99 / 100 : ℝ) : ℝ) : ℂ) := by
       simp [twoQubitCandidate, twoQubitGroundState, twoQubitExcitedState, cfg01_ne_zero.symm]

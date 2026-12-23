@@ -205,7 +205,7 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le
         Real.exp (M * (c * (‖Ψ‖ * Kp * δ))))) := by gcongr
     _ = ‖trL‖ * c * K * (M * δ) * Real.exp (K * (M * δ)) := by dsimp [K]; ring_nf
     _ ≤ C * (M * δ) * Real.exp (C * (M * δ)) := by
-      have hKC : K ≤ C := by dsimp [C]; nlinarith [mul_nonneg (mul_nonneg (norm_nonneg trL) hc) hK]
+      have hKC : K ≤ C := by dsimp [C]; linarith [mul_nonneg (mul_nonneg (norm_nonneg trL) hc) hK]
       have hKC' : ‖trL‖ * c * K ≤ C := by dsimp [C]; linarith
       gcongr
 
@@ -331,7 +331,7 @@ theorem exists_one_sub_norm_inner_chainPosState_le
       calc Kn * δ ≤ Kn * (M * δ) := by gcongr; exact le_mul_of_one_le_left hδ hM
         _ ≤ _ := le_mul_of_one_le_right (by positivity) hexp
     dsimp only [C]
-    nlinarith
+    linarith
   exact le_mul_of_le_mul_exp_of_le hC.le zero_le_one (by positivity) hsmall
     (by linarith only [norm_nonneg ⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ])
 
@@ -726,7 +726,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_ordered_mixi
         _ ≤ Kn * (K * Real.exp (-(r * N))) := mul_le_mul_of_nonneg_left ht hKn
         _ ≤ L * Real.exp (-(r * N)) := by
             dsimp only [L]
-            nlinarith [Real.exp_pos (-(r * N))]
+            linarith [Real.exp_pos (-(r * N))]
         _ ≤ 1 / 2 := hsmall
     intro hz
     norm_num [hz] at hb

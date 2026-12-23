@@ -33,6 +33,14 @@ open Matrix (toEuclideanLin)
 open LinearMap (ker)
 open Finset (univ)
 
+/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
+search for this instance at every use. -/
+private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
+    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
+    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
+  map_add f := f.map_add
+  map_zero f := f.map_zero
+
 local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
 local notation "Hopen" => pvbsMultiOpenInteraction
 local notation "ψOpen" => pvbsMultiOpenGroundState
@@ -303,7 +311,8 @@ theorem norm_pvbsMulti_tail_comp_martingaleDifference_le {q : Fin n → ℂ} {η
     rw [show v + W.starProjection x = U.starProjection x from sub_add_cancel _ _,
       ← sq, ← sq, ← sq] at hpy
     have hUx : ‖U.starProjection x‖ ≤ ‖x‖ := Submodule.norm_starProjection_apply_le U x
-    nlinarith [sq_nonneg ‖W.starProjection x‖, norm_nonneg (U.starProjection x), norm_nonneg x]
+    nlinarith only [sq_nonneg ‖W.starProjection x‖, norm_nonneg (U.starProjection x),
+      norm_nonneg x, hpy, hUx]
   -- Expand v in the orthogonal basis {pvbsMultiSnocVec (ψOpen M T) c} of U
   rw [mem_pvbsMultiOpenLeftGroundSpace_iff hη] at hvU
   let slice (c : Fin (n + 1)) : MSpace n M := WithLp.toLp 2 fun τ => v (Fin.snoc τ c)
@@ -462,7 +471,7 @@ theorem exists_pvbsMulti_martingale_overlap {q : Fin n → ℂ} {η : Fin n → 
   have hr0 : 0 ≤ r := pvbsMultiDecayRate_nonneg q
   have hr1 : r < 1 := pvbsMultiDecayRate_lt_one hq1
   have hr20 : 0 ≤ r ^ 2 := sq_nonneg r
-  have hr21 : r ^ 2 < 1 := by nlinarith
+  have hr21 : r ^ 2 < 1 := by nlinarith only [hr0, hr1]
   have hCtot0 : 0 ≤ Ctot := pvbsMultiC3Const_nonneg q
   have ht1 : Filter.Tendsto (fun k : ℕ => Cerr * (r ^ 2) ^ k) Filter.atTop (𝓝 0) := by
     simpa only [mul_zero] using
@@ -472,7 +481,7 @@ theorem exists_pvbsMulti_martingale_overlap {q : Fin n → ℂ} {η : Fin n → 
     have hr40 : 0 ≤ r ^ 4 := by positivity
     have hr41 : r ^ 4 < 1 := by
       have : r ^ 4 = (r ^ 2) ^ 2 := by ring
-      rw [this]; nlinarith
+      rw [this]; nlinarith only [hr21]
     have hpoly : Filter.Tendsto (fun k : ℕ => ((2 * k + 1 : ℕ) : ℝ) * (r ^ 4) ^ k)
         Filter.atTop (𝓝 0) := by
       simpa [Nat.cast_add, Nat.cast_mul, add_mul, mul_assoc] using
@@ -495,7 +504,7 @@ theorem exists_pvbsMulti_martingale_overlap {q : Fin n → ℂ} {η : Fin n → 
   have hsq : (Real.sqrt Ctot * r ^ (2 * k) * Real.sqrt ((2 * k + 1 : ℕ) : ℝ)) ^ 2 < 1 ^ 2 := by
     rw [mul_pow, mul_pow, Real.sq_sqrt hCtot0, Real.sq_sqrt (by positivity), one_pow]
     have hpow : (r ^ (2 * k)) ^ 2 = (r ^ 4) ^ k := by rw [← pow_mul, ← pow_mul]; ring_nf
-    rw [hpow]; linarith
+    rw [hpow]; linarith only [h2]
   exact lt_of_pow_lt_pow_left₀ 2 zero_le_one hsq
 
 end MPSTensor

@@ -45,7 +45,7 @@ private lemma majumdarGhoshSinglet_antisymm (a b : Fin 2) :
 def majumdarGhoshOpenGap : ℝ := majumdarGhoshEvenOpenGap / 4
 
 theorem majumdarGhoshOpenGap_gt_inv_360 : (1 / 360 : ℝ) < majumdarGhoshOpenGap := by
-  rw [majumdarGhoshOpenGap]; linarith [majumdarGhoshEvenOpenGap_gt_inv_90]
+  rw [majumdarGhoshOpenGap]; linarith only [majumdarGhoshEvenOpenGap_gt_inv_90]
 
 theorem majumdarGhoshOpenGap_pos : 0 < majumdarGhoshOpenGap :=
   lt_trans (by norm_num) majumdarGhoshOpenGap_gt_inv_360
@@ -59,10 +59,10 @@ theorem majumdarGhosh_parentChainInteraction_three_gap {N : ℕ} (hN : 3 ≤ N) 
       (Matrix.toEuclideanLin (parentChainInteraction majumdarGhoshTensor 3 N).hamiltonian) μ →
         μ = 0 ∨ (majumdarGhoshOpenGap : ℂ) ≤ μ := by
   have hle_even : majumdarGhoshOpenGap ≤ majumdarGhoshEvenOpenGap := by
-    rw [majumdarGhoshOpenGap]; linarith [majumdarGhoshEvenOpenGap_pos]
+    rw [majumdarGhoshOpenGap]; linarith only [majumdarGhoshEvenOpenGap_pos]
   have hle_23 : majumdarGhoshEvenOpenGap ≤ 2 / 3 := by
     rw [majumdarGhoshEvenOpenGap]; have hsq := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2 / 3)
-    have hpos := Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2 / 3); nlinarith
+    have hpos := Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2 / 3); nlinarith only [hsq, hpos]
   rcases Nat.even_or_odd N with he | ho
   · exact ManyBody.forall_hasEigenvalue_mono hle_even
       (majumdarGhosh_parentChainInteraction_three_gap_even he (by obtain ⟨k, rfl⟩ := he; omega))
@@ -475,7 +475,7 @@ theorem majumdarGhosh_ring_two_cut_projection_mul {N : ℕ} (hN : Even N) (hN4 :
 def majumdarGhoshPeriodicGap : ℝ := majumdarGhoshEvenOpenGap / 2
 
 theorem majumdarGhoshPeriodicGap_gt_inv_180 : (1 / 180 : ℝ) < majumdarGhoshPeriodicGap := by
-  rw [majumdarGhoshPeriodicGap]; linarith [majumdarGhoshEvenOpenGap_gt_inv_90]
+  rw [majumdarGhoshPeriodicGap]; linarith only [majumdarGhoshEvenOpenGap_gt_inv_90]
 
 theorem majumdarGhoshPeriodicGap_pos : 0 < majumdarGhoshPeriodicGap :=
   lt_trans (by norm_num) majumdarGhoshPeriodicGap_gt_inv_180
@@ -542,7 +542,7 @@ Heisenberg Majumdar–Ghosh Hamiltonian on every even periodic ring `N ≥ 4`. -
 def majumdarGhoshHamiltonianGap : ℝ := (3 / 4 : ℝ) * majumdarGhoshPeriodicGap
 
 theorem majumdarGhoshHamiltonianGap_gt_inv_240 : (1 / 240 : ℝ) < majumdarGhoshHamiltonianGap := by
-  rw [majumdarGhoshHamiltonianGap]; linarith [majumdarGhoshPeriodicGap_gt_inv_180]
+  rw [majumdarGhoshHamiltonianGap]; linarith only [majumdarGhoshPeriodicGap_gt_inv_180]
 
 theorem majumdarGhoshHamiltonianGap_pos : 0 < majumdarGhoshHamiltonianGap :=
   lt_trans (by norm_num) majumdarGhoshHamiltonianGap_gt_inv_240
@@ -580,7 +580,7 @@ theorem majumdarGhoshHamiltonian_spectral_gap {N : ℕ} (hN : Even N) (hN4 : 4 �
   · right; rw [Complex.le_def] at hge ⊢
     simp only [Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
       Complex.ofReal_re, Complex.ofReal_im, majumdarGhoshHamiltonianGap] at hge ⊢
-    norm_num at hge ⊢; exact ⟨by linarith [hge.1], by linarith [hge.2]⟩
+    norm_num at hge ⊢; exact ⟨by linarith only [hge.1, hge], by linarith only [hge.2, hge]⟩
 
 /-- The physical spin-`½` Majumdar–Ghosh Hamiltonian is uniformly gapped above its ground energy
 `-3N / 8` with gap `majumdarGhoshHamiltonianGap = (1 / 8)(1 - √(2 / 3))² > 1 / 240` on every even

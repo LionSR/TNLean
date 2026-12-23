@@ -643,7 +643,9 @@ private theorem oddParityProj_reindex_splitFourEquiv :
       one_mul, mul_one, Matrix.sub_apply, Matrix.one_apply, ffRankCounterexample_term_three_apply,
       ite_eq_left hout, huσ, huτ]
     simp only [heq_cfg]; rw [hmid]; dsimp only [pL, pR] at hmask
-    simp [leftOddFactor, rightOddFactor, hmask.1, hmask.2]
+    simp only [one_div, Fin.isValue, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
+      kroneckerMap_apply, leftOddFactor, hmask.1, and_self, ↓reduceIte, rightOddFactor, hmask.2,
+      smul_eq_mul]
   · have hzero (s : Matrix (Fin 2) (Fin 2) ℂ) :
         (leftOddFactor s ⊗ₖ rightOddFactor s) (a, b) (a', b') = 0 := by
       simp only [Matrix.kroneckerMap_apply, leftOddFactor, rightOddFactor]

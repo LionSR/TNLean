@@ -250,8 +250,8 @@ theorem isFusionCharacter_repS3Fusion_iff (m : Fin 3 → ℕ) :
       have h := hmul 1 1
       simp only [repS3Fusion, Fin.sum_univ_three, h0] at h
       simpa [add_assoc] using h
-    have h2 : m 2 = 1 := by nlinarith
-    have h1 : m 1 = 2 := by nlinarith
+    have h2 : m 2 = 1 := by nlinarith only [h22]
+    have h1 : m 1 = 2 := by nlinarith only [h11, h2]
     funext i
     fin_cases i <;> simp [h0, h1, h2]
   · rintro rfl
@@ -274,9 +274,9 @@ theorem not_isFusionCharacter_su24Fusion (m : Fin 5 → ℕ) :
     have h := hmul 1 1
     simp only [su24Fusion, Fin.sum_univ_five, h0] at h
     simpa using h
-  have h4 : m 4 = 1 := by nlinarith
-  have h2 : m 2 = 2 := by nlinarith
-  have : m 1 ≤ 2 := by nlinarith
+  have h4 : m 4 = 1 := by nlinarith only [h44]
+  have h2 : m 2 = 2 := by nlinarith only [h22, h4]
+  have : m 1 ≤ 2 := by nlinarith only [h11, h2]
   interval_cases (m 1) <;> omega
 
 end MPOTensor

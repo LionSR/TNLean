@@ -67,6 +67,9 @@ open scoped BigOperators Matrix
 namespace TNLean
 namespace PEPS
 
+-- Comparing `(applyGauge B X).bondDim` with `B.bondDim` must not unfold the site tensors.
+attribute [local irreducible] gaugeVertex
+
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 

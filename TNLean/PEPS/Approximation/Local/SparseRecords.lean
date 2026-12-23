@@ -101,6 +101,6 @@ theorem markedSum_sparse_error (hq : 2 ≤ q) (hL : 2 * m ≤ L) (k : ℕ)
       exact_mod_cast (card_sparseBadShifts_le R X Y).trans (Nat.mul_le_mul_right _ hR)
     simp only [compl_compl, prob, Finset.sum_const, nsmul_eq_mul]
     rw [div_eq_mul_inv]
-    nlinarith [mul_le_mul_of_nonneg_right hb (inv_nonneg.mpr hm.le)]
+    linarith [mul_le_mul_of_nonneg_right hb (inv_nonneg.mpr hm.le)]
 
 end TNLean.PEPS.Approximation.ShiftedTiling

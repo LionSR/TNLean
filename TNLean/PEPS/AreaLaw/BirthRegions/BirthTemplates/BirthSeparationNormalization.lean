@@ -130,7 +130,7 @@ theorem isBeltArrangementPoint_of_mem_frontier_dyadicCell (hℓ : ℓ ≤ ℓ' +
     IsBeltArrangementPoint (beltNormalize o ℓ z p) := by
   have hpos : (0 : ℝ) < (2 : ℝ) ^ ℓ' := by positivity
   have hlt (a : ℝ) (i : ℤ) : a + (2 : ℝ) ^ ℓ' * i < a + (2 : ℝ) ^ ℓ' * (i + 1) := by
-    nlinarith
+    linarith
   rw [dyadicCell, frontier_prod_eq, frontier_Ico (hlt _ _), frontier_Ico (hlt _ _)] at hp
   have hH := scale_ratio (ℓ := ℓ) (ℓ' := ℓ') hℓ
   have hQ := scale_self (ℓ := ℓ)
@@ -354,7 +354,7 @@ theorem beltNormalize_mem_Icc {v : ℝ × ℝ} (hv : v ∈ closure (dyadicCell o
   rw [beltNormalize_fst, beltNormalize_snd]
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
   · apply mul_nonneg (by positivity); linarith
-  · rw [div_mul_eq_mul_div, div_le_iff₀ hpos]; nlinarith
+  · rw [div_mul_eq_mul_div, div_le_iff₀ hpos]; linarith
   · apply mul_nonneg (by positivity); linarith
   · rw [div_mul_eq_mul_div, div_le_iff₀ hpos]; nlinarith
 

@@ -200,14 +200,14 @@ Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 21–36. -/
 theorem evalWithGateMaps_expansionGateMaps [Fintype P] : {X Y : P → Type} →
     [∀ p, Fintype (X p)] → [∀ p, DecidableEq (X p)] → (c : EffectCircuit X Y) →
       c.evalWithGateMaps c.expansionGateMaps = c.op WeightedGate.ev
-  | _, _, _, _, PartyCircuit.done _ => by
-    simp [evalWithGateMaps]
+  | _, _, _, _, PartyCircuit.done _ => rfl
   | _, _, _, _, PartyCircuit.gate _ _ _ => by
-    simp [evalWithGateMaps, expansionGateMaps]
+    rw [PartyCircuit.op_gate]
     rfl
   | _, _, _, _, PartyCircuit.localOp _ _ _ => rfl
   | _, _, _, _, PartyCircuit.localOps _ => by
-    simp [evalWithGateMaps]
+    rw [PartyCircuit.op_localOps]
+    rfl
   | _, _, _, _, PartyCircuit.comp c c' => by
     change evalWithGateMaps c' (expansionGateMaps c') * evalWithGateMaps c (expansionGateMaps c) = _
     rw [PartyCircuit.op_comp, evalWithGateMaps_expansionGateMaps c,
@@ -223,9 +223,8 @@ theorem isGateApproximation_reexpand_expansionGateLists {δ : ℝ} (hδ : 0 ≤ 
       IsGateApproximation δ (reexpand c (expansionGateLists c))
         (reexpandGateMaps c (expansionGateLists c) (expansionGateMaps c))
   | _, _, _, _, PartyCircuit.done _, _, _ => trivial
-  | _, _, _, _, PartyCircuit.gate _ _ _, hc, hD => ⟨hD, hc.2, hc.1, by
-    simp only [expansionGateLists, expansionGateMaps, reexpandGateMaps, sub_self, norm_zero]
-    exact hδ⟩
+  | _, _, _, _, PartyCircuit.gate _ _ _, hc, hD => ⟨hD, hc.2, hc.1,
+    ((congrArg norm (sub_self _)).trans norm_zero).le.trans hδ⟩
   | _, _, _, _, PartyCircuit.localOp _ _ _, hc, _ => hc
   | _, _, _, _, PartyCircuit.localOps _, hc, _ => hc
   | _, _, _, _, PartyCircuit.comp c c', hc, hD =>

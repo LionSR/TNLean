@@ -193,7 +193,7 @@ private theorem exists_isOneRoundConversion_of_encoding_of_isInjectiveOn
     rw [sum_extend_zero hdig₀ α (fun _ a => star a * a) (by simp)]
     exact hα
   obtain ⟨v, hv⟩ := hCG ℓ hN hr L hℓ hL α' hα'
-  refine ⟨CG * L, T, by nlinarith, v, ?_⟩
+  refine ⟨CG * L, T, by rw [Nat.add_mul]; exact Nat.add_le_add_left hT _, v, ?_⟩
   have hU' : U *ᵥ windowGHZState hN hr α' =
       fun s => ∑ j, α j * blockIsometryState A (ω j) hN s :=
     mulVec_windowGHZState_of_registerCfg hdig₀ hj α
@@ -310,7 +310,9 @@ theorem exists_blockIsometryState_eq_smul {D b : ℕ} {Dj : Fin b → ℕ}
     simp only [Y, y, WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply,
       smul_eq_mul]
     refine Finset.sum_eq_zero fun j _ => ?_
-    simp [EuclideanSpace.equiv, PiLp.toLp_apply, mpvFamily, hX j]
+    simp only [EuclideanSpace.equiv, mpvFamily, List.ofFn_succ, Fin.isValue, List.ofFn_zero,
+      List.prod_cons, List.prod_nil, mul_one, PiLp.continuousLinearEquiv_symm_apply,
+      PiLp.toLp_apply, hX j, trace_zero, mul_zero]
   have hnorm : ‖φ‖ = ‖Y‖ := by
     rw [hφY]
     exact norm_blockIsoVector_of_isInjectiveOn hN1 (S := fun _ => (blockPairs ι : Set _))
@@ -378,7 +380,7 @@ private lemma le_sum_three_mul_of_or {a b c x t : ℝ} (ha : 0 ≤ a) (hb : 0 �
   have h1 : 0 ≤ a * x := mul_nonneg ha hx
   have h2 : 0 ≤ b * x := mul_nonneg hb hx
   have h3 : 0 ≤ c * x := mul_nonneg hc hx
-  rcases h with h | h | h <;> linarith
+  rcases h with h | h | h <;> linarith only [h2, h3, h, h1]
 
 /-- A positive-length MPV expansion in a fixed normal family suffices for logarithmic
 measurement preparation. The coefficients can be arbitrary complex functions of length;
@@ -453,7 +455,7 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
   set r := -(1 / 4 * Real.log t) with hr
   have hr0 : 0 < r := by
     have := Real.log_neg ht0 ht1
-    rw [hr]; linarith
+    rw [hr]; linarith only [this]
   have hexp : ∀ q : ℕ, Real.exp (-(1 / 4) * q / correlationLength (t : ℂ)) =
       Real.exp (-(r * q)) := fun q => by
     congr 1
@@ -466,7 +468,7 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
   have hmax : 0 ≤ max (Real.log K) 0 / r := by positivity
   have hb1 : 1 ≤ bq := by
     have : (1 : ℝ) ≤ Lmin := by exact_mod_cast (show 1 ≤ Lmin by omega)
-    linarith
+    linarith only [hmax, this]
   set c₀ := a + bq / Real.log 2
   have hc₀ : 0 ≤ c₀ := by positivity
   refine ⟨4 * Cp * c₀ + Ce * c₀ + Ks / Real.log 2, fun ε hε hε1 N _ hN2 h0 => ?_⟩
@@ -477,13 +479,13 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
   set Q := a * Real.log (N / ε) + bq with hQ
   have hQ1 : 1 ≤ Q := by
     have : 0 ≤ a * Real.log (N / ε) := by positivity
-    linarith
+    linarith only [hb1, this]
   have hQc : Q ≤ c₀ * Real.log (N / ε) := by
     have hbl : bq ≤ bq / Real.log 2 * Real.log (N / ε) := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
       exact mul_le_mul_of_nonneg_left hlog (zero_le_one.trans hb1)
     simp only [c₀, add_mul]
-    linarith
+    linarith only [hbl]
   have hc : ∀ T : ℕ, ((T : ℝ) ≤ 4 * Cp * c₀ * Real.log (N / ε) ∨
       (T : ℝ) ≤ Ce * c₀ * Real.log (N / ε) ∨ (T : ℝ) ≤ Ks / Real.log 2 * Real.log (N / ε)) →
       (T : ℝ) ≤ (4 * Cp * c₀ + Ce * c₀ + Ks / Real.log 2) * Real.log (N / ε) := fun _ =>
@@ -497,12 +499,12 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
     rfl
   set q := ⌈Q⌉₊ with hqdef
   have hQq : Q ≤ q := Nat.le_ceil Q
-  have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by linarith)
-  have hq0 : 0 < q := by exact_mod_cast (show (0 : ℝ) < q by linarith)
+  have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by linarith only [hQ1])
+  have hq0 : 0 < q := by exact_mod_cast (show (0 : ℝ) < q by linarith only [hQ1, hQq])
   have hLq : Lmin ≤ q := by
     have : (Lmin : ℝ) ≤ q := by
       have : 0 ≤ a * Real.log (N / ε) + max (Real.log K) 0 / r := by positivity
-      linarith
+      linarith only [hQq, this]
     exact_mod_cast this
   by_cases hqN : q ≤ N
   · -- Long chains: `M - 1` blocks of length `q` and one of length `q' = q + N % q < 2q`.
@@ -526,7 +528,7 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
       (fun j => (hσ j).posSemidef) htr hα hsum hinjℓ, hc _ (Or.inl ?_), ?_, ?_⟩
     · push_cast
       have : (0 : ℝ) ≤ Cp := Nat.cast_nonneg _
-      nlinarith
+      nlinarith only [hQ1, hQc, hqQ]
     · rw [hψ]
       exact hCp AJ (blockPairs ι') ω hω hωS α hα ℓ hsum (2 * q)
         (fun k => by have := hℓq k; omega) hℓ2 hinjℓ
@@ -536,14 +538,14 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
       -- `K M e^{-r q} ≤ ε` from `M ≤ N` and `r q ≥ log K + log(N/ε)`.
       have hMN : ((m' + 1 : ℕ) : ℝ) ≤ N := by
         rw [← hm]; exact_mod_cast Nat.div_le_self N q
-      have hN0 : (0 : ℝ) < N := by linarith
+      have hN0 : (0 : ℝ) < N := by linarith only [hN2']
       have hrq : Real.log K + Real.log N - Real.log ε ≤ r * q := by
         have h1 : r * Q ≤ r * q := mul_le_mul_of_nonneg_left hQq hr0.le
         have h2 : r * Q = Real.log (N / ε) + max (Real.log K) 0 + r * Lmin := by
           simp only [Q, bq, a]; field_simp; ring
         rw [Real.log_div hN0.ne' hε.ne'] at h2
         have : 0 ≤ r * Lmin := by positivity
-        linarith [le_max_left (Real.log K) 0]
+        linarith only [h1, h2, this, le_max_left (Real.log K) 0]
       calc K * (((m' + 1 : ℕ) : ℝ) * Real.exp (-(r * q)))
           ≤ K * (N * Real.exp (-(r * q))) := by gcongr
         _ ≤ ε := mul_mul_exp_neg_le_of_log_le hK hN0 hε hrq
@@ -674,10 +676,11 @@ theorem exists_mpvState_repeatedBlockSum_ne_zero
   have hxN : x ^ N ≤ x ^ N₀ := pow_le_pow_of_le_one hx0 hx1.le (by omega)
   have : Kt * x ^ N < 1 := by
     calc Kt * x ^ N ≤ Kt * x ^ N₀ := mul_le_mul_of_nonneg_left hxN hKt
-      _ ≤ (Kt + 1) * x ^ N₀ := by nlinarith [pow_nonneg hx0 N₀]
+      _ ≤ (Kt + 1) * x ^ N₀ :=
+          mul_le_mul_of_nonneg_right (by linarith only []) (pow_nonneg hx0 N₀)
       _ < (Kt + 1) * (1 / (Kt + 1)) := by gcongr
       _ = 1 := by field_simp
-  nlinarith
+  nlinarith only [hbb, h, this]
 
 /-- **Every translation-invariant MPS with measurements, in depth `O(log(N/ε))`, long chains.**
 In the setting of `exists_isOneRoundConversion_le_log_of_mpvState_ne_zero`
@@ -771,7 +774,7 @@ theorem isAsymptoticallyPreparedWithMeasurementsInDepth_normalizedMPVState
     rw [hsq, Real.log_pow]
     norm_num
   rw [hlog] at hT
-  linarith
+  linarith only [hT]
 
 end MPSPreparation
 

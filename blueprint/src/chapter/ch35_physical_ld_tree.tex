@@ -499,6 +499,57 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     at most $E_0+c_0+\delta$.
 \end{proof}
 
+\begin{lemma}[Merge tree of given soft word families]
+    \label{lem:soft_ld_tree_of_word_families}
+    \lean{TNLean.MPS.AreaLaw.ALVV.soft_ld_tree_good_of_word_families}
+    \leanok
+    \uses{def:soft_ld_tree_scale}
+    Let $q\ge2$, $\eta_{\rm LD},w>0$ with
+    $3w\lceil\log_2 L\rceil\le\eta_{\rm LD}$, $0<\beta<1$, and let
+    $H=\sum_{i=0}^{L-2}h_i$ be a nearest-neighbour chain with $h_i\ge0$. Take
+    $\ell=\ell_{\mathrm{tree}}(q,w,\eta_{\rm LD})$ and $D=D_c^2$ from
+    Definition~\ref{def:soft_ld_tree_scale}, and put
+    $r=\dim G(\eta_{\rm LD})$. Assume:
+    \begin{enumerate}
+        \item $D_{\rm ref}\ge1$ is an integer such that for every
+              $1\le m\le\lceil\log_2 L\rceil$ there is a space of open matrix
+              product states of bond $D_{\rm ref}$ which is $10^{-4}$-close to
+              $G(\eta_{\rm LD}-3wm)$ in both directions;
+        \item for every long node $J=[p,r_0)$, $r_0-p>4\ell$, a family of
+              $N_J\le D$ matrices on $\mathcal H_J$ is given which satisfies
+              the long-interval word-family certificate of
+              Definition~\ref{def:soft_ld_tree_scale}.
+    \end{enumerate}
+    Run the canonical sampled merge tree of these families, with leaves of
+    length at most $4\ell$, sample size
+    $s=\lceil4096\,r(1+\log r+\log D+\log(1/\beta))\rceil$,
+    $c=\lceil\log_D s\rceil$ rounds and trimming radius
+    $\xi=1/(1000D_{\rm ref}\sqrt{L+1})$. Then $0<\xi\le1$,
+    $q^{4\ell}\le D^cs\le Ds^2$, for every sample every node space has
+    dimension at most $D^cs$, and the event that every node $[p,r_0)$ is
+    $3/200$-viable for
+    $G(\eta_{\rm LD}-3w\lceil\log_2(r_0-p)\rceil)$ is Borel and fails with
+    probability at most $(L-1)\beta$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:canonical_word_trim_tree_failure,lem:ld_single_base_nested_node_failure,thm:precenter_collar_count,thm:interval_trimming_reference}
+    By
+    Lemma~\ref{thm:precenter_collar_count}, $q^{4\ell}\le q^{8\ell}\le D_c\le D\le D^cs$,
+    so every leaf has dimension at most $D^cs\le M_0=Ds^2$. At each long node
+    $[p,r_0)$ of level $K_{\rm lev}+1=\lceil\log_2(r_0-p)\rceil$, instantiating
+    the pre-center certificate at the attained regional minima $p=e$ and energy
+    $\eta_J=\eta_{\rm LD}-3wK_{\rm lev}\in[3w,\eta_{\rm LD}]$ supplies
+    $1/10000$-close windows $T_{\rm lo}\subseteq T_{\rm hi}$, strict
+    contraction $D^6\Delta<10^{-5}$, and multi-round word-power improvement.
+    Applying Lemma~\ref{lem:ld_single_base_nested_node_failure} with base $D$
+    and $c=\lceil\log_D s\rceil$ rounds gives
+    $2((1024/9)\cdot 10^{-5}+1/10000)<1/400$, and trimming against the open
+    matrix product reference space of assumption~(1) via
+    Lemma~\ref{thm:interval_trimming_reference} restores $3/200$-viability with
+    joint failure at most $(L-1)\beta$ by
+    Lemma~\ref{lem:canonical_word_trim_tree_failure}.
+\end{proof}
+
 \begin{theorem}[Soft-truncated printed-node merge tree with raw Chebyshev root refinement]
     \label{thm:soft_ld_printed_node_tree}
     \lean{TNLean.MPS.AreaLaw.ALVV.HasSoftLDPrintedNodeTree,
@@ -587,26 +638,14 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     running-time or query-complexity bound.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:soft_ld_tree_word_family,lem:canonical_word_trim_tree_failure,lem:ld_single_base_nested_node_failure,thm:precenter_collar_count,thm:interval_trimming_reference,lem:low_density_source_buffer,thm:physical_ld_canonical_tree_output}
+    \uses{thm:soft_ld_tree_word_family,lem:soft_ld_tree_of_word_families,lem:ld_unif_tree_ref_and_ritz,lem:low_density_source_buffer,thm:physical_ld_canonical_tree_output}
     For part~1, apply Theorem~\ref{thm:soft_ld_tree_word_family}(2) on every
     long interval $J=[p,r_0)$ ($r_0-p>4\ell$) to obtain the open matrix product
     operator family $W_J$ of size $N_J\le D=D_c^2$ and open bond $(D_0+2)^k$
-    before every admissible bulk estimate $p$. By
-    Lemma~\ref{thm:precenter_collar_count}, $q^{4\ell}\le q^{8\ell}\le D_c\le D\le D^cs$,
-    so every leaf has dimension at most $D^cs\le M_0=Ds^2$. At each long node
-    $[p,r_0)$ of level $K_{\rm lev}+1=\lceil\log_2(r_0-p)\rceil$, instantiating
-    the pre-center certificate at the attained regional minima $p=e$ and energy
-    $\eta_J=\eta_{\rm LD}-3wK_{\rm lev}\in[3w,\eta_{\rm LD}]$ supplies
-    $1/10000$-close windows $T_{\rm lo}\subseteq T_{\rm hi}$, strict
-    contraction $D^6\Delta<10^{-5}$, and multi-round word-power improvement.
-    Applying Lemma~\ref{lem:ld_single_base_nested_node_failure} with base $D$
-    and $c=\lceil\log_D s\rceil$ rounds gives
-    $2((1024/9)\cdot 10^{-5}+1/10000)<1/400$, and trimming against the uniform
-    open matrix product reference space of
-    Lemma~\ref{lem:ld_unif_tree_ref_and_ritz} via
-    Lemma~\ref{thm:interval_trimming_reference} restores $3/200$-viability with
-    joint failure at most $(L-1)\beta$ by
-    Lemma~\ref{lem:canonical_word_trim_tree_failure}. For part~2, set
+    before every admissible bulk estimate $p$, and apply
+    Lemma~\ref{lem:soft_ld_tree_of_word_families} to these families and to the
+    uniform open matrix product reference spaces of
+    Lemma~\ref{lem:ld_unif_tree_ref_and_ritz}. For part~2, set
     $K=\max\{K_{\rm tree},K_{\rm ref}\}$ and transfer the root closeness and
     root dimension bound $\dim S_0(\omega)\le M_0$ through monotonicity of the
     post-tree clause into Lemma~\ref{lem:ld_raw_chebyshev_root_refinement}(2).

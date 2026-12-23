@@ -50,7 +50,8 @@ private theorem sum_pathProd {m q : ℕ} (P : Fin m → Matrix (Fin k) (Fin k) �
   | zero =>
     change (∑ path : Fin 1 → Fin m, P (path 0)) = 1
     rw [← Equiv.sum_comp (Equiv.funUnique (Fin 1) (Fin m)).symm]
-    simpa [Equiv.funUnique] using hSum
+    simpa only [Equiv.funUnique, Fin.isValue, Equiv.piUnique_symm_apply,
+      uniqueElim_const] using hSum
   | succ q ih =>
     rw [List.ofFn_succ', List.concat_eq_append, List.prod_append, List.prod_singleton,
       ← ih (fun i => M i.castSucc)]
@@ -185,7 +186,7 @@ private theorem blockCfg_evalWord_prod {R q : ℕ} (T : MPSTensor d k)
     Kraus.evalWord T (List.ofFn σ) =
       (List.ofFn fun a : Fin q =>
         Kraus.evalWord T (List.ofFn fun u : Fin R =>
-          σ (ManyBody.chainWindow (a.val * R) (by nlinarith [a.isLt]) u))).prod := by
+          σ (ManyBody.chainWindow (a.val * R) (by nlinarith only [a.isLt]) u))).prod := by
   induction q with
   | zero =>
     simp [Kraus.evalWord_nil]
@@ -193,7 +194,7 @@ private theorem blockCfg_evalWord_prod {R q : ℕ} (T : MPSTensor d k)
     have hsplit : List.ofFn σ =
         List.ofFn (fun i : Fin (q * R) => σ ⟨i.val, by nlinarith [i.isLt]⟩) ++
         List.ofFn (fun u : Fin R =>
-          σ (ManyBody.chainWindow (q * R) (by nlinarith) u)) := by
+          σ (ManyBody.chainWindow (q * R) (by linarith) u)) := by
       apply List.ext_getElem
       · simp [Nat.succ_mul]
       · intro i hi1 hi2
@@ -293,8 +294,10 @@ private theorem inner_toEuclideanLin_conjTranspose_mul_left {α : Type*} [Fintyp
   have h1 : Matrix.toEuclideanLin (Aᴴ * B) x =
       ContinuousLinearMap.adjoint (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ) A)
         (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ) B x) := by
-    rw [← ContinuousLinearMap.star_eq_adjoint, ← map_star, Matrix.star_eq_conjTranspose,
-      ← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.mul_def, ← map_mul]
+    rw [← ContinuousLinearMap.star_eq_adjoint,
+      ← map_star (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ)), Matrix.star_eq_conjTranspose,
+      ← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.mul_def,
+      ← map_mul (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ))]
     rfl
   rw [h1, ContinuousLinearMap.adjoint_inner_left]
   rfl
@@ -359,7 +362,7 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
       ∑ path : Fin (q + 1) → Fin m, fun σ : Cfg d (q * R) =>
         Matrix.trace (pathProd Pmat (fun i : Fin q =>
           Kraus.evalWord T (List.ofFn fun u : Fin R =>
-            σ (ManyBody.chainWindow (i.val * R) (by nlinarith [i.isLt]) u))) path * Z) := by
+            σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))) path * Z) := by
     funext σ
     have hσ := congrFun hZ σ
     rw [← hσ, groundSpaceMap_apply, blockCfg_evalWord_prod, ← sum_pathProd Pmat hcompl,
@@ -371,13 +374,13 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
       subsetProj Pblk S *ᵥ fun σ : Cfg d (q * R) =>
         Matrix.trace (pathProd Pmat (fun i : Fin q =>
           Kraus.evalWord T (List.ofFn fun u : Fin R =>
-            σ (ManyBody.chainWindow (i.val * R) (by nlinarith [i.isLt]) u))) path * Z)) = 0 by
+            σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))) path * Z)) = 0 by
     rw [hsum0]; rfl
   refine Finset.sum_eq_zero fun path _ => ?_
   let ψ : Cfg d (q * R) → ℂ := fun σ =>
     Matrix.trace (pathProd Pmat (fun i : Fin q =>
       Kraus.evalWord T (List.ofFn fun u : Fin R =>
-        σ (ManyBody.chainWindow (i.val * R) (by nlinarith [i.isLt]) u))) path * Z)
+        σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))) path * Z)
   change subsetProj Pblk S *ᵥ ψ = 0
   by_cases hMono : ∀ i : Fin q, path i.castSucc ≤ path i.succ
   · obtain ⟨i₀, hi₀S, hi₀eq⟩ := pigeonhole_monotone_fin path hMono S hScard
@@ -385,11 +388,11 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
     suffices hPi₀ : Pblk i₀ *ᵥ ψ = 0 by rw [hPi₀, Matrix.mulVec_zero]
     funext σ
     change (ManyBody.placeAlong (X := fun _ => Fin d)
-      (ManyBody.chainWindow (i₀.val * R) (by nlinarith [i₀.isLt])) h *ᵥ ψ) σ = 0
+      (ManyBody.chainWindow (i₀.val * R) (block_window_le i₀)) h *ᵥ ψ) σ = 0
     rw [placeAlong_chainWindow_mulVec_apply]
     let Mσ : Fin q → Matrix (Fin k) (Fin k) ℂ := fun i =>
       Kraus.evalWord T (List.ofFn fun u : Fin R =>
-        σ (ManyBody.chainWindow (i.val * R) (by nlinarith [i.isLt]) u))
+        σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))
     obtain ⟨L, Rmat, hLR⟩ := pathProd_split_at Pmat hPmatIdem Mσ path i₀
     let u := path i₀.castSucc
     have hrestr (ωCfg : Cfg d R) :
@@ -400,7 +403,7 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
       have hN := hLR (fun i =>
         Kraus.evalWord T (List.ofFn fun v : Fin R =>
           contiguousCfg (i₀.val * R) R ωCfg σ
-            (ManyBody.chainWindow (i.val * R) (by nlinarith [i.isLt]) v)))
+            (ManyBody.chainWindow (i.val * R) (block_window_le i) v)))
         (fun b hb => by
           congr 1
           apply List.ext_getElem
@@ -413,12 +416,17 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
             simp only [ManyBody.val_chainWindow] at h1 h2
             rcases lt_or_gt_of_ne hb with hlt | hgt
             · have : b.val + 1 ≤ i₀.val := hlt
-              nlinarith [Fin.isLt ⟨x, by simpa using hx1⟩]
+              have hxR : x < R := by simpa using hx1
+              have := Nat.mul_le_mul_right R this
+              rw [Nat.add_mul, Nat.one_mul] at this
+              omega
             · have : i₀.val + 1 ≤ b.val := hgt
-              nlinarith [Fin.isLt ⟨x, by simpa using hx1⟩])
+              have := Nat.mul_le_mul_right R this
+              rw [Nat.add_mul, Nat.one_mul] at this
+              omega)
       have hi₀_cfg : (fun v : Fin R =>
           contiguousCfg (i₀.val * R) R ωCfg σ
-            (ManyBody.chainWindow (i₀.val * R) (by nlinarith [i₀.isLt]) v)) = ωCfg := by
+            (ManyBody.chainWindow (i₀.val * R) (block_window_le i₀) v)) = ωCfg := by
         funext v
         unfold contiguousCfg
         rw [dite_eq_left (by simp only [ManyBody.val_chainWindow]; omega)]
@@ -471,7 +479,7 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
       dsimp only [ψ]
       let Mσ : Fin q → Matrix (Fin k) (Fin k) ℂ := fun i =>
         Kraus.evalWord T (List.ofFn fun u : Fin R =>
-          σ (ManyBody.chainWindow (i.val * R) (by nlinarith [i.isLt]) u))
+          σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))
       obtain ⟨L, Rmat, hLR⟩ := pathProd_split_at Pmat hPmatIdem Mσ path i₀
       rw [hLR Mσ (fun _ _ => rfl)]
       have hmid0 : Pmat (path i₀.castSucc) * Mσ i₀ * Pmat (path i₀.succ) = 0 := by
@@ -489,26 +497,59 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
       rfl
     rw [hψ0, Matrix.mulVec_zero]
 
-/-- A tensor of bond dimension zero has zero ground-space projections. -/
-private theorem groundSpaceProjectionMatrix_eq_zero_of_bondDim_eq_zero {d D : ℕ}
-    (T : MPSTensor d D) (hD : D = 0) (n : ℕ) : groundSpaceProjectionMatrix T n = 0 := by
-  subst hD
-  have hGS0 : groundSpace T n = ⊥ := by
-    rw [eq_bot_iff]
-    intro f ⟨Z, hZ⟩
-    rw [Submodule.mem_bot]
-    funext σ
-    rw [← hZ, groundSpaceMap_apply]
-    simp [Subsingleton.elim Z 0]
-  have hmap : ((groundSpace T n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) = ⊥ := by
-    rw [hGS0, Submodule.map_bot]
-  apply (Matrix.toEuclideanCLM (n := Cfg d n) (𝕜 := ℂ)).injective
-  change Matrix.toEuclideanCLM (n := Cfg d n) (𝕜 := ℂ) (groundSpaceProjectionMatrix T n) =
-    Matrix.toEuclideanCLM (n := Cfg d n) (𝕜 := ℂ) 0
-  rw [groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply, map_zero]
-  refine ContinuousLinearMap.ext fun x => ?_
-  exact (Submodule.mem_bot ℂ).mp (hmap ▸ Submodule.starProjection_apply_mem
-    ((groundSpace T n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) x)
+/-- Let `P i` be commuting projections such that every product of `m` of them annihilates the
+ground space of `T` on `N` sites, with projection `Q`; then `Q (∑ i, P i) Q ≤ m Q`. -/
+private theorem posSemidef_smul_sub_compression_sum_of_kill {m q N : ℕ} (T : MPSTensor d k)
+    (Pblk : Fin q → Matrix (Cfg d N) (Cfg d N) ℂ) (hPproj : ∀ i, IsStarProjection (Pblk i))
+    (hPcomm : ∀ i j, Commute (Pblk i) (Pblk j))
+    (hKill : ∀ v ∈ (groundSpace T N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap,
+      ∀ S : Finset (Fin q), S.card = m → Matrix.toEuclideanLin (subsetProj Pblk S) v = 0) :
+    ((m : ℂ) • groundSpaceProjectionMatrix T N -
+      groundSpaceProjectionMatrix T N * (∑ i : Fin q, Pblk i) *
+        groundSpaceProjectionMatrix T N).PosSemidef := by
+  let Q := groundSpaceProjectionMatrix T N
+  have hQproj : IsStarProjection Q := isStarProjection_groundSpaceProjectionMatrix T N
+  change ((m : ℂ) • Q - Q * (∑ i : Fin q, Pblk i) * Q).PosSemidef
+  rw [← Matrix.isPositive_toEuclideanLin_iff]
+  have hQHerm : Qᴴ = Q := by
+    simpa [Matrix.star_eq_conjTranspose] using hQproj.isSelfAdjoint.star_eq
+  refine ⟨?_, fun x => ?_⟩
+  · apply Matrix.isSymmetric_toEuclideanLin_iff.mpr
+    have hSHerm : (∑ i : Fin q, Pblk i)ᴴ = ∑ i : Fin q, Pblk i := by
+      rw [Matrix.conjTranspose_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      simpa [Matrix.star_eq_conjTranspose] using (hPproj i).isSelfAdjoint.star_eq
+    change ((m : ℂ) • Q - Q * (∑ i : Fin q, Pblk i) * Q)ᴴ = _
+    simp only [Matrix.conjTranspose_sub, Matrix.conjTranspose_smul,
+      Matrix.conjTranspose_mul, hQHerm, hSHerm, Complex.star_def,
+      Complex.conj_natCast, Matrix.mul_assoc]
+  · let v := Matrix.toEuclideanLin Q x
+    have hvMem : v ∈ ((groundSpace T N).map
+        (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+      change Matrix.toEuclideanCLM (n := Cfg d N) (𝕜 := ℂ) Q x ∈ _
+      simp only [Q, groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply]
+      exact Submodule.starProjection_apply_mem _ x
+    have hinner1 : inner ℂ (Matrix.toEuclideanLin Q x) x = (‖v‖ ^ 2 : ℂ) := by
+      have hidem : Q = Qᴴ * Q := by rw [hQHerm, hQproj.isIdempotentElem.eq]
+      conv_lhs => rw [hidem]
+      rw [inner_toEuclideanLin_conjTranspose_mul_left, inner_self_eq_norm_sq_to_K]
+      rfl
+    have hinner2 : inner ℂ (Matrix.toEuclideanLin (Q * (∑ i : Fin q, Pblk i) * Q) x) x =
+        inner ℂ (Matrix.toEuclideanLin (∑ i : Fin q, Pblk i) v) v := by
+      conv_lhs => rw [show Q * (∑ i : Fin q, Pblk i) * Q =
+        Qᴴ * ((∑ i : Fin q, Pblk i) * Q) by rw [hQHerm, Matrix.mul_assoc]]
+      rw [inner_toEuclideanLin_conjTranspose_mul_left]
+      change inner ℂ (Matrix.toEuclideanCLM (n := Cfg d N) (𝕜 := ℂ)
+        ((∑ i : Fin q, Pblk i) * Q) x) v = _
+      rw [map_mul, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply]
+      rfl
+    rw [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
+      inner_sub_left, inner_smul_left, hinner1, hinner2]
+    simp only [RCLike.re_to_complex, Complex.sub_re, Complex.mul_re, Complex.conj_natCast,
+      Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]
+    have hsq_re : ((‖v‖ ^ 2 : ℂ)).re = ‖v‖ ^ 2 := by norm_cast
+    rw [hsq_re]
+    linarith [commuting_starProjections_sum_inner_le Pblk hPproj hPcomm v (hKill v hvMem)]
 
 /-- Main diagonal-support reduction: for any raw tensor
 $T : \operatorname{Fin} d \to M_k(\mathbb{C})$ and any translation-invariant quasi-local state
@@ -603,49 +644,9 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
         commute_placeAlong_chainWindow_blocks h i j
       let Q := groundSpaceProjectionMatrix T (q * R)
       have hQproj : IsStarProjection Q := isStarProjection_groundSpaceProjectionMatrix T (q * R)
-      have hPos : ((m : ℂ) • Q - Q * (∑ i : Fin q, Pblk i) * Q).PosSemidef := by
-        rw [← Matrix.isPositive_toEuclideanLin_iff]
-        have hQHerm : Qᴴ = Q := by
-          simpa [Matrix.star_eq_conjTranspose] using hQproj.isSelfAdjoint.star_eq
-        refine ⟨?_, fun x => ?_⟩
-        · apply Matrix.isSymmetric_toEuclideanLin_iff.mpr
-          have hSHerm : (∑ i : Fin q, Pblk i)ᴴ = ∑ i : Fin q, Pblk i := by
-            rw [Matrix.conjTranspose_sum]
-            refine Finset.sum_congr rfl fun i _ => ?_
-            simpa [Matrix.star_eq_conjTranspose] using (hPproj i).isSelfAdjoint.star_eq
-          change ((m : ℂ) • Q - Q * (∑ i : Fin q, Pblk i) * Q)ᴴ = _
-          simp only [Matrix.conjTranspose_sub, Matrix.conjTranspose_smul,
-            Matrix.conjTranspose_mul, hQHerm, hSHerm, Complex.star_def,
-            Complex.conj_natCast, Matrix.mul_assoc]
-        · let v := Matrix.toEuclideanLin Q x
-          have hvMem : v ∈ ((groundSpace T (q * R)).map
-              (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-            change Matrix.toEuclideanCLM (n := Cfg d (q * R)) (𝕜 := ℂ) Q x ∈ _
-            simp only [Q, groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply]
-            exact Submodule.starProjection_apply_mem _ x
-          have hinner1 : inner ℂ (Matrix.toEuclideanLin Q x) x = (‖v‖ ^ 2 : ℂ) := by
-            have hidem : Q = Qᴴ * Q := by rw [hQHerm, hQproj.isIdempotentElem.eq]
-            conv_lhs => rw [hidem]
-            rw [inner_toEuclideanLin_conjTranspose_mul_left, inner_self_eq_norm_sq_to_K]
-            rfl
-          have hinner2 : inner ℂ (Matrix.toEuclideanLin (Q * (∑ i : Fin q, Pblk i) * Q) x) x =
-              inner ℂ (Matrix.toEuclideanLin (∑ i : Fin q, Pblk i) v) v := by
-            conv_lhs => rw [show Q * (∑ i : Fin q, Pblk i) * Q =
-              Qᴴ * ((∑ i : Fin q, Pblk i) * Q) by rw [hQHerm, Matrix.mul_assoc]]
-            rw [inner_toEuclideanLin_conjTranspose_mul_left]
-            change inner ℂ (Matrix.toEuclideanCLM (n := Cfg d (q * R)) (𝕜 := ℂ)
-              ((∑ i : Fin q, Pblk i) * Q) x) v = _
-            rw [map_mul, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply]
-            rfl
-          rw [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
-            inner_sub_left, inner_smul_left, hinner1, hinner2]
-          simp only [RCLike.re_to_complex, Complex.sub_re, Complex.mul_re, Complex.conj_natCast,
-            Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]
-          have hsq_re : ((‖v‖ ^ 2 : ℂ)).re = ‖v‖ ^ 2 := by norm_cast
-          rw [hsq_re]
-          have hKill := pigeonhole_block_kill hR T V B hiso hcompl horth hBdiag hut h hKillDiag
-            v hvMem
-          linarith [commuting_starProjections_sum_inner_le Pblk hPproj hPcomm v hKill]
+      have hPos : ((m : ℂ) • Q - Q * (∑ i : Fin q, Pblk i) * Q).PosSemidef :=
+        posSemidef_smul_sub_compression_sum_of_kill T Pblk hPproj hPcomm
+          (pigeonhole_block_kill hR T V B hiso hcompl horth hBdiag hut h hKillDiag)
       let f := intervalStateFunctional ω hω.2.2 a (q * R)
       have hfQ : f Q = f 1 := by
         change ω (quasiLocalIntervalObservable (Fin d) a (q * R) Q) =
@@ -661,7 +662,7 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
       have hEvalSum : f (∑ i : Fin q, Pblk i) =
           (q : ℂ) * ω (quasiLocalIntervalObservable (Fin d) a R h) := by
         change ω (quasiLocalIntervalObservable (Fin d) a (q * R) (∑ i : Fin q, Pblk i)) = _
-        rw [map_sum, map_sum]
+        rw [map_sum, map_sum ω]
         have hterm (i : Fin q) :
             ω (quasiLocalIntervalObservable (Fin d) a (q * R) (Pblk i)) =
               ω (quasiLocalIntervalObservable (Fin d) a R h) := by
@@ -696,15 +697,35 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
     have hSub : ω (quasiLocalIntervalObservable (Fin d) a R h) =
         1 - ω (quasiLocalIntervalObservable (Fin d) a R (groundSpaceProjectionMatrix Ddiag R)) := by
       dsimp only [h]
-      rw [map_sub, map_sub, map_one, hω.2.1]
+      rw [map_sub, map_sub ω, map_one, hω.2.1]
     exact (sub_eq_zero.mp (hSub.symm.trans hhZero)).symm
   have hrPos : 0 < r := by
     by_contra hr0
     have hr_eq : r = 0 := Nat.eq_zero_of_not_pos hr0
-    have hP0 : groundSpaceProjectionMatrix Ddiag 1 = 0 :=
-      groundSpaceProjectionMatrix_eq_zero_of_bondDim_eq_zero Ddiag (by simp [hr_eq]) 1
+    have hGS0 : groundSpace Ddiag 1 = ⊥ := by
+      rw [eq_bot_iff]
+      intro f ⟨Z, hZ⟩
+      rw [Submodule.mem_bot]
+      funext σ
+      rw [← hZ, groundSpaceMap_apply]
+      have hD0 : (∑ j : Fin r, bdim j) = 0 := by simp [hr_eq]
+      have hZ0 : Z = 0 := by
+        ext a b
+        exact False.elim (Nat.not_lt_zero a.val (hD0 ▸ a.isLt))
+      simp only [List.ofFn_succ, Fin.isValue, List.ofFn_zero, Kraus.evalWord_cons,
+        Kraus.evalWord_nil, mul_one, hZ0, mul_zero, Matrix.trace_zero, Pi.zero_apply]
+    have hP0 : groundSpaceProjectionMatrix Ddiag 1 = 0 := by
+      have hmap : ((groundSpace Ddiag 1).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) = ⊥ := by
+        rw [hGS0, Submodule.map_bot]
+      apply (Matrix.toEuclideanCLM (n := Cfg d 1) (𝕜 := ℂ)).injective
+      change Matrix.toEuclideanCLM (n := Cfg d 1) (𝕜 := ℂ) (groundSpaceProjectionMatrix Ddiag 1) =
+        Matrix.toEuclideanCLM (n := Cfg d 1) (𝕜 := ℂ) 0
+      rw [groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply, map_zero]
+      refine ContinuousLinearMap.ext fun x => ?_
+      exact (Submodule.mem_bot ℂ).mp (hmap ▸ Submodule.starProjection_apply_mem
+        ((groundSpace Ddiag 1).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) x)
     have h1 := hSuppDiag 0 1 Nat.one_pos
-    rw [hP0, map_zero, map_zero] at h1
+    rw [hP0, map_zero, map_zero ω] at h1
     exact zero_ne_one h1
   exact ⟨r, hrPos, bdim, hbdimPos, hbdimSum, C, per, hPer, hSuppDiag⟩
 

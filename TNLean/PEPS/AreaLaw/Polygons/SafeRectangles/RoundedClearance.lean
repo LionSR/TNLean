@@ -74,12 +74,12 @@ theorem rounded_clearance_of_threshold_le {C₂ Cr ell : ℝ}
     have h := (Nat.ceil_lt_add_one (show 0 ≤ C₂ * s by positivity)).le
     have hsreal : (1 : ℝ) ≤ s := by exact_mod_cast hs1
     dsimp [n]
-    nlinarith
+    linarith
   have htotal : 4 * (n : ℝ) ^ (1 - ell) + 20 * (Cr * Real.log n ^ 2 + 1) < s := by
     have hηn : 3 * (η * n) < (n : ℝ) / (C₂ + 1) := by
       rw [hη_def, lt_div_iff₀ (by positivity)]
       field_simp
-      nlinarith
+      linarith
     have h := (div_le_iff₀' (show 0 < C₂ + 1 by positivity)).mpr hnupper
     linarith
   have hLupper : (L : ℝ) ≤ (n : ℝ) ^ (1 - ell) := Nat.floor_le (by positivity)
@@ -98,7 +98,7 @@ theorem rounded_clearance_of_threshold_le {C₂ Cr ell : ℝ}
   have hmul := Nat.mul_le_mul_left D₀ htwo
   have hside : L ≤ D₀ * L := Nat.le_mul_of_pos_left L hD₀
   have hsafety : s ≤ D₀ * s := Nat.le_mul_of_pos_left s hD₀
-  constructor <;> nlinarith
+  constructor <;> linarith
 
 /-- Rounded collar and truncation scales satisfy the safe-box and scanner
 clearance budgets eventually. The threshold precedes the safety parameter.

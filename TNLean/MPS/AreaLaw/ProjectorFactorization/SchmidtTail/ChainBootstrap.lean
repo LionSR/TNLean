@@ -139,7 +139,7 @@ theorem exists_mixture_rank_cutMatrix_le_overlap_of_factorization (hq : 1 ≤ q)
       · exact hneg.trans_le (Real.sqrt_nonneg _)
       have h1 : 2 * ε ^ 2 / P < 1 := by rwa [hε2]
       have h2 : ε ^ 2 < P := by
-        rw [div_lt_one hP] at h1; nlinarith [sq_nonneg ε]
+        rw [div_lt_one hP] at h1; linarith [sq_nonneg ε]
       exact (Real.lt_sqrt hnn).mpr h2
     obtain ⟨hpos, hineq⟩ := Matrix.overlap_ge_of_norm_sub_vecMulVec_le hΩ w ψ hw hnorm hPdef' hP hO
     refine ⟨r, w, fun i ↦ toEuclideanLin (OB * OL * OR) (ψ i), hw, fun i ↦ ?_, hpos hεP, ?_⟩

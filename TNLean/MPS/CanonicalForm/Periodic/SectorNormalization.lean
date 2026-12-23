@@ -527,7 +527,7 @@ theorem exists_primitive_blocks_at_gcd_factorial {d D N : ℕ}
     calc
       (sd (f j).1 (f j).2 ^ 2 - Kraus.krausRank C + 1) * sd (f j).1 (f j).2 ^ 2
           ≤ (D ^ 2 + 1) * D ^ 2 := Nat.mul_le_mul (by omega) hd2
-      _ ≤ (D ^ 2 + 1) ^ 2 := by nlinarith
+      _ ≤ (D ^ 2 + 1) ^ 2 := by nlinarith only
   have hblocked := sameMPV₂Pos_block_toTensorFromBlocks A μ blocks hSame p hp
   let γ : Fin r → ℂ := fun k => (μ k ^ p) ^ M
   have hdecomp (σ : Fin M → Fin p → Fin d) :

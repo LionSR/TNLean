@@ -8,6 +8,7 @@ import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
 import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormResidualWord
 import QICLean.Algebra.Matrix.KroneckerEmbed
 import Mathlib.Tactic.FinCases
+import Mathlib.Data.FinEnum -- for a small `DecidableEq` instance on large products
 
 /-!
 # Actual finite Heisenberg action of a supplied two-site standard form
@@ -34,6 +35,11 @@ automorphism remain separate. See
 
 open scoped Matrix BigOperators Kronecker
 open Matrix
+
+/- These `simp` lemmas search for an `IsEmpty` instance on every index type they meet, which
+dominates the elaboration of this file. -/
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero IsEmpty.exists_iff IsEmpty.forall_iff
+  Matrix.trace_eq_zero_of_isEmpty Matrix.dotProduct_of_isEmpty
 
 namespace MPOTensor
 

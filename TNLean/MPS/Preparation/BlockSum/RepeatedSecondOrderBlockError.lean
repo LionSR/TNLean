@@ -113,7 +113,7 @@ theorem exists_norm_relative_row_overlap_sub_ite_le_exp_sq
     _ = (C₀ * K ^ 2) * y * Real.exp ((C₀ * K ^ 2) * y) := by ring_nf
     _ ≤ (C₀ * K ^ 2 + 1) * y * Real.exp ((C₀ * K ^ 2 + 1) * y) := by
       have h0 : 0 ≤ C₀ * K ^ 2 := by positivity
-      gcongr
+      exact mul_mul_exp_mul_le (h0.trans hC) hy0 hC hC
 
 private lemma norm_lt_one_of_exp_neg_div_correlationLength_lt_one {lam₂ : ℂ} {γ : ℝ}
     (hγ0 : 0 < γ) (hx1 : Real.exp (-γ / correlationLength lam₂) < 1) : ‖lam₂‖ < 1 := by
@@ -194,8 +194,9 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
           (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ‖ ≤
         C * (M * (x ^ 2) ^ q) * Real.exp (C * (M * (x ^ 2) ^ q)) := fun C _ μ q M _ hu => by
     have h2 : 1 ≤ Real.exp (C * (M * (x ^ 2) ^ q)) := Real.one_le_exp (by linarith)
-    nlinarith [norm_nonneg (copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
-      (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ)]
+    nlinarith only [hu, h2,
+      norm_nonneg (copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
+        (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ)]
   rcases le_or_gt 1 x with hx1 | hx1
   · -- For `e^{-γ/ξ} ≥ 1` the rate is at least `1` and the bound is trivial.
     refine ⟨1, one_pos, fun μ q M _ _ _ => htriv 1 le_rfl μ q M ?_⟩
@@ -307,7 +308,7 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le
       rw [div_pow, Real.sq_sqrt hbb.le]
       field_simp
     rw [he, abs_div, abs_of_pos hbb, div_le_iff₀ hbb]
-    linarith [h]
+    linarith only [h]
   have hmain := one_sub_norm_div_le_of_norm_sub_le
     (div_nonneg (norm_nonneg _) hsb.le) (by simpa using hSz) (by simpa using ht2)
   rw [div_eq_inv_mul] at hmain
@@ -378,7 +379,8 @@ private theorem conjTranspose_pairEmbedding_mulVec_tracePairVec {D' : ℕ} {ι' 
   · simp [hι'.eq_iff]
   · intro p _ hp
     simp [hp]
-  · simp
+  · simp only [Finset.mem_univ, not_true_eq_false, ↓reduceIte, star_one, mul_ite, mul_one, mul_zero,
+      ite_eq_right_iff, one_ne_zero, imp_false, IsEmpty.forall_iff]
 
 /-- Pulling back `∑_a |a, a⟩` along a copy isometry scales the block trace vector by
 `β_j / c_j`. -/
@@ -439,7 +441,8 @@ private theorem norm_sq_sum_smul_copyIsometry_mulVec
   · intro k _ hkj
     rw [conjTranspose_copyIsometry_mul_eq_zero hdisj μ q (Ne.symm hkj), Matrix.zero_mulVec,
       dotProduct_zero, mul_zero, mul_zero]
-  · simp
+  · simp only [Finset.mem_univ, not_true_eq_false, mul_eq_zero, map_eq_zero, or_self_left,
+      IsEmpty.forall_iff]
 
 /-- Applying `(P - P_∞) C⁻¹` to `η = ∑_j β_j L_j e_j` gives `P e - W`, where `W` is the
 unnormalized one-block corrected seed before the partial isometry. -/
@@ -498,7 +501,8 @@ private theorem polarPos_sub_copyPosLimit_mul_copyScaleInv_mulVec
       · intro k _ hkj
         rw [Matrix.smul_mul, Matrix.mul_assoc,
           conjTranspose_copyIsometry_mul_eq_zero hdisj μ q hkj, Matrix.mul_zero, smul_zero]
-      · simp
+      · simp only [Finset.mem_univ, not_true_eq_false, Complex.coe_smul, Matrix.smul_mul,
+          smul_eq_zero, IsEmpty.forall_iff]
     rw [hmul, smul_smul, inv_mul_cancel₀ hc0, one_smul]
   have hPinfη : (copyPosLimit ι μ q σ * copyScaleInv ι μ q) *ᵥ η = W := by
     simp only [η, W, Matrix.mulVec_sum, Matrix.mulVec_smul, Matrix.mulVec_mulVec, Matrix.mul_assoc,
@@ -637,16 +641,16 @@ theorem one_sub_div_le_two_mul_of_sq_sub_sq_le {s t X : ℝ} (hs : 0 ≤ s) (ht0
     · rw [← h] at ht; norm_num at ht
   rcases le_or_gt t s with hts | hts
   · have : 1 ≤ s / t := (one_le_div htpos).mpr hts
-    linarith
+    linarith only [hX0, this]
   · have hr0 : 0 ≤ s / t := div_nonneg hs ht0
     have hr1 : s / t < 1 := (div_lt_one htpos).mpr hts
-    have h1 : 1 - s / t ≤ 1 - (s / t) ^ 2 := by nlinarith
+    have h1 : 1 - s / t ≤ 1 - (s / t) ^ 2 := by nlinarith only [hr0, hr1]
     have h2 : 1 - (s / t) ^ 2 = (t ^ 2 - s ^ 2) / t ^ 2 := by
       field_simp
     have h3 : (t ^ 2 - s ^ 2) / t ^ 2 ≤ 2 * X := by
       rw [div_le_iff₀ (by positivity)]
-      nlinarith
-    linarith
+      nlinarith only [ht, hX0, hX]
+    linarith only [h1, h2, h3]
 
 /-- **Second-order normalized-state error for one block (`M = 1`).** Under the hypotheses of
 `exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le`, the corrected
@@ -708,7 +712,7 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_one
       rw [inv_mul_eq_div, le_div_iff₀ hxq₀, one_mul]; exact hxle
     have hCf : ((x ^ 2) ^ q₀)⁻¹ ≤ Cf := by
       have h0 : 0 ≤ 2 * Dstar * K ^ 2 + 4 * Kt ^ 2 := by positivity
-      simp only [Cf]; linarith
+      simp only [Cf]; linarith only [h0]
     exact h1.trans (mul_le_mul_of_nonneg_right hCf (by positivity))
   rw [not_or, not_lt] at hshort
   obtain ⟨hq0, hq⟩ := hshort
@@ -763,10 +767,10 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_one
       have hle : 4 * Kt ^ 2 ≤ Cf := by
         have h0 : 0 ≤ 2 * Dstar * K ^ 2 := by positivity
         simp only [Cf]
-        linarith [inv_nonneg.2 hxq₀.le]
+        linarith only [h0, inv_nonneg.2 hxq₀.le]
       exact (mul_le_mul_of_nonneg_right hle (by positivity)).trans_lt hsmall
     have hsq : (Kt * x ^ q) ^ 2 < (1 / 2) ^ 2 := by
-      rw [mul_pow, ← pow_mul, mul_comm q 2, pow_mul]; linarith
+      rw [mul_pow, ← pow_mul, mul_comm q 2, pow_mul]; linarith only [h4]
     exact ((pow_lt_pow_iff_left₀ (by positivity) (by norm_num) two_ne_zero).1 hsq).le
   have ht2 : 1 / 2 ≤ (t / Real.sqrt bb) ^ 2 := by linarith [(abs_le.1 ht2_err).1]
   -- Relative quadratic projection bound after dividing by `bb`.
@@ -798,9 +802,9 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum_sq_one
   have h2Cf : 2 * Dstar * K ^ 2 ≤ Cf := by
     have h0 : 0 ≤ 4 * Kt ^ 2 := by positivity
     simp only [Cf]
-    linarith [inv_nonneg.2 hxq₀.le]
+    linarith only [h0, inv_nonneg.2 hxq₀.le]
   calc 1 - ‖copyApproxOverlap A q 1 (ghzAmplitude β) (copyIsometry ι μ q) σ‖
-      ≤ 1 - t⁻¹ * ‖num‖ := by linarith
+      ≤ 1 - t⁻¹ * ‖num‖ := by linarith only [hov]
     _ ≤ 2 * (Dstar * K ^ 2 * (x ^ 2) ^ q) := hmain
     _ = (2 * Dstar * K ^ 2) * (x ^ 2) ^ q := by ring
     _ ≤ Cf * (x ^ 2) ^ q := mul_le_mul_of_nonneg_right h2Cf (by positivity)

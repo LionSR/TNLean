@@ -161,7 +161,7 @@ theorem exists_depth_lower_bound {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L)
     have h := pow_le_pow_left₀ (by positivity) hcE 2
     calc (c * E) ^ 2 ≤ (6 * (S / Real.sqrt n)) ^ 2 := h
       _ = 36 * S ^ 2 / n := by rw [mul_pow, div_pow, Real.sq_sqrt hn0.le]; ring
-  have hN2' : (N : ℝ) ≤ 2 * n * Δ := by exact_mod_cast (by linarith [hN2] : N ≤ 2 * n * Δ)
+  have hN2' : (N : ℝ) ≤ 2 * n * Δ := by exact_mod_cast (by linarith only [hN2] : N ≤ 2 * n * Δ)
   have hkey : (N : ℝ) * (c * E) ^ 2 ≤ 72 * S ^ 2 * Δ := by
     calc (N : ℝ) * (c * E) ^ 2 ≤ (2 * n * Δ) * (36 * S ^ 2 / n) :=
           mul_le_mul hN2' hsq (by positivity) (by positivity)
@@ -178,7 +178,7 @@ theorem exists_depth_lower_bound {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L)
     have h2 : 2 * (β : ℝ) / ξ + 4 * T / ξ = 2 / ξ * (β + 2 * T) := by ring
     rw [h1, h2]
     gcongr
-    linarith
+    linarith only [hs'β']
   have hc2 : 0 < c ^ 2 := by positivity
   calc (N : ℝ) = N * (c * E) ^ 2 * (E ^ 2)⁻¹ / c ^ 2 := by
         field_simp
@@ -190,7 +190,7 @@ theorem exists_depth_lower_bound {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L)
     _ ≤ (72 * S ^ 2 * Bn / c ^ 2 + 1) * Real.exp (2 * β / ξ) * (T + 1) *
           Real.exp (4 * T / ξ) := by
         gcongr
-        linarith
+        linarith only []
 
 /-! ### Depths `o(log N)` -/
 
@@ -234,7 +234,7 @@ theorem eventually_one_half_lt_infidelity_of_isLittleO_log {A : MPSTensor d D} {
     gcongr
     rw [hb_def, div_mul_eq_mul_div]
     gcongr
-    linarith
+    linarith only []
   set Kc : ℝ := (max C B + 1) * Real.exp (b + 1) with hKc_def
   have hKc : 0 < Kc := by positivity
   have hε : (0 : ℝ) < 1 / (2 * (b + 1)) := by positivity
@@ -254,7 +254,7 @@ theorem eventually_one_half_lt_infidelity_of_isLittleO_log {A : MPSTensor d D} {
       have h := mul_le_mul_of_nonneg_left hTN (by positivity : (0 : ℝ) ≤ b + 1)
       calc (b + 1) * (T N : ℝ) ≤ (b + 1) * (1 / (2 * (b + 1)) * Real.log N) := h
         _ = Real.log N / 2 := by field_simp
-    linarith
+    linarith only [this]
   have hsqrt : Real.exp (Real.log N / 2) = Real.sqrt N := by
     rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hNpos]
     ring_nf
@@ -269,7 +269,7 @@ theorem eventually_one_half_lt_infidelity_of_isLittleO_log {A : MPSTensor d D} {
         Real.exp ((T N : ℝ) + 1) * Real.exp (b * ((T N : ℝ) + 1)) := by
       rw [← Real.exp_add]; ring_nf
     rw [e]
-    exact mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
+    exact mul_le_mul_of_nonneg_right (by linarith only [h]) (Real.exp_pos _).le
   have hE : Real.exp ((b + 1) * ((T N : ℝ) + 1)) ≤ Real.exp (b + 1) * Real.sqrt N := by
     rw [← hsqrt, ← Real.exp_add]
     exact Real.exp_le_exp.mpr hexp
@@ -277,12 +277,12 @@ theorem eventually_one_half_lt_infidelity_of_isLittleO_log {A : MPSTensor d D} {
   push Not at hcon
   have hover : 1 / 2 ≤
       ‖⟪normalizedMPVState A N, (WithLp.toLp 2 (ψ N) : EuclideanSpace ℂ (Cfg d N))⟫_ℂ‖ := by
-    linarith
+    linarith only [hcon]
   have hBN : B * (T N + 1) ≤ N := by
     have h1 : (B : ℝ) * ((T N : ℝ) + 1) ≤ B * Real.exp ((b + 1) * ((T N : ℝ) + 1)) := by
       refine mul_le_mul_of_nonneg_left ?_ (by positivity)
       have := Real.add_one_le_exp ((b + 1) * ((T N : ℝ) + 1))
-      nlinarith
+      nlinarith only [hb, this]
     have h2 : (B : ℝ) * Real.exp ((b + 1) * ((T N : ℝ) + 1)) ≤ Kc * Real.sqrt N := by
       rw [hKc_def]
       calc (B : ℝ) * Real.exp ((b + 1) * ((T N : ℝ) + 1))
@@ -309,7 +309,7 @@ theorem eventually_one_half_lt_infidelity_of_isLittleO_log {A : MPSTensor d D} {
       _ < Real.sqrt N * Real.sqrt N :=
           mul_lt_mul_of_pos_right hKsqrt (Real.sqrt_pos.mpr hNpos)
       _ = N := Real.mul_self_sqrt hNpos.le
-  linarith
+  linarith only [hle, h2]
 
 end MPSTensor
 

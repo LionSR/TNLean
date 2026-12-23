@@ -137,8 +137,7 @@ theorem det_gateU (e : Fin ℓ × Fin r ≃ Fin d × Fin d)
 theorem det_gateV (e : Fin ℓ × Fin r ≃ Fin d × Fin d)
     (D : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
     ((gateV e D).submatrix id (inputEquiv e)).det = D.det := by
-  rw [gateV, submatrix_submatrix]
-  simp
+  rw [gateV, submatrix_submatrix, Function.id_comp, Equiv.symm_comp_self, submatrix_id_id]
 
 /-- The determinant of `u v`, read through the exchange of the two factors as in Theorem
 `conjphs` (arXiv:1703.09188, lines 1406--1416), is the product of the two determinants. -/
@@ -178,12 +177,19 @@ private theorem map_star_symplecticOrthogonalR :
         (symplecticY ⊗ₖ symplecticY) * symplecticOrthogonalR ∧
       symplecticOrthogonalR.map (starRingEnd ℂ) =
         symplecticOrthogonalR * (symplecticY ⊗ₖ symplecticY) := by
-  refine ⟨?_, ?_⟩ <;>
-  · ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
-    fin_cases i₁ <;> fin_cases i₂ <;> fin_cases j₁ <;> fin_cases j₂ <;>
-      norm_num [symplecticOrthogonalR, symplecticY, Matrix.mul_apply,
-        Matrix.kroneckerMap_apply, Fintype.sum_prod_type, Fin.sum_univ_two] <;>
-      ring_nf <;> norm_num [Complex.I_sq, Complex.ext_iff]
+  have hsymm : symplecticOrthogonalRᵀ = symplecticOrthogonalR := by
+    have hY : symplecticYᵀ = (-1 : ℂ) • symplecticY := by
+      ext a b
+      fin_cases a <;> fin_cases b <;> simp [symplecticY]
+    simp only [symplecticOrthogonalR, transpose_smul, transpose_add, transpose_one,
+      ← kroneckerMap_transpose, hY, smul_kronecker, kronecker_smul, smul_smul]
+    norm_num
+  have hstar : symplecticOrthogonalR.map (starRingEnd ℂ) = symplecticOrthogonalRᴴ := by
+    conv_lhs => rw [← hsymm]
+    rfl
+  obtain ⟨-, h₁, h₂⟩ := symplecticOrthogonalR_aux
+  rw [hsymm] at h₁ h₂
+  exact ⟨hstar.trans h₂.symm, hstar.trans h₁.symm⟩
 
 private theorem symplecticOrthogonalR_mem_unitaryGroup :
     symplecticOrthogonalR ∈ unitaryGroup (Fin 2 × Fin 2) ℂ := by
@@ -240,8 +246,7 @@ theorem map_star_regroupedR (hℓ : Even ℓ) (hr : Even r) :
 theorem det_regroupedR (hℓ : Even ℓ) (hr : Even r) :
     (regroupedR hℓ hr).det = (-1) ^ ((ℓ / 2) * (r / 2)) := by
   rw [regroupedR, det_reindex_self, det_kronecker, det_one, one_pow, one_mul,
-    det_symplecticOrthogonalR]
-  simp
+    det_symplecticOrthogonalR, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
 
 /-! ### The example gates -/
 
@@ -416,9 +421,9 @@ private theorem det_mul_eq_one_or_neg_one {D : ℕ}
       simp [ε, h]
   rcases hW.det_mpo_one_eq_one_or_neg_one_of_map_star_eq hc.symm with h | h <;>
     rcases hε with hε | hε <;> rw [hdet, hε] at h
-  · left; simpa using h
+  · left; simpa only [one_mul] using h
   · right; linear_combination -h
-  · right; simpa using h
+  · right; simpa only [one_mul] using h
   · left; linear_combination -h
 
 /-- **Example `ex:all-phases-under-conjugation`, one rank odd.** Suppose one of `ℓ, r` is odd, and

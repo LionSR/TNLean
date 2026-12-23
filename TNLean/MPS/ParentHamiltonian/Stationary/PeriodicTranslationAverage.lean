@@ -530,8 +530,8 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
     intro j
     let τ₁ : QuasiLocalAlgebra (Fin d) →L[ℂ] QuasiLocalAlgebra (Fin d) :=
       { toFun := quasiLocalTranslation (Fin d) 1
-        map_add' := map_add _
-        map_smul' := map_smul _
+        map_add' := (quasiLocalTranslation (Fin d) 1).map_add'
+        map_smul' := (quasiLocalTranslation (Fin d) 1).map_smul'
         cont := (quasiLocalTranslation_isometry (Fin d) 1).continuous }
     let φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ := (ω j).comp τ₁
     have hEq : φ = ω (j - 1) := by
@@ -561,10 +561,8 @@ theorem periodic_cyclic_sector_shift_and_average [NeZero d] {m L : ℕ}
       rw [hBulkObs', hAligned j a (N + 1), hAligned (j - 1) a N]
       congr 1
       rw [physicalObservableTransfer_finCongr A hlen, physicalObservableTransfer_bulkObservable]
-      change Matrix.trace (((Kraus.mapLM A) ^ 1)
-        (physicalObservableTransfer A (N * L) Y
-          (((Kraus.mapLM A) ^ (L - 1)) (P j * ρ₀ * P j)))) = _
-      rw [trace_transferMap_pow_eq_of_isLeftCanonical A hA.leftCanonical 1, hMapCornerPow]
+      rw [mul_apply_eq_comp, mul_apply_eq_comp,
+        trace_transferMap_pow_eq_of_isLeftCanonical A hA.leftCanonical 1, hMapCornerPow]
       have hLm1 : (L - 1) • (1 : Fin m) = -1 := by
         have hadd : (L - 1) • (1 : Fin m) + 1 = 0 := by
           rw [← succ_nsmul, Nat.sub_add_cancel hL, nsmul_one_eq_zero_of_dvd hdiv]

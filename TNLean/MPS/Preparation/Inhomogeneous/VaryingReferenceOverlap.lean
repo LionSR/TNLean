@@ -258,7 +258,7 @@ theorem exists_norm_trace_prod_sub_one_le_of_reference_bounds (D : ℕ) (c L : �
     _ ≤ C * (M * Real.sqrt δ) * Real.exp (C * (M * Real.sqrt δ)) := by
         have hKC : K ≤ C := by
           dsimp [C]
-          nlinarith [mul_nonneg (mul_nonneg (norm_nonneg trL) hc0) hK]
+          linarith [mul_nonneg (mul_nonneg (norm_nonneg trL) hc0) hK]
         have hKC' : ‖trL‖ * c * K ≤ C := by dsimp [C]; linarith
         gcongr
 

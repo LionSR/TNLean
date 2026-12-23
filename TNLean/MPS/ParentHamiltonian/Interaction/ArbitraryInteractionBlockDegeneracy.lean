@@ -330,7 +330,7 @@ theorem PGVWC07CanonicalFormData.toEuclideanLin_hamiltonian_translationInvariant
   have hL₀Bound : L₀ ≤ 3 * (data.r - 1) * (L₀ + 1) := by
     have hm : L₀ + 1 ≤ (data.r - 1) * (L₀ + 1) := by
       simpa only [one_mul] using Nat.mul_le_mul_right (L₀ + 1) hpred
-    nlinarith
+    linarith
   have hSpan : WordTupleSpanTop data.blocks (N - L) :=
     data.wordTupleSpanTop_of_ge hL₀ hC1 hDistinct (by omega)
   have hsum : mpvState A N =
@@ -377,7 +377,7 @@ theorem PGVWC07CanonicalFormData.blockCount_le_finrank_ker_hamiltonian_translati
   have hL₀Bound : L₀ ≤ 3 * (data.r - 1) * (L₀ + 1) := by
     have hm : L₀ + 1 ≤ (data.r - 1) * (L₀ + 1) := by
       simpa only [one_mul] using Nat.mul_le_mul_right (L₀ + 1) hpred
-    nlinarith
+    linarith
   have hSpan : WordTupleSpanTop data.blocks N :=
     data.wordTupleSpanTop_of_ge hL₀ hC1 hDistinct (by omega)
   have hIndependent := linearIndependent_mpvState_of_wordTupleSpanTop data.blocks hSpan

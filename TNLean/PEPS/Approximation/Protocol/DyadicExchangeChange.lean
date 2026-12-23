@@ -350,7 +350,7 @@ theorem edgeExchange_hasPairChange_of (hD : IsAngularScale q G a A₀ m₀ 60 D 
     rw [mem_closedBall, dist_sub_right]
     linarith
   have hcen : ∀ z, z - d ∈ closedBall (z - d) (2 * ε₀ * t) := fun z =>
-    mem_closedBall_self (by have := (hr 0).1; nlinarith)
+    mem_closedBall_self (by have := (hr 0).1; linarith)
   set out : Hole (cellCenterPos L) q (ProtocolParty k) → Bool :=
     fun hl => decide (hl.patch.center - d ∉ Y)
   have hout : ∀ hl ∈ Gm.holes ++ Ga.holes, out hl = true →

@@ -333,7 +333,8 @@ private theorem actual_clipped_two_window_alphabet
     have hB : B = C 0 + A 1 + C 2 + A 3 + C 4 - (S : ℂ) • 1 + Y := by
       dsimp only [B]
       rw [Finset.sum_sub_distrib, hsumc]
-      simp [K, Fin.sum_univ_five]
+      simp only [Fin.isValue, Finset.mem_insert, Finset.mem_singleton, Fin.sum_univ_five,
+        Fin.reduceEq, or_self, or_false, ↓reduceIte, one_ne_zero, or_true, Complex.coe_smul, K]
     have hF : (∑ r, F r) = (∑ r, WL r) + (∑ r, WR r) + (PL + Pmid + PR) := by
       simp only [F, Fintype.sum_sumElim, Fin.sum_univ_three]
       rfl

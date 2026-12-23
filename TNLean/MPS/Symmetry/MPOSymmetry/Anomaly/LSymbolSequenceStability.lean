@@ -147,35 +147,8 @@ theorem tendsto_normalized_fixedPoint_matrix_entrywise
   let Mc : ℕ → Matrix m n ℂ →L[ℂ] Matrix m n ℂ := fun k ↦ (M k).toContinuousLinearMap
   let M₀c : Matrix m n ℂ →L[ℂ] Matrix m n ℂ := M₀.toContinuousLinearMap
   let φ₀c : Matrix m n ℂ →L[ℂ] ℂ := φ₀.toContinuousLinearMap
-  let E : m → n → m → n → (Matrix m n ℂ →L[ℂ] Matrix m n ℂ) := fun p q i j ↦
-    ({ toFun := fun X ↦ X p q • Matrix.single i j (1 : ℂ)
-       map_add' := fun X Y ↦ by simp [add_smul]
-       map_smul' := fun c X ↦ by simp } :
-      Matrix m n ℂ →ₗ[ℂ] Matrix m n ℂ).toContinuousLinearMap
-  have hclm_eq : ∀ T : Matrix m n ℂ →ₗ[ℂ] Matrix m n ℂ,
-      T.toContinuousLinearMap =
-        ∑ p : m, ∑ q : n, ∑ i : m, ∑ j : n,
-          T (Matrix.single p q (1 : ℂ)) i j • E p q i j := by
-    intro T
-    ext X i₀ j₀
-    have hX : X = ∑ p : m, ∑ q : n, X p q • Matrix.single p q (1 : ℂ) := by
-      ext r s
-      simp [Matrix.sum_apply, Matrix.single_apply, ite_and]
-    conv_lhs => rw [hX]
-    simp only [LinearMap.coe_toContinuousLinearMap', map_sum, map_smul,
-      FunLike.coe_sum, FunLike.coe_smul, Finset.sum_apply,
-      Pi.smul_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, E]
-    refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun q _ ↦ ?_
-    simp [Matrix.single_apply, ite_and, mul_comm]
-  have hMc : Tendsto Mc atTop (𝓝 M₀c) := by
-    have ht : Tendsto (fun k ↦ ∑ p : m, ∑ q : n, ∑ i : m, ∑ j : n,
-        M k (Matrix.single p q (1 : ℂ)) i j • E p q i j)
-        atTop (𝓝 (∑ p : m, ∑ q : n, ∑ i : m, ∑ j : n,
-          M₀ (Matrix.single p q (1 : ℂ)) i j • E p q i j)) :=
-      tendsto_finsetSum _ fun p _ ↦ tendsto_finsetSum _ fun q _ ↦
-        tendsto_finsetSum _ fun i _ ↦ tendsto_finsetSum _ fun j _ ↦
-          (hM (Matrix.single p q (1 : ℂ)) i j).smul_const _
-    simpa only [← hclm_eq] using ht
+  have hMc : Tendsto Mc atTop (𝓝 M₀c) := tendsto_toContinuousLinearMap_of_forall fun X ↦
+    tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ hM X i j
   have hres := tendsto_normalized_fixedPoint_of_simpleEigenvalue_one
     Mc M₀c hMc hSimple hM₀w₀ (φ₀ := φ₀c) hφ₀M₀ hpair w hw_ne hw_fix
   exact ⟨hres.1, fun i j ↦ entrywise_tendsto_of_frobenius hres.2 i j⟩

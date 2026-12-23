@@ -171,7 +171,9 @@ theorem flat_ground_same_root_ritz_exact {L q count : ℕ}
     calc
       Module.finrank ℂ S0 = Module.finrank ℂ W :=
         ((fullIntervalEquiv L q).toLinearEquiv.finrank_map_eq S0).symm
-      _ = Module.finrank ℂ (EuclideanSpace ℂ (Fin L → Fin q)) := by rw [hWtop]; simp
+      _ = Module.finrank ℂ (EuclideanSpace ℂ (Fin L → Fin q)) := by rw [hWtop]; simp only
+          [finrank_top, finrank_euclideanSpace, Fintype.card_pi, Fintype.card_fin,
+          Finset.prod_const, Finset.card_univ]
       _ = Module.finrank ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q)) :=
         (fullIntervalEquiv L q).toLinearEquiv.finrank_eq.symm
   have hdimW : Module.finrank ℂ W = r := by rw [hWG]
@@ -208,13 +210,15 @@ theorem flat_ground_same_root_ritz_exact {L q count : ℕ}
       (cutMatrix (interval L 0 k) v).rank ≤
           Fintype.card ((w : {w : Fin L // w ∈ interval L 0 k}) → Fin q) :=
         Matrix.rank_le_card_height _
-      _ = q ^ Fintype.card {w : Fin L // w ∈ interval L 0 k} := by simp
+      _ = q ^ Fintype.card {w : Fin L // w ∈ interval L 0 k} := by simp only [ManyBody.mem_interval,
+          zero_le, true_and, Fintype.card_pi, Fintype.card_fin, Finset.prod_const, Finset.card_univ]
       _ ≤ q ^ L := Nat.pow_le_pow_right hq (by
         simpa using Fintype.card_subtype_le (fun w : Fin L ↦ w ∈ interval L 0 k))
       _ = r := by
         change q ^ L = Module.finrank ℂ G
         rw [hGtop]
-        simp
+        simp only [finrank_top, finrank_euclideanSpace, Fintype.card_pi, Fintype.card_fin,
+          Finset.prod_const, Finset.card_univ]
   exact ⟨hv, hv.mono hrCount⟩
 
 end TNLean.MPS.AreaLaw
@@ -395,7 +399,7 @@ theorem physical_dg_filterTrimIterate_of_log_bound_isCloseTo
     intro k
     induction k with
     | zero => exact hdelta0
-    | succ k ih => exact add_nonneg (mul_nonneg (by linarith) ih) (by positivity)
+    | succ k ih => exact add_nonneg (mul_nonneg (by linarith only [hc1]) ih) (by positivity)
   have hall : ∀ k, Submodule.IsCloseTo (u k)
       (nativeFullIntervalSpace L q (fullIntervalFilterTrimIterate L q K xi S k)) G := by
     intro k
@@ -492,7 +496,7 @@ theorem physical_dg_filterTrimIterate_ceil_log_isCloseTo
   exact ⟨Nat.succ_pos _, physical_dg_filterTrimIterate_of_log_bound_isCloseTo Φ h0 mu nu gamma
     hgamma hmu hnu hmunu hgap D hD U epsilon rho xi delta0 hepsilon hrho hrho1 hxi hdelta0
     hdelta0half hGU hUG hU hepsilonBudget hxiBudget S hS n (Nat.succ_pos _)
-    ((Nat.le_ceil _).trans (by dsimp only [n, c, M, H]; push_cast; linarith))⟩
+    ((Nat.le_ceil _).trans (by dsimp only [n, c, M, H]; push_cast; linarith only))⟩
 
 /-- A positive finite number of actual raw-filter-and-trim steps reaches
 the requested error for the original full ground space. The one common
@@ -530,9 +534,10 @@ theorem exists_physical_dg_filterTrimIterate_isCloseTo
   intro H hH hmu hnu hmunu hgap G M K c D hD U epsilon rho xi delta0
     hepsilon hrho hrho1 hxi hdelta0 hdelta0half hGU hUG hU hepsilonBudget hxiBudget S hS
   refine ⟨⌈4 / c * Real.log (1 / rho)⌉₊ + 1, ?_⟩
-  exact physical_dg_filterTrimIterate_ceil_log_isCloseTo Φ h0 mu nu gamma hgamma
-    hmu hnu hmunu hgap D hD U epsilon rho xi delta0 hepsilon hrho hrho1 hxi
-    hdelta0 hdelta0half hGU hUG hU hepsilonBudget hxiBudget S hS
+  with_reducible_and_instances
+    exact physical_dg_filterTrimIterate_ceil_log_isCloseTo Φ h0 mu nu gamma hgamma
+      hmu hnu hmunu hgap D hD U epsilon rho xi delta0 hepsilon hrho hrho1 hxi
+      hdelta0 hdelta0half hGU hUG hU hepsilonBudget hxiBudget S hS
 
 end TNLean.MPS.AreaLaw
 
@@ -609,8 +614,9 @@ theorem exists_physical_dg_automatic_same_candidate_refinement :
   refine ⟨Kref, hKref, ?_⟩
   intro L q Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap
     G rG g u A c Kraw Dtree Dfilter hDtree hDfilter eta heta rho n epsilonRef bref
-  have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr
-    (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
+  with_reducible_and_instances
+    have hrG : 1 ≤ rG := Submodule.one_le_finrank_iff.mpr
+      (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
   obtain ⟨_hM, hA, _hc, hc1, _hfix, _hKGo, _hhigh⟩ :=
     physical_dg_normalized_ground_filter_spec Φ h0 mu nu gamma hgamma hmu hnu hmunu hgap
   change 0 < A at hA
@@ -661,9 +667,10 @@ theorem exists_physical_dg_automatic_same_candidate_refinement :
     rw [henergy]
     field_simp
   rw [herror] at hGR hRG
-  exact ⟨hn, hcloseW, hdimS.trans hdimS0, by convert hRle using 0, by convert hdimR using 0,
-    by convert hGR using 0, by convert hRG using 0,
-    fun v hv ↦ hWmps v (hRle (by convert hv using 0))⟩
+  with_reducible_and_instances
+    exact ⟨hn, hcloseW, hdimS.trans hdimS0, by convert hRle using 0, by convert hdimR using 0,
+      by convert hGR using 0, by convert hRG using 0,
+      fun v hv ↦ hWmps v (hRle (by convert hv using 0))⟩
 
 end TNLean.MPS.AreaLaw
 
@@ -718,7 +725,7 @@ theorem exists_physical_same_root_polynomial_refinement
   have hu : 0 ≤ u := by
     dsimp only [u]
     have hginv : 1 ≤ 1 / g := (le_div_iff₀ hg).mpr (by simpa using hg1)
-    linarith [Real.log_nonneg hq1, Real.log_nonneg hginv]
+    linarith only [Real.log_nonneg hq1, Real.log_nonneg hginv, hq1, hginv]
   obtain ⟨C0, hC0, k, hpoly⟩ := Real.exists_refinement_output_polynomial_bound
     gamma g u 0 Kref Dfilter hgamma hg hg1 hu (by norm_num) hKref.le hDfilter
   refine ⟨max C0 1, lt_max_of_lt_left hC0, k, ?_⟩

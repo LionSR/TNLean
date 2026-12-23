@@ -63,7 +63,9 @@ theorem adjoint_groundSpaceMapES_comp_eq_mixedTransfer
   change _ = ∑ j : Fin D₂ × Fin D₂,
     ((Kraus.mixedMapLM B A) ^ n) (Matrix.single j.2 a 1) j.1 b *
       (EuclideanSpace.single (e, c) (1 : ℂ)) j
-  simpa [EuclideanSpace.single, PiLp.single_apply] using h
+  simpa only [ContinuousLinearMap.toLinearMap_comp, EuclideanSpace.single, LinearMap.coe_comp,
+    ContinuousLinearMap.coe_coe, Function.comp_apply, PiLp.single_apply, mul_ite, mul_one, mul_zero,
+    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, ContinuousLinearMap.comp_apply] using h
 
 omit [DecidableEq α] in
 /-- Decay of the mixed transfer iterates implies operator-norm decay of the
@@ -89,11 +91,7 @@ theorem adjoint_groundSpaceMapES_comp_tendsto_zero
       tendsto_pi_nhds.mp (tendsto_pi_nhds.mp (hdecay (Matrix.single c a 1)) e) b
   have h := (Φ.toLinearMap.continuous_of_finiteDimensional.tendsto 0).comp hM
   rw [map_zero] at h
-  change Filter.Tendsto (fun n ↦
-    (Matrix.toEuclideanLin (fun (b, a) (e, c) ↦
-      ((Kraus.mixedMapLM B A) ^ n) (Matrix.single c a 1) e b)).toContinuousLinearMap)
-      Filter.atTop (nhds 0) at h
-  simpa only [← adjoint_groundSpaceMapES_comp_eq_mixedTransfer] using h
+  exact h.congr fun n ↦ (adjoint_groundSpaceMapES_comp_eq_mixedTransfer A B n).symm
 
 private theorem norm_le_sqrt_inverseGram_mul_norm
     {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]

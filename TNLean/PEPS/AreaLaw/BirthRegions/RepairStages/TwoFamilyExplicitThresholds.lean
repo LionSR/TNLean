@@ -109,7 +109,7 @@ theorem fine_clearance_of_fineClearanceThreshold_le {c₁ CB u : ℝ} (hc₁ : 0
   have hu0 : 0 < u := by linarith
   have hceil : (⌈CB * u⌉₊ : ℝ) ≤ (CB + 1) * u := by
     have := Nat.ceil_lt_add_one (mul_nonneg hCB hu0.le)
-    nlinarith
+    linarith
   have hmain := Real.mul_rpow_le_mul_rpow_of_powerRatioThreshold_le
     (by positivity : (0 : ℝ) ≤ 2 * (CB + 1) ^ (Exponents.beta : ℝ)) (half_pos hc₁) hβρ hu
   have hρpos : 0 < u ^ (Exponents.rho : ℝ) := Real.rpow_pos_of_pos hu0 _
@@ -149,7 +149,7 @@ theorem beltReplacementScaleLimit_of_beltReplacementScaleThreshold_le (CB : ℝ)
     have hmono : (⌈CB * u⌉₊ : ℝ) ≤ ⌈max CB 0 * u⌉₊ := by
       exact_mod_cast Nat.ceil_mono (mul_le_mul_of_nonneg_right (le_max_left CB 0) hu0.le)
     have hlt := Nat.ceil_lt_add_one (mul_nonneg (le_max_right CB 0) hu0.le)
-    nlinarith
+    linarith
   have hgap : (1 : ℝ) - e = Exponents.geometryEll := by ring
   have hmain := Real.mul_rpow_le_mul_rpow_of_powerRatioThreshold_le
     (x := u) (by positivity : (0 : ℝ) ≤ B ^ e) hε hℓlt (by rw [hgap]; exact hu)

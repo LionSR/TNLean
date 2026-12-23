@@ -270,6 +270,7 @@ theorem exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq (A : MPSTensor d D)
   have hK₄ : 0 ≤ K₄ := norm_nonneg _
   have htrace : ∀ G : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ,
       ‖Matrix.traceAddMonoidHom (Fin D × Fin D) ℂ G‖ ≤ K₄ * ‖G‖ := trL.le_opNorm
+  clear_value K₄
   -- `τ_∞` is an idempotent of trace one, and `Tr E_{P_∞}(σ) = 1`.
   set τ := transferMatrix (Kraus.mixedMapLM (fixedPointTensor σ) (fixedPointTensor σ))
     with hτdef
@@ -285,34 +286,48 @@ theorem exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq (A : MPSTensor d D)
   -- The constants.
   set t₁ := ‖τ‖
   set t₂ := ‖(1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) - τ‖
-  set c₄ := 2 * (Kt + Kι * t₁)
+  have ht₁0 : 0 ≤ t₁ := norm_nonneg _
+  have ht₂0 : 0 ≤ t₂ := norm_nonneg _
+  set c₄ := 2 * (Kt + Kι * t₁) with hc₄def
   set c₅ := t₁ + t₂
-  set zc := c₅ ^ 4 * c₄ ^ 2
-  set E₀ := K₄ * (t₁ + 3 * t₂)
+  have hc₄0 : 0 ≤ c₄ := by positivity
+  have hc₅0 : 0 ≤ c₅ := by positivity
+  have ht₁ : t₁ ≤ c₅ := le_add_of_nonneg_right ht₂0
+  have ht₂ : t₂ ≤ c₅ := le_add_of_nonneg_left ht₁0
+  clear_value c₄ c₅
+  set zc := c₅ ^ 4 * c₄ ^ 2 with hzcdef
+  set E₀ := K₄ * (t₁ + 3 * t₂) with hE₀def
   have hzc : 0 ≤ zc := by positivity
   have hE₀ : 0 ≤ E₀ := by positivity
+  clear_value zc E₀
   set C := 1 + Kι ^ 2 + 4 * zc + 2 * E₀ * zc
   have hC0 : 0 ≤ 2 * E₀ * zc := by positivity
-  have hC1 : Kι ^ 2 ≤ C := by simp only [C]; linarith
-  have hC2 : 4 * zc ≤ C := by simp only [C]; nlinarith [sq_nonneg Kι]
-  have hC3 : Kι ^ 2 + 2 * E₀ * zc ≤ C := by simp only [C]; linarith
-  have hC4 : 2 * zc ≤ C := by linarith
-  refine ⟨C, by positivity, fun q M hM2 hsmall => ?_⟩
+  have hKι2 := sq_nonneg Kι
+  have hC1 : Kι ^ 2 ≤ C := by simp only [C]; linarith only [hzc, hC0]
+  have hC2 : 4 * zc ≤ C := by simp only [C]; linarith only [hKι2, hC0]
+  have hC3 : Kι ^ 2 + 2 * E₀ * zc ≤ C := by simp only [C]; linarith only [hzc]
+  have hC4 : 2 * zc ≤ C := by linarith only [hC2, hzc]
+  have hCpos : 0 < C := by positivity
+  clear_value C
+  refine ⟨C, hCpos, fun q M hM2 hsmall => ?_⟩
   have hM : (1 : ℝ) ≤ M := by exact_mod_cast (show 1 ≤ M by omega)
   set δ := x ^ q with hδdef
   set y := (M : ℝ) * (x ^ 2) ^ q with hydef
-  have hδ0 : 0 ≤ δ := by positivity
+  have hx0 : 0 ≤ x := (Real.exp_pos _).le
+  have hδ0 : 0 ≤ δ := pow_nonneg hx0 q
   have hδ2 : (x ^ 2) ^ q = δ ^ 2 := by rw [← pow_mul, ← pow_mul, mul_comm]
-  have hy0 : 0 ≤ y := by positivity
+  have hy0 : 0 ≤ y := by rw [hydef, hδ2]; positivity
   have hδy : δ ^ 2 ≤ y := by rw [← hδ2]; exact le_mul_of_one_le_left (by positivity) hM
+  clear_value y δ x
   have hKιy : Kι ^ 2 * y < 1 := lt_of_le_of_lt (mul_le_mul_of_nonneg_right hC1 hy0) hsmall
   have hzcy : 4 * zc * y < 1 := lt_of_le_of_lt (mul_le_mul_of_nonneg_right hC2 hy0) hsmall
   -- Write `τ_q = α (τ_∞ + Z)` with `τ_∞ Z τ_∞ = 0`.
   set Pq := polarPosTensor (Kraus.block A q) with hPq
   set T := transferMatrix (Kraus.mixedMapLM Pq (fixedPointTensor σ)) with hTdef
   set α := (Kraus.mixedMapLM Pq (fixedPointTensor σ) σ).trace with hαdef
-  have hTτ : ‖T - τ‖ ≤ Kt * δ := hT q
-  have hιd : ‖sqrtWeightLM σ Pq - sqrtWeightLM σ (fixedPointTensor σ)‖ ≤ Kι * δ := hι q
+  have hTτ : ‖T - τ‖ ≤ Kt * δ := by rw [hδdef]; exact hT q
+  have hιd : ‖sqrtWeightLM σ Pq - sqrtWeightLM σ (fixedPointTensor σ)‖ ≤ Kι * δ := by
+    rw [hδdef]; exact hι q
   have hιi := norm_sqrtWeightLM_fixedPointTensor hσ.posSemidef htr
   have hιq : ‖sqrtWeightLM σ Pq‖ = 1 := by
     refine norm_sqrtWeightLM_eq_one hσ.posSemidef ?_
@@ -321,6 +336,7 @@ theorem exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq (A : MPSTensor d D)
       Function.iterate_fixed hfix, htr]
   have hαι : α = ⟪sqrtWeightLM σ (fixedPointTensor σ), sqrtWeightLM σ Pq⟫_ℂ :=
     (inner_sqrtWeightLM hσ.posSemidef Pq (fixedPointTensor σ)).symm
+  clear_value τ T α
   -- `1 - |α| ≤ ‖ι(P_q) - ι(P_∞)‖² / 2` and `|1 - α| ≤ ‖ι(P_q) - ι(P_∞)‖`.
   have hre : 1 - ‖α‖ ≤ Kι ^ 2 * δ ^ 2 / 2 := by
     have h := one_sub_re_inner_eq_norm_sub_sq_div_two (𝕜 := ℂ) hιi hιq
@@ -363,17 +379,16 @@ theorem exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq (A : MPSTensor d D)
       rw [inv_le_comm₀ (by linarith only [hαhalf]) (by norm_num)]; linarith only [hαhalf]
     calc ‖α‖⁻¹ * ‖(T - τ) + (1 - α) • τ‖ ≤ 2 * (Kt * δ + Kι * δ * t₁) :=
           mul_le_mul h2 h1 (norm_nonneg _) (by norm_num)
-      _ = c₄ * δ := by simp only [c₄]; ring
+      _ = c₄ * δ := by rw [hc₄def]; ring
   -- The blocks of `Z` are bounded by `z = c₅² c₄ δ`, and `z ≤ 1/2`.
   set z := c₅ * (c₄ * δ) * c₅ with hzdef
   have hblock : ∀ a b : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ, ‖a‖ ≤ c₅ → ‖b‖ ≤ c₅ →
       ‖a * Z * b‖ ≤ z := fun a b ha hb =>
     (norm_mul_le _ _).trans (mul_le_mul ((norm_mul_le _ _).trans (mul_le_mul ha hZn
       (norm_nonneg _) (by positivity))) hb (norm_nonneg _) (by positivity))
-  have ht₁ : t₁ ≤ c₅ := le_add_of_nonneg_right (norm_nonneg _)
-  have ht₂ : t₂ ≤ c₅ := le_add_of_nonneg_left (norm_nonneg _)
-  have hz2 : z ^ 2 = zc * δ ^ 2 := by simp only [z, zc]; ring
+  have hz2 : z ^ 2 = zc * δ ^ 2 := by rw [hzdef, hzcdef]; ring
   have hz0 : 0 ≤ z := by positivity
+  clear_value z
   have hz : z ≤ 1 / 2 := by
     have h1 : zc * δ ^ 2 ≤ zc * y := mul_le_mul_of_nonneg_left hδy hzc
     have h2 : z ^ 2 < (1 / 2) ^ 2 := by rw [hz2]; linarith only [h1, hzcy]
@@ -403,7 +418,8 @@ theorem exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq (A : MPSTensor d D)
   have htrZ : 1 - Eb ≤ ‖((τ + Z) ^ M).trace‖ := by
     have h := norm_sub_norm_le (1 : ℂ) (((τ + Z) ^ M).trace)
     rw [norm_one, norm_sub_rev] at h
-    have h' : ‖Matrix.trace ((τ + Z) ^ M) - 1‖ ≤ Eb := hpert
+    have h' : ‖Matrix.trace ((τ + Z) ^ M) - 1‖ ≤ Eb := by
+      rw [hEb, hE₀def]; exact hpert
     linarith only [h, h']
   have hlow : 1 - ‖mpvOverlap Pq (fixedPointTensor σ) M‖ ≤ Kι ^ 2 * y / 2 + Eb := by
     rw [ha, norm_mul, norm_pow]
@@ -411,9 +427,9 @@ theorem exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq (A : MPSTensor d D)
     have hr0 : 0 ≤ ‖((τ + Z) ^ M).trace‖ := norm_nonneg _
     have hu0 : 0 ≤ Kι ^ 2 * y / 2 := by positivity
     by_cases h1 : 1 - Eb ≤ 0
-    · nlinarith only [h1, hp0, hr0, hu0, mul_nonneg hp0 hr0]
+    · linarith only [h1, hp0, hr0, hu0, mul_nonneg hp0 hr0]
     by_cases h2 : 1 - Kι ^ 2 * y / 2 ≤ 0
-    · nlinarith only [h2, hEb0, mul_nonneg hp0 hr0]
+    · linarith only [h2, hEb0, mul_nonneg hp0 hr0]
     push Not at h1 h2
     nlinarith only [mul_le_mul hpowα htrZ h1.le hp0, hu0, hEb0, mul_nonneg hu0 hEb0]
   -- Conclusion.

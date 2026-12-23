@@ -40,6 +40,10 @@ open scoped BigOperators Matrix Kronecker
 
 namespace ControlledZGauging
 
+-- These simplification lemmas would search for an `IsEmpty` instance at every sum over an index
+-- type of the tensors below.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero Matrix.trace_eq_zero_of_isEmpty
+
 /-! ### Projector-unitary data, bond-2 MPO tensor, and two-site gates -/
 
 /-- Orthogonal projector pair `Q₀ + Q₁ = 1` commuting with a unitary `Φ` on `Fin d`, specifying
@@ -831,7 +835,7 @@ theorem exists_normal_actTensor_edgeMPU {d D : ℕ} (hD : 0 < D) {A : MPSTensor 
               rw [hinv, Matrix.one_mulVec]
           _ = 0 := by rw [← Matrix.mulVec_mulVec, hmul, Matrix.mulVec_zero])
     exact hC_ne ((hmpvB (L₂ * 2) (by omega)).symm.trans (funext fun σ ↦ by
-      simp [mpv_eq, coeff_eq, Matrix.trace, Matrix.diag, hr_eq]))
+      simp [Finset.univ_eq_empty, mpv_eq, coeff_eq, Matrix.trace, Matrix.diag, hr_eq]))
   exact ⟨r, hr_pos, hr_le, B, hBnorm, hmpvB⟩
 
 end ControlledZGauging

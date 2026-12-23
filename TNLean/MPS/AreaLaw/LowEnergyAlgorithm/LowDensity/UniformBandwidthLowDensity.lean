@@ -43,6 +43,8 @@ Proposition `prop:albootstrap-ld` (lines 1107–1128), and the entropy conclusio
   capped-width viable-subspace dimension bound with a universal constant.
 * `TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_minimum_dimension`: regularized
   viable-subspace dimension bound in every positive local dimension.
+* `TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_probability_entropy`: the entropy
+  estimate for a probability vector whose tails are controlled by viable subspaces.
 * `TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_regional_entropy`: bandwidth-uniform
   regional entropy area law in every positive local dimension.
 -/
@@ -258,13 +260,10 @@ theorem exists_uniform_bandwidth_regional_low_density_family :
     have hR : 0 < 7 * (ell : ℝ) - (E0 + eta - 2 * w) := by linarith only [hupper, hw]
     have hRup : 7 * (ell : ℝ) - (E0 + eta - 2 * w) ≤ 7 * (ell : ℝ) := by
       linarith only [hE0, hbuffer, hw]
-    obtain ⟨_p, _hpdeg, _hp0, _M, _hM, hwords⟩ :=
-      exists_chebyshev_nested_word_viability_of_polynomial_family
-        _ hClip hClip.eigenvectorBasis hClip.eigenvalues hClip.toEuclideanCLM_eigenvectorBasis
-        W Tm (fun Q hQ ↦ (hdecomp Q hQ).imp fun M hM ↦ by
-          have hconj := hM.2; with_reducible exact hconj)
-        (E0 + eta - 2 * w) (E0 + eta - w) (7 * (ell : ℝ))
-        (by linarith only [hw]) hupper hnorm
+    have hwords := ALVV.soft_low_density_chebyshev_word_power_viability tau _ hClip W
+      (fun Q hQ ↦ (hdecomp Q hQ).imp fun _ hM ↦ hM.1)
+      (E0 + eta - 2 * w) (E0 + eta - w) (7 * (ell : ℝ))
+      (by linarith only [hw]) hupper hnorm
     have hbudget : (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 :=
       uniform_bandwidth_delta_budget hw hR (by positivity) (htrade _ hR hRup)
     have hidentityLower :
@@ -342,7 +341,8 @@ lemma exists_uniform_bandwidth_low_density_minimum_dimension_capped :
         Submodule.IsViable (F := EE) (3 / 200) W
           ((G (etaLD - v)).map Tm.toLinearEquiv.toLinearMap) := by
   classical
-  obtain ⟨A, hA100, hfamily⟩ := exists_uniform_bandwidth_regional_low_density_family
+  with_reducible_and_instances
+    obtain ⟨A, hA100, hfamily⟩ := exists_uniform_bandwidth_regional_low_density_family
   let cA : ℝ := 6 + 2 * Real.log (A + 2)
   let K : ℝ := 66 * cA * (A + 1) * 102 ^ 3
   have hcA : 0 < cA := by
@@ -440,8 +440,9 @@ lemma exists_uniform_bandwidth_low_density_minimum_dimension_capped :
     have hupcut : etaLD - 3 * w j = etaLD - 6 * w (j + 1) := by rw [hhalf]; ring
     have hlocut : minEigenvalue hRaw + (etaLD - 3 * w j) - 3 * w j =
         minEigenvalue hRaw + (etaLD - 6 * w j) := by ring
-    refine ⟨Fops, Tlo.map Tm.toLinearEquiv.toLinearMap, Thi.map Tm.toLinearEquiv.toLinearMap,
-      Delta, ?_, ?_, hDelta.le, htrade, fun delta hdelta S hS ↦ (himprove S delta hS hdelta).2⟩
+    with_reducible_and_instances
+      refine ⟨Fops, Tlo.map Tm.toLinearEquiv.toLinearMap, Thi.map Tm.toLinearEquiv.toLinearMap,
+        Delta, ?_, ?_, hDelta.le, htrade, fun delta hdelta S hS ↦ (himprove S delta hS hdelta).2⟩
     · apply (Submodule.isCloseTo_map_iff Tm).mpr
       change Submodule.IsCloseTo (1 / 200) (G (etaLD - 6 * w (j + 1))) Thi
       rw [← hupcut]; exact hupper
@@ -530,7 +531,7 @@ theorem exists_uniform_bandwidth_low_density_minimum_dimension :
       have hconv := (Real.uniform_bandwidth_capped_width_to_deficit hLD hv hveta hq2).2.2.2.2
       have hmul := mul_le_mul_of_nonneg_left hconv hKc.le
       rw [← mul_assoc, mul_comm Kc 1500] at hmul
-      refine ⟨W, ?_, hW⟩
+      with_reducible_and_instances refine ⟨W, ?_, hW⟩
       convert hWdim.trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hmul)
         (Nat.cast_nonneg _)) using 2
     · have hzero : G (etaLD - v) = ⊥ := by
@@ -629,10 +630,13 @@ private lemma uniform_bandwidth_dyadic_viability_step
   exact ⟨hdim,
     (Submodule.IsCloseTo.trans (hrawV.of_le hshrink) hlower (by positivity)).of_le hfinal⟩
 
-private lemma uniform_bandwidth_initial_log_dim_le
+/-- Halving the buffer changes the capped width by a factor of two at most, so a dimension bound at
+the halved buffer controls the logarithm at the original one. Numerical step of ALVV,
+arXiv:1602.08828v2, Theorem `thm:al-ld`, lines 1096–1105. -/
+lemma uniform_bandwidth_initial_log_dim_le
     {Kc etaLD b rW0 rG : ℝ} {q : ℕ}
     (hKc : 0 < Kc) (hLD : 0 < etaLD) (hb : 0 < b) (hbcap : b ≤ etaLD / 2)
-    (hq : 2 ≤ q) (hrW0 : 0 < rW0) (hrG : 0 < rG) :
+    (hq : 1 ≤ q) (hrW0 : 0 < rW0) (hrG : 0 < rG) :
     let g := min (b / 6) 1
     let u := 1 + Real.log (q : ℝ) + Real.log (1 / g) + Real.log (1 + etaLD)
     let g' := min (min (b / 2) (etaLD / 2) / 6) 1
@@ -642,7 +646,7 @@ private lemma uniform_bandwidth_initial_log_dim_le
   intro g u g' u' hWdim
   have hg : 0 < g := lt_min (by positivity) zero_lt_one
   have hg1 : g ≤ 1 := min_le_right _ _
-  have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
+  have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
   have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).mpr hg1)
   have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
   have hu1 : 1 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg, hlogeta]
@@ -676,7 +680,8 @@ private lemma uniform_bandwidth_initial_log_dim_le
   have hterm2 : etaLD * u' ≤ 16 * (etaLD * u) := by
     have hmul := mul_le_mul_of_nonneg_left hu'le hLD.le
     nlinarith only [hmul, mul_nonneg hLD.le (zero_le_one.trans hu1)]
-  nlinarith only [h, hterm1, hterm2, hKc]
+  linarith only [hKc, h, hterm1, hterm2, mul_nonneg (sub_nonneg.2 hterm1) hKc.le,
+    mul_nonneg (sub_nonneg.2 hterm2) hKc.le]
 
 lemma uniform_bandwidth_log_count_le_Keff_cube
     {A cA etaLD g D : ℝ} {m i : ℕ}
@@ -776,6 +781,149 @@ private lemma uniform_bandwidth_entropy_combine_capped
   dsimp only [Kcap] at hfinal ⊢
   linarith only [hraw, hcancel, hlogW0, hmul, h54, hfinal]
 
+/-- The entropy estimate behind the regional entropy laws, for an arbitrary probability vector
+on the coordinates of the interval `J`: if every subspace that is viable for the inner band
+`G (etaLD - v)` controls the tail of the vector beyond its dimension, the entropy of the vector
+is bounded with coefficient one on `log dim G (etaLD)`. Pure and mixed states enter only through
+their regional spectra. Bandwidth-uniform version of the entropy conclusion of ALVV,
+arXiv:1602.08828v2, Theorem `thm:al-ld`, lines 1096–1105. -/
+theorem exists_uniform_bandwidth_low_density_probability_entropy :
+    ∃ K : ℝ, 0 < K ∧
+      ∀ (etaLD : ℝ), 0 < etaLD →
+      ∀ (L q p r : ℕ) (v : ℝ) (hq : 2 ≤ q), p ≤ r → r ≤ L → 0 < v → v ≤ etaLD →
+      ∀ (Φ : ManyBody.BondInteraction L q),
+      ∀ (h0 : ∀ j, 0 ≤ Φ.term j), (∀ j, Φ.term j ≤ 1) →
+      let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, two_pos.trans_le hq⟩⟩
+      let H := Φ.hamiltonian
+      let hRaw : H.IsHermitian :=
+        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun j _ ↦ h0 j)).isHermitian
+      let J := interval L p r
+      let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
+        hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
+      let V := 1 + Real.log (q : ℝ) + Real.log (1 + 1 / v) + Real.log (1 + etaLD)
+      let beta := fun _ : Fin L ↦ Fin q
+      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
+      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
+      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
+        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
+      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
+        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
+        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+      let EE := EuclideanSpace ℂ ({x // x ∉ J} → Fin q)
+      G (etaLD - v) ≠ ⊥ →
+      ∀ probability : Fin (Fintype.card (J → Fin q)) → ℝ,
+        (∀ a, 0 ≤ probability a) → ∑ a, probability a = 1 →
+        (∀ (delta : ℝ) (S : Submodule ℂ (EuclideanSpace ℂ (J → Fin q))) (R : ℕ), delta < 1 →
+          Module.finrank ℂ S ≤ R →
+          Submodule.IsViable (F := EE) delta S
+            ((G (etaLD - v)).map Tm.toLinearEquiv.toLinearMap) →
+          (∑ a ∈ Finset.univ.filter (fun a : Fin (Fintype.card (J → Fin q)) ↦ R ≤ a.val),
+            probability a) ≤ delta) →
+        Entropy.probabilityEntropy probability ≤ Real.log (Module.finrank ℂ (G etaLD) : ℝ) +
+          K * ((1 + 1 / v) * V ^ 3 + etaLD * V) := by
+  classical
+  obtain ⟨Kc, hKc, hcapped⟩ := exists_uniform_bandwidth_low_density_minimum_dimension_capped
+  with_reducible_and_instances
+    obtain ⟨A, hA100, hfamily⟩ := exists_uniform_bandwidth_regional_low_density_family
+  let cA : ℝ := 6 + 2 * Real.log (A + 2)
+  have hcA : 0 < cA := by
+    have hl : 0 ≤ Real.log (A + 2) := Real.log_nonneg (by linarith only [hA100])
+    dsimp only [cA]; linarith only [hl]
+  let Kcap : ℝ := 16 * Kc + 14872 * cA * (A + 1) * 102 ^ 3 + 54
+  have hKcap : 0 < Kcap := by dsimp only [Kcap]; positivity
+  refine ⟨1500 * Kcap, by positivity, ?_⟩
+  intro etaLD hLD L q p r v hq2 hpr hrL hv hveta Φ h0 h1 config H hRaw J G V beta tau U Phi Tm EE
+    hinner probability hp hsum htailOfViable
+  let : Nonempty (Fin L → Fin q) := config
+  let b := min v (etaLD / 2)
+  let g := min (b / 6) 1
+  let m := q * ⌈Real.exp 100⌉₊
+  let u := 1 + Real.log (q : ℝ) + Real.log (1 / g) + Real.log (1 + etaLD)
+  have hb : 0 < b := lt_min hv (by positivity)
+  have hbv : b ≤ v := min_le_left _ _
+  have hbcap : b ≤ etaLD / 2 := min_le_right _ _
+  have hw : 0 < b / 6 := by positivity
+  have hg : 0 < g := lt_min hw zero_lt_one
+  have hg1 : g ≤ 1 := min_le_right _ _
+  have hG {a c : ℝ} (hac : a ≤ c) : G a ≤ G c :=
+    Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues
+      (by linarith only [hac])
+  have hb2pos : 0 < b / 2 := by positivity
+  obtain ⟨W0, hWdim, hW0⟩ := hcapped etaLD hLD L q p r (b / 2) hq2 hpr hrL hb2pos Φ h0 h1
+  have hr0 : 1 ≤ Module.finrank ℂ W0 := Submodule.one_le_finrank_iff.mpr
+    (Submodule.isViable_ne_bot_of_target_ne_bot hW0 (by norm_num) fun h ↦
+      hinner (eq_bot_iff.mpr ((hG (by linarith only [hbv, hb])).trans
+        ((Submodule.map_eq_bot_iff (e := LinearIsometryEquiv.toLinearEquiv _)).mp h).le)))
+  have hGne : G etaLD ≠ ⊥ := fun h ↦
+    hinner (eq_bot_iff.mpr ((hG (by linarith only [hv])).trans h.le))
+  have hr0R : (0 : ℝ) < Module.finrank ℂ W0 := Nat.cast_pos.mpr (by omega)
+  have hrR : (0 : ℝ) < Module.finrank ℂ (G etaLD) := by
+    exact_mod_cast (Submodule.one_le_finrank_iff.mpr hGne)
+  have hlogW0 := uniform_bandwidth_initial_log_dim_le (q := q) hKc hLD hb hbcap (by omega)
+    hr0R hrR (by convert hWdim using 2)
+  obtain ⟨hqm, hm, hlogm, hlogmup⟩ := Real.regularized_filter_count_base_bounds q hq2
+  let ellD : ℕ → ℕ := fun i ↦
+    ⌈A * (1 + Real.log ((m * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g) +
+      Real.log (1 + etaLD)) ^ 2 / g + etaLD⌉₊
+  let D : ℕ → ℕ := fun i ↦ ((m * 2 ^ i) * ellD i ^ 2) ^ (22 * ellD i)
+  let um := 1 + Real.log (m : ℝ) + Real.log (1 / g)
+  let vm := um + Real.log (1 + etaLD)
+  have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
+  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).mpr hg1)
+  have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
+  have hum1 : 1 ≤ um := by dsimp only [um]; linarith only [hlogm, hlogg]
+  have hvmle : vm ≤ 102 * u := by
+    dsimp only [vm, um, u]; linarith only [hlogmup, hlogq, hlogg, hlogeta]
+  let Keff : ℝ := 22 * cA * ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3
+  have hKeff : 0 ≤ Keff := by
+    have hvm0 : 0 ≤ vm := by dsimp only [vm]; linarith only [hum1, hlogeta]
+    dsimp only [Keff]; positivity
+  have hcounts (i : ℕ) : 1 ≤ D i ∧ 2 ^ i ≤ D i ∧ Real.log (D i : ℝ) ≤
+      Keff * (1 + Real.log ((m * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g)) ^ 3 := by
+    obtain ⟨hell, hlog, _⟩ :=
+      hfamily etaLD hLD L q m p r i (b / 6) hq2 hqm hpr hrL hw Φ h0 h1
+    have hell1 : 1 ≤ ellD i := (by decide : 1 ≤ 21).trans hell
+    have h1 : 2 ^ i ≤ m * 2 ^ i := by
+      simpa only [mul_comm] using Nat.le_mul_of_pos_right (2 ^ i) (by omega : 0 < m)
+    have htwoD : 2 ^ i ≤ D i := (h1.trans (Nat.le_mul_of_pos_right _ (pow_pos hell1 2))).trans
+      (Nat.le_self_pow (by omega : 22 * ellD i ≠ 0) _)
+    exact ⟨(Nat.one_le_pow i 2 (by decide)).trans htwoD, htwoD,
+      uniform_bandwidth_log_count_le_Keff_cube hA100 hcA hLD hg hg1 hm hlogm hlog⟩
+  have htail (i : ℕ) (_hi : i < Fintype.card (J → Fin q)) :
+      (∑ a ∈ Finset.univ.filter (fun a : Fin (Fintype.card (J → Fin q)) ↦
+        Module.finrank ℂ W0 * D 0 ^ 24 * D i ^ 2 ≤ a.val), probability a) ≤
+          1 / (2 : ℝ) ^ (i + 1) := by
+    obtain ⟨_hell, _hlog, Fops, hF⟩ :=
+      hfamily etaLD hLD L q m p r i (b / 6) hq2 hqm hpr hrL hw Φ h0 h1
+    have hbuffer : 3 * (b / 6) ≤ etaLD - b / 2 := by linarith only [hbcap, hb]
+    have hsub : etaLD - b / 2 ≤ etaLD := by linarith only [hb]
+    obtain ⟨Tlo, Thi, Delta, _hle, hupper, hlower, _hDelta, hbudget, himprove⟩ :=
+      hF (etaLD - b / 2) hbuffer hsub
+    have hupperMap := (Submodule.isCloseTo_map_iff Tm).mpr hupper
+    have hshift : minEigenvalue hRaw + (etaLD - b / 2) - 3 * (b / 6) =
+        minEigenvalue hRaw + (etaLD - b) := by ring
+    have hlowerMap : Submodule.IsCloseTo ((1 / 200 : ℝ) / 2 ^ (4 * i))
+        (Tlo.map Tm.toLinearEquiv.toLinearMap)
+        ((G (etaLD - b)).map Tm.toLinearEquiv.toLinearMap) :=
+      (Submodule.isCloseTo_map_iff Tm).mpr (by simpa only [G, hshift] using hlower)
+    with_reducible_and_instances
+      obtain ⟨hdim, hVb⟩ := uniform_bandwidth_dyadic_viability_step (hcounts i).2.1
+        hW0 hupperMap hlowerMap hbudget himprove
+    have hle : etaLD - v ≤ etaLD - b := by linarith only [hbv]
+    have hVinner := hVb.of_target_le (Submodule.map_mono (hG hle))
+    have hdim' : Module.finrank ℂ ↥(⨆ j : Fin (D i ^ 2), W0.map (Fops j).toLinearMap) ≤
+        Module.finrank ℂ W0 * D 0 ^ 24 * D i ^ 2 := by
+      have hp24 : 1 ≤ D 0 ^ 24 := Nat.one_le_pow 24 (D 0) (hcounts 0).1
+      have hstep : Module.finrank ℂ W0 ≤ Module.finrank ℂ W0 * D 0 ^ 24 := by
+        simpa only [mul_one] using Nat.mul_le_mul_left (Module.finrank ℂ W0) hp24
+      exact (hdim.trans_eq (Nat.mul_comm _ _)).trans (Nat.mul_le_mul_right (D i ^ 2) hstep)
+    exact htailOfViable _ _ _ (uniform_bandwidth_dyadic_nu_and_final i).2.2 hdim' hVinner
+  have hraw := Entropy.probabilityEntropy_le_of_logarithmic_rank_tail_bounds
+    m (Module.finrank ℂ W0) g Keff D hm hr0 hg hg1 hKeff
+    (fun i ↦ (hcounts i).1) (fun i ↦ (hcounts i).2.2) probability hp hsum htail
+  exact uniform_bandwidth_entropy_combine_capped hA100 hKc hcA hLD hv hveta hq2 hum1
+    hvmle hlogW0 hraw
+
 /-- Bandwidth-uniform regional entropy area law in every positive local dimension.
 One universal constant `K`, quantified before `etaLD > 0`, controls the entropy of every unit
 vector in `G (etaLD - v)` on every prescribed interval `J`, with coefficient exactly one on
@@ -798,16 +946,8 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
       ∀ ψ : EuclideanSpace ℂ (Fin L → Fin q), ψ ∈ G (etaLD - v) → ‖ψ‖ = 1 →
         ManyBody.regionEntropy ψ J ≤ Real.log (Module.finrank ℂ (G etaLD) : ℝ) +
           K * ((1 + 1 / v) * V ^ 3 + etaLD * V) := by
-  classical
-  obtain ⟨Kc, hKc, hcapped⟩ := exists_uniform_bandwidth_low_density_minimum_dimension_capped
-  obtain ⟨A, hA100, hfamily⟩ := exists_uniform_bandwidth_regional_low_density_family
-  let cA : ℝ := 6 + 2 * Real.log (A + 2)
-  have hcA : 0 < cA := by
-    have hl : 0 ≤ Real.log (A + 2) := Real.log_nonneg (by linarith only [hA100])
-    dsimp only [cA]; linarith only [hl]
-  let Kcap : ℝ := 16 * Kc + 14872 * cA * (A + 1) * 102 ^ 3 + 54
-  have hKcap : 0 < Kcap := by dsimp only [Kcap]; positivity
-  refine ⟨1500 * Kcap, by positivity, ?_⟩
+  obtain ⟨K, hK, hbound⟩ := exists_uniform_bandwidth_low_density_probability_entropy
+  refine ⟨K, hK, ?_⟩
   intro etaLD hLD L q p r v hq hpr hrL hv Φ h0 h1 config H hRaw J G V ψ hψG hψ
   let : Nonempty (Fin L → Fin q) := config
   by_cases hq2 : 2 ≤ q
@@ -820,108 +960,14 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
       let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
         (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
         (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-      let EM := EuclideanSpace ℂ (J → Fin q)
-      let EE := EuclideanSpace ℂ ({x // x ∉ J} → Fin q)
-      let b := min v (etaLD / 2)
-      let g := min (b / 6) 1
-      let m := q * ⌈Real.exp 100⌉₊
-      let u := 1 + Real.log (q : ℝ) + Real.log (1 / g) + Real.log (1 + etaLD)
-      have hb : 0 < b := lt_min hv (by positivity)
-      have hbv : b ≤ v := min_le_left _ _
-      have hbcap : b ≤ etaLD / 2 := min_le_right _ _
-      have hw : 0 < b / 6 := by positivity
-      have hg : 0 < g := lt_min hw zero_lt_one
-      have hg1 : g ≤ 1 := min_le_right _ _
-      have hG {a c : ℝ} (hac : a ≤ c) : G a ≤ G c :=
-        Submodule.spectralSpanLE_mono_cutoff hRaw.eigenvectorBasis hRaw.eigenvalues
-          (by linarith only [hac])
-      have hb2pos : 0 < b / 2 := by positivity
-      obtain ⟨W0, hWdim, hW0⟩ := hcapped etaLD hLD L q p r (b / 2) hq2 hpr hrL hb2pos Φ h0 h1
-      have hψupper : ψ ∈ G (etaLD - b / 2) := hG (by linarith only [hbv, hb]) hψG
-      have hupperne : (G (etaLD - b / 2)).map Tm.toLinearEquiv.toLinearMap ≠ ⊥ := by
-        refine (Submodule.ne_bot_iff _).mpr ⟨Tm ψ, ⟨ψ, hψupper, rfl⟩, fun hz ↦ ?_⟩
-        have hn : ‖Tm ψ‖ = 1 := by simpa only [LinearIsometryEquiv.norm_map] using hψ
-        rw [hz, norm_zero] at hn; norm_num at hn
-      have hr0 : 1 ≤ Module.finrank ℂ W0 := Submodule.one_le_finrank_iff.mpr
-        (Submodule.isViable_ne_bot_of_target_ne_bot hW0 (by norm_num) hupperne)
-      have hGne : G etaLD ≠ ⊥ := (Submodule.ne_bot_iff _).mpr
-        ⟨ψ, hG (by linarith only [hv]) hψG, fun hz ↦ by rw [hz, norm_zero] at hψ; norm_num at hψ⟩
-      have hr0R : (0 : ℝ) < Module.finrank ℂ W0 := Nat.cast_pos.mpr (by omega)
-      have hrR : (0 : ℝ) < Module.finrank ℂ (G etaLD) := by
-        exact_mod_cast (Submodule.one_le_finrank_iff.mpr hGne)
-      have hlogW0 := uniform_bandwidth_initial_log_dim_le hKc hLD hb hbcap hq2 hr0R hrR
-        (by convert hWdim using 2)
-      obtain ⟨hqm, hm, hlogm, hlogmup⟩ := Real.regularized_filter_count_base_bounds q hq2
-      let ellD : ℕ → ℕ := fun i ↦
-        ⌈A * (1 + Real.log ((m * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g) +
-          Real.log (1 + etaLD)) ^ 2 / g + etaLD⌉₊
-      let D : ℕ → ℕ := fun i ↦ ((m * 2 ^ i) * ellD i ^ 2) ^ (22 * ellD i)
-      let um := 1 + Real.log (m : ℝ) + Real.log (1 / g)
-      let vm := um + Real.log (1 + etaLD)
-      have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
-      have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).mpr hg1)
-      have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
-      have hum1 : 1 ≤ um := by dsimp only [um]; linarith only [hlogm, hlogg]
-      have hvmle : vm ≤ 102 * u := by
-        dsimp only [vm, um, u]; linarith only [hlogmup, hlogq, hlogg, hlogeta]
-      let Keff : ℝ := 22 * cA * ((A + 1) * vm ^ 3 / g + etaLD * vm) / um ^ 3
-      have hKeff : 0 ≤ Keff := by
-        have hvm0 : 0 ≤ vm := by dsimp only [vm]; linarith only [hum1, hlogeta]
-        dsimp only [Keff]; positivity
-      have hcounts (i : ℕ) : 1 ≤ D i ∧ 2 ^ i ≤ D i ∧ Real.log (D i : ℝ) ≤
-          Keff * (1 + Real.log ((m * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g)) ^ 3 := by
-        obtain ⟨hell, hlog, _⟩ :=
-          hfamily etaLD hLD L q m p r i (b / 6) hq2 hqm hpr hrL hw Φ h0 h1
-        have hell1 : 1 ≤ ellD i := (by decide : 1 ≤ 21).trans hell
-        have h1 : 2 ^ i ≤ m * 2 ^ i := by
-          simpa only [mul_comm] using Nat.le_mul_of_pos_right (2 ^ i) (by omega : 0 < m)
-        have htwoD : 2 ^ i ≤ D i := (h1.trans (Nat.le_mul_of_pos_right _ (pow_pos hell1 2))).trans
-          (Nat.le_self_pow (by omega : 22 * ellD i ≠ 0) _)
-        exact ⟨(Nat.one_le_pow i 2 (by decide)).trans htwoD, htwoD,
-          uniform_bandwidth_log_count_le_Keff_cube hA100 hcA hLD hg hg1 hm hlogm hlog⟩
       obtain ⟨hp, hsum, hentropy, htailOfViable⟩ :=
         Submodule.unit_cut_spectral_probability Tm (G (etaLD - v)) ψ hψG hψ
-      let coord :=
-        (Submodule.euclideanTensorEquiv (J → Fin q) ({x // x ∉ J} → Fin q)).symm (Tm ψ)
-      let Cψ := Matrix.schmidtCoeffMatrix (WithLp.ofLp coord)
-      let hρ := Matrix.posSemidef_self_mul_conjTranspose Cψ
-      let probability := hρ.isHermitian.eigenvalues₀
-      have htail (i : ℕ) (_hi : i < Fintype.card (J → Fin q)) :
-          (∑ a ∈ Finset.univ.filter (fun a : Fin (Fintype.card (J → Fin q)) ↦
-            Module.finrank ℂ W0 * D 0 ^ 24 * D i ^ 2 ≤ a.val), probability a) ≤
-              1 / (2 : ℝ) ^ (i + 1) := by
-        obtain ⟨_hell, _hlog, Fops, hF⟩ :=
-          hfamily etaLD hLD L q m p r i (b / 6) hq2 hqm hpr hrL hw Φ h0 h1
-        have hbuffer : 3 * (b / 6) ≤ etaLD - b / 2 := by linarith only [hbcap, hb]
-        have hsub : etaLD - b / 2 ≤ etaLD := by linarith only [hb]
-        obtain ⟨Tlo, Thi, Delta, _hle, hupper, hlower, _hDelta, hbudget, himprove⟩ :=
-          hF (etaLD - b / 2) hbuffer hsub
-        have hupperMap := (Submodule.isCloseTo_map_iff Tm).mpr hupper
-        have hshift : minEigenvalue hRaw + (etaLD - b / 2) - 3 * (b / 6) =
-            minEigenvalue hRaw + (etaLD - b) := by ring
-        have hlowerMap : Submodule.IsCloseTo ((1 / 200 : ℝ) / 2 ^ (4 * i))
-            (Tlo.map Tm.toLinearEquiv.toLinearMap)
-            ((G (etaLD - b)).map Tm.toLinearEquiv.toLinearMap) :=
-          (Submodule.isCloseTo_map_iff Tm).mpr (by simpa only [G, hshift] using hlower)
-        obtain ⟨hdim, hVb⟩ := uniform_bandwidth_dyadic_viability_step (hcounts i).2.1
-          hW0 hupperMap hlowerMap hbudget himprove
-        have hle : etaLD - v ≤ etaLD - b := by linarith only [hbv]
-        have hVinner := hVb.of_target_le (Submodule.map_mono (hG hle))
-        have hdim' : Module.finrank ℂ ↥(⨆ j : Fin (D i ^ 2), W0.map (Fops j).toLinearMap) ≤
-            Module.finrank ℂ W0 * D 0 ^ 24 * D i ^ 2 := by
-          have hp24 : 1 ≤ D 0 ^ 24 := Nat.one_le_pow 24 (D 0) (hcounts 0).1
-          have hstep : Module.finrank ℂ W0 ≤ Module.finrank ℂ W0 * D 0 ^ 24 := by
-            simpa only [mul_one] using Nat.mul_le_mul_left (Module.finrank ℂ W0) hp24
-          exact (hdim.trans_eq (Nat.mul_comm _ _)).trans (Nat.mul_le_mul_right (D i ^ 2) hstep)
-        exact htailOfViable _ _ _ (uniform_bandwidth_dyadic_nu_and_final i).2.2 hdim' hVinner
-      have hraw := Entropy.probabilityEntropy_le_of_logarithmic_rank_tail_bounds
-        m (Module.finrank ℂ W0) g Keff D hm hr0 hg hg1 hKeff
-        (fun i ↦ (hcounts i).1) (fun i ↦ (hcounts i).2.2) probability hp hsum htail
       have hactual := (Submodule.actualRegionSplit_marginal_and_entropy
         (n := fun _ : Fin L ↦ q) J ψ).2
       rw [← hactual, hentropy]
-      exact uniform_bandwidth_entropy_combine_capped hA100 hKc hcA hLD hv hveta hq2 hum1
-        hvmle hlogW0 hraw
+      exact hbound etaLD hLD L q p r v hq2 hpr hrL hv hveta Φ h0 h1
+        ((Submodule.ne_bot_iff _).mpr ⟨ψ, hψG, fun hz ↦ by
+          rw [hz, norm_zero] at hψ; norm_num at hψ⟩) _ hp hsum htailOfViable
     · have hzero : G (etaLD - v) = ⊥ := by
         apply Submodule.span_eq_bot.mpr
         rintro _ ⟨i, hi, rfl⟩

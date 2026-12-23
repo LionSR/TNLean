@@ -65,8 +65,7 @@ theorem one_sub_norm_inner_le_two_mul_add {x y z : E} (hx : ‖x‖ = 1) (hy : �
       _ = ‖x - c₁ • y‖ + ‖y - c₂ • z‖ := by rw [norm_smul, hc₁, one_mul]
   have h := one_sub_norm_inner_le_norm_sub_smul_sq hx hz hc
   have hsq : ‖x - (c₁ * c₂) • z‖ ^ 2 ≤ 2 * (‖x - c₁ • y‖ ^ 2 + ‖y - c₂ • z‖ ^ 2) := by
-    nlinarith [norm_nonneg (x - (c₁ * c₂) • z), norm_nonneg (x - c₁ • y),
-      norm_nonneg (y - c₂ • z), sq_nonneg (‖x - c₁ • y‖ - ‖y - c₂ • z‖)]
+    nlinarith only [htri, norm_nonneg (x - (c₁ * c₂) • z), sq_nonneg (‖x - c₁ • y‖ - ‖y - c₂ • z‖)]
   rw [h₁, h₂] at hsq
   linarith
 

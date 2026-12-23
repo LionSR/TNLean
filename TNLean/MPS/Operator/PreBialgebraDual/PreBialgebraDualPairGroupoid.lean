@@ -114,13 +114,6 @@ private theorem pairGroupoidStar_unitBlockIntegral_star (U V : Matrix (Fin 2) (F
   (pairGroupoidFamily U V hUV hVU).star_unitBlockIntegral_of_boundaryStarOfGauge
     id _ _ _ _ 0 rfl
 
-private theorem pgDiag_apply (W : Matrix (Fin 2) (Fin 2) ℂ) (a b c e : Fin 2) :
-    (embed * lift W * embedᴴ) (a, b) (c, e) = if a = b ∧ c = e then W a c else 0 := by
-  simp only [Matrix.mul_apply, embed, lift, Matrix.blockDiagonal'_apply,
-    Matrix.conjTranspose_apply, Fintype.sum_sigma, Fintype.sum_prod_type, Finset.univ_unique,
-    Fin.default_eq_zero, Finset.sum_singleton, Matrix.one_apply, Matrix.kroneckerMap_apply]
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases e <;> simp [Fin.sum_univ_two]
-
 private theorem pgConj_coproduct_zero_one (U V M : Matrix (Fin 2) (Fin 2) ℂ) :
     (((U ⊗ₖ U) * embed * lift V) * lift M *
         (lift U * embedᴴ * (V ⊗ₖ V))) (0, 0) (0, 1) =
@@ -133,7 +126,7 @@ private theorem pgConj_coproduct_zero_one (U V M : Matrix (Fin 2) (Fin 2) ℂ) :
   rw [h1]
   conv_lhs =>
     simp only [Matrix.mul_apply, Fintype.sum_prod_type, Matrix.kroneckerMap_apply, Fin.sum_univ_two]
-    simp only [D, pgDiag_apply]
+    simp only [D, embed_mul_lift_mul_conjTranspose_apply]
   simp only [Fin.sum_univ_two, and_self, ↓reduceIte, zero_ne_one, one_ne_zero, and_false,
     false_and, mul_zero, zero_mul, add_zero, zero_add]
   ring
@@ -143,20 +136,47 @@ private theorem pgCanon_tensor (c : Fin 1) (ik : Fin 4 × Fin 4) :
   change (1 : Matrix (Fin 2) (Fin 2) ℂ) * unit ik * 1 = unit ik
   rw [Matrix.one_mul, Matrix.mul_one]
 
+private theorem unit_self (i : Fin 4) :
+    unit (i, i) = Matrix.single (pair i).1 (pair i).2 1 :=
+  ite_eq_left rfl
+
+private theorem single_mul_single_eq_ite (a b c e : Fin 2) :
+    Matrix.single a b (1 : ℂ) * Matrix.single c e (1 : ℂ) =
+      if b = c then Matrix.single a e 1 else 0 := by
+  split_ifs with h
+  · rw [h, Matrix.single_mul_single_same, mul_one]
+  · exact Matrix.single_mul_single_of_ne _ _ _ _ h _
+
 private theorem unit_mul_conjTranspose (i : Fin 4) :
     unit (i, i) * (unit (i, i))ᴴ = Matrix.single (pair i).1 (pair i).1 1 := by
-  ext a b; fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    simp [unit, pair, Matrix.mul_apply, Matrix.single_apply]
+  rw [unit_self, Matrix.conjTranspose_single, star_one, Matrix.single_mul_single_same, mul_one]
 
 private theorem unit_conjTranspose_mul (i : Fin 4) :
     (unit (i, i))ᴴ * unit (i, i) = Matrix.single (pair i).2 (pair i).2 1 := by
-  ext a b; fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    simp [unit, pair, Matrix.mul_apply, Matrix.single_apply]
+  rw [unit_self, Matrix.conjTranspose_single, star_one, Matrix.single_mul_single_same, mul_one]
 
 private theorem unit_conjTranspose_mul_conjTranspose (i : Fin 4) :
     (unit (i, i))ᴴ * unit (i, i) * (unit (i, i))ᴴ = (unit (i, i))ᴴ := by
-  ext a b; fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    simp [unit, pair, Matrix.mul_apply, Matrix.single_apply]
+  rw [unit_conjTranspose_mul, unit_self, Matrix.conjTranspose_single, star_one,
+    Matrix.single_mul_single_same, mul_one]
+
+private theorem unit_diag_mul (i j : Fin 4) :
+    unit (i, i) * unit (j, j) =
+      if (pair i).2 = (pair j).1 then Matrix.single (pair i).1 (pair j).2 1 else 0 := by
+  rw [unit_self, unit_self, single_mul_single_eq_ite]
+
+private theorem unit_single_trace (a b : Fin 2) :
+    (Matrix.of (fun _ _ ↦ (1 : ℂ)) * Matrix.single a b (1 : ℂ)).trace = 1 := by
+  rw [Matrix.trace_mul_single, Matrix.of_apply]
+  exact one_smul _ _
+
+/-- The weight of a diagonal pair in the counit of a product. -/
+private theorem trace_ite_single (p : Prop) [Decidable p] (a b : Fin 2) :
+    (Matrix.of (fun _ _ ↦ (1 : ℂ)) *
+      (if p then Matrix.single a b (1 : ℂ) else 0)).trace = if p then 1 else 0 := by
+  split_ifs
+  · exact unit_single_trace a b
+  · rw [Matrix.mul_zero, Matrix.trace_zero]
 
 private theorem unit_trace_smul_left (i j k : Fin 4) :
     (unit (j, k)).trace • unit (i, j) =
@@ -274,10 +294,12 @@ private theorem pgCanon_targetCounit (i k : Fin 4) :
         (1 * unit (0, 0) * 1) +
       (Matrix.of (fun _ _ ↦ (1 : ℂ)) * (unit (3, 3) * unit (i, i))).trace •
         (1 * unit (3, 3) * 1) = Matrix.single (pair i).1 (pair i).1 1
-    ext a b; fin_cases i <;> fin_cases a <;> fin_cases b <;>
-      (simp only [unit, pair, Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply,
-        Matrix.trace, Matrix.diag, Matrix.single_apply, Matrix.of_apply, Matrix.one_apply,
-        Fin.sum_univ_two, smul_eq_mul, ↓reduceIte]; norm_num)
+    have hp : (pair i).1 = 0 ∨ (pair i).1 = 1 := by omega
+    simp only [Matrix.one_mul, Matrix.mul_one, unit_diag_mul, trace_ite_single]
+    simp only [unit_self, show pair 0 = (0, 0) from rfl, show pair 3 = (1, 1) from rfl]
+    rcases hp with hp | hp <;> rw [hp] <;>
+      simp only [ite_true, zero_ne_one, one_ne_zero, ite_false, one_smul, zero_smul, add_zero,
+        zero_add]
   · rw [pgCanon_letter_eq_zero i k hik, map_zero]
     exact BoundaryPreBialgebra.toBoundarySpaceAlgEquiv.injective <| funext fun c ↦ by
       fin_cases c; simp [hik]
@@ -308,26 +330,15 @@ private theorem pgCanon_sourceCounit (i k : Fin 4) :
         (1 * unit (0, 0) * 1) +
       (Matrix.of (fun _ _ ↦ (1 : ℂ)) * (unit (i, i) * unit (3, 3))).trace •
         (1 * unit (3, 3) * 1) = Matrix.single (pair i).2 (pair i).2 1
-    ext a b; fin_cases i <;> fin_cases a <;> fin_cases b <;>
-      (simp only [unit, pair, Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply,
-        Matrix.trace, Matrix.diag, Matrix.single_apply, Matrix.of_apply, Matrix.one_apply,
-        Fin.sum_univ_two, smul_eq_mul, ↓reduceIte]; norm_num)
+    have hp : (pair i).2 = 0 ∨ (pair i).2 = 1 := by omega
+    simp only [Matrix.one_mul, Matrix.mul_one, unit_diag_mul, trace_ite_single]
+    simp only [unit_self, show pair 0 = (0, 0) from rfl, show pair 3 = (1, 1) from rfl]
+    rcases hp with hp | hp <;> rw [hp] <;>
+      simp only [ite_true, zero_ne_one, one_ne_zero, ite_false, one_smul, zero_smul, add_zero,
+        zero_add]
   · rw [pgCanon_letter_eq_zero i k hik, map_zero]
     exact BoundaryPreBialgebra.toBoundarySpaceAlgEquiv.injective <| funext fun c ↦ by
       fin_cases c; simp [hik]
-
-private theorem unit_diag_mul (i j : Fin 4) :
-    unit (i, i) * unit (j, j) =
-      if (pair i).2 = (pair j).1 then Matrix.single (pair i).1 (pair j).2 1 else 0 := by
-  ext a b
-  simp only [unit, ↓reduceIte, Matrix.mul_apply, Matrix.single_apply, Fin.sum_univ_two]
-  fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;> simp [pair]
-
-private theorem unit_single_trace (a b : Fin 2) :
-    (Matrix.of (fun _ _ ↦ (1 : ℂ)) * Matrix.single a b (1 : ℂ)).trace = 1 := by
-  fin_cases a <;> fin_cases b <;>
-    (simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.of_apply,
-      Matrix.single_apply, Fin.sum_univ_two]; norm_num)
 
 private theorem pgCanon_comul_diag (i : Fin 4) :
     let Fus := pairGroupoidFamily 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1)
@@ -389,9 +400,7 @@ private theorem pgCanon_counit_diag_mul₃ (i j l : Fin 4) :
   · rw [ite_eq_left h1]
     have hmul : Matrix.single (pair i).1 (pair j).2 (1 : ℂ) * unit (l, l) =
         if (pair j).2 = (pair l).1 then Matrix.single (pair i).1 (pair l).2 1 else 0 := by
-      ext a b
-      simp only [unit, ↓reduceIte, Matrix.mul_apply, Matrix.single_apply, Fin.sum_univ_two]
-      fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases a <;> fin_cases b <;> simp [pair]
+      rw [unit_self, single_mul_single_eq_ite]
     rw [hmul]
     by_cases h2 : (pair j).2 = (pair l).1
     · rw [ite_eq_left h2, ite_eq_left ⟨h1, h2⟩]; exact unit_single_trace _ _
@@ -539,9 +548,12 @@ theorem pairGroupoid_canonical_weakHopf_and_haar :
         if i = k then 1 else 0 := fun i k ↦ by
     change (∑ j : Fin 4, (1 * unit (i, j) * 1) * (1 * unit (k, j) * 1)ᴴ).trace = _
     simp only [Matrix.one_mul, Matrix.mul_one]
-    fin_cases i <;> fin_cases k <;>
-      simp [unit, pair, Matrix.trace, Matrix.diag, Matrix.mul_apply,
-        Matrix.single_apply, Fin.sum_univ_two, Matrix.ite_apply]
+    rw [Finset.sum_eq_single_of_mem i (Finset.mem_univ _) fun j _ hj ↦ by
+      rw [show unit (i, j) = 0 from ite_eq_right hj.symm, Matrix.zero_mul]]
+    by_cases hik : i = k
+    · rw [← hik, unit_mul_conjTranspose, Matrix.trace_single_eq_same, ite_eq_left rfl]
+    · rw [show unit (k, i) = 0 from ite_eq_right (Ne.symm hik), Matrix.conjTranspose_zero,
+        Matrix.mul_zero, Matrix.trace_zero, ite_eq_right hik]
   have hRight1 :
       LinearMap.mul' ℂ _ (TensorProduct.map LinearMap.id T (Coalgebra.comul Ω)) = 1 :=
     (Fus.mul'_map_dualAntipode_right_eq_one_iff σ hσ 0).2 hRow
@@ -664,6 +676,12 @@ theorem pairGroupoid_canonical_weakHopf_and_haar :
       dsimp only [Fus]; rw [pgCanon_tensor, pgCanon_tensor]
       exact unit_trace_smul_right i j k⟩
 
+private theorem conjTranspose_mul_unit_zero_mul_apply (U V : Matrix (Fin 2) (Fin 2) ℂ)
+    (a b : Fin 2) : (U * unit (0, 0) * V)ᴴ a b = star (U b 0 * V 0 a) := by
+  rw [unit_self, Matrix.conjTranspose_apply, show pair 0 = (0, 0) from rfl]
+  simp only [Matrix.mul_apply, Matrix.single_apply, Fin.sum_univ_two, ite_true, zero_ne_one,
+    and_true, and_false, true_and, ite_false, mul_one, mul_zero, zero_mul, add_zero]
+
 private theorem pgConj_not_mul (U V : Matrix (Fin 2) (Fin 2) ℂ)
     (hUV : U * V = 1) (hVU : V * U = 1)
     (hne : ∑ x : Fin 2, ∑ y : Fin 2,
@@ -765,12 +783,8 @@ theorem pairGroupoid_nonunitary_counterexample :
         M0 0 0 * M0 0 1 at hp
       have hM0 : ∀ a b : Fin 2, M0 a b = if a = 0 ∧ b = 0 then 1 else
           if a = 1 ∧ b = 0 then Complex.I else 0 := fun a b ↦ by
-        fin_cases a <;> fin_cases b <;>
-          (simp only [M0, unit, pair, Matrix.mul_apply, Matrix.conjTranspose_apply,
-            Matrix.single_apply, Fin.sum_univ_two, ↓reduceIte]
-           simp only [U, V, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-            Matrix.cons_val_one, Matrix.cons_val_fin_one]
-           norm_num)
+        refine (conjTranspose_mul_unit_zero_mul_apply U V a b).trans ?_
+        fin_cases a <;> fin_cases b <;> simp [U, V]
       simp only [Matrix.mul_apply, Fin.sum_univ_two, hM0] at hp
       simp only [U, V, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.cons_val_fin_one] at hp
@@ -813,12 +827,8 @@ theorem pairGroupoid_unitary_nonisometric_counterexample :
         M0 0 0 * M0 0 1 at hp
       have hM0 : ∀ a b : Fin 2, M0 a b = if a = 0 ∧ b = 0 then 1 else
           if a = 1 ∧ b = 0 then -1 else 0 := fun a b ↦ by
-        fin_cases a <;> fin_cases b <;>
-          (simp only [M0, unit, pair, Matrix.mul_apply, Matrix.conjTranspose_apply,
-            Matrix.single_apply, Fin.sum_univ_two, ↓reduceIte]
-           simp only [U, V, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
-            Matrix.cons_val_one, Matrix.cons_val_fin_one]
-           norm_num)
+        refine (conjTranspose_mul_unit_zero_mul_apply U V a b).trans ?_
+        fin_cases a <;> fin_cases b <;> simp [U, V]
       simp only [Matrix.mul_apply, Fin.sum_univ_two, hM0] at hp
       simp only [U, V, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
         Matrix.cons_val_one, Matrix.cons_val_fin_one] at hp

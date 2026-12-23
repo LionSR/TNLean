@@ -305,7 +305,8 @@ theorem copyScaleInv_mul_copyIsometry (μ : CopyWeights b m) (q : ℕ) (j : Fin 
   · intro l _ hl
     rw [Matrix.smul_mul, Matrix.mul_assoc, conjTranspose_copyIsometry_mul_eq_zero hdisj μ q hl,
       Matrix.mul_zero, smul_zero]
-  · simp
+  · simp only [Finset.mem_univ, not_true_eq_false, smul_mul, smul_eq_zero, inv_eq_zero,
+      Complex.ofReal_eq_zero, IsEmpty.forall_iff]
 
 /-- `L_jᴴ P C⁻¹ L_{j'} = c_{j'}⁻¹ L_jᴴ P L_{j'}`. -/
 theorem relativeRow_eq_smul (A : MPSTensor d D) (μ : CopyWeights b m) (q : ℕ) (j j' : Fin b) :
@@ -383,7 +384,7 @@ private theorem exists_pos_transpose_kronecker_one_sub
       Finset.single_le_sum (f := fun j => 1 / c j) (fun j _ => (one_div_pos.2 (hc0 j)).le)
         (Finset.mem_univ j)
     have h1 : c j * (1 / c j) = 1 := mul_one_div_cancel (hc0 j).ne'
-    nlinarith [hc0 j]
+    nlinarith only [this, h1, hc0 j]
   refine ⟨c₀, hc₀, fun j => ?_⟩
   have hblock : (σ j - (c₀ : ℂ) • (1 : Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ)).PosSemidef := by
     have h := (algebraMap_mono (Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) (hc₀j j)).trans (hcσ j)
@@ -455,7 +456,7 @@ theorem exists_norm_relativeRow_sub_le
   have hsmall : Kg * x ^ q ≤ l / 2 := by
     have h1 : (Kg + 1) * x ^ q₀ < l / 2 := by
       rw [lt_div_iff₀ (by positivity : (0:ℝ) < Kg + 1)] at hq₀; linarith
-    nlinarith [pow_nonneg hx0.le q]
+    nlinarith only [hKg, hxq, h1, pow_nonneg hx0.le q]
   have hM : physicalMatrix (Kraus.block (repeatedBlockSum Aj ι μ) q) =
       Bt * ∑ j, (copyNorm μ q j : ℂ) • (L j * (L j)ᴴ) := by
     rw [physicalMatrix_block_repeatedBlockSum_eq_copyIsometry hι hdisj hq0, Matrix.sum_mul]

@@ -97,13 +97,13 @@ theorem finalSelectedEnergyCap_le {C Cl P : ℝ} (hC : 0 ≤ C)
       (n : ℝ) ^ (-(Exponents.scannerNu : ℝ)) := by
     calc
       (1 - p) * x ^ (1 / 8 : ℝ) ≤ x ^ (1 / 8 : ℝ) := by
-        nlinarith [mul_nonneg hp0 hroot0]
+        linarith [mul_nonneg hp0 hroot0]
       _ ≤ _ := hroot
   have htail : (1 - p) * (n : ℝ) ^ (-P) ≤
       (n : ℝ) ^ (-(Exponents.scannerNu : ℝ)) := by
     calc
       (1 - p) * (n : ℝ) ^ (-P) ≤ (n : ℝ) ^ (-P) := by
-        nlinarith [mul_nonneg hp0 (Real.rpow_nonneg (Nat.cast_nonneg n) (-P))]
+        linarith [mul_nonneg hp0 (Real.rpow_nonneg (Nat.cast_nonneg n) (-P))]
       _ ≤ _ := Real.rpow_le_rpow_of_exponent_le hn1 (by linarith)
   have hbracket : (1 - p) * x ^ (1 / 8 : ℝ) +
       (1 - p) * (n : ℝ) ^ (-P) + p ≤
@@ -205,7 +205,7 @@ theorem final_selectedEnergy_le_rpow_of_finalSelectedEnergyThreshold_le {C Cl g 
   have hbound := finalSelectedEnergyCap_le (Cl := Cl) hC hP
     (show 1 ≤ n by omega) hW hWupper hx hxupper hp
   apply (div_le_iff₀ (by positivity : (0 : ℝ) < g / 2)).2
-  nlinarith [hbound.trans hcap, heupper.trans he]
+  linarith [hbound.trans hcap, heupper.trans he]
 
 /-- After fixing the coefficients and positive gap, the initial error and
 literal final-scale energy cap together decay at least as `n^(-1/2000)`

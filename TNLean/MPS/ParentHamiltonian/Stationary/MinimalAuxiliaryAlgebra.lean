@@ -185,14 +185,14 @@ private lemma conjTranspose_mul_mem_observableGeneratedAlgebra {A : MPSTensor d 
       ?_ ?_ ?_ ?_ hY
     · rintro _ ⟨v, rfl⟩
       exact StarAlgebra.subset_adjoin ℂ _ ⟨n, u, v, rfl⟩
-    · simp
+    · simp only [mul_zero, zero_mem]
     · intro y₁ y₂ _ _ h₁ h₂
       rw [Matrix.mul_add]
       exact add_mem h₁ h₂
     · intro c y _ hy
       rw [Matrix.mul_smul]
       exact SMulMemClass.smul_mem c hy
-  · simp
+  · simp only [Matrix.conjTranspose_zero, zero_mul, zero_mem]
   · intro x₁ x₂ _ _ h₁ h₂
     rw [Matrix.conjTranspose_add, Matrix.add_mul]
     exact add_mem h₁ h₂
@@ -250,7 +250,7 @@ theorem isMinimalAuxiliaryDim_of_orthogonal_idempotents {A : MPSTensor d D}
       have hprod : (⟨e i, hmem i⟩ : observableGeneratedAlgebra A) * ⟨e j, hmem j⟩ =
           if i = j then ⟨e i, hmem i⟩ else 0 := by
         split_ifs with hij
-        · exact Subtype.ext (by simpa [hij] using hmul i j)
+        · exact Subtype.ext (by simpa only [hij, MulMemClass.mk_mul_mk, ↓reduceIte] using hmul i j)
         · exact Subtype.ext (by simpa [hij] using hmul i j)
       rw [hprod]
       split_ifs with hij
@@ -259,7 +259,7 @@ theorem isMinimalAuxiliaryDim_of_orthogonal_idempotents {A : MPSTensor d D}
     simp_rw [hterm, Finset.sum_ite_eq, Finset.mem_univ, ite_true] at hmul_zero
     exact (smul_eq_zero.mp hmul_zero).resolve_right (hv i)
   have hle := hlin.fintype_card_le_finrank
-  simpa [hcard, Module.finrank_pi] using hle
+  simpa only [ge_iff_le, hcard, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] using hle
 
 private lemma single_diag_mul_single_diag {n : ℕ} (i j : Fin n) :
     Matrix.single i i (1 : ℂ) * Matrix.single j j (1 : ℂ) =
@@ -304,7 +304,8 @@ theorem observableGeneratedAlgebra_eq_top_of_hasComplementaryFixedPointGap [NeZe
     have hImg : ev0 '' Set.range (wordTuple B q) =
         Set.range (fun u : Fin q → Fin d => Kraus.evalWord A (List.ofFn u)) := by
       ext X
-      simp [ev0, wordTuple, B]
+      simp only [Fin.isValue, LinearMap.coe_proj, Function.eval, Set.mem_image, Set.mem_range,
+        exists_exists_eq_and, wordTuple, ev0, B]
     rw [hImg] at hmap
     exact hmap
   have hTop : observableGeneratedAlgebra A = ⊤ := by
@@ -356,7 +357,8 @@ theorem isometry_orth_of_sum_eq_one {n : ℕ} {ι : Type*} [Fintype ι]
   have hre0 : ∑ t ∈ Finset.univ.erase i,
       (Matrix.trace (((V i)ᴴ * V t) * ((V i)ᴴ * V t)ᴴ)).re = 0 := by
     have := congrArg Complex.re htr0
-    simpa [Complex.re_sum] using this
+    simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Finset.mem_univ,
+      Finset.sum_erase_eq_sub, Complex.sub_re, Complex.re_sum, Complex.zero_re] using this
   have hnn : ∀ t ∈ Finset.univ.erase i,
       0 ≤ (Matrix.trace (((V i)ᴴ * V t) * ((V i)ᴴ * V t)ᴴ)).re := fun t _ =>
     (Complex.le_def.mp (Matrix.posSemidef_self_mul_conjTranspose ((V i)ᴴ * V t)).trace_nonneg).1
@@ -451,7 +453,7 @@ theorem exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic [N
     have hterm (i : Fin sCard) : Matrix.trace (Vflat i * (Vflat i)ᴴ) = (sdim i : ℂ) := by
       rw [Matrix.trace_mul_comm, hVflatIso i, Matrix.trace_one, Fintype.card_fin]
     simp_rw [hterm] at htr
-    exact Nat.cast_injective (R := ℂ) (by simpa [Nat.cast_sum] using htr)
+    exact Nat.cast_injective (R := ℂ) (by simpa only [Nat.cast_sum] using htr)
   have hBsep : ∀ i₁ i₂ : Fin sCard, i₁ ≠ i₂ → ∀ e : sdim i₂ = sdim i₁,
       ¬ GaugePhaseEquiv (e ▸ Bflat i₂) (Bflat i₁) := by
     intro i₁ i₂ hne e hGauge
@@ -674,7 +676,7 @@ theorem exists_minimal_faithful_stationary_generators_of_leftCanonical [NeZero d
     rw [htr] at htrNN
     have hreal : (E₁ : ℝ) ≤ (D : ℝ) := by
       simp only [Complex.sub_re, Complex.natCast_re] at htrNN
-      linarith
+      linarith only [htrNN]
     exact Nat.cast_le.mp hreal
   let : NeZero E₁ := ⟨Nat.ne_of_gt hE₁pos⟩
   obtain ⟨r, _hr, bdim, hbdimPos, C, V, perC, hPerC, hIso, hSum, _hOrth, _hInt, _hCoInt, _hCorner,
@@ -686,7 +688,7 @@ theorem exists_minimal_faithful_stationary_generators_of_leftCanonical [NeZero d
     have hterm (j : Fin r) : Matrix.trace (V j * (V j)ᴴ) = (bdim j : ℂ) := by
       rw [Matrix.trace_mul_comm, hIso j, Matrix.trace_one, Fintype.card_fin]
     simp_rw [hterm] at htr
-    exact Nat.cast_injective (R := ℂ) (by simpa [Nat.cast_sum] using htr)
+    exact Nat.cast_injective (R := ℂ) (by simpa only [Nat.cast_sum] using htr)
   have hTP₁' : ∑ s, (A₁ s)ᴴ * A₁ s = 1 := hTP₁
   let ω := quasiLocalExpectation A₁ hTP₁' hρ₁.posSemidef hFix₁ (ne_of_gt hρ₁.trace_pos)
   have hState : ω ∈ quasiLocalStateSpace (Fin d) :=

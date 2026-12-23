@@ -584,7 +584,7 @@ in~\cite{gap:alvv16_cost_model}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:ld_unif_tree_ref_and_ritz,lem:soft_ld_tree_calibration,lem:physical_ld_tree_probability,lem:canonical_word_trim_tree_failure,lem:ld_single_base_nested_node_failure,thm:precenter_collar_count,thm:interval_trimming_reference}
+    \uses{lem:ld_unif_tree_ref_and_ritz,lem:soft_ld_tree_calibration,lem:soft_ld_tree_of_word_families,thm:precenter_collar_count,thm:alvv_affine_filter_refinement}
     Take $K=\max\{K_1,K_2\}$ from Lemma~\ref{lem:ld_unif_tree_ref_and_ritz} and
     Theorem~\ref{thm:alvv_affine_filter_refinement}. By
     Lemma~\ref{lem:soft_ld_tree_calibration} and
@@ -592,11 +592,8 @@ in~\cite{gap:alvv16_cost_model}.
     satisfy $\ell\ge 100$, $D\ge 2$, and $q^{4\ell}\le M_0\le Ds^2$. For any
     valid oracle $o$, every long node $[p,r)$ receives an admissible
     fourth-order soft word family of size at most $D$ and open-MPO bond at most
-    $B_{\rm op}$. Repeating the balanced merge-tree viability argument via
-    Lemmas~\ref{lem:physical_ld_tree_probability},
-    \ref{lem:ld_single_base_nested_node_failure},
-    \ref{thm:interval_trimming_reference},
-    and~\ref{lem:canonical_word_trim_tree_failure} produces a Borel event
+    $B_{\rm op}$. Lemma~\ref{lem:soft_ld_tree_of_word_families}, applied to
+    these families, produces a Borel event
     $\mathcal G$ with $\mathbb P(\mathcal G^c)\le(L-1)\beta$ on which the root
     subspace $S_0(U)$ is $3/200$-close to $G(c_1)$ with $\dim S_0(U)\le M_0$.
     On $\mathcal G$, Theorem~\ref{thm:alvv_affine_filter_refinement} shows that

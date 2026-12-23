@@ -263,7 +263,7 @@ theorem gap_le_two_of_isFrustrationFree (L q : ℕ)
   have hH : H.IsHermitian :=
     (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
   rcases le_or_gt gamma 0 with hγ0 | hgamma
-  · linarith
+  · linarith only [hγ0]
   obtain ⟨e, ψ₀, hψ₀, he⟩ := hff
   -- Each local minimum energy `e i` is nonnegative because `0 ≤ Φ.term i`.
   have he0 : ∀ i, 0 ≤ e i := by
@@ -278,7 +278,7 @@ theorem gap_le_two_of_isFrustrationFree (L q : ℕ)
     simp only [inner_self_eq_norm_sq_to_K, Complex.coe_algebraMap, ← Complex.ofReal_pow,
       ← Complex.ofReal_mul, Complex.ofReal_re] at hnonneg
     have hnorm : 0 < ‖ψ₀‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hψ₀)
-    nlinarith
+    nlinarith only [hnonneg, hnorm]
   -- The sum of local minima `E = ∑ i, e i` equals the ground energy `mu`.
   set E : ℝ := ∑ i, e i
   have hE_mem : E ∈ spectrum ℝ H := by
@@ -296,7 +296,7 @@ theorem gap_le_two_of_isFrustrationFree (L q : ℕ)
   have hE_eq : E = mu := by
     rcases hgap E hE_mem with h | h
     · exact h
-    · linarith [hE_le mu hmu]
+    · linarith only [hE_le mu hmu, hmu, hgamma, hE_le, h]
   -- Identify `G` with `groundSpace H mu = ⨅ i, groundSpace (Φ.term i) (e i)`.
   set G : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q)) :=
     Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues mu
@@ -380,14 +380,14 @@ theorem gap_le_two_of_isFrustrationFree (L q : ℕ)
       inner_sub_right, Complex.sub_re] at hpos
     simp only [inner_self_eq_norm_sq_to_K, Complex.coe_algebraMap, ← Complex.ofReal_pow,
       Complex.ofReal_re] at hpos
-    linarith
+    linarith only [hpos]
   have hterm (i : Fin (L - 1)) :
       (⟪w, Matrix.toEuclideanLin (Φ.term i) w⟫_ℂ).re - e i * ‖w‖ ^ 2 ≤
         if j ∈ interval L i.val (i.val + 2) then ‖w‖ ^ 2 else 0 := by
     split_ifs with hji
     · have hle1 := hle_norm_sq i w
       have hew : 0 ≤ e i * ‖w‖ ^ 2 := mul_nonneg (he0 i) (sq_nonneg _)
-      linarith
+      linarith only [hle1, hew]
     · have hmem : w ∈ ManyBody.groundSpace (Φ.term i) (e i) :=
         Submodule.mem_iInf _ |>.mp (Submodule.mem_iInf _ |>.mp hwS i) hji
       have heig : Matrix.toEuclideanLin (Φ.term i) w = (e i : ℂ) • w :=
@@ -431,7 +431,7 @@ theorem gap_le_two_of_isFrustrationFree (L q : ℕ)
       ((Finset.univ.filter fun i : Fin (L - 1) ↦
         j ∈ interval L i.val (i.val + 2)).card : ℝ) ≤ 2 := by exact_mod_cast hcard
   have hnorm : 0 < ‖w‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hw0)
-  nlinarith
+  nlinarith only [hlower, hsum, hcardR, hnorm]
 
 /-- **Sharpness of `γ ≤ 2`.** On three qubits, taking both nearest-neighbour
 terms to be `I ⊗ |1⟩⟨1| ⊗ I` gives a frustration-free positive-contraction
@@ -554,7 +554,7 @@ theorem exists_frustrationFree_bondInteraction_gap_two :
     split_ifs at hval
     · right
       have hz2 : z = 2 := by exact_mod_cast hval.symm
-      linarith
+      linarith only [hz2]
     · left
       exact_mod_cast hval.symm
   have hGdim : Module.finrank ℂ (ManyBody.groundSpace Φ.hamiltonian 0) = 4 := by
@@ -638,7 +638,7 @@ private theorem uncapped_exponent_le_two_mul {K gamma u x : ℝ} (hK : 0 < K) (h
       (1 + Real.log x) := by positivity
   have hmul : K * max gamma 1 ≤ 2 * K := by nlinarith only [hK, hmax2]
   have hstep := mul_le_mul_of_nonneg_right hmul hrest
-  linarith
+  linarith only [hstep]
 
 private theorem log_u_nonneg {q : ℕ} {gamma : ℝ} (hgamma : 0 < gamma) :
     0 ≤ 1 + Real.log (q : ℝ) + Real.log (1 / min gamma 1) := by
@@ -732,7 +732,7 @@ theorem exists_physical_dg_normalized_isOpenMPS_approximation_of_isFrustrationFr
   obtain ⟨_hmax, hglobal⟩ := hunc L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
   obtain ⟨B, hB, hlogB, hvec⟩ := hglobal delta hdelta hdelta1
   have hb : 1 ≤ b := one_le_dg_log_param hgamma hdelta
-    (by nlinarith [Nat.cast_nonneg (α := ℝ) L])
+    (by linarith only [Nat.cast_nonneg (α := ℝ) L, hdelta1])
   exact ⟨B, hB, hlogB.trans
     (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg hgamma) hb),
     by convert hvec using 0⟩
@@ -787,7 +787,7 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation_of_isFrustrationFr
   obtain ⟨Bs, Bg, hBs, hBsg, hlogBs, hlogBg, hvec⟩ := hdes delta hdelta hdelta1
   have ha : 1 ≤ a := one_le_dg_log_param hgamma hdelta (by linarith only [hdelta1])
   have hb : 1 ≤ b := one_le_dg_log_param hgamma hdelta
-    (by nlinarith [Nat.cast_nonneg (α := ℝ) L])
+    (by linarith only [Nat.cast_nonneg (α := ℝ) L, hdelta1])
   exact ⟨Bs, Bg, hBs, hBsg,
     hlogBs.trans (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg hgamma) ha),
     hlogBg.trans (uncapped_exponent_le_two_mul hK hgamma hγ2 (log_u_nonneg hgamma) hb),
@@ -827,7 +827,7 @@ theorem exists_physical_dg_interval_entropy_bound_of_isFrustrationFree :
   have hfrac : Cbound * max gamma 1 / gamma ≤ 2 * Cbound / gamma :=
     div_le_div_of_nonneg_right (by nlinarith only [hC, hmax2]) hgamma.le
   have hstep := mul_le_mul_of_nonneg_right hfrac (pow_nonneg (log_u_nonneg (q := q) hgamma) 3)
-  linarith
+  linarith only [h0, hbound, hstep]
 
 end FrustrationFreeUncappedAreaLaw
 

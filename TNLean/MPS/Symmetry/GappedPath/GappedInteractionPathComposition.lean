@@ -172,7 +172,7 @@ noncomputable def orderedGappedInteractionPath
       ‖(1 - γ) • A + γ • B‖ ≤ (1 - γ) * ‖A‖ + γ * ‖B‖ :=
         convexOn_univ_norm.2 (Set.mem_univ A) (Set.mem_univ B)
           (sub_nonneg.mpr hγ.2) hγ.1 (by ring)
-      _ ≤ 1 := by nlinarith [mul_le_mul_of_nonneg_left hAnorm (sub_nonneg.mpr hγ.2),
+      _ ≤ 1 := by linarith [mul_le_mul_of_nonneg_left hAnorm (sub_nonneg.mpr hγ.2),
         mul_le_mul_of_nonneg_left hBnorm hγ.1]
   · obtain ⟨δ, hδ, hGap⟩ := hgap
     refine ⟨δ, hδ, fun γ hγ N hN ↦ ⟨0, ?_⟩⟩

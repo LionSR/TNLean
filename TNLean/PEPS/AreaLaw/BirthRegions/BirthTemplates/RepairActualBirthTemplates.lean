@@ -128,7 +128,7 @@ theorem repairStage_birth_templates_of_le (Ctpl : ℝ) (hCtpl : 1 ≤ Ctpl) (D�
         have hC' : (2 : ℝ) ≤ C := by exact_mod_cast hC
         have hpos : (0 : ℝ) < 2 ^ k.val := by positivity
         have hmargin : 2 * (primaryScannerScale CP k.val : ℝ) ^
-            (Exponents.beta : ℝ) < (C : ℝ) * 2 ^ k.val := by nlinarith
+            (Exponents.beta : ℝ) < (C : ℝ) * 2 ^ k.val := by nlinarith only [hbeta, hC', hpos]
         have hdist : dist (integerPoint y) (integerPoint v) =
             ((ManyBody.supDist y v : ℤ) : ℝ) := by
           simp [integerPoint, Prod.dist_eq, Real.dist_eq, ManyBody.natCast_supDist]

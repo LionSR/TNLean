@@ -135,7 +135,7 @@ theorem eventually_hamiltonian_parentRingInteraction_gap_of_strict_openGap
   have hnum' : ((2 : ℝ) - 1) ^ 2 < (m : ℝ) * γ' := by
     have h := (div_lt_iff₀ hmpos).1 hγ'lower
     norm_num at *
-    nlinarith
+    linarith
   let δ : ℝ := ((m : ℝ) * γ' - ((2 : ℝ) - 1) ^ 2) / ((m : ℝ) - 2 + 1)
   refine ⟨δ, ?_, ?_⟩
   · apply div_pos (sub_pos.mpr hnum')

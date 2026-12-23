@@ -86,7 +86,7 @@ theorem aklvAccuracyLog_bounds {rho : ℝ} (hrho : 0 < rho) (hrho1 : rho ≤ 1) 
   constructor
   · apply h128.trans
     apply log_le_log (by norm_num)
-    exact (le_div_iff₀ hrho).mpr (by nlinarith)
+    exact (le_div_iff₀ hrho).mpr (by linarith)
   · rw [aklvAccuracyLog, exp_neg, exp_log (by positivity)]
     field_simp
 
@@ -139,7 +139,7 @@ theorem aklvAccuracyDegree_shrink_le {g rho : ℝ} (hg : 0 < g) (hg1 : g ≤ 1)
   have hscaled : 2 * z ≤ 4 * (ell : ℝ) * sqrt ((9 * g / 10) / W) := by
     have hmul := mul_le_mul_of_nonneg_right hdegree (sqrt_nonneg ((9 * g / 10) / W))
     have hzroot := mul_le_mul_of_nonneg_left hroot hz
-    nlinarith [hproduct]
+    nlinarith only [hz, hmul, hzroot, hproduct]
   have hexp : exp (-(2 * z)) = rho ^ 2 / 16384 := by
     have heq : -(2 * z) = (2 : ℕ) * (-z) := by push_cast; ring
     rw [heq, Real.exp_natCast_mul, (aklvAccuracyLog_bounds hrho hrho1).2]
@@ -162,8 +162,8 @@ theorem aklvAccuracy_refinement_error_le {g rho : ℝ} (hg : 0 < g) (hg1 : g ≤
       exp (-aklvAccuracyThreshold g rho / 16) / 50 ≤ rho := by
   have hdelta := aklvAccuracyDegree_shrink_le hg hg1 hrho hrho1 s
   have htarget := (aklvAccuracyThreshold_bounds hg hg1 hrho hrho1).2.2
-  have hsquare : rho ^ 2 ≤ rho := by nlinarith
-  nlinarith
+  have hsquare : rho ^ 2 ≤ rho := by nlinarith only [hrho, hrho1]
+  linarith
 
 /-- The integer increment retains the exact fourth-root scale. -/
 theorem aklvAccuracyIncrement_bounds (g rho : ℝ) :

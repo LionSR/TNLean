@@ -78,7 +78,7 @@ theorem exists_unit_mem_coordinateSliceProjection [Nonempty ι] (z : ι → ℕ)
     refine (residual_coordinateSliceOperator_le z ℓ hN a ψ
       (mul_nonneg hJ.le (Real.exp_pos _).le) hres j).trans ?_
     dsimp [K]
-    nlinarith [mul_nonneg hcard.le (mul_nonneg hJ.le (Real.exp_pos (-r)).le)]
+    linarith [mul_nonneg hcard.le (mul_nonneg hJ.le (Real.exp_pos (-r)).le)]
   obtain ⟨φ, hφ, hkeep, hnear, htree⟩ := exists_unit_mem_periodicHierarchyProjection_of_finite
     (fun i ↦ coordinateSlice ℓ (z i)) b
     (coordinateSliceOperator_mem_supportedOperators z hℓ hN a hsupp)
@@ -118,14 +118,14 @@ theorem card_le_two_mul_re_trace_of_coordinateSliceProjection [Nonempty ι] (z :
     have hx := (hierarchyProjectionLength_ge_square (finiteHierarchyDepth N) K Δ).trans hr
     have hh : (2 : ℝ) ≤ finiteHierarchyDepth N := by
       exact_mod_cast two_le_finiteHierarchyDepth N
-    nlinarith [sq_nonneg ((finiteHierarchyDepth N : ℝ) - 1)]
+    linarith [sq_nonneg ((finiteHierarchyDepth N : ℝ) - 1)]
   have hbudget : K ≤ K * r := by nlinarith
   have happrox' : ‖H - ∑ j, b j‖ ≤ (N : ℝ) * K * Real.exp (-r) := by
     rw [sum_coordinateSliceOperator]
     refine happrox.trans ?_
     have hNreal : (1 : ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
     dsimp [K]
-    nlinarith [mul_nonneg (by linarith : 0 ≤ 2 * (N : ℝ) - 1)
+    linarith [mul_nonneg (by linarith : 0 ≤ 2 * (N : ℝ) - 1)
       (mul_nonneg (mul_nonneg hcard.le hJ.le) (Real.exp_pos (-r)).le)]
   exact card_le_two_mul_re_trace_of_periodicHierarchyProjection_of_finite
     (fun i ↦ coordinateSlice ℓ (z i)) b (le_two_pow_finiteHierarchyDepth N)

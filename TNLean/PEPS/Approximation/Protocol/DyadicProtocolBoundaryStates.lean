@@ -75,7 +75,7 @@ theorem exists_index_of_isTrueVertex_levelGuide {j : ℕ} {done : Set (ℤ × �
     constructor
     · refine Int.le_floor.2 ?_
       rw [le_div_iff₀ hn, Int.cast_sub, Int.cast_one]
-      nlinarith
+      linarith
     · refine Int.floor_le_iff.2 ?_
       rw [div_lt_iff₀ hn]
       nlinarith

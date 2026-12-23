@@ -557,8 +557,8 @@ theorem coherentBondModel_rb
     (hrb : Disjoint red blue) (hrc : Disjoint red complement) (hbc : Disjoint blue complement)
     (hcover : red ∪ blue ∪ complement = Finset.univ) :
     coherentBondModel hRed hBlue hCompl hd hpos hrb hrc hbc hcover coarseEdgeRB =
-      bondModelOf red blue complement coarseEdgeRB := by
-  rw [coherentBondModel, dite_eq_left rfl]
+      bondModelOf red blue complement coarseEdgeRB :=
+  dite_eq_left rfl
 
 theorem coherentBondModel_rc
     (hRed : RegionBlockedTensorInjective (G := G) A red)
@@ -568,8 +568,8 @@ theorem coherentBondModel_rc
     (hrb : Disjoint red blue) (hrc : Disjoint red complement) (hbc : Disjoint blue complement)
     (hcover : red ∪ blue ∪ complement = Finset.univ) :
     coherentBondModel hRed hBlue hCompl hd hpos hrb hrc hbc hcover coarseEdgeRC =
-      bondModelOf red blue complement coarseEdgeRC := by
-  rw [coherentBondModel, dite_eq_right (by decide), dite_eq_left rfl]
+      bondModelOf red blue complement coarseEdgeRC :=
+  (dite_eq_right (by decide)).trans (dite_eq_left rfl)
 
 theorem coherentBondModel_bc
     (hRed : RegionBlockedTensorInjective (G := G) A red)
@@ -579,8 +579,8 @@ theorem coherentBondModel_bc
     (hrb : Disjoint red blue) (hrc : Disjoint red complement) (hbc : Disjoint blue complement)
     (hcover : red ∪ blue ∪ complement = Finset.univ) :
     coherentBondModel hRed hBlue hCompl hd hpos hrb hrc hbc hcover coarseEdgeBC =
-      bondModelOf red blue complement coarseEdgeBC := by
-  rw [coherentBondModel, dite_eq_right (by decide), dite_eq_right (by decide), dite_eq_left rfl]
+      bondModelOf red blue complement coarseEdgeBC :=
+  (dite_eq_right (by decide)).trans ((dite_eq_right (by decide)).trans (dite_eq_left rfl))
 
 /-! ### The six factoring fields
 

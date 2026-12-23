@@ -111,7 +111,7 @@ theorem areaLawBound_le {ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hC₁ : 1 ≤ C₁) (
   have hceil : 3 * Real.log q * (⌈b⌉₊ : ℝ) ≤
       2 * (ξ' * Real.log C₁ * Real.log q + Entropy.tailEntropyRemainder ξ' q) + 3 * Real.log q := by
     have := (Nat.ceil_lt_add_one hb0).le
-    rw [← hb]; nlinarith
+    rw [← hb]; nlinarith only [hlog, this]
   have hrhs : 0 ≤
       2 * (ξ' * Real.log C₁ * Real.log q + Entropy.tailEntropyRemainder ξ' q) + 3 * Real.log q :=
     (mul_nonneg (mul_nonneg (by norm_num) hlog.le) hd).trans hceil
@@ -173,7 +173,7 @@ theorem regionEntropy_prefix_le_of_factorization (h : ChainInteraction L q R)
             2 / 3 * (ξ' * Real.log C₁ * Real.log q + Entropy.tailEntropyRemainder ξ' q) by
         field_simp] at this
     have hl' : (2 * l : ℝ) ≤ l₀ := by exact_mod_cast hl
-    nlinarith
+    nlinarith only [hlog, hb', hl']
   refine regionEntropy_prefix_le_of_windowClaim_of_le (by omega) hΩ hξ' hC₁' hC l₀
     (le_max_left _ _) (fun i l ↦ windowEntropy Ω i l₀ l)
     (fun i k hik _ ↦ by

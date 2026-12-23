@@ -264,7 +264,7 @@ theorem eventually_statesDependentAt_iff_classWeights
     rw [sum_map_pow_weightProduct, sum_map_pow_weightProduct, sum_map_pow_map_pow,
       sum_map_pow_map_pow, sum_map_pow_map_pow, sum_map_pow_map_pow]
     set N := Nat.lcm (per i) (per j) * k with hNdef
-    have hNge : N₀ + N₁ + 1 ≤ N := by nlinarith
+    have hNge : N₀ + N₁ + 1 ≤ N := by nlinarith only [hL, hk, hNdef]
     have hNpos : 0 < N := by omega
     have hdi : per i ∣ N := (Nat.dvd_lcm_left _ _).trans (dvd_mul_right _ _)
     have hdj : per j ∣ N := (Nat.dvd_lcm_right _ _).trans (dvd_mul_right _ _)

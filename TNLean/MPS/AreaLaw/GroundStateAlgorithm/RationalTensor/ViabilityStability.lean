@@ -292,7 +292,7 @@ theorem isViable_half_of_approximating_trimmed_leftFamily
     have hdenom : 0 < 1152 * (Real.sqrt (m : ℝ) + 1) := by positivity
     have h := (le_div_iff₀ hdenom).mp hmesh
     apply (div_le_iff₀ (by norm_num : (0 : ℝ) < 37 / 48)).mpr
-    nlinarith [Real.sqrt_nonneg (m : ℝ)]
+    linarith [Real.sqrt_nonneg (m : ℝ)]
   have hviable := isViable_of_approximating_leftFamily (δ := 5 / 12) hΓ hθ
     (by norm_num : (0 : ℝ) < 37 / 48)
     (lt_of_le_of_lt hbudget (by norm_num)) S T hcover W hW u hcols hnorm

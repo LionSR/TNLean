@@ -101,8 +101,8 @@ theorem exists_one_sub_norm_inner_chainPosState_le_varying_reference (D : ℕ) :
   have htriv : 1 - ‖⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ‖ ≤ 1 := by
     linarith only [norm_nonneg ⟪Ω, (‖v‖ : ℂ)⁻¹ • v⟫_ℂ]
   rcases le_or_gt (M * Real.sqrt δ) 1 with hy | hy
-  · have hs : Real.sqrt δ ≤ 1 := by nlinarith [Real.sqrt_nonneg δ]
-    have hδs : δ ≤ Real.sqrt δ := by nlinarith [Real.sq_sqrt hδ, Real.sqrt_nonneg δ]
+  · have hs : Real.sqrt δ ≤ 1 := by nlinarith only [hM, hy]
+    have hδs : δ ≤ Real.sqrt δ := by nlinarith only [hs, Real.sq_sqrt hδ, Real.sqrt_nonneg δ]
     have ho : ‖⟪Ω, v⟫_ℂ - 1‖ ≤ Co * (M * Real.sqrt δ) *
         Real.exp (Co * (M * Real.sqrt δ)) := by
       have hi : ⟪Ω, v⟫_ℂ = Matrix.trace (List.ofFn fun j => transferMatrix
@@ -134,9 +134,9 @@ theorem exists_one_sub_norm_inner_chainPosState_le_varying_reference (D : ℕ) :
             gcongr; exact le_mul_of_one_le_left (Real.sqrt_nonneg _) hM
         _ ≤ _ := le_mul_of_one_le_right (by positivity) hexp
     dsimp only [C]
-    nlinarith
+    nlinarith only [hδ, hδs, herr, ho', hn']
   · have hbound : 1 ≤ (C * Real.exp C + 1) * (M * Real.sqrt δ) := by
-      nlinarith [mul_nonneg hC.le (Real.exp_pos C).le]
+      nlinarith only [hy, mul_nonneg hC.le (Real.exp_pos C).le]
     exact htriv.trans hbound
 
 /-- Uniform exponential ordered mixing towards site-dependent density reset maps gives
@@ -184,7 +184,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_eventually_of_varying_refe
         _ ≤ Kn * (K * Real.exp (-(r * N))) := mul_le_mul_of_nonneg_left ht hKn
         _ ≤ L * Real.exp (-(r * N)) := by
             dsimp only [L]
-            nlinarith [Real.exp_pos (-(r * N))]
+            linarith only [Real.exp_pos (-(r * N))]
         _ ≤ 1 / 2 := hsmall
     intro hz
     norm_num [hz] at hb
@@ -413,7 +413,7 @@ theorem exists_isPreparedInDepth_le_log_eventually_of_rectangular_mixing
         _ ≤ Kn * (K' * Real.exp (-(r * N))) := mul_le_mul_of_nonneg_left (hwhole N) hKn
         _ ≤ L * Real.exp (-(r * N)) := by
             dsimp only [L]
-            nlinarith [Real.exp_pos (-(r * N))]
+            linarith only [Real.exp_pos (-(r * N))]
         _ ≤ 1 / 2 := hsmall
     intro hz
     norm_num [hz] at hb

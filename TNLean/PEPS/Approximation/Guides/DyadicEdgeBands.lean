@@ -331,7 +331,7 @@ theorem edgeMarkDist_le_of_mem_closedEdgeBand {n : ℝ} {e : SquareEdge} {α β 
   have hd : |e.nor n y| ≤ min (e.par y) (n - e.par y) := by
     have : bandWidth n (e.par y) = min (e.par y) (n - e.par y) / 1000 := rfl
     have hm : 0 ≤ min (e.par y) (n - e.par y) := le_min y1 (by linarith)
-    rw [abs_le]; constructor <;> nlinarith
+    rw [abs_le]; constructor <;> linarith
   unfold edgeMarkDist
   rw [dist_point_zero, dist_point_end]
   rcases min_choice (e.par y) (n - e.par y) with hm | hm <;> rw [hm] at hd ⊢

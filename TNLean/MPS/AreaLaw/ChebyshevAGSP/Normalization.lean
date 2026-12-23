@@ -87,7 +87,9 @@ private theorem aklv_normalization_bond_data {L q a s : ℕ}
     change v ∈ interval L (p i).1 (p i).2 at hvi
     change v ∈ interval L (p j).1 (p j).2 at hvj
     rw [mem_interval] at hvi hvj
-    fin_cases i <;> fin_cases j <;> simp_all [p, aklvNormalizationEndpoints] <;> omega
+    fin_cases i <;> fin_cases j <;> first
+      | exact absurd rfl hij
+      | (dsimp [p, aklvNormalizationEndpoints] at hvi hvj; omega)
   have hA (j : Fin 3) :
       ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (A j) (R j) := by
     exact ManyBody.BondInteraction.isSupportedOn_sum_internal_bonds L q (p j).1 (p j).2 Φ
@@ -114,7 +116,7 @@ private theorem aklv_normalization_bond_data {L q a s : ℕ}
   apply Finset.sum_congr rfl
   intro i _
   have hi := i.isLt
-  split_ifs <;> simp_all <;> omega
+  split_ifs <;> first | (exfalso; omega) | simp only [add_zero, zero_add]
 
 open Classical in
 /-- The original three disjoint bulk minima and a normalized ground vector of the
@@ -254,7 +256,8 @@ theorem aklv_normalization_le_two_block_regions {L q a s : ℕ}
     have hi' := (Finset.mem_filter.mp hi).2
     apply Finset.mem_filter.mpr
     refine ⟨Finset.mem_univ i, ?_⟩
-    fin_cases j <;> simp_all [aklvNormalizationEndpoints] <;> omega
+    clear he
+    fin_cases j <;> dsimp [aklvNormalizationEndpoints] at hi' ⊢ <;> omega
   · intro i _ _
     exact h0 i
 
@@ -276,8 +279,8 @@ theorem aklv_normalization_le_reference_regions {L q a s : ℕ}
     have hi' := (Finset.mem_filter.mp hi).2
     apply Finset.mem_filter.mpr
     refine ⟨Finset.mem_univ i, ?_⟩
-    fin_cases j <;> simp_all [aklvNormalizationEndpoints]
-    omega
+    clear he
+    fin_cases j <;> dsimp [aklvNormalizationEndpoints] at hi' ⊢ <;> omega
   · intro i _ _
     exact h0 i
 
@@ -318,7 +321,7 @@ theorem exists_aklv_normalized_cut_residual {L q a s l r : ℕ} (hq : 0 < q)
   intro η t hη ht B
   obtain ⟨hB, hcenter, hres⟩ :=
     ManyBody.BondInteraction.norm_twoBlockTruncatedHamiltonian_low_le hlr hrL
-    Φ h0 h1 e (E0 + η) t (by linarith) (by linarith) (hcut e he)
+    Φ h0 h1 e (E0 + η) t (by linarith only [hE0, hη]) (by linarith only [hE6, ht]) (hcut e he)
   refine ⟨hB, hcenter, ?_⟩
   intro T G
   have hresT := hres T
@@ -332,7 +335,7 @@ theorem exists_aklv_normalized_cut_residual {L q a s l r : ℕ} (hq : 0 < q)
     64 * Real.exp (-(t - (E0 + η)) / 8) ≤
         64 * Real.exp (3 / 4 + (-(t - η) / 8)) := by
       gcongr
-      linarith
+      linarith only [hE6]
     _ = (64 * Real.exp (3 / 4)) * Real.exp (-(t - η) / 8) := by
       rw [Real.exp_add]
       ring
@@ -456,23 +459,23 @@ theorem exists_aklv_favorable_scalar_parameters :
   have hspos : 0 < s := by omega
   have hb : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).mpr hg1)
   have hlogq : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast (show 1 ≤ q by omega))
-  have hu : 1 + log (1 / g) ≤ u := by dsimp only [u]; linarith
+  have hu : 1 + log (1 / g) ≤ u := by dsimp only [u]; linarith only [hlogq]
   have hsb : log (1 / g) ≤ (s : ℝ) := by
     calc
-      log (1 / g) ≤ u ^ 2 := by nlinarith only [hu, hb, sq_nonneg (u - 1)]
+      log (1 / g) ≤ u ^ 2 := by linarith only [hu, hb, sq_nonneg (u - 1)]
       _ ≤ A * u ^ 2 / g := (le_div_iff₀ hg).mpr
-        (by nlinarith only [mul_le_mul_of_nonneg_right (hg1.trans hA) (sq_nonneg u)])
+        (by linarith only [mul_le_mul_of_nonneg_right (hg1.trans hA) (sq_nonneg u), hA, hg1])
       _ ≤ (s : ℝ) := hsLower
-  have hR : 0 < R := by dsimp only [R, t0]; linarith
-  have hRup : R ≤ 2081 * (s : ℝ) := by dsimp only [R, t0]; linarith
+  have hR : 0 < R := by dsimp only [R, t0]; linarith only [hA21, hsA, hb]
+  have hRup : R ≤ 2081 * (s : ℝ) := by dsimp only [R, t0]; linarith only [hA21, hsA, hsb]
   have hsquare : 1 ≤ s ^ 2 := one_le_pow₀ (by omega : 1 ≤ s)
   have hbaseAux : 2 ≤ q * s ^ 2 := by
-    nlinarith only [Nat.mul_le_mul_left q hsquare, hq]
+    linarith only [Nat.mul_le_mul_left q hsquare, hq, hsquare]
   have hbase : q * (s ^ 2 + 1) ≤ (q * s ^ 2) ^ 2 := by
     calc
-      _ ≤ 2 * (q * s ^ 2) := by nlinarith only [Nat.mul_le_mul_left q hsquare]
+      _ ≤ 2 * (q * s ^ 2) := by linarith only [Nat.mul_le_mul_left q hsquare, hsquare]
       _ ≤ (q * s ^ 2) ^ 2 := by
-        nlinarith only [Nat.mul_le_mul_left (q * s ^ 2) hbaseAux]
+        linarith only [Nat.mul_le_mul_left (q * s ^ 2) hbaseAux, hbaseAux]
   have hD : D ≤ Daux ^ 9 := by
     calc
       D ≤ ((q * s ^ 2) ^ 2) ^ (32 * (2 * s + 1)) := Nat.pow_le_pow_left hbase _
@@ -495,10 +498,10 @@ theorem exists_aklv_favorable_scalar_parameters :
     apply mul_le_mul_of_nonneg_left (exp_le_exp.mpr ?_) (by norm_num)
     apply neg_le_neg_iff.mpr
     apply mul_le_mul_of_nonneg_left (sqrt_le_sqrt ?_) (by positivity)
-    exact div_le_div_of_nonneg_right (by linarith) hR.le
+    exact div_le_div_of_nonneg_right (by linarith only [hg]) hR.le
   have htradeAux : (Daux : ℝ) ^ 12 * deltaAux ≤ 1 / 100000 := by
     apply htrade R hR
-    nlinarith only [hRup]
+    linarith only [hRup]
   have hfinal : (D : ℝ) * delta ≤ 1 / 100000 :=
     (mul_le_mul hDpow hdeltaLe hdelta.le (by positivity)).trans htradeAux
   have hlogD : log (D : ℝ) ≤ 9 * log (Daux : ℝ) := by
@@ -601,7 +604,7 @@ private theorem aklv_clipped_hamiltonian_formula {L q a s : ℕ}
       ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro i _
-    split_ifs <;> simp_all <;> omega
+    split_ifs <;> first | (exfalso; omega) | simp only [add_zero, zero_add]
   change (∑ j, ((if j ∈ (Finset.univ : Finset (Fin 2)).image
       (fun j ↦ (⟨2 * j.val, by omega⟩ : Fin 3)) then F j else C j) -
       (e j : ℂ) • 1)) + _ = _
@@ -717,7 +720,7 @@ theorem aklv_clipped_hamiltonian_posSemidef_norm_le {L q a s : ℕ}
       _ ≤ (2 * t + s) • 1 := by
         apply smul_le_smul_of_nonneg_right _ zero_le_one
         have hcast : ((s - 2 : ℕ) : ℝ) ≤ s := by exact_mod_cast Nat.sub_le s 2
-        linarith
+        linarith only [he1, hcast]
   exact ⟨hB0, (CStarAlgebra.norm_le_iff_le_algebraMap B (by positivity) hB0.nonneg).mpr
     (by simpa only [Algebra.algebraMap_eq_smul_one] using hBcap)⟩
 

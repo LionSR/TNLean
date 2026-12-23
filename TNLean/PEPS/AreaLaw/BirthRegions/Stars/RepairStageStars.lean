@@ -176,7 +176,7 @@ theorem RepairMetricHypotheses.isIsolatedStar_succ (ha₀ : a₀ ≤ 1 / 4) (j :
   have hS := h.scale_pos j p
   have hdS := h.halfSide_le j p
   have hr : 0 < a₀ * D.scale p := mul_pos h.pos hS
-  have h6 : 6 * d ≤ a₀ * D.scale p := by nlinarith
+  have h6 : 6 * d ≤ a₀ * D.scale p := by linarith
   obtain ⟨σ, hcl, hint, hcol, hsub⟩ := (hstar p).exists_model hr
   have hσ : σR p = σ := funext fun s ↦
     repairCurrentSectorAssignment_eq (by positivity) h6 hcl hsub s
@@ -190,7 +190,7 @@ theorem RepairMetricHypotheses.isIsolatedStar_succ (ha₀ : a₀ ≤ 1 / 4) (j :
       rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hd.le]
       exact mul_le_of_le_one_right hd.le (norm_repairChildOffset_le e)
     linarith [dist_triangle x (v + d • repairChildOffset e) v]
-  refine isIsolatedStar_repairChild (by nlinarith) hcl hint hcol (𝔇 (j + 1)).current
+  refine isIsolatedStar_repairChild (by linarith) hcl hint hcol (𝔇 (j + 1)).current
     (𝔇 (j + 1)).color (fun i ↦ (Sum.inl i : (𝔇 (j + 1)).regionIndex))
     (fun H ↦ (Sum.inr (⟨j + 1, rfl⟩, ⟨⟨p, hp⟩, H⟩) : (𝔇 (j + 1)).regionIndex))
     Sum.inl_injective ?_ (fun i H ↦ Sum.inl_ne_inr) e ?_ ?_ ?_ ?_
@@ -256,7 +256,7 @@ theorem RepairMetricHypotheses.contact_subset_marks (j : ℕ)
   have hS := h.scale_pos j p
   have hdS := h.halfSide_le j p
   have hr : 0 < a₀ * D.scale p := mul_pos h.pos hS
-  have h6 : 6 * d ≤ a₀ * D.scale p := by nlinarith [h.le_one]
+  have h6 : 6 * d ≤ a₀ * D.scale p := by linarith [h.le_one]
   obtain ⟨σ, hcl, -, hcolσ, hsub⟩ := (hstar p).exists_model hr
   have hσ : σR p = σ := funext fun s ↦
     repairCurrentSectorAssignment_eq (by positivity) h6 hcl hsub s

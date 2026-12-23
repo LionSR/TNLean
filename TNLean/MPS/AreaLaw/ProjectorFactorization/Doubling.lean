@@ -82,7 +82,7 @@ theorem sum_exp_le {ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hC₁ : 1 < 2 * C₁) {l�
         _ ≤ _ := Real.exp_le_exp.mpr ht
     have : r * Real.exp (l₁ / ξ') = 1 := by
       rw [← Real.exp_add]; simp
-    nlinarith
+    nlinarith only [hr0, hexp, this]
   have hr1 : r < 1 := by nlinarith
   have hterm : ∀ n ∈ range N, Real.exp (-(2 ^ n * l₁ / ξ')) ≤ r * r ^ n := by
     intro n _
@@ -110,7 +110,7 @@ theorem sum_exp_le {ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hC₁ : 1 < 2 * C₁) {l�
   have hkey : C₁ * (r / (1 - r)) * (2 * Real.log x) ≤ 1 := by
     have : C₁ * (r / (1 - r)) * (2 * Real.log x) = r * (x * Real.log x) / (1 - r) := by
       simp only [x]; field_simp
-    rw [this, div_le_one h1r]; nlinarith
+    rw [this, div_le_one h1r]; nlinarith only [hr0, hrx, hxl]
   have hξ₀ : 1 / doublingStartLength ξ' C₁ = 1 / (2 * Real.log x) / ξ' := by
     change 1 / (2 * ξ' * Real.log x) = _; field_simp
   rw [hξ₀]
@@ -230,7 +230,7 @@ theorem lt_of_doubling {S : ℕ → ℝ} {l₀ ξ' C₁ C₂ D : ℝ} (hξ' : 0 
     have hC0 : 0 < C₁ := by linarith
     have : Real.log C₁ < Real.log (2 * C₁) := Real.log_lt_log hC0 (by linarith)
     rw [div_lt_div_iff₀ hξ₀ (by positivity)]
-    simp only [ξ₀, doublingStartLength]; nlinarith
+    simp only [ξ₀, doublingStartLength]; nlinarith only [hξ', this]
   have hneg : Real.log D - M / (2 * ξ') + (2 + Real.log C₁ + C₂) / ξ₀ < 0 := by
     have e1 : (2 + Real.log C₁ + C₂) / ξ₀ = (2 + C₂) / ξ₀ + Real.log C₁ / ξ₀ := by
       ring
@@ -241,6 +241,6 @@ theorem lt_of_doubling {S : ℕ → ℝ} {l₀ ξ' C₁ C₂ D : ℝ} (hξ' : 0 
       gcongr
     linarith
   have hpos' : (0 : ℝ) < ((2 ^ M * l₁ : ℕ) : ℝ) := by push_cast; positivity
-  nlinarith
+  nlinarith only [hS, h0, hneg, hpos']
 
 end TNLean.MPS.AreaLaw.Hastings

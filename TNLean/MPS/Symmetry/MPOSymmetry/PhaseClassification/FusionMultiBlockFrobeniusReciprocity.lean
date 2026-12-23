@@ -37,6 +37,9 @@ open MPOTensor
 open scoped BigOperators Matrix
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
   `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
 
@@ -483,7 +486,9 @@ private theorem pairC_rank_eq (hN : IsFusionRing Nf e dual)
         _ = (∑ n, L a b w x ⟨z, i, j⟩ ⟨d, n, η⟩ * multiBlockPairC hN hMe L d x w n k₀) *
               (∑ w₂, ∑ n₀, ∑ k₂, multiBlockPairB hN hMe K d x w₂ k₂ n₀ *
                 multiBlockPairC hN hMe L d x w₂ n₀ k₂) := by
-            simp_rw [coassoc_integral_right_cancel hN hMe hLK hKL hPent a b d x w _ z i j k₀ η]
+            refine (Finset.sum_congr rfl fun w₂ _ ↦ Finset.sum_congr rfl fun n₀ _ ↦
+              Finset.sum_congr rfl fun k₂ _ ↦ congrArg _ (coassoc_integral_right_cancel
+                hN hMe hLK hKL hPent a b d x w w₂ z i j k₀ η n₀ k₂)).trans ?_
             simp only [Finset.mul_sum]
             exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
               Finset.sum_congr rfl fun _ _ ↦ by ring

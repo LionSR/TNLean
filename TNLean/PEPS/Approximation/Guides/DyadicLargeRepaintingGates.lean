@@ -528,7 +528,7 @@ theorem exists_pointTreatment (party : ℕ × ℕ × ℕ → ι) (ph : ι) (M : 
       have := dist_triangle y h (c + o)
       have := mem_closedBall.1 (hH h hh)
       have := mem_closedBall.1 hy
-      exact mem_closedBall.2 (by nlinarith)
+      exact mem_closedBall.2 (by linarith)
   obtain ⟨G, hG, hold, hnew, hholes, hR, hmesh, hcard, hcov⟩ :=
     exists_largeRepaintingStep_of_cover party ph M j' done r s h₁ h₂ (c := c + o)
       (ρ := (1 + 2 * ε₀) * t) (u := ν * t) (by positivity) (by positivity) hK H (by positivity)

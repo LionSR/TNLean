@@ -54,6 +54,40 @@ private theorem supplied_gate_gauges_of_eq_virtualSandwich
   exact ⟨(source_rank_virtual_unitary_sandwich U z).1,
     (source_rank_virtual_unitary_sandwich U z).2, x, y, hu, hv⟩
 
+/-- Consecutive casts of the two row indices combine into one cast. -/
+theorem reindex_finCongr_finCongr_row {β : Type*} {a a' a'' b b' b'' : ℕ}
+    (h₁ : a = a') (h₂ : a' = a'') (k₁ : b = b') (k₂ : b' = b'') (h : a = a'') (k : b = b'')
+    (M : Matrix (Fin a × Fin b) β ℂ) :
+    Matrix.reindex (Equiv.prodCongr (finCongr h₂) (finCongr k₂)) (Equiv.refl _)
+      (Matrix.reindex (Equiv.prodCongr (finCongr h₁) (finCongr k₁)) (Equiv.refl _) M) =
+      Matrix.reindex (Equiv.prodCongr (finCongr h) (finCongr k)) (Equiv.refl _) M := by
+  subst h₁ h₂ k₁ k₂
+  rfl
+
+/-- Consecutive casts of the two column indices combine into one cast. -/
+theorem reindex_finCongr_finCongr_col {β : Type*} {a a' a'' b b' b'' : ℕ}
+    (h₁ : a = a') (h₂ : a' = a'') (k₁ : b = b') (k₂ : b' = b'') (h : a = a'') (k : b = b'')
+    (M : Matrix β (Fin a × Fin b) ℂ) :
+    Matrix.reindex (Equiv.refl _) (Equiv.prodCongr (finCongr h₂) (finCongr k₂))
+      (Matrix.reindex (Equiv.refl _) (Equiv.prodCongr (finCongr h₁) (finCongr k₁)) M) =
+      Matrix.reindex (Equiv.refl _) (Equiv.prodCongr (finCongr h) (finCongr k)) M := by
+  subst h₁ h₂ k₁ k₂
+  rfl
+
+private theorem reindex_finCongr_finCongr_row_self {β : Type*} {a a' b b' : ℕ}
+    (h₁ : a = a') (h₂ : a' = a) (k₁ : b = b') (k₂ : b' = b) (M : Matrix (Fin a × Fin b) β ℂ) :
+    Matrix.reindex (Equiv.prodCongr (finCongr h₂) (finCongr k₂)) (Equiv.refl _)
+      (Matrix.reindex (Equiv.prodCongr (finCongr h₁) (finCongr k₁)) (Equiv.refl _) M) = M := by
+  subst h₁ k₁
+  rfl
+
+private theorem reindex_finCongr_finCongr_col_self {β : Type*} {a a' b b' : ℕ}
+    (h₁ : a = a') (h₂ : a' = a) (k₁ : b = b') (k₂ : b' = b) (M : Matrix β (Fin a × Fin b) ℂ) :
+    Matrix.reindex (Equiv.refl _) (Equiv.prodCongr (finCongr h₂) (finCongr k₂))
+      (Matrix.reindex (Equiv.refl _) (Equiv.prodCongr (finCongr h₁) (finCongr k₁)) M) = M := by
+  subst h₁ k₁
+  rfl
+
 /-- Equality on even periodic chains expresses the signed target as an actual
 unitary virtual sandwich of the original tensor, without blocking. Source:
 CPSV17, the comparison in `PropChiral`, lines 1237–1252. -/
@@ -138,39 +172,32 @@ theorem IsMPUCanonicalFormII.exists_supplied_source_gate_unitary_gauges_of_mpo_e
   have hcancelU : Matrix.reindex (Equiv.prodCongr el er) (Equiv.refl _)
       (SourceFactors.sourceU (η • V) (T.smul η hη0)) = SourceFactors.sourceU V T := by
     rw [SourceFactors.sourceU_smul, hηsq, one_smul]
-    let E := Matrix.reindexLinearEquiv ℂ ℂ (Equiv.prodCongr el er)
-      (Equiv.refl (α × α))
-    change E (E.symm (SourceFactors.sourceU V T)) = _
-    exact E.apply_symm_apply _
+    exact reindex_finCongr_finCongr_row_self _ _ _ _ _
   have hcancelV : Matrix.reindex (Equiv.refl _) (Equiv.prodCongr er el)
       (SourceFactors.sourceV (η • V) (T.smul η hη0)) = SourceFactors.sourceV V T := by
     rw [SourceFactors.sourceV_smul]
-    let E := Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl (α × α))
-      (Equiv.prodCongr er el)
-    change E (E.symm (SourceFactors.sourceV V T)) = _
-    exact E.apply_symm_apply _
+    exact reindex_finCongr_finCongr_col_self _ _ _ _ _
   have hrows : Matrix.reindex (Equiv.prodCongr el er) (Equiv.refl _)
       (Matrix.reindex (Equiv.prodCongr (finCongr hlP.symm) (finCongr hrP.symm))
         (Equiv.refl _) (SourceFactors.sourceU U S)) =
       Matrix.reindex (Equiv.prodCongr (finCongr hl.symm) (finCongr hr.symm))
-        (Equiv.refl _) (SourceFactors.sourceU U S) := by
-    ext ⟨l, r⟩ ij
-    rfl
+        (Equiv.refl _) (SourceFactors.sourceU U S) :=
+    reindex_finCongr_finCongr_row _ _ _ _ _ _ _
   have hcols : Matrix.reindex (Equiv.refl _) (Equiv.prodCongr er el)
       (Matrix.reindex (Equiv.refl _)
         (Equiv.prodCongr (finCongr hrP.symm) (finCongr hlP.symm))
         (SourceFactors.sourceV U S)) =
       Matrix.reindex (Equiv.refl _)
         (Equiv.prodCongr (finCongr hr.symm) (finCongr hl.symm))
-        (SourceFactors.sourceV U S) := by
-    ext ij ⟨r, l⟩
-    rfl
+        (SourceFactors.sourceV U S) :=
+    reindex_finCongr_finCongr_col _ _ _ _ _ _ _
   refine ⟨hr, hl, x', y', ?_, ?_⟩
   · have h := congrArg (Matrix.reindex (Equiv.prodCongr el er) (Equiv.refl _)) hu
     rw [hcancelU, Matrix.reindex_kronecker_mul, hrows] at h
     exact h
   · have h := congrArg (Matrix.reindex (Equiv.refl _) (Equiv.prodCongr er el)) hv
     rw [hcancelV, Matrix.reindex_mul_kronecker, hcols] at h
-    simpa only [x', y', Matrix.star_eq_conjTranspose, Matrix.conjTranspose_reindex] using h
+    simpa -implicitDefEqProofs only [x', y', Matrix.star_eq_conjTranspose,
+      Matrix.conjTranspose_reindex] using h
 
 end MPOTensor

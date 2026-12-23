@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOWeights
 import TNLean.MPS.Operator.Boundary.BoundaryClosedness
 
@@ -76,20 +77,26 @@ theorem mixedEndpointMPOLetter_action
         mixedEndpointLetter A₀ A₁ r s * mixedEndpointAnalysis (V₀ μ) (V₁ μ))
           (α, i) (β, j) := by
   classical
-  cases r <;> cases s <;> cases i <;> cases j <;> cases α <;> cases β <;>
-    simp only [Fintype.sum_sum_type, mixedEndpointMPOLetter, mixedEndpointLetter,
-      mixedEndpointSynthesis, mixedEndpointAnalysis, Matrix.fromBlocks_apply₁₁,
-      Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
-      Matrix.mul_apply, Matrix.single_apply, ite_and, mul_ite, ite_mul,
-      Finset.sum_mul, Matrix.zero_apply, zero_mul, mul_zero, Finset.sum_const_zero,
-      zero_add, add_zero, Sum.inl.injEq, Sum.inr.injEq, Sum.inl_ne_inr,
-      Sum.inr_ne_inl, and_false, false_and, ite_false, ite_true,
-      Finset.sum_ite_eq, Finset.sum_ite_eq', Finset.sum_ite_irrel,
-      Finset.mem_univ, mul_one]
-  · simpa [Matrix.mul_apply, Finset.sum_mul] using
-      endpoint_action_entry T₀ A₀ V₀ W₀ h₀ _ _ _ _ _ _
-  · simpa [Matrix.mul_apply, Finset.sum_mul] using
-      endpoint_action_entry T₁ A₁ V₁ W₁ h₁ _ _ _ _ _ _
+  have hW (μ) : mixedEndpointSynthesis (W₀ μ) (W₁ μ) =
+      mixedEndpointFusionSynthesis (W₀ μ) (W₁ μ) := by
+    ext ⟨α | α, i | i⟩ (r | r) <;> rfl
+  have hV (μ) : mixedEndpointAnalysis (V₀ μ) (V₁ μ) =
+      mixedEndpointFusionAnalysis (V₀ μ) (V₁ μ) := by
+    ext (r | r) ⟨α | α, i | i⟩ <;> rfl
+  simp only [hW, hV]
+  rcases r with r | r <;> rcases s with s | s <;>
+    simp only [sum_mixedEndpointMPOLetter_inl_inl_mul, sum_mixedEndpointMPOLetter_inl_inr_mul,
+      sum_mixedEndpointMPOLetter_inr_inl_mul, sum_mixedEndpointMPOLetter_inr_inr_mul,
+      mixedEndpointMPOLetter_inl_inl, mixedEndpointMPOLetter_inl_inr,
+      mixedEndpointMPOLetter_inr_inl, mixedEndpointMPOLetter_inr_inr, mixedEndpointLetter,
+      single_inl_inr, single_inr_inl, mixedEndpointFusion_fromBlocks_sandwich_apply] <;>
+    rcases α with α | α <;> rcases i with i | i <;> rcases β with β | β <;>
+    rcases j with j | j <;>
+    simp only [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+      Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.mul_zero, Matrix.zero_mul, zero_mul,
+      mul_zero, Finset.sum_const_zero, Matrix.of_apply, sum_sum_mul_single_apply,
+      mul_single_one_mul_apply, endpoint_action_entry T₀ A₀ V₀ W₀ h₀,
+      endpoint_action_entry T₁ A₁ V₁ W₁ h₁]
 
 /-- Exact reconstruction in the standard coordinates of the unweighted
 mixed tensor. Source: GLM23, `Agammasym`, before right multiplication by

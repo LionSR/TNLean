@@ -227,11 +227,11 @@ theorem HasGaussianIntegerDenominator.height_of_norm_le {M R : ℕ} {z : ℂ}
   · change z.re = (((a.re : ℚ) / M : ℚ) : ℝ)
     rw [Rat.cast_div, Rat.cast_intCast, Rat.cast_natCast]
     apply (eq_div_iff hMreal).mpr
-    nlinarith only [hre]
+    linarith only [hre]
   · change z.im = (((a.im : ℚ) / M : ℚ) : ℝ)
     rw [Rat.cast_div, Rat.cast_intCast, Rat.cast_natCast]
     apply (eq_div_iff hMreal).mpr
-    nlinarith only [him]
+    linarith only [him]
 
 /-- A real norm bound gives a coordinate-height bound with its natural ceiling. -/
 theorem HasGaussianIntegerDenominator.height_of_norm_le_real {M : ℕ} {R : ℝ} {z : ℂ}
@@ -316,7 +316,7 @@ theorem OBCChainTensor.exists_common_localEnergy_parameter_denominator
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
     have hA := OBCChainTensor.card_parameterIndex_le A
     have hB := OBCChainTensor.card_parameterIndex_le B
-    nlinarith only [hA, hB]
+    linarith only [hA, hB]
   refine ⟨M, hM, hbound.trans (Nat.pow_le_pow_right hH (Nat.mul_le_mul_left 2 hcard)),
     ?_, ?_, ?_, ?_, ?_⟩
   · simpa only [z, ↓reduceIte] using hclear (Sum.inl (0 : Fin 2))

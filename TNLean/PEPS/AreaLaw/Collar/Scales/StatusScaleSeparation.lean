@@ -44,7 +44,7 @@ theorem mul_ceil_rpow_le_floor_rpow {n c : ℕ} {kappa mu : ℝ} (hn : 1 ≤ n) 
   apply Nat.le_floor
   push_cast
   rw [show mu = kappa + (mu - kappa) by ring, Real.rpow_add (zero_lt_one.trans_le hnR)]
-  nlinarith [mul_le_mul_of_nonneg_left hratio (zero_le_one.trans hpow),
+  linarith [mul_le_mul_of_nonneg_left hratio (zero_le_one.trans hpow),
     mul_le_mul_of_nonneg_left hceil hc, mul_le_mul_of_nonneg_left hpow hc]
 
 /-- The explicit threshold of the status scale separation: `⌈Cr log² n⌉ ≤ n^κ` (which
@@ -118,7 +118,7 @@ theorem one_le_source_bandCount_of_threshold_le {ell mu : ℝ}
         mul_le_mul_of_nonneg_left (Nat.floor_le (Real.rpow_nonneg (Nat.cast_nonneg n) _))
           (by norm_num)
       _ ≤ (n : ℝ) ^ mu * (n : ℝ) ^ (1 - ell - mu) := by
-        nlinarith [mul_le_mul_of_nonneg_left hratio
+        linarith [mul_le_mul_of_nonneg_left hratio
           (Real.rpow_nonneg (Nat.cast_nonneg n) mu)]
       _ = (n : ℝ) ^ (1 - ell) := by rw [← Real.rpow_add hnpos, add_sub_cancel]
   exact Nat.div_pos hband (by omega)

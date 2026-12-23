@@ -338,9 +338,10 @@ theorem exists_uniform_jointMixedEndpoint_open_zero_gap
       conv_rhs => rw [← U.apply_symm_apply v]
       rw [U.inner_map_map]
       exact hpos.re_inner_nonneg_left _
+  have hPosZero : (jointEndpointNormalizedSum A₀ D₀ D₀ n).IsPositive := hPosSum fun _ ↦ 0
   have hNormCoreZero : ∀ v ∈ (LinearMap.ker (jointEndpointNormalizedSum A₀ D₀ D₀ n))ᗮ,
       δ₁ * ‖v‖ ≤ ‖jointEndpointNormalizedSum A₀ D₀ D₀ n v‖ :=
-    (hPosSum (fun _ ↦ 0)).forall_hasEigenvalue_iff_norm.mp hGapCoreZero
+    hPosZero.forall_hasEigenvalue_iff_norm.mp hGapCoreZero
   have hNormCoreEnlarged : ∀ v ∈ (LinearMap.ker (jointEndpointNormalizedSum A₀
       (fun x ↦ D₀ x + D₁ x) (fun x ↦ D₀ x + D₁ x) n))ᗮ,
       δ₁ * ‖v‖ ≤ ‖jointEndpointNormalizedSum A₀

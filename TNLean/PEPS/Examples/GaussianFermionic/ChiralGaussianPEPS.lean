@@ -253,17 +253,47 @@ private lemma chiralFiducial_sq_poly {lam s r : ℝ} (hs2 : s ^ 2 = lam - lam ^ 
       Matrix.fromBlocks (-1) 0 0 (-1) := by
     simp only [← Matrix.fromBlocks_one, Matrix.fromBlocks_neg, neg_zero]
   rw [sq, Matrix.fromBlocks_multiply, hneg1]
-  congr 1 <;> (ext i j; fin_cases i <;> fin_cases j <;>
-    (simp only [X, Y, Z, Matrix.add_apply, Matrix.mul_apply, Matrix.neg_apply,
-       Matrix.transpose_apply, Matrix.one_apply, Matrix.zero_apply, Fin.sum_univ_two,
-       Fin.sum_univ_four];
-     dsimp;
-     (try simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-       Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons, Fin.isValue])))
-  all_goals ring_nf
-  all_goals (try simp only [hs2])
-  all_goals (try simp only [hr2])
-  all_goals ring
+  congr 1 <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+    simp only [X, Y, Z, Matrix.add_apply, Matrix.mul_apply, Matrix.neg_apply,
+      Matrix.transpose_apply, Matrix.one_apply, Matrix.zero_apply, Fin.sum_univ_two,
+      Fin.sum_univ_four, Matrix.of_apply, Matrix.cons_val, Fin.zero_eta, Fin.mk_one,
+      Fin.reduceFinMk, Fin.reduceEq, ite_true, ite_false]
+  · linear_combination (-s^2) * hr2 + (-4) * hs2
+  · ring
+  · ring
+  · linear_combination (-s^2) * hr2 + (-4) * hs2
+  · linear_combination (-lam * s / 2) * hr2
+  · linear_combination (-lam * s / 2) * hr2
+  · ring
+  · ring
+  · linear_combination (-lam * s / 2) * hr2
+  · linear_combination (lam * s / 2) * hr2
+  · ring
+  · ring
+  · linear_combination (-lam * s / 2) * hr2
+  · linear_combination (-lam * s / 2) * hr2
+  · linear_combination (-lam * s / 2) * hr2
+  · linear_combination (lam * s / 2) * hr2
+  · ring
+  · ring
+  · ring
+  · ring
+  · linear_combination (-lam^2 / 2) * hr2 + (-2) * hs2
+  · ring
+  · linear_combination (-r) * hs2
+  · linear_combination (r) * hs2
+  · ring
+  · linear_combination (-lam^2 / 2) * hr2 + (-2) * hs2
+  · linear_combination (-r) * hs2
+  · linear_combination (-r) * hs2
+  · linear_combination (-r) * hs2
+  · linear_combination (-r) * hs2
+  · linear_combination (-lam^2/2 - s^2) * hr2 + (-2) * hs2
+  · ring
+  · linear_combination (r) * hs2
+  · linear_combination (-r) * hs2
+  · ring
+  · linear_combination (-lam^2/2 - s^2) * hr2 + (-2) * hs2
 
 /-- For every `lam ∈ [0, 1]`, `(chiralFiducialCov lam)² = -1`.
 Source: arXiv:2011.12127, lines 2544, 2557–2573; arXiv:1405.0447, lines 179, 267, 282–297. -/
@@ -301,6 +331,19 @@ noncomputable def chiralBondCov (kx ky : ℝ) : Matrix (Fin 4) (Fin 4) ℂ :=
      0, 0, 0, -Complex.exp (ky * Complex.I);
      0, 0, Complex.exp (-(ky * Complex.I)), 0]
 
+private lemma bondCov_template_sq {R : Type*} [CommRing R] {a a' b b' : R}
+    (ha : a * a' = 1) (hb : b * b' = 1) :
+    (!![0, -a, 0, 0; a', 0, 0, 0; 0, 0, 0, -b; 0, 0, b', 0] : Matrix (Fin 4) (Fin 4) R) ^ 2 =
+      -1 := by
+  have ha' : a' * a = 1 := by rw [mul_comm, ha]
+  have hb' : b' * b = 1 := by rw [mul_comm, hb]
+  rw [sq]
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp only [Matrix.mul_apply, Fin.sum_univ_four, Matrix.of_apply, Matrix.cons_val,
+      Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.neg_apply, Matrix.one_apply, Fin.reduceEq,
+      ite_true, ite_false, mul_zero, zero_mul, add_zero, zero_add, neg_mul, mul_neg, neg_zero,
+      ha, hb, ha', hb']
+
 /-- `chiralBondCov kx ky` is a pure momentum-space covariance matrix (`ωᴴ = -ω`, `ω² = -1`).
 Source: arXiv:1405.0447, lines 202–208, 786, 1030–1033. -/
 theorem chiralBondCov_isPure (kx ky : ℝ) : IsPureMomentumCovariance (chiralBondCov kx ky) := by
@@ -310,8 +353,8 @@ theorem chiralBondCov_isPure (kx ky : ℝ) : IsPureMomentumCovariance (chiralBon
     fun θ => by rw [Complex.star_def, ← Complex.exp_conj]; simp
   refine ⟨?_, ?_⟩
   · ext i j; fin_cases i <;> fin_cases j <;> simp [chiralBondCov, h1, h2]
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [chiralBondCov, sq, Matrix.mul_apply, Fin.sum_univ_four, ← Complex.exp_add]
+  · exact bondCov_template_sq (by rw [← Complex.exp_add, add_neg_cancel, Complex.exp_zero])
+      (by rw [← Complex.exp_add, add_neg_cancel, Complex.exp_zero])
 
 /-! ### Exact determinant and invertibility locus of `Z(lam) + ω(k)` -/
 
@@ -351,36 +394,49 @@ private lemma det_chiralVirtual_template {R : Type*} [CommRing R] (a ac b bc c :
     Fin.lt_def, Fin.val_zero, Fin.val_one, Fin.val_two, Fin.val_castSucc]
   norm_num [Fin.succ]; ring
 
+private lemma chiral_lam_div_sqrt_two (lam : ℝ) :
+    ((lam / Real.sqrt 2 : ℝ) : ℂ) = (lam : ℂ) * (Real.sqrt 2 : ℂ) / 2 := by
+  have hr2 : lam / Real.sqrt 2 = lam * Real.sqrt 2 / 2 := by
+    rw [div_eq_div_iff (Real.sqrt_ne_zero'.mpr two_pos) two_ne_zero, mul_assoc,
+      Real.mul_self_sqrt two_pos.le]
+  rw [hr2, Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_ofNat]
+
+private lemma chiralVirtualMatrix_eq (lam kx ky : ℝ) :
+    chiralVirtualMatrix lam kx ky =
+      !![0, 1 - (lam : ℂ) - Complex.exp (kx * Complex.I),
+          -((lam : ℂ) * (Real.sqrt 2 : ℂ) / 2), -((lam : ℂ) * (Real.sqrt 2 : ℂ) / 2);
+         -1 + (lam : ℂ) + (Complex.exp (kx * Complex.I))⁻¹, 0,
+          (lam : ℂ) * (Real.sqrt 2 : ℂ) / 2, -((lam : ℂ) * (Real.sqrt 2 : ℂ) / 2);
+         (lam : ℂ) * (Real.sqrt 2 : ℂ) / 2, -((lam : ℂ) * (Real.sqrt 2 : ℂ) / 2), 0,
+          1 - (lam : ℂ) - Complex.exp (ky * Complex.I);
+         (lam : ℂ) * (Real.sqrt 2 : ℂ) / 2, (lam : ℂ) * (Real.sqrt 2 : ℂ) / 2,
+          -1 + (lam : ℂ) + (Complex.exp (ky * Complex.I))⁻¹, 0] := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp only [chiralVirtualMatrix, chiralZ, chiralBondCov, Matrix.add_apply, Matrix.map_apply,
+      Matrix.of_apply, Matrix.cons_val, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+      Complex.ofReal_zero, Complex.ofReal_neg, Complex.ofReal_add, Complex.ofReal_one,
+      chiral_lam_div_sqrt_two, Complex.exp_neg, add_zero, sub_eq_add_neg]
+
 /-- Exact closed-form determinant of `Z(lam) + ω(k)`.
 Source: arXiv:2011.12127, line 2553; arXiv:1405.0447, lines 209, 336–338. -/
 theorem det_chiralVirtualMatrix (lam kx ky : ℝ) :
     (chiralVirtualMatrix lam kx ky).det = (chiralDetReal lam kx ky : ℂ) := by
-  set a : ℂ := ((1 - lam : ℝ) : ℂ) - Complex.exp (kx * Complex.I)
-  set ac : ℂ := ((-1 + lam : ℝ) : ℂ) + Complex.exp (-(kx * Complex.I))
-  set b : ℂ := ((1 - lam : ℝ) : ℂ) - Complex.exp (ky * Complex.I)
-  set bc : ℂ := ((-1 + lam : ℝ) : ℂ) + Complex.exp (-(ky * Complex.I))
-  set c : ℂ := ((lam / Real.sqrt 2 : ℝ) : ℂ)
-  have hM : chiralVirtualMatrix lam kx ky =
-      !![0, a, -c, -c; ac, 0, c, -c; c, -c, 0, b; c, c, bc, 0] := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [chiralVirtualMatrix, chiralZ, chiralBondCov, a, ac, b, bc, c, sub_eq_add_neg]
-  rw [hM, det_chiralVirtual_template]
+  rw [chiralVirtualMatrix_eq, det_chiralVirtual_template]
   have hr2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by
     exact_mod_cast Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
-  have hc2 : c ^ 2 = (lam : ℂ) ^ 2 / 2 := by simp only [c, Complex.ofReal_div, div_pow, hr2]
-  have hc4 : 4 * c ^ 4 = (lam : ℂ) ^ 4 := by rw [show c ^ 4 = (c ^ 2) ^ 2 by ring, hc2]; ring
-  have hprod : ∀ θ : ℝ, (((1 - lam : ℝ) : ℂ) - Complex.exp (θ * Complex.I)) *
-      (((-1 + lam : ℝ) : ℂ) + Complex.exp (-(θ * Complex.I))) =
-      -((1 - (lam : ℂ)) ^ 2 - 2 * (1 - (lam : ℂ)) * (Real.cos θ : ℂ) + 1) := fun θ => by
-    rw [cos_ofReal_eq_exp, Complex.exp_neg]
-    have hz : Complex.exp (θ * Complex.I) ≠ 0 := Complex.exp_ne_zero _
-    push_cast; field_simp [hz]; ring
-  have hdiff : ∀ θ : ℝ, (((1 - lam : ℝ) : ℂ) - Complex.exp (θ * Complex.I)) -
-      (((-1 + lam : ℝ) : ℂ) + Complex.exp (-(θ * Complex.I))) =
-      2 * (1 - (lam : ℂ) - (Real.cos θ : ℂ)) := fun θ => by
-    rw [cos_ofReal_eq_exp, Complex.exp_neg]; push_cast; ring
-  rw [show a * ac * b * bc = (a * ac) * (b * bc) by ring, hprod kx, hprod ky, hdiff kx, hdiff ky,
-    hc2, hc4]
+  set c : ℂ := (lam : ℂ) * (Real.sqrt 2 : ℂ) / 2 with hc
+  have hc2 : c ^ 2 = (lam : ℂ) ^ 2 / 2 := by rw [hc]; linear_combination (lam : ℂ) ^ 2 / 4 * hr2
+  have hprod (θ : ℝ) : (1 - (lam : ℂ) - Complex.exp (θ * Complex.I)) *
+      (-1 + (lam : ℂ) + (Complex.exp (θ * Complex.I))⁻¹) =
+      -((1 - (lam : ℂ)) ^ 2 - 2 * (1 - (lam : ℂ)) * (Real.cos θ : ℂ) + 1) := by
+    rw [cos_ofReal_eq_exp]
+    linear_combination -mul_inv_cancel₀ (Complex.exp_ne_zero (θ * Complex.I))
+  have hdiff (θ : ℝ) : (1 - (lam : ℂ) - Complex.exp (θ * Complex.I)) -
+      (-1 + (lam : ℂ) + (Complex.exp (θ * Complex.I))⁻¹) =
+      2 * (1 - (lam : ℂ) - (Real.cos θ : ℂ)) := by
+    rw [cos_ofReal_eq_exp]; ring
+  rw [mul_assoc (_ * _), hprod kx, hprod ky, hdiff kx, hdiff ky, hc2,
+    show c ^ 4 = (c ^ 2) ^ 2 by ring, hc2]
   simp only [chiralDetReal, Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_mul,
     Complex.ofReal_pow, Complex.ofReal_one, Complex.ofReal_ofNat]; ring
 
@@ -410,9 +466,11 @@ theorem chiralDetReal_eq_zero_iff {lam kx ky : ℝ} (h0 : 0 < lam) (h1 : lam < 1
     linarith
   have hQ0 : 2 * lam ^ 2 * (1 - Real.cos kx * Real.cos ky) = 0 := by
     unfold chiralDetReal at hdet; linarith
-  have hcc : Real.cos kx * Real.cos ky = 1 := by nlinarith [sq_pos_of_pos h0]
+  have hcc : Real.cos kx * Real.cos ky = 1 :=
+    (sub_eq_zero.mp ((mul_eq_zero.mp hQ0).resolve_left (by positivity))).symm
   have hprod : (1 - Real.cos kx) * (1 - Real.cos ky) = 0 := by
-    nlinarith [sq_pos_of_pos (sub_pos.mpr h1)]
+    rw [mul_assoc] at hP0
+    exact (mul_eq_zero.mp hP0).resolve_left (by have := sub_pos.mpr h1; positivity)
   rcases mul_eq_zero.mp hprod with h | h
   · have hkx : Real.cos kx = 1 := by linarith
     exact ⟨hkx, by simpa [hkx] using hcc⟩
@@ -438,6 +496,13 @@ noncomputable def chiralPhysicalCov (lam kx ky : ℝ) : Matrix (Fin 2) (Fin 2) �
 Source: arXiv:1405.0447, lines 189–193 (`eq:G-param`). -/
 def blochCovarianceMatrix (dx dy dz : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![Complex.I * dx, dz + Complex.I * dy; -dz + Complex.I * dy, -(Complex.I * dx)]
+
+private lemma inv_smul_blochCovarianceMatrix (d dx dy dz : ℝ) :
+    (d : ℂ)⁻¹ • blochCovarianceMatrix dx dy dz =
+      blochCovarianceMatrix (dx / d) (dy / d) (dz / d) := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp only [blochCovarianceMatrix, Matrix.smul_apply, smul_eq_mul, Matrix.of_apply,
+      Matrix.cons_val, Fin.zero_eta, Fin.mk_one, Complex.ofReal_div] <;> ring
 
 /-- First Bloch component `d_x(lam, k)`. Source: arXiv:1405.0447, line 336. -/
 noncomputable def chiralBlochDx (lam kx ky : ℝ) : ℝ :=
@@ -490,13 +555,30 @@ private lemma chiralWitnessPoly_mul_virtual {lam r zx zy : ℂ}
            lam * r / 2, -(lam * r / 2), 0, 1 - lam - zy;
            lam * r / 2, lam * r / 2, -1 + lam + zy⁻¹, 0] =
       chiralDetPoly lam zx zy • !![1, -1, 0, -r; -1, -1, -r, 0] := by
+  have hx := mul_inv_cancel₀ hzx
+  have hy := mul_inv_cancel₀ hzy
   ext i j; fin_cases i <;> fin_cases j <;>
-    (simp [chiralWitnessPoly, chiralDetPoly, Matrix.mul_apply, Fin.sum_univ_four];
-     field_simp [hzx, hzy]; ring_nf)
-  all_goals (simp only [hr]; ring)
+    simp only [chiralWitnessPoly, chiralDetPoly, Matrix.mul_apply, Fin.sum_univ_four,
+      Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val, Fin.zero_eta, Fin.mk_one,
+      Fin.reduceFinMk]
+  · linear_combination (lam * zy - lam - zy - zy⁻¹ + 2) * hx + (-lam * (lam * zx * zy - lam * zx *
+      zy⁻¹ + 2 * lam * zx - lam * zx⁻¹ * zy - lam * zx⁻¹ * zy⁻¹ + 4 * lam * zx⁻¹ + 2 * lam * zy⁻¹
+      - 6 * lam + 2 * zx * zy⁻¹ - 2 * zx + 2 * zx⁻¹ * zy⁻¹ - 2 * zx⁻¹ - 4 * zy⁻¹ + 4) / 4) * hr
+  · linear_combination (-lam * zy + lam + zy + zy⁻¹ - 2) * hx + (-lam * (lam * zx * zy + lam * zx
+      * zy⁻¹ - 4 * lam * zx - lam * zx⁻¹ * zy + lam * zx⁻¹ * zy⁻¹ - 2 * lam * zx⁻¹ - 2 * lam *
+      zy⁻¹ + 6 * lam - 2 * zx * zy⁻¹ + 2 * zx - 2 * zx⁻¹ * zy⁻¹ + 2 * zx⁻¹ + 4 * zy⁻¹ - 4) / 4) * hr
+  · linear_combination (-lam * r * (zx - zx⁻¹) / 2) * hy
+  · linear_combination (-r * (lam - 2) * (zx + zx⁻¹ - 2) / 2) * hy
+  · linear_combination (-lam * zy⁻¹ + lam + zy + zy⁻¹ - 2) * hx + (-lam * (lam * zx * zy - lam *
+      zx * zy⁻¹ - 2 * lam * zx + lam * zx⁻¹ * zy + lam * zx⁻¹ * zy⁻¹ - 4 * lam * zx⁻¹ - 2 * lam *
+      zy + 6 * lam - 2 * zx * zy + 2 * zx - 2 * zx⁻¹ * zy + 2 * zx⁻¹ + 4 * zy - 4) / 4) * hr
+  · linear_combination (-lam * zy⁻¹ + lam + zy + zy⁻¹ - 2) * hx + (-lam * (lam * zx * zy + lam *
+      zx * zy⁻¹ - 4 * lam * zx + lam * zx⁻¹ * zy - lam * zx⁻¹ * zy⁻¹ - 2 * lam * zx⁻¹ - 2 * lam *
+      zy + 6 * lam - 2 * zx * zy + 2 * zx - 2 * zx⁻¹ * zy + 2 * zx⁻¹ + 4 * zy - 4) / 4) * hr
+  · linear_combination (-r * (lam - 2) * (zx + zx⁻¹ - 2) / 2) * hy
+  · linear_combination (-lam * r * (zx - zx⁻¹) / 2) * hy
 
-private lemma chiralWitnessPoly_mul_YBase_transpose {lam r zx zy : ℂ}
-    (hr : r ^ 2 = 2) (hzx : zx ≠ 0) (hzy : zy ≠ 0) :
+private lemma chiralWitnessPoly_mul_YBase_transpose {lam r zx zy : ℂ} (hr : r ^ 2 = 2) :
     let cx := (zx + zx⁻¹) / 2
     let cy := (zy + zy⁻¹) / 2
     let dz := 4 * (1 - lam) ^ 2 * (1 - cx) * (1 - cy) - 2 * lam ^ 2 * (1 - cx * cy)
@@ -505,11 +587,17 @@ private lemma chiralWitnessPoly_mul_YBase_transpose {lam r zx zy : ℂ}
     chiralDetPoly lam zx zy • !![0, 1 - 2 * lam; -1 + 2 * lam, 0] +
       (lam - lam ^ 2) • (chiralWitnessPoly lam r zx zy * !![1, -1, 0, -r; -1, -1, -r, 0]ᵀ) =
     !![dx, dz + dy; -dz + dy, -dx] := by
+  intro cx cy dz dx dy
   ext i j; fin_cases i <;> fin_cases j <;>
-    (simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply, Matrix.transpose_apply,
-       Fin.sum_univ_four]
-     simp [chiralWitnessPoly, chiralDetPoly];
-     field_simp [hzx, hzy]; ring_nf; simp only [hr]; ring)
+    simp only [chiralWitnessPoly, chiralDetPoly, Matrix.mul_apply, Fin.sum_univ_four,
+      Matrix.smul_apply, smul_eq_mul, Matrix.of_apply, Matrix.cons_val, Fin.zero_eta, Fin.mk_one,
+      Matrix.add_apply, Matrix.transpose_apply, cx, cy, dz, dx, dy]
+  · linear_combination (-lam^2 * (lam - 1) * (zx - zx⁻¹) * (zy - 1) / 2) * hr
+  · linear_combination (lam * (lam - 1) * (zx + zx⁻¹ - 2) * (lam * zy⁻¹ - 3 * lam - 2 * zy⁻¹ +
+      2) / 2) * hr
+  · linear_combination (-lam * (lam - 1) * (zx + zx⁻¹ - 2) * (lam * zy - 3 * lam - 2 * zy + 2) / 2)
+      * hr
+  · linear_combination (lam^2 * (lam - 1) * (zx - zx⁻¹) * (zy⁻¹ - 1) / 2) * hr
 
 /-- Exact closed-form Bloch-sphere representation of `chiralPhysicalCov lam kx ky` away from
 `(2πℤ)²`. Source: arXiv:2011.12127, lines 2546, 2555–2573; arXiv:1405.0447, lines 189–209,
@@ -524,24 +612,11 @@ theorem chiralPhysicalCov_eq_bloch {lam kx ky : ℝ} (h0 : 0 < lam) (h1 : lam < 
   have hdetC_ne : (chiralDetReal lam kx ky : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hdet_ne
   have hr2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by
     exact_mod_cast Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
-  have hdiv : ((lam / Real.sqrt 2 : ℝ) : ℂ) = (lam : ℂ) * (Real.sqrt 2 : ℂ) / 2 := by
-    have hr2_ne : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
-      exact_mod_cast (show Real.sqrt 2 ≠ 0 by positivity)
-    rw [Complex.ofReal_div]; field_simp [hr2_ne]; rw [hr2]
   set U := chiralWitnessPoly lam (Real.sqrt 2)
     (Complex.exp (kx * Complex.I)) (Complex.exp (ky * Complex.I))
   have hUM : U * chiralVirtualMatrix lam kx ky =
       (chiralDetReal lam kx ky : ℂ) • chiralYBase := by
-    set c : ℂ := (lam : ℂ) * (Real.sqrt 2 : ℂ) / 2
-    have hM : chiralVirtualMatrix lam kx ky =
-        !![0, 1 - (lam : ℂ) - Complex.exp (kx * Complex.I), -c, -c;
-           -1 + (lam : ℂ) + (Complex.exp (kx * Complex.I))⁻¹, 0, c, -c;
-           c, -c, 0, 1 - (lam : ℂ) - Complex.exp (ky * Complex.I);
-           c, c, -1 + (lam : ℂ) + (Complex.exp (ky * Complex.I))⁻¹, 0] := by
-      ext i j; fin_cases i <;> fin_cases j <;>
-        simp [chiralVirtualMatrix, chiralZ, chiralBondCov, Complex.exp_neg, hdiv, c,
-          sub_eq_add_neg]
-    rw [hM, chiralDetReal_cast_eq_poly]
+    rw [chiralVirtualMatrix_eq, chiralDetReal_cast_eq_poly]
     exact chiralWitnessPoly_mul_virtual hr2 (Complex.exp_ne_zero _) (Complex.exp_ne_zero _)
   have hU_inv : chiralYBase * (chiralVirtualMatrix lam kx ky)⁻¹ =
       (chiralDetReal lam kx ky : ℂ)⁻¹ • U := by
@@ -555,10 +630,14 @@ theorem chiralPhysicalCov_eq_bloch {lam kx ky : ℝ} (h0 : 0 < lam) (h1 : lam < 
     ext i j; fin_cases i <;> fin_cases j <;> simp [chiralY, chiralYBase]
   have hY_conj : ((chiralY lam).map Complex.ofReal)ᴴ =
       (Real.sqrt (lam - lam ^ 2) : ℂ) • chiralYBaseᵀ := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [chiralY, chiralYBase]
+    rw [← Matrix.transpose_smul, ← hY_eq]
+    ext i j
+    exact Complex.conj_ofReal _
   have hs2 : (Real.sqrt (lam - lam ^ 2) : ℂ) * (Real.sqrt (lam - lam ^ 2) : ℂ) =
       ((lam - lam ^ 2 : ℝ) : ℂ) := by
-    exact_mod_cast Real.mul_self_sqrt (show 0 ≤ lam - lam ^ 2 by nlinarith)
+    rw [← Complex.ofReal_mul, Real.mul_self_sqrt]
+    rw [show lam - lam ^ 2 = lam * (1 - lam) by ring]
+    exact mul_nonneg h0.le (sub_nonneg.mpr h1.le)
   have hnum : (chiralDetReal lam kx ky : ℂ) • (chiralX lam).map Complex.ofReal +
       ((lam - lam ^ 2 : ℝ) : ℂ) • (U * chiralYBaseᵀ) =
       blochCovarianceMatrix (-(4 * lam * (1 - lam) * Real.sin kx * (1 - Real.cos ky)))
@@ -569,7 +648,7 @@ theorem chiralPhysicalCov_eq_bloch {lam kx ky : ℝ} (h0 : 0 < lam) (h1 : lam < 
         !![0, 1 - 2 * (lam : ℂ); -1 + 2 * (lam : ℂ), 0] := by
       ext i j; fin_cases i <;> fin_cases j <;> simp [chiralX]
     rw [chiralYBase, hX, chiralDetReal_cast_eq_poly, Complex.ofReal_sub, Complex.ofReal_pow,
-      chiralWitnessPoly_mul_YBase_transpose hr2 (Complex.exp_ne_zero _) (Complex.exp_ne_zero _)]
+      chiralWitnessPoly_mul_YBase_transpose hr2]
     have hIsx := I_mul_sin_ofReal_eq_exp kx
     have hIsy := I_mul_sin_ofReal_eq_exp ky
     ext i j; fin_cases i <;> fin_cases j <;>
@@ -586,10 +665,8 @@ theorem chiralPhysicalCov_eq_bloch {lam kx ky : ℝ} (h0 : 0 < lam) (h1 : lam < 
     rw [hY_conj, hY_eq, Matrix.smul_mul, hU_inv, Matrix.smul_mul, Matrix.mul_smul,
       smul_smul, Matrix.smul_mul, smul_smul, hs2, smul_add, smul_smul,
       inv_mul_cancel₀ hdetC_ne, one_smul, smul_smul, mul_comm]
-  rw [hschur, hnum]
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [blochCovarianceMatrix, chiralBlochDx, chiralBlochDy, chiralBlochDz, hdet_ne,
-      div_eq_inv_mul] <;> ring
+  rw [hschur, hnum, inv_smul_blochCovarianceMatrix, chiralBlochDx, chiralBlochDy,
+    chiralBlochDz, ite_eq_right hdet_ne]
 
 /-- Away from `(2πℤ)²`, `chiralPhysicalCov lam kx ky` is pure and anti-Hermitian.
 Source: arXiv:2011.12127, lines 2544–2552; arXiv:1405.0447, line 188. -/
@@ -722,8 +799,8 @@ theorem chiralBlochDx_tendsto_zero {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) :
         abs_of_pos h0, abs_of_pos (sub_pos.mpr h1), abs_of_nonneg h1c]
     have hmul : 2 * (1 - lam) / lam * |Real.sin p.1| * (2 * lam ^ 2 * (1 - Real.cos p.2)) =
         4 * lam * (1 - lam) * |Real.sin p.1| * (1 - Real.cos p.2) := by field_simp [h0.ne']; ring
-    rw [habs]; nlinarith [chiralDetReal_ge_two_sq_one_sub_cos (lam := lam) (kx := p.1) hcy_pos,
-      show 0 ≤ 2 * (1 - lam) / lam * |Real.sin p.1| by positivity]
+    rw [habs, ← hmul]
+    exact mul_le_mul_of_nonneg_left (chiralDetReal_ge_two_sq_one_sub_cos hcy_pos) (by positivity)
 
 /-- Continuity of `d_y(lam, k)` at `(0, 0)`. Source: arXiv:1405.0447, line 330. -/
 theorem chiralBlochDy_tendsto_zero {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) :
@@ -767,8 +844,8 @@ theorem chiralBlochDz_tendsto_neg_one {lam : ℝ} (h0 : 0 < lam) (h1 : lam < 1) 
     have hmul : 4 * (1 - lam) ^ 2 / lam ^ 2 * (1 - Real.cos p.1) *
         (2 * lam ^ 2 * (1 - Real.cos p.2)) =
         8 * (1 - lam) ^ 2 * (1 - Real.cos p.1) * (1 - Real.cos p.2) := by field_simp [h0.ne']; ring
-    nlinarith [chiralDetReal_ge_two_sq_one_sub_cos (lam := lam) (kx := p.1) hcy_pos,
-      show 0 ≤ 4 * (1 - lam) ^ 2 / lam ^ 2 * (1 - Real.cos p.1) by positivity]
+    rw [← hmul]
+    exact mul_le_mul_of_nonneg_left (chiralDetReal_ge_two_sq_one_sub_cos hcy_pos) (by positivity)
 
 private lemma chiralBlochDx_diag_eq {lam : ℝ} (t : ℝ) :
     chiralBlochDx lam t t = -(4 * lam * (1 - lam) * Real.sin t) /
@@ -848,7 +925,8 @@ theorem chiralBlochDy_not_differentiableAt_zero {lam : ℝ} (h0 : 0 < lam) (h1 :
   have hswap : DifferentiableAt ℝ (fun p : ℝ × ℝ => (p.2, p.1)) ((0 : ℝ), (0 : ℝ)) :=
     differentiableAt_snd.prodMk differentiableAt_fst
   have hcomp : DifferentiableAt ℝ (fun p : ℝ × ℝ => -chiralBlochDy lam p.2 p.1) (0, 0) :=
-    (DifferentiableAt.comp ((0 : ℝ), (0 : ℝ)) hdiff hswap).neg
+    (DifferentiableAt.comp (g := fun p : ℝ × ℝ => chiralBlochDy lam p.1 p.2)
+      (f := fun p : ℝ × ℝ => (p.2, p.1)) ((0 : ℝ), (0 : ℝ)) hdiff hswap).neg
   refine hcomp.congr_of_eventuallyEq (Filter.Eventually.of_forall fun p => ?_)
   simp only [chiralBlochDx, chiralBlochDy, chiralDetReal, neg_div]
   exact congrArg Neg.neg (congrArg₂ (· / ·) (by ring) (by ring))

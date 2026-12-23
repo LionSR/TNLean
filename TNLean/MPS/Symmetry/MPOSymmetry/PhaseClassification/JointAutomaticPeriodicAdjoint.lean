@@ -40,6 +40,9 @@ noncomputable section
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 section AutomaticPeriodicAdjoint
 
 variable {d r : ℕ} {χ : Fin r → ℕ} {N : Fin r → Fin r → Fin r → ℕ}

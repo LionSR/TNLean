@@ -197,6 +197,7 @@ For the two-dimensional PEPS examples of arXiv:2011.12127, Appendix A:
   local term `hᵢ` the lemma names (local fix); and that the former
   simple-graph and `N ≥ 3` scope restrictions are now resolved in
   `TNLean/PEPS/ParentHamiltonian/Regular/RegularMultigraphParentCommutation.lean`
+  and `TNLean/PEPS/ParentHamiltonian/Regular/RegularMultigraphParentApplications.lean`
   for arbitrary finite directed multigraphs (including all positive-period
   square tori `w, h ≥ 1` and cycle multigraphs `N ≥ 1`, without
   surjectivity) and for nearest-neighbour MPS rings of every length `N : ℕ`
@@ -1703,6 +1704,7 @@ records the proved normalized original-tensor reblocking on untwisted coarse
 tori for all positive periods $w,h\ge 1$ (`RegularTwoByTwoMultigraphFixedPoint.lean`),
 its homogeneous ambient physical-space unitary renormalization equivalence
 across all multiplicities $r\ge 1$ (`MultiplicityRegularTwoByTwoUnitary.lean`,
+`MultiplicityRegularOpenRectangle.lean`,
 `MultiplicityRegularTwoByTwoGeometries.lean`, `TwoByTwoTilingGeometry.lean`),
 the site-dependent / inhomogeneous
 depth-1 ambient unitary renormalization across closed tori, open rectangles,
@@ -1718,6 +1720,7 @@ $\operatorname{Infl}_{G/N}^G(L_{G/N})^{\oplus r}$ with non-abelian minimal
 semi-regular no-go (`NonRegularTwoByTwoRigidity.lean`), depth-1 ambient unitary
 RG for all faithful fixed points $L_G^{\oplus r}$ across tori, parent ground
 spaces, open rectangles, and twisted cylinders (`MultiplicityRegularTwoByTwoUnitary.lean`,
+`MultiplicityRegularOpenRectangle.lean`,
 `MultiplicityRegularTwoByTwoGeometries.lean`), and exact three-layer
 constant-depth local $2\times 2$ RG with exact scale $(\sqrt{|G|})^{3wh}$,
 two-sided parent-projector conjugation, and non-abelian dichotomy for arbitrary
@@ -1733,6 +1736,7 @@ sum across all positive coarse periods $w,h\ge 1$ (`RegularTwoByTwoMultigraphFix
 its homogeneous ambient physical-space unitary renormalization equivalence and
 exact parent ground-space and orthogonal-projector conjugation for $w,h\ge 2$
 across all multiplicities $r\ge 1$ (`MultiplicityRegularTwoByTwoUnitary.lean`,
+`MultiplicityRegularOpenRectangle.lean`,
 `MultiplicityRegularTwoByTwoGeometries.lean`, `TwoByTwoTilingGeometry.lean`),
 the full site-dependent / inhomogeneous
 depth-1 ambient unitary renormalization across closed twisted tori, open
@@ -1743,7 +1747,8 @@ excited-spectrum parent-Hamiltonian resolution (`RegularTwoByTwoPlaquetteNoGo.le
 `RegularTwoByTwoExcitedSpectrum.lean`), and the complete nonregular-representation
 resolution — character rigidity and non-abelian no-go (`NonRegularTwoByTwoRigidity.lean`),
 all-geometry multiplicity-$r$ regular depth-1 ambient unitary RG
-(`MultiplicityRegularTwoByTwoUnitary.lean`, `MultiplicityRegularTwoByTwoGeometries.lean`),
+(`MultiplicityRegularTwoByTwoUnitary.lean`, `MultiplicityRegularOpenRectangle.lean`,
+`MultiplicityRegularTwoByTwoGeometries.lean`),
 and arbitrary unitary semi-regular three-layer constant-depth local $2\times 2$
 RG with exact scale $(\sqrt{|G|})^{3wh}$ and two-sided parent-projector
 conjugation (`SemiRegularTwoByTwoRenormalization.lean`,

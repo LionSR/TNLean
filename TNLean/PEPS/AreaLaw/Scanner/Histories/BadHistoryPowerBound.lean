@@ -67,9 +67,9 @@ theorem badHistory_prefactor_le {K L m t n : ℕ} {Ct : ℝ}
   have hL' : (L : ℝ) ≤ n := by exact_mod_cast hL
   have hm' : (m : ℝ) ≤ n := by exact_mod_cast hm
   have hnm : (n : ℝ) * m + 1 ≤ 2 * (n : ℝ) ^ 2 := by
-    nlinarith [mul_le_mul_of_nonneg_left hm' (Nat.cast_nonneg n)]
+    nlinarith only [hnR, mul_le_mul_of_nonneg_left hm' (Nat.cast_nonneg n)]
   have htL : (t : ℝ) + n * L ≤ (Ct + 1) * (n : ℝ) ^ 2 := by
-    nlinarith [mul_le_mul_of_nonneg_left hL' (Nat.cast_nonneg n)]
+    linarith [mul_le_mul_of_nonneg_left hL' (Nat.cast_nonneg n)]
   push_cast
   calc
     _ ≤ (n : ℝ) * 2 * ((Ct + 1) * (n : ℝ) ^ 2) *

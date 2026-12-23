@@ -29,6 +29,14 @@ open Equiv (swap)
 open Finset (univ)
 open EuclideanSpace (single)
 namespace MPSTensor
+/-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
+search for this instance at every use. -/
+private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
+    [AddCommMonoid E] [AddCommMonoid F] [Module ℂ E] [Module ℂ F] :
+    AddMonoidHomClass (E ≃ₗ[ℂ] F) E F where
+  map_add f := f.map_add
+  map_zero f := f.map_zero
+
 variable {n : ℕ}
 
 /-! ### Section 1: Two-site orthogonal projector, Hamiltonians, and species conservation -/
@@ -170,8 +178,9 @@ theorem pvbsMultiLocalMatrix_mulVec_apply (hη : IsPVBSExchangePhase η) (v : Cf
           one_mul, map_mul, ← RCLike.star_def, ← extE_conj hη a b]
         by_cases hd0 : ‖extP q a‖ ^ 2 + ‖extP q b‖ ^ 2 = 0
         · set qa := extP q a; set qb := extP q b
-          simp [norm_eq_zero.mp (by nlinarith [sq_nonneg ‖qa‖, sq_nonneg ‖qb‖] : ‖qa‖ = 0),
-            norm_eq_zero.mp (by nlinarith [sq_nonneg ‖qa‖, sq_nonneg ‖qb‖] : ‖qb‖ = 0)]
+          simp [norm_eq_zero.mp (by nlinarith only [sq_nonneg ‖qa‖, sq_nonneg ‖qb‖,
+            hd0] : ‖qa‖ = 0),
+            norm_eq_zero.mp (by nlinarith only [sq_nonneg ‖qa‖, sq_nonneg ‖qb‖, hd0] : ‖qb‖ = 0)]
         · obtain ⟨h1, h2⟩ := hpair hab.ne hd0
           rw [show w ![a, b] = v ![a, b] - (v ![a, b] - w ![a, b]) by ring,
             show w ![b, a] = v ![b, a] - (v ![b, a] - w ![b, a]) by ring, h1, h2]
@@ -410,11 +419,11 @@ theorem not_exists_pos_uniform_gap_pvbsMultiOpen_of_exists_norm_eq_one (hη : Is
     obtain ⟨hne, heig⟩ := toEuclideanLin_pvbsMultiOpenInteraction_openMode q hη hN2 i ⟨0, by omega⟩
     have hpos : 0 < pvbsOpenDispersion ‖q i‖ N ⟨0, by omega⟩ := by
       simpa [pvbsOpenDispersion, hi] using
-        pvbs_bulk_gap_lt_open_oneParticle_gap (q i) (norm_pos_iff.mp (by linarith)) hN2
+        pvbs_bulk_gap_lt_open_oneParticle_gap (q i) (norm_pos_iff.mp (by linarith only [hi])) hN2
     rcases (hgap hN2 ((le_max_left _ _).trans hN)).2 _ (Module.End.hasEigenvalue_of_hasEigenvector
       ⟨Module.End.mem_eigenspace_iff.mpr heig, hne⟩) with h0 | hle
     · exact absurd (Complex.ofReal_injective h0) hpos.ne'
-    · simpa [pvbsOpenDispersion, hi] using Complex.real_le_real.mp hle); linarith
+    · simpa [pvbsOpenDispersion, hi] using Complex.real_le_real.mp hle); linarith only [hγ, hle]
 /-- Periodic critical gaplessness: if `∃ i, ‖q i‖ = 1`, no uniform positive periodic gap exists. -/
 theorem not_exists_pos_uniform_gap_pvbsMultiRing_of_exists_norm_eq_one (hη : IsPVBSExchangePhase η)
     (hcrit : ∃ i : Fin n, ‖q i‖ = 1) : ¬ ∃ γ : ℝ, 0 < γ ∧ ∃ N₀ : ℕ, ∀ (N : ℕ) (hN : 2 ≤ N),
@@ -434,11 +443,12 @@ theorem not_exists_pos_uniform_gap_pvbsMultiRing_of_exists_norm_eq_one (hη : Is
       rw [show φ = 2 * Real.pi / N * ((k : ℝ) - t) by
         dsimp only [φ, t]; field_simp [Real.pi_ne_zero, hNpos.ne']; ring]
       exact ⟨mul_pos (div_pos Real.two_pi_pos hNpos)
-          (by push_cast [k]; linarith [Int.lt_floor_add_one t]),
+          (by push_cast [k]; linarith only [Int.lt_floor_add_one t]),
         mul_le_of_le_one_right (div_nonneg Real.two_pi_pos.le hNpos.le)
-          (by push_cast [k]; linarith [Int.floor_le t])⟩
+          (by push_cast [k]; linarith only [Int.floor_le t])⟩
     have h2pi : 2 * Real.pi / N ≤ Real.pi := by
-      rw [div_le_iff₀ hNpos]; nlinarith [Real.pi_pos, show (2 : ℝ) ≤ N by exact_mod_cast hN2]
+      rw [div_le_iff₀ hNpos]; nlinarith only [Real.pi_pos, show (2 : ℝ) ≤ N by exact_mod_cast hN2,
+        hN2]
     let m : Fin N := ⟨(k : ZMod N).val, ZMod.val_lt _⟩
     have hcos : Real.cos (2 * Real.pi * m.val / N + (q i).arg) = Real.cos φ := by
       obtain ⟨r, hr⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd ((m.val : ℤ) - k) N).mp (by simp [m])
@@ -456,9 +466,9 @@ theorem not_exists_pos_uniform_gap_pvbsMultiRing_of_exists_norm_eq_one (hη : Is
     rcases (hgap N hN2 ((le_max_left _ _).trans hN)).2 _ (Module.End.hasEigenvalue_of_hasEigenvector
       ⟨Module.End.mem_eigenspace_iff.mpr heig, hne⟩) with h0 | hγle
     · have := Complex.ofReal_injective h0; simp only [pvbsPeriodicDispersion, hcos] at this
-      norm_num at this; linarith
+      norm_num at this; linarith only [hlt1, this]
     · have := Complex.real_le_real.mp hγle; simp only [pvbsPeriodicDispersion, hcos] at this
-      norm_num at this; linarith); linarith
+      norm_num at this; linarith only [hle2, this]); linarith only [hγ, hle]
 end Dispersions
 
 /-! ### Section 3: Exact `2^n`-dimensional open-chain ground space -/
@@ -534,8 +544,9 @@ private theorem wt_adjacent_swap {N : ℕ} (hη : IsPVBSExchangePhase η) (σ : 
         Finset.prod_congr rfl fun p hp => by
           simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hp
           have hlt : p.1 < p.2 ↔ τ p.1 < τ p.2 := by
-            simp only [τ, Equiv.swap_apply_def, Fin.lt_def]
-            split_ifs <;> simp_all [Fin.ext_iff, Prod.ext_iff, i0, i1] <;> omega
+            simp only [ne_eq, Prod.ext_iff, Fin.ext_iff, i0, i1] at hp
+            simp only [τ, Equiv.swap_apply_def, Fin.lt_def, Fin.ext_iff, i0, i1]
+            split_ifs <;> (try dsimp only) <;> omega
           simp [invF, τ, hlt]]
     simp only [τ, Equiv.swap_apply_left, Equiv.swap_apply_right, h10, one_mul]
     rw [show invF σ (i0, i1) = extE η (σ i1) (σ i0) * invF (σ ∘ τ) (i0, i1) by
@@ -678,7 +689,11 @@ theorem ker_pvbsMultiOpenInteraction_eq_span (hq : ∀ i, q i ≠ 0) (hη : IsPV
       r (σ ∘ swap ⟨k, by omega⟩ ⟨k + 1, hk⟩) = r σ := by
     let i0 : Fin N := ⟨k, by omega⟩; let i1 : Fin N := ⟨k + 1, hk⟩; by_cases h01 : σ i0 = σ i1
     · rw [show σ ∘ swap i0 i1 = σ from funext fun x => by
-        simp only [Function.comp_apply, Equiv.swap_apply_def]; split_ifs <;> simp_all]
+        simp only [Function.comp_apply, Equiv.swap_apply_def]
+        split_ifs with h0 h1
+        · rw [h0]; exact h01.symm
+        · rw [h1]; exact h01
+        · rfl]
     · have hk0 := congrArg (fun w : MSpace n N => w σ) (hker ⟨k, by omega⟩)
       rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη (by omega)] at hk0; dsimp only [r]
       rw [div_eq_div_iff (wt_ne_zero hq hη _) (wt_ne_zero hq hη _)]
@@ -864,13 +879,16 @@ theorem pvbsMultiBoundPair_energy {N : ℕ} (hn : 2 ≤ n) (hN : 3 ≤ N) {c : �
       change ⟪φ, φ⟫_ℂ = 2⁻¹ * (u s01 + u s10) at hs; rw [hs, hu01, hu10]; norm_num
     rw [inner_self_eq_norm_sq_to_K] at h1
     have hsq : ‖φ‖ ^ 2 = 1 := Complex.ofReal_injective (by simpa using h1)
-    nlinarith [norm_nonneg φ]
+    exact (pow_eq_one_iff_of_nonneg (norm_nonneg φ) two_ne_zero).mp hsq
   have hnum : (⟪φ, toEuclideanLin (pvbsTotalNumberMatrix n N) φ⟫_ℂ).re = 2 := by
     have hcnt (a b : Fin n) : (univ.filter fun x : Fin N => pvbsBoundPairCfg a b x ≠ 0).card = 2 :=
       Finset.card_eq_two.mpr ⟨e0, e1, Fin.ne_of_val_ne (by simp [e0, e1]), by
         ext x; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
           Finset.mem_singleton, Fin.ext_iff, e0, e1]
-        dsimp only [pvbsBoundPairCfg]; split_ifs <;> simp_all [Fin.succ_ne_zero]⟩
+        dsimp only [pvbsBoundPairCfg]; split_ifs with h0 h1
+        exacts [iff_of_true (Fin.succ_ne_zero _) (Or.inl h0),
+          iff_of_true (Fin.succ_ne_zero _) (Or.inr h1),
+          iff_of_false (fun h => h rfl) (not_or.mpr ⟨h0, h1⟩)]⟩
     rw [hscale]; simp only [pvbsTotalNumberMatrix, Matrix.mulVec_diagonal, s01, s10, hcnt, hu01,
       hu10, Nat.cast_ofNat]; norm_num
   have hH (a b : Fin n) (hab : a ≠ b) (hu1 : u (pvbsBoundPairCfg a b) = 1)
@@ -891,8 +909,15 @@ theorem pvbsMultiBoundPair_energy {N : ℕ} (hn : 2 ≤ n) (hN : 3 ≤ N) {c : �
       Finset.sum_eq_add e1 eL (Fin.ne_of_val_ne (by dsimp [e1, eL]; omega)) (fun k _ h12 => by
         rw [hf]; by_cases hk0 : k = e0
         · subst hk0; have hsw : s ∘ swap e0 e1 = pvbsBoundPairCfg b a := funext fun x => by
-            simp only [Function.comp_apply, Equiv.swap_apply_def, s, pvbsBoundPairCfg, e0, e1,
-              Fin.ext_iff]; split_ifs <;> simp_all
+            rw [Function.comp_apply]
+            by_cases h0 : x = e0
+            · rw [h0, Equiv.swap_apply_left]; rfl
+            by_cases h1 : x = e1
+            · rw [h1, Equiv.swap_apply_right]; rfl
+            have hx : 2 ≤ x.val := by
+              have := Fin.val_ne_of_ne h0; have := Fin.val_ne_of_ne h1; dsimp [e0, e1] at *; omega
+            rw [Equiv.swap_apply_of_ne_of_ne h0 h1]
+            exact (pvbsBoundPairCfg_of_two_le hx).trans (pvbsBoundPairCfg_of_two_le hx).symm
           rw [hfw (by dsimp [e0]; omega), show (⟨e0.val + 1, _⟩ : Fin N) = e1 from rfl, hsw, hu2,
             show s e0 = a.succ from rfl, show s e1 = b.succ from rfl]
           exact pvbsLocalStep_eq_zero_of_rel (Fin.succ_injective n |>.ne hab)
@@ -935,8 +960,14 @@ theorem not_linear_number_lower_bound_pvbsMultiRing {N : ℕ} (hn : 2 ≤ n) (hN
   have hlt : 1 < 2 * ((‖c‖ - 1) ^ 2 / (1 + ‖c‖ ^ 2)) := by
     rw [← mul_div_assoc, one_lt_div (by positivity)]
     have := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
-    rcases hmod with h | h <;> nlinarith [Real.sqrt_nonneg 3]
-  linarith
+    rcases hmod with h | h
+    · have h' := pow_lt_pow_left₀ (show Real.sqrt 3 < 2 - ‖c‖ by linarith only [h])
+        (Real.sqrt_nonneg 3) two_ne_zero
+      linarith only [h', this]
+    · have h' := pow_lt_pow_left₀ (show Real.sqrt 3 < ‖c‖ - 2 by linarith only [h])
+        (Real.sqrt_nonneg 3) two_ne_zero
+      linarith only [h', this]
+  linarith only [h1, hlt]
 /-- Specialization to two bosonic species (`n = 2`, `η = 1`) at small `0 < λ < 3 - 2√2`. -/
 theorem not_linear_number_lower_bound_pvbsMultiRing_two_species {N : ℕ} (hN : 3 ≤ N)
     {lam : ℝ} (hpos : 0 < lam) (hlt : lam < 3 - 2 * Real.sqrt 2) : haveI : NeZero N := ⟨by omega⟩;
@@ -944,14 +975,15 @@ theorem not_linear_number_lower_bound_pvbsMultiRing_two_species {N : ℕ} (hN : 
         (⟪v, toEuclideanLin (pvbsTotalNumberMatrix 2 N) v⟫_ℂ).re ≤
       (⟪v, toEuclideanLin
         (Hring (fun _ : Fin 2 => (lam : ℂ)) (fun _ _ => 1) N).hamiltonian v⟫_ℂ).re := by
-  have := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2); have := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3)
-  have : 2 * Real.sqrt 2 < 3 := by nlinarith [Real.sqrt_nonneg 2]
-  have : 1 < 2 * Real.sqrt 2 := by nlinarith [Real.sqrt_nonneg 2]
-  have : Real.sqrt 3 < 2 * Real.sqrt 2 - 1 := by nlinarith [Real.sqrt_nonneg 3]
+  have hsq := Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)
+  have h1 : Real.sqrt 2 < 3 / 2 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+  have h2 : 1 / 2 < Real.sqrt 2 := (Real.lt_sqrt (by norm_num)).mpr (by norm_num)
+  have : Real.sqrt 3 < 2 * Real.sqrt 2 - 1 :=
+    (Real.sqrt_lt' (by linarith only [h2])).mpr (by linarith only [hsq, h1])
   have hnorm : ‖(lam : ℂ)‖ = lam := by simp [Real.norm_of_nonneg hpos.le]
   have h := not_linear_number_lower_bound_pvbsMultiRing (n := 2) (N := N) le_rfl hN
     (Complex.ofReal_ne_zero.mpr hpos.ne')
-    (Or.inl (hnorm.symm ▸ (by linarith : lam < 2 - Real.sqrt 3)))
+    (Or.inl (hnorm.symm ▸ (by linarith only [hlt, this] : lam < 2 - Real.sqrt 3)))
   rwa [hnorm] at h
 
 /-- Every term of the open multi-species Hamiltonian is positive semidefinite. -/

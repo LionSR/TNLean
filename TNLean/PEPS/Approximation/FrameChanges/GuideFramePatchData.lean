@@ -94,7 +94,7 @@ theorem card_tag_le (h : IsSuppliedPatch S P) (hL : 1 ≤ L) {C' c' : ℕ} (hC :
     rcases le_or_gt 0 C with hC0 | hC0
     · calc C * (L : ℝ) ^ c ≤ C * (L : ℝ) ^ (c' : ℝ) := mul_le_mul_of_nonneg_left hpow hC0
         _ ≤ C' * (L : ℝ) ^ (c' : ℝ) := mul_le_mul_of_nonneg_right hC (by linarith)
-    · nlinarith
+    · nlinarith only [hC, hpow, hpos]
   rw [Real.rpow_natCast] at key
   exact_mod_cast (card_tag_patchAt_le S z hu).trans key
 

@@ -237,7 +237,7 @@ theorem exists_rationalSpanViableMPSData_of_mulVec
     rw [show A * mesh = A / (2 * (1 + A)) by
       dsimp only [mesh]
       ring]
-    exact (div_lt_iff₀ hden).2 (by nlinarith only [hA])
+    exact (div_lt_iff₀ hden).2 (by linarith only [hA])
   have hsmall : Real.sqrt m * (Real.sqrt n * (S.card * mesh * R)) < 1 := by
     calc
       Real.sqrt m * (Real.sqrt n * (S.card * mesh * R)) = A * mesh := by

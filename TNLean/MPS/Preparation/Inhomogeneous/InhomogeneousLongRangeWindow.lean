@@ -438,7 +438,7 @@ theorem exists_isInhomogeneousLongRangeSectorMixing_of_windowClass
           dsimp [K]
           have h1 : Kw ≤ max Kw ((max (d : ℝ) 1) ^ s) := le_max_left _ _
           have hexp : 0 ≤ Real.exp (-(r * n)) := (Real.exp_pos _).le
-          nlinarith
+          nlinarith only [h1, hexp]
   · intro j j' hjj' a n h _
     have hpeel := norm_mixedMapLM_interval_le_of_window_contraction
       (Aj j) (Aj j') s hs hρ0.le (htp j) (htp j')
@@ -454,7 +454,7 @@ theorem exists_isInhomogeneousLongRangeSectorMixing_of_windowClass
           dsimp [K]
           have h1 : (max (d : ℝ) 1) ^ s ≤ max Kw ((max (d : ℝ) 1) ^ s) := le_max_right _ _
           have hexp : 0 ≤ Real.exp (-(r * n)) := (Real.exp_pos _).le
-          nlinarith
+          nlinarith only [h1, hexp]
 
 /-- **Double-logarithmic `O(log(log(N / ε) + 1))` measurement-tree preparation from the local
 fixed-window multi-sector criterion** (all `N ≥ 1`, given nonvanishing chain states). -/
@@ -520,7 +520,7 @@ theorem isInhomogeneousLongRangeWindowClass_skewedGHZChainTensor
     dsimp [μ, skewedGHZWeight]
     split_ifs
     · rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
-      exact Real.sqrt_le_one.mpr (by nlinarith)
+      exact Real.sqrt_le_one.mpr (by nlinarith only [])
     · rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hs0]
       exact hs1
     · simp
@@ -535,7 +535,7 @@ theorem isInhomogeneousLongRangeWindowClass_skewedGHZChainTensor
   have hsum_w : (1 : ℝ) ≤ ∑ j : Fin 2, ‖∏ k : Fin N, μ j k‖ ^ 2 := by
     rw [Fin.sum_univ_two, hprod_eq 0, hprod_eq 1]
     simp only [↓reduceIte, one_ne_zero, Complex.norm_real, Real.norm_eq_abs, sq_abs]
-    rw [Real.sq_sqrt (by nlinarith)]
+    rw [Real.sq_sqrt (by nlinarith only [hs0, hs1])]
     linarith
   have htp : ∀ j k, IsTracePreservingMap (Kraus.mapLM (Aj j k)) := fun j k X => by
     rw [Kraus.transferMap_apply, Fin.sum_univ_two]

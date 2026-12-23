@@ -104,7 +104,7 @@ private theorem coneWordVec_eq_of_cross_eq {w₁ w₂ : List ℕ}
       have ht : (2 : ℝ) ≤ ((4 * b + 2 : ℕ) : ℝ) := by
         exact_mod_cast (show 2 ≤ 4 * b + 2 by omega)
       simp only [coneWordVec, Matrix.cons_val_zero, Matrix.cons_val_one, one_mul] at h hpos
-      nlinarith [hb.1, hpos.2]
+      nlinarith only [hpos, ht, h, hb.1]
   | cons b₁ r₁ ih =>
     cases w₂ with
     | nil =>
@@ -114,7 +114,7 @@ private theorem coneWordVec_eq_of_cross_eq {w₁ w₂ : List ℕ}
       have ht : (2 : ℝ) ≤ ((4 * b₁ + 2 : ℕ) : ℝ) := by
         exact_mod_cast (show 2 ≤ 4 * b₁ + 2 by omega)
       simp only [coneWordVec, Matrix.cons_val_zero, Matrix.cons_val_one, mul_one] at h hpos
-      nlinarith [hb.1, hpos.2]
+      nlinarith only [hpos, ht, h, hb.1]
     | cons b₂ r₂ =>
       by_cases hbb : b₁ = b₂
       · subst hbb

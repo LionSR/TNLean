@@ -686,7 +686,7 @@ theorem operatorSchmidtRank_aklv_polynomial_of_width_le {L q a s ell : ℕ}
   let G := HL + (∑ j, H j) + HR
   let B := q * (ell + 1)
   let e := 3 * s + 6 * (ell / s) + 4
-  have hbase : ell + 1 ≤ B := by dsimp [B]; nlinarith
+  have hbase : ell + 1 ≤ B := by dsimp [B]; nlinarith only [hq]
   have hpower (r : ℕ) (hr : r ≤ ell) :
       operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q)
         (interval L 0 (a + s / 2)) (G ^ r)) ≤ B ^ e :=

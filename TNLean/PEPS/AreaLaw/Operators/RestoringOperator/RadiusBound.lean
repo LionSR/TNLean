@@ -66,7 +66,7 @@ theorem amplificationRadius_le_coefficient_mul_rpow {g C' C₀ α ε : ℝ} (hg 
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
   set m := (n : ℝ) ^ (1 - ε) with hm
   have hm1 : 1 ≤ m := one_le_rpow hn1 hε1.le
-  have hw : (n : ℝ) ^ ((3 : ℝ) / 5) ≤ m := rpow_le_rpow_of_exponent_le hn1 (by linarith)
+  have hw : (n : ℝ) ^ ((3 : ℝ) / 5) ≤ m := rpow_le_rpow_of_exponent_le hn1 (by linarith only [hε'])
   have hlog : log n ≤ m / (1 - ε) := log_le_rpow_div hn0.le hε1
   have hlog0 : 0 ≤ log n := log_nonneg hn1
   have hK0 : (0 : ℝ) ≤ K := Nat.cast_nonneg K
@@ -83,14 +83,14 @@ theorem amplificationRadius_le_coefficient_mul_rpow {g C' C₀ α ε : ℝ} (hg 
         have : (K : ℝ) * (m / (1 - ε)) ≤ 2 * K / (1 - ε) * m := by
           rw [mul_div_assoc', div_mul_eq_mul_div]
           gcongr
-          nlinarith
-        nlinarith
+          linarith only
+        linarith only [this]
   have hsum : t + K * log n ≤ B * m := by
     have hKlog : (K : ℝ) * log n ≤ K / (1 - ε) * m := by
       calc (K : ℝ) * log n ≤ K * (m / (1 - ε)) := mul_le_mul_of_nonneg_left hlog hK0
         _ = K / (1 - ε) * m := by ring
     simp only [B]
-    linarith
+    linarith only [ht, hKlog]
   have ht0 : 0 ≤ t + K * log n := by
     have : 0 ≤ t := by
       simp only [t, amplificationTime]
@@ -106,7 +106,7 @@ theorem amplificationRadius_le_coefficient_mul_rpow {g C' C₀ α ε : ℝ} (hg 
   have hnpow : 1 ≤ (n : ℝ) ^ ((1 - ε) / α) := one_le_rpow hn1 (by positivity)
   have hceil := Nat.ceil_lt_add_one (by positivity : (0 : ℝ) ≤ (C' * (t + K * log n)) ^ α⁻¹)
   simp only [amplificationRadius]
-  nlinarith
+  linarith only [hpow, hnpow, hceil]
 
 /-- **The radius bound of `eq:amplification-radius`.** For `g > 0`, `C' ≥ 0`, `C₀ ≥ 0`,
 an integer `K`, `0 < α` and `0 < ε ≤ 2/5`, there is a constant `C` such that at every

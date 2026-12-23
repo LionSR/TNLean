@@ -68,10 +68,10 @@ private theorem copySite_mem_interval_iff (i : Fin K) (j : Fin L) (t : ℕ) :
   · intro h
     by_contra hi
     have ht : t ≤ i.val := Nat.le_of_not_gt hi
-    nlinarith [Nat.mul_le_mul_right L ht]
+    linarith [Nat.mul_le_mul_right L ht]
   · intro hi
     have ht : i.val + 1 ≤ t := hi
-    nlinarith [Nat.mul_le_mul_right L ht, j.isLt]
+    linarith [Nat.mul_le_mul_right L ht, j.isLt]
 
 /-- A literal block product factors at every boundary between copies.
 Source: arXiv:0705.0292v2, lines 421–470. -/
@@ -285,7 +285,7 @@ private theorem copyConfigurationEquiv_insertInterval
       intro ⟨ha, hb⟩
       have hne : j.val ≠ i.val := fun h ↦ hji (Fin.ext h)
       rcases lt_or_gt_of_ne hne with hj | hj
-      · nlinarith [Nat.mul_le_mul_right L (show j.val + 1 ≤ i.val from hj), k.isLt]
+      · linarith [Nat.mul_le_mul_right L (show j.val + 1 ≤ i.val from hj), k.isLt]
       · nlinarith [Nat.mul_le_mul_right L (show i.val + 1 ≤ j.val from hj)]
     rw [insertInterval, dite_eq_right hm, Function.update_of_ne hji]
     change σ (finProdFinEquiv.symm (finProdFinEquiv (j, k))).1

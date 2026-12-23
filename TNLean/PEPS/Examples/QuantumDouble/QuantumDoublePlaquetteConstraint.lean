@@ -159,8 +159,7 @@ theorem quantumDoubleKPlaquetteContraction_eq
   unfold quantumDoubleKPlaquetteContraction quantumDoubleKTensor quantumDoubleKPlaquetteSpins
   apply Finset.sum_congr rfl
   intro k _
-  simp only [Prod.ext_iff]
-  split_ifs <;> simp_all
+  simp only [Prod.ext_iff, ite_zero_mul_ite_zero, mul_one, and_assoc]
 
 /-- The source's physical plaquette projector fixes every open-boundary
 column of the actual four-tensor K network. -/

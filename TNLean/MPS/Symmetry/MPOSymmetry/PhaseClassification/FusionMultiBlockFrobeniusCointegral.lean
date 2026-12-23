@@ -35,6 +35,9 @@ open MPOTensor
 open scoped BigOperators Matrix
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
   `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
 
@@ -353,7 +356,9 @@ theorem multiBlockMatPartialTraceRight_coprod_canonical (hN : IsFusionRing Nf e 
                     simp_rw [multiBlockExtCoprod_integral_apply hN hMe L K]
                     simp only [↓reduceDIte, Finset.mul_sum, Finset.sum_mul]
                     exact Finset.sum_congr rfl fun _ _ ↦ by ring)
-              simp_rw [hfa, Finset.mul_sum]
+              refine (Finset.sum_congr rfl fun k₁ _ ↦ Finset.sum_congr rfl fun k₂ _ ↦
+                congrArg _ (hfa k₁ k₂)).trans ?_
+              simp only [Finset.mul_sum]
               rw [Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm, Finset.sum_comm]
               refine Finset.sum_congr rfl fun _ _ ↦ ?_
               rw [Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm, Finset.sum_comm]
@@ -431,7 +436,7 @@ theorem multiBlockMatPartialTraceRight_coprod_canonical (hN : IsFusionRing Nf e 
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
         Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
           Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-    simp_rw [hpull]
+    refine (Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun y _ ↦ hpull c y).trans ?_
     rw [Finset.sum_comm, Finset.sum_congr rfl fun _ _ ↦ hpull3 _, Finset.sum_comm]
     exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦
       Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ (Finset.mul_sum _ _ _).symm

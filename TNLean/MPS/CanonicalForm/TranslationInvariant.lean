@@ -433,7 +433,7 @@ theorem exists_normal_blocks_of_no_small_divisor {d D N : ℕ}
       refine hFrom _ (hq.trans ?_)
       calc (dim k ^ 2 - Kraus.krausRank (Bp k) + 1) * dim k ^ 2
           ≤ (D ^ 2 + 1) * D ^ 2 := Nat.mul_le_mul (by omega) hd
-        _ ≤ (D ^ 2 + 1) ^ 2 := by nlinarith
+        _ ≤ (D ^ 2 + 1) ^ 2 := by nlinarith only
     exact (isNBlkInjective_smul_iff (hζ k) (Blk k) _).mp
       (isNBlkInjective_of_gaugeEquiv hB (hGauge k).symm)
   -- Group the blocks whose states agree up to a phase power.

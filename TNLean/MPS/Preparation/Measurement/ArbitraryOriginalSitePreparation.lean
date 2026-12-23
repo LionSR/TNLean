@@ -79,7 +79,8 @@ theorem exists_divisor_normal_sectors_fixedPoints {d D : ℕ} [NeZero d]
   have : NeZero n := ⟨Fintype.card_ne_zero⟩
   let e₀ : Fin n ≃ Cfg d g := (Fintype.equivFin (Cfg d g)).symm
   let e : Fin n ≃ Cfg d g := (Equiv.swap (0 : Fin n) (e₀.symm 0)).trans e₀
-  have he0 : e 0 = 0 := by simp [e]
+  have he0 : e 0 = 0 := by simp only [Equiv.trans_apply, Equiv.swap_apply_left,
+    Equiv.apply_symm_apply, e]
   obtain ⟨r, dim, μ, blocks, period, hper, hμ, hdim, hSame, hsum⟩ :=
     exists_periodic_blockDecomposition A
   have hperiodFac : ∀ k : Fin r, period k ∣ D.factorial := fun k ↦
@@ -191,7 +192,7 @@ private theorem norm_liftGroupState {d g n : ℕ} (e : Fin n ≃ Cfg d g) (M : �
   have hsq : ‖liftGroupState e M ψ₀‖ ^ 2 = ‖ψ₀‖ ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
     exact (groupCfgEquiv e M).symm.sum_comp fun x ↦ ‖ψ₀ x‖ ^ 2
-  nlinarith [norm_nonneg (liftGroupState e M ψ₀), norm_nonneg ψ₀]
+  nlinarith only [hsq, norm_nonneg (liftGroupState e M ψ₀), norm_nonneg ψ₀]
 
 private theorem liftGroupState_inner_normalizedMPVState {d D g n : ℕ} (e : Fin n ≃ Cfg d g)
     (A : MPSTensor d D) (M : ℕ) (ψ₀ : MPVSpace (Fin n) M) :
@@ -276,7 +277,7 @@ theorem exists_isOneRoundConversion_divisor_le_log {d D : ℕ} (hd2 : 2 ≤ d)
   set Lmin := L₀ + Lp + L1 + 1
   obtain ⟨Ks, hKs⟩ := exists_isPreparedInDepth_of_norm_eq_one hd (Lmin * g)
   set r := -(1 / 4 * Real.log t) with hr
-  have hr0 : 0 < r := by have := Real.log_neg ht0 ht1; rw [hr]; linarith
+  have hr0 : 0 < r := by have := Real.log_neg ht0 ht1; rw [hr]; linarith only [this]
   have hexp : ∀ q : ℕ, Real.exp (-(1 / 4) * q / correlationLength (t : ℂ)) =
       Real.exp (-(r * q)) := fun q ↦ by
     congr 1; rw [mul_div_right_comm, neg_div_correlationLength, hnorm, hr]; ring
@@ -297,30 +298,30 @@ theorem exists_isOneRoundConversion_divisor_le_log {d D : ℕ} (hd2 : 2 ≤ d)
   set Q := a * Real.log (M / ε) + bq
   have hQ1 : 1 ≤ Q := by
     have : 0 ≤ a * Real.log (M / ε) := by positivity
-    linarith
+    linarith only [hb1, this]
   have hQc : Q ≤ c₀ * Real.log (M / ε) := by
     have hbl : bq ≤ bq / Real.log 2 * Real.log (M / ε) := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
       exact mul_le_mul_of_nonneg_left hlog (zero_le_one.trans hb1)
-    simp only [c₀, add_mul]; linarith
+    simp only [c₀, add_mul]; linarith only [hbl]
   have hc : ∀ T : ℕ, ((T : ℝ) ≤ 4 * Cp * c₀ * Real.log (M / ε) ∨
       (T : ℝ) ≤ C1 * c₀ * Real.log (M / ε) ∨ (T : ℝ) ≤ Ks / Real.log 2 * Real.log (M / ε)) →
       (T : ℝ) ≤ (4 * Cp * c₀ + C1 * c₀ + Ks / Real.log 2) * Real.log (M / ε) := fun T hT ↦ by
     have h1 : 0 ≤ 4 * Cp * c₀ * Real.log (M / ε) := by positivity
     have h2 : 0 ≤ C1 * c₀ * Real.log (M / ε) := by positivity
     have h3 : 0 ≤ Ks / Real.log 2 * Real.log (M / ε) := by positivity
-    rw [add_mul, add_mul]; rcases hT with h | h | h <;> linarith
+    rw [add_mul, add_mul]; rcases hT with h | h | h <;> linarith only [h2, h3, h, h1]
   let φ₀ : MPVSpace (Fin n) M := WithLp.toLp 2 fun x ↦ mpv A (groupCfgEquiv e M x)
   have hφ₀_eq : ∀ x, φ₀ x = ∑ j, β M j * mpv (Aj j) x := fun x ↦ hφ M hgcd x
   have hφ₀_ne : φ₀ ≠ 0 := (liftGroupState_inner_normalizedMPVState e A M 0).1 h0
   set q := ⌈Q⌉₊
   have hQq : Q ≤ q := Nat.le_ceil Q
-  have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by linarith)
-  have hq0 : 0 < q := by exact_mod_cast (show (0 : ℝ) < q by linarith)
+  have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by linarith only [hQ1])
+  have hq0 : 0 < q := by exact_mod_cast (show (0 : ℝ) < q by linarith only [hQ1, hQq])
   have hLq : Lmin ≤ q := by
     have : (Lmin : ℝ) ≤ q := by
       have : 0 ≤ a * Real.log (M / ε) + max (Real.log K) 0 / r := by positivity
-      linarith
+      linarith only [hQq, this]
     exact_mod_cast this
   by_cases hqM : q ≤ M
   · obtain ⟨m', ℓ, hm, hsum, hℓq, hℓ2⟩ := exists_remainderBlocks hq0 hqM
@@ -338,7 +339,7 @@ theorem exists_isOneRoundConversion_divisor_le_log {d D : ℕ} (hd2 : 2 ≤ d)
       (norm_liftGroupState e M ψ₀).trans (norm_sum_smul_blockIsometryState hι' hdisj'
         (fun j ↦ (hσ j).posSemidef) htr hα hsum hinjℓ),
       hc _ (Or.inl ?_), ?_, ?_⟩
-    · push_cast; have : (0 : ℝ) ≤ Cp := Nat.cast_nonneg _; nlinarith
+    · push_cast; have : (0 : ℝ) ≤ Cp := Nat.cast_nonneg _; nlinarith only [hQ1, hQc, hqQ]
     · rw [hψ_fun]
       exact hCp AJ (blockPairs ι') ω hω α hα ℓ hsum (2 * q) (fun j c ↦ hωS j c)
         (fun k ↦ by have := hℓq k; omega) hℓ2 hinjℓ
@@ -346,7 +347,7 @@ theorem exists_isOneRoundConversion_divisor_le_log {d D : ℕ} (hd2 : 2 ≤ d)
       refine (herr (β M) hβ (m' + 1) ℓ hsum q hℓq hinjℓ φ₀ hφ₀_eq).trans ?_
       rw [hexp]
       have hMM : ((m' + 1 : ℕ) : ℝ) ≤ M := by rw [← hm]; exact_mod_cast Nat.div_le_self M q
-      have hM0 : (0 : ℝ) < M := by linarith
+      have hM0 : (0 : ℝ) < M := by linarith only [hM2']
       have hrq : Real.log K + Real.log M - Real.log ε ≤ r * q := by
         have h1 : r * Q ≤ r * q := mul_le_mul_of_nonneg_left hQq hr0.le
         have h2 : r * Q = Real.log (M / ε) + max (Real.log K) 0 + r * Lmin := by
@@ -374,7 +375,10 @@ theorem exists_isOneRoundConversion_divisor_le_log {d D : ℕ} (hd2 : 2 ≤ d)
           _ ≤ C1 * (c₀ * Real.log (M / ε)) := by gcongr
           _ = C1 * c₀ * Real.log (M / ε) := by ring
       · have hp := hC1 AJ (blockPairs ι') (fun _ : Fin 1 ↦ ω₁)
-          (fun j j' ↦ by simpa [Subsingleton.elim j j'] using hω₁) (fun _ ↦ 1) (by simp)
+          (fun j j' ↦ by simpa only [RCLike.star_def, Subsingleton.elim j j',
+             ↓reduceIte] using hω₁) (fun _ ↦ 1) (by simp only [
+             Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, star_one, mul_one,
+             Finset.sum_const, Finset.card_singleton, one_smul])
           (fun _ : Fin 1 ↦ M) hM1 M (fun _ c ↦ hω₁S c) (fun _ ↦ by omega) (fun _ ↦ le_rfl)
           (fun _ ↦ hinjM)
         simpa only [Fin.sum_univ_one, one_mul, ← hl1, liftGroupState, PiLp.toLp_apply] using hp
@@ -440,7 +444,7 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
   have hs0 : 0 < s := by omega
   obtain ⟨Ks, hKs⟩ := exists_isPreparedInDepth_of_norm_eq_one hd (4 * s * g)
   set r := -(1 / 4 * Real.log t) with hr
-  have hr0 : 0 < r := by have := Real.log_neg ht0 ht1; rw [hr]; linarith
+  have hr0 : 0 < r := by have := Real.log_neg ht0 ht1; rw [hr]; linarith only [this]
   have hexp : ∀ q : ℕ, Real.exp (-(1 / 4) * q / correlationLength (t : ℂ)) =
       Real.exp (-(r * q)) := fun q ↦ by
     congr 1; rw [mul_div_right_comm, neg_div_correlationLength, hnorm, hr]; ring
@@ -449,16 +453,17 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
   set bq : ℝ := max (Real.log K) 0 / r + 4 * s + 1
   have ha0 : 0 < a := by positivity
   have hb0 : 0 ≤ bq := by positivity
-  have hμ : 0 < Real.log (1 + Real.log 2) := Real.log_pos (by linarith)
+  have hμ : 0 < Real.log (1 + Real.log 2) := Real.log_pos (by linarith only [hl2])
   set c₀ := (C : ℝ) * ((1 + Real.logb 2 (a + bq + 1)) / Real.log (1 + Real.log 2) + 1 / Real.log 2)
   have hc₀ : 0 ≤ c₀ := by
-    have : 0 ≤ Real.logb 2 (a + bq + 1) := Real.logb_nonneg one_lt_two (by linarith); positivity
+    have : 0 ≤ Real.logb 2 (a + bq + 1) := Real.logb_nonneg one_lt_two (by linarith only [ha0,
+        hb0]); positivity
   refine ⟨c₀ + Ks / Real.log (1 + Real.log 2), fun ε hε hε1 M _ hM2 hgcd h0 ↦ ?_⟩
   have hM2' : (2 : ℝ) ≤ M := by exact_mod_cast hM2
   have hlog : Real.log 2 ≤ Real.log (M / ε) :=
     Real.log_le_log two_pos (hM2'.trans (le_div_self (by positivity) hε hε1))
   have hLX : Real.log (1 + Real.log 2) ≤ Real.log (Real.log (M / ε) + 1) :=
-    Real.log_le_log (by positivity) (by linarith)
+    Real.log_le_log (by positivity) (by linarith only [hlog])
   have hc : ∀ T : ℕ, ((T : ℝ) ≤ c₀ * Real.log (Real.log (M / ε) + 1) ∨ T ≤ Ks) →
       (T : ℝ) ≤ (c₀ + Ks / Real.log (1 + Real.log 2)) * Real.log (Real.log (M / ε) + 1) :=
     fun T hT ↦ by
@@ -470,9 +475,9 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
       have h3 : 0 ≤ Ks / Real.log (1 + Real.log 2) * Real.log (Real.log (M / ε) + 1) := by
         have := hμ.le.trans hLX; positivity
       rw [add_mul]; rcases hT with h | h
-      · linarith
+      · linarith only [h3, h]
       · have : (T : ℝ) ≤ Ks := by exact_mod_cast h
-        linarith
+        linarith only [h1, h2, this]
   let φ₀ : MPVSpace (Fin n) M := WithLp.toLp 2 fun x ↦ mpv A (groupCfgEquiv e M x)
   have hφ₀_eq : ∀ x, φ₀ x = ∑ j, β M j * mpv (Aj j) x := fun x ↦ hφ M hgcd x
   have hφ₀_ne : φ₀ ≠ 0 := (liftGroupState_inner_normalizedMPVState e A M 0).1 h0
@@ -485,7 +490,7 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
     have : ((4 * s : ℕ) : ℝ) ≤ q := by
       push_cast
       have : (0 : ℝ) ≤ a * Real.log (M / ε) + max (Real.log K) 0 / r + 1 := by positivity
-      linarith
+      linarith only [hQq, this]
     exact_mod_cast this
   by_cases hqM : q ≤ M
   · have hq0 : 0 < q := by omega
@@ -507,25 +512,27 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
       hc _ (Or.inl ?_), ?_, ?_⟩
     · refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
       have h2h : (2 : ℝ) ^ h ≤ q := by
-        have hnat : 2 ^ h ≤ q := (show 2 ^ h ≤ 2 ^ (h + 2) * s by
-          rw [pow_add]; nlinarith [Nat.one_le_two_pow (n := h)]).trans hh1
+        have hnat : 2 ^ h ≤ q := ((Nat.pow_le_pow_right two_pos (by omega)).trans
+          (Nat.le_mul_of_pos_right (2 ^ (h + 2)) hs0)).trans hh1
         exact_mod_cast hnat
-      linarith
+      linarith only [hqQ, h2h]
     · rw [hψ_fun]
       exact hC (by omega) h ℓ hsum (fun k ↦ hh1.trans (hℓq k))
-        (fun k ↦ (hℓ2 k).trans (by nlinarith)) ω hω (fun j x ↦ hωS j x) α hα
+        (fun k ↦ (hℓ2 k).trans (by
+          rw [show 2 ^ (h + 1) * (8 * s) = 2 * (2 ^ (h + 1) * (4 * s)) by ring]; omega))
+        ω hω (fun j x ↦ hωS j x) α hα
     · rw [(liftGroupState_inner_normalizedMPVState e A M ψ₀).2.2.1]
       refine (herr (β M) hβ (m' + 1) ℓ hsum q hℓq hinjℓ φ₀ hφ₀_eq).trans ?_
       rw [hexp]
       have hMM : ((m' + 1 : ℕ) : ℝ) ≤ M := by rw [← hm]; exact_mod_cast Nat.div_le_self M q
-      have hM0 : (0 : ℝ) < M := by linarith
+      have hM0 : (0 : ℝ) < M := by linarith only [hM2']
       have hrq : Real.log K + Real.log M - Real.log ε ≤ r * q := by
         have h1 : r * Q ≤ r * q := mul_le_mul_of_nonneg_left hQq hr0.le
         have h2 : r * Q = Real.log (M / ε) + max (Real.log K) 0 + r * (4 * s + 1) := by
           simp only [Q, bq, a]; field_simp; ring
         rw [Real.log_div hM0.ne' hε.ne'] at h2
         have : 0 ≤ r * (4 * s + 1) := by positivity
-        linarith [le_max_left (Real.log K) 0]
+        linarith only [h1, h2, this, le_max_left (Real.log K) 0]
       calc K * (((m' + 1 : ℕ) : ℝ) * Real.exp (-(r * q)))
           ≤ K * (M * Real.exp (-(r * q))) := by gcongr
         _ ≤ ε := mul_mul_exp_neg_le_of_log_le hK hM0 hε hrq
@@ -543,13 +550,15 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
         one_sub_norm_inner_self_le hε hψ1⟩
       · refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
         have h2h : (2 : ℝ) ^ h ≤ M := by
-          have hnat : 2 ^ h ≤ M := (show 2 ^ h ≤ 2 ^ (h + 2) * s by
-            rw [pow_add]; nlinarith [Nat.one_le_two_pow (n := h)]).trans hh1
+          have hnat : 2 ^ h ≤ M := ((Nat.pow_le_pow_right two_pos (by omega)).trans
+            (Nat.le_mul_of_pos_right (2 ^ (h + 2)) hs0)).trans hh1
           exact_mod_cast hnat
-        linarith
+        linarith only [hMQ, h2h]
       · have hp := hC (b := 1) (by omega) h (fun _ : Fin 1 ↦ M) hM1 (fun _ ↦ hh1)
-          (fun _ ↦ by nlinarith) (fun _ ↦ ω₁)
-          (fun j j' ↦ by simpa [Subsingleton.elim j j'] using hω₁)
+          (fun _ ↦ by
+            rw [show 2 ^ (h + 1) * (8 * s) = 2 * (2 ^ (h + 1) * (4 * s)) by ring]; omega)
+          (fun _ ↦ ω₁)
+          (fun j j' ↦ by simpa only [RCLike.star_def, Subsingleton.elim j j', ↓reduceIte] using hω₁)
           (fun _ x ↦ hω₁S x) (fun _ ↦ 1) (by simp)
         simpa only [Fin.sum_univ_one, one_mul, ← hl1, liftGroupState, PiLp.toLp_apply] using hp
     · refine ⟨normalizedMPVState A (M * g), Ks, hψ1, hc _ (Or.inr le_rfl),
@@ -641,7 +650,7 @@ theorem exists_isOneRoundConversion_le_log_arbitrary {d D : ℕ} (A : MPSTensor 
     have h2 : (K₀ : ℝ) ≤ K₀ / Real.log 2 * Real.log (N / ε) := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
       exact mul_le_mul_of_nonneg_left hlogN (Nat.cast_nonneg _)
-    rw [add_mul]; linarith
+    rw [add_mul]; linarith only [h1, h2]
   · push Not at hshort
     let g := N.gcd D.factorial
     have hg : 0 < g := Nat.gcd_pos_of_pos_left _ (by omega)
@@ -669,7 +678,7 @@ theorem exists_isOneRoundConversion_le_log_arbitrary {d D : ℕ} (A : MPSTensor 
       calc (T : ℝ) ≤ cdiv g * Real.log (M / ε) := hT
         _ ≤ cmax * Real.log (M / ε) := mul_le_mul_of_nonneg_right hcg hlogM0
         _ ≤ cmax * Real.log (N / ε) := mul_le_mul_of_nonneg_left hlogM hcmax0
-        _ ≤ (cmax + K₀ / Real.log 2) * Real.log (N / ε) := by rw [add_mul]; linarith
+        _ ≤ (cmax + K₀ / Real.log 2) * Real.log (N / ε) := by rw [add_mul]; linarith only [hK0]
     exact transport_oneRound_eq hMg ⟨ψ, T, hψ1, hT', hprep, herr⟩
 
 /-- **All translation-invariant MPS prepared in depth `O(log(log(N/ε) + 1))` on original sites.**
@@ -710,7 +719,7 @@ theorem exists_isMeasurementConversion_le_log_log_arbitrary {d D : ℕ} (A : MPS
   choose cdiv hcdiv using hdiv
   obtain ⟨K₀, hK₀⟩ := exists_isPreparedInDepth_of_norm_eq_one (by omega : 0 < d) (2 * D.factorial)
   have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  have hμ : 0 < Real.log (1 + Real.log 2) := Real.log_pos (by linarith)
+  have hμ : 0 < Real.log (1 + Real.log 2) := Real.log_pos (by linarith only [hl2])
   set cmax : ℝ := ∑ g ∈ D.factorial.divisors, max (cdiv g) 0
   have hcmax0 : 0 ≤ cmax := Finset.sum_nonneg fun _ _ ↦ le_max_right _ _
   refine ⟨cmax + K₀ / Real.log (1 + Real.log 2), fun ε hε hε1 N _ hN2 h0 ↦ ?_⟩
@@ -718,7 +727,7 @@ theorem exists_isMeasurementConversion_le_log_log_arbitrary {d D : ℕ} (A : MPS
   have hlogN : Real.log 2 ≤ Real.log (N / ε) :=
     Real.log_le_log two_pos (hN2'.trans (le_div_self (by positivity) hε hε1))
   have hLX : Real.log (1 + Real.log 2) ≤ Real.log (Real.log (N / ε) + 1) :=
-    Real.log_le_log (by positivity) (by linarith)
+    Real.log_le_log (by positivity) (by linarith only [hlogN])
   have hLX0 : 0 ≤ Real.log (Real.log (N / ε) + 1) := hμ.le.trans hLX
   by_cases hshort : N < 2 * D.factorial
   · have hψ1 := norm_normalizedMPVState h0
@@ -730,7 +739,7 @@ theorem exists_isMeasurementConversion_le_log_log_arbitrary {d D : ℕ} (A : MPS
     have h2 : (K₀ : ℝ) ≤ K₀ / Real.log (1 + Real.log 2) * Real.log (Real.log (N / ε) + 1) := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hμ]
       exact mul_le_mul_of_nonneg_left hLX (Nat.cast_nonneg _)
-    rw [add_mul]; linarith
+    rw [add_mul]; linarith only [h1, h2]
   · push Not at hshort
     let g := N.gcd D.factorial
     have hg : 0 < g := Nat.gcd_pos_of_pos_left _ (by omega)
@@ -752,9 +761,9 @@ theorem exists_isMeasurementConversion_le_log_log_arbitrary {d D : ℕ} (A : MPS
       Real.log_le_log (by positivity) (div_le_div_of_nonneg_right
         (by exact_mod_cast Nat.div_le_self N g) hε.le)
     have hLM : Real.log (Real.log (M / ε) + 1) ≤ Real.log (Real.log (N / ε) + 1) :=
-      Real.log_le_log (by linarith) (by linarith)
+      Real.log_le_log (by linarith only [hl2, hlogM]) (by linarith only [hlogMN])
     have hLM0 : 0 ≤ Real.log (Real.log (M / ε) + 1) :=
-      hμ.le.trans (Real.log_le_log (by positivity) (by linarith))
+      hμ.le.trans (Real.log_le_log (by positivity) (by linarith only [hlogM]))
     have hcg : cdiv g ≤ cmax := (le_max_left _ _).trans
       (Finset.single_le_sum (fun x _ ↦ le_max_right (cdiv x) 0) hg_mem)
     have hT' : (T : ℝ) ≤ (cmax + K₀ / Real.log (1 + Real.log 2)) *
@@ -765,7 +774,7 @@ theorem exists_isMeasurementConversion_le_log_log_arbitrary {d D : ℕ} (A : MPS
         _ ≤ cmax * Real.log (Real.log (M / ε) + 1) := mul_le_mul_of_nonneg_right hcg hLM0
         _ ≤ cmax * Real.log (Real.log (N / ε) + 1) := mul_le_mul_of_nonneg_left hLM hcmax0
         _ ≤ (cmax + K₀ / Real.log (1 + Real.log 2)) * Real.log (Real.log (N / ε) + 1) := by
-          rw [add_mul]; linarith
+          rw [add_mul]; linarith only [hK0]
     exact transport_measurement_eq hMg ⟨ψ, T, hψ1, hT', hprep, herr⟩
 
 end AllTranslationInvariant

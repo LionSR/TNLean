@@ -74,7 +74,7 @@ theorem exp_neg_div_correlationLength_le_norm_pow {lam : ℂ} (hpos : 0 < ‖lam
     field_simp
   rw [hξ', ← Real.exp_log (pow_pos hpos t), Real.log_pow, Real.exp_le_exp]
   have hts' : (t : ℝ) + 1 ≤ s := by exact_mod_cast hts
-  nlinarith
+  nlinarith only [hlog, hts']
 
 /-- The powers of the complement `E_A - P` of the fixed-point projection decay at every
 rate `r` above `|λ₂|` in operator norm.

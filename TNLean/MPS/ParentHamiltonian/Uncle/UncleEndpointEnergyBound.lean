@@ -295,6 +295,6 @@ theorem re_inner_hamiltonian_uncleInteraction_trial_le_mul
     _ ≤ 8 * C * N := by
       push_cast
       have hNreal : (1 : ℝ) ≤ N := by exact_mod_cast (Nat.succ_le_iff.mpr hN)
-      nlinarith [mul_le_mul_of_nonneg_left hNreal hC.le]
+      linarith [mul_le_mul_of_nonneg_left hNreal hC.le]
 
 end MPSTensor

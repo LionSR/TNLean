@@ -351,7 +351,8 @@ private theorem twoByTwoDepthOneRenormUnitary_conj_apply
       r * ((∏ v, (Wb v : MP)ᴴ (σc v) (σ' v)) * ψc.ofLp σ' * Ω.ofLp rA) := by
     rw [Finset.sum_eq_single rA]; · simp only [↓reduceIte, mul_one]; ring
     · exact fun r' _ hr' ↦ by simp [Ne.symm hr']
-    · simp
+    · simp only [Finset.mem_univ, not_true_eq_false, Matrix.conjTranspose_apply, RCLike.star_def,
+        ↓reduceIte, mul_one, mul_eq_zero, IsEmpty.forall_iff]
   simp_rw [hsum, ← Finset.mul_sum, ← Finset.sum_mul]
   change r * _ = r * (((Matrix.piKronecker fun v ↦ (Wb v : MP))ᴴ *ᵥ ψc.ofLp) σc * Ω.ofLp rA)
   simp only [Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mulVec_apply]
@@ -698,7 +699,9 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_openRect [Fintype P] [Decidab
   have hRpos := twoByTwoInhomogeneousScale_pos (G := G) (3 * w * h - w - h) c d hc hd
   have hV : Fintype.card (ORV w h) = w * h := by simp
   have hE : Fintype.card (OpenRectInteriorBond w h) = 2 * w * h - w - h := by
-    have hw := NeZero.pos w; have hh := NeZero.pos h; have hle : w + h ≤ 2 * w * h := by nlinarith
+    have hw := NeZero.pos w; have hh := NeZero.pos h; have hle : w + h ≤ 2 * w * h := by
+        nlinarith only [hw,
+        hh]
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
     zify [hw, hh, show w ≤ 2 * w * h by omega, show h ≤ 2 * w * h - w by omega]; ring
   have hVE : Fintype.card (ORV w h) + (2 * w * h - w - h) = 3 * w * h - w - h := by
@@ -817,11 +820,11 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_cylinder [Fintype P] [Decidab
   have hRpos := twoByTwoInhomogeneousScale_pos (G := G) (3 * w * h - w) c d hc hd
   have hV : Fintype.card (CV w h) = w * h := by simp [ZMod.card]
   have hE : Fintype.card (CylInteriorBond w h) = 2 * w * h - w := by
-    have hh := NeZero.pos h; have hle : w ≤ 2 * w * h := by nlinarith
+    have hh := NeZero.pos h; have hle : w ≤ 2 * w * h := by nlinarith only [hh]
     simp only [Fintype.card_sum, Fintype.card_prod, ZMod.card, Fintype.card_fin]
     zify [hh, hle]; ring
   have hVE : Fintype.card (CV w h) + (2 * w * h - w) = 3 * w * h - w := by
-    have := NeZero.pos w; have := NeZero.pos h; have : w ≤ 2 * (w * h) := by nlinarith
+    have := NeZero.pos w; have := NeZero.pos h; have : w ≤ 2 * (w * h) := by nlinarith only [this]
     rw [hV, mul_assoc 2, mul_assoc 3]; omega
   refine ⟨c, hc, d, hd, ι, Uloc, hortho,
     by rw [finrank_span_eq_card hortho.linearIndependent, Fintype.card_fun]; congr 1

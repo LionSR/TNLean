@@ -132,25 +132,25 @@ theorem exists_snakeGridMPS_of_uniformAreaLaw (harea : PEPS.AreaLaw.UniformAreaL
     positivity
   let C : ℝ := 2 * C₀ + 64 * Real.sqrt (2 * a) * (Real.log (2 * b) + 6)
   have hC : 0 ≤ C := by
-    have hlog : 0 ≤ Real.log (2 * b) := Real.log_nonneg (by linarith)
+    have hlog : 0 ≤ Real.log (2 * b) := Real.log_nonneg (by linarith only [hb])
     dsimp [C]
     positivity
   refine ⟨C, hC, ?_⟩
   intro L hL H hH hHJ E₀ Ω hΩ hgap hspan
   have hLreal : (2 : ℝ) ≤ L := by exact_mod_cast hL
-  have hLpos : (0 : ℝ) < L := by linarith
-  have hN : 1 ≤ L * L := by nlinarith
+  have hLpos : (0 : ℝ) < L := by linarith only [hLreal]
+  have hN : 1 ≤ L * L := by nlinarith only [hL]
   have hNreal : (1 : ℝ) ≤ (L * L : ℕ) := by exact_mod_cast hN
   let ε : ℝ := 1 / (L : ℝ)
   have hε : 0 < ε := by dsimp [ε]; positivity
-  have hε1 : ε ≤ 1 := by dsimp [ε]; rw [div_le_iff₀ hLpos]; linarith
+  have hε1 : ε ≤ 1 := by dsimp [ε]; rw [div_le_iff₀ hLpos]; linarith only [hLreal]
   let s : ℝ := Real.sqrt (a * ((L : ℝ) + 2))
   have hs : 0 < s := Real.sqrt_pos.mpr (by positivity)
   let y : ℝ := 2 * ((L * L : ℕ) : ℝ) * b / ε
   have hy : 1 < y := by
     dsimp [y]
     apply (lt_div_iff₀ hε).2
-    nlinarith
+    nlinarith only [hb, hNreal, hε1]
   let w : ℝ := 64 * s * Real.log y
   have hw : 0 ≤ w := mul_nonneg (by positivity) (Real.log_nonneg hy.le)
   let ψ := snakeGridStateEquiv L q Ω
@@ -238,12 +238,12 @@ theorem exists_snakeGridMPS_of_uniformAreaLaw (harea : PEPS.AreaLaw.UniformAreaL
     rw [Nat.card_Ico, nsmul_eq_mul, Nat.cast_sub hN, Nat.cast_one]
     calc
       _ ≤ ((L * L : ℕ) : ℝ) * (ε / (2 * ((L * L : ℕ) : ℝ))) :=
-        mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+        mul_le_mul_of_nonneg_right (by linarith only) (by positivity)
       _ = ε / 2 := by field_simp
   have hpos : 0 < ‖Ψ‖ := by
     have ht := norm_sub_norm_le ψ Ψ
     rw [hψ] at ht
-    linarith
+    linarith only [hε1, hsum, ht]
   let χ := (‖Ψ‖ : ℂ)⁻¹ • Ψ
   have hχ : ‖χ‖ = 1 := norm_smul_inv_norm (𝕜 := ℂ) (norm_pos_iff.mp hpos)
   have hχerr : ‖χ - ψ‖ ≤ ε := by
@@ -258,7 +258,7 @@ theorem exists_snakeGridMPS_of_uniformAreaLaw (harea : PEPS.AreaLaw.UniformAreaL
       simpa only [hψ] using abs_norm_sub_norm_le ψ Ψ
     have ht := norm_sub_le_norm_sub_add_norm_sub χ Ψ ψ
     rw [hd, norm_sub_rev Ψ ψ] at ht
-    linarith
+    linarith only [hsum, hn, ht]
   let D : ℕ := ⌊Real.exp (C₀ * ((L : ℝ) + 1) + w)⌋₊
   have hmps : IsOpenMPS (L * L) q D (fun x ↦ Ψ x) := by
     apply isOpenMPS_of_internal_cutMatrix_rank_le
@@ -272,7 +272,7 @@ theorem exists_snakeGridMPS_of_uniformAreaLaw (harea : PEPS.AreaLaw.UniformAreaL
     change (((Q k).submatrix (f k).symm (f k).symm).rank : ℝ) ≤ _
     rw [Matrix.rank_submatrix]
     exact ((ManyBody.regionState_posSemidef (A k) Ω).rank_spectralProjectionGE_exp_le
-      htrace (S k) w).trans (Real.exp_le_exp.mpr (by linarith [hS k]))
+      htrace (S k) w).trans (Real.exp_le_exp.mpr (by linarith only [hS k, hS]))
   have hmpsχ : IsOpenMPS (L * L) q D (fun x ↦ χ x) := hmps.smul _
   have hDbound : (D : ℝ) ≤ Real.exp (C * L) := by
     refine (Nat.floor_le (Real.exp_pos _).le).trans (Real.exp_le_exp.mpr ?_)
@@ -284,7 +284,7 @@ theorem exists_snakeGridMPS_of_uniformAreaLaw (harea : PEPS.AreaLaw.UniformAreaL
     dsimp [w, s]
     rw [hy']
     dsimp [C]
-    nlinarith
+    nlinarith only [hC₀, hLreal, hwindow]
   refine ⟨D, (snakeGridStateEquiv L q).symm χ, ?_, ?_, ?_, hDbound⟩
   · exact ((snakeGridStateEquiv L q).symm.norm_map χ).trans hχ
   · simpa only [LinearIsometryEquiv.apply_symm_apply] using hmpsχ

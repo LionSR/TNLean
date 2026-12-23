@@ -249,7 +249,7 @@ theorem ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_of_threeBlo
   exact ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_map_groundSpace
     μ A hμ (fun j ↦ (hP j).norm)
     (fun n hn ↦ wordTupleSpanTop_of_ge_of_tracePreserving A hSpan
-      (fun j ↦ (hP j).norm) hn) (by nlinarith) hRN
+      (fun j ↦ (hP j).norm) hn) (by linarith) hRN
 
 end MPSTensor
 

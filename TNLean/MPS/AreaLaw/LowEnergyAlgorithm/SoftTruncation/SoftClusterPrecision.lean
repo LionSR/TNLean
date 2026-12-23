@@ -153,11 +153,12 @@ private theorem three_bulk_soft_cap {σ : Type*} [Fintype σ] [DecidableEq σ]
       cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1) else A j) - (e j : ℂ) • 1)) + Y ≤
       (a + 3 * (t * (1 + Real.log (m : ℝ))) + b + c) • 1 := by
   let cap : ℝ := t * (1 + Real.log (m : ℝ))
-  have hraw (j : Fin 5) (d : ℝ) (hd : A j ≤ d • 1) :
-      A j - (e j : ℂ) • 1 ≤ d • 1 :=
-    (sub_le_self (A j) (by
-      simpa only [Complex.coe_smul] using
-        smul_nonneg (he j) (zero_le_one : (0 : Matrix σ σ ℂ) ≤ 1))).trans hd
+  with_reducible_and_instances
+    have hraw (j : Fin 5) (d : ℝ) (hd : A j ≤ d • 1) :
+        A j - (e j : ℂ) • 1 ≤ d • 1 :=
+      (sub_le_self (A j) (by
+        simpa only [Complex.coe_smul] using
+          smul_nonneg (he j) (zero_le_one : (0 : Matrix σ σ ℂ) ≤ 1))).trans hd
   have hsoft (j : Fin 5) (hj : j ∈ ({0, 2, 4} : Finset (Fin 5))) :
       (p j : ℂ) • (1 : Matrix σ σ ℂ) +
         cfc (Real.softTruncation t m) (A j - (p j : ℂ) • 1) - (e j : ℂ) • 1 ≤ cap • 1 := by
@@ -280,7 +281,7 @@ theorem norm_five_region_soft_three_bulk_le {L q k1 k2 k3 k4 ell : ℕ}
       abs_of_nonneg hupper0, show |(30 : ℝ)| = 30 by norm_num] using hmax
   calc
     ‖G‖ ≤ max 30 upper := hnorm
-    _ ≤ upper + 30 := max_le (by linarith only [hupper0]) (by linarith)
+    _ ≤ upper + 30 := max_le (by linarith only [hupper0]) (by linarith only)
     _ = 3 * t * (1 + Real.log (m : ℝ)) + 4 * (ell : ℝ) + 34 := by
       dsimp only [upper, cap]
       ring

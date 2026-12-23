@@ -349,7 +349,7 @@ private theorem compressed_std_finrank_le_mul_add_mul {m : ℕ} (hm : 2 ≤ m)
   have hRange_ge : ru + rv ≤ finrank ℂ (T.map πTL) := by
     have hsup := Submodule.finrank_sup_add_finrank_inf_eq P Q
     have := finrank_mono (sup_le hP_le hQ_le); rw [hP_dim, hQ_dim] at hsup
-    have : ru + rv + ru * rv ≤ m * ru + m * rv := by nlinarith
+    have : ru + rv + ru * rv ≤ m * ru + m * rv := by nlinarith only [hm, hru_le, hrv_le]
     omega
   have hrnT := Submodule.finrank_map_add_finrank_inf_ker πTL T
   by_cases hrc0 : rc = 0

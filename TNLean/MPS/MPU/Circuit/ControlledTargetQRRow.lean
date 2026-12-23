@@ -250,7 +250,7 @@ theorem norm_decode_roundedGivensRowStep_sub_exact_le {ρ : Type*} [Fintype ρ] 
   have hlen : s / 2 ≤ Real.sqrt (‖M p k‖ ^ 2 + ‖M q k‖ ^ 2) := by
     have hdiff : Real.sqrt (‖A p k - M p k‖ ^ 2 + ‖A q k - M q k‖ ^ 2) ≤ 2 * ‖M - A‖ := by
       refine (Real.sqrt_le_iff.2 ⟨by positivity, ?_⟩)
-      nlinarith [pow_le_pow_left₀ (norm_nonneg _) (hentry p) 2,
+      nlinarith only [pow_le_pow_left₀ (norm_nonneg _) (hentry p) 2,
         pow_le_pow_left₀ (norm_nonneg _) (hentry q) 2]
     linarith [hlip.trans hdiff]
   have hround := norm_decode_roundedGivensRowStep_sub_le X hpq hX hw (half_pos hs) hlen

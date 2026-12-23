@@ -182,8 +182,8 @@ theorem exists_rational_leftFamily_approximation_of_orthonormalization
     dsimp only [θ]
     rw [← mul_div_assoc]
     apply (div_le_iff₀ (by positivity : 0 < 2 * ((V.card : ℝ) + 1))).mpr
-    nlinarith
-  have hsmall : (r : ℝ) * θ < 1 := by nlinarith
+    linarith
+  have hsmall : (r : ℝ) * θ < 1 := by linarith
   refine ⟨T, Finset.card_image_le.trans (by simpa using hr), ?_, ?_⟩
   · intro v hv
     obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hv
