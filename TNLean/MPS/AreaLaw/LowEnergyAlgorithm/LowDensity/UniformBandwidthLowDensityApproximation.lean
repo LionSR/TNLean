@@ -111,42 +111,10 @@ private theorem uniform_fixed_cut_log_rank_le {Kc b0 etaLD b g g' u u' a : ℝ}
   have hWpos : (0 : ℝ) < (W : ℝ) := by exact_mod_cast (by omega : 0 < W)
   have hrpos : (0 : ℝ) < (R : ℝ) :=
     pos_of_mul_pos_left (hWpos.trans_le hWdim) (Real.exp_pos _).le
-  have hminb2 : min (b / 2) (etaLD / 2) = b / 2 := min_eq_left (by linarith only [hbcap, hb])
-  have hg'eq : g' = min (b / 12) 1 := by
-    rw [hg', hminb2, show b / 2 / 6 = b / 12 by ring]
-  have hg'pos : 0 < g' := by rw [hg'eq]; exact lt_min (by positivity) zero_lt_one
-  have hg'ge : g / 2 ≤ g' := by
-    rw [hg'eq, hgdef]
-    rcases le_total (b / 12) 1 with h12 | h12
-    · rw [min_eq_left h12]; linarith only [min_le_left (b / 6) (1 : ℝ)]
-    · rw [min_eq_right h12]; linarith only [min_le_right (b / 6) (1 : ℝ)]
-  have hinvg' : 1 / g' ≤ 2 / g :=
-    (div_le_div_iff₀ hg'pos hg).mpr (by linarith only [hg'ge])
-  have hlog2 : Real.log 2 ≤ 1 := by
-    linarith only [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
-  have hu'le : u' ≤ 2 * u := by
-    have hl := Real.log_le_log (by positivity : 0 < 1 / g') hinvg'
-    rw [show (2 : ℝ) / g = 2 * (1 / g) by ring,
-      Real.log_mul (by norm_num) (by positivity)] at hl
-    rw [hu', hu]; linarith only [hl, hlog2, hlogq, hlogg, hlogeta]
   have hlogW : Real.log (W : ℝ) ≤ Real.log (R : ℝ) + 16 * Kc * X := by
-    have hl := Real.log_le_log hWpos hWdim
-    rw [Real.log_mul hrpos.ne' (Real.exp_pos _).ne', Real.log_exp] at hl
-    have hu'nn : 0 ≤ u' := by
-      have hlg' : 0 ≤ Real.log (1 / g') :=
-        Real.log_nonneg ((one_le_div hg'pos).mpr (by rw [hg'eq]; exact min_le_right _ _))
-      rw [hu']; linarith only [hlogq, hlg', hlogeta]
-    have hcube : u' ^ 3 ≤ (2 * u) ^ 3 := pow_le_pow_left₀ hu'nn hu'le 3
-    have hterm1 : u' ^ 3 / g' ≤ 16 * (u ^ 3 / g) := by
-      calc
-        u' ^ 3 / g' = u' ^ 3 * (1 / g') := by ring
-        _ ≤ (2 * u) ^ 3 * (2 / g) := mul_le_mul hcube hinvg' (by positivity) (by positivity)
-        _ = 16 * (u ^ 3 / g) := by ring
-    have hterm2 : etaLD * u' ≤ 16 * (etaLD * u) := by
-      have := mul_le_mul_of_nonneg_left hu'le hLD.le
-      nlinarith only [this, mul_nonneg hLD.le (zero_le_one.trans hu1)]
-    rw [hX]; linarith only [hKc, hl, hterm1, hterm2, mul_nonneg (sub_nonneg.2 hterm1) hKc.le,
-        mul_nonneg (sub_nonneg.2 hterm2) hKc.le]
+    have hl := uniform_bandwidth_initial_log_dim_le hKc hLD hb hbcap hq hWpos hrpos
+    rw [hX, hu, hgdef]
+    exact hl (by rw [hu', hg'] at hWdim; exact hWdim)
   have hbudget : Real.log ((W * D1 ^ 2 : ℕ) : ℝ) ≤
       Real.log (R : ℝ) + K * (X + Y) * (1 + Real.log a) := by
     have hDpos : (0 : ℝ) < (D1 : ℝ) := by exact_mod_cast hD1
@@ -159,8 +127,6 @@ private theorem uniform_fixed_cut_log_rank_le {Kc b0 etaLD b g g' u u' a : ℝ}
   have hsrLe : (n : ℝ) ≤ ((W * D1 ^ 2 : ℕ) : ℝ) := by exact_mod_cast hrank
   exact (Real.log_le_log hsrPos hsrLe).trans hbudget
 
-set_option maxHeartbeats 800000 in
--- The fixed-cut rank proof retains dependent physical interval configuration coordinates.
 /-- One universal constant, quantified before `etaLD > 0`, controls the strict fixed-cut
 approximation rank for every positive local dimension `q ≥ 1`, every prescribed interval `J`,
 every positive deficit `v`, and every accuracy `0 < delta ≤ 1`. Bandwidth-uniform version of

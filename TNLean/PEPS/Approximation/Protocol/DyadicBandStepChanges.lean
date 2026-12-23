@@ -153,7 +153,7 @@ theorem BandOperation.readings_of_ne {op : BandOperation GuideLabel} {Q : GuideL
       (closure_subset_thickening hδ R (sub_mem_closure hcl))
   obtain ⟨ε, e1, e2, e3, hmem⟩ :=
     ((hfb p).and ((hfa p).and ((hfs p).and (tendsto_add_smul_nhdsGT p _ hU)))).exists
-  obtain ⟨m1, m2, m3⟩ := op.treated_mem hop htn hmem
+  with_reducible_and_instances obtain ⟨m1, m2, m3⟩ := op.treated_mem hop htn hmem
   refine ⟨?_, ?_, ?_⟩
   · rw [e3]; exact m3
   · rw [e1]; exact m1
@@ -193,7 +193,7 @@ theorem BandOperation.treated_frame_facts {op : BandOperation GuideLabel} {Q : G
   obtain ⟨hV, hinc⟩ := readings_isTrueVertex_iff_of_far hfb hfa hiff hfar hδ
   refine ⟨hV, hinc, fun z hz p hp => ?_, fun p p' hp hp' => ?_⟩
   · have := hfar z (hfb.isTrueVertex hz) p (hfb.ne_subset_closure hfa hp)
-    nlinarith only [ht, hε, this]
+    linarith only [ht, hε, this, mul_pos ht (sub_pos.2 hε)]
   · have hsub : ∀ x, fb x ≠ fa x → x - d ∈ closedEdgeBand n e (-8) 2 := fun x hx =>
       closure_edgeBand_subset n e (-8) 2 (closure_mono (op.treated_ne_subset (n := n) (t := t)
         (e := e) (g := g₀)) (sub_mem_closure (hfb.ne_subset_closure hfa hx)))
@@ -281,7 +281,8 @@ theorem bandBirth_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
       (suppliedPatch P _ hr) hda =
       (guideFrame (cellCenterPos L) q fb (labelParty R) guidePlaceholder rank Vb
         (suppliedPatch P _ hr) hdb).changeOwner T (labelParty R Q) :=
-    guideFrame_eq_changeOwner_of_ne (fun x => by simp [T]) hVV (fun x hx => (hkey _ hx).2)
+    guideFrame_eq_changeOwner_of_ne (fun x => by simp only [ne_eq, Finset.mem_filter,
+        Finset.mem_univ, true_and, T]) hVV (fun x hx => (hkey _ hx).2)
       fun z hz => (hinc z ((hmb z).1 hz)).symm
   rw [hFb, hFa, hafter]
   obtain ⟨w, hw, hu, hs, herr⟩ := bandBirth_step_guideFrame (L := L) (hole := suppliedPatch P _ hr)
@@ -396,27 +397,28 @@ theorem bandDeath_hasFrameChange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
         exact (and_iff_right (Finset.mem_univ x)).trans ne_comm) hVV
       (fun x hx => (hkey _ (Ne.symm hx)).2) fun z hz => hinc z ((hV z).2 ((hma z).1 hz))
   rw [hFb, hFa, hbefore]
-  obtain ⟨M, hM, hu, -, hn, herr⟩ := bandDeath_step_guideFrame (L := L)
-    (hole := suppliedPatch P _ hr)
-    (V := Va) (hV := hda) (own := labelParty R) (ph := guidePlaceholder) (rank := rank)
-    hD hLL hΩ hΩ₁ (fun v => cellCenterPos_eq_sitePosition_add v) hm₀ hc.a_le op e g₀ d
-    ((1 : ℝ), (1 : ℝ)) ht.le htn
-    (le_mul_of_one_le_left (by positivity) hA₀ |>.trans' (R.side_le hk2))
-    hε2 hfs hfb hfa (fun z hz => (hma z).1 hz)
-    (fun z _ => ⟨suppliedPatch_center P hr z, by simp [ht_def]⟩) (T := T) (Q := labelParty R Q)
-    (fun x hx => by
-      have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
-      rw [(hkey _ hx').1])
-    (disjoint_outerHoles_guideFrame (g := fa) (V := Va) (hV := hda)
-      (T := T) fun z hz x hx => by
-      have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
-      simpa only [suppliedPatch_center, suppliedPatch_scale, mul_assoc] using
-        hTfar z ((hV z).2 ((hma z).1 hz)) _ hx')
-    (fun x hx y hy => by
-      have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
-      have hy' : fb (cellCenterPos L y) ≠ fa (cellCenterPos L y) := by simpa [T] using hy
-      exact (hTdiam _ _ hx' hy').trans (le_mul_of_one_le_left hn.le hA₀))
-    (fun x hx => by simpa [T] using hx)
+  with_reducible_and_instances
+    obtain ⟨M, hM, hu, -, hn, herr⟩ := bandDeath_step_guideFrame (L := L)
+      (hole := suppliedPatch P _ hr)
+      (V := Va) (hV := hda) (own := labelParty R) (ph := guidePlaceholder) (rank := rank)
+      hD hLL hΩ hΩ₁ (fun v => cellCenterPos_eq_sitePosition_add v) hm₀ hc.a_le op e g₀ d
+      ((1 : ℝ), (1 : ℝ)) ht.le htn
+      (le_mul_of_one_le_left (by positivity) hA₀ |>.trans' (R.side_le hk2))
+      hε2 hfs hfb hfa (fun z hz => (hma z).1 hz)
+      (fun z _ => ⟨suppliedPatch_center P hr z, by simp [ht_def]⟩) (T := T) (Q := labelParty R Q)
+      (fun x hx => by
+        have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
+        rw [(hkey _ hx').1])
+      (disjoint_outerHoles_guideFrame (g := fa) (V := Va) (hV := hda)
+        (T := T) fun z hz x hx => by
+        have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
+        simpa only [suppliedPatch_center, suppliedPatch_scale, mul_assoc] using
+          hTfar z ((hV z).2 ((hma z).1 hz)) _ hx')
+      (fun x hx y hy => by
+        have hx' : fb (cellCenterPos L x) ≠ fa (cellCenterPos L x) := by simpa [T] using hx
+        have hy' : fb (cellCenterPos L y) ≠ fa (cellCenterPos L y) := by simpa [T] using hy
+        exact (hTdiam _ _ hx' hy').trans (le_mul_of_one_le_left hn.le hA₀))
+      (fun x hx => by simpa [T] using hx)
   refine ⟨Monomial.toOriginalCircuit M hM, (Monomial.isBoundedChange_toOriginalCircuit hM hu hn hr1
     hK (by exact herr)).mono ?_ le_rfl le_rfl le_rfl,
     Monomial.isSourceBounded_toOriginalCircuit_of_one_le M hM hrs⟩

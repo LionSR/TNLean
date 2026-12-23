@@ -84,7 +84,7 @@ theorem finalSharp_source_entropy_bounds {n L : ℕ} (hn : 1 ≤ n)
     rw [Real.rpow_add hnpos, Real.rpow_one]
     rw [Real.rpow_add hnpos, Real.rpow_one] at hnlarge
     linarith only [hnlarge, hmul]
-  refine ⟨by nlinarith only [hSt, hsmall, hlarge], ?_⟩
+  refine ⟨by linarith only [hSt, hsmall, hlarge], ?_⟩
   nlinarith only [mul_le_mul_of_nonneg_left hshell hCe, hCe, hBsh, hsmall, hlarge, hshell]
 
 /-- The actual source budgets bound every term of the final entropy error.
@@ -223,7 +223,7 @@ theorem finalSharpError_le_powerEnvelope
         norm_num
   have hdlog' : dlog ≤ (1 + Cdim) * (n : ℝ) ^ (2 : ℝ) := by
     rw [Real.rpow_two]
-    nlinarith only [one_le_pow₀ hn1 (n := 2), hdlog, hn1]
+    linarith only [one_le_pow₀ hn1 (n := 2), hdlog, hn1]
   have htrace : 16 * Real.sqrt t * dlog ≤
       (16 * Real.sqrt Ctr * (1 + Cdim)) * (n : ℝ) ^ (-248 : ℝ) := by
     calc

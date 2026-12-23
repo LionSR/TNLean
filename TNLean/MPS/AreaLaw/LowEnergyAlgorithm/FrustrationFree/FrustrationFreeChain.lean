@@ -46,7 +46,7 @@ private theorem colorTerm_projection [CompleteSpace E] {h : ℕ → E →L[𝕜]
   unfold colorTerm
   split
   · exact hh i
-  · exact IsStarProjection.zero _
+  · with_reducible_and_instances exact IsStarProjection.zero _
 
 private theorem colorTerm_commute {h : ℕ → E →L[𝕜] E}
     (hc : ∀ i j, i + 1 ≠ j → j + 1 ≠ i → Commute (h i) (h j)) (c i j : ℕ) :
@@ -214,7 +214,7 @@ theorem isStarProjection_chainTerm
   · exact (hh _).map (Matrix.toEuclideanCLM (𝕜 := ℂ)
       (n := Fin L → Fin q)).toStarAlgHom
   · rw [map_zero]
-    exact IsStarProjection.zero _
+    with_reducible_and_instances exact IsStarProjection.zero _
 
 /-- The extended chain terms below `m` add up to the operator of the supplied bond sum. -/
 theorem sum_range_chainTerm
@@ -308,9 +308,10 @@ theorem parityReplacement_gap
   have hxperp' : x ∈ (⨅ i : Fin (m + m), LinearMap.ker
       (parityOrderedTerm (colorTerm (chainTerm h) 0)
         (colorTerm (chainTerm h) 1) m i).toLinearMap)ᗮ := by rwa [← hk]
-  have hg := collapsedLayer_gap (colorTerm_projection hproj 0) (colorTerm_commute hc 0)
-    (colorTerm_projection hproj 1) (colorTerm_commute hc 1)
-    s t m hγ (commutationDegree_parityOrderedTerm_le_two hc m) hgap' hx hxperp'
+  with_reducible_and_instances
+    have hg := collapsedLayer_gap (colorTerm_projection hproj 0) (colorTerm_commute hc 0)
+      (colorTerm_projection hproj 1) (colorTerm_commute hc 1)
+      s t m hγ (commutationDegree_parityOrderedTerm_le_two hc m) hgap' hx hxperp'
   rw [collapsed_colorTerm_sum _ hs ht] at hg
   norm_num only [Nat.cast_ofNat, show (2 : ℝ) ^ 2 = 4 by norm_num] at hg
   exact hg

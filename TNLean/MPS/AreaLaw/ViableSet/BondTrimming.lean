@@ -322,7 +322,7 @@ theorem bondTrimSet_witness_with_reserve [DecidableEq β] (hi : i ≤ L)
         (by norm_num) (norm_nonneg _)
     have hoverlap := norm_inner_ge_mul_sub_sqrt (𝕜 := ℂ) hΓ hz hv
     linarith only [hsqrt, hprod, hoverlap]
-  refine ⟨?_, hw, hz, hΓz, ?_⟩
+  with_reducible_and_instances refine ⟨?_, hw, hz, hΓz, ?_⟩
   · have hcs := norm_inner_le_norm (𝕜 := ℂ) w v
     rw [hv, mul_one] at hcs
     linarith only [hi, hφv, herr, hbudget, htri, hcs]

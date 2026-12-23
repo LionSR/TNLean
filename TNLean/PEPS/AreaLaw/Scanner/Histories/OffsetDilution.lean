@@ -61,7 +61,8 @@ theorem sum_historyWeight_offset_mem {K m M k : ℕ} (hm : 0 < m) (hM : 0 < M)
     _ = ∑ a ∈ s, ∑ h : History K m M k,
         if h.1 g = a then historyWeight h else 0 := Finset.sum_comm
     _ = (s.card : ℝ) / m := by
-      simp [sum_historyWeight_offset hm hM g, div_eq_mul_inv]
+      simp only [sum_historyWeight_offset hm hM g, div_eq_mul_inv, one_mul, Finset.sum_const,
+        nsmul_eq_mul]
 
 namespace CollarScan
 
@@ -162,7 +163,7 @@ theorem sum_historyWeight_exists_band_side_le {k : ℕ}
       refine Finset.sum_le_sum fun h _ ↦ ?_
       have hw := historyWeight_nonneg h
       rw [Fintype.sum_bool]
-      split_ifs with he <;> try linarith
+      split_ifs with he <;> try linarith only [hw]
       obtain ⟨g, side, hg⟩ := he
       have hside : ∃ g, E h g side := ⟨g, hg⟩
       cases side <;> contradiction
@@ -191,7 +192,7 @@ theorem historyWeight_mixture_event_le {k : ℕ} (hm : 0 < S.m) (hM : 0 < S.M)
   have hf := S.sum_historyWeight_event_le hm hM g t side z a b F hF
   have hpe := mul_le_mul_of_nonneg_left he (sub_nonneg.mpr hp1)
   have hpf := mul_le_mul_of_nonneg_left hf hp0
-  nlinarith only [hpe, hpf]
+  linarith only [hpe, hpf]
 
 end CollarScan
 

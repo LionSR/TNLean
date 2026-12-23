@@ -121,8 +121,9 @@ theorem exists_chebyshev_nested_viability_of_polynomial_family
               (Delta / (1 - delta) ^ 2) grow lower := by
   intro A lower higher Delta
   -- Coincident endpoints obtain only the canonical coordinates, without a gap.
-  obtain ⟨hK, _htrivial, hupper, hmap⟩ :=
-    Matrix.exists_canonical_isometric_spectral_data B hB v lam hv eta0 eta0 upper rfl hnorm Tm
+  with_reducible_and_instances
+    obtain ⟨hK, _htrivial, hupper, hmap⟩ :=
+      Matrix.exists_canonical_isometric_spectral_data B hB v lam hv eta0 eta0 upper rfl hnorm Tm
   let Hm : (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) →L[ℂ]
       (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) :=
     Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
@@ -138,8 +139,9 @@ theorem exists_chebyshev_nested_viability_of_polynomial_family
     (hmap eta0).trans (spectralSpanLE_eigenvectorBasis_congr hK hHm rfl rfl eta0)
   obtain ⟨p, hdegree, hp0, hp⟩ :=
     Submodule.exists_isSpectralProjector_chebyshev Hm hHm rfl degree hsep hend hupper
-  obtain ⟨M, hM⟩ := hdecomp (p.map (algebraMap ℝ ℂ))
-    (Polynomial.natDegree_map_le.trans hdegree.le)
+  with_reducible_and_instances
+    obtain ⟨M, hM⟩ := hdecomp (p.map (algebraMap ℝ ℂ))
+      (Polynomial.natDegree_map_le.trans hdegree.le)
   have hfilter := (aeval_toEuclideanCLM_conj B Tm (p.map (algebraMap ℝ ℂ))).trans hM
   refine ⟨p, hdegree, hp0, M, hM, fun S delta hS hdelta ↦ ?_⟩
   rw [hhigher] at hS
@@ -213,12 +215,13 @@ private theorem exists_chebyshev_nested_word_viability_aux
       ∑ w : Fin a → Fin N, TensorProduct.mapL (List.ofFn (fun j ↦ A (w j))).prod
         (List.ofFn (fun j ↦ Bops (w j))).prod :=
     (congrArg (· ^ a) hfilter).trans (TensorProduct.pow_sum_mapL_eq_sum_words A Bops a)
-  have hspec :=
-    Submodule.IsViable.spectralProjector_between_cutoffs
-      (𝕜 := ℂ) (M := M) (R := R) (hp.pow a) hsep.le
-      (fun w : Fin a → Fin N ↦ (List.ofFn (fun j ↦ A (w j))).prod)
-      (fun w : Fin a → Fin N ↦ (List.ofFn (fun j ↦ Bops (w j))).prod)
-      hpower hS' hdelta (pow_nonneg (sq_nonneg _) a)
+  with_reducible_and_instances
+    have hspec :=
+      Submodule.IsViable.spectralProjector_between_cutoffs
+        (𝕜 := ℂ) (M := M) (R := R) (hp.pow a) hsep.le
+        (fun w : Fin a → Fin N ↦ (List.ofFn (fun j ↦ A (w j))).prod)
+        (fun w : Fin a → Fin N ↦ (List.ofFn (fun j ↦ Bops (w j))).prod)
+        hpower hS' hdelta (pow_nonneg (sq_nonneg _) a)
   refine ⟨?_, hlower.symm ▸ hspec.2⟩
   simpa only [Fintype.card_fun, Fintype.card_fin] using hspec.1
 
@@ -274,10 +277,11 @@ theorem exists_chebyshev_nested_word_viability_of_polynomial_family
             Submodule.IsViable (F := EuclideanSpace ℂ e)
               (Delta ^ a / (1 - delta) ^ 2) grow lower := by
   intro A lower higher Delta
-  refine (exists_chebyshev_nested_word_viability_aux B hB v lam hv A Tm
-    (fun Q hQ ↦ (hdecomp Q hQ).elim fun M hM ↦
-      ⟨fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := e) (M r), hM⟩)
-    eta0 eta1 upper hsep hend hnorm).elim fun p hp ↦ ?_
+  with_reducible_and_instances
+    refine (exists_chebyshev_nested_word_viability_aux B hB v lam hv A Tm
+      (fun Q hQ ↦ (hdecomp Q hQ).elim fun M hM ↦
+        ⟨fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := e) (M r), hM⟩)
+      eta0 eta1 upper hsep hend hnorm).elim fun p hp ↦ ?_
   refine (hdecomp (p.map (algebraMap ℝ ℂ))
     (Polynomial.natDegree_map_le.trans hp.1.le)).elim fun M hM ↦ ?_
   exact ⟨p, hp.1, hp.2.1, M, hM, hp.2.2⟩
@@ -552,15 +556,17 @@ theorem soft_low_density_chebyshev_word_power_viability
       (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ c0}) :=
     (hmap c0).trans (spectralSpanLE_eigenvectorBasis_congr hK hHm hHmK rfl c0)
   intro pow S delta hS hdelta grow
-  have hpower : (Polynomial.aeval Hm (p.map (algebraMap ℝ ℂ))) ^ pow =
-      ∑ w : Fin pow → Fin n, TensorProduct.mapL (List.ofFn (fun j ↦ A (w j))).prod
-        (List.ofFn (fun j ↦ Bops (w j))).prod :=
-    (congrArg (· ^ pow) hfilter).trans (TensorProduct.pow_sum_mapL_eq_sum_words A Bops pow)
-  have hspec := Submodule.IsViable.spectralProjector_between_cutoffs
-    (𝕜 := ℂ) (M := EuclideanSpace ℂ m) (R := EuclideanSpace ℂ e) (hp.pow pow) hsep.le
-    (fun w : Fin pow → Fin n ↦ (List.ofFn (fun j ↦ A (w j))).prod)
-    (fun w : Fin pow → Fin n ↦ (List.ofFn (fun j ↦ Bops (w j))).prod)
-    hpower (hhigher ▸ hS) hdelta (pow_nonneg (sq_nonneg _) pow)
+  with_reducible_and_instances
+    have hpower : (Polynomial.aeval Hm (p.map (algebraMap ℝ ℂ))) ^ pow =
+        ∑ w : Fin pow → Fin n, TensorProduct.mapL (List.ofFn (fun j ↦ A (w j))).prod
+          (List.ofFn (fun j ↦ Bops (w j))).prod :=
+      (congrArg (· ^ pow) hfilter).trans (TensorProduct.pow_sum_mapL_eq_sum_words A Bops pow)
+  with_reducible_and_instances
+    have hspec := Submodule.IsViable.spectralProjector_between_cutoffs
+      (𝕜 := ℂ) (M := EuclideanSpace ℂ m) (R := EuclideanSpace ℂ e) (hp.pow pow) hsep.le
+      (fun w : Fin pow → Fin n ↦ (List.ofFn (fun j ↦ A (w j))).prod)
+      (fun w : Fin pow → Fin n ↦ (List.ofFn (fun j ↦ Bops (w j))).prod)
+      hpower (hhigher ▸ hS) hdelta (pow_nonneg (sq_nonneg _) pow)
   exact ⟨by simpa only [Fintype.card_fun, Fintype.card_fin] using hspec.1,
     hlower.symm ▸ hspec.2⟩
 

@@ -418,9 +418,10 @@ theorem exists_three_bulk_hard_truncation_spectral_comparison
       hnorm, hres⟩ :=
     TNLean.MPS.AreaLaw.exists_five_region_independent_truncation_residual
       L q a b ell t hq hell ht0 (by omega) (by omega) Φ h0 h1
-  obtain ⟨_, _, hAs, hApos, hYpos, _, _, hHsum⟩ :=
-    ManyBody.BondInteraction.five_region_original_bond_data L q (a + 1) (a + 2 * ell) (b + 1)
-      (b + 2 * ell) (by omega) (by omega) (by omega) (by omega) Φ h0 h1
+  with_reducible_and_instances
+    obtain ⟨_, _, hAs, hApos, hYpos, _, _, hHsum⟩ :=
+      ManyBody.BondInteraction.five_region_original_bond_data L q (a + 1) (a + 2 * ell) (b + 1)
+        (b + 2 * ell) (by omega) (by omega) (by omega) (by omega) Φ h0 h1
   refine ⟨e, E0, x, ?_⟩
   intro S H Ht F
   let ι := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
@@ -689,8 +690,9 @@ private theorem exists_degree_sq_projector_of_eq_two_window
               (68 * ℓ) := by
   subst hMF
   by_cases h1u : η₁ ≤ u
-  · obtain ⟨p, hdeg, hp0, hK, -, hrank⟩ := exists_two_window_chebyshev_projector_degree_sq F
-      hleft hright hL hM hR hab hb hℓ hq hMh hnorm h01 h1u
+  · with_reducible_and_instances
+      obtain ⟨p, hdeg, hp0, hK, -, hrank⟩ := exists_two_window_chebyshev_projector_degree_sq F
+        hleft hright hL hM hR hab hb hℓ hq hMh hnorm h01 h1u
     exact ⟨p, hdeg, hp0, hK, fun δ ↦ (hrank δ).2⟩
   -- Above the norm bound no eigenvalue reaches `η₁`; take `p = (η₀ + 1 - X) ^ ℓ²`.
   rw [not_le] at h1u
@@ -818,11 +820,13 @@ theorem exists_three_bulk_hard_truncation_good_projector
                 (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L (a + ell + δ.val) (b + ell + 1)))) ≤
                 (q * ell) ^ (68 * ell)   := by
   intro k I A J Y K jmin
-  obtain ⟨e, E0, x, hrest⟩ := exists_three_bulk_hard_truncation_spectral_comparison
-    L q a b ell t hq hell ht0 hab hbL Φ h0 h1
+  with_reducible_and_instances
+    obtain ⟨e, E0, x, hrest⟩ := exists_three_bulk_hard_truncation_spectral_comparison
+      L q a b ell t hq hell ht0 hab hbL Φ h0 h1
   refine ⟨e, E0, x, ?_⟩
   intro S H Ht F
-  obtain ⟨hx, hxe, hpos, hHtF, hleft, hright, hL0, hM, hR, hH, hHt, hrest⟩ := hrest
+  with_reducible_and_instances
+    obtain ⟨hx, hxe, hpos, hHtF, hleft, hright, hL0, hM, hR, hH, hHt, hrest⟩ := hrest
   obtain ⟨hE0, hE00, hE04, hle, hnorm, hspec⟩ := hrest
   refine ⟨hx, hxe, hpos, hHtF, hleft, hright, hL0, hM, hR, hH, hHt,
     hE0, hE00, hE04, hle, hnorm, hspec, ?_⟩

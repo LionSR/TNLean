@@ -290,10 +290,11 @@ theorem soft_ld_tree_window_closeness_and_viability
         simpa [sub_add_cancel] using norm_add_le (Gsoft - Ghat) Ghat |>.trans_eq (add_comm _ _)
       have hxi1 : xi ≤ 1 := min_le_left _ _
       linarith only [htri, hNorm, hError, hxi1]
-    obtain ⟨hxi_pos, hhwin, ⟨heta1_nn, hU1t, hU1T, hT1⟩, ⟨heta2_nn, hU2t, hU2T, hT2⟩,
-      hL2_nn, hL1, hL2, hP1, hP0, hsep, hend, hstrict⟩ :=
-      softLDTree_window_scalar_bounds hq hw hetaMax hE4 hmu30 hmuE hcc0 hcc4
-        heta0 hetaMax_le h3w hGnorm
+    with_reducible_and_instances
+      obtain ⟨hxi_pos, hhwin, ⟨heta1_nn, hU1t, hU1T, hT1⟩, ⟨heta2_nn, hU2t, hU2T, hT2⟩,
+        hL2_nn, hL1, hL2, hP1, hP0, hsep, hend, hstrict⟩ :=
+        softLDTree_window_scalar_bounds hq hw hetaMax hE4 hmu30 hmuE hcc0 hcc4
+          heta0 hetaMax_le h3w hGnorm
     let Bres := g ^ 2 / (100000000 * (8 * etaMax + 24))
     let T := 2 * (etaMax + 44) + 8 * Real.log (192 / Bres)
     let hwin := g ^ 2 / (50000 * (8 * eta + 24))
@@ -309,12 +310,15 @@ theorem soft_ld_tree_window_closeness_and_viability
     let L2 := (⌈(eta2 + hwin) / (2 * hwin)⌉₊ : ℝ) * (rho2 + hwin) ^ 2 / (w / 2 + hwin) ^ 2
     let c1 := mu0 + eta - w
     let c0 := mu0 + eta - 2 * w + rho1
-    obtain ⟨-, -, hR1, -⟩ := hwindows eta1 T hwin (w / 2) heta1_nn hhwin (by positivity)
-      hU1t hU1T hT1
-    obtain ⟨-, -, -, hR2⟩ := hwindows eta2 T hwin (w / 2) heta2_nn hhwin (by positivity)
-      hU2t hU2T hT2
-    obtain ⟨hHi_raw, hLo_raw⟩ := soft_low_density_window_closeness hG hGhat bH aH E mu0 eta w
-      rho1 xi L1 L2 hxi_pos hw hL2_nn hError hR1 hR2
+    with_reducible_and_instances
+      obtain ⟨-, -, hR1, -⟩ := hwindows eta1 T hwin (w / 2) heta1_nn hhwin (by positivity)
+        hU1t hU1T hT1
+    with_reducible_and_instances
+      obtain ⟨-, -, -, hR2⟩ := hwindows eta2 T hwin (w / 2) heta2_nn hhwin (by positivity)
+        hU2t hU2T hT2
+    with_reducible_and_instances
+      obtain ⟨hHi_raw, hLo_raw⟩ := soft_low_density_window_closeness hG hGhat bH aH E mu0 eta w
+        rho1 xi L1 L2 hxi_pos hw hL2_nn hError hR1 hR2
     change L1 ≤ 1 / 50000 at hL1
     change L2 ≤ 1 / 50000 at hL2
     change softWindowPerturbationLoss ‖Gsoft‖ xi w (mu0 + eta - w) ≤ 1 / 50000 at hP1
@@ -425,8 +429,9 @@ theorem exists_long_interval_fourthOrder_soft_ld_word_family
     intro Sbulk cuts A crossings Y
     -- Identify shifted Hamiltonian spectral spans with raw Hamiltonian spectral spans.
     let Hshift := Φ.hamiltonian - (((∑ j, e j) : ℝ) : ℂ) • 1
-    have hHshift : Hshift.IsHermitian :=
-      hRaw.sub (Matrix.isHermitian_one.smul (by simp [isSelfAdjoint_iff]))
+    with_reducible_and_instances
+      have hHshift : Hshift.IsHermitian :=
+        hRaw.sub (Matrix.isHermitian_one.smul (by simp [isSelfAdjoint_iff]))
     obtain ⟨z0, hz0, hHz0, hHmin⟩ := hground
     have hraw_eq (u : ℝ) : Submodule.spectralSpanLE bH aH (E + u) =
         Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues

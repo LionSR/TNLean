@@ -83,7 +83,10 @@ theorem card_sphere_cycleGraph_le_two (M : ℕ) (x : Fin M) (r : ℕ) :
               ⟨x, Finset.mem_singleton_self x, m, (by omega : |m| ≤ (k : ℤ)), rfl⟩)
           rw [Finset.mem_singleton.mp hz, hd] at hdz
           exact absurd (show k + 1 ≤ k by exact_mod_cast hdz) (by omega)
-        rcases eq_or_eq_neg_of_abs_eq habs with rfl | rfl <;> simp [t, sub_eq_add_neg]
+        rcases eq_or_eq_neg_of_abs_eq habs with rfl | rfl <;> simp only [Nat.cast_add, Nat.cast_one,
+            sub_eq_add_neg, neg_add_rev, Int.cast_add, Int.cast_natCast, Int.cast_one,
+            Finset.mem_insert, Finset.mem_singleton, add_right_inj, true_or, t, Int.reduceNeg,
+            Int.cast_neg, or_true]
     exact (Finset.card_le_card hsub).trans ((Finset.card_insert_le _ _).trans (by simp))
 
 /-- Every graph sphere on `periodicPhysicalGraph N ℓ` contains at most two sites.

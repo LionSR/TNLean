@@ -119,7 +119,8 @@ theorem exists_physical_dg_normalized_approximation_of_independent_scales :
         1 - delta ≤ ‖⟪φ, ψ⟫_ℂ‖ ∧
         Matrix.schmidtRank (WithLp.ofLp (e φ)) ≤ Module.finrank ℂ G * D0 ^ 24 * D1 ^ 2 := by
   classical
-  obtain ⟨A, hA, _hA21, hphysical⟩ := exists_accuracy_physical_interval_family_and_bootstrap
+  with_reducible_and_instances
+    obtain ⟨A, hA, _hA21, hphysical⟩ := exists_accuracy_physical_interval_family_and_bootstrap
   obtain ⟨C, hC, hscalar⟩ := Real.exists_sharp_approximation_scalar_parameters
   refine ⟨A, C, hA, hC, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap
@@ -175,12 +176,12 @@ theorem exists_physical_dg_normalized_approximation_of_independent_scales :
       exists_independent_long_middle_actual_dg_family q q ell1 t g delta (delta / 8)
         hq le_rfl hell1 ht hg hg1 hdelta hdelta1 htail hfilter
         L p r hpr hrL (Nat.lt_of_not_ge hshort) Φ h0 h1 mu hmu hgapg
-    have hGTmap := (Submodule.isCloseTo_map_iff Tm).mpr hGT
+    with_reducible_and_instances have hGTmap := (Submodule.isCloseTo_map_iff Tm).mpr hGT
     have hTGmap := (Submodule.isCloseTo_map_iff Tm).mpr hTG
     have hstart : Submodule.IsViable (F := EE) 0.04 W0
         (T.map Tm.toLinearEquiv.toLinearMap) :=
       (Submodule.IsCloseTo.trans hW0 hGTmap (by norm_num)).of_le (by linarith only [hdelta1])
-    obtain ⟨hdimension, hraw⟩ := himprove W0 0.04 hstart (by norm_num)
+    with_reducible_and_instances obtain ⟨hdimension, hraw⟩ := himprove W0 0.04 hstart (by norm_num)
     let V : Submodule ℂ EM := ⨆ j : Fin (D1 ^ 2), W0.map (Fops j).toLinearMap
     have herr : (delta / 8) / (1 - (0.04 : ℝ)) ^ 2 ≤ delta / 5 := by
       norm_num
@@ -279,8 +280,9 @@ theorem exists_physical_dg_interval_normalized_approximation :
           K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) *
             (1 + Real.log a) := by
   classical
-  obtain ⟨A, C, hA, hC, hraw⟩ :=
-    exists_physical_dg_normalized_approximation_of_independent_scales
+  with_reducible_and_instances
+    obtain ⟨A, C, hA, hC, hraw⟩ :=
+      exists_physical_dg_normalized_approximation_of_independent_scales
   let cA : ℝ := 6 + 2 * Real.log (A + 1)
   let K0 : ℝ := 22 * (A + 1) * cA
   let b : ℝ := (7 * C) ^ (1 / 4 : ℝ) * (5 / 4 : ℝ) ^ (1 / 4 : ℝ)
@@ -446,7 +448,7 @@ theorem exists_physical_dg_normalized_isOpenMPS_approximation :
   · change Real.log (B : ℝ) ≤ (K + 1) * F * (1 + Real.log b)
     change Real.log (B : ℝ) ≤ E + 1 at hlogB
     dsimp only [E] at hlogB
-    nlinarith only [hlogB, hFP]
+    linarith only [hFP, hlogB]
   · intro ψ hψG hψ
     have htail : ∀ k ∈ Finset.Ico 1 L,
         1 - (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q)
@@ -675,7 +677,7 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation :
         mul_le_mul hsum hP (by norm_num : (0 : ℝ) ≤ 1) (zero_le_one.trans hsum)
     refine ⟨hB, ?_⟩
     dsimp only [F] at hFx'
-    nlinarith only [hlog, hFx', hprod]
+    linarith only [hlog, hFx', hprod]
   let Bs : ℕ := ⌈Real.exp (F a')⌉₊
   let Bg : ℕ := ⌈Real.exp (F b')⌉₊
   obtain ⟨hBs, hlogs⟩ := hround (by linarith only [ha]) (by linarith only [ha']) ha'le

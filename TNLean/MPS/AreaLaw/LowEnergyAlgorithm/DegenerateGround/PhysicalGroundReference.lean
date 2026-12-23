@@ -158,9 +158,10 @@ theorem exists_physical_dg_isOpenMPS_reference_subspace :
       _ = epsilon / 4 := by
         dsimp only [deltaBasis]
         field_simp [ne_of_gt hr0]; ring
-  obtain ⟨U, hdim, hUG, hGU, hUMPS⟩ :=
-    exists_reference_subspace_of_isOpenMPS_basis_approximations G basis phi epsilon
-      hepsilon.le hepsilon1 hsum hphiMPS
+  with_reducible_and_instances
+    obtain ⟨U, hdim, hUG, hGU, hUMPS⟩ :=
+      exists_reference_subspace_of_isOpenMPS_basis_approximations G basis phi epsilon
+        hepsilon.le hepsilon1 hsum hphiMPS
   refine ⟨B, hB, hlogB, U, hdim, hUG, hGU, ?_⟩
   intro v hv
   simpa only [r, pow_two, mul_assoc] using hUMPS v hv
@@ -260,13 +261,16 @@ theorem exists_physical_ground_isOpenMPS_reference_subspace :
         (cutMatrix (interval L 0 k) v).rank ≤
             Fintype.card ((w : {w : Fin L // w ∈ interval L 0 k}) → Fin q) :=
           Matrix.rank_le_card_height _
-        _ = q ^ Fintype.card {w : Fin L // w ∈ interval L 0 k} := by simp
+        _ = q ^ Fintype.card {w : Fin L // w ∈ interval L 0 k} := by simp only
+            [ManyBody.mem_interval, zero_le, true_and, Fintype.card_pi, Fintype.card_fin,
+            Finset.prod_const, Finset.card_univ]
         _ ≤ q ^ L := Nat.pow_le_pow_right hq (by
           simpa using Fintype.card_subtype_le (fun w : Fin L ↦ w ∈ interval L 0 k))
         _ = r := by
           change q ^ L = Module.finrank ℂ G
           rw [hGtop]
-          simp
+          simp only [finrank_top, finrank_euclideanSpace, Fintype.card_pi, Fintype.card_fin,
+            Finset.prod_const, Finset.card_univ]
         _ ≤ r ^ 2 * 1 := by nlinarith only [hr]
 
 end TNLean.MPS.AreaLaw

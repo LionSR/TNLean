@@ -339,75 +339,9 @@ theorem exists_leading_eigenvector_chain [NeZero q] {k : ℕ}
       1 - 2 * (e + ‖K‖ * τ) / Δ ≤
         ‖⟪Γ, WithLp.toLp 2 ((((1 : Matrix (CutLeft L q k × CutSite L q k)
             (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘ gluingCut L q k)⟫_ℂ‖ := by
-  classical
-  set E := gluingCut L q k with hEdef
-  set J := (1 : Matrix (CutLeft L q k × CutSite L q k) (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W
-  set K' := rightCutOperator k K
-  set Γ' : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × CutRight L q k) :=
-    WithLp.toLp 2 (WithLp.ofLp Γ ∘ E.symm)
-  have hsplit := reindex_gluingCut_eq hHL hK hDA
-  have hΓ := hΩ
-  have hgap := hgap.posSemidef_sub_smul_one hH hΩ hspan
-  -- The ground state and the gap in the cut coordinates.
-  have hΓ' : ‖Γ'‖ = 1 :=
-    ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ E).norm_map Γ).trans hΓ
-  have hgap' : (reindex E E (HL + K) - (E₀ : ℂ) • 1 -
-      (Δ : ℂ) • (1 - vecMulVec (WithLp.ofLp Γ') (star (WithLp.ofLp Γ')))).PosSemidef := by
-    have h := hgap.submatrix E.symm
-    convert h using 1
-    ext i j
-    simp only [reindex_apply, Complex.coe_smul, Matrix.sub_apply, submatrix_apply, Matrix.add_apply,
-      Matrix.smul_apply, Matrix.one_apply, smul_ite, Complex.real_smul, mul_one, smul_zero,
-      vecMulVec_apply, Function.comp_apply, Pi.star_apply, RCLike.star_def, E.symm.injective.eq_iff,
-      Γ']
-  rw [hsplit] at hgap'
-  -- The energy of `w` in the cut coordinates.
-  have hw' : (vecMulVec (J *ᵥ x) (star (J *ᵥ x)) *
-      (leftCutOperator k HL ⊗ₖ (1 : Matrix (CutRight L q k) (CutRight L q k) ℂ) +
-        reindex (Equiv.prodAssoc _ _ _).symm (Equiv.prodAssoc _ _ _).symm
-          ((1 : Matrix (CutLeft L q k) (CutLeft L q k) ℂ) ⊗ₖ K'))).trace.re ≤ E₀ + e := by
-    rw [← hsplit, ← hwx, trace_mul_comm, mul_vecMulVec, trace_vecMulVec]
-    have h := inner_toEuclideanLin_reindex E (HL + K) w
-    simp only [EuclideanSpace.inner_eq_star_dotProduct, toLpLin_apply] at h
-    rw [h]
-    exact hwE
-  -- `‖K'‖ ≤ ‖K‖`.
-  have hKK : ‖K'‖ ≤ ‖K‖ := by
-    have hr := hK.reindex_threeCutEquiv_eq_one_kronecker
-        (interval_mono (le_refl 0) (Nat.sub_le k 1)) hDA
-      (fun _ ↦ 0)
-    have hn : ‖reindex E E K‖ = ‖K‖ := l2_opNorm_reindex_equiv E K
-    rw [show reindex E E K = _ from hr, l2_opNorm_reindex_equiv] at hn
-    exact (l2_opNorm_one_kronecker (X := CutLeft L q k) K').symm.le.trans hn.le
-  have hτ0 : 0 ≤ τ := (traceNorm_nonneg _).trans hτ
-  have he' : 4 * (e + ‖K'‖ * τ) < Δ := by
-      nlinarith only [mul_le_mul_of_nonneg_right hKK hτ0, h4, hKK, hτ0]
-  obtain ⟨u, μ, hu1, hueig, hμ, huE, huov⟩ :=
-    exists_leading_eigenvector_of_gluing W hW (leftCutOperator k HL) K' hgap' hΓ' hΔ hσ htr x
-      hopt hτ hw' he'
-  refine ⟨u, μ, hu1, hueig, hμ, ?_, ?_⟩
-  · -- Read the energy back on the chain.
-    have hback : WithLp.toLp 2 (WithLp.ofLp (WithLp.toLp 2 ((J *ᵥ WithLp.ofLp u) ∘ E)) ∘ E.symm) =
-        toEuclideanLin J u := by
-      simp [toLpLin_apply, Function.comp_assoc]
-    have h := inner_toEuclideanLin_reindex E (HL + K) (WithLp.toLp 2 ((J *ᵥ WithLp.ofLp u) ∘ E))
-    rw [hback, hsplit] at h
-    rw [← h]
-    exact huE.trans (by nlinarith only [mul_le_mul_of_nonneg_right hKK hτ0, hKK, hτ0])
-  · have hback : WithLp.toLp 2 (WithLp.ofLp (WithLp.toLp 2 ((J *ᵥ WithLp.ofLp u) ∘ E)) ∘ E.symm) =
-        toEuclideanLin J u := by
-      simp [toLpLin_apply, Function.comp_assoc]
-    have h := (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ E).inner_map_map Γ
-      (WithLp.toLp 2 ((J *ᵥ WithLp.ofLp u) ∘ E))
-    change (LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ E)
-      (WithLp.toLp 2 ((J *ᵥ WithLp.ofLp u) ∘ E)) = toEuclideanLin J u at hback
-    rw [hback] at h
-    rw [← h]
-    refine le_trans ?_ huov
-    have : 2 * (e + ‖K'‖ * τ) ≤ 2 * (e + ‖K‖ * τ) := by
-      nlinarith only [mul_le_mul_of_nonneg_right hKK hτ0, hKK, hτ0]
-    have := div_le_div_of_nonneg_right this hΔ.le
-    linarith only [this]
+  simpa only [add_zero] using exists_leading_eigenvector_chain_with_objective_slack (ξ := 0)
+    hHL hK hDA hΔ hH hΩ hgap hspan W hW x hwx hwE hσ htr (by rwa [add_zero]) hτ
+    (by rwa [add_zero])
 
 end TNLean.MPS.AreaLaw
 

@@ -40,7 +40,10 @@ namespace TNLean.MPS.AreaLaw
 private theorem diagonal_le_smul_one_iff {α : Type*} [DecidableEq α] (f : α → ℝ) (c : ℝ) :
     Matrix.diagonal (fun x ↦ (f x : ℂ)) ≤ ((c : ℝ) : ℂ) • (1 : Matrix α α ℂ) ↔ ∀ x, f x ≤ c := by
   have hsub : ((c : ℝ) : ℂ) • (1 : Matrix α α ℂ) - Matrix.diagonal (fun x ↦ (f x : ℂ)) =
-      Matrix.diagonal (fun x ↦ ((c - f x : ℝ) : ℂ)) := by ext x y; by_cases h : x = y <;> simp [h]
+      Matrix.diagonal (fun x ↦ ((c - f x : ℝ) : ℂ)) := by ext x y; by_cases h : x = y <;> simp only
+          [Complex.coe_smul, h, Matrix.sub_apply, Matrix.smul_apply, one_apply_eq,
+          Complex.real_smul, mul_one, diagonal_apply_eq, Complex.ofReal_sub, ne_eq,
+          not_false_eq_true, one_apply_ne, smul_zero, diagonal_apply_ne, sub_self]
   rw [Matrix.le_iff, hsub, Matrix.posSemidef_diagonal_iff]; simp [Complex.le_def, sub_nonneg]
 
 private theorem sqrt_finset_sum_le_sum_sqrt {ι : Type*} (s : Finset ι) (f : ι → ℝ)
@@ -138,7 +141,10 @@ theorem counterexampleInteraction_term_even (r : ℕ) (j : Fin r) :
       (1 / 8 : ℂ) • siteNumberOp (2 * r + 1) ⟨2 * j.val, by omega⟩ +
         (3 / 4 : ℂ) • siteNumberOp (2 * r + 1) ⟨2 * j.val + 1, by omega⟩ := by
   ext σ τ; by_cases h : σ = τ
-  · subst h; simp [counterexampleInteraction, counterexampleBondEnergy, siteNumberOp]
+  · subst h; simp only [Nat.add_one_sub_one, counterexampleInteraction, counterexampleBondEnergy,
+      one_div, even_two, Even.mul_right, ↓reduceIte, Complex.ofReal_add, Complex.ofReal_mul,
+      Complex.ofReal_inv, Complex.ofReal_ofNat, Complex.ofReal_natCast, Complex.ofReal_div,
+      diagonal_apply_eq, siteNumberOp, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
   · simp [counterexampleInteraction, siteNumberOp, h]
 
 /-- Odd bond term `H_{2 j + 1} = (1 / 2) (1 - N_{2 j + 1}) + (1 / 8) N_{2 j + 2}`. -/
@@ -148,7 +154,11 @@ theorem counterexampleInteraction_term_odd (r : ℕ) (j : Fin r) :
         (1 / 8 : ℂ) • siteNumberOp (2 * r + 1) ⟨2 * j.val + 2, by omega⟩ := by
   ext σ τ; have hodd : ¬ Even (2 * j.val + 1) := Nat.not_even_iff_odd.mpr ⟨j.val, rfl⟩
   by_cases h : σ = τ
-  · subst h; simp [counterexampleInteraction, counterexampleBondEnergy, siteNumberOp, hodd]
+  · subst h; simp only [Nat.add_one_sub_one, counterexampleInteraction, counterexampleBondEnergy,
+      one_div, hodd, ↓reduceIte, Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_inv,
+      Complex.ofReal_ofNat, Complex.ofReal_sub, Complex.ofReal_one, Complex.ofReal_natCast,
+      diagonal_apply_eq, siteNumberOp, Matrix.add_apply, Matrix.smul_apply, Matrix.sub_apply,
+      one_apply_eq, smul_eq_mul]
   · simp [counterexampleInteraction, siteNumberOp, h]
 
 private theorem counterexampleBondEnergy_bounds (r : ℕ) (i : Fin (2 * r))
@@ -246,7 +256,8 @@ private theorem counterexampleInteraction_hamiltonian_eq_diagonal (r : ℕ) (hr 
           simp only [b, show k < 2 * r + 1 by have := (Finset.mem_Ico.mp hk).2; omega, dite_true]
     rw [hIco, show b 0 = ((σ 0).val : ℝ) by simp [b],
       show b (2 * r) = ((σ (Fin.last (2 * r))).val : ℝ) by simp [b]; rfl]; rfl
-  · simp [h]
+  · simp only [Nat.add_one_sub_one, ne_eq, h, not_false_eq_true, diagonal_apply_ne,
+      Finset.sum_const_zero]
 
 /-- Exact total Hamiltonian:
 `H = (r / 2) I + (1 / 8) (N_0 + N_{2 r}) + (1 / 4) ∑_{0 < s < 2 r} N_s`
@@ -260,7 +271,10 @@ theorem counterexampleInteraction_hamiltonian (r : ℕ) (hr : 1 ≤ r) :
           siteNumberOp (2 * r + 1) s := by
   rw [counterexampleInteraction_hamiltonian_eq_diagonal r hr]
   ext σ τ; by_cases h : σ = τ
-  · subst h; simp [counterexampleTotalEnergy, siteNumberOp, Matrix.sum_apply]
+  · subst h; simp only [counterexampleTotalEnergy, one_div, Fin.val_pos_iff, Complex.ofReal_add,
+      Complex.ofReal_div, Complex.ofReal_natCast, Complex.ofReal_ofNat, Complex.ofReal_mul,
+      Complex.ofReal_inv, Complex.ofReal_sum, diagonal_apply_eq, siteNumberOp, diagonal_add,
+      Matrix.add_apply, Matrix.smul_apply, one_apply_eq, smul_eq_mul, mul_one, Matrix.sum_apply]
   · simp [siteNumberOp, Matrix.sum_apply, h]
 
 /-- The ground state `|0 ⋯ 0⟩` is a unit vector. -/
@@ -688,9 +702,10 @@ theorem operatorSchmidtRank_cutOperator_sampledProjector_le {L q ℓ m u : ℕ}
       (sampledProjector Φ E₀ I) = (((powerNormalization L E₀ ^ m * (ℓ : ℝ)⁻¹ : ℝ) : ℂ)) •
         ∑ t : Fin ℓ, ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 k)
           (bondComplementWord Φ (I t)) := by
-    ext x y; simp [sampledProjector, ManyBody.cutOperator, Matrix.reindex_apply,
-      Matrix.submatrix_apply, Matrix.sum_apply, Matrix.smul_apply, Complex.real_smul,
-      Finset.mul_sum, mul_assoc]
+    ext x y; simp only [ManyBody.cutOperator, sampledProjector, reindex_apply, submatrix_apply,
+        Matrix.smul_apply, Matrix.sum_apply, Complex.real_smul, Complex.ofReal_inv,
+        Complex.ofReal_natCast, Finset.mul_sum, Complex.ofReal_pow, Complex.ofReal_mul, smul_eq_mul,
+        mul_assoc]
   rw [hcut]
   exact (Matrix.operatorSchmidtRank_smul_le _ _).trans
     ((Matrix.operatorSchmidtRank_sum_le Finset.univ _).trans ((Finset.sum_le_sum fun t _ ↦
@@ -733,7 +748,8 @@ theorem exists_sampledProjector_joint_groundLine {L q : ℕ} [NeZero L] (hq : 1 
     have h2 := mul_le_of_le_one_right (show 0 ≤ powerNormalization L E₀ ^ m + 1 by
         linarith only [hCm1])
       (div_le_one_of_le₀ hQ hQpos.le)
-    nlinarith [show powerNormalization L E₀ ^ m ≤ (powerNormalization L E₀ ^ m) ^ 2 by nlinarith]
+    nlinarith [show powerNormalization L E₀ ^ m ≤ (powerNormalization L E₀ ^ m) ^ 2 by
+        nlinarith only [hCm1]]
   have hL3 : (1 : ℝ) ≤ (L : ℝ) ^ 3 :=
     one_le_pow₀ (Nat.one_le_cast.mpr (Nat.pos_of_neZero L) : (1 : ℝ) ≤ L)
   have hℓ_bound : (2 * (powerNormalization L E₀ ^ m + 1) ^ 2 +

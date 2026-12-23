@@ -630,10 +630,13 @@ private lemma uniform_bandwidth_dyadic_viability_step
   exact ⟨hdim,
     (Submodule.IsCloseTo.trans (hrawV.of_le hshrink) hlower (by positivity)).of_le hfinal⟩
 
-private lemma uniform_bandwidth_initial_log_dim_le
+/-- Halving the buffer changes the capped width by a factor of two at most, so a dimension bound at
+the halved buffer controls the logarithm at the original one. Numerical step of ALVV,
+arXiv:1602.08828v2, Theorem `thm:al-ld`, lines 1096–1105. -/
+lemma uniform_bandwidth_initial_log_dim_le
     {Kc etaLD b rW0 rG : ℝ} {q : ℕ}
     (hKc : 0 < Kc) (hLD : 0 < etaLD) (hb : 0 < b) (hbcap : b ≤ etaLD / 2)
-    (hq : 2 ≤ q) (hrW0 : 0 < rW0) (hrG : 0 < rG) :
+    (hq : 1 ≤ q) (hrW0 : 0 < rW0) (hrG : 0 < rG) :
     let g := min (b / 6) 1
     let u := 1 + Real.log (q : ℝ) + Real.log (1 / g) + Real.log (1 + etaLD)
     let g' := min (min (b / 2) (etaLD / 2) / 6) 1
@@ -643,7 +646,7 @@ private lemma uniform_bandwidth_initial_log_dim_le
   intro g u g' u' hWdim
   have hg : 0 < g := lt_min (by positivity) zero_lt_one
   have hg1 : g ≤ 1 := min_le_right _ _
-  have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
+  have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
   have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).mpr hg1)
   have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
   have hu1 : 1 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg, hlogeta]
@@ -858,8 +861,8 @@ theorem exists_uniform_bandwidth_low_density_probability_entropy :
   have hr0R : (0 : ℝ) < Module.finrank ℂ W0 := Nat.cast_pos.mpr (by omega)
   have hrR : (0 : ℝ) < Module.finrank ℂ (G etaLD) := by
     exact_mod_cast (Submodule.one_le_finrank_iff.mpr hGne)
-  have hlogW0 := uniform_bandwidth_initial_log_dim_le hKc hLD hb hbcap hq2 hr0R hrR
-    (by convert hWdim using 2)
+  have hlogW0 := uniform_bandwidth_initial_log_dim_le (q := q) hKc hLD hb hbcap (by omega)
+    hr0R hrR (by convert hWdim using 2)
   obtain ⟨hqm, hm, hlogm, hlogmup⟩ := Real.regularized_filter_count_base_bounds q hq2
   let ellD : ℕ → ℕ := fun i ↦
     ⌈A * (1 + Real.log ((m * 2 ^ i : ℕ) : ℝ) + Real.log (1 / g) +
