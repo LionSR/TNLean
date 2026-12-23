@@ -462,7 +462,7 @@ theorem exists_aklv_favorable_scalar_parameters :
   have hu : 1 + log (1 / g) ≤ u := by dsimp only [u]; linarith only [hlogq]
   have hsb : log (1 / g) ≤ (s : ℝ) := by
     calc
-      log (1 / g) ≤ u ^ 2 := by nlinarith only [hu, hb, sq_nonneg (u - 1)]
+      log (1 / g) ≤ u ^ 2 := by linarith only [hu, hb, sq_nonneg (u - 1)]
       _ ≤ A * u ^ 2 / g := (le_div_iff₀ hg).mpr
         (by linarith only [mul_le_mul_of_nonneg_right (hg1.trans hA) (sq_nonneg u), hA, hg1])
       _ ≤ (s : ℝ) := hsLower

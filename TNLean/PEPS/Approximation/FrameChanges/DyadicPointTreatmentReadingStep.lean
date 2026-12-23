@@ -166,9 +166,8 @@ theorem pointTreatment_step_reading_isSourceBounded_of_le {ε₀ : ℝ} (hε : 0
       field_simp
       ring
     rwa [e]
-  exact pointTreatment_step_isSourceBounded hn ht (by positivity) (by positivity) (by nlinarith only [hε₀,
-    ht, htn, hνle])
-    hg Q₀ hQS hM L₀
+  exact pointTreatment_step_isSourceBounded hn ht (by positivity) (by positivity)
+    (by nlinarith only [hε₀, ht, htn, hνle]) hg Q₀ hQS hM L₀
     hL₀ hg₁ hg₂ own ph rank hV hV' hVV' hole patch hhole hpatch hpV hpV' hW
     (H := {c | c ∈ closedBall (blockCorner n Q₀) (3 * t) ∧ IsTrueVertex g₁ c})
     (H' := {c | c ∈ closedBall (blockCorner n Q₀) (3 * t) ∧ IsTrueVertex g₂ c})

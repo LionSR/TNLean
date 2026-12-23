@@ -96,7 +96,7 @@ theorem interleaved_single_base_sample_and_accuracy_bounds
   have ha1 : a ≤ 1 / 100 := by
     dsimp only [a]
     apply (div_le_iff₀ (by positivity : 0 < 32 * (D : ℝ) ^ 2 * (s : ℝ) ^ 3)).mpr
-    nlinarith only [hprod]
+    linarith only [hprod]
   have haLe : a ≤ 3 / (32 * (D : ℝ) ^ (2 * k) * (s : ℝ)) := by
     dsimp only [a]
     apply div_le_div_of_nonneg_left (by norm_num) (by positivity)
@@ -235,7 +235,7 @@ theorem interleaved_single_base_threshold_width_bounds
     nlinarith only [htlower, hlogDinner0, log_filter_margin_le]
   have hEB : 1 ≤ (ell : ℝ) * B := one_le_mul_of_one_le_of_one_le (by linarith only [hellR]) hB
   have hinnerUp : 1 + log (1 / g) + log (1 / tau) ≤ 4000 * ((ell : ℝ) * B + w) := by
-    nlinarith only [htauHi, hsLog, hgapLog, hlogDEq, hEB, hw]
+    linarith only [htauHi, hsLog, hgapLog, hlogDEq, hEB, hw]
   have htUpper : t ≤ 4000 * Ctail * ((ell : ℝ) * B + w) := by
     calc
       t ≤ Ctail * (4000 * ((ell : ℝ) * B + w)) := mul_le_mul_of_nonneg_left hinnerUp hC0
@@ -292,7 +292,7 @@ theorem interleaved_single_base_filter_tradeoff
   have hEB : 1 ≤ (ell : ℝ) * B := one_le_mul_of_one_le_of_one_le hE1 hB
   have hdegree : P ≤ 72 * (ell : ℝ) * B := by
     dsimp only [P]
-    nlinarith only [hlogDinnerEq, hEB, log_filter_margin_le]
+    linarith only [hlogDinnerEq, hEB, log_filter_margin_le]
   have hK : 1 ≤ 100000 * T0 := by dsimp only [T0]; linarith only [hCtail]
   obtain ⟨hfirst, hsecond⟩ := interleaved_filter_scale_dominates_width
     (100000 * T0) C m g w hK hC habsorb hm hg hg1 hw
@@ -439,7 +439,7 @@ theorem interleaved_single_base_tree_radius_le {L Dref : ℕ} {a : ℝ}
   have hDR : 0 < (Dref : ℝ) * sqrt ((L : ℝ) + 1) := mul_pos hDref0 hroot
   rw [Nat.cast_mul]
   apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
-  nlinarith only [mul_le_mul_of_nonneg_right haN hDR.le, hDR.le]
+  linarith only [mul_le_mul_of_nonneg_right haN hDR.le, hDR.le]
 
 private theorem effective_length_for_failure (L : ℕ) {beta : ℝ} (hbeta : 0 < beta) :
     let Leff := max L (Nat.ceil (sqrt (1 / beta)))

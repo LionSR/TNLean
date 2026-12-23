@@ -86,7 +86,7 @@ private theorem exists_orthonormal_mps_basis_of_single_vector_mps
         ring
       _ ≤ delta / 16 := by
         apply (div_le_iff₀ (by positivity : 0 < 16 * ((r : ℝ) + 1))).mpr
-        nlinarith only [hdelta]
+        linarith only [hdelta]
   obtain ⟨hinj, hdim, hspan, hVG, hGV⟩ :=
     OrthonormalBasis.range_constr_isCloseTo_of_sum_norm_sq_le G
       targetBasis phi (delta / 16) (by linarith only [hdelta1]) hsum

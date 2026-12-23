@@ -286,7 +286,7 @@ theorem exists_accuracy_physical_interval_family_and_bootstrap :
   have hqR : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast (by omega : 1 ≤ q)
   have herror : (1 / (200 * (q : ℝ)) : ℝ) ≤ 1 / 200 := by
     apply div_le_div_of_nonneg_left (by norm_num) (by norm_num)
-    nlinarith only [hqR]
+    linarith only [hqR]
   have hGTsmall : Submodule.IsCloseTo (1 / 200 : ℝ) G T := hGT.of_le herror
   have hTGsmall : Submodule.IsCloseTo (1 / 200 : ℝ) T G := hTG.of_le herror
   have hGne : G ≠ ⊥ := hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl

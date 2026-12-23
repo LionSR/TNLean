@@ -336,7 +336,7 @@ theorem original_chain_robustness {L q : ℕ} [NeZero q]
   have ht' : 32768 * (e + g) / g ^ 2 ≤ t := by
     refine le_trans ?_ ht
     apply div_le_div_of_nonneg_right _ (sq_nonneg g)
-    nlinarith only [he6]
+    linarith only [he6]
   refine ⟨z, he0, he6, ?_⟩
   exact normalized_chain_robustness Φ h0 h1 a b (by omega) (z 0) (z 1) (z 2) e g t
     hX hN hY Ω hΩ he0 he6 hg hg1 ht' heigShift (by rw [hshift]; exact hgap)

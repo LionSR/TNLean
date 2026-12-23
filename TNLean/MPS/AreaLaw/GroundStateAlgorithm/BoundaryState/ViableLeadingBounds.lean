@@ -446,7 +446,7 @@ theorem _root_.ManyBody.ChainInteraction.exists_uniform_leading_bounds_of_isViab
   have hcr : 2 * c ≤ √c := by
     rw [hsqrt]
     dsimp only [c]
-    nlinarith only [mul_nonneg hΔ.le (sub_nonneg.mpr hΔ4), hΔ]
+    linarith only [mul_nonneg hΔ.le (sub_nonneg.mpr hΔ4), hΔ]
   have hL0 : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hL.ne'
   have hηeq : 2 * η = c / L := by dsimp only [η]; field_simp [hL0]
   have hBτ : ‖B‖ * (2 * η) ≤ 2 * c := by
@@ -606,7 +606,7 @@ theorem _root_.ManyBody.ChainInteraction.leading_bounds_of_approximate_boundary_
   have hcr : 2 * c ≤ √c := by
     rw [hsqrt]
     dsimp only [c]
-    nlinarith only [mul_nonneg hΔ.le (sub_nonneg.mpr hΔ4), hΔ]
+    linarith only [mul_nonneg hΔ.le (sub_nonneg.mpr hΔ4), hΔ]
   have hL0 : (L : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hL.ne'
   have hηeq : 2 * η = c / L := by dsimp only [η]; field_simp [hL0]
   have hBτ : ‖B‖ * (2 * η) ≤ 2 * c := by
@@ -624,7 +624,7 @@ theorem _root_.ManyBody.ChainInteraction.leading_bounds_of_approximate_boundary_
       _ ≤ 14 * √c + Δ / 2028 := add_le_add hbase herr
       _ = Δ / 12 := by rw [hsqrt]; ring
   have h4 : 4 * (6 * √c + ξ + ‖B‖ * (2 * η + δ)) < Δ := by
-    nlinarith only [htotal, hΔ]
+    linarith only [htotal, hΔ]
   have hHC : (HL + B).IsHermitian := by rw [← hsplit]; exact
       (ManyBody.Interaction.isHermitian_hamiltonian hh)
   have hgapC : IsGapped (HL + B) E₀ Δ := by rw [← hsplit]; exact hgap
@@ -676,7 +676,7 @@ theorem _root_.ManyBody.ChainInteraction.leading_bounds_of_approximate_boundary_
   · rw [← hsplit] at huE
     exact huE.trans (add_le_add le_rfl htotal)
   · have hover : 2 * (6 * √c + ξ + ‖B‖ * (2 * η + δ)) / Δ ≤ 1 / 12 :=
-      (div_le_iff₀ hΔ).2 (by nlinarith only [htotal])
+      (div_le_iff₀ hΔ).2 (by linarith only [htotal])
     linarith only [huov, hover]
   · rw [← hsplit] at huE
     simpa only [hsqrt, c, η] using huE

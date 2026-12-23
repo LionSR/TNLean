@@ -506,7 +506,7 @@ theorem exists_accuracy_long_middle_actual_dg_family :
         apply pow_le_pow_left₀ (by positivity)
         apply mul_le_mul_of_nonneg_left _ (by norm_num : (0 : ℝ) ≤ 2)
         apply Real.exp_le_exp.mpr
-        nlinarith only [mul_nonneg (sq_nonneg (ell : ℝ)) (sub_nonneg.mpr hsqrt)])
+        linarith only [mul_nonneg (sq_nonneg (ell : ℝ)) (sub_nonneg.mpr hsqrt)])
       L p r hpr hrL hlong Φ h0 h1 mu hmu hgap
   have herror : 1 / (m : ℝ) / 200 = 1 / (200 * (m : ℝ)) := by
     rw [div_div, mul_comm (m : ℝ) 200]
