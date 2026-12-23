@@ -145,6 +145,9 @@ end MPOTensor.WeakHopfRepresentation
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 /-! ### Isometric transport helpers for periodic MPOs, commutation, and block ground spaces -/
 
 section IsometricTransportHelpers

@@ -44,6 +44,14 @@ private theorem whIdx_fst_eq {a : Fin r} {p q : MultiBlockWeakHopfIdx M a} (h : 
 private theorem whIdx_snd_fst_eq {a : Fin r} {p q : MultiBlockWeakHopfIdx M a} (h : p = q) :
     p.2.1 = q.2.1 := congrArg (fun u ↦ u.2.1) h
 
+/-- A sum over a weak-Hopf index supported on one pair of blocks. -/
+private theorem sum_whIdx_eq_single {a : Fin r} {f : MultiBlockWeakHopfIdx M a → ℂ}
+    (u₀ v₀ : Fin s) (h : ∀ u v, u ≠ u₀ ∨ v ≠ v₀ → ∀ j, f ⟨u, v, j⟩ = 0) :
+    ∑ p, f p = ∑ j, f ⟨u₀, v₀, j⟩ := by
+  rw [Fintype.sum_sigma, Fintype.sum_eq_single u₀ fun u hu ↦
+    Finset.sum_eq_zero fun p _ ↦ h u p.1 (.inl hu) p.2, Fintype.sum_sigma]
+  exact Fintype.sum_eq_single v₀ fun v hv ↦ Finset.sum_eq_zero fun j _ ↦ h u₀ v (.inr hv) j
+
 private def antipodeLeft (hd : MultiBlockWeakHopfData Nf M e dual F L K) (a : Fin r) :
     Matrix (MultiBlockWeakHopfIdx M a) (MultiBlockWeakHopfIdx M (dual a)) ℂ :=
   fun ⟨x₁, y₁, i₁⟩ ⟨u, v, j₁⟩ ↦
@@ -138,31 +146,27 @@ private theorem antipode_eq_mul_transpose_mul (hd : MultiBlockWeakHopfData Nf M 
     (X : MultiBlockWeakHopfAlg M) (a : Fin r) :
     hd.antipode X a = hd.antipodeLeft a *ₘ (X (dual a))ᵀ *ₘ hd.antipodeRight a := by
   ext ⟨x₁, y₁, i₁⟩ ⟨x₂, y₂, i₂⟩
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Fintype.sum_sigma, antipodeLeft,
-    antipodeRight, antipode]
-  rw [Finset.sum_eq_single y₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-        Finset.sum_eq_zero fun _ _ ↦ by simp only [h, ↓reduceDIte, mul_zero])
-          (absurd (Finset.mem_univ _)),
-    Finset.sum_eq_single x₂ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp only [h, ↓reduceDIte, mul_zero]) (absurd (Finset.mem_univ _))]
-  have h1 : ∀ j₂ : Fin (M (dual a) y₂ x₂),
-      (∑ u, ∑ v, ∑ j₁ : Fin (M (dual a) u v),
-        (if hu : u = y₁ then if hv : v = x₁ then
-          hd.lam y₁ * multiBlockPairC hd.hN hd.hMe L a y₁ x₁ i₁ (hu ▸ hv ▸ j₁) else 0 else 0) *
-        X (dual a) ⟨y₂, x₂, j₂⟩ ⟨u, v, j₁⟩) =
-      ∑ j₁ : Fin (M (dual a) y₁ x₁),
-        hd.lam y₁ * multiBlockPairC hd.hN hd.hMe L a y₁ x₁ i₁ j₁ *
-          X (dual a) ⟨y₂, x₂, j₂⟩ ⟨y₁, x₁, j₁⟩ := fun j₂ ↦ by
-    rw [Finset.sum_eq_single y₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun _ _ ↦ by simp only [h, ↓reduceDIte, zero_mul])
-            (absurd (Finset.mem_univ _)),
-      Finset.sum_eq_single x₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp only [h, ↓reduceDIte, zero_mul]) (absurd (Finset.mem_univ _))]
-    simp only [↓reduceDIte]
-  simp only [↓reduceDIte]
-  simp_rw [h1, Finset.sum_mul, Finset.mul_sum]
-  exact (Finset.sum_congr rfl fun _ _ ↦
-    Finset.sum_congr rfl fun _ _ ↦ by ring).trans Finset.sum_comm
+  have hL (u v : Fin s) (h : u ≠ y₁ ∨ v ≠ x₁) (j₁ : Fin (M (dual a) u v)) :
+      hd.antipodeLeft a ⟨x₁, y₁, i₁⟩ ⟨u, v, j₁⟩ = 0 := by
+    by_cases hu : u = y₁
+    · exact (dite_eq_left hu).trans (dite_eq_right (h.resolve_left (not_not.mpr hu)))
+    · exact dite_eq_right hu
+  have hR (u v : Fin s) (h : u ≠ y₂ ∨ v ≠ x₂) (j₂ : Fin (M (dual a) u v)) :
+      hd.antipodeRight a ⟨u, v, j₂⟩ ⟨x₂, y₂, i₂⟩ = 0 := by
+    by_cases hu : u = y₂
+    · exact (dite_eq_left hu).trans (dite_eq_right (h.resolve_left (not_not.mpr hu)))
+    · exact dite_eq_right hu
+  rw [Matrix.mul_apply, sum_whIdx_eq_single y₂ x₂ fun u v h j ↦ mul_eq_zero_of_right _ (hR u v h j)]
+  have hmul (j₂ : Fin (M (dual a) y₂ x₂)) :
+      (hd.antipodeLeft a *ₘ (X (dual a))ᵀ) ⟨x₁, y₁, i₁⟩ ⟨y₂, x₂, j₂⟩ =
+        ∑ j₁ : Fin (M (dual a) y₁ x₁), hd.lam y₁ * multiBlockPairC hd.hN hd.hMe L a y₁ x₁ i₁ j₁ *
+          X (dual a) ⟨y₂, x₂, j₂⟩ ⟨y₁, x₁, j₁⟩ := by
+    rw [Matrix.mul_apply,
+      sum_whIdx_eq_single y₁ x₁ fun u v h j ↦ mul_eq_zero_of_left (hL u v h j) _]
+    simp only [antipodeLeft, ↓reduceDIte, Matrix.transpose_apply]
+  simp only [hmul, antipode, antipodeRight, ↓reduceDIte, Finset.sum_mul, Finset.mul_sum]
+  exact Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦
+    Finset.sum_congr rfl fun _ _ ↦ by ring)
 
 theorem antipode_zero (hd : MultiBlockWeakHopfData Nf M e dual F L K) :
     hd.antipode 0 = 0 := by

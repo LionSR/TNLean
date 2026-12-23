@@ -38,6 +38,9 @@ open scoped Matrix.Norms.Operator
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 /-! ### Support-projection and Hamiltonian-shift lemmas -/
 
 private theorem hamiltonian_translationInvariant_sub_smul_one {d N : ℕ} [NeZero N] (h2 : 2 ≤ N)
