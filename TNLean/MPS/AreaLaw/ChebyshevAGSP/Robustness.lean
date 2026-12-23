@@ -131,7 +131,7 @@ theorem phase_budget_le_exp (g t : ℝ) (hg : 0 < g) (hg1 : g ≤ 1)
     rw [add_mul]
     have hc : (10 * η / (g / 2)) * g = 20 * η := by field_simp; ring
     rw [hc]
-    nlinarith [mul_le_mul_of_nonneg_left hg1 hη]
+    linarith [mul_le_mul_of_nonneg_left hg1 hη]
   have hsquare : 2 * (10 * η / (g / 2) + 2 * η) ^ 2 ≤
       (968 / g ^ 2) * Real.exp (-(t - 40) / 8) := by
     have h := mul_le_mul_of_nonneg_left
@@ -152,7 +152,7 @@ theorem phase_budget_le_exp (g t : ℝ) (hg : 0 < g) (hg1 : g ≤ 1)
     have hi' := mul_le_mul_of_nonneg_left hi hg.le
     rw [mul_sub, mul_inv_cancel₀ hg.ne', mul_one] at hi'
     apply le_of_mul_le_mul_left (a := g) _ hg
-    nlinarith
+    linarith
   have hpositive : 0 < (968 / g ^ 2) * Real.exp (-(t - 40) / 8) := by positivity
   have hfinal : (968 / g ^ 2) * Real.exp (-(t - 40) / 8) ≤ Real.exp (-t / 16) := by
     apply (Real.log_le_iff_le_exp hpositive).mp
@@ -202,7 +202,7 @@ theorem robust_ground_of_clipped_ground_gap {L q : ℕ}
   let P := 1 - Matrix.spectralProjectionGE B t
   let η := Real.exp (-(t - 40) / 16)
   have hA : A.PosSemidef := Matrix.nonneg_iff_posSemidef.mp (add_nonneg (h0 a) (h0 b))
-  have ht0 : 0 < t := by nlinarith
+  have ht0 : 0 < t := by nlinarith only [hg, htg]
   have hpositive : (ι K).IsPositive :=
     (Matrix.twoSidedEnergyTruncation_posSemidef_le X (N + A) Y hX (hN.add hA) hY t ht0.le).1
       |>.isPositive_toEuclideanCLM
@@ -211,7 +211,7 @@ theorem robust_ground_of_clipped_ground_gap {L q : ℕ}
     have hv : ‖⟪φ, v⟫_ℂ‖ ≤ ‖v‖ := by
       simpa only [hφ, one_mul] using norm_inner_le_norm (𝕜 := ℂ) φ v
     have hdef : 0 ≤ ‖v‖ ^ 2 - ‖⟪φ, v⟫_ℂ‖ ^ 2 := by
-      nlinarith [pow_le_pow_left₀ (norm_nonneg _) hv 2]
+      linarith [pow_le_pow_left₀ (norm_nonneg _) hv 2]
     exact (mul_le_mul_of_nonneg_right (by linarith : g / 2 ≤ e + g / 2 - e') hdef).trans
       (hstrong v)
   have hres : ‖ι K (ι P Ω) - (e : ℂ) • ι P Ω‖ ≤ 10 * η :=
@@ -280,15 +280,15 @@ theorem exists_robust_ground_twoSidedEnergyTruncation {L q : ℕ}
     simpa only [two_smul] using add_le_add (h1 a) (h1 b)
   have hcut : 32768 * (e + g) ≤ t * g ^ 2 :=
     (div_le_iff₀ (sq_pos_of_pos hg)).mp ht
-  have ht0 : 0 < t := by nlinarith [sq_pos_of_pos hg]
-  have hcut' : 1024 * (e + g) ≤ t * g ^ 2 := by nlinarith
+  have ht0 : 0 < t := by nlinarith only [he0, hg, hcut]
+  have hcut' : 1024 * (e + g) ≤ t * g ^ 2 := by linarith
   have hH : X + (N + A) + Y = X + N + Y + A := by abel
   obtain ⟨e', φ, hφ, hφeig, he'0, he'e, hstrong, horth⟩ :=
     Matrix.exists_ground_gap_twoSidedEnergyTruncation X N Y A hX hN hY hA hXN hXY hNY hAcap
       Ω hΩ e g t he0 he6 hg hg1 ht0 hcut' (by simpa only [hH] using heig)
       (by simpa only [hH] using hgap)
   have htg : 32768 ≤ t * g := by
-    have h : (32768 : ℝ) * g ≤ (t * g) * g := by nlinarith
+    have h : (32768 : ℝ) * g ≤ (t * g) * g := by linarith
     exact le_of_mul_le_mul_right h hg
   obtain ⟨hweak, θ, hθ⟩ := robust_ground_of_clipped_ground_gap I Φ h0 h1 a b z e g t
     X N Y hX hN hY hXN hXY hNY hB Ω hΩ he0 he6 hg hg1 htg heig e' φ hφ hφeig he'e

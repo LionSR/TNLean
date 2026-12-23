@@ -361,7 +361,7 @@ theorem _root_.ManyBody.SquareInteraction.information_reset_of_resetThreshold_le
       resetWidth J Δ p * (1 + b + Real.log L) := by
     have := Nat.ceil_lt_add_one (mul_nonneg hK.le (by linarith : (0 : ℝ) ≤ 1 + b + Real.log L))
     rw [resetWidth]
-    nlinarith
+    linarith
   have hent := mutualInformation_cores_le_of_reset_unitary hΩ hRC hR₀ hC₀ _
     (notMem_resetSupport hRC hR₀ hC₀ hℓ hRw hCw) hUu hUs hUerr
   refine hent.trans ?_

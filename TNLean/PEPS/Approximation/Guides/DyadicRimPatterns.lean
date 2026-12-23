@@ -393,10 +393,10 @@ theorem mem_rimPattern_of_curve {n t : ℝ} (hn : 0 < n) (htn : 2 * t < n)
   rw [abs_le] at hs1
   obtain ⟨hs1a, hs1b⟩ := hs1
   have hms0 : -1 < ms := by
-    have : (-1 : ℝ) < ms := by nlinarith
+    have : (-1 : ℝ) < ms := by nlinarith only [htn, hw0, hwl, hwr, hs1b]
     exact_mod_cast this
   have hms1 : ms < 2 := by
-    have : (ms : ℝ) < 2 := by nlinarith
+    have : (ms : ℝ) < 2 := by nlinarith only [htn, hw0, hwl, hwr, hs1a]
     exact_mod_cast this
   have hkj : |-k| ≤ 6 := by rw [abs_neg]; exact abs_le.2 ⟨by omega, by omega⟩
   have hkk : |k| ≤ 6 := abs_le.2 ⟨by omega, by omega⟩

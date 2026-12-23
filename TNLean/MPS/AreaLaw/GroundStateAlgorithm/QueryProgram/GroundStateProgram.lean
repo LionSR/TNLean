@@ -98,7 +98,7 @@ theorem one_sub_le_norm_inner_of_norm_sub_sq_le {E : Type*} [NormedAddCommGroup 
     (hxy : ‖x - y‖ ^ 2 ≤ 2 * δ) : 1 - δ ≤ ‖⟪y, x⟫_ℂ‖ := by
   have h := norm_sub_sq (𝕜 := ℂ) x y
   rw [hx, hy] at h
-  have hre : 1 - δ ≤ RCLike.re ⟪x, y⟫_ℂ := by nlinarith
+  have hre : 1 - δ ≤ RCLike.re ⟪x, y⟫_ℂ := by linarith
   calc
     1 - δ ≤ RCLike.re ⟪x, y⟫_ℂ := hre
     _ ≤ ‖⟪x, y⟫_ℂ‖ := RCLike.re_le_norm _
@@ -230,7 +230,7 @@ theorem groundStateProgram_spec_of_valid (hv : IsValidOracle o) {L : ℕ} (hL : 
   have hc1 : lvvSuccessiveError (min Delta 1) ≤ 1 := (lvvSuccessiveError_min_lt_one hDelta).le
   have hδle : δ ≤ 1 / (2 * (R : ℝ) ^ 2) := by
     rw [hδdef, div_le_div_iff₀ hNreal (by positivity)]
-    nlinarith [lvvSuccessiveError_pos hg]
+    nlinarith only [hNR, hc1]
   have hL0 : (0 : ℝ) ≤ L := Nat.cast_nonneg L
   have : 8 * L * δ / Delta ≤ 4 * L / (R ^ 2 * Delta) := by
     rw [div_le_div_iff₀ hDelta (by positivity)]

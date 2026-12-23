@@ -23,7 +23,7 @@ theorem inv_two_pow_le_polynomial_family_rounding_mesh
     (hv : v ≤ C * L ^ p) (hr : (2 * (C + 1) : ℝ) ≤ α * 2 ^ r) :
     (2 ^ (r + (a + p) * L) : ℝ)⁻¹ ≤ α / (2 * (L : ℝ) ^ a * (v + 1)) := by
   have hLpow : 1 ≤ L ^ p := Nat.one_le_pow p L hL
-  have hcard : v + 1 ≤ (C + 1) * L ^ p := by nlinarith
+  have hcard : v + 1 ≤ (C + 1) * L ^ p := by linarith
   have hcardreal : (v + 1 : ℝ) ≤ (C + 1) * (L : ℝ) ^ p := by exact_mod_cast hcard
   have hLtwo : (L : ℝ) ≤ (2 : ℝ) ^ L := by
     exact_mod_cast (Nat.lt_two_pow_self (n := L)).le
@@ -53,11 +53,11 @@ theorem tensor_precision_expression_le_quadratic (qbit Dbit s r a p L : ℕ) :
     Nat.clog_le_of_le_pow (Nat.lt_two_pow_self (n := L)).le
   have hL : L ≤ (L + 1) ^ 2 := by nlinarith
   have hLone : L + 1 ≤ (L + 1) ^ 2 := by nlinarith
-  have hprod : L * (L + 1) ≤ (L + 1) ^ 2 := by nlinarith
+  have hprod : L * (L + 1) ≤ (L + 1) ^ 2 := by linarith
   have hone : 1 ≤ (L + 1) ^ 2 := by nlinarith
   have hmiddle : (Dbit + Nat.clog 2 L * s) * (L + 1) ≤
       (Dbit + L * s) * (L + 1) := by gcongr
-  nlinarith [Nat.mul_le_mul_left qbit hL, Nat.mul_le_mul_left Dbit hLone,
+  linarith [Nat.mul_le_mul_left qbit hL, Nat.mul_le_mul_left Dbit hLone,
     Nat.mul_le_mul_left s hprod, Nat.mul_le_mul_left r hone,
     Nat.mul_le_mul_left (a + p) hL]
 
@@ -68,7 +68,7 @@ theorem dyadic_height_le_quadratic_of_precision_le
     (2 : ℕ) ^ (2 * t + 5) ≤ 2 ^ ((2 * E + 5) * (L + 1) ^ 2) := by
   have hone : 1 ≤ (L + 1) ^ 2 := Nat.one_le_pow 2 (L + 1) (by omega)
   apply Nat.pow_le_pow_right (by omega : 0 < 2)
-  nlinarith [Nat.mul_le_mul_left 5 hone]
+  linarith [Nat.mul_le_mul_left 5 hone]
 
 /-- Polynomial cardinality and bond bounds give a uniform quadratic precision
 exponent for rational orthonormal-family rounding at accuracy `α / L^a`.
@@ -93,8 +93,8 @@ theorem exists_tensor_dyadic_precision_quadratic_bound
   have hmax : max 1 (max 1 B) ≤ (D + 1) * L ^ s := by
     have hpow : 1 ≤ L ^ s := Nat.one_le_pow s L hL
     apply max_le
-    · nlinarith
-    · apply max_le <;> nlinarith
+    · linarith
+    · apply max_le <;> linarith
   have hprec := tensor_dyadic_precision_le_of_polynomial_bond
     (Nat.le_pow_clog (by norm_num : 1 < 2) q) hmax hk hmesh
   have hquadratic := tensor_precision_expression_le_quadratic

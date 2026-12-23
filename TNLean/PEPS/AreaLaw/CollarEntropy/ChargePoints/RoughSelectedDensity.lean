@@ -99,7 +99,7 @@ theorem ScannerExponents.rough_selectedDensity_principal_of_threshold_le
     have hpow : 0 ≤ (n : ℝ) ^ e / (n : ℝ) ^ F.mu := by positivity
     have hcancel : (n : ℝ) ^ e / (n : ℝ) ^ F.mu * (n : ℝ) ^ F.mu =
         (n : ℝ) ^ e := div_mul_cancel₀ _ (by positivity)
-    nlinarith [mul_le_mul_of_nonneg_left hfloor hpow]
+    linarith [mul_le_mul_of_nonneg_left hfloor hpow]
   have hδ : 0 < δ := by
     dsimp only [δ]
     exact mul_pos (mul_pos (by positivity) (inv_pos.mpr hε))

@@ -187,7 +187,7 @@ theorem exists_blockCorner_dist_lt {u : ℝ} (hu : 0 < u) (p : ℝ × ℝ) :
     rw [le_div_iff₀ hu] at h1
     rw [div_lt_iff₀ hu] at h2
     rw [abs_lt]
-    constructor <;> nlinarith
+    constructor <;> linarith
   rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq]
   exact max_lt (key p.1) (key p.2)
 
@@ -332,7 +332,7 @@ private theorem floor_div_eventually_mem {n x : ℝ} (hn : 0 < n) :
   have h2 := Int.lt_floor_add_one (x / n)
   rw [le_div_iff₀ hn] at h1
   rw [div_lt_iff₀ hn] at h2
-  have h1' : ((⌊x / n⌋ : ℝ) - 1) * n < x := by nlinarith
+  have h1' : ((⌊x / n⌋ : ℝ) - 1) * n < x := by linarith
   filter_upwards [Ioo_mem_nhds h1' h2] with y hy
   have a : ⌊x / n⌋ - 1 ≤ ⌊y / n⌋ := by
     rw [Int.le_floor, le_div_iff₀ hn]; push_cast; exact hy.1.le

@@ -40,7 +40,7 @@ theorem finalSharp_neg_log_mass_le {n : ℕ} (hn : 2 ≤ n) {z : ℝ}
   have hzh : 1 / 2 ≤ z := by linarith
   have hinv : z⁻¹ ≤ 1 + 2 * (n : ℝ) ^ (-100 : ℝ) := by
     rw [← one_div, div_le_iff₀ hz]
-    nlinarith [mul_le_mul_of_nonneg_left hzh
+    linarith [mul_le_mul_of_nonneg_left hzh
       (Real.rpow_nonneg (Nat.cast_nonneg n) (-100 : ℝ))]
   have hlog := Real.one_sub_inv_le_log_of_pos hz
   exact ⟨neg_nonneg.mpr (Real.log_nonpos hz.le hzupper), by linarith⟩
@@ -54,7 +54,7 @@ theorem finalSharp_binEntropy_le {t : ℝ} (_ht : 0 < t) (htone : t < 1) :
     (Real.one_sub_inv_le_log_of_pos hq) hq.le
   simp only [sub_mul, one_mul, inv_mul_cancel₀ hq.ne'] at hlog
   simp only [Real.binEntropy, Real.log_inv]
-  nlinarith
+  linarith
 
 /-- The source binary-entropy term has exponent `0.74969`, before its
 single logarithmic factor, at the final per-band inverse-scale bound. -/
@@ -107,7 +107,7 @@ theorem ScannerExponents.bandCount_le_rpow_of_scaleFactsThreshold_le (X : Scanne
   refine ⟨hn, (mul_le_mul_iff_left₀ (Real.rpow_pos_of_pos hnpos X.mu)).mp ?_⟩
   rw [← Real.rpow_add hnpos,
     show 1 - X.ell - X.mu + X.mu = 1 - X.ell by ring]
-  nlinarith [mul_le_mul_of_nonneg_left hm (Nat.cast_nonneg (X.K n)),
+  linarith [mul_le_mul_of_nonneg_left hm (Nat.cast_nonneg (X.K n)),
     mul_nonneg (show (0 : ℝ) ≤ X.K n from Nat.cast_nonneg _)
       (show (0 : ℝ) ≤ X.m n from Nat.cast_nonneg _)]
 

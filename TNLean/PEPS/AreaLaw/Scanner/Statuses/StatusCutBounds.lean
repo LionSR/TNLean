@@ -78,30 +78,30 @@ private theorem physical_status_cut_bounds {Λ T : Finset (ℤ × ℤ)}
       (planeDomainGraph_degree_le_four Λ)
       (A := positiveNear depth σ) (B := positiveDepthPrefix A depth jN)
     have := hpositive jN hjN
-    nlinarith
+    linarith
   have hUY' :
       (edgeBoundary (planeDomainGraph Λ) (positiveNearMiddle depth σ)).card ≤ 20 * n * D := by
     have := ManyBody.card_edgeBoundary_le_add_mul_card_symmDiff
       (planeDomainGraph_degree_le_four Λ)
       (A := positiveNearMiddle depth σ) (B := positiveDepthPrefix A depth jF)
     have := hpositive jF hjF
-    nlinarith
+    linarith
   refine ⟨hU', hUY', ?_, ?_, ?_⟩
   · rw [middle_eq_positiveNearMiddle_sdiff_positiveNear depth σ hpos]
     have := ManyBody.card_edgeBoundary_sdiff_le (G := planeDomainGraph Λ)
       (A := positiveNearMiddle depth σ) (B := positiveNear depth σ)
-    nlinarith
+    linarith
   · have := ManyBody.card_edgeBoundary_le_add_mul_card_symmDiff
       (planeDomainGraph_degree_le_four Λ)
       (A := receiving σ false) (B := depthPrefix A depth jN)
     have := hbase jN hjN
-    nlinarith
+    linarith
   · rw [receiving_far_eq_compl, ManyBody.edgeBoundary_compl]
     have := ManyBody.card_edgeBoundary_le_add_mul_card_symmDiff
       (planeDomainGraph_degree_le_four Λ)
       (A := receiving σ false ∪ middle σ) (B := depthPrefix A depth jF)
     have := hbase jF hjF
-    nlinarith
+    linarith
 
 namespace CollarScan
 

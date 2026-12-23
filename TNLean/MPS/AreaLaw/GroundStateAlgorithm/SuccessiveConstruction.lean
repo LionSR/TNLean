@@ -348,7 +348,7 @@ theorem lvvSuccessiveError_min_lt_one {Delta : ℝ} (hDelta : 0 < Delta) :
   have hpos : 0 ≤ min Delta 1 := le_min hDelta.le zero_le_one
   have hle : min Delta 1 ≤ 1 := min_le_right _ _
   unfold lvvSuccessiveError
-  nlinarith [mul_nonneg hpos (sub_nonneg.mpr hle)]
+  linarith [mul_nonneg hpos (sub_nonneg.mpr hle)]
 
 /-- A single uniform natural polynomial bounds a padded successive run and an
 arbitrarily accurate original-chain MPS in its actual retained prefix span.
@@ -404,7 +404,7 @@ theorem exists_uniform_positive_chain_successive_accuracy {q : ℕ} (hq : 2 ≤ 
     simpa only [one_mul] using Nat.mul_le_mul hP (Nat.one_le_pow' d N)
   have hbudget : P ^ 2 * (N + 1) ^ (2 * d) = B ^ 2 := by
     simp only [B, mul_pow, pow_mul, mul_comm 2 d]
-  have hBB : B ≤ B ^ 2 := by nlinarith
+  have hBB : B ≤ B ^ 2 := by nlinarith only
   have hNreal : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
   have hδ : lvvSuccessiveError (min Delta 1) / N < 1 := by
     apply (div_lt_one hNreal).mpr
@@ -436,7 +436,7 @@ theorem exists_uniform_positive_chain_successive_accuracy {q : ℕ} (hq : 2 ≤ 
         apply (div_le_div_iff₀ hNreal hRreal).mpr
         have hc := mul_le_mul_of_nonneg_right (lvvSuccessiveError_min_lt_one hDelta).le
           hRreal.le
-        nlinarith
+        linarith
       exact herror.trans hsmall
     · rw [hbudget, max_eq_right hB]
       exact (Nat.mul_le_mul_right B hcard).trans_eq (pow_two B).symm

@@ -146,7 +146,7 @@ private theorem log_le_five_of_le {y : ℝ} (hy0 : 0 < y) (hy : y ≤ 136) : Rea
   have : (136 : ℝ) ≤ Real.exp 5 := by
     have : Real.exp 5 = Real.exp 1 ^ 5 := by rw [← Real.exp_nat_mul]; norm_num
     rw [this]
-    nlinarith [pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 2.7182818283) h.le 5]
+    linarith [pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 2.7182818283) h.le 5]
   linarith
 
 /-- **From eq. `LU` to eq. `relent`.** Hastings, arXiv:0705.2024v4, lines 470–503. Write
@@ -366,11 +366,11 @@ theorem relent_of_projectorFactorization
     Real.sqrt_le_one.mpr hx1
   have hs3 : Real.sqrt ((cutProductState L q c Ω *
       vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω))).trace.re + (2 * ε + ε ^ 2)) ≤ 1 :=
-    Real.sqrt_le_one.mpr (by nlinarith only [hsmall, hP, hε0, ha, ha1])
+    Real.sqrt_le_one.mpr (by linarith only [hsmall, hP, hε0, ha, ha1])
   have hcross := mul_le_mul hs1 (add_le_add hs2 hs3)
     (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) (by positivity)
   have hxbd : (cutProductState L q c Ω * (OBᴴ * OB)).trace.re ≤ 36 * (2 * ε) := by
-    nlinarith only [hP, hε0, ha, ha1, hx, hcross]
+    linarith only [hP, hε0, ha, ha1, hx, hcross]
   -- eq. `LU` on the chain, and monotonicity of the binary relative entropy
   have hLU := binaryRelativeEntropy_le_intervalMutualInformation c l hΩ hE hE1 hEsupp
   have hmono := binaryRelativeEntropy_le_of_le_of_le (a' := 1 - 2 * (2 * ε))

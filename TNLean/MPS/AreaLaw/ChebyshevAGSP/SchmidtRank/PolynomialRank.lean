@@ -97,7 +97,7 @@ theorem operatorSchmidtRank_aklv_polynomial_le {L q a s ell : ℕ}
     H' hH' HL' HR' hL' hR' P hP
   have hcut : a + b + m / 2 = a + s / 2 := by omega
   rw [← hG, hcut] at hrank
-  exact hrank.trans (Nat.pow_le_pow_right (by nlinarith : 1 ≤ q * (ell + 1)) hexp)
+  exact hrank.trans (Nat.pow_le_pow_right (by nlinarith only [hq] : 1 ≤ q * (ell + 1)) hexp)
 
 /-- The maximum-form AKLV exponent for positive degree, with a universal explicit
 constant. AKLV, arXiv:1301.1162v1, Lemma 4.2 (`l:agsp`). -/
@@ -114,7 +114,7 @@ theorem operatorSchmidtRank_aklv_polynomial_le_max {L q a s ell : ℕ}
       (Polynomial.aeval (HL + (∑ j, H j) + HR) P)) ≤
       (q * (ell + 1)) ^ (48 * max (ell / s) (Nat.sqrt ell)) := by
   refine (operatorSchmidtRank_aklv_polynomial_le hq hs hspace H hH HL HR hL hR P hP).trans ?_
-  apply Nat.pow_le_pow_right (by nlinarith : 1 ≤ q * (ell + 1))
+  apply Nat.pow_le_pow_right (by nlinarith only [hq] : 1 ≤ q * (ell + 1))
   have hn : 1 ≤ Nat.sqrt ell := Nat.sqrt_pos.mpr (by omega)
   have h1 := le_max_left (ell / s) (Nat.sqrt ell)
   have h2 := le_max_right (ell / s) (Nat.sqrt ell)
@@ -147,8 +147,8 @@ theorem operatorSchmidtRank_aklv_polynomial_le_source_base {L q a s ell : ℕ}
     rw [← pow_mul]
     congr 1
     omega
-  · have hq1 : q = 1 := by nlinarith
-    have hell1 : ell = 1 := by nlinarith
+  · have hq1 : q = 1 := by nlinarith only [hq, hell, hlarge]
+    have hell1 : ell = 1 := by nlinarith only [hq, hell, hlarge]
     subst q
     subst ell
     rw [operatorSchmidtRank_eq_rank_realignment]

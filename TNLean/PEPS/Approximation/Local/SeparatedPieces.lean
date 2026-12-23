@@ -200,6 +200,6 @@ theorem exists_open_square_separated_product (r : ℕ) (J Δ : ℝ) (hJ : 0 < J)
   simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
   dsimp only [decay]
   apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
-  nlinarith [mul_le_mul_of_nonneg_left hnum' hC.le]
+  linarith [mul_le_mul_of_nonneg_left hnum' hC.le]
 
 end TNLean.PEPS.Approximation

@@ -67,7 +67,7 @@ theorem upper_le {L : ℕ} (g : Fin S.K) (r : Fin S.m)
   have hgm := Nat.mul_le_mul_right S.m (Nat.mul_le_mul_left 8 hg)
   have hr := r.isLt
   simp only [upper]
-  exact_mod_cast (show 8 * g.val * S.m + 5 * S.m + r.val ≤ L by nlinarith)
+  exact_mod_cast (show 8 * g.val * S.m + 5 * S.m + r.val ≤ L by linarith)
 
 /-- The actual near side remains in the truncation set at every completed history,
 including the fixed target. No row bound or good-history condition is needed. -/

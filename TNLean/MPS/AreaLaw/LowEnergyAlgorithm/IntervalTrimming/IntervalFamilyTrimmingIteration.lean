@@ -216,7 +216,7 @@ theorem isViable_intervalFamilyTrimIterate_of_reference_budgets
     K hdec hKT hKTo hlow hhigh delta hdelta0 hdelta ?_ S hS j
   intro i
   have hden : 0 < 1 - delta i + Delta * delta i := by
-    nlinarith [mul_nonneg hDelta (hdelta0 i), hdelta i]
+    linarith [mul_nonneg hDelta (hdelta0 i), hdelta i]
   have hf0 : 0 ≤ Delta * delta i / (1 - delta i + Delta * delta i) :=
     div_nonneg (mul_nonneg hDelta (hdelta0 i)) hden.le
   have hf1 : Delta * delta i / (1 - delta i + Delta * delta i) ≤ 1 := by

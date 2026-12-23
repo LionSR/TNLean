@@ -145,7 +145,7 @@ theorem cell_generation_count_bound {γ γ' ustar : ℝ} (hγ' : 0 < γ') (hγ'1
     have : Real.log (s + Real.exp 1) ≤ Real.log (Real.exp 2 * s) :=
       Real.log_le_log (by positivity) (by
         have he1 : (1 : ℝ) ≤ Real.exp 1 := Real.one_le_exp zero_le_one
-        nlinarith [mul_le_mul_of_nonneg_right h2e hs0.le,
+        linarith [mul_le_mul_of_nonneg_right h2e hs0.le,
           mul_le_mul_of_nonneg_left hs (Real.exp_pos 1).le,
           mul_le_mul_of_nonneg_right he1 hs0.le])
     rw [Real.log_mul (Real.exp_pos 2).ne' hs0.ne', Real.log_exp] at this

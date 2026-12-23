@@ -99,7 +99,7 @@ theorem chainPropagationRadius_width_le (L : ℕ) {T epsilon : ℝ}
   have hxR : x ≤ R := by
     dsimp only [x, R]
     rw [hlogalpha]
-    nlinarith [le_abs_self (Real.log chainGridLRPrefactor)]
+    linarith [le_abs_self (Real.log chainGridLRPrefactor)]
   have hmax : max 0 x ≤ R := max_le hR hxR
   have hceil : (chainPropagationRadius L T epsilon : ℝ) ≤ 2 * max 0 x + 1 := by
     have hmono : chainPropagationRadius L T epsilon ≤ ⌈2 * max 0 x⌉₊ :=

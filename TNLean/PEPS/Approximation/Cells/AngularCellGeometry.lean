@@ -144,14 +144,14 @@ theorem old_selectedRegion_subset {o : ℝ × ℝ} {a' d s : ℝ}
     selectedRegion o (d * s) ((3 / 2) * a' * s) A ⊆ near (2 * a' * s) A := by
   apply (selectedRegion_subset_near A (mul_pos hd hs)).trans
   apply near_mono (Set.Subset.refl A)
-  nlinarith [mul_pos ha' hs, mul_lt_mul_of_pos_right hda' hs]
+  linarith [mul_pos ha' hs, mul_lt_mul_of_pos_right hda' hs]
 
 /-- The enlarged exterior fits inside its preceding-scale enlargement. -/
 theorem exterior_near_subset {a' s : ℝ} (E : Set (ℝ × ℝ))
     (ha' : 0 ≤ a') (hs : 0 ≤ s) :
     near ((3 / 2) * a' * s) E ⊆ near (2 * a' * s) E := by
   apply near_mono (Set.Subset.refl E)
-  nlinarith [mul_nonneg ha' hs]
+  linarith [mul_nonneg ha' hs]
 
 /-- Both physically sampled cores are contained in their enlarged regions. -/
 theorem angular_core_subsets {o : ℝ × ℝ} {a' d s : ℝ}
@@ -160,7 +160,7 @@ theorem angular_core_subsets {o : ℝ × ℝ} {a' d s : ℝ}
       Λ ∩ selectedRegion o (d * s) ((3 / 2) * a' * s) A) ∧
     (Λ ∩ near (a' * s) E ⊆ Λ ∩ near ((3 / 2) * a' * s) E) := by
   have hr : a' * s ≤ (3 / 2) * a' * s := by
-    nlinarith [mul_nonneg ha' hs.le]
+    linarith [mul_nonneg ha' hs.le]
   constructor
   · rintro x ⟨hxΛ, hx⟩
     exact ⟨hxΛ, near_subset_selectedRegion A (mul_pos hd hs)
@@ -185,7 +185,7 @@ theorem angular_selectedRegion_clearance {o : ℝ × ℝ} {a a' d s : ℝ}
     (hy : y ∈ near ((3 / 2) * a' * s) E) :
     (a / 2 - 3 * a' - d) * s ≤ dist x y := by
   have h := selectedRegion_clearance (mul_pos hd hs) hsep hx hy
-  nlinarith
+  linarith
 
 /-- Arbitrary physical clipping preserves disjointness of the two regions.
 Source: Proposition 3.4, the physical regions `R` and `C`. -/

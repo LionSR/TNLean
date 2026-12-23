@@ -104,11 +104,11 @@ theorem card_range_blockNear_le {j j' r g c : ℕ} (hj : j ≤ j' + 1) (hg : g �
   have h2 := Nat.lt_mul_div_succ (2 ^ j * r - g) hb
   have h3 : 2 ^ j + 2 * g ≤ 2 ^ j' * (4 * c + 2) := by
     have : 2 ^ j * (1 + 2 * c) ≤ 2 * 2 ^ j' * (1 + 2 * c) := Nat.mul_le_mul_right _ hn
-    nlinarith
+    linarith
   have h4 : 2 ^ j' * ((2 ^ j * r + 2 ^ j + g) / 2 ^ j') <
       2 ^ j' * ((2 ^ j * r - g) / 2 ^ j' + 4 * c + 3) := by
     have : 2 ^ j * r + 2 ^ j + g ≤ 2 ^ j * r - g + 2 ^ j + 2 * g := by omega
-    nlinarith
+    linarith
   have := Nat.lt_of_mul_lt_mul_left h4
   omega
 

@@ -446,7 +446,7 @@ private theorem neg_log_one_sub_le_two_mul {v : ℝ} (hv : 0 ≤ v) (hvhalf : v 
   have hlog := Real.one_sub_inv_le_log_of_pos hpos
   have hinv : (1 - v)⁻¹ ≤ 1 + 2 * v :=
     (inv_le_iff_one_le_mul₀ hpos).mpr (by
-      nlinarith [mul_nonneg hv (show 0 ≤ 1 - 2 * v by linarith)])
+      linarith [mul_nonneg hv (show 0 ≤ 1 - 2 * v by linarith)])
   linarith
 
 /-- Uniform coordinate shells with the four-entry shell count of `eq:CE` and the

@@ -151,7 +151,7 @@ theorem descendant_cutClearance_scales_of_le {D₀ CB : ℝ} {k : ℕ}
           exact hpow _ hρ0
       _ ≤ R := h₁.le
   · calc 4 * D₀ * (2 * t) ≤ 8 * max D₀ 0 * t := by
-          nlinarith [le_max_left D₀ 0]
+          nlinarith only [ht1, le_max_left D₀ 0]
       _ ≤ 8 * max D₀ 0 * R ^ (Exponents.zeta : ℝ) := by
           gcongr
       _ < R := h₂
@@ -159,7 +159,7 @@ theorem descendant_cutClearance_scales_of_le {D₀ CB : ℝ} {k : ℕ}
       have hmono : (⌈CB * t⌉₊ : ℝ) ≤ ⌈max CB 0 * t⌉₊ := by
         exact_mod_cast Nat.ceil_mono (mul_le_mul_of_nonneg_right (le_max_left CB 0) ht0)
       have hlt := Nat.ceil_lt_add_one (mul_nonneg (le_max_right CB 0) ht0)
-      nlinarith
+      linarith
     calc 2 * (⌈CB * t⌉₊ : ℝ) ^ (Exponents.beta : ℝ)
         ≤ 2 * (B * t) ^ (Exponents.beta : ℝ) := by
           gcongr
@@ -373,7 +373,7 @@ theorem initialBelt_birthTemplate_cutClearance_of_le {D₀ CB : ℝ} (o : ℝ ×
     (fun t ht w hw ↦ ?_) (by linarith) hn
   have : ((C : ℝ) - 1) * 2 ^ k ≤ (C : ℝ) * 2 ^ k := by
     have : (0 : ℝ) ≤ 2 ^ k := by positivity
-    nlinarith
+    linarith
   exact this.trans (hfar _ (hT t ht) w hw)
 
 /-- **Cut clearance of initial belt birth templates.** For every `D₀` and `C_B`

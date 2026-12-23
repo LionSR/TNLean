@@ -197,14 +197,14 @@ theorem hasTwoOwnerFootprints_reading_pointTreated {κ ι : Type*} {G : ℝ × �
       have haτ : a ≤ τ / (2 * (‖w‖ + 1)) := min_le_right _ _
       have hnorm : ‖a • w‖ = a * ‖w‖ := by
         rw [norm_smul, Real.norm_eq_abs, abs_of_pos ha0]
-      have hay : ‖a • w‖ < 4 := by rw [hnorm]; nlinarith [norm_nonneg w]
+      have hay : ‖a • w‖ < 4 := by rw [hnorm]; nlinarith only [hw4, ha0, ha1]
       have hnay : ¬ IsWallDirection (a • w) := by rwa [isWallDirection_smul_iff ha0.ne']
       refine ⟨a • w, ?_, ?_⟩
       · rw [mem_preimage, mem_singleton_iff, hGread hay hnay (Eventually.of_forall hP),
           hcon w a ha0 hw4 hay]
       · rw [dist_zero_left, hnorm]
         have h2 : a * (2 * (‖w‖ + 1)) ≤ τ := (le_div_iff₀ (by positivity)).1 haτ
-        nlinarith [norm_nonneg w]
+        linarith [norm_nonneg w]
     have htv : IsTrueVertex T 0 :=
       ⟨_, _, _, n12, n13, n23, hcl hn₁ g₁, hcl hn₂ g₂, hcl hn₃ g₃⟩
     have hfar : ε₀ ≤ ‖u₁‖ := by

@@ -371,7 +371,7 @@ private theorem cell_norm_ball (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ) :
     Set.mem_prod, Set.mem_Icc]
   dsimp [cellFanCenter]
   constructor <;> intro h <;> constructor <;> constructor <;>
-    nlinarith [h.1.1, h.1.2, h.2.1, h.2.2]
+    linarith [h.1.1, h.1.2, h.2.1, h.2.2]
 
 /-- The closed maximum-norm ball about a dyadic cell center is its closure.
 The maximum norm is the usual product norm on `ℝ × ℝ`.

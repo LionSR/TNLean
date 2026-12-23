@@ -208,7 +208,7 @@ private theorem sub_notMem_thickening {n : ℝ} (hn : 0 < n) {M : ℤ} {S Q : �
   have k3 : ((Q.2 - S.2 : ℤ) : ℝ) < 2 := by
     push_cast; nlinarith
   have k4 : (-1 : ℝ) < ((Q.2 - S.2 : ℤ) : ℝ) := by
-    push_cast; nlinarith
+    push_cast; nlinarith only [hn, h3, a3]
   have k1' : Q.1 - S.1 < 2 := by exact_mod_cast k1
   have k2' : -1 < Q.1 - S.1 := by exact_mod_cast k2
   have k3' : Q.2 - S.2 < 2 := by exact_mod_cast k3

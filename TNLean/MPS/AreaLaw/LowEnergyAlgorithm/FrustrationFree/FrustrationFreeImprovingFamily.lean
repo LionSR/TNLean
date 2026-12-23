@@ -220,7 +220,7 @@ theorem operatorSchmidtRank_aeval_threeRegion_region_le
   have hsymm : symmDiff J0 J = J \ J0 := by
     rw [symmDiff_def, Finset.sdiff_eq_empty_iff_subset.mpr hsub, Finset.empty_union]
   rw [hsymm] at hchange
-  have hdiv : ℓ ^ 2 / (2 * ℓ) ≤ ℓ := Nat.div_le_of_le_mul (by nlinarith only [hk])
+  have hdiv : ℓ ^ 2 / (2 * ℓ) ≤ ℓ := Nat.div_le_of_le_mul (by linarith only [hk])
   set B := q * ℓ ^ 2 with hB
   have hqB : q ≤ B := by simpa only [hB, mul_one] using Nat.mul_le_mul_left q hk
   have hB1 : 1 ≤ B := hq.trans hqB

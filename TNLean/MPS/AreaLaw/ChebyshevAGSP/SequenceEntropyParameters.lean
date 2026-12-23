@@ -56,7 +56,7 @@ theorem aklvSequenceDegree_le_linear {g : ℝ} (hg : 0 < g) (hg1 : g ≤ 1)
     positivity
   have hW : W ≤ 2113 * (s : ℝ) * ((j : ℝ) + 1) := by
     dsimp only [W, aklvSequenceThreshold]
-    nlinarith only [mul_nonneg (sub_nonneg.mpr hsR) hj,
+    linarith only [mul_nonneg (sub_nonneg.mpr hsR) hj,
       mul_le_mul_of_nonneg_left hlog2 hj, hT, hsR, hj, hlog2]
   have hWG : W / g ≤ 2113 * (s : ℝ) ^ 2 * ((j : ℝ) + 1) := by
     calc
@@ -127,7 +127,7 @@ theorem aklvSequenceFilterRank_log_le_initial_rank {q s : ℕ} (hq : 2 ≤ q)
     have hp : 1 ≤ (s ^ 2 + 1) * (j + 1) := by
       change 0 < (s ^ 2 + 1) * (j + 1)
       positivity
-    nlinarith only [hell, h, hp]
+    linarith only [hell, h, hp]
   have hcb : c ≤ 241 * (j + 1) * b := by
     have h := Nat.mul_le_mul_left q hds
     dsimp only [b, c]
@@ -159,7 +159,7 @@ theorem aklvSequenceFilterRank_log_le_initial_rank {q s : ℕ} (hq : 2 ≤ q)
   change _ * log (c : ℝ) ≤ 200000 * ((j : ℝ) + 1) ^ 2 * (_ * log (b : ℝ))
   push_cast at hfirst hsecond ⊢
   have hnonneg : 0 ≤ (s : ℝ) * ((j : ℝ) + 1) ^ 2 * log (b : ℝ) := by positivity
-  nlinarith only [hfirst, hsecond, hnonneg,
+  linarith only [hfirst, hsecond, hnonneg,
     mul_nonneg (show 0 ≤ ((j : ℝ) + 1) ^ 2 by positivity)
       (show 0 ≤ log (b : ℝ) by linarith only [hLb])]
 
@@ -276,7 +276,7 @@ theorem probabilityEntropy_le_aklvSequenceRankBound {N q s : ℕ}
   have hmiddle := mul_le_mul_of_nonneg_left (add_le_add_left hmass 1) hlog2pos
   change Entropy.probabilityEntropy p ≤ 300000 * L0
   change Entropy.probabilityEntropy p ≤ L0 + _ + _ at hraw
-  nlinarith only [hraw, hweighted, hmiddle, hlog2, hL0]
+  linarith only [hraw, hweighted, hmiddle, hlog2, hL0]
 
 end TNLean.MPS.AreaLaw
 

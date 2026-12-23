@@ -109,7 +109,7 @@ theorem exists_open_square_sparse_peps (r q : ℕ) (hq : 2 ≤ q) (J Δ : ℝ)
     refine ⟨D, A, hD, hlog, fun e ↦ ⟨(hb e).1, (hb e).2.trans ?_⟩, he ▸ hΩ, ?_⟩
     · have hsize : L ^ 2 ≤ 9 * m ^ 2 := by
         have := Nat.mul_self_le_mul_self (by omega : L ≤ 3 * m)
-        nlinarith
+        linarith
       exact (Nat.pow_le_pow_right (by omega) (Nat.div_le_div_right hsize)).trans
         (Nat.le_mul_of_pos_left _ (by omega))
     · intro R _

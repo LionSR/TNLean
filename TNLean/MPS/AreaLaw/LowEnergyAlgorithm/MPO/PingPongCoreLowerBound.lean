@@ -862,7 +862,7 @@ theorem operatorSchmidtRank_cutOperator_aeval_pingPongCoreHam_general_ge
         rw [this, Nat.mul_div_right _ (by omega)]
       rw [h1]
       have h2 : 2 * B ^ 2 ≤ 4 * B ^ 2 - 1 := by
-        have hB2 : 4 ≤ B ^ 2 := by nlinarith
+        have hB2 : 4 ≤ B ^ 2 := by nlinarith only [hB]
         omega
       calc
         4 * B ^ 4 = 2 * B ^ 2 * (2 * B ^ 2) := by ring

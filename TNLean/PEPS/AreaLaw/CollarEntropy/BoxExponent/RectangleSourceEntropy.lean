@@ -93,7 +93,7 @@ theorem weakRectangle_source_entropy_bounds
           (mul_le_mul hcoeff (Nat.cast_le.mpr hsize) (Nat.cast_nonneg _) (by positivity))
           (Real.rpow_nonneg (Nat.cast_nonneg L) e)
       _ ≤ Cbox * (Cshell + 1) * ((n : ℝ) * (L : ℝ) ^ e + n) := by
-        nlinarith [mul_nonneg hCbox (show 0 ≤ (n : ℝ) * (L : ℝ) ^ e by positivity),
+        linarith [mul_nonneg hCbox (show 0 ≤ (n : ℝ) * (L : ℝ) ^ e by positivity),
           mul_nonneg (mul_nonneg hCbox (by positivity : 0 ≤ Cshell + 1)) (Nat.cast_nonneg n)]
 
 /-- One coefficient before all current exponents and physical rectangles

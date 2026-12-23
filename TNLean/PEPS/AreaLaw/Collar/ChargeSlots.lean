@@ -197,6 +197,6 @@ theorem chargeSlotWeight_lower_bound {C₁ : ℝ} (hC : 0 < C₁) {n D : ℕ}
   · positivity
   · rw [div_div]
     apply one_div_le_one_div_of_le (by positivity)
-    nlinarith
+    linarith
 
 end TNLean.PEPS.AreaLaw.Scan

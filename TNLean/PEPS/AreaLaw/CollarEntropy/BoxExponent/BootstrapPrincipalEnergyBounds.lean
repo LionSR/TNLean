@@ -144,7 +144,7 @@ theorem bootstrap_principal_energy_bound_of_threshold_le
   have ha : X.a 4 n ≤ (n : ℝ) ^ (-44 * X.nu) :=
     calc
       X.a 4 n ≤ (4 * C₁) / (n : ℝ) ^ (BootstrapParameters.g0 e₀ - X.ell) :=
-        (div_le_div_iff₀ hK₀ (Real.rpow_pos_of_pos hn₀ _)).2 (by nlinarith [hpowK])
+        (div_le_div_iff₀ hK₀ (Real.rpow_pos_of_pos hn₀ _)).2 (by linarith [hpowK])
       _ = (4 * C₁) * (n : ℝ) ^ (-(BootstrapParameters.g0 e₀ - X.ell)) := by
         rw [div_eq_mul_inv, Real.rpow_neg hn₀.le]
       _ ≤ (n : ℝ) ^ X.nu * (n : ℝ) ^ (-(BootstrapParameters.g0 e₀ - X.ell)) :=

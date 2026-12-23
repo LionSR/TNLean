@@ -41,7 +41,7 @@ theorem terminal_length_eq (L w : ℕ) (hL : 3 * (20 * w) ≤ L) :
     unfold stageCount
     omega
   rw [hn] at hdiv
-  nlinarith
+  linarith
 
 /-- The final block has between three and four block lengths.
 Source: Part II, `prop:sweep`, proof, lines 373–375. -/
@@ -61,14 +61,14 @@ theorem stage_right_margin (L w : ℕ) (hL : 3 * (20 * w) ≤ L)
   have h := terminal_length_eq L w hL
   have hk : k.val + 1 ≤ stageCount L w := k.isLt
   have hm := Nat.mul_le_mul_right (20 * w) hk
-  nlinarith [Nat.zero_le (L % (20 * w))]
+  linarith [Nat.zero_le (L % (20 * w))]
 
 /-- A noninitial left band has the required eight-width completed-block margin.
 Source: Part II, `prop:sweep`, proof, lines 368–372. -/
 theorem stage_left_margin (w k : ℕ) (hk : 1 ≤ k) :
     8 * w ≤ k * (20 * w) := by
   have h := Nat.mul_le_mul_right (20 * w) hk
-  nlinarith
+  linarith
 
 private theorem mainOwner_inr_div_eq {L w : ℕ} {x : Fin L}
     {j : Fin (stageCount L w)} (h : mainOwner L w x = Sum.inr j) :
@@ -140,7 +140,7 @@ theorem twenty_mul_stageCount_le (L w : ℕ) (hw : 1 ≤ w)
   have heq := terminal_length_eq L w hL
   have ht : 20 ≤ 20 * w := by omega
   have hm := Nat.mul_le_mul_left (stageCount L w) ht
-  nlinarith [Nat.zero_le (L % (20 * w))]
+  linarith [Nat.zero_le (L % (20 * w))]
 
 /-- The specified party set satisfies the source party-count bound.
 Source: Part II, `prop:sweep`, item 1, lines 349–351. -/

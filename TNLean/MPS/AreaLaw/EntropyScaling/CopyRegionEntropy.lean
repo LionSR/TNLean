@@ -221,15 +221,15 @@ private theorem partialCopy_index {K L a b : ℕ} (i : Fin K)
     symm
     apply (Nat.div_eq_iff hL).2
     constructor
-    · nlinarith
-    · have hupper : a < i.val * L + L := by nlinarith [j.isLt]
+    · linarith
+    · have hupper : a < i.val * L + L := by linarith [j.isLt]
       omega
   · right
     symm
     apply (Nat.div_eq_iff hL).2
     constructor
-    · nlinarith
-    · have hupper : b < i.val * L + L := by nlinarith [k.isLt]
+    · linarith
+    · have hupper : b < i.val * L + L := by linarith [k.isLt]
       omega
 
 /-- A contiguous interval partially intersects at most two blocks. -/

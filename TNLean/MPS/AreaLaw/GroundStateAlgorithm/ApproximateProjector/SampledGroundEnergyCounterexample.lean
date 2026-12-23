@@ -510,8 +510,9 @@ theorem counterexampleDecayFactor_sq_le (r : ℕ) (hr : 1 ≤ r) :
     linarith
   have hnum : (1 / 96 : ℝ) ≤
       counterexampleOddRate r * (1 - counterexampleOddRate r) * (1 - 1 / Real.sqrt 2) ^ 2 := by
-    have : (1 / 6 : ℝ) ≤ counterexampleOddRate r * (1 - counterexampleOddRate r) := by nlinarith
-    nlinarith [show (1 / 16 : ℝ) ≤ (1 - 1 / Real.sqrt 2) ^ 2 by nlinarith]
+    have : (1 / 6 : ℝ) ≤ counterexampleOddRate r * (1 - counterexampleOddRate r) := by
+      nlinarith only [hp_hi, hp_lo]
+    nlinarith only [this, show (1 / 16 : ℝ) ≤ (1 - 1 / Real.sqrt 2) ^ 2 by nlinarith]
   have hfrac : (1 / 96 : ℝ) ≤
       counterexampleOddRate r * (1 - counterexampleOddRate r) * (1 - 1 / Real.sqrt 2) ^ 2 /
         (1 - counterexampleOddRate r / 2) := (le_div_iff₀ (by linarith only [hp_hi, hp_lo])).mpr (by
@@ -747,7 +748,7 @@ theorem exists_sampledProjector_joint_groundLine {L q : ℕ} [NeZero L] (hq : 1 
     have h2 := mul_le_of_le_one_right (show 0 ≤ powerNormalization L E₀ ^ m + 1 by
         linarith only [hCm1])
       (div_le_one_of_le₀ hQ hQpos.le)
-    nlinarith [show powerNormalization L E₀ ^ m ≤ (powerNormalization L E₀ ^ m) ^ 2 by
+    linarith [show powerNormalization L E₀ ^ m ≤ (powerNormalization L E₀ ^ m) ^ 2 by
         nlinarith only [hCm1]]
   have hL3 : (1 : ℝ) ≤ (L : ℝ) ^ 3 :=
     one_le_pow₀ (Nat.one_le_cast.mpr (Nat.pos_of_neZero L) : (1 : ℝ) ≤ L)

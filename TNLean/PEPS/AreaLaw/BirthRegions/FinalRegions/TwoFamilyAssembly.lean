@@ -279,7 +279,7 @@ theorem card_repairStageExceptionalSites_le_of_isEmpty (N : ℕ)
         ((edgeBoundary (planeDomainGraph Λ) A).card : ℝ) := by
     exact_mod_cast hdummy
   have hsq : 0 ≤ (2 * Sstar + 1) ^ 2 := sq_nonneg _
-  nlinarith [mul_le_mul_of_nonneg_left hM hsq]
+  linarith [mul_le_mul_of_nonneg_left hM hsq]
 
 end Exceptional
 
@@ -655,7 +655,7 @@ theorem isTwoFamilyDecompositionConstant_twoFamilyConstant
     have hexc := card_repairStageExceptionalSites_le_of_isEmpty (hC := hC) (h₀ := h₀)
       (Sstar := Sstar) N (hmark Λ A N)
     calc ((repairStageExceptionalSites dyadicOrigin Λ A C k₀ hC h₀ Sstar N).card : ℝ)
-        ≤ Cres * (edgeBoundary (planeDomainGraph Λ) A).card := by rw [hCres]; nlinarith [hexc]
+        ≤ Cres * (edgeBoundary (planeDomainGraph Λ) A).card := by rw [hCres]; linarith [hexc]
       _ ≤ max Cres Csum * (edgeBoundary (planeDomainGraph Λ) A).card :=
         mul_le_mul_of_nonneg_right (le_max_left _ _) hb0
   · -- Nonempty pieces.

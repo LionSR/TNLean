@@ -62,7 +62,7 @@ theorem beltCellMarks_subset_closure_dyadicCell (o : ℝ × ℝ) (ℓ : ℕ) (z 
     have ha : (a.val : ℝ) ≤ 2 := by exact_mod_cast (show a.val ≤ 2 by omega)
     have hlo := mul_nonneg ht (Nat.cast_nonneg (α := ℝ) a.val)
     have hhi := mul_le_mul_of_nonneg_left ha ht
-    constructor <;> nlinarith
+    constructor <;> linarith
   exact ⟨h _ _ _, h _ _ _⟩
 
 /-- A belt cell has exactly nine distinct marked points.

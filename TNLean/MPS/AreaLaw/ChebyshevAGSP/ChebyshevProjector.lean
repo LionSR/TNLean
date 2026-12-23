@@ -217,9 +217,9 @@ theorem exists_normalized_chain_chebyshev_filter {L q : ℕ}
   intro H Ht u heig hgap
   have hcut : 32768 * (e + g) ≤ t * g ^ 2 :=
     (div_le_iff₀ (sq_pos_of_pos hg)).mp ht
-  have ht0 : 0 < t := by nlinarith [sq_pos_of_pos hg]
+  have ht0 : 0 < t := by nlinarith only [he0, hg, hcut]
   have htg : 32768 ≤ t * g := by
-    have h : (32768 : ℝ) * g ≤ (t * g) * g := by nlinarith
+    have h : (32768 : ℝ) * g ≤ (t * g) * g := by linarith
     exact le_of_mul_le_mul_right h hg
   have htlarge : 32768 ≤ t := htg.trans (mul_le_of_le_one_right ht0.le hg1)
   obtain ⟨e', φ, hφ, heig', he'0, he'e, hgap', hphase⟩ :=

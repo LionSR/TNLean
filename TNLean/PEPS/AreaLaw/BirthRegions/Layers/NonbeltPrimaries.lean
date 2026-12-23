@@ -63,14 +63,14 @@ private theorem nonbelt_coordinate_mem_pitch {o t s x : ℝ}
       (m : ℝ) * (((z - a.val) / (m : ℤ) : ℤ) : ℝ) + m := by exact_mod_cast hhi
   rw [hs]
   constructor
-  · nlinarith [hx.1, mul_le_mul_of_nonneg_left hlo' ht.le]
-  · nlinarith [hx.2, mul_le_mul_of_nonneg_left hhi' ht.le]
+  · linarith [hx.1, mul_le_mul_of_nonneg_left hlo' ht.le]
+  · linarith [hx.2, mul_le_mul_of_nonneg_left hhi' ht.le]
 
 private theorem cell_interior_nonempty (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ) :
     (interior (dyadicCell o ℓ z)).Nonempty := by
   have ht : 0 < (2 : ℝ) ^ ℓ := by positivity
   have h (v : ℝ) (j : ℤ) : v + (2 : ℝ) ^ ℓ * j <
-      v + (2 : ℝ) ^ ℓ * (j + 1) := by nlinarith
+      v + (2 : ℝ) ^ ℓ * (j + 1) := by linarith
   rw [dyadicCell, interior_prod_eq, interior_Ico, interior_Ico]
   exact (Set.nonempty_Ioo.mpr (h o.1 z.1)).prod (Set.nonempty_Ioo.mpr (h o.2 z.2))
 
@@ -156,10 +156,10 @@ private theorem fine_coordinate_pitch_index {o t s x : ℝ}
   rw [hs] at hy
   have hlo : (a.val : ℝ) + (m : ℝ) * j + 1 < (z : ℝ) + 1 := by
     apply (mul_lt_mul_iff_right₀ ht).mp
-    nlinarith only [hx.2, hy.1]
+    linarith only [hx.2, hy.1]
   have hhi : (z : ℝ) < (a.val : ℝ) + (m : ℝ) * j + m := by
     apply (mul_lt_mul_iff_right₀ ht).mp
-    nlinarith only [hx.1, hy.2]
+    linarith only [hx.1, hy.2]
   have hlo' : (a.val : ℤ) + (m : ℤ) * j + 1 ≤ z := by
     have h : (a.val : ℤ) + (m : ℤ) * j + 1 < z + 1 := by exact_mod_cast hlo
     omega

@@ -71,7 +71,7 @@ theorem exists_lowRank_sparse_tile (hk : k < m) (hq : 2 ≤ q) (t : ZMod m) (i j
     rw [heq] at hs
     by_contra! h
     have hpos : 0 < (3*m*q)^k := by positivity
-    nlinarith [Nat.mul_self_le_mul_self (Nat.succ_le_of_lt h)]
+    linarith [Nat.mul_self_le_mul_self (Nat.succ_le_of_lt h)]
   · intro R hR
     have hRn : R.card ≤ n := le_min hR (by simpa using Finset.card_le_univ R)
     obtain ⟨A, hRA, hA, hn⟩ := Finset.exists_subsuperset_card_eq (Finset.subset_univ R) hRn
@@ -94,7 +94,7 @@ theorem exists_sparse_purified_tile (hk : k < m) (hm : 8 ≤ m) (hq : 2 ≤ q) (
   have hone : 3*m*q ≤ q ^ (m-1) := by
     have hsq : (3*m*q)^2 ≤ 1 + 16*m^2*q^(2*1^2) := by
       norm_num
-      nlinarith [Nat.zero_le ((m*q)^2)]
+      linarith [Nat.zero_le ((m*q)^2)]
     simpa only [one_mul] using rank_le_register_capacity (w := 1) hq (by omega) (by omega) hsq
   have hcap : σ.rank ≤ Fintype.card (RegionConfig (Qudits _ q) (register hk t i j)) := by
     change σ.rank ≤ Fintype.card (register hk t i j → Fin q)

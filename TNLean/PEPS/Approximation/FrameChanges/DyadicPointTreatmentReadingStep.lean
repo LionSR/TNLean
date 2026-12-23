@@ -156,7 +156,7 @@ theorem pointTreatment_step_reading_isSourceBounded_of_le {ε₀ : ℝ} (hε : 0
     refine mem_closedSquare.2 ?_
     simp only [blockCorner, Prod.fst_sub, Prod.snd_sub]
     rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;> rw [h1, h2] <;> push_cast <;>
-      refine ⟨?_, ?_, ?_, ?_⟩ <;> nlinarith
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
   have hW : closedBall (blockCorner n Q₀) (t + 2 * (ε₀ * t) + 3 * (ν * t / 2)) ⊆
       closedBall (blockCorner n Q₀) (2 * t) :=
     closedBall_subset_closedBall (by nlinarith)
@@ -166,7 +166,8 @@ theorem pointTreatment_step_reading_isSourceBounded_of_le {ε₀ : ℝ} (hε : 0
       field_simp
       ring
     rwa [e]
-  exact pointTreatment_step_isSourceBounded hn ht (by positivity) (by positivity) (by nlinarith)
+  exact pointTreatment_step_isSourceBounded hn ht (by positivity) (by positivity) (by nlinarith only [hε₀,
+    ht, htn, hνle])
     hg Q₀ hQS hM L₀
     hL₀ hg₁ hg₂ own ph rank hV hV' hVV' hole patch hhole hpatch hpV hpV' hW
     (H := {c | c ∈ closedBall (blockCorner n Q₀) (3 * t) ∧ IsTrueVertex g₁ c})

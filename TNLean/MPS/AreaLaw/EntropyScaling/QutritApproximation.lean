@@ -118,7 +118,7 @@ private theorem bond_bound_of_amplification {N D : ℕ} (hN : 0 < N) {s δ : ℝ
   have ht' := (div_le_iff₀ he).mp ht
   have ht'' := mul_le_mul_of_nonneg_left ht' hn.le
   field_simp at ht''
-  nlinarith [mul_le_mul_of_nonneg_left ha he.le]
+  linarith [mul_le_mul_of_nonneg_left ha he.le]
 
 /-- The normalized repeated family forces exponential bond dimension whenever
 its optimized scalar error is less than one. Source: arXiv:0705.0292v2,
@@ -165,7 +165,7 @@ theorem bondDimension_qutritCopies_ge {N D : ℕ} (hN : 2 ≤ N)
   · have hp : 1 ≤ (2 : ℝ) ^ N := one_le_pow₀ (by norm_num)
     have hd : (0 : ℝ) ≤ D := Nat.cast_nonneg D
     have hδ' : 1 ≤ δ := le_of_not_gt hδ
-    nlinarith [mul_le_mul_of_nonneg_left hδ' (by positivity : 0 ≤ (2 : ℝ) ^ N)]
+    linarith [mul_le_mul_of_nonneg_left hδ' (by positivity : 0 ≤ (2 : ℝ) ^ N)]
 
 end TNLean.MPS.AreaLaw.EntropyScaling
 
@@ -226,7 +226,7 @@ theorem eventually_no_polynomial_mps_approximation_qutritCopies {δ : ℝ}
   filter_upwards [eventually_polynomial_lt_exponential hδ C k,
     eventually_ge_atTop 2] with N hpoly hN
   rintro ⟨D, φ, hmps, hD, he⟩
-  nlinarith [bondDimension_qutritCopies_ge hN φ hmps,
+  linarith [bondDimension_qutritCopies_ge hN φ hmps,
     mul_le_mul_of_nonneg_left he (by positivity : 0 ≤ (2 : ℝ) ^ N)]
 
 end TNLean.MPS.AreaLaw.EntropyScaling

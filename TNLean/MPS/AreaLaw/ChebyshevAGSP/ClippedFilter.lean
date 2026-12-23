@@ -92,7 +92,7 @@ private theorem shorter_window_div_le {s ell : ℕ} (hs : 6 ≤ s) :
     (Nat.div_lt_iff_lt_mul (by omega : 0 < s)).mp (Nat.lt_succ_self (ell / s))
   have hs' : s ≤ 2 * (s - 2) := by omega
   have hmul : (ell / s + 1) * s ≤ (2 * (ell / s) + 2) * (s - 2) := by
-    nlinarith [Nat.mul_le_mul_left (ell / s + 1) hs']
+    linarith [Nat.mul_le_mul_left (ell / s + 1) hs']
   have hdiv : ell / (s - 2) < 2 * (ell / s) + 2 :=
     (Nat.div_lt_iff_lt_mul (by omega : 0 < s - 2)).mpr (hrem.trans_le hmul)
   omega
@@ -595,7 +595,7 @@ theorem exists_aklv_physical_product_initialization :
       (Real.exp_le_one_iff.mpr (by linarith only [ht0])) (by norm_num))
   have hψΩ : ‖ψ - Ω‖ ^ 2 ≤ 1 / 16 := by
     have hsquare := norm_sub_sq_le_two_mul_add ψ φ Ω
-    nlinarith only [htrade, hψclose, hφΩ, hsquare]
+    linarith only [htrade, hψclose, hφΩ, hsquare]
   with_reducible_and_instances
     exact ⟨hq, hg1, hs, hlogD, e, E0, E, φ, p, hregional, hEeq, hE0, hE6,
       hBpos, hBnorm, hE, hφ, heigen, hprojector, hclose, hdegree, hpE, hfix, hrank,

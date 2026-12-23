@@ -123,7 +123,7 @@ private theorem interval_abs_sub_ge {v t s x y : ℝ} {i j : ℤ}
     t ≤ |x - y| := by
   have step {i j : ℤ} (hij : i < j) : s * (i : ℝ) + s ≤ s * (j : ℝ) := by
     have h : (i : ℝ) + 1 ≤ (j : ℝ) := by exact_mod_cast (show i + 1 ≤ j by omega)
-    nlinarith [mul_le_mul_of_nonneg_left h hs]
+    linarith [mul_le_mul_of_nonneg_left h hs]
   rcases lt_or_gt_of_ne hij with hij | hij
   · calc
       t ≤ y - x := by linarith [hx.2, hy.1, step hij]
@@ -263,7 +263,7 @@ theorem primaryBirthRegion_dist_separation_of_same_parity
     have hpow : (2 : ℝ) ^ k ≤ 2 ^ h :=
       pow_le_pow_right₀ (by norm_num) hkh.le
     exact (min_le_right _ _).trans (by
-      nlinarith [mul_nonneg (sub_nonneg.mpr hC')
+      linarith [mul_nonneg (sub_nonneg.mpr hC')
         (pow_nonneg (by norm_num : (0 : ℝ) ≤ 2) h)])
   · exact (min_le_left _ _).trans
       (primaryBirthRegion_dist_separation o k (fineScaleIndex k) (pitchScaleIndex k)
@@ -274,7 +274,7 @@ theorem primaryBirthRegion_dist_separation_of_same_parity
           (by omega) (closure_mono Set.inter_subset_left hy)
           (closure_mono Set.inter_subset_left hx))
     exact (min_le_right _ _).trans (by
-      nlinarith [mul_nonneg (sub_nonneg.mpr hC')
+      linarith [mul_nonneg (sub_nonneg.mpr hC')
         (pow_nonneg (by norm_num : (0 : ℝ) ≤ 2) k)])
 
 end TNLean.PEPS.AreaLaw.Geometry

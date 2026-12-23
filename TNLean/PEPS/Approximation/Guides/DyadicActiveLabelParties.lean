@@ -213,9 +213,9 @@ theorem incidentLabels_blockGuide_corner {ι : Type*} {n : ℝ} (hn : 0 < n) (la
     intro w y hy
     rw [abs_lt] at hy
     have hlo : (w : ℝ) - 1 < y / n := by
-      rw [lt_div_iff₀ hn]; nlinarith
+      rw [lt_div_iff₀ hn]; linarith
     have hhi : y / n < (w : ℝ) + 1 := by
-      rw [div_lt_iff₀ hn]; nlinarith
+      rw [div_lt_iff₀ hn]; linarith
     have a := Int.floor_le (y / n)
     have b := Int.lt_floor_add_one (y / n)
     have c1 : ⌊y / n⌋ < w + 1 := by exact_mod_cast a.trans_lt hhi

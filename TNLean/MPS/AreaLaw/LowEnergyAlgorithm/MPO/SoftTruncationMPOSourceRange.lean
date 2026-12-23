@@ -79,7 +79,7 @@ theorem clusterOrder_le_one_add_log {N : ℕ} {W xi b : ℝ} (hb0 : 0 < b) (hb1 
   have hE1 : 1 ≤ E := by
     rw [hE]
     have h2x : 1 ≤ 2 / x := (one_le_div hx0).mpr (by linarith)
-    nlinarith
+    nlinarith only [hM, h2x]
   refine ⟨hE1, ?_⟩
   -- `log (1 + x) ≥ x / 2` on `(0, 1]`.
   have hlog1 : x / 2 ≤ Real.log (1 + x) := by
