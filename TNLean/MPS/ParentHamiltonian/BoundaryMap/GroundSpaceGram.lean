@@ -7,6 +7,7 @@ import QICLean.Analysis.Norm.FrobeniusHilbert
 import QICLean.Channel.Choi.RectangularChoi
 import QICLean.Analysis.Projection.InjectiveRangeProjector
 import QICLean.Kraus.Transfer
+import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 import TNLean.MPS.Tensor.Words.WordSpan

@@ -35,3 +35,15 @@ takes 50 seconds or more. To list the slowest modules of a build:
 scripts/lake_build_locked.sh | tee build.log
 grep -oE 'Built TNLean[^ ]* \([0-9.]+s\)' build.log | sort -t'(' -k2 -rn | head -20
 ```
+
+To see where one module spends its time, elaborate it with
+`-Dtrace.profiler=true -Dtrace.profiler.threshold=500`. Patterns that recur among the slow steps:
+
+- `congr 1` on `c * ∑ x, f x = c * ∑ x, g x` first tries to unify the two sums. Name the
+  function instead: `refine congrArg (_ * ·) (Finset.sum_congr rfl fun x _ ↦ ?_)`.
+- `linarith` and `nlinarith` read the whole context. In a long proof use
+  `linarith only [h₁, h₂]`.
+- `simp` with a failing side condition such as `Nonempty` or `IsEmpty` on a configuration type
+  searches for that instance at each use. Use `simp only [...]`.
+- `change` and `rfl` through `Matrix.mulVec`, `applyGauge` or a site map unfold the entries. Use
+  the `_apply` lemma, or keep the definition folded with `attribute [local irreducible]`.

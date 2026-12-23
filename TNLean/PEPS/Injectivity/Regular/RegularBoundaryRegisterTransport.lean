@@ -71,9 +71,7 @@ private theorem canonical_boundaryPermutation (R : Finset V)
   have hp : regularLegProjector (RB (Γ := Γ) R) (fun b => c.1 (τ b))
       (fun b => θ (τ b)) = regularLegProjector (RB (Γ := Γ) R) c.1 θ := by
     rw [regularLegProjector_apply, regularLegProjector_apply]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro x _
+    refine congrArg (_ * ·) (Finset.sum_congr rfl fun x _ ↦ ?_)
     have hy : (fun b => c.1 (τ b)) = x • (fun b => θ (τ b)) ↔ c.1 = x • θ := by
       constructor
       · intro h

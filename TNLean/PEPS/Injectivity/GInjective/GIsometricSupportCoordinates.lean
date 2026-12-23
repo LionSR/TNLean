@@ -107,6 +107,18 @@ theorem coordinateSupportIsometry_apply (T : (ι → ℂ) →ₗ[ℂ] (κ → �
   change LinearMap.toMatrix' J *ᵥ x.val.ofLp = J x.val.ofLp
   exact LinearMap.toMatrix'_mulVec J _
 
+omit [DecidableEq κ] in
+/-- The support isometry on the range of a matrix `M`, stated for `M` itself rather than for
+the matrix of `M.mulVecLin`. Source: SCP10, Observation 6.4. -/
+theorem exists_supportIsometry_mulVecLin (M : Matrix κ ι ℂ) (J : (κ → ℂ) →ₗ[ℂ] (ν → ℂ))
+    (hJ : ∀ x ∈ M.mulVecLin.range, ∀ y ∈ M.mulVecLin.range, star (J x) ⬝ᵥ J y = star x ⬝ᵥ y) :
+    ∃ I : (Matrix.toEuclideanLin M).range →ₗᵢ[ℂ] EuclideanSpace ℂ ν,
+      ∀ x, (I x).ofLp = J x.val.ofLp := by
+  classical
+  rw [show Matrix.toEuclideanLin M = Matrix.toEuclideanLin (LinearMap.toMatrix' M.mulVecLin) by
+    rw [Matrix.toMatrix'_mulVecLin]]
+  exact ⟨coordinateSupportIsometry M.mulVecLin J hJ, coordinateSupportIsometry_apply _ _ hJ⟩
+
 end TNLean.PEPS
 
 end

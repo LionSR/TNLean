@@ -55,6 +55,20 @@ theorem val_sub_eq_ite (u v : Fin n) :
   have hu := u.isLt
   split at h <;> split <;> omega
 
+/-- The two cases of a cyclic difference, in the form used by linear arithmetic. -/
+private theorem val_sub_cases (u v : Fin n) :
+    v.val ≤ u.val ∧ (u - v).val = u.val - v.val ∨
+      u.val < v.val ∧ (u - v).val = u.val + n - v.val := by
+  rw [val_sub_eq_ite]
+  split <;> omega
+
+/-- The two cases of a cyclic sum, in the form used by linear arithmetic. -/
+private theorem val_add_cases (u v : Fin n) :
+    u.val + v.val < n ∧ (u + v).val = u.val + v.val ∨
+      n ≤ u.val + v.val ∧ (u + v).val = u.val + v.val - n := by
+  rw [Fin.val_add_eq_ite]
+  split <;> omega
+
 /-! ### Arcs of consecutive vertices -/
 
 /-- The arc of `len` consecutive vertices starting at `s`: the vertices `w`
@@ -230,11 +244,16 @@ theorem compl_cycleArcTo_union_cycleArcFrom_add_one {a : Fin n} {L : ℕ} (hL : 
       cycleArcFrom (a + 1 + ⟨L, by omega⟩) (n - 2 * L) := by
   have h1 := val_one_of_two_le (n := n) (by omega)
   ext w
+  have hb := val_add_cases a 1
+  have hc := val_add_cases (a + 1) ⟨L, by omega⟩
+  have hwa := val_sub_cases a w
+  have hwb := val_sub_cases w (a + 1)
+  have hwc := val_sub_cases w (a + 1 + ⟨L, by omega⟩)
   simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_union, mem_cycleArcTo,
-    mem_cycleArcFrom, true_and, val_sub_eq_ite, Fin.val_add_eq_ite, h1, not_or, not_lt]
-  have hwlt := w.isLt
-  have ha := a.isLt
-  split_ifs <;> omega
+    mem_cycleArcFrom, true_and, not_or, not_lt]
+  simp only [h1] at hb hc
+  rcases hb with hb | hb <;> rcases hc with hc | hc <;> rcases hwa with hwa | hwa <;>
+    rcases hwb with hwb | hwb <;> omega
 
 /-- The only nearest-neighbour pair joining the `L` sites ending at `a` to the
 `L` sites starting at `a + 1` is the pair `(a, a + 1)` itself: on a cycle of
@@ -249,15 +268,16 @@ theorem eq_of_adj_mem_cycleArcTo_mem_cycleArcFrom {a u w : Fin n} {L : ℕ} (hL 
     (hu : u ∈ cycleArcTo a L) (hw : w ∈ cycleArcFrom (a + 1) L) :
     u = a ∧ w = a + 1 := by
   have h1 := val_one_of_two_le (n := n) (by omega)
-  simp only [mem_cycleArcTo, mem_cycleArcFrom, val_sub_eq_ite, Fin.val_add_eq_ite, h1]
-    at hu hw
-  simp only [Fin.ext_iff, Fin.val_add_eq_ite, h1] at hadj ⊢
-  have hwlt := w.isLt
-  have ha := a.isLt
-  have hult := u.isLt
-  constructor
-  · split_ifs at hu hw hadj ⊢ <;> omega
-  · split_ifs at hu hw hadj ⊢ <;> omega
+  have hb := val_add_cases a 1
+  have hu1 := val_add_cases u 1
+  have hw1 := val_add_cases w 1
+  have hau := val_sub_cases a u
+  have hwb := val_sub_cases w (a + 1)
+  simp only [mem_cycleArcTo, mem_cycleArcFrom] at hu hw
+  simp only [Fin.ext_iff] at hadj ⊢
+  simp only [h1] at hb hu1 hw1
+  rcases hb with hb | hb <;> rcases hau with hau | hau <;> rcases hwb with hwb | hwb <;>
+    rcases hadj with hadj | hadj <;> omega
 
 /-! ### One-site comparison arcs
 

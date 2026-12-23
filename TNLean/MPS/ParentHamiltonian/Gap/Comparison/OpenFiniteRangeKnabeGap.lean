@@ -279,7 +279,7 @@ theorem hamiltonian_parentChainInteraction_gap_of_finite_open_gaps
   have hγ : 0 < γ := by
     have hsq : 0 ≤ ((R : ℝ) - 1) ^ 2 := sq_nonneg _
     have hm' : 0 < (m : ℝ) := by exact_mod_cast hm
-    nlinarith
+    nlinarith only [hnum]
   have hden : 0 < (m : ℝ) - (R : ℝ) + 1 := by
     exact_mod_cast (by omega : 0 < m - R + 1)
   have hδ : 0 < ((m : ℝ) * γ - ((R : ℝ) - 1) ^ 2) /

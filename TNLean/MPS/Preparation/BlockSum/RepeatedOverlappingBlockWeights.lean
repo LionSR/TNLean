@@ -501,13 +501,13 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum
     have h2 : 1 ≤ Real.exp (C * (M * x ^ q)) := Real.one_le_exp (by linarith)
     have h3 : 0 ≤ ‖copyApproxOverlap (repeatedBlockSum Aj ι μ) q M
         (ghzAmplitude (bntWeight μ (M * q))) (copyIsometry ι μ q) σ‖ := norm_nonneg _
-    nlinarith
+    nlinarith only [hu, h2, h3]
   rcases le_or_gt 1 x with hx1 | hx1
   · -- For `e^{-γ/ξ} ≥ 1` the rate is at least `1` and the bound is trivial.
     refine ⟨1, one_pos, fun μ q M _ _ => htriv 1 le_rfl μ q M ?_⟩
     have := one_le_pow₀ hx1 (n := q)
     have hM : (1 : ℝ) ≤ M := by exact_mod_cast Nat.one_le_iff_ne_zero.2 (NeZero.ne M)
-    nlinarith
+    nlinarith only [this, hM]
   have hl : ‖lam₂‖ < 1 := by
     rw [hx_def, neg_div_correlationLength, Real.exp_lt_one_iff] at hx1
     have hlog : Real.log ‖lam₂‖ < 0 := by
@@ -600,7 +600,7 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum
       _ ≤ Cz p * u * Real.exp (Cz p * u) := by
           have : C₀ p.1 p.2 * K₁ ≤ Cz p := by simp only [Cz]; linarith
           have h0 : 0 ≤ C₀ p.1 p.2 * K₁ := mul_nonneg (hC₀ p.1 p.2).le hK₁
-          gcongr
+          exact mul_mul_exp_mul_le (h0.trans this) hu this this
   -- The rescaled overlap: `∑ⱼ conj(βⱼ) zⱼ = b (1 + O(∑ |w - δ|))`.
   set δ' := ∑ p : Fin b × Fin b, ‖w p.1 p.2 - (if p.1 = p.2 then 1 else 0)‖
   have hSz : ‖Sz / (bb : ℂ) - 1‖ ≤ δ' := by
@@ -641,7 +641,7 @@ theorem exists_approximationError_le_repeatedOverlappingBlockSum
       rw [div_pow, Real.sq_sqrt hbb.le]
       field_simp
     rw [he, abs_div, abs_of_pos hbb, div_le_iff₀ hbb]
-    linarith [h]
+    linarith only [h]
   have hmain := one_sub_norm_div_le_of_norm_sub_le
     (div_nonneg (norm_nonneg _) hsb.le) (by simpa using hSz) (by simpa using ht2)
   rw [div_eq_inv_mul] at hmain

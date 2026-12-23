@@ -415,9 +415,7 @@ theorem exists_unitary_regularCyclePhysicalFluxCreation
   rw [regularProjectorTwistedRegionMatrix_fluxCreation]
   change regionPhysicalMap R (fun v => Matrix.of (fun s α => a v α s)) (_ • _) = _
   rw [map_smul, map_sum]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro z _
+  refine congrArg (_ • ·) (Finset.sum_congr rfl fun z _ => ?_)
   exact regionPhysicalMap_regularProjectorTwistedRegionMatrix a
     (fun v => (ha v).toIsGInjective) R
     (regularTreeCycleAssignment R T (fun f => if f = e then z*g*z⁻¹ else 1)) θ

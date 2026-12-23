@@ -139,7 +139,7 @@ theorem exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate_varying_label
   have hB : 1 ≤ B := by
     have : 0 ≤ max (Real.log K) 0 / r + L₀ := by positivity
     dsimp [B]
-    linarith
+    linarith only [this]
   have hc : 0 ≤ c := by dsimp [c]; positivity
   refine ⟨(2 * Cb + Ce) * c, by positivity, fun N _ ε hε hε1 => ?_⟩
   have hN0 : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
@@ -151,13 +151,13 @@ theorem exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate_varying_label
   have hQq : Q ≤ q := Nat.le_ceil Q
   have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by dsimp [Q]; positivity)
   have hq0 : 0 < q := by
-    have : 1 ≤ Q := by dsimp [Q]; nlinarith
-    exact_mod_cast (show (0 : ℝ) < q by linarith)
+    have : 1 ≤ Q := by dsimp [Q]; nlinarith only [ha, hB, hlog]
+    exact_mod_cast (show (0 : ℝ) < q by linarith only [hQq, this])
   have hqc : (q : ℝ) ≤ c * (1 + Real.log ((N : ℝ) / ε)) := by
     have : Q + 1 ≤ c * (1 + Real.log ((N : ℝ) / ε)) := by
-      have := mul_nonneg (show 0 ≤ B + 1 by linarith) hlog
+      have := mul_nonneg (show 0 ≤ B + 1 by linarith only [hB]) hlog
       dsimp [Q, c]
-      nlinarith
+      linarith only [ha, this]
     exact hqQ.le.trans this
   have hA : chainState (A N) ≠ 0 := by
     obtain ⟨M, _, ℓ, hsum, _, _, _, h⟩ := hrate N N hN0 le_rfl
@@ -172,8 +172,8 @@ theorem exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate_varying_label
       have hBL : (L₀ : ℝ) ≤ B := by
         have : 0 ≤ max (Real.log K) 0 / r := by positivity
         dsimp [B]
-        linarith
-      have : (L₀ : ℝ) ≤ q := by dsimp [Q] at hQq; nlinarith
+        linarith only [this]
+      have : (L₀ : ℝ) ≤ q := by dsimp [Q] at hQq; nlinarith only [ha, hlog, hQq, hBL]
       exact_mod_cast this
     obtain ⟨ψ, hψ, hprep, herr⟩ := hCb b ℓ hsum (A N) (2 * q) _
       (fun j => hLq.trans (hℓq j)) hℓ2q happ
@@ -185,9 +185,9 @@ theorem exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate_varying_label
           mul_le_mul_of_nonneg_left hqc (by positivity)
         _ ≤ (2 * Cb + Ce) * c * (1 + Real.log ((N : ℝ) / ε)) := by
           have : 0 ≤ (Ce : ℝ) * c * (1 + Real.log ((N : ℝ) / ε)) := by positivity
-          nlinarith
+          linarith only [this]
     · exact mul_pow_mul_exp_neg_le_of_le hK hr hN1 hε hε1
-        (le_refl a) (by dsimp [B]; have := Nat.cast_nonneg (α := ℝ) L₀; linarith) hQq
+        (le_refl a) (by dsimp [B]; have := Nat.cast_nonneg (α := ℝ) L₀; linarith only []) hQq
   · obtain ⟨T, hT, hprep⟩ := hCe N (A N) hA
     refine ⟨_, T, hunit, ?_, ?_, ?_⟩
     · have hT' : (T : ℝ) ≤ Ce * N := by exact_mod_cast hT
@@ -199,7 +199,7 @@ theorem exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate_varying_label
           mul_le_mul_of_nonneg_left hqc hCe0
         _ ≤ (2 * Cb + Ce) * c * (1 + Real.log ((N : ℝ) / ε)) := by
           have : 0 ≤ (2 * Cb : ℝ) * c * (1 + Real.log ((N : ℝ) / ε)) := by positivity
-          nlinarith
+          linarith only [this]
     · exact exists_isOneRoundConversion_of_isPreparedInDepth hprep
         (by
           intro hz

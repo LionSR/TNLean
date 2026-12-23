@@ -110,7 +110,9 @@ theorem bntWeight_repeatedBlockWeight (N : ℕ) :
     bntWeight repeatedBlockWeight N = ![2, 1] := by
   funext j
   fin_cases j <;>
-    simp [bntWeight, repeatedBlockWeight] <;> norm_cast
+    simp only [bntWeight, Fin.zero_eta, Fin.isValue, repeatedBlockWeight, one_pow, Finset.sum_const,
+      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one, Nat.succ_eq_add_one, Nat.reduceAdd,
+      cons_val_zero, Fin.mk_one, cons_val_one, cons_val_fin_one, Nat.cast_eq_one] <;> norm_cast
 
 /-- The normalized weights `α^{(N)} = (2, 1)/√5`. -/
 theorem ghzAmplitude_repeatedBlock (N : ℕ) :
@@ -148,7 +150,11 @@ theorem posSemidef_repeatedBlockSqrt : repeatedBlockSqrt.PosSemidef := by
   have h : repeatedBlockSqrt = invSqrtTwo • vecMulVec ![1, 1, 0] (star ![1, 1, 0]) +
       vecMulVec ![0, 0, 1] (star ![0, 0, 1]) := by
     ext e e'
-    fin_cases e <;> fin_cases e' <;> simp [repeatedBlockSqrt, vecMulVec]
+    fin_cases e <;> fin_cases e' <;> simp only [repeatedBlockSqrt, Fin.zero_eta, Fin.isValue,
+      of_apply, cons_val', cons_val_zero, cons_val_fin_one, Nat.succ_eq_add_one, Nat.reduceAdd,
+      vecMulVec, Pi.star_apply, RCLike.star_def, smul_of, Matrix.add_apply, Pi.smul_apply, one_mul,
+      map_one, smul_eq_mul, mul_one, map_zero, mul_zero, add_zero, Fin.mk_one, cons_val_one,
+      Fin.reduceFinMk, cons_val, zero_mul, zero_add]
   rw [h]
   exact ((posSemidef_vecMulVec_self_star _).smul invSqrtTwo_nonneg).add
     (posSemidef_vecMulVec_self_star _)
@@ -340,7 +346,9 @@ theorem hasBNTSectorData_repeatedBlockBasisSector (m : Fin 2 → ℕ) (hm : ∀ 
   intro g hg
   have hval : ∀ i : Fin 2, ∑ j : Fin 2, g j * repeatedBlockBasis j i 0 0 ^ N = 0 := fun i => by
     have := congrArg (fun v => v (fun _ : Fin N => i)) hg
-    simpa [-mpv_eq, mpv_of_dim_one, Fin.sum_univ_two] using this
+    simpa only [Fin.isValue, Fin.sum_univ_two, mpv_of_dim_one,
+      PiLp.continuousLinearEquiv_symm_apply, PiLp.add_apply, PiLp.smul_apply, Finset.prod_const,
+      Finset.card_univ, Fintype.card_fin, smul_eq_mul, PiLp.zero_apply] using this
   have h0 : g 0 = 0 := by
     simpa [Fin.sum_univ_two, repeatedBlockBasis, zero_pow hN.ne'] using hval 0
   have h1 : g 1 = 0 := by

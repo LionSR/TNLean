@@ -228,7 +228,9 @@ theorem sum_trace_concatTensor_mul_trace_regularAdjoint {c : ℂ}
     apply_averageMap_of_forall_comp_eq hCinv, smul_eq_mul] at h
   rw [mpsSiteMap_apply, mpsSiteMap_apply, concatTensor_apply] at h
   rw [← h, mpsAdjointSiteMap]
-  simp [Finset.mul_sum, map_sum, Fintype.sum_prod_type]
+  simp only [concatTensor_apply, Fintype.sum_prod_type, coe_sum, coe_smulRight, coe_proj,
+    Function.eval, Finset.sum_apply, mpsSiteMap_apply, Finset.mul_sum, Algebra.mul_smul_comm,
+    map_sum, map_smul, smul_eq_mul]
 
 /-- Source: arXiv:1001.3807, proof of Theorem 6.12, `Papers/1001.3807/paper_v3.tex`
 lines 2138–2151, figures `figs4/ham-comm-step1.pdf` and `figs4/ham-comm-step2.pdf`, for the

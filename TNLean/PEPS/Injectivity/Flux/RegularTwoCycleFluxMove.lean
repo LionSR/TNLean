@@ -59,16 +59,11 @@ theorem regularTreeCycleAssignment_eq_of_support {V : Type*} [LinearOrder V]
     regularTreeCycleAssignment R T (fun f => u f.1.1) = u := by
   classical
   funext e
-  simp only [regularTreeCycleAssignment]
-  split_ifs <;> try rfl
-  all_goals
-    symm
-    by_contra he
-    obtain ⟨f, rfl⟩ := hs _ he
-    have ht := f.1.2.1
-    have hh := f.1.2.2
-    have hn := f.2
-    simp_all
+  by_cases he : u e = 1
+  · simp only [regularTreeCycleAssignment, he, dite_eq_ite, ite_self]
+  · obtain ⟨f, rfl⟩ := hs e he
+    simp only [regularTreeCycleAssignment, dite_eq_left f.1.2.1, dite_eq_left f.1.2.2,
+      dite_eq_left f.2]
 
 omit [Fintype G] [DecidableEq G] in
 /-- Extending a two-coordinate cycle assignment by the identity agrees with its
@@ -139,7 +134,9 @@ private theorem assignment_boundary (hT : T ≤ Γ.induce (R : Set V)) (htree : 
   rw [assignment_gauge]
   rcases e.2 with h | h
   · simp [regularRegionBoundaryTransport, h.1]
-  · simp [regularRegionBoundaryTransport, regularTreeCycleAssignment, h.1]
+  · simp only [regularRegionBoundaryTransport, inv_one, regularTreeCycleAssignment, dite_not,
+      mul_dite, mul_one, one_mul, dite_eq_ite, Equiv.piCongrRight_apply, Equiv.coe_mulLeft, ite_mul,
+      dite_mul, Pi.map_apply, h.1, ↓reduceIte, ↓reduceDIte]
 
 /-- The actual canonical contraction with operators supported outside the tree has
 untwisted boundary labels and simultaneously conjugated cycle coordinates.
@@ -214,9 +211,7 @@ theorem regularProjectorTwistedRegionMatrix_twoCycleMove
       ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ := by
   rw [regularProjectorTwistedRegionMatrix_treeCycleAssignment_coordinates,
     regularProjectorTwistedRegionMatrix_treeCycleAssignment_coordinates]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x hx
+  refine congrArg (_ * ·) (Finset.sum_congr rfl fun x _ ↦ ?_)
   change (if c.1 = (fun e => x * θ e) ∧
       regularTwoCycleMove e₀ e₁ hne c.2.2.2 =
         (fun e => x * regularTwoCycleMove e₀ e₁ hne ω e * x⁻¹) then 1 else 0) = _

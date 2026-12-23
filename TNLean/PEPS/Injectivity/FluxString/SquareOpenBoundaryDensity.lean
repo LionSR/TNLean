@@ -466,7 +466,8 @@ theorem squareOpenBoundaryState_vacuum_ne_zero_iff
       rw [← Matrix.toLin'_apply, regularBoundaryProjector, Matrix.toLin'_toMatrix'],
       Representation.averageMap_apply_eq_sum]
     simp only [Pi.smul_apply, Finset.sum_apply, regularBoundaryRepresentation_apply, invOf_eq_inv,
-      smul_eq_mul, squarePerimeterAverage, Bfin]; rw [← Equiv.sum_comp (Equiv.inv G)]; congr 1
+      smul_eq_mul, squarePerimeterAverage, Bfin]; rw [← Equiv.sum_comp (Equiv.inv G)]
+    refine congrArg (HMul.hMul (_ : ℂ)) ?_
     exact Finset.sum_congr rfl fun g _ => by simp only [Equiv.inv_apply, inv_inv]; congr 1
   have hnorm : star (squareOpenBoundaryState A 1 B) ⬝ᵥ squareOpenBoundaryState A 1 B =
       regularRegionGramScalar (Γ := squareExtendedGraph W H) (G := G) (fun v => (c v : ℂ)) P *
@@ -476,7 +477,8 @@ theorem squareOpenBoundaryState_vacuum_ne_zero_iff
       rw [dotProduct, dotProduct, ← ((squareExtendedPhysVertexEquiv W H).symm.arrowCongr
         (Equiv.refl (Fin d))).sum_comp]
       exact Finset.sum_congr rfl fun σ _ => by rw [Pi.star_apply, Pi.star_apply, hstate σ]; rfl,
-      dot_star_mulVec_self, hgram, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]; congr 1
+      dot_star_mulVec_self, hgram, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul]
+    refine congrArg (HMul.hMul (_ : ℂ)) ?_
     rw [show star Bfin ⬝ᵥ (regularBoundaryProjector (G := G) (b - 1 + 1) *ᵥ Bfin) =
         star (regularBoundaryProjector (G := G) (b - 1 + 1) *ᵥ Bfin) ⬝ᵥ _ by
       rw [dot_star_mulVec_self, regularBoundaryProjector_conjTranspose,
@@ -661,7 +663,8 @@ private theorem openRegionCutMap_eq_twisted_network (t : SquareBondLabels W H G)
     exact congrArg (fun ν => graphOpenRegionNetwork (squareExtendedSite A) (rExt R) ν
       (regionInlEquiv R σ)) (funext fun f => by simp)]
   refine Finset.sum_congr rfl fun η _ => ?_; split_ifs
-  · refine Finset.prod_congr rfl fun v _ => ?_; dsimp only [regularTwistedSite]; congr 1
+  · refine Finset.prod_congr rfl fun v _ => ?_; dsimp only [regularTwistedSite]
+    refine congrFun (congrArg (squareExtendedSite A _) ?_) _
     funext f; simp [regularTwistedLabels, hu_R f.1 (isRegionIncidentEdge_of_regionVertex _ v f)]
   · rfl
 open scoped Classical in
@@ -696,7 +699,7 @@ private theorem openBoundary_cut_factorization (hR : IsSquareInteriorMargin R)
     graphOpenRegionNetwork_union a (rExt R) (sExt R)
       (squareExtendedGraph_disjoint_compl R) θP σP, Finset.mul_sum]
   let eμ := (eJoin.trans (eR R)).arrowCongr (Equiv.refl G)
-  refine Finset.sum_equiv eμ (fun _ => by simp) fun μ₀ _ => ?_
+  refine Finset.sum_equiv eμ (fun _ => by simp only [Finset.mem_univ]) fun μ₀ _ => ?_
   rw [show μ₀ = eμ.symm (eμ μ₀) from (eμ.symm_apply_apply μ₀).symm]; generalize eμ μ₀ = μ
   have hσ (S : Finset (SqVert W H)) (hS : rExt S ⊆ rExt R ∪ sExt R)
       (f : RegionPhysicalConfig (d := d) S) (hf : ∀ x (hx : x ∈ S),

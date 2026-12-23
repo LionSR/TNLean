@@ -117,7 +117,7 @@ theorem exists_isMeasurementConversion_sum_blockIsometryState
     have hpow : 4 ≤ 2 ^ (h + 2) := by
       calc 4 = 2 ^ 2 := rfl
         _ ≤ 2 ^ (h + 2) := Nat.pow_le_pow_right two_pos (by omega)
-    nlinarith
+    nlinarith only [hk, hpow]
   have hr : ∀ k, s + s ≤ ℓ k := fun k => by have := hℓ k; omega
   set ι₀ : ∀ k, Fin χ → Cfg d (s + s) := fun k x =>
     blockInputCfg (NeZero.pos d) (ℓ k) dig (virtualPairEquiv D (e x)).1
@@ -179,7 +179,7 @@ theorem exists_isMeasurementConversion_sum_blockIsometryState
   have hj := fun j => blockLayerOp_pairLayerOp_mulVec_registerCfg hN hr hdig A S (ω j)
     (by simpa using hω j j) (hωS j) (dig₀ j) hUS (fun u => hW u j)
   rw [mulVec_windowGHZState_of_registerCfg hdig₀ hj α] at hprep
-  exact ⟨v, hprep.mono (by nlinarith)⟩
+  exact ⟨v, hprep.mono (by nlinarith only [])⟩
 
 /-- Choose all physical encodings once from the dimensions and a support-injectivity cutoff.
 The same constants apply to every number of labels at most `B`, so a canonical family and
@@ -353,14 +353,16 @@ theorem exists_log_log_preparation_of_supported_block_approximation
     · refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
       have : (2 : ℝ) ^ h ≤ q := by
         have : 2 ^ h ≤ q := by
-          calc 2 ^ h ≤ 2 ^ (h + 2) * s := by
-                rw [pow_add]; nlinarith [Nat.one_le_two_pow (n := h)]
+          calc 2 ^ h ≤ 2 ^ (h + 2) := Nat.pow_le_pow_right two_pos (by omega)
+            _ ≤ 2 ^ (h + 2) * s := Nat.le_mul_of_pos_right _ hs0
             _ ≤ q := hh1
         exact_mod_cast this
       linarith
     · rw [hψ]
       exact hC (by omega) h ℓ hsum (fun k => hh1.trans (hℓq k))
-        (fun k => (hℓ2 k).trans (by nlinarith)) ω hω (fun j x => hωS j x) α hα
+        (fun k => (hℓ2 k).trans (by
+          rw [show 2 ^ (h + 1) * (8 * s) = 2 * (2 ^ (h + 1) * (4 * s)) by ring]; omega))
+        ω hω (fun j x => hωS j x) α hα
     · refine herr.trans ?_
       -- `K M e^{-r q} ≤ ε` from `M ≤ N` and `r q ≥ log K + log(N/ε)`.
       have hMN : ((m + 1 : ℕ) : ℝ) ≤ N := by
@@ -386,14 +388,17 @@ theorem exists_log_log_preparation_of_supported_block_approximation
       · refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
         have : (2 : ℝ) ^ h ≤ N := by
           have : 2 ^ h ≤ N := by
-            calc 2 ^ h ≤ 2 ^ (h + 2) * s := by
-                  rw [pow_add]; nlinarith [Nat.one_le_two_pow (n := h)]
+            calc 2 ^ h ≤ 2 ^ (h + 2) := Nat.pow_le_pow_right two_pos (by omega)
+              _ ≤ 2 ^ (h + 2) * s := Nat.le_mul_of_pos_right _ hs0
               _ ≤ N := hh1
           exact_mod_cast this
         linarith
       · have hp := hC (b := 1) (by omega) h (fun _ : Fin 1 => N) hN1 (fun _ => hh1)
-          (fun _ => by nlinarith) (fun _ => ω₁)
-          (fun j j' => by simpa [Subsingleton.elim j j'] using hω₁)
+          (fun _ => by
+            rw [show 2 ^ (h + 1) * (8 * s) = 2 * (2 ^ (h + 1) * (4 * s)) by ring]; omega)
+          (fun _ => ω₁)
+          (fun j j' => by simpa only [RCLike.star_def, Subsingleton.elim j j',
+             ↓reduceIte] using hω₁)
           (fun _ x => hω₁S x) (fun _ => 1) (by simp)
         simpa only [Fin.sum_univ_one, one_mul, heq] using hp
     · have hψ := htarget N hvalid

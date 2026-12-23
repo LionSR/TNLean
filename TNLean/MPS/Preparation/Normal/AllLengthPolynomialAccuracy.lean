@@ -40,7 +40,7 @@ private theorem mul_exp_le_rpow_neg (a : ℝ) {ξ η : ℝ} (hξ : 0 < ξ)
     (M : ℝ) * Real.exp (-a * q / ξ) ≤ (N : ℝ) ^ (-η) := by
   have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
   have hexponent : -a * q / ξ ≤ -(1 + η) * Real.log N :=
-    (div_le_iff₀ hξ).mpr (by nlinarith)
+    (div_le_iff₀ hξ).mpr (by linarith only [hblock])
   calc
     (M : ℝ) * Real.exp (-a * q / ξ)
         ≤ (N : ℝ) * Real.exp (-a * q / ξ) :=
@@ -82,7 +82,7 @@ theorem exists_approximationError_le_polynomial_of_uniformBlocks {d D : ℕ}
   exact (h q M).trans (mul_le_mul_of_nonneg_left
     (mul_exp_le_rpow_neg (2 * (1 / 4)) hξ hpos
       (Nat.le_mul_of_pos_right M (Nat.pos_of_mul_pos_left hpos))
-      (by push_cast; nlinarith [hceil])) hC.le)
+      (by push_cast; linarith only [hceil])) hC.le)
 
 /-- Fix `0 < γ < 2`. Equal blocks of length `q = ⌈ξ (1 + η) log N / γ⌉`,
 with `N = M q ≥ 2`, give approximation error at most `C N^(-η)` for one constant
@@ -110,7 +110,7 @@ theorem exists_approximationError_le_polynomial_of_rate {d D : ℕ}
       (Nat.le_ceil (correlationLength lam₂ * (1 + η) * Real.log (M * q) / γ : ℝ))
   have hblock : correlationLength lam₂ * (1 + η) * Real.log (M * q) ≤ γ * q := by
     have := (div_le_iff₀ hγ0).mp hceil
-    nlinarith
+    linarith only [this]
   have herror := h q M
   rw [show 2 * (γ / 2) = γ by ring] at herror
   have hpos : 0 < M * q := by omega
@@ -154,23 +154,23 @@ private theorem polynomialBlockLength_bounds {ξ η : ℝ} (hξ : 0 < ξ) (hη :
       (Nat.le_ceil _).trans (by exact_mod_cast hthreshold)
     have h := Real.log_le_log (Real.exp_pos _) hexp
     rw [Real.log_exp] at h
-    nlinarith [(div_le_iff₀ (by positivity : 0 < 2 * ξ)).mp h]
+    linarith only [(div_le_iff₀ (by positivity : 0 < 2 * ξ)).mp h]
   have hQpos : 0 < 2 * ξ * (1 + η) * Real.log N := by positivity
   have hceil := Nat.le_ceil (2 * ξ * (1 + η) * Real.log N)
   constructor
   · have hbound : (R : ℝ) ≤ (polynomialBlockLength ξ η N : ℝ) := by
       have hprod : 0 ≤ 2 * ξ * η * Real.log N := by positivity
       change (R : ℝ) ≤ (⌈2 * ξ * (1 + η) * Real.log N⌉₊ : ℝ)
-      nlinarith
+      linarith only [hRlog, hceil, hprod]
     exact_mod_cast hbound
   · have hupper := Nat.ceil_lt_add_one hQpos.le
     have hlogη : Real.log 2 ≤ (1 + η) * Real.log N := by
-      nlinarith [mul_pos hη hlogpos]
+      linarith only [hlog, mul_pos hη hlogpos]
     have hone : 1 ≤ 1 / Real.log 2 * ((1 + η) * Real.log N) := by
       rw [one_div, ← div_eq_inv_mul, le_div_iff₀ hl2]
       simpa only [one_mul] using hlogη
     change (⌈2 * ξ * (1 + η) * Real.log N⌉₊ : ℝ) ≤ _
-    nlinarith
+    linarith only [hupper, hone]
 
 /-- The prescribed logarithmic blocking gives polynomial accuracy at every sufficiently
 large length, using one remainder-absorbing block or exact preparation when the prescribed
@@ -250,8 +250,7 @@ theorem exists_isPreparedInDepth_allLengthPolynomialState {d D : ℕ} (A : MPSTe
       have hfirst : 2 * (Cb : ℝ) * q ≤ 2 * Cb * (a * ((1 + η) * Real.log N)) :=
         mul_le_mul_of_nonneg_left hqa (by positivity)
       dsimp [c]
-      nlinarith [mul_nonneg (Nat.cast_nonneg Ce) ha.le,
-        mul_nonneg (Nat.cast_nonneg Ce) hθ.le]
+      nlinarith only [hqa]
     · rw [hstate]
       exact hCb A _ hω ℓ hsum (2 * q) (fun k => hDq.trans (hℓq k)) hℓ2 hinjℓ
     · rw [hstate]
@@ -270,8 +269,7 @@ theorem exists_isPreparedInDepth_allLengthPolynomialState {d D : ℕ} (A : MPSTe
       have hfirst := mul_le_mul_of_nonneg_left (hNq.trans hqa) (Nat.cast_nonneg Ce)
       push_cast
       dsimp [c]
-      nlinarith [mul_nonneg (Nat.cast_nonneg Cb) ha.le,
-        mul_nonneg (Nat.cast_nonneg Cb) hθ.le]
+      nlinarith only [hqa, hfirst]
     · rw [hstate]
       exact hCe A N (by dsimp [R] at hcuts; omega) (hinj N (by dsimp [R] at hcuts; omega)) h0
     · rw [hstate, inner_self_eq_norm_sq_to_K, norm_normalizedMPVState h0]

@@ -316,7 +316,8 @@ theorem blockTensor_threeSite_openChain_defect_norm_eq
   · have h := ContinuousLinearMap.opNorm_comp_le X
       U.symm.toContinuousLinearEquiv.toContinuousLinearMap
     rw [U.symm.norm_toContinuousLinearMap] at h
-    simpa using h
+    simpa only [Nat.reduceAdd, LinearIsometryEquiv.toContinuousLinearEquiv_symm, ge_iff_le,
+      mul_one] using h
 
 private theorem _root_.Kraus.HasComplementaryFixedPointGap.exists_blockTensor_anticommutator
     [Nonempty α] [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
@@ -363,7 +364,7 @@ private theorem _root_.Kraus.HasComplementaryFixedPointGap.exists_blockTensor_an
           (openChainTailGroundSpaceES B 1 2)ᗮ.starProjection.toLinearMap w⟫_ℂ).re at hAnti
     rw [openChainTailGroundSpaceES_orthogonal_starProjection_eq_parentRingInteraction_term,
       openChainLeftGroundSpaceES_orthogonal_starProjection_eq_parentRingInteraction_term] at hAnti
-    linarith
+    linarith only [hAnti]
   refine ⟨p, hp, hInj, ?_⟩
   intro N hN i j hji hOverlap v
   have hne : j ≠ i := (Finset.mem_erase.mp hji).1
@@ -377,7 +378,7 @@ private theorem _root_.Kraus.HasComplementaryFixedPointGap.exists_blockTensor_an
   · subst i
     have h := re_inner_parentRingInteraction_term_adjacent_twoSite_forward_ge_of_threeSite
       hThree (by omega) j v
-    linarith
+    linarith only [h]
 
 end MPSTensor
 

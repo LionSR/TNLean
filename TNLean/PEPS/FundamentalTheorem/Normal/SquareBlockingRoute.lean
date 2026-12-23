@@ -55,6 +55,9 @@ open scoped BigOperators Matrix
 namespace TNLean
 namespace PEPS
 
+-- Comparing `(applyGauge B X).bondDim` with `B.bondDim` must not unfold the site tensors.
+attribute [local irreducible] gaugeVertex
+
 section PhysicalDimPos
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
@@ -245,6 +248,15 @@ theorem normalTorusEdgeBlockingHypotheses_singleCrossing
         (by omega) (by omega) (Or.inl (by omega)) (Or.inl (by omega))) g
     exact (Iff.rfl.trans htr).trans (by rw [torusEdgeShift_map_vertical he])
 
+private theorem coarseTensor_insertionIsomorphism {A B : Tensor (torusGraph width height) d}
+    (FA : CoarseBlockingFrame A) (FB : CoarseBlockingFrame B)
+    (hSame : SameState FA.coarseTensor FB.coarseTensor) :
+    IsEdgeBlockedInsertionAlgebraIsomorphism (G := coarseGraph)
+      FA.coarseTensor FB.coarseTensor coarseEdgeRB :=
+  isEdgeBlockedInsertionAlgebraIsomorphism _ _ coarseEdgeRB
+    FA.coarseTensor_edgeBlockedThreeSiteInjective FB.coarseTensor_edgeBlockedThreeSiteInjective
+    hSame FA.pos_coarseBondDim FB.pos_coarseBondDim
+
 open scoped Classical in
 /-- **Normal edge blocking to a three-site injective chain and insertion isomorphism.**
 
@@ -289,8 +301,7 @@ theorem normalTorusEdgeBlockingToInjectiveChain
     (coherentFrameOfBlockingData_isPartition (HB.blockingData e) hd hBn.bondDim_pos)
     hreg.1 hreg.2.1 hreg.2.2 hbond hAB
   exact ⟨hreg, hsingle, hInjA, hInjB, hSame,
-    isEdgeBlockedInsertionAlgebraIsomorphism FA.frame.coarseTensor FB.frame.coarseTensor
-      coarseEdgeRB hInjA hInjB hSame FA.frame.pos_coarseBondDim FB.frame.pos_coarseBondDim⟩
+    coarseTensor_insertionIsomorphism FA.frame FB.frame hSame⟩
 
 end PeriodicEdgeBlocking
 
@@ -577,7 +588,9 @@ private theorem gaugeVertex_applyGauge_inv {V : Type*} [Fintype V] [LinearOrder 
         (∏ ie : IncidentEdge G v, edgeGaugeAt B (fun e => (Z e)⁻¹) v ie (η ie) (η' ie)) *
           ∑ η'' : LocalVirtualConfig B v,
             (∏ ie : IncidentEdge G v, edgeGaugeAt B Z v ie (η' ie) (η'' ie)) *
-              B.component v η'' σ := rfl
+              B.component v η'' σ := by
+    unfold gaugeVertex applyGauge gaugeVertex
+    rfl
   rw [h1]
   calc _ = ∑ η'' : LocalVirtualConfig B v,
           (∑ η' : LocalVirtualConfig B v, ∏ ie : IncidentEdge G v,
@@ -591,10 +604,7 @@ private theorem gaugeVertex_applyGauge_inv {V : Type*} [Fintype V] [LinearOrder 
             (edgeGaugeAt B (fun e => (Z e)⁻¹) v ie * edgeGaugeAt B Z v ie) (η ie) (η'' ie)) *
             B.component v η'' σ := by
         refine Finset.sum_congr rfl fun η'' _ => congrArg (· * _) ?_
-        simpa [Fintype.piFinset_univ, Matrix.mul_apply] using
-          (Finset.prod_univ_sum (fun ie : IncidentEdge G v => Finset.univ)
-            (fun ie k => edgeGaugeAt B (fun e => (Z e)⁻¹) v ie (η ie) k *
-              edgeGaugeAt B Z v ie k (η'' ie))).symm
+        simp only [Matrix.mul_apply, Finset.prod_univ_sum, Fintype.piFinset_univ]
     _ = ∑ η'' : LocalVirtualConfig B v,
           (if η = η'' then (1 : ℂ) else 0) * B.component v η'' σ := by
         refine Finset.sum_congr rfl fun η'' _ => congrArg (· * _) ?_
@@ -654,7 +664,7 @@ private theorem perVertex_gauge_invert
       by_cases h : ie.1.1.1 = v
       · rw [ite_eq_left h, ite_eq_left h]; rfl
       · rw [ite_eq_right h, ite_eq_right h, ← map_inv, glReindex_coe]; rfl
-    rw [hprod]; change _ * (μ * (applyGauge B Z).component v (eCast η') σ) = _; ring
+    rw [hprod]; exact mul_left_comm _ _ _
   rw [hga, gaugeVertex_applyGauge_inv, ← mul_assoc, inv_mul_cancel₀ hμne, one_mul]; rfl
 
 /-- **Translationally invariant normal gauge absorption.**

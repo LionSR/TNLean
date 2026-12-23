@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Spectral.Radius.PowerDecay
+import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationJordan
 import TNLean.MPS.Preparation.Correlations.PhysicalObservableGauge
 
@@ -54,7 +55,8 @@ private lemma traceAdjointMap_eq_self {A : MPSTensor d D} {ℓ : CMat D}
 
 private theorem isCompl_maxGenEigenspace_one_subdominant (E : EndMat D) :
     IsCompl (E.maxGenEigenspace 1) (subdominantGenSpace E) := by
-  refine ⟨by simpa [subdominantGenSpace, iSup_subtype'] using E.independent_maxGenEigenspace 1, ?_⟩
+  refine ⟨by simpa only [subdominantGenSpace, ne_eq,
+    iSup_subtype'] using E.independent_maxGenEigenspace 1, ?_⟩
   rw [codisjoint_iff, eq_top_iff, ← E.iSup_maxGenEigenspace_eq_top]
   exact iSup_le fun μ => if hμ : μ = 1 then hμ ▸ le_sup_left else
     le_sup_of_le_right (le_iSup (fun ν : {μ : ℂ // μ ≠ 1} => E.maxGenEigenspace ν.1) ⟨μ, hμ⟩)
@@ -276,9 +278,10 @@ private theorem sub_leftRightFixedPointProj_genEigenspace_eq (A : MPSTensor d D)
   · have hu0 : u = 0 := (smul_eq_zero.mp ((Submodule.disjoint_def.mp hCompl.disjoint) _
       (U₁.smul_mem _ hu) (eq_neg_of_add_eq_zero_left hsum ▸ W.neg_mem hEwW))).resolve_left
       (pow_ne_zero _ (neg_ne_zero.mpr hμ0))
-    subst hu0; exact ⟨by simpa using hw, by simpa using hsum⟩
+    subst hu0; exact ⟨by simpa only [
+      zero_add] using hw, by simpa only [zero_add, smul_zero] using hsum⟩
   · have hu0 := (Submodule.disjoint_def.mp hCompl.disjoint) _ hu (by simpa using W.sub_mem huwW hw)
-    subst hu0; simpa using hE0
+    subst hu0; simpa only [smul_zero, zero_add] using hE0
 
 /-- Every nonzero eigenvalue `μ` of `E - P` is a subleading eigenvalue of `E` with `‖μ‖ < 1`,
 and its generalized-eigenspace stabilization index on `E - P` equals that directly on `E`.
@@ -436,7 +439,7 @@ theorem exists_physicalLeftRightConnectedCorrelator_le_geometric (A : MPSTensor 
   have hp : ‖(T ^ n) Z‖ ≤ C * (rate : ℝ) ^ n * ‖Z‖ := by
     have h := hpow n Z; rw [← map_pow] at h; exact h
   refine ((hφ ((T ^ n) Z)).trans (mul_le_mul_of_nonneg_left hp hM.le)).trans ?_
-  nlinarith [pow_nonneg rate.coe_nonneg n]
+  linarith only [pow_nonneg rate.coe_nonneg n]
 
 /-- Under a unique algebraically simple dominant eigenvalue `1`, there exists a normalized
 left–right fixed pair `(ℓ, ρ)` whose complementary spectral radius is strictly below `1`,
@@ -506,13 +509,23 @@ private lemma jordanSqrt_sq (a b : Fin 3) :
   simpa [jordanMatC] using congrArg Complex.ofReal (Real.mul_self_sqrt (jordanMat_pos a b).le)
 
 private lemma jordanMatC_mulVec_u : jordanMatC *ᵥ jordanVecU = (4 : ℂ)⁻¹ • jordanVecU := by
-  ext a; fin_cases a <;> simp [jordanMatC, jordanCounterexampleMatrix, jordanVecU, Matrix.mulVec,
-    dotProduct, Fin.sum_univ_three] <;> norm_num
+  ext a; fin_cases a <;> simp only [Matrix.mulVec, dotProduct, jordanMatC,
+    jordanCounterexampleMatrix, Matrix.smul_of, Matrix.smul_cons, smul_eq_mul, Matrix.smul_empty,
+    Fin.zero_eta, Fin.isValue, Matrix.map_apply, Matrix.of_apply, Matrix.cons_val',
+    Matrix.cons_val_fin_one, Matrix.cons_val_zero, jordanVecU, Fin.sum_univ_three,
+    Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_ofNat, mul_one, Matrix.cons_val_one,
+    mul_neg, Matrix.cons_val, mul_zero, add_zero, Pi.smul_apply, Fin.mk_one, Fin.reduceFinMk,
+    add_neg_cancel] <;> norm_num
 
 private lemma jordanMatC_mulVec_v :
     jordanMatC *ᵥ jordanVecV = (4 : ℂ)⁻¹ • jordanVecV + (3 / 8 : ℂ) • jordanVecU := by
-  ext a; fin_cases a <;> simp [jordanMatC, jordanCounterexampleMatrix, jordanVecU, jordanVecV,
-    Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> norm_num
+  ext a; fin_cases a <;> simp only [Matrix.mulVec, dotProduct, jordanMatC,
+    jordanCounterexampleMatrix, Matrix.smul_of, Matrix.smul_cons, smul_eq_mul, Matrix.smul_empty,
+    Fin.zero_eta, Fin.isValue, Matrix.map_apply, Matrix.of_apply, Matrix.cons_val',
+    Matrix.cons_val_fin_one, Matrix.cons_val_zero, jordanVecV, Fin.sum_univ_three,
+    Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_ofNat, mul_one, Matrix.cons_val_one,
+    Matrix.cons_val, mul_neg, jordanVecU, mul_zero, Pi.add_apply, Fin.mk_one, Fin.reduceFinMk,
+    add_zero] <;> norm_num
 
 private lemma jordanCounterexample_obsTransfer_diagonal (d : Fin 3 × Fin 3 → ℂ) (Z : CMat 3) :
     physicalObservableTransfer jordanCounterexampleTensor 1
@@ -536,7 +549,11 @@ private lemma jordanCounterexample_obsTransfer_diagonal (d : Fin 3 × Fin 3 → 
     rw [show Matrix.single a a (Z b b) = Z b b • Matrix.single a a (1 : ℂ) by simp, smul_smul]
     congr 1; rw [← jordanSqrt_sq a b]
   simp_rw [hdiag]; ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.sum_apply, Matrix.single, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j <;> simp only [Matrix.single, Matrix.smul_of, Fin.sum_univ_three,
+    Fin.isValue, Matrix.of_add_of, Fin.zero_eta, Matrix.sum_apply, Matrix.of_apply, Pi.add_apply,
+    Pi.smul_apply, and_self, smul_eq_mul, mul_ite, mul_one, mul_zero, ↓reduceIte, one_ne_zero,
+    add_zero, Fin.reduceEq, Matrix.diagonal_apply_eq, Fin.mk_one, zero_ne_one, and_false, and_true,
+    ne_eq, not_false_eq_true, Matrix.diagonal_apply_ne, Fin.reduceFinMk, zero_add]
 
 private lemma jordanCounterexample_transferMap_apply (Z : CMat 3) :
     Kraus.mapLM jordanCounterexampleTensor Z = Matrix.diagonal (jordanMatC *ᵥ Z.diag) := by
@@ -572,7 +589,15 @@ theorem jordanCounterexampleTensor_isInjective_and_isNormalTensor :
       Complex.conj_ofReal, Matrix.smul_mul, Matrix.mul_smul, Matrix.single_mul_single_same,
       smul_smul, jordanSqrt_sq]
     fin_cases i <;> fin_cases j <;>
-      simp [jordanMatC, jordanCounterexampleMatrix, Matrix.single, Fin.sum_univ_three] <;> norm_num
+      simp only [jordanMatC, jordanCounterexampleMatrix, Matrix.smul_of, Matrix.smul_cons,
+        smul_eq_mul, Matrix.smul_empty, Matrix.map_apply, Matrix.of_apply, Matrix.cons_val',
+        Matrix.cons_val_fin_one, Matrix.single, mul_one, Fin.zero_eta, Fin.isValue,
+        Matrix.smul_apply, and_self, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ,
+        ↓reduceIte, Matrix.cons_val_zero, Fin.sum_univ_three, Complex.ofReal_mul,
+        Complex.ofReal_inv, Complex.ofReal_ofNat, Matrix.cons_val_one, Matrix.cons_val,
+        Matrix.one_apply_eq, Fin.mk_one, zero_ne_one, and_false, one_ne_zero, and_true, add_zero,
+        Fin.reduceEq, Finset.sum_const_zero, ne_eq, not_false_eq_true, Matrix.one_apply_ne,
+        Fin.reduceFinMk] <;> norm_num
   have hUnital : Kraus.mapLM jordanCounterexampleTensor 1 = 1 := by
     rw [jordanCounterexample_transferMap_apply]; ext i j
     fin_cases i <;> fin_cases j <;> simp [jordanMatC, jordanCounterexampleMatrix, Matrix.mulVec,
@@ -715,18 +740,33 @@ theorem jordanCounterexample_correlator_eq (n : ℕ) :
       jordanCounterexampleObsY ((3 : ℂ)⁻¹ • 1) = (3 : ℂ)⁻¹ • Matrix.diagonal jordanVecV := by
     rw [jordanCounterexampleObsY,
       jordanCounterexample_obsTransfer_diagonal (fun ab => jordanVecV ab.1)]
-    ext i j; fin_cases i <;> fin_cases j <;> simp [jordanMatC, jordanCounterexampleMatrix,
-      jordanVecV, Fin.sum_univ_three] <;> norm_num
+    ext i j; fin_cases i <;> fin_cases j <;> simp only [jordanVecV, jordanMatC,
+      jordanCounterexampleMatrix, Matrix.smul_of, Matrix.smul_cons, smul_eq_mul, Matrix.smul_empty,
+      Matrix.map_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_fin_one,
+      Matrix.smul_apply, Matrix.one_apply_eq, mul_one, Fin.sum_univ_three, Fin.isValue,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Fin.zero_eta,
+      Matrix.diagonal_apply_eq, Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_ofNat,
+      one_mul, Fin.mk_one, ne_eq, zero_ne_one, not_false_eq_true, Matrix.diagonal_apply_ne,
+      mul_zero, Fin.reduceFinMk, Fin.reduceEq, one_ne_zero, OfNat.ofNat_ne_zero,
+      mul_inv_cancel_right₀, neg_mul, mul_neg] <;> norm_num
   have hXtr (Z : CMat 3) : Matrix.trace (physicalObservableTransfer jordanCounterexampleTensor 1
       jordanCounterexampleObsX Z) = jordanVecU ⬝ᵥ Z.diag := by
     rw [jordanCounterexampleObsX,
       jordanCounterexample_obsTransfer_diagonal (fun ab => jordanVecU ab.2), Matrix.trace_diagonal]
-    simp [dotProduct, jordanMatC, jordanCounterexampleMatrix, jordanVecU, Fin.sum_univ_three]; ring
+    simp only [jordanVecU, jordanMatC, jordanCounterexampleMatrix, Matrix.smul_of, Matrix.smul_cons,
+      smul_eq_mul, Matrix.smul_empty, Matrix.map_apply, Matrix.of_apply, Matrix.cons_val',
+      Matrix.cons_val_fin_one, Fin.sum_univ_three, Fin.isValue, Matrix.cons_val_zero, one_mul,
+      Matrix.cons_val_one, neg_mul, Matrix.cons_val, zero_mul, add_zero, Complex.ofReal_mul,
+      Complex.ofReal_inv, Complex.ofReal_ofNat, dotProduct, Matrix.diag_apply]; ring
   rw [physicalLeftRightConnectedCorrelator, Matrix.one_mul, Matrix.one_mul, Matrix.one_mul, hYρ,
     show Matrix.trace ((3 : ℂ)⁻¹ • Matrix.diagonal jordanVecV) = 0 by
       simp [jordanVecV, Fin.sum_univ_three]; norm_num, mul_zero, sub_zero, map_smul, hpowV,
     map_smul, Matrix.trace_smul, hXtr, Matrix.diag_diagonal]
-  simp [dotProduct, Fin.sum_univ_three, jordanVecU, jordanVecV]; ring
+  simp only [dotProduct, jordanVecU, inv_pow, jordanVecV, Matrix.smul_cons, smul_eq_mul, mul_one,
+    mul_neg, mul_zero, Matrix.smul_empty, Matrix.add_cons, Matrix.head_cons, Matrix.tail_cons,
+    add_zero, Matrix.empty_add_empty, Pi.smul_apply, Fin.sum_univ_three, Fin.isValue,
+    Matrix.cons_val_zero, one_mul, Matrix.cons_val_one, neg_mul, Matrix.cons_val, zero_mul,
+    neg_zero]; ring
 
 /-- The connected correlator of the 3×3 Hermitian counterexample cannot be written as any
 finite linear combination of pure exponentials (in particular, not over transfer eigenvalues),

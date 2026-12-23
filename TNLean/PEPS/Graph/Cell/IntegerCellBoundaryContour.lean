@@ -65,7 +65,8 @@ private theorem rayPotential_translate (V : (ℤ × ℤ) →₀ ℤ) (d q : ℤ 
     Finsupp.equivMapDomain, Finset.sum_map]
   apply Finset.sum_congr rfl
   intro a _
-  simp
+  simp only [Function.Embedding.coeFn_mk, Equiv.coe_addRight, Prod.snd_add, add_left_inj,
+    Prod.fst_add, add_lt_add_iff_right, Equiv.addRight_symm, Finsupp.coe_mk, add_neg_cancel_right]
 
 /-- Moving one cell east removes precisely the signed vertical edge crossed
 by that step. No flow-conservation hypothesis is needed. -/
@@ -286,7 +287,7 @@ private theorem sum_dart_indicator {A : Finset (ℤ × ℤ)} (I : BoundaryDart A
         intro d hd
         have hne : d.val ≠ (a, j) := fun he => hd (Subtype.ext he)
         simp only [hne, ite_false])
-    simpa using he
+    simpa only [Finset.univ_eq_attach, ↓reduceIte] using he
   · rw [dartWeight, dite_eq_right h]
     apply Finset.sum_eq_zero
     intro d _
@@ -344,11 +345,12 @@ private theorem contourFlow {A : Finset (ℤ × ℤ)}
         dartVertical I d (k - (0, 1)) =
       -(I d * ((if headCorner d = k then 1 else 0) -
         (if tailCorner d = k then 1 else 0))) := by
-    obtain ⟨⟨b, j⟩, hd⟩ := d
+    obtain ⟨⟨⟨b₁, b₂⟩, j⟩, hd⟩ := d
+    obtain ⟨k₁, k₂⟩ := k
     fin_cases j <;>
       simp [dartHorizontal, dartVertical, Finsupp.single_apply, headCorner,
         tailCorner, corner, normal, Prod.ext_iff] <;>
-      split_ifs <;> simp_all <;> omega
+      split_ifs <;> omega
   simp only [contourHorizontal, contourVertical, Finsupp.finsetSum_apply,
     ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, he, Finset.sum_neg_distrib]
   rw [sum_boundary_divergence I hI (fun a => if a = k then 1 else 0), neg_zero]
