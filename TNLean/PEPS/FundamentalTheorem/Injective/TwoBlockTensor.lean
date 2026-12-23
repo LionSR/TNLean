@@ -9,7 +9,7 @@ import QICLean.Algebra.Module.BipartiteSumUniqueness
 /-!
 # Two-injective-tensor comparison for PEPS
 
-This file records the source-facing finite-dimensional statement of the
+This file records the finite-dimensional statement of the
 two-tensor comparison used in the proof of the injective PEPS Fundamental
 Theorem.
 

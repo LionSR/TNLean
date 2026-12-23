@@ -32,7 +32,7 @@ Here we establish:
    (`twoByTwoReblockedParentInteraction`, `twoByTwoReblockedParentHamiltonian`): a genuine local
    interaction on `(2w) × (2h)` with all support cardinalities `≤ 16` (`4 × 4` fine
    super-plaquettes, `2 × 2` blocks, and `4 × 2`/`2 × 4` block pairs).
-3. **Full-spectrum conjugation capstones**
+3. **Full-spectrum conjugation**
    (`exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla`,
    `exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum`): exact operator conjugation
    `M H_f^{ren}(a) M† = H_c(a₀) ⊗ 1 + 1 ⊗ H_anc^{loc}`, locality (`≤ 16`), positivity,
@@ -334,9 +334,9 @@ theorem mem_supportedOperators_fineBlockLift_right {V FV P : Type*} [Fintype V] 
 
 end DepthOneSupportLifting
 
-/-! ### Reblocked local finite-range parent Hamiltonian and full-spectrum capstone -/
+/-! ### Reblocked local finite-range parent Hamiltonian and its full spectrum -/
 
-section TorusReblockedCapstone
+section TorusReblockedSpectrum
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (1 < width)] [Fact (1 < height)]
@@ -679,7 +679,7 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum_of_ancilla
       _ = _ := by rw [hM.1, Matrix.one_mul, Matrix.mul_one]
   rw [hpull]; exact hgapS.conjTranspose_mul_mul_same M
 
-/-- **Full-spectrum disordered-to-fixed-point `2 × 2` regular PEPS capstone (`width, height ≥ 2`):**
+/-- **Full spectrum of the disordered-to-fixed-point `2 × 2` regular PEPS (`width, height ≥ 2`):**
 for any site-dependent regular `G`-isometric PEPS `a` on `(2w) × (2h)`, any homogeneous fixed-point
 tensor `a₀`, and any coarse plaquette parents `Pc`, the reblocked local parent interaction
 `twoByTwoReblockedParentInteraction Uloc Pc ι` (all supports `≤ 16` sites) satisfies:
@@ -801,6 +801,6 @@ theorem exists_regularTwoByTwoDisorderedToFixedPoint_excitedSpectrum
       torusLabelledPlaquetteHamiltonianHet a ≤ (C : ℂ) • Hren
     rw [hHren_eq]; exact hloew
 
-end TorusReblockedCapstone
+end TorusReblockedSpectrum
 
 end TNLean.PEPS

@@ -446,7 +446,7 @@ reference edge.  Translation invariance is used exactly once: it identifies the 
 crossing-bond normalization factors.  Their common nonzero scalar then cancels.  No injectivity of
 a single vertex, of the end pair, or of its torus complement is used.
 
-This is the contraction identity consumed by
+This is the contraction identity used by
 `existsUnique_virtualOperation_of_endPair`: the two genuine end-window blocked tensors occur on
 the unmodified sides, while the arbitrary inserts occur on the opposite sides.
 

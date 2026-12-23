@@ -18,7 +18,7 @@ semi-regular representations.
 
 Source: SCP10, arXiv:1001.3807, Section 7, lines 2947–2988.
 
-**Scope restriction (finite-torus physical consumer):** The final existence
+**Scope restriction (finite tori):** The final existence
 corollary gives the dimension formulas for the actual physical equivalence on
 finite tori with positive periods. The source treats the lattice geometry more
 generally; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.

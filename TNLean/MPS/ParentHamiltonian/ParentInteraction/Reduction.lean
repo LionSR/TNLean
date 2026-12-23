@@ -79,7 +79,7 @@ its hypotheses are only the ordered row-summable cross-term bounds
 -(1 - γ)c_{ij}\operatorname{Re}\langle h_i v, v\rangle\).
 
 Under these hypotheses the Hamiltonian satisfies \(H² ≥ γ H\)
-as a quadratic form, the shape consumed by the abstract spectral-theorem step
+as a quadratic form, the shape used by the abstract spectral-theorem step
 `FrustrationFree.forall_hasEigenvalue_of_martingale_of_finiteDimensional`. -/
 theorem hamiltonian_parentRingInteraction_quadratic_form_of_ordered_local_term_bounds
     (A : MPTensor α (Fin D)) (L N : ℕ) [NeZero N] {γ : ℝ} (hγle : γ ≤ 1)

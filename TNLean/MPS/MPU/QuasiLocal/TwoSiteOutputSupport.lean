@@ -53,7 +53,7 @@ private noncomputable def twoLinkMiddleMap (ℓ r : ℕ) :
     Matrix (Fin ℓ × Fin r) (Fin ℓ × Fin r) ℂ →⋆ₐ[ℂ]
       Matrix ((Fin r × Fin ℓ) × (Fin r × Fin ℓ))
         ((Fin r × Fin ℓ) × (Fin r × Fin ℓ)) ℂ :=
-  (Matrix.matrixReindexStarAlgEquiv (twoLinkMiddleIndexEquiv ℓ r)).toStarAlgHom.comp
+  (Matrix.reindexStarAlgEquiv ℂ ℂ (twoLinkMiddleIndexEquiv ℓ r)).toStarAlgHom.comp
     ((Matrix.rightKroneckerEmbed (m := Fin r)).comp
       (Matrix.leftKroneckerEmbed (n := Fin ℓ)))
 

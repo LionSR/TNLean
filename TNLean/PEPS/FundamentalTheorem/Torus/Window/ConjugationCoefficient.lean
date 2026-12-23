@@ -35,7 +35,7 @@ conjugation form of the forward transfer:
 Everything else --- region injectivity of `W`, host injectivity of `univ \ W`, additivity,
 homogeneity, identity-preservation, and the two-sided inverse --- is the unconditional region-level
 machinery of `RegionInsertionTransfer`, available at the corollary's minimal size because the host
-of a *single window* is injective there (the landed `regionBlockedTensorInjective_windowComplement`,
+of a *single window* is injective there (the `regionBlockedTensorInjective_windowComplement`,
 in contrast to the host of the rectangle red block, which is not).  The forward transfer's
 coefficient-matching field then is exactly the witness's conjugation identity once the gauge form of
 `exists_regionEdgeGauge_of_coeffTransfer` is substituted.
@@ -437,7 +437,7 @@ last hypothesis of the witness (the §5.1 peeling `hidZ`), so the witness assemb
 injectivity hypotheses and the coefficient-transfer data alone --- no `hidZ` supplied as a free
 hypothesis.  This is the §5.2 packaging with the gauge `Z` produced internally.  The transfer-data
 inputs `htransferAB`/`htransferBA`/`hmul` are the genuinely-new staircase residual recorded in
-`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, §5.1; everything downstream of them is
+`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, §5.1; everything after them is
 mechanical. -/
 
 /-- **The window-region witness from the coefficient transfer.**
@@ -668,7 +668,7 @@ coefficient identity, cannot produce that identity on its own.
 of the three transfer inputs: `regionInsertionTransfer_of_realizes`
 (`TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/SpanningStep.lean`) builds the transfer
 datum from it, supplying the coefficient transfers, the unital field, *and* the multiplicativity in
-one step (`regionTransferMatrix_mul_of_realizes`), and the datum feeds the landed witness packaging
+one step (`regionTransferMatrix_mul_of_realizes`), and the datum feeds the witness packaging
 `exists_windowEdgeCoeffIdentityWitness_of_transfer`.  The host injectivity is the single-window
 complement at the minimal size, in contrast to the rectangle red block's host, which fails there.
 The paper does not require the single-vertex realization used here: its proof sketch instead
@@ -750,7 +750,7 @@ theorem windowRegionInsertedCoeff_injective
 The region physical-to-virtual realization on the left end window, in each direction, builds the
 `RegionInsertionTransfer` datum through `regionInsertionTransfer_of_realizes` --- supplying the two
 coefficient transfers, the unital field, and the forward multiplicativity together --- and the
-datum feeds the landed witness packaging `exists_windowEdgeCoeffIdentityWitness_of_transfer`.  This
+datum feeds the witness packaging `exists_windowEdgeCoeffIdentityWitness_of_transfer`.  This
 collapses the three separate inputs of `exists_windowEdgeCoeffIdentityWitness_of_coeffTransfer`
 (`htransferAB`, `htransferBA`, `hmul`) to one block of data.  It is a conditional strengthening,
 not the statement that the source's staircase argument must supply. -/

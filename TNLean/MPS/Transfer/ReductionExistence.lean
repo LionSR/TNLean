@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import Mathlib.LinearAlgebra.JordanChevalley
 import QICLean.Algebra.Matrix.RankOneFactorization
 import QICLean.Spectral.Eigenvalue.SemisimpleTracePowers
-import TNLean.MPS.Transfer.Irreducible.BlockingInfrastructure
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.MPS.Tensor.Reduction.Reduction
 import TNLean.MPS.Tensor.Reduction.ReductionCrossMatrix
 

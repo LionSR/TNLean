@@ -40,7 +40,7 @@ changes, together with a dyadic attachment of its parties and a reference vector
   has dimension `q`, and that of every other party has dimension one;
 * the reference vector of the initial stage is the initial vector.
 
-`DyadicProtocol` holds these data. The bounds consumed by §8 are the predicate
+`DyadicProtocol` holds these data. The bounds used by §8 are the predicate
 `DyadicProtocol.IsDistributionProtocol`, and the existence of a protocol with these bounds, with
 its constants chosen before the size, the Hamiltonian, and the ground vector, is the statement
 `LargeSizeDyadicProtocolConsequences`. This module does not prove that statement.
@@ -84,7 +84,7 @@ Three consequences are proved for every protocol satisfying the bounds:
 * `TNLean.PEPS.Approximation.DyadicProtocol.readout`: the physical and private coordinates of
   the final memory, with the physical part indexed by configurations of the square.
 * `TNLean.PEPS.Approximation.DyadicProtocol.IsDistributionProtocol`: the bounds of
-  Proposition 7.1 consumed by §8, for given constants.
+  Proposition 7.1 used by §8, for given constants.
 * `TNLean.PEPS.Approximation.DyadicProtocolBoundsAt`: a protocol with these bounds for every
   state of a family on a large square, at given constants and threshold.
 * `TNLean.PEPS.Approximation.LargeSizeDyadicProtocolBounds`: the same existence statement with
@@ -113,7 +113,7 @@ Three consequences are proved for every protocol satisfying the bounds:
 
 Section 8.1 of the polynomial-PEPS manuscript stresses that the protocol "does not rely on
 renormalizing an exponentially small success amplitude" (`07-assembly.tex:50–51`). For a
-protocol with the bounds of Proposition 7.1 consumed by §8, the final reference vector is
+protocol with the bounds of Proposition 7.1 used by §8, the final reference vector is
 `Ω ⊗ Ξ` with `1 - C L⁻⁵⁷ ≤ ‖Ξ‖ ≤ 1` (`eq:reference-junk`), and the actual final vector `Ψ`
 lies within `C² L⁻¹⁷` of it. Hence
 
@@ -370,7 +370,7 @@ item 2, `04-compression.tex:140–142`. -/
 def participation (p : P) : ℕ :=
   ∑ t ∈ range D.changes, (D.step t).participation p
 
-/-- **The bounds of Proposition 7.1 consumed by §8.** With a count constant `C_N`, an
+/-- **The bounds of Proposition 7.1 used by §8.** With a count constant `C_N`, an
 expansion constant `C_K`, an error constant `C_E`, constants `b`, `k`, `r`, and the target
 vector `Ω`, the protocol satisfies:
 

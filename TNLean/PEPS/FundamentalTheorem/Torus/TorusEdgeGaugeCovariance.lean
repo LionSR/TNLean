@@ -23,7 +23,7 @@ conjugations realize it.  The reindexing algebra equivalence turns a transported
 `glReindex h Z` into conjugation by the reindexed matrix.
 
 These two facts turn the geometric translation covariance of the coefficient identity
-(`regionInsertedCoeff_translate_coeffIdentity`) into the conjugation form consumed by the
+(`regionInsertedCoeff_translate_coeffIdentity`) into the conjugation form used by the
 witness transport of the translation-covariant absorbed family; the route is recorded in
 `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
@@ -48,7 +48,7 @@ identities, one realized by the per-edge gauge and one by a reference gauge
 
 The witness is the per-edge interface of the torus assembly: the witness transport produces it
 at every translate of a reference edge (`edgeCoeffIdentityWitness_translate`), and its
-conjugation-form identity is converted to the bare-edge absorbed equality consumed by the
+conjugation-form identity is converted to the bare-edge absorbed equality used by the
 translation-covariant absorbed family (`edgeAbsorbed_of_edgeCoeffIdentityWitness`).
 
 ### References

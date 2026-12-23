@@ -10,7 +10,7 @@ import TNLean.MPS.Operator.Product.OperatorProduct
 /-!
 # The operator product of block-diagonal matrix product operator tensors
 
-**Source.** None: this is infrastructure of this development, and no paper states it.
+**Source.** None: this is auxiliary material of this development, and no paper states it.
 
 **Formalized here.** If the letters of two matrix product operator tensors `A` and `B` are,
 after relabellings `e₁` and `e₂` of their bond coordinates, block diagonal with blocks `M k`

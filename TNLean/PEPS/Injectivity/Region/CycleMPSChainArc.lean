@@ -13,9 +13,8 @@ route to the closed-chain corollaries of the Fundamental Theorem for normal
 PEPS (arXiv:1804.04964, Section `normal_alt`, lines 1915--2295 of
 `Papers/1804.04964/paper_normal.tex`).  The source states its Lemma 5 (lines
 2045--2255) for site-dependent tensors `A_1, …, A_5` on five sites whose
-two-site windows are injective; the previously landed development
-(`TNLean/PEPS/FundamentalTheorem/Cycle/CycleMPSOverlapCapstone.lean` and its consumers) specializes
-to one site-independent tensor.  Here the closed chain carries a family of
+two-site windows are injective; `TNLean/PEPS/FundamentalTheorem/Cycle/CycleMPSOverlapGauge.lean`
+and the modules importing it specialize to one site-independent tensor.  Here the closed chain carries a family of
 tensors, one per site (`MPSChainTensor (Fin d) (Fin D) n`), and the basic objects are
 
 * `MPSChainTensor.arcEval`: the ordered product of the letters of a word

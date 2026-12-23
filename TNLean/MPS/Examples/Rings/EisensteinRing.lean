@@ -11,7 +11,7 @@ import QICLean.Algebra.Matrix.EisensteinInt
 /-!
 # The ring of Eisenstein integers
 
-**Source.** None: this is infrastructure of this development for exact arithmetic in the
+**Source.** None: this is auxiliary material of this development for exact arithmetic in the
 `ℤ/3` worked examples, and no paper states it.
 
 **Formalized here.** The tensors of the `ℤ/3` matrix product operator symmetries have entries in

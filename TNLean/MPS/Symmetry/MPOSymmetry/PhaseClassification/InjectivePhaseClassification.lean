@@ -8,12 +8,12 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEqu
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MPOSymmetricGappedPath
 
 /-!
-# Scoped phase-classification capstone for injective MPO-symmetric MPS
+# Phase classification of injective MPO-symmetric MPS
 
 Building on `ActionLMatrixGaugeEquiv` and on the concatenated MPO-symmetric gapped path
 `arbitraryPhysicalMixedCanonicalParentPath` between the actual embedded canonical endpoint
 parents `H₀, H₁` (constructed in `MPOSymmetricGappedPath`), this module packages the scoped
-necessity-and-sufficiency phase-classification capstone for Garre-Rubio, Lootens, and Molnár
+necessity-and-sufficiency phase classification of Garre-Rubio, Lootens, and Molnár
 (`arXiv:2203.12563v3`, Section 5):
 
 1. **Differentiable fixed-bond single-block necessity:**
@@ -21,15 +21,15 @@ necessity-and-sufficiency phase-classification capstone for Garre-Rubio, Lootens
    `exists_singleBlock_actionLMatrixGaugeEquiv_of_hasDerivAt` prove that along a connected
    open differentiable path of fixed-bond injective single-block states with span-valued
    analysis derivatives, `actionLMatrix` at any two points satisfy `ActionLMatrixGaugeEquiv`.
-2. **Gauge-equivalent scoped sufficiency and combined classification capstones:**
+2. **Sufficiency from gauge equivalence, and the combined classifications:**
    - `injective_mpo_phase_sufficiency_of_scalarGram`: automatic multiplicity-one
      periodic-adjoint scalar-Gram sufficiency (covering arbitrary non-on-site group MPOs)
      from `ActionLMatrixGaugeEquiv`, with one-site injective common fusing MPOs.
    - `injective_mpo_phase_sufficiency_of_fusion_lMatrix`: arbitrary-multiplicity
      sufficiency from `UnitaryActionLMatrixGaugeEquiv` and unit-channel fusion-cap alignment
      with normal (3-site injective) common fusing MPOs.
-   - `injective_mpo_phase_classification_scoped_capstone` and
-     `injective_mpo_phase_classification_gaugeEquiv_capstone`: combined scoped sufficiency
+   - `injective_mpo_phase_classification_of_actionLMatrix_eq` and
+     `injective_mpo_phase_classification_of_gaugeEquiv`: combined scoped sufficiency
      and fixed-bond differentiable necessity sharing the exact `ActionLMatrixGaugeEquiv`
      invariant.
 
@@ -52,9 +52,9 @@ open scoped Matrix MatrixOrder ComplexOrder BigOperators Matrix.Norms.L2Operator
 namespace MPSTensor
 namespace MPOSymmetry
 
-/-! ### Differentiable fixed-bond single-block necessity and scoped capstone -/
+/-! ### Differentiable fixed-bond single-block necessity and the classification -/
 
-section ScopedPhaseCapstone
+section ScopedPhaseClassification
 
 open MPOTensor
 
@@ -649,8 +649,8 @@ theorem injective_mpo_phase_sufficiency_of_fusion_lMatrix
   · exact ⟨arbitraryPhysicalMixedCanonicalParentPath A₀ A₁ O₀ O₁ VA₀ VA₁' WA₀ WA₁'
       hInj₀ hInj₁ hA₀ hA₁' hstar⟩
 
-/-- **Combined scoped phase-classification capstone for injective MPO-symmetric MPS.**
-Collects both directions in their faithful formalized scopes:
+/-- **Phase classification of injective MPO-symmetric MPS with equal L-matrices.**
+The two directions, each in the scope stated:
 1. **Sufficiency:** for two injective endpoint tensors `A₀, A₁` with exact fusing MPO
    actions having equal raw `actionLMatrix`, injective polar-support compressions, positive
    action multiplicities, and union-adjoint-closed two-site boundary ranges of the common
@@ -667,7 +667,7 @@ Collects both directions in their faithful formalized scopes:
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, Section 5, `defphase` and
 lines 1328–1692; see `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex` and
 `docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`. -/
-theorem injective_mpo_phase_classification_scoped_capstone
+theorem injective_mpo_phase_classification_of_actionLMatrix_eq
     {r d₀ d₁ D₀ D₁ : ℕ} {χ₀ χ₁ : Fin r → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
     [NeZero D₀] [NeZero D₁] (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
     (O₀ : ∀ a, MPOTensor d₀ (χ₀ a)) (O₁ : ∀ a, MPOTensor d₁ (χ₁ a))
@@ -757,10 +757,9 @@ theorem injective_mpo_phase_classification_scoped_capstone
     exact exists_singleBlock_actionLMatrix_regauge_of_hasDerivAt VF WF hF hUo hUc hA hInj hD X
       hdV hγ₀ hγ
 
-/-- **Gauge-equivalence scoped phase-classification capstone for injective MPO-symmetric MPS.**
-Closes the raw-equality vs. gauge-equivalence mismatch between sufficiency and necessity by
-stating both directions in terms of the exact same `MPOTensor.ActionLMatrixGaugeEquiv`
-equivalence relation:
+/-- **Phase classification of injective MPO-symmetric MPS up to L-matrix gauge equivalence.**
+Both directions are stated for the same equivalence relation
+`MPOTensor.ActionLMatrixGaugeEquiv`:
 1. **Sufficiency (multiplicity-one scalar-Gram periodic-adjoint endpoints):** given
    `ActionLMatrixGaugeEquiv` between two injective scalar-Gram endpoints `A₀, A₁`, there exist
    regauged exact action maps `(VA₁', WA₁')` whose common fusing one-site injective MPO family
@@ -772,7 +771,7 @@ equivalence relation:
    points satisfy `MPOTensor.ActionLMatrixGaugeEquiv`.
 Source: GLM23, `arXiv:2203.12563v3`, Section 5, `defphase` and lines 593–605, 1328–1692;
 see `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`. -/
-theorem injective_mpo_phase_classification_gaugeEquiv_capstone
+theorem injective_mpo_phase_classification_of_gaugeEquiv
     {r d₀ d₁ D₀ D₁ : ℕ} {χ₀ χ₁ : Fin r → ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {m : Fin r → ℕ}
     [NeZero D₀] [NeZero D₁] (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
     (O₀ : ∀ a, MPOTensor d₀ (χ₀ a)) (O₁ : ∀ a, MPOTensor d₁ (χ₁ a))
@@ -857,7 +856,7 @@ theorem injective_mpo_phase_classification_gaugeEquiv_capstone
     exact exists_singleBlock_actionLMatrixGaugeEquiv_of_hasDerivAt VF WF hF hUo hUc hA hInj hD X
       hdV hγ₀ hγ
 
-end ScopedPhaseCapstone
+end ScopedPhaseClassification
 
 end MPOSymmetry
 end MPSTensor

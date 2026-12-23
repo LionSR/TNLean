@@ -13,7 +13,7 @@ The proof of Proposition 7.1 (`prop:protocol`) fixes its constants in one acycli
 (`06-geometry.tex`, lines 559–570): first the band templates and their clearance constant `a₀`,
 then `K₀`, then `ε₀`, then the mesh parameter `ν`, then the clearance `a`, then the information
 scale constant `D` with `t = D log L`, and finally `B₀`. This file records that choice and checks
-that, with `t > 0`, the separation inequalities consumed by the step lemmas hold at every scale at
+that, with `t > 0`, the separation inequalities used by the step lemmas hold at every scale at
 once.
 
 The radii are those of the source: the hole radius at scale `n` is `h_n = ε₀ min(n, t)`

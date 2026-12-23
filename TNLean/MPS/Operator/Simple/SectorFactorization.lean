@@ -371,7 +371,7 @@ theorem trace_sectorEta
 
 /-- **The neighboring operator family as explicit $\eta$-data.** Once every
 neighboring operator built from the sector tensors is positive semidefinite,
-the family constitutes the explicit $\eta$-data consumed by the sector trace
+the family constitutes the explicit $\eta$-data used by the sector trace
 matrix and the rank-one step.
 
 The source obtains the positivity from the projected chain identity
@@ -409,7 +409,7 @@ noncomputable def ExplicitEtaOperators.ofSectorTensors
 
 /-- The trace matrix of the neighboring operator family is the pairing of the
 closed sector tensors: $T_{k,h} = (r_k|l_h)$, entrywise on the sector trace
-matrix consumed by the rank-one step.
+matrix used by the rank-one step.
 
 Source: arXiv:1606.00608, Appendix C.2, equation `Tkn`, lines 1478--1481. -/
 @[simp] theorem ExplicitEtaOperators.traceMatrix_ofSectorTensors

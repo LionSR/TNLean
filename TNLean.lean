@@ -2206,7 +2206,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryProjectionAvera
 import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryUnitSupport
 import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfParentAverage
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.BlockInjectivePhaseCapstone
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.BlockInjectivePhaseClassification
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.EndpointAttachmentCommutation
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionFSymbols
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHaarCointegral
@@ -2239,7 +2239,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionUnconditionalPh
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionWeightedWeakHopfRealization
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOEndpointEmbedding
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOPointwisePhaseClassification
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseCapstone
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseClassification
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointAutomaticPeriodicAdjoint
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointEndpointUnitaryGaugeTransport
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointMixedWeakHopfEndpointObstructions
@@ -2437,8 +2437,8 @@ import TNLean.MPS.Transfer.Correlation.StationaryPhysicalDensity
 import TNLean.MPS.Transfer.Correlation.StationaryPhysicalOverlap
 import TNLean.MPS.Transfer.Correlation.StringOrderAux
 import TNLean.MPS.Transfer.Correlation.StringOrderDefs
-import TNLean.MPS.Transfer.Irreducible.BlockingInfrastructure
 import TNLean.MPS.Transfer.Irreducible.BlockingViaAdjoint
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import TNLean.MPS.Transfer.Irreducible.FixedPointProjection
 import TNLean.MPS.Transfer.Irreducible.Periodic
@@ -2966,9 +2966,9 @@ import TNLean.PEPS.FundamentalTheorem.Cycle.CycleBlockingData
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleFundamentalTheorem
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSConstantDescription
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSFundamentalTheorem
-import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSOverlapCapstone
+import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSOverlapGauge
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleShiftBondUniformity
-import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapCapstone
+import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapGauge
 import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapWindow
 import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
 import TNLean.PEPS.FundamentalTheorem.Injective.EdgeInsertion
@@ -3043,6 +3043,7 @@ import TNLean.PEPS.FundamentalTheorem.Torus.TorusCoordinateSwap
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusCornerRegion
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeBlockingCrossing
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeWitnessFamilies
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusFourLegTransformation
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
@@ -3052,7 +3053,6 @@ import TNLean.PEPS.FundamentalTheorem.Torus.TorusRectangleReferenceData
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusRowColumnReductionObstruction
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusStateTranslationInvariant
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusUnconditionalFundamentalTheorem
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusWitnessCapstone
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusWitnessTranslate
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondTransport

@@ -116,12 +116,11 @@ with nonzero eigenvalue, then `K_{D-1}(A, φ) = ℂ^D`.
 Paper: `H_{D-1}(A, φ) = ℂ^D` (arXiv:0909.5347, Lemma 2(a)).
 
 Deviation: we prove the cumulative conclusion `K_{D-1} = ⊤` instead of the paper's
-single-level conclusion `H_{D-1} = ⊤`. This is enough for every downstream use in this
+single-level conclusion `H_{D-1} = ⊤`. This is enough for every use in this
 formalization.
 
-The eigenvector data are kept in the statement to match the paper and downstream
-theorems. The current cumulative proof uses only `hφ` together with
-the normality witness. -/
+The eigenvector data are kept in the statement to match the paper; the proof of the cumulative
+conclusion uses only `hφ` and normality. -/
 theorem eigenvector_spreading [NeZero D]
     (A : MPTensor α (Fin D)) (φ : Fin D → ℂ) (hφ : φ ≠ 0)
     (_i₀ : α) (_μ : ℂ) (_hμ : _μ ≠ 0)

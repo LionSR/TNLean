@@ -383,7 +383,7 @@ end OverlapGauge
 The following four lemmas record purely algebraic facts about the
 `GaugePhaseEquiv` predicate (defined in `MPS.Defs`).  The
 bijective-matching argument uses them, but they do not depend on it and so
-live here, next to the existing gauge-phase shared infrastructure. -/
+are stated here. -/
 
 /-- Symmetry of `GaugePhaseEquiv` at a fixed bond dimension.
 

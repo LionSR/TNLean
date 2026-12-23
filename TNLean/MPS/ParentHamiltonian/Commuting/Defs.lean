@@ -38,7 +38,7 @@ clause from Definition 3.9.
   the all-chain source condition is equivalently all-chain nearest-neighbor
   commutation together with the ground-space spanning clause of
   arXiv:1606.00608, Definition 3.9.
-* `MPSTensor.nncph_implies_rfp` is proved downstream in
+* `MPSTensor.nncph_implies_rfp` is proved in
   `TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopBNTIdentification`, after the Beigi
   loop construction and its comparison with normal tensors are available.
 

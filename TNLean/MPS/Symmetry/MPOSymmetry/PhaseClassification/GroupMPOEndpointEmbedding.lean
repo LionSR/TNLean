@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ExactGroupAdapter
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseCapstone
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseClassification
 
 /-!
 # Exact finite-group MPO endpoints and fusion-compatible embeddings

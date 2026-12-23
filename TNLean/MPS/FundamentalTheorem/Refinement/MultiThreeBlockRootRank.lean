@@ -15,7 +15,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
 /-!
 # Single-block `(d - 1, 1)`-compressed expansion and projection invariance
 
-Provides the foundational single-block `(d - 1, 1)`-compressed expansion machinery (`d ≥ 3`),
+Contains the single-block `(d - 1, 1)`-compressed expansion (`d ≥ 3`),
 subspace rank-nullity (`Submodule.finrank_map_add_finrank_inf_ker`), and projection invariance
 (`Channel.lower_eq_zero_of_proj_invariant`) feeding `QuarticWordExpansion` and `QuarticRootRank`
 for de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lines 715--818.

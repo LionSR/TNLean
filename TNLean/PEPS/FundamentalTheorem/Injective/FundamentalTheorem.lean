@@ -15,7 +15,7 @@ import TNLean.PEPS.FundamentalTheorem.Injective.LocalGaugeExtraction
 /-!
 # Fundamental Theorem for injective PEPS
 
-This root-only capstone records the full statement of the PEPS Fundamental
+This file records the full statement of the PEPS Fundamental
 Theorem (arXiv:1804.04964, Section 3, Theorem 2), with the forward
 bond-dimension obligation and converse gaps documented in the paper-gap notes
 cited below.

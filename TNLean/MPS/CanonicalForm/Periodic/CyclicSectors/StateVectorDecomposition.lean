@@ -305,7 +305,7 @@ with \(p\) peripheral eigenvalues. Here `IsPeriodic p A` is the maintained
 normalized surface: it states irreducibility, left-canonical form, positive
 period, and peripheral spectrum equal to the \(p\)-th roots of unity.
 
-This is the trace-preserving companion of the source-facing unital theorem
+This is the trace-preserving companion of the unital theorem
 `pgvwc07_unital_stateVector_decomposition` below. The empty-word boundary
 convention is recorded in `docs/paper-gaps/pgvwc07_periodic_decomposition_scope.tex`.
 
@@ -346,7 +346,7 @@ normalized surface: it states irreducibility, left-canonical form, positive
 period, and peripheral spectrum equal to the \(p\)-th roots of unity.
 Only the fixed-length state-vector equality is asserted.
 
-This is the trace-preserving companion of the source-facing unital theorem
+This is the trace-preserving companion of the unital theorem
 `pgvwc07_unital_stateVector_decomposition` below. The empty-word boundary
 convention is recorded in `docs/paper-gaps/pgvwc07_periodic_decomposition_scope.tex`.
 
@@ -382,7 +382,7 @@ If the period does not divide the ring length, every cyclic-projector
 component of the trace has zero contribution, and therefore the original
 fixed-length state vector is zero.
 
-This is the trace-preserving companion of the source-facing unital theorem
+This is the trace-preserving companion of the unital theorem
 `pgvwc07_unital_stateVector_decomposition` below. The empty-word boundary
 convention is recorded in `docs/paper-gaps/pgvwc07_periodic_decomposition_scope.tex`.
 

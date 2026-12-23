@@ -26,7 +26,7 @@ matrices `M`, or endpoint phase factors `c`:
 * `WeightedFrobeniusReciprocity.χ₀_eq_χ₁` and `.ofPosLeftEigenvector`: Dirichlet-energy weight
   transport to any positive common left eigenvector of `{B.M a}` without irreducibility.
 * `WeightedFrobeniusReciprocity.ofBlockScalarGram`, `.ofPeriodicAdjoint`,
-  `.ofFusionRingPeriodicAdjoint`, and `isBNSWeakHopfData_ofFusionRingPeriodicAdjoint`: end-to-end
+  `.ofFusionRingPeriodicAdjoint`, and `isBNSWeakHopfData_ofFusionRingPeriodicAdjoint`:
   constructors supplying the purely combinatorial Perron--Frobenius NIM-rep weights.
 
 ## References

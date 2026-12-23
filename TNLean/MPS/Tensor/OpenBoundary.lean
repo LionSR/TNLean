@@ -16,7 +16,7 @@ by tracing the ordered matrix product.  Some states only admit a non-periodic
 representation: the matrix product is closed not by a trace but by a left and a
 right boundary vector.
 
-This file adds the minimal infrastructure for that contraction.  For a tensor
+This file defines that contraction.  For a tensor
 `A : MPTensor α (Fin D)` over a physical alphabet `α`, a left boundary `vL : Fin D → ℂ`, a
 right boundary `vR : Fin D → ℂ`, and a configuration `σ : Fin N → α`, the open-boundary amplitude
 is

@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
-import TNLean.MPS.Transfer.Irreducible.BlockingInfrastructure
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import QICLean.Channel.KrausMap.KrausCornerCompression
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import QICLean.Channel.Peripheral.Irreducible.CornerRestriction

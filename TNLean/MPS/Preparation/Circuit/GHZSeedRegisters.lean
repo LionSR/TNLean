@@ -10,8 +10,7 @@ import TNLean.MPS.Preparation.Circuit.WindowGHZ
 
 The register configurations and their superpositions used in the non-normal
 preparation of arXiv:2307.01696, "Long-range MPS using measurements".
-Unused physical sites are fixed to zero. These declarations are re-exported
-by `MeasurementPreparation`.
+Unused physical sites are fixed to zero.
 -/
 open Matrix MPSTensor
 open scoped BigOperators

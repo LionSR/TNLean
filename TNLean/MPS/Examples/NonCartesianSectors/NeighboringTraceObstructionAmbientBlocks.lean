@@ -27,8 +27,8 @@ of the CPSV16 form
 The module also embeds the already-constructed left-canonical normal
 representative without repeating its Perron--Frobenius argument.
 
-Every definition and result here is project-derived auxiliary counterexample
-infrastructure, not an assertion of arXiv:1606.00608. The factorization above
+Every definition and result here is an auxiliary step of a counterexample
+derived in this project, not an assertion of arXiv:1606.00608. The factorization above
 is Theorem 4.9(iv), equations `tralktrrk` and `PsiPhi`, lines 864--888; its
 Appendix-C form is given at lines 1383--1401, derived in Lemma `SALZCL` at
 lines 1484--1499, and used in Proposition `prop2to3` at lines 1740--1782.

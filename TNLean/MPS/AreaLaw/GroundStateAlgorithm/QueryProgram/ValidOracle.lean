@@ -15,7 +15,7 @@ operations (extension, trimming, applying a factor) it must perform exactly. A *
 oracle, `IsValidOracle`, is one whose answers satisfy exactly these conditions. The honest
 oracle is valid (`isValidOracle_honestOracle`), and the nets and solver of any valid oracle
 are admissible (`isAdmissibleNet_oracleNets`, `isAdmissibleSolver_oracleSolver`,
-`card_oracleNets_le`), so the downstream program modules prove correctness, bond-boundedness
+`card_oracleNets_le`), so the program modules prove correctness, bond-boundedness
 and cost once for every valid oracle and derive the honest-oracle results as instances.
 
 This lifts the honest-oracle restriction recorded in `docs/paper-gaps/lvv13_cost_model.tex`

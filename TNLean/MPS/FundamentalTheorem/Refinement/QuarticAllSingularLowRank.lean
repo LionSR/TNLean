@@ -30,7 +30,7 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 5. The master rank-3 invertible-square lemma (`exists_isUnit_mem_sq_of_rank_three_mul`).
 
 **Scope restriction (algebraic `M_4(ℂ)` foundation):** Provides the polynomial, low-rank,
-normal-form, and rank-3 invertible-square machinery used to resolve `D = 4` and multi-4-block
+normal-form, and rank-3 invertible-square results used to resolve `D = 4` and multi-4-block
 roots for arXiv:1708.00029, Theorem 4.1; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 

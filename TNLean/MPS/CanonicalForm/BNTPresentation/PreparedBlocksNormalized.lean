@@ -7,14 +7,14 @@ import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
 import TNLean.MPS.Transfer.Scaling
 
 /-!
-# Normalized SectorBNT supplier after blocking
+# Normalized bases of normal tensors after blocking
 
 The canonical form of arXiv:1606.00608 (eq:II_CF1,
 `Papers/1606.00608/MPDO-22-12-17-2.tex`, lines 237-246) writes a tensor as
 $A^i = \oplus_{k=1}^r \mu_k A_k^i$ with each $A_k$ a normal tensor, and line 246 fixes the
 weight normalization: since the states are not normalized, one can always choose
 $|\mu_k| \le 1$ with at least one weight of unit modulus, "something which we will assume from
-now on."  The prepared-block supplier `exists_prepared_BNT_blocks_afterBlocking_pos` produces
+now on."  The theorem `exists_prepared_BNT_blocks_afterBlocking_pos` produces
 nonzero weights without that normalization.  This file realizes the choice:
 dividing every weight by the largest modulus $m = \max_k |\mu_k|$ realizes the line-246
 choice, and the discarded factor reappears as the scalar $m^N$ multiplying the length-$N$
@@ -176,7 +176,7 @@ theorem norm_collapsedBntSectorDecomp_weight_of_tp_primitive_irr
     (hPrim (classes.repr j)) (hPrim (classes.enum j q))
     (hIrr (classes.repr j)) (hIrr (classes.enum j q)) (classes.enum_phase j q), one_mul]
 
-/-- **Normalized basis-of-normal-tensors supplier for a nonzero MPV family.**
+/-- **Normalized basis of normal tensors of a nonzero MPV family.**
 
 Source: arXiv:1606.00608, `Papers/1606.00608/MPDO-22-12-17-2.tex`, lines 237-246 for the
 canonical form eq:II_CF1 with the line-246 weight normalization, and lines 271-279 for the

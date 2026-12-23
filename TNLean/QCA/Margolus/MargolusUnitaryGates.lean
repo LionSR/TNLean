@@ -114,7 +114,7 @@ noncomputable def margolusInputRule
   CStarMatrix.ofMatrixStarAlgEquiv.trans <| (inputPairEquiv hω x).trans <|
     (adjacentSupportJoinMatrixEquiv hω x
       (evenSupportMatrixEquiv hω x) (oddSupportMatrixEquiv hω x)).trans
-        (Matrix.matrixReindexStarAlgEquiv finProdFinEquiv.symm)
+        (Matrix.reindexStarAlgEquiv ℂ ℂ finProdFinEquiv.symm)
 
 /-- The shifted rule maps the odd factor and the following even factor
 back to their actual physical pair. Source: Schumacher–Werner bruleV,
@@ -126,7 +126,7 @@ noncomputable def margolusOutputRule
         (Fin (supportAlgebraMatrixSize hω (2 * x + 1)) ×
         Fin (supportAlgebraMatrixSize hω (2 * (x + 1)))) ℂ ≃⋆ₐ[ℂ]
       Matrix (Config α (rightPair x)) (Config α (rightPair x)) ℂ :=
-  (Matrix.matrixReindexStarAlgEquiv finProdFinEquiv).trans <|
+  (Matrix.reindexStarAlgEquiv ℂ ℂ finProdFinEquiv).trans <|
     (physicalPairSupportJoinMatrixEquiv hω x
       (oddSupportMatrixEquiv hω x) (evenSupportMatrixEquiv hω (x + 1))).symm.trans <|
       (outputPairEquiv hω x).symm.trans CStarMatrix.ofMatrixStarAlgEquiv.symm
@@ -154,7 +154,7 @@ theorem margolusInputRule_symm_kronecker
       CStarMatrix.ofMatrixStarAlgEquiv.symm ((inputPairEquiv hω x).symm z) := by
     apply EquivLike.injective (margolusInputRule hω x)
     rw [StarAlgEquiv.apply_symm_apply]
-    change _ = (Matrix.matrixReindexStarAlgEquiv finProdFinEquiv.symm)
+    change _ = (Matrix.reindexStarAlgEquiv ℂ ℂ finProdFinEquiv.symm)
       ((adjacentSupportJoinMatrixEquiv hω x
         (evenSupportMatrixEquiv hω x) (oddSupportMatrixEquiv hω x))
         ((inputPairEquiv hω x)

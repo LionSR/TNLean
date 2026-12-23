@@ -77,7 +77,7 @@ Source: arXiv:1606.00608, Appendix C.2, equations `AppUkU=rl`, `Appetakhetc`,
 
 **Scope restriction (factorization after restriction):** The positive
 physical-sector factorization is assumed on the range of each projection. The
-remaining source-facing theorem must derive it from the ambient factorization
+remaining theorem must derive it from the ambient factorization
 in `AppUkU=rl`; see
 `docs/paper-gaps/cpsv16_gsnnch_sector_decomposition.tex`. -/
 theorem nonempty_orthogonalCommutingSectorFamily_of_twoSidedPhysicalSlice

@@ -141,7 +141,7 @@ theorem physTraceTransfer_M_ne_zero : physTraceTransfer M ≠ 0 := by
   have h00 := congrArg (fun A : Matrix (Fin 4) (Fin 4) ℂ ↦ A 0 0) h
   norm_num [traceProjector] at h00
 
-/-- The corrected tensor satisfies the source-facing physical-trace zero-correlation-length
+/-- The corrected tensor satisfies the physical-trace zero-correlation-length
 relation, with literal normalization scale one. CPSV16 Example 4.10, lines 897--905. -/
 theorem M_isSourceZCL : IsSourceZCL M :=
   isSourceZCL_of_physTraceTransfer_sq M physTraceTransfer_M_ne_zero physTraceTransfer_M_sq

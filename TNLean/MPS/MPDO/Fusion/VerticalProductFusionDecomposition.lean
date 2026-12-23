@@ -311,7 +311,7 @@ end RetainedProductSpectralFamily
 diagonal fusion data and coisometries onto the active product sectors.
 
 This is the Figure-11 construction with the sector bijection, dimension
-identifications, and unitary conjugacies supplied explicitly, so downstream
+identifications, and unitary conjugacies supplied explicitly, so that
 coefficient comparisons can reuse the same transport witness.
 
 Source: CPSV16, Appendix C.4, lines 2001--2029. -/

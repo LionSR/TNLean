@@ -30,7 +30,7 @@ Theorem 6.15, `thm:anyons:detect-fluxons`, local source lines 2181–2197 and
 2217–2267.
 
 **Scope restriction (regular native tori and explicit strings):** Both torus
-periods are at least three. The string consumer concerns the explicitly
+periods are at least three. The string theorem concerns the explicitly
 constructed one-bond strings on all four sides; the general detector measures
 arbitrary inserted plaquette holonomies. The relation to deformation of open strings
 and to parent-Hamiltonian states remains separate. These source restrictions

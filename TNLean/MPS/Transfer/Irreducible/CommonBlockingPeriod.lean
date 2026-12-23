@@ -11,10 +11,10 @@ import TNLean.MPS.Tensor.Tactic
 import Mathlib.Algebra.GCDMonoid.Finset
 
 /-!
-# Blocking infrastructure: SameMPV compatibility, primitivity under multiples, common period
+# Common blocking periods: SameMPV compatibility and primitivity under multiples
 
-This file contains the blocking infrastructure needed to go from per-block periodicity
-removal to a common blocking period making all blocks primitive simultaneously.  Blocking
+This file goes from per-block periodicity removal to a common blocking period making all
+blocks primitive simultaneously.  Blocking
 `p` sites is `Kraus.block A p`, the family indexed by the words `Fin p → α`; configurations
 of blocks are configurations of sites through `Kraus.blockConfigEquiv`.
 
@@ -40,7 +40,7 @@ of blocks are configurations of sites through `Kraus.blockConfigEquiv`.
   families used throughout common-period blocking.
 * `exists_common_blocking_all_primitive` — given a family of blocks each admitting some
   primitivity period, there exists a single common period.
-* `exists_common_blocking_all_primitive_of_TP_irr` — convenience entry point from TP +
+* `exists_common_blocking_all_primitive_of_TP_irr` — the same from TP +
   irreducible hypotheses.
 
 ## References
@@ -289,7 +289,7 @@ theorem exists_common_blocking_all_primitive
   have : NeZero (dim k) := ⟨Nat.ne_of_gt (hDim k)⟩
   exact isPrimitive_transferMap_block_of_dvd (blocks k) (pk k) P hk_dvd hP_pos (pk_prim k)
 
-/-- Common blocking from TP + irreducible hypotheses (the standard reduction entry point).
+/-- Common blocking from TP + irreducible hypotheses (the standard reduction).
 
 This combines `exists_block_isPrimitive_of_TP_of_isIrreducibleFamily` (per-block
 periodicity removal) with `exists_common_blocking_all_primitive` (LCM common period). -/

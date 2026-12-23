@@ -3665,7 +3665,7 @@ involve no boundary.
     `MPSTensor.MPOSymmetry.MixedActiveMultiplicityFusionData` in
     `TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointActiveSingleBlockWeakHopf.lean`, and
     `MPSTensor.MPOSymmetry.BlockMPOSymmetricGappedPath` in
-    `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/BlockInjectivePhaseCapstone.lean`.
+    `TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/BlockInjectivePhaseClassification.lean`.
 - **Meaning:**
   - `GappedMPSGroundLinePath` packages a symmetry-free uniformly gapped
     nearest-neighbour Hamiltonian path together with an exact MPS
@@ -3719,8 +3719,8 @@ involve no boundary.
   `TNLean.MPS.MPOPointwiseGroundPathClass.MPOPointwiseNormalMPSGroundPath.relative_lSymbol_endpoints_H2π_eq_zero`,
   `MPSTensor.MPOSymmetry.jointPolar_mixedPath_of_actionLMatrixGaugeEquiv`,
   `MPOTensor.exists_actionLMatrixGaugeEquiv_of_hasDerivAt`,
-  `MPSTensor.MPOSymmetry.injective_mpo_phase_classification_gaugeEquiv_capstone`, and
-  `MPSTensor.MPOSymmetry.blockInjective_mpo_phase_classification_scoped_capstone`.
+  `MPSTensor.MPOSymmetry.injective_mpo_phase_classification_of_gaugeEquiv`, and
+  `MPSTensor.MPOSymmetry.blockInjective_mpo_phase_classification_of_unitaryGaugeEquiv`.
 - **Caveat:** `MPOPointwiseNormalMPSGroundPath` still assumes pointwise bounded-bond
   normal MPS ground lines ($N \ge 2$) along the interior of the path; removing
   the interior exact-MPS hypothesis altogether remains open (documented in

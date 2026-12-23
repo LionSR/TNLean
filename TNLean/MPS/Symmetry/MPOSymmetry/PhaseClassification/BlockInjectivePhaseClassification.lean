@@ -9,9 +9,9 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGap
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
 
 /-!
-# Scoped phase-classification capstone for block-injective MPO-symmetric MPS
+# Phase classification of block-injective MPO-symmetric MPS
 
-Assembles the degenerate-ground-space (block-injective) phase-classification capstone for
+The degenerate-ground-space (block-injective) phase classification of
 Garre-Rubio, Lootens, and Molnár (`arXiv:2203.12563v3`, Section 5, lines 1387–1551 and
 1690–1777) without any physical sector-separation assumption:
 
@@ -31,7 +31,7 @@ Garre-Rubio, Lootens, and Molnár (`arXiv:2203.12563v3`, Section 5, lines 1387�
    `DualBlockEndpointGaugeData` on unitarily regauged action maps `(VA₁', WA₁')` from unitary
    L-matrix gauge equivalence, joint scalar physical Gram, dimension-preserving non-empty
    transitions, proportional-to-adjoint action maps, and unit-channel fusion-cap compatibility.
-4. **Combined scoped capstone:** `blockInjective_mpo_phase_classification_scoped_capstone`
+4. **Combined classification:** `blockInjective_mpo_phase_classification_of_unitaryGaugeEquiv`
    combines unitary-gauge-equivalence sufficiency with multi-block fixed-bond differentiable
    necessity (`MPOTensor.exists_actionLMatrixGaugeEquiv_of_hasDerivAt`).
 
@@ -162,7 +162,7 @@ theorem jointMixedEndpointParentInteraction_groundSpace_finrank {d₀ d₁ s : �
 
 end BlockGappedPath
 
-section BlockPhaseCapstone
+section BlockPhaseClassification
 
 open MPOTensor
 
@@ -654,9 +654,8 @@ theorem blockInjective_mpo_phase_sufficiency_of_unitaryGaugeEquiv :
 include hF₀ hA₀ hF₁ hA₁ hSpan₀ hSpan₁ hD₀ hD₁ hlam₀ hlam₁ hGram₀ hGram₁
   hde he₀ he₁ m_e k_e hGH₀ hHG₀ hGH₁ hHG₁ hT₀ hT₁ hDimEq₀ hDimEq₁
   hρ₀ hκ₀ hρ₁ hκ₁ hIso₀ hIso₁ hUnit₀ hUnit₁ hCap₀ hCap₁ hEq in
-/-- **Combined scoped phase-classification capstone for block-injective (degenerate-ground-space)
-MPO-symmetric MPS.**
-Collects both directions in their faithful formalized scopes:
+/-- **Phase classification of block-injective (degenerate-ground-space) MPO-symmetric MPS.**
+The two directions, each in the scope stated:
 1. **Sufficiency (unitary L-matrix gauge equivalence + joint scalar physical Gram):** given
    `UnitaryActionLMatrixGaugeEquiv` between two simultaneously one-site spanning block families
    `A₀, A₁` with joint scalar physical Gram, dimension-preserving non-empty transitions,
@@ -675,7 +674,7 @@ Collects both directions in their faithful formalized scopes:
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, Section 5, lines 1240–1331,
 1387–1551, and 1690–1777; see `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex` and
 `docs/paper-gaps/glm23_block_injective_mixed_path.tex`. -/
-theorem blockInjective_mpo_phase_classification_scoped_capstone :
+theorem blockInjective_mpo_phase_classification_of_unitaryGaugeEquiv :
     (∃ (VA₁' : ∀ a x y, Fin (M a x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ a * D₁ x)) ℂ)
         (WA₁' : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ₁ a * D₁ x)) (Fin (D₁ y)) ℂ),
       (∀ a x, IsBiorthogonalDecomposition (actTensor (O₁ a) (A₁ x))
@@ -713,6 +712,6 @@ theorem blockInjective_mpo_phase_classification_scoped_capstone :
 
 end BlockSufficiency
 
-end BlockPhaseCapstone
+end BlockPhaseClassification
 
 end MPSTensor.MPOSymmetry

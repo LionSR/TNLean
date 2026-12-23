@@ -23,7 +23,7 @@ comparison; there is no standalone ``cyclic-sector theory'' in
 The file therefore
 1. derives the channel-level cyclic decomposition from the adjoint
    transfer map (Wolf 2012, Theorem 6.6);
-2. feeds it into the blocked-sector infrastructure to obtain the
+2. combines it with the blocked-sector results to obtain the
    MPS-level period-removal decomposition for an irreducible
    trace-preserving tensor;
 3. proves that the resulting sector blocks are primitive and
@@ -324,7 +324,7 @@ hypotheses (corner-irreducible → proj-step → fixed-algebra-rigidity
 `primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking`
 is reached.  Only the unconditional form and the top-level existence theorem
 `exists_primitive_irreducible_cyclic_sector_decomp_of_TP_of_isIrreducibleFamily`
-are consumed by the downstream canonical-form proof chain.
+are used in the canonical-form proof.
 -/
 
 /-- Transport corner primitivity and corner irreducibility of the blocked adjoint
@@ -601,7 +601,7 @@ primitive, tensor-irreducible, trace-preserving sector blocks with
 positive bond dimensions.
 
 This encodes the unconditional sector-orbit lift into the single
-result consumed by the downstream common-blocking construction.  It is
+result used by the common-blocking construction.  It is
 the period-removal step of arXiv:1606.00608, §2.3, strengthened with
 primitivity and irreducibility of the sector blocks. -/
 theorem exists_primitive_irreducible_cyclic_sector_decomp_of_TP_of_isIrreducibleFamily

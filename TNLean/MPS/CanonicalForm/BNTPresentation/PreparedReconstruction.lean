@@ -14,7 +14,7 @@ import TNLean.MPS.Tensor.DirectSum.GaugeEquiv
 /-!
 # Exact reconstruction from prepared blocks
 
-This module strengthens the prepared-block SectorBNT supplier from positive-length
+This module strengthens the prepared-block theorem from positive-length
 matrix-product-vector equality to a letterwise reconstruction. It retains the precise
 phase-class scalar, assembles the resulting block gauges, and reindexes the heterogeneous
 block sum by an equivalence of flattened bond coordinates

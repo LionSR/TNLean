@@ -58,7 +58,7 @@ The overlap formula combines the doubled-index self-overlap identity
 index to the active sector (`sum_prod_traceSq_eq_sum_active`), and the
 cyclic-product expansion of `tr(S^N)` (`trace_pow_eq_sum_cyclic_product`).
 
-The singleton-sector proof is by contradiction, following the source-facing repair
+The singleton-sector proof is by contradiction, following the repair
 documented in <https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>: the overlap formula and
 normality (`MPTensor.IsNormalTensor.selfOverlap_tendsto_one`, the `equalMPS`
 self-overlap limit) give `tr(S^N) → 1`.  Conjugating the primitive `T` by its
@@ -530,7 +530,7 @@ The proof is by contradiction from the source-faithful route recorded in
 formula and normality give `tr(S^N) → 1`; positivity bounds `S` entrywise by the Hadamard
 square of the primitive stochastic conjugate `P` of `T`; if there were more than one active
 sector, `P` would be irreducible substochastic on a nontrivial index set, forcing
-`tr(S^N) → 0`, a contradiction. Prerequisite Perron-vector infrastructure:
+`tr(S^N) → 0`, a contradiction. The Perron vectors are constructed in
 `QICLean/Algebra/PerronFrobenius/PerronVector.lean`.
 
 Source: arXiv:1606.00608, Appendix C.2, Lemma C.5, lines 1473--1499; normal-tensor

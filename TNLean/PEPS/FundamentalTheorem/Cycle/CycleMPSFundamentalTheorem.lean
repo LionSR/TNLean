@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.Injectivity.Region.CycleMPSInjectivity
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleFundamentalTheorem
-import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSOverlapCapstone
+import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSOverlapGauge
 import TNLean.Algebra.CyclicSuccessor
 
 /-!
@@ -362,7 +362,7 @@ theorem cycleGauge_component_iff_matrix (hn : 3 ≤ n) (A B : MPSTensor d D)
 
 end GaugeConversion
 
-section Capstone
+section ClosedChain
 
 /-- **Fundamental Theorem for translation-invariant normal MPS on a closed
 chain** (arXiv:1804.04964, Section 3, first corollary after the theorem
@@ -498,7 +498,7 @@ theorem fundamentalTheorem_normalMPS_gauge_unique {n L d D : ℕ} [NeZero n] (hL
       rw [← hsucc, hstep ⟨k, hk'⟩, IH hk']
   exact ⟨μ 0, fun v => by rw [hμ v, hconst v]⟩
 
-end Capstone
+end ClosedChain
 
 end PEPS
 end TNLean
@@ -519,8 +519,8 @@ sites, are related by a *single* invertible matrix `Z` and a constant `λ`
 with `λ^n = 1` through `B^i = λ · Z⁻¹ A^i Z`
 (`fundamentalTheorem_normalMPS_translationInvariant`).  The gauge `Z` is
 unique up to a multiplicative constant; the uniqueness clause
-(`fundamentalTheorem_normalMPS_translationInvariant_gauge_unique`) is now
-proved in `TNLean/PEPS/FundamentalTheorem/Cycle/CycleMPSOverlapCapstone.lean`.
+(`fundamentalTheorem_normalMPS_translationInvariant_gauge_unique`) is
+proved in `TNLean/PEPS/FundamentalTheorem/Cycle/CycleMPSOverlapGauge.lean`.
 
 The derivation collapses the per-bond gauge family of the matrix-form
 corollary (`fundamentalTheorem_normalMPS`).  The per-bond relation

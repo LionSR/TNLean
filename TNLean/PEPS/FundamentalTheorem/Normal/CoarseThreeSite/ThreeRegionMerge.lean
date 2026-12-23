@@ -15,7 +15,7 @@ the crossing edges of the product of the three regions' vertex products
 (`threeRegionSum_eq_agreeingTripleSum`). This file collapses that triple sum to a
 constant times the original closed-state coefficient.
 
-The collapse mirrors the landed two-block fiber collapse
+The collapse mirrors the two-block fiber collapse
 `TNLean.PEPS.stateCoeff_eq_regionComplement`: an agreeing triple
 `(ζ_red, ζ_blue, ζ_compl)` is merged into one global configuration reading the
 red-incident edges from `ζ_red`, the remaining blue-incident edges from `ζ_blue`, and

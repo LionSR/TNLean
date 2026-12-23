@@ -20,7 +20,7 @@ application `overlap_firstStrip`, and the rebuild step
 
 With the four parts `P₀ = R₁ \ R₂`, `P₁ = R₁ ∩ R₂`, `P₂ = R₂ \ R₁`, both the left geometry's
 complement coupling and the right geometry's complement coupling are sums of the same `P₂`
-vertex product over global virtual configurations. The landed crossing collapse
+vertex product over global virtual configurations. The crossing collapse
 (`blueRedCrossingBondProd_smul_threeBlockComplCoeff_eq`) reads each coupling, scaled by its
 own positive blue/red crossing bond product, as the same family of `P₂` blocked-region
 weights `regionBlockedWeight A P₂`, with an existence-indicator coefficient. The bridge matches
@@ -49,7 +49,7 @@ variable {A : Tensor G d}
 
 /-! ### Reducing a coupling combination to the `P₂` blocked-region weights
 
-The landed crossing collapse `blueRedCrossingBondProd_smul_threeBlockComplCoeff_eq` reads, for
+The crossing collapse `blueRedCrossingBondProd_smul_threeBlockComplCoeff_eq` reads, for
 either overlap geometry `g`, the positive crossing-bond multiple of the complement coupling
 `threeBlockComplCoeff g hostlab σ bluelab` as a sum over complement boundary configurations
 `bc'` of an existence indicator times the complement weight `regionBlockedWeight A g.complement

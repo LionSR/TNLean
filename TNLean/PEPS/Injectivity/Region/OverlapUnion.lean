@@ -26,7 +26,7 @@ coefficient from the vanishing fiber rows.
 
 ## The remaining obstruction and the fix
 
-The landed chain inverts `R₁` (the left strip) and then re-inserts the overlap `R₁ ∩ R₂` and
+The chain inverts `R₁` (the left strip) and then re-inserts the overlap `R₁ ∩ R₂` and
 inverts `R₂` (the right rebuild). With the four parts `P₀ = R₁ \ R₂`, `P₁ = R₁ ∩ R₂`,
 `P₂ = R₂ \ R₁`, the rebuild reads the `R₂` blocked weights through the fused overlap/difference
 leg, so the right-rebuild row is indexed by `R₂` boundary configurations. Inverting `R₂` forces

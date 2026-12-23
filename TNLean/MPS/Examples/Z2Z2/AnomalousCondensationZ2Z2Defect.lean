@@ -53,8 +53,8 @@ data of the companion files.
 The word-trace identities that turn each pair-block compression datum into a periodic fusion
 rule (`MPOTensor.mpo_mul_eq_of_forall_trace_evalWord`,
 `MPOTensor.mpo_eq_pow_smul_of_forall_trace_evalWord`, and
-`MPSTensor.trace_evalWord_smul`) are general MPO/MPS infrastructure with no reference to this
-example, and live in `TNLean.MPS.Operator.PairAlphabet`.
+`MPSTensor.trace_evalWord_smul`) are general facts about MPOs and MPS that do not refer to this
+example, and are proved in `TNLean.MPS.Operator.PairAlphabet`.
 
 ## Main results
 

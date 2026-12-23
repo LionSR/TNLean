@@ -35,7 +35,7 @@ intersection is the ground space on \(\Lambda_{n+1}\).
 * `MPSTensor.openChainLeft_inf_tailGroundSpaceES` — their intersection is the
   longer open-chain ground space at the block-injectivity length.
 * `MPSTensor.re_inner_openChain_anticommutator_ge_neg_of_groundProjection_defect` —
-  the source-facing anticommutator consequence of the C3 projector defect.
+  the anticommutator consequence of the C3 projector defect.
 
 ## References
 

@@ -68,16 +68,13 @@ section FixedPointPairs
 ## Convergence to the fixed-point transfer map
 
 The concrete fixed-point tensor, its cyclic pair state and their algebraic identities are
-re-exported from `TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState`. This module
+proved in `TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState`. This module
 adds the spectral convergence statements used in the log-depth preparation of arXiv:2307.01696.
 
 The blocked transfer map converges to the rank-one map `X ↦ Tr(X) σ` when the complementary
 map has spectral radius below one. For a normal left-canonical tensor, the peripheral gap
 supplies that hypothesis. These are the transfer-map limits in eqs. `eq:Ek_decomp` and
 `eq:B_TM`; the positive polar-factor limit is proved below in this file.
-
-The original import path retains the concrete pair-state API as well as these convergence
-results.
 -/
 
 open scoped Kronecker Matrix ComplexOrder MatrixOrder BigOperators Matrix.Norms.Operator

@@ -326,7 +326,7 @@ theorem residualSlice_eq_contractPhysical_tracelessPart {d : ℕ} [NeZero d]
   simpa [Matrix.tracelessPart, Fintype.card_fin] using
     residualSlice_eq_contractPhysical_sub_trace W X
 
-/-- Source-facing `WIsom` decomposition. There is a physical basis `σ` with a
+/-- The `WIsom` decomposition. There is a physical basis `σ` with a
 distinguished identity vector and traceless remaining vectors, and virtual
 coefficients `S`, such that every double-layer letter is the identity term
 plus the residual basis terms. The coefficients are constructed by contracting

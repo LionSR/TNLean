@@ -183,7 +183,7 @@ theorem exists_isMeasurementConversion_repeatedBlockSum_le_log_log
     (repeatedBlockSum Aj ι μ) hN hA hσ htr hfix hmix (bntWeight μ)
     (fun N _ x => mpv_repeatedBlockSum hι hdisj μ (NeZero.ne N) x)
 
-/-- The canonical repeated-block capstone stated directly for inequivalent normal blocks.
+/-- The canonical repeated-block theorem stated directly for inequivalent normal blocks.
 No separate mixed spectral hypothesis is needed. This covers all admissible lengths and
 accuracies, finite-block overlaps, arbitrary complex phases, repetitions, and vanishing
 individual sector amplitudes. Classical communication, measurement and onsite corrections

@@ -11,8 +11,8 @@ import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
 The uniqueness clause of the injective PEPS Fundamental Theorem
 (arXiv:1804.04964, Section 3, Theorem 2): two gauge families relating the same
 injective PEPS tensor to the same target differ by a vertex-balanced edge-scalar
-family. Split out of `TNLean.PEPS.FundamentalTheorem` to keep file lengths
-bounded; the existence clause and the gauge-action infrastructure live there.
+family. The existence clause and the gauge action are in
+`TNLean.PEPS.FundamentalTheorem`.
 -/
 
 open ManyBody (Edge)

@@ -10,7 +10,7 @@ import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
 /-!
 # Simple-MPU action tensors and stabilizer classification
 
-Unifying capstone connecting `MPOTensor.GroupFamily.IsRepresentation` (simple injective MPU
+This file connects `MPOTensor.GroupFamily.IsRepresentation` (simple injective MPU
 representations) to permuted-block action reductions, simultaneous common blocking, and stabilizer
 cohomology classification (arXiv:2502.20257, `main.tex` lines 1403--1931 and 7028--7064;
 arXiv:2203.12563, Section 4.1, lines 731--761, and `sec:PBC`, lines 1064--1129).
@@ -32,7 +32,7 @@ Starting directly from `hF : F.IsRepresentation` acting on injective MPS blocks
    `h2EquivSolutionClasses_basepointH2Equiv`): conjugation `Stab_G(x₀) ≃* Stab_G(g • x₀)` induces
    an isomorphism on `H²(-, ℂˣ)` intertwining the `H²`-torsor actions and bijections, and implies
    independence from coset representatives `K`.
-3. **End-to-end stabilizer classification directly on `F.IsRepresentation`**: L-symbol
+3. **Stabilizer classification directly on `F.IsRepresentation`**: L-symbol
    compatibility and tensor gauge law (`IsRepresentation.exists_fusion_and_action_lSymbol`),
    vanishing of `ω|_H` in `H³(H, ℂˣ)` (`IsRepresentation.map_anomalyClass_stabilizer_eq_zero`),
    tensor realization of Equation (20) (`IsRepresentation.exists_rescale_reconstructedLSymbol`),
@@ -527,7 +527,7 @@ theorem h2EquivSolutionClasses_eq_of_representatives {x₀ : X}
 
 end BasepointConjugacy
 
-/-! ### End-to-end stabilizer classification directly on `F.IsRepresentation` -/
+/-! ### Stabilizer classification directly on `F.IsRepresentation` -/
 
 section StabilizerClassification
 
@@ -695,7 +695,7 @@ theorem IsRepresentation.existsUnique_relative_h2_of_permutedBlocks
   K.existsUnique_vadd_eq (hF.tensorLSymbolClass hA hD hperm fd)
     (hF.tensorLSymbolClass hA' hD' hperm' fd)
 
-/-- **End-to-end nonanomalous stabilizer classification and block-independence capstone on
+/-- **Nonanomalous stabilizer classification and block independence on
 `F.IsRepresentation`:** for a finite-group simple injective MPU representation with vanishing
 anomaly class acting transitively on injective MPS blocks under `CarriesMPV`, constructs `(fd, ad)`
 and a `U(1)`-valued stabilizer two-cocycle `ψ` achieving:

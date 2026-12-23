@@ -560,9 +560,9 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
 
 end PerDivisor
 
-/-! ### Unrestricted original-site capstones for all translation-invariant MPS -/
+/-! ### Original-site preparation of all translation-invariant MPS -/
 
-section Capstones
+section AllTranslationInvariant
 
 private theorem transport_oneRound_eq {d D N₁ N₂ : ℕ} (h : N₁ = N₂) {A : MPSTensor d D}
     {c ε : ℝ} {B : ℝ}
@@ -768,6 +768,6 @@ theorem exists_isMeasurementConversion_le_log_log_arbitrary {d D : ℕ} (A : MPS
           rw [add_mul]; linarith
     exact transport_measurement_eq hMg ⟨ψ, T, hψ1, hT', hprep, herr⟩
 
-end Capstones
+end AllTranslationInvariant
 
 end MPSPreparation

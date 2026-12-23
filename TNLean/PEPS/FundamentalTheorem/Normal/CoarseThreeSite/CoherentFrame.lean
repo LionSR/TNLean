@@ -55,7 +55,7 @@ coefficient, the merge collapse that glues the coarse state to the original
 state.
 
 The route fuses the blue and complement weights into the host weight over
-`univ \ red` and then applies the landed two-block collapse
+`univ \ red` and then applies the two-block collapse
 `stateCoeff_eq_regionComplement` of `TNLean.PEPS.Tensor.Region.ConfigurationCalculus` for the red
 region against its set complement. The constants are the interior bond products of
 the three regions, all positive under positive bond dimensions.
@@ -334,7 +334,7 @@ configurations of the product of the red, blue, and complement original
 blocked-region weights, each read at the boundary configuration its leg
 identification assigns from the coarse virtual configuration.
 
-This is the three-region form of the coarse closed state, the entry point of the
+This is the three-region form of the coarse closed state, the first step of the
 state gluing. The remaining content is the merge collapse to a constant times the
 original closed state coefficient, documented in
 `docs/paper-gaps/peps_normal_ft_section3_route.tex`. -/
@@ -437,7 +437,7 @@ end IsPartition
 /-! ### The three-block geometry of a partitioned coarse frame
 
 The red, blue, and complement regions of a partitioned coarse frame form a
-`ThreeBlockGeometry`, unlocking the landed three-block factorization machinery of
+`ThreeBlockGeometry`, unlocking the three-block factorization machinery of
 `TNLean.PEPS.Injectivity.Region.DisjointUnionSetup` for the coarse merge collapse:
 the fused complement physical leg `ThreeBlockGeometry.complPhysical`, the host
 vertex-product split `ThreeBlockGeometry.prod_sdiff_red_eq_blue_mul_complement`,
@@ -445,7 +445,7 @@ and the host weight as a blue/complement double-product sum. -/
 
 /-- **The three-block geometry of a partitioned coarse frame.** The red, blue, and
 complement regions, with their pairwise disjointness and cover, packaged as a
-`ThreeBlockGeometry` so the landed three-block factorizations of
+`ThreeBlockGeometry` so the three-block factorizations of
 `TNLean.PEPS.Injectivity.Region.DisjointUnionSetup` apply to the coarse blocking.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of

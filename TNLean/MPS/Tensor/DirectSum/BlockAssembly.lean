@@ -16,13 +16,11 @@ import TNLean.MPS.Tensor.Tactic
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
-# Shared direct-sum tensor infrastructure for MPS tensors
+# Direct sums of matrix product tensors
 
-This file factors out the lightweight block-diagonal tensor constructor
-`toTensorFromBlocks`, its word-evaluation and MPV expansions, and
-`sameMPV₂Pos_of_coisometry_reconstruction`. Shared infrastructure can therefore
-use direct-sum and coisometric-reconstruction formulas without importing
-gauge-equivalence theorems.
+This file defines the block-diagonal tensor `toTensorFromBlocks` and proves its
+word-evaluation and MPV expansions and `sameMPV₂Pos_of_coisometry_reconstruction`.
+It does not depend on the gauge-equivalence theorems.
 
 It also contains the following results.
 

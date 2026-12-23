@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Algebra.Combinatorics.IndexInduction
 import TNLean.MPS.Tensor.Chain.TranslationInvariance
 import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapCapstone
+import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapGauge
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleShiftBondUniformity
 
 import Mathlib.FieldTheory.IsAlgClosed.Basic
@@ -56,7 +56,7 @@ the corresponding Fundamental Theorem at lines 688--725.  Thus `3 ≤ n` records
 the intended source context rather than a missing short-chain extension.  The
 literal two-site statement is false for nondegenerate rectangular bond data,
 so omission of this qualifier from the printed corollary is a source-scope
-defect.  The remaining source-facing gap is recorded in
+defect.  The remaining gap is recorded in
 `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
 The uniform-chain theorem

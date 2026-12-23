@@ -11,7 +11,7 @@ import QICLean.Algebra.Matrix.DependentBlockDiagonal
 /-!
 # The direct sum of one-slot compression data
 
-**Source.** None: this is infrastructure of this development for the worked examples of the
+**Source.** None: this is auxiliary material of this development for the worked examples of the
 multi-block asymmetric compression theorem, and no paper states it.
 
 **Formalized here.** Let `A` be a tensor whose letters are, after a common relabelling `e` of

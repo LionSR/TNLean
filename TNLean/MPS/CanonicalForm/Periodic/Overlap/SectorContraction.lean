@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.CornerContraction
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
-import TNLean.MPS.Transfer.Irreducible.BlockingInfrastructure
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 
 /-!
 # Lifting the sector right inverse to an ambient corner right inverse
@@ -168,7 +168,7 @@ there is an *ambient corner* right inverse `Ω̂` over single-site words of leng
 `m·L` recovering every corner-supported matrix:
 `∑_j Ω̂ k Y j • cornerProd P A k (List.ofFn j) = Y` whenever `P k · Y · P k = Y`.
 
-This is exactly the `hΩ` hypothesis consumed by `MPSTensor.cornerProd_contraction`
+This is exactly the `hΩ` hypothesis used by `MPSTensor.cornerProd_contraction`
 (applied at sector `k+1` to the corner-supported inserted matrices `X k`). -/
 theorem exists_ambientCornerRightInverse_of_sectorRightInverse
     (P : Fin m → MatrixAlg D) (A : MPTensor α (Fin D))

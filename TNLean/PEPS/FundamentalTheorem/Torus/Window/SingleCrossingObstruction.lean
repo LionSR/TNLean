@@ -185,7 +185,7 @@ theorem horizontalStaircasePair_window_meets_row {L K a b p q : ℕ} (hK : 0 < K
 
 /-! ### The single-crossing union is not a cyclic rectangle
 
-The landed complement-injectivity machinery delivers an injective torus complement
+The complement-injectivity machinery delivers an injective torus complement
 only for a single cyclic rectangle `torusArcRectangle s w h` (`width - w` band and
 `w × (height - h)` leftover, both injective at `w ≤ width - L`, `h ≤ height - K`).
 The staircase union is **never** such a rectangle, so its complement is outside the
@@ -208,7 +208,7 @@ staircase end windows is not equal to any cyclic torus rectangle
 swapped corner `(a + 2L - 1, b)` to belong whenever the three corners
 `(a, b + K - 1)`, `(a + 2L - 1, b + K - 1)`, `(a, b)` do; but the swapped corner is
 outside the union (its column lies only in the right window, its row only in the
-left).  This is the structural reason the union complement is beyond the landed
+left).  This is the structural reason the union complement is beyond the
 rectangle-complement injectivity, and hence the per-edge coarse-frame route has no
 injective third block at the minimal width.
 

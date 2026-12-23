@@ -11,7 +11,7 @@ import TNLean.Tactic.MatrixReciprocalSmul
 /-!
 # Rectangular reductions of matrix product state tensors
 
-This file introduces the source-facing notion of a reduction between MPS
+This file introduces the notion of a reduction between MPS
 tensors of possibly different bond dimensions.  The existence theorem of
 Molnár--Ge--Schuch--Cirac, arXiv:1706.07329v2, Proposition 20, is separate from
 the definition below.

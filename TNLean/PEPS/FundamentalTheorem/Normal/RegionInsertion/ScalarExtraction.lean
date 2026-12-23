@@ -18,7 +18,7 @@ tilde over `B`.
 The region comparison `regionComplement_comparison` delivers, at a region `R` and
 at the one-site-larger region `insert v R`, the two scalar proportionalities
 `A_R = c_R · B'_R` and `A_S = c_S · B'_S` of the blocked weights.  Feeding both
-through the landed inserted-site factorization
+through the inserted-site factorization
 `insertOuterBondProd_smul_regionBlockedWeight_insert` cancels the bond-only
 inserted-site multiplicity and leaves, at every inserted-site local configuration
 `η`, the inserted-site tensor of `A` against the bridge-label blocked weight of `R`

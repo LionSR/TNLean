@@ -11,13 +11,13 @@ import Mathlib.Algebra.Group.Pi.Units
 import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
-# Shared block-diagonal gauge infrastructure
+# Block-diagonal gauges
 
-This file factors out the shared block-diagonal and sector-coordinate gauge
-machinery used by the multi-block and BNT fundamental theorem arguments and by
+This file contains the block-diagonal and sector-coordinate gauges
+used by the multi-block and BNT fundamental theorem arguments and by
 periodic sector normalization.
 
-Exports:
+## Main statements
 
 * `blockDiagonalGL` — block-diagonal `GL`-element from a family of invertible
   blocks.

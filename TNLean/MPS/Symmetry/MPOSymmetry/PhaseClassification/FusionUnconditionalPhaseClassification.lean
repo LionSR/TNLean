@@ -13,7 +13,8 @@ import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionLocalOcneanuRig
 Combines general single-block local Ocneanu rigidity on `HaarCoupledPentagonLocus F`
 (`FusionHaarCointegral`) with varying-bond regauged-subsequence convergence
 (`FusionPointwisePhaseInvariance`) and the arbitrary-multiplicity mixed-endpoint parent-Hamiltonian
-construction (`InjectivePhaseCapstone`, `FusionPointwisePhaseClassification`):
+construction (`InjectivePhaseClassification`,
+`FusionPointwisePhaseClassification`):
 
 1. **Fusion-ring multiplicities and automatic unitary gauge upgrade:**
    `eq_one_and_dual_eq_of_isFusionRing_pos`, `hasHaarCointegral_of_isFusionRing_pos_unitarizable`,

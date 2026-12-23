@@ -13,7 +13,7 @@ The first corollary after the general normal PEPS theorem (arXiv:1804.04964,
 Section 3, lines 1585--1622 of `Papers/1804.04964/paper_normal.tex`) concerns
 two MPS on a closed chain of `n ≥ 3L` sites such that blocking any `L`
 consecutive sites gives an injective tensor.  This file builds, from that
-arc-injectivity hypothesis, the blocking hypotheses consumed by the general
+arc-injectivity hypothesis, the blocking hypotheses used by the general
 normal PEPS theorem on the cycle graph:
 
 * around the edge joining a vertex to its cyclic successor, the chain is

@@ -50,7 +50,7 @@ the source's displays around Lemma 5 (the one-dimensional inversions are at
 On the torus the engine specializes to two consecutive windows of the chain.
 Their union `U` is a single cyclic `(L + 1) × K` (horizontal slide) or
 `L × (K + 1)` (vertical slide) rectangle, whose complement is injective at the
-minimal sizes `2L + 1 ≤ width`, `2K + 1 ≤ height` by the landed
+minimal sizes `2L + 1 ≤ width`, `2K + 1 ≤ height` by the
 `regionBlockedTensorInjective_horizontalUnionComplement` /
 `...verticalUnionComplement`.  Reading each window's deformed state as a deformed
 state of the union, the engine strips an equality of the two closed-torus

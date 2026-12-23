@@ -19,7 +19,7 @@ norm and spans the kernel of the actual dependent-physical-space parent.
 the source's setup of a Hamiltonian summed over adjacent pairs; a one-site chain
 has no interaction term. The endpoint bonds are singletons, with sitewise C1 and
 canonical row identities. The physical dimensions may vary arbitrarily; no
-common alphabet, embedded-state membership or ground-state supplier is assumed.
+common alphabet, embedded-state membership or ground state is assumed.
 Uniqueness is uniqueness of the ground-state line. Documented in
 `docs/paper-gaps/pgvwc07_open_parent_domain.tex`.
 

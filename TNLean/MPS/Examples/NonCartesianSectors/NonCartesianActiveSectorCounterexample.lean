@@ -24,7 +24,7 @@ Proposition `prop2to3`, lines 1740--1782. It does not supply the ambient
 simple-biCF reconstruction or the line-246 normalization convention of the
 source.
 
-This is project-derived auxiliary counterexample infrastructure, not a result
+This is an auxiliary counterexample derived in this project, not a result
 asserted by arXiv:1606.00608. The paper's lines 217--246, 1628--1665, and
 1740--1782 provide only the normal-block, simple-biCF, and per-block reduction
 context.

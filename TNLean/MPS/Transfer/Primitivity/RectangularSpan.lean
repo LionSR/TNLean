@@ -48,10 +48,10 @@ Wielandt Lemma 2(b). The finite-family construction is in
 The rectangular-span growth and stabilization results hold for arbitrary finite
 matrix families. This module restates them for matrix product tensors.
 
-## Rectangular span universality compatibility names
+## Rectangular span universality
 
 Transfer-free results are proved for arbitrary finite matrix families in the corresponding
-`Kraus` module. The three normality capstones remain specific to matrix product tensors.
+`Kraus` module. The three normality theorems are specific to matrix product tensors.
 -/
 
 section

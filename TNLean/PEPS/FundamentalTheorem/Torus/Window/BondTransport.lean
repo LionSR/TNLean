@@ -19,7 +19,7 @@ sliding-arm rectangle of `staircaseUnion_eq_horizontalRectangle`.  This file bui
 
 ## The mechanism (no `univ \ S` inversion)
 
-The transport rests on two landed facts.  The window-independence of the bond insertion
+The transport rests on two facts.  The window-independence of the bond insertion
 `bondInserted_windowIndependent`
 (`TNLean/PEPS/FundamentalTheorem/Torus/Window/BondInsertedRegion.lean`) says that two regions
 sharing the bond `g` as a boundary edge, with the inserted matrices' orientations agreeing, have

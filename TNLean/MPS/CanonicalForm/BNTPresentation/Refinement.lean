@@ -20,7 +20,7 @@ identifies this order with the original listed blocks, and its induced flattened
 permutation gives exact letterwise direct-sum and ambient-reconstruction identities.
 
 The phase classes follow arXiv:1606.00608, lines 265--301 and 1135--1146; the gauge witnesses
-follow lines 1080--1117.  Proposition 4.13, lines 1863--1921, uses these data downstream.
+follow lines 1080--1117.  Proposition 4.13, lines 1863--1921, uses these data.
 -/
 
 open MPTensor
@@ -291,7 +291,7 @@ letter, not merely positive-length MPV equalities.  The ambient rectangular map 
 coisometry orientation `U * Uᴴ = 1`.
 
 Source: arXiv:1606.00608, lines 265--301, 1080--1117, and 1135--1146.
-Proposition 4.13, lines 1863--1921, uses this refinement downstream. -/
+Proposition 4.13, lines 1863--1921, uses this refinement. -/
 structure _root_.MPTensor.CanonicalFormData.BNTRefinement (data : CanonicalFormData A) where
   /-- Equality between the chosen representative's bond dimension and this copy's dimension.
 
@@ -358,7 +358,7 @@ structure _root_.MPTensor.CanonicalFormData.BNTRefinement (data : CanonicalFormD
   /-- Exact letterwise regrouping of the displayed direct sum.
 
   Source: the listed direct sum is arXiv:1606.00608, Section II.A, lines 214--245 and
-  eq. `II_CF1`; this exact coordinate identity is formal preparation used downstream in
+  eq. `II_CF1`; this exact coordinate identity is preparation used in
   Proposition 4.13, lines 1863--1921. -/
   regroupLetterwise : ∀ i,
     toTensorFromBlocks (α := α) data.weights data.blocks i =
@@ -376,7 +376,7 @@ structure _root_.MPTensor.CanonicalFormData.BNTRefinement (data : CanonicalFormD
   /-- Exact ambient reconstruction through the regrouped direct sum and its block gauge.
 
   Source: the ambient reconstruction is arXiv:1606.00608, Section II.A, lines 214--245 and
-  eq. `II_CF1`; the grouped-coordinate form is formal preparation used downstream in
+  eq. `II_CF1`; the grouped-coordinate form is preparation used in
   Proposition 4.13, lines 1863--1921. -/
   reconstructRegrouped : ∀ i,
     A i = ambientCoisometryᴴ *
@@ -471,7 +471,7 @@ theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.regroupedTensor_eq_group
 coordinate permutation and the block-diagonal copy gauges.
 
 Source: arXiv:1606.00608, lines 265--301, 1080--1117, and 1135--1146. This is
-the structured input used downstream in Proposition 4.13, lines 1863--1921. -/
+the structured input used in Proposition 4.13, lines 1863--1921. -/
 theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.groupedRegroupLetterwise
     {data : CanonicalFormData A} (ref : data.BNTRefinement) (i : α) :
     toTensorFromBlocks (α := α) data.weights data.blocks i =
@@ -503,7 +503,7 @@ carries its original weight and a unit-phase gauge witness.  The final two ident
 exact at each physical letter.
 
 Source: arXiv:1606.00608, lines 265--301, 1080--1117, and 1135--1146;
-Proposition 4.13, lines 1863--1921, is the downstream application. -/
+Proposition 4.13, lines 1863--1921, is the application. -/
 theorem _root_.MPTensor.CanonicalFormData.exists_bntRefinement
     (data : CanonicalFormData A) :
     Nonempty data.BNTRefinement := by
@@ -596,7 +596,7 @@ theorem _root_.MPTensor.CanonicalFormData.exists_bntRefinement
 /-- Choose the structured BNT refinement canonically supplied by `exists_bntRefinement`.
 
 Source: arXiv:1606.00608, lines 265--301, 1080--1117, and 1135--1146;
-Proposition 4.13, lines 1863--1921, is the downstream application. -/
+Proposition 4.13, lines 1863--1921, is the application. -/
 noncomputable def _root_.MPTensor.CanonicalFormData.bntRefinement
     (data : CanonicalFormData A) :
     data.BNTRefinement :=

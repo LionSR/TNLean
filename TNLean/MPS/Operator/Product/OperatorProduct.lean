@@ -39,7 +39,7 @@ periodic operator, so that a word-trace identity between two tensors at
 every positive length determines an operator identity between the two
 periodic operator families. This is the tool behind fusion identities such
 as `U_g U_h = λ(g,h)^L U_{gh}` for a periodic operator family indexed by a
-group, and is general MPO/MPS infrastructure with no reference to any
+group, and it does not refer to any
 particular example.
 
 ## Main definitions

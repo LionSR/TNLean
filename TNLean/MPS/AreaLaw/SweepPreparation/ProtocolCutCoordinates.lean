@@ -48,7 +48,7 @@ contributes the prefactor q^40; the rounded alphabet bound contributes
 (Cp+1)^χ. The natural exponent and prefactor depend only on q,D,Cp,alpha and χ,
 not on the length or the vector. No division by log q is used.
 
-These are auxiliary consumers of rank bounds. No circuit, compression output,
+These are consequences of rank bounds. No circuit, compression output,
 physical family, approximation error or complete Theorem B is constructed.
 
 Source: the one-dimensional note, Part II, proof of Theorem B,

@@ -127,7 +127,7 @@ theorem isGInjective_quantumDoubleKTensor :
 
 variable (G) in
 /-- The clockwise `K`-tensor with its four-spin physical alphabet enumerated by
-`Fin |G⁴|`, ready for the generic torus PEPS parent-Hamiltonian API. -/
+`Fin |G⁴|`, as in the parent Hamiltonian of a general torus PEPS. -/
 noncomputable def quantumDoubleKSiteTensor (p q r s : G)
     (i : Fin (Fintype.card (G × G × G × G))) : ℂ :=
   quantumDoubleKTensor G p q r s ((Fintype.equivFin (G × G × G × G)).symm i)
@@ -248,7 +248,7 @@ noncomputable def quantumDoubleKConfigEquiv (G : Type*) [Fintype G] (width heigh
     (Fintype.equivFin (G × G × G × G))
 
 /-- The explicit three-family quantum-double Hamiltonian written in the
-enumerated `Fin |G⁴|` physical coordinates used by the generic PEPS parent API. -/
+enumerated `Fin |G⁴|` physical coordinates of the general PEPS parent Hamiltonian. -/
 noncomputable def quantumDoubleKHamiltonianFin (G : Type*) [Group G] [Fintype G] [DecidableEq G]
     (width height : ℕ) [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)] :
     Matrix (TorusVertex width height → Fin (Fintype.card (G × G × G × G)))

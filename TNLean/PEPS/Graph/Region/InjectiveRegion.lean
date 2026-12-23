@@ -317,7 +317,7 @@ theorem regionUnionPart_biUnion_zero_one_two [Fintype V] (A B : Finset V) :
   simpa [Finset.biUnion_insert, Finset.singleton_biUnion, Finset.union_assoc] using
     regionUnionPart_zero_union_one_union_two A B
 
-/-- Convenience form of `Finset.singleton_biUnion` for the outside indexed
+/-- Form of `Finset.singleton_biUnion` for the outside indexed
 region. -/
 theorem regionUnionPart_biUnion_three [Fintype V] (A B : Finset V) :
     ({3} : Finset (Fin 4)).biUnion (regionUnionPart A B) =

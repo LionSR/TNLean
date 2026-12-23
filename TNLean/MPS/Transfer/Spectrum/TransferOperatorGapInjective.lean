@@ -10,9 +10,9 @@ import QICLean.Kraus.Transfer
 /-!
 # Injective transfer-gap corollaries
 
-The injective transfer-gap and MPV-overlap APIs are direct specializations of
-the corresponding irreducible-tensor theorems.  This file is deliberately a
-leaf downstream of `TransferOperatorGapNT`, avoiding a cycle between the basic
+The injective transfer-gap and MPV-overlap theorems are direct specializations of
+the corresponding irreducible-tensor theorems.  This file
+imports `TransferOperatorGapNT`, which avoids a cycle between the basic
 square/rectangular spectral bounds and the irreducible theory.
 
 ## Cross-correlation decay and block separation

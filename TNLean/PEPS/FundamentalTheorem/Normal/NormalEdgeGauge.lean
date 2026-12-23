@@ -28,7 +28,7 @@ The wrapped two-block tensors and their injectivity are the region-level input t
 the abstract two-injective comparison
 (`two_injective_tensor_insertion_comparison`,
 `one_vertex_complement_comparison`) that the injective Fundamental Theorem uses
-unchanged. These wrappers use the full boundary of a single region. A later
+unchanged. These tensors use the full boundary of a single region. A later
 two-region comparison must either compare a region with its complement, or choose
 the shared interface as the common boundary and keep the other boundary legs as
 external indices.

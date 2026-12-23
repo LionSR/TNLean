@@ -67,7 +67,7 @@ $U_{\alpha,\beta}^\dagger U_{\alpha,\beta}=1$ excludes a common zero corner of
 the product tensor. The unrestricted source statement instead requires a
 coisometry onto the active sectors and exact reconstruction. This distinction
 is documented in
-`docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`. The source-facing
+`docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`. The
 Appendix C.4 construction is tracked there and in
 `docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`.
 

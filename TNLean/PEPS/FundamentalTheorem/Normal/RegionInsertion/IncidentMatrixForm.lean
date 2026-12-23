@@ -110,8 +110,8 @@ variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
 The region transfer matrix is the read-off of the virtual pullback `W`. When `W`
 is already of incident-matrix form on the boundary leg, the read-off inverts it
-and `hform` is the round-trip identity. This is the unconditional reduction the
-region resonate step feeds into. -/
+and `hform` is the round-trip identity. This is the unconditional reduction used
+in the region resonate step. -/
 
 /-- **The matrix-structure hypothesis `hform` from incident-matrix form.** If the
 virtual pullback `W := localVirtualOpOfPhysicalOpAt B hvB (regionInsertionOp A R f

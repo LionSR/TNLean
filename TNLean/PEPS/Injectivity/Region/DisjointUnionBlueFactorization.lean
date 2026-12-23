@@ -11,7 +11,7 @@ import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 
 This file continues `TNLean.PEPS.Injectivity.Region.DisjointUnionSetup` with the
 blue-side fiber-collapse factorization over a bare `ThreeBlockGeometry`: the pointwise
-capstone
+identity
 `regionInteriorBondProd_smul_regionBlockedWeight_complPhysical_blue`, which the
 two-step inverse application of Lemma `injective_union` (arXiv:1804.04964, Section 3,
 lines 1324--1400 of `Papers/1804.04964/paper_normal.tex`) applies for each host boundary

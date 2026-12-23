@@ -130,8 +130,8 @@ A five-edge tree path and two cooriented chords determine the elementary
 six-site move. The vacancy condition is imposed on the actual loop transport;
 the original assignment supplies its own gauge and residuals. This auxiliary
 finite-graph calculation underlies SCP10, arXiv:1001.3807, Theorem 6.16,
-lines 2271–2305. Native geometry and all original-spin operations remain
-separate consumers. No state, Gram or supplied gauge equality is assumed.
+lines 2271–2305. Native geometry and all original-spin operations are
+treated separately. No state, Gram or supplied gauge equality is assumed.
 -/
 
 noncomputable section

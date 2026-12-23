@@ -23,7 +23,7 @@ The source decomposes the vertex set into four pairwise-disjoint blocks
 family `c` annihilating the blocked weights of `A ∪ B` is stripped of `A` by
 its left inverse (the host weight, read as a function of the `A` physical leg,
 factors through the `A`-block map; the blocks `A` and `B \ A` form a disjoint
-two-block split of the host, so this is the landed three-block blue strip with
+two-block split of the host, so this is the three-block blue strip with
 `blue := A`, `complement := B \ A`). The residual is a coupling through the
 `B \ A` block. Re-inserting the overlap `A ∩ B` rebuilds the `B`-block weight,
 and the left inverse for `B` then forces the host residual coefficients to
@@ -178,7 +178,7 @@ theorem overlapRightGeometry_univ_sdiff_red (R₁ R₂ : Finset V) :
 /-! ### The two strips of the source two-step
 
 The source proof inverts the two injective regions in sequence. With the two
-overlap geometries this is two applications of the landed blue strip
+overlap geometries this is two applications of the blue strip
 (`ThreeBlockGeometry.complCoeff_combination_eq_zero`), one for each region:
 stripping `R₁` leaves the residual coupling through `R₂ \ R₁`, and stripping
 `R₂` leaves the residual coupling through `R₁ \ R₂`. -/

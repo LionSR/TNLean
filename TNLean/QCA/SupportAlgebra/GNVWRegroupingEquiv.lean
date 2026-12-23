@@ -383,7 +383,7 @@ noncomputable def rangeLocalMatrixEquiv
       Matrix (Fin (∏ y ∈ Λ, d y)) (Fin (∏ y ∈ Λ, d y)) ℂ :=
   ((StarAlgEquiv.ofInjective _
       (quasiLocalObservable_injective (fun y : ℤ ↦ Fin (d y)) Λ)).symm.trans
-    CStarMatrix.ofMatrixStarAlgEquiv.symm).trans (Matrix.matrixReindexStarAlgEquiv
+    CStarMatrix.ofMatrixStarAlgEquiv.symm).trans (Matrix.reindexStarAlgEquiv ℂ ℂ
       ((Fintype.equivFin (Config d Λ)).trans (finCongr (card_config d Λ))))
 
 lemma evenSupport_le_leftPair (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (x : ℤ) :

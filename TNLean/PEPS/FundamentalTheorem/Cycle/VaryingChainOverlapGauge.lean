@@ -9,7 +9,7 @@ import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapWindow
 import TNLean.PEPS.Injectivity.Region.CycleMPSChainArc
 
 /-!
-# Varying-dimension window transport, bond-dimension equality, and gauge capstone at `n ≥ 2L + 1`
+# Varying-dimension window transport, bond-dimension equality, and gauge equivalence at `n ≥ 2L + 1`
 
 Completes the varying-dimension site-dependent overlapping-window route of arXiv:1804.04964,
 Section `normal_alt` (Lemma 5 and Theorem `thm:1d_normal_alt`, lines 1915--2295 of

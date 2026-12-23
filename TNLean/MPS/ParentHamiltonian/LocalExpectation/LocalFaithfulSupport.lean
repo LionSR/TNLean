@@ -178,7 +178,7 @@ length zero are included.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.1)--(3.2b) and
 lines 1724--1738, where faithful generating data identify the local supports.
-See the module docstring for the supplied-generator scope and the end-to-end
+See the module docstring for the supplied-generator scope and the
 derivation from raw GVBS boundary limits in `GVBSMinimalGenerators`.
 
 ### Finite restrictions of faithful MPS states

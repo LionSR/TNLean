@@ -15,7 +15,7 @@ The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 *open-boundary* level: the consecutive-window open-boundary equalities of Step 1 chain across
 the staircase patch `P` into one comparison of the two end windows (Step 2), and the shared
 injective completed corner cancels to leave the equality on the staircase end pair `S` (Step 3).
-This file assembles those two steps from the landed engines, producing the hcompl-free
+This file assembles those two steps from the results above, producing the hcompl-free
 end-pair equality `staircasePair_insert_eq_open`, never inverting the non-injective torus
 complement `univ \ S` (the obstruction recorded in
 `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 3).

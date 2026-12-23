@@ -723,8 +723,7 @@ theorem quantumDoubleKLatticeBondAverage_mulVec_eq_self_iff (e : E)
     (ψ : QuantumDoubleKLatticeConfig width height G → ℂ) :
     quantumDoubleKLatticeBondAverage e *ᵥ ψ = ψ ↔
       ∀ u x, ψ (quantumDoubleKLatticeBondPermutation e u x) = ψ x := by
-  let _ : Invertible (Fintype.card G : ℂ) :=
-    invertibleOfNonzero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+  let := Representation.invertibleFintypeCardComplex (G := G)
   let ρ := (Matrix.permMatrixHom (R := ℂ)).comp
     (quantumDoubleKLatticeBondPermutation (width := width) (height := height) (G := G) e)
   let σ : Representation ℂ G (QuantumDoubleKLatticeConfig width height G → ℂ) :=

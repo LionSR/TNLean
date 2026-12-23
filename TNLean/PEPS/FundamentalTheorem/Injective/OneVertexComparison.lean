@@ -165,7 +165,7 @@ shared-bond sums of `twoBlockInsertedCoeff` rewritten over the local virtual
 configuration `Fintype` instance.
 
 `twoBlockInsertedCoeff` sums over `SharedBondConfig` using `Pi.instFintype`;
-this lemma transports both sums to `LocalVirtualConfig A v` so the downstream
+this lemma transports both sums to `LocalVirtualConfig A v` so that the
 fiberwise collapse over the global virtual configuration is instance-aligned. -/
 theorem twoBlockInsertedCoeff_vertex_complement (A : Tensor G d) (v : V)
     (ie : IncidentEdge G v) (M : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)

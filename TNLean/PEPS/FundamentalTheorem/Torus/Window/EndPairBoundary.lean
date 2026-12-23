@@ -18,7 +18,7 @@ The extraction rests on the
 only interior bond of the end pair `S = W_0 ⊔ W_{L+K-1}`, with every other open leg of each
 window crossing the boundary of `S`.
 
-The landed single-crossing lemmas of
+The single-crossing lemmas of
 `TNLean/PEPS/FundamentalTheorem/Torus/Window/EndPairCrossing.lean` supply one direction: a boundary
 edge of an end window other than `e` is a boundary edge of `S`
 (`isRegionBoundaryEdge_endPair_of_leftWindow`, `isRegionBoundaryEdge_endPair_of_rightWindow`). This
@@ -69,7 +69,7 @@ edge a boundary edge of that window. -/
 A boundary edge `f` of the staircase end pair `S = W_0 ⊔ W_{L+K-1}` is a boundary edge of the
 left end window or of the right end window: the in-region endpoint of `f` lies in `S`, hence in
 one of the two windows, while the out-of-region endpoint lies outside all of `S`, hence outside
-that window.  This is the converse of the landed
+that window.  This is the converse of the
 `isRegionBoundaryEdge_endPair_of_leftWindow` / `...rightWindow`.
 
 Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
@@ -123,7 +123,7 @@ windows' external legs, with `e` the single interior bond. -/
 An edge `f` is a boundary edge of the staircase end pair `S = W_0 ⊔ W_{L+K-1}` if and only if it
 is a boundary edge of one of the two end windows and differs from the reference edge `e`.  The
 forward direction is `isRegionBoundaryEdge_window_of_endPair` together with
-`ne_referenceEdge_of_isRegionBoundaryEdge_endPair`; the backward direction is the landed
+`ne_referenceEdge_of_isRegionBoundaryEdge_endPair`; the backward direction is the
 `isRegionBoundaryEdge_endPair_of_leftWindow` / `...rightWindow`.  This exhibits `∂S` as the
 disjoint union of the external legs of the two windows, with `e` the single interior bond summed
 over in the end-pair contraction — the geometric peeling that turns the end-pair `RegionInsert`

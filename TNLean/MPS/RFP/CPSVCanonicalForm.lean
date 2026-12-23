@@ -25,7 +25,7 @@ square-root correction to the source display: the decomposition uses
 
 ## Blocks of a literal CPSV renormalization fixed point
 
-This file proves the first source-facing part of arXiv:1606.00608, Corollary 3.12
+This file proves the first part of arXiv:1606.00608, Corollary 3.12
 (lines 583--590), using the observation in its proof at line 1303 that every
 normal-tensor block of a renormalization fixed point is itself a
 renormalization fixed point.

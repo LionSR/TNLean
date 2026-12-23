@@ -233,7 +233,7 @@ theorem mem_staircaseWindow {L K j : ℕ} (hxw : 2 * L ≤ width) (hyh : 2 * K �
 
 /-! ### The subset nesting `W_j ⊆ U_j ⊆ P`
 
-The nesting consumed by the patch chaining.  Each window sits in its consecutive
+The nesting used by the patch chaining.  Each window sits in its consecutive
 union (definitionally), and every window — hence every union — sits in the
 staircase patch `P`. -/
 

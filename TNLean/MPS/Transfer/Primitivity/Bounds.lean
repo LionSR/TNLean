@@ -67,7 +67,7 @@ Within TNLean these results are standalone Wielandt inequality statements:
 the canonical-form, fundamental-theorem, and BNT development does not import
 them directly.
 
-This file is the preferred entry point for the currently formalized Theorem 1
+This file contains the formalized Theorem 1
 bounds. The positive-definite primitive-to-normal theorem lives in
 `TNLean.MPS.Transfer.Primitivity.Definitions`; it is not the
 Theorem 1 bound itself.

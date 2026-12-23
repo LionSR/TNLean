@@ -14,7 +14,7 @@ The protocol of Proposition 7.1 of the polynomial-PEPS manuscript has three part
 (`06-geometry.tex`, lines 572–681): the private initialization of the copies of `Ω` at their
 holders, the changes of the schedule, each a bounded change of the sheets, and the final
 regrouping of the main sheet into the physical registers. This file assembles these three parts
-into a `DyadicProtocol` and proves the bounds `DyadicProtocol.IsDistributionProtocol` consumed by
+into a `DyadicProtocol` and proves the bounds `DyadicProtocol.IsDistributionProtocol` used by
 §8, from the following data on the parties of the hierarchy:
 
 * a list of encoded frames `st t` at every stage, the initial frames raw and each held by one

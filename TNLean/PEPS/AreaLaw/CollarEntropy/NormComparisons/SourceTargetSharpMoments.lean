@@ -21,7 +21,7 @@ factor-six upper conditions follow from these same bounds.
 The truncation, target-budget and status-budget constants precede the scanner
 exponents and every physical instance. The threshold can depend on the fixed
 exponent margin. The physical witness is selected before the weight and before
-any label sequence, so both sharp consumers may use the same supplied sequence.
+any label sequence, so both sharp comparisons may use the same supplied sequence.
 No sharp comparison, selected-charge defect estimate or absorption is asserted.
 
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,

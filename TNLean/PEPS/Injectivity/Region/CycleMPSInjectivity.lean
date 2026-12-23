@@ -18,7 +18,7 @@ language of the development's MPS chapters (`Kraus.IsNBlkInjective`): the
 word products of length `L` span the full matrix algebra.  This file proves
 that `L`-block injectivity of the matrix tensor gives blocked-region linear
 independence of its cycle tensor on every arc of `L` consecutive sites
-(`regionBlockedTensorInjective_cycleTensorOfMPS`), the hypothesis consumed by
+(`regionBlockedTensorInjective_cycleTensorOfMPS`), the hypothesis used by
 the graph-level corollary `fundamentalTheorem_normalMPS_cycle`.
 
 The proof identifies the blocked tensor of an arc with the matrix products of

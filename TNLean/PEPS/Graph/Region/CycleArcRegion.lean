@@ -18,7 +18,7 @@ gives an injective tensor.  The closed chain is the cycle graph on `Fin n`
 `len` consecutive vertices starting at `s` are the vertices `w` whose cyclic
 distance from `s` is less than `len`.
 
-This file records the arc geometry consumed by the cycle blocking
+This file records the arc geometry used by the cycle blocking
 construction: membership, arcs described from their last site, complements of
 arcs, the decomposition of a longer arc into a union of length-`L` arcs,
 disjointness of two adjacent arcs, the unique nearest-neighbour pair joining

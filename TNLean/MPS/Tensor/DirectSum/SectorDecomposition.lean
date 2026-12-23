@@ -11,7 +11,7 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
-# Shared sector decomposition infrastructure
+# Sector decompositions
 
 This file collects the multiplicity layer that both the canonical-form
 construction and the equal-case fundamental theorem use:
@@ -55,8 +55,8 @@ weight `μ_{j,q}` attached to the `q`-th copy.
 **Local fix (nonzero coefficients):** `weight_ne_zero` requires every listed
 sector weight to be nonzero. This is TNLean's retained-block convention:
 zero-weight summands are omitted from `SectorWeightData` and hence from
-`SectorDecomposition`, rather than retained as listed sectors. This shared
-infrastructure is not itself a definition from CPSV16. The convention is
+`SectorDecomposition`, rather than retained as listed sectors. This structure
+is not itself a definition from CPSV16. The convention is
 recorded in the canonical QICLean note:
 https://sirui-lu.com/QICLean/paper-gaps/cpsv16_bnt_uniqueness_zero_coefficient.pdf.
 -/
@@ -845,10 +845,8 @@ sector MPV families. In comparison theorems for two sector decompositions, it
 lets equality of total MPVs determine the scalar coefficients after the basis
 blocks have been matched, even when the two decompositions use different bases.
 
-This definition lives in the shared infrastructure layer so that
-canonical-form modules (e.g. `TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData`)
-can certify the predicate without importing the FT-side coefficient comparison
-theorems that historically hosted it. -/
+It is stated here so that the canonical-form modules can prove it without
+importing the coefficient comparison theorems of the fundamental theorem. -/
 def HasBNTSectorData [Fintype α] (P : SectorDecomposition α) : Prop :=
   ∃ N0 : ℕ, ∀ N > N0,
     LinearIndependent ℂ (fun j : Fin P.basisCount =>

@@ -726,7 +726,7 @@ def HasChiTracePowerForm {I : Type*}
     (c : ℕ → I → I → I → ℂ) (χ : DiagonalChiFamily I) : Prop :=
   ∀ L : ℕ, ∀ α β γ : I, c L α β γ = χ.tracePowerCoeff α β γ L
 
-/-- Convenience reformulation: under trace-power compatibility, the
+/-- Under trace-power compatibility, the
 structure coefficient at size `L` equals the trace of the `L`-th matrix power of
 the corresponding `χ`. -/
 theorem HasChiTracePowerForm.eq_trace_matrix_pow {I : Type*}

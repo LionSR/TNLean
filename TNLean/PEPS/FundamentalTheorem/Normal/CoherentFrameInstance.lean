@@ -768,7 +768,7 @@ the canonical per-super-edge enumerations `coherentBondModel`.  Each factoring f
 is the corresponding standalone lemma: the leg identification reads each boundary
 edge through the bond model on its incident super-edge.
 
-This is the frame consumed by the per-edge gauge interface
+This is the frame used by the per-edge gauge interface
 `exists_regionEdgeGauge_of_coherentFrames`.  No single-vertex injectivity of the
 original tensor is used: the only injectivity inputs are the three blocked-region
 injectivities `hRed`, `hBlue`, `hCompl`.

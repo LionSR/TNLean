@@ -169,8 +169,7 @@ theorem IsGInjective.regularBoundaryGram_eq_support_compression (n : ℕ)
         regularBoundarySupportedGram n T *
           (LinearMap.toMatrix' (regularBoundarySupportEmbedding (G := G) n)).conjTranspose := by
   classical
-  let : Invertible (Fintype.card G : ℂ) :=
-    invertibleOfNonzero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+  let := Representation.invertibleFintypeCardComplex (G := G)
   have hTP : LinearMap.toMatrix' T * regularBoundaryProjector (G := G) (n + 1) =
       LinearMap.toMatrix' T := by
     rw [regularBoundaryProjector, ← LinearMap.toMatrix'_comp]

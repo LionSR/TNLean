@@ -27,7 +27,7 @@ thermodynamic limit of the mutual information.
   operator-Schmidt decomposition at a contiguous cut and its rank bound.
 * `MPOTensor.mutualInfoChain_le_two_log_bondDim`: the sharp finite-chain bound
   in the operator bond dimension.
-* `MPOTensor.IsMPDO.mutualInfoChain_le_four_log_bondDim`: the source-facing
+* `MPOTensor.IsMPDO.mutualInfoChain_le_four_log_bondDim`: the
   coefficient appearing in arXiv:1606.00608, Proposition 4.5.
 
 ## References

@@ -11,7 +11,7 @@ import TNLean.MPS.Transfer.Scaling
 import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
 import TNLean.MPS.CanonicalForm.BNT.Construction
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-import TNLean.MPS.Transfer.Irreducible.BlockingInfrastructure
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.MPS.Tensor.Physical.BlockingTransfer
 import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint

@@ -18,7 +18,7 @@ coarse configuration are read off the bond models
 (`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame`). This file collapses that
 triple sum to a constant times the original closed-state coefficient.
 
-The route mirrors the landed two-block collapse
+The route mirrors the two-block collapse
 `TNLean.PEPS.stateCoeff_eq_regionComplement`: a coarse virtual configuration `η`
 together with the three constrained inner sums of the blocked-region weights is
 reindexed by a triple of global virtual configurations of the original tensor

@@ -25,8 +25,8 @@ reference datum `TNLean.PEPS.isCrossingEdge_torusVerticalRectangleBlockingDatum`
   is the distinguished edge itself (`isCrossingEdge_horizontalStaircase`).
 
 The single-crossing geometry of the end pair is the reason the bond operator
-extracted by the window chain lives on one edge; it is consumed by the same
-single-boundary-edge comparison machinery as the landed three-block route.
+extracted by the window chain lives on one edge; it is used by the same
+single-boundary-edge comparison machinery as the three-block route.
 
 ## References
 

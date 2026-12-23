@@ -1182,11 +1182,11 @@ For the matrix product operator symmetries of arXiv:2203.12563:
 - `glm23_mpo_symmetric_mps_scope.tex` (scope restriction, open) records the
   formal scope of MPO-symmetric MPS phases: arbitrary-boundary reconstruction,
   multiplicity `F`/`L` matrices, joint gauge-equivalence upgrades of the
-  injective phase theorem (`InjectivePhaseCapstone.lean`), multi-block
+  injective phase theorem (`InjectivePhaseClassification.lean`), multi-block
   differentiable necessity (`ActionLMatrixGaugeEquiv.lean`), joint block
   slice-adjoint duality (`JointBlockSliceAdjoint.lean`), the scoped
   block-injective phase classification theorem
-  (`BlockInjectivePhaseCapstone.lean`), general fusion-category pointwise
+  (`BlockInjectivePhaseClassification.lean`), general fusion-category pointwise
   exact-MPS phase invariance (`FusionPointwise*.lean`), and explicit local
   Ocneanu rigidity of the single-block coupled pentagon locus for every
   `m ≤ 1` left-cancellative fusion action (including all finite-group,

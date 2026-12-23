@@ -553,7 +553,7 @@ private noncomputable def localAlgebraMatrixEquiv (X : ℤ → Type*) [∀ y, Fi
       Matrix (Fin (Fintype.card (ManyBody.RegionConfig X Λ)))
         (Fin (Fintype.card (ManyBody.RegionConfig X Λ))) ℂ :=
   CStarMatrix.ofMatrixStarAlgEquiv.symm.trans
-    (Matrix.matrixReindexStarAlgEquiv (Fintype.equivFin (ManyBody.RegionConfig X Λ)))
+    (Matrix.reindexStarAlgEquiv ℂ ℂ (Fintype.equivFin (ManyBody.RegionConfig X Λ)))
 
 /-- Star-algebra equivalence identifying a finite-region matrix star-subalgebra with its embedded
 image in `QuasiLocalAlgebra X`. -/

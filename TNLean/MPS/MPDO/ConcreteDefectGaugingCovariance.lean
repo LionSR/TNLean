@@ -722,7 +722,7 @@ theorem one_le_finrank_gaugeInvariantSubspace_of_originalMPS_ne_zero {N : ℕ} (
   rw [gaugedVector_apply, hlab, hmat, S.matterDefectState_const_one N m] at hval
   exact hm hval
 
-/-- **End-to-end state-level gauging theorem** (arXiv:2502.20257, Lemma `lemma:modif` and
+/-- **State-level gauging theorem** (arXiv:2502.20257, Lemma `lemma:modif` and
 lines 4327--4335): every locally orthogonal FBC25 defect system admits a family of unitary
 modified fusion operators `R` satisfying `eq:withoutL`, and for every such family the modified
 Gauss operators and projectors at every window `(j, j + 1)` fix the periodic vector of the gauged

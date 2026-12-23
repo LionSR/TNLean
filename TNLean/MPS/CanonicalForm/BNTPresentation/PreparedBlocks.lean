@@ -12,9 +12,9 @@ import TNLean.MPS.Tensor.DirectSum.BlockGauge
 import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 
 /-!
-# Prepared-block SectorBNT constructor
+# Bases of normal tensors from prepared blocks
 
-The suppliers in this file take a finite family of **already prepared**
+The theorems in this file take a finite family of **already prepared**
 TP / primitive / irreducible blocks, at least one of them, with nonzero weights,
 and produce a `SectorDecomposition` `P` together with a proof that
 
@@ -118,7 +118,7 @@ lemma norm_choose_MPVBlockPhaseEquiv_eq_one
 The phase quotient in `CanonicalForm.PhaseClassSectorData` is deliberately
 allowed to group blocks of differing bond dimensions: `MPVBlockPhaseEquiv` only
 records proportional MPVs, not equality of bond dimensions.  For the prepared
-blocks used by the BNT supplier, the rectangular overlap gap forces equality of
+blocks used here, the rectangular overlap gap forces equality of
 bond dimensions inside each phase class.
 -/
 
@@ -441,15 +441,15 @@ theorem exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks_and_tot
   · exact collapsedBntSectorDecomp_totalDim_eq_sum_dim_of_tp_primitive_irr
       μ blocks hDim hTP hPrim hIrr hμne
 
-/-! ### Arbitrary-input prepared-block supplier
+/-! ### Prepared blocks of an arbitrary tensor
 
-This is the arbitrary-input layer of the SectorBNT supplier path.  Starting
+Starting
 from any MPS tensor `A`, after a single positive blocking length `p` we
 produce a finite family of prepared blocks that are simultaneously
 left-canonical, primitive, irreducible, and one-site injective, with nonzero
 weights, and matching the blocked input in positive-length MPVs.
 
-The prepared-block supplier
+The theorem
 `exists_isLeftCanonicalBNTPresentation_of_tp_primitive_irr_blocks` turns a nonempty such
 family into an `IsLeftCanonicalBNTPresentation` presentation.
 
@@ -459,7 +459,7 @@ after-blocking canonical-form existence, and lines 271-279 for the BNT
 definition and prop:char-BNT statement.
 -/
 
-/-- **Arbitrary-input prepared-block supplier (positive-length).**
+/-- **Prepared blocks of an arbitrary tensor, at positive lengths.**
 
 Given an arbitrary MPS tensor `A` of bond dimension `D`, there is a single
 positive blocking length `p` and a finite family of prepared blocks

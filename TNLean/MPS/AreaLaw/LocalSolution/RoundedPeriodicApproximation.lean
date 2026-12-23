@@ -86,7 +86,7 @@ theorem exists_unit_mem_roundedPeriodicProjection {M ℓ d : ℕ} (hℓ : 0 < �
   push_cast at hresj
   nlinarith [mul_nonneg (mul_nonneg hℓr.le hJ.le) (Real.exp_pos (-r)).le]
 
-/-- The source-facing physical count uses the small error between the full Gaussian-filtered
+/-- The physical count uses the small error between the full Gaussian-filtered
 terms and their truncated approximations; the unfiltered physical terms need not be close.
 Hastings, arXiv:cond-mat/0508554v3, Section II, lines 609–730. -/
 theorem card_le_two_mul_re_trace_of_roundedPeriodicProjection {M ℓ d : ℕ} (hℓ : 0 < ℓ)

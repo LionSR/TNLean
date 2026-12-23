@@ -10,9 +10,9 @@ import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 /-!
 # Shitov's quadratic quantum Wielandt bounds for MPS tensors
 
-This file bridges QICLean's formalization of Shitov's quadratic quantum Wielandt theorem
-(`QICLean.Kraus.Wielandt.Inequality.Shitov`) into the MPS tensor primitivity, block-injectivity,
-and index API.
+This file applies QICLean's formalization of Shitov's quadratic quantum Wielandt theorem
+(`QICLean.Kraus.Wielandt.Inequality.Shitov`) to the primitivity, block injectivity and
+indices of MPS tensors.
 
 For any normal matrix product tensor `A : MPTensor α (Fin D)` (with no normalization assumed),
 QICLean's `Kraus.wordSpan_eq_top_of_isNormal_of_shitov_bound` proves `Kraus.wordSpan A k = ⊤`

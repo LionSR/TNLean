@@ -181,9 +181,9 @@ private theorem reindex_directSumDiagonalEmbedding_list_prod
         exact (Matrix.reindexLinearEquiv_mul ℂ ℂ e e e _ _).symm]
       rw [ih]
 
-/-- Full-matrix density-block argument underlying the public direct-sum
+/-- Full-matrix density-block argument underlying the direct-sum
 theorem below.  This is the dimension implication of Wolf, Theorem 6.14 and
-Equation (6.63); see the public wrapper for the source and scope discussion. -/
+Equation (6.63); see that theorem for the source and scope discussion. -/
 private theorem matrixFixedPointProductSpan_finrank_le_of_densityBlocks
     {N : ℕ} {F : Matrix (Fin N) (Fin N) ℂ →ₗ[ℂ]
       Matrix (Fin N) (Fin N) ℂ}

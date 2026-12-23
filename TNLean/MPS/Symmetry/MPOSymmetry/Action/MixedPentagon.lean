@@ -38,7 +38,7 @@ ordinary fourfold coherence gives the coupled pentagon of the actual maps.
 No mixed-pentagon, module-category, unit, or duality field is assumed.
 
 The constructor hypotheses in this intermediate module concern the exact
-auxiliary family at a suitable physical blocking. The source wrapper derives
+auxiliary family at a suitable physical blocking. The theorem for the source's hypotheses derives
 that family from the original separated injective operator and state blocks.
 
 **Local fix (multiplicity indices):** The fusion entry has row `(d,eta,chi)`

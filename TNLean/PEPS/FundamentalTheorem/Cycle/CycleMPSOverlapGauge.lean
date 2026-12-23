@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapCapstone
+import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapGauge
 import TNLean.PEPS.Graph.Region.CycleArcRegion
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
 import TNLean.PEPS.Tensor.Cycle.CycleMPSWordTransport
@@ -33,8 +33,8 @@ the single gauge, and `gaugeFamily_bond_proportional` for the per-bond
 family, whose bondwise constants the named corollary
 `fundamentalTheorem_normalMPS_gauge_unique` merges into one.
 
-The route specializes the site-dependent closed-chain capstone
-(`TNLean/PEPS/FundamentalTheorem/Cycle/VaryingChainOverlapCapstone.lean`) to a constant
+The route specializes the site-dependent closed-chain theorem
+(`TNLean/PEPS/FundamentalTheorem/Cycle/VaryingChainOverlapGauge.lean`) to a constant
 (translation-invariant) family: placing the same tensor at every site of the site-dependent
 Lemma 5 apparatus yields the per-bond gauge equivalence; the word-product
 form of the arc-product conjugation supplies the single-gauge form through
@@ -496,7 +496,7 @@ theorem exists_conjugation_of_mpv_eq {n L d D : ℕ}
         rw [hB', MPSChainTensor.arcEval_const]
       _ = MPSChainTensor.coeff B' σ := by
         rw [MPSChainTensor.coeff_eq_trace_arcEval]
-  -- Apply the site-dependent capstone.
+  -- Apply the site-dependent theorem.
   obtain ⟨Z, hZ⟩ := TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_overlap
     hL hn hD A' B' hAwin hBwin hsame
   -- The gauge family Z gives arc-product conjugation.
@@ -705,7 +705,7 @@ size `n`, are related by one invertible matrix `Z` and a constant `λ` with
 
 This strengthens `fundamentalTheorem_normalMPS_translationInvariant` from
 `n ≥ 3L` to the source's `n ≥ 2L + 1` by specializing the site-dependent
-overlapping-window capstone to a constant chain: the per-bond gauge
+overlapping-window theorem to a constant chain: the per-bond gauge
 equivalence supplies conjugated word products at length `n`, and the
 rigidity of word products at one length
 (`MPSTensor.proportional_of_evalWord_eq`) turns the conjugation into the
@@ -723,7 +723,7 @@ theorem fundamentalTheorem_normalMPS_translationInvariant_of_overlap
     ∃ (Z : GL (Fin D) ℂ) (lam : ℂ), lam ^ n = 1 ∧
       ∀ i : Fin d, B i = lam • ((Z⁻¹ : GL (Fin D) ℂ) * A i * (Z : GL (Fin D) ℂ)) := by
   have : NeZero n := ⟨by omega⟩
-  -- The conjugation at length `n` from the site-dependent chain capstone.
+  -- The conjugation at length `n` from the site-dependent chain theorem.
   obtain ⟨P, hP⟩ := MPSTensor.exists_conjugation_of_mpv_eq hL hn hD A B hA hB hAB
   -- Absorb the gauge: the conjugated `B` has equal word products with `A`.
   set Q : GL (Fin D) ℂ := P⁻¹ with hQdef

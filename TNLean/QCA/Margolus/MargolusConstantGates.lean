@@ -146,8 +146,8 @@ theorem exists_fixed_margolus_unitary_gates :
         ω (quasiLocalTranslation α t (matrixToQuasiLocalObservable α (evenPair 0)
           (Matrix.reindex (consecutivePairConfigEquiv α 0) (consecutivePairConfigEquiv α 0) A))) =
           quasiLocalTranslation α t (constantMargolusGateRule hω V (U * A * Uᴴ)) := by
-  let E := Matrix.matrixReindexStarAlgEquiv (consecutivePairConfigEquiv α 1)
-  let F := (Matrix.matrixReindexStarAlgEquiv (consecutivePairConfigEquiv α 0)).trans
+  let E := Matrix.reindexStarAlgEquiv ℂ ℂ (consecutivePairConfigEquiv α 1)
+  let F := (Matrix.reindexStarAlgEquiv ℂ ℂ (consecutivePairConfigEquiv α 0)).trans
     (margolusInputRule hω 0)
   let G := (coherentMargolusOutputRule hω hcov).trans E.symm
   obtain ⟨U, hU, hInput⟩ :=

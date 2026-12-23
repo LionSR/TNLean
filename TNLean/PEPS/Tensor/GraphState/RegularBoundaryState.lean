@@ -36,8 +36,7 @@ namespace TNLean.PEPS
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
-noncomputable local instance : Invertible (Fintype.card G : ℂ) :=
-  invertibleOfNonzero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+attribute [local instance] Representation.invertibleFintypeCardComplex
 
 /-- Source: arXiv:1001.3807, proof of Theorem 6.9, lines 2043–2076. The normalized
 average of the simultaneous regular action projects onto invariant boundary vectors. -/

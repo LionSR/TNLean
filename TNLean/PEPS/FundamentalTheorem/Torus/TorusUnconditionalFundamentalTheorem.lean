@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
 import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusWitnessCapstone
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeWitnessFamilies
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugedWeightCovariance
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusCornerRegion
 import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking

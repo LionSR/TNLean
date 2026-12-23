@@ -20,7 +20,7 @@ The physical index is the pair alphabet \(\alpha\times\beta\); the virtual
 product index uses Mathlib's canonical `finProdFinEquiv` coordinates.  Word
 evaluation separates into the two pointwise component words.
 
-This construction is infrastructure for the sentence "The case of tensoring
+This construction is an auxiliary step for the sentence "The case of tensoring
 is trivial" in arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines
 824--845; the paper does not state it as a separate theorem.  The matrix
 product tensor notation agrees with the canonical-form block notation in
@@ -52,7 +52,7 @@ variable {α β : Type*} {D E : ℕ}
 /-- The independent tensor product of two matrix product tensors, on the pair
 physical alphabet and with `finProdFinEquiv` on the virtual indices.
 
-This is infrastructure for the tensoring clause in arXiv:1703.09188, proof of
+This is an auxiliary construction for the tensoring clause in arXiv:1703.09188, proof of
 Theorem `IndexTh` (ii), lines 824--845, rather than a separately stated result
 of that paper. -/
 def tensorProduct (A : MPTensor α (Fin D)) (B : MPTensor β (Fin E)) :
@@ -61,7 +61,7 @@ def tensorProduct (A : MPTensor α (Fin D)) (B : MPTensor β (Fin E)) :
 
 /-- Entry formula for the independent tensor product.
 
-This is the coordinate form of the tensoring infrastructure for
+This is the coordinate form of the tensor product used in
 arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--845, not a
 separately stated theorem of the paper. -/
 @[simp] theorem tensorProduct_apply (A : MPTensor α (Fin D)) (B : MPTensor β (Fin E))
@@ -76,7 +76,7 @@ Kronecker product of the evaluations of its two pointwise component words.
 
 This is the word form of the tensoring construction used in
 arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--845; it is
-infrastructure, not a separately stated theorem of the paper. -/
+not a separately stated theorem of the paper. -/
 theorem evalWord_tensorProduct (A : MPTensor α (Fin D)) (B : MPTensor β (Fin E))
     (w : List (α × β)) :
     Kraus.evalWord (tensorProduct A B) w =
@@ -106,7 +106,7 @@ then the Kronecker multiplication and adjoint identities give
   =\mathbf 1_D\otimes\mathbf 1_E=\mathbf 1_{DE}.
 \]
 
-This is project infrastructure for the tensoring clause in arXiv:1703.09188,
+This is an auxiliary step for the tensoring clause in arXiv:1703.09188,
 proof of Theorem `IndexTh` (ii), lines 824--845, not a result stated separately
 in that paper.  The retained-normal-block context is
 arXiv:1606.00608, equation `II_CF1`, lines 214--245; the two left-canonical

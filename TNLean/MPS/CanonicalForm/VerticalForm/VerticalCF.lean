@@ -592,7 +592,7 @@ records that the discarded orthogonal complement is a zero sector.
 The right-hand side keeps the multiplicities `mult α` and the diagonal
 entries `ω α k` explicit; the trace coefficients
 $m_\alpha = \operatorname{tr}\,\mu_\alpha$ of this
-decomposition are the ones consumed by the renormalization fixed-point
+decomposition are the ones used by the renormalization fixed-point
 characterization at arXiv:1606.00608, line 1956.  Every basis tensor appears
 with at least one copy: each $\mu_\alpha$ is a positive diagonal matrix of size
 `mult α`, at least one, matching arXiv:1606.00608, line 1901, where the sector

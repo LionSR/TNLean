@@ -238,7 +238,7 @@ theorem extendInsert_eq_smul_bare {R S : Finset V} (hRS : R ⊆ S)
 
 -- The corner-extended insert is whnf-expensive over the discrete-torus regions (its blue
 -- coupling unfolds the cyclic-rectangle arithmetic); marking it irreducible keeps
--- unification from unfolding it.  Its only consumer below is `extendInsert_eq_smul_bare`.
+-- unification from unfolding it.  It is used below only in `extendInsert_eq_smul_bare`.
 attribute [irreducible] extendInsert
 
 open scoped Classical in

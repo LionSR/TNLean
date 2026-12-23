@@ -23,7 +23,7 @@ normal MPS ground spaces with arbitrary fusion multiplicities `Nf a b c` and act
    there exist invertible multiplicity gauges `G n` such that
    `regaugeMultiBlockLSymbols (G n) (actionLMatrix WF (VA n) (WA n))` converges entrywise to
    `permuteMultiBlockLSymbols σ (actionLMatrix WF VA₀ WA₀)`.
-3. `exists_perm_regauged_tendsto_multiBlockActionLMatrix_of_uniform_gap`: end-to-end consequence
+3. `exists_perm_regauged_tendsto_multiBlockActionLMatrix_of_uniform_gap`: consequence
    combining bijective domain-wall limit matching, ground-space multiplicity/phase locking, and
    regauged `actionLMatrix` sequence stability for a uniformly gapped multi-block sequence.
 
@@ -600,7 +600,7 @@ theorem exists_regauged_tendsto_multiBlockActionLMatrix
     simp only [Matrix.mul_apply, Matrix.one_apply_ne (Ne.symm hq')] at h; rw [h, zero_mul]
   · intro hm; exact (hm (Finset.mem_univ _)).elim
 
-/-- **End-to-end multi-block `actionLMatrix` sequence stability under a uniform spectral gap:**
+/-- **Multi-block `actionLMatrix` sequence stability under a uniform spectral gap:**
 combines bijective domain-wall limit matching, ground-space multiplicity and phase locking, and
 multi-block regauged sequence convergence for a uniformly gapped convergent sequence of multi-block
 ground spaces. -/
