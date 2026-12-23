@@ -481,27 +481,6 @@ the phase classes of a single family.
     linear independence.
 \end{proof}
 
-\begin{lemma}[Common exact quantum-Wielandt length for BNT representatives]
-    \label{thm:bnt_representatives_exact_total_dimension_pow_four}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.basis_isNBlkInjective_totalDim_pow_four}
-    \leanok
-    \uses{def:sector_bnt_cf,thm:sector_basis_dimension_le_total_dimension,cor:sector_bnt_cf_basis_normal,thm:exact_pow_four_block_injectivity_normal_left_canonical,thm:wordspan_blk_inj_succ}
-    Let $P$ be a BNT canonical form of total bond dimension $D$, with
-    representatives $A_j$ of bond dimensions $D_j$. For every
-    $0\leq j<g$, the representative $A_j$ is $D^4$-block injective:
-    $S_{D^4}(A_j)=\MN{D_j}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:sector_bnt_cf,thm:sector_basis_dimension_le_total_dimension,cor:sector_bnt_cf_basis_normal,thm:exact_pow_four_block_injectivity_normal_left_canonical,thm:wordspan_blk_inj_succ}
-    Each $A_j$ is normal and left-canonical, and quantum Wielandt gives
-    $S_{D_j^4}(A_j)=\MN{D_j}$.
-    By Lemma~\ref{thm:sector_basis_dimension_le_total_dimension},
-    $D_j^4\leq D^4$. With $D^4=D_j^4+k$, applying positive-length
-    propagation $k$ times yields $S_{D^4}(A_j)=\MN{D_j}$.
-\end{proof}
-
 The matching arguments below read off three facts from a BNT canonical form: the
 sector coefficient identity, the cross-overlap decay between distinct basis blocks,
 and the combined-family linear independence.

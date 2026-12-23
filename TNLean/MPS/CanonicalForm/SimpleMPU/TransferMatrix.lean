@@ -25,8 +25,8 @@ Cirac--Perez-Garcia--Schuch--Verstraete.
 
 ## Main results
 
-* `MPTensor.mpvOverlap_reindexPhysical`, `MPTensor.isReduction_reindexPhysical_iff`: a
-  bijective relabelling of the physical alphabet preserves overlaps and rectangular reductions.
+* `MPTensor.isReduction_reindexPhysical_iff`: a bijective relabelling of the physical alphabet
+  preserves rectangular reductions.
 
 * `MPOTensor.sqrt_smul_normalizedFlattening` — multiplying back by `sqrt d` recovers `U`.
 * `MPOTensor.mpvOverlap_normalizedFlattening_self` — its self-overlap scaling law.
@@ -49,14 +49,6 @@ open Polynomial
 namespace MPTensor
 
 variable {α α' : Type*}
-
-/-- A bijective relabelling of the physical alphabet leaves the overlap unchanged. -/
-theorem mpvOverlap_reindexPhysical [Fintype α] [Fintype α'] {D₁ D₂ : ℕ} (e : α' ≃ α)
-    (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) (N : ℕ) :
-    mpvOverlap (Kraus.reindexPhysical e A) (Kraus.reindexPhysical e B) N = mpvOverlap A B N := by
-  simp only [mpvOverlap, mpv_reindexPhysical]
-  exact (Equiv.arrowCongr (Equiv.refl (Fin N)) e).sum_comp
-    (fun σ ↦ mpv A σ * star (mpv B σ))
 
 /-- A bijective relabelling of the physical alphabet preserves rectangular reductions, in both
 directions.

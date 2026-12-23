@@ -236,57 +236,6 @@ open scoped Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
 
-/-- The literal native complete parent, using the candidate's actual
-projection, the interval's internal cuts and the fixed finite sequence
-extended by identity coordinates. Supporting ALVV, arXiv:1602.08828v2,
-lines 749–755 and 1801–1813. -/
-noncomputable def canonicalHalfSampledIntervalParent (L q p r D threshold rounds : ℕ)
-    {N : ℕ} (F : Fin N →
-      EuclideanSpace ℂ (interval L p r → Fin q) →L[ℂ]
-      EuclideanSpace ℂ (interval L p r → Fin q)) (xi : ℝ)
-    (W : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
-    (U : Fin rounds → Matrix.rankUnitaryProduct
-      (Fintype.card (interval L p r → Fin q))) :
-    Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)) :=
-  let e := (Fintype.equivFin (interval L p r → Fin q)).symm
-  let P := ((Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm
-    W.starProjection).reindex e.symm e.symm
-  Entropy.canonicalHalfSamplingParent (n := fun _ : interval L p r ↦ q)
-    e (intervalTrimCut L p r) xi (r - p - 1) D threshold rounds F P
-    (Entropy.halfSamplingSeedSequence U)
-
-/-- The literal finite-seed parent has measurable actual projection for
-any candidate family with measurable projection. No successful-sampling
-or measurable-basis hypothesis is supplied. Supporting ALVV,
-arXiv:1602.08828v2, lines 749–755 and 1801–1813. -/
-theorem measurable_projectionMatrix_canonicalHalfSampledIntervalParent
-    {X : Type*} [MeasurableSpace X] {L q p r N : ℕ}
-    (D threshold rounds : ℕ)
-    (F : Fin N → EuclideanSpace ℂ (interval L p r → Fin q) →L[ℂ]
-      EuclideanSpace ℂ (interval L p r → Fin q)) (xi : ℝ)
-    (W : X → Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
-    (hW : Measurable (fun x ↦ (Matrix.toEuclideanCLM
-      (n := interval L p r → Fin q) (𝕜 := ℂ)).symm (W x).starProjection)) :
-    Measurable (fun x : X × (Fin rounds → Matrix.rankUnitaryProduct
-        (Fintype.card (interval L p r → Fin q))) ↦
-      (Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm
-        (canonicalHalfSampledIntervalParent L q p r D threshold rounds F xi
-          (W x.1) x.2).starProjection) := by
-  let e := (Fintype.equivFin (interval L p r → Fin q)).symm
-  let P := fun x ↦ ((Matrix.toEuclideanCLM
-    (n := interval L p r → Fin q) (𝕜 := ℂ)).symm (W x).starProjection).reindex e.symm e.symm
-  let input := fun x : X × (Fin rounds → Matrix.rankUnitaryProduct
-      (Fintype.card (interval L p r → Fin q))) ↦
-    (P x.1, Entropy.halfSamplingSeedSequence x.2)
-  have hP : Measurable P :=
-    ((continuous_id : Continuous (fun M : Matrix (interval L p r → Fin q)
-      (interval L p r → Fin q) ℂ ↦ M)).matrix_reindex e.symm e.symm).measurable.comp hW
-  have hInput : Measurable input := (hP.comp measurable_fst).prodMk
-    ((Entropy.measurable_halfSamplingSeedSequence _ rounds).comp measurable_snd)
-  exact (Entropy.measurable_projectionMatrix_canonicalHalfSamplingParent
-    (n := fun _ : interval L p r ↦ q) e (intervalTrimCut L p r) xi
-    (r - p - 1) D threshold rounds F).comp (f := input) hInput
-
 end TNLean.MPS.AreaLaw
 
 end
@@ -298,27 +247,6 @@ open ManyBody (interval)
 open scoped Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
-
-/-- The actual last full-family image of the prescribed stopped interval
-run, before its final collective trim. All family, cut and sequence data
-are the same as in the complete parent. Supporting ALVV,
-arXiv:1602.08828v2, lines 749–755 and 1801–1813. -/
-noncomputable def canonicalHalfSampledIntervalImage (L q p r D threshold rounds : ℕ)
-    {N : ℕ} (F : Fin N →
-      EuclideanSpace ℂ (interval L p r → Fin q) →L[ℂ]
-      EuclideanSpace ℂ (interval L p r → Fin q)) (xi : ℝ)
-    (W : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)))
-    (U : Fin rounds → Matrix.rankUnitaryProduct
-      (Fintype.card (interval L p r → Fin q))) :
-    Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)) :=
-  let e := (Fintype.equivFin (interval L p r → Fin q)).symm
-  let P := ((Matrix.toEuclideanCLM (n := interval L p r → Fin q) (𝕜 := ℂ)).symm
-    W.starProjection).reindex e.symm e.symm
-  let Q := Entropy.canonicalHalfSampleTrimIterate (n := fun _ : interval L p r ↦ q)
-    e (intervalTrimCut L p r) xi (r - p - 1) D threshold (Entropy.nativeFamilyMatrix e F) P
-    (Entropy.halfSamplingSeedSequence U) rounds
-  (Matrix.toEuclideanLin (Matrix.familySupportProj
-    (fun i ↦ Entropy.nativeFamilyMatrix e F i * Q))).range
 
 end TNLean.MPS.AreaLaw
 

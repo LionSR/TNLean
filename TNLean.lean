@@ -346,7 +346,6 @@ import TNLean.MPS.CanonicalForm.BNT.Basic
 import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
 import TNLean.MPS.CanonicalForm.BNT.PhaseCover
 import TNLean.MPS.CanonicalForm.BNT.Separation
-import TNLean.MPS.CanonicalForm.BNT.Transport
 import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
 import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
 import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical

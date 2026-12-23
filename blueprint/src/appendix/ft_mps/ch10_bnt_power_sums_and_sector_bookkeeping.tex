@@ -83,36 +83,6 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
     zero for every $k$, establishing the power-sum equality.
 \end{proof}
 
-\begin{lemma}[Representative dimensions are bounded by the total bond dimension]
-    \label{thm:sector_basis_dimension_le_total_dimension}
-    \lean{MPSTensor.SectorDecomposition.basisDim_le_totalDim}
-    \lean{MPSTensor.SectorDecomposition.basisCount_le_totalDim}
-    \leanok
-    \uses{def:sector_weight_data}
-    Let the representative $A_j$ have bond dimension $D_j$, and let $D$ be
-    the bond dimension of the flattened sector tensor. Then $D_j\leq D$.
-    If every $D_j$ is positive and there are $g$ representatives, then also
-    $g\leq D$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:sector_weight_data}
-    Since $r_j>0$, at least one copy of $A_j$ appears in the flattened copy
-    family; its dimension $D_j$ is one non-negative summand in the total
-    dimension, so $D_j\leq D$.
-
-    For the second assertion, every representative has multiplicity
-    $r_j\geq1$, and each copy has positive dimension $D_j>0$. Therefore
-    \begin{align}
-        g=\sum_j1
-        \leq\sum_j r_j
-        \leq\sum_j r_jD_j
-        =D.
-        \notag
-    \end{align}
-\end{proof}
-
 \begin{lemma}[Blocked sector coefficients and combined tensor]%
     \label{thm:sector_decomposition_block_tensor_mpv}
     \lean{MPSTensor.SectorDecomposition.coeff_block}

@@ -210,14 +210,6 @@ theorem incidentEdge_eq_left_or_right (hn : 3 ≤ n) (v : Fin n)
   · refine Or.inl (Subtype.ext (hu.symm.trans (congrArg (cycleSuccEdge hn) ?_)))
     exact eq_sub_of_add_eq h
 
-/-- The incident edges of a site are exactly its two bonds. -/
-theorem univ_incidentEdge_eq_pair (hn : 3 ≤ n) (v : Fin n) :
-    (Finset.univ : Finset (IncidentEdge (SimpleGraph.cycleGraph n) v)) =
-      {cycleLeftIncident hn v, cycleRightIncident hn v} := by
-  ext ie
-  simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
-  exact incidentEdge_eq_left_or_right hn v ie
-
 /-- Reading a bond-index assignment at the two bonds of a site identifies
 assignments on the incident edges of the site with pairs of bond indices. -/
 def cycleIncidentPairEquiv (hn : 3 ≤ n) (v : Fin n) :

@@ -15,7 +15,6 @@ one-dimensional homogeneous spin chain `SpinChain`.
 
 * `SpinChain.Config.disjointUnionEquiv` — configurations on a disjoint union as pairs.
 * `SpinChain.bipartiteLocalAlgebraEquiv` — the associated matrix star-algebra equivalence.
-* `SpinChain.StarSubalgebra.bipartiteReindex` — a local star-subalgebra in bipartite coordinates.
 
 ## References
 
@@ -99,13 +98,5 @@ theorem bipartiteLocalAlgebraEquiv_localInclusion_right (hΛΓ : Disjoint Λ Γ)
         (localInclusion (α := α) Finset.subset_union_right B) =
       Matrix.rightKroneckerEmbed (m := Config α Λ) (CStarMatrix.ofMatrix.symm B) :=
   SpinSystem.bipartiteLocalAlgebraEquiv_localInclusion_right (X := fun _ : ℤ ↦ α) hΛΓ B
-
-/-- A finite-region star-subalgebra written in bipartite matrix coordinates of two disjoint
-regions. Source context: GNVW, arXiv:0910.3675v2, equation `RR2x`, lines 1249--1266. -/
-noncomputable def StarSubalgebra.bipartiteReindex (hΛΓ : Disjoint Λ Γ)
-    (S : StarSubalgebra ℂ (LocalAlgebra α (Λ ∪ Γ))) :
-    StarSubalgebra ℂ
-      (Matrix (Config α Λ × Config α Γ) (Config α Λ × Config α Γ) ℂ) :=
-  S.map (bipartiteLocalAlgebraEquiv hΛΓ).toStarAlgHom
 
 end SpinChain

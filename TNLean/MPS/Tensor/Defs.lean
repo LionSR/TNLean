@@ -258,10 +258,6 @@ theorem GaugeEquiv.toUnitGaugePhaseEquiv {A B : MPTensor α β} (h : GaugeEquiv 
   rcases h with ⟨X, hX⟩
   exact ⟨X, 1, by simp, fun i => by simpa using hX i⟩
 
-/-- `UnitGaugePhaseEquiv` is reflexive. -/
-theorem UnitGaugePhaseEquiv.refl (A : MPTensor α β) : UnitGaugePhaseEquiv A A :=
-  ⟨1, 1, by simp, fun i => by simp⟩
-
 /-- `UnitGaugePhaseEquiv` is symmetric. -/
 theorem UnitGaugePhaseEquiv.symm {A B : MPTensor α β} (h : UnitGaugePhaseEquiv A B) :
     UnitGaugePhaseEquiv B A := by

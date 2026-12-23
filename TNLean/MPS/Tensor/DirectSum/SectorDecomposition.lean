@@ -369,25 +369,6 @@ theorem totalDim_eq_sum (P : SectorDecomposition α) :
     P.totalDim = ∑ j, P.copies j * P.basisDim j :=
   (Equiv.sum_comp P.flatIndexEquiv.symm fun x => P.basisDim x.1).trans (by simp [Fintype.sum_sigma])
 
-/-- Every representative bond dimension is bounded by the bond dimension of
-the full flattened sector tensor. -/
-theorem basisDim_le_totalDim (P : SectorDecomposition α) (j : Fin P.basisCount) :
-    P.basisDim j ≤ P.totalDim := by
-  rw [P.totalDim_eq_sum]
-  exact (Nat.le_mul_of_pos_left _ (P.copies_pos j)).trans <|
-    Finset.single_le_sum (f := fun j => P.copies j * P.basisDim j) (fun _ _ => Nat.zero_le _)
-      (Finset.mem_univ j)
-
-/-- If every representative has positive bond dimension, then the number of
-representatives is at most the total bond dimension of the flattened sector
-tensor. -/
-theorem basisCount_le_totalDim (P : SectorDecomposition α)
-    (hDim : ∀ j : Fin P.basisCount, 0 < P.basisDim j) :
-    P.basisCount ≤ P.totalDim := by
-  rw [P.totalDim_eq_sum]
-  simpa using Finset.card_nsmul_le_sum Finset.univ (fun j => P.copies j * P.basisDim j) 1
-    fun j _ => Nat.mul_pos (P.copies_pos j) (hDim j)
-
 /-- The total tensor, obtained by flattening `(j, q)` and applying `toTensorFromBlocks`. -/
 noncomputable def toTensor (P : SectorDecomposition α) : MPTensor α (Fin P.totalDim) :=
   toTensorFromBlocks (α := α) (μ := P.flatWeight) P.flatBasis
@@ -473,11 +454,6 @@ theorem scaleWeights_toTensor (P : SectorDecomposition α) (c : ℂ) (hc : c ≠
     simp only [Pi.smul_apply, smul_smul]
   exact congrFun (congrFun hblocks (finSigmaFinEquiv.symm x))
     (finSigmaFinEquiv.symm y)
-
-/-- `toTensor` is `toTensorFromBlocks` for the flattened sector data. -/
-theorem toTensor_eq_toTensorFromBlocks_flat (P : SectorDecomposition α) :
-    P.toTensor = toTensorFromBlocks (α := α) (μ := P.flatWeight) P.flatBasis :=
-  rfl
 
 /--
 Intermediate expansion: first sum over the basis index `j`, then over its copies `q`.

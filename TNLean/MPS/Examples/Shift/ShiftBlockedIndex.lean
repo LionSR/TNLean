@@ -230,13 +230,6 @@ theorem leftRank_blockOp_rightShiftTensor [NeZero d] (k : ℕ) :
     rw [hminor, Matrix.rank_one] at hlower
     simpa [leftRank] using hlower
 
-/-- The source ranks of every nontrivial blocking of the right shift are positive. -/
-lemma sourceRanks_pos_blockOp_rightShiftTensor [NeZero d] (k : ℕ) :
-    0 < r[(rightShiftTensor d).blockOp (k + 1)] ∧
-      0 < ℓ[(rightShiftTensor d).blockOp (k + 1)] := by
-  rw [rightRank_blockOp_rightShiftTensor, leftRank_blockOp_rightShiftTensor]
-  exact ⟨pow_pos (NeZero.pos d) _, pow_pos (NeZero.pos d) _⟩
-
 /-- The source ranks of the right shift blocked over $k+1$ sites satisfy
 $r\ell=d^{2(k+1)}$, the product identity for the blocked physical dimension
 $d^{k+1}$.
@@ -301,13 +294,6 @@ theorem leftRank_blockOp_leftShiftTensor (k : ℕ) :
   rw [blockOp_leftShiftTensor, leftRank_physicalAdjointTensor,
     rightRank_blockOp_rightShiftTensor]
 
-/-- The source ranks of every nontrivial blocking of the left shift are positive. -/
-lemma sourceRanks_pos_blockOp_leftShiftTensor [NeZero d] (k : ℕ) :
-    0 < r[(leftShiftTensor d).blockOp (k + 1)] ∧
-      0 < ℓ[(leftShiftTensor d).blockOp (k + 1)] := by
-  rw [rightRank_blockOp_leftShiftTensor, leftRank_blockOp_leftShiftTensor]
-  exact ⟨pow_pos (NeZero.pos d) _, pow_pos (NeZero.pos d) _⟩
-
 /-- Every nontrivial blocking of the left shift has source-index value $-\log_2 d$.
 
 Source: arXiv:1703.09188, Definition IV.1 and Proposition IV.2, lines 681--704,
@@ -352,13 +338,6 @@ theorem sourceRanks_blockOp_shiftExampleU₃ [NeZero d] (k : ℕ) :
     ← pow_add, ← pow_add]
   constructor <;> congr 1 <;> ring
 
-/-- The source ranks of every nontrivial blocking of $U_2$ are positive. -/
-lemma sourceRanks_pos_blockOp_shiftExampleU₂ [NeZero d] (k : ℕ) :
-    0 < r[(shiftExampleU₂ d).blockOp (k + 1)] ∧
-      0 < ℓ[(shiftExampleU₂ d).blockOp (k + 1)] := by
-  rw [(sourceRanks_blockOp_shiftExampleU₂ k).1, (sourceRanks_blockOp_shiftExampleU₂ k).2]
-  exact ⟨pow_pos (NeZero.pos d) _, pow_pos (NeZero.pos d) _⟩
-
 /-- Every nontrivial blocking of $U_2$ has source-index value zero.
 
 Source: arXiv:1703.09188, lines 2037--2041. -/
@@ -368,13 +347,6 @@ theorem sourceIndexValue_blockOp_shiftExampleU₂ [NeZero d] (k : ℕ) :
   sourceIndexValue_eq_zero_of_rightRank_eq_leftRank _
     ((sourceRanks_blockOp_shiftExampleU₂ k).1.trans
       (sourceRanks_blockOp_shiftExampleU₂ k).2.symm)
-
-/-- The source ranks of every nontrivial blocking of $U_3$ are positive. -/
-lemma sourceRanks_pos_blockOp_shiftExampleU₃ [NeZero d] (k : ℕ) :
-    0 < r[(shiftExampleU₃ d).blockOp (k + 1)] ∧
-      0 < ℓ[(shiftExampleU₃ d).blockOp (k + 1)] := by
-  rw [(sourceRanks_blockOp_shiftExampleU₃ k).1, (sourceRanks_blockOp_shiftExampleU₃ k).2]
-  exact ⟨pow_pos (NeZero.pos d) _, pow_pos (NeZero.pos d) _⟩
 
 /-- Every nontrivial blocking of $U_3$ has source-index value zero.
 

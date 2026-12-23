@@ -39,8 +39,6 @@ assembled tensor with a displayed tensor, coordinate by coordinate.
   one-dimensional block, whose transfer map is the identity
   (`MPSTensor.transferMap_eq_id_of_dim_one`).
 * `MPSTensor.mpv_of_dim_one` — its coefficients are products of its entries.
-* `MPSTensor.not_gaugePhaseEquiv_of_dim_one` — two such blocks with different zero patterns are
-  distinct blocks of a basis of normal tensors.
 * `MPSTensor.SectorDecomposition.toTensor_copyCoord_of_ne` — the assembled tensor is block
   diagonal in the coordinates of the copies.
 * `MPSTensor.SectorDecomposition.sigma_eq_of_copyCoord_eq` — distinct copies occupy distinct
@@ -114,26 +112,6 @@ theorem mpv_of_dim_one (A : MPSTensor d 1) {N : ℕ} (σ : Fin N → Fin d) :
   rw [mpv_eq, coeff_eq, hA, evalWord_diagonal, trace_diagonal, Fin.sum_univ_one,
     List.map_ofFn, List.prod_ofFn]
   rfl
-
-/-- Two one-dimensional tensors whose entries at some letter `i` are not both zero or both
-nonzero are not related by a gauge transformation and a nonzero phase: for bond dimension one,
-`Bⁱ = ζ X Aⁱ X⁻¹` reads `bᵢ = ζ aᵢ`. This separates distinct blocks `A_j` of the basis of
-normal tensors in arXiv:2307.01696, eq. (S2). -/
-theorem not_gaugePhaseEquiv_of_dim_one {A B : MPSTensor d 1} (i : Fin d)
-    (h : ¬(A i 0 0 = 0 ↔ B i 0 0 = 0)) : ¬GaugePhaseEquiv A B := by
-  rintro ⟨X, ζ, hζ, hX⟩
-  have hinv : (X : Matrix (Fin 1) (Fin 1) ℂ) 0 0 *
-      ((X⁻¹ : GL (Fin 1) ℂ) : Matrix (Fin 1) (Fin 1) ℂ) 0 0 = 1 := by
-    have := congrArg (fun U : GL (Fin 1) ℂ => (U : Matrix (Fin 1) (Fin 1) ℂ) 0 0)
-      (mul_inv_cancel X)
-    rw [Units.val_mul, Matrix.mul_apply, Fin.sum_univ_one] at this
-    simpa using this
-  have hB : B i 0 0 = ζ * A i 0 0 := by
-    rw [hX i, Matrix.smul_apply, Matrix.mul_apply, Fin.sum_univ_one, Matrix.mul_apply,
-      Fin.sum_univ_one, smul_eq_mul]
-    linear_combination ζ * A i 0 0 * hinv
-  exact h ⟨fun hA => by rw [hB, hA, mul_zero], fun hB0 => by
-    rw [hB] at hB0; exact (mul_eq_zero.1 hB0).resolve_left hζ⟩
 
 /-! ## The coordinates of the copies in a sector decomposition -/
 

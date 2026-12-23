@@ -203,13 +203,6 @@ structure NilpotentBiorthogonalReductions (B : MPTensor α (Fin DB))
   nilpotent : ∃ ℓ : ℕ, ∀ w : List α, ℓ ≤ w.length →
     Kraus.evalWord (fun i => B i - ∑ s, W s * C s i * V s) w = 0
 
-/-- The full biorthogonality relations `V s W t = δ_{st} 1`, the `n = 0` case of the source
-equation `fusiontensorG2` together with `eq:orthoW`. -/
-theorem NilpotentBiorthogonalReductions.V_mul_W_self {B : MPTensor α (Fin DB)}
-    {C : ∀ s : κ, MPTensor α (Fin (δ s))} (F : NilpotentBiorthogonalReductions B C) (s : κ) :
-    F.V s * F.W s = 1 :=
-  (F.isReduction s).mul_eq_one
-
 end NilpotentBiorthogonalReductions
 
 /-- **A multi-block compression gives biorthogonal reductions with a nilpotent remainder**: its
@@ -224,20 +217,6 @@ noncomputable def MultiBlockCompression.toNilpotentBiorthogonalReductions {ι : 
   isReduction := P.isReduction
   orthogonal _ _ hst := P.left_mul_right_of_ne hst
   nilpotent := ⟨S.card + P.z, P.evalWord_remainder_eq_zero⟩
-
-omit [DecidableEq L] in
-/-- **Existence of biorthogonal reductions onto blocks with multiplicity**: under the hypotheses
-of `MPSTensor.exists_multiplicityReductions_of_isNormal`, the copies `(c, μ)`, `μ < N_c`, of the
-blocks `C_c` carry biorthogonal reductions of `B` with a nilpotent remainder. -/
-theorem nonempty_nilpotentBiorthogonalReductions_sigma_of_isNormal (B : MPSTensor d DB)
-    (C : ∀ c, MPSTensor d (D c)) (N : L → ℕ) (hC : ∀ c, Kraus.IsNormal (C c))
-    (hD : ∀ c, 0 < D c)
-    (hmpv : ∀ n : ℕ, 0 < n → ∀ σ : Fin n → Fin d,
-      mpv B σ = ∑ c, (N c : ℂ) * mpv (C c) σ) :
-    Nonempty (NilpotentBiorthogonalReductions (δ := fun s : Σ c, Fin (N c) => D s.1) B
-      fun s => C s.1) := by
-  obtain ⟨V, W, hred, horth, hnil⟩ := exists_multiplicityReductions_of_isNormal B C N hC hD hmpv
-  exact ⟨⟨V, W, hred, horth, ⟨DB, hnil⟩⟩⟩
 
 section IsReduction
 

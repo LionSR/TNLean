@@ -52,27 +52,6 @@ def reindex (h : D₁ = D₂) : MPTensor α (Fin D₁) ≃ MPTensor α (Fin D₂
   ext i j k
   rfl
 
-/-- The former type-cast transport agrees with bond-coordinate reindexing. -/
-@[simp] theorem cast_eq_reindex (h : D₁ = D₂) (A : MPTensor α (Fin D₁)) :
-    cast (congrArg (fun n ↦ MPTensor α (Fin n)) h) A = reindex h A := by
-  subst h
-  simp
-
-/-- Reindexing a tensor at one physical index reindexes both matrix
-coordinates. -/
-theorem reindex_apply (h : D₁ = D₂) (A : MPTensor α (Fin D₁)) (i : α) :
-    reindex h A i =
-      Matrix.reindex (finCongr h) (finCongr h) (A i) := by
-  rfl
-
-/-- At one physical index, bond reindexing agrees with dependent transport of
-the corresponding matrix value. -/
-theorem reindex_apply_eq_cast (h : D₁ = D₂) (A : MPTensor α (Fin D₁)) (i : α) :
-    reindex h A i =
-      cast (congrArg (fun n => Matrix (Fin n) (Fin n) ℂ) h) (A i) := by
-  subst h
-  rfl
-
 /-- Reindexing at physical and bond coordinates evaluates the original tensor
 at the inversely reindexed bond coordinates. -/
 @[simp] theorem reindex_apply_apply (h : D₁ = D₂) (A : MPTensor α (Fin D₁))
@@ -153,14 +132,6 @@ lemma isInjective_cast_dim {α : Type*} {D₁ D₂ : ℕ} (h : D₁ = D₂) (A :
     Kraus.IsInjective (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) h) A) ↔
       Kraus.IsInjective A := by
   subst h; simp
-
-/-- Casting the bond dimension preserves fixed-length block injectivity. -/
-lemma isNBlkInjective_cast_dim {α : Type*} {D₁ D₂ : ℕ} (h : D₁ = D₂)
-    (A : MPTensor α (Fin D₁)) (N : ℕ) :
-    Kraus.IsNBlkInjective (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) h) A) N ↔
-      Kraus.IsNBlkInjective A N := by
-  subst h
-  simp
 
 /-- Casting the bond dimension preserves irreducibility. -/
 lemma isIrreducibleFamily_cast_dim {α : Type*} {D₁ D₂ : ℕ} (h : D₁ = D₂) (A : MPTensor α (Fin D₁)) :

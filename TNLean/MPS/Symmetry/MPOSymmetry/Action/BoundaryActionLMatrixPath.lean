@@ -100,13 +100,6 @@ private theorem hasDerivAt_idKron_entries {m n : ℕ} (E : ℕ) {t : ℝ}
   simp only [idKron, Matrix.submatrix_apply, Matrix.kroneckerMap_apply]
   exact (hV _ _).const_mul _
 
-private theorem hasDerivAt_kronId_entries {m n : ℕ} (E : ℕ) {t : ℝ}
-    {V : ℝ → Matrix (Fin m) (Fin n) ℂ} {V' : Matrix (Fin m) (Fin n) ℂ}
-    (hV : ∀ i j, HasDerivAt (fun s ↦ V s i j) (V' i j) t) (i : Fin (m * E)) (j : Fin (n * E)) :
-    HasDerivAt (fun s ↦ kronId (V s) E i j) (kronId V' E i j) t := by
-  simp only [kronId, Matrix.submatrix_apply, Matrix.kroneckerMap_apply]
-  exact (hV _ _).mul_const _
-
 private theorem hasDerivAt_const_entries {m n : Type*} {t : ℝ} (C : Matrix m n ℂ) (i : m)
     (j : n) : HasDerivAt (fun _ : ℝ ↦ C i j) ((0 : Matrix m n ℂ) i j) t :=
   hasDerivAt_const _ _

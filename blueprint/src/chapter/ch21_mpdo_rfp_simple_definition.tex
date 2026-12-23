@@ -153,33 +153,6 @@
     product vectors acquire the common factor $c^N$ at length $N$.
 \end{proof}
 
-\begin{lemma}[Invariance of a normal basis across equal MPV families]
-    \label{thm:mpdo_cpsv_bnt_of_same_mpv}
-    \lean{MPSTensor.IsBasisOfNormalTensors.of_sameMPV₂Pos}
-    \leanok
-    \uses{def:bnt_cpsv,def:same_mpv2_pos}
-    If $A$ and $A'$ generate the same positive-length MPV family, then every
-    basis of normal tensors for $A$ is also a basis of normal tensors for
-    $A'$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:bnt_cpsv,def:same_mpv2_pos}
-    The basis tensors, their normality, and their eventual linear independence
-    are unchanged. For every $N>0$,
-    \begin{align}
-        \ket{V^{(N)}(A')}
-         & =\ket{V^{(N)}(A)}
-        \label{eq:bnt_same_mpv_eval}                    \\
-         & =\sum_{j=1}^{g} c_j^{(N)}\ket{V^{(N)}(B_j)},
-        \label{eq:bnt_same_mpv_expansion}
-    \end{align}
-    where (\ref{eq:bnt_same_mpv_eval}) is Definition~\ref{def:same_mpv2_pos} and
-    (\ref{eq:bnt_same_mpv_expansion}) is the spanning identity in
-    Definition~\ref{def:bnt_cpsv}. Thus the unchanged
-    coefficients $c_j^{(N)}$ give the required expansion for $A'$.
-\end{proof}
-
 \begin{lemma}[Scaling law for closed matrix-product operators]
     \label{thm:mpdo_mpo_scalar_scaling}
     \lean{MPOTensor.mpo_smul}

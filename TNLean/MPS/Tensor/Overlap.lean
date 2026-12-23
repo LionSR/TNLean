@@ -43,19 +43,6 @@ variable {α : Type u} [Fintype α] {D₁ D₂ : ℕ}
 noncomputable def mpvOverlap (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) (N : ℕ) : ℂ :=
   ∑ σ : Fin N → α, mpv A σ * star (mpv B σ)
 
-/-- Proportionality of MPVs at a fixed system size upgrades to proportionality of overlaps. -/
-lemma mpvOverlap_eq_mul_of_mpv_eq_mul (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
-    {N : ℕ} (c : ℂ) (h : ∀ σ : Fin N → α, mpv A σ = c * mpv B σ)
-    {D' : ℕ} (C : MPTensor α (Fin D')) :
-    mpvOverlap A C N = c * mpvOverlap B C N := by
-  classical
-  simp only [mpvOverlap]
-  rw [Finset.mul_sum]
-  congr 1
-  ext σ
-  rw [h σ]
-  ring
-
 /-- Scaling both copies of a tensor by `c` scales its length-`N` self-overlap by
 `(c * star c) ^ N`. -/
 theorem mpvOverlap_smul_self (c : ℂ) (A : MPTensor α (Fin D₁)) (N : ℕ) :

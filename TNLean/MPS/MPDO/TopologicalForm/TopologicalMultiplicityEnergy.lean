@@ -25,10 +25,6 @@ factor and does not construct the many-body Hamiltonian $H_N$.
 
 ## Main results
 
-* `MPOTensor.BNTFusionTensorClause.retainedMultiplicityOperator_posDef`:
-  the retained multiplicity operator is positive definite.
-* `MPOTensor.BNTFusionTensorClause.retainedMultiplicityOperator_isUnit`:
-  the retained multiplicity operator is invertible.
 * `MPOTensor.BNTFusionTensorClause.exp_neg_retainedMultiplicityEnergy`:
   exponentiating the negative one-site energy recovers the multiplicity
   operator exactly.
@@ -87,20 +83,6 @@ Source: CPSV16, local source lines 999–1002. -/
 def retainedMultiplicityOperator (H : BNTFusionTensorClause M) :
     Matrix H.RetainedIndex H.RetainedIndex ℂ :=
   Matrix.diagonal H.retainedMultiplicityWeightEntry
-
-/-- The retained one-site multiplicity operator is positive definite.
-
-Source: CPSV16, Proposition 4.13 (local source lines 943–951). -/
-theorem retainedMultiplicityOperator_posDef (H : BNTFusionTensorClause M) :
-    H.retainedMultiplicityOperator.PosDef := by
-  exact Matrix.PosDef.diagonal H.retainedMultiplicityWeightEntry_pos
-
-/-- The retained one-site multiplicity operator is invertible.
-
-Source: CPSV16, Proposition 4.13 (local source lines 943–951). -/
-theorem retainedMultiplicityOperator_isUnit (H : BNTFusionTensorClause M) :
-    IsUnit H.retainedMultiplicityOperator :=
-  H.retainedMultiplicityOperator_posDef.isUnit
 
 /-- The real one-site energy associated with a retained multiplicity weight.
 

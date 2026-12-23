@@ -113,18 +113,6 @@ noncomputable def localRestrictionRange (hω : PropagatesWithin ω 𝓝) (Λ : F
     StarSubalgebra ℂ (LocalAlgebra X (SpinChain.regionSumset Λ 𝓝)) :=
   (hω.localRestriction Λ).range
 
-/-- Membership in a finite local image whose target region has been rewritten along an identity
-for it. -/
-lemma mem_transport_localRestrictionRange_iff
-    {Λ T : Finset ℤ} (hω : PropagatesWithin ω 𝓝)
-    (hT : SpinChain.regionSumset Λ 𝓝 = T) (A : LocalAlgebra X T) :
-    A ∈ hT ▸ hω.localRestrictionRange Λ ↔
-      ∃ A₀, A = hT ▸ hω.localRestriction Λ A₀ := by
-  subst T
-  change (∃ A₀, hω.localRestriction Λ A₀ = A) ↔
-    ∃ A₀, A = hω.localRestriction Λ A₀
-  constructor <;> rintro ⟨A₀, hA₀⟩ <;> exact ⟨A₀, hA₀.symm⟩
-
 /-- The source local algebra is star-algebra equivalent to the range of its finite-region
 restriction. -/
 noncomputable def localRestrictionRangeEquiv (hω : PropagatesWithin ω 𝓝)

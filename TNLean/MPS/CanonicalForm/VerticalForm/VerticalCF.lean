@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.Algebra.OrthogonalSectors
-import TNLean.MPS.CanonicalForm.BNT.Transport
+import TNLean.MPS.CanonicalForm.Definitions
+import TNLean.MPS.CanonicalForm.PhysicalReindex
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.Operator.Product.BlockOp
@@ -70,34 +71,6 @@ def verticalTensor (M : MPTensor (α × α) (Fin D)) : MPTensor (Fin D × Fin D)
 @[simp] lemma verticalTensor_apply (M : MPTensor (α × α) (Fin D)) (ab : Fin D × Fin D)
     (i j : α) : verticalTensor M ab i j = M (i, j) ab.1 ab.2 :=
   rfl
-
-/-- Relabelling both physical indices of an MPO tensor reindexes both matrix indices
-of every vertical letter. -/
-@[simp] theorem verticalTensor_reindexPhysical {α' : Type*} (e : α' ≃ α)
-    (M : MPTensor (α × α) (Fin D)) (ab : Fin D × Fin D) :
-    verticalTensor (reindexPhysical e M) ab = (verticalTensor M ab).submatrix e e :=
-  rfl
-
-/-- Relabelling both physical indices of an MPO tensor preserves the full matrix-product-vector
-family of its vertically viewed tensor. -/
-theorem sameMPV_verticalTensor_reindexPhysical {α' : Type*}
-    [Fintype α] [DecidableEq α] [Fintype α'] [DecidableEq α']
-    (e : α' ≃ α) (M : MPTensor (α × α) (Fin D)) :
-    MPTensor.SameMPV (verticalTensor M) (verticalTensor (reindexPhysical e M)) := by
-  have heval : ∀ w : List (Fin D × Fin D),
-      Kraus.evalWord (verticalTensor (reindexPhysical e M)) w =
-        (Kraus.evalWord (verticalTensor M) w).submatrix e e := by
-    intro w
-    induction w with
-    | nil =>
-        simp [Kraus.evalWord, Matrix.submatrix_one_equiv]
-    | cons v vs ih =>
-        rw [Kraus.evalWord_cons, Kraus.evalWord_cons, ih, verticalTensor_reindexPhysical]
-        exact Matrix.submatrix_mul_equiv (verticalTensor M v)
-          (Kraus.evalWord (verticalTensor M) vs) e e e
-  intro N σ
-  rw [MPTensor.mpv_eq, MPTensor.coeff_eq, MPTensor.mpv_eq, MPTensor.coeff_eq, heval]
-  exact (Matrix.trace_reindex e.symm (Kraus.evalWord (verticalTensor M) (List.ofFn σ))).symm
 
 /-- The vertical tensor of two blocked sites is the product of two copies of the one-site vertical
 tensor, up to the identification of the two-site physical index.
@@ -209,22 +182,6 @@ theorem forward (dec : CPSVVerticalDecomposition M) (ab : Fin D × Fin D) :
   rw [dec.reconstruction, Matrix.mul_assoc, Matrix.mul_assoc _ _ dec.verticalCoisometryᴴ,
     dec.coisometry, Matrix.mul_one, ← Matrix.mul_assoc, dec.coisometry, Matrix.one_mul]
 
-/-- Bijective relabelling of the physical alphabet transports a vertical canonical decomposition,
-reindexing only the columns of the coisometry. -/
-def reindexPhysical {α' : Type*} [Fintype α'] [DecidableEq α']
-    (dec : CPSVVerticalDecomposition M) (e : α' ≃ α) :
-    CPSVVerticalDecomposition (reindexPhysical e M) where
-  __ := dec
-  verticalCoisometry := dec.verticalCoisometry.submatrix id e
-  isBasisOfNormalTensors := dec.isBasisOfNormalTensors.of_sameMPV₂Pos
-    (sameMPV_verticalTensor_reindexPhysical e M).toSameMPV₂Pos
-  coisometry := by
-    rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv, dec.coisometry,
-      Matrix.submatrix_id_id]
-  reconstruction ab := by
-    rw [verticalTensor_reindexPhysical, dec.reconstruction ab]
-    rfl
-
 /-- A coisometric reconstruction of the vertical tensor by a weighted direct sum expands its matrix
 product vectors in those of the summands.
 
@@ -296,7 +253,7 @@ def ofNormalTensor {n : ℕ} {A : MPOTensor D n} (hA : A.IsNormalTensor) {ω : �
     (fun i j h ↦ absurd (Subsingleton.elim i j) h) (fun _ ↦ V) (fun _ ↦ hV)
     (fun _ _ h ↦ absurd ((Equiv.sigmaUnique (Fin 1) fun _ ↦ Fin 1).injective
       (Subsingleton.elim _ _)) h)
-    fun ab ↦ by simp [hrec, Fintype.sum_sigma]
+    fun ab ↦ by simp [hrec]
 
 /-- The sectors of a vertical canonical decomposition: isometries with pairwise orthogonal ranges,
 one for each copy of each normal tensor, whose corners reconstruct the vertical tensor. This is the

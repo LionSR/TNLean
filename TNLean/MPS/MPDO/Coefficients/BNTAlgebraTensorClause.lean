@@ -117,15 +117,6 @@ def operators : BNTLabelOperatorFamily (Fin H.labelCount)
     (fun L => Matrix (Fin L → Fin D) (Fin L → Fin D) ℂ) :=
   verticalBNTOperatorFamily H.tensor
 
-/-- The concrete trace scalars carried by the tensor-attached clause. -/
-def traceScalars : BNTLabelTraceScalarFamily (Fin H.labelCount) :=
-  verticalBNTTraceScalarFamily H.weight
-
-@[simp]
-theorem traceScalars_traceScalar (k : Fin H.labelCount) :
-    H.traceScalars.traceScalar k = ∑ q, H.weight k q :=
-  rfl
-
 end BNTAlgebraTensorClause
 
 /-- Existence of the BNT algebra clause for a chosen vertical canonical

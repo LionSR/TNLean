@@ -29,16 +29,6 @@ private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdg
 variable {G X Y : Type*} [Group G] [Fintype G]
 variable [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y] {p q : ℕ}
 
-omit [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y] in
-/-- With no reversed edge, the oriented global Fourier bond family is the
-ordered global Fourier bond matrix. Source: SCP10, Section 7. -/
-theorem graphNumberedBondFamilyMatrix_orientedBondCoordinateMatrix_false
-    (Q : Matrix Y X ℂ) (eX : (v : V) → (IncidentEdge Γ v → X) ≃ Fin p)
-    (eY : (v : V) → (IncidentEdge Γ v → Y) ≃ Fin q) :
-    graphNumberedBondFamilyMatrix eX eY (graphOrientedBondCoordinateMatrix Q fun _ => false) =
-      graphNumberedBondMatrix eX eY (bondCoordinateMatrix Q) :=
-  rfl
-
 /-- The scalar contributed by the fixed exterior endpoint of each crossing
 bond, with the arbitrary edge orientation retained. -/
 def graphOrientedBoundaryExteriorCoordinateCoefficient (Q : Matrix Y X ℂ)

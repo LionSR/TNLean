@@ -440,11 +440,11 @@ upward because of them; each can move when its module is next changed.
 |---|---|---|
 | `contiguousCfg`, `replaceWindow`, `cyclicForwardSite`, `cyclicWindowSupport`, `cyclicWindowsOverlap`, `cyclicRestrictₗ` and the other statements about sites | `CyclicWindow`, `CyclicTranslation`, `RestrictTransport` (`MPS/Tensor/GroundSpace`) | QICLean, sites |
 | `unitaryGL`, `coisometryExtendGL`; `zeroPad`; `spans_eq_top_of_rank_mul_eq_card`; `rank_regroup_left`, `rank_regroup_right`; `physicalIdMatrix` | `CoisometryGauge`, `VaryingBondOBC`, `AffineFactorizationRank`, `CutMatrixGrowth`, `PhysicalAncillaLeftMul` | QICLean, matrices |
-| `hasDerivAt_idKron_entries`, `hasDerivAt_kronId_entries`, `hasDerivAt_const_entries` | `BoundaryActionLMatrixPath` | QICLean, analysis |
+| `hasDerivAt_idKron_entries`, `hasDerivAt_const_entries` | `BoundaryActionLMatrixPath` | QICLean, analysis |
 | `tripartiteSplitEquiv`, `ssa_cast_ineq` | `MutualInfoMonotone` | QICLean, entropy |
 | `ChainOperator`, a second name for the operator type of QICLean | `MPS/Operator/Simple/CommutingForm` | to be replaced |
 | `copyConfigurationEquiv`, `copyProduct` and their norms | `CopyProduct` | QICLean, sites |
-| `localTensorMap_injective`, `localLeftInverse`, `localProjector`; `IsVertexInjective`, `IsInjective`; `RegionBlockedTensorInjective` and its transports | `VirtualInsertion`, `Defs`, `RegionBlock`, `RegionTransport`, `TorusTranslationInvariant` (`PEPS/Tensor`) | `PEPS/Injectivity/Region` |
+| `localTensorMap_injective`, `localLeftInverse`; `IsVertexInjective`, `IsInjective`; `RegionBlockedTensorInjective` and its transports | `VirtualInsertion`, `Defs`, `RegionBlock`, `RegionTransport`, `TorusTranslationInvariant` (`PEPS/Tensor`) | `PEPS/Injectivity/Region` |
 
 The namespaces `TNLean.PEPS.AreaLaw.Geometry`, `TNLean.PEPS.AreaLaw.Scan`, `TNLean.MPS.AreaLaw.ALVV`,
 `TNLean.MPS.AreaLaw.Hastings`, `TNLean.MPS.AreaLaw.AKLV` and `MPSTensor.FNWDimensionConstant` are named

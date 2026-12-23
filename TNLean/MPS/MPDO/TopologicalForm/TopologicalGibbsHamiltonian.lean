@@ -38,7 +38,6 @@ retained chains — `topologicalGibbsHamiltonianSuccSucc`,
 `physicalIndexedTopologicalSpectralProjectorSucc_commutes_gibbsFactor`,
 `topologicalDensityOperatorSucc_eq_sum_projector_mul_gibbsFactor`,
 `topologicalDensityOperatorSucc_eq_sum_physicalIndexedProjector_mul_gibbsFactor`,
-`singleKrausMap_gibbsDecomposition_eq_mpo`,
 `singleKrausMap_physicalIndexedGibbsDecomposition_eq_mpo`,
 `HasTopologicalGibbsDecomposition` and `hasTopologicalGibbsDecomposition` — act on retained chains
 of length `N + 2`, i.e. at least two. The remaining declarations are not
@@ -57,7 +56,6 @@ chain length at all. See
 **Local fix (rectangular vertical map):** Exact physical reconstruction uses the adjoint of the
 retained-row coisometry, rather than treating that rectangular matrix as a square unitary. See
 `docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`. Applies to
-`singleKrausMap_gibbsDecomposition_eq_mpo`,
 `singleKrausMap_physicalIndexedGibbsDecomposition_eq_mpo`.
 -/
 
@@ -492,29 +490,6 @@ theorem topologicalDensityOperatorSucc_eq_sum_physicalIndexedProjector_mul_gibbs
     (H.topologicalSpectralProjectorSucc hM (N + 1))
     (NormedSpace.exp
       (-H.topologicalGibbsHamiltonianSuccSucc N))).symm
-
-/-- Applying the adjoint sitewise vertical map to the Gibbs/projector sum
-reconstructs the physical MPDO density operator exactly.
-
-Source: arXiv:1606.00608, the local-equivalence statement at line 999 and
-the density formula at lines 1013--1016.
--/
-theorem singleKrausMap_gibbsDecomposition_eq_mpo
-    (H : BNTFusionTensorClause M) (hM : IsMPDO M) (N : ℕ) :
-    singleKrausMap
-        (Matrix.piKronecker fun _ : Fin (N + 2) ↦ H.verticalCoisometryᴴ)
-        (∑ s : H.TerminalSpectralIndex,
-          (H.terminalEigenvalue hM s : ℂ) •
-            (H.topologicalSpectralProjectorSucc hM (N + 1) s *
-              NormedSpace.exp
-                (-H.topologicalGibbsHamiltonianSuccSucc N))) =
-      mpo M (N + 2) := by
-  rw [←
-    H.topologicalDensityOperatorSucc_eq_sum_projector_mul_gibbsFactor
-      hM N]
-  exact
-    H.singleKrausMap_conjTranspose_verticalCoisometry_topologicalDensityOperatorSucc_eq_mpo
-      (N + 1)
 
 /-- The zero-padded `d`-term Gibbs/projector sum reconstructs the physical
 MPDO density operator exactly.
