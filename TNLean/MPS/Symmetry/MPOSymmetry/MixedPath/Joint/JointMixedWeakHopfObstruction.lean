@@ -52,6 +52,22 @@ attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 namespace JointMixedFusionData
 variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ} (D : JointMixedFusionData r s d₀ d₁ D₀ D₁)
 
+private theorem sum_finProd {m n : ℕ} (f : Fin (m * n) → ℂ) :
+    ∑ j, f j = ∑ k : Fin n, ∑ α : Fin m, f (finProdFinEquiv (α, k)) := by
+  rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
+
+/-- The trace of `(A B)ᴴ (A B')` written in entries, for `A p μ = w μ p`, `B = v`, `B' = v'`. -/
+private theorem sum_star_sum_mul_sum {P Q ι : Type*} [Fintype P] [Fintype Q] [Fintype ι]
+    (w : ι → P → ℂ) (v v' : ι → Q → ℂ) :
+    (∑ p, ∑ q, star (∑ μ, w μ p * v μ q) * ∑ ν, w ν p * v' ν q) =
+      ∑ μ, ∑ ν, (∑ p, star (w μ p) * w ν p) * ∑ q, v' ν q * star (v μ q) := by
+  let A : Matrix P ι ℂ := fun p μ ↦ w μ p
+  calc _ = ((A * Matrix.of v)ᴴ * (A * Matrix.of v')).trace := Finset.sum_comm
+    _ = (Aᴴ * A * (Matrix.of v' * (Matrix.of v)ᴴ)).trace := by
+      rw [Matrix.conjTranspose_mul, Matrix.mul_assoc, Matrix.trace_mul_comm]
+      simp only [Matrix.mul_assoc]
+    _ = _ := rfl
+
 private def finSuccFunEquiv (α : Type*) (m : ℕ) : α × (Fin m → α) ≃ (Fin (m + 1) → α) where
   toFun p := Fin.cases p.1 p.2
   invFun w := (w 0, w ∘ Fin.succ)
@@ -222,44 +238,16 @@ theorem sum_M_eq_bondDim_of_isJointWordRowIsometry (hw1 : D.w = fun _ ↦ 1)
           D.VA₁ a x y ν s' (finProdFinEquiv (γ, l)))) =
         ∑ μ : Fin (D.M a x y), ∑ ν : Fin (D.M a x y),
           (D.VA₀ a x y ν * D.WA₀ a x y μ) r' r' * (D.VA₁ a x y μ * D.WA₁ a x y ν) s' s' := by
-      have hfac (μ ν : Fin (D.M a x y)) :
-          (D.VA₀ a x y ν * D.WA₀ a x y μ) r' r' * (D.VA₁ a x y μ * D.WA₁ a x y ν) s' s' =
-          ∑ k : Fin (D₀ x), ∑ l : Fin (D₁ x), ∑ α : Fin (D.χ₀ a), ∑ γ : Fin (D.χ₁ a),
-            D.WA₀ a x y μ (finProdFinEquiv (α, k)) r' *
-              D.VA₁ a x y μ s' (finProdFinEquiv (γ, l)) *
-            star (D.WA₀ a x y ν (finProdFinEquiv (α, k)) r' *
-              D.VA₁ a x y ν s' (finProdFinEquiv (γ, l))) := by
-        have h0 : (D.VA₀ a x y ν * D.WA₀ a x y μ) r' r' =
-            ∑ k : Fin (D₀ x), ∑ α : Fin (D.χ₀ a),
-              D.VA₀ a x y ν r' (finProdFinEquiv (α, k)) *
-                D.WA₀ a x y μ (finProdFinEquiv (α, k)) r' := by
-          rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
-        have h1 : (D.VA₁ a x y μ * D.WA₁ a x y ν) s' s' =
-            ∑ l : Fin (D₁ x), ∑ γ : Fin (D.χ₁ a),
-              D.VA₁ a x y μ s' (finProdFinEquiv (γ, l)) *
-                D.WA₁ a x y ν (finProdFinEquiv (γ, l)) s' := by
-          rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
-        rw [h0, h1, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun k _ ↦ ?_
-        simp_rw [Finset.sum_mul, Finset.mul_sum]; rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun l _ ↦ Finset.sum_congr rfl fun α _ ↦
-          Finset.sum_congr rfl fun γ _ ↦ ?_
-        simp only [hIsoA₀, hWA₁, Matrix.conjTranspose_apply, star_mul']; ring
-      simp_rw [hfac, star_sum, Finset.sum_mul, Finset.mul_sum]
-      rw [show (∑ k : Fin (D₀ x), ∑ l : Fin (D₁ x), ∑ α : Fin (D.χ₀ a), ∑ γ : Fin (D.χ₁ a),
-          ∑ μ : Fin (D.M a x y), ∑ ν : Fin (D.M a x y),
-            D.WA₀ a x y μ (finProdFinEquiv (α, k)) r' *
-              D.VA₁ a x y μ s' (finProdFinEquiv (γ, l)) *
-            star (D.WA₀ a x y ν (finProdFinEquiv (α, k)) r' *
-              D.VA₁ a x y ν s' (finProdFinEquiv (γ, l)))) =
-          ∑ p : (Fin (D₀ x) × Fin (D₁ x) × Fin (D.χ₀ a) × Fin (D.χ₁ a)),
-            ∑ q : (Fin (D.M a x y) × Fin (D.M a x y)),
-              D.WA₀ a x y q.1 (finProdFinEquiv (p.2.2.1, p.1)) r' *
-                D.VA₁ a x y q.1 s' (finProdFinEquiv (p.2.2.2, p.2.1)) *
-              star (D.WA₀ a x y q.2 (finProdFinEquiv (p.2.2.1, p.1)) r' *
-                D.VA₁ a x y q.2 s' (finProdFinEquiv (p.2.2.2, p.2.1))) by
-        simp only [Fintype.sum_prod_type]]
-      rw [Finset.sum_comm]; simp only [Fintype.sum_prod_type]
+      refine Eq.trans ?_ ((sum_star_sum_mul_sum (fun μ j ↦ D.WA₀ a x y μ j r')
+        (fun μ j ↦ D.VA₁ a x y μ s' j) (fun μ j ↦ D.VA₁ a x y μ s' j)).trans ?_)
+      · rw [sum_finProd]
+        refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_comm.trans
+          (Finset.sum_congr rfl fun α _ ↦ ?_)
+        rw [sum_finProd]
+        exact Finset.sum_congr rfl fun l _ ↦ Finset.sum_congr rfl fun γ _ ↦ mul_comm _ _
+      · refine Finset.sum_comm.trans (Finset.sum_congr rfl fun μ _ ↦
+          Finset.sum_congr rfl fun ν _ ↦ ?_)
+        rw [hIsoA₀, hWA₁]; rfl
     rw [hinner]
     have hdiag (μ ν : Fin (D.M a x y)) :
         (D.VA₀ a x y ν * D.WA₀ a x y μ) r' r' * (D.VA₁ a x y μ * D.WA₁ a x y ν) s' s' =
@@ -375,26 +363,8 @@ private theorem dim_and_weighted_sum_of_col_oneSite {χA χB : ℕ} {DA DB : Fin
       rw [Finset.sum_comm, Matrix.sum_apply]
       refine Finset.sum_congr rfl fun y _ ↦ ?_
       have htrA (μ ν : Fin (M x y)) :
-          (∑ k : Fin (DA x), ∑ γ : Fin χA, ∑ r' : Fin (DA y),
-            star (WA x y μ (finProdFinEquiv (γ, k)) r') *
-              WA x y ν (finProdFinEquiv (γ, k)) r') = if μ = ν then (DA y : ℂ) else 0 := by
-        have h1 : (∑ k : Fin (DA x), ∑ γ : Fin χA, ∑ r' : Fin (DA y),
-            star (WA x y μ (finProdFinEquiv (γ, k)) r') *
-              WA x y ν (finProdFinEquiv (γ, k)) r') = (VA x y μ * WA x y ν).trace := by
-          calc (∑ k : Fin (DA x), ∑ γ : Fin χA, ∑ r' : Fin (DA y),
-                star (WA x y μ (finProdFinEquiv (γ, k)) r') *
-                  WA x y ν (finProdFinEquiv (γ, k)) r')
-              = ∑ p : Fin (DA x) × Fin χA, ∑ r' : Fin (DA y),
-                  star (WA x y μ (finProdFinEquiv (p.2, p.1)) r') *
-                    WA x y ν (finProdFinEquiv (p.2, p.1)) r' := by
-                simp only [Fintype.sum_prod_type]
-            _ = ∑ r' : Fin (DA y), ∑ p : Fin (DA x) × Fin χA, _ := Finset.sum_comm
-            _ = (VA x y μ * WA x y ν).trace := by
-                rw [Matrix.trace]; refine Finset.sum_congr rfl fun r' _ ↦ ?_
-                rw [Matrix.diag, Matrix.mul_apply, ← finProdFinEquiv.sum_comp,
-                  Fintype.sum_prod_type, Finset.sum_comm]
-                simp only [Fintype.sum_prod_type, hIsoA, Matrix.conjTranspose_apply]
-        rw [h1]; by_cases hμν : μ = ν
+          (VA x y μ * WA x y ν).trace = if μ = ν then (DA y : ℂ) else 0 := by
+        by_cases hμν : μ = ν
         · subst hμν; rw [hRetA x y μ]; simp [Matrix.trace]
         · rw [hOrthA x y y μ ν (by simpa using hμν)]; simp [hμν]
       have hy : (∑ k : Fin (DA x), ∑ r' : Fin (DA y), ∑ s' : Fin (DB y), ∑ γ : Fin χA,
@@ -402,42 +372,19 @@ private theorem dim_and_weighted_sum_of_col_oneSite {χA χB : ℕ} {DA DB : Fin
               VB x y μ s' (finProdFinEquiv (α, l))) *
             (∑ ν : Fin (M x y), WA x y ν (finProdFinEquiv (γ, k)) r' *
               VB x y ν s' (finProdFinEquiv (β, l')))) =
-          ∑ μ : Fin (M x y), ∑ ν : Fin (M x y),
-            (∑ k : Fin (DA x), ∑ γ : Fin χA, ∑ r' : Fin (DA y),
-              star (WA x y μ (finProdFinEquiv (γ, k)) r') *
-                WA x y ν (finProdFinEquiv (γ, k)) r') *
+          ∑ μ : Fin (M x y), ∑ ν : Fin (M x y), (VA x y μ * WA x y ν).trace *
             (WB x y μ * VB x y ν) (finProdFinEquiv (α, l)) (finProdFinEquiv (β, l')) := by
-        have hfac (μ ν : Fin (M x y)) :
-            (∑ k : Fin (DA x), ∑ γ : Fin χA, ∑ r' : Fin (DA y),
-              star (WA x y μ (finProdFinEquiv (γ, k)) r') *
-                WA x y ν (finProdFinEquiv (γ, k)) r') *
-            (WB x y μ * VB x y ν) (finProdFinEquiv (α, l)) (finProdFinEquiv (β, l')) =
-            ∑ k : Fin (DA x), ∑ r' : Fin (DA y), ∑ s' : Fin (DB y), ∑ γ : Fin χA,
-              star (WA x y μ (finProdFinEquiv (γ, k)) r' *
-                VB x y μ s' (finProdFinEquiv (α, l))) *
-              (WA x y ν (finProdFinEquiv (γ, k)) r' *
-                VB x y ν s' (finProdFinEquiv (β, l'))) := by
-          rw [Matrix.mul_apply, Finset.sum_mul]
-          refine Finset.sum_congr rfl fun k _ ↦ ?_
-          rw [Finset.sum_comm, Finset.sum_mul]; refine Finset.sum_congr rfl fun r' _ ↦ ?_
-          rw [Finset.sum_mul, Finset.sum_comm]; refine Finset.sum_congr rfl fun s' _ ↦ ?_
-          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun γ _ ↦ ?_
-          simp only [hWB, Matrix.conjTranspose_apply, star_mul']; ring
-        simp_rw [hfac, star_sum, Finset.sum_mul, Finset.mul_sum]
-        rw [show (∑ k : Fin (DA x), ∑ r' : Fin (DA y), ∑ s' : Fin (DB y), ∑ γ : Fin χA,
-            ∑ μ : Fin (M x y), ∑ ν : Fin (M x y),
-              star (WA x y μ (finProdFinEquiv (γ, k)) r' *
-                VB x y μ s' (finProdFinEquiv (α, l))) *
-              (WA x y ν (finProdFinEquiv (γ, k)) r' *
-                VB x y ν s' (finProdFinEquiv (β, l')))) =
-            ∑ p : (Fin (DA x) × Fin (DA y) × Fin (DB y) × Fin χA),
-              ∑ q : (Fin (M x y) × Fin (M x y)),
-                star (WA x y q.1 (finProdFinEquiv (p.2.2.2, p.1)) p.2.1 *
-                  VB x y q.1 p.2.2.1 (finProdFinEquiv (α, l))) *
-                (WA x y q.2 (finProdFinEquiv (p.2.2.2, p.1)) p.2.1 *
-                  VB x y q.2 p.2.2.1 (finProdFinEquiv (β, l'))) by
-          simp only [Fintype.sum_prod_type]]
-        rw [Finset.sum_comm]; simp only [Fintype.sum_prod_type]
+        refine Eq.trans ?_ ((sum_star_sum_mul_sum
+          (fun μ (p : Fin (DA y) × Fin (χA * DA x)) ↦ WA x y μ p.2 p.1)
+          (fun μ s' ↦ VB x y μ s' (finProdFinEquiv (α, l)))
+          (fun μ s' ↦ VB x y μ s' (finProdFinEquiv (β, l')))).trans ?_)
+        · rw [Fintype.sum_prod_type]
+          refine Finset.sum_comm.trans (Finset.sum_congr rfl fun r' _ ↦ ?_)
+          rw [sum_finProd]
+          exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_comm
+        · refine Finset.sum_congr rfl fun μ _ ↦ Finset.sum_congr rfl fun ν _ ↦ ?_
+          rw [Fintype.sum_prod_type, hIsoA, hWB, Matrix.mul_apply]
+          exact congrArg _ (Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _)
       rw [hy]; simp_rw [htrA]
       simp [Matrix.smul_apply, Matrix.sum_apply, Finset.mul_sum]
     rw [← hLHS, ← hRHS]; exact hsum

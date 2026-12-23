@@ -58,6 +58,9 @@ noncomputable section
 
 namespace MPSTensor.MPOSymmetry
 
+-- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
+attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
+
 section BondOneProperties
 
 private theorem fin1_eq_zero (x : Fin 1) : x = 0 := Fin.ext (by omega)

@@ -194,8 +194,9 @@ private theorem inner_toEuclideanLin_conjTranspose {α : Type*} [Fintype α] [De
     (M : Matrix α α ℂ) (u v : EuclideanSpace ℂ α) :
     ⟪Matrix.toEuclideanLin Mᴴ u, v⟫_ℂ = ⟪u, Matrix.toEuclideanLin M v⟫_ℂ := by
   change ⟪Matrix.toEuclideanCLM (𝕜 := ℂ) Mᴴ u, v⟫_ℂ = ⟪u, Matrix.toEuclideanCLM (𝕜 := ℂ) M v⟫_ℂ
-  rw [← Matrix.star_eq_conjTranspose, map_star, ContinuousLinearMap.star_eq_adjoint,
-    ContinuousLinearMap.adjoint_inner_left]
+  have h : Matrix.toEuclideanCLM (𝕜 := ℂ) Mᴴ = star (Matrix.toEuclideanCLM (𝕜 := ℂ) M) :=
+    (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ)).map_star' M
+  rw [h, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_left]
 
 /-- Half-ring rotation swaps the two halves `(A₁, X)` and `(A₂, Y)` of `domainWallState`. -/
 theorem sitePermOp_halfRotate_mulVec_domainWallState {d k₁ k₂ : ℕ}
@@ -378,9 +379,13 @@ theorem gap_mul_norm_sq_domainWall_anti_le {d s k₁ k₂ : ℕ} {D : Fin s → 
           (hH.eigenvalues i : ℂ) • hH.eigenvectorBasis i := by
         ext σ; simpa [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Complex.real_smul] using
           congrFun (hH.mulVec_eigenvectorBasis i) σ
-      simp only [H', map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
-        Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply, h1, Complex.ofReal_sub,
-        sub_smul]
+      have h2 : Matrix.toEuclideanLin H' = Matrix.toEuclideanLin H - (E : ℂ) • LinearMap.id := by
+        refine (LinearMap.map_sub (Matrix.toEuclideanLin (𝕜 := ℂ)).toLinearMap H _).trans
+          (congrArg _ ((LinearMap.map_smul (Matrix.toEuclideanLin (𝕜 := ℂ)).toLinearMap _ _).trans
+            (congrArg _ ?_)))
+        exact Matrix.toLpLin_one 2
+      rw [h2, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, h1,
+        Complex.ofReal_sub, sub_smul]
     have hrep := hH.eigenvectorBasis.sum_repr' u
     have hH'u : Matrix.toEuclideanLin H' u =
         ∑ i, (((hH.eigenvalues i - E : ℝ) : ℂ) * ⟪hH.eigenvectorBasis i, u⟫_ℂ) •
