@@ -198,7 +198,7 @@ theorem abs_slope_sub_le {a b : ℝ × ℝ} {D : ℝ} (ha : 0 < a.1) (hb : 0 < b
         rw [abs_mul]
         gcongr
         · exact hab.2
-        · nlinarith [abs_nonneg (b.2 / b.1), abs_nonneg (a.1 - b.1), hab.1]
+        · linarith only [abs_nonneg (b.2 / b.1), abs_nonneg (a.1 - b.1), hab.1, hab]
     _ = 3 * D := by ring
 
 variable (hcon : ∀ (w : ℝ × ℝ) (a : ℝ), 0 < a → ‖w‖ < 4 → ‖a • w‖ < 4 → G (a • w) = G w)
@@ -283,12 +283,12 @@ theorem exists_near_wallSlope {m₀ β : ℝ}
   set m := β + s * (m₀ - β) with hm
   have hmside : m₀ ≤ m ∧ m < β ∨ β < m ∧ m ≤ m₀ := by
     rcases hb with hb | hb
-    · left; constructor <;> nlinarith
-    · right; constructor <;> nlinarith
+    · left; constructor <;> nlinarith only [hs1, hb, hs0]
+    · right; constructor <;> nlinarith only [hs0, hb, hs1]
   obtain ⟨hGm, hmB⟩ := hside m hmside
   have hm2 : |m| ≤ 2 := by
     rw [abs_le] at hm₀ hβ ⊢
-    rcases hmside with h | h <;> constructor <;> linarith [h.1, h.2]
+    rcases hmside with h | h <;> constructor <;> linarith only [h.1, h.2, hm₀, h, hβ, hτ'0, hτ'1]
   have hn1 : ‖((1 : ℝ), m)‖ = max 1 |m| := by
     rw [Prod.norm_def, Real.norm_eq_abs, Real.norm_eq_abs, abs_one]
   refine ⟨(1 + τ') • ((1 : ℝ), m), ?_, ?_, ?_, ?_, ?_⟩

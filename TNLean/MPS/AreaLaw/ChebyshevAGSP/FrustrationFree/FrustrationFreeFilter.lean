@@ -132,7 +132,7 @@ lemma frustrationFree_twoSidedEnergyTruncation_ground_gap {L q : ℕ}
   have hcut : 1024 * (0 + g) ≤ t * g ^ 2 := by
     have htg := (div_le_iff₀ hg).mp ht
     have hmul := mul_le_mul_of_nonneg_right htg hg.le
-    nlinarith only [hmul]
+    linarith only [hmul]
   have horth := Matrix.orthogonal_clipped_energy_ge X N Y A hX hN hY hA hXN hXY hNY hAcap
     Ω hΩ 0 g t (by norm_num) (by norm_num) hg hg1 ht0 hcut
     (by
@@ -506,7 +506,7 @@ lemma exists_aklv_frustrationFree_scalar_parameters :
     ring
   have hu0le : u0 ≤ (1 + log 8192) * u := by
     rw [hu0eq]
-    nlinarith only [mul_le_mul_of_nonneg_left hu hL, hu, hL]
+    linarith only [mul_le_mul_of_nonneg_left hu hL, hu, hL]
   have hlarge : 1 ≤ A * u0 ^ 2 := by
     have hsquare : 1 ≤ u0 ^ 2 := by nlinarith only [hlogg0, hlogq]
     have hm := mul_le_mul_of_nonneg_left hsquare (by linarith only [hA21] : 0 ≤ A)

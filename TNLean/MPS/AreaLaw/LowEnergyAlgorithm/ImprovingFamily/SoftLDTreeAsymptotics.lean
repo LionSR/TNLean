@@ -3,18 +3,17 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
 import QICLean.Spectral.LowEnergy.ChebyshevViability
 
 /-!
-# Cluster bond, tight window losses, word viability, and shrinking-buffer asymptotics
+# Cluster bond, tight window losses, and shrinking-buffer asymptotics
 
 This module establishes the open-MPO cluster-expansion order and bond bound, the shared parameter
 summary, the `50×`-tightened (`1 / 50000`) windowed and perturbation loss bounds and scalar window
-contraction estimates, the unified shrinking-buffer asymptotic bounds, and multi-round ordered-word
-Chebyshev viability for the fourth-order soft-truncated `Generate` merge-tree calibration of
-`SoftLDTreeCalibration.lean` (`m = 4`, `t = 3 ℓ`, `k = ℓ²`, `D_single = Dc²`).
+contraction estimates, and the unified shrinking-buffer asymptotic bounds for the fourth-order
+soft-truncated `Generate` merge-tree calibration of `SoftLDTreeCalibration.lean`
+(`m = 4`, `t = 3 ℓ`, `k = ℓ²`, `D_single = Dc²`).
 
 This supports ALVV, arXiv:1602.08828v2, Theorems `t:aisgaplessefficient` (lines 1424–1437),
 `t:alg1` (lines 1777–1817), and `t:alg2` (lines 1869–1878).
@@ -39,9 +38,6 @@ outside scope and soft-truncation centers satisfy the one-sided lower-estimate c
 * `TNLean.MPS.AreaLaw.ALVV.softLDTree_shrinking_asymptotics`: constants `C_D, C_B, C_M > 0`
   depending only on `η_max` yielding the sharp Theorem 5.9 bounds for all `L ≥ 2, q ≥ 2`,
   `0 < μ ≤ η_max`, and `w ≥ μ / (12 log(L + 2))`.
-* `TNLean.MPS.AreaLaw.ALVV.soft_low_density_chebyshev_word_power_viability`: multi-round
-  (`∀ pow : ℕ`) ordered-word viability improvement between nested spectral windows from a common
-  degree-`k` Kronecker polynomial decomposition.
 -/
 
 open Matrix
@@ -595,102 +591,5 @@ theorem softLDTree_shrinking_asymptotics (etaMax : ℝ) (hetaMax : 0 ≤ etaMax)
         Real.log (q : ℝ) =
       11 * K ^ 2 * 111 * (LL ^ 3 / μ ^ 2) * Real.log (q : ℝ) * S ^ 5 by ring]
   exact ⟨hlogDsingle, hDexp, hMxi, hbond⟩
-
-section WordPowerViability
-
-open scoped BigOperators Kronecker TensorProduct Matrix.Norms.L2Operator
-
-/-- The low spectral span of a symmetric operator does not depend on how the operator is
-written. -/
-private theorem spectralSpanLE_eq_span_of_eq {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] {T₁ T₂ : E →ₗ[ℂ] E} (hT : T₁ = T₂)
-    (h₁ : T₁.IsSymmetric) (h₂ : T₂.IsSymmetric) {r : ℕ} (hr : Module.finrank ℂ E = r)
-    (c : ℝ) :
-    Submodule.spectralSpanLE (h₁.eigenvectorBasis hr) (h₁.eigenvalues hr) c =
-      Submodule.span ℂ (h₂.eigenvectorBasis hr '' {j | h₂.eigenvalues hr j ≤ c}) := by
-  subst hT
-  rfl
-
-/-- Multi-round (`∀ pow : ℕ`) ordered-word viability improvement between nested spectral windows
-`Tlo ≤ Thi` from a common degree-`k` Kronecker polynomial decomposition of a Hermitian matrix `B`.
-Combines `Submodule.exists_isSpectralProjector_chebyshev`,
-`TensorProduct.pow_sum_mapL_eq_sum_words`, and
-`Submodule.IsViable.spectralProjector_between_cutoffs`. ALVV, arXiv:1602.08828v2, Theorems
-`t:aisgapless` (lines 1037–1041) and `t:alg1` (lines 1777–1817). -/
-theorem soft_low_density_chebyshev_word_power_viability
-    {σ e m : Type*} [Fintype σ] [DecidableEq σ] [Fintype e]
-    [Fintype m] [DecidableEq m] {n k : ℕ}
-    (split : σ ≃ e × m) (B : Matrix σ σ ℂ) (hB : B.IsHermitian)
-    (W : Fin n → Matrix m m ℂ)
-    (hpoly : ∀ Q : Polynomial ℂ, Q.natDegree ≤ k →
-      ∃ M : Fin n → Matrix e e ℂ,
-        Polynomial.aeval B Q = (∑ i, M i ⊗ₖ W i).submatrix split split)
-    (c0 c1 upper : ℝ) (hsep : c0 < c1) (hend : c1 ≤ upper) (hNorm : ‖B‖ ≤ upper) :
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ split
-    let Phi := ((EuclideanSpace.basisFun e ℂ).tensorProduct
-      (EuclideanSpace.basisFun m ℂ)).repr
-    let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-      (EuclideanSpace ℂ e) (EuclideanSpace ℂ m))
-    let A : Fin n → EuclideanSpace ℂ m →L[ℂ] EuclideanSpace ℂ m :=
-      fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := m) (W r)
-    let lower := (Submodule.spectralSpanLE hB.eigenvectorBasis hB.eigenvalues c0).map
-      Tm.toLinearEquiv.toLinearMap
-    let higher := (Submodule.spectralSpanLE hB.eigenvectorBasis hB.eigenvalues c1).map
-      Tm.toLinearEquiv.toLinearMap
-    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((c1 - c0) / (upper - c0)))) ^ 2
-    ∀ (pow : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ m)) (delta : ℝ),
-      Submodule.IsViable (F := EuclideanSpace ℂ e) delta S higher → delta < 1 →
-      let grow := ⨆ w : Fin pow → Fin n,
-        S.map ((List.ofFn (fun j ↦ A (w j))).prod : _ →ₗ[ℂ] _)
-      Module.finrank ℂ grow ≤ n ^ pow * Module.finrank ℂ S ∧
-        Submodule.IsViable (F := EuclideanSpace ℂ e)
-          (Delta ^ pow / (1 - delta) ^ 2) grow lower := by
-  classical
-  intro U Phi Tm A lower higher Delta
-  obtain ⟨hK, _, hupper, hmap⟩ :=
-    Matrix.exists_canonical_isometric_spectral_data B hB hB.eigenvectorBasis hB.eigenvalues
-      hB.toEuclideanCLM_eigenvectorBasis c0 c0 upper rfl hNorm Tm
-  let Hm : (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) →L[ℂ]
-      (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) :=
-    Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
-      Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) B ∘L
-      Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap
-  have hHm : (Hm : (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) →ₗ[ℂ]
-      (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e)).IsSymmetric := hK
-  obtain ⟨p, hdeg, _, hp⟩ :=
-    Submodule.exists_isSpectralProjector_chebyshev Hm hHm rfl k hsep hend hupper
-  obtain ⟨M, hMmat⟩ := hpoly (p.map (algebraMap ℝ ℂ)) (Polynomial.natDegree_map_le.trans hdeg.le)
-  have hM := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-    split M W (Polynomial.aeval B (p.map (algebraMap ℝ ℂ))) hMmat
-  let Bops : Fin n → EuclideanSpace ℂ e →L[ℂ] EuclideanSpace ℂ e :=
-    fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := e) (M r)
-  have hfilter : Polynomial.aeval Hm (p.map (algebraMap ℝ ℂ)) =
-      ∑ r, TensorProduct.mapL (A r) (Bops r) :=
-    (TNLean.MPS.AreaLaw.aeval_toEuclideanCLM_conj B Tm _).trans hM
-  have hHmK : (Tm.toLinearEquiv : _ →ₗ[ℂ] _) ∘ₗ B.toEuclideanLin ∘ₗ
-      (Tm.symm.toLinearEquiv : _ →ₗ[ℂ] _) =
-      (Hm : (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) →ₗ[ℂ]
-        (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e)) :=
-    LinearMap.ext fun _ ↦ rfl
-  have hhigher : higher = Submodule.span ℂ
-      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ c1}) :=
-    (hmap c1).trans (spectralSpanLE_eq_span_of_eq hHmK hK hHm rfl c1)
-  have hlower : lower = Submodule.span ℂ
-      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ c0}) :=
-    (hmap c0).trans (spectralSpanLE_eq_span_of_eq hHmK hK hHm rfl c0)
-  intro pow S delta hS hdelta grow
-  have hpower : (Polynomial.aeval Hm (p.map (algebraMap ℝ ℂ))) ^ pow =
-      ∑ w : Fin pow → Fin n, TensorProduct.mapL (List.ofFn (fun j ↦ A (w j))).prod
-        (List.ofFn (fun j ↦ Bops (w j))).prod :=
-    (congrArg (· ^ pow) hfilter).trans (TensorProduct.pow_sum_mapL_eq_sum_words A Bops pow)
-  have hspec := Submodule.IsViable.spectralProjector_between_cutoffs
-    (𝕜 := ℂ) (M := EuclideanSpace ℂ m) (R := EuclideanSpace ℂ e) (hp.pow pow) hsep.le
-    (fun w : Fin pow → Fin n ↦ (List.ofFn (fun j ↦ A (w j))).prod)
-    (fun w : Fin pow → Fin n ↦ (List.ofFn (fun j ↦ Bops (w j))).prod)
-    hpower (hhigher ▸ hS) hdelta (pow_nonneg (sq_nonneg _) pow)
-  exact ⟨by simpa only [Fintype.card_fun, Fintype.card_fin] using hspec.1,
-    hlower.symm ▸ hspec.2⟩
-
-end WordPowerViability
 
 end TNLean.MPS.AreaLaw.ALVV

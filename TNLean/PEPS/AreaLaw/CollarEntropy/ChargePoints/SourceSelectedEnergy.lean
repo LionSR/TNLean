@@ -64,8 +64,8 @@ theorem selectedEnergy_le_of_density_le_add
       (Real.rpow_add_le_add_rpow hδ hρ (by norm_num) (by norm_num))
   have hsum : (1 - p) * density ^ (1 / 8 : ℝ) + (1 - p) * tail + p ≤
       δ ^ (1 / 8 : ℝ) + ρ ^ (1 / 8 : ℝ) + tail + ε := by
-    nlinarith only [hroot, hpε,
-      mul_nonneg hp (Real.rpow_nonneg hdensity (1 / 8 : ℝ)), mul_nonneg hp htail]
+    linarith only [mul_nonneg hp (Real.rpow_nonneg hdensity (1 / 8 : ℝ)), mul_nonneg hp htail,
+      hdensity, htail, hp, hpε, hroot]
   refine henergy.trans ((div_le_div_of_nonneg_right
     (_root_.add_le_add (_root_.add_le_add le_rfl
       (mul_le_mul_of_nonneg_left hsum hA)) le_rfl)

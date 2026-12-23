@@ -435,7 +435,7 @@ theorem interleaved_single_base_tree_radius_le {L Dref : ℕ} {a : ℝ}
   have hNtree0 : (0 : ℝ) < Nat.ceil (1 / a) := by exact_mod_cast Nat.zero_lt_one.trans_le hNtree
   have hroot : 0 < sqrt ((L : ℝ) + 1) := sqrt_pos.mpr (by positivity)
   have haN : 1 ≤ a * (Nat.ceil (1 / a) : ℝ) := by
-    have hb := (div_le_iff₀ ha).mp (Nat.le_ceil (1 / a)); nlinarith only [hb]
+    have hb := (div_le_iff₀ ha).mp (Nat.le_ceil (1 / a)); linarith only [hb]
   have hDR : 0 < (Dref : ℝ) * sqrt ((L : ℝ) + 1) := mul_pos hDref0 hroot
   rw [Nat.cast_mul]
   apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
@@ -737,7 +737,7 @@ private theorem exists_sampleOnce_effective_length_polynomial_bounds
     have ha1 : a ≤ 1 := (div_le_one (by positivity)).mpr (by linarith only [hDs])
     dsimp only [tau]; nlinarith only [ha0, ha1]
   have hepsTargetLe1 : epsilonFinal ≤ 1 := by
-    have hc2 : c ^ 2 ≤ 1 := by nlinarith only [hc0, hc1]
+    have hc2 : c ^ 2 ≤ 1 := by linarith only [hc0, hc1, mul_nonneg hc0.le (sub_nonneg.2 hc1)]
     dsimp only [epsilonFinal]; nlinarith only [hc2, hrhoTarget0, hrho1]
   have hbtree1 : 1 ≤ btree := by
     have harg : 1 ≤ 32 * (r : ℝ) * ((L : ℝ) + 1) / tau := (one_le_div htau0).mpr (by

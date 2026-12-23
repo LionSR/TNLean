@@ -200,7 +200,7 @@ theorem coarse_mutualInformation_le_of_sublinearCollarBoundAt {q R : ℕ}
   have hnhi : (n : ℝ) ≤ K * u := by
     have := Nat.ceil_lt_add_one (show 0 ≤ c₁ * (A * u + 3) by positivity)
     rw [← hn] at this
-    have : c₁ * (A * u + 3) + 1 ≤ c₁ * (A * u + 4) := by nlinarith only [hc₁1]
+    have : c₁ * (A * u + 3) + 1 ≤ c₁ * (A * u + 4) := by linarith only [hc₁1]
     rw [hK]; nlinarith
   have hnu : u ≤ n := by nlinarith only [hA1, hc₁1, huN, hnlo, hnhi]
   have hn0 : 0 < n := by exact_mod_cast (show (0 : ℝ) < n by linarith only [hu2, hnu])
@@ -214,7 +214,7 @@ theorem coarse_mutualInformation_le_of_sublinearCollarBoundAt {q R : ℕ}
     hs₀lo (by nlinarith only [hc₁1, hAu, hnlo]) hn0 (by
       have h1 : max Ctpl 0 * N₀ ≤ c₁ := by
         rw [hc₁]
-        nlinarith only [le_max_right Ctpl 0, (Nat.cast_nonneg N₀ : (0 : ℝ) ≤ N₀)]
+        linarith only [le_max_right Ctpl 0, (Nat.cast_nonneg N₀ : (0 : ℝ) ≤ N₀)]
       have h2 : (0 : ℝ) ≤ max Ctpl 0 * N₀ := by positivity
       have h3 : (s₀ + 1 : ℝ) ≤ A * u + 3 := by linarith only [hs₀hi]
       calc max Ctpl 0 * N₀ * (s₀ + 1 : ℝ) ≤ c₁ * (A * u + 3) :=

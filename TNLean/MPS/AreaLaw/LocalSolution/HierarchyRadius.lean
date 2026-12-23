@@ -31,8 +31,9 @@ theorem monotone_hierarchyMajorant (e s : ℝ) : Monotone (Real.hierarchyMajoran
   intro m
   rw [Real.hierarchyMajorant_succ]
   apply Real.le_sqrt_of_sq_le
-  nlinarith [sq_nonneg (Real.hierarchyMajorant e s m),
-    sq_nonneg ((e + 2 * Real.hierarchyMajorant e s m) ^ s)]
+  linarith only [sq_nonneg (Real.hierarchyMajorant e s m),
+    sq_nonneg ((e + 2 * Real.hierarchyMajorant e s m) ^ s), sq_nonneg (e.hierarchyMajorant s m),
+    sq_nonneg ((e + 2 * e.hierarchyMajorant s m) ^ s)]
 
 /-- Every adaptive window has strictly positive radius when the coupling bound is positive.
 Hastings, arXiv:cond-mat/0508554v3, lines 676–685. -/
@@ -201,7 +202,7 @@ theorem hierarchyWindowEnergy_le_quarter_gap {h : ℕ} (hh : 2 ≤ h)
   have hr' : 512 * H ^ 2 * A ≤ r := hr
   have ht : 64 * H * A ≤ r / (8 * H) := by
     rw [le_div_iff₀ (by positivity : 0 < 8 * H)]
-    nlinarith only [hr']
+    linarith only [hr']
   have hlogA : Real.log (J / Δ) ≤ A := by
     dsimp [A]
     linarith only [le_max_right 0 (Real.log (J / Δ))]
@@ -219,7 +220,8 @@ theorem hierarchyWindowEnergy_le_quarter_gap {h : ℕ} (hh : 2 ≤ h)
     linarith [Real.add_one_le_exp (36 * H)]
   have hdecay : A + 38 * H - r / (8 * H) ≤ -2 := by
     have hHA : H ≤ H * A := by nlinarith only [hH, hA]
-    have hAH : 2 * A ≤ H * A := by nlinarith only [hH, hA]
+    have hAH : 2 * A ≤ H * A := by
+        linarith only [hH, hA, mul_nonneg (sub_nonneg.2 hH) (sub_nonneg.2 hA)]
     nlinarith only [hH, ht, hHA, hAH]
   have hExp2 : (4 : ℝ) ≤ Real.exp 2 := by
     have := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) hExp1 2
@@ -312,7 +314,7 @@ theorem hierarchySum_le_const (f : ℕ → ℕ → ℝ) (B : ℝ) (h k : ℕ)
     have hright := ih (by omega) (2 * j + 1)
     have htop := hf n (by omega) j
     rw [hierarchySum_succ, pow_succ]
-    nlinarith
+    linarith only [hleft, hright, htop]
 
 /-- All tree radii and the closing-link radius obey the common energy envelope.
 Hastings, arXiv:cond-mat/0508554v3, lines 709–720, with the periodic closing window. -/

@@ -159,8 +159,9 @@ theorem valid_oracle_soft_ld_tree_good {L q : ℕ} {K' etaLD w beta : ℝ}
     measurableSet_canonicalWordTrimTreeGoodOfTargets hwidth N F power s xi target (3 / 200)
   have hGoodCompl : intervalSamplingMeasure L q Goodᶜ ≤
       ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta := by
-    apply intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le_of_bound hwidth
-      (by omega) N F hN hxi.le hxi1 hleaf le_rfl target (by norm_num)
+    with_reducible_and_instances
+      apply intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le_of_bound hwidth
+        (by omega) N F hN hxi.le hxi1 hleaf le_rfl target (by norm_num)
     intro J
     obtain ⟨⟨p, r⟩, hpr, hrL, hlongJ⟩ := J
     dsimp only
@@ -216,7 +217,7 @@ theorem valid_oracle_soft_ld_tree_good {L q : ℕ} {K' etaLD w beta : ℝ}
       (((samplingFailureBound_mono_dim hdimThi).trans (hfailure _ hQ)).trans htail)))
     intro u hfail himage
     apply hfail
-    obtain ⟨Uref, hGU, hUG, hUMPS⟩ := hUrefM (Klev + 1) (by omega) hKL'
+    with_reducible_and_instances obtain ⟨Uref, hGU, hUG, hUMPS⟩ := hUrefM (Klev + 1) (by omega) hKL'
     rw [show etaLD - 3 * w * ((Klev + 1 : ℕ) : ℝ) = etaJ - 3 * w by
       dsimp only [etaJ]; push_cast; ring] at hGU hUG
     have hsmall : Submodule.IsViable (1 / 400 : ℝ)

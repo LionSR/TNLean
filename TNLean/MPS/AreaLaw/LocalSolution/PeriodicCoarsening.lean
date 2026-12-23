@@ -54,7 +54,8 @@ theorem card_periodicCoarseEdge_fibre {N ℓ : ℕ} (j : Fin N) :
         Set (Fin N × Fin (2 * ℓ))) (↑(Finset.univ : Finset (Fin (2 * ℓ)))) := by
     intro s _
     by_cases hs : (s : ℕ) < ℓ
-    · exact ⟨(j, s), by simp [periodicCoarseEdge, hs], rfl⟩
+    · exact ⟨(j, s), by simp only [periodicCoarseEdge, finRotate_apply, Finset.coe_filter,
+        Finset.mem_univ, true_and, Set.mem_ofPred_eq, hs, ↓reduceIte], rfl⟩
     · refine ⟨((finRotate N).symm j, s), ?_, rfl⟩
       change ((finRotate N).symm j, s) ∈
         Finset.univ.filter (fun i : Fin N × Fin (2 * ℓ) ↦ periodicCoarseEdge i = j)
@@ -145,10 +146,10 @@ theorem periodicCoarseEdge_support {N ℓ : ℕ} (hℓ : 0 < ℓ)
     nlinarith only [this]
   have hxlo : ((j : ℕ) - 1) * (2 * ℓ) ≤ periodicPhysicalCoordinate v := by
     have hd' := Nat.dist_tri_right' (periodicPhysicalCoordinate i) (periodicPhysicalCoordinate v)
-    nlinarith only [hlo, hd, hjw, hd']
+    linarith only [hlo, hd, hjw, hd']
   have hxhi : periodicPhysicalCoordinate v < ((j : ℕ) + 1) * (2 * ℓ) := by
     have hd' := Nat.dist_tri_right (periodicPhysicalCoordinate i) (periodicPhysicalCoordinate v)
-    nlinarith only [hhi, hd, hd']
+    linarith only [hhi, hd, hd']
   have hdiv : periodicPhysicalCoordinate v / (2 * ℓ) = (v.1 : ℕ) := by
     apply Nat.div_eq_of_lt_le
     · dsimp [periodicPhysicalCoordinate]
@@ -204,7 +205,7 @@ theorem periodicCoarseEdge_zero_support {N ℓ : ℕ} (hℓ : 0 < ℓ)
     have hp : 1 ≤ (v.1 : ℕ) := by omega
     have hm := Nat.mul_le_mul_right (2 * ℓ) hp
     dsimp [periodicPhysicalCoordinate] at hx
-    nlinarith only [Nat.zero_le (v.2 : ℕ), hx, hm]
+    linarith only [Nat.zero_le (v.2 : ℕ), hx, hm]
   · right
     by_contra hn
     have hp : (v.1 : ℕ) + 2 ≤ N := by have := v.1.isLt; omega

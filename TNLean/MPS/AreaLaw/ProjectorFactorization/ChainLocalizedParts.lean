@@ -453,7 +453,7 @@ theorem exists_supported_interactionAverage_approx (hq : 1 ≤ q)
             hermitianUnitaryPath H t * hermitianUnitaryPath H₀ (-t)‖ +
           ‖hermitianUnitaryPath H t * hermitianUnitaryPath H₀ (-t) - U t‖ :=
           norm_sub_le_norm_sub_add_norm_sub _ _ _
-      _ ≤ g t := by simp only [g, hε]; nlinarith only [abs_nonneg t, h1, h2]
+      _ ≤ g t := by simp only [g, hε]; linarith only [abs_nonneg t, h1, h2]
   -- integrability
   have hUcont : Continuous U :=
     (show Differentiable ℝ U from fun t ↦ (hU t).differentiableAt).continuous

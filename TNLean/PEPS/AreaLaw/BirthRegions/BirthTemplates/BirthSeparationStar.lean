@@ -91,7 +91,7 @@ private theorem interior_repairNormTriangle_strict {s : RepairFanSlot} {x : ℝ 
     have := hsub (hball hmem)
     simp only [intHalfPlane, Set.mem_ofPred_eq, Prod.fst_add, Prod.snd_add, Prod.smul_fst,
       Prod.smul_snd, smul_eq_mul, Int.cast_zero] at this
-    nlinarith only [hab', ht, this]
+    linarith only [hab', ht, this, mul_pos hab' ht]
   have h₂ : interior (repairNormTriangle 1 s) ⊆
       intHalfPlane (repairSlotFacets s).2.1.1 (repairSlotFacets s).2.1.2 0 :=
     interior_subset.trans fun _ h ↦ h.1.2

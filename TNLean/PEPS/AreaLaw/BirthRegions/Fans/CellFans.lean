@@ -122,8 +122,8 @@ private theorem sidePoint_segment (c : ℝ × ℝ) (r : ℝ) (side : Fin 4)
   constructor
   · rintro ⟨a, ha, rfl⟩
     refine ⟨u + a * (v - u), ⟨?_, ?_⟩, ?_⟩
-    · nlinarith [mul_nonneg ha.1 (sub_nonneg.mpr huv.le)]
-    · nlinarith [mul_nonneg (sub_nonneg.mpr ha.2) (sub_nonneg.mpr huv.le)]
+    · linarith only [mul_nonneg ha.1 (sub_nonneg.mpr huv.le), huv, ha]
+    · linarith only [mul_nonneg (sub_nonneg.mpr ha.2) (sub_nonneg.mpr huv.le), huv, ha]
     · exact haff a
   · rintro ⟨w, hw, rfl⟩
     refine ⟨(w - u) / (v - u), ⟨?_, ?_⟩, ?_⟩
@@ -564,7 +564,7 @@ private theorem radial_triangle_inter_closedBall (c a b : ℝ × ℝ) (r : ℝ)
       exact hd
     have hu' : 2 * u ≤ 1 := by
       apply (mul_le_mul_iff_left₀ hr).mp
-      nlinarith only [hd]
+      linarith only [hd]
     refine ⟨AffineMap.lineMap c y (2 * u), ?_, ?_⟩
     · exact mem_convexJoin.mpr ⟨c, by simp, y, hy,
         lineMap_mem_segment ℝ c y ⟨by linarith only [hu.1, hu], hu'⟩⟩

@@ -169,8 +169,9 @@ theorem exists_physical_dg_interval_mixed_entropy_bound :
   let D : ℕ → ℕ := fun i ↦ let m := q * 2 ^ i; let ui := 1 + Real.log (m : ℝ) + Real.log (1 / g)
     (m * ⌈A * ui ^ 2 / g⌉₊ ^ 2) ^ (22 * ⌈A * ui ^ 2 / g⌉₊)
   have hqm (i : ℕ) : q ≤ q * 2 ^ i := Nat.le_mul_of_pos_right q (pow_pos (by decide) i)
-  obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
-    (ManyBody.cutEquiv beta J) Tm (actualRegionSplit_symm_eq beta J) G hρ hρ1 hsupp
+  with_reducible_and_instances
+    obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
+      (ManyBody.cutEquiv beta J) Tm (actualRegionSplit_symm_eq beta J) G hρ hρ1 hsupp
   let hρJ := ManyBody.regionMatrix_posSemidef beta hρ J
   have htail (i : ℕ) (_ : i < Fintype.card (ManyBody.RegionConfig beta J)) :
       (∑ a ∈ Finset.univ.filter (fun a : Fin (Fintype.card (ManyBody.RegionConfig beta J)) ↦
@@ -274,8 +275,9 @@ theorem exists_physical_dg_maximallyMixed_mutualInformation_bound :
       (fun ρ hρ hρ1 hsupp p r' hpr hrL ↦ by
         convert hmix L q p r' hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap ρ hρ hρ1
           (by convert hsupp using 0) using 0)
-  exact ⟨hρG, hρG1, hentG, fun k hkL ↦ (hpref k hkL).trans_eq (by ring),
-    fun p r' hpr hrL ↦ (hinter p r' hpr hrL).trans_eq (by ring)⟩
+  with_reducible_and_instances
+    exact ⟨hρG, hρG1, hentG, fun k hkL ↦ (hpref k hkL).trans_eq (by ring),
+      fun p r' hpr hrL ↦ (hinter p r' hpr hrL).trans_eq (by ring)⟩
 
 /-- **Sharp mutual-information area law for a frustration-free maximally mixed ground space
 (uncapped gap).** Uses `gap_le_two_of_isFrustrationFree` to remove the gap cap from both the
@@ -314,8 +316,9 @@ theorem exists_physical_dg_maximallyMixed_mutualInformation_bound_of_isFrustrati
       (fun ρ hρ hρ1 hsupp p r' hpr hrL ↦ by
         convert hmix L q p r' hpr hrL Φ h0 h1 hff mu nu gamma hgamma hmu hnu hmunu hgap ρ hρ hρ1
           (by convert hsupp using 0) using 0)
-  exact ⟨hρG, hρG1, hentG, fun k hkL ↦ (hpref k hkL).trans_eq (by ring),
-    fun p r' hpr hrL ↦ (hinter p r' hpr hrL).trans_eq (by ring)⟩
+  with_reducible_and_instances
+    exact ⟨hρG, hρG1, hentG, fun k hkL ↦ (hpref k hkL).trans_eq (by ring),
+      fun p r' hpr hrL ↦ (hinter p r' hpr hrL).trans_eq (by ring)⟩
 end DGMixedStateEntropy
 section UniformBandwidthLDMixedStateEntropy
 
@@ -339,7 +342,7 @@ private lemma ld_mixed_log_count_le_Keff_cube
   have huipos : 0 < ui := humpos.trans_le hui_ge
   have hvi_ratio : vi ≤ (vm / um) * ui := by
     rw [div_mul_eq_mul_div, le_div_iff₀ humpos]; dsimp only [vi, vm]
-    nlinarith only [hlogeta, hui_ge]
+    linarith only [hlogeta, hui_ge, mul_nonneg hlogeta (sub_nonneg.2 hui_ge)]
   have hvinn : 0 ≤ vi := by dsimp only [vi]; linarith only [huipos, hlogeta]
   have hvm0 : 0 ≤ vm / um := by dsimp only [vm]; positivity
   clear_value um vm ui vi
@@ -513,9 +516,10 @@ theorem exists_uniform_bandwidth_low_density_mixed_regional_entropy :
             2))).trans (Nat.le_self_pow (by omega : 22 * ellD i ≠ 0) _)
         exact ⟨(Nat.one_le_pow i 2 (by decide)).trans htwoD, htwoD,
           ld_mixed_log_count_le_Keff_cube hA100 hcA hLD hg hg1 hm hlogm hlog⟩
-      obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
-        (ManyBody.cutEquiv beta J) Tm (actualRegionSplit_symm_eq beta J)
-        (G (etaLD - v)) hρ hρ1 hsupp
+      with_reducible_and_instances
+        obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
+          (ManyBody.cutEquiv beta J) Tm (actualRegionSplit_symm_eq beta J)
+          (G (etaLD - v)) hρ hρ1 hsupp
       let hρJ := ManyBody.regionMatrix_posSemidef beta hρ J
       have htail (i : ℕ) (_ : i < Fintype.card (ManyBody.RegionConfig beta J)) :
           (∑ a ∈ Finset.univ.filter
@@ -616,13 +620,15 @@ theorem exists_uniform_bandwidth_low_density_maximallyMixed_mutualInformation :
     obtain ⟨i, hi⟩ := minEigenvalue_achieved hRaw
     exact hRaw.spectralSpanLE_ne_bot_of_mem_spectrum
       (by simpa only [hi] using hRaw.eigenvalues_mem_spectrum_real i) (by linarith only [hveta])
-  obtain ⟨hρIn, hρIn1, hentIn, hpref, hinter⟩ :=
-    maximallyMixed_mutualInformation_of_interval_bound (G (etaLD - v)) hGinne
-      (Real.log (rOuter : ℝ) + K * ((1 + 1 / v) * V ^ 3 + etaLD * V))
-      (fun ρ hρ hρ1 hsupp p r' hpr hrL ↦ by
-        convert hmix etaLD hLD L q p r' v hq hpr hrL hv Φ h0 h1 ρ hρ hρ1
-          (by convert hsupp using 0) using 0)
-  exact ⟨hρIn, hρIn1, hentIn, fun k hkL ↦ (hpref k hkL).trans_eq (by ring),
-    fun p r' hpr hrL ↦ (hinter p r' hpr hrL).trans_eq (by ring)⟩
+  with_reducible_and_instances
+    obtain ⟨hρIn, hρIn1, hentIn, hpref, hinter⟩ :=
+      maximallyMixed_mutualInformation_of_interval_bound (G (etaLD - v)) hGinne
+        (Real.log (rOuter : ℝ) + K * ((1 + 1 / v) * V ^ 3 + etaLD * V))
+        (fun ρ hρ hρ1 hsupp p r' hpr hrL ↦ by
+          convert hmix etaLD hLD L q p r' v hq hpr hrL hv Φ h0 h1 ρ hρ hρ1
+            (by convert hsupp using 0) using 0)
+  with_reducible_and_instances
+    exact ⟨hρIn, hρIn1, hentIn, fun k hkL ↦ (hpref k hkL).trans_eq (by ring),
+      fun p r' hpr hrL ↦ (hinter p r' hpr hrL).trans_eq (by ring)⟩
 end UniformBandwidthLDMixedStateEntropy
 end TNLean.MPS.AreaLaw

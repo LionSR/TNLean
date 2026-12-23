@@ -166,7 +166,7 @@ theorem designated_split_mixture_dilution_planeDomainGraph
     i hn hm hr hD hDpos hC hL hrows hclear
   have hpo := mul_le_mul_of_nonneg_left ho (sub_nonneg.mpr hp1)
   have hpn := mul_le_mul_of_nonneg_left hn' hp0
-  nlinarith only [hpo, hpn]
+  linarith only [hpo, hpn]
 
 open Classical in
 /-- A deterministic fill round also preserves dilution under its common mixture
@@ -194,7 +194,7 @@ theorem fill_split_mixture_dilution_planeDomainGraph
     i hn hm hr hD hDpos hC hL hrows hclear
   have hpo := mul_le_mul_of_nonneg_left ho (sub_nonneg.mpr hp1)
   have hpn := mul_le_mul_of_nonneg_left hn' hp0
-  nlinarith only [hpo, hpn]
+  linarith only [hpo, hpn]
 
 end CollarScan
 

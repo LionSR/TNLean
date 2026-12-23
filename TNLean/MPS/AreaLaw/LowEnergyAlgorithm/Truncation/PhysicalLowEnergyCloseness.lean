@@ -520,7 +520,7 @@ private theorem exists_low_energy_residual_threshold
   refine ⟨t, rfl, by dsimp only [t]; linarith only [heta, hlog],
     by dsimp only [t]; linarith only [hlog], htail.trans hz1, ?_⟩
   have hsmall := (le_div_iff₀ hden).mp (min_le_right 1 (delta * w ^ 2 / (2 * (6 + eta))))
-  exact (mul_le_mul_of_nonneg_left htail hden.le).trans (by nlinarith only [hsmall])
+  exact (mul_le_mul_of_nonneg_left htail hden.le).trans (by linarith only [hsmall])
 
 /-- Actual hard truncation gives closeness at shifted physical low-energy
 cutoffs in both directions. The original centered ground energy and the

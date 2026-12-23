@@ -674,7 +674,8 @@ private theorem exists_improving_family_core :
         by_cases hδ0 : δ ≤ 0
         · exact hδ0.trans (by positivity)
         · have h1 : (1 - δ) ^ 2 ≤ 1 := by nlinarith only [hδ, hδ0]
-          have h2 : 0 < (1 - δ) ^ 2 := by nlinarith only [hδ]
+          have h2 : 0 < (1 - δ) ^ 2 := by
+              linarith only [hδ, mul_pos (sub_pos.2 hδ) (sub_pos.2 hδ)]
           rw [le_div_iff₀ h2]
           nlinarith only [hδ, h1]
       · have htop := iSup_map_word_eq_top Af S (hAf δ S G hS hδ hG).1

@@ -681,9 +681,10 @@ theorem exists_common_collar_mpo_tensor_family
   have hsub : E ⊆ J := interval_mono hpc hdr
   have hEmpty : E \ J = ∅ := Finset.sdiff_eq_empty_iff_subset.mpr hsub
   have hover : max c p ≤ min d r := by omega
-  obtain ⟨hcard, hbond, htransfer⟩ :=
-    changingRegionalMiddleFamily_mpo_and_global_decomposition hq hcd (hdr.trans hrL)
-      (hpc.trans (hcd.trans hdr)) hrL hover W0 (fun _ ↦ B) hW0
+  with_reducible_and_instances
+    obtain ⟨hcard, hbond, htransfer⟩ :=
+      changingRegionalMiddleFamily_mpo_and_global_decomposition hq hcd (hdr.trans hrL)
+        (hpc.trans (hcd.trans hdr)) hrL hover W0 (fun _ ↦ B) hW0
   refine ⟨Fintype.card I, fun j ↦ Wall (number.symm j), ?_, ?_, ?_⟩
   · change Fintype.card I = Fintype.card (Fin n) *
       q ^ (2 * (E \ J).card + 2 * (J \ E).card) at hcard

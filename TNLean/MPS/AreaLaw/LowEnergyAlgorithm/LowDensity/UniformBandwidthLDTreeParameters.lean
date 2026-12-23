@@ -103,8 +103,9 @@ theorem refined_bond_polynomial_and_log_le {L M DrefR : ℕ} {delta' : ℝ}
   have hY : 1 ≤ Y := by
     dsimp only [Y]; rw [one_le_div (sq_pos_of_pos hd0)]
     have hD2 : (1 : ℝ) ≤ (DrefR : ℝ) ^ 2 := one_le_pow₀ hDR
-    nlinarith only [hd0, hd1, one_le_mul_of_one_le_of_one_le
-      (one_le_mul_of_one_le_of_one_le hD2 hLR) hMR]
+    linarith only [one_le_mul_of_one_le_of_one_le
+      (one_le_mul_of_one_le_of_one_le hD2 hLR) hMR, hd0, hd1, hMR, hLR, hD2,
+      mul_nonneg hd0.le (sub_nonneg.2 hd1)]
   have hXeq : 256 * (DrefR : ℝ) ^ 2 * ((L : ℝ) + 1) * (M : ℝ) / delta' ^ 2 = 256 * Y := by
     dsimp only [Y]; ring
   have hBout1 : 1 ≤ Bout := by
@@ -198,10 +199,10 @@ theorem uniformLDBasisLogBound_mono {K1 K2 etaLD v1 v2 eps : ℝ} {L q r1 r2 : �
   have ha12 : a1 ≤ a2 := by
     have hrR : (r1 : ℝ) ≤ r2 := by exact_mod_cast hr12
     dsimp only [a1, a2]
-    linarith [Real.log_le_log (by positivity) hinv12, Real.log_le_log (by positivity)
+    linarith only [Real.log_le_log (by positivity) hinv12, Real.log_le_log (by positivity)
       (div_le_div_of_nonneg_right (show 1024 * ((L : ℝ) + 1) * ((r1 : ℝ) + 1) ≤
         1024 * ((L : ℝ) + 1) * ((r2 : ℝ) + 1) by nlinarith only [Nat.cast_nonneg (α := ℝ) L, hrR])
-        heps0.le)]
+        heps0.le), heps0, hu12, hrR]
   have hlog1 : 0 ≤ 1 + Real.log a1 := by linarith only [Real.log_nonneg ha1, ha1]
   have ha1_pos : 0 < a1 := by linarith only [ha1]
   have hK2 : 0 ≤ K2 := hK1.le.trans hK12

@@ -112,7 +112,7 @@ theorem softWindowPerturbationLoss_le {R xi w c M : ℝ} (hw : 0 < w) (hw1 : w �
         ring
     _ ≤ 1 / 1000 := by
         rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-        have hw2' : w ^ 2 ≤ 1 := by nlinarith only [hw, hw1]
+        have hw2' : w ^ 2 ≤ 1 := by linarith only [hw, hw1, mul_nonneg hw.le (sub_nonneg.2 hw1)]
         nlinarith only [hM, hw2']
 
 /-- The contraction between two windows separated by at least `w / 2`, with lower cutoff at
@@ -360,7 +360,7 @@ theorem softWindowPerturbationLoss_le_of_band {R xi w c M etaMax : ℝ}
         ring
     _ ≤ 1 / 1000 := by
         rw [div_le_div_iff₀ (by linarith only [hM, hetaMax]) (by norm_num)]
-        have hw2' : w ^ 2 ≤ 1 := by nlinarith only [hw, hw1]
+        have hw2' : w ^ 2 ≤ 1 := by linarith only [hw, hw1, mul_nonneg hw.le (sub_nonneg.2 hw1)]
         have hpos : 0 ≤ M + etaMax + 39 := by linarith only [hM, hetaMax]
         nlinarith only [hw2', hpos, hM, hetaMax]
 

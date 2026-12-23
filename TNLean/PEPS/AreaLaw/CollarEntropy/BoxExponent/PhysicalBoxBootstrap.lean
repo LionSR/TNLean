@@ -243,7 +243,7 @@ theorem uniform_boxEntropy_improvement_explicit
   rw [hregion] at hresult
   have hp2 : 1 + (1 - BootstrapParameters.ell e₀) * e ≤ 2 := by
     have hell : 0 ≤ BootstrapParameters.ell e₀ := F.ell_pos.le
-    nlinarith only [mul_nonneg hell hepos.le, he₀₁, hee₀, hepos, hell]
+    linarith only [mul_nonneg hell hepos.le, he₀₁, hee₀, hepos, hell]
   have hbase : (24 : ℝ) ^ (1 + (1 - BootstrapParameters.ell e₀) * e) ≤ 576 := by
     have hb := Real.rpow_le_rpow_of_exponent_le (by norm_num : (1 : ℝ) ≤ 24) hp2
     norm_num at hb ⊢
@@ -522,7 +522,7 @@ theorem boxEntropy_power_le_of_succ_clearance
       have hu := Entropy.OrderedSetFunction.union_biUnion_le_sum
         (ManyBody.regionEntropy Ω)
         (ManyBody.regionEntropy_union_le _ Ω hΩ) ∅ Xs Finset.univ
-        (by intros; simp) (fun i _ j _ hij ↦ hdisj hij)
+        (by intros; simp only [Finset.disjoint_empty_left]) (fun i _ j _ hij ↦ hdisj hij)
       simpa only [Finset.empty_union, ManyBody.regionEntropy_empty _ Ω hΩ,
         zero_add, hunion] using hu
     have hcard : Fintype.card ι ≤ 4 := by
@@ -531,7 +531,8 @@ theorem boxEntropy_power_le_of_succ_clearance
       ManyBody.regionEntropy Ω (rectRegion A Q) ≤
           ∑ i : ι, ManyBody.regionEntropy Ω (Xs i) := hsumEntropy
       _ ≤ ∑ _ : ι, C * (Q.size : ℝ) ^ p := Finset.sum_le_sum fun i _ ↦ hbound i
-      _ = (Fintype.card ι : ℝ) * (C * (Q.size : ℝ) ^ p) := by simp
+      _ = (Fintype.card ι : ℝ) * (C * (Q.size : ℝ) ^ p) := by simp only [Finset.sum_const,
+          Finset.card_univ, nsmul_eq_mul]
       _ ≤ 4 * (C * (Q.size : ℝ) ^ p) :=
         mul_le_mul_of_nonneg_right (by exact_mod_cast hcard)
           (mul_nonneg hC (Real.rpow_nonneg (Nat.cast_nonneg _) _))

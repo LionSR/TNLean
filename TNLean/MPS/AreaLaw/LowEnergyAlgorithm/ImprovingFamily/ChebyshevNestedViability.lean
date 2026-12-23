@@ -478,4 +478,94 @@ theorem exists_sharp_regional_family_of_scalar_budgets
   apply Real.exp_le_exp.mpr
   nlinarith only [mul_nonneg (sq_nonneg (ell : ℝ)) (sub_nonneg.mpr hsqrt)]
 
+namespace ALVV
+
+section WordPowerViability
+
+open scoped Kronecker
+
+/-- Multi-round (`∀ pow : ℕ`) ordered-word viability improvement between nested spectral windows
+`Tlo ≤ Thi` from a common degree-`k` Kronecker polynomial decomposition of a Hermitian matrix `B`.
+Combines `Submodule.exists_isSpectralProjector_chebyshev`,
+`TensorProduct.pow_sum_mapL_eq_sum_words`, and
+`Submodule.IsViable.spectralProjector_between_cutoffs`. ALVV, arXiv:1602.08828v2, Theorems
+`t:aisgapless` (lines 1037–1041) and `t:alg1` (lines 1777–1817). -/
+theorem soft_low_density_chebyshev_word_power_viability
+    {σ e m : Type*} [Fintype σ] [DecidableEq σ] [Fintype e]
+    [Fintype m] [DecidableEq m] {n k : ℕ}
+    (split : σ ≃ e × m) (B : Matrix σ σ ℂ) (hB : B.IsHermitian)
+    (W : Fin n → Matrix m m ℂ)
+    (hpoly : ∀ Q : Polynomial ℂ, Q.natDegree ≤ k →
+      ∃ M : Fin n → Matrix e e ℂ,
+        Polynomial.aeval B Q = (∑ i, M i ⊗ₖ W i).submatrix split split)
+    (c0 c1 upper : ℝ) (hsep : c0 < c1) (hend : c1 ≤ upper) (hNorm : ‖B‖ ≤ upper) :
+    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ split
+    let Phi := ((EuclideanSpace.basisFun e ℂ).tensorProduct
+      (EuclideanSpace.basisFun m ℂ)).repr
+    let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
+      (EuclideanSpace ℂ e) (EuclideanSpace ℂ m))
+    let A : Fin n → EuclideanSpace ℂ m →L[ℂ] EuclideanSpace ℂ m :=
+      fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := m) (W r)
+    let lower := (Submodule.spectralSpanLE hB.eigenvectorBasis hB.eigenvalues c0).map
+      Tm.toLinearEquiv.toLinearMap
+    let higher := (Submodule.spectralSpanLE hB.eigenvectorBasis hB.eigenvalues c1).map
+      Tm.toLinearEquiv.toLinearMap
+    let Delta := (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((c1 - c0) / (upper - c0)))) ^ 2
+    ∀ (pow : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ m)) (delta : ℝ),
+      Submodule.IsViable (F := EuclideanSpace ℂ e) delta S higher → delta < 1 →
+      let grow := ⨆ w : Fin pow → Fin n,
+        S.map ((List.ofFn (fun j ↦ A (w j))).prod : _ →ₗ[ℂ] _)
+      Module.finrank ℂ grow ≤ n ^ pow * Module.finrank ℂ S ∧
+        Submodule.IsViable (F := EuclideanSpace ℂ e)
+          (Delta ^ pow / (1 - delta) ^ 2) grow lower := by
+  classical
+  intro U Phi Tm A lower higher Delta
+  obtain ⟨hK, _, hupper, hmap⟩ :=
+    Matrix.exists_canonical_isometric_spectral_data B hB hB.eigenvectorBasis hB.eigenvalues
+      hB.toEuclideanCLM_eigenvectorBasis c0 c0 upper rfl hNorm Tm
+  let Hm : (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) →L[ℂ]
+      (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) :=
+    Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
+      Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) B ∘L
+      Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap
+  have hHm : (Hm : (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) →ₗ[ℂ]
+      (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e)).IsSymmetric := hK
+  obtain ⟨p, hdeg, _, hp⟩ :=
+    Submodule.exists_isSpectralProjector_chebyshev Hm hHm rfl k hsep hend hupper
+  obtain ⟨M, hMmat⟩ := hpoly (p.map (algebraMap ℝ ℂ)) (Polynomial.natDegree_map_le.trans hdeg.le)
+  have hM := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
+    split M W (Polynomial.aeval B (p.map (algebraMap ℝ ℂ))) hMmat
+  let Bops : Fin n → EuclideanSpace ℂ e →L[ℂ] EuclideanSpace ℂ e :=
+    fun r ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := e) (M r)
+  have hfilter : Polynomial.aeval Hm (p.map (algebraMap ℝ ℂ)) =
+      ∑ r, TensorProduct.mapL (A r) (Bops r) :=
+    (aeval_toEuclideanCLM_conj B Tm _).trans hM
+  have hHmK : (Tm.toLinearEquiv : _ →ₗ[ℂ] _) ∘ₗ B.toEuclideanLin ∘ₗ
+      (Tm.symm.toLinearEquiv : _ →ₗ[ℂ] _) =
+      (Hm : (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) →ₗ[ℂ]
+        (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e)) :=
+    LinearMap.ext fun _ ↦ rfl
+  have hhigher : higher = Submodule.span ℂ
+      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ c1}) :=
+    (hmap c1).trans (spectralSpanLE_eigenvectorBasis_congr hK hHm hHmK rfl c1)
+  have hlower : lower = Submodule.span ℂ
+      (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ c0}) :=
+    (hmap c0).trans (spectralSpanLE_eigenvectorBasis_congr hK hHm hHmK rfl c0)
+  intro pow S delta hS hdelta grow
+  have hpower : (Polynomial.aeval Hm (p.map (algebraMap ℝ ℂ))) ^ pow =
+      ∑ w : Fin pow → Fin n, TensorProduct.mapL (List.ofFn (fun j ↦ A (w j))).prod
+        (List.ofFn (fun j ↦ Bops (w j))).prod :=
+    (congrArg (· ^ pow) hfilter).trans (TensorProduct.pow_sum_mapL_eq_sum_words A Bops pow)
+  have hspec := Submodule.IsViable.spectralProjector_between_cutoffs
+    (𝕜 := ℂ) (M := EuclideanSpace ℂ m) (R := EuclideanSpace ℂ e) (hp.pow pow) hsep.le
+    (fun w : Fin pow → Fin n ↦ (List.ofFn (fun j ↦ A (w j))).prod)
+    (fun w : Fin pow → Fin n ↦ (List.ofFn (fun j ↦ Bops (w j))).prod)
+    hpower (hhigher ▸ hS) hdelta (pow_nonneg (sq_nonneg _) pow)
+  exact ⟨by simpa only [Fintype.card_fun, Fintype.card_fin] using hspec.1,
+    hlower.symm ▸ hspec.2⟩
+
+end WordPowerViability
+
+end ALVV
+
 end TNLean.MPS.AreaLaw

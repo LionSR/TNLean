@@ -192,7 +192,7 @@ theorem radius_le_frustrationFreeRadiusConstant {R : ℕ} {J Δ C₀ : ℝ} (hJ 
     have h2 : x / lam ≤ (C₀ / 2 + 3 / 2 + 2 * K) / lam * (n : ℝ) ^ ρ := by
       rw [div_mul_eq_mul_div]
       exact div_le_div_of_nonneg_right hxle hlam.le
-    nlinarith only [div_nonneg hC₀' hlam.le, hnρ, h1, h2]
+    linarith only [div_nonneg hC₀' hlam.le, hnρ, h1, h2]
   rw [frustrationFreeRadiusConstant, Nat.cast_mul, mul_assoc]
   exact mul_le_mul_of_nonneg_left ht (Nat.cast_nonneg _)
 
@@ -247,7 +247,8 @@ private lemma norm_sweepOp_kronecker_excited_le {q R : ℕ} {J Δ : ℝ} (hJ : 0
     rw [sub_dotProduct, smul_dotProduct, dotProduct_comm (WithLp.ofLp Ω)]
     have hΩΩ : WithLp.ofLp Ω ⬝ᵥ star (WithLp.ofLp Ω) = 1 := by
       have := EuclideanSpace.inner_eq_star_dotProduct Ω Ω
-      rw [inner_self_eq_norm_sq_to_K, hΩ] at this; simpa using this.symm
+      rw [inner_self_eq_norm_sq_to_K, hΩ] at this; simpa only [Complex.coe_algebraMap,
+          Complex.ofReal_one, one_pow] using this.symm
     rw [dotProduct_comm] at hΩΩ
     rw [hΩΩ, smul_eq_mul, mul_one, dotProduct_comm, sub_self]
   simpa only [Matrix.toEuclideanCLM_toLp] using hff.norm_sweepOp_pow_apply_le hJ hΔ c t horth

@@ -104,7 +104,7 @@ private theorem uniform_fixed_cut_log_rank_le {Kc b0 etaLD b g g' u u' a : ℝ}
   have hX0 : 0 ≤ X := by rw [hX]; positivity
   have hY0 : 0 ≤ Y := by rw [hY]; positivity
   have hXgrow : X ≤ (X + Y) * (1 + Real.log a) := by
-    nlinarith only [hY0, mul_nonneg (add_nonneg hX0 hY0) (sub_nonneg.mpr hP)]
+    linarith only [mul_nonneg (add_nonneg hX0 hY0) (sub_nonneg.mpr hP), hP, hX0, hY0]
   by_cases hzero : n = 0
   · rw [hzero, Nat.cast_zero, Real.log_zero]
     exact add_nonneg (Real.log_natCast_nonneg _) (by positivity)
@@ -145,7 +145,8 @@ private theorem uniform_fixed_cut_log_rank_le {Kc b0 etaLD b g g' u u' a : ℝ}
     have hterm2 : etaLD * u' ≤ 16 * (etaLD * u) := by
       have := mul_le_mul_of_nonneg_left hu'le hLD.le
       nlinarith only [this, mul_nonneg hLD.le (zero_le_one.trans hu1)]
-    rw [hX]; nlinarith only [hl, hterm1, hterm2, hKc]
+    rw [hX]; linarith only [hKc, hl, hterm1, hterm2, mul_nonneg (sub_nonneg.2 hterm1) hKc.le,
+        mul_nonneg (sub_nonneg.2 hterm2) hKc.le]
   have hbudget : Real.log ((W * D1 ^ 2 : ℕ) : ℝ) ≤
       Real.log (R : ℝ) + K * (X + Y) * (1 + Real.log a) := by
     have hDpos : (0 : ℝ) < (D1 : ℝ) := by exact_mod_cast hD1
@@ -465,7 +466,7 @@ theorem exists_uniform_bandwidth_low_density_single_vector_approximation :
         mul_le_mul hsum hP (by norm_num : (0 : ℝ) ≤ 1) (zero_le_one.trans hsum)
     refine ⟨hB, ?_⟩
     dsimp only [F] at hlog
-    nlinarith only [hlog, hprod]
+    linarith only [hlog, hprod]
   let Bs : ℕ := ⌈Real.exp (F a)⌉₊
   let Bg : ℕ := ⌈Real.exp (F b)⌉₊
   obtain ⟨hBs, hlogs⟩ := hround (show 1 ≤ a by linarith only [ha])
@@ -595,7 +596,7 @@ theorem exists_uniform_bandwidth_low_density_mps_approximation :
   · change Real.log (B : ℝ) ≤ (K + 1) * F * (1 + Real.log b)
     change Real.log (B : ℝ) ≤ E + 1 at hlogB
     dsimp only [E] at hlogB
-    nlinarith only [hlogB, hFP]
+    linarith only [hFP, hlogB]
   · intro ψ hψG hψ
     have htail : ∀ k ∈ Finset.Ico 1 L,
         1 - (ManyBody.regionState_isHermitian (X := fun _ ↦ Fin q)

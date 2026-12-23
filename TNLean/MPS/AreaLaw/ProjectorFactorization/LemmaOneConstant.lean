@@ -96,7 +96,8 @@ theorem sixteen_le_lemmaOneLength_and_le (R : ℕ) {x : ℝ} (hx : 0 ≤ x) :
       have : (1 : ℝ) ≤ 2 * (R + 1) * exp (2 * R) := by
         have : (1 : ℝ) ≤ 2 * (R + 1) := by have := (Nat.cast_nonneg R : (0 : ℝ) ≤ R); linarith only
         nlinarith only [he]
-      nlinarith only [hx, h1, this]
+      linarith only [hx, h1, this, mul_nonneg hx (sub_nonneg.2 this),
+        mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 this)]
     linarith only [h1, h2]
   exact ⟨by rw [hL]; linarith, by rw [hL]; linarith⟩
 

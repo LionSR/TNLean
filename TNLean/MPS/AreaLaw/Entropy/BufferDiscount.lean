@@ -339,7 +339,7 @@ theorem two_mul_condEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 0 
     rw [show (m : ℝ) * (16 * N * ((q : ℝ) ^ (2 * (R + 1)) * J) / (m : ℝ) ^ 2) =
       16 * N * ((q : ℝ) ^ (2 * (R + 1)) * J) / m by field_simp]
     rw [div_le_div_iff₀ hmpos two_pos]
-    nlinarith only [hthr]
+    linarith only [hthr]
   have hElog (hthr : 64 * Real.exp 1 * N *
       Real.log (Real.exp 1 * (q : ℝ) ^ (R + 1)) ^ 2 * J / Δ ≤ m) :
       ∑ j ∈ Finset.range m, 8 * Real.exp 1 * a j ^ 2 *
@@ -378,7 +378,7 @@ theorem two_mul_condEntropy_interval_le_of_family_budget (hq : 1 ≤ q) (hJ : 0 
     rw [show (m : ℝ) * (32 * Real.exp 1 * N * (ℓ ^ 2 * J) / (m : ℝ) ^ 2) =
       32 * Real.exp 1 * N * (ℓ ^ 2 * J) / m by field_simp]
     rw [div_le_div_iff₀ hmpos two_pos]
-    nlinarith only [hthr]
+    linarith only [hthr]
   have hu : ∀ j < m, a j / (1 - a j) ≤ Entropy.tailRadius (J / Δ)
       (Entropy.cutLogBudget (ManyBody.crossingTerms S (X ∪ T j))
         (Entropy.supportDim (fun _ : Fin L ↦ q) ∘ S)) := fun j hj ↦
@@ -526,7 +526,7 @@ private theorem two_mul_condEntropy_interval_le_of_energy_estimate
     have hthr : 4 * C_E ≤ (m : ℝ) * Δ := by
       exact (div_le_iff₀ hΔ).mp hmE
     rw [div_div, div_le_div_iff₀ (mul_pos hmpos hΔ) (by norm_num : (0 : ℝ) < 4)]
-    nlinarith only [hthr]
+    linarith only [hthr]
   have hEΔ : C_E / (m : ℝ) < Δ :=
     (div_lt_one hΔ).mp (hquarter.trans_lt (by norm_num : (1 : ℝ) / 4 < 1))
   have hu : ∀ j < m, a j / (1 - a j) ≤ Entropy.tailRadius (J / Δ)
@@ -564,7 +564,7 @@ private theorem two_mul_condEntropy_interval_le_of_energy_estimate
     refine herr.trans ((div_le_one hmpos).mpr ?_)
     have hcoef : 0 ≤ 4096 * Real.exp 1 * K' :=
       mul_nonneg (by positivity) (zero_le_one.trans hK')
-    nlinarith only [hmF, hcoef]
+    linarith only [hmF, hcoef]
   have hv0 : 0 ≤ C_E / (m : ℝ) / Δ :=
     div_nonneg (div_nonneg hCE hmpos.le) hΔ.le
   have hlog : -(m : ℝ) * Real.log (1 - C_E / (m : ℝ) / Δ) ≤ 2 * C_E / Δ := by

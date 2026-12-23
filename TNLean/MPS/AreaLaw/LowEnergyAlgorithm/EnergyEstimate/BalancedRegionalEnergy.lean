@@ -539,8 +539,9 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
       simp
     rw [hKK']
     exact hAK'
-  obtain ⟨e0, x0, hx0, hAx0, hC, hCnorm, hground, hproject⟩ :=
-    exists_regional_ground_energy_bound hq hlr hrL Φ h0 h1
+  with_reducible_and_instances
+    obtain ⟨e0, x0, hx0, hAx0, hC, hCnorm, hground, hproject⟩ :=
+      exists_regional_ground_energy_bound hq hlr hrL Φ h0 h1
   have hKlow : (K - (e0 : ℂ) • 1).PosSemidef := by
     have hC' : (A - (e0 : ℂ) • 1).PosSemidef := hC
     have hsub := hC'.submatrix g
@@ -596,7 +597,7 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
       (A - (e0 : ℂ) • 1) v) v).re ≤ 3 * ‖v‖ ^ 2 at hvenergy
     rw [he0] at hvenergy
     rw [Matrix.re_inner_toEuclideanCLM_sub_ofReal_smul_one A e v] at hvenergy
-    nlinarith only [hvenergy]
+    linarith only [hvenergy]
   have hwenergy : (inner ℂ
       (TensorProduct.mapL (toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) K)
         (1 : EuclideanSpace ℂ ({x // x ∉ J} → Fin q) →L[ℂ]

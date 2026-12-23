@@ -70,7 +70,7 @@ theorem singleSiteProductOp_one {V : Type*} [Fintype V] {q : ℕ} :
   simp only [singleSiteProductOp, Matrix.one_apply]
   by_cases h : σ = τ
   · subst h
-    simp
+    simp only [↓reduceIte, Finset.prod_const_one]
   · rw [ite_eq_right h]
     obtain ⟨v, hv⟩ : ∃ v : V, σ v ≠ τ v := Function.ne_iff.mp h
     exact Finset.prod_eq_zero (Finset.mem_univ v) (by simp [hv])
@@ -190,7 +190,9 @@ private theorem pow_kronecker_one_add_kronecker {α β : Type*}
   induction m with
   | zero =>
     refine ⟨fun _ ↦ 1, ?_⟩
-    simp
+    simp only [pow_zero, Nat.reduceAdd, Finset.univ_unique, Fin.default_eq_zero, Fin.isValue,
+      Fin.val_eq_zero, zero_mul, implies_true, mul_zero, mul_one, kroneckerMap_one_one,
+      Finset.sum_const, Finset.card_singleton, one_smul]
   | succ m ih =>
     obtain ⟨Y, hY⟩ := ih
     let Y₁ : Fin (m + 2) → Matrix α α ℂ := fun r ↦
@@ -602,7 +604,8 @@ theorem exists_common_physical_aeval_mpo_family_fin_bond_one
     have hent := congrFun (congrFun haeval_cut (eZ σ)) (eZ τ)
     have h1 : φ (Polynomial.aeval (∑ t, F t) P) (eZ σ) (eZ τ) =
         Polynomial.aeval (∑ t, F t) P σ τ := by
-      simp [φ]
+      simp only [Fintype.sum_sum_type, coe_reindexAlgEquiv, reindex_apply, submatrix_apply,
+        Equiv.symm_apply_apply, φ]
     rw [← h1, hent]
     simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply, PZ, singleSiteProductOp_pow,
       singleSiteProductOp]

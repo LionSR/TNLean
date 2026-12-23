@@ -83,8 +83,8 @@ theorem amplificationRadius_le_coefficient_mul_rpow {g C' C₀ α ε : ℝ} (hg 
         have : (K : ℝ) * (m / (1 - ε)) ≤ 2 * K / (1 - ε) * m := by
           rw [mul_div_assoc', div_mul_eq_mul_div]
           gcongr
-          nlinarith only
-        nlinarith only [this]
+          linarith only
+        linarith only [this]
   have hsum : t + K * log n ≤ B * m := by
     have hKlog : (K : ℝ) * log n ≤ K / (1 - ε) * m := by
       calc (K : ℝ) * log n ≤ K * (m / (1 - ε)) := mul_le_mul_of_nonneg_left hlog hK0
@@ -106,7 +106,7 @@ theorem amplificationRadius_le_coefficient_mul_rpow {g C' C₀ α ε : ℝ} (hg 
   have hnpow : 1 ≤ (n : ℝ) ^ ((1 - ε) / α) := one_le_rpow hn1 (by positivity)
   have hceil := Nat.ceil_lt_add_one (by positivity : (0 : ℝ) ≤ (C' * (t + K * log n)) ^ α⁻¹)
   simp only [amplificationRadius]
-  nlinarith only [hpow, hnpow, hceil]
+  linarith only [hpow, hnpow, hceil]
 
 /-- **The radius bound of `eq:amplification-radius`.** For `g > 0`, `C' ≥ 0`, `C₀ ≥ 0`,
 an integer `K`, `0 < α` and `0 < ε ≤ 2/5`, there is a constant `C` such that at every

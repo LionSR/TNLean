@@ -338,7 +338,7 @@ theorem relent_of_projectorFactorization
     have hunit : star (WithLp.ofLp Ω) ⬝ᵥ WithLp.ofLp Ω = 1 := by
       have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) Ω
       rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm, hΩ] at h
-      simpa using h
+      simpa only [Complex.coe_algebraMap, Complex.ofReal_one, one_pow] using h
     exact ⟨by simp only [IsIdempotentElem, vecMulVec_mul_vecMulVec, hunit, one_smul],
       (posSemidef_vecMulVec_self_star _).isHermitian⟩
   have hZEZ : ‖OL * OR * (OBᴴ * OB) * (OL * OR) -
@@ -539,7 +539,8 @@ theorem exists_relent_of_isGapped (R : ℕ) :
     linarith only [this]
   have hξ : 0 < 6 * lemmaOneEndpointLength R J ΔE := by linarith only [hζ8]
   have hpow : 1 ≤ lemmaOneEndpointLength R J ΔE ^ 3 := one_le_pow₀ (by linarith only [hζ8])
-  have hC₁ : 1 ≤ (K₀ + 1) * lemmaOneEndpointLength R J ΔE ^ 3 := by nlinarith only [hK₀, hpow]
+  have hC₁ : 1 ≤ (K₀ + 1) * lemmaOneEndpointLength R J ΔE ^ 3 := by
+      linarith only [hK₀, hpow, mul_nonneg hK₀ (sub_nonneg.2 hpow)]
   rcases lt_or_ge q 2 with hq | hq
   · -- For `q = 1` the window condition fails: the entropy vanishes and `F(ξ', 1) > 0`.
     have hq1 : q = 1 := by have := NeZero.one_le (n := q); omega
@@ -554,7 +555,7 @@ theorem exists_relent_of_isGapped (R : ℕ) :
   refine relent_of_projectorFactorization_of_le_entropy hq hΩ hcl hξ hC₁ (fun m _ ↦ ?_) hS
   obtain ⟨OB, OL, OR, hF'⟩ := hF hJ hΔ h hh hhJ hΩ hgap hspan c m
   refine ⟨OB, OL, OR, hF'.mono (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)⟩
-  nlinarith only [hpow]
+  linarith only [hpow]
 
 end TNLean.MPS.AreaLaw.Hastings
 

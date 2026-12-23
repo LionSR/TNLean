@@ -104,9 +104,10 @@ theorem measurable_projectionMatrix_canonicalIntervalRangeSample
     exact hc.measurable.comp hW
   have hsample0 := (Matrix.measurable_randomRangeSubspace_projection s).comp
     ((hP.comp measurable_fst).prodMk measurable_snd)
-  exact Submodule.measurable_projectionMatrix_map_piLpCongrLeft e
+  convert Submodule.measurable_projectionMatrix_map_piLpCongrLeft e
     (fun x : X × Matrix.rankUnitaryProduct (Fintype.card (interval L p r → Fin q)) ↦
-      Matrix.randomRangeSubspace (P x.1) s x.2) hsample0
+      Matrix.randomRangeSubspace (P x.1) s x.2) (by convert hsample0; rfl)
+  rfl
 
 /-- The canonical sampled parent has a jointly Borel orthogonal projection whenever the merged
 subspace does. -/

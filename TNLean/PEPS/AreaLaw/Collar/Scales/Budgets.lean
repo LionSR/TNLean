@@ -93,10 +93,10 @@ theorem scaleFacts_of_scaleFactsThreshold_le (X : ScannerExponents) {n : ℕ}
     push Not at h
     have : (X.K n : ℝ) * (8 * X.m n) ≤ 2 * (8 * X.m n) :=
       mul_le_mul_of_nonneg_right h (by positivity)
-    nlinarith only [hratio, hdiv, this]
+    linarith only [hratio, hdiv, this]
   have hKpos : (0 : ℝ) < X.K n := by linarith only [hK1]
   have hmK : (n : ℝ) ^ (1 - X.ell) ≤ 32 * (X.m n * X.K n) := by
-    have : (24 : ℝ) * X.m n ≤ X.L n := by nlinarith only [hratio]
+    have : (24 : ℝ) * X.m n ≤ X.L n := by linarith only [hratio]
     nlinarith only [hm, hm_ge, hL_ge, hratio, hdiv]
   have hnL : (n : ℝ) = (n : ℝ) ^ X.ell * (n : ℝ) ^ (1 - X.ell) := by
     rw [← Real.rpow_add hn0]; simp
@@ -169,7 +169,7 @@ lemma continuityCost_le_of_continuityCostThreshold_le (C lq : ℝ) (hC : 0 ≤ C
     rw [← pow_succ', ← Real.rpow_natCast, ← Real.rpow_add hn0]; norm_num
   have hn2 : (1 : ℝ) ≤ (n : ℝ) ^ 2 := one_le_pow₀ hn1
   have h1 : 1 + C * (n : ℝ) ^ 2 * lq ≤ (1 + C * lq) * (n : ℝ) ^ 2 := by
-    nlinarith only [mul_nonneg hC hlq, hn2]
+    linarith only [mul_nonneg hC hlq, hn2]
   have hp : (0 : ℝ) ≤ (n : ℝ) ^ (-250 : ℝ) := by positivity
   calc C * √t * (1 + C * (n : ℝ) ^ 2 * lq)
       ≤ C * (n : ℝ) ^ (-250 : ℝ) * ((1 + C * lq) * (n : ℝ) ^ 2) := by
@@ -201,7 +201,7 @@ lemma continuityCost_le_of_fixed_coefficient_of_threshold_le (A C lq : ℝ)
   have hB : 0 < 1 + A := by positivity
   have hsB : 1 ≤ √(1 + A) := Real.one_le_sqrt.mpr (le_add_of_nonneg_right hA)
   have ht' : t / (1 + A) ≤ (n : ℝ) ^ (-500 : ℝ) :=
-    (div_le_iff₀ hB).2 (by nlinarith only [Real.rpow_nonneg (Nat.cast_nonneg n) (-500 : ℝ), ht])
+    (div_le_iff₀ hB).2 (by linarith only [Real.rpow_nonneg (Nat.cast_nonneg n) (-500 : ℝ), ht])
   have hsqrt : √t = √(1 + A) * √(t / (1 + A)) := by
     rw [← Real.sqrt_mul hB.le, mul_div_cancel₀ t hB.ne']
   have hC' : C ≤ C * √(1 + A) := le_mul_of_one_le_right hC hsB

@@ -80,8 +80,6 @@ private lemma uniform_bandwidth_delta_budget {ell : ℕ} {w R X : ℝ}
     nlinarith only [mul_nonneg (sq_nonneg (ell : ℝ)) (sub_nonneg.mpr hsqrt)]
   exact (mul_le_mul_of_nonneg_left hDelta hX).trans htrade
 
-set_option maxHeartbeats 800000 in
--- The long and short cases share dependent finite configuration coordinates.
 /-- One universal constant, quantified before the bandwidth `etaLD > 0`, supplies dyadic
 improving families on every prescribed interval `J = interval L p r` (long, short, boundary,
 or empty), with additive-bandwidth scale `ell = ⌈A * v^2 / g + etaLD⌉₊`, count envelope
@@ -260,13 +258,10 @@ theorem exists_uniform_bandwidth_regional_low_density_family :
     have hR : 0 < 7 * (ell : ℝ) - (E0 + eta - 2 * w) := by linarith only [hupper, hw]
     have hRup : 7 * (ell : ℝ) - (E0 + eta - 2 * w) ≤ 7 * (ell : ℝ) := by
       linarith only [hE0, hbuffer, hw]
-    obtain ⟨_p, _hpdeg, _hp0, _M, _hM, hwords⟩ :=
-      exists_chebyshev_nested_word_viability_of_polynomial_family
-        _ hClip hClip.eigenvectorBasis hClip.eigenvalues hClip.toEuclideanCLM_eigenvectorBasis
-        W Tm (fun Q hQ ↦ (hdecomp Q hQ).imp fun M hM ↦
-          Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum tau M W _ hM.1)
-        (E0 + eta - 2 * w) (E0 + eta - w) (7 * (ell : ℝ))
-        (by linarith only [hw]) hupper hnorm
+    have hwords := ALVV.soft_low_density_chebyshev_word_power_viability tau _ hClip W
+      (fun Q hQ ↦ (hdecomp Q hQ).imp fun _ hM ↦ hM.1)
+      (E0 + eta - 2 * w) (E0 + eta - w) (7 * (ell : ℝ))
+      (by linarith only [hw]) hupper hnorm
     have hbudget : (D : ℝ) ^ 12 * Delta ≤ 1 / 100000 :=
       uniform_bandwidth_delta_budget hw hR (by positivity) (htrade _ hR hRup)
     have hidentityLower :
@@ -308,8 +303,6 @@ private lemma uniform_bandwidth_scaled_cubic_linear_le
     linarith only [hmul, hmul2]
   linarith only [h1, h2]
 
-set_option maxHeartbeats 800000 in
--- The bootstrap retains dependent finite configuration coordinates across dyadic scales.
 /-- Bandwidth-uniform capped-width viable-subspace dimension bound. One universal constant
 precedes `etaLD > 0`, the chain, interactions, interval, and deficit.
 Auxiliary to `exists_uniform_bandwidth_low_density_minimum_dimension` and sharp approximation. -/
@@ -682,7 +675,8 @@ private lemma uniform_bandwidth_initial_log_dim_le
   have hterm2 : etaLD * u' ≤ 16 * (etaLD * u) := by
     have hmul := mul_le_mul_of_nonneg_left hu'le hLD.le
     nlinarith only [hmul, mul_nonneg hLD.le (zero_le_one.trans hu1)]
-  nlinarith only [h, hterm1, hterm2, hKc]
+  linarith only [hKc, h, hterm1, hterm2, mul_nonneg (sub_nonneg.2 hterm1) hKc.le,
+    mul_nonneg (sub_nonneg.2 hterm2) hKc.le]
 
 private lemma uniform_bandwidth_log_count_le_Keff_cube
     {A cA etaLD g D : ℝ} {m i : ℕ}
