@@ -217,66 +217,6 @@ theorem staircaseCrossTensorVirtualOperation_coeff
       (regionInteriorBondProd B _ : ℂ) ≠ 0) h
 
 include hA hB hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh in
-/-- The canonical staircase assignment and its reverse give a region-insertion transfer,
-with the coefficient identities and algebraic laws proved from the equal-state hypotheses.
-
-Source: arXiv:1804.04964, the insertion correspondence at lines 563--582 and the
-two-dimensional comparison at lines 2368--2444. -/
-noncomputable def staircaseRegionInsertionTransfer :
-    let W := horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K
-    let f : {f : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge W f} :=
-      ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A
-        (by omega) (by omega) ha0 haw hbh⟩
-    RegionInsertionTransfer A B W f where
-  fwd := staircaseCrossTensorVirtualOperation A B hA hB hATI hBTI hAB
-    hposA hposB hL hK ha0 haw hbh hxw hyh
-  bwd := staircaseCrossTensorVirtualOperation B A hB hA hBTI hATI hAB.symm
-    hposB hposA hL hK ha0 haw hbh hxw hyh
-  fwd_coeff := staircaseCrossTensorVirtualOperation_coeff A B hA hB hATI hBTI hAB
-    hposA hposB hL hK ha0 haw hbh hxw hyh
-  bwd_coeff := staircaseCrossTensorVirtualOperation_coeff B A hB hA hBTI hATI hAB.symm
-    hposB hposA hL hK ha0 haw hbh hxw hyh
-  fwd_mul := staircaseCrossTensorVirtualOperation_mul A B hA hB hATI hBTI hAB
-    hposA hposB hL hK ha0 haw hbh hxw hyh
-  fwd_one := staircaseCrossTensorVirtualOperation_one A B hA hB hATI hBTI hAB
-    hposA hposB hL hK ha0 haw hbh hxw hyh
-
-include hA hB hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh in
-/-- Any chosen coefficient transfer on the staircase window equals the canonical virtual
-assignment. Injectivity of the second tensor on the window and its complement gives uniqueness.
-
-Source: arXiv:1804.04964, the uniqueness of the insertion correspondence at lines 563--582. -/
-theorem coeffTransferMap_eq_staircaseCrossTensorVirtualOperation :
-    let W := horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K
-    let f : {f : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge W f} :=
-      ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A
-        (by omega) (by omega) ha0 haw hbh⟩
-    ∀ (htransfer : ∀ X : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ,
-      ∃ Y : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ,
-        ∀ (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) W)
-          (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) (Finset.univ \ W)),
-          regionInsertedCoeff A W f X σ τ = regionInsertedCoeff B W f Y σ τ)
-      (X : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ),
-      coeffTransferMap A B W f htransfer X =
-        staircaseCrossTensorVirtualOperation A B hA hB hATI hBTI hAB
-          hposA hposB hL hK ha0 haw hbh hxw hyh X := by
-  dsimp only
-  intro htransfer X
-  have hRB : RegionBlockedTensorInjective B
-      (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) := by
-    simpa only [regionInjectivityDataOf_isInjective] using
-      hB.horizontalStaircaseLeftWindow_injective ((a : ZMod width), (b : ZMod height))
-  apply regionInsertedCoeff_injective B _ hRB
-    (hB.regionBlockedTensorInjective_windowComplement hposB hL hK hxw hyh _) hposB
-  intro σ τ
-  have hChosen := coeffTransferMap_coeff A B
-    (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
-    ⟨_, isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A
-      (by omega) (by omega) ha0 haw hbh⟩ htransfer X σ τ
-  exact hChosen.symm.trans (staircaseCrossTensorVirtualOperation_coeff
-    A B hA hB hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh X σ τ)
-
-include hA hB hATI hBTI hAB hposA hposB hL hK ha0 haw hbh hxw hyh in
 /-- The staircase insertion correspondence is conjugation by an invertible bond matrix,
 with the unscaled coefficient identity at every pair of physical configurations.
 

@@ -24,8 +24,7 @@ conjugations realize it.  The reindexing algebra equivalence turns a transported
 
 These two facts turn the geometric translation covariance of the coefficient identity
 (`regionInsertedCoeff_translate_coeffIdentity`) into the conjugation form used by the
-witness transport of the translation-covariant absorbed family; the route is recorded in
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`.
+witness transport of the translation-covariant absorbed family.
 
 It also contains the following results.
 

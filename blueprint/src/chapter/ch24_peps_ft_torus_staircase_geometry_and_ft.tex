@@ -69,19 +69,15 @@
 
 \begin{lemma}[Patch decomposition by the end pair and the corner]
     \label{lem:peps_horizontal_staircase_patch_decomposition}
-    \lean{TNLean.PEPS.horizontalStaircaseCorner_disjoint_endPair}
     \lean{TNLean.PEPS.horizontalStaircasePatch_eq_endPair_union_corner}
-    \lean{TNLean.PEPS.horizontalStaircasePatch_sdiff_endPair}
     \leanok
     \uses{def:peps_horizontal_staircase_patch,lem:peps_horizontal_staircase_end_pair_disjoint}
-    If $L,K>0$, $2L\le W$, and $2K\le H$, then $C\cap S=\varnothing$,
-    $P=S\cup C$, and $P\setminus S=C$.
+    If $L,K>0$, $2L\le W$, and $2K\le H$, then $P=S\cup C$.
 \end{lemma}
 \begin{proof}
     \leanok
     Under $2L\le W$ and $2K\le H$, expanding the coordinate intervals of
     Definition~\ref{def:peps_horizontal_staircase_patch} shows
-    $C\cap W_{\mathrm{left}}=C\cap W_{\mathrm{right}}=\varnothing$ and
     $P=W_{\mathrm{left}}\cup W_{\mathrm{right}}\cup C=S\cup C$.
 \end{proof}
 
@@ -250,35 +246,6 @@
         all $nm$ sites against the nonzero state gives $\lambda^{nm}=1$.
     \end{proof}
 \end{corollary}
-
-\begin{corollary}[Torus scalar condition from the per-vertex two-block proportionalities]%
-    \label{cor:peps_lambda_pow_card_torus_eq_one_of_twoBlockProportional}
-    \lean{TNLean.PEPS.lambda_pow_card_torus_eq_one_of_twoBlockProportional}
-    \leanok
-    \uses{cor:peps_component_eq_gaugeVertex_of_twoBlockProportional}
-    Let $A$ and $B$ be PEPS tensors on the $n\times m$ torus ($n,m>1$) with
-    $D_A=D_B>0$, generating the same state, and let $X$ be a family of
-    invertible edge matrices with $\widetilde B=B^X$. Suppose at each $v\in V$
-    there is a region $R_v\not\ni v$ with $\inj_{\widetilde B}(R_v)$ such that
-    the two-block proportionalities hold on $R_v$ and $S_v=R_v\cup\{v\}$ with
-    ratios $c_R(v)\ne 0$ and $c_S(v)$ satisfying $c_S(v)/c_R(v)=\lambda$
-    independently of $v$. If there exists a region $R_0$ with $\inj_A(R_0)$ and
-    $\inj_A(V\setminus R_0)$, then $\lambda^{nm}=1$.
-\end{corollary}
-\begin{proof}\leanok
-    By Lemma~\ref{cor:peps_component_eq_gaugeVertex_of_twoBlockProportional},
-    $A_v(\eta,\sigma)=\lambda\widetilde B_v(\eta,\sigma)$ at each of the $nm$
-    sites $v$. Contracting over the torus yields
-    \begin{align}
-        \Coeff_A(\sigma)
-         & =
-        \lambda^{nm}\Coeff_{\widetilde B}(\sigma)
-        =\lambda^{nm}\Coeff_A(\sigma).
-        \notag
-    \end{align}
-    Since $\inj_A(R_0)$ and $\inj_A(V\setminus R_0)$ imply $\Coeff_A\ne 0$,
-    $\lambda^{nm}=1$.
-\end{proof}
 
 \begin{lemma}[Per-edge uniqueness of the torus gauge up to a constant]%
     \label{thm:torusAbsorbedGauge_unique_scalar}

@@ -30,7 +30,7 @@ against the contraction of the complement `univ \ R`, summed over the boundary.
 This reuses the block/complement pairing of
 `sum_regionBlockedWeight_mul_complement`; taking `C` to be the genuine block
 `regionBlockedWeight A R` recovers the interior-bond multiple of the closed state
-coefficient (`deformedRegionState_block`).
+coefficient.
 
 ## The complement-inversion engine
 
@@ -112,22 +112,6 @@ noncomputable def deformedRegionState (A : Tensor G d) (R : Finset V)
   ∑ μ : RegionBoundaryConfig (G := G) A R,
     C μ σ * regionBlockedWeight (G := G) A (Finset.univ \ R)
       (regionComplementBoundaryConfig (G := G) A R μ) τ
-
-/-- The genuine block of the network is an insert, and its deformed state is the
-interior-bond multiple of the closed state coefficient: taking `C` to be
-`regionBlockedWeight A R` in `deformedRegionState` recovers
-`sum_regionBlockedWeight_mul_complement`.
-
-Source: arXiv:1804.04964, Section 3, lines 1205--1210 of
-`Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
-Step 1. -/
-theorem deformedRegionState_block (A : Tensor G d) (R : Finset V)
-    (σ : RegionPhysicalConfig (V := V) (d := d) R)
-    (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
-    deformedRegionState (G := G) A R (regionBlockedWeight (G := G) A R) σ τ =
-      regionInteriorBondProd (G := G) A R •
-        stateCoeff A (assembleRegionσ (V := V) (d := d) R σ τ) := by
-  rw [deformedRegionState, ← sum_regionBlockedWeight_mul_complement (G := G) A R σ τ]
 
 /-! ### The deformed state as the complement tensor map
 
@@ -223,67 +207,6 @@ namespace NormalTorusArcWindowInjectivityHypotheses
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {L K : ℕ} {B : Tensor (torusGraph width height) d}
-
-/-- **Consecutive-window comparison, horizontal slide.**
-
-The union `U` of two horizontally consecutive windows of the overlapping-window
-chain is the cyclic `(L + 1) × K` rectangle.  At the minimal sizes its torus
-complement is blocked-tensor injective
-(`regionBlockedTensorInjective_horizontalUnionComplement`), so two inserts `C₁`
-and `C₂` on `U` producing equal closed-torus deformed states are equal.  This
-strips the consecutive-window state equality to the open-boundary equality on the
-union: the two-dimensional analogue of the one-dimensional inversions producing
-the source's displays around Lemma 5.
-
-Source: arXiv:1804.04964, the one-dimensional inversions at lines 2133--2179 of
-`Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
-Step 1. -/
-theorem horizontalUnion_insert_eq_of_deformedState_eq
-    (h : NormalTorusArcWindowInjectivityHypotheses L K
-      (regionInjectivityDataOf (G := torusGraph width height) B))
-    (hposB : ∀ e : ManyBody.Edge (torusGraph width height), 0 < B.bondDim e)
-    (hL : 2 ≤ L) (hK : 2 ≤ K) (hxw : 2 * L + 1 ≤ width) (hyh : 2 * K + 1 ≤ height)
-    (s : TorusVertex width height)
-    (C₁ C₂ : RegionInsert (G := torusGraph width height) (d := d) B
-      (torusArcRectangle s (L + 1) K))
-    (hstate : deformedRegionState (G := torusGraph width height) B
-        (torusArcRectangle s (L + 1) K) C₁ =
-      deformedRegionState (G := torusGraph width height) B
-        (torusArcRectangle s (L + 1) K) C₂) :
-    C₁ = C₂ :=
-  deformedRegionState_insert_eq_of_complementInjective (G := torusGraph width height) B
-    (torusArcRectangle s (L + 1) K)
-    (h.regionBlockedTensorInjective_horizontalUnionComplement hposB (by omega) (by omega) hxw hyh s)
-    C₁ C₂ hstate
-
-/-- **Consecutive-window comparison, vertical slide.**
-
-The transposed counterpart of `horizontalUnion_insert_eq_of_deformedState_eq`: the
-union of two vertically consecutive windows is the cyclic `L × (K + 1)` rectangle,
-whose torus complement is blocked-tensor injective at the minimal sizes
-(`regionBlockedTensorInjective_verticalUnionComplement`), so two inserts on the
-union producing equal closed-torus deformed states are equal.
-
-Source: arXiv:1804.04964, the one-dimensional inversions at lines 2133--2179 of
-`Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
-Step 1. -/
-theorem verticalUnion_insert_eq_of_deformedState_eq
-    (h : NormalTorusArcWindowInjectivityHypotheses L K
-      (regionInjectivityDataOf (G := torusGraph width height) B))
-    (hposB : ∀ e : ManyBody.Edge (torusGraph width height), 0 < B.bondDim e)
-    (hL : 2 ≤ L) (hK : 2 ≤ K) (hxw : 2 * L + 1 ≤ width) (hyh : 2 * K + 1 ≤ height)
-    (s : TorusVertex width height)
-    (C₁ C₂ : RegionInsert (G := torusGraph width height) (d := d) B
-      (torusArcRectangle s L (K + 1)))
-    (hstate : deformedRegionState (G := torusGraph width height) B
-        (torusArcRectangle s L (K + 1)) C₁ =
-      deformedRegionState (G := torusGraph width height) B
-        (torusArcRectangle s L (K + 1)) C₂) :
-    C₁ = C₂ :=
-  deformedRegionState_insert_eq_of_complementInjective (G := torusGraph width height) B
-    (torusArcRectangle s L (K + 1))
-    (h.regionBlockedTensorInjective_verticalUnionComplement hposB (by omega) (by omega) hxw hyh s)
-    C₁ C₂ hstate
 
 end NormalTorusArcWindowInjectivityHypotheses
 

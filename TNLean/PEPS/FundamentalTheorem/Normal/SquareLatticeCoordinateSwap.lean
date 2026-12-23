@@ -80,45 +80,6 @@ theorem Region_map_squareLatticeCoordinateSwap_contiguousRectangle
     squareLatticeCoordinateSwap_apply, mem_squareLatticeContiguousRectangle]
   tauto
 
-/-- Injectivity of a region for a coordinate-swapped tensor is injectivity of its
-transposed preimage for the original tensor. -/
-theorem regionInjectivityDataOf_transport_squareLatticeCoordinateSwap_isInjective
-    {width height d : ℕ} (A : Tensor (squareLatticeGraph width height) d)
-    (R : Finset (SquareLatticeVertex height width)) :
-    (regionInjectivityDataOf (A.transport squareLatticeCoordinateSwap)).IsInjective R ↔
-      (regionInjectivityDataOf A).IsInjective
-        (Region.map (squareLatticeCoordinateSwap (width := height) (height := width)) R) := by
-  change RegionBlockedTensorInjective (A.transport squareLatticeCoordinateSwap) R ↔
-    RegionBlockedTensorInjective A (Region.map squareLatticeCoordinateSwap R)
-  let S := Region.map
-    (squareLatticeCoordinateSwap (width := height) (height := width)) R
-  have hS : Region.map
-      (squareLatticeCoordinateSwap (width := width) (height := height)) S = R := by
-    ext v
-    simp only [S, mem_Region_map, squareLatticeCoordinateSwap_symm,
-      squareLatticeCoordinateSwap_apply]
-  change RegionBlockedTensorInjective (A.transport squareLatticeCoordinateSwap) R ↔
-    RegionBlockedTensorInjective A S
-  rw [← hS]
-  exact regionBlockedTensorInjective_transport A squareLatticeCoordinateSwap S
-
-/-- Coordinate swap preserves the rectangular injectivity hypotheses of a tensor. -/
-theorem NormalSquareLatticeRectangleInjectivityHypotheses.transportCoordinateSwap
-    {width height d : ℕ} (A : Tensor (squareLatticeGraph width height) d)
-    (h : NormalSquareLatticeRectangleInjectivityHypotheses (regionInjectivityDataOf A)) :
-    NormalSquareLatticeRectangleInjectivityHypotheses
-      (regionInjectivityDataOf (A.transport squareLatticeCoordinateSwap)) where
-  twoByThree_injective := by
-    rintro R ⟨x, y, hx, hy, rfl⟩
-    rw [regionInjectivityDataOf_transport_squareLatticeCoordinateSwap_isInjective,
-      Region_map_squareLatticeCoordinateSwap_contiguousRectangle]
-    exact h.rect32_injective hy hx
-  threeByTwo_injective := by
-    rintro R ⟨x, y, hx, hy, rfl⟩
-    rw [regionInjectivityDataOf_transport_squareLatticeCoordinateSwap_isInjective,
-      Region_map_squareLatticeCoordinateSwap_contiguousRectangle]
-    exact h.rect23_injective hy hx
-
 /-- Coordinate swap sends the red block of a translated vertical edge to the red block of the
 transposed horizontal edge. -/
 theorem Region_map_squareLatticeCoordinateSwap_verticalTranslatedEdgeRed

@@ -24,14 +24,13 @@ host-coefficient identity in the right geometry's native types. It then restrict
 family to each `P₀`-outer fiber, applies that chain fiberwise, and extracts every union host
 coefficient from the vanishing fiber rows.
 
-## The remaining obstruction and the fix
+## The `P₀`-outer edges
 
 The chain inverts `R₁` (the left strip) and then re-inserts the overlap `R₁ ∩ R₂` and
 inverts `R₂` (the right rebuild). With the four parts `P₀ = R₁ \ R₂`, `P₁ = R₁ ∩ R₂`,
 `P₂ = R₂ \ R₁`, the rebuild reads the `R₂` blocked weights through the fused overlap/difference
 leg, so the right-rebuild row is indexed by `R₂` boundary configurations. Inverting `R₂` forces
-that row to vanish. As recorded in obligation 1 of
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`, an `R₂`-only row cannot separate the
+that row to vanish. An `R₂`-only row cannot separate the
 `P₀`-outer host indices: the union host boundary edges partition into `R₂` boundary edges and
 `P₀`-outer edges (the union boundary edges from `R₁ \ R₂` to `(R₁ ∪ R₂)ᶜ`), and a row over `R₂`
 alone leaves the `P₀`-outer freedom undetermined.

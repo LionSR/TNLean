@@ -498,6 +498,15 @@ noncomputable def regionInteriorBondProd (A : Tensor G d) (R : Finset V) : ℕ :
   ∏ e ∈ Finset.univ.filter (fun e : Edge G => ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e),
     A.bondDim e
 
+/-- The bond-dimension product over the non-boundary edges is determined by the
+bond-dimension function: two tensors with the same bond dimensions have equal
+products over the non-boundary edges of `R`. -/
+theorem regionInteriorBondProd_congr (A B : Tensor G d) (R : Finset V)
+    (hDim : A.bondDim = B.bondDim) :
+    regionInteriorBondProd (G := G) A R = regionInteriorBondProd (G := G) B R := by
+  rw [regionInteriorBondProd, regionInteriorBondProd]
+  exact Finset.prod_congr rfl (fun e _ => congr_fun hDim e)
+
 /-! ### The cardinality collapse to the closed state coefficient
 
 Over each merged configuration `η` the agreeing pairs of an `η`-fiber are

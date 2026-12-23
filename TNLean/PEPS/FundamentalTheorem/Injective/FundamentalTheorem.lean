@@ -5,20 +5,11 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.FundamentalTheorem.Injective.LocalGaugeExtraction
 
--- The contraction algebra is proved. The remaining converse ingredients are
--- separated by mathematical role in
--- `docs/paper-gaps/peps_injective_ft_section3_route.tex` and
--- `docs/paper-gaps/peps_gauge_edge_scalars.tex`. The hypothesis
--- `IsVertexInjective` is the linear-independence formulation from `PEPS.Defs`,
--- which gives the local left inverses used below.
 
 /-!
 # Fundamental Theorem for injective PEPS
 
-This file records the full statement of the PEPS Fundamental
-Theorem (arXiv:1804.04964, Section 3, Theorem 2), with the forward
-bond-dimension obligation and converse gaps documented in the paper-gap notes
-cited below.
+This file proves the PEPS Fundamental Theorem (arXiv:1804.04964, Section 3, Theorem 2).
 
 **Local fix (positive virtual spaces):** The paper's virtual bond spaces have
 positive dimension, whereas `Tensor.bondDim` can take the value zero.  Results
@@ -641,10 +632,8 @@ The source's injective PEPS are implicitly connected
 valid only on a single component. Documented in
 `docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex`.
 
-**Proof status:** Complete and axiom-clean. The conclusion is the source
-gauge-equivalence conclusion. The bond-dimension equality is discharged edgewise
-from the edge-blocked insertion algebra equivalence, and the edge-centred gauge
-obligation is supplied by gauge consistency. -/
+The bond dimensions agree edge by edge by the equivalence of the insertion algebras, and the
+gauges come from gauge consistency. -/
 theorem fundamentalTheorem_PEPS (A B : Tensor G d)
     (hA : A.IsInjective) (hB : B.IsInjective)
     (hAB : SameState A B) (hconn : G.Connected) :

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ThreeBlockTransfer
+import TNLean.PEPS.Injectivity.Region.UnionInjectivity
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer
 import TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical
 
 /-!
@@ -312,9 +314,8 @@ gauge on the coarse `r-b` bond: for every matrix inserted on that bond of the fi
 coarse tensor there is a matrix on the second coarse tensor giving the same
 coarse edge-inserted coefficient at every coarse physical configuration.
 
-This is the entire content the proven edge machinery supplies; the descent to the
-original `IsBondLocalTransferKernel` on the original edge `e` is the bridge
-identity recorded in `docs/paper-gaps/peps_normal_ft_section3_route.tex`. -/
+The descent from the coarse bond to the original edge `e` is in
+`TNLean/PEPS/FundamentalTheorem/Normal/CoarseThreeSite/SingleEdgeTransfer.lean`. -/
 
 /-- **The coarse edge-inserted coefficient transfer.** For two coarse frames over
 `A` and `B` with the same coarse bond dimensions and the same coarse state, the

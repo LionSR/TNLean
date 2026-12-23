@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoefficientExpansion
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ResonateReconcile
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
 
 /-!
 # The region-level absorbed plain equality from the per-edge conjugation identity
@@ -42,10 +42,9 @@ form.  This is the region analogue of the edge-level absorbed equality
 `post_absorption_edge_insertion_equality`, whose absorbed gauge is likewise the
 transposed engine gauge.
 
-The single absorbing matrix is region/orientation-dependent at `f`; assembling
-these into one orientation-uniform absorbing family on the torus is the open
-obligation 5 of `docs/paper-gaps/peps_normal_ft_section3_route.tex`.  This file
-supplies the per-region step.
+The absorbing matrix depends on the side of `f` on which the region lies.  One absorbing
+family for all edges of the torus is constructed in
+`TNLean/PEPS/FundamentalTheorem/Torus/TorusAbsorbedCovariance.lean`.
 
 ## References
 

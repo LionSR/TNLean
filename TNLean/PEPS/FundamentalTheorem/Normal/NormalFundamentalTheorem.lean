@@ -53,25 +53,6 @@ namespace PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
-/-! ### Region/complement decomposition of the closed state coefficient
-
-The closed state coefficient splits at an arbitrary region `R`, as a contraction
-of the blocked-region weight on `R` against the blocked-region weight on the set
-complement `univ \ R`, summed over the boundary configuration on the edges
-crossing the boundary of `R`. This is the region analogue of
-`stateCoeff_eq_vertexComplement`, where the single vertex `v` is replaced by the
-region `R` and its complement `V \ {v}` by `univ \ R`. -/
-
-omit [Fintype V] in
-/-- The vertex product over `R` reads a global virtual configuration only through
-its `R`-incident edges. -/
-theorem regionProd_congr {A : Tensor G d} (R : Finset V) (σ : V → Fin d)
-    {ζ ζ' : VirtualConfig A}
-    (h : ∀ e : Edge G, ManyBody.IsRegionIncidentEdge (G := G) R e → ζ e = ζ' e) :
-    (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w.val)) =
-      ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ' ie.val) (σ w.val) := by
-  exact regionProd_subtype_congr R (fun w => σ w.val) h
-
 /-! ### Identity insertion on a region boundary edge
 
 Inserting the identity matrix on a boundary edge `f` of `R` collapses the doubled

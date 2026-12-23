@@ -379,22 +379,16 @@ theorem ft_sector_bnt_proportional_global_gauge_of_copy_weight_matching
   exact sector_bnt_global_gauge_of_copy_weight_matching
     (P := P) (Q := Q) β hDim ζ Xblock hζ_ne hConj W
 
-/-- **Conditional proportional global gauge from coefficient identities.**
+/-- **Global gauge of proportional BNT forms with equal coefficients.**
 
-This is the proportional analogue of the equal-MPV coefficient-to-gauge passage,
-with the still-open coefficient comparison kept as an explicit input.  The
-proportional sector-matching theorem supplies the sector bijection, phases, and
-block gauges.  If those same phases satisfy the eventual matched-sector
-coefficient identities, then the matched-sector coefficient comparison recovers
-the copy-weight matching and the direct-sum global gauge follows.
+The proportional sector-matching theorem supplies the sector bijection, the phases, and the
+block gauges.  If the coefficients of the matched sectors agree up to these phases from some
+length on, then the copy weights match and the two direct sums are related by one
+block-diagonal gauge.
 
-The coefficient identity is the precise remaining CPSV16 Appendix MPV line
-1188 input; until it is derived from the proportional MPV hypothesis, this
-theorem is a conditional assembly statement rather than the unrestricted
-source theorem.
-
-The proportional sector matching used here is supplied by the exact matcher, so
-no per-sector unit-modulus copy-weight hypothesis is required. -/
+Proportionality alone does not give this coefficient identity: a scalar depending on the length
+remains, so the identity is a hypothesis and not a missing step of the proportional theorem.
+See `docs/paper-gaps/cpsv16_proportional_length_scalar_gap.tex`. -/
 theorem ft_sector_bnt_proportional_global_gauge_of_coeff_identity
     {P Q : SectorDecomposition (Fin d)}
     (hP : IsLeftCanonicalBNTPresentation P) (hQ : IsLeftCanonicalBNTPresentation Q)

@@ -111,48 +111,6 @@ theorem ne_referenceEdge_of_isRegionBoundaryEdge_endPair {L K a b : ℕ}
   rintro rfl
   exact not_isRegionBoundaryEdge_horizontalStaircaseEndPair_referenceEdge hL hK ha0 haw hbh hf
 
-/-! ### The complete characterization of the end pair's boundary
-
-The boundary edges of `S` are exactly the boundary edges of the two windows other than the
-reference edge `e`: an edge is a boundary edge of `S` if and only if it is a boundary edge of one
-of the two windows and is not `e`.  This is the partition of the open legs of `S` into the two
-windows' external legs, with `e` the single interior bond. -/
-
-/-- **The boundary of the end pair is the windows' external legs.**
-
-An edge `f` is a boundary edge of the staircase end pair `S = W_0 ⊔ W_{L+K-1}` if and only if it
-is a boundary edge of one of the two end windows and differs from the reference edge `e`.  The
-forward direction is `isRegionBoundaryEdge_window_of_endPair` together with
-`ne_referenceEdge_of_isRegionBoundaryEdge_endPair`; the backward direction is the
-`isRegionBoundaryEdge_endPair_of_leftWindow` / `...rightWindow`.  This exhibits `∂S` as the
-disjoint union of the external legs of the two windows, with `e` the single interior bond summed
-over in the end-pair contraction — the geometric peeling that turns the end-pair `RegionInsert`
-equality into a relation across the single bond `e`.
-
-Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
-`Papers/1804.04964/paper_normal.tex` (the external legs of the two windows are the boundary of the
-end pair, `e` the single bond joining them); `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
-Step 4. -/
-theorem isRegionBoundaryEdge_endPair_iff {L K a b : ℕ}
-    (A : Tensor (torusGraph width height) d)
-    (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
-    (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height)
-    (f : Edge (torusGraph width height)) :
-    ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-        (horizontalStaircaseEndPair ((a : ZMod width), (b : ZMod height)) L K) f ↔
-      (ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-            (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) f ∨
-          ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-            (horizontalStaircaseRightWindow ((a : ZMod width), (b : ZMod height)) L K) f) ∧
-        f ≠ horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K := by
-  constructor
-  · intro hf
-    exact ⟨isRegionBoundaryEdge_window_of_endPair hf,
-      ne_referenceEdge_of_isRegionBoundaryEdge_endPair hL hK ha0 haw hbh hf⟩
-  · rintro ⟨hwin | hwin, hne⟩
-    · exact isRegionBoundaryEdge_endPair_of_leftWindow A hL hK ha0 haw hbh hwin hne
-    · exact isRegionBoundaryEdge_endPair_of_rightWindow A hL hK ha0 haw hbh hwin hne
-
 /-! ### A boundary edge of the end pair lies on exactly one window
 
 The reference edge `e` is a boundary edge of *both* windows (it is the crossing edge), but it is
@@ -183,42 +141,6 @@ theorem eq_referenceEdge_of_isRegionBoundaryEdge_both_endWindows {L K a b : ℕ}
       (horizontalStaircaseRightWindow ((a : ZMod width), (b : ZMod height)) L K) f) :
     f = horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K :=
   (isCrossingEdge_horizontalStaircaseEndWindows A hL hK ha0 haw hbh f).mp ⟨hfL, hfR⟩
-
-/-- **A boundary edge of the end pair lies on exactly one window.**
-
-A boundary edge `f` of the staircase end pair `S` is a boundary edge of exactly one of the two end
-windows: it is a boundary edge of one (`isRegionBoundaryEdge_window_of_endPair`), and it is not a
-boundary edge of both, since the only edge that is a boundary edge of both is the reference edge
-`e` (`eq_referenceEdge_of_isRegionBoundaryEdge_both_endWindows`), which is not a boundary edge of
-`S` (`ne_referenceEdge_of_isRegionBoundaryEdge_endPair`).  This is the disjointness of the
-partition of `∂S` into the two windows' external legs.
-
-Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
-`Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
-Step 4. -/
-theorem isRegionBoundaryEdge_endPair_exactlyOne_window {L K a b : ℕ}
-    (A : Tensor (torusGraph width height) d)
-    (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
-    (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height)
-    {f : Edge (torusGraph width height)}
-    (hf : ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-      (horizontalStaircaseEndPair ((a : ZMod width), (b : ZMod height)) L K) f) :
-    (ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-          (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) f ∧
-        ¬ ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-          (horizontalStaircaseRightWindow ((a : ZMod width), (b : ZMod height)) L K) f) ∨
-      (¬ ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-          (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) f ∧
-        ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-          (horizontalStaircaseRightWindow ((a : ZMod width), (b : ZMod height)) L K) f) := by
-  have hne : f ≠ horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K :=
-    ne_referenceEdge_of_isRegionBoundaryEdge_endPair hL hK ha0 haw hbh hf
-  -- `f` is a boundary edge of one window; were it a boundary edge of both, it would be `e`.
-  rcases isRegionBoundaryEdge_window_of_endPair hf with hfL | hfR
-  · refine Or.inl ⟨hfL, fun hfR => hne ?_⟩
-    exact eq_referenceEdge_of_isRegionBoundaryEdge_both_endWindows A hL hK ha0 haw hbh hfL hfR
-  · refine Or.inr ⟨fun hfL => hne ?_, hfR⟩
-    exact eq_referenceEdge_of_isRegionBoundaryEdge_both_endWindows A hL hK ha0 haw hbh hfL hfR
 
 /-! ### Boundary configurations of the two end windows
 
@@ -451,8 +373,7 @@ private noncomputable def horizontalStaircaseNotLeftExternalBoundaryConfigEquiv
 /-- **Boundary-configuration factorization of the end pair.**
 
 The boundary configuration of the end pair is equivalently a pair consisting of its left-window
-external configuration and its right-window external configuration.  This is the configuration
-form of `isRegionBoundaryEdge_endPair_exactlyOne_window`.  Together with the two window
+external configuration and its right-window external configuration.  Together with the two window
 factorizations, it states that the two highlighted regions have exactly one contracted leg, the
 reference edge `e`, while all remaining legs stay open on one side or the other.
 
@@ -477,9 +398,6 @@ noncomputable def horizontalStaircaseEndPairBoundaryConfigEquiv
     (fun f => Fin (A.bondDim f.val))).trans
   (Equiv.prodCongr (Equiv.refl _)
     (horizontalStaircaseNotLeftExternalBoundaryConfigEquiv A hL hK ha0 haw hbh))
-
-/-! The following evaluation rules make the three equivalences usable for reindexing the finite
-sums in the end-pair contraction. -/
 
 /-- The left-window split reads its first factor at the reference edge.
 
@@ -571,125 +489,8 @@ Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
     (horizontalStaircaseEndPairBoundaryConfigEquiv A hL hK ha0 haw hbh mu).2 f =
       mu f.val := rfl
 
-/-- Reassembling a left-window boundary configuration reads the distinguished factor at `e`.
-
-Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
-`Papers/1804.04964/paper_normal.tex`. -/
-@[simp] theorem horizontalStaircaseLeftWindowBoundaryConfigEquiv_symm_referenceEdge
-    (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
-    (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
-    (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height)
-    (x : Fin (A.bondDim
-        (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K)) ×
-      HorizontalStaircaseLeftExternalBoundaryConfig A
-        (L := L) (K := K) ((a : ZMod width), (b : ZMod height))) :
-    (horizontalStaircaseLeftWindowBoundaryConfigEquiv A hL hK ha0 haw hbh).symm x
-      ⟨horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K,
-        isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge A
-          hL hK ha0 haw hbh⟩ = x.1 := by
-  have hx := congrArg Prod.fst
-    ((horizontalStaircaseLeftWindowBoundaryConfigEquiv A hL hK ha0 haw hbh).apply_symm_apply x)
-  exact hx
-
-/-- Reassembling a left-window boundary configuration preserves every external leg.
-
-Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
-`Papers/1804.04964/paper_normal.tex`. -/
-@[simp] theorem horizontalStaircaseLeftWindowBoundaryConfigEquiv_symm_external
-    (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
-    (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
-    (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height)
-    (x : Fin (A.bondDim
-        (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K)) ×
-      HorizontalStaircaseLeftExternalBoundaryConfig A
-        (L := L) (K := K) ((a : ZMod width), (b : ZMod height)))
-    (f : HorizontalStaircaseLeftExternalBoundaryEdge (width := width) (height := height)
-      (L := L) (K := K) ((a : ZMod width), (b : ZMod height))) :
-    (horizontalStaircaseLeftWindowBoundaryConfigEquiv A hL hK ha0 haw hbh).symm x
-      ⟨f.val.val, f.property⟩ = x.2 f := by
-  have hx := congrFun (congrArg Prod.snd
-    ((horizontalStaircaseLeftWindowBoundaryConfigEquiv A hL hK ha0 haw hbh).apply_symm_apply x)) f
-  exact hx
-
-/-- Reassembling a right-window boundary configuration reads the distinguished factor at `e`.
-
-Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
-`Papers/1804.04964/paper_normal.tex`. -/
-@[simp] theorem horizontalStaircaseRightWindowBoundaryConfigEquiv_symm_referenceEdge
-    (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
-    (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
-    (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height)
-    (x : Fin (A.bondDim
-        (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K)) ×
-      HorizontalStaircaseRightExternalBoundaryConfig A
-        (L := L) (K := K) ((a : ZMod width), (b : ZMod height))) :
-    (horizontalStaircaseRightWindowBoundaryConfigEquiv A hL hK ha0 haw hbh).symm x
-      ⟨horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K,
-        isRegionBoundaryEdge_horizontalStaircaseRightWindow_referenceEdge A
-          hL hK ha0 haw hbh⟩ = x.1 := by
-  have hx := congrArg Prod.fst
-    ((horizontalStaircaseRightWindowBoundaryConfigEquiv A hL hK ha0 haw hbh).apply_symm_apply x)
-  exact hx
-
-/-- Reassembling a right-window boundary configuration preserves every external leg.
-
-Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
-`Papers/1804.04964/paper_normal.tex`. -/
-@[simp] theorem horizontalStaircaseRightWindowBoundaryConfigEquiv_symm_external
-    (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
-    (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
-    (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height)
-    (x : Fin (A.bondDim
-        (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K)) ×
-      HorizontalStaircaseRightExternalBoundaryConfig A
-        (L := L) (K := K) ((a : ZMod width), (b : ZMod height)))
-    (f : HorizontalStaircaseRightExternalBoundaryEdge (width := width) (height := height)
-      (L := L) (K := K) ((a : ZMod width), (b : ZMod height))) :
-    (horizontalStaircaseRightWindowBoundaryConfigEquiv A hL hK ha0 haw hbh).symm x
-      ⟨f.val.val, f.property⟩ = x.2 f := by
-  have hx := congrFun (congrArg Prod.snd
-    ((horizontalStaircaseRightWindowBoundaryConfigEquiv A hL hK ha0 haw hbh).apply_symm_apply x)) f
-  exact hx
-
-/-- Reassembling an end-pair boundary configuration preserves its left external factor.
-
-Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
-`Papers/1804.04964/paper_normal.tex`. -/
-@[simp] theorem horizontalStaircaseEndPairBoundaryConfigEquiv_symm_left
-    (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
-    (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
-    (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height)
-    (x : HorizontalStaircaseLeftExternalBoundaryConfig A
-          (L := L) (K := K) ((a : ZMod width), (b : ZMod height)) ×
-        HorizontalStaircaseRightExternalBoundaryConfig A
-          (L := L) (K := K) ((a : ZMod width), (b : ZMod height)))
-    (f : HorizontalStaircaseLeftExternalBoundaryEdge (width := width) (height := height)
-      (L := L) (K := K) ((a : ZMod width), (b : ZMod height))) :
-    (horizontalStaircaseEndPairBoundaryConfigEquiv A hL hK ha0 haw hbh).symm x f.val =
-      x.1 f := by
-  have hx := congrFun (congrArg Prod.fst
-    ((horizontalStaircaseEndPairBoundaryConfigEquiv A hL hK ha0 haw hbh).apply_symm_apply x)) f
-  exact hx
-
-/-- Reassembling an end-pair boundary configuration preserves its right external factor.
-
-Source: arXiv:1804.04964, proof sketch at lines 2415--2444 of
-`Papers/1804.04964/paper_normal.tex`. -/
-@[simp] theorem horizontalStaircaseEndPairBoundaryConfigEquiv_symm_right
-    (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
-    (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
-    (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height)
-    (x : HorizontalStaircaseLeftExternalBoundaryConfig A
-          (L := L) (K := K) ((a : ZMod width), (b : ZMod height)) ×
-        HorizontalStaircaseRightExternalBoundaryConfig A
-          (L := L) (K := K) ((a : ZMod width), (b : ZMod height)))
-    (f : HorizontalStaircaseRightExternalBoundaryEdge (width := width) (height := height)
-      (L := L) (K := K) ((a : ZMod width), (b : ZMod height))) :
-    (horizontalStaircaseEndPairBoundaryConfigEquiv A hL hK ha0 haw hbh).symm x f.val =
-      x.2 f := by
-  have hx := congrFun (congrArg Prod.snd
-    ((horizontalStaircaseEndPairBoundaryConfigEquiv A hL hK ha0 haw hbh).apply_symm_apply x)) f
-  exact hx
+/-! The following evaluation rules make the three equivalences usable for reindexing the finite
+sums in the end-pair contraction. -/
 
 /-! ### The complement of one window is the opposite window and the rest
 
@@ -720,46 +521,6 @@ theorem horizontalStaircaseEndPair_sdiff_rightWindow {L K : ℕ} (hxw : 2 * L �
       horizontalStaircaseLeftWindow s L K := by
   rw [horizontalStaircaseEndPair, Finset.union_sdiff_right,
     Finset.sdiff_eq_self_of_disjoint (horizontalStaircaseEndPair_disjoint hxw s)]
-
-omit [Fact (1 < width)] [Fact (1 < height)] in
-/-- **The complement of the left window splits into the right window and the rest.**
-
-The torus complement of the left end window is the disjoint union of the right end window (the
-window the bond `e` joins to) and the complement of the end pair `S`:
-`univ \ W_0 = W_{L+K-1} ∪ (univ \ S)`.  Since `W_0 ⊆ S`, the host `univ \ W_0` is
-`(S \ W_0) ∪ (univ \ S)`, and `S \ W_0 = W_{L+K-1}` at `2 * L ≤ width`.  This is the geometric
-content of the bond-`e` contraction: pairing the left window against its complement reads the
-opposite window's genuine block across `e` and the rest of the torus separately.
-
-Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
-`Papers/1804.04964/paper_normal.tex` (the bond `e` joins the two windows);
-`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 4. -/
-theorem compl_leftWindow_eq_rightWindow_union_complEndPair {L K : ℕ} (hxw : 2 * L ≤ width)
-    (s : TorusVertex width height) :
-    Finset.univ \ horizontalStaircaseLeftWindow s L K =
-      horizontalStaircaseRightWindow s L K ∪
-        (Finset.univ \ horizontalStaircaseEndPair s L K) := by
-  rw [← horizontalStaircaseEndPair_sdiff_leftWindow hxw s, Finset.union_comm,
-    Finset.sdiff_union_sdiff_cancel (Finset.subset_univ _)
-      (horizontalStaircaseLeftWindow_subset_endPair s)]
-
-omit [Fact (1 < width)] [Fact (1 < height)] in
-/-- **The complement of the right window splits into the left window and the rest.**
-
-The transpose of `compl_leftWindow_eq_rightWindow_union_complEndPair`:
-`univ \ W_{L+K-1} = W_0 ∪ (univ \ S)`.
-
-Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
-`Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
-Step 4. -/
-theorem compl_rightWindow_eq_leftWindow_union_complEndPair {L K : ℕ} (hxw : 2 * L ≤ width)
-    (s : TorusVertex width height) :
-    Finset.univ \ horizontalStaircaseRightWindow s L K =
-      horizontalStaircaseLeftWindow s L K ∪
-        (Finset.univ \ horizontalStaircaseEndPair s L K) := by
-  rw [← horizontalStaircaseEndPair_sdiff_rightWindow hxw s, Finset.union_comm,
-    Finset.sdiff_union_sdiff_cancel (Finset.subset_univ _)
-      (horizontalStaircaseRightWindow_subset_endPair s)]
 
 end Torus
 

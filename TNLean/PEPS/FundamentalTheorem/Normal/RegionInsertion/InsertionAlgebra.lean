@@ -271,22 +271,13 @@ theorem regionInsertedCoeff_injective (A : Tensor G d) (R : Finset V)
     ring
   rwa [sub_eq_zero] at hsub
 
-/-! ### The headline region insertion-algebra isomorphism
+/-! ### The region insertion-algebra isomorphism
 
 The region-inserted coefficient determines the inserted matrix, and it is linear
-in that matrix. To turn this into an algebra isomorphism between the bond matrix
-algebras of two tensors, the missing ingredient is an explicit per-edge matrix
-transfer `X ↦ Y` matching the region-inserted coefficients, together with the
-multiplicativity that physical realization supplies at the edge level. At the
-edge level this transfer is built and proved multiplicative in
-`TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra` from the physical-to-virtual recovery
-`physical_to_virtual_insertion`; the region analogue of that recovery is not yet
-formalized (remaining obligation 4 of
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`).
-
-The transfer is recorded as the data of a `RegionInsertionTransfer`, and the
-headline theorem assembles the algebra isomorphism from that data using the
-unconditional injectivity and linearity above. -/
+in that matrix. Hence a multiplicative map `X ↦ Y` between the bond matrix algebras of
+two tensors that matches the region-inserted coefficients, together with a map in the
+other direction, is an algebra isomorphism. The two maps are the data of a
+`RegionInsertionTransfer`. -/
 
 /-- A region-insertion transfer datum on a boundary edge `f` of `R`: an explicit
 per-edge matrix map `fwd` and its inverse-candidate `bwd`, each matching the

@@ -43,11 +43,6 @@ bond differ by a nonzero scalar (`gaugeFamily_bond_proportional`), and the
 relation `B = Z_v⁻¹ A Z_{v+1}` pins the ratio of consecutive scalars against
 the nonzero tensor `B`, merging them into one constant.
 
-The graph-level presentation of the same corollary is still reachable from
-here: the per-edge matrices of the cycle-graph gauge equivalence convert to
-per-bond gauges through `cycleGaugeOfEdgeGauge`, and the per-vertex component
-identity of the graph-level gauge equivalence is equivalent to the matrix identity
-`B = Z_v⁻¹ A Z_{v+1}` (`cycleGauge_component_iff_matrix`).
 
 The matrix-level hypotheses match the source corollary: `0 < L` (implicit in
 blocking `L` consecutive sites), positive bond dimension, `L`-block
@@ -83,85 +78,6 @@ variable {n d D : ℕ}
 section GaugeVertexFormula
 
 variable [NeZero n]
-
-/-- The gauge matrix at an incidence whose stored first endpoint is the
-vertex. -/
-theorem edgeGaugeAt_of_fst {V : Type*} [LinearOrder V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ} (A : Tensor G d)
-    (X : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ) (v : V) (ie : IncidentEdge G v)
-    (h : ie.val.val.1 = v) :
-    edgeGaugeAt A X v ie = (X ie.val : Matrix (Fin (A.bondDim ie.val))
-      (Fin (A.bondDim ie.val)) ℂ) :=
-  ite_eq_left h
-
-/-- The gauge matrix at an incidence whose stored second endpoint is the
-vertex. -/
-theorem edgeGaugeAt_of_snd {V : Type*} [LinearOrder V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ} (A : Tensor G d)
-    (X : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ) (v : V) (ie : IncidentEdge G v)
-    (h : ¬ ie.val.val.1 = v) :
-    edgeGaugeAt A X v ie =
-      (((X ie.val)⁻¹ : GL (Fin (A.bondDim ie.val)) ℂ) :
-        Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)ᵀ :=
-  ite_eq_right h
-
-/-- The oriented gauge matrix of the bond entering a site of the closed
-chain. -/
-noncomputable def cycleLeftGauge (hn : 3 ≤ n) (A : MPSTensor d D)
-    (X : (e : Edge (SimpleGraph.cycleGraph n)) → GL (Fin D) ℂ) (v : Fin n) :
-    Matrix (Fin D) (Fin D) ℂ :=
-  edgeGaugeAt (cycleTensorOfMPS hn A) X v (cycleLeftIncident hn v)
-
-/-- The oriented gauge matrix of the bond leaving a site of the closed
-chain. -/
-noncomputable def cycleRightGauge (hn : 3 ≤ n) (A : MPSTensor d D)
-    (X : (e : Edge (SimpleGraph.cycleGraph n)) → GL (Fin D) ℂ) (v : Fin n) :
-    Matrix (Fin D) (Fin D) ℂ :=
-  edgeGaugeAt (cycleTensorOfMPS hn A) X v (cycleRightIncident hn v)
-
-/-- **Two-bond factorization of the gauge action on the cycle.**  At a site of
-the closed chain the gauge action contracts the two incident gauge matrices
-against the site matrix: the gauged component is an entry of
-`M_left * A^σ * M_rightᵀ`, where `M_left`, `M_right` are the oriented gauge
-matrices of the two incident bonds. -/
-theorem gaugeVertex_cycleTensorOfMPS (hn : 3 ≤ n) (A : MPSTensor d D)
-    (X : (e : Edge (SimpleGraph.cycleGraph n)) → GL (Fin D) ℂ)
-    (v : Fin n) (η : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) → Fin D)
-    (σ : Fin d) :
-    gaugeVertex (cycleTensorOfMPS hn A) X v η σ =
-      (cycleLeftGauge hn A X v * A σ * (cycleRightGauge hn A X v)ᵀ)
-        (η (cycleLeftIncident hn v)) (η (cycleRightIncident hn v)) := by
-  classical
-  set Ml := cycleLeftGauge hn A X v with hMl
-  set Mr := cycleRightGauge hn A X v with hMr
-  simp only [gaugeVertex]
-  calc (∑ η' : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) →
-        Fin ((cycleTensorOfMPS hn A).bondDim ie.val),
-        (∏ ie : IncidentEdge (SimpleGraph.cycleGraph n) v,
-          edgeGaugeAt (cycleTensorOfMPS hn A) X v ie (η ie) (η' ie)) *
-          (cycleTensorOfMPS hn A).component v η' σ)
-      = ∑ p : Fin D × Fin D,
-          Ml (η (cycleLeftIncident hn v)) p.1 * Mr (η (cycleRightIncident hn v)) p.2 *
-            A σ p.1 p.2 := by
-        refine Fintype.sum_equiv (cycleIncidentPairEquiv hn v) _ _ fun η' => ?_
-        rw [show (∏ ie : IncidentEdge (SimpleGraph.cycleGraph n) v,
-            edgeGaugeAt (cycleTensorOfMPS hn A) X v ie (η ie) (η' ie)) =
-            Ml (η (cycleLeftIncident hn v)) (η' (cycleLeftIncident hn v)) *
-              Mr (η (cycleRightIncident hn v)) (η' (cycleRightIncident hn v)) by
-          rw [show (Finset.univ :
-              Finset (IncidentEdge (SimpleGraph.cycleGraph n) v)) =
-              {cycleLeftIncident hn v, cycleRightIncident hn v} from
-            univ_incidentEdge_eq_pair hn v]
-          rw [Finset.prod_pair (cycleLeftIncident_ne_cycleRightIncident hn v)]
-          rfl]
-        rfl
-    _ = (Ml * A σ * Mrᵀ) (η (cycleLeftIncident hn v)) (η (cycleRightIncident hn v)) := by
-        rw [Matrix.mul_apply, Fintype.sum_prod_type, Finset.sum_comm]
-        refine Finset.sum_congr rfl fun b _ => ?_
-        rw [Matrix.mul_apply, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        rw [Matrix.transpose_apply]
-        ring
 
 /-- Reading a bond-pair assignment at the bond entering the site. -/
 theorem cycleIncidentPairEquiv_symm_left (hn : 3 ≤ n) (v : Fin n) (p : Fin D × Fin D) :
@@ -213,152 +129,11 @@ theorem isVertexInjective_cycleTensorOfMPS_iff (hn : 3 ≤ n) (A : MPSTensor d D
       ← Set.range_comp, hcomp]
   exact ⟨fun h => (key 0).1 (h 0), fun h v => (key v).2 h⟩
 
-/-- **Per-site component identity in matrix form.**  At a site of the closed
-chain, the gauge-equivalence component identity between the cycle tensors of
-`B` and `A` holds for all bond assignments exactly when the matrix identity
-`B = M_left * A * M_rightᵀ` holds, with `M_left`, `M_right` the oriented gauge
-matrices of the two incident bonds. -/
-theorem cycleGauge_component_iff (hn : 3 ≤ n) (A B : MPSTensor d D)
-    (X : (e : Edge (SimpleGraph.cycleGraph n)) → GL (Fin D) ℂ) (v : Fin n) :
-    (∀ (η : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) → Fin D) (σ : Fin d),
-      (cycleTensorOfMPS hn B).component v η σ =
-        gaugeVertex (cycleTensorOfMPS hn A) X v η σ) ↔
-    (∀ i : Fin d, B i =
-      cycleLeftGauge hn A X v * A i * (cycleRightGauge hn A X v)ᵀ) := by
-  constructor
-  · intro hcomp i
-    apply Matrix.ext
-    intro a b
-    have h := hcomp ((cycleIncidentPairEquiv (D := D) hn v).symm (a, b)) i
-    rw [cycleTensorOfMPS_component_pair, gaugeVertex_cycleTensorOfMPS,
-      cycleIncidentPairEquiv_symm_left, cycleIncidentPairEquiv_symm_right] at h
-    exact h
-  · intro hmat η σ
-    rw [cycleTensorOfMPS_component, gaugeVertex_cycleTensorOfMPS, hmat σ]
-
 end GaugeVertexFormula
 
 section GaugeConversion
 
 variable [NeZero n]
-
-/-- The per-bond gauge of a per-edge gauge family: the gauge of the bond
-entering site `v`.  Away from the seam this is the transpose of the matrix on
-the stored edge; at the seam — the edge stored with its endpoints in the
-opposite cyclic order — it is the inverse.
-
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
-labelled `normal`, lines 1585--1631 of `Papers/1804.04964/paper_normal.tex`:
-the corollary's gauges `Z_i` live on the bonds of the closed chain. -/
-noncomputable def cycleGaugeOfEdgeGauge (hn : 3 ≤ n)
-    (X : (e : Edge (SimpleGraph.cycleGraph n)) → GL (Fin D) ℂ) (v : Fin n) :
-    GL (Fin D) ℂ :=
-  if v = 0 then (X (cycleSuccEdge hn (v - 1)))⁻¹
-  else glTranspose (X (cycleSuccEdge hn (v - 1)))
-
-/-- The bond entering site `0` is the seam edge. -/
-private theorem pred_zero_wrap (hn : 3 ≤ n) {v : Fin n} (hv0 : v = 0) :
-    (v - 1).val + 1 = n := by
-  have h1 : ((1 : Fin n) : ℕ) = 1 := val_one_of_two_le (by omega)
-  subst hv0
-  rw [val_sub_eq_ite]
-  simp only [h1, Fin.val_zero]
-  split_ifs <;> omega
-
-/-- Away from site `0`, the bond entering a site is stored away from the
-seam. -/
-private theorem pred_val_lt (hn : 3 ≤ n) {v : Fin n} (hv0 : ¬ v = 0) :
-    (v - 1).val + 1 < n := by
-  have h1 : ((1 : Fin n) : ℕ) = 1 := val_one_of_two_le (by omega)
-  have hv : v.val ≠ 0 := fun h => hv0 (Fin.ext h)
-  have := v.isLt
-  rw [val_sub_eq_ite]
-  simp only [h1]
-  split_ifs <;> omega
-
-/-- The oriented gauge matrix of the bond entering a site is the inverse of
-the per-bond gauge of that bond. -/
-theorem cycleLeftGauge_eq (hn : 3 ≤ n) (A : MPSTensor d D)
-    (X : (e : Edge (SimpleGraph.cycleGraph n)) → GL (Fin D) ℂ) (v : Fin n) :
-    cycleLeftGauge hn A X v =
-      ((cycleGaugeOfEdgeGauge hn X v)⁻¹ : GL (Fin D) ℂ) := by
-  by_cases hv0 : v = 0
-  · -- The bond entering site `0` is the seam edge, stored first endpoint `0`.
-    have hfst : (cycleSuccEdge hn (v - 1)).val.1 = v := by
-      rw [cycleSuccEdge_val_of_eq hn (pred_zero_wrap hn hv0)]
-      change v - 1 + 1 = v
-      rw [sub_add_cancel]
-    have hM : cycleLeftGauge hn A X v =
-        (X (cycleSuccEdge hn (v - 1)) : Matrix (Fin D) (Fin D) ℂ) :=
-      edgeGaugeAt_of_fst _ _ _ _ hfst
-    rw [hM, cycleGaugeOfEdgeGauge, ite_eq_left hv0, inv_inv]
-  · -- Away from the seam the bond is stored with the predecessor first.
-    have hfst : ¬ (cycleSuccEdge hn (v - 1)).val.1 = v := by
-      rw [cycleSuccEdge_val_of_lt hn (pred_val_lt hn hv0)]
-      exact Fin.sub_one_ne_self (by omega) v
-    have hM : cycleLeftGauge hn A X v =
-        (((X (cycleSuccEdge hn (v - 1)))⁻¹ : GL (Fin D) ℂ) :
-          Matrix (Fin D) (Fin D) ℂ)ᵀ :=
-      edgeGaugeAt_of_snd _ _ _ _ hfst
-    rw [hM, cycleGaugeOfEdgeGauge, ite_eq_right hv0, glTranspose_inv_coe]
-
-/-- The transposed oriented gauge matrix of the bond leaving a site is the
-per-bond gauge of the bond entering the next site. -/
-theorem cycleRightGauge_transpose_eq (hn : 3 ≤ n) (A : MPSTensor d D)
-    (X : (e : Edge (SimpleGraph.cycleGraph n)) → GL (Fin D) ℂ) (v : Fin n) :
-    (cycleRightGauge hn A X v)ᵀ =
-      (cycleGaugeOfEdgeGauge hn X (v + 1) : GL (Fin D) ℂ) := by
-  have h1 : ((1 : Fin n) : ℕ) = 1 := val_one_of_two_le (by omega)
-  have hsub : v + 1 - 1 = v := add_sub_cancel_right v 1
-  by_cases hvlast : v.val + 1 = n
-  · -- The bond leaving the last site is the seam edge, stored second endpoint.
-    have hnext0 : v + 1 = 0 := by
-      apply Fin.ext
-      rw [Fin.val_add_eq_ite, h1]
-      simp only [Fin.val_zero]
-      split_ifs <;> omega
-    have hfst : ¬ (cycleSuccEdge hn v).val.1 = v := by
-      rw [cycleSuccEdge_val_of_eq hn hvlast]
-      exact Fin.add_one_ne_self (by omega) v
-    have hM : cycleRightGauge hn A X v =
-        (((X (cycleSuccEdge hn v))⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)ᵀ :=
-      edgeGaugeAt_of_snd _ _ _ _ hfst
-    rw [hM, Matrix.transpose_transpose, cycleGaugeOfEdgeGauge, ite_eq_left hnext0, hsub]
-  · -- Away from the seam the bond is stored with `v` first.
-    have hfst : (cycleSuccEdge hn v).val.1 = v := by
-      rw [cycleSuccEdge_val_of_lt hn (by omega : v.val + 1 < n)]
-    have hnext0 : ¬ v + 1 = 0 := by
-      intro h
-      have hval := congrArg Fin.val h
-      rw [Fin.val_add_eq_ite, h1] at hval
-      simp only [Fin.val_zero] at hval
-      have := v.isLt
-      split_ifs at hval
-      omega
-    have hM : cycleRightGauge hn A X v =
-        (X (cycleSuccEdge hn v) : Matrix (Fin D) (Fin D) ℂ) :=
-      edgeGaugeAt_of_fst _ _ _ _ hfst
-    rw [hM, cycleGaugeOfEdgeGauge, ite_eq_right hnext0, hsub, glTranspose_coe]
-
-/-- **Per-site component identity in per-bond gauge form.**  At a site `v` of
-the closed chain, the gauge-equivalence component identity holds for all bond
-assignments exactly when `B = Z_v⁻¹ A Z_{v+1}` for the per-bond gauges `Z` of
-the edge family.
-
-Source: arXiv:1804.04964, Section 3, first corollary after the theorem
-labelled `normal`, lines 1585--1631 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem cycleGauge_component_iff_matrix (hn : 3 ≤ n) (A B : MPSTensor d D)
-    (X : (e : Edge (SimpleGraph.cycleGraph n)) → GL (Fin D) ℂ) (v : Fin n) :
-    (∀ (η : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) → Fin D) (σ : Fin d),
-      (cycleTensorOfMPS hn B).component v η σ =
-        gaugeVertex (cycleTensorOfMPS hn A) X v η σ) ↔
-    (∀ i : Fin d, B i =
-      ((cycleGaugeOfEdgeGauge hn X v)⁻¹ : GL (Fin D) ℂ) * A i *
-        (cycleGaugeOfEdgeGauge hn X (v + 1) : GL (Fin D) ℂ)) := by
-  rw [cycleGauge_component_iff hn A B X v]
-  refine forall_congr' fun i => ?_
-  rw [cycleLeftGauge_eq hn A X v, cycleRightGauge_transpose_eq hn A X v]
 
 end GaugeConversion
 

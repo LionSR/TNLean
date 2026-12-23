@@ -553,28 +553,3 @@ positivity and operator multiplication.
     Diagonal matrices raise to powers entrywise and the trace of a diagonal matrix
     is the sum of its entries.
 \end{proof}
-
-\begin{definition}[Trace-power form of structure coefficients]%
-    \label{def:mpdo_has_chi_trace_power_form}
-    \lean{MPOTensor.HasChiTracePowerForm}
-    \leanok
-    \uses{def:mpdo_diagonal_chi_family}
-    Let $c^{(L)}_{\alpha,\beta,\gamma}$ be a family of complex coefficients
-    and let $\chi_{\alpha,\beta,\gamma}$ be diagonal matrices on the same
-    index set. The coefficients have trace-power form with respect to
-    $\chi$ if, for every $L\ge0$ and every triple $(\alpha,\beta,\gamma)$,
-    \begin{align}
-        c^{(L)}_{\alpha,\beta,\gamma}
-         & =
-        \tr(\chi_{\alpha,\beta,\gamma}^{L})
-        =
-        \sum_{0\le k<r_{\alpha,\beta,\gamma}}
-        \chi_{\alpha,\beta,\gamma,k}^{L}.
-        \notag
-    \end{align}
-    Here $r_{\alpha,\beta,\gamma}$ is the size of
-    $\chi_{\alpha,\beta,\gamma}$. This is the scalar identity appearing in
-    \cite[Theorem~4.14(ii)]{Cirac2016MPDO_arXiv}. By itself, the definition
-    neither requires positive diagonal entries nor asserts that the
-    coefficients describe multiplication of vertical operators.
-\end{definition}

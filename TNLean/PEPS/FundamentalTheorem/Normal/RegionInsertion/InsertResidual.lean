@@ -184,7 +184,7 @@ theorem insertResidual_eq_filter_regionBlockedWeight (A : Tensor G d) (R : Finse
 
 The blocked weight of `R` at the bridge label and the residual sum read the same
 product over the vertices of `R`, which depends on a global virtual configuration
-only through the `R`-incident edges (`regionProd_congr`).  They differ only in
+only through the `R`-incident edges.  They differ only in
 their constraints on the `R`-incident edges' complement: the residual additionally
 pins every `insert v R`-boundary edge that is not `R`-incident (to `μ`), whereas
 the bridge-label blocked weight leaves those edges free.  Grouping the

@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.RelaxedTripleMergeAssembly
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ThreeBlockTransfer
+import TNLean.PEPS.Injectivity.Region.UnionInjectivity
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer
 
 /-!
 # The single-edge inserted-coefficient transfer and the per-edge gauge
@@ -16,7 +18,7 @@ single-crossing specialization `TNLean.PEPS.redBundleInsertedCoeff_singleton` of
 `TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleCrossingDescent`, and the coarse
 coefficient transfer `TNLean.PEPS.coarse_exists_edgeInsertedCoeff_eq` of
 `TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoarseThreeSite` into the single-edge
-coefficient transfer that `TNLean.PEPS.bondLocal_iff_coeffTransfer` consumes.
+coefficient transfer.
 
 The geometric input is the singleton hypothesis: the red region crosses to the blue
 region across the single distinguished edge `e`. It is the source's coordinate blocking
@@ -417,8 +419,7 @@ transfer over the shared red region `R := F.frame.red`: for two coherent frames 
 and `B` sharing the three regions, the bond dimensions, and the single-crossing edge `e`,
 with `A` and `B` generating the same state, every matrix inserted on `e` of `A` is matched
 by a matrix on `B` whose single-edge region-inserted coefficient over `R` agrees at every
-red and host physical configuration. This is the shape `bondLocal_iff_coeffTransfer`
-consumes.
+red and host physical configuration.
 
 Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 254--583 of
 `Papers/1804.04964/paper_normal.tex`. -/

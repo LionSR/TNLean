@@ -6,7 +6,6 @@ Authors: TNLean contributors
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.PhysicalOperation
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.FamilyCrossing
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.SingleBondPeeling
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
 
 /-!
@@ -479,71 +478,6 @@ theorem deformedRegionStateAssembled_staircasePhysicalOp_sameState
       Finset.prod_pos (fun e _ => hposA e)
     exact_mod_cast hpos.ne'
   exact mul_left_cancel₀ hpA (hcross_j.symm.trans hcross_j')
-
-/-- The coefficient on the first window with `Xᵀ` inserted equals the coefficient on the last
-window with `X` inserted.
-
-This is the direct coefficient-level shadow of the virtual-operation family.  The region-to-edge
-identity sends both sides to the coefficient with `X` on the same reference edge, and translation
-invariance identifies their non-boundary bond products.  No injectivity or complement hypothesis
-is needed for this equality.  The open-boundary physical realization is the separate theorem
-`staircaseVirtualOperationPhysicalOp_realizes`.
-
-Source: arXiv:1804.04964, Lemma 5 at lines 2045--2252 and the two-dimensional proof sketch at
-lines 2320--2444 of `Papers/1804.04964/paper_normal.tex`. -/
-theorem regionInsertedCoeff_endWindows_eq_staircaseVirtualOperation {a b : ℕ}
-    (hTI : IsTorusTranslationInvariant B)
-    (hL : 2 ≤ L) (hK : 2 ≤ K) (ha0 : 1 ≤ a)
-    (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height)
-    (hyh : 2 * K + 1 ≤ height)
-    (X : Matrix
-      (Fin (B.bondDim (horizontalStaircaseReferenceEdge
-        ((a : ZMod width), (b : ZMod height)) L K)))
-      (Fin (B.bondDim (horizontalStaircaseReferenceEdge
-        ((a : ZMod width), (b : ZMod height)) L K))) ℂ)
-    (cfg : TorusVertex width height → Fin d) :
-    regionInsertedCoeff (G := torusGraph width height) B
-        (staircaseWindow ((a : ZMod width), (b : ZMod height)) L K 0)
-        ⟨_, isRegionBoundaryEdge_staircaseWindow_zero_referenceEdge B
-          (by omega) (by omega) ha0 haw hbh⟩ Xᵀ
-        (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg)
-        (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg) =
-      regionInsertedCoeff (G := torusGraph width height) B
-        (staircaseWindow ((a : ZMod width), (b : ZMod height)) L K (L + K - 1))
-        ⟨_, isRegionBoundaryEdge_staircaseWindow_last_referenceEdge B
-          (by omega) (by omega) ha0 haw hbh⟩ X
-        (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg)
-        (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg) := by
-  rw [regionInsertedCoeff_eq_smul_edgeInsertedCoeff,
-    regionInsertedCoeff_eq_smul_edgeInsertedCoeff]
-  have hcfg0 :
-      assembleRegionσ (V := TorusVertex width height) (d := d)
-          (staircaseWindow ((a : ZMod width), (b : ZMod height)) L K 0)
-          (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg)
-          (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg) = cfg :=
-    assembleRegionσ_restrict _ cfg
-  have hcfgLast :
-      assembleRegionσ (V := TorusVertex width height) (d := d)
-          (staircaseWindow ((a : ZMod width), (b : ZMod height)) L K (L + K - 1))
-          (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg)
-          (restrictRegionσ (V := TorusVertex width height) (d := d) _ cfg) = cfg :=
-    assembleRegionσ_restrict _ cfg
-  rw [hcfg0, hcfgLast]
-  have hleft0 :
-      (horizontalStaircaseReferenceEdge
-        ((a : ZMod width), (b : ZMod height)) L K).val.1 ∉
-        staircaseWindow ((a : ZMod width), (b : ZMod height)) L K 0 := by
-    rw [referenceEdge_leftEndpoint_mem_staircaseWindow (by omega) (by omega) haw (by omega)]
-    omega
-  have hleftLast :
-      (horizontalStaircaseReferenceEdge
-        ((a : ZMod width), (b : ZMod height)) L K).val.1 ∈
-        staircaseWindow ((a : ZMod width), (b : ZMod height)) L K (L + K - 1) := by
-    rw [referenceEdge_leftEndpoint_mem_staircaseWindow (by omega) (by omega) haw (by omega)]
-    omega
-  simp only [regionEdgeOrient, hleft0, hleftLast, ite_false, ite_true,
-    Matrix.transpose_transpose]
-  rw [regionInteriorBondProd_staircaseWindow_eq hTI _ L K 0 (L + K - 1)]
 
 end Torus
 

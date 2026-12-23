@@ -27,9 +27,9 @@ on the open edge survives and conjugates the inserted matrix, while every other
 boundary edge and every interior edge cancels pairwise.
 
 This module proves the expansions and fiber identities used for the corresponding
-gauge-absorption equality. The region weight of a gauged tensor
-against the complement weight of an agreeing pair is one global gauge-vertex product over all
-vertices (`regionComplProd_gauge_eq`), reading the first configuration on the region and the
+gauge-absorption equality. The region weight of a tensor
+against the complement weight of an agreeing pair is one global vertex product over all
+vertices (`regionComplProd_eq`), reading the first configuration on the region and the
 second on the complement (`pairOuter`), with the physical legs assembled.  The region/complement
 contraction is the single-bond cut at the boundary edge `f`, up to the non-boundary
 bond-dimension multiplicity that is gauge-invariant; this is the region-to-edge identity
@@ -65,9 +65,9 @@ granularity: the two boundary configurations decouple only on `f`, where the gau
 on the open edge survives and conjugates the inserted matrix, while every other
 boundary edge and every interior edge cancels pairwise.
 
-The file proves the corresponding gauge-absorption equality.  The region weight of a gauged tensor
-against the complement weight of an agreeing pair is one global gauge-vertex product over all
-vertices (`regionComplProd_gauge_eq`), reading the first configuration on the region and the
+The file proves the corresponding gauge-absorption equality.  The region weight of a tensor
+against the complement weight of an agreeing pair is one global vertex product over all
+vertices (`regionComplProd_eq`), reading the first configuration on the region and the
 second on the complement (`pairOuter`), with the physical legs assembled.  The region/complement
 contraction is the single-bond cut at the boundary edge `f`, up to the non-boundary
 bond-dimension multiplicity that is gauge-invariant; this is the region-to-edge identity
@@ -295,55 +295,9 @@ theorem pairOuter_not_mem (B : Tensor G d) (R : Finset V)
   simp [pairOuter, hv]
 
 open scoped Classical in
-/-- The region weight against the complement weight of an agreeing pair, with the gauged
-tensor, expands as a single global gauge-vertex product over all vertices: the region side
-reads the first configuration, the complement side the second, and the physical legs assemble.
-
-This is the first step of the region-granularity gauge-absorption equality: it brings the
-double-global-configuration form of the gauged region-inserted coefficient
-(`regionInsertedCoeff_eq_doubleSum`) into the single global gauge-vertex product whose
-`edgeGaugeAt` factors cancel edgewise.  The remaining stage --- summing the gauge factors over
-the agreeing pair, so that interior edges of `R` and of its complement cancel to consistency
-deltas while the two endpoints of the boundary edge `f` conjugate the inserted matrix --- is
-the open obligation recorded in `docs/paper-gaps/peps_normal_ft_section3_route.tex`. -/
-theorem regionComplProd_gauge_eq (B : Tensor G d) (R : Finset V)
-    (Z : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ)
-    (σ : RegionPhysicalConfig (V := V) (d := d) R)
-    (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R))
-    (p : VirtualConfig B × VirtualConfig B) :
-    (∏ w : {w : V // w ∈ R}, (applyGauge B Z).component w.val (fun ie => p.1 ie.val) (σ w)) *
-        ∏ w : {w : V // w ∈ Finset.univ \ R},
-          (applyGauge B Z).component w.val (fun ie => p.2 ie.val) (τ w) =
-      ∏ v : V, gaugeVertex B Z v (pairOuter (G := G) B R p v)
-        (assembleRegionσ (V := V) (d := d) R σ τ v) := by
-  classical
-  rw [← Finset.prod_sdiff (Finset.subset_univ R), mul_comm]
-  congr 1
-  · rw [Finset.prod_subtype (Finset.univ \ R)
-      (p := fun w => w ∈ Finset.univ \ R) (fun w => Iff.rfl)
-      (fun w => gaugeVertex B Z w (pairOuter (G := G) B R p w)
-        (assembleRegionσ (V := V) (d := d) R σ τ w))]
-    refine Finset.prod_congr rfl (fun w _ => ?_)
-    have hw : w.val ∉ R := by have := w.property; rw [Finset.mem_sdiff] at this; exact this.2
-    change gaugeVertex B Z w.val _ _ = _
-    rw [assembleRegionσ_notMem]
-    congr 1
-    funext ie
-    exact (pairOuter_not_mem (G := G) B R p hw ie).symm
-  · rw [Finset.prod_subtype R (p := fun w => w ∈ R) (fun w => Iff.rfl)
-      (fun w => gaugeVertex B Z w (pairOuter (G := G) B R p w)
-        (assembleRegionσ (V := V) (d := d) R σ τ w))]
-    refine Finset.prod_congr rfl (fun w _ => ?_)
-    change gaugeVertex B Z w.val _ _ = _
-    rw [assembleRegionσ_mem]
-    congr 1
-    funext ie
-    exact (pairOuter_mem (G := G) B R p w.property ie).symm
-
-open scoped Classical in
-/-- The ungauged region weight against the complement weight of an agreeing pair is one global
+/-- The region weight against the complement weight of an agreeing pair is one global
 vertex product over all vertices, reading the first configuration on the region and the second
-on the complement.  This is the gauge-free special case of `regionComplProd_gauge_eq`. -/
+on the complement. -/
 theorem regionComplProd_eq (B : Tensor G d) (R : Finset V)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R))

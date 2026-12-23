@@ -387,8 +387,7 @@ When the shared-bond configuration family is nonempty the result is the
 substantive case `two_injective_tensor_insertion_comparison_core`: the fully
 contracted identity yields a bond gauge that the one-leg-open contractions force
 to be a nonzero scalar multiple of the identity, giving $A_1=\lambda B_1$ and
-$A_2=\lambda^{-1}B_2$ (arXiv:1804.04964, Section 3, lines 1157--1204). The
-single-shared-bond specialization is `two_injective_tensor_insertion_comparison_singletonBond`.
+$A_2=\lambda^{-1}B_2$ (arXiv:1804.04964, Section 3, lines 1157--1204).
 When some shared bond carries an empty index space the configuration family is
 empty and the conclusion holds vacuously
 (`twoBlockReciprocalScalarProportional_of_isEmpty_config`). -/

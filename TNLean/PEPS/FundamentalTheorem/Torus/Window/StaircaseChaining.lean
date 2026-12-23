@@ -28,9 +28,8 @@ the `(L + 1) × K` horizontal slide for `j < L` (`staircaseUnion_eq_horizontalRe
 torus complement at the minimal sizes.  Reading each single-window deformed state as the union
 deformed state of its corner-extended insert (`deformedRegionState_extend`) and inverting the
 union complement gives the open-boundary equality of the corner-extended inserts on `U_j`,
-`extendInsert (W_j ⊆ U_j) (C j) = extendInsert (W_{j+1} ⊆ U_j) (C (j+1))`.  The vertical version
-`verticalConsecutiveWindow_extend_eq` mirrors the horizontal `horizontalConsecutiveWindow_extend_eq`
-of `TNLean/PEPS/FundamentalTheorem/Torus/Window/WindowExtension.lean` with the axes transposed.
+`extendInsert (W_j ⊆ U_j) (C j) = extendInsert (W_{j+1} ⊆ U_j) (C (j+1))`
+(`horizontalStaircaseConsecutiveWindow_extend_eq`, `verticalConsecutiveWindow_extend_eq`).
 
 ## The chaining and the cancellation
 
@@ -69,10 +68,8 @@ variable {d : ℕ} {L K : ℕ} {B : Tensor (torusGraph width height) d}
 
 /-! ### The consecutive-window comparison on the staircase union
 
-The descending-arm comparison `verticalConsecutiveWindow_extend_eq` transposes the
-horizontal slide of `horizontalConsecutiveWindow_extend_eq`: the consecutive union is the
-`L × (K + 1)` cyclic rectangle, its complement injective by
-`regionBlockedTensorInjective_verticalUnionComplement`. -/
+On the sliding arm the consecutive union is the `(L + 1) × K` cyclic rectangle, on the descending
+arm the `L × (K + 1)` cyclic rectangle.  Both have an injective complement. -/
 
 /-- **The consecutive-window comparison, descending arm (vertical slide).**
 
@@ -83,8 +80,7 @@ full physical configuration, then the corner-extended inserts on their union are
 open-boundary equality on `U_j`.  Each window state is the union state of its corner-extended
 insert (`deformedRegionState_extend`); the agreement transfers to the union states, and
 inverting the union complement (`regionBlockedTensorInjective_verticalUnionComplement`) strips
-the equal closed-torus states to the equal inserts.  This is the transpose of
-`horizontalConsecutiveWindow_extend_eq`.
+the equal closed-torus states to the equal inserts.
 
 Source: arXiv:1804.04964, the one-dimensional inversions at lines 2133--2179 of
 `Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
@@ -124,9 +120,8 @@ theorem verticalConsecutiveWindow_extend_eq
 
 For a sliding-arm index `j < L`, the two consecutive windows `W_j` and `W_{j+1}` have union
 the `(L + 1) × K` cyclic rectangle (`staircaseUnion_eq_horizontalRectangle`).  If their deformed
-states agree, then the corner-extended inserts on their union are equal.  This is the
-`staircaseWindow`-level form of `horizontalConsecutiveWindow_extend_eq`, inverting the union
-complement (`regionBlockedTensorInjective_horizontalUnionComplement`) directly on the union.
+states agree, then the corner-extended inserts on their union are equal: the union
+complement is injective (`regionBlockedTensorInjective_horizontalUnionComplement`).
 
 Source: arXiv:1804.04964, the one-dimensional inversions at lines 2133--2179 of
 `Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,

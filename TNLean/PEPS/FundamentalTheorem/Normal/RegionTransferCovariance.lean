@@ -24,9 +24,7 @@ This determinacy turns the geometric covariance of the region-inserted coefficie
 translation-invariant tensor satisfies `A.transport (translate a b) = A`, so the coefficient
 identity at a reference edge transports to the same identity at every translate of that edge,
 with the inserted matrix carried by the bond-dimension reindexing.  The transfer map at the
-translated edge therefore agrees with the reference transfer map carried across the translation,
-which is the per-edge class agreement the orientation-uniform reduction consumes (obligation 6 of
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`).
+translated edge therefore agrees with the reference transfer map carried across the translation.
 
 ## References
 

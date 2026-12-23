@@ -24,12 +24,9 @@ automorphisms (see `TNLean/PEPS/Graph/Torus/TorusTranslation.lean`).
 
 The open rectangular model `QICLean/ManyBody/Sites/Lattice/Square.lean` has a boundary
 that breaks translation: its boundary edges have no interior margin, so the
-every-edge blocking construction only reaches interior edges
-(`docs/paper-gaps/peps_normal_ft_section3_route.tex`, remaining obligation 4).
-The torus removes the boundary, so on it every edge is interior and the
-construction is complete (same note, remaining obligation 6). This file records
-the torus geometry; the transport of the interior-edge blocking argument from
-the open lattice onto the torus is a separate step.
+blocking around an edge exists only for interior edges
+(`docs/paper-gaps/peps_normal_ft_section3_route.tex`, Section "Blocking around an edge").
+On the torus every edge is a translate of an interior edge. This file defines the torus graph.
 
 The vertex coordinate ring `ZMod width` is finite and nontrivial exactly when
 `1 < width`, recorded as the instances `[NeZero width]` (finiteness) and

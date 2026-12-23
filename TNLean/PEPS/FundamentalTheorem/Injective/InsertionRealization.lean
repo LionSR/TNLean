@@ -18,9 +18,7 @@ corresponding endpoint.
 
 - `edgeVirtualInsertionPhysicalRealization`: an arbitrary matrix on an edge is
   physically realizable at either endpoint.
-- `edgePhysicalToVirtualInsertion_of_projected_realization_eq`: projected
-  endpoint realizations and image preservation imply the endpoint conclusion
-  of physical-to-virtual insertion.
+
 - `physical_to_virtual_insertion`: equal neighboring physical insertions in the
   edge-blocked three-site chain come from one matrix on the shared virtual bond.
 
@@ -65,8 +63,8 @@ The middle block of the edge-centered three-site chain is injective
 `edgeMiddleTensorMap` admits a left inverse. This is the middle-block analogue of
 the endpoint construction `localLeftInverseAt`: where `localLeftInverseAt`
 inverts a single vertex tensor from `LinearIndependent ℂ (A.component v)`, here
-`edgeMiddleLeftInverse` inverts the whole blocked middle tensor from
-`EdgeMiddleTensorInjective`. It is the "invert $B_2$" half of the
+the whole blocked middle tensor is inverted from
+`EdgeMiddleTensorInjective`. This is the "invert $B_2$" half of the
 $D_{23}^{-1}$ contraction-inverse in `eq:inj_O->X_argument`.
 
 Source: arXiv:1804.04964, Section 3, Lemma inj_isomorph, `eq:inj_O->X_argument`,
@@ -89,27 +87,6 @@ theorem edgeMiddleTensorMap_injective_of_injective {A : Tensor G d} {e : Edge G}
     (hMid : EdgeMiddleTensorInjective (G := G) A e) :
     Function.Injective (edgeMiddleTensorMap (G := G) A e) :=
   hMid.fintypeLinearCombination_injective
-
-/-- Kernel form of `edgeMiddleTensorMap_injective_of_injective`. -/
-theorem edgeMiddleTensorMap_ker_eq_bot_of_injective {A : Tensor G d} {e : Edge G}
-    (hMid : EdgeMiddleTensorInjective (G := G) A e) :
-    LinearMap.ker (edgeMiddleTensorMap (G := G) A e) = ⊥ :=
-  LinearMap.ker_eq_bot.mpr <| edgeMiddleTensorMap_injective_of_injective hMid
-
-/-- A chosen left inverse of the middle tensor map under middle-block
-injectivity. This is the middle-block analogue of `localLeftInverseAt`, built the
-same way from `LinearMap.exists_leftInverse_of_injective`. It is the
-contraction-inverse of the blocked middle tensor used in the $O_1,O_2\mapsto W$
-step.
-
-Source: arXiv:1804.04964, Section 3, Lemma inj_isomorph, `eq:inj_O->X_argument`,
-lines 377--457 of the local paper source. -/
-noncomputable def edgeMiddleLeftInverse (A : Tensor G d) {e : Edge G}
-    (hMid : EdgeMiddleTensorInjective (G := G) A e) :
-    (EdgeMiddlePhysicalConfig (G := G) (d := d) e → ℂ) →ₗ[ℂ]
-      (EdgeMiddleBoundaryLabel (G := G) A e → ℂ) :=
-  ((edgeMiddleTensorMap (G := G) A e).exists_leftInverse_of_injective
-    (edgeMiddleTensorMap_ker_eq_bot_of_injective hMid)).choose
 
 /-- A virtual matrix inserted on an edge is physically realizable on either
 neighboring endpoint tensor, provided the PEPS tensor is vertex-injective.
@@ -140,142 +117,6 @@ theorem edgeVirtualInsertionPhysicalRealization (A : Tensor G d)
       (A := A) (hA e.val.1) (edgeLeftIncident (G := G) e) M
   · exact localIncidentMatrixOp_physicalRealizationAt
       (A := A) (hA e.val.2) (edgeRightIncident (G := G) e) M
-
-/-- Projected recovery at the left endpoint of an edge, under linear
-independence of the tensor family at that single endpoint.
-
-For the left endpoint, the matrix inserted on the edge is represented by
-\(M^{\mathsf T}\) on the distinguished incident edge. This is the endpoint
-specialization of the local \(O_1,O_2 \mapsto W\) recovery step in
-Lemma \(\mathrm{inj\_isomorph}\) of arXiv:1804.04964, Section 3. It requires
-only `LinearIndependent ℂ (A.component e.1.1)`, the fact that
-`EdgeBlockedThreeSiteInjective` already supplies via
-`EdgeBlockedThreeSiteInjective.endpoint_linearIndependent`. -/
-theorem edgeLeftLocalVirtualOpOfPhysicalOp_eq_iff_projected_realization_eqAt
-    (A : Tensor G d) (e : Edge G)
-    (hu : LinearIndependent ℂ (A.component e.val.1))
-    (O₁ : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ))
-    (M : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) :
-    localVirtualOpOfPhysicalOpAt A hu O₁ =
-        localIncidentMatrixOp A (edgeLeftIncident (G := G) e) M.transpose ↔
-      (localProjectorAt A hu).comp (O₁.comp (localProjectorAt A hu)) =
-        physRealizeLocalOpAt A hu
-          (localIncidentMatrixOp A (edgeLeftIncident (G := G) e) M.transpose) :=
-  localVirtualOpOfPhysicalOpAt_eq_iff_projected_realization_eq A hu O₁
-    (localIncidentMatrixOp A (edgeLeftIncident (G := G) e) M.transpose)
-
-/-- Projected recovery at the right endpoint of an edge, under linear
-independence of the tensor family at that single endpoint.
-
-For the right endpoint, the inserted matrix acts directly on the distinguished
-incident edge. This is the endpoint specialization of the local
-\(O_1,O_2 \mapsto W\) recovery step in Lemma \(\mathrm{inj\_isomorph}\) of
-arXiv:1804.04964, Section 3. It requires only
-`LinearIndependent ℂ (A.component e.1.2)`, the fact that
-`EdgeBlockedThreeSiteInjective` already supplies via
-`EdgeBlockedThreeSiteInjective.endpoint_linearIndependent`. -/
-theorem edgeRightLocalVirtualOpOfPhysicalOp_eq_iff_projected_realization_eqAt
-    (A : Tensor G d) (e : Edge G)
-    (hv : LinearIndependent ℂ (A.component e.val.2))
-    (O₂ : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ))
-    (M : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) :
-    localVirtualOpOfPhysicalOpAt A hv O₂ =
-        localIncidentMatrixOp A (edgeRightIncident (G := G) e) M ↔
-      (localProjectorAt A hv).comp (O₂.comp (localProjectorAt A hv)) =
-        physRealizeLocalOpAt A hv
-          (localIncidentMatrixOp A (edgeRightIncident (G := G) e) M) :=
-  localVirtualOpOfPhysicalOpAt_eq_iff_projected_realization_eq A hv O₂
-    (localIncidentMatrixOp A (edgeRightIncident (G := G) e) M)
-
-/-- Projected endpoint physical realizations recover the corresponding virtual
-matrix insertion on both endpoints.
-
-This is the local endpoint part of the $O_1,O_2\mapsto W$ step in
-Lemma $\mathrm{inj\_isomorph}$: once the compressed physical actions are the
-canonical realizations of the same bond matrix, injectivity recovers the
-virtual insertion on the distinguished bond. The full three-site theorem still
-has to prove that such a common matrix is forced by equality of the two
-physical actions on the blocked state.
-
-Source: arXiv:1804.04964, Section 3, Lemma inj_isomorph, lines 363--486
-of the local paper source. -/
-theorem edgeEndpointLocalVirtualOpOfPhysicalOp_eq_of_projected_realization_eq
-    (A : Tensor G d) (hA : IsVertexInjective A) (e : Edge G)
-    (O₁ O₂ : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ))
-    (M : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-    (hO₁ : (localProjector A hA e.val.1).comp (O₁.comp (localProjector A hA e.val.1)) =
-      physRealizeLocalOp A hA e.val.1
-        (localIncidentMatrixOp A (edgeLeftIncident (G := G) e) M.transpose))
-    (hO₂ : (localProjector A hA e.val.2).comp (O₂.comp (localProjector A hA e.val.2)) =
-      physRealizeLocalOp A hA e.val.2
-        (localIncidentMatrixOp A (edgeRightIncident (G := G) e) M)) :
-    localVirtualOpOfPhysicalOp A hA e.val.1 O₁ =
-        localIncidentMatrixOp A (edgeLeftIncident (G := G) e) M.transpose ∧
-      localVirtualOpOfPhysicalOp A hA e.val.2 O₂ =
-        localIncidentMatrixOp A (edgeRightIncident (G := G) e) M := by
-  constructor
-  · exact (edgeLeftLocalVirtualOpOfPhysicalOp_eq_iff_projected_realization_eqAt
-      A e (hA e.val.1) O₁ M).2 hO₁
-  · exact (edgeRightLocalVirtualOpOfPhysicalOp_eq_iff_projected_realization_eqAt
-      A e (hA e.val.2) O₂ M).2 hO₂
-
-/-- Projected endpoint realizations of a common bond matrix give the endpoint
-conclusion of physical-to-virtual insertion once the endpoint physical actions
-preserve the local tensor images.
-
-This records the local endpoint part of the \(O_1,O_2\mapsto W\) step in
-Lemma \(\mathrm{inj\_isomorph}\). It is a conditional consequence of a common
-bond matrix and projected endpoint realizations. It does not prove the
-three-site source theorem: the remaining source step is to derive the common
-matrix, the projected realizations, and image preservation from equality of the
-two endpoint physical actions on the edge-blocked state.
-
-Source: arXiv:1804.04964, Section 3, Lemma inj_isomorph, lines 363--486
-of the local paper source. -/
-theorem edgePhysicalToVirtualInsertion_of_projected_realization_eq
-    (A : Tensor G d) (hA : IsVertexInjective A) (e : Edge G)
-    (O₁ O₂ : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ))
-    (M : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-    (hO₁ : (localProjector A hA e.val.1).comp (O₁.comp (localProjector A hA e.val.1)) =
-      physRealizeLocalOp A hA e.val.1
-        (localIncidentMatrixOp A (edgeLeftIncident (G := G) e) M.transpose))
-    (hO₂ : (localProjector A hA e.val.2).comp (O₂.comp (localProjector A hA e.val.2)) =
-      physRealizeLocalOp A hA e.val.2
-        (localIncidentMatrixOp A (edgeRightIncident (G := G) e) M))
-    (hO₁_image : ∀ c : LocalVirtualConfig A e.val.1 → ℂ,
-      localProjector A hA e.val.1 (O₁ (localTensorMap A e.val.1 c)) =
-        O₁ (localTensorMap A e.val.1 c))
-    (hO₂_image : ∀ c : LocalVirtualConfig A e.val.2 → ℂ,
-      localProjector A hA e.val.2 (O₂ (localTensorMap A e.val.2 c)) =
-        O₂ (localTensorMap A e.val.2 c)) :
-    (∀ c : LocalVirtualConfig A e.val.1 → ℂ,
-      O₁ (localTensorMap A e.val.1 c) =
-        localTensorMap A e.val.1
-          (localIncidentMatrixOp A (edgeLeftIncident (G := G) e) M.transpose c)) ∧
-      ∀ c : LocalVirtualConfig A e.val.2 → ℂ,
-        O₂ (localTensorMap A e.val.2 c) =
-          localTensorMap A e.val.2
-            (localIncidentMatrixOp A (edgeRightIncident (G := G) e) M c) := by
-  obtain ⟨hLeft, hRight⟩ :=
-    edgeEndpointLocalVirtualOpOfPhysicalOp_eq_of_projected_realization_eq
-      A hA e O₁ O₂ M hO₁ hO₂
-  constructor
-  · intro c
-    have hrealize :
-        localTensorMap A e.val.1 (localVirtualOpOfPhysicalOp A hA e.val.1 O₁ c) =
-          O₁ (localTensorMap A e.val.1 c) :=
-      localVirtualOpOfPhysicalOpAt_realizes_of_projector A (hA e.val.1) O₁
-        hO₁_image c
-    rw [hLeft] at hrealize
-    exact hrealize.symm
-  · intro c
-    have hrealize :
-        localTensorMap A e.val.2 (localVirtualOpOfPhysicalOp A hA e.val.2 O₂ c) =
-          O₂ (localTensorMap A e.val.2 c) :=
-      localVirtualOpOfPhysicalOpAt_realizes_of_projector A (hA e.val.2) O₂
-        hO₂_image c
-    rw [hRight] at hrealize
-    exact hrealize.symm
 
 /-! ### Decoupling the three physical legs and inverting the middle block
 
@@ -366,8 +207,7 @@ left-endpoint physical operator `O₁`, the right side the right-endpoint operat
 
 This is the formal content of the first equality in `eq:inj_O->X_argument`: the
 $D_{23}^{-1}$ middle contraction-inverse strips the middle block off
-`eq:resonate`. The middle left inverse `edgeMiddleLeftInverse` is exactly the
-inverse applied here.
+`eq:resonate`.
 
 Source: arXiv:1804.04964, Section 3, Lemma inj_isomorph, `eq:resonate`--
 `eq:inj_O->X_argument`, lines 355--457 of the local paper source. -/
@@ -738,9 +578,8 @@ zero-bond obstruction is recorded in
 (every bond dimension positive) is the source's standing assumption that
 injective PEPS have nonzero virtual bond spaces.
 
-**Proof.** `edgeMiddleLeftInverse` is the contraction-inverse of the blocked
-middle tensor, and `resonate_middle_inverted` applies it to `hEq` to strip the
-middle block, leaving the bond-contracted endpoint identity. Inverting the right
+**Proof.** `resonate_middle_inverted` applies the left inverse of the blocked
+middle tensor to `hEq`, leaving the bond-contracted endpoint identity. Inverting the right
 endpoint (`resonate_invert_right_endpoint`) reads the common bond matrix `M` off
 the left physical action; inverting the left endpoint
 (`resonate_invert_left_endpoint`) reads the right physical action off as a bond

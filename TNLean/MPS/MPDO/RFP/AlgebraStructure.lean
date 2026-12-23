@@ -11,8 +11,7 @@ import TNLean.MPS.Operator.PairAlphabet
 /-!
 # Algebra-structure witnesses for MPDO renormalization fixed points
 
-This file replaces the earlier construction for the algebra-structure side of
-arXiv:1606.00608, Section 4.5.
+This file treats the algebra-structure side of arXiv:1606.00608, Section 4.5.
 
 The paper's full statement uses coefficient systems
 $c_{\alpha,\beta,\gamma}^{(L)} =
@@ -23,7 +22,7 @@ formalizes the stationary C$^*$-algebra structure naturally attached to an MPO
 whose blocked transfer maps are idempotent, together with explicit coordinates
 obtained by choosing bases of the blocked support algebras.
 
-More precisely, `AlgebraStructureData` now contains a genuine tower of support
+More precisely, `AlgebraStructureData` contains a tower of support
 `StarSubalgebra`s together with multiplication and inclusion maps realized by the
 ambient matrix product and the ambient inclusion. Compatibility with an MPO
 tensor `M` means that, for every positive blocked size `n`, the carrier `A n`
@@ -703,37 +702,6 @@ def PosEntries : Prop :=
   ∀ α β γ : I, ∀ k : Fin (χ.dim α β γ), 0 < χ.entry α β γ k
 
 end DiagonalChiFamily
-
-/-- *Trace-power compatibility* between an abstract structure-coefficient family
-`c L α β γ` and a diagonal `χ` family: for every blocking size `L` and every
-triple `(α, β, γ)`, the structure coefficient `c L α β γ` equals the trace-power
-coefficient `χ.tracePowerCoeff α β γ L = ∑_k (χ_{α,β,γ,k})^L` of `χ`.
-
-The trace-power coefficient is equal to the trace of the `L`-th matrix power
-`tr(χ_{α,β,γ}^L)` via `DiagonalChiFamily.trace_matrix_pow`, but that identity is
-not definitional; the predicate is stated in terms of `tracePowerCoeff` to keep
-the right-hand side a plain finite sum. The trace formulation
-`c L α β γ = (χ.matrix α β γ ^ L).trace` is then available through
-`HasChiTracePowerForm.eq_trace_matrix_pow`.
-
-This is the Lean-level form of the target identity of
-[Cirac--Perez-Garcia--Schuch--Verstraete 2017, Theorem IV.13(ii)] for the
-blocked MPDO structure coefficients. It is a
-*binary* predicate on the pair `(c, χ)` rather than an existential in `χ`, so
-that callers can carry a specific witness `χ` around explicitly; an
-existential version `∃ χ, HasChiTracePowerForm c χ` is available on demand. -/
-def HasChiTracePowerForm {I : Type*}
-    (c : ℕ → I → I → I → ℂ) (χ : DiagonalChiFamily I) : Prop :=
-  ∀ L : ℕ, ∀ α β γ : I, c L α β γ = χ.tracePowerCoeff α β γ L
-
-/-- Under trace-power compatibility, the
-structure coefficient at size `L` equals the trace of the `L`-th matrix power of
-the corresponding `χ`. -/
-theorem HasChiTracePowerForm.eq_trace_matrix_pow {I : Type*}
-    {c : ℕ → I → I → I → ℂ} {χ : DiagonalChiFamily I}
-    (h : HasChiTracePowerForm c χ) (L : ℕ) (α β γ : I) :
-    c L α β γ = (χ.matrix α β γ ^ L).trace := by
-  rw [h L α β γ, χ.trace_matrix_pow]
 
 namespace AlgebraStructureData
 

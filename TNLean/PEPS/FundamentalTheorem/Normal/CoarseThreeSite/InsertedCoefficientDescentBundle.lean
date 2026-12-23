@@ -48,28 +48,6 @@ namespace PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
-/-! ### Two global configurations agreeing off an edge
-
-The open-bond expansion of the edge-inserted coefficient couples two global virtual
-configurations that carry the same value on every edge other than the distinguished
-one. The inserted matrix couples their two values on the distinguished edge. -/
-
-/-- Two global virtual configurations agree off the edge `e` when they carry the same
-value on every edge other than `e`. -/
-def AgreeOffEdge (A : Tensor G d) (e : Edge G) (ζL ζR : VirtualConfig A) : Prop :=
-  ∀ f : Edge G, f ≠ e → ζL f = ζR f
-
-instance (A : Tensor G d) (e : Edge G) (ζL ζR : VirtualConfig A) :
-    Decidable (AgreeOffEdge (G := G) A e ζL ζR) := by
-  unfold AgreeOffEdge; infer_instance
-
-/-- On any edge incident to a middle vertex of `e`, two configurations agreeing off
-`e` coincide. -/
-theorem AgreeOffEdge.middle (A : Tensor G d) (e : Edge G) {ζL ζR : VirtualConfig A}
-    (h : AgreeOffEdge (G := G) A e ζL ζR) {v : V} (hv : v ∈ edgeMiddleVertices e)
-    (ie : IncidentEdge G v) : ζL ie.val = ζR ie.val :=
-  h ie.val (edge_ne_of_middle_incident (G := G) e hv ie)
-
 /-! ### The open-bond expansion of the edge-inserted coefficient
 
 The edge-inserted coefficient is the closed-state contraction with the distinguished
@@ -298,13 +276,6 @@ theorem edgeInsertedCoeff_coarseTensor_eq_threeRegionSum
     exact F.frame.coarseTensor_component_complement _ _
   rw [hred, hblue, hmiddle]
   ring
-
-/-! ### The override reads the alternate `r-b` super-bond
-
-Overriding a coarse virtual configuration on the `r-b` super-edge changes only the
-`r-b` super-bond value; every other super-bond is untouched. The blue super-site's
-leg identification reads the `r-b` crossings through the overridden value and the
-`b-c` crossings unchanged. -/
 
 /-! ### The blue boundary configuration of the override
 

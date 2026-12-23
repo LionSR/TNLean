@@ -12,9 +12,7 @@ The coarse three-site route of
 `TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleEdgeTransfer` delivers the per-edge
 gauge through the interface `TNLean.PEPS.exists_regionEdgeGauge_of_coherentFrames`, whose input is a
 `CoherentCoarseBlockingFrame` at each tensor sharing the three regions, the bond
-dimensions, and the single distinguished crossing edge.  Building that frame from
-the source's finite-lattice blocking is the geometry obligation recorded in
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`.
+dimensions, and the single distinguished crossing edge.
 
 This file builds the frame from a one-edge blocking datum
 (`TNLean.PEPS.NormalEdgeBlockingData`) over the concrete region-injectivity

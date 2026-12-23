@@ -24,7 +24,7 @@ configuration.
 
 ## The coherent frame
 
-This file records that missing compatibility. A `CoherentCoarseBlockingFrame`
+This file records that compatibility. A `CoherentCoarseBlockingFrame`
 extends a `CoarseBlockingFrame` with one bond model per coarse super-edge — an
 equivalence between the coarse bond and the configurations on the original edges
 crossing between the two incident regions — and requires each super-site's leg
@@ -40,9 +40,7 @@ incident to a super-edge agree on the shared crossing bonds, since the coherence
 fields (`factor_red` and `factor_blue_rb` on the red-to-blue super-edge, and their
 red-to-complement and blue-to-complement siblings) route both readings through the
 same bond model, so the three blocked-region weights are read at a
-single consistent assignment of the original crossing bonds. This is the
-well-posedness layer flagged as the first remaining obligation of the coarse
-three-site route in `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
+single consistent assignment of the original crossing bonds.
 
 ## The three-region merge collapse
 

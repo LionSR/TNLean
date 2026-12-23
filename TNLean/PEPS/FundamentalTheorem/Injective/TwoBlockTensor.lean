@@ -149,10 +149,9 @@ than the source hypothesis of Lemma inj_equal_tensors_2, which assumes equality
 of one-bond insertions only. It follows from the conclusion
 $A_1=\lambda B_1$, $A_2=\lambda^{-1}B_2$, so this lemma lies on the source path
 only in the single-shared-bond case, where a matrix-unit insertion extracts the
-separated product directly
-(`two_injective_tensor_insertion_comparison_singletonBond`). In the
+separated product directly. In the
 many-shared-bond case the source does not separate the product; it follows the
-$Z,U,W$ gauge-consistency route via `threeLeg_residual_forms_scalar`. Documented
+$Z,U,W$ gauge-consistency argument. Documented
 in `docs/paper-gaps/peps_injective_ft_section3_route.tex` (arXiv:1804.04964,
 Section 3, lines 1157--1204 of `Papers/1804.04964/paper_normal.tex`).
 -/
@@ -235,9 +234,7 @@ column index `q` on the `A₂`-side.
 
 This is the open-leg form of the matrix insertion used in
 arXiv:1804.04964, Section 3, Lemma inj_equal_tensors_2: a one-bond matrix
-insertion frees the chosen bond and traces the others. It generalizes
-`twoBlockInsertedCoeff_singletonBond_single` to an arbitrary finite shared-bond
-family. -/
+insertion frees the chosen bond and traces the others. -/
 theorem twoBlockInsertedCoeff_matrixUnit
     {External₁ External₂ Physical₁ Physical₂ : Type*}
     (A₁ : TwoBlockTensor bondDim External₁ Physical₁)
@@ -288,89 +285,6 @@ theorem twoBlockInsertedCoeff_matrixUnit
         rintro ⟨hp, -⟩; exact hμ hp.symm
       rw [hz]; ring
     · rw [ite_eq_right hsame]; ring
-
-open scoped Classical in
-/-- If there is only one shared bond, then a matrix insertion supported at one
-matrix entry extracts the corresponding pointwise product.
-
-Source: arXiv:1804.04964, Section 3, Lemma inj_equal_tensors_2. This is the
-one-shared-bond specialization, where no residual two-leg operators appear. -/
-theorem twoBlockInsertedCoeff_singletonBond_single
-    {External₁ External₂ Physical₁ Physical₂ : Type*}
-    [Subsingleton Bond] (b : Bond)
-    (A₁ : TwoBlockTensor bondDim External₁ Physical₁)
-    (A₂ : TwoBlockTensor bondDim External₂ Physical₂)
-    (η₁ : External₁) (η₂ : External₂)
-    (μ ν : SharedBondConfig bondDim) (σ₁ : Physical₁) (σ₂ : Physical₂) :
-    twoBlockInsertedCoeff A₁ A₂ b (Matrix.single (μ b) (ν b) (1 : ℂ))
-        η₁ η₂ σ₁ σ₂ =
-      A₁ η₁ μ σ₁ * A₂ η₂ ν σ₂ := by
-  classical
-  unfold twoBlockInsertedCoeff
-  rw [Finset.sum_eq_single μ]
-  · rw [Finset.sum_eq_single ν]
-    · have hsame : SameAwayFromBond b μ ν := by
-        intro c hc
-        exact (hc (Subsingleton.elim c b)).elim
-      simp [Matrix.single, hsame]
-    · intro ν' _ hν'
-      have hν'_ne : ν' b ≠ ν b := by
-        intro hb
-        apply hν'
-        funext c
-        have hc : c = b := Subsingleton.elim c b
-        rw [hc]
-        exact hb
-      have hν_ne' : ν b ≠ ν' b := hν'_ne.symm
-      simp [Matrix.single, hν_ne']
-    · intro hν
-      simp at hν
-  · intro μ' _ hμ'
-    have hμ'_ne : μ' b ≠ μ b := by
-      intro hb
-      apply hμ'
-      funext c
-      have hc : c = b := Subsingleton.elim c b
-      rw [hc]
-      exact hb
-    have hμ_ne' : μ b ≠ μ' b := hμ'_ne.symm
-    apply Finset.sum_eq_zero
-    intro ν' _
-    simp [Matrix.single, hμ_ne']
-  · intro hμ
-    simp at hμ
-
-/-- The generalized two-injective comparison in the case of a single shared
-virtual bond.
-
-Source: arXiv:1804.04964, Section 3, Lemma inj_equal_tensors_2. This proves
-the coefficient-separation subcase where the shared-boundary family has one
-bond, so equality of all matrix insertions gives pointwise product equality
-directly. The many-bond case still requires the residual-operator argument. -/
-theorem two_injective_tensor_insertion_comparison_singletonBond
-    {External₁ External₂ Physical₁ Physical₂ : Type*}
-    [Nonempty Bond] [Subsingleton Bond] [Nonempty External₁] [Nonempty External₂]
-    (A₁ B₁ : TwoBlockTensor bondDim External₁ Physical₁)
-    (A₂ B₂ : TwoBlockTensor bondDim External₂ Physical₂)
-    (hA₁ : IsTwoBlockInjective A₁) (hA₂ : IsTwoBlockInjective A₂)
-    (hinsert : SameTwoBlockInsertions A₁ B₁ A₂ B₂) :
-    TwoBlockReciprocalScalarProportional A₁ B₁ A₂ B₂ := by
-  classical
-  by_cases hcfg : Nonempty (SharedBondConfig bondDim)
-  · let : Nonempty (SharedBondConfig bondDim) := hcfg
-    refine
-      twoBlockReciprocalScalarProportional_of_pointwise_mul_eq A₁ B₁ A₂ B₂ hA₁ hA₂ ?_
-    intro η₁ η₂ μ ν σ₁ σ₂
-    let b : Bond := Classical.choice ‹Nonempty Bond›
-    have hcoeff := hinsert b (Matrix.single (μ b) (ν b) (1 : ℂ)) η₁ η₂ σ₁ σ₂
-    rw [twoBlockInsertedCoeff_singletonBond_single b A₁ A₂,
-      twoBlockInsertedCoeff_singletonBond_single b B₁ B₂] at hcoeff
-    exact hcoeff
-  · refine ⟨1, one_ne_zero, ?_, ?_⟩
-    · intro η μ σ
-      exact (hcfg ⟨μ⟩).elim
-    · intro η μ σ
-      exact (hcfg ⟨μ⟩).elim
 
 omit [Fintype Bond] [(b : Bond) → Fintype (bondDim b)] in
 /-- If some shared virtual bond carries an empty index space, then the family of

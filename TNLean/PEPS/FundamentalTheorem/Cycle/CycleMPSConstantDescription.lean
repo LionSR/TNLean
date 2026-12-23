@@ -56,8 +56,7 @@ the corresponding Fundamental Theorem at lines 688--725.  Thus `3 ≤ n` records
 the intended source context rather than a missing short-chain extension.  The
 literal two-site statement is false for nondegenerate rectangular bond data,
 so omission of this qualifier from the printed corollary is a source-scope
-defect.  The remaining gap is recorded in
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`.
+defect, recorded in `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
 The uniform-chain theorem
 `exists_constant_injectiveMPS_of_cyclicShiftInvariantState` remains the

@@ -34,25 +34,22 @@ used by the edge-kernel argument of Section~\ref{sec:peps_edge_kernel_gauges}.
 
 \begin{definition}[Middle tensor with middle physical index]%
     \label{def:peps_edgeMiddleWeightOn}
-    \lean{TNLean.PEPS.edgeMiddleWeightOn}
     \lean{TNLean.PEPS.edgeOpenMiddleWeightOn}
     \leanok
     \uses{def:peps_edgeMiddlePhysicalConfig,def:peps_edgeMiddleConfig,def:peps_edgeOpenMiddleWeight}
     For the middle tensor in the three-site chain of
     \cite[Section~3]{Molnar2018NormalPEPS}, write
-    $C_{A,M_e}(\beta,\tau)$ and $C^{\mathrm{open}}_{A,M_e}(\lambda,\rho;\tau)$
-    for the ordinary and open middle contractions evaluated on a middle
-    physical configuration $\tau:M_e\to\{0,\ldots,d-1\}$.
+    $C^{\mathrm{open}}_{A,M_e}(\lambda,\rho;\tau)$ for the open middle
+    contraction evaluated on a middle physical configuration
+    $\tau:M_e\to\{0,\ldots,d-1\}$.
 \end{definition}
 
 \begin{lemma}[Middle restriction of the blocked tensor]%
     \label{thm:peps_edgeMiddleWeight_eq_on}
-    \lean{TNLean.PEPS.edgeMiddleWeight_eq_on}
     \lean{TNLean.PEPS.edgeOpenMiddleWeight_eq_on}
     \leanok
     \uses{def:peps_edgeMiddleWeightOn,def:peps_edgeMiddlePhysicalConfig}
     For every global physical configuration $\sigma$,
-    $C_{A,M_e}(\beta,\sigma)=C_{A,M_e}(\beta,\sigma|_{M_e})$ and
     $C^{\mathrm{open}}_{A,M_e}(\lambda,\rho;\sigma)=C^{\mathrm{open}}_{A,M_e}(\lambda,\rho;\sigma|_{M_e})$.
 \end{lemma}
 \begin{proof}\leanok
@@ -88,20 +85,6 @@ used by the edge-kernel argument of Section~\ref{sec:peps_edge_kernel_gauges}.
     and~\ref{def:peps_edgeOpenMiddleConfigToMiddleConfig} form a bijection
     $\{\eta:\partial_e(\eta)=\beta\}\simeq\mathcal C_e(\lambda,\rho)$.
 \end{definition}
-
-\begin{lemma}[Middle-indexed open tensor reindexing]%
-    \label{thm:peps_edgeMiddleWeightOn_eq_edgeOpenMiddleWeightOn}
-    \lean{TNLean.PEPS.edgeMiddleWeightOn_eq_edgeOpenMiddleWeightOn}
-    \leanok
-    \uses{def:peps_edgeMiddleWeightOn,def:peps_edgeMiddleConfigEquivOpenMiddleConfig}
-    For $\beta=(a,\lambda,\rho)$ and $\tau:M_e\to\{0,\ldots,d-1\}$,
-    $C_{A,M_e}((a,\lambda,\rho),\tau)=C^{\mathrm{open}}_{A,M_e}(\lambda,\rho;\tau)$.
-\end{lemma}
-\begin{proof}\leanok
-    Reindex the sum by the bijection of
-    Definition~\ref{def:peps_edgeMiddleConfigEquivOpenMiddleConfig}; since
-    $e\not\ni x$ for $x\in M_e$, the local factors $A_x(\eta|_x,\tau_x)$ agree.
-\end{proof}
 
 \begin{definition}[Edge insertion coefficient]%
     \label{def:peps_edgeInsertedCoeff}
@@ -341,33 +324,6 @@ used by the edge-kernel argument of Section~\ref{sec:peps_edge_kernel_gauges}.
     and its injectivity is $\inj(T_{A,M_e})$.
 \end{definition}
 
-\begin{lemma}[Middle tensor vanishes for an empty complement configuration]%
-    \label{lem:peps_edgeMiddleTensorFamily_eq_zero_of_isEmpty}
-    \lean{TNLean.PEPS.edgeMiddleTensorFamily_eq_zero_of_isEmpty}
-    \leanok
-    \uses{def:peps_edgeMiddleTensorFamily}
-    If the complement virtual configuration space $\mc C_e$ at $e$ is empty,
-    then $T_{A,M_e}^{\rho}=0$ for every $\rho$.
-\end{lemma}
-\begin{proof}\leanok
-    Each entry of $T_{A,M_e}^{\rho}$ in Definition~\ref{def:peps_edgeMiddleTensorFamily}
-    is a sum over $\mc C_e=\varnothing$, hence $0$.
-\end{proof}
-
-\begin{lemma}[Failure of middle injectivity for an empty complement configuration]%
-    \label{lem:peps_not_edgeMiddleTensorInjective_of_isEmpty}
-    \lean{TNLean.PEPS.not_edgeMiddleTensorInjective_of_isEmpty}
-    \leanok
-    \uses{def:peps_edgeMiddleTensorFamily,lem:peps_edgeMiddleTensorFamily_eq_zero_of_isEmpty}
-    If $\mc C_e=\varnothing$ and the residual boundary-label set is nonempty,
-    then $\neg\inj(T_{A,M_e})$.
-\end{lemma}
-\begin{proof}\leanok
-    Choose a boundary label $\rho$; by
-    Lemma~\ref{lem:peps_edgeMiddleTensorFamily_eq_zero_of_isEmpty},
-    $T_{A,M_e}^{\rho}=0$, which precludes linear independence.
-\end{proof}
-
 \begin{definition}[Edge-blocked three-site injectivity]%
     \label{def:peps_edgeBlockedThreeSiteInjective}
     \lean{TNLean.PEPS.EdgeBlockedThreeSiteInjective}
@@ -398,18 +354,6 @@ used by the edge-kernel argument of Section~\ref{sec:peps_edge_kernel_gauges}.
     linearly independent.
 \end{definition}
 
-\begin{lemma}[Endpoint injectivity in the edge-blocked chain]%
-    \label{thm:peps_edgeBlockedEndpointTensorMaps_injective}
-    \lean{TNLean.PEPS.IsVertexInjective.edgeBlockedEndpointTensorMaps_injective}
-    \leanok
-    \uses{def:IsVertexInjective}
-    If $A$ is vertex-injective, then for every edge $e=(u,v)$,
-    $\inj(T_{A,u})\wedge\inj(T_{A,v})$.
-\end{lemma}
-\begin{proof}\leanok
-    Specialize Definition~\ref{def:IsVertexInjective} to the endpoints $u$ and $v$.
-\end{proof}
-
 \begin{lemma}[Reducing edge-blocked injectivity to the middle block]%
     \label{thm:peps_edgeBlockedThreeSiteInjective_of_middle}
     \lean{TNLean.PEPS.IsVertexInjective.edgeBlockedThreeSiteInjective_of_middle}
@@ -422,19 +366,5 @@ used by the edge-kernel argument of Section~\ref{sec:peps_edge_kernel_gauges}.
 \begin{proof}\leanok
     Combine $\inj(T_{A,M_e})$ with $\inj(T_{A,u})\wedge\inj(T_{A,v})$ from
     Definition~\ref{def:IsVertexInjective}.
-\end{proof}
-
-\begin{lemma}[All edge-blocked chains from middle-tensor injectivity]%
-    \label{thm:peps_edgeBlockedThreeSiteInjective_all_of_middle}
-    \lean{TNLean.PEPS.IsVertexInjective.edgeBlockedThreeSiteInjective_all_of_middle}
-    \leanok
-    \uses{def:IsVertexInjective,def:peps_edgeBlockedThreeSiteInjective,def:peps_edgeMiddleTensorFamily,thm:peps_edgeBlockedThreeSiteInjective_of_middle}
-    If $A$ is vertex-injective and $\inj(T_{A,M_e})$ holds for every edge
-    $e=(u,v)$, then
-    $\forall e=(u,v),\ \inj(T_{A,u})\wedge\inj(T_{A,M_e})\wedge\inj(T_{A,v})$.
-\end{lemma}
-\begin{proof}\leanok
-    Apply Lemma~\ref{thm:peps_edgeBlockedThreeSiteInjective_of_middle} at each
-    edge $e=(u,v)$.
 \end{proof}
 

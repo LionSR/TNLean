@@ -32,7 +32,6 @@ endomorphisms as physical linear maps on the local physical space.
   on one incident edge.
 - `physRealizeLocalOpAt`: realization of a virtual endomorphism from a chosen
   left inverse at one injective vertex.
-- `physRealizeLocalOp`: the same realization packaged from `IsVertexInjective`.
 - `physRealizeLocalOpAt_spec`: the realized physical map agrees with the
   virtual operator on the image of `localTensorMap`.
 
@@ -55,6 +54,20 @@ abbrev LocalVirtualConfig (A : Tensor G d) (v : V) : Type _ :=
 instance instFintypeLocalVirtualConfig (A : Tensor G d) (v : V) :
     Fintype (LocalVirtualConfig A v) :=
   inferInstance
+
+/-- Transport a local virtual configuration across a bond-dimension equality. -/
+noncomputable def castLocalVirtualConfig (A B : Tensor G d)
+    (hDim : A.bondDim = B.bondDim) (v : V) :
+    LocalVirtualConfig A v ≃ LocalVirtualConfig B v :=
+  Equiv.piCongrRight (fun ie : IncidentEdge G v => finCongr (congr_fun hDim ie.val))
+
+omit [Fintype V] in
+@[simp] theorem castLocalVirtualConfig_apply (A B : Tensor G d)
+    (hDim : A.bondDim = B.bondDim) (v : V)
+    (η : LocalVirtualConfig A v) (ie : IncidentEdge G v) :
+    castLocalVirtualConfig A B hDim v η ie =
+      Fin.cast (congr_fun hDim ie.val) (η ie) := by
+  simp [castLocalVirtualConfig, finCongr_apply]
 
 /-- The incident edges at `v` other than a chosen distinguished edge. -/
 abbrev OtherIncidentEdge (v : V) (ie : IncidentEdge G v) : Type _ :=
@@ -469,15 +482,6 @@ theorem physRealizeLocalOpAt_spec (A : Tensor G d) {v : V}
       localTensorMap A v (T c) := by
   simp [physRealizeLocalOpAt]
 
-/-- Physical realization of a local virtual endomorphism.
-
-Since the local tensor map is injective, a virtual operator on the coefficient
-space extends to a physical linear map after choosing a left inverse. -/
-noncomputable def physRealizeLocalOp (A : Tensor G d) (hA : IsVertexInjective A)
-    (v : V) (T : LocalVirtualOp A v) :
-    (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ) :=
-  physRealizeLocalOpAt A (hA v) T
-
 /-- A matrix acting on one incident virtual edge is realized by a physical
 operator on the vertex tensor, under per-vertex linear independence of the
 tensor family at `v`. -/
@@ -514,22 +518,6 @@ theorem physRealizeLocalOpAt_smul (A : Tensor G d) {v : V}
   ext x
   simp [physRealizeLocalOpAt]
 
-/-- Virtual operators are determined by their physical realizations. -/
-theorem physRealizeLocalOpAt_injective (A : Tensor G d) {v : V}
-    (hv : LinearIndependent ℂ (A.component v)) :
-    Function.Injective (physRealizeLocalOpAt A hv) := by
-  intro S T hST
-  apply LinearMap.ext
-  intro c
-  apply funext
-  intro η
-  have hApply := congrArg (fun F : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ) =>
-    F (localTensorMap A v c)) hST
-  have hVirtual : localTensorMap A v (S c) = localTensorMap A v (T c) := by
-    simpa [physRealizeLocalOpAt_spec] using hApply
-  exact congrArg (fun f : LocalVirtualConfig A v → ℂ => f η)
-    (localTensorMap_injective_of_linearIndependent hv hVirtual)
-
 /-- The virtual identity realizes a projection onto the image of the local
 tensor map, under per-vertex linear independence of the tensor family at `v`. -/
 noncomputable def localProjectorAt (A : Tensor G d) {v : V}
@@ -556,18 +544,6 @@ noncomputable def localVirtualOpOfPhysicalOpAt (A : Tensor G d) {v : V}
     LocalVirtualOp A v :=
   (localLeftInverseAt A hv).comp (O.comp (localTensorMap A v))
 
-/-- Pull a local physical operator back to the virtual coefficient space.
-
-This is the local injectivity step used in the \(O_1,O_2 \mapsto W\) part of
-arXiv:1804.04964, Section 3: the chosen left inverse identifies the action of a
-physical operator on the image of the local tensor map with a virtual operation
-on local boundary coefficients. -/
-noncomputable def localVirtualOpOfPhysicalOp (A : Tensor G d)
-    (hA : IsVertexInjective A) (v : V)
-    (O : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ)) :
-    LocalVirtualOp A v :=
-  localVirtualOpOfPhysicalOpAt A (hA v) O
-
 @[simp] theorem localProjectorAt_apply_localTensorMap (A : Tensor G d) {v : V}
     (hv : LinearIndependent ℂ (A.component v)) (c : LocalVirtualConfig A v → ℂ) :
     localProjectorAt A hv (localTensorMap A v c) = localTensorMap A v c := by
@@ -575,11 +551,6 @@ noncomputable def localVirtualOpOfPhysicalOp (A : Tensor G d)
     (physRealizeLocalOpAt_spec A hv LinearMap.id c)
 
 -- restored: fired by the bare `simp` in `TNLean.PEPS.FundamentalTheorem.Injective.LocalGauge`
-@[simp] theorem localProjector_apply_localTensorMap (A : Tensor G d)
-    (hA : IsVertexInjective A) (v : V) (c : LocalVirtualConfig A v → ℂ) :
-    localProjector A hA v (localTensorMap A v c) = localTensorMap A v c :=
-  localProjectorAt_apply_localTensorMap A (hA v) c
-
 /-- The virtual pullback realizes the projected physical action on the image of
 the local tensor map. -/
 theorem localVirtualOpOfPhysicalOpAt_spec (A : Tensor G d) {v : V}
@@ -588,18 +559,6 @@ theorem localVirtualOpOfPhysicalOpAt_spec (A : Tensor G d) {v : V}
     localTensorMap A v (localVirtualOpOfPhysicalOpAt A hv O c) =
       localProjectorAt A hv (O (localTensorMap A v c)) := by
   simp [localVirtualOpOfPhysicalOpAt, localProjectorAt, physRealizeLocalOpAt]
-
-/-- If a local physical operator preserves the image of the local tensor map,
-then its virtual pullback gives exactly the same action on that image. -/
-theorem localVirtualOpOfPhysicalOpAt_realizes_of_projector (A : Tensor G d) {v : V}
-    (hv : LinearIndependent ℂ (A.component v))
-    (O : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ))
-    (hO : ∀ c : LocalVirtualConfig A v → ℂ,
-      localProjectorAt A hv (O (localTensorMap A v c)) = O (localTensorMap A v c))
-    (c : LocalVirtualConfig A v → ℂ) :
-    localTensorMap A v (localVirtualOpOfPhysicalOpAt A hv O c) =
-      O (localTensorMap A v c) := by
-  rw [localVirtualOpOfPhysicalOpAt_spec, hO]
 
 /-- A virtual operator is recovered by pulling back any physical operator that
 realizes it on the image of the local tensor map. -/
@@ -619,83 +578,6 @@ theorem localVirtualOpOfPhysicalOpAt_eq_of_realizes (A : Tensor G d) {v : V}
     _ = localTensorMap A v (T c) := by
       rw [hO c]
       simp
-
-/-- Two physical endpoint operations have the same virtual pullback if their
-projected actions agree on the image of the local tensor map. -/
-theorem localVirtualOpOfPhysicalOpAt_eq_of_projected_action_eq (A : Tensor G d)
-    {v : V} (hv : LinearIndependent ℂ (A.component v))
-    (O O' : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ))
-    (hOO' : ∀ c : LocalVirtualConfig A v → ℂ,
-      localProjectorAt A hv (O (localTensorMap A v c)) =
-        localProjectorAt A hv (O' (localTensorMap A v c))) :
-    localVirtualOpOfPhysicalOpAt A hv O =
-      localVirtualOpOfPhysicalOpAt A hv O' := by
-  apply LinearMap.ext
-  intro c
-  apply localTensorMap_injective_of_linearIndependent hv
-  rw [localVirtualOpOfPhysicalOpAt_spec, localVirtualOpOfPhysicalOpAt_spec, hOO']
-
-/-- Equality of virtual pullbacks is equivalent to equality of the projected
-physical actions on the image of the local tensor map. -/
-theorem localVirtualOpOfPhysicalOpAt_eq_iff_projected_action_eq (A : Tensor G d)
-    {v : V} (hv : LinearIndependent ℂ (A.component v))
-    (O O' : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ)) :
-    localVirtualOpOfPhysicalOpAt A hv O =
-        localVirtualOpOfPhysicalOpAt A hv O' ↔
-      ∀ c : LocalVirtualConfig A v → ℂ,
-        localProjectorAt A hv (O (localTensorMap A v c)) =
-          localProjectorAt A hv (O' (localTensorMap A v c)) := by
-  constructor
-  · intro h c
-    rw [← localVirtualOpOfPhysicalOpAt_spec A hv O c,
-      ← localVirtualOpOfPhysicalOpAt_spec A hv O' c, h]
-  · exact localVirtualOpOfPhysicalOpAt_eq_of_projected_action_eq A hv O O'
-
-/-- Pulling back the canonical physical realization of a virtual operation
-recovers the original virtual operation. -/
-theorem localVirtualOpOfPhysicalOpAt_physRealizeLocalOpAt (A : Tensor G d) {v : V}
-    (hv : LinearIndependent ℂ (A.component v)) (T : LocalVirtualOp A v) :
-    localVirtualOpOfPhysicalOpAt A hv (physRealizeLocalOpAt A hv T) = T :=
-  localVirtualOpOfPhysicalOpAt_eq_of_realizes A hv
-    (physRealizeLocalOpAt A hv T) T
-    (physRealizeLocalOpAt_spec A hv T)
-
-/-- The physical realization of the virtual pullback of \(O\) is
-\(P \circ O \circ P\), where \(P\) is the local projector onto the image of the
-local tensor map. -/
-theorem physRealizeLocalOpAt_localVirtualOpOfPhysicalOpAt (A : Tensor G d) {v : V}
-    (hv : LinearIndependent ℂ (A.component v))
-    (O : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ)) :
-    physRealizeLocalOpAt A hv (localVirtualOpOfPhysicalOpAt A hv O) =
-      (localProjectorAt A hv).comp (O.comp (localProjectorAt A hv)) := by
-  ext x
-  simp [physRealizeLocalOpAt, localVirtualOpOfPhysicalOpAt, localProjectorAt,
-    LinearMap.comp_assoc]
-
-/-- If the projected physical action of \(O\) is the canonical physical
-realization of a virtual operation \(T\), then pulling back \(O\) recovers
-\(T\). -/
-theorem localVirtualOpOfPhysicalOpAt_eq_of_projected_realization_eq
-    (A : Tensor G d) {v : V} (hv : LinearIndependent ℂ (A.component v))
-    (O : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ)) (T : LocalVirtualOp A v)
-    (hO : (localProjectorAt A hv).comp (O.comp (localProjectorAt A hv)) =
-      physRealizeLocalOpAt A hv T) :
-    localVirtualOpOfPhysicalOpAt A hv O = T := by
-  apply physRealizeLocalOpAt_injective A hv
-  rw [physRealizeLocalOpAt_localVirtualOpOfPhysicalOpAt, hO]
-
-/-- The compressed physical action of \(O\) is the canonical physical
-realization of \(T\) exactly when the virtual pullback of \(O\) is \(T\). -/
-theorem localVirtualOpOfPhysicalOpAt_eq_iff_projected_realization_eq
-    (A : Tensor G d) {v : V} (hv : LinearIndependent ℂ (A.component v))
-    (O : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ)) (T : LocalVirtualOp A v) :
-    localVirtualOpOfPhysicalOpAt A hv O = T ↔
-      (localProjectorAt A hv).comp (O.comp (localProjectorAt A hv)) =
-        physRealizeLocalOpAt A hv T := by
-  constructor
-  · intro h
-    rw [← h, physRealizeLocalOpAt_localVirtualOpOfPhysicalOpAt]
-  · exact localVirtualOpOfPhysicalOpAt_eq_of_projected_realization_eq A hv O T
 
 end PEPS
 end TNLean

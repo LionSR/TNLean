@@ -4,9 +4,6 @@
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{2em}
-\interfootnotelinepenalty=10000
-\widowpenalty=10000
-\clubpenalty=10000
 
 \input{command}
 
@@ -60,427 +57,49 @@ both the region shapes and the sizes. The strengthening is therefore
 real even in the smallest case, and grows with $L, K$ (for $L=2$,
 $K=3$ it gives $5 \times 7$ in place of $7 \times 7$).
 
-\section{The source proof sketch}
+The source gives a sketch of the
+proof.\footnote{\path{Papers/1804.04964/paper_normal.tex:2320--2445}.} It fixes
+one horizontal edge, realizes a virtual operation on this edge by physical
+operations on $L\times K$ windows that slide across the edge and then down, and
+claims the converse by analogy with Lemma~5, the one-dimensional
+overlapping-window comparison.\footnote{\path{Papers/1804.04964/paper_normal.tex:2045--2255},
+formalized as \leanid{VaryingChainTensor.overlapWindow_exists_bondOperator}.}
+The corollary is formalized in full as
+\leanid{TNLean.PEPS.fundamentalTheorem_normalTorusArcWindowPEPS}. This note
+records its hypotheses and the argument that the sketch compresses.
 
-Ref.~\cite{Molnar2018NormalPEPS} gives only a proof sketch.\footnote{\path{Papers/1804.04964/paper_normal.tex:2320--2445}.}
-Its full text, with the diagrams described in words:
+\section{The formal statement}
 
-\begin{quote}
-    We only need to prove a statement similar to Lemma~5. For that, notice
-    that a virtual operation on a given bond can be interpreted as a
-    physical operation on any of the following four regions (in the case
-    of $K=L=2$): [four $2\times2$ windows around a horizontal edge: the
-    window right of the edge, then sliding left across the edge in two
-    steps, then sliding down one step]. We need to prove that conversely,
-    any four physical operators on the above regions that transforms the
-    PEPS into the same state means that the transformation can equally be
-    done with a virtual operation on the highlighted edge. The system size
-    required to compare any two consecutive regions is only $5\times 5$
-    (and in general, $(2L+1)\times (2K+1)$). Therefore, similar to
-    Lemma~5, [the four operators applied to the patch around the edge
-            agree] with open boundaries. Compare now the first and the last
-    expression in the above equation. One can add two-two tensors in the
-    upper left and lower right corner and invert the resulting regions,
-    leading to [the equality restricted to the staircase-shaped union of
-            the first and last windows]. This results in the desired virtual
-    operation on the highlighted edge. The rest of the proof is the same
-    as the proof of Theorem~3.
-\end{quote}
+A PEPS is called normal when blocking certain regions gives injective
+tensors.\footnote{\path{Papers/1804.04964/paper_normal.tex:1318}.} In the
+corollary the regions are the $L\times K$ rectangles, so their injectivity is the
+normality condition and not a second hypothesis; no single tensor is assumed
+injective. The hypothesis on each tensor is
+\leanid{TNLean.PEPS.IsNormalTorusArcWindowPEPS}: every cyclic $L\times K$ window
+is injective
+(\leanid{TNLean.PEPS.NormalTorusArcWindowInjectivityHypotheses}), and the
+virtual bond spaces are nonzero, which is the convention of the source recorded in
+\path{docs/paper-gaps/peps_injective_ft_section3_route.tex}.
 
-Lemma~5 of Ref.~\cite{Molnar2018NormalPEPS} is the one-dimensional
-overlapping-window bond-operator extraction,\footnote{\path{Papers/1804.04964/paper_normal.tex:2045--2255},
-    formalized (varying-dimension site-dependent form) as
-    \leanid{VaryingChainTensor.overlapWindow_exists_bondOperator} in
-    \path{TNLean/PEPS/FundamentalTheorem/Cycle/VaryingChainOverlapWindow.lean}, with the closed-chain
-    corollary \leanid{TNLean.PEPS.fundamentalTheorem_normalMPSChain_of_overlap}
-    in \path{TNLean/PEPS/FundamentalTheorem/Cycle/VaryingChainOverlapGauge.lean}.} which delivers
-the one-dimensional Fundamental Theorem at $n \geq 2L+1$ in place of the
-three-block bound $n \geq 3L$.
+For two translation-invariant tensors with this property and equal states on the
+$n\times m$ torus, with $L,K>0$, $n\geq 2L+1$ and $m\geq 2K+1$, the theorem
+derives equality of all bond dimensions, a translation-covariant family $X$ of
+invertible edge matrices, and a scalar $\lambda$ with
+$A_v=\lambda(X\cdot B)_v$ at every vertex and $\lambda^{nm}=1$. The two reference
+matrices are unique up to nonzero scalars, also among families that are not
+assumed covariant. The conclusion is stated for a covariant family rather than for
+a pair $(X,Y)$ because an edge crossing the seam of the torus is stored with its
+endpoints interchanged; see the convention in
+\path{docs/paper-gaps/peps_normal_ft_section3_route.tex}.
 
-\subsection{The extraction asserted by the sketch}
-
-The sketch in Ref.~\cite{Molnar2018NormalPEPS} is explicitly labelled
-``Sketch of proof''\footnote{\path{Papers/1804.04964/paper_normal.tex:2320}.} and its
-single load-bearing claim is asserted by analogy to Lemma~5 rather than
-derived. The claim in Ref.~\cite{Molnar2018NormalPEPS} is the converse
-correspondence between virtual and physical operations: ``a virtual
-operation on a given bond can be
-interpreted as a physical operation on any of the [\,$L+K$\,] regions,'' and
-conversely ``any [\,$L+K$\,] physical operators on the above regions that
-transforms the PEPS into the same state means that the transformation can
-equally be done with a virtual operation on the highlighted
-edge.''\footnote{\path{Papers/1804.04964/paper_normal.tex:2321} and
-    \path{Papers/1804.04964/paper_normal.tex:2368}.} The formalization separates
-the two directions of this correspondence.  The forward direction ---
-realizing a fixed virtual operation $X$ by a physical operator $O_j(X)$ on
-every staircase window --- is now complete: the open-boundary identity
-$O_j(X)T_{B,W_j}(\mu)=C_j(X)(\mu)$ is proved for every virtual boundary
-configuration~$\mu$.  The partial-state identity now also proves that the
-same operators $O_j^A(X)$, applied to the genuine $B$-blocks of a tensor with
-the same closed state, produce one common $B$-state.  The same-tensor two-end
-extraction and the $O_1P_1$ and underlying $P_3O_3$ composition laws are
-complete.  Applying that extraction to the cross-tensor common family gives
-the globally unique bond matrix, now organized as
-\leanid{TNLean.PEPS.staircaseCrossTensorVirtualOperation}.  The canonical end
-operations compose in the two source orders, and global uniqueness proves
-\leanid{TNLean.PEPS.staircaseCrossTensorVirtualOperation\_mul}.  The additive, complex-scalar, and unit laws are also proved, and exchanging
-$A$ and $B$ gives the inverse assignment. Thus the displayed-edge map is the
-algebra isomorphism \leanid{TNLean.PEPS.staircaseCrossTensorAlgEquiv}. The
-coefficient identities, including the unscaled identities, are proved.
-For $L,K>0$, the back-half assembly derives the covariant gauge and
-volume-one scalar. Uniqueness is proved for all positive window lengths;
-existence also covers unit window sides.
-
-Ref.~\cite{Molnar2018NormalPEPS} supplies this converse by the reduction ``we only need to prove a
-statement similar to Lemma~5''\footnote{\path{Papers/1804.04964/paper_normal.tex:2321}.}
-and ``therefore, similar to Lemma~5, [the four operators on the patch
-        agree] with open boundaries,''\footnote{\path{Papers/1804.04964/paper_normal.tex:2368}.}
-followed by the corner completion ``one can add two-two tensors in the upper
-left and lower right corner and invert the resulting
-regions.''\footnote{\path{Papers/1804.04964/paper_normal.tex:2415}.} Two of
-these three steps transfer. The consecutive-window agreement with open
-boundaries, obtained by inverting the complement of each consecutive-window
-union, is rigorous and needs only the sizes $n \geq 2L+1$, $m \geq 2K+1$ (the
-sketch's ``$5\times5$'' / ``$(2L+1)\times(2K+1)$''); the corner completion is
-rigorous as a cancellation of one injective $L \times K$ rectangle. Both are
-formalized; see the filled-in derivation below.
-
-The argument that does \emph{not} transfer verbatim is the single-window
-square-matrix-span proof used in the final extraction of the matrix $X$ in one
-dimension. In Lemma~5 of Ref.~\cite{Molnar2018NormalPEPS}, that move compares the
-two ends of the chain, ``similar to'' the injective read-off,\footnote{\path{Papers/1804.04964/paper_normal.tex:2213}, invoking
-    \path{Papers/1804.04964/paper_normal.tex:377}, source equation
-    \path{eq:inj_O->X_argument} of Ref.~\cite{Molnar2018NormalPEPS}.} which there yields the bond matrix $X$ and,
-by composition, the algebra
-homomorphisms $O_1 \mapsto X$ and
-$O_3^T \mapsto X$.\footnote{\path{Papers/1804.04964/paper_normal.tex:2129} and
-    \path{Papers/1804.04964/paper_normal.tex:2252} of
-    Ref.~\cite{Molnar2018NormalPEPS}.} That read-off is valid in
-one dimension for a structural reason specific to a one-dimensional window:
-a length-$L$ window has exactly two virtual legs, a left bond and a right
-bond, both of dimension $D$, so inverting the injective window tensors
-produces a genuine $D \times D$ \emph{matrix} $W$ on the bond,\footnote{The
-    inverted-window matrix is the $W$ of
-    \path{Papers/1804.04964/paper_normal.tex:401}--\path{403}, an
-    $D_{23} \times D_{23}$ object on the single bond.} and window injectivity is
-precisely the statement that these matrices span the full bond algebra, which
-is what makes the homomorphism extraction go through.
-
-In two dimensions an end window used for the bond read-off no longer has this
-structure.  An end $L \times K$ window touches the reference edge $e$ with \emph{one}
-endpoint, so the leg of $e$ inside an end window is a single
-$\mathrm{Fin}(\mathrm{bondDim}\,e)$ index, not a pair; reading the window
-block at fixed external legs gives a \emph{vector} on
-$\mathrm{Fin}(\mathrm{bondDim}\,e)$, never a square matrix on the bond, and
-the rest of the window's perimeter is open. The two indices of the matrix $X$
-the corollary wants are the $e$-legs of the two diagonally offset end
-windows, one from each; no single window supplies a square-matrix family, and
-folding a window's external perimeter into a second
-$\mathrm{Fin}(\mathrm{bondDim}\,e)$ index would require
-$\prod_{\text{external legs}}\mathrm{bondDim} = \mathrm{bondDim}\,e$, false in
-general.  Thus a direct port of the one-dimensional single-window matrix-span
-proof is not available.  This rules out that particular proof path; it does
-not show that the paper's overlapping-window comparison is false.  In
-particular, it must not be conflated with the forward virtual-operation
-family, which keeps the same distinguished edge $e$ throughout and requires
-no such span.  The landed two-dimensional proof instead applies
-operator-Schmidt uniqueness to the two genuine end-window families
-simultaneously.
-
-\medskip
-\noindent\textbf{Formalization verdict.} The published argument is explicitly
-a sketch.  The consecutive-window comparison, corner completion, forward
-open-boundary physical realization, and two-end recovery of the unique matrix
-$X$ are now formalized, as are the uniqueness and direct composition laws for
-Lemma~5's $O_1$ and $O_3^{\mathsf T}$ end-factor relations.  The globally
-quantified cross-tensor matrix assignment and its multiplicativity are also
-formalized. The additive, complex-scalar, and unit laws and the inverse
-assignment now package these maps as an algebra isomorphism. The
-bidirectional coefficient identities first retain their non-boundary-bond
-multiplicities. All-edge dimension equality cancels these multiplicities,
-and the back-half assembly is complete for $L,K>0$.
-The unit-side cases are included. The failed
-single-window span above is an invented auxiliary route, not a statement made
-or required by the paper.
-
-\section{Consolidated account}
-
-This section is the self-contained summary of the investigation. The
-remaining sections record, in full, the machinery that was built and the
-machine-checked refutations of each closing route; this section states the
-conclusions a reader needs without that detail.
-
-\paragraph{1. The statement and its faithful Lean hypotheses.}
-The corollary of Ref.~\cite{Molnar2018NormalPEPS}\footnote{\path{Papers/1804.04964/paper_normal.tex:2297--2318}.}
-asserts that two normal $2$D PEPS tensors $A$, $B$ with every $L \times K$
-region injective, generating the same state on an $n \times m$ region with
-$n \geq 2L+1$, $m \geq 2K+1$, are related by
-$B^i = \lambda\,(X \otimes Y)\,A^i\,(X^{-1} \otimes Y^{-1})$ with
-$\lambda^{nm} = 1$ and $X, Y$ unique up to a constant. ``Normal $\dots$ such
-that every $L \times K$ region is injective'' is the source's own normality
-condition in Ref.~\cite{Molnar2018NormalPEPS}\footnote{\path{Papers/1804.04964/paper_normal.tex:1318}: ``We call
-    a PEPS \emph{normal}, if blocking tensors in certain regions results in
-    injective tensors.''} instantiated at the $L \times K$ blocking; it is not a
-second, stronger hypothesis. The faithful Lean hypothesis bundle is
-\leanid{TNLean.PEPS.NormalTorusArcWindowInjectivityHypotheses}
-(\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/WindowComplement.lean}), a single field
-\leanid{TNLean.PEPS.NormalTorusArcWindowInjectivityHypotheses.arcWindow_injective}: every cyclic $L \times K$ window is injective in
-the sense of \leanid{TNLean.PEPS.RegionBlockedTensorInjective}. This neither
-exceeds nor falls short of the source's hypothesis.
-
-The tensor-level hypothesis of the corollary is
-\leanid{TNLean.PEPS.IsNormalTorusArcWindowPEPS}: the window bundle above for
-the injective regions of the tensor, together with nonzero virtual bond
-spaces. The latter is the library's convention for physical PEPS, not an
-additional hypothesis. Section~3 of Ref.~\cite{Molnar2018NormalPEPS} treats
-virtual bond spaces as nonzero throughout, and injectivity does not imply it:
-for suitable configurations of zero-dimensional bonds every relevant local
-domain is empty, every region is injective and every state is zero, so the
-hypotheses hold vacuously for tensors whose bond dimensions
-disagree. The convention and the zero-bond counterexamples are recorded in
-\path{docs/paper-gaps/peps_injective_ft_section3_route.tex}. The region-family
-bundle itself carries no such condition and stays available for families of
-regions in which zero-dimensional bonds occur.
-
-\paragraph{2. What is formalized.}
-The following surrounding results are formalized at the corollary's minimal
-size:
-the seam-aware window geometry
-(\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/WindowRegion.lean},
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/WindowComplement.lean}); the deformed-window state
-vocabulary and the consecutive-window comparison by complement inversion
-(\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/DeformedWindow.lean}); the chaining, corner
-completion, and shared-corner cancellation that produce the
-\emph{open-boundary} end-pair equality
-\leanid{TNLean.PEPS.staircasePair_insert_eq_open}
-(\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/WindowExtension.lean} through
-\path{TorusWindowChain6.lean}) without assuming or using injectivity of
-$\mathrm{univ} \setminus S$; the single-bond peeling of that equality onto the
-reference edge
-(\leanid{TNLean.PEPS.regionInsertedCoeff_endWindows_eq_of_staircase},
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/SingleBondPeeling.lean}); the per-edge witness packaging and
-the Skolem--Noether read-off
-(\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/ConjugationCoefficient.lean}); the per-step bond-insert transport
-\leanid{TNLean.PEPS.horizontalStaircaseConsecutiveWindow_bondTransport_extend_eq}
-and the now-uniform interior-bond rescaling
-\leanid{TNLean.PEPS.regionInteriorBondProd_staircaseWindow_eq}
-(\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/BondTransport.lean},
-\path{TorusWindowBondUniform.lean}); the interior-bond insert and the complete
-common-state family
-(\leanid{TNLean.PEPS.interiorBondInsertedRegionInsert} and
-\leanid{TNLean.PEPS.staircaseVirtualOperationInsert}), together with its
-open-boundary physical operators
-(\leanid{TNLean.PEPS.physicalOpOfRegionInsert} and
-\leanid{TNLean.PEPS.staircaseVirtualOperationPhysicalOp\_realizes}), and its
-end-window coefficient identity
-\leanid{TNLean.PEPS.regionInsertedCoeff_endWindows_eq_staircaseVirtualOperation}
-as well as the cross-tensor common-state identity
-\leanid{TNLean.PEPS.deformedRegionStateAssembled_staircasePhysicalOp\_sameState},
-which applies the same physical operators to the genuine blocks of a tensor
-with the same closed state without identifying the two virtual boundary
-spaces
-(\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/PhysicalOperation.lean},
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/VirtualOperationFamily.lean}, and
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/VirtualOperationFamily.lean}); and the
-pointwise cross-tensor end extraction
-\leanid{TNLean.PEPS.existsUnique_crossTensorVirtualOperation_of_staircasePhysicalOp\_sameState},
-which recovers the unique $B$-bond matrix with the source's $O_1$ and
-$O_3^{\mathsf T}$ orientations
-(\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/CrossTensorEndOperation.lean}). Every
-inverted region is a union of one-orientation $L \times K$ window translates,
-host-decomposable at $n \geq 2L+1$, $m \geq 2K+1$. The development is
-minimal-size-ready through the single-tensor virtual-operation family, the
-unique end-pair extraction, and the multiplicative cross-tensor assignment.
-The direct $O_1\mapsto X$ and $O_3^{\mathsf T}\mapsto X$ composition laws are
-also complete. The displayed-edge algebra isomorphism and the normalized
-coefficient identities are now proved. The unscaled coefficient identities, both directional reference witnesses,
-and the $(L+1) \times (K+1)$ comparison are also complete for $L,K>0$.
-The resulting theorem derives a translation-covariant gauge and the
-volume-one site scalar from the original normal-window hypotheses.
-Gauge uniqueness and existence are proved for all positive window lengths,
-including the unit-side cases.
-
-\paragraph{3. The pointwise cross-tensor extraction.}
-The same-tensor operation family is no longer missing.  For a fixed matrix
-$X$ on $e$, the first window carries $X^{\mathsf T}$, the windows
-$W_1,\ldots,W_{L-1}$ carry the interior-bond insert of $X$, and the remaining
-windows carry the boundary insert of $X$.  Window injectivity defines
-$O_j(X)$ and proves $O_j(X)T_{B,W_j}(\mu)=C_j(X)(\mu)$ before complementary
-contraction; all these inserts also have common closed state
-$P_B(W_0)E_B(e,\cdot,X)$.  The relations
-\leanid{TNLean.PEPS.IsO1VirtualOperation} and
-\leanid{TNLean.PEPS.IsO3TransposeVirtualOperation} are single-valued on the
-genuine end families, and their multiplication theorems give exactly the two
-composition orders printed in Lemma~5.  The new common-state theorem applies
-the operators $O_j^A(X)$ to the genuine $B$-blocks.  Feeding this family
-through the open end-pair equality and the two-end comparison now gives the
-unique $B$-bond matrix in
-\leanid{TNLean.PEPS.existsUnique_crossTensorVirtualOperation_of_staircasePhysicalOp\_sameState}.
-Swapping the two tensors gives the reverse pointwise statement.  The forward
-matrix is organized as
-\leanid{TNLean.PEPS.staircaseCrossTensorVirtualOperation}, and
-\leanid{TNLean.PEPS.staircaseCrossTensorVirtualOperation\_mul} proves that it
-respects products directly from the two end relations. Its additive,
-complex-scalar, and unit laws and the reverse assignment are also proved.
-The forward and reverse inserted coefficients satisfy the exact identities
-with non-boundary-bond multiplicities. Identifying the unscaled coefficients
-requires equality of those multiplicities; these are the
-\path{htransferAB}/\path{htransferBA} data consumed downstream.  The multiplication field \path{hmul} is then supplied by the
-landed theorem.  This route uses the actual overlapping-window
-comparison and assumes no single-window matrix span.
-
-
-\paragraph{The displayed-edge algebra isomorphism and normalized coefficients.}
-The assignment $F_{AB}(X)=Y_{A\to B}(X)$ now preserves addition,
-complex scalar multiplication, products, and the identity. It is the
-algebra isomorphism \leanid{TNLean.PEPS.staircaseCrossTensorAlgEquiv};
-exchanging the tensors gives its inverse. These statements use exactly
-the displayed horizontal staircase hypotheses: $L,K>0$,
-$1\leq a$, $a+2L\leq n$, $b+2K-1\leq m$,
-$2L+1\leq n$, $2K+1\leq m$, translation invariance, equal closed
-states, positive bond dimensions, and injectivity of every cyclic
-$L\times K$ window of each tensor.
-
-Here is the unit and inverse argument. The canonical physical operation
-$O_1^A(X)$ realizes the boundary insertion of $X$ on every $A$-block,
-and the globally quantified left end relation realizes $F_{AB}(X)$ on
-every $B$-block. The two blocked tensor maps have the same image: each
-image is the span of the partial states across the cut, because the
-complementary tensor is injective. Thus $O_1^A(1)$ fixes the common
-image. Its insertion on $B$ is the identity, so insertion injectivity
-gives $F_{AB}(1)=1$. If $Y=F_{AB}(X)$, then $O_1^B(Y)$ and
-$O_1^A(X)$ agree on all $B$-blocks, hence on the common image and on all
-$A$-blocks. Their insertion realizations yield $F_{BA}(Y)=X$.
-Swapping $A$ and $B$ gives the other inverse identity. Addition and
-scalar multiplication follow from the linearity of the insertion and
-of its physical realization, followed by insertion injectivity.
-
-The exact coefficient comparison is
-\leanid{TNLean.PEPS.staircaseCrossTensorVirtualOperation\_normalized\_coeff}.
-For the left end window $W$, every matrix $X$, and every pair of physical
-configurations $\sigma,\tau$, it states
-\begin{align}
- P_B(W)C_A(W,e,X;\sigma,\tau)
- &=P_A(W)C_B(W,e,F_{AB}(X);\sigma,\tau).
- \label{eq:peps_gap_normalized_coefficients}
-\end{align}
-The product $P_A(W)=\prod_{g\notin\partial W}D_A(g)$ includes the
-bonds within $W$ and the bonds within its complement. Its factors are
-positive. The analogous reverse identity follows by exchanging the
-tensors. The comparison at $X=1$ alone supplies no equality of the products.
-Instead, the displayed-edge algebra isomorphism gives equality of the
-horizontal reference dimensions. Exchanging the torus coordinates gives
-the vertical reference dimensions. Translation invariance then proves
-all-edge equality, as
-\leanid{TNLean.PEPS.bondDim_eq_of_normalArcWindows_sameState}.
-Thus $P_A(W)=P_B(W)>0$, and cancellation proves the unscaled identity
-\leanid{TNLean.PEPS.staircaseCrossTensorVirtualOperation\_coeff}.
-Skolem--Noether gives a conjugating gauge with this exact coefficient
-identity. The horizontal window witness and its coordinate-exchanged
-vertical counterpart feed the general reference-witness construction
-\leanid{TNLean.PEPS.exists_torusCovariantAbsorbedGaugeFamily_of_edgeReferenceWitnesses}.
-
-\paragraph{4. Auxiliary closing routes ruled out at the minimal size.}
-The following findings rule out particular substitutes for the paper's
-overlapping-window argument.  They do not constitute a proof that the source
-corollary is false or that no source-faithful proof exists.
-\begin{itemize}
-    \item \emph{Single-vertex injectivity is unavailable.} Normality is by
-          definition \emph{weaker} than single-vertex injectivity: a normal tensor
-          need not be injective at one site but becomes injective after blocking.
-          So normality cannot supply
-          \leanid{TNLean.PEPS.IsVertexInjective}, and the endpoint span it would
-          feed
-          (\leanid{TNLean.PEPS.span_stateOpenCoeff_eq_top}) is not derivable from
-          the hypotheses.
-    \item \emph{The one-dimensional port is absent.} The one-dimensional
-          extraction
-          \leanid{VaryingChainTensor.overlapWindow_exists_bondOperator} succeeds from
-          window injectivity alone because a length-$L$ one-dimensional window
-          product is a square matrix on its bond. A two-dimensional $L \times K$
-          window touches the bond with one endpoint and gives a vector family, never
-          a square-matrix span (Part~1).
-    \item \emph{The end-pair complement need not be covered by windows.}
-          For $L\geq2$ at width $2L+1$, taking the two end windows as the
-          red and blue blocks leaves the third region
-          $\mathrm{univ}\setminus S$ with a one-column band at their shared
-          row. No $L\times K$ window fits through that band. Thus the
-          sliding-window union argument does not establish this region's
-          injectivity; this is not a claim that its blocked tensor is
-          noninjective.
-    \item \emph{A single-crossing pair need not form a rectangle.}
-          For $L,K\geq2$, the diagonally offset single-crossing pair has a
-          staircase union rather than a cyclic rectangle
-          (\leanid{TNLean.PEPS.horizontalStaircasePair_ne_arcRectangle}).
-          The geometric obstruction to that rectangle construction is
-          established in
-          \path{TNLean/PEPS/FundamentalTheorem/Torus/Window/SingleCrossingObstruction.lean}.
-          It does not exclude a coarse frame obtained from additional
-          injectivity information.
-    \item \emph{Translation invariance supplies the common normalization.}
-          The corollary's torus translation invariance equalizes the non-boundary
-          bond products of all staircase windows
-          (\leanid{TNLean.PEPS.regionInteriorBondProd_staircaseWindow_eq}).  Together
-          with the interior-bond insert, this completes the common-state family; it
-          does not by itself compare the two tensor families.
-    \item \emph{The row-and-column one-dimensional reduction fails.} Treating
-          each row as one coarse site and applying the one-dimensional theorem
-          row-wise and column-wise cannot reach the per-edge conclusion: a
-          contracted row is invariant under conjugating its bond family by an
-          arbitrary invertible matrix, so the reduction cannot distinguish a
-          per-edge-gauged row from a non-product conjugate that has the same state
-          and injectivity but no per-edge factorization. This is a machine-checked
-          refutation
-          (\leanid{TNLean.PEPS.RowColumnReductionObstruction.rowCutGaugeFactorizes_false},
-          \path{TNLean/PEPS/FundamentalTheorem/Torus/TorusRowColumnReductionObstruction.lean}).
-\end{itemize}
-
-\paragraph{5. Reading the source faithfully.}
-Ref.~\cite{Molnar2018NormalPEPS} keeps one highlighted edge fixed and compares physical operations
-on overlapping regions; it does not introduce a chain of different bonds or
-a single-window square-matrix span.  The forward correspondence, its
-open-boundary physical operators, its transpose convention, and the unique
-end-pair operation now follow this description literally.  So do the direct
-composition laws for Lemma~5's $O_1$ and $O_3^{\mathsf T}$ orientations.  The
-globally quantified cross-tensor assignment and its multiplicativity are also
-complete, as are its additive, complex-scalar, and unit laws and inverse
-assignment. The coefficient comparison with non-boundary-bond multiplicities
-is proved in both directions. The unscaled coefficient transfer and the back-half assembly are also
-proved under $L,K>0$. Their proof assumes no supplied bond-dimension
-equality, multiplicative correspondence or conjugating matrices.
-The existence argument includes the unit-side cases.
-
-\paragraph{6. Status.}
-The source corollary is formalized by
-\leanid{TNLean.PEPS.fundamentalTheorem_normalTorusArcWindowPEPS}.
-Its hypotheses are normality at window size $L\times K$ for both tensors
-(cyclic window injectivity, with the nonzero virtual-space convention),
-$L,K>0$, translation invariance, equal states,
-and the original bounds $2L+1\leq n$, $2K+1\leq m$.
-It derives all-edge bond-dimension equality, a translation-covariant edge
-gauge family $X$, and $\lambda$ satisfying
-$A_v=\lambda(X\cdot B)_v$ and $\lambda^{nm}=1$.
-The two directional gauge matrices are unique up to nonzero scalars.
-The competing gauge family need not be covariant, and no normalization
-of its site scalar is assumed: its volume-one power follows from the
-local relation and equality of the nonzero states.
-
-The staircase complement and corner-cancellation arguments require only
-positive side lengths. Their former lower bounds $L,K\geq2$ were stronger
-than their proofs needed; weakening those bounds includes all unit-side
-cases without adding hypotheses. The final scalar comparison uses the
-punctured $(L+1)\times(K+1)$ rectangle and that rectangle itself.
-Both complements are unions of injective windows at the original sizes.
-There is no size-seven restriction and no remaining source gap.
+Only one orientation of the window is used, and unit side lengths are allowed:
+the case $L=K=2$ of the sketch is an illustration.
 
 \section{The filled-in derivation}
 
-This section records the complete argument the sketch compresses, in the
-notation of the formal torus development: the lattice is the discrete
-$n \times m$ torus, regions are sets of vertices, $T_R$ denotes the
-tensor of the network blocked over a region $R$, and a region is
-injective when $T_R$ is injective as a map from its virtual boundary
-indices to its physical indices.
+The lattice is the $n\times m$ torus, regions are sets of vertices, $T_R$ is the
+tensor of the network blocked over $R$, and a region is injective when $T_R$ is
+injective as a map from virtual boundary indices to physical indices.
 
 \subsection{The window family around an edge}
 
@@ -508,42 +127,35 @@ vertical edge the construction is transposed in the roles of the two
 axes with the same $L \times K$ window shape: $K+1$ vertical slides
 followed by $L-1$ horizontal ones.
 
-A virtual operation $X$ on the bond $e$ is represented on every window by
-keeping the same distinguished edge fixed.  The first window, which contains
-only the ordered right endpoint, carries the boundary insert of
-$X^{\mathsf T}$; the windows $W_1,\dots,W_{L-1}$ carry the interior-bond
-insert obtained by adjoining their genuine tensors to a one-endpoint insert;
-and the remaining windows carry the boundary insert of $X$.  Translation
-invariance identifies the non-boundary bond products, so all these inserts
-produce the common state $P_A(W_0)E_A(e,\cdot,X)$.  This is formalized in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/VirtualOperationFamily.lean}.
+A virtual operation $X$ on $e$ is represented on every window with $e$ kept
+fixed: $W_0$ carries the boundary insert of $X^{\mathsf T}$, the windows
+$W_1,\dots,W_{L-1}$ carry $X$ on an interior bond, and the remaining windows carry
+the boundary insert of $X$. By translation invariance the products of the
+non-boundary bond dimensions of all windows agree, so these inserts have one common
+state (\leanid{TNLean.PEPS.staircaseVirtualOperationInsert}). Since the windows are
+injective, there are physical operators $O_j(X)$ on $W_j$ with
+$O_j(X)\,T_{W_j}(\mu)=C_j(X)(\mu)$ for every boundary configuration $\mu$, where
+$C_j(X)$ is the insert on $W_j$
+(\leanid{TNLean.PEPS.staircaseVirtualOperationPhysicalOp_realizes}).
 
-If $A$ and $B$ generate the same closed state, apply these same physical
-operators $O_j^A(X)$ to the genuine $B$-blocks.  The partial states of $A$ and
-$B$ coincide.  Closing a physical operation against either complement is the
-operation applied to this partial state, multiplied by the corresponding
-interior-bond product.  Translation invariance makes these products uniform
-over the staircase, so the resulting $B$-deformations again have one common
-state.  This cross-tensor common-state identity is
-\leanid{TNLean.PEPS.deformedRegionStateAssembled_staircasePhysicalOp\_sameState}.
+If $A$ and $B$ have the same state, then the operators $O_j^A(X)$ applied to the
+blocks of $B$ also give one common state
+(\leanid{TNLean.PEPS.deformedRegionStateAssembled_staircasePhysicalOp_sameState}):
+the partial states of $A$ and $B$ coincide, and closing a physical operation
+against the complement is that operation applied to the partial state.
 
-The two-dimensional analogue of Lemma~5 also has a converse. Suppose each
-window $W_j$ carries a deformed tensor $C_j$ (an arbitrary tensor with
-the boundary structure of $W_j$) and all the deformed states agree:
-replacing $T_{W_j}$ by $C_j$ in the torus contraction yields one common
-state for $j = 0, \dots, L+K-1$. Then there is a single matrix $X$ on the bond $e$ satisfying
+The converse is the analogue of Lemma~5. Let $C_j$ be tensors with the boundary
+structure of $W_j$ such that replacing $T_{W_j}$ by $C_j$ gives the same state for
+all $j$. Then there is a unique matrix $X$ on $e$ with
 \begin{align}
     C_0
      & = T_{W_0} \cdot X_e,
-    \label{eq:peps_normal_ft_2d_overlap_first_window_factorization} \\
+    &
     C_{L+K-1}
-     & = X_e \cdot T_{W_{L+K-1}}.
-    \label{eq:peps_normal_ft_2d_overlap_last_window_factorization}
+     & = X_e \cdot T_{W_{L+K-1}},
+    \label{eq:peps_normal_ft_2d_overlap_end_window_factorization}
 \end{align}
-Here $X_e$ in (\ref{eq:peps_normal_ft_2d_overlap_first_window_factorization})
-and (\ref{eq:peps_normal_ft_2d_overlap_last_window_factorization}) denotes
-the insertion of $X$ on the open leg of $e$, and
-$X$ is unique.
+where $X_e$ inserts $X$ on the open leg of $e$. This is proved in Steps~1--4.
 
 \subsection{Step 1: comparing consecutive windows}
 
@@ -615,1130 +227,99 @@ result is the open-boundary equality
     \label{eq:peps_normal_ft_2d_overlap_staircase_pair_open_equality}
 \end{align}
 
-The derivation of
-(\ref{eq:peps_normal_ft_2d_overlap_staircase_pair_open_equality}) cancels a
-\emph{shared} injective block. Both
-sides of (\ref{eq:peps_normal_ft_2d_overlap_patch_end_window_comparison}) carry the genuine network block on the
-completed rectangle $Q = [x-L+1,x] \times [y+1,y+K]$ once the added row
-is contracted in; they differ only on $S$. Injectivity of $Q$ then
-cancels the common $Q$-block from both sides and leaves (\ref{eq:peps_normal_ft_2d_overlap_staircase_pair_open_equality}). This is a different inversion from the consecutive-window step of
-Step~1, where the inverted region is the entire torus complement of the
-compared region and the two sides differ across that whole complement.
-
-\medskip
-\noindent\textbf{The window-union argument does not cover the end-pair
-    complement in the displayed minimal-size example.} Corner completion
-supplies injectivity of the completed corner, not of the whole torus
-complement $\mathrm{univ}\setminus S$. The consecutive-window engine of
-Step~1 would require the latter if applied directly to $S$.
-For $L\geq2$, the sliding-window union argument does not supply that
-hypothesis at width $2L+1$. Read the cyclic columns and rows from the lower-left corner of the
-left end window. The left window occupies columns $[0,L)$ at rows
-$[0,K)$ and the right window occupies columns $[L,2L)$ at rows
-$[K-1,2K-1)$, so at the single row $K-1$ the pair occupies \emph{all}
-columns $[0,2L)$. The complement of $S$ in that row is the column band
-$[2L, \mathrm{width})$, of width $\mathrm{width} - 2L$, which is exactly
-$1$ at $\mathrm{width} = 2L+1$ and in general below $L$ whenever
-$\mathrm{width} < 3L$. Every contiguous $L \times K$ window (or wider) that
-contains a complement vertex at row $K-1$ must include a column in
-$[0,2L)$ at that row, and every such column lies in $S$. So no injective
-$L \times K$ translate fits through row $K-1$ of the complement, and
-$\mathrm{univ} \setminus S$ is not a union of these window translates.
-This geometric observation does not assert that its blocked tensor is
-noninjective. The obstruction does not apply when $L=1$.
-(For $\mathrm{width} \geq 3L$ and
-$\mathrm{height} \geq 3K$ the full-width and full-height gaps both reach
-$L$ and $K$, and $\mathrm{univ} \setminus S$ does decompose; the corollary
-needs the minimal size where it does not.) The same obstruction rules out
-the variant $\mathrm{univ} \setminus S = (\mathrm{univ} \setminus P) \cup
-    \mathrm{corner}$: the patch $P$ also occupies all columns $[0,2L)$ at row
-$K-1$, so $\mathrm{univ} \setminus P$ has the same sub-$L$ band there.
-
-The faithful step is therefore the shared-block cancellation that yields
-(\ref{eq:peps_normal_ft_2d_overlap_staircase_pair_open_equality}), which
-needs only injectivity of the completed rectangle $Q$ (an $L \times K$
-window, injective by hypothesis) and never asserts injectivity of
-$\mathrm{univ} \setminus S$. The Lean stripping is the open-boundary
-shared-corner cancellation \leanid{TNLean.PEPS.staircasePair_insert_eq_open}: it cancels
-the shared injective completed rectangle $Q$ from
-(\ref{eq:peps_normal_ft_2d_overlap_patch_end_window_comparison}) and never
-inverts $\mathrm{univ} \setminus S$. An earlier closed-torus stripping
-discharged Step~3 with the full-complement engine
-\leanid{TNLean.PEPS.deformedRegionStateAssembled_insert_eq_of_complementInjective} and so
-carried \leanid{TNLean.PEPS.RegionBlockedTensorInjective}~$B\;(\mathrm{univ} \setminus
-    \text{\leanid{TNLean.PEPS.horizontalStaircaseEndPair}}\;s\,L\,K)$ as an explicit
-hypothesis not supplied by this window-union argument at the displayed
-minimal size; it has been removed in favour of
-the shared-injective-block cancellation engine for $Q$, which inverts the
-common completed-corner block rather than the whole complement.
+This is \leanid{TNLean.PEPS.staircasePair_insert_eq_open}. Only the completed
+rectangle, an $L\times K$ window, is inverted. The complement of $S$ is not: for
+$L\geq2$ and width $2L+1$ the two end windows occupy $2L$ columns of their common
+row, the remaining single column lies in no $L\times K$ window disjoint from $S$,
+and the hypotheses do not give injectivity of the complement as a union of windows.
+For the same reason the three-block argument used for Theorem~3 of
+Ref.~\cite{Molnar2018NormalPEPS} is not available at the sizes of the corollary.
 
 \subsection{Step 4: the single-crossing extraction}
 
-The two end windows are the diagonally offset $L \times K$ rectangles
+The two end windows are the diagonally offset rectangles
 \begin{align}
     W_0
      & = [x+1, x+L] \times [y, y+K-1],
-    \label{eq:peps_normal_ft_2d_overlap_right_end_window} \\
+    &
     W_{L+K-1}
      & = [x-L+1, x] \times [y-K+1, y].
-    \label{eq:peps_normal_ft_2d_overlap_left_end_window}
+    \label{eq:peps_normal_ft_2d_overlap_end_windows}
 \end{align}
-The column ranges in (\ref{eq:peps_normal_ft_2d_overlap_right_end_window})
-and (\ref{eq:peps_normal_ft_2d_overlap_left_end_window}) are disjoint, and
-their row ranges intersect exactly
-in $\{y\}$, so the \emph{only} lattice edge joining them is $e$ itself:
-a horizontally adjacent pair must sit in columns $x$ and $x+1$ at a
-common row in $[y, y+K-1] \cap [y-K+1, y] = \{y\}$, and a vertically
-adjacent pair would need a common column. Equation
-(\ref{eq:peps_normal_ft_2d_overlap_staircase_pair_open_equality}) therefore
-pairs two injective tensors across the single bond
-$e$, and the standard two-sided extraction --- combine one family by coefficients
-representing the identity, exactly as in source equation
-\path{eq:inj_O->X_argument} of Ref.~\cite{Molnar2018NormalPEPS}\footnote{The
-    source equation is at \path{Papers/1804.04964/paper_normal.tex:377}; the
-    matrix-level form is
-    \leanid{VaryingChainTensor.exists_bondOperator_of_intertwine_span_rect}.} ---
-produces the unique matrix $X$ on $e$ with the factorizations
-(\ref{eq:peps_normal_ft_2d_overlap_first_window_factorization}) and
-(\ref{eq:peps_normal_ft_2d_overlap_last_window_factorization}). This
-single-crossing geometry is the reason the extracted operator lives on
-one edge: no multi-edge cut is ever inverted across.
+Their column ranges are disjoint and their row ranges meet only in $y$, so $e$ is
+the only lattice edge joining them
+(\leanid{TNLean.PEPS.isCrossingEdge_horizontalStaircaseEndWindows}). A boundary
+configuration of either window is therefore an index on $e$ together with a
+configuration of external legs of $S$, and the boundary of $S$ consists of the
+external legs of both windows. Equation
+(\ref{eq:peps_normal_ft_2d_overlap_staircase_pair_open_equality}) becomes an
+equality of two sums over the single index of $e$ whose factors are linearly
+independent families. Uniqueness of such decompositions gives one matrix $X$ with
+(\ref{eq:peps_normal_ft_2d_overlap_end_window_factorization})
+(\leanid{TNLean.PEPS.existsUnique_virtualOperation_of_horizontalStaircaseEndPair}).
 
-\medskip
-\noindent\textbf{The single-crossing geometry, formalized at the end-pair
-    boundary level.} The geometric core of Step~4 is in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/EndPairCrossing.lean}: the reference edge $e$ is the
-unique lattice edge joining the two end windows
-(\path{isCrossingEdge_horizontalStaircaseEndWindows}, lifting the abstract
-\path{isCrossingEdge_horizontalStaircase} to the actual
-\path{horizontalStaircaseLeftWindow} and \path{horizontalStaircaseRightWindow}),
-hence a boundary edge of each window
-(\path{isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge} and
-its right counterpart) but \emph{not} of the end pair
-$S = W_0 \sqcup W_{L+K-1}$
-(\path{not_isRegionBoundaryEdge_horizontalStaircaseEndPair_referenceEdge}):
-both endpoints of $e$ lie in $S$, one in each window, so $e$ is the single
-interior bond of $S$. Every other boundary edge of either window is a boundary
-edge of $S$
-(\path{isRegionBoundaryEdge_endPair_of_leftWindow} and its right counterpart),
-so the boundary $\partial S$ is the disjoint union of the two windows' external
-legs with $e$ the only shared interior bond. This is the geometric data the
-bond-operator extraction consumes.
-
-The boundary-configuration form of this geometry is also formalized.  The
-equivalences
-\path{horizontalStaircaseLeftWindowBoundaryConfigEquiv} and
-\path{horizontalStaircaseRightWindowBoundaryConfigEquiv} split the boundary
-configuration of either end window into its index on $e$ and its external
-portion of $\partial S$, while
-\path{horizontalStaircaseEndPairBoundaryConfigEquiv} splits a configuration
-on $\partial S$ into its left and right external portions.  Their evaluation
-rules preserve each underlying lattice-edge label in both directions.  Thus
-the dependent index spaces required for the single-bond sum are in place; no
-cardinality replacement of a window boundary by a square matrix space is used.
-
-\medskip
-\noindent\textbf{The matrix-intertwining route does not apply per window in
-    two dimensions.} The footnoted matrix-level form
-\leanid{VaryingChainTensor.exists_bondOperator_of_intertwine_span_rect} extracts $X$
-from spanning families $W_1, W_2$ of matrices
-with $F\,a \cdot W_2\,b = W_1\,a \cdot G\,b$. In the
-one-dimensional chain it applies directly because a length-$L$ window has two
-virtual legs --- a left bond and a right bond, both of dimension $D$ --- so the
-window product $\text{\path{arcEval}}\,A\,r\,(\mathrm{ofFn}\,a)$ and the deformed
-window $C\,0\,a$ are themselves $D \times D$ matrices. In two dimensions a
-single end window touches the bond $e$ with \emph{one} endpoint, so the
-$e$-leg is a single $\mathrm{Fin}(\mathrm{bondDim}\,e)$ index, not a pair: a
-window block read at fixed external legs and physical configuration is a
-\emph{vector} on $\mathrm{Fin}(\mathrm{bondDim}\,e)$, not a square matrix. The
-two indices of the extracted $X(i,j)$ are the $e$-leg of $W_0$ (one) and the
-$e$-leg of $W_{L+K-1}$ (the other); neither window alone supplies a square
-matrix family, and folding a window's external perimeter into a second
-$\mathrm{Fin}(\mathrm{bondDim}\,e)$ index would require
-$\prod_{\text{external legs}} \mathrm{bondDim} = \mathrm{bondDim}\,e$, false in
-general. So \path{exists_bondOperator_of_intertwine_span} cannot be fed from
-per-window blocks.
-
-The faithful two-dimensional extraction instead compares the two genuine end
-windows simultaneously, as in Lemma~5.  The required
-$\text{\path{extendInsert}}\,(W_0 \subseteq S)$-to-single-bond-$e$ peeling is now
-landed: the end-window boundary equivalences separate the index on $e$ from
-the open external legs, the normalized blue coupling is the genuine opposite
-window block on the compatible fibre and vanishes off it, and
-\path{existsUnique_virtualOperation_of_horizontalStaircaseEndPair} extracts
-the unique matrix $X$.  Specializing the end inserts to the physical actions
-$O_1$ and $O_3$ gives the source's two factor relations, whose direct
-composition laws are now formalized.  The same-state partial-state identity
-also supplies the cross-tensor common family for these physical operations,
-and the end-pair theorem now extracts its unique bond matrix.  The globally
-quantified assignment and its multiplicativity by the two end-composition laws
-are now formalized, together with its additive, complex-scalar, and unit
-laws and the inverse assignment. The normalized coefficient identities are
-also proved. All-edge dimension equality gives the unscaled coefficient
-transfer, and the back-half assembly is complete for $L,K>0$.
-There is no remaining source restriction on the window lengths.
+The one-dimensional proof of this step does not carry over. There a window has two
+virtual legs of the same dimension, so its blocked tensors are square matrices that
+span the bond algebra. In two dimensions a window meets $e$ in one endpoint; with
+the other legs fixed it gives vectors on the bond space of $e$, and the two indices
+of $X$ come from the two different end windows.
 
 \subsection{Step 5: the rest of the proof}
 
-With the per-edge extraction in place, the remainder follows the proof of
-Theorem~3 specified by Ref.~\cite{Molnar2018NormalPEPS}.  The existing torus
-formalization supplies the layers now re-anchored at the minimal sizes: the insertion
-correspondence turns the extraction into an algebra isomorphism of the
-bond algebra at one reference edge per orientation, inner by
-Skolem--Noether, giving a reference gauge with a coefficient identity;
-translation transport spreads the reference witness to every edge as a
-translation-covariant absorbed family; a comparison of a region $R$
-with $R \cup \{v\}$ extracts the per-vertex scalar $\lambda$; and one
-global contraction forces
-$\lambda^{nm}=1$.\footnote{\leanid{TNLean.PEPS.exists_torusCovariantAbsorbedGaugeFamily},
-    \leanid{TNLean.PEPS.component_eq_gaugeVertex_of_cornerProportional}, and
-    \leanid{TNLean.PEPS.lambda_pow_card_torus_eq_one}, assembled in
-    \path{TNLean/PEPS/FundamentalTheorem/Torus/TorusUnconditionalFundamentalTheorem.lean}.} Two of these layers
-are anchored to the Theorem~3 shapes and must be re-anchored:
-
+Applied to the operators $O_j^A(X)$ on the blocks of $B$, the extraction gives a
+unique matrix $F_{AB}(X)$ on the bond $e$ of $B$
+(\leanid{TNLean.PEPS.existsUnique_crossTensorVirtualOperation_of_staircasePhysicalOp_sameState}).
+The map $F_{AB}$ is an algebra isomorphism
+(\leanid{TNLean.PEPS.staircaseCrossTensorAlgEquiv}):
 \begin{itemize}
-    \item The comparison pair: the formalized pair is the $3\times3$
-          square minus its corner against the full square. The
-          one-orientation replacement is the $(L+1)\times(K+1)$ rectangle
-          minus one corner vertex against the full $(L+1)\times(K+1)$
-          rectangle; the smaller region is the union of the three $L\times K$,
-          $L\times(K+1)$-, and $(L+1)\times K$-shaped unions of $L \times K$
-          rectangles, the full rectangle is such a union as well, and both
-          complements decompose into bands and one rectangle at
-          $n \geq 2L+1$, $m \geq 2K+1$.
-    \item The uniqueness clause of the corollary needs no system size and
-          is already delivered by the formalized gauge-uniqueness statement
-          for the torus family.
+    \item It is multiplicative because the relations between $X$ and the end
+          operations $O_1$ and $O_3^{\mathsf T}$ compose, as in Lemma~5.
+    \item It is linear because inserting a matrix and realizing the insert
+          physically are linear, and the inserted matrix is determined by its
+          insert.
+    \item The blocked tensors of $A$ and $B$ on $W_{L+K-1}$ have the same image,
+          the span of the partial states across the cut, because the complement of
+          the window is injective. If $Y=F_{AB}(X)$, then $O^B(Y)$ and $O^A(X)$
+          agree on this image, so $F_{BA}(Y)=X$.
 \end{itemize}
 
-\section{What the sketch does not say, and what it does not need}
-
-\subsection{No coherence question between rows}
-
-A natural shortcut would treat each row of the torus as one site of a
-coarse closed chain and apply the one-dimensional overlapping-window
-theorem twice, row-wise and column-wise. That route produces one gauge
-per column \emph{cut} --- an invertible matrix on the whole product of
-the bond spaces crossing the cut --- and would then face a genuine
-coherence problem: decomposing the cut gauges into one matrix per edge,
-uniformly across rows, which the one-dimensional argument does not
-provide. The sketch in Ref.~\cite{Molnar2018NormalPEPS} does not take this route and the question
-never arises. The window chain is intrinsically two-dimensional and
-local to one edge: the windows turn the corner around the edge (sliding
-in both directions), and the end pair's single-crossing geometry forces
-the extracted operator onto that edge alone. Coherence \emph{across}
-edges is inherited from translation transport of one reference witness
-per orientation, exactly as in Theorem~3.
-
-The coherence problem is not merely unaddressed by the sketch; it is a
-genuine obstruction, and the row-and-column shortcut cannot reach the
-per-edge conclusion. The one-dimensional reduction reads a contracted row
-only as an abstract family of matrices on the collected vertical-bond space
-together with the closed-chain trace coefficients, and both inputs are
-invariant under conjugating that family by an arbitrary invertible matrix
-of the collected bond space. A non-product conjugation produces a contracted
-row with the same coefficients and the same injectivity as a per-edge-gauged
-one, so the reduction cannot tell them apart, while only the latter has a
-per-edge factorization; and because an injective contracted row has scalar
-self-conjugations, the reduction's gauge is that conjugator up to a scalar,
-non-factoring whenever the conjugator is. The companion column-wise
-application does not help: a row cut crosses the vertical edges of one row
-boundary and a column cut the horizontal edges of one column boundary, two
-disjoint edge sets sharing no bond, so the two cut gauges impose no mutual
-consistency. This is recorded as a machine-checked refutation in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/TorusRowColumnReductionObstruction.lean}
-(\leanid{TNLean.PEPS.RowColumnReductionObstruction.rowCutGaugeFactorizes_false}):
-an injective contracted-row family and its non-product conjugate share their
-state and injectivity, yet no per-edge product conjugator relates them.
-
-\subsection{The three-block covering limitation in the $5\times5$ example}
-
-The formalized witness production for Theorem~3 blocks the torus into
-three injective regions around the reference edge --- a red block, a
-blue block meeting it only at the edge, and the complementary host ---
-and the host must be injective. The sliding-window covering argument
-need not supply this premise. Take $L = K = 2$, the $5\times5$ torus with columns and rows
-$0,\dots,4$, the edge $e$ joining $(1,2)$ and $(2,2)$, and the natural
-single-crossing pair: red $[0,1]\times[1,2]$, blue $[2,3]\times[2,3]$.
-The host contains the vertex $(4,2)$, but every $2\times2$ square
-containing $(4,2)$ --- including those wrapping the seam --- meets red
-or blue. The host is therefore not a union of injective $2\times2$
-regions, so this covering argument does not establish its injectivity. The
-overlapping-window route avoids the host entirely: the only inverted
-complements are those of single windows and of consecutive-window
-unions, all of which decompose at $(2L+1)\times(2K+1)$.
-
-\subsection{Window lengths and region conventions}
-
-\begin{itemize}
-    \item \textbf{One orientation suffices.} The corollary assumes
-          injectivity of $L \times K$ regions only, with no transposed
-          $K \times L$ hypothesis. The filled-in derivation confirms this:
-          every region ever inverted is a union of $L \times K$ translates.
-          The formalized Theorem~3 hypotheses
-          (\leanid{TNLean.PEPS.NormalTorusRectangleInjectivityHypotheses})
-          require both orientations; the corollary instead uses the
-          one-orientation hypothesis structure above.
-    \item \textbf{Positive window lengths suffice.}
-          Ref.~\cite{Molnar2018NormalPEPS} illustrates its proof with
-          $L=K=2$, but these values are not hypotheses of the corollary.
-          The complementary-window and shared-corner cancellation arguments
-          remain valid for every $L,K>0$, including a unit side. No window
-          containing both endpoints of the distinguished edge is required:
-          when the corresponding side has length one, the intermediate
-          interior-insertion part of the staircase is empty.
-    \item \textbf{Region conventions.} As in the landed torus theorem,
-          positive bond dimensions are assumed (the union lemma for
-          overlapping regions needs them), and the formal conclusion is the
-          torus surface of the source display: a translation-covariant
-          per-edge family in place of the literal single pair $(X, Y)$, since
-          the ordered-edge convention stores wraparound edges with swapped
-          endpoints (see the section ``Closure on the torus'' of
-          \path{docs/paper-gaps/peps_normal_ft_section3_route.tex}).
-\end{itemize}
-
-\section{Formalization plan}
-
-The geometry, state-equality, forward fixed-edge-operation, unique
-end-pair-operation, and multiplicative cross-tensor-assignment layers of the
-derivation above are complete, including the direct composition laws in the
-two source orientations. The displayed-edge algebra isomorphism,
-normalized and unscaled coefficient comparisons, covariant family and
-local scalar comparison are proved for $L,K>0$. Gauge uniqueness is
-proved for all positive window lengths, including unit-side cases. The layer list below records the argument:
-
-\begin{enumerate}
-    \item \emph{Window geometry} (no tensors): the one-orientation
-          rectangle-injectivity hypotheses; injectivity of all
-          $a \times b$ rectangles with $a \geq L$, $b \geq K$ by sliding
-          unions; the window family around an edge; disjointness of the end
-          pair and the single-crossing characterization; the complement
-          decompositions of single windows and consecutive-window unions at
-          $n \geq 2L+1$, $m \geq 2K+1$, including the seam-wrapping bands.
-    \item \emph{Deformed-window states}: the vocabulary for a torus state
-          with one region's block replaced by an arbitrary tensor, and the
-          consecutive-window comparison by complement inversion (the existing
-          kernel-descent and two-block machinery applies once the complement
-          injectivity is supplied by layer 1).
-    \item \emph{Chaining and corner stripping}: extension of an
-          open-boundary equality by contraction, and the completion-inversion
-          step removing the corner block.
-    \item \emph{The Lemma~5 converse on the staircase}: compare the first and
-          last physical operations after adjoining the genuine corner tensors,
-          invert the resulting regions, and recover the unique virtual operation
-          $X$, with the $O_1\mapsto X$ and $O_3^{\mathsf T}\mapsto X$ uniqueness and
-          direct composition laws, including the globally quantified
-          cross-tensor assignment, all its algebraic laws, and its reverse
-          inverse (complete). These give the algebra isomorphism on the
-          displayed horizontal staircase edge.
-    \item \emph{The per-edge witness}: the unscaled insertion correspondence
-          and Skolem--Noether give a coefficient-identity witness at one
-          reference edge per orientation (complete).
-    \item \emph{The local gauge relation}: translating the two witnesses gives
-          a covariant family; the punctured $(L+1)\times(K+1)$ comparison
-          gives the common site scalar and its volume-one power. The
-          Fundamental Theorem assumes only normal $L\times K$ windows,
-          $L,K>0$, $n\geq2L+1$, $m\geq2K+1$, translation invariance,
-          nonzero virtual spaces and equality of the states (complete).
-          Bond-dimension equality is derived, and the gauge matrices are
-          unique up to scalar.
-\end{enumerate}
-
-All six layers are complete. The assembled theorem
-\leanid{TNLean.PEPS.fundamentalTheorem_normalTorusArcWindowPEPS}
-proves the source corollary at
-\path{Papers/1804.04964/paper_normal.tex:2297--2318}, including
-existence, scalar normalization and uniqueness. No coefficient-transfer,
-rank, gauge or larger-size hypothesis is supplied.
-
-Layer 1 is complete. The seam-avoiding window geometry --- the general
-$a \times b$ injectivity by sliding unions, the staircase end pair, and
-the single-crossing characterization --- is in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/WindowRegion.lean}. The
-seam-wrapping part --- the cyclic rectangle, the translation-invariant
-window hypotheses, the consecutive-window unions, and the complement
-decompositions of single windows and consecutive-window unions at
-$n \geq 2L+1$, $m \geq 2K+1$ --- is in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/WindowComplement.lean}. The seam-wrapping band is
-modelled as a cyclic rectangle read through $\mathbb{Z}/n$ value
-distance, so the full-height complement band of $\mathrm{width} - L$
-columns is a single coordinate-translate of a rectangle and stays
-injective by translation invariance of the tensor; the wraparound-free
-restriction recovers the coordinate rectangle. The complement of each
-single window and consecutive-window union is delivered both at the
-abstract region-injectivity level and as
-\path{RegionBlockedTensorInjective} of the tensor, the consumption shape
-layer 2 needs.
-
-The complement-inversion core of layer 2 is complete. The deformed-window
-state --- the closed-torus contraction with one region's block replaced by
-an arbitrary insert carrying that region's boundary structure --- is
-\path{deformedRegionState}, defined through the block/complement pairing
-of \path{sum_regionBlockedWeight_mul_complement}; taking the insert to be
-the genuine block recovers the interior-bond multiple of the closed state
-coefficient. The reusable engine
-\path{deformedRegionState_insert_eq_of_complementInjective} strips a
-closed-torus deformed-state equality to an open-boundary equality of the
-two inserts on the region, once the set complement is blocked-tensor
-injective: at a fixed region physical configuration the deformed state is
-the complement tensor map applied to the insert, which is injective. Both
-are in \path{TNLean/PEPS/FundamentalTheorem/Torus/Window/DeformedWindow.lean}. The engine is
-specialized to the consecutive-window unions there as
-\path{horizontalUnion_insert_eq_of_deformedState_eq} and its vertical
-counterpart, the union complement injectivity supplied by layer~1. The
-contraction-extension content of
-(\ref{eq:peps_normal_ft_2d_overlap_consecutive_window_open_equality}) is also
-complete: \path{horizontalConsecutiveWindow_extend_eq} writes each
-single-window deformed state as the union deformed state of the
-corner-extended insert $C_j \sqcup T_{W_{j+1} \setminus W_j}$ and applies the
-consecutive-window engine; its vertical counterpart supplies the same step
-for the descending arm of the staircase.
-
-The geometry of the chaining and corner-stripping layer is in place. The
-staircase patch $P$, its two end windows, the corner block, and the
-completed corner rectangle are in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/Chain.lean}, with: the disjointness of the two
-end windows at $2L \le n$; the injectivity of each end window and of the
-completed corner rectangle (each an $L \times K$ cyclic window); the patch
-decomposition $P = S \sqcup \text{corner}$ at the no-wraparound bounds
-$2L \le n$, $2K \le m$; and its corollary $P \setminus S = \text{corner}$,
-the single block Step~3 completes and inverts. The decomposition reduces every
-shifted cyclic distance to the base distance from the patch corner through the
-shift arithmetic \path{zmod_val_sub_shift}.
-
-The tensor content of the chaining and stripping is in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/WindowExtension.lean}. The contraction-extension
-\path{deformedRegionState_extend} writes a sub-region deformed state, read
-as a function of the full physical configuration, as the deformed state of
-a superset $S \supseteq R$ with the window's insert extended by the genuine
-block on the added vertices $S \setminus R$. It is built from the disjoint
-factorization of the complement weight $T_{\mathrm{univ} \setminus R}$ over
-$\mathrm{univ} \setminus R = (S \setminus R) \sqcup
-    (\mathrm{univ} \setminus S)$: with the geometry $\mathrm{red} = R$,
-$\mathrm{blue} = S \setminus R$,
-$\mathrm{complement} = \mathrm{univ} \setminus S$, the landed
-\path{ThreeBlockGeometry.regionInteriorBondProd_smul_regionBlockedWeight_complPhysical}
-splits $T_{\mathrm{univ} \setminus R}$ into the blue-coupling combination of
-the $T_{\mathrm{univ} \setminus S}$ weights, the sum over the
-$\partial(\mathrm{univ} \setminus S)$ boundary configurations being exactly
-the boundary-configuration split. The corner-extended insert
-\path{extendInsert} contracts the window insert against the blue coupling
-\path{ThreeBlockGeometry.threeBlockBlueCoeff}, scaled by the inverse of the
-$\mathrm{univ} \setminus S$ interior-bond multiplicity the factorization
-introduces (a nonzero scalar at positive bond dimensions, which cancels).
-The deformed state is read region-independently through \path{assembleRegion}$\sigma$,
-so the extension equalities chain by transitivity. The corner extension thus
-needs no standalone $\partial R \to \partial S$ boundary-configuration
-equivalence; the three-block blue coupling supplies the split already
-packaged.
-
-With \path{deformedRegionState_extend}, the formal version of
-(\ref{eq:peps_normal_ft_2d_overlap_consecutive_window_open_equality}),
-\path{horizontalConsecutiveWindow_extend_eq}, writes each single-window state
-as the union state of its corner-extended insert and passes the equality to
-the consecutive-window engine, leaving an open-boundary equality of inserts
-on each consecutive-window union. The patch chaining
-\path{horizontalStaircase_patch_extend_eq} extends the two end windows'
-states to the patch and chains them at the \emph{closed-torus} level, giving
-an equality of the two patch assembled states. The faithful Step~3 stripping
-\path{staircasePair_insert_eq_open} instead chains the patch at the
-open-boundary level and cancels the shared injective completed corner $Q$,
-leaving the open-boundary equality on the end pair $S$ with no
-$\mathrm{univ} \setminus S$ hypothesis (the open-boundary route below).
-
-The route to that stripping is the open-boundary chaining, not a complement
-assembly. A closed-torus stripping would take the blocked-tensor injectivity
-of $\mathrm{univ} \setminus S$ (the torus complement of the staircase end
-pair) as an explicit hypothesis. As Step~3 records, for $L\geq2$ at
-width $2L+1$, the sliding-window union argument does not supply that
-hypothesis: the complement has a one-column band at the shared row,
-which cannot contain an $L\times K$ translate. This is a geometric
-limitation of that argument, not a noninjectivity assertion. Completing
-the corner does not repair this particular covering argument: enlarging the compared region from $S$ to the patch (or to the
-patch with the corner completed) leaves the closed-torus state unchanged, so
-inverting the closed state on any superset $P' \supseteq S$ reduces to
-inverting $\mathrm{univ} \setminus S$ rather than the added block $P'
-    \setminus S$. This collapse is recorded as
-\path{deformedRegionStateAssembled_extendInsert_eq} and its inversion form
-\path{deformedRegionStateAssembled_extendInsert_eq_of_subComplementInjective}
-in \path{TNLean/PEPS/FundamentalTheorem/Torus/Window/WindowExtension.lean}: the superset closed-state route
-consumes $\mathrm{univ} \setminus S$ injectivity and never the completed
-corner's. The shared-corner cancellation of Step~3 is an open-boundary
-operation, cancelling the injective completed rectangle
-\path{horizontalStaircaseCompletedCorner} from an equality of inserts on the
-completed region as tensors. This route is now implemented by
-\path{staircasePair_insert_eq_open}: it chains the consecutive-window
-open-boundary equalities across the patch by contraction and transitivity,
-then cancels the completed corner locally by its injectivity alone. It never
-collapses the comparison to the patch closed state or assumes injectivity of
-$\mathrm{univ} \setminus S$.
-
-The open-boundary route factors into two engines, neither of which inverts
-$\mathrm{univ} \setminus S$. They are stated here with the machinery each needs.
-
-\emph{The corner-extension composition.} For nested regions $R \subseteq S \subseteq P$ and an insert $C$ on
-$R$, open-boundary chaining uses
+Let $W$ be the left end window and $C_A(W,e,X;\sigma,\tau)$ the coefficient of $A$
+with $X$ inserted on $e$. Closing the extraction against the complement gives
 \begin{align}
-    &\text{\path{extendInsert}} (S \subseteq P)\,
-    \bigl(\text{\path{extendInsert}} (R \subseteq S)\, C\bigr)
-    \notag\\
-    &\qquad = \text{\path{extendInsert}} (R \subseteq P)\, C.
-    \label{eq:peps_normal_ft_2d_overlap_corner_extension_transitivity}
+    P_B(W)\,C_A(W,e,X;\sigma,\tau)
+     & =P_A(W)\,C_B(W,e,F_{AB}(X);\sigma,\tau),
+    &
+    P_A(W)
+     & =\prod_{g\notin\partial W}D_A(g).
+    \label{eq:peps_normal_ft_2d_overlap_normalized_coefficients}
 \end{align}
-This is an equality of inserts on $P$.
-Each instance of
-(\ref{eq:peps_normal_ft_2d_overlap_consecutive_window_open_equality}) lives
-on the union $U_j$;
-extending both sides through $\text{\path{extendInsert}}(U_j \subseteq P)$ and
-collapsing the composition by
-(\ref{eq:peps_normal_ft_2d_overlap_corner_extension_transitivity}) chains the equalities into one
-patch-level insert equality. Equation
-(\ref{eq:peps_normal_ft_2d_overlap_corner_extension_transitivity}) is
-\emph{not} reducible to the
-assembled-state collapse \path{deformedRegionState_extend}: both sides have the
-same assembled state on $P$, but equal assembled states determine equal inserts
-only when $\mathrm{univ} \setminus P$ is injective; the window-union
-argument does not supply that hypothesis in the displayed minimal-size
-example. Stripping the inverse non-boundary-bond multiplicities (the lemma
-\path{extendInsert_const_smul} commutes the rescaling through), the identity
-(\ref{eq:peps_normal_ft_2d_overlap_corner_extension_transitivity}) reduces to
-the \emph{bare} composition law
-\begin{align}
-    &\text{\path{bareExtendInsert}} (S \subseteq P)\,
-    \bigl(\text{\path{bareExtendInsert}} (R \subseteq S)\, C\bigr)
-    \notag\\
-    &\qquad = \mathrm{ribp}(\mathrm{univ} \setminus S)\cdot
-    \text{\path{bareExtendInsert}} (R \subseteq P)\, C.
-    \label{eq:peps_normal_ft_2d_overlap_bare_corner_extension_composition}
-\end{align}
-Equation~(\ref{eq:peps_normal_ft_2d_overlap_bare_corner_extension_composition})
-is the blue-coupling composition of \path{ThreeBlockGeometry.threeBlockBlueCoeff}
-across the two nested geometries, glued along the $\mathrm{univ} \setminus S$
-cut. The product $\prod_{P \setminus R}$ splits as $\prod_{S \setminus R}
-    \cdot \prod_{P \setminus S}$, and the intermediate sum over
-$\partial S$ glues the two global-configuration constrained sums along their
-agreeing $\mathrm{univ} \setminus S$ boundary, with fiber multiplicity
-$\mathrm{ribp}(\mathrm{univ} \setminus S)$. This is a four-block ($R$,
-$S \setminus R$, $P \setminus S$, $\mathrm{univ} \setminus P$) merge-and-count,
-beyond the existing three-block fiber tooling of
-\path{TNLean/PEPS/Injectivity/Region/DisjointUnionSetup.lean}. It is landed in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/CornerExtensionTransitivity.lean}: the merge-and-count is the two-sub-block
-collapse \path{mergeCollapse2} over $\mathrm{univ} \setminus S$, with the two host
-labels carried through by the boundary-edge embeddings
-\path{regionBoundaryLabel_regionMerge_compl_of_subset} (the $\mathrm{univ}\setminus R$
-host) and \path{regionBoundaryLabel_regionMerge_of_subset_left} (the
-$\mathrm{univ}\setminus P$ host) and the product split \path{regionProd_split}; the
-blue-coupling composition is \path{threeBlockBlueCoeff_comp}, the bare law
-\path{bareExtendInsert_trans}, and the transitivity \path{extendInsert_trans}.
+The isomorphism $F_{AB}$ gives $D_A(e)=D_B(e)$ for the horizontal reference edge,
+exchanging the coordinates gives the vertical one, and translation invariance gives
+all edges (\leanid{TNLean.PEPS.bondDim_eq_of_normalArcWindows_sameState}). Hence
+$P_A(W)=P_B(W)>0$ cancels in
+(\ref{eq:peps_normal_ft_2d_overlap_normalized_coefficients})
+(\leanid{TNLean.PEPS.staircaseCrossTensorVirtualOperation_coeff}).
 
-\emph{The shared-corner cancellation.} With the patch equality
-\begin{align*}
-    &\text{\path{extendInsert}} (W_0 \subseteq P)\, C_0\\
-    &\qquad = \text{\path{extendInsert}} (W_{L+K-1} \subseteq P)\, C_{L+K-1}
-\end{align*}
-in hand, the corner cancellation is the injectivity of
-$\text{\path{extendInsert}} (S \subseteq R)$ on inserts on $S$, where $R = S \sqcup Q$
-and $Q = \text{\path{horizontalStaircaseCompletedCorner}}$ is the injective completed
-rectangle: extending the patch equality to $R$ (one more transitivity step
-through $P \subseteq R$, since $R = P \sqcup \text{added row}$) and cancelling
-the shared $Q$-block gives the end-pair equality. The cancellation needs
-\emph{only} $Q$ injective, never $\mathrm{univ} \setminus S$. For the nested
-geometry $\mathrm{red} = S$, $\mathrm{blue} = R \setminus S = Q$,
-$\mathrm{complement} = \mathrm{univ} \setminus R$, the corner-extended insert
-contracts the $S$-insert against \path{ThreeBlockGeometry.threeBlockBlueCoeff};
-its $\sigma_{\mathrm{blue}}$-dependence is a combination of the $Q$ blocked
-weights, so $Q$ injectivity (the chosen left inverse
-\path{regionBlockedTensorMap_injective_of_injective} of the $Q$ block) reads off
-the coupling rows, and the host-boundary decomposition $\partial(\mathrm{univ}
-    \setminus S) \hookrightarrow \partial Q \times \partial(\mathrm{univ}\setminus R)$
-extracts the $S$-insert coefficients. This is the dual of the blue-strip
-inversion \path{ThreeBlockGeometry.complCoeff_combination_eq_zero}: that lemma
-pushes a host annihilation through the blue block to a complement-coupling
-annihilation using $\mathrm{blue}$ injectivity; the cancellation here inverts in
-the host index using $Q$ injectivity alone, the weaker hypothesis the union
-lemma's two-step does not isolate.
+By Skolem--Noether $F_{AB}$ is conjugation by an invertible matrix. As in Theorem~3
+of Ref.~\cite{Molnar2018NormalPEPS}, translations carry the horizontal and vertical
+reference matrices to a covariant family of edge gauges
+(\leanid{TNLean.PEPS.exists_torusCovariantAbsorbedGaugeFamily_of_edgeReferenceWitnesses}).
+The scalar at a vertex is obtained by comparing the $(L+1)\times(K+1)$ rectangle
+with the same rectangle without one corner; both regions and both complements are
+unions of $L\times K$ windows. One global contraction gives $\lambda^{nm}=1$.
 
-The shared-corner cancellation is formalized in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/CornerExtensionAdditivity.lean}. Since the corner extension is linear
-in its insert, the injectivity of $\text{\path{extendInsert}}(S\subseteq R)$ reduces
-to its kernel: the only insert on $S$ whose corner extension on $R$ vanishes is
-the zero insert. The linearity lemmas \path{extendInsert_add},
-\path{extendInsert_sub}, and \path{extendInsert_const_smul} supply this
-reduction as \path{extendInsert_injective_of_kernel_trivial}. The physical
-assembly of $R=S\sqcup Q$ is carried by \path{assembleSubRegion}$\sigma$ and its two
-restriction identities
-\path{restrictSubRegion}$\sigma$\path{_assembleSubRegion}$\sigma$ and
-\path{restrictSubRegion}$\sigma$\path{_sdiff_assembleSubRegion}$\sigma$; these say that the $S$-
-and $Q$-legs of a physical configuration on $R$ can be fixed independently.
-The host-boundary extraction is
-\path{ThreeBlockGeometry.regionBoundaryLabel_host_eq_hostLabelFrom}, which
-identifies the host residual from the $Q$ and $\mathrm{univ}\setminus R$
-residuals.
+\section{Why the rows are not treated as sites}
 
-Together with the $Q$-weight span
-\path{ThreeBlockGeometry.crossingBondProd_smul_threeBlockBlueCoeff_eq}, these
-ingredients prove \path{extendInsert_kernel_trivial_of_addedInjective}: a
-kernel vector is read through the $S\sqcup Q$ assembly, the
-host-residual-weighted blue coupling vanishes for every $Q$-leg and complement
-boundary, the blue block is stripped using $Q$ injectivity, and the
-$S$-insert coefficients are recovered by host-label surjectivity at positive
-bond dimensions. The cancellation theorem
-\path{extendInsert_cancel_addedInjective} then cancels the injective added
-block from an equality of corner extensions, using only that block's
-injectivity and never the injectivity of $\mathrm{univ}\setminus S$. Its
-staircase specialization \path{staircasePair_cancel} completes the end pair to
-$S\sqcup Q$ with $Q$ the completed corner and cancels $Q$ from an
-open-boundary equality of the two end-window inserts on the completed region.
-
-The required open-boundary patch equality is formalized in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/StaircaseChaining.lean}. The descending-arm comparison
-\path{verticalConsecutiveWindow_extend_eq} is the transpose of the horizontal
-comparison \path{horizontalConsecutiveWindow_extend_eq}: both give
-open-boundary equalities of corner-extended inserts on a consecutive-window
-union. The per-step theorem \path{staircaseStep_patch_extend_eq} lifts such a
-consecutive-window equality from the union $U_j$ to the full patch $P$ by
-extending both sides through $\text{\path{extendInsert}}(U_j\subseteq P)$ and using
-\path{extendInsert_trans} along $W_j\subseteq U_j\subseteq P$. The chained
-equality \path{staircasePatch_insert_eq} advances by induction from $W_0$ to
-$W_{L+K-1}$; the intermediate windows disappear because their deformed states
-are all equal to the common state.
-
-Finally, \path{staircasePair_insert_eq_open} extends the patch equality through
-the completed union $S\sqcup Q$, collapses the nested extensions by
-\path{extendInsert_trans}, and applies \path{staircasePair_cancel}. The output
-is the open-boundary equality on the end pair $S$. Its hypotheses are the
-one-orientation window injectivity, the union closure, positive bonds,
-$0<L$, $0<K$, $2L+1\le\mathrm{width}$, $2K+1\le\mathrm{height}$, and
-the all-windows-agree input. No injectivity of $\mathrm{univ}\setminus S$ is
-used. The obstruction that led to the Step~3 gap is therefore eliminated.
-
-\section{The single-bond extraction and the host-injectivity scope of the
-  back half}
-
-This section records two findings that follow the landing of the open-boundary
-end-pair equality \path{staircasePair_insert_eq_open} and the single-crossing
-geometry of Step~4: the geometric peeling of the end-pair equality onto the
-single bond $e$, and a precise scope verdict on what host injectivity the
-back-half of Theorem~3 (Step~5) actually needs.
-
-\subsection{The boundary of the end pair is the windows' external legs}
-
-Step~3 now delivers the open-boundary equality on the end pair $S = W_0 \sqcup
-    W_{L+K-1}$ without inverting $\mathrm{univ}\setminus S$: the corner-extension
-composition
-(\ref{eq:peps_normal_ft_2d_overlap_corner_extension_transitivity}) and the
-shared-corner cancellation
-\path{staircasePair_cancel} are landed, and the end-pair equality
-\begin{align}
-    &\text{\path{extendInsert}}(W_0\subseteq S)\,C_0
-    \notag\\
-    &\qquad = \text{\path{extendInsert}}(W_{L+K-1}\subseteq S)\,C_{L+K-1}.
-    \label{eq:peps_normal_ft_2d_overlap_formal_end_pair_insert_equality}
-\end{align}
-is \path{staircasePair_insert_eq_open}, as an equality of inserts on $S$. Equation
-(\ref{eq:peps_normal_ft_2d_overlap_formal_end_pair_insert_equality}) has no
-$\mathrm{univ}\setminus S$
-hypothesis. The single-crossing geometry of Step~4 shows $e$ is the only lattice
-edge joining the two end windows, hence the only interior bond of $S$.
-
-The geometric peeling of
-(\ref{eq:peps_normal_ft_2d_overlap_formal_end_pair_insert_equality}) onto the
-bond $e$ rests on the complete
-characterization of the boundary $\partial S$. The landed direction
-(\path{isRegionBoundaryEdge_endPair_of_leftWindow} and its right-window
-counterpart) shows a boundary edge $f\neq e$ of one window is a boundary edge of
-$S$. The converse, supplying the partition, is
-\path{isRegionBoundaryEdge_window_of_endPair}: a boundary edge of $S$ is a
-boundary edge of one of the two windows, read off the in-region endpoint, whose
-out-of-region endpoint lies outside that window since it lies outside all of $S$.
-Combined with $e$'s interiority, this gives
-\path{isRegionBoundaryEdge_endPair_iff}: $f$ is a boundary edge of $S$ iff it
-is a boundary edge of one window and $f\neq e$; and
-\path{isRegionBoundaryEdge_endPair_exactlyOne_window}: each boundary edge of
-$S$ lies on \emph{exactly} one window, since the only edge on both windows is $e$
-(\path{eq_referenceEdge_of_isRegionBoundaryEdge_both_endWindows}), which is
-not a boundary edge of $S$. So $\partial S$ is the disjoint union of the two
-windows' external legs, with $e$ the single interior bond summed over in the
-end-pair contraction. This is the geometric content the bond-$e$ coefficient
-identity reads: the open legs of $S$ split into the left-window external legs and
-the right-window external legs, and the matrix on $e$ is the only datum the two
-windows share. These facts are in \path{TNLean/PEPS/FundamentalTheorem/Torus/Window/EndPairBoundary.lean}.
-
-The finite-dimensional ``compare the two ends'' argument of Lemma~5 and the
-torus boundary reindexing needed to apply it are now landed.  The theorem
-\path{existsUnique_virtualOperation_of_endPair} starts from the exact
-operator-Schmidt identity
-\begin{align}
-    \sum_\mu C_{1,\mu}\otimes A_{2,\mu}
-     & = \sum_\nu A_{1,\nu}\otimes C_{2,\nu}
-\end{align}
-and, assuming only linear independence of the two genuine families $A_1$ and
-$A_2$, produces the unique matrix $X$ for which
-$C_{1,\nu}=\sum_\mu A_{1,\mu}X_{\mu\nu}$ and
-$C_{2,\mu}=\sum_\nu X_{\mu\nu}A_{2,\nu}$.  No injectivity of the modified
-families $C_1,C_2$ is used.  Thus the algebraic inversion step in
-\cite[Lemma~5]{Molnar2018NormalPEPS} no longer requires a separate PEPS
-argument.  The three boundary-configuration equivalences above provide the
-exact reindexing for the open legs.  The normalized coefficient factorization
-is now also landed.  On each end, incompatible external labels make
-\path{ThreeBlockGeometry.threeBlockBlueCoeff} vanish; on the compatible fibre,
-its normalized value is the genuine opposite-window blocked tensor at the same
-reference-edge coordinate and the opposite external configuration.  This gives
-the two explicit single-bond formulas for \path{extendInsert}.  Translation
-invariance identifies their external crossing-bond products, so equality in
-(\ref{eq:peps_normal_ft_2d_overlap_formal_end_pair_insert_equality}) cancels to
-the operator-Schmidt identity above.  The theorem
-\path{existsUnique_virtualOperation_of_horizontalStaircaseEndPair} consequently
-extracts the unique highlighted-edge matrix $X$ assuming injectivity only of
-the two genuine end windows.  No injectivity of a modified insert, a single
-vertex, the end pair, or its complement enters this step.
-The boundary-label and normalized-coupling arguments are in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/EndWindowCoupling.lean}; the single-bond
-contraction and unique-operation extraction are in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/EndOperation.lean}.
-
-The Step~4 end relations, their direct composition laws, and the resulting
-cross-tensor algebra isomorphism are complete. The exact normalized
-coefficient identities are also proved. All-edge bond-dimension equality
-removes the non-boundary-bond multiplicities, and the back-half argument
-gives the local gauge relation and its volume-one scalar.
-
-\subsection{The back-half geometry supports a window witness region}
-
-The torus back-half argument of Theorem~3 consumes host injectivity in exactly
-two places, and at the corollary's minimal size $(2L+1)\times(2K+1)$ both are
-supplied by one-orientation $L\times K$ window translates --- the obstruction of
-Step~3 (that window unions do not cover $\mathrm{univ}\setminus S$
-for $L\geq2$ at the displayed minimal width) does not propagate to either.
-
-\emph{The witness region.} The per-edge interface
-\path{EdgeCoeffIdentityWitness} bundles a region whose boundary contains $e$,
-the second tensor's region and host blocked-tensor injectivity, and the
-conjugation coefficient identities on $e$. Its host field
-$\text{\path{hCB}}:\text{\path{RegionBlockedTensorInjective}}\,B\,(\mathrm{univ}\setminus
-    \text{\path{region}})$ is host injectivity of the \emph{witness} region, not of $S$. The
-rectangle route takes \path{region} to be the reference rectangle's red block,
-host injective only at the three-block sizes ($\geq 7$, or the seam-touching
-$+5=\mathrm{width}$ special case). At the window route, \path{region} may be a
-single end window $W$: $e$ is a boundary edge of each end window
-(\path{isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge} and
-its right counterpart), $W$ is region injective
-(\path{horizontalStaircaseLeftWindow_injective}), and crucially its host
-$\mathrm{univ}\setminus W$ \emph{is} injective at $(2L+1)\times(2K+1)$ --- this is
-the landed \path{regionBlockedTensorInjective_windowComplement}, whose
-complement decomposition (a full-height band of $\mathrm{width}-L\geq L+1$ columns
-and an $L$-column band of $\mathrm{height}-K\geq K+1$ rows, each an $L\times K$
-window union) needs exactly $2L+1\leq\mathrm{width}$, $2K+1\leq\mathrm{height}$.
-So a single window is a valid \path{EdgeCoeffIdentityWitness} region with host
-injectivity available at the minimal size, once the peeling of \S5.1 produces the
-bond-$e$ coefficient identity $\text{\path{regionInsertedCoeff}}\,A\,W\,\langle
-    e\rangle\,M = \text{\path{regionInsertedCoeff}}\,B\,W\,\langle e\rangle\,(Z\,M\,Z^{-1})$
-with $W$ in place of the rectangle red block.
-
-\emph{The comparison regions.} The scalar extraction
-\path{lambda_pow_card_torus_eq_one} takes a single comparison region $R$
-with $R$ and $\mathrm{univ}\setminus R$ injective; the per-vertex relation
-\path{component_eq_gaugeVertex_of_cornerProportional} compares $R$ against
-$\text{\path{insert}}\,v\,R$, needing both regions' hosts injective. The formalized $R$
-is \path{cornerRegion} (the $3\times3$ square minus its corner) and
-$\text{\path{insert}}\,v\,R = \text{\path{cornerSquare}}$ (the $3\times3$ square), at offset
-$(2,2)$ with hardcoded $7\leq\mathrm{width}$, $7\leq\mathrm{height}$; their host
-decompositions (\path{compl_cornerRegion_injective},
-\path{compl_cornerSquare_injective}) use both rectangle orientations
-(\path{rect23}, \path{rect32}, \path{wideRectangle}, \path{shortRectangle})
-and width-$2$/width-$(\mathrm{width}-5)$ bands tied to the $3\times3$ shape. These
-are the $L=K=2$ instance of the source's $(L+1)\times(K+1)$ comparison pair. The
-one-orientation replacement, as Step~5 of this note prescribes, is the
-$(L+1)\times(K+1)$ cyclic rectangle minus one corner vertex against the full
-$(L+1)\times(K+1)$ rectangle. Both are region injective with one orientation by
-\path{arcRectangle_injective} (a cyclic rectangle of width $\geq L$, height
-$\geq K$ is the union of the $L\times K$ windows sliding over it). Both hosts
-decompose at the minimal size: by \path{compl_torusArcRectangle} the complement
-of a $(L+1)\times(K+1)$ cyclic rectangle is a full-height band of
-$\mathrm{width}-(L+1)\geq L$ columns and an $(L+1)$-column band of
-$\mathrm{height}-(K+1)\geq K$ rows, each injective by
-\path{arcRectangle_injective}; the band widths reach exactly $L$ and the
-heights exactly $K$ at $2L+1$, $2K+1$, which is why the corollary needs no larger
-size. The minus-corner region differs by one vertex and decomposes the same way
-with one extra corner rectangle, the transpose of the formalized
-\path{cornerRegion} band decomposition.
-
-\emph{Verdict.} The back-half geometry transfers to the corollary's minimal size with the
-window as witness region and the $(L+1)\times(K+1)$-shaped comparison pair, both
-host-decomposable into one-orientation $L\times K$ window translates at $2L+1$,
-$2K+1$. Every region inverted in the back half has the required host
-injectivity. The covering limitation for $\mathrm{univ}\setminus S$ in
-Step~3 is avoided by the shared-corner argument, which needs no
-injectivity hypothesis for that complement and works for every $L,K>0$. The
-back-half assembly is now proved for $L,K>0$: the unscaled coefficient
-identity gives each directional window witness, translation gives the
-covariant family, and the punctured comparison rectangle gives the common
-site scalar. The comparison pair uses
-\path{arcRectangle_injective} and
-\path{compl_torusArcRectangle}. A host-free variant of the back-half engines is \emph{not}
-needed.
-
-\subsection{The bond-insertion bridge and the single-bond peeling are landed}
-
-The peeling of \S5.1 onto the single bond $e$ rests on a bridge between the two
-vocabularies the back half mixes: the \emph{deformed-window} inserts the
-overlapping-window staircase produces, and the \emph{region-inserted coefficient}
-\path{regionInsertedCoeff} the per-edge gauge of Step~5 reads.  These were two
-parallel developments with no connecting lemma.  The bridge is now in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/BondInsertedRegion.lean}.
-
-The bond-inserted insert $\text{\path{bondInsertedRegionInsert}}\,A\,R\,f\,M$ on a region
-$R$ is the insert whose boundary configuration $\nu$ (read by the complement
-contraction) carries the $M$-coupled combination of the genuine $R$ block over the
-boundary configurations agreeing with $\nu$ away from $f$.  Its deformed state is
-exactly the region-inserted coefficient:
-\path{deformedRegionState_bondInsertedRegionInsert} proves
-\begin{align*}
-    &\text{\path{deformedRegionState}}\,A\,R\,
-    (\text{\path{bondInsertedRegionInsert}}\,A\,R\,f\,M)\\
-    &\qquad = \text{\path{regionInsertedCoeff}}\,A\,R\,f\,M,
-\end{align*}
-the inner boundary sum of the insert reproducing the double boundary sum of the coefficient.  Composing with the
-corner-extension identity \path{deformedRegionState_extend} gives
-\path{regionInsertedCoeff_eq_extendInsert_bondInserted}: the coefficient on $R$,
-read off a global configuration, equals the assembled deformed state on a superset
-$S$ of the corner-extended bond-inserted insert.  With $R$ an end window and $S$ the
-end pair, the genuine block of the \emph{opposite} window the bond $e$ joins to is
-carried by the corner extension --- the geometric content the
-$\mathrm{univ}\setminus W = W' \sqcup (\mathrm{univ}\setminus S)$ split of \S5.1
-describes, now realized through the landed corner extension rather than a bespoke
-contraction split.
-
-The single-bond peeling itself is
-\path{regionInsertedCoeff_endWindows_eq_of_staircase} in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/SingleBondPeeling.lean}.  Feeding the end-pair equality
-\path{staircasePair_insert_eq_open} the bond-inserted inserts on the two end
-windows (and arbitrary inserts on the intermediate windows), all sharing one deformed
-state, and bridging both sides through
-\path{regionInsertedCoeff_eq_extendInsert_bondInserted}, peels the equality onto
-$e$: the two end windows' region-inserted coefficients with $M$ and $M'$ on $e$ agree,
-read off any global configuration.  The reference edge is a boundary edge of each end
-window by the landed single-crossing geometry
-(\path{isRegionBoundaryEdge_staircaseWindow_zero_referenceEdge} and its last-window
-counterpart), so $M$ and $M'$ live on the same bond.
-
-The window-region witness packaging of \S5.2 is
-\path{windowEdgeCoeffIdentityWitness} (and its hypotheses form
-\path{windowEdgeCoeffIdentityWitness_of_hypotheses}) in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/ConjugationCoefficient.lean}: given the bond-$e$ conjugation coefficient
-identity, every other \path{EdgeCoeffIdentityWitness} field with the left end window
-as region is discharged from the landed window geometry, the host injectivity supplied
-at the minimal size by \path{regionBlockedTensorInjective_windowComplement}.  The
-witness is the reference-edge interface the torus covariant-family machinery consumes.
-
-\medskip
-\noindent\textbf{The local coefficient identity.} Section~5.1 gives the
-bond-$e$ \emph{conjugation} coefficient identity used by the window witness:
-\begin{align*}
-    &\text{\path{regionInsertedCoeff}}\,A\,W\,\langle e\rangle\,M\\
-    &\qquad = \text{\path{regionInsertedCoeff}}\,B\,W\,\langle e\rangle\,(Z\,M\,Z^{-1}).
-\end{align*}
-The Skolem--Noether
-argument gives this identity from the proved cross-tensor insertion correspondence.
-The reusable region-level algebra of \path{RegionInsertionTransfer} derives the gauge
-$Z$ and the conjugation form of the coefficient identity from a \emph{coefficient
-    transfer} on the window: the read-off \path{exists_regionEdgeGauge_of_coeffTransfer}
-turns the two cross-tensor coefficient transfers and the forward-transfer multiplicativity
-into $Z$ and the conjugation identity (the lemma
-\path{exists_regionConjCoeffIdentity_of_coeffTransfer}), and feeding that to the
-window-region witness packaging discharges the witness's conjugation field (the lemma
-\path{exists_windowEdgeCoeffIdentityWitness_of_coeffTransfer}).  These are in
-\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/ConjugationCoefficient.lean}.  All region-level algebra --- additivity,
-homogeneity, identity preservation, the two-sided inverse, the Skolem--Noether read-off
---- is unconditional on the window and host injectivity, both available at the minimal
-size, so the window witness assembles from the coefficient transfer alone, with no
-conjugation field assumed.
-
-The staircase \emph{coefficient transfer} on the window is now proved: for each inserted matrix $M$ on
-$A$'s edge $e$ a matching matrix $N$ on $B$ with equal window coefficient
-(\path{htransferAB}), and its reverse (\path{htransferBA}).
-The canonical forward matrix assignment is already multiplicative by
-\leanid{TNLean.PEPS.staircaseCrossTensorVirtualOperation\_mul}, so this theorem
-supplies \path{hmul} after
-\leanid{TNLean.PEPS.coeffTransferMap\_eq\_staircaseCrossTensorVirtualOperation}
-identifies any chosen coefficient transfer with the canonical assignment.  The same-tensor family that feeds the
-single-bond peeling is now complete.  The first window carries the boundary insert of
-$M^{\mathsf T}$, the windows $W_1,\ldots,W_{L-1}$ carry the interior-bond insert of $M$,
-and the remaining windows carry the boundary insert of $M$.  Their common state is the
-closed torus state with $M$ inserted on the same edge $e$, with the common
-non-boundary-bond factor supplied by translation invariance.  The construction and its
-end-window identity are
-\path{staircaseVirtualOperationInsert} and
-\path{regionInsertedCoeff_endWindows_eq_staircaseVirtualOperation}.
-The partial-state contraction identity now transfers the same physical
-operators to the genuine $B$-blocks: the resulting inserts have one common
-$B$-state by
-\path{deformedRegionStateAssembled_staircasePhysicalOp_sameState}.
-This statement uses neither an identification of the two virtual boundary
-spaces nor a multiplicativity hypothesis.
-
-The pointwise cross-tensor matrix extraction is now
-\path{existsUnique_crossTensorVirtualOperation_of_staircasePhysicalOp_sameState}.
-It feeds the common family through
-\path{staircasePair_insert_eq_open} and the genuine two-end
-injectivity argument, giving the unique $B$-matrix with the paper's $O_1$ and
-$O_3^{\mathsf T}$ orientations; swapping $A$ and $B$ gives the reverse
-pointwise extraction.  These matrices are now organized by
-\path{staircaseCrossTensorVirtualOperation}, and the end-composition
-laws prove that the forward assignment respects products. The two unscaled
-coefficient identities are also proved. The region-level recovery
-\path{regionInsertionTransfer_of_realizes} derives all three transfer fields ---
-\path{htransferAB}, \path{htransferBA}, and \path{hmul} --- from one region
-physical-to-virtual realization \path{RegionTransferRealizes} in each direction, with
-no further hypothesis. The window route instead uses the actual canonical
-realization and the raw coefficient correspondence, in place of
-the edge-middle injectivity
-($\mathrm{univ}\setminus\{u,v\}$ injective) the rectangle route uses, which fails at the
-minimal size --- the same obstruction, at the edge, that $\mathrm{univ}\setminus S$
-exhibits at the end pair.  The comparison of the canonical physical operations
-under composition is now
-\path{staircaseO1PhysicalOp_mul} and
-\path{staircaseO3PhysicalOp_mul}, in the order $O_1P_1$ on the left
-and the underlying order $P_3O_3$ for the $O_3^{\mathsf T}$ orientation on the
-right. The unscaled coefficient transfer and the back-half assembly are
-now available for $L,K>0$.
-
-\section{The multiplicativity route: compose the two end relations, not a
-  single-window span or a coarse frame}
-
-This section separates three statements that had previously been conflated:
-the unavailable single-window square-matrix span, an auxiliary coarse-frame
-theorem whose hypotheses fail at the minimal size, and the source's direct
-composition of the two end-factor relations.  The last of these is now
-formalized for the canonical cross-tensor assignment.  It supplies the product
-law needed for \path{hmul}. The proved coefficient identities and
-\leanid{TNLean.PEPS.coeffTransferMap\_eq\_staircaseCrossTensorVirtualOperation}
-identify the chosen transfer with that assignment. Neither auxiliary route
-is needed for the product law.
-
-\subsection{The single-window span does not exist, and is not the mechanism}
-
-The natural reading of \path{hmul} as a single-window fact is the question whether
-the reference-edge-restricted matrix family of the left end window $W$ --- the bond
-matrix on $e$ read off the window block at fixed external legs and physical
-configuration --- spans the full $\mathrm{Fin}(\mathrm{bondDim}\,e)$ algebra, the way
-a one-dimensional length-$L$ window product spans the full $D\times D$ algebra and
-feeds the homomorphism extraction \path{exists_insertionHom} through
-\leanid{LinearMap.ext\_on\_range}. It does not. A one-dimensional window has exactly
-two virtual legs, both of dimension $D$, so its product \emph{is} a square matrix on
-the bond and window injectivity is bond-algebra spanning directly. A two-dimensional
-$L\times K$ end window touches $e$ with \emph{one} endpoint, so its $e$-restricted
-family is a family of \emph{vectors} on $\mathrm{Fin}(\mathrm{bondDim}\,e)$, and the
-window's whole perimeter is open. Folding the perimeter into a second
-$\mathrm{Fin}(\mathrm{bondDim}\,e)$ index would require
-$\prod_{\text{external legs}}\mathrm{bondDim} = \mathrm{bondDim}\,e$, false in
-general; the full boundary-configuration family is linearly independent (window block
-injectivity), but its projection onto the $e$-leg at fixed external legs is not a
-square-matrix span. So the one-dimensional template port has no two-dimensional
-single-window analogue, and the homomorphism cannot be read from one window's block.
-
-\subsection{The coarse super-bond is an auxiliary theorem, but is unavailable
-    for the single-window red block at the minimal size}
-
-The rectangle formalization has a reusable \emph{coarse three-site} route to
-\path{hmul}: three
-blocked regions (a red block, a blue block meeting it only at $e$, and the
-complement) are assembled into a coarse tensor on a three-vertex graph, whose three
-super-sites are injective directly from the three blocked-region injectivities, with
-no single-vertex injectivity of the original tensor. The coarse tensor is
-edge-blocked three-site injective at the distinguished super-bond, so the
-single-vertex transfer-matrix multiplicativity \path{edgeTransferMatrix_mul}
-applies \emph{at the super-bond}; conjugated by the two bond models this is
-\path{regionEdgeTransfer_mul}, and through the identification of the chosen forward
-transfer with the concrete one (\path{coeffTransferMap_eq_regionEdgeTransfer}, by
-\path{regionInsertedCoeff_injective}) it is exactly \path{hmul} for the chosen
-transfer over the red block. The super-vertex injectivity stands in for the
-single-vertex spanning the vertex-injective route would use; this is why the route
-needs only blocked-region injectivity of the three regions.  This theorem is a
-valid auxiliary result, but it is not the overlapping-window composition used
-by Ref.~\cite{Molnar2018NormalPEPS}.
-
-This mechanism applies to the window route iff the left end window $W$ can play the
-coarse red block, which requires a blue block making $e$ the single red-to-blue
-crossing and a complement $\mathrm{univ}\setminus(W\cup\mathrm{blue})$ injective. The
-single-crossing requirement is met canonically: the right end window $W'$ is the only
-block joined to $W$ by exactly the reference edge $e$
-(\path{isCrossingEdge_horizontalStaircaseEndWindows}). But that forces
-$W\cup\mathrm{blue} = W\cup W' = S$, the staircase end pair, so the complement is
-$\mathrm{univ}\setminus S$. For $L\geq2$ at width $2L+1$, the
-window-union argument does not supply its injectivity: the shared row has
-only a one-column complement band. Thus that construction does not
-establish the coarse frame's \path{complement_injective} premise
-from window unions alone. This is not a proof that the complement is
-noninjective or that no coarse frame can exist. The same limitation affects
-this auxiliary argument at both the state-comparison and multiplicativity
-steps. The direct end-operation comparison below avoids that premise,
-and the shared-corner proof works for every positive pair $L,K$.
-
-\subsection{Verdict}
-
-The coarse three-site multiplicativity theorem requires injectivity of a
-third block, the complement of the red-blue pair. For the displayed
-$L=K=2$ minimal-size example, the window-union argument does not supply
-this premise for the natural end-window pair. The proof therefore uses
-the direct end-factor comparison rather than that auxiliary covering
-argument. The end-factor
-relations instead make multiplicativity a direct calculation: compose the two
-left physical operations, compose the underlying right operations in reverse
-order, and use uniqueness of $X$.  No third block or larger frame enters.
-
-The overlapping-window realization sketched in Ref.~\cite{Molnar2018NormalPEPS} keeps the same
-virtual operation $M$ on $e$ while representing it on every staircase window.
-That common-state family, including its transfer across equal closed states,
-is now built below.  The cross-tensor multiplication law is obtained from
-Lemma~5's composition of the $O_1$ and $O_3^{\mathsf T}$ end relations, not
-from a single-window span or an assumed coarse frame.
-
-\subsection{The foundation that lands}
-
-The multiplicativity is carried by the gauge assembly
-\leanid{TNLean.PEPS.exists\_regionEdgeGauge\_of\_coherentFrames}
-(\path{TNLean/PEPS/FundamentalTheorem/Normal/CoarseThreeSite/SingleEdgeTransfer.lean}): two coherent coarse blocking
-frames over the two tensors sharing the three regions, the bond dimensions, and the
-single-crossing edge make the chosen forward transfer over the red block
-multiplicative, with no single-vertex injectivity. Its \path{hmul} step is the
-identification of the chosen forward transfer with the concrete single-edge transfer,
-\leanid{TNLean.PEPS.coeffTransferMap\_eq\_regionEdgeTransfer}, followed by the concrete
-transfer's multiplication law \leanid{TNLean.PEPS.regionEdgeTransfer\_mul}; a consumer
-holding only the coefficient transfer obtains the multiplicativity from that pair in
-three rewrites. It makes the verdict auditable in Lean: the window route's
-\path{hmul} is one application of that pair with $\mathrm{red}=W$, and the unmet
-hypothesis is exactly the frame's \path{complement_injective} at
-$\mathrm{univ}\setminus S$, the documented obstruction.  The pair remains available for
-any future coherent frame, but the
-fixed-edge common-state family below does not require such a frame.
-The cross-tensor identification feeds the direct end-composition laws into
-the coefficient transfer, and the subsequent back-half assembly is now
-proved for $L,K>0$.
-
-\subsection{The same-tensor and cross-tensor common-state families are complete}
-
-The earlier analysis incorrectly claimed that the intermediate staircase windows contain
-neither endpoint of the reference edge and therefore require transport across different
-bonds.  The machine-checked endpoint classification gives the opposite conclusion:
-$W_1,\ldots,W_{L-1}$ contain both endpoints of $e$, while
-$W_L,\ldots,W_{L+K-1}$ contain its ordered left endpoint. Every window in
-the family of Ref.~\cite{Molnar2018NormalPEPS} therefore contains at least
-one endpoint of the same distinguished edge $e$.
-
-The canonical family is
-\leanid{TNLean.PEPS.staircaseVirtualOperationInsert}
-(\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/VirtualOperationFamily.lean}).  It uses the boundary insert
-of $M^{\mathsf T}$ on $W_0$, the interior-bond insert of $M$ on
-$W_1,\ldots,W_{L-1}$, and the boundary insert of $M$ on the remaining windows.  The
-interior construction
-\leanid{TNLean.PEPS.interiorBondInsertedRegionInsert}
-(\path{TNLean/PEPS/FundamentalTheorem/Torus/Window/VirtualOperationFamily.lean}) starts from the ordered left
-endpoint and adjoins the genuine tensors of the window by corner extension.  This formalizes the virtual insert asserted at
-\path{Papers/1804.04964/paper_normal.tex:2320--2321} of
-Ref.~\cite{Molnar2018NormalPEPS} and uses the same adjoining contraction as
-the end-region comparison at
-\path{Papers/1804.04964/paper_normal.tex:2415--2444} of that reference.  The physical operator itself is
-\leanid{TNLean.PEPS.staircaseVirtualOperationPhysicalOp}: it is the prescribed insert
-linear combination composed with a left inverse of the injective window block.  The theorem
-\leanid{TNLean.PEPS.staircaseVirtualOperationPhysicalOp\_realizes} proves the open-boundary statement of
-Ref.~\cite{Molnar2018NormalPEPS}
-$O_j(M)T_{B,W_j}(\mu)=C_j(M)(\mu)$ for every~$\mu$, before complementary contraction.
-The insert's assembled state is the window's non-boundary bond product times
-$\mathrm{edgeInsertedCoeff}(e,M)$.  Translation
-invariance makes that product uniform over the staircase, proving one common deformed
-state for all $L+K$ inserts.
-
-For tensors $A$ and $B$ with the same closed state, the identity
-\leanid{TNLean.PEPS.deformedRegionState_regionInsertOfPhysicalOp\_sameState}
-compares the closed action of one physical operator on their genuine region
-blocks after cross-multiplication by the two non-boundary-bond products.  Applied
-to $O_j^A(M)$, the translation-invariant products are independent of $j$ and
-the positive $A$-factor cancels.  Thus
-\leanid{TNLean.PEPS.deformedRegionStateAssembled_staircasePhysicalOp\_sameState}
-proves that these same physical operators applied to the $B$-blocks also have
-one common state.  No virtual-boundary identification or product law is used.
-
-Consequently
-\leanid{TNLean.PEPS.regionInsertedCoeff\_endWindows\_eq\_staircaseVirtualOperation}
-supplies the source-faithful single-tensor identity between the first-window insertion of
-$M^{\mathsf T}$ and the last-window insertion of $M$.  This end-window
-coefficient identity follows directly from the two region-to-edge identities
-and translation invariance; it needs neither complement inversion nor a
-peeling hypothesis.  Together with the partial-state argument above, this
-closes both common-state-family residuals.  The subsequent end-pair comparison
-now extracts the unique cross-tensor matrix pointwise in
-\leanid{TNLean.PEPS.existsUnique_crossTensorVirtualOperation_of_staircasePhysicalOp\_sameState}.
-The canonical forward assignment is now an algebra isomorphism, with
-inverse given by exchanging the tensors. The exact coefficient identities
-with non-boundary-bond multiplicities are proved in both directions.
-All-edge dimension equality removes these multiplicities; the back-half
-assembly is proved for $L,K>0$.
-
-\section{Normality and discarded stronger routes}
-
-Ref.~\cite{Molnar2018NormalPEPS} calls a PEPS normal when blocking
-suitable regions produces an injective tensor.\footnote{\path{Papers/1804.04964/paper_normal.tex:1318}.}
-In the corollary under consideration, every $L\times K$ rectangle is assumed
-injective, so those rectangles themselves witness normality.  No
-single-vertex injectivity is asserted.  This distinction is essential:
-single-vertex injectivity is strictly stronger than injectivity after
-blocking, and therefore cannot be inserted into a formal statement of the
-corollary.
-
-The formal window hypothesis has exactly this content: every cyclic
-$L\times K$ window is injective as a map from its virtual boundary space to
-its physical space.\footnote{Formal declarations:
-    \leanid{TNLean.PEPS.NormalTorusArcWindowInjectivityHypotheses} and
-    \leanid{TNLean.PEPS.RegionBlockedTensorInjective}.}  It neither assumes
-single-vertex injectivity nor omits a further normality condition from the
-source.
-
-Two stronger mechanisms available elsewhere in the development are therefore
-only conditional alternatives.  The first reads a bond operation from a
-single vertex and requires single-vertex injectivity.  The second proves
-multiplicativity from a coherent three-region blocking frame.\footnote{Formal
-    declaration:
-    \leanid{TNLean.PEPS.exists\_regionEdgeGauge\_of\_coherentFrames}.}  Neither
-hypothesis occurs in the corollary, and neither is needed for the forward
-fixed-edge family proved above.
-
-\subsection{Why the different-bond auxiliary route is irrelevant}
-
-Ref.~\cite{Molnar2018NormalPEPS} keeps one highlighted edge $e$ fixed.  The first staircase window
-contains its ordered right endpoint, the next $L-1$ windows contain both
-endpoints, and the remaining windows contain its ordered left endpoint.
-Consequently, the same matrix $X$ can be represented on every window; there
-is no step in which an operation must be transported from one boundary bond
-to a different boundary bond of the same window.
-
-Such a transport would in any case require information not contained in
-window injectivity.  A two-dimensional window is injective with respect to
-its whole multi-bond perimeter.  After all other boundary legs are fixed, its
-restriction to two selected bonds need not span a square matrix algebra.  The
-one-dimensional overlapping-window argument has no such difficulty because
-a chain window has exactly two virtual boundary legs, so its blocked tensors
-are already square matrices on the bond.
-
-The natural three-region substitute also lies outside the source route.
-For $L,K\geq2$, the diagonally offset single-crossing pair is not a cyclic
-rectangle. At width $2L+1$, its shared-row complement band has only one
-column, so the window-union argument does not supply injectivity of the
-third region of a coherent frame. This is a limitation of that auxiliary
-argument, not a noninjectivity conclusion or a restriction on the source
-theorem.\footnote{Formal geometry:
-    \leanid{TNLean.PEPS.horizontalStaircasePair\_ne\_arcRectangle} and
-    \leanid{TNLean.PEPS.horizontalStaircasePair\_complement\_band\_lt\_window}
-    in \path{TNLean/PEPS/FundamentalTheorem/Torus/Window/SingleCrossingObstruction.lean}.}
-
-These observations rule out two auxiliary shortcuts; they do not challenge
-the paper's fixed-edge comparison.  The comparison through adjoining the
-corner regions and recovering the unique cross-tensor virtual operation is now
-landed.  The two source orientations, their canonical physical-operation laws,
-and the resulting cross-tensor algebra isomorphism are also proved. The
-normalized and unscaled coefficient comparisons are complete. The
-back-half assembly is proved for $L,K>0$, and uniqueness holds for all
-positive window lengths. The source corollary is proved in full.
+A shortcut would contract each row of the torus to one site and apply the
+one-dimensional overlapping-window theorem to rows and to columns. This gives one
+invertible matrix for each cut, acting on the product of the bond spaces that cross
+the cut, and does not give the factorization into one matrix for each edge.
+Conjugating all matrices of a contracted row by an invertible matrix that is not a
+tensor product preserves the coefficients and the injectivity of the row, so these
+data do not determine an edgewise gauge. Rows and columns cross disjoint sets of
+edges and impose no condition on each other. The staircase of windows is local to
+one edge and avoids the question; consistency between different edges comes from
+translation invariance.
 
 \bibliographystyle{alpha}
 \bibliography{references}

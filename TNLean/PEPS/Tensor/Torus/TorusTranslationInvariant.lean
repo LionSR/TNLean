@@ -28,9 +28,8 @@ every other, and likewise for vertical edges — this is the constant-bond conte
 that makes the reduction to one horizontal and one vertical matrix well-defined.  The
 transitivity is supported by the normal-form characterization
 `isHorizontalTorusEdge_eq_rightEdge` of `TNLean/PEPS/Graph/Torus/TorusLatticeGraph.lean`,
-writing each horizontal edge as the right edge of its left endpoint; the full
-orientation-class constancy is `TorusUniformBondDim` below, recorded in
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`, remaining obligation 6.
+writing each horizontal edge as the right edge of its left endpoint; the
+constancy on each orientation class is `TorusUniformBondDim` below.
 
 ## References
 

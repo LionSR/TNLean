@@ -324,36 +324,6 @@ theorem ThreeBlockGeometry.crossingBondProd_smul_threeBlockBlueCoeff_eq_regionBl
   · intro hmem
     exact absurd (Finset.mem_univ _) hmem
 
-/-- With nonzero red/complement crossing-bond product, a realized blue coupling is the inverse
-crossing multiple of the corresponding genuine blue blocked-region weight.
-
-Source: arXiv:1804.04964, the single-bond comparison at lines 2213--2252 and 2415--2444 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem ThreeBlockGeometry.threeBlockBlueCoeff_eq_inv_smul_regionBlockedWeight
-    (g : ThreeBlockGeometry V)
-    (bdry : RegionBoundaryConfig (G := G) A (Finset.univ \ g.red))
-    (bc' : RegionBoundaryConfig (G := G) A g.complement)
-    (σblue : RegionPhysicalConfig (V := V) (d := d) g.blue)
-    (q₀ : VirtualConfig A)
-    (hq0host : regionBoundaryLabel (G := G) A (Finset.univ \ g.red) q₀ = bdry)
-    (hq0compl : regionBoundaryLabel (G := G) A g.complement q₀ = bc')
-    (hcross : (g.swapBlueComplement.blueRedCrossingBondProd A : ℂ) ≠ 0) :
-    g.threeBlockBlueCoeff bdry σblue bc' =
-      (g.swapBlueComplement.blueRedCrossingBondProd A : ℂ)⁻¹ •
-        regionBlockedWeight (G := G) A g.blue
-          (regionBoundaryLabel (G := G) A g.blue q₀) σblue := by
-  calc
-    g.threeBlockBlueCoeff bdry σblue bc' =
-        (g.swapBlueComplement.blueRedCrossingBondProd A : ℂ)⁻¹ •
-          ((g.swapBlueComplement.blueRedCrossingBondProd A : ℂ) •
-            g.threeBlockBlueCoeff bdry σblue bc') :=
-      (inv_smul_smul₀ hcross _).symm
-    _ = (g.swapBlueComplement.blueRedCrossingBondProd A : ℂ)⁻¹ •
-        regionBlockedWeight (G := G) A g.blue
-          (regionBoundaryLabel (G := G) A g.blue q₀) σblue := by
-      rw [g.crossingBondProd_smul_threeBlockBlueCoeff_eq_regionBlockedWeight
-        bdry bc' σblue q₀ hq0host hq0compl]
-
 open scoped Classical in
 /-- The blue coupling vanishes when its prescribed host and complement boundary labels are
 incompatible, meaning that no global virtual configuration realizes both labels.
@@ -405,20 +375,6 @@ omit [Fintype V] [DecidableRel G.Adj] in
     restrictSubRegionσ (V := V) (d := d) hRS (assembleSubRegionσ (V := V) σR σQ) = σR := by
   funext w
   rw [restrictSubRegionσ, assembleSubRegionσ, dite_eq_left w.property]
-
-omit [Fintype V] [DecidableRel G.Adj] in
-/-- Restricting the assembled configuration to the added block `S \ R` recovers the
-added-block leg.  Stated for an arbitrary `S \ R ⊆ S` subset witness so it matches the witness
-the corner extension carries. -/
-@[simp] theorem restrictSubRegionσ_sdiff_assembleSubRegionσ {R S : Finset V}
-    (hQS : S \ R ⊆ S)
-    (σR : RegionPhysicalConfig (V := V) (d := d) R)
-    (σQ : RegionPhysicalConfig (V := V) (d := d) (S \ R)) :
-    restrictSubRegionσ (V := V) (d := d) hQS
-        (assembleSubRegionσ (V := V) σR σQ) = σQ := by
-  funext w
-  have hnotR : w.val ∉ R := (Finset.mem_sdiff.mp w.property).2
-  rw [restrictSubRegionσ, assembleSubRegionσ, dite_eq_right hnotR]
 
 /-! ### The kernel triviality of the corner extension from injectivity of the added block
 

@@ -108,9 +108,7 @@ This is the faithful quantifier shape of arXiv:1606.00608, Theorem IV.13(ii):
 for every positive chain length `L`, the coefficient
 `c^{(L)}_{\alpha,\beta,\gamma}` is the trace of the `L`-th power of the same
 diagonal matrix `χ_{\alpha,\beta,\gamma}`.  The matrix family is independent of
-`L`; only the exponent changes.  Unlike the unrestricted function-level
-predicate `HasChiTracePowerForm`, this predicate has exactly the positive-length
-quantifier used for Theorem IV.13(ii).
+`L`; only the exponent changes.
 
 Source: arXiv:1606.00608, Theorem IV.13(ii), lines 972--985, and
 Appendix C.4, lines 2015--2037 of

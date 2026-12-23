@@ -196,47 +196,8 @@ single block that must be completed and inverted to strip the patch equality dow
 the end pair.  The decomposition needs the no-wraparound bounds `2L ≤ width`,
 `2K ≤ height` so that the row and column shifts compose without crossing the seam. -/
 
-/-- The corner block is disjoint from the end pair: the corner occupies the cyclic
-rows `[b + K, b + 2K - 1)`, the left end window the rows `[b, b + K)`, and the right
-end window the columns `[a + L, a + 2L)`, all disjoint from the corner's columns
-`[a, a + L)` and rows at the size bounds.
-
-Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
-`Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
-Step 3. -/
-theorem horizontalStaircaseCorner_disjoint_endPair {L K : ℕ} (hK : 0 < K)
-    (hxw : 2 * L ≤ width) (hyh : 2 * K ≤ height) (s : TorusVertex width height) :
-    Disjoint (horizontalStaircaseEndPair s L K) (horizontalStaircaseCorner s L K) := by
-  rw [Finset.disjoint_left]
-  intro v hvS hvC
-  rw [horizontalStaircaseCorner, mem_torusArcRectangle] at hvC
-  simp only at hvC
-  obtain ⟨hvCx, hvCy⟩ := hvC
-  -- The corner's row distance shifts `s.2`'s by `K`.
-  rw [show (K : ZMod height) = ((K : ℕ) : ZMod height) by norm_cast,
-    zmod_val_sub_shift height v.2 s.2 K (by omega)] at hvCy
-  have hdy := ZMod.val_lt (v.2 - s.2)
-  rw [horizontalStaircaseEndPair, Finset.mem_union] at hvS
-  rcases hvS with hvL | hvR
-  · rw [horizontalStaircaseLeftWindow, mem_torusArcRectangle] at hvL
-    obtain ⟨_, hvLy⟩ := hvL
-    -- The left window has row distance `< K`; the corner's shifts past `K`, so the
-    -- corner row distance wraps and exceeds `K - 1`.
-    rw [ite_eq_left (by omega : (v.2 - s.2).val < K)] at hvCy
-    omega
-  · rw [horizontalStaircaseRightWindow, mem_torusArcRectangle] at hvR
-    obtain ⟨hvRx, _⟩ := hvR
-    -- The right window has column distance `≥ L`; the corner has `< L`.
-    rw [show (L : ZMod width) = ((L : ℕ) : ZMod width) by norm_cast,
-      zmod_val_sub_shift width v.1 s.1 L (by omega)] at hvRx
-    have hdx := ZMod.val_lt (v.1 - s.1)
-    rw [ite_eq_left (by omega : (v.1 - s.1).val < L)] at hvRx
-    omega
-
 /-- **The patch decomposition.** The horizontal staircase patch `P` is the union of
-the end pair `S` and the corner block: `P = S ∪ corner`.  With the disjointness
-`horizontalStaircaseCorner_disjoint_endPair` this gives `P \ S = corner`, the single
-block the corner stripping completes and inverts.  The no-wraparound bounds
+the end pair `S` and the corner block: `P = S ∪ corner`.  The no-wraparound bounds
 `2L ≤ width`, `2K ≤ height` keep every row and column shift clear of the seam.
 
 Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
@@ -299,22 +260,6 @@ theorem horizontalStaircasePatch_eq_endPair_union_corner {L K : ℕ} (hL : 0 < L
       · omega
       · left; refine ⟨by omega, ?_⟩
         rw [ite_eq_right (by omega : ¬ (v.2 - s.2).val < K - 1)]; omega
-
-/-- **The corner is the patch difference of the end pair.** `P \ S = corner`: the
-single block the corner stripping completes and inverts.  Immediate from the patch
-decomposition `P = S ∪ corner` and the disjointness of the corner from the end pair.
-
-Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
-`Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
-Step 3. -/
-theorem horizontalStaircasePatch_sdiff_endPair {L K : ℕ} (hL : 0 < L) (hK : 0 < K)
-    (hxw : 2 * L ≤ width) (hyh : 2 * K ≤ height) (s : TorusVertex width height) :
-    horizontalStaircasePatch s L K \ horizontalStaircaseEndPair s L K =
-      horizontalStaircaseCorner s L K := by
-  rw [horizontalStaircasePatch_eq_endPair_union_corner hL hK hxw hyh s,
-    Finset.union_sdiff_left,
-    Finset.sdiff_eq_self_of_disjoint
-      (horizontalStaircaseCorner_disjoint_endPair hK hxw hyh s).symm]
 
 end PEPS
 end TNLean

@@ -2285,8 +2285,9 @@ in `MPS/Preparation/` uses it.
   `QuantumCircuit.IsUnitaryCircuit (Γ : Geometry S) (T : ℕ) (U : Matrix (Config X) (Config X) ℂ) : Prop`
   and `QuantumCircuit.IsGateProduct (Γ : Geometry S) (K : ℕ) (U : Matrix (Config X) (Config X) ℂ) : Prop`.
 - **Defined in:** QICLean, `QICLean/Circuit/Model/Unitary.lean`. Common geometries: the ring
-  `Geometry.ring N`, the open chain `Geometry.graph (SimpleGraph.pathGraph n)`, and windows of `m`
-  consecutive sites `Geometry.window n m`.
+  `QuantumCircuit.Geometry.ring N`, the open chain
+  `QuantumCircuit.Geometry.graph (SimpleGraph.pathGraph n)`, and windows of `m`
+  consecutive sites `QuantumCircuit.Geometry.window n m`.
 - **Meaning:** `U` is the operator of a unitary circuit of depth at most `T`,
   respectively of gate count at most `K`; one-site unitaries form layers of
   depth `0` and cost nothing.

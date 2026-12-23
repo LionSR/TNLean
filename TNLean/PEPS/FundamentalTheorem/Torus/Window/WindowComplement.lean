@@ -118,8 +118,7 @@ theorem torusArcRectangle_eq_torusContiguousRectangle
 
 /-- A cyclic rectangle of width at least `L` and height at least `K` (and not
 exceeding the torus dimensions) is the union of the cyclic `L × K` windows
-sliding over it.  This is the seam-wrapping counterpart of
-`contiguousRectangle_eq_biUnion_window`.
+sliding over it.
 
 Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1322--1430 of
 `Papers/1804.04964/paper_normal.tex`. -/

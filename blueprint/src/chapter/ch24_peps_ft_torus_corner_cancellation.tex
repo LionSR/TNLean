@@ -49,68 +49,7 @@
     \end{align}
 \end{proof}
 
-\begin{lemma}[Consecutive horizontal windows have equal corner extensions]
-    \label{thm:peps_horizontal_consecutive_window_extend_eq}
-    \lean{TNLean.PEPS.horizontalConsecutiveWindow_extend_eq}
-    \leanok
-    \uses{def:peps_corner_extension,thm:peps_corner_extension_state_preserves}
-    Assume the one-orientation $L\times K$ window-injectivity hypotheses,
-    positive bond dimensions, and $2\le L$,
-    $2\le K$, $2L+1\le W$, and $2K+1\le H$. If horizontally consecutive
-    $L\times K$ windows $W_1,W_2$ with $(L+1)\times K$ union $U=W_1\cup W_2$
-    carry inserts $C_1,C_2$ with $\Psi_{A,W_1,C_1}=\Psi_{A,W_2,C_2}$, then
-    \begin{align}
-        \Ext_{W_1\subseteq U}(C_1)
-         & =
-        \Ext_{W_2\subseteq U}(C_2).
-        \label{eq:peps_horizontal_consecutive_extend_eq}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    By Lemma~\ref{thm:peps_corner_extension_state_preserves},
-    \begin{align}
-        \Psi_{A,U,\Ext_{W_1\subseteq U}(C_1)}
-        =\Psi_{A,W_1,C_1}
-        =\Psi_{A,W_2,C_2}
-        =\Psi_{A,U,\Ext_{W_2\subseteq U}(C_2)},
-        \notag
-    \end{align}
-    and injectivity of $U$ gives~(\ref{eq:peps_horizontal_consecutive_extend_eq}).
-\end{proof}
-
 \input{chapter/ch24_peps_ft_torus_bond_uniform}
-
-\begin{lemma}[Patch-extended equality of the staircase end windows]
-    \label{thm:peps_horizontal_staircase_patch_extend_eq}
-    \lean{TNLean.PEPS.horizontalStaircase_patch_extend_eq}
-    \leanok
-    \uses{def:peps_horizontal_staircase_patch,thm:peps_corner_extension_state_preserves}
-    Assume positive bond dimensions, $0<L$, $0<K$, $2L\le W$, and $2K\le H$. If
-    $\Psi_{A,W_{\mathrm{right}},C_0}=\Psi_{A,W_{\mathrm{left}},C_{\mathrm{end}}}$,
-    then on the staircase patch $P$,
-    \begin{align}
-        \Psi_{A,P,\Ext_{W_{\mathrm{right}}\subseteq P}(C_0)}
-         & =
-        \Psi_{A,P,\Ext_{W_{\mathrm{left}}\subseteq P}(C_{\mathrm{end}})}.
-        \label{eq:peps_staircase_patch_extend_eq}
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    By Lemma~\ref{thm:peps_corner_extension_state_preserves},
-    \begin{align}
-        \Psi_{A,P,\Ext_{W_{\mathrm{right}}\subseteq P}(C_0)}
-        =\Psi_{A,W_{\mathrm{right}},C_0}
-        =\Psi_{A,W_{\mathrm{left}},C_{\mathrm{end}}}
-        =\Psi_{A,P,\Ext_{W_{\mathrm{left}}\subseteq P}(C_{\mathrm{end}})}.
-        \notag
-    \end{align}
-\end{proof}
-
-% The end-pair stripping under full complement injectivity has been retired: at the
-% corollary's minimal size $V\setminus S$ is not blocked-tensor injective, so its hypothesis
-% is not derivable.  The faithful Step~3 is the open-boundary shared-corner cancellation
-% \ref{thm:peps_staircase_pair_insert_eq_open}, which inverts only the injective completed
-% corner $Q$ and never $V\setminus S$.
 
 \begin{lemma}[Two-block merge collapse]
     \label{lem:peps_two_block_merge_collapse}
@@ -223,17 +162,15 @@
 \begin{lemma}[Restrictions of combined subregion configurations]
     \label{thm:peps_assemble_subregion_physical_config_restricts}
     \lean{TNLean.PEPS.restrictSubRegionσ_assembleSubRegionσ}
-    \lean{TNLean.PEPS.restrictSubRegionσ_sdiff_assembleSubRegionσ}
     \leanok
     \uses{def:peps_assemble_subregion_physical_config}
     For~(\ref{eq:peps_assemble_subregion_config}),
-    $\operatorname{As}_{R,S}(\sigma_R,\sigma_Q)|_R=\sigma_R$ and
-    $\operatorname{As}_{R,S}(\sigma_R,\sigma_Q)|_{S\setminus R}=\sigma_Q$.
+    $\operatorname{As}_{R,S}(\sigma_R,\sigma_Q)|_R=\sigma_R$.
 \end{lemma}
 
 \begin{proof}\leanok
     On $R$ only the first branch in (\ref{eq:peps_assemble_subregion_config})
-    applies, and on $S\setminus R$ only the second applies.
+    applies.
 \end{proof}
 
 \begin{lemma}[Kernel triviality of corner extension from the added block]

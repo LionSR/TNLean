@@ -23,8 +23,8 @@ of a PEPS to a three-partite chain.
 
 ## Main results
 
-- `edgeLeftVertices`, `edgeMiddleVertices`, `edgeRightVertices`: the canonical
-  three-region partition attached to an edge.
+- `edgeLeftVertices`, `edgeMiddleVertices`: the left endpoint of an edge and the
+  vertices away from both endpoints.
 - `prod_univ_splitAtEdge`: products over the vertex set factor through the
   three-region partition.
 - `stateCoeff_splitAtEdge`: the PEPS amplitude `stateCoeff` factors the
@@ -54,10 +54,6 @@ theorem edgeLeft_ne_edgeRight (e : Edge G) : e.val.1 ≠ e.val.2 :=
 def edgeLeftVertices (e : Edge G) : Finset V :=
   {e.val.1}
 
-/-- The right endpoint of an edge as a singleton vertex region. -/
-def edgeRightVertices (e : Edge G) : Finset V :=
-  {e.val.2}
-
 /-- The vertices away from the two endpoints of an edge. -/
 def edgeMiddleVertices (e : Edge G) : Finset V :=
   (Finset.univ.erase e.val.1).erase e.val.2
@@ -74,25 +70,6 @@ omit [DecidableRel G.Adj] in
     simp [edgeMiddleVertices])
 
 omit [DecidableRel G.Adj] in
-theorem edgeVertices_union (e : Edge G) :
-    edgeLeftVertices e ∪ edgeMiddleVertices e ∪ edgeRightVertices e = Finset.univ := by
-  ext v
-  by_cases hvLeft : v = e.val.1
-  · simp [edgeLeftVertices, edgeMiddleVertices, edgeRightVertices, hvLeft]
-  · by_cases hvRight : v = e.val.2
-    · simp [edgeLeftVertices, edgeMiddleVertices, edgeRightVertices, hvRight]
-    · simp [edgeLeftVertices, edgeMiddleVertices, edgeRightVertices, hvLeft, hvRight]
-
-omit [DecidableRel G.Adj] in
-private theorem card_erase_erase_univ (a b : V) (hab : a ≠ b) :
-    (((Finset.univ : Finset V).erase a).erase b).card = Fintype.card V - 2 := by
-  have ha : a ∈ (Finset.univ : Finset V) := Finset.mem_univ _
-  have hb : b ∈ ((Finset.univ : Finset V).erase a) :=
-    Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ _⟩
-  rw [Finset.card_erase_of_mem hb, Finset.card_erase_of_mem ha, Finset.card_univ]
-  rw [Nat.sub_sub]
-
-omit [DecidableRel G.Adj] in
 private theorem prod_univ_erase_erase {M : Type*} [CommMonoid M]
     (a b : V) (hab : a ≠ b) (f : V → M) :
     ∏ v : V, f v = f a * (∏ v ∈ (((Finset.univ : Finset V).erase a).erase b), f v) * f b := by
@@ -101,26 +78,6 @@ private theorem prod_univ_erase_erase {M : Type*} [CommMonoid M]
     Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ _⟩
   rw [(Finset.mul_prod_erase _ f ha).symm, (Finset.mul_prod_erase _ f hb).symm]
   simp [mul_left_comm, mul_comm]
-
-omit [DecidableRel G.Adj] in
-theorem edgeMiddleVertices_card (e : Edge G) :
-    (edgeMiddleVertices e).card = Fintype.card V - 2 := by
-  simpa [edgeMiddleVertices] using
-    card_erase_erase_univ (V := V) e.val.1 e.val.2 (edgeLeft_ne_edgeRight e)
-
-omit [DecidableRel G.Adj] in
-/-- If the ambient graph has more than two vertices, every edge has a nonempty
-middle region.
-
-Source: arXiv:1804.04964, Section 3, `eq:block_to_mps`,
-`Papers/1804.04964/paper_normal.tex`, lines 981--1009: the edge-blocking
-picture has a nonempty complementary middle block. -/
-theorem edgeMiddleVertices_nonempty_of_two_lt_card (e : Edge G)
-    (hcard : 2 < Fintype.card V) :
-    (edgeMiddleVertices e).Nonempty :=
-  Finset.card_pos.mp <| by
-    rw [edgeMiddleVertices_card]
-    exact Nat.sub_pos_of_lt hcard
 
 omit [DecidableRel G.Adj] in
 /-- Products over the vertex set factor through the three-region partition at

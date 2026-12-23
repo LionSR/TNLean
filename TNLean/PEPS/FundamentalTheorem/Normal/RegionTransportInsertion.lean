@@ -23,9 +23,8 @@ that reindex, so the whole double sum carries across.  No endpoint orientation e
 coefficient inserts the matrix between the two boundary configurations' single values on the
 boundary edge, with no reference to which endpoint lies in `R`.
 
-This is the missing covariance of obligation 6 of
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`: together with the transport of the blocked
-weights it makes the per-edge transfer maps covariant under translation on the torus.
+Together with the transport of the blocked weights this makes the per-edge transfer maps covariant
+under translation on the torus.
 
 ## References
 

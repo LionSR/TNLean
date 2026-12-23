@@ -29,7 +29,7 @@ blocking either touches the seam or keeps a margin of at least two; the seam-tou
 
 It also contains the following results.
 
-* `TNLean.PEPS.exists_regionEdgeGauge_torus`, `TNLean.PEPS.exists_regionEdgeGauge_torus_coeff`: the
+* `TNLean.PEPS.exists_regionEdgeGauge_torus_coeff`: the
   per-edge gauge at a torus edge from one-edge blocking data.
 * `TNLean.PEPS.exists_horizontalReferenceEdgeGauge_coeff`,
   `TNLean.PEPS.exists_verticalReferenceEdgeGauge_coeff`: the per-edge gauge at the torus reference
@@ -236,10 +236,8 @@ Two normal PEPS on the discrete torus, related by `SameState` and matched bond d
 one-edge blocking data sharing the three blocks at an edge `e` and the single red-to-blue
 crossing, have on `e` the per-edge gauge: the bond dimensions coincide and the forward
 region-insertion transfer is conjugation by an invertible matrix
-(`exists_regionEdgeGauge_torus`).  This is the graph-polymorphic coherent-frame gauge interface
-`exists_regionEdgeGauge_of_blockingData` specialized to the torus; the torus carries the
-required `Fintype`, `LinearOrder`, and `DecidableRel` instances, so the interface applies
-verbatim.
+(`exists_regionEdgeGauge_torus_coeff`).  This is `exists_regionEdgeGauge_of_blockingData`
+specialized to the torus.
 
 The reference datum at each orientation class's distinguished edge is built directly from the
 rectangular injectivity hypotheses, as above, so this gauge is
@@ -260,63 +258,19 @@ namespace PEPS
 variable {width height d : ℕ} [NeZero width] [NeZero height]
   [Fact (1 < width)] [Fact (1 < height)]
 
-/-- **The per-edge gauge at a torus edge.**
-
-Two normal PEPS `A` and `B` on the torus with one-edge blocking data `DA`, `DB` sharing the
-three blocks at `e`, matched bond dimensions, the same state, positive bonds, the single
-red-to-blue crossing on `e`, and `B`'s red and host injectivities, have the per-edge gauge on
-`e`: the bond dimensions of `A` and `B` on `e` coincide and the forward region-insertion
-transfer is conjugation by an invertible gauge matrix `Z`.
-
-This is `exists_regionEdgeGauge_of_blockingData` (the coherent-frame interface, stated over a
-general `Fintype`/`LinearOrder` vertex set) specialized to the torus; no single-vertex
-injectivity is used.
-
-Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 254--586 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem exists_regionEdgeGauge_torus
-    {A B : Tensor (torusGraph width height) d} {e : Edge (torusGraph width height)}
-    (DA : NormalEdgeBlockingData (regionInjectivityDataOf (G := torusGraph width height) A)
-      (torusGraph width height) e)
-    (DB : NormalEdgeBlockingData (regionInjectivityDataOf (G := torusGraph width height) B)
-      (torusGraph width height) e)
-    (hred : DA.red = DB.red) (hblue : DA.blue = DB.blue)
-    (hcompl : DA.complement = DB.complement)
-    (hbond : A.bondDim = B.bondDim) (hAB : SameState A B) (hd : 0 < d)
-    (hposA : ∀ g : Edge (torusGraph width height), 0 < A.bondDim g)
-    (hposB : ∀ g : Edge (torusGraph width height), 0 < B.bondDim g)
-    (hsingle : ∀ g : Edge (torusGraph width height),
-      IsCrossingEdge (G := torusGraph width height) A DA.red DA.blue g ↔ g = e)
-    (hRB : RegionBlockedTensorInjective (G := torusGraph width height) B DA.red)
-    (hCB : RegionBlockedTensorInjective (G := torusGraph width height) B
-      (Finset.univ \ DA.red)) :
-    ∃ (hEdge : A.bondDim e = B.bondDim e) (Z : GL (Fin (B.bondDim e)) ℂ)
-        (fwd : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ →
-          Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ),
-        ∀ M, fwd M =
-            (Z : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) *
-              Matrix.reindexAlgEquiv ℂ ℂ (finCongr hEdge) M *
-              ((Z⁻¹ : GL (Fin (B.bondDim e)) ℂ) :
-                Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) := by
-  obtain ⟨_, _, _, hEdge, Z, hZ⟩ :=
-    exists_regionEdgeGauge_of_blockingData DA DB hred hblue hcompl hbond hAB hd hposA hposB
-      hsingle hRB hCB
-  exact ⟨hEdge, Z, _, hZ⟩
-
 /-- **The per-edge gauge at a torus edge, with its coefficient identity.**
 
-The same conclusion as `exists_regionEdgeGauge_torus`, but exposing the region-insertion
-coefficient identity that the gauge conjugation realizes: on the single boundary edge
+The bond dimensions on `e` coincide and there is an invertible matrix `Z` with the
+following property: on the single boundary edge
 `f = ⟨e, _⟩` of the red block, inserting `M` into `A` and contracting matches inserting the
 gauge conjugation `Z · (reindex M) · Z⁻¹` into `B`.  This is the defining identity of the
 forward region-insertion transfer (`RegionInsertionTransfer.fwd_coeff`), specialized through
 `Z`'s realization of that transfer.
 
-The coefficient identity is the load-bearing extra output over `exists_regionEdgeGauge_torus`:
-together with the determinacy of the region-insertion transfer map
-(`regionInsertedCoeff_transferMap_unique`), it turns the geometric covariance of the per-edge
-transfer maps under translation into the conjugation covariance the orientation-uniform
-selection consumes.
+Together with the determinacy of the region-insertion transfer map
+(`regionInsertedCoeff_transferMap_unique`), the coefficient identity turns the geometric covariance
+of the per-edge transfer maps under translation into the conjugation covariance the
+orientation-uniform selection consumes.
 
 No single-vertex injectivity is used; the injectivity inputs are the blocked-region
 injectivities of the data and `B`'s red and host injectivities.

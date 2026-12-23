@@ -14,8 +14,7 @@ red/blue/complement blocking around an edge at the left boundary. The interior t
 therefore does not extend to the boundary of an open lattice without further input at the
 boundary. The source has no such edge: Theorem 3 of arXiv:1804.04964 concerns a torus, and
 Theorem `normal` assumes the blocking around every edge. See
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`, Section "Remaining mathematical
-obligations".
+`docs/paper-gaps/peps_normal_ft_section3_route.tex`, Section "Blocking around an edge".
 
 ## References
 

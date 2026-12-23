@@ -121,39 +121,5 @@ def NormalEdgeBlockingData.toThreeBlockGeometry
   blue_disjoint_complement := D.blue_disjoint_complement
   cover_univ := D.cover_univ
 
-/-! ### The union of the blue and complement blocks is injective
-
-Assembling the blue inversion, the complement coupling collapse, and the host boundary
-surjectivity into the source's `injective_union` for the load-bearing instance: the
-host block `univ \ red`, the union of the blue and complement blocks, is blocked-tensor
-injective. -/
-
-open scoped Classical in
-/-- **The union lemma of the normal PEPS Fundamental Theorem.** The host block
-`univ \ red`, the union of the blue and complement injective blocks of a
-`NormalEdgeBlockingData`, is blocked-tensor injective.
-
-A coefficient family `c` annihilating the host blocked-region weight family is stripped
-of the blue block (`ThreeBlockGeometry.complCoeff_combination_eq_zero`), leaving the
-`c`-weighted complement
-coupling coefficients vanishing for every complement physical leg and blue boundary
-configuration. The complement coupling collapse
-(`ThreeBlockGeometry.blueRedCrossingBondProd_smul_threeBlockComplCoeff_eq`) reads each as
-a complement-blocked combination; injectivity of the complement block forces, for every
-blue and complement boundary configuration realized by a global configuration, the host
-residual coefficient reconstructed from them to vanish. Surjectivity of the host boundary
-label (`ThreeBlockGeometry.exists_regionBoundaryLabel_host_eq`) makes every host residual
-realized, so `c = 0`.
-
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem regionBlockedTensorInjective_union
-    (D : NormalEdgeBlockingData (regionInjectivityDataOf (G := G) A) G e)
-    (hpos : ∀ g : Edge G, 0 < A.bondDim g) :
-    RegionBlockedTensorInjective (G := G) A (Finset.univ \ D.red) :=
-  D.toThreeBlockGeometry.regionBlockedTensorInjective_union
-    (regionBlockedTensorInjective_blue (A := A) (e := e) D)
-    (regionBlockedTensorInjective_complement (A := A) (e := e) D) hpos
-
 end PEPS
 end TNLean
