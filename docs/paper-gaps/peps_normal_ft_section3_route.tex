@@ -109,16 +109,26 @@ whereas their images on a block agree.
 
 \section{Closure on the torus}
 
-Theorem~3 is \leanid{TNLean.PEPS.fundamentalTheorem_normalTorusPEPS_unconditional}.
-For two translation-invariant tensors on the $n\times m$ torus with $n,m\geq7$,
-equal states and injective $2\times3$ and $3\times2$ rectangles
-(\leanid{TNLean.PEPS.IsNormalTorusRectanglePEPS}), it gives a translation-covariant
-family of edge gauges and a scalar $\lambda$ with $\lambda^{nm}=1$ such that $A_v$ is
-$\lambda$ times the gauged tensor $B_v$ at every site. Equality of the bond
-dimensions is a conclusion. In terms of one horizontal and one vertical matrix, with
-the action on the four legs written out, the theorem is
-\leanid{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS} and
-\leanid{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS_fourLeg}.
+Theorem~3 is \leanid{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS}. For two
+translation-invariant tensors on the $n\times m$ torus with $n,m\geq7$, equal states
+and injective $2\times3$ and $3\times2$ rectangles
+(\leanid{TNLean.PEPS.IsNormalTorusRectanglePEPS}), it gives one horizontal matrix $X$,
+one vertical matrix $Y$ and a scalar $\lambda$ with $\lambda^{nm}=1$ such that $B$ is
+$\lambda$ times the gauged tensor $A$ at every site. Equality of the bond dimensions
+is a conclusion. With the action on the four legs written out the theorem is
+\leanid{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS_fourLeg}, and the uniqueness of
+$X$ and $Y$ up to constants is
+\leanid{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS_unique}.
+
+\paragraph{The route.}
+The formal proof does not block the torus into three regions around each edge. It
+uses the corollary for overlapping windows
+(\leanid{TNLean.PEPS.exists_translationCovariantGauge_of_normalArcWindows_sameState}),
+which the source states for any $L\times K$ at sizes $n\geq2L+1$, $m\geq2K+1$. For
+$L=2$, $K=3$ the hypothesis is that every $2\times3$ window, wrapped around the seam
+or not, is injective. By translation invariance this follows from the rectangle at
+the origin (\leanid{TNLean.PEPS.IsNormalTorusRectanglePEPS.isNormalTorusArcWindowPEPS}),
+and $n,m\geq7$ is more than enough. The injective $3\times2$ rectangles are not used.
 
 \paragraph{Edges across the seam.}
 An edge is stored with its endpoints in lexicographic order, so an edge crossing the
@@ -127,22 +137,6 @@ with the source's matrix $X$ on all horizontal edges therefore has the transpose
 inverse of $X$ on the seam edges. This is what translation covariance of the family
 expresses; ``the same matrix on all edges of the stored orientation'' would be a
 different and in general unsatisfiable condition.
-
-\paragraph{The sizes $n,m\geq7$.}
-The two removed blocks have a $5\times4$ bounding box, and a band next to it is a
-union of $2\times3$ and $3\times2$ rectangles only when its width is zero or at least
-two. With margins of at least two on all sides one needs $n,m\geq9$. The formal
-proof places the bounding box against the seam, with margins of at least two below
-and to the left and margins zero above and to the right, and covers all
-$n,m\geq7$.
-
-\paragraph{Uniqueness.}
-Two gauge families with the conclusion of the theorem differ on each edge by a
-nonzero scalar (\leanid{TNLean.PEPS.torusGauge_unique_scalar_of_perVertex}). For
-covariant families the scalar is a constant $c$ on each of the two classes of edges,
-with $c^{-1}$ on the seam edges
-(\leanid{TNLean.PEPS.torusCovariantAbsorbedGauge_unique_classScalar}). In terms of
-$X$ and $Y$ this is \leanid{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS_unique}.
 
 \section{General graphs}
 

@@ -55,7 +55,7 @@ the all-lengths one; it is not part of this file.  The source's second
 corollary (the translation-invariant form with a single gauge `Z` and a root
 of unity `λ`, lines 1624--1661) is likewise not delivered here: the
 development's translation-invariant setting is the torus
-(`fundamentalTheorem_normalTorusPEPS_unconditional`).
+(`fundamentalTheorem_normalTorusArcWindowPEPS`).
 
 ## References
 

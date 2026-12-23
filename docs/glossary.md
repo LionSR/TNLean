@@ -785,15 +785,14 @@ out.
 - **Sanctioned bridges:** the structure projections and the anonymous
   constructor; `TNLean.PEPS.IsNormalCycleArcMPS.pairHypotheses` builds
   `NormalPEPSPairHypotheses` on the cycle, and
-  `TNLean.PEPS.IsNormalTorusRectanglePEPS.unionClosure` gives union closure.
+  `TNLean.PEPS.IsNormalTorusRectanglePEPS.isNormalTorusArcWindowPEPS` reads
+  injective `2 × 3` rectangles as injective cyclic windows.
 - **Caveat:** the region-family structures they extend are indexed by an
   injectivity assignment, not by a tensor, so they cannot carry the
   convention themselves. The source-facing existence, bond-dimension and
   uniqueness theorems take the tensor structures and state no separate
   positivity; this includes the torus uniqueness clauses
-  `torusAbsorbedGauge_unique_scalar`,
-  `torusCovariantAbsorbedGauge_unique_classScalar`,
-  `torusGauge_unique_scalar_of_perVertex` (both tensors through
+  `fundamentalTheorem_normalSquarePEPS_unique` (the first tensor through
   `IsNormalTorusRectanglePEPS`) and
   `torusGauge_unique_scalar_of_normalArcWindows` (the second tensor through
   `IsNormalTorusArcWindowPEPS`). Internal steps that see a tensor only through

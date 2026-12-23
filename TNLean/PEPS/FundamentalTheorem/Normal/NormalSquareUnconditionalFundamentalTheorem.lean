@@ -28,9 +28,8 @@ produces a per-edge gauge family `X` with
 
 The union closure of injective regions is derived from the nonzero bonds
 (`regionInjectivityUnionClosure_of_overlap`), not assumed, and no single-vertex injectivity is
-used anywhere.  This is the open-lattice analogue of the torus assembly
-(`fundamentalTheorem_normalTorusPEPS_unconditional`), in the scope the open blocking geometry
-faithfully supports.
+used anywhere.  This is the open-lattice analogue of the torus theorem
+(`fundamentalTheorem_normalSquarePEPS`), in the scope the open blocking geometry supports.
 
 **Scope restriction (interior window, per-vertex scalars):** the conclusion is restricted in
 two ways relative to the source's Theorem 3, which concerns the torus; see

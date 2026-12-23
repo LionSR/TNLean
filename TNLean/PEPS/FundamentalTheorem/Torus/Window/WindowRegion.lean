@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeBlockingCrossing
+import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
+import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 
 /-!
 # One-orientation window injectivity and the staircase end pair on the torus
@@ -18,8 +20,7 @@ of the overlapping-window chain around a horizontal edge: two diagonally offset
 (`isCrossingEdge_horizontalStaircase`).
 
 The single-crossing geometry of the end pair is the reason the bond operator
-extracted by the window chain lives on one edge; it is used by the same
-single-boundary-edge comparison machinery as the three-block route.
+extracted by the window chain lives on one edge.
 
 ## References
 
@@ -113,7 +114,9 @@ theorem isCrossingEdge_horizontalStaircase {d : ℕ}
     have hcoord : g.val.1.1.val = a + L - 1 ∧ g.val.1.2.val = b + K - 1 ∧
         g.val.2.1.val = a + L ∧ g.val.2.2.val = b + K - 1 := by
       rcases torusEdge_val_cases g with ⟨hpar, hstep⟩ | ⟨hpar, hstep⟩ <;>
-        crossing_blocks hRed hBlue
+        rcases hRed with ⟨hr, hrn⟩ | ⟨hrn, hr⟩ <;>
+        rcases hBlue with ⟨hb, hbn⟩ | ⟨hbn, hb⟩ <;>
+        (simp only [not_and, not_lt] at hrn hbn; omega)
     obtain ⟨hc1, hc2, hc3, hc4⟩ := hcoord
     obtain ⟨hr11, hr12, hr21, hr22⟩ := horizontalStaircaseEdge_val
       (width := width) (height := height) (L := L) (K := K) (a := a) (b := b)

@@ -690,15 +690,6 @@ end BoundedRectangleCorollaries
 
 section WrappingRectangleCorollaries
 
-/-- Every cyclic coordinate rectangle `torusArcRectangle s w h` is the translate by
-`s` of the origin coordinate rectangle `torusContiguousRectangle 0 0 w h`. -/
-theorem torusArcRectangle_eq_map_origin (s : TorusVertex width height) (w h : ℕ) :
-    torusArcRectangle s w h =
-      Region.map (translate s.1 s.2) (torusContiguousRectangle 0 0 w h) := by
-  ext v
-  simp [mem_torusArcRectangle, mem_torusContiguousRectangle, mem_Region_map, translate,
-    translateEquiv]
-
 variable (s : TorusVertex width height) (w h : ℕ)
 variable (hw : 0 < w) (hh : 0 < h) (hwp : w < width) (hhp : h < height)
 

@@ -37,7 +37,7 @@ whose boundary edges all carry the edge-level absorbed equality.  Feeding it to
 the inserted-site scalar extraction consumes.
 
 The single `X` realizing the edge-level absorbed equality at every edge is constructed for the
-torus in `TNLean/PEPS/FundamentalTheorem/Torus/TorusUnconditionalFundamentalTheorem.lean`.
+torus in `TNLean/PEPS/FundamentalTheorem/Torus/TorusEdgeWitnessFamilies.lean`.
 
 It also contains the following results.
 

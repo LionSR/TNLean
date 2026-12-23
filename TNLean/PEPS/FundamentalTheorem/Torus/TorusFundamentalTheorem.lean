@@ -24,8 +24,7 @@ for the scalar cancellation is supplied by region injectivity of a single
 comparison region and its complement
 (`prod_perVertexScalar_eq_one_of_regionInjective`), so no vertex injectivity of `A`
 is assumed: only injectivity after blocking, as the source requires.  The
-unconditional torus theorem consuming these layers is
-`fundamentalTheorem_normalTorusPEPS_unconditional`.
+theorem which uses it is `fundamentalTheorem_normalTorusArcWindowPEPS`.
 
 ## References
 

@@ -83,11 +83,10 @@ The source's remark following the theorem (line 1584 of
 system the gauges are also translationally invariant, provided the
 proportionality constants are not absorbed into the gauges — is delivered on
 the torus, the development's translation-invariant setting:
-`exists_torusCovariantAbsorbedGaugeFamily` constructs a translation-covariant
-gauge family (`IsTranslationCovariantGaugeFamily`), and the unconditional
-torus theorem (`fundamentalTheorem_normalTorusPEPS_unconditional`) keeps the
-single scalar `λ` with `λ^{nm} = 1` separate from the gauges, exactly the
-source's parenthetical.  The present connected-graph statement takes the
+`exists_translationCovariantGauge_of_normalArcWindows_sameState` constructs a
+translation-covariant gauge family (`IsTranslationCovariantGaugeFamily`) and
+keeps the single scalar `λ` with `λ^{nm} = 1` separate from the gauges, exactly
+the source's parenthetical.  The present connected-graph statement takes the
 other branch of the remark: the per-vertex constants are absorbed into the
 edge gauges.
 

@@ -30,9 +30,7 @@ family and applies it to the displayed regions `R` and `S`.
 
 Theorem 3 of arXiv:1804.04964 concerns two normal PEPS tensors on the torus such that every
 contiguous `2 × 3` and `3 × 2` region is injective.  This file states that tensor hypothesis,
-`IsNormalTorusRectanglePEPS`, and derives from it the union closure of injective regions (the
-source's Lemma `injective_union`).  It sits below both the existence statement of Theorem 3
-and its uniqueness clause, so that both state the same tensor hypothesis.
+`IsNormalTorusRectanglePEPS`, which the existence and the uniqueness clause of Theorem 3 share.
 
 **Local fix (nonzero virtual spaces):** the source treats the virtual bond spaces as nonzero
 (arXiv:1804.04964, lines 582 and 1037 of `Papers/1804.04964/paper_normal.tex`) without listing
@@ -174,14 +172,6 @@ structure IsNormalTorusRectanglePEPS (A : Tensor (torusGraph width height) d) : 
   (arXiv:1804.04964, lines 582 and 1037 of `Papers/1804.04964/paper_normal.tex`); the
   convention is recorded in `docs/paper-gaps/peps_injective_ft_section3_route.tex`. -/
   bondDim_pos : ∀ e : Edge (torusGraph width height), 0 < A.bondDim e
-
-/-- The union closure of injective regions of a normal torus tensor, from its nonzero
-bonds (the source's Lemma `injective_union`, lines 1322--1404 of
-`Papers/1804.04964/paper_normal.tex`). -/
-theorem IsNormalTorusRectanglePEPS.unionClosure {A : Tensor (torusGraph width height) d}
-    (hA : IsNormalTorusRectanglePEPS A) :
-    RegionInjectivityUnionClosure (regionInjectivityDataOf (G := torusGraph width height) A) :=
-  regionInjectivityUnionClosure_of_overlap A hA.bondDim_pos
 
 end PEPS
 end TNLean

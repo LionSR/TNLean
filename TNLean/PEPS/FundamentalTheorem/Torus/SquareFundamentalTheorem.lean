@@ -3,42 +3,34 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusUnconditionalFundamentalTheorem
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusArcWindowFundamentalTheorem
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusFourLegTransformation
-import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportData
-import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
 
 /-!
-# Periodic square-lattice blocking, gauge absorption, and Theorem 3
+# The Fundamental Theorem for normal square-lattice PEPS with injective `2 × 3` rectangles
 
-This file completes the Section 3 square-lattice normal-PEPS route of arXiv:1804.04964
-(`Papers/1804.04964/paper_normal.tex`, Theorem 3, lines 1449--1572) on the periodic
-`width × height` square lattice (`torusGraph width height` with `width, height ≥ 7`):
+This file proves Theorem 3 of arXiv:1804.04964 (`Papers/1804.04964/paper_normal.tex`, lines
+1449--1472) on the periodic `width × height` square lattice with `width, height ≥ 7`: two
+translation-invariant normal tensors with injective `2 × 3` and `3 × 2` rectangles that generate
+the same state differ by one horizontal matrix `X`, one vertical matrix `Y` and a scalar `λ` with
+`λ^{n·m} = 1`, and `X` and `Y` are unique up to multiplicative constants.
 
-1. **Every-edge periodic blocking** (`normalTorusEdgeBlockingHypotheses`,
-   `normalTorusEdgeBlockingHypotheses_singleCrossing`,
-   `normalTorusEdgeBlockingToInjectiveChain`): periodic translates of the seam-anchored
-   reference frames give an edge-centred injective partition `(A₁, A₂, A₃)` at every edge
-   with unique crossing `e`, injective coarse three-site chains, and the insertion-algebra
-   isomorphism (`IsEdgeBlockedInsertionAlgebraIsomorphism`) on the distinguished coarse bond.
-2. **Single-matrix horizontal and vertical gauges** (`torusEdgeGaugeOfHV`,
-   `edgeGaugeAt_torusEdgeGaugeOfHV_*`, `gaugeVertex_torusEdgeGaugeOfHV_fourLeg`):
-   translation-covariant gauge families correspond bijectively to pairs `(X, Y)` of one
-   horizontal and one vertical matrix. At every torus site (interior or seam), the
-   wraparound endpoint reversal cancels against `edgeGaugeAt`, yielding the uniform four-leg
-   action `(Y on north)(Y⁻¹ on south)(X on west)(X⁻¹ on east)`.
-3. **Gauge absorption and Theorem 3** (`tiNormalGaugeAbsorption`,
-   `tiNormalGaugeAbsorption_unique`, `fundamentalTheorem_normalSquarePEPS`,
-   `fundamentalTheorem_normalSquarePEPS_fourLeg`,
-   `fundamentalTheorem_normalSquarePEPS_unique`): existence and uniqueness up to scalars of
-   `(X, Y)` and `λ` with `λ^{n·m} = 1`.
+The theorem is the case `L = 2`, `K = 3` of the normal translation-invariant PEPS corollary
+(`exists_translationCovariantGauge_of_normalArcWindows_sameState` and
+`torusGauge_unique_scalar_of_normalArcWindows`, source lines 2297--2444), which needs only
+`width ≥ 5` and `height ≥ 7`. By translation invariance the injective `2 × 3` rectangle at the
+origin gives an injective cyclic window at every site
+(`IsNormalTorusRectanglePEPS.isNormalTorusArcWindowPEPS`).
+
+Translation-covariant gauge families correspond to pairs `(X, Y)` (`torusEdgeGaugeOfHV`,
+`eq_torusEdgeGaugeOfHV_of_isTranslationCovariant`). At every torus site, interior or seam, the
+endpoint reversal of a wrapping edge cancels against `edgeGaugeAt`, which gives the uniform
+four-leg action `(Y on north)(Y⁻¹ on south)(X on west)(X⁻¹ on east)`
+(`gaugeVertex_torusEdgeGaugeOfHV_fourLeg`).
 
 **Local fix (nonzero virtual spaces):** the source treats every virtual bond space as
 nonzero (`Papers/1804.04964/paper_normal.tex`, lines 582 and 1037). This convention is
-carried by `IsNormalTorusRectanglePEPS.bondDim_pos`; positive physical dimension `0 < d`
-and bond-dimension equality `A.bondDim = B.bondDim` are derived from it. Documented in
+carried by `IsNormalTorusRectanglePEPS.bondDim_pos`. Documented in
 `docs/paper-gaps/peps_injective_ft_section3_route.tex`.
 
 ## References
@@ -55,244 +47,27 @@ open scoped BigOperators Matrix
 namespace TNLean
 namespace PEPS
 
-section PhysicalDimPos
+section WindowInjectivity
 
 variable {width height d : ℕ} [NeZero width] [NeZero height]
   [Fact (1 < width)] [Fact (1 < height)]
 
-/-- Positive physical dimension follows from rectangular injectivity and positive bonds:
-a `2 × 3` rectangle is nonempty and has a nonzero blocked vector, so `Fin d` is nonempty.
+/-- If a translation-invariant tensor has injective `2 × 3` rectangles, then every cyclic
+`2 × 3` window is injective, because it is a translate of the rectangle at the origin.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, lines 1451--1472 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem physicalDim_pos_of_isNormalTorusRectanglePEPS
-    {A : Tensor (torusGraph width height) d}
-    (hAn : IsNormalTorusRectanglePEPS A) (hw : 7 ≤ width) (hh : 7 ≤ height) :
-    0 < d := by
-  let R : Finset (TorusVertex width height) := torusContiguousRectangle 0 0 2 3
-  have hmem : (0 : TorusVertex width height) ∈ R := by
-    rw [mem_torusContiguousRectangle]
-    change 0 ≤ (0 : ZMod width).val ∧ (0 : ZMod width).val < 0 + 2 ∧
-      0 ≤ (0 : ZMod height).val ∧ (0 : ZMod height).val < 0 + 3
-    simp
-  have hR : RegionBlockedTensorInjective (G := torusGraph width height) A R :=
-    hAn.rect23_injective (xStart := 0) (yStart := 0) (by omega) (by omega)
-  have hne : regionBlockedTensorFamily (G := torusGraph width height) A R
-      (fun f => ⟨0, hAn.bondDim_pos f.val⟩) ≠ 0 := hR.ne_zero _
-  by_contra hd
-  have hd0 : d = 0 := by omega
-  apply hne
-  funext τ
-  have h0 : Fin d := τ ⟨0, hmem⟩
-  rw [hd0] at h0
-  exact h0.elim0
+Source: arXiv:1804.04964, Section 3, Theorem 3, lines 1453--1454, and the corollary at lines
+2297--2318 of `Papers/1804.04964/paper_normal.tex`. -/
+theorem IsNormalTorusRectanglePEPS.isNormalTorusArcWindowPEPS
+    {A : Tensor (torusGraph width height) d} (hAn : IsNormalTorusRectanglePEPS A)
+    (hA : IsTorusTranslationInvariant A) (hw : 2 ≤ width) (hh : 3 ≤ height) :
+    IsNormalTorusArcWindowPEPS 2 3 A where
+  arcWindow_injective s := by
+    have h := regionBlockedTensorInjective_translate hA s.1 s.2 _
+      (hAn.rect23_injective (xStart := 0) (yStart := 0) (by omega) (by omega))
+    rwa [← torusArcRectangle_eq_map_origin] at h
+  bondDim_pos := hAn.bondDim_pos
 
-end PhysicalDimPos
-
-/-! ### Periodic every-edge blocking to a three-site injective chain -/
-
-section PeriodicEdgeBlocking
-
-variable {width height d : ℕ} [NeZero width] [NeZero height]
-  [Fact (1 < width)] [Fact (1 < height)]
-
-private def normalEdgeBlockingDataCast {V : Type*} [Fintype V] [DecidableEq V]
-    [LinearOrder V] {G : SimpleGraph V} [DecidableRel G.Adj]
-    {A A' : Tensor G d} (hA : A' = A) {e' e : Edge G} (he : e' = e)
-    (D : NormalEdgeBlockingData (regionInjectivityDataOf (G := G) A') G e') :
-    NormalEdgeBlockingData (regionInjectivityDataOf (G := G) A) G e where
-  red := D.red
-  blue := D.blue
-  complement := D.complement
-  left_mem_red := he ▸ D.left_mem_red
-  right_mem_blue := he ▸ D.right_mem_blue
-  red_injective := hA ▸ D.red_injective
-  blue_injective := hA ▸ D.blue_injective
-  complement_injective := hA ▸ D.complement_injective
-  red_disjoint_blue := D.red_disjoint_blue
-  red_disjoint_complement := D.red_disjoint_complement
-  blue_disjoint_complement := D.blue_disjoint_complement
-  cover_univ := D.cover_univ
-
-private noncomputable def torusEdgeShift (e : Edge (torusGraph width height)) :
-    ZMod width × ZMod height :=
-  if he : IsHorizontalTorusEdge e then
-    let p := (isHorizontalTorusEdge_eq_rightEdge he).choose
-    (p.1 - ((width - 5 + 1 : ℕ) : ZMod width), p.2 - ((height - 5 + 2 : ℕ) : ZMod height))
-  else
-    let hv := (torusEdge_horizontal_or_vertical e).resolve_left he
-    let p := (isVerticalTorusEdge_eq_upEdge hv).choose
-    (p.1 - ((width - 5 + 2 : ℕ) : ZMod width), p.2 - ((height - 5 + 1 : ℕ) : ZMod height))
-
-private theorem torusEdgeShift_map_horizontal
-    {e : Edge (torusGraph width height)} (he : IsHorizontalTorusEdge e) :
-    ManyBody.Edge.map (translate (torusEdgeShift e).1 (torusEdgeShift e).2)
-        (torusHorizontalReferenceEdge (width - 5) (height - 5)) = e := by
-  let p := (isHorizontalTorusEdge_eq_rightEdge he).choose
-  have hshift : torusEdgeShift e = (p.1 - ((width - 5 + 1 : ℕ) : ZMod width),
-      p.2 - ((height - 5 + 2 : ℕ) : ZMod height)) := by
-    simp only [torusEdgeShift, dite_eq_left he, p]
-  rw [hshift, ← translateEdge_eq_map, torusHorizontalReferenceEdge, translateEdge_torusRightEdge]
-  conv_rhs => rw [(isHorizontalTorusEdge_eq_rightEdge he).choose_spec]
-  congr 1; apply Prod.ext <;> simp [p]
-
-private theorem torusEdgeShift_map_vertical
-    {e : Edge (torusGraph width height)} (he : ¬ IsHorizontalTorusEdge e) :
-    ManyBody.Edge.map (translate (torusEdgeShift e).1 (torusEdgeShift e).2)
-        (torusVerticalReferenceEdge (width - 5) (height - 5)) = e := by
-  have hv : IsVerticalTorusEdge e := (torusEdge_horizontal_or_vertical e).resolve_left he
-  let p := (isVerticalTorusEdge_eq_upEdge hv).choose
-  have hshift : torusEdgeShift e = (p.1 - ((width - 5 + 2 : ℕ) : ZMod width),
-      p.2 - ((height - 5 + 1 : ℕ) : ZMod height)) := by
-    simp only [torusEdgeShift, dite_eq_right he, p]
-  rw [hshift, ← translateEdge_eq_map, torusVerticalReferenceEdge, translateEdge_torusUpEdge]
-  conv_rhs => rw [(isVerticalTorusEdge_eq_upEdge hv).choose_spec]
-  congr 1; apply Prod.ext <;> simp [p]
-
-private noncomputable def torusHorizRefDatum
-    {A : Tensor (torusGraph width height) d}
-    (hAn : IsNormalTorusRectanglePEPS A) (hw : 7 ≤ width) (hh : 7 ≤ height) :=
-  torusHorizontalRectangleBlockingDatum
-    hAn.toNormalTorusRectangleInjectivityHypotheses hAn.unionClosure
-    (xStart := width - 5) (yStart := height - 5)
-    (by omega) (by omega) (Or.inl (by omega)) (Or.inl (by omega))
-
-private noncomputable def torusVertRefDatum
-    {A : Tensor (torusGraph width height) d}
-    (hAn : IsNormalTorusRectanglePEPS A) (hw : 7 ≤ width) (hh : 7 ≤ height) :=
-  torusVerticalRectangleBlockingDatum
-    hAn.toNormalTorusRectangleInjectivityHypotheses hAn.unionClosure
-    (xStart := width - 5) (yStart := height - 5)
-    (by omega) (by omega) (Or.inl (by omega)) (Or.inl (by omega))
-
-open scoped Classical in
-/-- **Periodic every-edge blocking hypotheses on the `n × m` torus (`n, m ≥ 7`).**
-
-Translating the seam-anchored reference blocking data to every edge of the discrete torus
-gives an edge-centred partition `(A₁, A₂, A₃)` into injective regions around every edge.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
-`Papers/1804.04964/paper_normal.tex`. -/
-noncomputable def normalTorusEdgeBlockingHypotheses
-    {A : Tensor (torusGraph width height) d}
-    (hA : IsTorusTranslationInvariant A) (hAn : IsNormalTorusRectanglePEPS A)
-    (hw : 7 ≤ width) (hh : 7 ≤ height) :
-    NormalEdgeBlockingHypotheses
-      (regionInjectivityDataOf (G := torusGraph width height) A)
-      (torusGraph width height) :=
-  NormalEdgeBlockingHypotheses.ofBlockingData fun e =>
-    let ab := torusEdgeShift e
-    if he : IsHorizontalTorusEdge e then
-      normalEdgeBlockingDataCast (hA ab.1 ab.2) (torusEdgeShift_map_horizontal he)
-        (transportBlockingDataAlong A (translate ab.1 ab.2) (torusHorizRefDatum hAn hw hh))
-    else
-      normalEdgeBlockingDataCast (hA ab.1 ab.2) (torusEdgeShift_map_vertical he)
-        (transportBlockingDataAlong A (translate ab.1 ab.2) (torusVertRefDatum hAn hw hh))
-
-open scoped Classical in
-/-- Two normal translation-invariant tensors share the same three-block partition at
-every edge of the torus. -/
-theorem normalTorusEdgeBlockingHypotheses_regions_eq
-    {A B : Tensor (torusGraph width height) d}
-    (hA : IsTorusTranslationInvariant A) (hB : IsTorusTranslationInvariant B)
-    (hAn : IsNormalTorusRectanglePEPS A) (hBn : IsNormalTorusRectanglePEPS B)
-    (hw : 7 ≤ width) (hh : 7 ≤ height) (e : Edge (torusGraph width height)) :
-    (normalTorusEdgeBlockingHypotheses hA hAn hw hh).red e =
-        (normalTorusEdgeBlockingHypotheses hB hBn hw hh).red e ∧
-      (normalTorusEdgeBlockingHypotheses hA hAn hw hh).blue e =
-        (normalTorusEdgeBlockingHypotheses hB hBn hw hh).blue e ∧
-      (normalTorusEdgeBlockingHypotheses hA hAn hw hh).complement e =
-        (normalTorusEdgeBlockingHypotheses hB hBn hw hh).complement e := by
-  dsimp only [normalTorusEdgeBlockingHypotheses, NormalEdgeBlockingHypotheses.red,
-    NormalEdgeBlockingHypotheses.blue, NormalEdgeBlockingHypotheses.complement,
-    NormalEdgeBlockingHypotheses.ofBlockingData_blockingData]
-  split_ifs <;>
-    dsimp only [normalEdgeBlockingDataCast, transportBlockingDataAlong,
-      torusHorizRefDatum, torusVertRefDatum] <;>
-    split_ifs <;> exact ⟨rfl, rfl, rfl⟩
-
-open scoped Classical in
-/-- Every edge of the torus is the unique red-to-blue crossing of its periodic blocking
-frame.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem normalTorusEdgeBlockingHypotheses_singleCrossing
-    {A : Tensor (torusGraph width height) d}
-    (hA : IsTorusTranslationInvariant A) (hAn : IsNormalTorusRectanglePEPS A)
-    (hw : 7 ≤ width) (hh : 7 ≤ height) (e g : Edge (torusGraph width height)) :
-    IsCrossingEdge (G := torusGraph width height) A
-        ((normalTorusEdgeBlockingHypotheses hA hAn hw hh).red e)
-        ((normalTorusEdgeBlockingHypotheses hA hAn hw hh).blue e) g ↔ g = e := by
-  set ab := torusEdgeShift e
-  dsimp only [normalTorusEdgeBlockingHypotheses, NormalEdgeBlockingHypotheses.red,
-    NormalEdgeBlockingHypotheses.blue, NormalEdgeBlockingHypotheses.ofBlockingData_blockingData]
-  by_cases he : IsHorizontalTorusEdge e
-  · rw [dite_eq_left he]; dsimp only [normalEdgeBlockingDataCast]
-    have htr := isCrossingEdge_transportBlockingDataAlong A (translate ab.1 ab.2)
-      (torusHorizRefDatum hAn hw hh)
-      (isCrossingEdge_torusHorizontalRectangleBlockingDatum A
-        hAn.toNormalTorusRectangleInjectivityHypotheses hAn.unionClosure
-        (xStart := width - 5) (yStart := height - 5)
-        (by omega) (by omega) (Or.inl (by omega)) (Or.inl (by omega))) g
-    exact (Iff.rfl.trans htr).trans (by rw [torusEdgeShift_map_horizontal he])
-  · rw [dite_eq_right he]; dsimp only [normalEdgeBlockingDataCast]
-    have htr := isCrossingEdge_transportBlockingDataAlong A (translate ab.1 ab.2)
-      (torusVertRefDatum hAn hw hh)
-      (isCrossingEdge_torusVerticalRectangleBlockingDatum A
-        hAn.toNormalTorusRectangleInjectivityHypotheses hAn.unionClosure
-        (xStart := width - 5) (yStart := height - 5)
-        (by omega) (by omega) (Or.inl (by omega)) (Or.inl (by omega))) g
-    exact (Iff.rfl.trans htr).trans (by rw [torusEdgeShift_map_vertical he])
-
-open scoped Classical in
-/-- **Normal edge blocking to a three-site injective chain and insertion isomorphism.**
-
-For two translationally invariant normal PEPS tensors `A`, `B` on the periodic
-`width × height` square lattice (`width, height ≥ 7`) with injective `2 × 3` and
-`3 × 2` rectangles generating the same state, periodic translates of the seam-anchored
-blocking frames yield at every edge `e` a shared injective partition `(A₁, A₂, A₃)`
-whose coarse three-site chains are both injective (`EdgeBlockedThreeSiteInjective`),
-generate the same coarse state, and satisfy the three-site insertion-algebra isomorphism
-(`IsEdgeBlockedInsertionAlgebraIsomorphism`) on the distinguished coarse bond.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem normalTorusEdgeBlockingToInjectiveChain
-    {A B : Tensor (torusGraph width height) d}
-    (hA : IsTorusTranslationInvariant A) (hB : IsTorusTranslationInvariant B)
-    (hAn : IsNormalTorusRectanglePEPS A) (hBn : IsNormalTorusRectanglePEPS B)
-    (hw : 7 ≤ width) (hh : 7 ≤ height) (hAB : SameState A B)
-    (e : Edge (torusGraph width height)) :
-    let hd := physicalDim_pos_of_isNormalTorusRectanglePEPS hAn hw hh
-    let HA := normalTorusEdgeBlockingHypotheses hA hAn hw hh
-    let HB := normalTorusEdgeBlockingHypotheses hB hBn hw hh
-    let FA := coherentFrameOfBlockingData (HA.blockingData e) hd hAn.bondDim_pos
-    let FB := coherentFrameOfBlockingData (HB.blockingData e) hd hBn.bondDim_pos
-    (HA.red e = HB.red e ∧ HA.blue e = HB.blue e ∧ HA.complement e = HB.complement e) ∧
-      (∀ g, IsCrossingEdge (G := torusGraph width height) A
-          (HA.red e) (HA.blue e) g ↔ g = e) ∧
-      EdgeBlockedThreeSiteInjective (G := coarseGraph) FA.frame.coarseTensor coarseEdgeRB ∧
-      EdgeBlockedThreeSiteInjective (G := coarseGraph) FB.frame.coarseTensor coarseEdgeRB ∧
-      SameState FA.frame.coarseTensor FB.frame.coarseTensor ∧
-      IsEdgeBlockedInsertionAlgebraIsomorphism (G := coarseGraph)
-        FA.frame.coarseTensor FB.frame.coarseTensor coarseEdgeRB := by
-  intro hd HA HB FA FB
-  have hreg := normalTorusEdgeBlockingHypotheses_regions_eq hA hB hAn hBn hw hh e
-  have hsingle := normalTorusEdgeBlockingHypotheses_singleCrossing hA hAn hw hh e
-  have hbond : A.bondDim = B.bondDim :=
-    bondDim_eq_of_normalTorusRectangle hA hB hAn hBn hw hh hAB hd
-  have hInjA := FA.frame.coarseTensor_edgeBlockedThreeSiteInjective
-  have hInjB := FB.frame.coarseTensor_edgeBlockedThreeSiteInjective
-  have hSame := coarseTensor_sameState_of_sameState FA FB
-    (coherentFrameOfBlockingData_isPartition (HA.blockingData e) hd hAn.bondDim_pos)
-    (coherentFrameOfBlockingData_isPartition (HB.blockingData e) hd hBn.bondDim_pos)
-    hreg.1 hreg.2.1 hreg.2.2 hbond hAB
-  exact ⟨hreg, hsingle, hInjA, hInjB, hSame,
-    isEdgeBlockedInsertionAlgebraIsomorphism FA.frame.coarseTensor FB.frame.coarseTensor
-      coarseEdgeRB hInjA hInjB hSame FA.frame.pos_coarseBondDim FB.frame.pos_coarseBondDim⟩
-
-end PeriodicEdgeBlocking
+end WindowInjectivity
 
 /-! ### Single horizontal and vertical gauge matrices on the periodic square lattice -/
 
@@ -657,114 +432,6 @@ private theorem perVertex_gauge_invert
     rw [hprod]; change _ * (μ * (applyGauge B Z).component v (eCast η') σ) = _; ring
   rw [hga, gaugeVertex_applyGauge_inv, ← mul_assoc, inv_mul_cancel₀ hμne, one_mul]; rfl
 
-/-- **Translationally invariant normal gauge absorption.**
-
-In the translationally invariant normal periodic square-lattice setting of
-arXiv:1804.04964, Theorem 3 (`width, height ≥ 7`), the edge gauges from the periodic
-edge blocking are represented by one horizontal matrix `X` and one vertical matrix `Y`.
-Absorbing `Z = torusEdgeGaugeOfHV B hUB X⁻¹ Y⁻¹` into `B` yields
-`Btilde = absorbEdgeGauges B Z` satisfying `PostAbsorptionEdgeInsertionEquality A Btilde`,
-and `B` satisfies the local gauge relation
-`B = λ · (Y on north)(Y⁻¹ on south)(X on west)(X⁻¹ on east) A` with `λ^{n·m} = 1`.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1498--1571 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem tiNormalGaugeAbsorption
-    {A B : Tensor (torusGraph width height) d}
-    (hA : IsTorusTranslationInvariant A) (hB : IsTorusTranslationInvariant B)
-    (hAn : IsNormalTorusRectanglePEPS A) (hBn : IsNormalTorusRectanglePEPS B)
-    (hw : 7 ≤ width) (hh : 7 ≤ height) (hAB : SameState A B) :
-    let hUA := torusUniformBondDim_of_translationInvariant hA
-    let hUB := torusUniformBondDim_of_translationInvariant hB
-    ∃ (hbond : A.bondDim = B.bondDim)
-      (X : GL (Fin (B.bondDim (torusRightEdge 0))) ℂ)
-      (Y : GL (Fin (B.bondDim (torusUpEdge 0))) ℂ)
-      (lam : ℂ),
-      PostAbsorptionEdgeInsertionEquality A
-        (absorbEdgeGauges B (torusEdgeGaugeOfHV B hUB X⁻¹ Y⁻¹)) ∧
-      lam ^ (width * height) = 1 ∧
-      ∀ (v : TorusVertex width height) (η : LocalVirtualConfig A v) (σ : Fin d),
-        B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
-          lam * gaugeVertex A
-            (torusEdgeGaugeOfHV A hUA
-              (glReindex (congr_fun hbond (torusRightEdge 0)).symm X)
-              (glReindex (congr_fun hbond (torusUpEdge 0)).symm Y)) v η σ := by
-  intro hUA hUB
-  have hd : 0 < d := physicalDim_pos_of_isNormalTorusRectanglePEPS hAn hw hh
-  obtain ⟨hbond, Z, hZcov, hedge, μ, hPV, hμ⟩ :=
-    fundamentalTheorem_normalTorusPEPS_unconditional hA hB hAn hBn hw hh hAB hd
-  let X : GL (Fin (B.bondDim (torusRightEdge 0))) ℂ := glTranspose (Z (torusRightEdge 0))
-  let Y : GL (Fin (B.bondDim (torusUpEdge 0))) ℂ := (Z (torusUpEdge 0))⁻¹
-  have hZeq : Z = torusEdgeGaugeOfHV B hUB X⁻¹ Y⁻¹ := by
-    have hcov := eq_torusEdgeGaugeOfHV_of_isTranslationCovariant hB (by omega) (by omega) hZcov
-    have hY : Z (torusUpEdge 0) = Y⁻¹ := (inv_inv _).symm
-    rwa [hY] at hcov
-  have hZinv : (fun e => glReindex (congr_fun hbond e).symm (Z e)⁻¹) =
-      torusEdgeGaugeOfHV A hUA
-        (glReindex (congr_fun hbond (torusRightEdge 0)).symm X)
-        (glReindex (congr_fun hbond (torusUpEdge 0)).symm Y) := by
-    funext e
-    rw [hZeq, ← torusEdgeGaugeOfHV_inv, inv_inv, inv_inv]
-    unfold torusEdgeGaugeOfHV
-    split_ifs with he hord hord
-    · rw [glTranspose_glReindex, ← map_inv, glReindex_glReindex, glReindex_glReindex]
-    · rw [glReindex_glReindex, glReindex_glReindex]
-    · rw [glReindex_glReindex, glReindex_glReindex]
-    · rw [glTranspose_glReindex, ← map_inv, glReindex_glReindex, glReindex_glReindex]
-  refine ⟨hbond, X, Y, μ⁻¹, ⟨hbond, fun e σ N => ?_⟩, ?_, fun v η σ => ?_⟩
-  · change edgeInsertedCoeff A e σ N =
-      edgeInsertedCoeff (applyGauge B (torusEdgeGaugeOfHV B hUB X⁻¹ Y⁻¹)) e σ _
-    rw [← hZeq]; exact hedge e σ N
-  · rw [inv_pow, hμ, inv_one]
-  · have hinv := perVertex_gauge_invert hbond Z hμ hPV v η σ
-    rwa [hZinv] at hinv
-
-/-- **Uniqueness of the horizontal and vertical gauges from gauge absorption.**
-
-Any two pairs `(X, Y)` and `(X', Y')` whose absorbed tensors satisfy
-`PostAbsorptionEdgeInsertionEquality` against `A` differ by multiplicative scalars.
-
-Source: arXiv:1804.04964, Section 3, Theorem 3, line 1471 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem tiNormalGaugeAbsorption_unique
-    {A B : Tensor (torusGraph width height) d}
-    (hA : IsTorusTranslationInvariant A) (hB : IsTorusTranslationInvariant B)
-    (hAn : IsNormalTorusRectanglePEPS A) (hBn : IsNormalTorusRectanglePEPS B)
-    (hw : 7 ≤ width) (hh : 7 ≤ height) (hAB : SameState A B)
-    (X X' : GL (Fin (B.bondDim (torusRightEdge 0))) ℂ)
-    (Y Y' : GL (Fin (B.bondDim (torusUpEdge 0))) ℂ)
-    (hPost : PostAbsorptionEdgeInsertionEquality A
-      (absorbEdgeGauges B
-        (torusEdgeGaugeOfHV B (torusUniformBondDim_of_translationInvariant hB) X⁻¹ Y⁻¹)))
-    (hPost' : PostAbsorptionEdgeInsertionEquality A
-      (absorbEdgeGauges B
-        (torusEdgeGaugeOfHV B (torusUniformBondDim_of_translationInvariant hB) X'⁻¹ Y'⁻¹))) :
-    ∃ cx cy : ℂˣ,
-      X'.val = (cx : ℂ) • X.val ∧ Y'.val = (cy : ℂ) • Y.val := by
-  have hd : 0 < d := physicalDim_pos_of_isNormalTorusRectanglePEPS hAn hw hh
-  have hbond : A.bondDim = B.bondDim := hPost.bondDim_eq
-  let hUB := torusUniformBondDim_of_translationInvariant hB
-  obtain ⟨cx, hcx⟩ := torusAbsorbedGauge_unique_scalar hA hB hAn hBn hw hh hbond hAB hd
-    (torusEdgeGaugeOfHV B hUB X⁻¹ Y⁻¹) (torusEdgeGaugeOfHV B hUB X'⁻¹ Y'⁻¹)
-    (torusRightEdge 0) (hPost.edgeInsertedCoeff_eq (torusRightEdge 0))
-    (hPost'.edgeInsertedCoeff_eq (torusRightEdge 0))
-  obtain ⟨cy, hcy⟩ := torusAbsorbedGauge_unique_scalar hA hB hAn hBn hw hh hbond hAB hd
-    (torusEdgeGaugeOfHV B hUB X⁻¹ Y⁻¹) (torusEdgeGaugeOfHV B hUB X'⁻¹ Y'⁻¹)
-    (torusUpEdge 0) (hPost.edgeInsertedCoeff_eq (torusUpEdge 0))
-    (hPost'.edgeInsertedCoeff_eq (torusUpEdge 0))
-  rw [torusEdgeGaugeOfHV_rightEdge_zero B hUB (by omega),
-    torusEdgeGaugeOfHV_rightEdge_zero B hUB (by omega),
-    glTranspose_inv, inv_inv, glTranspose_inv, inv_inv, glTranspose_coe, glTranspose_coe] at hcx
-  rw [torusEdgeGaugeOfHV_upEdge_zero B hUB (by omega),
-    torusEdgeGaugeOfHV_upEdge_zero B hUB (by omega)] at hcy
-  have hXeq : X'.val = (cx : ℂ) • X.val := by
-    have htr := congrArg Matrix.transpose hcx
-    rwa [Matrix.transpose_transpose, Matrix.transpose_smul, Matrix.transpose_transpose] at htr
-  have hYeq : Y'.val = ((cy⁻¹ : ℂˣ) : ℂ) • Y.val := by
-    have hinv := gl_inv_coe_smul (W := Y⁻¹) (W' := Y'⁻¹) hcy
-    rwa [inv_inv, inv_inv] at hinv
-  exact ⟨cx, cy⁻¹, hXeq, hYeq⟩
-
 /-- **Fundamental Theorem for normal square-lattice PEPS (Molnár et al., Theorem 3).**
 
 Let `A` and `B` be translationally invariant normal PEPS tensors on the periodic
@@ -791,24 +458,46 @@ theorem fundamentalTheorem_normalSquarePEPS
         B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
           lam * gaugeVertex A (torusEdgeGaugeOfHV A hUA X Y) v η σ := by
   intro hUA
-  obtain ⟨hbond, XB, YB, lam, _, hlam, hrel⟩ :=
-    tiNormalGaugeAbsorption hA hB hAn hBn hw hh hAB
-  exact ⟨hbond, glReindex (congr_fun hbond (torusRightEdge 0)).symm XB,
-    glReindex (congr_fun hbond (torusUpEdge 0)).symm YB, lam, hlam, hrel⟩
+  obtain ⟨hbond, Z, μ, hZcov, hPV, hμ⟩ :=
+    exists_translationCovariantGauge_of_normalArcWindows_sameState A B
+      (hAn.isNormalTorusArcWindowPEPS hA (by omega) (by omega))
+      (hBn.isNormalTorusArcWindowPEPS hB (by omega) (by omega)) hA hB hAB
+      (by omega) (by omega) (by omega) (by omega)
+  let hUB := torusUniformBondDim_of_translationInvariant hB
+  let X : GL (Fin (B.bondDim (torusRightEdge 0))) ℂ := glTranspose (Z (torusRightEdge 0))
+  let Y : GL (Fin (B.bondDim (torusUpEdge 0))) ℂ := (Z (torusUpEdge 0))⁻¹
+  have hZeq : Z = torusEdgeGaugeOfHV B hUB X⁻¹ Y⁻¹ := by
+    have hcov := eq_torusEdgeGaugeOfHV_of_isTranslationCovariant hB (by omega) (by omega) hZcov
+    have hY : Z (torusUpEdge 0) = Y⁻¹ := (inv_inv _).symm
+    rwa [hY] at hcov
+  let XA := glReindex (congr_fun hbond (torusRightEdge 0)).symm X
+  let YA := glReindex (congr_fun hbond (torusUpEdge 0)).symm Y
+  have hZinv : (fun e => glReindex (congr_fun hbond e).symm (Z e)⁻¹) =
+      torusEdgeGaugeOfHV A hUA XA YA := by
+    funext e
+    rw [hZeq, ← torusEdgeGaugeOfHV_inv, inv_inv, inv_inv]
+    unfold torusEdgeGaugeOfHV
+    split_ifs with he hord hord
+    · rw [glTranspose_glReindex, ← map_inv, glReindex_glReindex, glReindex_glReindex]
+    · rw [glReindex_glReindex, glReindex_glReindex]
+    · rw [glReindex_glReindex, glReindex_glReindex]
+    · rw [glTranspose_glReindex, ← map_inv, glReindex_glReindex, glReindex_glReindex]
+  refine ⟨hbond, XA, YA, μ⁻¹, by rw [inv_pow, hμ, inv_one], fun v η σ => ?_⟩
+  have hinv := perVertex_gauge_invert hbond Z hμ hPV v η σ
+  rwa [hZinv] at hinv
 
 /-- **Uniqueness clause of Theorem 3.**
 
 Two pairs `(X, Y)` and `(X', Y')` realizing the Theorem 3 local gauge relation with
 `λ^{width·height} = λ'^{width·height} = 1` differ by multiplicative constants.
+Only the hypotheses on `A` are needed.
 
 Source: arXiv:1804.04964, Section 3, Theorem 3, line 1471 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem fundamentalTheorem_normalSquarePEPS_unique
     {A B : Tensor (torusGraph width height) d}
-    (hA : IsTorusTranslationInvariant A) (hB : IsTorusTranslationInvariant B)
-    (hAn : IsNormalTorusRectanglePEPS A) (hBn : IsNormalTorusRectanglePEPS B)
+    (hA : IsTorusTranslationInvariant A) (hAn : IsNormalTorusRectanglePEPS A)
     (hw : 7 ≤ width) (hh : 7 ≤ height) (hbond : A.bondDim = B.bondDim)
-    (hAB : SameState A B)
     (X X' : GL (Fin (A.bondDim (torusRightEdge 0))) ℂ)
     (Y Y' : GL (Fin (A.bondDim (torusUpEdge 0))) ℂ)
     {lam lam' : ℂ} (hlam : lam ^ (width * height) = 1) (hlam' : lam' ^ (width * height) = 1)
@@ -822,7 +511,6 @@ theorem fundamentalTheorem_normalSquarePEPS_unique
           (torusEdgeGaugeOfHV A (torusUniformBondDim_of_translationInvariant hA) X' Y') v η σ) :
     ∃ cx cy : ℂˣ,
       X'.val = (cx : ℂ) • X.val ∧ Y'.val = (cy : ℂ) • Y.val := by
-  have hd : 0 < d := physicalDim_pos_of_isNormalTorusRectanglePEPS hAn hw hh
   let hUA := torusUniformBondDim_of_translationInvariant hA
   have hcast : ∀ (v : TorusVertex width height) (ζ : LocalVirtualConfig B v),
       (fun ie : IncidentEdge (torusGraph width height) v =>
@@ -838,12 +526,12 @@ theorem fundamentalTheorem_normalSquarePEPS_unique
         (fun ie => Fin.cast (congr_fun hbond.symm ie.val) (ζ ie)) σ := fun v ζ σ => by
     have h := hPV' v (fun ie => Fin.cast (congr_fun hbond.symm ie.val) (ζ ie)) σ
     rwa [hcast v ζ] at h
-  obtain ⟨cx, hcx⟩ := torusGauge_unique_scalar_of_perVertex hB hA hBn hAn hw hh
-    hbond.symm hAB.symm hd (torusEdgeGaugeOfHV A hUA X Y) (torusEdgeGaugeOfHV A hUA X' Y')
-    hPV_B hlam hPV'_B hlam' (torusRightEdge 0)
-  obtain ⟨cy, hcy⟩ := torusGauge_unique_scalar_of_perVertex hB hA hBn hAn hw hh
-    hbond.symm hAB.symm hd (torusEdgeGaugeOfHV A hUA X Y) (torusEdgeGaugeOfHV A hUA X' Y')
-    hPV_B hlam hPV'_B hlam' (torusUpEdge 0)
+  have hunique := torusGauge_unique_scalar_of_normalArcWindows
+    (hAn.isNormalTorusArcWindowPEPS hA (by omega) (by omega)) hA (by omega) (by omega)
+    (by omega) (by omega) hbond.symm (torusEdgeGaugeOfHV A hUA X Y)
+    (torusEdgeGaugeOfHV A hUA X' Y') hPV_B hlam hPV'_B hlam'
+  obtain ⟨cx, hcx⟩ := hunique (torusRightEdge 0)
+  obtain ⟨cy, hcy⟩ := hunique (torusUpEdge 0)
   rw [torusEdgeGaugeOfHV_rightEdge_zero A hUA (by omega),
     torusEdgeGaugeOfHV_rightEdge_zero A hUA (by omega)] at hcx
   rw [torusEdgeGaugeOfHV_upEdge_zero A hUA (by omega),

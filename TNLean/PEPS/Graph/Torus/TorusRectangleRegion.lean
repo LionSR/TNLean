@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Graph.Region.InjectiveRegion
-import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+import TNLean.PEPS.Graph.Torus.TorusTranslation
 
 /-!
 # Contiguous coordinate rectangles on the discrete torus
@@ -20,11 +20,7 @@ full-coordinate band (length `width` or `height`) is the whole coordinate range,
 embedding covers without wraparound.
 
 These torus rectangles are the wraparound-avoiding analogue of the open-lattice contiguous
-rectangles of `TNLean/PEPS/Injectivity/Normal/NormalBlocking.lean`, and the rectangular-injectivity
-hypotheses and sliding-window tiling lemmas below are the torus ports of
-`TNLean/PEPS/Injectivity/Normal/NormalRectangleTiling.lean`.  The reference edge of the normal PEPS
-construction sits at the coordinate origin, so the construction's regions span only a few cells and
-stay clear of the wraparound seam.
+rectangles of `TNLean/PEPS/Injectivity/Normal/NormalBlocking.lean`.
 
 The seam-wrapping cyclic rectangle `torusArcRectangle` reads its columns and rows
 through the cyclic distance from a base vertex.
@@ -108,17 +104,6 @@ theorem isTwoByThreeContiguousTorusRectangle_of_bounds
       (torusContiguousRectangle xStart yStart 2 3 : Finset (TorusVertex width height)) :=
   ⟨xStart, yStart, hx, hy, rfl⟩
 
-/-- A bounded contiguous torus rectangle of width three and height two has the $3\times2$ source
-shape.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem isThreeByTwoContiguousTorusRectangle_of_bounds
-    {xStart yStart : ℕ} (hx : xStart + 3 ≤ width) (hy : yStart + 2 ≤ height) :
-    IsThreeByTwoContiguousTorusRectangle
-      (torusContiguousRectangle xStart yStart 3 2 : Finset (TorusVertex width height)) :=
-  ⟨xStart, yStart, hx, hy, rfl⟩
-
 /-! ### The torus rectangular-injectivity hypotheses -/
 
 /-- The coordinate rectangular-injectivity hypotheses on the discrete torus: every contiguous
@@ -155,102 +140,6 @@ theorem rect23_injective
       (torusContiguousRectangle xStart yStart 2 3 : Finset (TorusVertex width height)) :=
   h.twoByThree_injective _ (isTwoByThreeContiguousTorusRectangle_of_bounds hx hy)
 
-/-- A bounded contiguous $3\times2$ coordinate rectangle is injective under the torus rectangular
-injectivity hypotheses.
-
-Source: arXiv:1804.04964, Section 3, Theorem 3 and proof, lines 1407--1452 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem rect32_injective
-    (h : NormalTorusRectangleInjectivityHypotheses κ)
-    {xStart yStart : ℕ} (hx : xStart + 3 ≤ width) (hy : yStart + 2 ≤ height) :
-    κ.IsInjective
-      (torusContiguousRectangle xStart yStart 3 2 : Finset (TorusVertex width height)) :=
-  h.threeByTwo_injective _ (isThreeByTwoContiguousTorusRectangle_of_bounds hx hy)
-
-/-! ### Sliding-window tiling injectivity -/
-
-/-- A wide-or-tall contiguous torus rectangle is the union of contiguous source $2\times3$
-rectangles sliding over it.
-
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1322--1430 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem contiguousRectangle_eq_biUnion_two_by_three
-    (xStart yStart xLen yLen : ℕ) (hx : 2 ≤ xLen) (hy : 3 ≤ yLen) :
-    (torusContiguousRectangle xStart yStart xLen yLen : Finset (TorusVertex width height)) =
-      (Finset.range (xLen - 1) ×ˢ Finset.range (yLen - 2)).biUnion
-        (fun p => torusContiguousRectangle (xStart + p.1) (yStart + p.2) 2 3) := by
-  ext v
-  simp only [mem_torusContiguousRectangle, Finset.mem_biUnion, Finset.mem_product,
-    Finset.mem_range]
-  constructor
-  · rintro ⟨hx0, hx1, hy0, hy1⟩
-    refine ⟨(min (v.1.val - xStart) (xLen - 2), min (v.2.val - yStart) (yLen - 3)), ⟨?_, ?_⟩, ?_⟩
-    · omega
-    · omega
-    · omega
-  · rintro ⟨⟨a, b⟩, ⟨_, _⟩, hv⟩
-    omega
-
-/-- A wide-or-tall contiguous torus rectangle is injective.
-
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union` and proof of Theorem 3, lines
-1322--1452 of `Papers/1804.04964/paper_normal.tex`. -/
-theorem wideRectangle_injective
-    (h : NormalTorusRectangleInjectivityHypotheses κ)
-    (hUnion : RegionInjectivityUnionClosure κ)
-    {xStart yStart xLen yLen : ℕ}
-    (hx : 2 ≤ xLen) (hy : 3 ≤ yLen)
-    (hxw : xStart + xLen ≤ width) (hyh : yStart + yLen ≤ height) :
-    κ.IsInjective
-      (torusContiguousRectangle xStart yStart xLen yLen : Finset (TorusVertex width height)) := by
-  rw [contiguousRectangle_eq_biUnion_two_by_three xStart yStart xLen yLen hx hy]
-  refine hUnion.biUnion_injective ?_ _ ?_
-  · exact ⟨(0, 0), by simp [Finset.mem_product, Finset.mem_range]; omega⟩
-  · rintro ⟨a, b⟩ hab
-    simp only [Finset.mem_product, Finset.mem_range] at hab
-    exact h.rect23_injective (by omega) (by omega)
-
-/-- A wide-and-short contiguous torus rectangle is the union of contiguous source $3\times2$
-rectangles sliding over it.
-
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1322--1430 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem contiguousRectangle_eq_biUnion_three_by_two
-    (xStart yStart xLen yLen : ℕ) (hx : 3 ≤ xLen) (hy : 2 ≤ yLen) :
-    (torusContiguousRectangle xStart yStart xLen yLen : Finset (TorusVertex width height)) =
-      (Finset.range (xLen - 2) ×ˢ Finset.range (yLen - 1)).biUnion
-        (fun p => torusContiguousRectangle (xStart + p.1) (yStart + p.2) 3 2) := by
-  ext v
-  simp only [mem_torusContiguousRectangle, Finset.mem_biUnion, Finset.mem_product,
-    Finset.mem_range]
-  constructor
-  · rintro ⟨hx0, hx1, hy0, hy1⟩
-    refine ⟨(min (v.1.val - xStart) (xLen - 3), min (v.2.val - yStart) (yLen - 2)), ⟨?_, ?_⟩, ?_⟩
-    · omega
-    · omega
-    · omega
-  · rintro ⟨⟨a, b⟩, ⟨_, _⟩, hv⟩
-    omega
-
-/-- A wide-and-short contiguous torus rectangle is injective.
-
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union` and proof of Theorem 3, lines
-1322--1452 of `Papers/1804.04964/paper_normal.tex`. -/
-theorem shortRectangle_injective
-    (h : NormalTorusRectangleInjectivityHypotheses κ)
-    (hUnion : RegionInjectivityUnionClosure κ)
-    {xStart yStart xLen yLen : ℕ}
-    (hx : 3 ≤ xLen) (hy : 2 ≤ yLen)
-    (hxw : xStart + xLen ≤ width) (hyh : yStart + yLen ≤ height) :
-    κ.IsInjective
-      (torusContiguousRectangle xStart yStart xLen yLen : Finset (TorusVertex width height)) := by
-  rw [contiguousRectangle_eq_biUnion_three_by_two xStart yStart xLen yLen hx hy]
-  refine hUnion.biUnion_injective ?_ _ ?_
-  · exact ⟨(0, 0), by simp [Finset.mem_product, Finset.mem_range]; omega⟩
-  · rintro ⟨a, b⟩ hab
-    simp only [Finset.mem_product, Finset.mem_range] at hab
-    exact h.rect32_injective (by omega) (by omega)
-
 end NormalTorusRectangleInjectivityHypotheses
 
 /-! ### The cyclic (seam-wrapping) torus rectangle -/
@@ -277,6 +166,16 @@ def torusArcRectangle (s : TorusVertex width height) (xLen yLen : ℕ) :
     v ∈ torusArcRectangle s xLen yLen ↔
       (v.1 - s.1).val < xLen ∧ (v.2 - s.2).val < yLen := by
   simp [torusArcRectangle]
+
+/-- Every cyclic coordinate rectangle `torusArcRectangle s w h` is the translate by
+`s` of the origin coordinate rectangle `torusContiguousRectangle 0 0 w h`. -/
+theorem torusArcRectangle_eq_map_origin [Fact (1 < width)] [Fact (1 < height)]
+    (s : TorusVertex width height) (w h : ℕ) :
+    torusArcRectangle s w h =
+      Region.map (translate s.1 s.2) (torusContiguousRectangle 0 0 w h) := by
+  ext v
+  simp [mem_torusArcRectangle, mem_torusContiguousRectangle, mem_Region_map, translate,
+    translateEquiv]
 
 end ArcRectangle
 

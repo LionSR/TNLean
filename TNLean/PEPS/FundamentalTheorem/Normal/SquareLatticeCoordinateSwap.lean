@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportData
+import TNLean.PEPS.Injectivity.Region.UnionClosure
+import TNLean.PEPS.Tensor.Region.RegionTransport
+import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
 import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
 
 /-!

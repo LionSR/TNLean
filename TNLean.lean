@@ -2990,17 +2990,14 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ScalarExtraction
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportData
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportInsertion
 import TNLean.PEPS.FundamentalTheorem.Normal.SquareLatticeCoordinateSwap
-import TNLean.PEPS.FundamentalTheorem.Torus.SquareBlockingRoute
+import TNLean.PEPS.FundamentalTheorem.Torus.SquareFundamentalTheorem
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusArcWindowFundamentalTheorem
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusCommonTensor
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusCommonTensorCoordinates
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusCoordinateSwap
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusCornerRegion
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeBlockingCrossing
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeWitnessFamilies
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusFourLegTransformation
@@ -3008,9 +3005,7 @@ import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugedWeightCovariance
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusNativeEdgeKernels
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusRectangleReferenceData
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusStateTranslationInvariant
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusUnconditionalFundamentalTheorem
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusWitnessTranslate
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
 import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
@@ -3091,7 +3086,7 @@ import TNLean.PEPS.Graph.Region.OnSiteOperator
 import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
 import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
-import TNLean.PEPS.Graph.Torus.TorusEdgeBlockingRegion
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 import TNLean.PEPS.Graph.Torus.TorusLabelledBondGeometry
 import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard

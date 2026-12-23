@@ -189,9 +189,13 @@ theorem isCrossingEdge_normalSquareVerticalTranslatedEdge
         IsCrossingEdge (G := squareLatticeGraph height width) (A.transport φ)
           (normalSquareHorizontalTranslatedEdgeRed yStart xStart)
           (normalSquareHorizontalTranslatedEdgeBlue yStart xStart) (ManyBody.Edge.map φ g) := by
-    have h := isCrossingEdge_Region_map A φ
-      (normalSquareVerticalTranslatedEdgeRed xStart yStart)
-      (normalSquareVerticalTranslatedEdgeBlue xStart yStart) g
+    have h : IsCrossingEdge (A.transport φ)
+        (Region.map φ (normalSquareVerticalTranslatedEdgeRed xStart yStart))
+        (Region.map φ (normalSquareVerticalTranslatedEdgeBlue xStart yStart))
+        (ManyBody.Edge.map φ g) ↔ IsCrossingEdge A
+          (normalSquareVerticalTranslatedEdgeRed xStart yStart)
+          (normalSquareVerticalTranslatedEdgeBlue xStart yStart) g := by
+      rw [IsCrossingEdge, IsCrossingEdge, isRegionBoundaryEdge_map, isRegionBoundaryEdge_map]
     rw [Region_map_squareLatticeCoordinateSwap_verticalTranslatedEdgeRed,
       Region_map_squareLatticeCoordinateSwap_verticalTranslatedEdgeBlue] at h
     exact h.symm

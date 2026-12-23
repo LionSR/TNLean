@@ -42,17 +42,16 @@ abbreviates the diagram in Ref.~\cite{Molnar2018NormalPEPS}: $X$ acts on the
 two horizontal virtual legs of the tensor and $Y$ on the two vertical legs,
 with inverses on the outgoing sides. Its conclusion is identical to that of
 Theorem~3 of Ref.~\cite{Molnar2018NormalPEPS};\footnote{Theorem~3 is at
-    \path{Papers/1804.04964/paper_normal.tex:1451--1472}; its torus form is
-    formalized as
-    \leanid{TNLean.PEPS.fundamentalTheorem_normalTorusPEPS_unconditional} in
-    \path{TNLean/PEPS/FundamentalTheorem/Torus/TorusUnconditionalFundamentalTheorem.lean}.} only the hypotheses
+    \path{Papers/1804.04964/paper_normal.tex:1451--1472}; it is formalized, as the
+    case $L=2$, $K=3$ of the corollary, in
+    \leanid{TNLean.PEPS.fundamentalTheorem_normalSquarePEPS}.} only the hypotheses
 differ. Theorem~3 of Ref.~\cite{Molnar2018NormalPEPS} assumes that every
 $2\times3$ \emph{and} every $3\times2$ region is injective and that
 $n, m \geq 7$. The corollary of Ref.~\cite{Molnar2018NormalPEPS} assumes
 injectivity of a single rectangle shape $L \times K$ --- one
 orientation only --- and the sizes $n \geq 2L+1$, $m \geq 2K+1$. For
 $L = K = 2$ this reads: injectivity of every $2\times2$ region and sizes
-$n, m \geq 5$, strictly weaker hypotheses than the formalized theorem in
+$n, m \geq 5$, strictly weaker hypotheses than Theorem~3 in
 both the region shapes and the sizes. The strengthening is therefore
 real even in the smallest case, and grows with $L, K$ (for $L=2$,
 $K=3$ it gives $5 \times 7$ in place of $7 \times 7$).

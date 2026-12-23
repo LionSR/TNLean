@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusRectangleReferenceData
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
+import TNLean.PEPS.Injectivity.Region.NormalEdgeBlockingData
+import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
 import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportInsertion

@@ -565,8 +565,8 @@ For the normal-PEPS Fundamental Theorem of arXiv:1804.04964:
 - `peps_normal_ft_section3_route.tex` (scope restriction, resolved) records
   the Section 3 normal-PEPS blocking route and overlapping-window corollaries
   of arXiv:1804.04964: Lemma `injective_union` for positive bond dimensions,
-  the periodic `n, m ≥ 7` square-lattice Theorem 3 with translation-covariant
-  gauge absorption and `λ^(nm) = 1`, the varying-dimension site-dependent
+  the periodic `n, m ≥ 7` square-lattice Theorem 3 with `λ^(nm) = 1`, obtained
+  from the two-dimensional overlapping-window corollary, the varying-dimension site-dependent
   `n ≥ 2L + 1` Lemma 5 theorem, and the `n ≥ 2L + 1`, `m ≥ 2K + 1`
   two-dimensional overlapping-window corollary (`peps_normal_ft_2d_overlap.tex`,
   resolved), with the arbitrary-graph connectivity correction proved necessary
