@@ -545,6 +545,17 @@ theorem mixedAdjMapLM_pow_apply {α : Type*} [Fintype α] {D₁ D₂ : ℕ}
     simp only [hcons, List.ofFn_cons, Kraus.evalWord_cons, Matrix.conjTranspose_mul,
       Matrix.mul_assoc]
 
+/-- Pointwise convergence of linear maps on a finite-dimensional space is norm convergence. -/
+theorem tendsto_toContinuousLinearMap_of_forall {V : Type*} [NormedAddCommGroup V]
+    [NormedSpace ℂ V] [FiniteDimensional ℂ V] {T : ℕ → V →ₗ[ℂ] V} {T₀ : V →ₗ[ℂ] V}
+    (h : ∀ v, Tendsto (fun k ↦ T k v) atTop (𝓝 (T₀ v))) :
+    Tendsto (fun k ↦ (T k).toContinuousLinearMap) atTop (𝓝 T₀.toContinuousLinearMap) := by
+  let e : (V →L[ℂ] V) ≃L[ℂ] Fin (Module.finrank ℂ V) → V :=
+    ((ContinuousLinearEquiv.ofFinrankEq (Module.finrank_fin_fun ℂ).symm).arrowCongr
+      (1 : V ≃L[ℂ] V)).trans (ContinuousLinearEquiv.piRing _)
+  rw [e.toHomeomorph.isInducing.tendsto_nhds_iff]
+  exact tendsto_pi_nhds.mpr fun i ↦ h _
+
 /-- Power iteration of any finite-dimensional complex operator with algebraically simple
 eigenvalue one and all other eigenvalues strictly inside the open unit disk converges to its
 rank-one spectral projection `x ↦ φ x • R`. -/

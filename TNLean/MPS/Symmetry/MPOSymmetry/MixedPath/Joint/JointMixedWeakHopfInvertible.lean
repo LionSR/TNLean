@@ -510,7 +510,7 @@ theorem exists_unitaryBondGauge_of_bondDim_one (hw1 : D.w = fun _ ↦ 1) (hχ₀
     have hdy := D.dim_eq_of_perm_bondDim_one hχ₀ hχ₁ hM_col hM_row a x₀ y (by omega)
     rw [hR, hdy.1, hdy.2] at hsum_eq
     exact mul_right_cancel₀ (mul_ne_zero (Nat.cast_ne_zero.mpr (D.hD₀ x₀).ne')
-      (Nat.cast_ne_zero.mpr (D.hD₁ x₀).ne')) (by simpa [one_mul] using hsum_eq.symm)
+      (Nat.cast_ne_zero.mpr (D.hD₁ x₀).ne')) (hsum_eq.symm.trans (one_mul _).symm)
   let U (a : Fin r) : Matrix (Fin (D.χ₀ a + D.χ₁ a)) (Fin (D.χ₀ (D.dual a) + D.χ₁ (D.dual a))) ℂ :=
     (Matrix.fromBlocks (lam a • (1 : Matrix (Fin 1) (Fin 1) ℂ).submatrix
         (finCongr (hχ₀ a)) (finCongr (hχ₀ (D.dual a)))) 0 0
@@ -524,7 +524,7 @@ theorem exists_unitaryBondGauge_of_bondDim_one (hw1 : D.w = fun _ ↦ 1) (hχ₀
       Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply, Matrix.submatrix_apply,
       Equiv.symm_apply_apply, Matrix.one_apply, finSumFinEquiv.injective.eq_iff]
     rcases x with x | x <;> rcases y with y | y
-    · rw [hz0 _ x, hz0 _ y]; simpa [mul_comm] using hlam a
+    · rw [hz0 _ x, hz0 _ y]; simpa using (mul_comm _ _).trans (hlam a)
     · simp
     · simp
     · rw [hz1 _ x, hz1 _ y]; simp

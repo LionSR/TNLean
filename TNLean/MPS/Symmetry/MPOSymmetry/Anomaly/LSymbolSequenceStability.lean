@@ -126,17 +126,6 @@ private theorem entrywise_tendsto_of_frobenius {m n : Type*} [Finite m] [Finite 
     { toFun := fun M ↦ M i j, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
   exact (ev.continuous_of_finiteDimensional.tendsto X₀).comp h
 
-/-- Pointwise convergence of linear maps on a finite-dimensional space is norm convergence. -/
-private theorem tendsto_toContinuousLinearMap_of_forall {V : Type*} [NormedAddCommGroup V]
-    [NormedSpace ℂ V] [FiniteDimensional ℂ V] {T : ℕ → V →ₗ[ℂ] V} {T₀ : V →ₗ[ℂ] V}
-    (h : ∀ v, Tendsto (fun k ↦ T k v) atTop (𝓝 (T₀ v))) :
-    Tendsto (fun k ↦ (T k).toContinuousLinearMap) atTop (𝓝 T₀.toContinuousLinearMap) := by
-  let e : (V →L[ℂ] V) ≃L[ℂ] Fin (Module.finrank ℂ V) → V :=
-    ((ContinuousLinearEquiv.ofFinrankEq (Module.finrank_fin_fun ℂ).symm).arrowCongr
-      (1 : V ≃L[ℂ] V)).trans (ContinuousLinearEquiv.piRing _)
-  rw [e.toHomeomorph.isInducing.tendsto_nhds_iff]
-  exact tendsto_pi_nhds.mpr fun i ↦ h _
-
 open scoped Matrix.Norms.Frobenius in
 /-- Entrywise convergence of normalized simple fixed points of a converging sequence of linear
 maps on finite-dimensional matrices. -/

@@ -75,7 +75,7 @@ private theorem weightedMPO_zero_of_sector_ne' {r s d₀ d₁ : ℕ} {D₀ D₁ 
   ext x y; obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective x
   obtain ⟨y, rfl⟩ := finSumFinEquiv.surjective y; rw [weightedMPO_entry', Matrix.zero_apply]
   rcases p with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;> rcases q with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
-    first | exact (hne rfl).elim | simp [jointMixedMPOLetter]
+    first | exact (hne rfl).elim | exact mul_zero _
 end Aux
 
 /-- Weighted unitary Frobenius reciprocity data on `JointMixedFusionBase` with positive weights
@@ -341,11 +341,15 @@ def ofWeightedFrobeniusReciprocity (F : WeightedFrobeniusReciprocity B w) :
         hV₀ := fun y x ↦ hV (F.hIsoA₀ a y x) (F.hIsoA₀ (B.dual a) x y) (F.hFrob₀ a y x)
         hV₁ := fun y x ↦ hV (F.hIsoA₁ a y x) (F.hIsoA₁ (B.dual a) x y) (F.hFrob₁ a y x)
         hMN₀₁ := fun y x ↦ by
-          simpa [sc, F.hM₁_eq, F.star_c_eq_inv] using
-            hMN (F.hw x) (F.hw y) (F.M₀ a y x) (F.hM₀_hmul a y x) 1 (F.c a)
+          have h := hMN (F.hw x) (F.hw y) (F.M₀ a y x) (F.hM₀_hmul a y x) 1 (F.c a)
+          rw [one_smul, one_mul, F.star_c_eq_inv] at h
+          exact (congrArg (fun N ↦ (sc y x • F.M₀ a y x)ᵀ * sc y x • N.map (starRingEnd ℂ))
+            (F.hM₁_eq a y x)).trans h
         hMN₁₀ := fun y x ↦ by
-          simpa [sc, F.hM₁_eq] using
-            hMN (F.hw x) (F.hw y) (F.M₀ a y x) (F.hM₀_hmul a y x) (F.c a) 1 } }
+          have h := hMN (F.hw x) (F.hw y) (F.M₀ a y x) (F.hM₀_hmul a y x) (F.c a) 1
+          rw [one_smul, star_one, mul_one] at h
+          exact (congrArg (fun N ↦ (sc y x • N)ᵀ * sc y x • (F.M₀ a y x).map (starRingEnd ℂ))
+            (F.hM₁_eq a y x)).trans h } }
 
 private def swapPhysFun {d₀ d₁ s : ℕ} {D₀ D₁ : Fin s → ℕ} :
     JointMixedPhysical d₀ d₁ D₀ D₁ → JointMixedPhysical d₀ d₁ D₀ D₁
