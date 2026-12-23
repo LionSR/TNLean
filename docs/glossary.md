@@ -3609,9 +3609,6 @@ involve no boundary.
   only at the base parameter. The more general
   `MPSTensor.eventually_cohomologousTo_of_continuousOn_unique_stationary_density`
   uses supplied continuous locally unique stationary data without unitality.
-  `MPSTensor.H2π_eq_of_continuous_unital_supported_family` gives endpoint
-  cohomology equivalence when the fixed-space and injectivity assumptions hold
-  at every parameter; preconnectedness extends the local conclusion.
 - **Caveat:** the relation contains no virtual representation, factor system,
   or continuous canonical bond data. Its converse, the cohomology obstruction
   `MPSTensor.IsSameExactMPSGappedPhase.cohomologousTo`, is proved through

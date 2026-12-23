@@ -103,33 +103,6 @@ theorem exists_continuous_pow_root_path
   · intro t
     exact (βpath t).property
 
-/-- A continuous family of unitary projective matrices has a continuous
-factor at each pair of group elements. A nonempty virtual index extracts the
-factor from the matrix equality. Source: arXiv:1010.3732, Section II.F.2,
-virtual-path argument following the projective multiplication law. -/
-theorem continuous_projectiveFactor_of_unitaryMatrixPath
-    {G : Type} [Group G] {D : ℕ} (hD : 0 < D)
-    (V : unitInterval → G → Matrix (Fin D) (Fin D) ℂ)
-    (ω : unitInterval → G × G → Units ℂ)
-    (hV : ∀ g, Continuous fun t => V t g)
-    (hunitary : ∀ t g, V t g ∈ Matrix.unitaryGroup (Fin D) ℂ)
-    (hmul : ∀ t g h, V t g * V t h = (ω t (g, h) : ℂ) • V t (g * h))
-    (g h : G) : Continuous fun t => (ω t (g, h) : ℂ) := by
-  let i : Fin D := ⟨0, hD⟩
-  have hformula (t : unitInterval) :
-      (ω t (g, h) : ℂ) = ((V t g * V t h) * (V t (g * h))ᴴ) i i := by
-    rw [hmul t g h, Matrix.smul_mul]
-    have hu : V t (g * h) * (V t (g * h))ᴴ = 1 := by
-      simpa only [Matrix.star_eq_conjTranspose] using
-        Matrix.mem_unitaryGroup_iff.mp (hunitary t (g * h))
-    rw [hu]
-    simp [Matrix.smul_apply]
-  have hc : Continuous
-      (fun t => ((V t g * V t h) * (V t (g * h))ᴴ) i i) :=
-    (((hV g).matrix_mul (hV h)).matrix_mul
-      ((hV (g * h)).matrix_conjTranspose)).matrix_elem i i
-  exact hc.congr (fun t => (hformula t).symm)
-
 /-- Endpoint factor systems are cohomologous when their `D`th powers are
 the determinant coboundary of a continuous nonvanishing path. This is the
 algebraic core of the fixed-dimension obstruction argument in
@@ -186,45 +159,6 @@ theorem projectiveFactor_endpoints_cohomologous_of_det_path
   field_simp [hβnz g 0, hβnz h 0, hβnz (g * h) 1,
     hβnz g 1, hβnz h 1, hβnz (g * h) 0] at hc ⊢
   simpa only [mul_assoc, mul_comm, mul_left_comm] using hc.symm
-
-/-- A continuous path of unitary projective matrices of fixed positive
-dimension has cohomologous factor systems at its endpoints. No topology or
-finiteness assumption is imposed on the symmetry group: continuity is
-required only in the path parameter, separately for each group element.
-
-This is the fixed-dimension virtual obstruction in Schuch–Pérez-García–
-Cirac, arXiv:1010.3732, Section II.F.2, lines 930–946. The passage from a
-physical gapped path to a continuous virtual path is a separate theorem. -/
-theorem unitary_projectivePath_factor_endpoints_cohomologous
-    {G : Type} [Group G] {D : ℕ} (hD : 0 < D)
-    (V : unitInterval → G → Matrix (Fin D) (Fin D) ℂ)
-    (ω : unitInterval → ScalarCocycle G)
-    (hV : ∀ g, Continuous fun t => V t g)
-    (hunitary : ∀ t g, V t g ∈ Matrix.unitaryGroup (Fin D) ℂ)
-    (hmul : ∀ t g h, V t g * V t h = (ω t (g, h) : ℂ) • V t (g * h)) :
-    let ρ : ∀ t, ProjectiveRepresentation (D := D) (ω t) := fun t ↦
-      { X := fun g ↦ Unitary.toUnits ⟨V t g, hunitary t g⟩
-        map_mul' := hmul t }
-    groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-        (ScalarCocycle.isMulCocycle₂_of_projRep (ρ 1) hD)) =
-      groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-        (ScalarCocycle.isMulCocycle₂_of_projRep (ρ 0) hD)) := by
-  apply (H2π_eq_iff_isMulCoboundary₂_div _ _).mpr
-  let d : unitInterval → G → ℂ := fun t g => (V t g).det
-  have hdcont (g : G) : Continuous fun t => d t g :=
-    (hV g).matrix_det
-  have hdnz (t : unitInterval) (g : G) : d t g ≠ 0 := by
-    have hu : V t g * (V t g)ᴴ = 1 := by
-      simpa only [Matrix.star_eq_conjTranspose] using
-        Matrix.mem_unitaryGroup_iff.mp (hunitary t g)
-    exact Matrix.det_ne_zero_of_right_inverse hu
-  have hdet (t : unitInterval) (g h : G) :
-      d t g * d t h = (ω t (g, h) : ℂ) ^ D * d t (g * h) := by
-    have heq := congrArg Matrix.det (hmul t g h)
-    simpa only [d, Matrix.det_mul, Matrix.det_smul, Fintype.card_fin] using heq
-  exact projectiveFactor_endpoints_cohomologous_of_det_path hD ω d
-    (continuous_projectiveFactor_of_unitaryMatrixPath hD V ω hV hunitary hmul)
-    hdcont hdnz hdet
 
 end MPSTensor
 

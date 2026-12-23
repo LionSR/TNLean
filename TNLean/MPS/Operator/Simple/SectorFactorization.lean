@@ -36,15 +36,9 @@ applies to every tail entry in this file. The correction is recorded in
 - `MPOTensor.physicalSlice_sector_factorization`: the sector factorization —
   the transformed physical slice is the direct sum over sectors of
   $l_k \otimes r_k$ once a nonzero tail entry is selected.
-- `MPOTensor.exists_physicalSlice_sector_factorization`: the existence form
-  of the sector factorization for a closure against the normalized
-  fourth-site tail, with the nonzero tail entry supplied by the nonzero four-site trace.
 - `MPOTensor.sectorEta`: the neighboring operators $\eta_{k,h}$, contracting
   the right sector tensor of one site with the left sector tensor of the next
   site over the shared virtual bond.
-- `MPOTensor.physicalSlice_neighboring_contraction`: the bond contraction of
-  two neighboring factorized slices exhibits $\eta_{k,h}$ between the outer
-  sector tensors.
 - `MPOTensor.closedSectorL` and `MPOTensor.closedSectorR`: the closed sector
   tensors $|l_k)$ and $(r_k|$ obtained by tracing the physical legs.
 - `MPOTensor.trace_sectorEta`: the trace identity
@@ -206,44 +200,6 @@ theorem physicalSlice_sector_factorization
       α₁ β₁ α₃ β₃ hkk' l r l' r'
     exact (mul_eq_zero.mp h0).resolve_left hm
 
-/-- **Existence form of the sector factorization.** For a three-site closure
-against the normalized fourth-site tail, a nonzero four-site trace supplies
-the outer
-indices, and the sector tensors $l_k$ and $r_k$ factorize every transformed
-physical slice. For all virtual indices $\beta_1,\alpha_3$,
-
-\[
-  U_B\,\kappa_{\beta_1,\alpha_3}\,U_B^\dagger
-  = \bigoplus_k\,(l_k)_{\beta_1} \otimes (r_k)_{\alpha_3}.
-\]
-
-This is the statement of Lemma C.4 up to the factorization at lines
-1435--1448 for the four-site normalized chain; the neighboring operators
-$\eta_{k,h}$ and their all-length identity are the subsequent steps.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1407--1448. -/
-theorem exists_physicalSlice_sector_factorization
-    (K : MPOTensor d D) (hK : Kraus.IsInjective K)
-    (htrace : (mpo K 4).trace ≠ 0)
-    {ρ : Matrix (Fin d × Fin d × Fin d) (Fin d × Fin d × Fin d) ℂ}
-    (hρ : IsThreeSiteClosure K (normalizedFourSiteTail K) ρ)
-    (hη : EtaStructure ρ) :
-    ∃ (l : (k : Fin hη.m) → Fin D →
-        Matrix (Fin (hη.dL k)) (Fin (hη.dL k)) ℂ)
-      (r : (k : Fin hη.m) → Fin D →
-        Matrix (Fin (hη.dR k)) (Fin (hη.dR k)) ℂ),
-      ∀ β₁ α₃ : Fin D,
-        Matrix.reindex hη.decompB hη.decompB
-            ((hη.U_B : Matrix (Fin d) (Fin d) ℂ) * physicalSlice K β₁ α₃ *
-              (hη.U_B : Matrix (Fin d) (Fin d) ℂ)ᴴ)
-          = Matrix.blockDiagonal' fun k =>
-              Matrix.kroneckerMap (· * ·) (l k β₁) (r k α₃) := by
-  obtain ⟨β₃, α₁, hm⟩ := exists_normalizedFourSiteTail_entry_ne_zero K htrace
-  exact ⟨fun k β₁ => sectorTensorL K hK hη (normalizedFourSiteTail K) α₁ β₃ k β₁,
-    fun k α₃ => sectorTensorR K hK hη β₃ k α₃,
-    fun β₁ α₃ => physicalSlice_sector_factorization K hK
-      (normalizedFourSiteTail K) ρ hρ hη hm β₁ α₃⟩
-
 /-! ### The neighboring operators $\eta_{k,h}$ -/
 
 /-- **The neighboring operator $\eta_{k,h}$.** The right sector tensor $r_k$
@@ -269,61 +225,6 @@ noncomputable def sectorEta
   ∑ γ : Fin D,
     Matrix.kroneckerMap (· * ·) (sectorTensorR K hK hη β₃ k γ)
       (sectorTensorL K hK hη R α₁ β₃ h γ)
-
-/-- **The neighboring bond contraction.** In the setting of the sector
-factorization, contracting the shared virtual bond of two neighboring
-factorized physical slices leaves the neighboring operator between the outer
-sector tensors: for all sectors $k, h$ and virtual indices
-$\beta_1, \alpha_3$,
-
-\[
-  \sum_{\gamma}
-    \bigl[U_B\,\kappa_{\beta_1,\gamma}\,U_B^\dagger\bigr]^{(k)}
-    \bigl[U_B\,\kappa_{\gamma,\alpha_3}\,U_B^\dagger\bigr]^{(h)}
-  = (l_k)_{\beta_1} \otimes \eta_{k,h} \otimes (r_h)_{\alpha_3},
-\]
-
-stated entrywise on the sector blocks. This is the single-bond step of the
-identity assembling $\bigotimes_{n} \eta_{k_n,k_{n+1}}$ from the factorized
-chain.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1441--1449. -/
-theorem physicalSlice_neighboring_contraction
-    (K : MPOTensor d D) (hK : Kraus.IsInjective K)
-    (R : Matrix (Fin D) (Fin D) ℂ)
-    (ρ : Matrix (Fin d × Fin d × Fin d) (Fin d × Fin d × Fin d) ℂ)
-    (hρ : IsThreeSiteClosure K R ρ) (hη : EtaStructure ρ)
-    {α₁ β₃ : Fin D} (hm : R β₃ α₁ ≠ 0) (β₁ α₃ : Fin D) (k h : Fin hη.m)
-    (l₁ l₁' : Fin (hη.dL k)) (r₁ r₁' : Fin (hη.dR k))
-    (l₂ l₂' : Fin (hη.dL h)) (r₂ r₂' : Fin (hη.dR h)) :
-    ∑ γ : Fin D,
-      Matrix.reindex hη.decompB hη.decompB
-          ((hη.U_B : Matrix (Fin d) (Fin d) ℂ) * physicalSlice K β₁ γ *
-            (hη.U_B : Matrix (Fin d) (Fin d) ℂ)ᴴ)
-          ⟨k, (l₁, r₁)⟩ ⟨k, (l₁', r₁')⟩ *
-        Matrix.reindex hη.decompB hη.decompB
-          ((hη.U_B : Matrix (Fin d) (Fin d) ℂ) * physicalSlice K γ α₃ *
-            (hη.U_B : Matrix (Fin d) (Fin d) ℂ)ᴴ)
-          ⟨h, (l₂, r₂)⟩ ⟨h, (l₂', r₂')⟩ =
-      sectorTensorL K hK hη R α₁ β₃ k β₁ l₁ l₁' *
-        sectorEta K hK hη R α₁ β₃ k h (r₁, l₂) (r₁', l₂') *
-        sectorTensorR K hK hη β₃ h α₃ r₂ r₂' := by
-  have hslice : ∀ (β α : Fin D) (k₀ : Fin hη.m) (l l' : Fin (hη.dL k₀))
-      (r r' : Fin (hη.dR k₀)),
-      Matrix.reindex hη.decompB hη.decompB
-          ((hη.U_B : Matrix (Fin d) (Fin d) ℂ) * physicalSlice K β α *
-            (hη.U_B : Matrix (Fin d) (Fin d) ℂ)ᴴ) ⟨k₀, (l, r)⟩ ⟨k₀, (l', r')⟩ =
-        sectorTensorL K hK hη R α₁ β₃ k₀ β l l' *
-          sectorTensorR K hK hη β₃ k₀ α r r' := by
-    intro β α k₀ l l' r r'
-    rw [physicalSlice_sector_factorization K hK R ρ hρ hη hm β α,
-      Matrix.blockDiagonal'_apply_eq]
-    rfl
-  simp_rw [hslice, sectorEta, Matrix.sum_apply]
-  rw [Finset.mul_sum, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun γ _ => ?_
-  simp only [Matrix.kroneckerMap_apply]
-  ring
 
 /-- **The closed sector tensor $(r_k|$.** Tracing the two physical legs of the
 right sector tensor leaves a vector over the virtual bond:

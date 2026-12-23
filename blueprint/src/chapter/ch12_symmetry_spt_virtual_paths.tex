@@ -1015,10 +1015,8 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     \label{thm:spt_virtual_path_class_invariance}
     \lean{MPSTensor.continuous_rootOfUnity_path_const,
         MPSTensor.exists_continuous_pow_root_path,
-        MPSTensor.continuous_projectiveFactor_of_unitaryMatrixPath,
         MPSTensor.continuous_projectiveFactor_of_invertibleMatrixPath,
         MPSTensor.projectiveFactor_endpoints_cohomologous_of_det_path,
-        MPSTensor.unitary_projectivePath_factor_endpoints_cohomologous,
         MPSTensor.invertible_projectivePath_factor_endpoints_cohomologous}
     \leanok
     \uses{def:cohomologous_to}
@@ -1027,8 +1025,7 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     $\gamma\in[0,1]$ for each $g\in G$ and obey
     $V_\gamma(g)V_\gamma(h)=\omega_\gamma(g,h)V_\gamma(gh)$.
     Then $\omega_0$ and $\omega_1$ are cohomologous as
-    $\C^\times$-valued factor systems. In particular, this holds for
-    unitary virtual matrices. This theorem assumes the
+    $\C^\times$-valued factor systems. This theorem assumes the
     virtual path; extracting compatible continuous tensors from an
     independent exact MPS ground-state path, including changes of
     bond dimension, is a separate step in the classification theorem
@@ -1169,91 +1166,6 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     $\sigma=0$, contradicting its trace.
 \end{proof}
 
-\begin{lemma}[Local cohomology for a continuous supported density]
-    \label{thm:spt_supported_density_class_invariance}
-    \lean{MPSTensor.eventually_cohomologousTo_of_continuous_supported_density}
-    \leanok
-    \uses{def:projective_rep}
-    For $t\in[0,1]$, let $B(t)$ be a continuous tensor family of fixed
-    bond dimension $k$, and let $\sigma(t)$ be a continuous positive semidefinite matrix
-    family of trace one. Choose pointwise isometric support frames
-    $K(t):\C^{D(t)}\to\C^k$ and put
-    $A^i(t)=K(t)^\dagger B^i(t)K(t)$.
-    Suppose the unitary virtual actions of $A(t)$ implement a
-    fixed exact physical symmetry and commute with
-    $K(t)^\dagger\sigma(t)K(t)$.
-    If $A(t_0)$ is one-site injective, the virtual factor systems at
-    $t$ and $t_0$ are cohomologous for all sufficiently nearby $t$.
-    The dimensions $D(t)$, support frames and virtual actions need no
-    continuity, and no projective action is required on the complementary
-    bond space.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spt_local_spectral_support,thm:spt_supported_frame_comparison,thm:spt_local_invariant_compression}
-    Retain the separated spectral corner whose base value is the full
-    support of $\sigma(t_0)$, and extend $K(t_0)$ to its continuous
-    isometric frame $J(t)$. This corner lies in the support of
-    $\sigma(t)$ and is invariant under each individually extended virtual
-    matrix. Thus $K(t)^\dagger J(t)$ is an invariant isometric frame in
-    the minimal bond space. Its compression is the continuous
-    tensor $J(t)^\dagger B(t)J(t)$, which equals $A(t_0)$ at the base.
-    Apply local cohomology invariance under pointwise compression.
-\end{proof}
-
-\begin{lemma}[Cohomology under pointwise invariant compression]
-    \label{thm:spt_pointwise_invariant_compression}
-    \lean{Matrix.isometry_compression_conj_of_commute,
-        MPSTensor.cohomologousTo_of_continuous_injective_pointwise_compression}
-    \leanok
-    \uses{def:projective_rep}
-    Let $A(t)$ have bond dimension $D(t)$, and let $V_g(t)$ be a unitary
-    projective representation with factor $\omega_t$ implementing exact
-    covariance for a fixed physical action. Let
-    $J(t):\C^r\to\C^{D(t)}$ be isometric, where $r>0$, and suppose
-    $V_g(t)$ commutes with $J(t)J(t)^\dagger$.
-    If $C^i(t)=J(t)^\dagger A^i(t)J(t)$ is continuous and one-site
-    injective for $0\leq t\leq1$, then $\omega_1$ and $\omega_0$ are
-    cohomologous. No continuity of $D(t)$, $A(t)$, $J(t)$ or $V_g(t)$
-    is required, and the tensor letters need not preserve the included
-    bond subspace.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spt_invariant_bond_compression,thm:spt_tensor_path_class_invariance}
-    Commutation with $JJ^\dagger$ gives
-    $J^\dagger X=(J^\dagger XJ)J^\dagger$ and
-    $X^\dagger J=J(J^\dagger XJ)^\dagger$. Hence conjugation descends
-    to the compressed tensors. The compressed virtual representation
-    has exactly the factor $\omega_t$. Apply cohomology invariance for
-    continuous injective tensor families to $C(t)$.
-\end{proof}
-
-\begin{lemma}[Local cohomology under invariant compression]
-    \label{thm:spt_local_invariant_compression}
-    \lean{MPSTensor.eventually_isInjective_of_continuousAt,
-        Set.Icc.eventually_forall_convexComb,
-        MPSTensor.eventually_cohomologousTo_of_continuousOn_pointwise_compression,
-        MPSTensor.eventually_cohomologousTo_of_continuous_pointwise_compression,
-        MPSTensor.eventually_cohomologousTo_of_continuousOn_invariant_compression}
-    \leanok
-    Under the pointwise compression assumptions, it suffices that $C(t)$
-    be continuous on a neighborhood of $t_0$ and injective at $t_0$.
-    Then $\omega_t$ and $\omega_{t_0}$ are cohomologous for all
-    sufficiently nearby $t$. For a fixed ambient bond space,
-    continuity of $A(t)$ and $J(t)$ on that neighborhood implies the
-    required continuity of $C(t)=J(t)^\dagger A(t)J(t)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:spt_pointwise_invariant_compression}
-    The Gram matrix of the one-site physical coefficient matrix is
-    invertible at $t_0$ and remains invertible nearby. Thus injectivity
-    persists locally. Every sufficiently short affine subinterval
-    issuing from $t_0$ remains in this neighborhood. Reparametrize it
-    by $[0,1]$ and apply the pointwise compression theorem.
-\end{proof}
-
 \begin{lemma}[Symmetry of a unique stationary matrix]
     \label{thm:spt_unique_stationary_symmetry}
     \lean{MPSTensor.adjointMap_rotatePhysical_eq_of_unitary,
@@ -1301,7 +1213,6 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 \begin{lemma}[Local cohomology from unique stationary bond data]
     \label{thm:spt_local_unique_stationary_class}
     \lean{MPSTensor.eventually_cohomologousTo_of_continuousOn_unique_stationary_density,
-        MPSTensor.eventually_cohomologousTo_of_continuous_unique_stationary_density,
         MPSTensor.eventually_cohomologousTo_of_continuous_unital_supported_family}
     \leanok
     Let $T$ be a topological space and let $B(t)$, $t\in T$, be a
@@ -1320,10 +1231,17 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spt_stationary_density_compression,thm:spt_unique_stationary_symmetry,thm:spt_local_stationary_density,thm:spt_local_spectral_support,thm:spt_supported_frame_comparison,thm:spt_local_invariant_compression}
+    \uses{thm:spt_stationary_density_compression,thm:spt_unique_stationary_symmetry,thm:spt_local_stationary_density,thm:spt_local_spectral_support,thm:spt_supported_frame_comparison,thm:spt_invariant_bond_compression,thm:spc_aux_local_tensor_class}
     Compression preserves stationary uniqueness. Exact physical covariance
     then forces each virtual action to commute with the compressed
-    density. Apply the spectral-corner argument on the open neighborhood.
+    density. Retain the separated spectral corner of $\sigma(t)$ whose value
+    at $t_0$ is the full support of $\sigma(t_0)$, and extend the support frame
+    $K(t_0)$ to its continuous isometric frame $J(t)$ on an open neighborhood.
+    The corner lies in the support of $\sigma(t)$ and is invariant under the
+    virtual actions, so the actions restrict to it with the same factors and
+    act on the continuous tensors $J(t)^\dagger B(t)J(t)$, which at $t_0$ equal
+    the injective compressed tensor. The virtual class of such a family is
+    locally constant at $t_0$.
     In the unital case, first construct the local unique continuous
     density and identify the given pointwise stationary choice with it.
 \end{proof}

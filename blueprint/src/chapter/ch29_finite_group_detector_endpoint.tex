@@ -1,48 +1,26 @@
 \subsection{Endpoint dependence of the finite-group detector}
 
-\begin{lemma}[Conditional detection from comparisons at every intermediate state]
+\begin{lemma}[Transport of a vector through a product of operators]
     \label{lem:mpug_detector_conditional_transport}
     \lean{MPOTensor.FiniteGroupDetector.reverse_prod_mulVec_eq_smul_of_steps,
-        MPOTensor.FiniteGroupDetector.detectorTransportWord,
-        MPOTensor.FiniteGroupDetector.detectorTransportWord_mulVec_of_phased_intermediate_states,
-        MPOTensor.FiniteGroupDetector.detectorTransportWord_mulVec_of_intermediate_states,
-        MPOTensor.FiniteGroupDetector.star_dotProduct_detectorTransportWord_of_intermediate_states}
+        MPOTensor.FiniteGroupDetector.detectorTransportWord}
     \leanok
-    Let $F_0,\ldots,F_m$ be forward interval operators, and let
-    $D_0^{\dagger},\ldots,D_m^{\dagger}$ be the undo operators in
-    chronological order. Suppose reference vectors and coefficients satisfy
+    For forward interval operators $F_0,\ldots,F_m$ and undo operators
+    $D_0^{\dagger},\ldots,D_m^{\dagger}$, in chronological order, the detector
+    word is $D_m^{\dagger}\cdots D_0^{\dagger}F_m\cdots F_0$. If operators
+    $A_0,\ldots,A_{n-1}$, vectors $v_0,\ldots,v_n$ and scalars
+    $c_0,\ldots,c_{n-1}$ satisfy $A_rv_r=c_rv_{r+1}$ for $0\le r<n$, then
     \begin{align}
-        F_0\psi & =v_0,  & F_{r+1}v_r       & =c_rv_{r+1} &  & (0\leq r<m),\notag     \\
-        w_0     & =v_m,  & D_r^{\dagger}w_r & =w_{r+1}    &  & (0\leq r\leq m),\notag \\
-        w_{m+1} & =\psi. &                  &             &  &
-        \label{eq:mpug_detector_intermediate_comparisons}
-    \end{align}
-    Then
-    \begin{align}
-        D_m^{\dagger}\cdots D_0^{\dagger}F_m\cdots F_0\psi
-         & =\left(\prod_{r=0}^{m-1}c_r\right)\psi.
+        A_{n-1}\cdots A_0v_0
+         & =\left(\prod_{r=0}^{n-1}c_r\right)v_n.
         \label{eq:mpug_detector_conditional_transport}
     \end{align}
-    Its expectation in a normalized $\psi$ is $\prod_{r=0}^{m-1}c_r$.
-    The comparisons in (\ref{eq:mpug_detector_intermediate_comparisons})
-    are explicit additional assumptions. Deriving them for a specified
-    class of truncations, and identifying their forward actions with the
-    domain-wall actions in \cite[Section~V]{GarreRubioSchuch2024DomainWall},
-    are separate requirements for a corrected detection theorem
-    \cite{gap:gs24_truncation_detector_endpoint_dependence}.
-    More generally, if the undo comparisons are
-    $D_r^{\dagger}w_r=e_rw_{r+1}$, the final scalar also contains
-    $\prod_{r=0}^m e_r$. These undo factors cannot be discarded without
-    an additional comparison or normalization argument.
+    Applied to a detector word, the product contains the scalars of the undo
+    steps as well as those of the forward steps.
 \end{lemma}
 
 \begin{proof}\leanok
-    Induction on the chronological forward steps gives
-    $F_m\cdots F_0\psi=(\prod_{r=0}^{m-1}c_r)v_m$.
-    Linearity carries the scalar through every undo step, and the second
-    line of (\ref{eq:mpug_detector_intermediate_comparisons}) returns the
-    vector to $\psi$. The normalized expectation follows by taking its
-    inner product with $\psi$.
+    Induction on $n$, using linearity of $A_{n-1}$.
 \end{proof}
 
 \begin{lemma}[The complete retained-circuit detector at even order]

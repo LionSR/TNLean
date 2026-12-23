@@ -760,32 +760,3 @@ In the middle-site basis selected by $U_B$, the same factorization
     vanishes, and since $R_{\beta_3,\alpha_1}\ne0$ the sector itself
     vanishes.
 \end{proof}
-
-\begin{theorem}[Existence of the sector tensors]
-    \label{thm:mpdo_exists_sector_factorization}
-    \lean{MPOTensor.exists_physicalSlice_sector_factorization}
-    \leanok
-    \uses{def:mpdo_sector_tensors,def:mpdo_normalized_four_site_tail}
-    Let $\mathcal K$ be injective with nonzero four-site trace, let $\rho$ be a
-    three-site closure of $\mathcal K$ against the normalized fourth-site tail
-    $R_4$, and choose a Hayashi decomposition of $\rho$. Then there exist
-    sector tensors $l_k$ and $r_k$ such that, for all virtual indices
-    $\beta_1,\alpha_3$,
-    \begin{align}
-        U_B\,\kappa_{\beta_1,\alpha_3}\,U_B^\dagger
-         & =\bigoplus_k
-        (l_k)_{\beta_1}\otimes(r_k)_{\alpha_3}.
-        \notag
-    \end{align}
-    The neighboring operators $\eta_{k,h}$ are formed from these tensors
-    in Definition~\ref{def:mpdo_sector_eta}; the remaining steps of
-    \cite[Appendix~C.2, Lemma~C.4]{Cirac2016MPDO_arXiv} prove the
-    all-length identity and primitivity.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpdo_sector_factorization,thm:mpdo_normalized_four_site_tail_entry_ne_zero}
-    A nonzero four-site trace yields outer indices with
-    $(R_4)_{\beta_3,\alpha_1}\ne0$, and the sector factorization applies.
-\end{proof}

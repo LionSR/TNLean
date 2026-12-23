@@ -1995,7 +1995,7 @@ import TNLean.MPS.RFP.ResidualWordSpan
 import TNLean.MPS.RFP.ZCLReverse
 import TNLean.MPS.Symmetry.ContinuousFamily.CompactMinimalClassStability
 import TNLean.MPS.Symmetry.ContinuousFamily.GlobalVirtualGauge
-import TNLean.MPS.Symmetry.ContinuousFamily.LocalInvariantCompression
+import TNLean.MPS.Symmetry.ContinuousFamily.LocalClassStability
 import TNLean.MPS.Symmetry.ContinuousFamily.LocalVirtualGauge
 import TNLean.MPS.Symmetry.ContinuousFamily.NearbyInjectiveAdjointActions
 import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportedDensityPhaseInvariance

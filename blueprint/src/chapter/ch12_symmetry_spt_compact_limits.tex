@@ -2038,22 +2038,15 @@ argument below.
     cohomology relation.
 \end{proof}
 
-\begin{lemma}[Endpoint cohomology for a given unital family]
-    \label{thm:spt_unital_supported_path_class}
-    \lean{TNLean.Algebra.isMulCoboundary₂_div_of_eventually_at_all_points,
-        MPSTensor.H2π_eq_of_continuous_unital_supported_family}
+\begin{lemma}[Locally constant cohomology classes]
+    \label{thm:spt_locally_constant_class}
+    \lean{TNLean.Algebra.isMulCoboundary₂_div_of_eventually_at_all_points}
     \leanok
-    In the unital case of the preceding local theorem, suppose the ambient
-    adjoint fixed space has complex dimension one and every minimal support
-    compression is one-site injective at every parameter in $[0,1]$.
-    Then the endpoint virtual factors are cohomologous. More generally,
-    a scalar cohomology class that is locally constant on a preconnected
+    A scalar cohomology class that is locally constant on a preconnected
     parameter space is constant throughout that space.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spt_local_unique_stationary_class}
     Local constancy gives a locally constant map into the quotient by
-    scalar cohomology. Such a map is constant on a preconnected space.
-    Apply this to the unit interval and its two endpoints.
+    scalar coboundaries. Such a map is constant on a preconnected space.
 \end{proof}
