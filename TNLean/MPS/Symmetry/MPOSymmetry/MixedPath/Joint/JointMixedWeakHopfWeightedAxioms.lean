@@ -461,8 +461,10 @@ theorem oneSiteIsometry_of_weightedFrobeniusReciprocity (F : WeightedFrobeniusRe
             first | (simp [physSector] at hv huv; done) |
               (rcases α with α | α <;> rcases β with β | β <;> simp only [swapPhys, swapPhysFun,
                 Equiv.coe_fn_mk, jointMixedMPOLetter, jointPhysWeight, star_zero, mul_zero])
-          all_goals congr 1; simp only [star_sum, star_mul', F.hIsoA₀, F.hIsoA₁,
-            Matrix.conjTranspose_apply, star_star, mul_comm]
+          all_goals
+            refine congrArg _ ((star_sum _ _).trans (Finset.sum_congr rfl fun μ _ ↦ ?_))
+            rw [star_mul', F.hIsoA₀, F.hIsoA₁, Matrix.conjTranspose_apply,
+              Matrix.conjTranspose_apply, star_star, mul_comm]
         · dsimp only [T, e]
           rw [weightedMPO_zero_of_sector_ne' _ _ _ huv, Matrix.conjTranspose_zero,
             weightedMPO_zero_of_sector_ne' _ _ _ (by

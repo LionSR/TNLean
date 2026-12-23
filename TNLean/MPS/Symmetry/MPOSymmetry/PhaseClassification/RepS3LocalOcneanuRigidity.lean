@@ -252,7 +252,7 @@ section RepS3SingleOrbit
 private def i0 : Fin (repS3M 0) := ⟨0, by decide⟩
 private def i2 : Fin (repS3M 2) := ⟨0, by decide⟩
 private def i1 (x : Fin 2) : Fin (repS3M 1) := ⟨x.val, x.isLt⟩
-private abbrev f0 (a b c : Fin 3) (h : 0 < repS3Fusion a b c := by decide) :
+private abbrev f0 (a b c : Fin 3) (h : 0 < repS3Fusion a b c := by exact Nat.one_pos) :
     Fin (repS3Fusion a b c) := ⟨0, h⟩
 private abbrev gM {n : ℕ} (g : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ := g.val
 private abbrev gI {n : ℕ} (g : GL (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ := (g⁻¹ : GL (Fin n) ℂ).val

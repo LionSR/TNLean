@@ -496,7 +496,7 @@ theorem multiBlockCoupledPentagon_regauge (F : FusionFSymbols Nf)
                 (sum2_comm_mb _).trans (Finset.sum_congr rfl fun _ _ ↦
                   (sum2_comm_mb _).trans (Finset.sum_congr rfl fun _ _ ↦ ?_))))
             simp_rw [← Finset.mul_sum]; exact congrArg (_ * ·) (sum2_comm_mb _)
-    simp_rw [hpull]; exact sum_pull4_mul W _
+    exact (Finset.sum_congr rfl fun v _ ↦ hpull v).trans (sum_pull4_mul W _)
   have hRHS :
       (∑ l : Fin (M f x z),
         regaugeMultiBlockLSymbols G L b c x z ⟨w, j, k⟩ ⟨f, l, μ⟩ *
@@ -718,7 +718,8 @@ theorem multiBlockCoupledPentagon_of_exact_action {F : FusionFSymbols Nf}
             VA c x w k t₂ (finProdFinEquiv (xc, u))) *
           ∑ ze, WF v c e χ' (finProdFinEquiv (yv, xc)) ze * Qe ze u) *
         F a b c e ⟨v, η, χ'⟩ ⟨f, μ, ν⟩ := by
-      dsimp only [S]; simp_rw [hterm]
+      refine (Finset.sum_congr rfl fun xa _ ↦ Finset.sum_congr rfl fun xb _ ↦
+        Finset.sum_congr rfl fun xc _ ↦ Finset.sum_congr rfl fun u _ ↦ hterm xa xb xc u).trans ?_
       refine (sum4_comm_mb _).trans (Finset.sum_congr rfl fun v _ ↦
         (sum4_comm_mb _).trans (Finset.sum_congr rfl fun η _ ↦
           (sum4_comm_mb _).trans (Finset.sum_congr rfl fun χ' _ ↦ ?_)))
@@ -783,7 +784,8 @@ theorem multiBlockCoupledPentagon_of_exact_action {F : FusionFSymbols Nf}
             ∑ ze, WF a f e ν (finProdFinEquiv (xa, yf)) ze * Qe ze u := fun _ _ _ _ ↦ by
         simp_rw [Finset.sum_mul, Finset.mul_sum]; rw [Finset.sum_comm]
         exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
-      dsimp only [S]; simp_rw [hterm2]
+      refine (Finset.sum_congr rfl fun xa _ ↦ Finset.sum_congr rfl fun xb _ ↦
+        Finset.sum_congr rfl fun xc _ ↦ Finset.sum_congr rfl fun u _ ↦ hterm2 xa xb xc u).trans ?_
       refine Finset.sum_congr rfl fun _ _ ↦ (sum3_comm_mb _).trans
         (Finset.sum_congr rfl fun _ _ ↦ ?_)
       refine (sum2_comm_mb _).trans (Finset.sum_congr rfl fun _ _ ↦ ?_)

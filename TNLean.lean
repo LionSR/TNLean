@@ -2200,6 +2200,7 @@ import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedPeriodicGroundLineObst
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedWeakHopfAverage
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedWeakHopfRealizationObstruction
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.NonunitalEnlargedWeakHopf
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentCommutation
 import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentHamiltonian
 import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryProjectionAverage

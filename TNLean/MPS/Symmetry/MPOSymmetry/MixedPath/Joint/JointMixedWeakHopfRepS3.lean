@@ -236,7 +236,9 @@ private theorem repS3Irrep_conj_eq (a : Fin 3) (g : Fin 6) :
   have hc2 : starRingEnd ℂ (omega3 ^ 2) = omega3 := by rw [map_pow, conj_omega3_sq]
   match a with
   | 0 => ext i j; fin_cases i; fin_cases j; simp [repS3Irrep, repS3Gauge]
-  | 2 => fin_cases g <;> (ext i j; fin_cases i; fin_cases j; simp [repS3Irrep, repS3Gauge])
+  | 2 =>
+    ext i j; fin_cases i; fin_cases j
+    by_cases hg : g.val < 3 <;> simp [repS3Irrep, repS3Gauge, hg]
   | 1 =>
     match g with
     | 0 => exact diag2_conj (by simp) (by simp)
@@ -484,7 +486,8 @@ private theorem repS3CG_orth (a b c₁ c₂ : Fin 3) (μ₁ : Fin (repS3Mult a b
     (repS3CG a b c₁ μ₁)ᴴ * repS3CG a b c₂ μ₂ = 0 := by
   have hcne : c₁ ≠ c₂ := by
     rintro rfl; exact hne (by congr 1; exact Fin.ext (by
-      have hle : repS3Mult a b c₁ ≤ 1 := by fin_cases a <;> fin_cases b <;> fin_cases c₁ <;> decide
+      have hle : repS3Mult a b c₁ ≤ 1 :=
+        (by decide : ∀ a b c : Fin 3, repS3Mult a b c ≤ 1) a b c₁
       omega))
   match a, b, c₁, c₂ with
   | 1, 1, 0, 1 | 1, 1, 1, 0 | 1, 1, 0, 2 | 1, 1, 2, 0 | 1, 1, 1, 2 | 1, 1, 2, 1 =>
@@ -629,8 +632,10 @@ private theorem repS3CG_intertwine (a b c : Fin 3) (μ : Fin (repS3Mult a b c)) 
       repS3CG a b c μ = repS3CG a b c μ * repS3Irrep c g := by
   have hsq : omega3 * omega3 = omega3 ^ 2 := (pow_two omega3).symm
   match a, b, c with
-  | 0, 0, 0 | 0, 2, 2 | 2, 0, 2 | 2, 2, 0 =>
-    fin_cases g <;> (ext i j; fin_cases i; fin_cases j; simp [repS3Irrep, repS3CG])
+  | 0, 0, 0 => ext i j; fin_cases i; fin_cases j; simp [repS3Irrep, repS3CG]
+  | 0, 2, 2 | 2, 0, 2 | 2, 2, 0 =>
+    ext i j; fin_cases i; fin_cases j
+    by_cases hg : g.val < 3 <;> simp [repS3Irrep, repS3CG, hg]
   | 0, 1, 1 =>
     ext i j; rw [Matrix.mul_apply, sum_fin_1x2, Matrix.mul_apply, Fin.sum_univ_two]
     simp only [Matrix.submatrix_apply, Matrix.kroneckerMap_apply, finProdFinEquiv_symm_apply]
