@@ -790,8 +790,7 @@
     such that $V^{ij}=\eta zU^{ij}z^\dagger$ for every physical pair $i,j$.
     No equality at odd lengths is inferred. This is the virtual comparison
     needed in the even-length setting of
-    \cite[lines~1209--1252]{Cirac2017MPU}; reconstructing the four-spin
-    gates remains a separate step. The presentation restriction is recorded
+    \cite[lines~1209--1252]{Cirac2017MPU}. The presentation restriction is recorded
     in \cite{gap:mpu_canonical_form_full_support}.
 \end{lemma}
 
@@ -941,8 +940,9 @@
     gates satisfy the corresponding sign equation. No extra gate, factor,
     or transform witness is assumed in this implication. This is the
     even-ring contraction in \cite[lines~1214--1236]{Cirac2017MPU}.
-    Arbitrary supplied standard-form presentations and transposition remain
-    separate; the reduced presentation restriction is recorded in
+    Arbitrary supplied standard forms are treated in
+    Lemma~\ref{lem:mpu_supplied_forward_local_time_reversal}; the reduced presentation
+    restriction is recorded in
     \cite{gap:mpu_canonical_form_full_support}.
 \end{lemma}
 
@@ -1018,8 +1018,10 @@
     factors at its specified canonical weight. All comparison gauges are
     derived from the actual periodic family. These are forward consequences
     of \cite[lines~1258--1288]{Cirac2017MPU}, under the presentation restriction
-    in \cite{gap:mpu_canonical_form_full_support}. The unrestricted supplied
-    standard forms, converse and phase deformation remain separate.
+    in \cite{gap:mpu_canonical_form_full_support}. Supplied standard forms and the
+    converse are treated in Lemma~\ref{lem:mpu_supplied_even_transposition_criterion},
+    and the deformation of the phase in
+    Lemma~\ref{lem:mpu_transposition_phase_deformation}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1054,8 +1056,8 @@
     factorization of a simple reduced canonical tensor, with square source
     ranks, implies transpose symmetry on its even periodic rings.
     These are the two implications in \cite[lines~1266--1288]{Cirac2017MPU}
-    for the constructed canonical source form. Arbitrary supplied standard
-    forms remain separate; see
+    for the constructed canonical source form. Arbitrary supplied standard forms are
+    treated in Lemma~\ref{lem:mpu_supplied_even_transposition_criterion}; see
     \cite{gap:mpu_canonical_form_full_support}.
 \end{lemma}
 
@@ -2263,18 +2265,6 @@
     % Source lines: paper_v2.tex 1464--1546.
 \end{theorem}
 
-\begin{proof}
-    \uses{lem:equivalent-symmetry,lem:mpu_conjugation_gate_path_determinants,thm:mpu_conjugation_even_rank_if}
-    The ``if'' direction is Lemma~\ref{thm:mpu_conjugation_even_rank_if}. For the
-    ``only if'' direction, the forward direction of
-    Lemma~\ref{lem:equivalent-symmetry} gives a continuous path of
-    standard-form unitaries $u(p),v(p)$ whose MPUs are invariant under
-    conjugation, and Lemma~\ref{lem:mpu_conjugation_gate_path_determinants}
-    shows that $\det u(p)$ and $\det v(p)$ of the gauge-fixed unitaries cannot
-    change along it. The case is constant along the path as in
-    Lemma~\ref{cor:equiv-under-conjugation}.
-\end{proof}
-
 \begin{lemma}[Determinants along a conjugation-invariant gate path]
     \label{lem:mpu_conjugation_gate_path_determinants}
     \lean{MPOTensor.det_eq_of_symmetric_gate_path,
@@ -2913,8 +2903,9 @@
     \end{align}
     then $\mathcal U_1$ and $\mathcal U_2$ are strictly equivalent under
     conjugation. This is the ``if'' direction of
-    Theorem~\ref{prop:conjsym-strict-equiv}; the ``only if'' direction remains
-    open, see \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    Theorem~\ref{prop:conjsym-strict-equiv}; the ``only if'' direction is false for
+    unrestricted paths (Theorem~\ref{thm:mpu_conjugation_even_rank_unrestricted}), see
+    \cite{gap:mpu_symmetry_path_criterion_blocking}.
     % Source lines: paper_v2.tex 1480--1546.
 \end{lemma}
 

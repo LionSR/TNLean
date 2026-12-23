@@ -19,11 +19,9 @@ the vertical seam.
 
 Source: SCP10, arXiv:1001.3807, Theorem 6.16, local source lines 2271–2305.
 
-**Scope restriction (finite-torus two-plaquette geometry):** The horizontal
-period is at least four and the vertical period at least three. Every starting
-position is allowed, including either periodic seam. The unrestricted lattice
-statement remains separate; see
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (finite-torus two-plaquette geometry):** The horizontal period is at least
+four and the vertical period at least three. Every starting position is allowed, including
+either periodic seam. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
 open ManyBody (Edge)

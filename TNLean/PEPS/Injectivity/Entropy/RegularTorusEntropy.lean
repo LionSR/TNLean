@@ -17,13 +17,12 @@ the two closure seams lie entirely in its complement, which remains connected
 after the seams are removed. The finite twisted-cut calculation therefore applies
 to arbitrary nonzero superpositions of the native closure vectors.
 
-**Scope restriction (interior rectangles on a simple torus graph):** both torus
-dimensions are at least three, the rectangle has positive side lengths and lies
-strictly between the two coordinate seams. This is a restricted form of Schuch,
-Cirac, and Pérez-García, arXiv:1001.3807, Theorem 6.9, proof, lines 2043–2076.
-The source's arbitrary topologically trivial disk remains separate; see
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. Noncommuting closure pairs are
-allowed only for this interior cut. No parent-Hamiltonian or ground-space assertion is made here.
+**Scope restriction (interior rectangles on a simple torus graph):** both torus dimensions are
+at least three, the rectangle has positive side lengths and lies strictly between the two
+coordinate seams. This is a restricted form of Schuch, Cirac, and Pérez-García, arXiv:1001.3807,
+Theorem 6.9, proof, lines 2043–2076. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. Noncommuting closure pairs are allowed
+only for this interior cut. No parent-Hamiltonian or ground-space assertion is made here.
 
 ## References
 

@@ -16,10 +16,9 @@ equality of bond dimensions.  The transport is expressed as an equivalence and
 implemented by reindexing both matrix coordinates along the induced equivalence
 of finite bond-index types.
 
-The accompanying lemmas identify this transport with the former raw type
-cast, describe its values at physical and bond coordinates, and record the
-transport of word evaluation together with the invariance of matrix product
-vectors, `SameMPV`, and `GaugePhaseEquiv`.
+The accompanying lemmas identify this transport with the type cast, describe its values at
+physical and bond coordinates, and record the transport of word evaluation together with the
+invariance of matrix product vectors, `SameMPV`, and `GaugePhaseEquiv`.
 
 ## Cast lemmas for MPSTensor dimension changes
 
@@ -28,9 +27,6 @@ the cast `cast (congr_arg (fun n ↦ MPTensor α (Fin n)) h) A` preserves all re
 matrix product vectors, overlaps, injectivity, irreducibility, the left-canonical /
 trace-preserving condition `∑ Aᵢ† Aᵢ = I`, and gauge-phase equivalence.
 
-These lemmas were previously duplicated as private auxiliary results in
-`BNT/PermutationRigidityPrimitive`, `BNT/Construction`, and
-`CanonicalForm/Reduction`.
 -/
 
 open MPTensor

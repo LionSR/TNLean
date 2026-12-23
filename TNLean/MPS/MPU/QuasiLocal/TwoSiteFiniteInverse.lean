@@ -16,19 +16,17 @@ inside the chain and is disjoint from the target commutes with this inverse
 observable. Finite tensor generation and the relative commutant recover
 its support on the retained region.
 
-The buffer and disjointness assumptions below are explicit finite geometry.
-They are not assumptions about an inverse family, inverse compatibility,
-or a quasi-local automorphism. Treating periodic boundary singletons with
-a uniform cyclic neighborhood remains a separate step.
+The buffer and disjointness assumptions below are explicit finite geometry. They are not
+assumptions about an inverse family, inverse compatibility, or a quasi-local automorphism.
+Periodic boundary singletons are treated in `TwoSiteCyclicInverse`.
 
 Source: arXiv:1703.09188, StandardForm/SF, lines 603–622, and
 Appendix eq:appendix-1, lines 2292–2306.
 
-**Scope restriction (supplied standard form):** These results consume
-actual MPU unitarity, a positive block length and supplied two-site
-standard-form data, and their neighbourhoods are measured in that block
-length. The standard-form construction from bare MPU data and the source
-bond-dimension radius remain separate. See
+**Scope restriction (supplied standard form):** These results consume actual MPU unitarity, a
+positive block length and supplied two-site standard-form data, and their neighbourhoods are
+measured in that block length. A general matrix product unitary is treated in
+`SpinChain.exists_isQCA_of_isMPU`; see
 `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 -/
 

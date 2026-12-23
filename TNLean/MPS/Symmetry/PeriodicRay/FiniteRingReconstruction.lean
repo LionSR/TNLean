@@ -23,10 +23,10 @@ proportionality constants give the tensor scalar `c₃ / c₂`. Zero-dimensional
 matrix spaces are permitted; no scalar consistency identity is asserted in
 that degenerate case.
 
-These are finite-data consequences relevant to the extraction of tensor data
-in arXiv:1010.3732, Section II.F.2, lines 953–993. Continuity of a canonical
-realization through a changing minimal bond dimension remains a separate
-problem; see `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
+These are finite-data consequences relevant to the extraction of tensor data in arXiv:1010.3732,
+Section II.F.2, lines 953–993. The classification along paths does not use continuity of a
+canonical realization through a changing minimal bond dimension; see
+`docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 -/
 
 open MPTensor

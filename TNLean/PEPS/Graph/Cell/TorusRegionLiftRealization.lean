@@ -16,13 +16,12 @@ A continuous lift of the actual torus cell union is an embedding. On every cell
 it is the translation of the original unit square by the lifted integer site.
 Thus its image is exactly a finite union of integer-centered closed unit squares.
 
-**Scope restriction (auxiliary planar realization):** This identifies the genuine
-geometric domain used in the block diagrams of SCP10, §6.3, local source lines
-1935–1957. It neither defines a disk nor proves the complement collar-routing
-statement required by the controlled disentangling argument in lines 1957–1990.
-In particular, no boundary-word or group-valued flatness hypothesis is introduced.
-The exterior lattice walk with prescribed torus winding remains a separate theorem.
-See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (auxiliary planar realization):** This identifies the genuine geometric
+domain used in the block diagrams of SCP10, §6.3, local source lines 1935–1957. It neither
+defines a disk nor proves the complement collar-routing statement required by the controlled
+disentangling argument in lines 1957–1990. In particular, no boundary-word or group-valued
+flatness hypothesis is introduced. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 ## References
 

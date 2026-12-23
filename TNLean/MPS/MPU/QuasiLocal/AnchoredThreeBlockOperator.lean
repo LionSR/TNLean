@@ -289,12 +289,11 @@ end MPOTensor
 
 namespace MPOTensor
 
-/-- For an MPU, finite-chain conjugation of a central-block observable is
-the identity on all exterior output coordinates tensored with the two-link
-output observable. The chain has an arbitrary original-site prefix and
-suffix. This is a coordinate support statement, not yet the corresponding
-site-indexed local-algebra inclusion. Source context: arXiv:1703.09188,
-lines 603--622 and 2300--2306. -/
+/-- For an MPU, finite-chain conjugation of a central-block observable is the identity on all
+exterior output coordinates tensored with the two-link output observable. The chain has an
+arbitrary original-site prefix and suffix. This is a coordinate support statement, not the
+corresponding site-indexed local-algebra inclusion. Source context: arXiv:1703.09188, lines
+603--622 and 2300--2306. -/
 theorem threeBlockFiniteChainMatrix_conjugation
     {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : IsMPU U)
     (k p s : ℕ) (a : ℤ) (hN : 1 < p + (3 * (2 * k) + s))

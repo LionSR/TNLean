@@ -18,11 +18,9 @@ connected and whose complement has a common connected untwisted subgraph, every 
 superposition of complementary-twist contractions (and in particular the untwisted cut
 state) has a flat normalized reduced density of rank `|G|^n` and entropy `n * log |G|`.
 
-**Scope restriction (finite complementary twists and regular bonds):** the region is
-connected, all twists are trivial on edges incident to it, and a common untwisted
-subgraph is connected in the complement; the connected-region G-injectivity result uses
-regular group coordinates. The source's arbitrary disk cut, torus disentangling, and
-general semi-regular blocking arguments remain separate; see
+**Scope restriction (finite complementary twists and regular bonds):** the region is connected,
+all twists are trivial on edges incident to it, and a common untwisted subgraph is connected in
+the complement; the connected-region G-injectivity result uses regular group coordinates. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Lemmas 5.2 and 6.2 and the

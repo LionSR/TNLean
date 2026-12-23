@@ -17,10 +17,9 @@ The actual finite conjugations also prove norm preservation.
 
 Source: arXiv:1703.09188, Appendix lines 2292--2306.
 
-**Scope restriction (supplied standard form):** Forward compatibility
-uses a positive supplied block length and its actual two-site standard
-form. The inverse family, derivation of that data from a bare MPU, source
-bond-dimension radius and completed automorphism remain separate. See
+**Scope restriction (supplied standard form):** Forward compatibility uses a positive supplied
+block length and its actual two-site standard form. A general matrix product unitary is treated
+in `SpinChain.exists_isQCA_of_isMPU`; see
 `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 -/
 

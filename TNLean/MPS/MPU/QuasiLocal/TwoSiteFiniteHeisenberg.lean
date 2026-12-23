@@ -22,13 +22,10 @@ the actual MPO's unitarity. The periodic seam remains in the word trace.
 Source: arXiv:1703.09188, equations StandardForm and SF, lines 603--622,
 and the finite conjugation underlying eq:appendix-1, lines 2300--2306.
 
-**Scope restriction (supplied standard form):** The conjugation and
-buffering results use actual MPU unitarity and supplied two-site standard
-form data, rather than constructing these data from a bare MPU. Canonical
-interval compatibility is assembled in the accompanying buffered-action
-module. The inverse family, source bond-dimension radius, and quasi-local
-automorphism remain separate. See
-`docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
+**Scope restriction (supplied standard form):** The conjugation and buffering results use actual
+MPU unitarity and supplied two-site standard form data, rather than constructing these data from
+a bare MPU. A general matrix product unitary is treated in `SpinChain.exists_isQCA_of_isMPU`;
+see `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 
 -/
 
@@ -329,10 +326,9 @@ theorem originalSiteHeisenbergMatrix_isUnitaryBetween {d D : ℕ}
   exact h.reindex _ (originalSiteHeisenbergOutputEquiv d k p s).symm
     (originalSiteHeisenbergInputEquiv d k p s).symm
 
-/-- The actual original-chain finite Heisenberg action of a middle
-observable has the same local output for every residual prefix and suffix,
-without a chain-length divisibility premise. This is a finite local
-stabilization identity, not yet the arbitrary-region compatible action.
+/-- The actual original-chain finite Heisenberg action of a middle observable has the same local
+output for every residual prefix and suffix, without a chain-length divisibility premise. This
+is a finite local stabilization identity.
 Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem originalSiteHeisenbergMatrix_conjugation {d D ℓ r : ℕ}
     {U : MPOTensor d D} (hU : IsMPU U) (k p s : ℕ)
@@ -349,7 +345,6 @@ theorem originalSiteHeisenbergMatrix_conjugation {d D ℓ r : ℕ}
         (twoLinkOutputObservable u v A) := by
   rw [originalSiteHeisenbergMatrix_intertwiner U k p s S A, Matrix.mul_assoc,
     (originalSiteHeisenbergMatrix_isUnitaryBetween hU k p s hN).2, Matrix.mul_one]
-
 
 /-- Separate the complete exterior words from one consecutive finite window.
 These coordinates keep the original site order inside all three words.
@@ -477,7 +472,6 @@ theorem mpo_bufferedWindow_conjugation {d D ℓ r : ℕ}
     originalSiteHeisenbergOutputEquiv, originalWindowMatrix_eq_buffer,
     originalSiteHeisenbergInputWindow, originalSiteHeisenbergInputWindowEquiv,
     originalSiteHeisenbergOutputWindow, originalSiteHeisenbergOutputWindowEquiv] using h
-
 
 /-- Original consecutive coordinates on the complete central two-block
 input algebra. Source: arXiv:1703.09188, StandardForm and physical blocking,

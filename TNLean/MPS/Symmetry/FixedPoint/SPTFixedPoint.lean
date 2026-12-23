@@ -44,19 +44,17 @@ transfer map is not of rank one for nontrivial `G`.  The construction here is th
 dimer fixed point that the printed claims describe; documented in
 `docs/paper-gaps/rmp_spt_fixed_point_tensor.tex`.
 
-**From a cocycle alone.** The source starts from a 2-cocycle `ω`, while
-`sptFixedPointAction`, `twistedTensor_sptFixedPointTensor`,
-`sptFixedPointTensor_isOnSiteSymmetricUpToCharacter`, `cohomologousTo_of_sptFixedPointTensor` and
-`exists_virtualRep_sptFixedPointTensor` take a projective representation `ρ` as input.
-For finite `G`, `exists_unitary_sptFixedPoint_of_isCocycle` supplies `ρ` from `ω`: the
-twisted regular representation on `ℂ^G` is unitary, with factor system the pointwise
-phase `ω / |ω|`, which is cohomologous to `ω`, and the resulting fixed point realizes that class.
-The earlier restriction to a supplied representation is recorded as resolved in
+**From a cocycle alone.** The source starts from a 2-cocycle `ω`, while `sptFixedPointAction`,
+`twistedTensor_sptFixedPointTensor`, `sptFixedPointTensor_isOnSiteSymmetricUpToCharacter`,
+`cohomologousTo_of_sptFixedPointTensor` and `exists_virtualRep_sptFixedPointTensor` take a
+projective representation `ρ` as input. For finite `G`,
+`exists_unitary_sptFixedPoint_of_isCocycle` supplies `ρ` from `ω`: the twisted regular
+representation on `ℂ^G` is unitary, with factor system the pointwise phase `ω / |ω|`, which is
+cohomologous to `ω`, and the resulting fixed point realizes that class. See
 `docs/paper-gaps/rmp_spt_fixed_point_supplied_representation.tex`.
 
-The character restriction formerly recorded in
-`docs/paper-gaps/rmp_spt_fixed_point_trivial_character.tex` is resolved: the physical symmetry
-and the virtual cocycle class are proved for every character. Unitarity of the physical action
+The physical symmetry and the virtual cocycle class are proved for every character; see
+`docs/paper-gaps/rmp_spt_fixed_point_trivial_character.tex`. Unitarity of the physical action
 for a general group requires a unit-modulus character; for a finite group this follows from
 finite order and is derived inside the realization theorem.
 

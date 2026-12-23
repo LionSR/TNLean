@@ -18,13 +18,10 @@ operators. The surrounding flux product is unchanged.
 
 Source: SCP10, arXiv:1001.3807, braiding passage, lines 2360–2415.
 
-**Scope restriction (auxiliary double exchange):** Horizontal period at least
-five and vertical period at least three, with regular four-leg G-isometry.
-All starting positions and both seams are included. This constructed operation
-realizes the double Hurwitz exchange of the three plaquette coordinates;
-identification with prescribed physical string braiding and any
-parent-Hamiltonian interpretation remain separate. See
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (auxiliary double exchange):** Horizontal period at least five and vertical
+period at least three, with regular four-leg G-isometry. All starting positions and both seams
+are included. This constructed operation realizes the double Hurwitz exchange of the three
+plaquette coordinates. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
 open ManyBody (Edge)

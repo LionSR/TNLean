@@ -18,11 +18,9 @@ endpoint displacement determines the seam crossing numbers of the resulting
 walk. The construction uses only one-cell, two-cell, and four-cell open
 rectangles; at a grid corner, all four touching cells are exterior.
 
-**Scope restriction (supplied exterior paths):** This is an auxiliary geometric
-step for the complement argument of SCP10, Theorem 6.9, lines 1935–1990.
-The existence of the supplied exterior path from a disk hypothesis remains a
-separate theorem; no disk, flatness, or boundary-word relation is assumed here.
-See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (supplied exterior paths):** This is an auxiliary geometric step for the
+complement argument of SCP10, Theorem 6.9, lines 1935–1990. No disk, flatness, or boundary-word
+relation is assumed here. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 ## References
 

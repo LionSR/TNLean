@@ -17,10 +17,10 @@ types imposed as a premise.
 Source: arXiv:1703.09188, Appendix translations and finite conjugation,
 lines 2292--2306.
 
-**Scope restriction (supplied standard form):** The completed forward
-translation-covariance declarations use the supplied positive block and
-its standard form. The finite conjugation identities require only actual
-MPU unitarity. Bare-MPU and inverse assembly remain separate; see
+**Scope restriction (supplied standard form):** The completed forward translation-covariance
+declarations use the supplied positive block and its standard form. The finite conjugation
+identities require only actual MPU unitarity. A general matrix product unitary is treated in
+`SpinChain.exists_isQCA_of_isMPU`; see
 `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 -/
 
@@ -59,7 +59,6 @@ theorem quasiLocalTranslation_finiteChainConjugation {d D : ℕ} [NeZero d]
   congr 1
   apply EquivLike.injective (intervalCoordinates (Fin d) (b + t) N)
   simp only [StarAlgEquiv.apply_symm_apply, intervalCoordinates_finiteChainConjugation]
-
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
   (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)

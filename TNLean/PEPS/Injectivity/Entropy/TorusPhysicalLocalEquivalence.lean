@@ -13,11 +13,10 @@ Every normalized coherent closure state has the same reduced density on the
 region. Consequently, all expectations of operators supported on that region
 agree, and any two normalized states are related by a unitary on its complement.
 
-**Scope restriction (geometric winding data):** The region has an actually
-simply connected closed-cell realization, and fixed complementary loops realize
-the boundary-route winding. Both torus dimensions are at least three. The full
-disk argument and the width-one stripe construction of SCP10, Theorem 6.7,
-remain separate; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (geometric winding data):** The region has an actually simply connected
+closed-cell realization, and fixed complementary loops realize the boundary-route winding. Both
+torus dimensions are at least three. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: SCP10, arXiv:1001.3807, Theorem 6.7 and Corollary 6.8,
 local source lines 1995–2025.

@@ -16,9 +16,8 @@ closed contraction. The fixed strip unitary acts through the exact native cut
 sum and gives the joint character weight in its original order.
 
 Source: SCP10, arXiv:1001.3807, lines 2505–2535 and 2560–2581.
-**Scope restriction (local crossing with remote partner):** This is an actual
-closed-state consequence of the derived eight-site crossing. The complete
-prescribed braid and reunion experiment remain separate; see
+**Scope restriction (local crossing with remote partner):** This is an actual closed-state
+consequence of the derived eight-site crossing. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 

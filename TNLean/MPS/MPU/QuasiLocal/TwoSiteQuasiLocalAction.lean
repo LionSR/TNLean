@@ -18,12 +18,10 @@ family already constructed, followed by the canonical completion map.
 Source: arXiv:1703.09188, Appendix norm completion and finite conjugation,
 lines 2292--2306.
 
-**Scope restriction (supplied standard form):** A positive supplied block
-length and its two-site standard form remain inputs, and the propagation
-radius is expressed in that supplied block length. All ten public declarations
-cover the derived forward endomorphism; an inverse automorphism, surjectivity,
-the bare-MPU standard-form construction, and the source bond-dimension radius
-bound remain separate. See
+**Scope restriction (supplied standard form):** A positive supplied block length and its
+two-site standard form remain inputs, and the propagation radius is expressed in that supplied
+block length. The declarations concern the forward endomorphism. A general matrix product
+unitary is treated in `SpinChain.exists_isQCA_of_isMPU`; see
 `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 
 It also contains the following results.

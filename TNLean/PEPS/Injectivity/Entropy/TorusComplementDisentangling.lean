@@ -21,10 +21,9 @@ Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, proof of Theorem 6.9
 local source lines 1935–1990. No group-valued relative transport identity or
 factorization of a contracted tensor is assumed.
 
-**Scope restriction (geometric winding data):** Width and height are at least
-three, and the actual complementary loops with the specified winding are
-supplied. Their existence for the paper's disk geometry remains separate,
-as recorded in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (geometric winding data):** Width and height are at least three, and the
+actual complementary loops with the specified winding are supplied. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 ## References
 

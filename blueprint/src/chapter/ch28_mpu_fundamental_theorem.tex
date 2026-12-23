@@ -1569,16 +1569,6 @@
     has $x\otimes x^\dagger=x\overline x=1\ne -1$, ruling out $\sigma=+1$.
 \end{proof}
 
-\begin{remark}
-    The source-labelled Fundamental Theorem above remains unformalized.
-    The source's displayed standard forms concern
-    $\mathcal U_2,\mathcal V_2$; their local relations can control the blocked
-    families, but do not distinguish the original families at odd lengths.
-    The explicit local-gauge calculation and the possible corrected scopes
-    are given in \cite{gap:mpu_standard_form_parity_gap}. No odd-length
-    premise has been inserted into the source-labelled statement.
-\end{remark}
-
 \begin{definition}[Specified-tensor source-index value]
     \label{def:mpu_specified_source_index_value}
     \lean{MPOTensor.sourceIndexValue}
@@ -1750,7 +1740,7 @@
         MPOTensor.IsMPUCanonicalFormII.index_eq_neg_logb_leftRank_div}
     \leanok
     % **Scope restriction (canonical-form-II representative):** this index is
-    % defined for a tensor already in canonical form II, not yet for every MPU.
+    % defined for a tensor already in canonical form II.
     % Documented in docs/paper-gaps/mpu_canonical_form_full_support.tex.
     \uses{def:mpu_canonical_form_ii,def:mpu_specified_source_index_value}
     Let $\mathcal U$ be an MPU in canonical form II. Choose any positive

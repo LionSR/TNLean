@@ -24,10 +24,9 @@ acting on the actual periodic MPS vector. The second controls a centered
 observable by its Hamiltonian commutator. Both hold for the unnormalized MPS
 vector, so no parameter-dependent normalization or phase is chosen.
 
-These are necessary filter estimates for the physical-gap argument. They do
-not convert a symmetric low-pass filter into an ordinary connected
-correlation bound. Positive-frequency separation, exponential clustering
-and the resulting uniform minimal-transfer spectral bound remain separate.
+These are necessary filter estimates for the physical-gap argument. They do not convert a
+symmetric low-pass filter into an ordinary connected correlation bound. Exponential clustering
+of the ordinary correlations is treated below.
 
 ## References
 
@@ -59,17 +58,15 @@ centering and regularizer limit are derived, not supplied as estimates.
 The original periodic MPS vector is normalized only through its explicit
 expectation quotient.
 
-Source: Hastings–Koma, arXiv:math-ph/0507008, Section 3; applied to
-SPC11, arXiv:1010.3732, Section II.F, lines 929–953. Passing these finite
-correlations to limiting minimal transfer contractions remains separate.
+Source: Hastings–Koma, arXiv:math-ph/0507008, Section 3; applied to SPC11, arXiv:1010.3732,
+Section II.F, lines 929–953.
 
 ## Actual finite-ring correlations as negative-frequency commutators
 
-For an exact MPS ground path, the actual Hamiltonian and ground-line
-conditions give the negative-frequency identity for its ordinary connected
-correlations. The original, unnormalized periodic MPS vector is used.
-No correlation estimate, transfer bound or continuous minimal gauge is
-assumed. The quantitative regularization and locality bound remain open.
+For an exact MPS ground path, the actual Hamiltonian and ground-line conditions give the
+negative-frequency identity for its ordinary connected correlations. The original, unnormalized
+periodic MPS vector is used. No correlation estimate, transfer bound or continuous minimal gauge
+is assumed.
 
 Source: Hastings–Koma, arXiv:math-ph/0507008, Section 3,
 equations (3.1)–(3.6); applied to the physical-path argument of

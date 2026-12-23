@@ -20,12 +20,10 @@ finite tensor generation of the one-site algebras.
 Source: arXiv:1703.09188, StandardForm/SF lines 603--622 and the finite
 conjugation limit eq:appendix-1, lines 2300--2306.
 
-**Scope restriction (supplied standard form):** These results consume
-actual MPU unitarity, a positive block length and supplied two-site
-standard-form data. They derive forward buffering compatibility. The
-inverse family, standard-form construction from bare MPU data, source
-bond-dimension radius, and completion remain separate. See
-`docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
+**Scope restriction (supplied standard form):** These results consume actual MPU unitarity, a
+positive block length and supplied two-site standard-form data. They derive forward buffering
+compatibility. A general matrix product unitary is treated in `SpinChain.exists_isQCA_of_isMPU`;
+see `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 -/
 
 open scoped Matrix
@@ -146,7 +144,6 @@ theorem finiteChainLocalObservable_originalSiteHeisenbergWindow
     (localInclusion hΛ _)) = _
   rw [hconj, localObservable_localInclusion]
 
-
 /-- The input-window algebra is exactly the canonical full algebra of
 its central \(2k\) consecutive original sites. In particular the window
 formula applies to every observable there. Source: arXiv:1703.09188,
@@ -185,7 +182,6 @@ theorem intervalCoordinates_centralInclusion_originalSiteHeisenbergInputWindow
     Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.rightKroneckerEmbed_apply,
     Matrix.kroneckerMap_apply, Matrix.one_apply]
   rw [mul_comm]
-
 
 /-- Every observable on the complete central interval has a fixed
 algebraic-local output under actual finite-chain MPU conjugation, for
@@ -240,8 +236,6 @@ theorem exists_finiteChainLocalObservable_central_interval
   rw [hinput, finiteChainLocalObservable_localInclusion] at h
   exact h
 
-
-
 private theorem localAlgebraHom_ext_singletons {d : ℕ} [NeZero d] {Λ : Finset ℤ}
     (f g : LocalAlgebra (Fin d) Λ →⋆ₐ[ℂ] AlgebraicLocalAlgebra (Fin d))
     (h : ∀ (x : ℤ) (hx : x ∈ Λ) (A : LocalAlgebra (Fin d) {x}),
@@ -262,7 +256,6 @@ private theorem localAlgebraHom_ext_singletons {d : ℕ} [NeZero d] {Λ : Finset
   obtain ⟨X, hX, hEq⟩ := hmem
   have hXA : X = A := localObservable_injective (fun _ ↦ Fin d) Λ hEq
   exact StarAlgHom.mem_equalizer f g A |>.mp (hXA ▸ hX)
-
 
 private theorem exists_central_interval_output_of_bounds
     {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) (k : ℕ) (a : ℤ)
@@ -288,12 +281,10 @@ private theorem exists_central_interval_output_of_bounds
   have hlen : p + (3 * (2 * k) + s) = N := by dsimp [p, s]; omega
   simpa only [ha, hlen] using hC p s (show 1 < p + (3 * (2 * k) + s) by omega)
 
-/-- Actual finite-chain MPU conjugation agrees on an arbitrary supported
-region in any two intervals containing its \(4k\) buffer. The finite
-standard form is supplied, while compatibility is the conclusion.
-The radius is expressed in terms of that supplied block length; the
-source bond-dimension radius and inverse/completion assembly remain
-separate. Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
+/-- Actual finite-chain MPU conjugation agrees on an arbitrary supported region in any two
+intervals containing its \(4k\) buffer. The finite standard form is supplied, while
+compatibility is the conclusion. The radius is expressed in terms of that supplied block length.
+Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem finiteChainLocalObservable_eq_of_twoSiteStandardForm_buffers
     {d D ℓ r : ℕ} {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
     {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}

@@ -50,10 +50,9 @@ of encoded frames and the terminal reference is expressed in physical and privat
 `Ω ⊗ Ξ`, with the canonical regrouping of the same auxiliary stack proved for the constructed
 witness (`DyadicProtocol.exists_reference_changes_of_readoutCircuit` in
 `TNLean.PEPS.Approximation.Protocol.DyadicProtocolFinalReadout`, resting on the readout of the
-sheets in `TNLean.PEPS.Approximation.Protocol.SheetStackReadout`) rather
-than retained as a separate field of the public protocol predicate—`IsDistributionProtocol`
-carries every clause of Proposition 7.1 (`06-geometry.tex:12–53`); the former scope restriction
-to the consequences used in §8 is resolved in
+sheets in `TNLean.PEPS.Approximation.Protocol.SheetStackReadout`) rather than retained as a
+separate field of the public protocol predicate—`IsDistributionProtocol` carries every clause of
+Proposition 7.1 (`06-geometry.tex:12–53`); see
 `docs/paper-gaps/polypeps_prop71_consequences_interface.tex`.
 
 The bound on pair sources and messages in each monomial (Theorem 5.2, item 3,

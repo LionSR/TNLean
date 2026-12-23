@@ -15,14 +15,12 @@ connected closed-cell realization of the region. The resulting physical
 reduced density is common to all nonzero coherent closure states; local
 expectations agree and a complementary physical unitary relates any two.
 
-**Scope restriction (regular native torus):** Both torus dimensions are at
-least three. The induced occupied graph is connected, expressing the contiguous
-block required by SCP10, lines 1931–1933 and 1349–1354. This condition is separate
-from simple connectedness of the closed-cell union, which may admit diagonal
-contacts between otherwise disconnected occupied components. Spanning trees,
-roots, boundary enumerations, and exterior loops are derived internally.
-The smaller torus regimes and the width-one stripe construction remain separate;
-see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (regular native torus):** Both torus dimensions are at least three. The
+induced occupied graph is connected, expressing the contiguous block required by SCP10, lines
+1931–1933 and 1349–1354. This condition is separate from simple connectedness of the closed-cell
+union, which may admit diagonal contacts between otherwise disconnected occupied components.
+Spanning trees, roots, boundary enumerations, and exterior loops are derived internally. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: SCP10, arXiv:1001.3807, Theorem 6.7, Corollary 6.8, and
 Theorem 6.9, local source lines 1935–2072.

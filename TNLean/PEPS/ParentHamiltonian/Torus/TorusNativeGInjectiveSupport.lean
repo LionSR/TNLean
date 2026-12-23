@@ -15,11 +15,10 @@ single site recovers its full local ground space. Two native descriptions
 with equal untwisted closures have equal single-site ground spaces; if the
 descriptions use two different finite groups, those groups have equal orders.
 
-**Scope restriction (native regular tensors):** Both torus periods are at
-least three, the virtual representation is regular, and the closure elements
-are the identity. This gives necessary local relations, not a factorization
-into virtual bond gauges. The more general representation and closure cases
-remain separate; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (native regular tensors):** Both torus periods are at least three, the
+virtual representation is regular, and the closure elements are the identity. This gives
+necessary local relations, not a factorization into virtual bond gauges. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Definition 5.1
 and Corollary 6.10, local source lines 1278–1296 and 2074–2090.

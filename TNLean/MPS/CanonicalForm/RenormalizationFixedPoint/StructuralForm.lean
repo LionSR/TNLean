@@ -24,9 +24,9 @@ that are renormalization fixed points, following arXiv:1606.00608 Section 3.4
 
 ## Proof strategy
 
-The full Appendix B decomposition `A i = X * Λ * U i * X⁻¹` is now formalized in
-`TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull`. What *is* formalized here is
-the span-collapse step: `E² = E` implies every nonempty blocked word lies in the one-site Kraus
+The full Appendix B decomposition `A i = X * Λ * U i * X⁻¹` is in
+`TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull`. This file contains the
+span-collapse step: `E² = E` implies every nonempty blocked word lies in the one-site Kraus
 span, so a normal RFP tensor is automatically injective.
 -/
 

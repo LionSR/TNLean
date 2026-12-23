@@ -22,10 +22,9 @@ fluxon-braiding passage, local source lines 2340–2415. A source glyph `s` alon
 a depicted rightward or downward matrix arrow corresponds to directed native
 transport `s⁻¹`; upward transport therefore uses `s`. Native ordered bonds
 receive that directed value or its inverse according to their endpoint order.
-**Scope restriction:** This is an explicit translated finite-torus completion
-with horizontal and vertical periods at least seven and six. It establishes
-finite geometry, not the physical braiding identity. The latter remains
-separate in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction:** This is an explicit translated finite-torus completion with horizontal
+and vertical periods at least seven and six. It establishes finite geometry, not the physical
+braiding identity. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
 open ManyBody (Edge)
