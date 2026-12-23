@@ -1,0 +1,54 @@
+section NlProbe
+open Lean Elab Tactic Meta Mathlib.Tactic in
+elab "nl_probe " k:num o:(&"only")? "[" ts:term,* "]" : tactic => withMainContext do
+  let args ← ts.getElems.mapM fun t => elabTermWithoutNewMVars `linarith t
+  let lin : Linarith.LinarithConfig := {}
+  let nl := { lin with preprocessors := lin.preprocessors.concat Linarith.nlinarithExtras }
+  let g ← getMainGoal
+  let st ← saveState
+  let test (only : Bool) (hs : Array Expr) (cfg : Linarith.LinarithConfig) : TacticM (Option Nat) := do
+    st.restore
+    let t ← IO.monoMsNow
+    try
+      Linarith.linarith only hs.toList cfg g
+      return some ((← IO.monoMsNow) - t)
+    catch _ => return none
+  let k := k.getNat
+  let isOnly := o.isSome
+  let some full ← test isOnly args nl | st.restore; throwError "nl_probe {k}: the original call fails"
+  let pf ← instantiateMVars (.mvar g)
+  if let some t ← test isOnly args lin then
+    logInfo m!"NL {k} L {full} {t}"
+  else
+    let mut locals := #[]
+    unless isOnly do
+      for h in ← getLocalHyps do
+        let ty ← whnfR (← instantiateMVars (← inferType h))
+        if [``LE.le, ``LT.lt, ``Eq, ``GE.ge, ``GT.gt, ``Not, ``And].any ty.isAppOf then
+          locals := locals.push h
+    let used := locals.filter fun h => pf.containsFVar h.fvarId!
+    let usedArgs := args.filter fun a => (pf.find? (· == a)).isSome
+    let mut start : Option (Array Expr × Nat) := none
+    for c in [used ++ usedArgs, used ++ args, locals ++ args] do
+      if start.isNone then
+        if let some t ← test true c nl then start := some (c, t)
+    if let some (c, t) := start then
+      let mut cur := c
+      let mut best := t
+      let mut i := 0
+      while i < cur.size do
+        let rest := cur.extract 0 i ++ cur.extract (i + 1) cur.size
+        if let some t ← test true rest nl then cur := rest; best := t
+        else i := i + 1
+      let names ← cur.mapM fun e => do
+        if let some j := args.findIdx? (· == e) then return s!"@{j}"
+        let .fvar id := e | return "?"
+        let n ← id.getUserName
+        let some d := (← getLCtx).findFromUserName? n | return "?"
+        return if d.fvarId == id && !n.hasMacroScopes && !n.isInaccessibleUserName then toString n else "?"
+      discard <| test isOnly args nl
+      logInfo m!"NL {k} N {full} {best} {" ".intercalate names.toList}"
+    else
+      discard <| test isOnly args nl
+      logInfo m!"NL {k} F {full} 0"
+end NlProbe
