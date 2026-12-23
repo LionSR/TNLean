@@ -226,8 +226,8 @@ open MPTensor.CanonicalFormData.BNTRefinement
 /-- Distinct phase-class representatives of a canonical-form fixed point
 have zero mixed transfer maps. This is the cross-block equation of
 arXiv:1606.00608, Theorem `charact-MPS`, lines 546--554, in transfer-map form. -/
-theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.representative_mixedMapLM_eq_zero
-    {data : CanonicalFormData A} (ref : data.BNTRefinement)
+theorem _root_.MPTensor.CanonicalFormData.representative_mixedMapLM_eq_zero
+    (data : CanonicalFormData A)
     (hRFP : IsTransferIdempotent A) (j k : Fin data.phaseClasses.g) (hjk : j ≠ k) :
     Kraus.mixedMapLM (data.blocks (data.representativeIndex j))
       (data.blocks (data.representativeIndex k)) = 0 := by
@@ -297,7 +297,6 @@ theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.representative_mixedMapL
       (mul_ne_zero (hμne j) ((map_ne_zero (starRingEnd ℂ)).2 (hμne k)))
   exact hBZero j k hjk
 
-set_option linter.style.longLine false in
 /-- The chosen phase-class representatives of a literal CPSV canonical-form
 renormalization fixed point have simultaneous square-root isometry canonical forms, and their
 residual tensors satisfy the full joint residual-isometry equation.
@@ -309,9 +308,8 @@ the empty family.
 
 The square-root diagonal follows TNLean's corrected convention for arXiv:1606.00608,
 Corollary `III.cor3`, lines 583--590; see `IsIsometryCanonicalForm`. -/
-theorem
-    _root_.MPTensor.CanonicalFormData.BNTRefinement.exists_residualIsometryFamily_of_isTransferIdempotent
-    {data : CanonicalFormData A} (ref : data.BNTRefinement)
+theorem _root_.MPTensor.CanonicalFormData.exists_residualIsometryFamily_of_isTransferIdempotent
+    (data : CanonicalFormData A)
     (hRFP : IsTransferIdempotent A) :
     ∃ (X : (j : Fin data.phaseClasses.g) →
         Matrix (Fin (data.dim (data.representativeIndex j)))
@@ -328,9 +326,10 @@ theorem
           U j i * (X j)⁻¹) ∧
       IsResidualIsometryFamily U :=
   exists_residualIsometryFamily_of_isIsometryCanonicalForm _
-    (fun j ↦ (data.blocks_normal (data.representativeIndex j)).isTransferIdempotent_iff_isIsometryCanonicalForm.mp
+    (fun j ↦ (data.blocks_normal (data.representativeIndex
+        j)).isTransferIdempotent_iff_isIsometryCanonicalForm.mp
       (data.weight_norm_one_and_block_rfp hRFP (data.representativeIndex j)).2)
-    (ref.representative_mixedMapLM_eq_zero hRFP)
+    (data.representative_mixedMapLM_eq_zero hRFP)
 
 private theorem mixedMapLM_copy_idempotent_iff {d D₁ D₂ D : ℕ}
     (A : MPSTensor d D) (hA : IsTransferIdempotent A) (hA_ne : Kraus.mapLM A ≠ 0)
@@ -451,7 +450,8 @@ theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.isTransferIdempotent_iff
     have hR : cast (congrArg (MPSTensor d) hd) (R j) = R j' :=
       cast_tensor_index R heq
     exact mixedMapLM_copy_pair_idempotent_iff (ref.copyDimEq k) (ref.copyDimEq l) hd hR
-      (hRep j) (transferMap_ne_zero_of_isNormalTensor _ (data.blocks_normal (data.representativeIndex j)))
+      (hRep j) (transferMap_ne_zero_of_isNormalTensor _
+        (data.blocks_normal (data.representativeIndex j)))
       (hphaseNorm hw k) (hphaseNorm hw l)
   have heq : IsTransferIdempotent A ↔
       ∀ k l, IsIdempotentElem (Kraus.mixedMapLM (C k) (C l)) :=
@@ -464,7 +464,7 @@ theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.isTransferIdempotent_iff
     have hRep (j : Fin data.phaseClasses.g) : IsTransferIdempotent (R j) :=
       (data.weight_norm_one_and_block_rfp hA (data.representativeIndex j)).2
     exact ⟨hw, fun k l hkl ↦ (hsame hw hRep hkl).mp (heq.mp hA k l), hRep,
-      ref.representative_mixedMapLM_eq_zero hA⟩
+      data.representative_mixedMapLM_eq_zero hA⟩
   · rintro ⟨hw, hph, hRep, hortho⟩
     apply heq.mpr
     intro k l
@@ -505,7 +505,7 @@ theorem _root_.MPTensor.CanonicalFormData.BNTRefinement.isTransferIdempotent_iff
   constructor
   · intro h
     obtain ⟨hw, hphase, -, -⟩ := ref.isTransferIdempotent_iff_copy_phases.mp h
-    exact ⟨hw, hphase, ref.exists_residualIsometryFamily_of_isTransferIdempotent h⟩
+    exact ⟨hw, hphase, data.exists_residualIsometryFamily_of_isTransferIdempotent h⟩
   · rintro ⟨hw, hphase, X, Λ, U, hX, hpos, htr, hrec, hU⟩
     refine ref.isTransferIdempotent_iff_copy_phases.mpr ⟨hw, hphase, ?_, ?_⟩
     · intro j
@@ -599,38 +599,6 @@ theorem canonicalForm_opposite_scalar_copies_not_isTransferIdempotent :
     have : (-1 : ℂ) = 1 :=
       (isIdempotentElem_smul_transferMap_iff B hidemB hBne (by norm_num)).mp hminus
     norm_num at this
-
-section IsCanonicalForm
-
-open MPTensor.IsCanonicalForm
-
-set_option linter.style.longLine false in
-/-- Predicate-level form of Corollary 3.12: for the canonical witness data and its chosen BNT
-refinement, the representative blocks possess simultaneous square-root isometry forms with a
-joint residual-isometry family.
-
-Source: arXiv:1606.00608, Corollary `III.cor3`, lines 583--590. -/
-theorem
-    _root_.MPTensor.IsCanonicalForm.exists_bntRefinement_residualIsometryFamily_of_isTransferIdempotent
-    (hCF : IsCanonicalForm A) (hRFP : IsTransferIdempotent A) :
-    ∃ (X : (j : Fin hCF.data.phaseClasses.g) →
-        Matrix (Fin (hCF.data.dim (hCF.data.representativeIndex j)))
-          (Fin (hCF.data.dim (hCF.data.representativeIndex j))) ℂ)
-      (Λ : (j : Fin hCF.data.phaseClasses.g) →
-        Fin (hCF.data.dim (hCF.data.representativeIndex j)) → ℝ)
-      (U : (j : Fin hCF.data.phaseClasses.g) →
-        MPSTensor d (hCF.data.dim (hCF.data.representativeIndex j))),
-      (∀ j, (X j).det ≠ 0) ∧
-      (∀ j k, 0 < Λ j k) ∧
-      (∀ j, ∑ k, Λ j k = 1) ∧
-      (∀ j i, hCF.data.blocks (hCF.data.representativeIndex j) i =
-        X j * Matrix.diagonal (fun k => (Real.sqrt (Λ j k) : ℂ)) *
-          U j i * (X j)⁻¹) ∧
-      IsResidualIsometryFamily U := by
-  let ref := CanonicalFormData.bntRefinement hCF.data
-  exact ref.exists_residualIsometryFamily_of_isTransferIdempotent hRFP
-
-end IsCanonicalForm
 
 end MPSTensor
 

@@ -527,10 +527,8 @@ with $\sum_\alpha\lambda_{j,\alpha}=1$, and tensors $V_j$ such that
     \label{eq:cpsv16_phase_representative_joint_isometry}
 \end{align}
 This holds also when the index set of phase classes is empty. The result is
-formalized for phase-class representatives.\footnote{Formal declarations:
-\leanid{MPTensor.CanonicalFormData.BNTRefinement.exists_residualIsometryFamily_of_isTransferIdempotent}
-and predicate wrapper
-\leanid{MPTensor.IsCanonicalForm.exists_bntRefinement_residualIsometryFamily_of_isTransferIdempotent}
+formalized for phase-class representatives.\footnote{Formal declaration:
+\leanid{MPTensor.CanonicalFormData.exists_residualIsometryFamily_of_isTransferIdempotent}
 in \doclink{TNLean/MPS/RFP/CPSVCanonicalForm}.}
 
 The proof recovers the weighted direct sum through the ambient coisometry.
@@ -792,9 +790,7 @@ In CPSV canonical-form data, every block carries a unit-modulus weight and is
 itself a renormalization fixed point. Selecting one representative per phase
 class yields simultaneous trace-normalized square-root forms satisfying all
 diagonal and off-diagonal residual isometry equations.\footnote{Formal theorem:
-\leanid{MPTensor.CanonicalFormData.BNTRefinement.exists_residualIsometryFamily_of_isTransferIdempotent},
-wrapped by
-\leanid{MPTensor.IsCanonicalForm.exists_bntRefinement_residualIsometryFamily_of_isTransferIdempotent}.}
+\leanid{MPTensor.CanonicalFormData.exists_residualIsometryFamily_of_isTransferIdempotent}.}
 
 The displayed isometry of Theorem~\cpsvref{thm:charact-MPS} in
 Ref.~\cite{Cirac2016MPDO_arXiv} omits $q$, while the accompanying text refers

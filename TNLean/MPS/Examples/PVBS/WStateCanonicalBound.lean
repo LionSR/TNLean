@@ -605,8 +605,8 @@ theorem lt_of_mpv_eq_smul_wIndicator_of_no_small_divisor {D : ℕ}
     (hW : ∀ σ : Cfg 2 N, mpv A σ = c * wIndicator N σ) :
     N < 2 * max (max 1 (D ^ 2 + 2 * D - 3))
       (3 * (D - 1) * (max 1 (D ^ 2 + 2 * D - 3) + 1)) := by
-  obtain ⟨r, dim, B, γ, hdim, hdimD, hrD, hunital, hDual, hIrr,
-      hC1, hDistinct, hγ, hdecomp⟩ := exists_normal_blocks_of_no_small_divisor A hN hdiv
+  obtain ⟨r, dim, B, γ, hdim, hdimD, hrD, -, -, -, hC1, hDistinct, hγ, hdecomp⟩ :=
+    exists_normal_blocks_of_no_small_divisor A hN hdiv
   have hC1' : ∀ j, Kraus.IsNBlkInjective (B j) (max 1 (D ^ 2 + 2 * D - 3)) := fun j =>
     isNBlkInjective_of_isNormal_of_bondDim_le_shitov (B j)
       ⟨(D ^ 2 + 1) ^ 2, by positivity, hC1 j⟩ (hdimD j) (le_max_right 1 _)
