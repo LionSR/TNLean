@@ -282,12 +282,12 @@ linear dependence precise:
 Thus the complete sampled error-reduction factor has a proved exponent affine
 in $\lceil B\rceil$.  The remaining open point
 is not a loss at the later existence steps: the theorems
-\leanid{TNLean.MPS.AreaLaw.exists\_sampled\_viable\_successor\_polynomial\_explicit\_energy\_degree}
+\leanid{TNLean.MPS.AreaLaw.exists\_sampled\_viable\_successor\_polynomial}
 and
-\leanid{TNLean.MPS.AreaLaw.exists\_sampled\_successive\_viable\_sets\_polynomial\_explicit\_energy\_degree}
+\leanid{TNLean.MPS.AreaLaw.exists\_sampled\_successive\_viable\_sets\_polynomial}
 give size and bond degrees $p_{\rm total}+p_0$ and
 $p_{\rm total}+r_0$, where the offsets are independent of $B$.  Finally,
-\leanid{TNLean.MPS.AreaLaw.exists\_sampled\_groundState\_openMPS\_polynomial\_explicit\_energy\_degree}
+\leanid{TNLean.MPS.AreaLaw.exists\_sampled\_groundState\_openMPS\_polynomial}
 produces the normalized final MPS with degree $2p_{\rm total}+d_0$, again
 with $d_0$ independent of $B$.  The theorem
 \leanid{TNLean.MPS.AreaLaw.sampledGroundStateDegree\_le\_affine} bounds this by
@@ -295,9 +295,8 @@ $(2p_{\rm int}+d_0)+2p_{\rm slope}\lceil B\rceil$.  What remains open is the cos
 implemented algorithm carrying out the successive optimization steps, not the
 energy dependence of the mathematical construction.
 
-One part of that finite work is now counted explicitly.  The theorem
-\leanid{TNLean.MPS.AreaLaw.exists\_sampled\_successive\_viable\_sets\_polynomial\_total\_cardinality}
-chooses the successive families so that, with
+One part of that finite work is counted explicitly.  The theorem on successive
+viable families chooses them so that, with
 $p=p_{\rm total}+p_0$,
 \begin{align*}
   \sum_{i=0}^{L}|S_i|\le CL^{p+1}.

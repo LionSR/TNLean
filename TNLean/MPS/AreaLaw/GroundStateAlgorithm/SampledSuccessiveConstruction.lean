@@ -24,53 +24,28 @@ its bonds, then multiplied by the left factors of the cut decomposition of the s
 projector. For each fixed target accuracy, every positive
 cut has size and individual bond bounds chosen before the chain length. The degree may depend on
 a fixed upper bound for the ground-energy-to-gap ratio, as required by the power
-normalization.
+normalization. The final section replaces the exact families by families with
+rational tensor data of common parameter height.
 
 **Local fix (trimming and normalization):** The independent trimmings use the
 quadratic radius documented at
 <https://sirui-lu.com/QICLean/paper-gaps/lvv13_trimming_radius.pdf>.
 The error-reduction and sampled normalization correction is recorded in
-`docs/paper-gaps/lvv13_error_reduction_witness_norm.tex`. Applies to
-`exists_sampled_viable_successor_polynomial_explicit_energy_degree`,
-`exists_sampled_viable_successor_polynomial`,
-`exists_sampled_successive_viable_sets_polynomial_explicit_energy_degree`,
-`exists_sampled_successive_viable_sets_polynomial_total_cardinality`,
-`exists_sampled_successive_viable_sets_polynomial`,
-`exists_sampled_groundState_openMPS_polynomial_explicit_energy_degree`,
-`exists_sampled_groundState_openMPS_polynomial`,
-`exists_rational_sampled_viable_successor_polynomial`,
-`exists_rational_sampled_successive_viable_sets_polynomial`.
+`docs/paper-gaps/lvv13_error_reduction_witness_norm.tex`.
 
 **Scope restriction (quantitative constants):** The library constant-cut bond and
 corrected net exponent are those recorded in `docs/paper-gaps/lvv13_constant_bond.tex`.
 Ground-energy dependence is retained as in `docs/paper-gaps/lvv13_runtime_ground_energy.tex`.
 These are existence statements; they assert neither a running time nor the sharper
-printed dependence of the polynomial degree on the gap. Applies to
-`exists_sampled_viable_successor_polynomial_explicit_energy_degree`,
-`exists_sampled_viable_successor_polynomial`,
-`exists_sampled_successive_viable_sets_polynomial_explicit_energy_degree`,
-`exists_sampled_successive_viable_sets_polynomial_total_cardinality`,
-`exists_sampled_successive_viable_sets_polynomial`,
-`exists_sampled_groundState_openMPS_polynomial_explicit_energy_degree`,
-`exists_sampled_groundState_openMPS_polynomial`,
-`exists_rational_sampled_viable_successor_polynomial`,
-`exists_rational_sampled_successive_viable_sets_polynomial`.
+printed dependence of the polynomial degree on the gap.
 
 Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`,
 Claims `c:ext`, `c:2`, `c:trim`, `c:errorreduction`, lines 379–592, and
 induction, lines 652–678.
-
-It also contains the following results.
-
-* `TNLean.MPS.AreaLaw.exists_rational_sampled_viable_successor_polynomial`,
-  `TNLean.MPS.AreaLaw.exists_rational_sampled_successive_viable_sets_polynomial`: uniform rational
-  data for a sampled viable-set step.
 -/
 
 open ManyBody (interval)
 open Matrix
-
-section SampledSuccessiveConstruction
 
 open scoped InnerProductSpace Matrix.Norms.L2Operator ComplexOrder MatrixOrder Kronecker
 
@@ -92,7 +67,7 @@ extension of the input family, where `A` are the left factors of the cut decompo
 a sampled projector within `δ / 4` of the ground projection. The output has polynomial
 size and bond bounds independent of the input size and bond, with all constants preceding
 the length and the ground energy. LVV13, `algo53.tex`, the four steps, lines 379–592. -/
-theorem exists_sampled_viable_successor_polynomial_explicit_energy_degree
+theorem exists_sampled_viable_successor_polynomial
     {q : ℕ} (hq : 2 ≤ q) (a : ℕ) (ha : 1 ≤ a)
     {Δ B η : ℝ} (hΔ : 0 < Δ) (hη : 0 < η) :
     ∃ C p₀ D r₀ : ℕ, 1 ≤ C ∧ 1 ≤ D ∧ ∀ (L : ℕ), 1 ≤ L →
@@ -195,47 +170,16 @@ theorem exists_sampled_viable_successor_polynomial_explicit_energy_degree
             _ ≤ (P * L ^ t) * (max 1 ⌈M⌉₊ * L ^ u) := Nat.mul_le_mul hbudgets.2 hmax
             _ = _ := by rw [pow_add]; ring))
 
-/-- **One complete sampled step with its selections named.** The output is the step
-`successiveStep hiL m Finset.univ A` applied to the size-trimming selection of the
-extension of the input family, where `A` are the left factors of the cut decomposition of
-a sampled projector within `δ / 4` of the ground projection. The output has polynomial
-size and bond bounds independent of the input size and bond, with all constants preceding
-the length and the ground energy. LVV13, `algo53.tex`, the four steps, lines 379–592. -/
-theorem exists_sampled_viable_successor_polynomial {q : ℕ} (hq : 2 ≤ q) (a : ℕ) (ha : 1 ≤ a)
-    {Δ B η : ℝ} (hΔ : 0 < Δ) (hη : 0 < η) :
-    ∃ C p D r : ℕ, 1 ≤ C ∧ 1 ≤ D ∧ ∀ (L : ℕ), 1 ≤ L →
-      ∀ (Φ : ManyBody.BondInteraction L q)
-      (_ : ∀ j, (Φ.term j).PosSemidef) (_ : ∀ j, Φ.term j ≤ 1)
-      (E₀ : ℝ) (Γ : EuclideanSpace ℂ (Fin L → Fin q)),
-      ‖Γ‖ = 1 → IsGapped Φ.hamiltonian E₀ Δ →
-      groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Γ} → E₀ / Δ ≤ B →
-      ∀ (i : ℕ), 0 < i → ∀ (hiL : i ≤ L), ∀ S : Finset (LeftBlockVector L q (i - 1)),
-      IsViable Γ (lvvViabilityPrecision Δ η / (L : ℝ) ^ a) (S : Set (LeftBlockVector L q (i - 1))) →
-      ∃ (ℓ n N : ℕ) (I : Fin ℓ → Fin n → Fin L)
-        (A : Fin N → LeftBlockMatrix L q i) (B' : Fin N → RightBlockMatrix L q i),
-        ‖sampledProjector Φ E₀ I - vecMulVec (WithLp.ofLp Γ) (star (WithLp.ofLp Γ))‖ <
-          lvvViabilityPrecision Δ η / (L : ℝ) ^ a / 4 ∧
-        ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 i)
-          (sampledProjector Φ E₀ I) = ∑ j, A j ⊗ₖ B' j ∧
-        IsViableMPS Γ (C * L ^ p) (D * L ^ r) (lvvViabilityPrecision Δ η / (L : ℝ) ^ a)
-          (successiveStep hiL (bondTrimmingRadius L (lvvReferenceBond q Δ L)) Finset.univ A
-            (ManyBody.ChainInteraction.sizeTrimmingSelection
-                (ManyBody.BondInteraction.toChainInteraction Φ) hq Δ
-              (AreaLaw.extend i S))) := by
-  obtain ⟨C, p₀, D, r₀, hC, hD, hstep⟩ :=
-    exists_sampled_viable_successor_polynomial_explicit_energy_degree
-      (B := B) hq a ha hΔ hη
-  exact ⟨C, sampledProjectorTotalDegree q a Δ B + p₀,
-    D, sampledProjectorTotalDegree q a Δ B + r₀, hC, hD, hstep⟩
-
 /-- **The sampled induction with each family obtained from the previous one.** Starting
 from the scalar singleton, the family at the cut after `i + 1` sites is the step
 `successiveStep _ m Finset.univ A` applied to the size-trimming selection of the extension
 of the previous family, with `A` the left factors of the cut decomposition of a sampled
 projector within `δ / 4` of the ground projection. Every family has fixed polynomial size
-and bond bounds. LVV13, `algo53.tex`, induction, lines 652–678, in the documented
+and bond bounds, and the total number of vectors retained at all cuts is polynomial with one
+degree more. Nothing is asserted about the arithmetic cost of the convex optimization or the
+spectral computations. LVV13, `algo53.tex`, induction, lines 652–678, in the documented
 quantitative scope. -/
-theorem exists_sampled_successive_viable_sets_polynomial_explicit_energy_degree
+theorem exists_sampled_successive_viable_sets_polynomial
     {q : ℕ} (hq : 2 ≤ q) (a : ℕ) (ha : 1 ≤ a)
     {Δ B η : ℝ} (hΔ : 0 < Δ) (hη : 0 < η) :
     ∃ C p₀ D r₀ : ℕ, 1 ≤ C ∧ 1 ≤ D ∧ ∀ (L : ℕ), 1 ≤ L →
@@ -258,17 +202,19 @@ theorem exists_sampled_successive_viable_sets_polynomial_explicit_energy_degree
               Finset.univ A (ManyBody.ChainInteraction.sizeTrimmingSelection
                 (ManyBody.BondInteraction.toChainInteraction Φ) hq Δ
                 (AreaLaw.extend (i + 1) (S i)))) ∧
-        ∀ i : ℕ, i ≤ L →
+        (∀ i : ℕ, i ≤ L →
           IsViableMPS Γ (C * L ^ (sampledProjectorTotalDegree q a Δ B + p₀))
             (D * L ^ (sampledProjectorTotalDegree q a Δ B + r₀))
-            (lvvViabilityPrecision Δ η / (L : ℝ) ^ a) (S i) := by
+            (lvvViabilityPrecision Δ η / (L : ℝ) ^ a) (S i)) ∧
+        (∑ i ∈ Finset.range (L + 1), (S i).card) ≤
+          C * L ^ (sampledProjectorTotalDegree q a Δ B + p₀ + 1) := by
   classical
   obtain ⟨C, p₀, D, r₀, hC, hD, hstep⟩ :=
-    exists_sampled_viable_successor_polynomial_explicit_energy_degree
+    exists_sampled_viable_successor_polynomial
       (B := B) hq a ha hΔ hη
   let p := sampledProjectorTotalDegree q a Δ B + p₀
   let r := sampledProjectorTotalDegree q a Δ B + r₀
-  refine ⟨C, p₀, D, r₀, hC, hD, ?_⟩
+  refine ⟨2 * C, p₀, D, r₀, by omega, hD, ?_⟩
   intro L hL Φ h0 h1 E₀ Γ hΩ hgap hspan hEB
   let P := fun i (S : Finset (LeftBlockVector L q i)) ↦
     IsViableMPS Γ (C * L ^ p) (D * L ^ r) (lvvViabilityPrecision Δ η / (L : ℝ) ^ a) S
@@ -313,102 +259,22 @@ theorem exists_sampled_successive_viable_sets_polynomial_explicit_energy_degree
     exact ⟨⟨T, hT⟩, hStep⟩
   obtain ⟨run, hrun0, hrunStep⟩ := Nat.exists_dependent_sequence
     (fun i (S : State i) (T : State (i + 1)) ↦ Step i S.val T.val) initial htransition
-  exact ⟨fun i ↦ (run i).val, congrArg Subtype.val hrun0, fun i hi ↦ hrunStep i hi,
-    fun i hi ↦ (run i).property hi⟩
-
-/-- The total number of candidate vectors retained during the whole sampled
-LVV sweep is polynomial with one degree more than the bound for a single
-viable family. This counts the candidates at all cuts, but makes no assertion
-about the arithmetic cost of the convex optimization or spectral
-computations. LVV13, `algo53.tex`, lines 652–678. -/
-theorem exists_sampled_successive_viable_sets_polynomial_total_cardinality
-    {q : ℕ} (hq : 2 ≤ q) (a : ℕ) (ha : 1 ≤ a)
-    {Δ B η : ℝ} (hΔ : 0 < Δ) (hη : 0 < η) :
-    ∃ C p₀ D r₀ : ℕ, 1 ≤ C ∧ 1 ≤ D ∧ ∀ (L : ℕ), 1 ≤ L →
-      ∀ (Φ : ManyBody.BondInteraction L q),
-      (∀ j, (Φ.term j).PosSemidef) → (∀ j, Φ.term j ≤ 1) →
-      ∀ (E₀ : ℝ) (Γ : EuclideanSpace ℂ (Fin L → Fin q)),
-      ‖Γ‖ = 1 → IsGapped Φ.hamiltonian E₀ Δ →
-      groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Γ} → E₀ / Δ ≤ B →
-      ∃ S : (i : ℕ) → Finset (LeftBlockVector L q i), S 0 = {emptyLeftVector L q} ∧
-        (∀ i : ℕ, i ≤ L →
-          IsViableMPS Γ
-            (C * L ^ (sampledProjectorTotalDegree q a Δ B + p₀))
-            (D * L ^ (sampledProjectorTotalDegree q a Δ B + r₀))
-            (lvvViabilityPrecision Δ η / (L : ℝ) ^ a) (S i)) ∧
-        (∑ i ∈ Finset.range (L + 1), (S i).card) ≤
-          C * L ^ (sampledProjectorTotalDegree q a Δ B + p₀ + 1) := by
-  classical
-  obtain ⟨C, p₀, D, r₀, hC, hD, hsets⟩ :=
-    exists_sampled_successive_viable_sets_polynomial_explicit_energy_degree
-      (B := B) hq a ha hΔ hη
-  refine ⟨2 * C, p₀, D, r₀, by omega, hD, ?_⟩
-  intro L hL Φ h0 h1 E₀ Γ hΩ hgap hspan hEB
-  obtain ⟨S, hS0, _, hS⟩ := hsets L hL Φ h0 h1 E₀ Γ hΩ hgap hspan hEB
-  refine ⟨S, hS0, ?_, ?_⟩
-  · intro i hi
-    obtain ⟨hcard, hbond, hviable⟩ := hS i hi
+  refine ⟨fun i ↦ (run i).val, congrArg Subtype.val hrun0, fun i hi ↦ hrunStep i hi,
+    fun i hi ↦ ?_, ?_⟩
+  · obtain ⟨hcard, hbond, hviable⟩ := (run i).property hi
     exact ⟨hcard.trans (Nat.mul_le_mul_right _ (by omega)), hbond, hviable⟩
-  · have hsum : (∑ i ∈ Finset.range (L + 1), (S i).card) ≤
-        (L + 1) * (C * L ^ (sampledProjectorTotalDegree q a Δ B + p₀)) := by
-      calc
-        _ ≤ ∑ _i ∈ Finset.range (L + 1),
-            C * L ^ (sampledProjectorTotalDegree q a Δ B + p₀) := by
-          apply Finset.sum_le_sum
-          intro i hi
-          exact (hS i (by have := Finset.mem_range.mp hi; omega)).1
-        _ = _ := by simp
-    calc
-      _ ≤ (L + 1) * (C * L ^ (sampledProjectorTotalDegree q a Δ B + p₀)) := hsum
-      _ ≤ (2 * L) * (C * L ^ (sampledProjectorTotalDegree q a Δ B + p₀)) :=
-        Nat.mul_le_mul_right _ (by omega)
-      _ = (2 * C) * L ^ (sampledProjectorTotalDegree q a Δ B + p₀ + 1) := by
-        rw [pow_succ]
-        ring
-
-/-- **The sampled induction with each family obtained from the previous one.** Starting
-from the scalar singleton, the family at the cut after `i + 1` sites is the step
-`successiveStep _ m Finset.univ A` applied to the size-trimming selection of the extension
-of the previous family, with `A` the left factors of the cut decomposition of a sampled
-projector within `δ / 4` of the ground projection. Every family has fixed polynomial size
-and bond bounds. LVV13, `algo53.tex`, induction, lines 652–678, in the documented
-quantitative scope. -/
-theorem exists_sampled_successive_viable_sets_polynomial {q : ℕ} (hq : 2 ≤ q) (a : ℕ) (ha : 1 ≤ a)
-    {Δ B η : ℝ} (hΔ : 0 < Δ) (hη : 0 < η) :
-    ∃ C p D r : ℕ, 1 ≤ C ∧ 1 ≤ D ∧ ∀ (L : ℕ), 1 ≤ L →
-      ∀ (Φ : ManyBody.BondInteraction L q)
-      (_ : ∀ j, (Φ.term j).PosSemidef) (_ : ∀ j, Φ.term j ≤ 1)
-      (E₀ : ℝ) (Γ : EuclideanSpace ℂ (Fin L → Fin q)),
-      ‖Γ‖ = 1 → IsGapped Φ.hamiltonian E₀ Δ →
-      groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Γ} → E₀ / Δ ≤ B →
-      ∃ S : (i : ℕ) → Finset (LeftBlockVector L q i),
-        S 0 = {emptyLeftVector L q} ∧
-        (∀ i : ℕ, (hi : i + 1 ≤ L) →
-          ∃ (ℓ n N : ℕ) (I : Fin ℓ → Fin n → Fin L)
-            (A : Fin N → LeftBlockMatrix L q (i + 1))
-            (B' : Fin N → RightBlockMatrix L q (i + 1)),
-            ‖sampledProjector Φ E₀ I - vecMulVec (WithLp.ofLp Γ) (star (WithLp.ofLp Γ))‖ <
-              lvvViabilityPrecision Δ η / (L : ℝ) ^ a / 4 ∧
-            ManyBody.cutOperator (X := fun _ ↦ Fin q) (interval L 0 (i + 1))
-              (sampledProjector Φ E₀ I) = ∑ j, A j ⊗ₖ B' j ∧
-            S (i + 1) = successiveStep hi (bondTrimmingRadius L (lvvReferenceBond q Δ L))
-              Finset.univ A (ManyBody.ChainInteraction.sizeTrimmingSelection
-                (ManyBody.BondInteraction.toChainInteraction Φ) hq Δ
-                (AreaLaw.extend (i + 1) (S i)))) ∧
-        ∀ i : ℕ, i ≤ L →
-          IsViableMPS Γ (C * L ^ p) (D * L ^ r)
-            (lvvViabilityPrecision Δ η / (L : ℝ) ^ a) (S i) := by
-  obtain ⟨C, p₀, D, r₀, hC, hD, hsets⟩ :=
-    exists_sampled_successive_viable_sets_polynomial_explicit_energy_degree
-      (B := B) hq a ha hΔ hη
-  exact ⟨C, sampledProjectorTotalDegree q a Δ B + p₀,
-    D, sampledProjectorTotalDegree q a Δ B + r₀, hC, hD, hsets⟩
+  · calc
+      _ ≤ ∑ _i ∈ Finset.range (L + 1), C * L ^ p := Finset.sum_le_sum fun i hi ↦
+        ((run i).property (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))).1
+      _ = (L + 1) * (C * L ^ p) := by simp
+      _ ≤ (2 * L) * (C * L ^ p) := Nat.mul_le_mul_right _ (by omega)
+      _ = (2 * C) * L ^ (p + 1) := by rw [pow_succ]; ring
 
 /-- The final viable span contains a normalized matrix product state whose bond
 degree is twice the explicit sampled-projector degree plus an
 energy-independent offset. LVV13, `algo53.tex`, final induction,
 lines 652–678. -/
-theorem exists_sampled_groundState_openMPS_polynomial_explicit_energy_degree
+theorem exists_sampled_groundState_openMPS_polynomial
     {q : ℕ} (hq : 2 ≤ q) (a : ℕ) (ha : 1 ≤ a)
     {Δ B η : ℝ} (hΔ : 0 < Δ) (hη : 0 < η) :
     ∃ C p₀ : ℕ, 1 ≤ C ∧ ∀ (L : ℕ), 1 ≤ L →
@@ -423,14 +289,14 @@ theorem exists_sampled_groundState_openMPS_polynomial_explicit_energy_degree
           (C * L ^ (2 * sampledProjectorTotalDegree q a Δ B + p₀))
           (fun x ↦ ψ x) := by
   obtain ⟨C, p₀, D, r₀, hC, hD, hsets⟩ :=
-    exists_sampled_successive_viable_sets_polynomial_explicit_energy_degree
+    exists_sampled_successive_viable_sets_polynomial
       (B := B) hq a ha hΔ hη
   let t := sampledProjectorTotalDegree q a Δ B
   let p := t + p₀
   let r := t + r₀
   refine ⟨C * D, p₀ + r₀, by simpa only [one_mul] using Nat.mul_le_mul hC hD, ?_⟩
   intro L hL Φ h0 h1 E₀ Γ hΩ hgap hspan hEB
-  obtain ⟨S, _, _, hS⟩ := hsets L hL Φ h0 h1 E₀ Γ hΩ hgap hspan hEB
+  obtain ⟨S, _, _, hS, _⟩ := hsets L hL Φ h0 h1 E₀ Γ hΩ hgap hspan hEB
   obtain ⟨ψ, hψ, hoverlap, hMPS⟩ := (hS L le_rfl).exists_openMPS
   refine ⟨ψ, hψ, ?_, ?_⟩
   · have hprec : lvvViabilityPrecision Δ η ≤ η :=
@@ -446,30 +312,6 @@ theorem exists_sampled_groundState_openMPS_polynomial_explicit_energy_degree
       rw [pow_add, pow_add]
       ring
     rwa [heq] at hMPS
-
-/-- Existential-degree form of
-`exists_sampled_groundState_openMPS_polynomial_explicit_energy_degree`. -/
-theorem exists_sampled_groundState_openMPS_polynomial {q : ℕ} (hq : 2 ≤ q)
-    (a : ℕ) (ha : 1 ≤ a) {Δ B η : ℝ} (hΔ : 0 < Δ) (hη : 0 < η) :
-    ∃ C p : ℕ, 1 ≤ C ∧ ∀ (L : ℕ), 1 ≤ L →
-      ∀ (Φ : ManyBody.BondInteraction L q),
-      (∀ j, (Φ.term j).PosSemidef) → (∀ j, Φ.term j ≤ 1) →
-      ∀ (E₀ : ℝ) (Γ : EuclideanSpace ℂ (Fin L → Fin q)),
-      ‖Γ‖ = 1 → IsGapped Φ.hamiltonian E₀ Δ →
-      groundSpace Φ.hamiltonian E₀ = Submodule.span ℂ {Γ} → E₀ / Δ ≤ B →
-      ∃ ψ : EuclideanSpace ℂ (Fin L → Fin q), ‖ψ‖ = 1 ∧
-        1 - η / (L : ℝ) ^ a ≤ ‖⟪ψ, Γ⟫_ℂ‖ ∧
-        IsOpenMPS L q (C * L ^ p) (fun x ↦ ψ x) := by
-  obtain ⟨C, p₀, hC, hMPS⟩ :=
-    exists_sampled_groundState_openMPS_polynomial_explicit_energy_degree
-      (B := B) hq a ha hΔ hη
-  exact ⟨C, 2 * sampledProjectorTotalDegree q a Δ B + p₀, hC, hMPS⟩
-
-end TNLean.MPS.AreaLaw
-
-end SampledSuccessiveConstruction
-
-section RationalSampledSuccessiveConstruction
 
 /-!
 ## Uniform rational data for a sampled viable-set step
@@ -489,12 +331,6 @@ no arithmetic running time.
 Source: Landau, Vazirani and Vidick, arXiv:1307.5143v1, `algo53.tex`,
 Claims `c:ext`, `c:2`, `c:trim`, `c:errorreduction`, lines 379–592.
 -/
-
-open scoped InnerProductSpace ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator
-
-open ManyBody (IsGapped groundSpace)
-
-namespace TNLean.MPS.AreaLaw
 
 /-- One complete positive-cut step has uniform rational tensor data. The exact
 family is the named successive step of the extended input. Its rational
@@ -761,5 +597,3 @@ theorem exists_rational_sampled_successive_viable_sets_polynomial
     fun i hi ↦ hrunStep i hi⟩
 
 end TNLean.MPS.AreaLaw
-
-end RationalSampledSuccessiveConstruction

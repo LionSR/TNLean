@@ -19,14 +19,14 @@ Specializes the unified multi-block weak-Hopf realization (`JointMixedFusionData
   `ofScalarGramMultOne`, `ofOneSiteSpan`, and `toJoint`): embeds single-block active fusion data
   for arbitrary `r ≥ 1` and dependent multiplicities `m : Fin r → ℕ` (`m unit = 1`) into
   `JointMixedFusionData`, delegating the unblocked weak-Hopf representation, completed enlarged
-  parent path, enlarged nonunital weak-Hopf lift, and all Böhm--Nill--Szlachányi C\*-weak-Hopf
-  axioms onto the unified multi-block theorems.
+  parent path, and enlarged nonunital weak-Hopf lift onto the unified multi-block theorems. The
+  Böhm--Nill--Szlachányi C\*-weak-Hopf axioms of the dual boundary algebra are those of
+  `D.toJoint`, proved in `JointMixedWeakHopfAxioms`.
 
-**Scope restriction (scalar Gram / dual-gauge alignment, complete endpoint fusion, and antipode
-sector-isometry):** deriving cross-sector slice adjoints without changing virtual coordinates uses
-the scalar physical Gram condition (`ActiveMixedWeakHopfObstruction`); weak-counit multiplicativity
-uses complete endpoint fusion; and the antipode axioms use blocked-word sector row/column isometry
-at `spanLength`. Documented in `docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
+**Scope restriction (scalar Gram / dual-gauge alignment):** deriving cross-sector slice adjoints
+without changing virtual coordinates uses the scalar physical Gram condition
+(`ActiveMixedWeakHopfObstruction`). Documented in
+`docs/paper-gaps/glm23_mixed_weak_hopf_realization.tex`.
 
 ## References
 
@@ -42,7 +42,6 @@ open MPSTensor (WordTupleSpanTop BlocksNotGaugePhaseEquiv)
 open MPOTensor (PreBialgebraBoundaryStar PreBialgebraDual WeakHopfRepresentation
   NonunitalWeakHopfRepresentation physicalAdjointTensor)
 open MPOTensor.PhysicalSectorFactorization (changePhysicalBasis)
-open MPOTensor.PreBialgebraDual (comul₂ mul₃)
 
 noncomputable section
 
@@ -809,127 +808,6 @@ theorem exists_uniform_enlargedNonunitalWeakHopfRep_gap :
   MPSTensor.MPOSymmetry.exists_uniform_enlargedNonunitalWeakHopfRep_gap D.A₀ D.A₁ _ _ _ _ _ _
     D.weakHopfRepresentation D.hInj₀ D.hInj₁ D.act_blockSum₀ D.act_blockSum₁
     D.weakHopfRepresentation_tensor
-
-/-! ### Böhm–Nill–Szlachányi C*-weak-Hopf axioms via `D.toJoint` -/
-
-/-- Both weak-unit comultiplication laws on `PreBialgebraDual D.boundaryStar` (unconditional). -/
-theorem weakUnit_comul : IsWeakUnitComul D.boundaryStar := D.toJoint.weakUnit_comul
-
-/-- Genuine non-unitality `Δ(1) ≠ 1 ⊗ 1` on `PreBialgebraDual D.boundaryStar` (unconditional). -/
-theorem comul_one_ne_tmul :
-    Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual D.boundaryStar) ≠ 1 ⊗ₜ[ℂ] 1 :=
-  D.toJoint.comul_one_ne_tmul
-
-/-- Unconditional C\*-positivity `star f * f = 0 → f = 0` on `PreBialgebraDual D.boundaryStar`. -/
-theorem cstar_positivity (f : PreBialgebraDual D.boundaryStar) (hf : star f * f = 0) : f = 0 :=
-  D.toJoint.cstar_positivity f hf
-
-/-- Both weak-counit multiplication laws under complete endpoint fusion. -/
-theorem weakCounit_mul_of_completeFusion
-    (hComp₀ : ∀ a b, ∑ c, ∑ μ, D.WF₀ a b c μ * D.VF₀ a b c μ = 1)
-    (hComp₁ : ∀ a b, ∑ c, ∑ μ, D.WF₁ a b c μ * D.VF₁ a b c μ = 1) :
-    IsWeakCounitMul D.boundaryStar :=
-  D.toJoint.weakCounit_mul_of_completeFusion hComp₀ hComp₁
-
-/-- Both weak-counit multiplication laws when endpoint fusion dimensions match. -/
-theorem weakCounit_mul_of_fusionDim_eq
-    (hCard₀ : ∀ a b, ∑ c, D.N a b c * D.χ₀ c = D.χ₀ a * D.χ₀ b)
-    (hCard₁ : ∀ a b, ∑ c, D.N a b c * D.χ₁ c = D.χ₁ a * D.χ₁ b) :
-    IsWeakCounitMul D.boundaryStar :=
-  D.toJoint.weakCounit_mul_of_fusionDim_eq hCard₀ hCard₁
-
-/-- Unconditional coalgebra anti-homomorphism, `T(1) = 1`, `(* ∘ T)² = id`, and integral laws. -/
-theorem pullThrough_and_integral_unconditional :
-    let T := D.weakHopfRepresentation.pullThrough; let Ω := D.weakHopfRepresentation.integral
-    let Δ := Coalgebra.comul (R := ℂ) (A := PreBialgebraDual D.boundaryStar)
-    let ε := Coalgebra.counit (R := ℂ) (A := PreBialgebraDual D.boundaryStar)
-    (∀ f, Δ (T f) = TensorProduct.comm ℂ _ _ (TensorProduct.map T T (Δ f))) ∧
-    (∀ f, ε (T f) = ε f) ∧ T 1 = 1 ∧ (∀ f, star (T (star (T f))) = f) ∧
-    (TensorProduct.comm ℂ _ _ (Δ Ω) = Δ Ω) ∧
-    (LinearMap.mul' ℂ _ (TensorProduct.map LinearMap.id T (Δ Ω)) = 1) ∧
-    (LinearMap.mul' ℂ _ (TensorProduct.map T LinearMap.id (Δ Ω)) = 1) :=
-  D.toJoint.pullThrough_and_integral_unconditional
-
-private theorem physicalAdjointTensor_activeMixedMPO_eq (a : Fin r)
-    (i j : Fin ((D₀ + D₁) * (D₀ + D₁))) :
-    physicalAdjointTensor (D.activeMixedMPO a) (i, j) =
-      physicalAdjointTensor (D.toJoint.jointMPO a)
-        ((singleBlockJointPhysEquiv D₀ D₁).symm i, (singleBlockJointPhysEquiv D₀ D₁).symm j) := by
-  ext α β
-  rw [MPOTensor.physicalAdjointTensor_apply, D.activeMixedMPO_eq_toJoint_jointMPO]
-  rfl
-
-private theorem jointAdj_of_activeAdj
-    (U : ∀ a, Matrix (Fin (D.χ₀ a + D.χ₁ a)) (Fin (D.χ₀ (D.dual a) + D.χ₁ (D.dual a))) ℂ)
-    (hAdjU : ∀ a i k, physicalAdjointTensor (D.activeMixedMPO a) (i, k) =
-      U a * D.activeMixedMPO (D.dual a) (i, k) * (U a)ᴴ) (a : Fin r) (p q) :
-    let U' : ∀ a, Matrix (Fin (D.toJoint.χ₀ a + D.toJoint.χ₁ a))
-      (Fin (D.toJoint.χ₀ (D.toJoint.dual a) + D.toJoint.χ₁ (D.toJoint.dual a))) ℂ := U
-    physicalAdjointTensor (D.toJoint.jointMPO a) (p, q) =
-      U' a * D.toJoint.jointMPO (D.toJoint.dual a) (p, q) * (U' a)ᴴ := by
-  intro U'
-  let e := singleBlockJointPhysEquiv D₀ D₁
-  have h := hAdjU a (e p) (e q)
-  rw [D.physicalAdjointTensor_activeMixedMPO_eq, D.activeMixedMPO_eq_toJoint_jointMPO] at h
-  simp only [e, Equiv.symm_apply_apply] at h
-  exact h
-
-/-- Involutivity, `*`-commutation, and algebra anti-homomorphism of `T`. -/
-theorem pullThrough_star_involutive_and_mul
-    (U : ∀ a, Matrix (Fin (D.χ₀ a + D.χ₁ a)) (Fin (D.χ₀ (D.dual a) + D.χ₁ (D.dual a))) ℂ)
-    (hUnit : ∀ a, (U a)ᴴ * U a = 1)
-    (hAdjU : ∀ a i k, physicalAdjointTensor (D.activeMixedMPO a) (i, k) =
-      U a * D.activeMixedMPO (D.dual a) (i, k) * (U a)ᴴ)
-    (hIsoF₀ : ∀ a b c μ, D.VF₀ a b c μ = (D.WF₀ a b c μ)ᴴ)
-    (hIsoF₁ : ∀ a b c μ, D.VF₁ a b c μ = (D.WF₁ a b c μ)ᴴ) :
-    let T := D.weakHopfRepresentation.pullThrough
-    (∀ f, T (T f) = f) ∧ (∀ f, T (star f) = star (T f)) ∧ (∀ f g, T (f * g) = T g * T f) :=
-  D.toJoint.pullThrough_star_involutive_and_mul U hUnit (D.jointAdj_of_activeAdj U hAdjU)
-    hIsoF₀ hIsoF₁
-
-/-- Third Böhm--Nill--Szlachányi antipode axiom from blocked-word sector column-isometry alone. -/
-theorem thirdAntipode_of_isJointWordColIsometry
-    (hCol : IsJointWordColIsometry D.toJoint.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
-      (fun a ↦ (D.toJoint.jointMPO a).blockOp D.toJoint.spanLength))
-    (f : PreBialgebraDual D.boundaryStar) :
-    mul₃ _ (TensorProduct.map (TensorProduct.map D.weakHopfRepresentation.pullThrough LinearMap.id)
-      D.weakHopfRepresentation.pullThrough (comul₂ _ f)) =
-      D.weakHopfRepresentation.pullThrough f :=
-  D.toJoint.thirdAntipode_of_isJointWordColIsometry hCol f
-
-/-- Unitary endpoint gauges and unit-modulus coupling phases in `D.dualGauge` give unitary `U`. -/
-theorem dualGauge_unitaryBondGauge
-    (hUnit₀ : ∀ a, (D.dualGauge a).H₀ = ((D.dualGauge a).G₀)ᴴ)
-    (hUnit₁ : ∀ a, (D.dualGauge a).H₁ = ((D.dualGauge a).G₁)ᴴ)
-    (hUnitC : ∀ a, ((D.dualGauge a).c)⁻¹ = star (D.dualGauge a).c) :
-    let U := fun a ↦ mixedEndpointBondGauge (D.dualGauge a).G₀ (D.dualGauge a).G₁ (D.dualGauge a).c
-    (∀ a, (U a)ᴴ * U a = 1) ∧ (∀ a i k, physicalAdjointTensor (D.activeMixedMPO a) (i, k) =
-      U a * D.activeMixedMPO (D.dual a) (i, k) * (U a)ᴴ) := by
-  have h := D.toJoint.dualGauge_unitaryBondGauge hUnit₀ hUnit₁ hUnitC
-  refine ⟨h.left, fun a i k ↦ ?_⟩
-  have h' := h.right a ((singleBlockJointPhysEquiv D₀ D₁).symm i)
-    ((singleBlockJointPhysEquiv D₀ D₁).symm k)
-  rw [D.physicalAdjointTensor_activeMixedMPO_eq, D.activeMixedMPO_eq_toJoint_jointMPO]
-  exact h'
-
-/-- Full Böhm--Nill--Szlachányi C\*-weak-Hopf axioms on `PreBialgebraDual D.boundaryStar`. -/
-theorem weakHopfAxioms
-    (hComp₀ : ∀ a b, ∑ c, ∑ μ, D.WF₀ a b c μ * D.VF₀ a b c μ = 1)
-    (hComp₁ : ∀ a b, ∑ c, ∑ μ, D.WF₁ a b c μ * D.VF₁ a b c μ = 1)
-    (U : ∀ a, Matrix (Fin (D.χ₀ a + D.χ₁ a)) (Fin (D.χ₀ (D.dual a) + D.χ₁ (D.dual a))) ℂ)
-    (hUnit : ∀ a, (U a)ᴴ * U a = 1)
-    (hAdjU : ∀ a i k, physicalAdjointTensor (D.activeMixedMPO a) (i, k) =
-      U a * D.activeMixedMPO (D.dual a) (i, k) * (U a)ᴴ)
-    (hIsoF₀ : ∀ a b c μ, D.VF₀ a b c μ = (D.WF₀ a b c μ)ᴴ)
-    (hIsoF₁ : ∀ a b c μ, D.VF₁ a b c μ = (D.WF₁ a b c μ)ᴴ)
-    (hRow : IsJointWordRowIsometry D.toJoint.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
-      (fun a ↦ (D.toJoint.jointMPO a).blockOp D.toJoint.spanLength))
-    (hCol : IsJointWordColIsometry D.toJoint.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
-      (fun a ↦ (D.toJoint.jointMPO a).blockOp D.toJoint.spanLength)) :
-    IsBNSWeakHopfData D.boundaryStar D.weakHopfRepresentation.pullThrough
-      D.weakHopfRepresentation.integral :=
-  D.toJoint.weakHopfAxioms hComp₀ hComp₁ U hUnit (D.jointAdj_of_activeAdj U hAdjU)
-    hIsoF₀ hIsoF₁ hRow hCol
 
 end MixedActiveMultiplicityFusionData
 

@@ -980,8 +980,7 @@ closing a chain of $N$ copies of $\mathcal U$.
 
 \begin{lemma}[Exact simplicity after the second blocking]
     \label{thm:mpu_second_block_simple}
-    \lean{MPOTensor.IsMPU.blockOp_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec,
-        MPOTensor.IsMPU.blockOp_sq_isMPUSimple_of_normalizedDiagonal_eq_vecMulVec}
+    \lean{MPOTensor.IsMPU.blockOp_sq_simple_contractions_of_normalizedDiagonal_eq_vecMulVec}
     \leanok
     \uses{thm:mpu_second_block_residual_three_forms,thm:mpu_three_form_contractions}
     Let $\mathcal V$ be an MPU of positive physical and bond dimensions whose
@@ -3291,10 +3290,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \lean{MPOTensor.SourceFactors.sum_sourceV_mul_Y₁,
         MPOTensor.SourceFactors.mul_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂,
         MPOTensor.SourceFactors.blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂,
-        MPOTensor.sum_sourceV_mul_sourceY₁,
-        MPOTensor.mul_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂,
-        MPOTensor.mul_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂_pair,
-        MPOTensor.blockOp_two_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂}
+        MPOTensor.mul_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂}
     \leanok
     \uses{def:mpu_source_uv,def:mpdo_two_site_blocking,thm:mpu_source_factorization_entries}
     For $q=(q_1,q_2)$ and $j=(j_1,j_2)$, the untraced two-site product is

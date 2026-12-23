@@ -1453,10 +1453,9 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
     \lean{MPOTensor.sum_star_mul_eq_zero_of_mixedMapLM_eq_zero,
         MPOTensor.defectBlockMatrix_sector,
         MPOTensor.defectBlockMatrix_one,
-        MPOTensor.LocallyOrthogonalDefectSystem.isBNTLocallyOrthogonal_blocks,
         MPOTensor.LocallyOrthogonalDefectSystem.defectVec_eq_zero_of_ne}
     \leanok
-    \uses{def:mpug_locally_orthogonal_defect_system,def:is_bnt_locally_orthogonal}
+    \uses{def:mpug_locally_orthogonal_defect_system}
     In a locally orthogonal defect system:
     \begin{enumerate}
         \item for distinct blocks $x\neq y$ and all virtual indices
@@ -1469,8 +1468,6 @@ $\mathcal U^\dagger$; no additional boundary or Gram identities are assumed.
         \item a block-monomial matrix assembled from rectangular defects
               $g[x]^i$ shifts sector $x$ to $gx$ and restricts at $g=e$ to
               $\bigoplus_x A_x^i$;
-        \item for $X=\{0,\ldots,r-1\}$, condition~(\ref{eq:mpug_local_orthogonality})
-              coincides with BNT local orthogonality;
         \item $v(a,b)_{u,v}=0$ whenever $x(u)\neq (ab)x(v)$.
     \end{enumerate}
 \end{lemma}

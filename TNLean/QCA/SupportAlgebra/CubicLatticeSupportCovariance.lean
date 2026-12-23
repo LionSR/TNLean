@@ -593,14 +593,6 @@ theorem embeddedOddSupportAlgebra_map_quasiLocalTranslation_two
   rwa [embeddedSupportAlgebra_odd, show 2 * x + 1 + 2 = 2 * (x + 1) + 1 by ring,
     embeddedSupportAlgebra_odd] at h
 
-/-- Even parity specialization \(\tau_2(\mathcal R_{2x})=\mathcal R_{2x+2}\) of
-`embeddedSupportAlgebra_map_quasiLocalTranslation_two` (GNVW `RR2x`, lines 1261--1266). -/
-theorem embeddedSupportAlgebra_map_quasiLocalTranslation_two_even
-    (hω : PropagatesWithin ω (Finset.Icc (-1) 1)) (hcov : TranslationCovariant ω) (x : ℤ) :
-    (embeddedSupportAlgebra hω (2 * x)).map (quasiLocalTranslation ℤ α 2).toStarAlgHom =
-      embeddedSupportAlgebra hω (2 * x + 2) :=
-  embeddedSupportAlgebra_map_quasiLocalTranslation_two hω hcov (2 * x)
-
 /-- Odd parity specialization \(\tau_2(\mathcal R_{2x+1})=\mathcal R_{2x+3}\) of
 `embeddedSupportAlgebra_map_quasiLocalTranslation_two` (GNVW `RR2x`, lines 1261--1266). -/
 theorem embeddedSupportAlgebra_map_quasiLocalTranslation_two_odd

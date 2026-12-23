@@ -63,8 +63,7 @@ decision over `ℤ[σ]` transport to the complex matrices.
   the quartic.
 * `MPSTensor.complexOfGolden_mul`, `MPSTensor.complexOfGolden_one`: the embedding of matrices is
   multiplicative and unital.
-* `MPSTensor.mulTensor_complexOfGolden`, `MPSTensor.evalWord_complexOfGolden`: the bond-space
-  product and word evaluation commute with the embedding.
+* `MPSTensor.mulTensor_complexOfGolden`: the bond-space product commutes with the embedding.
 
 ## References
 
@@ -137,12 +136,6 @@ variable {d D D₁ D₂ : ℕ}
 abbrev evalWordGolden {α : Type*} (A : α → Matrix (Fin D) (Fin D) GoldenInt) :
     List α → Matrix (Fin D) (Fin D) GoldenInt :=
   evalWordR A
-
-/-- Word evaluation commutes with the entrywise embedding of the golden integers. -/
-theorem evalWord_complexOfGolden {α : Type*} (A : α → Matrix (Fin D) (Fin D) GoldenInt)
-    (w : List α) :
-    Kraus.evalWord (fun i => complexOfGolden (A i)) w = complexOfGolden (evalWordGolden A w) :=
-  evalWord_complexOfRing goldenToComplex A w
 
 /-- The bond-space product of two tensors over the golden integers,
 `(M · N)^{(i,k)} = ∑_j M^{(i,j)} ⊗ N^{(j,k)}`, in the bond order of `finProdFinEquiv`. -/

@@ -590,15 +590,6 @@ variable (xStart yStart w h : ℕ) (hw : 0 < w) (hh : 0 < h)
 variable (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
 variable (hwp : w < width) (hhp : h < height)
 
-/-- The effective boundary columns of a bounded CZX rectangle span its open-region image. -/
-theorem range_openRegionMap_czxRectangle [NeZero (2 * w + 2 * h)] :
-    LinearMap.range (openRegionMap (czxPEPS width height)
-        (torusContiguousRectangle xStart yStart w h)) =
-      Submodule.span ℂ (Set.range fun c σ ↦
-        (czxRectangleSimpleDualBoundary xStart yStart w h hw hh hx hy hwp hhp).boundaryMatrix
-          σ c) :=
-  (czxRectangleSimpleDualBoundary xStart yStart w h hw hh hx hy hwp hhp).range_openRegionMap
-
 include hw hh hx hy hwp hhp in
 /-- The actual CZX rectangle open-region image has dimension `2 ^ (2 * w + 2 * h)`. -/
 theorem finrank_range_openRegionMap_czxRectangle :
@@ -701,13 +692,6 @@ noncomputable def czxWrappingRectangleSimpleDualBoundary [NeZero (2 * w + 2 * h)
     SimpleDualBoundary (torusArcRectangle s w h) (2 * w + 2 * h) :=
   ((czxRectangleSimpleDualBoundary 0 0 w h hw hh (by omega) (by omega) hwp hhp).translate
     s.1 s.2).congr (torusArcRectangle_eq_map_origin s w h).symm
-
-/-- The effective boundary columns of a cyclic CZX rectangle span its open-region image. -/
-theorem range_openRegionMap_czxWrappingRectangle [NeZero (2 * w + 2 * h)] :
-    (openRegionMap (czxPEPS width height) (torusArcRectangle s w h)).range =
-      Submodule.span ℂ (Set.range fun c σ ↦
-        (czxWrappingRectangleSimpleDualBoundary s w h hw hh hwp hhp).boundaryMatrix σ c) :=
-  (czxWrappingRectangleSimpleDualBoundary s w h hw hh hwp hhp).range_openRegionMap
 
 include hw hh hwp hhp in
 /-- The actual cyclic-rectangle open-region image has dimension `2 ^ (2 * w + 2 * h)`. -/

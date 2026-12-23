@@ -676,10 +676,7 @@
     \label{thm:mpu_shift_trace_weight_normalized}
     \lean{MPOTensor.shiftPaperWeight_posSemidef,
         MPOTensor.shiftPaperWeight_posDef,
-        MPOTensor.shiftPaperWeight_trace,
-        MPOTensor.shiftPaperWeightSquared_posSemidef,
-        MPOTensor.shiftPaperWeightSquared_posDef,
-        MPOTensor.shiftPaperWeightSquared_trace}
+        MPOTensor.shiftPaperWeight_trace}
     \leanok
     \uses{def:mpu_shift_trace_weight}
     For every $d\in\mathbb N$, the matrix $\rho_d$ is positive semidefinite. If
@@ -687,8 +684,6 @@
     \begin{align}
         \tr(\rho_d) & =1.
     \end{align}
-    Under the same hypothesis, $\rho_{d^2}$ is positive definite with trace one;
-    it is positive semidefinite for every $d$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -699,7 +694,6 @@
     \begin{align}
         \tr(\rho_d) & =d^{-1}\tr(\Id_d)=d^{-1}d=1.
     \end{align}
-    Replacing $d$ by $d^2$ proves the product-space statements.
 \end{proof}
 
 \begin{definition}[Trace-normalized source factors for the right shift]

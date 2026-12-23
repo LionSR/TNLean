@@ -555,8 +555,7 @@ in~\cite{gap:alvv16_cost_model}.
 \begin{theorem}[Valid-oracle high-probability specification of the low-density computation]
     \label{thm:alvv_ld_tree_program_spec}
     \lean{TNLean.MPS.AreaLaw.ALVV.valid_oracle_soft_ld_tree_good,
-        TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_valid_oracle_spec,
-        TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_honest_oracle_spec}
+        TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_valid_oracle_spec}
     \leanok
     \uses{lem:alvv_ld_tree_program,thm:alvv_affine_filter_refinement}
     There exists a universal constant $K>0$ (quantified before $\eta_{\rm LD}>0$)
@@ -570,8 +569,7 @@ in~\cite{gap:alvv16_cost_model}.
     power $c=\lceil\log_D s\rceil$, node dimension bound $M_0=D^cs\le Ds^2$,
     uniform tree trimming radius $\xi$, affine scale $A=2(L+\eta_{\rm LD}+1)$,
     Step~3 iterations $\tau$, trimming radius $\xi_R$, and output bond
-    $B_{\rm out}$) satisfies, for every valid oracle $o$ (and in particular for
-    the honest oracle):
+    $B_{\rm out}$) satisfies, for every valid oracle $o$:
     \begin{enumerate}
         \item Every query along every run (for every Haar coordinate $U$) is
               bond-bounded, and the query count is at most the declared cost,
@@ -683,8 +681,7 @@ in~\cite{gap:alvv16_cost_model}.
 \begin{theorem}[Quasipolynomial query complexity and high-probability Ritz output under Assumption (LD)]
     \label{thm:alvv_ld_quasipoly_cost}
     \lean{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost,
-        TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost,
-        TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_honest_success_quasipoly_cost}
+        TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost}
     \leanok
     \uses{thm:alvv_ld_tree_program_spec,lem:alvv_quasipoly_cost_envelopes}
     Fix local dimension $q\ge 2$, low-density bandwidth $\eta_{\rm LD}>0$,
@@ -696,8 +693,7 @@ in~\cite{gap:alvv16_cost_model}.
     $\dim G(\eta_{\rm LD})\le C_r(L+1)^{p_r}$, and every accuracy $0<\delta<1$
     satisfying $1/\delta\le C_\delta(L+1)^{p_\delta}$, there exist a certified
     bond $B_{\rm out}\le\exp(C\,Q(L))$ and an oracle-independent deterministic
-    query program family $\mathcal P(U)$ such that for every valid oracle $o$
-    (and in particular for the honest oracle):
+    query program family $\mathcal P(U)$ such that for every valid oracle $o$:
     \begin{enumerate}
         \item Every query issued by $\mathcal P(U)$ under $o$ is bond-bounded
               (certifying both MPS vector bonds and MPO operator bonds) for

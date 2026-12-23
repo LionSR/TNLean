@@ -310,7 +310,6 @@ import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.MPSGroundState
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.RenyiBootstrapLemma
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailMPS
 import TNLean.MPS.AreaLaw.ProjectorFactorization.SourceConsequences
-import TNLean.MPS.AreaLaw.ProjectorFactorization.SourceLength
 import TNLean.MPS.AreaLaw.ProjectorFactorization.Window
 import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
 import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank

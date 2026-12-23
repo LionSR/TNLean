@@ -9,7 +9,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrimTree
 
 /-!
-# Valid-oracle and honest-oracle specifications of `ldAlgorithmProgram`
+# Specification of `ldAlgorithmProgram`
 
 This module combines the unconditional bond and cost guarantees of `LDTreeProgram` with the
 fourth-order soft-`Generate` tree failure bound (`SoftLDTreeFamily`, `CanonicalWordTrimTree`)
@@ -22,7 +22,6 @@ and Step 3 affine filter-and-trim root refinement (`LDFilterTrimRefinement`) to 
   unconditional MPS/MPO bond certification, unconditional declared-cost bound
   `countQueries ≤ cost ≤ ldAlgorithmCostBound`, and high-probability (`≥ 1 - (L - 1) β`)
   orthonormal open-MPS Ritz output of bond `≤ Bout` and energy `≤ E₀ + c₀ + δ`.
-- `exists_ldAlgorithmProgram_honest_oracle_spec`: specialization to `ALVVQuery.honestOracle`.
 
 **Scope restriction (cost model and modified tree):** declared polynomial query costs follow
 `docs/paper-gaps/alvv16_cost_model.tex`; tree conventions (full leaves of width `4 ℓ`, one
@@ -391,64 +390,6 @@ theorem exists_ldAlgorithmProgram_valid_oracle_spec :
       (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ) hdim_le
     rw [heval_alg]
     exact ⟨horth, hritz _ horth hmem⟩
-
-/-- Honest-oracle specialization of `exists_ldAlgorithmProgram_valid_oracle_spec`. -/
-theorem exists_ldAlgorithmProgram_honest_oracle_spec :
-    ∃ K : ℝ, 0 < K ∧
-      ∀ (K' : ℝ), K ≤ K' →
-      ∀ (etaLD : ℝ), 0 < etaLD →
-      ∀ (L q : ℕ) (w : ℝ) (hL : 2 ≤ L) (hq : 2 ≤ q) (hw : 0 < w),
-      3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD →
-      ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (_h1 : ∀ i, Φ.term i ≤ 1),
-      let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
-      let hRaw : Φ.hamiltonian.IsHermitian :=
-        (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-      let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
-        hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
-      let c₁ := etaLD - 3 * w * (Nat.clog 2 L : ℝ)
-      ∀ (c₀ : ℝ), 0 ≤ c₀ → c₀ < c₁ →
-      ∀ (beta δ : ℝ), 0 < beta → beta < 1 → 0 < δ → δ < 1 →
-      let rG := Module.finrank ℂ (G etaLD)
-      let ell := softLDTreeEll q w etaLD
-      let width := 4 * ell
-      let D := softLDGenerateCount q w etaLD
-      let Bop := softLDGenerateMPOBond L q w etaLD
-      let Etree := uniformLDBasisLogBound K' L q rG etaLD (3 * w) (1 / 10000)
-      let Dref := rG ^ 2 * ⌊Real.exp Etree⌋₊
-      let xi := 1 / (1000 * (Dref : ℝ) * Real.sqrt ((L : ℝ) + 1))
-      let s := Nat.ceil (4096 * (rG : ℝ) *
-        (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / beta)))
-      let power := Nat.clog D s
-      let count := D ^ power * s
-      let delta' := ldOutputAccuracy c₀ (L : ℝ) δ
-      let A := affineFilterScale L etaLD
-      let τ := ldAffineRefinementSteps L etaLD c₀ c₁ delta'
-      let xiR := ldAffineRefinementTrimRadius K' L q rG etaLD c₀ c₁ delta'
-      let Bout := ldAffineRefinementOutputBond K' L q count rG etaLD c₀ c₁ delta'
-      ∃ (hwidth : 1 ≤ width),
-        let o : {ι : Type} → ALVVQuery L q ι → ι := ALVVQuery.honestOracle (L := L) (q := q)
-        let prog := fun U : IntervalSamplingChoices L q ↦
-          ldAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop power s count xi
-            A τ Bout (Module.finrank ℂ (G c₀)) xiR U
-        (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
-        (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
-        (∀ U, FreeM.cost o ALVVQuery.queryCost (prog U) ≤
-          ldAlgorithmCostBound L q width D Bop power s count τ xi Bout) ∧
-        ∃ Good : Set (IntervalSamplingChoices L q),
-          MeasurableSet Good ∧
-          intervalSamplingMeasure L q Goodᶜ ≤ ((L - 1 : ℕ) : ℝ≥0∞) * ENNReal.ofReal beta ∧
-          ∀ U ∈ Good,
-            let ψ := FreeM.eval o (prog U)
-            Orthonormal ℂ ψ ∧
-            (∀ i, IsOpenMPS L q Bout (fun z ↦ ψ i z)) ∧
-            ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
-              minEigenvalue hRaw + c₀ + δ := by
-  obtain ⟨K, hK, hspec⟩ := exists_ldAlgorithmProgram_valid_oracle_spec
-  refine ⟨K, hK, fun K' hKK' etaLD hLD L q w hL hq hw hdepth Φ h0 h1 c₀ hc₀ hc₀₁ beta δ hbeta
-    hbeta1 hδ hδ1 ↦ ?_⟩
-  obtain ⟨hwidth, _, hall⟩ :=
-    hspec K' hKK' etaLD hLD L q w hL hq hw hdepth Φ h0 h1 c₀ hc₀ hc₀₁ beta δ hbeta hbeta1 hδ hδ1
-  exact ⟨hwidth, hall _ (ALVVQuery.isValidOracle_honestOracle L q)⟩
 
 end ValidOracleTreeAndSpec
 

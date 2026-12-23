@@ -67,9 +67,7 @@ family of regions whose blocked tensors are each injective, and with every virtu
 bond dimension positive, the blocked tensor of their union is injective.
 
 This is the finite iteration of the overlapping union lemma
-`regionBlockedTensorInjective_union_overlap`.  Unlike the disjoint iteration
-`regionBlockedTensorInjective_biUnion_disjoint`, it needs no disjointness on the
-family: the binary overlapping lemma carries through directly.  It is the
+`regionBlockedTensorInjective_union_overlap`; no disjointness is needed.  It is the
 "repeatedly applying the union lemma" step used in the source proof, where the
 displayed regions are presented as unions of overlapping injective rectangles.
 

@@ -622,29 +622,6 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     Lemma~\ref{thm:rectangular_equal_side_entropy}.
 \end{proof}
 
-\begin{lemma}[The square-grid area law, assuming the uniform finite-domain area law]
-    \label{thm:square_area_law_from_uniform}
-    \lean{TNLean.PEPS.AreaLaw.UniformAreaLaw.squareEntropyAreaLaw,
-        TNLean.PEPS.Approximation.finiteProductEntropy_le_of_areaLawBound}
-    \leanok
-    \uses{def:square_entropy_area_law,def:area_law_ground_entropy}
-    If the uniform finite-domain area law of
-    Definition~\ref{def:area_law_ground_entropy} holds with constant
-    $C(q,R,J,\Delta)\ge0$, then the square-grid entropy area law of
-    Definition~\ref{def:square_entropy_area_law} holds with
-    $C_A(q,J,\Delta)=C(q,1,J,\Delta)$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:rectangular_domain_hamiltonian,thm:finite_product_entropy_relabel,thm:square_edge_boundary_card}
-    For $q\ge2$ and $R=1$, Lemma~\ref{thm:rectangular_domain_hamiltonian}
-    makes $U\Omega$ a unit ground
-    vector of $H_{\mathrm{int}}$ on $\Lambda=\{0,\ldots,L-1\}^2$ with gap
-    $\Delta$. By Lemma~\ref{thm:finite_product_entropy_relabel} and
-    Lemma~\ref{thm:square_edge_boundary_card},
-    $S_\Omega(A)=S_{U\Omega}(\sigma(A))\le C(q,1,J,\Delta)|\partial_\Lambda\sigma(A)|
-        =C(q,1,J,\Delta)|\partial_\Lambda A|$.
-\end{proof}
-
 \begin{theorem}[Polynomial PEPS approximation]
     \label{thm:openai_polynomial_peps}
     \lean{TNLean.PEPS.Approximation.polynomialPEPSApproximation}
@@ -1238,7 +1215,7 @@ subregion gap assumption.
 
 \begin{remark}[The area law and its square-grid specialization]
     \label{rem:peps_companion_area_law}
-    \uses{thm:openai_uniform_area_law,cor:rectangles,thm:area_law_conditional_collar_two_families,thm:area_law_sublinear_collar,thm:area_law_amplification,thm:rectangular_hermitian_terms,thm:square_area_law_from_uniform,thm:rectangular_equal_side_entropy,thm:openai_square_area_law}
+    \uses{thm:openai_uniform_area_law,cor:rectangles,thm:area_law_conditional_collar_two_families,thm:area_law_sublinear_collar,thm:area_law_amplification,thm:rectangular_hermitian_terms,thm:rectangular_equal_side_entropy,thm:openai_square_area_law}
     Theorem~\ref{thm:openai_uniform_area_law} states
     \cite[Theorem~1.1]{OpenAI2026AreaLaw}, derived in
     Lemma~\ref{thm:area_law_conditional_collar_two_families} from
@@ -1252,9 +1229,8 @@ subregion gap assumption.
     % formalized, and so are the uniform area law and its square-grid passage.
     Replacing local terms by $A_i^{\mathrm h}$ preserves $H$
     (Lemma~\ref{thm:rectangular_hermitian_terms}), and
-    Lemma~\ref{thm:square_area_law_from_uniform} (or
     Corollary~\ref{cor:rectangles} via
-    Lemma~\ref{thm:rectangular_equal_side_entropy}) specializes
+    Lemma~\ref{thm:rectangular_equal_side_entropy} specializes
     Theorem~\ref{thm:openai_uniform_area_law} at $R=1$ to
     Theorem~\ref{thm:openai_square_area_law}
     (\cite[Proposition~2.1]{OpenAI2026PolynomialPEPS}) with

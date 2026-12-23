@@ -163,14 +163,13 @@ spins in \cite[lines~330--345]{ChenLiuWen2011CZX} with $\operatorname{im}A_R$.
     boundary map.
 \end{definition}
 
-\begin{lemma}[Exact physical image and its dimension]%
+\begin{lemma}[Dimension of the physical image]%
     \label{thm:czx_rectangle_physical_image}
-    \lean{TNLean.PEPS.range_openRegionMap_czxRectangle,
-        TNLean.PEPS.finrank_range_openRegionMap_czxRectangle}
+    \lean{TNLean.PEPS.finrank_range_openRegionMap_czxRectangle}
     \leanok
-    \uses{def:czx_rectangle_simple_dual_boundary}
-    One has $\operatorname{im}A_R=\operatorname{im}F_R$ and
-    $\dim\operatorname{im}A_R=2^P$.
+    \uses{def:czx_rectangle_simple_dual_boundary,lem:czx_simple_region_boundary}
+    By Lemma~\ref{lem:czx_simple_region_boundary},
+    $\operatorname{im}A_R=\operatorname{im}F_R$; its dimension is $2^P$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:czx_rectangle_simple_dual_boundary,lem:czx_simple_region_boundary}

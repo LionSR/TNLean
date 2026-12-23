@@ -1027,10 +1027,8 @@ out.
   without an extra scalar.
 - **Source:** Chen, Liu and Wen, arXiv:1106.4752, Section IV, boundary discussion
   lines 330–345 and 377–385; arXiv:2011.12127, Appendix A, printed CZX tensors.
-- **Sanctioned bridges:** `TNLean.PEPS.SimpleDualBoundary.range_openRegionMap` (specialized
-  to `range_openRegionMap_czxRectangle` and
-  `range_openRegionMap_czxWrappingRectangle`) identifies the exact span of the
-  effective columns; `TNLean.PEPS.SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_review`
+- **Sanctioned bridges:** `TNLean.PEPS.SimpleDualBoundary.range_openRegionMap`
+  identifies the exact span of the effective columns; `TNLean.PEPS.SimpleDualBoundary.regionPhysicalProductMatrix_boundaryMatrix_review`
   (specialized to `regionPhysicalProductMatrix_czxRectangle_review` and
   `regionPhysicalProductMatrix_czxWrappingRectangle_review`) identifies the
   physical symmetry with the printed boundary operator; and
@@ -2881,8 +2879,7 @@ operators on the configurations. The scope of the local channel model relative t
 These predicates record what a solver of the one-dimensional ground-state
 algorithm of Landau–Vazirani–Vidick (LVV13, arXiv:1307.5143v1, `algo53.tex`) must
 return for the correctness and cost theorems to apply. Each is satisfied by the
-chosen honest construction, so the honest-oracle statements are instances. They
-lift, for correctness, the honest-oracle restriction recorded in
+chosen honest construction. The cost model is recorded in
 `docs/paper-gaps/lvv13_cost_model.tex`.
 
 ### `TNLean.MPS.AreaLaw.IsBoundaryProgramSolution`

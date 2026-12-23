@@ -372,8 +372,8 @@
 \begin{lemma}[Three-legged decomposition of a simple tensor]
     \label{thm:mpu_three_legged_decomposition}
     \lean{MPOTensor.SourceFactors.IsThreeLegged,
-        MPOTensor.SourceFactors.X₁_leftInverse,
-        MPOTensor.SourceFactors.X₂_leftInverse,
+        MPOTensor.SourceFactors.X₁_weighted_isometry,
+        MPOTensor.SourceFactors.X₂_isometry,
         MPOTensor.IsMPUCanonicalFormII.sourceFactors_isThreeLegged,
         MPOTensor.IsMPUCanonicalFormII.exists_threeLegged}
     \leanok
@@ -1103,28 +1103,6 @@
     and the right complete-block word, yielding~(\ref{eq:mpu_orig_coeff_pq})
     entrywise with $P$ and $Q$ the displayed end products. Applying the
     arbitrary-virtual-end three-block identity to these two matrices yields~(\ref{eq:mpu_orig_coeff_intertwiner}).
-\end{proof}
-
-\begin{lemma}[Three-block locality with original-site residuals]
-    \label{lem:mpu_two_site_original_residual_locality}
-    \lean{MPOTensor.twoSite_threeBlock_originalSite_residual_intertwiner}
-    \leanok
-    \uses{def:mpu_two_site_open_three_block,def:mpo_eval_word}
-    Let $W=(U^{[k]})_2$ have given two-site standard-form data. For
-    arbitrary original-site prefix and suffix word pairs, put
-    $P=U^{i^-,j^-}$ and $Q=U^{i^+,j^+}$. The three-block coefficient
-    contracted against these end matrices satisfies
-    \begin{align}
-        F_{P,Q}A & =B(A)F_{P,Q}.
-    \end{align}
-    Thus the local observable on the two neighboring output pairs is
-    independent of both residual words.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:mpu_two_site_open_three_block_buffers}
-    The virtual-end identity with the stated word products as its
-    two end matrices gives the factorization.
 \end{proof}
 
 \begin{theorem}[Fundamental Theorem of MPU]
