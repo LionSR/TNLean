@@ -41,43 +41,6 @@ variable (ι : RegionInjectivityData V)
 
 /-! ### Coordinate regions for the square-lattice normal theorem -/
 
-/-- The full finite rectangular square lattice as a coordinate region.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
-`Papers/1804.04964/paper_normal.tex`, where the argument uses a finite
-rectangular square lattice as the ambient region. -/
-def squareLatticeFull (width height : ℕ) : Finset (SquareLatticeVertex width height) :=
-  squareLatticeRectangle Finset.univ Finset.univ
-
-@[simp] theorem squareLatticeFull_eq_univ (width height : ℕ) :
-    squareLatticeFull width height = Finset.univ := by
-  ext v
-  simp [squareLatticeFull]
-
-/-- Coordinate-product regions with two horizontal and three vertical
-coordinates.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
-`Papers/1804.04964/paper_normal.tex`. This is preliminary coordinate
-vocabulary for the \(2\times3\) rectangles appearing there, not yet the
-source-paper contiguous-block notion. -/
-def IsTwoByThreeSquareLatticeProduct {width height : ℕ}
-    (R : Finset (SquareLatticeVertex width height)) : Prop :=
-  ∃ xs : Finset (Fin width), ∃ ys : Finset (Fin height),
-    xs.card = 2 ∧ ys.card = 3 ∧ R = squareLatticeRectangle xs ys
-
-/-- Coordinate-product regions with three horizontal and two vertical
-coordinates.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
-`Papers/1804.04964/paper_normal.tex`. This is preliminary coordinate
-vocabulary for the \(3\times2\) rectangles appearing there, not yet the
-source-paper contiguous-block notion. -/
-def IsThreeByTwoSquareLatticeProduct {width height : ℕ}
-    (R : Finset (SquareLatticeVertex width height)) : Prop :=
-  ∃ xs : Finset (Fin width), ∃ ys : Finset (Fin height),
-    xs.card = 3 ∧ ys.card = 2 ∧ R = squareLatticeRectangle xs ys
-
 /-- Contiguous coordinate rectangles of width two and height three.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
@@ -185,10 +148,9 @@ theorem normalSquareRegionS_rectangular_decomposition {width height : ℕ}
   · exact isTwoByThreeContiguousSquareLatticeRectangle_of_bounds (by omega) hy
   · exact isTwoByThreeContiguousSquareLatticeRectangle_of_bounds (by omega) hy
 
-/-- The vertical edge block removed from the local window in the displayed
-region \(T\).
-
-This is the \(2\times3\) block shown in the source picture.
+/-- The \(2\times3\) block at the left end of a horizontal edge, in the frame whose
+corner is `(xStart, yStart)`. The edge joins `(xStart + 1, yStart + 2)` to
+`(xStart + 2, yStart + 2)`.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1443
 of `Papers/1804.04964/paper_normal.tex`. -/
@@ -196,10 +158,8 @@ def normalSquareRegionTVerticalBlock {width height : ℕ} (xStart yStart : ℕ) 
     Finset (SquareLatticeVertex width height) :=
   squareLatticeContiguousRectangle xStart (yStart + 2) 2 3
 
-/-- The horizontal edge block removed from the local window in the displayed
-region \(T\).
-
-This is the shifted \(3\times2\) block shown in the source picture.
+/-- The \(3\times2\) block at the right end of a horizontal edge, in the frame whose
+corner is `(xStart, yStart)`.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1443
 of `Papers/1804.04964/paper_normal.tex`. -/
@@ -207,11 +167,9 @@ def normalSquareRegionTHorizontalBlock {width height : ℕ} (xStart yStart : ℕ
     Finset (SquareLatticeVertex width height) :=
   squareLatticeContiguousRectangle (xStart + 2) (yStart + 1) 3 2
 
-/-- The two edge blocks removed from the local window in the displayed region
-\(T\).
-
-The first block is the \(2\times3\) vertical block and the second block is the
-shifted \(3\times2\) horizontal block shown in the source picture.
+/-- The union of the two blocks around a horizontal edge. The source removes it from a
+\(5\times6\) window to obtain its region \(T\), and from the whole lattice to obtain the
+complementary block \(A_3\).
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1443
 of `Papers/1804.04964/paper_normal.tex`. -/
@@ -220,7 +178,7 @@ def normalSquareRegionTHole {width height : ℕ} (xStart yStart : ℕ) :
   normalSquareRegionTVerticalBlock xStart yStart ∪
     normalSquareRegionTHorizontalBlock xStart yStart
 
-/-- The vertical edge block removed from the displayed \(T\)-region is a
+/-- The vertical edge block around a horizontal edge is a
 contiguous \(2\times3\) rectangle.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1443
@@ -232,7 +190,7 @@ theorem normalSquareRegionTVerticalBlock_rectangular {width height : ℕ}
         Finset (SquareLatticeVertex width height)) := by
   exact isTwoByThreeContiguousSquareLatticeRectangle_of_bounds (by omega) (by omega)
 
-/-- The horizontal edge block removed from the displayed \(T\)-region is a
+/-- The horizontal edge block around a horizontal edge is a
 contiguous \(3\times2\) rectangle.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1443
@@ -243,39 +201,6 @@ theorem normalSquareRegionTHorizontalBlock_rectangular {width height : ℕ}
       (normalSquareRegionTHorizontalBlock xStart yStart :
         Finset (SquareLatticeVertex width height)) := by
   exact isThreeByTwoContiguousSquareLatticeRectangle_of_bounds (by omega) (by omega)
-
-/-- The two edge blocks removed in the displayed region \(T\) are one
-contiguous \(2\times3\) rectangle and one contiguous \(3\times2\) rectangle.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1443
-of `Papers/1804.04964/paper_normal.tex`, where the source depicts \(T\) as
-the complement of the two shown edge blocks. -/
-theorem normalSquareRegionTHole_rectangular_decomposition {width height : ℕ}
-    {xStart yStart : ℕ} (hx : xStart + 5 ≤ width) (hy : yStart + 5 ≤ height) :
-    ∃ T₂ T₃ : Finset (SquareLatticeVertex width height),
-      IsTwoByThreeContiguousSquareLatticeRectangle T₂ ∧
-        IsThreeByTwoContiguousSquareLatticeRectangle T₃ ∧
-          normalSquareRegionTHole xStart yStart = T₂ ∪ T₃ := by
-  refine ⟨normalSquareRegionTVerticalBlock xStart yStart,
-    normalSquareRegionTHorizontalBlock xStart yStart, ?_, ?_, rfl⟩
-  · exact normalSquareRegionTVerticalBlock_rectangular hx hy
-  · exact normalSquareRegionTHorizontalBlock_rectangular hx hy
-
-/-- The displayed region \(T\) in the normal square-lattice proof.
-
-This local coordinate model records the part of the source picture lying inside
-the displayed \(5\times6\) window: the window with the two edge blocks recorded
-in `normalSquareRegionTHole` removed.  The injective complementary block used
-later in the proof of Theorem 3 is a finite-lattice complement around an edge,
-not yet this local-window region by itself.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1443
-of `Papers/1804.04964/paper_normal.tex`, where the text states that \(T\) is
-injective once the PEPS size is at least \(5\times6\). -/
-def normalSquareRegionT {width height : ℕ} (xStart yStart : ℕ) :
-    Finset (SquareLatticeVertex width height) :=
-  squareLatticeContiguousRectangle xStart yStart 5 6 \
-    normalSquareRegionTHole xStart yStart
 
 /-- The finite-lattice complementary block around the edge in the normal
 square-lattice proof.
@@ -289,6 +214,18 @@ of `Papers/1804.04964/paper_normal.tex`. -/
 def normalSquareEdgeComplementRegion {width height : ℕ} (xStart yStart : ℕ) :
     Finset (SquareLatticeVertex width height) :=
   regionComplement (normalSquareRegionTHole xStart yStart)
+
+/-- The finite-lattice complementary block around a vertical edge: the counterpart of
+`normalSquareEdgeComplementRegion` for the rotated vertical edge blocking.
+
+Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500
+of `Papers/1804.04964/paper_normal.tex`. -/
+def normalSquareVerticalEdgeComplementRegion {width height : ℕ} (xStart yStart : ℕ) :
+    Finset (SquareLatticeVertex width height) :=
+  regionComplement
+    (squareLatticeContiguousRectangle (xStart + 2) yStart 3 2 ∪
+      (squareLatticeContiguousRectangle (xStart + 1) (yStart + 2) 2 3 :
+        Finset (SquareLatticeVertex width height)))
 
 @[simp] theorem mem_normalSquareRegionR {width height : ℕ}
     (xStart yStart : ℕ) (v : SquareLatticeVertex width height) :
@@ -331,37 +268,13 @@ def normalSquareEdgeComplementRegion {width height : ℕ} (xStart yStart : ℕ) 
         yStart + 1 ≤ v.2.val ∧ v.2.val < yStart + 3) := by
   simp [normalSquareRegionTHole]
 
-@[simp] theorem mem_normalSquareRegionT {width height : ℕ}
-    (xStart yStart : ℕ) (v : SquareLatticeVertex width height) :
-    v ∈ normalSquareRegionT xStart yStart ↔
-      xStart ≤ v.1.val ∧ v.1.val < xStart + 5 ∧
-        yStart ≤ v.2.val ∧ v.2.val < yStart + 6 ∧
-          v ∉ normalSquareRegionTHole xStart yStart := by
-  simp [normalSquareRegionT, and_assoc]
-
 @[simp] theorem mem_normalSquareEdgeComplementRegion {width height : ℕ}
     (xStart yStart : ℕ) (v : SquareLatticeVertex width height) :
     v ∈ normalSquareEdgeComplementRegion xStart yStart ↔
       v ∉ normalSquareRegionTHole xStart yStart := by
   simp [normalSquareEdgeComplementRegion]
 
-/-- The two edge blocks removed from the displayed \(T\)-region lie inside the
-local \(5\times6\) coordinate window.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1443
-of `Papers/1804.04964/paper_normal.tex`, where \(T\) is drawn as the
-complement of the two shown edge blocks inside the displayed window. -/
-theorem normalSquareRegionTHole_subset_window {width height : ℕ}
-    (xStart yStart : ℕ) :
-    normalSquareRegionTHole xStart yStart ⊆
-      (squareLatticeContiguousRectangle xStart yStart 5 6 :
-        Finset (SquareLatticeVertex width height)) := by
-  intro v hv
-  rw [mem_normalSquareRegionTHole] at hv
-  rw [mem_squareLatticeContiguousRectangle]
-  rcases hv with hv | hv <;> omega
-
-/-- The two edge blocks removed from the displayed \(T\)-region are disjoint.
+/-- The two edge blocks around a horizontal edge are disjoint.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1443
 of `Papers/1804.04964/paper_normal.tex`. -/
@@ -376,108 +289,6 @@ theorem normalSquareRegionTVerticalBlock_disjoint_horizontalBlock {width height 
   rw [mem_normalSquareRegionTVerticalBlock] at hvVertical
   rw [mem_normalSquareRegionTHorizontalBlock] at hvHorizontal
   omega
-
-/-- The displayed \(T\)-region is disjoint from the two edge blocks removed
-from the local \(5\times6\) window.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1443
-of `Papers/1804.04964/paper_normal.tex`. -/
-theorem normalSquareRegionT_disjoint_THole {width height : ℕ}
-    (xStart yStart : ℕ) :
-    Disjoint
-      (normalSquareRegionT xStart yStart :
-        Finset (SquareLatticeVertex width height))
-      (normalSquareRegionTHole xStart yStart) := by
-  unfold normalSquareRegionT
-  exact disjoint_sdiff_self_left
-
-/-- The displayed \(T\)-region is disjoint from the vertical edge block removed
-from the local \(5\times6\) window.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1443
-of `Papers/1804.04964/paper_normal.tex`. -/
-theorem normalSquareRegionT_disjoint_verticalBlock {width height : ℕ}
-    (xStart yStart : ℕ) :
-    Disjoint
-      (normalSquareRegionT xStart yStart :
-        Finset (SquareLatticeVertex width height))
-      (normalSquareRegionTVerticalBlock xStart yStart) := by
-  rw [Finset.disjoint_left]
-  intro v hvT hvVertical
-  rw [mem_normalSquareRegionT] at hvT
-  exact hvT.2.2.2.2 (by simp [normalSquareRegionTHole, hvVertical])
-
-/-- The displayed \(T\)-region is disjoint from the horizontal edge block
-removed from the local \(5\times6\) window.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1443
-of `Papers/1804.04964/paper_normal.tex`. -/
-theorem normalSquareRegionT_disjoint_horizontalBlock {width height : ℕ}
-    (xStart yStart : ℕ) :
-    Disjoint
-      (normalSquareRegionT xStart yStart :
-        Finset (SquareLatticeVertex width height))
-      (normalSquareRegionTHorizontalBlock xStart yStart) := by
-  rw [Finset.disjoint_left]
-  intro v hvT hvHorizontal
-  rw [mem_normalSquareRegionT] at hvT
-  exact hvT.2.2.2.2 (by simp [normalSquareRegionTHole, hvHorizontal])
-
-/-- The displayed \(T\)-region and the two removed edge blocks reconstruct the
-local \(5\times6\) coordinate window.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1443
-of `Papers/1804.04964/paper_normal.tex`. -/
-theorem normalSquareRegionT_union_THole {width height : ℕ}
-    (xStart yStart : ℕ) :
-    normalSquareRegionT xStart yStart ∪ normalSquareRegionTHole xStart yStart =
-      (squareLatticeContiguousRectangle xStart yStart 5 6 :
-        Finset (SquareLatticeVertex width height)) := by
-  unfold normalSquareRegionT
-  exact Finset.sdiff_union_of_subset (normalSquareRegionTHole_subset_window xStart yStart)
-
-/-- The displayed \(T\)-region, the vertical removed block, and the horizontal
-removed block reconstruct the local \(5\times6\) coordinate window.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1443
-of `Papers/1804.04964/paper_normal.tex`. -/
-theorem normalSquareRegionT_union_verticalBlock_union_horizontalBlock {width height : ℕ}
-    (xStart yStart : ℕ) :
-    normalSquareRegionT xStart yStart ∪ normalSquareRegionTVerticalBlock xStart yStart ∪
-        normalSquareRegionTHorizontalBlock xStart yStart =
-      (squareLatticeContiguousRectangle xStart yStart 5 6 :
-        Finset (SquareLatticeVertex width height)) := by
-  rw [Finset.union_assoc]
-  simpa [normalSquareRegionTHole] using normalSquareRegionT_union_THole xStart yStart
-
-/-- The local-window \(T\)-region is contained in the finite-lattice
-complementary block around the edge.
-
-Source: arXiv:1804.04964, Section 3, lines 1430--1499 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem normalSquareRegionT_subset_edgeComplementRegion {width height : ℕ}
-    (xStart yStart : ℕ) :
-    normalSquareRegionT xStart yStart ⊆
-      (normalSquareEdgeComplementRegion xStart yStart :
-        Finset (SquareLatticeVertex width height)) := by
-  intro v hv
-  rw [mem_normalSquareRegionT] at hv
-  rw [mem_normalSquareEdgeComplementRegion]
-  exact hv.2.2.2.2
-
-/-- The finite-lattice complementary block is disjoint from the two edge blocks
-removed around the edge.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1499
-of `Papers/1804.04964/paper_normal.tex`. -/
-theorem normalSquareEdgeComplementRegion_disjoint_THole {width height : ℕ}
-    (xStart yStart : ℕ) :
-    Disjoint
-      (normalSquareEdgeComplementRegion xStart yStart :
-        Finset (SquareLatticeVertex width height))
-      (normalSquareRegionTHole xStart yStart) := by
-  unfold normalSquareEdgeComplementRegion regionComplement
-  exact disjoint_sdiff_self_left
 
 /-- The finite-lattice complementary block and the two edge blocks reconstruct
 the full square lattice.
@@ -688,32 +499,11 @@ end NormalPEPSBlockingHypotheses
 
 end GeneralBlocking
 
-/-- Rectangular injectivity hypotheses for the square-lattice normal PEPS
-theorem.
-
-Theorem 3 of arXiv:1804.04964 assumes injectivity for every \(2\times 3\) and
-\(3\times 2\) rectangle.  The hypotheses specify the two families of
-rectangular regions and their injectivity assertions, without choosing a
-coordinate model for the square lattice.
-Source: arXiv:1804.04964, Section 3, lines 1407--1452 of
-`Papers/1804.04964/paper_normal.tex`. -/
-structure NormalRectangleInjectivityHypotheses where
-  /-- The finite regions regarded as \(2\times 3\) rectangles. -/
-  IsTwoByThreeRegion : Finset V → Prop
-  /-- The finite regions regarded as \(3\times 2\) rectangles. -/
-  IsThreeByTwoRegion : Finset V → Prop
-  /-- Every \(2\times 3\) rectangular region is injective. -/
-  twoByThree_injective : ∀ R : Finset V, IsTwoByThreeRegion R → ι.IsInjective R
-  /-- Every \(3\times 2\) rectangular region is injective. -/
-  threeByTwo_injective : ∀ R : Finset V, IsThreeByTwoRegion R → ι.IsInjective R
-
 /-- Coordinate square-lattice form of the rectangular injectivity hypotheses.
 
 Theorem 3 of arXiv:1804.04964 assumes injectivity for every contiguous
 \(2\times 3\) and \(3\times 2\) rectangular block in the finite square
-lattice. This is the coordinate specialization of
-`NormalRectangleInjectivityHypotheses` to the vertex set
-`SquareLatticeVertex width height`.
+lattice.
 
 Source: arXiv:1804.04964, Section 3, Theorem 3 and proof, lines 1407--1452
 of `Papers/1804.04964/paper_normal.tex`. -/
@@ -732,19 +522,6 @@ namespace NormalSquareLatticeRectangleInjectivityHypotheses
 
 variable {width height : ℕ}
 variable {κ : RegionInjectivityData (SquareLatticeVertex width height)}
-
-/-- The coordinate square-lattice rectangular hypotheses as abstract
-rectangular injectivity hypotheses.
-
-Source: arXiv:1804.04964, Section 3, Theorem 3 and proof, lines 1407--1452
-of `Papers/1804.04964/paper_normal.tex`. -/
-def toRectangular
-    (h : NormalSquareLatticeRectangleInjectivityHypotheses κ) :
-    NormalRectangleInjectivityHypotheses κ where
-  IsTwoByThreeRegion := IsTwoByThreeContiguousSquareLatticeRectangle
-  IsThreeByTwoRegion := IsThreeByTwoContiguousSquareLatticeRectangle
-  twoByThree_injective := h.twoByThree_injective
-  threeByTwo_injective := h.threeByTwo_injective
 
 /-- A bounded contiguous \(2\times3\) coordinate rectangle is injective under
 the square-lattice rectangular injectivity hypotheses.
@@ -774,7 +551,7 @@ theorem rect32_injective
   h.threeByTwo_injective _
     (isThreeByTwoContiguousSquareLatticeRectangle_of_bounds hx hy)
 
-/-- The vertical edge block removed from the displayed \(T\)-region is injective
+/-- The vertical edge block around a horizontal edge is injective
 under the square-lattice rectangular injectivity hypotheses.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1405--1444
@@ -786,7 +563,7 @@ theorem tVerticalBlock_injective
   h.twoByThree_injective _
     (normalSquareRegionTVerticalBlock_rectangular hx hy)
 
-/-- The horizontal edge block removed from the displayed \(T\)-region is
+/-- The horizontal edge block around a horizontal edge is
 injective under the square-lattice rectangular injectivity hypotheses.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1405--1444
@@ -797,22 +574,6 @@ theorem tHorizontalBlock_injective
     κ.IsInjective (normalSquareRegionTHorizontalBlock xStart yStart) :=
   h.threeByTwo_injective _
     (normalSquareRegionTHorizontalBlock_rectangular hx hy)
-
-/-- The union of the two edge blocks removed from the displayed \(T\)-region is
-injective once rectangular injectivity is combined with the union-closure
-assertion from the source injective-union lemma.
-
-Source: arXiv:1804.04964, Section 3, Lemma lem:injective_union and proof of
-Theorem 3, lines 1322--1444 of `Papers/1804.04964/paper_normal.tex`. -/
-theorem tHole_injective_of_union
-    (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
-    (hUnion : RegionInjectivityUnionClosure κ)
-    {xStart yStart : ℕ} (hx : xStart + 5 ≤ width) (hy : yStart + 5 ≤ height) :
-    κ.IsInjective (normalSquareRegionTHole xStart yStart) := by
-  unfold normalSquareRegionTHole
-  exact hUnion.union_injective
-    (h.tVerticalBlock_injective hx hy)
-    (h.tHorizontalBlock_injective hx hy)
 
 /-- Region \(R\) is injective once rectangular injectivity is combined with
 the union-closure assertion from the source injective-union lemma.
@@ -849,52 +610,6 @@ theorem regionS_injective_of_union
     (h.twoByThree_injective S₂ hS₂)
 
 end NormalSquareLatticeRectangleInjectivityHypotheses
-
-/-- Square-lattice normal PEPS blocking hypotheses for Theorem 3.
-
-This records the hypotheses used in the translationally invariant square-lattice
-case: all \(2\times 3\) and \(3\times 2\) regions are injective, the lattice is
-large enough for the edge-blocking proof, and the specific \(R\), \(S\), and
-\(T\) regions used in the source proof are injective.  The geometric statement
-that the displayed regions are unions of smaller injective rectangles is left
-to the tensor-level region-injectivity theorem.
-
-**Scope restriction (R/S/T injectivity):** This structure assumes injectivity
-of \(R\), \(S\), and \(T\) directly, whereas arXiv:1804.04964, Section 3
-derives those assertions from rectangular injectivity and the
-union-of-injective-regions argument. The authoritative source comparison and
-elimination plan are
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`, Section
-"Remaining mathematical obligations".
-
-Source: arXiv:1804.04964, Section 3, Theorem 3 and its proof, lines
-1407--1504 of `Papers/1804.04964/paper_normal.tex`. -/
-structure NormalSquareBlockingRegions where
-  /-- Horizontal size parameter in Theorem 3. -/
-  width : ℕ
-  /-- Vertical size parameter in Theorem 3. -/
-  height : ℕ
-  /-- The square-lattice proof assumes width at least seven. -/
-  seven_le_width : 7 ≤ width
-  /-- The square-lattice proof assumes height at least seven. -/
-  seven_le_height : 7 ≤ height
-  /-- The finite vertex set has the cardinality of the \(width\times height\)
-  rectangular square-lattice region under consideration. -/
-  card_eq_width_mul_height : Fintype.card V = width * height
-  /-- The rectangular injectivity assumptions of Theorem 3. -/
-  rectangles : NormalRectangleInjectivityHypotheses ι
-  /-- The region \(R\) used in the one-site comparison. -/
-  regionR : Finset V
-  /-- The region \(S\) used in the one-site comparison. -/
-  regionS : Finset V
-  /-- The region \(T\) used as the complementary injective block. -/
-  regionT : Finset V
-  /-- Region \(R\) is injective. -/
-  regionR_injective : ι.IsInjective regionR
-  /-- Region \(S\) is injective. -/
-  regionS_injective : ι.IsInjective regionS
-  /-- Region \(T\) is injective. -/
-  regionT_injective : ι.IsInjective regionT
 
 end PEPS
 end TNLean

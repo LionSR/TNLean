@@ -7,32 +7,14 @@ import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
 import TNLean.PEPS.Injectivity.Normal.NormalRectangleTiling
 
 /-!
-# The cover-free every-edge blocking at interior edges
+# Edge blocking at interior edges
 
-This file is the every-edge finite-geometry construction of the square-lattice
-normal PEPS proof, with no rectangular-cover hypothesis.  The interior
-edge-complement injectivity lemmas of `TNLean.PEPS.Injectivity.Normal.NormalRectangleTiling`
-discharge the complementary-block injectivity directly, so the translated
-edge-blocking data are built unconditionally at every edge whose endpoint lies in
-the interior of a sufficiently large lattice.
-
-The earlier translated edge-blocking data of `NormalEdgeBlockingTranslated` take
-the complementary-block injectivity as a hypothesis, supplied there by a
-rectangular cover of the complement.  The origin-window models have no such
-cover (the notch corner is flush against the lattice corner), so that route
-cannot reach the origin frame.  Here the cover is removed: the four surrounding
-bands and two filler rectangles cover the interior complementary block, and
-rectangular injectivity with the union-of-injective-regions lemma proves it
-injective.  This realigns the local and rotated \(T\)-injectivity argument with
-the finite PEPS geometry of the source, the obligation recorded in
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`, Section "Remaining
-mathematical obligations".
-
-The interior margin predicates demand one further row and column of room beyond
-the cover route's bare \(5\times7\) (or \(7\times5\)) fit, because the interior
-cover surrounds the removed L-shape on every side.  Edges near the lattice
-boundary remain outside these predicates; that boundary geometry is the residual
-open part of the every-edge construction in the present open rectangular model.
+Around every edge of the square lattice that is far enough from the boundary, this file
+constructs the red/blue/complement blocking of the normal PEPS proof from rectangular
+injectivity and union closure alone. The injectivity of the complementary block comes from
+`TNLean.PEPS.Injectivity.Normal.NormalRectangleTiling`. Edges near the boundary of an open
+lattice are outside the scope; see `docs/paper-gaps/peps_normal_ft_section3_route.tex`,
+Section "Remaining mathematical obligations".
 
 ## References
 
@@ -53,14 +35,11 @@ namespace PEPS
 variable {width height : ℕ}
 variable {κ : RegionInjectivityData (SquareLatticeVertex width height)}
 
-/-! ### Cover-free translated horizontal edge blocking -/
+/-! ### Translated horizontal edge blocking -/
 
-/-- A translated horizontal edge has red/blue/complement blocking data with no
-rectangular-cover hypothesis.
+/-- A translated horizontal edge in the interior has red/blue/complement blocking data.
 
-The complementary block is the interior edge-complement region, which the
-interior cover proves injective directly from rectangular injectivity and the
-union-of-injective-regions lemma.  The frame offset `(xStart, yStart)` must have
+The frame offset `(xStart, yStart)` must have
 two rows and columns of margin below and to the left and eight rows and columns
 of total room, so the removed L-shape is surrounded on every side.
 
@@ -77,14 +56,12 @@ def normalSquareHorizontalTranslatedEdge_blockingDatum_interior
   normalSquareHorizontalTranslatedEdge_blockingDatum h (by omega) (by omega)
     (h.interiorEdgeComplement_injective hUnion hx0 hy0 hxw hyh)
 
-/-! ### Cover-free translated vertical edge blocking -/
+/-! ### Translated vertical edge blocking -/
 
-/-- A translated vertical edge has red/blue/complement blocking data with no
-rectangular-cover hypothesis.
+/-- A translated vertical edge in the interior has red/blue/complement blocking data.
 
 This is the rotated counterpart of
-`normalSquareHorizontalTranslatedEdge_blockingDatum_interior`: the interior
-vertical cover proves the rotated complementary block injective directly.
+`normalSquareHorizontalTranslatedEdge_blockingDatum_interior`.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -103,10 +80,9 @@ def normalSquareVerticalTranslatedEdge_blockingDatum_interior
 
 /-- The interior horizontal margins of a coordinate right edge.
 
-This is the cover-free strengthening of `IsNormalSquareHorizontalEdgeMargins`:
-the right edge at `(x, y)` is placed by the translated frame at `(x-1, y-2)`, and
-the interior cover demands two rows and columns of margin below and to the left
-of that frame and eight rows and columns of total room.
+The right edge at `(x, y)` is placed by the translated frame at `(x-1, y-2)`, which
+needs two rows and columns of margin below and to the left and eight rows and columns of
+total room.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -115,15 +91,14 @@ def IsNormalSquareHorizontalEdgeInteriorMargins (width height x y : ℕ) : Prop 
 
 /-- The interior vertical margins of a coordinate upward edge.
 
-This is the cover-free strengthening of `IsNormalSquareVerticalEdgeMargins`: the
-upward edge at `(x, y)` is placed by the translated frame at `(x-2, y-1)`.
+The upward edge at `(x, y)` is placed by the translated frame at `(x-2, y-1)`.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
 def IsNormalSquareVerticalEdgeInteriorMargins (width height x y : ℕ) : Prop :=
   4 ≤ x ∧ x + 6 ≤ width ∧ 3 ≤ y ∧ y + 7 ≤ height
 
-/-- A coordinate right edge with interior margins has cover-free blocking data.
+/-- A coordinate right edge with interior margins has blocking data.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -142,7 +117,7 @@ def squareLatticeRightEdge_blockingDatum_interior
   exact normalSquareHorizontalTranslatedEdge_blockingDatum_interior h hUnion
     (by omega) (by omega) (by omega) (by omega)
 
-/-- A coordinate upward edge with interior margins has cover-free blocking data.
+/-- A coordinate upward edge with interior margins has blocking data.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -179,8 +154,7 @@ single-crossing geometry applies without unfolding the full datum. -/
 
 /-! ### Interior blocking data at arbitrary oriented edges -/
 
-/-- A horizontal square-lattice edge with interior margins has cover-free
-blocking data.
+/-- A horizontal square-lattice edge with interior margins has blocking data.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -195,8 +169,7 @@ def horizontalSquareLatticeEdge_blockingDatum_interior
   rw [horizontalSquareLatticeEdge_eq_rightEdge e hEdge]
   exact squareLatticeRightEdge_blockingDatum_interior h hUnion hMargins
 
-/-- A vertical square-lattice edge with interior margins has cover-free blocking
-data.
+/-- A vertical square-lattice edge with interior margins has blocking data.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -211,14 +184,10 @@ def verticalSquareLatticeEdge_blockingDatum_interior
   rw [verticalSquareLatticeEdge_eq_upEdge e hEdge]
   exact squareLatticeUpEdge_blockingDatum_interior h hUnion hMargins
 
-/-! ### The cover-free every-edge bundle -/
+/-! ### Interior data at an arbitrary edge -/
 
-/-- Cover-free interior blocking input for one edge.
-
-An edge is either horizontal with interior horizontal margins or vertical with
-interior vertical margins.  Either way the interior cover discharges the
-complementary-block injectivity, so no rectangular cover is recorded.  This is
-the cover-free counterpart of `NormalSquareEdgeMarginCover`.
+/-- An edge in the interior: either horizontal with interior horizontal margins or
+vertical with interior vertical margins.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -233,7 +202,7 @@ inductive NormalSquareInteriorEdgeDatum {width height : ℕ}
       (hMargins :
         IsNormalSquareVerticalEdgeInteriorMargins width height e.val.1.1.val e.val.1.2.val)
 
-/-- The cover-free interior datum gives one-edge blocking data for its edge.
+/-- An interior edge has one-edge blocking data.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -254,31 +223,6 @@ noncomputable def NormalSquareInteriorEdgeDatum.blockingDatum
     rcases datum with ⟨hHor', _⟩ | ⟨_, hMargins⟩
     · exact absurd hHor' hHor
     · exact hMargins
-
-/-- **The cover-free every-edge blocking hypotheses.**
-
-If every edge of the finite square lattice carries the cover-free interior datum
-— is horizontal or vertical with the corresponding interior margins — then the
-normal edge-blocking hypotheses hold with no rectangular-cover input anywhere.
-The complementary block at each edge is injective by the interior cover.
-
-This is the source-faithful every-edge blocking for the interior edges of a
-sufficiently large lattice.  The residual open part is the boundary geometry of
-the open rectangular model, where some edges lack interior margins, recorded in
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`, Section "Remaining
-mathematical obligations".
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1500 of
-`Papers/1804.04964/paper_normal.tex`. -/
-noncomputable def normalSquareEdgeBlockingHypotheses_of_interiorData
-    (h : NormalSquareLatticeRectangleInjectivityHypotheses κ)
-    (hUnion : RegionInjectivityUnionClosure κ)
-    (data :
-      ∀ e : Edge (squareLatticeGraph width height),
-        NormalSquareInteriorEdgeDatum e) :
-    NormalEdgeBlockingHypotheses κ (squareLatticeGraph width height) :=
-  NormalEdgeBlockingHypotheses.ofBlockingData fun e =>
-    (data e).blockingDatum h hUnion
 
 end PEPS
 end TNLean

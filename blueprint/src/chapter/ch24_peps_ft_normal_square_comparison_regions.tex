@@ -1,102 +1,3 @@
-\begin{definition}[Translated edge windows]%
-    \label{def:peps_normalSquareTranslatedEdgeWindow}
-    \lean{TNLean.PEPS.NormalSquareTranslatedEdgeWindow}
-    \lean{TNLean.PEPS.NormalSquareTranslatedEdgeWindow.blockingDatum}
-    \lean{TNLean.PEPS.NormalSquareTranslatedEdgeWindow.injective_chain}
-    \lean{TNLean.PEPS.NormalSquareTranslatedEdgeWindow.endpoint_disjoint_cover}
-    \lean{TNLean.PEPS.normalSquareTranslatedEdgeWindow_rightEdge_margins}
-    \lean{TNLean.PEPS.normalSquareTranslatedEdgeWindow_upEdge_margins}
-    \lean{TNLean.PEPS.not_leftBoundaryRightEdge_window}
-    \lean{TNLean.PEPS.not_leftBoundaryRightEdge_window_seven}
-    \lean{TNLean.PEPS.not_rightMarginRightEdge_window}
-    \lean{TNLean.PEPS.not_rightMarginRightEdge_window_seven}
-    \lean{TNLean.PEPS.not_bottomBoundaryUpEdge_window}
-    \lean{TNLean.PEPS.not_bottomBoundaryUpEdge_window_seven}
-    \lean{TNLean.PEPS.not_topMarginUpEdge_window}
-    \lean{TNLean.PEPS.not_topMarginUpEdge_window_seven}
-    \lean{TNLean.PEPS.not_fourSidedBoundaryWindow_seven}
-    \lean{TNLean.PEPS.not_forall_normalSquareTranslatedEdgeWindow_seven}
-    \lean{TNLean.PEPS.normalSquareHorizontalTranslatedEdgeWindow}
-    \lean{TNLean.PEPS.normalSquareVerticalTranslatedEdgeWindow}
-    \lean{TNLean.PEPS.normalSquareHorizontalTranslatedEdge_sub_eq_rightEdge}
-    \lean{TNLean.PEPS.normalSquareVerticalTranslatedEdge_sub_eq_upEdge}
-    \lean{TNLean.PEPS.squareLatticeRightEdgeWindow}
-    \lean{TNLean.PEPS.squareLatticeUpEdgeWindow}
-    \lean{TNLean.PEPS.squareLatticeRightEdgeWindow_of_margins}
-    \lean{TNLean.PEPS.squareLatticeUpEdgeWindow_of_margins}
-    \lean{TNLean.PEPS.horizontalSquareLatticeEdgeWindow}
-    \lean{TNLean.PEPS.horizontalSquareLatticeEdgeWindow_of_margins}
-    \lean{TNLean.PEPS.verticalSquareLatticeEdgeWindow}
-    \lean{TNLean.PEPS.verticalSquareLatticeEdgeWindow_of_margins}
-    \lean{TNLean.PEPS.IsNormalSquareHorizontalEdgeMargins}
-    \lean{TNLean.PEPS.IsNormalSquareVerticalEdgeMargins}
-    \lean{TNLean.PEPS.NormalSquareEdgeMarginCover}
-    \lean{TNLean.PEPS.NormalSquareEdgeMarginCover.window}
-    \lean{TNLean.PEPS.NormalSquareEdgeMarginCover.blockingDatum}
-    \lean{TNLean.PEPS.NormalSquareEdgeMarginCover.injective_chain}
-    \lean{TNLean.PEPS.NormalSquareEdgeMarginCover.endpoint_disjoint_cover}
-    \lean{TNLean.PEPS.normalSquareEdgeMarginCover_rightEdge_bounds}
-    \lean{TNLean.PEPS.normalSquareEdgeMarginCover_upEdge_bounds}
-    \lean{TNLean.PEPS.not_leftBoundaryRightEdge_marginCover}
-    \lean{TNLean.PEPS.not_leftBoundaryRightEdge_marginCover_seven}
-    \lean{TNLean.PEPS.not_rightMarginRightEdge_marginCover}
-    \lean{TNLean.PEPS.not_rightMarginRightEdge_marginCover_seven}
-    \lean{TNLean.PEPS.not_bottomBoundaryUpEdge_marginCover}
-    \lean{TNLean.PEPS.not_bottomBoundaryUpEdge_marginCover_seven}
-    \lean{TNLean.PEPS.not_topMarginUpEdge_marginCover}
-    \lean{TNLean.PEPS.not_topMarginUpEdge_marginCover_seven}
-    \lean{TNLean.PEPS.not_fourSidedBoundaryMarginCover_seven}
-    \leanok
-    \uses{lem:peps_normalSquareHorizontalTranslatedEdge_blockingData,lem:peps_normalSquareVerticalTranslatedEdge_blockingData}
-    A \emph{translated edge window} (or equivalently an \emph{oriented
-        margin-and-cover datum}) at an edge $e=\{u_e,v_e\}$ identifies $e$ with a
-    translated horizontal edge $e_{x_0,y_0}$ in a $5\times 7$ frame
-    (Lemma~\ref{lem:peps_normalSquareHorizontalTranslatedEdge_blockingData}) or
-    a translated vertical edge $e^{\mathrm v}_{x_0,y_0}$ in a $7\times 5$ frame
-    (Lemma~\ref{lem:peps_normalSquareVerticalTranslatedEdge_blockingData}),
-    together with a rectangular cover of the complementary block $C_e$. It
-    yields the one-edge blocking datum $(R_e,B_e,C_e)$ satisfying
-    $\inj(R_e),\inj(B_e),\inj(C_e)$, $u_e\in R_e$, $v_e\in B_e$,
-    $R_e\cap B_e=R_e\cap C_e=B_e\cap C_e=\varnothing$, and
-    $R_e\cup B_e\cup C_e=V$. On the open $7\times 7$ lattice, the boundary
-    obstruction lemmas record that boundary edges lack the required frame
-    margins.
-    % Detailed source-comparison status:
-    % docs/paper-gaps/peps_normal_ft_section3_route.tex.
-\end{definition}
-
-\begin{lemma}[Construction from translated edge windows]%
-    \label{thm:peps_normalSquareTranslatedEdgeBlockingHypotheses_of_windows}
-    \lean{TNLean.PEPS.normalSquareTranslatedEdgeBlockingHypotheses_of_windows}
-    \lean{TNLean.PEPS.normalSquareTranslatedEdgeBlockingHypotheses_blockingData_of_windows}
-    \lean{TNLean.PEPS.normalSquareTranslatedEdgeBlockingHypotheses_injective_chain_of_windows}
-    \lean{TNLean.PEPS.%
-        normalSquareTranslatedEdgeBlockingHypotheses_endpoint_disjoint_cover_of_windows}
-    \lean{TNLean.PEPS.normalSquareEdgeBlockingHypotheses_of_marginCovers}
-    \lean{TNLean.PEPS.normalSquareEdgeBlockingHypotheses_blockingData_of_marginCovers}
-    \lean{TNLean.PEPS.normalSquareEdgeBlockingHypotheses_injective_chain_of_marginCovers}
-    \lean{TNLean.PEPS.normalSquareEdgeBlockingHypotheses_endpoint_disjoint_cover_of_marginCovers}
-    \lean{TNLean.PEPS.not_forall_normalSquareEdgeMarginCover_seven}
-    \leanok
-    \uses{def:peps_normalSquareTranslatedEdgeWindow,def:peps_normalEdgeBlockingHypotheses}
-    Under rectangular injectivity and finite union closure, a family of
-    translated edge windows (or oriented margin-and-cover data,
-    Definition~\ref{def:peps_normalSquareTranslatedEdgeWindow}) at every edge
-    $e\in E$ yields the normal edge-blocking hypotheses of
-    Definition~\ref{def:peps_normalEdgeBlockingHypotheses}, with
-    $\inj(R_e),\inj(B_e),\inj(C_e)$, $u_e\in R_e$, $v_e\in B_e$,
-    $R_e\cap B_e=R_e\cap C_e=B_e\cap C_e=\varnothing$, and
-    $R_e\cup B_e\cup C_e=V$ (whereas on the open $7\times 7$ lattice no such
-    family exists for all edges simultaneously).
-    % Detailed source-comparison status:
-    % docs/paper-gaps/peps_normal_ft_section3_route.tex.
-\end{lemma}
-\begin{proof}\leanok
-    Apply the blocking-datum constructor of
-    Definition~\ref{def:peps_normalSquareTranslatedEdgeWindow} at each edge
-    $e\in E$ to obtain Definition~\ref{def:peps_normalEdgeBlockingHypotheses}.
-\end{proof}
-
 \begin{lemma}[Conditional injectivity of the normal $R$ and $S$ regions]%
     \label{lem:peps_normalSquareRegionRS_injective_of_unionClosure}
     \lean{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.regionR_injective_of_union}
@@ -116,22 +17,19 @@
     closure.
 \end{proof}
 
-\begin{lemma}[Injectivity of the normal $R$, $S$, and $T$ regions]%
+\begin{lemma}[Injectivity of the normal $R$ and $S$ regions]%
     \label{lem:peps_normalSquareRegionRST_injective}
     \lean{TNLean.PEPS.regionBlockedTensorInjective_normalSquareRegionR}
     \lean{TNLean.PEPS.regionBlockedTensorInjective_normalSquareRegionS}
-    \lean{TNLean.PEPS.regionBlockedTensorInjective_normalSquareRegionT}
     \leanok
-    \uses{thm:peps_regionInjectivityUnionClosure_of_overlap,lem:peps_normalSquareRegionRS_injective_of_unionClosure,lem:peps_normalSquareRegionT_injective_of_cover}
+    \uses{thm:peps_regionInjectivityUnionClosure_of_overlap,lem:peps_normalSquareRegionRS_injective_of_unionClosure}
     Let $A$ be a square-lattice PEPS tensor with $D_A>0$ satisfying coordinate
-    rectangular injectivity for $\inj_A$. Then $\inj_A(R)$ and $\inj_A(S)$
-    hold, and if $T$ admits a rectangular cover then $\inj_A(T)$ holds as well.
+    rectangular injectivity for $\inj_A$. Then $\inj_A(R)$ and $\inj_A(S)$ hold.
 \end{lemma}
 \begin{proof}\leanok
     Lemma~\ref{thm:peps_regionInjectivityUnionClosure_of_overlap} gives union
     closure for $\inj_A$; apply
-    Lemmas~\ref{lem:peps_normalSquareRegionRS_injective_of_unionClosure}
-    and~\ref{lem:peps_normalSquareRegionT_injective_of_cover}.
+    Lemma~\ref{lem:peps_normalSquareRegionRS_injective_of_unionClosure}.
 \end{proof}
 
 % The comparison square and comparison region at a parametric offset, used to

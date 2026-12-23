@@ -3278,12 +3278,9 @@ import TNLean.PEPS.Injectivity.Multiplicity.TorusPhysicalCoherentMap
 import TNLean.PEPS.Injectivity.Multiplicity.TorusThetaBondState
 import TNLean.PEPS.Injectivity.Multiplicity.TorusWeightedSiteGInjective
 import TNLean.PEPS.Injectivity.Normal.NormalBlocking
-import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingCoordinate
+import TNLean.PEPS.Injectivity.Normal.NormalBoundaryEdgeCountermodel
 import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingInterior
-import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingMargins
 import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
-import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslatedCoordinate
-import TNLean.PEPS.Injectivity.Normal.NormalEdgeComplementCover
 import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
 import TNLean.PEPS.Injectivity.Normal.NormalRectangleTiling
 import TNLean.PEPS.Injectivity.Normal.NormalSquareComparisonRegion

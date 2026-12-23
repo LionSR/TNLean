@@ -103,11 +103,9 @@ The present blueprint nodes are the following.
           used in the source proof.
     \item \path{lem:peps_regionInjectivityUnionClosure_finite} records the
           finite nonempty iteration of the binary union-closure assertion.
-    \item \path{def:peps_normalSquareBlockingRegions} records the square-lattice
-          regions $R$, $S$, and $T$. It is part of \ghissue{1375}. The
-          coordinate rectangular hypotheses, union closure, and a supplied
-          rectangular cover of the displayed $T$-region imply this
-          abstract structure.
+    \item \path{def:peps_squareLatticeCoordinateRegions} records the square-lattice
+          regions $R$ and $S$ and the complementary block $A_3$ around an edge.
+          It is part of \ghissue{1375}.
     \item \path{thm:peps_normalEdgeBlockingToInjectiveChain} states that the
           normal square-lattice hypotheses allow a blocking around every edge into
           three injective regions. It is part of \ghissue{1375}.
@@ -150,11 +148,9 @@ theorem.
 The rectangular vocabulary separates coordinate products from source-paper
 contiguous blocks. Coordinate rectangles are products of finite coordinate
 sets, whereas contiguous coordinate rectangles are products of coordinate
-intervals. The $2\times3$ and $3\times2$ coordinate-product predicates assert
-only the two cardinalities; the contiguous-rectangle predicates express the
-source-paper blocks. The square-lattice rectangular injectivity hypotheses use
-these two contiguous predicates and map to the abstract rectangular-injectivity
-bundle. Bounded contiguous rectangles of sizes $2\times3$ and $3\times2$
+intervals. The square-lattice rectangular injectivity hypotheses concern the
+contiguous $2\times3$ and $3\times2$ rectangles, which are the
+source-paper blocks. Bounded contiguous rectangles of sizes $2\times3$ and $3\times2$
 satisfy the corresponding source-rectangle predicates.
 
 The displayed regions $R$ and $S$ are explicit unions of contiguous
@@ -169,151 +165,50 @@ development also contains the finite nonempty iteration of this union-closure
 assertion, matching the repeated unions used after Lemma
 \path{injective_union}.
 
-The displayed local model for $T$ is the complement, inside the source
-$5\times6$ window, of the two edge blocks in the source picture. These removed
-blocks are one contiguous $2\times3$ rectangle and one contiguous $3\times2$
-rectangle, hence they are injective under the coordinate rectangular
-hypotheses. They are disjoint, and together with the local-window $T$ region
-they reconstruct the $5\times6$ window. This local-window region is distinct
-from the finite-lattice complementary block $A_3$ used later in the proof of
-Theorem~\path{3}. The finite-lattice block is the complement of the two edge
-blocks in the full square lattice; its elementary disjointness and covering
-identities are formalized separately.
+The source displays a region $T$, the complement inside a $5\times6$ window of
+one contiguous $2\times3$ rectangle and one contiguous $3\times2$ rectangle, and
+later uses the complement $A_3$ of the same two rectangles in the full lattice.
+The two removed rectangles are disjoint and, together with $A_3$, cover the
+lattice; they are injective by hypothesis.
 
-A target-parametric rectangular-cover criterion supplies a sufficient
-injectivity route: if a square-lattice region has a nonempty cover by
-contiguous $2\times3$ and $3\times2$ rectangles, then rectangular injectivity
-and finite union closure imply injectivity of that region. The formal special
-cases are the local-window $T$ region and the finite-lattice complementary
-block. This criterion is only a sufficient local model, not the source
-argument itself.
-
-The origin-based local-window model for $T$ has no such rectangular cover
-whenever the ambient lattice contains the corresponding $5\times6$ window.
-The obstruction is a point-forcing argument. For the local-window target
-$T_{\mathrm{loc}}$ at the origin, let $R^{a\times b}_{x,y}$ denote the
-contiguous $a\times b$ rectangle with lower-left corner $(x,y)$. Then
-\begin{align}
-    p & := (0,0) \in T_{\mathrm{loc}},
-    \label{eq:peps_normal_ft_section3_route_local_target_point}        \\
-    p \in R^{2\times3}_{x,y}
-      & \Longrightarrow q_{23}:=(0,2)\in R^{2\times3}_{x,y},
-    \qquad q_{23}\notin T_{\mathrm{loc}},
-    \label{eq:peps_normal_ft_section3_route_two_by_three_forced_point} \\
-    p \in R^{3\times2}_{x,y}
-      & \Longrightarrow q_{32}:=(2,1)\in R^{3\times2}_{x,y},
-    \qquad q_{32}\notin T_{\mathrm{loc}}.
-    \label{eq:peps_normal_ft_section3_route_three_by_two_forced_point}
-\end{align}
-By (\ref{eq:peps_normal_ft_section3_route_local_target_point}), any exact cover
-of $T_{\mathrm{loc}}$ contains a rectangle covering $p$. Equations
-(\ref{eq:peps_normal_ft_section3_route_two_by_three_forced_point}) and
-(\ref{eq:peps_normal_ft_section3_route_three_by_two_forced_point}) show that
-such a rectangle also covers a point outside $T_{\mathrm{loc}}$. The same
-calculation applies to the rotated local-window model for vertical edges in a
-$6\times5$ window, the origin-based horizontal edge-complement model in the
-$5\times7$ frame, and the origin-based vertical edge-complement model in the
-$7\times5$ frame. The forced-point data are summarized in
-(\ref{eq:peps_normal_ft_section3_route_forced_point_table}):
-\begin{align}
-    \begin{array}{c|c|c|c}
-        \text{target}                   & p     & q_{23} & q_{32} \\
-        \hline
-        T_{\mathrm{loc}}                & (0,0) & (0,2)  & (2,1)  \\
-        T_{\mathrm{loc}}^{\mathrm{rot}} & (0,0) & (1,2)  & (2,1)  \\
-        A_{3,\mathrm{hor}}              & (0,0) & (0,2)  & (2,1)  \\
-        A_{3,\mathrm{ver}}              & (0,0) & (1,2)  & (2,1)
-    \end{array}
-    \label{eq:peps_normal_ft_section3_route_forced_point_table}
-\end{align}
-The formal point-forcing lemma is
-\leanid{TNLean.PEPS.not_squareLatticeRectangleCover_of_forced_points}. Its
-four present applications are the corresponding no-cover theorems for the
-local $T$ models and the edge-complement models. These no-cover results do not
-contradict the paper. They show that the source's injectivity argument for $T$
-and $A_3$ must be aligned with the finite PEPS geometry, rather than read
-directly from the present exact-cover criterion.
-
-The normalized horizontal edge frame has a collar identity: in the
-$5\times7$ frame, $A_3$ is the local-window $T$ region together with two
-top-collar contiguous $3\times2$ rectangles. Thus local $T$-injectivity implies
-injectivity of $A_3$ by union closure and rectangular injectivity. The
-vertical counterpart is a $7\times5$ frame in which the edge complement is the
-rotated local $T$ region together with two right-collar contiguous
-$2\times3$ rectangles. A rectangular cover of the rotated local $T$ region
-therefore implies injectivity of the vertical complementary block.
-
-The injectivity of $A_3$ is now established directly, with no cover hypothesis
-and no detour through the local-window $T$ region. The local $T$ region is a
-fixed small window whose own corner is forced, so it has no rectangular cover by
-contained source rectangles; but $A_3$ is the complement of the removed L-shape
-in the \emph{full} finite lattice, and when the removed shape sits in the
-interior the corner has room. The realignment is a finite-geometry cover of
-$A_3$ by four full-length bands around the removed shape — below, above, left,
-and right — together with two filler rectangles inside the shape's bounding box.
+The window $T$ itself is not a union of contiguous $2\times3$ and $3\times2$
+rectangles: every such rectangle containing the corner of the window next to the
+removed blocks also contains a point of a removed block. The formalization
+therefore does not use $T$. The proof needs only that $A_3$ is injective, and
+$A_3$ is the complement of the removed blocks in the \emph{full} finite lattice,
+so when the removed blocks sit in the interior the corner has room: $A_3$ is the
+union of four full-length bands around the removed blocks --- below, above, left,
+and right --- together with two filler rectangles inside their bounding box.
 Each band is a contiguous rectangle whose two side lengths are at least the
 source $2\times3$ or $3\times2$ shapes, hence injective as a finite union of
-those shapes; each filler is one source rectangle. The union of these six
-rectangles equals the complement of the removed shape, so union closure and
-rectangular injectivity give injectivity of $A_3$ unconditionally for an
-interior edge.\footnote{Formal declarations:
+those shapes; each filler is one source rectangle. Union closure and rectangular
+injectivity then give injectivity of $A_3$ for an interior
+edge.\footnote{Formal declarations:
     \leanid{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.wideRectangle_injective},
     \leanid{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.shortRectangle_injective},
     \leanid{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.interiorEdgeComplement_injective},
     and
     \leanid{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.interiorVerticalEdgeComplement_injective}.}
-The interior placement asks for one row and column of margin below and to the
-left of the removed shape and enough total room above and to the right, so the
-shape is surrounded on every side.
+The interior placement asks for two rows and columns of margin below and to the
+left of the frame of the removed blocks and eight rows and columns of total room
+from its corner, so the blocks are surrounded on every side.
 
-The normalized horizontal and vertical edge blockings give one-edge data with
-red, blue, and complementary regions. The distinguished edges have the
-expected orientations; their endpoints lie in the red and blue regions; the
-three regions are pairwise disjoint and cover the finite lattice. This one-edge
-datum is the local form of the later every-edge blocking hypotheses. A family
-of such one-edge data determines those hypotheses, and each datum supplies
-the three injective regions used in the associated edge-blocked chain.
-
-The translated horizontal and vertical pictures carry the same data at an
-arbitrary coordinate origin. When the translated frame fits in the finite
-lattice, the translated edge is identified with the corresponding coordinate
-right or upward edge. A rectangular cover of the translated complementary
-region supplies the one-edge blocking datum and hence the three injective
-regions. The normalized pictures are the origin specializations of these
-translated pictures, while the normalized and translated data remain in
-separate Lean modules.
-
-The conditional every-edge construction has two equivalent forms. A translated
-edge-window assignment gives, for every edge, a horizontal or vertical window
-and a rectangular cover of its complement. Such an assignment implies the
-normal edge-blocking hypotheses. An oriented margin-and-cover datum records the
-same input directly on each square-lattice edge: the edge orientation, the
-coordinate inequalities placing the translated frame, and the complementary
-cover. A family of these data also determines the normal edge-blocking
-hypotheses, and the resulting hypotheses recover the supplied one-edge datum
-at each edge.
-
-With the interior $A_3$ injectivity in hand, the every-edge construction is now
-cover-free at interior edges. For an edge with interior margins — horizontal
-with enough room to place the surrounded horizontal removed shape, or vertical
-with enough room for the rotated one — the translated edge-blocking datum is
-built with no rectangular cover: its complementary-block injectivity is the
-interior $A_3$ injectivity above. A family of these cover-free interior data over
-all edges assembles the normal edge-blocking hypotheses, with the injective
-chain, endpoint membership, pairwise disjointness, and coverage available at
-every edge.\footnote{Formal declarations:
+The horizontal and vertical edge blockings are stated for a frame at an arbitrary
+coordinate origin. The distinguished edge is the corresponding coordinate right or
+upward edge; its endpoints lie in the red and blue regions; the three regions are
+pairwise disjoint and cover the finite lattice. For an edge with interior
+margins, the injectivity of $A_3$ above completes the one-edge blocking
+datum.\footnote{Formal declarations:
     \leanid{TNLean.PEPS.horizontalSquareLatticeEdge_blockingDatum_interior},
     \leanid{TNLean.PEPS.verticalSquareLatticeEdge_blockingDatum_interior},
     \leanid{TNLean.PEPS.NormalSquareInteriorEdgeDatum}, and
-    \leanid{TNLean.PEPS.normalSquareEdgeBlockingHypotheses_of_interiorData}.}
+    \leanid{TNLean.PEPS.NormalSquareInteriorEdgeDatum.blockingDatum}.}
 
 For the present open rectangular coordinate graph, the margin predicates
 describe only interior translated frames. A coordinate right edge must have
 enough left and right margin; a coordinate upward edge must have enough bottom
-and top margin. Hence the cover-free interior construction supplies data only on
-the interior edges of the open $7\times7$ graph; the earlier translated-window
-and oriented margin-and-cover criteria have the same interior restriction.
-Explicit boundary obstructions are recorded on all four sides. Extending this
+and top margin. Hence the construction supplies data only on interior edges of
+the open lattice. Extending this
 construction to the boundary edges would be an additional theorem about open
 rectangles. It is not an omitted case of Theorem~\path{3}: the source uses the
 periodic translation action, and the corresponding every-edge construction is
@@ -359,18 +254,10 @@ indexed finite-region geometry of Lemma \path{injective_union} is formalized
 down to the selected complement and closure forms used by the two inverse
 applications. The rectangular decompositions of $R$ and $S$ are formalized, and
 the conditional derivations of injectivity for $R$ and $S$ from union closure
-are also formalized. The two edge blocks removed from the displayed $T$-window
-are injective under the coordinate rectangular hypotheses. The finite-lattice
-complementary block around the chosen edge has a set-theoretic definition.
-The exact-cover criterion by $2\times3$ and $3\times2$ rectangles is only a
-restricted sufficient condition, and the origin-based instances above show
-that it is not the source's injectivity argument. Injectivity of the
-edge-complementary block $A_3$ is now derived unconditionally for an interior
-edge, by the finite-geometry band-and-filler cover of the full-lattice
-complement; the local-window $T$ region is no longer on the critical path,
-since the source object is $A_3$ and the local window is a fixed small frame
-whose corner is forced. The every-edge blocking construction is cover-free at
-interior edges and assembles the normal edge-blocking hypotheses there. The
+are also formalized. The two edge blocks
+are injective under the coordinate rectangular hypotheses. Injectivity of the
+edge-complementary block $A_3$ is derived for an interior edge from its
+decomposition into bands and fillers, and gives the edge blocking there. The
 tensor-level union theorem is proved for positive bond dimensions, including the
 overlapping case (the overlap re-insertion). Edges near the boundary of the open
 rectangular model still lie outside this construction. The countermodel above
@@ -444,12 +331,10 @@ The following part of the formalization is already present.
           regions, their rectangular decompositions are formalized, and their
           injectivity follows conditionally from rectangular injectivity and
           union closure.
-    \item The displayed local \(T\)-region, the finite-lattice
-          edge-complement regions, their sufficient rectangular-cover criteria,
-          the no-cover diagnostics for the present origin-based local models,
-          and the normalized collar decompositions are formalized.
-    \item The one-edge, translated-window, and margin-cover hypotheses
-          for normal edge blocking are present, together with their endpoint,
+    \item The complementary blocks of a horizontal and of a vertical edge are
+          explicit finite coordinate regions, and they are injective around an
+          interior edge.
+    \item The one-edge blocking data are present, together with their endpoint,
           disjointness, coverage, and injective-chain consequences.
     \item The general normal PEPS blocking hypotheses
           \leanid{TNLean.PEPS.NormalPEPSBlockingHypotheses} provide their
@@ -637,38 +522,12 @@ The remaining obligations are the following.
           gathering glue along the $P_0$-outer edges then combines the two halves
           cleanly. This is the route described in the closure paragraph at the
           head of this obligation.
-    \item Injectivity of the complementary block \(A_3\) is now realigned with
-          the finite PEPS geometry and proved unconditionally for an interior
-          edge. The local-window \(T\) region is a fixed small window whose own
-          corner is forced and so has no rectangular cover; the source object is
-          instead \(A_3\), the complement of the removed L-shape in the full
-          finite lattice, which for an interior edge is the union of four
-          full-length bands around the removed shape and two filler rectangles.
-          Each band is a large contiguous rectangle, injective as a finite union
-          of source \(2\times3\) (respectively \(3\times2\)) shapes; the union of
-          the six pieces equals \(A_3\), so union closure proves it injective
-          with no cover hypothesis. The same realignment holds for the rotated
-          vertical complementary block. The earlier exact-cover criterion remains
-          a useful sufficient condition, but it is no longer needed for interior
-          edges.\footnote{Formal declarations:
-              \leanid{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.wideRectangle_injective},
-              \leanid{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.shortRectangle_injective},
-              \leanid{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.interiorEdgeComplement_injective},
-              and
-              \leanid{TNLean.PEPS.NormalSquareLatticeRectangleInjectivityHypotheses.interiorVerticalEdgeComplement_injective}.}
-    \item The every-edge finite-geometry construction is now cover-free at
-          interior edges. Each interior horizontal or vertical edge gets a
-          translated edge-blocking datum whose complementary-block injectivity is
-          the interior \(A_3\) injectivity, with no rectangular cover; a family of
-          these cover-free interior data over all edges assembles the normal
-          edge-blocking hypotheses, with the injective chain, endpoint
-          membership, pairwise disjointness, and coverage at every
-          edge.\footnote{Formal declarations:
-              \leanid{TNLean.PEPS.horizontalSquareLatticeEdge_blockingDatum_interior},
-              \leanid{TNLean.PEPS.verticalSquareLatticeEdge_blockingDatum_interior},
-              \leanid{TNLean.PEPS.NormalSquareInteriorEdgeDatum}, and
-              \leanid{TNLean.PEPS.normalSquareEdgeBlockingHypotheses_of_interiorData}.}
-          Boundary edges of the open rectangular model lack these margins. A
+    \item Injectivity of the complementary block \(A_3\) is proved for an
+          interior edge from its decomposition into four bands and two filler
+          rectangles, and likewise for the rotated vertical complementary block,
+          as described above. Every interior edge therefore has a one-edge
+          blocking datum.
+          Boundary edges of the open rectangular model lack the margins. A
           construction there would be a separate open-boundary strengthening:
           the source does not derive it from the $2\times3$ and $3\times2$
           hypotheses. On the periodic translationally invariant lattice of
@@ -1444,7 +1303,7 @@ The remaining obligations are the following.
           and blue blocks if and only if it is the distinguished edge
           (\leanid{TNLean.PEPS.isCrossingEdge_normalSquareHorizontalTranslatedEdge},
           \leanid{TNLean.PEPS.isCrossingEdge_normalSquareVerticalTranslatedEdge}), with
-          interior-data wrappers tying the single-crossing hypothesis to the cover-free
+          results tying the single-crossing hypothesis to the
           interior blocking data. The region projections of the interior data are exposed
           syntactically as the coordinate blocks
           (\leanid{TNLean.PEPS.normalSquareHorizontalTranslatedEdge_blockingDatum_interior_red}
@@ -1825,99 +1684,28 @@ The remaining obligations are the following.
           the standing nonzero virtual-space convention $D_f>0$.
     \item Finite iteration of Lemma \path{injective_union}: blueprint
           \path{lem:peps_regionInjectivityUnionClosure_finite}, issue \#1374.
-    \item Regions $R$, $S$, and $T$: blueprint
-          \path{def:peps_normalSquareBlockingRegions}, issue \#1375. This
-          node also records the conditional implication from coordinate
-          rectangular injectivity, union closure, and a rectangular cover of
-          the displayed $T$-region to the abstract $R,S,T$ blocking-region
-          structure.\footnote{The formal declaration is
-              \leanid{TNLean.PEPS.normalSquareBlockingRegions_of_TCover}.}
-    \item Injectivity of the two edge blocks removed from the displayed
-          $T$-window, and of their union under union closure: blueprint
+    \item Regions $R$ and $S$: blueprint
+          \path{def:peps_squareLatticeCoordinateRegions}, issue \#1375, with
+          their injectivity in
+          \path{lem:peps_normalSquareRegionRS_injective_of_unionClosure}.
+    \item Injectivity of the two edge blocks: blueprint
           \path{lem:peps_normalSquareRegionT_edgeBlocks_injective}, issue
-          \#2004.
-    \item General rectangular-cover criterion for square-lattice regions:
-          blueprint \path{lem:peps_normalSquareRectangleCover_injective}, issue
-          \#2004.
-    \item Rectangular-cover criterion for injectivity of the displayed
-          $T$-region: blueprint
-          \path{lem:peps_normalSquareRegionT_injective_of_cover}, issue
-          \#2004. This node also contains the rotated vertical local
-          $T$-region cover criterion.
-    \item Obstruction to applying that criterion directly to the present
-          origin-based local-window $T$ models and edge-complement models:
-          blueprint
-          \path{lem:peps_normalSquareRegionT_no_five_by_six_cover}, issue
           \#2004.
     \item Finite-lattice complementary block around an edge: blueprint
           \path{lem:peps_normalSquareEdgeComplementRegion}, issue \#2004.
-    \item Rectangular-cover criterion for injectivity of that block: blueprint
-          \path{lem:peps_normalSquareEdgeComplementRegion_injective_of_cover},
-          using the cover definition
-          \path{def:peps_normalSquareRectangleCover}, issue \#2004.
-    \item Extension of a local $T$ rectangular cover to a rectangular cover of
-          the normalized horizontal-edge complementary block by adjoining the
-          two top-collar rectangles: blueprint
-          \path{lem:peps_normalSquareEdgeComplementRegion_coverOfT}, issue
+    \item Injectivity of that block around an interior edge: blueprint
+          \path{lem:peps_normalSquareInteriorEdgeComplement_injective}, issue
           \#2004.
-    \item Normalized $5\times7$ top-collar decomposition of that block:
-          blueprint
-          \path{lem:peps_normalSquareEdgeComplementRegion_topCollar}, issue
-          \#2004. This node also contains a normalized $7\times5$
-          collar identity for the analogous rectangular frame and the rotated
-          vertical edge-complement collar identity.
-    \item Normalized horizontal and vertical red/blue/complement blocking data:
-          blueprint
-          \path{lem:peps_normalSquareHorizontalEdge_blockingData}, issue
-          \#2004. These use the common one-edge blocking-data structure.
-          They also expose the corresponding injective-chain conclusions. The
-          horizontal complement injectivity is reduced to a local $T$-cover,
-          and the vertical complement injectivity is reduced to a rotated
-          local $T$-cover.
     \item Translated horizontal red/blue/complement blocking data:
           blueprint
           \path{lem:peps_normalSquareHorizontalTranslatedEdge_blockingData},
-          issue \#2004. This is the coordinate-origin-parametric horizontal
-          step toward the every-edge construction. Its coordinate origin
-          specializes to the normalized horizontal picture.
+          issue \#2004.
     \item Translated vertical red/blue/complement blocking data:
           blueprint
           \path{lem:peps_normalSquareVerticalTranslatedEdge_blockingData},
-          issue \#2004. This is the coordinate-origin-parametric vertical
-          step toward the every-edge construction. Its coordinate origin
-          specializes to the normalized vertical picture.
-    \item Conditional construction from translated edge windows:
-          blueprint
-          \path{thm:peps_normalSquareTranslatedEdgeBlockingHypotheses_of_windows},
-          issue \#2004. This records the formal boundary before proving that
-          every edge in the finite square lattice admits such a translated
-          window. Coordinate right and upward edges are tied to the
-          corresponding translated windows, and the margin hypotheses for
-          actual coordinate right/up edges are explicit. Arbitrary horizontal
-          and vertical edges inherit these criteria from their coordinate
-          representatives. The oriented margin-and-cover data structure records
-          the remaining per-edge input in the open rectangular coordinate
-          model. One such datum directly supplies one-edge blocking data
-          together with the corresponding endpoint, injectivity, disjointness,
-          and coverage conclusions, and a family of such data determines the
-          normal edge-blocking hypotheses. The resulting hypotheses recover the
-          supplied datum and the same combined edge-blocking conclusions at
-          each edge. The horizontal and vertical margin
-          predicates are named, the coordinate right/up and oriented-edge
-          window constructors accept those predicates directly, translated
-          windows on coordinate right/up edges force those predicates, and the
-          open $7\times7$ graph does not admit a family of these
-          translated windows over all edges; four explicit boundary examples
-          are recorded as a single conjunction. The per-edge margin-cover structure
-          stores the same predicates, and the resulting open-boundary obstruction for
-          horizontal edges without enough left or right margin and vertical
-          edges without enough bottom or top margin is also formalized,
-          including explicit $7\times7$ examples and their four-sided
-          conjunction. Thus the present margin criterion is a sufficient interior
-          criterion rather than the final every-edge construction.
-          Consequently, the nonexistence of a family of this margin-cover data
-          over all edges of the current open $7\times7$ graph is also
-          formalized.
+          issue \#2004.
+    \item Edge blocking at interior edges: blueprint
+          \path{lem:peps_normalSquareInteriorEdgeBlocking}, issue \#2004.
     \item A family of one-edge blocking data determining the uniform
           every-edge hypotheses, including the combined endpoint, injectivity,
           disjointness, and coverage assertion: blueprint
@@ -2134,12 +1922,10 @@ layer to named proof nodes.\footnote{Chapter~13a writes the diagrams as native
 \begin{itemize}
     \item Lemma \path{injective_union} shows the four regions
           $A\setminus B$, $A\cap B$, $B\setminus A$, and $(A\cup B)^c$.
-    \item Definition \path{peps_normalSquareBlockingRegions} shows the regions
-          $R$, $S$, and $T$ from the square-lattice proof.
-    \item Lemma \path{peps_normalSquareEdgeComplementRegion_topCollar} shows the
-          finite-lattice complementary block $A_3$ as the local $T$-region
-          together with the two top-collar rectangles in the normalized
-          $5\times7$ frame.
+    \item Definition \path{peps_squareLatticeCoordinateRegions} shows the regions
+          $R$ and $S$ from the square-lattice proof.
+    \item Definition \path{peps_normalEdgeBlockingHypotheses} shows the
+          red, blue, and complementary regions around an edge.
     \item Theorem \path{peps_normalEdgeBlockingToInjectiveChain} shows the
           red/blue/complementary blocking around a distinguished edge and the
           resulting three-site chain.

@@ -235,72 +235,6 @@
     \end{proof}
 \end{lemma}
 
-\begin{definition}[Normal square-lattice blocking regions]%
-    \label{def:peps_normalSquareBlockingRegions}
-    \lean{TNLean.PEPS.NormalSquareBlockingRegions}
-    \lean{TNLean.PEPS.normalSquareBlockingRegions_of_TCover}
-    \leanok
-    \uses{def:peps_normalRectangleInjectivityHypotheses,def:peps_regionInjectivityData,lem:peps_normalSquareRegionRS_injective_of_unionClosure,lem:peps_normalSquareRegionT_injective_of_cover}
-    The abstract square-lattice blocking-region datum combines the rectangular
-    injectivity hypotheses of
-    Definition~\ref{def:peps_normalRectangleInjectivityHypotheses} for
-    $\inj$ (Definition~\ref{def:peps_regionInjectivityData}), the lattice-size
-    bounds $n,m\ge 7$ with $|V|=nm$, and three regions $R,S,T\subseteq V$
-    satisfying $\inj(R)$, $\inj(S)$, and $\inj(T)$ (without asserting that
-    $R,S,T$ are the coordinate regions below or that their translates block
-    every edge). Conversely, on the $n\times m$ coordinate square lattice with
-    $n,m\ge 7$, rectangular injectivity, union closure, and a rectangular cover
-    of the local region $T$ produce this datum via
-    Lemmas~\ref{lem:peps_normalSquareRegionRS_injective_of_unionClosure}
-    and~\ref{lem:peps_normalSquareRegionT_injective_of_cover}.
-    % Current source-comparison status: docs/paper-gaps/peps_normal_ft_section3_route.tex.
-    The source regions are:
-    \begin{tenkzequation}
-        % Source/formula verdict: Molnar et al., arXiv:1804.04964,
-        % paper_normal.tex:1405--1429 and source PDF p. 15 depict
-        % R=(2-4,2-4)\{(4,4)} and S=(2-4,2-4).
-        % Ink-to-index verdict: every dot is an ordinary tensor; every lattice
-        % edge is a virtual index, and the selected fill records membership only.
-        % Structural count verdict (not mechanically emitted as a lattice
-        % signature): each 5-by-5 panel has 25 sites, 40 internal virtual
-        % contractions, and 20 cut virtual bonds; (4,4) remains ordinary.
-        % Structurally derived boundary/type verdict: no physical index is
-        % exposed, so each panel has (V,P)=(20,0).
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4) - (4,4)}{$R$}
-        \end{tenkz}
-        $\qquad\text{and}\qquad$
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tnmark[form=enclosure, species=selected, tint, label pos=nw]
-            {(2,2) .. (4,4)}{$S$}
-        \end{tenkz}
-    \end{tenkzequation}
-    \begin{tenkzequation}
-        % Formula verdict: in row-column coordinates the exact local formal
-        % region is T=(1-6,1-5) minus the vertical block (3-5,1-2) and
-        % the shifted horizontal block (2-3,3-5).
-        % Ink-to-index verdict: every dot is an ordinary tensor, every lattice
-        % edge is a virtual contraction, and the selected fill records only
-        % membership in T; it adds no contraction or tensor operation.
-        % Contraction/boundary verdict: the 6-by-5 panel has 49 internal
-        % virtual contractions and 22 cut virtual bonds, with no exposed
-        % physical indices, hence boundary type (V,P)=(22,0).
-        % Source verdict: arXiv:1804.04964, paper_normal.tex:1430--1445
-        % depicts the same 5-by-6 window complement; this panel uses the exact
-        % cell set of normalSquareRegionT rather than the source's rounded ink.
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,ket,ket,ket,ket,ket}, cols=5,
-                west=open, east=open, north=open, south=open]
-            \tnmark[form=enclosure, species=selected, tint, label pos=n]
-            {(1,1) .. (6,5) - (3,1) .. (5,2) - (2,3) .. (3,5)}{$T$}
-        \end{tenkz}
-    \end{tenkzequation}
-\end{definition}
-
 \begin{lemma}[Normal edge blocking to a three-site injective chain]%
     \label{thm:peps_normalEdgeBlockingToInjectiveChain}
     \lean{TNLean.PEPS.physicalDim_pos_of_isNormalTorusRectanglePEPS}
@@ -310,7 +244,6 @@
     \lean{TNLean.PEPS.normalTorusEdgeBlockingToInjectiveChain}
     \leanok
     \uses{lem:peps_injectiveRegion_union_pos,
-        def:peps_normalSquareBlockingRegions,
         def:peps_normalEdgeBlockingHypotheses,
         thm:peps_normalEdgeBlockingHypotheses_injectiveChain,
         thm:peps_edgeBlockedInsertionAlgebraIsomorphism,
@@ -325,8 +258,7 @@
     and~\ref{def:peps_normalTorusRectanglePEPS}), generating the same state
     \cite[Theorem~3]{Molnar2018NormalPEPS}. Then periodic translates of the
     seam-anchored reference blocking frames
-    (Lemma~\ref{lem:peps_torusRectangleReferenceBlockingData}, built from the
-    regions $R,S,T$ of Definition~\ref{def:peps_normalSquareBlockingRegions})
+    (Lemma~\ref{lem:peps_torusRectangleReferenceBlockingData})
     yield at every edge $e$ a shared edge-centred partition $(A_1,A_2,A_3)$
     into injective regions
     (Definition~\ref{def:peps_normalEdgeBlockingHypotheses} and
