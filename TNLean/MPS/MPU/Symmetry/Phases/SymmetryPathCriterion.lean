@@ -45,10 +45,11 @@ symmetry blocked `2k` sites (`gatePath_of_symmetricPath`).
 direction through Corollary `coruvSF` yields gates only after blocking `2k₀`
 sites, `k₀ ≤ D⁴`, so the forward statement here is the blocked one. The
 unblocked forward claim is refuted for general symmetries
-(`SymmetryPathCriterionCounterexample.lean`), proved for complex conjugation
-when one rank is odd (`ConjugationDeterminantInvariant.lean`), and remains open
-for even-rank complex conjugation. The symmetry is imposed at positive chain
-lengths. See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
+(`SymmetryPathCriterionCounterexample.lean`). For complex conjugation it is
+proved when one rank is odd (`ConjugationDeterminantInvariant.lean`) and refuted
+at even ranks (`ConjugationEvenRankUnrestricted.lean`). The symmetry is imposed
+at positive chain lengths. See
+`docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 
 ## Main results
 

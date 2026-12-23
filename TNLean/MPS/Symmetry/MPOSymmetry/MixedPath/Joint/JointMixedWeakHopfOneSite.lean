@@ -26,8 +26,6 @@ Eliminates the opaque spanning-length (`D.spanLength`) blocked-word sector-isome
 * Molnár et al., arXiv:2204.05940v1, Sections 4 and 6.
 -/
 
-set_option maxSynthPendingDepth 3
-
 open scoped Matrix BigOperators Kronecker TensorProduct ComplexOrder
 open MPOTensor (physicalAdjointTensor)
 
@@ -35,7 +33,8 @@ noncomputable section
 
 namespace MPSTensor.MPOSymmetry
 
-private def finSuccFunEquiv (α : Type*) (m : ℕ) : α × (Fin m → α) ≃ (Fin (m + 1) → α) where
+/-- Splitting a word of length \(m + 1\) into its first letter and the remaining word. -/
+def finSuccFunEquiv (α : Type*) (m : ℕ) : α × (Fin m → α) ≃ (Fin (m + 1) → α) where
   toFun p := Fin.cases p.1 p.2
   invFun w := (w 0, w ∘ Fin.succ)
   left_inv _ := Prod.ext rfl (funext fun _ ↦ rfl)
@@ -49,14 +48,6 @@ private theorem isJointChainCompatible_succ_iff {s d₀ d₁ m : ℕ} {D₀ D₁
         IsJointChainCompatible d₀ d₁ D₀ D₁ (u ∘ Fin.succ)) :=
   ⟨fun h ↦ ⟨h ⟨0, by omega⟩, fun ⟨t, ht⟩ ↦ h ⟨t + 1, by omega⟩⟩,
    fun ⟨h0, ht⟩ ⟨t, hlt⟩ ↦ by cases t with | zero => exact h0 | succ t => exact ht ⟨t, by omega⟩⟩
-
-private theorem mixedSectorProj_entry {r : ℕ} (χ₀ χ₁ : Fin r → ℕ) (b : Bool) (a : Fin r) (x y) :
-    mixedSectorProj χ₀ χ₁ b a x y =
-      if (finSumFinEquiv.symm x).isRight = b ∧ x = y then 1 else 0 := by
-  obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective x; obtain ⟨y, rfl⟩ := finSumFinEquiv.surjective y
-  simp only [mixedSectorProj, Matrix.submatrix_apply, Equiv.symm_apply_apply,
-    finSumFinEquiv.injective.eq_iff]
-  cases b <;> rcases x with _ | _ <;> rcases y with _ | _ <;> simp [Matrix.one_apply]
 
 private theorem jointMixedMPOLetter_side_of_ne_zero {d₀ d₁ s χ₀ χ₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
     {M : Fin s → Fin s → ℕ} {T₀ : MPOTensor d₀ χ₀} {T₁ : MPOTensor d₁ χ₁}
@@ -92,9 +83,9 @@ theorem jointMixedMPO_mul_mixedSectorProj {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin
   ext x y; obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective x
   obtain ⟨y, rfl⟩ := finSumFinEquiv.surjective y
   rw [Matrix.mul_apply, Fintype.sum_eq_single (finSumFinEquiv y) fun z hz ↦ by
-    simp [mixedSectorProj_entry, hz]]
+    simp [mixedSectorProj_apply, hz]]
   simp only [jointMixedMPO_equivFin, Matrix.submatrix_apply, Equiv.symm_apply_apply,
-    mixedSectorProj_entry, and_true, Matrix.ite_apply, Matrix.zero_apply]
+    mixedSectorProj_apply, and_true, Matrix.ite_apply, Matrix.zero_apply]
   by_cases h0 : jointMixedMPOLetter (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a) p q x y = 0
   · simp [h0]
   · rw [(jointMixedMPOLetter_side_of_ne_zero h0).2.1]; split_ifs <;> simp
@@ -118,9 +109,9 @@ theorem mixedSectorProj_mul_jointMixedMPO {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin
   ext x y; obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective x
   obtain ⟨y, rfl⟩ := finSumFinEquiv.surjective y
   rw [Matrix.mul_apply, Fintype.sum_eq_single (finSumFinEquiv x) fun z hz ↦ by
-    simp [mixedSectorProj_entry, Ne.symm hz]]
+    simp [mixedSectorProj_apply, Ne.symm hz]]
   simp only [jointMixedMPO_equivFin, Matrix.submatrix_apply, Equiv.symm_apply_apply,
-    mixedSectorProj_entry, and_true, Matrix.ite_apply, Matrix.zero_apply]
+    mixedSectorProj_apply, and_true, Matrix.ite_apply, Matrix.zero_apply]
   by_cases h0 : jointMixedMPOLetter (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a) p q x y = 0
   · simp [h0]
   · rw [(jointMixedMPOLetter_side_of_ne_zero h0).2.2.1]; split_ifs <;> simp
@@ -337,6 +328,22 @@ theorem weakHopfAxioms_of_oneSiteIsometry
       D.jointMPO (weightedJointMixedMPO_mul_mixedSectorProj D.toJointMixedFusionBase D.w) hRow1)
     (isJointWordColIsometry_blockOp_of_oneSite D.spanLength_pos (mixedSectorProj D.χ₀ D.χ₁)
       D.jointMPO (mixedSectorProj_mul_weightedJointMixedMPO D.toJointMixedFusionBase D.w) hCol1)
+
+/-- Reindexing a sum basis commutes with the product \(A B^\dagger\). -/
+theorem submatrix_mul_conjTranspose_submatrix {m n : ℕ}
+    (A B : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℂ) :
+    A.submatrix finSumFinEquiv.symm finSumFinEquiv.symm *
+      (B.submatrix finSumFinEquiv.symm finSumFinEquiv.symm)ᴴ =
+      (A * Bᴴ).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := by
+  rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
+
+/-- Reindexing a sum basis commutes with the product \(A^\dagger B\). -/
+theorem conjTranspose_submatrix_mul_submatrix {m n : ℕ}
+    (A B : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℂ) :
+    (A.submatrix finSumFinEquiv.symm finSumFinEquiv.symm)ᴴ *
+      B.submatrix finSumFinEquiv.symm finSumFinEquiv.symm =
+      (Aᴴ * B).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := by
+  rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
 
 end JointMixedFusionData
 

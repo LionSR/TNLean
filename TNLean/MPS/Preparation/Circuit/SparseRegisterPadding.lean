@@ -220,7 +220,7 @@ private theorem twice_hops (k : Fin M) :
   have := hℓ k
   omega
 
-/-- The end-to-end subtraction, after shifting the first register in odd blocks. -/
+/-- The full subtraction, after shifting the first register in odd blocks. -/
 noncomputable def gate (k : Fin M) : RegisterGate d N r where
   a := blockSite hN k ⟨ℓ k % 2, by have := hℓ k; have := Nat.mod_lt (ℓ k) (by omega : 0 < 2); omega⟩
   L := (ℓ k - 2 * r) / 2

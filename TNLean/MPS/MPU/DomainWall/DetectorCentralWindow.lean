@@ -253,14 +253,6 @@ theorem physAct_bufferedWindow {D₁ : ℕ} (T : MPOTensor d D₁)
   rw [physAct_evalWord, h2] at h1
   exact h1
 
-/-- Reindexing along `finCongr` commutes with `physAct`. -/
-theorem physAct_comp_finCongr {D₁ D₂ D₃ M M' : ℕ} (T : MPOTensor d D₁) (h : M = M')
-    (R : (Fin M → Fin d) → Matrix (Fin D₂) (Fin D₃) ℂ) (τ : Fin M' → Fin d) :
-    physAct T (fun σ : Fin M' → Fin d ↦ R (σ ∘ finCongr h)) τ =
-      physAct T R (τ ∘ finCongr h) := by
-  subst h
-  rfl
-
 /-- One-step fusion of `centralAct g ∘ centralAct h` on a buffered window: once both buffers
 are sufficiently long (independent of `L`, `P`, and `τ`), the two stacked MPO layers fuse into
 `centralAct (g * h)` with exact scalar ratio `L^y_{g,h} / L^z_{g,h}`. -/

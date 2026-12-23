@@ -11,7 +11,7 @@ import QICLean.Algebra.Matrix.DependentBlockDiagonal
 /-!
 # The direct sum of one-slot compression data
 
-**Source.** None: this is infrastructure of this development for the worked examples of the
+**Source.** None: this is auxiliary material of this development for the worked examples of the
 multi-block asymmetric compression theorem, and no paper states it.
 
 **Formalized here.** Let `A` be a tensor whose letters are, after a common relabelling `e` of
@@ -35,9 +35,9 @@ is the largest of the nilpotency orders of the blocks, instead of the generic bo
 
 ## Main results
 
-* `MPSTensor.MultiBlockCompression.conjMatrix_directSum`: the letters of `A` in the assembled
-  block coordinates are the block-diagonal sum of the letters of the blocks in their own block
-  coordinates.
+* `MPSTensor.MultiBlockCompression.conjMatrix_directSumGauge_letter`: the letters of `A` in
+  the assembled block coordinates are the block-diagonal sum of the letters of the blocks in
+  their own block coordinates.
 * `MPSTensor.MultiBlockCompression.remainder_directSum`,
   `MPSTensor.MultiBlockCompression.evalWord_remainder_directSum`: the remainder of the assembled
   datum, and its words, are block diagonal with the remainders of the blocks on the diagonal.
@@ -69,7 +69,7 @@ noncomputable def ofTargetEq (P : MultiBlockCompression B S C) (h : ∀ s i, C s
   ord := P.ord
   gauge := P.gauge
   triangular := P.triangular
-  matched i s := (P.matched i s).trans (h s.1 i)
+  matched i s := (P.matched i s).trans (h s.val i)
   unmatched := P.unmatched
 
 @[simp] theorem ofTargetEq_z (P : MultiBlockCompression B S C) (h : ∀ s i, C s i = C' s i) :
@@ -99,7 +99,7 @@ noncomputable def directSumZeroEquiv : Fin (∑ k, (P k).z) ≃ Σ k, Fin (P k).
 noncomputable def directSumIndexEquiv :
     BlockIndex (Finset.univ : Finset κ) (∑ k, (P k).z) ≃ Σ k, BlockIndex oneSlot (P k).z where
   toFun
-    | Sum.inl s => ⟨s.1, Sum.inl oneSlotMem⟩
+    | Sum.inl s => ⟨s.val, Sum.inl oneSlotMem⟩
     | Sum.inr t => ⟨(directSumZeroEquiv P t).1, Sum.inr (directSumZeroEquiv P t).2⟩
   invFun
     | ⟨k, Sum.inl _⟩ => Sum.inl ⟨k, Finset.mem_univ k⟩
@@ -123,7 +123,7 @@ noncomputable def directSumCoordEquiv :
     BlockSpace Dt (Finset.univ : Finset κ) (∑ k, (P k).z) ≃
       Σ k, BlockSpace (fun _ : Unit => Dt k) oneSlot (P k).z where
   toFun
-    | ⟨Sum.inl s, p⟩ => ⟨s.1, ⟨Sum.inl oneSlotMem, p⟩⟩
+    | ⟨Sum.inl s, p⟩ => ⟨s.val, ⟨Sum.inl oneSlotMem, p⟩⟩
     | ⟨Sum.inr t, p⟩ => ⟨(directSumZeroEquiv P t).1, ⟨Sum.inr (directSumZeroEquiv P t).2, p⟩⟩
   invFun
     | ⟨k, ⟨Sum.inl _, p⟩⟩ => ⟨Sum.inl ⟨k, Finset.mem_univ k⟩, p⟩
@@ -144,8 +144,8 @@ noncomputable def directSumCoordEquiv :
       exact key _ (Equiv.apply_symm_apply _ _)
 
 omit [DecidableEq κ] in
-theorem directSumCoordEquiv_inl (s : {s // s ∈ (Finset.univ : Finset κ)}) (p : Fin (Dt s.1)) :
-    directSumCoordEquiv P ⟨Sum.inl s, p⟩ = ⟨s.1, ⟨Sum.inl oneSlotMem, p⟩⟩ := rfl
+theorem directSumCoordEquiv_inl (s : {s // s ∈ (Finset.univ : Finset κ)}) (p : Fin (Dt s.val)) :
+    directSumCoordEquiv P ⟨Sum.inl s, p⟩ = ⟨s.val, ⟨Sum.inl oneSlotMem, p⟩⟩ := rfl
 
 omit [DecidableEq κ] in
 theorem directSumCoordEquiv_inr (t : Fin (∑ k, (P k).z)) (p : Fin 1) :
@@ -173,7 +173,7 @@ theorem sigmaFinOrd_lt_iff (N : κ → ℕ) (k : κ) (a b : Fin (N k)) :
     sigmaFinOrd N ⟨k, a⟩ < sigmaFinOrd N ⟨k, b⟩ ↔ a < b := by
   obtain ⟨F, hF⟩ : ∃ F : ℕ, ∀ c : Fin (N k), ((sigmaFinOrd N ⟨k, c⟩ : Fin _) : ℕ) = F + c := by
     obtain ⟨i, rfl⟩ := (Fintype.equivFin κ).symm.surjective k
-    refine ⟨∑ j : Fin i, N ((Fintype.equivFin κ).symm (Fin.castLE i.2.le j)), fun c => ?_⟩
+    refine ⟨∑ j : Fin i, N ((Fintype.equivFin κ).symm (Fin.castLE i.isLt.le j)), fun c => ?_⟩
     have h : (Equiv.sigmaCongrLeft (β := fun k => Fin (N k)) (Fintype.equivFin κ).symm).symm
         ⟨(Fintype.equivFin κ).symm i, c⟩ =
           (⟨i, c⟩ : Σ j : Fin (Fintype.card κ), Fin (N ((Fintype.equivFin κ).symm j))) :=
@@ -239,8 +239,10 @@ noncomputable def directSumGauge (e : (Σ k, Fin (n k)) ≃ Fin DB) :
     (Fin DB → ℂ) ≃ₗ[ℂ] (BlockSpace Dt (Finset.univ : Finset κ) (∑ k, (P k).z) → ℂ) :=
   LinearEquiv.ofLinearMap (Matrix.toLin' (directSumGaugeMatrix P e))
     (Matrix.toLin' (directSumGaugeMatrixInv P e))
-    (by rw [← Matrix.toLin'_mul, directSumGaugeMatrix_mul_inv, Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, directSumGaugeMatrixInv_mul, Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+      directSumGaugeMatrix_mul_inv, Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
+      directSumGaugeMatrixInv_mul, Matrix.mulVecLin_one])
 
 /-- **Conjugation by the assembled gauge is blockwise**: a bond-space operator that is block
 diagonal along `e` has, in the assembled block coordinates, the block-diagonal sum of the
@@ -252,9 +254,9 @@ theorem conjMatrix_directSumGauge (e : (Σ k, Fin (n k)) ≃ Fin DB)
         (directSumCoordEquiv P) (directSumCoordEquiv P) := by
   rw [conjMatrix_eq_gaugeMatrix_mul]
   have h1 : gaugeMatrix (directSumGauge P e) = directSumGaugeMatrix P e :=
-    LinearMap.toMatrix'_toLin' _
+    Matrix.toMatrix'_mulVecLin _
   have h2 : gaugeMatrixInv (directSumGauge P e) = directSumGaugeMatrixInv P e :=
-    LinearMap.toMatrix'_toLin' _
+    Matrix.toMatrix'_mulVecLin _
   rw [h1, h2, directSumGaugeMatrix, directSumGaugeMatrixInv, Matrix.submatrix_mul_equiv,
     Matrix.submatrix_mul_equiv, ← Matrix.blockDiagonal'_mul, ← Matrix.blockDiagonal'_mul]
   simp only [conjMatrix_eq_gaugeMatrix_mul]
@@ -300,7 +302,7 @@ noncomputable def directSum : MultiBlockCompression A (Finset.univ : Finset κ) 
     ext p q
     rw [Matrix.blockDiag'_apply, conjMatrix_directSumGauge_letter P e hA, Matrix.submatrix_apply]
     rw [directSumCoordEquiv_inl, directSumCoordEquiv_inl, Matrix.blockDiagonal'_apply_eq]
-    exact congrFun (congrFun ((P s.1).matched i oneSlotMem) p) q
+    exact congrFun (congrFun ((P s.val).matched i oneSlotMem) p) q
   unmatched i t := by
     ext p q
     rw [Matrix.blockDiag'_apply, conjMatrix_directSumGauge_letter P e hA, Matrix.submatrix_apply]

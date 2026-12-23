@@ -29,8 +29,8 @@ the full isometry condition of Corollary III.cor3 (arXiv:1606.00608, line 584).
 * `mixedMapLM_eq_zero_of_conj` — cancelling the invertible outer factors
   turns the vanishing of `Kraus.mixedMapLM A B` into that of
   `Kraus.mixedMapLM U V`.
-* `mixedMapLM_eq_zero_of_gaugePhaseEquiv` — the corresponding
-  gauge-phase transport API for two tensor legs.
+* `mixedMapLM_eq_zero_of_gaugePhaseEquiv` — the same
+  vanishing for a gauge-phase equivalent pair of tensors.
 * `residual_isometry_entry_of_mixedMapLM_eq_zero` — reading off a matrix
   entry turns the vanishing operator into the entrywise residual-isometry sum.
 * `IsResidualIsometryFamily` — the full isometry condition eq:III_isometry as a

@@ -60,7 +60,7 @@ private noncomputable def chi
   entry α β γ t := O.coefficient (distinguishedPair hMult α β)
     ((Fintype.equivFin
       {k : Fin (S.count (distinguishedPair hMult α β)) //
-        O.label (distinguishedPair hMult α β) k = γ}).symm t).1
+        O.label (distinguishedPair hMult α β) k = γ}).symm t).val
 
 private noncomputable def groupedFusionCoisometry
     (hMult : ∀ α, 0 < mult α) (α β : Fin g) :
@@ -311,7 +311,7 @@ end RetainedProductSpectralFamily
 diagonal fusion data and coisometries onto the active product sectors.
 
 This is the Figure-11 construction with the sector bijection, dimension
-identifications, and unitary conjugacies supplied explicitly, so downstream
+identifications, and unitary conjugacies supplied explicitly, so that
 coefficient comparisons can reuse the same transport witness.
 
 Source: CPSV16, Appendix C.4, lines 2001--2029. -/

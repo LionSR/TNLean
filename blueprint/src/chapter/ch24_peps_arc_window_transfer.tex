@@ -47,43 +47,6 @@
     (\ref{eq:peps_staircase_unscaled_coefficients}).
 \end{proof}
 
-\begin{definition}[The staircase insertion transfer]%
-    \label{def:peps_staircase_insertion_transfer}
-    \lean{TNLean.PEPS.staircaseRegionInsertionTransfer}
-    \leanok
-    Under the hypotheses of Lemma~\ref{thm:peps_staircase_unscaled_coefficients},
-    the region-insertion transfer on $(W,e)$ consists of $(F_{AB},F_{BA})$
-    satisfying (\ref{eq:peps_staircase_unscaled_coefficients}), its $(A,B)$-swap,
-    and $F_{AB}(XY)=F_{AB}(X)F_{AB}(Y)$, $F_{AB}(I)=I$.
-\end{definition}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_staircase_unscaled_coefficients,def:peps_staircase_cross_tensor_algebra_isomorphism}
-    The coefficient identities hold by
-    Lemma~\ref{thm:peps_staircase_unscaled_coefficients}, and multiplicativity
-    and unitality hold by
-    Definition~\ref{def:peps_staircase_cross_tensor_algebra_isomorphism}.
-\end{proof}
-
-\begin{lemma}[Uniqueness of the staircase coefficient transfer]%
-    \label{thm:peps_staircase_coefficient_transfer_unique}
-    \lean{TNLean.PEPS.coeffTransferMap_eq_staircaseCrossTensorVirtualOperation}
-    \leanok
-    Under the hypotheses of Lemma~\ref{thm:peps_staircase_unscaled_coefficients},
-    any map $T$ satisfying
-    $C_A(W,e,X;\sigma,\tau)=C_B(W,e,T(X);\sigma,\tau)$ for all $X,\sigma,\tau$
-    satisfies $T=F_{AB}$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_staircase_unscaled_coefficients,thm:peps_torus_window_complement_injectivity,thm:peps_regionInsertedCoeff_injective}
-    By (\ref{eq:peps_staircase_unscaled_coefficients}),
-    $C_B(W,e,T(X);\sigma,\tau)=C_B(W,e,F_{AB}(X);\sigma,\tau)$. Injectivity of
-    $B$ on $W$ and $W^c$ (Lemma~\ref{thm:peps_torus_window_complement_injectivity})
-    and $D_B>0$ make $Y\mapsto C_B(W,e,Y;\cdot,\cdot)$ injective by
-    Lemma~\ref{thm:peps_regionInsertedCoeff_injective}, so $T(X)=F_{AB}(X)$.
-\end{proof}
-
 \begin{lemma}[An unscaled conjugating gauge on the staircase bond]%
     \label{thm:peps_staircase_unscaled_gauge}
     \lean{TNLean.PEPS.exists_staircaseWindowConjCoeffIdentity}

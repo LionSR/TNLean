@@ -33,37 +33,37 @@ Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 565–579. -/
 theorem card_alphabet_source_density (w : SourceCircuit X Y) (k : ℕ)
     (e : DistributedOperatorContraction.Link
       (Finset.univ : Finset w.nonemptyGateLocations)
-      (fun g ↦ w.participants g.1) (sourceGateRoot w)) :
+      (fun g ↦ w.participants g.val) (sourceGateRoot w)) :
     Fintype.card (DistributedOperatorContraction.alphabet
       (Finset.univ : Finset w.nonemptyGateLocations)
-      (fun g ↦ w.participants g.1) (sourceGateRoot w)
-      (fun g ↦ w.branchLabels g.1 × w.branchLabels g.1) k e) =
-      match e.1.2 with
-      | Sum.inl _ => Fintype.card (w.branchLabels e.1.1.1) ^ 2
+      (fun g ↦ w.participants g.val) (sourceGateRoot w)
+      (fun g ↦ w.branchLabels g.val × w.branchLabels g.val) k e) =
+      match e.val.2 with
+      | Sum.inl _ => Fintype.card (w.branchLabels e.val.1.val) ^ 2
       | Sum.inr _ => k := by
   simpa only [Fintype.card_prod, pow_two] using!
     DistributedOperatorContraction.card_alphabet
       (Finset.univ : Finset w.nonemptyGateLocations)
-      (fun g ↦ w.participants g.1) (sourceGateRoot w)
-      (fun g ↦ w.branchLabels g.1 × w.branchLabels g.1) k e
+      (fun g ↦ w.participants g.val) (sourceGateRoot w)
+      (fun g ↦ w.branchLabels g.val × w.branchLabels g.val) k e
 
 open Classical in
 /-- A supplied uniform bound on the original branch counts bounds every
 constructed density link by the maximum of its square and the sample size.
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 565–579. -/
 theorem card_alphabet_source_density_le (w : SourceCircuit X Y) (k M : ℕ)
-    (hM : ∀ g : w.nonemptyGateLocations, Fintype.card (w.branchLabels g.1) ≤ M)
+    (hM : ∀ g : w.nonemptyGateLocations, Fintype.card (w.branchLabels g.val) ≤ M)
     (e : DistributedOperatorContraction.Link
       (Finset.univ : Finset w.nonemptyGateLocations)
-      (fun g ↦ w.participants g.1) (sourceGateRoot w)) :
+      (fun g ↦ w.participants g.val) (sourceGateRoot w)) :
     Fintype.card (DistributedOperatorContraction.alphabet
       (Finset.univ : Finset w.nonemptyGateLocations)
-      (fun g ↦ w.participants g.1) (sourceGateRoot w)
-      (fun g ↦ w.branchLabels g.1 × w.branchLabels g.1) k e) ≤ max (M ^ 2) k := by
+      (fun g ↦ w.participants g.val) (sourceGateRoot w)
+      (fun g ↦ w.branchLabels g.val × w.branchLabels g.val) k e) ≤ max (M ^ 2) k := by
   exact DistributedOperatorContraction.card_alphabet_le
     (Finset.univ : Finset w.nonemptyGateLocations)
-    (fun g ↦ w.participants g.1) (sourceGateRoot w)
-    (fun g ↦ w.branchLabels g.1 × w.branchLabels g.1) k (M ^ 2)
+    (fun g ↦ w.participants g.val) (sourceGateRoot w)
+    (fun g ↦ w.branchLabels g.val × w.branchLabels g.val) k (M ^ 2)
     (fun g _ ↦ by
       simpa only [Fintype.card_prod, pow_two] using mul_le_mul' (hM g) (hM g)) e
 
@@ -74,10 +74,10 @@ Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 581–588. -/
 theorem distributedLinkParties_source_subset (w : SourceCircuit X Y)
     (e : DistributedOperatorContraction.Link
       (Finset.univ : Finset w.nonemptyGateLocations)
-      (fun g ↦ w.participants g.1) (sourceGateRoot w)) :
-    distributedLinkParties (sourceGateRoot w) e.1 ⊆ w.participants e.1.1.1 :=
+      (fun g ↦ w.participants g.val) (sourceGateRoot w)) :
+    distributedLinkParties (sourceGateRoot w) e.val ⊆ w.participants e.val.1.val :=
   distributedLinkParties_subset (Finset.univ : Finset w.nonemptyGateLocations)
-    (fun g ↦ w.participants g.1) (sourceGateRoot w)
-    (fun g _ ↦ sourceGateRoot_mem w g) e.2
+    (fun g ↦ w.participants g.val) (sourceGateRoot w)
+    (fun g _ ↦ sourceGateRoot_mem w g) e.property
 
 end QuantumCircuit.Party.SourceCircuit

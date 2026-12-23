@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
 import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockCoupledPentagon
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.RepS3LocalOcneanuRigidity
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.RepS3SingleBlockUniqueness
 
 /-!
 # Canonical coupled-pentagon `L`-symbols for all four `Rep(S₃)` subgroup phases
@@ -31,10 +31,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1 (`sec:examp
 lines 1933–1989).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor
@@ -53,26 +49,12 @@ theorem isFusionRing_repS3Fusion : MPOTensor.IsFusionRing repS3Fusion 0 id where
   apply_unit := by decide +kernel
   dual_anti a b c := by fin_cases a <;> fin_cases b <;> fin_cases c <;> decide
 
-/-- Integer numerator table (`2 · F`) of `repS3FSymbols`. -/
-def repS3FInt (a b c e v f : Fin 3) : ℤ :=
-  match a.val, b.val, c.val, e.val, v.val, f.val with
-  | 1, 1, 1, 1, 0, 0 | 1, 1, 1, 1, 0, 1 | 1, 1, 1, 1, 2, 0 => 1
-  | 1, 1, 1, 1, 0, 2 | 1, 1, 1, 1, 2, 1 | 1, 1, 1, 1, 2, 2 => -1
-  | 1, 1, 1, 1, 1, 1 => 0
-  | 1, 1, 1, 2, 1, 1 | 1, 1, 2, 0, 2, 1 | 1, 1, 2, 1, 1, 1 | 1, 1, 2, 2, 0, 1
-  | 1, 2, 1, 0, 1, 1 | 1, 2, 1, 2, 1, 1 | 2, 1, 1, 1, 1, 1 => -2
-  | _, _, _, _, _, _ => 2
-
 /-- Every entry of `repS3FSymbols` equals `(repS3FInt a b c e p.1 q.1 : ℂ) / 2`. -/
 theorem repS3FSymbols_eq_int_div_two (a b c e : Fin 3)
     (p : FusionLeftMultiplicity repS3Fusion a b c e)
     (q : FusionRightMultiplicity repS3Fusion a b c e) :
     repS3FSymbols a b c e p q = (repS3FInt a b c e p.1 q.1 : ℂ) / 2 :=
   rfl
-
-/-- Every multiplicity in `repS3Fusion` is at most `1`. -/
-theorem repS3Fusion_le_one (a b c : Fin 3) : repS3Fusion a b c ≤ 1 := by
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> decide
 
 /-- Unit normalization of `repS3FSymbols` at `(0, 0, c, c)`. -/
 theorem repS3FSymbols_unit_left (c : Fin 3)

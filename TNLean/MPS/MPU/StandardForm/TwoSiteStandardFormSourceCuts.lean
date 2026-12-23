@@ -471,7 +471,7 @@ theorem IsMPUCanonicalFormII.sourceRanks_eq_phys_of_standardForm_even_mpo_eq_adj
 /-- The actual adjoint coarse record, with every normalization, simplicity
 and square-rank condition derived from the simple canonical source and its
 adjoint invariance at even standard-form lengths. No local certificate or
-normalization supplier is an input. Source: arXiv:1703.09188,
+normalization is an input. Source: arXiv:1703.09188,
 `eq:block-twosites` in the proof of `PropChiral`, lines 1237–1252. -/
 noncomputable def IsMPUCanonicalFormII.twoSiteSourceFactors_physicalAdjoint
     {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} {U : MPTensor (α × α) (Fin D)}

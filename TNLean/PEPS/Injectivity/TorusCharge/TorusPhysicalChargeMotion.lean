@@ -39,7 +39,7 @@ local notation "Γₜ" => torusGraph width height
 /-- The actual upper or lower horizontal bond of the four-site motion diagram.
 Source: SCP10, `eq:anyons:chargeon-move-setting`, lines 2489–2507. -/
 def torusPlaquetteChargeMotionBond (v : X) (upper : Bool) :
-    {e : Edge Γₜ // e.1.1 ∈ torusPlaquetteRegion v ∧ e.1.2 ∈ torusPlaquetteRegion v} := by
+    {e : Edge Γₜ // e.val.1 ∈ torusPlaquetteRegion v ∧ e.val.2 ∈ torusPlaquetteRegion v} := by
   let y := if upper then v.2 + 1 else v.2
   let e := ManyBody.Edge.ofAdj (torusGraph_adj_right v.1 y)
   have hleft : (v.1,y) ∈ torusPlaquetteRegion v := by
@@ -86,10 +86,10 @@ theorem IsGIsometric.exists_unitary_torusPhysicalChargeMotion
       ∀ (χ : G → ℂ) (p : G)
         (θ : {b : Edge Γₜ // ManyBody.IsRegionBoundaryEdge (torusPlaquetteRegion v) b} → G),
         W *ᵥ openRegionWeight (groupBondTensor (regularEdgeCharacterSite
-          (torusIncidentSite a) (torusPlaquetteChargeMotionBond v true).1 χ p))
+          (torusIncidentSite a) (torusPlaquetteChargeMotionBond v true).val χ p))
           (torusPlaquetteRegion v) (fun b => Fintype.equivFin G (θ b)) =
         openRegionWeight (groupBondTensor (regularEdgeCharacterSite
-          (torusIncidentSite a) (torusPlaquetteChargeMotionBond v false).1 χ p))
+          (torusIncidentSite a) (torusPlaquetteChargeMotionBond v false).val χ p))
           (torusPlaquetteRegion v) (fun b => Fintype.equivFin G (θ b)) :=
   exists_unitary_regularPhysicalChargeMotion_of_connected (torusPlaquetteRegion v)
     (torusIncidentSite a) (fun w => ha.isGIsometric_torusIncidentSite w)

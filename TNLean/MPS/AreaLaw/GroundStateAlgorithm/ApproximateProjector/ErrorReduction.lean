@@ -44,9 +44,11 @@ conclude `(i, δ + 4 η)`-viability where the source states `(i, 2 δ)` for `η 
 The operator-Schmidt ranks of each `A_j` at the internal cuts of the first `i` sites bound
 the MPS bond dimensions of its images. The theorem
 `IsViableMPS.errorReduction_of_norm_sub_groundProjection_le` derives these output bounds
-from the input MPS bounds and combines them with viability and cardinality. The corresponding
-`smul_groundProjection` theorems allow a positive ground amplitude `c`, as occurs for a
-Gaussian filter with an approximate energy estimate, and give overlap loss `4 η / c`. The theorem
+from the input MPS bounds and combines them with viability and cardinality. The theorems
+`IsViable.errorReduction_of_norm_sub_smul_groundProjection_le` and
+`IsViableMPS.errorReduction_of_norm_sub_smul_groundProjection_le` allow a positive ground
+amplitude `c`, as occurs for a Gaussian filter with an approximate energy estimate, and give
+overlap loss `4 η / c`. The theorem
 `IsViableMPS.errorReduction` also applies when MPS bounds for the images are already known.
 
 ## Main definitions

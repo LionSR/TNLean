@@ -561,8 +561,16 @@ matrices, and let $\E_K$ be its Kraus map.
     $T_{D^2}(A)=\MN{D}$.
 \end{lemma}
 
-\begin{proof}\leanok\uses{thm:cumulative_eq_top_bound}
-    Lemma~\ref{thm:cumulative_eq_top_bound} gives the equality directly.
+\begin{proof}
+    \leanok
+    \uses{thm:cumulative_strict_mono,lem:cumulative_finrank_le}
+    By Lemma~\ref{thm:cumulative_strict_mono}, if
+    $T_n\neq T_{n+1}$, then $\dim T_{n+1}>\dim T_n$.
+    Since $\dim T_n\le D^2$ by Lemma~\ref{lem:cumulative_finrank_le},
+    after at most $D^2$ steps either $T_n=\MN{D}$ or $T_n$ has stabilised.
+    Stabilisation before reaching $\MN{D}$ contradicts normality, which
+    requires $S_{L_0}=\MN{D}$ for some $L_0$ and hence
+    $T_{L_0}=\MN{D}$.
 \end{proof}
 
 \begin{lemma}[Cumulative span reaches $\MN{D}$ --- sharp bound]%
@@ -699,13 +707,13 @@ matrices, and let $\E_K$ be its Kraus map.
     \end{align}
 \end{definition}
 
-\begin{lemma}[Eigenvector spreading]\label{thm:eigenvector_spreading}
+\begin{lemma}[Vector spreading]\label{thm:eigenvector_spreading}
     \lean{MPSTensor.eigenvector_spreading}
     \leanok
     \uses{def:cumulative_vector_span,def:normal}
     Providing the cumulative dimension-growth step in
     \cite[Lemma~2(a)]{Sanz2010Quantum}, let $A$ be a normal MPS tensor and let
-    $A^{i_0}\varphi=\mu\varphi$, where $\mu\neq0$ and $\varphi\neq0$.
+    $\varphi\neq0$.
     Then $K_{D-1}(A,\varphi)=\C^D$.
 \end{lemma}
 

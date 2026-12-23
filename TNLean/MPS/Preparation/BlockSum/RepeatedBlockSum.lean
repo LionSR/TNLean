@@ -70,8 +70,8 @@ and without which the block form fails. Documented in
 Malz, Styliaris, Wei, and Cirac (arXiv:2307.01696, Supplemental Material, Lemma 1') measure the
 error of an approximating state `φ~_N` by `ε = 1 - |⟨φ~_N|φ_N⟩|`. This file defines the overlap
 `⟨φ~_N|φ_N⟩` for the corrected approximating state `V^{⊗M} ∑ⱼ αⱼ L_j^{⊗M} |Ω_j⟩` of
-`TNLean.MPS.Preparation.RepeatedBlockSum` (`copyApproxOverlap`) and writes it as the unnormalized
-overlap divided by the two norms (`copyApproxOverlap_eq`). The error bounds are
+this file (`copyApproxOverlap`) and writes it as the
+unnormalized overlap divided by the two norms (`copyApproxOverlap_eq`). The error bounds are
 `MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum` in
 `TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights` and its second-order refinement
 in `TNLean.MPS.Preparation.BlockSum.RepeatedSecondOrderBlockError`.

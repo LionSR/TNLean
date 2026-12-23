@@ -77,12 +77,6 @@ theorem torusTranslatedFluxAssignment_eq_treeCycleAssignment
   funext e
   simp [translatedTwoPlaquetteCycleBond_eq_up, torusTranslatedFluxAssignment]
 
-omit [Fact (3 < width)] [Fact (2 < height)] in
-private theorem up_lt_iff (x : ZMod width) (y : ZMod height) :
-    ((x,y) : X) < (x,y+1) ↔ y.val < (y+1).val := by
-  change toLex (x.val,y.val) < toLex (x.val,(y+1).val) ↔ _
-  simp [Prod.Lex.toLex_lt_toLex]
-
 /-- The literal assignment has directed upward transports `g` and either `g`
 or the identity, including the vertical seam.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
@@ -104,15 +98,6 @@ theorem torusTranslatedFluxAssignment_up_transport (v : X) (extend : Bool) (g : 
   simp only [regularDirectedTransport, up_lt_iff, torusTranslatedFluxAssignment,
     hne, false_or, and_true, translatedFluxInsertionElement]
   by_cases h : v.2.val < (v.2+1).val <;> cases extend <;> simp [h]
-
-private theorem horizontal_ne_vertical (x a : ZMod width) (y b : ZMod height) :
-    ManyBody.Edge.ofAdj (torusGraph_adj_right x y) ≠
-        ManyBody.Edge.ofAdj (torusGraph_adj_up a b) := by
-  apply ManyBody.Edge.ofAdj_ne_of_endpoint_coordinates (torusGraph_adj_right x y)
-    (torusGraph_adj_up a b) Prod.fst rfl
-  by_cases hx : x = a
-  · exact Or.inr (by rw [← hx]; simp)
-  · exact Or.inl hx
 
 /-- The actual counterclockwise plaquette holonomies move from `(g⁻¹, 1)` to
 `(1, g⁻¹)` at every starting position, including both seams.

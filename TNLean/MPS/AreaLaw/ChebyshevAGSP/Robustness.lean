@@ -12,11 +12,12 @@ import QICLean.Spectral.Projection.ExponentialDrop
 /-!
 # Robustness of the ground vector and gap under two-sided truncation
 
-AKLV, arXiv:1301.1162v1, Theorem 6.1, for the normalized chain of
-Section 6.1. The explicit cutoff `32768 (e+g)/g²` yields a gap of at
-least `g/2` and a phase-aligned squared distance at most `exp(-t/16)`.
-The boundary, tail, mass and residual estimates are all derived from
-the original chain terms and its three positive disconnected blocks.
+The step of AKLV, arXiv:1301.1162v1, Theorem 6.1, that turns an energy bound
+`e+g/2` on the orthogonal complement of the clipped ground vector into a gap of at
+least `g/2` and a phase-aligned squared distance at most `exp(-t/16)`, for the
+normalized chain of Section 6.1. The boundary, tail, mass and residual estimates
+are all derived from the original chain terms and its three positive disconnected
+blocks.
 
 It also contains the following results.
 
@@ -239,61 +240,6 @@ theorem robust_ground_of_clipped_ground_gap {L q : ℕ}
   exact hθ.trans ((mul_le_mul_of_nonneg_left
     (pow_le_pow_left₀ (by positivity) hsmall 2) (by norm_num : (0 : ℝ) ≤ 2)).trans
       (phase_budget_le_exp g t hg hg1 htg))
-
-/-- **AKLV robustness for a normalized chain with its disconnected
-regional blocks.** The local positive contractions imply both the
-constant-fraction gap and exponentially small phase-aligned ground-vector
-squared distance for the actual separate exterior clipping.
-AKLV, arXiv:1301.1162v1, Theorem 6.1 and Sections 6.1, 6.3.
-The block commutations and decomposition are the algebraic data coming
-from their disjoint supports; no tail, residual or new gap is assumed. -/
-theorem exists_robust_ground_twoSidedEnergyTruncation {L q : ℕ}
-    (I : Finset (Fin (L - 1)))
-    (Φ : ManyBody.BondInteraction L q)
-    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-    (a b : Fin (L - 1)) (z e g t : ℝ)
-    (X N Y : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hX : X.PosSemidef) (hN : N.PosSemidef) (hY : Y.PosSemidef)
-    (hXN : Commute X N) (hXY : Commute X Y) (hNY : Commute N Y)
-    (hB : X + N + Y = Φ.partialHamiltonian I - (z : ℂ) • 1)
-    (Ω : EuclideanSpace ℂ (Fin L → Fin q)) (hΩ : ‖Ω‖ = 1)
-    (he0 : 0 ≤ e) (he6 : e ≤ 6) (hg : 0 < g) (hg1 : g ≤ 1)
-    (ht : 32768 * (e + g) / g ^ 2 ≤ t)
-    (heig : Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-      (X + N + Y + (Φ.term a + Φ.term b)) Ω = (e : ℂ) • Ω)
-    (hgap : ∀ v : EuclideanSpace ℂ (Fin L → Fin q),
-      g * (‖v‖ ^ 2 - ‖⟪Ω, v⟫_ℂ‖ ^ 2) ≤
-        (⟪v, Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-          (X + N + Y + (Φ.term a + Φ.term b)) v⟫_ℂ).re - e * ‖v‖ ^ 2) :
-    let ι := Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-    let K := Matrix.twoSidedEnergyTruncation X (N + (Φ.term a + Φ.term b)) Y t
-    ∃ (e' : ℝ) (φ : EuclideanSpace ℂ (Fin L → Fin q)),
-      ‖φ‖ = 1 ∧ ι K φ = (e' : ℂ) • φ ∧ 0 ≤ e' ∧ e' ≤ e ∧
-      (∀ v : EuclideanSpace ℂ (Fin L → Fin q),
-        (g / 2) * (‖v‖ ^ 2 - ‖⟪φ, v⟫_ℂ‖ ^ 2) ≤
-          (⟪v, ι K v⟫_ℂ).re - e' * ‖v‖ ^ 2) ∧
-      ∃ θ : ℝ, ‖Ω - Complex.exp (θ * Complex.I) • φ‖ ^ 2 ≤ Real.exp (-t / 16) := by
-  intro ι K
-  let A := Φ.term a + Φ.term b
-  have hA : A.PosSemidef := Matrix.nonneg_iff_posSemidef.mp (add_nonneg (h0 a) (h0 b))
-  have hAcap : A ≤ (2 : ℂ) • 1 := by
-    simpa only [two_smul] using add_le_add (h1 a) (h1 b)
-  have hcut : 32768 * (e + g) ≤ t * g ^ 2 :=
-    (div_le_iff₀ (sq_pos_of_pos hg)).mp ht
-  have ht0 : 0 < t := by nlinarith [sq_pos_of_pos hg]
-  have hcut' : 1024 * (e + g) ≤ t * g ^ 2 := by nlinarith
-  have hH : X + (N + A) + Y = X + N + Y + A := by abel
-  obtain ⟨e', φ, hφ, hφeig, he'0, he'e, hstrong, horth⟩ :=
-    Matrix.exists_ground_gap_twoSidedEnergyTruncation X N Y A hX hN hY hA hXN hXY hNY hAcap
-      Ω hΩ e g t he0 he6 hg hg1 ht0 hcut' (by simpa only [hH] using heig)
-      (by simpa only [hH] using hgap)
-  have htg : 32768 ≤ t * g := by
-    have h : (32768 : ℝ) * g ≤ (t * g) * g := by nlinarith
-    exact le_of_mul_le_mul_right h hg
-  obtain ⟨hweak, θ, hθ⟩ := robust_ground_of_clipped_ground_gap I Φ h0 h1 a b z e g t
-    X N Y hX hN hY hXN hXY hNY hB Ω hΩ he0 he6 hg hg1 htg heig e' φ hφ hφeig he'e
-    hstrong horth
-  exact ⟨e', φ, hφ, hφeig, he'0, he'e, hweak, θ, hθ⟩
 
 end TNLean.MPS.AreaLaw.AKLV
 

@@ -50,8 +50,6 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
 variable {d : ℕ}
 
-set_option maxHeartbeats 800000 in
--- The dependent boundary equivalences require additional reduction steps.
 omit [DecidableEq G] in
 /-- A gauge removing every internal inserted bond preserves the original
 regional ground space; crossing insertions are absorbed by a bijective

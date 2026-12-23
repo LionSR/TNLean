@@ -9,8 +9,8 @@ import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.ThreeRegionMerge
 # The inserted-coefficient descent for the normal PEPS theorem
 
 The fiber-collapse `TNLean.PEPS.stateCoeff_coarseTensor_collapse` of
-`TNLean.PEPS.RegionBlock.CoarseThreeSite5` glues the coarse three-site closed state to
-the original closed state: the coarse state coefficient is a constant times the
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.ThreeRegionMerge` glues the coarse three-site
+closed state to the original closed state: the coarse state coefficient is a constant times the
 original state coefficient of the assembled physical configuration. This file mirrors
 that collapse with a matrix inserted on the coarse `r-b` super-bond, descending the
 coarse edge-inserted coefficient to the original region-inserted coefficient of the
@@ -63,9 +63,9 @@ the inserted matrix to couple. -/
 def CrossTripleAgreesAwayRB (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (ζr ζb ζc : VirtualConfig A) : Prop :=
   crossingLabel (G := G) A F.frame.red F.frame.complement ζr =
-      (fun g => ζc g.1 : CrossingConfig (G := G) A F.frame.red F.frame.complement) ∧
+      (fun g => ζc g.val : CrossingConfig (G := G) A F.frame.red F.frame.complement) ∧
     crossingLabel (G := G) A F.frame.blue F.frame.complement ζb =
-      (fun g => ζc g.1 : CrossingConfig (G := G) A F.frame.blue F.frame.complement)
+      (fun g => ζc g.val : CrossingConfig (G := G) A F.frame.blue F.frame.complement)
 
 instance (F : CoherentCoarseBlockingFrame (G := G) (d := d) A) (ζr ζb ζc : VirtualConfig A) :
     Decidable (CrossTripleAgreesAwayRB F ζr ζb ζc) := by
@@ -84,13 +84,13 @@ boundary edges of the red region that cross to the blue region. -/
 noncomputable def redBoundaryRBCrossing (A : Tensor G d) (red blue : Finset V)
     (μ : RegionBoundaryConfig (G := G) A red) :
     CrossingConfig (G := G) A red blue :=
-  fun g => μ ⟨g.1, g.2.1⟩
+  fun g => μ ⟨g.val, g.property.1⟩
 
 omit [Fintype V] in
 @[simp] theorem redBoundaryRBCrossing_apply (A : Tensor G d) (red blue : Finset V)
     (μ : RegionBoundaryConfig (G := G) A red)
     (g : {g : Edge G // IsCrossingEdge (G := G) A red blue g}) :
-    redBoundaryRBCrossing (G := G) A red blue μ g = μ ⟨g.1, g.2.1⟩ := rfl
+    redBoundaryRBCrossing (G := G) A red blue μ g = μ ⟨g.val, g.property.1⟩ := rfl
 
 /-! ### The whole-bundle red inserted coefficient
 
@@ -110,7 +110,7 @@ carry the same value on every red boundary edge not crossing to the blue region.
 def SameAwayFromRBBundle (A : Tensor G d) (red blue : Finset V)
     (μ ν : RegionBoundaryConfig (G := G) A red) : Prop :=
   ∀ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) red f},
-    ¬ IsCrossingEdge (G := G) A red blue f.1 → μ f = ν f
+    ¬ IsCrossingEdge (G := G) A red blue f.val → μ f = ν f
 
 instance (A : Tensor G d) (red blue : Finset V)
     (μ ν : RegionBoundaryConfig (G := G) A red) :

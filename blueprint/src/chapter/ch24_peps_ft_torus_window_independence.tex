@@ -1,4 +1,4 @@
-\paragraph{Window-independence of the bond insertion.}
+\paragraph{The bond-inserted state as an edge insertion.}
 
 \begin{lemma}[Restriction and combination of a physical configuration]
     \label{lem:peps_assembleRegionSigma_restrict}
@@ -54,36 +54,3 @@
     configuration with $\omega$.
 \end{proof}
 
-\begin{lemma}[Window-independence of a bond insertion]
-    \label{thm:peps_bondInserted_windowIndependent}
-    \lean{TNLean.PEPS.bondInserted_windowIndependent}
-    \leanok
-    \uses{thm:peps_deformedRegionStateAssembled_bondInserted_eq_smul_edgeInsertedCoeff}
-    Let $R_1$ and $R_2$ be two regions for which the same edge $e$ is a
-    boundary edge. Let $M_1,M_2\in\MN{D_B(e)}$, and suppose that the two
-    oriented insertions agree,
-    $\mathcal O_{R_1,e}(M_1)=\mathcal O_{R_2,e}(M_2)$.
-    Then for every physical configuration $\omega$ on the full vertex set,
-    \begin{align}
-        p_B(R_2)
-        \Psi^{\mathrm{as}}_{B,R_1,I_{B,R_1,e,M_1}}(\omega)
-         & =p_B(R_1)
-        \Psi^{\mathrm{as}}_{B,R_2,I_{B,R_2,e,M_2}}(\omega).
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    Applying
-    Lemma~\ref{thm:peps_deformedRegionStateAssembled_bondInserted_eq_smul_edgeInsertedCoeff}
-    to each of the two regions gives, for $i=1,2$,
-    \begin{align}
-        \Psi^{\mathrm{as}}_{B,R_i,I_{B,R_i,e,M_i}}(\omega)
-         & =p_B(R_i)
-        E_B(e,\omega,\mathcal O_{R_i,e}(M_i)).
-        \notag
-    \end{align}
-    The oriented insertions are equal by hypothesis, so both sides of the
-    claimed identity are
-    $p_B(R_1)p_B(R_2)\,E_B(e,\omega,\mathcal O_{R_1,e}(M_1))$.
-\end{proof}

@@ -96,7 +96,7 @@ abbrev BlockIndex (S : Finset ι) (z : ℕ) : Type _ := {s // s ∈ S} ⊕ Fin z
 definition is reducible so that the diagonal block of a target slot has the bond dimension of
 that slot on the nose. -/
 abbrev slotSize (D : ι → ℕ) {S : Finset ι} {z : ℕ} (b : BlockIndex S z) : ℕ :=
-  Sum.rec (motive := fun _ => ℕ) (fun s => D s.1) (fun _ => 1) b
+  Sum.rec (motive := fun _ => ℕ) (fun s => D s.val) (fun _ => 1) b
 
 /-- The graded coordinate space of a multi-block compression. -/
 abbrev BlockSpace (D : ι → ℕ) (S : Finset ι) (z : ℕ) : Type _ :=
@@ -143,15 +143,18 @@ noncomputable def gaugeMatrixInv : Matrix (Fin DB) (BlockSpace D S z) ℂ :=
 theorem conjMatrix_eq_gaugeMatrix_mul (A : Matrix (Fin DB) (Fin DB) ℂ) :
     conjMatrix g A = gaugeMatrix g * A * gaugeMatrixInv g := by
   rw [conjMatrix_apply, LinearEquiv.conj_apply, LinearMap.toMatrix'_comp,
-    LinearMap.toMatrix'_comp, LinearMap.toMatrix'_toLin', gaugeMatrix, gaugeMatrixInv]
+    LinearMap.toMatrix'_comp, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, gaugeMatrix,
+    gaugeMatrixInv]
 
 theorem conjMatrix_mul (A A' : Matrix (Fin DB) (Fin DB) ℂ) :
     conjMatrix g (A * A') = conjMatrix g A * conjMatrix g A' := by
-  rw [conjMatrix_apply, conjMatrix_apply, conjMatrix_apply, Matrix.toLin'_mul,
-    LinearEquiv.conj_comp, LinearMap.toMatrix'_comp]
+  rw [conjMatrix_apply, conjMatrix_apply, conjMatrix_apply, Matrix.toLin'_apply',
+    Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearEquiv.conj_comp,
+      LinearMap.toMatrix'_comp]
 
 @[simp] theorem conjMatrix_one : conjMatrix g 1 = 1 := by
-  rw [conjMatrix_apply, Matrix.toLin'_one, LinearEquiv.conj_id, LinearMap.toMatrix'_id]
+  rw [conjMatrix_apply, Matrix.toLin'_apply', Matrix.mulVecLin_one, LinearEquiv.conj_id,
+    LinearMap.toMatrix'_id]
 
 @[simp] theorem conjMatrix_zero : conjMatrix g (0 : Matrix (Fin DB) (Fin DB) ℂ) = 0 :=
   map_zero (conjMatrixEquiv g)
@@ -192,7 +195,7 @@ structure MultiBlockCompression {α : Type*} (B : MPTensor α (Fin DB)) (S : Fin
   triangular : ∀ i, (conjMatrix gauge (B i)).BlockTriangular fun x => ord x.1
   /-- the diagonal block of a target slot is the corresponding block, clause (ii) -/
   matched : ∀ (i : α) (s : {s // s ∈ S}),
-    (conjMatrix gauge (B i)).blockDiag' (Sum.inl s) = C s.1 i
+    (conjMatrix gauge (B i)).blockDiag' (Sum.inl s) = C s.val i
   /-- the diagonal block of a zero slot vanishes, clause (iii) -/
   unmatched : ∀ (i : α) (t : Fin z), (conjMatrix gauge (B i)).blockDiag' (Sum.inr t) = 0
 
@@ -209,11 +212,11 @@ theorem dim_eq : DB = ∑ s ∈ S, D s + P.z := by
   simpa [Finset.sum_attach S D] using h
 
 /-- The compression out of the bond space of `B` onto the slot `s` (the note's `W_s`). -/
-noncomputable def left (s : {s // s ∈ S}) : Matrix (Fin (D s.1)) (Fin DB) ℂ :=
+noncomputable def left (s : {s // s ∈ S}) : Matrix (Fin (D s.val)) (Fin DB) ℂ :=
   Matrix.blockProj (slotSize D) (Sum.inl s) * gaugeMatrix P.gauge
 
 /-- The compression into the bond space of `B` from the slot `s` (the note's `V_s`). -/
-noncomputable def right (s : {s // s ∈ S}) : Matrix (Fin DB) (Fin (D s.1)) ℂ :=
+noncomputable def right (s : {s // s ∈ S}) : Matrix (Fin DB) (Fin (D s.val)) ℂ :=
   gaugeMatrixInv P.gauge * Matrix.blockEmbed (slotSize D) (Sum.inl s)
 
 /-- Sandwiching a bond-space operator between two compressions reads off the corresponding
@@ -239,25 +242,25 @@ theorem left_mul_right_of_ne {s t : {s // s ∈ S}} (h : s ≠ t) : P.left s * P
 /-- **The compression identity** (P5 note, `eq:p5-main-compression`). Compressing a word of `B`
 to the slot `s` gives the corresponding word of `C s`. -/
 theorem left_mul_evalWord_mul_right (s : {s // s ∈ S}) (w : List α) :
-    P.left s * Kraus.evalWord B w * P.right s = Kraus.evalWord (C s.1) w := by
+    P.left s * Kraus.evalWord B w * P.right s = Kraus.evalWord (C s.val) w := by
   rw [P.left_mul_mul_right, Matrix.blockProj_mul_mul_blockEmbed, ← evalWord_conjMatrix,
     Matrix.blockDiag'_evalWord P.ord.injective P.triangular]
   simp [P.matched]
 
 /-- Each slot of a multi-block compression is a rectangular reduction of `B`. -/
 theorem isReduction (s : {s // s ∈ S}) :
-    MPTensor.IsReduction B (C s.1) (P.left s) (P.right s) :=
+    MPTensor.IsReduction B (C s.val) (P.left s) (P.right s) :=
   ⟨P.left_mul_right_self s, P.left_mul_evalWord_mul_right s⟩
 
 /-- **The remainder** `R^i = B^i - ∑_s V_s C_s^i W_s` (P5 note,
 `eq:p5-main-reconstruction`). -/
 noncomputable def remainder : MPTensor α (Fin DB) :=
-  fun i => B i - ∑ s : {s // s ∈ S}, P.right s * C s.1 i * P.left s
+  fun i => B i - ∑ s : {s // s ∈ S}, P.right s * C s.val i * P.left s
 
 /-- Conjugating a slot-supported operator back to the block coordinates places it in the
 diagonal block of that slot. -/
 theorem conjMatrix_right_mul_mul_left (s : {s // s ∈ S})
-    (X : Matrix (Fin (D s.1)) (Fin (D s.1)) ℂ) :
+    (X : Matrix (Fin (D s.val)) (Fin (D s.val)) ℂ) :
     conjMatrix P.gauge (P.right s * X * P.left s) =
       Matrix.blockEmbed (slotSize D) (Sum.inl s) * X *
         Matrix.blockProj (slotSize D) (Sum.inl s) := by
@@ -271,7 +274,7 @@ theorem conjMatrix_remainder (i : α) :
     conjMatrix P.gauge (P.remainder i) =
       conjMatrix P.gauge (B i) -
         Matrix.blockDiagonal' (conjMatrix P.gauge (B i)).blockDiag' := by
-  have hsum : ∑ s : {s // s ∈ S}, conjMatrix P.gauge (P.right s * C s.1 i * P.left s) =
+  have hsum : ∑ s : {s // s ∈ S}, conjMatrix P.gauge (P.right s * C s.val i * P.left s) =
       Matrix.blockDiagonal' (conjMatrix P.gauge (B i)).blockDiag' := by
     rw [← Matrix.sum_blockEmbed_mul_mul_blockProj, Fintype.sum_sum_type]
     have h2 : ∑ t : Fin P.z, Matrix.blockEmbed (slotSize D) (Sum.inr t) *
@@ -342,7 +345,7 @@ theorem toMatrix'_conj_funCongrLeft {α γ : Type*} [Fintype α] [DecidableEq α
 def blockOf (D : ι → ℕ) {S : Finset ι} {z : ℕ} (C : ∀ s, MPSTensor d (D s)) (i : Fin d) :
     ∀ b : BlockIndex S z, Matrix (Fin (slotSize D b)) (Fin (slotSize D b)) ℂ :=
   Sum.rec (motive := fun b => Matrix (Fin (slotSize D b)) (Fin (slotSize D b)) ℂ)
-    (fun s => C s.1 i) fun _ => 0
+    (fun s => C s.val i) fun _ => 0
 
 section FlagCoordinates
 
@@ -388,21 +391,21 @@ theorem FlagData.exists_blockCoordinates_of_equiv (F : FlagData M S C) (k : Fin 
   classical
   rcases hk : F.label k with s | t
   · obtain ⟨ε⟩ := F.matched k s hk
-    set δ : Q ≃ₗ[WordAlgebra (Fin d)] (C s.1).WordModule := γ ≪≫ₗ ε with hδ
-    refine ⟨(δ.restrictScalars ℂ) ≪≫ₗ (C s.1).wordRep.asModuleEquiv, fun i => ?_⟩
-    have hstep : ∀ x : Q, (C s.1).wordRep.asModuleEquiv (δ ((ofWord [i] : WordAlgebra (Fin d))
+    set δ : Q ≃ₗ[WordAlgebra (Fin d)] (C s.val).WordModule := γ ≪≫ₗ ε with hδ
+    refine ⟨(δ.restrictScalars ℂ) ≪≫ₗ (C s.val).wordRep.asModuleEquiv, fun i => ?_⟩
+    have hstep : ∀ x : Q, (C s.val).wordRep.asModuleEquiv (δ ((ofWord [i] : WordAlgebra (Fin d))
         • x)) =
-        C s.1 i *ᵥ (C s.1).wordRep.asModuleEquiv (δ x) := by
+        C s.val i *ᵥ (C s.val).wordRep.asModuleEquiv (δ x) := by
       intro x
       rw [map_smul, MPSTensor.asModuleEquiv_ofWord_smul]
       simp [Kraus.evalWord]
-    have hmap : ((δ.restrictScalars ℂ) ≪≫ₗ (C s.1).wordRep.asModuleEquiv).conj
-        (Algebra.lsmul ℂ ℂ Q (ofWord [i])) = Matrix.toLin' (C s.1 i) := by
+    have hmap : ((δ.restrictScalars ℂ) ≪≫ₗ (C s.val).wordRep.asModuleEquiv).conj
+        (Algebra.lsmul ℂ ℂ Q (ofWord [i])) = Matrix.toLin' (C s.val i) := by
       refine LinearMap.ext fun y => ?_
-      rw [LinearEquiv.conj_apply_apply, Matrix.toLin'_apply]
-      exact (hstep _).trans (congrArg (fun z => C s.1 i *ᵥ z)
-        (((δ.restrictScalars ℂ) ≪≫ₗ (C s.1).wordRep.asModuleEquiv).apply_symm_apply y))
-    rw [hmap, LinearMap.toMatrix'_toLin']
+      rw [LinearEquiv.conj_apply_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+      exact (hstep _).trans (congrArg (fun z => C s.val i *ᵥ z)
+        (((δ.restrictScalars ℂ) ≪≫ₗ (C s.val).wordRep.asModuleEquiv).apply_symm_apply y))
+    rw [hmap, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
     rfl
   · have hdim : Module.finrank ℂ Q =
         Module.finrank ℂ (Fin (slotSize D (Sum.inr t : BlockIndex S F.z)) → ℂ) := by
@@ -440,24 +443,25 @@ theorem FlagData.exists_blockCoordinates (F : FlagData M S C) (k : Fin F.r) :
     rfl
   rcases hk : F.label k with s | t
   · obtain ⟨ε⟩ := F.matched k s hk
-    refine ⟨β.trans ((ε.restrictScalars ℂ).trans (C s.1).wordRep.asModuleEquiv), fun i => ?_⟩
+    refine ⟨β.trans ((ε.restrictScalars ℂ).trans (C s.val).wordRep.asModuleEquiv), fun i => ?_⟩
     have hcomm : ∀ x : Submodule.subquot (F.cflag k.castSucc) (F.cflag k.succ),
-        (C s.1).wordRep.asModuleEquiv (ε (β (Submodule.subquotMap (F.cflag k.castSucc)
+        (C s.val).wordRep.asModuleEquiv (ε (β (Submodule.subquotMap (F.cflag k.castSucc)
             (F.cflag k.succ) (Algebra.lsmul ℂ ℂ M (ofWord [i])) (F.lsmul_mem_cflag i k.castSucc)
             (F.lsmul_mem_cflag i k.succ) x))) =
-          Matrix.toLin' (C s.1 i) ((C s.1).wordRep.asModuleEquiv (ε (β x))) := by
+          Matrix.toLin' (C s.val i) ((C s.val).wordRep.asModuleEquiv (ε (β x))) := by
       intro x
-      rw [hβ i x, map_smul, MPSTensor.asModuleEquiv_ofWord_smul, Matrix.toLin'_apply]
+      rw [hβ i x, map_smul, MPSTensor.asModuleEquiv_ofWord_smul, Matrix.toLin'_apply',
+        Matrix.mulVecLin_apply]
       simp [Kraus.evalWord]
-    have hmap : (β.trans ((ε.restrictScalars ℂ).trans (C s.1).wordRep.asModuleEquiv)).conj
+    have hmap : (β.trans ((ε.restrictScalars ℂ).trans (C s.val).wordRep.asModuleEquiv)).conj
         (Submodule.subquotMap (F.cflag k.castSucc) (F.cflag k.succ)
           (Algebra.lsmul ℂ ℂ M (ofWord [i])) (F.lsmul_mem_cflag i k.castSucc)
-          (F.lsmul_mem_cflag i k.succ)) = Matrix.toLin' (C s.1 i) := by
+          (F.lsmul_mem_cflag i k.succ)) = Matrix.toLin' (C s.val i) := by
       refine LinearMap.ext fun y => ?_
       rw [LinearEquiv.conj_apply_apply]
       simpa using hcomm ((β.trans ((ε.restrictScalars ℂ).trans
-        (C s.1).wordRep.asModuleEquiv)).symm y)
-    rw [hmap, LinearMap.toMatrix'_toLin']
+        (C s.val).wordRep.asModuleEquiv)).symm y)
+    rw [hmap, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
     rfl
   · have hdim : Module.finrank ℂ (Submodule.subquot (F.cflag k.castSucc) (F.cflag k.succ)) =
         Module.finrank ℂ (Fin (slotSize D (Sum.inr t : BlockIndex S F.z)) → ℂ) := by
@@ -751,9 +755,10 @@ theorem MultiBlockCompression.left_mul_evalWord_mul_right_smul {α : Type*} {B :
     {S : Finset ι} {μ : ι → ℂ} {A : ∀ s, MPTensor α (Fin (D s))}
     (P : MultiBlockCompression B S fun s => μ s • A s) (s : {s // s ∈ S})
     (w : List α) :
-    P.left s * Kraus.evalWord B w * P.right s = μ s.1 ^ w.length • Kraus.evalWord (A s.1) w := by
+    P.left s * Kraus.evalWord B w * P.right s = μ s.val ^ w.length • Kraus.evalWord (A s.val) w :=
+      by
   rw [P.left_mul_evalWord_mul_right s]
-  exact Kraus.evalWord_smul (μ s.1) (A s.1) w
+  exact Kraus.evalWord_smul (μ s.val) (A s.val) w
 
 /-- **Weighted canonical-form compression** (P5 note, Theorem 7.8,
 `cor:p5-weighted-compression`). Let `A s`, `s ∈ S`, be normal tensors of positive bond

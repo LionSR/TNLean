@@ -37,7 +37,7 @@ theorem mixedEndpointRowSector_isSymmetricProjection (site : Fin 2) :
     (mixedEndpointRowSector D₀ D₁ site).IsSymmetricProjection := by
   refine ⟨?_, mixedEndpointRowSector_isSymmetric site⟩
   ext v σ
-  simp only [Module.End.mul_apply, mixedEndpointRowSector_apply]
+  simp only [mul_apply_eq_comp, mixedEndpointRowSector_apply]
   unfold bondInterpolationWeight
   split <;> simp
 
@@ -47,7 +47,7 @@ theorem mixedEndpointColumnSector_isSymmetricProjection (site : Fin 2) :
     (mixedEndpointColumnSector D₀ D₁ site).IsSymmetricProjection := by
   refine ⟨?_, mixedEndpointColumnSector_isSymmetric site⟩
   ext v σ
-  simp only [Module.End.mul_apply, mixedEndpointColumnSector_apply]
+  simp only [mul_apply_eq_comp, mixedEndpointColumnSector_apply]
   unfold bondInterpolationWeight
   split <;> simp
 
@@ -57,7 +57,7 @@ theorem mixedEndpointRowSector_commute_columnSector (i j : Fin 2) :
     Commute (mixedEndpointRowSector D₀ D₁ i) (mixedEndpointColumnSector D₀ D₁ j) := by
   apply (commute_iff_eq _ _).mpr
   ext v σ
-  simp only [Module.End.mul_apply, mixedEndpointRowSector_apply,
+  simp only [mul_apply_eq_comp, mixedEndpointRowSector_apply,
     mixedEndpointColumnSector_apply]
   exact mul_left_comm _ _ _
 

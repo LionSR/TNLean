@@ -66,7 +66,7 @@ theorem reindex_placeAlong_placedConfigEquiv {d a n : ℕ}
     constructor
     · intro h
       funext s
-      exact h s.val (fun i hi ↦ s.2 ⟨i, hi⟩)
+      exact h s.val (fun i hi ↦ s.property ⟨i, hi⟩)
     · intro h s hs
       exact congrFun h ⟨s, by rintro ⟨i, hi⟩; exact hs i hi⟩
   simp only [hAg]

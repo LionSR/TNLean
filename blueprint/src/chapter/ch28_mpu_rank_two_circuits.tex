@@ -218,82 +218,10 @@ removes the spectral conditioning hypothesis at every fixed bond bound.
 
 \section{Limits of recursion inside the original Schmidt spaces}
 
-In \cite{MPUSchmidtObstructions2026}, the following finite-dimensional
-examples constrain a possible recursive
-proof, rather than providing a circuit complexity lower bound.
-
-\begin{lemma}[A spin-one reflection]
-    \label{thm:mpu_spin_one_reflection}
-    \lean{MPUSchmidtObstruction.coupling_conjTranspose, MPUSchmidtObstruction.spinOne, MPUSchmidtObstruction.coupling, MPUSchmidtObstruction.reflection, MPUSchmidtObstruction.paddedSpinOne, MPUSchmidtObstruction.qubitReflection, MPUSchmidtObstruction.coupling_sq, MPUSchmidtObstruction.reflection_mem_unitaryGroup, MPUSchmidtObstruction.qubitReflection_mem_unitaryGroup}
-    \leanok
-    Let $(J_a)_{a=1}^3$ be the Cartesian spin-one matrices,
-    $(\sigma_a)_{a=1}^3$ the Pauli matrices, and
-    $H=\sum_aJ_a\otimes\sigma_a$. Then
-    $H=H^\dagger$ and $H^2=2I-H$.
-    Consequently $U=(I+2H)/3$ is unitary.
-    Adjoining the identity on a two-dimensional sector gives
-    the three-qubit unitary $\widehat U=U\oplus I_2$.
-\end{lemma}
-\begin{proof}\leanok
-    Direct multiplication gives the two identities for $H$.
-    Substitution yields $U^\dagger U=U^2=I$.
-    The direct-sum extension is unitary on both orthogonal sectors.
-\end{proof}
-
-\begin{lemma}[Scalar-plus-skew-symmetric unitary matrices]
-    \label{thm:mpu_spin_one_unitary_space}
-    \lean{MPUSchmidtObstruction.eq_zero_of_scalarSkew_mem_unitaryGroup, MPUSchmidtObstruction.scalarSkew, MPUSchmidtObstruction.scalarSkewLinearMap, MPUSchmidtObstruction.leftOperatorSpace, MPUSchmidtObstruction.scalarSkew_mulVec, MPUSchmidtObstruction.eq_smul_one_of_mem_leftOperatorSpace_of_unitary, MPUSchmidtObstruction.spinOne_zero_mem_leftOperatorSpace, MPUSchmidtObstruction.leftOperatorSpace_not_spanned_by_unitaries}
-    \leanok
-    Put $W=\{aI_3+K:a\in\mathbb C,\ K^T=-K\}$.
-    Every unitary matrix in $W$ is scalar, and $W$ is not spanned
-    by its unitary matrices.
-\end{lemma}
-\begin{proof}\leanok
-    A skew-symmetric matrix of odd size has a nonzero kernel vector.
-    Norm preservation on that vector forces $|a|=1$.
-    Taking the trace of $(aI+K)^\dagger(aI+K)=I$ gives
-    $3=3|a|^2+\operatorname{tr}(K^\dagger K)$, hence $K=0$.
-    The nonzero spin matrix $J_1$ belongs to $W$ and is not scalar.
-\end{proof}
-
-\begin{lemma}[An operator space with no unitary matrix]
-    \label{thm:mpu_qubit_unitary_space_obstruction}
-    \lean{MPUSchmidtObstruction.paddedScalarSkew_not_mem_unitaryGroup, MPUSchmidtObstruction.paddedScalarSkew, MPUSchmidtObstruction.paddedScalarSkewLinearMap, MPUSchmidtObstruction.qubitLeftOperatorSpace, MPUSchmidtObstruction.not_mem_unitaryGroup_of_mem_qubitLeftOperatorSpace}
-    \leanok
-    Put $D=\operatorname{diag}(1/3,1/3,1/3,1)$ and
-    $\widehat W=\{aD+(K\oplus0):a\in\mathbb C,\ K^T=-K\}$.
-    No matrix in $\widehat W$ is unitary.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:mpu_spin_one_unitary_space}
-    The last coordinate forces $|a|=1$.
-    The first three coordinates would give the unitary matrix
-    $aI_3/3+K$. The preceding theorem forces $K=0$, so its diagonal
-    forces $|a|=3$, a contradiction.
-\end{proof}
-
-\begin{lemma}[A Schmidt-space obstruction at rank four]
-    \label{thm:mpu_spin_one_schmidt_obstruction}
-    \lean{MPUSchmidtObstruction.reflection_schmidt_rank_and_leftSpace,
-        MPUSchmidtObstruction.qubitReflection_schmidt_rank_and_leftSpace}
-    \leanok
-    The spin-one reflection has operator Schmidt rank four and left
-    Schmidt space $W$. Its three-qubit extension has the same rank
-    and left Schmidt space $\widehat W$.
-    Thus an original Schmidt space of a unitary can fail to have
-    even one unitary element.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:mpu_spin_one_reflection,thm:mpu_qubit_unitary_space_obstruction}
-    The four left factors $I,J_1,J_2,J_3$ are linearly independent,
-    as are the four right factors $I,\sigma_1,\sigma_2,\sigma_3$.
-    In the extension, replace the left identity coefficient by $D$
-    and the spin matrices by $J_a\oplus0$.
-    Both factor families remain independent. Thus the rank is four
-    in each case. The left block spans are contained in the indicated
-    four-dimensional spaces, so equality of dimensions identifies them.
-\end{proof}
+The recursion for two Schmidt sectors uses unitaries in the original Schmidt
+spaces. The following example of \cite{MPUSchmidtObstructions2026} shows that
+at rank three such a space need not contain a unitary. It constrains a
+recursive proof and is not a lower bound on circuit complexity.
 
 \begin{lemma}[The rational controlled Pauli operator]
     \label{thm:mpu_pauli_control_unitary}
@@ -914,7 +842,7 @@ proof, rather than providing a circuit complexity lower bound.
 
 \begin{lemma}[Complex phase by component ratios]
     \label{lem:mpu_computed_target_phase_components}
-    \lean{MPUCircuit.norm_le_sqrt_two_mul_max_components,MPUCircuit.norm_mul_phaseOfAngle_componentPhaseAngle,MPUCircuit.phaseOfAngle_componentPhaseAngle_eq_phaseOfAngle_arg}
+    \lean{MPUCircuit.norm_mul_phaseOfAngle_componentPhaseAngle,MPUCircuit.phaseOfAngle_componentPhaseAngle_eq_phaseOfAngle_arg}
     \leanok
     Let $z\ne0$ have component magnitudes $x=|\Re z|$ and $y=|\Im z|$.
     Its larger component has magnitude at least $|z|/\sqrt{2}$.

@@ -18,7 +18,7 @@ point, the off-diagonal content of the isometry condition
     = \delta_{j,j'}\delta_{\alpha,\alpha'}\delta_{\beta,\beta'} .
 \]
 The diagonal `j = j'` case is `IsIsometryCanonicalForm`
-(`TNLean/MPS/RFP/StructuralFull.lean`).
+(`TNLean/MPS/CanonicalForm/RenormalizationFixedPoint/StructuralFull.lean`).
 
 ## Main results
 
@@ -204,20 +204,6 @@ theorem blockTransferSum_blockTransferSum_eq_smul
     _ = Matrix.reindex e e (c • blockTransferSum B Y) := by
           rw [transferMap_directSumTensor_reindex B Y]
           rfl
-
-/-- Whole-tensor RFP of the direct sum makes
-the block-diagonal transfer sum idempotent. -/
-@[deprecated "Use `blockTransferSum_blockTransferSum_eq_smul` at scalar `1`."
-  (since := "2026-08-15")]
-theorem blockTransferSum_blockTransferSum
-    (B : (k : Fin r) → MPSTensor d (dim k))
-    (hRFP : IsTransferIdempotent (directSumTensor B))
-    (Y : Matrix ((k : Fin r) × Fin (dim k)) ((k : Fin r) × Fin (dim k)) ℂ) :
-    blockTransferSum B (blockTransferSum B Y) = blockTransferSum B Y := by
-  change Kraus.mapLM (directSumTensor B) ∘ₗ Kraus.mapLM (directSumTensor B) =
-    Kraus.mapLM (directSumTensor B) at hRFP
-  simpa only [one_smul] using
-    blockTransferSum_blockTransferSum_eq_smul B 1 (by simpa only [one_smul] using hRFP) Y
 
 /-- The `(j, j')` bond-block restriction is surjective: every block matrix is the
 restriction of a direct-sum bond matrix. -/

@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ThreeBlockTransfer
+import TNLean.PEPS.Injectivity.Region.UnionInjectivity
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer
 import TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical
 
 /-!
@@ -11,12 +13,12 @@ import TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical
 
 The normal PEPS proof blocks a neighbourhood of each edge into three injective
 regions and then applies the injective three-site comparison to that blocking.
-The injective comparison machinery (`TNLean.PEPS.InsertionAlgebra`,
-`TNLean.PEPS.InsertionRealization`, `TNLean.PEPS.EdgeMiddlePhysical`) operates
-on a single-vertex three-site chain: its endpoint injectivity is
-`Function.Injective (localTensorMap A v)`, single-vertex linear independence.
-A normal tensor need not be vertex injective, so the comparison cannot be run on
-the original tensor at the edge endpoints.
+The injective comparison machinery (`TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra`,
+`TNLean.PEPS.FundamentalTheorem.Injective.InsertionRealization`,
+`TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical`) operates on a single-vertex
+three-site chain: its endpoint injectivity is `Function.Injective (localTensorMap A v)`,
+single-vertex linear independence. A normal tensor need not be vertex injective, so the comparison
+cannot be run on the original tensor at the edge endpoints.
 
 The source argument never uses the single vertex. After blocking, the three
 sites of the chain are the **blocks**: the red region around one endpoint, the
@@ -107,7 +109,7 @@ Surjectivity (under `0 < d`) is `coarseProj_surjective`; it is the property behi
 the linear independence of the coarse component family. -/
 noncomputable def coarseProj (R : Finset V) :
     Fin (coarseDim V d) → RegionPhysicalConfig (V := V) (d := d) R :=
-  fun p w => coarseDecode V d p w.1
+  fun p w => coarseDecode V d p w.val
 
 omit [LinearOrder V] in
 /-- The decoding bijection is bijective, hence surjective. -/
@@ -128,7 +130,7 @@ theorem coarseProj_surjective (hd : 0 < d) (R : Finset V) :
       (fun v => if hv : v ∈ R then τ ⟨v, hv⟩ else Classical.arbitrary _)
   refine ⟨σ, ?_⟩
   funext w
-  simp only [coarseProj, hσ, w.2, dite_eq_left]
+  simp only [coarseProj, hσ, w.property, dite_eq_left]
 
 /-! ### The coarse blocking frame
 
@@ -177,16 +179,16 @@ structure CoarseBlockingFrame (A : Tensor G d) where
   pos_coarseBondDim : ∀ f : Edge coarseGraph, 0 < coarseBondDim f
   /-- The coarse virtual legs at `r=0` identify with the red boundary configurations. -/
   legEquivRed :
-    ((ie : IncidentEdge coarseGraph 0) → Fin (coarseBondDim ie.1)) ≃
+    ((ie : IncidentEdge coarseGraph 0) → Fin (coarseBondDim ie.val)) ≃
       RegionBoundaryConfig (G := G) A red
   /-- The coarse virtual legs at `b=1` identify with the blue boundary configurations. -/
   legEquivBlue :
-    ((ie : IncidentEdge coarseGraph 1) → Fin (coarseBondDim ie.1)) ≃
+    ((ie : IncidentEdge coarseGraph 1) → Fin (coarseBondDim ie.val)) ≃
       RegionBoundaryConfig (G := G) A blue
   /-- The coarse virtual legs at `c=2` identify with the complement boundary
   configurations. -/
   legEquivComplement :
-    ((ie : IncidentEdge coarseGraph 2) → Fin (coarseBondDim ie.1)) ≃
+    ((ie : IncidentEdge coarseGraph 2) → Fin (coarseBondDim ie.val)) ≃
       RegionBoundaryConfig (G := G) A complement
 
 namespace CoarseBlockingFrame
@@ -210,7 +212,7 @@ theorem regionOf_injective : ∀ v : Fin 3,
 
 /-- The leg-to-boundary equivalence attached to a coarse vertex. -/
 def legEquiv : ∀ v : Fin 3,
-    ((ie : IncidentEdge coarseGraph v) → Fin (F.coarseBondDim ie.1)) ≃
+    ((ie : IncidentEdge coarseGraph v) → Fin (F.coarseBondDim ie.val)) ≃
       RegionBoundaryConfig (G := G) A (F.regionOf v)
   | 0 => F.legEquivRed
   | 1 => F.legEquivBlue
@@ -238,7 +240,7 @@ noncomputable def coarseTensor : Tensor coarseGraph (coarseDim V d) where
       (coarseProj (F.regionOf v) p)
 
 @[simp] theorem coarseTensor_component (v : Fin 3)
-    (legs : (ie : IncidentEdge coarseGraph v) → Fin (F.coarseBondDim ie.1))
+    (legs : (ie : IncidentEdge coarseGraph v) → Fin (F.coarseBondDim ie.val))
     (p : Fin (coarseDim V d)) :
     (F.coarseTensor).component v legs p =
       regionBlockedWeight (G := G) A (F.regionOf v) (F.legEquiv v legs)
@@ -312,9 +314,8 @@ gauge on the coarse `r-b` bond: for every matrix inserted on that bond of the fi
 coarse tensor there is a matrix on the second coarse tensor giving the same
 coarse edge-inserted coefficient at every coarse physical configuration.
 
-This is the entire content the proven edge machinery supplies; the descent to the
-original `IsBondLocalTransferKernel` on the original edge `e` is the bridge
-identity recorded in `docs/paper-gaps/peps_normal_ft_section3_route.tex`. -/
+The descent from the coarse bond to the original edge `e` is in
+`TNLean/PEPS/FundamentalTheorem/Normal/CoarseThreeSite/SingleEdgeTransfer.lean`. -/
 
 /-- **The coarse edge-inserted coefficient transfer.** For two coarse frames over
 `A` and `B` with the same coarse bond dimensions and the same coarse state, the

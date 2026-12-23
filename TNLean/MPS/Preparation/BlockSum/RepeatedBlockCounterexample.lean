@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Analysis.Real.ComplexSqrt
-import TNLean.MPS.CanonicalForm.BNT.SectorOverlap
+import TNLean.MPS.CanonicalForm.BNTPresentation.SectorOverlap
 import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
 
 /-!
@@ -35,10 +35,10 @@ weight equal to one (`isLeftCanonicalBNTPresentation_repeatedBlockSector`,
 are those of this canonical form (`embeddedFixedPointPair_repeatedBlockSector`).
 
 Both blocks are one-dimensional, so their transfer maps are the identity and have no eigenvalue
-other than `1` (`hasEigenvalue_transferMap_repeatedBlock`): the hypothesis on the subleading
-eigenvalue that defines `ξ_diag` holds for every `λ₂`, and `e^{-γ/ξ_diag}` can be any number in
-`(0, 1)`. Along `q = M`, `N = M²`, which satisfies `q = o(N)`, the error stays above `1/2` while
-`(N/q) e^{-γ q/ξ_diag}` tends to zero (`not_approximationError_le_repeatedBlockTensor`).
+other than `1` (`norm_le_of_hasEigenvalue_transferMap_repeatedBlockBasis`): the hypothesis on the
+subleading eigenvalue that defines `ξ_diag` holds for every `λ₂`, and `e^{-γ/ξ_diag}` can be any
+number in `(0, 1)`. Along `q = M`, `N = M²`, which satisfies `q = o(N)`, the error stays above
+`1/2` while `(N/q) e^{-γ q/ξ_diag}` tends to zero (`not_approximationError_le_repeatedBlockTensor`).
 
 **False source (Lemma 1'(ii), multiplicity):** the approximating state of eq. (S7) does not
 approximate `|φ_N⟩` when a block has multiplicity `m_j ≥ 2`, and the bound of Lemma 1'(ii)
@@ -158,7 +158,7 @@ theorem repeatedBlockSqrt_mul_self {q : ℕ} (hq : q ≠ 0) :
   rw [diagGram_repeatedBlockDiag hq]
   ext e e'
   fin_cases e <;> fin_cases e' <;>
-    simp [repeatedBlockSqrt, mul_apply, Fin.sum_univ_three, invSqrtTwo_mul_self,
+    simp [repeatedBlockSqrt, invSqrtTwo_mul_self,
       two_inv_add_two_inv]
 
 /-- The positive part of the `q`-site blocked tensor, `P = J Q Jᴴ`. -/
@@ -180,7 +180,7 @@ theorem polarSupport_repeatedBlockTensor {q : ℕ} (hq : q ≠ 0) :
   all_goals
     ext e e'
     fin_cases e <;> fin_cases e' <;>
-      simp [repeatedBlockProj, repeatedBlockSqrt, mul_apply, Fin.sum_univ_three,
+      simp [repeatedBlockProj, repeatedBlockSqrt,
         invSqrtTwo_mul_self]
   all_goals ring
 
@@ -299,7 +299,7 @@ theorem not_approximationError_le_repeatedBlockTensor {lam₂ : ℂ} (h0 : 0 < �
   have hξ := correlationLength_pos h0 h1
   have hr1 : r < 1 := Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (by linarith) hξ)
   have hxq : ∀ M : ℕ, Real.exp (-γ * M / correlationLength lam₂) = r ^ M := fun M => by
-    rw [← Real.exp_nat_mul]; congr 1; ring
+    rw [← Real.exp_natCast_mul]; congr 1; ring
   have h5 : 1 / Real.sqrt 5 < 1 / 2 := by
     rw [div_lt_div_iff₀ (by positivity) (by norm_num), one_mul, one_mul, Real.lt_sqrt] <;>
       norm_num

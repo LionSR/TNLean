@@ -5,6 +5,8 @@ Authors: TNLean contributors
 -/
 import TNLean.Algebra.GInjective
 
+import QICLean.Representation.Character.Delta
+
 /-!
 # The physical range of a G-injective tensor
 
@@ -34,9 +36,7 @@ variable {G W P Q : Type*} [Group G] [Fintype G]
 variable [AddCommGroup W] [Module ℂ W] [AddCommGroup P] [Module ℂ P]
 variable [AddCommGroup Q] [Module ℂ Q]
 
-noncomputable local instance instInvertibleCardRangeEquivalence :
-    Invertible (Fintype.card G : ℂ) :=
-  invertibleOfNonzero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+attribute [local instance] Representation.invertibleFintypeCardComplex
 
 /-- The only virtual vectors annihilated by a G-injective tensor are those
 annihilated by the invariant projector. Source: SCP10, Definition 5.1,
@@ -60,7 +60,7 @@ theorem IsGInjective.bijective_invariants_rangeRestrict [Finite G] {ρ : Represe
   let _ := Fintype.ofFinite G
   constructor
   · exact (injective_iff_map_eq_zero _).2 fun x hx =>
-      Subtype.ext (hT.injOn_invariants x x.2 (congrArg Subtype.val hx))
+      Subtype.ext (hT.injOn_invariants x x.property (congrArg Subtype.val hx))
   · rintro ⟨y, x, rfl⟩
     exact ⟨⟨ρ.averageMap x, ρ.averageMap_invariant x⟩,
       Subtype.ext (apply_averageMap_of_forall_comp_eq hT.invariant x)⟩

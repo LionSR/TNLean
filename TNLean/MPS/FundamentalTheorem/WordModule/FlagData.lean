@@ -76,7 +76,8 @@ noncomputable def ofSubsingleton [Subsingleton M] : FlagData M (∅ : Finset ι)
   H_last := Subsingleton.elim _ _
   H_mono := monotone_const
   label := Fin.elim0
-  label_bijective := ⟨fun k => k.elim0, fun x => x.elim (fun s => (Finset.notMem_empty _ s.2).elim)
+  label_bijective := ⟨fun k => k.elim0, fun x => x.elim (fun
+    s => (Finset.notMem_empty _ s.property).elim)
     Fin.elim0⟩
   matched := fun k => k.elim0
   unmatched_finrank := fun k => k.elim0
@@ -210,12 +211,12 @@ noncomputable def extendMatched [DecidableEq ι] {S' : Finset ι} (F : FlagData 
   H_zero := extendChain_zero K F
   H_last := extendChain_last K F
   H_mono := extendChain_mono K F
-  label := Fin.snoc (fun k => Sum.map (fun s => ⟨s.1, Finset.mem_insert_of_mem s.2⟩) id
+  label := Fin.snoc (fun k => Sum.map (fun s => ⟨s.val, Finset.mem_insert_of_mem s.property⟩) id
     (F.label k)) (Sum.inl ⟨s₀, Finset.mem_insert_self s₀ S'⟩)
   label_bijective := by
     have hinj : Function.Injective
         (fun s : {s // s ∈ S'} =>
-      (⟨s.1, Finset.mem_insert_of_mem s.2⟩ : {s // s ∈ insert s₀ S'})) :=
+      (⟨s.val, Finset.mem_insert_of_mem s.property⟩ : {s // s ∈ insert s₀ S'})) :=
       fun s s' h => Subtype.ext (Subtype.mk.inj h)
     constructor
     · intro k k' h
@@ -227,12 +228,12 @@ noncomputable def extendMatched [DecidableEq ι] {S' : Finset ι} (F : FlagData 
         rcases hk : F.label k with s | t <;> rw [hk] at h <;>
           simp only [Sum.map_inl, Sum.map_inr, id_eq, Sum.inl.injEq, reduceCtorEq,
             Subtype.mk.injEq] at h
-        exact absurd (h ▸ s.2) hs₀
+        exact absurd (h ▸ s.property) hs₀
       · simp only [Fin.snoc_castSucc, Fin.snoc_last] at h
         rcases hk : F.label k' with s | t <;> rw [hk] at h <;>
           simp only [Sum.map_inl, Sum.map_inr, id_eq, Sum.inl.injEq, reduceCtorEq,
             Subtype.mk.injEq] at h
-        exact absurd (h ▸ s.2) hs₀
+        exact absurd (h ▸ s.property) hs₀
       · rfl
     · rintro (⟨s, hs⟩ | t)
       · rcases Finset.mem_insert.1 hs with rfl | hs'

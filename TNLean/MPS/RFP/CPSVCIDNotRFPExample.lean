@@ -114,7 +114,7 @@ private theorem cpsvExample34PlusTensor_mpv {N : ℕ} (σ : Fin N → Fin 2) :
 For a nonempty configuration $\sigma$, the first summand is the amplitude of
 $|0,\ldots,0\rangle$ and the second is the amplitude of
 $|+,\ldots,+\rangle$. -/
-theorem cpsvExample34_mpv {N : ℕ} (_hN : 0 < N) (σ : Fin N → Fin 2) :
+theorem cpsvExample34_mpv {N : ℕ} (σ : Fin N → Fin 2) :
     mpv cpsvExample34Tensor σ =
       (if ∀ k, σ k = 0 then 1 else 0) + invSqrtTwo ^ N := by
   rw [mpv, coeff, cpsvExample34_evalWord]
@@ -134,7 +134,7 @@ private theorem isEntrywiseMultiplier_commute
   apply LinearMap.ext
   intro X
   ext a b
-  simp only [Module.End.mul_apply, hc, he]
+  simp only [mul_apply_eq_comp, hc, he]
   ring
 
 private theorem diagonal_sandwich_apply (u v : Fin 2 → ℂ)
@@ -254,7 +254,7 @@ theorem cpsvExample34_not_isTransferIdempotent :
     ¬ IsTransferIdempotent cpsvExample34Tensor := by
   intro hIdem
   have h := congr_fun (congr_arg DFunLike.coe hIdem) offDiagonalUnit
-  simp only [Module.End.mul_apply, cpsvExample34_transferMap_offDiagonalUnit,
+  simp only [mul_apply_eq_comp, cpsvExample34_transferMap_offDiagonalUnit,
     map_smul] at h
   have h01 := congrFun (congrFun h 0) 1
   have hscalar : invSqrtTwo * invSqrtTwo =

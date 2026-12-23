@@ -42,9 +42,6 @@ private theorem sum_seamCharacter_mul (a b : ToricCodeGroup) :
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 
-private abbrev PhysicalConfig := TorusVertex width height →
-  ToricCodeGroup × ToricCodeGroup × ToricCodeGroup × ToricCodeGroup
-
 /-- The products of virtual labels crossing the vertical and horizontal seams,
 in the order used by the two arguments of the torus closure. -/
 def toricCodeSeamFlux (σ : PhysicalConfig (width := width) (height := height)) :

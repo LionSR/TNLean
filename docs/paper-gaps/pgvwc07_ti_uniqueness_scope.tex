@@ -81,33 +81,6 @@ the corrected conclusion has a unitary $U$ and a scalar $\xi\in\C$ satisfying
 The counterexample and corrected reconstruction statement are recorded in
 \path{docs/paper-gaps/pgvwc07_quadratic_reconstruction_phase.tex}.
 
-\section{Formal boundary}
-
-The checked Chapter~9 block-separation lemmas do not formalize
-Theorem~\texttt{thm-uniq} of Ref.~\cite{PerezGarcia2007MPSReps}. They compare
-block families that already share a block index set and block-dimension
-function. Their substantive hypotheses are blockwise injectivity of the first
-family and equality of the corresponding MPV families; the global
-variant retains the same block correspondence and uses a common,
-otherwise arbitrary, weight function. They assume neither blockwise
-normalization nor strict ordering of weight moduli.\footnote{The formal declarations are
-    \leanid{MPSTensor.fundamentalTheorem_multiBlock_blocks},
-    \leanid{MPSTensor.fundamentalTheorem_multiBlock_global}, and
-    \leanid{MPSTensor.fundamentalTheorem_multiBlock_explicit}.}
-
-These same-structure assumptions are useful in local MPS arguments, but they
-are not the source hypotheses. In particular, the source theorem does not
-assume that the representations have a common prepared block decomposition.
-Its proof instead uses
-uniqueness of the OBC canonical representation and the Horn--Johnson
-matrix-lemma route described after Theorem~\texttt{thm-uniq} in
-Ref.~\cite{PerezGarcia2007MPSReps}.
-
-The distinction is theorem-level. The same-structure results establish
-conditional consequences under stronger assumptions and must not be cited as
-formalizations of PGVWC07 Theorem~\texttt{thm-uniq}; the corrected theorem is
-formalized separately, as recorded below.
-
 \section{Required formalization}
 
 A mathematically corrected theorem must quantify over two

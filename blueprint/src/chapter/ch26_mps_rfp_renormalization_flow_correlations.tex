@@ -181,7 +181,7 @@ produce the dyadic powers $\E_B^{2^n}$.
     \label{def:cube_phase_swap_gauge}
     \lean{MPSTensor.cubeSwapGauge}
     \leanok
-    \uses{def:ft_perm_gl}
+    \uses{def:unitary_gl}
     The permutation matrix
     \begin{align}
         S & =\begin{pmatrix}0&1\\1&0\end{pmatrix}
@@ -246,7 +246,7 @@ produce the dyadic powers $\E_B^{2^n}$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:ft_perm_gl,lem:ft_perm_gl_identities,lem:ft_perm_matrix_conj_submatrix,def:cube_phase_swap_gauge,def:mpdo,lem:bond_dimension_one_identity_transfer_normal,def:cpsv_canonical_form,thm:blocked_gauge_phase_to_doubled_mpdo,thm:cpsv_canonical_form_flow_phase_obstruction}
+    \uses{def:cube_phase_swap_gauge,def:mpdo,lem:bond_dimension_one_identity_transfer_normal,def:cpsv_canonical_form,thm:blocked_gauge_phase_to_doubled_mpdo,thm:cpsv_canonical_form_flow_phase_obstruction}
     On every nonempty chain, $M=A\otimes\overline A$ generates the rank-one
     operator $\ketbra{V^{(N)}(A)}{V^{(N)}(A)}$, which is positive semidefinite.
     In addition, $M$ is the direct sum of four bond-one scalar blocks with weights

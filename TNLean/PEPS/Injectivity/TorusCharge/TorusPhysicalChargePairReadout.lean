@@ -42,8 +42,8 @@ local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
 private abbrev R (v : X) := verticalTwoPlaquetteRegion v
-private abbrev e₀ (v : X) := (verticalTwoPlaquetteCycleBond v 0).1
-private abbrev e₁ (v : X) := (verticalTwoPlaquetteCycleBond v 1).1
+private abbrev e₀ (v : X) := (verticalTwoPlaquetteCycleBond v 0).val
+private abbrev e₁ (v : X) := (verticalTwoPlaquetteCycleBond v 1).val
 private abbrev A (a : G → G → G → G → Fin d → ℂ) :=
   torusIncidentSite (width := width) (height := height) a
 
@@ -81,7 +81,7 @@ theorem IsGIsometric.exists_torusPhysicalChargePairReadout
   obtain ⟨Q,hH,hO,hI,hact⟩ := exists_regularChargePairEndpointMeasurements
     (torusIncidentSite (width := width) (height := height) a)
     (fun w => ha.isGIsometric_torusIncidentSite w) (verticalTwoPlaquetteRegion v)
-    (verticalTwoPlaquetteCycleBond v 0).1 (verticalTwoPlaquetteCycleBond v 1).1 hne
+    (verticalTwoPlaquetteCycleBond v 0).val (verticalTwoPlaquetteCycleBond v 1).val hne
   refine ⟨Q,hH,hO,hI,?_⟩
   intro χ p
   obtain ⟨W,hW,hcreate⟩ := ha.exists_unitary_torusPhysicalChargePairCreation

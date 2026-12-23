@@ -7,7 +7,7 @@ import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Analysis.Real.PowerExponential
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
-import TNLean.MPS.Preparation.Measurement.OverlappingMeasurementPreparation
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
 
 /-!
 # Uniform accuracy scales for coherent inhomogeneous pair approximations

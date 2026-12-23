@@ -45,7 +45,7 @@ section SitePlacementLemmas
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-private theorem toEuclideanLin_mul_rect {m k n : Type*} [Fintype k] [Fintype n]
+theorem toEuclideanLin_mul_rect {m k n : Type*} [Fintype k] [Fintype n]
     [DecidableEq k] [DecidableEq n] (A : Matrix m k ℂ) (B : Matrix k n ℂ) :
     Matrix.toEuclideanLin (A * B) = (Matrix.toEuclideanLin A).comp (Matrix.toEuclideanLin B) := by
   ext x i
@@ -90,18 +90,6 @@ theorem isSymmetricProjection_toEuclideanLin_placeAlong
   obtain ⟨hidem, hherm⟩ := isSymmetricProjection_toEuclideanLin_iff.mp hK
   exact isSymmetricProjection_toEuclideanLin_iff.mpr
     ⟨by rw [← placeAlong_mul, hidem], isHermitian_placeAlong w hherm⟩
-
-/-- Two symmetric projections on a finite-dimensional complex inner-product space with equal
-kernels are equal. -/
-theorem symmetricProjections_eq_of_ker_eq
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
-    {P Q : E →ₗ[ℂ] E} (hP : P.IsSymmetricProjection) (hQ : Q.IsSymmetricProjection)
-    (hker : LinearMap.ker P = LinearMap.ker Q) : P = Q := by
-  apply hP.ext hQ
-  have hrange (R : E →ₗ[ℂ] E) (hR : R.IsSymmetricProjection) :
-      LinearMap.range R = (LinearMap.ker R)ᗮ := by
-    rw [← hR.isSymmetric.orthogonal_range, Submodule.orthogonal_orthogonal]
-  rw [hrange P hP, hrange Q hQ, hker]
 
 private theorem listProd_isSymmetricProjection
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] :

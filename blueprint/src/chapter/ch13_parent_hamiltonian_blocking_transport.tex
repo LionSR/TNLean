@@ -84,7 +84,7 @@ the number $Np$ of original sites.
 
 \begin{proof}
     \leanok
-    \uses{thm:block_sum_local_ground_space}
+    \uses{thm:ph_canonical_representative_local_spaces,thm:blocked_local_ground_space_transport}
     For every word $w$ of positive length,
     $A^w=U^\dagger C^wU$. Cyclicity of the trace gives
     \begin{align}
@@ -97,80 +97,50 @@ the number $Np$ of original sites.
     \end{align}
     where (\ref{eq:gamma_lc_from_u_adj}) uses $UU^\dagger=I_n$, proving
     (\ref{eq:coisometric_reconstruction_local_space}). For explicit
-    canonical-form data, applying this equality to the retained direct sum
-    together with Lemma~\ref{thm:block_sum_local_ground_space} gives the sum
-    over all displayed normal blocks. Because blocks in one BNT phase class
-    differ by a nonzero phase and an invertible gauge, their local spaces
-    agree; the sum therefore reduces to the distinct representatives, proving
+    canonical-form data,
+    Lemma~\ref{thm:ph_canonical_representative_local_spaces} gives
+    $G_{pL}(A)=\bigvee_jG_{pL}(A_j)$, and
+    Lemma~\ref{thm:blocked_local_ground_space_transport} transports both sides
+    to $L$ blocked sites, proving
     (\ref{eq:cpsv_blocked_representative_local_space}).
 \end{proof}
 
-\begin{lemma}[A simultaneous one-letter span gives nearest-neighbor ground spaces]
+\begin{lemma}[Spanning clause at a simultaneous injectivity length]
     \label{thm:block_diagonal_one_site_span_parent_spanning}
-    \lean{MPSTensor.WordTupleSpanTop.of_one_of_pos}
-    \lean{MPSTensor.WordTupleSpanTop.exists_one_letter_identity_coefficients}
     \lean{MPSTensor.%
-        pgvwc07_mem_iSup_groundSpace_of_trace_decomposition_of_identity_coefficients}
-    \lean{MPSTensor.%
-        pgvwc07_mem_iSup_groundSpace_of_iSup_restrictions_of_identity_coefficients}
-    \lean{MPSTensor.%
-        pgvwc07_iSup_groundSpace_eq_restriction_intersection_of_identity_coefficients}
-    \lean{MPSTensor.%
-        chainGroundSpace_toTensorFromBlocks_le_iSup_groundSpace_of_wordTupleSpanTop_one}
-    \lean{MPSTensor.%
-        exists_blockDiagonal_boundary_of_chainGroundSpace_of_wordTupleSpanTop_one}
-    \lean{MPSTensor.%
-        exists_blockDiagonal_boundary_chainGroundSpace_of_wordTupleSpanTop_one}
-    \lean{MPSTensor.%
-        chainGroundSpace_toTensorFromBlocks_eq_iSup_of_wordTupleSpanTop_one}
-    \lean{MPSTensor.%
-        hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_wordTupleSpanTop_one}
+        hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_wordTupleSpanTop}
     \leanok
-    \uses{lem:block_diagonal_chain_space_comparison_parent_spanning,thm:chain_ground_space_eq_mpv_blk}
+    \uses{def:parent_hamiltonian_ground_space_spanning}
     Let $B=\bigoplus_{j=1}^{g}\mu_jA_j$, where every $\mu_j$ is nonzero and
-    every bond dimension is positive. Suppose that the simultaneous one-letter
-    evaluations span the product algebra:
+    every bond dimension is positive. Suppose that the word tuples of length
+    $S>0$ span the product algebra:
     \begin{align}
-        \spn_{\C}\left\{(A_1^i,\ldots,A_g^i):0\leq i<d\right\}
+        \spn_{\C}\left\{(A_1^w,\ldots,A_g^w):|w|=S\right\}
          & =\prod_{j=1}^{g}\MN{D_j}.
         \label{eq:block_diagonal_one_site_span}
     \end{align}
-    Then, for every $N>2$,
+    Then, for every $L\ge S+1$ and every $N>L$,
     \begin{align}
-        \mathcal G_{N,2}(B)
-         & =\bigvee_{j=1}^{g}\mathcal G_{N,2}(A_j),
-        \label{eq:block_diagonal_chain_space_join}               \\
-        \ker H_2^{(N)}(B)
+        \ker H_L^{(N)}(B)
          & =\spn\left\{\ket{V^{(N)}(A_j)}:1\leq j\leq g\right\}.
         \label{eq:block_diagonal_one_site_span_parent_spanning}
     \end{align}
+    In particular, a simultaneous one-letter span gives this equality for the
+    nearest-neighbor interaction $L=2$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{lem:block_diagonal_chain_space_comparison_parent_spanning,thm:chain_ground_space_eq_mpv_blk}
-    Equation~(\ref{eq:block_diagonal_one_site_span}) gives common
-    coefficients $c_i$ satisfying $\sum_i c_iA_j^i=I_{D_j}$ for every $j$.
-    In the restriction-intersection argument of the proof of
-    \cite[Theorem~12]{PerezGarcia2007Matrix} (with the conditional variant
-    documented in \cite{gap:pgvwc07_common_identity_coefficients}), these
-    coefficients replace the right-canonical identity and yield
-    (\ref{eq:block_diagonal_chain_space_join}). Because the same span makes
-    every $A_j$ injective,
-    Lemma~\ref{thm:chain_ground_space_eq_mpv_blk} identifies its periodic
-    chain space with $\spn\{\ket{V^{(N)}(A_j)}\}$, and the block-diagonal
-    comparison of
-    Lemma~\ref{lem:block_diagonal_chain_space_comparison_parent_spanning}
-    then gives (\ref{eq:block_diagonal_one_site_span_parent_spanning}).
+    \uses{thm:ph_block_ground_space_at_simultaneous_injectivity}
+    This is Lemma~\ref{thm:ph_block_ground_space_at_simultaneous_injectivity}
+    on every chain of length $N>L$.
 \end{proof}
 
-\begin{lemma}[The spanning equation depends only on the local space]
+\begin{lemma}[Periodic constraints depend only on the local space]
     \label{lem:parent_spanning_of_local_space_eq}
     \lean{MPSTensor.chainGroundSpace_eq_of_groundSpace_eq}
-    \lean{MPSTensor.HasParentHamiltonianGroundSpaceSpanning.%
-        of_groundSpace_eq}
     \leanok
-    \uses{def:parent_hamiltonian_ground_space_spanning,thm:parent_hamiltonian_kernel_eq_chain_ground_space}
+    \uses{def:chain_ground_space}
     Let $B$ and $C$ have the same physical alphabet and satisfy $G_L(B)=G_L(C)$.
     Their periodic chain spaces agree for every $N$:
     \begin{align}
@@ -178,28 +148,14 @@ the number $Np$ of original sites.
          & =\mathcal G_{N,L}(C).
         \label{eq:parent_spanning_local_space_chain_congruence}
     \end{align}
-    Their parent-Hamiltonian kernels agree for every $N>L$:
-    \begin{align}
-        \ker H_L^{(N)}(B)
-         & =\ker H_L^{(N)}(C).
-        \label{eq:parent_spanning_local_space_kernel_congruence}
-    \end{align}
-    Consequently, any fixed BNT-vector family satisfying the parent-Hamiltonian
-    spanning equation for $C$ also satisfies it for $B$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:parent_hamiltonian_kernel_eq_chain_ground_space}
     When $N=0$ or $L>N$, both chain spaces are $\top$ by definition. Otherwise
     $0<N$ and $L\leq N$, so every translated local constraint is the inverse
     image of the same subspace $G_L(B)=G_L(C)$; their intersections are
-    therefore equal, giving
-    (\ref{eq:parent_spanning_local_space_chain_congruence}) for every $N$.
-    When $N>L$,
-    Lemma~\ref{thm:parent_hamiltonian_kernel_eq_chain_ground_space} identifies
-    those intersections with the two parent-Hamiltonian kernels and gives
-    (\ref{eq:parent_spanning_local_space_kernel_congruence}).
+    therefore equal.
 \end{proof}
 
 \begin{lemma}[Original-lattice parent-Hamiltonian range]
@@ -233,73 +189,16 @@ the number $Np$ of original sites.
 
 \begin{proof}
     \leanok
-    \uses{thm:cpsv_canonical_form_bnt_refinement,thm:cpsv_bnt_dimension_bound,thm:gs_eq_bnt_span_source_normalization,lem:cyclic_window_range_antitonicity,lem:bnt_span_le_parent_hamiltonian_kernel,lem:coisometric_reconstruction_local_space,lem:parent_spanning_of_local_space_eq,thm:exact_pow_four_block_injectivity_normal_left_canonical,thm:chain_ground_space_eq_mpv_normal,thm:block_diagonal_one_site_span_parent_spanning,thm:unital_gauge_of_pd_fixed_point,thm:pgvwc07_dual_diag_unital}
-    Selecting one normal representative from each BNT phase class and placing
-    each representative in a Perron gauge gives
-    \begin{align}
-        \sum_a A^j_a A^{j\,\dagger}_a          & =\Id,
-                                               &
-        \sum_a A^{j\,\dagger}_a\Lambda_j A^j_a & =\Lambda_j
-        \notag
-    \end{align}
-    with $\Lambda_j$ positive definite. Their dimensions satisfy
-    $\sum_jD_j\leq D$, so $g\leq D$, and quantum Wielandt makes every
-    representative block-injective at the common length $L_0=D^4$.
-
-    When $g\geq2$, the auxiliary ranges are
-    \begin{align}
-        R                & =3(g-1)(L_0+1)+1,
-                         &
-        L_{\mathrm{aux}} & =3(g-1)(L_0+1)+L_0.
-        \notag
-    \end{align}
-    If $N>L_{\mathrm{aux}}$, then $N\geq R+L_0$. The source-normalized
-    form of \cite[Theorem~12]{PerezGarcia2007Matrix} therefore identifies
-    the range-$R$ parent-Hamiltonian kernel with the BNT span. Since
-    $R\leq L_{\mathrm{aux}}$, cyclic-window antitonicity and the usual
-    frustration-free inclusion give
-    \begin{align}
-        \ker H_{L_{\mathrm{aux}}}^{(N)}
-         & \subseteq \ker H_R^{(N)}
-        =\spn\{\ket{V^{(N)}(A_j)}:1\leq j\leq g\}
-        \subseteq \ker H_{L_{\mathrm{aux}}}^{(N)}.
-        \notag
-    \end{align}
-    Thus the range-$L_{\mathrm{aux}}$ kernel is exactly the BNT span for
-    every $N>L_{\mathrm{aux}}$, and
-    \begin{align}
-        L_{\mathrm{aux}}
-         & \leq 3(D-1)(D^4+1)+D^4
-        \leq 3D^5.
-        \notag
-    \end{align}
-    If $g=1$, the normal-tensor intersection and closure property reviewed in
-    \cite[Section~IV.C]{Cirac2021Matrix} gives the same spanning conclusion at
-    $L_{\mathrm{aux}}=D^4+1$. If $g=0$,
-    the one-site block-diagonal spanning result gives it at
-    $L_{\mathrm{aux}}=2$; this is a formal boundary extension of the source
-    argument.
-
-    In every case, enlarging the interaction range to the common value
-    $L=3D^5$ shows that for every $N>L$, range antitonicity and the
-    frustration-free inclusion give the second kernel sandwich
-    \begin{align}
-        \ker H_L^{(N)}
-         & \subseteq \ker H_{L_{\mathrm{aux}}}^{(N)}
-        =\spn\{\ket{V^{(N)}(A_j)}:1\leq j\leq g\}
-        \subseteq \ker H_L^{(N)}.
-        \notag
-    \end{align}
-    Hence the all-$N>L$ spanning equation is preserved. Since $D>0$ and
-    $d\geq2$,
+    \uses{thm:cpsv_canonical_form_bnt_refinement,thm:canonical_bounded_range_ground_space}
+    Take for $(A_j)_{j=1}^{g}$ the distinct normal representatives of the blocks
+    of $A$ and put $L=3D^5$.
+    Lemma~\ref{thm:canonical_bounded_range_ground_space} gives
+    (\ref{eq:cpsv_original_lattice_parent_hamiltonian_range}) for every $N\geq L$.
+    Since $D>0$ and $d\geq2$,
     \begin{align}
         D^2<2^{2D}\leq d^{2D}\leq d^{3D^5}=d^L.
         \notag
     \end{align}
-    Exact coisometric reconstruction identifies the local space of the
-    representative direct sum with $G_L(A)$ and transfers the equality to
-    the original tensor. The chosen range is positive and satisfies
-    $L\leq3D^5$ by equality.
 \end{proof}
 
 \begin{lemma}[Sharp blocking gives a nearest-neighbor parent Hamiltonian]
@@ -331,27 +230,30 @@ the number $Np$ of original sites.
 
 \begin{proof}
     \leanok
-    \uses{thm:cpsv_canonical_form_bnt_refinement,thm:cpsv_bnt_dimension_bound,thm:cpsv_bnt_sharp_span_ambient_cap,thm:cpsv_bnt_blocked_simultaneous_span,thm:cpsv_bnt_positive_blocking,lem:coisometric_reconstruction_local_space,thm:block_sum_local_ground_space,thm:block_diagonal_one_site_span_parent_spanning,lem:parent_spanning_of_local_space_eq}
-    For a block length $p$ at which the simultaneous one-letter evaluations of
-    the blocked normal representatives span the product of their full matrix
-    algebras, positive blocking preserves the BNT property, and for the direct
+    \uses{thm:cpsv_canonical_form_bnt_refinement,thm:canonical_bounded_range_ground_space,thm:cpsv_bnt_blocked_simultaneous_span,thm:cpsv_bnt_positive_blocking,lem:coisometric_reconstruction_local_space,thm:block_sum_local_ground_space,thm:ph_block_ground_space_at_simultaneous_injectivity,lem:parent_spanning_of_local_space_eq,thm:parent_hamiltonian_kernel_eq_chain_ground_space}
+    Lemma~\ref{thm:canonical_bounded_range_ground_space} provides a length
+    $p\geq1$ with $p+1\leq3D^5$ at which the word tuples of the distinct normal
+    representatives $A_j$ span the product of their full matrix algebras.
+    Positive blocking preserves the BNT property, and the one-letter tuples of
+    the blocked representatives span the same product algebra. For the direct
     sum $C^i=\bigoplus_{j=1}^{g}(A_j^{[p]})^i$,
-    Lemma~\ref{thm:block_diagonal_one_site_span_parent_spanning} gives, for
+    Lemma~\ref{thm:ph_block_ground_space_at_simultaneous_injectivity} gives, for
     every $N>2$,
     \begin{align}
-        \ker H_2^{(N)}(C)
+        \mathcal G_{N,2}(C)
          & =\spn\left\{\ket{V^{(N)}(A_j^{[p]})}:1\leq j\leq g\right\}.
         \label{eq:cpsv_blocked_representative_parent_spanning}
     \end{align}
-    After the repeated phase-gauge copies and the ambient coisometry are
-    removed, Lemma~\ref{lem:coisometric_reconstruction_local_space} gives
+    Lemma~\ref{lem:coisometric_reconstruction_local_space} gives
     \begin{align}
         G_2(A^{[p]})
          & =\bigvee_{j=1}^{g}G_2(A_j^{[p]})=G_2(C).
         \label{eq:cpsv_actual_direct_sum_local_space}
     \end{align}
     Lemma~\ref{lem:parent_spanning_of_local_space_eq} identifies the two
-    parent-Hamiltonian kernels, so
+    periodic chain spaces, and
+    Lemma~\ref{thm:parent_hamiltonian_kernel_eq_chain_ground_space} identifies
+    the first with the parent-Hamiltonian kernel, so
     (\ref{eq:cpsv_blocked_representative_parent_spanning}) becomes
     (\ref{eq:cpsv_blocked_nearest_neighbor_parent_hamiltonian}).
 \end{proof}

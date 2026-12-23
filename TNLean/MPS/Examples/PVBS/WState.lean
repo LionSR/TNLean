@@ -18,7 +18,7 @@ Review: arXiv:2011.12127, Appendix A, "The W state".
 exactly when `σ` has a single excitation, so it reproduces the unnormalized W state for
 every `N`. The review's remark that this representation is not translationally invariant
 (line 2362) is illustrated by the trace-closure computations in
-`TNLean.MPS.Examples.WStatePeriodic`.
+`TNLean.MPS.Examples.PVBS.WStatePeriodic`.
 
 ## Main definitions
 

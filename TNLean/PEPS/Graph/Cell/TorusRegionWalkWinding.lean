@@ -59,7 +59,7 @@ theorem torusWalkWinding_of_isTorusRegionIntegerLift
   have hgh : Commute g h := Commute.all _ _
   let k := torusRegionLiftGauge R L g h
   have hu : regularRegionInternalOperators R (torusClosureEdgeAssignment g h) =
-      (fun e => k e.1.2 * (k e.1.1)⁻¹) := by
+      (fun e => k e.val.2 * (k e.val.1)⁻¹) := by
     funext e
     exact (torusRegionLiftGauge_gradient hL g h hgh (inducedRegionEdgeEquiv R e)).symm
   have hp : regularWalkHolonomy (regularRegionInternalOperators R

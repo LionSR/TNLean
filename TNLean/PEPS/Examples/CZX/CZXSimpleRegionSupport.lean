@@ -67,7 +67,7 @@ local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); 
 
 private theorem czx_component_constraints'
     (ζ : Edge (torusGraph width height) → Fin 4) (v : TorusVertex width height) (s : Fin 16)
-    (hn : (czxPEPS width height).component v (fun e ↦ ζ e.1) s ≠ 0) :
+    (hn : (czxPEPS width height).component v (fun e ↦ ζ e.val) s ≠ 0) :
     ζ (torusUpEdge v) = czxBond (czxTopLeft s, czxTopRight s) ∧
       ζ (torusRightEdge v) = czxBond (czxTopRight s, czxBottomRight s) ∧
       ζ (torusDownEdge v) = czxBond (czxBottomLeft s, czxBottomRight s) ∧
@@ -84,8 +84,8 @@ private theorem czx_component_constraints'
 private theorem czx_horizontal_qubits'
     (ζ : Edge (torusGraph width height) → Fin 4)
     (v : TorusVertex width height) (s t : Fin 16)
-    (hs : (czxPEPS width height).component v (fun e ↦ ζ e.1) s ≠ 0)
-    (ht : (czxPEPS width height).component (v.1 + 1, v.2) (fun e ↦ ζ e.1) t ≠ 0) :
+    (hs : (czxPEPS width height).component v (fun e ↦ ζ e.val) s ≠ 0)
+    (ht : (czxPEPS width height).component (v.1 + 1, v.2) (fun e ↦ ζ e.val) t ≠ 0) :
     czxTopRight s = czxTopLeft t ∧ czxBottomRight s = czxBottomLeft t := by
   have hr := (czx_component_constraints' ζ v s hs).2.1
   have hl := (czx_component_constraints' ζ (v.1 + 1, v.2) t ht).2.2.2
@@ -95,8 +95,8 @@ private theorem czx_horizontal_qubits'
 private theorem czx_vertical_qubits'
     (ζ : Edge (torusGraph width height) → Fin 4)
     (v : TorusVertex width height) (s t : Fin 16)
-    (hs : (czxPEPS width height).component v (fun e ↦ ζ e.1) s ≠ 0)
-    (ht : (czxPEPS width height).component (v.1, v.2 + 1) (fun e ↦ ζ e.1) t ≠ 0) :
+    (hs : (czxPEPS width height).component v (fun e ↦ ζ e.val) s ≠ 0)
+    (ht : (czxPEPS width height).component (v.1, v.2 + 1) (fun e ↦ ζ e.val) t ≠ 0) :
     czxTopLeft s = czxBottomLeft t ∧ czxTopRight s = czxBottomRight t := by
   have hu := (czx_component_constraints' ζ v s hs).1
   have hd := (czx_component_constraints' ζ (v.1, v.2 + 1) t ht).2.2.1
@@ -109,7 +109,7 @@ private theorem czx_oriented_head_qubit
     (R : Finset (TorusVertex width height))
     (ζ : Edge (torusGraph width height) → Fin 4)
     (σ : TorusVertex width height → Fin 16)
-    (hn : ∀ v ∈ R, (czxPEPS width height).component v (fun e ↦ ζ e.1) (σ v) ≠ 0)
+    (hn : ∀ v ∈ R, (czxPEPS width height).component v (fun e ↦ ζ e.val) (σ v) ≠ 0)
     (e : Edge (torusGraph width height)) (he : ManyBody.IsRegionBoundaryEdge R e)
     (p : TorusVertex width height) (hp : czxBoundaryHeadPlaquette R e = p) :
     ((p.1 - 1, p.2) ∈ R ∧
@@ -197,7 +197,7 @@ private theorem czx_oriented_tail_qubit
     (R : Finset (TorusVertex width height))
     (ζ : Edge (torusGraph width height) → Fin 4)
     (σ : TorusVertex width height → Fin 16)
-    (hn : ∀ v ∈ R, (czxPEPS width height).component v (fun e ↦ ζ e.1) (σ v) ≠ 0)
+    (hn : ∀ v ∈ R, (czxPEPS width height).component v (fun e ↦ ζ e.val) (σ v) ≠ 0)
     (e : Edge (torusGraph width height)) (he : ManyBody.IsRegionBoundaryEdge R e)
     (p : TorusVertex width height) (hp : czxBoundaryTailPlaquette R e = p) :
     ((p.1 - 1, p.2) ∈ R ∧
@@ -287,7 +287,7 @@ theorem czx_plaquette_qubit_eq_of_not_checkerboard
     (R : Finset (TorusVertex width height))
     (ζ : Edge (torusGraph width height) → Fin 4)
     (σ : TorusVertex width height → Fin 16)
-    (hn : ∀ v ∈ R, (czxPEPS width height).component v (fun e ↦ ζ e.1) (σ v) ≠ 0)
+    (hn : ∀ v ∈ R, (czxPEPS width height).component v (fun e ↦ ζ e.val) (σ v) ≠ 0)
     (p : TorusVertex width height)
     (hnc₁ : ¬ ((p.1 - 1, p.2) ∈ R ∧ p ∉ R ∧ (p.1, p.2 - 1) ∈ R ∧ (p.1 - 1, p.2 - 1) ∉ R))
     (hnc₂ : ¬ ((p.1 - 1, p.2) ∉ R ∧ p ∈ R ∧ (p.1, p.2 - 1) ∉ R ∧ (p.1 - 1, p.2 - 1) ∈ R))
@@ -362,14 +362,14 @@ variable (B : SimpleDualBoundary R P)
 /-- Clockwise-oriented boundary bond labels of `R` along `B`. -/
 noncomputable def boundaryLabels (μ : RegionBoundaryConfig (czxPEPS width height) R) :
     Fin P → Fin 4 :=
-  fun i ↦ czxOrientBoundaryBond R (B.edgeEquiv i).1 (μ (B.edgeEquiv i))
+  fun i ↦ czxOrientBoundaryBond R (B.edgeEquiv i).val (μ (B.edgeEquiv i))
 
 /-- Bijective change of coordinates from native crossing-bond labels to clockwise-oriented
 labels. -/
 noncomputable def coordinatesEquiv :
     RegionBoundaryConfig (czxPEPS width height) R ≃ (Fin P → Fin 4) :=
   (Equiv.arrowCongr B.edgeEquiv.symm (Equiv.refl (Fin 4))).trans
-    (Equiv.piCongrRight fun i ↦ czxOrientBoundaryBond R (B.edgeEquiv i).1)
+    (Equiv.piCongrRight fun i ↦ czxOrientBoundaryBond R (B.edgeEquiv i).val)
 
 @[simp] theorem coordinatesEquiv_apply (μ : RegionBoundaryConfig (czxPEPS width height) R) :
     B.coordinatesEquiv μ = B.boundaryLabels μ := rfl
@@ -408,23 +408,24 @@ theorem boundaryLabels_mem_range_of_openRegionWeight_ne_zero
     fun e ↦ if he : ManyBody.IsRegionIncidentEdge R e then η ⟨e, he⟩ else 0
   let σext : TorusVertex width height → Fin 16 :=
     fun v ↦ if hv : v ∈ R then σ ⟨v, hv⟩ else 0
-  have hcomp : ∀ v ∈ R, (czxPEPS width height).component v (fun e ↦ ζ e.1) (σext v) ≠ 0 := by
+  have hcomp : ∀ v ∈ R, (czxPEPS width height).component v (fun e ↦ ζ e.val) (σext v) ≠ 0 := by
     intro v hv
     have hv' := (Finset.prod_ne_zero_iff.mp hηw) ⟨v, hv⟩ (Finset.mem_univ _)
-    have hζ : (fun e : IncidentEdge (torusGraph width height) v ↦ ζ e.1) =
-        fun e ↦ η ⟨e.1, isRegionIncidentEdge_of_regionVertex R ⟨v, hv⟩ e⟩ := by
+    have hζ : (fun e : IncidentEdge (torusGraph width height) v ↦ ζ e.val) =
+        fun e ↦ η ⟨e.val, isRegionIncidentEdge_of_regionVertex R ⟨v, hv⟩ e⟩ := by
       funext e
       exact dite_eq_left (isRegionIncidentEdge_of_regionVertex R ⟨v, hv⟩ e)
     simpa [σext, hv, hζ] using hv'
-  have hζμ : ∀ i : Fin P, ζ (B.edgeEquiv i).1 = μ (B.edgeEquiv i) := fun i ↦ by
-    have htouch := ManyBody.isRegionBoundaryEdge_touches R (B.edgeEquiv i).2
-    have h1 : ζ (B.edgeEquiv i).1 = η ⟨(B.edgeEquiv i).1, htouch⟩ := dite_eq_left htouch
+  have hζμ : ∀ i : Fin P, ζ (B.edgeEquiv i).val = μ (B.edgeEquiv i) := fun i ↦ by
+    have htouch := ManyBody.isRegionBoundaryEdge_touches R (B.edgeEquiv i).property
+    have h1 : ζ (B.edgeEquiv i).val = η ⟨(B.edgeEquiv i).val, htouch⟩ := dite_eq_left htouch
     exact h1.trans (congrFun hημ (B.edgeEquiv i))
   let c : Fin P → Fin 2 := fun i ↦ (czxBond.symm (B.boundaryLabels μ i)).1
   refine ⟨c, funext fun i ↦ ?_⟩
   have hnc := B.not_checkerboard (i + 1)
   have hq := czx_plaquette_qubit_eq_of_not_checkerboard R ζ σext hcomp (B.plaquette (i + 1))
-    hnc.1 hnc.2 (B.edgeEquiv i).1 (B.edgeEquiv (i + 1)).1 (B.edgeEquiv i).2 (B.edgeEquiv (i + 1)).2
+    hnc.1 hnc.2 (B.edgeEquiv i).val (B.edgeEquiv (i + 1)).val (B.edgeEquiv i).property
+      (B.edgeEquiv (i + 1)).property
     (B.head_eq i) (B.tail_eq (i + 1))
   rw [hζμ i, hζμ (i + 1)] at hq
   change B.boundaryLabels μ i = czxBond (c i, c (i + 1))
@@ -436,13 +437,13 @@ theorem boundaryLabels_mem_range_of_openRegionWeight_ne_zero
 bit assignment realizing `B.effectiveBoundaryConfig c`. -/
 theorem exists_plaquetteBoundary (c : Fin P → Fin 2) :
     ∃ q : TorusVertex width height → Fin 2,
-      (fun e ↦ czxPlaquetteBondConfig q e.1) = B.effectiveBoundaryConfig c := by
+      (fun e ↦ czxPlaquetteBondConfig q e.val) = B.effectiveBoundaryConfig c := by
   classical
   let q := Function.extend B.plaquette c (fun _ ↦ (0 : Fin 2))
   have hq : ∀ i, q (B.plaquette i) = c i := B.plaquette.injective.extend_apply c (fun _ ↦ 0)
   refine ⟨q, B.coordinatesEquiv.injective ?_⟩
   rw [effectiveBoundaryConfig, Equiv.apply_symm_apply]
-  change B.boundaryLabels (fun e ↦ czxPlaquetteBondConfig q e.1) = czxBoundaryLegs P c
+  change B.boundaryLabels (fun e ↦ czxPlaquetteBondConfig q e.val) = czxBoundaryLegs P c
   funext i
   dsimp only [boundaryLabels]
   rw [czxBoundaryOrientedPlaquetteBond, B.tail_eq i, B.head_eq i, hq i, hq (i + 1)]
@@ -453,7 +454,7 @@ theorem exists_boundaryMatrix_selector (c : Fin P → Fin 2) :
     ∃ σ, ∀ c', B.boundaryMatrix σ c' = if c' = c then 1 else 0 := by
   classical
   obtain ⟨q, hμ⟩ := B.exists_plaquetteBoundary c
-  let σ : RegionPhysicalConfig (d := 16) R := fun v ↦ czxPlaquettePhysical q v.1
+  let σ : RegionPhysicalConfig (d := 16) R := fun v ↦ czxPlaquettePhysical q v.val
   have hself : openRegionWeight (czxPEPS width height) R (B.effectiveBoundaryConfig c) σ = 1 := by
     rw [← hμ]
     exact openRegionWeight_czxPlaquettePhysical R q
@@ -516,7 +517,7 @@ private theorem coordinatesEquiv_flip (μ : RegionBoundaryConfig (czxPEPS width 
       fun i ↦ czxLegFlip (B.coordinatesEquiv μ i) := by
   funext i
   simp only [coordinatesEquiv_apply, boundaryLabels, czxRegionBoundaryFlip, czxOrientBoundaryBond]
-  by_cases h : czxBoundaryNeedsSwap R (B.edgeEquiv i).1 = true
+  by_cases h : czxBoundaryNeedsSwap R (B.edgeEquiv i).val = true
   · simp only [h, ↓reduceIte]
     exact (czxLegFlip_swap _).symm
   · simp [h]
@@ -542,9 +543,9 @@ private theorem regionBoundaryPhase_coordinates
       apply Finset.prod_congr rfl
       intro i _
       change czxLegPhase (μ (B.edgeEquiv i)) =
-        czxLegPhase (czxOrientBoundaryBond R (B.edgeEquiv i).1 (μ (B.edgeEquiv i)))
+        czxLegPhase (czxOrientBoundaryBond R (B.edgeEquiv i).val (μ (B.edgeEquiv i)))
       rw [czxOrientBoundaryBond]
-      by_cases h : czxBoundaryNeedsSwap R (B.edgeEquiv i).1 = true
+      by_cases h : czxBoundaryNeedsSwap R (B.edgeEquiv i).val = true
       · simp only [h, ↓reduceIte]
         exact (czxLegPhase_swap _).symm
       · simp [h]

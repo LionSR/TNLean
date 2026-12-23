@@ -29,10 +29,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1.2
 (`Papers/2203.12563/REsubmission.tex`, lines 1845–1889).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open CategoryTheory groupCohomology ScalarCohomology
@@ -45,10 +41,6 @@ section KleinPhases
 local notation "ka" => (Multiplicative.ofAdd (1, 0) : Multiplicative (ZMod 2 × ZMod 2))
 local notation "kb" => (Multiplicative.ofAdd (0, 1) : Multiplicative (ZMod 2 × ZMod 2))
 local notation "kc" => (Multiplicative.ofAdd (1, 1) : Multiplicative (ZMod 2 × ZMod 2))
-
-private theorem klein_elem_cases (g : Multiplicative (ZMod 2 × ZMod 2)) :
-    g = 1 ∨ g = ka ∨ g = kb ∨ g = kc := by
-  revert g; decide
 
 private theorem fin5_cases : ∀ i : Fin 5, i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by decide
 
@@ -75,21 +67,21 @@ theorem subgroup_klein_cases (H : Subgroup (Multiplicative (ZMod 2 × ZMod 2))) 
   have hc2 : kc ^ 2 = 1 := by decide
   by_cases ha : ka ∈ H <;> by_cases hb : kb ∈ H
   · right; right; right; right; apply le_antisymm le_top; intro g _
-    rcases klein_elem_cases g with rfl | rfl | rfl | rfl
+    rcases klein_cases g with rfl | rfl | rfl | rfl
     · exact H.one_mem
     · exact ha
     · exact hb
     · exact show ka * kb ∈ H from H.mul_mem ha hb
   · right; left; apply le_antisymm ?_ (Subgroup.zpowers_le.mpr ha)
     intro g hg; rw [klein_mem_zpowers_iff ka g ha2]
-    rcases klein_elem_cases g with rfl | rfl | rfl | rfl
+    rcases klein_cases g with rfl | rfl | rfl | rfl
     · exact Or.inl rfl
     · exact Or.inr rfl
     · exact (hb hg).elim
     · exact (hb (show ka * kc ∈ H from H.mul_mem ha hg)).elim
   · right; right; left; apply le_antisymm ?_ (Subgroup.zpowers_le.mpr hb)
     intro g hg; rw [klein_mem_zpowers_iff kb g hb2]
-    rcases klein_elem_cases g with rfl | rfl | rfl | rfl
+    rcases klein_cases g with rfl | rfl | rfl | rfl
     · exact Or.inl rfl
     · exact (ha hg).elim
     · exact Or.inr rfl
@@ -97,13 +89,13 @@ theorem subgroup_klein_cases (H : Subgroup (Multiplicative (ZMod 2 × ZMod 2))) 
   · by_cases hc : kc ∈ H
     · right; right; right; left; apply le_antisymm ?_ (Subgroup.zpowers_le.mpr hc)
       intro g hg; rw [klein_mem_zpowers_iff kc g hc2]
-      rcases klein_elem_cases g with rfl | rfl | rfl | rfl
+      rcases klein_cases g with rfl | rfl | rfl | rfl
       · exact Or.inl rfl
       · exact (ha hg).elim
       · exact (hb hg).elim
       · exact Or.inr rfl
     · left; apply le_antisymm ?_ bot_le; intro g hg
-      rcases klein_elem_cases g with rfl | rfl | rfl | rfl
+      rcases klein_cases g with rfl | rfl | rfl | rfl
       · rfl
       · exact (ha hg).elim
       · exact (hb hg).elim
@@ -223,26 +215,28 @@ theorem natCard_abelianMPOPhase_kleinCocycleFamily (p q r : ZMod 2) :
         norm_num)
   let eSub : Fin 5 ≃ Subgroup K4 := Equiv.ofBijective kleinSub kleinSub_bijective
   let eIdx : { i : Fin 5 // adm (kleinSub i) } ≃ { H : Subgroup K4 // adm H } :=
-    { toFun := fun i ↦ ⟨eSub i.1, i.2⟩
-      invFun := fun H ↦ ⟨eSub.symm H.1, by
-        rw [show kleinSub (eSub.symm H.1) = H.1 from eSub.apply_symm_apply H.1]; exact H.2⟩
-      left_inv := fun i ↦ Subtype.ext (eSub.symm_apply_apply i.1)
-      right_inv := fun H ↦ Subtype.ext (eSub.apply_symm_apply H.1) }
+    { toFun := fun i ↦ ⟨eSub i.val, i.property⟩
+      invFun := fun H ↦ ⟨eSub.symm H.val, by
+        rw [show kleinSub (eSub.symm H.val) = H.val from eSub.apply_symm_apply H.val];
+          exact H.property⟩
+      left_inv := fun i ↦ Subtype.ext (eSub.symm_apply_apply i.val)
+      right_inv := fun H ↦ Subtype.ext (eSub.apply_symm_apply H.val) }
   let ePhase : (Σ i : { i : Fin 5 // adm (kleinSub i) },
-      groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub i.1) ℂˣ)) ≃
+      groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub i.val) ℂˣ)) ≃
       AbelianMPOPhase K4 (kleinCocycleFamily p q r) :=
     Equiv.sigmaCongrLeft (β := fun H : { H : Subgroup K4 // adm H } ↦
-      groupCohomology.H2 (Rep.ofMulDistribMulAction H.1 ℂˣ)) eIdx
+      groupCohomology.H2 (Rep.ofMulDistribMulAction H.val ℂˣ)) eIdx
   have hF : ∀ i : { i : Fin 5 // adm (kleinSub i) },
-      Finite (groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub i.1) ℂˣ)) :=
-    fun i ↦ hfinH2 i.1
+      Finite (groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub i.val) ℂˣ)) :=
+    fun i ↦ hfinH2 i.val
   rw [← Nat.card_congr ePhase, Nat.card_sigma]
   have hsum : (∑ i : { i : Fin 5 // adm (kleinSub i) },
-      Nat.card (groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub i.1) ℂˣ))) =
+      Nat.card (groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub i.val) ℂˣ))) =
       ∑ i : Fin 5, if adm (kleinSub i) then
         Nat.card (groupCohomology.H2 (Rep.ofMulDistribMulAction (kleinSub i) ℂˣ)) else 0 := by
     rw [← Finset.sum_filter]
-    refine Finset.sum_bij (fun i _ ↦ i.1) (fun i _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, i.2⟩)
+    refine Finset.sum_bij (fun i _ ↦ i.val) (fun i _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+      i.property⟩)
       (fun _ _ _ _ h ↦ Subtype.ext h) (fun i hi ↦ ⟨⟨i, (Finset.mem_filter.mp hi).2⟩,
         Finset.mem_univ _, rfl⟩) (fun _ _ ↦ rfl)
   rw [hsum, Fin.sum_univ_five]

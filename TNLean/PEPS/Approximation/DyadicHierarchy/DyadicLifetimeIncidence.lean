@@ -32,7 +32,7 @@ and each corner coordinate is within `c · 2 ^ j` of the closed interval of the 
 The bound depends only on `c` and `G`. The first step, that the gates of a block party belong
 to near repaintings and junction resizes, needs the gates of the protocol, which are not
 constructed here; the guide part of the invariant is in
-`TNLean.PEPS.Approximation.DyadicLevelSchedule`.
+`TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule`.
 
 ## Main results
 

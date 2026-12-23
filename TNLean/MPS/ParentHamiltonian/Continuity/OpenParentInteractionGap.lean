@@ -171,7 +171,6 @@ theorem _root_.MPTensor.CanonicalFormData.exists_uniform_openInteraction_gap_of_
   exact exists_uniform_hamiltonian_chainTranslates_gap_of_compact_canonical_gap
     (fun _ ↦ A) continuous_const H hH hParent hK hγ (fun _ _ N hN ↦ hGap N hN)
 
-set_option linter.style.longLine false in
 /-- At range \(R\geq3D^5\), a compact continuous family of positive parent
 interactions for a fixed canonical tensor of positive bond dimension \(D\)
 has one uniform open-chain gap for all chain lengths \(N\geq R\): every eigenvalue of each

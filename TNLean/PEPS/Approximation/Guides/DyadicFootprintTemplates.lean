@@ -35,10 +35,10 @@ guides of a large-scale repainting and their point treatments:
 
 The unmodified guides are those of `RepaintingBaseline.IsUnmodifiedGuide`, which include the
 auxiliary guide after the lens exchange. The same ratios for the source's guides sampled after a
-small displacement are in `TNLean.PEPS.Approximation.DyadicReadingFootprints`.
+small displacement are in `TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints`.
 
 The direct repaintings and the resizings, whose guides are block guides in units of `n`, are in
-`TNLean.PEPS.Approximation.DyadicBlockFootprints`.
+`TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints`.
 
 Distances are ambient sup distances: `ℝ × ℝ` carries the maximum metric.
 
@@ -670,7 +670,7 @@ instance : Finite TemplateIndex := by
 /-- The template guide of an index, in units of `t` about the mark: the reference guide about the
 corner, scaled by `1/32`, point-treated on the unit square about the origin, and relabelled. -/
 noncomputable def footprintTemplate (i : TemplateIndex) (u : ℝ × ℝ) : BlockSlot 1 :=
-  i.2.2.2 (pointTreated 0 1 i.2.2.1 (fun u => i.1.1 (i.2.1.1 + (1 / 32 : ℝ) • u)) u)
+  i.2.2.2 (pointTreated 0 1 i.2.2.1 (fun u => i.1.val (i.2.1.val + (1 / 32 : ℝ) • u)) u)
 
 /-! ### The guides near a mark are relabelled templates -/
 
@@ -758,7 +758,7 @@ theorem exists_reference_eq {g : ℝ × ℝ → ι} (hg : (blockBaseline hn lab 
 theorem exists_template_eq {g : ℝ × ℝ → ι}
     (hg : (blockBaseline hn lab S B).IsUnmodifiedGuide g) {Q : ℤ × ℤ} (hQ : IsBlockCornerOf S Q)
     (ht : 0 < t) (htn : 8 * t < n) (Pκ : Option (BlockSlot 1)) :
-    ∃ i : TemplateIndex, i.2.1.1 = cornerOffset S Q ∧ i.2.2.1 = Pκ ∧
+    ∃ i : TemplateIndex, i.2.1.val = cornerOffset S Q ∧ i.2.2.1 = Pκ ∧
       i.2.2.2 = classRep (blockSlotLabel (fun R => lab (R + S)) B) ∧
       ∀ q ∈ ball (blockCorner n Q) (4 * t),
         pointTreated (blockCorner n Q) t (Pκ.map (blockSlotLabel (fun R => lab (R + S)) B))

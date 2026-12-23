@@ -292,11 +292,11 @@ theorem rectangularPrintedBlockedGates_isUnitaryBetween (k : ℕ) (hk : 0 < k)
     (rectangularPrintedBlockedInputGate k hk u v).IsUnitaryBetween ∧
       (rectangularPrintedBlockedOutputGate k hk v).IsUnitaryBetween := by
   have h1ℓ : (1 : Matrix (Fin ℓ) (Fin ℓ) ℂ).IsUnitaryBetween :=
-    (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)
+    Matrix.isUnitaryBetween_one
   have h1r : (1 : Matrix (Fin r) (Fin r) ℂ).IsUnitaryBetween :=
-    (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)
+    Matrix.isUnitaryBetween_one
   have h1w : (1 : Matrix (Fin (k - 1) → α) (Fin (k - 1) → α) ℂ).IsUnitaryBetween :=
-    (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)
+    Matrix.isUnitaryBetween_one
   have hmid := h1ℓ.kronecker _ _
     ((Matrix.IsUnitaryBetween.piKronecker (fun _ : Fin (k - 1) ↦ hv)).kronecker _ _ h1r)
   have hU := (twoSiteUnshiftedLayer_isUnitaryBetween (N := k) u hu).reindex _

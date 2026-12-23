@@ -28,7 +28,7 @@ This yields without any ambient canonicality or square-rank hypothesis:
 * unconditional four-spin dagger-trick unwinding and all-length sequential unwinding
   (`TwoSiteStandardFormData.exists_unwind_dagger_trick_of_even_mpo_eq_adjoint` and
   `TwoSiteStandardFormData.exists_printed_sequential_unwinding_of_even_mpo_eq_adjoint`);
-* bare simple-MPU entry points
+* the statements for a simple MPU
   (`IsMPUSimple.exists_printedBlocking_of_blockOp_two_even_mpo_eq_adjoint` and
   `IsMPUSimple.exists_printedBlocking_of_even_mpo_eq_adjoint`) that extract a reduced
   canonical-form-II representative directly from `IsMPUSimple U` and deliver square source
@@ -348,7 +348,7 @@ end UnconditionalUnwinding
 
 section SimpleMPUBareEntry
 
-/-- **Bare simple-MPU entry point for printed blocking, trace parity, and sequential
+/-- **Simple MPUs: printed blocking, trace parity, and sequential
 unwinding.** Starting from any bare simple MPU tensor `U` whose two-site block is
 self-adjoint on even rings of length greater than one (with no canonical-form-II,
 pre-supplied standard form, or square-rank hypothesis), extract a reduced simple
@@ -456,7 +456,7 @@ theorem IsMPUSimple.exists_printedBlocking_of_blockOp_two_even_mpo_eq_adjoint
     fun hodd ↦ (ho hodd).trans (S₀.timeReversalSign_eq_intrinsic.trans hsignV),
     fun heven ↦ (he heven).trans (S₀.doubled.timeReversalSign_eq_intrinsic.trans hsignV₂)⟩
 
-/-- **Bare simple-MPU entry point under single-site even-ring self-adjointness.**
+/-- **Simple MPUs under single-site even-ring self-adjointness.**
 Specializes `IsMPUSimple.exists_printedBlocking_of_blockOp_two_even_mpo_eq_adjoint` to
 any bare simple MPU tensor `U` satisfying `mpo U (2 * N) = (mpo U (2 * N))ᴴ` for every
 `N > 0`, with no pre-supplied canonical form, standard form, or square-rank hypothesis.

@@ -21,10 +21,10 @@ is the regular `G`-isometric specialization of the independence statement in Sch
 Cirac, and Pérez-García, arXiv:1001.3807, Theorem 5.9 (`Papers/1001.3807/paper_v3.tex`,
 lines 1582–1621). Orthogonality and independence for all pair classes are auxiliary
 refinements and extensions of that closure-vector argument. The isometry assumption
-for regular virtual representations is removed in `TNLean.PEPS.RegularGInjectiveTorus`.
-Independence for general semi-regular virtual representations is proved in
-`TNLean.PEPS.GInjectiveTorusSectors`; identification with the parent-Hamiltonian ground
-space remains separate. See
+for regular virtual representations is removed in
+`TNLean.PEPS.Injectivity.TorusSector.RegularGInjectiveTorus`. Independence for general semi-regular
+virtual representations is proved in `TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors`;
+identification with the parent-Hamiltonian ground space remains separate. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Rectangular tori, including size-one dimensions, are algebraic extensions of the overlap
@@ -163,7 +163,7 @@ theorem IsGIsometric.linearIndependent_torusGClosureClass_commuting
     (ha : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap a)) :
     LinearIndependent ℂ (fun C : CommutingPairConjugacyClass G =>
       torusGClosureClass (width := width) (height := height)
-        (leftRegularMatrix G) a ha.invariant C.1) :=
+        (leftRegularMatrix G) a ha.invariant C.val) :=
   ha.linearIndependent_torusGClosureClass.comp Subtype.val Subtype.val_injective
 
 end TNLean.PEPS

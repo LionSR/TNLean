@@ -126,7 +126,7 @@ theorem isUnitaryBetween_doubledU {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
     {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ} (hu : u.IsUnitaryBetween)
     (hv : v.IsUnitaryBetween) : (doubledU u v).IsUnitaryBetween := by
   have h1 : ∀ n : ℕ, (1 : Matrix (Fin n) (Fin n) ℂ).IsUnitaryBetween := fun n ↦
-    (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)
+    Matrix.isUnitaryBetween_one
   have hmid := Matrix.IsUnitaryBetween.kronecker _ _ (h1 ℓ)
     (Matrix.IsUnitaryBetween.kronecker _ _ hv (h1 r))
   have huu := (Matrix.IsUnitaryBetween.kronecker _ _ hu hu).reindex _ (doubledMidEquiv ℓ r)
@@ -136,7 +136,7 @@ theorem isUnitaryBetween_doubledU {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
 theorem isUnitaryBetween_doubledV {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     (hv : v.IsUnitaryBetween) : (doubledV v).IsUnitaryBetween := by
   have h1 : (1 : Matrix α α ℂ).IsUnitaryBetween :=
-    (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)
+    Matrix.isUnitaryBetween_one
   exact (Matrix.IsUnitaryBetween.kronecker _ _ h1
     (Matrix.IsUnitaryBetween.kronecker _ _ hv h1)).reindex _ _ _
 

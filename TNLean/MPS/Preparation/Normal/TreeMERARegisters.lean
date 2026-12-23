@@ -8,6 +8,7 @@ import TNLean.MPS.Preparation.Normal.LogDepthPreparation
 import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 import TNLean.MPS.Preparation.Tree.UnequalMERA
 import TNLean.MPS.Preparation.Tree.PolarMerge
+import Mathlib.Analysis.SpecialFunctions.Log.Base
 
 /-!
 # Normal MPS as finite-range MERA at every chain length

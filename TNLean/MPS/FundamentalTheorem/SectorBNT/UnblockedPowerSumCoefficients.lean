@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
-import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPeriodicExpansion
+import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
+import TNLean.MPS.FundamentalTheorem.SectorBNT.PowerSumCoefficients
 
 /-!
 # Power-sum structure of length-dependent coefficients, without blocking
@@ -49,6 +50,42 @@ open Filter Topology
 namespace MPSTensor
 
 variable {β : Type*} [Fintype β]
+
+open scoped ComplexOrder in
+/-- **Trace reduction into periodic representative classes.**
+
+Every MPS tensor `B` decomposes, at every positive length, into finitely many
+gauge-and-scalar equivalence classes of periodic representatives: there are a
+finite index set `Fin g`, periodic representatives `A j` with periods
+`per j`, and finite nonzero weight multiplicities `α j` (indexed by `Fin
+(copies j)`) such that `v_L(B) = ∑_j (∑_q (α j q)^L) v_L(A j)` for every
+`L ≥ 1`.
+
+This is the trace-reduction and explicit-multiplicity construction of
+`t1_unblocked.tex`, §"Trace reduction and explicit multiplicities": the periodic
+block decomposition of `B`, grouped into phase classes. -/
+theorem exists_irreducible_expansion {DB : ℕ} (B : MPTensor β (Fin DB)) :
+    ∃ (g : ℕ) (dimRep : Fin g → ℕ) (A : (j : Fin g) → MPTensor β (Fin (dimRep j)))
+      (per : Fin g → ℕ) (copies : Fin g → ℕ) (α : (j : Fin g) → Fin (copies j) → ℂ),
+      (∀ j, 0 < dimRep j) ∧
+      (∀ j, IsPeriodic (per j) (A j)) ∧
+      (∀ j, 0 < copies j) ∧
+      (∀ j q, α j q ≠ 0) ∧
+      (∀ j k : Fin g, j ≠ k → ∀ h : dimRep j = dimRep k,
+        ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h) (A j)) (A k)) ∧
+      (∀ L : ℕ, 0 < L → ∀ σ : Fin L → β,
+        mpv B σ = ∑ j : Fin g, (∑ q : Fin (copies j), (α j q) ^ L) * mpv (A j) σ) ∧
+      ∑ j : Fin g, copies j * dimRep j ≤ DB := by
+  obtain ⟨r, dim, μ, blocks, period, hPer, hμ, hDim, hSame, hDimLe⟩ :=
+    exists_periodic_blockDecomposition B
+  let classes := mpvPhaseClassData blocks
+  obtain ⟨ξ, hξ, hTotDim, hSameP, -⟩ :=
+    classes.exists_unitary_sectorDecomposition μ (fun k => (hμ k).ne') hPer
+  let P := classes.toSectorDecomposition μ ξ (fun k => (hμ k).ne') hξ
+  exact ⟨P.basisCount, P.basisDim, P.basis, _, P.copies, P.weight, fun j => hDim (classes.repr j),
+    fun j => hPer (classes.repr j), P.copies_pos, P.weight_ne_zero, classes.blocks_not_equiv,
+    fun L hL σ => ((hSame.trans hSameP) L hL σ).trans (P.mpv_toTensor_eq_sum_coeff σ),
+    (P.totalDim_eq_sum.symm.trans hTotDim).le.trans hDimLe⟩
 
 omit [Fintype β] in
 /-- At any positive length `L` where the combined family of unmatched periodic blocks and
@@ -246,7 +283,7 @@ theorem exists_matching_of_span
     · exact fun hRep =>
         hdistinctC γ γ' (fun heq => hxy (by rw [heq])) h hRep.toGaugePhaseEquiv
   obtain ⟨N₀, hLI⟩ :=
-    exists_eventually_linearIndependent_of_periodic_blocks_not_repeated F perF hPerF p hDivF
+    periodicBasis_eventuallyLinearlyIndependent F perF hPerF p hDivF
       hNonrepF
   -- Matching scalars: whenever `lab j = some γ`, the periodic vectors of `C γ`
   -- are a power of a fixed nonzero scalar times those of `A j`.
@@ -304,10 +341,8 @@ theorem exists_matching_of_span
     by_cases hex : ∃ γ' : Γ, ∃ hd : dimRep j = DM γ',
         GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) hd) (A j)) (C γ')
     · obtain ⟨γ', h', hGPE'⟩ := hex
-      have hGPE'' : GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor β (Fin n)) h') (A j))
-          (fun i => τ0 γ' • M γ' i) :=
-        gaugePhaseEquiv_trans hGPE' (hGaugeC γ').symm.toGaugePhaseEquiv
-      exact absurd (gaugePhaseEquiv_of_gaugePhaseEquiv_smul_right (hτ0 γ') hGPE'')
+      obtain ⟨X, hX⟩ := hGaugeC γ'
+      exact absurd (hGPE'.trans (GaugePhaseEquiv.symm ⟨X, τ0 γ', hτ0 γ', fun i => by simp [hX i]⟩))
         (hj γ' h')
     · simp only [hlab_def, dite_eq_right hex]
   exact hUEmpty.false ⟨j, hlabNone⟩

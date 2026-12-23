@@ -158,8 +158,6 @@ private theorem uniform_fixed_cut_log_rank_le {Kc b0 etaLD b g g' u u' a : ℝ}
   have hsrLe : (n : ℝ) ≤ ((W * D1 ^ 2 : ℕ) : ℝ) := by exact_mod_cast hrank
   exact (Real.log_le_log hsrPos hsrLe).trans hbudget
 
-set_option maxHeartbeats 800000 in
--- The fixed-cut rank proof retains dependent physical interval configuration coordinates.
 /-- One universal constant, quantified before `etaLD > 0`, controls the strict fixed-cut
 approximation rank for every positive local dimension `q ≥ 1`, every prescribed interval `J`,
 every positive deficit `v`, and every accuracy `0 < delta ≤ 1`. Bandwidth-uniform version of

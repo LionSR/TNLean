@@ -32,8 +32,8 @@ Applies to `exists_physical_dg_normalized_approximation_of_independent_scales`,
 **Scope restriction (gap dependence):** The bounds use `min gamma 1`.
 For `0 < gamma ≤ 1` this is the printed quantitative dependence; for larger
 gaps it costs the factor `max gamma 1 ≤ 1 + log r / log q` in the exponent,
-as proved in `TNLean.MPS.AreaLaw.ALVV.LargeGapComparison` and recorded in
-`docs/paper-gaps/alvv16_approximation_parameters.tex`. Applies to
+as proved in `TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LargeGapComparison` and
+recorded in `docs/paper-gaps/alvv16_approximation_parameters.tex`. Applies to
 `exists_physical_dg_normalized_approximation_of_independent_scales`,
 `exists_physical_dg_interval_normalized_approximation`,
 `exists_physical_dg_normalized_isOpenMPS_approximation`,

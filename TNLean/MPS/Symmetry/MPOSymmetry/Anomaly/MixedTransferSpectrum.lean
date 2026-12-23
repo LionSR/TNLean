@@ -68,7 +68,7 @@ private theorem trace_pow_eq_of_charpoly_eq {n : Type*} [Fintype n] [DecidableEq
       rw [Polynomial.coeff_zero_eq_eval_zero, Matrix.eval_charpolyRev]
     simpa only [hc0, one_mul, Nat.sub_zero] using heq0
 
-private theorem multiset_map_sum_eq_sum_toFinset_count (s : Multiset ℂ) (f : ℂ → ℂ) :
+theorem multiset_map_sum_eq_sum_toFinset_count (s : Multiset ℂ) (f : ℂ → ℂ) :
     (s.map f).sum = ∑ z ∈ s.toFinset, (s.count z : ℂ) * f z := by
   classical
   induction s using Multiset.induction_on with
@@ -131,7 +131,7 @@ theorem trace_pow_eq_sum_charpoly_roots {n : Type*} [Fintype n] [DecidableEq n]
     ← hmult, Multiset.map_map, Finset.sum_eq_multiset_sum]
   rfl
 
-private theorem trace_pow_eq_sum_finset {p : Type*} [Fintype p] [DecidableEq p]
+theorem trace_pow_eq_sum_finset {p : Type*} [Fintype p] [DecidableEq p]
     (N : Matrix p p ℂ) (S : Finset ℂ) (h0 : (0 : ℂ) ∉ S)
     (hsub : ∀ z ∈ N.charpoly.roots.toFinset, z ≠ 0 → z ∈ S) {k : ℕ} (hk : 0 < k) :
     Matrix.trace (N ^ k) = ∑ z ∈ S, (N.charpoly.rootMultiplicity z : ℂ) * z ^ k := by
@@ -377,7 +377,7 @@ theorem simpleEigenvalue_one_pairing_ne_zero
       have hu' : u - M u = w := hu
       calc M u - u = -(u - M u) := by abel
         _ = -w := by rw [hu']
-    simp only [pow_two, Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply,
+    simp only [pow_two, mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self,
       one_smul, hMu, map_neg, hMw, sub_self, neg_zero]
   rw [← LinearMap.span_singleton_eq_maxGenEigenspace_one_of_simple M w hw hMw hSimple] at hu_gen
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hu_gen

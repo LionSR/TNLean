@@ -347,7 +347,7 @@ private theorem nontrivial_side_inter_eq (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ �
     | exact hne rfl
     | exact hxy (Prod.ext (by linarith) (by linarith))
 
-private theorem elementary_subset_closure (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
+theorem elementary_subset_closure (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
     (split : Fin 4 → Bool) (i : CellFanSlot split) :
     segment ℝ (cellFanStart o ℓ z split i) (cellFanEnd o ℓ z split i) ⊆
       closure (dyadicCell o ℓ z) := by
@@ -406,7 +406,7 @@ private theorem unsplit_endpoints (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ)
   · exact ⟨ha, hb⟩
   all_goals simp [hi] at hm
 
-private theorem whole_endpoints_ne (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ) (s : Fin 4) :
+theorem whole_endpoints_ne (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ) (s : Fin 4) :
     cellFanStart o ℓ z (fun _ ↦ false) ⟨s, 0⟩ ≠
       cellFanEnd o ℓ z (fun _ ↦ false) ⟨s, 0⟩ := by
   intro he
@@ -709,19 +709,6 @@ private theorem whole_endpoints_mem_fullMesh (o : ℝ × ℝ) (ℓ : ℕ)
   exact ⟨corner_mem_fullMesh o ℓ ℓ z ε le_rfl,
     corner_mem_fullMesh o ℓ ℓ z η le_rfl⟩
 
-private theorem corner_mem_closure (o : ℝ × ℝ) (j : ℕ)
-    (w : ℤ × ℤ) (ε : Fin 2 × Fin 2) :
-    dyadicCellCorner o j w ε ∈ closure (dyadicCell o j w) := by
-  have hbound (a : ℝ) (v : ℤ) (e : Fin 2) :
-      a + (2 : ℝ) ^ j * ((v : ℝ) + e.val) ∈
-        Set.Icc (a + (2 : ℝ) ^ j * v) (a + (2 : ℝ) ^ j * (v + 1)) := by
-    have he0 : (0 : ℝ) ≤ e.val := Nat.cast_nonneg _
-    have he1 : (e.val : ℝ) ≤ 1 := by exact_mod_cast (show e.val ≤ 1 by omega)
-    have ht : 0 < (2 : ℝ) ^ j := by positivity
-    constructor <;> nlinarith
-  rw [closure_dyadicCell]
-  exact ⟨hbound o.1 w.1 ε.1, hbound o.2 w.2 ε.2⟩
-
 /-- A corner of an actual coarse cell contributing to the dummy neighborhood
 on a whole actual fine-cell side is a side endpoint.
 Source: area-law Section 11, lines 160–191, 200–207 and 299–310. -/
@@ -741,7 +728,7 @@ theorem dyadicNeighborhood_corner_on_side (o : ℝ × ℝ) (k₀ k : ℕ)
   have hdummyCell : dyadicCell o k₀ w ⊆ dyadicNeighborhood o k₀ Z C := by
     intro y hy
     exact Set.mem_iUnion₂.mpr ⟨w, hw, hy⟩
-  have hxN := closure_mono hdummyCell (corner_mem_closure o k₀ w ε)
+  have hxN := closure_mono hdummyCell (ManyBody.dyadicCellCorner_mem_closure o k₀ w ε)
   have hv := (cellFan_vertices_mem_beltCellMarks o (fineScaleIndex k) z
     (fun _ ↦ false)).2 ⟨s, 0⟩
   have ha := beltCellMarks_subset_closure_dyadicCell o (fineScaleIndex k) z hv.1

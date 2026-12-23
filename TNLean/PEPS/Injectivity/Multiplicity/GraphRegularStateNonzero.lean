@@ -39,11 +39,11 @@ theorem graphBondRegrouping_regularAveragingSite_one :
     graphBondRegrouping (Γ := Γ) (graphBondNetwork (graphAveragingSite (leftRegularMatrix G)))
       (fun _ => (1, 1)) =
       (Fintype.card G : ℂ)⁻¹ ^ Fintype.card V *
-        (Nat.card {q : V → G // ∀ e : Edge Γ, q e.1.2 = q e.1.1} : ℂ) := by
+        (Nat.card {q : V → G // ∀ e : Edge Γ, q e.val.2 = q e.val.1} : ℂ) := by
   classical
   rw [graphBondRegrouping_averagingSite_coherent]
   have heq (q : V → G) (e : Edge Γ) :
-      (1 : G) = q e.1.2 * (q e.1.1)⁻¹ ↔ q e.1.2 = q e.1.1 := by
+      (1 : G) = q e.val.2 * (q e.val.1)⁻¹ ↔ q e.val.2 = q e.val.1 := by
     rw [eq_comm, mul_inv_eq_one]
   simp only [leftRegularMatrix_apply, mul_one, heq, Fintype.prod_boole]
   rw [← Finset.mul_sum, Finset.sum_boole, Nat.card_eq_fintype_card, Fintype.card_subtype]
@@ -54,9 +54,9 @@ theorem graphBondRegrouping_regularAveragingSite_one_re_pos :
     0 < (graphBondRegrouping (Γ := Γ)
       (graphBondNetwork (graphAveragingSite (leftRegularMatrix G))) (fun _ => (1, 1))).re := by
   classical
-  let : Nonempty {q : V → G // ∀ e : Edge Γ, q e.1.2 = q e.1.1} :=
+  let : Nonempty {q : V → G // ∀ e : Edge Γ, q e.val.2 = q e.val.1} :=
     ⟨⟨fun _ => 1, fun _ => rfl⟩⟩
-  have hcount := Nat.card_pos (α := {q : V → G // ∀ e : Edge Γ, q e.1.2 = q e.1.1})
+  have hcount := Nat.card_pos (α := {q : V → G // ∀ e : Edge Γ, q e.val.2 = q e.val.1})
   rw [graphBondRegrouping_regularAveragingSite_one]
   simp only [← Complex.ofReal_natCast, ← Complex.ofReal_inv, ← Complex.ofReal_pow,
     ← Complex.ofReal_mul, Complex.ofReal_re]

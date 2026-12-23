@@ -3,36 +3,21 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.Injectivity.Normal.NormalEdgeComplementCover
+import TNLean.PEPS.Injectivity.Normal.NormalBlocking
 
 /-!
 # Tiling injectivity for the normal PEPS edge-complement block
 
-This file supplies the finite-geometry injectivity argument that the
-square-lattice normal PEPS proof needs for the complementary block \(A_3\)
-around an edge.  It is the realignment recorded in
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`, Section "Remaining
-mathematical obligations", obligations on the local and rotated \(T\)-regions
-and the every-edge construction.
+This file proves that the complementary block \(A_3\) around an interior edge of the square
+lattice is injective, which the normal PEPS proof needs for its blocking around every edge.
+The comparison with the source, which argues through a \(5\times6\) window, is
+`docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 
-The origin-window models of the displayed \(T\)-region and of \(A_3\) have no
-exact cover by contiguous \(2\times3\) and \(3\times2\) rectangles
-(`not_normalSquareRegionT_rectangleCover_at_origin` and its siblings): the
-notch corner of the removed L-shape is flush against the lattice corner, and no
-contained rectangle of either source shape reaches it.  The source proof,
-however, blocks around an edge *in the interior* of a sufficiently large
-lattice, where the removed L-shape is surrounded on every side.  In that
-interior placement the complementary block is a union of contiguous rectangles,
-each of which avoids the removed blocks, so the union-of-injective-regions
-lemma proves it injective with no exact-cover obstruction.
-
-The development has two layers.  First, any contiguous rectangle whose two side
-lengths are at least the source shapes is injective, because it is a finite
-union of the source \(2\times3\) (or \(3\times2\)) rectangles.  Second, the
-interior edge-complement block is the union of four full-length bands around the
-removed L-shape together with two small filler rectangles, all of which avoid
-the removed blocks; combining the rectangle injectivity with union closure gives
-injectivity of the interior complementary block.
+First, a contiguous rectangle whose two side lengths are at least those of a source shape is
+injective, because it is a finite union of source \(2\times3\) (or \(3\times2\)) rectangles.
+Second, \(A_3\) is the union of four full-length bands around the two removed blocks and two
+small filler rectangles, all of which avoid the removed blocks; union closure gives its
+injectivity.
 
 ## References
 
@@ -74,7 +59,7 @@ theorem contiguousRectangle_eq_biUnion_two_by_three
     Finset.mem_range]
   constructor
   · rintro ⟨hx0, hx1, hy0, hy1⟩
-    refine ⟨(min (v.1.1 - xStart) (xLen - 2), min (v.2.1 - yStart) (yLen - 3)), ⟨?_, ?_⟩, ?_⟩
+    refine ⟨(min (v.1.val - xStart) (xLen - 2), min (v.2.val - yStart) (yLen - 3)), ⟨?_, ?_⟩, ?_⟩
     · omega
     · omega
     · omega
@@ -125,7 +110,7 @@ theorem contiguousRectangle_eq_biUnion_three_by_two
     Finset.mem_range]
   constructor
   · rintro ⟨hx0, hx1, hy0, hy1⟩
-    refine ⟨(min (v.1.1 - xStart) (xLen - 3), min (v.2.1 - yStart) (yLen - 2)), ⟨?_, ?_⟩, ?_⟩
+    refine ⟨(min (v.1.val - xStart) (xLen - 3), min (v.2.val - yStart) (yLen - 2)), ⟨?_, ?_⟩, ?_⟩
     · omega
     · omega
     · omega
@@ -158,7 +143,7 @@ theorem shortRectangle_injective
 
 end NormalSquareLatticeRectangleInjectivityHypotheses
 
-/-! ### The interior edge-complement cover -/
+/-! ### The complement of the edge blocks as a union of rectangles -/
 
 /-- The six rectangular pieces covering the interior edge-complement block.
 
@@ -207,20 +192,20 @@ theorem normalSquareEdgeComplementRegion_eq_biUnion_interiorPieces {width height
   ext v
   simp only [mem_normalSquareEdgeComplementRegion, mem_normalSquareRegionTHole, not_or, not_and,
     not_lt, Finset.mem_biUnion, Finset.mem_univ, true_and]
-  have hvx : v.1.1 < width := v.1.2
-  have hvy : v.2.1 < height := v.2.2
+  have hvx : v.1.val < width := v.1.isLt
+  have hvy : v.2.val < height := v.2.isLt
   constructor
   · intro hv
-    by_cases hb : v.2.1 < y0 + 1
+    by_cases hb : v.2.val < y0 + 1
     · exact ⟨0, by simp [interiorEdgeComplementPiece]; omega⟩
-    by_cases ht : y0 + 5 ≤ v.2.1
+    by_cases ht : y0 + 5 ≤ v.2.val
     · exact ⟨1, by simp [interiorEdgeComplementPiece]; omega⟩
-    by_cases hl : v.1.1 < x0
+    by_cases hl : v.1.val < x0
     · exact ⟨2, by simp [interiorEdgeComplementPiece]; omega⟩
-    by_cases hr : x0 + 5 ≤ v.1.1
+    by_cases hr : x0 + 5 ≤ v.1.val
     · exact ⟨3, by simp [interiorEdgeComplementPiece]; omega⟩
     -- now v is inside the bounding box of the hole
-    by_cases hf1 : v.1.1 < x0 + 2
+    by_cases hf1 : v.1.val < x0 + 2
     · exact ⟨4, by simp [interiorEdgeComplementPiece]; omega⟩
     · exact ⟨5, by simp [interiorEdgeComplementPiece]; omega⟩
   · rintro ⟨i, hi⟩
@@ -233,7 +218,7 @@ namespace NormalSquareLatticeRectangleInjectivityHypotheses
 variable {width height : ℕ}
 variable {κ : RegionInjectivityData (SquareLatticeVertex width height)}
 
-/-- **The interior edge-complement block is injective, unconditionally.**
+/-- **The interior edge-complement block is injective.**
 
 When the removed L-shape sits in the interior of a sufficiently large lattice —
 at least one row and column of margin below and to the left, and at least three
@@ -241,11 +226,7 @@ rows and columns of room above and to the right — the complementary block
 \(A_3\) is the union of four surrounding bands and two filler rectangles, each of
 which is a contiguous rectangle avoiding the removed blocks.  Rectangular
 injectivity together with the union-of-injective-regions lemma proves it
-injective, with no exact-cover obstruction and no \(T\)-cover hypothesis.
-
-This is the source-faithful injectivity of the complementary block \(A_3\),
-realigning the local-window argument with the finite PEPS geometry as recorded in
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`.
+injective.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -275,7 +256,7 @@ theorem interiorEdgeComplement_injective
 
 end NormalSquareLatticeRectangleInjectivityHypotheses
 
-/-! ### The interior vertical edge-complement cover -/
+/-! ### The complement around a vertical edge -/
 
 /-- The six rectangular pieces covering the interior vertical edge-complement
 block.
@@ -310,20 +291,20 @@ theorem normalSquareVerticalEdgeComplementRegion_eq_biUnion_interiorPieces {widt
   simp only [normalSquareVerticalEdgeComplementRegion, mem_regionComplement, Finset.mem_union,
     mem_squareLatticeContiguousRectangle, not_or, not_and, not_lt, Finset.mem_biUnion,
     Finset.mem_univ, true_and]
-  have hvx : v.1.1 < width := v.1.2
-  have hvy : v.2.1 < height := v.2.2
+  have hvx : v.1.val < width := v.1.isLt
+  have hvy : v.2.val < height := v.2.isLt
   constructor
   · intro hv
-    by_cases hb : v.2.1 < y0
+    by_cases hb : v.2.val < y0
     · exact ⟨0, by simp [interiorVerticalEdgeComplementPiece]; omega⟩
-    by_cases ht : y0 + 5 ≤ v.2.1
+    by_cases ht : y0 + 5 ≤ v.2.val
     · exact ⟨1, by simp [interiorVerticalEdgeComplementPiece]; omega⟩
-    by_cases hl : v.1.1 < x0 + 1
+    by_cases hl : v.1.val < x0 + 1
     · exact ⟨2, by simp [interiorVerticalEdgeComplementPiece]; omega⟩
-    by_cases hr : x0 + 5 ≤ v.1.1
+    by_cases hr : x0 + 5 ≤ v.1.val
     · exact ⟨3, by simp [interiorVerticalEdgeComplementPiece]; omega⟩
     -- inside the bounding box of the rotated hole
-    by_cases hf1 : v.2.1 < y0 + 2
+    by_cases hf1 : v.2.val < y0 + 2
     · exact ⟨4, by simp [interiorVerticalEdgeComplementPiece]; omega⟩
     · exact ⟨5, by simp [interiorVerticalEdgeComplementPiece]; omega⟩
   · rintro ⟨i, hi⟩
@@ -336,15 +317,14 @@ namespace NormalSquareLatticeRectangleInjectivityHypotheses
 variable {width height : ℕ}
 variable {κ : RegionInjectivityData (SquareLatticeVertex width height)}
 
-/-- **The interior vertical edge-complement block is injective, unconditionally.**
+/-- **The interior vertical edge-complement block is injective.**
 
 This is the rotated counterpart of `interiorEdgeComplement_injective` for a
 vertical edge: when the rotated removed L-shape sits in the interior of a
 sufficiently large lattice, the complementary block is a union of four
 surrounding bands and two filler rectangles, each a contiguous rectangle
 avoiding the removed blocks.  Rectangular injectivity and the
-union-of-injective-regions lemma prove it injective, with no rotated-\(T\)-cover
-hypothesis.
+union-of-injective-regions lemma prove it injective.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1430--1500 of
 `Papers/1804.04964/paper_normal.tex`. -/

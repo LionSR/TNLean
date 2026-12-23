@@ -35,7 +35,7 @@ local orthogonality `⟨ω_j|ω_{j'}⟩ = δ_{jj'}` as a hypothesis. The source 
 pairs of the blocks of eq. (S2) after eq. (S7), citing the canonical-form theory, and this
 file does not derive it. Documented in
 `docs/paper-gaps/mswc24_ghz_form_local_orthogonality.tex`. The hypothesis is proved in
-`TNLean.MPS.Preparation.NonNormalCanonicalForm` for fixed-point pairs placed on one copy of
+`TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm` for fixed-point pairs placed on one copy of
 each block of a canonical form, an identification the source does not make; the source's
 pairs, the fixed points of the positive parts of the blocked tensor, are not formalized.
 `inner_pair_eq_zero_of_disjoint` records the off-diagonal half: pair vectors
@@ -46,7 +46,7 @@ The definitions `nonNormalFixedPointState` and
 here ties `ω_j` to the fixed-point pair of the `j`-th block of a basis of normal tensors,
 `αⱼ` to `ghzAmplitude (bntWeight μ N)`, or the number of blocked sites `M` to `N = qM`;
 these are the intended instances of arXiv:2307.01696, eqs. (19) and (S7), one version of
-which is made in `TNLean.MPS.Preparation.NonNormalCanonicalForm`.
+which is made in `TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm`.
 
 ## Main declarations
 

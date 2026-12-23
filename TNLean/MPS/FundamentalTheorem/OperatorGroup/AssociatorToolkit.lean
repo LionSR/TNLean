@@ -140,6 +140,18 @@ theorem mulTensorAssocInvMatrix_eq_finCongr (D₁ D₂ D₃ : ℕ) :
       (finCongr (mul_assoc D₁ D₂ D₃).symm).toPEquiv.toMatrix := by
   rw [mulTensorAssocInvMatrix, mulTensorAssocEquiv_eq_finCongr, finCongr_symm]
 
+/-- The inverse associator of three bonds of dimension two is the identity matrix. -/
+theorem assocInv_two_two_two :
+    mulTensorAssocInvMatrix 2 2 2 = (1 : Matrix (Fin 8) (Fin 8) ℂ) := by
+  rw [mulTensorAssocInvMatrix_eq_finCongr]
+  exact finCongr_toMatrix_eq_one _
+
+/-- The inverse associator is the identity matrix when the middle bond is trivial. -/
+theorem assocInv_two_one_two :
+    mulTensorAssocInvMatrix 2 1 2 = (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
+  rw [mulTensorAssocInvMatrix_eq_finCongr]
+  exact finCongr_toMatrix_eq_one _
+
 /-- The bond identification of `GroupFamily.castMat` is the permutation matrix of
 `finCongr`; for explicit bond dimensions it is the identity by
 `finCongr_toMatrix_eq_one`. -/

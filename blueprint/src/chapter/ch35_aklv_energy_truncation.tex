@@ -363,8 +363,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
 
 \begin{theorem}[Ground-vector and gap robustness under exterior truncation]
     \label{thm:aklv_robustness}
-    \lean{TNLean.MPS.AreaLaw.AKLV.exists_robust_ground_twoSidedEnergyTruncation,
-        TNLean.MPS.AreaLaw.AKLV.normalized_chain_robustness}
+    \lean{TNLean.MPS.AreaLaw.AKLV.normalized_chain_robustness}
     \leanok
     \uses{def:aklv_normalized_cut_blocks}
     Let $0\le h_i\le I$ act on consecutive pairs of sites of a finite
@@ -385,24 +384,9 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     \cite[Theorem~6.1]{Arad2013AreaLaw}, in its normalized setting.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:aklv_clipped_gap,lem:aklv_projected_residual,lem:aklv_residual_phase}
-    The original supports give the regional commutations and decomposition,
-    so Lemma~\ref{lem:aklv_clipped_gap} supplies $\phi,e'$ and the absolute
-    excited-energy threshold $e+g/2$. Put $\eta=e^{-(t-40)/16}$ and
-    $z=P_t\Omega$. The residual and tail bounds give
-    $\|(K-eI)z\|\le10\eta$ and $\|\Omega-z\|\le2\eta$.
-    Lemma~\ref{lem:aklv_residual_phase} yields
-    \begin{align}
-        \|\Omega-e^{i\theta}\phi\|^2
-         & \le2(20\eta/g+2\eta)^2
-        \le968g^{-2}e^{-(t-40)/8}.
-    \end{align}
-    The cutoff implies $tg\ge32768$. Since
-    $\log968\le967$, $g\log g\ge g-1$ and $g\le1$,
-    \begin{align}
-        g(\log968-2\log g+5)\le972\le tg/16.
-    \end{align}
-    Thus the last squared-distance bound is at most $e^{-t/16}$.
+    \uses{thm:aklv_inverse_gap_robustness}
+    Since $e\ge0$, the cutoff satisfies $32768(e+g)/g^2\ge32768/g$, and
+    Theorem~\ref{thm:aklv_inverse_gap_robustness} applies.
 \end{proof}
 
 
@@ -671,13 +655,18 @@ truncation or the normalization.
     Since $e\le6$ and $0<g\le1$, the condition $tg\ge16$ implies
     $t\ge e+3g/2+8/g$. Lemma~\ref{lem:aklv_inverse_gap_comparison}
     therefore supplies the absolute excited-energy threshold $e+g/2$.
-    Put $\eta=e^{-(t-40)/16}$ and $z=P_t\Omega$. The existing residual
+    Put $\eta=e^{-(t-40)/16}$ and $z=P_t\Omega$. The residual
     and tail estimates give $\|(K-eI)z\|\le10\eta$ and
     $\|\Omega-z\|\le2\eta$. Lemma~\ref{lem:aklv_residual_phase} yields
     \begin{align}
         \|\Omega-e^{i\theta}\phi\|^2
-        \le968g^{-2}e^{-(t-40)/8}\le e^{-t/16},
+         & \le2(20\eta/g+2\eta)^2
+        \le968g^{-2}e^{-(t-40)/8}.
     \end{align}
-    where the final inequality follows from $tg\ge32768$ by the
-    logarithmic estimate in the proof of Theorem~\ref{thm:aklv_robustness}.
+    The cutoff gives $tg\ge32768$. Since
+    $\log968\le967$, $g\log g\ge g-1$ and $g\le1$,
+    \begin{align}
+        g(\log968-2\log g+5)\le972\le tg/16.
+    \end{align}
+    Thus the last squared-distance bound is at most $e^{-t/16}$.
 \end{proof}

@@ -78,10 +78,10 @@ instance : Fintype (ClusterSignalState r q) :=
         (p.1.val = 0 ∧ p.2.val = 0) ∨
         (2 ≤ p.1.val ∧ 1 ≤ p.2.val ∧ p.2.val ≤ p.1.val) } × Fin (q ^ r))
     { toFun := fun x ↦
-        ⟨x.1.1.1.val, x.1.1.2.val, by
-          rcases x.1.2 with h0 | h2
+        ⟨x.1.val.1.val, x.1.val.2.val, by
+          rcases x.1.property with h0 | h2
           · exact Or.inl h0
-          · exact Or.inr ⟨h2.1, Nat.le_of_lt_succ x.1.1.1.isLt, h2.2.1, h2.2.2⟩, x.2⟩
+          · exact Or.inr ⟨h2.1, Nat.le_of_lt_succ x.1.val.1.isLt, h2.2.1, h2.2.2⟩, x.2⟩
       invFun := fun s ↦
         ⟨⟨(⟨s.width, by rcases s.valid with ⟨h0, _⟩ | h2 <;> omega⟩,
            ⟨s.pos, by rcases s.valid with ⟨_, h0⟩ | h2 <;> omega⟩), by

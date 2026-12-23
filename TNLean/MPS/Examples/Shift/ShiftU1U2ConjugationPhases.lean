@@ -28,11 +28,12 @@ $U_2^{(N)} = T^{(N)\dagger}\otimes T^{(N)}$ under complex conjugation symmetry:
   \neq 1 = \det(U_1^{(1)})$, so neither $\widetilde U_1$ nor $\widetilde U_2$ is strictly
   equivalent to the trivial phase $U_1$ under conjugation.
 
-**Scope restriction (missing non-equivalence for `d = 4k + 2`):** The remaining claim of
-Proposition `prop:eqiv-U1-U2-conjugate`—that $U_1$ and $U_2$ are not strictly equivalent under
-conjugation when $d = 4k + 2$—depends on the ``only if'' direction of Theorem
-`prop:conjsym-strict-equiv`, which requires the unblocked forward direction of Lemma
-`lem:equivalent-symmetry` and remains open; see
+**Local fix (equivalence for `d = 4k + 2`):** Proposition `prop:eqiv-U1-U2-conjugate` also claims
+that $U_1$ and $U_2$ are not strictly equivalent under conjugation when $d = 4k + 2$. The claim
+rests on the ``only if'' direction of Theorem `prop:conjsym-strict-equiv` and is false: canonical
+tensors with the standard-form gates $(\mathbb S, 1)$ and $(1, \mathbb S)$ are strictly equivalent
+under conjugation for every $d > 0$,
+`MPOTensor.swapStandardForm_strictlyEquivalentUnderSymmetry_conjugation`. See
 `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
 
 ## Main results
@@ -142,7 +143,7 @@ private theorem sign_prodComm (d : ℕ) :
       let f : Fin d × Fin d ≃ Subtype p :=
         { toFun := fun x ↦
             ⟨(x.1.castSucc, x.2.castSucc), ⟨Fin.castSucc_ne_last _, Fin.castSucc_ne_last _⟩⟩
-          invFun := fun y ↦ (y.1.1.castPred y.2.1, y.1.2.castPred y.2.2)
+          invFun := fun y ↦ (y.val.1.castPred y.property.1, y.val.2.castPred y.property.2)
           left_inv := fun ⟨a, b⟩ ↦ by simp
           right_inv := fun ⟨⟨a, b⟩, ha, hb⟩ ↦ by ext <;> simp }
       have hfact : Equiv.prodComm (Fin (d + 1)) (Fin (d + 1)) =
@@ -282,12 +283,6 @@ end SwapDeterminant
 namespace MPOTensor
 
 /-! ### Case I and real standard-form gates of `U1Tilde` and `U2Tilde` -/
-
-private theorem map_star_swapMatrix (d : ℕ) :
-    (Matrix.swapMatrix d).map (starRingEnd ℂ) = Matrix.swapMatrix d := by
-  ext ⟨a, b⟩ ⟨c, e⟩
-  simp only [Matrix.map_apply, Matrix.swapMatrix_apply]
-  split_ifs <;> simp
 
 private theorem map_star_one_pair (d : ℕ) :
     (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ).map (starRingEnd ℂ) = 1 := by

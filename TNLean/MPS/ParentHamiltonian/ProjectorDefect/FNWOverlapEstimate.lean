@@ -41,7 +41,7 @@ theorem norm_inner_overlap_sub_inner_aggregates_le [NeZero D]
           (fnwRightOverlapMap ρ hρ A ℓ m r Ψ) -
         inner ℂ (fnwLeftOverlapAggregate ρ A r Φ)
           (fnwRightOverlapAggregate A ℓ Ψ)‖ ≤
-      fnwMixingQuantity ρ hρ A htr m *
+      fnwMixingQuantity ρ hρ A m *
         (Real.sqrt (∑ p : (Fin ℓ → α) × (Fin r → α),
           ‖fnwLeftMiddleBoundary A Φ p‖ ^ 2) *
         Real.sqrt (∑ p : (Fin ℓ → α) × (Fin r → α),
@@ -247,7 +247,7 @@ theorem norm_inner_overlap_sub_inner_aggregates_le_familyNorms [NeZero D]
           (fnwRightOverlapMap ρ hρ A ℓ m r Ψ) -
         inner ℂ (fnwLeftOverlapAggregate ρ A r Φ)
           (fnwRightOverlapAggregate A ℓ Ψ)‖ ≤
-      fnwMixingQuantity ρ hρ A htr m * ‖Φ‖ * ‖Ψ‖ := by
+      fnwMixingQuantity ρ hρ A m * ‖Φ‖ * ‖Ψ‖ := by
   classical
   weighted_matrix_norm_instances (Fin D) ρ hρ
   have h := norm_inner_overlap_sub_inner_aggregates_le ρ hρ htr A ℓ m r Φ Ψ
@@ -273,13 +273,13 @@ theorem norm_inner_overlap_sub_inner_aggregates_le_div_lowerBoundary [NeZero D]
           (fnwRightOverlapMap ρ hρ A ℓ m r Ψ) -
         inner ℂ (fnwLeftOverlapAggregate ρ A r Φ)
           (fnwRightOverlapAggregate A ℓ Ψ)‖ ≤
-      (fnwMixingQuantity ρ hρ A htr m /
+      (fnwMixingQuantity ρ hρ A m /
           fnwLowerBoundaryConstant ρ hρ A m) *
         ‖fnwLeftOverlapMap ρ hρ A ℓ m r Φ‖ *
         ‖fnwRightOverlapMap ρ hρ A ℓ m r Ψ‖ := by
   classical
   weighted_matrix_norm_instances (Fin D) ρ hρ
-  let a := fnwMixingQuantity ρ hρ A htr m
+  let a := fnwMixingQuantity ρ hρ A m
   let c := fnwLowerBoundaryConstant ρ hρ A m
   have ha : 0 ≤ a := by
     exact mul_nonneg (fnwTraceInverseFactor_pos hρ).le (norm_nonneg _)

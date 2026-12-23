@@ -24,7 +24,7 @@ This is the geometric covariance that turns one reference blocking datum on the 
 into blocking data at every translate of the reference edge: a translation-invariant
 tensor satisfies `A.transport (translate a b) = A`, so the transported region datum is
 a datum for the *same* tensor at the translated edge
-(`TNLean/PEPS/TorusTranslationInvariant.lean`).
+(`TNLean/PEPS/Tensor/Torus/TorusTranslationInvariant.lean`).
 
 ## References
 
@@ -77,11 +77,11 @@ by the inverse edge action `Edge.map φ.symm`. -/
 def regionBoundaryEdgeMapEquiv (φ : G ≃g G') (R : Finset V) :
     {f : Edge G' // ManyBody.IsRegionBoundaryEdge (G := G') (Region.map φ R) f} ≃
       {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f} where
-  toFun f := ⟨ManyBody.Edge.map φ.symm f.1, by
-    have h := isRegionBoundaryEdge_map φ R (ManyBody.Edge.map φ.symm f.1)
+  toFun f := ⟨ManyBody.Edge.map φ.symm f.val, by
+    have h := isRegionBoundaryEdge_map φ R (ManyBody.Edge.map φ.symm f.val)
     rw [ManyBody.Edge.map_map_symm] at h
-    exact h.mp f.2⟩
-  invFun f := ⟨ManyBody.Edge.map φ f.1, (isRegionBoundaryEdge_map φ R f.1).mpr f.2⟩
+    exact h.mp f.property⟩
+  invFun f := ⟨ManyBody.Edge.map φ f.val, (isRegionBoundaryEdge_map φ R f.val).mpr f.property⟩
   left_inv f := by apply Subtype.ext; simp [ManyBody.Edge.map_map_symm]
   right_inv f := by apply Subtype.ext; simp [ManyBody.Edge.map_symm_map]
 
@@ -100,7 +100,7 @@ honest equivalence; the bond dimensions match because
 def regionBoundaryConfigMapEquiv (A : Tensor G d) (φ : G ≃g G') (R : Finset V) :
     RegionBoundaryConfig (G := G) A R ≃
       RegionBoundaryConfig (G := G') (A.transport φ) (Region.map φ R) :=
-  Equiv.piCongrLeft' (fun f => Fin (A.bondDim f.1)) (regionBoundaryEdgeMapEquiv φ R).symm
+  Equiv.piCongrLeft' (fun f => Fin (A.bondDim f.val)) (regionBoundaryEdgeMapEquiv φ R).symm
 
 /-- The boundary configuration on the image region induced from one on `R` by the edge
 action.  The bond dimensions match definitionally:
@@ -164,13 +164,13 @@ factor of `A` at `φ.symm w` by `transport_component_vcEquiv`, and the vertices 
 theorem regionVertexProd_transport (A : Tensor G d) (φ : G ≃g G') (R : Finset V)
     (η : VirtualConfig A) (τ : RegionPhysicalConfig (V := V) (d := d) R) :
     ∏ w : {w : W // w ∈ Region.map φ R},
-        (A.transport φ).component w.1
-          (fun ie => ((vcEquiv A φ).symm η) ie.1) (regionPhysicalConfigMap φ R τ w)
-      = ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => η ie.1) (τ w) := by
+        (A.transport φ).component w.val
+          (fun ie => ((vcEquiv A φ).symm η) ie.val) (regionPhysicalConfigMap φ R τ w)
+      = ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => η ie.val) (τ w) := by
   rw [← Equiv.prod_comp ((Finset.equivMap φ.toEquiv.toEmbedding R).symm)
-    (fun w : {w : V // w ∈ R} => A.component w.1 (fun ie => η ie.1) (τ w))]
+    (fun w : {w : V // w ∈ R} => A.component w.val (fun ie => η ie.val) (τ w))]
   refine Finset.prod_congr rfl fun w _ => ?_
-  have hw : ((Finset.equivMap φ.toEquiv.toEmbedding R).symm w).1 = φ.symm w.1 := by
+  have hw : ((Finset.equivMap φ.toEquiv.toEmbedding R).symm w).val = φ.symm w.val := by
     apply φ.injective
     rw [φ.apply_symm_apply]
     simpa only [Finset.equivMap_apply_coe, Equiv.coe_toEmbedding,
@@ -178,7 +178,7 @@ theorem regionVertexProd_transport (A : Tensor G d) (φ : G ≃g G') (R : Finset
         ((Finset.equivMap φ.toEquiv.toEmbedding R).apply_symm_apply w)
   rw [hw]
   exact transport_component_vcEquiv A φ η
-    (fun _ => τ ((Finset.equivMap φ.toEquiv.toEmbedding R).symm w)) w.1
+    (fun _ => τ ((Finset.equivMap φ.toEquiv.toEmbedding R).symm w)) w.val
 
 open scoped Classical in
 /-- **Transport of the blocked-region weight.**
@@ -205,7 +205,7 @@ theorem regionBlockedWeight_transport (A : Tensor G d) (φ : G ≃g G') (R : Fin
       if regionBoundaryLabel (G := G') (A.transport φ) (Region.map φ R) ζ =
           regionBoundaryConfigMap A φ R bdry then
         ∏ w : {w : W // w ∈ Region.map φ R},
-          (A.transport φ).component w.1 (fun ie => ζ ie.1) (regionPhysicalConfigMap φ R τ w)
+          (A.transport φ).component w.val (fun ie => ζ ie.val) (regionPhysicalConfigMap φ R τ w)
       else 0)]
   refine Finset.sum_congr rfl fun η _ => ?_
   by_cases hb : regionBoundaryLabel (G := G) A R η = bdry
@@ -233,7 +233,7 @@ theorem regionBlockedTensorFamily_transport_comp (A : Tensor G d) (φ : G ≃g G
         regionBlockedTensorFamily (G := G) A R := by
   funext bdry
   funext τ'
-  simp only [Function.comp_apply, LinearEquiv.coe_coe, LinearEquiv.funCongrLeft_apply,
+  simp only [Function.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.funCongrLeft_apply,
     LinearMap.funLeft_apply, regionBlockedTensorFamily]
   rw [regionBoundaryConfigMapEquiv_apply,
     ← regionBlockedWeight_transport A φ R bdry

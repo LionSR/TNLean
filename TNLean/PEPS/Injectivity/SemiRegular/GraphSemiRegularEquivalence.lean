@@ -227,7 +227,7 @@ theorem exists_isometric_graphInsertedSemiRegularBondMap
   have hin : graphBondRegrouping (graphInsertedBondNetwork (fun e => U (u e))
       (graphDressedAveragingSite U W)) =
       fun β => ∑ q : V → G, (Fintype.card G : ℂ)⁻¹ ^ Fintype.card V *
-        ∏ e : Edge Γ, (W ^ 2 * U (q e.1.2 * u e * (q e.1.1)⁻¹))
+        ∏ e : Edge Γ, (W ^ 2 * U (q e.val.2 * u e * (q e.val.1)⁻¹))
           (β e).1 (β e).2 := by
     funext β
     exact graphInsertedBondNetwork_dressedAveragingSite_group U W
@@ -236,13 +236,13 @@ theorem exists_isometric_graphInsertedSemiRegularBondMap
       (fun e => leftRegularMatrix G (u e))
       (graphAveragingSite (leftRegularMatrix G))) =
       fun β => ∑ q : V → G, (Fintype.card G : ℂ)⁻¹ ^ Fintype.card V *
-        ∏ e : Edge Γ, leftRegularMatrix G (q e.1.2 * u e * (q e.1.1)⁻¹)
+        ∏ e : Edge Γ, leftRegularMatrix G (q e.val.2 * u e * (q e.val.1)⁻¹)
           (β e).1 (β e).2 := by
     funext β
     exact graphInsertedBondNetwork_averagingSite_group (leftRegularMatrix G) u β
   rw [hin, hout]
   exact hcoherent (fun _ => (Fintype.card G : ℂ)⁻¹ ^ Fintype.card V)
-    (fun q e => q e.1.2 * u e * (q e.1.1)⁻¹)
+    (fun q e => q e.val.2 * u e * (q e.val.1)⁻¹)
 
 end TNLean.PEPS
 end

@@ -128,16 +128,6 @@ variable {E : MPTensor (α × α) (Fin 1)} {A : MPTensor (α × α) (Fin 2)}
   {hAE : mulTensor A E = A}
   {hAA : MPTensor.IsReduction (mulTensor A A) E V W}
 
-private theorem assocInv_two_two_two :
-    mulTensorAssocInvMatrix 2 2 2 = (1 : Matrix (Fin 8) (Fin 8) ℂ) := by
-  rw [mulTensorAssocInvMatrix_eq_finCongr]
-  exact finCongr_toMatrix_eq_one _
-
-private theorem assocInv_two_one_two :
-    mulTensorAssocInvMatrix 2 1 2 = (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
-  rw [mulTensorAssocInvMatrix_eq_finCongr]
-  exact finCongr_toMatrix_eq_one _
-
 omit [Fintype α] in
 private theorem castMat_gen_gen_gen (E : MPTensor (α × α) (Fin 1)) (A : MPTensor (α × α) (Fin 2)) :
     (orderTwoFamily E A).castMat

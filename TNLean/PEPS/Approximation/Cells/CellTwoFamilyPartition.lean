@@ -104,6 +104,26 @@ theorem cellPartitionConstant_pos (γ u₀ : ℝ) :
     0 < cellPartitionConstant γ u₀ :=
   mul_pos (by positivity) (cellPartitionExponent_pos γ u₀)
 
+private theorem card_le_mul_of_subset_biUnion_toFinset {α β : Type*} [DecidableEq α]
+    [DecidableEq β] {l : List β} {F : β → Finset α} {R : Finset α} {K c : ℝ} (hc : 0 ≤ c)
+    (hR : R ⊆ l.toFinset.biUnion F) (hF : ∀ b, ((F b).card : ℝ) ≤ c) (hl : (l.length : ℝ) ≤ K) :
+    (R.card : ℝ) ≤ K * c :=
+  calc (R.card : ℝ) ≤ (l.toFinset.biUnion F).card := by exact_mod_cast Finset.card_le_card hR
+    _ ≤ ∑ b ∈ l.toFinset, ((F b).card : ℝ) := by exact_mod_cast Finset.card_biUnion_le
+    _ ≤ ∑ _b ∈ l.toFinset, c := Finset.sum_le_sum fun b _ ↦ hF b
+    _ = (l.toFinset.card : ℝ) * c := by rw [Finset.sum_const, nsmul_eq_mul]
+    _ ≤ K * c := by
+        gcongr
+        exact (Nat.cast_le.mpr (List.toFinset_card_le l)).trans hl
+
+private theorem sum_two_mul_pow_add_pow_mul_le (m : ℕ) {u : ℝ} (hu : 0 ≤ u) :
+    ∑ j ∈ Finset.range m, 2 * (25 : ℝ) ^ j + (25 : ℝ) ^ m * u ≤
+      (2 + u) * ∑ j ∈ Finset.range (m + 1), (25 : ℝ) ^ j := by
+  rw [Finset.sum_range_succ, ← Finset.mul_sum]
+  have h1 : 0 ≤ ∑ j ∈ Finset.range m, (25 : ℝ) ^ j := Finset.sum_nonneg fun j _ ↦ by positivity
+  have h2 : 0 ≤ (25 : ℝ) ^ m := by positivity
+  nlinarith
+
 /-- **The two-family partition of a cell, with named constants.** Fix `γ < 1` and a lower
 bound `u₀`, and put `u_* = cellStopScale γ u₀`, `C = cellPartitionConstant γ u₀` and
 `K = cellPartitionExponent γ u₀`. For every grid of squares of side `s ≥ 1` with origin `o`,
@@ -307,35 +327,14 @@ theorem cell_twoFamily_partition {γ : ℝ} (hγ : γ < 1) (u₀ : ℝ) :
     have hbox : ∀ Q : ActiveSquare,
         ((latticeBox Q.corner (gen γ S₀ m).side).card : ℝ) ≤ (ustar + 1) ^ 2 := fun Q ↦
       (card_latticeBox_le _ hpos.le).trans (pow_le_pow_left₀ (by linarith) (by linarith) 2)
-    have hR : (R.card : ℝ) ≤ (25 : ℝ) ^ m * (ustar + 1) ^ 2 := by
-      calc (R.card : ℝ) ≤ ((gen γ S₀ m).squares.toFinset.biUnion
-            fun Q ↦ latticeBox Q.corner (gen γ S₀ m).side).card := by
-            exact_mod_cast Finset.card_le_card hRsub
-        _ ≤ ∑ Q ∈ (gen γ S₀ m).squares.toFinset,
-            ((latticeBox Q.corner (gen γ S₀ m).side).card : ℝ) := by
-            exact_mod_cast Finset.card_biUnion_le
-        _ ≤ ∑ _Q ∈ (gen γ S₀ m).squares.toFinset, (ustar + 1) ^ 2 :=
-            Finset.sum_le_sum fun Q _ ↦ hbox Q
-        _ = ((gen γ S₀ m).squares.toFinset.card : ℝ) * (ustar + 1) ^ 2 := by
-            rw [Finset.sum_const, nsmul_eq_mul]
-        _ ≤ (25 : ℝ) ^ m * (ustar + 1) ^ 2 := by
-            gcongr
-            exact_mod_cast (List.toFinset_card_le _).trans hsq
+    have hR : (R.card : ℝ) ≤ (25 : ℝ) ^ m * (ustar + 1) ^ 2 :=
+      card_le_mul_of_subset_biUnion_toFinset (by positivity) hRsub hbox (by exact_mod_cast hsq)
     have hC : ∑ j ∈ Finset.range (m + 1), (25 : ℝ) ^ j ≤ Cc * (1 + Real.log s) ^ Cc :=
       hcount s hs m fun i hi ↦ hside i ▸ hm i hi
-    have hsum : ∑ j ∈ Finset.range m, 2 * (25 : ℝ) ^ j + (25 : ℝ) ^ m * (ustar + 1) ^ 2 ≤
-        (2 + (ustar + 1) ^ 2) * ∑ j ∈ Finset.range (m + 1), (25 : ℝ) ^ j := by
-      rw [Finset.sum_range_succ, ← Finset.mul_sum]
-      have h1 : 0 ≤ ∑ j ∈ Finset.range m, (25 : ℝ) ^ j :=
-        Finset.sum_nonneg fun j _ ↦ by positivity
-      have h2 : 0 ≤ (25 : ℝ) ^ m := by positivity
-      have h3 : 0 ≤ (ustar + 1) ^ 2 := by positivity
-      nlinarith
     change ((L.length : ℕ) : ℝ) + (R.card : ℝ) ≤ _
     calc ((L.length : ℕ) : ℝ) + (R.card : ℝ)
-        ≤ ∑ j ∈ Finset.range m, 2 * (25 : ℝ) ^ j + (25 : ℝ) ^ m * (ustar + 1) ^ 2 :=
-          add_le_add hlen hR
-      _ ≤ (2 + (ustar + 1) ^ 2) * ∑ j ∈ Finset.range (m + 1), (25 : ℝ) ^ j := hsum
+        ≤ (2 + (ustar + 1) ^ 2) * ∑ j ∈ Finset.range (m + 1), (25 : ℝ) ^ j :=
+          (add_le_add hlen hR).trans (sum_two_mul_pow_add_pow_mul_le m (by positivity))
       _ ≤ (2 + (ustar + 1) ^ 2) * (Cc * (1 + Real.log s) ^ Cc) := by gcongr
       _ = (2 + (ustar + 1) ^ 2) * Cc * (1 + Real.log s) ^ Cc := by ring
 

@@ -110,8 +110,7 @@ configurations. The spectral argument takes place on the original chain.
 
 \begin{lemma}[The physical Chebyshev projector of a clipped chain]
     \label{thm:aklv_normalized_chain_chebyshev}
-    \lean{TNLean.MPS.AreaLaw.AKLV.exists_normalized_chain_chebyshev_filter,
-        TNLean.MPS.AreaLaw.AKLV.exists_normalized_chain_chebyshev_agsp}
+    \lean{TNLean.MPS.AreaLaw.AKLV.exists_normalized_chain_chebyshev_agsp}
     \leanok
     Let $h_i$ be positive nearest-neighbour contractions on a chain of
     $q$-dimensional sites, and let $X,N,Y$ be the positive shifted sums
@@ -123,7 +122,7 @@ configurations. The spectral argument takes place on the original chain.
         H-eI    & \ge g(I-|\Omega\rangle\langle\Omega|),\notag
     \end{align}
     where $0\le e\le6$ and $0<g\le1$.
-    For every $t\ge32768(e+g)/g^2$, the clipped operator $H_t$ has
+    For every $t\ge32768/g$, the clipped operator $H_t$ has
     a unit ground vector $\phi$, ground energy $e'\in[0,e]$, gap at
     least $g/2$, and norm at most $u=2t+2w+|m|$.
     For every $k\ge1$ there is a real polynomial $p$ of degree $k$,
@@ -140,29 +139,13 @@ configurations. The spectral argument takes place on the original chain.
     $\|\Omega-e^{i\theta}\phi\|^2\le e^{-t/16}$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:aklv_chebyshev_ground_filter,lem:aklv_single_window_polynomial_rank,lem:aklv_clipped_chain_norm}
-    Apply the explicit robustness estimate for the actual exterior clipping.
+    \uses{thm:aklv_inverse_gap_robustness,lem:aklv_chebyshev_ground_filter,lem:aklv_single_window_polynomial_rank,lem:aklv_clipped_chain_norm}
+    Theorem~\ref{thm:aklv_inverse_gap_robustness} gives the unit ground vector
+    and the gap $g/2$ for the actual exterior clipping at this cutoff.
     The preceding norm bound gives its spectral ceiling.
     Apply Lemma~\ref{lem:aklv_chebyshev_ground_filter} to the resulting
     ground vector and gap, and then apply the single-window rank bound
     to that same polynomial and that same clipped Hamiltonian.
-\end{proof}
-
-\begin{lemma}[An inverse-gap cutoff for the physical projector]
-    \label{cor:aklv_inverse_gap_chebyshev}
-    \lean{TNLean.MPS.AreaLaw.AKLV.exists_normalized_chain_chebyshev_agsp_of_inverse_gap_cutoff}
-    \leanok
-    All conclusions of Lemma~\ref{thm:aklv_normalized_chain_chebyshev}
-    hold already for $t\ge32768/g$, with the same actual exterior clipping,
-    polynomial, squared shrinking and rank bound. The normalized ground
-    energy may be positive.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:aklv_inverse_gap_robustness,lem:aklv_chebyshev_ground_filter,lem:aklv_single_window_polynomial_rank,lem:aklv_clipped_chain_norm}
-    The inverse-gap robustness comparison retains the positive
-    high-energy diagonal. Apply it to obtain the unit ground vector
-    and gap $g/2$ at this cutoff, then use the same spectral
-    construction and physical polynomial rank estimate.
 \end{proof}
 
 \begin{lemma}[Exact retention in a frustration-free chain]

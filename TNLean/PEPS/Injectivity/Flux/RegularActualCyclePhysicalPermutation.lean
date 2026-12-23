@@ -50,13 +50,13 @@ variable (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v // v ∈ 
 /-- The normalized gauge and residuals derived from an actual assignment recover
 its internal ordered coefficients. Source: SCP10, lines 1765–1920. -/
 theorem regularGaugedTreeCycleAssignment_treeGauge_of_internal (u : Edge Γ → G)
-    (e : Edge Γ) (he : e.1.1 ∈ R ∧ e.1.2 ∈ R) :
-    regularGaugedTreeCycleAssignment R T (regularRegionTreeGauge R T hT htree o u).1
+    (e : Edge Γ) (he : e.val.1 ∈ R ∧ e.val.2 ∈ R) :
+    regularGaugedTreeCycleAssignment R T (regularRegionTreeGauge R T hT htree o u).val
       (regularRegionTreeCycleResidual R T hT htree o u) e = u e := by
   classical
   simp only [regularGaugedTreeCycleAssignment, dite_eq_left he,
     regularTreeCycleAssignment, dite_eq_left he.1, dite_eq_left he.2]
-  by_cases hn : ¬ T.Adj ⟨e.1.1, he.1⟩ ⟨e.1.2, he.2⟩
+  by_cases hn : ¬ T.Adj ⟨e.val.1, he.1⟩ ⟨e.val.2, he.2⟩
   · simp only [dite_eq_left hn, regularRegionTreeCycleResidual,
       regularRegionGaugeResidual]
     group
@@ -67,7 +67,7 @@ theorem regularGaugedTreeCycleAssignment_treeGauge_of_internal (u : Edge Γ → 
 Source: SCP10, the reversible coordinate construction, lines 1765–1920. -/
 theorem regularRegionBondExtension_treeGauge (u : Edge Γ → G) :
     regularRegionBondExtension R
-      (regularGaugedTreeCycleAssignment R T (regularRegionTreeGauge R T hT htree o u).1
+      (regularGaugedTreeCycleAssignment R T (regularRegionTreeGauge R T hT htree o u).val
         (regularRegionTreeCycleResidual R T hT htree o u)) u = u :=
   regularRegionBondExtension_eq_of_internal R _ u
     (regularGaugedTreeCycleAssignment_treeGauge_of_internal R T hT htree o u)
@@ -78,7 +78,7 @@ and Theorem 6.16, lines 2271–2305. -/
 def regularActualCyclePermutation (φ : Equiv.Perm (RegionCycleEdge (Γ := Γ) R T → G))
     (u : Edge Γ → G) : Edge Γ → G :=
   regularRegionBondExtension R
-    (regularGaugedTreeCycleAssignment R T (regularRegionTreeGauge R T hT htree o u).1
+    (regularGaugedTreeCycleAssignment R T (regularRegionTreeGauge R T hT htree o u).val
       (φ (regularRegionTreeCycleResidual R T hT htree o u))) u
 
 variable [Fintype V] [DecidableRel Γ.Adj]
@@ -110,12 +110,12 @@ theorem exists_unitary_regularActualCyclePhysicalPermutation {d : ℕ}
     exists_unitary_regularGaugedCyclePhysicalPermutation R T a ha hT htree o φ hφ
   refine ⟨W, hW, hglobal, ?_, ?_⟩
   · intro u θ
-    have H := hlocal (regularRegionTreeGauge R T hT htree o u).1
+    have H := hlocal (regularRegionTreeGauge R T hT htree o u).val
       (regularRegionTreeCycleResidual R T hT htree o u) u θ
     rw [regularRegionBondExtension_treeGauge R T hT htree o u] at H
     exact H
   · intro u
-    have H := hact (regularRegionTreeGauge R T hT htree o u).1
+    have H := hact (regularRegionTreeGauge R T hT htree o u).val
       (regularRegionTreeCycleResidual R T hT htree o u) u
     rw [regularRegionBondExtension_treeGauge R T hT htree o u] at H
     exact H
@@ -176,21 +176,21 @@ theorem exists_unitary_regularActualCycleBidirectionalPermutation {d : ℕ}
   refine ⟨W, hW, hglobal, ?_, ?_⟩
   · intro reverse u θ
     cases reverse
-    · have H := hlocal (regularRegionTreeGauge R T hT htree o u).1
+    · have H := hlocal (regularRegionTreeGauge R T hT htree o u).val
         (regularRegionTreeCycleResidual R T hT htree o u) u θ
       rw [regularRegionBondExtension_treeGauge R T hT htree o u] at H
       exact H
-    · have H := hlocal (regularRegionTreeGauge R T hT htree o u).1
+    · have H := hlocal (regularRegionTreeGauge R T hT htree o u).val
         (φ.symm (regularRegionTreeCycleResidual R T hT htree o u)) u θ
       rw [Equiv.apply_symm_apply, regularRegionBondExtension_treeGauge R T hT htree o u] at H
       exact Matrix.conjTranspose_mulVec_eq_of_mulVec_eq hW H
   · intro reverse u
     cases reverse
-    · have H := hact (regularRegionTreeGauge R T hT htree o u).1
+    · have H := hact (regularRegionTreeGauge R T hT htree o u).val
         (regularRegionTreeCycleResidual R T hT htree o u) u
       rw [regularRegionBondExtension_treeGauge R T hT htree o u] at H
       exact H
-    · have H := hact (regularRegionTreeGauge R T hT htree o u).1
+    · have H := hact (regularRegionTreeGauge R T hT htree o u).val
         (φ.symm (regularRegionTreeCycleResidual R T hT htree o u)) u
       rw [Equiv.apply_symm_apply, regularRegionBondExtension_treeGauge R T hT htree o u] at H
       exact Matrix.conjTranspose_mulVec_eq_of_mulVec_eq hglobal H

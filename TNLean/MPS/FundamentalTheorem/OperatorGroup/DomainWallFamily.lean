@@ -197,8 +197,8 @@ theorem mul_eq_of_fixed (hB : ad.IsDomainWallFamily e B) (hA : ∀ x, Kraus.IsNo
     B a y z * B b y z =
       (PermutationCochains.ratioCocycle (ad.lSymbol fd) y z (a, b) : ℂ) * B (a * b : G) y z := by
   have h := hB.mul_eq fd hA hperm a b y z
-  rw [((mem_fixingSubgroup_iff G).mp b.2) y (by simp),
-    ((mem_fixingSubgroup_iff G).mp b.2) z (by simp)] at h
+  rw [((mem_fixingSubgroup_iff G).mp b.property) y (by simp),
+    ((mem_fixingSubgroup_iff G).mp b.property) z (by simp)] at h
   exact h
 
 include fd in

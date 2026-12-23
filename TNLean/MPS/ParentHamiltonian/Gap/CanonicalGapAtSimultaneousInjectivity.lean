@@ -53,7 +53,6 @@ theorem _root_.MPTensor.CanonicalFormData.hamiltonian_parentRingInteraction_eq_r
 
 variable [Nonempty α]
 
-set_option linter.style.longLine false in
 /-- A canonical tensor has a positive uniform periodic gap at every range
 at least one more than a supplied simultaneous injectivity length of its normal
 representatives. Multiplicities and ambient reconstruction remain part of the

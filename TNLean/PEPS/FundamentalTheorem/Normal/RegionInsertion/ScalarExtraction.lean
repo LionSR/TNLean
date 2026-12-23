@@ -18,7 +18,7 @@ tilde over `B`.
 The region comparison `regionComplement_comparison` delivers, at a region `R` and
 at the one-site-larger region `insert v R`, the two scalar proportionalities
 `A_R = c_R · B'_R` and `A_S = c_S · B'_S` of the blocked weights.  Feeding both
-through the landed inserted-site factorization
+through the inserted-site factorization
 `insertOuterBondProd_smul_regionBlockedWeight_insert` cancels the bond-only
 inserted-site multiplicity and leaves, at every inserted-site local configuration
 `η`, the inserted-site tensor of `A` against the bridge-label blocked weight of `R`
@@ -63,7 +63,7 @@ omit [Fintype V] [DecidableRel G.Adj] in
 /-- A `v`-incident edge bounds `R` exactly when it is incident to `R`: its `R`-side
 endpoint lies in `R` and its `v` endpoint does not. -/
 theorem isRegionBoundaryEdge_of_vIncident_regionIncident (R : Finset V) {v : V}
-    (hv : v ∉ R) {e : Edge G} (hev : e.1.1 = v ∨ e.1.2 = v)
+    (hv : v ∉ R) {e : Edge G} (hev : e.val.1 = v ∨ e.val.2 = v)
     (hinc : ManyBody.IsRegionIncidentEdge (G := G) R e) :
     ManyBody.IsRegionBoundaryEdge (G := G) R e := by
   simp only [ManyBody.IsRegionBoundaryEdge, ManyBody.IsRegionIncidentEdge] at *
@@ -86,20 +86,20 @@ theorem localConfig_eq_of_insertConsistent (A : Tensor G d) (R : Finset V) {v : 
     η = η' := by
   classical
   funext ie
-  by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) R ie.1
+  by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) R ie.val
   · -- `v`-incident and `R`-incident: an `R`-boundary edge; the bridge label reads `η`.
-    have hb : ManyBody.IsRegionBoundaryEdge (G := G) R ie.1 :=
-      isRegionBoundaryEdge_of_vIncident_regionIncident (G := G) R hv ie.2 hinc
-    have h1 : boundaryLabelOfInsert (G := G) A R hv μ η ⟨ie.1, hb⟩ = η ie := by
-      rw [boundaryLabelOfInsert, dite_eq_left ie.2]
-    have h2 : boundaryLabelOfInsert (G := G) A R hv μ η' ⟨ie.1, hb⟩ = η' ie := by
-      rw [boundaryLabelOfInsert, dite_eq_left ie.2]
-    rw [← h1, ← h2, congrFun hbridge ⟨ie.1, hb⟩]
+    have hb : ManyBody.IsRegionBoundaryEdge (G := G) R ie.val :=
+      isRegionBoundaryEdge_of_vIncident_regionIncident (G := G) R hv ie.property hinc
+    have h1 : boundaryLabelOfInsert (G := G) A R hv μ η ⟨ie.val, hb⟩ = η ie := by
+      rw [boundaryLabelOfInsert, dite_eq_left ie.property]
+    have h2 : boundaryLabelOfInsert (G := G) A R hv μ η' ⟨ie.val, hb⟩ = η' ie := by
+      rw [boundaryLabelOfInsert, dite_eq_left ie.property]
+    rw [← h1, ← h2, congrFun hbridge ⟨ie.val, hb⟩]
   · -- `v`-incident, non-`R`-incident: a `v`-incident `insert v R`-boundary edge.
-    have hb : ManyBody.IsRegionBoundaryEdge (G := G) (insert v R) ie.1 :=
-      isRegionBoundaryEdge_insert_of_vIncident_not_regionIncident (G := G) R ie.2 hinc
-    have h1 : η ie = μ ⟨ie.1, hb⟩ := (hcons ⟨ie.1, hb⟩ ie.2).symm
-    have h2 : η' ie = μ ⟨ie.1, hb⟩ := (hcons' ⟨ie.1, hb⟩ ie.2).symm
+    have hb : ManyBody.IsRegionBoundaryEdge (G := G) (insert v R) ie.val :=
+      isRegionBoundaryEdge_insert_of_vIncident_not_regionIncident (G := G) R ie.property hinc
+    have h1 : η ie = μ ⟨ie.val, hb⟩ := (hcons ⟨ie.val, hb⟩ ie.property).symm
+    have h2 : η' ie = μ ⟨ie.val, hb⟩ := (hcons' ⟨ie.val, hb⟩ ie.property).symm
     rw [h1, h2]
 
 /-! ### The inserted-site factorization in bridge-weight form
@@ -157,7 +157,7 @@ noncomputable def insertConsistentExtend (A : Tensor G d) (R : Finset V) {v : V}
     (μ₀ : RegionBoundaryConfig (G := G) A (insert v R))
     (η : LocalVirtualConfig A v) : RegionBoundaryConfig (G := G) A (insert v R) :=
   fun g =>
-    if hgv : g.1.1.1 = v ∨ g.1.1.2 = v then η ⟨g.1, hgv⟩ else μ₀ g
+    if hgv : g.val.val.1 = v ∨ g.val.val.2 = v then η ⟨g.val, hgv⟩ else μ₀ g
 
 omit [Fintype V] in
 /-- The chosen local configuration is consistent with its boundary-label extension. -/
@@ -232,7 +232,7 @@ theorem component_eq_of_regionProportional (A Btilde : Tensor G d) (R : Finset V
   have hm : m ≠ 0 := (insertOuterBondProd_pos (G := G) A R hpos).ne'
   -- A base boundary label making `η` consistent (only the `v`-incident values matter).
   let μ : RegionBoundaryConfig (G := G) A (insert v R) :=
-    insertConsistentExtend (G := G) A R (fun g => ⟨0, hpos g.1⟩) η
+    insertConsistentExtend (G := G) A R (fun g => ⟨0, hpos g.val⟩) η
   have hcons : InsertConsistent (G := G) A R μ η :=
     insertConsistent_insertConsistentExtend (G := G) A R _ η
   -- The vanishing combination of `C`'s `R`-blocked family, for each region physical config `ρ`.
@@ -256,11 +256,11 @@ theorem component_eq_of_regionProportional (A Btilde : Tensor G d) (R : Finset V
     intro ρ
     -- Extend `ρ` and `σv` to a physical configuration on `insert v R`.
     let σ : RegionPhysicalConfig (V := V) (d := d) (insert v R) :=
-      fun w => if hw : w.1 ∈ R then ρ ⟨w.1, hw⟩ else σv
+      fun w => if hw : w.val ∈ R then ρ ⟨w.val, hw⟩ else σv
     have hσR : restrictInsertPhysical (V := V) (d := d) R σ = ρ := by
       funext w
       rw [restrictInsertPhysical]
-      simp only [σ, dite_eq_left w.2]
+      simp only [σ, dite_eq_left w.property]
     have hσv : σ ⟨v, Finset.mem_insert_self v R⟩ = σv := by
       simp only [σ, dite_eq_right hv]
     -- Regroup the bridge-label sum over the consistent local configurations.
@@ -423,7 +423,7 @@ theorem component_eq_gaugeVertex_of_twoBlockProportional (A B : Tensor G d) (R :
     (η : LocalVirtualConfig A v) (σ : Fin d) :
     A.component v η σ =
       (c_S / c_R) *
-        gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbd ie.1) (η ie)) σ := by
+        gaugeVertex B X v (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie)) σ := by
   have hext := component_eq_of_regionProportional A (applyGauge B X) R hv hbd c_R c_S hcR hpos
     hCinj
     (fun b ρ => hRprop PUnit.unit b ρ)

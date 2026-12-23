@@ -48,9 +48,34 @@ specialization of Theorem 5.9, lines 1582–1621.
 section
 
 open Module LinearMap Representation Matrix
-open scoped Matrix
+open scoped Matrix Kronecker
 
 namespace TNLean.PEPS
+
+/-- An endomorphism that acts by `D k` on the row index of each block, independently of the
+multiplicity index, has the block-diagonal matrix with blocks `D k ⊗ 1`. -/
+theorem toMatrix_eq_repeatedBlocks {n : Type*} [Fintype n]
+    {K : ℕ} {d m : Fin K → ℕ}
+    (b : OrthonormalBasis ((k : Fin K) × (Fin (d k) × Fin (m k))) ℂ
+      (EuclideanSpace ℂ n))
+    (D : ∀ k, Matrix (Fin (d k)) (Fin (d k)) ℂ)
+    (f : Module.End ℂ (EuclideanSpace ℂ n))
+    (hact : ∀ k i j, f (b ⟨k, (i, j)⟩) = ∑ i', D k i' i • b ⟨k, (i', j)⟩) :
+    LinearMap.toMatrix b.toBasis b.toBasis f =
+      Matrix.blockDiagonal' (fun k => D k ⊗ₖ (1 : Matrix (Fin (m k)) (Fin (m k)) ℂ)) := by
+  classical
+  ext ⟨k, i, j⟩ ⟨k', i', j'⟩
+  rw [LinearMap.toMatrix_apply]
+  simp only [OrthonormalBasis.coe_toBasis, hact, map_sum, map_smul]
+  by_cases hk : k = k'
+  · subst k'
+    rw [Matrix.blockDiagonal'_apply_eq, Matrix.kronecker_apply, Matrix.one_apply]
+    by_cases hj : j = j'
+    · subst j'
+      simp
+    · simp [hj]
+  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hk]
+    simp [hk]
 
 variable (G : Type*) [Group G] [Fintype G] [DecidableEq G]
 attribute [local instance] Representation.invertibleFintypeCardComplex
@@ -199,8 +224,8 @@ theorem IsGIsometric.exists_torusRegularSiteGram
     (averageMap_dotProduct_of_unitary _ torusLegRep_leftRegularMatrix_unitary)
   refine ⟨c, hc, fun η θ => ?_⟩
   have hmat := congrArg LinearMap.toMatrix' h
-  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, LinearMap.toMatrix'_toLin',
-    map_smul, toMatrix_siteMap_regular] at hmat
+  simp only [LinearMap.toMatrix'_comp, coordinateAdjoint, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin, map_smul, toMatrix_siteMap_regular] at hmat
   have hij := congrFun (congrFun hmat η) θ
   change (∑ s : Phys, star (a η.1 η.2.1 η.2.2.1 η.2.2.2 s) *
       a θ.1 θ.2.1 θ.2.2.1 θ.2.2.2 s) =
@@ -281,6 +306,17 @@ theorem isSemiRegular_leftRegularMatrix :
     Representation.IsSemiRegular
       (Matrix.toLinAlgEquiv'.toMonoidHom.comp (leftRegularMatrix G)) :=
   Representation.isSemiRegular_leftRegular.of_equiv leftRegularMatrixEquiv
+
+omit [Fintype G] [DecidableEq G] in
+/-- Irreducibility is invariant under equivalence of representations. -/
+theorem irreducible_equiv {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [AddCommGroup W] [Module ℂ W] {ρ : Representation ℂ G V} {σ : Representation ℂ G W}
+    (e : ρ.Equiv σ) : ρ.IsIrreducible ↔ σ.IsIrreducible := by
+  rw [Representation.irreducible_iff_isSimpleModule_asModule,
+    Representation.irreducible_iff_isSimpleModule_asModule]
+  exact (LinearEquiv.ofBijective
+    (Representation.IntertwiningMap.equivLinearMapAsModule ρ σ e.toIntertwiningMap)
+    e.toLinearEquiv.bijective).isSimpleModule_iff
 
 end TNLean.PEPS
 

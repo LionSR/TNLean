@@ -545,14 +545,12 @@ theorem IsMPUCanonicalFormII.index_eq_add_of_mpo_eq_mulTensor
   have hValue :=
     let hu := hU.sourceRanks_blockOp_pos hcommon.1 hcommon.2.1
     let hv := hV.sourceRanks_blockOp_pos hcommon.1 hcommon.2.2.1
-    let hr := (hR.blockOp k hcommon.1).sourceRanks_blockOp_pos
-      (by decide) (hcommon.2.2.2.blockOp 4 (by decide))
     have := (hU.blockOp k hcommon.1).nonempty_phys
     sourceIndexValue_eq_add_of_common_rank_product
       (U.blockOp k) (V.blockOp k) ((R.blockOp k).blockOp 4)
       (Fintype.card (Fin k → α) ^ 2)
       (pow_pos (Fintype.card_pos (α := Fin k → α)) _)
-      hu.1 hu.2 hv.1 hv.2 hr.1 hr.2 hRanks.1 hRanks.2
+      hu.1 hu.2 hv.1 hv.2 hRanks.1 hRanks.2
   simpa only [
     (hR.blockOp k hcommon.1).sourceIndexValue_eq_index
       (by decide) (hcommon.2.2.2.blockOp 4 (by decide)),

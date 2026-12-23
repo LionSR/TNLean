@@ -119,7 +119,7 @@ private lemma scaledSource_gauge_rotatedCluster :
 normalized library cluster MPV.
 
 See arXiv:quant-ph/0608197, local TeX lines 374--387. -/
-theorem clusterSource_mpv_eq_globalZ {N : ℕ} (_hN : 3 ≤ N) (s : Fin N → Fin 2) :
+theorem clusterSource_mpv_eq_globalZ {N : ℕ} (s : Fin N → Fin 2) :
     mpv clusterSourceTensor s = (↑(Real.sqrt 2) : ℂ) ^ N *
       (∏ i, (-1 : ℂ) ^ (s i).val) * mpv clusterTensor s := by
   have hsqrtR : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.2 (by norm_num))
@@ -137,12 +137,12 @@ theorem clusterSource_mpv_eq_globalZ {N : ℕ} (_hN : 3 ≤ N) (s : Fin N → Fi
     _ = _ := by ring
 
 /-- Bundled vector form of `clusterSource_mpv_eq_globalZ`. -/
-private lemma source_mpv_vector_relation {N : ℕ} (hN : 3 ≤ N) :
+private lemma source_mpv_vector_relation {N : ℕ} :
     (mpv clusterSourceTensor : NSiteSpace (Fin 2) N) =
       (↑(Real.sqrt 2) : ℂ) ^ N • globalZ (mpv clusterTensor) := by
   funext s
   simp only [Pi.smul_apply, smul_eq_mul, globalZ_apply]
-  simpa only [paritySign, mul_assoc] using clusterSource_mpv_eq_globalZ hN s
+  simpa only [paritySign, mul_assoc] using clusterSource_mpv_eq_globalZ s
 
 /-- Flipping the qubit at `j`. -/
 private def flipConfig {N : ℕ} (j : Fin N) (s : Fin N → Fin 2) : Fin N → Fin 2 :=
@@ -232,10 +232,10 @@ private lemma globalZ_mem_common_neg {N : ℕ} (μ : ℂ) (v : NSiteSpace (Fin 2
   rw [globalZ_anticommute, hi]
   simp
 
-private lemma source_span_eq_globalZ_cluster_span {N : ℕ} (hN : 3 ≤ N) :
+private lemma source_span_eq_globalZ_cluster_span {N : ℕ} :
     mpvSubmodule clusterSourceTensor N =
       Submodule.span ℂ {globalZ (mpv clusterTensor : NSiteSpace (Fin 2) N)} := by
-  rw [mpvSubmodule, source_mpv_vector_relation hN]
+  rw [mpvSubmodule, source_mpv_vector_relation]
   apply Submodule.span_singleton_smul_eq
   exact (isUnit_iff_ne_zero.mpr (pow_ne_zero N
     (Complex.ofReal_ne_zero.mpr (ne_of_gt (Real.sqrt_pos.2 (by norm_num))))))
@@ -250,7 +250,7 @@ theorem clusterSource_mpv_ne_zero {N : ℕ} (hN : 3 ≤ N) :
     mpv_ne_zero_of_isNBlkInjective cluster_isNBlkInjective_two
       (by norm_num) (by omega)
   intro hsource
-  have hrel := source_mpv_vector_relation hN
+  have hrel := source_mpv_vector_relation (N := N)
   rw [hsource] at hrel
   have hz : globalZ (mpv clusterTensor : NSiteSpace (Fin 2) N) = 0 := by
     apply (smul_eq_zero.mp hrel.symm).resolve_left
@@ -265,7 +265,7 @@ See arXiv:quant-ph/0608197, local TeX lines 374--387. -/
 theorem clusterSource_iInf_eigenspace_eq_mpvSubmodule {N : ℕ} (hN : 3 ≤ N) :
     (⨅ i : Fin N, Module.End.eigenspace (clusterChainStabilizer i) (-1)) =
       mpvSubmodule clusterSourceTensor N := by
-  rw [source_span_eq_globalZ_cluster_span hN]
+  rw [source_span_eq_globalZ_cluster_span]
   apply le_antisymm
   · intro v hv
     have hzplus := globalZ_mem_common_neg (-1) v hv
@@ -451,7 +451,7 @@ theorem clusterSource_hamiltonian_eigenspace_eq_mpvSubmodule {N : ℕ} (hN : 3 �
 coefficient-space squared norm.
 
 See arXiv:quant-ph/0608197, local TeX lines 374--387. -/
-theorem clusterSource_energy_lower_bound {N : ℕ} (_hN : 3 ≤ N) (v : NSiteSpace (Fin 2) N) :
+theorem clusterSource_energy_lower_bound {N : ℕ} (v : NSiteSpace (Fin 2) N) :
     -(N : ℝ) * (∑ s, ‖v s‖ ^ 2) ≤
       (∑ s, star (v s) * ((∑ i : Fin N, clusterChainStabilizer i) v) s).re := by
   have hsos : 0 ≤

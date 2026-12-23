@@ -18,7 +18,7 @@ right endpoint, and the complementary region; the three are pairwise disjoint,
 cover the lattice, and are each injective (`NormalEdgeBlockingData`).
 
 This file performs the region analogue of the vertex-two-block wrapping of
-`TNLean.PEPS.FundamentalTheorem.OneVertexComparison`. There the selected vertex
+`TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison`. There the selected vertex
 and its complement are wrapped as abstract `TwoBlockTensor`s over the bonds
 incident to the vertex; here a finite region is wrapped as a `TwoBlockTensor`
 over the edges crossing its boundary, and its injectivity is exactly the linear
@@ -28,7 +28,7 @@ The wrapped two-block tensors and their injectivity are the region-level input t
 the abstract two-injective comparison
 (`two_injective_tensor_insertion_comparison`,
 `one_vertex_complement_comparison`) that the injective Fundamental Theorem uses
-unchanged. These wrappers use the full boundary of a single region. A later
+unchanged. These tensors use the full boundary of a single region. A later
 two-region comparison must either compare a region with its complement, or choose
 the shared interface as the common boundary and keep the other boundary legs as
 external indices.
@@ -72,7 +72,7 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1475--1500 of
 an injective block. -/
 noncomputable def regionTwoBlock (A : Tensor G d) (R : Finset V) :
     TwoBlockTensor (Bond := {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-      (fun f => Fin (A.bondDim f.1)) PUnit
+      (fun f => Fin (A.bondDim f.val)) PUnit
       (RegionPhysicalConfig (V := V) (d := d) R) :=
   fun _ bdry τ => regionBlockedWeight (G := G) A R bdry τ
 
@@ -94,7 +94,7 @@ Source: arXiv:1804.04964, Section 3, lines 205--250 of
 over a region is injective. -/
 theorem isTwoBlockInjective_regionTwoBlock_iff (A : Tensor G d) (R : Finset V) :
     IsTwoBlockInjective (Bond := {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-        (bondDim := fun f => Fin (A.bondDim f.1)) (regionTwoBlock (G := G) A R) ↔
+        (bondDim := fun f => Fin (A.bondDim f.val)) (regionTwoBlock (G := G) A R) ↔
       RegionBlockedTensorInjective (G := G) A R := by
   unfold IsTwoBlockInjective RegionBlockedTensorInjective
   have hequiv :
@@ -123,7 +123,7 @@ Source: arXiv:1804.04964, Section 3, lines 205--250 of
 theorem isTwoBlockInjective_regionTwoBlock (A : Tensor G d) (R : Finset V)
     (hR : RegionBlockedTensorInjective (G := G) A R) :
     IsTwoBlockInjective (Bond := {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-      (bondDim := fun f => Fin (A.bondDim f.1)) (regionTwoBlock (G := G) A R) :=
+      (bondDim := fun f => Fin (A.bondDim f.val)) (regionTwoBlock (G := G) A R) :=
   (isTwoBlockInjective_regionTwoBlock_iff (G := G) A R).mpr hR
 
 end PEPS

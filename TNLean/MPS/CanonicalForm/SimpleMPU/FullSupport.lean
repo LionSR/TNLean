@@ -22,7 +22,7 @@ intended reduced canonical representative in the argument for arXiv:1703.09188,
 Proposition `prop:normal-tensor`. The reduced representative obtained by
 omitting the ambient zero complement is constructed by
 `MPOTensor.IsMPU.exists_reduced_normalizedFlattening_cfii`. The original
-nonminimal tensor need not be normal, so the MPU normality capstone below still
+nonminimal tensor need not be normal, so the MPU normality theorem below still
 assumes full support for that named tensor and does not claim bare `IsMPU`
 implies its ambient normality. See
 `docs/paper-gaps/mpu_canonical_form_full_support.tex`.

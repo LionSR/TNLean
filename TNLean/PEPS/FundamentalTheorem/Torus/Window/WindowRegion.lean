@@ -3,7 +3,9 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeBlockingCrossing
+import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
+import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 
 /-!
 # One-orientation window injectivity and the staircase end pair on the torus
@@ -12,21 +14,13 @@ The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 (arXiv:1804.04964, the corollary at lines 2297--2318 of
 `Papers/1804.04964/paper_normal.tex`) assumes injectivity of a single rectangle
 shape: every contiguous `L × K` region of the torus, one orientation only, with
-the sizes `n ≥ 2L + 1` and `m ≥ 2K + 1`.  This file is the geometry layer of
-that horizontal-window route, scoped in `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`;
-the complementary vertical route now runs through the imported crossing theorem
-`TNLean.PEPS.isCrossingEdge_torusVerticalEdge`, which feeds the packaged
-reference datum `TNLean.PEPS.isCrossingEdge_torusVerticalRectangleBlockingDatum`:
-
-* a larger rectangle exhibited as a sliding union of contiguous `L × K`
-  windows (`contiguousRectangle_eq_biUnion_window`);
-* the staircase end pair of the overlapping-window chain around a horizontal
-  edge: two diagonally offset `L × K` windows whose only joining lattice edge
-  is the distinguished edge itself (`isCrossingEdge_horizontalStaircase`).
+the sizes `n ≥ 2L + 1` and `m ≥ 2K + 1`.  This file treats the staircase end pair
+of the overlapping-window chain around a horizontal edge: two diagonally offset
+`L × K` windows whose only joining lattice edge is the distinguished edge itself
+(`isCrossingEdge_horizontalStaircase`).
 
 The single-crossing geometry of the end pair is the reason the bond operator
-extracted by the window chain lives on one edge; it is consumed by the same
-single-boundary-edge comparison machinery as the landed three-block route.
+extracted by the window chain lives on one edge.
 
 ## References
 
@@ -42,32 +36,6 @@ namespace TNLean
 namespace PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
-
-/-! ### Sliding-window tiling injectivity -/
-
-/-- A contiguous torus rectangle of width at least `L` and height at least `K`
-is the union of the contiguous `L × K` windows sliding over it.
-
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1322--1430
-of `Papers/1804.04964/paper_normal.tex`. -/
-theorem contiguousRectangle_eq_biUnion_window {L K : ℕ} (hL : 0 < L) (hK : 0 < K)
-    (xStart yStart xLen yLen : ℕ) (hx : L ≤ xLen) (hy : K ≤ yLen) :
-    (torusContiguousRectangle xStart yStart xLen yLen :
-        Finset (TorusVertex width height)) =
-      (Finset.range (xLen - L + 1) ×ˢ Finset.range (yLen - K + 1)).biUnion
-        (fun p => torusContiguousRectangle (xStart + p.1) (yStart + p.2) L K) := by
-  ext v
-  simp only [mem_torusContiguousRectangle, Finset.mem_biUnion, Finset.mem_product,
-    Finset.mem_range]
-  constructor
-  · rintro ⟨hx0, hx1, hy0, hy1⟩
-    refine ⟨(min (v.1.val - xStart) (xLen - L), min (v.2.val - yStart) (yLen - K)),
-      ⟨?_, ?_⟩, ?_⟩
-    · omega
-    · omega
-    · omega
-  · rintro ⟨⟨p, q⟩, ⟨_, _⟩, hv⟩
-    omega
 
 /-! ### The staircase end pair around a horizontal edge
 
@@ -87,16 +55,16 @@ the coordinates avoid wraparound. -/
 theorem horizontalStaircaseEdge_val {L K a b : ℕ} (hL : 0 < L)
     (hxw : a + L < width) (hyh : b + K - 1 < height) :
     (torusRightEdge (((a + L - 1 : ℕ) : ZMod width), ((b + K - 1 : ℕ) : ZMod height)) :
-        Edge (torusGraph width height)).1.1.1.val = a + L - 1 ∧
+        Edge (torusGraph width height)).val.1.1.val = a + L - 1 ∧
       (torusRightEdge (((a + L - 1 : ℕ) : ZMod width),
         ((b + K - 1 : ℕ) : ZMod height)) :
-          Edge (torusGraph width height)).1.1.2.val = b + K - 1 ∧
+          Edge (torusGraph width height)).val.1.2.val = b + K - 1 ∧
       (torusRightEdge (((a + L - 1 : ℕ) : ZMod width),
         ((b + K - 1 : ℕ) : ZMod height)) :
-          Edge (torusGraph width height)).1.2.1.val = a + L ∧
+          Edge (torusGraph width height)).val.2.1.val = a + L ∧
       (torusRightEdge (((a + L - 1 : ℕ) : ZMod width),
         ((b + K - 1 : ℕ) : ZMod height)) :
-          Edge (torusGraph width height)).1.2.2.val = b + K - 1 := by
+          Edge (torusGraph width height)).val.2.2.val = b + K - 1 := by
   have href := torusRightEdge_endpoints_of_lt
     (p := (((a + L - 1 : ℕ) : ZMod width), ((b + K - 1 : ℕ) : ZMod height)))
     (width := width) (height := height)
@@ -143,10 +111,12 @@ theorem isCrossingEdge_horizontalStaircase {d : ℕ}
     -- The ordered-endpoint convention `g.1.1 < g.1.2` in coordinate-value form.
     have hlt := torusEdge_val_lt g
     -- Pin the four coordinate values of `g` to the distinguished edge's coordinates.
-    have hcoord : g.1.1.1.val = a + L - 1 ∧ g.1.1.2.val = b + K - 1 ∧
-        g.1.2.1.val = a + L ∧ g.1.2.2.val = b + K - 1 := by
+    have hcoord : g.val.1.1.val = a + L - 1 ∧ g.val.1.2.val = b + K - 1 ∧
+        g.val.2.1.val = a + L ∧ g.val.2.2.val = b + K - 1 := by
       rcases torusEdge_val_cases g with ⟨hpar, hstep⟩ | ⟨hpar, hstep⟩ <;>
-        crossing_blocks hRed hBlue
+        rcases hRed with ⟨hr, hrn⟩ | ⟨hrn, hr⟩ <;>
+        rcases hBlue with ⟨hb, hbn⟩ | ⟨hbn, hb⟩ <;>
+        (simp only [not_and, not_lt] at hrn hbn; omega)
     obtain ⟨hc1, hc2, hc3, hc4⟩ := hcoord
     obtain ⟨hr11, hr12, hr21, hr22⟩ := horizontalStaircaseEdge_val
       (width := width) (height := height) (L := L) (K := K) (a := a) (b := b)

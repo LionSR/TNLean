@@ -259,7 +259,7 @@ private theorem ketLeftMul_physicalSupportProj {d D : ℕ} (K : MPOTensor d D) :
 /-- Every nonempty prefix marginal of a physical sector remains in its
 chosen one-site support. -/
 theorem physicalSector_reducedBlockState_supported
-    (s : Fin 2) (N L : ℕ) (_hN : 2 ≤ N) (hL : L + 1 ≤ N) :
+    (s : Fin 2) (N L : ℕ) (hL : L + 1 ≤ N) :
     firstSiteMatrix (sectorProjection s) L *
         reducedBlockState (physicalSector s) N (L + 1) hL =
       reducedBlockState (physicalSector s) N (L + 1) hL := by
@@ -508,7 +508,8 @@ theorem ambient_isSAL
     exact sectorProjection_mul_eq_zero hst
   · intro N hN
     simpa using mpo_ambient_eq_sum_physicalSector mu B hmu hGauge N hN
-  · exact physicalSector_reducedBlockState_supported
+  · intro s N L _ hL
+    exact physicalSector_reducedBlockState_supported s N L hL
   · intro s
     fin_cases s
     · exact embeddedObstruction_isSAL

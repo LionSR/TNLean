@@ -11,8 +11,8 @@ import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
 The uniqueness clause of the injective PEPS Fundamental Theorem
 (arXiv:1804.04964, Section 3, Theorem 2): two gauge families relating the same
 injective PEPS tensor to the same target differ by a vertex-balanced edge-scalar
-family. Split out of `TNLean.PEPS.FundamentalTheorem` to keep file lengths
-bounded; the existence clause and the gauge-action infrastructure live there.
+family. The existence clause and the gauge action are in
+`TNLean.PEPS.FundamentalTheorem`.
 -/
 
 open ManyBody (Edge)
@@ -291,10 +291,8 @@ at a vertex \(v\), then, by linear independence of the coefficient family at
 \(v\), the products of incident edge-gauge matrix entries coincide for every
 pair of virtual configurations.
 
-This reduces the remaining step in `gauge_unique_mod_edge_scalars` from the
-functional equality of gauged vertex tensors to an equality of scalar products
-of incident edge-gauge entries, which is the proper input to the pending
-tensor-factor uniqueness argument. -/
+This is the input of `piProduct_forms_scalar` in the proof of
+`gauge_unique_mod_edge_scalars`. -/
 private lemma edgeGaugeProduct_eq_of_gaugeVertex_eq
     (A : Tensor G d) (hA : IsVertexInjective A) (v : V)
     (X Y : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ)

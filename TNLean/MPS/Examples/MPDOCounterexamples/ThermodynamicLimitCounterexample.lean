@@ -171,7 +171,7 @@ private lemma physTraceTransfer_parityTensor :
     physTraceTransfer parityTensor = Matrix.diagonal ![(1 : ℂ), 1, -1] := by
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp [physTraceTransfer, parityTensor, virtualWeight, Fin.sum_univ_two]
+    simp [physTraceTransfer, parityTensor, virtualWeight]
 
 /-- The trace of the finite-chain counterexample is \(2+(-1)^N\).
 

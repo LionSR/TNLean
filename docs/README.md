@@ -27,18 +27,27 @@ rules, blueprint conventions, GitHub workflow, and source-faithfulness
 requirements.
 
 - `CONTRIBUTING.md`
+- `blueprint_dependency_graphs.md`
 - `blueprint_style_guide.md`
 - `ci-automation.md`
+- `circuit_channel_architecture.md`
 - `counterexamples.md`
 - `deploy.md`
 - `getting_started.md`
+- `glossary.md`
+- `import_structure.md`
+- `lake_build_cache.md`
+- `library_layers.md`
+- `many_body_circuit_architecture.md`
 - `open_problems.md`
 - `paper-gaps/`
 - `pr_review_management.md`
 - `project_conventions.md`
 - `proof_debt.md`
+- `related_libraries.md`
 - `shared_lemmas.md`
 - `tactic_development.md`
+- `tensor_type_unification.md`
 
 When a TNLean rule concerns Lean docstrings or blueprint prose, put it in
 the prose section of [`project_conventions.md`](project_conventions.md) or

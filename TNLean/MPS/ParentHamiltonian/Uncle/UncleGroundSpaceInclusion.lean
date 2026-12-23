@@ -43,17 +43,6 @@ private theorem trace_uncleBlockMatrix
   simp only [Matrix.trace, Matrix.diag, Fintype.sum_sum_type,
     Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₂₂]
 
-private theorem trace_mul_uncleBlockMatrix
-    (A X : Matrix (Fin a) (Fin a) ℂ) (R Y : Matrix (Fin a) (Fin b) ℂ)
-    (L Z : Matrix (Fin b) (Fin a) ℂ) (B W : Matrix (Fin b) (Fin b) ℂ) :
-    Matrix.trace (uncleBlockMatrix A R L B * uncleBlockMatrix X Y Z W) =
-      Matrix.trace (A * X + R * Z) + Matrix.trace (L * Y + B * W) := by
-  change Matrix.trace
-    ((Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv (Matrix.fromBlocks A R L B)) *
-      (Matrix.reindexAlgEquiv ℂ ℂ finSumFinEquiv (Matrix.fromBlocks X Y Z W))) = _
-  rw [← map_mul, Matrix.fromBlocks_multiply]
-  exact trace_uncleBlockMatrix _ _ _ _
-
 /-- A boundary matrix supported on the first diagonal block recovers the
 first tensor's two-site boundary map. Source: arXiv:1210.6613,
 eq:uncletensor-2site and proof of thm:gs-subspace-uncle, lines 1050–1065. -/
@@ -67,7 +56,7 @@ theorem groundSpaceMap_uncleTensor_left
   ext σ
   simp only [groundSpaceMap_apply, List.ofFn_succ, List.ofFn_zero,
     Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one]
-  rw [uncleTensor, trace_mul_uncleBlockMatrix]
+  rw [uncleTensor, trace_uncleBlockMatrix_mul]
   simp [Kraus.block, List.ofFn_succ, Kraus.evalWord]
 
 /-- A boundary matrix supported on the second diagonal block recovers the
@@ -83,7 +72,7 @@ theorem groundSpaceMap_uncleTensor_right
   ext σ
   simp only [groundSpaceMap_apply, List.ofFn_succ, List.ofFn_zero,
     Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one]
-  rw [uncleTensor, trace_mul_uncleBlockMatrix]
+  rw [uncleTensor, trace_uncleBlockMatrix_mul]
   simp [Kraus.block, List.ofFn_succ, Kraus.evalWord]
 
 /-- The first blocked local parent space lies in the uncle boundary space.
@@ -175,11 +164,11 @@ private theorem hamiltonian_uncleInteraction_apply_eq_zero_of_parent_windows
       ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm ψ) = 0 := by
   have : NeZero N := ⟨by omega⟩
   have hNpos : 0 < N := by omega
-  rw [chainGroundSpace, dite_eq_left ⟨hNpos, hN⟩] at hψ
+  rw [chainGroundSpace, ite_eq_left hN] at hψ
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
   have hlocal (i : Fin N) (τ : Fin N → α) :
       Matrix.toEuclideanLin (uncleInteraction A B R L)
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) 2 i τ)
+        (LinearMap.withLpMap 2 (cyclicRestrictₗ 2 i τ)
           ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm ψ)) = 0 := by
     apply hC
     apply (mem_map_groundSpace_iff C 2 _).mpr
@@ -238,8 +227,8 @@ theorem span_mpv_le_ker_hamiltonian_uncleInteraction
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hv
   rcases hv with rfl | rfl
   · exact hamiltonian_uncleInteraction_apply_eq_zero_of_mem_chainGroundSpace_left A B R L hN _
-      (mpv_mem_chainGroundSpace A 2 N (by omega) hN)
+      (mpv_mem_chainGroundSpace A 2 N hN)
   · exact hamiltonian_uncleInteraction_apply_eq_zero_of_mem_chainGroundSpace_right A B R L hN _
-      (mpv_mem_chainGroundSpace B 2 N (by omega) hN)
+      (mpv_mem_chainGroundSpace B 2 N hN)
 
 end MPSTensor

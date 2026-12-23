@@ -626,7 +626,7 @@ theorem regularMultigraphPhysicalDisentangler_apply_eq_piKronecker
     LinearEquiv.coe_toLinearMap, Matrix.mulVecLin_apply,
     regularMultigraphBlocking_eq_piKronecker, Matrix.mulVec_mulVec, Matrix.piKronecker_mul]
 
-section Capstones
+section ClosureIsometry
 
 variable [Fintype Vertex] [Fintype Edge] [DecidableEq Vertex] [DecidableEq Edge]
 variable [Group G] [Fintype G] [DecidableEq G]
@@ -761,7 +761,7 @@ theorem exists_regularMultigraphPhysicalDisentangler
     ext σ
     simp only [Pi.smul_apply, smul_eq_mul, mul_assoc]
 
-/-- Capstone Hilbert-space isometry for Observations 6.4–6.5 on arbitrary finite
+/-- Hilbert-space isometry for Observations 6.4–6.5 on arbitrary finite
 directed multigraphs with edge-dependent surplus sets `K e` and arbitrary edge
 closures `h : Edge → G`. One Hilbert-space isometry `I` on `S = ran(⨂_v T_v)`
 simultaneously disentangles every `Ψ_{A, h} ∈ S` into `Ψ_{0, h} ⊗ Ω_K` with all
@@ -879,7 +879,7 @@ theorem exists_regularMultigraphPhysicalSupportIsometry_coherent {ι : Type*} [F
     hr (norm_regularMultigraphNormalizedBell tail head K)
     (fun i => by simpa only [hrc] using hstate (H i)) z
 
-end Capstones
+end ClosureIsometry
 
 end SupportTransport
 

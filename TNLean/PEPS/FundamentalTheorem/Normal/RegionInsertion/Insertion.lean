@@ -12,8 +12,8 @@ import TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison
 For an arbitrary finite region `R`, this file inserts a matrix `M` on one of the
 edges crossing the boundary of `R` and contracts the lattice as the two blocks
 `R` and its complement `Vᶜ = univ \ R`. This is the region analogue of the
-edge-centred insertion chain of `TNLean.PEPS.Blocking` and
-`TNLean.PEPS.FundamentalTheorem.OneVertexComparison`.
+edge-centred insertion chain of `TNLean.PEPS.Tensor.Network.Blocking` and
+`TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison`.
 
 There the two blocks are a single vertex `v` and its complement `V\{v}`, the
 shared bonds are the edges incident to `v`, and `edgeInsertedCoeff` inserts a
@@ -68,7 +68,7 @@ one-vertex-versus-complement comparison. -/
 the edges crossing the boundary of `R`.
 
 This is the region analogue of `complementTwoBlock` from
-`TNLean.PEPS.FundamentalTheorem.OneVertexComparison`: the role played there by the
+`TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison`: the role played there by the
 single vertex `v` and its complement `V\{v}` is played here by the region `R` and
 its set complement `univ \ R`, with the open boundary legs reindexed to the
 boundary edges of `R`.
@@ -78,7 +78,7 @@ Source: arXiv:1804.04964, Section 3, lines 1205--1210 of
 complement. -/
 noncomputable def regionComplementTwoBlock (A : Tensor G d) (R : Finset V) :
     TwoBlockTensor (Bond := {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-      (fun f => Fin (A.bondDim f.1)) PUnit
+      (fun f => Fin (A.bondDim f.val)) PUnit
       (RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :=
   fun _ bdry τ =>
     regionBlockedWeight (G := G) A (Finset.univ \ R)
@@ -104,7 +104,7 @@ over a region is injective. -/
 theorem isTwoBlockInjective_regionComplementTwoBlock (A : Tensor G d) (R : Finset V)
     (hR : RegionBlockedTensorInjective (G := G) A (Finset.univ \ R)) :
     IsTwoBlockInjective (Bond := {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-      (bondDim := fun f => Fin (A.bondDim f.1)) (regionComplementTwoBlock (G := G) A R) := by
+      (bondDim := fun f => Fin (A.bondDim f.val)) (regionComplementTwoBlock (G := G) A R) := by
   classical
   -- Reindex the family through the punit and boundary-edge equivalences.
   have hfam : (fun η : PUnit × RegionBoundaryConfig (G := G) A R =>
@@ -152,7 +152,7 @@ Source: arXiv:1804.04964, Section 3, lines 1205--1210 of
 `Papers/1804.04964/paper_normal.tex`. -/
 noncomputable def regionInsertedCoeff (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) : ℂ := by
   classical
@@ -168,7 +168,7 @@ open scoped Classical in
 /-- Unfolding lemma for `regionInsertedCoeff` (the explicit double-sum form). -/
 theorem regionInsertedCoeff_eq (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f M σ τ =
@@ -199,11 +199,11 @@ Source: arXiv:1804.04964, Section 3, lines 1205--1210 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem twoBlockInsertedCoeff_eq_regionInsertedCoeff (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     twoBlockInsertedCoeff (Bond := {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-        (bondDim := fun f => Fin (A.bondDim f.1))
+        (bondDim := fun f => Fin (A.bondDim f.val))
         (regionTwoBlock (G := G) A R) (regionComplementTwoBlock (G := G) A R)
         f M PUnit.unit PUnit.unit σ τ =
       regionInsertedCoeff (G := G) A R f M σ τ := by
@@ -232,46 +232,46 @@ This is the region analogue of `edgeInsertedCoeff_reindexTensor`. -/
 theorem regionInsertedCoeff_reindexTensor (B : Tensor G d) {bd : Edge G → ℕ}
     (h : bd = B.bondDim) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (N : Matrix (Fin (bd f.1)) (Fin (bd f.1)) ℂ)
+    (N : Matrix (Fin (bd f.val)) (Fin (bd f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) (reindexTensor (G := G) B h) R f N σ τ =
       regionInsertedCoeff (G := G) B R f
-        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun h f.1)) N) σ τ := by
+        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun h f.val)) N) σ τ := by
   classical
   unfold regionInsertedCoeff
   -- Reindex both boundary-configuration sums by casting every bond.
   refine Fintype.sum_equiv
     (Equiv.piCongrRight
       (fun e : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f} =>
-        finCongr (congr_fun h e.1))) _ _ (fun μ => ?_)
+        finCongr (congr_fun h e.val))) _ _ (fun μ => ?_)
   refine Fintype.sum_equiv
     (Equiv.piCongrRight
       (fun e : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f} =>
-        finCongr (congr_fun h e.1))) _ _ (fun ν => ?_)
+        finCongr (congr_fun h e.val))) _ _ (fun ν => ?_)
   -- Rewrite the bare equiv-applications `(piCongrRight …) μ`, `(piCongrRight …) ν`
   -- (passed as whole functions) to their pointwise-cast forms; the pointwise simp
   -- lemmas below then clear the residual `μ f`/`ν f` applications.
   have hμeq : (Equiv.piCongrRight
         (fun e : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f} =>
-          finCongr (congr_fun h e.1))) μ =
-      (fun e => Fin.cast (congr_fun h e.1) (μ e)) := by
+          finCongr (congr_fun h e.val))) μ =
+      (fun e => Fin.cast (congr_fun h e.val) (μ e)) := by
     funext e; simp only [Equiv.piCongrRight_apply, Pi.map_apply, finCongr_apply]
   have hνeq : (Equiv.piCongrRight
         (fun e : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f} =>
-          finCongr (congr_fun h e.1))) ν =
-      (fun e => Fin.cast (congr_fun h e.1) (ν e)) := by
+          finCongr (congr_fun h e.val))) ν =
+      (fun e => Fin.cast (congr_fun h e.val) (ν e)) := by
     funext e; simp only [Equiv.piCongrRight_apply, Pi.map_apply, finCongr_apply]
   rw [hμeq, hνeq]
   -- The `SameAwayFromBond` predicate is preserved by the pointwise reindex.
   have hsame : SameAwayFromBond f
-        (fun e => Fin.cast (congr_fun h e.1) (μ e))
-        (fun e => Fin.cast (congr_fun h e.1) (ν e)) ↔ SameAwayFromBond f μ ν := by
+        (fun e => Fin.cast (congr_fun h e.val) (μ e))
+        (fun e => Fin.cast (congr_fun h e.val) (ν e)) ↔ SameAwayFromBond f μ ν := by
     constructor
     · intro hμν c hc
       exact Fin.cast_injective _ (hμν c hc)
     · intro hμν c hc
-      change Fin.cast (congr_fun h c.1) (μ c) = Fin.cast (congr_fun h c.1) (ν c)
+      change Fin.cast (congr_fun h c.val) (μ c) = Fin.cast (congr_fun h c.val) (ν c)
       rw [hμν c hc]
   -- The first region weight reindexes to `B`'s weight at the cast of `μ`.
   rw [regionBlockedWeight_reindexTensor B h R μ σ]
@@ -280,7 +280,7 @@ theorem regionInsertedCoeff_reindexTensor (B : Tensor G d) {bd : Edge G → ℕ}
         (regionComplementBoundaryConfig (G := G) (reindexTensor (G := G) B h) R ν) τ =
       regionBlockedWeight (G := G) B (Finset.univ \ R)
         (regionComplementBoundaryConfig (G := G) B R
-          (fun e => Fin.cast (congr_fun h e.1) (ν e))) τ from ?_]
+          (fun e => Fin.cast (congr_fun h e.val) (ν e))) τ from ?_]
   · -- The two region weights are now syntactically identical, so it remains to match the
     -- scalar prefactors: the inserted matrix factor reindexes to the conjugated entry of `N`.
     refine congr_arg₂ (· * ·) (congr_arg₂ (· * ·) ?_ rfl) rfl
@@ -321,14 +321,14 @@ Source: arXiv:1804.04964, Section 3, lines 1205--1210 and 1475--1500 of
 theorem sameTwoBlockInsertions_of_regionInsertedCoeff_eq (A B : Tensor G d)
     (R : Finset V) (hbd : A.bondDim = B.bondDim)
     (hregion : ∀ (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-      (N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+      (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f N σ τ =
         regionInsertedCoeff (G := G) B R f
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N) σ τ) :
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N) σ τ) :
     SameTwoBlockInsertions (Bond := {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-      (bondDim := fun f => Fin (A.bondDim f.1))
+      (bondDim := fun f => Fin (A.bondDim f.val))
       (regionTwoBlock (G := G) A R)
       (regionTwoBlock (G := G) (reindexTensor (G := G) B hbd) R)
       (regionComplementTwoBlock (G := G) A R)

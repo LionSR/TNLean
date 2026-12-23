@@ -43,8 +43,7 @@ theorem IsGInjective.exists_physicalMap_comp_eq
     (hT : IsGInjective ρ T) (hS : IsGInjective ρ S) :
     ∃ F : P →ₗ[ℂ] Q, F ∘ₗ T = S ∧ Set.InjOn F T.range := by
   let := Fintype.ofFinite G
-  let : Invertible (Fintype.card G : ℂ) :=
-    invertibleOfNonzero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+  let := Representation.invertibleFintypeCardComplex (G := G)
   obtain ⟨_, L, hL⟩ := (isGInjective_iff_exists_leftInverse ρ T).mp hT
   have hF : (S ∘ₗ L) ∘ₗ T = S := by
     rw [LinearMap.comp_assoc, hL]

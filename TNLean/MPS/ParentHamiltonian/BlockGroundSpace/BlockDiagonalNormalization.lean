@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.FundamentalTheorem.SectorBNT.PowerSumCoefficients
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PrimitiveGaugeExistence
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Transfer.Primitivity.Equivalence
 
 /-!
 # Primitive representatives of inequivalent normal blocks

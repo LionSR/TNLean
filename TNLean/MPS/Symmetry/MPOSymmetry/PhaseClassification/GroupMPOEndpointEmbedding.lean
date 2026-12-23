@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ExactGroupAdapter
-import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseCapstone
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseClassification
 
 /-!
 # Exact finite-group MPO endpoints and fusion-compatible embeddings
@@ -23,10 +23,6 @@ fusion categories remain open. See `docs/paper-gaps/glm23_mpo_symmetric_mps_scop
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, Sections 3 and 5 (`defphase`,
 lines 538–548, 640–761, 1255–1264, and 1582–1689).
 -/
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 noncomputable section
 
@@ -341,23 +337,6 @@ theorem EndpointFusionEmbedding.exists_actionData_lSymbol_eq {G : Type} [Group G
 
 /-! ### Left and right endpoint embeddings into `arbitraryPhysicalMixedMPO` -/
 
-private lemma castAdd_ne_natAdd {m n : ℕ} (a : Fin m) (b : Fin n) :
-    Fin.castAdd n a ≠ Fin.natAdd m b := fun h => by have := congrArg Fin.val h; simp at this; omega
-
-private lemma kronId_coordIncl_mul {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)
-    (M : Matrix (Fin (χ₀ * D)) (Fin n) ℂ) (α : Fin χ) (i : Fin D) (k : Fin n) :
-    (kronId (Matrix.coordinateInclusion e) D * M) (finProdFinEquiv (α, i)) k =
-      ∑ α', if α = e α' then M (finProdFinEquiv (α', i)) k else 0 := by
-  rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type];
-  simp [kronId, Matrix.coordinateInclusion, Matrix.one_apply]
-
-private lemma mul_kronId_coordIncl_adj {χ₀ χ D n : ℕ} (e : Fin χ₀ ↪ Fin χ)
-    (M : Matrix (Fin n) (Fin (χ₀ * D)) ℂ) (k : Fin n) (β : Fin χ) (j : Fin D) :
-    (M * kronId (Matrix.coordinateInclusion e)ᴴ D) k (finProdFinEquiv (β, j)) =
-      ∑ β', if β = e β' then M k (finProdFinEquiv (β', j)) else 0 := by
-  rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-  simp [kronId, Matrix.coordinateInclusion, Matrix.one_apply]
-
 /-- Physical basis change along an isometry `J` transports a block-restricted action decomposition
 of `M` on `B₀` to `actTensor (changePhysicalBasis J M) (rotatePhysical E A₀)`.
 Source: GLM23, `arXiv:2203.12563v3`, §5, lines 1600–1685. -/
@@ -374,10 +353,6 @@ theorem changeBasis_act_restrict {d d₀ d' D χ₀ χ m : ℕ} {J : Matrix (Fin
     funext hM, rotatePhysical_sum_sandwich, hEB, funext hA₀, rotatePhysical_sum_sandwich,
     Matrix.mul_sum, Matrix.sum_mul]
   exact Finset.sum_congr rfl fun μ _ => by simp only [Matrix.mul_assoc]
-
-private lemma mul3_apply {l m n p : Type*} [Fintype m] [Fintype n] (A : Matrix l m ℂ)
-    (B : Matrix m n ℂ) (C : Matrix n p ℂ) (x : l) (y : p) :
-    (A * B * C) x y = ∑ j, (∑ k, A x k * B k j) * C j y := by simp only [Matrix.mul_apply]
 
 section
 variable {D₀ D₁ χ₀ χ₁ m : ℕ} {T₀ : MPOTensor (D₀ * D₀) χ₀} {T₁ : MPOTensor (D₁ * D₁) χ₁}
@@ -404,7 +379,7 @@ theorem mixedEndpointMPO_act_left {B₀ : MPSTensor (D₀ * D₀) D₀}
   rw [actTensor_apply_finProdFinEquiv, ← (mixedEndpointPhysicalEquiv D₀ D₁).sum_comp,
     Fintype.sum_prod_type]
   simp only [mixedEndpointMPO_physicalEquiv, Matrix.submatrix_apply, Equiv.symm_apply_apply, hL,
-    Matrix.sum_apply, mul3_apply, kronId_coordIncl_mul, mul_kronId_coordIncl_adj,
+    Matrix.sum_apply, mul3_apply, MPOTensor.kronId_coordIncl_mul, mul_kronId_coordIncl_adj,
     Fin.castAddEmb_apply, Fintype.sum_sum_type, Matrix.zero_apply, mul_zero,
     Finset.sum_const_zero, add_zero]
   rcases r with r | r <;> rcases s with s | s <;> rcases α with α | α <;> rcases β with β | β
@@ -416,7 +391,7 @@ theorem mixedEndpointMPO_act_left {B₀ : MPSTensor (D₀ * D₀) D₀}
     simpa only [Matrix.sum_apply, Matrix.mul_apply] using hlet
   all_goals simp only [mixedEndpointMPOLetter, Matrix.zero_apply, mul_zero, zero_mul,
     Finset.sum_const_zero, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
-    (castAdd_ne_natAdd _ _).symm, ↓reduceIte]
+    (Fin.castAdd_ne_natAdd _ _).symm, ↓reduceIte]
 
 /-- Action of `mixedEndpointMPO` on the right embedded tensor `mixedEndpointRightTensor B₁ D₀`
 restricts to the right virtual coordinate summand `Fin.natAddEmb`.
@@ -438,7 +413,7 @@ theorem mixedEndpointMPO_act_right {B₁ : MPSTensor (D₁ * D₁) D₁}
   rw [actTensor_apply_finProdFinEquiv, ← (mixedEndpointPhysicalEquiv D₀ D₁).sum_comp,
     Fintype.sum_prod_type]
   simp only [mixedEndpointMPO_physicalEquiv, Matrix.submatrix_apply, Equiv.symm_apply_apply, hR,
-    Matrix.sum_apply, mul3_apply, kronId_coordIncl_mul, mul_kronId_coordIncl_adj,
+    Matrix.sum_apply, mul3_apply, MPOTensor.kronId_coordIncl_mul, mul_kronId_coordIncl_adj,
     Fin.natAddEmb_apply, Fintype.sum_sum_type, Matrix.zero_apply, mul_zero,
     Finset.sum_const_zero, zero_add]
   rcases r with r | r <;> rcases s with s | s <;> rcases α with α | α <;> rcases β with β | β
@@ -451,7 +426,7 @@ theorem mixedEndpointMPO_act_right {B₁ : MPSTensor (D₁ * D₁) D₁}
     simpa only [Matrix.sum_apply, Matrix.mul_apply] using hlet
   all_goals simp only [mixedEndpointMPOLetter, Matrix.zero_apply, mul_zero, zero_mul,
     Finset.sum_const_zero, finSumFinEquiv_apply_left, finSumFinEquiv_apply_right,
-    castAdd_ne_natAdd, ↓reduceIte]
+    Fin.castAdd_ne_natAdd, ↓reduceIte]
 end
 
 private theorem mixedFusionAnalysis_restrict_left {χ₀a χ₀b χ₀c χ₁a χ₁b χ₁c : ℕ}
@@ -469,7 +444,7 @@ private theorem mixedFusionAnalysis_restrict_left {χ₀a χ₀b χ₀c χ₁a �
   rw [Finset.sum_eq_single (Fin.castAdd χ₁c r) (fun _ _ hj => by simp [hj]) (by simp)]
   simp only [↓reduceIte, star_one, one_mul, ← finSumFinEquiv_apply_left, Equiv.symm_apply_apply]
   rcases a with a | a <;> rcases b with b | b <;>
-    simp [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right, (castAdd_ne_natAdd _ _).symm]
+    simp [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right, (Fin.castAdd_ne_natAdd _ _).symm]
 
 private theorem mixedFusionAnalysis_restrict_right {χ₀a χ₀b χ₀c χ₁a χ₁b χ₁c : ℕ}
     (V₀ : Matrix (Fin χ₀c) (Fin (χ₀a * χ₀b)) ℂ) (V₁ : Matrix (Fin χ₁c) (Fin (χ₁a * χ₁b)) ℂ) :
@@ -486,7 +461,7 @@ private theorem mixedFusionAnalysis_restrict_right {χ₀a χ₀b χ₀c χ₁a 
   rw [Finset.sum_eq_single (Fin.natAdd χ₀c r) (fun _ _ hj => by simp [hj]) (by simp)]
   simp only [↓reduceIte, star_one, one_mul, ← finSumFinEquiv_apply_right, Equiv.symm_apply_apply]
   rcases a with a | a <;> rcases b with b | b <;>
-    simp [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right, castAdd_ne_natAdd]
+    simp [finSumFinEquiv_apply_left, finSumFinEquiv_apply_right, Fin.castAdd_ne_natAdd]
 
 section MixedEndpointEmbeddings
 

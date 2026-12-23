@@ -77,11 +77,11 @@ theorem isStarProjection_pvbsMultiRingInteraction_term (q : Fin n → ℂ) (η :
   rw [Interaction.translationInvariant_term_of_le _ hN k]
   refine ⟨by
       change placeAlong _ _ * placeAlong _ _ = _
-      rw [← placeAlong_mul, hloc.1.eq],
+      rw [← placeAlong_mul, hloc.isIdempotentElem.eq],
     by
       change star (placeAlong _ _) = _
       rw [Matrix.star_eq_conjTranspose, ← placeAlong_conjTranspose,
-        ← Matrix.star_eq_conjTranspose, hloc.2.star_eq]⟩
+        ← Matrix.star_eq_conjTranspose, hloc.isSelfAdjoint.star_eq]⟩
 
 /-- Decomposition of the periodic `n`-species PVBS Hamiltonian (`N ≥ 2`) into the open-chain
 Hamiltonian plus the closing bond `(N - 1, 0)`. -/
@@ -235,9 +235,9 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
     let NZ := {i : Fin n // q i ≠ 0}
     let m := Fintype.card NZ
     let e : Fin m ≃ NZ := (Fintype.equivFin NZ).symm
-    let q' : Fin m → ℂ := fun j => q (e j).1
-    let η' : Fin m → Fin m → ℂ := fun j k => η (e j).1 (e k).1
-    m ≤ n ∧ (∀ j, q' j ≠ 0) ∧ (∀ j, ‖q' j‖ = ‖q (e j).1‖) ∧ IsPVBSExchangePhase η' ∧
+    let q' : Fin m → ℂ := fun j => q (e j).val
+    let η' : Fin m → Fin m → ℂ := fun j k => η (e j).val (e k).val
+    m ≤ n ∧ (∀ j, q' j ≠ 0) ∧ (∀ j, ‖q' j‖ = ‖q (e j).val‖) ∧ IsPVBSExchangePhase η' ∧
       (∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
         (ker (toEuclideanLin (Hring q' η' N).hamiltonian) =
           Submodule.span ℂ {single (0 : Cfg (m + 1) N) (1 : ℂ)} →
@@ -247,43 +247,26 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
           ManyBody.IsGapped (Hring q η N).hamiltonian 0 (min 1 γ'))) := by
   classical
   intro NZ m e q' η'
-  refine ⟨(Fintype.card_subtype_le _).trans_eq (Fintype.card_fin n), fun j => (e j).2,
-    fun _ => rfl,
-    ⟨fun _ _ => hη.norm_eq_one _ _, fun _ _ => hη.conj_symm _ _, fun _ => hη.diag_eq_one _⟩,
-    fun N hN => ?_⟩
-  let : NeZero N := ⟨by omega⟩
   have hη' : IsPVBSExchangePhase η' :=
     ⟨fun _ _ => hη.norm_eq_one _ _, fun _ _ => hη.conj_symm _ _, fun _ => hη.diag_eq_one _⟩
-  let lift : Fin (m + 1) → Fin (n + 1) := Fin.cases 0 fun j => (e j).1.succ
-  have hlift_inj : Function.Injective lift := by
-    intro a b
-    refine Fin.cases ?_ (fun i => ?_) a <;> refine Fin.cases ?_ (fun j => ?_) b <;> intro hab
-    · rfl
-    · exact absurd hab (Fin.succ_ne_zero _).symm
-    · exact absurd hab (Fin.succ_ne_zero _)
-    · exact congrArg Fin.succ (e.injective (Subtype.ext (Fin.succ_injective n hab)))
-  have hlift_extP (a : Fin (m + 1)) : extP q (lift a) = extP q' a :=
-    Fin.cases (by simp [lift, pvbsMultiExtParam])
-      (fun j => by simp [lift, pvbsMultiExtParam, q']) a
-  have hlift_extE (a b : Fin (m + 1)) : extE η (lift a) (lift b) = extE η' a b :=
-    Fin.cases (by simp [lift, pvbsMultiExtPhase]) (fun i =>
-      Fin.cases (by simp [lift, pvbsMultiExtPhase])
-        (fun j => by simp [lift, pvbsMultiExtPhase, η']) b) a
+  refine ⟨(Fintype.card_subtype_le _).trans_eq (Fintype.card_fin n), fun j => (e j).property,
+    fun _ => rfl, hη', fun N hN => ?_⟩
+  let : NeZero N := ⟨by omega⟩
+  let lift : Fin (m + 1) → Fin (n + 1) := pvbsNonzeroLift e
+  have hlift_inj : Function.Injective lift := pvbsNonzeroLift_injective e
+  have hlift_extP (a : Fin (m + 1)) : extP q (lift a) = extP q' a := extParam_pvbsNonzeroLift e a
   have hlift_step (a b : Fin (m + 1)) (x y : ℂ) :
-      pvbsLocalStep q η (lift a) (lift b) x y = pvbsLocalStep q' η' a b x y := by
-    have h0 : (lift a = 0) ↔ (a = 0) :=
-      Fin.cases (by simp [lift]) (fun j => by simp [lift]) a
-    simp only [pvbsLocalStep, hlift_inj.eq_iff, hlift_extP, hlift_extE, h0]
+      pvbsLocalStep q η (lift a) (lift b) x y = pvbsLocalStep q' η' a b x y :=
+    pvbsLocalStep_pvbsNonzeroLift e η a b x y
   have hlift_surj (c : Fin (n + 1)) : extP q c ≠ 0 → ∃ a : Fin (m + 1), lift a = c :=
-    Fin.cases (fun _ => ⟨0, rfl⟩) (fun i hc =>
-      ⟨(e.symm ⟨i, by simpa [pvbsMultiExtParam] using hc⟩).succ, by simp [lift]⟩) c
+    exists_pvbsNonzeroLift_eq e c
   let nzSet : Finset (Cfg (n + 1) N) := univ.filter fun σ => ∀ x : Fin N, extP q (σ x) ≠ 0
   let liftCfg : Cfg (m + 1) N → Cfg (n + 1) N := fun ρ => lift ∘ ρ
   have hliftCfg_inj : Function.Injective liftCfg := fun _ _ h =>
     funext fun x => hlift_inj (congrFun h x)
   have hliftCfg_mem (ρ : Cfg (m + 1) N) : liftCfg ρ ∈ nzSet := Finset.mem_filter.mpr
     ⟨Finset.mem_univ _,
-      fun x => hlift_extP (ρ x) ▸ Fin.cases one_ne_zero (fun j => (e j).2) (ρ x)⟩
+      fun x => hlift_extP (ρ x) ▸ Fin.cases one_ne_zero (fun j => (e j).property) (ρ x)⟩
   have hliftCfg_surj (σ : Cfg (n + 1) N) (hσ : σ ∈ nzSet) : ∃ ρ, liftCfg ρ = σ := by
     choose ρ hρ using fun x : Fin N => hlift_surj (σ x) ((Finset.mem_filter.mp hσ).2 x)
     exact ⟨ρ, funext hρ⟩
@@ -349,12 +332,13 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
     · obtain ⟨ρ, rfl⟩ := hliftCfg_surj σ hσ
       rw [hpush_lift, ← hpull_push u, hpush_pull, hH_pull, hpull_push]
     · rw [← hpull_push u, hpush_pull, hH_nz_supp _ σ hσ]; simp [push, hσ]
+  have hsplit_add (v : MSpace n N) : v = splitZ v + splitNZ v := by
+    ext σ; simp only [PiLp.add_apply, splitZ, splitNZ]; split_ifs <;> simp
   have hH_quad (v : MSpace n N) :
       (⟪v, toEuclideanLin (Hring q η N).hamiltonian v⟫_ℂ).re =
         (⟪splitZ v, toEuclideanLin (Hring q η N).hamiltonian (splitZ v)⟫_ℂ).re +
         (⟪pull v, toEuclideanLin (Hring q' η' N).hamiltonian (pull v)⟫_ℂ).re := by
-    have hv : v = splitZ v + splitNZ v := by
-      ext σ; simp only [PiLp.add_apply, splitZ, splitNZ]; split_ifs <;> simp
+    have hv := hsplit_add v
     have hZNZ : ⟪splitZ v, toEuclideanLin (Hring q η N).hamiltonian (splitNZ v)⟫_ℂ = 0 := by
       simp only [PiLp.inner_apply, RCLike.inner_apply]
       refine Finset.sum_eq_zero fun σ _ => ?_
@@ -373,8 +357,7 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
         add_zero, zero_add]
     exact Complex.add_re _ _
   have hnorm_split (v : MSpace n N) : ‖v‖ ^ 2 = ‖splitZ v‖ ^ 2 + ‖pull v‖ ^ 2 := by
-    have hv : v = splitZ v + splitNZ v := by
-      ext σ; simp only [PiLp.add_apply, splitZ, splitNZ]; split_ifs <;> simp
+    have hv := hsplit_add v
     have horth : ⟪splitZ v, splitNZ v⟫_ℂ = 0 := by
       simp only [PiLp.inner_apply, RCLike.inner_apply]
       exact Finset.sum_eq_zero fun σ _ => by
@@ -388,11 +371,8 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
       rfl
     linarith
   have hvNZ_of_Z0 (v : MSpace n N) (hZ0 : splitZ v = 0) : v = push (pull v) := by
-    rw [hpush_pull]; ext σ
-    have hσ := congrArg (fun w : MSpace n N => w σ) hZ0
-    by_cases h : σ ∈ nzSet
-    · simp [splitNZ, h]
-    · simp only [splitZ, h, ↓reduceIte, PiLp.zero_apply] at hσ; simp [splitNZ, h, hσ]
+    rw [hpush_pull]
+    exact (hsplit_add v).trans (by rw [hZ0, zero_add])
   have hker_char (v : MSpace n N) : v ∈ ker (toEuclideanLin (Hring q η N).hamiltonian) ↔
       splitZ v = 0 ∧ pull v ∈ ker (toEuclideanLin (Hring q' η' N).hamiltonian) := by
     refine ⟨fun hv => ?_, fun ⟨hZ0, hpull⟩ => ?_⟩
@@ -422,9 +402,9 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
     · rw [dite_eq_left hσ]
       have h0eq : (hliftCfg_surj σ hσ).choose = 0 ↔ σ = 0 :=
         ⟨fun h0 => by
-            rw [← (hliftCfg_surj σ hσ).choose_spec, h0]; funext x; simp [liftCfg, lift],
+            rw [← (hliftCfg_surj σ hσ).choose_spec, h0]; funext x; rfl,
          fun h0 => hliftCfg_inj (by
-            rw [(hliftCfg_surj σ hσ).choose_spec, h0]; funext x; simp [liftCfg, lift])⟩
+            rw [(hliftCfg_surj σ hσ).choose_spec, h0]; funext x; rfl)⟩
       by_cases hs0 : σ = 0
       · rw [h0eq.mpr hs0, hs0]; simp
       · simp [hs0, mt h0eq.mp hs0]
@@ -450,12 +430,6 @@ theorem pvbsMultiRing_zeroParam_reduction (q : Fin n → ℂ) {η : Fin n → Fi
     nlinarith [sq_nonneg ‖splitZ v‖, sq_nonneg ‖pull v‖]
 
 /-! ### Section 3: Closing-bond weight relations and exact periodic vacuum uniqueness (`N > n`) -/
-
-/-- Every entry of the extended exchange-phase matrix `pvbsMultiExtPhase η` has unit modulus. -/
-theorem norm_pvbsMultiExtPhase_eq_one {η : Fin n → Fin n → ℂ} (hη : IsPVBSExchangePhase η)
-    (a b : Fin (n + 1)) : ‖extE η a b‖ = 1 :=
-  Fin.cases (by simp [pvbsMultiExtPhase])
-    (fun i => Fin.cases (by simp [pvbsMultiExtPhase]) (hη.norm_eq_one i) b) a
 
 /-- Modulus formula for the multi-species PVBS configuration weight:
 `‖pvbsMultiWeight q η σ‖ = ∏_x ‖q_{σ(x)}‖^x`. -/
@@ -511,7 +485,8 @@ theorem noDuplicateSpecies_and_pvbsSpeciesSet_comp_swap {N : ℕ} (σ : Cfg (n +
     simp only [pvbsSpeciesSet, Finset.mem_filter, Finset.mem_univ, true_and, Function.comp_apply]
     exact ⟨fun ⟨x, hx⟩ => ⟨τ x, hx⟩, fun ⟨y, hy⟩ => ⟨τ y, by simpa [τ] using hy⟩⟩]
 
-private theorem cyclicForwardSite_last {N : ℕ} (hN : 2 ≤ N) :
+/-- On a ring, the forward neighbour of the last site is the first site. -/
+theorem cyclicForwardSite_last {N : ℕ} (hN : 2 ≤ N) :
     haveI : NeZero N := ⟨by omega⟩;
     cyclicForwardSite (⟨N - 1, by omega⟩ : Fin N) 1 = ⟨0, by omega⟩ :=
   Fin.ext (by simp [cyclicForwardSite, show N - 1 + 1 = N by omega])
@@ -645,7 +620,7 @@ theorem ker_pvbsMultiOpenInteraction_expand {q : Fin n → ℂ} {η : Fin n → 
     pvbsPartitionFn_pos hq0 ((by simpa using S.card_le_univ : S.card ≤ n).trans hnN)
   have hspan : u - ∑ S : Finset (Fin n), c S • ψOpen q η N S ∈
       Submodule.span ℂ
-        (Set.range fun S : {S : Finset (Fin n) // S.card ≤ N} => ψOpen q η N S.1) := by
+        (Set.range fun S : {S : Finset (Fin n) // S.card ≤ N} => ψOpen q η N S.val) := by
     rw [← ker_pvbsMultiOpenInteraction_eq_span hq0 hη N]
     exact Submodule.sub_mem _ hu (Submodule.sum_mem _ fun S _ =>
       Submodule.smul_mem _ _ (pvbsMultiOpenGroundState_mem_ker hq0 hη N S))
@@ -655,11 +630,11 @@ theorem ker_pvbsMultiOpenInteraction_expand {q : Fin n → ℂ} {η : Fin n → 
     (fun _ _ _ h1 => by rw [inner_smul_left, h1, mul_zero]) hspan))
   rintro _ ⟨S, rfl⟩
   simp only [inner_sub_right, inner_sum, inner_smul_right]
-  rw [Finset.sum_eq_single S.1 (fun T _ hTS => by
+  rw [Finset.sum_eq_single S.val (fun T _ hTS => by
       rw [inner_pvbsMultiOpenGroundState_eq_zero q η N hTS.symm, mul_zero]) (by simp),
     inner_pvbsMultiOpenGroundState_self q hη]
   dsimp [c]
-  rw [div_mul_cancel₀ _ (Complex.ofReal_ne_zero.mpr (hZpos S.1).ne'), sub_self]
+  rw [div_mul_cancel₀ _ (Complex.ofReal_ne_zero.mpr (hZpos S.val).ne'), sub_self]
 
 private theorem ker_ring_eq_vacuum_of_ne_zero {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
     (hq0 : ∀ i, q i ≠ 0) (hq1 : ∀ i, ‖q i‖ ≠ 1) (hη : IsPVBSExchangePhase η) {N : ℕ}
@@ -706,7 +681,7 @@ private theorem ker_ring_eq_vacuum_of_ne_zero {q : Fin n → ℂ} {η : Fin n �
         (ψOpen q η N S))]
     rw [norm_smul, mul_eq_zero] at h0
     exact norm_eq_zero.mp (h0.resolve_right (norm_ne_zero_iff.mpr
-      (closingBond_psiOpen_ne_zero hq0 hq1 hη hN hnN (Finset.nonempty_iff_ne_empty.mpr hS))))
+      (closingBond_psiOpen_ne_zero hq0 hq1 hη hN hnN (Finset.ne_empty_iff_nonempty.mp hS))))
   refine Submodule.mem_span_singleton.mpr ⟨c ∅, ?_⟩
   rw [hv_eq, Finset.sum_eq_single ∅ (fun S _ hS => by rw [hc_zero S hS, zero_smul]) (by simp),
     pvbsMultiOpenGroundState_empty_eq_vacuum]

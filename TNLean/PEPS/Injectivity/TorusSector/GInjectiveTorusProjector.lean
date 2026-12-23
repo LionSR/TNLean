@@ -120,7 +120,7 @@ theorem IsGInjective.exists_torusGClosure_averagingSite
     apply (physicalMapSite_eq_iff_siteMap_comp F a (averagingSite U)).mpr
     rw [siteMap_averagingSite]
     change Matrix.toLin' (LinearMap.toMatrix' L) ∘ₗ siteMap a = (torusLegRep U).averageMap
-    rw [Matrix.toLin'_toMatrix', hL]
+    rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix', hL]
   refine ⟨F, fun g h => ?_⟩
   rw [torusPhysicalMap_torusGClosure, hcoeff]
 
@@ -139,7 +139,7 @@ theorem torusPhysicalMap_averagingSite (U : G →* Matrix V V ℂ)
     apply (physicalMapSite_eq_iff_siteMap_comp _ _ _).mpr
     rw [siteMap_averagingSite]
     change Matrix.toLin' (LinearMap.toMatrix' (siteMap a)) ∘ₗ _ = siteMap a
-    rw [Matrix.toLin'_toMatrix']
+    rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
     exact hTP
   rw [torusPhysicalMap_torusGClosure, hcoeff]
 

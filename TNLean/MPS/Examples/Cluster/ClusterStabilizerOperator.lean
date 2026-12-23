@@ -171,7 +171,7 @@ theorem clusterStabilizer_toMatrix'_isHermitian :
       WithLp.ofLp (Matrix.toEuclideanLin (LinearMap.toMatrix' clusterStabilizer) u) =
         clusterStabilizer (WithLp.ofLp u) := by
     change (LinearMap.toMatrix' clusterStabilizer) *ᵥ WithLp.ofLp u = _
-    rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   rw [hinner, hinner]
   change (∑ s, conj (WithLp.ofLp (Matrix.toEuclideanLin
       (LinearMap.toMatrix' clusterStabilizer) f) s) * g s) =
@@ -288,13 +288,15 @@ private lemma placeAlong_clusterStabilizer_eq {N : ℕ} [NeZero N] (hN : 3 ≤ N
       LinearMap.toMatrix' (clusterChainStabilizer i) := by
   apply Matrix.toLin'.injective
   refine LinearMap.ext fun ψ => funext fun σ => ?_
-  rw [Matrix.toLin'_toMatrix', Matrix.toLin'_apply,
-    ManyBody.placeAlong_mulVec_apply_of _ _ ψ σ (replaceWindow 3 hN i σ)
+  rw [Matrix.toLin'_apply', Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix',
+    Matrix.mulVecLin_apply,
+    ManyBody.placeAlong_mulVec_apply_of _ _ ψ σ (replaceWindow 3 i σ)
       (replaceWindow_ringWindow hN i σ)
       (fun τ _ hv => replaceWindow_of_forall_ringWindow_ne hN i σ τ hv)]
   change (Matrix.toLin' (LinearMap.toMatrix' clusterStabilizer))
-      (fun τ => ψ (replaceWindow 3 hN i σ τ)) (extractWindow 3 i σ) = _
-  rw [Matrix.toLin'_toMatrix', clusterStabilizer_apply, clusterChainStabilizer_apply]
+      (fun τ => ψ (replaceWindow 3 i σ τ)) (extractWindow 3 i σ) = _
+  rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix', clusterStabilizer_apply,
+    clusterChainStabilizer_apply]
   have h0 : extractWindow 3 i σ 0 = σ i := by
     simp only [extractWindow, Fin.val_zero]
     exact congrArg σ (Fin.ext (Nat.mod_eq_of_lt i.isLt))
@@ -303,8 +305,7 @@ private lemma placeAlong_clusterStabilizer_eq {N : ℕ} [NeZero N] (hN : 3 ≤ N
   rw [h0, h1, h2]
   congr 2
   funext k
-  have hNpos : 0 < N := by omega
-  have hcfg : replaceWindow 3 hN i σ ![σ i, σ (cyclicForwardSite i 1) + 1,
+  have hcfg : replaceWindow 3 i σ ![σ i, σ (cyclicForwardSite i 1) + 1,
       σ (cyclicForwardSite i 2)] =
       Function.update σ (cyclicForwardSite i 1) (σ (cyclicForwardSite i 1) + 1) := by
     have hwin : ![σ i, σ (cyclicForwardSite i 1) + 1, σ (cyclicForwardSite i 2)] =
@@ -315,10 +316,10 @@ private lemma placeAlong_clusterStabilizer_eq {N : ℕ} [NeZero N] (hN : 3 ≤ N
       · simp [h1]
       · simpa using h2.symm
     rw [hwin]
-    change cyclicCfg hNpos 3 i (Function.update (extractWindow 3 i σ) 1
-        (extractWindow 3 i σ 1 + 1)) σ = _
-    rw [← update_cyclicCfg hNpos hN i (extractWindow 3 i σ) σ 1 (extractWindow 3 i σ 1 + 1),
-      cyclicCfg_extractWindow hNpos hN, h1, Fin.val_one]
+    change replaceWindow 3 i σ (Function.update (extractWindow 3 i σ) 1
+        (extractWindow 3 i σ 1 + 1)) = _
+    rw [← update_replaceWindow hN i σ (extractWindow 3 i σ) 1 (extractWindow 3 i σ 1 + 1),
+      replaceWindow_extractWindow, h1, Fin.val_one]
   exact congrFun hcfg k
 
 /-- On a ring of \(N \ge 3\) qubits, the \(i\)-th term of the periodic cluster
@@ -396,7 +397,9 @@ theorem clusterHamiltonian_eigenvalue_ge {N : ℕ} [NeZero N] (hN : 3 ≤ N) {μ
     μ.im = 0 ∧ -(N : ℝ) ≤ μ.re := by
   have hlin : Matrix.toLin' (clusterHamiltonian N) + (N : ℂ) • LinearMap.id =
       (2 : ℂ) • Matrix.toLin' (parentRingInteraction clusterTensor 3 N).hamiltonian := by
-    rw [← Matrix.toLin'_one, ← map_smul, ← map_add,
+    have hone : Matrix.toLin' (1 : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) = LinearMap.id :=
+      Matrix.mulVecLin_one
+    rw [← hone, ← map_smul, ← map_add,
       clusterHamiltonian_add_eq_parentHamiltonian hN, map_smul]
   have hμ' : Module.End.HasEigenvalue (Matrix.toLin' (clusterHamiltonian N)) μ := by
     obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
@@ -484,7 +487,7 @@ theorem commute_clusterChainStabilizer {N : ℕ} (i j : Fin N) :
     Commute (clusterChainStabilizer i) (clusterChainStabilizer j) := by
   rw [Commute, SemiconjBy]
   refine LinearMap.ext fun ψ => funext fun σ => ?_
-  simp only [Module.End.mul_apply, clusterChainStabilizer_apply]
+  simp only [mul_apply_eq_comp, clusterChainStabilizer_apply]
   have hflip :
       Function.update (Function.update σ (cyclicForwardSite i 1)
           (σ (cyclicForwardSite i 1) + 1))
@@ -718,7 +721,7 @@ theorem clusterHamiltonian_hasEigenvalue_firstExcited {N : ℕ} [NeZero N] (hN :
       Matrix.neg_mulVec, Matrix.sum_mulVec]
     have hterm (i : Fin N) :
         LinearMap.toMatrix' (clusterChainStabilizer i) *ᵥ w = if i = 0 then -w else w := by
-      rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix', hKw i]
+      rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix', hKw i]
     simp_rw [hterm]
     ext σ
     simp only [Pi.neg_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
@@ -800,8 +803,10 @@ theorem neg_clusterHamiltonian_isGapped_iff {N : ℕ} [NeZero N] (hN : 3 ≤ N) 
     refine Finset.sum_congr rfl fun i _ => ?_
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun ψ => funext fun σ => ?_
-    simp only [U, map_neg, LinearMap.neg_apply, Pi.neg_apply, Matrix.toLin'_mul,
-      LinearMap.comp_apply, Matrix.toLin'_toMatrix', Matrix.toLin'_apply, Matrix.mulVec_diagonal,
+    simp only [U, map_neg, LinearMap.neg_apply, Pi.neg_apply, Matrix.toLin'_apply',
+      Matrix.mulVecLin_mul,
+      LinearMap.comp_apply, LinearMap.mulVecLin_toMatrix', Matrix.mulVecLin_apply,
+        Matrix.mulVec_diagonal,
       clusterChainStabilizer_apply]
     rw [hp_flip]
     calc

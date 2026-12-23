@@ -12,7 +12,7 @@ import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
 
 **Scope: the product law of the sector operators.**  This file proves that the
 closed operators $O_L(\widehat M_f)$ of the two normalized flag sectors of the
-$\mathbb Z_2$-twisted quantum dimer (`TNLean.MPS.MPDO.TwistedDimerFlagSectors`)
+$\mathbb Z_2$-twisted quantum dimer (`TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors`)
 satisfy, for every positive length $L$ and all flag values $f, f'$,
 $$
   O_L(\widehat M_f)\,O_L(\widehat M_{f'})
@@ -21,7 +21,7 @@ $$
 $$
 which is the same-length product law of arXiv:1606.00608, Theorem 4.14(ii),
 lines 972--985, with the two-label coefficient family of
-`TNLean.MPS.MPDO.TwistedDimerCoefficients`.  The flag-sector operators of the
+`TNLean.MPS.Examples.Dimer.TwistedDimerCoefficients`.  The flag-sector operators of the
 displayed tensor therefore satisfy the product law with the two-label
 coefficients; it is not asserted here that the two sectors form the canonical
 basis of normal tensors of the tensor.  The tensor is a project example

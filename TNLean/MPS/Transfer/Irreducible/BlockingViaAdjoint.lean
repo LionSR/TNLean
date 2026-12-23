@@ -17,7 +17,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 # Periodicity removal by blocking
 
 The general adjoint-eigenvalue and primitivity lemmas live in
-`TNLean.Channel.Peripheral.AdjointSpectrum`. This file specializes them to
+`QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum`. This file specializes them to
 `Matrix (Fin D) (Fin D) ℂ` equipped with the Frobenius inner product
 (induced by the identity matrix) and to MPS transfer maps, and records the
 word-level cyclic projection shift (`evalWord_mul_cyclicProj`).

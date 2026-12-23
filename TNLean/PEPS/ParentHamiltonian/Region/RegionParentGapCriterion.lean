@@ -37,7 +37,7 @@ variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
 Source: CPGSV21, arXiv:2011.12127, local physical action, lines 2003–2011. -/
 def regionReplaceConfig (R : Finset V) (ν : RegionPhysicalConfig (d := d) R)
     (σ : V → Fin d) : V → Fin d :=
-  assembleRegionσ R ν (fun w => σ w.1)
+  assembleRegionσ R ν (fun w => σ w.val)
 
 /-- A regional term acts by summing only the physical indices in its region.
 Source: CPGSV21, arXiv:2011.12127, regional extensions, lines 2003–2011. -/
@@ -46,10 +46,10 @@ theorem place_mulVec_apply (R : Finset V)
       (RegionPhysicalConfig (d := d) R) ℂ) (ψ : (V → Fin d) → ℂ) (σ : V → Fin d) :
     (ManyBody.place (X := fun _ ↦ Fin _) R h *ᵥ ψ) σ =
       ∑ ν : RegionPhysicalConfig (d := d) R,
-        h (fun w => σ w.1) ν * ψ (regionReplaceConfig R ν σ) := by
+        h (fun w => σ w.val) ν * ψ (regionReplaceConfig R ν σ) := by
   classical
-  have hact := place_mulVec_assemble R h ψ (fun w => σ w.1) (fun w => σ w.1)
-  have hrec : assembleRegionσ R (fun w => σ w.1) (fun w => σ w.1) = σ := by
+  have hact := place_mulVec_assemble R h ψ (fun w => σ w.val) (fun w => σ w.val)
+  have hrec : assembleRegionσ R (fun w => σ w.val) (fun w => σ w.val) = σ := by
     funext v
     simp [assembleRegionσ]
   simpa only [hrec, Matrix.mulVec, dotProduct, regionReplaceConfig] using hact
@@ -58,8 +58,8 @@ theorem place_mulVec_apply (R : Finset V)
 unchanged. Source: CPGSV21, arXiv:2011.12127, disjoint local actions, line 2175. -/
 theorem regionReplaceConfig_apply_of_disjoint {R S : Finset V} (hRS : Disjoint R S)
     (ν : RegionPhysicalConfig (d := d) R) (σ : V → Fin d) (w : {w : V // w ∈ S}) :
-    regionReplaceConfig R ν σ w.1 = σ w.1 := by
-  have hwR : w.1 ∉ R := fun hw => Finset.disjoint_left.mp hRS hw w.2
+    regionReplaceConfig R ν σ w.val = σ w.val := by
+  have hwR : w.val ∉ R := fun hw => Finset.disjoint_left.mp hRS hw w.property
   simp [regionReplaceConfig, assembleRegionσ, hwR]
 
 /-- Replacing physical labels on disjoint regions commutes.

@@ -102,8 +102,6 @@ noncomputable def periodicCoarseProjection {N ℓ d : ℕ}
   periodicHierarchyProjection (extendFiniteEdges (periodicCoarseOperator a)) ψ
     (4 * (ℓ : ℝ) * J) r (finiteHierarchyDepth N)
 
-set_option maxHeartbeats 600000 in
--- The product-indexed configuration spaces require additional definitional reductions.
 /-- Actual periodic local residuals give a nearby unit vector retained throughout the tree.
 For the coarsening in Hastings, arXiv:cond-mat/0508554v3, lines 609–730. -/
 theorem exists_unit_mem_periodicCoarseProjection {N ℓ d : ℕ} (hℓ : 0 < ℓ)
@@ -142,8 +140,6 @@ theorem exists_unit_mem_periodicCoarseProjection {N ℓ d : ℕ} (hℓ : 0 < ℓ
   push_cast at hresj
   nlinarith [mul_nonneg (mul_nonneg hℓr.le hJ.le) (Real.exp_pos (-r)).le]
 
-set_option maxHeartbeats 800000 in
--- The product-indexed configuration spaces require additional definitional reductions.
 /-- The physical gap gives the final state count at quadratic logarithmic range,
 with both the pair norms and the total truncation error derived from the local terms.
 For the coarsening in Hastings, arXiv:cond-mat/0508554v3, lines 609–730. -/

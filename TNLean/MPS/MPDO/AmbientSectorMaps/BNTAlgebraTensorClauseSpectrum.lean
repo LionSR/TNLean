@@ -7,7 +7,7 @@ import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
 import TNLean.MPS.MPDO.Coefficients.BNTMultiplicityNormalization
 import TNLean.MPS.MPDO.Vertical.VerticalCanonicalForm
 import TNLean.MPS.MPDO.Fusion.RFPPositiveFusionDecomposition
-import TNLean.MPS.MPDO.SectorMaps.VerticalBlockedOperatorRepresentations
+import TNLean.MPS.MPDO.Fusion.VerticalBlockedOperatorRepresentations
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 import QICLean.Algebra.Unitary.MatrixGramUnitary
 
@@ -366,57 +366,6 @@ private theorem sameMPV₂Pos_verticalTensor_blockOp_two_productSectorDecomp
   exact (sameMPV_verticalTensor_blockOp_two_mulTensor M L σ).trans
     (hEntry.trans (P.mpv_toTensor_eq_sum_coeff σ).symm)
 
-/-- Mutual block-phase matching between two bases of pairwise non-gauge-phase-equivalent normal
-tensors induces a bijection between their sector index sets preserving phase equivalence. -/
-private theorem exists_bnt_sector_equiv_and_phase
-    {M : MPOTensor d D} (H : BNTAlgebraTensorClause M)
-    (D₂ : CPSVVerticalDecomposition (M.blockOp 2))
-    (hForwardMatch : ∀ γ : Fin H.labelCount,
-      ∃ δ : Fin D₂.labelCount,
-        MPSTensor.MPVBlockPhaseEquiv (H.tensor γ) (D₂.tensor δ))
-    (hReverseMatch : ∀ δ : Fin D₂.labelCount,
-      ∃ γ : Fin H.labelCount,
-        MPSTensor.MPVBlockPhaseEquiv (D₂.tensor δ) (H.tensor γ)) :
-    ∃ sigma : Fin H.labelCount ≃ Fin D₂.labelCount,
-      ∀ γ : Fin H.labelCount,
-        MPSTensor.MPVBlockPhaseEquiv (H.tensor γ) (D₂.tensor (sigma γ)) := by
-  have : ∀ γ, NeZero (H.bondDim γ) := fun γ ↦
-    ⟨(H.isBasisOfNormalTensors.blocks_dim_pos γ).ne'⟩
-  have : ∀ δ, NeZero (D₂.bondDim δ) := fun δ ↦
-    ⟨(D₂.isBasisOfNormalTensors.blocks_dim_pos δ).ne'⟩
-  choose f hfPhase using hForwardMatch
-  choose q hqPhase using hReverseMatch
-  have hfInjective : Function.Injective f := by
-    intro γ₁ γ₂ hEq
-    by_contra hNe
-    have h₂ : MPSTensor.MPVBlockPhaseEquiv (H.tensor γ₂) (D₂.tensor (f γ₁)) := by
-      rw [hEq]
-      exact hfPhase γ₂
-    have hPhase := (hfPhase γ₁).trans h₂.symm
-    obtain ⟨hDim, hGauge⟩ :=
-      hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-        (H.isBasisOfNormalTensors.blocks_normal γ₁)
-        (H.isBasisOfNormalTensors.blocks_normal γ₂)
-    exact H.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv γ₁ γ₂ hNe hDim hGauge
-  have hqInjective : Function.Injective q := by
-    intro δ₁ δ₂ hEq
-    by_contra hNe
-    have h₂ : MPSTensor.MPVBlockPhaseEquiv (D₂.tensor δ₂) (H.tensor (q δ₁)) := by
-      rw [hEq]
-      exact hqPhase δ₂
-    have hPhase := (hqPhase δ₁).trans h₂.symm
-    obtain ⟨hDim, hGauge⟩ :=
-      hPhase.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
-        (D₂.isBasisOfNormalTensors.blocks_normal δ₁)
-        (D₂.isBasisOfNormalTensors.blocks_normal δ₂)
-    exact D₂.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv δ₁ δ₂ hNe hDim hGauge
-  have hCard : Fintype.card (Fin H.labelCount) = Fintype.card (Fin D₂.labelCount) :=
-    Nat.le_antisymm (Fintype.card_le_of_injective f hfInjective)
-      (Fintype.card_le_of_injective q hqInjective)
-  have hfBijective : Function.Bijective f :=
-    (Fintype.bijective_iff_injective_and_card f).2 ⟨hfInjective, hCard⟩
-  exact ⟨Equiv.ofBijective f hfBijective, hfPhase⟩
-
 /-- Relabeling the sector expansion of `Q` along the phase-matching bijection `sigma` identifies
 the two-site MPV state of `productSectorDecomp H` with a phase-weighted sum over `H.tensor`
 for all positive chain lengths. -/
@@ -615,7 +564,10 @@ noncomputable def toTwoSiteExactSectorGauge
     ⟨(H.isBasisOfNormalTensors.blocks_dim_pos γ).ne'⟩
   have : ∀ δ, NeZero (D₂.bondDim δ) := fun δ ↦
     ⟨(D₂.isBasisOfNormalTensors.blocks_dim_pos δ).ne'⟩
-  have hSigmaEx := exists_bnt_sector_equiv_and_phase H D₂
+  have hSigmaEx := MPSTensor.exists_equiv_of_forall_exists_mpvBlockPhaseEquiv
+    H.isBasisOfNormalTensors.blocks_normal D₂.isBasisOfNormalTensors.blocks_normal
+    H.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv
+    D₂.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv
     (fun γ ↦ P.exists_phase_match_of_isBasisOfNormalTensors
       D₂.tensor H.isBasisOfNormalTensors.blocks_normal
       H.isBasisOfNormalTensors.blocks_not_gaugePhaseEquiv
@@ -643,10 +595,7 @@ noncomputable def toTwoSiteExactSectorGauge
         MPTensor.mpv (D₂.tensor (sigma γ)) σ =
           zeta γ ^ N * MPTensor.mpv (H.tensor γ) σ := by
     intro γ N _hN σ
-    rw [MPSTensor.mpv_eq_pow_mul_of_gaugePhase
-      (A := cast (congrArg (MPOTensor D) (hdim γ)) (H.tensor γ))
-      (B := D₂.tensor (sigma γ)) (gauge γ) (zeta γ) (hTensor γ) N σ,
-      MPSTensor.mpv_cast_dim (hdim γ) (H.tensor γ) N σ]
+    exact MPSTensor.mpv_eq_pow_mul_of_cast_gaugePhase (hdim γ) (hTensor γ) σ
   have hzetaNorm : ∀ γ, ‖zeta γ‖ = 1 := by
     intro γ
     have hHH : Tendsto

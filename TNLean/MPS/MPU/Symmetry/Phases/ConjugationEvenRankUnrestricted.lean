@@ -30,12 +30,6 @@ section ClassificationAndRefutations
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {d D₁ D₂ ℓ r : ℕ}
 
-private theorem det_sourceSkewForm_eq_one {n : ℕ} (hn : Even n) :
-    (Matrix.sourceSkewForm hn).det = 1 := by
-  rw [Matrix.sourceSkewForm, Matrix.det_reindex_self, Matrix.det_kronecker, Matrix.det_one,
-    one_pow, one_mul,
-    show Matrix.symplecticY.det = 1 by simp [Matrix.symplecticY, Matrix.det_fin_two], one_pow]
-
 private theorem map_star_mul_gen {γ β δ : Type*} [Fintype β]
     (A : Matrix γ β ℂ) (B : Matrix β δ ℂ) (C : Matrix γ δ ℂ)
     (hC : ∀ i j, C i j = ∑ k, A i k * B k j) :
@@ -57,9 +51,6 @@ private theorem det_submatrix_mul_right_id {γ β : Type*} [Fintype γ] [Decidab
       ext i j; simp only [Matrix.submatrix_apply, Matrix.mul_apply, Matrix.reindex_apply, id_eq, hC]
       exact (Equiv.sum_comp f _).symm,
     Matrix.det_mul, Matrix.det_reindex_self]
-
-private theorem reindexPhysical_refl {β : Type*} {D : ℕ} (W : MPTensor (β × β) (Fin D)) :
-    reindexPhysical (Equiv.refl β) W = W := funext fun _ ↦ rfl
 
 private theorem det_mul_swap_eq_det_mul {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
     {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ} (e : Fin ℓ × Fin r ≃ α × α) :
@@ -87,17 +78,6 @@ private theorem det_mul_swap_eq_of_same_mpo {D : ℕ}
   have hs : (Equiv.Perm.sign (Equiv.prodComm α α) : ℂ) ≠ 0 := by
     rcases Int.units_eq_one_or (Equiv.Perm.sign (Equiv.prodComm α α)) with h' | h' <;> simp [h']
   exact mul_left_cancel₀ hs h
-
-/-- The Kronecker product of two source skew forms is invariant under taking adjoints of both
-factors. -/
-private theorem conjTranspose_sourceSkewForm_kronecker (hℓ : Even ℓ) (hr : Even r) :
-    (Matrix.sourceSkewForm hr)ᴴ ⊗ₖ (Matrix.sourceSkewForm hℓ)ᴴ =
-      Matrix.sourceSkewForm hr ⊗ₖ Matrix.sourceSkewForm hℓ := by
-  have hH {n : ℕ} (hn : Even n) :
-      (Matrix.sourceSkewForm hn)ᴴ = -Matrix.sourceSkewForm hn := by
-    rw [Matrix.conjTranspose_eq_transpose_of_map_star_eq (Matrix.map_star_sourceSkewForm hn),
-      Matrix.transpose_sourceSkewForm]
-  rw [hH hr, hH hℓ]; ext i j; simp [Matrix.kroneckerMap_apply]
 
 /-- **Unrestricted strict conjugation classification for even ranks.** Two conjugation-invariant
 MPUs in canonical form with two-site standard forms of the same even ranks `ℓ, r` are strictly
@@ -237,7 +217,7 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq
           det_mul_swap_eq_of_same_mpo S₁' S₁, hdet, det_mul_swap_eq_of_same_mpo S₂ S₂']
       have hd1 : (((A₁ ⊗ₖ B₁) * u₁).submatrix id e).det = 1 ∨
           (((A₁ ⊗ₖ B₁) * u₁).submatrix id e).det = -1 := by
-        simpa [kronFactorDet, det_sourceSkewForm_eq_one] using
+        simpa [kronFactorDet, det_sourceSkewForm] using
           (kronFactorDet_mul_det_eq_one_or_neg_one hℓ hr S₁'.u_unitary S₁'.v_unitary
             (Matrix.sourceSkewForm_mem_unitaryGroup hℓ) (Matrix.sourceSkewForm_mem_unitaryGroup hr)
             (Or.inr ⟨Matrix.transpose_sourceSkewForm hℓ, Matrix.transpose_sourceSkewForm hr⟩)
@@ -245,7 +225,7 @@ theorem strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq
             e f).1
       have hd2 : (((A₂ ⊗ₖ B₂) * u₂).submatrix id e).det = 1 ∨
           (((A₂ ⊗ₖ B₂) * u₂).submatrix id e).det = -1 := by
-        simpa [kronFactorDet, det_sourceSkewForm_eq_one] using
+        simpa [kronFactorDet, det_sourceSkewForm] using
           (kronFactorDet_mul_det_eq_one_or_neg_one hℓ hr S₂'.u_unitary S₂'.v_unitary
             (Matrix.sourceSkewForm_mem_unitaryGroup hℓ) (Matrix.sourceSkewForm_mem_unitaryGroup hr)
             (Or.inr ⟨Matrix.transpose_sourceSkewForm hℓ, Matrix.transpose_sourceSkewForm hr⟩)
@@ -395,9 +375,9 @@ theorem conjugation_evenRank_four_phases [NeZero d] [NeZero ℓ] [NeZero r]
   let idU : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ := Matrix.reindex (Equiv.refl _) e 1
   let idV : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ := Matrix.reindex (Equiv.refl _) f 1
   have hidUu : idU.IsUnitaryBetween :=
-    ((Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)).reindex _ _ _
+    Matrix.isUnitaryBetween_one.reindex _ _ _
   have hidVu : idV.IsUnitaryBetween :=
-    ((Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)).reindex _ _ _
+    Matrix.isUnitaryBetween_one.reindex _ _ _
   have hidUr : idU.map (starRingEnd ℂ) = idU := by
     ext i j; simp only [idU, Matrix.map_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
       Matrix.one_apply]; split_ifs <;> simp
@@ -566,16 +546,6 @@ theorem conjugation_evenRank_four_phases [NeZero d] [NeZero ℓ] [NeZero r]
   exact ⟨(c, s), h1, fun k' hk' ↦ by_contra fun hne ↦
     hpw k' (c, s) hne (hk'.trans_refl (fun _ hN ↦ hN) h1.symm_refl)⟩
 
-private theorem czGate_props_local :
-    czGate.IsUnitaryBetween ∧ czGate.map (starRingEnd ℂ) = czGate ∧ czGate.det = -1 := by
-  refine ⟨(Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr <|
-      Matrix.mem_unitaryGroup_iff'.mpr <| by
-        rw [Matrix.star_eq_conjTranspose, czGate, Matrix.diagonal_conjTranspose,
-          Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
-        congr; funext p; by_cases h : p = (1, 1) <;> simp [h],
-    by ext p q; simp only [Matrix.map_apply, czGate, Matrix.diagonal_apply]; split_ifs <;> simp,
-    by rw [czGate, Matrix.det_diagonal]; simp⟩
-
 /-- **`Id` and brickwork `CZ` are strictly equivalent under complex conjugation.** Any two
 canonical-form tensors on `ℂ² ⊗ ℂ²` with two-site standard forms `(1, 1)` and `(czGate, czGate)`
 are strictly equivalent under complex conjugation, despite `det 1 = 1 ≠ -1 = det czGate`.
@@ -600,15 +570,15 @@ theorem id_strictlyEquivalentUnderSymmetry_conjugation_brickworkCZ
     rw [S₂.mpo_eq_of_same_gates (standardFormTensorOfGatesData czGate czGate S₂.u_unitary
       S₂.v_unitary) N hN]
     have h := isInvariantUnderSymmetry_conjugation_standardFormTensorOfGates (Equiv.refl _)
-      S₂.u_unitary S₂.v_unitary 1 1 (by simp [czGate_props_local.2.1])
-      (by simp [czGate_props_local.2.1]) hN
+      S₂.u_unitary S₂.v_unitary 1 1 (by simp [czGate_props.2.1])
+      (by simp [czGate_props.2.1]) hN
     change (mpo (reindexPhysical (Equiv.refl _) _) N).map (starRingEnd ℂ) = _ at h
     simpa only [reindexPhysical_refl] using h.symm
   refine (strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq_of_even
     ⟨1, rfl⟩ ⟨1, rfl⟩ hcf₁ hcf₂ hc1 hc2 S₁ S₂).mpr ⟨Or.inl ⟨⟨1, 1, one_mem _, one_mem _,
       Matrix.transpose_one, Matrix.transpose_one, by simp [hidr], by simp [hidr]⟩,
       ⟨1, 1, one_mem _, one_mem _, Matrix.transpose_one, Matrix.transpose_one,
-      by simp [czGate_props_local.2.1], by simp [czGate_props_local.2.1]⟩⟩, ?_⟩
+      by simp [czGate_props.2.1], by simp [czGate_props.2.1]⟩⟩, ?_⟩
   rw [show czGate * czGate = 1 by
     rw [czGate, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
     congr; funext p; split_ifs <;> simp, Matrix.mul_one]
@@ -633,18 +603,18 @@ theorem not_printed_conjsym_strict_equiv :
         u₁.det = u₂.det ∧ v₁.det = v₂.det := by
   intro hall
   have h1u : (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ).IsUnitaryBetween :=
-    (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)
+    Matrix.isUnitaryBetween_one
   have h1r : (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ).map (starRingEnd ℂ) = 1 :=
     Matrix.map_one _ (map_zero _) (map_one _)
   obtain ⟨K₁, W₁, ⟨hcf₁⟩, ⟨S₁⟩, -⟩ :=
     exists_isMPUCanonicalFormII_twoSiteStandardFormData 1 1 h1u h1u
   obtain ⟨K₂, W₂, ⟨hcf₂⟩, ⟨S₂⟩, -⟩ := exists_isMPUCanonicalFormII_twoSiteStandardFormData
-    czGate czGate czGate_props_local.1 czGate_props_local.1
+    czGate czGate czGate_props.1 czGate_props.1
   have hdet := (hall W₁ W₂ 1 czGate 1 czGate hcf₁.isMPUCanonicalForm hcf₂.isMPUCanonicalForm S₁ S₂
-    h1r h1r czGate_props_local.2.1 czGate_props_local.2.1
+    h1r h1r czGate_props.2.1 czGate_props.2.1
     (id_strictlyEquivalentUnderSymmetry_conjugation_brickworkCZ hcf₁.isMPUCanonicalForm
       hcf₂.isMPUCanonicalForm S₁ S₂)).1
-  rw [Matrix.det_one, czGate_props_local.2.2] at hdet; norm_num at hdet
+  rw [Matrix.det_one, czGate_props.2.2] at hdet; norm_num at hdet
 
 /-- **Refutation of the unblocked forward direction of Lemma `lem:equivalent-symmetry` for complex
 conjugation.** There exist canonical-form conjugation-invariant tensors on `ℂ² ⊗ ℂ²` that are
@@ -667,21 +637,21 @@ theorem not_unblocked_symmetry_path_criterion_conjugation :
           ∀ p, IsInvariantUnderSymmetry (conjugationSymmetry (Fin 2 → Fin 2))
             (standardFormTensorOfGates (u p) (v p)) := by
   have h1u : (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ).IsUnitaryBetween :=
-    (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr (one_mem _)
+    Matrix.isUnitaryBetween_one
   have h1r : (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ).map (starRingEnd ℂ) = 1 :=
     Matrix.map_one _ (map_zero _) (map_one _)
   obtain ⟨K₁, W₁, ⟨hcf₁⟩, ⟨S₁⟩, -⟩ :=
     exists_isMPUCanonicalFormII_twoSiteStandardFormData 1 1 h1u h1u
   obtain ⟨K₂, W₂, ⟨hcf₂⟩, ⟨S₂⟩, -⟩ := exists_isMPUCanonicalFormII_twoSiteStandardFormData
-    czGate czGate czGate_props_local.1 czGate_props_local.1
+    czGate czGate czGate_props.1 czGate_props.1
   refine ⟨K₁, K₂, W₁, W₂, hcf₁.isMPUCanonicalForm, hcf₂.isMPUCanonicalForm,
     id_strictlyEquivalentUnderSymmetry_conjugation_brickworkCZ hcf₁.isMPUCanonicalForm
       hcf₂.isMPUCanonicalForm S₁ S₂, fun hpath ↦ ?_⟩
   have hdet := ((exists_unblocked_conjugation_gate_path_iff_same_case_and_det_eq_of_even
     ⟨1, rfl⟩ ⟨1, rfl⟩ S₁ S₂ (Or.inl ⟨h1r, h1r⟩)
-    (Or.inl ⟨czGate_props_local.2.1, czGate_props_local.2.1⟩) (Equiv.refl _)).mp hpath).2.1
+    (Or.inl ⟨czGate_props.2.1, czGate_props.2.1⟩) (Equiv.refl _)).mp hpath).2.1
   change (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ).det = czGate.det at hdet
-  rw [Matrix.det_one, czGate_props_local.2.2] at hdet; norm_num at hdet
+  rw [Matrix.det_one, czGate_props.2.2] at hdet; norm_num at hdet
 
 /-- **Unrestricted strict conjugation equivalence of `(S, 1)` and `(1, S)` for all positive `d`.**
 For every positive local dimension `d` (including `d = 4k + 2`), any canonical-form tensors with

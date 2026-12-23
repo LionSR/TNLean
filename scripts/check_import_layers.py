@@ -43,14 +43,6 @@ BELOW = {
     "PEPS.Approximation": "PEPS.AreaLaw",
     "PEPS.Examples": "PEPS.Approximation MPS.Examples",
 }
-# Directories whose subdirectories still import each other in a cycle. Shrink this list;
-# do not extend it.
-CYCLIC = {
-    "MPS.AreaLaw.LowEnergyAlgorithm", "MPS.CanonicalForm", "MPS.MPDO", "MPS.MPU",
-    "MPS.Operator", "MPS.ParentHamiltonian", "MPS.Preparation", "MPS.Symmetry.MPOSymmetry",
-    "PEPS.FundamentalTheorem", "PEPS.Graph", "PEPS.Injectivity", "PEPS.ParentHamiltonian",
-}
-
 IMPORT = re.compile(r"^(?:public )?(?:meta )?import (?:all )?([\w.]+)", re.M)
 
 
@@ -99,12 +91,11 @@ def violations(graph: dict[str, list[str]]) -> list[str]:
             if depth is not None and depth < min(len(source), len(path)) - 1:
                 siblings[".".join(source[:depth])][source[depth]].add(path[depth])
     for directory, imports in siblings.items():
-        if directory not in CYCLIC:
-            try:
-                TopologicalSorter(imports).prepare()
-            except CycleError as error:
-                found.append(f"Subdirectories of {directory or LIBRARY} import each other in a "
-                             f"cycle: {' <- '.join(error.args[1])}")
+        try:
+            TopologicalSorter(imports).prepare()
+        except CycleError as error:
+            found.append(f"Subdirectories of {directory or LIBRARY} import each other in a "
+                         f"cycle: {' <- '.join(error.args[1])}")
     return found
 
 

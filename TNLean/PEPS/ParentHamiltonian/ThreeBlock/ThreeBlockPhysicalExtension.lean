@@ -45,7 +45,7 @@ instance (Phys : Core → Type u) [∀ v, DecidableEq (Phys v)] (v : Vertex) :
 
 /-- Original core tensor coefficients and identity tensors at exterior endpoints. -/
 def extendedTensor {Phys : Core → Type u}
-    (A : (v : Core) → LocalConfig D v.1 → Phys v → ℂ)
+    (A : (v : Core) → LocalConfig D v.val → Phys v → ℂ)
     (v : Vertex) (η : LocalConfig D v) (s : ExtendedPhys D Phys v) : ℂ := by
   by_cases h : v ∈ coreVertices
   · exact A ⟨v, h⟩ η (cast (by simp [ExtendedPhys, h]) s)
@@ -53,8 +53,8 @@ def extendedTensor {Phys : Core → Type u}
 
 /-- The core coordinate identification introduced by the physical extension. -/
 def coreOutputEquiv (Phys : Core → Type u) (v : Core) :
-    ExtendedPhys D Phys v.1 ≃ Phys v :=
-  Equiv.cast (by simp [ExtendedPhys, v.2])
+    ExtendedPhys D Phys v.val ≃ Phys v :=
+  Equiv.cast (by simp [ExtendedPhys, v.property])
 
 /-- An exterior physical coordinate is exactly its incident virtual coordinate. -/
 def exteriorOutputEquiv (Phys : Core → Type u) (v : Vertex) (hv : v ∉ coreVertices) :
@@ -63,20 +63,20 @@ def exteriorOutputEquiv (Phys : Core → Type u) (v : Vertex) (hv : v ∉ coreVe
 
 /-- At a core site the extension merely changes the coordinate type by equality. -/
 theorem localSiteMap_extendedTensor_core {Phys : Core → Type u}
-    (A : (v : Core) → LocalConfig D v.1 → Phys v → ℂ) (v : Core) :
-    localSiteMap tail head D (extendedTensor D A) v.1 =
+    (A : (v : Core) → LocalConfig D v.val → Phys v → ℂ) (v : Core) :
+    localSiteMap tail head D (extendedTensor D A) v.val =
       (LinearEquiv.piCongrLeft' ℂ (fun _ ↦ ℂ) (coreOutputEquiv D Phys v).symm).toLinearMap ∘ₗ
         Matrix.mulVecLin (fun s η ↦ A v η s) := by
   apply LinearMap.ext
   intro x
   funext s
-  simp [localSiteMap_apply, extendedTensor, v.2, coreOutputEquiv,
+  simp [localSiteMap_apply, extendedTensor, v.property, coreOutputEquiv,
     LinearEquiv.piCongrLeft']
   rfl
 
 /-- At an exterior endpoint the extended map is an invertible coordinate identification. -/
 theorem localSiteMap_extendedTensor_exterior {Phys : Core → Type u}
-    (A : (v : Core) → LocalConfig D v.1 → Phys v → ℂ)
+    (A : (v : Core) → LocalConfig D v.val → Phys v → ℂ)
     (v : Vertex) (hv : v ∉ coreVertices) :
     localSiteMap tail head D (extendedTensor D A) v =
       (LinearEquiv.piCongrLeft' ℂ (fun _ ↦ ℂ)
@@ -90,7 +90,7 @@ theorem localSiteMap_extendedTensor_exterior {Phys : Core → Type u}
 
 /-- Identity exterior tensors impose no restriction on their spectator physical factors. -/
 theorem localSiteMap_extendedTensor_exterior_range {Phys : Core → Type u}
-    (A : (v : Core) → LocalConfig D v.1 → Phys v → ℂ)
+    (A : (v : Core) → LocalConfig D v.val → Phys v → ℂ)
     (v : Vertex) (hv : v ∉ coreVertices) :
     (localSiteMap tail head D (extendedTensor D A) v).range = ⊤ := by
   rw [localSiteMap_extendedTensor_exterior D A v hv]
@@ -101,8 +101,8 @@ variable {G : Type*} [Group G]
 /-- G-injectivity of the three physical core tensors extends through identity leaves. -/
 theorem isGInjective_extendedTensor {Phys : Core → Type u}
     (U : (e : Bond) → G →* Matrix (D e) (D e) ℂ)
-    (A : (v : Core) → LocalConfig D v.1 → Phys v → ℂ)
-    (hA : ∀ v, IsGInjective (incidentRepresentation tail head D U v.1)
+    (A : (v : Core) → LocalConfig D v.val → Phys v → ℂ)
+    (hA : ∀ v, IsGInjective (incidentRepresentation tail head D U v.val)
       (Matrix.mulVecLin (fun s η ↦ A v η s))) :
     ∀ v, IsGInjective (localRepresentation D U v)
       (localSiteMap tail head D (extendedTensor D A) v) := by

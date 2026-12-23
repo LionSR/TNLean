@@ -99,7 +99,7 @@ private theorem cost_sampledSweepStepProgram_le_of_valid_card (hv : IsValidOracl
   set size := lvvSizeTrimmingCoefficient q Δ * L ^ lvvSizeTrimmingDegree q Δ with hsize
   have hcard₁ : S₁.card ≤ q * S.card := card_extend_le (i + 1) S
   have hcard₂ : S₂.card ≤ size :=
-    chain.card_sizeTrimmingSelectionWith_le_polynomial hL hq hΔ S₁ _
+    chain.card_sizeTrimmingSelectionWith_le_polynomial hL hq S₁ _
       (card_oracleNets_le hv hL hq hΔ)
   have hcard₃ : S₃.card ≤ S₂.card := card_bondTrimSet_le hi m' S₂
   have h₁ := cost_extensionProgram_le_of_valid (o := o) L (i + 1) b S
@@ -304,7 +304,7 @@ theorem isNatPolynomialBounded_sampledGroundStateCostBound {Δ : ℝ}
       (2 * ⌈((q * D' : ℕ) : ℝ) ^ 2 / ((Δ / 169) ^ 2 / (2 * L))⌉₊ + 1) ^ (2 * (q * D') ^ 2) :=
     ⟨(2 * ⌈2 * ((q * D' : ℕ) : ℝ) ^ 2 / (Δ / 169) ^ 2⌉₊ + 1) ^ (2 * (q * D') ^ 2),
       2 * (q * D') ^ 2, fun L hL ↦
-      (boundaryNet_card_bound_le_polynomial (q := q) (D := D') hL hc).trans
+      (boundaryNet_card_bound_le_polynomial (q := q) (D := D') hL).trans
         (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (Nat.le_succ L) _))⟩
   have hsize : IsNatPolynomialBounded fun L ↦
       lvvSizeTrimmingCoefficient q Δ * L ^ lvvSizeTrimmingDegree q Δ :=

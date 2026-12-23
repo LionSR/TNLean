@@ -60,11 +60,11 @@ on $V\setminus\{v\}$. -/
 virtual configuration at `v`. -/
 def vertexStarLabel (A : Tensor G d) (v : V) (ζ : VirtualConfig A) :
     LocalVirtualConfig A v :=
-  fun ie => ζ ie.1
+  fun ie => ζ ie.val
 
 omit [Fintype V] in
 @[simp] theorem vertexStarLabel_apply (A : Tensor G d) (v : V) (ζ : VirtualConfig A)
-    (ie : IncidentEdge G v) : vertexStarLabel (G := G) A v ζ ie = ζ ie.1 := rfl
+    (ie : IncidentEdge G v) : vertexStarLabel (G := G) A v ζ ie = ζ ie.val := rfl
 
 /-- Physical configurations on the complement region $V\setminus\{v\}$. -/
 abbrev VertexComplementPhysicalConfig (v : V) : Type _ :=
@@ -82,7 +82,7 @@ noncomputable def vertexComplementWeight (A : Tensor G d) (v : V)
   ∑ ζ ∈ Finset.univ.filter
       (fun ζ : VirtualConfig A => vertexStarLabel (G := G) A v ζ = starCfg),
     ∏ w : {w : V // w ≠ v},
-      A.component w.1 (fun ie => ζ ie.1) (τ w)
+      A.component w.val (fun ie => ζ ie.val) (τ w)
 
 /-- The vertex-complement tensor family, indexed by the v-star boundary
 configuration with physical leg on the complement region. -/

@@ -103,8 +103,8 @@ theorem groundSpace_pvbs_intersection (q : ℂ) (N : ℕ) :
 vacuum-particle superposition. This uses the existing general interval iteration. -/
 theorem contiguous_mem_groundSpace_pvbs {N : ℕ} (q : ℂ) (hN : 2 ≤ N)
     {v : NSiteSpace (Fin 2) N}
-    (hv : ∀ (s : ℕ) (hs : s + 2 ≤ N) (τ : Cfg 2 N),
-      contiguousRestrictₗ s 2 hs τ v ∈ groundSpace (pvbsTensor q) 2) :
+    (hv : ∀ s : ℕ, s + 2 ≤ N → ∀ τ : Cfg 2 N,
+      contiguousRestrictₗ s 2 τ v ∈ groundSpace (pvbsTensor q) 2) :
     v ∈ groundSpace (pvbsTensor q) N := by
   apply contiguous_mem_of_restriction_intersection_submodules
     (fun n => groundSpace (pvbsTensor q) n) (by omega) hN ?_ hv

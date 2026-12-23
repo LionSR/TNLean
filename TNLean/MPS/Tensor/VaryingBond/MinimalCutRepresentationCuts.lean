@@ -62,7 +62,7 @@ Source: the minimal representation step in Section 5 of
 def extendCutPrefix {d N : ℕ} (k : ℕ)
     (u : RegionConfig (fun _ : Fin N ↦ Fin d) (interval N 0 k)) (i : Fin d) :
     RegionConfig (fun _ : Fin N ↦ Fin d) (interval N 0 (k + 1)) :=
-  fun s ↦ if h : s.val < k then u ⟨s.1, mem_interval.mpr ⟨Nat.zero_le _, h⟩⟩ else i
+  fun s ↦ if h : s.val < k then u ⟨s.val, mem_interval.mpr ⟨Nat.zero_le _, h⟩⟩ else i
 
 /-- Adjoining one physical letter before a configuration of the sites after a cut.
 Source: the minimal representation step in Section 5 of
@@ -71,7 +71,7 @@ def extendCutSuffix {d N : ℕ} (k : ℕ) (i : Fin d)
     (v : ComplConfig (fun _ : Fin N ↦ Fin d) (interval N 0 (k + 1))) :
     ComplConfig (fun _ : Fin N ↦ Fin d) (interval N 0 k) :=
   fun s ↦ if h : k + 1 ≤ s.val then
-    v ⟨s.1, fun hm ↦ absurd (mem_interval.mp hm).2 (not_lt.mpr h)⟩ else i
+    v ⟨s.val, fun hm ↦ absurd (mem_interval.mp hm).2 (not_lt.mpr h)⟩ else i
 
 /-- The two adjacent physical cuts agree after adjoining the same letter
 to the prefix or to the suffix.
@@ -105,7 +105,7 @@ def extendCutPrefixEquiv {d N k : ℕ} (hk : k < N) :
     RegionConfig (fun _ : Fin N ↦ Fin d) (interval N 0 k) × Fin d ≃ RegionConfig
         (fun _ : Fin N ↦ Fin d) (interval N 0 (k + 1)) where
   toFun ui := extendCutPrefix k ui.1 ui.2
-  invFun w := (fun s ↦ w ⟨s.val, ManyBody.interval_mono le_rfl (Nat.le_succ k) s.2⟩,
+  invFun w := (fun s ↦ w ⟨s.val, ManyBody.interval_mono le_rfl (Nat.le_succ k) s.property⟩,
     w ⟨⟨k, hk⟩, ManyBody.mem_interval_zero_iff.mpr (Nat.lt_succ_self k)⟩)
   left_inv := by
     rintro ⟨u, i⟩
@@ -132,7 +132,7 @@ def extendCutSuffixEquiv {d N k : ℕ} (hk : k < N) :
         (fun _ : Fin N ↦ Fin d) (interval N 0 k) where
   toFun iv := extendCutSuffix k iv.1 iv.2
   invFun w := (w ⟨⟨k, hk⟩, ManyBody.notMem_interval_zero_iff.mpr le_rfl⟩,
-    fun s ↦ w ⟨s.val, fun h ↦ s.2 (ManyBody.interval_mono le_rfl (Nat.le_succ k) h)⟩)
+    fun s ↦ w ⟨s.val, fun h ↦ s.property (ManyBody.interval_mono le_rfl (Nat.le_succ k) h)⟩)
   left_inv := by
     rintro ⟨i, v⟩
     apply Prod.ext
@@ -155,13 +155,13 @@ def extendCutSuffixEquiv {d N k : ℕ} (hk : k < N) :
 Source: the minimal representation step in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 def cutPrefixRestriction {d N : ℕ} (σ : Fin N → Fin d) (k : ℕ) :
-    RegionConfig (fun _ : Fin N ↦ Fin d) (interval N 0 k) := fun s ↦ σ s.1
+    RegionConfig (fun _ : Fin N ↦ Fin d) (interval N 0 k) := fun s ↦ σ s.val
 
 /-- Restriction of a global physical configuration to the sites after a cut.
 Source: the minimal representation step in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 def cutSuffixRestriction {d N : ℕ} (σ : Fin N → Fin d) (k : ℕ) :
-    ComplConfig (fun _ : Fin N ↦ Fin d) (interval N 0 k) := fun s ↦ σ s.1
+    ComplConfig (fun _ : Fin N ↦ Fin d) (interval N 0 k) := fun s ↦ σ s.val
 
 /-- Adjoining the next physical letter recovers the longer prefix restriction.
 Source: the minimal representation step in Section 5 of
@@ -172,7 +172,7 @@ theorem extendCutPrefix_restriction {d N : ℕ} (σ : Fin N → Fin d) (p : Fin 
   funext s
   by_cases h : s.val < p.val
   · simp [extendCutPrefix, cutPrefixRestriction, h]
-  · have heq : s.1 = p := Fin.ext (by have := (mem_interval.mp s.2).2; omega)
+  · have heq : s.val = p := Fin.ext (by have := (mem_interval.mp s.property).2; omega)
     simp [extendCutPrefix, cutPrefixRestriction, heq]
 
 /-- The coefficient column space on the prefix side of a physical cut.
@@ -187,7 +187,7 @@ Source: the minimal representation step in Section 5 of
 `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`. -/
 theorem finrank_cutColumnSpace {d N : ℕ} (ψ : (Fin N → Fin d) → ℂ) (k : ℕ) :
     Module.finrank ℂ (cutColumnSpace ψ k) = cutRank (interval N 0 k) ψ :=
-  (Matrix.rank_eq_finrank_span_cols _).symm
+  (Matrix.finrank_span_range_col _).symm
 
 /-- Fixing the last physical coordinate of a longer prefix is a linear map.
 Source: the minimal representation step in Section 5 of
@@ -237,7 +237,7 @@ Source: the minimal representation step in Section 5 of
 theorem card_regionConfig_interval_zero_zero (d N : ℕ) :
     Fintype.card (RegionConfig (fun _ : Fin N ↦ Fin d) (interval N 0 0)) = 1 := by
   let : IsEmpty {v : Fin N // v ∈ interval N 0 0} :=
-    ⟨fun s ↦ Nat.not_lt_zero _ (mem_interval.mp s.2).2⟩
+    ⟨fun s ↦ Nat.not_lt_zero _ (mem_interval.mp s.property).2⟩
   simp only [RegionConfig, Fintype.card_pi, Finset.univ_eq_empty, Finset.prod_empty]
 
 /-- There is exactly one configuration of the sites after the cut `N`.
@@ -246,7 +246,7 @@ Source: the minimal representation step in Section 5 of
 theorem card_complConfig_interval_zero_self (d N : ℕ) :
     Fintype.card (ComplConfig (fun _ : Fin N ↦ Fin d) (interval N 0 N)) = 1 := by
   let : IsEmpty {v : Fin N // v ∉ interval N 0 N} :=
-    ⟨fun s ↦ s.2 (mem_interval.mpr ⟨Nat.zero_le _, s.1.isLt⟩)⟩
+    ⟨fun s ↦ s.property (mem_interval.mpr ⟨Nat.zero_le _, s.val.isLt⟩)⟩
   simp only [ComplConfig, Fintype.card_pi, Finset.univ_eq_empty, Finset.prod_empty]
 
 /-- The left endpoint column space of a nonzero tensor is the full scalar space.
@@ -283,7 +283,7 @@ Source: the minimal representation step in Section 5 of
 theorem fullCutVector_mem {d N : ℕ} (ψ : (Fin N → Fin d) → ℂ) :
     fullCutVector ψ ∈ cutColumnSpace ψ N := by
   let ν : ComplConfig (fun _ : Fin N ↦ Fin d) (interval N 0 N) := fun s ↦
-    False.elim (s.2 (mem_interval.mpr ⟨Nat.zero_le _, s.1.isLt⟩))
+    False.elim (s.property (mem_interval.mpr ⟨Nat.zero_le _, s.val.isLt⟩))
   apply Submodule.subset_span
   refine ⟨ν, ?_⟩
   funext u
@@ -343,7 +343,7 @@ theorem exists_cutBasisFamily_with_endpoints {d N : ℕ}
   have hv0 : v0 ≠ 0 := by
     intro hz
     let u0 : RegionConfig (fun _ : Fin N ↦ Fin d) (interval N 0 0) := fun s ↦
-      False.elim (Nat.not_lt_zero _ (mem_interval.mp s.2).2)
+      False.elim (Nat.not_lt_zero _ (mem_interval.mp s.property).2)
     exact one_ne_zero (congrFun (congrArg Subtype.val hz) u0)
   let vN : cutColumnSpace ψ N := ⟨fullCutVector ψ, fullCutVector_mem ψ⟩
   have hvN : vN ≠ 0 := by

@@ -24,8 +24,9 @@ positive common eigenvector, and `ψ = ψ_A + φ ψ_C` satisfies `O_1 ψ = ψ` a
 every positive length: `r_τ = d_τ = φ`.
 
 **Local fix (provenance):** the operator blocks `O_1`, `O_τ` and the two normal states are those
-of `Examples/Fibonacci.lean` and `Examples/FibonacciAction.lean`, whose entries the source does not
-print; documented in `docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenance.tex`.
+of `Examples/Fibonacci.lean` and `TNLean/MPS/Examples/Fibonacci/FibonacciAction.lean`, whose entries
+the source does not print; documented in
+`docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenance.tex`.
 
 ## Main results
 

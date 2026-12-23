@@ -293,7 +293,7 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
     have hFP : F * P = (Matrix.traceLinearMap (Fin D) ℂ ℂ).smulRight (F ρ) := by
       apply LinearMap.ext
       intro Z
-      rw [Module.End.mul_apply, hPform, map_smul, LinearMap.smulRight_apply,
+      rw [mul_apply_eq_comp, hPform, map_smul, LinearMap.smulRight_apply,
         Matrix.traceLinearMap_apply]
     rw [hFP, LinearMap.trace_smulRight, Matrix.traceLinearMap_apply]
   /- One constant `B ≥ 1` bounding every factor and `K` bounding every trace. -/
@@ -317,17 +317,6 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
     have h1 : ‖Φ (Q ^ k)‖ ≤ CQ := (hQ k).trans (mul_le_of_le_one_right hCQ.le (hrle k))
     have h2 : 0 ≤ (D : ℝ) ^ 3 * M := by positivity
     linarith
-  /- A bound `κ b₁ b₂ b₃ (B r^k) ≤ K r^k` for products of four bounded factors. -/
-  have hK4 : ∀ {b₁ b₂ b₃ : ℝ} (k : ℕ), 0 ≤ b₁ → 0 ≤ b₂ → 0 ≤ b₃ → b₁ ≤ B → b₂ ≤ B → b₃ ≤ B →
-      κ * (b₁ * b₂ * b₃ * (B * r ^ k)) ≤ K * r ^ k := by
-    intro b₁ b₂ b₃ k h₁ h₂ h₃ h₁' h₂' h₃'
-    have hb : b₁ * b₂ * b₃ * (B * r ^ k) ≤ B ^ 4 * r ^ k := by
-      have : b₁ * b₂ * b₃ ≤ B * B * B := by gcongr
-      calc b₁ * b₂ * b₃ * (B * r ^ k) ≤ B * B * B * (B * r ^ k) := by gcongr
-        _ = B ^ 4 * r ^ k := by ring
-    calc κ * (b₁ * b₂ * b₃ * (B * r ^ k)) ≤ κ * (B ^ 4 * r ^ k) :=
-          mul_le_mul_of_nonneg_left hb hκ
-      _ ≤ K * r ^ k := by rw [hK_def, add_mul, one_mul, mul_assoc]; linarith [hrk0 k]
   clear_value K B κ Q P E
   refine ⟨(4 * (K + 2) ^ 2 + 1) * K + 4 * M ^ 2 * K + 1, by positivity, ?_⟩
   intro w _ X Y hX hY a g h N hN hg hh

@@ -27,7 +27,7 @@ sequential truncation `‖Φ - ψ‖² ≤ ∑_k ε_k`. Documented in
 
 **Local fix (constant):** the constant `e^{2/ξ}` replaces the printed `e^{1/ξ'}`, because
 the geometric tail bound is available only at even exponents. Documented in
-`docs/paper-gaps/hastings07_schmidt_tail_constant.tex`.
+<https://sirui-lu.com/QICLean/paper-gaps/hastings07_schmidt_tail_constant.pdf>.
 -/
 
 open Matrix Real

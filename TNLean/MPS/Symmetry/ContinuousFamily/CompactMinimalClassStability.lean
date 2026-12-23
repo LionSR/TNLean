@@ -76,9 +76,6 @@ Source context: arXiv:1010.3732, Appendix C, lines 2653–2717. The transfer
 spectral bound remains an explicit hypothesis in the eventual application.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 open scoped Matrix ComplexOrder Topology OnePoint
 open Filter TNLean.Algebra
 
@@ -348,9 +345,6 @@ of arXiv:1010.3732, Section II.F.2 and Appendix C, lines 2653–2717. They do no
 identify the limiting stationary support with a prescribed minimal tensor.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 open scoped Matrix
 
 private theorem norm_entry_le_one_of_isUnital {α : Type*} [Fintype α] {D : ℕ}
@@ -425,9 +419,6 @@ end CompactUnitalTensors
 section CompactMinimalClassStability
 
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 open scoped Matrix Matrix.Norms.Frobenius ComplexOrder Topology
 open Filter TNLean.Algebra ScalarCohomology
 
@@ -658,10 +649,6 @@ theorem eventually_cohomologousTo_of_continuousAt_bounded_unital_periodic_rays
   exact hBad (φ n) ((H2π_eq_iff_isMulCoboundary₂_div _ _).mp hn)
 
 end MPSTensor
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 namespace MPSTensor
 

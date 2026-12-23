@@ -158,25 +158,25 @@ theorem length_holes_protocolFrozen_le {K₀ ν a D : ℝ} (hc : IsProtocolConst
   split_ifs with hS
   · set R : RepaintedSquare k := ⟨S, hS⟩
     set done := repaintedBlocks k (scheduleIndex (.inl S)) S.1
-    have hl : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ) := by
+    have hl : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ) := by
       simpa [largeSquare] using hlS
     obtain ⟨hf, hmem, hd, hF⟩ := treatedFrame_spec (q := q) P rank R hc hL hl done
       (Or.inr (Or.inr (Or.inr (Or.inr ⟨e, _, Or.inr (Or.inr (Or.inr (Or.inr rfl))), rfl⟩))))
       ∅ ((repaintBaseline R done).nbrLabel e)
     rw [hF, length_holes_guideFrame]
-    set G := shiftGuide (blockCorner ((2 : ℝ) ^ (R.1.1 : ℕ)) R.1.index)
+    set G := shiftGuide (blockCorner ((2 : ℝ) ^ (R.val.1 : ℕ)) R.val.index)
       ((repaintBaseline R done).auxGuide e (auxWordExchanged (repaintBaseline R done).oldLabel
         (repaintBaseline R done).finalLabel ((repaintBaseline R done).nbrLabel e)))
     have hG : homogenize (⋃ Q ∈ (∅ : Finset (ℤ × ℤ)),
-        Metric.ball (blockCorner ((2 : ℝ) ^ (R.1.1 : ℕ)) Q) (D * Real.log L))
+        Metric.ball (blockCorner ((2 : ℝ) ^ (R.val.1 : ℕ)) Q) (D * Real.log L))
         ((repaintBaseline R done).nbrLabel e) G = G := by
       funext p
       simp [homogenize]
     rw [hG] at hf
-    set d := blockCorner ((2 : ℝ) ^ (R.1.1 : ℕ)) R.1.index
+    set d := blockCorner ((2 : ℝ) ^ (R.val.1 : ℕ)) R.val.index
     set p₁ := e.point (repaintBaseline R done).n 0 0 + d
     set p₂ := e.point (repaintBaseline R done).n (repaintBaseline R done).n 0 + d
-    have hsub : treatedVertices k R.1.1 (D * Real.log L) ∅ (treatedGuide R.1.1 R.1.index
+    have hsub : treatedVertices k R.val.1 (D * Real.log L) ∅ (treatedGuide R.val.1 R.val.index
         (D * Real.log L) ∅ ((repaintBaseline R done).nbrLabel e)
         ((repaintBaseline R done).auxGuide e (auxWordExchanged (repaintBaseline R done).oldLabel
           (repaintBaseline R done).finalLabel ((repaintBaseline R done).nbrLabel e)))) ⊆

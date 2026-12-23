@@ -47,7 +47,7 @@ not been established here.
 
 ## Source fidelity
 
-These identities are project infrastructure preparing the Lemma C.5 route of
+These identities are auxiliary steps for the Lemma C.5 route of
 the eta-local structure paper-gap note
 (<https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf>)
 (arXiv:1606.00608, Appendix C.2, Lemma `SALZCL`, lines

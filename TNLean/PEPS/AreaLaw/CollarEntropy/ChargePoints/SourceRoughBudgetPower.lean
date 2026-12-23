@@ -44,7 +44,7 @@ already proved at the same selected point; it cannot change that point.
 
 The coefficient and the entropy input precede the size threshold. No endpoint
 estimate or density-power estimate is a premise. The raw selection inequality
-is exactly the output to be supplied by the actual source scanner consumer.
+is exactly the output to be supplied by the source scanner.
 
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 `08-scanner.tex`, lines 457–490 and 839–865, revision

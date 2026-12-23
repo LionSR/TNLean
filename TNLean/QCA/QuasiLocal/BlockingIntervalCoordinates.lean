@@ -82,7 +82,7 @@ theorem intervalCoordinates_localBlocking (α : Type*) [Fintype α] [DecidableEq
       (Config.splitEquiv (expandedRegion_finiteChainRegion L a N).le
         (finiteChainConfigEquiv α (N * L) (a * L) τ)).2 := by
     funext z
-    have hz := Finset.mem_sdiff.mp z.2
+    have hz := Finset.mem_sdiff.mp z.property
     exact (hz.2 ((expandedRegion_finiteChainRegion L a N).ge hz.1)).elim
   simp only [intervalCoordinates_apply, localInclusion_apply, localBlocking_apply,
     hcomp, ite_true, mul_one]

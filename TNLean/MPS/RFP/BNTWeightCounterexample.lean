@@ -135,7 +135,7 @@ private theorem halvedWeightTensor_isBasisOfNormalTensors :
     eventually_li := by
       exact halvedWeightTensor_isLeftCanonicalBNTPresentation.eventually_li }
 
-/-- The concrete raw-weight tensor satisfies the source-facing pure-state ZCL
+/-- The concrete raw-weight tensor satisfies the pure-state ZCL
 premises of arXiv:1606.00608, Definitions 3.3, 3.5, and 3.6. -/
 theorem halvedWeightTensor_isPhysicalBNTZCL :
     IsPhysicalBNTZCL halvedWeightTensor (fun _ : Fin 1 => scalarUnitTensor) := by
@@ -239,7 +239,7 @@ theorem halvedWeightTensor_not_isTransferIdempotent :
 /-- The tensor `halvedWeightTensor` is a counterexample to the unrestricted
 pure-state zero-correlation-length equivalence asserted in arXiv:1606.00608,
 Theorem `TheoremZCLPure`.  It is exactly the tensor assembled from its BNT
-canonical form and satisfies the source-facing physical zero-correlation-length
+canonical form and satisfies the physical zero-correlation-length
 conditions, but it is not a renormalization fixed point.  The source proof's
 inference at lines 1248--1251 misses the eigenvalues introduced by raw copy
 weights. -/

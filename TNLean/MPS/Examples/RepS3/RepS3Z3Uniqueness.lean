@@ -22,10 +22,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §6.1 (`sec:examp
 lines 1959–1972).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor
@@ -35,42 +31,9 @@ namespace MPSTensor.MPOSymmetry
 
 section RepS3Z3Uniqueness
 
-private theorem fin3_eq : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := by decide
-
-private theorem z3_hMe : ∀ x y : Fin 3, repS3Z3 0 x y = if x = y then 1 else 0 := fun x y ↦ by
-  rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;> decide
-
-private theorem z3_d0 : ∀ x : Fin 3, 0 < repS3Z3 0 x x := by decide
-
-private theorem z3_d2 : ∀ x : Fin 3, 0 < repS3Z3 2 x x := by decide
-
 private theorem z3_sym {x y : Fin 3} (h : 0 < repS3Z3 1 x y) : 0 < repS3Z3 1 y x := by
   rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;>
     first | exact absurd h (by decide) | decide
-
-private theorem z3_regauge (g : Fin 3 → Fin 3 → Fin 3 → ℂ) (hg : ∀ a x y, g a x y ≠ 0)
-    (L : MultiBlockLSymbols repS3Fusion repS3Z3) (a b x y z c : Fin 3)
-    (hi : 0 < repS3Z3 a z y) (hj : 0 < repS3Z3 b x z)
-    (hk : 0 < repS3Z3 c x y) (hμ : 0 < repS3Fusion a b c) :
-    repS3Z3Entry (regaugeMultiBlockLSymbols (scalarMultiBlockGauge repS3Z3_le_one g hg) L)
-      a b x y z c hi hj hk hμ =
-    g a z y * g b x z * (g c x y)⁻¹ * repS3Z3Entry L a b x y z c hi hj hk hμ :=
-  regaugeMultiBlockLSymbols_scalarMultiBlockGauge (Nf := fun u v w ↦ repS3Fusion u v w)
-    repS3Z3_le_one g hg L a b x y _ _
-
-private theorem z3_pent {L : MultiBlockLSymbols repS3Fusion repS3Z3}
-    (hP : MultiBlockCoupledPentagon repS3FSymbols L) (a b c e f x y z w : Fin 3)
-    (hi : 0 < repS3Z3 a z y := by decide) (hj : 0 < repS3Z3 b w z := by decide)
-    (hk : 0 < repS3Z3 c x w := by decide) (hl' : 0 < repS3Z3 e x y := by decide)
-    (hμ : 0 < repS3Fusion b c f := by decide) (hν : 0 < repS3Fusion a f e := by decide) :
-    (∑ v : Fin 3, if hv : 0 < repS3Z3 v w y ∧ 0 < repS3Fusion a b v ∧ 0 < repS3Fusion v c e then
-        repS3Z3Entry L a b w y z v hi hj hv.1 hv.2.1 *
-          repS3Z3Entry L v c x y w e hv.1 hk hl' hv.2.2 *
-          ((repS3FInt a b c e v f : ℂ) / 2) else 0) =
-      if hf : 0 < repS3Z3 f x z then
-        repS3Z3Entry L b c x z w f hj hk hf hμ * repS3Z3Entry L a f x y z e hi hf hl' hν
-      else 0 :=
-  repS3MultiBlockCoupledPentagon_of_le_one repS3Z3_le_one hP a b c e f x y z w hi hj hk hl' hμ hν
 
 private theorem z3_L11_diag_ne_zero {L : MultiBlockLSymbols repS3Fusion repS3Z3}
     (hInv : IsInvertibleMultiBlockLSymbol L) {x z : Fin 3} (hxz : 0 < repS3Z3 1 x z)
@@ -322,7 +285,7 @@ theorem exists_multiBlockLSymbolGaugeEquiv_repS3Z3_of_diagNormalized
   let mu : ℂ := Complex.exp (Complex.log lam / 3)
   have hmu_ne : mu ≠ 0 := Complex.exp_ne_zero _
   have hmu_cube : mu ^ 3 = lam := by
-    dsimp only [mu]; rw [← Complex.exp_nat_mul]; push_cast
+    dsimp only [mu]; rw [← Complex.exp_natCast_mul]; push_cast
     rw [mul_div_cancel₀ _ (by norm_num : (3 : ℂ) ≠ 0), Complex.exp_log hlam_ne]
   let g₃ : Fin 3 → Fin 3 → Fin 3 → ℂ := fun a x y ↦
     if a = 1 then if repS3CyclicSign x y = 1 then mu else mu⁻¹ else 1

@@ -23,10 +23,10 @@ one; this module extends it to range `R`. The range-one statement on the open sq
 is unchanged.
 
 The proof is the range-one proof with the range-`R` reset unitary of
-`TNLean.PEPS.Approximation.RangeResetUnitary`. Its support is the graph neighbourhood of
-radius `ℓ = ⌈K B⌉` of the buffer and of the sites of the supports crossing `A`. A site of a
-crossing support is within walk distance `R` of both sides of `A`, so the cores are avoided as
-soon as `ℓ + R ≤ w`; at range one the offset is `1`.
+`TNLean.PEPS.Approximation.DoubledHamiltonian.RangeResetUnitary`. Its support is the graph
+neighbourhood of radius `ℓ = ⌈K B⌉` of the buffer and of the sites of the supports crossing `A`. A
+site of a crossing support is within walk distance `R` of both sides of `A`, so the cores are
+avoided as soon as `ℓ + R ≤ w`; at range one the offset is `1`.
 
 ## Main statements
 
@@ -107,23 +107,23 @@ Source: `02-information.tex`, lines 600–611, at range `R`. -/
 theorem notMem_rangeResetSupport {Λ : Finset (ℤ × ℤ)} {R : ℕ} {A C A₀ C₀ : Finset ↥Λ}
     (hAC : Disjoint A C) (hA₀ : A₀ ⊆ A) (hC₀ : C₀ ⊆ C) {w : ℝ} {ℓ : ℕ}
     (hℓ : (ℓ : ℝ) + R ≤ w)
-    (hAw : ∀ x ∈ A₀, ∀ y, y ∉ A → w < (supDist x.1 y.1 : ℝ))
-    (hCw : ∀ x ∈ C₀, ∀ y, y ∉ C → w < (supDist x.1 y.1 : ℝ)) :
+    (hAw : ∀ x ∈ A₀, ∀ y, y ∉ A → w < (supDist x.val y.val : ℝ))
+    (hCw : ∀ x ∈ C₀, ∀ y, y ∉ C → w < (supDist x.val y.val : ℝ)) :
     ∀ v ∈ A₀ ∪ C₀,
       v ∉ graphNeighborhood (planeDomainGraph Λ) ((A ∪ C)ᶜ ∪ crossingSites Λ R A) ℓ := by
   classical
   intro v hv hB
   obtain ⟨x, hx, p, hp⟩ := ManyBody.mem_graphNeighborhood_iff_exists_walk.mp hB
-  have hd : (supDist v.1 x.1 : ℝ) ≤ ℓ := by
+  have hd : (supDist v.val x.val : ℝ) ≤ ℓ := by
     rw [supDist_comm]
     exact_mod_cast supDist_le_of_walk p hp
   have hR0 : (0 : ℝ) ≤ R := Nat.cast_nonneg R
   -- A site within sup-distance `R` of `x` is within `ℓ + R ≤ w` of `v`.
-  have hnear (y : ↥Λ) (hy : (supDist x.1 y.1 : ℝ) ≤ R) : (supDist v.1 y.1 : ℝ) ≤ w := by
-    have h₁ : (supDist v.1 y.1 : ℝ) ≤ supDist v.1 x.1 + supDist x.1 y.1 := by
-      exact_mod_cast supDist_triangle v.1 x.1 y.1
+  have hnear (y : ↥Λ) (hy : (supDist x.val y.val : ℝ) ≤ R) : (supDist v.val y.val : ℝ) ≤ w := by
+    have h₁ : (supDist v.val y.val : ℝ) ≤ supDist v.val x.val + supDist x.val y.val := by
+      exact_mod_cast supDist_triangle v.val x.val y.val
     linarith
-  have hfar (y : ↥Λ) (hy : (supDist x.1 y.1 : ℝ) ≤ R) (hA : v ∈ A₀ → y ∉ A)
+  have hfar (y : ↥Λ) (hy : (supDist x.val y.val : ℝ) ≤ R) (hA : v ∈ A₀ → y ∉ A)
       (hC : v ∈ C₀ → y ∉ C) : False := by
     have hle := hnear y hy
     rcases Finset.mem_union.mp hv with hv | hv
@@ -133,8 +133,8 @@ theorem notMem_rangeResetSupport {Λ : Finset (ℤ × ℤ)} {R : ℕ} {A C A₀ 
   · have hx' : x ∉ A ∧ x ∉ C := by simpa [not_or] using hx
     exact hfar x (by simp [supDist, hR0]) (fun _ ↦ hx'.1) (fun _ ↦ hx'.2)
   · obtain ⟨a, ha, y, hy, ⟨pa, hpa⟩, ⟨py, hpy⟩⟩ := exists_walks_of_mem_crossingSites hx
-    have hxa : (supDist x.1 a.1 : ℝ) ≤ R := by exact_mod_cast supDist_le_of_walk pa hpa
-    have hxy : (supDist x.1 y.1 : ℝ) ≤ R := by exact_mod_cast supDist_le_of_walk py hpy
+    have hxa : (supDist x.val a.val : ℝ) ≤ R := by exact_mod_cast supDist_le_of_walk pa hpa
+    have hxy : (supDist x.val y.val : ℝ) ≤ R := by exact_mod_cast supDist_le_of_walk py hpy
     rcases Finset.mem_union.mp hv with hv' | hv'
     · exact hfar y hxy (fun _ ↦ hy) (fun h ↦ absurd (hC₀ h)
         (Finset.disjoint_left.mp hAC (hA₀ hv')))
@@ -166,9 +166,9 @@ theorem information_reset_of_card_le (hq : 1 ≤ q) (hJ : 0 ≤ J) {Δ p : ℝ} 
     (A C A₀ C₀ : Finset ↥Λ) (hAC : Disjoint A C) (hA₀ : A₀ ⊆ A) (hC₀ : C₀ ⊆ C)
     (b : ℝ) (hb : 0 ≤ b) (hI : ManyBody.regionMutualInformation Ω A C ≤ b)
     (hAw : ∀ x ∈ A₀, ∀ y, y ∉ A →
-      rangeResetWidth R J Δ p * (1 + b + Real.log L) < (supDist x.1 y.1 : ℝ))
+      rangeResetWidth R J Δ p * (1 + b + Real.log L) < (supDist x.val y.val : ℝ))
     (hCw : ∀ x ∈ C₀, ∀ y, y ∉ C →
-      rangeResetWidth R J Δ p * (1 + b + Real.log L) < (supDist x.1 y.1 : ℝ)) :
+      rangeResetWidth R J Δ p * (1 + b + Real.log L) < (supDist x.val y.val : ℝ)) :
     ManyBody.regionMutualInformation Ω A₀ C₀ ≤ (L : ℝ) ^ (-p) := by
   have hK : 0 < rangeResetRadius R J Δ (2 * p + 10) :=
     rangeResetRadius_pos R hJ hΔ (by linarith)
@@ -225,9 +225,9 @@ theorem information_reset_of_rangeResetThreshold_le (hq : 1 ≤ q) (hJ : 0 ≤ J
     (hC₀ : C₀ ⊆ C) (b : ℝ) (hb : 0 ≤ b)
     (hI : ManyBody.regionMutualInformation Ω A C ≤ b)
     (hAw : ∀ x ∈ A₀, ∀ y, y ∉ A →
-      rangeResetWidth R J Δ p * (1 + b + Real.log L) < (supDist x.1 y.1 : ℝ))
+      rangeResetWidth R J Δ p * (1 + b + Real.log L) < (supDist x.val y.val : ℝ))
     (hCw : ∀ x ∈ C₀, ∀ y, y ∉ C →
-      rangeResetWidth R J Δ p * (1 + b + Real.log L) < (supDist x.1 y.1 : ℝ)) :
+      rangeResetWidth R J Δ p * (1 + b + Real.log L) < (supDist x.val y.val : ℝ)) :
     ManyBody.regionMutualInformation Ω A₀ C₀ ≤ (L : ℝ) ^ (-p) :=
   h.information_reset_of_card_le hq hJ hΔ hp hL (card_rectangularDomain L).le hh hhJ E₀
       Ω hΩ hgap hspan
@@ -250,8 +250,8 @@ theorem information_reset (hq : 1 ≤ q) (hJ : 0 ≤ J) {Δ p : ℝ} (hΔ : 0 < 
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
         ∀ (A C A₀ C₀ : Finset ↥(rectangularDomain L L)), Disjoint A C → A₀ ⊆ A →
         C₀ ⊆ C → ∀ b : ℝ, 0 ≤ b → ManyBody.regionMutualInformation Ω A C ≤ b →
-        (∀ x ∈ A₀, ∀ y, y ∉ A → Cp * (1 + b + Real.log L) < (supDist x.1 y.1 : ℝ)) →
-        (∀ x ∈ C₀, ∀ y, y ∉ C → Cp * (1 + b + Real.log L) < (supDist x.1 y.1 : ℝ)) →
+        (∀ x ∈ A₀, ∀ y, y ∉ A → Cp * (1 + b + Real.log L) < (supDist x.val y.val : ℝ)) →
+        (∀ x ∈ C₀, ∀ y, y ∉ C → Cp * (1 + b + Real.log L) < (supDist x.val y.val : ℝ)) →
         ManyBody.regionMutualInformation Ω A₀ C₀ ≤ (L : ℝ) ^ (-p) :=
   ⟨rangeResetWidth R J Δ p, rangeResetThreshold q R J Δ p, rangeResetWidth_pos R hJ hΔ hp,
     fun _L hL h hh hhJ E₀ Ω hΩ hgap hspan A C A₀ C₀ hAC hA₀ hC₀ b hb hI hAw hCw ↦

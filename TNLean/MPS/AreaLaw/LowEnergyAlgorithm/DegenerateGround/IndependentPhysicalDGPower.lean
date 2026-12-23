@@ -387,7 +387,8 @@ section PhysicalDGLongMiddleFamily
 For an actual nearest-neighbour Hamiltonian with normalized gap, one universal parameter gives
 a common viable-space enlargement on every interval whose middle is longer than four
 bandwidths, both at constant accuracy and at every prescribed accuracy. These are the
-long-middle cases of the families in `TNLean.MPS.AreaLaw.PhysicalDGViability`.
+long-middle cases of the families in
+`TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability`.
 
 These results support ALVV, arXiv:1602.08828v2,
 `def:hard-trunc`, lines 873–886, and Theorem `t:ais`, lines 1010–1024.

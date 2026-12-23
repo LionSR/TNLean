@@ -168,7 +168,4 @@ theorem isSourceZCL_of_isRFPViaTS (M : MPTensor (α × α) (Fin D)) (h : IsRFPVi
     (h0 : physTraceTransfer M ≠ 0) : IsSourceZCL M :=
   (isPhysicalTraceIdempotent_of_isRFPViaTS M h).isSourceZCL h0
 
-@[deprecated _root_.finThreeArrowEquiv (since := "2026-07-13")]
-alias finThreeArrowEquiv := _root_.finThreeArrowEquiv
-
 end MPOTensor

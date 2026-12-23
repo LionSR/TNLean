@@ -46,7 +46,6 @@ private theorem shift_pow_mem (n : ℕ) :
 Source: arXiv:0909.5347, source lines 697–700. -/
 theorem jump_mem_wordSpan (hD : 2 ≤ D) (n : ℕ) :
     jump D ∈ Kraus.wordSpan (tensor D) (1 + n * (D - 1)) := by
-  have hstep : D - 2 + 1 = D - 1 := by omega
   induction n with
   | zero => simpa using Kraus.pow_mem_wordSpan' (tensor D) 1 1
   | succ n ih =>

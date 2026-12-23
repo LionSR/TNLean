@@ -19,9 +19,8 @@ $X \mapsto \operatorname{tr}(L X)\,R$ with $L, R \succeq 0$, and by
 $G_1 = V_1 (I \otimes R^{\mathsf T}) V_1^\dagger$ and
 $G_2 = V_2 (L \otimes I) V_2^\dagger$ are strictly positive definite.
 
-Whereas leaving the second cut unweighted ($X_2 = V_2^\dagger$) fails even when $R > 0$
-(`RawBlockedUnweightedObstruction.lean`), this module establishes the unconditional
-positive transport theorem for the two-sided $(L, R)$-weighted raw blocked source factors
+This module establishes the unconditional transport theorem for the two-sided
+$(L, R)$-weighted raw blocked source factors
 (`TwoSidedSourceFactors.lean`): for any canonical-form-II representative `V` of `U` (of
 possibly unequal bond dimension $E \le D$), `TwoSidedSourceFactorTransport` packages
 rectangular maps $L_f \in M_{E \times D}(\mathbb{C})$, $R_t \in M_{D \times E}(\mathbb{C})$
@@ -380,10 +379,10 @@ noncomputable def TwoSidedSourceFactorTransport.compVirtualUnitary
         (SB.Y₂ * ((1 : Matrix β β ℂ) ⊗ₖ star (z : Matrix (Fin m) (Fin m) ℂ))) := hSpec.2.2.2
   let W₁ : Matrix.unitaryGroup (Fin r[V]) ℂ :=
     ⟨Matrix.reindex erBV erBV (tr.W₁ : Matrix (Fin r[B]) (Fin r[B]) ℂ),
-      Matrix.reindex_mem_unitaryGroup erBV _ tr.W₁.2⟩ * W₁V
+      Matrix.reindex_mem_unitaryGroup erBV _ tr.W₁.property⟩ * W₁V
   let W₂ : Matrix.unitaryGroup (Fin ℓ[V]) ℂ :=
     ⟨Matrix.reindex elBV elBV (tr.W₂ : Matrix (Fin ℓ[B]) (Fin ℓ[B]) ℂ),
-      Matrix.reindex_mem_unitaryGroup elBV _ tr.W₂.2⟩ * W₂V
+      Matrix.reindex_mem_unitaryGroup elBV _ tr.W₂.property⟩ * W₂V
   let Lf : Matrix (Fin m) (Fin D) ℂ := (z : Matrix (Fin m) (Fin m) ℂ) * tr.Lf
   let Rt : Matrix (Fin D) (Fin m) ℂ := tr.Rt * (z : Matrix (Fin m) (Fin m) ℂ)ᴴ
   let er : Fin r[W] ≃ Fin r[V] := tr.er.trans erBV
@@ -405,7 +404,7 @@ noncomputable def TwoSidedSourceFactorTransport.compVirtualUnitary
         (((1 : Matrix β β ℂ) ⊗ₖ (star (z : Matrix (Fin m) (Fin m) ℂ))ᵀ) * SB.X₁) =
         SV.X₁ * (W₁V : Matrix (Fin r[V]) (Fin r[V]) ℂ)ᴴ := by
       rw [hVX₁, Matrix.mul_assoc, ← Matrix.star_eq_conjTranspose,
-        Matrix.mem_unitaryGroup_iff.mp W₁V.2, Matrix.mul_one]
+        Matrix.mem_unitaryGroup_iff.mp W₁V.property, Matrix.mul_one]
     rw [hstep, tr.X₁_eq, ← Matrix.mul_assoc, reindex_mul_right, hSV₁, Matrix.mul_assoc,
       ← Matrix.conjTranspose_reindex]
     simp [W₁, Matrix.conjTranspose_mul]
@@ -426,7 +425,7 @@ noncomputable def TwoSidedSourceFactorTransport.compVirtualUnitary
     have hSY₁ : Matrix.reindex erBV (Equiv.refl _)
         (SB.Y₁ * ((z : Matrix (Fin m) (Fin m) ℂ)ᵀ ⊗ₖ (1 : Matrix β β ℂ))) =
         (W₁V : Matrix (Fin r[V]) (Fin r[V]) ℂ) * SV.Y₁ := by
-      rw [hVY₁, ← Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff.mp W₁V.2, Matrix.one_mul]
+      rw [hVY₁, ← Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff.mp W₁V.property, Matrix.one_mul]
     rw [hstep, tr.Y₁_eq, Matrix.mul_assoc, reindex_mul_left, hSY₁, ← Matrix.mul_assoc]
     rfl
   have hX₂ : Matrix.reindex (Equiv.refl _) el (((Lf * Q) ⊗ₖ (1 : Matrix β β ℂ)) * F.X₂) =
@@ -447,7 +446,7 @@ noncomputable def TwoSidedSourceFactorTransport.compVirtualUnitary
         (((z : Matrix (Fin m) (Fin m) ℂ) ⊗ₖ (1 : Matrix β β ℂ)) * SB.X₂) =
         SV.X₂ * (W₂V : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᴴ := by
       rw [hVX₂, Matrix.mul_assoc, ← Matrix.star_eq_conjTranspose,
-        Matrix.mem_unitaryGroup_iff.mp W₂V.2, Matrix.mul_one]
+        Matrix.mem_unitaryGroup_iff.mp W₂V.property, Matrix.mul_one]
     rw [hstep, tr.X₂_eq, ← Matrix.mul_assoc, reindex_mul_right, hSV₂, Matrix.mul_assoc,
       ← Matrix.conjTranspose_reindex]
     simp [W₂, Matrix.conjTranspose_mul]
@@ -467,7 +466,7 @@ noncomputable def TwoSidedSourceFactorTransport.compVirtualUnitary
     have hSY₂ : Matrix.reindex elBV (Equiv.refl _)
         (SB.Y₂ * ((1 : Matrix β β ℂ) ⊗ₖ star (z : Matrix (Fin m) (Fin m) ℂ))) =
         (W₂V : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ) * SV.Y₂ := by
-      rw [hVY₂, ← Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff.mp W₂V.2, Matrix.one_mul]
+      rw [hVY₂, ← Matrix.mul_assoc, Matrix.mem_unitaryGroup_iff.mp W₂V.property, Matrix.one_mul]
     rw [hstep, tr.Y₂_eq, Matrix.mul_assoc, reindex_mul_left, hSY₂, ← Matrix.mul_assoc]
     rfl
   have huBV := SourceFactors.sourceU_eq_of_factor_gauges SB SV z erBV elBV W₁V W₂V hVY₁ hVY₂
@@ -480,7 +479,7 @@ noncomputable def TwoSidedSourceFactorTransport.compVirtualUnitary
         ((W₂V : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ) ⊗ₖ (W₁V : Matrix (Fin r[V]) (Fin r[V]) ℂ)) *
           SourceFactors.sourceU V SV := by
       rw [huBV, ← Matrix.mul_assoc, ← Matrix.mul_kronecker_mul,
-        Matrix.mem_unitaryGroup_iff.mp W₂V.2, Matrix.mem_unitaryGroup_iff.mp W₁V.2,
+        Matrix.mem_unitaryGroup_iff.mp W₂V.property, Matrix.mem_unitaryGroup_iff.mp W₁V.property,
         Matrix.one_kronecker_one, Matrix.one_mul]
     have hstep : Matrix.reindex (Equiv.prodCongr el er) (Equiv.refl _) F.sourceU =
         Matrix.reindex (Equiv.prodCongr elBV erBV) (Equiv.refl _)
@@ -497,7 +496,7 @@ noncomputable def TwoSidedSourceFactorTransport.compVirtualUnitary
           ((W₁V : Matrix (Fin r[V]) (Fin r[V]) ℂ)ᴴ ⊗ₖ (W₂V : Matrix (Fin ℓ[V]) (Fin ℓ[V]) ℂ)ᴴ) := by
       rw [hvBV, Matrix.mul_assoc, ← Matrix.mul_kronecker_mul,
         ← Matrix.star_eq_conjTranspose, ← Matrix.star_eq_conjTranspose,
-        Matrix.mem_unitaryGroup_iff.mp W₁V.2, Matrix.mem_unitaryGroup_iff.mp W₂V.2,
+        Matrix.mem_unitaryGroup_iff.mp W₁V.property, Matrix.mem_unitaryGroup_iff.mp W₂V.property,
         Matrix.one_kronecker_one, Matrix.mul_one]
     have hstep : Matrix.reindex (Equiv.refl _) (Equiv.prodCongr er el) F.sourceV =
         Matrix.reindex (Equiv.refl _) (Equiv.prodCongr erBV elBV)

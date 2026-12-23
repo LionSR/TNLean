@@ -165,7 +165,7 @@ theorem twoLinkOutputObservable_eq_constantMargolusGateRule
   let e := (consecutivePairConfigEquiv (Fin d) (-1)).prodCongr
     (consecutivePairConfigEquiv (Fin d) 1)
   let H := (bipartiteMatrixToQuasiLocalObservable (α := Fin d)
-    (disjoint_leftPair_rightPair 0)).comp (Matrix.matrixReindexStarAlgEquiv e).toStarAlgHom
+    (disjoint_leftPair_rightPair 0)).comp (Matrix.reindexStarAlgEquiv ℂ ℂ e).toStarAlgHom
   have hleft (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) :
       quasiLocalTranslation (Fin d) (-2)
           (matrixToQuasiLocalObservable (Fin d) (rightPair 0)

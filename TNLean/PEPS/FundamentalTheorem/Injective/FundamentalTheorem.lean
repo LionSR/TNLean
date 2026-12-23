@@ -5,20 +5,11 @@ Authors: TNLean contributors
 -/
 import TNLean.PEPS.FundamentalTheorem.Injective.LocalGaugeExtraction
 
--- The contraction algebra is proved. The remaining converse ingredients are
--- separated by mathematical role in
--- `docs/paper-gaps/peps_injective_ft_section3_route.tex` and
--- `docs/paper-gaps/peps_gauge_edge_scalars.tex`. The hypothesis
--- `IsVertexInjective` is the linear-independence formulation from `PEPS.Defs`,
--- which gives the local left inverses used below.
 
 /-!
 # Fundamental Theorem for injective PEPS
 
-This root-only capstone records the full statement of the PEPS Fundamental
-Theorem (arXiv:1804.04964, Section 3, Theorem 2), with the forward
-bond-dimension obligation and converse gaps documented in the paper-gap notes
-cited below.
+This file proves the PEPS Fundamental Theorem (arXiv:1804.04964, Section 3, Theorem 2).
 
 **Local fix (positive virtual spaces):** The paper's virtual bond spaces have
 positive dimension, whereas `Tensor.bondDim` can take the value zero.  Results
@@ -109,39 +100,39 @@ theorem edgeGaugeAt_globalGauge (A B : Tensor G d) (hbd : A.bondDim = B.bondDim)
     (v : V) (ie : IncidentEdge G v) :
     edgeGaugeAt A (globalGauge A B hbd Z s) v ie =
       (edgeScalarUnit (G := G) s v ie : ℂ) •
-        Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.1).symm)
+        Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.val).symm)
           (edgeGaugeAtInv (G := G) B Z v ie) := by
   unfold edgeGaugeAt edgeGaugeAtInv globalGauge edgeScalarUnit
-  by_cases h : ie.1.1.1 = v
+  by_cases h : ie.val.val.1 = v
   · simp only [ite_eq_left h]
     rw [Units.val_mul, Matrix.GeneralLinearGroup.coe_scalar, glReindex_coe,
       Matrix.scalar_apply, ← Matrix.smul_eq_diagonal_mul]
   · simp only [ite_eq_right h]
-    have hdet : IsUnit (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.1).symm)
-        (↑((Z ie.1)⁻¹) : Matrix (Fin (B.bondDim ie.1)) (Fin (B.bondDim ie.1)) ℂ)).det := by
+    have hdet : IsUnit (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.val).symm)
+        (↑((Z ie.val)⁻¹) : Matrix (Fin (B.bondDim ie.val)) (Fin (B.bondDim ie.val)) ℂ)).det := by
       rw [← glReindex_coe]
       exact (Matrix.isUnit_iff_isUnit_det _).mp
-        (glReindex (congr_fun hbd ie.1).symm ((Z ie.1)⁻¹)).isUnit
+        (glReindex (congr_fun hbd ie.val).symm ((Z ie.val)⁻¹)).isUnit
     have hXinv :
-        ((Matrix.GeneralLinearGroup.scalar (Fin (A.bondDim ie.1)) (s ie.1) *
-            glReindex (congr_fun hbd ie.1).symm ((Z ie.1)⁻¹))⁻¹ :
-          Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ) =
-          (↑(s ie.1) : ℂ)⁻¹ •
-            Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.1).symm)
-              (↑(Z ie.1) : Matrix _ _ ℂ) := by
+        ((Matrix.GeneralLinearGroup.scalar (Fin (A.bondDim ie.val)) (s ie.val) *
+            glReindex (congr_fun hbd ie.val).symm ((Z ie.val)⁻¹))⁻¹ :
+          Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ) =
+          (↑(s ie.val) : ℂ)⁻¹ •
+            Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.val).symm)
+              (↑(Z ie.val) : Matrix _ _ ℂ) := by
       rw [Matrix.GeneralLinearGroup.coe_scalar, glReindex_coe,
         Matrix.scalar_apply, ← Matrix.smul_eq_diagonal_mul]
       have hinv :
-          ((↑(s ie.1) : ℂ) • Matrix.reindexAlgEquiv ℂ ℂ
-            (finCongr (congr_fun hbd ie.1).symm)
-              (↑((Z ie.1)⁻¹) : Matrix _ _ ℂ))⁻¹ =
-            (↑(s ie.1) : ℂ)⁻¹ •
-              (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.1).symm)
-                (↑((Z ie.1)⁻¹) : Matrix _ _ ℂ))⁻¹ := by
+          ((↑(s ie.val) : ℂ) • Matrix.reindexAlgEquiv ℂ ℂ
+            (finCongr (congr_fun hbd ie.val).symm)
+              (↑((Z ie.val)⁻¹) : Matrix _ _ ℂ))⁻¹ =
+            (↑(s ie.val) : ℂ)⁻¹ •
+              (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.val).symm)
+                (↑((Z ie.val)⁻¹) : Matrix _ _ ℂ))⁻¹ := by
         simpa only [Units.smul_def, Units.val_inv_eq_inv_val] using
           Matrix.inv_smul'
-            (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.1).symm)
-              (↑((Z ie.1)⁻¹) : Matrix _ _ ℂ)) (s ie.1) hdet
+            (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.val).symm)
+              (↑((Z ie.val)⁻¹) : Matrix _ _ ℂ)) (s ie.val) hdet
       rw [hinv]
       congr 1
       rw [← glReindex_coe, ← glReindex_coe, ← Matrix.GeneralLinearGroup.coe_inv,
@@ -164,29 +155,29 @@ theorem perVertex_gauge_identity (A B : Tensor G d)
     (v : V)
     (c : ℂ) (hc : c ≠ 0)
     (hcs : ∏ ie : IncidentEdge G v, (edgeScalarUnit (G := G) s v ie : ℂ) = c⁻¹)
-    (hPV : ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
+    (hPV : ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
       A.component v η σ =
-        c * gaugeVertex B Z v (fun ie => Fin.cast (congr_fun hbd ie.1) (η ie)) σ) :
-    ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
-      B.component v (fun ie => Fin.cast (congr_fun hbd ie.1) (η ie)) σ =
+        c * gaugeVertex B Z v (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie)) σ) :
+    ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
+      B.component v (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie)) σ =
         gaugeVertex A (globalGauge A B hbd Z s) v η σ := by
   classical
   set M : (ie : IncidentEdge G v) →
-      Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ :=
-    fun ie => Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.1).symm)
+      Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ :=
+    fun ie => Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.val).symm)
       (edgeGaugeAt B Z v ie) with hM
   set Minv : (ie : IncidentEdge G v) →
-      Matrix (Fin (A.bondDim ie.1)) (Fin (A.bondDim ie.1)) ℂ :=
-    fun ie => Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.1).symm)
+      Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ :=
+    fun ie => Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd ie.val).symm)
       (edgeGaugeAtInv (G := G) B Z v ie) with hMinv
   have hMr : ∀ ie, Minv ie * M ie = 1 := by
     intro ie
     rw [hM, hMinv]
     simp only
     rw [← map_mul, edgeGaugeAtInv_mul, map_one]
-  set g : ((ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) → (Fin d → ℂ) :=
-    fun η => fun σ => B.component v (fun ie => Fin.cast (congr_fun hbd ie.1) (η ie)) σ with hg
-  set f : ((ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) → (Fin d → ℂ) :=
+  set g : ((ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) → (Fin d → ℂ) :=
+    fun η => fun σ => B.component v (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie)) σ with hg
+  set f : ((ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) → (Fin d → ℂ) :=
     fun η => fun σ => c⁻¹ * A.component v η σ with hf
   have hfMg : ∀ η, f η = ∑ η', (∏ ie, M ie (η ie) (η' ie)) • g η' := by
     intro η
@@ -197,7 +188,7 @@ theorem perVertex_gauge_identity (A B : Tensor G d)
     rw [← mul_assoc, inv_mul_cancel₀ hc, one_mul]
     rw [gaugeVertex]
     rw [← Equiv.sum_comp (Equiv.piCongrRight
-      (fun ie : IncidentEdge G v => finCongr (congr_fun hbd ie.1)))]
+      (fun ie : IncidentEdge G v => finCongr (congr_fun hbd ie.val)))]
     rw [Finset.sum_apply]
     refine Finset.sum_congr rfl (fun η' _ => ?_)
     simp only [Pi.smul_apply, smul_eq_mul]
@@ -205,7 +196,7 @@ theorem perVertex_gauge_identity (A B : Tensor G d)
   have hgMinv := productKernel_invert M Minv hMr f g hfMg
   intro η σ
   have hgval : g η σ =
-      B.component v (fun ie => Fin.cast (congr_fun hbd ie.1) (η ie)) σ := by rw [hg]
+      B.component v (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie)) σ := by rw [hg]
   rw [← hgval, hgMinv η]
   rw [Finset.sum_apply]
   rw [gaugeVertex]
@@ -249,26 +240,26 @@ theorem stateCoeff_eq_vertexComplement (A : Tensor G d) (v : V) (σ : V → Fin 
     stateCoeff A σ =
       ∑ starCfg : LocalVirtualConfig A v,
         A.component v starCfg (σ v) *
-          vertexComplementWeight (G := G) A v starCfg (fun w => σ w.1) := by
+          vertexComplementWeight (G := G) A v starCfg (fun w => σ w.val) := by
   classical
   unfold stateCoeff
   -- Group the global virtual configurations by their `v`-star label.
   rw [← Finset.sum_fiberwise Finset.univ
       (fun ζ : VirtualConfig A => vertexStarLabel (G := G) A v ζ)
-      (fun ζ => ∏ w : V, A.component w (fun ie => ζ ie.1) (σ w))]
+      (fun ζ => ∏ w : V, A.component w (fun ie => ζ ie.val) (σ w))]
   refine Finset.sum_congr rfl (fun starCfg _ => ?_)
   -- On each fiber the `v`-factor is constant; the remaining product is the
   -- complement weight.
   rw [vertexComplementWeight, Finset.mul_sum]
   refine Finset.sum_congr (by ext ζ; simp [Finset.mem_filter, eq_comm]) (fun ζ hζ => ?_)
   rw [Finset.mem_filter] at hζ
-  have hstar : ∀ ie : IncidentEdge G v, ζ ie.1 = starCfg ie := by
+  have hstar : ∀ ie : IncidentEdge G v, ζ ie.val = starCfg ie := by
     intro ie
     have := congrFun hζ.2 ie
     simpa [vertexStarLabel] using this
-  rw [prod_split_off_vertex v (fun w => A.component w (fun ie => ζ ie.1) (σ w))]
+  rw [prod_split_off_vertex v (fun w => A.component w (fun ie => ζ ie.val) (σ w))]
   -- The `v`-factor reads the star label; the complement product is the summand.
-  have hvfac : A.component v (fun ie => ζ ie.1) (σ v) = A.component v starCfg (σ v) := by
+  have hvfac : A.component v (fun ie => ζ ie.val) (σ v) = A.component v starCfg (σ v) := by
     congr 1
     funext ie
     exact hstar ie
@@ -301,7 +292,7 @@ theorem exists_stateCoeff_ne_zero (A : Tensor G d) (hA : A.IsInjective) :
     -- The `v`-star configuration type is nonempty by positive bond dimensions.
     have hNeStar : Nonempty (LocalVirtualConfig A v) := by
       refine ⟨fun ie => ?_⟩
-      have := hpos ie.1
+      have := hpos ie.val
       exact ⟨0, this⟩
     obtain ⟨starCfg₀⟩ := hNeStar
     have hne : vertexComplementTensorFamily (G := G) A v starCfg₀ ≠ 0 :=
@@ -328,9 +319,9 @@ theorem exists_stateCoeff_ne_zero (A : Tensor G d) (hA : A.IsInjective) :
       have hσv : (assembleσ (V := V) (d := d) v σ₁ τ₀) v = σ₁ :=
         assembleσ_self v σ₁ τ₀
       have hσc : (fun w : {w : V // w ≠ v} =>
-          (assembleσ (V := V) (d := d) v σ₁ τ₀) w.1) = τ₀ := by
+          (assembleσ (V := V) (d := d) v σ₁ τ₀) w.val) = τ₀ := by
         funext w
-        exact assembleσ_of_ne v σ₁ τ₀ w.2
+        exact assembleσ_of_ne v σ₁ τ₀ w.property
       rw [hσv, hσc] at hsc
       -- Convert the scalar products to `•` and commute the factors.
       have hrw : (∑ starCfg : LocalVirtualConfig A v,
@@ -354,7 +345,7 @@ theorem exists_stateCoeff_ne_zero (A : Tensor G d) (hA : A.IsInjective) :
     rw [stateCoeff]
     -- Each summand is the empty product `1`; there is at least one virtual config.
     have hone : ∀ η : VirtualConfig A,
-        (∏ w : V, A.component w (fun ie => η ie.1) ((fun w => (hV.false w).elim) w)) = 1 := by
+        (∏ w : V, A.component w (fun ie => η ie.val) ((fun w => (hV.false w).elim) w)) = 1 := by
       intro η
       rw [Finset.prod_of_isEmpty]
     -- With no vertices there are no edges, so the virtual configuration type has
@@ -376,8 +367,8 @@ contraction, factors out `∏_v c_v`, and cancels using gauge-state invariance
 
 The nonvanishing coefficient is the source's standing assumption that the state is not the zero
 vector. The injective form below and the region-injective form of
-`TNLean/PEPS/RegionBlock/BlockRangeCoincidence.lean` differ only in how they supply it, and
-share this argument.
+`TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/BlockRangeCoincidence.lean` differ only in
+how they supply it, and share this argument.
 
 Source: arXiv:1804.04964, Section 3, the passage after `eq:inj_equal_edge`. -/
 theorem prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero (A B : Tensor G d)
@@ -386,9 +377,9 @@ theorem prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero (A B : Tensor G
     (Z : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ)
     (hbd : A.bondDim = B.bondDim)
     (c : V → ℂ)
-    (hPV : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
+    (hPV : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
       A.component v η σ =
-        c v * gaugeVertex B Z v (fun ie => Fin.cast (congr_fun hbd ie.1) (η ie)) σ) :
+        c v * gaugeVertex B Z v (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie)) σ) :
     (∏ v, c v) = 1 := by
   classical
   have hkey : ∀ σ : V → Fin d,
@@ -397,22 +388,22 @@ theorem prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero (A B : Tensor G
     have hAcoeff : stateCoeff A σ
         = ∑ η : VirtualConfig A,
             (∏ v, c v) * ∏ v, gaugeVertex B Z v
-              (fun ie => Fin.cast (congr_fun hbd ie.1) (η ie.1)) (σ v) := by
+              (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie.val)) (σ v) := by
       unfold stateCoeff
       refine Finset.sum_congr rfl (fun η _ => ?_)
       rw [← Finset.prod_mul_distrib]
       refine Finset.prod_congr rfl (fun v _ => ?_)
-      exact hPV v (fun ie => η ie.1) (σ v)
+      exact hPV v (fun ie => η ie.val) (σ v)
     rw [hAcoeff, ← Finset.mul_sum]
     have hsum : (∑ η : VirtualConfig A, ∏ v, gaugeVertex B Z v
-            (fun ie => Fin.cast (congr_fun hbd ie.1) (η ie.1)) (σ v))
+            (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie.val)) (σ v))
         = stateCoeff (applyGauge B Z) σ := by
       unfold stateCoeff
       refine Fintype.sum_equiv
         (Equiv.piCongrRight (fun e => finCongr (congr_fun hbd e)))
         (fun η : VirtualConfig A => ∏ v, gaugeVertex B Z v
-            (fun ie => Fin.cast (congr_fun hbd ie.1) (η ie.1)) (σ v))
-        (fun ηB => ∏ v, (applyGauge B Z).component v (fun ie => ηB ie.1) (σ v))
+            (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie.val)) (σ v))
+        (fun ηB => ∏ v, (applyGauge B Z).component v (fun ie => ηB ie.val) (σ v))
         (fun η => ?_)
       refine Finset.prod_congr rfl (fun v _ => ?_)
       rfl
@@ -441,9 +432,9 @@ theorem prod_perVertexScalar_eq_one (A B : Tensor G d)
     (Z : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ)
     (hbd : A.bondDim = B.bondDim)
     (c : V → ℂ)
-    (hPV : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
+    (hPV : ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
       A.component v η σ =
-        c v * gaugeVertex B Z v (fun ie => Fin.cast (congr_fun hbd ie.1) (η ie)) σ) :
+        c v * gaugeVertex B Z v (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie)) σ) :
     (∏ v, c v) = 1 :=
   prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero A B
     (exists_stateCoeff_ne_zero A ⟨hA, hpos⟩) hAB Z hbd c hPV
@@ -475,8 +466,8 @@ injective PEPS are implicitly connected (`Papers/1804.04964/paper_normal.tex:120
 which is valid only on a single component. Documented in
 `docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex`.
 
-**Proof status:** Complete and axiom-clean. The edge-blocked route is recorded
-in `docs/paper-gaps/peps_injective_ft_section3_route.tex`. Under connectivity the
+The edge-blocked route is recorded in
+`docs/paper-gaps/peps_injective_ft_section3_route.tex`. Under connectivity the
 per-vertex scalars satisfy `∏_v λ_v = 1`, and a spanning-tree construction
 produces the absorbing edge scalars. -/
 theorem gaugeConsistency (A B : Tensor G d)
@@ -486,8 +477,8 @@ theorem gaugeConsistency (A B : Tensor G d)
     (hpos : ∀ e : Edge G, 0 < A.bondDim e)
     (hconn : G.Connected) :
     ∃ (X : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ),
-       ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
-         B.component v (fun ie => Fin.cast (congr_fun hDim ie.1) (η ie)) σ =
+       ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
+         B.component v (fun ie => Fin.cast (congr_fun hDim ie.val) (η ie)) σ =
            gaugeVertex A X v η σ := by
   classical
   -- Edge gauges `Z` and the post-absorption insertion identity.
@@ -499,10 +490,10 @@ theorem gaugeConsistency (A B : Tensor G d)
       fun v => nonempty_incidentEdge_of_connected hconn v
     -- A nonzero per-vertex scalar `c_v` with `A_v = c_v · gaugeVertex B Z v`.
     have hpvs : ∀ v : V, ∃ c : ℂ, c ≠ 0 ∧
-        ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
+        ∀ (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
           A.component v η σ =
             c * gaugeVertex B Z v
-              (fun ie => Fin.cast (congr_fun hbd ie.1) (η ie)) σ := by
+              (fun ie => Fin.cast (congr_fun hbd ie.val) (η ie)) σ := by
       intro v
       have := hne v
       exact perVertexScalar A B hA hB hpos Z hPA v
@@ -555,7 +546,7 @@ theorem gaugeConsistency (A B : Tensor G d)
     -- At the single vertex the state coefficient is the component, so `SameState`
     -- gives `B_v(cast η) = A_v(η)`.
     have hsingle : ∀ (C : Tensor G d)
-        (ζ : (ie : IncidentEdge G v) → Fin (C.bondDim ie.1)) (τ : Fin d),
+        (ζ : (ie : IncidentEdge G v) → Fin (C.bondDim ie.val)) (τ : Fin d),
         stateCoeff C (fun _ => τ) = C.component v ζ τ := by
       intro C ζ τ
       unfold stateCoeff
@@ -568,7 +559,7 @@ theorem gaugeConsistency (A B : Tensor G d)
       · intro b _ hb; exact absurd (Subsingleton.elim b _) hb
       · intro h; exact absurd (Finset.mem_univ _) h
     have hAv := hsingle A η σ
-    have hBv := hsingle B (fun ie => Fin.cast (congr_fun hDim ie.1) (η ie)) σ
+    have hBv := hsingle B (fun ie => Fin.cast (congr_fun hDim ie.val) (η ie)) σ
     rw [← hAv, ← hBv, hAB (fun _ => σ)]
 
 /-! ### Main theorem -/
@@ -580,15 +571,10 @@ If the bond spaces of the injective PEPS tensors `A` and `B` are already
 identified, equality of their states implies the gauge formula
 `B_v = gaugeVertex A X v` for one invertible matrix `X_e` on each edge.
 
-**Connectivity hypothesis (faithfulness fix).** The connectivity hypothesis
-`G.Connected` is threaded into `gaugeConsistency`, where it is needed: the
+**Connectivity hypothesis (faithfulness fix).** The source does not state the
+hypothesis `G.Connected`. It is used through `gaugeConsistency`, and the
 conclusion is false on a disconnected graph. See
 `TNLean.PEPS.GaugeConsistencyConnectivityCounterexample` and
-`docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex`.
-
-**Proof status:** Complete and axiom-clean; proved from the global-gauge
-statement `gaugeConsistency`. The added connectivity hypothesis relative to the
-source statement is the documented faithfulness fix recorded in
 `docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex`. -/
 theorem fundamentalTheorem_PEPS_of_bondDim (A B : Tensor G d)
     (hA : A.IsInjective) (hB : B.IsInjective)
@@ -598,21 +584,6 @@ theorem fundamentalTheorem_PEPS_of_bondDim (A B : Tensor G d)
   rcases gaugeConsistency A B hA.isVertexInjective hB.isVertexInjective hAB hDim
     hA.bondDim_pos hconn with ⟨X, hX⟩
   exact ⟨hDim, X, hX⟩
-
-/-- A matrix-algebra equivalence between full matrix algebras on `Fin m` and
-`Fin n` forces `m = n`, since each algebra has linear dimension equal to the
-square of its index size.
-
-Source: standard dimension count; used to discharge the bond-dimension equality
-hypothesis of `fundamentalTheorem_PEPS_of_bondDim`. -/
-theorem bondDim_eq_of_matrixAlgEquiv {m n : ℕ}
-    (Φ : Matrix (Fin m) (Fin m) ℂ ≃ₐ[ℂ] Matrix (Fin n) (Fin n) ℂ) : m = n := by
-  have hfr : Module.finrank ℂ (Matrix (Fin m) (Fin m) ℂ) =
-      Module.finrank ℂ (Matrix (Fin n) (Fin n) ℂ) :=
-    LinearEquiv.finrank_eq Φ.toLinearEquiv
-  rw [Module.finrank_matrix, Module.finrank_matrix] at hfr
-  simp only [Fintype.card_fin, Module.finrank_self, mul_one] at hfr
-  exact Nat.mul_self_inj.mp hfr
 
 /-- Injective PEPS tensors with the same state have the same bond dimension on
 every edge.
@@ -630,7 +601,7 @@ theorem bondDim_eq_of_isInjective_sameState (A B : Tensor G d)
     (hA : A.IsInjective) (hB : B.IsInjective) (hAB : SameState A B) :
     A.bondDim = B.bondDim := by
   funext e
-  exact bondDim_eq_of_matrixAlgEquiv
+  exact Matrix.matrixAlgEquiv_fin_eq
     (edgeTransferAlgEquiv A B e
       (hA.isVertexInjective.edgeBlockedThreeSiteInjective hA.bondDim_pos e)
       (hB.isVertexInjective.edgeBlockedThreeSiteInjective hB.bondDim_pos e)
@@ -656,10 +627,8 @@ The source's injective PEPS are implicitly connected
 valid only on a single component. Documented in
 `docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex`.
 
-**Proof status:** Complete and axiom-clean. The conclusion is the source
-gauge-equivalence conclusion. The bond-dimension equality is discharged edgewise
-from the edge-blocked insertion algebra equivalence, and the edge-centred gauge
-obligation is supplied by gauge consistency. -/
+The bond dimensions agree edge by edge by the equivalence of the insertion algebras, and the
+gauges come from gauge consistency. -/
 theorem fundamentalTheorem_PEPS (A B : Tensor G d)
     (hA : A.IsInjective) (hB : B.IsInjective)
     (hAB : SameState A B) (hconn : G.Connected) :

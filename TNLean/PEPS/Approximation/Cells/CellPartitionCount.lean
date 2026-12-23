@@ -27,7 +27,7 @@ The recursive coloured partition itself is not constructed here, so its tiles
 and exceptional sites are not yet related to this count of active squares.
 
 The estimates are the cell-recursion instances of the power-contracting recursion
-bounds in `TNLean.PEPS.AreaLaw.Geometry.PowerScaleDepth`.
+bounds in `QICLean.Analysis.Real.IteratedPowerDepth`.
 
 ## References
 

@@ -3,7 +3,12 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BNTBlockIntersection
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSumSelectors
+import TNLean.MPS.Tensor.Gauge.TPGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import QICLean.Channel.Irreducible.KrausGauge
+import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
 import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.CanonicalForm.TranslationInvariant
 import TNLean.MPS.CanonicalForm.BlockSeparation.Selectors
@@ -27,6 +32,9 @@ the functions of the first piece obtained by fixing the second piece lie in a su
 
 ## Main results
 
+* `MPSTensor.wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1_of_dualFixedPoint`
+  — the direct-sum lemma at length \(3(b-1)(L_0+1)\) for at least two blocks with positive
+  definite dual fixed points.
 * `MPSTensor.wordTupleSpanTop_of_le_one` — a family of at most one block spans simultaneously
   wherever its block is injective.
 * `MPSTensor.wordTupleSpanTop_of_ge_of_isNBlkInjective`,
@@ -40,8 +48,7 @@ the functions of the first piece obtained by fixing the second piece lie in a su
   \(\sum_j D_j^2\le\dim V\).
 
 The block expansion of the amplitudes and the irreducibility of the blocks are proved with the
-canonical form itself, in `TNLean.MPS.CanonicalForm.PGVWC07CanonicalForm`. This file sits next
-to the direct-sum lemma for canonical-form blocks, `BNTBlockIntersection`, which it applies.
+canonical form itself, in `TNLean.MPS.CanonicalForm.TranslationInvariant`.
 
 ## References
 
@@ -49,7 +56,9 @@ to the direct-sum lemma for canonical-form blocks, `BNTBlockIntersection`, which
   Verstraete, Wolf, Cirac, *Matrix Product State Representations*
 -/
 
-open scoped Matrix BigOperators ComplexOrder
+open MPTensor
+
+open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
 namespace MPSTensor
 
@@ -74,6 +83,78 @@ theorem wordTupleSpanTop_of_le_one [Finite α] {r : ℕ} {dim : Fin r → ℕ}
     refine (Submodule.mem_span_range_iff_exists_fun ℂ).mpr ⟨c, funext fun k => ?_⟩
     rw [Fin.fin_one_eq_zero k, ← hc, Finset.sum_apply]
     rfl
+
+omit [DecidableEq α] in
+/-- A positive dual fixed point prepares the left-canonical family needed only
+for the sharp BNT separation argument.
+
+For each source block \(A^j\), set
+\(B^j_a=(\Lambda^j)^{1/2}A^j_a(\Lambda^j)^{-1/2}\). Positivity of
+\(\Lambda^j\) makes this an invertible gauge, while the dual fixed-point
+equation makes \(B^j\) left-canonical. Irreducibility, fixed-length injectivity,
+and pairwise gauge-phase inequivalence pass to the prepared family. Its
+fixed-length injectivity and left-canonical normalization imply normality, hence
+self-overlap normalization. The sharp tuple span is then transported back to the
+source representatives.
+
+Source: PGVWC07, arXiv:quant-ph/0608197, direct-sum proof lines 1346--1421.
+The positive dual datum used for the prepared gauge is supplied by the canonical
+normalization theorem at lines 742--763. These line numbers refer to
+`Papers/quant-ph_0608197/MPSarchive.tex` in this repository. -/
+theorem wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1_of_dualFixedPoint
+    {r : ℕ} {dim : Fin r → ℕ} [∀ k, NeZero (dim k)]
+    (A : (k : Fin r) → MPTensor α (Fin (dim k)))
+    (hr : 2 ≤ r)
+    (hIrr : ∀ k, Kraus.IsIrreducibleFamily (A k))
+    (hBlocks : BlocksNotGaugePhaseEquiv A)
+    (Λ : (j : Fin r) → Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
+    (hΛ : ∀ j, (Λ j).PosDef)
+    (hDualFixed : ∀ j,
+      Kraus.mapLM (ι := α) (n := Fin (dim j)) (fun a => (A j a)ᴴ) (Λ j) = Λ j)
+    {L₀ : ℕ}
+    (hBlk0 : ∀ k : Fin r, Kraus.IsNBlkInjective (A k) L₀)
+    (hL₀ : 0 < L₀) :
+    WordTupleSpanTop A
+      ((r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1)))) := by
+  classical
+  let prepared : (j : Fin r) → MPTensor α (Fin (dim j)) :=
+    fun j => Kraus.tpGauge (A j) (Λ j)
+  have hGauge : ∀ j, GaugeEquiv (A j) (prepared j) := by
+    intro j
+    exact gaugeEquiv_tpGauge (A j) (Λ j) (hΛ j)
+  have hPreparedIrr : ∀ k, Kraus.IsIrreducibleFamily (prepared k) :=
+    fun j =>
+      Kraus.isIrreducibleFamily_tpGauge_of_isIrreducibleMap
+        (A j) (Λ j) (hΛ j)
+        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily (A j) (hIrr j))
+  have hPreparedLeft : ∀ k, ∑ i : α, (prepared k i)ᴴ * (prepared k i) = 1 :=
+    fun j =>
+      Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint
+        (A j) (Λ j) (hΛ j) (hDualFixed j)
+  have hPreparedBlk0 : ∀ k, Kraus.IsNBlkInjective (prepared k) L₀ :=
+    fun k => isNBlkInjective_of_gaugeEquiv (hBlk0 k) (hGauge k)
+  have hPreparedNormal : ∀ j, Kraus.IsNormal (prepared j) :=
+    fun j => ⟨L₀, hL₀, hPreparedBlk0 j⟩
+  have hPreparedNormalTensor : ∀ j, IsNormalTensor (prepared j) :=
+    fun j => isNormalTensor_of_isNormal_leftCanonical
+      (prepared j) (hPreparedNormal j) (hPreparedLeft j)
+  have hPreparedOverlap : ∀ k,
+      Filter.Tendsto (fun N => mpvOverlap (prepared k) (prepared k) N)
+        Filter.atTop (nhds (1 : ℂ)) :=
+    fun j =>
+      (hPreparedNormalTensor j).selfOverlap_tendsto_one
+  have hPreparedDistinct : BlocksNotGaugePhaseEquiv prepared := by
+    intro j k hjk hdim hGPE
+    apply hBlocks j k hjk hdim
+    exact gaugePhaseEquiv_of_gaugeEquiv_left_right_cast hdim
+      (hGauge j) (by simpa [prepared] using hGPE) (hGauge k)
+  have hPreparedSpan :=
+    wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1
+      prepared hPreparedIrr hPreparedLeft hPreparedOverlap hPreparedDistinct
+      hPreparedBlk0
+      (fun k => Kraus.isNBlkInjective_of_le hL₀ (hPreparedBlk0 k) (Nat.le_succ L₀))
+      (fun k => Kraus.isNBlkInjective_of_le hL₀ (hPreparedBlk0 k) (by omega)) hL₀ hr
+  exact wordTupleSpanTop_of_family_gaugeEquiv_symm hPreparedSpan hGauge
 
 omit [DecidableEq α] in
 /-- Source: arXiv:quant-ph/0608197, direct-sum lemma (lines 1346–1349) together with
@@ -109,8 +190,9 @@ theorem wordTupleSpanTop_of_ge_of_isNBlkInjective {r : ℕ} {dim : Fin r → ℕ
   · exact wordTupleSpanTop_of_ge_of_unital _
       (wordTupleSpanTop_of_le_one _ hr hC1) hUnital (le_of_max_le_left hn)
   · choose Λ hΛ hΛfix using hDual
-    refine wordTupleSpanTop_of_ge_of_bnt_directSum_unital_c1_pgvwc07_of_dualFixedPoint
-      A hr hIrr hDistinct Λ hΛ hΛfix hC1 hL₀ hUnital ?_
+    refine wordTupleSpanTop_of_ge_of_unital A
+      (wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1_of_dualFixedPoint
+        A hr hIrr hDistinct Λ hΛ hΛfix hC1 hL₀) hUnital ?_
     calc (r - 1) * ((L₀ + 1) + ((L₀ + 1) + (L₀ + 1)))
         = 3 * (r - 1) * (L₀ + 1) := by ring
       _ ≤ n := le_of_max_le_right hn

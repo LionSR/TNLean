@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
-import TNLean.MPS.Operator.Boundary.PreBialgebraDualWordSpan
+import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWordSpan
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockSliceAdjoint
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointBlockSum
 

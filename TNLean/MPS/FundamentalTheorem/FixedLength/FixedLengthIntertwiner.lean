@@ -33,7 +33,7 @@ of sites between \(L_0\) and \(N-L_0\). The chain-combination result and the
 Kronecker intertwiner result stated before the proof then produce a nonzero
 matrix \(R\) and a scalar \(x\neq0\) with \(RC_i=x^{-1}B_iR\).
 
-The open-boundary canonical form is not yet formalized. The formal route
+The formal route does not pass through the open-boundary canonical form and
 obtains the same intertwiner chain directly: the cut vectors of the proof of
 the proposition on condition C1 (lines 911-950) are linearly independent by
 condition C1, and two linearly independent bipartite decompositions of the

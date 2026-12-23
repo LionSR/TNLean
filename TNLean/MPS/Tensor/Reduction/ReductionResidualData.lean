@@ -119,8 +119,8 @@ noncomputable def reductionInitialWindowRangeSum (B : MPTensor α (Fin D_B))
     (W : Matrix (Fin D_B) (Fin D_A) ℂ) (w : List α) :
     Matrix (Fin D_B) (Fin D_B) ℂ :=
   ∑ k : Fin w.length,
-    W * Kraus.evalWord A (w.take (k.1 + 1)) * V *
-      Kraus.evalWord (reductionResidual B A V W) (w.drop (k.1 + 1))
+    W * Kraus.evalWord A (w.take (k.val + 1)) * V *
+      Kraus.evalWord (reductionResidual B A V W) (w.drop (k.val + 1))
 
 /-- The explicit corrected strict-window sum.  Its indices are a start
 `r : Fin w.length` and a positive central length `k + 1` within `w.drop r`.
@@ -135,11 +135,11 @@ noncomputable def reductionStrictWindowRangeSum (B : MPTensor α (Fin D_B))
     (A : MPTensor α (Fin D_A)) (V : Matrix (Fin D_A) (Fin D_B) ℂ)
     (W : Matrix (Fin D_B) (Fin D_A) ℂ) (w : List α) :
     Matrix (Fin D_B) (Fin D_B) ℂ :=
-  ∑ r : Fin w.length, ∑ k : Fin (w.drop r.1).length,
-    Kraus.evalWord (reductionResidual B A V W) (w.take r.1) * W *
-      Kraus.evalWord A ((w.drop r.1).take (k.1 + 1)) * V *
+  ∑ r : Fin w.length, ∑ k : Fin (w.drop r.val).length,
+    Kraus.evalWord (reductionResidual B A V W) (w.take r.val) * W *
+      Kraus.evalWord A ((w.drop r.val).take (k.val + 1)) * V *
         Kraus.evalWord (reductionResidual B A V W)
-          ((w.drop r.1).drop (k.1 + 1))
+          ((w.drop r.val).drop (k.val + 1))
 
 /-- The all-cut left-contracted sum
 $\sum_{s=0}^{|w|} A^{w_{<s}}V N^{w_{\geq s}}$.

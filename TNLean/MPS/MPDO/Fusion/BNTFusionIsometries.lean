@@ -26,7 +26,7 @@ entries, and per-pair isometries conjugating the product tensor onto the
 weighted direct sum, site by site. Statement (iii) additionally asserts the
 idempotent identity for the trace scalars of the vertical decomposition; that
 condition is recorded separately by the idempotent coefficient predicate of
-`TNLean.MPS.MPDO.BNTCoefficients`.
+`TNLean.MPS.MPDO.Coefficients.BNTCoefficients`.
 
 The fusion identity and $U_{\alpha,\beta}^\dagger U_{\alpha,\beta}=1$ also give the two
 chi-weighted zipper equations
@@ -67,7 +67,7 @@ $U_{\alpha,\beta}^\dagger U_{\alpha,\beta}=1$ excludes a common zero corner of
 the product tensor. The unrestricted source statement instead requires a
 coisometry onto the active sectors and exact reconstruction. This distinction
 is documented in
-`docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`. The source-facing
+`docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex`. The
 Appendix C.4 construction is tracked there and in
 `docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`.
 

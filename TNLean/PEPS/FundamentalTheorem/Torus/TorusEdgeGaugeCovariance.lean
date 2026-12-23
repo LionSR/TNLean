@@ -3,7 +3,10 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusRectangleReferenceData
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
+import TNLean.PEPS.Injectivity.Region.NormalEdgeBlockingData
+import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
 import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportInsertion
@@ -23,9 +26,8 @@ conjugations realize it.  The reindexing algebra equivalence turns a transported
 `glReindex h Z` into conjugation by the reindexed matrix.
 
 These two facts turn the geometric translation covariance of the coefficient identity
-(`regionInsertedCoeff_translate_coeffIdentity`) into the conjugation form consumed by the
-witness transport of the translation-covariant absorbed family; the route is recorded in
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`.
+(`regionInsertedCoeff_translate_coeffIdentity`) into the conjugation form used by the
+witness transport of the translation-covariant absorbed family.
 
 It also contains the following results.
 
@@ -48,7 +50,7 @@ identities, one realized by the per-edge gauge and one by a reference gauge
 
 The witness is the per-edge interface of the torus assembly: the witness transport produces it
 at every translate of a reference edge (`edgeCoeffIdentityWitness_translate`), and its
-conjugation-form identity is converted to the bare-edge absorbed equality consumed by the
+conjugation-form identity is converted to the bare-edge absorbed equality used by the
 translation-covariant absorbed family (`edgeAbsorbed_of_edgeCoeffIdentityWitness`).
 
 ### References
@@ -96,38 +98,38 @@ theorem gaugeConj_eq_of_coeffIdentities (A B : Tensor G d) (R : Finset V)
     (hRB : RegionBlockedTensorInjective (G := G) B R)
     (hCB : RegionBlockedTensorInjective (G := G) B (Finset.univ \ R))
     (hposB : ∀ e : Edge G, 0 < B.bondDim e)
-    {hE₁ hE₂ : A.bondDim f.1 = B.bondDim f.1}
-    (Z₁ Z₂ : GL (Fin (B.bondDim f.1)) ℂ)
-    (h₁ : ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    {hE₁ hE₂ : A.bondDim f.val = B.bondDim f.val}
+    (Z₁ Z₂ : GL (Fin (B.bondDim f.val)) ℂ)
+    (h₁ : ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f M σ τ =
         regionInsertedCoeff (G := G) B R f
-          ((Z₁ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+          ((Z₁ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
               Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE₁) M *
-            (↑Z₁⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ)
-    (h₂ : ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+            (↑Z₁⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ)
+    (h₂ : ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f M σ τ =
         regionInsertedCoeff (G := G) B R f
-          ((Z₂ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+          ((Z₂ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
               Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE₂) M *
-            (↑Z₂⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
-    (Z₁ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+            (↑Z₂⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
+    (Z₁ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
         Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE₁) M *
-      (↑Z₁⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) =
-    (Z₂ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+      (↑Z₁⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) =
+    (Z₂ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
         Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE₂) M *
-      (↑Z₂⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) :=
+      (↑Z₂⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) :=
   regionInsertedCoeff_transferMap_unique A B R f hRB hCB hposB
-    (fun N => (Z₁ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+    (fun N => (Z₁ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
         Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE₁) N *
-      (↑Z₁⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ))
-    (fun N => (Z₂ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+      (↑Z₁⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ))
+    (fun N => (Z₂ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
         Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE₂) N *
-      (↑Z₂⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ))
+      (↑Z₂⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ))
     h₁ h₂ M
 
 /-! ### Arbitrary target matrices from coefficient identities -/
@@ -150,29 +152,29 @@ theorem gaugeConj_eq_of_coeffIdentities_target
     (hRB : RegionBlockedTensorInjective (G := G) B R)
     (hCB : RegionBlockedTensorInjective (G := G) B (Finset.univ \ R))
     (hposB : ∀ g : Edge G, 0 < B.bondDim g)
-    {hE₁ hE₂ : A.bondDim f.1 = B.bondDim f.1}
-    (Z₁ Z₂ : GL (Fin (B.bondDim f.1)) ℂ)
-    (h₁ : ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    {hE₁ hE₂ : A.bondDim f.val = B.bondDim f.val}
+    (Z₁ Z₂ : GL (Fin (B.bondDim f.val)) ℂ)
+    (h₁ : ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f M σ τ =
         regionInsertedCoeff (G := G) B R f
-          ((Z₁ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+          ((Z₁ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
               Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE₁) M *
-            (↑Z₁⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ)
-    (h₂ : ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+            (↑Z₁⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ)
+    (h₂ : ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f M σ τ =
         regionInsertedCoeff (G := G) B R f
-          ((Z₂ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+          ((Z₂ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
               Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE₂) M *
-            (↑Z₂⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ)
-    (N : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) :
-    (Z₁ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) * N *
-        (↑Z₁⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) =
-      (Z₂ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) * N *
-        (↑Z₂⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) := by
+            (↑Z₂⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ)
+    (N : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) :
+    (Z₁ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) * N *
+        (↑Z₁⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) =
+      (Z₂ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) * N *
+        (↑Z₂⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) := by
   -- Every target matrix `N` is a reindexed `M` (the reindexing is an algebra equivalence).
   obtain ⟨M, rfl⟩ := (Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE₁)).surjective N
   have hmain := gaugeConj_eq_of_coeffIdentities A B R f hRB hCB hposB
@@ -278,30 +280,30 @@ variable [DecidableRel G.Adj] [DecidableRel G'.Adj] {d : ℕ}
 private theorem regionInsertedCoeff_transport_pullback_conj
     {A B : Tensor G d} (φ : G ≃g G') (R : Finset V)
     (f : {e : Edge G // ManyBody.IsRegionBoundaryEdge R e})
-    (hE : A.bondDim f.1 = B.bondDim f.1)
-    (hE' : (A.transport φ).bondDim (boundaryEdgeMap φ R f).1 =
-      (B.transport φ).bondDim (boundaryEdgeMap φ R f).1)
-    (Z : GL (Fin ((B.transport φ).bondDim (boundaryEdgeMap φ R f).1)) ℂ)
-    (hid : ∀ (M : Matrix (Fin ((A.transport φ).bondDim (boundaryEdgeMap φ R f).1))
-        (Fin ((A.transport φ).bondDim (boundaryEdgeMap φ R f).1)) ℂ)
+    (hE : A.bondDim f.val = B.bondDim f.val)
+    (hE' : (A.transport φ).bondDim (boundaryEdgeMap φ R f).val =
+      (B.transport φ).bondDim (boundaryEdgeMap φ R f).val)
+    (Z : GL (Fin ((B.transport φ).bondDim (boundaryEdgeMap φ R f).val)) ℂ)
+    (hid : ∀ (M : Matrix (Fin ((A.transport φ).bondDim (boundaryEdgeMap φ R f).val))
+        (Fin ((A.transport φ).bondDim (boundaryEdgeMap φ R f).val)) ℂ)
       (σ : RegionPhysicalConfig (V := W) (d := d) (Region.map φ R))
       (τ : RegionPhysicalConfig (V := W) (d := d) (Finset.univ \ Region.map φ R)),
       regionInsertedCoeff (A.transport φ) (Region.map φ R) (boundaryEdgeMap φ R f) M σ τ =
         regionInsertedCoeff (B.transport φ) (Region.map φ R) (boundaryEdgeMap φ R f)
-          ((Z : Matrix (Fin ((B.transport φ).bondDim (boundaryEdgeMap φ R f).1))
-            (Fin ((B.transport φ).bondDim (boundaryEdgeMap φ R f).1)) ℂ) *
+          ((Z : Matrix (Fin ((B.transport φ).bondDim (boundaryEdgeMap φ R f).val))
+            (Fin ((B.transport φ).bondDim (boundaryEdgeMap φ R f).val)) ℂ) *
             Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE') M *
-            (↑Z⁻¹ : Matrix (Fin ((B.transport φ).bondDim (boundaryEdgeMap φ R f).1))
-              (Fin ((B.transport φ).bondDim (boundaryEdgeMap φ R f).1)) ℂ)) σ τ)
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+            (↑Z⁻¹ : Matrix (Fin ((B.transport φ).bondDim (boundaryEdgeMap φ R f).val))
+              (Fin ((B.transport φ).bondDim (boundaryEdgeMap φ R f).val)) ℂ)) σ τ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff A R f M σ τ = regionInsertedCoeff B R f
       ((↑(glReindex (transport_bondDim_boundaryEdgeMap B φ R f) Z) :
-        Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
+        Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
         Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) M *
         (↑(glReindex (transport_bondDim_boundaryEdgeMap B φ R f) Z)⁻¹ :
-          Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ := by
+          Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ := by
   have h := hid (Matrix.reindexAlgEquiv ℂ ℂ
       (finCongr (transport_bondDim_boundaryEdgeMap A φ R f).symm) M)
     (regionPhysicalConfigMap φ R σ)
@@ -330,18 +332,18 @@ private noncomputable def edgeCoeffIdentityWitness_transport_pullback
     (φ : torusGraph width height ≃g torusGraph width' height')
     (R : Finset (TorusVertex width height))
     (f : {e : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge R e})
-    (hE : A.bondDim f.1 = B.bondDim f.1)
-    (hE' : (A.transport φ).bondDim (boundaryEdgeMap φ R f).1 =
-      (B.transport φ).bondDim (boundaryEdgeMap φ R f).1)
-    (Z Zref : GL (Fin ((B.transport φ).bondDim (boundaryEdgeMap φ R f).1)) ℂ)
+    (hE : A.bondDim f.val = B.bondDim f.val)
+    (hE' : (A.transport φ).bondDim (boundaryEdgeMap φ R f).val =
+      (B.transport φ).bondDim (boundaryEdgeMap φ R f).val)
+    (Z Zref : GL (Fin ((B.transport φ).bondDim (boundaryEdgeMap φ R f).val)) ℂ)
     (w : EdgeCoeffIdentityWitness (A.transport φ) (B.transport φ)
-      (boundaryEdgeMap φ R f).1 Z Zref hE')
+      (boundaryEdgeMap φ R f).val Z Zref hE')
     (hR : w.region = Region.map φ R) :
-    EdgeCoeffIdentityWitness A B f.1
+    EdgeCoeffIdentityWitness A B f.val
       (glReindex (transport_bondDim_boundaryEdgeMap B φ R f) Z)
       (glReindex (transport_bondDim_boundaryEdgeMap B φ R f) Zref) hE where
   region := R
-  isBoundary := f.2
+  isBoundary := f.property
   hRB := by
     apply (regionBlockedTensorInjective_transport B φ R).mp
     rw [← hR]
@@ -382,11 +384,11 @@ theorem exists_edgeCoeffIdentityWitness_of_transport
         (B.transport φ).bondDim (ManyBody.Edge.map φ e))
     (Z : GL (Fin ((B.transport φ).bondDim (ManyBody.Edge.map φ e))) ℂ)
     (w : EdgeCoeffIdentityWitness (A.transport φ) (B.transport φ) (ManyBody.Edge.map φ e) Z Z hE')
-    (hfirst : φ e.1.1 = (ManyBody.Edge.map φ e).1.1)
-    (hmem : (ManyBody.Edge.map φ e).1.1 ∈ w.region) :
+    (hfirst : φ e.val.1 = (ManyBody.Edge.map φ e).val.1)
+    (hmem : (ManyBody.Edge.map φ e).val.1 ∈ w.region) :
     ∃ (hE : A.bondDim e = B.bondDim e) (Z₀ : GL (Fin (B.bondDim e)) ℂ)
       (w₀ : EdgeCoeffIdentityWitness A B e Z₀ Z₀ hE),
-      e.1.1 ∈ w₀.region ∧ w₀.region = Region.map φ.symm w.region := by
+      e.val.1 ∈ w₀.region ∧ w₀.region = Region.map φ.symm w.region := by
   classical
   let R := Region.map φ.symm w.region
   have hR : Region.map φ R = w.region := by
@@ -404,9 +406,9 @@ theorem exists_edgeCoeffIdentityWitness_of_transport
     simpa only [Tensor.transport_bondDim, ManyBody.Edge.map_symm_map] using hE'
   let w₀ := edgeCoeffIdentityWitness_transport_pullback φ R f hE hE' Z Z w hR.symm
   refine ⟨hE, glReindex (transport_bondDim_boundaryEdgeMap B φ R f) Z, w₀, ?_, rfl⟩
-  change e.1.1 ∈ Region.map φ.symm w.region
+  change e.val.1 ∈ Region.map φ.symm w.region
   rw [mem_Region_map]
-  change φ e.1.1 ∈ w.region
+  change φ e.val.1 ∈ w.region
   rw [hfirst]
   exact hmem
 end TNLean.PEPS

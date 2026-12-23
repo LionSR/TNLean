@@ -533,9 +533,8 @@ $\lvert\beta_j\beta_{j'}\rvert\leq B$, the normalized numerator error is bounded
 $\sum_{j,j'}\lvert w_{jj'}-\delta_{jj'}\rvert$, without a uniform lower bound on $B$.
 The relative target-norm error is $O(e^{-\gamma Mq/\xi})$, which is
 $O(e^{-2\gamma q/\xi})$ for $M\geq2$.
-This argument and its linear-in-$y$ consequence are formalized as
-\leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le} and
-\leanid{MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq_of_two_le} in
+This argument is formalized as
+\leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le} in
 \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedSecondOrderBlockError}.
 The absolute-trace estimate for the relative-row overlaps is only quadratic for $M\geq2$;
 the $M=1$ case is proved by the separate quadratic projection estimate below and combined with

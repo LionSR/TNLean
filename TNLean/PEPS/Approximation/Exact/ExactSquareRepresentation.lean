@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.PEPS.Approximation.Exact.ExactTreeRepresentation
-import TNLean.PEPS.Approximation.Exact.SquareLatticeConnectivity
+import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import TNLean.PEPS.Tensor.SquareLattice.Basic
@@ -63,7 +63,7 @@ theorem exists_exact_square_tree_tensor {q L : ℕ} (hq : 0 < q) (hL : 2 ≤ L)
     ∃ (T : SimpleGraph (SquareLatticeVertex L L))
       (A : Tensor (squareLatticeGraph L L) q),
       T ≤ squareLatticeGraph L L ∧ T.IsTree ∧
-      (∀ e, A.bondDim e = if T.Adj e.1.1 e.1.2 then q ^ (L * L) else 1) ∧
+      (∀ e, A.bondDim e = if T.Adj e.val.1 e.val.2 then q ^ (L * L) else 1) ∧
       (∀ e, 0 < A.bondDim e) ∧ (∀ e, A.bondDim e ≤ q ^ (L * L)) ∧
       stateCoeff A = ψ := by
   classical

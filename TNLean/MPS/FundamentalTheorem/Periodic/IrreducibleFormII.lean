@@ -3,8 +3,6 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-import TNLean.MPS.FundamentalTheorem.Periodic.EqualCaseCanonical
 import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import QICLean.Channel.Irreducible.CollatzWielandt
@@ -34,15 +32,9 @@ and the unitary refinements of the proportional and equal-case Fundamental Theor
   block-diagonal similarity reduction from general irreducible form to irreducible form II.
 * `MPSTensor.exists_isIrreducibleFormII_sectorDecomposition`: Proposition 2.1 in irreducible
   form II for an arbitrary tensor without prior canonical-form assumptions.
-* `MPSTensor.UnitaryScalarGaugeEquiv`: unitary similarity carrying a prescribed scalar.
-* `MPSTensor.fundamentalTheorem_periodic_proportional_leftCanonical`,
-  `MPSTensor.fundamentalTheorem_periodic_proportional_isIrreducibleFormII`, and
-  `MPSTensor.fundamentalTheorem_periodic_equalCase_isIrreducibleFormII`: unitary
-  proportional and equal-case Fundamental Theorems (Theorems 3.4 and 3.8).
 * `MPSTensor.fundamentalTheorem_periodic_proportional_arbitrary` and
   `MPSTensor.fundamentalTheorem_periodic_equalCase_arbitrary`: arbitrary-tensor forms of
-  Theorems 3.4 and 3.8 obtained by composing Proposition 2.1 with the irreducible-form-II
-  theorems.
+  Theorems 3.4 and 3.8, from Proposition 2.1 and the theorems for trace-preserving blocks.
 
 ## Reference
 
@@ -248,89 +240,33 @@ decomposition related to the original assembled tensor by a single global unitar
 
 Source: `arXiv:1708.00029`, Section 2.1, lines 322--332. -/
 theorem SectorDecomposition.exists_unitary_isIrreducibleFormII_replaceBasis
-    (P : SectorDecomposition α) (period : Fin P.basisCount → ℕ)
+    (P : SectorDecomposition α) {period : Fin P.basisCount → ℕ}
     (hPer : ∀ j, IsPeriodic (period j) (P.basis j))
     (hNonRep : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (P.basis i) (P.basis j)) :
     ∃ B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)),
       (P.replaceBasis B).IsIrreducibleFormII ∧
       (∀ j, IsPeriodic (period j) (B j)) ∧
-      (∀ j, ∃ U : Matrix.unitaryGroup (Fin (P.basisDim j)) ℂ,
-        ∀ i, B j i =
-          (U : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ)ᴴ * P.basis j i *
-            (U : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ)) ∧
-      (∃ W : Matrix.unitaryGroup (Fin P.totalDim) ℂ,
+      (∀ j, GaugeEquiv (P.basis j) (B j)) ∧
+      ∃ W : Matrix.unitaryGroup (Fin P.totalDim) ℂ,
         ∀ i, (P.replaceBasis B).toTensor i =
           (W : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) * P.toTensor i *
-            (W : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)ᴴ) ∧
-      SameMPV P.toTensor (P.replaceBasis B).toTensor := by
-  classical
-  choose U hFormII hPerB hGaugeB _ using
-    fun j => (hPer j).exists_unitary_isIrreducibleFormIIBlock
-  let B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)) :=
-    fun j i =>
-      (U j : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ)ᴴ * P.basis j i *
-        (U j : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ)
-  have hRepB : ∀ j, HetRepeatedBlocks (P.basis j) (B j) :=
-    fun j => (hGaugeB j).toHetRepeatedBlocks
-  have hNonRepB : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (B i) (B j) := by
-    intro i j hij hRep
-    exact hNonRep i j hij ((hRepB i).trans (hRep.trans (hRepB j).symm))
-  let Uflat : (s : Fin P.totalCopies) → Matrix.unitaryGroup (Fin (P.flatDim s)) ℂ :=
-    fun s => star (U (P.flatIndexEquiv.symm s).1)
-  let G : GL (Fin P.totalDim) ℂ := globalGaugeOfBlocks (fun s => unitaryGL (Uflat s))
-  have hGmem : (G : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) ∈
-      Matrix.unitaryGroup (Fin P.totalDim) ℂ :=
-    globalGaugeOfBlocks_unitaryGL_mem Uflat
-  let W : Matrix.unitaryGroup (Fin P.totalDim) ℂ :=
-    ⟨(G : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ), hGmem⟩
-  have hGinv : ((G⁻¹ : GL (Fin P.totalDim) ℂ) : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) =
-      (W : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)ᴴ := by
-    have hWG : (G : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) *
-        (W : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)ᴴ = 1 := by
-      simpa only [W, Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hGmem
-    calc
-      ((G⁻¹ : GL (Fin P.totalDim) ℂ) : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)
-          = ((G⁻¹ : GL (Fin P.totalDim) ℂ) : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) *
-              ((G : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) *
-                (W : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)ᴴ) := by
-            rw [hWG, Matrix.mul_one]
-      _ = (((G⁻¹ : GL (Fin P.totalDim) ℂ) : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) *
-              (G : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)) *
-              (W : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)ᴴ := by
-            rw [Matrix.mul_assoc]
-      _ = (W : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)ᴴ := by simp
-  have hFlatConj : ∀ (s : Fin P.totalCopies) (i : α),
-      (P.replaceBasis B).flatBasis s i =
-        (unitaryGL (Uflat s) : Matrix (Fin (P.flatDim s)) (Fin (P.flatDim s)) ℂ) *
-          P.flatBasis s i *
-          (((unitaryGL (Uflat s))⁻¹ : GL (Fin (P.flatDim s)) ℂ) :
-            Matrix (Fin (P.flatDim s)) (Fin (P.flatDim s)) ℂ) := by
-    intro s i
-    rw [unitaryGL_val, unitaryGL_inv_val]
-    let j : Fin P.basisCount := (P.flatIndexEquiv.symm s).1
-    change B j i =
-      ((star (U j) : Matrix.unitaryGroup (Fin (P.basisDim j)) ℂ) :
-          Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ) *
-        P.basis j i *
-        ((star (U j) : Matrix.unitaryGroup (Fin (P.basisDim j)) ℂ) :
-          Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ)ᴴ
-    simp only [B, Unitary.coe_star, Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_conjTranspose]
-  have hGlobalConj : ∀ i : α,
-      (P.replaceBasis B).toTensor i =
-        (W : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) * P.toTensor i *
-          (W : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)ᴴ := by
-    intro i
-    have h := toTensorFromBlocks_eq_globalGaugeOfBlocks_conj (α := α) P.flatWeight
-      P.flatBasis (P.replaceBasis B).flatBasis (fun s => unitaryGL (Uflat s)) hFlatConj i
-    change (P.replaceBasis B).toTensor i =
-      (W : Matrix _ _ ℂ) * P.toTensor i * (W : Matrix _ _ ℂ)ᴴ
-    rw [← hGinv]
-    exact h
-  have hGlobalGauge : GaugeEquiv P.toTensor (P.replaceBasis B).toTensor :=
-    ⟨G, fun i => by rw [hGinv]; exact hGlobalConj i⟩
-  exact ⟨B, ⟨hFormII, hNonRepB⟩, hPerB, fun j => ⟨U j, fun _ => rfl⟩,
-    ⟨W, hGlobalConj⟩, hGlobalGauge.sameMPV⟩
+            (W : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)ᴴ := by
+  choose U hFormII hPerB hGauge _ using fun j => (hPer j).exists_unitary_isIrreducibleFormIIBlock
+  let B (j : Fin P.basisCount) : MPTensor α (Fin (P.basisDim j)) := fun i =>
+    (U j : Matrix _ _ ℂ)ᴴ * P.basis j i * (U j : Matrix _ _ ℂ)
+  refine ⟨B, ⟨hFormII, fun i j hij h => hNonRep i j hij ((hGauge i).toHetRepeatedBlocks.trans
+    (h.trans (hGauge j).toHetRepeatedBlocks.symm))⟩, hPerB, hGauge, ?_⟩
+  obtain ⟨Y, Y', hY, -, hYu, h⟩ := MPSTensor.exists_conj_toTensorFromBlocks_of_matched
+    P.flatIndexEquiv.symm P.flatIndexEquiv.symm (Equiv.refl _) (fun x => P.weight x.1 x.2)
+    (fun x => B x.1) (fun x => P.weight x.1 x.2) (fun x => P.basis x.1)
+    (fun x => ((U x.1).val)ᴴ) (fun x => (U x.1).val)
+    (fun x => Matrix.mem_unitaryGroup_iff'.1 (U x.1).property)
+    (fun x => Matrix.mem_unitaryGroup_iff.1 (U x.1).property) fun _ _ => rfl
+  obtain rfl := hYu fun _ => (Matrix.conjTranspose_conjTranspose _).symm
+  refine ⟨⟨Y, Matrix.mem_unitaryGroup_iff.2 hY⟩, fun i => ?_⟩
+  have h := h (fun _ => 1) i
+  simp only [one_mul] at h
+  exact h
 
 /-- Every irreducible-form sector decomposition (with irreducible, spectral-radius-one,
 pairwise non-repeated basis blocks) is related by a block-diagonal similarity to an
@@ -361,32 +297,19 @@ theorem SectorDecomposition.exists_gaugeEquiv_isIrreducibleFormII_replaceBasis
           (G : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) * P.toTensor i *
             ((G⁻¹ : GL (Fin P.totalDim) ℂ) :
               Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ)) := by
-  classical
   choose period hSpec using fun j =>
     exists_isSpectrallyPeriodic_of_irreducible_of_spectralRadius_one (hIrr j) (hRad j)
-  obtain ⟨B₁, hGauge₁, hPer₁, _⟩ := P.exists_isPeriodic_replaceBasis period hSpec
-  have hNonRep₁ : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (B₁ i) (B₁ j) := by
-    intro i j hij hRep
-    exact hNonRep i j hij
-      ((hGauge₁ i).toHetRepeatedBlocks.trans (hRep.trans (hGauge₁ j).toHetRepeatedBlocks.symm))
-  obtain ⟨B₂, hFormII, -, hUnit₂, -, -⟩ :=
-    (P.replaceBasis B₁).exists_unitary_isIrreducibleFormII_replaceBasis period hPer₁ hNonRep₁
-  have hReplaceEq : (P.replaceBasis B₁).replaceBasis B₂ = P.replaceBasis B₂ := rfl
-  have hGauge₂ : ∀ j, GaugeEquiv (B₁ j) (B₂ j) := fun j => by
-    obtain ⟨U, hU⟩ := hUnit₂ j
-    let U' : Matrix.unitaryGroup (Fin (P.basisDim j)) ℂ := U
-    refine ⟨unitaryGL (star U'), fun i => ?_⟩
-    rw [unitaryGL_val, unitaryGL_inv_val]
-    have hUi : B₂ j i = (U' : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ)ᴴ * B₁ j i *
-        (U' : Matrix (Fin (P.basisDim j)) (Fin (P.basisDim j)) ℂ) := hU i
-    simp only [Unitary.coe_star, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_conjTranspose]
-    exact hUi
-  choose X hX using fun j => (hGauge₁ j).trans (hGauge₂ j)
-  refine ⟨B₂, X, hX, hReplaceEq ▸ hFormII, fun i => ?_⟩
-  exact toTensorFromBlocks_eq_globalGaugeOfBlocks_conj (α := α) P.flatWeight
-    P.flatBasis (P.replaceBasis B₂).flatBasis (dim := P.flatDim)
-    (fun s => X (P.flatIndexEquiv.symm s).1)
-    (fun s i => hX (P.flatIndexEquiv.symm s).1 i) i
+  choose σ _ _ hGauge₁ hPer₁ using fun j => (hSpec j).exists_isPeriodic_tpGauge
+  choose U hFormII _ hGauge₂ _ using fun j => (hPer₁ j).exists_unitary_isIrreducibleFormIIBlock
+  let B (j : Fin P.basisCount) : MPTensor α (Fin (P.basisDim j)) := fun i =>
+    (U j : Matrix _ _ ℂ)ᴴ * Kraus.tpGauge (P.basis j) (σ j) i * (U j : Matrix _ _ ℂ)
+  have hGauge (j) : GaugeEquiv (P.basis j) (B j) := (hGauge₁ j).trans (hGauge₂ j)
+  choose X hX using id hGauge
+  exact ⟨B, X, hX, ⟨hFormII, fun i j hij h => hNonRep i j hij ((hGauge i).toHetRepeatedBlocks.trans
+    (h.trans (hGauge j).toHetRepeatedBlocks.symm))⟩,
+    toTensorFromBlocks_eq_globalGaugeOfBlocks_conj P.flatWeight P.flatBasis
+      (P.replaceBasis B).flatBasis (dim := P.flatDim) (fun s => X (P.flatIndexEquiv.symm s).1)
+      fun s => hX (P.flatIndexEquiv.symm s).1⟩
 
 /-! ## Proposition 2.1: arbitrary-tensor reduction to irreducible form II -/
 
@@ -408,205 +331,39 @@ theorem exists_isIrreducibleFormII_sectorDecomposition {D : ℕ} (A : MPTensor �
       P.IsIrreducibleFormII ∧
       P.totalDim ≤ D ∧
       SameMPV₂Pos A P.toTensor := by
-  classical
   obtain ⟨r, dim, μ, blocks, period, hPer, hμ, _, hSameBlocks, hDimLe⟩ :=
     exists_periodic_blockDecomposition A
-  have hμNe : ∀ k, μ k ≠ 0 := fun k => ne_of_gt (hμ k)
   let classes := mpvPhaseClassData blocks
-  obtain ⟨ξ, hξ, hTotDim, hPer₀, hNonRep₀, _, hSameGroup, _⟩ :=
-    classes.exists_unitary_sectorDecomposition μ hμNe period hPer
-  let P₀ : SectorDecomposition α := classes.toSectorDecomposition μ ξ hμNe hξ
-  obtain ⟨B, hFormII, -, -, -, hSameDiag⟩ :=
-    P₀.exists_unitary_isIrreducibleFormII_replaceBasis
-      (fun j => period (classes.repr j)) hPer₀ hNonRep₀
-  refine ⟨P₀.replaceBasis B, hFormII, ?_, ?_⟩
-  · change P₀.totalDim ≤ D
-    exact hTotDim.le.trans hDimLe
-  · exact hSameBlocks.trans (hSameGroup.trans hSameDiag.toSameMPV₂Pos)
+  obtain ⟨ξ, hξ, hTotDim, hSameGroup, -⟩ :=
+    classes.exists_unitary_sectorDecomposition μ (fun k => (hμ k).ne') hPer
+  let P := classes.toSectorDecomposition μ ξ (fun k => (hμ k).ne') hξ
+  obtain ⟨period', hPer'⟩ : ∃ m : Fin P.basisCount → ℕ, ∀ j, IsPeriodic (m j) (P.basis j) :=
+    ⟨_, fun j => hPer (classes.repr j)⟩
+  have hNonRep (i j) (hij : i ≠ j) : ¬ HetRepeatedBlocks (P.basis i) (P.basis j) :=
+    classes.not_hetRepeatedBlocks i j hij
+  change P.totalDim = _ at hTotDim
+  change SameMPV₂Pos _ P.toTensor at hSameGroup
+  clear_value P
+  obtain ⟨B, hFormII, -, -, W, hW⟩ :=
+    P.exists_unitary_isIrreducibleFormII_replaceBasis hPer' hNonRep
+  have hSameDiag : SameMPV₂Pos (P.replaceBasis B).toTensor P.toTensor :=
+    sameMPV₂Pos_of_coisometry_reconstruction _ P.toTensor (W.val)ᴴ
+      ((congrArg ((W.val)ᴴ * ·) (Matrix.conjTranspose_conjTranspose W.val)).trans
+        (Matrix.mem_unitaryGroup_iff'.1 W.property))
+      (fun i => (hW i).trans
+        (congrArg (· * P.toTensor i * (W.val)ᴴ) (Matrix.conjTranspose_conjTranspose W.val).symm))
+  refine ⟨P.replaceBasis B, hFormII, ?_, hSameBlocks.trans (hSameGroup.trans hSameDiag.symm)⟩
+  change P.totalDim ≤ D
+  exact hTotDim.le.trans hDimLe
 
-/-! ## Unitary Fundamental Theorems (Theorems 3.4 and 3.8) -/
+/-! ## Fundamental theorems for arbitrary tensors -/
 
-/-- The two tensors have equal bond dimension and, after that identification, the matrices of
-the first are the prescribed scalar `ζ` times a unitary conjugate of those of the second.
+/-- **Arbitrary-tensor proportional fundamental theorem.**
 
-Source: `arXiv:1708.00029`, line 332 and line 625 (unitarity of the gauge similarity for
-trace-preserving blocks and irreducible form II). -/
-def UnitaryScalarGaugeEquiv {D₁ D₂ : ℕ} (ζ : ℂ)
-    (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂)) : Prop :=
-  ∃ (h : D₁ = D₂) (U : Matrix.unitaryGroup (Fin D₂) ℂ),
-    ∀ i, (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) h) A) i =
-      ζ • ((U : Matrix (Fin D₂) (Fin D₂) ℂ) * B i *
-        (U : Matrix (Fin D₂) (Fin D₂) ℂ)ᴴ)
-
-/-- Upgrading a scalar similarity between two left-canonical irreducible tensors to a unitary
-similarity with the same scalar. -/
-private theorem unitaryScalarGaugeEquiv_of_scalarGaugeEquiv
-    {D₁ D₂ : ℕ} {ζ : ℂ} {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
-    (hD₁ : D₁ ≠ 0) (hIrrA : Kraus.IsIrreducibleFamily A) (hLeftA : IsLeftCanonical A)
-    (hIrrB : Kraus.IsIrreducibleFamily B) (hLeftB : IsLeftCanonical B)
-    (hζ : ζ ≠ 0) (h : ScalarGaugeEquiv ζ A B) :
-    UnitaryScalarGaugeEquiv ζ A B := by
-  obtain ⟨hd, X, hX⟩ := h
-  subst hd
-  let : NeZero D₁ := ⟨hD₁⟩
-  obtain ⟨U, -, hU⟩ := exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
-    X ζ hζ hX hLeftB hLeftA hIrrB hIrrA
-  exact ⟨rfl, U, hU⟩
-
-/-- **Proportional Fundamental Theorem with unitary gauge (trace-preserving blocks).**
-
-Let two non-repeated sector decompositions have irreducible, trace-preserving
-(left-canonical) basis blocks of positive bond dimension. If their assembled tensors generate
-nonzero-proportional matrix product vectors at every positive length, then the blocks carry
-derived periods, the two bases match bijectively with equal periods, and each matched pair is
-related by a unit-modulus phase and a **unitary** similarity.
-
-Source: `arXiv:1708.00029`, Theorem 3.4 (`thm:bd`, lines 613--625) and line 332. -/
-theorem fundamentalTheorem_periodic_proportional_leftCanonical
-    (P Q : SectorDecomposition α)
-    (hIrrP : ∀ j, Kraus.IsIrreducibleFamily (P.basis j))
-    (hLeftP : ∀ j, IsLeftCanonical (P.basis j))
-    (hDimP : ∀ j, 0 < P.basisDim j)
-    (hIrrQ : ∀ k, Kraus.IsIrreducibleFamily (Q.basis k))
-    (hLeftQ : ∀ k, IsLeftCanonical (Q.basis k))
-    (hDimQ : ∀ k, 0 < Q.basisDim k)
-    (hNonRepP : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (P.basis i) (P.basis j))
-    (hNonRepQ : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (Q.basis i) (Q.basis j))
-    (hProp : NonzeroProportionalMPV₂ P.toTensor Q.toTensor) :
-    ∃ (periodP : Fin P.basisCount → ℕ) (periodQ : Fin Q.basisCount → ℕ),
-      (∀ j, IsPeriodic (periodP j) (P.basis j)) ∧
-      (∀ k, IsPeriodic (periodQ k) (Q.basis k)) ∧
-      ∃ (_hCount : P.basisCount = Q.basisCount)
-        (perm : Fin P.basisCount ≃ Fin Q.basisCount)
-        (ξ : Fin P.basisCount → ℂ),
-        (∀ j, ‖ξ j‖ = 1) ∧
-        (∀ j, periodP j = periodQ (perm j)) ∧
-        (∀ j, UnitaryScalarGaugeEquiv (ξ j) (P.basis j) (Q.basis (perm j))) := by
-  classical
-  have hPerExP : ∀ j, ∃ m, IsPeriodic m (P.basis j) := fun j => by
-    let : NeZero (P.basisDim j) := ⟨Nat.ne_of_gt (hDimP j)⟩
-    exact exists_isPeriodic_of_irreducible_of_isLeftCanonical (P.basis j) (hIrrP j) (hLeftP j)
-  have hPerExQ : ∀ k, ∃ m, IsPeriodic m (Q.basis k) := fun k => by
-    let : NeZero (Q.basisDim k) := ⟨Nat.ne_of_gt (hDimQ k)⟩
-    exact exists_isPeriodic_of_irreducible_of_isLeftCanonical (Q.basis k) (hIrrQ k) (hLeftQ k)
-  choose periodP hPerP using hPerExP
-  choose periodQ hPerQ using hPerExQ
-  obtain ⟨hCount, perm, hMatch⟩ :=
-    fundamentalTheorem_periodic_proportional_sectorDecomposition P Q periodP periodQ
-      (fun j => (hPerP j).isSpectrallyPeriodic) (fun k => (hPerQ k).isSpectrallyPeriodic)
-      hNonRepP hNonRepQ hProp
-  have hUnit : ∀ j, ∃ (ξ : ℂ), ‖ξ‖ = 1 ∧
-      UnitaryScalarGaugeEquiv ξ (P.basis j) (Q.basis (perm j)) := fun j => by
-    obtain ⟨hd, ξ, U, hξ, hU⟩ :=
-      exists_unitary_conj_of_isPeriodic_of_hetRepeatedBlocks
-        (hPerP j) (hPerQ (perm j)) (hMatch j).2
-    exact ⟨ξ, hξ, hd, U, hU⟩
-  choose ξ hξ hUnitRel using hUnit
-  exact ⟨periodP, periodQ, hPerP, hPerQ, hCount, perm, ξ, hξ, fun j => (hMatch j).1, hUnitRel⟩
-
-/-- **Proportional Fundamental Theorem in irreducible form II.**
-
-If two sector decompositions in irreducible form II generate nonzero-proportional matrix
-product vectors at every positive length, then their bases of periodic tensors match
-bijectively with equal derived periods and unitary blockwise similarities up to unit phases.
-
-Source: `arXiv:1708.00029`, Theorem 3.4 (`thm:bd`, lines 613--625) and line 332. -/
-theorem fundamentalTheorem_periodic_proportional_isIrreducibleFormII
-    (P Q : SectorDecomposition α)
-    (hP : P.IsIrreducibleFormII) (hQ : Q.IsIrreducibleFormII)
-    (hProp : NonzeroProportionalMPV₂ P.toTensor Q.toTensor) :
-    ∃ (periodP : Fin P.basisCount → ℕ) (periodQ : Fin Q.basisCount → ℕ),
-      (∀ j, IsPeriodic (periodP j) (P.basis j)) ∧
-      (∀ k, IsPeriodic (periodQ k) (Q.basis k)) ∧
-      ∃ (_hCount : P.basisCount = Q.basisCount)
-        (perm : Fin P.basisCount ≃ Fin Q.basisCount)
-        (ξ : Fin P.basisCount → ℂ),
-        (∀ j, ‖ξ j‖ = 1) ∧
-        (∀ j, periodP j = periodQ (perm j)) ∧
-        (∀ j, UnitaryScalarGaugeEquiv (ξ j) (P.basis j) (Q.basis (perm j))) :=
-  fundamentalTheorem_periodic_proportional_leftCanonical P Q
-    (fun j => (hP.basis_formII j).irreducible)
-    (fun j => (hP.basis_formII j).leftCanonical)
-    (fun j => Nat.pos_of_ne_zero (hP.basis_formII j).bondDim_ne_zero)
-    (fun k => (hQ.basis_formII k).irreducible)
-    (fun k => (hQ.basis_formII k).leftCanonical)
-    (fun k => Nat.pos_of_ne_zero (hQ.basis_formII k).bondDim_ne_zero)
-    hP.pairwise_not_repeated hQ.pairwise_not_repeated hProp
-
-/-- **Equal-case Fundamental Theorem in irreducible form II.**
-
-If two sector decompositions in irreducible form II generate the same matrix product vectors
-at every positive length, then their derived periods and bases match bijectively by **unitary**
-blockwise similarities carrying unit-modulus phases `ξ j`, their multiplicity matrices match
-up to permutations and blockwise `m_j`-th-root-of-unity diagonal gauges `Z_j`, their total
-bond dimensions coincide, and the global intertwining similarity `Y` in
-`Z A^i = Y B^i Yᴴ` is **unitary**.
-
-Source: `arXiv:1708.00029`, Theorem 3.8 (`thm:bdequal`, lines 643--693) and line 332. -/
-theorem fundamentalTheorem_periodic_equalCase_isIrreducibleFormII
-    (P Q : SectorDecomposition α)
-    (hP : P.IsIrreducibleFormII) (hQ : Q.IsIrreducibleFormII)
-    (hSame : SameMPV₂Pos P.toTensor Q.toTensor) :
-    ∃ (periodP : Fin P.basisCount → ℕ) (periodQ : Fin Q.basisCount → ℕ),
-      (∀ j, IsPeriodic (periodP j) (P.basis j)) ∧
-      (∀ k, IsPeriodic (periodQ k) (Q.basis k)) ∧
-      ∃ (perm : Fin P.basisCount ≃ Fin Q.basisCount) (ξ : Fin P.basisCount → ℂ)
-        (z : (j : Fin P.basisCount) → Fin (P.copies j) → ℂ),
-        (∀ j, ‖ξ j‖ = 1) ∧
-        (∀ j, periodP j = periodQ (perm j)) ∧
-        (∀ j, UnitaryScalarGaugeEquiv (ξ j) (P.basis j) (Q.basis (perm j))) ∧
-        (∀ j, Matrix.diagonal (z j) ^ periodP j = 1) ∧
-        (∀ j, ∃ (_hCopies : P.copies j = Q.copies (perm j))
-                (τ : Fin (P.copies j) ≃ Fin (Q.copies (perm j))),
-              Matrix.diagonal (z j) * Matrix.diagonal (fun q => ξ j * P.weight j q) =
-                Matrix.diagonal (fun q => Q.weight (perm j) (τ q))) ∧
-        P.totalDim = Q.totalDim ∧
-        ∃ Y : Matrix (Fin P.totalDim) (Fin Q.totalDim) ℂ,
-          Y * Yᴴ = 1 ∧ Yᴴ * Y = 1 ∧
-          blockScalarMatrix P.flatDim (P.flatCopyScalar z) ^
-            (Finset.univ.lcm periodP) = 1 ∧
-          (∀ i : α,
-            blockScalarMatrix P.flatDim (P.flatCopyScalar z) * P.toTensor i =
-              P.toTensor i * blockScalarMatrix P.flatDim (P.flatCopyScalar z)) ∧
-          (∀ i : α,
-            blockScalarMatrix P.flatDim (P.flatCopyScalar z) * P.toTensor i =
-              Y * Q.toTensor i * Yᴴ) ∧
-          SameMPV₂Pos P.toTensor
-            (fun i =>
-              blockScalarMatrix P.flatDim (P.flatCopyScalar z) * P.toTensor i) := by
-  classical
-  choose periodP hPerP using fun j => (hP.basis_formII j).exists_isPeriodic
-  choose periodQ hPerQ using fun k => (hQ.basis_formII k).exists_isPeriodic
-  obtain ⟨perm, ξ, z, hξ, hPeriodEq, hScalar, -, hZdiag, hBlock,
-      Y, Y', hYY', hY'Y, hAdj, hZLpow, hZcomm, hZconj, hZsame⟩ :=
-    fundamentalTheorem_periodic_equalCase_sectorDecomposition P Q periodP periodQ
-      hPerP hPerQ hP.pairwise_not_repeated hQ.pairwise_not_repeated hSame
-  have hUnitScalar : ∀ j, UnitaryScalarGaugeEquiv (ξ j) (P.basis j) (Q.basis (perm j)) :=
-    fun j => unitaryScalarGaugeEquiv_of_scalarGaugeEquiv
-      (hP.basis_formII j).bondDim_ne_zero
-      (hP.basis_formII j).irreducible (hP.basis_formII j).leftCanonical
-      (hQ.basis_formII (perm j)).irreducible (hQ.basis_formII (perm j)).leftCanonical
-      (Complex.ne_zero_of_norm_eq_one (hξ j)) (hScalar j)
-  have hBlock' := hBlock
-  choose _hCopies τ _ using hBlock'
-  have hDimEq : ∀ j, P.basisDim j = Q.basisDim (perm j) := fun j => (hUnitScalar j).1
-  have hTotalDim : P.totalDim = Q.totalDim :=
-    (SectorDecomposition.totalDim_eq_of_match (P := Q) (Q := P) perm
-      (fun j => (hDimEq j).symm) τ).symm
-  subst hAdj
-  exact ⟨periodP, periodQ, hPerP, hPerQ, perm, ξ, z, hξ, hPeriodEq, hUnitScalar, hZdiag,
-    hBlock, hTotalDim, Y, hYY', hY'Y, hZLpow, hZcomm, hZconj, hZsame⟩
-
-/-! ## Arbitrary-tensor Fundamental Theorems (Proposition 2.1 + Theorems 3.4 and 3.8) -/
-
-/-- **Arbitrary-tensor proportional Fundamental Theorem.**
-
-Given any two MPS tensors `A` and `B` of arbitrary bond dimensions `D₁` and `D₂` whose
-positive-length matrix product vectors are nonzero-proportional, there exist sector
-decompositions `P` and `Q` in irreducible form II with `P.totalDim ≤ D₁`, `Q.totalDim ≤ D₂`,
-`SameMPV₂Pos A P.toTensor`, and `SameMPV₂Pos B Q.toTensor`, whose bases of periodic tensors
-match bijectively with equal derived periods and unitary blockwise similarities up to unit
-phases.
+If the matrix product vectors of two tensors `A` and `B` are proportional by nonzero scalars at
+every positive length, then `A` and `B` have the vectors of tensors `P` and `Q` in irreducible
+form II, of bond dimensions at most `D₁` and `D₂`, whose bases of periodic tensors are matched by a
+bijection, equal periods, unit phases and unitary similarities.
 
 Source: `arXiv:1708.00029`, Proposition 2.1 (lines 266--271), irreducible form II
 (lines 320--332), and Theorem 3.4 (lines 613--625). -/
@@ -617,32 +374,30 @@ theorem fundamentalTheorem_periodic_proportional_arbitrary {D₁ D₂ : ℕ}
       P.IsIrreducibleFormII ∧ Q.IsIrreducibleFormII ∧
       P.totalDim ≤ D₁ ∧ Q.totalDim ≤ D₂ ∧
       SameMPV₂Pos A P.toTensor ∧ SameMPV₂Pos B Q.toTensor ∧
-      ∃ (periodP : Fin P.basisCount → ℕ) (periodQ : Fin Q.basisCount → ℕ),
+      ∃ (periodP : Fin P.basisCount → ℕ) (periodQ : Fin Q.basisCount → ℕ)
+        (perm : Fin P.basisCount ≃ Fin Q.basisCount) (ξ : Fin P.basisCount → ℂ),
         (∀ j, IsPeriodic (periodP j) (P.basis j)) ∧
         (∀ k, IsPeriodic (periodQ k) (Q.basis k)) ∧
-        ∃ (_hCount : P.basisCount = Q.basisCount)
-          (perm : Fin P.basisCount ≃ Fin Q.basisCount)
-          (ξ : Fin P.basisCount → ℂ),
-          (∀ j, ‖ξ j‖ = 1) ∧
-          (∀ j, periodP j = periodQ (perm j)) ∧
-          (∀ j, UnitaryScalarGaugeEquiv (ξ j) (P.basis j) (Q.basis (perm j))) := by
+        (∀ j, ‖ξ j‖ = 1) ∧ (∀ j, periodP j = periodQ (perm j)) ∧
+        ∀ j, UnitaryScalarGaugeEquiv (ξ j) (P.basis j) (Q.basis (perm j)) := by
   obtain ⟨P, hP, hDimP, hSameA⟩ := exists_isIrreducibleFormII_sectorDecomposition A
   obtain ⟨Q, hQ, hDimQ, hSameB⟩ := exists_isIrreducibleFormII_sectorDecomposition B
-  have hPropPQ : NonzeroProportionalMPV₂ P.toTensor Q.toTensor := by
-    intro N hN
-    obtain ⟨c, hc, hEq⟩ := hProp N hN
-    exact ⟨c, hc, fun σ => by rw [← hSameA N hN σ, hEq σ, hSameB N hN σ]⟩
-  exact ⟨P, Q, hP, hQ, hDimP, hDimQ, hSameA, hSameB,
-    fundamentalTheorem_periodic_proportional_isIrreducibleFormII P Q hP hQ hPropPQ⟩
+  choose periodP hPerP using fun j => (hP.basis_formII j).exists_isPeriodic
+  choose periodQ hPerQ using fun k => (hQ.basis_formII k).exists_isPeriodic
+  obtain ⟨perm, ξ, h⟩ := fundamentalTheorem_periodic_proportional_leftCanonical P Q hPerP hPerQ
+    hP.pairwise_not_repeated hQ.pairwise_not_repeated <|
+      (Filter.eventually_gt_atTop 0).mono fun N hN => by
+        obtain ⟨c, hc, hEq⟩ := hProp N hN
+        exact ⟨c, hc, fun σ => by rw [← hSameA N hN σ, hEq σ, hSameB N hN σ]⟩
+  exact ⟨P, Q, hP, hQ, hDimP, hDimQ, hSameA, hSameB, periodP, periodQ, perm, ξ, hPerP, hPerQ, h⟩
 
-/-- **Arbitrary-tensor equal-case Fundamental Theorem.**
+/-- **Arbitrary-tensor equal-case fundamental theorem.**
 
-Given any two MPS tensors `A` and `B` of arbitrary bond dimensions `D₁` and `D₂` generating the
-same positive-length matrix product vectors, there exist sector decompositions `P` and `Q` in
-irreducible form II with `P.totalDim ≤ D₁`, `Q.totalDim ≤ D₂`, `SameMPV₂Pos A P.toTensor`,
-`SameMPV₂Pos B Q.toTensor`, and `P.totalDim = Q.totalDim`, satisfying the full unitary
-equal-case classification (derived equal periods, unitary blockwise matching, blockwise
-root-of-unity multiplicity gauges `Z_j`, and global unitary intertwining `Z P^i = Y Q^i Yᴴ`).
+If two tensors `A` and `B` generate the same matrix product vectors at every positive length, then
+they have the vectors of tensors `P` and `Q` in irreducible form II, of bond dimensions at most
+`D₁` and `D₂`, whose bases of periodic tensors are matched by a bijection, equal periods, unit
+phases and unitary similarities, and for which the matrices `Z` and `Y` of the equal-case theorem
+exist with `Y` unitary. In particular `P` and `Q` have equal bond dimensions.
 
 Source: `arXiv:1708.00029`, Proposition 2.1 (lines 266--271), irreducible form II
 (lines 320--332), and Theorem 3.8 (lines 643--693). -/
@@ -653,38 +408,22 @@ theorem fundamentalTheorem_periodic_equalCase_arbitrary {D₁ D₂ : ℕ}
       P.IsIrreducibleFormII ∧ Q.IsIrreducibleFormII ∧
       P.totalDim ≤ D₁ ∧ Q.totalDim ≤ D₂ ∧
       SameMPV₂Pos A P.toTensor ∧ SameMPV₂Pos B Q.toTensor ∧
-      ∃ (periodP : Fin P.basisCount → ℕ) (periodQ : Fin Q.basisCount → ℕ),
+      ∃ (periodP : Fin P.basisCount → ℕ) (periodQ : Fin Q.basisCount → ℕ)
+        (perm : Fin P.basisCount ≃ Fin Q.basisCount) (ξ : Fin P.basisCount → ℂ)
+        (z : (j : Fin P.basisCount) → Fin (P.copies j) → ℂ)
+        (Y : Matrix (Fin P.totalDim) (Fin Q.totalDim) ℂ),
         (∀ j, IsPeriodic (periodP j) (P.basis j)) ∧
         (∀ k, IsPeriodic (periodQ k) (Q.basis k)) ∧
-        ∃ (perm : Fin P.basisCount ≃ Fin Q.basisCount) (ξ : Fin P.basisCount → ℂ)
-          (z : (j : Fin P.basisCount) → Fin (P.copies j) → ℂ),
-          (∀ j, ‖ξ j‖ = 1) ∧
-          (∀ j, periodP j = periodQ (perm j)) ∧
-          (∀ j, UnitaryScalarGaugeEquiv (ξ j) (P.basis j) (Q.basis (perm j))) ∧
-          (∀ j, Matrix.diagonal (z j) ^ periodP j = 1) ∧
-          (∀ j, ∃ (_hCopies : P.copies j = Q.copies (perm j))
-                  (τ : Fin (P.copies j) ≃ Fin (Q.copies (perm j))),
-                Matrix.diagonal (z j) * Matrix.diagonal (fun q => ξ j * P.weight j q) =
-                  Matrix.diagonal (fun q => Q.weight (perm j) (τ q))) ∧
-          P.totalDim = Q.totalDim ∧
-          ∃ Y : Matrix (Fin P.totalDim) (Fin Q.totalDim) ℂ,
-            Y * Yᴴ = 1 ∧ Yᴴ * Y = 1 ∧
-            blockScalarMatrix P.flatDim (P.flatCopyScalar z) ^
-              (Finset.univ.lcm periodP) = 1 ∧
-            (∀ i : α,
-              blockScalarMatrix P.flatDim (P.flatCopyScalar z) * P.toTensor i =
-                P.toTensor i * blockScalarMatrix P.flatDim (P.flatCopyScalar z)) ∧
-            (∀ i : α,
-              blockScalarMatrix P.flatDim (P.flatCopyScalar z) * P.toTensor i =
-                Y * Q.toTensor i * Yᴴ) ∧
-            SameMPV₂Pos P.toTensor
-              (fun i =>
-                blockScalarMatrix P.flatDim (P.flatCopyScalar z) * P.toTensor i) := by
+        (∀ j, ‖ξ j‖ = 1) ∧ (∀ j, periodP j = periodQ (perm j)) ∧
+        (∀ j, UnitaryScalarGaugeEquiv (ξ j) (P.basis j) (Q.basis (perm j))) ∧
+        IsEqualCaseGauge P Q periodP perm ξ z Y Yᴴ := by
   obtain ⟨P, hP, hDimP, hSameA⟩ := exists_isIrreducibleFormII_sectorDecomposition A
   obtain ⟨Q, hQ, hDimQ, hSameB⟩ := exists_isIrreducibleFormII_sectorDecomposition B
-  have hSamePQ : SameMPV₂Pos P.toTensor Q.toTensor :=
-    hSameA.symm.trans (hSame.trans hSameB)
-  exact ⟨P, Q, hP, hQ, hDimP, hDimQ, hSameA, hSameB,
-    fundamentalTheorem_periodic_equalCase_isIrreducibleFormII P Q hP hQ hSamePQ⟩
+  choose periodP hPerP using fun j => (hP.basis_formII j).exists_isPeriodic
+  choose periodQ hPerQ using fun k => (hQ.basis_formII k).exists_isPeriodic
+  obtain ⟨perm, ξ, z, Y, h⟩ := fundamentalTheorem_periodic_equalCase_leftCanonical P Q hPerP hPerQ
+    hP.pairwise_not_repeated hQ.pairwise_not_repeated (hSameA.symm.trans (hSame.trans hSameB))
+  exact ⟨P, Q, hP, hQ, hDimP, hDimQ, hSameA, hSameB, periodP, periodQ, perm, ξ, z, Y, hPerP, hPerQ,
+    h⟩
 
 end MPSTensor

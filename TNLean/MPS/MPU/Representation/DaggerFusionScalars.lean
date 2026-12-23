@@ -165,40 +165,12 @@ end MPTensor.IsDressedProportional
 
 namespace MPOTensor
 
-/-- Entrywise conjugation commutes with `X ⊗ 1`. -/
-theorem kronId_map_star {m n : ℕ} (X : Matrix (Fin m) (Fin n) ℂ) (D : ℕ) :
-    (kronId X D).map (starRingEnd ℂ) = kronId (X.map (starRingEnd ℂ)) D := by
-  ext x y
-  simp only [kronId, Matrix.map_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
-    Matrix.one_apply, map_mul]
-  split_ifs <;> simp
-
-/-- Entrywise conjugation commutes with `1 ⊗ X`. -/
-theorem idKron_map_star {m n : ℕ} (D : ℕ) (X : Matrix (Fin m) (Fin n) ℂ) :
-    (idKron D X).map (starRingEnd ℂ) = idKron D (X.map (starRingEnd ℂ)) := by
-  ext x y
-  simp only [idKron, Matrix.map_apply, Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
-    Matrix.one_apply, map_mul]
-  split_ifs <;> simp
-
 /-- A permutation matrix is real. -/
 theorem equiv_toMatrix_map_star {m n : Type*} [DecidableEq n] (e : m ≃ n) :
     (e.toPEquiv.toMatrix : Matrix m n ℂ).map (starRingEnd ℂ) = e.toPEquiv.toMatrix := by
   ext x y
   simp only [Matrix.map_apply, PEquiv.toMatrix_apply]
   split_ifs <;> simp
-
-/-- `X ⊗ 1` is linear in `X`. -/
-theorem kronId_smul {m n : ℕ} (c : ℂ) (X : Matrix (Fin m) (Fin n) ℂ) (D : ℕ) :
-    kronId (c • X) D = c • kronId X D := by
-  ext x y
-  simp [kronId, Matrix.smul_kronecker]
-
-/-- `1 ⊗ X` is linear in `X`. -/
-theorem idKron_smul {m n : ℕ} (c : ℂ) (D : ℕ) (X : Matrix (Fin m) (Fin n) ℂ) :
-    idKron D (c • X) = c • idKron D X := by
-  ext x y
-  simp [idKron, Matrix.kronecker_smul]
 
 /-- Conjugating `1 ⊗ X` and `Y ⊗ 1` by the product-bond swaps exchanges the two
 Kronecker factors. -/

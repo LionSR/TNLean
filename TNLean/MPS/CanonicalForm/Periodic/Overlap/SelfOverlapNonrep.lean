@@ -353,9 +353,6 @@ private lemma not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces
     (hBlocks_lc :
       ∀ k, ∑ i : (Fin m → α),
         (blocks k i)ᴴ * blocks k i = 1)
-    (hBlocks_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocks))
     {P : Fin m → MatrixAlg D}
     (hPproj : ∀ k, IsOrthogonalProjection (P k))
     (hPsum : ∑ k : Fin m, P k = 1)
@@ -386,7 +383,7 @@ private lemma not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces
     (hEmbed : ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
       (φ k X).val = V k * X * (V k)ᴴ)
     (hNondeg : ∀ k, dim k ≠ 0)
-    {u v : Fin m} (_huv : u ≠ v) (hdim : dim v = dim u)
+    {u v : Fin m} (hdim : dim v = dim u)
     (hOrth : P u * P v = 0) :
     ¬ GaugePhaseEquiv
       (cast (congr_arg (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim.symm) (blocks u))
@@ -397,7 +394,7 @@ private lemma not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces
     ⟨P, φ, hPproj, hPsum, hCyclic, hComm, hTrace, hIntertwine, hMul, hStar⟩
   have hIrr_v : Kraus.IsIrreducibleFamily (blocks v) :=
     (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-      A hP blocks hBlocks_lc hBlocks_mpv hCyclicDecomp v (hNondeg v)).2
+      A hP blocks hCyclicDecomp v).2
   have hCorner_u : ∀ i : (Fin m → α),
       V u * blocks u i * (V u)ᴴ = P u * (Kraus.block A m) i * P u := by
     intro i
@@ -450,9 +447,6 @@ lemma sectorBlocks_not_gaugePhaseEquiv_of_ne
     (hBlocks_lc :
       ∀ k, ∑ i : (Fin m → α),
         (blocks k i)ᴴ * blocks k i = 1)
-    (hBlocks_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocks))
     {P : Fin m → MatrixAlg D}
     {φ : (k : Fin m) →
       Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)}
@@ -492,8 +486,8 @@ lemma sectorBlocks_not_gaugePhaseEquiv_of_ne
   have hOrth : P u * P v = 0 := hPairwise huv
   exact
     not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces
-      A hP blocks hBlocks_lc hBlocks_mpv hPproj hPsum hCyclicP hComm hTrace
-      hIntertwine hMul hStar hLetter hV_iso hV_range hEmbed hNondeg huv hdim.symm hOrth
+      A hP blocks hBlocks_lc hPproj hPsum hCyclicP hComm hTrace
+      hIntertwine hMul hStar hLetter hV_iso hV_range hEmbed hNondeg hdim.symm hOrth
 
 /-- Sector-asymptotic step for the self-overlap proof.
 
@@ -512,9 +506,6 @@ private theorem sectorOverlap_tendsto_delta_of_cyclicSectorDecomp
     (hBlocks_lc :
       ∀ k, ∑ i : (Fin m → α),
         (blocks k i)ᴴ * blocks k i = 1)
-    (hBlocks_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocks))
     {P : Fin m → MatrixAlg D}
     {φ : (k : Fin m) →
       Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)}
@@ -557,7 +548,7 @@ private theorem sectorOverlap_tendsto_delta_of_cyclicSectorDecomp
     have : NeZero (dim u) := ⟨hNondeg u⟩
     obtain ⟨hPrim, hIrr⟩ :=
       primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-        A hP blocks hBlocks_lc hBlocks_mpv hCyclic u (hNondeg u)
+        A hP blocks hCyclic u
     obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix, htr, hgap⟩ :=
       Kraus.spectralRadius_compl_lt_one_of_peripheralPrimitive_of_irreducible
         (blocks u) hIrr (hBlocks_lc u) hPrim
@@ -572,10 +563,10 @@ private theorem sectorOverlap_tendsto_delta_of_cyclicSectorDecomp
     simpa using hSelf
   · have hIrr_u : Kraus.IsIrreducibleFamily (blocks u) :=
       (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-        A hP blocks hBlocks_lc hBlocks_mpv hCyclic u (hNondeg u)).2
+        A hP blocks hCyclic u).2
     have hIrr_v : Kraus.IsIrreducibleFamily (blocks v) :=
       (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-        A hP blocks hBlocks_lc hBlocks_mpv hCyclic v (hNondeg v)).2
+        A hP blocks hCyclic v).2
     have : NeZero (dim u) := ⟨hNondeg u⟩
     have : NeZero (dim v) := ⟨hNondeg v⟩
     by_cases hdim : dim u = dim v
@@ -584,7 +575,7 @@ private theorem sectorOverlap_tendsto_delta_of_cyclicSectorDecomp
             (cast (congr_arg (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim) (blocks u))
             (blocks v) :=
         sectorBlocks_not_gaugePhaseEquiv_of_ne
-          A hP blocks hBlocks_lc hBlocks_mpv hPproj hPsum hCyclicP hComm hTrace
+          A hP blocks hBlocks_lc hPproj hPsum hCyclicP hComm hTrace
           hIntertwine hMul hStar hLetter hV_iso hV_range hEmbed hNondeg huv hdim
       have hZero :
           Tendsto
@@ -679,7 +670,7 @@ private theorem blockTensor_selfOverlap_tendsto_of_cyclicSectorDecomp
     intro u
     exact tendsto_finsetSum (s := Finset.univ) fun v _ =>
       sectorOverlap_tendsto_delta_of_cyclicSectorDecomp
-        A hP blocks hBlocks_lc hBlocks_mpv hPproj hPsum hCyclicP hComm hTrace
+        A hP blocks hBlocks_lc hPproj hPsum hCyclicP hComm hTrace
         hIntertwine hMul hStar hLetter hV_iso hV_range hEmbed hNondeg u v
   have hSum :
       Tendsto

@@ -41,7 +41,7 @@ def torusChargeMeasurementEdge (horizontal : Bool) (p : TorusVertex width height
 private theorem other_leg (horizontal : Bool) (p : TorusVertex width height)
     (v : TorusVertex width height)
     (i : IncidentEdge (torusGraph width height) v)
-    (hi : i.1 = torusChargeMeasurementEdge horizontal p) :
+    (hi : i.val = torusChargeMeasurementEdge horizontal p) :
     Nonempty {f : IncidentEdge (torusGraph width height) v // f ≠ i} := by
   cases horizontal with
   | false =>
@@ -64,22 +64,22 @@ theorem IsGIsometric.openRegionWeight_torusEdgeCharacterSite_ne_zero
     (horizontal : Bool) (v : TorusVertex width height)
     (χ : regularChargeLabels (G := G)) (p : G)
     (θ : {f : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge
-      {(torusChargeMeasurementEdge horizontal v).1.1,
-        (torusChargeMeasurementEdge horizontal v).1.2} f} → G) :
+      {(torusChargeMeasurementEdge horizontal v).val.1,
+        (torusChargeMeasurementEdge horizontal v).val.2} f} → G) :
     openRegionWeight (groupBondTensor (regularEdgeCharacterSite (torusIncidentSite a)
       (torusChargeMeasurementEdge horizontal v) χ.val p))
-      {(torusChargeMeasurementEdge horizontal v).1.1,
-        (torusChargeMeasurementEdge horizontal v).1.2}
+      {(torusChargeMeasurementEdge horizontal v).val.1,
+        (torusChargeMeasurementEdge horizontal v).val.2}
       (fun f => Fintype.equivFin G (θ f)) ≠ 0 := by
   classical
   let e := torusChargeMeasurementEdge horizontal v
-  let _ := other_leg horizontal v e.1.1 (regularEdgeTailLeg e) rfl
-  let _ := other_leg horizontal v e.1.2 (regularEdgeHeadLeg e) rfl
+  let _ := other_leg horizontal v e.val.1 (regularEdgeTailLeg e) rfl
+  let _ := other_leg horizontal v e.val.2 (regularEdgeHeadLeg e) rfl
   have hn := regularTwoSitePhysicalChargeColumn_ne_zero_of_mem_regularChargeLabels
     (regularEdgeTailLeg e) (regularEdgeHeadLeg e)
-    (torusIncidentSite a e.1.1) (torusIncidentSite a e.1.2)
-    (ha.isGIsometric_torusIncidentSite e.1.1).toIsGInjective
-    (ha.isGIsometric_torusIncidentSite e.1.2).toIsGInjective
+    (torusIncidentSite a e.val.1) (torusIncidentSite a e.val.2)
+    (ha.isGIsometric_torusIncidentSite e.val.1).toIsGInjective
+    (ha.isGIsometric_torusIncidentSite e.val.2).toIsGInjective
     χ.val χ.property p (regularEdgeChargeBoundaryLabels e θ)
   intro hz
   apply hn
@@ -96,7 +96,7 @@ theorem IsGIsometric.exists_torusEdgePhysicalAllChargeMeasurement
     (ha : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap a))
     (horizontal : Bool) (v : TorusVertex width height) :
     let e := torusChargeMeasurementEdge horizontal v
-    let R : Finset (TorusVertex width height) := {e.1.1,e.1.2}
+    let R : Finset (TorusVertex width height) := {e.val.1,e.val.2}
     ∃ Q : Option (regularChargeLabels (G := G)) →
         Matrix (RegionPhysicalConfig (d := d) R) (RegionPhysicalConfig (d := d) R) ℂ,
       (∀ r, (Q r).IsHermitian ∧ (Q r).PosSemidef) ∧
@@ -119,11 +119,11 @@ theorem IsGIsometric.exists_torusEdgePhysicalAllChargeMeasurement
   dsimp only
   let e := torusChargeMeasurementEdge horizontal v
   obtain ⟨Q,hQh,hQQ,hQs,hQa⟩ := exists_regularEdgePhysicalAllChargeMeasurement
-    (torusIncidentSite a) e (ha.isGIsometric_torusIncidentSite e.1.1)
-      (ha.isGIsometric_torusIncidentSite e.1.2)
+    (torusIncidentSite a) e (ha.isGIsometric_torusIncidentSite e.val.1)
+      (ha.isGIsometric_torusIncidentSite e.val.2)
   refine ⟨Q,hQh,hQQ,hQs,?_⟩
   intro b hb χ r p
   have hc := hQa b hb χ r p
   exact ⟨hc, mul_regularPhysicalCutMatrix_eq_ite_of_openRegion_eigen
-    (regularEdgeCharacterSite b e χ.val p) {e.1.1,e.1.2} (Q r) (r = some χ) hc⟩
+    (regularEdgeCharacterSite b e χ.val p) {e.val.1,e.val.2} (Q r) (r = some χ) hc⟩
 end TNLean.PEPS

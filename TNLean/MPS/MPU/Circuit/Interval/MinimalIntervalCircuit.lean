@@ -382,8 +382,8 @@ theorem exists_minimalInterval_merging_circuit {d D N : ℕ} [NeZero d]
       (intervalConsecutiveSupport d D N j.val k.val) hInputSupport hPacketSupport
       ZL ZR CL CR hL.2.2.1 hR.2.2.1 hL.2.2.2.1 hR.2.2.2.1
       hSupport.1 hSupport.2 (V.submatrix id u.symm)
-      (by convert hEncoded using 1; all_goals congr!)
-      (by convert hParentEncoded using 1; all_goals congr!)
+      (by convert hEncoded using 1; congr!)
+      (by convert hParentEncoded using 1; congr!)
   have hLogical := hclean.logical_columns_of_ambient (basisInclusion_isIsometry _)
     _ _ hAmbient
   have hJInput := basisInclusion_reindex_of_mapping ec u Ein

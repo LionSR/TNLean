@@ -16,8 +16,8 @@ positivity, or Haar-cointegral assumption:
 1. `canonicalMultiBlockCointegralWeight_regauge` and `canonicalMultiBlockGlobalDim_regauge`:
    exact `GL`-covariance with zero scalar anomaly (`\widetilde U_{c,x,t}(G · L) =
    G_{c,x,t} * \widetilde U_{c,x,t}(L) * G_{c,x,t}⁻¹`) and exact `GL`-invariance of `λ_t(L)`.
-2. `continuousAt_canonicalMultiBlockInv`, `continuousAt_canonicalMultiBlockCointegralWeight`,
-   `continuousAt_canonicalMultiBlockGlobalDim`, and `continuousOn_canonicalMultiBlockGlobalDim`:
+2. `continuousAt_canonicalMultiBlockInv`, `continuousAt_canonicalMultiBlockCointegralWeight`, and
+   `continuousAt_canonicalMultiBlockGlobalDim`:
    continuity of the canonical inverse, weight matrices, and block global dimensions on all of
    `MultiBlockCoupledPentagonLocus F`.
 3. `multiBlockMatPartialTraceRight_coprod_integral_canonical`,
@@ -29,10 +29,6 @@ positivity, or Haar-cointegral assumption:
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`coupledpent`, lines 517–605);
 Etingof–Nikshych–Ostrik 2005, Thm. 2.28.
 -/
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 noncomputable section
 open MPOTensor
@@ -235,13 +231,6 @@ theorem continuousAt_canonicalMultiBlockGlobalDim (hN : IsFusionRing Nf e dual)
   exact tendsto_finsetSum _ fun c _ ↦ tendsto_finsetSum _ fun x _ ↦ tendsto_finsetSum _ fun i _ ↦
     continuousAt_pi.mp (continuousAt_pi.mp
       (continuousAt_canonicalMultiBlockCointegralWeight hN hMe hL c x t) i) i
-
-/-- `canonicalMultiBlockGlobalDim` is continuous on `MultiBlockCoupledPentagonLocus F`. -/
-theorem continuousOn_canonicalMultiBlockGlobalDim (hN : IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M e x y = if x = y then 1 else 0) (F : FusionFSymbols Nf) (t : Fin s) :
-    ContinuousOn (fun L : MultiBlockLSymbols Nf M ↦ canonicalMultiBlockGlobalDim hN hMe L t)
-      (MultiBlockCoupledPentagonLocus F) :=
-  fun _ hL ↦ (continuousAt_canonicalMultiBlockGlobalDim hN hMe hL t).continuousWithinAt
 
 /-- Exact Fourier inversion at the integral: `P_R^{\widetilde U(L)}(Δ^{ext}_{L,K}(Λ)) = 1`. -/
 theorem multiBlockMatPartialTraceRight_coprod_integral_canonical (hN : IsFusionRing Nf e dual)

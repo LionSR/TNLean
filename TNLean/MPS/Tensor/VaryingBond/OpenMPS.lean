@@ -53,7 +53,7 @@ one. -/
 theorem rank_cutMatrix_zero_le (ψ : EuclideanSpace ℂ (Fin L → Fin q)) :
     (ManyBody.cutMatrix (interval L 0 0) ψ).rank ≤ 1 := by
   have : IsEmpty {v : Fin L // v ∈ interval L 0 0} :=
-    ⟨fun v ↦ absurd (mem_interval.mp v.2).2 (Nat.not_lt_zero _)⟩
+    ⟨fun v ↦ absurd (mem_interval.mp v.property).2 (Nat.not_lt_zero _)⟩
   refine (rank_le_card_height _).trans ?_
   rw [Fintype.card_unique]
 
@@ -63,7 +63,7 @@ theorem rank_cutMatrix_le_one_of_le {k : ℕ} (hk : L ≤ k)
     (ψ : EuclideanSpace ℂ (Fin L → Fin q)) :
     (ManyBody.cutMatrix (interval L 0 k) ψ).rank ≤ 1 := by
   have : IsEmpty {v : Fin L // v ∉ interval L 0 k} :=
-    ⟨fun v ↦ v.2 (mem_interval.mpr ⟨Nat.zero_le _, lt_of_lt_of_le v.1.2 hk⟩)⟩
+    ⟨fun v ↦ v.property (mem_interval.mpr ⟨Nat.zero_le _, lt_of_lt_of_le v.val.isLt hk⟩)⟩
   refine (rank_le_card_width _).trans ?_
   rw [Fintype.card_unique]
 

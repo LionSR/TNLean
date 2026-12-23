@@ -51,7 +51,7 @@ private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) := RegionCycleEdge (Γ
 private abbrev Rest (R : Finset V) (T : SimpleGraph (RV R)) (o : RV R)
     (e : RC (Γ := Γ) R T) :=
   ({f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G) ×
-  ({f : Edge Γ // f.1.1 ∈ R ∧ f.1.2 ∈ R} → G) ×
+  ({f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R} → G) ×
   RootedGroupLabels (G := G) o × ({f : RC (Γ := Γ) R T // f ≠ e} → G)
 variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
 private def restCoordinates (o : RV R) (e : RC (Γ := Γ) R T)
@@ -69,7 +69,7 @@ private def cycleSplit (o : RV R) (e : RC (Γ := Γ) R T) :
     simp only [restCoordinates, Equiv.funSplitAt, Equiv.piSplitAt,
       Equiv.coe_fn_mk, Equiv.symm_mk, dite_true, Prod.mk.injEq, true_and]
     funext f
-    simp only [dite_eq_right f.2]
+    simp only [dite_eq_right f.property]
 
 private theorem creation_conjugation_entry (g x t s : G) :
     regularFluxCreationMatrix g (x*t*x⁻¹) (x*s*x⁻¹) = regularFluxCreationMatrix g t s := by
@@ -83,10 +83,10 @@ private theorem creation_conjugation_entry (g x t s : G) :
 private def restTranslation (o : RV R) (e : RC (Γ := Γ) R T) (ℓ : RV R → G) :
     Equiv.Perm (Rest (G := G) R T o e) where
   toFun c := (fun f => ℓ o * c.1 f, fun f => ℓ o * c.2.1 f,
-    ⟨fun v => ℓ v * c.2.2.1.1 v * (ℓ o)⁻¹, by simp [c.2.2.1.2]⟩,
+    ⟨fun v => ℓ v * c.2.2.1.val v * (ℓ o)⁻¹, by simp [c.2.2.1.property]⟩,
     fun f => ℓ o * c.2.2.2 f * (ℓ o)⁻¹)
   invFun c := (fun f => (ℓ o)⁻¹ * c.1 f, fun f => (ℓ o)⁻¹ * c.2.1 f,
-    ⟨fun v => (ℓ v)⁻¹ * c.2.2.1.1 v * ℓ o, by simp [c.2.2.1.2]⟩,
+    ⟨fun v => (ℓ v)⁻¹ * c.2.2.1.val v * ℓ o, by simp [c.2.2.1.property]⟩,
     fun f => (ℓ o)⁻¹ * c.2.2.2 f * ℓ o)
   left_inv c := by
     apply Prod.ext
@@ -218,7 +218,7 @@ private theorem conjugated_single_split (e : RC (Γ := Γ) R T) (x t : G) :
   apply Prod.ext
   · simp [Equiv.funSplitAt, Equiv.piSplitAt]
   · funext f
-    simp [Equiv.funSplitAt, Equiv.piSplitAt, f.2]
+    simp [Equiv.funSplitAt, Equiv.piSplitAt, f.property]
 
 private theorem column_split
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)

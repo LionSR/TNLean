@@ -24,7 +24,7 @@ graph over `Fin n`: each vertex carries one tensor with two virtual legs (the
 two incident bonds) and the closed-chain state coefficient is the cyclic
 trace of the matrix product.  The corollary's per-bond gauges `Z_i` are the
 per-edge gauges of the graph-level gauge equivalence, and its blocks of `L`
-consecutive sites are the arcs of `TNLean/PEPS/CycleArcRegion.lean`.
+consecutive sites are the arcs of `TNLean/PEPS/Graph/Region/CycleArcRegion.lean`.
 
 The hypotheses beyond the source's wording carry over from the general
 theorem and are documented there and in
@@ -49,13 +49,10 @@ their Fundamental Theorem (from arXiv:1606.00608) produces one global
 similarity.  The present corollary is a different statement, at a *fixed*
 chain length `n` with site-dependent tensors and one gauge per bond, and is
 obtained from the PEPS theorem rather than from the transfer-matrix route of
-the MPS chapters.  A dictionary between site-independent `MPSTensor` families
-and cycle-graph tensors would let the fixed-length statement be compared with
-the all-lengths one; it is not part of this file.  The source's second
-corollary (the translation-invariant form with a single gauge `Z` and a root
-of unity `λ`, lines 1624--1661) is likewise not delivered here: the
-development's translation-invariant setting is the torus
-(`fundamentalTheorem_normalTorusPEPS_unconditional`).
+the MPS chapters.  The same corollary at `n ≥ 2L + 1`, for chains of matrix tensors,
+is `fundamentalTheorem_varyingNormalMPSChain_of_overlap`, and the source's
+translation-invariant corollary (lines 1624--1661) is
+`fundamentalTheorem_normalMPS_translationInvariant`.
 
 ## References
 
@@ -194,14 +191,14 @@ theorem fundamentalTheorem_normalMPS_cycle_gauge_unique {n L d : ℕ}
     (hbond : A.bondDim = B.bondDim)
     (X X' : (e : Edge (SimpleGraph.cycleGraph n)) → GL (Fin (A.bondDim e)) ℂ)
     (hX : ∀ (v : Fin n)
-      (η : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) → Fin (A.bondDim ie.1))
+      (η : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) → Fin (A.bondDim ie.val))
       (σ : Fin d),
-      B.component v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ =
+      B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
         gaugeVertex A X v η σ)
     (hX' : ∀ (v : Fin n)
-      (η : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) → Fin (A.bondDim ie.1))
+      (η : (ie : IncidentEdge (SimpleGraph.cycleGraph n) v) → Fin (A.bondDim ie.val))
       (σ : Fin d),
-      B.component v (fun ie => Fin.cast (congr_fun hbond ie.1) (η ie)) σ =
+      B.component v (fun ie => Fin.cast (congr_fun hbond ie.val) (η ie)) σ =
         gaugeVertex A X' v η σ)
     (e : Edge (SimpleGraph.cycleGraph n)) :
     ∃ c : ℂˣ, (X' e : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) =

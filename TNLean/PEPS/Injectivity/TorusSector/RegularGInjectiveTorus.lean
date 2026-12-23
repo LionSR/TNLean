@@ -89,7 +89,7 @@ theorem IsGInjective.linearIndependent_torusGClosureClass_commuting [Finite Phys
     (ha : IsGInjective (torusLegRep (leftRegularMatrix G)) (siteMap a)) :
     LinearIndependent ℂ (fun C : CommutingPairConjugacyClass G =>
       torusGClosureClass (width := width) (height := height)
-        (leftRegularMatrix G) a ha.invariant C.1) :=
+        (leftRegularMatrix G) a ha.invariant C.val) :=
   ha.linearIndependent_torusGClosureClass_commuting_of_isSemiRegular
     isSemiRegular_leftRegularMatrix
 

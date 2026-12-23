@@ -68,7 +68,7 @@ theorem hierarchyDeficiency_window_lt_one {K r : ℝ} (hK : 0 < K) {h : ℕ}
     ((3 : ℝ) ^ h - 1) * Real.exp (-r / 4) ≤
         (3 : ℝ) ^ h * Real.exp (-r / 4) := by gcongr; linarith
     _ = Real.exp ((h : ℝ) * Real.log 3 - r / 4) := by
-      rw [sub_eq_add_neg, Real.exp_add, Real.exp_nat_mul,
+      rw [sub_eq_add_neg, Real.exp_add, Real.exp_natCast_mul,
         Real.exp_log (by norm_num : (0 : ℝ) < 3)]
       congr 1
       rw [neg_div]
@@ -156,7 +156,7 @@ theorem hierarchyDeficiency_window_succ_lt_one {K r : ℝ} (hK : 0 < K) {h : ℕ
     ((3 : ℝ) ^ (h + 1) - 1) * Real.exp (-r / 8) ≤
         (3 : ℝ) ^ (h + 1) * Real.exp (-r / 8) := by gcongr; linarith
     _ = Real.exp (((h : ℝ) + 1) * Real.log 3 - r / 8) := by
-      rw [sub_eq_add_neg, Real.exp_add, ← Nat.cast_add_one, Real.exp_nat_mul,
+      rw [sub_eq_add_neg, Real.exp_add, ← Nat.cast_add_one, Real.exp_natCast_mul,
         Real.exp_log (by norm_num : (0 : ℝ) < 3)]
       congr 1
       rw [neg_div]
@@ -213,7 +213,7 @@ theorem hierarchyWindowEnergy_le_quarter_gap {h : ℕ} (hh : 2 ≤ h)
   have hpow : (2 : ℝ) ^ h ≤ Real.exp H := by
     calc
       _ ≤ (Real.exp 1) ^ h := pow_le_pow_left₀ (by norm_num) hExp1 h
-      _ = _ := by rw [← Real.exp_nat_mul]; simp only [mul_one, H]
+      _ = _ := by rw [← Real.exp_natCast_mul]; simp only [mul_one, H]
   have hHexp : H ≤ Real.exp H := by linarith [Real.add_one_le_exp H]
   have h72 : (72 : ℝ) ≤ Real.exp (36 * H) := by
     linarith [Real.add_one_le_exp (36 * H)]
@@ -223,7 +223,7 @@ theorem hierarchyWindowEnergy_le_quarter_gap {h : ℕ} (hh : 2 ≤ h)
     nlinarith
   have hExp2 : (4 : ℝ) ≤ Real.exp 2 := by
     have := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) hExp1 2
-    norm_num [← Real.exp_nat_mul] at this ⊢
+    norm_num [← Real.exp_natCast_mul] at this ⊢
     exact this
   have hExpNeg : Real.exp (-2) ≤ 1 / 4 := by
     simpa only [Real.exp_neg, one_div] using

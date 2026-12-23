@@ -293,8 +293,8 @@ private theorem pair_product_transport
 
 private theorem reindex_placeAlong_ringWindow_three_zero
     (B : Matrix (Fin 2 → Fin e) (Fin 2 → Fin e) ℂ) :
-    Matrix.reindex (_root_.finThreeArrowEquiv (Fin e))
-        (_root_.finThreeArrowEquiv (Fin e))
+    Matrix.reindex (finThreeArrowEquiv (Fin e))
+        (finThreeArrowEquiv (Fin e))
         (placeAlong (X := fun _ ↦ Fin e) (ringWindow (by decide : 2 ≤ 3) (0 : Fin 3)) B) =
       leftPairMatrix
         (Matrix.reindex (_root_.finTwoArrowEquiv (Fin e))
@@ -303,13 +303,13 @@ private theorem reindex_placeAlong_ringWindow_three_zero
   have hAgree := forall_ringWindow_ne_imp_finThreeArrowEquiv_three_zero σ τ
   have hσ :
       MPSTensor.extractWindow 2 (0 : Fin 3)
-          ((_root_.finThreeArrowEquiv (Fin e)).symm σ) =
+          ((finThreeArrowEquiv (Fin e)).symm σ) =
         (_root_.finTwoArrowEquiv (Fin e)).symm (σ.1, σ.2.1) := by
     funext r
     fin_cases r <;> rfl
   have hτ :
       MPSTensor.extractWindow 2 (0 : Fin 3)
-          ((_root_.finThreeArrowEquiv (Fin e)).symm τ) =
+          ((finThreeArrowEquiv (Fin e)).symm τ) =
         (_root_.finTwoArrowEquiv (Fin e)).symm (τ.1, τ.2.1) := by
     funext r
     fin_cases r <;> rfl
@@ -335,8 +335,8 @@ private theorem reindex_placeAlong_ringWindow_three_zero
 
 private theorem reindex_placeAlong_ringWindow_three_one
     (B : Matrix (Fin 2 → Fin e) (Fin 2 → Fin e) ℂ) :
-    Matrix.reindex (_root_.finThreeArrowEquiv (Fin e))
-        (_root_.finThreeArrowEquiv (Fin e))
+    Matrix.reindex (finThreeArrowEquiv (Fin e))
+        (finThreeArrowEquiv (Fin e))
         (placeAlong (X := fun _ ↦ Fin e) (ringWindow (by decide : 2 ≤ 3) (1 : Fin 3)) B) =
       rightPairMatrix
         (Matrix.reindex (_root_.finTwoArrowEquiv (Fin e))
@@ -345,13 +345,13 @@ private theorem reindex_placeAlong_ringWindow_three_one
   have hAgree := forall_ringWindow_ne_imp_finThreeArrowEquiv_three_one σ τ
   have hσ :
       MPSTensor.extractWindow 2 (1 : Fin 3)
-          ((_root_.finThreeArrowEquiv (Fin e)).symm σ) =
+          ((finThreeArrowEquiv (Fin e)).symm σ) =
         (_root_.finTwoArrowEquiv (Fin e)).symm σ.2 := by
     funext r
     fin_cases r <;> rfl
   have hτ :
       MPSTensor.extractWindow 2 (1 : Fin 3)
-          ((_root_.finThreeArrowEquiv (Fin e)).symm τ) =
+          ((finThreeArrowEquiv (Fin e)).symm τ) =
         (_root_.finTwoArrowEquiv (Fin e)).symm τ.2 := by
     funext r
     fin_cases r <;> rfl
@@ -457,16 +457,16 @@ theorem singleKrausMap_adjacentBondProduct
           (singleKrausMap (Matrix.piKronecker fun _ : Fin 2 ↦ V) B) *
         placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 3) (1 : Fin 3))
           (singleKrausMap (Matrix.piKronecker fun _ : Fin 2 ↦ V) C) := by
-  apply (Matrix.reindex (_root_.finThreeArrowEquiv (Fin d))
-    (_root_.finThreeArrowEquiv (Fin d))).injective
+  apply (Matrix.reindex (finThreeArrowEquiv (Fin d))
+    (finThreeArrowEquiv (Fin d))).injective
   rw [Matrix.reindex_singleKrausMap
-      (_root_.finThreeArrowEquiv (Fin e))
-      (_root_.finThreeArrowEquiv (Fin d)),
+      (finThreeArrowEquiv (Fin e))
+      (finThreeArrowEquiv (Fin d)),
     Matrix.reindex_piKronecker_three]
   have hrestricted := Matrix.reindexLinearEquiv_mul ℂ ℂ
-      (_root_.finThreeArrowEquiv (Fin e))
-      (_root_.finThreeArrowEquiv (Fin e))
-      (_root_.finThreeArrowEquiv (Fin e))
+      (finThreeArrowEquiv (Fin e))
+      (finThreeArrowEquiv (Fin e))
+      (finThreeArrowEquiv (Fin e))
       (placeAlong (X := fun _ ↦ Fin e) (ringWindow (by decide : 2 ≤ 3) (0 : Fin 3)) B)
       (placeAlong (X := fun _ ↦ Fin e) (ringWindow (by decide : 2 ≤ 3) (1 : Fin 3)) C)
   simp only [Matrix.coe_reindexLinearEquiv] at hrestricted
@@ -474,9 +474,9 @@ theorem singleKrausMap_adjacentBondProduct
   rw [reindex_placeAlong_ringWindow_three_zero,
     reindex_placeAlong_ringWindow_three_one]
   have hambient := Matrix.reindexLinearEquiv_mul ℂ ℂ
-      (_root_.finThreeArrowEquiv (Fin d))
-      (_root_.finThreeArrowEquiv (Fin d))
-      (_root_.finThreeArrowEquiv (Fin d))
+      (finThreeArrowEquiv (Fin d))
+      (finThreeArrowEquiv (Fin d))
+      (finThreeArrowEquiv (Fin d))
       (placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 3) (0 : Fin 3))
         (singleKrausMap (Matrix.piKronecker fun _ : Fin 2 ↦ V) B))
       (placeAlong (X := fun _ ↦ Fin d) (ringWindow (by decide : 2 ≤ 3) (1 : Fin 3))

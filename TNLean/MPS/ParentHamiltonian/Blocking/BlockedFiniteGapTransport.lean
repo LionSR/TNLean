@@ -53,7 +53,7 @@ arXiv:cond-mat/9410110, Section 3, equations (3.12)--(3.14). -/
 theorem hamiltonian_chainTranslates_gap_of_blocked_gap
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
     (hKN : K ≤ N) (hcover : R + L ≤ K * L + 1)
-    {γ : ℝ} (_hγ : 0 < γ)
+    {γ : ℝ}
     (hGap : ∀ z : ℂ, Module.End.HasEigenvalue
       (Matrix.toEuclideanLin
         ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) z →
@@ -77,7 +77,7 @@ theorem hamiltonian_chainTranslates_gap_of_blocked_gap
     rw [← map_smul, LinearMap.le_def, ← map_sub, Matrix.isPositive_toEuclideanLin_iff]
     exact Matrix.le_iff.mp hUpper
   have hQ := Matrix.isPositive_toEuclideanLin_iff.mpr
-    (hamiltonian_chainTranslates_posSemidef h hh (N * L))
+    (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates hh (N * L))
   have hP := LinearMap.nonneg_iff_isPositive.mp
     ((LinearMap.nonneg_iff_isPositive.mpr hQ).trans hLower')
   have hM : 0 < ((K * L + 1 - R : ℕ) : ℝ) := by
@@ -137,10 +137,10 @@ theorem exists_aligned_hamiltonian_chainTranslates_gap_of_blocked_primitive_fami
         z = 0 ∨ (δ : ℂ) ≤ z)
     (fun N δ ε hle hgap ↦ ManyBody.forall_hasEigenvalue_mono hle hgap)
     (fun N ↦ ManyBody.exists_pos_forall_hasEigenvalue
-      (hamiltonian_chainTranslates_posSemidef h hh (N * L)))
+      (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates hh (N * L)))
     (M := K) (δ := γ / (K * L + 1 - R : ℕ)) (div_pos hγ hM) ?_
   intro N hKN
-  exact hamiltonian_chainTranslates_gap_of_blocked_gap h hh hKN hcover hγ (hGap N)
+  exact hamiltonian_chainTranslates_gap_of_blocked_gap h hh hKN hcover (hGap N)
 
 /-- A periodic tensor and the eventual original open-chain kernel identity
 derive a uniform gap above the kernel at every period-divisible volume. No primitive

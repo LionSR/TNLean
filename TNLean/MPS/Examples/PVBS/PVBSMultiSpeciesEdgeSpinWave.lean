@@ -163,19 +163,6 @@ def pvbsMultiUnitWeight {N : ℕ} (q : Fin n → ℂ) (η : Fin n → Fin n → 
     (σ : Cfg (n + 1) N) : ℂ :=
   pvbsMultiWeight (fun i => q i / (‖q i‖ : ℂ)) η σ
 
-private theorem extE_norm_one' {η : Fin n → Fin n → ℂ} (hη : IsPVBSExchangePhase η)
-    (a b : Fin (n + 1)) : ‖extE η a b‖ = 1 :=
-  Fin.cases (by simp [pvbsMultiExtPhase])
-    (fun i => Fin.cases (by simp [pvbsMultiExtPhase]) (hη.norm_eq_one i) b) a
-
-private theorem extE_mul_swap' {η : Fin n → Fin n → ℂ} (hη : IsPVBSExchangePhase η)
-    (a b : Fin (n + 1)) : extE η a b * extE η b a = 1 := by
-  have hc : extE η b a = star (extE η a b) :=
-    Fin.cases (Fin.cases (by simp [pvbsMultiExtPhase]) (fun _ => by simp [pvbsMultiExtPhase]) b)
-      (fun i => Fin.cases (by simp [pvbsMultiExtPhase]) (hη.conj_symm i) b) a
-  rw [hc, RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, extE_norm_one' hη]
-  norm_num
-
 private theorem norm_pvbsMultiUnitWeight {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
     (hq : ∀ i, q i ≠ 0) (hη : IsPVBSExchangePhase η) {N : ℕ} (σ : Cfg (n + 1) N) :
     ‖pvbsMultiUnitWeight q η σ‖ = 1 := by
@@ -185,12 +172,8 @@ private theorem norm_pvbsMultiUnitWeight {q : Fin n → ℂ} {η : Fin n → Fin
         Fin.cases (by simp [pvbsMultiExtParam])
           (fun i => by simp [pvbsMultiExtParam, norm_ne_zero_iff.mpr (hq i)]) (σ x)
       rw [h1, one_pow],
-    Finset.prod_eq_one fun p _ => by split_ifs; exacts [extE_norm_one' hη _ _, norm_one], mul_one]
-
-private theorem prod_erase_two' {ι : Type*} [Fintype ι] [DecidableEq ι] {a b : ι} (hab : a ≠ b)
-    (f : ι → ℂ) : ∏ x : ι, f x = f a * (f b * ∏ x ∈ (univ.erase a).erase b, f x) := by
-  rw [← Finset.mul_prod_erase _ f (Finset.mem_univ a),
-    ← Finset.mul_prod_erase _ f (Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ b⟩)]
+    Finset.prod_eq_one fun p _ => by split_ifs; exacts [norm_pvbsMultiExtPhase_eq_one hη _ _,
+      norm_one], mul_one]
 
 private theorem pvbsMultiWeight_adjacent_swap {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
     (hη : IsPVBSExchangePhase η) {N : ℕ} (σ : Cfg (n + 1) N) {k : ℕ} (hk : k + 1 < N)
@@ -203,8 +186,8 @@ private theorem pvbsMultiWeight_adjacent_swap {q : Fin n → ℂ} {η : Fin n �
   have hi01 : i0 ≠ i1 := Fin.ne_of_val_ne (by simp [i0, i1])
   have hgeom : extP q (σ i0) * (∏ x : Fin N, extP q (σ x) ^ x.val) =
       extP q (σ i1) * (∏ x : Fin N, extP q (σ (τ x)) ^ x.val) := by
-    rw [prod_erase_two' hi01 (fun x : Fin N => extP q (σ x) ^ x.val),
-      prod_erase_two' hi01 (fun x : Fin N => extP q (σ (τ x)) ^ x.val),
+    rw [prod_erase_two hi01 (fun x : Fin N => extP q (σ x) ^ x.val),
+      prod_erase_two hi01 (fun x : Fin N => extP q (σ (τ x)) ^ x.val),
       show (∏ x ∈ (univ.erase i0).erase i1, extP q (σ (τ x)) ^ x.val) =
         ∏ x ∈ (univ.erase i0).erase i1, extP q (σ x) ^ x.val from Finset.prod_congr rfl fun x hx =>
         by dsimp only [τ]; rw [Equiv.swap_apply_of_ne_of_ne
@@ -218,7 +201,7 @@ private theorem pvbsMultiWeight_adjacent_swap {q : Fin n → ℂ} {η : Fin n �
     have h10 (ρ : Cfg (n + 1) N) : invF ρ (i1, i0) = 1 :=
       ite_eq_right fun h => absurd h.1 (not_lt.mpr (by simp [Fin.le_def, i0, i1]))
     rw [← Fintype.prod_equiv (Equiv.prodCongr τ τ) (fun p => invF (σ ∘ τ) (τ p.1, τ p.2))
-      (invF (σ ∘ τ)) (fun _ => rfl), prod_erase_two' hpne (invF σ), prod_erase_two' hpne,
+      (invF (σ ∘ τ)) (fun _ => rfl), prod_erase_two hpne (invF σ), prod_erase_two hpne,
       show ∏ p ∈ (univ.erase (i0, i1)).erase (i1, i0), invF σ p =
         ∏ p ∈ (univ.erase (i0, i1)).erase (i1, i0), invF (σ ∘ τ) (τ p.1, τ p.2) from
         Finset.prod_congr rfl fun p hp => by
@@ -232,7 +215,7 @@ private theorem pvbsMultiWeight_adjacent_swap {q : Fin n → ℂ} {η : Fin n �
       simp only [invF, Function.comp_apply, τ, Equiv.swap_apply_left, Equiv.swap_apply_right,
         show i0 < i1 by simp [Fin.lt_def, i0, i1], true_and]
       rcases lt_or_gt_of_ne hne with hab | hba
-      · rw [ite_eq_right (not_lt.mpr hab.le), ite_eq_left hab]; exact (extE_mul_swap' hη _ _).symm
+      · rw [ite_eq_right (not_lt.mpr hab.le), ite_eq_left hab]; exact (extE_mul_swap hη _ _).symm
       · rw [ite_eq_left hba, ite_eq_right (not_lt.mpr hba.le), mul_one]]; ring
   change extP q (σ i0) * ((∏ x, extP q (σ x) ^ x.val) * ∏ p, invF σ p) = extE η (σ i1) (σ i0) *
     extP q (σ i1) * ((∏ x, extP q (σ (τ x)) ^ x.val) * ∏ p, invF (σ ∘ τ) p)
@@ -366,7 +349,7 @@ private theorem pvbsSpinWaveAmp_eq_of_nonempty {N : ℕ} (hn : 2 ≤ n) (σ : Cf
 open Classical in
 /-- General `n`-species Neumann spin-wave left-edge bound state on `N ≥ n + 1` sites (`n ≥ 2`). -/
 def pvbsMultiLeftEdgeSpinWave (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ) (N : ℕ) (hn : 2 ≤ n)
-    (_hN : n + 1 ≤ N) : MSpace n N :=
+    : MSpace n N :=
   WithLp.toLp 2 fun σ =>
     if IsSpinWaveCfg hn σ then (pvbsSpinWaveAmp hn σ : ℂ) * pvbsMultiUnitWeight q η σ else 0
 
@@ -455,7 +438,7 @@ variable {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
 is admissible. -/
 theorem pvbsMultiLeftEdgeSpinWave_ne_zero (hn : 2 ≤ n) {N : ℕ} (hN : n + 1 ≤ N)
     (hq : ∀ i, q i ≠ 0) (hη : IsPVBSExchangePhase η) :
-    pvbsMultiLeftEdgeSpinWave q η N hn hN ≠ 0 := by
+    pvbsMultiLeftEdgeSpinWave q η N hn ≠ 0 := by
   let sp0 : Fin n := ⟨0, by omega⟩
   let σ₀ : Cfg (n + 1) N := fun j =>
     if j.val = 0 then sp0.succ
@@ -510,9 +493,9 @@ theorem pvbsMultiLeftEdgeSpinWave_ne_zero (hn : 2 ≤ n) {N : ℕ} (hN : n + 1 �
   exact mul_ne_zero (Complex.ofReal_ne_zero.mpr hamp) hu hval
 
 /-- `pvbsMultiLeftEdgeSpinWave` is orthogonal to `ker H^{open}_{q, η, N}`. -/
-theorem pvbsMultiLeftEdgeSpinWave_mem_orthogonal_ker (hn : 2 ≤ n) {N : ℕ} (hN : n + 1 ≤ N)
+theorem pvbsMultiLeftEdgeSpinWave_mem_orthogonal_ker (hn : 2 ≤ n) {N : ℕ}
     (hη : IsPVBSExchangePhase η) :
-    pvbsMultiLeftEdgeSpinWave q η N hn hN ∈ (ker (toEuclideanLin (Hopen q η N).hamiltonian))ᗮ :=
+    pvbsMultiLeftEdgeSpinWave q η N hn ∈ (ker (toEuclideanLin (Hopen q η N).hamiltonian))ᗮ :=
   mem_orthogonal_ker_pvbsMultiOpen_of_support_not_noDuplicateSpecies hη fun σ hnd => by
     simp only [pvbsMultiLeftEdgeSpinWave, WithLp.ofLp_toLp]
     exact ite_eq_right fun hσ => absurd hnd (not_noDuplicateSpecies_of_isSpinWaveCfg hn hσ)
@@ -522,10 +505,10 @@ private theorem sum_internal_bonds_leftEdgeSpinWave (hn : 2 ≤ n) {N : ℕ} (hN
     (σ : Cfg (n + 1) N) :
     (∑ s : Fin n,
         toEuclideanLin ((Hopen q η N).term ⟨s.val, by omega⟩)
-          (pvbsMultiLeftEdgeSpinWave q η N hn hN) σ) =
+          (pvbsMultiLeftEdgeSpinWave q η N hn) σ) =
       ((1 - Real.cos (Real.pi / (n + 1 : ℝ)) : ℝ) : ℂ) *
-        pvbsMultiLeftEdgeSpinWave q η N hn hN σ := by
-  let Ψ := pvbsMultiLeftEdgeSpinWave q η N hn hN
+        pvbsMultiLeftEdgeSpinWave q η N hn σ := by
+  let Ψ := pvbsMultiLeftEdgeSpinWave q η N hn
   by_cases hσ : IsSpinWaveCfg hn σ
   · obtain ⟨hne, hxy, hxlt, hylt, hF⟩ := spinWave_min_max_pair hn hσ
     set F := univ.filter fun s : Fin N => σ s = (⟨0, by omega⟩ : Fin n).succ
@@ -620,17 +603,17 @@ with eigenvalue `1 - cos(π / (n + 1))`. -/
 theorem toEuclideanLin_pvbsMultiOpen_leftEdgeSpinWave_exact_eigenvector (hn : 2 ≤ n)
     (hη : IsPVBSExchangePhase η) {r : ℝ} (hr : 0 < r) (hq : ∀ i, ‖q i‖ = r) :
     toEuclideanLin (Hopen q η (n + 1)).hamiltonian
-        (pvbsMultiLeftEdgeSpinWave q η (n + 1) hn le_rfl) =
+        (pvbsMultiLeftEdgeSpinWave q η (n + 1) hn) =
       ((1 - Real.cos (Real.pi / (n + 1 : ℝ)) : ℝ) : ℂ) •
-        pvbsMultiLeftEdgeSpinWave q η (n + 1) hn le_rfl := by
+        pvbsMultiLeftEdgeSpinWave q η (n + 1) hn := by
   ext σ
   simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
     Finset.sum_apply, PiLp.smul_apply, smul_eq_mul]
   rw [show (∑ x : Fin (n + 1 + 1 - 2),
       toEuclideanLin ((Hopen q η (n + 1)).term x)
-        (pvbsMultiLeftEdgeSpinWave q η (n + 1) hn le_rfl) σ) =
+        (pvbsMultiLeftEdgeSpinWave q η (n + 1) hn) σ) =
       ∑ s : Fin n, toEuclideanLin ((Hopen q η (n + 1)).term ⟨s.val, by omega⟩)
-        (pvbsMultiLeftEdgeSpinWave q η (n + 1) hn le_rfl) σ from
+        (pvbsMultiLeftEdgeSpinWave q η (n + 1) hn) σ from
     Fintype.sum_equiv (finCongr (by omega)) _ _ fun _ => rfl]
   exact sum_internal_bonds_leftEdgeSpinWave hn le_rfl hη hr hq σ
 
@@ -638,7 +621,7 @@ theorem toEuclideanLin_pvbsMultiOpen_leftEdgeSpinWave_exact_eigenvector (hn : 2 
 `Re ⟨Ψ_sw, H^{open}_{n+1} Ψ_sw⟩ = (1 - cos(π / (n + 1))) ‖Ψ_sw‖²`. -/
 theorem re_inner_pvbsMultiOpen_leftEdgeSpinWave_eq_succ (hn : 2 ≤ n) (hη : IsPVBSExchangePhase η)
     {r : ℝ} (hr : 0 < r) (hq : ∀ i, ‖q i‖ = r) :
-    let Ψ := pvbsMultiLeftEdgeSpinWave q η (n + 1) hn le_rfl
+    let Ψ := pvbsMultiLeftEdgeSpinWave q η (n + 1) hn
     (⟪Ψ, toEuclideanLin (Hopen q η (n + 1)).hamiltonian Ψ⟫_ℂ).re =
       (1 - Real.cos (Real.pi / (n + 1 : ℝ))) * ‖Ψ‖ ^ 2 := by
   intro Ψ
@@ -650,7 +633,7 @@ theorem re_inner_pvbsMultiOpen_leftEdgeSpinWave_eq_succ (hn : 2 ≤ n) (hη : Is
 `Re ⟨Ψ_sw, H^{open}_N Ψ_sw⟩ = (1 - cos(π / (n + 1)) + r² / (1 + r²)) ‖Ψ_sw‖²`. -/
 theorem re_inner_pvbsMultiOpen_leftEdgeSpinWave_of_add_two_le (hn : 2 ≤ n) {N : ℕ}
     (hN : n + 2 ≤ N) (hη : IsPVBSExchangePhase η) {r : ℝ} (hr : 0 < r) (hq : ∀ i, ‖q i‖ = r) :
-    let Ψ := pvbsMultiLeftEdgeSpinWave q η N hn (by omega)
+    let Ψ := pvbsMultiLeftEdgeSpinWave q η N hn
     (⟪Ψ, toEuclideanLin (Hopen q η N).hamiltonian Ψ⟫_ℂ).re =
       (1 - Real.cos (Real.pi / (n + 1 : ℝ)) + r ^ 2 / (1 + r ^ 2)) * ‖Ψ‖ ^ 2 := by
   intro Ψ
@@ -724,7 +707,7 @@ theorem re_inner_pvbsMultiOpen_leftEdgeSpinWave_of_add_two_le (hn : 2 ≤ n) {N 
 `Re ⟨Ψ_sw, H^{open}_N Ψ_sw⟩ ≤ (1 - cos(π / (n + 1)) + r² / (1 + r²)) ‖Ψ_sw‖²`. -/
 theorem re_inner_pvbsMultiOpen_leftEdgeSpinWave_le (hn : 2 ≤ n) {N : ℕ} (hN : n + 1 ≤ N)
     (hη : IsPVBSExchangePhase η) {r : ℝ} (hr : 0 < r) (hq : ∀ i, ‖q i‖ = r) :
-    let Ψ := pvbsMultiLeftEdgeSpinWave q η N hn hN
+    let Ψ := pvbsMultiLeftEdgeSpinWave q η N hn
     (⟪Ψ, toEuclideanLin (Hopen q η N).hamiltonian Ψ⟫_ℂ).re ≤
       (1 - Real.cos (Real.pi / (n + 1 : ℝ)) + r ^ 2 / (1 + r ^ 2)) * ‖Ψ‖ ^ 2 := by
   by_cases h2 : n + 2 ≤ N
@@ -732,7 +715,7 @@ theorem re_inner_pvbsMultiOpen_leftEdgeSpinWave_le (hn : 2 ≤ n) {N : ℕ} (hN 
   · have hEq : N = n + 1 := by omega
     subst hEq; dsimp only
     rw [re_inner_pvbsMultiOpen_leftEdgeSpinWave_eq_succ hn hη hr hq]
-    have hnn : 0 ≤ (r ^ 2 / (1 + r ^ 2)) * ‖pvbsMultiLeftEdgeSpinWave q η (n + 1) hn le_rfl‖ ^ 2 :=
+    have hnn : 0 ≤ (r ^ 2 / (1 + r ^ 2)) * ‖pvbsMultiLeftEdgeSpinWave q η (n + 1) hn‖ ^ 2 :=
       by positivity
     linarith
 
@@ -746,9 +729,9 @@ theorem not_isGapped_pvbsMultiOpen_leftEdgeSpinWave (hn : 2 ≤ n) {N : ℕ} (hN
     (hγ : 1 - Real.cos (Real.pi / (n + 1 : ℝ)) + r ^ 2 / (1 + r ^ 2) < γ) :
     ¬ ManyBody.IsGapped (Hopen q η N).hamiltonian 0 γ := by
   refine not_isGapped_pvbsMultiOpen_of_rayleigh_lt
-    (pvbsMultiLeftEdgeSpinWave_mem_orthogonal_ker hn hN hη) ?_
+    (pvbsMultiLeftEdgeSpinWave_mem_orthogonal_ker hn hη) ?_
   have hne := pvbsMultiLeftEdgeSpinWave_ne_zero hn hN (fun i => norm_pos_iff.mp (hq i ▸ hr)) hη
-  have hnorm : 0 < ‖pvbsMultiLeftEdgeSpinWave q η N hn hN‖ ^ 2 :=
+  have hnorm : 0 < ‖pvbsMultiLeftEdgeSpinWave q η N hn‖ ^ 2 :=
     sq_pos_of_pos (norm_pos_iff.mpr hne)
   exact (re_inner_pvbsMultiOpen_leftEdgeSpinWave_le hn hN hη hr hq).trans_lt
     (mul_lt_mul_of_pos_right hγ hnorm)

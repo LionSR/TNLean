@@ -39,6 +39,23 @@ local instance translatedTwoPlaquetteHeightOne : Fact (1 < height) :=
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
+omit [Fact (3 < width)] [Fact (2 < height)] in
+/-- A site precedes its upper neighbour exactly when its vertical coordinate does. -/
+theorem up_lt_iff (x : ZMod width) (y : ZMod height) :
+    ((x, y) : X) < (x, y + 1) ↔ y.val < (y + 1).val := by
+  change toLex (x.val, y.val) < toLex (x.val, (y + 1).val) ↔ _
+  simp [Prod.Lex.toLex_lt_toLex]
+
+/-- A horizontal edge of the torus is never a vertical one. -/
+theorem horizontal_ne_vertical (x a : ZMod width) (y b : ZMod height) :
+    ManyBody.Edge.ofAdj (torusGraph_adj_right x y) ≠
+        ManyBody.Edge.ofAdj (torusGraph_adj_up a b) := by
+  apply ManyBody.Edge.ofAdj_ne_of_endpoint_coordinates (torusGraph_adj_right x y)
+    (torusGraph_adj_up a b) Prod.fst rfl
+  by_cases hx : x = a
+  · exact Or.inr (by rw [← hx]; simp)
+  · exact Or.inl hx
+
 /-- The six-site numbering translated to the given torus position.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 def translatedTwoPlaquetteVertex (v : X) (i : Fin 6) : X :=
@@ -63,7 +80,7 @@ noncomputable def translatedTwoPlaquetteVertexEquiv (v : X) :
     · intro i j h
       exact vertex_injective v (congrArg Subtype.val h)
     · intro x
-      obtain ⟨i, _, hi⟩ := Finset.mem_image.mp x.2
+      obtain ⟨i, _, hi⟩ := Finset.mem_image.mp x.property
       exact ⟨i, Subtype.ext hi⟩)
 
 /-- The two-plaquette graph is the actual induced graph at every position.
@@ -103,9 +120,9 @@ theorem translatedTwoPlaquetteTree_le (v : X) :
   have ht := twoPlaquetteTree_le h
   have ha := (translatedTwoPlaquetteIso v).map_rel_iff'.mpr ht
   change (Γₜ).Adj
-    ((translatedTwoPlaquetteVertexEquiv v) ((translatedTwoPlaquetteVertexEquiv v).symm x)).1
-    ((translatedTwoPlaquetteVertexEquiv v) ((translatedTwoPlaquetteVertexEquiv v).symm y)).1 at ha
-  change (Γₜ).Adj x.1 y.1
+    ((translatedTwoPlaquetteVertexEquiv v) ((translatedTwoPlaquetteVertexEquiv v).symm x)).val
+    ((translatedTwoPlaquetteVertexEquiv v) ((translatedTwoPlaquetteVertexEquiv v).symm y)).val at ha
+  change (Γₜ).Adj x.val y.val
   simpa only [Equiv.apply_symm_apply] using ha
 
 /-- The translated block contains exactly six physical spins.
@@ -145,8 +162,8 @@ theorem translatedTwoPlaquetteRegion_connected (v : X) :
 /-- The actual translated region has seven internal bonds.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 theorem translatedTwoPlaquetteRegion_card_internalEdges (v : X) :
-    Fintype.card {e : Edge Γₜ // e.1.1 ∈ translatedTwoPlaquetteRegion v ∧
-      e.1.2 ∈ translatedTwoPlaquetteRegion v} = 7 := by
+    Fintype.card {e : Edge Γₜ // e.val.1 ∈ translatedTwoPlaquetteRegion v ∧
+      e.val.2 ∈ translatedTwoPlaquetteRegion v} = 7 := by
   rw [← Fintype.card_congr (inducedRegionEdgeEquiv (translatedTwoPlaquetteRegion v)),
     ← Fintype.card_congr (ManyBody.Edge.equiv (translatedTwoPlaquetteIso v))]
   exact twoPlaquetteGraph_card_edges
@@ -154,12 +171,13 @@ theorem translatedTwoPlaquetteRegion_card_internalEdges (v : X) :
 /-- The two derived non-tree vertical bonds of the translated region.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 noncomputable def translatedTwoPlaquetteCycleBond (v : X) (i : Fin 2) :
-    {e : {e : Edge Γₜ // e.1.1 ∈ translatedTwoPlaquetteRegion v ∧
-      e.1.2 ∈ translatedTwoPlaquetteRegion v} //
-      ¬ (translatedTwoPlaquetteTree v).Adj ⟨e.1.1.1, e.2.1⟩ ⟨e.1.1.2, e.2.2⟩} := by
+    {e : {e : Edge Γₜ // e.val.1 ∈ translatedTwoPlaquetteRegion v ∧
+      e.val.2 ∈ translatedTwoPlaquetteRegion v} //
+      ¬ (translatedTwoPlaquetteTree v).Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2,
+        e.property.2⟩} := by
   let e := ManyBody.Edge.equiv (translatedTwoPlaquetteIso v) (twoPlaquetteCycleBond i)
   refine ⟨inducedRegionEdgeEquiv (translatedTwoPlaquetteRegion v) e, ?_⟩
-  change ¬ (translatedTwoPlaquetteTree v).Adj e.1.1 e.1.2
+  change ¬ (translatedTwoPlaquetteTree v).Adj e.val.1 e.val.2
   exact (ManyBody.Edge.comap_adj_map_iff (translatedTwoPlaquetteIso v)
     twoPlaquetteTree (twoPlaquetteCycleBond i)).not.mpr (twoPlaquetteCycleBond_not_tree i)
 
@@ -176,12 +194,12 @@ theorem translatedTwoPlaquetteCycleBond_injective (v : X) :
 /-- Each selected bond is the actual upward native step, with sorting retained.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 theorem translatedTwoPlaquetteCycleBond_eq_up (v : X) (i : Fin 2) :
-    (translatedTwoPlaquetteCycleBond v i).1.1 =
+    (translatedTwoPlaquetteCycleBond v i).val.val =
       ManyBody.Edge.ofAdj (torusGraph_adj_up (v.1 + (i.val : ZMod width)) v.2) := by
   symm
   apply ManyBody.Edge.ofAdj_eq_of_endpoints
   have he := ManyBody.Edge.map_endpoints (translatedTwoPlaquetteIso v) (twoPlaquetteCycleBond i)
-  have hlo : (translatedTwoPlaquetteIso v (twoPlaquetteCycleBond i).1.1).1 =
+  have hlo : (translatedTwoPlaquetteIso v (twoPlaquetteCycleBond i).val.1).val =
       (v.1 + (i.val : ZMod width), v.2) := by
     fin_cases i
     · change (((0 : ℕ) : ZMod width) + v.1, ((0 : ℕ) : ZMod height) + v.2) =
@@ -190,7 +208,7 @@ theorem translatedTwoPlaquetteCycleBond_eq_up (v : X) (i : Fin 2) :
     · change (((1 : ℕ) : ZMod width) + v.1, ((0 : ℕ) : ZMod height) + v.2) =
         (v.1 + ((1 : ℕ) : ZMod width), v.2)
       simp [add_comm]
-  have hhi : (translatedTwoPlaquetteIso v (twoPlaquetteCycleBond i).1.2).1 =
+  have hhi : (translatedTwoPlaquetteIso v (twoPlaquetteCycleBond i).val.2).val =
       (v.1 + (i.val : ZMod width), v.2 + 1) := by
     fin_cases i
     · change (((0 : ℕ) : ZMod width) + v.1, ((1 : ℕ) : ZMod height) + v.2) =

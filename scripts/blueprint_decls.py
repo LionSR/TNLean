@@ -3,7 +3,7 @@
 
 With ``--write FILE`` the cited names go to FILE, for ``lake exe checkdecls FILE``: the
 nightly run checks them against the compiled library. Without it, each name's last component
-must occur as an identifier in the sources of TNLean or QICLean. This takes seconds, needs
+must occur as an identifier in the code of TNLean or QICLean. This takes seconds, needs
 no build, and catches the usual mistake: a declaration renamed without its citations.
 """
 
@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 QICLEAN = ROOT / ".lake/packages/qiclean/QICLean"
 COMMENT = re.compile(r"(?<!\\)%.*\n?\s*")
+LEAN_COMMENT = re.compile(r"/-(?:[^-]|-(?!/))*-/|--[^\n]*")
 NAME = re.compile(r"[\w.'!?«»†]+")
 IDENTIFIER = re.compile(r"[\w'!?†]+")
 # Declarations of Mathlib, which the source check does not read.
@@ -53,7 +54,7 @@ def glossary_names() -> dict[str, list[str]]:
 
 def identifiers(directory: Path) -> set[str]:
     return {word for path in directory.rglob("*.lean")
-            for word in IDENTIFIER.findall(path.read_text(encoding="utf-8"))}
+            for word in IDENTIFIER.findall(LEAN_COMMENT.sub(" ", path.read_text(encoding="utf-8")))}
 
 
 def main() -> int:

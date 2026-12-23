@@ -32,9 +32,9 @@ Source: Section 5 of
 def joinCutPrefix {d N : ℕ} (j k : ℕ) (u : RegionConfig (fun _ : Fin N ↦ Fin d) (interval N 0 j))
     (w : RegionConfig (fun _ : Fin N ↦ Fin d) (interval N j k)) : RegionConfig (fun _ : Fin N ↦ Fin
         d) (interval N 0 k) :=
-  fun s ↦ if h : s.val < j then u ⟨s.1, ManyBody.mem_interval_zero_iff.mpr h⟩
-    else w ⟨s.1, ManyBody.mem_interval.mpr ⟨Nat.le_of_not_lt h,
-        ManyBody.mem_interval_zero_iff.mp s.2⟩⟩
+  fun s ↦ if h : s.val < j then u ⟨s.val, ManyBody.mem_interval_zero_iff.mpr h⟩
+    else w ⟨s.val, ManyBody.mem_interval.mpr ⟨Nat.le_of_not_lt h,
+        ManyBody.mem_interval_zero_iff.mp s.property⟩⟩
 
 /-- Joining a middle interval configuration with a suffix configuration.
 Source: Section 5 of
@@ -42,10 +42,10 @@ Source: Section 5 of
 def joinCutSuffix {d N : ℕ} (j k : ℕ) (w : RegionConfig (fun _ : Fin N ↦ Fin d) (interval N j k))
     (v : ComplConfig (fun _ : Fin N ↦ Fin d) (interval N 0 k)) : ComplConfig
         (fun _ : Fin N ↦ Fin d) (interval N 0 j) :=
-  fun s ↦ if h : s.val < k then w ⟨s.1,
-      ManyBody.mem_interval.mpr ⟨ManyBody.notMem_interval_zero_iff.mp s.2,
+  fun s ↦ if h : s.val < k then w ⟨s.val,
+      ManyBody.mem_interval.mpr ⟨ManyBody.notMem_interval_zero_iff.mp s.property,
       h⟩⟩
-    else v ⟨s.1, ManyBody.notMem_interval_zero_iff.mpr (Nat.le_of_not_lt h)⟩
+    else v ⟨s.val, ManyBody.notMem_interval_zero_iff.mpr (Nat.le_of_not_lt h)⟩
 
 /-- Splitting a longer prefix into its shorter prefix and middle interval
 is a bijection on physical configurations.
@@ -54,8 +54,8 @@ Source: Section 5 of
 def cutPrefixIntervalConfigEquiv (d N j k : ℕ) (hjk : j ≤ k) :
     RegionConfig (fun _ : Fin N ↦ Fin d) (interval N 0 k) ≃ (RegionConfig (fun _ : Fin N ↦ Fin d)
         (interval N 0 j) × RegionConfig (fun _ : Fin N ↦ Fin d) (interval N j k)) where
-  toFun v := (fun s ↦ v ⟨s.1, ManyBody.interval_mono le_rfl hjk s.2⟩,
-    fun s ↦ v ⟨s.1, ManyBody.mem_interval_zero_iff.mpr (ManyBody.mem_interval.mp s.2).2⟩)
+  toFun v := (fun s ↦ v ⟨s.val, ManyBody.interval_mono le_rfl hjk s.property⟩,
+    fun s ↦ v ⟨s.val, ManyBody.mem_interval_zero_iff.mpr (ManyBody.mem_interval.mp s.property).2⟩)
   invFun uw := joinCutPrefix j k uw.1 uw.2
   left_inv v := by
     funext s
@@ -64,9 +64,9 @@ def cutPrefixIntervalConfigEquiv (d N j k : ℕ) (hjk : j ≤ k) :
   right_inv uw := by
     apply Prod.ext
     · funext s
-      simp [joinCutPrefix, ManyBody.mem_interval_zero_iff.mp s.2]
+      simp [joinCutPrefix, ManyBody.mem_interval_zero_iff.mp s.property]
     · funext s
-      simp [joinCutPrefix, Nat.not_lt_of_ge (ManyBody.mem_interval.mp s.2).1]
+      simp [joinCutPrefix, Nat.not_lt_of_ge (ManyBody.mem_interval.mp s.property).1]
 
 /-- The two bounding coefficient flattenings agree when the same middle
 configuration is joined to the prefix or to the suffix.
@@ -195,9 +195,11 @@ def joinCutInterval {d N : ℕ} (j k l : ℕ) (w : RegionConfig (fun _ : Fin N �
     k))
     (z : RegionConfig (fun _ : Fin N ↦ Fin d) (interval N k l)) : RegionConfig (fun _ : Fin N ↦ Fin
         d) (interval N j l) :=
-  fun s ↦ if h : s.val < k then w ⟨s.1, ManyBody.mem_interval.mpr ⟨(ManyBody.mem_interval.mp s.2).1,
+  fun s ↦ if h : s.val < k then w ⟨s.val, ManyBody.mem_interval.mpr
+    ⟨(ManyBody.mem_interval.mp s.property).1,
       h⟩⟩
-    else z ⟨s.1, ManyBody.mem_interval.mpr ⟨Nat.le_of_not_lt h, (ManyBody.mem_interval.mp s.2).2⟩⟩
+    else z ⟨s.val, ManyBody.mem_interval.mpr ⟨Nat.le_of_not_lt h,
+      (ManyBody.mem_interval.mp s.property).2⟩⟩
 
 /-- Joining consecutive physical intervals to a prefix is associative.
 Source: Section 5 of

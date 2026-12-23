@@ -20,7 +20,7 @@ The networks are the edge-dependent contractions of
 physical spaces, edge-dependent virtual alphabets and arbitrary inserted bond
 matrices. No positivity or Hermiticity of the contracted operator is assumed.
 The same extraction for tensors on a finite simple graph is in
-`TNLean.PEPS.Approximation.VectorColumn`.
+`TNLean.PEPS.Approximation.Routing.VectorColumn`.
 
 ## Main results
 

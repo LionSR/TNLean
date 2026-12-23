@@ -173,11 +173,11 @@ end DiscreteH2
 
 section GaugeAndRightDressed
 
-private theorem gl_mul_inv {D : ℕ} (X : GL (Fin D) ℂ) :
+theorem gl_mul_inv {D : ℕ} (X : GL (Fin D) ℂ) :
     (X : Matrix (Fin D) (Fin D) ℂ) * ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = 1 :=
   Units.mul_inv X
 
-private theorem gl_inv_mul {D : ℕ} (X : GL (Fin D) ℂ) :
+theorem gl_inv_mul {D : ℕ} (X : GL (Fin D) ℂ) :
     ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * (X : Matrix (Fin D) (Fin D) ℂ) = 1 :=
   Units.inv_mul X
 

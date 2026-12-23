@@ -19,7 +19,7 @@ This is the algebraic part of the classical-diagonal analysis of the estimate
 in Proposition 4.5 of arXiv:1606.00608.  Combined with Theorem 4.1 of
 arXiv:1704.06507, it gives the stronger classical estimate
 $I(X:Y) \leq 2\log D$.  The information-versus-rank theorem is formalized in
-`TNLean.Entropy.ClassicalMutualInformation`; rank invariance under scalar
+`QICLean.Entropy.Classical.MutualInformation`; rank invariance under scalar
 normalization is supplied by Mathlib, while scalar extension is proved in
 `QICLean.Algebra.Matrix.MatrixRankBaseChange`.
 
@@ -125,7 +125,7 @@ quantum mutual information.
 This conditional form keeps the real coefficient matrix, its normalization,
 and its scalar-extension identity as explicit hypotheses.  For a positive
 diagonal finite-chain operator they are derived in
-`TNLean.MPS.MPDO.DiagonalFiniteChain`. -/
+`TNLean.MPS.MPDO.Entropy.DiagonalFiniteChain`. -/
 theorem diagonalCut_classicalMutualInformation_le_two_log [NeZero D]
     (M : MPOTensor d D) (L R : ℕ)
     (W P : Matrix (Fin L → Fin d) (Fin R → Fin d) ℝ) (Z : ℝ)

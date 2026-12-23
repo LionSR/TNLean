@@ -47,13 +47,13 @@ abbrev EndpointConfig (D : Edge → Type*) := (p : Endpoint Edge) → D p.1
 
 /-- The local virtual configuration at a vertex. -/
 abbrev LocalConfig (tail head : Edge → Vertex) (D : Edge → Type*) (v : Vertex) :=
-  (p : IncidentEndpoint tail head v) → D p.1.1
+  (p : IncidentEndpoint tail head v) → D p.val.1
 
 variable (tail head : Edge → Vertex) (D : Edge → Type*)
 
 /-- Regrouping independent endpoint labels by the vertex where they occur. -/
 def endpointSiteEquiv : EndpointConfig D ≃ ((v : Vertex) → LocalConfig tail head D v) where
-  toFun β _ p := β p.1
+  toFun β _ p := β p.val
   invFun η p := η (endpointVertex tail head p) ⟨p, rfl⟩
   left_inv _ := rfl
   right_inv η := by
@@ -64,7 +64,7 @@ def endpointSiteEquiv : EndpointConfig D ≃ ((v : Vertex) → LocalConfig tail 
 
 @[simp]
 theorem endpointSiteEquiv_apply (β : EndpointConfig D) (v : Vertex)
-    (p : IncidentEndpoint tail head v) : endpointSiteEquiv tail head D β v p = β p.1 := rfl
+    (p : IncidentEndpoint tail head v) : endpointSiteEquiv tail head D β v p = β p.val := rfl
 
 @[simp]
 theorem endpointSiteEquiv_symm_apply (η : (v : Vertex) → LocalConfig tail head D v)
@@ -92,7 +92,7 @@ variable [Fintype Vertex] [Fintype Edge] [DecidableEq Vertex]
 /-- A product over site-local incidences is exactly the product over all endpoints. -/
 theorem prod_incident_eq_prod_endpoint {M : Type*} [CommMonoid M]
     (f : Endpoint Edge → M) :
-    (∏ v, ∏ p : IncidentEndpoint tail head v, f p.1) = ∏ p, f p := by
+    (∏ v, ∏ p : IncidentEndpoint tail head v, f p.val) = ∏ p, f p := by
   classical
   exact Fintype.prod_fiberwise (endpointVertex tail head) f
 
@@ -106,7 +106,7 @@ theorem prod_endpoint_eq_prod_edge {M : Type*} [CommMonoid M]
 /-- Product regrouping from vertex incidences to independently labelled edges. -/
 theorem prod_incident_eq_prod_edge {M : Type*} [CommMonoid M]
     (f : Endpoint Edge → M) :
-    (∏ v, ∏ p : IncidentEndpoint tail head v, f p.1) =
+    (∏ v, ∏ p : IncidentEndpoint tail head v, f p.val) =
       ∏ e, f (e, false) * f (e, true) := by
   rw [prod_incident_eq_prod_endpoint, prod_endpoint_eq_prod_edge]
 

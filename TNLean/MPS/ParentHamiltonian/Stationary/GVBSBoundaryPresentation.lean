@@ -99,12 +99,6 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3, lines 1441--1442. -/
 def bondStateDensity (φ : Fin k × Fin k → ℂ) : Matrix (Fin k) (Fin k) ℂ :=
   leftBondDensity φ 1
 
-/-- Left boundary contraction preserves positive semidefiniteness. -/
-theorem leftBondDensity_posSemidef (φ : Fin k × Fin k → ℂ)
-    {P : Matrix (Fin k) (Fin k) ℂ} (hP : P.PosSemidef) :
-    (leftBondDensity φ P).PosSemidef :=
-  (hP.conjTranspose_mul_mul_same (bondMatrix φ)).transpose
-
 /-- The bond functional on a Kronecker product is a trace against
 `leftBondDensity`. -/
 theorem bondFunctional_kronecker (φ : Fin k × Fin k → ℂ)
@@ -351,11 +345,11 @@ theorem heisenbergMultiSiteMap_one (G : GVBSData d k) (n : ℕ)
   induction n generalizing B with
   | zero =>
     simp only [heisenbergMultiSiteMap, Matrix.one_apply, ite_smul, one_smul, zero_smul,
-      Finset.sum_ite_eq, Finset.mem_univ, ite_true, pow_zero, Module.End.one_apply]
+      Finset.sum_ite_eq, Finset.mem_univ, ite_true, pow_zero, one_apply_eq_self]
     rw [Fintype.sum_unique]
     simp
   | succ n ih =>
-    rw [pow_succ', Module.End.mul_apply, ← ih]
+    rw [pow_succ', mul_apply_eq_comp, ← ih]
     simp only [heisenbergMultiSiteMap, Matrix.one_apply, ite_smul, one_smul, zero_smul,
       Finset.sum_ite_eq, Finset.mem_univ, ite_true, Kraus.adjointMapLM_apply,
       Kraus.adjointMap_apply]
@@ -426,7 +420,7 @@ theorem finiteChainNumerator_eq_trace_forward (G : GVBSData d k)
     | zero => intro U V; rfl
     | succ m ih =>
       intro U V
-      rw [pow_succ', pow_succ, Module.End.mul_apply, Module.End.mul_apply,
+      rw [pow_succ', pow_succ, mul_apply_eq_comp, mul_apply_eq_comp,
         Kraus.adjointMapLM_apply, trace_mul_adjointMap_eq_trace_map_mul]
       exact ih (Kraus.map G.heisenbergTensor U) V
   rw [hpow ℓ (leftBondDensity G.bondVec P), heisenbergMultiSiteMap]
@@ -775,9 +769,9 @@ private theorem finiteChainNumerator_eq_observableInsertionExpectation_of_simila
   have hpowL :
       (Kraus.mapLM G.heisenbergTensor ^ ℓ) (GVBSData.leftBondDensity G.bondVec 1) = ρᵀ := by
     change (Kraus.mapLM G.heisenbergTensor ^ ℓ) (GVBSData.bondStateDensity G.bondVec) = ρᵀ
-    rw [Module.End.pow_apply, Function.IsFixedPt.iterate hKFix ℓ, hBond]
+    rw [pow_apply_eq_iterate, Function.IsFixedPt.iterate hKFix ℓ, hBond]
   have hpowR : (Kraus.adjointMapLM G.heisenbergTensor ^ r) (1 : Matrix (Fin D) (Fin D) ℂ) = 1 := by
-    rw [Module.End.pow_apply, Function.IsFixedPt.iterate hAdjFix r]
+    rw [pow_apply_eq_iterate, Function.IsFixedPt.iterate hAdjFix r]
   have hEval (w : List (Fin d)) :
       Kraus.evalWord G.forwardTensor w = Sinv * Kraus.evalWord A w * S := by
     rw [hFwd]

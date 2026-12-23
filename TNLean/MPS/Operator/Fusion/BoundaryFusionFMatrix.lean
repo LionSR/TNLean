@@ -12,7 +12,7 @@ import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
 GLM23 uses the analysis-oriented fusion comparison: left-tree analysis
 followed by right-tree synthesis. The actual contraction below has rows
 `(e,mu,nu)` and columns `(f,lambda,sigma)`. It agrees with the inverse of
-the printed comparison in the reused complete-zipper API, including after
+the printed comparison in the complete-zipper construction, including after
 any common physical blocking that leaves the virtual maps unchanged.
 
 This is a coefficient construction, with zero entries allowed. No

@@ -15,9 +15,9 @@ import TNLean.MPS.Examples.Dimer.TwistedDimerHorizontalCF
 
 **Scope: Definition 4.7 fails for the twisted dimer at every blocking
 length.** The $\mathbb Z_2$-twisted quantum dimer `T` of
-`TNLean.MPS.MPDO.TwistedDimer` is a project example, not a tensor stated in
+`TNLean.MPS.Examples.Dimer.TwistedDimer` is a project example, not a tensor stated in
 the source. Its tensor on the pair alphabet is in literal canonical form with the two
-rescaled horizontal blocks (`TNLean.MPS.MPDO.TwistedDimerHorizontalCF`).
+rescaled horizontal blocks (`TNLean.MPS.Examples.Dimer.TwistedDimerHorizontalCF`).
 Blocking $L$ sites keeps this canonical form, and its BNT refinement supplies
 a BNT sector presentation of the blocked tensor. The rescaled
 block $k = 1$ has vanishing physical-trace transfer, and blocking raises the

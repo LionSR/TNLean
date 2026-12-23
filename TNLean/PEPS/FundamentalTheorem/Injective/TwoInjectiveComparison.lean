@@ -23,11 +23,9 @@ variable {bondDim : Bond → Type*} [∀ b, Fintype (bondDim b)]
 
 /-! ### General bilinear separation and reindexing
 
-These are general finite-dimensional linear-algebra lemmas rather than PEPS
-contraction facts. The coefficient-separation lemma belongs in a future
-`TNLean/Algebra/OperatorSchmidt.lean`; the finite Pi-type reindexing lemma
-belongs in a future `TNLean/Algebra/FinitePi.lean`. They remain here only as
-local support for the two-injective comparison. -/
+Two general finite-dimensional lemmas, one on the coefficients of a bilinear
+form and one on sums over a finite product type, stated here because only the
+two-injective comparison uses them. -/
 
 omit [Fintype Bond] [(b : Bond) → Fintype (bondDim b)] in
 /-- Coefficient matching for a bilinear form over two linearly independent
@@ -389,8 +387,7 @@ When the shared-bond configuration family is nonempty the result is the
 substantive case `two_injective_tensor_insertion_comparison_core`: the fully
 contracted identity yields a bond gauge that the one-leg-open contractions force
 to be a nonzero scalar multiple of the identity, giving $A_1=\lambda B_1$ and
-$A_2=\lambda^{-1}B_2$ (arXiv:1804.04964, Section 3, lines 1157--1204). The
-single-shared-bond specialization is `two_injective_tensor_insertion_comparison_singletonBond`.
+$A_2=\lambda^{-1}B_2$ (arXiv:1804.04964, Section 3, lines 1157--1204).
 When some shared bond carries an empty index space the configuration family is
 empty and the conclusion holds vacuously
 (`twoBlockReciprocalScalarProportional_of_isEmpty_config`). -/

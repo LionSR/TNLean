@@ -850,7 +850,6 @@ theorem charpoly_roots_three :
   simp only [← Multiset.singleton_add]
   abel
 
-set_option maxRecDepth 10000 in
 /-- The normalized four-site state has nonzero eigenvalues $41/128$ once, $15/128$ four times,
 and $9/128$ three times. Its remaining 248 characteristic-polynomial roots are zero. CPSV16
 Example 4.10, lines 897--905. -/

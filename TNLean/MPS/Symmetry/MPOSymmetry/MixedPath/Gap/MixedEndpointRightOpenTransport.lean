@@ -34,12 +34,12 @@ variable {d₁ d₂ R N : ℕ}
 
 /-- Reindexing physical letters commutes with replacement of a cyclic
 window, including the unchanged spectator sites. -/
-theorem reindex_cyclicCfg
+theorem reindex_replaceWindow
     (e : Fin d₁ ≃ Fin d₂) (i : Fin N) (ω : Cfg d₁ R) (τ : Cfg d₁ N) :
-    (fun k => e (cyclicCfg (Fin.pos i) R i ω τ k)) =
-      cyclicCfg (Fin.pos i) R i (fun r => e (ω r)) (fun k => e (τ k)) := by
+    (fun k => e (replaceWindow R i τ ω k)) =
+      replaceWindow R i (fun k => e (τ k)) (fun r => e (ω r)) := by
   funext k
-  simp only [cyclicCfg]
+  simp only [replaceWindow]
   split_ifs <;> rfl
 
 /-- The actual cyclic window restriction intertwines physical alphabet
@@ -47,15 +47,15 @@ reindexing with its shorter-window counterpart. -/
 theorem withLpMap_cyclicRestrictₗ_physicalReindex
     (e : Fin d₁ ≃ Fin d₂) (i : Fin N) (τ : Cfg d₁ N)
     (v : EuclideanSpace ℂ (Cfg d₂ N)) :
-    LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i τ) (physicalReindexLinearIsometryEquiv e
+    LinearMap.withLpMap 2 (cyclicRestrictₗ R i τ) (physicalReindexLinearIsometryEquiv e
         N v) =
       physicalReindexLinearIsometryEquiv e R
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i (fun k => e (τ k))) v) := by
+        (LinearMap.withLpMap 2 (cyclicRestrictₗ R i (fun k => e (τ k))) v) := by
   apply PiLp.ext
   intro ω
-  change v (fun k => e (cyclicCfg (Fin.pos i) R i ω τ k)) =
-    v (cyclicCfg (Fin.pos i) R i (fun r => e (ω r)) (fun k => e (τ k)))
-  rw [reindex_cyclicCfg]
+  change v (fun k => e (replaceWindow R i τ ω k)) =
+    v (replaceWindow R i (fun k => e (τ k)) (fun r => e (ω r)))
+  rw [reindex_replaceWindow]
 
 /-- If a local matrix is the conjugate of another by the physical reindexing isometry, each
 term of its translates on the ring intertwines with the corresponding term of the other under
@@ -80,7 +80,7 @@ theorem toEuclideanLin_translationInvariant_term_physicalReindex_apply
     change physicalReindexLinearIsometryEquiv e R
         (Matrix.toEuclideanLin h ((physicalReindexLinearIsometryEquiv e R).symm
           (physicalReindexLinearIsometryEquiv e R
-            (LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i (fun k => e (σ k))) v))))
+            (LinearMap.withLpMap 2 (cyclicRestrictₗ R i (fun k => e (σ k))) v))))
         (extractWindow R i σ) =
       Matrix.toEuclideanLin ((translationInvariant N h).term i) v (fun k => e (σ k))
     rw [LinearIsometryEquiv.symm_apply_apply,

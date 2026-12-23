@@ -45,8 +45,6 @@ private theorem mixed_probe_letters (t : ℝ) :
       Matrix.fromBlocks, Matrix.single_apply, finProdFinEquiv, finSumFinEquiv, Fin.divNat,
       Fin.modNat, Fin.addCases, Matrix.one_apply]
 
-set_option maxHeartbeats 800000 in
--- Four physical columns have nine entries, each with four virtual matrix coefficients.
 private theorem adjoint_probe_columns (j : Fin 9) :
     physicalAdjointTensor mixedMPO (0, j) =
       (if j = 0 then Matrix.single 0 0 1 else 0) ∧

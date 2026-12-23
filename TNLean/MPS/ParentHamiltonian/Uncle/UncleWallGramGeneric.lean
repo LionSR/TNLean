@@ -115,10 +115,10 @@ theorem uncleWallSlopeQuadratic_positive_open_dense [NeZero a] [NeZero b]
     uncleWallSlopeQuadratic_radical_ne_top A B R₀ L₀ hPert ρ hρ hSpect
   simp only [wallQuadratic_positive_set_eq_compl_radical _
     (uncleWallSlopeQuadratic_nonneg A B ρ hρ.posSemidef hA hB hSpect)]
-  refine ⟨S.closed_of_finiteDimensional.isOpen_compl, ?_⟩
+  refine ⟨S.isClosed_of_finiteDimensional.isOpen_compl, ?_⟩
   apply interior_eq_empty_iff_dense_compl.mp
   by_contra h
-  exact hproper (S.eq_top_of_nonempty_interior' (Set.nonempty_iff_ne_empty.mpr h))
+  exact hproper (S.eq_top_of_nonempty_interior' (Set.ne_empty_iff_nonempty.mp h))
 
 omit [DecidableEq α] in
 /-- The zero wall coefficient has zero additive Haar measure;

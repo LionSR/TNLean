@@ -99,16 +99,12 @@
     $\sum_a A^aE_{10}(A^a)^\dagger$ is zero.
 \end{proof}
 
-\begin{lemma}[Spectra of the local factor and the transfer map]%
+\begin{lemma}[Spectrum of the transfer map]%
     \label{thm:mpdo_bnt_label_rescaling_stable_spectral}
-    \lean{MPOTensor.RescalingStableLengthDependentRFP.%
-        wMat_eigenvalue_eq_oneLabelChi_entry}
     \lean{MPOTensor.RescalingStableLengthDependentRFP.transferMap_A_eigen}
     \leanok
     \uses{thm:mpdo_bnt_label_rescaling_stable_length_dependence}
-    The two diagonal entries of $\chi$ are eigenvalues of the local
-    factor $W$: the uniform vector has eigenvalue $1$, and
-    the alternating vector has eigenvalue $7/25$. The transfer map
+    The transfer map
     $\E_A(Y)=\sum_a A^aY(A^a)^\dagger$ has eigenvalues $1,7/25,0,0$,
     counted with multiplicity.
     The identity is fixed, the traceless diagonal matrix
@@ -120,16 +116,6 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpdo_rescaling_transfer_unital,thm:mpdo_rescaling_transfer_diag_alt,thm:mpdo_rescaling_transfer_single_zero_one,thm:mpdo_rescaling_transfer_single_one_zero}
-    The uniform and alternating vectors are eigenvectors of the explicit
-    $2\times2$ matrix $W$:
-    \begin{align}
-        W\begin{pmatrix}1\\1\end{pmatrix}
-         & =\begin{pmatrix}1\\1\end{pmatrix},
-        \notag                                             \\
-        W\begin{pmatrix}1\\-1\end{pmatrix}
-         & =\frac{7}{25}\begin{pmatrix}1\\-1\end{pmatrix}.
-        \notag
-    \end{align}
     Direct expansion of the letter matrices gives the action on a basis
     of $\MN{2}$:
     \begin{align}
@@ -299,7 +285,7 @@
     and therefore vanishes whenever either bond match fails.
     Write $e_0=(1,1)$ and $e_1=(1,-1)$ for the eigenvectors of $W$,
     with eigenvalues $\lambda_0=1$ and $\lambda_1=7/25$
-    (Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_spectral}).
+    (Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_chi_attachment}).
     The two Kraus operators of $T$ have amplitudes
     $\sqrt{25\lambda_s/64}$ on $e_s$. For $b,b'\in\{0,1\}$,
     the eigendecomposition of $W$ gives

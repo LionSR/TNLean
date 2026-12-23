@@ -251,12 +251,12 @@ positive length spanning the identity has a positive-definite fixed point. No
 product is required to be fixed.\footnote{Formal declaration:
 \leanid{IsPositiveMap.%
 exists_posDef_fixedPoint_of_traceNonincreasing_of_fixed_product_span}
-in \doclink{TNLean/Channel/FixedPoint/TraceNonincreasingProductSpan}.}
+in \path{QICLean/Channel/FixedPoint/DirectSum/TraceNonincreasingDirectSum.lean}.}
 The finite-product version and its combination with the density-block
 dimension bound are also formalized.\footnote{Formal declarations:
 \leanid{Matrix.IsPositiveDirectSumMap.%
 exists_posDef_fixedFamily_of_fixed_product_span}
-in \doclink{TNLean/Channel/FixedPoint/TraceNonincreasingDirectSum}, and
+in \path{QICLean/Channel/FixedPoint/DirectSum/TraceNonincreasingDirectSum.lean}, and
 \leanid{MPOTensor.%
 eq_id_of_weightedVerticalBondContractions_fixed_of_traceAdjointSchwarz}
 in \doclink{TNLean/MPS/MPDO/SectorMaps/VerticalSectorIdentity}.}
@@ -405,15 +405,15 @@ implementer $P$. Preservation of the adjoint forces $P^*P$ to be a positive
 scalar matrix, and normalization gives a unitary implementer on the actual
 target block.\footnote{Formal declarations:
 \leanid{TwoSidedIdeal.exists_blockEquiv_of_ringEquiv_pi_simple} in
-\doclink{TNLean/Algebra/BlockPermutation};
+\path{QICLean/Algebra/MatrixAlgebra/BlockPermutation.lean};
 \leanid{Matrix.exists_unitary_conj_of_starAlgEquiv_matrix} and
 \leanid{Matrix.%
 exists_unitary_block_implementers_of_starAlgEquiv_pi_matrix} in
-\doclink{TNLean/Algebra/SkolemNoetherUnitary};
+\path{QICLean/Algebra/MatrixAlgebra/SkolemNoetherUnitary.lean};
 \leanid{Matrix.exists_blockEquiv_dim_eq_of_starAlgEquiv_pi_matrix} and
 \leanid{Matrix.%
 exists_blockEquiv_dim_eq_unitary_of_mutual_inverse_kraus_direct_sum_maps} in
-\doclink{TNLean/Channel/FixedPoint/DirectSumBlockPermutation}.}
+\path{QICLean/Channel/FixedPoint/DirectSum/DirectSumBlockPermutation.lean}.}
 
 The trace pairing for this unitary $*$-algebra isomorphism identifies it with
 the original forward map, not only with the adjoint of the inverse. Its inverse
@@ -423,7 +423,7 @@ single-summand formulas for $\widetilde T$ and $\widetilde S$ stated at
 line~1997 of Ref.~\cite{Cirac2016MPDO_arXiv}.\footnote{Formal declarations:
 \leanid{Matrix.%
 exists_blockEquiv_dim_eq_unitary_forward_of_mutual_inverse_kraus_direct_sum_maps}
-in \doclink{TNLean/Channel/FixedPoint/DirectSumBlockPermutation}, and
+in \path{QICLean/Channel/FixedPoint/DirectSum/DirectSumBlockPermutation.lean}, and
 \leanid{MPOTensor.transportedVerticalSector_exists_unitaryBlockEquiv} in
 \doclink{TNLean/MPS/MPDO/SectorMaps/VerticalSectorIdentity}, and
 \leanid{MPOTensor.%

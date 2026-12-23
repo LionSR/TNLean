@@ -96,7 +96,7 @@ theorem physical_label_eq_of_translationInvariant_projector_coeff_ne_zero
     hRM _ hh ψ).mp hzero
   have hadj (i : Fin M) : label (σ (i + 1)) = label (σ i) := by
     by_contra hne
-    let v := LinearMap.withLpMap 2 (cyclicRestrictₗ (Fin.pos i) R i σ) ψ
+    let v := LinearMap.withLpMap 2 (cyclicRestrictₗ R i σ) ψ
     have hlocal : Sᗮ.starProjection v = 0 := by
       have h := hsections i σ
       rwa [Submodule.toEuclideanLin_starProjectionMatrix] at h
@@ -123,8 +123,8 @@ theorem physical_label_eq_of_translationInvariant_projector_coeff_ne_zero
       rw [hfirst, hsecond]
       exact Ne.symm hne
     have hentry := hS v hv (extractWindow R i σ) hlabels
-    change ψ (cyclicCfg (Fin.pos i) R i (extractWindow R i σ) σ) = 0 at hentry
-    rw [cyclicCfg_extractWindow (Fin.pos i) hRM] at hentry
+    change ψ (replaceWindow R i σ (extractWindow R i σ)) = 0 at hentry
+    rw [replaceWindow_extractWindow] at hentry
     exact hσ hentry
   intro i
   apply Fin.cyclic_induction (P := fun j ↦ label (σ j) = label (σ ⟨0, by omega⟩))

@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sirui Lu
 -/
 import Mathlib.LinearAlgebra.Projection
-import Mathlib.Tactic
 import QICLean.Kraus.Word
 import TNLean.MPS.Tensor
 import QICLean.Kraus.WordCompression
@@ -102,7 +101,9 @@ theorem _root_.TNLean.MPS.FundamentalTheorem.exists_allWordCompression_of_hasInv
   · apply Matrix.toLin'.injective
     change Matrix.toLin' (LinearMap.toMatrix' Wlin * LinearMap.toMatrix' Vlin) =
       Matrix.toLin' (1 : Matrix (Fin d) (Fin d) ℂ)
-    rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', Matrix.toLin'_toMatrix', Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix',
+      LinearMap.mulVecLin_toMatrix',
+      Matrix.toLin'_apply', Matrix.mulVecLin_one]
     apply LinearMap.ext
     intro x
     change Wlin (Vlin x) = x
@@ -113,25 +114,26 @@ theorem _root_.TNLean.MPS.FundamentalTheorem.exists_allWordCompression_of_hasInv
     change Matrix.toLin'
         ((LinearMap.toMatrix' Wlin * evalWord B w) * LinearMap.toMatrix' Vlin) =
       Matrix.toLin' (evalWord A w)
-    rw [Matrix.toLin'_mul, Matrix.toLin'_mul, Matrix.toLin'_toMatrix',
-      Matrix.toLin'_toMatrix']
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul,
+      LinearMap.mulVecLin_toMatrix', LinearMap.mulVecLin_toMatrix']
     apply LinearMap.ext
     intro x
     change Wlin ((Matrix.toLin' (evalWord B w)) (Vlin x)) =
       Matrix.toLin' (evalWord A w) x
     have hmem : evalWord B w *ᵥ (Vlin x) ∈ Q.R := by
-      simpa [Vlin, Matrix.toLin'_apply] using Q.evalWord_mem w (s x)
+      simpa [Vlin, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using Q.evalWord_mem w (s x)
     calc
       Wlin ((Matrix.toLin' (evalWord B w)) (Vlin x))
           = Q.q ⟨evalWord B w *ᵥ (s x), hmem⟩ := by
               have hp : p (evalWord B w *ᵥ (s x : Fin D → ℂ)) =
                   ⟨evalWord B w *ᵥ (s x : Fin D → ℂ), hmem⟩ :=
                 Submodule.projectionOnto_apply_of_mem_left hC hmem
-              simp [Wlin, Vlin, p, Matrix.toLin'_apply, hp]
+              simp [Wlin, Vlin, p, hp]
       _ = evalWord A w *ᵥ Q.q (s x) := TNLean.MPS.FundamentalTheorem.q_evalWord Q w (s x)
       _ = Matrix.toLin' (evalWord A w) x := by
               have hx := congrArg (fun f : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ) => f x) hs
-              simpa [Matrix.toLin'_apply] using congrArg (fun y => evalWord A w *ᵥ y) hx
+              simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+                using congrArg (fun y => evalWord A w *ᵥ y) hx
 
 /-- An invariant subquotient gives the sharp finite word-compression certificate. -/
 theorem _root_.TNLean.MPS.FundamentalTheorem.hasWordCompressionUpTo_of_hasInvariantSubquotient

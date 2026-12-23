@@ -167,17 +167,17 @@ theorem forallQueries_isBondBounded_genericMergeTreeProgram_of_valid {L q : ℕ}
       (∀ v ∈ S2, IsIntervalOpenMPS hkr hrL Bnode v) →
       let prog := nodeStep p k r hpk hkr hrL hlong S1 S2
       let out := FreeM.eval o prog
-      ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded prog ∧
+      ForallQueries o ALVVQuery.IsBondBounded prog ∧
         Module.finrank ℂ out ≤ dOut ∧
         ∀ v ∈ out, IsIntervalOpenMPS (hpk.trans hkr) hrL Bnode v)
     (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
     let prog := genericMergeTreeProgram width hwidth nodeStep p r hpr hrL
     let out := FreeM.eval o prog
-    ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded prog ∧
+    ForallQueries o ALVVQuery.IsBondBounded prog ∧
       Module.finrank ℂ out ≤ dOut ∧
       ∀ v ∈ out, IsIntervalOpenMPS hpr hrL Bnode v := by
   suffices ∀ n p r (hpr : p ≤ r) (hrL : r ≤ L), r - p = n →
-      ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded
+      ForallQueries o ALVVQuery.IsBondBounded
         (genericMergeTreeProgram width hwidth nodeStep p r hpr hrL) ∧
         Module.finrank ℂ (↥(FreeM.eval o
           (genericMergeTreeProgram width hwidth nodeStep p r hpr hrL))) ≤ dOut ∧
@@ -206,7 +206,7 @@ theorem forallQueries_isBondBounded_genericMergeTreeProgram_of_valid {L q : ℕ}
         hkr hrL rfl
       obtain ⟨hQstep, hdimOut, hBOut⟩ := hstep p (p + (r - p) / 2) r hpk hkr hrL (by omega) _ _
         hdim1 hdim2 hB1 hB2
-      refine ⟨by simpa only [ALVVQuery.forallQueries_bind] using ⟨hQ1, hQ2, hQstep⟩, ?_, ?_⟩
+      refine ⟨by simpa only [forallQueries_bind] using ⟨hQ1, hQ2, hQstep⟩, ?_, ?_⟩
       · rw [FreeM.eval_bind, FreeM.eval_bind]; exact hdimOut
       · rw [FreeM.eval_bind, FreeM.eval_bind]; exact hBOut
 
@@ -305,7 +305,7 @@ theorem forallQueries_isBondBounded_wordTrimMergeTreeProgram_of_valid {L q : ℕ
     let prog := genericMergeTreeProgram width hwidth
       (wordTrimNodeStep width Dmax Bop power s count xi U genQuery) p r hpr hrL
     let out := FreeM.eval o prog
-    ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded prog ∧
+    ForallQueries o ALVVQuery.IsBondBounded prog ∧
       Module.finrank ℂ out ≤ count ∧
       ∀ v ∈ out, IsIntervalOpenMPS hpr hrL (ldTreeNodeBond q width count xi) v := by
   refine forallQueries_isBondBounded_genericMergeTreeProgram_of_valid ho hq width hwidth _
@@ -347,7 +347,7 @@ theorem forallQueries_isBondBounded_wordTrimMergeTreeProgram_of_valid {L q : ℕ
     simp only [wordTrimNodeStep, FreeM.eval_bind, FreeM.eval_lift, ho.mergeSubspaces,
       ho.sampleSubspace, ho.applyWordFamily, ho.collectiveTrim]; rfl
   refine ⟨?_, ?_, ?_⟩
-  · simp only [wordTrimNodeStep, ALVVQuery.forallQueries_bind, ALVVQuery.forallQueries_lift,
+  · simp only [wordTrimNodeStep, forallQueries_bind, forallQueries_lift,
       FreeM.eval_lift, ho.mergeSubspaces, ho.sampleSubspace, ho.applyWordFamily]
     exact ⟨⟨hdim1, hdim2, hB1, hB2⟩, ⟨hdimW, hBW⟩, hgenQ p r hpr' hrL,
       ⟨hfamN, hfamB, hdimS, hBS⟩, ⟨hxi, hdimV, hBV⟩⟩
@@ -522,7 +522,7 @@ theorem forallQueries_isBondBounded_ldMergeTreeProgram_of_valid {L q : ℕ}
     let prog := ldMergeTreeProgram hq Φ h0 w etaLD width hwidth Dmax Bop power s count xi
       U p r hpr hrL
     let out := FreeM.eval o prog
-    ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded prog ∧
+    ForallQueries o ALVVQuery.IsBondBounded prog ∧
       Module.finrank ℂ out ≤ count ∧
       ∀ v ∈ out, IsIntervalOpenMPS hpr hrL (ldTreeNodeBond q width count xi) v :=
   forallQueries_isBondBounded_wordTrimMergeTreeProgram_of_valid ho (by omega) width hwidth
@@ -552,7 +552,7 @@ theorem forallQueries_isBondBounded_ldFilterTrimLoopProgram_of_valid {L q : ℕ}
     (hB0 : ∀ v ∈ S₀, IsIntervalOpenMPS (Nat.zero_le L) le_rfl BrefIn v) (τ : ℕ) :
     let prog := ldFilterTrimLoopProgram Kmat count BrefIn xiR S₀ τ
     let out := FreeM.eval o prog
-    ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded prog ∧
+    ForallQueries o ALVVQuery.IsBondBounded prog ∧
       Module.finrank ℂ out ≤ count ∧
       (∀ v ∈ out, IsIntervalOpenMPS (Nat.zero_le L) le_rfl BrefIn v) ∧
       (1 ≤ τ → ∀ v ∈ out,
@@ -581,7 +581,7 @@ theorem forallQueries_isBondBounded_ldFilterTrimLoopProgram_of_valid {L q : ℕ}
         hspan (heval ▸ hv)
     refine ⟨?_, heval ▸ (finrank_intervalTrimSubspace_le L q 0 L xiR _).trans hdimV,
       fun v hv ↦ IsOpenMPS.mono (hB v hv) hBout_le, fun _ ↦ hB⟩
-    simp only [ldFilterTrimLoopProgram, ALVVQuery.forallQueries_bind, ALVVQuery.forallQueries_lift,
+    simp only [ldFilterTrimLoopProgram, forallQueries_bind, forallQueries_lift,
       FreeM.eval_lift, ho.applyAffineFilter]
     exact ⟨hQt, ⟨hK, hdimt, hBt⟩, ⟨hxiR, hdimV, hBV⟩⟩
 
@@ -592,17 +592,17 @@ theorem forallQueries_isBondBounded_treeFilterRitz_of_valid {L q : ℕ}
     {count Bnode : ℕ} (A : ℝ) {τ Bout kOut : ℕ} {xiR : ℝ}
     (hτ : 1 ≤ τ) (hxiR : 0 < xiR) (hBout_eq : Bout = count * ⌈(count : ℝ) / xiR ^ 2⌉₊)
     {treeProg : ALVVProgram L q (Submodule ℂ (EuclideanSpace ℂ (interval L 0 L → Fin q)))}
-    (htree : ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded treeProg ∧
+    (htree : ForallQueries o ALVVQuery.IsBondBounded treeProg ∧
       Module.finrank ℂ (↥(FreeM.eval o treeProg)) ≤ count ∧
       ∀ v ∈ FreeM.eval o treeProg, IsIntervalOpenMPS (Nat.zero_le L) le_rfl Bnode v) :
-    ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded
+    ForallQueries o ALVVQuery.IsBondBounded
       (treeFilterRitzProgram Φ h0 count Bnode A τ Bout kOut xiR treeProg) := by
   obtain ⟨hQtree, hdim0, hB0⟩ := htree
   obtain ⟨hQloop, hdimR, _, hBR⟩ := forallQueries_isBondBounded_ldFilterTrimLoopProgram_of_valid
     ho (affineFilterMatrix Φ A) (isOpenMPS_affineFilterMatrix hq Φ A) hxiR
     (by rw [← hBout_eq]; exact le_max_right _ _) _ hdim0
     (fun v hv ↦ IsOpenMPS.mono (hB0 v hv) (le_max_left _ _)) τ
-  simp only [treeFilterRitzProgram, ALVVQuery.forallQueries_bind, ALVVQuery.forallQueries_lift]
+  simp only [treeFilterRitzProgram, forallQueries_bind, forallQueries_lift]
   exact ⟨hQtree, hQloop, hdimR, fun v hv ↦ by rw [hBout_eq]; exact hBR hτ v hv⟩
 
 /-- **Unconditional MPS and MPO bond certification of the full `ldAlgorithmProgram`.** -/
@@ -619,7 +619,7 @@ theorem forallQueries_isBondBounded_ldAlgorithmProgram_of_valid {L q : ℕ}
     (A : ℝ) {τ Bout kOut : ℕ} {xiR : ℝ} (hτ : 1 ≤ τ) (hxiR : 0 < xiR)
     (hBout_eq : Bout = count * ⌈(count : ℝ) / xiR ^ 2⌉₊)
     (U : IntervalSamplingChoices L q) :
-    ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded
+    ForallQueries o ALVVQuery.IsBondBounded
       (ldAlgorithmProgram hq Φ h0 w etaLD width hwidth Dmax Bop power s count xi
         A τ Bout kOut xiR U) :=
   forallQueries_isBondBounded_treeFilterRitz_of_valid ho (by omega) Φ h0 A hτ hxiR hBout_eq

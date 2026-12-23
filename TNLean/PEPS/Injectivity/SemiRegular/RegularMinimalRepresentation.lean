@@ -112,12 +112,12 @@ private theorem minimal_characterMultiplicity_eq_one
   have hchar : ∀ g, ρ.character g = ∑ i, (σ i).character g := by
     intro g
     change LinearMap.trace ℂ _ (Matrix.toLin' (blockMatrixRepresentation d D g)) = _
-    rw [Matrix.trace_toLin'_eq]
+    rw [Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq]
     change (Matrix.blockDiagonal' (fun i => D i g)).trace = _
     rw [Matrix.trace_blockDiagonal']
     apply Finset.sum_congr rfl
     intro i hi
-    exact (Matrix.trace_toLin'_eq (D i g)).symm
+    exact (Matrix.trace_mulVecLin_eq (D i g)).symm
   change characterMultiplicity ρ (σ k).character = 1
   unfold characterMultiplicity
   simp_rw [hchar, Finset.sum_mul]

@@ -14,7 +14,7 @@ The source canonical equations force the original OBC bond dimensions
 to be the actual physical cut ranks. The existing periodic cut-rank
 bound then derives the squared-bond common bound. Changing that bound
 retains the original bond spaces, site matrices and coefficient vector
-definitionally. The quadratic supplier therefore applies to the original
+definitionally. The quadratic theorem therefore applies to the original
 prescribed canonical representation, with no supplied squared-bond bound,
 canonical TI representative, nonzero-state premise or comparison gauge.
 

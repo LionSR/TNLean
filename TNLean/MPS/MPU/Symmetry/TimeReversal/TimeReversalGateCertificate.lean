@@ -272,25 +272,6 @@ private theorem ofFn_pairConfigFlat_shifted {α : Type*} [NeZero N] (a : Fin N �
       congr 1; rw [Fin.val_one', Nat.add_mod_mod]
     rw [hidx]; simp [pairConfigFlat, twoSiteShiftedPairEquiv]
 
-private theorem evalWord_append_singleton_tensor {α : Type*} {D : ℕ}
-    (M : MPTensor (α × α) (Fin D)) :
-    ∀ (u v : List α), u.length = v.length → ∀ (a b : α),
-      evalWord M (u ++ [a]) (v ++ [b]) = evalWord M u v * M (a, b)
-  | [], [], _, a, b => by simp [evalWord]
-  | x :: u, y :: v, h, a, b => by
-    simp only [List.cons_append, evalWord_cons,
-      evalWord_append_singleton_tensor M u v (Nat.succ.inj h) a b, Matrix.mul_assoc]
-
-private theorem trace_evalWord_rotate_one_tensor {α : Type*} {D : ℕ}
-    (M : MPTensor (α × α) (Fin D)) :
-    ∀ (u v : List α), u.length = v.length →
-      (evalWord M (u.rotate 1) (v.rotate 1)).trace = (evalWord M u v).trace
-  | [], [], _ => rfl
-  | a :: u, b :: v, h => by
-    simp only [List.rotate_cons_succ, List.rotate_zero, evalWord_cons,
-      evalWord_append_singleton_tensor M u v (Nat.succ.inj h) a b]
-    exact Matrix.trace_mul_comm _ _
-
 /-- The periodic operator of a two-site block, read in pair coordinates, is invariant under
 translation of the chain by one site of the original tensor. -/
 theorem mpo_blockOp_two_submatrix_shifted {α : Type*} [NeZero N] {D : ℕ}
@@ -310,7 +291,7 @@ theorem mpo_blockOp_two_submatrix_shifted {α : Type*} [NeZero N] {D : ℕ}
     trace (evalWord (V.blockOp 2) (List.ofFn fun x ↦ (finTwoArrowEquiv α).symm (a x))
       (List.ofFn fun x ↦ (finTwoArrowEquiv α).symm (b x)))
   rw [evalWord_blockOp_two_ofFn, evalWord_blockOp_two_ofFn, ofFn_pairConfigFlat_shifted,
-    ofFn_pairConfigFlat_shifted, trace_evalWord_rotate_one_tensor V _ _ (by simp)]
+    ofFn_pairConfigFlat_shifted, trace_evalWord_rotate_one V _ _ (by simp)]
 
 /-- **Gate-level local certificate for anti-involution symmetry.** No canonical form
 or source factors are used. Source: arXiv:1703.09188, lines 1214--1236 and 1266--1282. -/

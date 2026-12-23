@@ -245,6 +245,29 @@ theorem chainState_ne_zero_of_isInhomogeneousLongRangeSectorMixing {d D N : ℕ}
     abs_of_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _)] at hwhole
   linarith
 
+/-- For weights `r j` with `S = ∑ r j ^ 2 > 0`, the overlap of the normalized combination
+`∑ (r j / √S) • p j` with `v`, divided by `√S`, differs from one by the weighted sum of the
+deviations `⟪p j, v⟫ - r j`. -/
+private theorem inner_normalized_sum_div_sub_one {b : ℕ} {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] (r : Fin b → ℝ) (p : Fin b → E) (v : E) (hS : 0 < ∑ j, r j ^ 2) :
+    ⟪∑ j, ((r j / Real.sqrt (∑ j, r j ^ 2) : ℝ) : ℂ) • p j, v⟫_ℂ /
+        (Real.sqrt (∑ j, r j ^ 2) : ℂ) - 1 =
+      ∑ j, ((r j / ∑ j, r j ^ 2 : ℝ) : ℂ) * (⟪p j, v⟫_ℂ - (r j : ℂ)) := by
+  generalize hSdef : ∑ j, r j ^ 2 = S at hS ⊢
+  have hsq : Real.sqrt S ^ 2 = S := Real.sq_sqrt hS.le
+  have hsum_one : ∑ j, ((r j / S : ℝ) : ℂ) * (r j : ℂ) = 1 := by
+    rw [← Complex.ofReal_one, ← div_self hS.ne']
+    nth_rewrite 2 [← hSdef]
+    rw [Finset.sum_div, Complex.ofReal_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [← Complex.ofReal_mul]
+    congr 1
+    ring
+  rw [sum_inner, Finset.sum_div, ← hsum_one, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [inner_smul_left, Complex.conj_ofReal, mul_sub, mul_div_right_comm, ← Complex.ofReal_div,
+    div_div, ← sq, hsq]
+
 /-- **Uniform coherent-pair approximation rate for the intrinsic multi-sector class.**
 Given ambient bond dimension `D` and total-weight lower bound `c₀ > 0`, there is a constant
 `C > 0` depending only on `D` and `c₀` such that every nonzero chain `A` in
@@ -389,39 +412,10 @@ theorem exists_isCoherentPairApproximable_of_isInhomogeneousLongRangeSectorMixin
       refine h0.trans ?_
       gcongr
       exact mul_le_of_le_one_right hC₁.le hy
-    have hinner_diff :
-        ⟪Ω, v⟫_ℂ / (Real.sqrt S : ℂ) - 1 =
-          ∑ j, ((‖R j‖ / S : ℝ) : ℂ) * (⟪pairFamilyVector (ω j), v⟫_ℂ - (‖R j‖ : ℂ)) := by
-      have hsq : Real.sqrt S ^ 2 = S := Real.sq_sqrt hS_pos.le
-      have hinner_Ω : ⟪Ω, v⟫_ℂ = ∑ j, ((‖R j‖ / Real.sqrt S : ℝ) : ℂ) *
-          ⟪pairFamilyVector (ω j), v⟫_ℂ := by
-        dsimp only [Ω]
-        rw [sum_inner]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        rw [inner_smul_left]
-        simp only [α, Complex.conj_ofReal]
-      have hsum_one : ∑ j, ((‖R j‖ / S : ℝ) : ℂ) * (‖R j‖ : ℂ) = 1 := by
-        calc ∑ j, ((‖R j‖ / S : ℝ) : ℂ) * (‖R j‖ : ℂ)
-            = (((∑ j, ‖R j‖ ^ 2) / S : ℝ) : ℂ) := by
-              rw [Finset.sum_div, Complex.ofReal_sum]
-              refine Finset.sum_congr rfl fun j _ => ?_
-              rw [← Complex.ofReal_mul]
-              congr 1
-              ring
-          _ = 1 := by
-              change ((S / S : ℝ) : ℂ) = 1
-              rw [div_self hS_pos.ne', Complex.ofReal_one]
-      rw [hinner_Ω, Finset.sum_div, ← hsum_one, ← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [mul_sub]
-      congr 1
-      have hdiv : ((‖R j‖ / Real.sqrt S : ℝ) : ℂ) / (Real.sqrt S : ℂ) =
-          ((‖R j‖ / S : ℝ) : ℂ) := by
-        rw [← Complex.ofReal_div, div_div, ← sq, hsq]
-      rw [mul_div_right_comm, hdiv]
     have hS_err : ‖⟪Ω, v⟫_ℂ / (Real.sqrt S : ℂ) - 1‖ ≤
         ((D : ℝ) / c₀) * C₁ * Real.exp C₁ * (M * Real.sqrt δ) := by
-      rw [hinner_diff]
+      rw [show ⟪Ω, v⟫_ℂ / (Real.sqrt S : ℂ) - 1 = _ from
+        inner_normalized_sum_div_sub_one (fun j => ‖R j‖) _ v hS_pos]
       refine (norm_sum_le _ _).trans ?_
       calc ∑ j, ‖((‖R j‖ / S : ℝ) : ℂ) * (⟪pairFamilyVector (ω j), v⟫_ℂ - (‖R j‖ : ℂ))‖
           ≤ ∑ _j : Fin b, (1 / c₀) * (C₁ * (M * Real.sqrt δ) * Real.exp C₁) := by

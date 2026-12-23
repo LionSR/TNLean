@@ -15,8 +15,7 @@ Combines multi-block regauged sequence stability (`MultiBlockPointwiseSequenceSt
 same-ground-space invariance (`MultiBlockSameGroundSpaceInvariance`) into multi-block local
 Ocneanu rigidity (`FusionMultiBlockOcneanuRigidity`) and block-permutation algebra
 (`MultiBlockBlockPermutation`) to prove unconditional varying-bond phase invariance for arbitrary
-multi-block (`s ≥ 1`) fusion-category MPO symmetries from a single Haar-cointegral or unitarizable
-endpoint:
+multi-block (`s ≥ 1`) fusion-category MPO symmetries from a single Haar-cointegral endpoint:
 
 1. `MultiBlockFusionPointwiseNormalMPSGroundPath`: pointwise bounded-bond unital normal exact-MPS
    realization of degenerate `s`-block periodic ground spaces along a `MPOSymmetricGappedPath`
@@ -27,28 +26,21 @@ endpoint:
    dimensions, permuted action multiplicities `permuteMultiplicity σ (M t₀)`, and invertible
    multiplicity gauges converging entrywise to `permuteMultiBlockLSymbols σ (L t₀)`.
 3. `multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path` and
-   unconditional varying-bond fixed-`F` endpoint necessity from one Haar-cointegral, unitarizable,
-   or unitary endpoint (`actionLMatrixPermGaugeEquiv_endpoints_of_hasMultiBlockHaarCointegral`,
-   `actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_unitarizable`,
+   unconditional varying-bond fixed-`F` endpoint necessity from one Haar-cointegral endpoint or two
+   unitary endpoints (`actionLMatrixPermGaugeEquiv_endpoints_of_hasMultiBlockHaarCointegral`,
    `unitaryActionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_isUnitary`).
 4. Periodic-adjoint unitalization (`exists_unital_normal_exact_action_of_periodicAdjoint`) and
    block separation from one-site spanning (`blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one`).
 
 **Scope restriction (multi-block Haar-cointegral endpoint and exact-MPS ground spaces):**
 Necessity applies to varying-bond pointwise-normal exact-MPS ground paths whose `t = 0` endpoint
-carries `HasMultiBlockHaarCointegral` (automatically discharged for any unitarizable fusion-ring
-action with identity unit channel); off-Haar solutions with nonvanishing canonical global
-dimension (`HasNonzeroMultiBlockGlobalDim`) are established in
-`FusionMultiBlockCanonicalRigidity.lean`, while degenerate `λ_t(L) = 0` solutions and beyond-MPS
-gapped paths remain open. See `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
+carries `HasMultiBlockHaarCointegral`; `FusionMultiBlockUnconditionalRigidity` removes this
+hypothesis for every fusion ring. Beyond-MPS gapped paths remain open. See
+`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 5 (lines 517–605, 1240–1331,
 1551–1650); Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F.2.
 -/
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 noncomputable section
 
@@ -540,22 +532,6 @@ theorem actionLMatrixPermGaugeEquiv_endpoints_of_hasMultiBlockHaarCointegral
   exact (multiBlockLSymbolPermGaugeEquiv_iff_actionLMatrixPermGaugeEquiv ..).mp
     ((hL0.symm.trans h10.symm).trans hL1)
 
-/-- **Unconditional multi-block varying-bond phase invariance from ONE unitarizable fusion-ring
-endpoint (fixed `F`).** -/
-theorem actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing_unitarizable
-    {e : Fin r} {dual : Fin r → Fin r} (hN : MPOTensor.IsFusionRing Nf e dual)
-    (hMe : ∀ x y : Fin s, M₀ e x y = if x = y then 1 else 0)
-    {F : FusionFSymbols Nf} (hFmove : SatisfiesFusionSynthesisFMove WF F)
-    (hUnit₀ : IsUnitarizableMultiBlockLSymbol (actionLMatrix WF VA₀ WA₀)) :
-    ActionLMatrixPermGaugeEquiv WF VA₀ WA₀ WF VA₁ WA₁ := by
-  obtain ⟨Llen, hLpos, hSpan₀⟩ :=
-    exists_positive_wordTupleSpanTop_of_isNormal_blocks hD₀ hA₀Norm hA₀Sep
-  have hPent₀ := multiBlockCoupledPentagon_of_exact_action VF WF hF hAct₀ hA₀Norm hD₀ hFmove
-    hLpos hSpan₀
-  exact Q.actionLMatrixPermGaugeEquiv_endpoints_of_hasMultiBlockHaarCointegral hχ hD₀ hD₁ VF WF hF
-    hA₀Norm hA₁Norm hA₀Sep hA₁Sep hEnd₀ hEnd₁ hAct₀ hAct₁ hFmove
-    (hasMultiBlockHaarCointegral_of_isUnitarizable hN hMe hPent₀ hUnit₀)
-
 /-- **Unconditional multi-block varying-bond unitary gauge necessity for fusion rings (fixed `F`)**
 between unitary endpoint `actionLMatrix` families, combining multi-block local Ocneanu rigidity
 with the coboundary-rescaled unitary gauge upgrade. -/
@@ -762,10 +738,10 @@ theorem exists_unital_normal_exact_action_of_periodicAdjoint {d r s : ℕ} {χ :
           (cast (congrArg (MPSTensor d) h) T) := by rintro _ _ rfl _ _ h; exact h
     have hcx : ((ρ x)⁻¹ : ℂ) ≠ 0 := by exact_mod_cast (inv_ne_zero (hρ x).ne')
     have hcy : ((ρ y)⁻¹ : ℂ) ≠ 0 := by exact_mod_cast (inv_ne_zero (hρ y).ne')
-    exact gaugePhaseEquiv_trans_same_dim
+    exact GaugePhaseEquiv.trans
       (hcast hdim (C x) (B x) ⟨X x, ((ρ x)⁻¹ : ℂ), hcx, fun i ↦ by simpa using hBeq x i⟩)
-      (gaugePhaseEquiv_trans_same_dim hGP
-        (gaugePhaseEquiv_symm_same_dim ⟨X y, ((ρ y)⁻¹ : ℂ), hcy, fun i ↦ by simpa using hBeq y i⟩))
+      (GaugePhaseEquiv.trans hGP
+        (GaugePhaseEquiv.symm ⟨X y, ((ρ y)⁻¹ : ℂ), hcy, fun i ↦ by simpa using hBeq y i⟩))
   let G : ℕ → Matrix (Fin s) (Fin s) ℂ :=
     fun N ↦ Matrix.of fun y z ↦ ⟪mpvState (B y) N, mpvState (B z) N⟫_ℂ
   have hG : ∀ y z, Tendsto (fun N ↦ G N y z) atTop

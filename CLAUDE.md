@@ -59,18 +59,18 @@ analysis, topology, channel and entropy theory, quantum Perron--Frobenius and
 spectral results, and channel-generic Kraus/Wielandt APIs. See
 `docs/import_structure.md`.
 
-| Layer | Modules | Content |
-|-------|---------|---------|
-| **0** | `Algebra/` | Tensor-network-facing algebra and compatibility results not owned by QICLean |
-| **2b** | `Network/` | Lowest tensor-network layer, imported by both `MPS/` and `PEPS/`: contractions of tensors whose links carry their own virtual alphabets on multigraphs (`DependentBond/`) and on parties (`Party/`), the distributed operator contraction (`DistributedContraction/`), the factor at one party from its incident labels (`IncidentFactor/`), and its sampled approximation (`SampledApproximation/`) |
-| **3** | `MPS/Tensor/Defs`, `MPS/Chain/`, `MPS/Core/`, `MPS/Overlap/` | MPSTensor definition, finite-Kraus compatibility wrappers, word evaluation, blocking, transfer matrices, overlap matrices |
-| **4** | `MPS/FundamentalTheorem/`, `MPS/Symmetry/` | Single-block FT, gauge equivalence, on-site/virtual symmetries, cocycle coboundary |
-| **5** | `MPS/BNT/`, `MPS/CanonicalForm/`, `MPS/Structure/`, `MPS/Irreducible/`, `MPS/Periodic/`, `MPS/FundamentalTheorem/Multi/` | Multi-block assembly, BNT canonical forms, permutation rigidity, periodic tensors |
-| **5b** | `MPS/RFP/` | Renormalization fixed-point scaffolding |
-| **5c** | `MPS/AreaLaw/` | One-dimensional area law and polynomial matrix product state approximation for gapped finite-range chains, stated natively on the chain of `L` sites and proved from the QICLean tail bound and buffered discount |
-| **6** | `Wielandt/` | Tensor-typed span-growth, primitivity, and Wielandt consequences built on QICLean |
+| Layer, from the bottom up | Content |
+|-------|---------|
+| `Algebra/`, `Tactic/` | Tensor-network-facing algebra not owned by QICLean |
+| `QCA/` | Quasi-local algebras and quantum cellular automata |
+| `Network/` | Contractions of tensors whose links carry their own virtual alphabets: on multigraphs (`DependentBond/`) and on parties (`Party/`), the distributed operator contraction (`DistributedContraction/`), the factor at one party from its incident labels (`IncidentFactor/`), and its sampled approximation (`SampledApproximation/`) |
+| `MPS/Tensor/`, `MPS/Transfer/`, `MPS/Operator/` | MPS tensors, words, gauges and blocking; transfer maps, primitivity, Wielandt bounds, spectra, overlaps; matrix product operators |
+| `MPS/CanonicalForm/`, `MPS/FundamentalTheorem/`, `MPS/ParentHamiltonian/` | Canonical forms, bases of normal tensors, periodic tensors; the fundamental theorems; parent Hamiltonians, ground spaces and gaps |
+| `MPS/Symmetry/`, `MPS/MPDO/`, `MPS/MPU/`, `MPS/Preparation/`, `MPS/AreaLaw/`, `MPS/RFP/` | Independent of one another: symmetries, density operators, matrix product unitaries, preparation circuits, the one-dimensional area law and its polynomial approximation, renormalization fixed points |
+| `PEPS/Graph/`, `PEPS/Tensor/`, `PEPS/Injectivity/`, `PEPS/FundamentalTheorem/`, `PEPS/ParentHamiltonian/`, `PEPS/AreaLaw/`, `PEPS/Approximation/` | The two-dimensional theory, in this order, above `MPS/ParentHamiltonian/` |
+| `MPS/Examples/`, `PEPS/Examples/` | Named models |
 
-**Other modules**: `PiAlgebra/` (pi-algebra FT variants), `PEPS/` (two-dimensional fundamental-theorem development for torus, cycle, and normal-tensor routes), `MPS/MPDO/` (density operator foundations), `QCA/` (quasi-local and cellular-automaton layer), `Spectral/` (MPS-specific transfer-operator gap and overlap-decay results), and `Archive/` (legacy, excluded from root imports).
+`Archive/` holds retired routes and is excluded from the root imports.
 
 ### Key Types and Definitions
 

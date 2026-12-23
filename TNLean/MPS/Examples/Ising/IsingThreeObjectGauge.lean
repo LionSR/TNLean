@@ -52,7 +52,6 @@ private theorem mulTensorR_fromBlocks {R : Type*} [CommRing R] {d m n k : ℕ}
   obtain ⟨y, rfl⟩ := (sumStackEquiv m n k).surjective y
   rcases x with x | x <;> rcases y with y | y
   all_goals simp [mulTensorR, sumStackEquiv]
-  all_goals simp [Matrix.sum_apply, Matrix.kroneckerMap_apply]
 
 private theorem thetaThreeZ_eq_fromBlocks (h h' : Fin 10) : thetaThreeZ (h, h') =
     (Matrix.fromBlocks (thetaTwoZ (h, h')) 0 0 ((sqrtd : ℤ√2) • isingSigmaZ (h, h'))).submatrix
@@ -242,7 +241,7 @@ private theorem threeBlockIdentity (h h' : Fin 10) :
       Matrix.zero_apply, add_lt_iff_neg_left, not_lt_zero, hp8, Matrix.fromBlocks_apply₂₁,
       Matrix.fromBlocks_apply₂₂, Matrix.smul_apply, hp6, Fin.castLT_mk, ht6, Fin.subNat_mk,
       smul_eq_mul, mul_zero]
-    all_goals simp_all
+    simp_all
   · obtain ⟨s', hs'⟩ := s'
     fin_cases s'
     all_goals by_cases ht : t.val < 16
@@ -263,7 +262,7 @@ private theorem threeBlockIdentity (h h' : Fin 10) :
       Matrix.zero_apply, add_lt_iff_neg_left, not_lt_zero, hq8, Matrix.fromBlocks_apply₁₂,
       Matrix.fromBlocks_apply₂₂, Matrix.smul_apply, ht6, Fin.subNat_mk, hq6, Fin.castLT_mk,
       smul_eq_mul, mul_zero]
-    all_goals simp_all
+    simp_all
   · by_cases ht : t.val < 16 <;> by_cases ht' : t'.val < 16
     all_goals have ht4 : ¬ 8 + t.val < 4 := by omega
     all_goals have ht8 : ¬ 8 + t.val < 8 := by omega
@@ -282,7 +281,7 @@ private theorem threeBlockIdentity (h h' : Fin 10) :
       mul_zero]
 
 private def threeOrd : BlockIndex (Finset.univ : Finset (Fin 4)) 26 ≃ Fin 30 where
-  toFun := Sum.elim (fun s => Fin.castLE (by norm_num) s.1) fun t => ⟨t.val + 4, by omega⟩
+  toFun := Sum.elim (fun s => Fin.castLE (by norm_num) s.val) fun t => ⟨t.val + 4, by omega⟩
   invFun i := if h : i.val < 4 then Sum.inl ⟨⟨i.val, h⟩, Finset.mem_univ _⟩
     else Sum.inr ⟨i.val - 4, by omega⟩
   left_inv := by decide +kernel
@@ -336,7 +335,7 @@ theorem isingBondObjectThree_split_remainder : isingThreeSplitCompression.remain
 theorem isingBondObjectThree_mul_right_eq_right_mul (a : Fin 10 × Fin 10)
     (s : {s : Fin 4 // s ∈ (Finset.univ : Finset (Fin 4))}) :
     isingBondObjectThree a * isingThreeSplitCompression.right s =
-      isingThreeSplitCompression.right s * isingThreeTargets s.1 a :=
+      isingThreeSplitCompression.right s * isingThreeTargets s.val a :=
   isingThreeSplitCompression.mul_right_eq_right_mul isingBondObjectThree_split_remainder a s
 
 /-- The left projection intertwines every letter with its weighted target
@@ -344,7 +343,7 @@ theorem isingBondObjectThree_mul_right_eq_right_mul (a : Fin 10 × Fin 10)
 theorem isingBondObjectThree_left_mul_eq_mul_left (a : Fin 10 × Fin 10)
     (s : {s : Fin 4 // s ∈ (Finset.univ : Finset (Fin 4))}) :
     isingThreeSplitCompression.left s * isingBondObjectThree a =
-      isingThreeTargets s.1 a * isingThreeSplitCompression.left s :=
+      isingThreeTargets s.val a * isingThreeSplitCompression.left s :=
   isingThreeSplitCompression.left_mul_eq_mul_left isingBondObjectThree_split_remainder a s
 
 end IsingTwist

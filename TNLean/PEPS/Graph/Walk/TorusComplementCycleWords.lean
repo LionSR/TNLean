@@ -22,7 +22,7 @@ assumed, and no existence theorem for the complementary loops is asserted.
 
 **Scope restriction (simple torus graph):** The torus statements use width and
 height at least three. The complementary replacement loops are constructed
-separately, in `TNLean.PEPS.TorusComplementPathReplacement`; see
+separately, in `TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement`; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 ## References
@@ -40,31 +40,31 @@ variable {V : Type*} [Fintype V] [LinearOrder V] {Γ : SimpleGraph V}
 /-- The region endpoint of a native crossing edge, selected by membership. -/
 def regularBoundaryInsideVertex (R : Finset V)
     (f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) : {v : V // v ∈ R} :=
-  if ht : f.1.1.1 ∈ R then ⟨f.1.1.1, ht⟩ else
-    ⟨f.1.1.2, by
-      rcases f.2 with h | h
+  if ht : f.val.val.1 ∈ R then ⟨f.val.val.1, ht⟩ else
+    ⟨f.val.val.2, by
+      rcases f.property with h | h
       · exact False.elim (ht h.1)
       · exact h.2⟩
 
 /-- The complementary endpoint of the same native crossing edge. -/
 def regularBoundaryOutsideVertex (R : Finset V)
     (f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) : {v : V // v ∈ Finset.univ \ R} :=
-  if ht : f.1.1.1 ∈ R then
-    ⟨f.1.1.2, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, by
-      rcases f.2 with h | h
+  if ht : f.val.val.1 ∈ R then
+    ⟨f.val.val.2, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, by
+      rcases f.property with h | h
       · exact h.2
       · exact False.elim (h.1 ht)⟩⟩
-  else ⟨f.1.1.1, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, ht⟩⟩
+  else ⟨f.val.val.1, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, ht⟩⟩
 
 /-- The actual crossing step directed from the region to its complement.
 Source: SCP10, complementary boundary transports, lines 1935–1990. -/
 theorem regularBoundaryCrossingAdj (R : Finset V)
     (f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) :
-    Γ.Adj (regularBoundaryInsideVertex R f).1 (regularBoundaryOutsideVertex R f).1 := by
+    Γ.Adj (regularBoundaryInsideVertex R f).val (regularBoundaryOutsideVertex R f).val := by
   unfold regularBoundaryInsideVertex regularBoundaryOutsideVertex
   split_ifs with ht
-  · exact f.1.2.2
-  · exact f.1.2.2.symm
+  · exact f.val.property.2
+  · exact f.val.property.2.symm
 
 variable {G : Type*} [Group G]
 
@@ -79,29 +79,30 @@ theorem regularCombinedBoundaryTransport_insideOutside (R : Finset V)
       (kS (regularBoundaryOutsideVertex R f))⁻¹ *
         regularDirectedTransport u (regularBoundaryCrossingAdj R f) *
           kR (regularBoundaryInsideVertex R f) * θ f := by
-  by_cases ht : f.1.1.1 ∈ R
-  · have hh : f.1.1.2 ∉ R := by
-      rcases f.2 with h | h
+  by_cases ht : f.val.val.1 ∈ R
+  · have hh : f.val.val.2 ∉ R := by
+      rcases f.property with h | h
       · exact h.2
       · exact False.elim (h.1 ht)
-    have hstep : regularDirectedTransport u (regularBoundaryCrossingAdj R f) = u f.1 := by
+    have hstep : regularDirectedTransport u (regularBoundaryCrossingAdj R f) = u f.val := by
       unfold regularDirectedTransport
       simp only [regularBoundaryInsideVertex, regularBoundaryOutsideVertex, dite_eq_left ht]
-      rw [ite_eq_left f.1.2.1, ManyBody.Edge.ofAdj_of_lt _ f.1.2.1]
+      rw [ite_eq_left f.val.property.1, ManyBody.Edge.ofAdj_of_lt _ f.val.property.1]
     rw [hstep]
     simpa only [regularBoundaryInsideVertex, regularBoundaryOutsideVertex, dite_eq_left ht] using
-      regularCombinedBoundaryTransport_tail R kR kS u θ f.1 ht hh
-  · have hh : f.1.1.2 ∈ R := by
-      rcases f.2 with h | h
+      regularCombinedBoundaryTransport_tail R kR kS u θ f.val ht hh
+  · have hh : f.val.val.2 ∈ R := by
+      rcases f.property with h | h
       · exact False.elim (ht h.1)
       · exact h.2
-    have hstep : regularDirectedTransport u (regularBoundaryCrossingAdj R f) = (u f.1)⁻¹ := by
+    have hstep : regularDirectedTransport u (regularBoundaryCrossingAdj R f) = (u f.val)⁻¹ := by
       unfold regularDirectedTransport
       simp only [regularBoundaryInsideVertex, regularBoundaryOutsideVertex, dite_eq_right ht]
-      rw [ite_eq_right (not_lt.mpr f.1.2.1.le), ManyBody.Edge.ofAdj_of_gt _ f.1.2.1]
+      rw [ite_eq_right (not_lt.mpr f.val.property.1.le), ManyBody.Edge.ofAdj_of_gt
+        _ f.val.property.1]
     rw [hstep]
     simpa only [regularBoundaryInsideVertex, regularBoundaryOutsideVertex, dite_eq_right ht] using
-      regularCombinedBoundaryTransport_head R kR kS u θ f.1 ht hh
+      regularCombinedBoundaryTransport_head R kR kS u θ f.val ht hh
 
 section Torus
 
@@ -123,7 +124,7 @@ noncomputable def torusBoundaryTreeRoute (R : Finset X)
     (hTR : TR ≤ (Γₜ).induce (R : Set X))
     (hTS : TS ≤ (Γₜ).induce ((Finset.univ \ R : Finset X) : Set X))
     (htreeR : TR.IsTree) (htreeS : TS.IsTree) (oS : {v : X // v ∈ Finset.univ \ R})
-    (f₀ f : {e : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R e}) : (Γₜ).Walk oS.1 oS.1 :=
+    (f₀ f : {e : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R e}) : (Γₜ).Walk oS.val oS.val :=
   regularBoundaryTreeRoute R (Finset.univ \ R) TR TS hTR hTS htreeR htreeS oS
     (regularBoundaryInsideVertex R f₀) (regularBoundaryInsideVertex R f)
     (regularBoundaryOutsideVertex R f₀) (regularBoundaryOutsideVertex R f)
@@ -144,12 +145,12 @@ theorem torusBoundaryTreeRoute_holonomy (R : Finset X)
     (oR : {v : X // v ∈ R}) (oS : {v : X // v ∈ Finset.univ \ R})
     (u : Edge Γₜ → G) (f₀ f : {e : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R e}) :
     regularWalkHolonomy u (torusBoundaryTreeRoute R TR TS hTR hTS htreeR htreeS oS f₀ f) =
-      regularCombinedBoundaryTransport R (regularRegionTreeGauge R TR hTR htreeR oR u).1
-        (regularRegionTreeGauge (Finset.univ \ R) TS hTS htreeS oS u).1 u 1 f *
-      (regularCombinedBoundaryTransport R (regularRegionTreeGauge R TR hTR htreeR oR u).1
-        (regularRegionTreeGauge (Finset.univ \ R) TS hTS htreeS oS u).1 u 1 f₀)⁻¹ := by
-  let kR := (regularRegionTreeGauge R TR hTR htreeR oR u).1
-  let kS := (regularRegionTreeGauge (Finset.univ \ R) TS hTS htreeS oS u).1
+      regularCombinedBoundaryTransport R (regularRegionTreeGauge R TR hTR htreeR oR u).val
+        (regularRegionTreeGauge (Finset.univ \ R) TS hTS htreeS oS u).val u 1 f *
+      (regularCombinedBoundaryTransport R (regularRegionTreeGauge R TR hTR htreeR oR u).val
+        (regularRegionTreeGauge (Finset.univ \ R) TS hTS htreeS oS u).val u 1 f₀)⁻¹ := by
+  let kR := (regularRegionTreeGauge R TR hTR htreeR oR u).val
+  let kS := (regularRegionTreeGauge (Finset.univ \ R) TS hTS htreeS oS u).val
   have hm (e : {e : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R e}) :
       regularCombinedBoundaryTransport R kR kS u 1 e =
         (kS (regularBoundaryOutsideVertex R e))⁻¹ *
@@ -186,13 +187,13 @@ theorem regularRegionCycleWord_eval_torusClosure_of_winding_eq (R : Finset X)
           (torusClosureEdgeAssignment g h))
         (regularRegionCycleWord (Finset.univ \ R) TS (p f)) =
       regularCombinedBoundaryTransport R
-        (regularRegionTreeGauge R TR hTR htreeR oR (torusClosureEdgeAssignment g h)).1
+        (regularRegionTreeGauge R TR hTR htreeR oR (torusClosureEdgeAssignment g h)).val
         (regularRegionTreeGauge (Finset.univ \ R) TS hTS htreeS oS
-          (torusClosureEdgeAssignment g h)).1 (torusClosureEdgeAssignment g h) 1 f *
+          (torusClosureEdgeAssignment g h)).val (torusClosureEdgeAssignment g h) 1 f *
       (regularCombinedBoundaryTransport R
-        (regularRegionTreeGauge R TR hTR htreeR oR (torusClosureEdgeAssignment g h)).1
+        (regularRegionTreeGauge R TR hTR htreeR oR (torusClosureEdgeAssignment g h)).val
         (regularRegionTreeGauge (Finset.univ \ R) TS hTS htreeS oS
-          (torusClosureEdgeAssignment g h)).1 (torusClosureEdgeAssignment g h) 1 f₀)⁻¹ := by
+          (torusClosureEdgeAssignment g h)).val (torusClosureEdgeAssignment g h) 1 f₀)⁻¹ := by
   intro f
   rw [regularRegionCycleWord_eval_rootLoop, regularWalkHolonomy_inducedWalk,
     regularWalkHolonomy_torusClosure_eq_of_winding_eq g h hgh _ _ (hwind f)]

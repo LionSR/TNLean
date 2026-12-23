@@ -150,10 +150,10 @@ theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_cover_defec
   apply hamiltonian_parentChainInteraction_gap_of_overlapping_interval_gaps
     A R (K * m + M * m + r) (K * m + M * m) (M * m + r) (lt_min hγ hη).le
   · exact ManyBody.forall_hasEigenvalue_mono (min_le_left γ η)
-      (hamiltonian_prefix_parentChainInteraction_gap_of_local_gap A hγ (hLeft K hK))
+      (hamiltonian_prefix_parentChainInteraction_gap_of_local_gap A (hLeft K hK))
   · exact ManyBody.forall_hasEigenvalue_mono (min_le_right γ η)
       (hamiltonian_restrict_parentChainInteraction_gap_of_local_gap A hR (by omega)
-        (by omega) le_rfl hη (hRight r hr))
+        (by omega) le_rfl (hRight r hr))
   · rw [hKernel _ (by omega),
       ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES A
         (hKernel _ (by omega)),

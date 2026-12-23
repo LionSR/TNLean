@@ -2,224 +2,115 @@
 
 \usepackage{amsmath,amssymb}
 \usepackage{xurl}
-\usepackage[hidelinks]{hyperref}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\emergencystretch}{2em}
 
-\input{command}
+\input{./command}
 
-\title{Historical Note: the Fixed-Block Cancellation Step in CPSV16 Theorem II.1}
+\title{The Fixed-Block Step in the Proof of the Proportional Fundamental Theorem}
 \author{}
-\date{2026-05-11}
+\date{2026-12-23}
 
 \begin{document}
 \maketitle
-\gapnote{unfaithful}{historical}
+\gapnote{local-correction}{resolved}
 
-\section{Status}
+\section{The source step}
 
-\textbf{Historical proof archaeology, not an active gap.}
-The corrected proportional fundamental theorem is
-\leanid{MPSTensor.fundamentalTheorem_proportional_canonicalForm}. It compares
-BNT families whose copy weights are nonzero, following the standing convention
-at line~246 of Ref.~\cite{Cirac2016MPDO_arXiv} recorded in
-\path{docs/paper-gaps/cpsv16_bnt_uniqueness_zero_coefficient.tex}. The theorem
-constructs a bijection between the basis sectors and gives gauge-phase
-equivalences for matched sectors. The fixed-block cancellation sentence
-therefore records only the history of a superseded proof route. This note
-explains why that route was abandoned.
-
-\section{Source passage}
-
-The source passage occurs in the proof of CPSV16
-Theorem~\texttt{thm1}, Appendix MPV proof, line~1182 of
-Ref.~\cite{Cirac2016MPDO_arXiv}. Let
-$\{A_j\}_{j=1}^{r_A}$ and $\{B_k\}_{k=1}^{r_B}$ be the two BNT block
-families, and fix $k_0\in\{1,\ldots,r_B\}$. The source obtains
+Theorem~2.10 of Ref.~\cite{Cirac2016MPDO_arXiv} compares two tensors in
+canonical form whose matrix product vectors are proportional. Its proof
+(Appendix~A, line~1182) starts from the expansions
 \begin{align}
-    \left\langle
-        V^{(N)}(B_{k_0}),V^{(N)}(A_j)
-    \right\rangle
-        &\xrightarrow[N\to\infty]{}0
-        \qquad (1\leq j\leq r_A).
-    \label{eq:cpsv16_fixed_block_cancellation_fixed_block_overlap_decay}
+    V^{(N)}(A)
+        &=\sum_{j=1}^{g_a}a_j(N)\,V^{(N)}(A_j),
+        &
+    a_j(N)
+        &=\sum_{q}\mu_{j,q}^N,
+    \label{eq:cpsv16_fixed_block_cancellation_expansion_a}\\
+    V^{(N)}(B)
+        &=\sum_{k=1}^{g_b}b_k(N)\,V^{(N)}(B_k),
+        &
+    b_k(N)
+        &=\sum_{q}\nu_{k,q}^N
+    \label{eq:cpsv16_fixed_block_cancellation_expansion_b}
 \end{align}
-It treats this decay as contradictory to eventual proportionality of the two
-full MPV families.
-
-Under the BNT decomposition, the hypothesis is projective proportionality:
-the scalar $c_N$ is nonzero at each length used in the comparison, as recorded
-in
-\path{docs/paper-gaps/cpsv16_nonzero_proportionality_reading.tex}. Thus
+in the two bases of normal tensors, where all weights $\mu_{j,q}$ and
+$\nu_{k,q}$ are nonzero, and from the proportionality
 \begin{align}
-    \sum_j\mu_j^NV^{(N)}(A_j)
-        &= c_N\sum_k\nu_k^NV^{(N)}(B_k),
-    \label{eq:cpsv16_fixed_block_cancellation_full_projective_proportionality}\\
-    c_N
-        &\neq 0.
-    \label{eq:cpsv16_fixed_block_cancellation_nonzero_projective_scalar}
+    V^{(N)}(A)
+        &=c_NV^{(N)}(B),
+        \qquad c_N\neq0.
+    \label{eq:cpsv16_fixed_block_cancellation_proportionality}
 \end{align}
-Isolating the selected block gives
+It fixes one tensor $B_{k_0}$ and assumes that its overlaps with all $A_j$ tend
+to zero. Corollary~\texttt{Lem1} of the source (line~1131) then gives, for large
+$N$, the linear independence of
 \begin{align}
-    \sum_j\mu_j^NV^{(N)}(A_j)
-        -c_N\nu_{k_0}^NV^{(N)}(B_{k_0})
-        &= c_N\sum_{k\neq k_0}\nu_k^NV^{(N)}(B_k).
-    \label{eq:cpsv16_fixed_block_cancellation_selected_block_isolation}
+    \{V^{(N)}(A_j)\}_{j=1}^{g_a}\cup\{V^{(N)}(B_{k_0})\},
+    \label{eq:cpsv16_fixed_block_cancellation_fixed_block_family}
 \end{align}
+and the source states that this contradicts
+(\ref{eq:cpsv16_fixed_block_cancellation_proportionality}).
 
-Corollary~\texttt{Lem1} of Ref.~\cite{Cirac2016MPDO_arXiv} implies from
-Eq.~(\ref{eq:cpsv16_fixed_block_cancellation_fixed_block_overlap_decay}) that,
-for all sufficiently large $N$,
+The contradiction does not follow from
+(\ref{eq:cpsv16_fixed_block_cancellation_fixed_block_family}) alone. Isolating
+the fixed term in (\ref{eq:cpsv16_fixed_block_cancellation_proportionality})
+gives
 \begin{align}
-    \dim\operatorname{span}
-        \left(\left\{V^{(N)}(A_j)\right\}_{j=1}^{r_A}
-            \cup
-            \left\{V^{(N)}(B_{k_0})\right\}\right)
-        &= r_A+1.
-    \label{eq:cpsv16_fixed_block_cancellation_fixed_block_span_dimension}
+    \sum_ja_j(N)V^{(N)}(A_j)-c_N\sum_{k\neq k_0}b_k(N)V^{(N)}(B_k)
+        &=c_Nb_{k_0}(N)V^{(N)}(B_{k_0}),
+    \label{eq:cpsv16_fixed_block_cancellation_isolated_block}
 \end{align}
-Equivalently, the fixed-block family in
-Eq.~(\ref{eq:cpsv16_fixed_block_cancellation_fixed_block_span_dimension}) is
-linearly independent.
+and the vectors $V^{(N)}(B_k)$ with $k\neq k_0$ on the left are not in the
+family (\ref{eq:cpsv16_fixed_block_cancellation_fixed_block_family}).
 
-Line~1182 of Ref.~\cite{Cirac2016MPDO_arXiv} treats this conclusion as a
-contradiction to the full proportionality identity
-Eq.~(\ref{eq:cpsv16_fixed_block_cancellation_full_projective_proportionality}).
-The inference is insufficient because
-Eq.~(\ref{eq:cpsv16_fixed_block_cancellation_selected_block_isolation}) also
-contains the vectors $V^{(N)}(B_k)$ for $k\neq k_0$. The single-block
-linear-independence statement does not control those vectors, and the source
-passage does not assert linear independence of the full combined family; see
-Appendix MPV proof, line~1182 of Ref.~\cite{Cirac2016MPDO_arXiv}.
+\section{The corrected step}
 
-\section{Formal boundary}
-
-The formal consequence corresponding to Corollary~\texttt{Lem1} of
-Ref.~\cite{Cirac2016MPDO_arXiv} is narrower:
+The missing vectors are removed by using what is already known about the other
+tensors. Let $K$ be the set of the indices $k$ for which the overlaps of $B_k$
+with all $A_j$ tend to zero, so that $k_0\in K$. If $k\notin K$, then $B_k$ is
+related to some $A_j$ by a similarity and a phase, because two normal tensors
+without such a relation have decaying overlaps; hence $V^{(N)}(B_k)$ is a
+multiple of $V^{(N)}(A_j)$. Substituting these multiples in
+(\ref{eq:cpsv16_fixed_block_cancellation_proportionality}) gives a linear
+relation among the vectors
 \begin{align}
-    \forall^\mathrm{cof}N,\quad
-    \dim\operatorname{span}
-        \left(\left\{V^{(N)}(A_j)\right\}_{j=1}^{r_A}
-            \cup
-            \left\{V^{(N)}(B_{k_0})\right\}\right)
-        &= r_A+1.
-    \label{eq:cpsv16_fixed_block_cancellation_formal_fixed_block_boundary}
+    \{V^{(N)}(A_j)\}_{j=1}^{g_a}\cup\{V^{(N)}(B_k)\}_{k\in K},
+    \label{eq:cpsv16_fixed_block_cancellation_restricted_family}
 \end{align}
-The surviving \path{TNLean/MPS/FundamentalTheorem/SectorBNT} API does not formalize the source sentence as
-a standalone fixed-block contradiction. The corrected theorem instead uses a
-restricted coefficient-comparison argument. It separates the $P$-blocks whose
-overlaps with every $Q$-block decay, represents the remaining $P$-blocks by
-scalar multiples of matched $Q$-blocks, and applies
-\leanid{MPSTensor.restricted_combined_family_eventually_li} to the decaying
-subfamily together with all $Q$-blocks. The full-family lemma
-\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.combined_family_eventually_li} is the
-special case in which every cross-family overlap decays.
+in which $V^{(N)}(B_{k_0})$ has the coefficient $c_Nb_{k_0}(N)$. All overlaps
+between the two parts of
+(\ref{eq:cpsv16_fixed_block_cancellation_restricted_family}) tend to zero, so
+the argument of Corollary~\texttt{Lem1} applies to the whole family and gives
+its linear independence for large $N$. Therefore $b_{k_0}(N)=0$ for all large
+$N$. A sum of $N$th powers of nonzero numbers does not vanish for all large $N$,
+which is the contradiction.
 
-This argument repairs and replaces the insufficient fixed-block inference; it
-does not claim that line~1182 of Ref.~\cite{Cirac2016MPDO_arXiv} proves the
-replacement. The historical target was
-\begin{align}
-    \biggl(    \forall j,\
-        \left\langle
-            V^{(N)}(B_{k_0}),V^{(N)}(A_j)
-        \right\rangle
-        \xrightarrow[N\to\infty]{}0
-    \biggr)
-        &\Longrightarrow
-        \neg\biggl(        \sum_j\mu_j^NV^{(N)}(A_j)
-            =
-            c_N\sum_k\nu_k^NV^{(N)}(B_k)
-        \biggr).
-    \label{eq:cpsv16_fixed_block_cancellation_retired_fixed_block_target}
-\end{align}
-No current \Lean{} declaration carries the retired fixed-right or fixed-left
-one-copy fixed-block names. Reintroducing
-Eq.~(\ref{eq:cpsv16_fixed_block_cancellation_retired_fixed_block_target})
-would reconstruct an abandoned proof architecture rather than close a current
-theorem.
+This is the proof of
+\leanid{MPSTensor.exists_nondecaying_overlap_of_eventuallyProportional} in
+\doclink{TNLean/MPS/FundamentalTheorem/Sectors/Matching}. The independence of
+(\ref{eq:cpsv16_fixed_block_cancellation_restricted_family}) is
+\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.combined_family_eventually_li},
+and the statement on power sums is
+\leanid{MPSTensor.SectorDecomposition.coeff_not_eventually_zero}. The theorem
+itself is stated with the hypotheses of the source.
 
-The earlier conditional helpers requiring combined-family linear independence,
-whose names ended in \path{_phase_sum_li}, and the residual-span variants were
-retired in the 2026-05-13 audit; see
-\path{docs/audits/2026-05-13_cpsv16_ft_paper_vs_code_structural_map.md}. They
-must not be presented as consequences of the fixed-block sentence in Appendix
-MPV proof, line~1182 of Ref.~\cite{Cirac2016MPDO_arXiv}. Corollary
-\texttt{Lem1} supplies only the single-block family in
-Eq.~(\ref{eq:cpsv16_fixed_block_cancellation_fixed_block_span_dimension}).
-The current restricted-family argument is a separate repair. This mismatch
-explains why the fixed-block route was retired and is not a pending obligation
-for the corrected proportional theorem.
+\section{Why projecting on one tensor does not suffice}
 
-This note intentionally omits the retired no-tail, leading-only,
-partner-identification, leading-tail, residual-span, and
-\path{_phase_sum_li} declarations. They were deleted as wrong-direction or
-orphan scaffolding in the same audit.
-
-\section{Retired discharge plan}
-
-The plan in
-\path{docs/audits/2026-05-13_cpsv16_ft_sorry_discharge_plan.md} proposed an
-exact eventual identity for the leading coefficients:
-\begin{align}
-    c_N(\mu^B_0)^N\zeta^N
-        &= (\mu^A_0)^N
-        \qquad\text{for all sufficiently large }N.
-    \label{eq:cpsv16_fixed_block_cancellation_retired_leading_coefficient_identity}
-\end{align}
-The proposed derivation used the proportionality identity and BNT linear
-independence on the CPSV fixed-block family. It would then have copied the
-equal-MPV tail-subtraction and induction architecture without assuming linear
-independence of all residual blocks on both sides. Direct coefficient
-comparison on BNT families superseded this plan.
-
-\subsection{Factored analytic discharge and its lower-bound obstruction}
-
-\textit{Classification: historical analytic obstruction.}
-
-The proposed factored analytic discharge required the following hypotheses:
-\begin{enumerate}
-    \item Every sector weight in both families has unit modulus.
-    \item Off-diagonal cross-overlaps at the fixed block decay:
-    \begin{align}
-        \left\langle
-            V^{(N)}(B_{k_0}),V^{(N)}(B_k)
-        \right\rangle
-            &\xrightarrow[N\to\infty]{}0
-            \qquad (k\neq k_0).
-        \label{eq:cpsv16_fixed_block_cancellation_fixed_block_off_diagonal_decay}
-    \end{align}
-    \item The fixed-block self-overlap has a nonzero limit:
-    \begin{align}
-        \left\langle
-            V^{(N)}(B_{k_0}),V^{(N)}(B_{k_0})
-        \right\rangle
-            &\xrightarrow[N\to\infty]{}\ell,
-    \label{eq:cpsv16_fixed_block_cancellation_fixed_block_self_overlap_limit}\\
-        \ell
-            &\neq 0.
-    \label{eq:cpsv16_fixed_block_cancellation_nonzero_self_overlap_limit}
-    \end{align}
-    \item The projective scalar has an eventual positive lower bound:
-    \begin{align}
-        \lVert c_N\rVert
-            &\geq\delta>0
-            \qquad\text{for all sufficiently large }N.
-        \label{eq:cpsv16_fixed_block_cancellation_projective_scalar_lower_bound}
-    \end{align}
-\end{enumerate}
-
-The first hypothesis was an extra assumption of the retired plan. Line~246 of
-Ref.~\cite{Cirac2016MPDO_arXiv} states only that every weight has modulus at
-most one and that at least one weight has unit modulus globally; it does not
-assert unit modulus for every sector weight. The second and third hypotheses
-come from the normal-block comparison at the selected block. The fourth
-hypothesis is not supplied directly. The cited argument appeals to a
-dominant-adjusted scalar limit, but the retired plan did not derive the
-explicit lower bound in
-Eq.~(\ref{eq:cpsv16_fixed_block_cancellation_projective_scalar_lower_bound})
-from the canonical-form data.
-
-The earlier non-cancellation helpers carrying these extra hypotheses belonged
-to the retired Tier~3 route and must not be cited as current declarations. No
-current theorem depends on this lower-bound argument.
+One may try to obtain the contradiction by taking the inner product of
+(\ref{eq:cpsv16_fixed_block_cancellation_proportionality}) with
+$V^{(N)}(B_{k_0})$. This fails for a tensor whose weights are smaller than the
+largest one. Suppose that every basis tensor occurs once, with
+$1=|\mu_1|>|\mu_2|>\cdots$ and $1=|\nu_1|>|\nu_2|>\cdots$. The projection of the
+left-hand side tends to zero because the overlaps
+$\langle V^{(N)}(A_j),V^{(N)}(B_{k_0})\rangle$ do, and the projection of the
+right-hand side is $c_N\nu_{k_0}^N(\ell+o(1))$ with $\ell\neq0$. Since $|c_N|$
+stays bounded, this also tends to zero when $k_0\neq1$, and there is no
+contradiction. To conclude, one would need the overlaps to decay geometrically,
+at a rate faster than the ratios $|\nu_{k_0}/\mu_j|$, which does not follow from
+the definition of a basis of normal tensors. Comparing coefficients in a
+linearly independent family needs neither rates nor an order of the weights, and
+it allows repeated copies.
 
 \bibliographystyle{alpha}
 \bibliography{references}

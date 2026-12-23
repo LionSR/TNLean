@@ -47,12 +47,12 @@ variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
 
 /-- The two endpoints of an actual graph edge. Source: the nearest-neighbor
 regions in CPGSV21, Section IV.C.1, lines 2032–2044. -/
-def edgePairRegion (e : Edge Γ) : Finset V := {e.1.1, e.1.2}
+def edgePairRegion (e : Edge Γ) : Finset V := {e.val.1, e.val.2}
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 /-- Every edge is covered by its own endpoint region. -/
 theorem edgePairRegion_covers_edges (e : Edge Γ) :
-    ∃ f : Edge Γ, e.1.1 ∈ edgePairRegion f ∧ e.1.2 ∈ edgePairRegion f := by
+    ∃ f : Edge Γ, e.val.1 ∈ edgePairRegion f ∧ e.val.2 ∈ edgePairRegion f := by
   exact ⟨e, by simp [edgePairRegion], by simp [edgePairRegion]⟩
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
@@ -74,7 +74,7 @@ Source: the graph parent construction of CPGSV21, Section IV.C.1,
 lines 2003–2044, with the isolated-site coverage convention above. -/
 def edgeAndIsolatedRegion : Edge Γ ⊕ {v : V // ¬ ∃ w, Γ.Adj v w} → Finset V
   | .inl e => edgePairRegion e
-  | .inr v => {v.1}
+  | .inr v => {v.val}
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 /-- Edge-pair and isolated-site regions cover every vertex of an arbitrary graph. -/
@@ -90,8 +90,8 @@ theorem edgeAndIsolatedRegion_covers_vertices :
 omit [Fintype V] [DecidableRel Γ.Adj] in
 /-- Every edge is covered by the edge-pair part of the augmented family. -/
 theorem edgeAndIsolatedRegion_covers_edges (e : Edge Γ) :
-    ∃ i, e.1.1 ∈ edgeAndIsolatedRegion (Γ := Γ) i ∧
-      e.1.2 ∈ edgeAndIsolatedRegion (Γ := Γ) i := by
+    ∃ i, e.val.1 ∈ edgeAndIsolatedRegion (Γ := Γ) i ∧
+      e.val.2 ∈ edgeAndIsolatedRegion (Γ := Γ) i := by
   exact ⟨Sum.inl e, by simp [edgeAndIsolatedRegion, edgePairRegion],
     by simp [edgeAndIsolatedRegion, edgePairRegion]⟩
 

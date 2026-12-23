@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
-import TNLean.MPS.Transfer.Irreducible.BlockingInfrastructure
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import QICLean.Channel.KrausMap.KrausCornerCompression
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
@@ -533,7 +533,7 @@ fixed-projection commutation `commutes_letters_of_adjoint_fixed_projection`;
 see arXiv:1708.00029, eq:Aoffdiag, in inverse-indexed form.
 
 The companion statement `kraus_mul_cyclicProj` in
-`TNLean/Channel/Peripheral/CyclicDecomposition/LetterShift.lean` derives the
+`QICLean/Channel/Peripheral/Irreducible/LetterShift.lean` derives the
 same shift for the direct orientation from the resolution of the identity
 $\sum_kP_k=1$ instead of the unitality used here; the two hypothesis sets
 are incomparable, so the two statements coexist. -/

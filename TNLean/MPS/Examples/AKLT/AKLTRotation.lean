@@ -112,7 +112,7 @@ virtual gauge then witnesses the same matrix product vector
 theorem aklt_isOnSiteSymmetric_SO3 : IsOnSiteSymmetric akltCartesian so3DefiningRep := by
   intro M
   obtain ⟨U, hU, hRU⟩ :=
-    SpinCover.spinHalfCover_surjective_onto_SO3 (M : Matrix (Fin 3) (Fin 3) ℝ) M.2
+    SpinCover.spinHalfCover_surjective_onto_SO3 (M : Matrix (Fin 3) (Fin 3) ℝ) M.property
   have key : twistedTensor akltCartesian so3DefiningRep M
       = twistedTensor akltCartesian SpinCover.spinHalfCover (SpinCover.su2ToGL U hU) := by
     unfold twistedTensor

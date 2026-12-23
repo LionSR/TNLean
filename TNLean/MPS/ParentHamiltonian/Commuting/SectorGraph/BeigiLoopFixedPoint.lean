@@ -114,7 +114,7 @@ the fixed-point normal-form derivation, source lines 1293--1300. -/
 noncomputable def loopBondNorm (F : BeigiSectorGraphData A)
     (l : Loop F.edgeWeight) : ℝ :=
   ‖(WithLp.toLp 2 (F.loopBondVector l) :
-    EuclideanSpace ℂ (Matrix.EtaEdgeIndex F.leftDim F.rightDim l.1 l.1))‖
+    EuclideanSpace ℂ (Matrix.EtaEdgeIndex F.leftDim F.rightDim l.val l.val))‖
 
 /-- The Euclidean norm of a positive-loop bond vector is positive.
 
@@ -218,13 +218,13 @@ private theorem normalizedMinimalLoopCoordinateTensor_mixedMapLM_eq_zero_of_ne
       intro k _
       apply Finset.sum_eq_zero
       rintro ⟨q, a⟩ _
-      by_cases hkl : k = l.1
+      by_cases hkl : k = l.val
       · subst k
-        have hlmSector : l.1 ≠ m.1 := by
+        have hlmSector : l.val ≠ m.val := by
           intro h
           exact hlm (Subtype.ext h)
         simp only [normalizedMinimalLoopCoordinateTensor]
-        rw [F.minimalLoopCoordinateTensor_sector_ne m l.1 hlmSector q a]
+        rw [F.minimalLoopCoordinateTensor_sector_ne m l.val hlmSector q a]
         simp
       · simp only [normalizedMinimalLoopCoordinateTensor]
         rw [F.minimalLoopCoordinateTensor_sector_ne l k hkl q a]
@@ -288,10 +288,10 @@ theorem transferMap_minimalLoopCoordinateTensor
           F.minimalLoopCoordinateTensor l (F.sectorEquiv ⟨k, qa⟩) * Z *
             (F.minimalLoopCoordinateTensor l (F.sectorEquiv ⟨k, qa⟩))ᴴ := by
       rw [Fintype.sum_sigma]
-    _ = ∑ qa : Fin (F.rightDim l.1) × Fin (F.leftDim l.1),
-        F.minimalLoopCoordinateTensor l (F.sectorEquiv ⟨l.1, qa⟩) * Z *
-          (F.minimalLoopCoordinateTensor l (F.sectorEquiv ⟨l.1, qa⟩))ᴴ := by
-      rw [Finset.sum_eq_single l.1]
+    _ = ∑ qa : Fin (F.rightDim l.val) × Fin (F.leftDim l.val),
+        F.minimalLoopCoordinateTensor l (F.sectorEquiv ⟨l.val, qa⟩) * Z *
+          (F.minimalLoopCoordinateTensor l (F.sectorEquiv ⟨l.val, qa⟩))ᴴ := by
+      rw [Finset.sum_eq_single l.val]
       · intro k _ hk
         apply Finset.sum_eq_zero
         rintro ⟨q, a⟩ _
@@ -399,7 +399,7 @@ theorem normalizedMinimalLoopCoordinateTensor_isTransferIdempotent
   rw [IsTransferIdempotent, IsIdempotentElem]
   apply LinearMap.ext
   intro Z
-  simp only [Module.End.mul_apply]
+  simp only [mul_apply_eq_comp]
   let Q := (F.loopSchmidtFactorization l).rightFactorᴴ *
     (F.loopSchmidtFactorization l).rightFactor
   let P := (F.loopSchmidtFactorization l).leftFactor *

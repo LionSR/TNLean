@@ -190,7 +190,7 @@ the proof. A proof-specific module that fits rule 2–4 but has no second use
 stays in TNLean next to its consumer until it has one. One exception to these
 rules: the area laws of `MPS/AreaLaw` and `PEPS/AreaLaw` stay in TNLean with
 the modules of their own arguments although their statements mention no tensor
-network (question 3 of "Questions for the maintainer" in `library_layers.md`).
+network (see "The area laws" in `library_layers.md`).
 
 ### Repository boundary
 
@@ -221,8 +221,9 @@ that points upward or sideways. It runs in
 CI through `scripts/check_policies.sh`. There is no list of
 exceptions: the imports recorded when the check was introduced have been repaired.
 
-The table `BELOW` of the same script orders some subdirectories as well. The orders of `QCA`, of `PEPS/AreaLaw` and of its seven parent
-directories are described in `docs/library_layers.md`.
+The table `BELOW` of the same script orders some subdirectories as well, and the script rejects any
+cycle between the subdirectories of a directory. The directories are described in
+`docs/library_layers.md`.
 
 Two further rules cover every module of TNLean, not only the layers above:
 
@@ -721,10 +722,24 @@ Follow-on projects, each started after wave 2 with its own audit:
   mutual information, one structure for the commuting form.
 - **F3** `QICLean/Analysis` (530 top-level modules) and the mutual imports of
   QICLean's directories.
-- **F4** One definition per notion, one glossary section at a time, starting
-  with primitivity (done: `_root_.IsPrimitive`, `Kraus.IsNormal` and
-  `Kraus.HasComplementaryFixedPointGap`); then the layering inside `MPS` and
-  between `MPS`, `PEPS` and `QCA`.
+- **F4** One definition per notion. Done for primitivity (`_root_.IsPrimitive`,
+  `Kraus.IsNormal`, `Kraus.HasComplementaryFixedPointGap`); bases of normal
+  tensors and canonical forms (`IsBasisOfNormalTensors`, `IsBNTSectorPresentation`,
+  `IsLeftCanonicalBNTPresentation`, `CanonicalFormData`); the commuting form
+  (`CommutingBond`, `CommutingForm`); mutual information (QICLean's, with
+  `mutualInfoChain` defined by it); unique ground states (the ground space is the
+  line of a nonzero vector); frustration-freeness (QICLean's
+  `Interaction.IsFrustrationFree` and `Interaction.zeroSpace`); injectivity and
+  normality (`Kraus.IsInjective`, `Kraus.IsNBlkInjective`, `Kraus.IsNormal`,
+  `IsNormalTensor`); and idempotent transfer maps, sequential generation, torus
+  flatness, bounded changes of sheet stacks and approximation by a PEPS
+  (`IsTransferIdempotent`, `IsDeterministicallyGenerated`, `IsTorusFlat`,
+  `HasSourceBoundedChange`, `HasPEPSApproximation`). The inventories, verdicts and
+  settled decisions are in the history of `docs/one_definition_per_notion.md`, which
+  was removed once applied. Two named special cases remain on purpose:
+  `mpvSubmodule A N` for the line of `mpv A`, and `reducedBlockState`, to be
+  redefined by QICLean's `regionMatrix` together with the other regional states.
+  Then the layering inside `MPS` and between `MPS`, `PEPS` and `QCA`.
 
 A directory with both a sweep in wave 4 and a restructuring in a follow-on gets
 them together, so its modules are rewritten once.
@@ -740,11 +755,11 @@ model is ported.
 | `Lattice/RegionalEntropyBridge` | two definitions of regional state and entropy | deleted at step 4.0 |
 | `MPS/MPDO/Entropy/MutualInfoBridge` | `mutualInfoChain` beside QICLean's mutual information | dissolved: `mutualInfoChain` is defined as QICLean's bipartite mutual information; the bound is `MPS/MPDO/Entropy/MutualInfoBondDimBound` |
 | QICLean `Channel/Wigner/ProjectiveCarrierBridge` | two representations of vectors | deleted with the single representation |
-| QICLean `Channel/CompletelyPositiveBridge` | a local notion beside Mathlib's `CompletelyPositiveMap`; imported by no module | build on Mathlib's type or delete |
-| `Wielandt/Primitivity/PrimitiveBridge` | several predicates for primitivity | F4 |
-| `MPS/CanonicalForm/BNTPresentation/Bridge`, `MPS/CanonicalForm/BNTPresentation/CanonicalFormBridge` | several predicates for a basis of normal tensors and for a canonical form | F4 |
+| QICLean `Channel/CompletelyPositiveBridge` | a theorem: a map with a Kraus representation is a `CompletelyPositiveMap` of Mathlib; cited in QICLean's blueprint | none |
+| `Wielandt/Primitivity/PrimitiveBridge` | several predicates for primitivity | deleted in F4 |
+| `MPS/CanonicalForm/BNTPresentation/Bridge`, `MPS/CanonicalForm/BNTPresentation/CanonicalFormBridge` | several predicates for a basis of normal tensors and for a canonical form | deleted in F4 |
 | `MPS/Operator/PhysicalSector/CommutingFormBridge` | three data structures for one commuting form | deleted: one structure `MPOTensor.CommutingForm` extending `MPOTensor.CommutingBond`, in `MPS/Operator/Simple/CommutingForm` |
-| QICLean `Channel/Semigroup/LindbladForm/TraceBridge`, `MPS/CanonicalForm/Periodic/CyclicSectors/CornerBridge`, `MPS/MPDO/Purification/PureStateRFPEquivalence`, `MPS/Examples/Z3/Z3AnomalousCocycleBridge`, `PEPS/Approximation/Guides/AngularSeparationBridges` | theorems | renamed for what they prove |
+| QICLean `Channel/Semigroup/LindbladForm/TraceBridge`, `MPS/CanonicalForm/Periodic/CyclicSectors/CornerBridge`, `MPS/MPDO/Purification/PureStateRFPEquivalence`, `MPS/Examples/Z3/Z3AnomalousCocycleConjugation`, `MPS/Examples/ControlledZ/ControlledZSimpsLSymbol`, `PEPS/Approximation/Guides/AngularSeparationPremise` | theorems | renamed for what they prove: QICLean `LindbladForm/TracePreservation`, and here `Z3AnomalousCocycleConjugation`, `ControlledZSimpsLSymbol`, `AngularSeparationPremise`; the second and third were merged |
 | `PEPS/FundamentalTheorem/Normal/RegionInsertion/InsertedCoefficientExpansion`, `GaugeBridgeExpansion` | one computation in two modules | merged and renamed in F1 |
 | `MPS/Examples/Weyl/ShortOverlapBridges`, `PEPS/Injectivity/Region/OverlapUnion` | "bridge" is the mathematical object or a proof step | none; the second is renamed with its family in F1 |
 

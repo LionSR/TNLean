@@ -584,7 +584,7 @@ Rather than needing the displaced-projector-noncommutation family at
 *every* chain length, the contradiction only ever needs the commutation
 family at chain
 length `2`, where `ketLeftMul_eq_braRightMul_of_commute_of_isInjective`
-(`TNLean/MPS/MPDO/InvariantProjection.lean`) applies directly to `M`'s own
+(`TNLean/MPS/CanonicalForm/SimpleMPO/InvariantProjection.lean`) applies directly to `M`'s own
 letters through injectivity's trace-pairing nondegeneracy — no horizontal
 canonical-form decomposition or `SameMPV` transport is needed.
 

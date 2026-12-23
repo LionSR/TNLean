@@ -1,6 +1,6 @@
 # Physical template boundary slice (#8754)
 
-The seven new declarations in `Geometry/TemplateCutBoundary.lean` prove:
+The seven new declarations in `QICLean/ManyBody/Sites/Template/CutBoundary.lean` prove:
 
 - physical crossing-edge endpoints belong to the source set Z;
 - a cut restricted to U avoiding Z maps injectively into the actual unordered

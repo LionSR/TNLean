@@ -59,16 +59,16 @@ private theorem cyclic_interval_crossing_iff
 private noncomputable def cyclicIntervalEquivFin
     {n : ℕ} [NeZero n] (s l : ℕ) (hbound : s + l ≤ n) :
     {a : ZMod n // s ≤ a.val ∧ a.val < s + l} ≃ Fin l where
-  toFun a := ⟨a.1.val - s, by have := a.2; omega⟩
+  toFun a := ⟨a.val.val - s, by have := a.property; omega⟩
   invFun i := ⟨((s + i.val : ℕ) : ZMod n), by
     rw [ZMod.val_natCast_of_lt (show s + i.val < n by omega)]
     omega⟩
   left_inv a := by
     apply Subtype.ext
     apply ZMod.val_injective n
-    simp only [ZMod.val_natCast_of_lt (show s + (a.1.val - s) < n by
-      have := a.2; have := ZMod.val_lt a.1; omega)]
-    have := a.2
+    simp only [ZMod.val_natCast_of_lt (show s + (a.val.val - s) < n by
+      have := a.property; have := ZMod.val_lt a.val; omega)]
+    have := a.property
     omega
   right_inv i := by
     apply Fin.ext
@@ -283,7 +283,7 @@ private theorem card_horizontal_boundary_torusRectangle_le
         rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_right v.1 v.2) with
             ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
           simp [h1, h2, mem_torusContiguousRectangle, hx, hs, ZMod.val_lt]
-      rw [Fintype.card_eq_zero_iff.mpr ⟨fun v => hn v.1 v.2⟩]
+      rw [Fintype.card_eq_zero_iff.mpr ⟨fun v => hn v.val v.property⟩]
       omega
 
 private theorem card_vertical_boundary_torusRectangle_le
@@ -312,7 +312,7 @@ private theorem card_vertical_boundary_torusRectangle_le
         rcases ManyBody.Edge.ofAdj_endpoints (torusGraph_adj_up v.1 v.2) with
             ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
           simp [h1, h2, mem_torusContiguousRectangle, hy, hs, ZMod.val_lt]
-      rw [Fintype.card_eq_zero_iff.mpr ⟨fun v => hn v.1 v.2⟩]
+      rw [Fintype.card_eq_zero_iff.mpr ⟨fun v => hn v.val v.property⟩]
       omega
 
 /-- Every bounded coordinate rectangle has at most its lattice perimeter in

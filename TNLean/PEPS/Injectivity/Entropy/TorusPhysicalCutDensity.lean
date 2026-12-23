@@ -158,7 +158,7 @@ theorem IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected
     rw [hM]
     simp only [T, C, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul,
       regularPhysicalCutMatrix_eq_physicalImage_regularProjectorTwistedCutMatrix
-        (torusIncidentSite a) (fun v => (ha.isGIsometric_torusIncidentSite v).1)]
+        (torusIncidentSite a) (fun v => (ha.isGIsometric_torusIncidentSite v).toIsGInjective)]
   have hCne : C ≠ 0 := by
     intro hz
     apply hMne

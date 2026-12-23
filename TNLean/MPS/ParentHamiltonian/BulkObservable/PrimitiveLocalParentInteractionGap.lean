@@ -101,7 +101,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.localCommutator_gap_of_openIn
     (X : Matrix (Fin k → α) (Fin k → α) ℂ) (hR : 0 < R)
     (hcenter : observableInsertionExpectation A ρ X = 0)
     (ψ : (n : ℕ) → EuclideanSpace ℂ ((Fin ((n + (R - 1) + k) + (R - 1 + n)) → α)))
-    {γ : ℝ} (hγ : 0 ≤ γ)
+    {γ : ℝ}
     (hKernel : ∀ᶠ n in atTop,
       LinearMap.ker (Matrix.toEuclideanLin
         (chainTranslates R ((n + (R - 1) + k) + (R - 1 + n)) h).hamiltonian) =
@@ -124,7 +124,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.localCommutator_gap_of_openIn
     (ℓ := fun n : ℕ => n + (R - 1)) (r := fun n => (R - 1) + n)
     (tendsto_add_atTop_nat (R - 1))
     (tendsto_atTop_mono (fun n => Nat.le_add_left n (R - 1)) tendsto_id)
-    H ψ hγ (Eventually.of_forall fun n => Matrix.isPositive_toEuclideanLin_iff.mpr
+    H ψ (Eventually.of_forall fun n => Matrix.isPositive_toEuclideanLin_iff.mpr
       (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates hh (N n)))
     hGap
     hKernel hGround hUnit hEnergy
@@ -169,7 +169,7 @@ theorem exists_pos_localCommutator_gap_of_isParentInteraction
   have hRange : R - 1 + 1 = R := by omega
   apply hP.localCommutator_gap_of_openInteraction_gap hρ h
     (Matrix.isPositive_toEuclideanLin_iff.mp hh.isPositive) X hRpos
-    hcenter ψ hγ.le
+    hcenter ψ
   · exact Eventually.of_forall fun n => by
       rw [hh.ker_hamiltonian_chainTranslates_eq_ker_parentChainInteraction]
       have h := ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_isNBlkInjective

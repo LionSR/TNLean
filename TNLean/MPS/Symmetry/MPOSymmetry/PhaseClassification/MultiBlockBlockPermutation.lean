@@ -19,15 +19,10 @@ equivalence relations and invariance of all algebraic and analytic loci:
    `ActionLMatrixPermGaugeEquiv`, and `UnitaryActionLMatrixPermGaugeEquiv`, with reflexivity,
    symmetry, transitivity, and exact `iff` identifications.
 3. Preservation of `IsInvertibleMultiBlockLSymbol`, `MultiBlockCoupledPentagon`,
-   `IsUnitaryMultiBlockLSymbol`, `IsUnitarizableMultiBlockLSymbol`, and
-   `HasMultiBlockHaarCointegral` under block permutation.
+   `IsUnitaryMultiBlockLSymbol`, and `HasMultiBlockHaarCointegral` under block permutation.
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (lines 517–605, 1551–1650).
 -/
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 noncomputable section
 
@@ -105,17 +100,6 @@ end PermuteDefs
 section PermuteAlgebra
 
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
-
-/-- Reindexing the MPS blocks of `actionLMatrix WF VA WA` by `σ` coincides definitionally with
-`permuteMultiBlockLSymbols σ (actionLMatrix WF VA WA)`. -/
-theorem actionLMatrix_reindexBlocks {χ : Fin r → ℕ} {D : Fin s → ℕ} (σ : Equiv.Perm (Fin s))
-    (WF : ∀ a b c, Fin (Nf a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ)
-    (VA : ∀ a x y, Fin (M a x y) → Matrix (Fin (D y)) (Fin (χ a * D x)) ℂ)
-    (WA : ∀ a x y, Fin (M a x y) → Matrix (Fin (χ a * D x)) (Fin (D y)) ℂ) :
-    actionLMatrix (D := fun x ↦ D (σ x)) (M := permuteMultiplicity σ M)
-      WF (fun a x y ↦ VA a (σ x) (σ y)) (fun a x y ↦ WA a (σ x) (σ y)) =
-    permuteMultiBlockLSymbols σ (actionLMatrix WF VA WA) :=
-  rfl
 
 /-- Block permutation commutes with multi-block `GL`-regauging by pulling back the gauge family
 along `σ`. -/
@@ -318,14 +302,6 @@ theorem isUnitaryMultiBlockLSymbol_permute (σ : Equiv.Perm (Fin s))
     have h := congrFun (congrFun h2 ⟨σ p₁.1, p₁.2.1, p₁.2.2⟩) ⟨σ p₂.1, p₂.2.1, p₂.2.2⟩
     simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply, permuteMultiBlockLSymbols,
       Matrix.one_apply, seq_perm_inj] using h
-
-/-- Block permutation preserves `IsUnitarizableMultiBlockLSymbol`. -/
-theorem isUnitarizableMultiBlockLSymbol_permute (σ : Equiv.Perm (Fin s))
-    {L : MultiBlockLSymbols Nf M} (hU : IsUnitarizableMultiBlockLSymbol L) :
-    IsUnitarizableMultiBlockLSymbol (permuteMultiBlockLSymbols σ L) := by
-  obtain ⟨L₀, hL₀U, G, hG⟩ := hU
-  exact ⟨permuteMultiBlockLSymbols σ L₀, isUnitaryMultiBlockLSymbol_permute σ hL₀U,
-    fun a x y ↦ G a (σ x) (σ y), by rw [hG, permuteMultiBlockLSymbols_regauge]⟩
 
 /-- Block permutation preserves `HasMultiBlockHaarCointegral`. -/
 theorem hasMultiBlockHaarCointegral_permute (σ : Equiv.Perm (Fin s))

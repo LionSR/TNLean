@@ -76,11 +76,11 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
     (φQ : MatrixAlg nB ≃ₗ[ℂ] cornerSubmodule Q)
     (hP : IsOrthogonalProjection P) (hQ : IsOrthogonalProjection Q)
     (hφP_mul : ∀ X Y : MatrixAlg nA,
-      (φP (X * Y)).1 = (φP X).1 * (φP Y).1)
+      (φP (X * Y)).val = (φP X).val * (φP Y).val)
     (hφQ_mul : ∀ X Y : MatrixAlg nB,
-      (φQ (X * Y)).1 = (φQ X).1 * (φQ Y).1)
-    (hφP_star : ∀ X : MatrixAlg nA, (φP Xᴴ).1 = (φP X).1ᴴ)
-    (hφQ_star : ∀ X : MatrixAlg nB, (φQ Xᴴ).1 = (φQ X).1ᴴ)
+      (φQ (X * Y)).val = (φQ X).val * (φQ Y).val)
+    (hφP_star : ∀ X : MatrixAlg nA, (φP Xᴴ).val = (φP X).valᴴ)
+    (hφQ_star : ∀ X : MatrixAlg nB, (φQ Xᴴ).val = (φQ X).valᴴ)
     (hCA_lc : IsLeftCanonical CA) (hCB_lc : IsLeftCanonical CB)
     (hCA_normal : Kraus.IsNormal CA)
     (hMatch : GaugePhaseEquiv
@@ -90,8 +90,8 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
       Uᴴ * U = Q ∧
       U * Uᴴ = P ∧
       ‖c‖ = 1 ∧
-      ∀ i : β, (φP (CA i)).1 =
-        c • (U * (φQ (CB i)).1 * Uᴴ) := by
+      ∀ i : β, (φP (CA i)).val =
+        c • (U * (φQ (CB i)).val * Uᴴ) := by
   classical
   subst nB
   simp only [cast_eq] at hMatch
@@ -121,21 +121,21 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
   let f : cornerSubmodule Q ≃ₗ[ℂ] cornerSubmodule P :=
     φQ.symm.trans (g.trans φP)
   let mulQ (A B : cornerSubmodule Q) : cornerSubmodule Q :=
-    ⟨A.1 * B.1, by
-      have hQA : Q * A.1 = A.1 := by
+    ⟨A.val * B.val, by
+      have hQA : Q * A.val = A.val := by
         calc
-          Q * A.1 = Q * (Q * A.1 * Q) := by rw [A.2]
-          _ = (Q * Q) * A.1 * Q := by simp only [Matrix.mul_assoc]
-          _ = A.1 := by rw [hQ.2, A.2]
-      have hBQ : B.1 * Q = B.1 := by
+          Q * A.val = Q * (Q * A.val * Q) := by rw [A.property]
+          _ = (Q * Q) * A.val * Q := by simp only [Matrix.mul_assoc]
+          _ = A.val := by rw [hQ.2, A.property]
+      have hBQ : B.val * Q = B.val := by
         calc
-          B.1 * Q = (Q * B.1 * Q) * Q := by rw [B.2]
-          _ = Q * B.1 * (Q * Q) := by simp only [Matrix.mul_assoc]
-          _ = B.1 := by rw [hQ.2, B.2]
+          B.val * Q = (Q * B.val * Q) * Q := by rw [B.property]
+          _ = Q * B.val * (Q * Q) := by simp only [Matrix.mul_assoc]
+          _ = B.val := by rw [hQ.2, B.property]
       calc
-        Q * (A.1 * B.1) * Q = (Q * A.1) * (B.1 * Q) := by
+        Q * (A.val * B.val) * Q = (Q * A.val) * (B.val * Q) := by
           simp only [Matrix.mul_assoc]
-        _ = A.1 * B.1 := by rw [hQA, hBQ]⟩
+        _ = A.val * B.val := by rw [hQA, hBQ]⟩
   have hφQ_symm_mul (A B : cornerSubmodule Q) :
       φQ.symm (mulQ A B) = φQ.symm A * φQ.symm B := by
     apply φQ.injective
@@ -143,7 +143,7 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
     rw [LinearEquiv.apply_symm_apply, hφQ_mul,
       LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply]
   have hf_mul (A B : cornerSubmodule Q) :
-      (f (mulQ A B)).1 = (f A).1 * (f B).1 := by
+      (f (mulQ A B)).val = (f A).val * (f B).val := by
     simp only [f, LinearEquiv.trans_apply]
     rw [hφQ_symm_mul, show g (φQ.symm A * φQ.symm B) =
       g (φQ.symm A) * g (φQ.symm B) by
@@ -151,18 +151,18 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
           (Equiv.refl (Fin nA)) W W.prop (φQ.symm A) (φQ.symm B)]
     exact hφP_mul _ _
   let starQ (A : cornerSubmodule Q) : cornerSubmodule Q :=
-    ⟨A.1ᴴ, by
-      change Q * A.1ᴴ * Q = A.1ᴴ
+    ⟨A.valᴴ, by
+      change Q * A.valᴴ * Q = A.valᴴ
       rw [Matrix.mul_assoc]
       simpa only [Matrix.conjTranspose_mul, hQ.1.eq,
-        Matrix.conjTranspose_conjTranspose] using congrArg Matrix.conjTranspose A.2⟩
+        Matrix.conjTranspose_conjTranspose] using congrArg Matrix.conjTranspose A.property⟩
   have hφQ_symm_star (A : cornerSubmodule Q) :
       φQ.symm (starQ A) = (φQ.symm A)ᴴ := by
     apply φQ.injective
     apply Subtype.ext
     rw [LinearEquiv.apply_symm_apply, hφQ_star, LinearEquiv.apply_symm_apply]
   have hf_star (A : cornerSubmodule Q) :
-      (f (starQ A)).1 = (f A).1ᴴ := by
+      (f (starQ A)).val = (f A).valᴴ := by
     simp only [f, LinearEquiv.trans_apply]
     rw [hφQ_symm_star, show g ((φQ.symm A)ᴴ) = (g (φQ.symm A))ᴴ by
       simpa only [Matrix.star_eq_conjTranspose] using
@@ -187,14 +187,14 @@ lemma exists_ambient_corner_gauge_of_gaugePhase
     rw [Matrix.star_eq_conjTranspose, ← Matrix.mul_assoc,
       hW_star_W, Matrix.one_mul]
   have htransport (i : β) :
-      c₀ • (φP (CA i)).1 = U * (φQ (CB i)).1 * Uᴴ := by
+      c₀ • (φP (CA i)).val = U * (φQ (CB i)).val * Uᴴ := by
     calc
-      c₀ • (φP (CA i)).1 = (φP (c₀ • CA i)).1 := by
+      c₀ • (φP (CA i)).val = (φP (c₀ • CA i)).val := by
         rw [map_smul]
         rfl
-      _ = (f (φQ (CB i))).1 := by
+      _ = (f (φQ (CB i))).val := by
         simp only [f, LinearEquiv.trans_apply, LinearEquiv.symm_apply_apply, hgCB]
-      _ = U * (φQ (CB i)).1 * Uᴴ := hU_transport (φQ (CB i))
+      _ = U * (φQ (CB i)).val * Uᴴ := hU_transport (φQ (CB i))
   have hc₀_ne : c₀ ≠ 0 := Complex.ne_zero_of_norm_eq_one hc₀
   refine ⟨U, c₀⁻¹, hU_corner, hU_star_U, hU_U_star, ?_, ?_⟩
   · simp [norm_inv, hc₀]
@@ -293,7 +293,7 @@ Appendix A, lines 1041--1056. -/
 private lemma cyclicList_eq_ofFn
     {m : ℕ} [NeZero m] {α : Type*} (f : Fin m → α) (u : Fin m) (n : ℕ) :
     cyclicList f u n =
-      List.ofFn (fun j : Fin n => f (u + j.1 • (1 : Fin m))) := by
+      List.ofFn (fun j : Fin n => f (u + j.val • (1 : Fin m))) := by
   induction n generalizing u with
   | zero => simp [cyclicList]
   | succ n ih =>
@@ -303,7 +303,7 @@ private lemma cyclicList_eq_ofFn
       · congr 1
         funext j
         congr 1
-        rw [show (j.succ).1 = j.1 + 1 from rfl, add_nsmul, one_nsmul]
+        rw [show (j.succ).val = j.val + 1 from rfl, add_nsmul, one_nsmul]
         abel
 
 /-- One complete cyclic list starting at zero is the standard finite list. -/
@@ -326,7 +326,7 @@ lemma cyclicList_zero_card_eq_ofFn
         simp only [Fin.val_add, Fin.val_one']
         rw [Nat.mod_eq_of_lt (by omega : 1 < m)]
         exact Nat.mod_eq_of_lt hn
-  exact hnsmul j.1 j.2
+  exact hnsmul j.val j.isLt
 
 end SectorMatch
 

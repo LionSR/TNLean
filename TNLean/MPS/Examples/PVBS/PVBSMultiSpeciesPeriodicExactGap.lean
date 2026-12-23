@@ -257,15 +257,6 @@ theorem one_le_card_cyclic_false_true {N : ℕ} [NeZero N] (f : Fin N → Bool)
 
 /-! ### Section 3: Exact binary-partition lower bound on vacuum-containing configurations -/
 
-private theorem mul_star_norm_sq' (z : ℂ) : z * star z = (‖z‖ : ℂ) ^ 2 := by
-  rw [RCLike.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]; push_cast; rfl
-private theorem extE_conj' {η : Fin n → Fin n → ℂ} (hη : IsPVBSExchangePhase η)
-    (a b : Fin (n + 1)) : extE η b a = star (extE η a b) :=
-  Fin.cases (Fin.cases (by simp [pvbsMultiExtPhase]) (fun _ => by simp [pvbsMultiExtPhase]) b)
-    (fun i => Fin.cases (by simp [pvbsMultiExtPhase]) (hη.conj_symm i) b) a
-private theorem extE_mul_swap'' {η : Fin n → Fin n → ℂ} (hη : IsPVBSExchangePhase η)
-    (a b : Fin (n + 1)) : extE η a b * extE η b a = 1 := by
-  rw [extE_conj' hη a b, mul_star_norm_sq', norm_pvbsMultiExtPhase_eq_one hη]; norm_num
 private theorem pvbsLocalStep_pair_norm_sq {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
     (hη : IsPVBSExchangePhase η) {a b : Fin (n + 1)} (hab : a ≠ b)
     (hqa : 0 < ‖extP q a‖) (x y : ℂ) :
@@ -276,13 +267,13 @@ private theorem pvbsLocalStep_pair_norm_sq {q : Fin n → ℂ} {η : Fin n → F
   have h1 : pvbsLocalStep q η a b x y =
       star (extP q a) * w / ((‖extP q a‖ ^ 2 + ‖extP q b‖ ^ 2 : ℝ) : ℂ) := by
     simp only [pvbsLocalStep, hab, ↓reduceIte, hd.ne']
-    congr 1; dsimp only [w]; push_cast; linear_combination -x * mul_star_norm_sq' (extP q a)
+    congr 1; dsimp only [w]; push_cast; linear_combination -x * mul_star_eq_norm_sq (extP q a)
   have h2 : pvbsLocalStep q η b a y x =
       -(extE η a b * star (extP q b) * w) / ((‖extP q a‖ ^ 2 + ‖extP q b‖ ^ 2 : ℝ) : ℂ) := by
     simp only [pvbsLocalStep, hab.symm, ↓reduceIte, add_comm (‖extP q b‖ ^ 2), hd.ne']
     congr 1; dsimp only [w]; push_cast
-    linear_combination -y * mul_star_norm_sq' (extP q b) -
-      (extP q b * star (extP q b) * y) * extE_mul_swap'' hη a b
+    linear_combination -y * mul_star_eq_norm_sq (extP q b) -
+      (extP q b * star (extP q b) * y) * extE_mul_swap hη a b
   rw [h1, h2, norm_div, norm_div, norm_neg, norm_mul, norm_mul, norm_mul,
     norm_pvbsMultiExtPhase_eq_one hη, one_mul, norm_star, norm_star,
     Complex.norm_real, Real.norm_of_nonneg hd.le]
@@ -558,14 +549,14 @@ private theorem re_inner_ring_block_ge_open {q : Fin n → ℂ} {η : Fin n → 
   let B : ℕ := n + 1
   let Out := {x : Fin N // ¬ (a ≤ x.val ∧ x.val < a + B)}
   let splitCfg : Cfg (n + 1) N ≃ (Out → Fin (n + 1)) × Cfg (n + 1) B :=
-    { toFun := fun σ => (fun x => σ x.1, fun j => σ ⟨a + j.val, by omega⟩)
+    { toFun := fun σ => (fun x => σ x.val, fun j => σ ⟨a + j.val, by omega⟩)
       invFun := fun p x =>
         if hx : a ≤ x.val ∧ x.val < a + B then p.2 ⟨x.val - a, by omega⟩ else p.1 ⟨x, hx⟩
       left_inv := fun σ => funext fun x => by
         dsimp only; split_ifs with hx
         · exact congrArg σ (Fin.ext (by dsimp; omega))
         · rfl
-      right_inv := fun ⟨ρ, τ⟩ => Prod.ext (funext fun x => by simp [x.2]) (funext fun j => by
+      right_inv := fun ⟨ρ, τ⟩ => Prod.ext (funext fun x => by simp [x.property]) (funext fun j => by
         have hj : a ≤ a + j.val ∧ a + j.val < a + B := ⟨by omega, by have := j.isLt; omega⟩
         change (if hx : a ≤ a + j.val ∧ a + j.val < a + B then τ ⟨a + j.val - a, by omega⟩
           else ρ ⟨⟨a + j.val, by omega⟩, hx⟩) = τ j
@@ -577,9 +568,9 @@ private theorem re_inner_ring_block_ge_open {q : Fin n → ℂ} {η : Fin n → 
       else ρ ⟨⟨a + m.val, by omega⟩, hx⟩) = τ m
     rw [dite_eq_left hm]; exact congrArg τ (Fin.ext (by dsimp; omega))
   have hsymm_out (ρ : Out → Fin (n + 1)) (τ : Cfg (n + 1) B) (x : Out) :
-      splitCfg.symm (ρ, τ) x.1 = ρ x := by
-    change (if hx : a ≤ x.1.val ∧ x.1.val < a + B then _ else ρ ⟨x.1, hx⟩) = ρ x
-    rw [dite_eq_right x.2]
+      splitCfg.symm (ρ, τ) x.val = ρ x := by
+    change (if hx : a ≤ x.val.val ∧ x.val.val < a + B then _ else ρ ⟨x.val, hx⟩) = ρ x
+    rw [dite_eq_right x.property]
   let slice (ρ : Out → Fin (n + 1)) : MSpace n B := WithLp.toLp 2 fun τ => v (splitCfg.symm (ρ, τ))
   have hnorm : ‖v‖ ^ 2 = ∑ ρ : Out → Fin (n + 1), ‖slice ρ‖ ^ 2 := by
     rw [PiLp.norm_sq_eq_of_L2, ← Equiv.sum_comp splitCfg.symm, Fintype.sum_prod_type]
@@ -591,11 +582,11 @@ private theorem re_inner_ring_block_ge_open {q : Fin n → ℂ} {η : Fin n → 
           swap (⟨j.val, by omega⟩ : Fin B) (⟨j.val + 1, by omega⟩ : Fin B)) := by
     apply splitCfg.injective; rw [Equiv.apply_symm_apply]; apply Prod.ext
     · funext x
-      have hx1 : x.1 ≠ ⟨a + j.val, by omega⟩ := fun h =>
-        x.2 ⟨by rw [h]; dsimp; omega, by rw [h]; dsimp; have := j.isLt; omega⟩
-      have hx2 : x.1 ≠ ⟨a + j.val + 1, by omega⟩ := fun h =>
-        x.2 ⟨by rw [h]; dsimp; omega, by rw [h]; dsimp; have := j.isLt; omega⟩
-      change splitCfg.symm (ρ, τ) (swap _ _ x.1) = ρ x
+      have hx1 : x.val ≠ ⟨a + j.val, by omega⟩ := fun h =>
+        x.property ⟨by rw [h]; dsimp; omega, by rw [h]; dsimp; have := j.isLt; omega⟩
+      have hx2 : x.val ≠ ⟨a + j.val + 1, by omega⟩ := fun h =>
+        x.property ⟨by rw [h]; dsimp; omega, by rw [h]; dsimp; have := j.isLt; omega⟩
+      change splitCfg.symm (ρ, τ) (swap _ _ x.val) = ρ x
       rw [Equiv.swap_apply_of_ne_of_ne hx1 hx2, hsymm_out]
     · funext m
       change splitCfg.symm (ρ, τ) (swap _ _ ⟨a + m.val, by omega⟩) = τ (swap _ _ m)
@@ -822,7 +813,7 @@ theorem pvbsMultiRing_gap_le_of_resonance (q : Fin n → ℂ) {η : Fin n → Fi
       have hunit : q i / (‖q i‖ : ℂ) = Complex.exp (((q i).arg : ℂ) * Complex.I) := by
         nth_rw 1 [← Complex.norm_mul_exp_arg_mul_I (q i)]
         exact mul_div_cancel_left₀ _ (Complex.ofReal_ne_zero.mpr (norm_pos_iff.mpr hq0).ne')
-      rw [hunit, ← Complex.exp_nat_mul] at hpow; simpa [mul_assoc] using hpow
+      rw [hunit, ← Complex.exp_natCast_mul] at hpow; simpa [mul_assoc] using hpow
     obtain ⟨m, hm⟩ := exists_pvbsPeriodicDispersion_eq_gap_of_exp_eq_one ‖q i‖ (q i).arg
       (by omega) hexp
     refine hmin.trans ((Finset.inf'_le _ (Finset.mem_univ m)).trans_eq ?_); rw [hm]; ring

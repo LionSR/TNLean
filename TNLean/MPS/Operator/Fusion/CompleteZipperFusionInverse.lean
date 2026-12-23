@@ -164,22 +164,6 @@ theorem printedFMatrix_mul_inversePrintedFMatrix (a b c d : Λ) :
   have hFull := Fus.fullPrintedFMatrix_mul_fullInversePrintedFMatrix a b c
   rw [← Fus.printedFMatrixAmplified_eq_kronecker_one a b c d,
     ← Fus.inverseCorner_eq_kronecker_one a b c d]
-  have hF (u : Fus.RightTripleMultiplicity a b c d × Fin (Fus.bondDim d))
-      (v : Fus.LeftTripleMultiplicity a b c d × Fin (Fus.bondDim d)) :
-      Fus.fullPrintedFMatrix a b c ⟨d, u⟩ ⟨d, v⟩ =
-        Fus.printedFMatrix a b c d u.1 v.1 *
-          (1 : Matrix (Fin (Fus.bondDim d)) (Fin (Fus.bondDim d)) ℂ) u.2 v.2 := by
-    simpa [printedFMatrixAmplified, Matrix.submatrix_apply, Matrix.kronecker_apply,
-      rightFinalRow, leftFinalRow]
-      using congrArg (fun M => M u v)
-        (Fus.printedFMatrixAmplified_eq_kronecker_one a b c d)
-  have hG (u : Fus.LeftTripleMultiplicity a b c d × Fin (Fus.bondDim d))
-      (v : Fus.RightTripleMultiplicity a b c d × Fin (Fus.bondDim d)) :
-      Fus.fullInversePrintedFMatrix a b c ⟨d, u⟩ ⟨d, v⟩ =
-        Fus.inversePrintedFMatrix a b c d u.1 v.1 *
-          (1 : Matrix (Fin (Fus.bondDim d)) (Fin (Fus.bondDim d)) ℂ) u.2 v.2 := by
-    simpa [Matrix.submatrix_apply, Matrix.kronecker_apply, rightFinalRow, leftFinalRow] using
-      congrArg (fun M => M u v) (Fus.inverseCorner_eq_kronecker_one a b c d)
   funext x y
   rcases x with ⟨mx, bx⟩
   rcases y with ⟨my, byy⟩
@@ -222,22 +206,6 @@ theorem inversePrintedFMatrix_mul_printedFMatrix (a b c d : Λ) :
   have hFull := Fus.fullInversePrintedFMatrix_mul_fullPrintedFMatrix a b c
   rw [← Fus.inverseCorner_eq_kronecker_one a b c d,
     ← Fus.printedFMatrixAmplified_eq_kronecker_one a b c d]
-  have hF (u : Fus.RightTripleMultiplicity a b c d × Fin (Fus.bondDim d))
-      (v : Fus.LeftTripleMultiplicity a b c d × Fin (Fus.bondDim d)) :
-      Fus.fullPrintedFMatrix a b c ⟨d, u⟩ ⟨d, v⟩ =
-        Fus.printedFMatrix a b c d u.1 v.1 *
-          (1 : Matrix (Fin (Fus.bondDim d)) (Fin (Fus.bondDim d)) ℂ) u.2 v.2 := by
-    simpa [printedFMatrixAmplified, Matrix.submatrix_apply, Matrix.kronecker_apply,
-      rightFinalRow, leftFinalRow]
-      using congrArg (fun M => M u v)
-        (Fus.printedFMatrixAmplified_eq_kronecker_one a b c d)
-  have hG (u : Fus.LeftTripleMultiplicity a b c d × Fin (Fus.bondDim d))
-      (v : Fus.RightTripleMultiplicity a b c d × Fin (Fus.bondDim d)) :
-      Fus.fullInversePrintedFMatrix a b c ⟨d, u⟩ ⟨d, v⟩ =
-        Fus.inversePrintedFMatrix a b c d u.1 v.1 *
-          (1 : Matrix (Fin (Fus.bondDim d)) (Fin (Fus.bondDim d)) ℂ) u.2 v.2 := by
-    simpa [Matrix.submatrix_apply, Matrix.kronecker_apply, rightFinalRow, leftFinalRow] using
-      congrArg (fun M => M u v) (Fus.inverseCorner_eq_kronecker_one a b c d)
   funext x y
   rcases x with ⟨mx, bx⟩
   rcases y with ⟨my, byy⟩

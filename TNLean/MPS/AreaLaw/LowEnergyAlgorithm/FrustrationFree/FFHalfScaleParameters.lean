@@ -230,7 +230,7 @@ theorem exists_ff_half_scale_scalar_parameters :
           3 * (-E') := by
         rw [hsqrt]; dsimp only [E']; ring
       dsimp only [Δ']
-      rw [harg, mul_pow, ← Real.exp_nat_mul]
+      rw [harg, mul_pow, ← Real.exp_natCast_mul]
       push_cast
       have : (0 : ℝ) < Real.exp (3 * -E') := Real.exp_pos _
       linarith only [this]

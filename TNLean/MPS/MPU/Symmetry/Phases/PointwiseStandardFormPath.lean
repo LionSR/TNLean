@@ -454,6 +454,19 @@ end Conjugation
 def czGate : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
   Matrix.diagonal fun p ↦ if p = (1, 1) then (-1 : ℂ) else 1
 
+/-- The controlled-$Z$ gate is unitary, real, and of determinant `-1`. -/
+theorem czGate_props :
+    czGate.IsUnitaryBetween ∧ czGate.map (starRingEnd ℂ) = czGate ∧ czGate.det = -1 := by
+  refine ⟨(Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr <|
+      Matrix.mem_unitaryGroup_iff'.mpr <| by
+        rw [Matrix.star_eq_conjTranspose, czGate, Matrix.diagonal_conjTranspose,
+          Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+        congr; funext p; split_ifs with h <;> simp [h],
+    by ext p q; simp only [Matrix.map_apply, czGate, Matrix.diagonal_apply]; split_ifs <;> simp,
+    by rw [czGate, Matrix.det_diagonal, Fintype.prod_prod_type, Fin.prod_univ_two,
+         Fin.prod_univ_two]
+       norm_num⟩
+
 /-- **Lower bound for `Id` vs brickwork `CZ`:** every continuous conjugation-invariant path
 joining `Id` and brickwork `CZ` leaves `HasTwoSiteStandardForm` at some `p ∈ (0, 1)`.
 Source context: `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`. -/
@@ -467,11 +480,7 @@ theorem not_exists_conjugation_pointwiseStandardForm_path_id_cz
   let idG : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ := 1
   have hid_u : idG.IsUnitaryBetween := (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr
     (one_mem _)
-  have hcz_u : czGate.IsUnitaryBetween := (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr <|
-    Matrix.mem_unitaryGroup_iff'.mpr <| by
-      rw [Matrix.star_eq_conjTranspose, czGate, Matrix.diagonal_conjTranspose,
-        Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
-      congr; funext p; split_ifs with h <;> simp [h]
+  have hcz_u : czGate.IsUnitaryBetween := czGate_props.1
   have hmpo_id N (hN : 0 < N) : mpo (standardFormTensorOfGates idG idG) N = 1 := by
     have : NeZero N := ⟨hN.ne'⟩
     have hcirc := mpo_standardFormTensorOfGates idG idG hid_u hid_u N

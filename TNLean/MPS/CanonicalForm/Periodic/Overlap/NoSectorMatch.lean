@@ -205,16 +205,13 @@ lemma sectorBlocked_isNormal_of_isPeriodic
     (hBlocks_lc :
       ∀ k, ∑ i : (Fin m → α),
         (blocks k i)ᴴ * blocks k i = 1)
-    (hBlocks_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocks))
     (hCyclic : IsCyclicSectorDecomp A blocks)
     (u : Fin m) (hNonzero : dim u ≠ 0) :
     Kraus.IsNormal (blocks u) := by
   have : NeZero (dim u) := ⟨hNonzero⟩
   obtain ⟨hPrim, hIrr⟩ :=
     primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-      A hP blocks hBlocks_lc hBlocks_mpv hCyclic u hNonzero
+      A hP blocks hCyclic u
   exact isNormal_of_tp_primitive_irreducible (blocks u) (hBlocks_lc u) hPrim hIrr
 
 omit [Fintype α] in
@@ -459,10 +456,10 @@ private lemma exists_sector_match_of_blockedGaugePhaseEquiv_cyclicDecomp
   have : NeZero (dimB v) := ⟨hNondegB v⟩
   have hA_irr : Kraus.IsIrreducibleFamily (blocksA u) :=
     (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-      A hA blocksA hA_blocks_lc hA_mpv hA_cyclic u (hNondegA u)).2
+      A hA blocksA hA_cyclic u).2
   have hB_irr : Kraus.IsIrreducibleFamily (blocksB v) :=
     (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-      B hB blocksB hB_blocks_lc hB_mpv hB_cyclic v (hNondegB v)).2
+      B hB blocksB hB_cyclic v).2
   have hdim : dimA u = dimB v := by
     by_contra hne
     exact hNondecay

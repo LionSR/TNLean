@@ -18,7 +18,7 @@ This file collects the facts about admissible blocks used by the fundamental the
 tensors. That a matrix commuting with every letter is a
 scalar is Schur's lemma `exists_eq_smul_one_of_intertwines`; the normal case of the
 irreducibility and nonzero-letter facts is `isIrreducibleAction_of_isNormal` together with
-`exists_ne_zero_of_isNormal`.
+`MPSTensor.exists_apply_ne_zero_of_isNormal`.
 
 ## Main results
 
@@ -28,7 +28,8 @@ irreducibility and nonzero-letter facts is `isIrreducibleAction_of_isNormal` tog
 * `MPSTensor.exists_ne_nil_and_trace_evalWord_ne_zero`,
   `MPSTensor.exists_length_eq_and_evalWord_ne_zero`.
 * `MPSTensor.isIrreducibleAction_smul`, `MPSTensor.exists_smul_apply_ne_zero`.
-* `MPSTensor.isIrreducibleAction_transpose`, `MPSTensor.exists_transpose_ne_zero`.
+* `MPSTensor.isIrreducibleAction_transpose_of_isIrreducibleAction`,
+  `MPSTensor.exists_transpose_ne_zero`.
 -/
 
 open scoped Matrix
@@ -78,7 +79,7 @@ theorem eq_zero_of_forall_apply_mul_eq_zero (hirr : Matrix.IsIrreducibleAction C
 /-- The transpose of an irreducible tensor is irreducible: the vectors orthogonal, for the bilinear
 pairing `u ⬝ᵥ v`, to a subspace invariant under the transposed letters form a subspace invariant
 under the letters, and a proper subspace has a nonzero orthogonal vector. -/
-private lemma isIrreducibleAction_transpose_of_isIrreducibleAction
+lemma isIrreducibleAction_transpose_of_isIrreducibleAction
     (hirr : Matrix.IsIrreducibleAction C) : Matrix.IsIrreducibleAction (fun i => (C i)ᵀ) := by
   classical
   intro W hW
@@ -176,12 +177,6 @@ theorem exists_smul_apply_ne_zero (hlet : ∃ i, C i ≠ 0) {μ : ℂ} (hμ : μ
     ∃ i, (μ • C) i ≠ 0 := by
   obtain ⟨i, hi⟩ := hlet
   exact ⟨i, by rw [Pi.smul_apply]; exact smul_ne_zero hμ hi⟩
-
-/-- **Admissible blocks, irreducibility**. The transpose
-`Cᵀ`, with letters `(C^i)ᵀ`, of an irreducible tensor is irreducible. -/
-theorem isIrreducibleAction_transpose (hirr : Matrix.IsIrreducibleAction C) :
-    Matrix.IsIrreducibleAction (fun i => (C i)ᵀ) :=
-  isIrreducibleAction_transpose_of_isIrreducibleAction hirr
 
 /-- **Admissible blocks, the nonzero letter**. The
 transpose of a tensor with a nonzero letter has a nonzero letter. -/

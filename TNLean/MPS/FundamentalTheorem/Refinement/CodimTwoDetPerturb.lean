@@ -257,12 +257,12 @@ theorem det_poly_ne_zero_of_diag_deg_two {m : ℕ}
           Fin.castSucc_ne_last i (σ.injective (h.trans hFix.symm))
         have hlt : (σ i.castSucc : ℕ) < m := lt_of_le_of_ne
           (Nat.lt_succ_iff.mp (σ i.castSucc).isLt) (fun h => hNeLast (Fin.ext h))
-        have hEq : σ i.castSucc = Fin.castSucc ⟨(σ i.castSucc).1, hlt⟩ := Fin.ext rfl
+        have hEq : σ i.castSucc = Fin.castSucc ⟨(σ i.castSucc).val, hlt⟩ := Fin.ext rfl
         by_cases hEq0 : i = i₀
         · subst hEq0; simp only [↓reduceIte]; rw [hEq]
           exact hOff _ _ fun h => hi₀ (by rw [hEq, h])
         · simp only [hEq0, ↓reduceIte]; rw [hEq]
-          by_cases hEq' : (⟨(σ i.castSucc).1, hlt⟩ : Fin m) = i
+          by_cases hEq' : (⟨(σ i.castSucc).val, hlt⟩ : Fin m) = i
           · rw [hEq']; exact (hDiag i).2.le
           · exact (hOff _ _ hEq').trans (by omega)
       have hSum := Finset.sum_le_sum (s := Finset.univ) fun i _ => hLe i
@@ -276,13 +276,13 @@ theorem det_poly_ne_zero_of_diag_deg_two {m : ℕ}
     · have hLastLt : (σ (Fin.last m) : ℕ) < m := lt_of_le_of_ne
         (Nat.lt_succ_iff.mp (σ (Fin.last m)).isLt) (fun h => hFix (Fin.ext h))
       have hColB : (M (σ (Fin.last m)) (Fin.last m)).natDegree ≤ 2 := by
-        rw [show σ (Fin.last m) = Fin.castSucc ⟨(σ (Fin.last m)).1, hLastLt⟩ from Fin.ext rfl]
+        rw [show σ (Fin.last m) = Fin.castSucc ⟨(σ (Fin.last m)).val, hLastLt⟩ from Fin.ext rfl]
         exact hCol _
       have hPreNe : σ.symm (Fin.last m) ≠ Fin.last m := fun h =>
         hFix (by simpa using (congrArg σ h).symm)
       have hPreLt : (σ.symm (Fin.last m) : ℕ) < m := lt_of_le_of_ne
         (Nat.lt_succ_iff.mp (σ.symm (Fin.last m)).isLt) (fun h => hPreNe (Fin.ext h))
-      let j₀ : Fin m := ⟨(σ.symm (Fin.last m)).1, hPreLt⟩
+      let j₀ : Fin m := ⟨(σ.symm (Fin.last m)).val, hPreLt⟩
       have hj₀ : σ j₀.castSucc = Fin.last m := by
         rw [show j₀.castSucc = σ.symm (Fin.last m) from Fin.ext rfl]; simp
       have hLe (i : Fin m) : (M (σ i.castSucc) i.castSucc).natDegree ≤
@@ -294,9 +294,9 @@ theorem det_poly_ne_zero_of_diag_deg_two {m : ℕ}
             hij (Fin.castSucc_injective m (σ.injective (h.trans hj₀.symm)))
           have hlt : (σ i.castSucc : ℕ) < m := lt_of_le_of_ne
             (Nat.lt_succ_iff.mp (σ i.castSucc).isLt) (fun h => hNeL (Fin.ext h))
-          have hEq : σ i.castSucc = Fin.castSucc ⟨(σ i.castSucc).1, hlt⟩ := Fin.ext rfl
+          have hEq : σ i.castSucc = Fin.castSucc ⟨(σ i.castSucc).val, hlt⟩ := Fin.ext rfl
           rw [hEq]
-          by_cases hEq' : (⟨(σ i.castSucc).1, hlt⟩ : Fin m) = i
+          by_cases hEq' : (⟨(σ i.castSucc).val, hlt⟩ : Fin m) = i
           · rw [hEq']; exact (hDiag i).2.le
           · exact (hOff _ _ hEq').trans (by omega)
       have hSum := Finset.sum_le_sum (s := Finset.univ) fun i _ => hLe i
@@ -320,6 +320,40 @@ theorem det_poly_ne_zero_of_diag_deg_two {m : ℕ}
   rw [hDetEq]; intro h0
   have hDegEq := congrArg Polynomial.natDegree (eq_neg_of_add_eq_zero_left h0)
   rw [Polynomial.natDegree_neg] at hDegEq; omega
+
+/-- The matrix polynomial `X² A₂ + X A₁ + A₀` has nonzero determinant when `A₂` has the identity as
+its top-left block, the last rows of `A₂` and `A₁` vanish before the last entry, and the last
+diagonal entry of `A₁` is nonzero. -/
+theorem det_quadratic_pencil_ne_zero {m : ℕ} {A₂ A₁ A₀ : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ}
+    (h2 : ∀ i j : Fin m, A₂ i.castSucc j.castSucc = if i = j then 1 else 0)
+    (h2' : ∀ j : Fin m, A₂ (Fin.last m) j.castSucc = 0)
+    (h1 : ∀ j : Fin m, A₁ (Fin.last m) j.castSucc = 0) (h1' : A₁ (Fin.last m) (Fin.last m) ≠ 0) :
+    (Matrix.of fun i j => Polynomial.C (A₂ i j) * Polynomial.X ^ 2 +
+      Polynomial.C (A₁ i j) * Polynomial.X + Polynomial.C (A₀ i j)).det ≠ 0 := by
+  have hDeg1 (a b : ℂ) : (Polynomial.C a * Polynomial.X + Polynomial.C b).natDegree ≤ 1 :=
+    (Polynomial.natDegree_add_le _ _).trans (max_le ((Polynomial.natDegree_mul_le).trans
+      (by simp)) (by simp))
+  refine det_poly_ne_zero_of_diag_deg_two _ (fun i => ?_) (fun i j hij => ?_) (fun i => ?_)
+    (fun j => ?_) ?_
+  · have hlt : (Polynomial.C (A₁ i.castSucc i.castSucc) * Polynomial.X +
+        Polynomial.C (A₀ i.castSucc i.castSucc)).natDegree <
+        (Polynomial.X ^ 2 : ℂ[X]).natDegree := lt_of_le_of_lt (hDeg1 _ _) (by simp)
+    simp only [Matrix.of_apply, h2, ↓reduceIte, map_one, one_mul, add_assoc]
+    exact ⟨(Polynomial.monic_X_pow 2).add_of_left (Polynomial.degree_lt_degree hlt), by
+      rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt hlt, Polynomial.natDegree_X_pow]⟩
+  · simp only [Matrix.of_apply, h2, hij, ↓reduceIte, map_zero, zero_mul, zero_add]
+    exact hDeg1 _ _
+  · simp only [Matrix.of_apply, add_assoc]
+    exact (Polynomial.natDegree_add_le _ _).trans (max_le
+      ((Polynomial.natDegree_mul_le).trans (by simp)) ((hDeg1 _ _).trans one_le_two))
+  · simp only [Matrix.of_apply, h2', h1, map_zero, zero_mul, zero_add, Polynomial.natDegree_C]
+  · have hC1 : (Polynomial.C (A₂ (Fin.last m) (Fin.last m)) * Polynomial.X ^ 2 +
+        Polynomial.C (A₁ (Fin.last m) (Fin.last m)) * Polynomial.X +
+        Polynomial.C (A₀ (Fin.last m) (Fin.last m))).coeff 1 = A₁ (Fin.last m) (Fin.last m) := by
+      simp [Polynomial.coeff_X_pow]
+    simp only [Matrix.of_apply]
+    exact ⟨fun h0 => h1' (by rw [← hC1, h0, Polynomial.coeff_zero]),
+      Polynomial.le_natDegree_of_ne_zero fun h0 => h1' (hC1.symm.trans h0)⟩
 
 /-- Single-entry row Laplace expansion: if row `r` of `M` vanishes away from column `c`,
 `M r c ≠ 0`, and the complementary `n × n` submatrix has nonzero determinant, then `M.det ≠ 0`. -/
@@ -359,7 +393,7 @@ lemma det_bordered_smul_one {m : ℕ} (t : ℂ) (ht : t ≠ 0) (q r : Fin m → 
 
 private def c2LeftNilp {m : ℕ} (r : Fin m → ℂ) (rf : ℂ) : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ :=
   Matrix.of fun i j =>
-    if i = idxW m then (if hj : (j : ℕ) < m then -r ⟨j.1, hj⟩ else if j = idxE m then -rf else 0)
+    if i = idxW m then (if hj : (j : ℕ) < m then -r ⟨j.val, hj⟩ else if j = idxE m then -rf else 0)
     else 0
 
 /-- Unitriangular row operation `L` subtracting `r_k` times row `k` (`k < m`) and `rf` times row
@@ -397,6 +431,18 @@ lemma c2LeftRowOp_mul_apply {m : ℕ} (r : Fin m → ℂ) (rf : ℂ)
     ring
   · simp only [hi, ↓reduceIte, c2LeftNilp, Matrix.of_apply, zero_mul, Finset.sum_const_zero,
       add_zero]
+
+lemma succAbove_idxE_castSucc {m : ℕ} (i : Fin m) : (idxE m).succAbove i.castSucc = castM i := by
+  rw [show idxE m = Fin.last (m + 1) from Fin.ext rfl, Fin.succAbove_last]; rfl
+
+lemma succAbove_idxE_last {m : ℕ} : (idxE m).succAbove (Fin.last m) = idxW m := by
+  rw [show idxE m = Fin.last (m + 1) from Fin.ext rfl, Fin.succAbove_last]; rfl
+
+lemma succAbove_idxW_castSucc {m : ℕ} (j : Fin m) : (idxW m).succAbove j.castSucc = castM j := by
+  rw [Fin.succAbove_of_castSucc_lt _ _ (by exact j.isLt)]; rfl
+
+lemma succAbove_idxW_last {m : ℕ} : (idxW m).succAbove (Fin.last m) = idxE m := by
+  rw [Fin.succAbove_of_le_castSucc _ _ (by simp [Fin.le_def])]; exact Fin.ext (by simp)
 
 /-- Exact block entries of `c2LeftRowOp r rf * (M * N)` for `M, N ∈ S` with `CodimTwoStd S`. -/
 lemma c2LeftRowOp_mul_prod {m : ℕ} {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
@@ -531,5 +577,49 @@ lemma exists_isUnit_two_by_two_upper {W₁ W₂ : Matrix (Fin 2) (Fin 2) ℂ}
     sub_zero]
   exact mul_ne_zero (by simpa [p₁, add_comm, mul_comm] using hs 0 (Finset.mem_univ 0))
     (by simpa [p₂, add_comm, mul_comm] using hs 1 (Finset.mem_univ 1))
+
+/-- The first row of `L * (M * N)` when `a(M) 0 = 0`: it vanishes away from the last column if also
+`b(M) 0 * f(N) = 0`, and its last entry is `b(M) 0 * g(N)`. -/
+lemma c2LeftRowOp_mul_prod_firstRow {k : ℕ}
+    {S : Submodule ℂ (Matrix (Fin (k + 1 + 2)) (Fin (k + 1 + 2)) ℂ)} (hStd : CodimTwoStd S)
+    (ha0 : ∀ M ∈ S, c2aLM (k + 1) M 0 = 0) (r : Fin (k + 1) → ℂ) (rf : ℂ)
+    {M N : Matrix (Fin (k + 1 + 2)) (Fin (k + 1 + 2)) ℂ} (hM : M ∈ S) (hN : N ∈ S) :
+    (∀ j ≠ idxE (k + 1), c2bLM (k + 1) M 0 * c2fLM (k + 1) N = 0 →
+      (c2LeftRowOp r rf * (M * N)) (castM 0) j = 0) ∧
+    (c2LeftRowOp r rf * (M * N)) (castM 0) (idxE (k + 1)) =
+      c2bLM (k + 1) M 0 * c2gLM (k + 1) N := by
+  have h := c2LeftRowOp_mul_prod hStd r rf hM hN
+  refine ⟨fun j hj hb => ?_, by rw [h.2.2.1, ha0 M hM, zero_mul, zero_add]⟩
+  rcases (by omega : (j : ℕ) < k + 1 ∨ (j : ℕ) = k + 1 ∨ (j : ℕ) = k + 1 + 1) with h1 | h2 | h3
+  · rw [show j = castM ⟨j.val, h1⟩ from Fin.ext rfl, h.1, ha0 M hM, zero_mul]
+  · rw [show j = idxW (k + 1) from Fin.ext h2, h.2.1, ha0 M hM, hb, zero_mul, zero_add]
+  · exact absurd (Fin.ext h3) hj
+
+/-- If `a(M) 0 = 0` and `b(M) 0 = 0`, then the first row of `L * (M * N)` vanishes. -/
+lemma c2LeftRowOp_mul_prod_firstRow_eq_zero {k : ℕ}
+    {S : Submodule ℂ (Matrix (Fin (k + 1 + 2)) (Fin (k + 1 + 2)) ℂ)} (hStd : CodimTwoStd S)
+    (ha0 : ∀ M ∈ S, c2aLM (k + 1) M 0 = 0) (r : Fin (k + 1) → ℂ) (rf : ℂ)
+    {M N : Matrix (Fin (k + 1 + 2)) (Fin (k + 1 + 2)) ℂ} (hM : M ∈ S) (hN : N ∈ S)
+    (hb : c2bLM (k + 1) M 0 = 0) (j : Fin (k + 1 + 2)) :
+    (c2LeftRowOp r rf * (M * N)) (castM 0) j = 0 := by
+  have h := c2LeftRowOp_mul_prod_firstRow hStd ha0 r rf hM hN
+  by_cases hj : j = idxE (k + 1)
+  · rw [hj, h.2, hb, zero_mul]
+  · exact h.1 j hj (by rw [hb, zero_mul])
+
+/-- When the first coordinate of `a` vanishes on `S`, some element of `S` has first `b`-coordinate
+equal to one. -/
+lemma CodimTwoStd.exists_b_zero_eq_one {k : ℕ}
+    {S : Submodule ℂ (Matrix (Fin (k + 1 + 2)) (Fin (k + 1 + 2)) ℂ)} (hStd : CodimTwoStd S)
+    (ha0 : ∀ M ∈ S, c2aLM (k + 1) M 0 = 0) : ∃ M ∈ S, c2bLM (k + 1) M 0 = 1 := by
+  have hEx : ∃ M ∈ S, c2bLM (k + 1) M 0 ≠ 0 := by
+    by_contra h; push Not at h
+    have h0 := hStd.ab_no_ann (Pi.single 0 (1 : ℂ)) fun M hMS =>
+      ⟨by simp only [single_dotProduct, one_mul]; exact ha0 M hMS,
+       by simp only [single_dotProduct, one_mul]; exact h M hMS⟩
+    exact (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h0 0)
+  obtain ⟨M, hMS, hb⟩ := hEx
+  exact ⟨(c2bLM (k + 1) M 0)⁻¹ • M, S.smul_mem _ hMS,
+    by rw [map_smul, Pi.smul_apply, smul_eq_mul, inv_mul_cancel₀ hb]⟩
 
 end Matrix

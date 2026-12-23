@@ -130,7 +130,7 @@ private theorem actual_evenPairLocalImage_zero :
     SpinSystem.PropagatesWithin.evenPairLocalImage
       (blocked_bufferedMPUQuasiLocalAut_propagatesWithin hU k hk S) 0 =
       (MPOTensor.twoLinkOutputMap u v S.u_unitary S.v_unitary).range.map
-        (Matrix.matrixReindexStarAlgEquiv
+        (Matrix.reindexStarAlgEquiv ℂ ℂ
           ((leftPairZeroConfigEquiv d k).prodCongr
             (rightPairZeroConfigEquiv d k))).toStarAlgHom := by
   classical
@@ -138,7 +138,7 @@ private theorem actual_evenPairLocalImage_zero :
   let ω := blockedAutomorphism (Fin d) k (bufferedMPUQuasiLocalAut hU k hk S)
   let E₂ := (finTwoArrowEquiv β).symm
   let F := (quasiLocalIntervalObservable β 0 2).comp
-    (Matrix.matrixReindexStarAlgEquiv E₂).toStarAlgHom
+    (Matrix.reindexStarAlgEquiv ℂ ℂ E₂).toStarAlgHom
   let E := (leftPairZeroConfigEquiv d k).prodCongr (rightPairZeroConfigEquiv d k)
   let Φ := MPOTensor.twoLinkOutputMap u v S.u_unitary S.v_unitary
   have hInputRange : F.range = (quasiLocalObservable β (evenPair 0)).range := by
@@ -148,11 +148,11 @@ private theorem actual_evenPairLocalImage_zero :
       · rintro ⟨A, rfl⟩
         exact ⟨(intervalCoordinates β 0 2).symm (Matrix.reindex E₂ E₂ A), rfl⟩
       · rintro ⟨B, rfl⟩
-        refine ⟨(Matrix.matrixReindexStarAlgEquiv E₂).symm
+        refine ⟨(Matrix.reindexStarAlgEquiv ℂ ℂ E₂).symm
           (intervalCoordinates β 0 2 B), ?_⟩
         change quasiLocalIntervalObservable β 0 2
-          ((Matrix.matrixReindexStarAlgEquiv E₂)
-            ((Matrix.matrixReindexStarAlgEquiv E₂).symm (intervalCoordinates β 0 2 B))) = _
+          ((Matrix.reindexStarAlgEquiv ℂ ℂ E₂)
+            ((Matrix.reindexStarAlgEquiv ℂ ℂ E₂).symm (intervalCoordinates β 0 2 B))) = _
         rw [StarAlgEquiv.apply_symm_apply, quasiLocalIntervalObservable_apply,
           StarAlgEquiv.symm_apply_apply]
         rfl
@@ -206,8 +206,8 @@ noncomputable def blocked_bufferedMPUQuasiLocalAut_evenSupportEquiv_zero :
   rw [actual_evenPairLocalImage_zero hU k hk S,
     Matrix.leftSupportAlgebra_map_matrixReindexStarAlgEquiv]
   exact (StarSubalgebra.equivMapOfInjective _
-    (Matrix.matrixReindexStarAlgEquiv (leftPairZeroConfigEquiv d k)).toStarAlgHom
-    (Matrix.matrixReindexStarAlgEquiv (leftPairZeroConfigEquiv d k)).injective).symm.trans
+    (Matrix.reindexStarAlgEquiv ℂ ℂ (leftPairZeroConfigEquiv d k)).toStarAlgHom
+    (Matrix.reindexStarAlgEquiv ℂ ℂ (leftPairZeroConfigEquiv d k)).injective).symm.trans
       (MPOTensor.twoLinkLeftSupportEquiv u v S.u_unitary S.v_unitary S.phys_nonempty S.right_pos)
 
 /-- The actual support matrix size at the fixed even cut is ℓ.

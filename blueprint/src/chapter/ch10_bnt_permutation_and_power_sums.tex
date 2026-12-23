@@ -141,8 +141,7 @@ multiset with multiplicity.
 % CPSV16 Lemma A.5 (`Lem:app_simple`), lines 1155--1163.
 % Applied to the nonzero coefficients of a canonical form; the nonzero
 % hypothesis is the nonzero-coefficient local correction recorded in
-% docs/paper-gaps/cpsv16_bnt_uniqueness_zero_coefficient.tex; the
-% alternative routes are in docs/paper-gaps/cpsv16_power_sum_alternative_route.tex.
+% docs/paper-gaps/cpsv16_bnt_uniqueness_zero_coefficient.tex.
 \begin{lemma}[Finite-range equal power sums imply equal multisets]
     \label{thm:bounded_power_sum_multiset}
     \lean{Matrix.sum_pow_eq_implies_multiset_eq_of_le_card,
@@ -197,8 +196,3 @@ multiset with multiplicity.
     Lemma~\ref{thm:bounded_power_sum_multiset} gives $m=0$, contradicting
     $m\geq 1$.
 \end{proof}
-
-% Maintainer note: Theorems thm:newton_girard and thm:power_sum_multiset feed the
-% equal-MPV corollary of Section~\ref{sec:ft_equal_proportional_cases}, where the
-% multiplicities r_j and weights \mu_{j,q} are recovered; the BNT multiplicity
-% lemmas handle that recovery directly.

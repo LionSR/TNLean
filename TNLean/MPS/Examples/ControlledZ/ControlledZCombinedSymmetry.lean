@@ -18,11 +18,8 @@ two, according to the second bit. The periodic operators are exactly the product
 split-leg phases around the ring. Both the controlled-Z state and the reference product
 state are invariant at every positive length.
 
-**Scope restriction (split-index phase):** these results construct the combined normal family
-and its invariant states. The relative action L-symbol class is computed in
-`TNLean.MPS.Examples.ControlledZ.ControlledZCombinedLSymbol` and equals the nontrivial
-split-index class. The physical gapped-path classification remains unproved, as documented in
-`docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.
+The relative action L-symbol class of the two states is the nontrivial split-index class; see
+`ControlledZGauging.simps_relativeLSymbol_H2π_eq`.
 -/
 
 noncomputable section

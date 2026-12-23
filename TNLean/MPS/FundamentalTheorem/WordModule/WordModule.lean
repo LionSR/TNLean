@@ -53,8 +53,8 @@ lemma wordRep_ofList (B : MPSTensor d D) (w : List (Fin d)) :
   induction w with
   | nil => simp [FreeMonoid.ofList_nil, Kraus.evalWord, Module.End.one_eq_id]
   | cons i w ih =>
-    rw [FreeMonoid.ofList_cons, map_mul, ih, wordRep_of, Kraus.evalWord, Matrix.toLin'_mul,
-      Module.End.mul_eq_comp]
+    rw [FreeMonoid.ofList_cons, map_mul, ih, wordRep_of, Kraus.evalWord]
+    exact (Matrix.mulVecLin_mul _ _).symm
 
 /-- The word-algebra module `ℂ^D` of a tensor. -/
 abbrev WordModule (B : MPSTensor d D) := B.wordRep.asModule
@@ -65,8 +65,8 @@ noncomputable abbrev WordModule.toVec (B : MPSTensor d D) : B.WordModule ≃ₗ[
 
 lemma asModuleEquiv_ofWord_smul (B : MPSTensor d D) (w : List (Fin d)) (v : B.WordModule) :
     B.wordRep.asModuleEquiv (ofWord w • v) = Kraus.evalWord B w *ᵥ B.wordRep.asModuleEquiv v := by
-  rw [Representation.asModuleEquiv_map_smul, ofWord, Representation.asAlgebraHom_of, wordRep_ofList,
-    Matrix.toLin'_apply]
+  rw [Representation.asModuleEquiv_map_smul, ofWord, Representation.asAlgebraHom_of, wordRep_ofList]
+  rfl
 
 /-- The action of the word algebra on `ℂ^D` is conjugate to matrix-vector multiplication. -/
 lemma lsmul_wordModule_ofWord (B : MPSTensor d D) (w : List (Fin d)) :
@@ -74,15 +74,16 @@ lemma lsmul_wordModule_ofWord (B : MPSTensor d D) (w : List (Fin d)) :
       B.wordRep.asModuleEquiv.symm.conj (Matrix.toLin' (Kraus.evalWord B w)) := by
   ext v
   rw [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply, Algebra.lsmul_apply,
-    LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.symm_symm, LinearEquiv.eq_symm_apply,
-    asModuleEquiv_ofWord_smul, Matrix.toLin'_apply]
+    LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_symm,
+    LinearEquiv.eq_symm_apply, asModuleEquiv_ofWord_smul]
+  rfl
 
 /-- The word traces of the module are the periodic coefficients `tr (B^w)`. -/
 lemma traceWord_wordModule (B : MPSTensor d D) (w : List (Fin d)) :
     traceWord B.WordModule w = Matrix.trace (Kraus.evalWord B w) := by
   rw [traceWord_def, lsmul_wordModule_ofWord, LinearMap.trace_conj',
-    LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ (Fin D)), LinearMap.toMatrix_eq_toMatrix',
-    LinearMap.toMatrix'_toLin']
+    LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ (Fin D)), LinearMap.toMatrix_eq_toMatrix']
+  exact congrArg Matrix.trace (Matrix.toMatrix'_mulVecLin _)
 
 lemma traceChar_wordModule_ofWord (B : MPSTensor d D) (w : List (Fin d)) :
     traceChar B.WordModule (ofWord w) = Matrix.trace (Kraus.evalWord B w) :=

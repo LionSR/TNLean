@@ -59,12 +59,8 @@ finite-volume gap gives the same positive lower bound in every sector. A further
 corollary derives the primitive representatives and purity from the original
 simultaneous word-spanning family, preserving all block ground spaces.
 
-**Scope restriction (constructed primitive sectors at sufficient range):** The
-family has a supplied positive simultaneous injectivity length \(S\), and the
-interaction range is at least \(S+1\). The theorem concerns the constructed
-sector states. Classification of every pure state in the source ground-state
-face is separate. See
-docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
+The family has a supplied positive simultaneous injectivity length `S`, and
+the interaction range is at least `S + 1`.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2, lines 933--947,
 and the infinite-volume commutator argument, lines 2649--2675.

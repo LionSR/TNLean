@@ -13,10 +13,10 @@ This module verifies the non-ZCL clause printed for CPSV16 Example 4.11 by an
 exact finite-marginal obstruction. For the constant-zero retained two-site
 word, the normalized entry is $14/41$ on the length-four ring and $5/14$ on
 the length-three ring. These values contradict the marginal stability forced
-by the source-facing physical-trace predicate `MPOTensor.IsSourceZCL`.
+by the physical-trace predicate `MPOTensor.IsSourceZCL`.
 
-The predicate used here is explicitly distinct from the legacy doubled-index
-predicate `MPSTensor.IsTransferIdempotent`. No conclusion about the legacy predicate is made.
+The predicate used here is distinct from the doubled-index
+predicate `MPSTensor.IsTransferIdempotent`, about which no conclusion is made.
 The ambient conclusion is obtained by isometrically embedding the supported
 binary entry, not from a statement about entropy or the area law.
 
@@ -29,7 +29,7 @@ binary entry, not from a statement about entropy or the area law.
 * `MPOTensor.CPSVExample411BinarySupport.physTraceTransfer_M_ne_zero`: the effective
   physical-trace transfer is nonzero.
 * `MPOTensor.CPSVExample411BinarySupport.M_not_isSourceZCL`: the effective tensor does
-  not satisfy the source-facing physical-trace ZCL relation.
+  not satisfy the physical-trace ZCL relation.
 * `MPOTensor.CPSVExample411BinarySupport.physTraceTransfer_M_not_idempotent`: the
   effective tensor fails the literal Definition 4.2 diagram.
 * `MPOTensor.CPSVExample411Ambient.reducedBlockState_supported_apply`: ambient supported
@@ -37,7 +37,7 @@ binary entry, not from a statement about entropy or the area law.
 * `MPOTensor.CPSVExample411Ambient.physTraceTransfer_ambientM_ne_zero`: the ambient
   physical-trace transfer is nonzero.
 * `MPOTensor.CPSVExample411Ambient.ambientM_not_isSourceZCL`: the ambient tensor does not
-  satisfy the source-facing physical-trace ZCL relation.
+  satisfy the physical-trace ZCL relation.
 * `MPOTensor.CPSVExample411Ambient.physTraceTransfer_ambientM_not_idempotent`: the
   ambient tensor fails the literal Definition 4.2 diagram.
 
@@ -94,10 +94,10 @@ theorem physTraceTransfer_M_ne_zero : physTraceTransfer M ≠ 0 := by
   norm_num at htrace
 
 /-- The effective binary tensor for CPSV16 Example 4.11 does not satisfy the
-source-facing physical-trace zero-correlation-length relation
+physical-trace zero-correlation-length relation
 `MPOTensor.IsSourceZCL`.
 
-This conclusion concerns `IsSourceZCL`, not the separate legacy doubled-index
+This conclusion concerns `IsSourceZCL`, not the separate doubled-index
 predicate `MPSTensor.IsTransferIdempotent`. It follows because source ZCL would identify the
 two exact finite marginal entries above, but $14/41 \ne 5/14$. -/
 theorem M_not_isSourceZCL : ¬ IsSourceZCL M := by
@@ -111,7 +111,7 @@ theorem M_not_isSourceZCL : ¬ IsSourceZCL M := by
 /-- The effective binary tensor fails the literal physical-trace idempotence
 diagram in arXiv:1606.00608, Definition 4.2, lines 735--739.
 
-This is the fixed-tensor identity $\mathcal T_M^2=\mathcal T_M$, not the legacy
+This is the fixed-tensor identity $\mathcal T_M^2=\mathcal T_M$, not the
 idempotence condition on the doubled-index transfer map. -/
 theorem physTraceTransfer_M_not_idempotent :
     ¬ physTraceTransfer M * physTraceTransfer M = physTraceTransfer M := by
@@ -176,10 +176,10 @@ theorem physTraceTransfer_ambientM_ne_zero : physTraceTransfer ambientM ≠ 0 :=
   norm_num at htrace
 
 /-- The ambient two-qubit-site tensor for CPSV16 Example 4.11 does not satisfy
-the source-facing physical-trace zero-correlation-length relation
+the physical-trace zero-correlation-length relation
 `MPOTensor.IsSourceZCL`.
 
-This conclusion concerns `IsSourceZCL`, not the separate legacy doubled-index
+This conclusion concerns `IsSourceZCL`, not the separate doubled-index
 predicate `MPSTensor.IsTransferIdempotent`. It is witnessed by the two embedded supported
 finite-marginal entries, without using entropy or area-law failure. -/
 theorem ambientM_not_isSourceZCL : ¬ IsSourceZCL ambientM := by
@@ -195,7 +195,7 @@ theorem ambientM_not_isSourceZCL : ¬ IsSourceZCL ambientM := by
 idempotence diagram in arXiv:1606.00608, Definition 4.2, lines 735--739.
 
 This is the fixed-tensor identity
-$\mathcal T_{\widetilde M}^2=\mathcal T_{\widetilde M}$, not the legacy
+$\mathcal T_{\widetilde M}^2=\mathcal T_{\widetilde M}$, not the
 idempotence condition on the doubled-index transfer map. -/
 theorem physTraceTransfer_ambientM_not_idempotent :
     ¬ physTraceTransfer ambientM * physTraceTransfer ambientM =

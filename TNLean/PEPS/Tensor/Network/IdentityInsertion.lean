@@ -48,30 +48,30 @@ theorem edgeInsertedCoeff_identity (A : Tensor G d) (e : Edge G) (σ : V → Fin
       edgeBlockedCoeff (G := G) A e σ := by
   classical
   let insertedSummand : EdgeInsertedBoundaryConfig (G := G) A e → ℂ := fun β =>
-    A.component e.1.1 (edgeInsertedLeftLocalConfig (G := G) A e β) (σ e.1.1) *
+    A.component e.val.1 (edgeInsertedLeftLocalConfig (G := G) A e β) (σ e.val.1) *
       (1 : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
         β.leftEdgeIndex β.rightEdgeIndex *
       edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-      A.component e.1.2 (edgeInsertedRightLocalConfig (G := G) A e β) (σ e.1.2)
+      A.component e.val.2 (edgeInsertedRightLocalConfig (G := G) A e β) (σ e.val.2)
   let blockedSummand : EdgeBoundaryConfig (G := G) A e → ℂ := fun β =>
-    A.component e.1.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.1.1) *
+    A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.val.1) *
       edgeMiddleWeight (G := G) A e σ β *
-      A.component e.1.2 (edgeRightLocalConfig (G := G) A e β) (σ e.1.2)
+      A.component e.val.2 (edgeRightLocalConfig (G := G) A e β) (σ e.val.2)
   have hoffdiag :
       (∑ β : {β : EdgeInsertedBoundaryConfig (G := G) A e //
-          ¬ β.leftEdgeIndex = β.rightEdgeIndex}, insertedSummand β.1) = 0 := by
+          ¬ β.leftEdgeIndex = β.rightEdgeIndex}, insertedSummand β.val) = 0 := by
     apply Fintype.sum_eq_zero
     intro β
     simpa only [insertedSummand] using
-      edgeInsertedCoeff_identity_offDiagonal_summand (G := G) A e σ β.1 β.2
+      edgeInsertedCoeff_identity_offDiagonal_summand (G := G) A e σ β.val β.property
   have hdiag :
-      (∑ β : EdgeDiagonalInsertedBoundaryConfig (G := G) A e, insertedSummand β.1) =
+      (∑ β : EdgeDiagonalInsertedBoundaryConfig (G := G) A e, insertedSummand β.val) =
         ∑ β : EdgeBoundaryConfig (G := G) A e, blockedSummand β := by
     let φ := edgeBoundaryConfigEquivDiagonalInsertedBoundaryConfig (G := G) A e
     calc
-      (∑ β : EdgeDiagonalInsertedBoundaryConfig (G := G) A e, insertedSummand β.1)
-          = ∑ β : EdgeBoundaryConfig (G := G) A e, insertedSummand (φ β).1 := by
-            exact (φ.sum_comp fun β => insertedSummand β.1).symm
+      (∑ β : EdgeDiagonalInsertedBoundaryConfig (G := G) A e, insertedSummand β.val)
+          = ∑ β : EdgeBoundaryConfig (G := G) A e, insertedSummand (φ β).val := by
+            exact (φ.sum_comp fun β => insertedSummand β.val).symm
       _ = ∑ β : EdgeBoundaryConfig (G := G) A e, blockedSummand β := by
             refine Finset.sum_congr rfl ?_
             intro β _
@@ -86,7 +86,7 @@ theorem edgeInsertedCoeff_identity (A : Tensor G d) (e : Edge G) (σ : V → Fin
         (1 : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
         = ∑ β : EdgeInsertedBoundaryConfig (G := G) A e, insertedSummand β := by
           rfl
-    _ = ∑ β : EdgeDiagonalInsertedBoundaryConfig (G := G) A e, insertedSummand β.1 := by
+    _ = ∑ β : EdgeDiagonalInsertedBoundaryConfig (G := G) A e, insertedSummand β.val := by
           have hsplit :=
             Fintype.sum_subtype_add_sum_subtype
               (p := fun β : EdgeInsertedBoundaryConfig (G := G) A e =>

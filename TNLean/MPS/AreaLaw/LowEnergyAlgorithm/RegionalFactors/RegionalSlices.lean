@@ -102,9 +102,9 @@ theorem operatorSchmidtRank_regionalSlice_le [Finite V] (J C : Finset V)
   obtain ⟨A, B, hX⟩ := hasOperatorSchmidtDecomposition_operatorSchmidtRank
     (X.reindex (ManyBody.cutEquiv (fun _ ↦ Fin q) C) (ManyBody.cutEquiv (fun _ ↦ Fin q) C))
   have hL (c : ↥C) (hc : (c : V) ∈ J) : (⟨c, hc⟩ : ↥J) ∈ C' := by
-    simp [hC', c.2]
+    simp [hC', c.property]
   have hR (c : {v // v ∉ C}) (hc : (c : V) ∈ J) : (⟨c, hc⟩ : ↥J) ∉ C' := by
-    simpa [hC'] using c.2
+    simpa [hC'] using c.property
   let fL : ({v // v ∉ J} → Fin q) → (↥C' → Fin q) → (↥C → Fin q) := fun z α c ↦
     if hc : (c : V) ∈ J then α ⟨⟨c, hc⟩, hL c hc⟩ else z ⟨c, hc⟩
   let fR : ({v // v ∉ J} → Fin q) → ({v // v ∉ C'} → Fin q) → ({v // v ∉ C} → Fin q) :=

@@ -7,7 +7,7 @@
 
 \input{command}
 
-\title{CPGSV17 Blocked-Basis Chi Families and Uniform BNT Labels}
+\title{The Diagonal Matrices of Theorem 4.14 of CPGSV17}
 \author{}
 \date{2026-07-09}
 
@@ -15,130 +15,88 @@
 \maketitle
 \gapnote{scope-restriction}{resolved}
 
-\section{Source statement}
+\section{Statement and formalization}
 
-Theorem~4.14(ii) of
-Cirac--P\'erez-Garc\'ia--Schuch--Verstraete states that there are diagonal
-matrices
-\begin{align}
-    \chi_{\alpha,\beta,\gamma}
-        &> 0
-\label{eq:cpgsv17_blocked_chi_uniformity_source_positive_chi}
-\end{align}
-whose entries are positive and for which, at every positive length $L$, the
-operators $O_L(M_\alpha)$ linearly span an algebra with structure
-coefficients
-\begin{align}
-    c^{(L)}_{\alpha,\beta,\gamma}
-        &= \tr\!\left(\chi_{\alpha,\beta,\gamma}^{L}\right).
-\label{eq:cpgsv17_blocked_chi_uniformity_source_trace_power}
-\end{align}
-Here $M_\alpha$ is the normal tensor with BNT label $\alpha$, and
-$O_L(M_\alpha)$ is its length-$L$ closed operator. The labels
-$\alpha,\beta,\gamma$ are fixed BNT labels rather than basis labels chosen
-separately at each length. Thus each matrix
-$\chi_{\alpha,\beta,\gamma}$ in
-(\ref{eq:cpgsv17_blocked_chi_uniformity_source_trace_power}) is independent
-of $L$; only its exponent varies. This is the assertion of
-Theorem~4.14(ii) in Ref.~\cite{Cirac2016MPDO_arXiv}.
-
-The formal development instead chooses, for each blocked length $n$, a support
-algebra $\mathcal A_n$. The basis of $\mathcal A_n$ may therefore depend on
-$n$.
-
-\section{Formalized blocked-basis analogue}
-
-The construction in
-\path{TNLean/MPS/MPDO/RFP/AlgebraStructure.lean} chooses bases of the support
-algebras $\mathcal A_n$. Its multiplication coefficients have indices
-\begin{align}
-    i,j &\in \operatorname{Basis}(\mathcal A_n),
-\label{eq:cpgsv17_blocked_chi_uniformity_blocked_source_indices}\\
-    k &\in \operatorname{Basis}(\mathcal A_{2n}),
-\label{eq:cpgsv17_blocked_chi_uniformity_blocked_target_index}
-\end{align}
-because the represented product is
-\begin{align}
-    \mathcal A_n\times\mathcal A_n
-        &\longrightarrow \mathcal A_{2n}.
-\label{eq:cpgsv17_blocked_chi_uniformity_blocked_product}
-\end{align}
-The declarations
-\leanid{MPOTensor.AlgebraStructureData.BlockedStructureChiFamily} and
-\leanid{MPOTensor.AlgebraStructureData.HasBlockedStructureChiTracePowerForm}
-express the positive-length, length-dependent formula
-\begin{align}
-    c^{(n)}_{i,j,k}
-        &= \sum_r \chi_{n,i,j,k,r}^{\,n},
-\label{eq:cpgsv17_blocked_chi_uniformity_blocked_power_sum}\\
-        &= \tr\!\left(\chi_{n,i,j,k}^{\,n}\right).
-\label{eq:cpgsv17_blocked_chi_uniformity_blocked_trace_power}
-\end{align}
-In
-(\ref{eq:cpgsv17_blocked_chi_uniformity_blocked_power_sum})--%
-(\ref{eq:cpgsv17_blocked_chi_uniformity_blocked_trace_power}), $n$ is the
-source blocking length of the two factors in $\mathcal A_n$, whereas $k$
-indexes a basis of $\mathcal A_{2n}$. Both the family and its trace-power
-predicate are indexed only by $n>0$. They therefore contain neither a
-length-zero component nor the unintended constraint
-\begin{align}
-    c^{(0)}_{i,j,k}
-        &= \dim\!\left(\chi_{0,i,j,k}\right).
-\label{eq:cpgsv17_blocked_chi_uniformity_excluded_zero_length}
-\end{align}
-
-\section{Gap}
-
-The blocked-basis construction is a scope restriction, not the uniform
-BNT-label statement of Theorem~4.14(ii) in
-Ref.~\cite{Cirac2016MPDO_arXiv}. It permits the diagonal matrix to depend on
-$n$, since the available basis indices depend on $\mathcal A_n$ and
-$\mathcal A_{2n}$. By contrast, the source theorem assigns one matrix to each
-fixed triple of BNT labels and uses it at every positive length.
-
-The two constructions also represent different products. The source
-coefficients belong to the same-length operator algebra:
+Theorem~4.14(ii) of Ref.~\cite{Cirac2016MPDO_arXiv} (lines~972--985) concerns
+an MPDO tensor whose vertical canonical form has the BNT $\{M_\alpha\}$ and
+the positive diagonal multiplicity matrices $\mu_\alpha$. Write $O_L(M_\alpha)$
+for the closed operator of length $L$. The clause asserts that there are
+diagonal matrices $\chi_{\alpha,\beta,\gamma}$ with positive entries such that,
+at every positive length $L$,
 \begin{align}
     O_L(M_\alpha)O_L(M_\beta)
         &= \sum_\gamma
-            c^{(L)}_{\alpha,\beta,\gamma}O_L(M_\gamma).
-\label{eq:cpgsv17_blocked_chi_uniformity_source_same_length_product}
+            c^{(L)}_{\alpha,\beta,\gamma}O_L(M_\gamma),
+&
+    c^{(L)}_{\alpha,\beta,\gamma}
+        &= \tr\!\left(\chi_{\alpha,\beta,\gamma}^{L}\right),
+\label{eq:cpgsv17_blocked_chi_uniformity_source_trace_power}
 \end{align}
-The formal blocked product is instead
-(\ref{eq:cpgsv17_blocked_chi_uniformity_blocked_product}). Its inputs have
-source length $n$, but its output is expanded in a basis at length $2n$.
-Consequently, the exponent in
-\begin{align}
-    c^{(n)}_{i,j,k}
-        &= \tr\!\left(\chi_{n,i,j,k}^{\,n}\right)
-\label{eq:cpgsv17_blocked_chi_uniformity_source_length_exponent}
-\end{align}
-is the source length of the factors, not the codomain length. This convention
-does not replace the same-length multiplication law
-(\ref{eq:cpgsv17_blocked_chi_uniformity_source_same_length_product}).
-
-Theorem~4.14(ii) also contains the length-one idempotent condition
+and that the scalars $m_\alpha=\tr(\mu_\alpha)$ satisfy
 \begin{align}
     m_\gamma
         &= \sum_{\alpha,\beta}
             c^{(1)}_{\alpha,\beta,\gamma}m_\alpha m_\beta.
 \label{eq:cpgsv17_blocked_chi_uniformity_source_idempotent_condition}
 \end{align}
-This condition appears at lines~981--985 of
-Ref.~\cite{Cirac2016MPDO_arXiv}; it is independent of the blocked-basis
-trace-power predicate considered here.
+The labels are fixed BNT labels, so each matrix $\chi_{\alpha,\beta,\gamma}$ is
+the same at every length; only the exponent varies.
 
-It follows that
-\leanid{MPOTensor.AlgebraStructureData.HasBlockedStructureChiTracePowerForm}
-must not be cited as a formalization of Theorem~4.14(ii). It is a local
-blocked-basis coefficient statement and becomes relevant only after the
-uniform BNT-label theorem has been separated from the chosen blocked bases.
+The clause is formalized with this uniformity. The predicate
+\leanid{MPOTensor.BNTAlgebraTensorClause} chooses the vertical canonical
+decomposition of the tensor, takes $O_L(M_\alpha)$ and $m_\alpha$ from it, and
+contains one positive family
+$\chi_{\alpha,\beta,\gamma}$ satisfying
+(\ref{eq:cpgsv17_blocked_chi_uniformity_source_trace_power}) and
+(\ref{eq:cpgsv17_blocked_chi_uniformity_source_idempotent_condition}). Under the canonical-form and MPDO
+hypotheses of the source,
+\leanid{MPOTensor.isRFPViaTS_iff_hasBNTAlgebraTensorClause} is the equivalence
+(i)$\Leftrightarrow$(ii) of the theorem. The equivalence
+(i)$\Leftrightarrow$(iii), \leanid{MPOTensor.isRFPViaTS_iff_hasBNTFusionTensorClause},
+uses the active-support correction of clause~(iii) documented in
+\path{cpsv16_figure11_fusion_coisometry.tex}, not its printed form.
 
-\section{Explicit vertical closure for the rescaling-stable example R}
+Doubled-index idempotence of the transfer map is a different condition: it is
+equivalent to the one-site case of \leanid{MPOTensor.TransferRetractData}, not
+to Definition~4.1 of Ref.~\cite{Cirac2016MPDO_arXiv}.
 
-The example-specific vertical calculation closes the one-label case for $R$.
-It does not remove the general blocked-basis scope restriction or the
-correction required by the printed form of Theorem~4.14.
+\section{The converse implication}
+
+The implication (ii)$\Rightarrow$(i) begins at line~2046 of the source. It
+compares the BNT expansions obtained from the one-site and the two-site
+vertical decompositions (lines~1933--1936 and 2046--2085):
+\begin{align}
+    \sum_\gamma \tr(\nu_\gamma^L)O_L(A_\gamma)
+        &=
+        \sum_{\alpha,\beta,\gamma}
+        \tr\!\left((\mu_\alpha\otimes\mu_\beta
+            \otimes\chi_{\alpha,\beta,\gamma})^L\right)O_L(M_\gamma).
+\label{eq:cpgsv17_blocked_chi_uniformity_source_bnt_comparison}
+\end{align}
+The comparison identifies $A_\gamma$ with a unitary conjugate of $M_\gamma$
+after relabelling; this step is documented in
+\path{cpsv16_two_site_sector_unitary_gauge_gap.tex}. Linear independence of the
+operators at all large lengths and positivity then give
+\begin{align}
+    \{\nu_{\gamma,k}\}_k
+        &=
+        \left\{\mu_{\alpha,k_1}\mu_{\beta,k_2}
+        \chi_{\alpha,\beta,\gamma,k_3}\right\}_{\alpha,\beta,k_1,k_2,k_3},
+\label{eq:cpgsv17_blocked_chi_uniformity_multiplicity_multiset}
+\end{align}
+by \leanid{MPOTensor.BNTMultiplicitySpectrumComparison.ofEventuallyEqualPowerSums}.
+Summing (\ref{eq:cpgsv17_blocked_chi_uniformity_multiplicity_multiset}) and using
+(\ref{eq:cpgsv17_blocked_chi_uniformity_source_idempotent_condition}) gives
+$\tr(\nu_\gamma)=m_\gamma$
+(\leanid{MPOTensor.BNTAlgebraClause.twoMultiplicityTrace_eq_traceScalar}). This
+is what normalizes the factors $\nu_\gamma/m_\gamma$ in the maps at
+lines~2065--2085. If the vertical canonical form discards a zero sector, those
+maps are trace preserving only on the retained physical supports; their
+completion to the full matrix algebras is documented in
+\path{cpgsv17_vertical_isometry_zero_sector.tex}. The resulting implication is
+\leanid{MPOTensor.BNTAlgebraTensorClause.isRFPViaTS}.
+
+\section{The rescaling-stable example $R$}
 
 Let $E_{ij}$ be the $2\times2$ matrix unit. Define
 \begin{align}
@@ -252,7 +210,7 @@ pure-state operator. Hence they are not proportional, and the identity
 \end{align}
 must not be used.
 
-The horizontal countercalculation remains the regression boundary. The
+The horizontal operator does not satisfy a product law of the same form. The
 ordinary power $W^L$ differs from the Kronecker power $W_L$ in the
 factorization of the original horizontal operator. The false scalar product
 law would imply at $L=1$ that
@@ -271,292 +229,8 @@ The $(0,0)$ entries of the two sides are instead
 \label{eq:cpgsv17_blocked_chi_uniformity_right_W_entry}
 \end{align}
 
-This closure applies only to $R$. It neither identifies general blocked
-support-algebra bases with uniform BNT labels nor proves that every
-blocked-basis chi family is length independent. It also does not attach
-arbitrary uniform rescalings of chi matrices to tensor presentations. The
-formal algebra characterization of
-Theorem~4.14(i)$\Leftrightarrow$(ii) is complete, while the printed theorem
-remains partial because clause~(iii) requires the documented active-support
-correction.
-
-\section{Relation to the algebra-to-fusion converse}
-
-The relevant source line ranges serve different purposes. Lines~1830--1922
-prove Proposition~4.13, the vertical canonical-form statement, and do not
-extract $\chi_{\alpha,\beta,\gamma}$. The forward construction
-$(\mathrm{i})\Rightarrow(\mathrm{ii})$ constructs chi matrices at
-lines~2020--2042. The converse
-$(\mathrm{ii})\Rightarrow(\mathrm{i})$ begins at line~2046 and assumes both
-the positive chi-coefficient formula and the idempotent identity
-\cite{Cirac2016MPDO_arXiv}.
-
-Let $E=E_1$ be the one-site transfer map. The present support-algebra
-predicate gives
-\begin{align}
-    \operatorname{Fix}\!\left((E^n)^\dagger\right)
-        &= \operatorname{Fix}(E^\dagger),
-&
-    n &> 0.
-\label{eq:cpgsv17_blocked_chi_uniformity_fixed_point_tower}
-\end{align}
-This identity excludes root-of-unity peripheral eigenvalues of $E^\dagger$,
-but it does not imply
-\begin{align}
-    E^2 &= E.
-\label{eq:cpgsv17_blocked_chi_uniformity_transfer_idempotence}
-\end{align}
-
-The failure is formalized by
-\leanid{MPOTensor.exists_hasBlockedAdjointFixedPointAlgebraTower_not_isTransferIdempotent}.
-The counterexample is the phase-flip channel with Kraus operators
-\begin{align}
-    K_0 &= \frac35 I,
-&
-    K_1 &= \frac45 Z.
-\label{eq:cpgsv17_blocked_chi_uniformity_phase_flip_kraus}
-\end{align}
-This channel is trace preserving, fixes the positive-definite matrix $I$, and
-has off-diagonal eigenvalue
-\begin{align}
-    \lambda_{\mathrm{off}}
-        &= -\frac7{25}.
-\label{eq:cpgsv17_blocked_chi_uniformity_phase_flip_eigenvalue}
-\end{align}
-Every positive power therefore has the same adjoint fixed-point algebra, even
-though the transfer map is not idempotent. The implication from the present
-support-algebra predicate is false even after adding trace preservation and a
-faithful fixed point.
-
-The converse proof of Theorem~4.14 in
-Ref.~\cite{Cirac2016MPDO_arXiv} uses a stronger coefficient comparison. In
-Appendix~C.4, lines~2046--2085 compare the BNT expansions from the one-site
-and two-site decompositions. The source identity
-\texttt{eq:algebra-appendix}, stated at lines~1933--1936 and used at
-lines~2048--2050, is
-\begin{align}
-    \sum_\gamma \tr(\nu_\gamma^L)O_L(A_\gamma)
-        &=
-        \sum_{\alpha,\beta,\gamma}
-        \tr\!\left((\mu_\alpha\otimes\mu_\beta
-            \otimes\chi_{\alpha,\beta,\gamma})^L\right)O_L(M_\gamma).
-\label{eq:cpgsv17_blocked_chi_uniformity_source_bnt_comparison}
-\end{align}
-Because both $A_\gamma$ and $M_\gamma$ are BNT tensors, the comparison first
-gives, after relabelling,
-\begin{align}
-    A_\gamma
-        &= e^{i\theta_\gamma}
-            Z_\gamma M_\gamma Z_\gamma^{-1}.
-\label{eq:cpgsv17_blocked_chi_uniformity_phase_gauge_relation}
-\end{align}
-Proposition~4.13 then removes the phase and identifies $Z_\gamma$ with a
-unitary $U_\gamma$:
-\begin{align}
-    A_\gamma
-        &= U_\gamma M_\gamma U_\gamma^{-1}.
-\label{eq:cpgsv17_blocked_chi_uniformity_unitary_gauge_relation}
-\end{align}
-These steps occur at lines~2053--2057 of
-Ref.~\cite{Cirac2016MPDO_arXiv}.
-
-For all sufficiently large $L$, the operators
-$O_L(A_\gamma)=O_L(M_\gamma)$ are linearly independent. Positivity and the
-simple-matrix lemma at lines~1155--1163, applied at line~2058, then give the
-multiset identity
-\begin{align}
-    \{\nu_{\gamma,k}\}_k
-        &=
-        \left\{\mu_{\alpha,k_1}\mu_{\beta,k_2}
-        \chi_{\alpha,\beta,\gamma,k_3}\right\}_{\alpha,\beta,k_1,k_2,k_3}.
-\label{eq:cpgsv17_blocked_chi_uniformity_multiplicity_multiset}
-\end{align}
-Summing the entries in
-(\ref{eq:cpgsv17_blocked_chi_uniformity_multiplicity_multiset}) yields
-\begin{align}
-    \tr(\nu_\gamma)
-        &= \sum_{\alpha,\beta}
-            m_\alpha m_\beta c^{(1)}_{\alpha,\beta,\gamma},
-\label{eq:cpgsv17_blocked_chi_uniformity_two_site_trace_sum}\\
-        &= m_\gamma.
-\label{eq:cpgsv17_blocked_chi_uniformity_two_site_trace_normalization}
-\end{align}
-Only after
-(\ref{eq:cpgsv17_blocked_chi_uniformity_two_site_trace_normalization}) is
-proved do the normalizing maps at lines~2065--2085 of
-Ref.~\cite{Cirac2016MPDO_arXiv} take the form
-\begin{align}
-    \widetilde R_2\!\left(\bigoplus_\gamma X_\gamma\right)
-        &= \bigoplus_\gamma
-            \frac{\nu_\gamma}{m_\gamma}\otimes X_\gamma,
-\label{eq:cpgsv17_blocked_chi_uniformity_two_site_normalizing_map}\\
-    \widetilde R_1\!\left(\bigoplus_\gamma X_\gamma\right)
-        &= \bigoplus_\gamma
-            \frac{\mu_\gamma}{m_\gamma}\otimes X_\gamma.
-\label{eq:cpgsv17_blocked_chi_uniformity_one_site_normalizing_map}
-\end{align}
-The retained-sector composites are
-\begin{align}
-    T_0 &= \widetilde R_2\widetilde T R_1,
-\label{eq:cpgsv17_blocked_chi_uniformity_retained_T_composite}\\
-    S_0 &= \widetilde R_1\widetilde S R_2.
-\label{eq:cpgsv17_blocked_chi_uniformity_retained_S_composite}
-\end{align}
-The denominator in
-(\ref{eq:cpgsv17_blocked_chi_uniformity_two_site_normalizing_map}) is
-normalized by
-(\ref{eq:cpgsv17_blocked_chi_uniformity_two_site_trace_normalization}); the
-denominator in
-(\ref{eq:cpgsv17_blocked_chi_uniformity_one_site_normalizing_map}) is
-normalized by the defining identity $m_\gamma=\tr(\mu_\gamma)$. If a
-vertical canonical form contains a discarded zero sector, the composites in
-(\ref{eq:cpgsv17_blocked_chi_uniformity_retained_T_composite}) and
-(\ref{eq:cpgsv17_blocked_chi_uniformity_retained_S_composite}) are trace
-preserving only on the retained physical supports. Their completion to the
-full physical matrix algebras is documented in
-\path{cpgsv17_vertical_isometry_zero_sector.tex}.
-
-The predicate
-\leanid{MPOTensor.HasBlockedAdjointFixedPointAlgebraTower} contains neither
-the BNT-label coefficients nor the positive
-$\chi_{\alpha,\beta,\gamma}$-family or the length-one idempotent trace
-identity. It proves
-(\ref{eq:cpgsv17_blocked_chi_uniformity_fixed_point_tower}), not the BNT
-comparison
-(\ref{eq:cpgsv17_blocked_chi_uniformity_source_bnt_comparison}). A
-source-faithful construction must first obtain the tensor-attached BNT algebra
-clause, then use
-(\ref{eq:cpgsv17_blocked_chi_uniformity_two_site_trace_normalization}) to
-construct the retained-sector composites, and finally complete them on the
-discarded physical complements. The criterion
-\leanid{MPOTensor.transferRetractData_one_iff_isTransferIdempotent} concerns the separate
-transfer-map idempotence predicate and cannot construct these physical maps.
-
-The scalar normalization is isolated from the still-missing unconditional
-channel construction. The structure
-\leanid{MPOTensor.BNTMultiplicitySpectrumComparison} records the one-site
-traces and the sectorwise multiset equality obtained from the vertical BNT
-comparison at lines~2048--2058 of
-Ref.~\cite{Cirac2016MPDO_arXiv}. Given this comparison, the BNT algebra clause
-proves
-\begin{align}
-    \tr(\nu_\gamma)
-        &= m_\gamma
-\label{eq:cpgsv17_blocked_chi_uniformity_formal_trace_normalization}
-\end{align}
-through
-\leanid{MPOTensor.BNTAlgebraClause.twoMultiplicityTrace_eq_traceScalar}.
-The idempotent law therefore discharges the scalar obligation at
-lines~2058--2064. It neither constructs the comparison from the MPDO tensor
-nor defines the maps $T$ and $S$.
-
-The constructor
-\leanid{MPOTensor.BNTMultiplicitySpectrumComparison.ofEventuallyEqualPowerSums}
-isolates the power-sum step. It proves that positivity and eventual sectorwise
-equality of power sums imply the required multiset equality. The proof
-combines the geometric-sequence extrapolation used in the BNT Fundamental
-Theorem with the unequal-cardinality power-sum identity and formalizes the
-argument at lines~2053--2058 of Ref.~\cite{Cirac2016MPDO_arXiv}.
-
-The tensor-level comparison is supplied by the literal two-site spectrum
-comparison and exact sector-gauge construction documented in
-\path{cpsv16_two_site_sector_unitary_gauge_gap.tex}. The predicate
-\leanid{MPOTensor.BNTAlgebraTensorClause} chooses the one-site vertical
-canonical decomposition and identifies the abstract operators and trace
-scalars with
-\begin{align}
-    O_L(M_\alpha)
-        &\quad\text{and}\quad
-    m_\alpha=\sum_q\omega_{\alpha,q},
-\label{eq:cpgsv17_blocked_chi_uniformity_tensor_clause_identification}
-\end{align}
-respectively. It does not include a second vertical canonical decomposition.
-Instead, the mixed-prefix argument constructs the relabelling and simultaneous
-unitary identifications from the tensor-attached clause. The resulting
-positive multiset equality supplies the spectrum comparison without an extra
-mathematical hypothesis. The declaration
-\leanid{MPOTensor.BNTAlgebraTensorClause.isRFPViaTS} uses this result.
-
-\section{BNT-label coefficient objects}
-
-A separate object represents the same-length coefficient family
-$c^{(L)}_{\alpha,\beta,\gamma}$ with fixed BNT labels.\footnote{Formal
-declaration: \leanid{MPOTensor.BNTLabelCoefficientFamily}.} If Appendix~C.4
-of Ref.~\cite{Cirac2016MPDO_arXiv} has produced a diagonal chi family, the
-canonical coefficients are
-\begin{align}
-    c^{(L)}_{\alpha,\beta,\gamma}
-        &= \sum_r\chi_{\alpha,\beta,\gamma,r}^{\,L}.
-\label{eq:cpgsv17_blocked_chi_uniformity_canonical_chi_coefficients}
-\end{align}
-This construction keeps the chi family as the single source of the
-coefficients.\footnote{Formal declarations:
-\leanid{MPOTensor.BNTLabelCoefficientFamily.ofChi},
-\leanid{MPOTensor.BNTLabelCoefficientFamily.ofChi_coeff},
-\leanid{MPOTensor.BNTLabelCoefficientFamily.ofChi_coeff_eq_trace_matrix_pow},
-and
-\leanid{MPOTensor.BNTLabelCoefficientFamily.ofChi_hasPositiveLengthChiTracePowerForm}.}
-
-A same-length BNT product predicate records
-\begin{align}
-    O_L(M_\alpha)O_L(M_\beta)
-        &= \sum_\gamma
-            c^{(L)}_{\alpha,\beta,\gamma}O_L(M_\gamma).
-\label{eq:cpgsv17_blocked_chi_uniformity_formal_same_length_product}
-\end{align}
-\footnote{Formal declaration:
-\leanid{MPOTensor.BNTLabelOperatorFamily.HasSameLengthProductForm}.}
-A predicate on the trace scalars $m_\alpha=\tr(\mu_\alpha)$ records
-\begin{align}
-    m_\gamma
-        &= \sum_{\alpha,\beta}
-            c^{(1)}_{\alpha,\beta,\gamma}m_\alpha m_\beta.
-\label{eq:cpgsv17_blocked_chi_uniformity_formal_idempotent_condition}
-\end{align}
-\footnote{Formal declaration:
-\leanid{MPOTensor.BNTLabelTraceScalarFamily.HasIdempotentCoefficientForm}.}
-A positive BNT-label chi witness consists of a length-independent diagonal
-family $\chi_{\alpha,\beta,\gamma}$, positivity of every diagonal entry, and
-the positive-length trace-power identity.\footnote{Formal declaration:
-\leanid{MPOTensor.PositiveBNTLabelChiTracePowerForm}.} If the coefficients
-are canonically determined by the same chi family, positivity alone produces
-this witness.\footnote{Formal declaration:
-\leanid{MPOTensor.PositiveBNTLabelChiTracePowerForm.ofChi}.}
-
-The generic declarations do not construct tensor-attached data. That
-construction is supplied by
-\leanid{MPOTensor.BNTAlgebraTensorClause} and the reflected-target argument
-in
-\path{TNLean/MPS/MPDO/AmbientSectorMaps/BNTAlgebraTensorClauseReflectedTarget.lean}. Given the
-same-length product form and a positive BNT-label chi witness, one obtains
-\begin{align}
-    O_L(M_\alpha)O_L(M_\beta)
-        &= \sum_\gamma
-            \tr\!\left(\chi_{\alpha,\beta,\gamma}^{L}\right)
-            O_L(M_\gamma).
-\label{eq:cpgsv17_blocked_chi_uniformity_same_length_chi_product}
-\end{align}
-\footnote{Formal declarations:
-\leanid{MPOTensor.BNTLabelOperatorFamily.HasSameLengthProductForm.eq_sum_chi_trace_pow}
-and
-\leanid{MPOTensor.BNTLabelOperatorFamily.HasSameLengthProductForm.eq_sum_ofChi_trace_pow}.}
-The idempotent condition and the positive chi witness also rewrite the
-length-one identity using chi traces.\footnote{Formal declarations:
-\leanid{MPOTensor.BNTLabelTraceScalarFamily.HasIdempotentCoefficientForm.eq_sum_chi_trace}
-and
-\leanid{MPOTensor.BNTLabelTraceScalarFamily.HasIdempotentCoefficientForm.eq_sum_ofChi_trace}.}
-The record \leanid{MPOTensor.BNTAlgebraClause} packages the positive chi
-witness, the same-length product law, and the length-one idempotent law,
-and \leanid{MPOTensor.BNTAlgebraClause.idempotent_coefficient_form_ofChi}
-transfers the idempotent law to the canonical chi-determined coefficients.
-
-Neither an arbitrary MPDO tensor nor the support-algebra predicate alone can
-produce a BNT algebra clause. Such a construction would imply the false converse
-demonstrated by the phase-flip channel. In Theorem~4.14(ii) of
-Ref.~\cite{Cirac2016MPDO_arXiv}, the BNT-label coefficients, their positive
-trace-power representation, and the length-one idempotent law are hypotheses
-of the converse rather than consequences of stabilized adjoint fixed-point
-algebras.
+This calculation concerns only $R$. It does not attach arbitrary uniform
+rescalings of the matrices $\chi$ to tensor presentations.
 
 \section{Length-independent zipper specialization}
 
@@ -762,32 +436,6 @@ indices in \texttt{pentagoneq} are interpreted through
 \leanid{MPOTensor.CompleteZipperFusionFamily.inversePrintedFMatrix}. The
 formalization states both the forward matrix identity and the literally
 indexed inverse identity.
-
-\section{Completion status for Theorem 4.14}
-
-The tensor-attached BNT route is complete. The mixed one-site/two-site prefix
-argument supplies the unitary relabelling and the positive multiset identity
-for $\nu_{\gamma,k}$. The retained-sector composites
-(\ref{eq:cpgsv17_blocked_chi_uniformity_retained_T_composite}) and
-(\ref{eq:cpgsv17_blocked_chi_uniformity_retained_S_composite}), together with
-the zero-sector measure-and-prepare completion, give the two trace-preserving
-completely positive maps required by Definition~4.1 of
-Ref.~\cite{Cirac2016MPDO_arXiv}. The declaration
-\leanid{MPOTensor.BNTAlgebraTensorClause.isRFPViaTS} formalizes this
-implication.
-
-Under the literal CPSV canonical-form and MPDO hypotheses, the declaration
-\leanid{MPOTensor.isRFPViaTS_iff_hasBNTAlgebraTensorClause} combines the two
-directions. The equivalence
-\leanid{MPOTensor.isRFPViaTS_iff_hasBNTFusionTensorClause} uses the documented
-active-support correction of Theorem~4.14(iii), rather than its unrestricted
-printed form. These results neither identify the positive-diagonal family with
-a complete zipper fusion family nor provide the stronger categorical
-$F$-matrix data discussed in the preceding section.
-
-The one-site criterion for \leanid{MPOTensor.TransferRetractData} remains
-separate. It is equivalent to doubled-index transfer-map idempotence, not to
-Definition~4.1 of Ref.~\cite{Cirac2016MPDO_arXiv}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

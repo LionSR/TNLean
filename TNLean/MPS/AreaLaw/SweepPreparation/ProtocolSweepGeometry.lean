@@ -147,7 +147,6 @@ Source: Part II, `prop:sweep`, item 1, lines 349–351. -/
 theorem card_party_le (L w : ℕ) (hw : 1 ≤ w)
     (hL : 3 * (20 * w) ≤ L) : Fintype.card (Party L w) ≤ 2 * L := by
   have h := twenty_mul_stageCount_le L w hw hL
-  have hp : 1 ≤ L := by omega
   simp only [Party, Fintype.card_sum, Fintype.card_fin]
   omega
 

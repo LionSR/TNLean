@@ -32,7 +32,7 @@ in the blocked sense.
 Beside it stands the representation `cocycleFamily` produced by the general construction of
 arXiv:2203.12563 from the cocycle `ω_1` of line 2040, of bond dimension three. Both are exact
 representations of `ℤ₃`. The anomaly class of `{1, U, U†}` is computed in `Z3AnomalyClass`,
-and `Z3AnomalousCocycleBridge` shows that the two families are conjugate by one diagonal
+and `Z3AnomalousCocycleConjugation` shows that the two families are conjugate by one diagonal
 unitary built from on-site and two-site gates; no purely on-site diagonal gauge relates them.
 Built from `ω_1`, the construction carries `ω_1⁻¹ = ω_2`, as its source states (line 2044),
 which is the class of `{1, U, U†}`.

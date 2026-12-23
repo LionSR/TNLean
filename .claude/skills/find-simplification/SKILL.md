@@ -49,7 +49,7 @@ seam is not.
   strong candidate.
 - `TNLean.lean`, which lists every module. "Imported only there" is evidence of
   dead weight, not of use.
-- The tactics and simp sets in `TNLean/MPS/Tactic/Basic.lean` and the lemmas of
+- The tactics and simp sets in `TNLean/MPS/Tensor/Tactic.lean` and the lemmas of
   `docs/shared_lemmas.md`. Repetition below the rule of three is not a reason to
   add another.
 - `Archive/`: excluded from root imports; neither a consumer nor a deletion
@@ -86,7 +86,7 @@ deliberately deferred.
 - Mirrors: a survey recorded 84 exact vertical↔horizontal rename pairs
   among PEPS top-level declarations; the left/right and blue/complement
   families are separate, uncounted. TNLean-local transport lives in
-  `PEPS/IsoTransport.lean`; matrix-level transport (`Matrix.reindex_mul_reindex`
+  `TNLean/PEPS/Tensor/Network/IsoTransport.lean`; matrix-level transport (`Matrix.reindex_mul_reindex`
   and friends) is QICLean's, so a TNLean copy of it is a deletion candidate.
   The left/right families in `MPS/MPU` are *not* mirrors: they are the two
   source cuts of a single tensor, both stated by the source paper.
@@ -107,13 +107,13 @@ deliberately deferred.
 
 ## Survey slices
 
-- `MPS/Core`, `MPS/Chain`, `MPS/Overlap`: definitional API — duplicated
+- `MPS/Tensor`, `MPS/Transfer`, `MPS/Operator`: definitional API — duplicated
   `evalWord`/transfer lemmas, parallel canonical-form predicates.
-- `MPS/FundamentalTheorem`, `MPS/CanonicalForm`, `MPS/BNT`, `MPS/Structure`:
+- `MPS/FundamentalTheorem`, `MPS/CanonicalForm`:
   forked general/special pairs and superseded routes.
 - `PEPS/`: the largest mirror and sequel concentration (RegionBlock,
   CoarseThreeSite, vertical/horizontal pairs).
-- `Wielandt/`, `Spectral/`, `Algebra/`: Mathlib and QICLean shadows.
+- `MPS/Transfer/Primitivity`, `MPS/Transfer/Spectrum`, `Algebra/`: Mathlib and QICLean shadows.
 - `MPS/MPDO`, `MPS/RFP`, `MPS/ParentHamiltonian`, `QCA/`: staged developments
   where the capstone landed and the staging did not leave.
 - `blueprint/src/chapter/`: `\lean{}` tags pointing at a wrapper rather than

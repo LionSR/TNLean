@@ -517,7 +517,7 @@ variable {L q k : ℕ} [NeZero q] (h : ChainInteraction L q 1)
   (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Γ})
 
 include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
-/-- End-to-end finite-precision form of the LVV leading-vector step.  A positive
+/-- Finite-precision form of the LVV leading-vector step.  A positive
 compressed density approximation at trace-norm precision `Δ / (97344 L)` determines
 an exact dominant eigenpair, including its normalized compressed-coordinate vector
 and isometric reconstruction.  Every normalized numerical vector for the resulting
@@ -715,7 +715,7 @@ theorem exists_viable_vector_of_approximate_density_and_eigenresidual
       (by have := x₀.isLt; omega : 0 < n) hσ₀ hσ₀tr hz₀ hz₀eig hμ hη P hcert)
 
 include hh hhJ hL hq hΔ hsplit hHL hBS hBn hΩ hgap hspan in
-/-- End-to-end rational-output form of the finite-precision LVV leading-vector step.
+/-- Rational-output form of the finite-precision LVV leading-vector step.
 From an approximate compressed density at the standard trace-norm precision, it extracts
 the exact compressed leading coordinates and returns a compact rational MPS family that
 is directly `1/12`-viable.  Its coefficient height retains the mesh-independent support

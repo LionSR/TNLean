@@ -129,8 +129,8 @@ theorem exists_ffAlgorithmProgram_success_poly_cost
                 ALVVProgram L q (Fin 1 → EuclideanSpace ℂ (Fin L → Fin q)),
             ∀ U, prog U = progTree U >>= step3) ∧
           ∀ (o : {ι : Type} → ALVVQuery L q ι → ι), ALVVQuery.IsValidOracle o →
-            (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (progTree U)) ∧
-            (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
+            (∀ U, ForallQueries o ALVVQuery.IsBondBounded (progTree U)) ∧
+            (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
             (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
             (∀ U, ((FreeM.cost o ALVVQuery.queryCost (progTree U) : ℕ) : ℝ) ≤
               C_tr * ((L : ℝ) + 2) ^ 6) ∧
@@ -194,7 +194,7 @@ theorem exists_ffAlgorithmProgram_success_poly_cost
     hBout_le, ⟨step3, fun _ ↦ rfl⟩, ?_⟩
   intro o ho
   obtain ⟨hBond, hCnt, hCostNat, Good, hGoodMeas, hGoodCompl, hGoodSpec⟩ := hall o ho
-  refine ⟨fun U ↦ ((ALVVQuery.forallQueries_bind o ALVVQuery.IsBondBounded _ step3).mp
+  refine ⟨fun U ↦ ((forallQueries_bind o ALVVQuery.IsBondBounded _ step3).mp
     (hBond U)).1, hBond, hCnt, ?_, ?_, Good, hGoodMeas, ?_⟩
   · intro U
     have htr_nat : FreeM.cost o ALVVQuery.queryCost
@@ -247,8 +247,8 @@ theorem exists_ffAlgorithmProgram_honest_success_poly_cost
                 ALVVProgram L q (Fin 1 → EuclideanSpace ℂ (Fin L → Fin q)),
             ∀ U, prog U = progTree U >>= step3) ∧
           let o : {ι : Type} → ALVVQuery L q ι → ι := fun op ↦ ALVVQuery.honestOracle op
-          (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (progTree U)) ∧
-          (∀ U, ALVVQuery.ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
+          (∀ U, ForallQueries o ALVVQuery.IsBondBounded (progTree U)) ∧
+          (∀ U, ForallQueries o ALVVQuery.IsBondBounded (prog U)) ∧
           (∀ U, FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)) ∧
           (∀ U, ((FreeM.cost o ALVVQuery.queryCost (progTree U) : ℕ) : ℝ) ≤
             C_tr * ((L : ℝ) + 2) ^ 6) ∧

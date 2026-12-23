@@ -119,7 +119,7 @@ private theorem surprisalTail_interval_le
         Real.exp (-(w /
           (32 * Real.sqrt ((1 + J / Δ) * ManyBody.chainBudgetConst q R)))) := by
   refine surprisalTail_region_le_of_family_budget h.term
-    (fun X : ChainSupport L R ↦ X.1) h.mem hh hJ hhJ hΔ hΩ hgap hspan
+    (fun X : ChainSupport L R ↦ X.val) h.mem hh hJ hhJ hΔ hΩ hgap hspan
     (interval L 0 k) ?_ w hw
   exact ManyBody.cutLogBudget_interval_le hq 0 k
 
@@ -133,7 +133,7 @@ private theorem surprisalTail_interval_le_of_consecutive_terms
     (hq : 1 ≤ q) (hJ : 0 ≤ J) (hΔ : 0 < Δ)
     (h : ChainInteraction L q R) (hh : ∀ X, (h.term X).IsHermitian) (hhJ : ∀ X, ‖h.term X‖ ≤ J)
     (hwindow : ∀ X : ChainSupport L R, h.term X ≠ 0 →
-      ∃ a : ℕ, a + R + 1 ≤ L ∧ X.1 = interval L a (a + R + 1))
+      ∃ a : ℕ, a + R + 1 ≤ L ∧ X.val = interval L a (a + R + 1))
     {E₀ : ℝ} {Ω : EuclideanSpace ℂ (Fin L → Fin q)}
     (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
     (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
@@ -147,7 +147,7 @@ private theorem surprisalTail_interval_le_of_consecutive_terms
   classical
   let A := {X : ChainSupport L R // h.term X ≠ 0}
   let g : A → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := fun X ↦ h.term X.val
-  let D : A → Finset (Fin L) := fun X ↦ X.val.1
+  let D : A → Finset (Fin L) := fun X ↦ X.val.val
   have hsum : (∑ X : A, g X) = h.hamiltonian := by
     exact (Finset.sum_eq_sum_subtype_ne_zero h.term h.term (fun _ hX ↦ hX)).symm
   rw [← hsum] at hgap hspan
@@ -236,7 +236,7 @@ theorem one_lt_tailPrefactorRoot : 1 < tailPrefactorRoot := by
 /-- Sequential truncation and normalization from uniform prefix entropy bounds and the
 two-sided surprisal tail at the chosen width. Source: the one-dimensional note,
 Section 7, proof of Theorem B, with abstract entropy and concentration constants. -/
-private theorem exists_isOpenMPS_norm_sub_le_of_prefix_bounds
+theorem exists_isOpenMPS_norm_sub_le_of_prefix_bounds
     {q : ℕ} {C s : ℝ} (hC : 0 ≤ C) (hs : 0 < s)
     {L : ℕ} (hL : 1 ≤ L)
     {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
@@ -381,7 +381,7 @@ theorem exists_isOpenMPS_norm_sub_le_of_error_of_consecutive_terms
     ∀ L : ℕ, 1 ≤ L → ∀ h : ChainInteraction L q R, (∀ X, (h.term X).IsHermitian) →
         (∀ X, ‖h.term X‖ ≤ J) →
       (∀ X : ChainSupport L R, h.term X ≠ 0 →
-        ∃ a : ℕ, a + R + 1 ≤ L ∧ X.1 = interval L a (a + R + 1)) →
+        ∃ a : ℕ, a + R + 1 ≤ L ∧ X.val = interval L a (a + R + 1)) →
       ∀ E₀ : ℝ, ∀ Ω : EuclideanSpace ℂ (Fin L → Fin q),
         ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
         groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →

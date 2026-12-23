@@ -100,8 +100,6 @@ theorem isInvariantSubmodule_span_tensorT_iff_and_mulVec_eq_zero : (∀ v : Fin 
       obtain ⟨c₁, h₁⟩ := h 1
       have a0 : v 1 = c₀ * v 0 := by
         simpa [tensorT, Matrix.mulVec, dotProduct] using congrFun h₀ 0
-      have a1 : v 1 = c₀ * v 1 := by
-        simpa [tensorT, Matrix.mulVec, dotProduct] using congrFun h₀ 1
       have b0 : 0 = c₁ * v 0 := by
         simpa [tensorT, Matrix.mulVec, dotProduct] using congrFun h₁ 0
       have b1 : 2 * v 1 = c₁ * v 1 := by
@@ -114,9 +112,6 @@ theorem isInvariantSubmodule_span_tensorT_iff_and_mulVec_eq_zero : (∀ v : Fin 
         have hv0 : v 0 = 0 := by
           rw [hc₁] at b0
           linear_combination -b0 / 2
-        have hc₀ : c₀ = 1 := by
-          have h' : (c₀ - 1) * v 1 = 0 := by linear_combination -a1
-          exact sub_eq_zero.1 ((mul_eq_zero.1 h').resolve_right hv1)
         rw [hv0, mul_zero] at a0
         exact hv1 a0
       have hv0 : v 0 ≠ 0 := fun h0 => hv (by ext i; fin_cases i <;> simp [h0, hv1])
@@ -178,7 +173,7 @@ abbrev slotC2 : {s // s ∈ labels} := ⟨1, Finset.mem_univ _⟩
 /-- The order `(C₁, 0, C₂)`. -/
 def ordG : BlockIndex labels 1 ≃ Fin 3 where
   toFun
-    | Sum.inl s => if s.1 = 0 then 0 else 2
+    | Sum.inl s => if s.val = 0 then 0 else 2
     | Sum.inr _ => 1
   invFun
     | 0 => Sum.inl slotC1
@@ -190,7 +185,7 @@ def ordG : BlockIndex labels 1 ≃ Fin 3 where
 /-- The order `(0, C₂, C₁')`. -/
 def ordGt : BlockIndex labels 1 ≃ Fin 3 where
   toFun
-    | Sum.inl s => if s.1 = 0 then 2 else 1
+    | Sum.inl s => if s.val = 0 then 2 else 1
     | Sum.inr _ => 0
   invFun
     | 0 => Sum.inr 0
@@ -202,7 +197,7 @@ def ordGt : BlockIndex labels 1 ≃ Fin 3 where
 /-- The bond coordinates of `g`: `C₁` on `0, 1`, the zero block on `2`, `C₂` on `3`. -/
 def tauG : BlockSpace dims labels 1 ≃ Fin 4 where
   toFun
-    | ⟨Sum.inl s, p⟩ => if s.1 = 0 then ⟨p.val % 4, Nat.mod_lt _ (by norm_num)⟩ else 3
+    | ⟨Sum.inl s, p⟩ => if s.val = 0 then ⟨p.val % 4, Nat.mod_lt _ (by norm_num)⟩ else 3
     | ⟨Sum.inr _, _⟩ => 2
   invFun
     | 0 => ⟨Sum.inl slotC1, ⟨0, by decide⟩⟩
@@ -215,7 +210,7 @@ def tauG : BlockSpace dims labels 1 ≃ Fin 4 where
 /-- The bond coordinates of `g_tilde`: the zero block on `0`, `C₂` on `1`, `C₁'` on `2, 3`. -/
 def tauGt : BlockSpace dims labels 1 ≃ Fin 4 where
   toFun
-    | ⟨Sum.inl s, p⟩ => if s.1 = 0 then ⟨(p.val + 2) % 4, Nat.mod_lt _ (by norm_num)⟩ else 1
+    | ⟨Sum.inl s, p⟩ => if s.val = 0 then ⟨(p.val + 2) % 4, Nat.mod_lt _ (by norm_num)⟩ else 1
     | ⟨Sum.inr _, _⟩ => 0
   invFun
     | 0 => ⟨Sum.inr 0, ⟨0, by decide⟩⟩

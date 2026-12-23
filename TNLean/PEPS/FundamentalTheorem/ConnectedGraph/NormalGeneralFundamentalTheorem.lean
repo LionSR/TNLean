@@ -55,7 +55,7 @@ The hypotheses beyond the source's wording are documented:
   the final comparison contracts both tensors over the same
   one-site-different regions, with all four blocked tensors injective by its
   comparison lemma (lines 1067--1093, applied at lines 1519--1544).  See
-  `TNLean.PEPS.NormalPairBlocking` and
+  `TNLean.PEPS.Injectivity.Normal.NormalPairBlocking` and
   `docs/paper-gaps/peps_normal_ft_section3_route.tex`.
 * **Single crossing edge (the source's chain blocking):** the hypothesis
   `hsingle` — each distinguished edge is the entire bond between the red and
@@ -66,7 +66,6 @@ The hypotheses beyond the source's wording are documented:
   edge (lines 981--1009, 1037, and 1475--1498 of
   `Papers/1804.04964/paper_normal.tex`).  It is stated explicitly because the
   recorded blocking bundle does not carry it as a field (see
-  `TNLean.PEPS.NormalAbsorbedFamily` and
   `docs/paper-gaps/peps_normal_ft_section3_route.tex`).
 * **Local fix (nonzero virtual spaces):** the source treats the virtual bond
   spaces as nonzero (arXiv:1804.04964, lines 582 and 1037 of
@@ -84,11 +83,10 @@ The source's remark following the theorem (line 1584 of
 system the gauges are also translationally invariant, provided the
 proportionality constants are not absorbed into the gauges — is delivered on
 the torus, the development's translation-invariant setting:
-`exists_torusCovariantAbsorbedGaugeFamily` constructs a translation-covariant
-gauge family (`IsTranslationCovariantGaugeFamily`), and the unconditional
-torus theorem (`fundamentalTheorem_normalTorusPEPS_unconditional`) keeps the
-single scalar `λ` with `λ^{nm} = 1` separate from the gauges, exactly the
-source's parenthetical.  The present connected-graph statement takes the
+`exists_translationCovariantGauge_of_normalArcWindows_sameState` constructs a
+translation-covariant gauge family (`IsTranslationCovariantGaugeFamily`) and
+keeps the single scalar `λ` with `λ^{nm} = 1` separate from the gauges, exactly
+the source's parenthetical.  The present connected-graph statement takes the
 other branch of the remark: the per-vertex constants are absorbed into the
 edge gauges.
 
@@ -183,7 +181,7 @@ tensors, as in the source, where one choice of regions blocks both networks
 and the two comparison lemmas take the blocked chains of both tensors over
 the same regions (arXiv:1804.04964, lines 1577--1579, 1475--1498, and
 1519--1544 of `Papers/1804.04964/paper_normal.tex`); see
-`TNLean.PEPS.NormalPairBlocking` and the module docstring.
+`TNLean.PEPS.Injectivity.Normal.NormalPairBlocking` and the module docstring.
 
 **Single crossing edge (the source's chain blocking):** the hypothesis
 `hsingle` is the formal content of blocking *around* each edge — the

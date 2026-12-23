@@ -46,7 +46,7 @@ def regularRegionCoordinateTranslation (R : Finset V)
     (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
     RegularRegionCoordinates (Γ := Γ) (G := G) R T o :=
   (fun f => ℓ o * c.1 f, fun e => ℓ o * c.2.1 e,
-    ⟨fun v => ℓ v * c.2.2.1.1 v * (ℓ o)⁻¹, by simp [c.2.2.1.2]⟩,
+    ⟨fun v => ℓ v * c.2.2.1.val v * (ℓ o)⁻¹, by simp [c.2.2.1.property]⟩,
     fun e => ℓ o * c.2.2.2 e * (ℓ o)⁻¹)
 
 /-- Reconstructing translated coordinates gives the independent left
@@ -63,16 +63,16 @@ theorem regularRegionCoordinatesEquiv_symm_coordinateTranslation (R : Finset V)
         ((regularRegionCoordinatesEquiv R T hT htree o).symm c) := by
   funext v e
   rcases e with ⟨f, hf⟩
-  by_cases hi : f.1.1 ∈ R ∧ f.1.2 ∈ R
+  by_cases hi : f.val.1 ∈ R ∧ f.val.2 ∈ R
   · rcases hf with ht | hh
-    · have hv : v = ⟨f.1.1, hi.1⟩ := Subtype.ext ht.symm
+    · have hv : v = ⟨f.val.1, hi.1⟩ := Subtype.ext ht.symm
       subst v
       rw [regularRegionCoordinatesEquiv_symm_internal_tail R T hT htree o _ ⟨f, hi⟩,
         regularRegionGaugePhysicalLabels_apply,
         regularRegionCoordinatesEquiv_symm_internal_tail R T hT htree o _ ⟨f, hi⟩]
       dsimp only [regularRegionCoordinateTranslation]
       group
-    · have hv : v = ⟨f.1.2, hi.2⟩ := Subtype.ext hh.symm
+    · have hv : v = ⟨f.val.2, hi.2⟩ := Subtype.ext hh.symm
       subst v
       rw [regularRegionCoordinatesEquiv_symm_internal_head R T hT htree o _ ⟨f, hi⟩,
         regularRegionGaugePhysicalLabels_apply,
@@ -80,18 +80,18 @@ theorem regularRegionCoordinatesEquiv_symm_coordinateTranslation (R : Finset V)
       dsimp only [regularRegionCoordinateTranslation]
       split_ifs <;> group
   · rcases hf with ht | hh
-    · have htail : f.1.1 ∈ R := by simpa only [ht] using v.2
-      have hhead : f.1.2 ∉ R := fun h => hi ⟨htail, h⟩
-      have hv : v = ⟨f.1.1, htail⟩ := Subtype.ext ht.symm
+    · have htail : f.val.1 ∈ R := by simpa only [ht] using v.property
+      have hhead : f.val.2 ∉ R := fun h => hi ⟨htail, h⟩
+      have hv : v = ⟨f.val.1, htail⟩ := Subtype.ext ht.symm
       subst v
       rw [regularRegionCoordinatesEquiv_symm_boundary_tail R T hT htree o _ f htail hhead,
         regularRegionGaugePhysicalLabels_apply,
         regularRegionCoordinatesEquiv_symm_boundary_tail R T hT htree o _ f htail hhead]
       dsimp only [regularRegionCoordinateTranslation]
       group
-    · have hhead : f.1.2 ∈ R := by simpa only [hh] using v.2
-      have htail : f.1.1 ∉ R := fun h => hi ⟨h, hhead⟩
-      have hv : v = ⟨f.1.2, hhead⟩ := Subtype.ext hh.symm
+    · have hhead : f.val.2 ∈ R := by simpa only [hh] using v.property
+      have htail : f.val.1 ∉ R := fun h => hi ⟨h, hhead⟩
+      have hv : v = ⟨f.val.2, hhead⟩ := Subtype.ext hh.symm
       subst v
       rw [regularRegionCoordinatesEquiv_symm_boundary_head R T hT htree o _ f htail hhead,
         regularRegionGaugePhysicalLabels_apply,
@@ -306,8 +306,8 @@ theorem exists_unitary_regionPhysicalProductMatrix_mul_cycleWords
     (v w : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → {v : V // v ∈ R})
     (p : (f : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) →
       (Γ.induce (R : Set V)).Walk (v f) (w f)) :
-    ∃ W : Matrix ((v : {v // v ∈ R}) → κ v.1) ((v : {v // v ∈ R}) → κ v.1) ℂ,
-      W ∈ Matrix.unitaryGroup ((v : {v // v ∈ R}) → κ v.1) ℂ ∧
+    ∃ W : Matrix ((v : {v // v ∈ R}) → κ v.val) ((v : {v // v ∈ R}) → κ v.val) ℂ,
+      W ∈ Matrix.unitaryGroup ((v : {v // v ∈ R}) → κ v.val) ℂ ∧
       W * regionPhysicalProductMatrix R (fun v => Matrix.of fun s α => a v α s) =
         regionPhysicalProductMatrix R (fun v => Matrix.of fun s α => a v α s) *
           regularCycleControlledBoundaryMatrix R T hT htree o

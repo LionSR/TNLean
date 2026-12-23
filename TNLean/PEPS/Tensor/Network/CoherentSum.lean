@@ -34,23 +34,23 @@ private def bondEquiv (A : I → Tensor G d) (e : Edge G) :
 
 open Classical in
 private def branchEntry (A : I → Tensor G d) (c : I → ℂ) (root v : V)
-    (η : (e : IncidentEdge G v) → Bond A e.1) (s : Fin d) (i : I) : ℂ :=
+    (η : (e : IncidentEdge G v) → Bond A e.val) (s : Fin d) (i : I) : ℂ :=
   if h : ∀ e, (η e).1 = i then
     (if v = root then c i else 1) *
-      (A i).component v (fun e ↦ Fin.cast (congrArg (fun j ↦ (A j).bondDim e.1) (h e)) (η e).2) s
+      (A i).component v (fun e ↦ Fin.cast (congrArg (fun j ↦ (A j).bondDim e.val) (h e)) (η e).2) s
   else 0
 
 /-- A weighted coherent sum using the direct sum of the branch bond spaces on each edge. -/
 def coherentSum (A : I → Tensor G d) (c : I → ℂ) (root : V) : Tensor G d where
   bondDim e := ∑ i, (A i).bondDim e
-  component v η s := ∑ i, branchEntry A c root v (fun e ↦ (bondEquiv A e.1).symm (η e)) s i
+  component v η s := ∑ i, branchEntry A c root v (fun e ↦ (bondEquiv A e.val).symm (η e)) s i
 
 @[simp] theorem bondDim_coherentSum (A : I → Tensor G d) (c : I → ℂ) (root : V) (e : Edge G) :
     (coherentSum A c root).bondDim e = ∑ i, (A i).bondDim e := rfl
 
 omit [Fintype V] [Fintype I] in
 private theorem constant_of_compatible (hG : G.Preconnected) (A : I → Tensor G d)
-    (η : (e : Edge G) → Bond A e) (l : V → I) (h : ∀ v (e : IncidentEdge G v), (η e.1).1 = l v)
+    (η : (e : Edge G) → Bond A e) (l : V → I) (h : ∀ v (e : IncidentEdge G v), (η e.val).1 = l v)
     (u v : V) : l u = l v := by
   apply Relation.reflTransGen_le_of_equivalence_of_le (Setoid.ker l).iseqv _ u v
     ((SimpleGraph.reachable_iff_reflTransGen u v).mp (hG u v))
@@ -67,7 +67,7 @@ theorem stateCoeff_coherentSum (hG : G.Preconnected) (A : I → Tensor G d) (c :
     stateCoeff (coherentSum A c root) σ = ∑ i, c i * stateCoeff (A i) σ := by
   classical
   let entry (η : (e : Edge G) → Bond A e) (l : V → I) :=
-    ∏ v, branchEntry A c root v (fun e ↦ η e.1) (σ v) (l v)
+    ∏ v, branchEntry A c root v (fun e ↦ η e.val) (σ v) (l v)
   let encode (i : I) (γ : VirtualConfig (A i)) (e : Edge G) : Bond A e := ⟨i, γ e⟩
   calc
     stateCoeff (coherentSum A c root) σ = ∑ η, ∑ l, entry η l := by
@@ -84,7 +84,7 @@ theorem stateCoeff_coherentSum (hG : G.Preconnected) (A : I → Tensor G d) (c :
         apply Finset.sum_eq_zero
         intro η _
         by_contra hn
-        have hc (v : V) : ∀ e : IncidentEdge G v, (η e.1).1 = l v := by
+        have hc (v : V) : ∀ e : IncidentEdge G v, (η e.val).1 = l v := by
           by_contra h
           exact (Finset.prod_ne_zero_iff.mp hn v (Finset.mem_univ v)) (dite_eq_right h)
         exact hl ⟨l root, funext (constant_of_compatible hG A η l hc root)⟩
@@ -97,9 +97,9 @@ theorem stateCoeff_coherentSum (hG : G.Preconnected) (A : I → Tensor G d) (c :
           by_contra hn
           have ht (e : Edge G) : (η e).1 = i := by
             by_contra h
-            have hx : ¬ ∀ ie : IncidentEdge G e.1.1, (η ie.1).1 = i :=
+            have hx : ¬ ∀ ie : IncidentEdge G e.val.1, (η ie.val).1 = i :=
               fun hall ↦ h (hall ⟨e, Or.inl rfl⟩)
-            exact (Finset.prod_ne_zero_iff.mp hn e.1.1 (Finset.mem_univ _)) (dite_eq_right hx)
+            exact (Finset.prod_ne_zero_iff.mp hn e.val.1 (Finset.mem_univ _)) (dite_eq_right hx)
           refine hη ⟨fun e ↦ Fin.cast (congrArg (fun j ↦ (A j).bondDim e) (ht e)) (η e).2, ?_⟩
           funext e
           apply Sigma.ext (ht e).symm

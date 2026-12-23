@@ -122,7 +122,7 @@ private theorem projection_mem_of_mem_planarRealization
     torusRealProjection width height x ∈ torusRegionRealization R := by
   obtain ⟨v, d, hd, rfl⟩ := mem_iUnion.mp hx
   apply mem_iUnion.mpr
-  refine ⟨v.1, mem_iUnion.mpr ⟨v.2, ?_⟩⟩
+  refine ⟨v.val, mem_iUnion.mpr ⟨v.property, ?_⟩⟩
   refine ⟨d, hd, ?_⟩
   rw [map_add]
   have hp := torusVertexPoint_intCast (width := width) (height := height) (L v)
@@ -185,7 +185,7 @@ theorem exists_exterior_integerUnitStep_of_isTorusRegionIntegerLift
     {R : Finset (TorusVertex width height)} {L : {v // v ∈ R} → ℤ × ℤ}
     (hL : IsTorusRegionIntegerLift R L) (v : {v // v ∈ R})
     (w : TorusVertex width height) (hw : w ∉ R)
-    (h : (torusGraph width height).Adj v.1 w) :
+    (h : (torusGraph width height).Adj v.val w) :
     ∃ b : ℤ × ℤ,
       ((b.1 : ZMod width), (b.2 : ZMod height)) = w ∧
       ((b.1 : ℝ), (b.2 : ℝ)) ∈
@@ -219,8 +219,8 @@ theorem exists_exterior_integerEndpoints_of_regionWalk
     (hL : IsTorusRegionIntegerLift R L) {v₀ v : {v // v ∈ R}}
     (p : ((torusGraph width height).induce (R : Set (TorusVertex width height))).Walk v₀ v)
     (w₀ w : TorusVertex width height) (hw₀ : w₀ ∉ R) (hw : w ∉ R)
-    (h₀ : (torusGraph width height).Adj v₀.1 w₀)
-    (h : (torusGraph width height).Adj v.1 w) :
+    (h₀ : (torusGraph width height).Adj v₀.val w₀)
+    (h : (torusGraph width height).Adj v.val w) :
     ∃ b₀ b : ℤ × ℤ,
       ((b₀.1 : ZMod width), (b₀.2 : ZMod height)) = w₀ ∧
       ((b.1 : ZMod width), (b.2 : ZMod height)) = w ∧

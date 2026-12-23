@@ -646,6 +646,8 @@ theorem replaces the complementary-word comparison.
     $\C\,V^{(N)}(A)$. These inequalities imply $N\ge2$ and
     $N\ge L_0+1$, extending the finite-size range $N\ge 2L_0$ of
     \cite[Theorem~10]{PerezGarcia2007Matrix}.
+    The case $L=L_0+1$ is the uniqueness theorem of
+    \cite[Section~IV.C]{Cirac2021Matrix}.
 \end{theorem}
 
 \begin{proof}
@@ -700,23 +702,4 @@ theorem replaces the complementary-word comparison.
     \uses{thm:parent_hamiltonian_unique_gs}
     Since $L_0>0$, one has $L_0<2L_0$. The result is therefore the case
     $L=2L_0$ of Theorem~\ref{thm:parent_hamiltonian_unique_gs}.
-\end{proof}
-
-\begin{theorem}[Unique ground state for normal tensors at range $L_0+1$]%
-    \label{thm:unique_gs_normal}
-    \lean{MPSTensor.parentHamiltonian_unique_gs_normal}
-    \leanok
-    \uses{def:chain_ground_space,def:normal,def:l_blk_injective,def:has_unique_ground_state}
-    If $A$ is normal, becomes injective after blocking $L_0 > 0$ sites, and
-    $D \ge 1$, then the parent Hamiltonian with interaction range $L_0 + 1$
-    has a unique ground state on every periodic chain with $L_0+1\le N$:
-    $V^{(N)}(A)\ne0$ and the ground space at energy $0$ is
-    $\C\,V^{(N)}(A)$.
-\end{theorem}
-
-\begin{proof}
-    \leanok
-    \uses{thm:parent_hamiltonian_unique_gs}
-    The inequalities $L_0<L_0+1\leq N$ put this statement in the range of
-    Theorem~\ref{thm:parent_hamiltonian_unique_gs}.
 \end{proof}

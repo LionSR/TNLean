@@ -53,7 +53,8 @@ theorem exists_lowRank_sparse_tile (hk : k < m) (hq : 2 ≤ q) (t : ZMod m) (i j
   refine ⟨σ, hσ, htr.trans (trace_regionState_eq_one hΩ), ?_, ?_⟩
   · have hdim (a : tests) : Fintype.card (RegionConfig (Qudits B q) a.val) = q ^ n := by
       change Fintype.card (a.val → Fin q) = _
-      rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe, (Finset.mem_powersetCard.mp a.2).2]
+      rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe,
+        (Finset.mem_powersetCard.mp a.property).2]
     simp only [hdim, Finset.sum_const, Finset.card_univ, Fintype.card_coe, nsmul_eq_mul,
       Nat.cast_id, tests, Finset.card_powersetCard] at hr
     have hm : 0 < m := NeZero.pos m

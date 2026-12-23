@@ -194,20 +194,6 @@ theorem exists_sampledProjectorWordCount_polynomial_explicit_degree {q : ℕ}
   push_cast
   nlinarith only [hceil, hbound, hLpown]
 
-/-- Existential-degree form of
-`exists_sampledProjectorWordCount_polynomial_explicit_degree`, retained for
-applications that only require polynomial growth. -/
-theorem exists_sampledProjectorWordCount_polynomial {q : ℕ} (hq : 1 ≤ q) (s : ℕ)
-    {c Δ B : ℝ} (hc : 0 < c) (hc1 : c ≤ 1) (hΔ : 0 < Δ) :
-    ∃ (C : ℝ) (p : ℕ), 1 ≤ C ∧ ∀ (L : ℕ) (E₀ : ℝ), 1 ≤ L →
-      0 ≤ E₀ → E₀ + 1 ≤ L → E₀ / Δ ≤ B →
-      (sampledProjectorWordCount q L E₀ (c / (L : ℝ) ^ s)
-        ⌈((L - E₀) / Δ) * Real.log (1 / (c / (L : ℝ) ^ s))⌉₊ : ℝ) ≤ C * (L : ℝ) ^ p := by
-  obtain ⟨C, hC, hcount⟩ :=
-    exists_sampledProjectorWordCount_polynomial_explicit_degree hq s hc hc1 hΔ
-  exact ⟨C, sampledProjectorWordDegree s B, hC, hcount⟩
-
-
 /-- The simultaneous letter bound grows logarithmically in the length with
 the explicit slope `sampledProjectorLetterSlope s Δ B`. LVV13, Corollary
 `c:agsp`, lines 626–649. -/
@@ -347,12 +333,12 @@ theorem exists_sampledProjector_uniform_polynomial_explicit_degree {q : ℕ}
         _ = Real.exp ((2 * (sampledProjectorLetterBound L ℓ m : ℝ)) * Real.log q) := by
           have he : Real.exp (((2 * sampledProjectorLetterBound L ℓ m : ℕ) : ℝ) *
               Real.log q) = (q : ℝ) ^ (2 * sampledProjectorLetterBound L ℓ m) := by
-            rw [Real.exp_nat_mul, Real.exp_log hqp]
+            rw [Real.exp_natCast_mul, Real.exp_log hqp]
           simpa only [D, Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat] using he.symm
         _ ≤ Real.exp ((d : ℝ) * Real.log L + 2 * b * Real.log q) :=
           Real.exp_le_exp.mpr hexponent
         _ = K * (L : ℝ) ^ d := by
-          rw [Real.exp_add, Real.exp_nat_mul, Real.exp_log hLp]
+          rw [Real.exp_add, Real.exp_natCast_mul, Real.exp_log hLp]
           exact mul_comm _ _
     have hboth : ℓ * D ≤ ⌈C * K⌉₊ * L ^ (p + d) := by
       have hreal := mul_le_mul (hcount L E₀ hL hE₀ hE₀L hEB) hD

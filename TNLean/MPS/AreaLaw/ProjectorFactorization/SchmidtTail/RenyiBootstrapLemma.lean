@@ -23,7 +23,7 @@ use `ζ = lemmaOneEndpointLength R J ΔE` and `ξ' = 6ζ`. The physical
 Lieb–Robinson velocity `10ΔE * chainLRVelocity R (J/ΔE)` includes a term
 proportional to the gap, rather than being expressed as a fixed multiple of `J`. These
 valid auxiliary estimates are complemented by the common order-`J`
-source-parameter conclusions in `Hastings/SourceConsequences.lean`.
+source-parameter conclusions in `TNLean/MPS/AreaLaw/ProjectorFactorization/SourceConsequences.lean`.
 The distinction and the reciprocal-length convention are recorded in
 `docs/paper-gaps/hastings07_lemma1_decay_length.tex`.
 -/

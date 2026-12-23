@@ -45,15 +45,16 @@ sites, columns are full configurations, and the entry is the coefficient of the 
 configuration. It is a submatrix of the cut matrix. -/
 noncomputable def sliceMatrix (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ) :
     Matrix (Fin k → Fin q) (Fin L → Fin q) ℂ :=
-  (cutMatrix (interval L 0 k) ψ).submatrix (fun a v ↦ a ⟨v.1.val, (mem_interval.mp v.2).2⟩)
-    (fun x v ↦ x v.1)
+  (cutMatrix (interval L 0 k) ψ).submatrix (fun a v ↦ a ⟨v.val.val, (mem_interval.mp v.property).2⟩)
+    (fun x v ↦ x v.val)
 
 /-- The entries of the slice matrix are the coefficients at the glued configuration. -/
 theorem sliceMatrix_apply (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ) (a : Fin k → Fin q)
     (x : Fin L → Fin q) : sliceMatrix ψ k a x = ψ (glueLeft k a x) := by
   rw [sliceMatrix, submatrix_apply, ManyBody.cutMatrix_apply]
   have hglue : (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k)).symm
-      (fun v ↦ a ⟨v.1.val, (mem_interval.mp v.2).2⟩, fun v ↦ x v.1) = glueLeft k a x := by
+      (fun v ↦ a ⟨v.val.val, (mem_interval.mp v.property).2⟩, fun v ↦ x v.val) = glueLeft k a x :=
+        by
     funext i
     by_cases h : i.val < k
     · rw [ManyBody.cutEquiv_symm_apply_mem _ _ (mem_interval.mpr ⟨Nat.zero_le _, h⟩)]
@@ -75,7 +76,7 @@ noncomputable def sliceSpace (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : �
 /-- The dimension of the slice space is at most the rank of the cut matrix. -/
 theorem finrank_sliceSpace_le (ψ : EuclideanSpace ℂ (Fin L → Fin q)) (k : ℕ) :
     finrank ℂ (sliceSpace ψ k) ≤ (cutMatrix (interval L 0 k) ψ).rank := by
-  rw [sliceSpace, ← rank_eq_finrank_span_cols]
+  rw [sliceSpace, ← Matrix.finrank_span_range_col]
   exact rank_sliceMatrix_le ψ k
 
 /-- Gluing a configuration extended by one last site. -/

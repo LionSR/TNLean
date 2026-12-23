@@ -36,12 +36,12 @@ abbrev RegionBoundaryEndpoint :=
 
 open Classical in
 /-- Independent labels at every incidence of every region vertex. -/
-abbrev RegionSiteConfig := (v : R) → LocalConfig tail head (fun _ ↦ V) v.1
+abbrev RegionSiteConfig := (v : R) → LocalConfig tail head (fun _ ↦ V) v.val
 
 open Classical in
 /-- Glue independent region and exterior site configurations. -/
 def joinRegionConfig (η : RegionSiteConfig tail head R (V := V))
-    (ξ : (v : {v // v ∉ R}) → LocalConfig tail head (fun _ ↦ V) v.1) :
+    (ξ : (v : {v // v ∉ R}) → LocalConfig tail head (fun _ ↦ V) v.val) :
     (v : Vertex) → LocalConfig tail head (fun _ ↦ V) v := by
   classical
   exact (Equiv.piEquivPiSubtypeProd (· ∈ R) _).symm (η, ξ)
@@ -62,7 +62,7 @@ def openBondFactor (O : Edge → Matrix V V ℂ)
 
 open Classical in
 /-- Literal open sum over region half-edge labels with fixed boundary indices. -/
-def openCoefficient (A : (v : R) → LocalConfig tail head (fun _ ↦ V) v.1 → ℂ)
+def openCoefficient (A : (v : R) → LocalConfig tail head (fun _ ↦ V) v.val → ℂ)
     (O : Edge → Matrix V V ℂ) (θ : RegionBoundaryEndpoint tail head R → V) : ℂ :=
   ∑ η : RegionSiteConfig tail head R,
     (∏ e, openBondFactor tail head R O θ η e) * ∏ v, A v (η v)
@@ -70,7 +70,7 @@ def openCoefficient (A : (v : R) → LocalConfig tail head (fun _ ↦ V) v.1 →
 open Classical in
 /-- Contract against one arbitrary joint boundary tensor. -/
 def openBoundaryContraction
-    (A : (v : R) → LocalConfig tail head (fun _ ↦ V) v.1 → ℂ)
+    (A : (v : R) → LocalConfig tail head (fun _ ↦ V) v.val → ℂ)
     (O : Edge → Matrix V V ℂ) (B : (RegionBoundaryEndpoint tail head R → V) → ℂ) : ℂ :=
   ∑ θ, B θ * openCoefficient tail head R A O θ
 
@@ -78,15 +78,15 @@ open Classical in
 /-- The unique fixed exterior assignment: match crossing boundary labels and
 use the same chosen label on every remaining exterior incidence. -/
 def deltaExteriorConfig (v₀ : V) (θ : RegionBoundaryEndpoint tail head R → V)
-    (v : {v // v ∉ R}) : LocalConfig tail head (fun _ ↦ V) v.1 := by
+    (v : {v // v ∉ R}) : LocalConfig tail head (fun _ ↦ V) v.val := by
   classical
-  exact fun p ↦ if h : endpointVertex tail head (p.1.1, !p.1.2) ∈ R then
-    θ ⟨(p.1.1, !p.1.2), h, by simpa only [Bool.not_not, p.2] using v.2⟩ else v₀
+  exact fun p ↦ if h : endpointVertex tail head (p.val.1, !p.val.2) ∈ R then
+    θ ⟨(p.val.1, !p.val.2), h, by simpa only [Bool.not_not, p.property] using v.property⟩ else v₀
 
 open Classical in
 /-- Region tensors with exterior Kronecker deltas; the physical alphabet is a singleton. -/
 def deltaCompletedTensor
-    (A : (v : R) → LocalConfig tail head (fun _ ↦ V) v.1 → ℂ)
+    (A : (v : R) → LocalConfig tail head (fun _ ↦ V) v.val → ℂ)
     (v₀ : V) (θ : RegionBoundaryEndpoint tail head R → V)
     (v : Vertex) (c : LocalConfig tail head (fun _ ↦ V) v) (_ : PUnit.{1}) : ℂ := by
   classical
@@ -131,27 +131,27 @@ private theorem completed_bondWeight
   all_goals simp only [internalBondMatrices, openBondFactor, ht, hh,
     and_self, and_false, and_true, ite_true, ite_false, dite_true, dite_false,
     Matrix.one_apply]
-  all_goals simp only [eq_comm]
+  simp only [eq_comm]
 
 omit [DecidableEq Edge] [Fintype V] in
 open Classical in
 private theorem completed_siteWeight
-    (A : (v : R) → LocalConfig tail head (fun _ ↦ V) v.1 → ℂ)
+    (A : (v : R) → LocalConfig tail head (fun _ ↦ V) v.val → ℂ)
     (v₀ : V) (θ : RegionBoundaryEndpoint tail head R → V)
     (η : RegionSiteConfig tail head R (V := V))
-    (ξ : (v : {v // v ∉ R}) → LocalConfig tail head (fun _ ↦ V) v.1) :
+    (ξ : (v : {v // v ∉ R}) → LocalConfig tail head (fun _ ↦ V) v.val) :
     (∏ v, deltaCompletedTensor tail head R A v₀ θ v
       (joinRegionConfig tail head R η ξ v) PUnit.unit.{1}) =
     (∏ v, A v (η v)) * if ξ = deltaExteriorConfig tail head R v₀ θ then 1 else 0 := by
   classical
   rw [← Fintype.prod_subtype_mul_prod_subtype (fun v ↦ v ∈ R)]
-  have hin (v : R) : deltaCompletedTensor tail head R A v₀ θ v.1
-      (joinRegionConfig tail head R η ξ v.1) PUnit.unit.{1} = A v (η v) := by
-    simp [deltaCompletedTensor, joinRegionConfig, Equiv.piEquivPiSubtypeProd, v.2]
-  have hout (v : {v // v ∉ R}) : deltaCompletedTensor tail head R A v₀ θ v.1
-      (joinRegionConfig tail head R η ξ v.1) PUnit.unit.{1} =
+  have hin (v : R) : deltaCompletedTensor tail head R A v₀ θ v.val
+      (joinRegionConfig tail head R η ξ v.val) PUnit.unit.{1} = A v (η v) := by
+    simp [deltaCompletedTensor, joinRegionConfig, Equiv.piEquivPiSubtypeProd, v.property]
+  have hout (v : {v // v ∉ R}) : deltaCompletedTensor tail head R A v₀ θ v.val
+      (joinRegionConfig tail head R η ξ v.val) PUnit.unit.{1} =
       if ξ v = deltaExteriorConfig tail head R v₀ θ v then 1 else 0 := by
-    simp [deltaCompletedTensor, joinRegionConfig, Equiv.piEquivPiSubtypeProd, v.2]
+    simp [deltaCompletedTensor, joinRegionConfig, Equiv.piEquivPiSubtypeProd, v.property]
   calc
     _ = (∏ v, A v (η v)) *
         ∏ v : {v // v ∉ R},
@@ -169,7 +169,7 @@ open Classical in
 /-- Exact delta-exterior identity. There is no dimension scalar and no product
 assumption on subsequent boundary tensors. -/
 theorem network_deltaCompletedTensor
-    (A : (v : R) → LocalConfig tail head (fun _ ↦ V) v.1 → ℂ)
+    (A : (v : R) → LocalConfig tail head (fun _ ↦ V) v.val → ℂ)
     (O : Edge → Matrix V V ℂ) (v₀ : V) (θ : RegionBoundaryEndpoint tail head R → V) :
     network tail head (fun _ ↦ V) (deltaCompletedTensor tail head R A v₀ θ)
       (internalBondMatrices tail head R O) (fun _ ↦ PUnit.unit.{1}) =

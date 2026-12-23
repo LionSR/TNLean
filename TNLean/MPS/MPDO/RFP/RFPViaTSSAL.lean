@@ -438,7 +438,7 @@ fixed-point equations obeys the broader scale-invariant physical-trace
 relation and saturates the area law, provided every positive-length ring has
 nonzero trace.
 
-**Scope restriction (scale-invariant corollary):** the source-facing ZCL
+**Scope restriction (scale-invariant corollary):** the ZCL
 conclusion is the literal identity `physTraceTransfer_sq_of_isRFPViaTS`. This
 theorem packages the broader `IsSourceZCL` consequence with SAL for later uses. See
 <https://sirui-lu.com/QICLean/paper-gaps/cpsv16_zcl_canonical_form_normalization.pdf>.

@@ -109,7 +109,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.commutator_gap_of_bulkObserva
     (H : (n : ℕ) → EuclideanSpace ℂ (Fin ((ℓ n + k) + r n) → α) →ₗ[ℂ]
       EuclideanSpace ℂ (Fin ((ℓ n + k) + r n) → α))
     (ψ : (n : ℕ) → EuclideanSpace ℂ (Fin ((ℓ n + k) + r n) → α))
-    {γ e : ℝ} (_hγ : 0 ≤ γ)
+    {γ e : ℝ}
     (hPos : ∀ᶠ n in atTop, (H n).IsPositive)
     (hGap : ∀ᶠ n in atTop, ∀ μ : ℂ, Module.End.HasEigenvalue (H n) μ →
       μ = 0 ∨ (γ : ℂ) ≤ μ)
@@ -283,7 +283,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.localCommutator_gap_of_open_g
     (X : Matrix (Fin k → α) (Fin k → α) ℂ) (hR : 0 < R)
     (hcenter : observableInsertionExpectation A ρ X = 0)
     (ψ : (n : ℕ) → EuclideanSpace ℂ ((Fin ((n + (R - 1) + k) + (R - 1 + n)) → α)))
-    {γ : ℝ} (hγ : 0 ≤ γ)
+    {γ : ℝ}
     (hKernel : ∀ᶠ n in atTop,
       LinearMap.ker
           (Matrix.toEuclideanLin
@@ -332,7 +332,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.localCommutator_gap_of_open_g
     (ℓ := fun n : ℕ => n + (R - 1)) (r := fun n => (R - 1) + n)
     (tendsto_add_atTop_nat (R - 1))
     (tendsto_atTop_mono (fun n => Nat.le_add_left n (R - 1)) tendsto_id)
-    (fun n => Matrix.toEuclideanLin (parentChainInteraction A R (N n)).hamiltonian) ψ hγ
+    (fun n => Matrix.toEuclideanLin (parentChainInteraction A R (N n)).hamiltonian) ψ
     (Eventually.of_forall fun n =>
         (Matrix.isPositive_toEuclideanLin_iff.mpr
             (posSemidef_hamiltonian_parentChainInteraction A R (N n))))
@@ -372,7 +372,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.exists_pos_localCommutator_ga
   have hInj : Kraus.IsNBlkInjective A (R - 1) :=
     Kraus.isNBlkInjective_of_le hD (isNBlkInjective_pow_four_of_isNormal A hNormal) (by omega)
   have hRange : R - 1 + 1 = R := by omega
-  apply hP.localCommutator_gap_of_open_gap hρ X hRpos hcenter ψ hγ.le
+  apply hP.localCommutator_gap_of_open_gap hρ X hRpos hcenter ψ
   · exact Eventually.of_forall fun n => by
       have h := ker_hamiltonian_parentChainInteraction_eq_map_groundSpace_of_isNBlkInjective
         hInj (by omega : 0 < R - 1) (by dsimp [N]; omega : R - 1 + 1 ≤ N n)

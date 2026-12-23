@@ -33,10 +33,6 @@ Eliminates the pre-isometric fusion hypothesis (`VF = WFᴴ`) from multi-block f
   lines 517--605 and 1580--1777).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 open scoped Matrix BigOperators Kronecker ComplexOrder
 open MPTensor
 open MPSTensor (WordTupleSpanTop BlocksNotGaugePhaseEquiv)
@@ -486,11 +482,6 @@ def fusionMultGaugeSynthesis (F : ∀ a b c, GL (Fin (N a b c)) ℂ)
     ∀ a b c, Fin (N a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ :=
   fun a b c μ ↦ ∑ ν, (F a b c)⁻¹.val ν μ • WF a b c ν
 
-private theorem gl_inv_mul_apply' {n : ℕ} (G : GL (Fin n) ℂ) (p q : Fin n) :
-    ∑ t : Fin n, G⁻¹.val p t * G.val t q = if p = q then 1 else 0 := by
-  have h1 : (G⁻¹.val * G.val : Matrix (Fin n) (Fin n) ℂ) = 1 := by simp
-  simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun h1 p) q
-
 private theorem gl_mul_inv_apply' {n : ℕ} (G : GL (Fin n) ℂ) (p q : Fin n) :
     ∑ t : Fin n, G.val p t * G⁻¹.val t q = if p = q then 1 else 0 := by
   have h1 : (G.val * G⁻¹.val : Matrix (Fin n) (Fin n) ℂ) = 1 := by simp
@@ -571,7 +562,7 @@ theorem IsBiorthogonalDecomposition.fusionMultGauge {O : ∀ a : Fin r, MPOTenso
         = ∑ ν', ∑ μ', (if ν' = μ' then (1 : ℂ) else 0) • T ν' μ' := by simp
       _ = ∑ ν', ∑ μ', (∑ μ, Fi ν' μ * Fv μ μ') • T ν' μ' :=
           Finset.sum_congr rfl fun ν' _ ↦ Finset.sum_congr rfl fun μ' _ ↦ by
-            rw [gl_inv_mul_apply']
+            rw [MPOTensor.gl_inv_mul_apply]
       _ = ∑ μ, ∑ ν', ∑ μ', (Fi ν' μ * Fv μ μ') • T ν' μ' := by
           simp_rw [Finset.sum_smul]
           exact (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm).trans Finset.sum_comm

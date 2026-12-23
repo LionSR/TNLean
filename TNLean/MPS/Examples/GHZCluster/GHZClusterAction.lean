@@ -100,10 +100,6 @@ private theorem block_table (x : Fin 2) (i : Fin 8) :
     ((finProdFinEquiv (m := 2) (n := 4)).symm i).1
     ((finProdFinEquiv (m := 2) (n := 4)).symm i).2
 
-private theorem pauliX_literal : pauliX = !![0, 1; 1, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [pauliX]
-
 private theorem I_mul_mul_I (c : ℂ) : Complex.I * (c * Complex.I) = -c := by
   rw [mul_left_comm, Complex.I_mul_I, mul_neg_one]
 
@@ -116,8 +112,6 @@ theorem z4z2GHZClusterVirtual_adjoint (g : ZMod 4 × ZMod 2) (x : Fin 2) :
       simp [z4z2GHZClusterVirtual, z4z2GHZClusterPauliY, pauliX, pauliZ,
         Matrix.conjTranspose_apply])
 
-set_option maxHeartbeats 1600000 in
--- Check eight group elements, two block labels, and eight physical coordinates.
 /-- Exact covariance for all sixteen virtual matrices in the printed table.
 The physical index is transported forward by the onsite permutation.
 Source: arXiv:2502.20257, `example:z4z2`, lines 4481–4487. -/

@@ -482,7 +482,7 @@ private theorem exists_torusHetUnitary_of_gram [DecidableEq P]
         simpa only [torusGClosure_multRegOneSite, multRegOpenNetScale, Nat.cast_one, one_pow,
           mul_one, hE] using hstep)⟩
 
-/-- **Inhomogeneous closed twisted torus depth-1 unitary capstone (`w, h ≥ 1`):**
+/-- **Inhomogeneous closed twisted torus depth-1 unitary (`w, h ≥ 1`):**
 maps every native closure `(g, h)` and coherent sum onto `Ψ_c(b; g, h) ⊗ Ω_anc` with scale
 `(∏_p √(c p)) · (∏_v √(d v))⁻¹ · (√|G|)^{3wh}`. SCP10, 5.6, 5.9, 6.6. -/
 theorem exists_regularTwoByTwoInhomogeneousUnitary_torus [DecidableEq P]
@@ -651,7 +651,7 @@ theorem finrank_openRectBoundaryImageHet [Fintype P] (w h : ℕ) [NeZero w] [NeZ
     finrank_multRegOpenRectBoundaryImage w h (multRegOneSite (a v₀))
       (isGIsometric_multRegOneSite (ha v₀))
 
-/-- **Inhomogeneous open-rectangle `(2w) × (2h)` depth-1 unitary capstone (`w, h ≥ 1`):**
+/-- **Inhomogeneous open-rectangle `(2w) × (2h)` depth-1 unitary (`w, h ≥ 1`):**
 maps `Im Ψ_f^{open}(a)` isometrically onto `Im Ψ_c^{open}(b) ⊗ L_anc^{open}`
 (`|G|^{4(w+h)-1} = |G|^{2(w+h)-1} · |G|^{2(w+h)}`). SCP10, Obs. 6.5–6.6. -/
 theorem exists_regularTwoByTwoInhomogeneousUnitary_openRect [Fintype P] [DecidableEq P]
@@ -767,7 +767,7 @@ theorem finrank_cylBoundaryImageHet_mul_centralizer [Fintype P] (w h : ℕ) [NeZ
     finrank_multRegCylBoundaryImage_mul_centralizer w h (multRegOneSite (a v₀))
       (isGIsometric_multRegOneSite (ha v₀)) g
 
-/-- **Inhomogeneous twisted-cylinder `(2w) × (2h)` depth-1 unitary capstone (`w, h ≥ 1`):**
+/-- **Inhomogeneous twisted-cylinder `(2w) × (2h)` depth-1 unitary (`w, h ≥ 1`):**
 maps `Im Ψ_f^{cyl}(a, g)` isometrically onto `Im Ψ_c^{cyl}(b, g) ⊗ L_anc^{cyl}` (`∀ g ∈ G`),
 with `dim Im(Ψ_c^{cyl}(b, g)) · |Z_G(g)| = |G|^{2w}`. SCP10, Obs. 6.5–6.6, Thm. 6.9. -/
 theorem exists_regularTwoByTwoInhomogeneousUnitary_cylinder [Fintype P] [DecidableEq P]

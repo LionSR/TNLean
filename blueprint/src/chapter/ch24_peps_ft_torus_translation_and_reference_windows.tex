@@ -218,8 +218,6 @@ a site-independent tensor with the global phase of
     \end{align}
 \end{proof}
 
-\input{chapter/ch24_peps_ft_torus_row_cut_obstruction}
-
 \paragraph{Staircase-window geometry for a reference edge.}
 
 \begin{lemma}[Left endpoint of the staircase reference edge]%
@@ -272,14 +270,3 @@ a site-independent tensor with the global phase of
     and~\ref{lem:peps_reference_edge_right_endpoint_staircase_window}.
 \end{proof}
 
-\begin{lemma}[Interior windows are not boundary windows]%
-    \label{lem:peps_reference_edge_not_boundary_interior_windows}
-    \lean{TNLean.PEPS.not_isRegionBoundaryEdge_staircaseWindow_referenceEdge_of_interior}
-    \leanok
-    \uses{lem:peps_reference_edge_interior_windows}
-    If $1\le j<L$, then $e\notin\partial W_j$.
-\end{lemma}
-\begin{proof}\leanok
-    By Lemma~\ref{lem:peps_reference_edge_interior_windows}, $u,w\in W_j$,
-    whereas $f\in\partial W_j$ requires $|f\cap W_j|=1$.
-\end{proof}

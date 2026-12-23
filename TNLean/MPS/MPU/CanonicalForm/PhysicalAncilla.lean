@@ -237,7 +237,7 @@ with a diagonal ancilla, after regrouping the letters by `pairProdEquiv`.
 Source: arXiv:1703.09188, lines 706--724, together with equation `eq:transfer-op`,
 lines 336--340. -/
 theorem normalizedFlattening_tensorPhysicalId (U : MPOTensor d D)
-    (x : ℕ) (_hx : 0 < x) :
+    (x : ℕ) :
     (normalizedFlattening (tensorPhysicalId U x)) =
       Kraus.reindexPhysical (pairProdEquiv d x)
         (normalizedDiagonalLift (normalizedFlattening U) x) := by
@@ -324,7 +324,7 @@ noncomputable def tensorPhysicalIdCFIIData (U : MPOTensor d D)
     (x : ℕ) (hx : 0 < x) :
     MPSTensor.CanonicalFormIIData (normalizedFlattening (tensorPhysicalId U x)) :=
   ((normalizedDiagonalLiftCFIIData data x hx).reindexPhysical (pairProdEquiv d x)).ofEq
-    (normalizedFlattening_tensorPhysicalId U x hx)
+    (normalizedFlattening_tensorPhysicalId U x)
 
 /-- Identity-ancilla attachment leaves the transfer map of the normalized
 flattening unchanged.
@@ -334,7 +334,7 @@ theorem transferMap_normalizedFlattening_tensorPhysicalId (U : MPOTensor d D)
     (x : ℕ) (hx : 0 < x) :
     Kraus.mapLM (normalizedFlattening (tensorPhysicalId U x)) =
       Kraus.mapLM (normalizedFlattening U) := by
-  rw [normalizedFlattening_tensorPhysicalId U x hx,
+  rw [normalizedFlattening_tensorPhysicalId U x,
     Kraus.transferMap_reindexPhysical_equiv,
     transferMap_normalizedDiagonalLift (normalizedFlattening U) x hx]
 

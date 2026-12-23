@@ -89,7 +89,7 @@ theorem sourceCutM₂_physicalTransposeTensor {α : Type*} {D : ℕ} (U : MPTens
 /-- Transposition exchanges the two source cuts' ranks. Source: CPSV17,
 the zero-index observation preceding `prop:local-char-transposition`,
 lines 1258–1264. -/
-theorem source_ranks_physicalTransposeTensor {α : Type*} [Fintype α] {D : ℕ}
+theorem source_ranks_physicalTransposeTensor {α : Type*} [Finite α] {D : ℕ}
     (U : MPTensor (α × α) (Fin D)) :
     r[physicalTransposeTensor U] = ℓ[U] ∧ ℓ[physicalTransposeTensor U] = r[U] :=
   ⟨(source_ranks_mapStar (MPOTensor.physicalAdjointTensor U)).1.trans

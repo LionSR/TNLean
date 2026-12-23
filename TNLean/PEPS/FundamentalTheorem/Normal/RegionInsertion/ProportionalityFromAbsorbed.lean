@@ -36,16 +36,12 @@ whose boundary edges all carry the edge-level absorbed equality.  Feeding it to
 `regionComplement_comparison` produces the region-block scalar proportionality `A_R ∝ B'_R` that
 the inserted-site scalar extraction consumes.
 
-The single uniform `X` realizing the edge-level absorbed equality at every edge --- the
-transpose/orientation transport of the per-edge engine gauges into one orientation-uniform family
---- is the remaining open piece recorded in
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`; this file assembles the proportionalities
-on top of it.
+The single `X` realizing the edge-level absorbed equality at every edge is constructed for the
+torus in `TNLean/PEPS/FundamentalTheorem/Torus/TorusEdgeWitnessFamilies.lean`.
 
 It also contains the following results.
 
-* `TNLean.PEPS.regionComplement_comparison`,
-  `TNLean.PEPS.regionComplement_comparison_of_vertexInjective`: region-versus-complement comparison
+* `TNLean.PEPS.regionComplement_comparison`: region-versus-complement comparison
   for the normal PEPS Fundamental Theorem.
 
 ## References
@@ -90,17 +86,13 @@ The region-inserted-coefficient equality between `A` and `B'` --- the source's
 statement at line 1519 that "inserting a matrix `Z` on any bond of the first PEPS
 gives the same state as inserting the same matrix on the corresponding bond of the
 second PEPS" --- is taken as a hypothesis. It is the region form of the
-post-absorption insertion equality, supplied by the per-edge gauge family that is
-the open kernel piece of the normal route (remaining obligation 5 of
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`). The wrapping and the
-two-injective comparison on top of it are unconditional.
+post-absorption insertion equality, supplied by the per-edge gauge family.
 
 ### References
 
-* [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, proof of
-  Theorem 3, lines 1519--1571 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
--/
+* [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
+  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+  `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964) -/
 
 namespace PEPS
 
@@ -142,12 +134,12 @@ theorem regionComplement_comparison (A Btilde : Tensor G d)
     (hCB :
       RegionBlockedTensorInjective (G := G) (reindexTensor (G := G) Btilde hbd) (Finset.univ \ R))
     (hregion : ∀ (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-      (N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+      (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f N σ τ =
         regionInsertedCoeff (G := G) Btilde R f
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N) σ τ) :
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N) σ τ) :
     ∃ c : ℂ, c ≠ 0 ∧
       TwoBlockScalarProportional (regionTwoBlock (G := G) A R)
         (regionTwoBlock (G := G) (reindexTensor (G := G) Btilde hbd) R) c := by
@@ -167,48 +159,6 @@ theorem regionComplement_comparison (A Btilde : Tensor G d)
       (sameTwoBlockInsertions_of_regionInsertedCoeff_eq A Btilde R hbd hregion)
       with ⟨c, hc_ne, hregionProp, _hcomplProp⟩
   exact ⟨c, hc_ne, hregionProp⟩
-
-/-- **Region-versus-complement comparison for vertex-injective tensors.**
-
-For vertex-injective `A` and `Btilde` with positive bond dimensions and matched
-bond dimensions, every region `R` with at least one boundary edge admits the
-region-block scalar proportionality `A_R ∝ B'_R`, provided the region-inserted
-coefficients of `A` and `B'` agree on every boundary edge of `R`.
-
-The four two-block injectivity hypotheses are discharged uniformly from vertex
-injectivity by `regionBlockedTensorInjective_of_isVertexInjective`, so the region
-need not be one of the special source regions. The region-inserted-coefficient
-equality is the conditional kernel input.
-
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1544 of
-`Papers/1804.04964/paper_normal.tex`. -/
-theorem regionComplement_comparison_of_vertexInjective (A Btilde : Tensor G d)
-    (R : Finset V) (hbd : A.bondDim = Btilde.bondDim)
-    [Nonempty {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}]
-    (hA : IsVertexInjective A) (hBtilde : IsVertexInjective Btilde)
-    (hpos : ∀ e : Edge G, 0 < A.bondDim e)
-    (hregion : ∀ (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-      (N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
-      (σ : RegionPhysicalConfig (V := V) (d := d) R)
-      (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
-      regionInsertedCoeff (G := G) A R f N σ τ =
-        regionInsertedCoeff (G := G) Btilde R f
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N) σ τ) :
-    ∃ c : ℂ, c ≠ 0 ∧
-      TwoBlockScalarProportional (regionTwoBlock (G := G) A R)
-        (regionTwoBlock (G := G) (reindexTensor (G := G) Btilde hbd) R) c := by
-  have hposBt : ∀ e : Edge G, 0 < (reindexTensor (G := G) Btilde hbd).bondDim e := by
-    intro e; rw [reindexTensor_bondDim]; exact hpos e
-  have hBtreindex : IsVertexInjective (reindexTensor (G := G) Btilde hbd) :=
-    isVertexInjective_reindexTensor Btilde hbd hBtilde
-  exact regionComplement_comparison A Btilde R hbd
-    (regionBlockedTensorInjective_of_isVertexInjective (G := G) A R hA hpos)
-    (regionBlockedTensorInjective_of_isVertexInjective (G := G) A (Finset.univ \ R) hA hpos)
-    (regionBlockedTensorInjective_of_isVertexInjective (G := G)
-      (reindexTensor (G := G) Btilde hbd) R hBtreindex hposBt)
-    (regionBlockedTensorInjective_of_isVertexInjective (G := G)
-      (reindexTensor (G := G) Btilde hbd) (Finset.univ \ R) hBtreindex hposBt)
-    hregion
 
 end PEPS
 
@@ -240,22 +190,22 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
 theorem edgeAbsorbed_of_conjIdentity (A B : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
     (hbd : A.bondDim = B.bondDim)
-    (Z : GL (Fin (B.bondDim f.1)) ℂ)
+    (Z : GL (Fin (B.bondDim f.val)) ℂ)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ)
-    (hXf : X f.1 = absorbedBoundaryGauge (G := G) B R f Z)
+    (hXf : X f.val = absorbedBoundaryGauge (G := G) B R f Z)
     (hposA : ∀ e : Edge G, 0 < A.bondDim e)
-    (hid : ∀ (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (hid : ∀ (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
       (σ : RegionPhysicalConfig (V := V) (d := d) R)
       (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
       regionInsertedCoeff (G := G) A R f M σ τ =
         regionInsertedCoeff (G := G) B R f
-          ((Z : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) *
-              Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M *
-            (↑Z⁻¹ : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)) σ τ)
-    (σ : V → Fin d) (N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
-    edgeInsertedCoeff (G := G) A f.1 σ N =
-      edgeInsertedCoeff (G := G) (applyGauge B X) f.1 σ
-        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N) :=
+          ((Z : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) *
+              Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M *
+            (↑Z⁻¹ : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)) σ τ)
+    (σ : V → Fin d) (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
+    edgeInsertedCoeff (G := G) A f.val σ N =
+      edgeInsertedCoeff (G := G) (applyGauge B X) f.val σ
+        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N) :=
   edgeInsertedCoeff_eq_applyGauge_of_region A B R f hbd X hposA
     (fun M σ' τ' =>
       regionInsertedCoeff_eq_applyGauge_of_conjIdentity A B R f hbd Z X hXf hid M σ' τ')
@@ -284,13 +234,13 @@ theorem regionAbsorbed_of_edgeAbsorbed (A B : Tensor G d)
         edgeInsertedCoeff (G := G) (applyGauge B X) e σ
           (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd e)) N))
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (M : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ)
+    (M : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)) :
     regionInsertedCoeff (G := G) A R f M σ τ =
       regionInsertedCoeff (G := G) (applyGauge B X) R f
-        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) M) σ τ :=
-  regionInsertedCoeff_eq_applyGauge_of_edge A B hbd X f.1 (hedge f.1) R f rfl M σ τ
+        (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) M) σ τ :=
+  regionInsertedCoeff_eq_applyGauge_of_edge A B hbd X f.val (hedge f.val) R f rfl M σ τ
 
 /-- **Region-block scalar proportionality from the edge-level absorbed equality.**
 
@@ -351,16 +301,16 @@ theorem twoBlockProportional_of_boundaryEdgeAbsorbed (A B : Tensor G d)
     (hCB : RegionBlockedTensorInjective (G := G)
       (reindexTensor (G := G) (applyGauge B X) hbd) (Finset.univ \ R))
     (hedge : ∀ (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) (σ : V → Fin d)
-        (N : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ),
-      edgeInsertedCoeff (G := G) A f.1 σ N =
-        edgeInsertedCoeff (G := G) (applyGauge B X) f.1 σ
-          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.1)) N)) :
+        (N : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ),
+      edgeInsertedCoeff (G := G) A f.val σ N =
+        edgeInsertedCoeff (G := G) (applyGauge B X) f.val σ
+          (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd f.val)) N)) :
     ∃ c : ℂ, c ≠ 0 ∧
       TwoBlockScalarProportional (regionTwoBlock (G := G) A R)
         (regionTwoBlock (G := G) (reindexTensor (G := G) (applyGauge B X) hbd) R) c :=
   regionComplement_comparison A (applyGauge B X) R hbd hRA hCA hRB hCB
     (fun f M σ τ =>
-      regionInsertedCoeff_eq_applyGauge_of_edge A B hbd X f.1 (hedge f) R f rfl M σ τ)
+      regionInsertedCoeff_eq_applyGauge_of_edge A B hbd X f.val (hedge f) R f rfl M σ τ)
 
 end PEPS
 

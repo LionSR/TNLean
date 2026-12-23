@@ -124,7 +124,8 @@ theorem majumdarGhosh_groundSpace_parentChainInteraction_ne_bot {R N : ℕ}
   · rw [majumdarGhosh_finrank_groundSpace_even he (by obtain ⟨k, rfl⟩ := he; omega)] at hfin; omega
   · rw [majumdarGhosh_finrank_groundSpace_odd ho (by omega)] at hfin; omega
 
-private lemma inner_cfg_eq {n : ℕ} (u v : EuclideanSpace ℂ (Cfg 2 n)) :
+/-- The inner product of two spin-chain vectors as a sum over configurations. -/
+lemma inner_cfg_eq {n : ℕ} (u v : EuclideanSpace ℂ (Cfg 2 n)) :
     ⟪u, v⟫_ℂ = ∑ σ : Cfg 2 n, v σ * conj (u σ) := by
   simp only [PiLp.inner_apply, RCLike.inner_apply]
 
@@ -137,7 +138,9 @@ private lemma sum_cfg_four (f : Cfg 2 4 → ℂ) :
   have h0 (g : Cfg 2 0 → ℂ) : ∑ τ : Cfg 2 0, g τ = g Fin.elim0 := Fintype.sum_unique _
   simp only [sum_cfg_succ, h0]; rfl
 
-private lemma list_ofFn_inner_append {m n : ℕ} (τ : Fin (m + 1) → Fin 2)
+/-- The interior sites of a concatenated chain, listed as the interior of the left part, the two
+sites at the junction, and the interior of the right part. -/
+lemma list_ofFn_inner_append {m n : ℕ} (τ : Fin (m + 1) → Fin 2)
     (ω : Fin (n + 1) → Fin 2) :
     (List.ofFn fun j : Fin (m + n) =>
         Fin.append (m := m + 1) (n := n + 1) τ ω (Fin.cast (by omega) j.succ.castSucc)) =
@@ -153,14 +156,16 @@ private lemma list_ofFn_inner_append {m n : ℕ} (τ : Fin (m + 1) → Fin 2)
         Fin.natAdd (m + 1) ⟨i - m, by omega⟩ from Fin.ext (by simp; omega), Fin.append_right]
     exact congrArg ω (Fin.ext (by simp))
 
-private lemma singlet_symm_decomp (g : Fin 2 → Fin 2 → ℂ) (a b : Fin 2) :
+/-- A two-spin amplitude is a multiple of the singlet plus its symmetric part. -/
+lemma singlet_symm_decomp (g : Fin 2 → Fin 2 → ℂ) (a b : Fin 2) :
     g a b = ((g 1 0 - g 0 1) / (2 * Complex.invSqrtTwo)) * majumdarGhoshSinglet a b +
       (g a b + g b a) / 2 := by
   have hs := Complex.invSqrtTwo_ne_zero
   fin_cases a <;> fin_cases b <;>
     simp [majumdarGhoshSinglet, majumdarGhoshSingletY] <;> field_simp [hs] <;> ring
 
-private lemma pairProduct_append_of_even {α : Type*} (f : α → α → ℂ) :
+/-- The product over consecutive pairs is multiplicative when the first list has even length. -/
+lemma pairProduct_append_of_even {α : Type*} (f : α → α → ℂ) :
     ∀ {l₁ : List α}, Even l₁.length → ∀ l₂ : List α,
       pairProduct f (l₁ ++ l₂) = pairProduct f l₁ * pairProduct f l₂
   | [], _, _ => by simp
@@ -435,9 +440,9 @@ theorem majumdarGhosh_parentRingInteraction_three_term_apply {N : ℕ} (hN : 3 �
         u (σ ∘ Equiv.swap (cyclicForwardSite k 1) (cyclicForwardSite k 2)) +
         u (σ ∘ Equiv.swap k (cyclicForwardSite k 2))) := by
   have hw (a b : Fin 3) :
-      replaceWindow 3 hN k σ (extractWindow 3 k σ ∘ Equiv.swap a b) =
+      replaceWindow 3 k σ (extractWindow 3 k σ ∘ Equiv.swap a b) =
         σ ∘ Equiv.swap (cyclicForwardSite k a.val) (cyclicForwardSite k b.val) :=
-    cyclicCfg_extractWindow_comp_swap (by omega) hN k σ a b
+    replaceWindow_extractWindow_comp_swap hN k σ a b
   rw [Matrix.toLpLin_apply, WithLp.ofLp_toLp,
     parentRingInteraction_term_mulVec_apply_of_le _ 3 N hN,
     ← majumdarGhoshTerm_shift_eq_parentInteraction, majumdarGhoshTerm_shift_apply]

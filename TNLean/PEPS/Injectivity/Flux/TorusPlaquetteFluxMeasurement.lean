@@ -30,7 +30,7 @@ Theorem 6.15, `thm:anyons:detect-fluxons`, local source lines 2181–2197 and
 2217–2267.
 
 **Scope restriction (regular native tori and explicit strings):** Both torus
-periods are at least three. The string consumer concerns the explicitly
+periods are at least three. The string theorem concerns the explicitly
 constructed one-bond strings on all four sides; the general detector measures
 arbitrary inserted plaquette holonomies. The relation to deformation of open strings
 and to parent-Hamiltonian states remains separate. These source restrictions
@@ -305,7 +305,8 @@ def torusPlaquetteSide (v : X) (i : Fin 4) :
     ⟨((v.1, v.2 + 1), v), (torusGraph_adj_up v.1 v.2).symm⟩] i
 
 private theorem plaquette_side_edge_injective (v : X) :
-    Function.Injective (fun i : Fin 4 => ManyBody.Edge.ofAdj (torusPlaquetteSide v i).2) := by
+    Function.Injective (fun i : Fin 4 => ManyBody.Edge.ofAdj (torusPlaquetteSide v i).property) :=
+      by
   have hx : v.1 + 1 ≠ v.1 := by simp
   have hy : v.2 + 1 ≠ v.2 := by simp
   let h₀ := torusGraph_adj_right v.1 v.2
@@ -332,8 +333,8 @@ private theorem plaquette_side_edge_injective (v : X) :
 The ordered edge carries `g` or its inverse according to the traversal direction.
 Source: SCP10, Theorem 6.15, lines 2262–2267. -/
 def torusPlaquetteSideInsertion (v : X) (i : Fin 4) (g : G) (e : Edge (Γₜ)) : G :=
-  if e = ManyBody.Edge.ofAdj (torusPlaquetteSide v i).2 then
-    if (torusPlaquetteSide v i).1.1 < (torusPlaquetteSide v i).1.2 then g else g⁻¹
+  if e = ManyBody.Edge.ofAdj (torusPlaquetteSide v i).property then
+    if (torusPlaquetteSide v i).val.1 < (torusPlaquetteSide v i).val.2 then g else g⁻¹
   else 1
 
 omit [Fintype G] [DecidableEq G] in
@@ -344,22 +345,22 @@ theorem regularWalkHolonomy_torusPlaquetteSideInsertion (v : X) (i : Fin 4) (g :
     regularWalkHolonomy (torusPlaquetteSideInsertion v i g) (torusPlaquetteWalk v) = g := by
   classical
   have hside : regularDirectedTransport (torusPlaquetteSideInsertion v i g)
-      (torusPlaquetteSide v i).2 = g := by
+      (torusPlaquetteSide v i).property = g := by
     unfold regularDirectedTransport torusPlaquetteSideInsertion
     split_ifs <;> simp_all
   have hother (j : Fin 4) (hji : j ≠ i) :
       regularDirectedTransport (torusPlaquetteSideInsertion v i g)
-        (torusPlaquetteSide v j).2 = 1 := by
-    have he : ManyBody.Edge.ofAdj (torusPlaquetteSide v j).2 ≠
-        ManyBody.Edge.ofAdj (torusPlaquetteSide v i).2 :=
+        (torusPlaquetteSide v j).property = 1 := by
+    have he : ManyBody.Edge.ofAdj (torusPlaquetteSide v j).property ≠
+        ManyBody.Edge.ofAdj (torusPlaquetteSide v i).property :=
       fun h => hji (plaquette_side_edge_injective v h)
     simp [regularDirectedTransport, torusPlaquetteSideInsertion, he]
   change (((1 * regularDirectedTransport (torusPlaquetteSideInsertion v i g)
-      (torusPlaquetteSide v 3).2) * regularDirectedTransport
-      (torusPlaquetteSideInsertion v i g) (torusPlaquetteSide v 2).2) *
+      (torusPlaquetteSide v 3).property) * regularDirectedTransport
+      (torusPlaquetteSideInsertion v i g) (torusPlaquetteSide v 2).property) *
       regularDirectedTransport (torusPlaquetteSideInsertion v i g)
-      (torusPlaquetteSide v 1).2) * regularDirectedTransport
-      (torusPlaquetteSideInsertion v i g) (torusPlaquetteSide v 0).2 = g
+      (torusPlaquetteSide v 1).property) * regularDirectedTransport
+      (torusPlaquetteSideInsertion v i g) (torusPlaquetteSide v 0).property = g
   fin_cases i <;> simp (disch := decide) only [hother, hside, mul_one, one_mul]
 
 /-- One fixed four-spin projective measurement detects a flux string attached

@@ -33,7 +33,7 @@ arbitrary virtual matrix against the two outer tensors.
   lines 1441--1445
 -/
 
-open scoped Matrix BigOperators
+open scoped Matrix BigOperators Kronecker
 
 namespace MPOTensor
 
@@ -255,6 +255,15 @@ right and left sector tensors. -/
       ∑ a : Fin D,
         F.rightTensor k a x.1 y.1 * F.leftTensor h a x.2 y.2 :=
   rfl
+
+/-- The ambient neighboring operator is the sum of the corresponding
+right-left Kronecker products. -/
+theorem neighboringOperator_eq_sum_kronecker
+    (F : PhysicalSectorFactorization K) (k h : Fin F.sectorCount) :
+    F.neighboringOperator k h =
+      ∑ a : Fin D, F.rightTensor k a ⊗ₖ F.leftTensor h a := by
+  ext x y
+  simp [neighboringOperator, Matrix.sum_apply]
 
 /-- The outer boundary operator associated with a virtual matrix `X`:
 \[

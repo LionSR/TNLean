@@ -14,9 +14,9 @@ import TNLean.PEPS.Injectivity.Boundary.PhysicalStateNormalization
 /-!
 # Shared Hilbert-space, depth-1 unitary, and tiling geometry for `2 × 2` PEPS RG
 
-This module provides the representation-independent infrastructure shared across all `2 × 2`
+This module contains the representation-independent constructions used by all `2 × 2`
 depth-1 ambient unitary renormalization developments (`MultiplicityRegularTwoByTwoUnitary`,
-`MultiplicityRegularTwoByTwoGeometries`, `RegularTwoByTwoInhomogeneousUnitary`, and downstream
+`MultiplicityRegularTwoByTwoGeometries`, `RegularTwoByTwoInhomogeneousUnitary`, and the
 excited-spectrum / semi-regular reblocking modules):
 
 1. **Hilbert-space tensor products and projector conjugation:**

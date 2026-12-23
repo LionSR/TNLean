@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.DeformedWindow
 import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
 
 /-!
@@ -12,8 +12,8 @@ import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
 The two-dimensional strengthening of the normal PEPS Fundamental Theorem
 (arXiv:1804.04964, the corollary at lines 2297--2318 of
 `Papers/1804.04964/paper_normal.tex`) chains the consecutive-window comparisons of
-`TNLean/PEPS/TorusDeformedWindow.lean` across the staircase patch around a lattice
-edge.  The chaining needs to read a single window's deformed state as the deformed
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/DeformedWindow.lean` across the staircase patch around
+a lattice edge.  The chaining needs to read a single window's deformed state as the deformed
 state of a larger region carrying the genuine network block on the added vertices:
 the *corner-extended* insert.  This file builds that extension and the load-bearing
 identity, following the filled-in derivation
@@ -26,7 +26,7 @@ deformed state on `S` with the *extended* insert `extendInsert R S C`, where the
 extended insert pairs `C` with the genuine network block of the added vertices
 `S \ R`.  The extension reuses the three-block factorization
 `ThreeBlockGeometry.regionInteriorBondProd_smul_regionBlockedWeight_complPhysical`
-of `TNLean/PEPS/RegionBlock/UnionInjectivityGeneral.lean`: with red block \(R\),
+of `TNLean/PEPS/Injectivity/Region/DisjointUnionSetup.lean`: with red block \(R\),
 blue block \(S\setminus R\), and complement \(V\setminus S\), the host
 \(V\setminus R\) is the complement block of the deformed state on \(R\), and the
 factorization splits its weight into the blue-coupling combination of the
@@ -43,17 +43,9 @@ transitivity, the content of Step 2.
 ## The chaining and stripping
 
 With the corner-extension identity, each single-window deformed state is the union
-deformed state of its corner-extended insert; `horizontalConsecutiveWindow_extend_eq`
-passes the agreement of two consecutive windows to the consecutive-window comparison
-engine, giving the open-boundary equality on the union (Step 1's display).  The patch
-chaining `horizontalStaircase_patch_extend_eq` extends the two end windows' states to the
-staircase patch and chains them at the closed-torus level (Step 2).  The faithful Step 3
-stripping is the open-boundary shared-corner cancellation `staircasePair_insert_eq_open` of
-`TNLean/PEPS/TorusWindowChain6.lean`, which cancels only the injective completed corner and
-never inverts the torus complement \(V\setminus S\); the collapse lemma
-`deformedRegionStateAssembled_extendInsert_eq` below records why no closed-torus inversion on
-a superset of the end pair can avoid \(V\setminus S\).  See
-`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 3.
+deformed state of its corner-extended insert.  The chaining over the staircase and the
+cancellation of the completed corner are in
+`TNLean/PEPS/FundamentalTheorem/Torus/Window/StaircaseChaining.lean`.
 
 ## References
 
@@ -125,12 +117,11 @@ complement restriction (to `univ \ S`). -/
 /-- The restriction of a global physical configuration `cfg` to the region `R`. -/
 def restrictRegionσ (R : Finset V) (cfg : V → Fin d) :
     RegionPhysicalConfig (V := V) (d := d) R :=
-  fun w => cfg w.1
+  fun w => cfg w.val
 
 omit [Fintype V] [LinearOrder V] [DecidableRel G.Adj] in
 @[simp] theorem restrictRegionσ_apply (R : Finset V) (cfg : V → Fin d)
-    (w : {w : V // w ∈ R}) : restrictRegionσ (V := V) (d := d) R cfg w = cfg w.1 := rfl
-
+    (w : {w : V // w ∈ R}) : restrictRegionσ (V := V) (d := d) R cfg w = cfg w.val := rfl
 
 omit [DecidableRel G.Adj] in
 /-- The host `univ \ R` restriction is the nested geometry's fused leg of the blue
@@ -141,19 +132,19 @@ theorem nestedComplPhysical_restrict {R S : Finset V} (hRS : R ⊆ S) (cfg : V �
         (restrictRegionσ (V := V) (d := d) (Finset.univ \ S) cfg) =
       restrictRegionσ (V := V) (d := d) (Finset.univ \ R) cfg := by
   let σblue : RegionPhysicalConfig (V := V) (d := d)
-      (nestedThreeBlockGeometry (V := V) hRS).blue := fun w => cfg w.1
+      (nestedThreeBlockGeometry (V := V) hRS).blue := fun w => cfg w.val
   let σcompl : RegionPhysicalConfig (V := V) (d := d)
-      (nestedThreeBlockGeometry (V := V) hRS).complement := fun w => cfg w.1
+      (nestedThreeBlockGeometry (V := V) hRS).complement := fun w => cfg w.val
   let σhost : RegionPhysicalConfig (V := V) (d := d)
-      (Finset.univ \ (nestedThreeBlockGeometry (V := V) hRS).red) := fun w => cfg w.1
+      (Finset.univ \ (nestedThreeBlockGeometry (V := V) hRS).red) := fun w => cfg w.val
   change (nestedThreeBlockGeometry (V := V) hRS).complPhysical σblue σcompl = σhost
   funext w
-  by_cases hb : w.1 ∈ (nestedThreeBlockGeometry (V := V) hRS).blue
+  by_cases hb : w.val ∈ (nestedThreeBlockGeometry (V := V) hRS).blue
   · rw [(nestedThreeBlockGeometry (V := V) hRS).complPhysical_apply_blue σblue σcompl w hb]
-  · have hw_not_R : w.1 ∉ R := (Finset.mem_sdiff.mp w.2).2
-    have hw_not_S : w.1 ∉ S := fun hwS =>
+  · have hw_not_R : w.val ∉ R := (Finset.mem_sdiff.mp w.property).2
+    have hw_not_S : w.val ∉ S := fun hwS =>
       hb (Finset.mem_sdiff.mpr ⟨hwS, hw_not_R⟩)
-    have hc : w.1 ∈ (nestedThreeBlockGeometry (V := V) hRS).complement :=
+    have hc : w.val ∈ (nestedThreeBlockGeometry (V := V) hRS).complement :=
       Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hw_not_S⟩
     rw [(nestedThreeBlockGeometry (V := V) hRS).complPhysical_apply_not_blue
       σblue σcompl w hb hc]
@@ -162,7 +153,7 @@ theorem nestedComplPhysical_restrict {R S : Finset V} (hRS : R ⊆ S) (cfg : V �
 def restrictSubRegionσ {R S : Finset V} (hRS : R ⊆ S)
     (σ : RegionPhysicalConfig (V := V) (d := d) S) :
     RegionPhysicalConfig (V := V) (d := d) R :=
-  fun w => σ ⟨w.1, hRS w.2⟩
+  fun w => σ ⟨w.val, hRS w.property⟩
 
 /-! ### The corner-extended insert and the extension identity
 
@@ -238,7 +229,7 @@ theorem extendInsert_eq_smul_bare {R S : Finset V} (hRS : R ⊆ S)
 
 -- The corner-extended insert is whnf-expensive over the discrete-torus regions (its blue
 -- coupling unfolds the cyclic-rectangle arithmetic); marking it irreducible keeps
--- unification from unfolding it.  Its only consumer below is `extendInsert_eq_smul_bare`.
+-- unification from unfolding it.  It is used below only in `extendInsert_eq_smul_bare`.
 attribute [irreducible] extendInsert
 
 open scoped Classical in
@@ -411,260 +402,6 @@ theorem deformedRegionStateAssembled_insert_eq_of_complementInjective (A : Tenso
     C₁ = C₂ :=
   deformedRegionState_insert_eq_of_complementInjective (G := G) A R hC C₁ C₂
     (deformedRegionState_eq_of_assembled_eq (G := G) A R C₁ C₂ h)
-
-/-! ### The superset closed-state route collapses to the sub-region complement
-
-The corner-extension identity `deformedRegionState_extend` reads in both directions: the
-assembled state on a superset `S ⊆ P'` with the corner-extended insert is the assembled
-state on `R = S`'s sub-region with the original insert.  This subsection records the
-consequence that governs the staircase-pair stripping of Step 3: extending an insert
-through a superset never changes the assembled state, so inverting the superset closed
-state recovers the sub-region insert *only* when the sub-region's torus complement is
-blocked-tensor injective.  Injectivity of the added block `P' \ R` plays no role in the
-closed-state route; it enters only an open-boundary cancellation, which the closed state
-does not provide.  This is the obstruction recorded in
-`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 3. -/
-
-/-- **The superset closed-state collapse.** For nested regions `R ⊆ P'` and positive bond
-dimensions, the assembled state on the superset `P'` with the corner-extended insert
-`extendInsert hRP' C` is the assembled state on `R` with the original insert `C`.  This is
-`deformedRegionState_extend` read with the larger region named, isolating the structural
-fact that extending an insert through a superset leaves the closed-torus state unchanged.
-
-The collapse is the reason the staircase-pair stripping cannot strip a closed-state patch
-equality to an open-boundary equality on the end pair by enlarging the compared region:
-enlarging from the end pair `S` to any superset `P'` (the patch, or the patch with the
-corner completed) leaves the assembled state equal to the one on `S`, so inverting it
-requires the same sub-region complement `univ \ S`, never the added block `P' \ S`.
-
-Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
-`Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
-Step 3. -/
-theorem deformedRegionStateAssembled_extendInsert_eq {R P' : Finset V} (hRP' : R ⊆ P')
-    (hpos : ∀ e : Edge G, 0 < A.bondDim e) (C : RegionInsert (G := G) (d := d) A R)
-    (cfg : V → Fin d) :
-    deformedRegionStateAssembled (G := G) A P' (extendInsert (G := G) hRP' C) cfg =
-      deformedRegionStateAssembled (G := G) A R C cfg :=
-  (deformedRegionState_extend (G := G) hRP' hpos C cfg).symm
-
-/-- **The superset closed-state route still needs the sub-region complement.** If two
-inserts `C₁` and `C₂` on `R` have corner-extended inserts on a superset `R ⊆ P'` with
-equal assembled states, and the sub-region complement `univ \ R` is blocked-tensor
-injective, then `C₁ = C₂`.  The proof collapses the superset assembled states to the
-`R`-assembled states (`deformedRegionStateAssembled_extendInsert_eq`) and inverts the
-`R`-complement.
-
-The hypothesis is `univ \ R` injective, never injectivity of the added block `P' \ R`:
-the closed-state route through any superset reduces to inverting `univ \ R`.  At the
-corollary's minimal size the staircase end pair `R = S` has non-injective `univ \ S`, so
-this route is unavailable and the faithful Step 3 cancels the shared injective completed
-corner at the open-boundary level instead.  Documented in
-`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 3.
-
-Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
-`Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
-Step 3. -/
-theorem deformedRegionStateAssembled_extendInsert_eq_of_subComplementInjective
-    {R P' : Finset V} (hRP' : R ⊆ P')
-    (hpos : ∀ e : Edge G, 0 < A.bondDim e)
-    (hC : RegionBlockedTensorInjective (G := G) A (Finset.univ \ R))
-    (C₁ C₂ : RegionInsert (G := G) (d := d) A R)
-    (h : deformedRegionStateAssembled (G := G) A P' (extendInsert (G := G) hRP' C₁) =
-      deformedRegionStateAssembled (G := G) A P' (extendInsert (G := G) hRP' C₂)) :
-    C₁ = C₂ := by
-  refine deformedRegionStateAssembled_insert_eq_of_complementInjective (G := G) A R hC C₁ C₂ ?_
-  funext cfg
-  rw [← deformedRegionStateAssembled_extendInsert_eq hRP' hpos C₁ cfg,
-    ← deformedRegionStateAssembled_extendInsert_eq hRP' hpos C₂ cfg, congrFun h cfg]
-
-/-! ### The consecutive-window union display on the torus
-
-On the discrete torus each single-window deformed state is, by the corner-extension
-identity, the union deformed state of the corner-extended insert.  Two consecutive
-windows whose deformed states agree therefore have equal union deformed states, and the
-consecutive-window comparison engine
-(`NormalTorusArcWindowInjectivityHypotheses.horizontalUnion_insert_eq_of_deformedState_eq`)
-strips that to the open-boundary equality of the corner-extended inserts on the union
-`U`: the note's Step 1 display restricted to the union. -/
-
-section Torus
-
-variable {width height : ℕ} [NeZero width] [NeZero height]
-variable [Fact (1 < width)] [Fact (1 < height)]
-variable {L K : ℕ} {B : Tensor (torusGraph width height) d}
-
-omit [Fact (1 < height)] in
-/-- The left window of a horizontally consecutive pair is a subset of their union, the
-`(L + 1) × K` cyclic rectangle. -/
-theorem torusArcRectangle_subset_horizontalUnion_left {L K : ℕ} (hL : 0 < L)
-    (s : TorusVertex width height) :
-    torusArcRectangle s L K ⊆ torusArcRectangle s (L + 1) K := by
-  rw [← horizontalAdjacentWindows_union hL (Fact.out (p := (1 < width))) s]
-  exact Finset.subset_union_left
-
-omit [Fact (1 < height)] in
-/-- The right window of a horizontally consecutive pair is a subset of their union, the
-`(L + 1) × K` cyclic rectangle. -/
-theorem torusArcRectangle_subset_horizontalUnion_right {L K : ℕ} (hL : 0 < L)
-    (s : TorusVertex width height) :
-    torusArcRectangle (s.1 + (1 : ZMod width), s.2) L K ⊆ torusArcRectangle s (L + 1) K := by
-  rw [← horizontalAdjacentWindows_union hL (Fact.out (p := (1 < width))) s]
-  exact Finset.subset_union_right
-
-/-- **The consecutive-window display (horizontal slide).** If two horizontally
-consecutive windows carry deformed inserts `C₁` and `C₂` whose deformed states agree as
-functions of the full physical configuration, then the corner-extended inserts on their
-union `U` are equal: the open-boundary equality on `U` of the note's Step 1.  Each window
-state is the union state of its corner-extended insert (`deformedRegionState_extend`); the
-agreement transfers to the union states, the curried bridge passes it to the comparison
-engine, and the engine strips the equal closed-torus states to the equal inserts.
-
-Source: arXiv:1804.04964, the one-dimensional inversions at lines 2133--2179 of
-`Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
-Step 1. -/
-theorem horizontalConsecutiveWindow_extend_eq
-    (h : NormalTorusArcWindowInjectivityHypotheses L K
-      (regionInjectivityDataOf (G := torusGraph width height) B))
-    (hpos : ∀ e : Edge (torusGraph width height), 0 < B.bondDim e)
-    (hL : 2 ≤ L) (hK : 2 ≤ K) (hxw : 2 * L + 1 ≤ width) (hyh : 2 * K + 1 ≤ height)
-    (s : TorusVertex width height)
-    (C₁ : RegionInsert (G := torusGraph width height) (d := d) B (torusArcRectangle s L K))
-    (C₂ : RegionInsert (G := torusGraph width height) (d := d) B
-      (torusArcRectangle (s.1 + (1 : ZMod width), s.2) L K))
-    (hstate : deformedRegionStateAssembled (G := torusGraph width height) B
-        (torusArcRectangle s L K) C₁ =
-      deformedRegionStateAssembled (G := torusGraph width height) B
-        (torusArcRectangle (s.1 + (1 : ZMod width), s.2) L K) C₂) :
-    extendInsert (G := torusGraph width height)
-        (torusArcRectangle_subset_horizontalUnion_left (by omega) s) C₁ =
-      extendInsert (G := torusGraph width height)
-        (torusArcRectangle_subset_horizontalUnion_right (by omega) s) C₂ := by
-  -- Both extended inserts have equal union deformed states.
-  have hunion : deformedRegionStateAssembled (G := torusGraph width height) B
-        (torusArcRectangle s (L + 1) K)
-        (extendInsert (G := torusGraph width height)
-          (torusArcRectangle_subset_horizontalUnion_left (by omega) s) C₁) =
-      deformedRegionStateAssembled (G := torusGraph width height) B
-        (torusArcRectangle s (L + 1) K)
-        (extendInsert (G := torusGraph width height)
-          (torusArcRectangle_subset_horizontalUnion_right (by omega) s) C₂) := by
-    funext cfg
-    rw [← deformedRegionState_extend
-        (torusArcRectangle_subset_horizontalUnion_left (by omega) s) hpos C₁,
-      ← deformedRegionState_extend
-        (torusArcRectangle_subset_horizontalUnion_right (by omega) s) hpos C₂,
-      hstate]
-  -- Pass to the curried comparison engine on the union.
-  exact h.horizontalUnion_insert_eq_of_deformedState_eq hpos hL hK hxw hyh s _ _
-    (deformedRegionState_eq_of_assembled_eq (G := torusGraph width height) B
-      (torusArcRectangle s (L + 1) K) _ _ hunion)
-
-/-! ### The patch chaining and the staircase-pair stripping
-
-The corner-extension identity, applied with the larger region the staircase patch `P`,
-extends each single-window assembled state to a patch assembled state.  All the windows'
-states agreeing therefore makes the two end windows' patch-extended assembled states
-agree.  Completing the corner block to the injective `L × K` rectangle and inverting it
-strips the patch comparison to the open-boundary equality on the staircase end pair: the
-note's Step 3 display. -/
-
-omit [Fact (1 < width)] [Fact (1 < height)] in
-/-- The left/last end window is a subset of the staircase patch. -/
-theorem horizontalStaircaseLeftWindow_subset_patch {L K : ℕ} (hL : 0 < L) (hK : 0 < K)
-    (hxw : 2 * L ≤ width) (hyh : 2 * K ≤ height) (s : TorusVertex width height) :
-    horizontalStaircaseLeftWindow s L K ⊆ horizontalStaircasePatch s L K := by
-  rw [horizontalStaircasePatch_eq_endPair_union_corner hL hK hxw hyh s,
-    horizontalStaircaseEndPair]
-  exact Finset.subset_union_left.trans Finset.subset_union_left
-
-omit [Fact (1 < width)] [Fact (1 < height)] in
-/-- The right/first end window is a subset of the staircase patch. -/
-theorem horizontalStaircaseRightWindow_subset_patch {L K : ℕ} (hL : 0 < L) (hK : 0 < K)
-    (hxw : 2 * L ≤ width) (hyh : 2 * K ≤ height) (s : TorusVertex width height) :
-    horizontalStaircaseRightWindow s L K ⊆ horizontalStaircasePatch s L K := by
-  rw [horizontalStaircasePatch_eq_endPair_union_corner hL hK hxw hyh s,
-    horizontalStaircaseEndPair]
-  exact Finset.subset_union_right.trans Finset.subset_union_left
-
-/-- **The patch chaining (Step 2).** If the two end windows carry deformed inserts whose
-assembled states agree, then the patch-extended inserts of the two end windows have equal
-assembled states on the patch.  Each end window's assembled state is the patch state of
-its corner-extended insert (`deformedRegionState_extend` with the larger region the
-patch); the agreement of the window states transfers to the patch states.  This is the
-note's Step 2 chaining, here delivered as the agreement of the two end-window
-contributions on the patch (the intermediate windows drop out of the comparison since all
-states are equal).
-
-Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
-`Papers/1804.04964/paper_normal.tex` (chaining the windows across the patch);
-`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 2. -/
-theorem horizontalStaircase_patch_extend_eq
-    (hpos : ∀ e : Edge (torusGraph width height), 0 < B.bondDim e)
-    (hL : 0 < L) (hK : 0 < K) (hxw : 2 * L ≤ width) (hyh : 2 * K ≤ height)
-    (s : TorusVertex width height)
-    (C₀ : RegionInsert (G := torusGraph width height) (d := d) B
-      (horizontalStaircaseRightWindow s L K))
-    (Cend : RegionInsert (G := torusGraph width height) (d := d) B
-      (horizontalStaircaseLeftWindow s L K))
-    (hstate : deformedRegionStateAssembled (G := torusGraph width height) B
-        (horizontalStaircaseRightWindow s L K) C₀ =
-      deformedRegionStateAssembled (G := torusGraph width height) B
-        (horizontalStaircaseLeftWindow s L K) Cend) :
-    deformedRegionStateAssembled (G := torusGraph width height) B
-        (horizontalStaircasePatch s L K)
-        (extendInsert (G := torusGraph width height)
-          (horizontalStaircaseRightWindow_subset_patch hL hK hxw hyh s) C₀) =
-      deformedRegionStateAssembled (G := torusGraph width height) B
-        (horizontalStaircasePatch s L K)
-        (extendInsert (G := torusGraph width height)
-          (horizontalStaircaseLeftWindow_subset_patch hL hK hxw hyh s) Cend) := by
-  funext cfg
-  rw [← deformedRegionState_extend
-      (horizontalStaircaseRightWindow_subset_patch hL hK hxw hyh s) hpos C₀,
-    ← deformedRegionState_extend
-      (horizontalStaircaseLeftWindow_subset_patch hL hK hxw hyh s) hpos Cend,
-    hstate]
-
-omit [Fact (1 < width)] [Fact (1 < height)] in
-/-- The left/last end window is a subset of the staircase end pair. -/
-theorem horizontalStaircaseLeftWindow_subset_endPair (s : TorusVertex width height) :
-    horizontalStaircaseLeftWindow s L K ⊆ horizontalStaircaseEndPair s L K :=
-  Finset.subset_union_left
-
-omit [Fact (1 < width)] [Fact (1 < height)] in
-/-- The right/first end window is a subset of the staircase end pair. -/
-theorem horizontalStaircaseRightWindow_subset_endPair (s : TorusVertex width height) :
-    horizontalStaircaseRightWindow s L K ⊆ horizontalStaircaseEndPair s L K :=
-  Finset.subset_union_right
-
-/-! ### Step 3 is the open-boundary shared-corner cancellation
-
-The faithful Step 3 stripping is *not* run on the closed-torus patch equality
-`horizontalStaircase_patch_extend_eq` above.  Enlarging the compared region from the end
-pair `S` to any superset `P'` (the patch, or the patch with the corner completed) leaves the
-assembled state unchanged: by `deformedRegionStateAssembled_extendInsert_eq` the assembled
-state on \(P'\) with the extension of \(C\) from \(S\) to \(P'\) is the assembled
-state on \(S\) with \(C\), since
-\(V\setminus S = (P'\setminus S)\sqcup(V\setminus P')\) and the closed state has
-already contracted the \(V\setminus P'\) boundary.  Inverting the closed state on
-\(P'\) therefore reduces to inverting \(V\setminus S\)
-(`deformedRegionStateAssembled_extendInsert_eq_of_subComplementInjective`), which
-is *not* blocked-tensor injective at the corollary's minimal size
-\(2L+1\le W\), \(2K+1\le H\): at the row \(y+K-1\)
-the two end windows together occupy all columns \([x-L+1,x+L]\), leaving a
-complement band of width \(W-2L\), which is \(1\) at the minimal
-width, so no injective \(L\times K\) window translate fits through that row.
-Injectivity of the added completed corner \(P'\setminus S\) plays no role in this
-collapse.
-
-The faithful Step 3 is therefore the open-boundary shared-corner cancellation
-`staircasePair_insert_eq_open` of `TNLean/PEPS/TorusWindowChain6.lean`: it re-derives the
-patch chaining at the open-boundary (tensor-on-region) level and cancels only the *shared*
-injective completed corner `horizontalStaircaseCompletedCorner` (an `L × K` window, injective
-by hypothesis) common to both sides, never asserting injectivity of \(V\setminus S\).  See
-`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 3. -/
-
-end Torus
 
 end PEPS
 end TNLean

@@ -95,7 +95,7 @@ theorem _root_.ManyBody.IsSafe.of_subset_dilate {Λ : Finset (ℤ × ℤ)} {A : 
     (hbudget : D₀ * Q'.size + j ≤ D₀ * Q.size) : IsSafe Λ A D₀ Q' := by
   intro e he z hz p hp
   by_contra! hnear
-  have hzparent : z.1 ∈ (Q.dilate (D₀ * Q.size)).toFinset :=
+  have hzparent : z.val ∈ (Q.dilate (D₀ * Q.size)).toFinset :=
     Q.toFinset_dilate_mono (d := j + D₀ * Q'.size) (by omega)
       (IntRect.mem_dilate_of_supDist_le (hsub hp) hnear)
   rw [IntRect.toFinset_dilate] at hzparent
@@ -155,7 +155,7 @@ theorem _root_.ManyBody.IntRect.regionEntropy_shell_le_of_safe_box
     (hbox : ∀ Q' : IntRect, IsSafe Λ A D₀ Q' →
       ManyBody.regionEntropy Ω (rectRegion A Q') ≤ C * (Q'.size : ℝ) ^ (1 + e)) :
     ManyBody.regionEntropy Ω
-      (A.filter fun x ↦ x.1 ∈ (Q.dilate j).toFinset \ Q.toFinset) ≤
+      (A.filter fun x ↦ x.val ∈ (Q.dilate j).toFinset \ Q.toFinset) ≤
       C * (24 + 64 / ((2 : ℝ) ^ e - 1)) * (Q.size : ℝ) * (L : ℝ) ^ e := by
   have hsafeCells : ∀ c ∈ ManyBody.cappedDyadicPartition
       ((Q.dilate j).toFinset \ Q.toFinset) K,
@@ -199,7 +199,7 @@ theorem exists_regionEntropy_weak_rectangle_shell_le_rpow
             ∀ j L : ℕ, j ≤ L → L ≤ Q.size →
               D₀ * L + L ≤ D₀ * Q.size →
               ManyBody.regionEntropy Ω
-                (A.filter fun x ↦ x.1 ∈ (Q.dilate j).toFinset \ Q.toFinset) ≤
+                (A.filter fun x ↦ x.val ∈ (Q.dilate j).toFinset \ Q.toFinset) ≤
                 C * (24 + 64 / ((2 : ℝ) ^ e₀ - 1)) *
                   (Q.size : ℝ) * (L : ℝ) ^ e₀ := by
   obtain ⟨C, e₀, hC, he₀, he₀₁, hrect⟩ :=
@@ -256,9 +256,9 @@ theorem _root_.ManyBody.IntRect.partial_row_entropy_le
     (Y : Finset (ℤ × ℤ))
     (hY : Y ⊆ (Q.dilate j).toFinset \ (Q.dilate (j - 1)).toFinset) :
     |ManyBody.regionEntropy Ω
-        (A.filter fun x ↦ x.1 ∈ ((Q.dilate (j - 1)).toFinset \ Q.toFinset) ∪ Y) -
+        (A.filter fun x ↦ x.val ∈ ((Q.dilate (j - 1)).toFinset \ Q.toFinset) ∪ Y) -
       ManyBody.regionEntropy Ω
-        (A.filter fun x ↦ x.1 ∈ (Q.dilate (j - 1)).toFinset \ Q.toFinset)| ≤
+        (A.filter fun x ↦ x.val ∈ (Q.dilate (j - 1)).toFinset \ Q.toFinset)| ≤
       12 * (Q.size : ℝ) * Real.log q := by
   have hlayer := card_dilate_sdiff_le Q (d := j) (k := 1) hj
   have hcardLayer :

@@ -93,7 +93,7 @@ variable {k q : ℕ} [NeZero q] {a A₀ D L₀' : ℝ} {m₀ : ℕ} {L : ℕ}
 
 /-- The party of a local label is used by the repainting. -/
 theorem IsLocalLabel.eventUses {R : RepaintedSquare k} {done : Set (ℤ × ℤ)} {l : GuideLabel}
-    (hl : IsLocalLabel R done l) : labelParty R l ∈ {p | EventUses (.inl R.1) p} :=
+    (hl : IsLocalLabel R done l) : labelParty R l ∈ {p | EventUses (.inl R.val) p} :=
   coe_blockParties_subset_eventUses R done (own_mem_blockParties hl)
 
 /-- **The central birth as a chain of changes, conditional on Proposition 3.4.** At the
@@ -107,25 +107,25 @@ theorem isStepChain_centralBirth (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
     (hΩ : G L Ω) (hΩ₁ : ‖Ω‖ = 1) (hm₀ : 4 ≤ m₀) (hA₀ : 1 ≤ A₀)
     (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hL : 2 ≤ L) (hk2 : 2 ^ k < 2 * L)
     (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ))
+    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ))
     (done : Set (ℤ × ℤ))
     (hr : ∀ _ : ℝ × ℝ, 0 < ε₀ * (D * Real.log L) ∧ ε₀ * (D * Real.log L) ≤ B₀ * Real.log L)
     {b K : ℕ} (hb : 1 ≤ b) (hK : 1 ≤ K)
-    (hpt : IsPointTreatable P rank R hr done {p | EventUses (.inl R.1) p} (2 * b) K (2 * b)
+    (hpt : IsPointTreatable P rank R hr done {p | EventUses (.inl R.val) p} (2 * b) K (2 * b)
       ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹)) :
-    IsStepChain (fun F F' => HasFrameChange Ω F F' {p | EventUses (.inl R.1) p} (2 * b) K (2 * b)
+    IsStepChain (fun F F' => HasFrameChange Ω F F' {p | EventUses (.inl R.val) p} (2 * b) K (2 * b)
         ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹)) 9
       (treatedFrame (q := q) P rank R hr ∅ (repaintBaseline R done).oldLabel
         (repaintBaseline R done).guide)
       (treatedFrame P rank R hr ∅ (repaintBaseline R done).oldLabel
         (repaintBaseline R done).centralGuide) := by
   have hb := centralBirth_hasFrameChange hD hLL hΩ hΩ₁ hm₀ hA₀ hc hL hk2 P rank R hlarge done
-    (S := {p | EventUses (.inl R.1) p}) (IsLocalLabel.eventUses (isHomogenizing_oldLabel R done))
+    (S := {p | EventUses (.inl R.val) p}) (IsLocalLabel.eventUses (isHomogenizing_oldLabel R done))
     (IsLocalLabel.eventUses (isHomogenizing_finalLabel R done)) (r := 2 * b) (rs := 2 * b) hK
     (by omega)
   rw [← toFinset_cornerList] at hb
   exact isStepChain_sheetOperation P rank R hpt (Or.inl rfl) (Or.inr (Or.inl rfl))
-    (isHomogenizing_oldLabel R done) (cornerList R.1.index)
+    (isHomogenizing_oldLabel R done) (cornerList R.val.index)
     (fun Q hQ => isBlockCornerOf_of_mem_cornerList hQ)
     (hb.mono_error (zpow_neg_thirty_le (by omega) b))
 
@@ -141,29 +141,29 @@ theorem isStepChain_bandOperation (hD : IsAngularScale q G a A₀ m₀ 60 D L₀
     (hΩ : G L Ω) (hΩ₁ : ‖Ω‖ = 1) (hm₀ : 2 ≤ m₀) (hA₀ : 1 ≤ A₀)
     (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hL : 2 ≤ L) (hk2 : 2 ^ k < 2 * L)
     (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ))
+    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ))
     (done : Set (ℤ × ℤ)) {op : BandOperation GuideLabel} {Q : GuideLabel}
     (hop : op.InsertsOne Q) (hlab : IsLocalLabel R done op.label) (hQ : IsLocalLabel R done Q)
     (e : SquareEdge) {g₀ : ℝ × ℝ → GuideLabel}
     (hgb : (repaintBaseline R done).IsUnmodifiedGuide
-      (bandUpdate ((2 : ℝ) ^ (R.1.1 : ℕ)) e op.before g₀))
+      (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.before g₀))
     (hga : (repaintBaseline R done).IsUnmodifiedGuide
-      (bandUpdate ((2 : ℝ) ^ (R.1.1 : ℕ)) e op.after g₀))
+      (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.after g₀))
     (hr : ∀ _ : ℝ × ℝ, 0 < ε₀ * (D * Real.log L) ∧ ε₀ * (D * Real.log L) ≤ B₀ * Real.log L)
     {b K : ℕ} (hb : 1 ≤ b) (hK : 1 ≤ K)
-    (hpt : IsPointTreatable P rank R hr done {p | EventUses (.inl R.1) p} (2 * b) K (2 * b)
+    (hpt : IsPointTreatable P rank R hr done {p | EventUses (.inl R.val) p} (2 * b) K (2 * b)
       ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹)) :
-    IsStepChain (fun F F' => HasFrameChange Ω F F' {p | EventUses (.inl R.1) p} (2 * b) K (2 * b)
+    IsStepChain (fun F F' => HasFrameChange Ω F F' {p | EventUses (.inl R.val) p} (2 * b) K (2 * b)
         ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹)) 5
       (treatedFrame (q := q) P rank R hr ∅ op.label
-        (bandUpdate ((2 : ℝ) ^ (R.1.1 : ℕ)) e op.before g₀))
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.before g₀))
       (treatedFrame P rank R hr ∅ op.label
-        (bandUpdate ((2 : ℝ) ^ (R.1.1 : ℕ)) e op.after g₀)) := by
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.after g₀)) := by
   have hbulk : HasFrameChange Ω
-      (treatedFrame (q := q) P rank R hr (e.endpointBlocks R.1.index) op.label
-        (bandUpdate ((2 : ℝ) ^ (R.1.1 : ℕ)) e op.before g₀))
-      (treatedFrame P rank R hr (e.endpointBlocks R.1.index) op.label
-        (bandUpdate ((2 : ℝ) ^ (R.1.1 : ℕ)) e op.after g₀)) {p | EventUses (.inl R.1) p}
+      (treatedFrame (q := q) P rank R hr (e.endpointBlocks R.val.index) op.label
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.before g₀))
+      (treatedFrame P rank R hr (e.endpointBlocks R.val.index) op.label
+        (bandUpdate ((2 : ℝ) ^ (R.val.1 : ℕ)) e op.after g₀)) {p | EventUses (.inl R.val) p}
       (2 * b) K (2 * b) ((L : ℝ) ^ (-30 : ℤ)) := by
     rcases hop.surrounding_eq with hs | hs
     · exact bandBirth_hasFrameChange hD hLL hΩ hΩ₁ hm₀ hA₀ hc hL hk2 P rank R hlarge done hop hs e
@@ -171,7 +171,7 @@ theorem isStepChain_bandOperation (hD : IsAngularScale q G a A₀ m₀ 60 D L₀
     · exact bandDeath_hasFrameChange hD hLL hΩ hΩ₁ hm₀ hA₀ hc hL hk2 P rank R hlarge done hop hs e
         hgb hga hlab.eventUses hQ.eventUses (by omega) hK (by omega)
   rw [← e.toFinset_endpointList] at hbulk
-  have h := isStepChain_sheetOperation P rank R hpt hgb hga hlab (e.endpointList R.1.index)
+  have h := isStepChain_sheetOperation P rank R hpt hgb hga hlab (e.endpointList R.val.index)
     (fun Q hQ => e.isBlockCornerOf_of_mem_endpointList hQ)
     (hbulk.mono_error (zpow_neg_thirty_le (by omega) b))
   exact h.cast_length (by cases e <;> rfl)
@@ -206,13 +206,13 @@ theorem isStepChain_auxBirths (hD : IsAngularScale q G a A₀ m₀ 60 D L₀') (
     (hΩ : G L Ω) (hΩ₁ : ‖Ω‖ = 1) (hm₀ : 2 ≤ m₀) (hA₀ : 1 ≤ A₀)
     (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hL : 2 ≤ L) (hk2 : 2 ^ k < 2 * L)
     (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ))
+    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ))
     (done : Set (ℤ × ℤ)) (e : SquareEdge)
     (hr : ∀ _ : ℝ × ℝ, 0 < ε₀ * (D * Real.log L) ∧ ε₀ * (D * Real.log L) ≤ B₀ * Real.log L)
     {b K : ℕ} (hb : 1 ≤ b) (hK : 1 ≤ K)
-    (hpt : IsPointTreatable P rank R hr done {p | EventUses (.inl R.1) p} (2 * b) K (2 * b)
+    (hpt : IsPointTreatable P rank R hr done {p | EventUses (.inl R.val) p} (2 * b) K (2 * b)
       ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹)) (L₀ : GuideLabel) :
-    IsStepChain (fun F F' => HasFrameChange Ω F F' {p | EventUses (.inl R.1) p} (2 * b) K (2 * b)
+    IsStepChain (fun F F' => HasFrameChange Ω F F' {p | EventUses (.inl R.val) p} (2 * b) K (2 * b)
         ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹)) 15
       (treatedFrame (q := q) P rank R hr ∅ L₀ ((repaintBaseline R done).auxGuide e
         (bandWord ((repaintBaseline R done).nbrLabel e) [])))
@@ -255,13 +255,13 @@ theorem isStepChain_mainSteps (hD : IsAngularScale q G a A₀ m₀ 60 D L₀') (
     (hΩ : G L Ω) (hΩ₁ : ‖Ω‖ = 1) (hm₀ : 2 ≤ m₀) (hA₀ : 1 ≤ A₀)
     (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hL : 2 ≤ L) (hk2 : 2 ^ k < 2 * L)
     (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ))
+    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ))
     (done : Set (ℤ × ℤ)) (E : List SquareEdge) (e : SquareEdge)
     (hr : ∀ _ : ℝ × ℝ, 0 < ε₀ * (D * Real.log L) ∧ ε₀ * (D * Real.log L) ≤ B₀ * Real.log L)
     {b K : ℕ} (hb : 1 ≤ b) (hK : 1 ≤ K)
-    (hpt : IsPointTreatable P rank R hr done {p | EventUses (.inl R.1) p} (2 * b) K (2 * b)
+    (hpt : IsPointTreatable P rank R hr done {p | EventUses (.inl R.val) p} (2 * b) K (2 * b)
       ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹)) (L₀ : GuideLabel) :
-    IsStepChain (fun F F' => HasFrameChange Ω F F' {p | EventUses (.inl R.1) p} (2 * b) K (2 * b)
+    IsStepChain (fun F F' => HasFrameChange Ω F F' {p | EventUses (.inl R.val) p} (2 * b) K (2 * b)
         ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹)) 20
       (treatedFrame (q := q) P rank R hr ∅ L₀ ((repaintBaseline R done).mainGuide E e
         (mainWordOne (repaintBaseline R done).oldLabel (repaintBaseline R done).finalLabel
@@ -327,18 +327,18 @@ theorem isStepChain_lensExchange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
     (hΩ : G L Ω) (hΩ₁ : ‖Ω‖ = 1) (hm₀ : 2 ≤ m₀) (hA₀ : 1 ≤ A₀)
     (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hL : 2 ≤ L) (hk2 : 2 ^ k < 2 * L)
     (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ))
+    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ))
     (done : Set (ℤ × ℤ)) (E : List SquareEdge) (e : SquareEdge)
     (hr : ∀ _ : ℝ × ℝ, 0 < ε₀ * (D * Real.log L) ∧ ε₀ * (D * Real.log L) ≤ B₀ * Real.log L)
     {b K : ℕ} (hb : 2 ≤ b)
-    (hpt : IsPointTreatable P rank R hr done {p | EventUses (.inl R.1) p} (2 * b) K (2 * b)
+    (hpt : IsPointTreatable P rank R hr done {p | EventUses (.inl R.val) p} (2 * b) K (2 * b)
       ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹))
     {l : List X} (hl : l.Nodup) {x : X} (hx : x ∈ l) (A : X → Frame (cellCenterPos L) q
       (ProtocolParty k)) :
     let Bl := repaintBaseline R done
     IsStepChain (fun Fs Fs' => HasSourceBoundedChange Ω Fs Fs'
       (EuclideanSpace.single (fun _ ↦ ()) 1)
-        {p | EventUses (.inl R.1) p} (2 * b) K (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) ∧
+        {p | EventUses (.inl R.val) p} (2 * b) K (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) ∧
           Fs' ≠ []) 9
       (treatedFrame (q := q) P rank R hr ∅ (Bl.nbrLabel e)
           (Bl.mainGuide E e (edgeStartWord Bl.oldLabel Bl.finalLabel (Bl.nbrLabel e))) ::
@@ -353,8 +353,8 @@ theorem isStepChain_lensExchange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
   classical
   set Ce := Bl.nbrLabel e
   have hC : IsLocalLabel R done Ce := isHomogenizing_nbrLabel R done e
-  set ms := e.endpointList R.1.index
-  have hms : ∀ Q ∈ ms, IsBlockCornerOf R.1.index Q :=
+  set ms := e.endpointList R.val.index
+  have hms : ∀ Q ∈ ms, IsBlockCornerOf R.val.index Q :=
     fun Q hQ => e.isBlockCornerOf_of_mem_endpointList hQ
   have hdiff : ∀ (M : Finset (ℤ × ℤ)) Q₀ Q, Q ≠ Q₀ → (Q ∈ M ↔ Q ∈ insert Q₀ M) :=
     fun M Q₀ Q hQ => by simp [hQ]
@@ -372,25 +372,25 @@ theorem isStepChain_lensExchange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
   set T : (ℝ × ℝ → GuideLabel) → Finset (ℤ × ℤ) → Frame (cellCenterPos L) q (ProtocolParty k) :=
     fun g M => treatedFrame (q := q) P rank R hr M Ce g
   have htreat : ∀ {g}, Bl.IsUnmodifiedGuide g →
-      IsStepChain (fun F F' => HasFrameChange Ω F F' {p | EventUses (.inl R.1) p} (2 * b) K
+      IsStepChain (fun F F' => HasFrameChange Ω F F' {p | EventUses (.inl R.val) p} (2 * b) K
         (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹)) ms.length (T g ∅) (T g ms.toFinset) :=
     fun hg => IsStepChain.treat (T _) ms fun M Q hQ => hpt hg Q (hms Q hQ) (hdiff M Q) Ce hC
   have huntreat : ∀ {g}, Bl.IsUnmodifiedGuide g →
-      IsStepChain (fun F F' => HasFrameChange Ω F F' {p | EventUses (.inl R.1) p} (2 * b) K
+      IsStepChain (fun F F' => HasFrameChange Ω F F' {p | EventUses (.inl R.val) p} (2 * b) K
         (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹)) ms.length (T g ms.toFinset) (T g ∅) :=
     fun hg => IsStepChain.untreat (T _) ms fun M Q hQ =>
       hpt hg Q (hms Q hQ) (fun Q' hQ' => (hdiff M Q Q' hQ').symm) Ce hC
   have hlen : ms.length = 2 := by cases e <;> rfl
   -- the lens exchange on the treated sheets
   have hpair := (edgeExchange_hasPairChange hD hLL hΩ hΩ₁ hm₀ hA₀ hc hL hk2 P rank R hlarge done E e
-    (S := {p | EventUses (.inl R.1) p}) (r := 2 * b) (K := K) (rs := 2 * b)).mono_error
+    (S := {p | EventUses (.inl R.val) p}) (r := 2 * b) (K := K) (rs := 2 * b)).mono_error
     (four_mul_zpow_neg_thirty_le (by omega) hb)
   rw [← e.toFinset_endpointList] at hpair
   have h₃ : HasSourceBoundedChange Ω
       (T gm ms.toFinset :: l.map (Function.update A x (T ga ms.toFinset)))
       (T gm' ms.toFinset :: l.map (Function.update A x (T ga' ms.toFinset)))
         (EuclideanSpace.single (fun _ ↦ ()) 1)
-      {p | EventUses (.inl R.1) p} (2 * b) K (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) := by
+      {p | EventUses (.inl R.val) p} (2 * b) K (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) := by
     have := hasSourceBoundedChange_of_hasPairChange hl hx
       (A := Function.update A x (T ga ms.toFinset)) (Function.update_self x _ A) hΩ1 hpair
     rwa [Function.update_idem] at this
@@ -400,7 +400,7 @@ theorem isStepChain_lensExchange (hD : IsAngularScale q G a A₀ m₀ 60 D L₀'
     (huntreat hum')
   have c₅ := isStepChain_aux (T gm' ∅) hl hx A hΩ1 (huntreat hua')
   have c₃ := IsStepChain.single (Rel := fun Fs Fs' => HasSourceBoundedChange Ω Fs Fs'
-    (EuclideanSpace.single (fun _ ↦ ()) 1) {p | EventUses (.inl R.1) p} (2 * b) K (2 * b)
+    (EuclideanSpace.single (fun _ ↦ ()) 1) {p | EventUses (.inl R.val) p} (2 * b) K (2 * b)
       ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) ∧ Fs' ≠ []) ⟨h₃, List.cons_ne_nil _ _⟩
   exact ((((c₁.trans c₂).trans c₃).trans c₄).trans c₅).cast_length (by rw [hlen])
 
@@ -418,11 +418,11 @@ theorem isStepChain_edgeConstruction (hD : IsAngularScale q G a A₀ m₀ 60 D L
     (hLL : L₀' ≤ L) (hΩ : G L Ω) (hΩ₁ : ‖Ω‖ = 1) (hm₀ : 2 ≤ m₀)
     (hA₀ : 1 ≤ A₀) (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hL : 2 ≤ L) (hk2 : 2 ^ k < 2 * L)
     (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ))
+    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ))
     (done : Set (ℤ × ℤ)) {E : List SquareEdge} {e : SquareEdge} (he : e ∉ E)
     (hr : ∀ _ : ℝ × ℝ, 0 < ε₀ * (D * Real.log L) ∧ ε₀ * (D * Real.log L) ≤ B₀ * Real.log L)
     {b K : ℕ} (hb : 2 ≤ b) (hK : 1 ≤ K)
-    (hpt : IsPointTreatable P rank R hr done {p | EventUses (.inl R.1) p} (2 * b) K (2 * b)
+    (hpt : IsPointTreatable P rank R hr done {p | EventUses (.inl R.val) p} (2 * b) K (2 * b)
       ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹))
     {l : List X} (hl : l.Nodup) {x : X} (hx : x ∈ l)
     {A : X → Frame (cellCenterPos L) q (ProtocolParty k)}
@@ -431,7 +431,7 @@ theorem isStepChain_edgeConstruction (hD : IsAngularScale q G a A₀ m₀ 60 D L
     let Bl := repaintBaseline R done
     IsStepChain (fun Fs Fs' => HasSourceBoundedChange Ω Fs Fs'
       (EuclideanSpace.single (fun _ ↦ ()) 1)
-        {p | EventUses (.inl R.1) p} (2 * b) K (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) ∧
+        {p | EventUses (.inl R.val) p} (2 * b) K (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) ∧
           Fs' ≠ []) 45
       (treatedFrame (q := q) P rank R hr ∅ L₁ (Bl.completedGuide E) :: l.map A)
       (treatedFrame P rank R hr ∅ L₂ (Bl.completedGuide (e :: E)) ::
@@ -446,7 +446,7 @@ theorem isStepChain_edgeConstruction (hD : IsAngularScale q G a A₀ m₀ 60 D L
   have hstart := treatedFrame_edgeStart (q := q) P rank R hc hL hlarge done he Ce Ce
   have c₀ : IsStepChain (fun Fs Fs' => HasSourceBoundedChange Ω Fs Fs'
     (EuclideanSpace.single (fun _ ↦ ()) 1)
-      {p | EventUses (.inl R.1) p} (2 * b) K (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) ∧
+      {p | EventUses (.inl R.val) p} (2 * b) K (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) ∧
         Fs' ≠ []) 1
       (treatedFrame (q := q) P rank R hr ∅ L₁ (Bl.completedGuide E) :: l.map A)
       (treatedFrame (q := q) P rank R hr ∅ Ce (Bl.completedGuide E) ::
@@ -513,11 +513,11 @@ theorem isStepChain_largeRepainting (hD : IsAngularScale q G a A₀ m₀ 60 D L�
     (hLL : L₀' ≤ L) (hΩ : G L Ω) (hΩ₁ : ‖Ω‖ = 1) (hm₀ : 4 ≤ m₀)
     (hA₀ : 1 ≤ A₀) (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hL : 2 ≤ L) (hk2 : 2 ^ k < 2 * L)
     (P : AdaptivePatchSupply (cellCenterPos L) Ω B₀ C c 60 L) (rank : GuideLabel → ℕ)
-    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.1.1 : ℕ))
+    (R : RepaintedSquare k) (hlarge : K₀ * (D * Real.log L) < (2 : ℝ) ^ (R.val.1 : ℕ))
     (done : Set (ℤ × ℤ))
     (hr : ∀ _ : ℝ × ℝ, 0 < ε₀ * (D * Real.log L) ∧ ε₀ * (D * Real.log L) ≤ B₀ * Real.log L)
     {b K : ℕ} (hb : 2 ≤ b) (hK : 1 ≤ K)
-    (hpt : IsPointTreatable P rank R hr done {p | EventUses (.inl R.1) p} (2 * b) K (2 * b)
+    (hpt : IsPointTreatable P rank R hr done {p | EventUses (.inl R.val) p} (2 * b) K (2 * b)
       ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹))
     {l : List X} (hl : l.Nodup) (xs : SquareEdge → X) (hxs : ∀ e, xs e ∈ l)
     (hinj : Function.Injective xs) {A : X → Frame (cellCenterPos L) q (ProtocolParty k)}
@@ -525,7 +525,7 @@ theorem isStepChain_largeRepainting (hD : IsAngularScale q G a A₀ m₀ 60 D L�
     (L₁ L₂ : GuideLabel) :
     IsStepChain (fun Fs Fs' => HasSourceBoundedChange Ω Fs Fs'
       (EuclideanSpace.single (fun _ ↦ ()) 1)
-        {p | EventUses (.inl R.1) p} (2 * b) K (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) ∧
+        {p | EventUses (.inl R.val) p} (2 * b) K (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) ∧
           Fs' ≠ []) 189
       (treatedFrame (q := q) P rank R hr ∅ L₁ (repaintBaseline R done).guide :: l.map A)
       (treatedFrame P rank R hr ∅ L₂ ((repaintBaseline R done).completedGuide

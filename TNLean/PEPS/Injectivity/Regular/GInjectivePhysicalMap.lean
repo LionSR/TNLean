@@ -101,7 +101,7 @@ theorem IsGInjective.comp_virtualEquiv {W' : Type*} [AddCommGroup W'] [Module �
     {ρ' : Representation ℂ G W'} (hT : IsGInjective ρ T) (E : W' ≃ₗ[ℂ] W)
     (hE : ∀ g x, E (ρ' g x) = ρ g (E x)) : IsGInjective ρ' (T ∘ₗ E.toLinearMap) := by
   refine ⟨fun g => LinearMap.ext fun x => ?_, fun x hx hzero => E.injective ?_⟩
-  · simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe, hE] using
+  · simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hE] using
       LinearMap.congr_fun (hT.invariant g) (E x)
   · rw [map_zero]
     exact hT.injOn_invariants (E x) (fun g => by rw [← hE, hx g]) hzero
@@ -131,7 +131,7 @@ theorem IsGInjective.comp_iff_injOn_range [Finite G] (hT : IsGInjective ρ T)
     have hzero : (F ∘ₗ T) x = 0 := by
       change F (T x) = 0
       rw [hTx, hFy]
-    have hxzero := hFT.injOn_invariants x x.2 hzero
+    have hxzero := hFT.injOn_invariants x x.property hzero
     rw [← hTx, hxzero, map_zero]
   · exact hT.comp_of_injOn_range F
 
@@ -150,7 +150,7 @@ theorem IsGInjective.comp_iff_injective_rangeSubtype [Finite G] (hT : IsGInjecti
   constructor
   · intro hF x y hxy
     apply Subtype.ext
-    exact hF x.2 y.2 hxy
+    exact hF x.property y.property hxy
   · intro hF x hx y hy hxy
     exact congrArg Subtype.val (hF (a₁ := ⟨x, hx⟩) (a₂ := ⟨y, hy⟩) hxy)
 
@@ -326,7 +326,7 @@ theorem isGInjective_regularPhysicalMapSite_family
   intro v
   apply (ha v).regularPhysicalMapSite
   change Function.Injective (Matrix.toLin' (LinearMap.toMatrix' (F v).toLinearMap))
-  rw [Matrix.toLin'_toMatrix']
+  rw [Matrix.toLin'_apply', LinearMap.mulVecLin_toMatrix']
   exact (F v).injective
 
 omit [DecidableEq G] in
@@ -378,7 +378,7 @@ theorem IsGInjective.exists_physicalEquiv_of_finrank_eq {S : W →ₗ[ℂ] Q}
   obtain ⟨L, hL⟩ := hT.exists_physicalEquiv (hS.comp_equiv E.symm)
   refine ⟨L.trans E, LinearMap.ext fun x => ?_⟩
   have h := congrArg E (LinearMap.congr_fun hL x)
-  simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply] using h
 
 end TNLean.PEPS
@@ -451,7 +451,7 @@ theorem IsGInjective.exists_normalized_isGIsometric_physicalEquiv (hT : IsGInjec
   let S : (ι → ℂ) →ₗ[ℂ] (κ → ℂ) :=
     Eκ.toLinearMap ∘ₗ R.subtype ∘ₗ J.toLinearMap ∘ₗ eI.toLinearMap ∘ₗ p
   have hp (x : ρ.invariants) : p x = x :=
-    Subtype.ext (ρ.averageMap_id x x.2)
+    Subtype.ext (ρ.averageMap_id x x.property)
   have hS (x : ρ.invariants) : S x = Eκ (J (eI x)) := by
     change Eκ (J (eI (p x))) = _
     rw [hp]

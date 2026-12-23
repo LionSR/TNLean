@@ -66,17 +66,6 @@ private lemma physicalObservableTransfer_finCongr (A : MPSTensor d D) {M₁ M₂
     ext u v; rfl
   rw [hrid]
 
-private theorem exists_subset_finiteChainRegion (Λ : Finset ℤ) :
-    ∃ (a : ℤ) (N : ℕ), Λ ⊆ finiteChainRegion a N := by
-  obtain ⟨u, hu⟩ := Finset.exists_le Λ
-  obtain ⟨a, ha⟩ := Finset.exists_ge Λ
-  refine ⟨a, (u + 1 - a).toNat, ?_⟩
-  intro x hx
-  have hxupper := hu x hx
-  have hxlower := ha x hx
-  simp only [finiteChainRegion, Finset.mem_Ico]
-  omega
-
 /-- Two continuous linear functionals on `QuasiLocalAlgebra (Fin d)` coincide
 whenever they agree on all consecutive intervals aligned to a positive block
 length $L$. -/

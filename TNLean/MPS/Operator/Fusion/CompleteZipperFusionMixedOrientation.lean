@@ -39,10 +39,8 @@ The remaining inverse coefficient has the analysis orientation of GLM23's
 F symbol. The present theorem is stated for the constructed matrices of an
 arbitrary complete zipper fusion family; no coherence equation is assumed.
 
-**Local fix (multiplicity indices):** The inverse entry has the left-tree
-pair `(mu, nu)` as its row and the right-tree pair `(sigma, lambda)` as its
-column. This is the corrected placement in GLM23's coupled pentagon; see
-`docs/paper-gaps/glm23_multiplicity_l_indices.tex`.
+The inverse entry has the left-tree pair `(mu, nu)` as its row and the
+right-tree pair `(sigma, lambda)` as its column.
 
 ### References
 

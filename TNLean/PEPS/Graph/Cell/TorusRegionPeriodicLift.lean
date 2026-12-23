@@ -81,7 +81,7 @@ domains, §6.3, lines 1935–1990; auxiliary separation statement. -/
 theorem continuousLift_torusRegionRealization_periodTranslate_disjoint
     [NeZero width] [NeZero height] (R : Finset (TorusVertex width height))
     (F : C(torusRegionRealization R, ℝ × ℝ))
-    (hF : ∀ p, torusRealProjection width height (F p) = p.1)
+    (hF : ∀ p, torusRealProjection width height (F p) = p.val)
     (j : ℤ × ℤ) (hj : j ≠ 0) :
     Disjoint (Set.range F)
       ((fun p => p + torusPeriodVector width height j) '' Set.range F) := by
@@ -103,10 +103,10 @@ block setting of SCP10, block domains, §6.3, lines 1935–1990; the source stat
 theorem torusRegionPlanarRealization_periodTranslate_disjoint
     [NeZero width] [NeZero height] (R : Finset (TorusVertex width height))
     (F : C(torusRegionRealization R, ℝ × ℝ))
-    (hF : ∀ p, torusRealProjection width height (F p) = p.1)
+    (hF : ∀ p, torusRealProjection width height (F p) = p.val)
     (L : {v // v ∈ R} → ℤ × ℤ)
     (hL : ∀ v, (((L v).1 : ℝ), ((L v).2 : ℝ)) =
-      F ⟨torusVertexPoint v.1, torusVertexPoint_mem_torusRegionRealization R v.1 v.2⟩)
+      F ⟨torusVertexPoint v.val, torusVertexPoint_mem_torusRegionRealization R v.val v.property⟩)
     (j : ℤ × ℤ) (hj : j ≠ 0) :
     Disjoint (torusRegionPlanarRealization R L)
       ((fun p => p + torusPeriodVector width height j) '' torusRegionPlanarRealization R L) := by
@@ -119,10 +119,10 @@ Source: SCP10, exterior block geometry, §6.3, lines 1935–1990. -/
 theorem preimage_torusRegionRealization_eq_iUnion_periodTranslate
     [NeZero width] [NeZero height] (R : Finset (TorusVertex width height))
     (F : C(torusRegionRealization R, ℝ × ℝ))
-    (hF : ∀ p, torusRealProjection width height (F p) = p.1)
+    (hF : ∀ p, torusRealProjection width height (F p) = p.val)
     (L : {v // v ∈ R} → ℤ × ℤ)
     (hL : ∀ v, (((L v).1 : ℝ), ((L v).2 : ℝ)) =
-      F ⟨torusVertexPoint v.1, torusVertexPoint_mem_torusRegionRealization R v.1 v.2⟩) :
+      F ⟨torusVertexPoint v.val, torusVertexPoint_mem_torusRegionRealization R v.val v.property⟩) :
     torusRealProjection width height ⁻¹' torusRegionRealization R =
       ⋃ j : ℤ × ℤ, (fun p => p + torusPeriodVector width height j) ''
         torusRegionPlanarRealization R L := by
@@ -142,7 +142,7 @@ theorem preimage_torusRegionRealization_eq_iUnion_periodTranslate
     change torusRealProjection width height (F v + torusPeriodVector width height j) ∈
       torusRegionRealization R
     rw [map_add, torusRealProjection_periodVector, add_zero, hF]
-    exact v.2
+    exact v.property
 
 /-- Two individual closed cells in distinct period copies of a genuine lifted
 region cannot meet, including along a side or at a corner. Source: SCP10,
@@ -150,10 +150,10 @@ exterior block geometry, §6.3, lines 1935–1990; auxiliary separation statemen
 theorem torusRegionPlanarRealization_cell_periodTranslate_disjoint
     [NeZero width] [NeZero height] (R : Finset (TorusVertex width height))
     (F : C(torusRegionRealization R, ℝ × ℝ))
-    (hF : ∀ p, torusRealProjection width height (F p) = p.1)
+    (hF : ∀ p, torusRealProjection width height (F p) = p.val)
     (L : {v // v ∈ R} → ℤ × ℤ)
     (hL : ∀ v, (((L v).1 : ℝ), ((L v).2 : ℝ)) =
-      F ⟨torusVertexPoint v.1, torusVertexPoint_mem_torusRegionRealization R v.1 v.2⟩)
+      F ⟨torusVertexPoint v.val, torusVertexPoint_mem_torusRegionRealization R v.val v.property⟩)
     (j : ℤ × ℤ) (hj : j ≠ 0) (v w : {v // v ∈ R}) :
     Disjoint
       ((fun d : ℝ × ℝ => (((L v).1 : ℝ), ((L v).2 : ℝ)) + d) ''

@@ -92,8 +92,8 @@ theorem _root_.ManyBody.Edge.map_cycleRotate_cycleSuccEdge (hn : 3 ≤ n) (v : F
   rw [cycleSuccEdge]
   apply ManyBody.Edge.ofAdj_eq_of_endpoints
   have hsource :
-      (((cycleSuccEdge hn v).1.1 = v ∧ (cycleSuccEdge hn v).1.2 = v + 1) ∨
-        ((cycleSuccEdge hn v).1.1 = v + 1 ∧ (cycleSuccEdge hn v).1.2 = v)) := by
+      (((cycleSuccEdge hn v).val.1 = v ∧ (cycleSuccEdge hn v).val.2 = v + 1) ∨
+        ((cycleSuccEdge hn v).val.1 = v + 1 ∧ (cycleSuccEdge hn v).val.2 = v)) := by
     rw [cycleSuccEdge]
     exact ManyBody.Edge.ofAdj_endpoints (cycleGraph_adj_succ hn v)
   have hmap := ManyBody.Edge.map_endpoints (cycleRotate hn) (cycleSuccEdge hn v)

@@ -13,8 +13,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.Defs
 
 This module constructs the tensor \(C\) from the refinement isometry
 \(W\) in arXiv:1708.00029, lines 735--743. The corrected forward
-implication is proved in `Theorem41ForwardBlockForm`; the refuted legacy
-canonicalization premises are not retained.
+implication is proved in `Theorem41ForwardBlockForm`.
 -/
 
 open MPTensor

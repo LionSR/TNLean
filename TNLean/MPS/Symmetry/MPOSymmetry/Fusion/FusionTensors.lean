@@ -218,7 +218,7 @@ the number of blocks. -/
 noncomputable def MultiBlockCompression.toNilpotentBiorthogonalReductions {ι : Type*}
     [DecidableEq ι] {D : ι → ℕ} {B : MPSTensor d DB} {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
     (P : MultiBlockCompression B S C) :
-    NilpotentBiorthogonalReductions (δ := fun s : {s // s ∈ S} => D s.1) B fun s => C s.1 where
+    NilpotentBiorthogonalReductions (δ := fun s : {s // s ∈ S} => D s.val) B fun s => C s.val where
   V := P.left
   W := P.right
   isReduction := P.isReduction

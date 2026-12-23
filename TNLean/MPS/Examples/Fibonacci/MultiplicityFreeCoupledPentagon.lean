@@ -26,10 +26,6 @@ coupled-pentagon `L`-symbols across both Fibonacci / Yang–Lee and `Rep(S₃)`:
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §§3 & 6.1 (lines 517–605, 1933–1993).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor

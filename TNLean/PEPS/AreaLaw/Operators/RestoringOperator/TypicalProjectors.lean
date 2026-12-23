@@ -163,7 +163,7 @@ theorem typicalProjection_failure_le_stretchedExp (hq : 1 ≤ q) (R : ℕ)
   refine hfail.trans (htail.trans (mul_le_mul_of_nonneg_left ?_ (by positivity)))
   rw [Real.exp_le_exp, neg_le_neg_iff]
   -- the tail parameter is at most `C (1 + C₀) n`
-  set B := ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.1) (fun _ ↦ q) Y
+  set B := ManyBody.cutLogBudget (fun X : AdmissibleSupport Λ R ↦ X.val) (fun _ ↦ q) Y
   have hB1 : 1 ≤ B := Entropy.one_le_cutLogBudget _ _
   have hBn : B ≤ tailParameterConstant q R * (1 + C₀) * n := by
     refine (cutLogBudget_le_edgeBoundary hq R Y).trans ?_

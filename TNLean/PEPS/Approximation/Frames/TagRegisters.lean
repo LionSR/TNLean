@@ -55,7 +55,7 @@ abbrev holeTag (h : Hole pos q Party) : Party → Type :=
 
 instance (h : Hole pos q Party) : Unique {p // p ∈ ({h.tagOwner} : Finset Party)} where
   default := ⟨h.tagOwner, Finset.mem_singleton_self _⟩
-  uniq p := Subtype.ext (Finset.mem_singleton.mp p.2)
+  uniq p := Subtype.ext (Finset.mem_singleton.mp p.property)
 
 /-- The configurations of the tag of one hole are its tags. -/
 def holeTagConfigEquiv (h : Hole pos q Party) : Config (holeTag h) ≃ h.patch.Tag :=

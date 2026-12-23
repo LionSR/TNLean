@@ -7,14 +7,14 @@ import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
 import TNLean.MPS.Transfer.Scaling
 
 /-!
-# Normalized SectorBNT supplier after blocking
+# Normalized bases of normal tensors after blocking
 
 The canonical form of arXiv:1606.00608 (eq:II_CF1,
 `Papers/1606.00608/MPDO-22-12-17-2.tex`, lines 237-246) writes a tensor as
 $A^i = \oplus_{k=1}^r \mu_k A_k^i$ with each $A_k$ a normal tensor, and line 246 fixes the
 weight normalization: since the states are not normalized, one can always choose
 $|\mu_k| \le 1$ with at least one weight of unit modulus, "something which we will assume from
-now on."  The prepared-block supplier `exists_prepared_BNT_blocks_afterBlocking_pos` produces
+now on."  The theorem `exists_prepared_BNT_blocks_afterBlocking_pos` produces
 nonzero weights without that normalization.  This file realizes the choice:
 dividing every weight by the largest modulus $m = \max_k |\mu_k|$ realizes the line-246
 choice, and the discarded factor reappears as the scalar $m^N$ multiplying the length-$N$
@@ -49,7 +49,7 @@ variable {α : Type*} [Fintype α]
 some trace in that subsequence is nonzero. -/
 private lemma exists_trace_pow_mul_ne_zero {D : ℕ}
     (M : Matrix (Fin D) (Fin D) ℂ) (hM : Matrix.trace M ≠ 0)
-    (p : ℕ) (_hp : 0 < p) :
+    (p : ℕ) :
     ∃ q : ℕ, 0 < q ∧ Matrix.trace (M ^ (p * q)) ≠ 0 := by
   classical
   by_contra h
@@ -62,20 +62,20 @@ private lemma exists_trace_pow_mul_ne_zero {D : ℕ}
   have hchar := Matrix.charpoly_eq_of_forall_trace_pow_eq
     (M ^ p) (0 : Matrix (Fin D) (Fin D) ℂ) htrace
   have hnilLin : IsNilpotent (Matrix.toLin' (M ^ p)) := by
-    rw [LinearMap.isNilpotent_iff_charpoly, Matrix.charpoly_toLin', hchar,
+    rw [LinearMap.isNilpotent_iff_charpoly, Matrix.toLin'_apply', Matrix.charpoly_mulVecLin, hchar,
       Matrix.charpoly_zero]
     simp
   have hnilPow : IsNilpotent (M ^ p) :=
-    (Matrix.isNilpotent_toLin'_iff (M ^ p)).mp hnilLin
+    (Matrix.isNilpotent_mulVecLin_iff (M ^ p)).mp hnilLin
   have hnilM : IsNilpotent M := IsNilpotent.of_pow hnilPow
   exact hM (Matrix.isNilpotent_trace_of_isNilpotent hnilM).eq_zero
 
 omit [Fintype α] in
 /-- A nonzero positive-length matrix product coefficient remains nonzero at some positive
 length after every physical blocking. -/
-private lemma exists_mpv_block_ne_zero [Finite α] {D : ℕ} (A : MPTensor α (Fin D))
+lemma exists_mpv_block_ne_zero [Finite α] {D : ℕ} (A : MPTensor α (Fin D))
     (hNZ : ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → α, mpv A σ ≠ 0)
-    (p : ℕ) (hp : 0 < p) :
+    (p : ℕ) :
     ∃ N : ℕ, 0 < N ∧ ∃ σ : Fin N → Fin p → α, mpv (Kraus.block A p) σ ≠ 0 := by
   have : Fintype α := Fintype.ofFinite α
   classical
@@ -84,7 +84,7 @@ private lemma exists_mpv_block_ne_zero [Finite α] {D : ℕ} (A : MPTensor α (F
   let M := Kraus.evalWord A w
   have hM : Matrix.trace M ≠ 0 := by
     simpa [mpv, coeff, M, w] using hσ₀
-  obtain ⟨q, hq, htrace⟩ := exists_trace_pow_mul_ne_zero M hM p hp
+  obtain ⟨q, hq, htrace⟩ := exists_trace_pow_mul_ne_zero M hM p
   have heval : ∀ r : ℕ, Kraus.evalWord A (List.replicate r w).flatten = M ^ r := by
     intro r
     induction r with
@@ -176,7 +176,7 @@ theorem norm_collapsedBntSectorDecomp_weight_of_tp_primitive_irr
     (hPrim (classes.repr j)) (hPrim (classes.enum j q))
     (hIrr (classes.repr j)) (hIrr (classes.enum j q)) (classes.enum_phase j q), one_mul]
 
-/-- **Normalized basis-of-normal-tensors supplier for a nonzero MPV family.**
+/-- **Normalized basis of normal tensors of a nonzero MPV family.**
 
 Source: arXiv:1606.00608, `Papers/1606.00608/MPDO-22-12-17-2.tex`, lines 237-246 for the
 canonical form eq:II_CF1 with the line-246 weight normalization, and lines 271-279 for the
@@ -219,7 +219,7 @@ theorem exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized
   have hr : 0 < r := by
     rcases Nat.eq_zero_or_pos r with hr0 | hpos
     · exfalso
-      obtain ⟨N, hN, σ, hσ⟩ := exists_mpv_block_ne_zero A hNZ p hp
+      obtain ⟨N, hN, σ, hσ⟩ := exists_mpv_block_ne_zero A hNZ p
       apply hσ
       rw [hSamePos N hN σ, mpv_toTensorFromBlocks_eq_sum]
       subst hr0

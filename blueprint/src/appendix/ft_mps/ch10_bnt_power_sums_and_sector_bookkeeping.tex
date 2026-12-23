@@ -83,23 +83,6 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
     zero for every $k$, establishing the power-sum equality.
 \end{proof}
 
-\begin{lemma}[Equal power sums imply equal multisets]\label{thm:power_sum_multiset}
-    \lean{Matrix.sum_pow_eq_implies_multiset_eq}
-    \leanok
-    Let $\alpha, \beta : \{0, \ldots, n-1\} \to \C$.
-    If $\sum_i \alpha_i^k = \sum_i \beta_i^k$ for all $k \ge 1$,
-    then the multisets $\{\alpha_i\}$ and $\{\beta_i\}$ are equal.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    For the diagonal matrices $\diag(\alpha)$ and $\diag(\beta)$, the
-    power-sum hypothesis gives $\tr(\diag(\alpha)^k) = \tr(\diag(\beta)^k)$.
-    By the corresponding theorem in the companion quantum-channel volume~\cite[``Newton--Girard trace recursion'']{QICLean2026Blueprint}, their characteristic
-    polynomials agree: $\prod_i (X - \alpha_i) = \prod_i (X - \beta_i)$, whose
-    roots form equal multisets.
-\end{proof}
-
 \begin{lemma}[Representative dimensions are bounded by the total bond dimension]
     \label{thm:sector_basis_dimension_le_total_dimension}
     \lean{MPSTensor.SectorDecomposition.basisDim_le_totalDim}
@@ -234,79 +217,4 @@ bond dimension $D_{\mathrm{tot}}=\sum_j r_jD_j$.
     at exponent zero, $c_{P,j}^{(0)}=\sum_q\mu_{j,q}^0=r_j>0$, which is
     impossible; the same argument applied to the nonzero bases $\mu_{j,q}^p$
     handles the subsequence.
-\end{proof}
-
-\subsection{Proportional matching and finite bijection extraction}
-\label{subsec:app_bnt_proportional_matching}
-
-The equal-MPV matching theorems in Chapter~\ref{ch:bnt} specialize an eventual
-proportionality argument; matching in both directions produces a bijection
-between the sector sets.
-
-\begin{lemma}[Exact sector matching under eventual proportionality]
-    \label{thm:sector_bnt_proportional_exact_match}
-    \lean{MPSTensor.exists_block_match_exact_of_eventuallyProportional}
-    \leanok
-    \uses{def:sector_bnt_cf,lem:sector_bnt_combined_family_eventually_li,lem:sector_decomposition_coeff_not_eventually_zero}
-    Let $P$ and $Q$ be BNT canonical forms whose total MPV families are
-    eventually nonzero and proportional. For every sector $j$ of $P$, there is
-    a sector $k$ of $Q$ with equal bond dimension, gauge-phase-equivalent basis
-    tensor after the dimension identification, and non-decaying cross-overlap.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:sector_bnt_combined_family_eventually_li,lem:sector_decomposition_coeff_not_eventually_zero,cor:sector_bnt_cf_basis_normal,thm:cpsv_normal_overlap_dichotomy,thm:gauge_phase_mpv_scaling}
-    Suppose the chosen sector decays against every sector of $Q$, and separate
-    all such $P$-sectors from the remaining ones. For each remaining sector,
-    choose a $Q$-sector with non-decaying overlap. Both blocks are normal by the
-    canonical-form hypotheses. Lemma~\ref{thm:cpsv_normal_overlap_dichotomy}
-    rules out its decay alternative and gives equal bond dimensions and a
-    gauge-phase relation with a unit phase. Gauge-phase covariance therefore
-    expresses that $P$-sector MPV as a geometric scalar multiple of the chosen
-    $Q$-sector MPV.
-
-    Substituting these relations into the eventual proportionality identity and
-    applying the combined-family Gram criterion make the decaying residue
-    together with the $Q$ family eventually linearly independent. Exact
-    coefficient extraction then makes the chosen sector coefficient eventually
-    zero, contradicting its power-sum nonvanishing, so a non-decaying partner
-    exists. A second application of
-    Lemma~\ref{thm:cpsv_normal_overlap_dichotomy} rules out decay and gives
-    the required dimension equality and gauge-phase equivalence without assuming
-    a modulus-one overlap limit.
-\end{proof}
-
-\begin{lemma}[Full-basis matching under eventual proportionality]
-    \label{thm:sector_bnt_proportional_full_basis_match}
-    \lean{MPSTensor.forall_k_exists_j_nondecaying_overlap_of_eventuallyProportional}
-    \leanok
-    \uses{thm:sector_bnt_proportional_exact_match}
-    Under the same hypotheses, every sector of $Q$ has an equal-dimensional,
-    gauge-phase-equivalent partner in $P$ with non-decaying cross-overlap.
-\end{lemma}
-
-\begin{proof}\leanok
-    Reversing the eventual proportionality and applying
-    Lemma~\ref{thm:sector_bnt_proportional_exact_match} to each sector of
-    $Q$ produce a partner in $P$, and symmetry of the overlap converts that
-    partner to the stated orientation.
-\end{proof}
-
-\begin{lemma}[Bijection from matches in both directions]
-    \label{lem:sector_bnt_bijection_from_matches}
-    \lean{MPSTensor.bijection_from_matches}
-    \leanok
-    \uses{def:sector_bnt_cf}
-    Suppose every sector of $Q$ has an equal-dimensional,
-    gauge-phase-equivalent partner in $P$ with non-decaying overlap, and the
-    converse holds from $P$ to $Q$. Then the forward partners may be chosen as
-    a bijection between the two finite sector sets, preserving all three
-    properties.
-\end{lemma}
-
-\begin{proof}\leanok
-    Basis separation makes each partner map injective: two sectors with the
-    same partner would be gauge-phase equivalent to one another. The injections
-    in both directions force equal finite cardinalities, so the forward map is
-    bijective.
 \end{proof}

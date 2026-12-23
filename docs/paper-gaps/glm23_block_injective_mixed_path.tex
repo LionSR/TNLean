@@ -175,7 +175,7 @@ be produced by any physical isometry.\footnote{%
     extended from literal $L$-matrix equality to multiplicity-gauge equivalence
     in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/ActionLMatrixGaugeEquiv}
     (\leanid{MPOTensor.ActionLMatrixGaugeEquiv},
-    \leanid{MPSTensor.MPOSymmetry.jointPolar_mixedPath_of_actionLMatrixGaugeEquiv}).}
+    \leanid{MPSTensor.MPOSymmetry.exists_regauged_actionLMatrix_eq_of_gaugeEquiv}).}
 
 \paragraph{Multi-block periodic commutation, unblocked unital weak-Hopf
     realization, and completed parent recovery.}
@@ -383,22 +383,11 @@ $V^A=(W^A)^\dagger$, and $\sum_x M_{a,x,y}=1=\sum_y M_{a,x,y}$), all fifteen
 B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms hold unconditionally for
 arbitrary $s\ge 1$ blocks (with group-like fusion $\sum_c N_{ab}^c=1$,
 coproduct $*$-compatibility deduced from $L_0=L_1$, unitary dual bond gauges,
-and one-site sector isometry all proved automatically). Conversely, whenever
-the action maps for label $a$ are isometric ($V^A=(W^A)^\dagger$) and
-$T_{1,a}$ is one-site row-isometric (respectively $T_{0,a}$ and $T_{1,a}$ are
-one-site column-isometric), joint blocked-word row-isometry (respectively
-column-isometry) forces the multiplicity-sum trace constraints
-$\sum_x M_{a,x,y}=\chi_0(a)$ for all $y$ (respectively
-$M_{a,x,y}>0\implies D^0_y=D^0_x$, $\sum_y M_{a,x,y}D^1_y=\chi_1(a)D^1_x$,
-and with $T_{1,a}$ column-isometry also $\sum_y M_{a,x,y}=\chi_1(a)$ for all
-$x$). On non-invertible unequal-dimension module categories such as
-$\mathrm{Rep}(S_3)$ on its regular module ($s=3$, where
-$\sum_x M(\sigma,x,0)=1\neq 2=\chi(\sigma)$), this refutes the
-B\"ohm--Nill--Szlach\'anyi weak-Hopf axioms for the unweighted
-conjugate-transpose antipode $S(X)=\sigma(X)^\dagger$; in fact, gauge
-invariance of the cross-sector trace already imposes the unconditional
-identity $M_{a,y,x}D^0_x D^1_x=M_{\bar a,x,y}D^0_y D^1_y$ on any unweighted
-realization, and the antipode of any weak bialgebra is unique
+and one-site sector isometry all proved automatically). For unit block
+weights, gauge invariance of the cross-sector trace imposes
+$M_{a,y,x}D^0_x D^1_x=M_{\bar a,x,y}D^0_y D^1_y$, which fails on
+non-invertible unequal-dimension module categories such as $\mathrm{Rep}(S_3)$
+on its regular module; and the antipode of any weak bialgebra is unique
 (B\"ohm--Nill--Szlach\'anyi Proposition~2.10). Introducing positive block
 weights $w:\{0,\dots,s-1\}\to(0,\infty)$ (taking $w_p=1$ on $00$/$11$ letters
 and $w_p=w_x$ on $01$/$10$ letters of block $x$) and rescaling the common
@@ -451,12 +440,7 @@ at all.\footnote{Formalized in
     \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.oneSiteIsometry_of_bondDim_one},
     \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.weakHopfAxioms_of_bondDim_one}),
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfObstruction}
-    (\leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordRowIsometry},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_mul_D₁_eq_of_isJointWordColIsometry},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.sum_M_eq_bondDim_of_isJointWordColIsometry},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_col_ne_bondDim},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.not_isBNSWeakHopfData_of_sum_M_row_ne_bondDim},
-    \leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.mul_D₀_D₁_eq_of_dualGauge},
+    (\leanid{MPSTensor.MPOSymmetry.JointMixedFusionData.mul_D₀_D₁_eq_of_dualGauge},
     \leanid{MPOTensor.PreBialgebraDual.antipode_unique}),
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfRealization}
     (\leanid{MPSTensor.MPOSymmetry.weightedJointMixedMPO},
@@ -504,21 +488,21 @@ at all.\footnote{Formalized in
     \leanid{MPSTensor.MPOSymmetry.fusion_complete_of_colUnitary},
     \leanid{MPSTensor.MPOSymmetry.fusionGram_and_inversion_of_unitary},
     \leanid{MPSTensor.MPOSymmetry.orthonormalizeFusion}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointAutomaticPeriodicAdjoint}
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointAutomaticPeriodicAdjoint}
     (\leanid{MPSTensor.MPOSymmetry.exists_unitaryBondGauge_of_fusionRing_unitary},
     \leanid{MPSTensor.MPOSymmetry.isUnitaryMultiBlockLSymbol_actionLMatrix_of_nonisometric},
     \leanid{MPSTensor.MPOSymmetry.fusionGramMatrix_eq_actionLMatrix_gram}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonisometricWeakHopfRealization}
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointNonisometricWeakHopfRealization}
     (\leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_whitened_actionLMatrixGaugeEquiv},
     \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion_and_action},
     \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_nonisometric_fusion}),
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointEndpointUnitaryGaugeTransport}
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointEndpointUnitaryGaugeTransport}
     (\leanid{MPSTensor.MPOSymmetry.mpo_virtualBondGaugeMPO},
     \leanid{MPSTensor.MPOSymmetry.actionLMatrix_virtualBondGauge},
     \leanid{MPSTensor.MPOSymmetry.exists_isPeriodicAdjointFamily_of_virtualGauge_unitary},
     \leanid{MPSTensor.MPOSymmetry.exists_weightedBNSWeakHopf_of_virtualGauge_unitary}),
     and
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfEndpointObstructions}
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointMixedWeakHopfEndpointObstructions}
     (\leanid{MPSTensor.MPOSymmetry.projectorMPO_not_virtualGauge_colUnitary},
     \leanid{MPSTensor.MPOSymmetry.not_isBNSWeakHopfData_of_projector_mpo},
     \leanid{MPSTensor.MPOSymmetry.nonunitaryZ2FamilyMPO_fusion_and_action},
@@ -649,9 +633,8 @@ commutation obstruction without adjoint closure
           realization directly on $\mathcal H_{\mathrm{joint}}$, multi-block
           B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf axioms with inductive
           one-site reduction, unconditional bond-dimension-one permutation
-          realization, sharp multiplicity-sum and unconditional cross-sector
-          trace obstructions against the unweighted antipode
-          $S(X)=\sigma(X)^\dagger$ (plus antipode uniqueness), weighted
+          realization, the cross-sector trace constraint for unit block
+          weights, uniqueness of the antipode, weighted
           B\"ohm--Nill--Szlach\'anyi $C^*$-weak-Hopf antipode realization from
           weighted unitary Frobenius reciprocity together with the concrete
           $\mathrm{Rep}(S_3)$ regular-module realization and sharp
@@ -680,10 +663,10 @@ commutation obstruction without adjoint closure
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointPolarEnlargedWeakHopf},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/FusionWeightedWeakHopfRealization},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointFusionGramWhitening},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointAutomaticPeriodicAdjoint},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointNonisometricWeakHopfRealization},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointEndpointUnitaryGaugeTransport},
-          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointMixedWeakHopfEndpointObstructions},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointAutomaticPeriodicAdjoint},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointNonisometricWeakHopfRealization},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointEndpointUnitaryGaugeTransport},
+          \doclink{TNLean/MPS/Symmetry/MPOSymmetry/PhaseClassification/JointMixedWeakHopfEndpointObstructions},
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedMixedPathGap},
           and
           \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/Joint/JointWeightedWeakHopfParent}.

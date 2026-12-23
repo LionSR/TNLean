@@ -96,7 +96,7 @@ theorem reducedBlockState_eq_sum_bntSectorProbability_smul
     (hM : MPTensor.SameMPV₂Pos M S.toTensor)
     (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
       S.weight j q = S.weight j q') {N L : ℕ} (hN : 0 < N)
-    (_hLpos : 0 < L) (hL : L ≤ N)
+    (hL : L ≤ N)
     (hMtrace : 0 < Matrix.trace (mpo M N))
     (hSectorTrace : ∀ s, 0 < Matrix.trace
       (mpo (S.commonWeightAbsorbedBasis hWeight s) N)) :

@@ -66,7 +66,7 @@ variable {P Λ : Type*} [Fintype P] [Fintype Λ] [DecidableEq Λ] {d : ℕ}
 
 /-- The step from `a` to `b` traverses the edge `e` in one of its two directions. -/
 def IsCrossing (a b : V) (e : Edge G) : Prop :=
-  (a = e.1.1 ∧ b = e.1.2) ∨ (a = e.1.2 ∧ b = e.1.1)
+  (a = e.val.1 ∧ b = e.val.2) ∨ (a = e.val.2 ∧ b = e.val.1)
 
 instance (a b : V) (e : Edge G) : Decidable (IsCrossing a b e) := by
   unfold IsCrossing; infer_instance
@@ -100,18 +100,18 @@ abbrev Traversal (e : Edge G) : Type _ :=
 
 /-- The bond alphabet of an edge: one label of the link of every traversal. -/
 abbrev BondAlphabet (e : Edge G) : Type _ :=
-  (t : R.Traversal e) → Fin (N.dim t.1.1)
+  (t : R.Traversal e) → Fin (N.dim t.val.1)
 
 /-- The links whose walk visits the vertex `v`. -/
 abbrev LocalLink (v : V) : Type _ := {ℓ : Λ // ∃ i, R.route ℓ i = v}
 
 /-- An assignment of link labels at a vertex. -/
-abbrev LocalLabel (v : V) : Type _ := (ℓ : R.LocalLink v) → Fin (N.dim ℓ.1)
+abbrev LocalLabel (v : V) : Type _ := (ℓ : R.LocalLink v) → Fin (N.dim ℓ.val)
 
 omit [Fintype V] [DecidableRel G.Adj] [Fintype P] [Fintype Λ] [DecidableEq Λ] in
 /-- The link of a traversal of an edge incident to `v` visits `v`. -/
-theorem traversal_visits {v : V} (ie : IncidentEdge G v) (t : R.Traversal ie.1) :
-    ∃ i, R.route t.1.1 i = v := by
+theorem traversal_visits {v : V} (ie : IncidentEdge G v) (t : R.Traversal ie.val) :
+    ∃ i, R.route t.val.1 i = v := by
   rcases t with ⟨⟨ℓ, i⟩, ht⟩
   rcases ie with ⟨e, he⟩
   simp only [IsCrossing] at ht
@@ -125,17 +125,17 @@ omit [Fintype V] [LinearOrder V] [DecidableRel G.Adj] [Fintype P] [Fintype Λ]
   [DecidableEq Λ] in
 /-- A link incident to a party located at `v` visits `v`. -/
 theorem incident_visits {v : V} (p : {p : P // site p = v})
-    (i : IncidentLink N.src N.tgt p.1) : ∃ j, R.route i.1 j = v := by
-  rcases i.2 with h | h
-  · exact ⟨0, by rw [R.route_zero, h, p.2]⟩
-  · exact ⟨Fin.last _, by rw [R.route_last, h, p.2]⟩
+    (i : IncidentLink N.src N.tgt p.val) : ∃ j, R.route i.val j = v := by
+  rcases i.property with h | h
+  · exact ⟨0, by rw [R.route_zero, h, p.property]⟩
+  · exact ⟨Fin.last _, by rw [R.route_last, h, p.property]⟩
 
 /-- The identity tensors on the walks through `v` hold: every traversal of an edge at `v`
 carries the label that the vertex assigns to its link. -/
-def Consistent (v : V) (η : (ie : IncidentEdge G v) → R.BondAlphabet ie.1)
+def Consistent (v : V) (η : (ie : IncidentEdge G v) → R.BondAlphabet ie.val)
     (μ : R.LocalLabel v) : Prop :=
-  ∀ (ie : IncidentEdge G v) (t : R.Traversal ie.1),
-    η ie t = μ ⟨t.1.1, R.traversal_visits ie t⟩
+  ∀ (ie : IncidentEdge G v) (t : R.Traversal ie.val),
+    η ie t = μ ⟨t.val.1, R.traversal_visits ie t⟩
 
 open Classical in
 /-- The routed vertex tensor: the identity tensors on all walks through `v`, kept
@@ -144,27 +144,27 @@ independently, times the party tensors located at `v`, with every link label vis
 locally.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), `07-assembly.tex:164–177`. -/
-def vertexTensor (v : V) (η : (ie : IncidentEdge G v) → R.BondAlphabet ie.1) (s : Fin d) :
+def vertexTensor (v : V) (η : (ie : IncidentEdge G v) → R.BondAlphabet ie.val) (s : Fin d) :
     ℂ :=
   ∑ μ : R.LocalLabel v,
     if R.Consistent v η μ then
-      ∏ p : {p : P // site p = v}, N.tensor p.1 (fun i => μ ⟨i.1, R.incident_visits p i⟩) s
+      ∏ p : {p : P // site p = v}, N.tensor p.val (fun i => μ ⟨i.val, R.incident_visits p i⟩) s
     else 0
 
 /-- The contraction of the routed network with the grouped bond alphabets. -/
 def routedCoeff (σ : V → Fin d) : ℂ :=
-  ∑ η : (e : Edge G) → R.BondAlphabet e, ∏ v, R.vertexTensor v (fun ie => η ie.1) (σ v)
+  ∑ η : (e : Edge G) → R.BondAlphabet e, ∏ v, R.vertexTensor v (fun ie => η ie.val) (σ v)
 
 /-- The globally consistent configurations of edge labels and vertex-local labels. -/
 abbrev ConsistentConfig : Type _ :=
   {x : ((e : Edge G) → R.BondAlphabet e) × ((v : V) → R.LocalLabel v) //
-    ∀ v, R.Consistent v (fun ie => x.1 ie.1) (x.2 v)}
+    ∀ v, R.Consistent v (fun ie => x.1 ie.val) (x.2 v)}
 
 omit [Fintype V] [DecidableRel G.Adj] [Fintype P] [Fintype Λ] [DecidableEq Λ] in
 /-- Along a walk, the identity tensors force every visited vertex to carry the label that
 the first vertex assigns to the link. -/
 theorem consistent_route_eq (x : R.ConsistentConfig) (ℓ : Λ) (i : Fin (R.len ℓ + 1)) :
-    x.1.2 (R.route ℓ i) ⟨ℓ, i, rfl⟩ = x.1.2 (R.route ℓ 0) ⟨ℓ, 0, rfl⟩ := by
+    x.val.2 (R.route ℓ i) ⟨ℓ, i, rfl⟩ = x.val.2 (R.route ℓ 0) ⟨ℓ, 0, rfl⟩ := by
   induction i using Fin.induction with
   | zero => rfl
   | succ i ih =>
@@ -175,37 +175,37 @@ theorem consistent_route_eq (x : R.ConsistentConfig) (ℓ : Λ) (i : Fin (R.len 
       · exact Or.inl ⟨h1.symm, h2.symm⟩
       · exact Or.inr ⟨h2.symm, h1.symm⟩
     let t : R.Traversal e := ⟨⟨ℓ, i⟩, hcr⟩
-    have hea : e.1.1 = R.route ℓ i.castSucc ∨ e.1.2 = R.route ℓ i.castSucc := by
+    have hea : e.val.1 = R.route ℓ i.castSucc ∨ e.val.2 = R.route ℓ i.castSucc := by
       rcases hcr with ⟨h1, _⟩ | ⟨h1, _⟩
       · exact Or.inl h1.symm
       · exact Or.inr h1.symm
-    have heb : e.1.1 = R.route ℓ i.succ ∨ e.1.2 = R.route ℓ i.succ := by
+    have heb : e.val.1 = R.route ℓ i.succ ∨ e.val.2 = R.route ℓ i.succ := by
       rcases hcr with ⟨_, h2⟩ | ⟨_, h2⟩
       · exact Or.inr h2.symm
       · exact Or.inl h2.symm
-    have ha := x.2 (R.route ℓ i.castSucc) ⟨e, hea⟩ t
-    have hb := x.2 (R.route ℓ i.succ) ⟨e, heb⟩ t
+    have ha := x.property (R.route ℓ i.castSucc) ⟨e, hea⟩ t
+    have hb := x.property (R.route ℓ i.succ) ⟨e, heb⟩ t
     exact hb.symm.trans (ha.trans ih)
 
 omit [Fintype V] [DecidableRel G.Adj] [Fintype P] [Fintype Λ] [DecidableEq Λ] in
 /-- Consistency determines every vertex-local label by the global label of its link. -/
 theorem consistent_local_eq (x : R.ConsistentConfig) (v : V) (ℓ : R.LocalLink v) :
-    x.1.2 v ℓ = x.1.2 (R.route ℓ.1 0) ⟨ℓ.1, 0, rfl⟩ := by
+    x.val.2 v ℓ = x.val.2 (R.route ℓ.val 0) ⟨ℓ.val, 0, rfl⟩ := by
   rcases ℓ with ⟨ℓ, i, rfl⟩
   exact R.consistent_route_eq x ℓ i
 
 omit [Fintype V] [DecidableRel G.Adj] [Fintype P] [Fintype Λ] [DecidableEq Λ] in
 /-- Consistency determines every bond label by the global label of its link. -/
 theorem consistent_bond_eq (x : R.ConsistentConfig) (e : Edge G) (t : R.Traversal e) :
-    x.1.1 e t = x.1.2 (R.route t.1.1 0) ⟨t.1.1, 0, rfl⟩ := by
-  have h := x.2 e.1.1 ⟨e, Or.inl rfl⟩ t
+    x.val.1 e t = x.val.2 (R.route t.val.1 0) ⟨t.val.1, 0, rfl⟩ := by
+  have h := x.property e.val.1 ⟨e, Or.inl rfl⟩ t
   exact h.trans (R.consistent_local_eq x _ _)
 
 /-- Globally consistent configurations are exactly the link labellings of the party
 network. -/
 def consistentConfigEquiv : ((ℓ : Λ) → Fin (N.dim ℓ)) ≃ R.ConsistentConfig where
-  toFun lab := ⟨(fun _ t => lab t.1.1, fun _ ℓ => lab ℓ.1), fun _ _ _ => rfl⟩
-  invFun x ℓ := x.1.2 (R.route ℓ 0) ⟨ℓ, 0, rfl⟩
+  toFun lab := ⟨(fun _ t => lab t.val.1, fun _ ℓ => lab ℓ.val), fun _ _ _ => rfl⟩
+  invFun x ℓ := x.val.2 (R.route ℓ 0) ⟨ℓ, 0, rfl⟩
   left_inv _ := rfl
   right_inv x := by
     apply Subtype.ext
@@ -227,13 +227,13 @@ theorem routedCoeff_eq (σ : V → Fin d) : R.routedCoeff σ = N.coeff site σ :
   simp_rw [Fintype.prod_sum, Fintype.prod_ite_zero]
   rw [← Fintype.sum_prod_type']
   rw [← Finset.sum_filter, Finset.sum_subtype (p := fun x => ∀ v, R.Consistent v
-      (fun ie => x.1 ie.1) (x.2 v)) _ (by simp)]
+      (fun ie => x.1 ie.val) (x.2 v)) _ (by simp)]
   rw [← R.consistentConfigEquiv.sum_comp]
   unfold PartyNetwork.coeff
   refine Finset.sum_congr rfl fun lab _ => ?_
-  rw [← Fintype.prod_fiberwise site fun p => N.tensor p (fun i => lab i.1) (σ (site p))]
+  rw [← Fintype.prod_fiberwise site fun p => N.tensor p (fun i => lab i.val) (σ (site p))]
   refine Finset.prod_congr rfl fun v _ => Finset.prod_congr rfl fun p _ => ?_
-  rw [p.2]
+  rw [p.property]
   rfl
 
 /-- The PEPS on `G` obtained from the routing: the bond alphabet of every edge is numbered
@@ -254,7 +254,7 @@ theorem toTensor_stateCoeff (σ : V → Fin d) :
     Equiv.piCongrRight fun _ => Fintype.equivFin _
   rw [stateCoeff, ← E.sum_comp, routedCoeff]
   refine Finset.sum_congr rfl fun η _ => Finset.prod_congr rfl fun v _ => ?_
-  change R.vertexTensor v (fun ie => (Fintype.equivFin _).symm (Fintype.equivFin _ (η ie.1)))
+  change R.vertexTensor v (fun ie => (Fintype.equivFin _).symm (Fintype.equivFin _ (η ie.val)))
     (σ v) = _
   simp only [Equiv.symm_apply_apply]
 
@@ -262,7 +262,7 @@ omit [Fintype V] in
 /-- The bond dimension of an edge is the product of the dimensions of the links of its
 traversals. -/
 theorem toTensor_bondDim (e : Edge G) :
-    R.toTensor.bondDim e = ∏ t : R.Traversal e, N.dim t.1.1 := by
+    R.toTensor.bondDim e = ∏ t : R.Traversal e, N.dim t.val.1 := by
   simp [toTensor, Fintype.card_pi]
 
 omit [Fintype V] in
@@ -274,7 +274,7 @@ Source: Polynomial-PEPS manuscript (Sept 24 2026), equation `eq:final-bond`,
 theorem toTensor_bondDim_le {D : ℕ} (hdim : ∀ ℓ, N.dim ℓ ≤ D) (e : Edge G) :
     R.toTensor.bondDim e ≤ D ^ Fintype.card (R.Traversal e) := by
   rw [toTensor_bondDim]
-  exact Finset.prod_le_pow_card _ _ _ fun t _ => hdim t.1.1
+  exact Finset.prod_le_pow_card _ _ _ fun t _ => hdim t.val.1
 
 /-- **Routing to a PEPS.** If every link has dimension at most `D` and every edge is traversed
 at most `χ` times, the party network is exactly a PEPS on `G` with every bond dimension at most

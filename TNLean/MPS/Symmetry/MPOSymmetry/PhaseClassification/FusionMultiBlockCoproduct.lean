@@ -20,10 +20,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (`coupledpent
 Etingof–Nikshych–Ostrik 2005, Thm. 2.28.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor
@@ -200,18 +196,19 @@ end CoproductDefs
 
 section CoproductAlgebra
 
-private def sigmaBlockDiag {ι : Type*} [DecidableEq ι] {α β : ι → Type*}
+/-- The block-diagonal matrix of a family of rectangular blocks. -/
+def sigmaBlockDiag {ι : Type*} [DecidableEq ι] {α β : ι → Type*}
     (A : ∀ i, Matrix (α i) (β i) ℂ) : Matrix ((i : ι) × α i) ((i : ι) × β i) ℂ :=
   fun p q ↦ if h : p.1 = q.1 then A p.1 p.2 (h ▸ q.2) else 0
 
-private theorem sigmaBlockDiag_one {ι : Type*} [DecidableEq ι] {α : ι → Type*}
+theorem sigmaBlockDiag_one {ι : Type*} [DecidableEq ι] {α : ι → Type*}
     [∀ i, DecidableEq (α i)] : sigmaBlockDiag (fun i ↦ (1 : Matrix (α i) (α i) ℂ)) = 1 := by
   ext ⟨i₁, a₁⟩ ⟨i₂, a₂⟩; simp only [sigmaBlockDiag, Matrix.one_apply]
   by_cases hi : i₁ = i₂
   · subst hi; simp
   · simp [hi]
 
-private theorem sigmaBlockDiag_mul {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem sigmaBlockDiag_mul {ι : Type*} [Fintype ι] [DecidableEq ι]
     {α β γ : ι → Type*} [∀ i, Fintype (β i)]
     (A : ∀ i, Matrix (α i) (β i) ℂ) (B : ∀ i, Matrix (β i) (γ i) ℂ) :
     sigmaBlockDiag A *ₘ sigmaBlockDiag B = sigmaBlockDiag (fun i ↦ A i *ₘ B i) := by
@@ -230,14 +227,16 @@ private theorem sigmaBlockDiag_conjTranspose {ι : Type*} [DecidableEq ι] {α �
   · subst hi; simp
   · simp [hi, Ne.symm hi]
 
-private def fiberDiagMat {ι κ : Type*} [DecidableEq κ] {α : ι → κ → Type*}
+/-- The matrix that is diagonal in the sector label \(c\) and the spectator index in \(\beta_c\),
+and acts as \(A_c\) on the remaining coordinates. -/
+def fiberDiagMat {ι κ : Type*} [DecidableEq κ] {α : ι → κ → Type*}
     {β : κ → Type*} [∀ c, DecidableEq (β c)]
     (A : ∀ c : κ, Matrix ((z : ι) × α z c) ((z : ι) × α z c) ℂ) :
     Matrix ((z : ι) × (c : κ) × (α z c × β c)) ((z : ι) × (c : κ) × (α z c × β c)) ℂ :=
   fun p q ↦ if hc : p.2.1 = q.2.1 then
     if p.2.2.2 = hc ▸ q.2.2.2 then A p.2.1 ⟨p.1, p.2.2.1⟩ ⟨q.1, hc ▸ q.2.2.1⟩ else 0 else 0
 
-private theorem fiberDiagMat_one {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
+theorem fiberDiagMat_one {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
     {α : ι → κ → Type*} {β : κ → Type*} [∀ z c, DecidableEq (α z c)] [∀ c, DecidableEq (β c)] :
     fiberDiagMat (α := α) (β := β) (fun _ ↦ 1) = 1 := by
   ext ⟨z₁, ⟨c₁, a₁, b₁⟩⟩ ⟨z₂, ⟨c₂, a₂, b₂⟩⟩; simp only [fiberDiagMat, Matrix.one_apply]
@@ -247,7 +246,7 @@ private theorem fiberDiagMat_one {ι κ : Type*} [DecidableEq ι] [DecidableEq �
   · subst hc; by_cases hb : b₁ = b₂ <;> simp [hz, hb]
   · simp [hz, hc]
 
-private theorem fiberDiagMat_mul {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
+theorem fiberDiagMat_mul {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
     {α : ι → κ → Type*} {β : κ → Type*}
     [∀ z c, Fintype (α z c)] [∀ c, Fintype (β c)] [∀ c, DecidableEq (β c)]
     (A B : ∀ c : κ, Matrix ((z : ι) × α z c) ((z : ι) × α z c) ℂ) :
@@ -325,17 +324,6 @@ theorem card_multiBlockFusionAction_eq_seq_of_isInvertible {L : MultiBlockLSymbo
   simpa only [FusionActionMultiplicity, SequentialActionMultiplicity, Fintype.card_sigma,
     Fintype.card_prod, Fintype.card_fin] using hcard
 
-theorem multiBlockExtEmbed_one : multiBlockExtEmbed (1 : MultiBlockBlockAlg M) = 1 :=
-  funext fun _ ↦ funext fun _ ↦ sigmaBlockDiag_one
-
-theorem multiBlockExtEmbed_mul (g₁ g₂ : MultiBlockBlockAlg M) :
-    multiBlockExtEmbed (g₁ * g₂) = multiBlockExtEmbed g₁ * multiBlockExtEmbed g₂ :=
-  funext fun f ↦ funext fun x ↦ (sigmaBlockDiag_mul (g₁ f x) (g₂ f x)).symm
-
-theorem multiBlockExtEmbed_conjTranspose (g : MultiBlockBlockAlg M) (f : Fin r) (x : Fin s) :
-    multiBlockExtEmbed (fun a u v ↦ (g a u v)ᴴ) f x = (multiBlockExtEmbed g f x)ᴴ :=
-  (sigmaBlockDiag_conjTranspose (g f x)).symm
-
 private theorem multiBlockFusDiag_eq_kron (Nf : Fin r → Fin r → Fin r → ℕ)
     (g : MultiBlockBlockAlg M) (a b : Fin r) (x y : Fin s) :
     multiBlockFusDiag Nf g a b x y = sigmaBlockDiag (fun c : Fin r ↦
@@ -395,18 +383,6 @@ theorem multiBlockSeqGauge_conjTranspose (X Y : MultiBlockBlockAlg M) (a b : Fin
   simp only [multiBlockSeqGauge_eq_kron, sigmaBlockDiag_conjTranspose]
   exact congrArg sigmaBlockDiag (funext fun _ ↦ Matrix.conjTranspose_kronecker _ _)
 
-theorem multiBlockExtSeqGauge_one (b c : Fin r) (x : Fin s) :
-    multiBlockExtSeqGauge (1 : MultiBlockBlockAlg M) (1 : MultiBlockBlockAlg M) b c x = 1 := by
-  change sigmaBlockDiag (fun z ↦ multiBlockSeqGauge (1 : MultiBlockBlockAlg M) 1 b c x z) = 1
-  simp only [multiBlockSeqGauge_one]; exact sigmaBlockDiag_one
-
-theorem multiBlockExtSeqGauge_mul (X₁ Y₁ X₂ Y₂ : MultiBlockBlockAlg M) (b c : Fin r) (x : Fin s) :
-    multiBlockExtSeqGauge X₁ Y₁ b c x * multiBlockExtSeqGauge X₂ Y₂ b c x =
-      multiBlockExtSeqGauge (X₁ * X₂) (Y₁ * Y₂) b c x := by
-  change sigmaBlockDiag (fun z ↦ multiBlockSeqGauge X₁ Y₁ b c x z) *ₘ
-      sigmaBlockDiag (fun z ↦ multiBlockSeqGauge X₂ Y₂ b c x z) = _
-  rw [sigmaBlockDiag_mul]; simp only [multiBlockSeqGauge_mul]; rfl
-
 theorem multiBlockExtL_mul_extK {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}
     (hLK : ∀ a b x y, L a b x y *ₘ K a b x y = 1) (b c : Fin r) (x : Fin s) :
     multiBlockExtL L b c x *ₘ multiBlockExtK K b c x = 1 :=
@@ -437,10 +413,6 @@ theorem multiBlockExtFusDiag_conjTranspose (Nf : Fin r → Fin r → Fin r → �
     multiBlockExtFusDiag Nf (fun f u ↦ (X f u)ᴴ) b c x = (multiBlockExtFusDiag Nf X b c x)ᴴ :=
   fiberDiagMat_conjTranspose (α := fun z f ↦ Fin (M f x z))
     (β := fun f ↦ Fin (Nf b c f)) (fun f ↦ X f x)
-
-theorem multiBlockExtLeftEmbed_one (b c : Fin r) (x : Fin s) :
-    multiBlockExtLeftEmbed (1 : MultiBlockExtAlg M) b c x = 1 :=
-  fiberDiagMat_one (α := fun z t ↦ Fin (M b t z)) (β := fun t ↦ Fin (M c x t))
 
 theorem multiBlockExtLeftEmbed_mul (X Y : MultiBlockExtAlg M) (b c : Fin r) (x : Fin s) :
     multiBlockExtLeftEmbed (X * Y) b c x =

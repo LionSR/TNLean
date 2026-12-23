@@ -32,8 +32,8 @@ proportional to the gap, rather than being expressed as a fixed multiple of `J`.
 the auxiliary entropy bound at these lengths has the corrected doubled
 exponent. The common order-`J` source-parameter conclusion, with the
 printed entropy maximum in `k₀`, is proved in
-`Hastings/SourceConsequences.lean`. The auxiliary bounds remain valid.
-See `docs/paper-gaps/hastings07_lemma1_decay_length.tex`,
+`TNLean/MPS/AreaLaw/ProjectorFactorization/SourceConsequences.lean`. The auxiliary bounds remain
+valid. See `docs/paper-gaps/hastings07_lemma1_decay_length.tex`,
 `docs/paper-gaps/hastings07_doubling_constants.tex`, and
 `docs/paper-gaps/hastings07_mps_entropy_stage.tex`.
 
@@ -41,7 +41,7 @@ See `docs/paper-gaps/hastings07_lemma1_decay_length.tex`,
 unnormalized truncation, and `exp(2/ξ')` replaces the printed `exp(1/ξ')`
 because the constraint is available only at even exponents. See
 `docs/paper-gaps/hastings07_mps_error_measure.tex` and
-`docs/paper-gaps/hastings07_schmidt_tail_constant.tex`.
+<https://sirui-lu.com/QICLean/paper-gaps/hastings07_schmidt_tail_constant.pdf>.
 
 It also contains the following results.
 
@@ -78,8 +78,7 @@ product state follow from it as in the source.
 bound in the conditional construction (lines 516–518). This theorem takes the factorization
 and a common entropy threshold as hypotheses. The application under only the Hamiltonian
 assumptions, which derives both bounds with constants independent of chain length, is
-`exists_isOpenMPS_norm_sub_sq_le_of_isGapped` in
-`TNLean/MPS/AreaLaw/Hastings/MPSGroundState.lean`. Documented in
+`exists_isOpenMPS_norm_sub_sq_le_of_isGapped` in this file. Documented in
 `docs/paper-gaps/hastings07_mps_entropy_stage.tex`.
 
 The source's `k₀ = exp(2S)/2` is a real number. Here `k₀` is any natural number at least
@@ -89,7 +88,7 @@ documented in `docs/paper-gaps/hastings07_mps_error_measure.tex`.
 
 **Local fix (constant):** the constant `e^{2/ξ'}` replaces the printed `e^{1/ξ'}`, because the
 constraint is available only at even exponents. Documented in
-`docs/paper-gaps/hastings07_schmidt_tail_constant.tex`.
+<https://sirui-lu.com/QICLean/paper-gaps/hastings07_schmidt_tail_constant.pdf>.
 -/
 
 open Matrix Real

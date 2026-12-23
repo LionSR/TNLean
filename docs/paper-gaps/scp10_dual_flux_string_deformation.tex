@@ -499,7 +499,7 @@ Theorem~6.15 under \ghissue{8703} are now formalized:
           unconditionally homotopic across strictly interior primal vertices
           \leanid{TNLean.PEPS.squareInteriorVertices}
           (\leanid{TNLean.PEPS.squareDualPath_homotopy} in
-          \path{TNLean/PEPS/Graph/Walk/SquareDualHomotopy.lean}), deriving a
+          \path{TNLean/PEPS/Graph/DualHomotopy/SquareDualHomotopy.lean}), deriving a
           native vertex gauge trivial on the entire outer boundary
           (\leanid{TNLean.PEPS.squareDualPath_exists_interiorFluxGauge}). For
           arbitrary group $G$, arbitrary representation $U$, inhomogeneous
@@ -549,7 +549,7 @@ Theorem~6.15 under \ghissue{8703} are now formalized:
           \leanid{TNLean.PEPS.isSquareInteriorMargin_of_isSquareBulkRegion} and
           \leanid{TNLean.PEPS.isSquareInteriorMargin_squareIncidentDualPlaquettes}.
           Every nonempty finite rectangular grid is connected
-          (\leanid{TNLean.PEPS.connected_squareLatticeGraph}), and taking two
+          (\leanid{TNLean.PEPS.squareLatticeGraph_connected}), and taking two
           grid walks from $u,v\notin F$ to a base vertex $r_0\in F$,
           truncating each at its first entry into $F$, and joining the two
           resulting exterior-collar vertices through the connected integer
@@ -595,7 +595,7 @@ Theorem~6.15 under \ghissue{8703} are now formalized:
           \leanid{TNLean.PEPS.squareExtendedGraph_connected_image_inl},
           \leanid{TNLean.PEPS.squareExtendedUncrossedGraph},
           \leanid{TNLean.PEPS.squareExtendedUncrossedGraph_le} in
-          \path{TNLean/PEPS/Graph/Walk/SquareDualHomotopyAvoidance.lean}).
+          \path{TNLean/PEPS/Graph/DualHomotopy/SquareDualHomotopyAvoidance.lean}).
     \item \emph{Arbitrary-perimeter-boundary vacuum nonvanishing, bulk reduced
               density, boundary independence, and unconditional closed-graph
               detour.}
@@ -769,7 +769,7 @@ open-boundary items under \ghissue{8703}---deriving geometric avoiding-detour
 existence directly on the open square lattice and extending bulk vacuum
 reduced-density equality (and distant-boundary independence) to arbitrary
 perimeter boundary tensors with $\Pi_G B\ne 0$---are now resolved by
-\path{TNLean/PEPS/Graph/Walk/SquareDualHomotopyAvoidance.lean} and
+\path{TNLean/PEPS/Graph/DualHomotopy/SquareDualHomotopyAvoidance.lean} and
 \path{TNLean/PEPS/Injectivity/FluxString/SquareOpenBoundaryDensity.lean}. On
 closed tori, all parallel-bond small tori with $w,h\ge 2$ are resolved by the
 labelled-bond plaquette parent, direct four-spin measurement, and full

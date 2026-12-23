@@ -211,18 +211,18 @@ constant is replaced by `C₁ = max (K ζ³) 1`, which only weakens Lemma 1. Thu
 
 The length `ζ = (5/4) ξ̂`, where `ξ̂ = lemmaOneLength R (J/ΔE) 1`, is exactly
 `max(2v/ΔE,8)` for the physical velocity `v = 10ΔE chainLRVelocity R (J/ΔE)`.
-`Hastings/LiebRobinson.lean` proves that this pair satisfies the commutator bound with
-numerical prefactor `4` and two arbitrary finite supports, including the change from
-normalized to physical time. The rate `ξ' = 6ξ` is reached for `ξ = ζ`, rather than at the
-original fixed length `ξ̂`.
+`TNLean/MPS/AreaLaw/ProjectorFactorization/LiebRobinson.lean` proves that this pair satisfies the
+commutator bound with numerical prefactor `4` and two arbitrary finite supports, including the
+change from normalized to physical time. The rate `ξ' = 6ξ` is reached for `ξ = ζ`, rather than at
+the original fixed length `ξ̂`.
 
 **Local fix (eq. relent and doubling constants):** the bound is
 `S_max = areaLawBound ξ' C₁ q`, which carries the constants of eq. `relent` and of the doubling
 iteration. Its growth at this fixed length is `4^{ξ' ln q}`, rather than the printed
-`2^{ξ' ln D}` of eq. `smd`. `Hastings/PrintedAreaLaw.lean` proves the printed shape
-`c₀ ξ' ln ξ' ln D 2^{ξ' ln D}` after enlarging the length by at least a factor of two.
-`Hastings/PrintedAreaLawSource.lean` chooses such a length from a Lieb–Robinson velocity
-proportional to the interaction bound. The fixed-length corrections are documented in
+`2^{ξ' ln D}` of eq. `smd`. `TNLean/MPS/AreaLaw/ProjectorFactorization/PrintedAreaLawSource.lean`
+proves the printed shape `c₀ ξ' ln ξ' ln D 2^{ξ' ln D}` after enlarging the length by at least a
+factor of two, and chooses such a length from a Lieb–Robinson velocity proportional to the
+interaction bound. The fixed-length corrections are documented in
 `docs/paper-gaps/hastings07_relent_constants.tex` and
 `docs/paper-gaps/hastings07_doubling_constants.tex`.
 
@@ -251,7 +251,7 @@ every ground vector `Ω` of `h` with gap `ΔE`, the entropy of every prefix `[0,
 This is eq. `entbd` of arXiv:0705.2024v4 (lines 124–144), at the printed rate `ξ' = 6ξ` for
 `ξ = ζ` and with the constant `C₁` polynomial in `ζ` as at lines 258–262, with the local
 corrections of the module docstring. The printed value of `S_max` at a larger admissible
-length is proved in `Hastings/PrintedAreaLawSource.lean`. -/
+length is proved in `TNLean/MPS/AreaLaw/ProjectorFactorization/PrintedAreaLawSource.lean`. -/
 theorem exists_regionEntropy_prefix_le (R : ℕ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ {J ΔE : ℝ}, 0 ≤ J → 0 < ΔE →
       ∀ {L q : ℕ} [NeZero q] (h : ChainInteraction L q R) (_ : ∀ X, (h.term X).IsHermitian)

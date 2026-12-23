@@ -89,43 +89,37 @@ proof state at the cursor. If it does not, check the extension's output panel
 
 ### The layer map
 
-The source under `TNLean/` is organized into numbered conceptual layers, each
-importable only from the ones before it. The quantum-channel foundations that
-formerly occupied the lower layers (`Channel`, `Entropy`, `Kraus`, `QPF`, and
-the supporting `Analysis` and `Topology` material) now live in the companion
-[QICLean](https://github.com/LionSR/QICLean) library, which TNLean imports as
-an ordinary Lake dependency. The full table, including the finer sublayers, is
-in [`docs/import_structure.md`](import_structure.md); in outline:
+The source under `TNLean/` is organized into layers, each importable only from
+the ones below it. The quantum-channel foundations (channels, entropy, Kraus
+families, quantum Perron–Frobenius theory and the supporting analysis) live in
+the companion [QICLean](https://github.com/LionSR/QICLean) library, which TNLean
+imports as an ordinary Lake dependency. The full table is in
+[`docs/import_structure.md`](import_structure.md); in outline, from the bottom up:
 
-| Layer | Directories | Content |
-|---|---|---|
-| 0 – 1 | `Algebra` | Matrix algebra: trace pairings, Gram matrices, block-triangular traces, cocycle cohomology. |
-| 2 | `Spectral` | Transfer-operator spectral gaps and correlation/overlap decay. |
-| 3 | `MPS/Core`, `MPS/Chain`, `MPS/Overlap` | Blocking, multi-block words, transfer-matrix analysis, and overlap matrices for matrix product tensors. |
-| 3b | `MPS/MPDO` | Matrix-product density operator foundations. |
-| 4 | `MPS/FundamentalTheorem`, `MPS/Symmetry` | The single-block fundamental theorem, gauge equivalence, on-site and virtual symmetries. |
-| 5 | `MPS/BNT`, `MPS/CanonicalForm`, `MPS/Irreducible`, `MPS/Periodic`, `MPS/Structure` | Multi-block canonical forms and the general fundamental theorem. |
-| 5b | `MPS/RFP` | Renormalization fixed points. |
-| 6 | `Wielandt` | The quantum Wielandt inequality and primitivity. |
+| Directories | Content |
+|---|---|
+| `Algebra`, `QCA`, `Network` | Algebra used by the tensor networks, quantum cellular automata on spin chains, and contractions of general networks. |
+| `MPS/Tensor`, `MPS/Transfer`, `MPS/Operator` | Matrix product tensors, words, gauges and blocking; transfer maps, primitivity, spectral gaps and overlaps; matrix product operators. |
+| `MPS/CanonicalForm`, `MPS/FundamentalTheorem` | Canonical forms and bases of normal tensors; the single-block and the general fundamental theorem. |
+| `MPS/ParentHamiltonian` | Parent Hamiltonians, their ground spaces and gaps. |
+| `MPS/Symmetry`, `MPS/MPDO`, `MPS/MPU`, `MPS/Preparation`, `MPS/AreaLaw`, `MPS/RFP` | Symmetries, density operators, matrix product unitaries, preparation circuits, the area law, renormalization fixed points. |
+| `PEPS` | The two-dimensional generalization, in its own sequence of layers. |
+| `MPS/Examples`, `PEPS/Examples` | Worked examples. |
 
-`PiAlgebra` carries algebraic variants of the fundamental theorem, `PEPS` the
-two-dimensional generalization, `QCA` quantum cellular automata on spin
-chains, and `MPS/ParentHamiltonian`, `MPS/Examples` the parent-Hamiltonian
-and worked-example material. Everything lives under a single import surface,
-`TNLean.lean`, which lists every module; `scripts/check_policies.sh --fix`
-updates it.
+Everything lives under a single import surface, `TNLean.lean`, which lists every
+module; `scripts/check_policies.sh --fix` updates it.
 
 ### Key definitions
 
 A handful of names recur throughout the library and are worth knowing before
-you start reading. The root-level `MPSTensor` abbreviation and the finite-family
-API live in the companion QICLean library; its operations and predicates use
-the `Kraus` namespace. TNLean retains the matrix-product-state vocabulary in
+you start reading. The operations and predicates of finite families of matrices
+live in the companion QICLean library, in the `Kraus` namespace. TNLean holds the
+matrix-product-state vocabulary in `TNLean/MPS/Tensor.lean` and
 `TNLean/MPS/Tensor/Defs.lean`:
 
 | Name | What it is | Defined in |
 |---|---|---|
-| `MPSTensor d D` | A `Fin d`-indexed family of `D × D` complex matrices — the tensor `A^i` of a matrix product state. | `QICLean/Kraus/Word.lean` |
+| `MPSTensor d D` | A `Fin d`-indexed family of `D × D` complex matrices — the tensor `A^i` of a matrix product state. | `TNLean/MPS/Tensor.lean` |
 | `Kraus.evalWord` | The matrix product `A_{i_1} A_{i_2} \cdots A_{i_n}` along a word of physical indices. | `QICLean/Kraus/Word.lean` |
 | `Kraus.IsInjective` | The matrices of a tensor span the full matrix algebra. | `QICLean/Kraus/Injectivity.lean` |
 | `Kraus.IsNormal` | The tensor becomes injective after blocking sites (eventual full Kraus rank). | `QICLean/Kraus/Injectivity.lean` |
@@ -179,8 +173,8 @@ alongside the corresponding blueprint chapters:
 
 From there, `blueprint/src/chapter/ch09_canonical.tex` through
 `ch11_fundamental_theorem_core.tex` and the corresponding
-`TNLean/MPS/CanonicalForm/`, `TNLean/MPS/BNT/` source cover the general,
-multi-block case.
+`TNLean/MPS/CanonicalForm/` and `TNLean/MPS/FundamentalTheorem/Sectors/` source
+cover the general, multi-block case.
 
 ## 5. Make your first change
 

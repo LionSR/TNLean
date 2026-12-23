@@ -98,35 +98,30 @@ noncomputable def actionSynthesis (a x y : Fin 2)
     Matrix (Fin (fibBlockDim a * fibNimDim x)) (Fin (fibNimDim y)) ℂ :=
   complexOfGolden (actionSynthesisGolden a x y μ)
 
-set_option maxRecDepth 8000 in
 private theorem fusion_retractGolden : ∀ (a b : Fin 2)
     (q : (c : Fin 2) × Fin (fibMult a b c)),
     fusionAnalysisGolden a b q.1 q.2 * fusionSynthesisGolden a b q.1 q.2 = 1 := by
   intro a b
   fin_cases a <;> fin_cases b <;> decide +kernel
 
-set_option maxRecDepth 8000 in
 private theorem fusion_orthogonalGolden : ∀ (a b : Fin 2)
     (q t : (c : Fin 2) × Fin (fibMult a b c)), q ≠ t →
     fusionAnalysisGolden a b q.1 q.2 * fusionSynthesisGolden a b t.1 t.2 = 0 := by
   intro a b
   fin_cases a <;> fin_cases b <;> decide +kernel
 
-set_option maxRecDepth 8000 in
 private theorem action_retractGolden : ∀ (a x : Fin 2)
     (q : (y : Fin 2) × Fin (fibMult a x y)),
     actionAnalysisGolden a x q.1 q.2 * actionSynthesisGolden a x q.1 q.2 = 1 := by
   intro a x
   fin_cases a <;> fin_cases x <;> decide +kernel
 
-set_option maxRecDepth 8000 in
 private theorem action_orthogonalGolden : ∀ (a x : Fin 2)
     (q t : (y : Fin 2) × Fin (fibMult a x y)), q ≠ t →
     actionAnalysisGolden a x q.1 q.2 * actionSynthesisGolden a x t.1 t.2 = 0 := by
   intro a x
   fin_cases a <;> fin_cases x <;> decide +kernel
 
-set_option maxRecDepth 8000 in
 private theorem fusion_letterGolden : ∀ (a b : Fin 2) (p : Fin 2 × Fin 2),
     mulGoldenTensor (fibBlockGolden a) (fibBlockGolden b) p =
       ∑ q : (c : Fin 2) × Fin (fibMult a b c),
@@ -134,7 +129,6 @@ private theorem fusion_letterGolden : ∀ (a b : Fin 2) (p : Fin 2 × Fin 2),
           fusionAnalysisGolden a b q.1 q.2 := by
   decide +kernel
 
-set_option maxRecDepth 8000 in
 private theorem action_letterGolden : ∀ (a x i : Fin 2),
     actTensorR (fibBlockGolden a) (fibNimTargetsGolden x) i =
       ∑ q : (y : Fin 2) × Fin (fibMult a x y),

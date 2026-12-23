@@ -262,6 +262,48 @@ theorem aux₄_eq_raw (own : Fin L → Party) (A B C : Party) (a w : ℕ)
     simp only [mem_interval] at hnotLeft ⊢
     split_ifs <;> first | rfl | omega
 
+/-- After the exchange the four band widths to the left of `a` belong to `C`. -/
+private theorem main₄_owner_eq
+    (own : Fin L → Party) (A B C : Party) (a w : ℕ) (hw : 1 ≤ w) (hleft : 8 * w ≤ a)
+    (hC : ∀ x ∈ interval L (a - 8 * w) a, own x = C) :
+    ∀ x ∈ interval L (a - 4 * w) a, (main₄ own A B C a w).owner x = C := by
+  intro x hx
+  rw [main₄_owner_normal_form own A B C a w hw hleft hC]
+  have hown : own x = C := hC x (by
+    simp only [mem_interval] at hx ⊢
+    omega)
+  rw [hown]
+  simp only [mem_interval] at hx ⊢
+  split_ifs <;> first | rfl | omega
+
+/-- After the first dissolution step the sites from `a - 5w` to `a + w` belong to `A`. -/
+private theorem main₅_owner_eq
+    (own : Fin L → Party) (A B C : Party) (a w : ℕ) (hw : 1 ≤ w) (hleft : 8 * w ≤ a)
+    (hC : ∀ x ∈ interval L (a - 8 * w) a, own x = C)
+    (hA : ∀ x ∈ interval L a (a + w), own x = A) :
+    ∀ x ∈ interval L (a - 5 * w) (a + w), (main₅ own A B C a w).owner x = A := by
+  intro x hx
+  simp only [main₅, Sheet.changeOwner]
+  rw [main₄_owner_normal_form own A B C a w hw hleft hC]
+  by_cases hxA : x ∈ interval L a (a + w)
+  · have hown := hA x hxA
+    rw [hown]
+    simp only [mem_interval] at hx hxA ⊢
+    split_ifs <;> first | rfl | omega
+  · simp only [mem_interval] at hx hxA ⊢
+    split_ifs <;> first | rfl | omega
+
+/-- Before the last step the sites from `a - 6w` to `a - 3w` belong to `B`. -/
+private theorem main₇_owner_eq
+    (own : Fin L → Party) (A B C : Party) (a w : ℕ) (hw : 1 ≤ w) (hleft : 8 * w ≤ a)
+    (hC : ∀ x ∈ interval L (a - 8 * w) a, own x = C) :
+    ∀ x ∈ interval L (a - 6 * w) (a - 3 * w), (main₇ own A B C a w).owner x = B := by
+  intro x hx
+  simp only [main₇, main₆, main₅, Sheet.changeOwner]
+  rw [main₄_owner_normal_form own A B C a w hw hleft hC]
+  simp only [mem_interval] at hx ⊢
+  split_ifs <;> first | rfl | omega
+
 variable [DecidableEq Party]
 
 /-- The information sets of the exchange. The common-C interval across the upper
@@ -418,6 +460,9 @@ private theorem exchange_circuit (own : Fin L → Party) (A B C : Party) (a w : 
     Word.isSourceBounded_toOriginalCircuit _ hw,
     Word.nonprivateCount_toOriginalCircuit_of_sourceCount_eq_zero _ hw h0⟩
 
+private theorem append_pair_append {α : Type*} (pre : List α) (x y : α) (post : List α) :
+    pre ++ [x, y] ++ post = pre ++ x :: y :: post := by simp
+
 /-- An INTERMEDIATE one-band construction from exactly the primitive information bounds.
 It constructs every map; no circuit, output vector or evolving-state information bound is supplied.
 The eventual source theorem must derive the eight estimates from logarithmic separation. -/
@@ -480,27 +525,11 @@ theorem circuits_of_primitive_information
       omega
     exact ite_eq_left hx'
   have h₄ : ∀ x ∈ interval L (a - 4 * w) a,
-      (main₄ own A B C a w).owner x = C := by
-    intro x hx
-    rw [main₄_owner_normal_form own A B C a w hw hleft hC]
-    have hown : own x = C := hC x (by
-      simp only [mem_interval] at hx ⊢
-      omega)
-    rw [hown]
-    simp only [mem_interval] at hx ⊢
-    split_ifs <;> first | rfl | omega
+      (main₄ own A B C a w).owner x = C :=
+    main₄_owner_eq own A B C a w hw hleft hC
   have h₅ : ∀ x ∈ interval L (a - 5 * w) (a + w),
-      (main₅ own A B C a w).owner x = A := by
-    intro x hx
-    simp only [main₅, Sheet.changeOwner]
-    rw [main₄_owner_normal_form own A B C a w hw hleft hC]
-    by_cases hxA : x ∈ interval L a (a + w)
-    · have hown := hA x hxA
-      rw [hown]
-      simp only [mem_interval] at hx hxA ⊢
-      split_ifs <;> first | rfl | omega
-    · simp only [mem_interval] at hx hxA ⊢
-      split_ifs <;> first | rfl | omega
+      (main₅ own A B C a w).owner x = A :=
+    main₅_owner_eq own A B C a w hw hleft hC hA
   have h₆ : ∀ x ∈ interval L (a - 3 * w) a,
       (main₆ own A B C a w).owner x = B := by
     intro x hx
@@ -509,12 +538,8 @@ theorem circuits_of_primitive_information
       omega
     exact ite_eq_left hx'
   have h₇ : ∀ x ∈ interval L (a - 6 * w) (a - 3 * w),
-      (main₇ own A B C a w).owner x = B := by
-    intro x hx
-    simp only [main₇, main₆, main₅, Sheet.changeOwner]
-    rw [main₄_owner_normal_form own A B C a w hw hleft hC]
-    simp only [mem_interval] at hx ⊢
-    split_ifs <;> first | rfl | omega
+      (main₇ own A B C a w).owner x = B :=
+    main₇_owner_eq own A B C a w hw hleft hC
   have hsteps : ∀ j : Fin 8, ∃ c :
       OriginalCircuit (stackSystem (Sheet.system q) (pre ++ frames own A B C a w j.val ++ post) W)
         (stackSystem (Sheet.system q) (pre ++ frames own A B C a w (j.val + 1) ++ post) W),
@@ -566,12 +591,7 @@ theorem circuits_of_primitive_information
       · simpa [participants] using hc
       · norm_num
     · rw [frames.eq_4, frames.eq_5]
-      rw [show pre ++ [main₀ own, aux₃ A B C a w] ++ post =
-          pre ++ main₀ own :: aux₃ A B C a w :: post by
-            simp only [List.append_assoc, List.cons_append, List.nil_append],
-        show pre ++ [main₄ own A B C a w, aux₄ own A B C a w] ++ post =
-          pre ++ main₄ own A B C a w :: aux₄ own A B C a w :: post by
-            simp only [List.append_assoc, List.cons_append, List.nil_append]]
+      rw [append_pair_append pre, append_pair_append pre]
       obtain ⟨cx, hx, hsx, hzero⟩ := exchange_circuit own A B C a w hΩ hI₃
       have hwith : ∃ c : OriginalCircuit
           (stackSystem (Sheet.system q) (pre ++ main₀ own :: aux₃ A B C a w :: post) W)
@@ -589,12 +609,7 @@ theorem circuits_of_primitive_information
         simpa only [nonprivateCount_liftTwo] using hzero
       simpa [participants] using hwith
     · rw [frames.eq_5, frames.eq_6]
-      rw [show pre ++ [main₄ own A B C a w, aux₄ own A B C a w] ++ post =
-          pre ++ main₄ own A B C a w :: aux₄ own A B C a w :: post by
-            simp only [List.append_assoc, List.cons_append, List.nil_append],
-        show pre ++ [main₅ own A B C a w, aux₄ own A B C a w] ++ post =
-          pre ++ main₅ own A B C a w :: aux₄ own A B C a w :: post by
-            simp only [List.append_assoc, List.cons_append, List.nil_append]]
+      rw [append_pair_append pre, append_pair_append pre]
       have hop := death_liftOne (main₄ own A B C a w)
         (interval L (a - 4 * w) a) C A h₄ hΩ hI₄ pre
         (aux₄ own A B C a w :: post) ξ hξ
@@ -604,12 +619,7 @@ theorem circuits_of_primitive_information
       simp only [participants, Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
       tauto
     · rw [frames.eq_6, frames.eq_7]
-      rw [show pre ++ [main₅ own A B C a w, aux₄ own A B C a w] ++ post =
-          pre ++ main₅ own A B C a w :: aux₄ own A B C a w :: post by
-            simp only [List.append_assoc, List.cons_append, List.nil_append],
-        show pre ++ [main₆ own A B C a w, aux₄ own A B C a w] ++ post =
-          pre ++ main₆ own A B C a w :: aux₄ own A B C a w :: post by
-            simp only [List.append_assoc, List.cons_append, List.nil_append]]
+      rw [append_pair_append pre, append_pair_append pre]
       have hop := death_liftOne (main₅ own A B C a w)
         (interval L (a - 5 * w) (a + w)) A B h₅ hΩ hI₅ pre
         (aux₄ own A B C a w :: post) ξ hξ
@@ -619,12 +629,7 @@ theorem circuits_of_primitive_information
       simp only [participants, Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
       tauto
     · rw [frames.eq_7, frames.eq_8]
-      rw [show pre ++ [main₆ own A B C a w, aux₄ own A B C a w] ++ post =
-          pre ++ main₆ own A B C a w :: aux₄ own A B C a w :: post by
-            simp only [List.append_assoc, List.cons_append, List.nil_append],
-        show pre ++ [main₇ own A B C a w, aux₄ own A B C a w] ++ post =
-          pre ++ main₇ own A B C a w :: aux₄ own A B C a w :: post by
-            simp only [List.append_assoc, List.cons_append, List.nil_append]]
+      rw [append_pair_append pre, append_pair_append pre]
       have hop := birth_liftOne (main₆ own A B C a w)
         (interval L (a - 3 * w) a) B C h₆ hΩ hI₆ pre
         (aux₄ own A B C a w :: post) ξ hξ
@@ -635,12 +640,7 @@ theorem circuits_of_primitive_information
       tauto
     · rw [frames.eq_8, show frames own A B C a w 8 =
           [main₈ own A B C a w, aux₄ own A B C a w] from rfl]
-      rw [show pre ++ [main₇ own A B C a w, aux₄ own A B C a w] ++ post =
-          pre ++ main₇ own A B C a w :: aux₄ own A B C a w :: post by
-            simp only [List.append_assoc, List.cons_append, List.nil_append],
-        show pre ++ [main₈ own A B C a w, aux₄ own A B C a w] ++ post =
-          pre ++ main₈ own A B C a w :: aux₄ own A B C a w :: post by
-            simp only [List.append_assoc, List.cons_append, List.nil_append]]
+      rw [append_pair_append pre, append_pair_append pre]
       have hop := death_liftOne (main₇ own A B C a w)
         (interval L (a - 6 * w) (a - 3 * w)) B C h₇ hΩ hI₇ pre
         (aux₄ own A B C a w :: post) ξ hξ

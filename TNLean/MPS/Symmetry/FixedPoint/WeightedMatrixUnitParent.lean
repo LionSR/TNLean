@@ -139,7 +139,8 @@ theorem ker_hamiltonian_translationInvariant_normalizedBondInteraction_le_parent
   apply Submodule.span_le.mpr
   rintro x (rfl : x = WithLp.toLp 2 (mpv B))
   change WithLp.toLp 2 (Matrix.toLin' (parentRingInteraction B 2 N).hamiltonian (mpv B)) = 0
-  rw [Matrix.toLin'_apply, hamiltonian_parentRingInteraction_mulVec_mpv, WithLp.toLp_zero]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hamiltonian_parentRingInteraction_mulVec_mpv,
+    WithLp.toLp_zero]
 
 /-- Every periodic zero mode of the bond interaction is a zero mode of
 its canonical parent. Source: arXiv:1010.3732, Section II.F.2,

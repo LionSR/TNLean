@@ -178,7 +178,7 @@ theorem path_const_fin
     (hρ : ∀ i : Fin n, ∀ x ∉ (st i).sites, ρ i.castSucc x = ρ i.succ x) (x : ι)
     {a b : Fin (n + 1)} (hab : a ≤ b)
     (h : ∀ i : Fin n, (a : ℕ) ≤ i → (i : ℕ) < b → x ∉ (st i).sites) : ρ a x = ρ b x :=
-  path_const hρ x a (Nat.le_of_lt_succ a.2) b hab (Nat.le_of_lt_succ b.2) h
+  path_const hρ x a (Nat.le_of_lt_succ a.isLt) b hab (Nat.le_of_lt_succ b.isLt) h
 
 theorem exists_outEnd {x : ι} (h : ∃ i, x ∈ (st i).sites) :
     ∃ i, x ∈ (st i).sites ∧ ¬LaterTouch st i x := by
@@ -213,15 +213,16 @@ instance : DecidableEq (Edge st) := by unfold Edge; infer_instance
 
 /-- The step at which a wire ends: the largest index below `e.2` touching the site `e.1`. -/
 def prevIdx (e : Edge st) : Fin n :=
-  (Finset.univ.filter fun j => j < e.1.2 ∧ e.1.1 ∈ (st j).sites).max'
-    (let ⟨j, hj, hx⟩ := e.2.2; ⟨j, by simp [hj, hx]⟩)
+  (Finset.univ.filter fun j => j < e.val.2 ∧ e.val.1 ∈ (st j).sites).max'
+    (let ⟨j, hj, hx⟩ := e.property.2; ⟨j, by simp [hj, hx]⟩)
 
-theorem prevIdx_spec (e : Edge st) : prevIdx st e < e.1.2 ∧ e.1.1 ∈ (st (prevIdx st e)).sites := by
-  have h := Finset.max'_mem (Finset.univ.filter fun j => j < e.1.2 ∧ e.1.1 ∈ (st j).sites)
-    (let ⟨j, hj, hx⟩ := e.2.2; ⟨j, by simp [hj, hx]⟩)
+theorem prevIdx_spec (e : Edge st) : prevIdx st e < e.val.2 ∧ e.val.1 ∈ (st (prevIdx st e)).sites :=
+    by
+  have h := Finset.max'_mem (Finset.univ.filter fun j => j < e.val.2 ∧ e.val.1 ∈ (st j).sites)
+    (let ⟨j, hj, hx⟩ := e.property.2; ⟨j, by simp [hj, hx]⟩)
   exact (Finset.mem_filter.mp h).2
 
-theorem le_prevIdx (e : Edge st) {j : Fin n} (hj : j < e.1.2) (hx : e.1.1 ∈ (st j).sites) :
+theorem le_prevIdx (e : Edge st) {j : Fin n} (hj : j < e.val.2) (hx : e.val.1 ∈ (st j).sites) :
     j ≤ prevIdx st e :=
   Finset.le_max' _ j (by simp [hj, hx])
 
@@ -241,15 +242,15 @@ theorem prevIdx_edgeInto (j : Fin n) (x : ι) (hx : x ∈ (st j).sites) (h : Ear
   exact Fin.find_min h hlt ⟨lt_of_not_ge hjp, hmem⟩
 
 theorem edgeInto_prevIdx (e : Edge st) :
-    edgeInto st (prevIdx st e) e.1.1 (prevIdx_spec st e).2
-      ⟨e.1.2, (prevIdx_spec st e).1, e.2.1⟩ = e := by
+    edgeInto st (prevIdx st e) e.val.1 (prevIdx_spec st e).2
+      ⟨e.val.2, (prevIdx_spec st e).1, e.property.1⟩ = e := by
   refine Subtype.ext (Prod.ext rfl ?_)
-  refine (Fin.find_eq_iff _).mpr ⟨⟨(prevIdx_spec st e).1, e.2.1⟩, fun i hi h => ?_⟩
+  refine (Fin.find_eq_iff _).mpr ⟨⟨(prevIdx_spec st e).1, e.property.1⟩, fun i hi h => ?_⟩
   exact absurd (le_prevIdx st e hi h.2) (not_le.mpr h.1)
 
 /-- The tail of a wire: the output (ket) vertex of the step `e.2`. Vertices `inl j` are the input
 (bra) vertices and vertices `inr i` the output (ket) vertices. -/
-def tail (e : Edge st) : Fin n ⊕ Fin n := .inr e.1.2
+def tail (e : Edge st) : Fin n ⊕ Fin n := .inr e.val.2
 
 /-- The head of a wire: the input (bra) vertex of the next step touching its site. -/
 def head (e : Edge st) : Fin n ⊕ Fin n := .inl (prevIdx st e)
@@ -342,7 +343,7 @@ theorem wire_castSucc_eq_succ {i : Fin n} {x : ι} (hx : x ∉ (st i).sites) :
     · exact hx ((Fin.ext hj.symm : j = i) ▸ hx')
 
 theorem wire_last (x : ι) : wire st σ τ β (Fin.last n) x = τ x :=
-  wire_eq_of_not st σ τ β fun j hj _ => absurd j.2 (not_lt.mpr hj)
+  wire_eq_of_not st σ τ β fun j hj _ => absurd j.isLt (not_lt.mpr hj)
 
 theorem wire_zero (hσ : ∀ x, Untouched st x → σ x = τ x) (x : ι) :
     wire st σ τ β 0 x = σ x := by
@@ -357,8 +358,8 @@ theorem wire_zero (hσ : ∀ x, Untouched st x → σ x = τ x) (x : ι) :
     rw [wire_eq_of_not st σ τ β fun j _ => h j]
     exact (hσ x h).symm
 
-theorem wire_edge (e : Edge st) : wire st σ τ β e.1.2.castSucc e.1.1 = β e := by
-  rw [wire_castSucc st σ τ β e.2.1, outVal, dite_eq_left e.2.2]
+theorem wire_edge (e : Edge st) : wire st σ τ β e.val.2.castSucc e.val.1 = β e := by
+  rw [wire_castSucc st σ τ β e.property.1, outVal, dite_eq_left e.property.2]
   rfl
 
 theorem wire_injective (σ τ : ι → Fin q) : Function.Injective (wire st σ τ) := fun β β' h =>
@@ -374,24 +375,24 @@ variable {st} {ρ : Fin (n + 1) → ι → Fin q}
 theorem eq_wire_of_path {σ τ : ι → Fin q}
     (hρ : ∀ i : Fin n, ∀ x ∉ (st i).sites, ρ i.castSucc x = ρ i.succ x)
     (h0 : ρ 0 = σ) (hn : ρ (Fin.last n) = τ) :
-    ρ = wire st σ τ (fun e => ρ e.1.2.castSucc e.1.1) := by
+    ρ = wire st σ τ (fun e => ρ e.val.2.castSucc e.val.1) := by
   funext k x
   by_cases h : ∃ j : Fin n, (k : ℕ) ≤ j ∧ x ∈ (st j).sites
   · have hs := Fin.find_spec h
     set j := Fin.find _ h
     rw [wire, dite_eq_left h]
     have hkj : ρ k x = ρ j.castSucc x :=
-      path_const hρ x k (Nat.le_of_lt_succ k.2) j hs.1 j.2.le
+      path_const hρ x k (Nat.le_of_lt_succ k.isLt) j hs.1 j.isLt.le
         fun i hki hij hxi => Fin.find_min h hij ⟨hki, hxi⟩
     rw [hkj, outVal]
     split_ifs with hl
     · rfl
     · rw [← h0]
-      exact (path_const hρ x 0 (Nat.zero_le _) j (Nat.zero_le _) j.2.le
+      exact (path_const hρ x 0 (Nat.zero_le _) j (Nat.zero_le _) j.isLt.le
         fun i _ hij hxi => hl ⟨i, hij, hxi⟩).symm
   · push Not at h
     rw [wire_eq_of_not _ _ _ _ h, ← hn]
-    exact path_const hρ x k (Nat.le_of_lt_succ k.2) n (Nat.le_of_lt_succ k.2) le_rfl
+    exact path_const hρ x k (Nat.le_of_lt_succ k.isLt) n (Nat.le_of_lt_succ k.isLt) le_rfl
       fun i hki _ => h i hki
 
 end Path
@@ -402,21 +403,22 @@ variable [NeZero q]
 touched later, the open legs elsewhere, and `0` for a product zero vector. -/
 def ketCfg (i : Fin n) (lab : {e // IsIncident (tail st) (head st) (.inr i) e} → Fin q)
     (o : Group st (.inr i)) : (st i).sites → Fin q := fun x =>
-  if h : LaterTouch st i x.1 then lab ⟨⟨(x.1, i), x.2, h⟩, Or.inl rfl⟩
-  else if hk : (st i).ket.isSome then o ⟨x.1, x.2, h, hk⟩ else 0
+  if h : LaterTouch st i x.val then lab ⟨⟨(x.val, i), x.property, h⟩, Or.inl rfl⟩
+  else if hk : (st i).ket.isSome then o ⟨x.val, x.property, h, hk⟩ else 0
 
 /-- The local input configuration of the bra vertex of the step `j`. -/
 def braCfg (j : Fin n) (lab : {e // IsIncident (tail st) (head st) (.inl j) e} → Fin q)
     (o : Group st (.inl j)) : (st j).sites → Fin q := fun x =>
-  if h : EarlierTouch st j x.1 then
-    lab ⟨edgeInto st j x.1 x.2 h, Or.inr (congrArg Sum.inl (prevIdx_edgeInto st j x.1 x.2 h))⟩
-  else if hb : (st j).bra.isSome then o ⟨x.1, x.2, h, hb⟩ else 0
+  if h : EarlierTouch st j x.val then
+    lab ⟨edgeInto st j x.val x.property h,
+      Or.inr (congrArg Sum.inl (prevIdx_edgeInto st j x.val x.property h))⟩
+  else if hb : (st j).bra.isSome then o ⟨x.val, x.property, h, hb⟩ else 0
 
 /-- The open-leg configurations read off from an output configuration `σ` and an input
 configuration `τ`. -/
 def groupsOf (σ τ : ι → Fin q) : (v : Fin n ⊕ Fin n) → Group st v
-  | .inl _ => fun x => τ x.1
-  | .inr _ => fun x => σ x.1
+  | .inl _ => fun x => τ x.val
+  | .inr _ => fun x => σ x.val
 
 /-- A site whose first step has the product zero vector as input. -/
 def FixedIn (x : ι) : Prop :=
@@ -436,29 +438,29 @@ theorem ketCfg_groupsOf {σ τ : ι → Fin q} (hG : Good st σ τ) (β : Edge s
     ketCfg st i (fun e => β e) (groupsOf st σ τ (.inr i)) =
       fun x : (st i).sites => wire st σ τ β i.castSucc x := by
   funext x
-  rw [wire_castSucc st σ τ β x.2, ketCfg, outVal]
-  by_cases h : LaterTouch st i x.1
+  rw [wire_castSucc st σ τ β x.property, ketCfg, outVal]
+  by_cases h : LaterTouch st i x.val
   · rw [dite_eq_left h, dite_eq_left h]
   · rw [dite_eq_right h, dite_eq_right h]
     by_cases hk : (st i).ket.isSome
     · rw [dite_eq_left hk]
       rfl
     · rw [dite_eq_right hk]
-      exact (hG.2.2 x ⟨i, x.2, h, by simpa using hk⟩).symm
+      exact (hG.2.2 x ⟨i, x.property, h, by simpa using hk⟩).symm
 
 theorem braCfg_groupsOf {σ τ : ι → Fin q} (hG : Good st σ τ) (β : Edge st → Fin q) (j : Fin n) :
     braCfg st j (fun e => β e) (groupsOf st σ τ (.inl j)) =
       fun x : (st j).sites => wire st σ τ β j.succ x := by
   funext x
-  rw [wire_succ st σ τ β x.2, braCfg]
-  by_cases h : EarlierTouch st j x.1
+  rw [wire_succ st σ τ β x.property, braCfg]
+  by_cases h : EarlierTouch st j x.val
   · rw [dite_eq_left h, dite_eq_left h]
   · rw [dite_eq_right h, dite_eq_right h]
     by_cases hb : (st j).bra.isSome
     · rw [dite_eq_left hb]
       rfl
     · rw [dite_eq_right hb]
-      exact (hG.2.1 x ⟨j, x.2, h, by simpa using hb⟩).symm
+      exact (hG.2.1 x ⟨j, x.property, h, by simpa using hb⟩).symm
 
 variable [Fintype ι]
 

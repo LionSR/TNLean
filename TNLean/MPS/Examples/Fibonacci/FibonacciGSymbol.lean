@@ -255,7 +255,7 @@ theorem fibStringNetGauge_ne_zero (f : Fin 2) (p : Fin (fibBlockDim f)) :
 /-- Bridge: on edge label `τ`, the diagonal bond similarity `h(u, l) = (v_u/v_l)^{1/2}` carries
 every letter of the source's tensor (arXiv:1511.08090, `AnyonsPEPS.tex` lines 1262–1265) to the
 letter of the F-symbol block: `h S^{x'x} h⁻¹ = B_f^{x'x}`. The G-symbol is moved to the
-F-symbol slots of `fibBlock_eq_fSymbol` by the tetrahedral symmetry, and the factors
+F-symbol slots of `fibBlock_apply_eq_fSymbol` by the tetrahedral symmetry, and the factors
 `√(v_a v_b v_c v_d)/(v_{x'} v_d)` are absorbed by `h`. -/
 theorem fibStringNetEdgeTau_conj (f x' x : Fin 2) :
     Matrix.diagonal (fibStringNetGauge f) * fibStringNetEdgeTau f (x', x) *

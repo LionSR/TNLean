@@ -302,7 +302,7 @@ theorem lattice_mem_current_or_terminal_before {a₀ : ℝ}
   have hZ : (boundaryEndpoints Λ A).Nonempty :=
     (Finset.card_pos.mp hboundary).elim fun e he ↦
       (Sym2.mk_surjective e).elim fun uv huv ↦
-        ⟨uv.1.1, mem_boundaryEndpoints_of_mem_edgeBoundary he
+        ⟨uv.1.val, mem_boundaryEndpoints_of_mem_edgeBoundary he
           (huv ▸ Sym2.mem_mk_left uv.1 uv.2)⟩
   induction j with
   | zero =>

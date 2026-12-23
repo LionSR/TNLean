@@ -10,12 +10,13 @@ import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
 /-!
 # The rescaling-stable example `R`: strong `ZZ` and weak `XX` symmetry
 
-**Source.** The project example `R` of `TNLean/MPS/MPDO/RescalingStableLengthDependentRFP.lean`,
-motivated by Cirac, Pérez-García, Schuch, Verstraete 2017 (arXiv:1606.00608), Theorem 4.14 and
-`Papers/1606.00608/MPDO-22-12-17-2.tex` lines 995–1010; it is not a tensor printed in the
-source. Each site carries two qubits, and on the support of `ρ^{(N)}(R)` the second qubit of
-site `n` equals the first qubit of site `n + 1` (`mpo_R_entry_formula`). The strong and weak
-symmetries are those of Sun 2025 (arXiv:2504.16985), `References/2504.16985/main.tex` line 182.
+**Source.** The project example `R` of
+`TNLean/MPS/Examples/Dimer/RescalingStableLengthDependentRFP.lean`, motivated by Cirac,
+Pérez-García, Schuch, Verstraete 2017 (arXiv:1606.00608), Theorem 4.14 and
+`Papers/1606.00608/MPDO-22-12-17-2.tex` lines 995–1010; it is not a tensor printed in the source.
+Each site carries two qubits, and on the support of `ρ^{(N)}(R)` the second qubit of site `n` equals
+the first qubit of site `n + 1` (`mpo_R_entry_formula`). The strong and weak symmetries are those of
+Sun 2025 (arXiv:2504.16985), `References/2504.16985/main.tex` line 182.
 
 **Formalized here.** Project result: `ρ^{(N)}(R)` is strongly symmetric under
 `(σ_z ⊗ σ_z)^{⊗N}` with eigenvalue `1` at every positive length, because on the support the

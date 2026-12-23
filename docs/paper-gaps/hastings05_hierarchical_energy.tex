@@ -73,13 +73,13 @@ unit vector in the final space, in particular for each
 $\alpha^h$.\footnote{\leanid{Matrix.abs_re_inner_hierarchySum_sub_le}
     and
     \leanid{Matrix.re_inner_hierarchySum_le_add}
-    in \doclink{TNLean/MPS/AreaLaw/LocalSolution/FinalStateEnergy}.}
+    in \path{QICLean/Spectral/LowEnergy/HierarchyEnergy.lean}.}
 Cross terms between different $\alpha^h$ play no role, and together with the
 count of low-energy orthonormal states it gives at most $2n$ final states
 once the right side of
 (\ref{eq:hastings05_hierarchical_energy_every_state}) is within $\Delta E/2$
 of the ground energy.\footnote{\leanid{Matrix.card_le_two_mul_re_trace_of_hierarchy}
-    in \doclink{TNLean/MPS/AreaLaw/LocalSolution/FinalStateEnergy}.}
+    in \path{QICLean/Spectral/LowEnergy/HierarchyEnergy.lean}.}
 
 \section{The closing link}
 The chain of supersites is periodic (lines 626--628). The binary tree of joining
@@ -115,7 +115,7 @@ $N=2^h$ times a power of the residual $e$, which is exponentially small in
 $l_{\rm proj}/l_{\rm fac}$. Under the source's choice of $l_{\rm proj}$ it is
 therefore below $1$, so $R\Psi_a\ne0$ and at least one final state
 survives.\footnote{\leanid{Matrix.norm_sub_closingLinkWindow_le}
-    in \doclink{TNLean/MPS/AreaLaw/LocalSolution/ClosingLink}.}
+    in \path{QICLean/Spectral/LowEnergy/HierarchyEnergy.lean}.}
 A unit vector $\phi$ with $R\phi=\phi$ has $Q\phi=\phi$ and
 $|\operatorname{Re}\langle\phi,M_{N,1}\phi\rangle-\langle\Psi_a,M_{N,1}\Psi_a\rangle|\le x_h$
 by (\ref{eq:hastings05_hierarchical_energy_window}), so adding this to
@@ -132,7 +132,7 @@ bound; the physical application instead compares that sum with the original
 Hamiltonian $H$, as below.\footnote{\leanid{Matrix.re_inner_hierarchySum_add_le_add}
     and
     \leanid{Matrix.card_le_two_mul_re_trace_of_closingLink}
-    in \doclink{TNLean/MPS/AreaLaw/LocalSolution/ClosingLink}.}
+    in \path{QICLean/Spectral/LowEnergy/HierarchyEnergy.lean}.}
 The final states are thus those kept by $R$, a subspace of the source's
 final space: the construction has one window more than the source states,
 and its error has one radius more. Bound~(\ref{eq:hastings05_hierarchical_energy_periodic})

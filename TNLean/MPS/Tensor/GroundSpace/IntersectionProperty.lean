@@ -50,38 +50,6 @@ state of the parent Hamiltonian.
   definition, lines 2013--2078 for the intersection property)
 * [MPGSC18] arXiv:1804.04964, Section 3 (one-sided inverse)
 * [FNW92] Sections 3–4
-
-## External input: cumulative and exact word spans
-
-This file imports `TNLean.Wielandt.SpanGrowth.CumulativeToWordSpan`, which supplies
-the connection from the cumulative Wielandt bound to a concrete word-span theorem:
-
-> **Cumulative-to-word-span connection (Wielandt chain, Lemma 2(b) of arXiv:0909.5347).**
-> The cumulative span \(S_n(A)\) is the linear span of all word products of length
-> \(≤ n\).  `CumulativeToWordSpan` converts the statement "\(S_n(A)\) reaches the
-> full matrix algebra" into exact-length fullness, namely that the
-> word products of exactly length \(n\) (not just up to \(n\)) span \(M_D(ℂ)\).
-
-In the intersection property proof: the injectivity of `groundSpaceMap A L`
-(for \(L ≥ 1\)) requires the products \(A^\sigma\), with \(|\sigma| = L\), to
-span the full matrix algebra.  The Wielandt machinery
-supplies this conclusion from the injectivity hypothesis `Kraus.IsInjective A`:
-injectivity at length 1 implies word-span fullness at all positive lengths
-via the cumulative span chain, and `CumulativeToWordSpan` upgrades the
-cumulative conclusion to an exact-length word-span theorem.
-
-Under the aperiodicity hypothesis
-\[
-  I\in\operatorname{span}\{A^i: i\in[d]\},
-\]
-which follows here from injectivity at length one, the equivalence
-\[
-  S_n(A)=M_D(\mathbb C)
-  \quad\Longleftrightarrow\quad
-  \operatorname{span}\{A^w: |w|=n\}=M_D(\mathbb C)
-\]
-for \(n\ge 1\) is the cumulative-to-exact-length equivalence used to prove
-injectivity of the ground-space map.
 -/
 
 open scoped Matrix BigOperators

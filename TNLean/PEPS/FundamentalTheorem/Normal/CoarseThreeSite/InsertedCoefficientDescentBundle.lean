@@ -9,12 +9,12 @@ import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.InsertedCoefficient
 # The inserted-coefficient descent for the normal PEPS theorem
 
 The fiber-collapse `TNLean.PEPS.stateCoeff_coarseTensor_collapse` of
-`TNLean.PEPS.RegionBlock.CoarseThreeSite5` glues the coarse three-site closed state to
-the original closed state. This file mirrors that collapse with a matrix inserted on
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.ThreeRegionMerge` glues the coarse three-site
+closed state to the original closed state. This file mirrors that collapse with a matrix inserted on
 the coarse red-to-blue super-bond, descending the coarse edge-inserted coefficient
 `TNLean.PEPS.edgeInsertedCoeff` of the coarse tensor at its `r-b` edge to the
 whole-bundle red inserted coefficient `TNLean.PEPS.redBundleInsertedCoeff` of
-`TNLean.PEPS.RegionBlock.CoarseThreeSite6`.
+`TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.InsertedCoefficientDescent`.
 
 The coarse `r-b` super-bond carries the whole bundle of red-to-blue crossing edges
 (`TNLean.PEPS.CrossingConfig`), so a matrix on that super-bond couples every
@@ -47,28 +47,6 @@ namespace PEPS
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
-
-/-! ### Two global configurations agreeing off an edge
-
-The open-bond expansion of the edge-inserted coefficient couples two global virtual
-configurations that carry the same value on every edge other than the distinguished
-one. The inserted matrix couples their two values on the distinguished edge. -/
-
-/-- Two global virtual configurations agree off the edge `e` when they carry the same
-value on every edge other than `e`. -/
-def AgreeOffEdge (A : Tensor G d) (e : Edge G) (ζL ζR : VirtualConfig A) : Prop :=
-  ∀ f : Edge G, f ≠ e → ζL f = ζR f
-
-instance (A : Tensor G d) (e : Edge G) (ζL ζR : VirtualConfig A) :
-    Decidable (AgreeOffEdge (G := G) A e ζL ζR) := by
-  unfold AgreeOffEdge; infer_instance
-
-/-- On any edge incident to a middle vertex of `e`, two configurations agreeing off
-`e` coincide. -/
-theorem AgreeOffEdge.middle (A : Tensor G d) (e : Edge G) {ζL ζR : VirtualConfig A}
-    (h : AgreeOffEdge (G := G) A e ζL ζR) {v : V} (hv : v ∈ edgeMiddleVertices e)
-    (ie : IncidentEdge G v) : ζL ie.1 = ζR ie.1 :=
-  h ie.1 (edge_ne_of_middle_incident (G := G) e hv ie)
 
 /-! ### The open-bond expansion of the edge-inserted coefficient
 
@@ -107,14 +85,14 @@ theorem edgeRightLocalConfig_override (A : Tensor G d) (e : Edge G) (ζL : Virtu
         { edgeIndex := y
           leftResidual := (edgeBoundaryOfVirtualConfig (G := G) A e ζL).leftResidual
           rightResidual := (edgeBoundaryOfVirtualConfig (G := G) A e ζL).rightResidual } =
-      (fun ie : IncidentEdge G e.1.2 => overrideEdge (G := G) A e ζL y ie.1) := by
+      (fun ie : IncidentEdge G e.val.2 => overrideEdge (G := G) A e ζL y ie.val) := by
   funext ie
   by_cases hie : ie = edgeRightIncident (G := G) e
   · subst ie
     rw [edgeRightLocalConfig_edgeIndex]
     simp only [edgeRightIncident, overrideEdge, Function.update_self]
   · rw [edgeRightLocalConfig_residual (G := G) A e _ ⟨ie, hie⟩]
-    have hne : ie.1 ≠ e := fun h => hie (Subtype.ext h)
+    have hne : ie.val ≠ e := fun h => hie (Subtype.ext h)
     rw [overrideEdge_ne (G := G) A e ζL y hne]
     rfl
 
@@ -134,49 +112,49 @@ theorem edgeInsertedCoeff_eq_pairSum (A : Tensor G d) (e : Edge G) (σ : V → F
     (M : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ) :
     edgeInsertedCoeff (G := G) A e σ M =
       ∑ ζL : VirtualConfig A, ∑ y : Fin (A.bondDim e),
-        A.component e.1.1 (fun ie => ζL ie.1) (σ e.1.1) *
+        A.component e.val.1 (fun ie => ζL ie.val) (σ e.val.1) *
           M (ζL e) y *
-          (∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => ζL ie.1) (σ v)) *
-          A.component e.1.2 (fun ie => overrideEdge (G := G) A e ζL y ie.1) (σ e.1.2) := by
+          (∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => ζL ie.val) (σ v)) *
+          A.component e.val.2 (fun ie => overrideEdge (G := G) A e ζL y ie.val) (σ e.val.2) := by
   classical
   rw [edgeInsertedCoeff]
   -- Reindex `EdgeInsertedBoundaryConfig` as `(EdgeBoundaryConfig × right index y)` and
   -- rewrite each summand into boundary form, restoring the ordinary middle weight.
   rw [← Equiv.sum_comp (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e)
-    (fun β => A.component e.1.1 (edgeInsertedLeftLocalConfig (G := G) A e β) (σ e.1.1) *
+    (fun β => A.component e.val.1 (edgeInsertedLeftLocalConfig (G := G) A e β) (σ e.val.1) *
       M β.leftEdgeIndex β.rightEdgeIndex *
       edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-      A.component e.1.2 (edgeInsertedRightLocalConfig (G := G) A e β) (σ e.1.2)),
+      A.component e.val.2 (edgeInsertedRightLocalConfig (G := G) A e β) (σ e.val.2)),
     Fintype.sum_sigma' (fun (β0 : EdgeBoundaryConfig (G := G) A e) (y : Fin (A.bondDim e)) =>
-      A.component e.1.1 (edgeInsertedLeftLocalConfig (G := G) A e
+      A.component e.val.1 (edgeInsertedLeftLocalConfig (G := G) A e
             (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e ⟨β0, y⟩))
-          (σ e.1.1) *
+          (σ e.val.1) *
         M (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e ⟨β0, y⟩).leftEdgeIndex
           (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e ⟨β0, y⟩).rightEdgeIndex *
         edgeOpenMiddleWeight (G := G) A e σ
           (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e ⟨β0, y⟩).leftResidual
           (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e ⟨β0, y⟩).rightResidual *
-        A.component e.1.2 (edgeInsertedRightLocalConfig (G := G) A e
+        A.component e.val.2 (edgeInsertedRightLocalConfig (G := G) A e
             (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e ⟨β0, y⟩))
-          (σ e.1.2))]
+          (σ e.val.2))]
   have hsummand : ∀ (β0 : EdgeBoundaryConfig (G := G) A e) (y : Fin (A.bondDim e)),
-      A.component e.1.1 (edgeInsertedLeftLocalConfig (G := G) A e
+      A.component e.val.1 (edgeInsertedLeftLocalConfig (G := G) A e
             (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e ⟨β0, y⟩))
-          (σ e.1.1) *
+          (σ e.val.1) *
         M (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e ⟨β0, y⟩).leftEdgeIndex
           (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e ⟨β0, y⟩).rightEdgeIndex *
         edgeOpenMiddleWeight (G := G) A e σ
           (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e ⟨β0, y⟩).leftResidual
           (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e ⟨β0, y⟩).rightResidual *
-        A.component e.1.2 (edgeInsertedRightLocalConfig (G := G) A e
+        A.component e.val.2 (edgeInsertedRightLocalConfig (G := G) A e
             (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e ⟨β0, y⟩))
-          (σ e.1.2) =
-      A.component e.1.1 (edgeLeftLocalConfig (G := G) A e β0) (σ e.1.1) *
+          (σ e.val.2) =
+      A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β0) (σ e.val.1) *
         M β0.edgeIndex y *
         edgeMiddleWeight (G := G) A e σ β0 *
-        A.component e.1.2 (edgeRightLocalConfig (G := G) A e
+        A.component e.val.2 (edgeRightLocalConfig (G := G) A e
           { edgeIndex := y, leftResidual := β0.leftResidual,
-            rightResidual := β0.rightResidual }) (σ e.1.2) := by
+            rightResidual := β0.rightResidual }) (σ e.val.2) := by
     intro β0 y
     rw [edgeMiddleWeight_eq_edgeOpenMiddleWeight]
     rfl
@@ -188,37 +166,37 @@ theorem edgeInsertedCoeff_eq_pairSum (A : Tensor G d) (e : Edge G) (σ : V → F
   refine Finset.sum_congr rfl (fun y _ => ?_)
   calc
     (∑ β0 : EdgeBoundaryConfig (G := G) A e,
-        A.component e.1.1 (edgeLeftLocalConfig (G := G) A e β0) (σ e.1.1) *
+        A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β0) (σ e.val.1) *
           M β0.edgeIndex y *
           edgeMiddleWeight (G := G) A e σ β0 *
-          A.component e.1.2 (edgeRightLocalConfig (G := G) A e
+          A.component e.val.2 (edgeRightLocalConfig (G := G) A e
             { edgeIndex := y, leftResidual := β0.leftResidual,
-              rightResidual := β0.rightResidual }) (σ e.1.2))
+              rightResidual := β0.rightResidual }) (σ e.val.2))
         = ∑ β0 : EdgeBoundaryConfig (G := G) A e,
             ∑ η : EdgeMiddleConfig (G := G) A e β0,
-              A.component e.1.1 (edgeLeftLocalConfig (G := G) A e β0) (σ e.1.1) *
+              A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β0) (σ e.val.1) *
                 M β0.edgeIndex y *
                 (∏ v ∈ edgeMiddleVertices e,
-                  A.component v (fun ie => η.1 ie.1) (σ v)) *
-                A.component e.1.2 (edgeRightLocalConfig (G := G) A e
+                  A.component v (fun ie => η.val ie.val) (σ v)) *
+                A.component e.val.2 (edgeRightLocalConfig (G := G) A e
                   { edgeIndex := y, leftResidual := β0.leftResidual,
-                    rightResidual := β0.rightResidual }) (σ e.1.2) := by
+                    rightResidual := β0.rightResidual }) (σ e.val.2) := by
           refine Finset.sum_congr rfl (fun β0 _ => ?_)
           rw [edgeMiddleWeight, Finset.mul_sum, Finset.sum_mul]
     _ = ∑ x : (Σ β0 : EdgeBoundaryConfig (G := G) A e, EdgeMiddleConfig (G := G) A e β0),
-          A.component e.1.1 (edgeLeftLocalConfig (G := G) A e x.1) (σ e.1.1) *
+          A.component e.val.1 (edgeLeftLocalConfig (G := G) A e x.1) (σ e.val.1) *
             M x.1.edgeIndex y *
             (∏ v ∈ edgeMiddleVertices e,
-              A.component v (fun ie => x.2.1 ie.1) (σ v)) *
-            A.component e.1.2 (edgeRightLocalConfig (G := G) A e
+              A.component v (fun ie => x.2.val ie.val) (σ v)) *
+            A.component e.val.2 (edgeRightLocalConfig (G := G) A e
               { edgeIndex := y, leftResidual := x.1.leftResidual,
-                rightResidual := x.1.rightResidual }) (σ e.1.2) := by
+                rightResidual := x.1.rightResidual }) (σ e.val.2) := by
         rw [← Fintype.sum_sigma']
     _ = ∑ ζL : VirtualConfig A,
-          A.component e.1.1 (fun ie => ζL ie.1) (σ e.1.1) *
+          A.component e.val.1 (fun ie => ζL ie.val) (σ e.val.1) *
             M (ζL e) y *
-            (∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => ζL ie.1) (σ v)) *
-            A.component e.1.2 (fun ie => overrideEdge (G := G) A e ζL y ie.1) (σ e.1.2) := by
+            (∏ v ∈ edgeMiddleVertices e, A.component v (fun ie => ζL ie.val) (σ v)) *
+            A.component e.val.2 (fun ie => overrideEdge (G := G) A e ζL y ie.val) (σ e.val.2) := by
         let φ := virtualConfigEquivEdgeBoundary (G := G) A e
         rw [← Equiv.sum_comp φ]
         refine Finset.sum_congr rfl (fun ζL _ => ?_)
@@ -260,14 +238,14 @@ theorem edgeInsertedCoeff_coarseTensor_eq_threeRegionSum
         ∑ y : Fin (F.frame.coarseBondDim coarseEdgeRB),
           M (ηL coarseEdgeRB) y *
             regionBlockedWeight (G := G) A F.frame.red
-              (F.frame.legEquivRed (fun ie => ηL ie.1)) (coarseProj F.frame.red (s 0)) *
+              (F.frame.legEquivRed (fun ie => ηL ie.val)) (coarseProj F.frame.red (s 0)) *
             regionBlockedWeight (G := G) A F.frame.complement
-              (F.frame.legEquivComplement (fun ie => ηL ie.1))
+              (F.frame.legEquivComplement (fun ie => ηL ie.val))
                 (coarseProj F.frame.complement (s 2)) *
             regionBlockedWeight (G := G) A F.frame.blue
               (F.frame.legEquivBlue
                 (fun ie => overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB
-                  ηL y ie.1)) (coarseProj F.frame.blue (s 1)) := by
+                  ηL y ie.val)) (coarseProj F.frame.blue (s 1)) := by
   classical
   let M' : Matrix (Fin ((F.frame.coarseTensor).bondDim coarseEdgeRB))
       (Fin ((F.frame.coarseTensor).bondDim coarseEdgeRB)) ℂ := fun i j => M i j
@@ -275,36 +253,29 @@ theorem edgeInsertedCoeff_coarseTensor_eq_threeRegionSum
   rw [edgeInsertedCoeff_eq_pairSum]
   refine Finset.sum_congr rfl (fun ηL _ => Finset.sum_congr rfl (fun y _ => ?_))
   -- The coarse super-site components are the three original blocked-region weights.
-  have hred : (F.frame.coarseTensor).component coarseEdgeRB.1.1
-        (fun ie => ηL ie.1) (s coarseEdgeRB.1.1) =
+  have hred : (F.frame.coarseTensor).component coarseEdgeRB.val.1
+        (fun ie => ηL ie.val) (s coarseEdgeRB.val.1) =
       regionBlockedWeight (G := G) A F.frame.red
-        (F.frame.legEquivRed (fun ie => ηL ie.1)) (coarseProj F.frame.red (s 0)) :=
+        (F.frame.legEquivRed (fun ie => ηL ie.val)) (coarseProj F.frame.red (s 0)) :=
     F.frame.coarseTensor_component_red _ _
-  have hblue : (F.frame.coarseTensor).component coarseEdgeRB.1.2
-        (fun ie => overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.1)
-        (s coarseEdgeRB.1.2) =
+  have hblue : (F.frame.coarseTensor).component coarseEdgeRB.val.2
+        (fun ie => overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.val)
+        (s coarseEdgeRB.val.2) =
       regionBlockedWeight (G := G) A F.frame.blue
         (F.frame.legEquivBlue
           (fun ie => overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB
-            ηL y ie.1)) (coarseProj F.frame.blue (s 1)) :=
+            ηL y ie.val)) (coarseProj F.frame.blue (s 1)) :=
     F.frame.coarseTensor_component_blue _ _
   have hmiddle : (∏ v ∈ edgeMiddleVertices (G := coarseGraph) coarseEdgeRB,
-        (F.frame.coarseTensor).component v (fun ie => ηL ie.1) (s v)) =
+        (F.frame.coarseTensor).component v (fun ie => ηL ie.val) (s v)) =
       regionBlockedWeight (G := G) A F.frame.complement
-        (F.frame.legEquivComplement (fun ie => ηL ie.1))
+        (F.frame.legEquivComplement (fun ie => ηL ie.val))
           (coarseProj F.frame.complement (s 2)) := by
     rw [show edgeMiddleVertices (G := coarseGraph) coarseEdgeRB = {2} from by decide,
       Finset.prod_singleton]
     exact F.frame.coarseTensor_component_complement _ _
   rw [hred, hblue, hmiddle]
   ring
-
-/-! ### The override reads the alternate `r-b` super-bond
-
-Overriding a coarse virtual configuration on the `r-b` super-edge changes only the
-`r-b` super-bond value; every other super-bond is untouched. The blue super-site's
-leg identification reads the `r-b` crossings through the overridden value and the
-`b-c` crossings unchanged. -/
 
 /-! ### The blue boundary configuration of the override
 
@@ -325,24 +296,25 @@ theorem legEquivBlue_overrideEdge_apply
     (ηL : VirtualConfig (F.frame.coarseTensor)) (y : Fin (F.frame.coarseBondDim coarseEdgeRB))
     (b : {b : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) F.frame.blue b}) :
     (F.frame.legEquivBlue
-        (fun ie => overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.1)
-        b : Fin (A.bondDim b.1)) =
-      if hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.1 then
-        (F.bondModel coarseEdgeRB y ⟨b.1, hb⟩ : Fin (A.bondDim b.1))
+        (fun ie => overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.val)
+        b : Fin (A.bondDim b.val)) =
+      if hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.val then
+        (F.bondModel coarseEdgeRB y ⟨b.val, hb⟩ : Fin (A.bondDim b.val))
       else
         (F.bondModel coarseEdgeBC (ηL coarseEdgeBC)
-          ⟨b.1, (F.frame.isCrossingEdge_red_blue_or_blue_complement hP b.2).resolve_left hb⟩ :
-          Fin (A.bondDim b.1)) := by
-  let y' : Fin ((F.frame.coarseTensor).bondDim coarseEdgeRB) := ⟨y.1, y.2⟩
+          ⟨b.val, (F.frame.isCrossingEdge_red_blue_or_blue_complement hP b.property).resolve_left
+            hb⟩ :
+          Fin (A.bondDim b.val)) := by
+  let y' : Fin ((F.frame.coarseTensor).bondDim coarseEdgeRB) := ⟨y.val, y.isLt⟩
   let η' : VirtualConfig F.frame.coarseTensor :=
     overrideEdge (G := coarseGraph) F.frame.coarseTensor coarseEdgeRB ηL y'
-  change F.frame.legEquivBlue (fun ie => η' ie.1) b = _
+  change F.frame.legEquivBlue (fun ie => η' ie.val) b = _
   rw [F.legEquivBlue_apply_eq hP _ b]
-  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.1
+  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.val
   · rw [dite_eq_left hb, dite_eq_left hb]
     have hy : η' coarseEdgeRB = y' :=
       overrideEdge_edge (G := coarseGraph) F.frame.coarseTensor coarseEdgeRB ηL y'
-    exact congrFun (congrArg (F.bondModel coarseEdgeRB) hy) ⟨b.1, hb⟩
+    exact congrFun (congrArg (F.bondModel coarseEdgeRB) hy) ⟨b.val, hb⟩
   · rw [dite_eq_right hb, dite_eq_right hb]
     have hη : η' coarseEdgeBC = ηL coarseEdgeBC :=
       overrideEdge_ne (G := coarseGraph) F.frame.coarseTensor coarseEdgeRB ηL y' (by decide)
@@ -398,7 +370,7 @@ red-to-blue crossing label. -/
 noncomputable def blueRBIndex (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (ζb : VirtualConfig A) : Fin (F.frame.coarseBondDim coarseEdgeRB) :=
   (F.bondModel coarseEdgeRB).symm
-    (fun g => ζb g.1 : CrossingConfig (G := G) A F.frame.red F.frame.blue)
+    (fun g => ζb g.val : CrossingConfig (G := G) A F.frame.red F.frame.blue)
 
 omit [DecidableEq V] in
 /-- The `r-b` bond model of `blueRBIndex` is the blue configuration's red-to-blue
@@ -406,9 +378,9 @@ crossing label. -/
 @[simp] theorem bondModel_blueRBIndex (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (ζb : VirtualConfig A) :
     F.bondModel coarseEdgeRB (blueRBIndex (G := G) F ζb) =
-      (fun g => ζb g.1 : CrossingConfig (G := G) A F.frame.red F.frame.blue) := by
+      (fun g => ζb g.val : CrossingConfig (G := G) A F.frame.red F.frame.blue) := by
   let z : CrossingConfig (G := G) A (F.edgeRegions coarseEdgeRB).1
-      (F.edgeRegions coarseEdgeRB).2 := fun g => ζb g.1
+      (F.edgeRegions coarseEdgeRB).2 := fun g => ζb g.val
   change F.bondModel coarseEdgeRB ((F.bondModel coarseEdgeRB).symm z) = z
   exact Equiv.apply_symm_apply _ z
 
@@ -429,21 +401,22 @@ theorem legEquivBlue_overrideEdge_eq_of_bondModel
     (ηL : VirtualConfig (F.frame.coarseTensor)) (y : Fin (F.frame.coarseBondDim coarseEdgeRB))
     (ζb : VirtualConfig A)
     (hrb : F.bondModel coarseEdgeRB y =
-      (fun g => ζb g.1 : CrossingConfig (G := G) A F.frame.red F.frame.blue))
+      (fun g => ζb g.val : CrossingConfig (G := G) A F.frame.red F.frame.blue))
     (hbc : F.bondModel coarseEdgeBC (ηL coarseEdgeBC) =
       crossingLabel (G := G) A F.frame.blue F.frame.complement ζb) :
     F.frame.legEquivBlue
-        (fun ie => overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.1) =
+        (fun ie => overrideEdge (G :=
+          coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.val) =
       regionBoundaryLabel (G := G) A F.frame.blue ζb := by
   funext b
   rw [legEquivBlue_overrideEdge_apply F hP ηL y b]
-  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.1
+  by_cases hb : IsCrossingEdge (G := G) A F.frame.red F.frame.blue b.val
   · rw [dite_eq_left hb]
-    have := congrFun hrb ⟨b.1, hb⟩; rw [this]; rfl
+    have := congrFun hrb ⟨b.val, hb⟩; rw [this]; rfl
   · rw [dite_eq_right hb]
-    have hc : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement b.1 :=
-      (F.frame.isCrossingEdge_red_blue_or_blue_complement hP b.2).resolve_left hb
-    have this := congrFun hbc ⟨b.1, hc⟩
+    have hc : IsCrossingEdge (G := G) A F.frame.blue F.frame.complement b.val :=
+      (F.frame.isCrossingEdge_red_blue_or_blue_complement hP b.property).resolve_left hb
+    have this := congrFun hbc ⟨b.val, hc⟩
     exact this
 
 /-! ### The constraint set of the M-coupled descent
@@ -466,7 +439,7 @@ noncomputable def pairToEtaY (F : CoherentCoarseBlockingFrame (G := G) (d := d) 
 /-- The realizing pair's coarse configuration reads `ζr`'s red boundary label. -/
 theorem legEquivRed_pairToEtaY (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (hP : F.frame.IsPartition) (ζr ζc ζb : VirtualConfig A) :
-    F.frame.legEquivRed (fun ie => (pairToEtaY (G := G) F ζr ζc ζb).1 ie.1) =
+    F.frame.legEquivRed (fun ie => (pairToEtaY (G := G) F ζr ζc ζb).1 ie.val) =
       regionBoundaryLabel (G := G) A F.frame.red ζr :=
   legEquivRed_eq_of_bondModel F hP _ ζr (tripleToEta_rb F ζr ζc) (tripleToEta_rc F ζr ζc)
 
@@ -474,10 +447,10 @@ theorem legEquivRed_pairToEtaY (F : CoherentCoarseBlockingFrame (G := G) (d := d
 theorem legEquivComplement_pairToEtaY (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (hP : F.frame.IsPartition) (ζr ζc ζb : VirtualConfig A)
     (hrc : crossingLabel (G := G) A F.frame.red F.frame.complement ζr =
-      (fun g => ζc g.1 : CrossingConfig (G := G) A F.frame.red F.frame.complement)) :
-    F.frame.legEquivComplement (fun ie => (pairToEtaY (G := G) F ζr ζc ζb).1 ie.1) =
+      (fun g => ζc g.val : CrossingConfig (G := G) A F.frame.red F.frame.complement)) :
+    F.frame.legEquivComplement (fun ie => (pairToEtaY (G := G) F ζr ζc ζb).1 ie.val) =
       regionBoundaryLabel (G := G) A F.frame.complement ζc := by
-  change F.frame.legEquivComplement (fun ie => (tripleToEta F ζr ζc) ie.1) =
+  change F.frame.legEquivComplement (fun ie => (tripleToEta F ζr ζc) ie.val) =
     regionBoundaryLabel (G := G) A F.frame.complement ζc
   refine legEquivComplement_eq_of_bondModel F hP _ ζc ?_ ?_
   · rw [tripleToEta_rc]; exact hrc
@@ -489,10 +462,10 @@ crossings. -/
 theorem legEquivBlue_override_pairToEtaY (F : CoherentCoarseBlockingFrame (G := G) (d := d) A)
     (hP : F.frame.IsPartition) (ζr ζc ζb : VirtualConfig A)
     (hbc : crossingLabel (G := G) A F.frame.blue F.frame.complement ζb =
-      (fun g => ζc g.1 : CrossingConfig (G := G) A F.frame.blue F.frame.complement)) :
+      (fun g => ζc g.val : CrossingConfig (G := G) A F.frame.blue F.frame.complement)) :
     F.frame.legEquivBlue
         (fun ie => overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB
-          (pairToEtaY (G := G) F ζr ζc ζb).1 (pairToEtaY (G := G) F ζr ζc ζb).2 ie.1) =
+          (pairToEtaY (G := G) F ζr ζc ζb).1 (pairToEtaY (G := G) F ζr ζc ζb).2 ie.val) =
       regionBoundaryLabel (G := G) A F.frame.blue ζb := by
   refine legEquivBlue_overrideEdge_eq_of_bondModel F hP _ _ ζb (bondModel_blueRBIndex F ζb) ?_
   change F.bondModel coarseEdgeBC ((tripleToEta F ζr ζc) coarseEdgeBC) =
@@ -508,12 +481,12 @@ theorem pairConfig_constraint_set (F : CoherentCoarseBlockingFrame (G := G) (d :
     (hP : F.frame.IsPartition) (ζr ζb ζc : VirtualConfig A) :
     (Finset.univ.filter (fun p : VirtualConfig (F.frame.coarseTensor) ×
         Fin (F.frame.coarseBondDim coarseEdgeRB) =>
-        F.frame.legEquivRed (fun ie => p.1 ie.1) =
+        F.frame.legEquivRed (fun ie => p.1 ie.val) =
             regionBoundaryLabel (G := G) A F.frame.red ζr ∧
           F.frame.legEquivBlue (fun ie =>
-              overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB p.1 p.2 ie.1) =
+              overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB p.1 p.2 ie.val) =
             regionBoundaryLabel (G := G) A F.frame.blue ζb ∧
-          F.frame.legEquivComplement (fun ie => p.1 ie.1) =
+          F.frame.legEquivComplement (fun ie => p.1 ie.val) =
             regionBoundaryLabel (G := G) A F.frame.complement ζc)) =
       if CrossTripleAgreesAwayRB F ζr ζb ζc then {pairToEtaY (G := G) F ζr ζc ζb} else ∅ := by
   by_cases hag : CrossTripleAgreesAwayRB F ζr ζb ζc
@@ -533,16 +506,16 @@ theorem pairConfig_constraint_set (F : CoherentCoarseBlockingFrame (G := G) (d :
           rw [bondModel_bc_eq_of_legEquivComplement_eq F hP p.1 ζc hc, tripleToEta_bc]; rfl
       have hy : p.2 = blueRBIndex (G := G) F ζb := by
         apply (F.bondModel coarseEdgeRB).injective
-        let y' : Fin ((F.frame.coarseTensor).bondDim coarseEdgeRB) := ⟨p.2.1, p.2.2⟩
+        let y' : Fin ((F.frame.coarseTensor).bondDim coarseEdgeRB) := ⟨p.2.val, p.2.isLt⟩
         let η' : VirtualConfig F.frame.coarseTensor :=
           overrideEdge (G := coarseGraph) F.frame.coarseTensor coarseEdgeRB p.1 y'
-        have hb' : F.frame.legEquivBlue (fun ie => η' ie.1) =
+        have hb' : F.frame.legEquivBlue (fun ie => η' ie.val) =
             regionBoundaryLabel (G := G) A F.frame.blue ζb := hb
         have hrbBlue := bondModel_rb_eq_of_legEquivBlue_eq F hP η' ζb hb'
         have hy' : η' coarseEdgeRB = y' :=
           overrideEdge_edge (G := coarseGraph) F.frame.coarseTensor coarseEdgeRB p.1 y'
         have hrbBlue' : F.bondModel coarseEdgeRB y' =
-            (fun g => ζb g.1 : CrossingConfig (G := G) A F.frame.red F.frame.blue) :=
+            (fun g => ζb g.val : CrossingConfig (G := G) A F.frame.red F.frame.blue) :=
           (congrArg (F.bondModel coarseEdgeRB) hy').symm.trans hrbBlue
         exact hrbBlue'.trans (bondModel_blueRBIndex F ζb).symm
       exact Prod.ext hηL hy
@@ -559,10 +532,10 @@ theorem pairConfig_constraint_set (F : CoherentCoarseBlockingFrame (G := G) (d :
     refine ⟨?_, ?_⟩
     · rw [← bondModel_rc_eq_of_legEquivRed_eq F hP p.1 ζr hr,
         bondModel_rc_eq_of_legEquivComplement_eq F hP p.1 ζc hc]
-    · let y' : Fin ((F.frame.coarseTensor).bondDim coarseEdgeRB) := ⟨p.2.1, p.2.2⟩
+    · let y' : Fin ((F.frame.coarseTensor).bondDim coarseEdgeRB) := ⟨p.2.val, p.2.isLt⟩
       let η' : VirtualConfig F.frame.coarseTensor :=
         overrideEdge (G := coarseGraph) F.frame.coarseTensor coarseEdgeRB p.1 y'
-      have hb' : F.frame.legEquivBlue (fun ie => η' ie.1) =
+      have hb' : F.frame.legEquivBlue (fun ie => η' ie.val) =
           regionBoundaryLabel (G := G) A F.frame.blue ζb := hb
       have hbcBlue := bondModel_bc_eq_of_legEquivBlue_eq F hP η' ζb hb'
       have hη' : η' coarseEdgeBC = p.1 coarseEdgeBC :=
@@ -592,54 +565,55 @@ theorem perPair_threeRegionProduct_eq
     (ηL : VirtualConfig (F.frame.coarseTensor)) (y : Fin (F.frame.coarseBondDim coarseEdgeRB)) :
     M (ηL coarseEdgeRB) y *
         regionBlockedWeight (G := G) A F.frame.red
-          (F.frame.legEquivRed (fun ie => ηL ie.1)) (coarseProj F.frame.red (s 0)) *
+          (F.frame.legEquivRed (fun ie => ηL ie.val)) (coarseProj F.frame.red (s 0)) *
         regionBlockedWeight (G := G) A F.frame.complement
-          (F.frame.legEquivComplement (fun ie => ηL ie.1))
+          (F.frame.legEquivComplement (fun ie => ηL ie.val))
             (coarseProj F.frame.complement (s 2)) *
         regionBlockedWeight (G := G) A F.frame.blue
           (F.frame.legEquivBlue
             (fun ie => overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB
-              ηL y ie.1)) (coarseProj F.frame.blue (s 1)) =
+              ηL y ie.val)) (coarseProj F.frame.blue (s 1)) =
       ∑ ζr : VirtualConfig A, ∑ ζb : VirtualConfig A, ∑ ζc : VirtualConfig A,
-        (if F.frame.legEquivRed (fun ie => ηL ie.1) =
+        (if F.frame.legEquivRed (fun ie => ηL ie.val) =
               regionBoundaryLabel (G := G) A F.frame.red ζr ∧
             F.frame.legEquivBlue (fun ie =>
-                overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.1) =
+                overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.val) =
               regionBoundaryLabel (G := G) A F.frame.blue ζb ∧
-            F.frame.legEquivComplement (fun ie => ηL ie.1) =
+            F.frame.legEquivComplement (fun ie => ηL ie.val) =
               regionBoundaryLabel (G := G) A F.frame.complement ζc then
           M (ηL coarseEdgeRB) y *
             (∏ w : {w : V // w ∈ F.frame.red},
-                A.component w.1 (fun ie => ζr ie.1) (coarseProj F.frame.red (s 0) w)) *
+                A.component w.val (fun ie => ζr ie.val) (coarseProj F.frame.red (s 0) w)) *
             (∏ w : {w : V // w ∈ F.frame.complement},
-                A.component w.1 (fun ie => ζc ie.1) (coarseProj F.frame.complement (s 2) w)) *
+                A.component w.val (fun ie => ζc ie.val) (coarseProj F.frame.complement (s 2) w)) *
             (∏ w : {w : V // w ∈ F.frame.blue},
-                A.component w.1 (fun ie => ζb ie.1) (coarseProj F.frame.blue (s 1) w))
+                A.component w.val (fun ie => ζb ie.val) (coarseProj F.frame.blue (s 1) w))
         else 0) := by
   classical
   rw [show regionBlockedWeight (G := G) A F.frame.red
-        (F.frame.legEquivRed (fun ie => ηL ie.1)) (coarseProj F.frame.red (s 0)) =
+        (F.frame.legEquivRed (fun ie => ηL ie.val)) (coarseProj F.frame.red (s 0)) =
       ∑ ζr : VirtualConfig A, if regionBoundaryLabel (G := G) A F.frame.red ζr =
-          F.frame.legEquivRed (fun ie => ηL ie.1) then
+          F.frame.legEquivRed (fun ie => ηL ie.val) then
         ∏ w : {w : V // w ∈ F.frame.red},
-          A.component w.1 (fun ie => ζr ie.1) (coarseProj F.frame.red (s 0) w) else 0 from by
+          A.component w.val (fun ie => ζr ie.val) (coarseProj F.frame.red (s 0) w) else 0 from by
       rw [regionBlockedWeight, Finset.sum_filter],
     show regionBlockedWeight (G := G) A F.frame.complement
-        (F.frame.legEquivComplement (fun ie => ηL ie.1)) (coarseProj F.frame.complement (s 2)) =
+        (F.frame.legEquivComplement (fun ie => ηL ie.val)) (coarseProj F.frame.complement (s 2)) =
       ∑ ζc : VirtualConfig A, if regionBoundaryLabel (G := G) A F.frame.complement ζc =
-          F.frame.legEquivComplement (fun ie => ηL ie.1) then
+          F.frame.legEquivComplement (fun ie => ηL ie.val) then
         ∏ w : {w : V // w ∈ F.frame.complement},
-          A.component w.1 (fun ie => ζc ie.1) (coarseProj F.frame.complement (s 2) w) else 0 from by
+          A.component w.val (fun ie => ζc ie.val) (coarseProj F.frame.complement (s 2) w) else 0
+            from by
       rw [regionBlockedWeight, Finset.sum_filter],
     show regionBlockedWeight (G := G) A F.frame.blue
         (F.frame.legEquivBlue (fun ie =>
-          overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.1))
+          overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.val))
           (coarseProj F.frame.blue (s 1)) =
       ∑ ζb : VirtualConfig A, if regionBoundaryLabel (G := G) A F.frame.blue ζb =
           F.frame.legEquivBlue (fun ie =>
-            overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.1) then
+            overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.val) then
         ∏ w : {w : V // w ∈ F.frame.blue},
-          A.component w.1 (fun ie => ζb ie.1) (coarseProj F.frame.blue (s 1) w) else 0 from by
+          A.component w.val (fun ie => ζb ie.val) (coarseProj F.frame.blue (s 1) w) else 0 from by
       rw [regionBlockedWeight, Finset.sum_filter]]
   classical
   -- Fully distribute the three weight sums (giving the order blue, complement, red),
@@ -658,32 +632,32 @@ theorem perPair_threeRegionProduct_eq
   simp only [Equiv.trans_apply, Equiv.prodComm_apply, Equiv.prodAssoc_symm_apply, Prod.swap]
   -- Combine the three selectors and the matrix factor into one selector.
   by_cases hr : regionBoundaryLabel (G := G) A F.frame.red ζr =
-      F.frame.legEquivRed (fun ie => ηL ie.1)
+      F.frame.legEquivRed (fun ie => ηL ie.val)
   · by_cases hb : regionBoundaryLabel (G := G) A F.frame.blue ζb =
         F.frame.legEquivBlue (fun ie =>
-          overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.1)
+          overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.val)
     · by_cases hc : regionBoundaryLabel (G := G) A F.frame.complement ζc =
-          F.frame.legEquivComplement (fun ie => ηL ie.1)
+          F.frame.legEquivComplement (fun ie => ηL ie.val)
       · rw [ite_eq_left hr, ite_eq_left hb, ite_eq_left hc,
-          ite_eq_left (show F.frame.legEquivRed (fun ie => ηL ie.1) =
+          ite_eq_left (show F.frame.legEquivRed (fun ie => ηL ie.val) =
                 regionBoundaryLabel (G := G) A F.frame.red ζr ∧
               F.frame.legEquivBlue (fun ie =>
-                  overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.1) =
+                  overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.val) =
                 regionBoundaryLabel (G := G) A F.frame.blue ζb ∧
-              F.frame.legEquivComplement (fun ie => ηL ie.1) =
+              F.frame.legEquivComplement (fun ie => ηL ie.val) =
                 regionBoundaryLabel (G := G) A F.frame.complement ζc
             from ⟨hr.symm, hb.symm, hc.symm⟩)]
       · rw [ite_eq_right hc, mul_zero, zero_mul,
-          ite_eq_right (show ¬ (_ ∧ _ ∧ F.frame.legEquivComplement (fun ie => ηL ie.1) =
+          ite_eq_right (show ¬ (_ ∧ _ ∧ F.frame.legEquivComplement (fun ie => ηL ie.val) =
               regionBoundaryLabel (G := G) A F.frame.complement ζc)
             from fun h => hc h.2.2.symm)]
     · rw [ite_eq_right hb, mul_zero,
         ite_eq_right (show ¬ (_ ∧ F.frame.legEquivBlue (fun ie =>
-              overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.1) =
+              overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.val) =
               regionBoundaryLabel (G := G) A F.frame.blue ζb ∧ _)
           from fun h => hb h.2.1.symm)]
   · rw [ite_eq_right hr, mul_zero, zero_mul, zero_mul,
-      ite_eq_right (show ¬ (F.frame.legEquivRed (fun ie => ηL ie.1) =
+      ite_eq_right (show ¬ (F.frame.legEquivRed (fun ie => ηL ie.val) =
             regionBoundaryLabel (G := G) A F.frame.red ζr ∧ _)
         from fun h => hr h.1.symm)]
 
@@ -704,25 +678,25 @@ theorem mCoupledThreeRegionSum_eq_relaxedTripleSum
         ∑ y : Fin (F.frame.coarseBondDim coarseEdgeRB),
           M (ηL coarseEdgeRB) y *
             regionBlockedWeight (G := G) A F.frame.red
-              (F.frame.legEquivRed (fun ie => ηL ie.1)) (coarseProj F.frame.red (s 0)) *
+              (F.frame.legEquivRed (fun ie => ηL ie.val)) (coarseProj F.frame.red (s 0)) *
             regionBlockedWeight (G := G) A F.frame.complement
-              (F.frame.legEquivComplement (fun ie => ηL ie.1))
+              (F.frame.legEquivComplement (fun ie => ηL ie.val))
                 (coarseProj F.frame.complement (s 2)) *
             regionBlockedWeight (G := G) A F.frame.blue
               (F.frame.legEquivBlue
                 (fun ie => overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB
-                  ηL y ie.1)) (coarseProj F.frame.blue (s 1))) =
+                  ηL y ie.val)) (coarseProj F.frame.blue (s 1))) =
       ∑ t ∈ (Finset.univ : Finset (VirtualConfig A × VirtualConfig A × VirtualConfig A)).filter
           (fun t => CrossTripleAgreesAwayRB F t.1 t.2.1 t.2.2),
         bondModelMatrix (G := G) F M
             (crossingLabel (G := G) A F.frame.red F.frame.blue t.1)
-            (fun g => t.2.1 g.1 : CrossingConfig (G := G) A F.frame.red F.frame.blue) *
+            (fun g => t.2.1 g.val : CrossingConfig (G := G) A F.frame.red F.frame.blue) *
           (∏ w : {w : V // w ∈ F.frame.red},
-              A.component w.1 (fun ie => t.1 ie.1) (coarseProj F.frame.red (s 0) w)) *
+              A.component w.val (fun ie => t.1 ie.val) (coarseProj F.frame.red (s 0) w)) *
           (∏ w : {w : V // w ∈ F.frame.complement},
-              A.component w.1 (fun ie => t.2.2 ie.1) (coarseProj F.frame.complement (s 2) w)) *
+              A.component w.val (fun ie => t.2.2 ie.val) (coarseProj F.frame.complement (s 2) w)) *
           (∏ w : {w : V // w ∈ F.frame.blue},
-              A.component w.1 (fun ie => t.2.1 ie.1) (coarseProj F.frame.blue (s 1) w)) := by
+              A.component w.val (fun ie => t.2.1 ie.val) (coarseProj F.frame.blue (s 1) w)) := by
   classical
   -- Expand each pair summand into the constrained triple sum.
   simp_rw [perPair_threeRegionProduct_eq F s M]
@@ -731,20 +705,20 @@ theorem mCoupledThreeRegionSum_eq_relaxedTripleSum
     (f := fun (ηL : VirtualConfig (F.frame.coarseTensor))
         (y : Fin (F.frame.coarseBondDim coarseEdgeRB)) =>
       ∑ ζr : VirtualConfig A, ∑ ζb : VirtualConfig A, ∑ ζc : VirtualConfig A,
-        (if F.frame.legEquivRed (fun ie => ηL ie.1) =
+        (if F.frame.legEquivRed (fun ie => ηL ie.val) =
               regionBoundaryLabel (G := G) A F.frame.red ζr ∧
             F.frame.legEquivBlue (fun ie =>
-                overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.1) =
+                overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB ηL y ie.val) =
               regionBoundaryLabel (G := G) A F.frame.blue ζb ∧
-            F.frame.legEquivComplement (fun ie => ηL ie.1) =
+            F.frame.legEquivComplement (fun ie => ηL ie.val) =
               regionBoundaryLabel (G := G) A F.frame.complement ζc then
           M (ηL coarseEdgeRB) y *
             (∏ w : {w : V // w ∈ F.frame.red},
-                A.component w.1 (fun ie => ζr ie.1) (coarseProj F.frame.red (s 0) w)) *
+                A.component w.val (fun ie => ζr ie.val) (coarseProj F.frame.red (s 0) w)) *
             (∏ w : {w : V // w ∈ F.frame.complement},
-                A.component w.1 (fun ie => ζc ie.1) (coarseProj F.frame.complement (s 2) w)) *
+                A.component w.val (fun ie => ζc ie.val) (coarseProj F.frame.complement (s 2) w)) *
             (∏ w : {w : V // w ∈ F.frame.blue},
-                A.component w.1 (fun ie => ζb ie.1) (coarseProj F.frame.blue (s 1) w))
+                A.component w.val (fun ie => ζb ie.val) (coarseProj F.frame.blue (s 1) w))
         else 0)))
   rw [← hbundle]
   -- Collapse the innermost pair sum (after moving it inside) to the crossing-agreement
@@ -762,12 +736,13 @@ theorem mCoupledThreeRegionSum_eq_relaxedTripleSum
   · rw [ite_eq_left hag, ← Finset.sum_filter,
       show (Finset.univ.filter (fun p : VirtualConfig (F.frame.coarseTensor) ×
           Fin (F.frame.coarseBondDim coarseEdgeRB) =>
-          F.frame.legEquivRed (fun ie => p.1 ie.1) =
+          F.frame.legEquivRed (fun ie => p.1 ie.val) =
               regionBoundaryLabel (G := G) A F.frame.red ζr ∧
             F.frame.legEquivBlue (fun ie =>
-                overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB p.1 p.2 ie.1) =
+                overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB p.1 p.2
+                  ie.val) =
               regionBoundaryLabel (G := G) A F.frame.blue ζb ∧
-            F.frame.legEquivComplement (fun ie => p.1 ie.1) =
+            F.frame.legEquivComplement (fun ie => p.1 ie.val) =
               regionBoundaryLabel (G := G) A F.frame.complement ζc)) =
         {pairToEtaY (G := G) F ζr ζc ζb} from by
         rw [pairConfig_constraint_set F hP ζr ζb ζc, ite_eq_left hag],
@@ -780,7 +755,7 @@ theorem mCoupledThreeRegionSum_eq_relaxedTripleSum
     rw [show M (tripleToEta F ζr ζc coarseEdgeRB) (blueRBIndex (G := G) F ζb) =
         bondModelMatrix (G := G) F M
             (crossingLabel (G := G) A F.frame.red F.frame.blue ζr)
-            (fun g => ζb g.1 : CrossingConfig (G := G) A F.frame.red F.frame.blue) from by
+            (fun g => ζb g.val : CrossingConfig (G := G) A F.frame.red F.frame.blue) from by
       calc
         M (tripleToEta F ζr ζc coarseEdgeRB) (blueRBIndex (G := G) F ζb) =
             bondModelMatrix (G := G) F M
@@ -789,17 +764,18 @@ theorem mCoupledThreeRegionSum_eq_relaxedTripleSum
           (bondModelMatrix_bondModel F M _ _).symm
         _ = bondModelMatrix (G := G) F M
               (crossingLabel (G := G) A F.frame.red F.frame.blue ζr)
-              (fun g => ζb g.1 : CrossingConfig (G := G) A F.frame.red F.frame.blue) := by
+              (fun g => ζb g.val : CrossingConfig (G := G) A F.frame.red F.frame.blue) := by
           rw [tripleToEta_rb, bondModel_blueRBIndex]]
   · rw [ite_eq_right hag, ← Finset.sum_filter,
       show (Finset.univ.filter (fun p : VirtualConfig (F.frame.coarseTensor) ×
           Fin (F.frame.coarseBondDim coarseEdgeRB) =>
-          F.frame.legEquivRed (fun ie => p.1 ie.1) =
+          F.frame.legEquivRed (fun ie => p.1 ie.val) =
               regionBoundaryLabel (G := G) A F.frame.red ζr ∧
             F.frame.legEquivBlue (fun ie =>
-                overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB p.1 p.2 ie.1) =
+                overrideEdge (G := coarseGraph) (F.frame.coarseTensor) coarseEdgeRB p.1 p.2
+                  ie.val) =
               regionBoundaryLabel (G := G) A F.frame.blue ζb ∧
-            F.frame.legEquivComplement (fun ie => p.1 ie.1) =
+            F.frame.legEquivComplement (fun ie => p.1 ie.val) =
               regionBoundaryLabel (G := G) A F.frame.complement ζc)) = ∅ from by
         rw [pairConfig_constraint_set F hP ζr ζb ζc, ite_eq_right hag],
       Finset.sum_empty]

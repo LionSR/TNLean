@@ -122,13 +122,13 @@ variable {Out : V → Type*} [∀ v, DecidableEq (Out v)] [∀ v, Fintype (Out v
 
 /-- The tag records the branch and one actual inside innovation basis index. -/
 abbrev HoleEncoderTag (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ)) :=
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ)) :=
   Σ j : Fin n, Fin (Module.finrank ℂ (coordinateSubspaceES
     (nestedCylinderInnovation R hR S j)))
 
 /-- A genuine orthonormal basis of the projected-image inside innovation. -/
 noncomputable def holeEncoderBasis (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (j : Fin n) :
     OrthonormalBasis (Fin (Module.finrank ℂ (coordinateSubspaceES
       (nestedCylinderInnovation R hR S j)))) ℂ
@@ -138,7 +138,7 @@ noncomputable def holeEncoderBasis (R : Fin n → Finset V) (hR : Monotone R)
 omit [Fintype V] in
 /-- The tag count is exactly the sum of inside innovation dimensions. -/
 theorem card_holeEncoderTag (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ)) :
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ)) :
     Fintype.card (HoleEncoderTag R hR S) =
       ∑ j, Module.finrank ℂ (nestedCylinderInnovation R hR S j) := by
   simp [HoleEncoderTag, Fintype.card_sigma, finrank_coordinateSubspaceES]
@@ -146,7 +146,7 @@ theorem card_holeEncoderTag (R : Fin n → Finset V) (hR : Monotone R)
 omit [Fintype V] in
 /-- Only inside ranks contribute to the tag bound; complementary raw dimensions do not. -/
 theorem card_holeEncoderTag_le [Finite V] (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ)) :
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ)) :
     Fintype.card (HoleEncoderTag R hR S) ≤ ∑ j, Module.finrank ℂ (S j) := by
   rw [card_holeEncoderTag]
   exact sum_finrank_nestedCylinderInnovation_le R hR S
@@ -154,25 +154,25 @@ theorem card_holeEncoderTag_le [Finite V] (R : Fin n → Finset V) (hR : Monoton
 /-- The rectangular one-hole encoder. The supplied global computational configuration
 gives a unit reset on every branch, and the full raw output factor retains every site. -/
 noncomputable def holeEncoder (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (zero : (v : V) → Out v) :
     Matrix (HoleEncoderTag R hR S × ((v : V) → Out v))
       ((v : V) → Out v) ℂ :=
   Matrix.of fun p β => ManyBody.place (R p.1.1)
-    (coordinateResetMatrix (fun w => zero w.1)
+    (coordinateResetMatrix (fun w => zero w.val)
       (fun a => (holeEncoderBasis R hR S p.1.1 p.1.2).val a)) p.2 β
 
 /-- The encoder Gram matrix is exactly the projector onto the original cylinder span.
 The orthogonal decomposition and its sum are derived from the original subspaces. -/
 theorem holeEncoder_gram (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (zero : (v : V) → Out v) :
     (holeEncoder R hR S zero).conjTranspose * holeEncoder R hR S zero =
       coordinateRangeProjector (⨆ j, dependentRegionCylinder (R j) (S j)) := by
   classical
   let B (t : HoleEncoderTag R hR S) :=
     ManyBody.place (R t.1)
-      (coordinateResetMatrix (fun w => zero w.1)
+      (coordinateResetMatrix (fun w => zero w.val)
         (fun a => (holeEncoderBasis R hR S t.1 t.2).val a))
   have hg : (holeEncoder R hR S zero).conjTranspose * holeEncoder R hR S zero =
       ∑ t, (B t).conjTranspose * B t := stacked_matrix_gram B
@@ -188,15 +188,15 @@ theorem holeEncoder_gram (R : Fin n → Finset V) (hR : Monotone R)
 open Classical in
 /-- A branch coefficient vanishes unless its region is reset and its complement is unchanged. -/
 theorem holeEncoder_apply (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (zero : (v : V) → Out v) (t : HoleEncoderTag R hR S)
     (α β : (v : V) → Out v) :
     holeEncoder R hR S zero (t, α) β =
       if ∀ v, v ∉ R t.1 → α v = β v then
-        if (fun w : {w : V // w ∈ R t.1} => α w.1) =
-            (fun w : {w : V // w ∈ R t.1} => zero w.1) then
+        if (fun w : {w : V // w ∈ R t.1} => α w.val) =
+            (fun w : {w : V // w ∈ R t.1} => zero w.val) then
           star ((holeEncoderBasis R hR S t.1 t.2).val
-            (fun w => β w.1))
+            (fun w => β w.val))
         else 0
       else 0 := by
   classical
@@ -206,19 +206,19 @@ theorem holeEncoder_apply (R : Fin n → Finset V) (hR : Monotone R)
 
 /-- A raw output coordinate inside this branch's region must be at the reset value. -/
 theorem holeEncoder_eq_zero_of_not_reset (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (zero : (v : V) → Out v) (t : HoleEncoderTag R hR S)
     (α β : (v : V) → Out v)
     (v : V) (hv : v ∈ R t.1) (hα : α v ≠ zero v) :
     holeEncoder R hR S zero (t, α) β = 0 := by
   classical
-  have hne : (fun w : {w : V // w ∈ R t.1} => α w.1) ≠
-      (fun w : {w : V // w ∈ R t.1} => zero w.1) := fun h => hα (congrFun h ⟨v, hv⟩)
+  have hne : (fun w : {w : V // w ∈ R t.1} => α w.val) ≠
+      (fun w : {w : V // w ∈ R t.1} => zero w.val) := fun h => hα (congrFun h ⟨v, hv⟩)
   simp [holeEncoder_apply, hne]
 
 /-- Complementary raw coordinates are preserved coefficient by coefficient. -/
 theorem holeEncoder_eq_zero_of_complement_ne (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (zero : (v : V) → Out v) (t : HoleEncoderTag R hR S)
     (α β : (v : V) → Out v)
     (v : V) (hv : v ∉ R t.1)
@@ -232,7 +232,7 @@ theorem holeEncoder_eq_zero_of_complement_ne (R : Fin n → Finset V) (hR : Mono
 open Classical in
 /-- The rectangular encoder is a contraction for the physical L² operator norm. -/
 theorem holeEncoder_opNorm_le_one (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (zero : (v : V) → Out v) : ‖holeEncoder R hR S zero‖ ≤ 1 := by
   classical
   have hp : ‖coordinateRangeProjector
@@ -243,7 +243,7 @@ theorem holeEncoder_opNorm_le_one (R : Fin n → Finset V) (hR : Monotone R)
 
 /-- A one-hole encoding has exactly the norm of the original cylinder-span projection. -/
 theorem holeEncoder_norm_eq_projector (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (zero : (v : V) → Out v)
     (x : ((v : V) → Out v) → ℂ) :
     ‖WithLp.toLp 2 (holeEncoder R hR S zero *ᵥ x)‖ =
@@ -262,7 +262,7 @@ original regional cylinders. This is a consequence of the projector Gram identit
 in polynomial-PEPS, `05-frames.tex`, `eq:encoder-contraction`, lines 62–64.
 -/
 theorem holeEncoder_norm_eq_of_mem (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (zero : (v : V) → Out v)
     (x : ((v : V) → Out v) → ℂ)
     (hx : x ∈ ⨆ j, dependentRegionCylinder (R j) (S j)) :
@@ -273,7 +273,7 @@ theorem holeEncoder_norm_eq_of_mem (R : Fin n → Finset V) (hR : Monotone R)
 
 /-- Contractivity holds on every physical vector, without a reference-state assumption. -/
 theorem holeEncoder_norm_le (R : Fin n → Finset V) (hR : Monotone R)
-    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin n) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (zero : (v : V) → Out v)
     (x : ((v : V) → Out v) → ℂ) :
     ‖WithLp.toLp 2 (holeEncoder R hR S zero *ᵥ x)‖ ≤ ‖WithLp.toLp 2 x‖ := by
@@ -288,7 +288,7 @@ theorem holeEncoder_norm_le (R : Fin n → Finset V) (hR : Monotone R)
 /-- An empty innovation family gives the zero encoder, rather than the empty-outer
 identity convention. -/
 theorem holeEncoder_empty (R : Fin 0 → Finset V) (hR : Monotone R)
-    (S : (j : Fin 0) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.1) → ℂ))
+    (S : (j : Fin 0) → Submodule ℂ (((w : {w : V // w ∈ R j}) → Out w.val) → ℂ))
     (zero : (v : V) → Out v) : holeEncoder R hR S zero = 0 := by
   ext ⟨⟨j, k⟩, α⟩ β
   exact Fin.elim0 j

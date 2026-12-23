@@ -111,16 +111,6 @@ namespace TwoSheetExchange
 
 variable (X : TwoSheetExchange pos q Party)
 
-omit [DecidableEq Party] in
-/-- The sheet of the first frame after the exchange: inside `Y` the owners of the second. -/
-theorem newFrame₁_sheet :
-    X.newFrame₁.sheet = Sheet.swapIn X.frame₁.sheet X.frame₂.sheet X.region := rfl
-
-omit [DecidableEq Party] in
-/-- The sheet of the second frame after the exchange. -/
-theorem newFrame₂_sheet :
-    X.newFrame₂.sheet = Sheet.swapIn X.frame₂.sheet X.frame₁.sheet X.region := rfl
-
 /-- The registers of the two frames at a party, grouped as the tags of the holes outside and
 inside `Y` on both sheets, followed by the raw configurations on both sheets. -/
 def inEquiv (p : Party) :

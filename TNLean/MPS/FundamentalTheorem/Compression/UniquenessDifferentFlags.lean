@@ -151,7 +151,7 @@ theorem exists_intertwiner_of_matching (k : Fin (S.card + P.z)) {b : BlockIndex 
     ((P.leftRow b).mulVecLin ∘ₗ (WordModule.toVec B).toLinearMap) hsQ
     fun x hx h => P.leftRow_mulVec_eq_zero_of_mem (hkerQ x hx h)
   simp only [LinearMap.coe_comp, Function.comp_apply, Matrix.mulVecLin_apply,
-    LinearEquiv.coe_coe, Submodule.restrictScalars_mem] at hX hY
+    LinearEquiv.coe_toLinearMap, Submodule.restrictScalars_mem] at hX hY
   refine ⟨X, Y, ?_, ?_, fun i => ?_, fun x hx => (hX x hx).symm, fun v => ?_⟩
   · refine Matrix.ext_iff_mulVec.2 fun v => ?_
     obtain ⟨x, hx, rfl⟩ := hsQ (Set.mem_univ v)
@@ -286,10 +286,10 @@ theorem exists_smul_of_matching_inl (k : Fin (S.card + P.z)) (s : {s // s ∈ S}
         P.flag k.castSucc ⊔ Q.flag (P.matching Q hirr hlet hirr hlet k).castSucc := by
   obtain ⟨X, Y, hXY, -, hint, hX, hV⟩ :=
     P.exists_intertwiner_of_matching Q hirr hlet hirr hlet k hk hk'
-  have : Nonempty (Fin (D s.1)) := ⟨⟨0, dim_pos_of_exists_ne_zero (hlet s.1 s.2)⟩⟩
-  obtain ⟨c, rfl⟩ := exists_eq_smul_one_of_intertwines (hirr s.1 s.2) (X := X) hint
+  have : Nonempty (Fin (D s.val)) := ⟨⟨0, dim_pos_of_exists_ne_zero (hlet s.val s.property)⟩⟩
+  obtain ⟨c, rfl⟩ := exists_eq_smul_one_of_intertwines (hirr s.val s.property) (X := X) hint
   obtain ⟨hc, rfl⟩ :=
-    Matrix.ne_zero_and_eq_inv_smul_one_of_smul_one_mul_eq_one (n := Fin (D s.1)) hXY
+    Matrix.ne_zero_and_eq_inv_smul_one_of_smul_one_mul_eq_one (n := Fin (D s.val)) hXY
   refine ⟨c, hc, fun x hx => ?_, fun v => ?_⟩
   · rw [hX x hx, Matrix.smul_mulVec, Matrix.one_mulVec]
   · have h := hV v

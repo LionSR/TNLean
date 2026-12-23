@@ -77,12 +77,6 @@ private theorem starProjection_le_of_le_joint {E : Type*} [NormedAddCommGroup E]
       ← Complex.ofReal_sub, RCLike.re_to_complex, Complex.ofReal_re]
     nlinarith [norm_nonneg (S.starProjection v), norm_nonneg (T.starProjection v)]
 
-/-- Any parameter `γ ∈ [0, 1]` distinct from the endpoints `0` and `1` lies in `(0, 1)`. -/
-theorem jointMixed_mem_Ioo_of_not_endpoint {γ : unitInterval}
-    (hend : ¬((γ : ℝ) = 0 ∨ (γ : ℝ) = 1)) : (γ : ℝ) ∈ Set.Ioo (0 : ℝ) 1 :=
-  ⟨lt_of_le_of_ne γ.property.1 (fun h ↦ hend (Or.inl h.symm)),
-    lt_of_le_of_ne γ.property.2 (fun h ↦ hend (Or.inr h))⟩
-
 section ContinuityAndInteriorIdentification
 
 /-- The continuous extended two-site interaction `jointMixedEndpointParentInteraction A₀ A₁`
@@ -230,7 +224,7 @@ theorem blockPeriodicMpvMapES_jointMixedEndpointInterpolation_injective
           (wordTupleSpanTop_of_ge_of_pos _
             (wordTupleSpanTop_jointMixedEndpointLeftTensor A₁ A₀ h₁ h₀) one_pos hN))
     · have hIoo : (γ : ℝ) ∈ Set.Ioo (0 : ℝ) 1 :=
-        jointMixed_mem_Ioo_of_not_endpoint (by tauto)
+        mem_Ioo_of_not_endpoint (by tauto)
       have : ∀ x, NeZero (D₀ x + D₁ x) := fun x ↦ ⟨by have := hD₀ x; omega⟩
       exact blockPeriodicMpvMapES_injective_of_wordTupleSpanTop
         (jointMixedEndpointInterpolation A₀ A₁ γ)
@@ -282,7 +276,7 @@ theorem ker_hamiltonian_translationInvariant_jointMixedEndpointParentInteraction
   by_cases hend : (γ : ℝ) = 0 ∨ (γ : ℝ) = 1
   · exact jointMixedEndpoint_periodic_groundSpace_endpoints_eq_actual A₀ A₁ h₀ h₁ hD₀ hD₁
       γ hend hN
-  · have hIoo := jointMixed_mem_Ioo_of_not_endpoint hend
+  · have hIoo := mem_Ioo_of_not_endpoint hend
     rw [jointMixedEndpoint_hamiltonian_translationInvariant_eq_of_mem_Ioo A₀ A₁ hIoo N]
     by_cases hd : jointMixedPhysicalDim d₀ d₁ D₀ D₁ = 0
     · ext v
@@ -653,7 +647,7 @@ theorem jointMixedEndpoint_canonical_ker_and_ge_extended
         apply le_antisymm
         · rintro _ ⟨_, ⟨c, rfl⟩, rfl⟩; exact ⟨c, (hMap c).symm⟩
         · rintro _ ⟨c, rfl⟩; exact ⟨_, ⟨c, rfl⟩, hMap c⟩
-    · have hIoo := jointMixed_mem_Ioo_of_not_endpoint (by tauto)
+    · have hIoo := mem_Ioo_of_not_endpoint (by tauto)
       rw [← jointMixedEndpoint_hamiltonian_translationInvariant_eq_of_mem_Ioo A₀ A₁ hIoo N]
       exact ⟨le_rfl,
         ker_hamiltonian_translationInvariant_jointMixedEndpointParentInteraction A₀ A₁ h₀ h₁

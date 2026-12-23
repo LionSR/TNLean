@@ -58,17 +58,17 @@ indices; the per-edge gauge contraction glues them.
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 abbrev RegionLocalConfig (B : Tensor G d) (R : Finset V) : Type _ :=
-  (w : {w : V // w ∈ R}) → (ie : IncidentEdge G w.1) → Fin (B.bondDim ie.1)
+  (w : {w : V // w ∈ R}) → (ie : IncidentEdge G w.val) → Fin (B.bondDim ie.val)
 
 /-- The region-local configuration read off a global virtual configuration. -/
 def regionLocalOfGlobal (B : Tensor G d) (R : Finset V) (ζ : VirtualConfig B) :
     RegionLocalConfig (G := G) B R :=
-  fun _w ie => ζ ie.1
+  fun _w ie => ζ ie.val
 
 omit [Fintype V] [DecidableRel G.Adj] in
 /-- A non-boundary edge whose left endpoint lies in `R` has its right endpoint in `R`. -/
 theorem nonboundary_right_mem (R : Finset V) {e : Edge G}
-    (he : ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e) (h1 : e.1.1 ∈ R) : e.1.2 ∈ R := by
+    (he : ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e) (h1 : e.val.1 ∈ R) : e.val.2 ∈ R := by
   by_contra h2
   exact he (Or.inl ⟨h1, h2⟩)
 
@@ -76,33 +76,34 @@ omit [Fintype V] [DecidableRel G.Adj] in
 /-- A non-boundary edge whose left endpoint lies outside `R` has its right endpoint
 outside `R`. -/
 theorem nonboundary_right_not_mem (R : Finset V) {e : Edge G}
-    (he : ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e) (h1 : e.1.1 ∉ R) : e.1.2 ∉ R := by
+    (he : ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e) (h1 : e.val.1 ∉ R) : e.val.2 ∉ R := by
   intro h2
   exact he (Or.inr ⟨h1, h2⟩)
 
 /-- Read a region-local configuration at the in-region endpoint of a boundary edge of `R`. -/
 noncomputable def regionLocalBoundary (B : Tensor G d) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R)
-    (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) : Fin (B.bondDim f.1) :=
-  if h : f.1.1.1 ∈ R then ξ ⟨f.1.1.1, h⟩ (edgeLeftIncident (G := G) f.1)
-  else ξ ⟨f.1.1.2, boundary_right_mem (G := G) R f.2 h⟩ (edgeRightIncident (G := G) f.1)
+    (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) : Fin (B.bondDim f.val) :=
+  if h : f.val.val.1 ∈ R then ξ ⟨f.val.val.1, h⟩ (edgeLeftIncident (G := G) f.val)
+  else ξ ⟨f.val.val.2, boundary_right_mem (G := G) R f.property h⟩ (edgeRightIncident (G :=
+    G) f.val)
 
 omit [Fintype V] in
 private theorem regionLocalBoundary_eq_left (B : Tensor G d) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R)
-    (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) (h : f.1.1.1 ∈ R) :
+    (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) (h : f.val.val.1 ∈ R) :
     regionLocalBoundary (G := G) B R ξ f =
-      ξ ⟨f.1.1.1, h⟩ (edgeLeftIncident (G := G) f.1) := by
+      ξ ⟨f.val.val.1, h⟩ (edgeLeftIncident (G := G) f.val) := by
   unfold regionLocalBoundary
   exact dite_eq_left h
 
 omit [Fintype V] in
 private theorem regionLocalBoundary_eq_right (B : Tensor G d) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R)
-    (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) (h : f.1.1.1 ∉ R) :
+    (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) (h : f.val.val.1 ∉ R) :
     regionLocalBoundary (G := G) B R ξ f =
-      ξ ⟨f.1.1.2, boundary_right_mem (G := G) R f.2 h⟩
-        (edgeRightIncident (G := G) f.1) := by
+      ξ ⟨f.val.val.2, boundary_right_mem (G := G) R f.property h⟩
+        (edgeRightIncident (G := G) f.val) := by
   unfold regionLocalBoundary
   exact dite_eq_right h
 
@@ -111,8 +112,8 @@ omit [Fintype V] in
 global label of the boundary edge. -/
 theorem regionLocalBoundary_ofGlobal (B : Tensor G d) (R : Finset V) (ζ : VirtualConfig B)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) :
-    regionLocalBoundary (G := G) B R (regionLocalOfGlobal (G := G) B R ζ) f = ζ f.1 := by
-  by_cases h : f.1.1.1 ∈ R
+    regionLocalBoundary (G := G) B R (regionLocalOfGlobal (G := G) B R ζ) f = ζ f.val := by
+  by_cases h : f.val.val.1 ∈ R
   · exact (regionLocalBoundary_eq_left B R _ f h).trans rfl
   · exact (regionLocalBoundary_eq_right B R _ f h).trans rfl
 
@@ -120,9 +121,9 @@ theorem regionLocalBoundary_ofGlobal (B : Tensor G d) (R : Finset V) (ζ : Virtu
 edge of `R` carry the same virtual index. -/
 def IsRegionConsistent (B : Tensor G d) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R) : Prop :=
-  ∀ (e : Edge G) (h1 : e.1.1 ∈ R) (h2 : e.1.2 ∈ R),
-    ξ ⟨e.1.1, h1⟩ (edgeLeftIncident (G := G) e) =
-      ξ ⟨e.1.2, h2⟩ (edgeRightIncident (G := G) e)
+  ∀ (e : Edge G) (h1 : e.val.1 ∈ R) (h2 : e.val.2 ∈ R),
+    ξ ⟨e.val.1, h1⟩ (edgeLeftIncident (G := G) e) =
+      ξ ⟨e.val.2, h2⟩ (edgeRightIncident (G := G) e)
 
 /-! ### The surviving boundary gauge and its inverse
 
@@ -138,15 +139,15 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
 noncomputable def regionBoundaryGauge (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) :
-    Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ :=
-  if f.1.1.1 ∈ R then ↑(X f.1) else (↑((X f.1)⁻¹))ᵀ
+    Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ :=
+  if f.val.val.1 ∈ R then ↑(X f.val) else (↑((X f.val)⁻¹))ᵀ
 
 /-- The two-sided matrix inverse of the surviving boundary gauge. -/
 noncomputable def regionBoundaryGaugeInv (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) :
-    Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ :=
-  if f.1.1.1 ∈ R then ↑((X f.1)⁻¹) else (↑(X f.1))ᵀ
+    Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ :=
+  if f.val.val.1 ∈ R then ↑((X f.val)⁻¹) else (↑(X f.val))ᵀ
 
 omit [Fintype V] in
 /-- The surviving boundary gauge times its inverse is the identity. -/
@@ -155,7 +156,7 @@ theorem regionBoundaryGauge_mul_inv (B : Tensor G d)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) :
     regionBoundaryGauge (G := G) B X R f * regionBoundaryGaugeInv (G := G) B X R f = 1 := by
   rw [regionBoundaryGauge, regionBoundaryGaugeInv]
-  by_cases h : f.1.1.1 ∈ R
+  by_cases h : f.val.val.1 ∈ R
   · rw [ite_eq_left h, ite_eq_left h]
     simp
   · rw [ite_eq_right h, ite_eq_right h, ← Matrix.transpose_mul]
@@ -179,26 +180,26 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
 lemma prod_gaugeVertex_region_eq_sum_local (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
     (ζ : VirtualConfig B) (τ : RegionPhysicalConfig (V := V) (d := d) R) :
-    (∏ w : {w : V // w ∈ R}, gaugeVertex B X w.1 (fun ie => ζ ie.1) (τ w)) =
+    (∏ w : {w : V // w ∈ R}, gaugeVertex B X w.val (fun ie => ζ ie.val) (τ w)) =
       ∑ ξ : RegionLocalConfig (G := G) B R,
         ∏ w : {w : V // w ∈ R},
-          (∏ ie : IncidentEdge G w.1, edgeGaugeAt B X w.1 ie (ζ ie.1) (ξ w ie)) *
-            B.component w.1 (ξ w) (τ w) := by
+          (∏ ie : IncidentEdge G w.val, edgeGaugeAt B X w.val ie (ζ ie.val) (ξ w ie)) *
+            B.component w.val (ξ w) (τ w) := by
   classical
   simp_rw [gaugeVertex]
   rw [show (∏ w : {w : V // w ∈ R},
-        ∑ η' : (ie : IncidentEdge G w.1) → Fin (B.bondDim ie.1),
-          (∏ ie : IncidentEdge G w.1, edgeGaugeAt B X w.1 ie (ζ ie.1) (η' ie)) *
-            B.component w.1 η' (τ w)) =
+        ∑ η' : (ie : IncidentEdge G w.val) → Fin (B.bondDim ie.val),
+          (∏ ie : IncidentEdge G w.val, edgeGaugeAt B X w.val ie (ζ ie.val) (η' ie)) *
+            B.component w.val η' (τ w)) =
       ∑ ξ : RegionLocalConfig (G := G) B R,
         ∏ w : {w : V // w ∈ R},
-          (∏ ie : IncidentEdge G w.1, edgeGaugeAt B X w.1 ie (ζ ie.1) (ξ w ie)) *
-            B.component w.1 (ξ w) (τ w) by
+          (∏ ie : IncidentEdge G w.val, edgeGaugeAt B X w.val ie (ζ ie.val) (ξ w ie)) *
+            B.component w.val (ξ w) (τ w) by
     simpa only [Fintype.piFinset_univ, RegionLocalConfig] using
       (Finset.prod_univ_sum (fun w : {w : V // w ∈ R} => Finset.univ)
         (fun w η' =>
-          (∏ ie : IncidentEdge G w.1, edgeGaugeAt B X w.1 ie (ζ ie.1) (η' ie)) *
-            B.component w.1 η' (τ w)))]
+          (∏ ie : IncidentEdge G w.val, edgeGaugeAt B X w.val ie (ζ ie.val) (η' ie)) *
+            B.component w.val η' (τ w)))]
 
 /-- The two endpoint gauge factors an edge contributes to the gauged region product: each
 endpoint lying in `R` contributes the oriented gauge matrix entry coupling the outer label
@@ -207,13 +208,13 @@ outside `R` contributes nothing. -/
 noncomputable def regionGaugeFactor (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R) (e : Edge G) (z : Fin (B.bondDim e)) : ℂ :=
-  (if h : e.1.1 ∈ R then
-      edgeGaugeAt B X e.1.1 (edgeLeftIncident (G := G) e) z
-        (ξ ⟨e.1.1, h⟩ (edgeLeftIncident (G := G) e))
+  (if h : e.val.1 ∈ R then
+      edgeGaugeAt B X e.val.1 (edgeLeftIncident (G := G) e) z
+        (ξ ⟨e.val.1, h⟩ (edgeLeftIncident (G := G) e))
     else 1) *
-    if h : e.1.2 ∈ R then
-      edgeGaugeAt B X e.1.2 (edgeRightIncident (G := G) e) z
-        (ξ ⟨e.1.2, h⟩ (edgeRightIncident (G := G) e))
+    if h : e.val.2 ∈ R then
+      edgeGaugeAt B X e.val.2 (edgeRightIncident (G := G) e) z
+        (ξ ⟨e.val.2, h⟩ (edgeRightIncident (G := G) e))
     else 1
 
 /-- The gauge factors of the region product regroup edge by edge: the product over the
@@ -225,25 +226,25 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
 lemma prod_region_edgeGauge_eq_prod_factor (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
     (ζ : VirtualConfig B) (ξ : RegionLocalConfig (G := G) B R) :
-    (∏ w : {w : V // w ∈ R}, ∏ ie : IncidentEdge G w.1,
-        edgeGaugeAt B X w.1 ie (ζ ie.1) (ξ w ie)) =
+    (∏ w : {w : V // w ∈ R}, ∏ ie : IncidentEdge G w.val,
+        edgeGaugeAt B X w.val ie (ζ ie.val) (ξ w ie)) =
       ∏ e : Edge G, regionGaugeFactor (G := G) B X R ξ e (ζ e) := by
   classical
-  rw [show (∏ w : {w : V // w ∈ R}, ∏ ie : IncidentEdge G w.1,
-        edgeGaugeAt B X w.1 ie (ζ ie.1) (ξ w ie)) =
-      ∏ w : {w : V // w ∈ R}, ∏ ie : IncidentEdge G w.1,
+  rw [show (∏ w : {w : V // w ∈ R}, ∏ ie : IncidentEdge G w.val,
+        edgeGaugeAt B X w.val ie (ζ ie.val) (ξ w ie)) =
+      ∏ w : {w : V // w ∈ R}, ∏ ie : IncidentEdge G w.val,
         (fun (v : V) (ie : IncidentEdge G v) =>
-          if h : v ∈ R then edgeGaugeAt B X v ie (ζ ie.1) (ξ ⟨v, h⟩ ie) else 1) w.1 ie from
+          if h : v ∈ R then edgeGaugeAt B X v ie (ζ ie.val) (ξ ⟨v, h⟩ ie) else 1) w.val ie from
     Finset.prod_congr rfl fun w _ => Finset.prod_congr rfl fun ie _ => by
-      change edgeGaugeAt B X w.1 ie (ζ ie.1) (ξ w ie) =
-        if h : w.1 ∈ R then edgeGaugeAt B X w.1 ie (ζ ie.1) (ξ ⟨w.1, h⟩ ie) else 1
-      rw [dite_eq_left w.2]]
+      change edgeGaugeAt B X w.val ie (ζ ie.val) (ξ w ie) =
+        if h : w.val ∈ R then edgeGaugeAt B X w.val ie (ζ ie.val) (ξ ⟨w.val, h⟩ ie) else 1
+      rw [dite_eq_left w.property]]
   rw [prod_region_incident_eq_prod_edge R
     (fun (v : V) (ie : IncidentEdge G v) =>
-      if h : v ∈ R then edgeGaugeAt B X v ie (ζ ie.1) (ξ ⟨v, h⟩ ie) else 1)]
+      if h : v ∈ R then edgeGaugeAt B X v ie (ζ ie.val) (ξ ⟨v, h⟩ ie) else 1)]
   refine Finset.prod_congr rfl fun e _ => ?_
   rw [regionGaugeFactor]
-  by_cases h1 : e.1.1 ∈ R <;> by_cases h2 : e.1.2 ∈ R <;> simp [h1, h2]
+  by_cases h1 : e.val.1 ∈ R <;> by_cases h2 : e.val.2 ∈ R <;> simp [h1, h2]
 
 /-! ### Factorizing the boundary-pinned outer sum
 
@@ -259,26 +260,27 @@ noncomputable def regionBoundaryFiberEquiv (B : Tensor G d) (R : Finset V)
     (bdry : RegionBoundaryConfig (G := G) B R) :
     {ζ : VirtualConfig B // regionBoundaryLabel (G := G) B R ζ = bdry} ≃
       ((e : {e : Edge G // ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e}) →
-        Fin (B.bondDim e.1)) where
-  toFun ζ e := ζ.1 e.1
+        Fin (B.bondDim e.val)) where
+  toFun ζ e := ζ.val e.val
   invFun h := ⟨fun e =>
       if hb : ManyBody.IsRegionBoundaryEdge (G := G) R e then bdry ⟨e, hb⟩ else h ⟨e, hb⟩, by
     funext f
-    rw [regionBoundaryLabel_apply, dite_eq_left f.2]⟩
+    rw [regionBoundaryLabel_apply, dite_eq_left f.property]⟩
   left_inv ζ := by
     apply Subtype.ext
     funext e
-    change (if hb : ManyBody.IsRegionBoundaryEdge (G := G) R e then bdry ⟨e, hb⟩ else ζ.1 e) = ζ.1 e
+    change (if hb : ManyBody.IsRegionBoundaryEdge (G := G) R e then bdry ⟨e, hb⟩ else ζ.val e) =
+      ζ.val e
     by_cases hb : ManyBody.IsRegionBoundaryEdge (G := G) R e
     · rw [dite_eq_left hb]
-      exact (congrFun ζ.2 ⟨e, hb⟩).symm
+      exact (congrFun ζ.property ⟨e, hb⟩).symm
     · rw [dite_eq_right hb]
   right_inv h := by
     funext e
-    change (if hb : ManyBody.IsRegionBoundaryEdge (G := G) R e.1 then
-      bdry ⟨e.1, hb⟩ else h ⟨e.1, hb⟩) =
+    change (if hb : ManyBody.IsRegionBoundaryEdge (G := G) R e.val then
+      bdry ⟨e.val, hb⟩ else h ⟨e.val, hb⟩) =
       h e
-    rw [dite_eq_right e.2]
+    rw [dite_eq_right e.property]
 
 open scoped Classical in
 /-- **Boundary-pinned factorization of the outer sum.**  A per-edge product summed over the
@@ -294,9 +296,9 @@ theorem sum_boundaryFiber_prod_edge (B : Tensor G d) (R : Finset V)
     (∑ ζ ∈ Finset.univ.filter
         (fun ζ : VirtualConfig B => regionBoundaryLabel (G := G) B R ζ = bdry),
       ∏ e : Edge G, g e (ζ e)) =
-      (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}, g f.1 (bdry f)) *
+      (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}, g f.val (bdry f)) *
         ∏ e : {e : Edge G // ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e},
-          ∑ z : Fin (B.bondDim e.1), g e.1 z := by
+          ∑ z : Fin (B.bondDim e.val), g e.val z := by
   classical
   -- View the pinned sum as a sum over the boundary fiber subtype.
   rw [Finset.sum_subtype (Finset.univ.filter
@@ -305,35 +307,35 @@ theorem sum_boundaryFiber_prod_edge (B : Tensor G d) (R : Finset V)
     (fun ζ => by simp) (fun ζ => ∏ e : Edge G, g e (ζ e))]
   -- Reindex the fiber by the free labels on the non-boundary edges.
   rw [Fintype.sum_equiv (regionBoundaryFiberEquiv (G := G) B R bdry)
-    (fun ζ => ∏ e : Edge G, g e (ζ.1 e))
+    (fun ζ => ∏ e : Edge G, g e (ζ.val e))
     (fun h => ∏ e : Edge G,
       g e (if hb : ManyBody.IsRegionBoundaryEdge (G := G) R e then bdry ⟨e, hb⟩ else h ⟨e, hb⟩))
     (fun ζ => Finset.prod_congr rfl fun e _ => by
       by_cases hb : ManyBody.IsRegionBoundaryEdge (G := G) R e
       · rw [dite_eq_left hb]
-        exact congrArg (g e) (congrFun ζ.2 ⟨e, hb⟩)
+        exact congrArg (g e) (congrFun ζ.property ⟨e, hb⟩)
       · rw [dite_eq_right hb]
         rfl)]
   -- Split each edge product into the pinned boundary part and the free part.
   rw [Finset.sum_congr rfl (fun h _ => show
       (∏ e : Edge G,
         g e (if hb : ManyBody.IsRegionBoundaryEdge (G := G) R e then bdry ⟨e, hb⟩ else h ⟨e, hb⟩)) =
-      (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}, g f.1 (bdry f)) *
-        ∏ e : {e : Edge G // ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e}, g e.1 (h e) from by
+      (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}, g f.val (bdry f)) *
+        ∏ e : {e : Edge G // ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e}, g e.val (h e) from by
     rw [← Fintype.prod_subtype_mul_prod_subtype
       (fun e : Edge G => ManyBody.IsRegionBoundaryEdge (G := G) R e)
       (fun e =>
         g e (if hb : ManyBody.IsRegionBoundaryEdge (G := G) R e then bdry ⟨e, hb⟩ else h ⟨e, hb⟩))]
     congr 1
-    · exact Finset.prod_congr rfl fun f _ => by rw [dite_eq_left f.2]
-    · exact Finset.prod_congr rfl fun e _ => by rw [dite_eq_right e.2])]
+    · exact Finset.prod_congr rfl fun f _ => by rw [dite_eq_left f.property]
+    · exact Finset.prod_congr rfl fun e _ => by rw [dite_eq_right e.property])]
   -- Pull the pinned factor out and exchange the free sum with the edge product.
   rw [← Finset.mul_sum]
   congr 1
   simpa only [Fintype.piFinset_univ] using
     (Finset.prod_univ_sum
       (fun e : {e : Edge G // ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e} => Finset.univ)
-      (fun e z => g e.1 z)).symm
+      (fun e z => g e.val z)).symm
 
 /-! ### Evaluating the per-edge factors
 
@@ -347,7 +349,7 @@ omit [Fintype V] in
 /-- The oriented endpoint gauge at the left endpoint of an edge is the gauge matrix. -/
 theorem edgeGaugeAt_left (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (e : Edge G) :
-    edgeGaugeAt B X e.1.1 (edgeLeftIncident (G := G) e) =
+    edgeGaugeAt B X e.val.1 (edgeLeftIncident (G := G) e) =
       (X e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) := by
   simp [edgeGaugeAt]
 
@@ -356,10 +358,10 @@ omit [Fintype V] in
 inverse gauge matrix. -/
 theorem edgeGaugeAt_right (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (e : Edge G) :
-    edgeGaugeAt B X e.1.2 (edgeRightIncident (G := G) e) =
+    edgeGaugeAt B X e.val.2 (edgeRightIncident (G := G) e) =
       (((X e)⁻¹ : GL (Fin (B.bondDim e)) ℂ) :
         Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ)ᵀ := by
-  have hne : ¬ e.1.1 = e.1.2 := ne_of_lt e.2.1
+  have hne : ¬ e.val.1 = e.val.2 := ne_of_lt e.property.1
   simp only [edgeGaugeAt, edgeRightIncident, hne, ↓reduceIte]
   rfl
 
@@ -372,53 +374,55 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
 theorem regionGaugeFactor_boundary (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R)
-    (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) (z : Fin (B.bondDim f.1)) :
-    regionGaugeFactor (G := G) B X R ξ f.1 z =
+    (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f}) (z : Fin (B.bondDim f.val)) :
+    regionGaugeFactor (G := G) B X R ξ f.val z =
       regionBoundaryGauge (G := G) B X R f z (regionLocalBoundary (G := G) B R ξ f) := by
-  by_cases h1 : f.1.1.1 ∈ R
-  · have h2 : f.1.1.2 ∉ R := boundary_right_not_mem (G := G) R f.2 h1
-    let q : Fin (B.bondDim f.1) :=
-      ξ ⟨f.1.1.1, h1⟩ (edgeLeftIncident (G := G) f.1)
-    have hfactor : regionGaugeFactor (G := G) B X R ξ f.1 z =
-        edgeGaugeAt B X f.1.1.1 (edgeLeftIncident (G := G) f.1) z q := by
+  by_cases h1 : f.val.val.1 ∈ R
+  · have h2 : f.val.val.2 ∉ R := boundary_right_not_mem (G := G) R f.property h1
+    let q : Fin (B.bondDim f.val) :=
+      ξ ⟨f.val.val.1, h1⟩ (edgeLeftIncident (G := G) f.val)
+    have hfactor : regionGaugeFactor (G := G) B X R ξ f.val z =
+        edgeGaugeAt B X f.val.val.1 (edgeLeftIncident (G := G) f.val) z q := by
       unfold regionGaugeFactor
       exact (congrArg₂ (· * ·) (dite_eq_left h1) (dite_eq_right h2)).trans (mul_one _)
     have hboundary : regionBoundaryGauge (G := G) B X R f z
         (regionLocalBoundary (G := G) B R ξ f) =
-          (X f.1 : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) z q := by
+          (X f.val : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) z q := by
       unfold regionBoundaryGauge
       calc
-        _ = (X f.1 : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) z
+        _ = (X f.val : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) z
             (regionLocalBoundary (G := G) B R ξ f) :=
-          congrArg (fun Y : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ =>
+          congrArg (fun Y : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ =>
             Y z (regionLocalBoundary (G := G) B R ξ f)) (ite_eq_left h1)
         _ = _ := congrArg
-          (fun x => (X f.1 : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ) z x)
+          (fun x => (X f.val : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ) z x)
           (regionLocalBoundary_eq_left B R ξ f h1)
-    exact hfactor.trans ((congrFun (congrFun (edgeGaugeAt_left B X f.1) z) q).trans hboundary.symm)
-  · have h2 : f.1.1.2 ∈ R := boundary_right_mem (G := G) R f.2 h1
-    let q : Fin (B.bondDim f.1) :=
-      ξ ⟨f.1.1.2, h2⟩ (edgeRightIncident (G := G) f.1)
-    have hfactor : regionGaugeFactor (G := G) B X R ξ f.1 z =
-        edgeGaugeAt B X f.1.1.2 (edgeRightIncident (G := G) f.1) z q := by
+    exact hfactor.trans ((congrFun (congrFun (edgeGaugeAt_left B X f.val) z) q).trans
+      hboundary.symm)
+  · have h2 : f.val.val.2 ∈ R := boundary_right_mem (G := G) R f.property h1
+    let q : Fin (B.bondDim f.val) :=
+      ξ ⟨f.val.val.2, h2⟩ (edgeRightIncident (G := G) f.val)
+    have hfactor : regionGaugeFactor (G := G) B X R ξ f.val z =
+        edgeGaugeAt B X f.val.val.2 (edgeRightIncident (G := G) f.val) z q := by
       unfold regionGaugeFactor
       exact (congrArg₂ (· * ·) (dite_eq_right h1) (dite_eq_left h2)).trans (one_mul _)
     have hboundary : regionBoundaryGauge (G := G) B X R f z
         (regionLocalBoundary (G := G) B R ξ f) =
-          (((X f.1)⁻¹ : GL (Fin (B.bondDim f.1)) ℂ) :
-            Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)ᵀ z q := by
+          (((X f.val)⁻¹ : GL (Fin (B.bondDim f.val)) ℂ) :
+            Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)ᵀ z q := by
       unfold regionBoundaryGauge
       calc
-        _ = (((X f.1)⁻¹ : GL (Fin (B.bondDim f.1)) ℂ) :
-              Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)ᵀ z
+        _ = (((X f.val)⁻¹ : GL (Fin (B.bondDim f.val)) ℂ) :
+              Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)ᵀ z
             (regionLocalBoundary (G := G) B R ξ f) :=
-          congrArg (fun Y : Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ =>
+          congrArg (fun Y : Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ =>
             Y z (regionLocalBoundary (G := G) B R ξ f)) (ite_eq_right h1)
         _ = _ := congrArg
-          (fun x => (((X f.1)⁻¹ : GL (Fin (B.bondDim f.1)) ℂ) :
-            Matrix (Fin (B.bondDim f.1)) (Fin (B.bondDim f.1)) ℂ)ᵀ z x)
+          (fun x => (((X f.val)⁻¹ : GL (Fin (B.bondDim f.val)) ℂ) :
+            Matrix (Fin (B.bondDim f.val)) (Fin (B.bondDim f.val)) ℂ)ᵀ z x)
           (regionLocalBoundary_eq_right B R ξ f h1)
-    exact hfactor.trans ((congrFun (congrFun (edgeGaugeAt_right B X f.1) z) q).trans hboundary.symm)
+    exact hfactor.trans ((congrFun (congrFun (edgeGaugeAt_right B X f.val) z) q).trans
+      hboundary.symm)
 
 open scoped Classical in
 /-- The contribution of a non-boundary edge to the gauged region weight after the outer
@@ -427,9 +431,9 @@ edge disjoint from `R` contributes its bond dimension. -/
 noncomputable def regionEdgeContraction (B : Tensor G d) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R) (e : Edge G) : ℂ :=
   if ManyBody.IsRegionIncidentEdge (G := G) R e then
-    (if ∀ (h1 : e.1.1 ∈ R) (h2 : e.1.2 ∈ R),
-        ξ ⟨e.1.1, h1⟩ (edgeLeftIncident (G := G) e) =
-          ξ ⟨e.1.2, h2⟩ (edgeRightIncident (G := G) e) then 1 else 0)
+    (if ∀ (h1 : e.val.1 ∈ R) (h2 : e.val.2 ∈ R),
+        ξ ⟨e.val.1, h1⟩ (edgeLeftIncident (G := G) e) =
+          ξ ⟨e.val.2, h2⟩ (edgeRightIncident (G := G) e) then 1 else 0)
   else (B.bondDim e : ℂ)
 
 omit [Fintype V] in
@@ -444,56 +448,56 @@ theorem sum_regionGaugeFactor_nonboundary (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R)
     (e : {e : Edge G // ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e}) :
-    (∑ z : Fin (B.bondDim e.1), regionGaugeFactor (G := G) B X R ξ e.1 z) =
-      regionEdgeContraction (G := G) B R ξ e.1 := by
-  by_cases h1 : e.1.1.1 ∈ R
-  · have h2 : e.1.1.2 ∈ R := nonboundary_right_mem (G := G) R e.2 h1
-    have hinc : ManyBody.IsRegionIncidentEdge (G := G) R e.1 := Or.inl h1
+    (∑ z : Fin (B.bondDim e.val), regionGaugeFactor (G := G) B X R ξ e.val z) =
+      regionEdgeContraction (G := G) B R ξ e.val := by
+  by_cases h1 : e.val.val.1 ∈ R
+  · have h2 : e.val.val.2 ∈ R := nonboundary_right_mem (G := G) R e.property h1
+    have hinc : ManyBody.IsRegionIncidentEdge (G := G) R e.val := Or.inl h1
     rw [regionEdgeContraction, ite_eq_left hinc]
-    let a : Fin (B.bondDim e.1) :=
-      ξ ⟨e.1.1.1, h1⟩ (edgeLeftIncident (G := G) e.1)
-    let b : Fin (B.bondDim e.1) :=
-      ξ ⟨e.1.1.2, h2⟩ (edgeRightIncident (G := G) e.1)
+    let a : Fin (B.bondDim e.val) :=
+      ξ ⟨e.val.val.1, h1⟩ (edgeLeftIncident (G := G) e.val)
+    let b : Fin (B.bondDim e.val) :=
+      ξ ⟨e.val.val.2, h2⟩ (edgeRightIncident (G := G) e.val)
     calc
-      (∑ z : Fin (B.bondDim e.1), regionGaugeFactor (G := G) B X R ξ e.1 z) =
-          ∑ z : Fin (B.bondDim e.1),
-            (X e.1 : Matrix (Fin (B.bondDim e.1)) (Fin (B.bondDim e.1)) ℂ) z a *
-              ((X e.1 : Matrix (Fin (B.bondDim e.1)) (Fin (B.bondDim e.1)) ℂ)⁻¹) b z := by
+      (∑ z : Fin (B.bondDim e.val), regionGaugeFactor (G := G) B X R ξ e.val z) =
+          ∑ z : Fin (B.bondDim e.val),
+            (X e.val : Matrix (Fin (B.bondDim e.val)) (Fin (B.bondDim e.val)) ℂ) z a *
+              ((X e.val : Matrix (Fin (B.bondDim e.val)) (Fin (B.bondDim e.val)) ℂ)⁻¹) b z := by
         refine Finset.sum_congr rfl fun z _ => ?_
         unfold regionGaugeFactor
         simp only [h1, h2, dite_true]
-        change edgeGaugeAt B X e.1.1.1 (edgeLeftIncident (G := G) e.1) z a *
-            edgeGaugeAt B X e.1.1.2 (edgeRightIncident (G := G) e.1) z b = _
+        change edgeGaugeAt B X e.val.val.1 (edgeLeftIncident (G := G) e.val) z a *
+            edgeGaugeAt B X e.val.val.2 (edgeRightIncident (G := G) e.val) z b = _
         calc
-          _ = (X e.1 : Matrix (Fin (B.bondDim e.1)) (Fin (B.bondDim e.1)) ℂ) z a *
-              (((X e.1)⁻¹ : GL (Fin (B.bondDim e.1)) ℂ) :
-                Matrix (Fin (B.bondDim e.1)) (Fin (B.bondDim e.1)) ℂ)ᵀ z b :=
+          _ = (X e.val : Matrix (Fin (B.bondDim e.val)) (Fin (B.bondDim e.val)) ℂ) z a *
+              (((X e.val)⁻¹ : GL (Fin (B.bondDim e.val)) ℂ) :
+                Matrix (Fin (B.bondDim e.val)) (Fin (B.bondDim e.val)) ℂ)ᵀ z b :=
             congrArg₂ (· * ·)
-              (congrFun (congrFun (edgeGaugeAt_left B X e.1) z) a)
-              (congrFun (congrFun (edgeGaugeAt_right B X e.1) z) b)
+              (congrFun (congrFun (edgeGaugeAt_left B X e.val) z) a)
+              (congrFun (congrFun (edgeGaugeAt_right B X e.val) z) b)
           _ = _ := congrArg
-            (fun Y : Matrix (Fin (B.bondDim e.1)) (Fin (B.bondDim e.1)) ℂ =>
-              (X e.1 : Matrix (Fin (B.bondDim e.1)) (Fin (B.bondDim e.1)) ℂ) z a * Y b z)
-            (Matrix.GeneralLinearGroup.coe_inv (X e.1))
+            (fun Y : Matrix (Fin (B.bondDim e.val)) (Fin (B.bondDim e.val)) ℂ =>
+              (X e.val : Matrix (Fin (B.bondDim e.val)) (Fin (B.bondDim e.val)) ℂ) z a * Y b z)
+            (Matrix.GeneralLinearGroup.coe_inv (X e.val))
       _ = if a = b then 1 else 0 := by
         by_cases hab : a = b
-        · simpa only [ite_eq_left hab] using gauge_sum_left_right_matrix_inv (X e.1) a b
-        · simpa only [ite_eq_right hab] using gauge_sum_left_right_matrix_inv (X e.1) a b
-      _ = if ∀ (h1 : e.1.1.1 ∈ R) (h2 : e.1.1.2 ∈ R),
-          ξ ⟨e.1.1.1, h1⟩ (edgeLeftIncident (G := G) e.1) =
-            ξ ⟨e.1.1.2, h2⟩ (edgeRightIncident (G := G) e.1) then 1 else 0 := by
+        · simpa only [ite_eq_left hab] using gauge_sum_left_right_matrix_inv (X e.val) a b
+        · simpa only [ite_eq_right hab] using gauge_sum_left_right_matrix_inv (X e.val) a b
+      _ = if ∀ (h1 : e.val.val.1 ∈ R) (h2 : e.val.val.2 ∈ R),
+          ξ ⟨e.val.val.1, h1⟩ (edgeLeftIncident (G := G) e.val) =
+            ξ ⟨e.val.val.2, h2⟩ (edgeRightIncident (G := G) e.val) then 1 else 0 := by
         refine if_congr ?_ rfl rfl
         constructor
         · intro hab _ _
           exact hab
         · intro h
           exact h h1 h2
-  · have h2 : e.1.1.2 ∉ R := nonboundary_right_not_mem (G := G) R e.2 h1
-    have hninc : ¬ ManyBody.IsRegionIncidentEdge (G := G) R e.1 :=
+  · have h2 : e.val.val.2 ∉ R := nonboundary_right_not_mem (G := G) R e.property h1
+    have hninc : ¬ ManyBody.IsRegionIncidentEdge (G := G) R e.val :=
       fun hinc => hinc.elim (fun h => absurd h h1) (fun h => absurd h h2)
     rw [regionEdgeContraction, ite_eq_right hninc]
     rw [Finset.sum_congr rfl (fun z _ =>
-      show regionGaugeFactor (G := G) B X R ξ e.1 z = 1 by
+      show regionGaugeFactor (G := G) B X R ξ e.val z = 1 by
         rw [regionGaugeFactor, dite_eq_right h1, dite_eq_right h2, mul_one])]
     simp
 
@@ -520,21 +524,21 @@ Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
 theorem prod_regionEdgeContraction (B : Tensor G d) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R) :
     (∏ e : {e : Edge G // ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e},
-        regionEdgeContraction (G := G) B R ξ e.1) =
+        regionEdgeContraction (G := G) B R ξ e.val) =
       if IsRegionConsistent (G := G) B R ξ
       then (regionNonincidentBondProd (G := G) B R : ℂ) else 0 := by
   classical
   -- Split each contraction into its gluing delta and its counting factor.
   have hsplit : ∀ e : {e : Edge G // ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e},
-      regionEdgeContraction (G := G) B R ξ e.1 =
-        (if ∀ (h1 : e.1.1.1 ∈ R) (h2 : e.1.1.2 ∈ R),
-            ξ ⟨e.1.1.1, h1⟩ (edgeLeftIncident (G := G) e.1) =
-              ξ ⟨e.1.1.2, h2⟩ (edgeRightIncident (G := G) e.1) then (1 : ℂ) else 0) *
-          if ManyBody.IsRegionIncidentEdge (G := G) R e.1 then
-            (1 : ℂ) else (B.bondDim e.1 : ℂ) := by
+      regionEdgeContraction (G := G) B R ξ e.val =
+        (if ∀ (h1 : e.val.val.1 ∈ R) (h2 : e.val.val.2 ∈ R),
+            ξ ⟨e.val.val.1, h1⟩ (edgeLeftIncident (G := G) e.val) =
+              ξ ⟨e.val.val.2, h2⟩ (edgeRightIncident (G := G) e.val) then (1 : ℂ) else 0) *
+          if ManyBody.IsRegionIncidentEdge (G := G) R e.val then
+            (1 : ℂ) else (B.bondDim e.val : ℂ) := by
     intro e
     rw [regionEdgeContraction]
-    by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) R e.1
+    by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) R e.val
     · rw [ite_eq_left hinc, ite_eq_left hinc, mul_one]
     · rw [ite_eq_right hinc, ite_eq_right hinc,
         ite_eq_left (fun h1 _ => absurd h1 (fun hm => hinc (Or.inl hm))), one_mul]
@@ -550,7 +554,7 @@ theorem prod_regionEdgeContraction (B : Tensor G d) (R : Finset V)
         · exact hl h1
       exact h ⟨e, hb⟩ h1 h2
     · intro h e h1 h2
-      exact h e.1 h1 h2
+      exact h e.val h1 h2
   · -- The counting factors multiply to the non-incident bond product.
     rw [← Finset.prod_subtype (Finset.univ.filter
         (fun e : Edge G => ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e))
@@ -567,24 +571,24 @@ lies in `R`, at the right endpoint otherwise. -/
 noncomputable def regionIncidentRead (B : Tensor G d) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R) (e : Edge G)
     (he : ManyBody.IsRegionIncidentEdge (G := G) R e) : Fin (B.bondDim e) :=
-  if h1 : e.1.1 ∈ R then ξ ⟨e.1.1, h1⟩ (edgeLeftIncident (G := G) e)
-  else ξ ⟨e.1.2, he.resolve_left h1⟩ (edgeRightIncident (G := G) e)
+  if h1 : e.val.1 ∈ R then ξ ⟨e.val.1, h1⟩ (edgeLeftIncident (G := G) e)
+  else ξ ⟨e.val.2, he.resolve_left h1⟩ (edgeRightIncident (G := G) e)
 
 omit [Fintype V] in
 private theorem regionIncidentRead_eq_left (B : Tensor G d) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R) (e : Edge G)
-    (he : ManyBody.IsRegionIncidentEdge (G := G) R e) (h1 : e.1.1 ∈ R) :
+    (he : ManyBody.IsRegionIncidentEdge (G := G) R e) (h1 : e.val.1 ∈ R) :
     regionIncidentRead (G := G) B R ξ e he =
-      (ξ ⟨e.1.1, h1⟩ (edgeLeftIncident (G := G) e) : Fin (B.bondDim e)) := by
+      (ξ ⟨e.val.1, h1⟩ (edgeLeftIncident (G := G) e) : Fin (B.bondDim e)) := by
   unfold regionIncidentRead
   exact dite_eq_left h1
 
 omit [Fintype V] in
 private theorem regionIncidentRead_eq_right (B : Tensor G d) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R) (e : Edge G)
-    (he : ManyBody.IsRegionIncidentEdge (G := G) R e) (h1 : e.1.1 ∉ R) :
+    (he : ManyBody.IsRegionIncidentEdge (G := G) R e) (h1 : e.val.1 ∉ R) :
     regionIncidentRead (G := G) B R ξ e he =
-      (ξ ⟨e.1.2, he.resolve_left h1⟩ (edgeRightIncident (G := G) e) : Fin (B.bondDim e)) := by
+      (ξ ⟨e.val.2, he.resolve_left h1⟩ (edgeRightIncident (G := G) e) : Fin (B.bondDim e)) := by
   unfold regionIncidentRead
   exact dite_eq_right h1
 
@@ -593,7 +597,8 @@ open scoped Classical in
 `R`-incident edges and free labels on the remaining edges. -/
 noncomputable def regionGlobalOfLocal (B : Tensor G d) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R)
-    (h : (e : {e : Edge G // ¬ ManyBody.IsRegionIncidentEdge (G := G) R e}) → Fin (B.bondDim e.1)) :
+    (h : (e : {e : Edge G // ¬ ManyBody.IsRegionIncidentEdge (G := G) R e}) →
+      Fin (B.bondDim e.val)) :
     VirtualConfig B :=
   fun e => if he : ManyBody.IsRegionIncidentEdge (G := G) R e then
       regionIncidentRead (G := G) B R ξ e he
@@ -602,7 +607,7 @@ noncomputable def regionGlobalOfLocal (B : Tensor G d) (R : Finset V)
 omit [Fintype V] in
 private theorem regionGlobalOfLocal_eq_incident (B : Tensor G d) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R)
-    (h : (e : {e : Edge G // ¬ ManyBody.IsRegionIncidentEdge (G := G) R e}) → Fin (B.bondDim e.1))
+    (h : (e : {e : Edge G // ¬ ManyBody.IsRegionIncidentEdge (G := G) R e}) → Fin (B.bondDim e.val))
     (e : Edge G) (he : ManyBody.IsRegionIncidentEdge (G := G) R e) :
     regionGlobalOfLocal (G := G) B R ξ h e = regionIncidentRead (G := G) B R ξ e he := by
   unfold regionGlobalOfLocal
@@ -611,7 +616,7 @@ private theorem regionGlobalOfLocal_eq_incident (B : Tensor G d) (R : Finset V)
 omit [Fintype V] in
 private theorem regionGlobalOfLocal_eq_nonincident (B : Tensor G d) (R : Finset V)
     (ξ : RegionLocalConfig (G := G) B R)
-    (h : (e : {e : Edge G // ¬ ManyBody.IsRegionIncidentEdge (G := G) R e}) → Fin (B.bondDim e.1))
+    (h : (e : {e : Edge G // ¬ ManyBody.IsRegionIncidentEdge (G := G) R e}) → Fin (B.bondDim e.val))
     (e : Edge G) (he : ¬ ManyBody.IsRegionIncidentEdge (G := G) R e) :
     regionGlobalOfLocal (G := G) B R ξ h e = h ⟨e, he⟩ := by
   unfold regionGlobalOfLocal
@@ -628,9 +633,9 @@ theorem regionLocalOfGlobal_fiber_card (B : Tensor G d) (R : Finset V)
   classical
   rw [show regionNonincidentBondProd (G := G) B R =
       (Finset.univ : Finset ((e : {e : Edge G // ¬ ManyBody.IsRegionIncidentEdge (G := G) R e}) →
-        Fin (B.bondDim e.1))).card from ?_]
+        Fin (B.bondDim e.val))).card from ?_]
   · refine Finset.card_nbij'
-      (fun ζ => fun e => ζ e.1) (regionGlobalOfLocal (G := G) B R ξ) ?_ ?_ ?_ ?_
+      (fun ζ => fun e => ζ e.val) (regionGlobalOfLocal (G := G) B R ξ) ?_ ?_ ?_ ?_
     · intro ζ _
       exact Finset.mem_univ _
     · -- The rebuilt configuration lies in the fiber: its region reading is `ξ`.
@@ -640,19 +645,19 @@ theorem regionLocalOfGlobal_fiber_card (B : Tensor G d) (R : Finset V)
       obtain ⟨v, hv⟩ := w
       obtain ⟨e, hie⟩ := ie
       change regionGlobalOfLocal (G := G) B R ξ h e = ξ ⟨v, hv⟩ ⟨e, hie⟩
-      by_cases hleft : e.1.1 = v
+      by_cases hleft : e.val.1 = v
       · subst v
         have hinc : ManyBody.IsRegionIncidentEdge (G := G) R e := Or.inl hv
         have hg := regionGlobalOfLocal_eq_incident B R ξ h e hinc
         have hr := regionIncidentRead_eq_left B R ξ e hinc hv
         exact Fin.eq_of_val_eq ((congrArg Fin.val hg).trans ((congrArg Fin.val hr).trans rfl))
-      · have hright : e.1.2 = v := by
+      · have hright : e.val.2 = v := by
           rcases hie with hL | hR
           · exact absurd hL hleft
           · exact hR
         subst v
         have hinc : ManyBody.IsRegionIncidentEdge (G := G) R e := Or.inr hv
-        by_cases h1 : e.1.1 ∈ R
+        by_cases h1 : e.val.1 ∈ R
         · have hg := regionGlobalOfLocal_eq_incident B R ξ h e hinc
           have hr := regionIncidentRead_eq_left B R ξ e hinc h1
           exact Fin.eq_of_val_eq ((congrArg Fin.val hg).trans
@@ -666,23 +671,23 @@ theorem regionLocalOfGlobal_fiber_card (B : Tensor G d) (R : Finset V)
       funext e
       by_cases he : ManyBody.IsRegionIncidentEdge (G := G) R e
       · subst hζ
-        by_cases h1 : e.1.1 ∈ R
+        by_cases h1 : e.val.1 ∈ R
         · have hg := regionGlobalOfLocal_eq_incident B R
-            (regionLocalOfGlobal (G := G) B R ζ) (fun e => ζ e.1) e he
+            (regionLocalOfGlobal (G := G) B R ζ) (fun e => ζ e.val) e he
           have hr := regionIncidentRead_eq_left B R
             (regionLocalOfGlobal (G := G) B R ζ) e he h1
           exact Fin.eq_of_val_eq ((congrArg Fin.val hg).trans ((congrArg Fin.val hr).trans rfl))
         · have hg := regionGlobalOfLocal_eq_incident B R
-            (regionLocalOfGlobal (G := G) B R ζ) (fun e => ζ e.1) e he
+            (regionLocalOfGlobal (G := G) B R ζ) (fun e => ζ e.val) e he
           have hr := regionIncidentRead_eq_right B R
             (regionLocalOfGlobal (G := G) B R ζ) e he h1
           exact Fin.eq_of_val_eq ((congrArg Fin.val hg).trans ((congrArg Fin.val hr).trans rfl))
-      · exact regionGlobalOfLocal_eq_nonincident B R ξ (fun e => ζ e.1) e he
+      · exact regionGlobalOfLocal_eq_nonincident B R ξ (fun e => ζ e.val) e he
     · -- The free labels of a rebuilt configuration are the free labels.
       intro h _
       funext e
-      change regionGlobalOfLocal (G := G) B R ξ h e.1 = h e
-      exact regionGlobalOfLocal_eq_nonincident B R ξ h e.1 e.2
+      change regionGlobalOfLocal (G := G) B R ξ h e.val = h e
+      exact regionGlobalOfLocal_eq_nonincident B R ξ h e.val e.property
   · rw [Finset.card_univ, Fintype.card_pi]
     simp only [Fintype.card_fin]
     rw [regionNonincidentBondProd,
@@ -748,25 +753,25 @@ theorem regionBlockedWeight_applyGauge_eq_globalSum (B : Tensor G d)
     regionBlockedWeight (G := G) (applyGauge B X) R bdry τ =
       ∑ ζ : VirtualConfig B,
         (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
-          regionBoundaryGauge (G := G) B X R f (bdry f) (ζ f.1)) *
-          ∏ w : {w : V // w ∈ R}, B.component w.1 (fun ie => ζ ie.1) (τ w) := by
+          regionBoundaryGauge (G := G) B X R f (bdry f) (ζ f.val)) *
+          ∏ w : {w : V // w ∈ R}, B.component w.val (fun ie => ζ ie.val) (τ w) := by
   have hLHS : regionBlockedWeight (G := G) (applyGauge B X) R bdry τ =
       ∑ ζ ∈ Finset.univ.filter
           (fun ζ : VirtualConfig B => regionBoundaryLabel (G := G) B R ζ = bdry),
-        ∏ w : {w : V // w ∈ R}, gaugeVertex B X w.1 (fun ie => ζ ie.1) (τ w) := rfl
+        ∏ w : {w : V // w ∈ R}, gaugeVertex B X w.val (fun ie => ζ ie.val) (τ w) := rfl
   classical
   rw [hLHS]
   calc
     (∑ ζ ∈ Finset.univ.filter
         (fun ζ : VirtualConfig B => regionBoundaryLabel (G := G) B R ζ = bdry),
-      ∏ w : {w : V // w ∈ R}, gaugeVertex B X w.1 (fun ie => ζ ie.1) (τ w))
+      ∏ w : {w : V // w ∈ R}, gaugeVertex B X w.val (fun ie => ζ ie.val) (τ w))
       -- Expand each gauged vertex over region-local inner configurations and regroup the
       -- gauge factors edge by edge.
       = ∑ ζ ∈ Finset.univ.filter
             (fun ζ : VirtualConfig B => regionBoundaryLabel (G := G) B R ζ = bdry),
           ∑ ξ : RegionLocalConfig (G := G) B R,
             (∏ e : Edge G, regionGaugeFactor (G := G) B X R ξ e (ζ e)) *
-              ∏ w : {w : V // w ∈ R}, B.component w.1 (ξ w) (τ w) := by
+              ∏ w : {w : V // w ∈ R}, B.component w.val (ξ w) (τ w) := by
         refine Finset.sum_congr rfl fun ζ _ => ?_
         rw [prod_gaugeVertex_region_eq_sum_local (G := G) B X R ζ τ]
         refine Finset.sum_congr rfl fun ξ _ => ?_
@@ -776,7 +781,7 @@ theorem regionBlockedWeight_applyGauge_eq_globalSum (B : Tensor G d)
           (∑ ζ ∈ Finset.univ.filter
             (fun ζ : VirtualConfig B => regionBoundaryLabel (G := G) B R ζ = bdry),
             ∏ e : Edge G, regionGaugeFactor (G := G) B X R ξ e (ζ e)) *
-            ∏ w : {w : V // w ∈ R}, B.component w.1 (ξ w) (τ w) := by
+            ∏ w : {w : V // w ∈ R}, B.component w.val (ξ w) (τ w) := by
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun ξ _ => ?_
         rw [Finset.sum_mul]
@@ -786,8 +791,8 @@ theorem regionBlockedWeight_applyGauge_eq_globalSum (B : Tensor G d)
             regionBoundaryGauge (G := G) B X R f (bdry f)
               (regionLocalBoundary (G := G) B R ξ f)) *
             ∏ e : {e : Edge G // ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e},
-              regionEdgeContraction (G := G) B R ξ e.1) *
-            ∏ w : {w : V // w ∈ R}, B.component w.1 (ξ w) (τ w) := by
+              regionEdgeContraction (G := G) B R ξ e.val) *
+            ∏ w : {w : V // w ∈ R}, B.component w.val (ξ w) (τ w) := by
         refine Finset.sum_congr rfl fun ξ _ => ?_
         congr 1
         rw [sum_boundaryFiber_prod_edge (G := G) B R bdry (regionGaugeFactor (G := G) B X R ξ)]
@@ -803,7 +808,7 @@ theorem regionBlockedWeight_applyGauge_eq_globalSum (B : Tensor G d)
             ((∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
               regionBoundaryGauge (G := G) B X R f (bdry f)
                 (regionLocalBoundary (G := G) B R ξ f)) *
-              ∏ w : {w : V // w ∈ R}, B.component w.1 (ξ w) (τ w)) := by
+              ∏ w : {w : V // w ∈ R}, B.component w.val (ξ w) (τ w)) := by
         refine Finset.sum_congr rfl fun ξ _ => ?_
         rw [← prod_regionEdgeContraction (G := G) B R ξ]
         ring
@@ -814,7 +819,7 @@ theorem regionBlockedWeight_applyGauge_eq_globalSum (B : Tensor G d)
             (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
               regionBoundaryGauge (G := G) B X R f (bdry f)
                 (regionLocalBoundary (G := G) B R ξ f)) *
-              ∏ w : {w : V // w ∈ R}, B.component w.1 (ξ w) (τ w) := by
+              ∏ w : {w : V // w ∈ R}, B.component w.val (ξ w) (τ w) := by
         rw [Finset.mul_sum, Finset.sum_filter]
         refine Finset.sum_congr rfl fun ξ _ => ?_
         by_cases hcons : IsRegionConsistent (G := G) B R ξ
@@ -826,18 +831,18 @@ theorem regionBlockedWeight_applyGauge_eq_globalSum (B : Tensor G d)
             regionBoundaryGauge (G := G) B X R f (bdry f)
               (regionLocalBoundary (G := G) B R (regionLocalOfGlobal (G := G) B R ζ) f)) *
             ∏ w : {w : V // w ∈ R},
-              B.component w.1 (regionLocalOfGlobal (G := G) B R ζ w) (τ w) := by
+              B.component w.val (regionLocalOfGlobal (G := G) B R ζ w) (τ w) := by
         refine Eq.symm ((sum_regionLocalOfGlobal_fiber_collapse (G := G) B R
           (fun ξ => (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
             regionBoundaryGauge (G := G) B X R f (bdry f)
               (regionLocalBoundary (G := G) B R ξ f)) *
-            ∏ w : {w : V // w ∈ R}, B.component w.1 (ξ w) (τ w))).trans ?_)
+            ∏ w : {w : V // w ∈ R}, B.component w.val (ξ w) (τ w))).trans ?_)
         exact nsmul_eq_mul _ _
     -- Read the boundary labels off the global configurations.
     _ = ∑ ζ : VirtualConfig B,
           (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
-            regionBoundaryGauge (G := G) B X R f (bdry f) (ζ f.1)) *
-            ∏ w : {w : V // w ∈ R}, B.component w.1 (fun ie => ζ ie.1) (τ w) := by
+            regionBoundaryGauge (G := G) B X R f (bdry f) (ζ f.val)) *
+            ∏ w : {w : V // w ∈ R}, B.component w.val (fun ie => ζ ie.val) (τ w) := by
         refine Finset.sum_congr rfl fun ζ _ => ?_
         congr 1
         exact Finset.prod_congr rfl fun f _ => by

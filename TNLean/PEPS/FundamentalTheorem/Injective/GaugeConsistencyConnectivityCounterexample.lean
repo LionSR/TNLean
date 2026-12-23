@@ -55,11 +55,11 @@ abbrev G2 : SimpleGraph V2 := ⊥
 instance : DecidableRel G2.Adj := inferInstanceAs (DecidableRel (⊥ : SimpleGraph V2).Adj)
 
 /-- The empty graph has no edges. -/
-instance instIsEmptyEdge : IsEmpty (Edge G2) := ⟨fun e => e.2.2⟩
+instance instIsEmptyEdge : IsEmpty (Edge G2) := ⟨fun e => e.property.2⟩
 
 /-- The empty graph has no incident edges at any vertex. -/
 instance instIsEmptyIncident (v : V2) : IsEmpty (IncidentEdge G2 v) :=
-  ⟨fun ie => instIsEmptyEdge.false ie.1⟩
+  ⟨fun ie => instIsEmptyEdge.false ie.val⟩
 
 /-- Bond dimension: trivial, there are no edges. -/
 def bd : Edge G2 → ℕ := fun _ => 0
@@ -119,7 +119,7 @@ theorem sameState_A2_B2 : SameState A2 B2 := by
 /-- On the empty graph the only edge-gauge family is the empty one, and the
 gauged vertex tensor equals the original vertex tensor. -/
 theorem gaugeVertex_A2_eq (X : (e : Edge G2) → GL (Fin (A2.bondDim e)) ℂ) (v : V2)
-    (η : (ie : IncidentEdge G2 v) → Fin (A2.bondDim ie.1)) (σ : Fin 1) :
+    (η : (ie : IncidentEdge G2 v) → Fin (A2.bondDim ie.val)) (σ : Fin 1) :
     gaugeVertex A2 X v η σ = A2.component v η σ := by
   rw [gaugeVertex, Fintype.sum_unique, Finset.prod_of_isEmpty, one_mul]
   congr 1
@@ -131,8 +131,8 @@ theorem gaugeVertex_A2_eq (X : (e : Edge G2) → GL (Fin (A2.bondDim e)) ℂ) (v
 proposition. -/
 def GaugeConsistencyConclusion : Prop :=
   ∃ (X : (e : Edge G2) → GL (Fin (A2.bondDim e)) ℂ),
-    ∀ (v : V2) (η : (ie : IncidentEdge G2 v) → Fin (A2.bondDim ie.1)) (σ : Fin 1),
-      B2.component v (fun ie => Fin.cast (congr_fun bondDim_eq ie.1) (η ie)) σ =
+    ∀ (v : V2) (η : (ie : IncidentEdge G2 v) → Fin (A2.bondDim ie.val)) (σ : Fin 1),
+      B2.component v (fun ie => Fin.cast (congr_fun bondDim_eq ie.val) (η ie)) σ =
         gaugeVertex A2 X v η σ
 
 /-- The conclusion of `gaugeConsistency` fails for `(G2, A2, B2)`: the empty
@@ -165,8 +165,8 @@ def GaugeConsistencyStatement : Prop :=
     (_ : SameState A B) (hDim : A.bondDim = B.bondDim)
     (_ : ∀ e : Edge G, 0 < A.bondDim e),
     ∃ (X : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ),
-      ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
-        B.component v (fun ie => Fin.cast (congr_fun hDim ie.1) (η ie)) σ =
+      ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
+        B.component v (fun ie => Fin.cast (congr_fun hDim ie.val) (η ie)) σ =
           gaugeVertex A X v η σ
 
 /-- `gaugeConsistency` is false without a connectivity hypothesis: the witness

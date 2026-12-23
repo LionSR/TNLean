@@ -11,12 +11,12 @@ import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniquenes
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 
 /-!
-# Exact purity characterization and end-to-end minimal GVBS generators
+# Exact purity characterization and minimal GVBS generators
 
 This module combines the boundary-limit normalization of
 `BoundaryLimitNormalization` with the minimal auxiliary-algebra theory of
 `MinimalAuxiliaryAlgebra` to establish the exact purity characterization and
-discharge the downstream faithful-generator hypotheses directly from a raw
+derive the faithful-generator hypotheses from a raw
 GVBS boundary-limit presentation:
 
 * `MPSTensor.isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxiliaryDim`:
@@ -559,7 +559,7 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
   · intro hP
     exact TNLean.MPS.ParentHamiltonian.isPureQuasiLocalState_quasiLocalExpectation hP hρ
 
-/-! ## End-to-end minimal faithful GVBS generators and downstream discharge -/
+/-! ## Minimal faithful GVBS generators -/
 
 /-- **Complete minimal faithful generator extraction from a raw GVBS boundary
 limit (FNW92 Lemma 3.5 / Prop 3.7; Nachtergaele96 §3 eqs. 3.1--3.5, lines

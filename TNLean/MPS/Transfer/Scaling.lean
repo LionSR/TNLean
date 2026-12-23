@@ -46,7 +46,7 @@ theorem transferMap_smul_eq_of_norm_eq_one
 
 /-- The transfer spectral radius scales by the squared modulus of the tensor scalar. -/
 theorem spectralRadius_transferMap_smul [Nonempty (Fin D)]
-    (c : ℂ) (hc : c ≠ 0) (A : MPTensor α (Fin D)) :
+    (c : ℂ) (A : MPTensor α (Fin D)) :
     spectralRadius ℂ
         ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
           (Kraus.mapLM (fun i => c • A i))) =
@@ -69,8 +69,8 @@ theorem spectralRadius_transferMap_smul [Nonempty (Fin D)]
   change spectralRadius ℂ ((c * starRingEnd ℂ c) • E) =
     (ENNReal.ofNNReal ‖c‖₊) ^ 2 * spectralRadius ℂ E
   rw [spectralRadius_smul, eNorm_eq_nnNorm]
-  rw [nnnorm_mul]
-  have hcstar : ‖starRingEnd ℂ c‖₊ = ‖c‖₊ := nnnorm_star c
+  rw [nnNorm_mul]
+  have hcstar : ‖starRingEnd ℂ c‖₊ = ‖c‖₊ := nnNorm_star c
   rw [hcstar, ENNReal.coe_mul, pow_two]
 
 /-- Unit-norm scaling preserves left-canonical normalization. -/

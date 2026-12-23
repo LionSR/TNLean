@@ -1,19 +1,5 @@
 \subsection{Subspin regroupings and controlled partial traces}
 
-\begin{definition}[Trace matrices of explicit $\eta$-data]
-    \label{def:mpdo_explicit_eta_trace_matrix}
-    \lean{MPOTensor.ExplicitEtaOperators.traceMatrix}
-    \lean{MPOTensor.ExplicitEtaOperators.traceMatrix_apply}
-    \lean{MPOTensor.ExplicitEtaOperators.traceMatrixRe}
-    \lean{MPOTensor.ExplicitEtaOperators.traceMatrixRe_apply}
-    \leanok
-    \uses{def:mpdo_explicit_eta_operators}
-    Every explicit neighboring $\eta$-family determines a sector-by-sector trace
-    matrix. We give both its complex-valued form and the real-part version,
-    which is the direct data for the real Perron--Frobenius matrix $T$ used
-    in the rank-one step.
-\end{definition}
-
 \begin{lemma}[Positivity of finite dependent block diagonals]
     \label{thm:matrix_pos_semidef_block_diagonal}
     \lean{Matrix.PosSemidef.blockDiagonal'}

@@ -554,7 +554,7 @@ theorem verticalCF_of_grouping_and_gramDressing (M : MPOTensor d D)
           X j q = (omega : ℂ) • 1 := by
     intro j q
     apply grouped_sector_gram_eq_pos_smul_one_of_dressing blocks
-      (M := M) (μ := mu) (V := V) (_hDimPos := hDimPos) (hdim := hdim)
+      (M := M) (μ := mu) (V := V) (hDimPos := hDimPos) (hdim := hdim)
         (X := X) (ζ := zeta) (hXDist := hXDist) (hCoeffPos := hCoeffPos)
         (hCorner := hGroupedCorner) (j := j) (q := q)
     · exact hDressing
@@ -611,16 +611,6 @@ structure HasVerticalBNTGroupingInputs (M : MPTensor (α × α) (Fin D)) : Prop 
     HasVerticalBNTGroupingWithIsometry (reindexPhysical e.symm M)
   /-- The pairwise Figure 8 comparison of two positive vertical corners. -/
   gramDressing : HasGroupedCornerGramDressing M
-
-/-- Construct grouped vertical inputs directly on `Fin d`. -/
-theorem HasVerticalBNTGroupingInputs.of_fin {d : ℕ} {M : MPOTensor d D}
-    (hGrouping : HasVerticalBNTGroupingWithIsometry M)
-    (hDressing : HasGroupedCornerGramDressing M) :
-    HasVerticalBNTGroupingInputs M := by
-  refine ⟨⟨d, Equiv.refl (Fin d), ?_⟩, hDressing⟩
-  have hEq : reindexPhysical (Equiv.refl (Fin d)).symm M = M := by
-    funext ⟨i, j⟩; rfl
-  rwa [hEq]
 
 /-- Bijective relabelling of the physical alphabet preserves the grouped
 vertical inputs. -/

@@ -34,7 +34,7 @@ $N-L\ge 1$ sites of the normalized state are traced out, keeping $L\ge 1$ sites
 (`reducedBlockState_M_eq_scaled_one`); and saturation of the area
 law (`M_isSAL`). The failure of the commuting form is
 `MPOTensor.CPSVExample412Literal.M_not_isGSNNCH` in
-`TNLean.MPS.MPDO.GSNNCHFourCycleMarkov.ExampleFourCycleObstruction`. The
+`TNLean.MPS.Examples.IdentityPlusZString.FourCycleEntropy`. The
 density-normalized representative $\tfrac12 M$, with its explicit channels for
 Definition 4.1, is `MPOTensor.CPSVExample412NormalizedRFP.Mhat` in
 `TNLean.MPS.MPDO.CPSVExample412NormalizedRFP`; it is defined as
@@ -46,7 +46,6 @@ idempotence of Definition 4.2 only up to the scale $2$ (`M_isSourceZCL`) and is
 not an RFP via trace-preserving maps (`M_not_isRFPViaTS`); the source's RFP
 claim is proved for $\tfrac12 M$ (`CPSVExample412NormalizedRFP.Mhat_isRFPViaTS`).
 Documented in
-`docs/paper-gaps/cpsv16_example_4_12_normalization.tex`, whose complete text is
 <https://sirui-lu.com/QICLean/paper-gaps/cpsv16_example_4_12_normalization.pdf>.
 
 ## Main definitions
@@ -130,7 +129,7 @@ Kronecker product: for every positive $N$,
 $\rho^{(N)}(M)=I^{\otimes N}+\sigma_z^{\otimes N}$.
 
 Source: CPSV16, arXiv:1606.00608, Example 4.12, lines 933--936. -/
-theorem rho_eq_piKronecker (N : ℕ) (_hN : 0 < N) :
+theorem rho_eq_piKronecker (N : ℕ) :
     mpo M N =
       Matrix.piKronecker (fun _ : Fin N => (1 : Matrix (Fin 2) (Fin 2) ℂ)) +
       Matrix.piKronecker (fun _ : Fin N => sigmaZ) := by

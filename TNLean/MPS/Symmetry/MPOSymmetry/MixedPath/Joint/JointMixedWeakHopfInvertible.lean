@@ -36,8 +36,6 @@ trace identities (`JointMixedWeakHopfObstruction`). Documented in
 * Molnár et al., arXiv:2204.05940v1, Sections 4 and 6.
 -/
 
-set_option maxSynthPendingDepth 3
-
 open scoped Matrix BigOperators Kronecker TensorProduct ComplexOrder
 open MPOTensor (CompleteZipperFusionFamily physicalAdjointTensor mulTensor actTensor kronId idKron
   mulTensorAssocMatrix mulTensorAssocInvMatrix sequentialActionAnalysis sequentialActionSynthesis
@@ -50,16 +48,6 @@ namespace MPSTensor.MPOSymmetry
 
 namespace JointMixedFusionData
 variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ} (D : JointMixedFusionData r s d₀ d₁ D₀ D₁)
-
-private theorem pos_of_wordTupleSpanTop_one {d : ℕ} {D' : Fin s → ℕ}
-    {A : ∀ x : Fin s, MPSTensor d (D' x)} (hSpan : MPSTensor.WordTupleSpanTop A 1)
-    (x : Fin s) (hDx : 0 < D' x) : 0 < d := by
-  by_contra hd; have hd0 : d = 0 := Nat.eq_zero_of_not_pos hd; subst hd0
-  have htop := (MPSTensor.wordTupleSpanTop_one_iff A).mp hSpan
-  rw [Set.range_eq_empty _, Submodule.span_empty] at htop
-  have hmem : Pi.single x (1 : Matrix (Fin (D' x)) (Fin (D' x)) ℂ) = 0 :=
-    (Submodule.mem_bot ℂ).mp (htop.symm ▸ Submodule.mem_top)
-  simpa using congrFun (congrFun (congrFun hmem x) ⟨0, hDx⟩) ⟨0, hDx⟩
 
 private theorem isNormal_of_wordTupleSpanTop_one {d : ℕ} {D' : Fin s → ℕ}
     {A : ∀ x : Fin s, MPSTensor d (D' x)} (hSpan : MPSTensor.WordTupleSpanTop A 1) (x : Fin s) :
@@ -735,20 +723,6 @@ private theorem jointMixedMPOLetter_eq_zero_of_sector_ne {d₀ d₁ s χ₀ χ�
   ext x y
   rcases p with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;> rcases q with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
     first | exact (h rfl).elim | rcases x with _ | _ <;> rcases y with _ | _ <;> rfl
-
-private theorem submatrix_mul_conjTranspose_submatrix {m n : ℕ}
-    (A B : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℂ) :
-    A.submatrix finSumFinEquiv.symm finSumFinEquiv.symm *
-      (B.submatrix finSumFinEquiv.symm finSumFinEquiv.symm)ᴴ =
-      (A * Bᴴ).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := by
-  rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
-
-private theorem conjTranspose_submatrix_mul_submatrix {m n : ℕ}
-    (A B : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℂ) :
-    (A.submatrix finSumFinEquiv.symm finSumFinEquiv.symm)ᴴ *
-      B.submatrix finSumFinEquiv.symm finSumFinEquiv.symm =
-      (Aᴴ * B).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := by
-  rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
 
 /-- One-site sector row and column isometry for `D.jointMPO` in the bond-dimension-1 permutation
 regime. Source: GLM23, Section 5; Böhm--Nill--Szlachányi Def. 2.1. -/

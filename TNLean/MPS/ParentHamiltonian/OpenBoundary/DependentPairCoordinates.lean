@@ -65,7 +65,7 @@ noncomputable def pairConfigurationReindex (β : ι → Type*) [∀ k, Fintype (
   LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (pairConfigurationEquiv β i j hji)
 
 /-- Physical extension by zero commutes with the actual dependent pair/outside
-coordinate changes. No outside-coordinate supplier is assumed.
+coordinate changes. No outside-coordinate is assumed.
 Source: PGVWC07, equation unique-OBC, lines 1213–1220. -/
 theorem pairConfigurationReindex_extendByZero (β γ : ι → Type*)
     [∀ k, Fintype (β k)] [∀ k, Fintype (γ k)]

@@ -217,7 +217,7 @@ noncomputable def block {A : MPTensor α (Fin D)}
     obtain ⟨Λ, hΛpos, hΛdiag, hΛfix⟩ := data.blocks_fixed_point k
     exact ⟨Λ, hΛpos, hΛdiag, by
       change Kraus.mapLM (Kraus.block (data.blocks k) p) Λ = Λ
-      rw [Kraus.transferMap_block, Module.End.pow_apply, Function.iterate_fixed hΛfix]⟩
+      rw [Kraus.transferMap_block, pow_apply_eq_iterate, Function.iterate_fixed hΛfix]⟩
 
 end CanonicalFormIIData
 
@@ -248,8 +248,7 @@ preserved.
 
 This is the finite-family analogue of
 `exists_pos_block_isInjective_of_tp_primitive_irreducible`, stated so
-that the consumer can feed the resulting prepared blocks into the
-`SectorBNT` prepared-block supplier.
+that the prepared blocks satisfy the hypotheses of the prepared-block theorems.
 
 Paper anchor: CPSV16 §II.C discussion around blocking to common normal form
 (Cirac–Pérez-García–Schuch–Verstraete, arXiv:1606.00608, Section II.C,

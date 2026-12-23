@@ -120,7 +120,7 @@ theorem physicalObservableTransfer_appendObservable (A : MPTensor α (Fin D)) {L
     rfl
   apply LinearMap.ext
   intro Z
-  rw [Module.End.mul_apply, physicalObservableTransfer_apply, hsum]
+  rw [mul_apply_eq_comp, physicalObservableTransfer_apply, hsum]
   simp_rw [hsum, physicalObservableTransfer_apply, appendObservable_append, List.ofFn_fin_append,
     Kraus.evalWord_append, Matrix.conjTranspose_mul, Finset.mul_sum, Finset.sum_mul,
     Matrix.mul_smul, Matrix.smul_mul, Finset.smul_sum, smul_smul, Matrix.mul_assoc]

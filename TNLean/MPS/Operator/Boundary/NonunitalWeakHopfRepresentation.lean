@@ -150,12 +150,6 @@ theorem isometricLift_rep (W : WeakHopfRepresentation H d_act D)
   rw [W.isometricLift_tensor J hJ, mpoWithBoundary_eq_physCloseN, mpoWithBoundary_eq_physCloseN,
     singleKrausMap_piKronecker_physCloseN]
 
-private theorem piKronecker_isIsometry (J : Matrix (Fin d_enl) (Fin d_act) ℂ)
-    (hJ : Jᴴ * J = 1) (n : ℕ) :
-    (Matrix.piKronecker fun _ : Fin n ↦ J)ᴴ * (Matrix.piKronecker fun _ : Fin n ↦ J) = 1 := by
-  rw [Matrix.conjTranspose_piKronecker, Matrix.piKronecker_mul]
-  simp [hJ, Matrix.piKronecker_one]
-
 /-- On `n` sites, the lifted nonunital average of a `J^{\otimes n}`-conjugated operator equals
 the `J^{\otimes n}`-conjugation of the active average. -/
 theorem isometricLift_averageMatrix_singleKrausMap (W : WeakHopfRepresentation H d_act D)
@@ -166,7 +160,7 @@ theorem isometricLift_averageMatrix_singleKrausMap (W : WeakHopfRepresentation H
       singleKrausMap (Matrix.piKronecker fun _ : Fin n ↦ J) (W.averageMatrix n P) := by
   let 𝓡 := Coalgebra.Repr.arbitrary ℂ W.integral
   let Jn := Matrix.piKronecker fun _ : Fin n ↦ J
-  have hJn : Jnᴴ * Jn = 1 := piKronecker_isIsometry J hJ n
+  have hJn : Jnᴴ * Jn = 1 := Matrix.piKronecker_const_isometry J hJ n
   rw [(W.isometricLift J hJ).averageMatrix_eq_sum 𝓡, W.averageMatrix_eq_sum 𝓡]
   simp only [singleKrausMap_apply, Matrix.mul_sum, Matrix.sum_mul]
   refine Finset.sum_congr rfl fun i _ ↦ ?_

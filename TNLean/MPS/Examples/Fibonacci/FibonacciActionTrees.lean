@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
-import TNLean.MPS.MPDO.MPOAction.RingTreeData
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.RingTreeData
 
 /-!
 # Exact fusion and action trees of the two-block Fibonacci realization
@@ -19,16 +19,17 @@ lines 459–490), with the biorthogonality relations `eq:orthoW` and `eq:orthoV`
 
 **Formalized here.** For the Fibonacci operator blocks `O_1`, `O_τ` of
 `Examples/Fibonacci.lean` and the pair of normal states `A = A_{x_1}`, `C = A_{x_τ}` of
-`Examples/FibonacciAction.lean`, explicit analysis and synthesis maps over the golden integers
-`ℤ[σ]` for all four products `O_a O_b` and all four actions `O_a · A_x`, and the proof that
-each is an exact biorthogonal decomposition, with multiplicities the Fibonacci structure
+`TNLean/MPS/Examples/Fibonacci/FibonacciAction.lean`, explicit analysis and synthesis maps over the
+golden integers `ℤ[σ]` for all four products `O_a O_b` and all four actions `O_a · A_x`, and the
+proof that each is an exact biorthogonal decomposition, with multiplicities the Fibonacci structure
 constants `N_{ab}^c = M_{a,x}^y`. Exactness is the statement that every letter of the product
 or action tensor is the sum of its blocks, with no remainder; it holds for this realization in
 exact arithmetic, including the unit action `1 · C`, which earlier files do not compress.
 
 **Local fix (provenance):** the operator blocks and the two states are those of
-`Examples/Fibonacci.lean` and `Examples/FibonacciAction.lean`, whose entries the source does
-not print; documented in `docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenance.tex`.
+`Examples/Fibonacci.lean` and `TNLean/MPS/Examples/Fibonacci/FibonacciAction.lean`, whose entries
+the source does not print; documented in
+`docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenance.tex`.
 
 ## Main definitions
 
@@ -235,7 +236,6 @@ def fibActSynthesis (a x y : Fin 2) (_ : Fin (fibMult a x y)) :
     Matrix (Fin (fibBlockDim a * fibNimDim x)) (Fin (fibNimDim y)) ℂ :=
   complexOfGolden (fibActSynthesisGolden a x y)
 
-set_option maxRecDepth 8000 in
 /-- **Exact fusion trees.** For every pair of labels, the product `O_a O_b` of Fibonacci
 operator blocks is the exact sum of its blocks `O_c`, with multiplicity `N_{ab}^c`.
 Source: arXiv:2203.12563, `fusiontensors`, `eq:orthoW`, lines 361–391. -/
@@ -259,7 +259,6 @@ theorem isBiorthogonalDecomposition_fibFusion (a b : Fin 2) :
     (fun q : (c : Fin 2) × Fin (fibMult a b c) ↦ fibFusionSynthesisGolden a b q.1)
     ?_ ?_ ?_ <;> fin_cases a <;> fin_cases b <;> decide +kernel
 
-set_option maxRecDepth 8000 in
 /-- **Exact action trees.** For every label `a` and every block `x`, the action `O_a · A_x`
 is the exact sum of the blocks `A_y`, with multiplicity `M_{a,x}^y = N_{ax}^y`: `1 · x = x`,
 `τ · x_1 = x_τ` and `τ · x_τ = x_1 + x_τ`. Source: arXiv:2203.12563, `fusiontensors2`,

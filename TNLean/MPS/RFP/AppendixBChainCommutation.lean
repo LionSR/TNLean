@@ -29,6 +29,13 @@ For a single normal renormalization fixed-point tensor, the kernel of the
 nearest-neighbor parent Hamiltonian on every periodic chain of length greater
 than two is the line spanned by the corresponding matrix product vector.
 
+**Scope restriction (single normal tensor):** The source theorem is stated for
+canonical-form tensors, which may contain several normal sectors and repeated
+copies. `rfp_implies_nncph` and the ground-space results below it treat one
+CPSV normal tensor.
+The extension to the full canonical-form scope is documented in
+`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
+
 ### References
 
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:1606.00608, Theorem 3.10,
@@ -181,40 +188,10 @@ theorem AppendixBStructuralData.hasOverlappingTwoSiteCommutation_parentInteracti
   refine ⟨parentInteraction_idempotent A 2, parentInteraction_idempotent A 2, ?_⟩
   let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
   have hcomm' := (hStruct.reindexPhysical e).hasOverlappingTwoSiteCommutation.commute_lifts
-  rw [(hStruct.reindexPhysical e).appendixBQAXOnCoeffSpace_eq_parentInteraction,
-    parentInteraction_reindexPhysical_equiv, leftPairLift_conj_reindexNSiteEquiv,
+  rw [parentInteraction_reindexPhysical_equiv, leftPairLift_conj_reindexNSiteEquiv,
     rightPairLift_conj_reindexNSiteEquiv, Module.End.mul_eq_comp, Module.End.mul_eq_comp,
     ← LinearEquiv.conj_comp, ← LinearEquiv.conj_comp] at hcomm'
   exact (reindexNSiteEquiv e 3).conj.injective hcomm'
-
-omit [DecidableEq α] in
-/-- The canonical two-site parent interactions supplied by an Appendix B
-structural datum over any finite physical alphabet satisfy the coefficient-space
-analogues of the algebraic and kernel-intersection equations in Definition D.2 on
-the three-site MPS ground space.
-
-The two operators are the canonical parent interaction \(q_2(A)\), placed on
-the \(AX\) and \(XB\) faces. One-site injectivity of \(A\) follows directly
-from the Appendix B structural decomposition (`AppendixBStructuralData.isInjective`),
-and overlapping commutation transports from `Fin (Fintype.card α)` to `α`
-(`AppendixBStructuralData.hasOverlappingTwoSiteCommutation_parentInteraction`).
-The remaining kernel equation is the standard three-site MPS intersection
-property. Thus the two interactions are idempotent, their lifts commute, and
-the intersection of their lifted kernels is \(G_3(A)\).
-
-Source: arXiv:1606.00608, Theorem 3.11, lines 543--578, and Definition D.2,
-lines 2205--2218. -/
-theorem AppendixBStructuralData.hasAppendixD2ParentCommutingHamiltonian
-    {A : MPTensor α (Fin D)} (hStruct : AppendixBStructuralData A) :
-    HasAppendixD2ParentCommutingHamiltonian (groundSpace A 3)
-      hStruct.appendixBQAXOnCoeffSpace hStruct.appendixBQAXOnCoeffSpace := by
-  classical
-  rw [hStruct.appendixBQAXOnCoeffSpace_eq_parentInteraction]
-  exact
-    { toHasOverlappingTwoSiteCommutation :=
-        hStruct.hasOverlappingTwoSiteCommutation_parentInteraction
-      kernel_intersection :=
-        groundSpace_three_eq_adjacent_twoSite_parent_kernels hStruct.isInjective }
 
 end MPSTensor
 
@@ -241,7 +218,7 @@ theorem AppendixBStructuralData.adjacent_twoSite_parentRingInteraction_terms_com
       Matrix.toLin' ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) *
           Matrix.toLin' ((parentRingInteraction A 2 N).term i) :=
   parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_one_commute
-    (hStruct.term_two_three_zero_one_commute_of_overlapping
+    (term_two_three_zero_one_commute_of_overlapping_two_site_commutation A
       hStruct.hasOverlappingTwoSiteCommutation)
     (by omega) i
 
@@ -293,13 +270,7 @@ reduces the result to `rfp_implies_nncph_of_leftCanonical`.
 
 This proves the commutation part of arXiv:1606.00608, Theorem 3.10(i) implies
 (iii), source lines 534--540 and proof line 1307.  The all-chain ground-space
-spanning equation remains separate.
-
-**Scope restriction (single normal tensor):** The source theorem is stated for
-canonical-form tensors, which may contain several normal sectors and repeated
-copies. This theorem treats one CPSV normal tensor. The extension to the full
-canonical-form scope is documented in
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
+spanning equation remains separate. -/
 theorem rfp_implies_nncph (A : MPSTensor d D)
     (hRFP : IsTransferIdempotent A) (hNT : IsNormalTensor A)
     (N : ℕ) (hN : 2 < N) :
@@ -329,12 +300,7 @@ the nearest-neighbor parent Hamiltonian is spanned, on every periodic chain of
 length greater than two, by its matrix product vector.
 
 Source: arXiv:1606.00608, Definition 3.9, lines 517--524, and Theorem 3.10,
-lines 534--541.
-
-**Scope restriction (single normal tensor):** The source theorem allows a
-canonical-form tensor with several normal sectors and repeated copies. This
-result treats the singleton family consisting of one normal tensor. See
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
+lines 534--541. -/
 theorem rfp_hasParentHamiltonianGroundSpaceSpanning_single
     (A : MPSTensor d D)
     (hRFP : IsTransferIdempotent A) (hNT : IsNormalTensor A) :
@@ -350,12 +316,7 @@ theorem rfp_hasParentHamiltonianGroundSpaceSpanning_single
 /-- A single CPSV normal renormalization fixed-point tensor satisfies the
 all-chain nearest-neighbor commuting parent-Hamiltonian ground-space condition.
 
-Source: arXiv:1606.00608, Theorem 3.10, lines 534--541.
-
-**Scope restriction (single normal tensor):** The source theorem allows a
-canonical-form tensor with several normal sectors and repeated copies. This
-result treats the singleton family consisting of one normal tensor. See
-`docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
+Source: arXiv:1606.00608, Theorem 3.10, lines 534--541. -/
 theorem rfp_implies_hasNNCPHGroundSpaces_single
     (A : MPSTensor d D)
     (hRFP : IsTransferIdempotent A) (hNT : IsNormalTensor A) :

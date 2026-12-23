@@ -141,9 +141,9 @@ theorem toEuclideanLin_parentChainInteraction_term_conj_rightSpectatorConfigLine
         exfalso
         omega
       · exact Fin.append_right σ s k
-  have hres : contiguousRestrictₗ j.val L hj' (Fin.appendEquiv n r (σ, s))
+  have hres : contiguousRestrictₗ j.val L (Fin.appendEquiv n r (σ, s))
       (WithLp.ofLp ((rightSpectatorConfigLinearIsometryEquiv n r).symm x)) =
-      contiguousRestrictₗ j.val L hj σ (WithLp.ofLp (ContinuousLinearMap.rightFiber x s)) := by
+      contiguousRestrictₗ j.val L σ (WithLp.ofLp (ContinuousLinearMap.rightFiber x s)) := by
     funext ω
     change ((rightSpectatorConfigLinearIsometryEquiv n r).symm x)
         (contiguousCfg j.val L ω (Fin.appendEquiv n r (σ, s))) =
@@ -349,7 +349,7 @@ theorem hamiltonian_restrict_parentChainInteraction_full_window_eq_term (A : MPT
 omit [Fintype α] [DecidableEq α] in
 private theorem contiguousRestrictₗ_tail_window {K L : ℕ} (τ : (Fin (K + L) → α))
     (ψ : NSiteSpace α (K + L)) :
-    contiguousRestrictₗ K L le_rfl τ ψ =
+    contiguousRestrictₗ K L τ ψ =
       tailRestrictₗ (fun k : Fin K => τ (Fin.castAdd L k)) ψ := by
   funext ω
   change ψ (contiguousCfg K L ω τ) = ψ (Fin.append (fun k : Fin K => τ (Fin.castAdd L k)) ω)

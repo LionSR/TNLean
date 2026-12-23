@@ -10,7 +10,7 @@ import TNLean.PEPS.Tensor.Region.RegionTransport
 /-!
 # Translation-invariant PEPS tensors on the torus
 
-A PEPS on the discrete torus (`TNLean/PEPS/TorusLatticeGraph.lean`) is
+A PEPS on the discrete torus (`TNLean/PEPS/Graph/Torus/TorusLatticeGraph.lean`) is
 **translation invariant** when it is fixed by transport along every translation
 automorphism: `A.transport (translate a b) = A` for all coordinate offsets
 `(a, b)`.  This is the faithful formalization of the source's setting, where one
@@ -28,9 +28,8 @@ every other, and likewise for vertical edges — this is the constant-bond conte
 that makes the reduction to one horizontal and one vertical matrix well-defined.  The
 transitivity is supported by the normal-form characterization
 `isHorizontalTorusEdge_eq_rightEdge` of `TNLean/PEPS/Graph/Torus/TorusLatticeGraph.lean`,
-writing each horizontal edge as the right edge of its left endpoint; the full
-orientation-class constancy is `TorusUniformBondDim` below, recorded in
-`docs/paper-gaps/peps_normal_ft_section3_route.tex`, remaining obligation 6.
+writing each horizontal edge as the right edge of its left endpoint; the
+constancy on each orientation class is `TorusUniformBondDim` below.
 
 ## References
 

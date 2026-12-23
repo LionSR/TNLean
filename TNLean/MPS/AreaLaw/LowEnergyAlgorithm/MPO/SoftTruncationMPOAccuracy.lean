@@ -11,7 +11,7 @@ import QICLean.ManyBody.Entropy.Filter.Optimizer
 import TNLean.MPS.Operator.Periodic.TraceChainHermitian
 import Mathlib.Data.Fintype.EquivFin
 import QICLean.Spectral.Perturbation.ClusterNormPerturbation
-import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.PhysicalScaledSoftTruncationResidual
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalScaledSoftTruncationResidual
 
 /-!
 # A logarithmic cluster order for the actual soft-truncation MPO

@@ -32,7 +32,7 @@ bound is assumed.
 
 The exterior scalar is absorbed at an existing party: the construction data carry the
 nonempty-party convention, a degenerate-case reading of the source recorded in
-`docs/paper-gaps/polypeps_nonempty_parties.tex` and marked on `DistributedConstruction`.
+<https://sirui-lu.com/QICLean/paper-gaps/polypeps_nonempty_parties.pdf> and marked on `DistributedConstruction`.
 
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 137–175,
 199–229, 565–588 and 590–600.

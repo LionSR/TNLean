@@ -439,10 +439,10 @@ theorem sum_smul_torusWestSouthString_quantumDoublePrimalPEPS_eq {M : Type*} [Se
     (σ : TorusVertex width height → Fin (Fintype.card (G × G × G × G)))
     (v₀ : TorusVertex width height) (m n : ℕ) :
     ∑ η : VirtualConfig (quantumDoublePrimalPEPS G width height),
-        (∏ v, (quantumDoublePrimalPEPS G width height).component v (fun ie => η ie.1) (σ v)) •
+        (∏ v, (quantumDoublePrimalPEPS G width height).component v (fun ie => η ie.val) (σ v)) •
           torusWestSouthString (fun α => π ((Fintype.equivFin G).symm α)) η v₀ m n =
       ∑ η : VirtualConfig (quantumDoublePrimalPEPS G width height),
-        (∏ v, (quantumDoublePrimalPEPS G width height).component v (fun ie => η ie.1) (σ v)) •
+        (∏ v, (quantumDoublePrimalPEPS G width height).component v (fun ie => η ie.val) (σ v)) •
           torusNorthEastString (fun α => π ((Fintype.equivFin G).symm α)) η v₀ m n :=
   sum_smul_torusWestSouthString_eq (quantumDoublePrimalSiteTensor G) _
     (fun _ _ _ _ _ h => by

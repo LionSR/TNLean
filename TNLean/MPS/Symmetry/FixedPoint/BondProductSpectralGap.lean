@@ -55,7 +55,7 @@ theorem isGapped_physicalBondProductParentHamiltonian
     intro hzero
     have h := congrArg (fun v => star (incomingBondUnitaryLin D N) v) hzero
     apply bondProductState_ne_zero η hη N
-    rw [← Module.End.mul_apply, incomingBondUnitaryLin_star_mul_self D N] at h
+    rw [← mul_apply_eq_comp, incomingBondUnitaryLin_star_mul_self D N] at h
     simpa using h
   refine ManyBody.isGapped_zero_iff.mpr ⟨?_, ?_⟩
   · rw [ManyBody.groundSpace_zero, ← hlin, physicalBondProductParentHamiltonian_groundSpace η hη hN,

@@ -17,7 +17,7 @@ Fixing the input `z` sitewise gives a ket party network with the same links and 
 dimensions, whose coefficients are the column `σ|z⟩`. If `‖σ - |Ω⟩⟨Ω|‖₁ ≤ η < 1`, a column
 is nonzero and within `2 η` of `Ω` after normalization, up to a phase. This is Lemma 8.1 of
 the source, stated for an arbitrary finite set of parties; the routing of the column onto
-the square is in `TNLean.PEPS.Approximation.PartyColumnRouting`.
+the square is in `TNLean.PEPS.Approximation.Routing.PartyColumnRouting`.
 
 ## Main results
 

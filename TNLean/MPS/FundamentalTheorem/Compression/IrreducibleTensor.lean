@@ -159,12 +159,12 @@ theorem eq_zero_or_exists_inverse_of_intertwines {D D' : ℕ} {C : MPSTensor d D
   right
   have hker : Matrix.IsInvariantSubmodule C (LinearMap.ker (Matrix.toLin' X)) := by
     intro i v hv
-    rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hv ⊢
+    rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv ⊢
     rw [Matrix.mulVec_mulVec, hX i, ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_zero]
   have hran : Matrix.IsInvariantSubmodule C' (LinearMap.range (Matrix.toLin' X)) := by
     rintro i _ ⟨v, rfl⟩
     refine ⟨C i *ᵥ v, ?_⟩
-    simp only [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hX i]
+    simp only [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hX i]
   have hinj : LinearMap.ker (Matrix.toLin' X) = ⊥ := (hC _ hker).resolve_right fun h =>
     hX0 (Matrix.toLin'.map_eq_zero_iff.1 (LinearMap.ker_eq_top.1 h))
   have hsurj : LinearMap.range (Matrix.toLin' X) = ⊤ := (hC' _ hran).resolve_left fun h =>
@@ -173,10 +173,12 @@ theorem eq_zero_or_exists_inverse_of_intertwines {D D' : ℕ} {C : MPSTensor d D
     ⟨LinearMap.ker_eq_bot.1 hinj, LinearMap.range_eq_top.1 hsurj⟩
   refine ⟨LinearMap.toMatrix' (e.symm : (Fin D' → ℂ) →ₗ[ℂ] (Fin D → ℂ)), ?_, ?_, ?_⟩
   · apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix',
+      Matrix.toLin'_apply', Matrix.mulVecLin_one]
     exact LinearMap.ext fun v => e.apply_symm_apply v
   · apply Matrix.toLin'.injective
-    rw [Matrix.toLin'_mul, Matrix.toLin'_toMatrix', Matrix.toLin'_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.mulVecLin_toMatrix',
+      Matrix.toLin'_apply', Matrix.mulVecLin_one]
     exact LinearMap.ext fun v => e.symm_apply_apply v
   · simpa using e.finrank_eq
 
@@ -184,7 +186,7 @@ theorem eq_zero_or_exists_inverse_of_intertwines {D D' : ℕ} {C : MPSTensor d D
 theorem exists_ne_zero_of_isNormal_of_pos {D : ℕ} {C : MPSTensor d D} (hC : Kraus.IsNormal C)
     (hD : 0 < D) : ∃ i, C i ≠ 0 := by
   have : NeZero D := ⟨hD.ne'⟩
-  exact exists_ne_zero_of_isNormal hC
+  exact exists_apply_ne_zero_of_isNormal hC
 
 /-- **Schur's lemma, second assertion** (*The asymmetric fundamental theorem of matrix product
 states*, Lemma 3.1): a self-intertwiner of an irreducible tensor is a scalar. For `D ≥ 1`, `X` has
@@ -209,7 +211,7 @@ theorem exists_eq_smul_one_of_intertwines {D : ℕ} {C : MPSTensor d D}
   · exfalso
     have h1 : (X - c • 1) *ᵥ v = 0 := by
       have := hv.apply_eq_smul
-      rw [Matrix.toLin'_apply] at this
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at this
       rw [Matrix.sub_mulVec, this, Matrix.smul_mulVec, Matrix.one_mulVec, sub_self]
     refine hv.2 ?_
     calc v = (Y * (X - c • 1)) *ᵥ v := by rw [hYX, Matrix.one_mulVec]
@@ -288,7 +290,7 @@ theorem wordEval_apply {D : ℕ} (C : MPSTensor d D) (a : WordAlgebra (Fin d)) :
 theorem wordEval_ofWord {D : ℕ} (C : MPSTensor d D) (w : List (Fin d)) :
     C.wordEval (ofWord w) = Kraus.evalWord C w := by
   rw [wordEval_apply, ofWord, Representation.asAlgebraHom_of, wordRep_ofList,
-    LinearMap.toMatrix'_toLin']
+    Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
 
 /-- In coordinates, a combination of words acts on the word module by its evaluation. -/
 theorem toVec_smul_eq_wordEval_mulVec {D : ℕ} (C : MPSTensor d D) (a : WordAlgebra (Fin d))
@@ -303,7 +305,7 @@ theorem wordEval_eq_of_forall_toVec_smul {D : ℕ} (C : MPSTensor d D) {a : Word
     (h : ∀ v : C.WordModule, WordModule.toVec C (a • v) = M *ᵥ WordModule.toVec C v) :
     C.wordEval a = M := by
   refine Matrix.toLin'.injective (LinearMap.ext fun u => ?_)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have := h ((WordModule.toVec C).symm u)
   rwa [toVec_smul_eq_wordEval_mulVec, LinearEquiv.apply_symm_apply] at this
 
@@ -361,7 +363,7 @@ theorem exists_wordEval_eq_of_isSimpleModule {D : ℕ} (C : MPSTensor d D)
       (WordModule.toVec C).toLinearMap)
   refine ⟨b, wordEval_eq_of_forall_toVec_smul C fun v => ?_⟩
   rw [hb]
-  simp [Matrix.toLin'_apply]
+  simp
 
 /-! ### The density theorem and the independence of traces -/
 
@@ -386,7 +388,7 @@ theorem exists_aug_eq_zero_wordEval_eq_one (C : ∀ j, MPSTensor d (D j))
       by_contra h
       push Not at h
       exact hi (Matrix.toLin'.map_eq_zero_iff.1 (LinearMap.ext fun u => by
-        rw [Matrix.toLin'_apply, h u, LinearMap.zero_apply]))
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, h u, LinearMap.zero_apply]))
     refine ⟨i, (WordModule.toVec (C j)).symm u, fun h => hu ?_⟩
     have := congrArg (WordModule.toVec (C j)) h
     rwa [asModuleEquiv_letter_smul, LinearEquiv.apply_symm_apply, map_zero] at this

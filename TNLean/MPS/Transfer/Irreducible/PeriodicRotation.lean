@@ -25,7 +25,7 @@ normalization, irreducibility, periodicity, and irreducible form II structure.
 
 The symmetry corollary of arXiv:1708.00029, Section 4.2, lines 834--845, is
 `exists_diagonal_unitary_of_irreducibleForm_physical_symmetry` in
-`MPS/Periodic/Symmetry/PhysicalSymmetry.lean`.
+`TNLean/MPS/FundamentalTheorem/Refinement/PhysicalSymmetry.lean`.
 -/
 
 open MPTensor

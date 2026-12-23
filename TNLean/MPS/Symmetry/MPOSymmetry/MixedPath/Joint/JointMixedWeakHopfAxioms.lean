@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.Operator.Boundary.PreBialgebraDualWeakHopfAxioms
+import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWeakHopfAxioms
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRealization
 
 /-!
@@ -35,8 +35,6 @@ and the first and second antipode axioms for unweighted `S(X) = (σ X)ᴴ` are e
 * Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B.
 * Molnár et al., arXiv:2204.05940v1, Sections 4 and 6.
 -/
-
-set_option maxSynthPendingDepth 3
 
 open scoped Matrix BigOperators Kronecker TensorProduct ComplexOrder
 open MPOTensor (PreBialgebraBoundaryStar PreBialgebraDual CompleteZipperFusionFamily
@@ -132,7 +130,7 @@ def IsJointWordColIsometry {r s d₀ d₁ L : ℕ} {D₀ D₁ : Fin s → ℕ} {
 
 /-! ### Private matrix, fusion, and word-boundary BNS weak-Hopf core -/
 
-private theorem mixedSectorProj_apply' {r : ℕ} (χ₀ χ₁ : Fin r → ℕ) (b : Bool) (a : Fin r) (x y) :
+theorem mixedSectorProj_apply {r : ℕ} (χ₀ χ₁ : Fin r → ℕ) (b : Bool) (a : Fin r) (x y) :
     mixedSectorProj χ₀ χ₁ b a x y =
       if (finSumFinEquiv.symm x).isRight = b ∧ x = y then 1 else 0 := by
   obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective x; obtain ⟨y, rfl⟩ := finSumFinEquiv.surjective y
@@ -145,7 +143,7 @@ private theorem mixedSectorProj_props' {r : ℕ} (χ₀ χ₁ : Fin r → ℕ) :
       if b₁ = b₂ then mixedSectorProj χ₀ χ₁ b₁ else 0) ∧
     (∀ b a, (mixedSectorProj χ₀ χ₁ b a)ᴴ = mixedSectorProj χ₀ χ₁ b a) :=
   ⟨funext fun a ↦ by
-    ext x y; simp only [Pi.add_apply, Pi.one_apply, Matrix.add_apply, mixedSectorProj_apply',
+    ext x y; simp only [Pi.add_apply, Pi.one_apply, Matrix.add_apply, mixedSectorProj_apply,
       Matrix.one_apply]
     cases (finSumFinEquiv.symm x).isRight <;> by_cases h : x = y <;> simp [h],
    fun b₁ b₂ ↦ funext fun a ↦ by cases b₁ <;> cases b₂ <;> simp [mixedSectorProj,
@@ -158,7 +156,7 @@ private theorem mixedSectorProj_jointUnit {r : ℕ} {χ₀ χ₁ : Fin r → ℕ
       Matrix.single (jointUnitSideBond hχ₀ hχ₁ b) (jointUnitSideBond hχ₀ hχ₁ b) 1 := by
   ext x y; obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective x
   obtain ⟨y, rfl⟩ := finSumFinEquiv.surjective y
-  simp only [mixedSectorProj_apply', Matrix.single_apply, jointUnitSideBond, Equiv.symm_apply_apply,
+  simp only [mixedSectorProj_apply, Matrix.single_apply, jointUnitSideBond, Equiv.symm_apply_apply,
     finSumFinEquiv.injective.eq_iff]
   cases b <;> rcases x with _ | _ <;> rcases y with _ | _ <;>
     simp [show ∀ i : Fin (χ₀ u), i = ⟨0, hχ₀ ▸ Nat.zero_lt_one⟩ from fun _ ↦ Fin.ext (by omega),
@@ -289,7 +287,7 @@ theorem biorthogonal_coproduct_sectorProj
     rcases y' with y' | y' <;>
     simp only [Bool.false_eq_true, ↓reduceIte, mixedEndpointFusion_sandwich_apply, hfb,
       Matrix.mul_one, Matrix.mul_zero, Matrix.zero_mul, Matrix.zero_apply, Finset.sum_const_zero,
-      Matrix.kroneckerMap_apply, mixedSectorProj_apply', Equiv.symm_apply_apply,
+      Matrix.kroneckerMap_apply, mixedSectorProj_apply, Equiv.symm_apply_apply,
       finSumFinEquiv.injective.eq_iff, Sum.isRight_inl, Sum.isRight_inr, Bool.true_eq_false,
       false_and, true_and, mul_zero, zero_mul, Sum.inl.injEq, Sum.inr.injEq, reduceCtorEq]
   · by_cases hx : x = x' <;> by_cases hy : y = y' <;>

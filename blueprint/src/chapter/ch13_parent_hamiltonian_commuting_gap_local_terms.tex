@@ -27,14 +27,12 @@
     \lean{MPSTensor.leftPairLift_one_sub}
     \lean{MPSTensor.rightPairLift_one_sub}
     \lean{MPSTensor.HasOverlappingTwoSiteCommutation}
-    \lean{MPSTensor.HasAppendixD2ParentCommutingHamiltonian}
     \lean{MPSTensor.HasOverlappingTwoSiteCommutation.left_complement_idempotent}
     \lean{MPSTensor.HasOverlappingTwoSiteCommutation.right_complement_idempotent}
     \lean{MPSTensor.HasOverlappingTwoSiteCommutation.commute_complement_lifts}
     \lean{MPSTensor.HasOverlappingTwoSiteCommutation.complement}
-    \lean{MPSTensor.adjacent_twoSite_cyclicWindowsOverlap}
     \leanok
-    \uses{def:nsite_space_parent,def:cyclic_window_support,def:cyclic_windows_overlap}
+    \uses{def:nsite_space_parent}
     On a three-site space
     $\mc H_A\otimes\mc H_X\otimes\mc H_B$, let $Q_{AX}$ and $Q_{XB}$ be
     two-site projectors. Their local actions on the three-site space are the
@@ -61,15 +59,9 @@
     \end{align}
     after these two local actions are viewed on the common three-site space.
     This is the local-support part of the parent commuting Hamiltonian condition
-    in \cite[Definition~D.2]{Cirac2016MPDO_arXiv}. The cyclic windows beginning
-    at $i$ and $i+1$ realize the two supports $AX$ and $XB$, and hence overlap at
-    the middle site.
-
-    The source local condition also fixes a three-site subspace $K_{AXB}$ and
-    imposes the kernel-intersection equation
-    $K_{AXB}=\ker((Q_{AX})_{AX})\cap\ker((Q_{XB})_{XB})$.
-    Forgetting this intersection equation gives the algebraic overlapping
-    two-site commutation condition displayed above.
+    in \cite[Definition~D.2]{Cirac2016MPDO_arXiv}. The full source condition,
+    with self-adjoint terms and the kernel-intersection equation, is
+    Definition~\ref{def:tripartite_parent_commuting_hamiltonian}.
 
     The two lift maps also distribute over complementary projectors:
     \begin{align}
@@ -184,89 +176,12 @@
     Definition~\ref{def:overlapping_two_site_supports}. Then, on the three-site
     chain,
     $h^{(3)}_0(A,2)h^{(3)}_1(A,2) = h^{(3)}_1(A,2)h^{(3)}_0(A,2)$.
-    This only identifies the first two translated local terms with the lifted
-    $AX$ and $XB$ actions; the construction of the
-    \cite[Appendix~D.2]{Cirac2016MPDO_arXiv} projectors associated with the
-    \cite[Appendix~B]{Cirac2016MPDO_arXiv} basic-vector form is a separate step.
 \end{lemma}
 
 \begin{proof}\leanok
     By Lemma~\ref{thm:local_term_two_three_ax_xb_lifts}, the two translated
     local terms are $q(A)_{AX}$ and $q(A)_{XB}$. The assumed overlapping
     support condition says exactly that these two lifted endomorphisms commute.
-\end{proof}
-
-\begin{lemma}[Three-site commutation from two-site representatives]
-    \label{thm:local_term_two_three_commute_from_two_site_q}
-    \lean{MPSTensor.term_two_three_zero_one_commute_of_overlapping_two_site_projectors}
-    \leanok
-    \uses{def:overlapping_two_site_supports,thm:local_term_two_three_ax_xb_lifts}
-    Let $Q_{AX}$ and $Q_{XB}$ be two-site projectors whose lifted $AX$ and
-    $XB$ actions commute. Suppose that $q(A)=Q_{AX}$ and $q(A)=Q_{XB}$.
-    Then the first two translated length-two local terms on the three-site
-    chain commute.
-\end{lemma}
-
-\begin{proof}\leanok
-    The lift identities identify the translated terms with the lifted actions
-    of the two projectors:
-    \begin{align}
-        h^{(3)}_0(A,2) & =(Q_{AX})_{AX},
-        \notag                           \\
-        h^{(3)}_1(A,2) & =(Q_{XB})_{XB}.
-        \notag
-    \end{align}
-    The overlapping-support hypothesis is the equation
-    $(Q_{AX})_{AX}(Q_{XB})_{XB} = (Q_{XB})_{XB}(Q_{AX})_{AX}$.
-    Substituting the two lifted identities gives the desired commutation of
-    $h^{(3)}_0(A,2)$ and $h^{(3)}_1(A,2)$.
-\end{proof}
-
-\begin{lemma}[Three-site commutation from source projectors]
-    \label{thm:local_term_two_three_commute_from_source_q}
-    \lean{MPSTensor.term_two_three_zero_one_commute_of_appendixD2}
-    \leanok
-    \uses{def:overlapping_two_site_supports,thm:local_term_two_three_ax_xb_lifts}
-    Suppose the projectors $Q_{AX}$ and $Q_{XB}$ satisfy the
-    \cite[Definition~D.2]{Cirac2016MPDO_arXiv} local parent-commuting
-    condition on $A X B$, and suppose that the canonical two-site parent
-    interaction is identified, as a two-site operator, with the two source
-    projectors: $q(A)=Q_{AX}$ and $q(A)=Q_{XB}$. After lifting these two
-    equalities to the $AX$ and $XB$ faces, the first two translated length-two
-    local terms on the three-site chain commute. Thus,
-    $h^{(3)}_0(A,2)h^{(3)}_1(A,2) = h^{(3)}_1(A,2)h^{(3)}_0(A,2)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    The lift identities of Lemma~\ref{thm:local_term_two_three_ax_xb_lifts}
-    identify the translated terms with $(Q_{AX})_{AX}$ and $(Q_{XB})_{XB}$.
-    After forgetting the kernel-intersection equation, the
-    \cite[Definition~D.2]{Cirac2016MPDO_arXiv} condition says exactly that
-    these two lifted projectors commute.
-\end{proof}
-
-\begin{lemma}[Three-site commutation from complementary Appendix projectors]
-    \label{thm:local_term_two_three_commute_from_complement_ax_xb}
-    \lean{MPSTensor.term_two_three_zero_one_commute_of_overlapping_two_site_complement}
-    \lean{MPSTensor.term_two_three_zero_one_commute_of_appendixD2_complement}
-    \leanok
-    \uses{def:overlapping_two_site_supports,thm:local_term_two_three_ax_xb_lifts}
-    Suppose the Appendix~D.2 projectors $Q_{AX}$ and $Q_{XB}$ satisfy the
-    local parent-commuting condition on $A X B$, and suppose that the canonical
-    two-site parent interaction is their complement on both faces:
-    $q(A)=1-Q_{AX}=1-Q_{XB}$. Then the first two translated length-two local
-    terms on the three-site chain commute,
-    $h^{(3)}_0(A,2)h^{(3)}_1(A,2) = h^{(3)}_1(A,2)h^{(3)}_0(A,2)$.
-\end{lemma}
-
-\begin{proof}\leanok
-    The lift identities of Lemma~\ref{thm:local_term_two_three_ax_xb_lifts}
-    identify the translated terms with $(1-Q_{AX})_{AX}$ and
-    $(1-Q_{XB})_{XB}$. The Appendix~D.2 condition implies the overlapping
-    two-site commutation condition after forgetting the kernel-intersection
-    equation. Definition~\ref{def:overlapping_two_site_supports} then gives
-    commutation of the complementary lifted projectors, hence the displayed
-    commutation relation.
 \end{proof}
 
 \begin{definition}[Commuting local terms for a parent Hamiltonian]\label{def:is_commuting_parent_ham}

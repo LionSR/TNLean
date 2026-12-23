@@ -32,10 +32,6 @@ Source: Etingof–Nikshych–Ostrik, *On fusion categories* (2005), §2; Garre-R
 `arXiv:2203.12563v3`, §3 (lines 517–605).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open MPOTensor MPSTensor MPTensor
@@ -117,7 +113,8 @@ private theorem ylEval_ite (P : Prop) [Decidable P] (p : ℤ × ℤ) :
 theorem fibonacciFusionTable_le_one (u v t : Fin 2) : fibonacciFusionTable u v t ≤ 1 := by
   revert u v t; decide
 
-private theorem fib_sub {u v t : Fin 2} (p₁ p₂ : Fin (fibonacciFusionTable u v t)) : p₁ = p₂ :=
+/-- Fusion multiplicities of the Fibonacci table are at most one. -/
+theorem fib_sub {u v t : Fin 2} (p₁ p₂ : Fin (fibonacciFusionTable u v t)) : p₁ = p₂ :=
   Fin.ext (by have := fibonacciFusionTable_le_one u v t; omega)
 
 /-- Non-unitary Yang–Lee Fibonacci fusion `F`-symbols (`F^{τ,τ,τ}_τ = !![-φ, 1; -φ, φ]`). -/
@@ -148,23 +145,6 @@ theorem yangLeeLSymbols_apply (a b x y : Fin 2)
   simp only [yangLeeLSymbols, ylCoeff, ylEval]
   split_ifs
   · rcases p.1 with ⟨_ | _ | _, _⟩ <;> rcases q.1 with ⟨_ | _ | _, _⟩ <;> simp
-  · simp
-
-/-- Explicit entry formula for `yangLeeLSymbolsInv`. -/
-theorem yangLeeLSymbolsInv_apply (a b x y : Fin 2)
-    (q : FusionActionMultiplicity fibonacciFusionTable fibonacciFusionTable a b x y)
-    (p : SequentialActionMultiplicity fibonacciFusionTable a b x y) :
-    yangLeeLSymbolsInv a b x y q p =
-      if a = 1 ∧ b = 1 ∧ x = 1 ∧ y = 1 then
-        match q.1.val, p.1.val with
-        | 0, 0 => -(yangLeeGoldenRatio : ℂ)
-        | 0, 1 => 1
-        | 1, 0 => -(yangLeeGoldenRatio : ℂ)
-        | _, _ => (yangLeeGoldenRatio : ℂ)
-      else 1 := by
-  simp only [yangLeeLSymbolsInv, ylCoeff, ylEval]
-  split_ifs
-  · rcases q.1 with ⟨_ | _ | _, _⟩ <;> rcases p.1 with ⟨_ | _ | _, _⟩ <;> simp
   · simp
 
 end YangLeeDefs

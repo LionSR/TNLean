@@ -35,7 +35,7 @@ intersection is the ground space on \(\Lambda_{n+1}\).
 * `MPSTensor.openChainLeft_inf_tailGroundSpaceES` — their intersection is the
   longer open-chain ground space at the block-injectivity length.
 * `MPSTensor.re_inner_openChain_anticommutator_ge_neg_of_groundProjection_defect` —
-  the source-facing anticommutator consequence of the C3 projector defect.
+  the anticommutator consequence of the C3 projector defect.
 
 ## References
 
@@ -92,8 +92,7 @@ and \(0<K\) excludes the undersized volume with no nonwrapping window. See
 arXiv:cond-mat/9410110, equation `(En)` and the identity following condition C3
 in equation (2.4). -/
 noncomputable def openChainMartingaleDifferenceES [NeZero D]
-    (A : MPTensor α (Fin D)) (K l : ℕ) (_hInj : Kraus.IsNBlkInjective A l)
-    (_hl : 0 < l) (_hK : 0 < K) :
+    (A : MPTensor α (Fin D)) (K l : ℕ) :
     EuclideanSpace ℂ (Fin (K + l + 1) → α) →L[ℂ]
       EuclideanSpace ℂ (Fin (K + l + 1) → α) :=
   openChainLeftGroundProjectionES A (K + l) -
@@ -196,10 +195,9 @@ composition used in the proof is independent of block injectivity; the latter
 is needed only to identify the MPS spaces in `openChainMartingaleDifferenceES`
 with the physical open-parent ground spaces. -/
 theorem openChainTailGroundProjection_comp_martingaleDifference [NeZero D]
-    {A : MPTensor α (Fin D)} {K l : ℕ} (hInj : Kraus.IsNBlkInjective A l)
-    (hl : 0 < l) (hK : 0 < K) :
+    {A : MPTensor α (Fin D)} {K l : ℕ} :
     openChainTailGroundProjectionES A K (l + 1) ∘L
-        openChainMartingaleDifferenceES A K l hInj hl hK =
+        openChainMartingaleDifferenceES A K l =
       openChainTailGroundProjectionES A K (l + 1) ∘L
           openChainLeftGroundProjectionES A (K + l) -
         ((groundSpace A (K + l + 1)).map (WithLp.linearEquiv 2 ℂ
@@ -208,10 +206,6 @@ theorem openChainTailGroundProjection_comp_martingaleDifference [NeZero D]
   rw [openChainMartingaleDifferenceES, ContinuousLinearMap.comp_sub,
     openChainTailGroundProjection_comp_groundSpaceProjection]
 
-set_option maxHeartbeats 800000 in
--- The expanded finite-dimensional projector statement requires extra elaboration budget.
-set_option synthInstance.maxHeartbeats 100000 in
--- Finite-dimensional orthogonal-projection instances require additional synthesis budget.
 omit [DecidableEq α] in
 /-- Nachtergaele's open-chain ground-projector defect implies the
 anticommutator lower bound for the complementary excitation projections.

@@ -67,7 +67,7 @@ theorem adjacent_parentRingInteraction_term_eq_zero_iff_mem_groundSpace_succ
     hA hL (v := WithLp.toLp 2 v)
   rw [mem_map_groundSpace_iff, Matrix.toLpLin_apply, Matrix.toLpLin_apply, WithLp.toLp_eq_zero,
     WithLp.toLp_eq_zero] at h
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact h
 
 omit [DecidableEq α] in
@@ -98,12 +98,12 @@ theorem groundSpace_three_eq_adjacent_twoSite_parent_kernels
 omit [DecidableEq α] [Fintype α] in
 private theorem extractWindow_two_replaceWindow_three_left
     {N : ℕ} (hN : 3 ≤ N) (i : Fin N) (τ : (Fin N → α)) (σ : (Fin 3 → α)) :
-    extractWindow 2 i (replaceWindow 3 hN i τ σ) = extractWindow 2 (0 : Fin 3) σ := by
+    extractWindow 2 i (replaceWindow 3 i τ σ) = extractWindow 2 (0 : Fin 3) σ := by
   funext j
   have hfull := congrFun (extractWindow_replaceWindow 3 hN i τ σ)
     (Fin.castLE (by omega) j)
-  rw [show extractWindow 2 i (replaceWindow 3 hN i τ σ) j =
-      extractWindow 3 i (replaceWindow 3 hN i τ σ) (Fin.castLE (by omega) j) by
+  rw [show extractWindow 2 i (replaceWindow 3 i τ σ) j =
+      extractWindow 3 i (replaceWindow 3 i τ σ) (Fin.castLE (by omega) j) by
     rfl]
   rw [hfull]
   apply congrArg σ
@@ -114,14 +114,14 @@ private theorem extractWindow_two_replaceWindow_three_left
 omit [DecidableEq α] [Fintype α] in
 private theorem extractWindow_two_replaceWindow_three_right
     {N : ℕ} (hN : 3 ≤ N) (i : Fin N) (τ : (Fin N → α)) (σ : (Fin 3 → α)) :
-    extractWindow 2 (cyclicForwardSite i 1) (replaceWindow 3 hN i τ σ) =
+    extractWindow 2 (cyclicForwardSite i 1) (replaceWindow 3 i τ σ) =
       extractWindow 2 (1 : Fin 3) σ := by
   funext j
   let k : Fin 3 := ⟨j.val + 1, by omega⟩
   have hfull := congrFun (extractWindow_replaceWindow 3 hN i τ σ) k
-  rw [show extractWindow 2 (cyclicForwardSite i 1) (replaceWindow 3 hN i τ σ) j =
-      extractWindow 3 i (replaceWindow 3 hN i τ σ) k by
-    apply congrArg (replaceWindow 3 hN i τ σ)
+  rw [show extractWindow 2 (cyclicForwardSite i 1) (replaceWindow 3 i τ σ) j =
+      extractWindow 3 i (replaceWindow 3 i τ σ) k by
+    apply congrArg (replaceWindow 3 i τ σ)
     apply Fin.ext
     change (cyclicForwardSite (cyclicForwardSite i 1) j.val).val =
       (cyclicForwardSite i k.val).val
@@ -137,10 +137,10 @@ private theorem extractWindow_two_replaceWindow_three_right
 
 omit [DecidableEq α] [Fintype α] in
 private theorem replaceWindow_three_replaceWindow_two_left
-    {N : ℕ} (hN : 3 ≤ N) (i : Fin N) (τ : (Fin N → α)) (σ : (Fin 3 → α))
+    {N : ℕ} (i : Fin N) (τ : (Fin N → α)) (σ : (Fin 3 → α))
     (ω : (Fin 2 → α)) :
-    replaceWindow 3 hN i τ (replaceWindow 2 (by omega) (0 : Fin 3) σ ω) =
-      replaceWindow 2 (by omega) i (replaceWindow 3 hN i τ σ) ω := by
+    replaceWindow 3 i τ (replaceWindow 2 (0 : Fin 3) σ ω) =
+      replaceWindow 2 i (replaceWindow 3 i τ σ) ω := by
   funext k
   let off := (k.val + N - i.val) % N
   by_cases h3 : off < 3
@@ -159,9 +159,9 @@ omit [DecidableEq α] [Fintype α] in
 private theorem replaceWindow_three_replaceWindow_two_right
     {N : ℕ} (hN : 3 ≤ N) (i : Fin N) (τ : (Fin N → α)) (σ : (Fin 3 → α))
     (β : (Fin 2 → α)) :
-    replaceWindow 3 hN i τ (replaceWindow 2 (by omega) (1 : Fin 3) σ β) =
-      replaceWindow 2 (by omega) (cyclicForwardSite i 1)
-        (replaceWindow 3 hN i τ σ) β := by
+    replaceWindow 3 i τ (replaceWindow 2 (1 : Fin 3) σ β) =
+      replaceWindow 2 (cyclicForwardSite i 1)
+        (replaceWindow 3 i τ σ) β := by
   funext k
   simp only [replaceWindow]
   by_cases hzero : (k.val + N - i.val) % N = 0
@@ -232,29 +232,30 @@ theorem cyclicRestrictₗ_three_parentRingInteraction_term_left
     {A : MPTensor α (Fin D)} {N : ℕ} (hN : 3 ≤ N) (i : Fin N) (τ : (Fin N → α))
     (ψ : NSiteSpace α N) :
     haveI : NeZero N := ⟨by omega⟩;
-    cyclicRestrictₗ (by omega) 3 i τ (Matrix.toLin' ((parentRingInteraction A 2 N).term i) ψ) =
+    cyclicRestrictₗ 3 i τ (Matrix.toLin' ((parentRingInteraction A 2 N).term i) ψ) =
       Matrix.toLin' ((parentRingInteraction A 2 3).term (0 : Fin 3))
-        (cyclicRestrictₗ (by omega) 3 i τ ψ) := by
+        (cyclicRestrictₗ 3 i τ ψ) := by
   have : NeZero N := ⟨by omega⟩
   ext σ
   simp only [cyclicRestrictₗ_apply]
-  rw [Matrix.toLin'_apply, parentRingInteraction_term_mulVec_apply_of_le A 2 N (by omega) i]
-  rw [Matrix.toLin'_apply,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, parentRingInteraction_term_mulVec_apply_of_le A
+    2 N (by omega) i]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     parentRingInteraction_term_mulVec_apply_of_le A 2 3 (by omega) (0 : Fin 3)]
   change parentInteraction A 2
-      (fun ω => ψ (replaceWindow 2 (by omega) i
-        (replaceWindow 3 hN i τ σ) ω))
-      (extractWindow 2 i (replaceWindow 3 hN i τ σ)) =
+      (fun ω => ψ (replaceWindow 2 i
+        (replaceWindow 3 i τ σ) ω))
+      (extractWindow 2 i (replaceWindow 3 i τ σ)) =
     parentInteraction A 2
-      (fun ω => ψ (replaceWindow 3 hN i τ
-        (replaceWindow 2 (by omega) (0 : Fin 3) σ ω)))
+      (fun ω => ψ (replaceWindow 3 i τ
+        (replaceWindow 2 (0 : Fin 3) σ ω)))
       (extractWindow 2 (0 : Fin 3) σ)
-  rw [extractWindow_two_replaceWindow_three_left]
+  rw [extractWindow_two_replaceWindow_three_left hN]
   have hfun :
-      (fun ω => ψ (replaceWindow 2 (by omega) i
-        (replaceWindow 3 hN i τ σ) ω)) =
-      fun ω => ψ (replaceWindow 3 hN i τ
-        (replaceWindow 2 (by omega) (0 : Fin 3) σ ω)) := by
+      (fun ω => ψ (replaceWindow 2 i
+        (replaceWindow 3 i τ σ) ω)) =
+      fun ω => ψ (replaceWindow 3 i τ
+        (replaceWindow 2 (0 : Fin 3) σ ω)) := by
     funext ω
     rw [replaceWindow_three_replaceWindow_two_left]
   rw [hfun]
@@ -269,40 +270,40 @@ theorem cyclicRestrictₗ_three_parentRingInteraction_term_right
     {A : MPTensor α (Fin D)} {N : ℕ} (hN : 3 ≤ N) (i : Fin N) (τ : (Fin N → α))
     (ψ : NSiteSpace α N) :
     haveI : NeZero N := ⟨by omega⟩;
-    cyclicRestrictₗ (by omega) 3 i τ
+    cyclicRestrictₗ 3 i τ
         (Matrix.toLin' ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) ψ) =
       Matrix.toLin' ((parentRingInteraction A 2 3).term (1 : Fin 3))
-        (cyclicRestrictₗ (by omega) 3 i τ ψ) := by
+        (cyclicRestrictₗ 3 i τ ψ) := by
   have : NeZero N := ⟨by omega⟩
   ext σ
   simp only [cyclicRestrictₗ_apply]
-  rw [Matrix.toLin'_apply,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     parentRingInteraction_term_mulVec_apply_of_le A 2 N (by omega) (cyclicForwardSite i 1)]
-  rw [Matrix.toLin'_apply,
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     parentRingInteraction_term_mulVec_apply_of_le A 2 3 (by omega) (1 : Fin 3)]
   change parentInteraction A 2
-      (fun β => ψ (replaceWindow 2 (by omega) (cyclicForwardSite i 1)
-        (replaceWindow 3 hN i τ σ) β))
-      (extractWindow 2 (cyclicForwardSite i 1) (replaceWindow 3 hN i τ σ)) =
+      (fun β => ψ (replaceWindow 2 (cyclicForwardSite i 1)
+        (replaceWindow 3 i τ σ) β))
+      (extractWindow 2 (cyclicForwardSite i 1) (replaceWindow 3 i τ σ)) =
     parentInteraction A 2
-      (fun β => ψ (replaceWindow 3 hN i τ
-        (replaceWindow 2 (by omega) (1 : Fin 3) σ β)))
+      (fun β => ψ (replaceWindow 3 i τ
+        (replaceWindow 2 (1 : Fin 3) σ β)))
       (extractWindow 2 (1 : Fin 3) σ)
-  rw [extractWindow_two_replaceWindow_three_right]
+  rw [extractWindow_two_replaceWindow_three_right hN]
   have hfun :
-      (fun β => ψ (replaceWindow 2 (by omega) (cyclicForwardSite i 1)
-        (replaceWindow 3 hN i τ σ) β)) =
-      fun β => ψ (replaceWindow 3 hN i τ
-        (replaceWindow 2 (by omega) (1 : Fin 3) σ β)) := by
+      (fun β => ψ (replaceWindow 2 (cyclicForwardSite i 1)
+        (replaceWindow 3 i τ σ) β)) =
+      fun β => ψ (replaceWindow 3 i τ
+        (replaceWindow 2 (1 : Fin 3) σ β)) := by
     funext β
-    rw [replaceWindow_three_replaceWindow_two_right]
+    rw [replaceWindow_three_replaceWindow_two_right hN]
   rw [hfun]
 
 omit [DecidableEq α] [Fintype α] in
 private theorem cyclicRestrictₗ_three_extractWindow
-    {N : ℕ} (hN : 3 ≤ N) (i : Fin N) (σ : (Fin N → α)) (ψ : NSiteSpace α N) :
-    cyclicRestrictₗ (by omega) 3 i σ ψ (extractWindow 3 i σ) = ψ σ := by
-  change ψ (replaceWindow 3 hN i σ (extractWindow 3 i σ)) = ψ σ
+    {N : ℕ} (i : Fin N) (σ : (Fin N → α)) (ψ : NSiteSpace α N) :
+    cyclicRestrictₗ 3 i σ ψ (extractWindow 3 i σ) = ψ σ := by
+  change ψ (replaceWindow 3 i σ (extractWindow 3 i σ)) = ψ σ
   rw [replaceWindow_extractWindow]
 
 /-! ### Transport of three-site quadratic forms -/
@@ -312,9 +313,9 @@ private theorem re_inner_eq_sum_cyclicRestrict_three {N : ℕ} (hN : 3 ≤ N)
     [Nonempty α] (i : Fin N) (u v : EuclideanSpace ℂ (Fin N → α)) :
     (⟪u, v⟫_ℂ).re =
       ∑ τ : (Fin (N - 3) → α),
-        (⟪LinearMap.withLpMap 2 (cyclicRestrictₗ (by omega) 3 i
+        (⟪LinearMap.withLpMap 2 (cyclicRestrictₗ 3 i
               (cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ))) u,
-            LinearMap.withLpMap 2 (cyclicRestrictₗ (by omega) 3 i
+            LinearMap.withLpMap 2 (cyclicRestrictₗ 3 i
               (cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ))) v⟫_ℂ).re := by
   rw [PiLp.inner_apply]
   trans (∑ p : (Fin 3 → α) × (Fin (N - 3) → α),
@@ -340,13 +341,13 @@ private theorem re_inner_eq_sum_cyclicRestrict_three {N : ℕ} (hN : 3 ≤ N)
     intro σ _
     apply congrArg₂ (inner ℂ)
     · change u.ofLp (cyclicWindowCfgEquiv hN i (σ, τ)) =
-        u.ofLp (cyclicCfg (by omega) 3 i σ
-          (cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ)))
-      rw [cyclicCfg_cyclicWindowCfgEquiv]
+        u.ofLp (replaceWindow 3 i (cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ))
+          σ)
+      rw [replaceWindow_cyclicWindowCfgEquiv]
     · change v.ofLp (cyclicWindowCfgEquiv hN i (σ, τ)) =
-        v.ofLp (cyclicCfg (by omega) 3 i σ
-          (cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ)))
-      rw [cyclicCfg_cyclicWindowCfgEquiv]
+        v.ofLp (replaceWindow 3 i (cyclicWindowCfgEquiv hN i ((fun _ ↦ Classical.arbitrary α), τ))
+          σ)
+      rw [replaceWindow_cyclicWindowCfgEquiv]
 
 private theorem cyclicForwardSite_backwardSite_one {N : ℕ} (hN : 2 ≤ N) (i : Fin N) :
     cyclicForwardSite (cyclicBackwardSite i 1) 1 = i := by
@@ -383,8 +384,8 @@ theorem parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_on
   apply LinearMap.ext
   intro ψ
   funext σ
-  have hcomm := LinearMap.congr_fun h₃ (cyclicRestrictₗ (by omega) 3 i σ ψ)
-  simp only [Module.End.mul_apply] at hcomm
+  have hcomm := LinearMap.congr_fun h₃ (cyclicRestrictₗ 3 i σ ψ)
+  simp only [mul_apply_eq_comp] at hcomm
   rw [← cyclicRestrictₗ_three_parentRingInteraction_term_right hN i σ ψ,
     ← cyclicRestrictₗ_three_parentRingInteraction_term_left hN i σ
       (Matrix.toLin' ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) ψ)] at hcomm
@@ -392,9 +393,9 @@ theorem parentRingInteraction_term_adjacent_twoSite_commute_of_threeSite_zero_on
     ← cyclicRestrictₗ_three_parentRingInteraction_term_right hN i σ
       (Matrix.toLin' ((parentRingInteraction A 2 N).term i) ψ)] at hcomm
   have hvalue := congrFun hcomm (extractWindow 3 i σ)
-  rw [cyclicRestrictₗ_three_extractWindow hN i σ,
-    cyclicRestrictₗ_three_extractWindow hN i σ] at hvalue
-  simpa only [Module.End.mul_apply] using hvalue
+  rw [cyclicRestrictₗ_three_extractWindow i σ,
+    cyclicRestrictₗ_three_extractWindow i σ] at hvalue
+  simpa only [mul_apply_eq_comp] using hvalue
 
 /-! ### The parent interaction on the ring -/
 
@@ -402,29 +403,31 @@ private theorem withLpMap_cyclicRestrictₗ_three_parentRingInteraction_term_lef
     {A : MPTensor α (Fin D)} {N : ℕ} (hN : 3 ≤ N) (i : Fin N) (τ : (Fin N → α))
     (v : EuclideanSpace ℂ (Fin N → α)) :
     haveI : NeZero N := ⟨by omega⟩;
-    LinearMap.withLpMap 2 (cyclicRestrictₗ (by omega) 3 i τ)
+    LinearMap.withLpMap 2 (cyclicRestrictₗ 3 i τ)
         (Matrix.toEuclideanLin ((parentRingInteraction A 2 N).term i) v) =
       Matrix.toEuclideanLin ((parentRingInteraction A 2 3).term 0)
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ (by omega) 3 i τ) v) := by
+        (LinearMap.withLpMap 2 (cyclicRestrictₗ 3 i τ) v) := by
   have : NeZero N := ⟨by omega⟩
   have h :=
     cyclicRestrictₗ_three_parentRingInteraction_term_left (A := A) hN i τ (WithLp.ofLp v)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply] at h
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply',
+    Matrix.mulVecLin_apply] at h
   simpa [LinearMap.withLpMap, Matrix.toLpLin_apply] using congrArg (WithLp.toLp 2) h
 
 private theorem withLpMap_cyclicRestrictₗ_three_parentRingInteraction_term_right
     {A : MPTensor α (Fin D)} {N : ℕ} (hN : 3 ≤ N) (i : Fin N) (τ : (Fin N → α))
     (v : EuclideanSpace ℂ (Fin N → α)) :
     haveI : NeZero N := ⟨by omega⟩;
-    LinearMap.withLpMap 2 (cyclicRestrictₗ (by omega) 3 i τ)
+    LinearMap.withLpMap 2 (cyclicRestrictₗ 3 i τ)
         (Matrix.toEuclideanLin
           ((parentRingInteraction A 2 N).term (cyclicForwardSite i 1)) v) =
       Matrix.toEuclideanLin ((parentRingInteraction A 2 3).term 1)
-        (LinearMap.withLpMap 2 (cyclicRestrictₗ (by omega) 3 i τ) v) := by
+        (LinearMap.withLpMap 2 (cyclicRestrictₗ 3 i τ) v) := by
   have : NeZero N := ⟨by omega⟩
   have h :=
     cyclicRestrictₗ_three_parentRingInteraction_term_right (A := A) hN i τ (WithLp.ofLp v)
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply] at h
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply',
+    Matrix.mulVecLin_apply] at h
   simpa [LinearMap.withLpMap, Matrix.toLpLin_apply] using congrArg (WithLp.toLp 2) h
 
 /-- A three-site anticommutator quadratic-form estimate for the adjacent range-two terms of the

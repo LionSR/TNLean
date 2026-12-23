@@ -20,19 +20,14 @@ coefficient
 The fixed-length theorem below separates these grouped contributions using a
 finite simultaneous word-tuple span for the representative family.  The
 all-representative theorem combines an eventual family of such finite spans
-with the bounded nonvanishing power-sum lemma.  It therefore follows the
-argument of arXiv:1606.00608, Appendix C.3, Lemma L, lines 1835--1858, while
-keeping the still-unformalized canonical-form-to-finite-span implication as an
-explicit hypothesis.
+with the bounded nonvanishing power-sum lemma.  It follows the argument of
+arXiv:1606.00608, Appendix C.3, Lemma L, lines 1835--1858.
 
-**Scope restriction (finite representative span):** The source obtains the eventual
-word-tuple span property from block injectivity of a minimal basis of normal tensors.
-Deriving `EventuallyRepresentativeWordTupleSpan P` from the abstract `SectorDecomposition`
-structure or the full canonical-form hypotheses remains open, so it is stated explicitly;
-see `docs/paper-gaps/cpgsv17_bicf_block_separation.tex`. Applies to
-`EventuallyRepresentativeWordTupleSpan`,
-`insertedTensor_basis_eq_of_firstSiteActionAgree`,
-`insertedTensor_basis_eq_of_sameMPV₂Pos_firstSiteActionAgree`.
+The source obtains the eventual word-tuple span property from block injectivity
+of a minimal basis of normal tensors. Here it is the hypothesis
+`EventuallyRepresentativeWordTupleSpan P`, since `P` is an arbitrary
+`SectorDecomposition`. It holds for a left-canonical presentation by a basis of
+normal tensors, `IsLeftCanonicalBNTPresentation.eventuallyRepresentativeWordTupleSpan`.
 -/
 
 open MPTensor

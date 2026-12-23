@@ -136,7 +136,7 @@ theorem norm_toContinuousLinearMap_physicalObservableTransfer_le {A : MPSTensor 
     simp only [Matrix.smul_single, smul_eq_mul, mul_one]
   have hentry : ∀ (M : Matrix (Fin D) (Fin D) ℂ) (p q : Fin D), ‖M p q‖ ≤ ‖M‖ := by
     intro M p q
-    rw [← coe_nnnorm, ← coe_nnnorm, NNReal.coe_le_coe, Matrix.linfty_opNNNorm_def]
+    rw [← coe_nnNorm, ← coe_nnNorm, NNReal.coe_le_coe, Matrix.linfty_opNNNorm_def]
     calc ‖M p q‖₊ ≤ ∑ j, ‖M p j‖₊ :=
           Finset.single_le_sum (f := fun j ↦ ‖M p j‖₊) (fun _ _ ↦ bot_le)
             (Finset.mem_univ q)

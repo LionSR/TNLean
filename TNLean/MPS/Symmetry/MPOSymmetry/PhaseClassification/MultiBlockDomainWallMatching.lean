@@ -26,10 +26,6 @@ Source: Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F & Appendix C;
 Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
@@ -574,7 +570,7 @@ private theorem tendsto_inner_domainWallState_swap_zero {d k₁ k₂ : ℕ} [NeZ
     mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital hB₁Norm hB₁U hB₂Norm hB₂U hNotGP
   have hRad21 : Kraus.mixedMapSpectralRadius B₁ B₂ < 1 :=
     mixedMapSpectralRadius_lt_one_of_not_gaugePhase_unital hB₂Norm hB₂U hB₁Norm hB₁U
-      fun hdim hGP' ↦ hNotGP hdim.symm (by subst hdim; exact gaugePhaseEquiv_symm_same_dim hGP')
+      fun hdim hGP' ↦ hNotGP hdim.symm (by subst hdim; exact hGP'.symm)
   have hM12 := Kraus.mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one B₂ B₁ hRad12
   have hM21 := Kraus.mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one B₁ B₂ hRad21
   have hSum : Tendsto (fun m : ℕ ↦ ∑ a : Fin k₂, ∑ b : Fin k₁, ∑ p : Fin k₁, ∑ q : Fin k₂,

@@ -60,18 +60,6 @@ section IdentityInsert
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
-/-- Inserting the identity on a boundary bond leaves each blocked tensor unchanged. -/
-theorem bondInsertedRegionInsert_one (A : Tensor G d) (R : Finset V)
-    (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (μ : RegionBoundaryConfig (G := G) A R) :
-    bondInsertedRegionInsert (G := G) A R f 1 μ =
-      regionBlockedWeight (G := G) A R μ := by
-  classical
-  simpa [Matrix.one_apply] using
-    bondInsertedRegionInsert_splitAt A R f 1
-      (regionBoundaryConfigSplitAt (G := G) A R f μ).1
-      (regionBoundaryConfigSplitAt (G := G) A R f μ).2
-
 /-- The family of all boundary insertions determines its bond matrix, when the region and its
 complement are injective.
 
@@ -116,7 +104,7 @@ private theorem physicalOpOfRegionInsert_smul (A : Tensor G d) (R : Finset V)
 /-- Boundary bond insertion preserves addition of bond matrices. -/
 theorem bondInsertedRegionInsert_add (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (X Y : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
+    (X Y : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
     bondInsertedRegionInsert (G := G) A R f (X + Y) =
       bondInsertedRegionInsert (G := G) A R f X +
         bondInsertedRegionInsert (G := G) A R f Y := by
@@ -126,7 +114,7 @@ theorem bondInsertedRegionInsert_add (A : Tensor G d) (R : Finset V)
 /-- Boundary bond insertion preserves complex scalar multiplication. -/
 theorem bondInsertedRegionInsert_smul (A : Tensor G d) (R : Finset V)
     (f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f})
-    (c : ℂ) (X : Matrix (Fin (A.bondDim f.1)) (Fin (A.bondDim f.1)) ℂ) :
+    (c : ℂ) (X : Matrix (Fin (A.bondDim f.val)) (Fin (A.bondDim f.val)) ℂ) :
     bondInsertedRegionInsert (G := G) A R f (c • X) =
       c • bondInsertedRegionInsert (G := G) A R f X := by
   ext μ σ

@@ -19,7 +19,7 @@ generic displacement:
 * the templates are conical about the mark in units of `t`, with walls on lines whose normals
   lie in `wallNormals`; such a guide is locally constant off the lines through the mark with
   these normals (`eventually_eq_of_not_isWallDirection`, in
-  `TNLean.PEPS.Approximation.DyadicConicalGuides`);
+  `TNLean.PEPS.Approximation.Guides.DyadicConicalGuides`);
 * in the cone `|w.2| ≤ w.1` the guide is a function of the slope `w.2 / w.1`, and the slopes of
   the wall directions there are multiples of `1/1000` (`le_abs_sub_of_mem_wallSlopes`); four
   isometric charts carry every point into this cone (`exists_isWallChart`);
@@ -320,15 +320,15 @@ theorem hasTwoOwnerFootprints_reading_footprintTemplate (i : TemplateIndex) {v :
     (hδ : δ ≤ pointTreatmentRatio ε₀) :
     HasTwoOwnerFootprints T (closedBall 0 2)
       {u | u ∈ closedBall (0 : ℝ × ℝ) 3 ∧ IsTrueVertex T u} ε₀ δ := by
-  set c := i.2.1.1
+  set c := i.2.1.val
   have hR : IsConicalAt referenceRepainting.guide c := by
     intro w a b ha hb haw hbw
-    have := isConicalAt_blockGuide (blockSlot 1) i.2.1.2 w a b ha hb haw hbw
+    have := isConicalAt_blockGuide (blockSlot 1) i.2.1.property w a b ha hb haw hbw
     simpa only [referenceRepainting, blockBaseline, blockCorner, Int.cast_zero, mul_zero,
       Prod.mk_zero_zero, add_zero] using this
-  have hc := RepaintingBaseline.IsUnmodifiedGuide.isConicalAt _ rfl i.2.1.2 hR i.1.2
+  have hc := RepaintingBaseline.IsUnmodifiedGuide.isConicalAt _ rfl i.2.1.property hR i.1.property
   have hcon : ∀ (w : ℝ × ℝ) (a : ℝ), 0 < a → ‖w‖ < 4 → ‖a • w‖ < 4 →
-      i.1.1 (c + (1 / 32 : ℝ) • (a • w)) = i.1.1 (c + (1 / 32 : ℝ) • w) := by
+      i.1.val (c + (1 / 32 : ℝ) • (a • w)) = i.1.val (c + (1 / 32 : ℝ) • w) := by
     intro w a ha hw haw
     rw [smul_smul]
     refine hc w _ _ (by positivity) (by norm_num) ?_ ?_
@@ -337,11 +337,11 @@ theorem hasTwoOwnerFootprints_reading_footprintTemplate (i : TemplateIndex) {v :
       nlinarith
     · rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by norm_num)]
       linarith
-  have h0 : HasLineWalls wallNormals i.1.1 :=
-    i.1.2.hasLineWalls _ ((hasLineWalls_blockGuide 1 (blockSlot 1)).comp_add _)
-  have hw : HasLineWalls wallNormals fun u => i.1.1 (c + (1 / 32 : ℝ) • u) :=
+  have h0 : HasLineWalls wallNormals i.1.val :=
+    i.1.property.hasLineWalls _ ((hasLineWalls_blockGuide 1 (blockSlot 1)).comp_add _)
+  have hw : HasLineWalls wallNormals fun u => i.1.val (c + (1 / 32 : ℝ) • u) :=
     h0.comp_affine c (by norm_num)
-  exact hasTwoOwnerFootprints_reading_pointTreated (G := fun u => i.1.1 (c + (1 / 32 : ℝ) • u))
+  exact hasTwoOwnerFootprints_reading_pointTreated (G := fun u => i.1.val (c + (1 / 32 : ℝ) • u))
     hcon (fun y hy hny => eventually_eq_of_not_isWallDirection hcon hw hy hny) i.2.2.2 i.2.2.1
     hv hT hε hδ
 

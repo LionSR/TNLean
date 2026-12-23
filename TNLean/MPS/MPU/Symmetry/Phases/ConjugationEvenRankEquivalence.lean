@@ -56,11 +56,6 @@ def IsConjugationCaseII {α : Type*} (u : Matrix (Fin ℓ × Fin r) (α × α) �
     x ∈ Matrix.unitaryGroup (Fin ℓ) ℂ ∧ y ∈ Matrix.unitaryGroup (Fin r) ℂ ∧ xᵀ = -x ∧
       yᵀ = -y ∧ u.map (starRingEnd ℂ) = (x ⊗ₖ y) * u ∧ v.map (starRingEnd ℂ) = v * (yᴴ ⊗ₖ xᴴ)
 
-theorem map_star_kronecker {m n m' n' : Type*} (A : Matrix m n ℂ) (B : Matrix m' n' ℂ) :
-    (A ⊗ₖ B).map (starRingEnd ℂ) = A.map (starRingEnd ℂ) ⊗ₖ B.map (starRingEnd ℂ) := by
-  ext i j
-  simp [Matrix.kroneckerMap_apply]
-
 private theorem map_star_reindex {m n m' n' : Type*} (e : m ≃ m') (f : n ≃ n')
     (A : Matrix m n ℂ) :
     (Matrix.reindex e f A).map (starRingEnd ℂ) = Matrix.reindex e f (A.map (starRingEnd ℂ)) :=
@@ -127,8 +122,9 @@ theorem doubledU_map_star_of_skew {u : Matrix (Fin ℓ × Fin r) (α × α) ℂ}
       (X ⊗ₖ ((1 : Matrix (Fin r × Fin ℓ) (Fin r × Fin ℓ) ℂ) ⊗ₖ Y)) =
       Z * ((1 : Matrix (Fin ℓ) (Fin ℓ) ℂ) ⊗ₖ (v ⊗ₖ (1 : Matrix (Fin r) (Fin r) ℂ))) := by
     simp only [Z, ← Matrix.mul_kronecker_mul, Matrix.one_mul, Matrix.mul_one]
-  rw [hZ, doubledU, map_star_reindex, Matrix.map_mul, map_star_reindex, map_star_kronecker,
-    map_star_kronecker, map_star_kronecker, hu, hv, Matrix.map_one _ (map_zero _) (map_one _),
+  rw [hZ, doubledU, map_star_reindex, Matrix.map_mul, map_star_reindex, Matrix.map_star_kronecker,
+    Matrix.map_star_kronecker, Matrix.map_star_kronecker, hu, hv,
+    Matrix.map_one _ (map_zero _) (map_one _),
     Matrix.map_one _ (map_zero _) (map_one _), hK, Matrix.mul_kronecker_mul,
     ← reindex_mul_reindex (doubledMidEquiv ℓ r) (doubledMidEquiv ℓ r) (Equiv.refl _),
     ← Matrix.mul_assoc, Matrix.mul_assoc _ _ (Matrix.reindex _ _ ((X ⊗ₖ Y) ⊗ₖ (X ⊗ₖ Y))), hW,
@@ -158,7 +154,7 @@ theorem doubledV_map_star_of_skew {v : Matrix (α × α) (Fin r × Fin ℓ) ℂ}
     obtain ⟨⟨b', s'⟩, rfl⟩ := finProdFinEquiv.surjective i'
     obtain ⟨⟨t', a'⟩, rfl⟩ := finProdFinEquiv.surjective j'
     simp [doubledShiftInEquiv, Matrix.kroneckerMap_apply, Matrix.one_apply]
-  rw [hZ, doubledV, map_star_reindex, map_star_kronecker, map_star_kronecker, hv,
+  rw [hZ, doubledV, map_star_reindex, Matrix.map_star_kronecker, Matrix.map_star_kronecker, hv,
     Matrix.map_one _ (map_zero _) (map_one _), reindex_mul_reindex]
   congr 1
   rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, Matrix.one_mul]
@@ -283,6 +279,28 @@ theorem det_submatrix_eq_one_or_neg_one_of_map_star_eq_mul_right {m n : Type*} [
   have h1 := Unitary.mul_star_self_of_mem (Matrix.det_of_mem_unitary hA)
   rw [hs] at h1
   exact mul_self_eq_one_iff.mp h1
+
+/-- Relabelling the physical basis by the identity changes nothing. -/
+theorem reindexPhysical_refl {β : Type*} {D : ℕ} (W : MPTensor (β × β) (Fin D)) :
+    reindexPhysical (Equiv.refl β) W = W := funext fun _ ↦ rfl
+
+/-- The swap matrix is real. -/
+theorem map_star_swapMatrix (d : ℕ) :
+    (Matrix.swapMatrix d).map (starRingEnd ℂ) = Matrix.swapMatrix d := by
+  ext ⟨a, b⟩ ⟨c, e⟩
+  simp only [Matrix.map_apply, Matrix.swapMatrix_apply]
+  split_ifs <;> simp
+
+/-- The Kronecker product of the adjoints of two source skew forms is their Kronecker product:
+both signs cancel. -/
+theorem conjTranspose_sourceSkewForm_kronecker (hℓ : Even ℓ) (hr : Even r) :
+    (Matrix.sourceSkewForm hr)ᴴ ⊗ₖ (Matrix.sourceSkewForm hℓ)ᴴ =
+      Matrix.sourceSkewForm hr ⊗ₖ Matrix.sourceSkewForm hℓ := by
+  have hH {n : ℕ} (hn : Even n) :
+      (Matrix.sourceSkewForm hn)ᴴ = -Matrix.sourceSkewForm hn := by
+    rw [Matrix.conjTranspose_eq_transpose_of_map_star_eq (Matrix.map_star_sourceSkewForm hn),
+      Matrix.transpose_sourceSkewForm]
+  rw [hH hr, hH hℓ]; ext i j; simp [Matrix.kroneckerMap_apply]
 
 theorem det_sourceSkewForm {n : ℕ} (h : Even n) : (Matrix.sourceSkewForm h).det = 1 := by
   rw [Matrix.sourceSkewForm, Matrix.det_reindex_self, Matrix.det_kronecker]

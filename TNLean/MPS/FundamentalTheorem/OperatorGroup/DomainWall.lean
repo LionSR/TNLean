@@ -684,7 +684,7 @@ theorem mul (hA : ∀ x, Kraus.IsNormal (A x))
   have hDy : 0 < D (g • h • y) := by
     obtain ⟨i, hi⟩ := Function.ne_iff.mp h₂.target_ne_zero
     rcases Nat.eq_zero_or_pos (D (g • h • y)) with h0 | h0
-    · exact absurd (Matrix.ext fun _ b ↦ absurd b.2 (by omega)) hi
+    · exact absurd (Matrix.ext fun _ b ↦ absurd b.isLt (by omega)) hi
     · exact h0
   refine ⟨h₁.source_ne_zero, h₂.target_ne_zero,
     mul_ne_zero (mul_ne_zero (Units.ne_zero _) h₂.phase_ne_zero) h₁.phase_ne_zero, ?_⟩

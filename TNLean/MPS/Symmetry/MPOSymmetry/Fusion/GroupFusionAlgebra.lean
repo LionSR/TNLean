@@ -188,10 +188,10 @@ def groupFusionCharacterEquivMonoidHom (G R : Type*) [Group G] [Fintype G] [Deci
     [Semiring R] :
     { χ : G → R // IsFusionCharacter (groupFusion G) 1 χ } ≃ (G →* R) where
   toFun χ :=
-    { toFun := χ.1
-      map_one' := χ.2.1
+    { toFun := χ.val
+      map_one' := χ.property.1
       map_mul' := fun a b ↦ by
-        have h := χ.2.2 a b
+        have h := χ.property.2 a b
         simpa [groupFusion, ite_mul] using h.symm }
   invFun f :=
     ⟨f, f.map_one, fun a b ↦ by
@@ -203,7 +203,7 @@ def groupFusionCharacterEquivMonoidHom (G R : Type*) [Group G] [Fintype G] [Deci
 theorem groupFusionCharacterEquivMonoidHom_apply {G R : Type*} [Group G] [Fintype G]
     [DecidableEq G] [Semiring R]
     (χ : { χ : G → R // IsFusionCharacter (groupFusion G) 1 χ }) (g : G) :
-    groupFusionCharacterEquivMonoidHom G R χ g = χ.1 g :=
+    groupFusionCharacterEquivMonoidHom G R χ g = χ.val g :=
   rfl
 
 /-- Unital ring homomorphisms `MonoidAlgebra ℤ G →+* R` correspond bijectively to monoid
@@ -266,8 +266,9 @@ def groupFusionCharacterEquivMonoidAlgebraHom (G R : Type*) [Group G] [Fintype G
 theorem groupFusionCharacterEquivMonoidAlgebraHom_apply {G R : Type*} [Group G] [Fintype G]
     [DecidableEq G] [Ring R] (χ : { χ : G → R // IsFusionCharacter (groupFusion G) 1 χ }) :
     groupFusionCharacterEquivMonoidAlgebraHom G R χ =
-      ((groupFusionRing G).characterHom χ.1 χ.2).comp (groupFusionRingEquiv G).symm.toRingHom :=
-  (groupFusionCharacter_comp_ringEquiv_symm χ.1 χ.2).symm
+      ((groupFusionRing G).characterHom χ.val χ.property).comp
+        (groupFusionRingEquiv G).symm.toRingHom :=
+  (groupFusionCharacter_comp_ringEquiv_symm χ.val χ.property).symm
 
 /-! ### Permutation representations and `MonoidAlgebra` matrix homomorphisms -/
 
@@ -337,8 +338,8 @@ def groupPermHomEquivNIMRep (G X : Type*) [Group G] [Fintype G] [DecidableEq G] 
         IsNIMRep (groupFusion G) M ∧ ∀ x y, M 1 x y = if x = y then 1 else 0 } where
   toFun π := ⟨permNIMRep π, isNIMRep_permNIMRep π, permNIMRep_unit π⟩
   invFun M :=
-    let hM : IsNIMRep (fun g h k : G ↦ if k = g * h then 1 else 0) M.1 := M.2.1
-    hM.groupPermHom fun x y ↦ by simpa only [eq_comm] using M.2.2 x y
+    let hM : IsNIMRep (fun g h k : G ↦ if k = g * h then 1 else 0) M.val := M.property.1
+    hM.groupPermHom fun x y ↦ by simpa only [eq_comm] using M.property.2 x y
   left_inv π := by
     ext g x
     have hM : IsNIMRep (fun g h k : G ↦ if k = g * h then 1 else 0) (permNIMRep π) :=
@@ -347,9 +348,9 @@ def groupPermHomEquivNIMRep (G X : Type*) [Group G] [Fintype G] [DecidableEq G] 
       simpa only [eq_comm] using permNIMRep_unit π a b
     exact congrFun (hM.groupPerm_eq_of_coefficients he g (π g) (fun _ _ ↦ rfl)) x
   right_inv M := Subtype.ext (funext fun g ↦ funext fun x ↦ funext fun y ↦ by
-    have hM : IsNIMRep (fun g h k : G ↦ if k = g * h then 1 else 0) M.1 := M.2.1
-    have he : ∀ a b, M.1 1 a b = if b = a then 1 else 0 := fun a b ↦ by
-      simpa only [eq_comm] using M.2.2 a b
+    have hM : IsNIMRep (fun g h k : G ↦ if k = g * h then 1 else 0) M.val := M.property.1
+    have he : ∀ a b, M.val 1 a b = if b = a then 1 else 0 := fun a b ↦ by
+      simpa only [eq_comm] using M.property.2 a b
     exact (hM.groupPerm_spec he g x y).symm)
 
 /-- Under `groupFusionRingEquiv G`, the NIM-representation ring homomorphism of a permutation
@@ -380,20 +381,20 @@ def groupPermHomEquivMonoidAlgebraHom (G X : Type*) [Group G] [Fintype G] [Decid
   (groupPermHomEquivNIMRep G X).trans <|
     ((groupFusionRing G).nimRepEquivRingHom X).trans
       { toFun := fun ρ ↦
-          ⟨ρ.1.comp (groupFusionRingEquiv G).symm.toRingHom, fun g x y ↦ by
+          ⟨ρ.val.comp (groupFusionRingEquiv G).symm.toRingHom, fun g x y ↦ by
             simpa only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe,
-              groupFusionRingEquiv_symm_single_one] using ρ.2 g x y⟩
+              groupFusionRingEquiv_symm_single_one] using ρ.property g x y⟩
         invFun := fun ρ ↦
-          ⟨ρ.1.comp (groupFusionRingEquiv G).toRingHom, fun g x y ↦ by
+          ⟨ρ.val.comp (groupFusionRingEquiv G).toRingHom, fun g x y ↦ by
             simpa only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe,
-              groupFusionRingEquiv_basis] using ρ.2 g x y⟩
+              groupFusionRingEquiv_basis] using ρ.property g x y⟩
         left_inv := fun ρ ↦ Subtype.ext (RingHom.ext fun u ↦ by simp)
         right_inv := fun ρ ↦ Subtype.ext (RingHom.ext fun x ↦ by simp) }
 
 @[simp]
 theorem groupPermHomEquivMonoidAlgebraHom_apply {G X : Type*} [Group G] [Fintype G]
     [DecidableEq G] [Fintype X] [DecidableEq X] (π : G →* Equiv.Perm X) :
-    (groupPermHomEquivMonoidAlgebraHom G X π).1 =
+    (groupPermHomEquivMonoidAlgebraHom G X π).val =
       (MonoidAlgebra.lift ℤ (Matrix X X ℤ) G (Matrix.permMatrixHom.comp π)).toRingHom :=
   groupPermHom_nimRepHom_comp_ringEquiv_symm π
 

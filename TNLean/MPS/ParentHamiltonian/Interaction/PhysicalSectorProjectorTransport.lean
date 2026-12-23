@@ -14,7 +14,7 @@ Disjoint one-letter embeddings give orthogonal physical word sectors at every
 positive length. The complementary projection of the sum of two embedded local
 spaces therefore restricts to the original complementary projection on each
 sector. The statements use the actual embedded spaces and their projections;
-no whole-kernel decomposition or dynamical supplier is assumed.
+no whole-kernel decomposition or dynamics is assumed.
 
 Source context: the physical-sector construction for the finite-prefix
 investigation of SPWC10, arXiv:0909.5347, Theorem 5, lines 850–880.
@@ -47,7 +47,7 @@ A vector whose mixed-alphabet coefficients vanish is exactly the sum of the
 extensions of its two actual coefficient restrictions. Applied to the periodic
 complementary projector of two embedded local spaces, mixed-coefficient
 vanishing is derived from the Hamiltonian equation. No state decomposition or
-component-state supplier is assumed.
+component-state is assumed.
 
 This supplies physical-sector assembly for the finite-prefix investigation of
 SPWC10, arXiv:0909.5347, Theorem 5, lines 850--880. It does not identify the

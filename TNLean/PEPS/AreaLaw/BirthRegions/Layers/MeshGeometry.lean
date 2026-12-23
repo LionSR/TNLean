@@ -412,7 +412,7 @@ Independently proved from the manuscript; no upstream Lean proof text is reused.
 
 /-- The marks of one cell inherit the existing quarter-mesh inclusion.
 Auxiliary to Section 11, `geometry:initial-stars`, lines 352–359. -/
-private theorem cellMarks_subset_quarter_mesh (o : ℝ × ℝ) (ℓ j : ℕ)
+theorem cellMarks_subset_quarter_mesh (o : ℝ × ℝ) (ℓ j : ℕ)
     (z : ℤ × ℤ) (hℓj : ℓ ≤ j + 1) :
     (beltCellMarks o j z : Set (ℝ × ℝ)) ⊆ affineMesh o ((2 : ℝ) ^ ℓ / 4) := by
   classical

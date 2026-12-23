@@ -21,7 +21,7 @@ turns the state coefficient into the precomposed coefficient
 
 This is the geometric input to translation invariance: a tensor on the torus is
 translation invariant when it is fixed by the transport along every translation
-automorphism (`TNLean/PEPS/TorusTranslationInvariant.lean`). Here the
+automorphism (`TNLean/PEPS/Tensor/Torus/TorusTranslationInvariant.lean`). Here the
 construction is stated for a general isomorphism so the edge action, the
 incident-edge correspondence, and the coefficient identity are available once and
 specialized to the torus translations.
@@ -63,8 +63,8 @@ noncomputable def Tensor.transport (A : Tensor G d) (φ : G ≃g G') : Tensor G'
     A.component (φ.symm w)
       (fun ie : IncidentEdge G (φ.symm w) =>
         finCongr
-          (show A.bondDim (ManyBody.Edge.map φ.symm (IncidentEdge.toSymm φ w ie).1) =
-              A.bondDim ie.1 by
+          (show A.bondDim (ManyBody.Edge.map φ.symm (IncidentEdge.toSymm φ w ie).val) =
+              A.bondDim ie.val by
             simp only [IncidentEdge.toSymm_coe, ManyBody.Edge.map_symm_map])
           (η' (IncidentEdge.toSymm φ w ie))) p
 
@@ -87,11 +87,11 @@ theorem Tensor.transport_trans {Z : Type*} [LinearOrder Z] {G'' : SimpleGraph Z}
     (ManyBody.Edge.map_trans ψ.symm φ.symm e).symm
   have hFamily (z : Z) :
       (fun ie : IncidentEdge G'' z => Fin
-          (A.bondDim (ManyBody.Edge.map φ.symm (ManyBody.Edge.map ψ.symm ie.1)))) =
+          (A.bondDim (ManyBody.Edge.map φ.symm (ManyBody.Edge.map ψ.symm ie.val)))) =
       (fun ie : IncidentEdge G'' z => Fin
-          (A.bondDim (ManyBody.Edge.map (φ.trans ψ).symm ie.1))) := by
+          (A.bondDim (ManyBody.Edge.map (φ.trans ψ).symm ie.val))) := by
     funext ie
-    exact congrArg (fun e => Fin (A.bondDim e)) (hmap ie.1).symm
+    exact congrArg (fun e => Fin (A.bondDim e)) (hmap ie.val).symm
   unfold Tensor.transport
   rw [Tensor.mk.injEq]
   constructor
@@ -115,7 +115,7 @@ theorem Tensor.transport_trans {Z : Type*} [LinearOrder Z] {G'' : SimpleGraph Z}
       have hIE : IncidentEdge.toSymm ψ z (IncidentEdge.toSymm φ (ψ.symm z) ie) =
           IncidentEdge.toSymm (φ.trans ψ) z ie := by
         apply Subtype.ext
-        exact ManyBody.Edge.map_trans φ ψ ie.1
+        exact ManyBody.Edge.map_trans φ ψ ie.val
       rw [hIE]
       exact Fin.val_eq_val_of_heq (hApp (hFamily z) (f := η₁) (g := η₂) hη _)
 
@@ -123,11 +123,11 @@ omit [Fintype V] [Fintype W] in
 /-- Pull a virtual configuration incident to `w` back to the incident edges at
 `φ.symm w`.  This is the reindexing appearing in `Tensor.transport`. -/
 noncomputable def localVirtualConfigPullback (A : Tensor G d) (φ : G ≃g G') (w : W)
-    (η' : (ie' : IncidentEdge G' w) → Fin ((A.transport φ).bondDim ie'.1))
-    (ie : IncidentEdge G (φ.symm w)) : Fin (A.bondDim ie.1) :=
+    (η' : (ie' : IncidentEdge G' w) → Fin ((A.transport φ).bondDim ie'.val))
+    (ie : IncidentEdge G (φ.symm w)) : Fin (A.bondDim ie.val) :=
   finCongr
-    (show A.bondDim (ManyBody.Edge.map φ.symm (IncidentEdge.toSymm φ w ie).1) =
-        A.bondDim ie.1 by
+    (show A.bondDim (ManyBody.Edge.map φ.symm (IncidentEdge.toSymm φ w ie).val) =
+        A.bondDim ie.val by
       simp only [IncidentEdge.toSymm_coe, ManyBody.Edge.map_symm_map])
     (η' (IncidentEdge.toSymm φ w ie))
 
@@ -149,7 +149,7 @@ omit [Fintype V] [Fintype W] in
 physical vectors. -/
 theorem Tensor.transport_component_localVirtualConfigPullback
     (A : Tensor G d) (φ : G ≃g G') (w : W)
-    (η' : (ie' : IncidentEdge G' w) → Fin ((A.transport φ).bondDim ie'.1)) :
+    (η' : (ie' : IncidentEdge G' w) → Fin ((A.transport φ).bondDim ie'.val)) :
     (A.transport φ).component w η' =
       A.component (φ.symm w) (localVirtualConfigPullback A φ w η') := by
   rfl
@@ -223,16 +223,16 @@ preimage vertex `φ.symm w` evaluated on `η`.  This is the per-vertex matching 
 in `stateCoeff_transport`. -/
 theorem transport_component_vcEquiv (A : Tensor G d) (φ : G ≃g G') (η : VirtualConfig A)
     (σ : W → Fin d) (w : W) :
-    (A.transport φ).component w (fun ie' : IncidentEdge G' w => ((vcEquiv A φ).symm η) ie'.1)
+    (A.transport φ).component w (fun ie' : IncidentEdge G' w => ((vcEquiv A φ).symm η) ie'.val)
         (σ w)
-      = A.component (φ.symm w) (fun ie => η ie.1) (σ w) := by
+      = A.component (φ.symm w) (fun ie => η ie.val) (σ w) := by
   change A.component (φ.symm w)
       (fun ie : IncidentEdge G (φ.symm w) =>
-        finCongr _ (((vcEquiv A φ).symm η) (IncidentEdge.toSymm φ w ie).1)) (σ w)
-    = A.component (φ.symm w) (fun ie => η ie.1) (σ w)
+        finCongr _ (((vcEquiv A φ).symm η) (IncidentEdge.toSymm φ w ie).val)) (σ w)
+    = A.component (φ.symm w) (fun ie => η ie.val) (σ w)
   congr 1
   funext ie
-  exact finCongr_vcEquiv_symm A φ η (IncidentEdge.toSymm φ w ie).1 ie.1 (by
+  exact finCongr_vcEquiv_symm A φ η (IncidentEdge.toSymm φ w ie).val ie.val (by
     rw [IncidentEdge.toSymm_coe, ManyBody.Edge.map_symm_map]) _
 
 /-- **Transport of the state coefficient.**
@@ -249,12 +249,12 @@ theorem stateCoeff_transport (A : Tensor G d) (φ : G ≃g G') (σ : W → Fin d
     stateCoeff (A.transport φ) σ = stateCoeff A (fun v => σ (φ v)) := by
   unfold stateCoeff
   rw [← Equiv.sum_comp (vcEquiv A φ).symm
-        (fun η' => ∏ w : W, (A.transport φ).component w (fun ie => η' ie.1) (σ w))]
+        (fun η' => ∏ w : W, (A.transport φ).component w (fun ie => η' ie.val) (σ w))]
   apply Finset.sum_congr rfl
   intro η _
   simp only
   rw [Finset.prod_congr rfl (fun w _ => transport_component_vcEquiv A φ η σ w)]
-  rw [← Equiv.prod_comp φ.toEquiv (fun w => A.component (φ.symm w) (fun ie => η ie.1) (σ w))]
+  rw [← Equiv.prod_comp φ.toEquiv (fun w => A.component (φ.symm w) (fun ie => η ie.val) (σ w))]
   apply Finset.prod_congr rfl
   intro v _
   simp only [RelIso.coe_fn_toEquiv]

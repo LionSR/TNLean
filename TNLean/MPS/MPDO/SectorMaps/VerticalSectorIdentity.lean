@@ -181,9 +181,9 @@ private theorem reindex_directSumDiagonalEmbedding_list_prod
         exact (Matrix.reindexLinearEquiv_mul ℂ ℂ e e e _ _).symm]
       rw [ih]
 
-/-- Full-matrix density-block argument underlying the public direct-sum
+/-- Full-matrix density-block argument underlying the direct-sum
 theorem below.  This is the dimension implication of Wolf, Theorem 6.14 and
-Equation (6.63); see the public wrapper for the source and scope discussion. -/
+Equation (6.63); see that theorem for the source and scope discussion. -/
 private theorem matrixFixedPointProductSpan_finrank_le_of_densityBlocks
     {N : ℕ} {F : Matrix (Fin N) (Fin N) ℂ →ₗ[ℂ]
       Matrix (Fin N) (Fin N) ℂ}
@@ -298,7 +298,7 @@ range of $X\mapsto\bigoplus_k\sigma_k^L\otimes X_k$.  Both parameter spaces
 therefore have the same dimension bound.
 
 Source: Wolf, *Quantum Channels & Operations: Guided Tour*, Theorem 6.14 and
-Equation (6.63); local source
+Equation (6.63); in QICLean,
 `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`, lines 1469--1494.
 This is the dimension implication used in arXiv:1606.00608, Appendix C.4,
 lines 1980--1995.
@@ -322,7 +322,7 @@ theorem fixedPointProductSpan_finrank_le_of_densityBlocks
     (hSchwarz : Matrix.IsSchwarzDirectSumMap
       (Matrix.directSumTraceAdjointMap F))
     {ρ : VerticalSectorAlgebra dim} (hρ : ∀ k, (ρ k).PosDef)
-    (hρfix : F ρ = ρ) (L : ℕ) (_hL : 0 < L) :
+    (hρfix : F ρ = ρ) (L : ℕ) :
     Module.finrank ℂ (fixedPointProductSpan L F) ≤
       Module.finrank ℂ F.fixedSubmodule := by
   let s := (k : Fin g) × Fin (dim k)
@@ -506,7 +506,7 @@ theorem eq_id_of_weightedVerticalBondContractions_fixed_of_traceAdjointSchwarz
   apply eq_id_of_weightedVerticalBondContractions_fixed_of_productSpan_finrank_le
     m A F hSpan hFixed
   exact fixedPointProductSpan_finrank_le_of_densityBlocks
-    hF hTP hSchwarz hρ hρFixed L hL
+    hF hTP hSchwarz hρ hρFixed L
 
 end MPOTensor
 end

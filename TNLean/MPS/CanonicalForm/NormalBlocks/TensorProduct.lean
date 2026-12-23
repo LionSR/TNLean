@@ -16,7 +16,7 @@ the common homogeneous word-span length, and hence a CPSV normal tensor by the
 established left-canonical bridge.  The diagonal positive fixed point is the
 reindexed Kronecker product of the two fixed points.
 
-The result is project infrastructure for the tensoring clause in
+The result is an auxiliary step for the tensoring clause in
 arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--845; it is not a
 separately stated theorem of that paper.  The retained-normal-block terminology
 comes from arXiv:1606.00608, equation `II_CF1`, lines 214--245.  The two
@@ -64,7 +64,7 @@ homogeneous word length `N_A N_B`, while the two identities
 give left-canonicality of `A \boxtimes B`.  The theorem then applies
 `MPSTensor.isNormalTensor_of_isNormal_leftCanonical`.
 
-This is infrastructure for arXiv:1703.09188, proof of Theorem `IndexTh` (ii),
+This is an auxiliary step for arXiv:1703.09188, proof of Theorem `IndexTh` (ii),
 lines 824--845, not a separate result asserted there.  The normal-block and
 left-canonical hypotheses are the project inputs for the retained
 canonical-form blocks described around arXiv:1606.00608, equation `II_CF1`,
@@ -388,7 +388,7 @@ For retained labels `(a,b)`, the construction uses exactly
 `Λ_(a,b) = reind (Λ_a ⊗ Γ_b)`.  These are the weighted direct-sum and CFII
 conditions of arXiv:1606.00608, equation `II_CF1`, lines 214--245, and
 Appendix A, equations `TP` and `Lambda`, lines 1054--1077.  The construction
-is project infrastructure for the tensoring sentence in arXiv:1703.09188,
+is an auxiliary step for the tensoring sentence in arXiv:1703.09188,
 proof of Theorem `IndexTh` (ii), lines 824--845; that paper does not state it
 as a separate theorem. -/
 noncomputable def tensorProduct (dataA : CanonicalFormIIData A)

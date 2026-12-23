@@ -19,7 +19,7 @@ the contractions `simple1` and `simple2` of arXiv:1703.09188, Proposition
 
 * `MPOTensor.mul_eq_mul_projector_mul_of_mem_threeFormSubmodule`
 * `MPOTensor.trace_mul_projector_eq_zero_of_mem_threeFormSubmodule`
-* `MPOTensor.IsMPU.blockTensor_sq_isMPUSimple_of_normalizedDiagonal_eq_vecMulVec`
+* `MPOTensor.IsMPU.blockOp_sq_isMPUSimple_of_normalizedDiagonal_eq_vecMulVec`
 
 **Local fix (nil-matrix length):** The second blocking uses \(D^2\), replacing the
 unsupported strict intermediate bound; see

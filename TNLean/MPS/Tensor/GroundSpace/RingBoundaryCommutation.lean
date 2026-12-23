@@ -62,8 +62,8 @@ theorem contiguous_mem_groundSpace_of_isNBlkInjective [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀) (hLN : L₀ + 1 ≤ N)
     {ψ : NSiteSpace α N}
-    (hwindow : ∀ (s : ℕ) (hs : s + (L₀ + 1) ≤ N) (τ : Fin N → α),
-      contiguousRestrictₗ s (L₀ + 1) hs τ ψ ∈ groundSpace A (L₀ + 1)) :
+    (hwindow : ∀ s : ℕ, s + (L₀ + 1) ≤ N → ∀ τ : Fin N → α,
+      contiguousRestrictₗ s (L₀ + 1) τ ψ ∈ groundSpace A (L₀ + 1)) :
     ψ ∈ groundSpace A N := by
   classical
   have : Fintype α := Fintype.ofFinite α
@@ -71,40 +71,39 @@ theorem contiguous_mem_groundSpace_of_isNBlkInjective [Finite α]
   let τ₀ : Fin N → α := fun _ => Classical.arbitrary α
   have claim : ∀ K : ℕ, ∀ (s : ℕ) (hs : s + (K + L₀ + 1) ≤ N)
       (τ : Fin N → α),
-      contiguousRestrictₗ s (K + L₀ + 1) hs τ ψ ∈ groundSpace A (K + L₀ + 1) := by
+      contiguousRestrictₗ s (K + L₀ + 1) τ ψ ∈ groundSpace A (K + L₀ + 1) := by
     intro K
     induction K with
     | zero =>
         intro s hs τ
         have hEq0 : L₀ + 1 = 0 + L₀ + 1 := by omega
         have hs₀ : s + (L₀ + 1) ≤ N := by omega
-        rw [← contiguousRestrictₗ_reindex_window hEq0 hs₀ hs τ ψ]
+        rw [← contiguousRestrictₗ_reindex_window hEq0 hs τ ψ]
         exact reindexSites_mem_groundSpace hEq0 (hwindow s hs₀ τ)
     | succ K ih =>
         intro s hs τ
         apply groundSpace_extend_right_of_isNBlkInjective (A := A) (K := K + 1) hInj hL₀
         · intro j
-          rw [contiguousRestrictₗ_restrictLast]
+          rw [contiguousRestrictₗ_restrictLast _ _ hs]
           have hEq : K + L₀ + 1 = (K + 1) + L₀ := by omega
           let τj := Function.update τ ⟨s + ((K + 1) + L₀), by omega⟩ j
           have hs₁ : s + (K + L₀ + 1) ≤ N := by omega
           have hs₂ : s + ((K + 1) + L₀) ≤ N := by omega
-          rw [← contiguousRestrictₗ_reindex_window hEq hs₁ hs₂ τj ψ]
+          rw [← contiguousRestrictₗ_reindex_window hEq hs₂ τj ψ]
           exact reindexSites_mem_groundSpace hEq (ih s hs₁ τj)
         · intro u
-          have hsTail : s + ((K + 1) + (L₀ + 1)) ≤ N := by omega
           change tailRestrictₗ u
-              (contiguousRestrictₗ s ((K + 1) + (L₀ + 1)) hsTail τ ψ) ∈
+              (contiguousRestrictₗ s ((K + 1) + (L₀ + 1)) τ ψ) ∈
             groundSpace A (L₀ + 1)
           rw [tailRestrictₗ_contiguousRestrictₗ (s := s) (K := K + 1)
-            (L := L₀ + 1) hsTail u τ ψ]
+            (L := L₀ + 1) u τ ψ]
           exact hwindow (s + (K + 1)) (by omega) _
   have hK : N - (L₀ + 1) + L₀ + 1 = N := by omega
   have hmemK := claim (N - (L₀ + 1)) 0 (by omega) τ₀
   have hmemN := reindexSites_mem_groundSpace hK hmemK
   have hfull :
       reindexSites hK
-        (contiguousRestrictₗ 0 (N - (L₀ + 1) + L₀ + 1) (by omega) τ₀ ψ) = ψ := by
+        (contiguousRestrictₗ 0 (N - (L₀ + 1) + L₀ + 1) τ₀ ψ) = ψ := by
     ext σ
     simp only [reindexSites_apply, contiguousRestrictₗ_apply]
     congr 1
@@ -124,19 +123,19 @@ membership; the scalarity step at the periodic boundary remains separate. -/
 theorem chainGroundSpace_le_groundSpace_of_isNBlkInjective [Finite α]
     {A : MPTensor α (Fin D)} [NeZero D] {L₀ L N : ℕ}
     (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
-    (hN : 0 < N) (hL : L₀ < L) (hLN : L ≤ N) :
+    (hL : L₀ < L) (hLN : L ≤ N) :
     chainGroundSpace A L N ≤ groundSpace A N := by
   classical
   have : Fintype α := Fintype.ofFinite α
   intro ψ hψ
   have hL₀N : L₀ + 1 ≤ N := by omega
   have hψred : ψ ∈ chainGroundSpace A (L₀ + 1) N :=
-    chainGroundSpace_le_chainGroundSpace_of_le (A := A) hN (by omega : L₀ + 1 ≤ L) hLN hψ
-  rw [chainGroundSpace, dite_eq_left ⟨hN, hL₀N⟩] at hψred
+    chainGroundSpace_le_chainGroundSpace_of_le A (by omega : L₀ + 1 ≤ L) hLN hψ
+  rw [chainGroundSpace, ite_eq_left hL₀N] at hψred
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψred
   apply contiguous_mem_groundSpace_of_isNBlkInjective hInj hL₀ hL₀N
   intro s hs τ
-  rw [← cyclicRestrictₗ_eq_contiguousRestrictₗ hN hL₀N
+  rw [← cyclicRestrictₗ_eq_contiguousRestrictₗ
     (show (⟨s, by omega⟩ : Fin N).val + (L₀ + 1) ≤ N from hs)]
   exact hψred ⟨s, by omega⟩ τ
 
@@ -186,7 +185,7 @@ This is the full-ring closure-property comparison in arXiv:2011.12127,
 Section IV.C, lines 2078--2079. -/
 theorem full_ring_boundary_intertwines_of_cyclicTranslate_groundSpaceMap_eq [Finite α]
     {A : MPTensor α (Fin D)} {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀)
-    (_hL₀ : 0 < L₀) (X Y : Matrix (Fin D) (Fin D) ℂ)
+    (X Y : Matrix (Fin D) (Fin D) ℂ)
     (hEq : cyclicTranslateState (⟨L₀, by omega⟩ : Fin (L₀ + 1))
         (groundSpaceMap A (L₀ + 1) X) = groundSpaceMap A (L₀ + 1) Y) :
     ∀ a : α, X * A a = A a * Y := by
@@ -217,11 +216,11 @@ theorem full_ring_boundary_intertwines_of_chainGroundSpace [Finite α]
   let s : Fin (L₀ + 1) := ⟨L₀, by omega⟩
   have hTranslated : ∀ i : Fin (L₀ + 1),
       cyclicTranslateState i ψ ∈ chainGroundSpace A (L₀ + 1) (L₀ + 1) :=
-    fun i ↦ cyclicTranslateState_mem_chainGroundSpace A (by omega) (le_refl _) i hψ
+    fun i ↦ cyclicTranslateState_mem_chainGroundSpace A (le_refl _) i hψ
   have hTranslatedGS : ∀ i : Fin (L₀ + 1),
       cyclicTranslateState i ψ ∈ groundSpace A (L₀ + 1) := fun i ↦
     chainGroundSpace_le_groundSpace_of_isNBlkInjective
-      hInj hL₀ (by omega) (by omega) (le_refl _) (hTranslated i)
+      hInj hL₀ (by omega) (le_refl _) (hTranslated i)
   have hBoundary : ∀ i : Fin (L₀ + 1),
       ∃ Y : Matrix (Fin D) (Fin D) ℂ,
         cyclicTranslateState i ψ = groundSpaceMap A (L₀ + 1) Y := by
@@ -233,7 +232,7 @@ theorem full_ring_boundary_intertwines_of_chainGroundSpace [Finite α]
       Y i * A a = A a * Y (s + i) := by
     intro i a
     apply full_ring_boundary_intertwines_of_cyclicTranslate_groundSpaceMap_eq
-      hInj hL₀
+      hInj
     rw [← hY i, ← hY (s + i), cyclicTranslateState_add]
   have hPath : ∀ (w : List α) (i : Fin (L₀ + 1)),
       Y i * Kraus.evalWord A w =
@@ -418,7 +417,6 @@ theorem chainGroundSpace_eq_mpvSubmodule [Finite α] {A : MPTensor α (Fin D)} [
     (hA : Kraus.IsInjective A) {L N : ℕ} (hN : 2 ≤ N) (hL : 1 < L) (hLN : L ≤ N) :
     chainGroundSpace A L N = mpvSubmodule A N := by
   have : Fintype α := Fintype.ofFinite α
-  have hN0 : 0 < N := by omega
   have : Nonempty α := by
     by_contra h
     rw [not_nonempty_iff] at h
@@ -428,13 +426,13 @@ theorem chainGroundSpace_eq_mpvSubmodule [Finite α] {A : MPTensor α (Fin D)} [
   apply le_antisymm
   · -- ⊆ direction: chainGroundSpace ≤ mpvSubmodule
     intro ψ hψ
-    rw [chainGroundSpace, dite_eq_left ⟨hN0, hLN⟩] at hψ
+    rw [chainGroundSpace, ite_eq_left hLN] at hψ
     simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
     -- Step 1: ψ ∈ groundSpace A N (via non-wrapping windows)
     have hψGS : ψ ∈ groundSpace A N := by
       apply contiguous_mem_groundSpace hA hL hLN
       intro s hs τ
-      rw [← cyclicRestrictₗ_eq_contiguousRestrictₗ hN0 hLN
+      rw [← cyclicRestrictₗ_eq_contiguousRestrictₗ
         (show (⟨s, by omega⟩ : Fin N).val + L ≤ N from hs)]
       exact hψ ⟨s, by omega⟩ τ
     -- Step 2: ψ = groundSpaceMap A N X for some X
@@ -474,7 +472,7 @@ theorem chainGroundSpace_eq_mpvSubmodule [Finite α] {A : MPTensor α (Fin D)} [
     intro ψ hψ
     rw [mpvSubmodule, Submodule.mem_span_singleton] at hψ
     obtain ⟨c, rfl⟩ := hψ
-    exact Submodule.smul_mem _ c (mpv_mem_chainGroundSpace A L N hN0 hLN)
+    exact Submodule.smul_mem _ c (mpv_mem_chainGroundSpace A L N hLN)
 
 /-- Reduced cyclic constraints give the two cyclic-window compatibility families
 at the boundary for an open-chain boundary matrix.
@@ -500,28 +498,27 @@ theorem chainGroundSpace_wrapped_boundary_compatibilities_of_isNBlkInjective [Fi
           τ ⟨k.val + 1, by omega⟩)) = A j * Ymirror τ) := by
   have : Fintype α := Fintype.ofFinite α
   obtain ⟨M, rfl⟩ : ∃ M, N = M + 1 := ⟨N - 1, by omega⟩
-  have hN0 : 0 < M + 1 := by omega
   have hL₀N : L₀ + 1 ≤ M + 1 := by omega
   have hM : L₀ ≤ M := by omega
   have hψmap : groundSpaceMap A (M + 1) X ∈ chainGroundSpace A L (M + 1) := by
     simpa [hψX] using hψ
   have hψred : groundSpaceMap A (M + 1) X ∈ chainGroundSpace A (L₀ + 1) (M + 1) :=
-    chainGroundSpace_le_chainGroundSpace_of_le (A := A) hN0
-      (by omega : L₀ + 1 ≤ L) hLN hψmap
-  rw [chainGroundSpace, dite_eq_left ⟨hN0, hL₀N⟩] at hψred
+    chainGroundSpace_le_chainGroundSpace_of_le A (by omega : L₀ + 1 ≤ L)
+      hLN hψmap
+  rw [chainGroundSpace, ite_eq_left hL₀N] at hψred
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψred
   have hGSAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
       ∃ Y : Matrix (Fin D) (Fin D) ℂ,
         ∀ σ_w : Fin (L₀ + 1) → α,
           Matrix.trace (Kraus.evalWord A (List.ofFn
-            (cyclicCfg hN0 (L₀ + 1) i σ_w τ)) * X) =
+            (replaceWindow (L₀ + 1) i τ σ_w)) * X) =
           Matrix.trace (Kraus.evalWord A (List.ofFn σ_w) * Y) := by
     intro i τ
     have hmem := hψred i τ
     rw [groundSpace, LinearMap.mem_range] at hmem
     obtain ⟨Y, hY⟩ := hmem
     refine ⟨Y, fun σ_w => ?_⟩
-    have : cyclicRestrictₗ hN0 (L₀ + 1) i τ
+    have : cyclicRestrictₗ (L₀ + 1) i τ
         (groundSpaceMap A (M + 1) X) σ_w = groundSpaceMap A (L₀ + 1) Y σ_w := by
       rw [← hY]
     simp only [cyclicRestrictₗ_apply, groundSpaceMap_apply] at this
@@ -572,7 +569,7 @@ theorem chainGroundSpace_le_mpvSubmodule_of_isNBlkInjective_of_wrapped_witness_c
   have : Fintype α := Fintype.ofFinite α
   intro ψ hψ
   have hψGS : ψ ∈ groundSpace A N :=
-    chainGroundSpace_le_groundSpace_of_isNBlkInjective hInj hL₀ (by omega : 0 < N) hL hLN hψ
+    chainGroundSpace_le_groundSpace_of_isNBlkInjective hInj hL₀ hL hLN hψ
   rw [groundSpace, LinearMap.mem_range] at hψGS
   obtain ⟨X, hX⟩ := hψGS
   have : Nonempty α := nonempty_of_isNBlkInjective hInj hL₀

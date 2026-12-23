@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.ManyBody.Entropy.RegionEntropy
-import TNLean.PEPS.Approximation.Guides.AngularSeparationBridges
+import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
 import TNLean.PEPS.Tensor.SquareLattice.Basic
 import QICLean.ManyBody.Hamiltonian.GroundSpace
 import TNLean.PEPS.Approximation.Cells.AngularAnnularCells
@@ -94,7 +94,7 @@ The constants `D` and `L₀` are chosen before the marked points, the sets and t
 as in the source. The separation is stated pointwise (`AngularSeparation`), which handles an
 empty `E` with the source's convention that distances to the empty set are infinite;
 `cappedMarkDistance` implements `min(n, d_V)` with `d_∅ = +∞`. The diameter bound is stated
-pairwise. Its proof is given in `TNLean.PEPS.Approximation.AngularInformationFromGap`.
+pairwise. Its proof is given in `TNLean.PEPS.Approximation.Information.AngularInformationFromGap`.
 
 Source: polynomial-PEPS Proposition 3.4 `prop:angular`, `02-information.tex`, lines 635–658,
 with the conventions of lines 4–13, under `eq:model` and `eq:global-gap`

@@ -73,7 +73,7 @@ theorem virtualSandwich_hat_eq_reducedProjection
 representative equals that of the reduced representative.
 
 Source: `Papers/1703.09188/paper_v2.tex:786-804`. -/
-theorem rightRank_hat_eq_reducedProjection [Fintype α]
+theorem rightRank_hat_eq_reducedProjection [Finite α]
     (W : MPTensor (α × α) (Fin D)) (L R P Q X Z Y : Matrix (Fin D) (Fin D) ℂ)
     (hP : IsOrthogonalProjection P)
     (hXL : X * L = P) (hRZ : R * Z = Q)
@@ -93,7 +93,7 @@ theorem rightRank_hat_eq_reducedProjection [Fintype α]
 representative equals that of the reduced representative.
 
 Source: `Papers/1703.09188/paper_v2.tex:786-804`. -/
-theorem leftRank_hat_eq_reducedProjection [Fintype α]
+theorem leftRank_hat_eq_reducedProjection [Finite α]
     (W : MPTensor (α × α) (Fin D)) (L R P Q X Z Y : Matrix (Fin D) (Fin D) ℂ)
     (hP : IsOrthogonalProjection P)
     (hXL : X * L = P) (hRZ : R * Z = Q)

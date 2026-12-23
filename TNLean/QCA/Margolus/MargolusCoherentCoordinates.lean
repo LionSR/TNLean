@@ -95,7 +95,7 @@ noncomputable def coherentMargolusOutputRule :
     Matrix (Fin (supportAlgebraMatrixSize hω 1) × Fin (supportAlgebraMatrixSize hω 0))
       (Fin (supportAlgebraMatrixSize hω 1) × Fin (supportAlgebraMatrixSize hω 0)) ℂ ≃⋆ₐ[ℂ]
         Matrix (Config α (rightPair 0)) (Config α (rightPair 0)) ℂ :=
-  (Matrix.matrixReindexStarAlgEquiv finProdFinEquiv).trans <|
+  (Matrix.reindexStarAlgEquiv ℂ ℂ finProdFinEquiv).trans <|
     (physicalPairSupportJoinMatrixEquiv hω 0
       (oddSupportMatrixEquiv hω 0) (coherentEvenOneMatrixEquiv hω hcov)).symm.trans <|
         (outputPairEquiv hω 0).symm.trans CStarMatrix.ofMatrixStarAlgEquiv.symm

@@ -17,6 +17,7 @@ import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
 import TNLean.MPS.Operator.Simple.SectorEtaPositivity
 import TNLean.MPS.Operator.Periodic.BondSimilarity
 import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # The two shift products are strictly equivalent
@@ -124,13 +125,6 @@ theorem continuous_bondConj (U : MPOTensor d D) :
 
 /-! ### The swap path in the coordinates of the shift products -/
 
-private theorem reindex_mem_unitaryGroup {m n : Type*} [Fintype m] [DecidableEq m]
-    [Fintype n] [DecidableEq n] (e : m ≃ n) {A : Matrix m m ℂ}
-    (hA : A ∈ Matrix.unitaryGroup m ℂ) : reindex e e A ∈ Matrix.unitaryGroup n ℂ := by
-  rw [mem_unitaryGroup_iff] at hA ⊢
-  rw [star_eq_conjTranspose, conjTranspose_reindex, reindex_apply, reindex_apply,
-    submatrix_mul_equiv, ← star_eq_conjTranspose, hA, submatrix_one_equiv]
-
 /-- The swap path `S(x)` on `ℂ^d ⊗ ℂ^d`, in the coordinates `Fin (d * d)`. -/
 noncomputable def swapPathFin (d : ℕ) (x : ℝ) : Matrix (Fin (d * d)) (Fin (d * d)) ℂ :=
   reindex finProdFinEquiv finProdFinEquiv (Matrix.swapPath d x)
@@ -138,7 +132,7 @@ noncomputable def swapPathFin (d : ℕ) (x : ℝ) : Matrix (Fin (d * d)) (Fin (d
 /-- Every point of the swap path is unitary. -/
 theorem swapPathFin_mem_unitaryGroup (d : ℕ) (x : ℝ) :
     swapPathFin d x ∈ Matrix.unitaryGroup (Fin (d * d)) ℂ :=
-  reindex_mem_unitaryGroup _ (Matrix.swapPath_mem_unitaryGroup d x)
+  Matrix.reindex_mem_unitaryGroup _ _ (Matrix.swapPath_mem_unitaryGroup d x)
 
 /-- The swap path is continuous. -/
 theorem continuous_swapPathFin (d : ℕ) : Continuous (swapPathFin d) :=

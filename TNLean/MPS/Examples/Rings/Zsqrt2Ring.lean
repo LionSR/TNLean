@@ -25,8 +25,8 @@ products and matrix units, its bond-space product and action, and the normality 
 `P6Compression.isNormal_of_single_eq_smul` transported to this ring. The compatibilities are the
 instances at this embedding of the general statements of
 `QICLean.Algebra.Matrix.ComplexOfRing` and of
-`Examples/RingEmbedding.lean`. The two-object Ising example
-(`Examples/IsingWeightedTwist.lean`) is built on it.
+`TNLean/MPS/FundamentalTheorem/Compression/RingEmbedding.lean`. The two-object Ising example
+(`TNLean/MPS/Examples/Ising/IsingWeightedTwist.lean`) is built on it.
 
 ## Main definitions
 

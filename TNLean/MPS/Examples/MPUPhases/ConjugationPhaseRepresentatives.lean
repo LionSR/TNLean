@@ -226,7 +226,7 @@ theorem map_star_regroupedR (hℓ : Even ℓ) (hr : Even r) :
     rw [regroupedR]
     change reindex _ _ (((1 : Matrix (Fin (ℓ / 2) × Fin (r / 2)) _ ℂ) ⊗ₖ
       symplecticOrthogonalR).map (starRingEnd ℂ)) = _
-    rw [map_star_kronecker, Matrix.map_one (starRingEnd ℂ) (map_zero _) (map_one _)]
+    rw [Matrix.map_star_kronecker, Matrix.map_one (starRingEnd ℂ) (map_zero _) (map_one _)]
   obtain ⟨h₁, h₂⟩ := map_star_symplecticOrthogonalR
   refine ⟨?_, ?_⟩
   · rw [hmap, h₁, ← reindex_symm_one_kronecker_YY hℓ hr, regroupedR, ← one_mul (1 : Matrix _ _ ℂ),
@@ -242,17 +242,6 @@ theorem det_regroupedR (hℓ : Even ℓ) (hr : Even r) :
   rw [regroupedR, det_reindex_self, det_kronecker, det_one, one_pow, one_mul,
     det_symplecticOrthogonalR]
   simp
-
-private theorem conjTranspose_kronecker_sourceSkewForm (hℓ : Even ℓ) (hr : Even r) :
-    (sourceSkewForm hr)ᴴ ⊗ₖ (sourceSkewForm hℓ)ᴴ = sourceSkewForm hr ⊗ₖ sourceSkewForm hℓ := by
-  have h : ∀ {n : ℕ} (hn : Even n), (sourceSkewForm hn)ᴴ = -sourceSkewForm hn := fun hn ↦ by
-    rw [conjTranspose, transpose_sourceSkewForm]
-    ext i j
-    have := congrFun (congrFun (map_star_sourceSkewForm hn) i) j
-    simpa using this
-  rw [h hr, h hℓ]
-  ext i j
-  simp [kroneckerMap_apply]
 
 /-! ### The example gates -/
 
@@ -322,7 +311,7 @@ theorem conjugation_caseII_gates (hℓ : Even ℓ) (hr : Even r) (s₁ s₂ : Bo
       (gateV e (signGate s₂) * regroupedR hr hℓ) *
         ((sourceSkewForm hr)ᴴ ⊗ₖ (sourceSkewForm hℓ)ᴴ) := by
     rw [Matrix.map_mul, (map_star_regroupedR hr hℓ).2, hv, Matrix.mul_assoc,
-      conjTranspose_kronecker_sourceSkewForm hℓ hr]
+      conjTranspose_sourceSkewForm_kronecker hℓ hr]
   refine ⟨?_, ⟨sourceSkewForm hℓ, sourceSkewForm hr, sourceSkewForm_mem_unitaryGroup hℓ,
     sourceSkewForm_mem_unitaryGroup hr, transpose_sourceSkewForm hℓ, transpose_sourceSkewForm hr,
     hcu, hcv⟩, ?_, ?_⟩

@@ -47,7 +47,7 @@ and rewrites the frame by one small-patch rewrite over the treated square (lines
 removal of the treatment is the reverse rewrite. Every
 true vertex of the reading of a treated guide is within `t` of `Q₀` or at distance at least
 `n - t` from it (`dist_le_or_le_dist_of_isTrueVertex_homogenize`), so the hole centers split as
-in the local rewrite of `TNLean.PEPS.Approximation.LocalGuideRewrite`, with `ρ₀ = ρ₁ = t` and
+in the local rewrite (`exists_local_planeConditions`), with `ρ₀ = ρ₁ = t` and
 `ρ₂ = n - t` (`exists_pointTreatment_planeConditions`).
 
 ### Main results

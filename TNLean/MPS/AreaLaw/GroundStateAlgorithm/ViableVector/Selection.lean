@@ -185,7 +185,7 @@ theorem _root_.ManyBody.ChainInteraction.card_sizeTrimmingSelection_le {L q k : 
 in the chain length, with coefficient and degree independent of that length. LVV13,
 `algo53.tex`, Claim `c:2`, lines 520–527. -/
 theorem _root_.ManyBody.ChainInteraction.card_sizeTrimmingSelectionWith_le_polynomial {L q k : ℕ}
-    (h : ChainInteraction L q 1) (hL : 0 < L) (hq : 2 ≤ q) {Δ : ℝ} (hΔ : 0 < Δ)
+    (h : ChainInteraction L q 1) (hL : 0 < L) (hq : 2 ≤ q) {Δ : ℝ}
     (S : Finset (LeftBlockVector L q k))
     {net : (m : ℕ) → Finset (Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ)}
     (sol : (m : ℕ) → Matrix (CutSite L q k × Fin m) (CutSite L q k × Fin m) ℂ →
@@ -202,7 +202,7 @@ theorem _root_.ManyBody.ChainInteraction.card_sizeTrimmingSelectionWith_le_polyn
     (h.sizeTrimmingSelectionWith hq Δ S net sol).card ≤ C * L ^ p := by
   intro c D p A C
   have hnet' := boundaryNet_card_bound_le_polynomial (q := q) (D := D) (c := c)
-    (by omega : 1 ≤ L) (sq_pos_of_pos (div_pos hΔ (by norm_num)))
+    (by omega : 1 ≤ L)
   simpa only [C, Nat.mul_assoc] using
     (h.card_sizeTrimmingSelectionWith_le hq Δ S sol hnet).trans
       (Nat.mul_le_mul_left ((D + 1) * D) hnet')
@@ -223,7 +223,7 @@ theorem _root_.ManyBody.ChainInteraction.card_sizeTrimmingSelection_le_polynomia
   have hc : 0 < c := sq_pos_of_pos (div_pos hΔ (by norm_num))
   have hη : 0 < c / (2 * L) :=
     div_pos hc (mul_pos (by norm_num) (by exact_mod_cast hL))
-  exact h.card_sizeTrimmingSelectionWith_le_polynomial hL hq hΔ S _ fun m hm ↦
+  exact h.card_sizeTrimmingSelectionWith_le_polynomial hL hq S _ fun m hm ↦
     card_boundary_traceNormNet_le (by omega) hη hm
 
 /-- **Size trimming with any admissible nets and solver is chosen before the ground state.**

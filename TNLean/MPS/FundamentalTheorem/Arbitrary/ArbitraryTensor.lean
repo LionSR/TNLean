@@ -137,7 +137,7 @@ private theorem exists_equiv_isGaugeRelated_of_sum_trace_eq {α β : Type*} [Fin
   let τ : α ≃ β := (Equiv.sigmaFiberEquiv f).symm.trans
     ((Equiv.sigmaCongrRight E).trans (Equiv.sigmaFiberEquiv g))
   refine ⟨τ, fun a => ?_⟩
-  have hq : g (τ a) = f a := (E (f a) ⟨a, rfl⟩).2
+  have hq : g (τ a) = f a := (E (f a) ⟨a, rfl⟩).property
   exact Quotient.exact (s := r) hq.symm
 
 /-! ### The theorem and the uniqueness of the family -/
@@ -192,10 +192,11 @@ theorem z_sub_z_eq_and_exists_equiv_isGaugeRelated_of_sameMPV₂Pos
     (hirr' : ∀ t ∈ S', Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t ∈ S', ∃ i, C' t i ≠ 0)
     (h : SameMPV₂Pos B B') :
     (P.z : ℤ) - Q.z = (DB : ℤ) - DB' ∧
-      ∃ τ : {s // s ∈ S} ≃ {t // t ∈ S'}, ∀ s, IsGaugeRelated (C s.1) (C' (τ s).1) := by
-  obtain ⟨τ, hτ⟩ := exists_equiv_isGaugeRelated_of_sum_trace_eq (fun s : {s // s ∈ S} => C s.1)
-    (fun t : {t // t ∈ S'} => C' t.1) (fun s => hirr s.1 s.2) (fun s => hlet s.1 s.2)
-    (fun t => hirr' t.1 t.2) (fun t => hlet' t.1 t.2) (fun w hw => by
+      ∃ τ : {s // s ∈ S} ≃ {t // t ∈ S'}, ∀ s, IsGaugeRelated (C s.val) (C' (τ s).val) := by
+  obtain ⟨τ, hτ⟩ := exists_equiv_isGaugeRelated_of_sum_trace_eq (fun s : {s // s ∈ S} => C s.val)
+    (fun t : {t // t ∈ S'} => C' t.val) (fun s => hirr s.val s.property)
+      (fun s => hlet s.val s.property)
+    (fun t => hirr' t.val t.property) (fun t => hlet' t.val t.property) (fun w hw => by
       rw [Finset.sum_coe_sort S (fun s => Matrix.trace (Kraus.evalWord (C s) w)),
         Finset.sum_coe_sort S' (fun t => Matrix.trace (Kraus.evalWord (C' t) w)),
         ← P.trace_evalWord_eq_sum w hw, ← Q.trace_evalWord_eq_sum w hw, h.trace_evalWord w hw])
@@ -345,7 +346,7 @@ private theorem traceWord_eq_sum_nonzeroStep [FiniteDimensional ℂ M]
     (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) M)) [Fintype (NonzeroStep s)]
     (h0 : s.head = ⊥) (h1 : s.last = ⊤) {w : List (Fin d)} (hw : w ≠ []) :
     traceWord M w =
-      ∑ k : NonzeroStep s, traceWord (Submodule.subquot (s k.1.castSucc) (s k.1.succ)) w := by
+      ∑ k : NonzeroStep s, traceWord (Submodule.subquot (s k.val.castSucc) (s k.val.succ)) w := by
   classical
   have hsum : traceWord M w =
       ∑ k : Fin s.length, traceWord (Submodule.subquot (s k.castSucc) (s k.succ)) w := by
@@ -378,24 +379,24 @@ private theorem exists_equiv_nonzeroStep_of_traceWord_eq [FiniteDimensional ℂ 
     (h0' : s'.head = ⊥) (h1' : s'.last = ⊤)
     (htr : ∀ w : List (Fin d), w ≠ [] → traceWord M w = traceWord M' w) :
     ∃ e : NonzeroStep s ≃ NonzeroStep s', ∀ k,
-      Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra (Fin d)]
-        Submodule.subquot (s' (e k).1.castSucc) (s' (e k).1.succ)) := by
+      Nonempty (Submodule.subquot (s k.val.castSucc) (s k.val.succ) ≃ₗ[WordAlgebra (Fin d)]
+        Submodule.subquot (s' (e k).val.castSucc) (s' (e k).val.succ)) := by
   classical
   obtain ⟨τ, hτ⟩ := exists_equiv_isGaugeRelated_of_sum_trace_eq
-    (fun k : NonzeroStep s => stepTensorFinBasis s k.1)
-    (fun k : NonzeroStep s' => stepTensorFinBasis s' k.1)
+    (fun k : NonzeroStep s => stepTensorFinBasis s k.val)
+    (fun k : NonzeroStep s' => stepTensorFinBasis s' k.val)
     (fun k => isIrreducibleAction_stepTensor _ _ _)
-    (fun k => exists_stepTensor_apply_ne_zero _ _ _ k.2)
+    (fun k => exists_stepTensor_apply_ne_zero _ _ _ k.property)
     (fun k => isIrreducibleAction_stepTensor _ _ _)
-    (fun k => exists_stepTensor_apply_ne_zero _ _ _ k.2) (fun w hw => by
+    (fun k => exists_stepTensor_apply_ne_zero _ _ _ k.property) (fun w hw => by
       simp only [stepTensorFinBasis, trace_evalWord_stepTensor]
       rw [← traceWord_eq_sum_nonzeroStep s h0 h1 hw, ← traceWord_eq_sum_nonzeroStep s' h0' h1' hw,
         htr w hw])
   refine ⟨τ, fun k => ?_⟩
-  obtain ⟨a⟩ := nonempty_linearEquiv_wordModule_stepTensor s k.1
-    (Module.finBasis ℂ (Submodule.subquot (s k.1.castSucc) (s k.1.succ))).equivFun
-  obtain ⟨b⟩ := nonempty_linearEquiv_wordModule_stepTensor s' (τ k).1
-    (Module.finBasis ℂ (Submodule.subquot (s' (τ k).1.castSucc) (s' (τ k).1.succ))).equivFun
+  obtain ⟨a⟩ := nonempty_linearEquiv_wordModule_stepTensor s k.val
+    (Module.finBasis ℂ (Submodule.subquot (s k.val.castSucc) (s k.val.succ))).equivFun
+  obtain ⟨b⟩ := nonempty_linearEquiv_wordModule_stepTensor s' (τ k).val
+    (Module.finBasis ℂ (Submodule.subquot (s' (τ k).val.castSucc) (s' (τ k).val.succ))).equivFun
   obtain ⟨c⟩ := nonempty_linearEquiv_wordModule_of_isGaugeRelated (hτ k)
   exact ⟨(a.trans c).trans b.symm⟩
 
@@ -419,8 +420,8 @@ private theorem traceWord_eq_of_equiv_nonzeroStep [FiniteDimensional ℂ M]
     (s' : CompositionSeries (Submodule (WordAlgebra (Fin d)) M')) (h0 : s.head = ⊥)
         (h1 : s.last = ⊤)
     (h0' : s'.head = ⊥) (h1' : s'.last = ⊤) (e : NonzeroStep s ≃ NonzeroStep s')
-    (he : ∀ k, Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra (Fin d)]
-        Submodule.subquot (s' (e k).1.castSucc) (s' (e k).1.succ)))
+    (he : ∀ k, Nonempty (Submodule.subquot (s k.val.castSucc) (s k.val.succ) ≃ₗ[WordAlgebra (Fin d)]
+        Submodule.subquot (s' (e k).val.castSucc) (s' (e k).val.succ)))
     {w : List (Fin d)} (hw : w ≠ []) : traceWord M w = traceWord M' w := by
   classical
   rw [traceWord_eq_sum_nonzeroStep s h0 h1 hw, traceWord_eq_sum_nonzeroStep s' h0' h1' hw]
@@ -438,8 +439,8 @@ private theorem forall_exists_equiv_nonzeroStep_of_sameMPV₂Pos {B : MPSTensor 
             (s k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
           {k : Fin s'.length // ∃ (i : Fin d) (x : Submodule.subquot (s' k.castSucc)
             (s' k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0},
-        ∀ k, Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra (Fin d)]
-          Submodule.subquot (s' (e k).1.castSucc) (s' (e k).1.succ)) := by
+        ∀ k, Nonempty (Submodule.subquot (s k.val.castSucc) (s k.val.succ) ≃ₗ[WordAlgebra (Fin d)]
+          Submodule.subquot (s' (e k).val.castSucc) (s' (e k).val.succ)) := by
   intro s s' h0 h1 h0' h1'
   have htr : ∀ w : List (Fin d), w ≠ [] → traceWord B.WordModule w = traceWord B'.WordModule w :=
     fun w hw => by
@@ -457,8 +458,8 @@ private theorem sameMPV₂Pos_of_exists_equiv_nonzeroStep {B : MPSTensor d DB}
             (s k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
           {k : Fin s'.length // ∃ (i : Fin d) (x : Submodule.subquot (s' k.castSucc)
             (s' k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0},
-        ∀ k, Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra (Fin d)]
-          Submodule.subquot (s' (e k).1.castSucc) (s' (e k).1.succ))) :
+        ∀ k, Nonempty (Submodule.subquot (s k.val.castSucc) (s k.val.succ) ≃ₗ[WordAlgebra (Fin d)]
+          Submodule.subquot (s' (e k).val.castSucc) (s' (e k).val.succ))) :
     SameMPV₂Pos B B' := by
   obtain ⟨s, s', h0, h1, h0', h1', e, he⟩ := h
   refine sameMPV₂Pos_iff_forall_trace_evalWord_eq.2 fun w hw => ?_
@@ -480,8 +481,9 @@ theorem tfae_sameMPV₂Pos_compositionSeries {B : MPSTensor d DB} {B' : MPSTenso
                 (s k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
               {k : Fin s'.length // ∃ (i : Fin d) (x : Submodule.subquot (s' k.castSucc)
                 (s' k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0},
-            ∀ k, Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra (Fin d)]
-              Submodule.subquot (s' (e k).1.castSucc) (s' (e k).1.succ)),
+            ∀ k, Nonempty (Submodule.subquot (s k.val.castSucc) (s k.val.succ)
+              ≃ₗ[WordAlgebra (Fin d)]
+              Submodule.subquot (s' (e k).val.castSucc) (s' (e k).val.succ)),
         ∃ (s : CompositionSeries (Submodule (WordAlgebra (Fin d)) B.WordModule))
           (s' : CompositionSeries (Submodule (WordAlgebra (Fin d)) B'.WordModule)),
           s.head = ⊥ ∧ s.last = ⊤ ∧ s'.head = ⊥ ∧ s'.last = ⊤ ∧
@@ -489,8 +491,9 @@ theorem tfae_sameMPV₂Pos_compositionSeries {B : MPSTensor d DB} {B' : MPSTenso
                 (s k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
               {k : Fin s'.length // ∃ (i : Fin d) (x : Submodule.subquot (s' k.castSucc)
                 (s' k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0},
-            ∀ k, Nonempty (Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[WordAlgebra (Fin d)]
-              Submodule.subquot (s' (e k).1.castSucc) (s' (e k).1.succ))] := by
+            ∀ k, Nonempty (Submodule.subquot (s k.val.castSucc) (s k.val.succ)
+              ≃ₗ[WordAlgebra (Fin d)]
+              Submodule.subquot (s' (e k).val.castSucc) (s' (e k).val.succ))] := by
   tfae_have 1 → 2 := forall_exists_equiv_nonzeroStep_of_sameMPV₂Pos
   tfae_have 2 → 3 := fun h =>
     (exists_compositionSeries_wordModule B).elim fun s hs =>
@@ -512,11 +515,11 @@ theorem _root_.MPTensor.SameMPV₂Pos.exists_equiv_isGaugeRelated_stepTensor {B 
           (s k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0} ≃
         {k : Fin s'.length // ∃ (i : Fin d) (x : Submodule.subquot (s' k.castSucc)
           (s' k.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0},
-      ∀ k {n n' : ℕ} (ψ : Submodule.subquot (s k.1.castSucc) (s k.1.succ) ≃ₗ[ℂ] (Fin n → ℂ))
-        (ψ' : Submodule.subquot (s' (e k).1.castSucc) (s' (e k).1.succ) ≃ₗ[ℂ] (Fin n' → ℂ)),
-        IsGaugeRelated (stepTensor s k.1 ψ) (stepTensor s' (e k).1 ψ') := by
+      ∀ k {n n' : ℕ} (ψ : Submodule.subquot (s k.val.castSucc) (s k.val.succ) ≃ₗ[ℂ] (Fin n → ℂ))
+        (ψ' : Submodule.subquot (s' (e k).val.castSucc) (s' (e k).val.succ) ≃ₗ[ℂ] (Fin n' → ℂ)),
+        IsGaugeRelated (stepTensor s k.val ψ) (stepTensor s' (e k).val ψ') := by
   exact (forall_exists_equiv_nonzeroStep_of_sameMPV₂Pos h s s' hs₀ hs₁ hs'₀ hs'₁).elim fun e he =>
-    ⟨e, fun k n n' ψ ψ' => isGaugeRelated_stepTensor_of_linearEquiv s s' k.1 (e k).1 ψ ψ'
+    ⟨e, fun k n n' ψ ψ' => isGaugeRelated_stepTensor_of_linearEquiv s s' k.val (e k).val ψ ψ'
       (he k).some⟩
 
 /-- **Every invariant flag is the flag of a reduction**. For an invariant
@@ -801,7 +804,7 @@ private theorem MultiBlockCompression.exists_isUnit_and_tendsto_aux {ι : Type*}
     · rfl
     · simp [κ, ι₁, blockSpaceCastLE, ht]
   have hκ : Function.Injective κ := by
-    have hlt : ∀ b : BlockIndex S P.z, (P.ord b : ℕ) < S.card + P.z := fun b => (P.ord b).2
+    have hlt : ∀ b : BlockIndex S P.z, (P.ord b : ℕ) < S.card + P.z := fun b => (P.ord b).isLt
     rintro (s | ⟨t, ht⟩) (s' | ⟨t', ht'⟩) h
     · exact congrArg Sum.inl (Sum.inl_injective (P.ord.injective (Fin.ext h)))
     · simp only [κ, Sum.elim_inl, Sum.elim_inr] at h

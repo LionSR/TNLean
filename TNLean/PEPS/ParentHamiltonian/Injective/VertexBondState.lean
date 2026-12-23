@@ -49,7 +49,7 @@ theorem fullRegionVertexTensorMapEdgePairs_virtualBondProduct (A : Tensor Γ d) 
     fullRegionVertexTensorMapEdgePairs A (virtualBondProduct A.bondDim) =
       fullRegionPhysicalEquiv d (stateCoeff A) := by
   let μ : RegionBoundaryConfig A Finset.univ :=
-    fun e => False.elim (not_isRegionBoundaryEdge_univ e.1 e.2)
+    fun e => False.elim (not_isRegionBoundaryEdge_univ e.val e.property)
   change regionVertexTensorMap A Finset.univ
     ((fullRegionVertexVectorEquivEdgePair A).symm (virtualBondProduct A.bondDim)) = _
   rw [← fullRegionVertexVectorEquivEdgePair_virtualBondWeight A μ,

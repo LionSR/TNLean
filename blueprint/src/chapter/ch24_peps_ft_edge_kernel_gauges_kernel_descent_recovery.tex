@@ -67,14 +67,12 @@ produces the global gauge family that relates the two tensors.
     \label{thm:peps_edgeBlockedThreeSiteInjective}
     \lean{TNLean.PEPS.IsVertexInjective.edgeBlockedThreeSiteInjective}
     \leanok
-    \uses{def:IsVertexInjective,def:peps_edgeBlockedThreeSiteInjective,thm:peps_edgeMiddleTensorInjective_of_isVertexInjective,thm:peps_edgeBlockedThreeSiteInjective_of_middle,lem:peps_not_edgeMiddleTensorInjective_of_isEmpty}
+    \uses{def:IsVertexInjective,def:peps_edgeBlockedThreeSiteInjective,thm:peps_edgeMiddleTensorInjective_of_isVertexInjective,thm:peps_edgeBlockedThreeSiteInjective_of_middle}
     If $A$ is vertex-injective and $\forall f\in E,\ \dim A_f>0$, then for every
     edge $e=(u,v)$,
     $\inj(T_{A,u})\wedge\inj(T_{A,V\setminus\{u,v\}})\wedge\inj(T_{A,v})$
     (\cite[Section~3]{Molnar2018NormalPEPS}; without $\dim A_f>0$, an empty
-    complement configuration space can force $T_{A,V\setminus\{u,v\}}=0$ by
-    Lemmas~\ref{lem:peps_edgeMiddleTensorFamily_eq_zero_of_isEmpty}
-    and~\ref{lem:peps_not_edgeMiddleTensorInjective_of_isEmpty}).
+    complement configuration space can force $T_{A,V\setminus\{u,v\}}=0$).
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_edgeMiddleTensorInjective_of_isVertexInjective,thm:peps_edgeBlockedThreeSiteInjective_of_middle}
@@ -131,68 +129,6 @@ produces the global gauge family that relates the two tensors.
 \begin{proof}\leanok
     Apply Lemma~\ref{thm:peps_localIncidentMatrixOp_physicalRealization} at
     the two endpoint incidences of $e=(u,v)$.
-\end{proof}
-
-\begin{lemma}[Left-endpoint projected recovery]%
-    \label{thm:peps_edgeLeftLocalVirtualOpOfPhysicalOp_eq_iff_projected_realization_eq}
-    \lean{TNLean.PEPS.edgeLeftLocalVirtualOpOfPhysicalOp_eq_iff_projected_realization_eqAt}
-    \leanok
-    \uses{thm:peps_localVirtualOpOfPhysicalOp_eq_iff_projected_realization_eq,def:peps_localIncidentMatrixOp}
-    Let $e=(u,v)$ and assume $\inj(\Phi_u)$. Then for any physical operator $O_1$
-    at $u$,
-    $\Psi_uO_1\Phi_u=T_{u,e}(M^{\mathsf T})\iff P_uO_1P_u=\Phi_uT_{u,e}(M^{\mathsf T})\Psi_u$.
-\end{lemma}
-\begin{proof}\leanok
-    Specialize Lemma~\ref{thm:peps_localVirtualOpOfPhysicalOp_eq_iff_projected_realization_eq}
-    to $T_{u,e}(M^{\mathsf T})$ at the left endpoint $u$.
-\end{proof}
-
-\begin{lemma}[Right-endpoint projected recovery]%
-    \label{thm:peps_edgeRightLocalVirtualOpOfPhysicalOp_eq_iff_projected_realization_eq}
-    \lean{TNLean.PEPS.edgeRightLocalVirtualOpOfPhysicalOp_eq_iff_projected_realization_eqAt}
-    \leanok
-    \uses{thm:peps_localVirtualOpOfPhysicalOp_eq_iff_projected_realization_eq,def:peps_localIncidentMatrixOp}
-    Let $e=(u,v)$ and assume $\inj(\Phi_v)$. Then for any physical operator $O_2$
-    at $v$,
-    $\Psi_vO_2\Phi_v=T_{v,e}(M)\iff P_vO_2P_v=\Phi_vT_{v,e}(M)\Psi_v$.
-\end{lemma}
-\begin{proof}\leanok
-    Specialize Lemma~\ref{thm:peps_localVirtualOpOfPhysicalOp_eq_iff_projected_realization_eq}
-    to $T_{v,e}(M)$ at the right endpoint $v$.
-\end{proof}
-
-\begin{lemma}[Endpoint recovery of a common virtual insertion]%
-    \label{thm:peps_edgeEndpointLocalVirtualOpOfPhysicalOp_eq_of_projected_realization_eq}
-    \lean{TNLean.PEPS.edgeEndpointLocalVirtualOpOfPhysicalOp_eq_of_projected_realization_eq}
-    \leanok
-    \uses{thm:peps_edgeLeftLocalVirtualOpOfPhysicalOp_eq_iff_projected_realization_eq,thm:peps_edgeRightLocalVirtualOpOfPhysicalOp_eq_iff_projected_realization_eq}
-    Let $e=(u,v)$ with $\inj(\Phi_u)$ and $\inj(\Phi_v)$. If
-    $P_uO_1P_u=\Phi_uT_{u,e}(M^{\mathsf T})\Psi_u$ and
-    $P_vO_2P_v=\Phi_vT_{v,e}(M)\Psi_v$, then
-    $\Psi_uO_1\Phi_u=T_{u,e}(M^{\mathsf T})$ and
-    $\Psi_vO_2\Phi_v=T_{v,e}(M)$, where $T_{w,e}(N)$ acts by $N$ on the leg of
-    $e$ and by $\Id$ on all other legs incident to $w$.
-\end{lemma}
-\begin{proof}\leanok
-    Combine Lemmas~\ref{thm:peps_edgeLeftLocalVirtualOpOfPhysicalOp_eq_iff_projected_realization_eq}
-    and~\ref{thm:peps_edgeRightLocalVirtualOpOfPhysicalOp_eq_iff_projected_realization_eq}.
-\end{proof}
-
-\begin{lemma}[Endpoint physical-to-virtual recovery under image preservation]%
-    \label{thm:peps_edgePhysicalToVirtualInsertion_of_projected_realization_eq}
-    \lean{TNLean.PEPS.edgePhysicalToVirtualInsertion_of_projected_realization_eq}
-    \leanok
-    \uses{thm:peps_edgeEndpointLocalVirtualOpOfPhysicalOp_eq_of_projected_realization_eq,thm:peps_localVirtualOpOfPhysicalOp_realizes_of_projector}
-    Let $e=(u,v)$ with $\inj(\Phi_u)$ and $\inj(\Phi_v)$. If
-    $P_uO_1P_u=\Phi_uT_{u,e}(M^{\mathsf T})\Psi_u$,
-    $P_vO_2P_v=\Phi_vT_{v,e}(M)\Psi_v$, $O_1(\operatorname{im}\Phi_u)\subseteq\operatorname{im}\Phi_u$,
-    and $O_2(\operatorname{im}\Phi_v)\subseteq\operatorname{im}\Phi_v$, then
-    $O_1\Phi_u=\Phi_uT_{u,e}(M^{\mathsf T})$ and $O_2\Phi_v=\Phi_vT_{v,e}(M)$.
-\end{lemma}
-\begin{proof}\leanok
-    Combine Lemma~\ref{thm:peps_edgeEndpointLocalVirtualOpOfPhysicalOp_eq_of_projected_realization_eq}
-    with Lemma~\ref{thm:peps_localVirtualOpOfPhysicalOp_realizes_of_projector}
-    at $u$ and $v$.
 \end{proof}
 
 \begin{lemma}[Right-endpoint physical realization of the inserted coefficient]%

@@ -8,15 +8,13 @@ import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 import TNLean.MPS.Transfer.ReductionExistence
 
 /-!
-# Computing action L-symbols from local identities
+# Computing action L-symbols
 
-A local identity between the two action trees determines the selected L-symbol when the
+A dressed scalar between the two action trees determines the selected L-symbol when the
 target state is normal and has positive bond dimension. The required nonvanishing follows
-from the actual action reduction. Ring-valued local identities can be transported into
-the complex matrices before applying uniqueness. In addition, a possibly non-normal
-invariant lifting sharing all positive-length periodic vectors with a normal tensor
-transports its dressed tree scalars to the normal tensor's selected L-symbol up to a
-scalar two-coboundary.
+from the actual action reduction. In addition, a possibly non-normal invariant lifting sharing
+all positive-length periodic vectors with a normal tensor transports its dressed tree scalars
+to the normal tensor's selected L-symbol up to a scalar two-coboundary.
 -/
 
 namespace MPOTensor.GroupFamily.ActionData
@@ -106,33 +104,3 @@ theorem exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos
       _ = z g * z h * (z (g * h))⁻¹ * (lam (g, h) : ℂ) * z (g * h) := by field_simp)
 
 end MPOTensor.GroupFamily.ActionData
-
-namespace MPTensor
-
-variable {R : Type*} [CommRing R]
-
-/-- Equality of the dressed boundaries on each letter gives equality on every nonempty
-word, by multiplication with its remaining letters. -/
-theorem IsDressedProportional.of_forall_mul {α β₁ β₂ : Type*} [Fintype β₂] [DecidableEq β₂]
-    {B : MPTensor α β₂} {L R' : Matrix β₁ β₂ ℂ} {z : ℂ}
-    (h1 : ∀ i, L * B i = z • (R' * B i)) : IsDressedProportional B L R' z := by
-  refine ⟨1, ?_⟩
-  intro w hw
-  cases w with
-  | nil => simp at hw
-  | cons i w =>
-    simp only [Kraus.evalWord_cons, ← Matrix.mul_assoc, h1, Matrix.smul_mul]
-
-/-- A one-letter matrix identity over a coefficient ring determines dressed
-proportionality after mapping into the complex numbers. -/
-theorem isDressedProportional_complexOfRing_of_forall_mul (f : R →+* ℂ)
-    {α β₁ β₂ : Type*} [Fintype β₂] [DecidableEq β₂]
-    (B : α → Matrix β₂ β₂ R) (L R' : Matrix β₁ β₂ R) (z : R)
-    (h1 : ∀ i, L * B i = z • (R' * B i)) :
-    IsDressedProportional (fun i ↦ Matrix.complexOfRing f (B i))
-      (Matrix.complexOfRing f L) (Matrix.complexOfRing f R') (f z) := by
-  apply IsDressedProportional.of_forall_mul
-  intro i
-  rw [← Matrix.complexOfRing_mul, ← Matrix.complexOfRing_mul, h1, Matrix.complexOfRing_smul]
-
-end MPTensor

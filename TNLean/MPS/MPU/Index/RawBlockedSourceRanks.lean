@@ -96,14 +96,6 @@ def concat₃ (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
     concat₃ AL B AR ((iL, iM, iR), (jL, jM, jR)) =
       AL (iL, jL) * B (iM, jM) * AR (iR, jR) := rfl
 
-private lemma sourceCutSVD_factor_apply
-    {ι κ : Type*} [Fintype ι] [Fintype κ] {M : Matrix ι κ ℂ} {r : ℕ}
-    (S : SourceCutSVD M r) (row : ι) (col : κ) :
-    ∑ q, Matrix.conjTranspose S.V row q * (S.diagonal * S.U) q col = M row col := by
-  have hfactor : M = Matrix.conjTranspose S.V * (S.diagonal * S.U) := by
-    simpa only [Matrix.mul_assoc] using S.factorization
-  simpa only [Matrix.mul_apply] using (congrArg (fun A => A row col) hfactor).symm
-
 /-- The left factor for the first source cut of a three-factor concatenation. -/
 private noncomputable def concat₃RightLeft [Fintype αM] [DecidableEq αL] [DecidableEq αM]
     (B : MPTensor (αM × αM) (Fin E))
@@ -169,7 +161,7 @@ private theorem sourceCutM₁_concat₃_factorization
               refine Finset.sum_congr rfl fun δ _ => ?_
               rw [Finset.sum_mul]
               refine Finset.sum_congr rfl fun γ _ => ?_
-              rw [sourceCutSVD_factor_apply S (iM, δ) (γ, jM), sourceCutM₁_apply]
+              rw [sourceCutSVD_factorization_apply S (iM, δ) (γ, jM), sourceCutM₁_apply]
         _ = (AL (iL, jL) * B (iM, jM) * AR (iR, jR)) a b := by
               simp only [Matrix.mul_apply]
     · intro jR' hjR'
@@ -181,12 +173,13 @@ private theorem sourceCutM₁_concat₃_factorization
 boundary tensors `AL` and `AR` and an arbitrary middle tensor `B`, the right
 source-cut rank of `concat₃ AL B AR` is at most `|αL| * |αR| * r[B]`.
 No unitarity, simplicity, or canonical-form hypothesis is assumed. -/
-theorem rightRank_concat₃_le [Fintype αL] [Fintype αM] [Fintype αR]
+theorem rightRank_concat₃_le [Fintype αL] [Finite αM] [Fintype αR]
     (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
     (B : MPTensor (αM × αM) (Fin E))
     (AR : αR × αR → Matrix (Fin E) (Fin D) ℂ) :
     r[concat₃ AL B AR] ≤ Fintype.card αL * Fintype.card αR * r[B] := by
   classical
+  cases nonempty_fintype αM
   rw [rightRank, sourceCutM₁_concat₃_factorization]
   exact (Matrix.rank_mul_le_left _ _).trans
     ((Matrix.rank_le_card_width (concat₃RightLeft B AR)).trans_eq (by simp))
@@ -195,7 +188,7 @@ theorem rightRank_concat₃_le [Fintype αL] [Fintype αM] [Fintype αR]
 boundary tensors `AL` and `AR` and an arbitrary middle tensor `B`, the left
 source-cut rank of `concat₃ AL B AR` is at most `|αL| * |αR| * ℓ[B]`.
 No unitarity, simplicity, or canonical-form hypothesis is assumed. -/
-theorem leftRank_concat₃_le [Fintype αL] [Fintype αM] [Fintype αR]
+theorem leftRank_concat₃_le [Fintype αL] [Finite αM] [Fintype αR]
     (AL : αL × αL → Matrix (Fin D) (Fin E) ℂ)
     (B : MPTensor (αM × αM) (Fin E))
     (AR : αR × αR → Matrix (Fin E) (Fin D) ℂ) :

@@ -47,27 +47,27 @@ lemma exists_ahat_basis_full {m : ℕ}
     mem_map.mp (htop.symm ▸ Submodule.mem_top)
   constructor
   · have hEach (j : Fin m) : ∃ M ∈ S, c2aLM m M = Pi.single j 1 ∧ c2fLM m M = 0 := by
-      obtain ⟨M, hM, hEq⟩ := hSurj (Pi.single ⟨j.1, by omega⟩ 1)
+      obtain ⟨M, hM, hEq⟩ := hSurj (Pi.single ⟨j.val, by omega⟩ 1)
       refine ⟨M, hM, funext fun i => ?_, ?_⟩
-      · have hi := congrFun hEq ⟨i.1, by omega⟩
+      · have hi := congrFun hEq ⟨i.val, by omega⟩
         rw [c2ahatLM_apply_cast] at hi
         by_cases hij : i = j
         · subst hij; simpa using hi
-        · have hne : (⟨i.1, by omega⟩ : Fin (m + 1)) ≠ ⟨j.1, by omega⟩ :=
+        · have hne : (⟨i.val, by omega⟩ : Fin (m + 1)) ≠ ⟨j.val, by omega⟩ :=
             fun h => hij (Fin.ext (by simpa using congrArg Fin.val h))
           simpa [hij, hne] using hi
       · have hl := congrFun hEq ⟨m, by omega⟩
         rw [c2ahatLM_apply_last] at hl
-        have hne : (⟨m, by omega⟩ : Fin (m + 1)) ≠ ⟨j.1, by omega⟩ := by
+        have hne : (⟨m, by omega⟩ : Fin (m + 1)) ≠ ⟨j.val, by omega⟩ := by
           intro h; have := congrArg Fin.val h; dsimp at this; omega
         simpa [hne] using hl
     choose A hAS hAa hAf using hEach
     exact ⟨A, hAS, hAa, hAf⟩
   · obtain ⟨Af, hAfS, hEq⟩ := hSurj (Pi.single ⟨m, by omega⟩ 1)
     refine ⟨Af, hAfS, funext fun i => ?_, ?_⟩
-    · have hi := congrFun hEq ⟨i.1, by omega⟩
+    · have hi := congrFun hEq ⟨i.val, by omega⟩
       rw [c2ahatLM_apply_cast] at hi
-      have hne : (⟨i.1, by omega⟩ : Fin (m + 1)) ≠ ⟨m, by omega⟩ := by
+      have hne : (⟨i.val, by omega⟩ : Fin (m + 1)) ≠ ⟨m, by omega⟩ := by
         intro h; have := congrArg Fin.val h; dsimp at this; omega
       simpa [hne] using hi
     · have hl := congrFun hEq ⟨m, by omega⟩
@@ -113,6 +113,21 @@ def c2ctLM {m : ℕ} (r : Fin m → ℂ) : Matrix (Fin (m + 2)) (Fin (m + 2)) �
 @[simp] lemma c2ctLM_apply {m : ℕ} (r : Fin m → ℂ) (M : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ) :
     c2ctLM r M = c2cLM m M - r ⬝ᵥ c2aLM m M := rfl
 
+/-- The last row of `L * (M * N)` when `f(M) = 0`: it vanishes away from the last column if also
+`g(M) f(N) = 0`, and its last entry is `g(M) g(N)`. -/
+private lemma c2LeftRowOp_mul_prod_idxE {m : ℕ}
+    {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)} (hStd : CodimTwoStd S) (r : Fin m → ℂ)
+    {M N : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ} (hM : M ∈ S) (hN : N ∈ S)
+    (hf : c2fLM m M = 0) :
+    (∀ j ≠ idxE m, c2gLM m M * c2fLM m N = 0 → (c2LeftRowOp r 0 * (M * N)) (idxE m) j = 0) ∧
+      (c2LeftRowOp r 0 * (M * N)) (idxE m) (idxE m) = c2gLM m M * c2gLM m N := by
+  have h := c2LeftRowOp_mul_prod hStd r 0 hM hN
+  refine ⟨fun j hj hg => ?_, by rw [h.2.2.2.2.2.2.2.2, hf, zero_mul, zero_add]⟩
+  rcases (by omega : (j : ℕ) < m ∨ (j : ℕ) = m ∨ (j : ℕ) = m + 1) with h1 | h2 | h3
+  · rw [show j = castM ⟨j.val, h1⟩ from Fin.ext rfl, h.2.2.2.2.2.2.1, hf, zero_mul]
+  · rw [show j = idxW m from Fin.ext h2, h.2.2.2.2.2.2.2.1, hf, hg, zero_mul, zero_add]
+  · exact absurd (Fin.ext h3) hj
+
 /-- Subcase 1a-i: `S^2` invertibility when `dim â(S) = m + 1` and `dim range(f, g) = 2` (`m ≥ 3`).
 Source context: arXiv:1708.00029, Theorem 4.1;
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
@@ -141,19 +156,6 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_fg_two {m : ℕ} (hm : 3 ≤ m)
         c2LeftRowOp_mul_apply, show castM i ≠ idxW m by simp [Fin.ext_iff]; omega, ↓reduceIte,
         Matrix.one_apply]
       exact (c2ProdSum_entries hStd hAS hAa hAf hVS hVv).1 i j
-  have hLZ0_21 :
-      ((c2LeftRowOp r 0 * Z₀).submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₁ = 0 :=
-    Matrix.ext fun i j => by
-      fin_cases i
-      · simp only [Matrix.toBlocks₂₁, Matrix.submatrix_apply, Matrix.of_apply, hInl',
-          Fin.zero_eta, hW', Z₀, Matrix.mul_sum, Matrix.sum_apply, Matrix.zero_apply]
-        refine Finset.sum_eq_zero fun l _ => ?_
-        rw [(c2LeftRowOp_mul_prod hStd r 0 (hAS l) (hVS l)).2.2.2.1]
-        have := hctA l; rw [c2ctLM_apply] at this; rw [this]; simp
-      · simp only [Matrix.toBlocks₂₁, Matrix.submatrix_apply, Matrix.of_apply, hInl',
-          Fin.mk_one, hE', Z₀, Matrix.mul_sum, Matrix.sum_apply, Matrix.zero_apply]
-        refine Finset.sum_eq_zero fun l _ => ?_
-        rw [(c2LeftRowOp_mul_prod hStd r 0 (hAS l) (hVS l)).2.2.2.2.2.2.1, hAf l, zero_mul]
   have hLBot0 (M N : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ) (hM : M ∈ S) (hN : N ∈ S)
       (hMf : c2fLM m M = 0) (hMct : c2ctLM r M = 0) :
       ((c2LeftRowOp r 0 * (M * N)).submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₁ = 0 :=
@@ -166,6 +168,13 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_fg_two {m : ℕ} (hm : 3 ≤ m)
       · simp only [Matrix.toBlocks₂₁, Matrix.submatrix_apply, Matrix.of_apply, hInl',
           Fin.mk_one, hE', Matrix.zero_apply]
         rw [(c2LeftRowOp_mul_prod hStd r 0 hM hN).2.2.2.2.2.2.1, hMf, zero_mul]
+  have hLZ0_21 :
+      ((c2LeftRowOp r 0 * Z₀).submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₁ = 0 := by
+    ext i j
+    have hl (l : Fin m) :=
+      congrFun (congrFun (hLBot0 (A l) (V l) (hAS l) (hVS l) (hAf l) (hctA l)) i) j
+    simpa [Z₀, Matrix.toBlocks₂₁, Matrix.mul_sum, Matrix.sum_apply] using
+      Finset.sum_eq_zero fun l _ => hl l
   by_cases hMgEx : ∃ Mg ∈ S, c2fLM m Mg = 0 ∧ c2ctLM r Mg = 0 ∧ c2gLM m Mg ≠ 0
   · obtain ⟨Mg, hMgS, hMgf, hMgct, hMgg⟩ := hMgEx
     let W₁ := ((c2LeftRowOp r 0 * (Mv * A k)).submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₂
@@ -226,50 +235,10 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_fg_two {m : ℕ} (hm : 3 ≤ m)
       dsimp only [X₁]
       rw [(c2LeftRowOp_mul_prod hStd r 0 hMvS (hAS k)).2.2.2.2.1, hAa k, hAf k]
       rw [c2ctLM_apply] at hMvct; rw [hMvct]; simp [dotProduct, Pi.single_apply]
-    have hDegLe1 (a b : ℂ) : (Polynomial.C a * Polynomial.X + Polynomial.C b).natDegree ≤ 1 :=
-      (Polynomial.natDegree_add_le _ _).trans (max_le ((Polynomial.natDegree_mul_le).trans
-        (by simp)) (by simp))
-    have hDegLe2 (a b c : ℂ) :
-        (Polynomial.C a * Polynomial.X ^ 2 + Polynomial.C b * Polynomial.X +
-          Polynomial.C c).natDegree ≤ 2 :=
-      (Polynomial.natDegree_add_le _ _).trans (max_le ((Polynomial.natDegree_add_le _ _).trans
-        (max_le ((Polynomial.natDegree_mul_le).trans (by simp))
-          ((Polynomial.natDegree_mul_le).trans (by simp)))) (by simp))
-    have hPne : P.det ≠ 0 := det_poly_ne_zero_of_diag_deg_two P
-      (fun i => by
-        have h1 : P i.castSucc i.castSucc = Polynomial.X ^ 2 +
-            (Polynomial.C (X₁ (castM i) (castM i)) * Polynomial.X +
-              Polynomial.C (X₂ (castM i) (castM i))) := by
-          simp only [P, Matrix.of_apply, show i.castSucc.castSucc = castM i from Fin.ext rfl,
-            hX0_tl i i, ↓reduceIte, map_one, one_mul, add_assoc]
-        rw [h1]
-        have hlt : (Polynomial.C (X₁ (castM i) (castM i)) * Polynomial.X +
-            Polynomial.C (X₂ (castM i) (castM i))).natDegree <
-            (Polynomial.X ^ 2 : ℂ[X]).natDegree :=
-          lt_of_le_of_lt (hDegLe1 _ _) (by simp)
-        exact ⟨(Polynomial.monic_X_pow 2).add_of_left (Polynomial.degree_lt_degree hlt), by
-          rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt hlt, Polynomial.natDegree_X_pow]⟩)
-      (fun i j hij => by
-        simp only [P, Matrix.of_apply, show i.castSucc.castSucc = castM i from Fin.ext rfl,
-          show j.castSucc.castSucc = castM j from Fin.ext rfl, hX0_tl i j, hij, ↓reduceIte,
-          map_zero, zero_mul, zero_add]
-        exact hDegLe1 _ _)
-      (fun i => by simp only [P, Matrix.of_apply]; exact hDegLe2 _ _ _)
-      (fun j => by
-        simp only [P, Matrix.of_apply, show (Fin.last m).castSucc = idxW m from Fin.ext rfl,
-          show j.castSucc.castSucc = castM j from Fin.ext rfl, hX0_wl j, hX1_wl j, map_zero,
-          zero_mul, zero_add, Polynomial.natDegree_C])
-      (by
-        have hEq : P (Fin.last m) (Fin.last m) =
-            Polynomial.C (X₀ (idxW m) (idxW m)) * Polynomial.X ^ 2 +
-            Polynomial.C (c2vLM m Mv k) * Polynomial.X +
-            Polynomial.C (X₂ (idxW m) (idxW m)) := by
-          simp only [P, Matrix.of_apply, show (Fin.last m).castSucc = idxW m from Fin.ext rfl,
-            hX1_ww]
-        have hC1 : (P (Fin.last m) (Fin.last m)).coeff 1 = c2vLM m Mv k := by
-          rw [hEq]; simp
-        exact ⟨fun h0 => hMvk (by rw [← hC1, h0]; simp),
-          Polynomial.le_natDegree_of_ne_zero (hC1 ▸ hMvk)⟩)
+    have hPne : P.det ≠ 0 := det_quadratic_pencil_ne_zero
+      (A₂ := X₀.submatrix Fin.castSucc Fin.castSucc) (A₁ := X₁.submatrix Fin.castSucc Fin.castSucc)
+      (A₀ := X₂.submatrix Fin.castSucc Fin.castSucc) hX0_tl hX0_wl hX1_wl
+      (fun h => hMvk (hX1_ww.symm.trans h))
     obtain ⟨u, hu⟩ := exists_forall_eval_ne_zero Finset.univ ![P.det]
       (fun i _ => by fin_cases i; exact hPne)
     let Z := u ^ 2 • Z₀ + u • (Mv * A k) + Ng * Ng
@@ -284,33 +253,12 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_fg_two {m : ℕ} (hm : 3 ≤ m)
       rw [hEq]
       have h0 : X₀ (idxE m) j = 0 := by
         simp only [X₀, Z₀, Matrix.mul_sum, Matrix.sum_apply]
-        refine Finset.sum_eq_zero fun l _ => ?_
-        have hgl : c2gLM m (A l) = 0 := hMgEx (A l) (hAS l) (hAf l) (hctA l)
-        rcases (by omega : (j : ℕ) < m ∨ (j : ℕ) = m ∨ (j : ℕ) = m + 1) with h1 | h2 | h3
-        · rw [show j = castM ⟨j.1, h1⟩ from Fin.ext rfl,
-            (c2LeftRowOp_mul_prod hStd r 0 (hAS l) (hVS l)).2.2.2.2.2.2.1, hAf l, zero_mul]
-        · rw [show j = idxW m from Fin.ext h2,
-            (c2LeftRowOp_mul_prod hStd r 0 (hAS l) (hVS l)).2.2.2.2.2.2.2.1, hAf l, hgl]; simp
-        · exact absurd (Fin.ext h3) hj
-      have h1 : X₁ (idxE m) j = 0 := by
-        have hgv : c2gLM m Mv = 0 := hMgEx Mv hMvS hMvf hMvct
-        rcases (by omega : (j : ℕ) < m ∨ (j : ℕ) = m ∨ (j : ℕ) = m + 1) with h1 | h2 | h3
-        · rw [show j = castM ⟨j.1, h1⟩ from Fin.ext rfl]
-          dsimp only [X₁]
-          rw [(c2LeftRowOp_mul_prod hStd r 0 hMvS (hAS k)).2.2.2.2.2.2.1, hMvf, zero_mul]
-        · rw [show j = idxW m from Fin.ext h2]
-          dsimp only [X₁]
-          rw [(c2LeftRowOp_mul_prod hStd r 0 hMvS (hAS k)).2.2.2.2.2.2.2.1, hMvf, hgv]; simp
-        · exact absurd (Fin.ext h3) hj
-      have h2 : X₂ (idxE m) j = 0 := by
-        rcases (by omega : (j : ℕ) < m ∨ (j : ℕ) = m ∨ (j : ℕ) = m + 1) with h1 | h2 | h3
-        · rw [show j = castM ⟨j.1, h1⟩ from Fin.ext rfl]
-          dsimp only [X₂]
-          rw [(c2LeftRowOp_mul_prod hStd r 0 hNgS hNgS).2.2.2.2.2.2.1, hNgf, zero_mul]
-        · rw [show j = idxW m from Fin.ext h2]
-          dsimp only [X₂]
-          rw [(c2LeftRowOp_mul_prod hStd r 0 hNgS hNgS).2.2.2.2.2.2.2.1, hNgf]; simp
-        · exact absurd (Fin.ext h3) hj
+        exact Finset.sum_eq_zero fun l _ => (c2LeftRowOp_mul_prod_idxE hStd r (hAS l) (hVS l)
+          (hAf l)).1 j hj (by rw [hMgEx (A l) (hAS l) (hAf l) (hctA l), zero_mul])
+      have h1 : X₁ (idxE m) j = 0 := (c2LeftRowOp_mul_prod_idxE hStd r hMvS (hAS k) hMvf).1 j hj
+        (by rw [hMgEx Mv hMvS hMvf hMvct, zero_mul])
+      have h2 : X₂ (idxE m) j = 0 := (c2LeftRowOp_mul_prod_idxE hStd r hNgS hNgS hNgf).1 j hj
+        (by rw [hNgf, mul_zero])
       simp [h0, h1, h2]
     have hLZ_ee : (c2LeftRowOp r 0 * Z) (idxE m) (idxE m) = 1 := by
       have hEq : (c2LeftRowOp r 0 * Z) (idxE m) (idxE m) =
@@ -320,15 +268,15 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_fg_two {m : ℕ} (hm : 3 ≤ m)
       have h0 : X₀ (idxE m) (idxE m) = 0 := by
         simp only [X₀, Z₀, Matrix.mul_sum, Matrix.sum_apply]
         refine Finset.sum_eq_zero fun l _ => ?_
-        have hgl : c2gLM m (A l) = 0 := hMgEx (A l) (hAS l) (hAf l) (hctA l)
-        rw [(c2LeftRowOp_mul_prod hStd r 0 (hAS l) (hVS l)).2.2.2.2.2.2.2.2, hAf l, hgl]; simp
+        rw [(c2LeftRowOp_mul_prod_idxE hStd r (hAS l) (hVS l) (hAf l)).2,
+          hMgEx (A l) (hAS l) (hAf l) (hctA l), zero_mul]
       have h1 : X₁ (idxE m) (idxE m) = 0 := by
-        have hgv : c2gLM m Mv = 0 := hMgEx Mv hMvS hMvf hMvct
         dsimp only [X₁]
-        rw [(c2LeftRowOp_mul_prod hStd r 0 hMvS (hAS k)).2.2.2.2.2.2.2.2, hMvf, hgv]; simp
+        rw [(c2LeftRowOp_mul_prod_idxE hStd r hMvS (hAS k) hMvf).2, hMgEx Mv hMvS hMvf hMvct,
+          zero_mul]
       have h2 : X₂ (idxE m) (idxE m) = 1 := by
         dsimp only [X₂]
-        rw [(c2LeftRowOp_mul_prod hStd r 0 hNgS hNgS).2.2.2.2.2.2.2.2, hNgf, hNgg]; simp
+        rw [(c2LeftRowOp_mul_prod_idxE hStd r hNgS hNgS hNgf).2, hNgg, one_mul]
       simp [h0, h1, h2]
     have hSub :
         ((c2LeftRowOp r 0 * Z).submatrix (idxE m).succAbove (idxE m).succAbove).det ≠ 0 := by
@@ -455,6 +403,53 @@ theorem exists_isUnit_mem_sq_of_kerV_d_one_and_vb_zero {m : ℕ}
     (S * S).add_mem ((S * S).smul_mem t hZ0S) ((S * S).add_mem
       ((S * S).smul_mem s (mul_mem_mul hMvS (hAS k))) (mul_mem_mul hAfS hNdS)), ht⟩
 
+/-- When `v(Mv)_k ≠ 0` and `Mv` satisfies the `c`-row relation, some combination
+`t₀ Z₀ + Mv A_k` has an invertible upper-left corner after the row operation. -/
+private lemma exists_isUnit_topLeft_smul_c2ProdSum_add {m : ℕ}
+    {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)} (hStd : CodimTwoStd S)
+    {A V : Fin m → Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ}
+    (hAS : ∀ j, A j ∈ S) (hAa : ∀ j, c2aLM m (A j) = Pi.single j 1) (hAf : ∀ j, c2fLM m (A j) = 0)
+    (hVS : ∀ j, V j ∈ S) (hVv : ∀ j, c2vLM m (V j) = Pi.single j 1)
+    {Mv : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ} {k : Fin m} (hMvS : Mv ∈ S)
+    (hMvct : c2cLM m Mv - (fun j => c2cLM m (A j)) ⬝ᵥ c2aLM m Mv = 0)
+    (hMvk : c2vLM m Mv k ≠ 0) :
+    let r : Fin m → ℂ := fun j => c2cLM m (A j)
+    let Z₀ : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ := ∑ j : Fin m, A j * V j
+    ∃ t₀ : ℂ,
+      IsUnit ((c2LeftRowOp r 0 * (t₀ • Z₀ + Mv * A k)).submatrix Fin.castSucc Fin.castSucc) := by
+  intro r Z₀
+  let e := finSumFinEquiv (m := m) (n := 1)
+  have hInl (i : Fin m) : (e (Sum.inl i)).castSucc = castM i := Fin.ext rfl
+  have hInr : (e (Sum.inr (0 : Fin 1))).castSucc = idxW m := Fin.ext (by simp [e])
+  let M₀ := (c2LeftRowOp r 0 * Z₀).submatrix Fin.castSucc Fin.castSucc
+  let M₁ := (c2LeftRowOp r 0 * (Mv * A k)).submatrix Fin.castSucc Fin.castSucc
+  have hB0_11 : (M₀.submatrix e e).toBlocks₁₁ = 1 := Matrix.ext fun i j => by
+    simp only [M₀, Matrix.toBlocks₁₁, Matrix.submatrix_apply, Matrix.of_apply, hInl,
+      c2LeftRowOp_mul_apply, show castM i ≠ idxW m by simp [Fin.ext_iff]; omega, ↓reduceIte,
+      Matrix.one_apply]
+    exact (c2ProdSum_entries hStd hAS hAa hAf hVS hVv).1 i j
+  have hB0_21 : (M₀.submatrix e e).toBlocks₂₁ = 0 := Matrix.ext fun i j => by
+    fin_cases i
+    simp only [M₀, Matrix.toBlocks₂₁, Matrix.submatrix_apply, Matrix.of_apply, hInl,
+      Fin.zero_eta, hInr, Z₀, Matrix.mul_sum, Matrix.sum_apply, Matrix.zero_apply]
+    refine Finset.sum_eq_zero fun l _ => ?_
+    rw [(c2LeftRowOp_mul_prod hStd r 0 (hAS l) (hVS l)).2.2.2.1, hAa l]; simp [r]
+  have hB1_21 : (M₁.submatrix e e).toBlocks₂₁ = 0 := Matrix.ext fun i j => by
+    fin_cases i
+    simp only [M₁, Matrix.toBlocks₂₁, Matrix.submatrix_apply, Matrix.of_apply, hInl,
+      Fin.zero_eta, hInr, Matrix.zero_apply]
+    rw [(c2LeftRowOp_mul_prod hStd r 0 hMvS (hAS k)).2.2.2.1]
+    dsimp only [r]; rw [hMvct]; simp
+  have hB1_22 : IsUnit (M₁.submatrix e e).toBlocks₂₂ := by
+    rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, Matrix.det_fin_one]
+    simp only [M₁, Matrix.toBlocks₂₂, Matrix.submatrix_apply, Matrix.of_apply, hInr]
+    rw [(c2LeftRowOp_mul_prod hStd r 0 hMvS (hAS k)).2.2.2.2.1, hAa k, hAf k]
+    dsimp only [r]; rw [hMvct]; simpa [dotProduct, Pi.single_apply] using hMvk
+  obtain ⟨t₀, ht₀⟩ := exists_isUnit_smul_add_of_block_upper (L := 1)
+    (by simpa [e] using hB0_21) (by simpa [e] using hB1_21)
+    (by simp [e, hB0_11]) (by simpa [e] using hB1_22)
+  refine ⟨t₀, ?_⟩; convert ht₀ using 1; ext i j; simp [M₀, M₁, Matrix.mul_add]
+
 /-- Generic `g ≡ 0` full-`â` branch: `∃ Mb ∈ ker f, b Mb ≠ 0` and
 `∃ M₂ ∈ ker f, N₂ ∈ S, v M₂ ⬝ᵥ b N₂ ≠ 0`. -/
 theorem exists_isUnit_mem_sq_dim_ahat_full_branchA {m : ℕ}
@@ -476,38 +471,8 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_branchA {m : ℕ}
   have hZ0S : Z₀ ∈ (S * S : Submodule ℂ _) :=
     Submodule.sum_mem _ fun j _ => mul_mem_mul (hAS j) (hVS j)
   have hX1Ex : ∃ t₀ : ℂ,
-      IsUnit ((c2LeftRowOp r 0 * (t₀ • Z₀ + Mv * A k)).submatrix Fin.castSucc Fin.castSucc) := by
-    let e := finSumFinEquiv (m := m) (n := 1)
-    have hInl (i : Fin m) : (e (Sum.inl i)).castSucc = castM i := Fin.ext rfl
-    have hInr : (e (Sum.inr (0 : Fin 1))).castSucc = idxW m := Fin.ext (by simp [e])
-    let M₀ := (c2LeftRowOp r 0 * Z₀).submatrix Fin.castSucc Fin.castSucc
-    let M₁ := (c2LeftRowOp r 0 * (Mv * A k)).submatrix Fin.castSucc Fin.castSucc
-    have hB0_11 : (M₀.submatrix e e).toBlocks₁₁ = 1 := Matrix.ext fun i j => by
-      simp only [M₀, Matrix.toBlocks₁₁, Matrix.submatrix_apply, Matrix.of_apply, hInl,
-        c2LeftRowOp_mul_apply, show castM i ≠ idxW m by simp [Fin.ext_iff]; omega, ↓reduceIte,
-        Matrix.one_apply]
-      exact (c2ProdSum_entries hStd hAS hAa hAf hVS hVv).1 i j
-    have hB0_21 : (M₀.submatrix e e).toBlocks₂₁ = 0 := Matrix.ext fun i j => by
-      fin_cases i
-      simp only [M₀, Matrix.toBlocks₂₁, Matrix.submatrix_apply, Matrix.of_apply, hInl,
-        Fin.zero_eta, hInr, Z₀, Matrix.mul_sum, Matrix.sum_apply, Matrix.zero_apply]
-      refine Finset.sum_eq_zero fun l _ => ?_
-      rw [(c2LeftRowOp_mul_prod hStd r 0 (hAS l) (hVS l)).2.2.2.1, hAa l]; simp [r]
-    have hB1_21 : (M₁.submatrix e e).toBlocks₂₁ = 0 := Matrix.ext fun i j => by
-      fin_cases i
-      simp only [M₁, Matrix.toBlocks₂₁, Matrix.submatrix_apply, Matrix.of_apply, hInl,
-        Fin.zero_eta, hInr, Matrix.zero_apply]
-      rw [(c2LeftRowOp_mul_prod hStd r 0 hMvS (hAS k)).2.2.2.1]
-      dsimp only [r]; rw [hMvct]; simp
-    have hB1_22 : IsUnit (M₁.submatrix e e).toBlocks₂₂ := by
-      rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, Matrix.det_fin_one]
-      simp only [M₁, Matrix.toBlocks₂₂, Matrix.submatrix_apply, Matrix.of_apply, hInr]
-      rw [(c2LeftRowOp_mul_prod hStd r 0 hMvS (hAS k)).2.2.2.2.1, hAa k, hAf k]
-      dsimp only [r]; rw [hMvct]; simpa [dotProduct, Pi.single_apply] using hMvk
-    obtain ⟨t₀, ht₀⟩ := exists_isUnit_smul_add_of_block_upper (L := 1)
-      (by simpa [e] using hB0_21) (by simpa [e] using hB1_21)
-      (by simp [e, hB0_11]) (by simpa [e] using hB1_22)
-    refine ⟨t₀, ?_⟩; convert ht₀ using 1; ext i j; simp [M₀, M₁, Matrix.mul_add]
+      IsUnit ((c2LeftRowOp r 0 * (t₀ • Z₀ + Mv * A k)).submatrix Fin.castSucc Fin.castSucc) :=
+    exists_isUnit_topLeft_smul_c2ProdSum_add hStd hAS hAa hAf hVS hVv hMvS hMvct hMvk
   obtain ⟨i₀, hi₀⟩ : ∃ i₀ : Fin m, c2bLM m Mb i₀ ≠ 0 := by
     by_contra h; push Not at h; exact hMbb (funext h)
   obtain ⟨t₀, ht₀⟩ := hX1Ex
@@ -557,7 +522,7 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_branchA {m : ℕ}
     have hZeroProd (M N : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ) (hM : M ∈ S) (hN : N ∈ S)
         (hMf : c2fLM m M = 0) : (c2LeftRowOp r 0 * (M * N)) (idxE m) j = 0 := by
       rcases (by omega : (j : ℕ) < m ∨ (j : ℕ) = m ∨ (j : ℕ) = m + 1) with h1 | h2 | h3
-      · rw [show j = castM ⟨j.1, h1⟩ from Fin.ext rfl,
+      · rw [show j = castM ⟨j.val, h1⟩ from Fin.ext rfl,
           (c2LeftRowOp_mul_prod hStd r 0 hM hN).2.2.2.2.2.2.1, hMf, zero_mul]
       · rw [show j = idxW m from Fin.ext h2,
           (c2LeftRowOp_mul_prod hStd r 0 hM hN).2.2.2.2.2.2.2.1, hMf, hg0 M hM]; simp

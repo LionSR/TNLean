@@ -47,25 +47,25 @@ and the edges not satisfying `select`. -/
 noncomputable def virtualConfigSplit (A : Tensor G d) (select : Edge G → Prop)
     [DecidablePred select] :
     VirtualConfig A ≃
-      ((e : {e : Edge G // select e}) → Fin (A.bondDim e.1)) ×
-        ((e : {e : Edge G // ¬ select e}) → Fin (A.bondDim e.1)) :=
+      ((e : {e : Edge G // select e}) → Fin (A.bondDim e.val)) ×
+        ((e : {e : Edge G // ¬ select e}) → Fin (A.bondDim e.val)) :=
   Equiv.piEquivPiSubtypeProd select fun e => Fin (A.bondDim e)
 
 omit [Fintype V] in
 theorem virtualConfigSplit_fst_apply (A : Tensor G d) (select : Edge G → Prop)
     [DecidablePred select] (ζ : VirtualConfig A) (e : {e : Edge G // select e}) :
-    (virtualConfigSplit A select ζ).1 e = ζ e.1 := rfl
+    (virtualConfigSplit A select ζ).1 e = ζ e.val := rfl
 
 omit [Fintype V] in
 theorem virtualConfigSplit_snd_apply (A : Tensor G d) (select : Edge G → Prop)
     [DecidablePred select] (ζ : VirtualConfig A) (e : {e : Edge G // ¬ select e}) :
-    (virtualConfigSplit A select ζ).2 e = ζ e.1 := rfl
+    (virtualConfigSplit A select ζ).2 e = ζ e.val := rfl
 
 /-! ### Split at one vertex -/
 
 /-- The predicate on edges singling out those incident to `j`. -/
 def IsIncidentEdge (j : V) (f : Edge G) : Prop :=
-  f.1.1 = j ∨ f.1.2 = j
+  f.val.1 = j ∨ f.val.2 = j
 
 instance (j : V) (f : Edge G) : Decidable (IsIncidentEdge (G := G) j f) := by
   unfold IsIncidentEdge
@@ -74,31 +74,31 @@ instance (j : V) (f : Edge G) : Decidable (IsIncidentEdge (G := G) j f) := by
 omit [Fintype V] [DecidableRel G.Adj] in
 /-- An edge underlying an incidence at `j` satisfies the vertex-incidence predicate. -/
 theorem isIncidentEdge_of_incident (j : V) (ie : IncidentEdge G j) :
-    IsIncidentEdge (G := G) j ie.1 := ie.2
+    IsIncidentEdge (G := G) j ie.val := ie.property
 
 /-- Split a virtual configuration into its labels on the edges incident to `j`
 and its labels on all remaining edges. -/
 noncomputable def vertexConfigSplitAt (A : Tensor G d) (j : V) :
     VirtualConfig A ≃
       LocalVirtualConfig A j ×
-        ((f : {f : Edge G // ¬ IsIncidentEdge (G := G) j f}) → Fin (A.bondDim f.1)) :=
+        ((f : {f : Edge G // ¬ IsIncidentEdge (G := G) j f}) → Fin (A.bondDim f.val)) :=
   virtualConfigSplit A fun f => IsIncidentEdge (G := G) j f
 
 omit [Fintype V] in
 @[simp] theorem vertexConfigSplitAt_fst (A : Tensor G d) (j : V) (ζ : VirtualConfig A)
     (ie : IncidentEdge G j) :
-    (vertexConfigSplitAt (G := G) A j ζ).1 ie = ζ ie.1 := rfl
+    (vertexConfigSplitAt (G := G) A j ζ).1 ie = ζ ie.val := rfl
 
 omit [Fintype V] in
 @[simp] theorem vertexConfigSplitAt_symm_apply_incident (A : Tensor G d) (j : V)
     (η : LocalVirtualConfig A j)
-    (r : (f : {f : Edge G // ¬ IsIncidentEdge (G := G) j f}) → Fin (A.bondDim f.1))
+    (r : (f : {f : Edge G // ¬ IsIncidentEdge (G := G) j f}) → Fin (A.bondDim f.val))
     (ie : IncidentEdge G j) :
-    (vertexConfigSplitAt (G := G) A j).symm (η, r) ie.1 = η ie := by
-  change (if h : IsIncidentEdge (G := G) j ie.1 then η ⟨ie.1, h⟩ else r ⟨ie.1, h⟩) = η ie
+    (vertexConfigSplitAt (G := G) A j).symm (η, r) ie.val = η ie := by
+  change (if h : IsIncidentEdge (G := G) j ie.val then η ⟨ie.val, h⟩ else r ⟨ie.val, h⟩) = η ie
   split
   · rfl
-  · exact (‹¬ IsIncidentEdge (G := G) j ie.1› (isIncidentEdge_of_incident (G := G) j ie)).elim
+  · exact (‹¬ IsIncidentEdge (G := G) j ie.val› (isIncidentEdge_of_incident (G := G) j ie)).elim
 
 /-- Reindex every virtual bond along equality of the bond-dimension families. -/
 noncomputable def virtualConfigCongr (A B : Tensor G d) (h : A.bondDim = B.bondDim) :
@@ -142,13 +142,13 @@ omit [Fintype V] in
 theorem virtualConfigSplit_mergeVirtualConfig (A : Tensor G d) (select : Edge G → Prop)
     [DecidablePred select] (left right : VirtualConfig A) :
     virtualConfigSplit A select (mergeVirtualConfig A select left right) =
-      (fun e : {e : Edge G // select e} => left e.1,
-        fun e : {e : Edge G // ¬ select e} => right e.1) := by
+      (fun e : {e : Edge G // select e} => left e.val,
+        fun e : {e : Edge G // ¬ select e} => right e.val) := by
   apply Prod.ext
   · funext e
-    exact mergeVirtualConfig_of_pos A select left right e.2
+    exact mergeVirtualConfig_of_pos A select left right e.property
   · funext e
-    exact mergeVirtualConfig_of_neg A select left right e.2
+    exact mergeVirtualConfig_of_neg A select left right e.property
 
 omit [Fintype V] in
 /-- Reindexing virtual bonds commutes with a piecewise merge. -/
@@ -192,18 +192,18 @@ omit [Fintype V] in
 theorem regionProd_eq_merge (A : Tensor G d) (R : Finset V)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (p : VirtualConfig A × VirtualConfig A) :
-    (∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => p.1 ie.1) (σ w)) =
+    (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => p.1 ie.val) (σ w)) =
       ∏ w : {w : V // w ∈ R},
-        A.component w.1 (fun ie => regionMerge (G := G) A R p ie.1) (σ w) := by
+        A.component w.val (fun ie => regionMerge (G := G) A R p ie.val) (σ w) := by
   classical
   refine Finset.prod_congr rfl (fun w _ => ?_)
   congr 1
   funext ie
   symm
   apply regionMerge_of_incident
-  rcases ie.2 with hie | hie
-  · exact Or.inl (by rw [hie]; exact w.2)
-  · exact Or.inr (by rw [hie]; exact w.2)
+  rcases ie.property with hie | hie
+  · exact Or.inl (by rw [hie]; exact w.property)
+  · exact Or.inr (by rw [hie]; exact w.property)
 
 omit [Fintype V] in
 /-- A vertex product reads the second configuration through a region merge if the two
@@ -213,19 +213,19 @@ theorem regionProd_p2_eq_merge_of_incident_agree (A : Tensor G d) (T B : Finset 
     (p : VirtualConfig A × VirtualConfig A)
     (hp : ∀ e : Edge G, ManyBody.IsRegionIncidentEdge (G := G) T e →
       ManyBody.IsRegionIncidentEdge (G := G) B e → p.1 e = p.2 e) :
-    (∏ w : {w : V // w ∈ B}, A.component w.1 (fun ie => p.2 ie.1) (σ w)) =
+    (∏ w : {w : V // w ∈ B}, A.component w.val (fun ie => p.2 ie.val) (σ w)) =
       ∏ w : {w : V // w ∈ B},
-        A.component w.1 (fun ie => regionMerge (G := G) A T p ie.1) (σ w) := by
+        A.component w.val (fun ie => regionMerge (G := G) A T p ie.val) (σ w) := by
   classical
   refine Finset.prod_congr rfl (fun w _ => ?_)
   congr 1
   funext ie
-  have hB : ManyBody.IsRegionIncidentEdge (G := G) B ie.1 := by
-    rcases ie.2 with hie | hie
-    · exact Or.inl (by rw [hie]; exact w.2)
-    · exact Or.inr (by rw [hie]; exact w.2)
-  by_cases hT : ManyBody.IsRegionIncidentEdge (G := G) T ie.1
-  · rw [regionMerge_of_incident A T p hT, hp ie.1 hT hB]
+  have hB : ManyBody.IsRegionIncidentEdge (G := G) B ie.val := by
+    rcases ie.property with hie | hie
+    · exact Or.inl (by rw [hie]; exact w.property)
+    · exact Or.inr (by rw [hie]; exact w.property)
+  by_cases hT : ManyBody.IsRegionIncidentEdge (G := G) T ie.val
+  · rw [regionMerge_of_incident A T p hT, hp ie.val hT hB]
   · rw [regionMerge_of_not_incident A T p hT]
 
 /-- The complement vertex product reads the second input of `regionMerge`, provided the two
@@ -235,9 +235,9 @@ theorem complementProd_eq_merge (A : Tensor G d) (R : Finset V)
     (p : VirtualConfig A × VirtualConfig A)
     (hp : regionBoundaryLabel (G := G) A R p.1 = regionBoundaryLabel (G := G) A R p.2) :
     (∏ w : {w : V // w ∈ Finset.univ \ R},
-        A.component w.1 (fun ie => p.2 ie.1) (τ w)) =
+        A.component w.val (fun ie => p.2 ie.val) (τ w)) =
       ∏ w : {w : V // w ∈ Finset.univ \ R},
-        A.component w.1 (fun ie => regionMerge (G := G) A R p ie.1) (τ w) := by
+        A.component w.val (fun ie => regionMerge (G := G) A R p ie.val) (τ w) := by
   apply regionProd_p2_eq_merge_of_incident_agree
   intro e hR hcompl
   have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) R e := by
@@ -270,8 +270,8 @@ theorem regionBoundaryLabel_regionMerge_of_subset_left {T H : Finset V} (hHT : H
       regionBoundaryLabel (G := G) A H p.1 := by
   funext f
   simp only [regionBoundaryLabel_apply]
-  have hinc : ManyBody.IsRegionIncidentEdge (G := G) T f.1 := by
-    rcases ManyBody.isRegionBoundaryEdge_touches (G := G) H f.2 with h1 | h2
+  have hinc : ManyBody.IsRegionIncidentEdge (G := G) T f.val := by
+    rcases ManyBody.isRegionBoundaryEdge_touches (G := G) H f.property with h1 | h2
     · exact Or.inl (hHT h1)
     · exact Or.inr (hHT h2)
   rw [regionMerge_of_incident (G := G) A _ p hinc]
@@ -293,26 +293,26 @@ theorem regionBoundaryLabel_regionMerge_compl_of_subset {T K : Finset V}
   classical
   funext f
   simp only [regionBoundaryLabel_apply]
-  by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) T f.1
+  by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) T f.val
   · -- `f` is a boundary edge of `univ \ K` and `T`-incident: it is a `T`-boundary edge.
-    have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) T f.1 := by
-      rcases f.2 with ⟨h1host, h2nothost⟩ | ⟨h1nothost, h2host⟩
-      · have h2K : f.1.1.2 ∈ K := by
+    have hbdry : ManyBody.IsRegionBoundaryEdge (G := G) T f.val := by
+      rcases f.property with ⟨h1host, h2nothost⟩ | ⟨h1nothost, h2host⟩
+      · have h2K : f.val.val.2 ∈ K := by
           by_contra hk; exact h2nothost (Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hk⟩)
-        have h2notT : f.1.1.2 ∉ T := by
+        have h2notT : f.val.val.2 ∉ T := by
           have := hKT h2K; rw [Finset.mem_sdiff] at this; exact this.2
         rcases hinc with hc1 | hc2
         · exact Or.inl ⟨hc1, h2notT⟩
         · exact absurd hc2 h2notT
-      · have h1K : f.1.1.1 ∈ K := by
+      · have h1K : f.val.val.1 ∈ K := by
           by_contra hk; exact h1nothost (Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hk⟩)
-        have h1notT : f.1.1.1 ∉ T := by
+        have h1notT : f.val.val.1 ∉ T := by
           have := hKT h1K; rw [Finset.mem_sdiff] at this; exact this.2
         rcases hinc with hc1 | hc2
         · exact absurd hc1 h1notT
         · exact Or.inr ⟨h1notT, hc2⟩
     rw [regionMerge_of_incident (G := G) A _ p hinc]
-    have := congrFun hp ⟨f.1, hbdry⟩
+    have := congrFun hp ⟨f.val, hbdry⟩
     simpa [regionBoundaryLabel] using this
   · rw [regionMerge_of_not_incident (G := G) A _ p hinc]
 
@@ -324,9 +324,9 @@ Source: arXiv:1804.04964, Section 3, lines 1205--1210 of `Papers/1804.04964/pape
 `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 3. -/
 theorem regionProd_p1_eq_merge_of_subset {T B : Finset V} (hBT : B ⊆ T)
     (σ : RegionPhysicalConfig (V := V) (d := d) B) (p : VirtualConfig A × VirtualConfig A) :
-    (∏ w : {w : V // w ∈ B}, A.component w.1 (fun ie => p.1 ie.1) (σ w)) =
+    (∏ w : {w : V // w ∈ B}, A.component w.val (fun ie => p.1 ie.val) (σ w)) =
       ∏ w : {w : V // w ∈ B},
-        A.component w.1 (fun ie => regionMerge (G := G) A T p ie.1) (σ w) := by
+        A.component w.val (fun ie => regionMerge (G := G) A T p ie.val) (σ w) := by
   apply regionProd_subtype_congr
   intro ie hie
   have hinc : ManyBody.IsRegionIncidentEdge (G := G) T ie :=
@@ -343,9 +343,9 @@ Source: arXiv:1804.04964, Section 3, lines 1205--1210 of `Papers/1804.04964/pape
 theorem regionProd_p2_eq_merge_of_compl {T B : Finset V} (hBT : B ⊆ Finset.univ \ T)
     (σ : RegionPhysicalConfig (V := V) (d := d) B) (p : VirtualConfig A × VirtualConfig A)
     (hp : regionBoundaryLabel (G := G) A T p.1 = regionBoundaryLabel (G := G) A T p.2) :
-    (∏ w : {w : V // w ∈ B}, A.component w.1 (fun ie => p.2 ie.1) (σ w)) =
+    (∏ w : {w : V // w ∈ B}, A.component w.val (fun ie => p.2 ie.val) (σ w)) =
       ∏ w : {w : V // w ∈ B},
-        A.component w.1 (fun ie => regionMerge (G := G) A T p ie.1) (σ w) := by
+        A.component w.val (fun ie => regionMerge (G := G) A T p ie.val) (σ w) := by
   classical
   apply regionProd_subtype_congr
   intro ie hie
@@ -373,12 +373,12 @@ theorem blockedWeight_as_configSum (R : Finset V)
         f μ * regionBlockedWeight (G := G) A R μ σ) =
       ∑ ζ : VirtualConfig A,
         f (regionBoundaryLabel (G := G) A R ζ) *
-          ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1) (σ w) := by
+          ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w) := by
   classical
   rw [← Finset.sum_fiberwise (Finset.univ : Finset (VirtualConfig A))
     (fun ζ => regionBoundaryLabel (G := G) A R ζ)
     (fun ζ => f (regionBoundaryLabel (G := G) A R ζ) *
-      ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1) (σ w))]
+      ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w))]
   refine Finset.sum_congr rfl (fun μ _ => ?_)
   rw [regionBlockedWeight, Finset.mul_sum]
   refine Finset.sum_congr ?_ (fun ζ hζ => ?_)
@@ -429,32 +429,32 @@ theorem prod_assembleRegionσ_split (A : Tensor G d) (R : Finset V)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R))
     (ζ : VirtualConfig A) :
-    (∏ v : V, A.component v (fun ie => ζ ie.1)
+    (∏ v : V, A.component v (fun ie => ζ ie.val)
         (assembleRegionσ (V := V) (d := d) R σ τ v)) =
-      (∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1) (σ w)) *
+      (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
         ∏ w : {w : V // w ∈ Finset.univ \ R},
-          A.component w.1 (fun ie => ζ ie.1) (τ w) := by
+          A.component w.val (fun ie => ζ ie.val) (τ w) := by
   classical
   -- Read both region/complement subtype products through the assembled configuration.
-  rw [show (∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1) (σ w)) =
-        ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1)
-          (assembleRegionσ (V := V) (d := d) R σ τ w.1) from
+  rw [show (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) =
+        ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val)
+          (assembleRegionσ (V := V) (d := d) R σ τ w.val) from
       Finset.prod_congr rfl (fun w _ => by rw [assembleRegionσ_mem]),
     show (∏ w : {w : V // w ∈ Finset.univ \ R},
-          A.component w.1 (fun ie => ζ ie.1) (τ w)) =
-        ∏ w : {w : V // w ∈ Finset.univ \ R}, A.component w.1 (fun ie => ζ ie.1)
-          (assembleRegionσ (V := V) (d := d) R σ τ w.1) from
+          A.component w.val (fun ie => ζ ie.val) (τ w)) =
+        ∏ w : {w : V // w ∈ Finset.univ \ R}, A.component w.val (fun ie => ζ ie.val)
+          (assembleRegionσ (V := V) (d := d) R σ τ w.val) from
       Finset.prod_congr rfl (fun w _ => by rw [assembleRegionσ_notMem])]
   -- Convert the two subtype products into the corresponding Finset products.
   rw [← Finset.prod_subtype R (fun x => Iff.rfl)
-      (fun v => A.component v (fun ie => ζ ie.1)
+      (fun v => A.component v (fun ie => ζ ie.val)
         (assembleRegionσ (V := V) (d := d) R σ τ v)),
     ← Finset.prod_subtype (Finset.univ \ R) (fun x => Iff.rfl)
-      (fun v => A.component v (fun ie => ζ ie.1)
+      (fun v => A.component v (fun ie => ζ ie.val)
         (assembleRegionσ (V := V) (d := d) R σ τ v))]
   -- Split the global product into `R` and its complement.
   rw [← Finset.compl_eq_univ_sdiff, Finset.prod_mul_prod_compl R
-    (fun v => A.component v (fun ie => ζ ie.1)
+    (fun v => A.component v (fun ie => ζ ie.val)
       (assembleRegionσ (V := V) (d := d) R σ τ v))]
 
 /-- The complement boundary label of a global virtual configuration equals
@@ -498,6 +498,15 @@ noncomputable def regionInteriorBondProd (A : Tensor G d) (R : Finset V) : ℕ :
   ∏ e ∈ Finset.univ.filter (fun e : Edge G => ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e),
     A.bondDim e
 
+/-- The bond-dimension product over the non-boundary edges is determined by the
+bond-dimension function: two tensors with the same bond dimensions have equal
+products over the non-boundary edges of `R`. -/
+theorem regionInteriorBondProd_congr (A B : Tensor G d) (R : Finset V)
+    (hDim : A.bondDim = B.bondDim) :
+    regionInteriorBondProd (G := G) A R = regionInteriorBondProd (G := G) B R := by
+  rw [regionInteriorBondProd, regionInteriorBondProd]
+  exact Finset.prod_congr rfl (fun e _ => congr_fun hDim e)
+
 /-! ### The cardinality collapse to the closed state coefficient
 
 Over each merged configuration `η` the agreeing pairs of an `η`-fiber are
@@ -517,27 +526,22 @@ theorem not_boundary_of_not_incident (R : Finset V) {e : Edge G}
       (G := G) R e :=
   fun hb => h (ManyBody.isRegionBoundaryEdge_touches (G := G) R hb)
 
-omit [Fintype V] [DecidableRel G.Adj] in
-/-- An edge crossing the boundary of `R` is incident to `R`. -/
-theorem incident_of_boundary (R : Finset V) {e : Edge G}
-    (h : ManyBody.IsRegionBoundaryEdge (G := G) R e) : ManyBody.IsRegionIncidentEdge (G := G) R e :=
-  ManyBody.isRegionBoundaryEdge_touches (G := G) R h
-
 /-- The free virtual indices of an agreeing pair: on a region-incident interior
 edge the complement value, on an edge away from `R` the region value. These are
 the indices left free once the merged configuration and the boundary agreement
 are fixed. -/
 def regionFiberLegs (A : Tensor G d) (R : Finset V)
     (p : VirtualConfig A × VirtualConfig A) :
-    (e : {e : Edge G // ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e}) → Fin (A.bondDim e.1) :=
-  fun e => if ManyBody.IsRegionIncidentEdge (G := G) R e.1 then p.2 e.1 else p.1 e.1
+    (e : {e : Edge G // ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e}) → Fin (A.bondDim e.val) :=
+  fun e => if ManyBody.IsRegionIncidentEdge (G := G) R e.val then p.2 e.val else p.1 e.val
 
 /-- Reconstruct an agreeing pair in the `η`-fiber from its free virtual indices:
 the region-incident edges read `η`, the edges away from `R` read the free indices
 in the first configuration, and the region-interior edges read them in the
 second. -/
 noncomputable def regionFiberPair (A : Tensor G d) (R : Finset V) (η : VirtualConfig A)
-    (h : (e : {e : Edge G // ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e}) → Fin (A.bondDim e.1)) :
+    (h : (e : {e : Edge G // ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e}) →
+      Fin (A.bondDim e.val)) :
     VirtualConfig A × VirtualConfig A :=
   (fun e => if hinc : ManyBody.IsRegionIncidentEdge (G := G) R e then η e
               else h ⟨e, not_boundary_of_not_incident (G := G) R hinc⟩,
@@ -557,7 +561,7 @@ theorem regionFiber_card (A : Tensor G d) (R : Finset V) (η : VirtualConfig A) 
   classical
   rw [show regionInteriorBondProd (G := G) A R =
       (Finset.univ : Finset ((e : {e : Edge G // ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e})
-        → Fin (A.bondDim e.1))).card from ?_]
+        → Fin (A.bondDim e.val))).card from ?_]
   · refine Finset.card_nbij'
       (regionFiberLegs (G := G) A R) (regionFiberPair (G := G) A R η) ?_ ?_ ?_ ?_
     · -- The free indices land in the full configuration set.
@@ -569,7 +573,8 @@ theorem regionFiber_card (A : Tensor G d) (R : Finset V) (η : VirtualConfig A) 
       · -- The reconstructed pair agrees on every boundary edge.
         funext f
         simp only [regionBoundaryLabel_apply, regionFiberPair]
-        rw [dite_eq_left (incident_of_boundary (G := G) R f.2), dite_eq_left f.2]
+        rw [dite_eq_left (ManyBody.isRegionBoundaryEdge_touches (G := G) R f.property),
+          dite_eq_left f.property]
       · -- The reconstructed pair merges back to `η`.
         funext e
         by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) R e
@@ -582,7 +587,7 @@ theorem regionFiber_card (A : Tensor G d) (R : Finset V) (η : VirtualConfig A) 
       simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hp
       obtain ⟨hagree, hmerge⟩ := hp
       have hagree' : ∀ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
-          p.1 f.1 = p.2 f.1 := fun f => congrFun hagree f
+          p.1 f.val = p.2 f.val := fun f => congrFun hagree f
       have hmerge' : ∀ e : Edge G, regionMerge (G := G) A R p e = η e :=
         fun e => congrFun hmerge e
       refine Prod.ext ?_ ?_
@@ -601,7 +606,7 @@ theorem regionFiber_card (A : Tensor G d) (R : Finset V) (η : VirtualConfig A) 
         by_cases hb : ManyBody.IsRegionBoundaryEdge (G := G) R e
         · rw [dite_eq_left hb]
           -- On a boundary edge the agreement and the merge identity force `p.2 e = η e`.
-          have hinc := incident_of_boundary (G := G) R hb
+          have hinc := ManyBody.isRegionBoundaryEdge_touches (G := G) R hb
           have h1 := hmerge' e
           rw [regionMerge_of_incident (G := G) A R p hinc] at h1
           have h2 := hagree' ⟨e, hb⟩
@@ -617,8 +622,8 @@ theorem regionFiber_card (A : Tensor G d) (R : Finset V) (η : VirtualConfig A) 
       intro h _
       funext e
       simp only [regionFiberLegs, regionFiberPair]
-      by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) R e.1
-      · rw [ite_eq_left hinc, dite_eq_right e.2, dite_eq_left hinc]
+      by_cases hinc : ManyBody.IsRegionIncidentEdge (G := G) R e.val
+      · rw [ite_eq_left hinc, dite_eq_right e.property, dite_eq_left hinc]
       · rw [ite_eq_right hinc, dite_eq_right hinc]
   · -- The free-index configuration set has the bond-dimension product as its size.
     rw [Finset.card_univ, Fintype.card_pi]
@@ -635,8 +640,8 @@ noncomputable def regionMergedSummand (A : Tensor G d) (R : Finset V)
     (σ : RegionPhysicalConfig (V := V) (d := d) R)
     (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R))
     (η : VirtualConfig A) : ℂ :=
-  (∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => η ie.1) (σ w)) *
-    ∏ w : {w : V // w ∈ Finset.univ \ R}, A.component w.1 (fun ie => η ie.1) (τ w)
+  (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => η ie.val) (σ w)) *
+    ∏ w : {w : V // w ∈ Finset.univ \ R}, A.component w.val (fun ie => η ie.val) (τ w)
 
 open scoped Classical in
 /-- The sum of the merged summands over all global virtual configurations is the
@@ -668,9 +673,9 @@ theorem stateCoeff_eq_regionComplement (A : Tensor G d) (R : Finset V)
     (∑ p ∈ Finset.univ.filter
         (fun p : VirtualConfig A × VirtualConfig A =>
           regionBoundaryLabel (G := G) A R p.1 = regionBoundaryLabel (G := G) A R p.2),
-      (∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => p.1 ie.1) (σ w)) *
+      (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => p.1 ie.val) (σ w)) *
         ∏ w : {w : V // w ∈ Finset.univ \ R},
-          A.component w.1 (fun ie => p.2 ie.1) (τ w)) =
+          A.component w.val (fun ie => p.2 ie.val) (τ w)) =
       regionInteriorBondProd (G := G) A R •
         stateCoeff A (assembleRegionσ (V := V) (d := d) R σ τ) := by
   classical
@@ -678,9 +683,9 @@ theorem stateCoeff_eq_regionComplement (A : Tensor G d) (R : Finset V)
   rw [show (∑ p ∈ Finset.univ.filter
         (fun p : VirtualConfig A × VirtualConfig A =>
           regionBoundaryLabel (G := G) A R p.1 = regionBoundaryLabel (G := G) A R p.2),
-      (∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => p.1 ie.1) (σ w)) *
+      (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => p.1 ie.val) (σ w)) *
         ∏ w : {w : V // w ∈ Finset.univ \ R},
-          A.component w.1 (fun ie => p.2 ie.1) (τ w)) =
+          A.component w.val (fun ie => p.2 ie.val) (τ w)) =
       ∑ p ∈ Finset.univ.filter
         (fun p : VirtualConfig A × VirtualConfig A =>
           regionBoundaryLabel (G := G) A R p.1 = regionBoundaryLabel (G := G) A R p.2),
@@ -728,21 +733,21 @@ theorem sum_regionBlockedWeight_mul_complement (A : Tensor G d) (R : Finset V)
   rw [show (∑ μ : RegionBoundaryConfig (G := G) A R,
         (∑ ζ ∈ Finset.univ.filter
             (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = μ),
-          ∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1) (σ w)) *
+          ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
           ∑ ξ ∈ Finset.univ.filter
             (fun ξ : VirtualConfig A =>
               regionBoundaryLabel (G := G) A (Finset.univ \ R) ξ =
                 regionComplementBoundaryConfig (G := G) A R μ),
             ∏ w : {w : V // w ∈ Finset.univ \ R},
-              A.component w.1 (fun ie => ξ ie.1) (τ w)) =
+              A.component w.val (fun ie => ξ ie.val) (τ w)) =
       ∑ μ : RegionBoundaryConfig (G := G) A R,
         ∑ ζ ∈ Finset.univ.filter
             (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = μ),
           ∑ ξ ∈ Finset.univ.filter
             (fun ξ : VirtualConfig A => regionBoundaryLabel (G := G) A R ξ = μ),
-            (∏ w : {w : V // w ∈ R}, A.component w.1 (fun ie => ζ ie.1) (σ w)) *
+            (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
               ∏ w : {w : V // w ∈ Finset.univ \ R},
-                A.component w.1 (fun ie => ξ ie.1) (τ w) from ?_]
+                A.component w.val (fun ie => ξ ie.val) (τ w) from ?_]
   · -- Reindex the triple sum (μ, ζ, ξ) onto the boundary-agreement pair sum.
     simp only [Finset.sum_filter]
     rw [Fintype.sum_prod_type]

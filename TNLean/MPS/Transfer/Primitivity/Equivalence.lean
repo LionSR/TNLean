@@ -156,7 +156,7 @@ matrix `ρ` such that every fixed point of the transfer map `E_A` is a scalar
 multiple of `ρ`, i.e. the fixed point set is proportional to `ρ`.
 
 Paper: Wolf, *Quantum Channels & Operations: Guided Tour*, Chapter 6, Theorem
-6.15; local source `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`,
+6.15; in QICLean, `Notes/WolfNoteTexSource/ch06_spectral_properties.tex`,
 statement lines 1517--1527, proof lines 1529--1538.
 
 The source proves this by passing to `T^n`, showing every `T^n(|ψ⟩⟨ψ|)` has

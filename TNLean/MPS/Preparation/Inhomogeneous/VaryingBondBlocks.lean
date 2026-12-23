@@ -13,8 +13,8 @@ import TNLean.MPS.Preparation.Polar.BondEmbedding
 # Blocks of a chain with bond dimensions at most `D`
 
 Let `A` be a periodic chain with bond dimensions `D_0, …, D_{N-1}` at most `D`
-(`VaryingBondChain`, in `TNLean.MPS.Chain.VaryingBondChain`), padded with zeros to the chain
-`VaryingBondChain.zeroPad A` of bond dimension `D`. Cut the ring into blocks. For a block of
+(`VaryingBondChain`, in `TNLean.MPS.Tensor.VaryingBond.VaryingBondChain`), padded with zeros to the
+chain `VaryingBondChain.zeroPad A` of bond dimension `D`. Cut the ring into blocks. For a block of
 length at least one, the blocked tensor of block `k` of the padded chain vanishes outside the
 rectangle `[0, D_{o_k}) × [0, D_{o_{k+1}})` of the bonds at the ends of the block
 (`VaryingBondChain.chainBlockTensor_zeroPad_eq_zero`). Injectivity of the blocked tensors
@@ -108,7 +108,7 @@ the rectangular matrices along the block, so the condition reads as injectivity 
 rectangular blocked tensor: its matrices, of size `D_{o_k} × D_{o_{k+1}}`, span all matrices of
 that size. The exact product identification is
 `VaryingBondChain.zeroPad_rectangularBlockTensor` in
-`TNLean.MPS.Preparation.RectangularBlocks`. For a block
+`TNLean.MPS.Preparation.Inhomogeneous.RectangularBlocks`. For a block
 of length zero the two readings differ: the padded blocked tensor is the identity `1_D`.
 
 arXiv:2307.01696, footnote to the paragraph "Approximation through the fixed-point state": the

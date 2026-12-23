@@ -55,7 +55,7 @@ prefix Hamiltonian on the longer chain is `0` or at least the gap. This is the f
 interpretation of the local gap in Nachtergaele, arXiv:cond-mat/9410110, condition C2,
 lines 1045--1056. -/
 theorem hamiltonian_prefix_parentChainInteraction_gap_of_local_gap
-    (A : MPTensor α (Fin D)) {R n q : ℕ} {κ : ℝ} (_hκ : 0 < κ)
+    (A : MPTensor α (Fin D)) {R n q : ℕ} {κ : ℝ}
     (hGap : ∀ μ : ℂ, Module.End.HasEigenvalue
       (Matrix.toEuclideanLin (parentChainInteraction A R n).hamiltonian) μ →
         μ = 0 ∨ (κ : ℂ) ≤ μ) :
@@ -81,7 +81,7 @@ is the fixed-ambient form of Nachtergaele's condition C2, arXiv:cond-mat/9410110
 lines 1045--1056. -/
 theorem hamiltonian_restrict_parentChainInteraction_gap_of_local_gap
     (A : MPTensor α (Fin D)) {R W N n : ℕ} (hR : 0 < R) (hRW : R ≤ W)
-    (hWn : W ≤ n) (hnN : n ≤ N) {κ : ℝ} (_hκ : 0 < κ)
+    (hWn : W ≤ n) (hnN : n ≤ N) {κ : ℝ}
     (hGap : ∀ μ : ℂ, Module.End.HasEigenvalue
       (Matrix.toEuclideanLin (parentChainInteraction A R W).hamiltonian) μ →
         μ = 0 ∨ (κ : ℂ) ≤ μ) :
@@ -250,7 +250,7 @@ theorem cyclicWindowSum_hamiltonian_restrict_parentChainInteraction_quadraticFor
     exact (Matrix.isPositive_toEuclideanLin_iff.mpr
       (posSemidef_hamiltonian_restrict_parentChainInteraction A R N
         _)).quadraticForm_sq_ge_of_forall_hasEigenvalue hγ.le
-      (hamiltonian_restrict_parentChainInteraction_gap_of_local_gap A hR hRW hWn hnN hγ
+      (hamiltonian_restrict_parentChainInteraction_gap_of_local_gap A hR hRW hWn hnN
         (hOpenGap W hRW hWm)) v
 
 /-- Gaps above the kernel on finitely many open volumes imply one gap on every open-chain
@@ -350,7 +350,7 @@ theorem ker_hamiltonian_restrict_parentChainInteraction_eq_of_local_kernel (A : 
         ContinuousLinearMap.rightFiberwiseMap (S := (Fin (N - W) → α))
           (Matrix.toEuclideanLin (parentChainInteraction A T W).hamiltonian).toContinuousLinearMap
               (U v) := by
-    simpa only [U, LinearMap.comp_apply, LinearEquiv.coe_coe, ContinuousLinearMap.coe_coe,
+    simpa only [U, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ContinuousLinearMap.coe_coe,
       LinearIsometryEquiv.coe_toLinearEquiv, LinearIsometryEquiv.symm_apply_apply] using
       LinearMap.congr_fun (hamiltonian_restrict_parentChainInteraction_conj_cyclicActiveBlock
         A hT hTW hWn hnN) (U v)

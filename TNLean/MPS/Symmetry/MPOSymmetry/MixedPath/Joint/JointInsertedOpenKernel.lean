@@ -78,15 +78,15 @@ theorem ker_hamiltonian_chainTranslates_blockInserted_eq
     · intro s hs τ
       have hlocal := hv ⟨⟨s, by omega⟩, hs⟩ τ
       rw [mem_range_blockInsertedBoundaryMap_iff] at hlocal
-      change cyclicRestrictₗ (by omega) 2 ⟨s, by omega⟩ τ
+      change cyclicRestrictₗ 2 ⟨s, by omega⟩ τ
         (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) N) v) ∈
           blockInsertedGroundSpace A W 2 at hlocal
-      rwa [cyclicRestrictₗ_eq_contiguousRestrictₗ _ hN hs] at hlocal
+      rwa [cyclicRestrictₗ_eq_contiguousRestrictₗ hs] at hlocal
   · intro hv i τ
     rw [mem_range_blockInsertedBoundaryMap_iff]
-    change cyclicRestrictₗ (Fin.pos i.val) 2 i.val τ
+    change cyclicRestrictₗ 2 i.val τ
       (WithLp.linearEquiv 2 ℂ (NSiteSpace (Fin d) N) v) ∈ blockInsertedGroundSpace A W 2
-    rw [cyclicRestrictₗ_eq_contiguousRestrictₗ _ hN i.property]
+    rw [cyclicRestrictₗ_eq_contiguousRestrictₗ i.property]
     exact contiguousRestrictₗ_blockInsertedGroundSpace_mem A W
       (by omega) i.val.val i.property τ hv
 

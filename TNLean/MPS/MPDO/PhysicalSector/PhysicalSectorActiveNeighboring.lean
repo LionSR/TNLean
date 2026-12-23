@@ -81,20 +81,6 @@ noncomputable def neighboringSupportInclusion
     Matrix (NeighborIndex F k h) (SupportedNeighborIndex F A k h) ℂ :=
   (A.sector k).rightInclusion ⊗ₖ (A.sector h).leftInclusion
 
-/-- The neighboring inclusion is an isometry. -/
-@[deprecated "Use `neighboringSupportInclusion` with the component inclusion isometries."
-  (since := "2026-08-15")]
-theorem neighboringSupportInclusion_isometry
-    (F : PhysicalSectorFactorization K) (A : ActiveFactorSupportData F)
-    (k h : Fin F.sectorCount) :
-    (F.neighboringSupportInclusion A k h)ᴴ *
-        F.neighboringSupportInclusion A k h = 1 := by
-  rw [neighboringSupportInclusion, Matrix.conjTranspose_kronecker,
-    ← Matrix.mul_kronecker_mul,
-    (A.sector k).rightInclusion_isometry,
-    (A.sector h).leftInclusion_isometry]
-  exact Matrix.one_kronecker_one
-
 /-- For active sectors, the neighboring inclusion has range
 $P^R_k \otimes P^L_h$, the right factor support of the source sector tensored
 with the left factor support of the target sector.
@@ -124,15 +110,6 @@ noncomputable def compressedNeighboringOperator
       (SupportedNeighborIndex F A k h) ℂ :=
   ∑ a : Fin D,
     F.compressedRightTensor A k a ⊗ₖ F.compressedLeftTensor A h a
-
-/-- The ambient neighboring operator is the sum of the corresponding
-right-left Kronecker products. -/
-theorem neighboringOperator_eq_sum_kronecker
-    (F : PhysicalSectorFactorization K) (k h : Fin F.sectorCount) :
-    F.neighboringOperator k h =
-      ∑ a : Fin D, F.rightTensor k a ⊗ₖ F.leftTensor h a := by
-  ext x y
-  simp [neighboringOperator, Matrix.sum_apply]
 
 /-- The diagonal neighboring operator $\eta_{k,k}$ of an inactive sector
 vanishes.
@@ -284,12 +261,12 @@ It preserves the normalization in Theorem 4.9(iv), equation `PsiPhi`, lines
 theorem sum_mul_activeSectorFinEquiv
     (H : NeighboringTraceFactorization F) :
     ∑ j : Fin F.activeSectorCount,
-        H.a (F.activeSectorFinEquiv j).1 *
-          H.b (F.activeSectorFinEquiv j).1 = 1 := by
+        H.a (F.activeSectorFinEquiv j).val *
+          H.b (F.activeSectorFinEquiv j).val = 1 := by
   classical
   have hinactive :
       (∑ k : {k : Fin F.sectorCount // ¬ F.IsActiveSector k},
-        H.a k.1 * H.b k.1) = 0 := by
+        H.a k.val * H.b k.val) = 0 := by
     apply Finset.sum_eq_zero
     intro k _
     exact H.diagonal_weight_eq_zero_of_not_isActiveSector k.property
@@ -297,16 +274,16 @@ theorem sum_mul_activeSectorFinEquiv
     (p := F.IsActiveSector) (fun k ↦ H.a k * H.b k)
   calc
     ∑ j : Fin F.activeSectorCount,
-        H.a (F.activeSectorFinEquiv j).1 *
-          H.b (F.activeSectorFinEquiv j).1 =
+        H.a (F.activeSectorFinEquiv j).val *
+          H.b (F.activeSectorFinEquiv j).val =
         ∑ k : {k : Fin F.sectorCount // F.IsActiveSector k},
-          H.a k.1 * H.b k.1 := by
+          H.a k.val * H.b k.val := by
             exact Fintype.sum_equiv F.activeSectorFinEquiv _ _
               (fun _ ↦ rfl)
     _ = (∑ k : {k : Fin F.sectorCount // F.IsActiveSector k},
-          H.a k.1 * H.b k.1) +
+          H.a k.val * H.b k.val) +
           ∑ k : {k : Fin F.sectorCount // ¬ F.IsActiveSector k},
-            H.a k.1 * H.b k.1 := by rw [hinactive, add_zero]
+            H.a k.val * H.b k.val := by rw [hinactive, add_zero]
     _ = ∑ k : Fin F.sectorCount, H.a k * H.b k := by
       convert hsplit using 1
       congr 1
@@ -339,7 +316,7 @@ theorem nonempty_supportedSectorIndex_iff_isActiveSector
 dependent sum with the retained physical index space. -/
 noncomputable def activeSubtypeSigmaEquiv
     (F : PhysicalSectorFactorization K) (A : ActiveFactorSupportData F) :
-    (Σ s : FactorActiveSector F, SupportedSectorIndex F A s.1) ≃
+    (Σ s : FactorActiveSector F, SupportedSectorIndex F A s.val) ≃
       SupportedPhysicalIndex F A :=
   Equiv.sigmaSubtypeEquivOfSubset
     (fun k ↦ SupportedSectorIndex F A k) F.IsActiveSector
@@ -349,8 +326,8 @@ noncomputable def activeSubtypeSigmaEquiv
 /-- The active-subtype equivalence forgets only the proof of activity. -/
 @[simp] theorem activeSubtypeSigmaEquiv_apply
     (F : PhysicalSectorFactorization K) (A : ActiveFactorSupportData F)
-    (s : FactorActiveSector F) (x : SupportedSectorIndex F A s.1) :
-    F.activeSubtypeSigmaEquiv A ⟨s, x⟩ = ⟨s.1, x⟩ :=
+    (s : FactorActiveSector F) (x : SupportedSectorIndex F A s.val) :
+    F.activeSubtypeSigmaEquiv A ⟨s, x⟩ = ⟨s.val, x⟩ :=
   rfl
 
 /-- The active-sector dependent sum with active sectors enumerated by a
@@ -358,10 +335,10 @@ finite ordinal. -/
 noncomputable def activeSectorSigmaEquiv
     (F : PhysicalSectorFactorization K) (A : ActiveFactorSupportData F) :
     (Σ j : Fin F.activeSectorCount,
-      SupportedSectorIndex F A (F.activeSectorFinEquiv j).1) ≃
+      SupportedSectorIndex F A (F.activeSectorFinEquiv j).val) ≃
         SupportedPhysicalIndex F A :=
   (Equiv.sigmaCongrLeft (β := fun s : FactorActiveSector F ↦
-    SupportedSectorIndex F A s.1) F.activeSectorFinEquiv).trans
+    SupportedSectorIndex F A s.val) F.activeSectorFinEquiv).trans
       (F.activeSubtypeSigmaEquiv A)
 
 /-- The enumerated active-sector equivalence preserves the fiber
@@ -369,9 +346,9 @@ coordinates. -/
 @[simp] theorem activeSectorSigmaEquiv_apply
     (F : PhysicalSectorFactorization K) (A : ActiveFactorSupportData F)
     (j : Fin F.activeSectorCount)
-    (x : SupportedSectorIndex F A (F.activeSectorFinEquiv j).1) :
+    (x : SupportedSectorIndex F A (F.activeSectorFinEquiv j).val) :
     F.activeSectorSigmaEquiv A ⟨j, x⟩ =
-      ⟨(F.activeSectorFinEquiv j).1, x⟩ := by
+      ⟨(F.activeSectorFinEquiv j).val, x⟩ := by
   rfl
 
 /-- The physical coordinates of the active restriction, decomposed as the
@@ -380,7 +357,7 @@ noncomputable def activeRestrictionSectorEquiv
     (F : PhysicalSectorFactorization K) (A : ActiveFactorSupportData F) :
     Fin (F.supportedPhysicalDim A) ≃
       Σ j : Fin F.activeSectorCount,
-        SupportedSectorIndex F A (F.activeSectorFinEquiv j).1 :=
+        SupportedSectorIndex F A (F.activeSectorFinEquiv j).val :=
   (F.supportedPhysicalFinEquiv A).trans (F.activeSectorSigmaEquiv A).symm
 
 /-- In active-sector coordinates, the restricted physical slice is the direct
@@ -395,8 +372,8 @@ theorem reindex_physicalSlice_activeRestriction_activeSectors
         (F.activeRestrictionSectorEquiv A)
         (physicalSlice (F.activePhysicalSupportRestriction A) β α) =
       Matrix.blockDiagonal' fun j : Fin F.activeSectorCount ↦
-        F.compressedLeftTensor A (F.activeSectorFinEquiv j).1 β ⊗ₖ
-          F.compressedRightTensor A (F.activeSectorFinEquiv j).1 α := by
+        F.compressedLeftTensor A (F.activeSectorFinEquiv j).val β ⊗ₖ
+          F.compressedRightTensor A (F.activeSectorFinEquiv j).val α := by
   have hfull :=
     F.reindex_physicalSlice_activePhysicalSupportRestriction A β α
   ext ⟨j, x⟩ ⟨l, y⟩
@@ -404,8 +381,8 @@ theorem reindex_physicalSlice_activeRestriction_activeSectors
     (F.activeSectorSigmaEquiv A ⟨j, x⟩))
     (F.activeSectorSigmaEquiv A ⟨l, y⟩)
   have hjl :
-      (F.activeSectorFinEquiv j).1 =
-          (F.activeSectorFinEquiv l).1 ↔ j = l := by
+      (F.activeSectorFinEquiv j).val =
+          (F.activeSectorFinEquiv l).val ↔ j = l := by
     constructor
     · intro h
       apply F.activeSectorFinEquiv.injective
@@ -425,21 +402,21 @@ noncomputable abbrev activeRestrictedPhysicalSectorFactorization
     (F : PhysicalSectorFactorization K) (A : ActiveFactorSupportData F) :
     PhysicalSectorFactorization (F.activePhysicalSupportRestriction A) where
   sectorCount := F.activeSectorCount
-  leftDim := fun j ↦ (A.sector (F.activeSectorFinEquiv j).1).leftDim
-  rightDim := fun j ↦ (A.sector (F.activeSectorFinEquiv j).1).rightDim
+  leftDim := fun j ↦ (A.sector (F.activeSectorFinEquiv j).val).leftDim
+  rightDim := fun j ↦ (A.sector (F.activeSectorFinEquiv j).val).rightDim
   leftDim_pos := fun j ↦
-    (A.sector (F.activeSectorFinEquiv j).1).leftDim_pos_of_isActiveSector
-      (F.activeSectorFinEquiv j).2
+    (A.sector (F.activeSectorFinEquiv j).val).leftDim_pos_of_isActiveSector
+      (F.activeSectorFinEquiv j).property
   rightDim_pos := fun j ↦
-    (A.sector (F.activeSectorFinEquiv j).1).rightDim_pos_of_isActiveSector
-      (F.activeSectorFinEquiv j).2
+    (A.sector (F.activeSectorFinEquiv j).val).rightDim_pos_of_isActiveSector
+      (F.activeSectorFinEquiv j).property
   sectorEquiv := F.activeRestrictionSectorEquiv A
   physicalIsometry := 1
   physicalIsometry_isometry := by simp
   leftTensor := fun j β ↦
-    F.compressedLeftTensor A (F.activeSectorFinEquiv j).1 β
+    F.compressedLeftTensor A (F.activeSectorFinEquiv j).val β
   rightTensor := fun j α ↦
-    F.compressedRightTensor A (F.activeSectorFinEquiv j).1 α
+    F.compressedRightTensor A (F.activeSectorFinEquiv j).val α
   factorization := by
     intro β α
     rw [Matrix.one_mul, Matrix.conjTranspose_one, Matrix.mul_one]
@@ -453,7 +430,7 @@ theorem activeRestrictedPhysicalSectorFactorization_neighboringOperator
     (j l : Fin F.activeSectorCount) :
     (F.activeRestrictedPhysicalSectorFactorization A).neighboringOperator j l =
       F.compressedNeighboringOperator A
-        (F.activeSectorFinEquiv j).1 (F.activeSectorFinEquiv l).1 := by
+        (F.activeSectorFinEquiv j).val (F.activeSectorFinEquiv l).val := by
   ext x y
   simp [neighboringOperator, compressedNeighboringOperator,
     compressedLeftTensor, compressedRightTensor, Matrix.sum_apply]
@@ -468,11 +445,11 @@ theorem activeRestrictedPhysicalSectorFactorization_neighboringOperator_eq_congr
     (j l : Fin F.activeSectorCount) :
     (F.activeRestrictedPhysicalSectorFactorization A).neighboringOperator j l =
       (F.neighboringSupportInclusion A
-          (F.activeSectorFinEquiv j).1 (F.activeSectorFinEquiv l).1)ᴴ *
+          (F.activeSectorFinEquiv j).val (F.activeSectorFinEquiv l).val)ᴴ *
         F.neighboringOperator
-          (F.activeSectorFinEquiv j).1 (F.activeSectorFinEquiv l).1 *
+          (F.activeSectorFinEquiv j).val (F.activeSectorFinEquiv l).val *
         F.neighboringSupportInclusion A
-          (F.activeSectorFinEquiv j).1 (F.activeSectorFinEquiv l).1 := by
+          (F.activeSectorFinEquiv j).val (F.activeSectorFinEquiv l).val := by
   rw [F.activeRestrictedPhysicalSectorFactorization_neighboringOperator,
     F.compressedNeighboringOperator_eq_congruence]
 
@@ -505,10 +482,10 @@ theorem activeRestrictedPhysicalSectorFactorization_neighboringOperator_trace
     ((F.activeRestrictedPhysicalSectorFactorization A).neighboringOperator
         j l).trace =
       (F.neighboringOperator
-        (F.activeSectorFinEquiv j).1 (F.activeSectorFinEquiv l).1).trace := by
+        (F.activeSectorFinEquiv j).val (F.activeSectorFinEquiv l).val).trace := by
   rw [F.activeRestrictedPhysicalSectorFactorization_neighboringOperator]
   exact F.compressedNeighboringOperator_trace A hK hpos
-    (F.activeSectorFinEquiv j).2 (F.activeSectorFinEquiv l).2
+    (F.activeSectorFinEquiv j).property (F.activeSectorFinEquiv l).property
 
 /-- Restriction to the active physical support preserves a neighboring trace
 factorization.
@@ -529,14 +506,14 @@ noncomputable def activeRestrictedPhysicalSectorFactorization_neighboringTraceFa
   neighboringOperator_pos :=
     F.activeRestrictedPhysicalSectorFactorization_neighboringOperator_posSemidef
       A H.neighboringOperator_pos
-  a := fun j ↦ H.a (F.activeSectorFinEquiv j).1
-  b := fun j ↦ H.b (F.activeSectorFinEquiv j).1
+  a := fun j ↦ H.a (F.activeSectorFinEquiv j).val
+  b := fun j ↦ H.b (F.activeSectorFinEquiv j).val
   trace_neighboringOperator := by
     intro j l
     rw [F.activeRestrictedPhysicalSectorFactorization_neighboringOperator_trace
       A hK H.neighboringOperator_pos]
     exact H.trace_neighboringOperator
-      (F.activeSectorFinEquiv j).1 (F.activeSectorFinEquiv l).1
+      (F.activeSectorFinEquiv j).val (F.activeSectorFinEquiv l).val
   sum_mul := H.sum_mul_activeSectorFinEquiv
 
 

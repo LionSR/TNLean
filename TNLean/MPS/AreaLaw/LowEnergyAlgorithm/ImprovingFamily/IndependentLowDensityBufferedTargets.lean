@@ -25,8 +25,9 @@ Theorem `t:aisgapless`, lines 1027–1041, using the hard-truncation comparison
 at lines 927–1005. Its explicit numerical budget is to be discharged by the
 accuracy-dependent scalar choice.
 
-**Scope restriction (interior windows):** The five-region fit conditions and
-buffer `3*w ≤ eta` are explicit; see
+**Scope restriction (interior windows):** The five-region fit conditions
+and the buffer `3*w ≤ eta` are explicit. Extending the construction to
+all intervals is separate; see
 `docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 
 ## Buffered physical low-energy targets at one clipping scale
@@ -41,11 +42,6 @@ This is a conditional supporting comparison for ALVV,
 arXiv:1602.08828v2, Theorem `t:aisgapless`, lines 1027–1041.
 The fixed-bandwidth scalar theorem discharges its explicit residual budget.
 There is no assumption on a global spectral gap.
-
-**Scope restriction (interior windows):** The five-region fit conditions
-and the buffer `3*w ≤ eta` are explicit. Extending the construction to
-all intervals is separate; see
-`docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 -/
 
 section

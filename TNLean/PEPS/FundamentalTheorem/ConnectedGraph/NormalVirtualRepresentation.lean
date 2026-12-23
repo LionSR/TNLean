@@ -40,7 +40,7 @@ theorem edgeGaugeAt_mul (A : Tensor G d)
     (v : V) (ie : IncidentEdge G v) :
     edgeGaugeAt A (fun e => X e * Y e) v ie =
       edgeGaugeAt A X v ie * edgeGaugeAt A Y v ie := by
-  by_cases h : ie.1.1.1 = v
+  by_cases h : ie.val.val.1 = v
   · simp only [edgeGaugeAt, ite_eq_left h]
     rfl
   · simp only [edgeGaugeAt, ite_eq_right h, mul_inv_rev, Units.val_mul,
@@ -50,13 +50,13 @@ theorem edgeGaugeAt_mul (A : Tensor G d)
 edge matrices on the left. Source: arXiv:1804.04964, line 1713. -/
 theorem gaugeVertex_applyGauge (A : Tensor G d)
     (X Y : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ)
-    (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d) :
+    (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d) :
     gaugeVertex (applyGauge A X) Y v η σ =
       gaugeVertex A (fun e => Y e * X e) v η σ := by
   classical
   let MX := fun ie : IncidentEdge G v => edgeGaugeAt A X v ie
   let MY := fun ie : IncidentEdge G v => edgeGaugeAt A Y v ie
-  let f : ((ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) → ℂ :=
+  let f : ((ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) → ℂ :=
     fun ξ => A.component v ξ σ
   have h : Matrix.piKronecker MY *ᵥ (Matrix.piKronecker MX *ᵥ f) =
       Matrix.piKronecker (fun ie => MY ie * MX ie) *ᵥ f := by
@@ -73,7 +73,7 @@ omit [Fintype V] in
 Source: arXiv:1804.04964, Applications, lines 1696–1713. -/
 theorem physicalTensorAction_mul_component (A : Tensor G d)
     (U W : Matrix (Fin d) (Fin d) ℂ)
-    (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d) :
+    (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d) :
     (physicalTensorAction (physicalTensorAction A W) U).component v η σ =
       (physicalTensorAction A (U * W)).component v η σ := by
   classical
@@ -92,15 +92,15 @@ Source: arXiv:1804.04964, Applications, lines 1696–1713. -/
 theorem physicalTensorAction_applyGauge_component (A : Tensor G d)
     (U : Matrix (Fin d) (Fin d) ℂ)
     (X : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ)
-    (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d) :
+    (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d) :
     (physicalTensorAction (applyGauge A X) U).component v η σ =
       gaugeVertex (physicalTensorAction A U) X v η σ := by
   classical
   change (∑ τ : Fin d, U σ τ *
-      ∑ ξ : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1),
+      ∑ ξ : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val),
         (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (η ie) (ξ ie)) *
           A.component v ξ τ) =
-    ∑ ξ : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1),
+    ∑ ξ : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val),
       (∏ ie : IncidentEdge G v, edgeGaugeAt A X v ie (η ie) (ξ ie)) *
         ∑ τ : Fin d, U σ τ * A.component v ξ τ
   simp_rw [Finset.mul_sum]
@@ -131,14 +131,14 @@ private theorem exists_normalPhysicalSymmetry_gauges
     (hSym : Matrix.piKronecker (fun _ : V => M) *ᵥ stateCoeff A =
       stateCoeff A) :
     ∃ X : (e : Edge G) → GL (Fin (A.bondDim e)) ℂ,
-      ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
+      ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
         (physicalTensorAction A M).component v η σ = gaugeVertex A X v η σ := by
   obtain ⟨hDim, X, hX⟩ :=
     gaugeEquiv_physicalTensorAction_of_normal_symmetry A hA hsingle hconn M hSym
   refine ⟨X, ?_⟩
   intro v η σ
   have hη : (fun ie : IncidentEdge G v =>
-      Fin.cast (congr_fun hDim ie.1) (η ie)) = η := by
+      Fin.cast (congr_fun hDim ie.val) (η ie)) = η := by
     funext ie
     apply Fin.ext
     rfl
@@ -152,10 +152,10 @@ private theorem normalPhysicalGauge_product
     (A : Tensor G d) (U : H →* Matrix (Fin d) (Fin d) ℂ)
     (X : H → (e : Edge G) → GL (Fin (A.bondDim e)) ℂ)
     (hX : ∀ (g : H) (v : V)
-      (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
+      (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
       (physicalTensorAction A (U g)).component v η σ = gaugeVertex A (X g) v η σ)
     (g h : H) (v : V)
-    (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d) :
+    (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d) :
     (physicalTensorAction A (U (g * h))).component v η σ =
       gaugeVertex A (fun e => X h e * X g e) v η σ := by
   classical
@@ -175,10 +175,10 @@ private theorem normalPhysicalGauge_product
     _ = gaugeVertex (physicalTensorAction A (U g)) (X h) v η σ :=
       physicalTensorAction_applyGauge_component A (U g) (X h) v η σ
     _ = gaugeVertex (applyGauge A (X g)) (X h) v η σ := by
-      change (∑ ξ : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1),
+      change (∑ ξ : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val),
           (∏ ie : IncidentEdge G v, edgeGaugeAt A (X h) v ie (η ie) (ξ ie)) *
             (physicalTensorAction A (U g)).component v ξ σ) =
-        ∑ ξ : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1),
+        ∑ ξ : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val),
           (∏ ie : IncidentEdge G v, edgeGaugeAt A (X h) v ie (η ie) (ξ ie)) *
             gaugeVertex A (X g) v ξ σ
       refine Finset.sum_congr rfl ?_
@@ -207,7 +207,7 @@ private theorem exists_normal_virtual_lifts
     ∃ ω : (e : Edge G) → ScalarCocycle H,
       ∃ ρvirt : (e : Edge G) → ProjectiveRepresentation (D := A.bondDim e) (ω e),
         (∀ (g : H) (v : V)
-          (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
+          (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
           (physicalTensorAction A (U g)).component v η σ =
             gaugeVertex A (fun e => (ρvirt e).X (g⁻¹)) v η σ) ∧
         ∀ (e : Edge G) (g h k : H),
@@ -284,7 +284,7 @@ theorem exists_virtualRepresentation_of_normal_symmetry
         ∃ R : (e : Edge G) → H →* Matrix.ProjGenLinGroup (Fin (A.bondDim e)) ℂ,
           (∀ (e : Edge G) (g : H), R e g = Matrix.ProjGenLinGroup.mk (X g e)) ∧
           (∀ (g : H) (v : V)
-            (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.1)) (σ : Fin d),
+            (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
             (physicalTensorAction A (U g)).component v η σ =
               gaugeVertex A (fun e => X (g⁻¹) e) v η σ) ∧
           (∀ (e : Edge G) (g h : H),

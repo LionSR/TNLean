@@ -25,7 +25,7 @@ a single seam-wrapping band of `width - L ≥ L + 1` columns is forced.
 The seam-wrapping rectangle is modelled by `torusArcRectangle`, the cyclic
 product of two arcs read through `ZMod.val` cyclic distance.  A
 wraparound-free arc rectangle coincides with the coordinate rectangle of
-`TNLean/PEPS/TorusRectangleRegion.lean`
+`TNLean/PEPS/Graph/Torus/TorusRectangleRegion.lean`
 (`torusArcRectangle_eq_torusContiguousRectangle`).  The translation-invariant
 hypothesis `NormalTorusArcWindowInjectivityHypotheses` asserts injectivity of
 *every* cyclic `L × K` window, the form delivered by translation invariance of
@@ -52,7 +52,7 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 
 The arc computations reduce to natural-number arithmetic through the value of a
 difference in `ZMod n`.  These are the `ZMod` counterparts of the `Fin`-valued
-`val_sub_eq_ite` of `TNLean/PEPS/CycleArcRegion.lean`. -/
+`val_sub_eq_ite` of `TNLean/PEPS/Graph/Region/CycleArcRegion.lean`. -/
 
 /-- The value of a difference in `ZMod n`: the plain difference when the
 subtrahend value is not larger, and the wrapped difference otherwise. -/
@@ -91,7 +91,7 @@ theorem zmod_val_sub_shift (n : ℕ) [NeZero n] (v s : ZMod n) (L : ℕ) (hL : L
 /-! ### The cyclic (seam-wrapping) torus rectangle -/
 
 /-- A wraparound-free cyclic rectangle is the coordinate rectangle of
-`TNLean/PEPS/TorusRectangleRegion.lean`: when the offsets and positive lengths
+`TNLean/PEPS/Graph/Torus/TorusRectangleRegion.lean`: when the offsets and positive lengths
 avoid the seam, the cyclic distances are the plain coordinate offsets.
 
 Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1452 of
@@ -118,8 +118,7 @@ theorem torusArcRectangle_eq_torusContiguousRectangle
 
 /-- A cyclic rectangle of width at least `L` and height at least `K` (and not
 exceeding the torus dimensions) is the union of the cyclic `L × K` windows
-sliding over it.  This is the seam-wrapping counterpart of
-`contiguousRectangle_eq_biUnion_window`.
+sliding over it.
 
 Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1322--1430 of
 `Papers/1804.04964/paper_normal.tex`. -/
@@ -380,7 +379,7 @@ The complement decompositions specialize to the concrete blocked-tensor
 injectivity layer 2 consumes: for a torus tensor `B` whose region predicate is
 `regionInjectivityDataOf B`, each complement is `RegionBlockedTensorInjective`,
 in the shape of `regionBlockedTensorInjective_host` of
-`TNLean/PEPS/NormalEdgeGaugeFamily.lean`. -/
+`TNLean/PEPS/FundamentalTheorem/Normal/NormalEdgeGaugeFamily.lean`. -/
 
 variable {d : ℕ} [Fact (1 < width)] [Fact (1 < height)]
 

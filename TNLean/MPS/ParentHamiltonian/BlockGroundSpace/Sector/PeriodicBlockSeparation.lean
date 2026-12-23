@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPeriodicExpansion
+import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
 import QICLean.Kraus.IrreducibleAction
 import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 
@@ -39,10 +39,6 @@ simultaneous surjectivity directly into the product of cyclic matrix subspaces
 * Perez-Garcia--Verstraete--Wolf--Cirac, arXiv:quant-ph/0608197, direct-sum lemma.
 * Cirac--Perez-Garcia--Schuch--Verstraete, arXiv:2011.12127, line 2362 (TI W-state bound).
 -/
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 noncomputable section
 
@@ -476,7 +472,6 @@ private theorem periodic_pairwise_trace_vanish {α : Type*} [Fintype α]
       ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B)
     (X : Matrix (Fin D₁) (Fin D₁) ℂ) (Y : Matrix (Fin D₂) (Fin D₂) ℂ)
     (hX : X ∈ dualCyclicMatrixSubspace CA.Q (periodicPairSeparationLength D))
-    (_hY : Y ∈ dualCyclicMatrixSubspace CB.Q (periodicPairSeparationLength D))
     (hzero : ∀ σ : Fin (periodicPairSeparationLength D) → α,
       Matrix.trace (X * Kraus.evalWord A (List.ofFn σ)) +
         Matrix.trace (Y * Kraus.evalWord B (List.ofFn σ)) = 0) :
@@ -642,7 +637,7 @@ theorem periodic_pairwise_span_of_not_gaugePhaseEquiv {α : Type*} [Fintype α]
       (∀ σ : Fin S → α, Matrix.trace (X * Kraus.evalWord A (List.ofFn σ)) +
         Matrix.trace (Y * Kraus.evalWord B (List.ofFn σ)) = 0) → X = 0 ∧ Y = 0 := by
     intro X Y hX hY hzero
-    have hX0 := periodic_pairwise_trace_vanish hA hB hD₁ hm₁ CA CB hNe X Y hX hY hzero
+    have hX0 := periodic_pairwise_trace_vanish hA hB hD₁ hm₁ CA CB hNe X Y hX hzero
     rw [hX0] at hzero
     refine ⟨hX0, eq_zero_of_trace_mul_evalWord_eq_zero CB
       (by dsimp only [S, L₀, periodicPairSeparationLength]; omega) hY ?_⟩

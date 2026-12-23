@@ -166,8 +166,8 @@ theorem exists_one_add_sq_mul_exp_neg_rpow_le {c α : ℝ} (hc : 0 < c) (hα : 0
 /-- `n^{-jK}` written as an exponential. -/
 private theorem inv_pow_pow_eq_exp {n : ℕ} (hn : 0 < n) (K j : ℕ) :
     ((n : ℝ) ^ K)⁻¹ ^ j = exp (-(j * (K * Real.log n))) := by
-  rw [← exp_log (by exact_mod_cast hn : (0 : ℝ) < n), ← exp_nat_mul, ← exp_neg,
-    ← exp_nat_mul, exp_log (by exact_mod_cast hn : (0 : ℝ) < n)]
+  rw [← exp_log (by exact_mod_cast hn : (0 : ℝ) < n), ← Real.exp_natCast_mul, ← exp_neg,
+    ← Real.exp_natCast_mul, exp_log (by exact_mod_cast hn : (0 : ℝ) < n)]
   ring_nf
 
 /-- The final comparison of the scales: a prefactor at most `n` times `n²` is
@@ -253,7 +253,7 @@ theorem amplification_scale_bounds_of_threshold_le {g v c C C₀ α : ℝ} (hg :
   have hr0 : 0 ≤ r := Nat.cast_nonneg _
   -- The prefactor bound `|S₀| ≤ C₀ n²` and `M₀ ≤ e^{g t / 4}`.
   have hSn : (S : ℝ) ≤ C₀ * exp (2 * L) := by
-    rw [hLdef, show 2 * Real.log n = (2 : ℕ) * Real.log n by norm_num, exp_nat_mul,
+    rw [hLdef, show 2 * Real.log n = (2 : ℕ) * Real.log n by norm_num, Real.exp_natCast_mul,
       exp_log hn0]
     exact hS
   have hM : (I + 3 * w) / 2 ≤ g * t / 4 := by rw [hgt]; nlinarith only [hI, hw, hKL]

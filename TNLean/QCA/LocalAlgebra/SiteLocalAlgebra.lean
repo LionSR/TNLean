@@ -75,11 +75,6 @@ lemma restrictConfig_refl {V : Type*} {X : V → Type*} {Λ : Finset V}
     (x : ManyBody.RegionConfig X Λ) : restrictConfig (le_rfl : Λ ⊆ Λ) x = x :=
   rfl
 
-lemma restrictConfig_trans {V : Type*} {X : V → Type*} {Λ Γ Δ : Finset V}
-    (hΛΓ : Λ ⊆ Γ) (hΓΔ : Γ ⊆ Δ) (x : ManyBody.RegionConfig X Δ) :
-    restrictConfig hΛΓ (restrictConfig hΓΔ x) = restrictConfig (hΛΓ.trans hΓΔ) x :=
-  rfl
-
 /-- Split a configuration on `Γ` into its restrictions to `Λ` and `Γ \ Λ`. -/
 def splitConfigEquiv {V : Type*} [DecidableEq V] {X : V → Type*} {Λ Γ : Finset V} (h : Λ ⊆ Γ) :
     ManyBody.RegionConfig X Γ ≃
@@ -114,13 +109,6 @@ lemma restrictConfig_sdiff_splitConfigEquiv_symm {V : Type*} [DecidableEq V] {X 
     restrictConfig (Finset.sdiff_subset : Γ \ Λ ⊆ Γ) ((splitConfigEquiv h).symm p) = p.2 :=
   congrArg Prod.snd ((splitConfigEquiv h).apply_symm_apply p)
 
-lemma splitConfigEquiv_snd_eq_iff_restrict_sdiff {V : Type*} [DecidableEq V] {X : V → Type*}
-    {Λ Γ : Finset V} (h : Λ ⊆ Γ) (x y : ManyBody.RegionConfig X Γ) :
-    (splitConfigEquiv h x).2 = (splitConfigEquiv h y).2 ↔
-      restrictConfig (Finset.sdiff_subset : Γ \ Λ ⊆ Γ) x =
-        restrictConfig (Finset.sdiff_subset : Γ \ Λ ⊆ Γ) y :=
-  Iff.rfl
-
 lemma splitConfigEquiv_sdiff_snd_eq_iff_restrict {V : Type*} [DecidableEq V] {X : V → Type*}
     {Λ Γ : Finset V} (h : Λ ⊆ Γ) (x y : ManyBody.RegionConfig X Γ) :
     (splitConfigEquiv (Finset.sdiff_subset : Γ \ Λ ⊆ Γ) x).2 =
@@ -137,40 +125,6 @@ lemma splitConfigEquiv_sdiff_snd_eq_iff_restrict {V : Type*} [DecidableEq V] {X 
       exact (Finset.mem_sdiff.mp i.property).2
         (Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp i.property).1, hi⟩)
     exact congrFun hxy ⟨i.val, hiΛ⟩
-
-lemma splitConfigEquiv_snd_eq_iff_restrict_right {V : Type*} [DecidableEq V] {X : V → Type*}
-    {Λ Γ : Finset V} (hΛΓ : Disjoint Λ Γ) (x y : ManyBody.RegionConfig X (Λ ∪ Γ)) :
-    (splitConfigEquiv (Finset.subset_union_left : Λ ⊆ Λ ∪ Γ) x).2 =
-        (splitConfigEquiv (Finset.subset_union_left : Λ ⊆ Λ ∪ Γ) y).2 ↔
-      restrictConfig (Finset.subset_union_right : Γ ⊆ Λ ∪ Γ) x =
-        restrictConfig (Finset.subset_union_right : Γ ⊆ Λ ∪ Γ) y := by
-  constructor
-  · intro hxy
-    funext i
-    exact congrFun hxy ⟨i.val, Finset.mem_sdiff.mpr
-      ⟨Finset.mem_union_right Λ i.property, hΛΓ.notMem_of_mem_right_finset i.property⟩⟩
-  · intro hxy
-    funext i
-    exact congrFun hxy ⟨i.val,
-      (Finset.mem_union.mp (Finset.mem_sdiff.mp i.property).1).resolve_left
-        (Finset.mem_sdiff.mp i.property).2⟩
-
-lemma splitConfigEquiv_snd_eq_iff_restrict_left {V : Type*} [DecidableEq V] {X : V → Type*}
-    {Λ Γ : Finset V} (hΛΓ : Disjoint Λ Γ) (x y : ManyBody.RegionConfig X (Λ ∪ Γ)) :
-    (splitConfigEquiv (Finset.subset_union_right : Γ ⊆ Λ ∪ Γ) x).2 =
-        (splitConfigEquiv (Finset.subset_union_right : Γ ⊆ Λ ∪ Γ) y).2 ↔
-      restrictConfig (Finset.subset_union_left : Λ ⊆ Λ ∪ Γ) x =
-        restrictConfig (Finset.subset_union_left : Λ ⊆ Λ ∪ Γ) y := by
-  constructor
-  · intro hxy
-    funext i
-    exact congrFun hxy ⟨i.val, Finset.mem_sdiff.mpr
-      ⟨Finset.mem_union_left Γ i.property, hΛΓ.notMem_of_mem_left_finset i.property⟩⟩
-  · intro hxy
-    funext i
-    exact congrFun hxy ⟨i.val,
-      (Finset.mem_union.mp (Finset.mem_sdiff.mp i.property).1).resolve_right
-        (Finset.mem_sdiff.mp i.property).2⟩
 
 /-! ### Canonical identity-tensor inclusions -/
 

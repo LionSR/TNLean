@@ -9,7 +9,7 @@ import TNLean.MPS.ParentHamiltonian.BulkObservable.PrimitiveLocalParentInteracti
 import TNLean.MPS.ParentHamiltonian.Gap.BlockOpenGroundSpaceAtSimultaneousInjectivity
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
-import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalSupport
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.BlockedQuasiLocalSupport
 import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!

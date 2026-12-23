@@ -166,8 +166,9 @@ theorem regularLeg_commute_iff_entries (A : Matrix (ι → G) (ι → G) ℂ) :
   constructor
   · intro h g a c
     have he := congrFun (LinearMap.congr_fun (h g).eq (Pi.single c 1)) (g • a)
-    simp only [Module.End.mul_apply, regularLegRepresentation_single,
-      Matrix.toLin'_apply, Matrix.mulVec_single_one, regularLegRepresentation_apply,
+    simp only [mul_apply_eq_comp, regularLegRepresentation_single,
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_single_one,
+        regularLegRepresentation_apply,
       inv_smul_smul] at he
     exact he
   · intro h g
@@ -176,8 +177,9 @@ theorem regularLeg_commute_iff_entries (A : Matrix (ι → G) (ι → G) ℂ) :
     apply (Pi.basisFun ℂ (ι → G)).ext
     intro c
     funext a
-    simp only [Pi.basisFun_apply, Module.End.mul_apply, regularLegRepresentation_single,
-      Matrix.toLin'_apply, Matrix.mulVec_single_one, regularLegRepresentation_apply]
+    simp only [Pi.basisFun_apply, mul_apply_eq_comp, regularLegRepresentation_single,
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_single_one,
+        regularLegRepresentation_apply]
     change A a (g • c) = A (g⁻¹ • a) c
     simpa only [smul_inv_smul] using h g (g⁻¹ • a) c
 

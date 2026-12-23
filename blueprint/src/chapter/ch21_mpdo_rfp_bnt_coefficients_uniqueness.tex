@@ -152,9 +152,13 @@
         c^{(L)}_{e(\alpha),e(\beta),e(\gamma)}.
         \notag
     \end{align}
-    Lemma~\ref{thm:mpdo_vertical_coefficients_not_presentation_invariant}
-    shows why equality of the horizontal periodic operator families alone
-    cannot replace the specified relation between vertical representatives.
+    Equality of the horizontal periodic operator families alone cannot
+    replace the relation between vertical representatives: the idempotents
+    $P=\bigl(\begin{smallmatrix}1&0\\0&0\end{smallmatrix}\bigr)$ and
+    $Q=\bigl(\begin{smallmatrix}1&3/4\\0&0\end{smallmatrix}\bigr)$, as tensors
+    with one-dimensional physical space, have the same periodic operators, but
+    their normalized vertical representatives $P$ and $\frac45Q$ have the
+    structure coefficients $1$ and $(\frac45)^L$.
 \end{lemma}
 \begin{proof}\leanok
     The algebra conditions for the two vertical basis-of-normal-tensors decompositions give the
@@ -211,153 +215,6 @@
     \end{align}
     where the last equality uses $s_\alpha s_\beta=s_\gamma$ and
     $s_\gamma\ne0$.
-\end{proof}
-
-% Project-derived counterexample to the cross-presentation assertion formerly
-% proposed in #6395. CPSV16 does not state this assertion.
-\begin{definition}[Horizontally gauge-equivalent tensors with distinct vertical normalizations]%
-    \label{def:mpdo_vertical_coefficient_presentation_counterexample}
-    \lean{MPOTensor.VerticalCoefficientPresentationCounterexample.leftMPO}
-    \lean{MPOTensor.VerticalCoefficientPresentationCounterexample.rightMPO}
-    \lean{MPOTensor.VerticalCoefficientPresentationCounterexample.leftClause}
-    \lean{MPOTensor.VerticalCoefficientPresentationCounterexample.rightClause}
-    \leanok
-    \uses{def:mpo_tensor,def:mpdo_bnt_algebra_tensor_clause}
-    Let
-    \begin{align}
-        P & =\begin{pmatrix}1&0\\0&0\end{pmatrix},
-        \notag                                        \\
-        X & =\begin{pmatrix}1&-3/4\\0&1\end{pmatrix},
-        \notag                                        \\
-        Q & =XPX^{-1}
-        =\begin{pmatrix}1&3/4\\0&0\end{pmatrix}.
-        \notag
-    \end{align}
-    Define MPO tensors with one-dimensional physical space by
-    $M_P^{00}=P$ and $M_Q^{00}=Q$. Thus $M_Q$ is the gauge transform of $M_P$ by $X$:
-    \begin{tenkzequation}
-        % Formula: M_Q^{00}=X M_P^{00} X^{-1}, that is Q=XPX^{-1}, from the
-        % displays above.  Project-derived example; not a figure of
-        % arXiv:1606.00608.  The gauge drawing follows the convention of
-        % Definition~\ref{def:gauge_equiv}.
-        % Ink-to-index map: the boxes are the MPO tensors M_Q and M_P, whose
-        % north and south legs carry the one-dimensional physical space; the
-        % side nodes are the gauge matrices X and X^{-1} acting on the
-        % virtual legs.
-        % Contraction set: the two internal horizontal bonds, implementing
-        % the products XP and PX^{-1}.
-        % Boundary signature: (virtual-west=1 | virtual-east=1 |
-        % physical-up=1 | physical-down=1) on both sides.
-        \tenkzkernel
-        \begin{tenkz}[boundary=open, cols=1]
-            \tn[skin=mpo, size=l, ports={90:physical, 270:physical}]{M_Q}
-        \end{tenkz}
-        $ = $
-        \begin{tenkz}[boundary=open]
-            \tn[skin=ring]{X} &
-            \tn[skin=mpo, size=l, ports={90:physical, 270:physical}]{M_P} &
-            \tn[skin=ring]{X^{-1}}
-        \end{tenkz}
-    \end{tenkzequation}
-    Equip them with single-element vertical
-    basis-of-normal-tensors decompositions whose normalized representatives and positive
-    multiplicity weights are
-    \begin{align}
-        A_P & =P,
-        \notag           \\
-        m_P & =1,
-        \notag           \\
-        A_Q & =\frac45Q,
-        \notag           \\
-        m_Q & =\frac54.
-        \notag
-    \end{align}
-    The corresponding positive diagonal matrices $\chi$ in the algebra condition are
-    $[1]$ and $[4/5]$. No horizontal canonical-form assumption is imposed
-    on the sheared tensor $M_Q$.
-\end{definition}
-
-\begin{lemma}[Horizontal periodic equality alone does not determine vertical BNT coefficients]%
-    \label{thm:mpdo_vertical_coefficients_not_presentation_invariant}
-    \lean{MPOTensor.VerticalCoefficientPresentationCounterexample.%
-        leftMPO_gaugeEquiv_rightMPO}
-    \lean{MPOTensor.VerticalCoefficientPresentationCounterexample.%
-        leftMPO_sameMPV₂Pos_rightMPO}
-    \lean{MPOTensor.VerticalCoefficientPresentationCounterexample.leftMPO_isMPDO}
-    \lean{MPOTensor.VerticalCoefficientPresentationCounterexample.rightMPO_isMPDO}
-    \lean{MPOTensor.VerticalCoefficientPresentationCounterexample.leftClause_coeff}
-    \lean{MPOTensor.VerticalCoefficientPresentationCounterexample.rightClause_coeff}
-    \lean{MPOTensor.VerticalCoefficientPresentationCounterexample.%
-        sameMPV₂Pos_and_no_relabelled_coefficient_equality}
-    \leanok
-    \uses{def:mpdo,def:gauge_equiv,def:same_mpv2_pos,def:mpdo_vertical_coefficient_presentation_counterexample}
-    The tensors $M_P$ and $M_Q$ are related by the nonunitary gauge $X$.
-    For every positive length $N$, their unnormalized periodic operators
-    satisfy $\rho^{(N)}(M_P)=\rho^{(N)}(M_Q)$.
-    In particular, both tensors generate matrix product density operators.
-    Their chosen vertical basis-of-normal-tensors decompositions nevertheless have structure
-    coefficients
-    \begin{align}
-        c_P^{(L)} & =1,
-        \notag                               \\
-        c_Q^{(L)} & =\left(\frac45\right)^L.
-        \notag
-    \end{align}
-    Hence there is no relabelling of the singleton label sets for which,
-    at every positive length,
-    \begin{align}
-        c_Q^{(L)}(\alpha,\beta,\gamma)
-         & =c_P^{(L)}(e(\alpha),e(\beta),e(\gamma)).
-        \notag
-    \end{align}
-    Indeed, the two sides at length one are $4/5$ and $1$.
-
-    While Lemma~\ref{thm:mpdo_bnt_label_coeff_unique} guarantees uniqueness of
-    structure coefficients for a fixed operator family, this counterexample shows
-    that periodic operator equality alone does not constrain the structure coefficients
-    of independent vertical decompositions across nonunitary gauge changes.
-\end{lemma}
-\begin{proof}\leanok
-    The identities $P^2=P$, $Q^2=Q$, and
-    $\tr(P)=\tr(Q)=1$ prove the periodic equality. The Frobenius norms of
-    $P$ and $Q$ are $1$ and $5/4$, respectively, which gives the
-    normalized representatives and multiplicity weights. Their products
-    satisfy
-    \begin{align}
-        A_P^2 & =A_P,
-        \notag               \\
-        A_Q^2 & =\frac45A_Q.
-        \notag
-    \end{align}
-    Taking the $L$-fold vertical operators gives
-    $c_P^{(L)}=1$ and $c_Q^{(L)}=(4/5)^L$.
-    Their values at $L=1$ exclude the only possible relabelling.
-\end{proof}
-
-\begin{lemma}[Length independence is not preserved by horizontal periodic equality alone]%
-    \label{thm:mpdo_vertical_length_independence_not_presentation_invariant}
-    \lean{MPOTensor.VerticalCoefficientPresentationCounterexample.%
-        leftClause_lengthIndependent}
-    \lean{MPOTensor.VerticalCoefficientPresentationCounterexample.%
-        rightClause_not_lengthIndependent}
-    \lean{MPOTensor.VerticalCoefficientPresentationCounterexample.%
-        sameMPV₂Pos_and_lengthIndependent_mismatch}
-    \leanok
-    \uses{def:same_mpv2_pos,def:mpdo_bnt_label_length_independent,def:mpdo_vertical_coefficient_presentation_counterexample}
-    The structure coefficients in the vertical decomposition of $M_P$ are
-    length independent, whereas those in the chosen vertical decomposition
-    of $M_Q$ are not. More precisely,
-    \begin{align}
-        c_P^{(L)} & =1,
-        \notag                      \\
-        c_Q^{(1)} & =\frac45,
-        \notag                      \\
-        c_Q^{(2)} & =\frac{16}{25}.
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    The first family is constant, whereas $c_Q^{(1)}\ne c_Q^{(2)}$.
 \end{proof}
 
 \begin{lemma}[Associativity constraint on the structure coefficients]%

@@ -61,7 +61,7 @@ theorem canonical_transfer_pow_sub_stationary_le_geometric
     (hNorm : Kraus.mapLM A 1 = 1) :
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧ ∀ N : ℕ, 1 ≤ N →
       ‖Module.End.toContinuousLinearMap Mat
-        (Kraus.mapLM A ^ N - fnwLimitMap Λ (by simp [hΛtr]))‖ ≤ C * r ^ N := by
+        (Kraus.mapLM A ^ N - fnwLimitMap Λ)‖ ≤ C * r ^ N := by
   let B : MPSTensor d D := fun i => (A i)ᴴ
   have hBnorm : ∑ i, (B i)ᴴ * B i = 1 := by
     simpa [B, Kraus.transferMap_apply] using hNorm
@@ -81,7 +81,7 @@ theorem canonical_transfer_pow_sub_stationary_le_geometric
       Λ hΛpos.posSemidef hΛne hΛfix
   have hP : Kraus.HasComplementaryFixedPointGap B Λ :=
     ⟨hBnorm, hΛne, hΛpos.posSemidef, hΛfix, hgap⟩
-  let P := fnwLimitMap Λ hP.trace_ne_zero
+  let P := fnwLimitMap Λ
   have hFnw : fnwTransferMap B = Kraus.mapLM A := by
     simp [fnwTransferMap, B]
   have hR : spectralRadius ℂ (Module.End.toContinuousLinearMap Mat
@@ -117,9 +117,9 @@ theorem canonical_transfer_pow_tendsto_stationary_trace
       (tendsto_pow_atTop_nhds_zero_of_lt_one hr.le hr1)).mul_const ‖X‖)
   filter_upwards [eventually_ge_atTop 1] with N hN
   have h := (Module.End.toContinuousLinearMap Mat
-    (Kraus.mapLM A ^ N - fnwLimitMap Λ (by simp [hΛtr]))).le_of_opNorm_le
+    (Kraus.mapLM A ^ N - fnwLimitMap Λ)).le_of_opNorm_le
       (hbound N hN) X
-  change ‖(Kraus.mapLM A ^ N) X - fnwLimitMap Λ _ X‖ ≤ C * r ^ N * ‖X‖ at h
+  change ‖(Kraus.mapLM A ^ N) X - fnwLimitMap Λ X‖ ≤ C * r ^ N * ‖X‖ at h
   simpa only [fnwLimitMap_apply_of_trace_eq_one Λ X hΛtr] using h
 
 /-- The exact iterate identity behind the physical asymptotic formula.
@@ -135,10 +135,10 @@ theorem twistedTransferIter_eq_phase_mul_transfer_pow
   induction N with
   | zero => simp [twistedTransferIter, ← Matrix.mul_assoc, hV]
   | succ N ih =>
-    rw [twistedTransferIter, pow_succ', Module.End.mul_apply]
+    rw [twistedTransferIter, pow_succ', mul_apply_eq_comp]
     change twistedTransferMap A u (twistedTransferIter A u N X) = _
     rw [ih, map_smul, twistedTransfer_eq_phase_mul_transfer A u V μ hInter]
-    simp [← Matrix.mul_assoc, hV', pow_succ', Module.End.mul_apply, smul_smul, mul_comm μ]
+    simp [← Matrix.mul_assoc, hV', pow_succ', smul_smul, mul_comm μ]
 
 /-- After removing its peripheral phase, the twisted transfer iterate converges
 on every virtual input to the rank-one stationary projection. Composing this
@@ -330,16 +330,16 @@ theorem physicalStringOrderParam_phase_adjusted_le_geometric
     rw [← mul_assoc, inv_mul_cancel₀ (pow_ne_zero N
       (Complex.ne_zero_of_norm_eq_one hμ)), one_mul]
     rfl
-  have hlimit : ℓ (fnwLimitMap Λ (by simp [hΛtr]) Y) =
+  have hlimit : ℓ (fnwLimitMap Λ Y) =
       Matrix.trace (Λ * Vᴴ * twistedTransferMap A y 1) *
         Matrix.trace (Λ * twistedTransferMap A x V) := by
     rw [fnwLimitMap_apply_of_trace_eq_one Λ Y hΛtr, map_smul, hℓ_apply, smul_eq_mul]
     simp only [Y, Matrix.mul_one, Matrix.mul_assoc]
   rw [hphase, ← hlimit, ← map_sub]
   have hp := (Module.End.toContinuousLinearMap Mat
-    (Kraus.mapLM A ^ N - fnwLimitMap Λ (by simp [hΛtr]))).le_of_opNorm_le
+    (Kraus.mapLM A ^ N - fnwLimitMap Λ)).le_of_opNorm_le
       (hpow N hN) Y
-  change ‖(Kraus.mapLM A ^ N) Y - fnwLimitMap Λ _ Y‖ ≤ C * r ^ N * ‖Y‖ at hp
+  change ‖(Kraus.mapLM A ^ N) Y - fnwLimitMap Λ Y‖ ≤ C * r ^ N * ‖Y‖ at hp
   exact (hℓ _).trans ((mul_le_mul_of_nonneg_left hp hM.le).trans (by
     nlinarith [pow_nonneg hr.le N]))
 

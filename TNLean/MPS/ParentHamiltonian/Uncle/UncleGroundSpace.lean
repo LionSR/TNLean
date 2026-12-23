@@ -93,12 +93,12 @@ theorem hamiltonian_uncleInteraction_apply_eq_zero_iff_boundary_windows
     Matrix.toEuclideanLin (translationInvariant N (uncleInteraction A B R L)).hamiltonian
         ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm ψ) = 0 ↔
       ∀ (i : Fin N) (τ : Fin N → α),
-        cyclicRestrictₗ (Fin.pos i) 2 i τ ψ ∈ uncleBoundarySpace A B R L 2 := by
+        cyclicRestrictₗ 2 i τ ψ ∈ uncleBoundarySpace A B R L 2 := by
   rw [hamiltonian_uncleInteraction_apply_eq_zero_iff A B R L hN]
   apply forall_congr' fun i ↦ forall_congr' fun τ ↦ ?_
   simpa [LinearMap.withLpMap] using
     (mem_uncleBoundarySpace_two_iff A B R L
-      (cyclicRestrictₗ (Fin.pos i) 2 i τ ψ)).symm
+      (cyclicRestrictₗ 2 i τ ψ)).symm
 
 omit [DecidableEq α] [Fintype α] in
 /-- The source's derived intersection property reconstructs the full open
@@ -111,7 +111,7 @@ theorem mem_uncleBoundarySpace_of_cyclic_windows [Finite α]
     (hPert : Kraus.IsInjective (uncleBoundaryLetter A B R L))
     {N : ℕ} (hN : 2 ≤ N) (ψ : NSiteSpace α N)
     (hwindow : ∀ (i : Fin N) (τ : Fin N → α),
-      cyclicRestrictₗ (Fin.pos i) 2 i τ ψ ∈ uncleBoundarySpace A B R L 2) :
+      cyclicRestrictₗ 2 i τ ψ ∈ uncleBoundarySpace A B R L 2) :
     ψ ∈ uncleBoundarySpace A B R L N := by
   have : Fintype α := Fintype.ofFinite α
   by_cases hd : IsEmpty α
@@ -129,8 +129,7 @@ theorem mem_uncleBoundarySpace_of_cyclic_windows [Finite α]
   · intro s hs τ
     let i : Fin N := ⟨s, by omega⟩
     have h := hwindow i τ
-    rw [cyclicRestrictₗ_eq_contiguousRestrictₗ (Fin.pos i) hN
-      (show i.val + 2 ≤ N from hs)] at h
+    rw [cyclicRestrictₗ_eq_contiguousRestrictₗ (show i.val + 2 ≤ N from hs)] at h
     exact h
 
 /-- The actual periodic uncle Hamiltonian kernel is the span of the two
@@ -160,7 +159,7 @@ theorem ker_hamiltonian_uncleInteraction_eq_span_mpv
     have hleft := mem_uncleBoundarySpace_of_cyclic_windows A B R L hPert (by omega) ψ hwindow
     let t : Fin (n + 2) := 1
     have hshift : ∀ (i : Fin (n + 2)) (τ : (Fin (n + 2) → α)),
-        cyclicRestrictₗ (Fin.pos i) 2 i τ (cyclicTranslateState (-t) ψ) ∈
+        cyclicRestrictₗ 2 i τ (cyclicTranslateState (-t) ψ) ∈
           uncleBoundarySpace A B R L 2 := by
       intro i τ
       rw [cyclicRestrictₗ_cyclicTranslateState]

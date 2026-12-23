@@ -5,6 +5,7 @@ Authors: Sirui Lu
 -/
 import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
 import TNLean.MPS.Examples.CZX.CZXUnitary
+import TNLean.Algebra.CyclicSuccessor
 
 /-!
 # The `ℤ₂` group-cocycle operator as a symmetry of spin-chain Hamiltonians
@@ -139,18 +140,6 @@ noncomputable def rooseHamiltonian (N : ℕ) [NeZero N] (μ : ℂ) :
 
 /-! ### The parity computation -/
 
-private theorem one_ne_zero_of_two_le (hN : 2 ≤ N) : (1 : Fin N) ≠ 0 := by
-  intro h
-  have h' := congrArg Fin.val h
-  rw [Fin.val_one', Fin.val_zero, Nat.mod_eq_of_lt (by omega)] at h'
-  exact one_ne_zero h'
-
-private theorem sub_one_ne_self (hN : 2 ≤ N) (j : Fin N) : j - 1 ≠ j := fun h ↦
-  one_ne_zero_of_two_le hN (sub_eq_self.mp h)
-
-private theorem add_one_ne_self (hN : 2 ≤ N) (j : Fin N) : j + 1 ≠ j := fun h ↦
-  one_ne_zero_of_two_le hN (add_eq_left.mp h)
-
 /-- Flipping bit `j` multiplies the controlled-`Z` sign by the signs of the two neighbours. -/
 private theorem neg_one_pow_czExponent_flipAt (hN : 2 ≤ N) (j : Fin N) (u : Fin N → Fin 2) :
     (-1 : ℂ) ^ czExponent (flipAt j u) =
@@ -158,8 +147,8 @@ private theorem neg_one_pow_czExponent_flipAt (hN : 2 ≤ N) (j : Fin N) (u : Fi
   let r : Fin N → ℂ := fun n ↦
     if n = j - 1 then (-1) ^ (u (j - 1)).val else if n = j then (-1) ^ (u (j + 1)).val else 1
   have hr : ∏ n, r n = (-1) ^ (u (j - 1)).val * (-1) ^ (u (j + 1)).val := by
-    rw [Finset.prod_eq_mul (j - 1) j (sub_one_ne_self hN j)]
-    · simp [r, (sub_one_ne_self hN j).symm]
+    rw [Finset.prod_eq_mul (j - 1) j (Fin.sub_one_ne_self hN j)]
+    · simp [r, (Fin.sub_one_ne_self hN j).symm]
     · intro n _ hn
       simp [r, hn.1, hn.2]
     · simp
@@ -169,14 +158,14 @@ private theorem neg_one_pow_czExponent_flipAt (hN : 2 ≤ N) (j : Fin N) (u : Fi
     intro n
     by_cases h1 : n = j - 1
     · subst h1
-      have hne : j - 1 ≠ j := sub_one_ne_self hN j
+      have hne : j - 1 ≠ j := Fin.sub_one_ne_self hN j
       simp only [flipAt_apply, hne, sub_add_cancel, ite_true, ite_false, r]
       generalize u (j - 1) = a
       generalize u j = b
       fin_cases a <;> fin_cases b <;> simp [Fin.rev]
     · by_cases h2 : n = j
       · subst h2
-        simp only [flipAt_apply, add_one_ne_self hN n, ite_true, ite_false, h1, r]
+        simp only [flipAt_apply, Fin.add_one_ne_self hN n, ite_true, ite_false, h1, r]
         generalize u n = a
         generalize u (n + 1) = b
         fin_cases a <;> fin_cases b <;> simp [Fin.rev]

@@ -38,8 +38,8 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 private abbrev R (v : X) := verticalTwoPlaquetteRegion v
-private abbrev e₀ (v : X) := (verticalTwoPlaquetteCycleBond v 0).1
-private abbrev e₁ (v : X) := (verticalTwoPlaquetteCycleBond v 1).1
+private abbrev e₀ (v : X) := (verticalTwoPlaquetteCycleBond v 0).val
+private abbrev e₁ (v : X) := (verticalTwoPlaquetteCycleBond v 1).val
 
 /-- A complete original-spin measurement is chosen before the flux and every
 native crossing label. The six sites, tree and two distinct reference bonds are
@@ -58,8 +58,8 @@ theorem IsGIsometric.exists_torusPhysicalChargePairReturnMeasurement
       ∀ (k : G) (θ : {e : Edge Γₜ // ManyBody.IsRegionBoundaryEdge (R v) e} → G),
         let ψ := regularWeightedOpenRegionWeight (torusIncidentSite a) (R v)
           (fun _ => 1) (fun η => σ.character
-            (p * (η ⟨(e₁ v).1,Or.inl (e₁ v).2.1⟩)⁻¹ * k⁻¹ *
-              η ⟨(e₀ v).1,Or.inl (e₀ v).2.1⟩)) θ
+            (p * (η ⟨(e₁ v).val,Or.inl (e₁ v).property.1⟩)⁻¹ * k⁻¹ *
+              η ⟨(e₀ v).val,Or.inl (e₀ v).property.1⟩)) θ
         let φ := (σ.character k⁻¹ / Module.finrank ℂ H) •
           (fun s => regularChargePairOpenRegionMatrix (torusIncidentSite a)
             (R v) (e₀ v) (e₁ v) σ.character p s θ)
@@ -70,6 +70,6 @@ theorem IsGIsometric.exists_torusPhysicalChargePairReturnMeasurement
     (fun w => ha.isGIsometric_torusIncidentSite w) (verticalTwoPlaquetteRegion v)
     (verticalTwoPlaquetteTree v) (verticalTwoPlaquetteTree_le v)
     (verticalTwoPlaquetteTree_isTree v) (verticalTwoPlaquetteIso v 0)
-    (verticalTwoPlaquetteCycleBond v 0).1 (verticalTwoPlaquetteCycleBond v 1).1 hne p
+    (verticalTwoPlaquetteCycleBond v 0).val (verticalTwoPlaquetteCycleBond v 1).val hne p
 
 end TNLean.PEPS

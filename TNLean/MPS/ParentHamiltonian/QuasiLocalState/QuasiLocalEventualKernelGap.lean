@@ -123,7 +123,7 @@ theorem exists_pos_multiblock_localCommutator_gap_of_eventual_kernel
     tendsto_atTop_mono (fun n => by dsimp [N]; omega) tendsto_id
   obtain ⟨ψ, hg, hu⟩ := (hP j).exists_eventually_unit_map_groundSpace (hρ j) N hN
   apply multiblock_localCommutator_gap_of_openInteraction_gap
-    A ρ hP hρ hDistinct j h hh X hR hcenter ψ hγ.le
+    A ρ hP hρ hDistinct j h hh X hR hcenter ψ
   · filter_upwards [hN.eventually hker] with n hn
     rwa [map_groundSpace_toTensorFromBlocks_eq_iSup μ A hμ] at hn
   · exact Eventually.of_forall fun n => hgap (N n)

@@ -36,13 +36,6 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
 
-open scoped Matrix.Norms.L2Operator in
-private theorem unital_spectralSup_eq_one (A : MPTensor α (Fin D))
-    (hOne : Kraus.mapLM A 1 = 1) :
-    (⨆ μ ∈ spectrum ℂ (Kraus.mapLM A), ‖μ‖ₑ) = 1 := by
-  simpa only [spectralRadius_eq_of_unital, AlgEquiv.spectrum_eq] using
-    (Kraus.isPositiveMap_mapLM A).spectralRadius_eq_one_of_map_one_eq_one hOne
-
 /-- The printed one-block unital canonical hypotheses imply irreducibility of
 the actual transfer map; irreducibility is not an extra source hypothesis.
 

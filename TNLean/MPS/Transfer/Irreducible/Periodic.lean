@@ -336,17 +336,6 @@ theorem IsPeriodic.reindexPhysical {m : ℕ} {A : MPTensor α (Fin D)} (hA : IsP
     rw [Kraus.transferMap_reindexPhysical_equiv]
     exact hA.peripheral_eq
 
-/-- Periodicity is invariant under a bijective relabelling of the physical alphabet.
-
-Source: arXiv:1708.00029, Section 2.1. -/
-theorem isPeriodic_reindexPhysical_iff {m : ℕ} (e : α' ≃ α) (A : MPTensor α (Fin D)) :
-    IsPeriodic m (Kraus.reindexPhysical e A) ↔ IsPeriodic m A := by
-  refine ⟨fun h ↦ ?_, fun h ↦ h.reindexPhysical e⟩
-  have hback : Kraus.reindexPhysical e.symm (Kraus.reindexPhysical e A) = A := by
-    funext i
-    simp [Kraus.reindexPhysical]
-  simpa only [hback] using h.reindexPhysical e.symm
-
 end ReindexPhysical
 
 end MPSTensor

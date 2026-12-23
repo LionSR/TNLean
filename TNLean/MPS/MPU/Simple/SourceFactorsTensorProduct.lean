@@ -22,7 +22,7 @@ An arbitrary-weight construction would additionally require a source-weight
 shuffle relating the reindexed virtual Kronecker weight to the two constituent
 source weights; that construction is not used for the shift formulas.
 
-This is formalization infrastructure for the tensoring clause of Theorem
+This is an auxiliary construction for the tensoring clause of Theorem
 `IndexTh` (ii), which arXiv:1703.09188 calls trivial in lines 824--847; the
 paper does not print these explicit supplied factors.
 -/
@@ -34,7 +34,7 @@ namespace MPOTensor
 /-- Product source coordinates, followed by the multiplicative right-rank
 identification for an independent tensor product.
 
-Formalization infrastructure for the tensoring clause of Theorem `IndexTh`
+Auxiliary construction for the tensoring clause of Theorem `IndexTh`
 (ii), which arXiv:1703.09188 calls trivial in lines 824--847. -/
 noncomputable def tensorProductRightRankEquiv
     {d D e E : ℕ} (U : MPOTensor d D) (V : MPOTensor e E) :
@@ -44,7 +44,7 @@ noncomputable def tensorProductRightRankEquiv
 /-- Product source coordinates, followed by the multiplicative left-rank
 identification for an independent tensor product.
 
-Formalization infrastructure for the tensoring clause of Theorem `IndexTh`
+Auxiliary construction for the tensoring clause of Theorem `IndexTh`
 (ii), which arXiv:1703.09188 calls trivial in lines 824--847. -/
 noncomputable def tensorProductLeftRankEquiv
     {d D e E : ℕ} (U : MPOTensor d D) (V : MPOTensor e E) :
@@ -60,7 +60,7 @@ private theorem tensorProductCutShuffle_symm_apply
 /-- Supplied source factors are multiplicative under the independent tensor
 product when both source weights are identities.
 
-Formalization infrastructure for the tensoring clause of Theorem `IndexTh`
+Auxiliary construction for the tensoring clause of Theorem `IndexTh`
 (ii), which arXiv:1703.09188 calls trivial in lines 824--847. -/
 noncomputable def SourceFactors.independentTensorProductOfIdentityWeight
     {d D e E : ℕ} {U : MPOTensor d D} {V : MPOTensor e E}
@@ -148,7 +148,7 @@ noncomputable def SourceFactors.independentTensorProductOfIdentityWeight
 /-- The paper gate $u=Y_2\mathbin{-}Y_1$ is multiplicative for independent
 identity-weight source factors in product-rank coordinates.
 
-Formalization infrastructure for the tensoring clause of arXiv:1703.09188,
+Auxiliary construction for the tensoring clause of arXiv:1703.09188,
 Theorem `IndexTh` (ii), lines 824--847. -/
 theorem SourceFactors.sourceU_independentTensorProductOfIdentityWeight_apply
     {d D e E : ℕ} {U : MPOTensor d D} {V : MPOTensor e E}
@@ -181,7 +181,7 @@ theorem SourceFactors.sourceU_independentTensorProductOfIdentityWeight_apply
 /-- The paper gate $v=X_1\mathbin{-}X_2$ is multiplicative for independent
 identity-weight source factors in product-rank coordinates.
 
-Formalization infrastructure for the tensoring clause of arXiv:1703.09188,
+Auxiliary construction for the tensoring clause of arXiv:1703.09188,
 Theorem `IndexTh` (ii), lines 824--847. -/
 theorem SourceFactors.sourceV_independentTensorProductOfIdentityWeight_apply
     {d D e E : ℕ} {U : MPOTensor d D} {V : MPOTensor e E}

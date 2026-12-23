@@ -38,7 +38,7 @@ Lipschitz bound of the square root at a strictly positive point
 For weights `|μⱼ| ≤ 1` the Gram estimate holds with the limit
 `∑ⱼ |μⱼ|^{2q} K_j (σ_jᵀ ⊗ 1) K_jᴴ` (`exists_norm_gram_block_blockSum_sub_le`), which is
 not bounded below on the blocks of smaller weight; the positive part for weights is estimated
-relative to the weights in `TNLean.MPS.Preparation.RelativePositivePart`.
+relative to the weights in `TNLean.MPS.Preparation.BlockSum.RelativePositivePart`.
 
 **Scope restriction (multiplicity one):** every block occurs once. The Lipschitz estimate
 `exists_norm_polarPos_block_blockSum_sub_le` and the injectivity theorem
@@ -509,14 +509,14 @@ include hι hdisj
 
 omit hι hdisj in
 /-- `P_∞` is positive semidefinite. -/
-private theorem posSemidef_blockSumPosLimit : (blockSumPosLimit ι σ).PosSemidef := by
+theorem posSemidef_blockSumPosLimit : (blockSumPosLimit ι σ).PosSemidef := by
   refine Matrix.posSemidef_sum _ fun j _ => ?_
   refine Matrix.PosSemidef.mul_mul_conjTranspose_same ?_ _
   exact (Matrix.posSemidef_transpose_iff.2
     (Matrix.nonneg_iff_posSemidef.1 (CFC.sqrt_nonneg (σ j)))).kronecker Matrix.PosSemidef.one
 
 /-- `P_∞² = ∑ⱼ K_j (σ_jᵀ ⊗ 1) K_jᴴ`. -/
-private theorem blockSumPosLimit_mul_self (hσ : ∀ j, (σ j).PosSemidef) :
+theorem blockSumPosLimit_mul_self (hσ : ∀ j, (σ j).PosSemidef) :
     blockSumPosLimit ι σ * blockSumPosLimit ι σ = blockSumGramLimit ι σ := by
   rw [blockSumPosLimit, sum_pairEmbedding_mul_sum_pairEmbedding hι hdisj, blockSumGramLimit]
   refine Finset.sum_congr rfl fun j _ => ?_

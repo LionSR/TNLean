@@ -42,10 +42,8 @@ injective on the compact interval `[0, 1]`. The compact-family parent gap
 therefore gives one positive gap above the zero ground energy for every
 parameter and every periodic chain of at least two sites.
 
-**Scope restriction (one-site injective tensors):** this is the single-block,
-one-site injective case of arXiv:1010.3732, Section II.C and Appendix A,
-lines 2475--2580. It uses canonical two-site parent projections.
-Documented in `docs/paper-gaps/spc11_uniform_gap_injective_scope.tex`.
+The parent projections are the canonical two-site ones, as in arXiv:1010.3732,
+Appendix A, lines 2475--2580.
 
 ### References
 
@@ -58,11 +56,6 @@ Documented in `docs/paper-gaps/spc11_uniform_gap_injective_scope.tex`.
 For a one-site injective tensor in unitary virtual gauge, the polar
 deformation gives a symmetric gapped path between the canonical parents of
 its isometric form and of the original tensor, on the original physical space.
-
-**Scope restriction (one-site injective tensors):** this is the single-block,
-one-site injective case of arXiv:1010.3732, Section II.C and Appendix A.
-The source also treats several-block normal forms. Documented in
-`docs/paper-gaps/spc11_uniform_gap_injective_scope.tex`.
 -/
 
 open MPTensor

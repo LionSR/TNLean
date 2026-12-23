@@ -97,11 +97,12 @@ theorem IsGIsometric.exists_coordinateAdjoint_comp
   intro i j
   have hij := hglobal (Pi.single i 1) (Pi.single j 1)
   have hmul (x : ι → ℂ) : (LinearMap.toMatrix' T) *ᵥ x = T x := by
-    simpa only [Matrix.toLin'_apply] using LinearMap.congr_fun (Matrix.toLin'_toMatrix' T) x
+    simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using LinearMap.congr_fun
+      (LinearMap.mulVecLin_toMatrix' T) x
   rw [← hmul, ← hmul] at hij
   rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec] at hij
-  simp only [coordinateAdjoint, LinearMap.toMatrix'_comp,
-    LinearMap.toMatrix'_toLin', map_smul, Matrix.smul_apply, smul_eq_mul]
+  simp only [coordinateAdjoint, LinearMap.toMatrix'_comp, Matrix.toLin'_apply',
+    Matrix.toMatrix'_mulVecLin, map_smul, Matrix.smul_apply, smul_eq_mul]
   simpa [Matrix.mulVec_single_one, Pi.single_apply,
     Matrix.star_eq_conjTranspose, LinearMap.toMatrix'_apply] using hij
 end CoordinateIsometry
@@ -117,8 +118,8 @@ theorem averageMap_dotProduct_of_unitary
     star (ρ.averageMap x) ⬝ᵥ y = star x ⬝ᵥ ρ.averageMap y := by
   have hpair (g : G) : star (ρ g x) ⬝ᵥ y = star x ⬝ᵥ ρ g⁻¹ y := by
     have h := hU g x (ρ g⁻¹ y)
-    simp only [← Module.End.mul_apply, ← map_mul, mul_inv_cancel, map_one,
-      Module.End.one_apply] at h
+    simp only [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one,
+      one_apply_eq_self] at h
     exact h
   rw [Representation.averageMap_apply_eq_sum, Representation.averageMap_apply_eq_sum]
   simp only [star_smul, star_sum, sum_dotProduct, dotProduct_sum,
@@ -139,10 +140,11 @@ attribute [local instance] Representation.invertibleFintypeCardComplex
 theorem coordinateAdjoint_dotProduct (T : (ι → ℂ) →ₗ[ℂ] (κ → ℂ))
     (x : ι → ℂ) (y : κ → ℂ) :
     star x ⬝ᵥ coordinateAdjoint T y = star (T x) ⬝ᵥ y := by
-  rw [coordinateAdjoint, Matrix.toLin'_apply, Matrix.dotProduct_mulVec,
+  rw [coordinateAdjoint, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.dotProduct_mulVec,
     ← Matrix.star_mulVec]
   congr 2
-  simpa only [Matrix.toLin'_apply] using LinearMap.congr_fun (Matrix.toLin'_toMatrix' T) x
+  simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using LinearMap.congr_fun
+    (LinearMap.mulVecLin_toMatrix' T) x
 
 /-- Source: arXiv:1001.3807, Definition 6.1, lines 1692–1700. An invariant map
 whose adjoint is a positive multiple of a left inverse is `G`-isometric. -/
@@ -211,7 +213,7 @@ theorem basisCoordinates_basisAdjoint (bX : Basis ι ℂ X) (bY : Basis κ ℂ Y
       coordinateAdjoint (basisCoordinates bX bY T) := by
   apply LinearMap.toMatrix'.injective
   simp only [toMatrix_basisCoordinates, toMatrix_basisAdjoint, coordinateAdjoint]
-  exact (LinearMap.toMatrix'_toLin' _).symm
+  exact (Matrix.toMatrix'_mulVecLin _).symm
 
 omit [DecidableEq ι] [DecidableEq κ] in
 theorem basisCoordinates_injective (bX : Basis ι ℂ X) (bY : Basis κ ℂ Y) :
@@ -299,7 +301,7 @@ theorem toMatrix_innerContraction_map [Finite α] [Finite β] (bE : Basis ε ℂ
       ← (bE.tensorProduct bWB).sum_repr (LB (bPB p.2))]
   simp only [TensorProduct.sum_tmul, TensorProduct.tmul_sum, TensorProduct.smul_tmul',
     map_sum, map_smul, Basis.tensorProduct_apply',
-    innerContraction_tmul, Module.End.one_apply, Basis.coe_dualBasis, Basis.coord_apply,
+    innerContraction_tmul, one_apply_eq_self, Basis.coe_dualBasis, Basis.coord_apply,
     Basis.repr_self_apply, smul_smul]
   simp only [Finsupp.finsetSum_apply, map_smul, Finsupp.smul_apply,
     Basis.tensorProduct_repr_tmul_apply, smul_eq_mul]

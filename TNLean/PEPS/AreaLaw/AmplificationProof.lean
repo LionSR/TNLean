@@ -108,7 +108,7 @@ including arbitrary entangled finite spectators.
 Source: area law, `09-amplification.tex`, lines 237–253,
 `eq:amplification-excited-decay`. -/
 theorem latticeConstraintWord_excitedProjection_decay
-    {p : ℕ} (hp : 1 ≤ p) (R : ℕ) {J Δ : ℝ} (_hJ : 0 ≤ J) (hΔ : 0 < Δ)
+    {p : ℕ} (hp : 1 ≤ p) (R : ℕ) {J Δ : ℝ} (hΔ : 0 < Δ)
     {q : ℕ} [NeZero q] (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
         (hh : ∀ X, (h.term X).IsHermitian) (hhJ : ∀ X, ‖h.term X‖ ≤ J)
     (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
@@ -373,7 +373,7 @@ private theorem amplification_exists_goodRealization {q R : ℕ} [NeZero q]
   let Yrv : PoissonWord.Word (AdmissibleSupport Λ R) → ℝ := fun u =>
     ‖WithLp.toLp 2 (Dl (List.ofFn u.2) - Dl ((List.ofFn u.2).filter fun i => decide (Pr i)))‖
   let Zrv : PoissonWord.Word (AdmissibleSupport Λ R) → ℝ := fun u => M₀ * ‖Dret u - Lt u‖
-  obtain ⟨hXint, hXle⟩ := latticeConstraintWord_excitedProjection_decay hpw R hJ hΔ Λ h hh hhJ E₀ Ω
+  obtain ⟨hXint, hXle⟩ := latticeConstraintWord_excitedProjection_decay hpw R hΔ Λ h hh hhJ E₀ Ω
     hΩ hgap hspan (WithLp.toLp 2 ζ) tt
   have hXint : Integrable (fun u => Xrv u ^ 2) μ := hXint
   have hXle : (∫ u, Xrv u ^ 2 ∂μ) ≤ Real.exp (-(Δ / cs) * t) * ‖ξe‖ ^ 2 := hXle

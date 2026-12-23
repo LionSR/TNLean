@@ -51,7 +51,8 @@ theorem TNLean.MPS.Symmetry.exists_unitary_rephase_with_factorSystem
         (Circle.toUnits (φ g)) * ρ₀.X g) := by
   have hRephase := @TNLean.Algebra.exists_unitary_rephase_of_cohomologous
     G _ D₀ ω₀ ω₁
-  rw [ρ₀.circlePhaseInclusion_eq h₀, ρ₁.circlePhaseInclusion_eq h₁] at hRephase
+  rw [ρ₀.circlePhaseInclusion_eq_of_unitary h₀,
+    ρ₁.circlePhaseInclusion_eq_of_unitary h₁] at hRephase
   exact hRephase ρ₀ ((ScalarCohomology.H2π_eq_iff_isMulCoboundary₂_div _ _).mp h) h₀
 
 namespace MPSTensor

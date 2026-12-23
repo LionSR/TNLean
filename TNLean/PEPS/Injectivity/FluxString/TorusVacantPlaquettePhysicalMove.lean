@@ -16,7 +16,7 @@ identity is supplied.
 Source: SCP10, arXiv:1001.3807, Theorem 6.16, lines 2271–2305, and the
 four-endpoint route in Section 6.6, lines 2340–2423.
 
-**Scope restriction (finite torus and regular action):** This consumer uses the
+**Scope restriction (finite torus and regular action):** This theorem uses the
 route's width at least eight and height at least seven. All positions and both
 periodic seams are allowed. It is an elementary-operation statement, not the
 complete braid. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.

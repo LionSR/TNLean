@@ -454,12 +454,12 @@ symmetric canonical path remains unformalized.
           with adjoint closure, and the examples above, where closure
           fails, admit no weak-Hopf representation of $\widetilde T$.
           Constructing the representation for $\widetilde T$ is itself a
-          gap of the source, not a step it carries out.%
-          \footnote{\leanid{MPSTensor.MPOSymmetry.hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_weakHopf}
-              and
-              \leanid{MPSTensor.MPOSymmetry.toEuclideanLin_arbitraryPhysicalMixedInteraction_eq_one_sub_weakHopfAverage},
-              in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/MixedPath/MPO/ArbitraryPhysicalMixedWeakHopf};
-              the support average itself is reviewed in
+          gap of the source, not a step it carries out. Moreover, no such
+          representation with a unital physical action exists when the
+          enlarged physical space is larger than the active one, by
+          \texttt{glm23\_mixed\_weak\_hopf\_realization.tex}; the
+          formal construction is therefore carried out on the active
+          space.\footnote{The support average itself is reviewed in
               \texttt{glm23\_wha\_parent\_completion.tex}.}
           For unitary $\mathbb Z_2$ endpoints, closure is instead derived
           directly from Hermitian action gauges, as in the next item.

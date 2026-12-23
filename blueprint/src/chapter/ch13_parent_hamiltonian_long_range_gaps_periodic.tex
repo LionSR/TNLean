@@ -745,7 +745,7 @@
     If $R>0$ and $h\geq0$, then $h_B\geq0$, including when $KL<R$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:finite_open_interaction_matrix,thm:open_interaction_matrix_posSemidef}
+    \uses{def:finite_open_interaction_matrix,lem:open_local_interaction_sum_properties}
     Reindexing is an equivalence. Each nonwrapping local term is positive
     because its inclusion is a star-algebra homomorphism; finite sums and
     matrix reindexing preserve positivity.
@@ -826,23 +826,6 @@
     $\mathcal G_N(A^{[L]})\mapsto\mathcal G_{NL}(A)$.
     Injectivity of the configuration isometry gives the equality in
     grouped coordinates.
-\end{proof}
-
-\begin{lemma}[Positivity of open interaction sums]
-    \label{thm:open_interaction_matrix_posSemidef}
-    \lean{MPSTensor.hamiltonian_chainTranslates_posSemidef}
-    \leanok
-    Let $R>0$ and let $h$ be a positive semidefinite interaction on $R$
-    sites. For every $n\geq0$, the open sum
-    $\sum_{a=0}^{n-R}\iota_{a}(h)$ of its nonwrapping translates on $n$
-    sites is positive semidefinite; for $n<R$ the sum is empty and equal
-    to zero. This is the positivity of the finite-volume Hamiltonians in
-    \cite[equation~(3.12)]{Nachtergaele1996Spectral}.
-\end{lemma}
-\begin{proof}\leanok
-    Each translate is the tensor product of $h$ with an identity, hence
-    positive semidefinite, and a finite sum of positive semidefinite
-    matrices is positive semidefinite.
 \end{proof}
 
 \begin{lemma}[A vanishing square annihilates left multiples]

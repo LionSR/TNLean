@@ -90,18 +90,6 @@ theorem exists_unitary_leftRegular_matrix_blocks :
     Representation.char_one, hdim] at h
   exact Nat.cast_injective (h.symm : (m k : ℂ) = (d k : ℂ))
 
-omit [Fintype G] [DecidableEq G] in
-private theorem irreducible_equiv {V W : Type*} [AddCommGroup V] [Module ℂ V]
-    [AddCommGroup W] [Module ℂ W] {ρ : Representation ℂ G V} {σ : Representation ℂ G W}
-    (e : ρ.Equiv σ) : ρ.IsIrreducible ↔ σ.IsIrreducible := by
-  rw [Representation.irreducible_iff_isSimpleModule_asModule,
-    Representation.irreducible_iff_isSimpleModule_asModule]
-  exact (LinearEquiv.ofBijective
-    (Representation.IntertwiningMap.equivLinearMapAsModule ρ σ e.toIntertwiningMap)
-    e.toLinearEquiv.bijective).isSimpleModule_iff
-
-set_option maxHeartbeats 400000 in
--- The inherited row bases require several dependent basis transports and matrix equivalences.
 private theorem exists_unitary_leftRegular_sector_representations :
     ∃ (K : ℕ) (d m : Fin K → ℕ)
       (b : OrthonormalBasis ((k : Fin K) × (Fin (m k) × Fin (d k))) ℂ
@@ -191,30 +179,6 @@ private theorem exists_unitary_leftRegular_sector_representations :
     obtain ⟨e'⟩ := he k'
     exact hcross k k' hkk (i₀ k) (i₀ k')
       ((Representation.char_iso e).trans (hchar.trans (Representation.char_iso e').symm))
-
-omit [Group G] [DecidableEq G] in
-private theorem toMatrix_eq_repeatedBlocks
-    {K : ℕ} {d m : Fin K → ℕ}
-    (b : OrthonormalBasis ((k : Fin K) × (Fin (d k) × Fin (m k))) ℂ
-      (EuclideanSpace ℂ G))
-    (D : ∀ k, Matrix (Fin (d k)) (Fin (d k)) ℂ)
-    (f : Module.End ℂ (EuclideanSpace ℂ G))
-    (hact : ∀ k i j, f (b ⟨k, (i, j)⟩) = ∑ i', D k i' i • b ⟨k, (i', j)⟩) :
-    LinearMap.toMatrix b.toBasis b.toBasis f =
-      Matrix.blockDiagonal' (fun k => D k ⊗ₖ (1 : Matrix (Fin (m k)) (Fin (m k)) ℂ)) := by
-  classical
-  ext ⟨k, i, j⟩ ⟨k', i', j'⟩
-  rw [LinearMap.toMatrix_apply]
-  simp only [OrthonormalBasis.coe_toBasis, hact, map_sum, map_smul]
-  by_cases hk : k = k'
-  · subst k'
-    rw [Matrix.blockDiagonal'_apply_eq, Matrix.kronecker_apply, Matrix.one_apply]
-    by_cases hj : j = j'
-    · subst j'
-      simp
-    · simp [hj]
-  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hk]
-    simp [hk]
 
 /-- An actual unitary Fourier basis of the regular matrices, with row then multiplicity
 coordinates and multiplicities equal to irreducible dimensions. Source: SCP10,

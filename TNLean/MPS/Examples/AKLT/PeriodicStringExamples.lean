@@ -69,7 +69,7 @@ theorem akltPGWSVC08_transferMap_pow (L : ℕ) (X : Mat₂) :
   induction L with
   | zero => simp
   | succ L ih =>
-    rw [pow_succ', Module.End.mul_apply, ih, map_add, map_smul,
+    rw [pow_succ', mul_apply_eq_comp, ih, map_add, map_smul,
       map_smul, map_smul, akltPGWSVC08_canonical.1, hstep, pow_succ]
     ext i j
     simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]

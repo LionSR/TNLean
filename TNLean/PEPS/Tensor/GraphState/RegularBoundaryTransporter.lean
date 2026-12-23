@@ -30,8 +30,7 @@ namespace TNLean.PEPS
 
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
-noncomputable local instance : Invertible (Fintype.card G : ℂ) :=
-  invertibleOfNonzero (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+attribute [local instance] Representation.invertibleFintypeCardComplex
 
 /-- A weighted sum of simultaneous translations of all regular boundary labels.
 Source: SCP10, proof of Theorem 6.9, lines 1935–1990. -/

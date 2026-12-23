@@ -138,19 +138,6 @@ theorem blockEntry_apply (X : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ)
     (j : Fin (slotSize D b)) : blockEntry X b' b i j = X ⟨b', i⟩ ⟨b, j⟩ := by
   simp [blockEntry, Matrix.mul_apply, Matrix.blockProj, Matrix.blockEmbed]
 
-/-- **Block multiplication**: the block of a product is the sum over the intermediate slots of
-the products of blocks. -/
-theorem blockEntry_mul (X : Matrix (BlockSpace D S z'') (BlockSpace D S z') ℂ)
-    (Y : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ) (b'' : BlockIndex S z'')
-    (b : BlockIndex S z) :
-    blockEntry (X * Y) b'' b = ∑ b', blockEntry X b'' b' * blockEntry Y b' b := by
-  calc blockEntry (X * Y) b'' b =
-        Matrix.blockProj (slotSize D) b'' * X * Y * Matrix.blockEmbed (slotSize D) b := by
-        simp only [blockEntry, Matrix.mul_assoc]
-    _ = _ := by
-        rw [blockProj_mul_eq_sum, Matrix.sum_mul, Matrix.sum_mul]
-        simp only [blockEntry, Matrix.mul_assoc]
-
 /-- The diagonal blocks of the identity are identities. -/
 theorem blockEntry_one_self (b : BlockIndex S z) :
     blockEntry (1 : Matrix (BlockSpace D S z) (BlockSpace D S z) ℂ) b b = 1 := by
@@ -386,14 +373,6 @@ noncomputable def classMatrix (s₀ : {s // s ∈ S}) :
 
 variable {P Q}
 
-/-- For two split reductions, the relative gauge intertwines the block-diagonal forms. -/
-private theorem relativeGauge_mul_blockDiagonal' (hP : P.remainder = 0) (hQ : Q.remainder = 0) :
-    ∀ i, P.relativeGauge Q * Matrix.blockDiagonal' (blockOf (z := P.z) D C i) =
-      Matrix.blockDiagonal' (blockOf (z := Q.z) D C i) * P.relativeGauge Q := fun i => by
-  rw [← (P.remainder_eq_zero_iff_conjMatrix_eq_blockDiagonal').mp hP i,
-    ← (Q.remainder_eq_zero_iff_conjMatrix_eq_blockDiagonal').mp hQ i,
-    relativeGauge_mul_conjMatrix]
-
 /-- **The relative gauge does not mix a gauge class with its complement** (blueprint
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*): the block from a block slot
 outside the class of `s₀` to a member of the class vanishes. -/
@@ -418,13 +397,12 @@ theorem blockEntry_eq_zero_of_notMem_gaugeClass_of_mem (hP : P.remainder = 0)
 (blueprint `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*): for two split
 reductions and `t, t'` in the class of `s₀`, $h_{t't} = \mu_{t't}\, Y_{t'} Y_t^{-1}$. -/
 theorem blockEntry_relativeGauge_eq_classMatrix_smul (hP : P.remainder = 0)
-    (hQ : Q.remainder = 0) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (_hlet : ∀ s ∈ S,
-    ∃ i, C s i ≠ 0)
+    (hQ : Q.remainder = 0) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
     (s₀ : {s // s ∈ S}) (t' t : gaugeClass C s₀) :
     blockEntry (P.relativeGauge Q) (Sum.inl t'.val) (Sum.inl t.val) =
       P.classMatrix Q s₀ t' t • (classIntertwiner C s₀ t' * classIntertwinerInv C s₀ t) :=
   blockEntry_inl_inl_eq_classCoeff_smul_of_mul_blockDiagonal'_eq hirr
-    (relativeGauge_mul_blockDiagonal' hP hQ) s₀ t' t
+    (relativeGauge_mul_blockDiagonal hP hQ) s₀ t' t
 
 /-- **The coefficient matrices of the two directions are mutually inverse** (blueprint
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*): for two split reductions,
@@ -435,7 +413,7 @@ theorem classMatrix_mul_classMatrix (hP : P.remainder = 0) (hQ : Q.remainder = 0
     (s₀ : {s // s ∈ S}) :
     P.classMatrix Q s₀ * Q.classMatrix P s₀ = 1 :=
   classCoeff_mul_classCoeff_of_mul_blockDiagonal'_eq hirr hlet
-    (relativeGauge_mul_blockDiagonal' hP hQ) (relativeGauge_mul_blockDiagonal' hQ hP)
+    (relativeGauge_mul_blockDiagonal hP hQ) (relativeGauge_mul_blockDiagonal hQ hP)
     (P.relativeGauge_mul_relativeGauge Q) s₀
 
 /-- **The multiplicity gauge of one gauge class is invertible** (blueprint `prop:asym_uniq_split`,
@@ -458,7 +436,7 @@ theorem zeroSlotBlock_relativeGauge_mul_zeroSlotBlock_relativeGauge (hP : P.rema
     (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0) :
     zeroSlotBlock (P.relativeGauge Q) * zeroSlotBlock (Q.relativeGauge P) = 1 :=
   zeroSlotBlock_mul_zeroSlotBlock_of_mul_blockDiagonal'_eq hirr (fun s hs _ => hlet s hs)
-    (relativeGauge_mul_blockDiagonal' hP hQ) (P.relativeGauge_mul_relativeGauge Q)
+    (relativeGauge_mul_blockDiagonal hP hQ) (P.relativeGauge_mul_relativeGauge Q)
 
 /-- **The zero-slot block of the relative gauge has a two-sided inverse** (blueprint
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*, the $\mathrm{GL}_z$ clause):

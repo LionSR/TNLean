@@ -116,7 +116,7 @@ theorem hasIdempotentCoefficientForm_rescale_iff [Fintype Λ]
       m.HasIdempotentCoefficientForm c := by
   unfold HasIdempotentCoefficientForm
   simp only [rescale_coefficient_sum m c s hs]
-  simp only [rescale_traceScalar, div_left_inj' (hs _)]
+  simp only [rescale_traceScalar, div_left_inj₀ (hs _)]
 
 end BNTLabelTraceScalarFamily
 

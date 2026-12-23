@@ -70,7 +70,7 @@ minimal for low-rank states: a product state has cut rank one at every cut, so i
 has a representation with all bonds one (a representation of the printed size
 also exists, by adding unused virtual directions). The "minimal resources" of
 arXiv:quant-ph/0608197, lines 1574--1577, are formalized through the cut ranks of
-`TNLean.MPS.Preparation.CutRank`: the representation of
+`TNLean.MPS.Tensor.VaryingBond.CutRank`: the representation of
 `OBCChainTensor.exists_coeff_eq_of_cutRank_le`, obtained by successive Schmidt
 decompositions of the state, has every bond equal to the cut rank, and no
 representation has a smaller bond at any cut.

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Channel.KrausMap.KrausCornerCompression
 import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
 import QICLean.Analysis.Isometry.SupportedIsometricCompression
-import TNLean.MPS.Symmetry.ContinuousFamily.LocalInvariantCompression
+import TNLean.MPS.Symmetry.ContinuousFamily.LocalClassStability
 import QICLean.Analysis.Projection.PosSemidefSupport
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
@@ -46,8 +46,9 @@ the final local theorem requires continuity only at the base point.
 
 These are conditional auxiliary results in the setting of arXiv:1010.3732,
 Appendix C, lines 2653–2717. Continuous ambient canonical tensors, stationary
-support realizations, and exact unitary covariance are supplied. Their
-construction from a gapped physical path remains open; see
+support realizations, and exact unitary covariance are supplied. For a gapped
+path with exact matrix product ground states they are not needed, see
+`MPSTensor.PointwiseExactMPSGroundPath.exists_constant_virtual_class` and
 `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
 
 ## Irreducibility of a faithful stationary support compression
@@ -64,22 +65,11 @@ Theorem 6.3 and Lemma 6.4. This is an auxiliary preparation result for
 arXiv:1010.3732, Appendix C, lines 2653–2717; it does not identify the compressed
 periodic rays with those of the ambient tensor.
 
-## Virtual cohomology along a supplied unital stationary-support family
-
-The local cohomology result for normalized stationary support data extends to
-the unit interval when the ambient adjoint fixed space is one-dimensional and
-each support compression is injective. The stationary density may change rank.
-
-These are conditional auxiliary results for SPC11, Appendix C, lines 2653–2717.
-Construction of the supplied ambient data from a gapped physical path remains
-open; see `docs/paper-gaps/spc11_spt_interpolation_upper_range.tex`.
+The module ends with the passage from local to global constancy of a scalar cohomology class on a
+preconnected parameter space.
 -/
 
 section
-
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 
 open scoped Matrix ComplexOrder Topology
 open Filter TNLean.Algebra ScalarCohomology
@@ -209,7 +199,6 @@ private theorem eventually_class_of_continuousAt_pointwise_compression
   rw [← hNhds, Filter.eventually_map]
   exact (eventually_H2π_eq_iff_isMulCoboundary₂_div _ _).mp hClass
 
-
 end MPSTensor
 
 namespace Matrix
@@ -338,44 +327,6 @@ theorem eventually_cohomologousTo_of_continuousOn_unique_stationary_density
     hD D ω ρ A J' R hRopen hJ' (fun t _ => hUnitary t) hComm' U
     (fun t _ g i => congrFun (hCov t g) i) C hCcont t₀ ht₀
     (by simpa only [hC₀] using hInj) hCompress
-
-/-- The global continuous-density specialization of the neighborhood
-stationary-support theorem. Source context: arXiv:1010.3732, Appendix C,
-lines 2653–2717. -/
-theorem eventually_cohomologousTo_of_continuous_unique_stationary_density
-    {T : Type*} [TopologicalSpace T] {G : Type} [Group G] {d k : ℕ}
-    (D : T → ℕ) (ω : T → ScalarCocycle G)
-    (ρ : ∀ t, ProjectiveRepresentation (D := D t) (ω t))
-    (B : T → MPSTensor d k) (hB : Continuous B)
-    (σ : T → Matrix (Fin k) (Fin k) ℂ) (hσcont : Continuous σ)
-    (hσ : ∀ t, (σ t).PosSemidef) (htrace : ∀ t, (σ t).trace = 1)
-    (hfix : ∀ t, Kraus.adjointMap (B t) (σ t) = σ t)
-    (huniq : ∀ t Z, Kraus.adjointMap (B t) Z = Z → Z.trace = 1 → Z = σ t)
-    (K : ∀ t, Matrix (Fin k) (Fin (D t)) ℂ)
-    (hK : ∀ t, (K t).IsIsometry)
-    (hsupport : ∀ t, K t * (K t)ᴴ = (hσ t).supportProj)
-    (A : ∀ t, MPSTensor d (D t))
-    (hA : ∀ t i, A t i = (K t)ᴴ * B t i * K t)
-    (hUnitary : ∀ t g, ((ρ t).X g : Matrix (Fin (D t)) (Fin (D t)) ℂ) ∈
-      Matrix.unitaryGroup _ ℂ)
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ)
-    (hCov : ∀ t g, rotatePhysical (U g) (A t) = fun i =>
-      ((ρ t).X (g⁻¹) : Matrix (Fin (D t)) (Fin (D t)) ℂ) * A t i *
-        ((ρ t).X (g⁻¹) : Matrix (Fin (D t)) (Fin (D t)) ℂ)ᴴ)
-    (t₀ : T) (hInj : Kraus.IsInjective (A t₀)) :
-    ∀ᶠ t in 𝓝 t₀, groupCohomology.H2π (Rep.ofMulDistribMulAction G ℂˣ)
-        (groupCohomology.cocyclesOfIsMulCocycle₂
-          (ScalarCocycle.isMulCocycle₂_of_projRep (ρ t)
-            (Matrix.supportFrame_dimension_pos_of_trace_one
-              (K t) (σ t) (hσ t) (hsupport t) (htrace t)))) =
-      groupCohomology.H2π (Rep.ofMulDistribMulAction G ℂˣ)
-        (groupCohomology.cocyclesOfIsMulCocycle₂
-          (ScalarCocycle.isMulCocycle₂_of_projRep (ρ t₀)
-            (Matrix.supportFrame_dimension_pos_of_trace_one
-              (K t₀) (σ t₀) (hσ t₀) (hsupport t₀) (htrace t₀)))) :=
-  eventually_cohomologousTo_of_continuousOn_unique_stationary_density
-    D ω ρ B hB σ Set.univ isOpen_univ hσcont.continuousOn hσ htrace hfix
-    (fun t _ => huniq t) K hK hsupport A hA hUnitary U hCov t₀ (Set.mem_univ t₀) hInj
 
 /-- A continuous unital ambient tensor family with one-dimensional adjoint
 fixed space at the base has locally constant minimal virtual class. The
@@ -569,9 +520,6 @@ end
 
 section
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
 open scoped Matrix ComplexOrder
 open Matrix
 
@@ -659,58 +607,5 @@ theorem isMulCoboundary₂_div_of_eventually_at_all_points
     (hf.apply_eq_of_preconnectedSpace t₁ t₀)
 
 end TNLean.Algebra
-
-open TNLean.Algebra ScalarCohomology
-
-namespace MPSTensor
-
-/-- The endpoint virtual factor systems are cohomologous for a continuous unital
-supported family whose ambient adjoint fixed space is one-dimensional and whose
-support compression is injective at every parameter.
-
-This completes the local-to-global step in SPC11, Appendix C, for the explicitly
-supplied unital stationary-support data. -/
-theorem H2π_eq_of_continuous_unital_supported_family
-    {G : Type} [Group G] {d k : ℕ}
-    (D : unitInterval → ℕ) (ω : unitInterval → ScalarCocycle G)
-    (ρ : ∀ t, ProjectiveRepresentation (D := D t) (ω t))
-    (B : unitInterval → MPSTensor d k) (hB : Continuous B)
-    (hUnital : ∀ t, Kraus.IsUnital (B t))
-    (σ : unitInterval → Matrix (Fin k) (Fin k) ℂ)
-    (hσ : ∀ t, (σ t).PosSemidef) (htrace : ∀ t, (σ t).trace = 1)
-    (hfix : ∀ t, Kraus.adjointMap (B t) (σ t) = σ t)
-    (K : ∀ t, Matrix (Fin k) (Fin (D t)) ℂ)
-    (hK : ∀ t, (K t).IsIsometry)
-    (hsupport : ∀ t, K t * (K t)ᴴ = (hσ t).supportProj)
-    (A : ∀ t, MPSTensor d (D t))
-    (hA : ∀ t i, A t i = (K t)ᴴ * B t i * K t)
-    (hUnitary : ∀ t g, ((ρ t).X g : Matrix (Fin (D t)) (Fin (D t)) ℂ) ∈
-      Matrix.unitaryGroup _ ℂ)
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ)
-    (hCov : ∀ t g, rotatePhysical (U g) (A t) = fun i =>
-      ((ρ t).X (g⁻¹) : Matrix (Fin (D t)) (Fin (D t)) ℂ) * A t i *
-        ((ρ t).X (g⁻¹) : Matrix (Fin (D t)) (Fin (D t)) ℂ)ᴴ)
-    (hdim : ∀ t, Module.finrank ℂ
-      (LinearMap.ker (LinearMap.id - Kraus.adjointMapLM (B t))) = 1)
-    (hInj : ∀ t, Kraus.IsInjective (A t)) :
-    groupCohomology.H2π (Rep.ofMulDistribMulAction G ℂˣ)
-        (groupCohomology.cocyclesOfIsMulCocycle₂
-          (ScalarCocycle.isMulCocycle₂_of_projRep (ρ 1)
-            (Matrix.supportFrame_dimension_pos_of_trace_one
-              (K 1) (σ 1) (hσ 1) (hsupport 1) (htrace 1)))) =
-      groupCohomology.H2π (Rep.ofMulDistribMulAction G ℂˣ)
-        (groupCohomology.cocyclesOfIsMulCocycle₂
-          (ScalarCocycle.isMulCocycle₂_of_projRep (ρ 0)
-            (Matrix.supportFrame_dimension_pos_of_trace_one
-              (K 0) (σ 0) (hσ 0) (hsupport 0) (htrace 0)))) := by
-  apply (H2π_eq_iff_isMulCoboundary₂_div _ _).mpr
-  exact isMulCoboundary₂_div_of_eventually_at_all_points ω
-    (fun t₀ ↦ by
-      apply (eventually_H2π_eq_iff_isMulCoboundary₂_div _ _).mp
-      exact eventually_cohomologousTo_of_continuous_unital_supported_family
-        D ω ρ B hB hUnital σ hσ htrace hfix K hK hsupport A hA hUnitary U hCov
-        t₀ (hdim t₀) (hInj t₀)) 1 0
-
-end MPSTensor
 
 end

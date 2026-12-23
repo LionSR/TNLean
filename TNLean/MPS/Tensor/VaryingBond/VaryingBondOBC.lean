@@ -17,7 +17,8 @@ PGVWC07, Theorem 3. The virtual cut is fixed: only the physical configuration
 is translated. Rectangular site matrices are also embedded entrywise into a
 square site-dependent chain (`Matrix.zeroPad`). This embedding is an algebraic factorization
 used inside TNLean; it is not a separately stated result of PGVWC07. The periodic chains with
-varying bond dimensions of `TNLean.MPS.Chain.VaryingBondChain` are padded in the same way.
+varying bond dimensions of `TNLean.MPS.Tensor.VaryingBond.VaryingBondChain` are padded in the same
+way.
 
 It also contains the following results.
 

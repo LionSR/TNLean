@@ -46,9 +46,10 @@ Its admissible physical Lieb–Robinson pair has velocity
 contains a term proportional to the gap; it is not expressed as a fixed
 range-dependent multiple of `J`. The conclusion at `ζ` is a valid
 auxiliary estimate. The source's order-`J` choice, with all consequences
-at one common length, is proved in `Hastings/SourceConsequences.lean`.
-See `docs/paper-gaps/hastings07_lemma1_decay_length.tex` for the physical
-rescaling and the reciprocal-length convention of the printed bound.
+at one common length, is proved in
+`TNLean/MPS/AreaLaw/ProjectorFactorization/SourceConsequences.lean`. See
+`docs/paper-gaps/hastings07_lemma1_decay_length.tex` for the physical rescaling and the
+reciprocal-length convention of the printed bound.
 -/
 
 section
@@ -132,7 +133,7 @@ theorem exists_mixture_rank_cutMatrix_le_overlap_of_factorization (hq : 1 ≤ q)
   · obtain ⟨OB, OL, OR, SB, SL, SR, hOB, hSB, hOL, hSL, hOR, hSR, hO⟩ := hfact s hjs
     set ε := C₁ * Real.exp (-(s / ξ')) with hε
     have hε2 : 2 * ε ^ 2 / P = 2 * C₁ ^ 2 / P * Real.exp (-(2 * s / ξ')) := by
-      rw [hε, mul_pow, ← Real.exp_nat_mul]; push_cast; ring_nf
+      rw [hε, mul_pow, ← Real.exp_natCast_mul]; push_cast; ring_nf
     have hεP : ε < Real.sqrt P := by
       rcases lt_or_ge ε 0 with hneg | hnn
       · exact hneg.trans_le (Real.sqrt_nonneg _)

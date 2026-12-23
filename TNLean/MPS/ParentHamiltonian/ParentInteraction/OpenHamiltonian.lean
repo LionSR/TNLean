@@ -120,7 +120,7 @@ at the window of `σ`. -/
 theorem placeAlong_chainWindow_mulVec_apply {L N a : ℕ} (h : a + L ≤ N)
     (K : Matrix (Fin L → α) (Fin L → α) ℂ) (ψ : (Fin N → α) → ℂ) (σ : (Fin N → α)) :
     (ManyBody.placeAlong (X := fun _ ↦ α) (ManyBody.chainWindow a h) K *ᵥ ψ) σ =
-      (K *ᵥ contiguousRestrictₗ a L h σ ψ) (fun u ↦ σ (ManyBody.chainWindow a h u)) := by
+      (K *ᵥ contiguousRestrictₗ a L σ ψ) (fun u ↦ σ (ManyBody.chainWindow a h u)) := by
   rw [ManyBody.placeAlong_mulVec_apply_of _ _ ψ σ (fun ω ↦ contiguousCfg a L ω σ)
     (contiguousCfg_chainWindow h · σ)
     (fun ω _ hv ↦ contiguousCfg_of_forall_chainWindow_ne h ω σ hv)]
@@ -142,7 +142,7 @@ arXiv:cond-mat/9410110, equation (3.12). -/
 theorem parentChainInteraction_term_mulVec_eq_zero_iff (A : MPTensor α (Fin D)) {L N : ℕ}
     (i : Fin (N + 1 - L)) (ψ : (Fin N → α) → ℂ) :
     (parentChainInteraction A L N).term i *ᵥ ψ = 0 ↔
-      ∀ τ : (Fin N → α), contiguousRestrictₗ i.val L (by omega) τ ψ ∈ groundSpace A L := by
+      ∀ τ : (Fin N → α), contiguousRestrictₗ i.val L τ ψ ∈ groundSpace A L := by
   have hi : i.val + L ≤ N := by omega
   rw [ManyBody.Interaction.ofPlaceAlong_term]
   constructor
@@ -151,8 +151,8 @@ theorem parentChainInteraction_term_mulVec_eq_zero_iff (A : MPTensor α (Fin D))
     funext ω
     have h := congrFun hψ (contiguousCfg i.val L ω τ)
     rw [placeAlong_chainWindow_mulVec_apply hi] at h
-    have hr : contiguousRestrictₗ i.val L hi (contiguousCfg i.val L ω τ) ψ =
-        contiguousRestrictₗ i.val L hi τ ψ := by
+    have hr : contiguousRestrictₗ i.val L (contiguousCfg i.val L ω τ) ψ =
+        contiguousRestrictₗ i.val L τ ψ := by
       funext ω'
       exact congrArg ψ (contiguousCfg_contiguousCfg ω ω' τ)
     have hw : (fun u ↦ contiguousCfg i.val L ω τ (ManyBody.chainWindow i.val hi u)) = ω :=
@@ -212,7 +212,7 @@ theorem contiguousRestrictₗ_mem_groundSpace_of_mem_ker_hamiltonian_parentChain
     (A : MPTensor α (Fin D)) {L N : ℕ} {v : EuclideanSpace ℂ (Fin N → α)}
     (hv : v ∈ LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A L N).hamiltonian))
     (s : ℕ) (hs : s + L ≤ N) (τ : (Fin N → α)) :
-    contiguousRestrictₗ s L hs τ (WithLp.ofLp v) ∈ groundSpace A L := by
+    contiguousRestrictₗ s L τ (WithLp.ofLp v) ∈ groundSpace A L := by
   have hH : (parentChainInteraction A L N).hamiltonian *ᵥ WithLp.ofLp v = 0 := by
     rw [LinearMap.mem_ker, Matrix.toLpLin_apply, WithLp.toLp_eq_zero] at hv
     exact hv
@@ -223,12 +223,12 @@ theorem contiguousRestrictₗ_mem_groundSpace_of_mem_ker_hamiltonian_parentChain
 /-- The cyclic form of the frustration-free extraction: for a window that does not cross the
 right endpoint, the cyclic restriction is the contiguous one. -/
 theorem cyclicRestrictₗ_mem_groundSpace_of_mem_ker_hamiltonian_parentChainInteraction
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) {v : EuclideanSpace ℂ (Fin N → α)}
+    (A : MPTensor α (Fin D)) {L N : ℕ} {v : EuclideanSpace ℂ (Fin N → α)}
     (hv : v ∈ LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A L N).hamiltonian))
     (i : Fin N) (hi : i.val + L ≤ N) (τ : Fin N → α) :
-    cyclicRestrictₗ (Fin.pos i) L i τ (WithLp.linearEquiv 2 ℂ (NSiteSpace α N) v) ∈
+    cyclicRestrictₗ L i τ (WithLp.linearEquiv 2 ℂ (NSiteSpace α N) v) ∈
       groundSpace A L := by
-  rw [cyclicRestrictₗ_eq_contiguousRestrictₗ (Fin.pos i) hLN hi]
+  rw [cyclicRestrictₗ_eq_contiguousRestrictₗ hi]
   exact contiguousRestrictₗ_mem_groundSpace_of_mem_ker_hamiltonian_parentChainInteraction A hv
     i.val hi τ
 

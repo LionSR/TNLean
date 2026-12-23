@@ -143,7 +143,7 @@ theorem edgeProjector_isProj (F : BeigiSectorGraphData A)
   rw [edgeGroundSpace, LinearMap.isProj_range_iff_isIdempotentElem]
   change Matrix.toLin' (F.edgeProjector a b) *
     Matrix.toLin' (F.edgeProjector a b) = Matrix.toLin' (F.edgeProjector a b)
-  rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul,
+  rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
     (F.edgeProjector_isOrthogonal a b).2.eq]
 
 /-- The spatial coordinate matrix is right-unitary.
@@ -392,7 +392,7 @@ private theorem edgeProjector_trace (F : BeigiSectorGraphData A)
     Matrix.trace (F.edgeProjector a b) =
       (Module.finrank ℂ (F.edgeGroundSpace a b) : ℂ) := by
   classical
-  rw [← Matrix.trace_toLin'_eq]
+  rw [← Matrix.trace_mulVecLin_eq]
   exact (F.edgeProjector_isProj a b).trace
 
 private theorem transformedGroundBondProduct_trace (F : BeigiSectorGraphData A)
@@ -576,7 +576,7 @@ private theorem localComplementProductES_trace (F : BeigiSectorGraphData A)
           rw [← transport.hES]
           exact LinearMap.trace_conj' transport.qRaw transport.e.symm
     _ = Matrix.trace transport.qMatrix := by
-      rw [← transport.hMatrix, Matrix.trace_toLin'_eq]
+      rw [← transport.hMatrix, Matrix.toLin'_apply', Matrix.trace_mulVecLin_eq]
     _ = _ := by
       simpa only [transport, complementProductTransport] using
         F.groundBondProduct_trace hN
@@ -627,7 +627,7 @@ theorem mem_ker_parentHamiltonian_of_groundBondProduct_mulVec_eq_self
   have : NeZero N := ⟨by omega⟩
   let transport := complementProductTransport A hN
   have hraw : transport.qRaw v = v := by
-    rw [← transport.hMatrix, Matrix.toLin'_apply]
+    rw [← transport.hMatrix, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact hv
   have hfixES : transport.qES (transport.e.symm v) = transport.e.symm v := by
     rw [← transport.hES]
@@ -644,7 +644,7 @@ theorem mem_ker_parentHamiltonian_of_groundBondProduct_mulVec_eq_self
       LinearMap.ker (Matrix.toEuclideanLin (parentRingInteraction A 2 N).hamiltonian) :=
     hproj.mem_iff_map_id.mpr hfixES
   rw [LinearMap.mem_ker, Matrix.toLpLin_apply, WithLp.toLp_eq_zero] at hkerES
-  rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+  rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   exact hkerES
 
 /-- Beigi's finite-chain ground-space dimension formula: for a periodic chain
@@ -664,7 +664,7 @@ theorem groundSpace_hamiltonian_parentRingInteraction_finrank_eq
     Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 N).hamiltonian 0) =
       ∑ c : F.OrderedCycle N,
         ∏ n : Fin N,
-          Module.finrank ℂ (F.edgeGroundSpace (c.1 n) (c.1 (n + 1))) := by
+          Module.finrank ℂ (F.edgeGroundSpace (c.val n) (c.val (n + 1))) := by
   classical
   let : NeZero N := ⟨by omega⟩
   let weight : (Fin N → Fin F.sectorCount) → ℕ := fun k ↦
@@ -673,7 +673,7 @@ theorem groundSpace_hamiltonian_parentRingInteraction_finrank_eq
     ∀ n : Fin N, F.IsEdge (k n) (k (n + 1))
   rw [F.groundSpace_hamiltonian_parentRingInteraction_finrank_eq_all_sequences (by omega)]
   change ∑ k : Fin N → Fin F.sectorCount, weight k =
-    ∑ c : {k // cycle k}, weight c.1
+    ∑ c : {k // cycle k}, weight c.val
   calc
     ∑ k : Fin N → Fin F.sectorCount, weight k =
         ∑ k ∈ Finset.univ.filter cycle, weight k := by
@@ -689,7 +689,7 @@ theorem groundSpace_hamiltonian_parentRingInteraction_finrank_eq
         Module.finrank ℂ (F.edgeGroundSpace (k m) (k (m + 1)))) = 0
       rw [Finset.prod_eq_zero (Finset.mem_univ n)]
       exact Submodule.finrank_eq_zero.mpr hbot
-    _ = ∑ c : {k // cycle k}, weight c.1 := by
+    _ = ∑ c : {k // cycle k}, weight c.val := by
       exact Finset.sum_subtype (Finset.univ.filter cycle) (by simp) weight
 
 /-- Beigi's ordered-cycle ground-space dimension formula at period two.  The
@@ -703,7 +703,7 @@ theorem groundSpace_hamiltonian_parentRingInteraction_finrank_eq_two
     Module.finrank ℂ (ManyBody.groundSpace (parentRingInteraction A 2 2).hamiltonian 0) =
       ∑ c : F.OrderedCycle 2,
         ∏ n : Fin 2,
-          Module.finrank ℂ (F.edgeGroundSpace (c.1 n) (c.1 (n + 1))) := by
+          Module.finrank ℂ (F.edgeGroundSpace (c.val n) (c.val (n + 1))) := by
   apply F.groundSpace_hamiltonian_parentRingInteraction_finrank_eq (N := 2)
   omega
 

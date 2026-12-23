@@ -203,16 +203,6 @@ theorem mulTensor_tensor_eq_complexOfInt :
 def cubeInt (a : Fin 4 × Fin 4) : Matrix (Fin (2 * 2 * 2)) (Fin (2 * 2 * 2)) ℤ :=
   mulTensorR (mulTensorR tensorInt tensorInt) tensorInt a
 
-private theorem kronId_smul {m n : ℕ} (c : ℂ) (X : Matrix (Fin m) (Fin n) ℂ) (D : ℕ) :
-    kronId (c • X) D = c • kronId X D := by
-  ext r s
-  simp [kronId, Matrix.kroneckerMap_apply, mul_assoc]
-
-private theorem idKron_smul {m n : ℕ} (c : ℂ) (D : ℕ) (X : Matrix (Fin m) (Fin n) ℂ) :
-    idKron D (c • X) = c • idKron D X := by
-  ext r s
-  simp [idKron, Matrix.kroneckerMap_apply, mul_left_comm]
-
 private theorem isDressedProportional_smul {α : Type*} {D m : ℕ} {T : MPTensor α (Fin D)}
     {L R : Matrix (Fin m) (Fin D) ℂ} {z : ℂ} (c : ℂ) (h : IsDressedProportional T L R z) :
     IsDressedProportional T (c • L) (c • R) z := by

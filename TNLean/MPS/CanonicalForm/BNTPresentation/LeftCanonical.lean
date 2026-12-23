@@ -41,7 +41,7 @@ line 246) is imposed.
   irreducible, left-canonical basis tensors whose self-overlap tends to one.
 * `IsLeftCanonicalBNTPresentation.basis_dim_pos`, `basis_irreducible`,
   `basis_normalized_self_overlap`, `basis_distinct`, `basis_isNormal`: the
-  consequences of normality and eventual linear independence used downstream.
+  consequences of normality and eventual linear independence used later.
 * `IsBNTSectorPresentation.exists_leftCanonical_withBasis`: every presentation
   has a left-canonical gauge with the same sectors and weights.
 

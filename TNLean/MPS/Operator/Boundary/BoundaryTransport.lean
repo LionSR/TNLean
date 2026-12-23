@@ -169,6 +169,23 @@ theorem sum_mul_sum (F G : ∀ c : ι, Matrix (Fin (δ c)) (Fin (δ c)) ℂ) :
       _ = 0 := by rw [h.orthogonal c b (Ne.symm hbc)]; simp
   · simp
 
+/-- Rescaling each analysis map by `t⁻¹` and each synthesis map by `t`
+preserves an exact biorthogonal decomposition. This is the scalar case of
+the fusion- and action-tensor gauge freedom, GLM23 lines 415--424 and
+595--602. -/
+theorem inv_smul_smul (t : ι → ℂ) (ht : ∀ c, t c ≠ 0) :
+    IsBiorthogonalDecomposition B A (fun c ↦ (t c)⁻¹ • V c) (fun c ↦ t c • W c) where
+  retract c := by
+    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, inv_mul_cancel₀ (ht c), one_smul,
+      h.retract]
+  orthogonal c b hcb := by
+    rw [Matrix.smul_mul, Matrix.mul_smul, h.orthogonal c b hcb, smul_zero, smul_zero]
+  letter i := by
+    rw [h.letter i]
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul, inv_mul_cancel₀ (ht c),
+      one_smul]
+
 /-- Exact local reconstruction extends to every nonempty word, without a
 nilpotency threshold. Source: GLM23, arXiv:2203.12563v3, Appendix A,
 `decompopen`, together with `eq:orthoW` or `eq:orthoV`. -/

@@ -108,21 +108,13 @@ private theorem posSemidef_dite_placeAlong_chainWindow [Finite α]
   · exact ManyBody.posSemidef_placeAlong _ hh
   · exact Matrix.PosSemidef.zero
 
-/-- A positive local interaction gives a positive open interaction sum at
-every volume, including volumes shorter than its range. Source:
-Nachtergaele, arXiv:cond-mat/9410110, equation (3.12). -/
-theorem hamiltonian_chainTranslates_posSemidef (h : Matrix (Fin R → α) (Fin R → α) ℂ)
-    (hh : h.PosSemidef) (n : ℕ) : ((chainTranslates R n h).hamiltonian).PosSemidef := by
-  rw [hamiltonian_chainTranslates_eq_sum_range]
-  exact Matrix.nonneg_iff_posSemidef.mp (Finset.sum_nonneg fun b _ =>
-    (posSemidef_dite_placeAlong_chainWindow h hh n b).nonneg)
-
 /-- Positive original interactions give positive coarse interactions,
 including coarse windows shorter than the original range. Source:
 Nachtergaele, arXiv:cond-mat/9410110, equation (3.12), positivity of its sums. -/
 theorem blockedInteractionMatrix_posSemidef (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hh : h.PosSemidef) (L K : ℕ) : (blockedInteractionMatrix h L K).PosSemidef :=
-  (hamiltonian_chainTranslates_posSemidef h hh (K * L)).submatrix (Kraus.blockConfigEquiv α K L)
+  (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates hh (K * L)).submatrix
+    (Kraus.blockConfigEquiv α K L)
 
 variable [NeZero L]
 
@@ -252,7 +244,7 @@ theorem ker_toEuclideanLin_hamiltonian_chainTranslates_blockedInteractionMatrix_
     rw [← map_smul, LinearMap.le_def, ← map_sub, Matrix.isPositive_toEuclideanLin_iff]
     exact Matrix.le_iff.mp hUpper
   have hP := Matrix.isPositive_toEuclideanLin_iff.mpr
-    (hamiltonian_chainTranslates_posSemidef h hh (N * L))
+    (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates hh (N * L))
   have hQ := LinearMap.nonneg_iff_isPositive.mp
     ((LinearMap.nonneg_iff_isPositive.mpr hP).trans hLower')
   have hC : 0 < ((K * L + 1 - R : ℕ) : ℝ) := by

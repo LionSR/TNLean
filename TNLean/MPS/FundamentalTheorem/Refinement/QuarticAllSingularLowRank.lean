@@ -30,7 +30,7 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 5. The master rank-3 invertible-square lemma (`exists_isUnit_mem_sq_of_rank_three_mul`).
 
 **Scope restriction (algebraic `M_4(ℂ)` foundation):** Provides the polynomial, low-rank,
-normal-form, and rank-3 invertible-square machinery used to resolve `D = 4` and multi-4-block
+normal-form, and rank-3 invertible-square results used to resolve `D = 4` and multi-4-block
 roots for arXiv:1708.00029, Theorem 4.1; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
@@ -345,12 +345,12 @@ private theorem exists_units_mul_eq_diag_of_rank_fin_four {A : Mat4} {r s : ℕ}
   let e : Fin r ⊕ Fin s ≃ Fin 4 := finSumFinEquiv.trans (finCongr hrs)
   let Q : Mat4 := Matrix.of fun i j => Sum.elim u k (e.symm j) i
   have hQ : IsUnit Q := isUnit_of_isCompl_cols hrs hKU.symm.inf_eq_bot
-    (fun i => (bU i).2) (fun j => (bK j).2) huLi hkLi
+    (fun i => (bU i).property) (fun j => (bK j).property) huLi hkLi
   have hAuLi : LinearIndependent ℂ (fun i => A *ᵥ u i) :=
     Fintype.linearIndependent_iff.mpr fun c hc => Fintype.linearIndependent_iff.mp huLi c <|
       (Submodule.mem_bot (R := ℂ)).mp <| hKU.inf_eq_bot ▸
         ⟨LinearMap.mem_ker.mpr (by simpa [Matrix.mulVec_sum, Matrix.mulVec_smul] using hc),
-        Submodule.sum_mem _ fun i _ => U.smul_mem _ (bU i).2⟩
+        Submodule.sum_mem _ fun i _ => U.smul_mem _ (bU i).property⟩
   obtain ⟨W, hRW⟩ := Submodule.exists_isCompl (LinearMap.range A.mulVecLin)
   have hWdim : finrank ℂ W = s := by
     have h := Submodule.finrank_add_eq_of_isCompl hRW
@@ -359,7 +359,8 @@ private theorem exists_units_mul_eq_diag_of_rank_fin_four {A : Mat4} {r s : ℕ}
   let w : Fin s → Vec4 := fun j => (bW j : Vec4)
   have hwLi : LinearIndependent ℂ w := bW.linearIndependent.map' W.subtype (Submodule.ker_subtype W)
   obtain ⟨⟨P₀, P₀i, hP₀P₀i, hP₀iP₀⟩, hP₀eq⟩ := isUnit_of_isCompl_cols hrs hRW.inf_eq_bot
-    (fun i => (⟨u i, rfl⟩ : A *ᵥ u i ∈ LinearMap.range A.mulVecLin)) (fun j => (bW j).2) hAuLi hwLi
+    (fun i => (⟨u i, rfl⟩ : A *ᵥ u i ∈ LinearMap.range A.mulVecLin)) (fun j => (bW j).property)
+      hAuLi hwLi
   change P₀ = Matrix.of (fun i j => Sum.elim (fun i => A *ᵥ u i) w (e.symm j) i) at hP₀eq
   refine ⟨P₀i, Q, ⟨⟨P₀i, P₀, hP₀iP₀, hP₀P₀i⟩, rfl⟩, hQ, ?_⟩
   rw [Matrix.mul_assoc, show A * Q =
@@ -378,7 +379,7 @@ private theorem exists_units_mul_eq_diag_of_rank_fin_four {A : Mat4} {r s : ℕ}
       change (∑ l, A i l * Q l j) = (A *ᵥ u a) i
       simp [Q, ha, Matrix.mulVec, dotProduct]
     · simp only [hge, ↓reduceIte, mul_zero]
-      have hk0 : (A *ᵥ k b) i = 0 := congrFun (LinearMap.mem_ker.mp (bK b).2) i
+      have hk0 : (A *ᵥ k b) i = 0 := congrFun (LinearMap.mem_ker.mp (bK b).property) i
       change (∑ l, A i l * Q l j) = 0
       simpa [Q, hb, Matrix.mulVec, dotProduct] using hk0,
     ← Matrix.mul_assoc, hP₀iP₀, Matrix.one_mul]

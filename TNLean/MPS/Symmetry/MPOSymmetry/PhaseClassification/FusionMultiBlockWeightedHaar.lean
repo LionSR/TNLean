@@ -36,10 +36,6 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §3 (lines 517–
 Etingof–Nikshych–Ostrik 2005, Thm. 2.28.
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open Filter Topology MPOTensor MPSTensor MPTensor
@@ -152,10 +148,6 @@ section WeightedHaarProofs
 
 variable {r s : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
 
-private theorem sum_single_wh {α : Type*} [Fintype α] (a : α) (f : α → ℂ)
-    (h : ∀ b, b ≠ a → f b = 0) : (∑ b, f b) = f a :=
-  Finset.sum_eq_single a (fun b _ hb ↦ h b hb) (by simp)
-
 private theorem sum_eq_zero_wh {α : Type*} [Fintype α] {f : α → ℝ}
     (h : ∑ a, f a = 0) (hf : ∀ a, 0 ≤ f a) (a : α) : f a = 0 :=
   (Finset.sum_eq_zero_iff_of_nonneg fun x _ ↦ hf x).mp h a (Finset.mem_univ a)
@@ -203,7 +195,7 @@ theorem multiBlockMatPartialTraceRight_scalarBlockWeight (w : Fin r → Fin s �
     Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.mul_sum]
   refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun x _ ↦
     Finset.sum_congr rfl fun k₁ _ ↦ ?_
-  rw [sum_single_wh k₁ _ fun k₂ hk ↦ by simp [hk]]; simp
+  rw [Fintype.sum_eq_single k₁ fun k₂ hk ↦ by simp [hk]]; simp
 
 theorem multiBlockMatBlockTrace_scalarBlockWeight (w : Fin r → Fin s → Fin s → ℝ)
     (z : Fin s) (X : MultiBlockExtAlg M) :
@@ -212,7 +204,7 @@ theorem multiBlockMatBlockTrace_scalarBlockWeight (w : Fin r → Fin s → Fin s
     Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, Finset.mul_sum]
   refine Finset.sum_congr rfl fun f _ ↦ Finset.sum_congr rfl fun x _ ↦
     Finset.sum_congr rfl fun l₁ _ ↦ ?_
-  rw [sum_single_wh l₁ _ fun l₂ hl ↦ by simp [hl]]; simp
+  rw [Fintype.sum_eq_single l₁ fun l₂ hl ↦ by simp [hl]]; simp
 
 /-- Any two-sided inverse of `L : MultiBlockLSymbols Nf M` is unique. -/
 theorem multiBlockLSymbolInv_unique {L : MultiBlockLSymbols Nf M}
@@ -420,8 +412,9 @@ private theorem weightedPartialTraceRight_mul_leftEmbed (w : Fin r → Fin s →
           if k' = ht ▸ k then Z b t' ⟨z', j'⟩ ⟨z₂, ht ▸ j₂⟩ else 0 else 0) =
       ∑ z', ∑ j', P b c x ⟨z₁, ⟨t, j₁, k⟩⟩ ⟨z', ⟨t, j', k⟩⟩ * Z b t ⟨z', j'⟩ ⟨z₂, j₂⟩ from
     fun _ _ k ↦ Finset.sum_congr rfl fun _ _ ↦ by
-      rw [sum_single_wh t _ fun _ h ↦ by simp [h]]; simp only [↓reduceDIte]
-      exact Finset.sum_congr rfl fun _ _ ↦ by rw [sum_single_wh k _ fun _ h ↦ by simp [h]]; simp,
+      rw [Fintype.sum_eq_single t fun _ h ↦ by simp [h]]; simp only [↓reduceDIte]
+      exact Finset.sum_congr rfl fun _ _ ↦ by
+        rw [Fintype.sum_eq_single k fun _ h ↦ by simp [h]]; simp,
     show ∀ (c : Fin r) (x : Fin s),
       (w c x t : ℂ) * ∑ k : Fin (M c x t), ∑ z', ∑ j',
         P b c x ⟨z₁, ⟨t, j₁, k⟩⟩ ⟨z', ⟨t, j', k⟩⟩ * Z b t ⟨z', j'⟩ ⟨z₂, j₂⟩ =
@@ -580,14 +573,15 @@ private theorem weightedPartialTraceRight_conj_extSeqGauge (w : Fin r → Fin s 
           P b c x ⟨z₁, ⟨t, p, r₁⟩⟩ ⟨z₂, ⟨t, q, r₂⟩⟩ * Gi c x t r₂ k) * Gi b t z₂ q j₂ := fun k ↦ by
       have hleft : ∀ q, (multiBlockExtSeqGauge GM GM b c x *ₘ P b c x) ⟨z₁, ⟨t, j₁, k⟩⟩ q =
             ∑ p, ∑ r₁, GM b t z₁ j₁ p * GM c x t k r₁ * P b c x ⟨z₁, ⟨t, p, r₁⟩⟩ q := fun q ↦ by
-        rw [Matrix.mul_apply, Fintype.sum_sigma, sum_single_wh z₁ _ fun _ h ↦ Finset.sum_eq_zero
+        rw [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_eq_single z₁ fun _ h ↦
+          Finset.sum_eq_zero
             fun _ _ ↦ by simp [multiBlockExtSeqGauge, Ne.symm h],
-          Fintype.sum_sigma, sum_single_wh t _ fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
+          Fintype.sum_sigma, Fintype.sum_eq_single t fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
             simp [multiBlockExtSeqGauge, multiBlockSeqGauge, Ne.symm h]]
         simp only [multiBlockExtSeqGauge, multiBlockSeqGauge, ↓reduceDIte, Fintype.sum_prod_type]
-      rw [Matrix.mul_apply, Fintype.sum_sigma, sum_single_wh z₂ _ fun _ h ↦ Finset.sum_eq_zero
+      rw [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_eq_single z₂ fun _ h ↦ Finset.sum_eq_zero
           fun _ _ ↦ by simp [multiBlockExtSeqGauge, h],
-        Fintype.sum_sigma, sum_single_wh t _ fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
+        Fintype.sum_sigma, Fintype.sum_eq_single t fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
           simp [multiBlockExtSeqGauge, multiBlockSeqGauge, h]]
       simp only [multiBlockExtSeqGauge, multiBlockSeqGauge, ↓reduceDIte, Fintype.sum_prod_type,
         hleft, Finset.sum_mul, Finset.mul_sum]
@@ -604,13 +598,14 @@ private theorem weightedPartialTraceRight_conj_extSeqGauge (w : Fin r → Fin s 
   ext ⟨z₁, j₁⟩ ⟨z₂, j₂⟩
   conv_lhs => simp only [weightedPartialTraceRight, hcyc]
   simp only [Matrix.mul_apply, multiBlockExtEmbed, weightedPartialTraceRight, Fintype.sum_sigma]
-  rw [sum_single_wh z₂ _ fun _ h ↦ by simp [h]]; simp only [↓reduceDIte]
+  rw [Fintype.sum_eq_single z₂ fun _ h ↦ by simp [h]]; simp only [↓reduceDIte]
   simp_rw [show ∀ q : Fin (M b t z₂),
       (∑ z', ∑ p, (if hz : z₁ = z' then GM b t z₁ j₁ (hz ▸ p) else 0) * ∑ c, ∑ x,
         (w c x t : ℂ) * ∑ k, P b c x ⟨z', ⟨t, p, k⟩⟩ ⟨z₂, ⟨t, q, k⟩⟩) *
         Gi b t z₂ q j₂ = ∑ p, ∑ c, ∑ x, GM b t z₁ j₁ p * ((w c x t : ℂ) *
         ∑ k, P b c x ⟨z₁, ⟨t, p, k⟩⟩ ⟨z₂, ⟨t, q, k⟩⟩) * Gi b t z₂ q j₂ from fun _ ↦ by
-    rw [sum_single_wh z₁ _ fun _ h ↦ by simp [Ne.symm h]]; simp only [↓reduceDIte, Finset.sum_mul]
+    rw [Fintype.sum_eq_single z₁ fun _ h ↦ by simp [Ne.symm h]]; simp only [↓reduceDIte,
+      Finset.sum_mul]
     exact Finset.sum_congr rfl fun _ _ ↦ by simp_rw [Finset.mul_sum, Finset.sum_mul]]
   refine (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ ?_).trans (sum4_swap_wh _)
   rw [Finset.sum_comm, Finset.mul_sum]; refine Finset.sum_congr rfl fun _ _ ↦ ?_
@@ -659,24 +654,24 @@ theorem hasWeightedMultiBlockHaarCointegral_regauge {w : Fin r → Fin s → Fin
         simpa only [Matrix.trace, Matrix.diag, show ∀ l, Y f x ⟨z, l⟩ ⟨z, l⟩ =
             (Gi f x z * B * GM f x z) l l from fun l ↦ by
           simp only [Y, Pi.mul_apply, Matrix.mul_apply, multiBlockExtEmbed, Fintype.sum_sigma]
-          rw [sum_single_wh z _ fun _ h ↦ by simp [h]]; simp only [↓reduceDIte]
+          rw [Fintype.sum_eq_single z fun _ h ↦ by simp [h]]; simp only [↓reduceDIte]
           exact Finset.sum_congr rfl fun _ _ ↦ congrArg (· * _) (by
-            rw [sum_single_wh z _ fun _ h ↦ by simp [Ne.symm h]]; simp [B])] using htrB)
+            rw [Fintype.sum_eq_single z fun _ h ↦ by simp [Ne.symm h]]; simp [B])] using htrB)
     funext b t
     rw [hcop, weightedPartialTraceRight_conj_extSeqGauge, hHaar Y]; ext ⟨z₁, j₁⟩ ⟨z₂, j₂⟩
     simp only [Matrix.mul_apply, multiBlockExtEmbed, multiBlockDiagScalar, Fintype.sum_sigma]
-    rw [sum_single_wh z₂ _ fun _ h ↦ by simp [h]]; simp only [↓reduceDIte]
+    rw [Fintype.sum_eq_single z₂ fun _ h ↦ by simp [h]]; simp only [↓reduceDIte]
     by_cases hz : z₁ = z₂
     · subst hz; simp only [↓reduceDIte, hτY]
       rw [show (∑ p, (∑ z', ∑ q, (if h : z₁ = z' then GM b t z₁ j₁ (h ▸ q) else 0) *
           if h' : z' = z₁ then if q = h' ▸ p then weightedBlockTrace w z' X else 0 else 0) *
           Gi b t z₁ p j₂) = weightedBlockTrace w z₁ X * (GM b t z₁ * Gi b t z₁) j₁ j₂ by
         rw [Matrix.mul_apply, Finset.mul_sum]; exact Finset.sum_congr rfl fun p _ ↦ by
-          rw [sum_single_wh z₁ _ fun _ h ↦ by simp [Ne.symm h]]; simp only [↓reduceDIte]
-          rw [sum_single_wh p _ fun _ h ↦ by simp [h]]; simp only [↓reduceIte]; ring,
+          rw [Fintype.sum_eq_single z₁ fun _ h ↦ by simp [Ne.symm h]]; simp only [↓reduceDIte]
+          rw [Fintype.sum_eq_single p fun _ h ↦ by simp [h]]; simp only [↓reduceIte]; ring,
         Units.mul_inv (G b t z₁), Matrix.one_apply]; by_cases hj : j₁ = j₂ <;> simp [hj]
     · simp only [hz, ↓reduceDIte]; exact Finset.sum_eq_zero fun _ _ ↦ mul_eq_zero_of_left
-        (by rw [sum_single_wh z₁ _ fun _ h ↦ by simp [Ne.symm h]]; simp [hz]) _
+        (by rw [Fintype.sum_eq_single z₁ fun _ h ↦ by simp [Ne.symm h]]; simp [hz]) _
 
 /-- `MultiBlockWeightedHaarCoupledPentagonLocus w F` is `GL`-invariant under
 `regaugeMultiBlockLSymbols`. -/

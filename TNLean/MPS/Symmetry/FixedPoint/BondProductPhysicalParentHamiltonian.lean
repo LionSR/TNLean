@@ -132,7 +132,7 @@ theorem incomingBondUnitaryLin_inner (D N : ℕ)
     ⟪U x, U y⟫_ℂ = ⟪x, U.adjoint (U y)⟫_ℂ :=
       (U.adjoint_inner_right x (U y)).symm
     _ = ⟪x, y⟫_ℂ := by
-      rw [← LinearMap.star_eq_adjoint, ← Module.End.mul_apply, hU]
+      rw [← LinearMap.star_eq_adjoint, ← mul_apply_eq_comp, hU]
       rfl
 
 /-- The physical-coordinate parent Hamiltonian retains the uniform
@@ -151,7 +151,7 @@ theorem physicalBondProductParentHamiltonian_gap_one
   let w := star U v
   have hUw : U w = v := by
     change U (star U v) = v
-    rw [← Module.End.mul_apply, incomingBondUnitaryLin_mul_star_self]
+    rw [← mul_apply_eq_comp, incomingBondUnitaryLin_mul_star_self]
     rfl
   have hHv : physicalBondProductParentHamiltonianLin η hN v = U (H w) := by
     rfl
@@ -182,21 +182,21 @@ theorem physicalBondProductParentHamiltonian_groundSpace
     · intro hv
       have hv' : U (H (star U v)) = 0 := by
         simpa [LinearMap.mem_ker, physicalBondProductParentHamiltonianLin,
-          Module.End.mul_apply] using hv
+          mul_apply_eq_comp] using hv
       have hw : H (star U v) = 0 := by
         have hh := congrArg (fun z => (star U) z) hv'
         change (star U) (U (H (star U v))) = (star U) 0 at hh
-        rw [← Module.End.mul_apply, hleft] at hh
+        rw [← mul_apply_eq_comp, hleft] at hh
         simpa using hh
       refine ⟨star U v, ?_, ?_⟩
       · exact LinearMap.mem_ker.mpr hw
-      · rw [← Module.End.mul_apply, hright]
+      · rw [← mul_apply_eq_comp, hright]
         rfl
     · rintro ⟨w, hw, rfl⟩
       change physicalBondProductParentHamiltonianLin η hN (U w) = 0
       have hw' : H w = 0 := LinearMap.mem_ker.mp hw
       have hsw : (star U) (U w) = w := by
-        rw [← Module.End.mul_apply, hleft]
+        rw [← mul_apply_eq_comp, hleft]
         rfl
       change U (H ((star U) (U w))) = 0
       rw [hsw, hw']

@@ -821,7 +821,7 @@ theorem isSSAEquality_fourCycle_of_isGSNNCHAt
     {rho : ChainOperator d 4} (hrho : IsGSNNCHAt rho) :
     IsSSAEquality (fourCycleTripartiteState rho)
       (fourCycleTripartiteState_posSemidef hrho.1).isHermitian := by
-  apply Entropy.isSSAEquality_of_quantumMarkovDecomposition
+  apply hayashi_ssa_equality_characterization_reverse
     (fourCycleTripartiteState rho)
     ⟨fourCycleTripartiteState_posSemidef hrho.1, ?_⟩
   · exact nonempty_quantumMarkovDecomposition_fourCycle_of_isGSNNCHAt hrho

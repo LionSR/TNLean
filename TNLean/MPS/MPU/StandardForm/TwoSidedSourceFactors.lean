@@ -14,9 +14,9 @@ import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 
 For a general (possibly nonminimal) matrix product unitary tensor whose stabilized
 rank-one transfer map is $X \mapsto \operatorname{tr}(L X)\,R$ with $L, R \succeq 0$,
-neither $L$ nor $R$ need be positive definite on the full ambient bond space, and
-leaving the second source cut unweighted ($X_2 = V_2^\dagger$) fails even when $R > 0$
-(see `RawBlockedUnweightedObstruction.lean`).
+neither $L$ nor $R$ need be positive definite on the full ambient bond space, and the
+second source cut must be weighted by $L$ even when $R > 0$
+(see `docs/paper-gaps/mpu_canonical_form_full_support.tex`).
 
 This module develops the symmetric two-sided $(L, R)$-weighted source-factor
 construction directly on the raw ambient cuts:

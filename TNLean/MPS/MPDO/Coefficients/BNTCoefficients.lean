@@ -3,15 +3,13 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.RFP.AlgebraStructure
+import TNLean.MPS.MPDO.Coefficients.DiagonalChiFamily
 
 /-!
 # BNT-label coefficient statements and algebra clause for MPDO structures
 
 This file records the BNT-label coefficient side and algebra clause of
-arXiv:1606.00608, Theorem IV.13(ii).  It separates the paper's fixed BNT-label
-coefficients from chosen blocked-basis coefficients attached to the support
-algebras.
+arXiv:1606.00608, Theorem IV.13(ii).
 
 The declarations here state the coefficient, same-length product, trace-scalar,
 idempotent, positive chi, and `BNTAlgebraClause` primitives.  Attaching the
@@ -19,8 +17,7 @@ algebra clause to a vertical canonical decomposition of an MPDO tensor is
 recorded in `TNLean/MPS/MPDO/Coefficients/BNTAlgebraTensorClause.lean`.
 
 The source comparison for these coefficient objects is recorded in
-`docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`, Section "BNT-label
-coefficient objects".
+`docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`.
 
 ## References
 
@@ -40,10 +37,8 @@ Here `Λ` is the type of BNT labels.  The coefficient `coeff L α β γ` is the
 scalar multiplying the length-`L` BNT operator with label `γ` in the product of
 the length-`L` operators with labels `α` and `β`.
 
-This structure only stores the coefficient system.  Its role is to keep the
-BNT-label indices from the paper distinct from chosen blocked-basis indices.
-The same-length product formula is recorded separately by
-`BNTLabelOperatorFamily.HasSameLengthProductForm`:
+This structure only stores the coefficient system.  The same-length product formula is recorded
+separately by `BNTLabelOperatorFamily.HasSameLengthProductForm`:
 \[
   O_L(M_\alpha)O_L(M_\beta)
     = \sum_\gamma c^{(L)}_{\alpha,\beta,\gamma}O_L(M_\gamma).
@@ -108,9 +103,7 @@ This is the faithful quantifier shape of arXiv:1606.00608, Theorem IV.13(ii):
 for every positive chain length `L`, the coefficient
 `c^{(L)}_{\alpha,\beta,\gamma}` is the trace of the `L`-th power of the same
 diagonal matrix `χ_{\alpha,\beta,\gamma}`.  The matrix family is independent of
-`L`; only the exponent changes.  Unlike the unrestricted function-level
-predicate `HasChiTracePowerForm`, this predicate has exactly the positive-length
-quantifier used for Theorem IV.13(ii).
+`L`; only the exponent changes.
 
 Source: arXiv:1606.00608, Theorem IV.13(ii), lines 972--985, and
 Appendix C.4, lines 2015--2037 of
@@ -170,9 +163,7 @@ coefficients \(c^{(L)}_{\alpha,\beta,\gamma}\):
   O_L(M_\alpha)O_L(M_\beta)
     = \sum_\gamma c^{(L)}_{\alpha,\beta,\gamma}O_L(M_\gamma).
 \]
-The predicate is abstract in the ambient length-`L` algebra.  Later comparison
-theorems must relate this same-length algebra to the chosen blocked support
-algebras.
+The predicate is abstract in the ambient length-`L` algebra.
 Source: arXiv:1606.00608, Theorem IV.13(ii), eq:algebra, lines 972--985 of
 `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
 def HasSameLengthProductForm [Fintype Λ]
@@ -223,9 +214,8 @@ The length-one BNT coefficients reconstruct each trace scalar as
   m_\gamma =
     \sum_{\alpha,\beta} c^{(1)}_{\alpha,\beta,\gamma} m_\alpha m_\beta.
 \]
-This predicate records only that scalar identity; constructing the scalars from
-an MPDO tensor and comparing the coefficients with the blocked support-algebra
-coefficients are separate obligations.
+This predicate records only that scalar identity; `MPOTensor.BNTAlgebraTensorClause`
+takes the scalars from the vertical canonical decomposition of an MPDO tensor.
 Source: arXiv:1606.00608, Theorem IV.13(ii), lines 981--985 of
 `Papers/1606.00608/MPDO-22-12-17-2.tex`. -/
 def HasIdempotentCoefficientForm [Fintype Λ]
@@ -388,8 +378,8 @@ theorem HasIdempotentCoefficientForm.eq_sum_ofChi_trace [Fintype Λ]
 
 end BNTLabelTraceScalarFamily
 
-/-- The algebra clause of arXiv:1606.00608, Theorem IV.13(ii), before comparison
-with a chosen blocked basis.
+/-- The algebra clause of arXiv:1606.00608, Theorem IV.13(ii), for abstract
+operators and scalars.
 
 The coefficient family remains an independent object.  The positive chi
 witness identifies it with traces of powers of one length-independent family

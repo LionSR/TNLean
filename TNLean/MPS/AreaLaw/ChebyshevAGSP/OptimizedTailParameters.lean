@@ -142,12 +142,12 @@ theorem aklvAccuracyDegree_shrink_le {g rho : ℝ} (hg : 0 < g) (hg1 : g ≤ 1)
     nlinarith [hproduct]
   have hexp : exp (-(2 * z)) = rho ^ 2 / 16384 := by
     have heq : -(2 * z) = (2 : ℕ) * (-z) := by push_cast; ring
-    rw [heq, exp_nat_mul, (aklvAccuracyLog_bounds hrho hrho1).2]
+    rw [heq, Real.exp_natCast_mul, (aklvAccuracyLog_bounds hrho hrho1).2]
     ring
   change (2 * exp (-2 * (ell : ℝ) * sqrt ((9 * g / 10) / W))) ^ 2 ≤ _
   calc
     _ = 4 * exp (-(4 * (ell : ℝ) * sqrt ((9 * g / 10) / W))) := by
-      rw [mul_pow, ← exp_nat_mul]
+      rw [mul_pow, ← Real.exp_natCast_mul]
       congr 2 <;> norm_num
       ring
     _ ≤ 4 * exp (-(2 * z)) := by

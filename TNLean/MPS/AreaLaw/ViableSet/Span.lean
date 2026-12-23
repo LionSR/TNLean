@@ -81,7 +81,7 @@ theorem exists_orthonormal_isLeftOpenMPS_span_finset
     {L q k b : ℕ} (S : Finset (LeftBlockVector L q k))
     (hS : ∀ w ∈ S, IsLeftOpenMPS b w) :
     ∃ T : Finset (LeftBlockVector L q k),
-      T.card ≤ S.card ∧ Orthonormal ℂ (fun t : T ↦ t.1) ∧
+      T.card ≤ S.card ∧ Orthonormal ℂ (fun t : T ↦ t.val) ∧
       Submodule.span ℂ (T : Set (LeftBlockVector L q k)) =
         Submodule.span ℂ (S : Set (LeftBlockVector L q k)) ∧
       ∀ v ∈ T, IsLeftOpenMPS (S.card * max 1 b) v := by

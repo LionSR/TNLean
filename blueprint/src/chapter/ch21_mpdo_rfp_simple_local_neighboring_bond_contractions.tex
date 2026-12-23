@@ -19,49 +19,6 @@
     \end{align}
 \end{definition}
 
-\begin{lemma}[Neighboring bond contraction]
-    \label{thm:mpdo_neighboring_bond_contraction}
-    \lean{MPOTensor.physicalSlice_neighboring_contraction}
-    \leanok
-    \uses{def:mpdo_sector_eta}
-    In the setting of Lemma~\ref{thm:mpdo_sector_factorization}, for all
-    sectors $k,h$ and virtual indices $\beta_1,\alpha_3$, contracting the
-    shared virtual bond of two neighboring factorized slices leaves the
-    neighboring operator between the outer sector tensors, providing the
-    single-bond step that forms $\bigotimes_{n}\eta_{k_n,k_{n+1}}$ from the
-    factorized chain in
-    \cite[Appendix~C.2, lines~1446--1449]{Cirac2016MPDO_arXiv}:
-    \begin{align}
-         & \sum_{\gamma}
-        \left[U_B\kappa_{\beta_1,\gamma}U_B^\dagger\right]_{(k,l_1,r_1),(k,l_1',r_1')}
-        \left[U_B\kappa_{\gamma,\alpha_3}U_B^\dagger\right]_{(h,l_2,r_2),(h,l_2',r_2')}
-        \notag           \\
-         & \quad =
-        \left[(l_k)_{\beta_1}\right]_{l_1,l_1'}
-        \left[\eta_{k,h}\right]_{(r_1,l_2),(r_1',l_2')}
-        \left[(r_h)_{\alpha_3}\right]_{r_2,r_2'}.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mpdo_sector_factorization}
-    Substituting the sector factorization
-    (Lemma~\ref{thm:mpdo_sector_factorization}) into each slice, the
-    outer sector tensors decouple from the bond sum, and the inner sum over
-    the shared bond $\gamma$ reads
-    \begin{align}
-        \sum_{\gamma}
-        [(r_k)_{\gamma}]_{r_1,r_1'}
-        [(l_h)_{\gamma}]_{l_2,l_2'}
-         & =
-        [\eta_{k,h}]_{(r_1,l_2),(r_1',l_2')},
-        \notag
-    \end{align}
-    by definition of the neighboring operator.
-\end{proof}
-
 \begin{definition}[Source-minimal physical-sector factorization]
     \label{def:mpdo_physical_sector_factorization}
     \lean{MPOTensor.PhysicalSectorFactorization,

@@ -305,7 +305,7 @@ theorem inner_fnwBoundaryMapCLM_eq_sum_fnwTransferMap
 private theorem sum_fnwLimitMap_rankOne
     (ρ : Mat) (htr : Matrix.trace ρ = 1) (B C : Mat) :
     ∑ i : Fin D, ∑ k : Fin D,
-        (fnwLimitMap ρ (by simp [htr])
+        (fnwLimitMap ρ
           (Bᴴ * Matrix.single i k (1 : ℂ) * C)) i k =
       Matrix.trace (ρ * Bᴴ * C) := by
   simp_rw [fnwLimitMap_apply_of_trace_eq_one ρ _ htr]
@@ -327,7 +327,7 @@ theorem inner_fnwBoundaryMapCLM_sub_rhoWeighted
     inner ℂ (fnwBoundaryMapCLM ρ hρ A N B)
         (fnwBoundaryMapCLM ρ hρ A N C) - inner ℂ B C =
       ∑ i : Fin D, ∑ k : Fin D,
-        ((fnwTransferMap A ^ N - fnwLimitMap ρ (by simp [htr]))
+        ((fnwTransferMap A ^ N - fnwLimitMap ρ)
           (Bᴴ * Matrix.single i k (1 : ℂ) * C)) i k := by
   classical
   rw [inner_fnwBoundaryMapCLM_eq_sum_fnwTransferMap,
@@ -347,12 +347,12 @@ theorem norm_inner_fnwBoundaryMapCLM_sub_rhoWeighted_le
         (fnwBoundaryMapCLM ρ hρ A N C) - inner ℂ B C‖ ≤
       (Matrix.trace ρ⁻¹).re *
         fnwWeightedOperatorNorm ρ hρ
-          (fnwTransferMap A ^ N - fnwLimitMap ρ (by simp [htr])) *
+          (fnwTransferMap A ^ N - fnwLimitMap ρ) *
         ‖B‖ * ‖C‖ := by
   classical
   rw [inner_fnwBoundaryMapCLM_sub_rhoWeighted ρ hρ htr A N B C]
   have hbound := Matrix.norm_trace_comp_two_sided_mul_le_weighted ρ hρ
-    (fnwTransferMap A ^ N - fnwLimitMap ρ (by simp [htr])) B C
+    (fnwTransferMap A ^ N - fnwLimitMap ρ) B C
   rw [Matrix.linearMap_trace_eq_sum_apply_single] at hbound
   simpa only [LinearMap.comp_apply, LinearMap.mulLeft_apply,
     LinearMap.mulRight_apply, Matrix.mul_assoc, fnwWeightedOperatorNorm] using hbound

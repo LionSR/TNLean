@@ -13,9 +13,9 @@ Malz, Styliaris, Wei, and Cirac (arXiv:2307.01696, Supplemental Material, "Proof
 extension to non-normal tensors") write a tensor that is not normal as
 `Aⁱ = ⊕ⱼ diag(μ_{j,1}, …, μ_{j,m_j}) ⊗ A_jⁱ` (eq. (S2)). Its `q`-site blocked map is
 `B = ∑ⱼ cⱼ B_j L_jᴴ`, with `cⱼ = (∑ₖ |μ_{j,k}|^{2q})^{1/2}` and the isometries `L_j` that place a
-bond pair on all copies of block `j` (`TNLean.MPS.Preparation.RepeatedBlockSum`). This file proves
-the estimates for the corrected approximating state `V^{⊗M} ∑ⱼ αⱼ L_j^{⊗M} |Ω_j⟩` when the `q`-site
-states of distinct blocks overlap:
+bond pair on all copies of block `j` (`TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum`). This file
+proves the estimates for the corrected approximating state `V^{⊗M} ∑ⱼ αⱼ L_j^{⊗M} |Ω_j⟩` when the
+`q`-site states of distinct blocks overlap:
 
 * the positive part `P` of `B` is close to `P_∞ = ∑ⱼ cⱼ L_j ((√σ_j)ᵀ ⊗ 1) L_jᴴ`,
   `‖P - P_∞‖ ≤ K e^{-γ q/ξ}` for `0 < γ < 1/2` and weights `|μ_{j,k}| ≤ 1`
@@ -81,7 +81,7 @@ attribute [local instance 1001]
 the blocked direct sum with multiplicities (`conjTranspose_copyIsometry_mul_copyPosLimit`): the
 fixed-point tensor of block `j`, read from the bond pairs of each copy with the weight of the copy
 on `q` sites (arXiv:2307.01696, Supplemental Material, eq. (S5), corrected as in
-`TNLean.MPS.Preparation.RepeatedBlockSum`, in the limit `q → ∞`). -/
+`TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum`, in the limit `q → ∞`). -/
 noncomputable def copyPosLimitRow (ι : (j : Fin b) → Fin (m j) → Fin (Dj j) → Fin D)
     (μ : (j : Fin b) → Fin (m j) → ℂ) (q : ℕ)
     (σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ) (j : Fin b) :
@@ -281,7 +281,7 @@ private theorem copyFixedProj_mul {D' : ℕ} {m' : ℕ} {ι' : Fin m' → Fin D'
     copyFixedProj (ι' k) σ * copyFixedProj (ι' k') σ =
       if k = k' then copyFixedProj (ι' k) σ else 0 := by
   ext1 ρ
-  rw [Module.End.mul_apply, copyFixedProj_apply, copyFixedProj_apply, Matrix.mul_smul,
+  rw [mul_apply_eq_comp, copyFixedProj_apply, copyFixedProj_apply, Matrix.mul_smul,
     Matrix.trace_smul, ← Matrix.mul_assoc]
   split_ifs with h
   · subst h
@@ -386,7 +386,7 @@ theorem exists_norm_mpvOverlap_sub_bntWeight_le_of_norm_sub_copyPosLimitRow_le
         (fixedPointTensor (σ j)) ^ k) ρ‖ ≤ c * ‖ρ‖ := fun k ρ => by
     rw [hT]
     rcases k with _ | n
-    · rw [pow_zero, Module.End.one_apply]
+    · rw [pow_zero, one_apply_eq_self]
       exact le_mul_of_one_le_left (norm_nonneg _) (le_add_of_nonneg_right (by positivity))
     · rw [sum_smul_copyFixedProj_pow hι' hdisj' (htr j), LinearMap.sum_apply]
       refine (norm_sum_le _ _).trans ?_

@@ -55,7 +55,7 @@ theorem intervalPacketSites_range (d D N j k : ℕ) :
   ext s
   constructor
   · rintro ⟨a, rfl⟩
-    exact ⟨_, ((Fintype.equivFin _).symm a).2, rfl⟩
+    exact ⟨_, ((Fintype.equivFin _).symm a).property, rfl⟩
   · rintro ⟨a, ha, rfl⟩
     refine ⟨(Fintype.equivFin _) ⟨a, ha⟩, ?_⟩
     change (logicalSiteEquivFin d D N)
@@ -97,7 +97,7 @@ theorem intervalPacketLogicalSite_mem (d D N j k : ℕ)
     (i : Fin (intervalPacketCard d D N j k)) :
     intervalPacketLogicalSite d D N j k i ∈ intervalLogicalSupport d D N j k := by
   classical
-  exact ((Fintype.equivFin _).symm i).2
+  exact ((Fintype.equivFin _).symm i).property
 
 /-- Every site of the logical support occurs in the interval enumeration.
 
@@ -139,7 +139,7 @@ noncomputable def intervalInputEmbedding {d D N : ℕ} [NeZero d] (j k : ℕ) :
   inj' x y h := by
     classical
     funext s
-    have hs := ManyBody.mem_interval.mp s.2
+    have hs := ManyBody.mem_interval.mp s.property
     obtain ⟨i, hi⟩ := intervalPacketLogicalSite_surjective (D := D) (Sum.inl s.val) hs
     have hh := congrFun h i
     change intervalPhysicalZeroConfig j k x (intervalPacketLogicalSite d D N j k i) =
@@ -225,8 +225,9 @@ noncomputable def intervalOutputEmbedding {d D N : ℕ} [NeZero d] {ρ σ : Type
       exact hi ▸ congrFun h i
     apply Prod.ext
     · funext s
-      simpa only [intervalBoundaryConfig_physical j k _ _ _ _ (ManyBody.mem_interval.mp s.2)] using
-        heq (Sum.inl s.val) (ManyBody.mem_interval.mp s.2)
+      simpa only [intervalBoundaryConfig_physical j k _ _ _ _ (ManyBody.mem_interval.mp s.property)]
+        using
+        heq (Sum.inl s.val) (ManyBody.mem_interval.mp s.property)
     · apply Prod.ext
       · apply eρ.injective
         funext q

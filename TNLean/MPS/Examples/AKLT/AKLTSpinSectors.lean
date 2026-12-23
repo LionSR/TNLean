@@ -118,8 +118,8 @@ theorem akltBoundarySpin_casimir (X : Matrix (Fin 2) (Fin 2) ℂ) :
       (2 : ℂ) • X - Matrix.trace X • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   ext a b
   fin_cases a <;> fin_cases b <;>
-    simp [akltBoundarySpin, Matrix.mul_apply, Matrix.trace, Matrix.vecMul,
-      dotProduct, Fin.sum_univ_three, Fin.sum_univ_two] <;> ring_nf <;>
+    simp [akltBoundarySpin, Matrix.mul_apply, Matrix.trace,
+      Fin.sum_univ_three, Fin.sum_univ_two] <;> ring_nf <;>
     simp [Complex.I_sq] <;> ring
 
 /-- On the open AKLT ground space the physical squared total spin acts by

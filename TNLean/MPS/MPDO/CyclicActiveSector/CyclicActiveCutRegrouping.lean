@@ -336,6 +336,238 @@ private theorem retainedRightNeighboringEntry_eq
               (F.rightSectorWord j kR) zR' p.succ))
 
 
+/-- The sector word `k` of a retained chain consists of the left word `kL`, the sector `j` at the
+cut and the right word `kR`. -/
+private structure IsCutWord {F : PhysicalSectorFactorization K} {A C : ℕ} (j : Fin F.sectorCount)
+    (k : Fin (A + C + 1) → Fin F.sectorCount) (kL : Fin A → Fin F.sectorCount)
+    (kR : Fin C → Fin F.sectorCount) : Prop where
+  left : ∀ i : Fin A, k ⟨i, by omega⟩ = kL i
+  middle : k ⟨A, by omega⟩ = j
+  right : ∀ i : Fin C, k ⟨A + 1 + i, by omega⟩ = kR i
+
+/-- The sector fibers of a retained chain agree with those of its left and right parts, the fiber
+at the cut being shared between the two. -/
+private structure IsCutFiber {F : PhysicalSectorFactorization K} {A C : ℕ} {j : Fin F.sectorCount}
+    {k : Fin (A + C + 1) → Fin F.sectorCount} {kL : Fin A → Fin F.sectorCount}
+    {kR : Fin C → Fin F.sectorCount} (z : F.RetainedOpenEdgeIndex (n := A + C) k)
+    (zL : F.LeftOpenEdgeIndex (F.leftSectorWord j kL))
+    (zR : F.RightOpenEdgeIndex (F.rightSectorWord j kR)) : Prop where
+  left : ∀ i : Fin A, (F.retainedOpenEdgeEquiv k).symm z ⟨i, by omega⟩ ≍
+    ((F.leftFiberOpenEdgeEquiv (F.leftSectorWord j kL)).symm zL).1 i
+  right : ∀ i : Fin C, (F.retainedOpenEdgeEquiv k).symm z ⟨A + 1 + i, by omega⟩ ≍
+    ((F.rightFiberOpenEdgeEquiv (F.rightSectorWord j kR)).symm zR).2 i
+  middleLeft : ((F.retainedOpenEdgeEquiv k).symm z ⟨A, by omega⟩).1 ≍
+    ((F.leftFiberOpenEdgeEquiv (F.leftSectorWord j kL)).symm zL).2
+  middleRight : ((F.retainedOpenEdgeEquiv k).symm z ⟨A, by omega⟩).2 ≍
+    ((F.rightFiberOpenEdgeEquiv (F.rightSectorWord j kR)).symm zR).1
+
+section CutCoordinates
+
+variable {F : PhysicalSectorFactorization K} {A C : ℕ} {j : Fin F.sectorCount}
+  {k : Fin (A + C + 1) → Fin F.sectorCount} {kL : Fin A → Fin F.sectorCount}
+  {kR : Fin C → Fin F.sectorCount} {z : F.RetainedOpenEdgeIndex (n := A + C) k}
+  {zL : F.LeftOpenEdgeIndex (F.leftSectorWord j kL)}
+  {zR : F.RightOpenEdgeIndex (F.rightSectorWord j kR)}
+
+private theorem isCutWord_of_retainedCutEquiv_symm
+    {l : Fin (Fintype.card (SectorSiteIndex F) ^ A) × Fin (F.leftDim j)}
+    {r : Fin (F.rightDim j) × Fin (Fintype.card (SectorSiteIndex F) ^ C)}
+    (hg : (F.retainedCutEquiv A C).symm ⟨j, (l, r)⟩ = ⟨k, z⟩)
+    (hsL : F.leftSectorOpenEdgeEquiv A j l = ⟨kL, zL⟩)
+    (hsR : F.rightSectorOpenEdgeEquiv C j r = ⟨kR, zR⟩) :
+    IsCutWord j k kL kR where
+  left i := by
+    have hglobal := F.retainedCutEquiv_symm_left_sector A C j l r i
+    rw [hg] at hglobal
+    have hlocal := congrFun (F.leftSectorOpenEdgeEquiv_apply_fst A j l) i
+    rw [hsL] at hlocal
+    exact hglobal.trans hlocal.symm
+  middle := by simpa [hg] using F.retainedCutEquiv_symm_middle_sector A C j l r
+  right i := by
+    have hglobal := F.retainedCutEquiv_symm_right_sector A C j l r i
+    rw [hg] at hglobal
+    have hlocal := congrFun (F.rightSectorOpenEdgeEquiv_apply_fst C j r) i
+    rw [hsR] at hlocal
+    exact hglobal.trans hlocal.symm
+
+private theorem isCutFiber_of_retainedCutEquiv_symm
+    {l : Fin (Fintype.card (SectorSiteIndex F) ^ A) × Fin (F.leftDim j)}
+    {r : Fin (F.rightDim j) × Fin (Fintype.card (SectorSiteIndex F) ^ C)}
+    (hg : (F.retainedCutEquiv A C).symm ⟨j, (l, r)⟩ = ⟨k, z⟩)
+    (hsL : F.leftSectorOpenEdgeEquiv A j l = ⟨kL, zL⟩)
+    (hsR : F.rightSectorOpenEdgeEquiv C j r = ⟨kR, zR⟩) :
+    IsCutFiber z zL zR := by
+  have hkMiddle : k ⟨A, by omega⟩ = j := (isCutWord_of_retainedCutEquiv_symm hg hsL hsR).middle
+  have hvM : (F.retainedOpenEdgeEquiv k).symm z ⟨A, by omega⟩ ≍
+      (((F.leftFixedFiberOpenEdgeEquiv j kL).symm zL).2,
+        ((F.rightFixedFiberOpenEdgeEquiv j kR).symm zR).1) := by
+    have hm := F.retainedCutEquiv_symm_middle_fiber_heq A C j l r
+    have hl2 := F.leftSectorOpenEdgeEquiv_symm_last_eq A j l
+    have hr1 := F.rightSectorOpenEdgeEquiv_symm_first_eq C j r
+    dsimp only at hm hl2 hr1
+    rw [hg] at hm
+    rw [hsL] at hl2
+    rw [hsR] at hr1
+    simpa [hl2, hr1] using hm
+  refine ⟨fun i ↦ ?_, fun i ↦ ?_, ?_, ?_⟩
+  · have h := F.retainedCutEquiv_symm_left_fiber_heq A C j l r i
+    rw [hg, hsL] at h
+    exact h.trans (F.leftFiberOpenEdgeEquiv_symm_fst_heq j kL zL i).symm
+  · have h := F.retainedCutEquiv_symm_right_fiber_heq A C j l r i
+    rw [hg, hsR] at h
+    exact h.trans (F.rightFiberOpenEdgeEquiv_symm_snd_heq j kR zR i).symm
+  · exact (sectorIndex_fst_heq_of_heq F hkMiddle hvM).trans
+      (F.leftFiberOpenEdgeEquiv_symm_snd_heq j kL zL).symm
+  · exact (sectorIndex_snd_heq_of_heq F hkMiddle hvM).trans
+      (F.rightFiberOpenEdgeEquiv_symm_fst_heq j kR zR).symm
+
+private theorem IsCutWord.eq_iff (h : IsCutWord j k kL kR)
+    {k' : Fin (A + C + 1) → Fin F.sectorCount} {kL' : Fin A → Fin F.sectorCount}
+    {kR' : Fin C → Fin F.sectorCount} (h' : IsCutWord j k' kL' kR') :
+    k = k' ↔ kL = kL' ∧ kR = kR' := by
+  constructor
+  · rintro rfl
+    exact ⟨funext fun i ↦ (h.left i).symm.trans (h'.left i),
+      funext fun i ↦ (h.right i).symm.trans (h'.right i)⟩
+  · rintro ⟨rfl, rfl⟩
+    funext i
+    rcases lt_trichotomy i.val A with hi | hi | hi
+    · exact (h.left ⟨i, hi⟩).trans (h'.left ⟨i, hi⟩).symm
+    · have hii : i = ⟨A, by omega⟩ := Fin.ext hi
+      rw [hii, h.middle, h'.middle]
+    · let iC : Fin C := ⟨i.val - (A + 1), by omega⟩
+      have hii : i = ⟨A + 1 + iC, by omega⟩ := by ext; simp [iC]; omega
+      rw [hii, h.right iC, h'.right iC]
+
+private theorem IsCutWord.isCyclicActiveRetainedWord_iff (h : IsCutWord j k kL kR) :
+    F.IsCyclicActiveRetainedWord k ↔
+      F.IsCyclicActiveRetainedWord (F.leftSectorWord j kL) ∧
+        F.IsCyclicActiveRetainedWord (F.rightSectorWord j kR) := by
+  constructor
+  · intro hk
+    constructor
+    · intro i
+      refine Fin.lastCases ?_ (fun p ↦ ?_) i
+      · simpa [leftSectorWord, h.middle] using hk ⟨A, by omega⟩
+      · simpa [leftSectorWord, h.left p] using hk ⟨p, by omega⟩
+    · intro i
+      refine Fin.cases ?_ (fun p ↦ ?_) i
+      · simpa [rightSectorWord, h.middle] using hk ⟨A, by omega⟩
+      · simpa [rightSectorWord, h.right p] using
+          hk ⟨A + 1 + p, by omega⟩
+  · rintro ⟨hL, hR⟩ i
+    rcases lt_trichotomy i.val A with hi | hi | hi
+    · let iA : Fin A := ⟨i, hi⟩
+      have hii : i = ⟨iA, by omega⟩ := by ext; rfl
+      rw [hii, h.left iA]
+      simpa [leftSectorWord] using hL iA.castSucc
+    · have hii : i = ⟨A, by omega⟩ := Fin.ext hi
+      rw [hii, h.middle]
+      simpa [rightSectorWord] using hR 0
+    · let iC : Fin C := ⟨i.val - (A + 1), by omega⟩
+      have hii : i = ⟨A + 1 + iC, by omega⟩ := by ext; simp [iC]; omega
+      rw [hii, h.right iC]
+      simpa [rightSectorWord] using hR iC.succ
+
+private theorem IsCutWord.first (h : IsCutWord j k kL kR) :
+    k (Fin.last (A + C) + 1) = F.leftSectorWord j kL 0 := by
+  rw [show Fin.last (A + C) + 1 = (0 : Fin (A + C + 1)) by
+    ext
+    simp]
+  by_cases hA : A = 0
+  · subst A
+    calc
+      k 0 = j := h.middle
+      _ = F.leftSectorWord j kL 0 := by
+        rw [show (0 : Fin 1) = Fin.last 0 by rfl]
+        exact (@Fin.lastCases_last 0 (fun _ ↦ Fin F.sectorCount)
+          j kL).symm
+  · obtain ⟨A, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hA
+    calc
+      k 0 = kL 0 := h.left 0
+      _ = F.leftSectorWord j kL 0 := by
+        rw [show (0 : Fin (A + 2)) =
+          Fin.castSucc (0 : Fin (A + 1)) by rfl]
+        exact (@Fin.lastCases_castSucc (A + 1)
+          (fun _ ↦ Fin F.sectorCount) j kL 0).symm
+
+private theorem IsCutWord.last (h : IsCutWord j k kL kR) :
+    k (Fin.last (A + C)) = F.rightSectorWord j kR (Fin.last C) := by
+  by_cases hC : C = 0
+  · subst C
+    have he : Fin.last A = ⟨A, by omega⟩ := by
+      ext
+      simp
+    calc
+      k (Fin.last A) = k ⟨A, by omega⟩ := congrArg k he
+      _ = j := h.middle
+      _ = F.rightSectorWord j kR (Fin.last 0) := by
+        exact (@Fin.cases_zero 0 (fun _ ↦ Fin F.sectorCount)
+          j kR).symm
+  · obtain ⟨C, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hC
+    have he : Fin.last (A + (C + 1)) =
+        ⟨A + 1 + Fin.last C, by omega⟩ := by
+      ext
+      simp
+      omega
+    calc
+      k (Fin.last (A + (C + 1))) =
+          k ⟨A + 1 + Fin.last C, by omega⟩ := congrArg k he
+      _ = kR (Fin.last C) := h.right (Fin.last C)
+      _ = F.rightSectorWord j kR (Fin.last (C + 1)) := by
+        rw [show Fin.last (C + 1) = (Fin.last C).succ by
+          ext
+          simp]
+        exact (@Fin.cases_succ (C + 1)
+          (fun _ ↦ Fin F.sectorCount) j kR (Fin.last C)).symm
+
+private theorem IsCutFiber.first (h : IsCutFiber z zL zR) (hw : IsCutWord j k kL kR) :
+    z.2.2 ≍ zL.1 := by
+  let v := (F.retainedOpenEdgeEquiv k).symm z
+  refine (heq_of_eq
+    (F.retainedOpenEdgeEquiv_symm_first_left k z).symm).trans ?_
+  have he : Fin.last (A + C) + 1 = (0 : Fin (A + C + 1)) := by
+    ext
+    simp
+  by_cases hA : A = 0
+  · subst A
+    exact ((sectorIndex_fst_heq_of_heq F (congrArg k he)
+      (congr_arg_heq v he)).trans h.middleLeft).trans (heq_of_eq
+      (F.leftFiberOpenEdgeEquiv_symm_boundary_zero
+        (F.leftSectorWord j kL) zL))
+  · obtain ⟨A, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hA
+    exact (sectorIndex_fst_heq_of_heq F hw.first
+      ((congr_arg_heq v he).trans (h.left 0))).trans (heq_of_eq
+        (F.leftFiberOpenEdgeEquiv_symm_boundary_succ
+          (F.leftSectorWord j kL) zL))
+
+private theorem IsCutFiber.last (h : IsCutFiber z zL zR) (hw : IsCutWord j k kL kR) :
+    z.2.1 ≍ zR.2 := by
+  let v := (F.retainedOpenEdgeEquiv k).symm z
+  refine (heq_of_eq
+    (F.retainedOpenEdgeEquiv_symm_last_right k z).symm).trans ?_
+  by_cases hC : C = 0
+  · subst C
+    have he : Fin.last A = ⟨A, by omega⟩ := by
+      ext
+      simp
+    exact ((sectorIndex_snd_heq_of_heq F (congrArg k he)
+      (congr_arg_heq v he)).trans h.middleRight).trans (heq_of_eq
+        (F.rightFiberOpenEdgeEquiv_symm_boundary_zero
+          (F.rightSectorWord j kR) zR))
+  · obtain ⟨C, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hC
+    have he : Fin.last (A + (C + 1)) =
+        ⟨A + 1 + Fin.last C, by omega⟩ := by
+      ext
+      simp
+      omega
+    exact (sectorIndex_snd_heq_of_heq F hw.last
+      ((congr_arg_heq v he).trans (h.right (Fin.last C)))).trans
+        (heq_of_eq (F.rightFiberOpenEdgeEquiv_symm_boundary_succ
+          (F.rightSectorWord j kR) zR))
+
+end CutCoordinates
+
 /-- Separating a retained chain at one physical site turns the complete
 fourth-region block into a direct sum of left and right path factors.
 
@@ -377,163 +609,21 @@ theorem reindex_cyclicActiveFourthRegionBlock_eq_cutRaw
     obtain ⟨kL', zL'⟩ := sL'
     obtain ⟨kR, zR⟩ := sR
     obtain ⟨kR', zR'⟩ := sR'
+    have hw := isCutWord_of_retainedCutEquiv_symm hg hsL hsR
+    have hw' := isCutWord_of_retainedCutEquiv_symm hg' hsL' hsR'
+    have hz := isCutFiber_of_retainedCutEquiv_symm hg hsL hsR
+    have hz' := isCutFiber_of_retainedCutEquiv_symm hg' hsL' hsR'
     by_cases hkL : kL = kL'
     · subst kL'
       by_cases hkR : kR = kR'
       · subst kR'
-        have hword :
-            ((F.retainedCutEquiv A C).symm ⟨j, (l, r)⟩).1 =
-              ((F.retainedCutEquiv A C).symm ⟨j, (l', r')⟩).1 := by
-          funext i
-          rcases lt_trichotomy i.val A with hi | hi | hi
-          · let iA : Fin A := ⟨i, hi⟩
-            calc
-              _ = kL iA := by
-                rw [F.retainedCutEquiv_symm_left_sector A C j l r iA]
-                simpa [hsL] using (congrFun
-                  (F.leftSectorOpenEdgeEquiv_apply_fst A j l) iA).symm
-              _ = _ := by
-                rw [F.retainedCutEquiv_symm_left_sector A C j l' r' iA]
-                simpa [hsL'] using congrFun
-                  (F.leftSectorOpenEdgeEquiv_apply_fst A j l') iA
-          · have hii : i = ⟨A, by omega⟩ := Fin.ext hi
-            rw [hii]
-            rw [F.retainedCutEquiv_symm_middle_sector A C j l r,
-              F.retainedCutEquiv_symm_middle_sector A C j l' r']
-          · let iC : Fin C := ⟨i.val - (A + 1), by omega⟩
-            have hii : i = ⟨A + 1 + iC, by omega⟩ := by ext; simp [iC]; omega
-            rw [hii]
-            calc
-              _ = kR iC := by
-                rw [F.retainedCutEquiv_symm_right_sector A C j l r iC]
-                simpa [hsR] using (congrFun
-                  (F.rightSectorOpenEdgeEquiv_apply_fst C j r) iC).symm
-              _ = _ := by
-                rw [F.retainedCutEquiv_symm_right_sector A C j l' r' iC]
-                simpa [hsR'] using congrFun
-                  (F.rightSectorOpenEdgeEquiv_apply_fst C j r') iC
-        have hkk : k = k' := by simpa [hg, hg'] using hword
+        have hkk : k = k' := (hw.eq_iff hw').2 ⟨rfl, rfl⟩
         subst k'
         simp only [Matrix.blockDiagonal'_apply_eq]
-        have hkLeft (i : Fin A) : k ⟨i, by omega⟩ = kL i := by
-          have hglobal := F.retainedCutEquiv_symm_left_sector A C j l r i
-          rw [hg] at hglobal
-          have hlocal := congrFun
-            (F.leftSectorOpenEdgeEquiv_apply_fst A j l) i
-          rw [hsL] at hlocal
-          exact hglobal.trans hlocal.symm
-        have hkMiddle : k ⟨A, by omega⟩ = j := by
-          simpa [hg] using F.retainedCutEquiv_symm_middle_sector A C j l r
-        have hkRight (i : Fin C) : k ⟨A + 1 + i, by omega⟩ = kR i := by
-          have hglobal := F.retainedCutEquiv_symm_right_sector A C j l r i
-          rw [hg] at hglobal
-          have hlocal := congrFun
-            (F.rightSectorOpenEdgeEquiv_apply_fst C j r) i
-          rw [hsR] at hlocal
-          exact hglobal.trans hlocal.symm
-        have hkActive : F.IsCyclicActiveRetainedWord k ↔
-            F.IsCyclicActiveRetainedWord (F.leftSectorWord j kL) ∧
-              F.IsCyclicActiveRetainedWord (F.rightSectorWord j kR) := by
-          constructor
-          · intro hk
-            constructor
-            · intro i
-              refine Fin.lastCases ?_ (fun p ↦ ?_) i
-              · simpa [leftSectorWord, hkMiddle] using hk ⟨A, by omega⟩
-              · simpa [leftSectorWord, hkLeft p] using hk ⟨p, by omega⟩
-            · intro i
-              refine Fin.cases ?_ (fun p ↦ ?_) i
-              · simpa [rightSectorWord, hkMiddle] using hk ⟨A, by omega⟩
-              · simpa [rightSectorWord, hkRight p] using
-                  hk ⟨A + 1 + p, by omega⟩
-          · rintro ⟨hL, hR⟩ i
-            rcases lt_trichotomy i.val A with hi | hi | hi
-            · let iA : Fin A := ⟨i, hi⟩
-              have hii : i = ⟨iA, by omega⟩ := by ext; rfl
-              rw [hii, hkLeft iA]
-              simpa [leftSectorWord] using hL iA.castSucc
-            · have hii : i = ⟨A, by omega⟩ := Fin.ext hi
-              rw [hii, hkMiddle]
-              simpa [rightSectorWord] using hR 0
-            · let iC : Fin C := ⟨i.val - (A + 1), by omega⟩
-              have hii : i = ⟨A + 1 + iC, by omega⟩ := by ext; simp [iC]; omega
-              rw [hii, hkRight iC]
-              simpa [rightSectorWord] using hR iC.succ
+        have hkActive := hw.isCyclicActiveRetainedWord_iff
         by_cases hL : F.IsCyclicActiveRetainedWord (F.leftSectorWord j kL)
         · by_cases hR : F.IsCyclicActiveRetainedWord (F.rightSectorWord j kR)
-          · let v := (F.retainedOpenEdgeEquiv k).symm z
-            let v' := (F.retainedOpenEdgeEquiv k).symm z'
-            let wL := (F.leftFixedFiberOpenEdgeEquiv j kL).symm zL
-            let wL' := (F.leftFixedFiberOpenEdgeEquiv j kL).symm zL'
-            let wR := (F.rightFixedFiberOpenEdgeEquiv j kR).symm zR
-            let wR' := (F.rightFixedFiberOpenEdgeEquiv j kR).symm zR'
-            let uL := (F.leftFiberOpenEdgeEquiv
-              (F.leftSectorWord j kL)).symm zL
-            let uL' := (F.leftFiberOpenEdgeEquiv
-              (F.leftSectorWord j kL)).symm zL'
-            let uR := (F.rightFiberOpenEdgeEquiv
-              (F.rightSectorWord j kR)).symm zR
-            let uR' := (F.rightFiberOpenEdgeEquiv
-              (F.rightSectorWord j kR)).symm zR'
-            have hvL (i : Fin A) : v ⟨i, by omega⟩ ≍ wL.1 i := by
-              have h := F.retainedCutEquiv_symm_left_fiber_heq A C j l r i
-              rw [hg, hsL] at h
-              exact h
-            have hvL' (i : Fin A) : v' ⟨i, by omega⟩ ≍ wL'.1 i := by
-              have h := F.retainedCutEquiv_symm_left_fiber_heq A C j l' r' i
-              rw [hg', hsL'] at h
-              exact h
-            have hvR (i : Fin C) : v ⟨A + 1 + i, by omega⟩ ≍ wR.2 i := by
-              have h := F.retainedCutEquiv_symm_right_fiber_heq A C j l r i
-              rw [hg, hsR] at h
-              exact h
-            have hvR' (i : Fin C) : v' ⟨A + 1 + i, by omega⟩ ≍ wR'.2 i := by
-              have h := F.retainedCutEquiv_symm_right_fiber_heq A C j l' r' i
-              rw [hg', hsR'] at h
-              exact h
-            have hvM : v ⟨A, by omega⟩ ≍ (wL.2, wR.1) := by
-              have hm := F.retainedCutEquiv_symm_middle_fiber_heq A C j l r
-              have hl2 := F.leftSectorOpenEdgeEquiv_symm_last_eq A j l
-              have hr1 := F.rightSectorOpenEdgeEquiv_symm_first_eq C j r
-              dsimp only at hm hl2 hr1
-              rw [hg] at hm
-              rw [hsL] at hl2
-              rw [hsR] at hr1
-              simpa [v, wL, wR, hl2, hr1] using hm
-            have hvM' : v' ⟨A, by omega⟩ ≍ (wL'.2, wR'.1) := by
-              have hm := F.retainedCutEquiv_symm_middle_fiber_heq A C j l' r'
-              have hl2 := F.leftSectorOpenEdgeEquiv_symm_last_eq A j l'
-              have hr1 := F.rightSectorOpenEdgeEquiv_symm_first_eq C j r'
-              dsimp only at hm hl2 hr1
-              rw [hg'] at hm
-              rw [hsL'] at hl2
-              rw [hsR'] at hr1
-              simpa [v', wL', wR', hl2, hr1] using hm
-            have huL (i : Fin A) : v ⟨i, by omega⟩ ≍ uL.1 i :=
-              (hvL i).trans
-                (F.leftFiberOpenEdgeEquiv_symm_fst_heq j kL zL i).symm
-            have huL' (i : Fin A) : v' ⟨i, by omega⟩ ≍ uL'.1 i :=
-              (hvL' i).trans
-                (F.leftFiberOpenEdgeEquiv_symm_fst_heq j kL zL' i).symm
-            have huR (i : Fin C) : v ⟨A + 1 + i, by omega⟩ ≍ uR.2 i :=
-              (hvR i).trans
-                (F.rightFiberOpenEdgeEquiv_symm_snd_heq j kR zR i).symm
-            have huR' (i : Fin C) : v' ⟨A + 1 + i, by omega⟩ ≍ uR'.2 i :=
-              (hvR' i).trans
-                (F.rightFiberOpenEdgeEquiv_symm_snd_heq j kR zR' i).symm
-            have huML : (v ⟨A, by omega⟩).1 ≍ uL.2 :=
-              (sectorIndex_fst_heq_of_heq F hkMiddle hvM).trans
-                (F.leftFiberOpenEdgeEquiv_symm_snd_heq j kL zL).symm
-            have huML' : (v' ⟨A, by omega⟩).1 ≍ uL'.2 :=
-              (sectorIndex_fst_heq_of_heq F hkMiddle hvM').trans
-                (F.leftFiberOpenEdgeEquiv_symm_snd_heq j kL zL').symm
-            have huMR : (v ⟨A, by omega⟩).2 ≍ uR.1 :=
-              (sectorIndex_snd_heq_of_heq F hkMiddle hvM).trans
-                (F.rightFiberOpenEdgeEquiv_symm_fst_heq j kR zR).symm
-            have huMR' : (v' ⟨A, by omega⟩).2 ≍ uR'.1 :=
-              (sectorIndex_snd_heq_of_heq F hkMiddle hvM').trans
-                (F.rightFiberOpenEdgeEquiv_symm_fst_heq j kR zR').symm
-            let PFourth : Matrix (F.RetainedOpenEdgeIndex k)
+          · let PFourth : Matrix (F.RetainedOpenEdgeIndex k)
                 (F.RetainedOpenEdgeIndex k) ℂ := by
               let kC := F.cyclicActiveRetainedWord (hkActive.mpr ⟨hL, hR⟩)
               exact ((lam : ℂ) ^ 2) •
@@ -610,7 +700,7 @@ theorem reindex_cyclicActiveFourthRegionBlock_eq_cutRaw
                   apply Fintype.prod_congr
                   intro i
                   exact retainedLeftNeighboringEntry_eq F j k kL z z' zL zL'
-                    hkLeft hkMiddle huL huL' huML huML' i
+                    hw.left hw.middle hz.left hz'.left hz.middleLeft hz'.middleLeft i
             have hprodR :
                 (∏ i : Fin C,
                   F.neighboringOperator
@@ -627,199 +717,31 @@ theorem reindex_cyclicActiveFourthRegionBlock_eq_cutRaw
                   apply Fintype.prod_congr
                   intro i
                   exact retainedRightNeighboringEntry_eq F j k kR z z' zR zR'
-                    hkMiddle hkRight huR huR' huMR huMR' i
+                    hw.middle hw.right hz.right hz'.right hz.middleRight hz'.middleRight i
             rw [hprodL, hprodR]
             simp only [PhysicalSectorFactorization.neighboringOperator_apply]
             have hfirst :
                 F.cyclicActiveRetainedWord (hkActive.mpr ⟨hL, hR⟩)
                     (Fin.last (A + C) + 1) =
-                  F.cyclicActiveRetainedWord hL 0 := by
-              apply Subtype.ext
-              change k (Fin.last (A + C) + 1) = F.leftSectorWord j kL 0
-              rw [show Fin.last (A + C) + 1 = (0 : Fin (A + C + 1)) by
-                ext
-                simp]
-              by_cases hA : A = 0
-              · subst A
-                calc
-                  k 0 = j := hkMiddle
-                  _ = F.leftSectorWord j kL 0 := by
-                    rw [show (0 : Fin 1) = Fin.last 0 by rfl]
-                    exact (@Fin.lastCases_last 0 (fun _ ↦ Fin F.sectorCount)
-                      j kL).symm
-              · obtain ⟨A, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hA
-                calc
-                  k 0 = kL 0 := hkLeft 0
-                  _ = F.leftSectorWord j kL 0 := by
-                    rw [show (0 : Fin (A + 2)) =
-                      Fin.castSucc (0 : Fin (A + 1)) by rfl]
-                    exact (@Fin.lastCases_castSucc (A + 1)
-                      (fun _ ↦ Fin F.sectorCount) j kL 0).symm
+                  F.cyclicActiveRetainedWord hL 0 :=
+              Subtype.ext hw.first
             have hlast :
                 F.cyclicActiveRetainedWord (hkActive.mpr ⟨hL, hR⟩)
                     (Fin.last (A + C)) =
-                  F.cyclicActiveRetainedWord hR (Fin.last C) := by
-              apply Subtype.ext
-              change k (Fin.last (A + C)) =
-                F.rightSectorWord j kR (Fin.last C)
-              by_cases hC : C = 0
-              · subst C
-                have he : Fin.last A = ⟨A, by omega⟩ := by
-                  ext
-                  simp
-                calc
-                  k (Fin.last A) = k ⟨A, by omega⟩ := congrArg k he
-                  _ = j := hkMiddle
-                  _ = F.rightSectorWord j kR (Fin.last 0) := by
-                    exact (@Fin.cases_zero 0 (fun _ ↦ Fin F.sectorCount)
-                      j kR).symm
-              · obtain ⟨C, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hC
-                have he : Fin.last (A + (C + 1)) =
-                    ⟨A + 1 + Fin.last C, by omega⟩ := by
-                  ext
-                  simp
-                  omega
-                calc
-                  k (Fin.last (A + (C + 1))) =
-                      k ⟨A + 1 + Fin.last C, by omega⟩ := congrArg k he
-                  _ = kR (Fin.last C) := hkRight (Fin.last C)
-                  _ = F.rightSectorWord j kR (Fin.last (C + 1)) := by
-                    rw [show Fin.last (C + 1) = (Fin.last C).succ by
-                      ext
-                      simp]
-                    exact (@Fin.cases_succ (C + 1)
-                      (fun _ ↦ Fin F.sectorCount) j kR (Fin.last C)).symm
-            have hzLeft : z.2.2 ≍ zL.1 := by
-              refine (heq_of_eq
-                (F.retainedOpenEdgeEquiv_symm_first_left k z).symm).trans ?_
-              have he : Fin.last (A + C) + 1 = (0 : Fin (A + C + 1)) := by
-                ext
-                simp
-              by_cases hA : A = 0
-              · subst A
-                exact ((sectorIndex_fst_heq_of_heq F (congrArg k he)
-                  (congr_arg_heq v he)).trans huML).trans (heq_of_eq
-                  (F.leftFiberOpenEdgeEquiv_symm_boundary_zero
-                    (F.leftSectorWord j kL) zL))
-              · obtain ⟨A, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hA
-                exact (sectorIndex_fst_heq_of_heq F (congrArg Subtype.val hfirst)
-                  ((congr_arg_heq v he).trans (huL 0))).trans (heq_of_eq
-                    (F.leftFiberOpenEdgeEquiv_symm_boundary_succ
-                      (F.leftSectorWord j kL) zL))
-            have hzLeft' : z'.2.2 ≍ zL'.1 := by
-              refine (heq_of_eq
-                (F.retainedOpenEdgeEquiv_symm_first_left k z').symm).trans ?_
-              have he : Fin.last (A + C) + 1 = (0 : Fin (A + C + 1)) := by
-                ext
-                simp
-              by_cases hA : A = 0
-              · subst A
-                exact ((sectorIndex_fst_heq_of_heq F (congrArg k he)
-                  (congr_arg_heq v' he)).trans huML').trans (heq_of_eq
-                  (F.leftFiberOpenEdgeEquiv_symm_boundary_zero
-                    (F.leftSectorWord j kL) zL'))
-              · obtain ⟨A, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hA
-                exact (sectorIndex_fst_heq_of_heq F (congrArg Subtype.val hfirst)
-                  ((congr_arg_heq v' he).trans (huL' 0))).trans (heq_of_eq
-                    (F.leftFiberOpenEdgeEquiv_symm_boundary_succ
-                      (F.leftSectorWord j kL) zL'))
-            have hzRight : z.2.1 ≍ zR.2 := by
-              refine (heq_of_eq
-                (F.retainedOpenEdgeEquiv_symm_last_right k z).symm).trans ?_
-              by_cases hC : C = 0
-              · subst C
-                have he : Fin.last A = ⟨A, by omega⟩ := by
-                  ext
-                  simp
-                exact ((sectorIndex_snd_heq_of_heq F (congrArg k he)
-                  (congr_arg_heq v he)).trans huMR).trans (heq_of_eq
-                    (F.rightFiberOpenEdgeEquiv_symm_boundary_zero
-                      (F.rightSectorWord j kR) zR))
-              · obtain ⟨C, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hC
-                have he : Fin.last (A + (C + 1)) =
-                    ⟨A + 1 + Fin.last C, by omega⟩ := by
-                  ext
-                  simp
-                  omega
-                exact (sectorIndex_snd_heq_of_heq F (congrArg Subtype.val hlast)
-                  ((congr_arg_heq v he).trans (huR (Fin.last C)))).trans
-                    (heq_of_eq (F.rightFiberOpenEdgeEquiv_symm_boundary_succ
-                      (F.rightSectorWord j kR) zR))
-            have hzRight' : z'.2.1 ≍ zR'.2 := by
-              refine (heq_of_eq
-                (F.retainedOpenEdgeEquiv_symm_last_right k z').symm).trans ?_
-              by_cases hC : C = 0
-              · subst C
-                have he : Fin.last A = ⟨A, by omega⟩ := by
-                  ext
-                  simp
-                exact ((sectorIndex_snd_heq_of_heq F (congrArg k he)
-                  (congr_arg_heq v' he)).trans huMR').trans (heq_of_eq
-                    (F.rightFiberOpenEdgeEquiv_symm_boundary_zero
-                      (F.rightSectorWord j kR) zR'))
-              · obtain ⟨C, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hC
-                have he : Fin.last (A + (C + 1)) =
-                    ⟨A + 1 + Fin.last C, by omega⟩ := by
-                  ext
-                  simp
-                  omega
-                exact (sectorIndex_snd_heq_of_heq F (congrArg Subtype.val hlast)
-                  ((congr_arg_heq v' he).trans (huR' (Fin.last C)))).trans
-                    (heq_of_eq (F.rightFiberOpenEdgeEquiv_symm_boundary_succ
-                      (F.rightSectorWord j kR) zR'))
-            have hboundaryLeft := Matrix.entry_eq_of_heq
-              (fun s ↦ F.cyclicActiveLeftBoundary b s) hfirst hzLeft hzLeft'
-            have hboundaryRight := Matrix.entry_eq_of_heq
-              (fun s ↦ F.cyclicActiveRightBoundary a s) hlast hzRight hzRight'
-            rw [hboundaryLeft, hboundaryRight]
+                  F.cyclicActiveRetainedWord hR (Fin.last C) :=
+              Subtype.ext hw.last
+            rw [Matrix.entry_eq_of_heq (fun s ↦ F.cyclicActiveLeftBoundary b s) hfirst
+                (hz.first hw) (hz'.first hw),
+              Matrix.entry_eq_of_heq (fun s ↦ F.cyclicActiveRightBoundary a s) hlast
+                (hz.last hw) (hz'.last hw)]
             ring
           · simp [cyclicActiveFourthRegionBlock, cyclicActiveLeftOpenBlock,
               cyclicActiveRightOpenBlock, hkActive, hL, hR]
         · simp [cyclicActiveFourthRegionBlock, cyclicActiveLeftOpenBlock,
             cyclicActiveRightOpenBlock, hkActive, hL]
-      · have hword :
-            ((F.retainedCutEquiv A C).symm ⟨j, (l, r)⟩).1 ≠
-              ((F.retainedCutEquiv A C).symm ⟨j, (l', r')⟩).1 := by
-          intro hword
-          apply hkR
-          funext i
-          have hi := congrFun hword ⟨A + 1 + i, by omega⟩
-          rw [F.retainedCutEquiv_symm_right_sector A C j l r,
-            F.retainedCutEquiv_symm_right_sector A C j l' r'] at hi
-          calc
-            kR i = (F.sectorCoordinateChainEquiv C
-                (finFunctionFinEquiv.symm r.2)).1 i := by
-              simpa [hsR] using congrFun
-                (F.rightSectorOpenEdgeEquiv_apply_fst C j r) i
-            _ = (F.sectorCoordinateChainEquiv C
-                (finFunctionFinEquiv.symm r'.2)).1 i := hi
-            _ = kR' i := by
-              simpa [hsR'] using (congrFun
-                (F.rightSectorOpenEdgeEquiv_apply_fst C j r') i).symm
-        have hkk : k ≠ k' := by simpa [hg, hg'] using hword
-        rw [Matrix.blockDiagonal'_apply_ne _ _ _ hkk,
+      · rw [Matrix.blockDiagonal'_apply_ne _ _ _ fun h ↦ hkR ((hw.eq_iff hw').1 h).2,
           Matrix.blockDiagonal'_apply_ne _ _ _ hkR, mul_zero]
-    · have hword :
-          ((F.retainedCutEquiv A C).symm ⟨j, (l, r)⟩).1 ≠
-            ((F.retainedCutEquiv A C).symm ⟨j, (l', r')⟩).1 := by
-        intro hword
-        apply hkL
-        funext i
-        have hi := congrFun hword ⟨i, by omega⟩
-        rw [F.retainedCutEquiv_symm_left_sector A C j l r,
-          F.retainedCutEquiv_symm_left_sector A C j l' r'] at hi
-        calc
-          kL i = (F.sectorCoordinateChainEquiv A
-              (finFunctionFinEquiv.symm l.1)).1 i := by
-            simpa [hsL] using congrFun
-              (F.leftSectorOpenEdgeEquiv_apply_fst A j l) i
-          _ = (F.sectorCoordinateChainEquiv A
-              (finFunctionFinEquiv.symm l'.1)).1 i := hi
-          _ = kL' i := by
-            simpa [hsL'] using (congrFun
-              (F.leftSectorOpenEdgeEquiv_apply_fst A j l') i).symm
-      have hkk : k ≠ k' := by simpa [hg, hg'] using hword
-      rw [Matrix.blockDiagonal'_apply_ne _ _ _ hkk,
+    · rw [Matrix.blockDiagonal'_apply_ne _ _ _ fun h ↦ hkL ((hw.eq_iff hw').1 h).1,
         Matrix.blockDiagonal'_apply_ne _ _ _ hkL, zero_mul]
   · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hj]
     have hword :
@@ -830,6 +752,5 @@ theorem reindex_cyclicActiveFourthRegionBlock_eq_cutRaw
       rw [← F.retainedCutEquiv_symm_middle_sector A C j l r,
         ← F.retainedCutEquiv_symm_middle_sector A C j' l' r', h]
     rw [Matrix.blockDiagonal'_apply_ne _ _ _ hword]
-
 
 end MPOTensor.PhysicalSectorFactorization

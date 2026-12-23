@@ -51,7 +51,7 @@ private theorem iInf_comap_iSup_of_linearEquiv [Finite ι]
     have hy : ∀ i, y i ∈ ⨅ t, (U i).comap ((LinearMap.proj t).comp e.toLinearMap) := by
       intro i
       simp only [Submodule.mem_iInf, Submodule.mem_comap, LinearMap.comp_apply,
-        LinearEquiv.coe_coe, LinearMap.proj_apply, y, LinearEquiv.apply_symm_apply]
+        LinearEquiv.coe_toLinearMap, LinearMap.proj_apply, y, LinearEquiv.apply_symm_apply]
       exact fun t => hv t i
     have heq : ∑ i, y i = x := by
       apply e.injective

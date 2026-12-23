@@ -29,28 +29,28 @@ namespace MPSTensor
 theorem chainGroundSpace_pvbs_le_groundSpace (q : ℂ) {N : ℕ} (hN : 2 ≤ N) :
     chainGroundSpace (pvbsTensor q) 2 N ≤ groundSpace (pvbsTensor q) N := by
   intro v hv
-  have hN0 : 0 < N := by omega
-  rw [chainGroundSpace, dite_eq_left ⟨hN0, hN⟩] at hv
+  rw [chainGroundSpace, ite_eq_left hN] at hv
   simp only [Submodule.mem_iInf, Submodule.mem_comap] at hv
   apply contiguous_mem_groundSpace_pvbs q hN
   intro s hs τ
   have h := hv ⟨s, by omega⟩ τ
-  rwa [cyclicRestrictₗ_eq_contiguousRestrictₗ _ hN hs] at h
+  rwa [cyclicRestrictₗ_eq_contiguousRestrictₗ hs] at h
 
 /-- The product vacuum satisfies every periodic nearest-neighbour PVBS constraint. -/
 theorem pvbsVacuum_mem_chainGroundSpace (q : ℂ) {N : ℕ} (hN : 2 ≤ N) :
     pvbsVacuum N ∈ chainGroundSpace (pvbsTensor q) 2 N := by
   have hN0 : 0 < N := by omega
-  rw [chainGroundSpace, dite_eq_left ⟨hN0, hN⟩]
+  rw [chainGroundSpace, ite_eq_left hN]
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
   intro i τ
   apply (mem_groundSpace_pvbs_two_iff q _).mpr
   have hz (ω : Cfg 2 2) (hω : ω ≠ 0) :
-      cyclicRestrictₗ hN0 2 i τ (pvbsVacuum N) ω = 0 := by
-    have hcfg : cyclicCfg hN0 2 i ω τ ≠ 0 := by
+      cyclicRestrictₗ 2 i τ (pvbsVacuum N) ω = 0 := by
+    have hcfg : replaceWindow 2 i τ ω ≠ 0 := by
       intro h
       apply hω
-      rw [← cyclicCfg_cyclicForwardSite hN0 hN i ω τ, h]
+      funext r
+      rw [← replaceWindow_cyclicForwardSite hN i τ ω r, h]
       rfl
     simp [cyclicRestrictₗ_apply, pvbsVacuum, hcfg]
   have h11 := hz (Fin.cons 1 (Fin.cons 1 0)) (by
@@ -80,7 +80,7 @@ theorem pvbs_periodic_particle_coefficient (q : ℂ) (N : ℕ) {a b : ℂ}
       chainGroundSpace (pvbsTensor q) 2 (N + 2)) :
     b = b * q ^ (N + 2) := by
   have ht := cyclicTranslateState_mem_chainGroundSpace (pvbsTensor q)
-    (by omega : 0 < N + 2) (by omega : 2 ≤ N + 2) (1 : Fin (N + 2)) hv
+    (by omega : 2 ≤ N + 2) (1 : Fin (N + 2)) hv
   obtain ⟨c, e, he⟩ := (mem_groundSpace_pvbsTensor_iff q (N + 2) _).mp
     (chainGroundSpace_pvbs_le_groundSpace q (by omega) ht)
   have he0 := congrFun he (excitedAt (N + 2) 0)
@@ -163,12 +163,12 @@ theorem ker_parentHamiltonian_pvbs_of_norm_ne_one (q : ℂ) (hq : ‖q‖ ≠ 1)
 /-- The critical two-site W vector satisfies both periodic local constraints. -/
 theorem pvbsEdge_one_two_mem_chainGroundSpace :
     pvbsEdge 1 2 ∈ chainGroundSpace (pvbsTensor 1) 2 2 := by
-  rw [chainGroundSpace, dite_eq_left ⟨by omega, le_rfl⟩]
+  rw [chainGroundSpace, ite_eq_left le_rfl]
   simp only [Submodule.mem_iInf, Submodule.mem_comap]
   intro i τ
   apply (mem_groundSpace_pvbs_two_iff 1 _).mpr
   fin_cases i <;>
-    simp [cyclicRestrictₗ_apply, cyclicCfg, pvbsEdge, pvbsVacuum, Fin.tail,
+    simp [cyclicRestrictₗ_apply, replaceWindow, pvbsEdge, pvbsVacuum, Fin.tail,
       Pi.single_apply, funext_iff, Fin.forall_fin_succ]
 
 /-- At the critical parameter, a nonvacuum periodic zero-energy state exists

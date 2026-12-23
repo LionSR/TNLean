@@ -24,10 +24,6 @@ blocked into one supersite:
 * Stephen, arXiv:2404.15883, §6.3 (disentangling commuting-gate MPUs for split-index MPS).
 -/
 
-set_option relaxedAutoImplicit false
-set_option maxSynthPendingDepth 3
-set_option linter.mathlibStandardSet true
-
 noncomputable section
 
 open ManyBody MPOTensor MPSTensor MPTensor TNLean.MPS.LSymbolBlocking

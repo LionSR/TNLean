@@ -63,8 +63,8 @@ theorem algebraicLocalTranslation_intervalCoordinates (α : Type*) [Fintype α] 
   rw [localInclusion_apply]
   have hcomp : (Config.splitEquiv h x).2 = (Config.splitEquiv h y).2 := by
     funext i
-    exact False.elim ((Finset.mem_sdiff.mp i.2).2
-      ((translateRegion_finiteChainRegion b t N).ge (Finset.mem_sdiff.mp i.2).1))
+    exact False.elim ((Finset.mem_sdiff.mp i.property).2
+      ((translateRegion_finiteChainRegion b t N).ge (Finset.mem_sdiff.mp i.property).1))
   rw [ite_eq_left hcomp, mul_one, localTranslation_apply,
     translated_interval_config, translated_interval_config]
   rfl

@@ -272,11 +272,8 @@ For the MPU index of arXiv:1703.09188:
   `RawBlockedTransient.lean` prove that raw blocked source ranks stabilize to
   the canonical-form-II ranks for every nonminimal MPU at all `k ≥ 3 D²`
   (including `k = D⁴` for every `D ≥ 1`) with sharp finite-`k` transient
-  counterexamples (`D = 3, 4` and arbitrary nilpotent `D = m + 1`).
-  `RawBlockedUnweightedObstruction.lean` shows sharply that one-sided
-  `L`-unweighted source gates fail to be proportional to unitaries even when
-  `R > 0` and raw ranks are stabilized (bond-2 bordered identity, all `k ≥ 1`),
-  whereas `TwoSidedSourceFactors.lean`, `RawBlockedReducedCFII.lean`,
+  counterexamples (`D = 3` and arbitrary nilpotent `D = m + 1`), and
+  `TwoSidedSourceFactors.lean`, `RawBlockedReducedCFII.lean`,
   `RawBlockedSourceFactorTransport.lean`, and
   `RawBlockedStandardFormTransport.lean` establish unconditional two-sided
   `(L, R)`-weighted raw blocked source-factor and gate transport across
@@ -394,7 +391,7 @@ For the MPU symmetry-defect gauging paper:
 - `fbc25_controlled_z_split_index_class_scope.tex` (scope restriction, open)
   records that for the controlled-`Z` combined `ℤ₂ × ℤ₂` MPO symmetry the
   formal development proves the general Stephen (`arXiv:2404.15883`, §6.3)
-  split-index-MPS-to-MPO `L`-symbol bridge (`ControlledZSimpsLSymbolBridge.lean`),
+  split-index-MPS-to-MPO `L`-symbol bridge (`ControlledZSimpsLSymbol.lean`),
   the representation-independent non-onsite and closed-fusion obstructions at
   every positive blocking length (`ControlledZNotOnSiteObstruction.lean`),
   and the matching converse construction and full two-way and binary
@@ -411,7 +408,7 @@ For the MPU symmetry-defect gauging paper:
 - `fbc25_truncated_symmetry_endpoint_unitarity_scope.tex` (resolved) records
   the initial endpoint-space scope of the all-length truncated-symmetry
   theorem and its resolution in
-  `TNLean/MPS/MPU/Simple/TruncatedSymmetryPhysical.lean`, which establishes
+  `TNLean/MPS/MPU/DomainWall/TruncatedSymmetryPhysical.lean`, which establishes
   the finite-order / zero-index rank identification \(d_l=d_r=d\),
   physical-space unitarity on \(N+2\) sites, interior local-operator
   conjugation agreement, and the shared-endpoint complementary finite-chain
@@ -470,10 +467,10 @@ For the MPU symmetry-defect gauging paper:
 For GNVW support algebras, the source corrections and the remaining scope
 restriction are recorded separately.
 
-- `gnvw12_support_algebra_star_closure.tex` records the necessary
+- [gnvw12_support_algebra_star_closure.tex](https://sirui-lu.com/QICLean/paper-gaps/gnvw12_support_algebra_star_closure.pdf) records the necessary
   star-closed-input correction to the printed support-algebra lemma, the
   non-star-closed counterexample, and why the QCA and MPU applications supply
-  the corrected hypothesis. This local correction is resolved.
+  the corrected hypothesis. This false-source gap is resolved.
 - `gnvw12_support_algebra_outer_factor_basis.tex` records the resolved
   correction that the printed coefficient basis element $e'_\nu$ belongs to
   the third factor, as forced by both the typed expansion and the outer-factor
@@ -500,77 +497,39 @@ restriction are recorded separately.
   $\mathbb{Z}^s$ in every dimension $s$, eliminated in
   `TNLean/QCA/SupportAlgebra/CubicLatticeSupportCovariance.lean`.
 
-For the present non-periodic MPS Fundamental Theorem work, the repeated-copy and
-equal-modulus comparison has these current reference points.
+For the non-periodic Fundamental Theorem of arXiv:1606.00608 and arXiv:2011.12127:
 
-- `blueprint/src/chapter/ch10_bnt.tex` records the SectorBNT canonical-form
-  surface, the repeated-copy sector coefficients, and the Newton--Girard
-  power-sum recovery.
-- [cpsv16_global_vs_persector_unit_witness.tex](https://sirui-lu.com/QICLean/paper-gaps/cpsv16_global_vs_persector_unit_witness.pdf) records the earlier
-  global-versus-per-sector unit-witness gap and its elimination by the exact
-  linear-independence matcher, together with the unitary equal-case assembly
-  of CPSV16 Source Corollary A.6 (`thm:Fundamental-CFII`). It is now a closure
-  record, not a live restriction.
-- `blueprint/src/chapter/ch11_fundamental_theorem_proof.tex` records how the
-  Chapter 10 comparison is used in the equal-MPV and proportional-MPV
-  Fundamental Theorem arguments.
-- GitHub issue #2150 records the verification request. The outcome now
-  recorded in the paper-gap note is that neither a strictly-decreasing-moduli
-  hypothesis nor a per-sector unit-witness hypothesis survives in the SectorBNT
-  declaration path. The remaining unit-modulus normalization is exactly the
-  single global witness stated in CPSV16 line 246.
-
-The global-versus-per-sector unit-witness restriction has one closed paper-gap
-note.
-
-- [cpsv16_global_vs_persector_unit_witness.tex](https://sirui-lu.com/QICLean/paper-gaps/cpsv16_global_vs_persector_unit_witness.pdf) records that earlier
-  full-basis matching theorems assumed a unit-modulus copy in every sector,
-  while CPSV16 line 246 gives only one global unit-weight witness. The current
-  SectorBNT matching and global-gauge theorems use only that global witness.
+- `tnlean_bnt_ft_theorem_surface.tex` (clarification, resolved) lists the formal
+  statements of Theorem 2.10 and Corollary 2.11, explains how the
+  left-canonical gauge of the basis tensors is removed, and how the finite
+  range of the power-sum lemma is reached.
+- `rmp_nonperiodic_bnt_comparison_inputs.tex` (clarification, resolved) lists the
+  steps between an arbitrary tensor and a block-injective basis of normal
+  tensors which the sources compress, and the theorems that contain them.
+- `cpsv16_fixed_block_cancellation.tex` (local correction, resolved) completes
+  the step in the proof of Theorem 2.10 that rules out a basis tensor with
+  decaying overlaps: the independence of one tensor with the other basis is not
+  enough, and a larger independent family is used.
 - `cpsv16_cf_normalization_and_proportional_comparison.tex` (unfaithful,
-  resolved) records the discarded convergence-to-nonzero-limit proportional
-  comparison, its incompatibility with sub-unit weights under the CPSV16
-  line-246 normalization, and its resolution by finite-range and shifted
-  tail power-sum recovery (`QICLean/Algebra/Polynomial/ScalarPowerSumIdentity.lean`
-  and `QICLean/Algebra/Polynomial/TailPowerSumUniqueness.lean`, consumed via
-  `MPSTensor.matched_sector_weight_equiv` and
-  `MPSTensor.SectorBNTCopyWeightMatching.of_coeff_identity`), the
-  single-witness-length strict-weight ($r_j=1$) root-of-unity comparison,
-  and two-sided line-246 normalized BNT comparisons after common blocking in
-  `TNLean/MPS/FundamentalTheorem/SectorBNT/NormalizedPowerSumComparison.lean`
-  (giving unitary sector matching under eventual proportionality,
-  $m_A=|c|^p m_B$ and copy-weight matching under geometric proportionality
-  $c^N$, and $m_A=m_B$ together with a global unitary gauge under
-  `SameMPV₂Pos`).
-
-The following proportional-FT notes are historical proof archaeology, not live
-formalization gaps:
-
-- `cpsv16_fixed_block_cancellation.tex` records the source's fixed-block
-  sentence and the lower-bound obstruction in the abandoned discharge plan.
-- `cpsv16_bnt_rate_quantification.tex` records the extra geometric-rate
-  hypothesis that the retired non-dominant projection argument would have
-  required.
-- `cpsv16_nondominant_per_block_projection.tex` records why projection onto a
-  non-dominant block can send both sides to zero. It is retained as a warning
-  against reviving that proof route.
-- `cpsv16_two_layer_sector_refinement.tex` records the mismatch between the
-  retired strict-modulus specialization and the repeated-copy source
-  decomposition, together with its resolution by the SectorBNT surface.
-
-These notes are discoverable for proof archaeology, but none indexes a current
-obligation. The unreferenced strict-modulus removal record was deleted because
-its useful content is already preserved in the non-dominant projection and
-two-layer refinement notes.
+  resolved) records the discarded comparison through nonzero limits of the
+  coefficients, which is incompatible with weights of modulus less than one, and
+  its replacement by power sums.
+- `cpsv16_proportional_length_scalar_gap.tex` (clarification, resolved) shows that
+  the factor between two proportional families need not be a power of a phase, so
+  the weights and a similarity of the total tensors are recovered in the equal
+  case only.
+- [cpsv16_global_vs_persector_unit_witness.tex](https://sirui-lu.com/QICLean/paper-gaps/cpsv16_global_vs_persector_unit_witness.pdf) (resolved) records the former
+  assumption that every basis tensor occurs with a weight of modulus one; the
+  source gives only one such weight for the whole tensor.
 
 For the normal-PEPS Fundamental Theorem of arXiv:1804.04964:
 
 - `peps_normal_ft_section3_route.tex` (scope restriction, resolved) records
   the Section 3 normal-PEPS blocking route and overlapping-window corollaries
   of arXiv:1804.04964: Lemma `injective_union` for positive bond dimensions,
-  the periodic `n, m ≥ 7` square-lattice Theorem 3 with translation-covariant
-  gauge absorption and `λ^(nm) = 1`, the varying-dimension site-dependent
-  `n ≥ 2L + 1` Lemma 5 capstone, and the `n ≥ 2L + 1`, `m ≥ 2K + 1`
+  the periodic `n, m ≥ 7` square-lattice Theorem 3 with `λ^(nm) = 1`, obtained
+  from the two-dimensional overlapping-window corollary, the varying-dimension site-dependent
+  `n ≥ 2L + 1` Lemma 5 theorem, and the `n ≥ 2L + 1`, `m ≥ 2K + 1`
   two-dimensional overlapping-window corollary (`peps_normal_ft_2d_overlap.tex`,
   resolved), with the arbitrary-graph connectivity correction proved necessary
   in `peps_gaugeConsistency_connectivity_gap.tex` (resolved) and non-periodic
@@ -687,8 +646,7 @@ For MPDO renormalization fixed points:
   two-site blocking does not satisfy Definition 4.1.
 - [cpgsv17_pf_rank_one.tex](https://sirui-lu.com/QICLean/paper-gaps/cpgsv17_pf_rank_one.pdf) records the completed normal Case-I rank-one
   theorem, the false absorbed-normality route in Case II, the exact
-  repeated-copy counterexample to (iv)$\Rightarrow$(v), the nonminimality of
-  the selected four-sector inverse-map factorization, and the resolved
+  repeated-copy counterexample to (iv)$\Rightarrow$(v), and the resolved
   false-source verdict for (ii)$\Rightarrow$(iv). The five-letter ambient
   witness has a two-representative BNT presentation in biCF and satisfies the
   MPDO, SAL, literal-ZCL, simple-canonical, and line-246 normalization
@@ -822,29 +780,6 @@ For the non-periodic MPS Fundamental Theorem background:
   the line-1148 uniqueness sentence, Theorem 2.10, Corollaries 2.11, 3.12,
   and A.6, and Lemma A.5 are formalized as stated, and the note lists the
   blueprint node for each.
-- `tnlean_bnt_ft_theorem_surface.tex` separates paper-level theorem
-  statements from auxiliary formal declarations.
-- `rmp_conditional_after_blocking_ft_statement.tex` (open gap, resolved)
-  recorded the auxiliary comparison hypotheses previously needed by the
-  after-blocking Fundamental Theorem without invoking the periodic Fundamental
-  Theorem. Resolved in
-  `TNLean/MPS/FundamentalTheorem/Sectors/AfterBlockingUnconditional.lean`, which
-  proves the unconditional proportional and equal after-blocking Fundamental
-  Theorems (`fundamentalTheorem_proportional_afterBlocking_unconditional`,
-  `fundamentalTheorem_equal_afterBlocking_unconditional`, and their nonzero-MPV
-  `IsLeftCanonicalBNTPresentation` specializations) directly for arbitrary
-  tensors with simultaneous one-site block injectivity, pairwise trace
-  separation, unitary block gauges, matched copy weights, and a global unitary
-  gauge.
-- `rmp_nonperiodic_bnt_comparison_inputs.tex` (open gap, resolved) compared the
-  nonperiodic canonical-form/BNT/after-blocking proof boundary against
-  arXiv:1606.00608, arXiv:2011.12127, and arXiv:quant-ph/0608197. All three
-  named formal gaps (representative-level BNT cover with power-sum comparison,
-  homogeneous pairwise trace separation from exact-length direct-sum span, and
-  transport through period-removal blocking, injectivity blocking, and
-  nested-to-flat word reindexing) are now discharged without the periodic
-  Fundamental Theorem in
-  `TNLean/MPS/FundamentalTheorem/Sectors/AfterBlockingUnconditional.lean`.
 - `pgvwc07_direct_sum_input.tex` (local correction, resolved) explains the
   older MPS representation paper's direct-sum input behind block-injective
   canonical form, and records the convention that its pairwise different
@@ -922,14 +857,11 @@ non-periodic FT cleanup loop unless explicitly brought back into scope.
   the closed graph region and the chain construction use different boundary
   prescriptions, and the one- and two-site rings are not simple cycles.
 - `cpgsv21_block_diagonal_parent_ground_space.tex` (open gap, resolved) records
-  the degenerate parent-Hamiltonian block-diagonal boundary-condition theorem
-  behind the periodic block decomposition and the BNT ground-space span,
-  resolved unconditionally by the global change-of-cut theorem under the source
-  positive dual fixed-point normalization and by closure at the simultaneous
-  injectivity length (including the minimal ring and bounded range `3D^5`).
-- `pgvwc07_common_identity_coefficients.tex` distinguishes the right-canonical
-  normalization used in the proof of PGVWC07 Theorem 12 from the local variant
-  that assumes a common one-letter expansion of every block identity.
+  the periodic ground space of a block-diagonal parent Hamiltonian: the
+  interaction range left implicit in CPGSV21, the adjoint missing from the
+  boundary matrix in the proof of PGVWC07 Theorem 12, and the closure argument
+  at the simultaneous injectivity length, which includes the minimal ring and
+  gives the range of that theorem and the bounded range `3D^5`.
 - `cpsv16_parent_hamiltonian_range_short_ring.tex` separates the
   nearest-neighbor parent Hamiltonian for the blocked tensor from the sharper
   original-lattice range claim and its quantification over all sufficiently
@@ -1017,15 +949,12 @@ For the periodic (irreducible-form) MPS Fundamental Theorem of
 arXiv:1708.00029, the overlap-dichotomy development has one route-alignment
 note.
 
-- `dccsp17_periodic_overlap_route_alignment.tex` records where the Lean
-  development of the periodic overlap dichotomy (`MPS/Periodic/Overlap/`)
-  substitutes a mathematically equivalent proof route for the Appendix-A
-  argument: the different-period decay via the peripheral spectrum (Case 1),
-  the sector non-repetition via the blocked fixed-point structure of
-  Lemma bdcf (SelfOverlap), and the sector-match propagation plus the
-  load-bearing κ/θ/φ phase assembly (Case 3). It also records the scope
-  restriction of `periodicBasis_eventuallyLinearlyIndependent` (independence
-  half only, no spanning clause).
+- `dccsp17_periodic_overlap_route_alignment.tex` compares the formal proofs of
+  the overlap dichotomy and of Theorems 3.4 and 3.8 with the source: blocks of
+  different periods are separated by their peripheral spectra, the match of two
+  sectors is transported along one-site corners, the contraction needs `m`
+  right inverses where the source displays `m - 1`, and the proportional
+  theorem follows from linear independence of the nonzero periodic vectors.
 - `dccsp17_thm41_forward_trace_preservation.tex` records that the forward
   implication of Theorem 4.1 is false as printed: a positive rescaling of a
   $p$-refinable tensor in irreducible form II stays in irreducible form II and
@@ -1136,8 +1065,8 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   `spanLength` to one-site (`L = 1`) sector isometry (`JointMixedWeakHopfOneSite.lean`),
   unconditional realization for bond-dimension-1 permutation actions
   (`JointMixedWeakHopfInvertible.lean`), and exact antipode-vs-word-isometry
-  characterization plus trace obstructions refuting the unweighted antipode
-  `S(X) = (σ X)†` when `∑_x M_{a,x,y} ≠ χ₀(a)` or `∑_y M_{a,x,y} ≠ χ₁(a)`
+  characterization, proves the cross-sector trace constraint for unit block
+  weights and uniqueness of the antipode
   (`JointMixedWeakHopfObstruction.lean`), and constructs the weighted BNS
   `C*`-weak-Hopf antipode `S_w(T^{(p,q)}) = (w(p)/w(q)) (T^{(q,p)})†` via
   diagonal physical-letter rescaling in unified `JointMixedFusionData`
@@ -1181,51 +1110,18 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   representation identity alone does not determine the list.
 - `glm23_mpo_symmetric_mps_scope.tex` (scope restriction, open) records the
   formal scope of MPO-symmetric MPS phases: arbitrary-boundary reconstruction,
-  multiplicity `F`/`L` matrices, joint gauge-equivalence upgrades of the
-  injective phase capstone (`InjectivePhaseCapstone.lean`), multi-block
-  differentiable necessity (`ActionLMatrixGaugeEquiv.lean`), joint block
-  slice-adjoint duality (`JointBlockSliceAdjoint.lean`), the scoped
-  block-injective phase classification capstone
-  (`BlockInjectivePhaseCapstone.lean`), general fusion-category pointwise
-  exact-MPS phase invariance (`FusionPointwise*.lean`), and explicit local
-  Ocneanu rigidity of the single-block coupled pentagon locus for every
-  `m ≤ 1` left-cancellative fusion action (including all finite-group,
-  Fibonacci, Ising, and Tambara–Yamagami single-block actions) and for the
-  multiplicity-2 regular `Rep(S₃)` action (`FusionFSymbols.lean`,
-  `SingleBlockCoupledPentagon.lean`, `FusionLocalOcneanuRigidity.lean`,
-  `RepS3LocalOcneanuRigidity.lean`), as well
-  as general arbitrary-multiplicity ($m_a \ge 1$) local Ocneanu rigidity on the
-  entire single-block coupled-pentagon locus for any fusion ring — proving
-  `HasHaarCointegral` unconditionally without unitarity or unitarizability by
-  specializing the multi-block weak-Hopf algebra and global-dimension
-  positivity theorem (`FusionMultiBlockGlobalDimPos.lean`) at `s = 1` and
-  applying the Larson–Radford trace collapse (`FusionHopfCointegral.lean`,
-  alongside an explicit non-unitarizable `ℤ₂` witness) — and unconditional varying-bond phase
-  classification (`FusionHaarCointegral.lean`,
-  `FusionUnconditionalPhaseClassification.lean`), as well as multi-block
-  ($s \ge 1$) coupled-pentagon realization, extended module-endomorphism
-  coproduct, weight-parameterized and automatic-NIM-eigenvector Haar cointegral,
-  coboundary-rescaled unitary gauge upgrade, local Ocneanu rigidity, relative
-  orbit clopenness, and regauged-subsequence/continuous path gauge invariance on
-  the multi-block Haar locus (`MultiBlockCoupledPentagon.lean`,
-  `FusionMultiBlockCoproduct.lean`, `FusionMultiBlockWeightedHaar.lean`,
-  `FusionMultiBlockHaarCointegral.lean`, `FusionMultiBlockOcneanuRigidity.lean`),
-  unconditional varying-bond multi-block pointwise exact-MPS phase invariance,
-  bidirectional fixed-`F` multi-block phase classification via isometric
-  endpoint embeddings and three-stage canonical parent paths, and an explicit
-  Yang–Lee Fibonacci witness showing strictness of the multi-block Haar boundary
-  (`MultiBlockSameGroundSpaceInvariance.lean` through
-  `MultiBlockNonHaarYangLeeCounterexample.lean`), and the off-Haar multi-block
-  canonical matrix cointegral theory — automatic multi-block Frobenius
-  reciprocity, continuous `GL`-covariant matrix cointegral, nonzero-global-dim
-  local Ocneanu rigidity, full orbit clopenness, varying-bond phase invariance,
-  and unconditional Yang–Lee Fibonacci off-Haar rigidity and phase invariance
-  (`FusionMultiBlockFrobeniusReciprocity.lean`,
-  `FusionMultiBlockFrobeniusCointegral.lean`,
-  `FusionMultiBlockCanonicalRigidity.lean`,
-  `MultiBlockOffHaarYangLeeRigidity.lean`), alongside the remaining vanishing
-  canonical global-dimension (`λ_t(L) = 0`), non-scalar Gram sufficiency, and
-  beyond-exact-MPS path frontier.
+  multiplicity `F`/`L` matrices and their joint gauge law, the scoped injective
+  and block-injective phase theorems (`InjectivePhaseClassification.lean`,
+  `BlockInjectivePhaseClassification.lean`), local Ocneanu rigidity on the
+  whole single-block and multi-block coupled-pentagon loci of every fusion ring
+  (`FusionHopfCointegral.lean`, `FusionMultiBlockUnconditionalRigidity.lean`),
+  necessity of `L`-matrix equivalence along varying-bond pointwise-normal paths,
+  and two-way classifications with prescribed `F`-symbols under stated Gram and
+  normalization hypotheses (`FusionUnconditionalPhaseClassification.lean`,
+  `MultiBlockUnconditionalPhaseClassification.lean`,
+  `MultiBlockUnequalBondPhaseClassification.lean`). Sufficiency for non-scalar
+  physical Gram matrices and necessity for paths leaving the exact-MPS ground
+  spaces remain open.
 - `glm23_mixed_path_parent_commutation.tex` (scope restriction, open) records
   that Section 5 takes the canonical parent along the mixed path without
   showing that it commutes with the common operators, gives an explicit
@@ -1269,8 +1165,7 @@ For the matrix product operator symmetries of arXiv:2203.12563:
   15-axiom BNS `C*`-weak-Hopf structure (`JointMixedWeakHopfAxioms.lean`,
   `JointMixedWeakHopfOneSite.lean`, `JointMixedWeakHopfInvertible.lean`,
   `JointMixedWeakHopfObstruction.lean`, including inductive one-site sector-isometry
-  reduction, unconditional bond-dimension-1 permutation realization, and trace
-  obstructions for the unweighted antipode `S(X) = (σ X)†`), weighted BNS
+  reduction and unconditional bond-dimension-1 permutation realization), weighted BNS
   `C*`-weak-Hopf antipode and automatic derivation of weighted Frobenius
   reciprocity and Perron–Frobenius weights from raw gauge-equivalent `L`-matrices
   under block-scalar physical Gram and unitary normal periodic-adjoint MPOs
@@ -1329,7 +1224,7 @@ For the MPU action on injective MPS blocks in arXiv:2502.20257:
   the printed residual expansion, fixes the left-action and scalar-gauge
   conventions (including the swapped-order prose typo preceding Equation (20)),
   explains the stabilizer/coset and $H^2(H,\mathbb C^\times)$-torsor meanings
-  of $(H,\psi)$, and is resolved by the unifying simple-MPU capstone in
+  of $(H,\psi)$, and is resolved by the unifying simple-MPU theorem in
   `TNLean/MPS/MPU/Representation/ActionStabilizerClassification.lean`
   (simultaneous common blocking of fusion and action reductions with preserved
   anomaly and L-symbol action-gauge classes, basepoint-conjugacy transport, and
@@ -2075,7 +1970,7 @@ positive, satisfies the bound of Lemma 1 for every `ξ' > 6ξ`, not at the print
 
 ### One-dimensional area law after Hastings: the Schmidt tail constant
 
-[hastings07_schmidt_tail_constant.tex](hastings07_schmidt_tail_constant.tex)
+[hastings07_schmidt_tail_constant.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings07_schmidt_tail_constant.pdf)
 (local correction, resolved) records that the polynomial decay of the Schmidt
 tail in Hastings' section on matrix product states (arXiv:0705.2024v4,
 eq. `est`) holds with the constant `e^{2/ξ'}` rather than the printed `e^{1/ξ'}`,
@@ -2355,7 +2250,7 @@ proves positive semidefiniteness, which is what the even power is used for.
 
 ### Local solution of gapped Hamiltonians: the right side of the single-cluster bound
 
-[hastings05_cluster_part_trace_pairing.tex](hastings05_cluster_part_trace_pairing.tex)
+[hastings05_cluster_part_trace_pairing.tex](https://sirui-lu.com/QICLean/paper-gaps/hastings05_cluster_part_trace_pairing.pdf)
 (local correction, resolved) records the bound stated before equation `percb2` in
 Hastings, *Solving gapped Hamiltonians locally* (arXiv:cond-mat/0508554v3, source
 lines 1174–1184). It is printed with `Tr(O e^{−βH})` on the right; applied to `±O`
@@ -2765,10 +2660,11 @@ For ALVV, arXiv:1602.08828v2, Section 5.4:
   unaffected. The note also records that the argument gives bond dimension
   `(d² + O(1))^{k+O(1)}` rather than `O(d^k)`, still of the stated form
   `2^{Õ(γ⁻² log⁵ d)}`. The existence part of Theorem 5.15 is proved in
-  `ALVV/FrustrationFreeImprovingFamily.lean`.
+  `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/FrustrationFree/FrustrationFreeImprovingFamily.lean`.
 
 The corrected interval rank bound `d²+3` and the prefix/suffix bound `d²+2`
-are proved in `ALVV/FrustrationFreeRank.lean` for actual supported chain matrices.
+are proved in `TNLean/MPS/AreaLaw/LowEnergyAlgorithm/FrustrationFree/FrustrationFreeRank.lean`
+for actual supported chain matrices.
 The note records the distinction between the source's site endpoints and its
 selected bond indices.
 

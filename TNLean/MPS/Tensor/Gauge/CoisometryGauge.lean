@@ -53,6 +53,14 @@ of `U`. -/
     (U : Matrix.unitaryGroup n ℂ) :
     (((unitaryGL U)⁻¹ : GL n ℂ) : Matrix n n ℂ) = (U : Matrix n n ℂ)ᴴ := rfl
 
+/-- Conjugation by a permutation matrix permutes the indices. -/
+theorem permMatrix_mul_mul_conjTranspose {n : Type*} [Fintype n] [DecidableEq n]
+    (σ : Equiv.Perm n) (M : Matrix n n ℂ) :
+    σ.permMatrix ℂ * M * (σ.permMatrix ℂ)ᴴ = M.submatrix σ σ := by
+  rw [Matrix.conjTranspose_permMatrix, Equiv.Perm.permMatrix, Equiv.Perm.permMatrix,
+    PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv, Matrix.submatrix_submatrix]
+  rfl
+
 /-- Extend an invertible operator on the range of a coisometry by the identity
 on the orthogonal complement of its initial space. -/
 noncomputable def coisometryExtendGL {r n : ℕ}
@@ -171,9 +179,9 @@ gauge in arXiv:1606.00608, Appendix A, lines 1058--1077, motivates the
 retained-space extension; the cross-coisometry unitary alignment is
 additional. -/
 theorem _root_.MPTensor.GaugeEquiv.of_coisometry_reconstruction
-    {s n D : ℕ}
-    {A B : MPSTensor s D}
-    {C E : MPSTensor s n}
+    {α : Type*} {n D : ℕ}
+    {A B : MPTensor α (Fin D)}
+    {C E : MPTensor α (Fin n)}
     (UA UB : Matrix (Fin n) (Fin D) ℂ)
     (hUA : UA * UAᴴ = 1)
     (hUB : UB * UBᴴ = 1)

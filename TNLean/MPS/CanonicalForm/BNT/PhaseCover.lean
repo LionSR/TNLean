@@ -87,11 +87,7 @@ lemma of_gaugePhaseEquiv_cast {DA DB : ℕ} (A : MPTensor α (Fin DA)) (B : MPTe
       (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B) :
     MPVBlockPhaseEquiv A B := by
   rcases hGPE with ⟨X, ζ, hζ, hX⟩
-  refine ⟨ζ, hζ, ?_⟩
-  intro N _hN σ
-  rw [mpv_eq_pow_mul_of_gaugePhase
-    (A := cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) (B := B) X ζ hX N σ,
-    mpv_cast_dim hdim A N σ]
+  exact ⟨ζ, hζ, fun N _ σ => mpv_eq_pow_mul_of_cast_gaugePhase hdim hX σ⟩
 
 end MPVBlockPhaseEquiv
 

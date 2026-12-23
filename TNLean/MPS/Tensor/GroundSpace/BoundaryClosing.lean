@@ -40,7 +40,7 @@ theorem boundary_closing_product_eq_of_pointwise_compatible_boundary_assignments
     (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
     (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
+      cyclicRestrictₗ (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
     (η : α) (μ : Fin (M + 1 - (L₀ + 1)) → α)
     (ρPlus ρMinus :
@@ -108,7 +108,7 @@ theorem boundary_closing_product_eq_of_compatible_backgrounds [Finite α]
     (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
     (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
+      cyclicRestrictₗ (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
     (η : α) (μ : Fin (M + 1 - (L₀ + 1)) → α)
     (ρPlus ρMinus : Fin (M + 1) → α)
@@ -159,7 +159,7 @@ theorem closure_property_wrapped_mirror_compatibilities_of_groundSpaceMap [Finit
     (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
     (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
+      cyclicRestrictₗ (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ)) :
     (∀ (j : α) (τ : Fin (M + 1) → α),
       Kraus.evalWord A (List.ofFn (fun k : Fin (M + 1 - (L₀ + 1)) =>
@@ -201,7 +201,7 @@ lemma closure_property_boundary_one_sided_products_of_groundSpaceMap [Finite α]
     (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
     (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
+      cyclicRestrictₗ (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
     (μ : Fin (M + 1 - (L₀ + 1)) → α) :
     (∀ (η j : α),
@@ -255,7 +255,7 @@ theorem boundary_closing_endpoint_word_products_common_background [Finite α]
     {ψ : NSiteSpace α (M + 1)} (ρ : Fin (M + 1) → α)
     (Y : Fin ((L₀ - 1) + 1) → Matrix (Fin D) (Fin D) ℂ)
     (hY : ∀ r : Fin ((L₀ - 1) + 1),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+      cyclicRestrictₗ (L₀ + 1)
           (cyclicForwardSite (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1)) r.val) ρ ψ =
         groundSpaceMap A (L₀ + 1) (Y r)) :
     Y 0 * Kraus.evalWord A (List.ofFn (fun r : Fin (L₀ - 1) =>
@@ -313,7 +313,7 @@ theorem closure_property_boundary_condition_product_of_window_witnesses [Finite 
     (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
     (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
+      cyclicRestrictₗ (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
     (ρ : Fin (M + 1) → α) :
     YAt ⟨M + 1 - L₀, by omega⟩ ρ *
@@ -327,7 +327,7 @@ theorem closure_property_boundary_condition_product_of_window_witnesses [Finite 
   let Y : Fin ((L₀ - 1) + 1) → Matrix (Fin D) (Fin D) ℂ :=
     fun r => YAt (cyclicForwardSite i₀ r.val) ρ
   have hY : ∀ r : Fin ((L₀ - 1) + 1),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+      cyclicRestrictₗ (L₀ + 1)
           (cyclicForwardSite i₀ r.val) ρ ψ =
         groundSpaceMap A (L₀ + 1) (Y r) := by
     intro r
@@ -365,7 +365,7 @@ lemma closure_property_boundary_condition_long_product_of_window_witnesses [Fini
     (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
     (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
+      cyclicRestrictₗ (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
     (ρ : Fin (M + 1) → α) :
     YAt ⟨M, by omega⟩ ρ *
@@ -379,7 +379,7 @@ lemma closure_property_boundary_condition_long_product_of_window_witnesses [Fini
   let Y : Fin ((M + 2 - L₀) + 1) → Matrix (Fin D) (Fin D) ℂ :=
     fun r => YAt (cyclicForwardSite i₀ r.val) ρ
   have hY : ∀ r : Fin ((M + 2 - L₀) + 1),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+      cyclicRestrictₗ (L₀ + 1)
           (cyclicForwardSite i₀ r.val) ρ ψ =
         groundSpaceMap A (L₀ + 1) (Y r) := by
     intro r
@@ -441,20 +441,20 @@ lemma closure_property_boundary_first_products_of_restrictions [Finite α]
     (η : α) (μ : Fin (M + 1 - (L₀ + 1)) → α)
     (YPlus YMinus : Matrix (Fin D) (Fin D) ℂ)
     (hPlus :
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+      cyclicRestrictₗ (L₀ + 1)
           (⟨M, by omega⟩ : Fin (M + 1))
           (wrappedMiddleBackground L₀ (M + 1) η μ) ψ =
         groundSpaceMap A (L₀ + 1) YPlus)
     (hMinus :
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+      cyclicRestrictₗ (L₀ + 1)
           (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
           (mirrorMiddleBackground L₀ (M + 1) η μ) ψ =
         groundSpaceMap A (L₀ + 1) YMinus)
     (hRestrict :
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+      cyclicRestrictₗ (L₀ + 1)
           (⟨M, by omega⟩ : Fin (M + 1))
           (wrappedMiddleBackground L₀ (M + 1) η μ) ψ =
-        cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+        cyclicRestrictₗ (L₀ + 1)
           (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
           (mirrorMiddleBackground L₀ (M + 1) η μ) ψ) :
     ∀ j : α, YPlus * A j = YMinus * A j := by
@@ -463,11 +463,11 @@ lemma closure_property_boundary_first_products_of_restrictions [Finite α]
   apply groundSpaceMap_injective_of_isNBlkInjective hInj
   have hvec :
       restrictFirst
-          (cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+          (cyclicRestrictₗ (L₀ + 1)
             (⟨M, by omega⟩ : Fin (M + 1))
             (wrappedMiddleBackground L₀ (M + 1) η μ) ψ) j =
         restrictFirst
-          (cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+          (cyclicRestrictₗ (L₀ + 1)
             (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
             (mirrorMiddleBackground L₀ (M + 1) η μ) ψ) j := by
     rw [hRestrict]
@@ -516,21 +516,21 @@ lemma closure_property_boundary_restriction_eq_of_first_products [Finite α]
     (η : α) (μ : Fin (M + 1 - (L₀ + 1)) → α)
     (YPlus YMinus : Matrix (Fin D) (Fin D) ℂ)
     (hPlus :
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+      cyclicRestrictₗ (L₀ + 1)
           (⟨M, by omega⟩ : Fin (M + 1))
           (wrappedMiddleBackground L₀ (M + 1) η μ) ψ =
         groundSpaceMap A (L₀ + 1) YPlus)
     (hMinus :
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+      cyclicRestrictₗ (L₀ + 1)
           (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
           (mirrorMiddleBackground L₀ (M + 1) η μ) ψ =
         groundSpaceMap A (L₀ + 1) YMinus)
     (hProd : ∀ j : α,
       YPlus * A j = YMinus * A j) :
-    cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+    cyclicRestrictₗ (L₀ + 1)
         (⟨M, by omega⟩ : Fin (M + 1))
         (wrappedMiddleBackground L₀ (M + 1) η μ) ψ =
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+      cyclicRestrictₗ (L₀ + 1)
         (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
         (mirrorMiddleBackground L₀ (M + 1) η μ) ψ := by
   have : Fintype α := Fintype.ofFinite α
@@ -570,7 +570,7 @@ lemma closure_property_boundary_restrictions_eq_of_first_products [Finite α]
     (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
     (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
+      cyclicRestrictₗ (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
     (μ : Fin (M + 1 - (L₀ + 1)) → α)
     (hProd : ∀ (η j : α),
@@ -578,10 +578,10 @@ lemma closure_property_boundary_restrictions_eq_of_first_products [Finite α]
         YAt ⟨M + 1 - L₀, by omega⟩
           (mirrorMiddleBackground L₀ (M + 1) η μ) * A j) :
     ∀ η : α,
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+      cyclicRestrictₗ (L₀ + 1)
           (⟨M, by omega⟩ : Fin (M + 1))
           (wrappedMiddleBackground L₀ (M + 1) η μ) ψ =
-        cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+        cyclicRestrictₗ (L₀ + 1)
           (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
           (mirrorMiddleBackground L₀ (M + 1) η μ) ψ := by
   classical
@@ -626,14 +626,14 @@ lemma closure_property_auxiliary_boundary_product_eq_of_closing_restrictions [Fi
     (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
     (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
+      cyclicRestrictₗ (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
     (μ : Fin (M + 1 - (L₀ + 1)) → α)
     (hRestrict : ∀ j : α,
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+      cyclicRestrictₗ (L₀ + 1)
           (⟨M, by omega⟩ : Fin (M + 1))
           (wrappedMiddleBackground L₀ (M + 1) j μ) ψ =
-        cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1)
+        cyclicRestrictₗ (L₀ + 1)
           (⟨M + 1 - L₀, by omega⟩ : Fin (M + 1))
           (mirrorMiddleBackground L₀ (M + 1) j μ) ψ) :
     ∃ ρPlus : (j : α) → (Fin L₀ → α) → Fin (M + 1) → α,
@@ -697,7 +697,7 @@ lemma closure_property_auxiliary_boundary_product_eq_of_right_products [Finite �
     (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
     (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
+      cyclicRestrictₗ (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
     (μ : Fin (M + 1 - (L₀ + 1)) → α)
     (hProd : ∀ (η j : α),
@@ -796,7 +796,7 @@ lemma closure_property_auxiliary_boundary_product_eq_of_mirror_padded_products [
     (YAt : (i : Fin (M + 1)) → (Fin (M + 1) → α) →
       Matrix (Fin D) (Fin D) ℂ)
     (hYAt : ∀ (i : Fin (M + 1)) (τ : Fin (M + 1) → α),
-      cyclicRestrictₗ (show 0 < M + 1 by omega) (L₀ + 1) i τ ψ =
+      cyclicRestrictₗ (L₀ + 1) i τ ψ =
         groundSpaceMap A (L₀ + 1) (YAt i τ))
     (X : Matrix (Fin D) (Fin D) ℂ)
     (μ : Fin (M + 1 - (L₀ + 1)) → α)

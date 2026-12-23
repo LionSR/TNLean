@@ -127,7 +127,7 @@ theorem regionEntropy_le_mul_card_domainBoundaryEdges (hq : 1 ≤ q) (hJ : 0 ≤
       chainIntervalEntropyBound q R J Δ * (ManyBody.domainBoundaryEdges Λ A).card := by
   obtain ⟨A', hS, hB⟩ := h.exists_regionEntropy_eq_card_boundaryEdges_eq hh hΔ hΩ hgap hspan A
   let hc : ManyBody.ChainInteraction Λ.card q R :=
-    h.extend DomainSupport.toChainSupport DomainSupport.toChainSupport_injective (fun Y ↦ Y.1)
+    h.extend DomainSupport.toChainSupport DomainSupport.toChainSupport_injective (fun Y ↦ Y.val)
       fun _ ↦ subset_rfl
   have hext : hc.hamiltonian = h.hamiltonian := ManyBody.Interaction.hamiltonian_extend
   rw [← hext] at hgap hspan
@@ -419,7 +419,7 @@ theorem chainAreaLaw_of_consecutive_terms_polynomial_range :
         ∀ L : ℕ, ∀ h : ChainInteraction L q R, (∀ X, (h.term X).IsHermitian) →
             (∀ X, ‖h.term X‖ ≤ J) →
           (∀ X : ChainSupport L R, h.term X ≠ 0 →
-            ∃ a : ℕ, a + R + 1 ≤ L ∧ X.1 = interval L a (a + R + 1)) →
+            ∃ a : ℕ, a + R + 1 ≤ L ∧ X.val = interval L a (a + R + 1)) →
           ∀ E₀ : ℝ, ∀ Ω : EuclideanSpace ℂ (Fin L → Fin q),
             ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
             groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
@@ -455,10 +455,10 @@ Source: the one-dimensional note, part1_arealaw.tex, lines 64–93 and 706–748
 private theorem _root_.ManyBody.DomainInteraction.extend_consecutive_terms
     {Λ : Finset ℤ} {q R : ℕ} (h : DomainInteraction Λ q R)
     (hwindow : ∀ X : DomainSupport Λ R, h.term X ≠ 0 →
-      ∃ a : ℤ, X.1.image (sitePos Λ) = Finset.Ico a (a + (R : ℤ) + 1)) :
+      ∃ a : ℤ, X.val.image (sitePos Λ) = Finset.Ico a (a + (R : ℤ) + 1)) :
     ∀ Y : ChainSupport Λ.card R, (h.extend DomainSupport.toChainSupport
-        DomainSupport.toChainSupport_injective (fun Z ↦ Z.1) fun _ ↦ subset_rfl).term Y ≠ 0 →
-      ∃ a : ℕ, a + R + 1 ≤ Λ.card ∧ Y.1 = interval Λ.card a (a + R + 1) := by
+        DomainSupport.toChainSupport_injective (fun Z ↦ Z.val) fun _ ↦ subset_rfl).term Y ≠ 0 →
+      ∃ a : ℕ, a + R + 1 ≤ Λ.card ∧ Y.val = interval Λ.card a (a + R + 1) := by
   classical
   intro Y hY
   by_cases hk : ∃ X : DomainSupport Λ R, DomainSupport.toChainSupport X = Y
@@ -470,7 +470,7 @@ private theorem _root_.ManyBody.DomainInteraction.extend_consecutive_terms
     rw [Finset.card_image_of_injective _ (sitePos Λ).injective, Int.card_Ico] at hc
     have hlen : a + (R : ℤ) + 1 - a = ((R + 1 : ℕ) : ℤ) := by omega
     rw [hlen, Int.toNat_natCast] at hc
-    exact (DomainSupport.toChainSupport X).2.exists_eq_interval_of_card_eq hc
+    exact (DomainSupport.toChainSupport X).property.exists_eq_interval_of_card_eq hc
   · exact (hY (ManyBody.Interaction.extend_term_eq_zero (not_exists.mp hk))).elim
 
 /-- The absolute polynomial-range bound on a finite subset of the integers.
@@ -485,7 +485,7 @@ theorem domainAreaLaw_of_consecutive_terms_polynomial_range :
             (∀ X, ‖h.term X‖ ≤ J) →
           (∀ X : DomainSupport Λ R, h.term X ≠ 0 →
             ∃ a : ℤ,
-              X.1.image (sitePos Λ) = Finset.Ico a (a + (R : ℤ) + 1)) →
+              X.val.image (sitePos Λ) = Finset.Ico a (a + (R : ℤ) + 1)) →
           ∀ E₀ : ℝ, ∀ Ω : EuclideanSpace ℂ (Fin Λ.card → Fin q),
             ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
             groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
@@ -500,7 +500,7 @@ theorem domainAreaLaw_of_consecutive_terms_polynomial_range :
   intro q R J Δ hq hJ hΔ Λ h hh hhJ hwindow E₀ Ω hΩ hgap hspan A
   obtain ⟨A', hS, hB⟩ := h.exists_regionEntropy_eq_card_boundaryEdges_eq hh hΔ hΩ hgap hspan A
   let hc : ChainInteraction Λ.card q R :=
-    h.extend DomainSupport.toChainSupport DomainSupport.toChainSupport_injective (fun Y ↦ Y.1)
+    h.extend DomainSupport.toChainSupport DomainSupport.toChainSupport_injective (fun Y ↦ Y.val)
       fun _ ↦ subset_rfl
   have hext : hc.hamiltonian = h.hamiltonian := ManyBody.Interaction.hamiltonian_extend
   rw [← hext] at hgap hspan

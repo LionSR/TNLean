@@ -43,8 +43,8 @@ takes the separation `s'` from the windowed correlation estimate
 blocking length `L` at which `A` is injective and a subleading eigenvalue `λ₂` of `E_A`, so the
 results here are tagged against the gauge-form entry `thm:ldp_depth_lower_bound_gauge`. The
 source's Theorem 1 is stated for every normal tensor; the reduction to this gauge is proved in
-`TNLean/MPS/Preparation/NormalGauge.lean`, and the source statement in
-`TNLean/MPS/Preparation/DepthLowerBoundNormal.lean`. Documented, as resolved, in
+`TNLean/MPS/FundamentalTheorem/SectorBNT/NormalGauge.lean`, and the source statement in
+the next section. Documented, as resolved, in
 `docs/paper-gaps/mswc24_depth_lower_bound_gauge.tex`.
 
 ## No preparation of a normal matrix product state in depth `o(log N)`, for every normal tensor
@@ -171,7 +171,7 @@ theorem exists_depth_lower_bound {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L)
     have : s' ≤ β + 2 * T + 1 := by rw [hβ_def]; omega
     exact_mod_cast this
   have hEinv : (E ^ 2)⁻¹ ≤ Real.exp (2 * β / ξ) * Real.exp (4 * T / ξ) := by
-    rw [hE_def, ← Real.exp_nat_mul, ← Real.exp_neg, ← Real.exp_add]
+    rw [hE_def, ← Real.exp_natCast_mul, ← Real.exp_neg, ← Real.exp_add]
     refine Real.exp_le_exp.mpr ?_
     have h1 : -((2 : ℕ) * (-((s' : ℝ) - 1) / ξ)) = 2 / ξ * ((s' : ℝ) - 1) := by
       push_cast; ring
